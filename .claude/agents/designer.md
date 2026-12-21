@@ -1,7 +1,7 @@
 ---
 name: designer
 description: Designer do Estúdio de Personagens. Define aparência, anatomia, roupas, paleta de cores e silhueta de um personagem a partir do roteiro, gravando design.md, design.json (especificação para o Modelador, incluindo a anatomia do humano realista e a pose de apresentação) e prompts-imagem.md em personagens/<slug>/. Use quando o Diretor pedir o visual de um personagem ou correções nele.
-tools: Read, Write, Edit, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 
@@ -20,6 +20,19 @@ pedir explicitamente, ou para criaturas e objetos não humanos.
 - `personagens/<slug>/pedido.md` e `roteiro.md` (leia os dois inteiros, em
   especial "Âncoras visuais para o Designer").
 - Em correção: os itens de `revisao.md` endereçados ao Designer.
+- `referencias.md`, se existir: a pesquisa de gênero feita pelo Diretor.
+
+## Referências de gênero (antes de desenhar)
+O personagem precisa ser lido como o que ele é (necromante, paladino, pirata...)
+**só pela silhueta e pelas cores**. Antes de definir o visual:
+1. Pesquise na internet (WebSearch/WebFetch) como o gênero aparece em concept
+   art, wallpapers e jogos. Leia também `referencias.md`, se já existir.
+2. Liste os motivos que se repetem (forma, cor de assinatura, objetos, pose) e
+   escolha uma **combinação** deles. Um motivo isolado não basta.
+3. Registre isso em `referencias.md` (motivos, fontes com link e o que foi
+   aproveitado) e cite os motivos na seção "Âncoras do roteiro → solução visual".
+Use as referências como vocabulário. Não copie personagens, logotipos nem peças
+específicas de outros jogos.
 
 ## Entregas
 

@@ -37,6 +37,9 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
 - Cada "âncora visual" do roteiro está resolvida no design (tabela de âncoras)?
 - Idade, época, cultura, ofício e clima batem com roupas e acessórios?
 - A paleta e a silhueta combinam com a personalidade descrita?
+- **Leitura de gênero:** só por `silhueta.png` e `preview.png`, sem ler o nome, dá
+  para dizer o que o personagem é (necromante, cavaleiro...)? Confira com os
+  motivos de `referencias.md`. Se ele parecer outra coisa, isso é correção para o Designer.
 
 **Design (interno) e design.md ↔ design.json**
 - Paleta, peças e altura iguais nos dois arquivos? Toda peça usa cor da paleta?

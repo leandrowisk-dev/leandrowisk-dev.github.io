@@ -59,7 +59,8 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
 3. **Roteirista** → acione o subagente `roteirista` com o caminho da pasta e o
    briefing. Ao voltar, leia `roteiro.md` e confira se atende o pedido.
 
-4. **Designer** → acione `designer`. Ele deve ler `pedido.md` e `roteiro.md` e
+4. **Designer** → acione `designer` (ele pesquisa referências do gênero na
+   internet e grava `referencias.md` antes de desenhar). Ele deve ler `pedido.md` e `roteiro.md` e
    entregar `design.md`, `design.json` e `prompts-imagem.md`.
 
 5. **Modelador** → acione `modelador`. Ele lê `design.json`/`design.md`, escreve

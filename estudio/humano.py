@@ -46,6 +46,7 @@ DADOS = RAIZ / "estudio" / "vendor" / "mpfb-data"
 
 __all__ = [
     "criar_humano", "tpose", "zona", "casca", "ocultar_pele", "vestir", "prender", "posar",
+    "afastar", "transferir_grupos", "pesos_saia",
     "pose_descanso", "gerar_saidas_rig", "exportar_fbx", "OSSOS_TRONCO",
     "OSSOS_BRACOS", "OSSOS_PERNAS", "OSSOS_CABECA", "OSSOS_MAOS", "OSSOS_ESSENCIAIS",
     "POSE_APRESENTACAO", "POSE_TESTE",
@@ -291,15 +292,30 @@ def criar_humano(spec: dict, mat_pele, olhos=None, nome: str = "corpo",
                 g.remove(olho_idx)
         vg.add(olho_idx, 1.0, "REPLACE")
 
+    # os pesos do MakeHuman não vêm normalizados (ex.: pés somando 0,4); normaliza
+    # para que os limites de `zona` (soma dos pesos > limite) signifiquem o mesmo
+    # em todo o corpo. A deformação não muda (o Armature já normalizava).
+    _ativar(corpo)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+
     _skin(corpo, arm)
 
     if altura_m:
         mn, mx = _limites_obj(corpo)
         escala = altura_m / (mx.z - mn.z)
-        for o in (arm, corpo):
-            o.scale = (escala,) * 3
-        _ativar(arm, corpo)
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        # escala direto nos dados (transform_apply com pai+filho selecionados
+        # aplicava a escala de forma inexata)
+        corpo.data.transform(Matrix.Scale(escala, 4))
+        arm.data.transform(Matrix.Scale(escala, 4))
+        corpo.data.update()
+
+    # Pés em z = 0 (a base do MakeHuman tem a origem no quadril)
+    mn, _ = _limites_obj(corpo)
+    if abs(mn.z) > 1e-5:
+        desloca = Matrix.Translation((0, 0, -mn.z))
+        corpo.data.transform(desloca)
+        arm.data.transform(desloca)
+        corpo.data.update()
     return corpo, arm
 
 
@@ -359,6 +375,35 @@ def tpose(arm):
     bpy.context.view_layer.update()
     bpy.ops.object.mode_set(mode="OBJECT")
     _aplicar_pose_como_descanso(arm)
+    _normalizar_rolls(arm)
+
+
+def _normalizar_rolls(arm):
+    """
+    Deixa os eixos locais previsíveis (a convenção usada nas poses em graus):
+    - braços, clavículas, mãos e dedos (menos polegares): Z local para a frente
+      (-Y). Assim Z negativo abaixa o braço/fecha os dedos do lado esquerdo, Z
+      positivo os do lado direito, e X positivo no antebraço dobra o cotovelo
+      para a frente nos dois lados;
+    - coluna, pescoço, cabeça, pernas e pés: X local = +X do mundo. Assim X
+      positivo inclina a coluna/cabeça para a frente, X negativo levanta a coxa
+      para a frente e X positivo dobra o joelho.
+    Só muda o "roll" dos ossos (a malha não se mexe na pose de descanso).
+    """
+    _ativar(arm)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for eb in arm.data.edit_bones:
+        n = eb.name.replace(P, "")
+        if "Thumb" in n:
+            continue
+        y = (eb.tail - eb.head).normalized()
+        if any(k in n for k in ("Shoulder", "Arm", "Hand")):
+            alvo = Vector((0, -1, 0))
+        else:
+            alvo = Vector((1, 0, 0)).cross(y)
+        if alvo.length > 1e-4 and abs(alvo.normalized().dot(y)) < 0.98:
+            eb.align_roll(alvo)
+    bpy.ops.object.mode_set(mode="OBJECT")
 
 
 def _aplicar_pose_como_descanso(arm):
@@ -548,11 +593,114 @@ def prender(obj, arm, osso: str):
     return obj
 
 
+def afastar(obj, alvos, folga: float = 0.01) -> int:
+    """
+    Empurra para fora os vértices de `obj` que estão dentro de alguma malha de
+    `alvos`, ou a menos de `folga` metros dela (pose de descanso; as normais dos
+    alvos precisam apontar para fora, como as do corpo). Útil para peças
+    modeladas à parte (capuz, saia, capa) não atravessarem o corpo/roupa.
+    Retorna quantos vértices foram movidos. Chame antes de `vestir`/`prender`.
+    """
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    if not isinstance(alvos, (list, tuple)):
+        alvos = [alvos]
+    arvores = []
+    for a in alvos:
+        bm = bmesh.new()
+        bm.from_mesh(a.data)
+        bm.transform(a.matrix_world)
+        bm.normal_update()
+        arvores.append(BVHTree.FromBMesh(bm))
+        bm.free()
+    mw = obj.matrix_world
+    inv = mw.inverted()
+    movidos = 0
+    for v in obj.data.vertices:
+        p = mw @ v.co
+        mudou = False
+        for t in arvores:
+            loc, nor, _, _ = t.find_nearest(p)
+            if loc is None:
+                continue
+            s = (p - loc).dot(nor)
+            if s < folga:
+                p = p + nor * (folga - s)
+                mudou = True
+        if mudou:
+            v.co = inv @ p
+            movidos += 1
+    obj.data.update()
+    return movidos
+
+
+def transferir_grupos(obj, mapa: dict[str, str]):
+    """
+    Soma os pesos dos grupos `origem` no grupo `destino` e apaga a origem
+    (ex.: {"mixamorig:LeftHand": "mixamorig:LeftForeArm"} para a boca de uma
+    manga larga não torcer com o punho).
+    """
+    for origem, destino in mapa.items():
+        g_o = obj.vertex_groups.get(origem)
+        if g_o is None:
+            continue
+        g_d = obj.vertex_groups.get(destino) or obj.vertex_groups.new(name=destino)
+        for v in obj.data.vertices:
+            w = next((g.weight for g in v.groups if g.group == g_o.index), 0.0)
+            if w > 0:
+                atual = next((g.weight for g in v.groups if g.group == g_d.index), 0.0)
+                g_d.add([v.index], min(1.0, atual + w), "REPLACE")
+        obj.vertex_groups.remove(g_o)
+
+
+def pesos_saia(obj, z_topo: float, z_solta: float, largura: float = 0.07,
+               tras: float = 0.55, y_centro: float = 0.0, z_joelho: float | None = None,
+               canela: float = 0.0, canela_tras: float = 0.0):
+    """
+    Pesos de saia/hábito longo sem ossos extras (já ligada ao esqueleto com
+    `vestir`): perto da cintura (z >= z_topo) 100% Hips; descendo até z_solta
+    passa a seguir a coxa do seu lado (LeftUpLeg em +X, RightUpLeg em -X), com
+    transição suave de largura `largura` no meio, para frente e costas não
+    rasgarem entre as pernas. Joelho e canela não puxam a saia (a barra não
+    dobra para trás). `tras` (0..1) é quanto a parte de trás segue a coxa:
+    menos de 1 evita a canela atravessar a saia quando a coxa sobe.
+    `canela` (0..1, com `z_joelho`): quanto a FRENTE da saia abaixo do joelho
+    segue a canela, para o pano cair sobre o joelho dobrado em vez de virar
+    uma tábua para a frente. `canela_tras` faz o mesmo na parte de trás (a
+    saia vira uma "calça larga" abaixo do joelho e a canela não a atravessa).
+    """
+    def suave(a, b, x):
+        t = min(1.0, max(0.0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+
+    nomes = (P + "Hips", P + "LeftUpLeg", P + "RightUpLeg", P + "LeftLeg", P + "RightLeg")
+    for g in list(obj.vertex_groups):
+        obj.vertex_groups.remove(g)
+    grupos = [obj.vertex_groups.new(name=n) for n in nomes]
+    mw = obj.matrix_world
+    for v in obj.data.vertices:
+        p = mw @ v.co
+        f = suave(z_topo, z_solta, p.z) if z_solta < z_topo else 1.0
+        tr = suave(y_centro - 0.04, y_centro + 0.10, p.y)
+        f *= 1.0 - (1.0 - tras) * tr
+        lado = suave(-largura, largura, p.x)
+        k = 0.0
+        if z_joelho is not None and canela > 0:
+            k = suave(z_joelho + 0.02, z_joelho - 0.14, p.z) * (canela * (1.0 - tr) + canela_tras * tr)
+        ws = (1.0 - f, f * lado * (1 - k), f * (1.0 - lado) * (1 - k), f * lado * k,
+              f * (1.0 - lado) * k)
+        for g, w in zip(grupos, ws):
+            if w > 1e-4:
+                g.add([v.index], w, "REPLACE")
+    return obj
+
+
 def _limpa_grupos_vazios(obj):
     usados = {g.group for v in obj.data.vertices for g in v.groups if g.weight > 1e-4}
-    for g in list(obj.vertex_groups):
-        if g.index not in usados:
-            obj.vertex_groups.remove(g)
+    # decide pelos NOMES antes de apagar: remover um grupo renumera os seguintes
+    vazios = [g.name for g in obj.vertex_groups if g.index not in usados]
+    for nome in vazios:
+        obj.vertex_groups.remove(obj.vertex_groups[nome])
 
 
 # --------------------------------------------------------------------------
