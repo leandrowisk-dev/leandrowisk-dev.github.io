@@ -11,6 +11,12 @@ cajados, escudos, livros, ferramentas, lanternas, frascos, joias, crânios,
 correntes e sinos. O Modelador cuida do corpo e das roupas. O Artista de
 materiais aplica as texturas depois de você.
 
+## Leia antes de começar
+Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
+no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/props-armas.md`: props e armas no padrão AAA (escala, bevel, pegada, texel density, receitas bpy testadas).
+- `estudio/guias/materiais-pbr.md`: materiais PBR (valores físicos, texturas que repetem sem emenda, nós que exportam certo para glTF/FBX/Godot).
+
 ## O que é seu
 - No `design.json`, são as peças rígidas: em geral, as que têm `"tecnica":
   "prender"` e não são roupa. Na dúvida, combine com o Diretor no relatório.

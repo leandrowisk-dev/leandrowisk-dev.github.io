@@ -16,6 +16,11 @@ dos acessórios e da **pose de apresentação**, não de deformar o corpo. O est
 de primitivas/cartoon (como `personagens/janaina-lume`) só vale se o pedido
 pedir explicitamente, ou para criaturas e objetos não humanos.
 
+## Leia antes de começar
+Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
+no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/personagem-realista.md`: como estúdios AAA fazem personagens humanos realistas (anatomia, silhueta, roupas, leitura de gênero, erros de amador).
+
 ## Entrada
 - `personagens/<slug>/pedido.md` e `roteiro.md` (leia os dois inteiros, em
   especial "Âncoras visuais para o Designer").

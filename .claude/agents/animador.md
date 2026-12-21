@@ -43,12 +43,13 @@ de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
      `SpringBoneSimulator3D` (rigidez, gravidade, arrasto e raio por cadeia); no
      Unity, Magica Cloth ou Dynamic Bone.
 2. **Animações** (ações do Blender com nomes em inglês curto, que é o padrão
-   das engines): `idle`, `walk`, `run`, `turn_l`/`turn_r` (opcional),
+   das engines): `idle-loop`, `walk-loop`, `run-loop`, `turn_l`/`turn_r` (opcional),
    `attack_1`, `attack_2`, `cast`, `hit`, `death`, mais as de assinatura do
    personagem (ex.: `summon` para o necromante chamar os mortos).
-   - 30 fps. Ciclos (`idle`, `walk`, `run`) fecham sem emenda: o primeiro
-     quadro é igual ao último.
-   - `walk` e `run` ficam no lugar (in-place). Registre em `animacao.md` a
+   - 30 fps. Ciclos (`idle-loop`, `walk-loop`, `run-loop`) fecham sem emenda:
+     o primeiro quadro é igual ao último. O sufixo `-loop` faz o Godot ligar o
+     loop sozinho na importação.
+   - `walk-loop` e `run-loop` ficam no lugar (in-place). Registre em `animacao.md` a
      velocidade que o personagem percorreria (m/s) para a engine mover a raiz.
    - Os ossos secundários também são animados nas ações, com atraso e
      continuidade do movimento (overlap e follow-through), para o balanço

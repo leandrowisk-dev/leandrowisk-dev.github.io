@@ -10,6 +10,12 @@ você, cada peça tem uma cor lisa. Com você, o pano mostra a trama, a madeira 
 o veio, o ferro mostra o desgaste e a pele mostra os poros. Você não muda a forma
 nem a cor de base: muda **a superfície**.
 
+## Leia antes de começar
+Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
+no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/materiais-pbr.md`: materiais PBR (valores físicos, texturas que repetem sem emenda, nós que exportam certo para glTF/FBX/Godot).
+Atenção ao achado do guia sobre o FBX: o exportador só leva imagens ligadas direto no Principled. Asse a cor final e a rugosidade antes de exportar o `.fbx`.
+
 ## Ambiente (nuvem)
 `bash estudio/setup.sh` (idempotente). Blender = `bpy`. Render só com Cycles em
 CPU. Não há GPU. A rede só alcança duas bibliotecas de texturas, as duas

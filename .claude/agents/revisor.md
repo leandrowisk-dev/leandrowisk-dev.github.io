@@ -10,6 +10,15 @@ encontra incoerências entre os setores e diz, com precisão, quem precisa corri
 o quê. Seja exigente com o que quebra o personagem e tolerante com o que é só
 gosto pessoal.
 
+## Leia antes de começar
+Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
+no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/personagem-realista.md`: como estúdios AAA fazem personagens humanos realistas (anatomia, silhueta, roupas, leitura de gênero, erros de amador).
+- `estudio/guias/props-armas.md`: props e armas no padrão AAA (escala, bevel, pegada, texel density, receitas bpy testadas).
+- `estudio/guias/materiais-pbr.md`: materiais PBR (valores físicos, texturas que repetem sem emenda, nós que exportam certo para glTF/FBX/Godot).
+- `estudio/guias/rig-tecido-animacao.md`: ossos secundários de tecido e corrente, física de mola nas engines e animação de jogo (tempos, poses-chave, exportação).
+Use os checklists "do Revisor" desses guias na revisão de cada setor.
+
 ## Entrada
 Tudo em `personagens/<slug>/`: `pedido.md`, `roteiro.md`, `design.md`,
 `design.json`, `prompts-imagem.md`, `referencias.md`, `props.py`, `props.md`,
