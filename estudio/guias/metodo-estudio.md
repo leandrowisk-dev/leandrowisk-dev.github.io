@@ -9,6 +9,9 @@ setores. Quando este guia e outro discordarem, vale este.
 nem a identidade dele: o necromante não ganha cota de malha, placa ou cruz de templário.
 Para cada técnica, pergunte onde ela faz sentido **no design deste personagem**.
 
+Os números (pano, SDF, folgas, materiais, luz, medidas) e o **gosto do diretor** estão em
+`tecnicas-referencia.md`. Leia a seção 8 dele antes de propor qualquer forma.
+
 ## 1. Ordem de produção
 1. **Conceito primeiro.** Sempre que houver imagem de conceito (desenhada ou gerada fora
    daqui, porque aqui não há GPU), ela vira o **alvo**. Toda rodada termina com o modelo
