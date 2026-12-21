@@ -1,0 +1,702 @@
+{
+  "nome": "venancio-cardo",
+  "nome_exibicao": "Venâncio Cardo",
+  "altura_m": 1.72,
+  "altura_notas": "altura_m = altura do CORPO ereto em T-pose (objeto 'corpo', do calcanhar ao topo do crânio), sem capuz, cajado nem almas; é o que o inspetor mede quando há 'rig'. Não oculte a pele do topo do crânio nem a sola/calcanhar dos pés, senão a medida cai. Na pose de apresentação (curvado) o topo do crânio fica em ~1,60 m e a PONTA do capuz em ~1,76 m; o crânio do abade no cajado fica com o topo em ~2,02 m (~26 cm acima da ponta do capuz). Em T-pose o cajado e as almas ficam em outro lugar, e tudo bem: não contam na altura.",
+  "estilo": "3D realista, riggado (Mixamo)",
+  "rig": "mixamo",
+  "humano": {
+    "gender": 1.0,
+    "age": 0.69,
+    "muscle": 0.3,
+    "weight": 0.25,
+    "height": 0.5,
+    "proportions": 0.5,
+    "race": {
+      "caucasian": 0.9,
+      "african": 0.05,
+      "asian": 0.05
+    },
+    "alvos": {
+      "cheek/l-cheek-volume-decr": 0.85,
+      "cheek/r-cheek-volume-decr": 0.85,
+      "cheek/l-cheek-bones-incr": 0.5,
+      "cheek/r-cheek-bones-incr": 0.5,
+      "forehead/forehead-temple-decr": 0.65,
+      "eyes/l-eye-bag-incr": 0.5,
+      "eyes/r-eye-bag-incr": 0.5,
+      "eyebrows/eyebrows-angle-down": 0.35,
+      "nose/nose-scale-vert-incr": 0.4,
+      "nose/nose-hump-incr": 0.45,
+      "nose/nose-scale-horiz-decr": 0.3,
+      "mouth/mouth-angles-down": 0.35,
+      "head/head-fat-decr": 0.4,
+      "head/head-age-incr": 0.35,
+      "neck/neck-scale-horiz-decr": 0.25,
+      "torso/torso-scale-horiz-decr": 0.2
+    },
+    "notas": "Homem de 50 anos, ibérico, magro e gasto (jejum, frio e o preço da necromancia): muscle 0,3 e weight 0,25. Rosto ENCOVADO de verdade: bochechas e têmporas fundas, maçãs salientes, cabeça sem gordura, olheiras fundas, sobrancelhas baixando para o centro (cenho duro), cantos da boca para baixo, nariz longo e fino com dorso marcado. Corpo ereto e simétrico: a curvatura vai em pose_apresentacao, não na malha. Todos os alvos existem em estudio/vendor/mpfb-data/targets/<pasta>/ (conferido); se algum faltar, criar_humano só avisa e segue."
+  },
+  "proporcoes": {
+    "cabecas_de_altura": 7.5,
+    "notas": "Anatomia real: ~7,5 cabeças (cabeça ~0,23 m). Ombros e quadril estreitos no CORPO; a largura dos ombros na silhueta vem da mozeta esfarrapada (~0,56 m de ponta a ponta), não da anatomia. A leitura de 'necromante' vem do capuz pontudo + mozeta em farrapos + cajado com crânio mais alto que ele + braço estendido com a alma subindo da palma."
+  },
+  "silhueta": {
+    "forma_base": "triângulo alto e escuro com o topo em ponta: ponta do capuz no alto, ombros alargados pela mozeta esfarrapada e o hábito abrindo do quadril até a barra em tiras, com o tronco curvado ~22° para a frente na pose de apresentação",
+    "elemento_marcante": "cajado reto mais alto que ele com o CRÂNIO no topo (órbitas acesas) e a campainha de ferro pendurada sob o queixo do crânio, do lado direito dele (-X); do outro lado, o braço esquerdo estendido para a frente e para baixo, palma para baixo, com uma alma subindo sob a mão. Capuz em ponta com dois olhos acesos no escuro",
+    "assimetria": "cajado na mão DIREITA (-X), quase vertical, com o crânio por fora do contorno do capuz; braço ESQUERDO (+X) estendido à frente; Livro dos Defuntos no quadril ESQUERDO (+X), saindo do contorno, com corrente em arco; crânio pequeno e tinteiro no lado direito do cinto; manga direita rasgada acima do cotovelo (antebraço necrosado à mostra) e manga esquerda longa e esfarrapada",
+    "teste_silhueta": "em preto chapado, de frente: (1) ponta do capuz; (2) ombros mais largos que o quadril, com bordas serrilhadas; (3) linha vertical do cajado terminando numa forma redonda de crânio acima da cabeça, com o sino pendurado; (4) barra do hábito serrilhada; (5) braço esquerdo saindo para a frente/lado com dedos abertos. Se só o cajado com crânio sobrar, ainda tem que dizer 'necromante'."
+  },
+  "paleta": {
+    "habito": "#1C1D22",
+    "cinza_mortalha": "#4E535A",
+    "tinta_preta": "#0D0C10",
+    "osso": "#CBBE9C",
+    "ferro": "#3A3D42",
+    "pele": "#8C8580",
+    "necrose": "#5B6C7E",
+    "olhos": "#B4FFE8",
+    "espectral": "#3DFFC4",
+    "vermelho_rubrica": "#7A1C18"
+  },
+  "paleta_uso": {
+    "habito": "DOMINANTE (quase preto frio) — habito_tronco, habito_saia (barra em tiras), mangas, meias, capuz (lado de fora)",
+    "cinza_mortalha": "SECUNDÁRIA (cinza frio de mortalha) — mozeta esfarrapada, panos dos pés, cinto de corda, barba rala",
+    "tinta_preta": "SOMBRA — forro do capuz, estola (pano), capa do livro, haste e amarras do cajado, chifre do tinteiro, pontas necrosadas da mão direita, manchas de tinta da mão esquerda",
+    "osso": "SECUNDÁRIA CLARA (marfim velho) — crânio do Abade no cajado, ossos da estola, rosário, crânio pequeno do cinto, folhas do livro, pena",
+    "ferro": "ferro escuro e fosco — campainha de finados (com argola e badalo), corrente de biblioteca, cantoneiras e fecho do livro, arame do crânio, ponteira do cajado, aro do tinteiro",
+    "pele": "corpo (cinzento e apagado): rosto, pescoço, mão esquerda e o que ficar à mostra",
+    "necrose": "mão e antebraço DIREITOS até o cotovelo (casca), cinza-azulado",
+    "olhos": "globos oculares do corpo, EMISSIVOS (núcleo claro da luz espectral)",
+    "espectral": "ÚNICA COR DE PODER (emissiva) — órbitas do crânio do cajado, veias da mão/antebraço direitos, runa da capa do livro, luz das folhas, luz do tinteiro, 5 almas flutuantes",
+    "vermelho_rubrica": "ACENTO ÚNICO — fita marcadora do livro (nenhuma outra peça)"
+  },
+  "materiais": {
+    "habito": {
+      "rugosidade": 0.92
+    },
+    "cinza_mortalha": {
+      "rugosidade": 0.95
+    },
+    "tinta_preta": {
+      "rugosidade": 0.85
+    },
+    "osso": {
+      "rugosidade": 0.7
+    },
+    "ferro": {
+      "metalico": 0.6,
+      "rugosidade": 0.7
+    },
+    "pele": {
+      "rugosidade": 0.6
+    },
+    "necrose": {
+      "rugosidade": 0.5
+    },
+    "olhos": {
+      "emissao": 6.0,
+      "rugosidade": 0.2
+    },
+    "espectral": {
+      "emissao": 5.0,
+      "rugosidade": 0.4
+    },
+    "vermelho_rubrica": {
+      "rugosidade": 0.6
+    }
+  },
+  "pecas": [
+    {
+      "nome": "corpo",
+      "tecnica": "criar_humano",
+      "cor": "pele",
+      "obrigatoria": true,
+      "forma": "corpo MakeHuman com as macros e alvos de 'humano', escalado para altura_m",
+      "notas": "pele cinzenta e apagada (não rosada). Tonsura escondida pelo capuz: não modelar cabelo. Não oculte o topo do crânio nem a sola dos pés (altura)"
+    },
+    {
+      "nome": "olhos",
+      "tecnica": "criar_humano",
+      "cor": "olhos",
+      "obrigatoria": true,
+      "forma": "globos oculares do próprio corpo (criar_humano(..., olhos=m['olhos']))",
+      "notas": "EMISSIVOS (emissao 6): são os dois pontos de luz dentro da sombra do capuz. Precisam aparecer de frente no preview; se o capuz os cobrir, recue a aba ou reduza Head na pose, não apague a emissão"
+    },
+    {
+      "nome": "barba",
+      "tecnica": "casca",
+      "cor": "cinza_mortalha",
+      "obrigatoria": false,
+      "regiao": "vértices do rosto com peso em mixamorig:Head filtrados por posição: maxilar, queixo e buço (abaixo do nariz, à frente das orelhas, até ~1 cm sob o queixo)",
+      "notas": "barba grisalha rala por fazer: afastamento ~2 mm, sem espessura, ocultar=False. Fica quase toda na sombra; pode ser omitida se der artefato"
+    },
+    {
+      "nome": "meias",
+      "tecnica": "casca",
+      "cor": "habito",
+      "obrigatoria": false,
+      "regiao": "pernas: OSSOS_PERNAS (coxa e canela), do tornozelo até a virilha",
+      "notas": "afastamento ~5 mm, ocultar=True. Mesma cor do hábito: se a perna encostar na saia ao andar, não aparece pele"
+    },
+    {
+      "nome": "pes_panos",
+      "tecnica": "casca",
+      "cor": "cinza_mortalha",
+      "obrigatoria": true,
+      "regiao": "pés: mixamorig:LeftFoot, LeftToeBase, RightFoot, RightToeBase + ~8 cm da canela acima do tornozelo",
+      "notas": "tiras de mortalha enroladas: afastamento ~6 mm, espessura ~4 mm. Para ler como 'enrolado', desloque anéis alternados ~2–3 mm para fora (faixas em espiral) ou acrescente 3–4 toros achatados por pé (prender em LeftFoot/RightFoot) na mesma cor. Ocultar só o peito do pé e os dedos; preserve sola e calcanhar do corpo (altura). Nenhuma pele rosada à mostra"
+    },
+    {
+      "nome": "habito_tronco",
+      "tecnica": "casca",
+      "cor": "habito",
+      "obrigatoria": true,
+      "regiao": "OSSOS_TRONCO + mixamorig:LeftArm, LeftForeArm, RightArm (+ base do pescoço): do quadril (z≈0,90) à base do pescoço; braço esquerdo até o punho; braço DIREITO só até o cotovelo",
+      "notas": "afastamento ~1,5 cm, espessura ~4 mm, ocultar=True. O antebraço direito NÃO entra (fica com a casca de necrose)"
+    },
+    {
+      "nome": "manga_esquerda",
+      "tecnica": "vestir",
+      "cor": "habito",
+      "obrigatoria": true,
+      "forma": "cone truncado aberto do meio do antebraço até o punho (boca raio ~0,10 m), com a borda de baixo em 6–8 tiras irregulares pendendo 5–14 cm abaixo do antebraço",
+      "notas": "a mão esquerda viva sai do escuro. As tiras pendem para o lado da palma (baixo em T-pose). Pesos do antebraço; suavize. Sem tampa"
+    },
+    {
+      "nome": "manga_direita",
+      "tecnica": "vestir",
+      "cor": "habito",
+      "obrigatoria": true,
+      "forma": "manga curta RASGADA: termina 3–5 cm acima do cotovelo direito, boca larga (raio ~0,09) com 5–6 farrapos de 4–10 cm pendendo sobre o cotovelo",
+      "notas": "mostra o antebraço necrosado inteiro. Pesos de RightArm; os farrapos não podem cobrir as veias acesas"
+    },
+    {
+      "nome": "habito_saia",
+      "tecnica": "vestir",
+      "cor": "habito",
+      "obrigatoria": true,
+      "forma": "cone truncado aberto do quadril (z≈0,92, raio ~0,19) até a barra (raio ~0,32), com a borda de baixo recortada em 14–18 TIRAS irregulares (dentes de 6–16 cm de altura, pontas entre z≈0,04 e z≈0,14, nenhuma abaixo de z=0,03), 2–3 rasgos verticais curtos (8–15 cm) subindo da barra",
+      "notas": "PRECISA DEIXAR AS PERNAS ANDAREM: começa no quadril e abre para baixo. Os rasgos ficam nas laterais e atrás (onde a perna empurra). Suavize os pesos (vertex_group_smooth, 5–10 repetições); anel de cima ~100% Hips. Topo sobrepõe habito_tronco ~5 cm (sob o cinto). Folga de 2 cm no quadril esquerdo para o livro"
+    },
+    {
+      "nome": "capuz",
+      "tecnica": "vestir",
+      "cor": "habito",
+      "obrigatoria": true,
+      "forma": "capuz PONTUDO e fundo: casca larga em torno da cabeça com folga de 2–3 cm; o topo sobe numa PONTA ~14 cm acima do crânio, inclinada ~20° para trás (perfil de gota invertida); a aba frontal é grossa (~2 cm) e projeta-se 6–8 cm à frente da ponta do nariz, descendo até a altura das maçãs do rosto nas laterais",
+      "notas": "É o motivo principal da silhueta. Pesos de Head/Neck/Spine2 (ponta 100% Head). De frente o rosto fica em sombra: aparecem os olhos acesos, a ponta do nariz, a barba e o queixo. Cabeça precisa girar ±30° sem atravessar"
+    },
+    {
+      "nome": "capuz_forro",
+      "tecnica": "vestir",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "superfície interna do capuz (3–5 mm para dentro), visível na abertura em volta do rosto",
+      "notas": "a moldura preta que faz os olhos acesos saltarem. Não encosta no rosto"
+    },
+    {
+      "nome": "mozeta",
+      "tecnica": "vestir",
+      "cor": "cinza_mortalha",
+      "obrigatoria": true,
+      "forma": "capa curta em sino sobre os ombros (era do Abade): sai da base do capuz, cobre ombros, peito e alto das costas até z≈1,22 (T-pose), passando ~8 cm além da ponta de cada ombro; borda de baixo em 12–16 pontas esfarrapadas (comprimentos 6–15 cm), com 2–3 rasgos",
+      "notas": "ALARGA A PARTE DE CIMA da silhueta (~0,56 m de ponta a ponta). Pesos: copie de habito_tronco e limite LeftArm/RightArm a ≤30% (o resto em Spine2/Shoulder), depois suavize, para o braço estendido levantar a borda sem esmagar o pano. Por cima do capuz na base do pescoço, por baixo da estola"
+    },
+    {
+      "nome": "estola",
+      "tecnica": "vestir",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "faixa de pano (~0,11 m de largura, ~8 mm de espessura) que contorna a nuca por cima da mozeta e desce em duas tiras pela frente até o cinto, a ~6 cm de cada lado do esterno",
+      "notas": "base onde os ossos são costurados; passa POR BAIXO do cinto. Pesos copiados do corpo (Spine1/Spine2/Neck)"
+    },
+    {
+      "nome": "estola_pontas",
+      "tecnica": "vestir",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "continuação das duas tiras abaixo do cinto até z≈0,48 (altura do joelho), terminando em pontas cortadas em V",
+      "notas": "vestir(estola_pontas, habito_saia): copiar os pesos da SAIA, não do corpo, para seguir a saia sem rasgar entre as pernas"
+    },
+    {
+      "nome": "estola_ossos",
+      "tecnica": "vestir",
+      "cor": "osso",
+      "obrigatoria": true,
+      "forma": "relíquias em fileiras ordenadas sobre as duas tiras da estola, do ombro ao cinto: vértebras (cilindro curto ~2,5 cm com 2 aletas laterais) alternando com pares de falanges (cápsulas ~3,5 × 1 cm) dispostas em V, ~9 peças por tira; 1 vértebra maior na nuca",
+      "notas": "1–2 mm acima do pano. vestir(estola_ossos, estola) para os ossos acompanharem o pano. Arrumação de ossário (Évora/Sedlec): simétrica, devocional, limpa"
+    },
+    {
+      "nome": "estola_ossos_pontas",
+      "tecnica": "vestir",
+      "cor": "osso",
+      "obrigatoria": false,
+      "forma": "4–5 peças por tira na parte de baixo da estola + 1 falange pendurada em cada ponta em V",
+      "notas": "vestir(estola_ossos_pontas, estola_pontas)"
+    },
+    {
+      "nome": "cinto_corda",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "cinza_mortalha",
+      "obrigatoria": true,
+      "forma": "corda torcida (tubo ~1,4 cm de raio, 2 fios torcidos) em volta da cintura em z≈1,00, com nó do lado esquerdo-frente e duas pontas de ~25 cm pendendo do nó (na lateral, x≈+0,16), terminadas em nó",
+      "notas": "aperta hábito e estola. As pontas ficam do LADO, não na frente, para a coxa não atravessá-las ao andar. Segura corrente do livro, crânio pequeno e tinteiro"
+    },
+    {
+      "nome": "cranio_cinto",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "osso",
+      "obrigatoria": true,
+      "forma": "crânio pequeno (~0,13 m de altura, ~0,10 de largura: calota + face + órbitas fundas, sem mandíbula) pendurado por um cordão curto de ~8 cm, no lado direito do cinto (~(-0,21, -0,07, 0,86)), face virada para frente-fora",
+      "notas": "crânio ANÔNIMO de um irmão sem nome (não identificar como de Tomé). Órbitas fundas, sem brilho (o brilho é do crânio do abade). Por fora da saia, lateral, para a coxa direita não bater. O cordão pode ser parte da mesma malha"
+    },
+    {
+      "nome": "rosario",
+      "tecnica": "prender",
+      "osso": "mixamorig:LeftHand",
+      "cor": "osso",
+      "obrigatoria": true,
+      "forma": "duas voltas de contas de osso (vértebras pequenas e falanges, ~1,2 cm) em volta do punho esquerdo + um fio de ~0,30 m de contas pendendo do punho, terminando numa falange maior",
+      "notas": "o fio deve PENDER PARA BAIXO NA POSE (braço estendido): modele-o no mundo com o esqueleto em pose_apresentacao e leve ao descanso pela inversa da matriz do osso LeftHand (mesma técnica do cajado). Sem cruz nem medalha"
+    },
+    {
+      "nome": "mao_direita_necrose",
+      "tecnica": "casca",
+      "cor": "necrose",
+      "obrigatoria": true,
+      "regiao": "antebraço e mão direitos: mixamorig:RightForeArm + RightHand + falanges 1 e 2 de todos os dedos (RightHandThumb1-2, Index1-2, Middle1-2, Ring1-2, Pinky1-2); começa ~2 cm acima do cotovelo (sob o farrapo da manga). Calcular como zona(antebraço+mão+falanges 1-2)",
+      "notas": "MÃO NECROSADA: casca de material próprio (é a técnica pedida; não pinte o corpo). Afastamento ~1 mm, sem espessura, ocultar=True. Só cor e luz: sem ferida, sem carne exposta, sem deformação"
+    },
+    {
+      "nome": "mao_direita_pontas",
+      "tecnica": "casca",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "regiao": "falange distal dos 5 dedos da direita: mixamorig:RightHandThumb3, RightHandIndex3, RightHandMiddle3, RightHandRing3, RightHandPinky3",
+      "notas": "pontas pretas 'como tinta seca'. Afastamento ~1 mm, ocultar=True"
+    },
+    {
+      "nome": "veias_antebraco",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightForeArm",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "3 linhas de veia ramificadas (tubos raio ~1,5 mm, 6 lados) subindo do punho pelo dorso e pela lateral do antebraço até ~3/4 do comprimento, cada uma com 1–2 ramos curtos que afinam",
+      "notas": "EMISSIVAS. Ficam ~1 mm acima da casca de necrose, nas faces visíveis de frente na pose (dorso/lado externo). Projete os pontos na superfície da casca (closest_point_on_mesh) e afaste 1 mm pela normal"
+    },
+    {
+      "nome": "veias_mao",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "2–3 veias curtas (raio ~1,2 mm) no dorso da mão, do punho em direção aos nós dos dedos",
+      "notas": "continuam as do antebraço; visíveis com a mão fechada no cajado"
+    },
+    {
+      "nome": "mao_esquerda_manchas",
+      "tecnica": "casca",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "regiao": "falange distal do polegar, indicador e médio da esquerda: mixamorig:LeftHandThumb3, LeftHandIndex3, LeftHandMiddle3",
+      "notas": "dedos de copista manchados de tinta. Afastamento ~1 mm, ocultar=True. O resto da mão esquerda é a pele viva do corpo (contraste com a direita)"
+    },
+    {
+      "nome": "livro_capa",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "códice GRANDE 0,28 × 0,12 × 0,38 m (2 capas de ~1,5 cm + lombada arredondada), centro em ~(+0,29, -0,04, 0,76), girado ~-30° em Z para a capa olhar para frente-esquerda; topo em ~0,95, logo abaixo do cinto",
+      "notas": "OBJETO-CHAVE no quadril ESQUERDO, saindo do contorno. Encosta na saia sem atravessá-la, nem com a coxa esquerda avançando"
+    },
+    {
+      "nome": "livro_miolo",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "osso",
+      "obrigatoria": true,
+      "forma": "bloco de folhas recuado ~1 cm, aparecendo nas bordas de cima, de baixo e da frente",
+      "notas": "folhas velhas cor de marfim"
+    },
+    {
+      "nome": "livro_cantoneiras",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "ferro",
+      "obrigatoria": true,
+      "forma": "4 cantoneiras de ferro nos cantos da capa da frente + 2 tiras de ferro na lombada + fecho no meio da borda das folhas",
+      "notas": "ferro escuro e fosco (nada de bronze)"
+    },
+    {
+      "nome": "livro_runa",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "sinal em relevo fino (~1,5 mm) no centro da capa da frente, ~10 cm: um círculo com uma cruz de braços iguais e, entrelaçados, um 'V' e um 'C' latinos (abreviatura de copista)",
+      "notas": "EMISSIVA. Só letras latinas e cruz; nada de hebraico, árabe, runas nórdicas ou pentagrama"
+    },
+    {
+      "nome": "livro_luz_folhas",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "3 linhas finas embutidas na borda das folhas, como luz escapando entre as páginas",
+      "notas": "EMISSIVA"
+    },
+    {
+      "nome": "livro_fita",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "vermelho_rubrica",
+      "obrigatoria": true,
+      "forma": "fita fina (0,025 × 0,004 × 0,20 m) pendendo da borda de baixo do livro, levemente inclinada para fora",
+      "notas": "ÚNICO vermelho do personagem; visível de frente contra o hábito preto"
+    },
+    {
+      "nome": "corrente",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "ferro",
+      "obrigatoria": true,
+      "forma": "10–12 elos (toros raio ~0,018 / ~0,005) alternando 90°, em arco caído do cinto (~(+0,10, -0,15, 1,00)) até o canto de cima do livro, ponto mais baixo em z≈0,90; 1 elo partido pendendo do livro",
+      "notas": "corrente da estante da biblioteca, arrancada"
+    },
+    {
+      "nome": "tinteiro_chifre",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "chifre curvo escuro (~0,15 m), boca para cima (raio ~0,03), no lado direito-trás do cinto (~(-0,18, +0,06, 0,93)), com aro de ferro na boca (pode ser a mesma malha com 2 materiais ou peça separada em ferro)",
+      "notas": "atrás do crânio pequeno, para os dois não se atravessarem"
+    },
+    {
+      "nome": "tinteiro_luz",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "disco/esfera achatada (raio ~0,026) na boca do chifre",
+      "notas": "a tinta de cinza das velas de finados: EMISSIVA"
+    },
+    {
+      "nome": "pena",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "osso",
+      "obrigatoria": false,
+      "forma": "pena ~0,22 m: cálamo fino + vexilo achatado, espetada no tinteiro, inclinada para cima e para trás-fora",
+      "notas": "não pode cruzar o caminho do braço direito quando ele desce"
+    },
+    {
+      "nome": "cajado_haste",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "cilindro RETO de freixo escurecido a fogo, raio ~0,022, levemente irregular (2–3 nós), atravessando o punho da mão direita",
+      "notas": "posicione pela POSE: na pose_apresentacao a haste fica quase vertical (±6°) em x≈-0,38–0,42, y≈-0,10, ponteira em z≈0–0,03 e topo da haste em ~1,82 m. Técnica: posar(arm, pose); modelar o cajado no lugar certo do mundo; levá-lo ao descanso aplicando a inversa de (pose_bone.matrix @ bone.matrix_local.inverted()) do RightHand; depois prender. NADA de gancho"
+    },
+    {
+      "nome": "cajado_ponteira",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "ferro",
+      "obrigatoria": false,
+      "forma": "cilindro curto um pouco mais largo na base da haste",
+      "notas": ""
+    },
+    {
+      "nome": "cajado_amarras",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "tinta_preta",
+      "obrigatoria": true,
+      "forma": "4–5 voltas de tira de couro (toros achatados) no topo da haste e 2 tiras subindo pelos lados do crânio até a calota; 3 voltas de arame de ferro (podem ser peça separada em 'ferro' ou omitidas)",
+      "notas": "o crânio fica AMARRADO, não espetado. As tiras passam pelas têmporas, nunca pelas órbitas"
+    },
+    {
+      "nome": "cranio_abade",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "osso",
+      "obrigatoria": true,
+      "forma": "crânio humano adulto em tamanho real (~0,20 alt × 0,14 larg × 0,18 prof): calota, arcada, órbitas fundas, cavidade nasal, maçãs, maxilar com dentes simplificados em bloco, MANDÍBULA separada presa por arame (boca levemente aberta ~1 cm); centro em ~1,92 m, face virada para a frente (-Y) e um pouco para baixo (~10°)",
+      "notas": "O MOTIVO QUE LÊ 'NECROMANTE' EM SILHUETA: a forma redonda do crânio no alto da linha do cajado, ~26 cm acima da ponta do capuz e por fora do contorno dele. Osso limpo, sem carne. Pode ser feito com esfera deformada + caixas biseladas + booleano para as órbitas"
+    },
+    {
+      "nome": "cranio_abade_orbitas",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "2 esferas achatadas (raio ~0,016) no fundo das órbitas do crânio do abade",
+      "notas": "EMISSIVAS: as órbitas acesas, rimando com os olhos acesos dele logo abaixo"
+    },
+    {
+      "nome": "campainha",
+      "tecnica": "prender",
+      "osso": "mixamorig:RightHand",
+      "cor": "ferro",
+      "obrigatoria": true,
+      "forma": "sino de mão de ferro fosco (cone truncado com ombro arredondado, raio ~0,03 em cima, ~0,05 na boca, ~0,09 de altura, lábio grosso) com argola no topo e badalo esférico, pendurado por 2–3 elos sob o queixo do crânio (boca do sino em ~1,70 m)",
+      "notas": "a campainha de finados, de FERRO escuro (o bronze foi enterrado com a igreja). Pende por fora do contorno do capuz"
+    },
+    {
+      "nome": "alma_chamada",
+      "tecnica": "prender",
+      "osso": "mixamorig:LeftHand",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "chama sem forma ~0,14 m: gota alongada para cima com 2–3 línguas e um rastro fino torcido de ~8 cm embaixo; ~22 cm ABAIXO da palma esquerda, subindo em direção a ela",
+      "notas": "EMISSIVA. É o 'chamado' da pose: a alma sobe do chão até a mão. Modele na pose e leve ao descanso pela inversa do LeftHand (como o cajado). Não pode encostar na mão nem no rosário"
+    },
+    {
+      "nome": "alma_chao",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "chama ~0,10 m com rastro, perto do chão, à frente e à esquerda dele (~(+0,30, -0,45, 0,22))",
+      "notas": "EMISSIVA; outra alma respondendo ao chamado, sob a mão estendida"
+    },
+    {
+      "nome": "alma_ombro",
+      "tecnica": "prender",
+      "osso": "mixamorig:Spine2",
+      "cor": "espectral",
+      "obrigatoria": true,
+      "forma": "chama ~0,09 m com rastro curvo, atrás e acima do ombro esquerdo (~(+0,38, +0,15, 1,62) na pose)",
+      "notas": "EMISSIVA; aparece de frente por fora do contorno da mozeta"
+    },
+    {
+      "nome": "alma_cranio",
+      "tecnica": "prender",
+      "osso": "mixamorig:Head",
+      "cor": "espectral",
+      "obrigatoria": false,
+      "forma": "chama pequena ~0,07 m perto do crânio do abade, entre ele e o capuz (~(-0,22, -0,05, 1,98) na pose)",
+      "notas": "EMISSIVA; liga a luz do crânio à cabeça dele. Mantenha ≥5 cm do capuz e do crânio"
+    },
+    {
+      "nome": "alma_baixa",
+      "tecnica": "prender",
+      "osso": "mixamorig:Hips",
+      "cor": "espectral",
+      "obrigatoria": false,
+      "forma": "chama ~0,08 m atrás e à direita, à altura do joelho (~(-0,30, +0,25, 0,50))",
+      "notas": "EMISSIVA; dá volume ao 'cortejo' no turnaround"
+    }
+  ],
+  "pose_apresentacao": {
+    "mixamorig:Spine": [
+      8,
+      0,
+      0
+    ],
+    "mixamorig:Spine1": [
+      8,
+      0,
+      0
+    ],
+    "mixamorig:Spine2": [
+      6,
+      0,
+      0
+    ],
+    "mixamorig:Neck": [
+      18,
+      0,
+      0
+    ],
+    "mixamorig:Head": [
+      -34,
+      0,
+      0
+    ],
+    "mixamorig:LeftShoulder": [
+      6,
+      0,
+      0
+    ],
+    "mixamorig:LeftArm": [
+      32,
+      0,
+      18
+    ],
+    "mixamorig:LeftForeArm": [
+      8,
+      0,
+      0
+    ],
+    "mixamorig:LeftHand": [
+      0,
+      0,
+      -10
+    ],
+    "mixamorig:LeftHandIndex1": [
+      0,
+      0,
+      -12
+    ],
+    "mixamorig:LeftHandIndex2": [
+      0,
+      0,
+      -20
+    ],
+    "mixamorig:LeftHandIndex3": [
+      0,
+      0,
+      -15
+    ],
+    "mixamorig:LeftHandMiddle1": [
+      0,
+      0,
+      -14
+    ],
+    "mixamorig:LeftHandMiddle2": [
+      0,
+      0,
+      -22
+    ],
+    "mixamorig:LeftHandMiddle3": [
+      0,
+      0,
+      -15
+    ],
+    "mixamorig:LeftHandRing1": [
+      0,
+      0,
+      -16
+    ],
+    "mixamorig:LeftHandRing2": [
+      0,
+      0,
+      -24
+    ],
+    "mixamorig:LeftHandRing3": [
+      0,
+      0,
+      -15
+    ],
+    "mixamorig:LeftHandPinky1": [
+      0,
+      0,
+      -18
+    ],
+    "mixamorig:LeftHandPinky2": [
+      0,
+      0,
+      -26
+    ],
+    "mixamorig:LeftHandPinky3": [
+      0,
+      0,
+      -15
+    ],
+    "mixamorig:RightShoulder": [
+      0,
+      0,
+      -3
+    ],
+    "mixamorig:RightArm": [
+      -10,
+      50,
+      75
+    ],
+    "mixamorig:RightForeArm": [
+      100,
+      0,
+      0
+    ],
+    "mixamorig:RightHand": [
+      0,
+      28,
+      0
+    ],
+    "mixamorig:RightHandIndex1": [
+      0,
+      0,
+      55
+    ],
+    "mixamorig:RightHandIndex2": [
+      0,
+      0,
+      65
+    ],
+    "mixamorig:RightHandIndex3": [
+      0,
+      0,
+      40
+    ],
+    "mixamorig:RightHandMiddle1": [
+      0,
+      0,
+      55
+    ],
+    "mixamorig:RightHandMiddle2": [
+      0,
+      0,
+      65
+    ],
+    "mixamorig:RightHandMiddle3": [
+      0,
+      0,
+      40
+    ],
+    "mixamorig:RightHandRing1": [
+      0,
+      0,
+      55
+    ],
+    "mixamorig:RightHandRing2": [
+      0,
+      0,
+      65
+    ],
+    "mixamorig:RightHandRing3": [
+      0,
+      0,
+      40
+    ],
+    "mixamorig:RightHandPinky1": [
+      0,
+      0,
+      55
+    ],
+    "mixamorig:RightHandPinky2": [
+      0,
+      0,
+      65
+    ],
+    "mixamorig:RightHandPinky3": [
+      0,
+      0,
+      40
+    ],
+    "mixamorig:LeftUpLeg": [
+      -8,
+      0,
+      0
+    ],
+    "mixamorig:LeftLeg": [
+      8,
+      0,
+      0
+    ],
+    "mixamorig:RightUpLeg": [
+      5,
+      0,
+      0
+    ]
+  },
+  "pose_notas": "Postura de copista virada em ameaça. COLUNA: Spine+Spine1+Spine2 = 22° à frente; Neck 18° projeta a cabeça e Head -16° segura o rosto ~24° abaixo do horizonte (queixo baixo, olhos acesos ainda visíveis de frente sob a aba). BRAÇO ESQUERDO (chamado): LeftShoulder X 6 leva a clavícula à frente; LeftArm X 60 gira o braço para a frente (em torno do eixo vertical) e Z -22 o abaixa; somado à curvatura do tronco, o braço aponta à frente e ~30° para baixo, um pouco aberto para fora. Antebraço quase reto (X 8), punho caído (Z -10), dedos abertos e meio curvos, como garra, palma PARA BAIXO, com a alma_chamada subindo por baixo. BRAÇO DIREITO (cajado): espelho da pose que já funcionava no cajado da versão anterior — abaixado 58°, cotovelo dobrado 70° para a frente, punho fechado na haste à altura do peito/cintura, por fora do quadril. PERNAS: passo curto, pé esquerdo à frente (LeftUpLeg -8, LeftLeg 8 deixa a canela vertical) e direito um pouco atrás (RightUpLeg 5). CONVENÇÃO (estudio/humano.py, _normalizar_rolls): nos braços/mãos/dedos o Z local aponta para a frente e o X local para baixo; Z negativo abaixa/fecha o lado esquerdo e Z positivo o direito; X positivo no braço e no antebraço gira para a frente nos dois lados; na coluna, pescoço e cabeça X positivo inclina para a frente; na coxa X negativo leva a perna à frente e na canela X positivo dobra o joelho. Ordem Euler XYZ (X aplicado primeiro). Confira no preview.png: se o braço esquerdo sair para trás, inverta o sinal de X; se os olhos sumirem sob o capuz, troque Head para -20; ajuste RightHand (±20° em Z) para a haste ficar quase vertical; se a saia rasgar com o passo, zere as três rotações de perna. AJUSTES DO MODELADOR (2026-12-21, renders #6–#7): (a) com RightArm [0,0,58] e RightForeArm [70,0,0] o eixo do punho fechado ficava inclinado ~54° (haste deitada); a busca numérica achou RightArm [-10,50,75] (Y 50 = rotação interna do braço), RightForeArm [100,0,0] e RightHand [0,28,0] (torção do punho): haste vertical (±1°) com os dedos fechados nela. (b) Head -16/-20 deixava a câmera do preview ver só as pálpebras; Head -34 deixa o rosto quase na horizontal, com o pescoço projetado, e os olhos acesos aparecem sob a aba. (c) LeftArm [60,0,-22] apontava o braço para a câmera (sumia na silhueta de frente) e, mais baixo, punha a alma sobre a runa do livro; LeftArm [32,0,18] leva o braço para o lado e para a frente, palma para baixo, e a alma fica acima do livro. Nenhum sinal estava invertido.",
+  "limite_triangulos": 100000,
+  "limite_notas": "Referência: corpo MakeHuman ~27 mil; hábito (tronco, saia em tiras, mangas), capuz, forro, mozeta e estola ~38 mil; ossos (estola, rosário, crânios) ~14 mil; cajado, livro, corrente, tinteiro, campainha e almas ~12 mil. Use 8–12 lados nos tubos (veias, corda, elos) e esferas baixas nas contas e vértebras para caber."
+}

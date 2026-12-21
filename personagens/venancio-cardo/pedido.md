@@ -1,0 +1,40 @@
+# Venâncio Cardo — Pedido
+
+## Pedido original
+> Eu quero um necromante medieval
+
+## Briefing
+- **Conceito:** Irmão Venâncio Cardo, ex-monge copista de um mosteiro ibérico do
+  século XIV que, depois de enterrar quase toda a sua comunidade na Peste Negra,
+  descobriu nos livros proibidos da biblioteca como "ouvir" — e depois levantar —
+  os mortos. Necromante moralmente ambíguo: não é um vilão de desenho, acredita que
+  está fazendo o certo, e o preço disso aparece no corpo e nas escolhas dele.
+- **Tom:** fantasia medieval sombria, melancólica e inquietante, sem gore nem
+  violência gráfica (adequado a 12+).
+- **Público/uso:** personagem para jogo ou história de fantasia (pode ser
+  antagonista ou aliado perigoso).
+- **Estilo visual alvo:** 3D estilizado low-poly, legível de longe; silhueta
+  forte e reconhecível.
+
+## Premissas assumidas
+- O pedido não trazia nome, gênero, idade, tom nem papel; o Diretor definiu tudo
+  isso abaixo.
+- Nome: Venâncio Cardo (slug `venancio-cardo`), homem, por volta de 50 anos,
+  aproximadamente 1,75 m.
+- Ambientação: Península Ibérica, por volta de 1350 (Peste Negra), com magia real
+  mas discreta e temida.
+- Necromancia como "ouvir e chamar" os mortos: espíritos, ossos animados e luz
+  fria. Nada de cadáveres em decomposição explícita.
+- Um objeto-chave ligado ao passado de copista (livro, pena, relicário etc.) fica
+  a critério do Roteirista.
+- Sem companheiro morto-vivo no modelo 3D (pode existir na história e nos prompts).
+
+## Log
+- 2026-12-21 — Diretor: briefing aberto.
+- 2026-12-21 — Roteirista: roteiro.md entregue (objeto-chave: Livro dos Defuntos acorrentado ao cinto; âncoras: mãos diferentes, cajado-gancho com campainha, tinteiro de luz fria, hábito com capuz, postura curvada).
+- 2026-12-21 — Designer: design.md, design.json (9 cores, azul_finados emissivo) e prompts-imagem.md entregues.
+- 2026-12-21 — Diretor: o usuário pediu humano REALISTA com esqueleto pronto (Godot, Mixamo, Unity e web). Modelagem blocada interrompida; design volta ao Designer para adaptação.
+- 2026-12-21 — Designer: design adaptado ao humano realista (rig Mixamo, altura de 1,72 m, curvatura na pose de apresentação, 35 peças com técnica de rig).
+- 2026-12-21 — Roteirista: âncoras reforçadas para leitura de necromante (referências de gênero).
+- 2026-12-21 — Designer: redesign com referências de necromante (capuz com olhos acesos, cajado com crânio, relíquias de ossos, farrapos, cor espectral única).
+- 2026-12-21 — Modelador: modelo refeito com o design de necromante (2 iterações, 85 082 triângulos, inspeção sem problemas).
