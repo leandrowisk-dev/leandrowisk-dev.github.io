@@ -436,7 +436,8 @@ corpo, arm = criar_humano(design["humano"], m["pele"], olhos=m["olhos"],
                           altura_m=design["altura_m"])
 tpose(arm)
 # Olhos acesos mais visíveis sob o capuz (Diretor, render #6): globos 12% maiores e
-# 1,5 mm à frente (mostram mais da esfera entre as pálpebras) e emissão 6 -> 16
+# 1,5 mm à frente (mostram mais da esfera entre as pálpebras). A emissão (16) vem do
+# design.json (materiais.olhos.emissao, ratificada pelo Designer)
 _olhos = {i for p in corpo.data.polygons if p.material_index == 1 for i in p.vertices}
 for _s in (1, -1):
     _ids = [i for i in _olhos if corpo.data.vertices[i].co.x * _s > 0]
@@ -445,7 +446,9 @@ for _s in (1, -1):
         v = corpo.data.vertices[i]
         v.co = _c + (v.co - _c) * 1.12 + Vector((0, -0.0015, 0))
 corpo.data.update()
-m["olhos"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 16.0
+EMISSAO_OLHOS = design["materiais"]["olhos"]["emissao"]
+m["olhos"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = EMISSAO_OLHOS
+print("[venancio] emissão dos olhos:", EMISSAO_OLHOS)
 CO = [v.co.copy() for v in corpo.data.vertices]  # descanso (mundo = identidade)
 POSE = design["pose_apresentacao"]
 
@@ -493,11 +496,111 @@ z_barba = {i for i, c in enumerate(CO)
 # ==========================================================================
 meias = casca(corpo, "meias", m["habito"], z_pernas, afastamento=0.005)
 
-pes_panos = casca(corpo, "pes_panos", m["cinza_mortalha"], z_pes, afastamento=0.006)
-# faixas enroladas: anéis alternados saltam ~2,5 mm (espiral), sola rente ao chão
-deslocar_normal(pes_panos, lambda c: 0.0025 * suave(-0.3, 0.3, math.sin(2 * math.pi * (c.z * 1.0 - c.y * 0.55) / 0.026)))
-for v in pes_panos.data.vertices:
+def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, voxel=0.0095):
+    """Panos de mortalha enrolados nos pés, em forma de "bota de pano". A pele dos pés
+    (`vertices`) é fechada em cima, inflada `fechar`, remalhada em voxels e desinflada
+    de volta até `folga`: é um fechamento morfológico, que enche os vãos entre os dedos
+    e apaga as unhas, mas mantém o peito do pé e o tornozelo. Depois é alisada e
+    afastada da pele. Os pesos vêm do corpo (vestir)."""
+    bm = bmesh.new()
+    bm.from_mesh(corpo.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in vertices], context="VERTS")
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * fechar
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    mod = ob.modifiers.new("r", "REMESH")
+    mod.mode = "VOXEL"
+    mod.voxel_size = voxel
+    aplicar_mod(ob, mod)
+    deslocar_normal(ob, lambda c: folga - fechar)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > z_topo], context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    alisar(ob, 10)
+    afastar(ob, [corpo], folga=folga - 0.001)
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+    for p_ in ob.data.polygons:
+        p_.use_smooth = True
+    return ob
+
+
+def faixas_de_pano(base, mat, espessura=0.0055, largura=0.026, folga=0.0012, n=40):
+    """Tiras de mortalha enroladas sobre a bota (anéis inclinados que se cruzam no peito
+    do pé, como uma atadura em oito). Cada tira acompanha a superfície da bota por raios
+    e tem ~5,5 mm de espessura e bordas retas, para ler como pano enrolado."""
+    t = arvore(base)
+    tiras = []
+    for s_ in (1, -1):
+        xc = 0.19 * s_
+        aneis = [  # (centro, eixo do anel, largura)
+            ((xc, 0.012, 0.148), (0.0, -0.10, 1.0), largura),
+            ((xc, 0.008, 0.118), (0.0, 0.22, 1.0), largura),
+            ((xc, -0.010, 0.085), (0.0, -0.55, 0.85), largura),
+            ((xc, -0.060, 0.045), (0.10 * s_, -0.85, 0.55), largura),
+            ((xc + 0.004 * s_, -0.110, 0.035), (-0.12 * s_, -0.90, 0.38), largura),
+            ((xc + 0.006 * s_, -0.160, 0.028), (0.08 * s_, -0.95, 0.30), largura * 0.9),
+        ]
+        for k, (c, eixo, w) in enumerate(aneis):
+            c, eixo = Vector(c), Vector(eixo).normalized()
+            u = eixo.orthogonal().normalized()
+            v = eixo.cross(u)
+            linhas = []
+            for i in range(n):
+                a = 2 * math.pi * i / n
+                d = u * math.cos(a) + v * math.sin(a)
+                lin = []
+                for off in (-w / 2, w / 2):
+                    o = c + eixo * off
+                    hit, nor = raio(t, o + d * 0.3, -d)
+                    if hit is None:
+                        lin = None
+                        break
+                    lin.append((hit, nor))
+                linhas.append(lin)
+            bm = bmesh.new()
+            anel = []
+            for lin in linhas:
+                if lin is None:
+                    anel.append(None)
+                    continue
+                (h0, n0), (h1, n1) = lin
+                anel.append([bm.verts.new(h0 + n0 * folga), bm.verts.new(h0 + n0 * (folga + espessura)),
+                             bm.verts.new(h1 + n1 * (folga + espessura)), bm.verts.new(h1 + n1 * folga)])
+            for i in range(n):
+                a_, b_ = anel[i], anel[(i + 1) % n]
+                if a_ is None or b_ is None:
+                    continue
+                for j in range(3):
+                    bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1]))
+            me = bpy.data.meshes.new("tira")
+            bm.to_mesh(me)
+            bm.free()
+            ob = bpy.data.objects.new("tira", me)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.data.materials.append(mat)
+            for p_ in ob.data.polygons:
+                p_.use_smooth = True
+            tiras.append(ob)
+    return tiras
+
+
+pes_panos = bota_de_pano("pes_panos", m["cinza_mortalha"], z_pes)
+pes_panos = juntar([pes_panos] + faixas_de_pano(pes_panos, m["cinza_mortalha"]), "pes_panos")
+for v in pes_panos.data.vertices:      # sola rente ao chão
     v.co.z = max(v.co.z, 0.0)
+pes_panos.data.update()
+vestir(pes_panos, corpo)               # pesos de Foot, ToeBase e Leg do corpo
 
 habito_tronco = casca(corpo, "habito_tronco", m["habito"], z_tronco, afastamento=0.015)
 alisar(habito_tronco, 8)            # lã grossa não marca músculo
@@ -1041,22 +1144,42 @@ Y_FRENTE_CINTO = ponto_anel(0).y
 
 # ==========================================================================
 # Crânio pequeno anônimo (lado direito do cinto, Hips) com cordão
+# design.json (cranio_cinto): pendurado por um cordão de ~8 cm que CAI NA VERTICAL do
+# cinto, crânio encostado na lateral do quadril direito ~(-0,22, -0,03, 0,84), face
+# para fora e um pouco para a frente. (O Artista de props refaz o objeto em props.py;
+# aqui só a posição.)
 # ==========================================================================
+t_quadril = arvore(habito_saia, estola_pontas)
 cp, _ = cranio("cranio_cinto", m["osso"], escala=0.65, mandibula=False, alvo_tris=900)
-cp.data.transform(Matrix.Rotation(math.radians(-35), 4, "Z") @ Matrix.Rotation(math.radians(8), 4, "X"))
-centro_cp = Vector((-0.21, -0.07, 0.875))
-for _ in range(25):       # fora da saia, com folga
+cp.data.transform(Matrix.Rotation(math.radians(-70), 4, "Z") @ Matrix.Rotation(math.radians(4), 4, "X"))
+centro_cp = Vector((-0.22, -0.03, 0.84))
+fora_cp = Vector((centro_cp.x, centro_cp.y - CINTO_YC, 0)).normalized()
+for _ in range(40):       # sai na horizontal até encostar na saia com ~6 mm de folga
     pior = min(((Vector(v.co) + centro_cp - hit).dot(nor)
-                for v in cp.data.vertices for hit, nor, _, _ in [t_saia.find_nearest(Vector(v.co) + centro_cp)]
+                for v in cp.data.vertices for hit, nor, _, _ in [t_quadril.find_nearest(Vector(v.co) + centro_cp)]
                 if hit is not None), default=1)
-    if pior >= 0.008:
+    if 0.006 <= pior <= 0.009:
         break
-    centro_cp += Vector((-0.6, -0.4, 0)).normalized() * (0.008 - pior + 0.002)
+    centro_cp += fora_cp * (0.0075 - pior)
 cp.data.transform(Matrix.Translation(centro_cp))
-topo_cp = centro_cp + Vector((0, 0, 0.068))
-amarra = ponto_anel(math.atan2(topo_cp.x, -(topo_cp.y - CINTO_YC)), 0.0, Z_CINTO - 0.012)
-cordao = tubo("cordao", [amarra, amarra.lerp(topo_cp, 0.5) + Vector((0, -0.006, 0)), topo_cp],
-              0.0035, m["cinza_mortalha"], lados=6)
+cp.data.update()
+print("[venancio] crânio do cinto em", tuple(round(c, 3) for c in centro_cp))
+# o cordão prende na metade de cima do crânio, no lado que encosta no quadril, e cai
+# rente à saia (que só abre ~2 cm entre o cinto e o crânio): fica quase vertical
+z_topo_cp = max(v.co.z for v in cp.data.vertices)
+topo_cp = min((Vector(v.co) for v in cp.data.vertices if v.co.z > centro_cp.z + 0.025),
+              key=lambda q: Vector((q.x, q.y - CINTO_YC)).length)
+amarra = ponto_anel(math.atan2(topo_cp.x, -(topo_cp.y - CINTO_YC)), 0.004, Z_CINTO - 0.012)
+pts_cordao = []
+for k in range(7):
+    q = amarra.lerp(topo_cp, k / 6)
+    hit, nor = t_quadril.find_nearest(q)[:2]
+    if 0 < k < 6 and hit is not None and (q - hit).dot(nor) < 0.005:
+        q = hit + nor * 0.005
+    pts_cordao.append(q)
+cordao = tubo("cordao", pts_cordao, 0.0035, m["cinza_mortalha"], lados=6)
+print("[venancio] cordão do crânio: queda", round(amarra.z - topo_cp.z, 3), "m, desvio horizontal",
+      round(Vector((amarra.x - topo_cp.x, amarra.y - topo_cp.y)).length, 3), "m")
 cranio_cinto = juntar([cp, cordao], "cranio_cinto")
 prender(cranio_cinto, arm, P + "Hips")
 
@@ -1064,12 +1187,13 @@ prender(cranio_cinto, arm, P + "Hips")
 # Livro dos Defuntos (quadril esquerdo, Hips): capa, miolo, ferragens, runa, luz,
 # fita e corrente
 # ==========================================================================
-# Diretor (render #6): livro ~27% menor que o design (0,28 x 0,12 x 0,38) e encostado na coxa
-KL = 0.73
-LW, LT, LH = 0.28 * KL, 0.12 * KL, 0.38 * KL
+# design.json (livro_capa, ratificado): 0,20 x 0,28 x 0,09 m (largura x altura x espessura),
+# girado +72° em Z, inclinado ~8° em X, centro ~(+0,23, -0,01, 0,78), a ~7 mm da saia
+LW, LT, LH = 0.20, 0.09, 0.28
+KL = LW / 0.28      # escala da runa (desenhada para a capa de 0,28 m da 1ª versão)
 ROT_LIVRO = math.radians(72)     # capa olhando para fora e para a frente (+X, -Y)
 INCL_LIVRO = math.radians(-8)
-centro_livro = Vector((0.22, 0.0, 0.78))
+centro_livro = Vector((0.23, -0.01, 0.78))
 n_quadril = Matrix.Rotation(ROT_LIVRO, 3, "Z") @ Vector((0, 1, 0))
 for _ in range(4):
     M_inv = (Matrix.Translation(centro_livro) @ Matrix.Rotation(ROT_LIVRO, 4, "Z")
@@ -1210,23 +1334,29 @@ for ob in (livro_capa, livro_miolo, livro_cantoneiras, livro_runa, livro_luz_fol
     prender(ob, arm, P + "Hips")
 
 # ==========================================================================
-# Tinteiro de chifre (lado direito, atrás do crânio pequeno) + luz + pena
+# Tinteiro de chifre (frente-direita do cinto) + luz + pena
+# design.json (tinteiro_chifre): boca em ~(-0,16, -0,12, 0,96), ~-50° no anel do cinto,
+# ponta descendo e curvando para a frente e para fora (nunca para trás, onde fica o
+# crânio). Só a posição: o Artista de props refaz o objeto em props.py.
 # ==========================================================================
-boca = ponto_anel(math.radians(-128), 0.03, Z_CINTO - 0.045)
-curva_chifre = [boca + Vector(d) for d in
-                ((0, 0, 0), (-0.004, 0.0, -0.035), (-0.010, 0.010, -0.075), (-0.016, 0.035, -0.105),
-                 (-0.019, 0.065, -0.118), (-0.020, 0.090, -0.112))]
+boca = Vector((-0.16, -0.12, 0.96))
+A_TINT = math.atan2(boca.x, -(boca.y - CINTO_YC))
+fora_t = Vector((math.sin(A_TINT), -math.cos(A_TINT), 0))
+frente_t = Vector((0, -1, 0))
+curva_chifre = [boca + fora_t * o + frente_t * f + Vector((0, 0, dz)) for o, f, dz in
+                ((0, 0, 0), (0.003, 0.002, -0.035), (0.008, 0.008, -0.075), (0.014, 0.020, -0.105),
+                 (0.018, 0.038, -0.118), (0.020, 0.055, -0.112))]
 chifre = tubo("chifre", curva_chifre, [0.031, 0.028, 0.022, 0.016, 0.010, 0.004], m["tinta_preta"],
               lados=14, tampas=True)
 aro = toro_baixo("aro", tuple(boca), 0.032, 0.004, m["ferro"], seg=20)
-topo_tira = ponto_anel(math.radians(-128), 0.004, Z_CINTO)
-tira = aplicar_transf(fita("tira", tuple(topo_tira), tuple(boca + Vector((0.01, 0.0, 0.0))), 0.012, 0.003,
-                           (math.sin(math.radians(-128)), -math.cos(math.radians(-128)), 0),
-                           m["tinta_preta"]))
+topo_tira = ponto_anel(A_TINT, 0.004, Z_CINTO)
+tira = aplicar_transf(fita("tira", tuple(topo_tira), tuple(boca - fora_t * 0.026), 0.012, 0.003,
+                           tuple(fora_t), m["tinta_preta"]))
 tinteiro_luz = aplicar_transf(esfera("tinteiro_luz", tuple(boca + Vector((0, 0, 0.002))), (0.027, 0.027, 0.008),
                                      m["espectral"], segmentos=16, aneis=8))
 base_pena = boca + Vector((0.0, 0.0, -0.03))
-dir_pena = Vector((-0.40, 0.45, 0.80)).normalized()
+# quase vertical, ~15° para fora (-X) e ~10° para a frente
+dir_pena = Vector((-math.sin(math.radians(15)), -math.sin(math.radians(10)), 1.0)).normalized()
 calamo = tubo("pena_c", [base_pena, base_pena + dir_pena * 0.08], [0.003, 0.0025], m["osso"], lados=6)
 vex = [base_pena + dir_pena * (0.07 + 0.15 * k / 8) for k in range(9)]
 lg = [0.005, 0.014, 0.018, 0.019, 0.019, 0.018, 0.015, 0.010, 0.002]
@@ -1234,14 +1364,18 @@ vexilo = tubo("pena_v", vex, lg, m["osso"], lados=8, achatar=0.15, ref=Vector((0
 pena = juntar([calamo, vexilo], "pena")
 tinteiro_chifre = juntar([chifre, aro, tira], "tinteiro_chifre")
 tinteiro = [tinteiro_chifre, tinteiro_luz, pena]
-for _ in range(20):        # o conjunto sai para fora até ter folga da saia
-    pior = min(((v.co - hit).dot(nor) for v in chifre.data.vertices
-                for hit, nor, _, _ in [t_saia.find_nearest(v.co)] if hit is not None), default=1)
+for _ in range(30):        # o conjunto sai para fora até ter folga da saia e da estola
+    pior = min(((v.co - hit).dot(nor) for v in tinteiro_chifre.data.vertices
+                for hit, nor, _, _ in [t_quadril.find_nearest(v.co)] if hit is not None), default=1)
     if pior >= 0.006:
         break
     for ob in tinteiro:
-        ob.data.transform(Matrix.Translation(Vector((-0.6, 0.8, 0)).normalized() * (0.006 - pior + 0.001)))
+        ob.data.transform(Matrix.Translation(fora_t * (0.006 - pior + 0.001)))
         ob.data.update()
+_c_t = sum((v.co for v in tinteiro_luz.data.vertices), Vector()) / len(tinteiro_luz.data.vertices)
+_folga_cr = min((v.co - w.co).length for v in tinteiro_chifre.data.vertices for w in list(cranio_cinto.data.vertices)[::3])
+print("[venancio] boca do tinteiro em", tuple(round(c, 3) for c in _c_t), "| folga até o crânio:",
+      round(_folga_cr, 3), "m")
 for ob in tinteiro:
     prender(ob, arm, P + "Hips")
 
@@ -1509,6 +1643,22 @@ if RAPIDO:
     close("cajado", topo_h + Vector((0, 0, 0.05)), 0.5)
     close("mao", arm.pose.bones[P + "RightHand"].head, 0.4, az=-30)
     close("esq", arm.pose.bones[P + "LeftHand"].head + Vector((0, 0, -0.15)), 0.6, az=60)
+    for az_p in (30, -40):
+        close(f"pes{az_p}", Vector((0, -0.08, 0.08)), 0.55, az=az_p, el=20)
+    for az_c in (-35, -90, 0):
+        close(f"cinto_d{az_c}", Vector((-0.24, -0.08, 0.98)), 0.5, az=az_c, el=8)
+    dg = bpy.context.evaluated_depsgraph_get()
+
+    def _pts(o):
+        e_ = o.evaluated_get(dg)
+        me_ = e_.to_mesh()
+        r_ = [e_.matrix_world @ v.co for v in me_.vertices]
+        e_.to_mesh_clear()
+        return r_
+    _pp = _pts(pena)
+    _ant = [q for o in (corpo, manga_direita, mao_direita_necrose) for q in _pts(o)]
+    print("[venancio] pena x braço direito (pose): menor distância",
+          round(min(min((a - b).length for b in _ant[::4]) for a in _pp[::2]), 3), "m")
     bl.renderizar_silhueta(pasta / "rap_silhueta.png", resolucao=400)
     posar(arm, {**POSE, **TESTE})
     bl.renderizar_preview(pasta / "rap_rig.png", resolucao=600, amostras=12, azimute=35)

@@ -20,15 +20,21 @@
     },
     "modelador": {
       "inicio": "2026-12-21T20:02:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Panos dos pés e ajustes do Revisor"
+      "estado": "concluido",
+      "nota": "Pés de pano, crânio e tinteiro reposicionados (render #9)",
+      "fim": "2026-12-21T20:17:12+00:00"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
       "estado": "correcao",
       "nota": "Parece necromante; falta o design registrar a pose, o livro e os olhos"
+    },
+    "props": {
+      "inicio": "2026-12-21T20:17:12+00:00",
+      "estado": "em_andamento",
+      "nota": "Refazendo cajado, crânios, sino, livro e tinteiro"
     }
   },
-  "atualizado": "2026-12-21T20:02:30+00:00",
+  "atualizado": "2026-12-21T20:17:12+00:00",
   "rodada": 6
 }

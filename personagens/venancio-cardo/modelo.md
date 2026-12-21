@@ -7,7 +7,10 @@ Gerado por `python3 personagens/venancio-cardo/modelo.py` (≈25 s, Cycles CPU).
 Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Mixamo, Unity),
 `tpose.png`, `preview.png`, `silhueta.png` e `rig_teste.png`.
 
-Versão atual: redesign "necromante" (renders #6 e #7 da sequência; o #7 é o entregue).
+Versão atual: redesign "necromante". O render entregue é o **#9** da sequência
+(`.iteracoes/009.png`, 2026-12-21). O #8 foi regerado pelo Diretor depois da correção
+das cores. O #9 traz os ajustes da rodada 3 do Revisor: panos dos pés, crânio do cinto,
+tinteiro e livro com as medidas ratificadas (ver "Rodada 3" abaixo).
 
 ## Inspeção (`python3 estudio/inspecionar_glb.py personagens/venancio-cardo`)
 | Item | Valor |
@@ -15,12 +18,12 @@ Versão atual: redesign "necromante" (renders #6 e #7 da sequência; o #7 é o e
 | problemas | `[]` |
 | altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
 | caixa total (com cajado e almas, T-pose) | 1,72 × 2,02 m (largura × prof.) |
-| triângulos | 85 082 (limite 100 000) |
+| triângulos | 88 854 (limite 100 000; eram 85 082 no #8, +3 772 dos panos dos pés) |
 | malhas | 44 (45 peças: os `olhos` são parte do `corpo`) |
 | ossos | 52 (os 22 essenciais Mixamo presentes) |
 | influências por vértice | máx. 4 |
 | vértices sem peso | 0 |
-| tamanho do .glb | ~2,8 MB |
+| tamanho do .glb | ~2,9 MB (`.fbx` ~4,7 MB) |
 | materiais | os 10 da paleta, nenhum extra |
 
 Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
@@ -32,7 +35,7 @@ Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
 | olhos | `corpo` (material `olhos`) | criar_humano | Head |
 | barba | `barba` | casca 2 mm, sem ocultar | Head |
 | meias | `meias` | casca 5 mm, ocultar | coxas e canelas |
-| pes_panos | `pes_panos` | casca 6 mm com faixas em espiral (2,5 mm), ocultar o peito do pé | Foot, ToeBase, Leg |
+| pes_panos | `pes_panos` | "bota de pano" + 12 tiras enroladas, **vestir** com os pesos do corpo, ocultar o peito do pé (ver Rodada 3) | Foot, ToeBase, Leg |
 | habito_tronco | `habito_tronco` | casca 15 mm alisada; braço direito só até o cotovelo | tronco, clavículas, braços |
 | manga_esquerda | `manga_esquerda` | vestir (cone + 7 farrapos de 5–14 cm); Hand → ForeArm | LeftForeArm |
 | manga_direita | `manga_direita` | vestir (curta, 6 farrapos sobre o cotovelo); ForeArm/Hand → Arm | RightArm |
@@ -45,7 +48,7 @@ Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
 | estola_ossos | `estola_ossos` | vestir com os pesos da estola (vértebras + pares de falanges, vértebra grande na nuca) | idem estola |
 | estola_ossos_pontas | `estola_ossos_pontas` | vestir com os pesos de estola_pontas (+ falange pendurada) | idem saia |
 | cinto_corda | `cinto_corda` | vestir com os pesos da saia (ver simplificações) | anel 100% Hips; pontas seguem a coxa |
-| cranio_cinto | `cranio_cinto` (+ cordão) | prender | Hips |
+| cranio_cinto | `cranio_cinto` (+ cordão vertical) | prender (pendurado na lateral do quadril direito) | Hips |
 | rosario | `rosario` | prender (fio modelado na pose) | LeftHand |
 | mao_direita_necrose | `mao_direita_necrose` | casca 1 mm, ocultar | RightForeArm, RightHand, falanges 1–2 |
 | mao_direita_pontas | `mao_direita_pontas` | casca, ocultar | falanges 3 da direita |
@@ -54,7 +57,7 @@ Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
 | mao_esquerda_manchas | `mao_esquerda_manchas` | casca, ocultar | falanges 3 de polegar, indicador e médio |
 | livro_capa / miolo / cantoneiras / runa / luz_folhas / fita | mesmos nomes | prender | Hips |
 | corrente | `corrente` (11 elos + elo partido) | prender | Hips |
-| tinteiro_chifre (+ aro de ferro e tira) | `tinteiro_chifre` | prender | Hips |
+| tinteiro_chifre (+ aro de ferro e tira) | `tinteiro_chifre` | prender (frente-direita do cinto) | Hips |
 | tinteiro_luz | `tinteiro_luz` | prender | Hips |
 | pena | `pena` | prender | Hips |
 | cajado_haste / cajado_ponteira | mesmos nomes | prender (modelado na pose) | RightHand |
@@ -84,17 +87,68 @@ Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
   na frente do rosto na câmera.
 
 ## Pedidos do Diretor (render #6)
-1. **Livro:** ficou 27% menor (0,204 × 0,088 × 0,277 m). A capa está girada 72° para
-   fora e o livro encosta na lateral da coxa esquerda, a 7 mm da saia.
+1. **Livro:** ficou menor, hoje 0,20 × 0,28 × 0,09 m (largura × altura × espessura,
+   medidas ratificadas no `design.json`). A capa está girada 72° para fora e o livro
+   encosta na lateral da coxa esquerda, a 7 mm da saia.
 2. **Olhos:** os globos ficaram 12% maiores e 1,5 mm mais à frente, e a emissão subiu
-   de 6 para 16 (no `modelo.py`). Agora são o ponto mais aceso do rosto e jogam luz
+   de 6 para 16. Hoje o `modelo.py` lê o 16 de `materiais.olhos.emissao` no `design.json`. Agora são o ponto mais aceso do rosto e jogam luz
    verde-azulada nas pálpebras. Na vista 3/4 do preview só o olho direito aparece,
    porque a parede do capuz esconde o esquerdo. De frente (az 0–10°) aparecem os dois.
 3. **Mão direita:** fecha na haste (conferido em close nas vistas de -30° e 30°).
 
+## Rodada 3 (Revisor, render #9)
+O `modelo.py` foi conferido contra o `design.json` ratificado:
+- **Pose:** lida direto de `pose_apresentacao`, sem valores fixos no código. Os
+  valores são Head -34, LeftArm [32,0,18], RightArm [-10,50,75], RightForeArm
+  [100,0,0] e RightHand [0,28,0].
+- **Emissão dos olhos:** 16, lida de `materiais.olhos.emissao`. O valor fixo no
+  código foi removido.
+- **Livro:** 0,20 × 0,28 × 0,09 m, girado +72° em Z e inclinado 8° em X, a 7 mm
+  da saia. A runa manteve o tamanho anterior.
+- **`cinto_corda`:** `vestir` com os pesos de `habito_saia`, como no design.
+
+Ajustes desta rodada:
+1. **`pes_panos`:** antes era uma casca de 6 mm que copiava os dedos, as unhas e
+   os vãos, e as faixas de 2,5 mm mal apareciam. Agora a peça é feita em dois
+   passos e lê como pano de mortalha enrolado:
+   - **Bota de pano:** pega a pele dos pés até 16 cm de altura e fecha a boca.
+     Depois infla 12 mm, refaz a malha em voxels de 9,5 mm, desinfla até 6 mm da
+     pele, alisa e afasta. Isso funciona como um fechamento: enche os vãos entre
+     os dedos e apaga as unhas, mas mantém o peito do pé, o calcanhar e o
+     tornozelo.
+   - **12 tiras de mortalha (6 por pé):** anéis inclinados que se cruzam no peito
+     do pé, como uma atadura em oito. Cada tira tem 2,6 cm de largura e **5,5 mm
+     de espessura**, com bordas retas, e acompanha a superfície da bota.
+
+   A bota e as tiras formam uma malha só, riggada com `vestir` a partir dos pesos
+   do corpo (Foot, ToeBase e Leg). A pele do peito do pé e dos dedos continua
+   oculta, a sola fica rente ao chão e nenhuma pele aparece no preview nem no
+   rig_teste. Isso inclui o pé levantado, com os dedos dobrados.
+2. **`cranio_cinto`:** agora fica pendurado na lateral do quadril direito, com a
+   face virada para fora e ~20° para a frente. O cordão prende na metade de cima
+   do crânio, do lado do quadril, e **cai na vertical** por 11 cm. Ele desce
+   rente à saia, que só se abre ~4 cm nesse trecho, e não há mais a "vareta"
+   horizontal. Centro: (-0,299, -0,028, 0,84), ver dúvida 1.
+3. **Tinteiro e pena:** saíram de trás do quadril para a frente-direita do
+   cinto. A boca ficou em (-0,195, -0,138, 0,962), ver dúvida 2. A ponta do
+   chifre desce e curva para a frente e para fora. A pena sobe quase vertical,
+   15° para fora e 10° para a frente. O tinteiro aparece no preview, ao lado da
+   mão do cajado. Folgas: 6 mm da saia e da estola, 7,8 cm do crânio pequeno e
+   7 cm do antebraço direito na pose. Os dois objetos só foram reposicionados; o
+   Artista de props vai refazê-los em `props.py`.
+4. **rig_teste: cajado acima da cabeça.** Na pose exagerada, o braço direito
+   sobe acima da cabeça. A haste (~1,9 m) passa então por trás do capuz e a
+   ponta encosta na manga esquerda. A causa é o comprimento do cajado preso
+   100% à mão direita, não os pesos. **Animações com o braço direito acima da
+   cabeça (erguer o cajado, golpe por cima) vão pedir ajuste do punho**
+   (`RightHand`), para a haste sair inclinada para fora e para trás, ou um IK ou
+   ponto de pivô no cajado no motor. Em animações com o braço abaixo do ombro,
+   como andar, idle e chamado, a haste não toca o corpo.
+
 ## Simplificações
-- `pes_panos`, `habito_tronco` e `meias` são cascas sem espessura (Solidify) para
-  economizar ~10 mil triângulos. O material não tem backface culling, então não
+- `habito_tronco` e `meias` são cascas sem espessura (Solidify) para economizar
+  ~10 mil triângulos. A bota de `pes_panos` também é uma superfície sem espessura.
+  Só as tiras por cima dela têm espessura real (5,5 mm). O material não tem backface culling, então não
   aparecem buracos.
 - `cinto_corda` usa **vestir com os pesos da saia**, não `prender` em Hips. O anel
   na cintura sai 100% Hips, igual ao prender, mas as pontas penduradas seguem a coxa
@@ -109,16 +163,37 @@ Na pose de apresentação o topo do crânio do abade fica em 2,01 m.
 - O livro é rígido em Hips. Com a coxa esquerda muito levantada (75° no
   rig_teste), a saia passa por trás dele.
 
-## Dúvidas para o Designer
-1. **Livro:** o design pedia `-30°` em Z para a capa "olhar para frente-esquerda",
-   mas na convenção (+X = esquerda) quem faz isso é `+Z`. Depois do pedido do Diretor
-   o livro ficou com +72° e 73% do tamanho. Vale atualizar as medidas no
-   `design.json`?
-2. **Olhos:** a emissão de `olhos` no `design.json` continua 6, mas o modelo usa 16 (pedido
-   do Diretor). Querem levar o 16 para o design?
-3. **Pose:** `pose_apresentacao` mudou em Head, LeftArm, RightArm, RightForeArm e
-   RightHand (motivos acima e em `pose_notas`). O `design.json` foi regravado com o
-   mesmo conteúdo e indentação expandida.
+## Dúvidas para o Diretor e o Designer
+As três dúvidas anteriores (livro, olhos 16 e pose) foram ratificadas pelo Designer
+no `design.json` e estão resolvidas. Ficam estas:
+1. **Crânio do cinto:** o design pede o centro em ~(-0,22, -0,03, 0,84). Ali o
+   crânio (~11,7 cm de altura, ~11 cm de fundo, com a face para fora) entraria
+   ~5 cm no quadril, porque nessa altura a saia tem ~0,21–0,22 m de meia-largura.
+   Ele foi afastado na horizontal até ficar a 6–9 mm da saia, com centro em
+   (-0,299, -0,028, 0,84). Vale corrigir a coordenada no design, ou o Artista de
+   props pode fazer um crânio menor ou virado de lado para ele ficar mais rente.
+2. **Tinteiro:** a boca pedida em ~(-0,16, -0,12, 0,96) fica dentro da saia ou da
+   ponta direita da estola. Ela foi empurrada para fora até ter 6 mm de folga e
+   ficou em (-0,195, -0,138, 0,962). Visto de lado (câmera a -90°), a pena parece
+   cruzar o antebraço direito, mas a distância real na pose é de 7 cm.
+3. **Livro:** o centro sugerido, ~(+0,23, -0,01, 0,78), também fica dentro da
+   saia. A regra de "7 mm da saia" leva o centro a (0,313, -0,037, 0,78), o mesmo
+   lugar dos renders #6 a #8.
+4. **`pes_panos`:** o design diz `tecnica: "casca"`. Hoje a peça sai da pele do
+   corpo (como uma casca), mas é remalhada e riggada com `vestir`. Vale trocar para
+   `vestir` no `design.json`.
+5. **Guia AAA (`estudio/guias/personagem-realista.md`):** esta rodada não
+   refatorou o modelo. Pelo guia, ainda estão fora do alvo:
+   - **Triângulos:** 88 854, acima dos 40–70 mil sugeridos para PC/console.
+   - **Malhas:** 44, contra ≤ 10 sugeridas. Dá para juntar as peças rígidas de
+     mesmo material e osso: livro, tinteiro, cajado e almas.
+   - **Ossos secundários:** o livro, a corrente, o crânio do cinto e o tinteiro
+     ainda não têm ossos secundários para spring bones (isso é do setor
+     Animador).
+   - **Córnea e LODs:** não há córnea brilhante separada (os olhos são
+     emissivos) nem LODs.
+
+   Se o Diretor quiser esse padrão, é uma rodada própria de otimização.
 
 ## Instruções de uso
 - **Godot 4:** importe o `.glb`. Em *Import → Skeleton3D → Retarget*, use
