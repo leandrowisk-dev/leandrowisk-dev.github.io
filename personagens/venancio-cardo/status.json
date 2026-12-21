@@ -14,9 +14,8 @@
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "concluido",
-      "nota": "Pose/livro/olhos ratificados; superfícies e setor de cada peça",
-      "fim": "2026-12-21T20:02:30+00:00"
+      "estado": "correcao",
+      "nota": "Alinhar posições dos props e pega do cajado"
     },
     "modelador": {
       "inicio": "2026-12-21T20:02:30+00:00",
@@ -31,10 +30,11 @@
     },
     "props": {
       "inicio": "2026-12-21T20:17:12+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo cajado, crânios, sino, livro e tinteiro"
+      "estado": "concluido",
+      "nota": "props.py com 8 props, 13,8 mil triângulos (render #11)",
+      "fim": "2026-12-21T20:53:40+00:00"
     }
   },
-  "atualizado": "2026-12-21T20:17:12+00:00",
-  "rodada": 6
+  "atualizado": "2026-12-21T20:53:40+00:00",
+  "rodada": 7
 }
