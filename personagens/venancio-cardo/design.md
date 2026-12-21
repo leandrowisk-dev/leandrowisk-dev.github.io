@@ -179,7 +179,7 @@ cobre outra superfície, a peça aponta para a variante `"<cor>__<superficie>"`
 | 4 | Mão direita necrosada até o cotovelo: cinza-azulada, veias acesas, pontas pretas; manga rasgada; mão esquerda viva e manchada de tinta | casca `necrose` (antebraço, mão e falanges 1–2), casca `tinta_preta` nas falanges 3, veias `espectral` em tubos finos presos a RightForeArm/RightHand; manga direita rasgada acima do cotovelo; mão esquerda com a pele do corpo e as pontas manchadas | **partes do corpo "não humanas"**, com o poder consumindo o corpo (Wulirocks, Diablo); aqui só cor e luz, sem gore |
 | 5 | Livro dos Defuntos maior e escuro, cantoneiras de ferro, corrente em arco, runa acesa, luz nas folhas, tinteiro aceso | códice 20 × 28 × 9 cm no quadril esquerdo, girado +72° em Z (capa para fora e um pouco para a frente), capa `tinta_preta`, ferragens `ferro`, folhas `osso`, runa latina (círculo, cruz, V e C) e linhas nas folhas em `espectral`, fita `vermelho_rubrica`, corrente de 10–12 elos; tinteiro de chifre `tinta_preta` com luz `espectral` na frente-direita do cinto, visível de frente | **grimório escuro, acorrentado, com runas acesas** (Necromantic Grimoire do Skyrim, concept art) |
 | 6 | Hábito quase preto em farrapos na barra e nas mangas, mozeta esfarrapada, cinto de corda, pés em panos | hábito `habito` com 14–18 tiras e rasgos laterais na barra; mangas em farrapos; mozeta `cinza_mortalha` com 12–16 pontas; corda `cinza_mortalha`; cascas de pano nos pés | **robe preto em farrapos** (packs de referência, robes de necromante do Skyrim) e **ombros alargados** (ombreiras em concept art), aqui feitos com pano, não com armadura |
-| 7 | Pose de poder: costas curvadas, queixo baixo, mão esquerda estendida com a palma para baixo, mão direita no cajado | Spine+Spine1+Spine2 = 22°, Neck 18 e Head -34: o pescoço vai à frente e o rosto olha por baixo da aba, com os olhos acesos visíveis; LeftArm [32,0,18] leva o braço para o lado e para a frente, fora do contorno, com punho caído, palma para baixo e dedos em garra; alma subindo sob a palma, acima do livro; RightArm [-10,50,75], RightForeArm [100,0,0] e RightHand [0,28,0] deixam a haste vertical com a mão fechada nela; passo curto com o pé esquerdo à frente | **gesto de invocação** com magia saindo da mão (wallpapers e fan art de "soul fire") |
+| 7 | Pose de poder: costas curvadas, cabeça quase neutra com o olhar vindo por baixo da aba do capuz pontudo e os olhos acesos, mão esquerda estendida com a palma para baixo, mão direita no cajado | Spine+Spine1+Spine2 = 22°, Neck 18 e Head -34: o pescoço vai à frente e o rosto olha por baixo da aba, com os olhos acesos visíveis; LeftArm [32,0,18] leva o braço para o lado e para a frente, fora do contorno, com punho caído, palma para baixo e dedos em garra; alma subindo sob a palma, acima do livro; RightArm [-10,50,75], RightForeArm [100,0,0] e RightHand [0,28,0] deixam a haste vertical com a mão fechada nela; passo curto com o pé esquerdo à frente | **gesto de invocação** com magia saindo da mão (wallpapers e fan art de "soul fire") |
 | 8 | Uma só cor de poder (olhos, órbitas, runa, folhas, tinteiro, veias, 3–5 almas); vermelho-rubrica como único quente | `espectral` #3DFFC4 (emissão 5) em todos esses pontos, `olhos` como o núcleo claro dela; **5 almas** em forma de chama, sem figura humana; `vermelho_rubrica` só na fita | **uma única cor espectral saturada sobre roupa quase preta** (wallpapers de "green soul fire", Minecraft Dungeons, JayGraphixx) |
 
 O espírito Tomé não entra no modelo, só no prompt de cena. Não há sangue, carne,
@@ -282,6 +282,9 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
 - letras legíveis ou símbolos de outras escritas.
 
 ## Histórico de correções
+- **2026-12-21 — Texto da âncora 7 alinhado ao roteiro.** A tabela de âncoras e
+  o item de pose do histórico passam a dizer: cabeça quase neutra, olhar por baixo
+  da aba do capuz pontudo, olhos acesos. Valores de pose e `design.json` inalterados.
 - **2026-12-21 — Revisão rodada 3 e novos setores (Props e Materiais).**
   - **Pose ratificada:** o Designer assume os ajustes do Modelador. Ficam Head -34
     (com -16/-20 o preview só via as pálpebras), LeftArm [32,0,18] (o braço que
@@ -332,7 +335,8 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
   - **Rosto:** alvos mais encovados (bochechas, têmporas, cabeça sem gordura, cenho e
     boca caídos). `weight` baixou de 0,3 para 0,25.
   - **Pose:** chamado dos mortos, com o braço esquerdo estendido [60,0,-22], a mão
-    direita no cajado, o queixo baixo e um passo curto. Segue a convenção de
+    direita no cajado, o olhar por baixo da aba do capuz com os olhos acesos e um
+    passo curto. Segue a convenção de
     `_normalizar_rolls`.
 - **2026-12-21 — Novo padrão: humano realista e riggado (pedido do usuário).**
   - Estilo "3D realista, riggado (Mixamo)", com `rig: "mixamo"` e o bloco `humano`.

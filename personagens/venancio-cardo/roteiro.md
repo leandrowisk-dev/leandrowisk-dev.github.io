@@ -84,8 +84,8 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
   frente, a postura de trinta anos sobre a estante. Esfrega o polegar e o indicador
   da mão esquerda como quem limpa tinta que não está lá. Quando caminha, conta os
   passos em latim, baixinho. Para antes de cruzar qualquer porta, por hábito do
-  claustro. Diante dos vivos, baixa o queixo e olha de baixo para cima, de dentro do
-  capuz. Toca a campainha uma única vez antes de falar com os mortos, nunca duas.
+  claustro. Diante dos vivos, olha de dentro da sombra do capuz, por baixo da aba.
+  Toca a campainha uma única vez antes de falar com os mortos, nunca duas.
   Move-se devagar e quase sem som. Quando fica nervoso, protege o livro com o
   antebraço, como quem protege uma criança.
 
@@ -197,13 +197,15 @@ iluminado ou hábito liso.
    era a do Abade Ourique: ele a vestiu porque não sobrou ninguém para presidir o
    ofício, e isso diz o que ele virou. Os panos dos pés são tiras de mortalha que
    sobraram dos enterros.
-7. **Pose de poder a partir da postura de copista: costas ainda curvadas, mas o
-   queixo baixo e o olhar de baixo para cima, por dentro do capuz; mão esquerda
-   estendida para a frente, palma para baixo, chamando os mortos do chão; mão
-   direita fechada no cajado.** Trinta anos sobre a estante deixaram a curvatura, e
-   agora ela vira a postura de quem se inclina sobre as covas para chamar. É o modo
-   como ele olha os vivos: de longe, de baixo, desconfiado. A mão que chama é a
-   esquerda, a que ainda está viva.
+7. **Pose de poder a partir da postura de copista: costas ainda curvadas e pescoço
+   projetado para a frente, cabeça quase neutra, e o olhar vindo por baixo da aba do
+   capuz pontudo, com os olhos acesos em verde-azulado visíveis na sombra; mão
+   esquerda estendida para a frente, palma para baixo, chamando os mortos do chão;
+   mão direita fechada no cajado.** Trinta anos sobre a estante deixaram a
+   curvatura, e agora ela vira a postura de quem se inclina sobre as covas para
+   chamar. A ameaça não vem de abaixar a cabeça, e sim do olho aceso espreitando sob
+   a aba: é assim que ele olha os vivos, de longe, de dentro da sombra, desconfiado.
+   A mão que chama é a esquerda, a que ainda está viva.
 8. **Paleta com uma só cor de poder: tudo em preto, cinza-carvão e ferro escuro, ossos
    em marfim velho, e o verde-azulado espectral saturado (emissivo) nos olhos, nas
    órbitas do crânio, na runa e nas páginas do livro, no tinteiro, nas veias da mão
@@ -242,3 +244,7 @@ iluminado ou hábito liso.
 - 2026-12-21 — Revisão rodada 3: crânio do cinto passou a ser de um peregrino
   desconhecido, o único morto sem nome no Livro dos Defuntos (coerente com "anotou
   cada nome"); nota redundante ao Diretor removida.
+- 2026-12-21 — Âncora 7 alinhada à pose ratificada (Head -34): sem "queixo baixo";
+  cabeça quase neutra, ameaça no olhar por baixo da aba do capuz e no olho aceso.
+  Maneirismo diante dos vivos ajustado no mesmo sentido ("olha de dentro da sombra
+  do capuz, por baixo da aba").
