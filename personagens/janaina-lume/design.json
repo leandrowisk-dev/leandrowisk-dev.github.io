@@ -1,0 +1,86 @@
+{
+  "nome": "janaina-lume",
+  "nome_exibicao": "Janaína Lume",
+  "altura_m": 1.6,
+  "estilo": "3D estilizado low-poly",
+  "proporcoes": {
+    "cabecas_de_altura": 6,
+    "notas": "cabeça um pouco maior (cartunesca, mas ainda adolescente de 16 anos); ombros estreitos e caídos dentro de uma capa grande demais; capa em sino da cintura até logo acima do joelho; pernas finas em calça corsário; tênis um pouco grandes",
+    "marcos_altura_fracao_H": {
+      "topo_do_cabelo": 1.0,
+      "topo_da_cabeca": 0.975,
+      "olhos": 0.89,
+      "queixo": 0.81,
+      "ombros": 0.76,
+      "chave_no_peito": 0.70,
+      "cintura_cinto": 0.58,
+      "barra_da_capa": 0.31,
+      "joelho": 0.27,
+      "barra_da_calca": 0.12,
+      "topo_do_tenis": 0.06
+    },
+    "larguras_m": {
+      "ombros_da_capa": 0.38,
+      "barra_da_capa_diametro": 0.52,
+      "cabelo_alem_da_cabeca_para_mais_x": 0.22
+    }
+  },
+  "silhueta": {
+    "forma_base": "triângulo em A (sino) levemente inclinado para a frente",
+    "elemento_marcante": "nuvem de cachos escuros soprada para o lado esquerdo dela (+X), saindo bem para fora do contorno da cabeça",
+    "assimetria": "vento vindo da frente-direita: cabelo, pontas do lenço e barra da capa deslocados para +X; lampião no quadril esquerdo (+X), bolsa no quadril direito (-X); pena da gaivota espetada acima do ombro esquerdo"
+  },
+  "pose": "de pé, braços levemente abertos (A-pose ~25°), pés no chão; tronco e cabeça inclinados ~7° para a frente (para -Y), como quem anda contra o vento",
+  "paleta": {
+    "capa_ambar": "#F4B223",
+    "azul_mar": "#1E6E8E",
+    "branco_renda": "#F5F0E1",
+    "vermelho_farol": "#D2392B",
+    "pele": "#A8693F",
+    "cabelo": "#3A2417",
+    "latao": "#A9782A",
+    "ferro": "#4A525C"
+  },
+  "paleta_uso": {
+    "capa_ambar": "DOMINANTE — capa de chuva (corpo, saia, mangas, punhos dobrados, gola, capuz)",
+    "azul_mar": "SECUNDÁRIA — calça corsário, cinto, bolsa de lona e alça",
+    "branco_renda": "SECUNDÁRIA — lenço de renda, gola da camiseta, globo do lampião, bilhetes, pena da gaivota, sola dos tênis",
+    "vermelho_farol": "ACENTO — cordão da chave e tênis (faixas do farol)",
+    "pele": "rosto, pescoço, antebraços, mãos, canelas",
+    "cabelo": "cabelo, olhos e sobrancelhas",
+    "latao": "corpo e tampa do lampião",
+    "ferro": "chave do farol, alça do lampião, fivela do cinto, botões da capa"
+  },
+  "pecas": [
+    { "nome": "cabeca", "forma": "esfera levemente alongada na vertical (escala ~1, 0.95, 1.05)", "cor": "pele", "obrigatoria": true, "notas": "≈16,5% da altura total (≈6 cabeças, do queixo 0.81H ao topo 0.975H); centro em ~0.89H" },
+    { "nome": "pescoco", "forma": "cilindro curto", "cor": "pele", "obrigatoria": false, "notas": "quase todo escondido pela gola da capa" },
+    { "nome": "olhos", "forma": "par de esferas achatadas (ovais verticais)", "cor": "cabelo", "obrigatoria": true, "notas": "grandes para leitura cartunesca, um pouco afastados; castanho-escuro igual ao cabelo" },
+    { "nome": "sobrancelhas", "forma": "par de caixas finas inclinadas (ponta interna um pouco mais baixa)", "cor": "cabelo", "obrigatoria": false, "notas": "expressão determinada, não brava" },
+    { "nome": "cabelo", "forma": "calota (esfera achatada cobrindo topo e nuca) + 4–5 esferas de cachos agrupadas e deslocadas para +X e um pouco para trás (+Y), a maior saindo ~0.22 m além da cabeça + franja em cone deitado varrida para +X", "cor": "cabelo", "obrigatoria": true, "notas": "ELEMENTO MARCANTE da silhueta; os cachos sobem levemente à medida que se afastam (cabelo esvoaçando), nunca simétrico" },
+    { "nome": "camiseta_gola", "forma": "cilindro curto/cone truncado visível no V da gola da capa", "cor": "branco_renda", "obrigatoria": false, "notas": "fundo claro para a chave de ferro se destacar no peito" },
+    { "nome": "capa_corpo", "forma": "segmento (cone truncado) dos ombros (~0.76H) até a cintura (~0.58H), largo e reto — sem curvas", "cor": "capa_ambar", "obrigatoria": true, "notas": "capa grande demais: ombros caídos e mais largos que o corpo dela" },
+    { "nome": "capa_saia", "forma": "cone truncado largo da cintura (~0.58H) até logo acima do joelho (~0.31H), barra com ~0.52 m de diâmetro, centro da barra deslocado ~3 cm para +X", "cor": "capa_ambar", "obrigatoria": true, "notas": "forma de sino = base do triângulo da silhueta; deslocamento = vento" },
+    { "nome": "capa_gola", "forma": "duas caixas finas inclinadas formando um V aberto, levantadas ao redor do pescoço", "cor": "capa_ambar", "obrigatoria": false, "notas": "gola de capa de chuva, emoldura a chave" },
+    { "nome": "capa_capuz", "forma": "esfera achatada (ou meia esfera) caída nas costas, abaixo da nuca", "cor": "capa_ambar", "obrigatoria": false, "notas": "volume nas costas; aparece no perfil" },
+    { "nome": "capa_mangas", "forma": "par de segmentos largos (raio ~1,6× o do braço) do ombro até a metade do antebraço", "cor": "capa_ambar", "obrigatoria": true, "notas": "mangas folgadas da avó" },
+    { "nome": "capa_punhos", "forma": "par de toros grossos no fim das mangas (meio do antebraço)", "cor": "capa_ambar", "obrigatoria": true, "notas": "mangas DOBRADAS — o toro deve ser visivelmente mais grosso que a manga" },
+    { "nome": "capa_botoes", "forma": "3 esferas pequenas em linha vertical no peito, abaixo da chave", "cor": "ferro", "obrigatoria": false, "notas": "podem ser omitidos se colidirem com a alça da bolsa" },
+    { "nome": "antebracos", "forma": "par de cápsulas finas saindo dos punhos", "cor": "pele", "obrigatoria": false, "notas": "curtos: só o trecho entre o punho dobrado e a mão" },
+    { "nome": "maos", "forma": "par de esferas levemente achatadas", "cor": "pele", "obrigatoria": true, "notas": "um pouco grandes (estilo cartunesco)" },
+    { "nome": "cinto", "forma": "toro achatado (ou cilindro baixo) apertando a capa na cintura (~0.58H)", "cor": "azul_mar", "obrigatoria": false, "notas": "franze a capa grande demais e segura o lampião" },
+    { "nome": "cinto_fivela", "forma": "caixa pequena na frente do cinto", "cor": "ferro", "obrigatoria": false, "notas": "" },
+    { "nome": "calca", "forma": "par de segmentos (cone truncado) de dentro da capa até meia canela (~0.12H) + toro fino de barra dobrada em cada perna", "cor": "azul_mar", "obrigatoria": true, "notas": "calça corsário; pernas finas e levemente afastadas" },
+    { "nome": "canelas", "forma": "par de cilindros curtos entre a barra da calça e o tênis", "cor": "pele", "obrigatoria": false, "notas": "faixa de pele que separa azul e vermelho" },
+    { "nome": "tenis", "forma": "par de caixas chanfradas (ou cápsulas deitadas) com bico arredondado, apontando para -Y", "cor": "vermelho_farol", "obrigatoria": true, "notas": "tênis de lona um pouco grandes; base em z=0" },
+    { "nome": "tenis_sola", "forma": "par de caixas baixas sob os tênis", "cor": "branco_renda", "obrigatoria": false, "notas": "sola branca, apoiada no chão (z=0)" },
+    { "nome": "chave", "forma": "toro (anel da chave, para cima) + cilindro (haste vertical) + 2 caixas pequenas (dentes) na ponta de baixo; ~14 cm de comprimento", "cor": "ferro", "obrigatoria": true, "notas": "OBJETO-CHAVE; centro do peito em ~0.70H, à frente da gola branca e da alça da bolsa; exagerada para ler de longe" },
+    { "nome": "chave_cordao", "forma": "toro fino ao redor da base do pescoço + 2 segmentos em V descendo até o anel da chave (raio ~8 mm: cordão grosso)", "cor": "vermelho_farol", "obrigatoria": true, "notas": "acento vermelho no alto do corpo" },
+    { "nome": "lenco_renda", "forma": "toro no pulso DIREITO (-X, logo abaixo do punho dobrado) + 2 pontas soltas em caixas finas/cones achatados sopradas para +X e para trás (+Y), a favor do vento que vem da frente-direita", "cor": "branco_renda", "obrigatoria": true, "notas": "renda de bilro da avó; branco contra pele e âmbar" },
+    { "nome": "lampiao", "forma": "lampiao_base: cilindro baixo; lampiao_globo: cilindro (ou esfera alongada) translúcido-leitoso; lampiao_tampa: cone baixo; lampiao_alca: toro fino em cima, preso ao cinto", "cor": "latao", "obrigatoria": true, "notas": "base e tampa em latao, globo em branco_renda (pode ter emissão fraca), alça em ferro; ~18 cm de altura, pendurado no quadril ESQUERDO (+X), um pouco à frente, sem atravessar a saia" },
+    { "nome": "bolsa", "forma": "caixa chanfrada (~22×8×18 cm) + aba em caixa fina cobrindo o topo", "cor": "azul_mar", "obrigatoria": true, "notas": "lona de vela de jangada tingida; no quadril DIREITO (-X), por cima da capa" },
+    { "nome": "bolsa_alca", "forma": "segmento achatado do ombro ESQUERDO (+X) ao quadril direito (-X), cruzando o peito na diagonal por baixo da chave", "cor": "azul_mar", "obrigatoria": true, "notas": "linha diagonal azul sobre o âmbar — leitura forte" },
+    { "nome": "bolsa_bilhetes", "forma": "3 cilindros pequenos (rolinhos de papel) saindo por baixo da aba, inclinados em leque", "cor": "branco_renda", "obrigatoria": true, "notas": "bilhetes das gaivotas mensageiras" },
+    { "nome": "bolsa_pena", "forma": "cone muito achatado (ou cápsula achatada) longo e fino preso na alça perto do ombro esquerdo, apontando para cima e para fora", "cor": "branco_renda", "obrigatoria": true, "notas": "pena de gaivota; a ponta passa um pouco acima do ombro e cria um pequeno espinho na silhueta" }
+  ],
+  "limite_triangulos": 60000
+}
