@@ -426,10 +426,14 @@ def renderizar_silhueta(caminho, resolucao: int = 600, azimute: float = 0):
     saida = nos.new("ShaderNodeOutputMaterial")
     preto.node_tree.links.new(em.outputs[0], saida.inputs[0])
 
+    # troca cada slot no lugar (sem clear/append, que zeraria o material_index das
+    # faces de peças com mais de um material)
     originais = {o.name: list(o.data.materials) for o in _malhas()}
     for o in _malhas():
-        o.data.materials.clear()
-        o.data.materials.append(preto)
+        if len(o.data.materials) == 0:
+            o.data.materials.append(preto)
+        for i in range(len(o.data.materials)):
+            o.data.materials[i] = preto
 
     mundo = bpy.data.worlds.new("mundo_branco")
     mundo.use_nodes = True
@@ -441,9 +445,11 @@ def renderizar_silhueta(caminho, resolucao: int = 600, azimute: float = 0):
     _render(caminho, resolucao, 4)
 
     for o in _malhas():
-        o.data.materials.clear()
-        for m in originais[o.name]:
-            o.data.materials.append(m)
+        orig = originais[o.name]
+        if not orig:
+            o.data.materials.clear()
+        for i, m in enumerate(orig):
+            o.data.materials[i] = m
     bpy.context.scene.world = anterior
     _limpa([cam, mira])
     return pathlib.Path(caminho)
