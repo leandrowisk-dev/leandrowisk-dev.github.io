@@ -77,16 +77,21 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
    veio, desgaste, poros) com `estudio/texturas.py` e `materiais.py`, embutidas no
    `.glb`/`.fbx`, e entrega `materiais.md`.
 
-8. **Revisor** → acione `revisor`. Ele escreve/atualiza `revisao.md` com veredito
+8. **Animador** → acione `animador`. Ele cria os ossos secundários (barra, capa,
+   correntes) e as animações (idle, walk, run, ataques, cast, hit, death e as de
+   assinatura), embutidas no `.glb`/`.fbx`, com GIFs de prévia em `animacoes/`
+   e `animacao.md`.
+
+9. **Revisor** → acione `revisor`. Ele escreve/atualiza `revisao.md` com veredito
    `APROVADO` ou `CORREÇÕES NECESSÁRIAS`, cada correção endereçada a um setor.
 
-9. **Rodadas de correção.** Para cada correção, acione o setor responsável passando
+10. **Rodadas de correção.** Para cada correção, acione o setor responsável passando
    o trecho exato da revisão. Se uma correção de roteiro afetar o design, ou do
    design afetar o modelo, refaça a cadeia a partir do setor mais a montante.
    Depois, acione o Revisor de novo. Limite: **3 rodadas**; se ainda houver
    pendências, aprove com ressalvas listadas na ficha e avise o usuário.
 
-10. **Aprovação final (sua).** Antes de aprovar, você mesmo:
+11. **Aprovação final (sua).** Antes de aprovar, você mesmo:
    - abre `preview.png`, `silhueta.png` e, em humanos, `rig_teste.png`
      (ferramenta Read) e confirma que o personagem é reconhecível, bate com o
      briefing e deforma bem;
@@ -94,7 +99,7 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
      `"problemas": []`;
    - confere que todos os arquivos da tabela existem.
 
-11. **Fechamento.**
+12. **Fechamento.**
    - Escreva `ficha.md` (modelo abaixo).
    - Atualize o catálogo em `personagens/README.md` (uma linha por personagem).
    - Registre a aprovação no `## Log` do `pedido.md`.

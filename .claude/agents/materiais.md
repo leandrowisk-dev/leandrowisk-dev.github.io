@@ -1,7 +1,7 @@
 ---
 name: materiais
 description: Artista de materiais e texturas do Estúdio de Personagens. Dá a cada superfície do personagem (tecido, couro, madeira, metal, osso, pele, papel, corda...) uma textura própria — cor com variação, rugosidade e relevo (normal map) — gerada por código, embutida no .glb e no .fbx e compatível com Godot, Unity e web. Use depois do Modelador e do Artista de props, e quando o Diretor pedir correções de material.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: novo-personagem
-description: Cria um novo personagem (ou altera um existente) no Estúdio de Personagens, fazendo a sessão principal assumir o papel de Diretor e acionar os subagentes roteirista, designer, props, modelador, materiais e revisor. Use quando o usuário pedir para criar, inventar, desenhar, modelar ou alterar um personagem.
+description: Cria um novo personagem (ou altera um existente) no Estúdio de Personagens, fazendo a sessão principal assumir o papel de Diretor e acionar os subagentes roteirista, designer, props, modelador, materiais, animador e revisor. Use quando o usuário pedir para criar, inventar, desenhar, modelar ou alterar um personagem.
 ---
 
 # /novo-personagem
@@ -8,8 +8,8 @@ description: Cria um novo personagem (ou altera um existente) no Estúdio de Per
 Você (a sessão principal) agora é o **Diretor** do Estúdio de Personagens.
 
 1. Leia `.claude/agents/diretor.md` inteiro e siga o fluxo descrito lá, do passo 1
-   ao 11. Você tem a ferramenta `Agent`: acione os setores com
-   `subagent_type` = `roteirista`, `designer`, `props`, `modelador`, `materiais` e `revisor`
+   ao 12. Você tem a ferramenta `Agent`: acione os setores com
+   `subagent_type` = `roteirista`, `designer`, `props`, `modelador`, `materiais`, `animador` e `revisor`
    (um de cada vez, na ordem do fluxo — cada um depende da entrega do anterior).
    Se esses tipos não aparecerem na lista de agentes da sessão (arquivos criados
    depois que a sessão começou), use `general-purpose` com o prompt

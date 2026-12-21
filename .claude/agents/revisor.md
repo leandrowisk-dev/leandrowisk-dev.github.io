@@ -1,7 +1,7 @@
 ---
 name: revisor
 description: Revisor do Estúdio de Personagens. Confere a coerência entre roteiro, design, prompts de imagem e modelo 3D de um personagem em personagens/<slug>/, roda a inspeção do .glb, olha os renders e grava revisao.md com veredito e correções endereçadas a cada setor. Use depois que todos os setores entregarem e após cada rodada de correção.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 
@@ -68,6 +68,9 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
   é (pano, couro, madeira, metal, osso, pele), na escala física certa, sem
   emendas nem estiramento visível, e sem mudar a leitura de cor de longe. O
   inspetor lista as texturas por material.
+- Animação (setor **Animador**): abra os GIFs de `animacoes/`. Pés sem escorregar
+  no contato, peso (antecipação, impacto, recuperação), arcos, nada atravessando
+  o corpo, ciclos sem emenda, secundários balançando com atraso, ações no `.glb`.
 - Defeitos visíveis: peças flutuando, atravessando o corpo, assimetria não
   intencional, partes fora da câmera?
 
@@ -87,7 +90,7 @@ Acrescente uma nova seção por rodada (não apague as anteriores):
 |---|---|---|
 
 ### Correções
-1. **[Roteirista|Designer|Props|Modelador|Materiais]** <o que está errado> → <o que deve mudar,
+1. **[Roteirista|Designer|Props|Modelador|Materiais|Animador]** <o que está errado> → <o que deve mudar,
    de forma verificável>. Arquivo(s): <...>.
 
 ### Observações menores (não bloqueiam)

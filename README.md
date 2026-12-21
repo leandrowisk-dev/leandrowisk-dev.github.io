@@ -17,6 +17,7 @@ do celular/desktop: você não precisa instalar nada no seu computador.
 | Props e armas | [`props`](.claude/agents/props.md) | Objetos rígidos com detalhe (armas, cajados, livros, joias), presos ao esqueleto e exportados também avulsos | `props.py`, `props/<prop>.glb`, `props.md` |
 | Modelador | [`modelador`](.claude/agents/modelador.md) | Humano 3D **realista e riggado** (esqueleto Mixamo, T-pose), gerado por script Python do Blender | `modelo.py`, `<slug>.glb`, `<slug>.fbx`, renders, `modelo.md` |
 | Materiais | [`materiais`](.claude/agents/materiais.md) | Texturas de cada superfície (trama do pano, veio da madeira, desgaste do metal, poros da pele) embutidas no `.glb`/`.fbx` | `materiais.py`, `materiais.md` |
+| Animador | [`animador`](.claude/agents/animador.md) | Ossos secundários (barra, capa, correntes) com física de mola e animações (idle, andar, ataques, magia, dano, morte) embutidas no `.glb`/`.fbx` | `animacao.py`, `animacoes/*.gif`, `animacao.md` |
 | Revisor | [`revisor`](.claude/agents/revisor.md) | Confere a coerência entre os setores e pede correções a quem for responsável | `revisao.md` |
 
 O fluxo é este:

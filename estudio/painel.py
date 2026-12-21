@@ -35,6 +35,7 @@ SETORES = [
     ("props", "Props e armas", "Objetos e armas"),
     ("modelador", "Modelador", "Modelo 3D"),
     ("materiais", "Materiais", "Texturas"),
+    ("animador", "Animador", "Animações"),
     ("revisor", "Revisor", "Coerência"),
     ("aprovacao", "Aprovação", "Ficha final"),
 ]
@@ -111,6 +112,7 @@ def _estado_inferido(pasta: pathlib.Path, slug: str) -> dict:
                       else "em_andamento" if tem("modelo.py") else "pendente"),
         "props": "concluido" if tem("props.md") else "pendente",
         "materiais": "concluido" if tem("materiais.md") else "pendente",
+        "animador": "concluido" if tem("animacao.md") else "pendente",
         "revisor": "pendente",
         "aprovacao": "aprovado" if tem("ficha.md") else "pendente",
     }

@@ -1,7 +1,7 @@
 ---
 name: roteirista
 description: Roteirista do Estúdio de Personagens. Cria (ou corrige) a história, a personalidade, as motivações e a voz de um personagem a partir do briefing do Diretor, gravando personagens/<slug>/roteiro.md. Use quando o Diretor pedir a parte narrativa de um personagem ou correções nela.
-tools: Read, Write, Edit, Glob, Grep
+tools: Read, Write, Edit, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 

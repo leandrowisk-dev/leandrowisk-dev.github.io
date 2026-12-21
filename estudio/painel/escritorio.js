@@ -8,6 +8,7 @@ const AGENTES = [
   { id: 'props', nome: 'Props e armas', faz: 'Objetos que ele carrega', camisa: '#6d597a', pele: '#a5673f', cabelo: '#2b2b2b', estilo: 'curto', objeto: 'armas', barba: true },
   { id: 'modelador', nome: 'Modelador', faz: 'Modelo 3D no Blender', camisa: '#457b9d', pele: '#e0ac69', cabelo: '#1d1d1d', estilo: 'curto', objeto: 'tela', fone: true },
   { id: 'materiais', nome: 'Materiais', faz: 'Texturas e superfícies', camisa: '#f4a261', pele: '#f1c27d', cabelo: '#7b3f00', estilo: 'rabo', objeto: 'amostras' },
+  { id: 'animador', nome: 'Animador', faz: 'Movimento e ataques', camisa: '#2a6f97', pele: '#8d5524', cabelo: '#111111', estilo: 'cacheado', objeto: 'quadros', fone: true },
   { id: 'revisor', nome: 'Revisor', faz: 'Coerência entre setores', camisa: '#9b2226', pele: '#ffdbac', cabelo: '#efe9d6', estilo: 'calvo', objeto: 'checklist' },
 ];
 const FRASES = {
@@ -17,6 +18,7 @@ const FRASES = {
   props: { em_andamento: 'Modelando os props…', concluido: 'Props entregues.', pendente: 'Esperando o design.', correcao: 'Corrigindo os props…' },
   modelador: { em_andamento: 'Modelando no Blender…', concluido: 'Modelo exportado.', pendente: 'Esperando o design.', correcao: 'Corrigindo o modelo…' },
   materiais: { em_andamento: 'Pintando as texturas…', concluido: 'Texturas aplicadas.', pendente: 'Esperando o modelo.', correcao: 'Ajustando as texturas…' },
+  animador: { em_andamento: 'Animando os quadros-chave…', concluido: 'Animações prontas.', pendente: 'Esperando as texturas.', correcao: 'Ajustando as animações…' },
   revisor: { em_andamento: 'Conferindo tudo…', concluido: 'Revisão feita.', pendente: 'Esperando o modelo.', correcao: 'Pediu correções.' },
 };
 const COR = {
@@ -25,12 +27,12 @@ const COR = {
   moldura: '#f7f3ea', quadro: '#fbfbf8', metal: '#90a4ae', vaso: '#c0673a', folha: '#4caf50', folha2: '#2e7d32',
 };
 // Sala: piso RW × RD (unidades = pixels da projeção), parede com altura H.
-const RW = 204, RD = 200, H = 80, SW = 44, M = 6, TOPO = 22; // TOPO: espaço para os balões acima das paredes
+const RW = 204, RD = 248, H = 80, SW = 44, M = 6, TOPO = 22; // TOPO: espaço para os balões acima das paredes
 const W = RW + RD + 8 + 2 * M, HT = H + 4 + (RW + RD) / 2 + 4 + 2 * M + TOPO;
 const OX = RD + 4 + M, OY = H + 4 + M + TOPO;
 // Estações: parede "x" (esquerda, ao longo de +y) e parede "y" (direita, ao longo de +x).
 const EST = [ // na ordem de AGENTES
-  { parede: 'x', o: 152 }, { parede: 'x', o: 104 }, { parede: 'x', o: 56 },
+  { parede: 'x', o: 200 }, { parede: 'x', o: 152 }, { parede: 'x', o: 104 }, { parede: 'x', o: 56 },
   { parede: 'y', o: 14 }, { parede: 'y', o: 62 }, { parede: 'y', o: 110 }, { parede: 'y', o: 158 },
 ];
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,7 +128,7 @@ function escritorio(dados, raiz) {
     for (let i = 0; i < RW; i += 8) for (let j = 0; j < RD; j += 8)
       poli([P(i, j, 0), P(i + 8, j, 0), P(i + 8, j + 8, 0), P(i, j + 8, 0)], ((i + j) / 8) % 2 ? COR.chao : COR.chao2);
     // tapete
-    const t0 = 56, t1 = 152; // tapete no meio da sala
+    const t0 = 56, t1 = 176; // tapete no meio da sala
     for (let i = t0; i < t1; i += 8) for (let j = t0; j < t1; j += 8)
       poli([P(i, j, 0.2), P(i + 8, j, 0.2), P(i + 8, j + 8, 0.2), P(i, j + 8, 0.2)], (i === t0 || j === t0 || i === t1 - 8 || j === t1 - 8) ? '#e9c46a' : ((i + j) / 8) % 2 ? COR.tapete : COR.tapete2);
     // paredes (a interna da esquerda fica um pouco mais escura pela luz)
@@ -212,6 +214,18 @@ function escritorio(dados, raiz) {
         if (tipo === 'osso') cx(st, u + 3, 1.9, z + 1, 1, 0.2, 6, e, false);
         if (tipo === 'pele') { cx(st, u + 2, 1.9, z + 5, 1, 0.2, 1, e, false); cx(st, u + 5, 1.9, z + 2, 1, 0.2, 1, e, false); }
       });
+    } else if (a.objeto === 'quadros') { // tira de filme com os quadros-chave de uma caminhada
+      cx(st, 3, 0, 40, 38, 1, 18, '#263238');
+      for (let k = 0; k < 4; k++) {
+        const u = 5 + k * 9;
+        cx(st, u, 1, 42, 7, 0.4, 14, '#eceff1', false);
+        const passo = (k + (est === 'em_andamento' ? Math.floor(t / 300) : 0)) % 4;
+        const sw = [-2, 0, 2, 0][passo];
+        cx(st, u + 3, 1.4, 50, 1.4, 0.3, 4, '#37474f', false); // tronco
+        cx(st, u + 3, 1.4, 54.5, 1.4, 0.3, 1.5, '#37474f', false); // cabeça
+        cx(st, u + 3 + sw / 2, 1.4, 46, 1, 0.3, 4, '#37474f', false); cx(st, u + 3 - sw / 2, 1.4, 46, 1, 0.3, 4, '#37474f', false);
+      }
+      for (let k = 0; k < 9; k++) { cx(st, 4 + k * 4.2, 1.2, 40.5, 1.5, 0.3, 1, '#90a4ae', false); cx(st, 4 + k * 4.2, 1.2, 56.5, 1.5, 0.3, 1, '#90a4ae', false); }
     } else if (a.objeto === 'checklist') {
       cx(st, 10, 0, 33, 24, 1, 30, '#7b5a3c');
       cx(st, 12, 1, 34, 20, 0.5, 26, '#fffbea', false);
@@ -299,6 +313,7 @@ function escritorio(dados, raiz) {
     if (a.id === 'modelador') { cx(st, 33, 13, 16, 2, 2, 4, COR.metal); cx(st, 30, 15, 18, 10, 1.5, 12, '#263238'); }
     if (a.id === 'props') { cx(st, 30, 12, 16, 9, 6, 3, '#546e7a'); cx(st, 32, 14, 19, 2, 2, 3, '#546e7a'); cx(st, 4, 14, 16, 10, 1.5, 0.8, '#cfd8dc'); cx(st, 3, 13.5, 16, 3, 2.5, 1.2, '#5d4037'); }
     if (a.id === 'materiais') { cx(st, 30, 12, 16, 3, 3, 3, '#8d5a3b'); cx(st, 34, 13, 16, 3, 3, 3, '#9aa5ad'); cx(st, 31, 16, 16, 3, 3, 3, '#3d4f6b'); cx(st, 36, 16.5, 16, 1, 1, 5, '#e76f51'); }
+    if (a.id === 'animador') { cx(st, 32, 13, 16, 4, 4, 1, '#c8a27a'); cx(st, 33.5, 14.5, 17, 1, 1, 5, '#c8a27a'); cx(st, 32, 14.5, 21, 4, 1, 1, '#c8a27a'); cx(st, 33, 14, 22, 2, 2, 2, '#c8a27a'); }
     if (a.id === 'revisor') { cx(st, 30, 12, 16, 10, 7, 1.2, '#fffbea'); cx(st, 31, 15, 17.2, 7, 1, 0.3, '#d8321f', false); }
     if (a.id === 'diretor') { cx(st, 4, 12, 16, 9, 7, 1.5, '#f4a261'); cx(st, 32, 13, 16, 4, 6, 0.8, '#212121'); }
     cx(st, 6, 13, 16, 3, 3, 4, '#fafafa');

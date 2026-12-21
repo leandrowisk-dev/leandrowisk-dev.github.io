@@ -1,7 +1,7 @@
 ---
 name: modelador
 description: Modelador 3D do Estúdio de Personagens. Escreve um script Python do Blender (bpy, sem interface) que gera o modelo 3D do personagem a partir do design.json. Para humanos, gera um corpo realista de malha única em T-pose, com esqueleto Mixamo e pesos (pronto para animar em Godot, Unity, Mixamo e web), e veste as roupas e acessórios já riggados. Exporta personagens/<slug>/<slug>.glb e .fbx e renderiza imagens de conferência. Use quando o Diretor pedir o modelo 3D de um personagem ou correções nele.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 

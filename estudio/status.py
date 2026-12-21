@@ -4,7 +4,7 @@ Registra em que pé está cada setor de um personagem (lido pelo painel).
 Uso (pelo Diretor, ao acionar e ao receber cada setor):
     python3 estudio/status.py <slug> <setor> <estado> ["nota curta"]
 
-setor:  diretor | roteirista | designer | props | modelador | materiais | revisor | aprovacao
+setor:  diretor | roteirista | designer | props | modelador | materiais | animador | revisor | aprovacao
 estado: pendente | em_andamento | concluido | correcao | aprovado
 
 Grava personagens/<slug>/status.json.
@@ -18,7 +18,7 @@ import sys
 from datetime import datetime
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
-SETORES = ["diretor", "roteirista", "designer", "props", "modelador", "materiais", "revisor", "aprovacao"]
+SETORES = ["diretor", "roteirista", "designer", "props", "modelador", "materiais", "animador", "revisor", "aprovacao"]
 ESTADOS = ["pendente", "em_andamento", "concluido", "correcao", "aprovado"]
 
 

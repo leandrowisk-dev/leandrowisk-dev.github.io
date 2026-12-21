@@ -1,7 +1,7 @@
 ---
 name: props
 description: Artista de props e armas do Estúdio de Personagens. Modela com detalhe os objetos rígidos do personagem (armas, cajados, livros, ferramentas, joias, frascos, crânios...) em funções reutilizáveis no props.py do personagem, prende cada um no osso certo do esqueleto Mixamo e exporta cada prop também como .glb avulso. Use depois do Designer (antes do Modelador num personagem novo, ou depois dele quando o modelo já existe) e quando o Diretor pedir correções em props.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep, WebSearch, WebFetch
 model: inherit
 ---
 
