@@ -92,7 +92,7 @@ braço furava.
   0,022, não 0,07.
 - Alisar normais e cor nas peças de metal, ou o triângulo aparece no reflexo.
 
-## 5. Pele que não parece manequim
+## 5. Pele que não parece manequim (o mínimo; não é a prioridade)
 O manequim vem de três coisas: falta de sobrancelha, olho arregalado sem cílio e pele de
 uma cor só. Na pele:
 - **Cor:** tom variando ±9%, manchas senis, órbita arroxeada, ponta do nariz e pálpebra
@@ -169,5 +169,8 @@ uma cor só. Na pele:
 - Ataque reto à frente.
 - Armar devagar, golpe rápido, recuperação longa.
 
-**Rosto**
-- "Capriche no rosto"; "mais humano e menos manequim".
+**Prioridade**
+- O "capriche no rosto" da referência foi um pedido específico daquele personagem, **não
+  é regra geral**. A regra geral é **caprichar no design do personagem**: silhueta, roupa,
+  caimento, props, contraste e leitura de longe. O rosto só precisa não parecer manequim
+  (seção 5), sem rodada extra de detalhe.
