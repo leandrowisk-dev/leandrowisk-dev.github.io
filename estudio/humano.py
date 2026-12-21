@@ -1,0 +1,617 @@
+"""
+Humanos realistas e riggados para o Estúdio de Personagens.
+
+Monta, dentro do Blender (bpy), um corpo humano de malha única a partir da base
+do MakeHuman (assets CC0, baixados por `estudio/setup.sh` em estudio/vendor/):
+anatomia controlada por "macros" (gênero, idade, músculo, peso, altura,
+proporções, ancestralidade) + alvos finos (rosto, nariz, orelhas...), com
+esqueleto humanoide de nomes Mixamo (`mixamorig:Hips`, ...) e pesos de pele
+prontos. Só os DADOS do MakeHuman/MPFB são lidos; nenhum código deles é executado.
+
+Funciona em Godot 4 (BoneMap reconhece Mixamo), Unity (Humanoid), Mixamo e
+three.js. A pose de descanso é T-pose (padrão de rig para Mixamo/Unity).
+
+Fluxo típico em personagens/<slug>/modelo.py:
+
+    from blender_lib import *
+    from humano import *
+
+    design = carregar_design(AQUI)
+    preparar_cena()
+    m = materiais_da_paleta(design["paleta"])
+    corpo, arm = criar_humano(design["humano"], m["pele"], olhos=m["olhos"])
+    tpose(arm)
+    tunica = casca(corpo, "tunica", m["roupa"], zona(corpo, OSSOS_TRONCO), 0.012)
+    cajado = cilindro(...); prender(cajado, arm, "mixamorig:LeftHand")
+    gerar_saidas_rig(AQUI, design["nome"], arm, pose=design.get("pose_apresentacao"))
+
+Convenções: metros, Z para cima, personagem olhando para -Y, +X = lado esquerdo
+do personagem (ossos "Left*").
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import pathlib
+from functools import lru_cache
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+RAIZ = pathlib.Path(__file__).resolve().parents[1]
+DADOS = RAIZ / "estudio" / "vendor" / "mpfb-data"
+
+__all__ = [
+    "criar_humano", "tpose", "zona", "casca", "ocultar_pele", "vestir", "prender", "posar",
+    "pose_descanso", "gerar_saidas_rig", "exportar_fbx", "OSSOS_TRONCO",
+    "OSSOS_BRACOS", "OSSOS_PERNAS", "OSSOS_CABECA", "OSSOS_MAOS", "OSSOS_ESSENCIAIS",
+    "POSE_APRESENTACAO", "POSE_TESTE",
+]
+
+P = "mixamorig:"
+OSSOS_ESSENCIAIS = [P + n for n in (
+    "Hips", "Spine", "Spine1", "Spine2", "Neck", "Head",
+    "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
+    "RightShoulder", "RightArm", "RightForeArm", "RightHand",
+    "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase",
+    "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase")]
+OSSOS_TRONCO = [P + n for n in ("Hips", "Spine", "Spine1", "Spine2", "LeftShoulder", "RightShoulder")]
+OSSOS_BRACOS = [P + s + n for s in ("Left", "Right") for n in ("Arm", "ForeArm")]
+OSSOS_MAOS = [P + s + "Hand" + d for s in ("Left", "Right")
+              for d in ["", *[f"{f}{i}" for f in ("Thumb", "Index", "Middle", "Ring", "Pinky") for i in (1, 2, 3)]]]
+OSSOS_PERNAS = [P + s + n for s in ("Left", "Right") for n in ("UpLeg", "Leg")]
+OSSOS_CABECA = [P + "Neck", P + "Head"]
+
+# Rotações em graus (X, Y, Z) no espaço local de cada osso, a partir da T-pose.
+POSE_APRESENTACAO = {
+    P + "LeftArm": (0, 0, -62), P + "RightArm": (0, 0, 62),
+    P + "LeftForeArm": (0, 0, -12), P + "RightForeArm": (0, 0, 12),
+}
+POSE_TESTE = {  # pose exagerada para conferir deformação do rig
+    P + "LeftArm": (0, 0, 45), P + "RightArm": (0, 0, -20),
+    P + "RightForeArm": (0, 0, -95), P + "LeftForeArm": (0, 0, -40),
+    P + "LeftUpLeg": (-75, 0, 0), P + "LeftLeg": (95, 0, 0),
+    P + "Spine1": (-10, 25, 0), P + "Head": (0, 20, 0),
+}
+
+
+# --------------------------------------------------------------------------
+# Leitura dos dados do MakeHuman
+# --------------------------------------------------------------------------
+
+def _verifica_dados():
+    if not (DADOS / "3dobjs" / "base.obj").exists():
+        raise SystemExit("Dados da base humana ausentes. Rode: bash estudio/setup.sh")
+
+
+def _mh_para_blender(arr: np.ndarray) -> np.ndarray:
+    """MakeHuman: Y-up, decímetros, frente +Z  ->  Blender: Z-up, metros, frente -Y."""
+    return np.stack([arr[:, 0], -arr[:, 2], arr[:, 1]], axis=1) * 0.1
+
+
+@lru_cache(maxsize=1)
+def _base_obj():
+    verts, uvs, faces = [], [], []
+    grupo = None
+    with open(DADOS / "3dobjs" / "base.obj", encoding="utf-8") as f:
+        for linha in f:
+            if linha.startswith("v "):
+                verts.append([float(x) for x in linha.split()[1:4]])
+            elif linha.startswith("vt "):
+                uvs.append([float(x) for x in linha.split()[1:3]])
+            elif linha.startswith("g "):
+                grupo = linha.split()[1]
+            elif linha.startswith("f "):
+                vi, ti = [], []
+                for tok in linha.split()[1:]:
+                    p = tok.split("/")
+                    vi.append(int(p[0]) - 1)
+                    ti.append(int(p[1]) - 1 if len(p) > 1 and p[1] else -1)
+                faces.append((grupo, vi, ti))
+    return _mh_para_blender(np.array(verts, dtype=np.float64)), np.array(uvs), faces
+
+
+@lru_cache(maxsize=None)
+def _alvo(caminho_rel: str) -> tuple[np.ndarray, np.ndarray] | None:
+    arq = DADOS / "targets" / (caminho_rel + ".target.gz")
+    if not arq.exists():
+        return None
+    idx, off = [], []
+    with gzip.open(arq, "rt", encoding="utf-8") as f:
+        for linha in f:
+            linha = linha.strip()
+            if not linha or linha[0] in "#\"":
+                continue
+            p = linha.split()
+            idx.append(int(p[0]))
+            off.append([float(p[1]), float(p[2]), float(p[3])])
+    if not idx:
+        return np.zeros(0, dtype=int), np.zeros((0, 3))
+    return np.array(idx), _mh_para_blender(np.array(off))
+
+
+@lru_cache(maxsize=1)
+def _macro_cfg():
+    return json.loads((DADOS / "targets" / "macrodetails" / "macro.json").read_text())["macrotargets"]
+
+
+def _componentes(nome: str, valor: float) -> list[tuple[str, float]]:
+    comps = []
+    for parte in _macro_cfg()[nome]["parts"]:
+        lo, hi = parte["lowest"], parte["highest"]
+        if lo < valor < hi:
+            pos = (valor - lo) / (hi - lo)
+            if parte["low"]:
+                comps.append((parte["low"], 1 - pos))
+            if parte["high"]:
+                comps.append((parte["high"], pos))
+    return comps
+
+
+def _pilha_macro(macro: dict, corte: float = 0.01) -> list[tuple[str, float]]:
+    """Reproduz a combinação de alvos 'macro' do MakeHuman (mesmas regras do MPFB)."""
+    v = {"gender": 0.5, "age": 0.5, "muscle": 0.5, "weight": 0.5, "proportions": 0.5,
+         "height": 0.5, "cupsize": 0.5, "firmness": 0.5}
+    v.update({k: macro[k] for k in v if k in macro})
+    raca = macro.get("race", {"african": 1 / 3, "asian": 1 / 3, "caucasian": 1 / 3})
+    soma = sum(raca.values()) or 1
+    raca = {k: x / soma for k, x in raca.items()}
+    c = {k: _componentes(k, v[k]) for k in v}
+    pilha = []
+    for r, wr in raca.items():
+        for g, wg in c["gender"]:
+            for a, wa in c["age"]:
+                pilha.append((f"macrodetails/{r}-{g}-{a}", wr * wg * wa))
+    for g, wg in c["gender"]:
+        for a, wa in c["age"]:
+            for mu, wm in c["muscle"]:
+                for we, ww in c["weight"]:
+                    base = wg * wa * wm * ww
+                    pilha.append((f"macrodetails/universal-{g}-{a}-{mu}-{we}", base))
+                    for h, wh in c["height"]:
+                        pilha.append((f"macrodetails/height/{g}-{a}-{mu}-{we}-{h}", base * wh))
+                    if a != "baby":
+                        for pr, wp in c["proportions"]:
+                            pilha.append((f"macrodetails/proportions/{g}-{a}-{mu}-{we}-{pr}", base * wp))
+                    if g == "female" and a != "baby":
+                        for cu, wc in c["cupsize"]:
+                            for fi, wf in c["firmness"]:
+                                if f"{cu}-{fi}" != "averagecup-averagefirmness":
+                                    pilha.append((f"breast/female-{a}-{mu}-{we}-{cu}-{fi}",
+                                                  base * wc * wf))
+    return [(n, w) for n, w in pilha if w > corte]
+
+
+# --------------------------------------------------------------------------
+# Corpo + esqueleto
+# --------------------------------------------------------------------------
+
+def criar_humano(spec: dict, mat_pele, olhos=None, nome: str = "corpo",
+                 altura_m: float | None = None, rig: str = "mixamo"):
+    """
+    Cria o corpo (malha única, UV do MakeHuman) e o esqueleto com pesos.
+
+    spec = {
+      "gender": 1.0,          # 0 = feminino, 1 = masculino
+      "age": 0.69,            # 0 = 1 ano, 0.1875 = 11, 0.5 = 25, 1 = 90 anos
+      "muscle": 0.4, "weight": 0.35, "height": 0.5, "proportions": 0.5,
+      "race": {"caucasian": 0.8, "african": 0.1, "asian": 0.1},
+      "alvos": {"nose/nose-hump-incr": 0.6, "head/head-oval": 0.5}   # opcional
+    }
+    altura_m: se dada, escala o personagem inteiro para essa altura exata.
+    Retorna (corpo, armature).
+    """
+    _verifica_dados()
+    base, uvs, faces = _base_obj()
+    co = base.copy()
+    for caminho, peso in _pilha_macro(spec) + list((spec.get("alvos") or {}).items()):
+        alvo = _alvo(caminho)
+        if alvo is None:
+            print(f"[humano] aviso: alvo não encontrado: {caminho}")
+            continue
+        idx, off = alvo
+        co[idx] += off * peso
+
+    # Juntas: centro dos cubos auxiliares "joint-*" e médias de vértices
+    juntas = {}
+    for grupo, vi, _ in faces:
+        if grupo and grupo.startswith("joint-"):
+            juntas.setdefault(grupo, set()).update(vi)
+    centro_junta = {g: co[list(s)].mean(axis=0) for g, s in juntas.items()}
+
+    # Malha: corpo (+ olhos auxiliares, se pedidos)
+    manter = {"body"} | ({"helper-l-eye", "helper-r-eye"} if olhos is not None else set())
+    sel = [f for f in faces if f[0] in manter]
+    usados = sorted({i for _, vi, _ in sel for i in vi})
+    novo = {old: n for n, old in enumerate(usados)}
+    malha = bpy.data.meshes.new(nome)
+    malha.from_pydata(co[usados].tolist(), [], [[novo[i] for i in vi] for _, vi, _ in sel])
+    malha.update()
+    uv = malha.uv_layers.new(name="UVMap")
+    k = 0
+    for _, vi, ti in sel:
+        for t in ti:
+            if t >= 0:
+                uv.data[k].uv = uvs[t]
+            k += 1
+    corpo = bpy.data.objects.new(nome, malha)
+    bpy.context.scene.collection.objects.link(corpo)
+    malha.materials.append(mat_pele)
+    if olhos is not None:
+        malha.materials.append(olhos)
+        for p, (g, _, _) in zip(malha.polygons, sel):
+            p.material_index = 1 if g.startswith("helper-") else 0
+    for p in malha.polygons:
+        p.use_smooth = True
+
+    # Esqueleto
+    defs = json.loads((DADOS / "rigs" / "standard" / f"rig.{rig}.json").read_text())["bones"]
+
+    def ponto(d):
+        if d["strategy"] == "CUBE":
+            return Vector(centro_junta[d["cube_name"]])
+        if d["strategy"] == "MEAN":
+            return Vector(co[d["vertex_indices"]].mean(axis=0))
+        return Vector(d["default_position"])
+
+    dados_arm = bpy.data.armatures.new("esqueleto")
+    arm = bpy.data.objects.new("esqueleto", dados_arm)
+    bpy.context.scene.collection.objects.link(arm)
+    _ativar(arm)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for nome_osso, d in defs.items():
+        eb = dados_arm.edit_bones.new(nome_osso)
+        eb.head, eb.tail = ponto(d["head"]), ponto(d["tail"])
+        eb.roll = d.get("roll", 0.0)
+    for nome_osso, d in defs.items():
+        if d.get("parent"):
+            eb = dados_arm.edit_bones[nome_osso]
+            eb.parent = dados_arm.edit_bones[d["parent"]]
+            eb.use_connect = bool(d.get("use_connect")) and (eb.head - eb.parent.tail).length < 1e-4
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # Pesos
+    pesos = json.loads((DADOS / "rigs" / "standard" / f"weights.{rig}.json").read_text())["weights"]
+    for nome_osso, lista in pesos.items():
+        vg = corpo.vertex_groups.new(name=nome_osso)
+        por_peso: dict[float, list[int]] = {}
+        for vi, w in lista:
+            if vi in novo:
+                por_peso.setdefault(round(w, 4), []).append(novo[vi])
+        for w, idxs in por_peso.items():
+            vg.add(idxs, w, "REPLACE")
+    if olhos is not None:  # globos oculares seguem a cabeça
+        vg = corpo.vertex_groups.get(P + "Head") or corpo.vertex_groups.new(name=P + "Head")
+        olho_idx = sorted({novo[i] for g, vi, _ in sel if g.startswith("helper-") for i in vi})
+        for g in corpo.vertex_groups:
+            if g.name != vg.name:
+                g.remove(olho_idx)
+        vg.add(olho_idx, 1.0, "REPLACE")
+
+    _skin(corpo, arm)
+
+    if altura_m:
+        mn, mx = _limites_obj(corpo)
+        escala = altura_m / (mx.z - mn.z)
+        for o in (arm, corpo):
+            o.scale = (escala,) * 3
+        _ativar(arm, corpo)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return corpo, arm
+
+
+def _ativar(*objs):
+    bpy.ops.object.mode_set(mode="OBJECT") if bpy.context.object and bpy.context.object.mode != "OBJECT" else None
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+
+
+def _skin(obj, arm):
+    for mod in [m for m in obj.modifiers if m.type == "ARMATURE"]:
+        obj.modifiers.remove(mod)
+    mod = obj.modifiers.new("esqueleto", "ARMATURE")
+    mod.object = arm
+    obj.parent = arm
+    obj.matrix_parent_inverse = arm.matrix_world.inverted()
+
+
+def _limites_obj(obj):
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(dg)
+    pts = [ev.matrix_world @ v.co for v in ev.to_mesh().vertices]
+    ev.to_mesh_clear()
+    mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return mn, mx
+
+
+def _malhas_do_rig(arm):
+    return [o for o in bpy.context.scene.objects if o.type == "MESH"
+            and any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers)]
+
+
+# --------------------------------------------------------------------------
+# Poses
+# --------------------------------------------------------------------------
+
+def tpose(arm):
+    """
+    Converte a pose de descanso do MakeHuman (braços em A) para T-pose e grava
+    como pose de descanso (bind pose). Chame logo após criar_humano, antes das roupas.
+    """
+    _ativar(arm)
+    bpy.ops.object.mode_set(mode="POSE")
+    pb = arm.pose.bones
+    for lado, sinal in (("Left", 1), ("Right", -1)):
+        for osso in ("Arm", "ForeArm", "Hand"):
+            b = pb[P + lado + osso]
+            bpy.context.view_layer.update()
+            cabeca, cauda = b.head.copy(), b.tail.copy()
+            atual = (cauda - cabeca).normalized()
+            q = atual.rotation_difference(Vector((sinal, 0, 0)))
+            b.matrix = (Matrix.Translation(cabeca) @ q.to_matrix().to_4x4()
+                        @ Matrix.Translation(-cabeca) @ b.matrix)
+    bpy.context.view_layer.update()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    _aplicar_pose_como_descanso(arm)
+
+
+def _aplicar_pose_como_descanso(arm):
+    for obj in _malhas_do_rig(arm):
+        _ativar(obj)
+        mod = next(m for m in obj.modifiers if m.type == "ARMATURE")
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    _ativar(arm)
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH" and o.parent == arm]:
+        _skin(obj, arm)
+
+
+def posar(arm, rotacoes: dict | None):
+    """Aplica rotações (graus, XYZ locais) nos ossos, sem mudar a pose de descanso."""
+    for b in arm.pose.bones:
+        b.rotation_mode = "XYZ"
+        b.rotation_euler = (0, 0, 0)
+    for nome_osso, (rx, ry, rz) in (rotacoes or {}).items():
+        b = arm.pose.bones.get(nome_osso)
+        if b is None:
+            print(f"[humano] aviso: osso inexistente na pose: {nome_osso}")
+            continue
+        b.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
+    bpy.context.view_layer.update()
+
+
+def pose_descanso(arm):
+    posar(arm, {})
+
+
+# --------------------------------------------------------------------------
+# Roupas e acessórios (todos saem riggados)
+# --------------------------------------------------------------------------
+
+def zona(corpo, ossos: list[str], limite: float = 0.5, zmin: float | None = None,
+         zmax: float | None = None, fechar: int = 3, abrir: int = 1) -> set[int]:
+    """
+    Índices dos vértices do corpo cuja soma de pesos nos `ossos` passa de `limite`
+    (opcionalmente entre zmin e zmax). `fechar` tapa buracos e serrilhado da borda
+    (dilata e depois erode N anéis de vizinhos); `abrir` remove pontas soltas.
+    """
+    ids = {corpo.vertex_groups[o].index for o in ossos if o in corpo.vertex_groups}
+    sel = set()
+    for v in corpo.data.vertices:
+        if sum(g.weight for g in v.groups if g.group in ids) > limite:
+            z = (corpo.matrix_world @ v.co).z
+            if (zmin is None or z >= zmin) and (zmax is None or z <= zmax):
+                sel.add(v.index)
+    viz: dict[int, set[int]] = {}
+    for e in corpo.data.edges:
+        a, b = e.vertices
+        viz.setdefault(a, set()).add(b)
+        viz.setdefault(b, set()).add(a)
+
+    def dilata(s):
+        return s | {n for i in s for n in viz.get(i, ())}
+
+    def erode(s):
+        return {i for i in s if viz.get(i, set()) <= s}
+
+    for _ in range(fechar):
+        sel = dilata(sel)
+    for _ in range(fechar):
+        sel = erode(sel)
+    for _ in range(abrir):
+        sel = erode(sel)
+    for _ in range(abrir):
+        sel = dilata(sel)
+    if zmin is not None or zmax is not None:
+        sel = {i for i in sel if (zmin is None or (corpo.matrix_world @ corpo.data.vertices[i].co).z >= zmin)
+               and (zmax is None or (corpo.matrix_world @ corpo.data.vertices[i].co).z <= zmax)}
+    return sel
+
+
+def ocultar_pele(corpo, vertices: set[int], margem: int = 2):
+    """
+    Apaga do corpo as faces que ficam inteiramente sob uma roupa (técnica padrão
+    de jogos: evita a pele atravessar o tecido quando o personagem se mexe).
+    `margem` anéis de vértices junto à borda da roupa são preservados.
+    """
+    import bmesh
+    viz: dict[int, set[int]] = {}
+    for e in corpo.data.edges:
+        a, b = e.vertices
+        viz.setdefault(a, set()).add(b)
+        viz.setdefault(b, set()).add(a)
+    sel = set(vertices)
+    for _ in range(margem):
+        sel = {i for i in sel if viz.get(i, set()) <= sel}
+    bm = bmesh.new()
+    bm.from_mesh(corpo.data)
+    bm.faces.ensure_lookup_table()
+    apagar = [f for f in bm.faces if all(v.index in sel for v in f.verts)]
+    bmesh.ops.delete(bm, geom=apagar, context="FACES_ONLY")
+    soltos = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=soltos, context="VERTS")
+    bm.to_mesh(corpo.data)
+    bm.free()
+    corpo.data.update()
+
+
+def casca(corpo, nome: str, mat, vertices: set[int], afastamento: float = 0.01,
+          espessura: float = 0.0, ocultar: bool = False):
+    """
+    Roupa justa: copia a região `vertices` do corpo e a afasta da pele
+    `afastamento` metros ao longo das normais. Herda pesos e esqueleto do corpo,
+    então já sai riggada. `espessura` > 0 adiciona espessura (Solidify).
+    `ocultar=True` apaga a pele coberta (chame as cascas da mais interna para a
+    mais externa e só oculte depois de criar todas que usam a mesma região).
+    """
+    bpy.context.view_layer.update()
+    novo = corpo.copy()
+    novo.data = corpo.data.copy()
+    novo.name = novo.data.name = nome
+    bpy.context.scene.collection.objects.link(novo)
+    novo.data.materials.clear()
+    novo.data.materials.append(mat)
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(novo.data)
+    bm.verts.ensure_lookup_table()
+    fora = [v for v in bm.verts if v.index not in vertices]
+    bmesh.ops.delete(bm, geom=fora, context="VERTS")
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * afastamento
+    bm.to_mesh(novo.data)
+    bm.free()
+    for p in novo.data.polygons:
+        p.material_index = 0
+        p.use_smooth = True
+    if espessura > 0:
+        mod = novo.modifiers.new("espessura", "SOLIDIFY")
+        mod.thickness = espessura
+        mod.offset = 1
+        _ativar(novo)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    _skin(novo, corpo.parent)
+    mat.use_backface_culling = False
+    if ocultar:
+        ocultar_pele(corpo, vertices)
+    return novo
+
+
+def vestir(obj, corpo, arm=None, mistura: str = "POLYINTERP_NEAREST"):
+    """
+    Rigga uma peça modelada à parte (saia, capuz, manto...): copia os pesos do
+    vértice/face mais próximo do corpo e liga ao esqueleto.
+    """
+    arm = arm or corpo.parent
+    for g in corpo.vertex_groups:
+        if g.name not in obj.vertex_groups:
+            obj.vertex_groups.new(name=g.name)
+    mod = obj.modifiers.new("pesos", "DATA_TRANSFER")
+    mod.object = corpo
+    mod.use_vert_data = True
+    mod.data_types_verts = {"VGROUP_WEIGHTS"}
+    mod.vert_mapping = mistura
+    mod.layers_vgroup_select_src = "ALL"
+    mod.layers_vgroup_select_dst = "NAME"
+    _ativar(obj)
+    # o corpo deve estar na pose de descanso para a transferência
+    arm_mods = [m for m in corpo.modifiers if m.type == "ARMATURE"]
+    for m in arm_mods:
+        m.show_viewport = False
+    bpy.ops.object.datalayout_transfer(modifier=mod.name)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    for m in arm_mods:
+        m.show_viewport = True
+    _limpa_grupos_vazios(obj)
+    _skin(obj, arm)
+    for m in obj.data.materials:
+        if m:
+            m.use_backface_culling = False
+    return obj
+
+
+def prender(obj, arm, osso: str):
+    """Acessório rígido (cajado, livro, campainha...): 100% preso a um osso."""
+    obj.vertex_groups.clear()
+    vg = obj.vertex_groups.new(name=osso)
+    vg.add([v.index for v in obj.data.vertices], 1.0, "REPLACE")
+    _skin(obj, arm)
+    return obj
+
+
+def _limpa_grupos_vazios(obj):
+    usados = {g.group for v in obj.data.vertices for g in v.groups if g.weight > 1e-4}
+    for g in list(obj.vertex_groups):
+        if g.index not in usados:
+            obj.vertex_groups.remove(g)
+
+
+# --------------------------------------------------------------------------
+# Exportação e renders
+# --------------------------------------------------------------------------
+
+def _limitar_influencias(arm, maximo: int = 4):
+    for obj in _malhas_do_rig(arm):
+        _ativar(obj)
+        bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=maximo)
+        bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+
+
+def exportar_fbx(caminho):
+    bpy.ops.export_scene.fbx(
+        filepath=str(caminho), use_selection=False, object_types={"ARMATURE", "MESH"},
+        add_leaf_bones=False, bake_anim=False, use_armature_deform_only=True,
+        apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+        mesh_smooth_type="FACE", path_mode="AUTO")
+    return pathlib.Path(caminho)
+
+
+def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
+                     pose_teste: dict | None = None, fbx: bool = True) -> dict:
+    """
+    Exporta <nome>.glb (+ <nome>.fbx para Mixamo/Unity) com esqueleto e pesos,
+    e renderiza: tpose.png (descanso), preview.png e silhueta.png (pose de
+    apresentação) e rig_teste.png (pose exagerada para conferir deformação).
+    """
+    import blender_lib as bl
+    pasta = pathlib.Path(pasta)
+    arm.name = nome
+    arm.data.name = nome + "_esqueleto"
+    _limitar_influencias(arm)
+    pose_descanso(arm)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.export_scene.gltf(
+        filepath=str(pasta / f"{nome}.glb"), export_format="GLB", export_apply=False,
+        export_skins=True, export_animations=False, export_cameras=False,
+        export_lights=False, export_yup=True, export_influence_nb=4)
+    if fbx:
+        exportar_fbx(pasta / f"{nome}.fbx")
+
+    malhas = _malhas_do_rig(arm)
+    mn, mx = bl.limites()
+    saidas = {
+        "glb": str(pasta / f"{nome}.glb"),
+        "altura_m": round(mx.z - mn.z, 3),
+        "ossos": len(arm.data.bones),
+        "malhas": len(malhas),
+        "triangulos": sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in malhas),
+    }
+    bl.renderizar_preview(pasta / "tpose.png", azimute=20)
+    posar(arm, POSE_APRESENTACAO if pose is None else pose)
+    bl.renderizar_preview(pasta / "preview.png")
+    bl.renderizar_silhueta(pasta / "silhueta.png")
+    bl._registrar_iteracao(pasta, saidas)
+    posar(arm, {**(POSE_APRESENTACAO if pose is None else pose), **(pose_teste or POSE_TESTE)})
+    bl.renderizar_preview(pasta / "rig_teste.png", azimute=35)
+    pose_descanso(arm)
+    print("[estudio] " + json.dumps(saidas, ensure_ascii=False))
+    return saidas

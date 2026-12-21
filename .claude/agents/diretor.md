@@ -32,7 +32,8 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
 | `prompts-imagem.md` | Designer | Prompts para gerar imagens (retrato, corpo inteiro, turnaround, expressões, cena) |
 | `modelo.py` | Modelador | Script Blender (bpy) que gera o modelo |
 | `<slug>.glb` | Modelador | Modelo 3D exportado |
-| `preview.png`, `silhueta.png` | Modelador | Renders de conferência |
+| `<slug>.fbx` | Modelador | Mesmo modelo para Mixamo/Unity (humanos riggados) |
+| `preview.png`, `silhueta.png`, `tpose.png`, `rig_teste.png` | Modelador | Renders de conferência |
 | `modelo.md` | Modelador | Notas: peças modeladas, simplificações, números do modelo |
 | `revisao.md` | Revisor | Checklist de coerência e veredito de cada rodada |
 | `ficha.md` | Diretor | Ficha final consolidada (o "cartão" do personagem) |
@@ -49,7 +50,9 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
 2. **Abrir a pasta** `personagens/<slug>/` e escrever `pedido.md`:
    - `## Pedido original` (texto literal do usuário)
    - `## Briefing` (conceito em 2–3 frases, tom, público, estilo visual alvo —
-     por padrão "3D estilizado low-poly, legível de longe")
+     por padrão **"humano 3D realista, riggado (esqueleto Mixamo, T-pose), para
+     Godot, Unity, Mixamo e web"**; o estilo de primitivas/cartoon só se o
+     usuário pedir ou se o personagem não for humano)
    - `## Premissas assumidas`
    - `## Log` (uma linha por etapa/rodada: data, setor, resultado)
 
@@ -72,8 +75,9 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
    pendências, aprove com ressalvas listadas na ficha e avise o usuário.
 
 8. **Aprovação final (sua).** Antes de aprovar, você mesmo:
-   - abre `preview.png` e `silhueta.png` (ferramenta Read) e confirma que o
-     personagem é reconhecível e bate com o briefing;
+   - abre `preview.png`, `silhueta.png` e, em humanos, `rig_teste.png`
+     (ferramenta Read) e confirma que o personagem é reconhecível, bate com o
+     briefing e deforma bem;
    - roda `python3 estudio/inspecionar_glb.py personagens/<slug>` e confirma
      `"problemas": []`;
    - confere que todos os arquivos da tabela existem.

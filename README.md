@@ -14,7 +14,7 @@ do celular/desktop: você não precisa instalar nada no seu computador.
 | Diretor | [`diretor`](.claude/agents/diretor.md) | Recebe o pedido, escreve o briefing, distribui as tarefas, coordena as correções e aprova | `pedido.md`, `ficha.md` |
 | Roteirista | [`roteirista`](.claude/agents/roteirista.md) | História, personalidade, motivações, voz e âncoras visuais | `roteiro.md` |
 | Designer | [`designer`](.claude/agents/designer.md) | Aparência, roupas, paleta e silhueta, além dos prompts de imagem | `design.md`, `design.json`, `prompts-imagem.md` |
-| Modelador | [`modelador`](.claude/agents/modelador.md) | Modelo 3D simples feito por um script Python do Blender, exportado em `.glb` | `modelo.py`, `<slug>.glb`, `preview.png`, `silhueta.png`, `modelo.md` |
+| Modelador | [`modelador`](.claude/agents/modelador.md) | Humano 3D **realista e riggado** (esqueleto Mixamo, T-pose), gerado por script Python do Blender | `modelo.py`, `<slug>.glb`, `<slug>.fbx`, renders, `modelo.md` |
 | Revisor | [`revisor`](.claude/agents/revisor.md) | Confere a coerência entre os setores e pede correções a quem for responsável | `revisao.md` |
 
 O fluxo é este:
@@ -94,9 +94,12 @@ personagens/<slug>/
 ├── design.json         ← especificação técnica (altura, paleta, peças)
 ├── prompts-imagem.md   ← prompts para Midjourney/DALL·E/Stable Diffusion/Flux
 ├── modelo.py           ← script do Blender que gera o modelo
-├── <slug>.glb          ← modelo 3D
-├── preview.png         ← render colorido 3/4
+├── <slug>.glb          ← modelo 3D com esqueleto e pesos (Godot, web, Unity)
+├── <slug>.fbx          ← o mesmo, para Mixamo e Unity
+├── tpose.png           ← pose de descanso do rig (T-pose)
+├── preview.png         ← render na pose de apresentação
 ├── silhueta.png        ← silhueta preta, de frente
+├── rig_teste.png       ← pose exagerada para conferir a deformação
 ├── modelo.md           ← notas do modelador
 ├── revisao.md          ← checklist e veredito de cada rodada
 └── status.json         ← andamento por setor (lido pelo painel)
@@ -109,14 +112,44 @@ visualizador online de glTF (por exemplo, o *glTF Viewer* de donmccurdy ou o
 *3D Viewer* do Windows). Ele também abre direto no Blender, no Godot, no Unity
 (com o plugin glTFast) e em páginas web com `<model-viewer>`.
 
+## Padrão dos modelos: humano realista com rig
+
+Todo personagem humano sai como um **humano de proporções reais**:
+
+- **Corpo:** malha única, com topologia feita para animação.
+- **Esqueleto:** humanoide com **nomes Mixamo** (`mixamorig:Hips`, `mixamorig:Spine`,
+  …), 52 ossos com dedos, pesos de pele e no máximo 4 influências por vértice.
+- **Pose de descanso:** T-pose. A postura característica do personagem (curvado,
+  ombros caídos…) é só uma pose de apresentação, usada nas imagens.
+- **Roupas e acessórios:** já vêm riggados. As roupas seguem os pesos do corpo, e
+  os objetos ficam presos ao osso que os carrega, como o cajado na mão.
+
+A anatomia vem da base do **MakeHuman** (assets CC0, via MPFB2), controlada no
+`design.json` por idade, gênero, músculo, peso, altura, proporções, ancestralidade
+e ajustes finos de rosto e corpo. O estúdio lê apenas os dados (malha, alvos,
+rig e pesos) e não executa código de terceiros.
+
+Como usar o modelo em cada destino:
+
+| Destino | Arquivo | Como importar |
+|---|---|---|
+| Godot 4 | `.glb` | Arraste para o projeto. Em *Import → Skeleton → Retarget*, use o BoneMap `SkeletonProfileHumanoid`, que reconhece os nomes Mixamo. |
+| Unity | `.fbx` (ou `.glb` com glTFast) | *Rig → Animation Type: Humanoid*. O Avatar é mapeado automaticamente. |
+| Mixamo | `.fbx` | *Upload Character*. O esqueleto já usa os nomes do Mixamo. |
+| Web (three.js) | `.glb` | Abra com `GLTFLoader` e anime com `AnimationMixer`. O painel do estúdio já mostra o modelo assim. |
+
+O estilo antigo, de primitivas e cartoon (o da Janaína Lume), continua disponível
+para criaturas e objetos, ou se você pedir explicitamente.
+
 ## Blender na nuvem
 
 O ambiente de nuvem **consegue** rodar o Blender. Usamos o **Blender oficial como
 módulo Python** ([`bpy` no PyPI](https://pypi.org/project/bpy/), versão 5.3.1), sem
 interface gráfica:
 
-- `bash estudio/setup.sh` instala o `bpy` quando ele ainda não está instalado. O
-  download tem uns 430 MB e leva cerca de 1 minuto. O Modelador e o Revisor rodam
+- `bash estudio/setup.sh` baixa os dados da base humana (MakeHuman, CC0, cerca de 45 MB,
+  em `estudio/vendor/`, fora do git) e instala o `bpy` quando ele ainda não está
+  instalado. O download do `bpy` tem uns 430 MB e leva cerca de 1 minuto. O Modelador e o Revisor rodam
   esse script sozinhos, já que cada sessão na nuvem começa num contêiner novo.
 - A exportação `.glb` usa o exportador glTF nativo do Blender.
 - Os renders usam **Cycles em CPU**. Eevee e Workbench precisam de GPU/EGL, que o
@@ -131,7 +164,8 @@ Ferramentas compartilhadas em [`estudio/`](estudio/):
 |---|---|
 | `setup.sh` | Instala o Blender (`bpy`) se faltar |
 | `blender_lib.py` | Primitivas, materiais por paleta, exportação `.glb` e renders de conferência |
-| `inspecionar_glb.py` | Confere o `.glb` contra o `design.json` (paleta = materiais, altura, triângulos) |
+| `humano.py` | Corpo humano realista, esqueleto Mixamo, T-pose, roupas e acessórios riggados, exportação `.glb`/`.fbx` |
+| `inspecionar_glb.py` | Confere o `.glb` contra o `design.json`: paleta = materiais, altura, triângulos e rig (ossos, pesos, influências) |
 | `status.py` | Registra o andamento de cada setor (`personagens/<slug>/status.json`) |
 | `painel.py` + `painel/index.html` | Gera o painel de acompanhamento |
 
@@ -145,7 +179,9 @@ python3 estudio/inspecionar_glb.py personagens/janaina-lume   # confere coerênc
 
 ## Personagem de exemplo
 
-[**Janaína Lume**](personagens/janaina-lume/ficha.md) é uma guardiã de farol de 16
-anos numa ilha do litoral nordestino, que conversa com as gaivotas. Ela foi criada
-passando por todos os setores, e o histórico completo está em `pedido.md` e
-`revisao.md`.
+- [**Janaína Lume**](personagens/janaina-lume/ficha.md) é uma guardiã de farol de
+  16 anos numa ilha do litoral nordestino, que conversa com as gaivotas. Ela foi
+  criada passando por todos os setores, no estilo de primitivas (o primeiro padrão
+  do estúdio), e o histórico completo está em `pedido.md` e `revisao.md`.
+- **Venâncio Cardo** é um necromante medieval, ex-monge copista de 1350. É o
+  primeiro personagem no padrão humano realista riggado.

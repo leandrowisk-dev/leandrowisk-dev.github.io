@@ -112,13 +112,13 @@ function step(e){
 
 function card(p){
   const m = p.modelo;
-  const views = [m && ['3d','3D'], p.preview && ['preview','Render'], p.silhueta && ['silhueta','Silhueta']].filter(Boolean);
-  const nums = m ? [[ (p.altura_m ?? '—') + ' m','altura do design'],[m.triangulos.toLocaleString('pt-BR'),'triângulos'],[m.malhas,'peças'],[m.kb + ' KB','arquivo .glb']] : [];
+  const views = [m && ['3d','3D'], p.preview && ['preview','Render'], p.tpose && ['tpose','T-pose'], p.rig_teste && ['rig_teste','Teste do rig'], p.silhueta && ['silhueta','Silhueta']].filter(Boolean);
+  const nums = m ? [[ (p.altura_m ?? '—') + ' m','altura do design'],[m.triangulos.toLocaleString('pt-BR'),'triângulos'], m.ossos ? [m.ossos,'ossos (rig Mixamo)'] : [m.malhas,'peças'],[m.kb + ' KB','arquivo .glb']] : [];
   const rev = p.revisao;
   return `<section class="p band" id="${esc(p.slug)}"><div class="wrap">
    <div class="top">
      <div>
-       <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(m?.glb || '')}" data-preview="${esc(p.preview || '')}" data-silhueta="${esc(p.silhueta || '')}">
+       <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(m?.glb || '')}" data-preview="${esc(p.preview || '')}" data-silhueta="${esc(p.silhueta || '')}" data-tpose="${esc(p.tpose || '')}" data-rig_teste="${esc(p.rig_teste || '')}">
          ${views.length ? '' : `<div class="empty"><div><b>Ainda sem modelo 3D</b><br>O Modelador entra depois do Designer.</div></div>`}
        </div>
        ${views.length ? `<div class="views" role="group" aria-label="Vista">${views.map(([k,l],i)=>`<button type="button" id="v-${esc(p.slug)}-${k}" data-v="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>` : ''}
@@ -165,7 +165,7 @@ async function boot(){
     const show = v => {
       for (const b of grp.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v);
       st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
-      if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; } else st.insertAdjacentHTML('afterbegin', `<img alt="${v==='preview'?'Render colorido':'Silhueta'}" src="${esc(st.dataset[v])}">`);
+      if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; } else st.insertAdjacentHTML('afterbegin', `<img alt="${esc(({preview:'Render colorido',silhueta:'Silhueta',tpose:'T-pose (pose de descanso do rig)',rig_teste:'Pose exagerada para conferir a deformação do rig'})[v])}" src="${esc(st.dataset[v])}">`);
     };
     grp.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
     st.show = show;

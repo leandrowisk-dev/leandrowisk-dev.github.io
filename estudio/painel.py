@@ -89,6 +89,7 @@ def _info_glb(glb: pathlib.Path) -> dict:
             if "indices" in prim:
                 tris += gltf["accessors"][prim["indices"]]["count"] // 3
     return {
+        "ossos": sum(len(sk.get("joints", [])) for sk in gltf.get("skins", [])),
         "malhas": len(gltf.get("meshes", [])),
         "triangulos": tris,
         "materiais": len(gltf.get("materials", [])),
@@ -175,7 +176,8 @@ def _personagem(pasta: pathlib.Path) -> dict:
     log = [_limpa_md(l[1:]) for l in _secao(pedido, "Log").splitlines() if l.startswith("-")]
 
     arquivos = ["pedido.md", "roteiro.md", "design.md", "design.json", "prompts-imagem.md",
-                "modelo.py", f"{slug}.glb", "preview.png", "silhueta.png", "modelo.md",
+                "modelo.py", f"{slug}.glb", *([f"{slug}.fbx", "tpose.png", "rig_teste.png"] if design.get("rig") else []),
+                "preview.png", "silhueta.png", "modelo.md",
                 "revisao.md", "ficha.md"]
 
     return {
@@ -191,6 +193,8 @@ def _personagem(pasta: pathlib.Path) -> dict:
         "modelo": modelo,
         "preview": _imagem(pasta / "preview.png", destino / "preview", 900),
         "silhueta": _imagem(pasta / "silhueta.png", destino / "silhueta", 600),
+        "tpose": _imagem(pasta / "tpose.png", destino / "tpose", 900),
+        "rig_teste": _imagem(pasta / "rig_teste.png", destino / "rig_teste", 900),
         "iteracoes": iteracoes,
         "revisao": veredito,
         "log": log,

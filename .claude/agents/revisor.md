@@ -13,13 +13,15 @@ gosto pessoal.
 ## Entrada
 Tudo em `personagens/<slug>/`: `pedido.md`, `roteiro.md`, `design.md`,
 `design.json`, `prompts-imagem.md`, `modelo.py`, `modelo.md`, `<slug>.glb`,
-`preview.png`, `silhueta.png` e, se existir, o `revisao.md` anterior.
+`<slug>.fbx`, `preview.png`, `silhueta.png`, `tpose.png`, `rig_teste.png` (os quatro últimos em
+humanos riggados) e, se existir, o `revisao.md` anterior.
 
 ## Procedimento
 1. Se o bpy não estiver instalado: `bash estudio/setup.sh`.
 2. Rode `python3 estudio/inspecionar_glb.py personagens/<slug>` e copie o
    resultado relevante (altura, triângulos, materiais, problemas).
-3. Abra `preview.png` e `silhueta.png` com a ferramenta Read e avalie visualmente.
+3. Abra as imagens (`preview.png`, `silhueta.png` e, em humanos, `tpose.png` e
+   `rig_teste.png`) com a ferramenta Read e avalie visualmente.
 4. Percorra o checklist abaixo. Para cada item: ✅ ok, ⚠️ menor (não bloqueia) ou
    ❌ bloqueia.
 
@@ -44,7 +46,14 @@ Tudo em `personagens/<slug>/`: `pedido.md`, `roteiro.md`, `design.md`,
   Algum prompt contradiz o design ou o roteiro?
 
 **Design → Modelo**
-- Inspetor sem problemas (paleta = materiais, altura, limite de triângulos)?
+- Inspetor sem problemas? Ele confere:
+  - se a paleta bate com os materiais;
+  - a altura e o limite de triângulos;
+  - em humanos, o rig: ossos essenciais, malhas ligadas, pesos e no máximo 4
+    influências.
+- Rig (humanos): abra `tpose.png` e `rig_teste.png`. Na pose exagerada não pode
+  ter pele atravessando a roupa, roupa rasgando, acessório soltando do osso nem
+  articulação quebrada. A pose de descanso precisa ser T-pose. O `.fbx` existe?
 - Toda peça `obrigatoria` do `design.json` existe no modelo (procure pelos nomes
   dos objetos no inspetor e em `modelo.py`) e é visível no `preview.png`?
 - O elemento marcante aparece em `silhueta.png`? Proporções coerentes com o

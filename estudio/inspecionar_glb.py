@@ -14,7 +14,10 @@ Confere:
 - não há materiais "soltos" fora da paleta;
 - a altura do modelo bate com design.json["altura_m"] (±5%);
 - o número de triângulos está abaixo de design.json["limite_triangulos"]
-  (padrão 60 000).
+  (padrão 60 000);
+- se design.json tiver "rig" (ex.: "mixamo"): existe UM esqueleto com os 22
+  ossos humanoides essenciais (nomes Mixamo), toda malha está ligada a ele,
+  todo vértice tem peso e nenhum vértice tem mais de 4 influências.
 """
 
 from __future__ import annotations
@@ -45,7 +48,16 @@ def inspecionar(pasta: pathlib.Path) -> dict:
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(glb))
+    formas_osso = {pb.custom_shape for o in bpy.context.scene.objects if o.type == "ARMATURE"
+                   for pb in o.pose.bones if pb.custom_shape}
+    for forma in formas_osso:  # o importador cria uma esfera só para desenhar os ossos
+        bpy.data.objects.remove(forma, do_unlink=True)
     malhas = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    if any(o.type == "ARMATURE" for o in bpy.context.scene.objects):
+        for o in bpy.context.scene.objects:  # mede na pose de descanso
+            if o.type == "ARMATURE":
+                o.data.pose_position = "REST"
+        bpy.context.view_layer.update()
     mn, mx = limites()
 
     materiais = {}
@@ -70,6 +82,13 @@ def inspecionar(pasta: pathlib.Path) -> dict:
             problemas.append(f"Material '{chave}' não existe na paleta do design.json.")
 
     altura = mx.z - mn.z
+    corpo = bpy.context.scene.objects.get("corpo")
+    if design.get("rig") and corpo is not None:  # humano: altura do corpo, sem cajado/chapéu
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = corpo.evaluated_get(dg)
+        zs = [(ev.matrix_world @ v.co).z for v in ev.to_mesh().vertices]
+        ev.to_mesh_clear()
+        altura = max(zs) - min(zs)
     alvo = design.get("altura_m")
     if alvo and abs(altura - alvo) / alvo > 0.05:
         problemas.append(f"Altura do modelo {altura:.2f} m difere de altura_m={alvo} m (>5%).")
@@ -79,8 +98,44 @@ def inspecionar(pasta: pathlib.Path) -> dict:
     if tris > limite:
         problemas.append(f"{tris} triângulos excede o limite de {limite}.")
 
+    rig_info = None
+    if design.get("rig"):
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        from humano import OSSOS_ESSENCIAIS
+        arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+        if len(arms) != 1:
+            problemas.append(f"Esperado 1 esqueleto no .glb, encontrado(s) {len(arms)}.")
+        else:
+            arm = arms[0]
+            nomes = {b.name for b in arm.data.bones}
+            faltam = [b for b in OSSOS_ESSENCIAIS if b not in nomes]
+            if faltam:
+                problemas.append(f"Ossos humanoides ausentes: {', '.join(faltam)}.")
+            sem_peso, max_inf, soltas = 0, 0, []
+            for o in malhas:
+                if not any(m.type == "ARMATURE" and m.object == arm for m in o.modifiers):
+                    soltas.append(o.name)
+                    continue
+                ossos_idx = {g.index for g in o.vertex_groups if g.name in nomes}
+                for v in o.data.vertices:
+                    inf = [g for g in v.groups if g.group in ossos_idx and g.weight > 1e-4]
+                    max_inf = max(max_inf, len(inf))
+                    if not inf:
+                        sem_peso += 1
+            if soltas:
+                problemas.append(f"Malhas sem esqueleto (não vão animar): {', '.join(sorted(soltas))}.")
+            if sem_peso:
+                problemas.append(f"{sem_peso} vértices sem peso de osso.")
+            if max_inf > 4:
+                problemas.append(f"Há vértices com {max_inf} influências (máximo 4 para Godot/Unity).")
+            rig_info = {"ossos": len(nomes), "max_influencias": max_inf, "vertices_sem_peso": sem_peso}
+        fbx = pasta / f"{nome}.fbx"
+        if not fbx.exists():
+            problemas.append(f"Arquivo {fbx.name} (para Mixamo/Unity) não encontrado.")
+
     return {
         "glb": str(glb),
+        "rig": rig_info,
         "tamanho_kb": round(glb.stat().st_size / 1024, 1),
         "altura_m": round(altura, 3),
         "largura_m": round(mx.x - mn.x, 3),
