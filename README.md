@@ -63,14 +63,16 @@ deixar a cabeça da Janaína 10% maior".
 ## Acompanhar o trabalho: painel do estúdio
 
 O Diretor mantém uma página privada no Claude, o **Painel do estúdio**, e a atualiza
-a cada etapa. Para cada personagem, o painel mostra:
+a cada etapa. Ela é enxuta e mostra só três coisas:
 
-- em que setor ele está agora e o que cada setor já entregou;
-- o log do Diretor e o veredito do Revisor;
-- a paleta de cores;
-- os números do modelo e a sequência de renders que o Modelador gerou enquanto
-  iterava;
-- o **modelo 3D**, que você gira com o dedo ou o mouse.
+- **o escritório** em pixel art isométrica, com os agentes nas mesas. Quem está
+  trabalhando digita e o balão diz o que está fazendo. O telão do Modelador mostra
+  o último render, e o Diretor leva a pasta até o setor da vez;
+- **o personagem atual**, que é o que tem algum setor trabalhando ou, se nenhum
+  tiver, o mais recente. Ele aparece com o modelo 3D, que você gira com o dedo ou
+  o mouse, e o render;
+- **o andamento e o que já foi feito**: os setores com o estado de cada um e o log
+  do Diretor, do mais novo para o mais antigo.
 
 A página aparece na sua lista de artifacts do Claude. O slug dela fica em
 `estudio/painel/ARTIFACT`. Ela é gerada por:

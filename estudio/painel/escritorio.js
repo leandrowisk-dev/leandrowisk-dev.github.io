@@ -57,9 +57,9 @@ function escritorio(dados, raiz) {
   const ativoIdx = Math.max(0, ps.findIndex(p => p.etapas.some(e => ativo(e.estado))));
   let foco = ps[ativoIdx];
   raiz.innerHTML = `
-    <div class="of-tabs" role="tablist" aria-label="Projeto em foco">${ps.map((p, i) => `<button type="button" role="tab" id="of-t-${i}" aria-selected="${i === ativoIdx}">${esc(p.nome)}</button>`).join('')}</div>
+    ${ps.length < 2 ? '' : `<div class="of-tabs" role="tablist" aria-label="Projeto em foco">${ps.map((p, i) => `<button type="button" role="tab" id="of-t-${i}" aria-selected="${i === ativoIdx}">${esc(p.nome)}</button>`).join('')}</div>`}
     <div class="of-cena"><canvas aria-label="Escritório do estúdio em vista isométrica, com os agentes trabalhando"></canvas><div class="of-cam"></div></div>
-    <p class="of-log" aria-live="polite"></p>`;
+`;
   const cena = raiz.querySelector('.of-cena'), cv = raiz.querySelector('canvas'), cam = raiz.querySelector('.of-cam');
   const ctx = cv.getContext('2d');
   cena.style.maxWidth = `min(100%, calc(76vh * ${W} / ${HT}))`;
@@ -343,8 +343,6 @@ function escritorio(dados, raiz) {
         <div class="of-nome" data-i="${i}" style="left:${pct(nx / W)};top:${pct(ny / HT)}"><b>${esc(a.nome)}</b><span>${esc(a.faz)}</span></div>`;
     }).join('');
     rotDir = { balao: cam.querySelector('.of-balao[data-i="0"]'), nome: cam.querySelector('.of-nome[data-i="0"]'), texto: null };
-    const ult = (foco.log || []).slice(-1)[0];
-    raiz.querySelector('.of-log').textContent = ult ? 'Último registro: ' + ult : '';
   }
   function moveRotuloDiretor(d) {
     if (!rotDir) return;
@@ -407,7 +405,7 @@ function escritorio(dados, raiz) {
     if (!reduz) requestAnimationFrame(laco);
   }
 
-  raiz.querySelector('.of-tabs').addEventListener('click', ev => {
+  raiz.querySelector('.of-tabs')?.addEventListener('click', ev => {
     const bt = ev.target.closest('button'); if (!bt) return;
     foco = ps[+bt.id.split('-').pop()];
     raiz.querySelectorAll('.of-tabs button').forEach(x => x.setAttribute('aria-selected', x === bt));

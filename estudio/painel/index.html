@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Painel do estúdio</title>
-<meta name="claude:search" content="Painel do Estúdio de Personagens: um escritório em pixel art onde os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) aparecem trabalhando nas suas mesas, e abaixo mostra em que setor cada personagem está (Diretor, Roteirista, Designer, Modelador, Revisor, Aprovação), o log de trabalho, a paleta de cores, a evolução da modelagem e o modelo 3D giratório. Parece um quadro de produção de um estúdio de animação, com faixa azul-cobalto e marcadores amarelos para o que está em andamento.">
+<meta name="claude:search" content="Painel do Estúdio de Personagens: escritório isométrico em pixel art com os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) trabalhando, e abaixo o personagem atual com o modelo 3D giratório, o andamento por setor e o registro do que já foi feito.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -19,13 +19,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--cobalt);color:#fff}
-header h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
-header p{margin:0;font-size:17px;opacity:.92}
-header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#12141c;font-weight:600;border-radius:999px;padding:4px 12px;margin-top:14px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-nav a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
-nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
-section.p{border-bottom:1px solid var(--line)}
+header.band{padding-block:14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+header h1{font-weight:800;font-size:20px;line-height:1.2;margin:0}
+header p{margin:0;font-size:14px;opacity:.85}
+header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#12141c;font-weight:600;font-size:14px;border-radius:999px;padding:4px 12px;margin-left:auto}
 .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--panel);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
@@ -36,9 +34,10 @@ section.p{border-bottom:1px solid var(--line)}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible{outline:3px solid var(--cobalt-ink);outline-offset:2px}
-h2{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px}
-h3{font-size:18px;margin:28px 0 10px}
-.concept{color:var(--mute);margin:0 0 18px;max-width:62ch}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0 0 8px}
+h3{font-size:18px;margin:26px 0 8px}
+.stage{max-height:560px}
+.concept{color:var(--mute);margin:0 0 18px;max-width:62ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 ol.steps li:first-child{border-top:0}
@@ -53,30 +52,10 @@ ol.steps li:first-child{border-top:0}
 .step-note{font-size:14px;color:var(--mute)}
 .step-state{font-size:13px;white-space:nowrap;text-align:right}
 .s-em_andamento .step-state{font-weight:600}
-.pal{display:flex;flex-wrap:wrap;gap:8px}
-.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;font-size:13px}
-.sw i{width:26px;height:26px;border-radius:6px;display:block;border:1px solid rgba(0,0,0,.12)}
-.sw b{font-weight:600}
-.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-@media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:520px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.nums div{border-top:3px solid var(--ink);padding-top:6px}
-.nums b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1}
-.nums span{font-size:13px;color:var(--mute)}
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-top:14px}
-.strip figure{flex:none;width:150px;margin:0;scroll-snap-align:start}
-.strip img{width:150px;height:150px;object-fit:cover;border-radius:10px;background:var(--panel);display:block}
-.strip figcaption{font-size:13px;color:var(--mute);margin-top:4px}
 .note{font-size:14px;color:var(--mute)}
-ul.log{list-style:none;margin:0;padding:0;font-size:15px}
+ul.log{list-style:none;margin:0;padding:0;font-size:15px;max-height:420px;overflow:auto}
 ul.log li{padding:8px 0;border-top:1px solid var(--line)}
-.files{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
-.files span{border:1px solid var(--line);border-radius:999px;padding:3px 10px}
-.files .no{color:var(--mute);border-style:dashed}
-.verdict{display:inline-block;font-weight:600;border-radius:8px;padding:4px 10px;background:var(--panel)}
-.verdict.ok{background:var(--cobalt);color:#fff}.verdict.fix{background:var(--red);color:#fff}
-footer{color:var(--mute);font-size:14px}
+ul.log time{display:block;font-size:13px;color:var(--mute)}
 .office{background:#1f2433;color:#f2f2f2;padding-top:20px}
 .office h2{color:#fff;font-size:clamp(24px,3vw,32px)}
 .office .sub{color:#c7cbd6;margin:0 0 12px;font-size:15px}
@@ -102,21 +81,15 @@ footer{color:var(--mute);font-size:14px}
 <header class="band">
   <div class="wrap">
     <h1>Estúdio de personagens</h1>
-    <p id="sum">Carregando o andamento…</p>
+    <p id="sum">Carregando…</p>
     <div id="now"></div>
-    <nav id="nav" aria-label="Personagens"></nav>
   </div>
 </header>
 <section class="band office" aria-labelledby="of-h"><div class="wrap">
   <h2 id="of-h">O escritório</h2>
-  <p class="sub">Vista isométrica do estúdio: cada setor na sua mesa. Quem está trabalhando digita e o balão mostra o que está fazendo; o telão do Modelador mostra o último render. O Diretor leva a pasta até quem está com o personagem.</p>
   <div id="office"></div>
 </div></section>
 <main id="main"></main>
-<footer class="band"><div class="wrap">
-  Esta página é uma foto do repositório, republicada pelo Diretor a cada etapa. Para regerar: <code>python3 estudio/painel.py</code>.
-  Gire o modelo 3D arrastando; aproxime com pinça ou roda do mouse.
-</div></footer>
 
 <script src="escritorio.js"></script>
 <script type="importmap">
@@ -136,39 +109,23 @@ function step(e){
 }
 
 function card(p){
-  const m = p.modelo;
-  const views = [m && ['3d','3D'], p.preview && ['preview','Render'], p.tpose && ['tpose','T-pose'], p.rig_teste && ['rig_teste','Teste do rig'], p.silhueta && ['silhueta','Silhueta']].filter(Boolean);
-  const nums = m ? [[ (p.altura_m ?? '—') + ' m','altura do design'],[m.triangulos.toLocaleString('pt-BR'),'triângulos'], m.ossos ? [m.ossos,'ossos (rig Mixamo)'] : [m.malhas,'peças'],[m.kb + ' KB','arquivo .glb']] : [];
-  const rev = p.revisao;
-  return `<section class="p band" id="${esc(p.slug)}"><div class="wrap">
+  const views = [p.modelo && ['3d','3D'], p.preview && ['preview','Render']].filter(Boolean);
+  const log = [...p.log].reverse().map(l => { const m = l.match(/^(\d{4}-\d{2}-\d{2})\s+—\s+(.*)$/); return m ? `<li><time>${esc(m[1].split('-').reverse().join('/'))}</time>${esc(m[2])}</li>` : `<li>${esc(l)}</li>`; }).join('');
+  return `<section class="band" id="${esc(p.slug)}"><div class="wrap">
    <div class="top">
      <div>
-       <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(m?.glb || '')}" data-preview="${esc(p.preview || '')}" data-silhueta="${esc(p.silhueta || '')}" data-tpose="${esc(p.tpose || '')}" data-rig_teste="${esc(p.rig_teste || '')}">
+       <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(p.modelo?.glb || '')}" data-preview="${esc(p.preview || '')}">
          ${views.length ? '' : `<div class="empty"><div><b>Ainda sem modelo 3D</b><br>O Modelador entra depois do Designer.</div></div>`}
        </div>
-       ${views.length ? `<div class="views" role="group" aria-label="Vista">${views.map(([k,l],i)=>`<button type="button" id="v-${esc(p.slug)}-${k}" data-v="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>` : ''}
+       ${views.length > 1 ? `<div class="views" role="group" aria-label="Vista">${views.map(([k,l],i)=>`<button type="button" data-v="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>` : ''}
      </div>
      <div>
        <h2>${esc(p.nome)}</h2>
        <p class="concept">${esc(p.conceito)}</p>
+       <h3>Andamento</h3>
        <ol class="steps">${p.etapas.map(step).join('')}</ol>
-       ${p.paleta.length ? `<h3>Paleta</h3><div class="pal">${p.paleta.map(c=>`<span class="sw" title="${esc(c.uso)}"><i style="background:${esc(c.hex)}"></i><span><b>${esc(c.chave.replace(/_/g,' '))}</b> ${esc(c.hex)}</span></span>`).join('')}</div>` : ''}
-     </div>
-   </div>
-   <div class="lower">
-     <div>
-       <h3>Modelagem</h3>
-       ${m ? `<div class="nums">${nums.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : '<p class="note">Nenhum .glb gerado ainda.</p>'}
-       ${p.iteracoes.length ? `<div class="strip" aria-label="Iterações da modelagem">${p.iteracoes.map(it=>`<figure><img loading="lazy" src="${esc(it.img)}" alt="Iteração ${esc(it.n)}"><figcaption>#${esc(it.n)} · ${esc(hora(it.quando))}<br>${esc(Number(it.triangulos).toLocaleString('pt-BR'))} tri</figcaption></figure>`).join('')}</div><p class="note">Cada render que o Modelador gerou, da primeira tentativa à atual.</p>` : (m ? '<p class="note">Iterações não registradas para este personagem.</p>' : '')}
-       ${p.silhueta_desc ? `<p class="note">Elemento marcante da silhueta: ${esc(p.silhueta_desc)}</p>` : ''}
-       <h3>Revisão</h3>
-       ${rev ? `<p><span class="verdict ${/APROVADO/.test(rev.texto)?'ok':'fix'}">Rodada ${esc(rev.rodada)}: ${esc(rev.texto)}</span></p>${Object.keys(rev.correcoes_por_setor).length ? `<p class="note">Correções pedidas: ${Object.entries(rev.correcoes_por_setor).map(([s,n])=>esc(s)+' ('+n+')').join(', ')}</p>` : ''}` : '<p class="note">O Revisor ainda não avaliou este personagem.</p>'}
-       <h3>Arquivos</h3>
-       <div class="files">${p.arquivos.map(a=>`<span class="${a.ok?'':'no'}">${a.ok?'✓':'…'} ${esc(a.nome)}</span>`).join('')}</div>
-     </div>
-     <div>
-       <h3>Log do Diretor</h3>
-       <ul class="log">${p.log.map(l=>`<li>${esc(l)}</li>`).join('') || '<li class="note">Sem registros.</li>'}</ul>
+       <h3>O que já foi feito</h3>
+       <ul class="log">${log || '<li class="note">Sem registros.</li>'}</ul>
      </div>
    </div>
   </div></section>`;
@@ -177,27 +134,26 @@ function card(p){
 async function boot(){
   let d;
   try { d = await (await fetch('dados.json', {cache:'no-store'})).json(); }
-  catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar dados.json.'; return; }
-  const ps = d.personagens;
-  const ativos = ps.flatMap(p => p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => `${e.nome} em ${p.nome}`));
-  document.getElementById('sum').textContent = `${ps.length} personagem${ps.length===1?'':'s'} · atualizado em ${hora(d.gerado)}`;
-  document.getElementById('now').innerHTML = ativos.length ? `<span class="now">Trabalhando agora: ${ativos.map(esc).join(' · ')}</span>` : `<span class="now">Nenhum setor trabalhando agora</span>`;
-  document.getElementById('nav').innerHTML = ps.map(p=>`<a href="#${esc(p.slug)}">${esc(p.nome)}</a>`).join('');
-  document.getElementById('main').innerHTML = ps.map(card).join('');
-  try { window.escritorio?.(d, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
-  for (const st of document.querySelectorAll('.stage')) {
-    const grp = st.parentElement.querySelector('.views');
-    if (!grp) continue;
-    const show = v => {
-      for (const b of grp.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v);
-      st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
-      if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; } else st.insertAdjacentHTML('afterbegin', `<img alt="${esc(({preview:'Render colorido',silhueta:'Silhueta',tpose:'T-pose (pose de descanso do rig)',rig_teste:'Pose exagerada para conferir a deformação do rig'})[v])}" src="${esc(st.dataset[v])}">`);
-    };
-    grp.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
-    st.show = show;
-    show(grp.querySelector('button').dataset.v);
-  }
-  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar os dados.'; return; }
+  // o painel.py já manda só o personagem atual
+  const p = d.personagens[0];
+  if (!p) return;
+  const ativos = p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
+  document.getElementById('sum').textContent = `atualizado em ${hora(d.gerado)}`;
+  document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : p.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
+  document.getElementById('main').innerHTML = card(p);
+  try { window.escritorio?.({ ...d, personagens: [p] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
+  const st = document.querySelector('.stage');
+  const grp = document.querySelector('.views');
+  const show = v => {
+    grp?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+    st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
+    if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; }
+    else st.insertAdjacentHTML('afterbegin', `<img alt="Render colorido de ${esc(p.nome)}" src="${esc(st.dataset.preview)}">`);
+  };
+  grp?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+  st.show = show;
+  if (p.modelo) show('3d'); else if (p.preview) show('preview');
 }
 window.estudioBoot = boot;
 boot();
@@ -250,7 +206,7 @@ async function mount(st){
 window.estudio3d = mount;
 for (const st of document.querySelectorAll('.stage[data-want3d]')) {
   delete st.dataset.want3d;
-  if (st.parentElement.querySelector('[data-v="3d"][aria-pressed="true"]')) mount(st);
+  mount(st);
 }
 </script>
 </body>
