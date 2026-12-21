@@ -14,7 +14,11 @@ O que faz, nesta ordem:
    V = altura).
 3. Uma textura por material (tabela TEXTURAS), com a escala física do ladrilho.
    Olhos e espectral ficam limpos (emissivos, sem textura).
-4. Registra o "assar" do FBX e escreve licencas.md.
+4. Ferro: textura ÚNICA (T.aplicar_unico, atlas só do ferro, ~0,44 mm por texel), porque
+   o desgaste segue a peça: metal claro (#8A8C90, metálico 1) nas arestas, cravos, contato
+   dos elos, lábio do sino, badalo e ponta da ponteira; carepa de forja, ferrugem fina e
+   terra (não metal) no resto, 50% das ferragens e 65% da campainha (ferro_por_texel).
+5. Registra o "assar" do FBX (cor, rugosidade e, no ferro, o metálico) e escreve licencas.md.
 """
 import json
 import math
@@ -22,6 +26,7 @@ import pathlib
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -39,10 +44,13 @@ TEXTURAS = {
     "habito": ("la_grossa", 0.03, dict(
         n=1024, biblioteca=(PH, "poly_wool_herringbone", {"escala_m": 0.27, "contraste": 1.2}),
         uso="hábito, mangas, saia, meias, capuz (lã grossa em sarja)")),
+    # barra: a lã desce para 0,65–0,75 e a lama seca fica no teto (0,90–1,0, fendas mais escuras),
+    # para a lama ler sem cor nova (design, materiais_notas 3)
     "habito__barra": ("la_com_lama", 0.03, dict(
         n=1024, rug=0.97, biblioteca=(PH, "poly_wool_herringbone",
-                                      {"escala_m": 0.27, "contraste": 1.2, "extra": "lama"}),
-        uso="barra da saia, ~15 cm (lã puída e lama seca)")),
+                                      {"escala_m": 0.27, "contraste": 1.2, "extra": "lama",
+                                       "faixas": {"base": (0.65, 0.75), "extra": (0.90, 1.0)}}),
+        uso="barra da saia, ~15 cm (lã puída a 0,65–0,75 e lama seca no teto)")),
     "habito__gasto": ("la_grossa", 0.03, dict(
         n=1024, rug=0.72, forca_normal=0.55,
         biblioteca=(PH, "poly_wool_herringbone", {"escala_m": 0.27, "contraste": 1.2}),
@@ -78,14 +86,18 @@ TEXTURAS = {
                                        uso="crânio do peregrino no cinto (baço, terra nas suturas)")),
     "osso__pergaminho": ("pergaminho", 0.15, dict(n=512, rug=0.82, forca=2.0, uso="folhas do livro")),
     "osso__pena": ("pena", 0.03, dict(n=512, rug=0.6, uso="pena de ganso")),
-    # ---- ferro: procedural (as fotos CC0 são chapa pintada ou ferrugem pesada)
-    "ferro": ("ferro", 0.08, dict(n=512, forca=3.0,
-                                 uso="campainha, corrente, cantoneiras, ponteira, aro (ferro fosco, ferrugem fina)")),
+    # ---- ferro: textura ÚNICA (atlas próprio, ver FERRO e ferro_por_texel), não ladrilho
     # ---- pele
     "pele": ("pele", 0.04, dict(n=512, forca=3.0, uso="corpo: rosto, pescoço, mão esquerda (poros e sulcos)")),
     "necrose": ("pele_morta", 0.06, dict(n=512, forca=3.0, uso="mão e antebraço direitos (pele morta, lisa)")),
     "vermelho_rubrica": ("seda", 0.012, dict(n=512, rug=0.5, forca=2.0, uso="fita do livro (seda)")),
 }
+# Ferro (design, materiais_notas 1): metal claro (#8A8C90, metálico 1) só onde gasta; o resto é
+# carepa de forja, ferrugem fina e terra, não metal (ORM B = 0). Fração escura por grupo:
+FERRO = dict(n=1024, alvo={"campainha": 0.65, "ferragens": 0.50, "arame": 0.85},
+             uso="campainha, corrente, cantoneiras, fecho, tiras, cravos, argolas, ponteira, arame, aro "
+                 "(carepa de forja e ferrugem; metal exposto nas arestas, cravos, contato dos elos, "
+                 "lábio do sino, badalo e ponta da ponteira)")
 LIMPOS = ("olhos", "espectral")          # emissivos: sem textura
 PELES = ("pele", "necrose", "tinta_preta__pele")   # specular 0,35 (F0 2,8%, guia seção 1)
 
@@ -190,6 +202,152 @@ def uv_em_metros():
     return dens
 
 
+def _papeis(ob, listas, peca_de_vertice):
+    """
+    Papel de cada peça solta de ferro, pela peça do design e pela forma:
+      campainha: sino (a maior), badalo e haste dele (dentro do sino), elos/argola/asa (o resto);
+      cajado_haste: ponteira (a maior), cravos (< 1 cm²), arame (o resto);
+      livro_capa: cravos (< 1 cm²), argola (toro de 40 faces), placas (cantoneiras, tiras, fecho...);
+      corrente: elos; tinteiro_chifre: placas (aro e bocal).
+    Devolve [papel] e a geometria de apoio (eixo do sino, ponta da ponteira).
+    """
+    me, mw = ob.data, ob.matrix_world
+    info = []
+    for faces in listas:
+        vs = {v for f in faces for v in me.polygons[f].vertices}
+        pts = [mw @ me.vertices[v].co for v in vs]
+        peca = max(set(peca_de_vertice[v] for v in vs), key=lambda nm: sum(peca_de_vertice[v] == nm for v in vs))
+        info.append(dict(peca=peca, nf=len(faces), area=sum(me.polygons[f].area for f in faces),
+                         c=sum(pts, Vector()) / len(pts), pts=pts))
+    papeis = [None] * len(listas)
+    apoio = {}
+    por_peca = {}
+    for i, d in enumerate(info):
+        por_peca.setdefault(d["peca"], []).append(i)
+    for peca, ids in por_peca.items():
+        maior = max(ids, key=lambda i: info[i]["area"])
+        if peca == "campainha":
+            sino = info[maior]
+            mn = Vector([min(p[k] for p in sino["pts"]) for k in range(3)])
+            mx = Vector([max(p[k] for p in sino["pts"]) for k in range(3)])
+            dentro = lambda c: all(mn[k] + 0.003 < c[k] < mx[k] - 0.003 for k in range(3))  # noqa: E731
+            fora = [i for i in ids if i != maior and not dentro(info[i]["c"])]
+            topo = sum((info[i]["c"] for i in fora), Vector()) / max(len(fora), 1)
+            eixo = (sino["c"] - topo).normalized()
+            t = [(p - sino["c"]).dot(eixo) for p in sino["pts"]]
+            apoio["sino"] = (sino["c"], eixo, max(t))
+            for i in ids:
+                papeis[i] = ("sino" if i == maior else
+                             ("badalo" if info[i]["nf"] >= 20 else "badalo_haste") if dentro(info[i]["c"]) else "elo")
+        elif peca == "cajado_haste":
+            todos = [mw @ v.co for v in me.vertices]
+            centro = sum(todos, Vector()) / len(todos)
+            apoio["ponta"] = max(info[maior]["pts"], key=lambda p: (p - centro).length)
+            for i in ids:
+                papeis[i] = "ponteira" if i == maior else ("cravo" if info[i]["area"] < 1e-4 else "arame")
+        elif peca == "livro_capa":
+            for i in ids:
+                papeis[i] = "cravo" if info[i]["area"] < 1e-4 else ("elo" if info[i]["nf"] == 40 else "placa")
+        elif peca == "corrente":
+            for i in ids:
+                papeis[i] = "elo"
+        else:
+            for i in ids:
+                papeis[i] = "placa"
+    return papeis, info, apoio
+
+
+def ferro_por_texel(campos):
+    """Exposição (onde o metal aparece), fração escura, grupo e terra por texel (para T.ferro_gasto)."""
+    N = len(campos["pos"])
+    expo = np.full(N, 0.3, np.float32)
+    terra = np.zeros(N, np.float32)
+    grupo = np.zeros(N, np.int32)
+    alvo = np.full(N, FERRO["alvo"]["ferragens"], np.float32)
+    papel_t = np.empty(N, object)
+    peca_t = np.empty(N, object)
+    mat = bpy.data.materials["ferro"]
+    for k, ob in enumerate(campos["objs"]):
+        st = campos["obj"] == k
+        if not st.any():
+            continue
+        idx = {i for i, m in enumerate(ob.data.materials) if m and m.name == mat.name}
+        faces = [p.index for p in ob.data.polygons if p.material_index in idx]
+        de_face, listas = T.componentes(ob, faces)
+        ids, vals = _pecas(ob)
+        nome_id = {v: n for n, v in ids.items()}
+        papeis, info, apoio = _papeis(ob, listas, [nome_id.get(v) for v in vals])
+        comp = np.array([de_face[f] for f in campos["face"][st]])
+        pos = campos["pos"][st]
+        pap = np.array(papeis, object)[comp]
+        pec = np.array([d["peca"] for d in info], object)[comp]
+        e = np.full(len(pos), 0.3, np.float32)
+        tr = np.zeros(len(pos), np.float32)
+        # arestas vivas (placas e ponteira): o metal aparece primeiro na quina e some em ~4 mm
+        sel = (pap == "placa") | (pap == "ponteira")
+        if sel.any():
+            d = T.dist_pontos(pos[sel], T.arestas_vivas(ob, faces), 0.05)
+            e[sel] = 0.15 + 0.85 * np.exp(-d / 0.004)
+        # elos, argolas e asa: polidos onde roçam uns nos outros
+        sel = pap == "elo"
+        if sel.any():
+            d = T.dist_outras_pecas(pos[sel], comp[sel], ob, faces, de_face, 0.008)
+            e[sel] = 0.25 + 0.75 * np.exp(-(d / 0.003) ** 2)
+        e[pap == "cravo"] = 0.95
+        e[pap == "badalo"] = 0.95
+        e[pap == "badalo_haste"] = 0.55
+        e[pap == "arame"] = 0.10
+        if "sino" in apoio:
+            # lábio: o ~1,5 cm de baixo por fora; por dentro, a faixa onde o badalo bate (até ~3,5 cm).
+            # O resto do sino fica com a crosta de terra das covas por cima da carepa.
+            c, eixo, tmax = apoio["sino"]
+            sel = pap == "sino"
+            rel = pos[sel] - np.array(c)
+            t = rel @ np.array(eixo)
+            radial = rel - t[:, None] * np.array(eixo)[None, :]
+            dentro = np.einsum("ij,ij->i", campos["nrm"][st][sel], radial) < 0
+            labio = np.where(dentro, T.suave_degrau(tmax - 0.035, tmax - 0.015, t),
+                             T.suave_degrau(tmax - 0.020, tmax - 0.006, t))
+            e[sel] = 0.10 + 0.75 * labio
+            tr[sel] = 0.85 * (1 - labio)
+        if "ponta" in apoio:                    # ponteira: raspada no chão na ponta, terra logo acima
+            sel = pap == "ponteira"
+            d = np.linalg.norm(pos[sel] - np.array(apoio["ponta"]), axis=1)
+            e[sel] = np.maximum(e[sel], T.suave_degrau(0.014, 0.006, d))
+            tr[sel] = np.exp(-d / 0.03)
+        expo[st], terra[st], papel_t[st], peca_t[st] = e, tr, pap, pec
+    # a fração escura é calibrada por peça do design (corrente, livro, cajado, tinteiro: 50%;
+    # campainha: 65%). O arame fica à parte: preso sob as amarras, quase todo coberto (85%).
+    grupos = {}
+    for i, (pc, pp) in enumerate(zip(peca_t.tolist(), papel_t.tolist())):
+        chave = "arame" if pp == "arame" else pc
+        grupo[i] = grupos.setdefault(chave, len(grupos))
+        alvo[i] = FERRO["alvo"].get(chave, FERRO["alvo"]["ferragens"])
+    campos["papel"], campos["peca_texel"], campos["grupos"] = papel_t, peca_t, grupos
+    return dict(exposicao=expo, alvo_escuro=alvo, grupo=grupo, terra=terra)
+
+
+PAL_FERRO = 0.0  # linear da paleta (preenchido em aplicar_materiais)
+
+
+def gerador_ferro(campos, **p):
+    cor, rug, h, met, cob = T.ferro_gasto(campos, **p)
+    nomes = {v: k for k, v in campos["grupos"].items()}
+    est = {"escuro_por_grupo": {nomes[g]: v for g, v in cob.items()}}
+    for chave, rot in (("peca_texel", "escuro_por_peca"), ("papel", "escuro_por_papel")):
+        lab = campos[chave]
+        est[rot] = {str(nm): round(float(1 - met[lab == nm].mean()), 3) for nm in sorted(set(lab.tolist()))}
+    # faixas medidas fora da transição (1–2 texels de borda, onde as duas camadas se misturam)
+    img = T.srgb(cor)               # detalhe como valor na imagem (a leitura do design)
+    for rot, sel in (("camada_escura", met < 0.02), ("metal_exposto", met > 0.98)):
+        est[rot] = {"detalhe_img": [round(float(np.percentile(img[sel], q)), 3) for q in (1, 50, 99)],
+                    "efetivo_srgb": [round(float(T.srgb(np.percentile(cor[sel], q) * PAL_FERRO) * 255))
+                                     for q in (1, 50, 99)],
+                    "rug": [round(float(np.percentile(rug[sel], q)), 3) for q in (1, 50, 99)]}
+    est["transicao_texels"] = round(float(((met >= 0.02) & (met <= 0.98)).mean()), 3)
+    return cor, rug, h, met, est
+
+
 def escrever_licencas():
     (AQUI / "licencas.md").write_text(T.tabela_licencas("Venâncio Cardo"), encoding="utf-8")
 
@@ -206,16 +364,24 @@ def aplicar_materiais(pasta=AQUI):
             continue
         opc = dict(opc)
         T.aplicar(bpy.data.materials[nome], tipo, escala, **opc)
+    if "ferro" in usados:
+        global PAL_FERRO
+        c = bpy.data.materials["ferro"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
+        PAL_FERRO = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        T.aplicar_unico(bpy.data.materials["ferro"], gerador_ferro, n=FERRO["n"], tipo="ferro_gasto",
+                        uso=FERRO["uso"], por_campos=ferro_por_texel)
     for nome in PELES:
         if nome in usados:
             b = next(n for n in bpy.data.materials[nome].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
             b.inputs["Specular IOR Level"].default_value = 0.35
-    sem = sorted(usados - set(TEXTURAS) - set(LIMPOS))
+    sem = sorted(usados - set(TEXTURAS) - set(LIMPOS) - {"ferro"})
     if sem:
         raise RuntimeError(f"Materiais sem textura definida: {sem}")
     T.registrar_no_fbx()
     escrever_licencas()
     for r in T.REGISTRO:
         print(f"[materiais] {r['material']:24s} {r['tipo']:12s} {r['origem']:12s} "
-              f"ladrilho {r['escala_m'] * 100:5.1f} cm  {r['n']} px  rug {r['rug']}")
+              f"{'atlas' if r.get('unico') else 'ladrilho'} {r['escala_m'] * 100:5.1f} cm  {r['n']} px  rug {r['rug']}")
+        if r.get("estat"):
+            print("[materiais]   ", json.dumps(r["estat"], ensure_ascii=False))
     return T.REGISTRO

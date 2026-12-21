@@ -37,10 +37,16 @@
     },
     "materiais": {
       "inicio": "2026-12-21T22:24:52+00:00",
+      "estado": "concluido",
+      "nota": "Ferro físico com carepa e ferrugem, pretos novos, lama na barra (render #17)",
+      "fim": "2026-12-21T22:53:35+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-21T22:53:35+00:00",
       "estado": "em_andamento",
-      "nota": "Aplicar ferro novo, pretos e lama da barra"
+      "nota": "Ossos de tecido e corrente, animações"
     }
   },
-  "atualizado": "2026-12-21T22:24:52+00:00",
+  "atualizado": "2026-12-21T22:53:35+00:00",
   "rodada": 9
 }

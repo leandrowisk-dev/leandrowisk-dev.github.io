@@ -8,7 +8,7 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | Textura (asset) | Fonte | Link | Licença | Data | Material (onde foi usada) |
 |---|---|---|---|---|---|
 | Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__barra`: barra da saia, ~15 cm (lã puída e lama seca) |
+| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__barra`: barra da saia, ~15 cm (lã puída a 0,65–0,75 e lama seca no teto) |
 | Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__gasto`: cotovelos (lã lustrosa e achatada pelo uso) |
 | Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `tinta_preta`: forro do capuz e estola (lã tingida de preto, fosca) |
 | Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `cinza_mortalha__la`: mozeta (lã feltrada) |
@@ -23,10 +23,10 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | `osso` procedural (osso_eefbf35183) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `osso__velho`: crânio do peregrino no cinto (baço, terra nas suturas) |
 | `pergaminho` procedural (pergaminho_13d6cb56cb) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `osso__pergaminho`: folhas do livro |
 | `pena` procedural (pena_a1426eb9a7) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `osso__pena`: pena de ganso |
-| `ferro` procedural (ferro_8ec80299cd) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `ferro`: campainha, corrente, cantoneiras, ponteira, aro (ferro fosco, ferrugem fina) |
 | `pele` procedural (pele_50de228522) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `pele`: corpo: rosto, pescoço, mão esquerda (poros e sulcos) |
 | `pele_morta` procedural (pele_morta_9dd89a279f) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `necrose`: mão e antebraço direitos (pele morta, lisa) |
 | `seda` procedural (seda_2085512e48) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `vermelho_rubrica`: fita do livro (seda) |
+| `ferro_gasto` procedural (ferro_unico) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-21 | `ferro`: campainha, corrente, cantoneiras, fecho, tiras, cravos, argolas, ponteira, arame, aro (carepa de forja e ferrugem; metal exposto nas arestas, cravos, contato dos elos, lábio do sino, badalo e ponta da ponteira) |
 
 Licença das bibliotecas: as APIs do Poly Haven e do ambientCG não trazem campo de licença
 por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas

@@ -480,7 +480,9 @@ def extra_lama(n):
     cor = 1.0 + 0.11 * m - 0.05 * craq * m - 0.03 * puida
     rug = 0.22 * m + 0.04 * puida
     h = m * (0.55 + 0.25 * ruido(n, 32, 35, 3) - 0.6 * craq) + 0.25 * puida * ruido(n, 96, 36, 2)
-    return cor, rug, h
+    # 4º e 5º itens (usados com `faixas` em da_biblioteca): a máscara da lama e o
+    # detalhe próprio dela (teto 1,0; as fendas do craquelado descem até 0,90)
+    return cor, rug, h, m, 1.0 - 0.10 * craq
 
 
 def extra_encardido(n):
@@ -731,19 +733,32 @@ def _girar(a, nrm=False):
     return r
 
 
+def _faixa(a, lo, hi, sel=None):
+    """Leva os percentis 0,5–99,5 de `a` (só os texels `sel`) para [lo, hi]."""
+    ref = a if sel is None or not sel.any() else a[sel]
+    p0, p1 = float(np.percentile(ref, 0.5)), float(np.percentile(ref, 99.5))
+    return np.clip(lo + (a - p0) * (hi - lo) / max(p1 - p0, 1e-6), lo, hi)
+
+
 def da_biblioteca(fonte, asset, n=512, rug_alvo=0.7, contraste=1.0, var_rug=1.0, forca=1.0,
-                  metalico=0.0, res="1k", formato="jpg", media=0.9, minimo=0.75, extra=None, girar=False):
+                  metalico=0.0, res="1k", formato="jpg", media=0.9, minimo=0.75, extra=None, girar=False,
+                  faixas=None):
     """
     Converte um asset baixado para o formato do estúdio (cor de detalhe em cinza,
     ORM, normal) em n px. `extra` = nome em EXTRAS (rachas, lama, encardido) somado
     por cima. `girar` = 90°, para o veio da foto correr ao longo de V.
+    `faixas` = {"base": (lo, hi), "extra": (lo, hi)}: em vez da média/piso padrão, a
+    foto vai para a faixa "base" e o extra (que precisa devolver a máscara e o detalhe
+    próprio) para a faixa "extra". Ex.: a barra do hábito, lã 0,65–0,75 e lama 0,90–1,0.
     Devolve ({cor, orm, nrm, n}, info) ou None (sem rede: o chamador usa o gerador).
     """
     r = baixar(fonte, asset, res)
     if r is None:
         return None
     mapas, info = r
-    ch_b = _chave(VERSAO_GERADORES, fonte, asset, res, n, contraste, forca, formato, media, minimo, extra, girar)
+    fx = None if faixas is None else {k: list(v) for k, v in sorted(faixas.items())}
+    ch_b = _chave(VERSAO_GERADORES, fonte, asset, res, n, contraste, forca, formato, media, minimo, extra, girar,
+                  *([fx] if fx else []))
     ch_o = _chave(rug_alvo, var_rug, metalico)
     cam = _caminhos(f"{fonte}_{asset}", ch_b, ch_o, formato)
     if all(c.exists() for c in cam.values()):
@@ -767,11 +782,27 @@ def da_biblioteca(fonte, asset, n=512, rug_alvo=0.7, contraste=1.0, var_rug=1.0,
     if girar:
         cor, rug, ao, met, nrm = _girar(cor), _girar(rug), _girar(ao), _girar(met), _girar(nrm, True)
     met = metalico * (met if float(met.max()) > 0.05 else np.ones_like(met))
+    masc = None
     if extra is not None:
-        ec, er, eh = EXTRAS[extra](n)[:3]
-        cor, rug = cor + (ec - 1.0), rug + er
+        ex = EXTRAS[extra](n)
+        ec, er, eh = ex[:3]
+        if faixas is not None:
+            if len(ex) < 5:
+                raise ValueError(f"extra '{extra}' não devolve máscara: não serve com `faixas`")
+            masc, cor_extra = ex[3], ex[4]
+            cor = cor + (ec - 1.0) * (1.0 - masc)          # só o que não é extra (lã puída)
+        else:
+            cor = cor + (ec - 1.0)
+        rug = rug + er
         nrm = misturar_normais(nrm, normal_gl(eh, 4.0 * n / 512))
-    cor, rug = _ajustar(cor + 1.0, rug, rug_alvo, media, minimo, var_rug)
+    cor_aj, rug = _ajustar(cor + 1.0, rug, rug_alvo, media, minimo, var_rug)
+    if faixas is None:
+        cor = cor_aj
+    elif masc is None:
+        cor = _faixa(cor, *faixas["base"])
+    else:
+        base = _faixa(cor, *faixas["base"], sel=masc < 0.5)
+        cor = base * (1.0 - masc) + _faixa(cor_extra, *faixas["extra"]) * masc
     ao = 1.0 - (1.0 - ao) * 0.5          # AO da foto, suavizada (o motor faz a grande)
     if not (cam["cor"].exists() and cam["nrm"].exists()):
         _gravar_cor_nrm(cam, cor, nrm, formato)
@@ -1034,6 +1065,434 @@ def aplicar(material, tipo, escala_m, n=512, rug=None, forca=4.0, forca_normal=1
     return mat
 
 
+# ==========================================================================
+# 6. Textura ÚNICA (não repetida) de um material: o desgaste segue a peça
+#    (arestas, contato entre elos, lábio do sino, chão). O UV das faces do
+#    material vira um atlas só dele (0–1), e cada texel sabe onde está no mundo.
+#    Serve para peças pequenas (ferragens): o material inteiro cabe em 1024 px.
+# ==========================================================================
+
+def _hash3(i, j, k):
+    h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791)
+    h = h ^ (h >> 13)
+    return (h * 1274126177 ^ (h >> 16)) & 0xFFFF
+
+
+def ruido3(pos, celula, seed=0, oitavas=4, persist=0.5):
+    """Value noise 3D em [0, 1] nos pontos `pos` (N × 3, em m). `celula` = lado da 1ª oitava em m.
+    Contínuo no espaço: não emenda entre ilhas de UV nem entre peças."""
+    rng = np.random.default_rng(seed)
+    tab = rng.random(1 << 16).astype(np.float32)
+    out = np.zeros(len(pos), np.float32)
+    amp, tot = 1.0, 0.0
+    for o in range(oitavas):
+        p = pos / (celula / 2 ** o) + rng.random(3) * 97.0
+        i = np.floor(p).astype(np.int64)
+        f = (p - i).astype(np.float32)
+        f = f * f * (3 - 2 * f)
+        acc = np.zeros(len(pos), np.float32)
+        for dx in (0, 1):
+            wx = f[:, 0] if dx else 1 - f[:, 0]
+            for dy in (0, 1):
+                wy = f[:, 1] if dy else 1 - f[:, 1]
+                for dz in (0, 1):
+                    wz = f[:, 2] if dz else 1 - f[:, 2]
+                    acc += wx * wy * wz * tab[_hash3(i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz)]
+        out += amp * acc
+        tot += amp
+        amp *= persist
+    return out / tot
+
+
+def voronoi3(pos, celula, seed=0):
+    """Voronoi 3D (1 ponto por célula de lado `celula` m). Devolve d1, d2 (em células) e um valor
+    aleatório [0, 1) por célula (para dar a cada lasca o seu tom)."""
+    rng = np.random.default_rng(seed)
+    tab = rng.random((1 << 16, 4)).astype(np.float32)
+    p = pos / celula
+    i = np.floor(p).astype(np.int64)
+    d1 = np.full(len(pos), 9.0, np.float32)
+    d2 = d1.copy()
+    val = np.zeros(len(pos), np.float32)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = i + np.array([dx, dy, dz])
+                t = tab[_hash3(c[:, 0], c[:, 1], c[:, 2])]
+                d = np.linalg.norm(c + t[:, :3] - p, axis=1).astype(np.float32)
+                novo = d < d1
+                d2 = np.where(novo, d1, np.minimum(d2, d))
+                val = np.where(novo, t[:, 3], val)
+                d1 = np.minimum(d1, d)
+    return d1, d2, val
+
+
+def suave_degrau(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _objs_do_material(mat):
+    bpy = _bpy()
+    return [ob for ob in bpy.data.objects
+            if ob.type == "MESH" and mat.name in [m.name for m in ob.data.materials if m]]
+
+
+def _idx_material(ob, mat):
+    return {i for i, m in enumerate(ob.data.materials) if m and m.name == mat.name}
+
+
+def uv_unico(mat, n=1024, margem_px=4):
+    """
+    Empacota (sem sobreposição, girando) as ilhas das faces de `mat` de todos os objetos
+    num atlas 0–1 só desse material, com a MESMA densidade (as ilhas precisam estar em
+    metros: uv_metros antes). Devolve o lado do atlas em metros.
+    """
+    bpy = _bpy()
+    objs = _objs_do_material(mat)
+    if bpy.context.object and bpy.context.object.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for ob in objs:
+        if not ob.get("uv_metros"):
+            raise RuntimeError(f"{ob.name}: rode uv_metros antes de uv_unico")
+        idx = _idx_material(ob, mat)
+        sel = [p.material_index in idx for p in ob.data.polygons]
+        ob.data.polygons.foreach_set("select", sel)
+        ob.data.vertices.foreach_set("select", [False] * len(ob.data.vertices))
+        ob.data.edges.foreach_set("select", [False] * len(ob.data.edges))
+        for p in ob.data.polygons:
+            if p.select:
+                for v in p.vertices:
+                    ob.data.vertices[v].select = True
+        ob.hide_set(False)
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.context.scene.tool_settings.use_uv_select_sync = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_mode(type="FACE")
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=margem_px / n,
+                            shape_method="CONCAVE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    a3 = a2 = 0.0
+    for ob in objs:
+        uv = ob.data.uv_layers.active.data
+        idx = _idx_material(ob, mat)
+        for p in ob.data.polygons:
+            if p.material_index in idx:
+                a3 += p.area
+                a2 += _area_uv(uv, p)
+    return math.sqrt(a3 / max(a2, 1e-12))      # m por unidade de UV = lado do atlas
+
+
+def campos_por_texel(mat, n=1024):
+    """
+    Rasteriza as faces de `mat` (UV 0–1, atlas único) em n × n texels. Devolve:
+      mask (n, n) bool; e, para os N texels cobertos (na ordem de mask.nonzero()):
+      pos (N, 3) e nrm (N, 3) no mundo (pose de descanso), obj (N,) índice em `objs`,
+      face (N,) polígono, bar (N, 3) baricêntricas, tri (N, 3) vértices do triângulo.
+    """
+    objs = _objs_do_material(mat)
+    face_img = np.full((n, n), -1, np.int64)
+    obj_img = np.full((n, n), -1, np.int32)
+    pos_img = np.zeros((n, n, 3), np.float32)
+    nrm_img = np.zeros((n, n, 3), np.float32)
+    bar_img = np.zeros((n, n, 3), np.float32)
+    tri_img = np.zeros((n, n, 3), np.int64)
+    for k, ob in enumerate(objs):
+        me = ob.data
+        me.calc_loop_triangles()
+        nl, nv = len(me.loops), len(me.vertices)
+        uv = np.zeros(nl * 2, np.float32)
+        me.uv_layers.active.data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
+        co = np.zeros(nv * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        mw = np.array(ob.matrix_world, np.float32)
+        co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+        cn = np.zeros(nl * 3, np.float32)
+        me.corner_normals.foreach_get("vector", cn)
+        cn = cn.reshape(-1, 3) @ np.linalg.inv(mw[:3, :3])
+        lv = np.zeros(nl, np.int64)
+        me.loops.foreach_get("vertex_index", lv)
+        nt = len(me.loop_triangles)
+        tl = np.zeros(nt * 3, np.int64)
+        me.loop_triangles.foreach_get("loops", tl)
+        tl = tl.reshape(-1, 3)
+        tp = np.zeros(nt, np.int64)
+        me.loop_triangles.foreach_get("polygon_index", tp)
+        tm = np.zeros(nt, np.int64)
+        me.loop_triangles.foreach_get("material_index", tm)
+        idx = _idx_material(ob, mat)
+        for t in np.nonzero(np.isin(tm, list(idx)))[0]:
+            L = tl[t]
+            q = uv[L] * n - 0.5                     # texel (col, linha-de-baixo)
+            q[:, 1] = (n - 1) - q[:, 1]             # linha 0 = topo da imagem (v = 1)
+            c0, c1 = int(math.ceil(q[:, 0].min())), int(math.floor(q[:, 0].max()))
+            r0, r1 = int(math.ceil(q[:, 1].min())), int(math.floor(q[:, 1].max()))
+            c0, r0, c1, r1 = max(c0, 0), max(r0, 0), min(c1, n - 1), min(r1, n - 1)
+            if c1 < c0 or r1 < r0:
+                continue
+            yy, xx = np.mgrid[r0:r1 + 1, c0:c1 + 1]
+            (x0, y0), (x1, y1), (x2, y2) = q
+            den = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(den) < 1e-12:
+                continue
+            l0 = ((y1 - y2) * (xx - x2) + (x2 - x1) * (yy - y2)) / den
+            l1 = ((y2 - y0) * (xx - x2) + (x0 - x2) * (yy - y2)) / den
+            l2 = 1 - l0 - l1
+            dentro = (l0 >= -1e-6) & (l1 >= -1e-6) & (l2 >= -1e-6)
+            if not dentro.any():
+                continue
+            ry, rx = yy[dentro], xx[dentro]
+            b = np.stack([l0[dentro], l1[dentro], l2[dentro]], -1).astype(np.float32)
+            vs = lv[L]
+            pos_img[ry, rx] = b @ co[vs]
+            nn = b @ cn[L]
+            nrm_img[ry, rx] = nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9)
+            face_img[ry, rx] = tp[t]
+            obj_img[ry, rx] = k
+            bar_img[ry, rx] = b
+            tri_img[ry, rx] = vs
+    mask = face_img >= 0
+    return {"mask": mask, "objs": objs, "n": n, "pos": pos_img[mask], "nrm": nrm_img[mask],
+            "obj": obj_img[mask], "face": face_img[mask], "bar": bar_img[mask], "tri": tri_img[mask]}
+
+
+def dilatar(img, mask, passos=8):
+    """Padding: leva o valor da borda das ilhas para os texels vazios em volta (o mipmap e o
+    filtro bilinear não puxam o fundo para dentro da peça). O resto fica com a média."""
+    img = img.astype(np.float32).copy()
+    m = mask.copy()
+    dois = img.ndim == 2
+    if dois:
+        img = img[..., None]
+    for _ in range(passos):
+        acc = np.zeros_like(img)
+        cnt = np.zeros(m.shape, np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            mm = np.roll(m, (dy, dx), (0, 1))
+            novo = mm & ~m
+            acc[novo] += np.roll(img, (dy, dx), (0, 1))[novo]
+            cnt[novo] += 1
+        f = cnt > 0
+        if not f.any():
+            break
+        img[f] = acc[f] / cnt[f][:, None]
+        m = m | f
+    img[~m] = img[mask].mean(0)
+    return img[..., 0] if dois else img
+
+
+def componentes(ob, faces):
+    """Peças soltas (ligadas por vértice) entre as `faces`. Devolve {face: id} e a lista de faces por id."""
+    pai = list(range(len(ob.data.vertices)))
+
+    def raiz(a):
+        while pai[a] != a:
+            pai[a] = pai[pai[a]]
+            a = pai[a]
+        return a
+    for f in faces:
+        vs = ob.data.polygons[f].vertices
+        for v in vs[1:]:
+            ra, rb = raiz(vs[0]), raiz(v)
+            if ra != rb:
+                pai[rb] = ra
+    ids, de_face, listas = {}, {}, []
+    for f in faces:
+        r = raiz(ob.data.polygons[f].vertices[0])
+        if r not in ids:
+            ids[r] = len(listas)
+            listas.append([])
+        de_face[f] = ids[r]
+        listas[ids[r]].append(f)
+    return de_face, listas
+
+
+def arestas_vivas(ob, faces, angulo=35.0, passo=0.0005):
+    """Pontos (no mundo, a cada `passo` m) sobre as arestas convexas com mais de `angulo`° entre as
+    faces dadas, e as bordas abertas. Para o desgaste nas arestas (kdtree.find dá a distância)."""
+    import bmesh
+    sel = set(faces)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    mw = ob.matrix_world
+    pts = []
+    lim = math.radians(angulo)
+    for e in bm.edges:
+        fs = [f for f in e.link_faces if f.index in sel]
+        if not fs:
+            continue
+        viva = len(fs) == 1 or (len(fs) == 2 and e.is_convex and e.calc_face_angle(0.0) > lim)
+        if not viva:
+            continue
+        a, b = mw @ e.verts[0].co, mw @ e.verts[1].co
+        k = max(1, int((b - a).length / passo))
+        pts += [a.lerp(b, i / k) for i in range(k + 1)]
+    bm.free()
+    return pts
+
+
+def dist_pontos(pos, pts, maximo=1.0):
+    """Distância de cada texel (pos N × 3) ao ponto mais perto da lista (mathutils.kdtree)."""
+    from mathutils import kdtree
+    if not pts:
+        return np.full(len(pos), maximo, np.float32)
+    kd = kdtree.KDTree(len(pts))
+    for i, p in enumerate(pts):
+        kd.insert(p, i)
+    kd.balance()
+    return np.array([min(kd.find(p)[2], maximo) for p in pos.tolist()], np.float32)
+
+
+def dist_outras_pecas(pos, comp_texel, ob, faces, de_face, alcance=0.006):
+    """Distância de cada texel à superfície de OUTRA peça (elo com elo, argola com asa): onde roçam."""
+    from mathutils.bvhtree import BVHTree
+    lista = sorted(faces)
+    mw = ob.matrix_world
+    vs = [mw @ v.co for v in ob.data.vertices]
+    bvh = BVHTree.FromPolygons(vs, [tuple(ob.data.polygons[f].vertices) for f in lista])
+    comp_de = [de_face[f] for f in lista]
+    out = np.full(len(pos), alcance, np.float32)
+    for i, (p, c) in enumerate(zip(pos.tolist(), comp_texel.tolist())):
+        for _, _, j, d in bvh.find_nearest_range(p, alcance):
+            if comp_de[j] != c and d < out[i]:
+                out[i] = d
+    return out
+
+
+def ferro_gasto(campos, exposicao, alvo_escuro, grupo, terra=None, seed=21, texel_m=0.0004):
+    """
+    Ferro forjado velho (modelo físico do guia): metal claro (metálico 1) exposto onde
+    `exposicao` é alta e coberto de CAREPA DE FORJA (lascas pretas), FERRUGEM fina e
+    TERRA (as três não metal) no resto. Por texel (N,):
+      exposicao [0, 1]: onde o metal aparece primeiro (arestas, contato, lábio, badalo);
+      alvo_escuro: fração escura do grupo (0,5 nas ferragens, 0,65 na campainha);
+      grupo: id do grupo em que a fração é calibrada (quantil);
+      terra [0, 1]: peso da crosta de terra dentro da camada escura.
+    Faixas do design: escuro = detalhe 0,30–0,40 e rugosidade 0,80–0,90; metal exposto =
+    detalhe 0,85–1,0 e rugosidade 0,45–0,55. O detalhe aqui é o VALOR NA IMAGEM (sRGB),
+    a leitura que dá o efetivo pedido pelo design (#8A8C90 × 0,30–0,40 ≈ 37–51 sRGB);
+    como multiplicador linear, 0,074–0,133. Devolve cor (LINEAR, como os outros
+    geradores), rug, h (mm), met e a cobertura escura por grupo.
+    """
+    pos = campos["pos"]
+    N = len(pos)
+    terra = np.zeros(N, np.float32) if terra is None else terra
+    # 1. onde fica o metal exposto: a exposição puxa, um ruído de 1–2 cm quebra a borda
+    macro = ruido3(pos, 0.018, seed, 4)
+    fino = ruido3(pos, 0.004, seed + 1, 3)
+    nota = exposicao + 0.55 * (macro - 0.5) + 0.20 * (fino - 0.5)
+    ex = np.zeros(N, np.float32)
+    cobertura = {}
+    for g in np.unique(grupo):
+        s = grupo == g
+        alvo = float(np.median(alvo_escuro[s]))
+        lim = float(np.quantile(nota[s], alvo))
+        ex[s] = suave_degrau(lim - 0.025, lim + 0.025, nota[s])
+        cobertura[int(g)] = round(float(1.0 - ex[s].mean()), 3)
+    # 2. camada escura: lascas de carepa (~3 mm), fendas, grão de ferrugem, crosta de terra
+    d1, d2, val = voronoi3(pos, 0.003, seed + 2)
+    fenda = 1.0 - suave_degrau(0.02, 0.10, d2 - d1)
+    grao = ruido3(pos, 0.0012, seed + 3, 2)
+    ferrugem = suave_degrau(0.50, 0.66, 0.6 * ruido3(pos, 0.008, seed + 4, 3) + 0.4 * grao)
+    torrao = ruido3(pos, 0.006, seed + 5, 3)
+    crosta = np.clip(terra * suave_degrau(0.38, 0.55, 0.7 * ruido3(pos, 0.012, seed + 6, 3) + 0.3 * torrao), 0, 1)
+    cor_e = 0.345 + 0.05 * val                                   # carepa: 0,345–0,395 por lasca
+    cor_e = cor_e * (1 - ferrugem) + (0.305 + 0.02 * grao) * ferrugem
+    cor_e = cor_e * (1 - crosta) + (0.355 + 0.04 * torrao) * crosta
+    cor_e = cor_e - 0.04 * fenda
+    rug_e = 0.81 + 0.03 * val
+    rug_e = rug_e * (1 - ferrugem) + (0.88 + 0.02 * grao) * ferrugem
+    rug_e = rug_e * (1 - crosta) + (0.885 + 0.015 * torrao) * crosta
+    rug_e = rug_e + 0.03 * fenda
+    h_e = 0.10 + 0.04 * val - 0.10 * fenda + 0.05 * (grao - 0.5) * ferrugem + 0.25 * crosta * torrao
+    # 3. metal exposto: polido com manchas leves e marcas de martelo (~8 mm)
+    m1, _, _ = voronoi3(pos, 0.008, seed + 7)
+    mancha = ruido3(pos, 0.006, seed + 8, 3)
+    risco = ruido3(pos * np.array([1.0, 1.0, 6.0], np.float32), 0.0015, seed + 9, 2)
+    cor_m = 0.95 + 0.05 * (mancha - 0.5) * 2 - 0.03 * m1
+    rug_m = 0.50 + 0.035 * (mancha - 0.5) * 2 + 0.02 * (risco - 0.5) * 2
+    h_m = -0.03 * m1 ** 2
+    cor_e = np.clip(cor_e, 0.30, 0.40)
+    cor_m = np.clip(cor_m, 0.85, 1.0)
+    cor = linear(cor_e) * (1 - ex) + linear(cor_m) * ex          # valor na imagem → multiplicador linear
+    rug = np.clip(rug_e * (1 - ex) + rug_m * ex, 0.45, 0.90)
+    h = h_e * (1 - ex) + h_m * ex
+    return cor, rug, h, ex, cobertura
+
+
+def aplicar_unico(material, gerador, n=1024, margem_px=4, tipo="unico", uso="", forca_normal=1.0,
+                  exagero_normal=2.0, ao=0.35, **parametros):
+    """
+    Textura ÚNICA de `material`: atlas próprio (uv_unico), campos por texel
+    (campos_por_texel) e `gerador(campos, **parametros)`, que devolve
+    (cor, rug, h em mm, met[, extra]) para os texels cobertos. Grava cor (cinza, sRGB),
+    ORM e normal com padding, liga os nós do guia (seção 4) como `aplicar`.
+    `parametros` pode ser uma função (campos) -> dict, chamada depois da rasterização.
+    """
+    bpy = _bpy()
+    mat = material if not isinstance(material, str) else bpy.data.materials[material]
+    b = next(n_ for n_ in mat.node_tree.nodes if n_.type == "BSDF_PRINCIPLED")
+    if b.inputs["Emission Strength"].default_value > 0 and tuple(b.inputs["Emission Color"].default_value)[:3] != (0, 0, 0):
+        raise ValueError(f"{mat.name} é emissivo: fica limpo, sem textura")
+    if mat.get("escala_m"):
+        raise RuntimeError(f"{mat.name} já tem textura (o UV já foi escalado)")
+    lado = uv_unico(mat, n, margem_px)
+    campos = campos_por_texel(mat, n)
+    campos["texel_m"] = lado / n
+    extra_p = parametros.pop("por_campos", None)
+    if extra_p is not None:
+        parametros.update(extra_p(campos))
+    res = gerador(campos, **parametros)
+    cor, rug, h, met = res[:4]
+    extra = res[4] if len(res) > 4 else None
+    mask = campos["mask"]
+
+    def img(v):
+        a = np.zeros(mask.shape + np.shape(v)[1:], np.float32)
+        a[mask] = v
+        return dilatar(a, mask)
+    cor_i, rug_i, met_i, h_i = img(cor), img(rug), img(met), img(h)
+    nrm = normal_gl(h_i, exagero_normal / (campos["texel_m"] * 1000.0))
+    nrm = dilatar(nrm, mask)            # a normal na borda foi calculada com o padding: refaz o padding
+    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+    hn = (h_i - h_i[mask].min()) / max(float(np.ptp(h_i[mask])), 1e-9)
+    cav = np.clip((borrar(hn, 2) - hn) * 4, 0, 1)
+    ao_i = 1.0 - ao * cav
+    pasta = GERADO / "unico"
+    cam = {"cor": pasta / f"{mat.name}_unico_cor.jpg", "orm": pasta / f"{mat.name}_unico_orm.jpg",
+           "nrm": pasta / f"{mat.name}_unico_nrm.jpg"}
+    _gravar_cor_nrm(cam, cor_i, nrm, "jpg")
+    _gravar_orm(cam["orm"], rug_i, ao_i, met_i, "jpg")
+    for c in cam.values():          # mesmo nome de arquivo, conteúdo novo: força a releitura
+        im = bpy.data.images.get(c.name)
+        if im is not None:
+            im.reload()
+    ligar_mapas(mat, {**cam, "n": n}, forca_normal)
+    mat["escala_m"] = lado
+    mat["unico"] = True
+    if float(met.max()) > 0.5 and float(met.min()) < 0.5:
+        mat["metal_mapa"] = True
+    origem = "gerada pelo estúdio"
+    mat["textura"] = json.dumps({"tipo": tipo, "origem": origem, "n": n, "unico": True,
+                                 "mapas": {k: str(v) for k, v in cam.items()}, "asset": None})
+    REGISTRO.append({
+        "material": mat.name, "tipo": tipo, "origem": origem, "escala_m": lado, "n": n,
+        "rug": round(float(np.mean(rug)), 2), "uso": uso, "asset": None, "id": None, "pagina": None,
+        "licenca": "CC0 (gerada pelo estúdio)", "autores": None, "data": _dt.date.today().isoformat(),
+        "mapas": {k: v.name for k, v in cam.items()}, "unico": True,
+        "estat": {"cor_media": round(float(np.mean(cor)), 3), "met_media": round(float(np.mean(met)), 3),
+                  "texel_mm": round(lado / n * 1000, 3), "cobertura_texels": round(float(mask.mean()), 3),
+                  **({"extra": extra} if extra is not None else {})},
+    })
+    return mat
+
+
 # ---- FBX: o exportador só leva imagens ligadas direto no Principled ----
 
 def _assar_cor(mat, pasta):
@@ -1046,14 +1505,24 @@ def _assar_cor(mat, pasta):
     orm = _ler(info["mapas"]["orm"])
     cam_r = pasta / f"{mat.name}_fbx_rug.jpg"
     _salvar(cam_r, (orm[..., 1] * 255 + 0.5).astype(np.uint8), "L", "jpg")
-    return cam_c, cam_r
+    cam_m = None
+    if mat.get("metal_mapa"):
+        # metálico que varia (ferro com carepa): RGB = metálico, A = suavidade (1 − rugosidade),
+        # o formato "Metallic + Smoothness (alfa)" do shader Standard do Unity
+        met = orm[..., 2]
+        rgba = np.stack([met, met, met, 1.0 - orm[..., 1]], -1)
+        cam_m = pasta / f"{mat.name}_fbx_metal.png"
+        _salvar(cam_m, (np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA", "png")
+    return cam_c, cam_r, cam_m
 
 
 def assar_fbx(pasta=None):
     """
     Liga a cor final (paleta × detalhe, assada) direto em Base Color e a rugosidade
     em cinza direto em Roughness, em cada material texturizado. O metálico volta a
-    ser constante. Devolve o estado para `restaurar_fbx`.
+    ser constante, menos nos materiais com `metal_mapa` (ferro com carepa): neles o
+    metálico assado (PNG, alfa = suavidade) vai direto em Metallic. Devolve o estado
+    para `restaurar_fbx`.
     """
     bpy = _bpy()
     pasta = pathlib.Path(pasta or (GERADO / "fbx"))
@@ -1063,29 +1532,32 @@ def assar_fbx(pasta=None):
             continue
         nt = mat.node_tree
         b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-        cam_c, cam_r = _assar_cor(mat, pasta)
+        cam_c, cam_r, cam_m = _assar_cor(mat, pasta)
         ligs = [(l.from_socket, l.to_socket) for l in nt.links
                 if l.to_node == b and l.to_socket.name in ("Base Color", "Roughness", "Metallic")]
         for l in [l for l in nt.links if l.to_node == b and l.to_socket.name in ("Base Color", "Roughness", "Metallic")]:
             nt.links.remove(l)
-        nc = nt.nodes.new("ShaderNodeTexImage")
-        nc.image = _imagem(cam_c, True)
-        nr = nt.nodes.new("ShaderNodeTexImage")
-        nr.image = _imagem(cam_r, False)
-        nt.links.new(nc.outputs["Color"], b.inputs["Base Color"])
-        nt.links.new(nr.outputs["Color"], b.inputs["Roughness"])
+        nos = []
+        for cam_i, cor_srgb, ent in ((cam_c, True, "Base Color"), (cam_r, False, "Roughness"),
+                                     (cam_m, False, "Metallic")):
+            if cam_i is None:
+                continue
+            ni = nt.nodes.new("ShaderNodeTexImage")
+            ni.image = _imagem(cam_i, cor_srgb)
+            nt.links.new(ni.outputs["Color"], b.inputs[ent])
+            nos.append(ni.name)
         met_antes = b.inputs["Metallic"].default_value
         b.inputs["Metallic"].default_value = float(mat.get("metalico", 0.0))
-        estado.append((mat.name, ligs, nc.name, nr.name, met_antes))
+        estado.append((mat.name, ligs, nos, met_antes))
     return estado
 
 
 def restaurar_fbx(estado):
     bpy = _bpy()
-    for nome, ligs, nc, nr, met in estado:
+    for nome, ligs, nos, met in estado:
         mat = bpy.data.materials[nome]
         nt = mat.node_tree
-        for n in (nc, nr):
+        for n in nos:
             nt.nodes.remove(nt.nodes[n])
         for a, b_ in ligs:
             nt.links.new(a, b_)
