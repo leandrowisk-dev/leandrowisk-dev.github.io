@@ -3,6 +3,10 @@
 Necromante medieval: humano realista (MakeHuman) com esqueleto Mixamo em T-pose,
 roupas em casca/vestir e acessórios presos aos ossos. Ver modelo.md.
 
+Saem 5 malhas (rodada de otimização): corpo, roupa, cajado, acessorios e almas, com
+um material por face. O atributo de vértice "peca" e a propriedade ob["pecas"]
+dizem de que peça do design.json veio cada vértice (ver modelo.md, "Malhas").
+
 Variável de ambiente opcional (só para desenvolvimento):
   VENANCIO_RAPIDO=<pasta>  não exporta nem registra iteração; renderiza um preview
                            rápido e closes (rosto, mão, crânio) nessa pasta.
@@ -17,6 +21,8 @@ import bpy
 import bmesh
 from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
+sys.path.insert(0, str(AQUI))
+import props as PR          # setor Props (props.py) e o helper de variantes PR.mat
 
 P = "mixamorig:"
 DEDOS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
@@ -316,7 +322,19 @@ EMISSAO_OLHOS = design["materiais"]["olhos"]["emissao"]
 m["olhos"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = EMISSAO_OLHOS
 print("[venancio] emissão dos olhos:", EMISSAO_OLHOS)
 CO = [v.co.copy() for v in corpo.data.vertices]  # descanso (mundo = identidade)
-POSE = design["pose_apresentacao"]
+# Pose do design.json. Pega do cajado: o design dá as falanges da mão direita em Z
+# (indicador 35/45/30 ... mínimo 40/50/30) e o Modelador pode ajustar até ±5° por
+# falange. Os ajustes abaixo foram medidos (folga dedo × haste) e estão em modelo.md,
+# seção "Pega do cajado". O médio também define o eixo da haste (props.montar).
+AJUSTE_PEGA = {"Index": (-5, -5, 0), "Middle": (-5, -5, -5), "Ring": (-5, -5, -5),
+               "Pinky": (-5, -5, -5)}
+POSE = {k: list(v) for k, v in design["pose_apresentacao"].items()}
+for _dedo, _deltas in AJUSTE_PEGA.items():
+    for _k, _dz in enumerate(_deltas, 1):
+        assert abs(_dz) <= 5, "acima de ±5° por falange o ajuste volta ao Designer"
+        POSE[P + f"RightHand{_dedo}{_k}"][2] += _dz
+print("[venancio] pega, Z final das falanges 1/2/3:",
+      {d: [POSE[P + f"RightHand{d}{k}"][2] for k in (1, 2, 3)] for d in AJUSTE_PEGA})
 
 
 def grupo_peso(nome_osso):
@@ -350,7 +368,10 @@ z_manchas_e = zona(corpo, [P + f"LeftHand{d}3" for d in ("Thumb", "Index", "Midd
 z_pernas = zona(corpo, OSSOS_PERNAS + [P + "Hips"], zmin=0.075, zmax=0.90)
 z_pes = zona(corpo, [P + s + o for s in ("Left", "Right") for o in ("Foot", "ToeBase", "Leg")],
              limite=0.4, zmax=0.16)
-z_pes_oc = {i for i in z_pes if CO[i].z > 0.025}         # preserva sola e calcanhar (altura)
+# Pele dos pés: tudo fica dentro de pes_panos. Só um remendo de sola (até 4 mm acima
+# do ponto mais baixo) fica, para a altura do corpo continuar medindo do chão.
+Z_SOLA = min(CO[i].z for i in z_pes)
+z_pes_oc = {i for i in z_pes if CO[i].z > Z_SOLA + 0.004}
 Z_BOCA = 1.522
 z_barba = {i for i, c in enumerate(CO)
            if W_CABECA[i] > 0.5 and i not in OLHOS and 1.476 <= c.z <= NARIZ.z - 0.016
@@ -362,7 +383,7 @@ z_barba = {i for i, c in enumerate(CO)
 # ==========================================================================
 meias = casca(corpo, "meias", m["habito"], z_pernas, afastamento=0.005)
 
-def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, voxel=0.0095):
+def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, voxel=0.0095, decimar=0.45):
     """Panos de mortalha enrolados nos pés, em forma de "bota de pano". A pele dos pés
     (`vertices`) é fechada em cima, inflada `fechar`, remalhada em voxels e desinflada
     de volta até `folga`: é um fechamento morfológico, que enche os vãos entre os dedos
@@ -392,6 +413,11 @@ def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, vo
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > z_topo], context="FACES")
     bm.to_mesh(ob.data)
     bm.free()
+    # otimização: o voxel deixa a malha densa e uniforme; o pé é pequeno na tela e
+    # "calmo" no design, então metade dos triângulos basta (a forma vem do alisar)
+    dec = ob.modifiers.new("dec", "DECIMATE")
+    dec.ratio = decimar
+    aplicar_mod(ob, dec)
     alisar(ob, 10)
     afastar(ob, [corpo], folga=folga - 0.001)
     ob.data.materials.clear()
@@ -401,7 +427,7 @@ def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, vo
     return ob
 
 
-def faixas_de_pano(base, mat, espessura=0.0055, largura=0.026, folga=0.0012, n=40):
+def faixas_de_pano(base, mat, espessura=0.0055, largura=0.026, folga=0.0012, n=28):
     """Tiras de mortalha enroladas sobre a bota (anéis inclinados que se cruzam no peito
     do pé, como uma atadura em oito). Cada tira acompanha a superfície da bota por raios
     e tem ~5,5 mm de espessura e bordas retas, para ler como pano enrolado."""
@@ -472,17 +498,42 @@ habito_tronco = casca(corpo, "habito_tronco", m["habito"], z_tronco, afastamento
 alisar(habito_tronco, 8)            # lã grossa não marca músculo
 afastar(habito_tronco, [corpo], folga=0.013)
 
-mao_direita_necrose = casca(corpo, "mao_direita_necrose", m["necrose"], z_necrose, afastamento=0.001)
-mao_direita_pontas = casca(corpo, "mao_direita_pontas", m["tinta_preta"], z_pontas_d, afastamento=0.0012)
-mao_esquerda_manchas = casca(corpo, "mao_esquerda_manchas", m["tinta_preta"], z_manchas_e,
-                             afastamento=0.001)
-barba = casca(corpo, "barba", m["cinza_mortalha"], z_barba, afastamento=0.002)
+# Mão direita necrosada, pontas e manchas de tinta: ZONAS DE MATERIAL no próprio corpo
+# (rodada de otimização; antes eram 3 cascas de 1 mm sobre a pele oculta: mesma
+# aparência, 3 malhas a menos e sem pele embaixo). As cascas abaixo são temporárias:
+# só servem de superfície de referência para a pega do cajado e para as veias.
+_tmp_necrose = casca(corpo, "_tmp_necrose", m["necrose"], z_necrose, afastamento=0.001)
+_tmp_pontas = casca(corpo, "_tmp_pontas", m["necrose"], z_pontas_d, afastamento=0.0012)
+
+
+def pintar_zona(ob, vertices, mat, maioria=False):
+    """Material `mat` nas faces com todos os vértices na zona (ou a maioria)."""
+    nomes = [mm.name if mm else None for mm in ob.data.materials]
+    if mat.name not in nomes:
+        ob.data.materials.append(mat)
+        nomes.append(mat.name)
+    idx = nomes.index(mat.name)
+    n = 0
+    for p in ob.data.polygons:
+        if p.material_index == 1:        # olhos
+            continue
+        dentro = sum(1 for i in p.vertices if i in vertices)
+        if dentro == len(p.vertices) or (maioria and dentro * 2 > len(p.vertices)):
+            p.material_index = idx
+            n += 1
+    return n
+
+
+pintar_zona(corpo, z_necrose, m["necrose"])
+pintar_zona(corpo, z_pontas_d, PR.mat(m, "tinta_preta__pele"), maioria=True)
+pintar_zona(corpo, z_manchas_e, PR.mat(m, "tinta_preta__pele"))
+barba = casca(corpo, "barba", PR.mat(m, "cinza_mortalha__pelo"), z_barba, afastamento=0.002)
 
 # ==========================================================================
 # Hábito: saia aberta do quadril até a barra em tiras (vestir + pesos de saia)
 # ==========================================================================
 Z_SAIA_TOPO, Z_QUADRIL = 1.02, 0.90
-N_SAIA, LINHAS_SAIA = 96, 22
+N_SAIA, LINHAS_SAIA = 96, 16      # 96 colunas: a barra em dentes precisa delas
 
 
 def _secao_saia(z):
@@ -635,11 +686,17 @@ def _topo_moz(y):
 
 z_moz = {i for i, c in enumerate(CO)
          if abs(c.x) <= 0.30 and _barra_moz(c.x) - 0.01 <= c.z <= _topo_moz(c.y) and W_CABECA[i] < 0.3}
-mozeta = casca(corpo, "mozeta", m["cinza_mortalha"], z_moz, afastamento=0.03)
+mozeta = casca(corpo, "mozeta", PR.mat(m, "cinza_mortalha__la"), z_moz, afastamento=0.03)
 alisar(mozeta, 14, 0.6)
 # sino: abre para fora conforme desce (só no tronco; no braço fica rente)
 deslocar_normal(mozeta, lambda c: 0.04 * suave(1.42, 1.22, c.z) * (1 - suave(0.15, 0.21, abs(c.x))))
 alisar(mozeta, 4, 0.5)
+# otimização: a casca herda a densidade do MakeHuman no peito e nos ombros, mas a lã
+# feltrada não marca músculo; o Decimate (collapse) preserva a borda e o sino
+_dec = mozeta.modifiers.new("dec", "DECIMATE")
+_dec.ratio = 0.5
+aplicar_mod(mozeta, _dec)
+alisar(mozeta, 2, 0.4)
 # barra em 15 pontas esfarrapadas (6–15 cm) prolongando a borda de baixo
 bm = bmesh.new()
 bm.from_mesh(mozeta.data)
@@ -723,10 +780,11 @@ suavizar_pesos(mozeta, 6)
 # ==========================================================================
 YC, ZC, RX, RY_T, RY_F, RZ = -0.045, 1.625, 0.140, 0.150, 0.250, 0.158
 Z_CAPUZ_BAIXO = 1.425
-N_CAP = 64
+N_CAP = 48
 aneis = []
-for i in range(1, 21):  # cúpula
-    t = math.pi / 2 * i / 20
+N_CUPULA = 16
+for i in range(1, N_CUPULA + 1):  # cúpula
+    t = math.pi / 2 * i / N_CUPULA
     aneis.append((ZC + RZ * math.cos(t), math.sin(t), YC, 1.0))
 for j in range(1, 13):  # parte de baixo: desce até os ombros
     u = j / 12
@@ -774,18 +832,31 @@ bm.to_mesh(capuz.data)
 bm.free()
 afastar(capuz, [corpo], folga=0.03)
 afastar(capuz, [mozeta, habito_tronco], folga=0.006)
-capuz_forro = capuz.copy()
-capuz_forro.data = capuz.data.copy()
-capuz_forro.name = capuz_forro.data.name = "capuz_forro"
-bpy.context.scene.collection.objects.link(capuz_forro)
-capuz_forro.data.materials.clear()
-capuz_forro.data.materials.append(m["tinta_preta"])
-deslocar_normal(capuz_forro, lambda c: -0.004)
-solidificar(capuz, 0.016)
-for ob in (capuz, capuz_forro):
-    vestir(ob, corpo)
-    transferir_grupos(ob, {P + "LeftArm": P + "LeftShoulder", P + "RightArm": P + "RightShoulder"})
-    suavizar_pesos(ob, 3)
+# capuz_forro na MESMA malha (rodada de otimização): um Solidify de 20 mm com a casca
+# de fora 16 mm acima da superfície (lã do capuz, material habito) e a de dentro 4 mm
+# abaixo (forro, tinta_preta), as mesmas posições do capuz e do forro separados de
+# antes; some a casca interna do capuz, que ficava escondida atrás do forro.
+capuz.data.materials.append(m["tinta_preta"])
+_mod = capuz.modifiers.new("esp", "SOLIDIFY")
+_mod.thickness, _mod.offset, _mod.use_even_offset = 0.020, 0.6, False
+_mod.material_offset, _mod.material_offset_rim = 1, 0
+aplicar_mod(capuz, _mod)
+_c_cap = Vector((0, YC, ZC))
+_me = capuz.data
+_voto = sum(p.normal.dot(p.center - Vector((0, YC, min(p.center.z, ZC)))) for p in _me.polygons
+            if p.material_index == 1)
+if _voto > 0:      # o deslocamento de material caiu na casca de fora: troca as cascas
+    _rim = {p.index for p in _me.polygons
+            if abs(p.normal.dot((p.center - Vector((0, YC, min(p.center.z, ZC)))).normalized())) < 0.35
+            and p.material_index == 0}
+    for p in _me.polygons:
+        if p.index not in _rim:
+            p.material_index = 1 - p.material_index
+print("[venancio] capuz: faces de forro", sum(1 for p in _me.polygons if p.material_index == 1),
+      "de lã", sum(1 for p in _me.polygons if p.material_index == 0), "(voto", round(_voto, 3), ")")
+vestir(capuz, corpo)
+transferir_grupos(capuz, {P + "LeftArm": P + "LeftShoulder", P + "RightArm": P + "RightShoulder"})
+suavizar_pesos(capuz, 3)
 
 # ==========================================================================
 # Estola (tiras pretas do pescoço ao cinto, e pontas até o joelho) + ossos
@@ -949,7 +1020,7 @@ vestir(estola_ossos_pontas, estola_pontas)
 # ==========================================================================
 # Pele coberta some (depois de TODAS as zonas, cascas e peças de vestir)
 # ==========================================================================
-ocultar_pele(corpo, z_tronco | z_pernas | z_necrose | z_pontas_d | z_manchas_e | z_pes_oc)
+ocultar_pele(corpo, z_tronco | z_pernas | z_pes_oc)
 
 # ==========================================================================
 # Cinto de corda torcida (anel em Hips; pontas seguem a saia)
@@ -978,6 +1049,7 @@ def ponto_anel(a, dr=0.0, z=Z_CINTO):
     return Vector((r * math.sin(a), CINTO_YC - r * math.cos(a), z))
 
 
+M_CORDA = PR.mat(m, "cinza_mortalha__corda")
 fios = []
 N_PASSOS = 150
 for fase in (0.0, math.pi):
@@ -988,10 +1060,10 @@ for fase in (0.0, math.pi):
         rad = Vector((math.sin(a), -math.cos(a), 0))
         ph = fase + 2 * math.pi * i / N_PASSOS * 26
         pts.append(c + (rad * math.cos(ph) + Vector((0, 0, 1)) * math.sin(ph)) * R_CORDA * 0.45)
-    fios.append(tubo("fio", pts, R_CORDA * 0.6, m["cinza_mortalha"], lados=6, tampas=False))
+    fios.append(tubo("fio", pts, R_CORDA * 0.6, M_CORDA, lados=6, tampas=False))
 A_NO = math.radians(38)       # nó do lado esquerdo-frente
 no = ponto_anel(A_NO, 0.012)
-fios.append(aplicar_transf(esfera("no", tuple(no), (0.022, 0.016, 0.02), m["cinza_mortalha"],
+fios.append(aplicar_transf(esfera("no", tuple(no), (0.022, 0.016, 0.02), M_CORDA,
                                   segmentos=10, aneis=7)))
 for j, (dx, comp) in enumerate(((0.012, 0.25), (-0.010, 0.21))):
     p0 = no + Vector((dx, -0.004, -0.012))
@@ -1001,8 +1073,8 @@ for j, (dx, comp) in enumerate(((0.012, 0.25), (-0.010, 0.21))):
         hit, nor = t_saia.find_nearest(pts[i])[:2]
         if hit is not None and (pts[i] - hit).dot(nor) < 0.014:
             pts[i] = hit + nor * 0.014
-    fios.append(tubo("ponta", pts, 0.008, m["cinza_mortalha"], lados=6))
-    fios.append(aplicar_transf(esfera("no_p", tuple(pts[-1]), (0.012, 0.012, 0.014), m["cinza_mortalha"],
+    fios.append(tubo("ponta", pts, 0.008, M_CORDA, lados=6))
+    fios.append(aplicar_transf(esfera("no_p", tuple(pts[-1]), (0.012, 0.012, 0.014), M_CORDA,
                                       segmentos=8, aneis=6)))
 cinto_corda = juntar(fios, "cinto_corda")
 vestir(cinto_corda, habito_saia)     # anel = 100% Hips (topo da saia); pontas seguem a perna
@@ -1016,13 +1088,11 @@ Y_FRENTE_CINTO = ponto_anel(0).y
 # medidas do corpo e da roupa atuais (cinto, saia, mão fechada). montar() também
 # exporta props/<nome>.glb e prende cada malha no osso. Ver props.md.
 # ==========================================================================
-sys.path.insert(0, str(AQUI))
-import props as PR
 t_quadril = arvore(habito_saia, estola_pontas)
 PROPS = PR.montar(m, {
     "arm": arm, "pose": POSE, "ponto_anel": ponto_anel, "Z_CINTO": Z_CINTO, "R_CORDA": R_CORDA,
     "CINTO_YC": CINTO_YC, "t_quadril": t_quadril, "saia": habito_saia,
-    "mao": [mao_direita_necrose, mao_direita_pontas], "pasta": AQUI})
+    "mao": [_tmp_necrose, _tmp_pontas], "pasta": AQUI})
 for _k, _v in PR.RELATORIO.items():
     print("[venancio] props:", _k, _v)
 topo_h = PR.RELATORIO["topo_h"]
@@ -1030,7 +1100,7 @@ topo_h = PR.RELATORIO["topo_h"]
 # ==========================================================================
 # Veias acesas: antebraço e dorso da mão direitos (sobre a casca de necrose)
 # ==========================================================================
-t_nec = arvore(mao_direita_necrose)
+t_nec = arvore(_tmp_necrose)
 EIXO_Y, EIXO_Z = -0.016, 1.379
 XW = arm.data.bones[P + "RightHand"].head_local.x
 
@@ -1066,7 +1136,6 @@ for j, (ang, der) in enumerate(((15, -20), (70, 15), (-35, 10))):
                         0.0011, n=8, semente=10 + j * 3 + b)
         partes_v.append(tubo(f"ramo{j}{b}", pb_, rb_, m["espectral"], lados=6))
 veias_antebraco = juntar(partes_v, "veias_antebraco")
-prender(veias_antebraco, arm, P + "RightForeArm")
 
 partes_v = []
 for j, dy in enumerate((-0.018, 0.0, 0.017)):
@@ -1081,18 +1150,202 @@ for j, dy in enumerate((-0.018, 0.0, 0.017)):
     partes_v.append(tubo(f"vm{j}", pts, [0.0013 * (1 - 0.5 * i / max(1, len(pts) - 1)) for i in range(len(pts))],
                          m["espectral"], lados=6))
 veias_mao = juntar(partes_v, "veias_mao")
-prender(veias_mao, arm, P + "RightHand")
+# as veias deformam com a pele (pesos do corpo), em vez de rígidas no antebraço e na
+# mão: assim acompanham o punho e podem entrar na malha do corpo
+for _v in (veias_antebraco, veias_mao):
+    vestir(_v, corpo)
+for _t in (_tmp_necrose, _tmp_pontas):
+    bpy.data.objects.remove(_t, do_unlink=True)
 
 # transformações de objeto aplicadas na malha (tudo com matriz identidade)
 for ob in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
     if ob.matrix_world != Matrix.Identity(4) and ob.parent is None:
         aplicar_transf(ob)
 
+TRIS_PECAS = {o.name: tris(o) for o in bpy.context.scene.objects if o.type == "MESH"}
+
+# ==========================================================================
+# Otimização: apaga o que nenhuma câmera vê (rodada de otimização)
+# ==========================================================================
+# Para cada face, raios para ~140 direções de câmera (todos os azimutes, de -35° a
+# +90° de elevação; contam as que fazem até 72° com a normal, e a face precisa de 2
+# livres), em 5 poses (T-pose, apresentação, rig_teste, andar com braços
+# baixos e cabeça virada, braços erguidos com cabeça baixa). Uma face que nenhum raio
+# deixa sair em nenhuma pose está coberta por outra peça e é apagada, com 2 anéis de
+# margem. Só entram regiões que não balançam com os ossos sec_ do Animador: a pele
+# (cabeça sob o capuz, pescoço), o forro e a parede do capuz, o hábito do peito sob a
+# mozeta e o capuz (z > 1,33), as meias acima de 0,74 m (a barra só balança abaixo do
+# meio da coxa), o lado de dentro do cinto de corda e o verso dos ossos da estola.
+POSES_VIS = [
+    {},
+    POSE,
+    {**POSE, **POSE_TESTE, P + "RightHand": (0, -60, 0)},
+    {P + "LeftArm": (0, 0, -65), P + "RightArm": (0, 0, 65), P + "LeftUpLeg": (-35, 0, 0),
+     P + "LeftLeg": (40, 0, 0), P + "RightUpLeg": (25, 0, 0), P + "Spine1": (10, 0, 0),
+     P + "Head": (-25, 35, 0)},
+    {P + "LeftArm": (0, 0, 60), P + "RightArm": (0, 0, -60), P + "Spine": (15, 0, 0),
+     P + "Spine1": (10, -20, 0), P + "Head": (30, -35, 0), P + "RightUpLeg": (-60, 0, 0),
+     P + "RightLeg": (80, 0, 0)},
+]
+
+
+def direcoes_camera(n=180, el_min=-35.0):
+    out = []
+    for i in range(n):
+        z = 1 - 2 * (i + 0.5) / n
+        if z < math.sin(math.radians(el_min)):
+            continue
+        r_ = math.sqrt(1 - z * z)
+        a = math.pi * (3 - math.sqrt(5)) * i
+        out.append(Vector((r_ * math.cos(a), r_ * math.sin(a), z)))
+    return out
+
+
+def faces_visiveis(alvos, ocluidores, poses, dirs, alcance=4.0):
+    vis = {o.name: set() for o in alvos}
+    for pose in poses:
+        posar(arm, pose)
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        bm = bmesh.new()
+        dados = {}
+        for o in {*ocluidores, *alvos}:
+            ev = o.evaluated_get(dg)
+            me = ev.to_mesh()
+            me.transform(ev.matrix_world)
+            if o in alvos:
+                dados[o.name] = [(p.center.copy(), p.normal.copy()) for p in me.polygons]
+            bm.from_mesh(me)
+            ev.to_mesh_clear()
+        t = BVHTree.FromBMesh(bm)
+        bm.free()
+        for nome, faces in dados.items():
+            v_ = vis[nome]
+            for fi, (c, n) in enumerate(faces):
+                if fi in v_:
+                    continue
+                o_ = c + n * 0.0006
+                livres = 0
+                for d in dirs:
+                    # raso demais (> 72° da normal) não conta: a face vira uma linha
+                    if d.dot(n) > 0.3 and t.ray_cast(o_ + d * 0.0015, d, alcance)[0] is None:
+                        livres += 1
+                        if livres >= 2:
+                            v_.add(fi)
+                            break
+    pose_descanso(arm)
+    return vis
+
+
+def apagar_invisiveis(ob, visiveis, candidata, margem=2):
+    """Apaga as faces `candidata(p)` que não estão em `visiveis` (com `margem` anéis)."""
+    me = ob.data
+    por_vert = {}
+    for p in me.polygons:
+        for i in p.vertices:
+            por_vert.setdefault(i, []).append(p.index)
+    manter = set(visiveis)
+    for _ in range(margem):
+        manter |= {q for f in list(manter) for i in me.polygons[f].vertices for q in por_vert[i]}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    apagar = [f for f in bm.faces if f.index not in manter and candidata(me.polygons[f.index])]
+    bmesh.ops.delete(bm, geom=apagar, context="FACES_ONLY")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+    return len(apagar)
+
+
+_z_topo_corpo = max(v.co.z for v in corpo.data.vertices)
+ALVOS_VIS = {   # objeto: (pode apagar a face?, margem)
+    corpo: (lambda p: p.material_index != 1 and p.center.z < _z_topo_corpo - 0.012
+            and p.center.z > Z_SOLA + 0.006, 2),
+    capuz: (lambda p: True, 2),
+    habito_tronco: (lambda p: p.center.z > 1.33, 2),
+    meias: (lambda p: p.center.z > 0.74, 2),
+    cinto_corda: (lambda p: True, 1),
+    estola_ossos: (lambda p: True, 1),
+    estola_ossos_pontas: (lambda p: True, 1),
+}
+OCLUSORES = [corpo, barba, meias, pes_panos, habito_tronco, habito_saia, manga_esquerda,
+             manga_direita, mozeta, capuz, estola, estola_pontas, estola_ossos,
+             estola_ossos_pontas, cinto_corda]
+_vis = faces_visiveis(list(ALVOS_VIS), OCLUSORES, POSES_VIS, direcoes_camera())
+for _ob, (_cand, _mg) in ALVOS_VIS.items():
+    _antes = tris(_ob)
+    apagar_invisiveis(_ob, _vis[_ob.name], _cand, _mg)
+    print(f"[venancio] invisível apagado: {_ob.name:20s} {_antes:6d} -> {tris(_ob):6d}")
+
+# ==========================================================================
+# Malhas finais (rodada de otimização): peças que deformam com o mesmo esqueleto
+# numa malha só, com um material por face. O atributo de vértice "peca" (INT,
+# domínio POINT) guarda de que peça do design.json veio cada vértice; o mapa
+# id -> nome fica em ob["pecas"] (JSON). Nenhum vértice é fundido entre peças: os
+# elos da corrente, o livro e a campainha continuam ilhas separadas para o
+# Animador pesar em cadeias sec_.
+# ==========================================================================
+import json as _json
+
+
+def marcar_peca(ob, nome, ids):
+    ids.setdefault(nome, len(ids) + 1)
+    at = ob.data.attributes.get("peca") or ob.data.attributes.new("peca", "INT", "POINT")
+    at.data.foreach_set("value", [ids[nome]] * len(ob.data.vertices))
+
+
+def montar_malha(nome, pecas):
+    """pecas: [(objeto, nome da peça)]. Junta tudo no primeiro objeto."""
+    ids = {}
+    for ob, nome_p in pecas:
+        marcar_peca(ob, nome_p, ids)
+    ob = juntar([o for o, _ in pecas], nome)
+    ob["pecas"] = _json.dumps({str(v): k for k, v in ids.items()}, ensure_ascii=False)
+    return ob
+
+
+PROPS_OBJ = {k: v for k, v in PROPS.items()}
+corpo_final = montar_malha("corpo", [(corpo, "corpo"), (barba, "barba"),
+                                     (veias_antebraco, "veias_antebraco"), (veias_mao, "veias_mao")])
+roupa = montar_malha("roupa", [
+    (habito_tronco, "habito_tronco"), (meias, "meias"), (pes_panos, "pes_panos"),
+    (habito_saia, "habito_saia"), (manga_esquerda, "manga_esquerda"), (manga_direita, "manga_direita"),
+    (mozeta, "mozeta"), (capuz, "capuz"), (estola, "estola"), (estola_pontas, "estola_pontas"),
+    (estola_ossos, "estola_ossos"), (estola_ossos_pontas, "estola_ossos_pontas"),
+    (cinto_corda, "cinto_corda")])
+cajado = montar_malha("cajado", [(PROPS_OBJ["cajado_haste"], "cajado_haste"),
+                                 (PROPS_OBJ["campainha"], "campainha")])
+acessorios = montar_malha("acessorios", [
+    (PROPS_OBJ["livro_capa"], "livro_capa"), (PROPS_OBJ["corrente"], "corrente"),
+    (PROPS_OBJ["tinteiro_chifre"], "tinteiro_chifre"), (PROPS_OBJ["cranio_cinto"], "cranio_cinto"),
+    (PROPS_OBJ["rosario"], "rosario")])
+almas = montar_malha("almas", [(PROPS_OBJ[n], n) for n in PR.ALMAS])
+corpo = corpo_final
+
+# UV dos props: cada prop vinha num quadrado 0–1 próprio (props.py), com a mesma
+# densidade. Juntos, as ilhas se sobreporiam: cada malha é reempacotada e todas
+# voltam à MESMA densidade (a menor), para um Mapping por material no Godot.
+_uv = [cajado, acessorios, almas]
+for _o in _uv:
+    PR.empacotar_uv(_o, True, 0.01)
+TEXEL_PROPS = min(PR.densidade(_o) for _o in _uv)
+for _o in _uv:
+    _k = TEXEL_PROPS / PR.densidade(_o)
+    for _d in _o.data.uv_layers.active.data:
+        _d.uv = _d.uv * _k
+    PR.empacotar_uv(_o, False, 0.008)
+print("[venancio] UV dos props: densidade", round(TEXEL_PROPS * 1024), "px/m em 1024 px",
+      {o.name: round(PR.densidade(o) * 1024) for o in _uv})
+
 total = 0
 for ob in sorted([o for o in bpy.context.scene.objects if o.type == "MESH"], key=lambda o: -tris(o)):
     total += tris(ob)
     print(f"[venancio] {ob.name:24s} {tris(ob):6d}")
-print("[venancio] TOTAL triângulos:", total)
+print("[venancio] TOTAL triângulos:", total, "(antes da otimização:", sum(TRIS_PECAS.values()), ")")
+for ob in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+    print(f"[venancio] {ob.name}: materiais {[mm.name for mm in ob.data.materials]}")
 
 # ==========================================================================
 # Saídas (GLB + FBX + renders)
@@ -1138,11 +1391,9 @@ if RAPIDO:
     ev.to_mesh_clear()
     close("rosto", cab.head + (cab.tail - cab.head) * 0.5, 0.45, az=10)
     close("rosto30", cab.head + (cab.tail - cab.head) * 0.5, 0.35, az=30)
-    for o in (capuz, capuz_forro):
-        o.hide_render = True
+    roupa.hide_render = True
     close("rosto_nu", cab.head + (cab.tail - cab.head) * 0.5, 0.3, az=10)
-    for o in (capuz, capuz_forro):
-        o.hide_render = False
+    roupa.hide_render = False
     close("cajado", topo_h + Vector((0, 0, 0.05)), 0.5)
     close("cajado_lado", topo_h + Vector((0, 0, 0.0)), 0.55, az=-80)
     close("mao", arm.pose.bones[P + "RightHand"].head, 0.4, az=-30)
@@ -1154,18 +1405,6 @@ if RAPIDO:
         close(f"pes{az_p}", Vector((0, -0.08, 0.08)), 0.55, az=az_p, el=20)
     for az_c in (-35, -90, 0):
         close(f"cinto_d{az_c}", Vector((-0.24, -0.08, 0.98)), 0.5, az=az_c, el=8)
-    dg = bpy.context.evaluated_depsgraph_get()
-
-    def _pts(o):
-        e_ = o.evaluated_get(dg)
-        me_ = e_.to_mesh()
-        r_ = [e_.matrix_world @ v.co for v in me_.vertices]
-        e_.to_mesh_clear()
-        return r_
-    _pp = _pts(PROPS["tinteiro_chifre"])
-    _ant = [q for o in (corpo, manga_direita, mao_direita_necrose) for q in _pts(o)]
-    print("[venancio] pena x braço direito (pose): menor distância",
-          round(min(min((a - b).length for b in _ant[::4]) for a in _pp[::2]), 3), "m")
     bl.renderizar_silhueta(pasta / "rap_silhueta.png", resolucao=400)
     posar(arm, {**POSE, **TESTE})
     bl.renderizar_preview(pasta / "rap_rig.png", resolucao=600, amostras=12, azimute=35)

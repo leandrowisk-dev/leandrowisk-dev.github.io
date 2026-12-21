@@ -14,14 +14,14 @@
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "concluido",
-      "nota": "Posições dos props e pega do cajado alinhadas",
-      "fim": "2026-12-21T20:57:14+00:00"
+      "estado": "correcao",
+      "nota": "Pega do cajado: mínimo, polegar e palma"
     },
     "modelador": {
       "inicio": "2026-12-21T20:57:14+00:00",
-      "estado": "em_andamento",
-      "nota": "Otimização: juntar malhas, reduzir triângulos, pega nova"
+      "estado": "concluido",
+      "nota": "Otimização: 64 mil triângulos, 5 malhas (render #12)",
+      "fim": "2026-12-21T21:23:11+00:00"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -35,6 +35,6 @@
       "fim": "2026-12-21T20:53:40+00:00"
     }
   },
-  "atualizado": "2026-12-21T21:00:56+00:00",
-  "rodada": 7
+  "atualizado": "2026-12-21T21:23:11+00:00",
+  "rodada": 8
 }
