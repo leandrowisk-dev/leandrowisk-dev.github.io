@@ -13,16 +13,14 @@
       "fim": "2026-12-21T19:55:27+00:00"
     },
     "designer": {
-      "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "concluido",
-      "nota": "Ferro metálico, pretos no piso do guia, variantes novas",
-      "fim": "2026-12-21T22:24:52+00:00"
+      "inicio": "2026-12-21T23:39:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada de design: silhueta, camadas, contraste, costas (design-v2.md)"
     },
     "modelador": {
-      "inicio": "2026-12-21T20:57:14+00:00",
-      "estado": "concluido",
-      "nota": "Otimização: 64 mil triângulos, 5 malhas (render #12)",
-      "fim": "2026-12-21T21:23:11+00:00"
+      "inicio": "2026-12-21T23:39:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Protótipo de pano simulado (hábito, mozeta, capuz) e correção das costas"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -43,10 +41,11 @@
     },
     "animador": {
       "inicio": "2026-12-21T22:53:35+00:00",
-      "estado": "em_andamento",
-      "nota": "Ossos de tecido e corrente, animações"
+      "estado": "concluido",
+      "nota": "37 ossos sec_ e 11 animações (idle, andar, correr, 2 ataques, conjurar, invocar, dano, morte, giros); _mixamo.fbx à parte",
+      "fim": "2026-12-21T23:39:30+00:00"
     }
   },
-  "atualizado": "2026-12-21T22:53:35+00:00",
+  "atualizado": "2026-12-21T23:39:30+00:00",
   "rodada": 9
 }

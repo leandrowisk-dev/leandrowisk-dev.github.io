@@ -720,14 +720,22 @@ def _limitar_influencias(arm, maximo: int = 4):
 GANCHOS_FBX: list = []
 
 
-def exportar_fbx(caminho):
+def exportar_fbx(caminho, animacoes: bool = False):
+    """FBX para Unity/Mixamo. Com animacoes=True, cada ação do Blender vira um take
+    `<armadura>|<ação>` (guia rig-tecido-animacao.md, seção 4)."""
+    if animacoes:
+        anim = dict(bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
+                    bake_anim_use_all_bones=True, bake_anim_force_startend_keying=True,
+                    bake_anim_simplify_factor=0.0, bake_anim_step=1.0)
+    else:
+        anim = dict(bake_anim=False)
     estados = [(depois, antes()) for antes, depois in GANCHOS_FBX]
     try:
         bpy.ops.export_scene.fbx(
             filepath=str(caminho), use_selection=False, object_types={"ARMATURE", "MESH"},
-            add_leaf_bones=False, bake_anim=False, use_armature_deform_only=True,
+            add_leaf_bones=False, use_armature_deform_only=True,
             apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
-            mesh_smooth_type="FACE", path_mode="COPY", embed_textures=True)
+            mesh_smooth_type="FACE", path_mode="COPY", embed_textures=True, **anim)
     finally:
         for depois, estado in reversed(estados):
             depois(estado)
@@ -735,11 +743,15 @@ def exportar_fbx(caminho):
 
 
 def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
-                     pose_teste: dict | None = None, fbx: bool = True) -> dict:
+                     pose_teste: dict | None = None, fbx: bool = True,
+                     animacoes: bool = False) -> dict:
     """
     Exporta <nome>.glb (+ <nome>.fbx para Mixamo/Unity) com esqueleto e pesos,
     e renderiza: tpose.png (descanso), preview.png e silhueta.png (pose de
     apresentação) e rig_teste.png (pose exagerada para conferir deformação).
+    animacoes=True (personagem com animacao.py): exporta todas as ações do Blender
+    (uma faixa NLA muda por ação, nenhuma ativa) no .glb e no .fbx, a 30 fps, com o
+    descanso em T-pose. Sem ações, o padrão continua igual (Janaína).
     """
     import blender_lib as bl
     pasta = pathlib.Path(pasta)
@@ -748,12 +760,22 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
     _limitar_influencias(arm)
     pose_descanso(arm)
     bpy.ops.object.select_all(action="DESELECT")
+    anim = dict(export_animations=False)
+    acoes = []
+    if animacoes:
+        bpy.context.scene.render.fps, bpy.context.scene.render.fps_base = 30, 1.0
+        if arm.animation_data:
+            arm.animation_data.action = None          # o descanso fica em T-pose
+            acoes = [t.name for t in arm.animation_data.nla_tracks]
+        anim = dict(export_animations=True, export_animation_mode="ACTIONS",
+                    export_force_sampling=True, export_frame_step=1,
+                    export_anim_slide_to_zero=True, export_reset_pose_bones=True)
     bpy.ops.export_scene.gltf(
         filepath=str(pasta / f"{nome}.glb"), export_format="GLB", export_apply=False,
-        export_skins=True, export_animations=False, export_cameras=False,
-        export_lights=False, export_yup=True, export_influence_nb=4)
+        export_skins=True, export_cameras=False,
+        export_lights=False, export_yup=True, export_influence_nb=4, **anim)
     if fbx:
-        exportar_fbx(pasta / f"{nome}.fbx")
+        exportar_fbx(pasta / f"{nome}.fbx", animacoes=animacoes)
 
     malhas = _malhas_do_rig(arm)
     mn, mx = bl.limites()
@@ -764,6 +786,8 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
         "malhas": len(malhas),
         "triangulos": sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in malhas),
     }
+    if acoes:
+        saidas["acoes"] = acoes
     bl.renderizar_preview(pasta / "tpose.png", azimute=20)
     posar(arm, POSE_APRESENTACAO if pose is None else pose)
     bl.renderizar_preview(pasta / "preview.png")

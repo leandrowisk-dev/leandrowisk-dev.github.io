@@ -1426,4 +1426,12 @@ if RAPIDO:
     pose_descanso(arm)
     bl.renderizar_preview(pasta / "rap_tpose.png", resolucao=600, amostras=12, azimute=20)
 else:
-    gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE, pose_teste=TESTE)
+    # Animador (animacao.py): ossos sec_, pesos, molas e ações. A pose de
+    # apresentação e a de teste ganham os sec_ assentados (a barra segue a coxa).
+    import importlib.util as _iu        # pelo caminho: estudio/animacao.py tem o mesmo nome
+    _sp = _iu.spec_from_file_location("venancio_animacao", AQUI / "animacao.py")
+    ANIM = _iu.module_from_spec(_sp)
+    _sp.loader.exec_module(ANIM)
+    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE)
+    gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE_SEC, pose_teste=TESTE_SEC, animacoes=True)
+    ANIM.exportar_mixamo(arm, AQUI, design["nome"])     # por último: apaga os sec_
