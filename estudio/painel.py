@@ -214,7 +214,9 @@ def gerar() -> pathlib.Path:
         "personagens": [_personagem(p) for p in pastas],
     }
     (DIST / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
-    shutil.copyfile(MODELO_HTML, DIST / "index.html")
+    for arq in MODELO_HTML.parent.iterdir():  # index.html, escritorio.js...
+        if arq.is_file() and arq.suffix in (".html", ".js", ".css"):
+            shutil.copyfile(arq, DIST / arq.name)
     arquivos = sorted(p.relative_to(DIST).as_posix() for p in DIST.rglob("*") if p.is_file())
     print(json.dumps({"dist": str(DIST), "arquivos": arquivos}, ensure_ascii=False, indent=1))
     return DIST
