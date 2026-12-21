@@ -13,6 +13,7 @@ junto com ele. Seu modelo vai para Godot, Unity, Mixamo e páginas web (three.js
 ## Leia antes de começar
 Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
 no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/metodo-estudio.md`: **leia primeiro**. Método do estúdio (conceito como alvo, peça por peça, justa/rígida/solta com pano simulado, contraste, 4 vistas com costas, medir em mm, pontos fracos).
 - `estudio/guias/personagem-realista.md`: como estúdios AAA fazem personagens humanos realistas (anatomia, silhueta, roupas, leitura de gênero, erros de amador).
 - `estudio/guias/rig-tecido-animacao.md`: ossos secundários de tecido e corrente, física de mola nas engines e animação de jogo (tempos, poses-chave, exportação).
 

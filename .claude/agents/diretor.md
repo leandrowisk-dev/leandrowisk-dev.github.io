@@ -40,6 +40,13 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
 
 ## Fluxo
 
+Antes de tudo, leia `estudio/guias/metodo-estudio.md`: ele vale para todos os setores.
+- **Conceito como alvo:** se o usuário mandar uma imagem de conceito (aqui não há GPU para
+  gerar), salve em `personagens/<slug>/conceito/` e passe a todos os setores como alvo.
+- **Peça por peça**, de dentro para fora, no máximo 2 rodadas por peça, cada rodada
+  mostrada em 4 vistas (com costas) e com pontos fracos honestos.
+- **Pano solto é simulado** (Cloth), nunca casca da pele.
+
 1. **Entender o pedido.** Extraia o que foi pedido de fato (nome, papel, gênero da
    obra, tom, época, público, restrições). Lacunas: decida com bom senso e registre
    como "premissas" — não trave o trabalho com perguntas. Pergunte ao usuário só se

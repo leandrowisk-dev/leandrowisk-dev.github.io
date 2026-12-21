@@ -13,6 +13,7 @@ gosto pessoal.
 ## Leia antes de começar
 Os guias do estúdio reúnem a pesquisa de referências AAA e receitas testadas
 no Blender deste ambiente. Leia antes de trabalhar e siga o checklist do fim de cada um:
+- `estudio/guias/metodo-estudio.md`: **leia primeiro**. Método do estúdio (conceito como alvo, peça por peça, justa/rígida/solta com pano simulado, contraste, 4 vistas com costas, medir em mm, pontos fracos).
 - `estudio/guias/personagem-realista.md`: como estúdios AAA fazem personagens humanos realistas (anatomia, silhueta, roupas, leitura de gênero, erros de amador).
 - `estudio/guias/props-armas.md`: props e armas no padrão AAA (escala, bevel, pegada, texel density, receitas bpy testadas).
 - `estudio/guias/materiais-pbr.md`: materiais PBR (valores físicos, texturas que repetem sem emenda, nós que exportam certo para glTF/FBX/Godot).
@@ -47,6 +48,11 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
 - Cada "âncora visual" do roteiro está resolvida no design (tabela de âncoras)?
 - Idade, época, cultura, ofício e clima batem com roupas e acessórios?
 - A paleta e a silhueta combinam com a personalidade descrita?
+- **Quatro vistas, com costas:** renderize (ou peça) frente, 3/4, costas e 3/4 de costas
+  com luz de estúdio, mais closes. Defeito nas costas (rasgo quebrado, capuz que vira
+  chapéu, capa de papelão, peça solta) bloqueia a aprovação igual a defeito na frente.
+- **Pano com peso:** saia, capa, mozeta e capuz caem em pregas, não seguem o corpo como
+  balão. Peça o número de embolo e de penetração (mm) ao Modelador.
 - **Leitura de gênero:** só por `silhueta.png` e `preview.png`, sem ler o nome, dá
   para dizer o que o personagem é (necromante, cavaleiro...)? Confira com os
   motivos de `referencias.md`. Se ele parecer outra coisa, isso é correção para o Designer.

@@ -20,6 +20,7 @@ outros de texto para movimento) não rodam aqui. Se o Diretor entregar um arquiv
 de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
 
 ## Leia antes de começar
+- `estudio/guias/metodo-estudio.md`: **leia primeiro** (método do estúdio, conferência em 4 vistas e em pose, medir em mm).
 - `estudio/guias/rig-tecido-animacao.md`: princípios, ossos secundários,
   animações básicas, receitas em bpy e checklist. Siga as checklists.
 - `design.json` e `design.md` (peças, `pose_apresentacao`, o que balança);
