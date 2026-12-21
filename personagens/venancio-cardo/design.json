@@ -175,14 +175,14 @@
     },
     {
       "nome": "pes_panos",
-      "tecnica": "casca",
+      "tecnica": "vestir",
       "setor": "modelador",
       "cor": "cinza_mortalha",
       "superficie": "linho de mortalha",
       "desgaste": "tiras encardidas de terra, lama seca na sola e na ponta dos pés, pontas desfiadas",
       "obrigatoria": true,
-      "regiao": "pés: mixamorig:LeftFoot, LeftToeBase, RightFoot, RightToeBase + ~8 cm da canela acima do tornozelo",
-      "notas": "tiras de mortalha enroladas: afastamento ~6 mm, espessura ~4 mm. Para ler como 'enrolado', desloque anéis alternados ~2–3 mm para fora (faixas em espiral) ou acrescente 3–4 toros achatados por pé (prender em LeftFoot/RightFoot) na mesma cor. Ocultar só o peito do pé e os dedos; preserve sola e calcanhar do corpo (altura). Nenhuma pele rosada à mostra"
+      "forma": "BOTA DE PANO + 12 TIRAS EM OITO (malha única): (1) bota tirada da pele dos pés até ~16 cm de altura, com a boca fechada, inflada 12 mm, refeita em voxels de ~9,5 mm, desinflada até ~6 mm da pele e alisada (enche os vãos dos dedos e apaga as unhas, mantém peito do pé, calcanhar e tornozelo); (2) 6 tiras por pé (2,6 cm de largura, 5,5 mm de espessura, bordas retas) em anéis inclinados que se cruzam no peito do pé, como atadura em oito, acompanhando a bota",
+      "notas": "vestir com os pesos do corpo (mixamorig:LeftFoot, LeftToeBase, LeftLeg e os da direita). Ocultar só a pele do peito do pé e dos dedos; preserve sola e calcanhar do corpo (altura), sola rente ao chão. Nenhuma pele à mostra no preview nem no rig_teste (inclusive pé levantado com os dedos dobrados). A bota é superfície sem espessura; só as tiras têm espessura real"
     },
     {
       "nome": "habito_tronco",
@@ -329,8 +329,8 @@
       "superficie": "osso",
       "desgaste": "osso mais velho e baço que as relíquias dos irmãos, com terra nas suturas; cordão encardido",
       "obrigatoria": true,
-      "forma": "crânio pequeno (~0,13 m de altura, ~0,10 de largura: calota + face + órbitas fundas, sem mandíbula) pendurado por um cordão de ~8 cm que CAI NA VERTICAL do cinto, com o crânio encostado na lateral do quadril direito (~(-0,22, -0,03, 0,84); ~-80° no anel do cinto, 0° = frente, negativo = lado direito), face virada para fora e um pouco para a frente",
-      "notas": "crânio de um PEREGRINO DESCONHECIDO que morreu à porta do mosteiro no inverno antes da peste, sem dizer o nome: o único morto que Venâncio nunca registrou no Livro dos Defuntos (não é de um irmão nem de Tomé). Órbitas fundas, sem brilho (o brilho é do crânio do abade). Lateral, fora do caminho da coxa direita; o cordão não pode sair como vareta. Deixa espaço para o tinteiro à frente dele"
+      "forma": "crânio pequeno (~0,12 alt × 0,085 larg × 0,11 prof: calota + face + órbitas fundas, sem mandíbula) preso por um ARREIO de cordão (volta na testa + arco sobre a calota, sem furo no osso) e pendurado por um cordão de ~15,5 cm (Ø ~6,6 mm) que sai do nó no cinto em ~(-0,210, -0,050, 0,994) e cai ~12° da vertical (desvio ~3,4 cm) até o crânio, encostado na lateral do quadril direito: centro em ~(-0,293, -0,055, 0,82), ~5 mm da saia; face meio de lado, virada para fora e ~45° para a frente (rotação do prop ~-86° em Z)",
+      "notas": "crânio de um PEREGRINO DESCONHECIDO que morreu à porta do mosteiro no inverno antes da peste, sem dizer o nome: o único morto que Venâncio nunca registrou no Livro dos Defuntos (não é de um irmão nem de Tomé). Órbitas fundas, sem brilho (o brilho é do crânio do abade). Lateral, fora do caminho da coxa direita; o cordão não pode sair como vareta. Deixa espaço para o tinteiro à frente dele (folga ~5,6 cm). Os 12° são o cordão apoiado no volume do quadril (com ~8 cm o crânio entraria na saia); na engine a cadeia cranio_cinto_01..02 assenta o resto pela gravidade"
     },
     {
       "nome": "rosario",
@@ -341,7 +341,7 @@
       "superficie": "osso",
       "desgaste": "contas polidas e lustrosas de tanto serem passadas entre os dedos",
       "obrigatoria": true,
-      "forma": "duas voltas de contas de osso (vértebras pequenas e falanges, ~1,2 cm) em volta do punho esquerdo + um fio de ~0,30 m de contas pendendo do punho, terminando numa falange maior",
+      "forma": "duas voltas de contas de osso (vértebras pequenas e falanges, ~1,2 cm) em volta do punho esquerdo + um fio de ~0,28 m de contas pendendo do punho, terminando numa falange maior (~5 cm)",
       "notas": "o fio deve PENDER PARA BAIXO NA POSE (braço estendido): modele-o no mundo com o esqueleto em pose_apresentacao e leve ao descanso pela inversa da matriz do osso LeftHand (mesma técnica do cajado). Sem cruz nem medalha"
     },
     {
@@ -410,8 +410,8 @@
       "superficie": "couro sobre tábuas de madeira",
       "desgaste": "couro gasto até a madeira nos cantos e na lombada, polido onde a mão abre o livro, riscado pela corrente",
       "obrigatoria": true,
-      "forma": "códice de 0,20 × 0,28 × 0,09 m (largura × altura × espessura; 2 capas de ~1,5 cm + lombada arredondada), girado +72° em Z (a capa da frente olha para fora, +X, e um pouco para a frente) e inclinado ~8° em X; centro em ~(+0,23, -0,01, 0,78), encostado na lateral da coxa esquerda a ~7 mm da saia; topo logo abaixo do cinto",
-      "notas": "OBJETO-CHAVE no quadril ESQUERDO, saindo do contorno. Encosta na saia sem atravessá-la, nem com a coxa esquerda avançando. O sinal +Z segue a convenção (+X = esquerda dele)"
+      "forma": "códice de 0,20 × 0,28 × 0,09 m (largura × altura × espessura; 2 tábuas de ~1,5 cm + lombada arredondada com 2 nervos), girado +72° em Z (a capa da frente olha para fora, +X, e um pouco para a frente) e -8° em X; centro em ~(+0,314, -0,037, 0,78), encostado na lateral da coxa esquerda a ~7 mm da saia (folga medida até a malha ~1,2 cm); topo logo abaixo do cinto. Origem do prop na argola da corrente, no topo da capa da frente junto à lombada: ~(0,310, -0,104, 0,934)",
+      "notas": "OBJETO-CHAVE no quadril ESQUERDO, saindo do contorno. Encosta na saia sem atravessá-la, nem com a coxa esquerda avançando. O sinal +Z segue a convenção (+X = esquerda dele). As coordenadas antigas (~(0,23, -0,01)) caíam dentro da saia; valem as de cima"
     },
     {
       "nome": "livro_miolo",
@@ -434,7 +434,7 @@
       "superficie": "ferro forjado",
       "desgaste": "ferrugem fina nas bordas e nos rebites, pontas polidas pelo atrito",
       "obrigatoria": true,
-      "forma": "4 cantoneiras de ferro nos cantos da capa da frente + 2 tiras de ferro na lombada + fecho no meio da borda das folhas",
+      "forma": "4 cantoneiras de ferro (~4,8 cm, com dobra e 3 cravos) nos cantos da capa da frente + 2 tiras de ferro na lombada + fecho em U (~2,2 cm) no meio da borda das folhas + grampo e argola da corrente no topo da capa, junto à lombada",
       "notas": "ferro escuro e fosco (nada de bronze)"
     },
     {
@@ -470,8 +470,8 @@
       "superficie": "seda",
       "desgaste": "seda desbotada e desfiada só na ponta: a única coisa ainda bem cuidada",
       "obrigatoria": true,
-      "forma": "fita fina (0,025 × 0,004 × 0,20 m) pendendo da borda de baixo do livro, levemente inclinada para fora",
-      "notas": "ÚNICO vermelho do personagem; visível de frente contra o hábito preto"
+      "forma": "fita fina de seda (0,020 × 0,0015 × 0,19 m) pendendo da borda de baixo do livro, levemente inclinada para fora",
+      "notas": "ÚNICO vermelho do personagem; visível de frente contra o hábito preto. 20 mm de largura bastam para ler de frente; 1,5 mm é a espessura plausível de seda"
     },
     {
       "nome": "corrente",
@@ -482,8 +482,8 @@
       "superficie": "ferro forjado",
       "desgaste": "ferrugem nas juntas dos elos, polido onde roça no cinto; o elo partido com a quebra clara e áspera",
       "obrigatoria": true,
-      "forma": "10–12 elos (toros raio ~0,018 / ~0,005) alternando 90°, em arco caído do cinto (lado esquerdo-frente, ~52° no anel) até o canto de cima do livro, junto à lombada, ponto mais baixo em z≈0,89; 1 elo partido pendendo do livro",
-      "notas": "corrente da estante da biblioteca, arrancada. Cai pela gravidade na pose"
+      "forma": "10 elos (~4,0 × 3,2 cm, arame Ø ~7,2 mm) alternando 90°, em arco caído do cinto em ~(0,148, -0,151, 0,986) (lado esquerdo-frente, ~52° no anel) até a argola do livro em ~(0,309, -0,104, 0,941), no topo da capa da frente junto à lombada; ponto mais baixo em z≈0,888; + toco de 2 elos pendendo da argola, o último partido",
+      "notas": "corrente da estante da biblioteca, arrancada; o toco é o pedaço que ficou preso ao livro. Cai pela gravidade na pose. Malha própria, para a cadeia corrente_01..03"
     },
     {
       "nome": "tinteiro_chifre",
@@ -498,8 +498,8 @@
       "superficie": "chifre de boi polido",
       "desgaste": "chifre polido pelo uso, com escorridos de tinta seca em volta da boca",
       "obrigatoria": true,
-      "forma": "chifre curvo escuro (~0,15 m), boca para cima (raio ~0,03) com aro de ferro, pendurado por uma tira curta na FRENTE-DIREITA do cinto, entre a tira direita da estola e o crânio pequeno: boca em ~(-0,16, -0,12, 0,96) (~-50° no anel do cinto, 0° = frente, negativo = lado direito); a ponta do chifre desce e curva um pouco para a frente e para fora, nunca para trás (onde fica o crânio)",
-      "notas": "PRECISA APARECER NO PREVIEW (câmera a 30° do lado esquerdo dele) e de frente: por isso saiu de trás do quadril. Pode cobrir a borda de fora da estola_pontas, mas sem atravessá-la; ~1,5 cm de folga do crânio pequeno; folga de ~6 mm da saia. O roteiro o põe 'no cinto, ao lado' do livro; ficou à direita para equilibrar o peso visual do livro"
+      "forma": "chifre curvo escuro (~0,15 m de curva), boca para cima (Ø ~6,2 cm) com aro de ferro (~2,3 cm) e orelha, pendurado por uma tira de couro (13 × 2,4 mm) que dobra por cima da corda do cinto em ~(-0,161, -0,120, 1,012) e desce até a orelha do aro, na FRENTE-DIREITA do cinto, entre a tira direita da estola e o crânio pequeno: boca em ~(-0,195, -0,138, 0,962) (~-62° no anel do cinto, 0° = frente, negativo = lado direito); a ponta do chifre desce e curva um pouco para a frente e para fora, nunca para trás (onde fica o crânio)",
+      "notas": "PRECISA APARECER NO PREVIEW (câmera a 30° do lado esquerdo dele) e de frente: por isso saiu de trás do quadril. Pode cobrir a borda de fora da estola_pontas, mas sem atravessá-la; folgas ~6 mm da saia e ~5,6 cm do crânio pequeno. Na dobra a tira encosta na estola (presa sob a corda; -0,7 mm é aceito). A posição pedida antes (~(-0,16, -0,12), -50°) caía dentro da saia/estola; valem as de cima. O roteiro o põe 'no cinto, ao lado' do livro; ficou à direita para equilibrar o peso visual do livro"
     },
     {
       "nome": "tinteiro_luz",
@@ -522,8 +522,8 @@
       "superficie": "pena de ganso",
       "desgaste": "barbas desgrenhadas, cálamo manchado de tinta",
       "obrigatoria": false,
-      "forma": "pena ~0,22 m: cálamo fino + vexilo achatado, espetada no tinteiro, subindo quase vertical, inclinada ~15° para fora (-X) e ~10° para a frente",
-      "notas": "não pode cruzar o antebraço direito na pose nem o caminho do braço direito quando ele desce ao lado do corpo (a ponta fica ~15 cm à frente dele)"
+      "forma": "pena ~0,22 m: cálamo fino + vexilo achatado (1,35 cm de um lado, 0,65 cm do outro, com 3 falhas nas barbas), espetada no tinteiro, subindo quase vertical, inclinada ~15° para fora (-X) e ~10° para a frente, com o vexilo de face para a frente",
+      "notas": "não pode cruzar o antebraço direito na pose (folga medida ~3,3 cm) nem o caminho do braço direito quando ele desce ao lado do corpo"
     },
     {
       "nome": "cajado_haste",
@@ -534,8 +534,8 @@
       "superficie": "freixo escurecido a fogo",
       "desgaste": "madeira carbonizada com rachas no veio; polida e um pouco mais clara onde a mão direita segura",
       "obrigatoria": true,
-      "forma": "cilindro RETO de freixo escurecido a fogo, raio ~0,022, levemente irregular (2–3 nós), atravessando o punho da mão direita",
-      "notas": "posicione pela POSE: na pose_apresentacao a haste fica quase vertical (±6°) em x≈-0,38–0,42, y≈-0,10, ponteira em z≈0–0,03 e topo da haste em ~1,82 m. Técnica: posar(arm, pose); modelar o cajado no lugar certo do mundo; levá-lo ao descanso aplicando a inversa de (pose_bone.matrix @ bone.matrix_local.inverted()) do RightHand; depois prender. NADA de gancho"
+      "forma": "cilindro RETO de freixo escurecido a fogo, ~1,88 m, Ø 37 mm na base e na pega e 41 mm no topo (guia: cabo de 25–40 mm), levemente irregular (3 nós laterais), passando pelo centro do punho fechado da mão direita; o topo entra no forame magno do crânio",
+      "notas": "posicione pela POSE: na pose_apresentacao o centro do punho (pega, origem do prop) fica em ~(-0,458, -0,225, 1,156), eixo a ~1,3° da vertical, ponteira em z≈0 e trecho visível da haste até ~1,82–1,84 m. Técnica: posar(arm, pose); modelar o cajado no lugar certo do mundo; levá-lo ao descanso aplicando a inversa de (pose_bone.matrix @ bone.matrix_local.inverted()) do RightHand; depois prender. Os dedos fecham em volta da haste com as falanges da pose_apresentacao (ver pose_notas): nenhum dedo dentro da madeira e sem vão, conferido em close de dois ângulos. Polido na pega (±7 cm do punho). NADA de gancho"
     },
     {
       "nome": "cajado_ponteira",
@@ -546,7 +546,7 @@
       "superficie": "ferro forjado",
       "desgaste": "gasta e brilhante na base, com lama seca",
       "obrigatoria": false,
-      "forma": "cilindro curto um pouco mais largo na base da haste",
+      "forma": "cilindro curto (~6,6 cm, Ø 45–48 mm, com lábio) um pouco mais largo na base da haste",
       "notas": ""
     },
     {
@@ -573,7 +573,7 @@
       "superficie": "osso",
       "desgaste": "osso limpo de relíquia, marfim velho um pouco mais amarelado na calota, dentes gastos; nenhuma terra",
       "obrigatoria": true,
-      "forma": "crânio humano adulto em tamanho real (~0,20 alt × 0,14 larg × 0,18 prof): calota, arcada, órbitas fundas, cavidade nasal, maçãs, maxilar com dentes simplificados em bloco, MANDÍBULA separada presa por arame (boca levemente aberta ~1 cm); centro em ~1,91 m, face virada para a frente (-Y) e um pouco para baixo (~10°)",
+      "forma": "crânio humano adulto em tamanho real (~0,20 alt × 0,14 larg × 0,18 prof): calota, arcada, órbitas fundas, cavidade nasal, maçãs, maxilar com dentes simplificados em bloco, MANDÍBULA separada presa por arame (boca levemente aberta ~8 mm); centro em ~1,908 m e topo em ~2,015 m (na pose), face virada para a frente (-Y) e um pouco para baixo (~10°)",
       "notas": "O MOTIVO QUE LÊ 'NECROMANTE' EM SILHUETA: a forma redonda do crânio no alto da linha do cajado, ~25 cm acima da ponta do capuz e por fora do contorno dele. Osso limpo, sem carne. Pode ser feito com esfera deformada + caixas biseladas + booleano para as órbitas"
     },
     {
@@ -597,8 +597,8 @@
       "superficie": "ferro fundido",
       "desgaste": "ferro escuro com crosta de terra das covas e ferrugem na argola; polido só no lábio e no badalo, onde bate",
       "obrigatoria": true,
-      "forma": "sino de mão de ferro fosco (cone truncado com ombro arredondado, raio ~0,03 em cima, ~0,05 na boca, ~0,09 de altura, lábio grosso) com argola no topo e badalo esférico, pendurado por 2–3 elos sob o queixo do crânio (boca do sino em ~1,70 m)",
-      "notas": "a campainha de finados, de FERRO escuro (o bronze foi enterrado com a igreja). Pende na vertical, por fora do contorno do capuz"
+      "forma": "sino de mão de ferro fosco (cone truncado com ombro arredondado: Ø ~6,2 cm no ombro, ~9,3 cm na boca, ~9,25 cm de altura, lábio grosso) com asa no topo e badalo esférico (Ø ~1,9 cm), pendurado por 2 elos (~2,9 cm) de uma argola de arame presa sob o queixo do crânio, ~2,5 cm à frente dele; 14,7 cm da argola à boca. Na pose: argola em ~(-0,467, -0,311, 1,79) e boca do sino em z≈1,64 m",
+      "notas": "a campainha de finados, de FERRO escuro (o bronze foi enterrado com a igreja). Pende na vertical, por fora do contorno do capuz, a ~1,2 cm da haste. A boca fica em ~1,64 m (antes ~1,70): subir pediria 1 elo a menos (sino colado no queixo) ou um sino menor que o de referência (V&A, Ø ~9,4 cm); o sino continua inteiro acima do ombro e fora do capuz. Malha própria, para a cadeia campainha_01..02"
     },
     {
       "nome": "alma_chamada",
@@ -609,8 +609,8 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpa e acesa",
       "obrigatoria": true,
-      "forma": "chama sem forma ~0,14 m: gota alongada para cima com 2–3 línguas e um rastro fino torcido de ~8 cm embaixo; ~20 cm ABAIXO da palma esquerda, subindo em direção a ela, acima do livro",
-      "notas": "EMISSIVA. É o 'chamado' da pose: a alma sobe do chão até a mão. Modele na pose e leve ao descanso pela inversa do LeftHand (como o cajado). Não pode encostar na mão, no rosário nem na runa do livro"
+      "forma": "chama sem forma ~0,14 m: gota alongada para cima com 2–3 línguas e um rastro fino torcido de ~8 cm embaixo; na pose em ~(0,602, -0,535, 1,066): ~27 cm ABAIXO da palma esquerda, ~2 cm à frente dela e ~4 cm para o lado dos dedos, subindo em direção a ela, acima e por fora do livro",
+      "notas": "EMISSIVA. É o 'chamado' da pose: a alma sobe do chão até a mão. Modele na pose e leve ao descanso pela inversa do LeftHand (como o cajado). Não pode encostar na mão, no rosário (folga ≥ 3 cm do fio) nem na runa do livro"
     },
     {
       "nome": "alma_chao",
@@ -621,7 +621,7 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpa e acesa",
       "obrigatoria": true,
-      "forma": "chama ~0,10 m com rastro, perto do chão, à frente e à esquerda dele (~(+0,30, -0,45, 0,22))",
+      "forma": "chama ~0,10 m com rastro, perto do chão, à frente e à esquerda dele (~(+0,30, -0,45, 0,17))",
       "notas": "EMISSIVA; outra alma respondendo ao chamado, sob a mão estendida"
     },
     {
@@ -633,7 +633,7 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpa e acesa",
       "obrigatoria": true,
-      "forma": "chama ~0,09 m com rastro curvo, atrás e acima do ombro esquerdo (~(+0,38, +0,15, 1,62) na pose)",
+      "forma": "chama ~0,09 m com rastro curvo, atrás e acima do ombro esquerdo (~(+0,38, +0,15, 1,58) na pose)",
       "notas": "EMISSIVA; aparece de frente por fora do contorno da mozeta"
     },
     {
@@ -645,7 +645,7 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpa e acesa",
       "obrigatoria": false,
-      "forma": "chama pequena ~0,07 m perto do crânio do abade, entre ele e o capuz (~(-0,22, -0,05, 1,98) na pose)",
+      "forma": "chama pequena ~0,07 m perto do crânio do abade, entre ele e o capuz (~(-0,22, -0,05, 1,95) na pose)",
       "notas": "EMISSIVA; liga a luz do crânio à cabeça dele. Mantenha ≥5 cm do capuz e do crânio"
     },
     {
@@ -657,7 +657,7 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpa e acesa",
       "obrigatoria": false,
-      "forma": "chama ~0,08 m atrás e à direita, à altura do joelho (~(-0,30, +0,25, 0,50))",
+      "forma": "chama ~0,08 m atrás e à direita, à altura do joelho (~(-0,30, +0,25, 0,46))",
       "notas": "EMISSIVA; dá volume ao 'cortejo' no turnaround"
     }
   ],
@@ -687,23 +687,23 @@
     "mixamorig:RightArm": [-10, 50, 75],
     "mixamorig:RightForeArm": [100, 0, 0],
     "mixamorig:RightHand": [0, 28, 0],
-    "mixamorig:RightHandIndex1": [0, 0, 55],
-    "mixamorig:RightHandIndex2": [0, 0, 65],
-    "mixamorig:RightHandIndex3": [0, 0, 40],
-    "mixamorig:RightHandMiddle1": [0, 0, 55],
-    "mixamorig:RightHandMiddle2": [0, 0, 65],
-    "mixamorig:RightHandMiddle3": [0, 0, 40],
-    "mixamorig:RightHandRing1": [0, 0, 55],
-    "mixamorig:RightHandRing2": [0, 0, 65],
-    "mixamorig:RightHandRing3": [0, 0, 40],
-    "mixamorig:RightHandPinky1": [0, 0, 55],
-    "mixamorig:RightHandPinky2": [0, 0, 65],
-    "mixamorig:RightHandPinky3": [0, 0, 40],
+    "mixamorig:RightHandIndex1": [0, 0, 35],
+    "mixamorig:RightHandIndex2": [0, 0, 45],
+    "mixamorig:RightHandIndex3": [0, 0, 30],
+    "mixamorig:RightHandMiddle1": [0, 0, 37],
+    "mixamorig:RightHandMiddle2": [0, 0, 47],
+    "mixamorig:RightHandMiddle3": [0, 0, 30],
+    "mixamorig:RightHandRing1": [0, 0, 39],
+    "mixamorig:RightHandRing2": [0, 0, 49],
+    "mixamorig:RightHandRing3": [0, 0, 30],
+    "mixamorig:RightHandPinky1": [0, 0, 40],
+    "mixamorig:RightHandPinky2": [0, 0, 50],
+    "mixamorig:RightHandPinky3": [0, 0, 30],
     "mixamorig:LeftUpLeg": [-8, 0, 0],
     "mixamorig:LeftLeg": [8, 0, 0],
     "mixamorig:RightUpLeg": [5, 0, 0]
   },
-  "pose_notas": "Postura de copista virada em ameaça (ratificada pelo Designer em 2026-12-21, renders #6–#8). COLUNA E CABEÇA: Spine 8 + Spine1 8 + Spine2 6 = 22° à frente; Neck 18 projeta o pescoço e Head -34 traz o rosto de volta quase à horizontal (22 + 18 − 34 = ~6° à frente no total). O queixo vai à frente com o pescoço, e os olhos acesos aparecem por baixo da aba do capuz na câmera do preview (elevação 12°). BRAÇO ESQUERDO (chamado): LeftShoulder [6,0,0] leva a clavícula à frente; LeftArm [32,0,18] gira o braço 32° para a frente e o abre para o lado, de modo que ele sai do contorno na silhueta de frente; LeftForeArm [8,0,0] quase reto; LeftHand [0,0,-10] deixa o punho caído com a palma para baixo; dedos abertos e meio curvos em garra (falanges 1 de -12 a -18, falanges 2 de -20 a -26, falanges 3 em -15, todos em Z). A alma_chamada sobe sob a palma, acima do livro. BRAÇO DIREITO (cajado): RightShoulder [0,0,-3]; RightArm [-10,50,75] abaixa o braço com rotação interna (Y 50); RightForeArm [100,0,0] dobra o cotovelo para a frente; RightHand [0,28,0] torce o punho para o eixo do punho fechado ficar vertical. Com isso a haste fica vertical (±1°), por fora do quadril, e os dedos (falanges 1/2/3 em Z 55/65/40) fecham em volta dela. PERNAS: passo curto, pé esquerdo à frente (LeftUpLeg [-8,0,0], LeftLeg [8,0,0] deixa a canela vertical) e direito um pouco atrás (RightUpLeg [5,0,0]). CONVENÇÃO (estudio/humano.py, _normalizar_rolls): nos braços, mãos e dedos o Z local aponta para a frente e o X local para baixo; Z negativo abaixa/fecha o lado esquerdo e Z positivo o direito; X positivo no braço e no antebraço gira para a frente nos dois lados; na coluna, no pescoço e na cabeça X positivo inclina para a frente; na coxa X negativo leva a perna à frente e na canela X positivo dobra o joelho. Ordem Euler XYZ (X aplicado primeiro). Se algum ajuste futuro for preciso, confira no preview.png e no silhueta.png: os olhos acesos visíveis de frente, o braço esquerdo fora do contorno e a haste vertical com a mão fechada nela.",
+  "pose_notas": "Postura de copista virada em ameaça (ratificada pelo Designer em 2026-12-21, renders #6–#8). COLUNA E CABEÇA: Spine 8 + Spine1 8 + Spine2 6 = 22° à frente; Neck 18 projeta o pescoço e Head -34 traz o rosto de volta quase à horizontal (22 + 18 − 34 = ~6° à frente no total). O queixo vai à frente com o pescoço, e os olhos acesos aparecem por baixo da aba do capuz na câmera do preview (elevação 12°). BRAÇO ESQUERDO (chamado): LeftShoulder [6,0,0] leva a clavícula à frente; LeftArm [32,0,18] gira o braço 32° para a frente e o abre para o lado, de modo que ele sai do contorno na silhueta de frente; LeftForeArm [8,0,0] quase reto; LeftHand [0,0,-10] deixa o punho caído com a palma para baixo; dedos abertos e meio curvos em garra (falanges 1 de -12 a -18, falanges 2 de -20 a -26, falanges 3 em -15, todos em Z). A alma_chamada sobe sob a palma, acima do livro. BRAÇO DIREITO (cajado): RightShoulder [0,0,-3]; RightArm [-10,50,75] abaixa o braço com rotação interna (Y 50); RightForeArm [100,0,0] dobra o cotovelo para a frente; RightHand [0,28,0] torce o punho para o eixo do punho fechado ficar vertical. Com isso a haste fica vertical (±1,3°), por fora do quadril. PEGA DO CAJADO (Designer, 2026-12-21, render #11): a haste tem Ø 37 mm na pega; com as falanges em Z 55/65/40 o vão do punho tinha só ~1 cm de raio e a face de dentro dos dedos entrava na madeira. Ficam, em Z (positivo fecha a direita): indicador 35/45/30, médio 37/47/30, anelar 39/49/30, mínimo 40/50/30 (falanges 1/2/3). A pequena cascata do indicador ao mínimo é a de uma pega de força real (os dedos do lado do mínimo fecham mais e apertam), e as pontas (falange 3 em 30) assentam na madeira sem cravar. Polegar sem rotação (descanso). CONFERÊNCIA no close da mão (dois ângulos, -30° e +30°): nenhum dedo dentro da haste e vão ≤ 2–3 mm entre dedo e madeira. Se sobrar vão, suba as falanges 2 de 5 em 5° (até 55) antes das 1; se ainda entrar, baixe as falanges 1 de 5 em 5° (até 30). O Modelador pode ajustar até ±5° por falange sem nova rodada do Designer, desde que registre os valores finais no modelo.md; acima disso, volta para cá. A haste é presa em RightHand, então mexer nos dedos não move o cajado. PERNAS: passo curto, pé esquerdo à frente (LeftUpLeg [-8,0,0], LeftLeg [8,0,0] deixa a canela vertical) e direito um pouco atrás (RightUpLeg [5,0,0]). CONVENÇÃO (estudio/humano.py, _normalizar_rolls): nos braços, mãos e dedos o Z local aponta para a frente e o X local para baixo; Z negativo abaixa/fecha o lado esquerdo e Z positivo o direito; X positivo no braço e no antebraço gira para a frente nos dois lados; na coluna, no pescoço e na cabeça X positivo inclina para a frente; na coxa X negativo leva a perna à frente e na canela X positivo dobra o joelho. Ordem Euler XYZ (X aplicado primeiro). Se algum ajuste futuro for preciso, confira no preview.png e no silhueta.png: os olhos acesos visíveis de frente, o braço esquerdo fora do contorno e a haste vertical com a mão fechada nela.",
   "limite_triangulos": 100000,
-  "limite_notas": "Referência: corpo MakeHuman ~27 mil; hábito (tronco, saia em tiras, mangas), capuz, forro, mozeta e estola ~38 mil; ossos (estola, rosário, crânios) ~14 mil; cajado, livro, corrente, tinteiro, campainha e almas ~12 mil. Use 8–12 lados nos tubos (veias, corda, elos) e esferas baixas nas contas e vértebras para caber. O modelo atual tem 85 082."
+  "limite_notas": "Referência: corpo MakeHuman ~27 mil; hábito (tronco, saia em tiras, mangas), capuz, forro, mozeta e estola ~38 mil; ossos (estola, rosário, crânios) ~14 mil; cajado, livro, corrente, tinteiro, campainha e almas ~12 mil. Use 8–12 lados nos tubos (veias, corda, elos) e esferas baixas nas contas e vértebras para caber. O modelo atual (render #11, props em props.py) tem 85 494, dos quais 13 800 nos props."
 }

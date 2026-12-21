@@ -14,14 +14,14 @@
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "correcao",
-      "nota": "Alinhar posições dos props e pega do cajado"
+      "estado": "concluido",
+      "nota": "Posições dos props e pega do cajado alinhadas",
+      "fim": "2026-12-21T20:57:14+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-21T20:02:30+00:00",
-      "estado": "concluido",
-      "nota": "Pés de pano, crânio e tinteiro reposicionados (render #9)",
-      "fim": "2026-12-21T20:17:12+00:00"
+      "inicio": "2026-12-21T20:57:14+00:00",
+      "estado": "em_andamento",
+      "nota": "Otimização: juntar malhas, reduzir triângulos, pega nova"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -35,6 +35,6 @@
       "fim": "2026-12-21T20:53:40+00:00"
     }
   },
-  "atualizado": "2026-12-21T20:53:40+00:00",
+  "atualizado": "2026-12-21T20:57:14+00:00",
   "rodada": 7
 }

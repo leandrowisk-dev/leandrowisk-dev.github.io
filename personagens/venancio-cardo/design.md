@@ -74,27 +74,27 @@ topo do crânio do abade em ~2,01 m.
 | Manga esquerda | larga, até o punho, com farrapos pendendo | lã | `habito` | vestir | a mão viva sai do escuro |
 | Manga direita | rasgada acima do cotovelo, com farrapos curtos | lã | `habito` | vestir | expõe o antebraço necrosado |
 | Meias | justas nas pernas | lã | `habito` | casca | nenhuma pele aparece ao andar |
-| Panos dos pés | tiras enroladas nos pés e tornozelos | linho de mortalha | `cinza_mortalha` | casca (+ faixas) | sobras de mortalha dos enterros |
+| Panos dos pés | bota de pano (até ~16 cm) com 6 tiras por pé cruzadas em oito no peito do pé | linho de mortalha | `cinza_mortalha` | vestir (pesos do corpo: Foot, ToeBase, Leg) | sobras de mortalha dos enterros |
 | **Capuz pontudo** | fundo, com ponta ~14 cm acima do crânio inclinada para trás e aba 6–8 cm à frente do nariz | lã | `habito` | vestir | o rosto vira sombra e olhos: o "Escrivão dos Mortos" |
 | Forro do capuz | interior preto em volta do rosto | lã | `tinta_preta` | vestir | moldura preta que faz os olhos acesos saltarem |
 | **Mozeta esfarrapada** | capa curta em sino sobre os ombros, passando a ponta deles, com 12–16 pontas rasgadas | lã | `cinza_mortalha` | vestir (pesos de braço ≤30%) | era do Abade: ele a vestiu porque não sobrou quem presidisse o ofício |
 | **Estola de ossos** | duas tiras de pano preto do pescoço ao joelho, com vértebras e falanges costuradas em fileiras | pano e osso | `tinta_preta` + `osso` | vestir (parte de cima do corpo, parte de baixo da saia; ossos copiam a estola) | relíquias dos irmãos, em arrumação de ossário (Évora, Sedlec) |
 | Cinto de corda | corda torcida com nó e pontas na lateral esquerda | cânhamo | `cinza_mortalha` | vestir (pesos da saia; anel 100% Hips) | substitui o couro; segura livro, crânio e tinteiro |
-| **Crânio pequeno** | crânio sem mandíbula, pendurado por um cordão que cai na vertical, encostado na lateral do quadril direito | osso | `osso` | prender (Hips) | crânio de um peregrino desconhecido que morreu à porta do mosteiro antes da peste: o único morto que ele nunca registrou no Livro dos Defuntos, levado junto ao corpo para não esquecer a página em branco |
+| **Crânio pequeno** | crânio sem mandíbula (~12 × 8,5 × 11 cm) num arreio de cordão, pendurado por um cordão de ~15,5 cm que cai a ~12° da vertical, encostado na lateral do quadril direito, com a face meio de lado (para fora e ~45° para a frente) | osso | `osso` | prender (Hips) | crânio de um peregrino desconhecido que morreu à porta do mosteiro antes da peste: o único morto que ele nunca registrou no Livro dos Defuntos, levado junto ao corpo para não esquecer a página em branco |
 | **Rosário de ossos** | duas voltas no punho esquerdo e um fio de ~30 cm pendendo | osso | `osso` | prender (LeftHand, modelado na pose) | a oração pelos mortos, feita dos próprios mortos |
-| **Livro dos Defuntos** | códice grosso (20 × 28 × 9 cm, largura × altura × espessura) no quadril esquerdo, girado +72° em Z para a capa olhar para fora e um pouco para a frente, encostado na coxa; capa preta, cantoneiras e tiras de ferro | madeira, couro e pergaminho | capa `tinta_preta`, folhas `osso`, ferragens `ferro` | prender (Hips) | **objeto-chave**: o necrológio dos 41 nomes e a fonte do poder |
+| **Livro dos Defuntos** | códice grosso (20 × 28 × 9 cm, largura × altura × espessura) no quadril esquerdo, centro em ~(0,314, -0,037, 0,78), girado +72° em Z para a capa olhar para fora e um pouco para a frente e -8° em X, encostado na coxa a ~7 mm da saia; capa preta, cantoneiras e tiras de ferro | madeira, couro e pergaminho | capa `tinta_preta`, folhas `osso`, ferragens `ferro` | prender (Hips) | **objeto-chave**: o necrológio dos 41 nomes e a fonte do poder |
 | Runa da capa | círculo com cruz e as letras V e C latinas entrelaçadas | — | `espectral` (emissivo) | prender (Hips) | sinal do *Liber Silentii*, feito de marcas de copista |
 | Luz das folhas | 3 linhas de luz na borda das folhas | — | `espectral` (emissivo) | prender (Hips) | os nomes acordando |
-| Fita marcadora | fita estreita de 20 cm pendendo do livro | seda | `vermelho_rubrica` | prender (Hips) | **o único vermelho**: o copista que ainda ama os nomes |
-| Corrente de biblioteca | 10–12 elos em arco do cinto ao livro, com 1 elo partido | ferro | `ferro` | prender (Hips) | arrancada da estante |
-| Tinteiro de chifre | chifre escuro na frente-direita do cinto, entre a estola e o crânio pequeno, com aro de ferro (visível de frente e no preview) | chifre | `tinta_preta` (aro `ferro`) | prender (Hips) | tinta de cinza das velas de finados |
+| Fita marcadora | fita de seda de 2 cm × 19 cm (1,5 mm de espessura) pendendo da borda de baixo do livro | seda | `vermelho_rubrica` | prender (Hips) | **o único vermelho**: o copista que ainda ama os nomes |
+| Corrente de biblioteca | 10 elos (~4 × 3,2 cm) em arco do cinto (~52° no anel) até a argola no topo da capa, junto à lombada, mais baixo em z≈0,89; toco de 2 elos pendendo da argola, o último partido | ferro | `ferro` | prender (Hips) | arrancada da estante |
+| Tinteiro de chifre | chifre escuro na frente-direita do cinto (~-62° no anel, boca em ~(-0,195, -0,138, 0,962)), entre a estola e o crânio pequeno, com aro de ferro e tira de couro dobrada sobre a corda (visível de frente e no preview) | chifre | `tinta_preta` (aro `ferro`) | prender (Hips) | tinta de cinza das velas de finados |
 | Luz do tinteiro | brilho na boca do chifre | — | `espectral` (emissivo) | prender (Hips) | o que faz o chamado funcionar |
 | Pena | pena pálida espetada no tinteiro | pena | `osso` | prender (Hips) | a ferramenta que escreve e chama os nomes |
-| **Cajado** | haste **reta** de freixo escurecido a fogo, mais alta que ele, com ponteira de ferro | madeira | `tinta_preta` (ponteira `ferro`) | prender (RightHand, modelado na pose) | carrega o abade para guiar o caminho |
+| **Cajado** | haste **reta** de freixo escurecido a fogo (~1,88 m, Ø 37 mm na pega, 41 mm no topo), mais alta que ele, com ponteira de ferro | madeira | `tinta_preta` (ponteira `ferro`) | prender (RightHand, modelado na pose) | carrega o abade para guiar o caminho |
 | Amarras do crânio | tiras de couro no topo da haste subindo pelas têmporas do crânio, com arame | couro, ferro | `tinta_preta` | prender (RightHand) | o crânio vai amarrado, não espetado |
 | **Crânio do Abade Ourique** | crânio adulto em tamanho real, com mandíbula presa por arame e boca entreaberta | osso | `osso` | prender (RightHand) | o juiz que ele carrega no alto e cujo nome nunca leu |
 | Órbitas acesas | luz no fundo das órbitas | — | `espectral` (emissivo) | prender (RightHand) | rima com os olhos acesos dele |
-| **Campainha de finados** | sino de mão com argola e badalo, pendurado por elos sob o queixo do crânio | ferro fosco | `ferro` | prender (RightHand) | tocada uma vez antes de chamar os mortos; é de ferro porque o bronze foi enterrado com a igreja |
+| **Campainha de finados** | sino de mão (~9 cm de altura, Ø ~9,3 cm na boca) com badalo, pendurado por 2 elos de uma argola de arame à frente do queixo do crânio; boca em ~1,64 m na pose | ferro fosco | `ferro` | prender (RightHand) | tocada uma vez antes de chamar os mortos; é de ferro porque o bronze foi enterrado com a igreja |
 | Mão/antebraço direitos | da mão até ~2 cm acima do cotovelo, menos as pontas dos dedos | pele morta | `necrose` | casca | o preço da necromancia |
 | Pontas da direita | falanges distais | — | `tinta_preta` | casca | "como tinta seca" |
 | Veias acesas | 3 linhas ramificadas no antebraço e 2–3 no dorso da mão | — | `espectral` (emissivo) | prender (RightForeArm / RightHand) | a luz dos mortos subindo pelo braço |
@@ -174,12 +174,12 @@ cobre outra superfície, a peça aponta para a variante `"<cor>__<superficie>"`
 | # | Âncora do roteiro | Solução | Motivo de referência usado |
 |---|---|---|---|
 | 1 | Cajado alto de freixo escurecido com o crânio do Abade Ourique amarrado no topo, órbitas acesas e campainha de ferro sob o queixo | haste reta `tinta_preta` presa a RightHand, quase vertical na pose; topo do crânio em ~2,01 m, por fora do contorno do capuz; amarras de couro pelas têmporas; órbitas `espectral`; campainha `ferro` fosco pendurada por elos sob a mandíbula; sem gancho | **cajado com crânio e órbitas acesas** (concept art, pixel art, Arc Games); é o motivo que lê "necromante" em silhueta |
-| 2 | Ossos dos 41 irmãos como relíquia: estola com falanges e vértebras, rosário de ossos no pulso esquerdo, crânio pequeno no cinto de corda | estola `tinta_preta` com fileiras simétricas de vértebras e falanges `osso`; rosário em duas voltas no punho esquerdo com fio pendente; crânio pequeno de um **peregrino desconhecido** (não é de um irmão), pendurado na vertical na lateral do quadril direito, com o osso mais baço e velho que o das relíquias | **ossos como ornamento** (Diablo: ombreiras e colares de ossos) arrumados como **ossário** (Capela dos Ossos de Évora, Sedlec): devocional, limpo, 12+ |
+| 2 | Ossos dos 41 irmãos como relíquia: estola com falanges e vértebras, rosário de ossos no pulso esquerdo, crânio pequeno no cinto de corda | estola `tinta_preta` com fileiras simétricas de vértebras e falanges `osso`; rosário em duas voltas no punho esquerdo com fio pendente; crânio pequeno de um **peregrino desconhecido** (não é de um irmão), pendurado por um cordão quase vertical (~12°) na lateral do quadril direito, com o osso mais baço e velho que o das relíquias | **ossos como ornamento** (Diablo: ombreiras e colares de ossos) arrumados como **ossário** (Capela dos Ossos de Évora, Sedlec): devocional, limpo, 12+ |
 | 3 | Capuz fundo e pontudo, rosto na sombra, pele cinzenta e encovada, barba rala, olhos acesos em verde-azulado | capuz com ponta de ~14 cm para trás e aba 6–8 cm à frente do nariz; forro `tinta_preta`; `pele` cinzenta; alvos de rosto encovado; barba `cinza_mortalha`; globos oculares `olhos` emissivos | **capuz fundo com só os olhos brilhando** (o motivo mais repetido em concept art e pixel art) |
 | 4 | Mão direita necrosada até o cotovelo: cinza-azulada, veias acesas, pontas pretas; manga rasgada; mão esquerda viva e manchada de tinta | casca `necrose` (antebraço, mão e falanges 1–2), casca `tinta_preta` nas falanges 3, veias `espectral` em tubos finos presos a RightForeArm/RightHand; manga direita rasgada acima do cotovelo; mão esquerda com a pele do corpo e as pontas manchadas | **partes do corpo "não humanas"**, com o poder consumindo o corpo (Wulirocks, Diablo); aqui só cor e luz, sem gore |
-| 5 | Livro dos Defuntos maior e escuro, cantoneiras de ferro, corrente em arco, runa acesa, luz nas folhas, tinteiro aceso | códice 20 × 28 × 9 cm no quadril esquerdo, girado +72° em Z (capa para fora e um pouco para a frente), capa `tinta_preta`, ferragens `ferro`, folhas `osso`, runa latina (círculo, cruz, V e C) e linhas nas folhas em `espectral`, fita `vermelho_rubrica`, corrente de 10–12 elos; tinteiro de chifre `tinta_preta` com luz `espectral` na frente-direita do cinto, visível de frente | **grimório escuro, acorrentado, com runas acesas** (Necromantic Grimoire do Skyrim, concept art) |
-| 6 | Hábito quase preto em farrapos na barra e nas mangas, mozeta esfarrapada, cinto de corda, pés em panos | hábito `habito` com 14–18 tiras e rasgos laterais na barra; mangas em farrapos; mozeta `cinza_mortalha` com 12–16 pontas; corda `cinza_mortalha`; cascas de pano nos pés | **robe preto em farrapos** (packs de referência, robes de necromante do Skyrim) e **ombros alargados** (ombreiras em concept art), aqui feitos com pano, não com armadura |
-| 7 | Pose de poder: costas curvadas, cabeça quase neutra com o olhar vindo por baixo da aba do capuz pontudo e os olhos acesos, mão esquerda estendida com a palma para baixo, mão direita no cajado | Spine+Spine1+Spine2 = 22°, Neck 18 e Head -34: o pescoço vai à frente e o rosto olha por baixo da aba, com os olhos acesos visíveis; LeftArm [32,0,18] leva o braço para o lado e para a frente, fora do contorno, com punho caído, palma para baixo e dedos em garra; alma subindo sob a palma, acima do livro; RightArm [-10,50,75], RightForeArm [100,0,0] e RightHand [0,28,0] deixam a haste vertical com a mão fechada nela; passo curto com o pé esquerdo à frente | **gesto de invocação** com magia saindo da mão (wallpapers e fan art de "soul fire") |
+| 5 | Livro dos Defuntos maior e escuro, cantoneiras de ferro, corrente em arco, runa acesa, luz nas folhas, tinteiro aceso | códice 20 × 28 × 9 cm no quadril esquerdo, girado +72° em Z (capa para fora e um pouco para a frente), capa `tinta_preta`, ferragens `ferro`, folhas `osso`, runa latina (círculo, cruz, V e C) e linhas nas folhas em `espectral`, fita `vermelho_rubrica`, corrente de 10 elos com o toco partido pendendo do livro; tinteiro de chifre `tinta_preta` com luz `espectral` na frente-direita do cinto, visível de frente | **grimório escuro, acorrentado, com runas acesas** (Necromantic Grimoire do Skyrim, concept art) |
+| 6 | Hábito quase preto em farrapos na barra e nas mangas, mozeta esfarrapada, cinto de corda, pés em panos | hábito `habito` com 14–18 tiras e rasgos laterais na barra; mangas em farrapos; mozeta `cinza_mortalha` com 12–16 pontas; corda `cinza_mortalha`; bota de pano com tiras em oito nos pés | **robe preto em farrapos** (packs de referência, robes de necromante do Skyrim) e **ombros alargados** (ombreiras em concept art), aqui feitos com pano, não com armadura |
+| 7 | Pose de poder: costas curvadas, cabeça quase neutra com o olhar vindo por baixo da aba do capuz pontudo e os olhos acesos, mão esquerda estendida com a palma para baixo, mão direita no cajado | Spine+Spine1+Spine2 = 22°, Neck 18 e Head -34: o pescoço vai à frente e o rosto olha por baixo da aba, com os olhos acesos visíveis; LeftArm [32,0,18] leva o braço para o lado e para a frente, fora do contorno, com punho caído, palma para baixo e dedos em garra; alma subindo sob a palma, acima do livro; RightArm [-10,50,75], RightForeArm [100,0,0] e RightHand [0,28,0] deixam a haste vertical, com os dedos fechados em volta dela (pega de força: 35–40/45–50/30); passo curto com o pé esquerdo à frente | **gesto de invocação** com magia saindo da mão (wallpapers e fan art de "soul fire") |
 | 8 | Uma só cor de poder (olhos, órbitas, runa, folhas, tinteiro, veias, 3–5 almas); vermelho-rubrica como único quente | `espectral` #3DFFC4 (emissão 5) em todos esses pontos, `olhos` como o núcleo claro dela; **5 almas** em forma de chama, sem figura humana; `vermelho_rubrica` só na fita | **uma única cor espectral saturada sobre roupa quase preta** (wallpapers de "green soul fire", Minecraft Dungeons, JayGraphixx) |
 
 O espírito Tomé não entra no modelo, só no prompt de cena. Não há sangue, carne,
@@ -196,11 +196,11 @@ peça é "modelada na pose"; nas outras, valem para a T-pose.
 1. Corpo.
 2. Todas as `zona(...)`: braço direito até o cotovelo, antebraço e mão direitos,
    pontas dos dedos, pernas, pés, tronco e barba.
-3. Cascas de dentro para fora: meias, panos dos pés, habito_tronco, necrose, pontas,
-   manchas e barba.
+3. Cascas de dentro para fora: meias, habito_tronco, necrose, pontas, manchas e
+   barba.
 4. `ocultar_pele`.
-5. Peças `vestir`: saia, mangas, capuz, forro, mozeta, estola, estola_pontas e
-   ossos da estola.
+5. Peças `vestir`: panos dos pés (bota de pano + tiras, pesos do corpo), saia,
+   mangas, capuz, forro, mozeta, estola, estola_pontas e ossos da estola.
 6. `posar(arm, pose_apresentacao)`, para modelar no mundo as peças que dependem da
    pose: cajado com crânio e campainha, rosário e almas.
 7. Levar essas peças ao descanso pela inversa do osso e `prender`.
@@ -246,6 +246,24 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
 5. **Pose:** veja `pose_notas` (Head -34, LeftArm [32,0,18], RightArm [-10,50,75],
    RightForeArm [100,0,0], RightHand [0,28,0]). Se a saia rasgar com o passo, zere
    as pernas.
+6. **Pega do cajado:** dedos da direita em Z, falanges 1/2/3: indicador 35/45/30,
+   médio 37/47/30, anelar 39/49/30, mínimo 40/50/30; polegar no descanso. Confira no
+   close da mão de dois ângulos (-30° e +30°): nenhum dedo dentro da haste (Ø 37 mm)
+   e vão ≤ 2–3 mm. Ajuste de até ±5° por falange é livre (registre no `modelo.md`);
+   a ordem está em `pose_notas`.
+
+**Posições finais dos props (render #11, medidas no `props.md`):** os presos em Hips
+valem igual na T-pose e na pose (Hips não gira); os da mão valem na pose.
+
+| Peça | Posição (m) | Observação |
+|---|---|---|
+| Livro (centro) | (0,314, -0,037, 0,78), +72° Z, -8° X | ~7 mm da saia |
+| Corrente | cinto (0,148, -0,151, 0,986) → argola do livro (0,309, -0,104, 0,941) | mais baixo em z = 0,888 |
+| Tinteiro (boca) | (-0,195, -0,138, 0,962), ~-62° no anel | tira dobra no cinto em (-0,161, -0,120, 1,012) |
+| Crânio do peregrino | centro (-0,293, -0,055, 0,82); nó (-0,210, -0,050, 0,994) | cordão 15,5 cm a 12°; face 45° para a frente |
+| Cajado (pega) | (-0,458, -0,225, 1,156) na pose | eixo a 1,3° da vertical; topo do crânio em 2,015 |
+| Campainha | argola (-0,467, -0,311, 1,79); boca em z ≈ 1,64 | 1,2 cm da haste |
+| Alma do chamado | (0,602, -0,535, 1,066) na pose | 27 cm sob a palma, 3,4 cm do fio do rosário |
 
 **Emissão:**
 - `espectral` = 5,0 e `olhos` = 16. Nenhuma outra cor emite.
@@ -272,7 +290,7 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
 - a barba, a pena, a ponteira, `alma_cranio` e `alma_baixa` (mínimo de 3 almas);
 - `estola_ossos_pontas`;
 - os rasgos verticais da saia (bastam as tiras);
-- as faixas em espiral dos pés (basta a casca);
+- as tiras dos pés (basta a bota de pano);
 - o arame do crânio.
 
 **Não incluir:**
@@ -282,6 +300,26 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
 - letras legíveis ou símbolos de outras escritas.
 
 ## Histórico de correções
+- **2026-12-21 — Design alinhado ao modelo entregue (Modelador rodada 3, Props
+  render #11).** As coordenadas antigas caíam dentro do corpo ou da saia; valem as
+  medidas do `props.md`.
+  - **Aceitos:** livro em (0,314, -0,037, 0,78), +72° Z e -8° X. Corrente de 10 elos
+    do cinto à argola no topo da capa, com toco partido. Tinteiro com a boca em
+    (-0,195, -0,138, 0,962) a -62° no anel. Fita de 20 × 1,5 mm (seda real, ainda lê
+    de frente). Alma do chamado 27 cm sob a palma (folga do rosário). Almas ombro,
+    crânio, chão e baixa nas alturas entregues.
+  - **Crânio do peregrino:** aceito o centro (-0,293, -0,055, 0,82), com a face a 45°
+    e o cordão de 15,5 cm a 12° da vertical, num arreio sem furo. Com 8 cm, o crânio
+    entraria na saia; os 12° são o cordão apoiado no quadril, e o spring bone assenta
+    o resto.
+  - **Campainha:** aceita a boca em ~1,64 m, com a argola à frente do queixo. Subir
+    6 cm colaria o sino no queixo ou pediria um sino menor que a referência; a
+    leitura na silhueta não muda.
+  - **`pes_panos`:** técnica `casca` → `vestir` (bota de pano + 12 tiras em oito).
+  - **Pega do cajado:** os dedos da direita saem de 55/65/40 para 35/45/30
+    (indicador) … 40/50/30 (mínimo), em cascata de pega de força, para fechar em volta
+    da haste de Ø 37 mm sem entrar na madeira. Tolerância de ±5° para o Modelador no
+    close. Cajado com Ø 37/41 mm e a pega em (-0,458, -0,225, 1,156) na pose.
 - **2026-12-21 — Texto da âncora 7 alinhado ao roteiro.** A tabela de âncoras e
   o item de pose do histórico passam a dizer: cabeça quase neutra, olhar por baixo
   da aba do capuz pontudo, olhos acesos. Valores de pose e `design.json` inalterados.
