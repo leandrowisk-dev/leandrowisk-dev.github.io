@@ -322,19 +322,28 @@ EMISSAO_OLHOS = design["materiais"]["olhos"]["emissao"]
 m["olhos"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = EMISSAO_OLHOS
 print("[venancio] emissão dos olhos:", EMISSAO_OLHOS)
 CO = [v.co.copy() for v in corpo.data.vertices]  # descanso (mundo = identidade)
-# Pose do design.json. Pega do cajado: o design dá as falanges da mão direita em Z
-# (indicador 35/45/30 ... mínimo 40/50/30) e o Modelador pode ajustar até ±5° por
-# falange. Os ajustes abaixo foram medidos (folga dedo × haste) e estão em modelo.md,
-# seção "Pega do cajado". O médio também define o eixo da haste (props.montar).
-AJUSTE_PEGA = {"Index": (-5, -5, 0), "Middle": (-5, -5, -5), "Ring": (-5, -5, -5),
-               "Pinky": (-5, -5, -5)}
+# Pose do design.json. Pega do cajado (render #13): o design dá as falanges da mão
+# direita em Z (indicador 30/40/30, médio 32/45/32, anelar 34/44/25, mínimo 20/25/30) e
+# o polegar (Thumb1 [-20,0,0]); o ajuste fino é de até ±5° por falange e ±10° por eixo
+# no polegar. Os ajustes abaixo foram medidos (folga mão × haste, pele + cascas, ±7 cm)
+# e estão em modelo.md, seção "Pega do cajado". A haste é ancorada no osso RightHand
+# (props.PEGA_NO_OSSO): mexer nos dedos não move o cajado.
+AJUSTE_PEGA = {"Index": (2, -5, -5), "Middle": (5, 1, -3), "Ring": (-3, -1, 0),
+               "Pinky": (-3, -2, -1)}
+AJUSTE_POLEGAR = {"Thumb1": (-10, 0, -10), "Thumb2": (0, 0, -10), "Thumb3": (0, 0, -10)}  # XYZ
 POSE = {k: list(v) for k, v in design["pose_apresentacao"].items()}
 for _dedo, _deltas in AJUSTE_PEGA.items():
     for _k, _dz in enumerate(_deltas, 1):
         assert abs(_dz) <= 5, "acima de ±5° por falange o ajuste volta ao Designer"
         POSE[P + f"RightHand{_dedo}{_k}"][2] += _dz
+for _f, _deltas in AJUSTE_POLEGAR.items():
+    _alvo = POSE.setdefault(P + f"RightHand{_f}", [0, 0, 0])
+    for _i, _d in enumerate(_deltas):
+        assert abs(_d) <= 10, "acima de ±10° no polegar o ajuste volta ao Designer"
+        _alvo[_i] += _d
 print("[venancio] pega, Z final das falanges 1/2/3:",
-      {d: [POSE[P + f"RightHand{d}{k}"][2] for k in (1, 2, 3)] for d in AJUSTE_PEGA})
+      {d: [POSE[P + f"RightHand{d}{k}"][2] for k in (1, 2, 3)] for d in AJUSTE_PEGA},
+      "polegar XYZ:", {f: POSE[P + f"RightHand{f}"] for f in AJUSTE_POLEGAR})
 
 
 def grupo_peso(nome_osso):

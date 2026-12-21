@@ -13,6 +13,41 @@ O `modelo.py` só chama `montar()`, no bloco "Props".
   `"problemas": []`.
 - Ver as posições e as folgas no log: linhas `[venancio] props: ...`.
 
+**Rodada da pega (render #13, `.iteracoes/013.png`).** A pega do cajado agora é
+ancorada no osso `RightHand`, e não mais nas juntas do médio. A haste recuou 5,7 mm da
+palma, e os dedos e o polegar foram ajustados dentro da margem do design. O plano B
+(Ø 34 mm) não foi preciso. Detalhes na seção "Pega do cajado (render #13)".
+
+## Pega do cajado (render #13)
+
+| Item | Valor |
+|---|---|
+| Ancoragem | `PEGA_NO_OSSO = (-0,0339, 0,0890, 0,0116)` m no espaço do pose bone `RightHand` (−X = normal da palma, Y = ao longo da mão, Z = eixo da haste). É fixa: os dedos não movem o cajado. |
+| Como foi achada | Pega real do #12 (círculo pelas juntas do médio, dedos do #12) em (-0,4483, -0,2355, 1,1558), levada ao osso e recuada **5,7 mm** em −X até a palma dar +0,5 mm |
+| Pega na pose | **(-0,4444, -0,2397, 1,1558)**, eixo (-0,0145, -0,0177, 0,9997): 1,3° da vertical |
+| Haste | Ø 37 mm na pega (`R_PEGA = 0.0185`) e 41 mm no topo. A ponteira fica em z = 0 e o trecho visível vai até 1,82 m. |
+| Dedos finais (Z, falanges 1/2/3) | indicador 32/35/25, médio 37/46/29, anelar 31/43/25, mínimo 17/23/29. Os ajustes sobre o design são +2/−5/−5, +5/+1/−3, −3/−1/0 e −3/−2/−1. |
+| Polegar final (XYZ) | Thumb1 [-30,0,-10], Thumb2 [0,0,-10], Thumb3 [0,0,-10]. Os ajustes sobre o design são (−10,0,−10), (0,0,−10) e (0,0,−10). |
+
+**Folgas mão × haste** (mm; negativo = dentro). Medidas na pose, vértice a vértice:
+pele + cascas da mão, ±7 cm do punho, contra a malha real da haste. O log
+`props: pega` imprime `folgas_mm` e `folgas_pele_mm` a cada regeneração.
+
+| Região | Antes (#12, mesmo método) | **Depois (#13)** | #13 só pele |
+|---|---|---|---|
+| palma | −5,2 | **+0,5** | +1,5 |
+| indicador 1/2/3 | +0,4 / +0,2 / +0,3 | **+5,0 / +2,1 / −0,2** | +5,9 / +3,0 / +0,9 |
+| médio 1/2/3 | −1,3 / +6,1 / +9,3 | **+3,8 / +1,8 / −0,4** | +4,7 / +2,7 / +0,8 |
+| anelar 1/2/3 | −0,8 / −0,8 / +0,1 | **+4,7 / +1,9 / −0,2** | +5,7 / +2,8 / +1,0 |
+| mínimo 1/2/3 | −5,8 / −13,2 / −15,7 | **+2,2 / +1,9 / −0,4** | +3,2 / +2,9 / +0,8 |
+| polegar 1/2/3 | +15,3 / −11,5 / −17,6 | **+23,3 / +2,1 / +0,7** | +23,5 / +2,9 / +1,7 |
+
+A tolerância é nenhum vértice mais de 1 mm dentro e vão ≤ 3 mm nas polpas das
+falanges 2–3, na falange 3 do polegar e na palma. Ela **fecha**: o pior caso dentro é
+−0,4 mm (nas cascas; a pele fica toda de fora) e o maior vão é 2,1 mm. A base do
+polegar fica isenta. Ordem seguida e exceções (indicador e médio) no `modelo.md`,
+"Pega do cajado".
+
 ## Resumo
 
 | | Antes (#9) | Depois (#11) |
@@ -77,9 +112,9 @@ levados ao descanso pela inversa do osso.
 | Pena | sobe da boca 15° para fora e 10° para a frente; o vexilo fica de face para a frente | igual |
 | Crânio do peregrino: centro | **(-0,293, -0,055, 0,82)**. A face fica virada 45° da lateral (-86°) para a frente, com a têmpora encostada no quadril a ~5 mm da saia. | (-0,22, -0,03, 0,84) fica dentro do quadril |
 | Crânio do peregrino: nó no cinto | (-0,210, -0,050, 0,994). O cordão de 15,5 cm cai **12° da vertical** (3,4 cm de desvio). | cordão de ~8 cm na vertical |
-| Cajado: centro do punho (pega) | (-0,458, -0,225, 1,156) na pose; eixo (-0,014, -0,018, 1,0), ou seja, 1,3° da vertical | — |
+| Cajado: centro do punho (pega) | **(-0,4444, -0,2397, 1,1558)** na pose (#13), ancorada em `RightHand`; eixo (-0,0145, -0,0177, 0,9997), ou seja, 1,3° da vertical | (-0,458, -0,225, 1,156) (valor do #11) |
 | Cajado: ponteira / topo da haste / centro do crânio / topo do crânio | z = 0 / 1,82 visível / 1,908 / 2,015 (na pose) | igual |
-| Campainha: argola de suspensão | (-0,467, -0,311, 1,79) na pose; boca do sino em z ≈ 1,64 | "boca em ~1,70 m" |
+| Campainha: argola de suspensão | (-0,454, -0,326, 1,79) na pose (#13); boca do sino em z ≈ 1,64 | "boca em ~1,70 m" |
 | Alma do chamado | (0,602, -0,535, 1,066) na pose: 27 cm abaixo da palma, 2 cm à frente dela e 4 cm para o lado dos dedos | "~20 cm abaixo da palma" |
 | Almas do ombro / do crânio / do chão / baixa | (0,38, 0,15, 1,58) e (-0,22, -0,05, 1,95) na pose; (0,30, -0,45, 0,17) e (-0,30, 0,25, 0,46) | iguais às do modelo #9 |
 
@@ -112,8 +147,8 @@ mundo no Blender** (log `origens_descanso`):
 
 | Malha | Osso | Posição | Rotação XYZ (graus) |
 |---|---|---|---|
-| cajado_haste | RightHand | (-0,7568, -0,0273, 1,3648) | (90,0, 43,25, 0,0) |
-| campainha | RightHand | (-0,8085, -0,6628, 1,3098) | (89,76, 43,25, 1,14) |
+| cajado_haste | RightHand | (-0,7576, -0,0273, 1,3447) | (90,0, 43,25, 0,0) |
+| campainha | RightHand | (-0,8093, -0,6629, 1,2897) | (89,76, 43,25, 1,14) |
 | rosario | LeftHand | (0,6866, -0,0157, 1,3786) | (90,0, 90,0, 0,0) |
 | livro_capa | Hips | (0,3097, -0,1042, 0,9338) | (-8,0, 0,0, 72,0) |
 | corrente | Hips | (0,1479, -0,1505, 0,9860) | (0, 0, 0) |
@@ -198,12 +233,12 @@ Usam a cor-base `osso` (crânios e rosário), `ferro`, `espectral` e
 - terra nas suturas do crânio do peregrino.
 
 ## Decisões e simplificações
-1. **Pega.** A mão da pose fecha as falanges em 55/65/40 e deixa um vão de só ~1 cm
-   de raio no punho (raio mediano dos vértices da mão: 2,5 cm). Com qualquer cabo
-   real, a face de dentro dos dedos fica dentro da madeira: hoje 30 % dos vértices
-   da mão a ±4 cm do punho. A haste tem **Ø 37 mm** (guia: 25–40 mm), e de fora os
-   dedos fecham em volta dela sem vão e sem atravessar (close a -30° e +30°).
-   Para uma pega exata, a pose precisaria abrir os dedos (ver dúvida 1).
+1. **Pega (#13).** A pega ficou ancorada em `RightHand` e a haste mantém **Ø 37 mm**.
+   Dedos e polegar fecham dentro da tolerância do design (ver "Pega do cajado").
+   - Simplificação: o polegar dá a volta pela frente e encosta na madeira, mas não
+     deita *por cima* do indicador; a ponta para a ~18 mm dele.
+   - Fechar mais o polegar o afunda na madeira (ver dúvida 1).
+   - Nos closes a −30° e +30° a mão lê fechada, sem dedo atravessando nem vão.
 2. **Crânio do peregrino.** Desceu para z = 0,82 e ficou meio de lado, com a face a
    45° da lateral para a frente. O cordão prende no arreio, do lado de dentro e de
    cima, e cai do nó **12° da vertical**. Antes eram 19°; com o crânio no lugar
@@ -257,10 +292,13 @@ rosário e o livro, pese por posição: o fio é a parte abaixo das voltas do pu
 fita é a parte de material `vermelho_rubrica`.
 
 ## Dúvidas para o Diretor
-1. **Pega (Designer/Modelador).** Para os dedos não entrarem na haste de Ø 37 mm, a
-   pose precisaria abrir a mão direita: falanges perto de 35–40 / 45–50 / 30 em vez
-   de 55/65/40. Fica a conferir em close. Hoje a penetração não aparece de fora.
-   Mudar a pose é do design.
+1. **Pega (Designer).** Fechou no #13 com Ø 37 mm. Ficam duas pendências:
+   - **Polegar por cima do indicador:** dentro de ±10° por eixo, a ponta do polegar
+     para a ~18 mm do indicador. Mais Z leva a ponta até ele, mas afunda as falanges 2
+     e 3 de 9 a 15 mm na madeira. Aceitar como está ou dar outra combinação de eixos
+     ao polegar no design.
+   - **Coordenada da pega no `design.json`:** ainda está o valor do #11. O do #13 é
+     (-0,4444, -0,2397, 1,1558) na pose.
 2. **Crânio do peregrino (Designer).** Aceitar o centro (-0,293, -0,055, 0,82), o
    cordão de 15,5 cm a 12° e a face a 45° no `design.json`? Com o cordão curto
    (8 cm), ele não cai na vertical, por causa do quadril.

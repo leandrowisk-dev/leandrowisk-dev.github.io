@@ -9,7 +9,8 @@ Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Mixamo, Unity
 `tpose.png`, `preview.png`, `silhueta.png` e `rig_teste.png`.
 
 Versão atual: **rodada de otimização para padrão de jogo**, render **#12**
-(`.iteracoes/012.png`, 2026-12-21). Ela vem antes das texturas: a partir daqui, a
+(`.iteracoes/012.png`, 2026-12-21), com a **pega do cajado ajustada no render #13**
+(`.iteracoes/013.png`; ver "Pega do cajado"). Ela vem antes das texturas: a partir daqui, a
 topologia e as malhas são definitivas para o Artista de materiais e o Animador. O
 render anterior de referência é o #11 (85 494 triângulos, 33 malhas).
 
@@ -157,49 +158,105 @@ reempacotado), barra serrilhada, pontas da mozeta e silhueta. Comparei a
 silhueta, o preview e o rig_teste do #12 com o #11 lado a lado: o contorno é o
 mesmo, e os olhos acesos continuam visíveis sob a aba.
 
-## Pega do cajado (rodada de otimização)
-O `modelo.py` lê as falanges de `pose_apresentacao` e soma os ajustes de
-`AJUSTE_PEGA`, que têm no máximo ±5° por falange (o código recusa ajuste maior).
+## Pega do cajado (render #13, ajuste do setor Props)
+Feito pelo Artista de props do começo ao fim (props.py + offsets do `modelo.py`), numa
+regeneração só. Segue `pose_notas`, trecho "PEGA DO CAJADO".
 
-**Valores finais em Z, falanges 1/2/3:**
+**Ancoragem.** A pega não sai mais do círculo pelas juntas do médio. Ela é um ponto fixo
+no espaço do osso `RightHand` (`props.PEGA_NO_OSSO = (-0,0339, 0,0890, 0,0116)` m, no
+referencial do pose bone: −X = normal da palma, Y = ao longo da mão, Z = eixo da haste):
+- partida: a pega real do #12, (-0,4483, -0,2355, 1,1558) na pose, levada para o osso;
+- recuo de **5,7 mm** em −X (para longe da palma), até a palma dar **+0,5 mm**;
+- pega final na pose: **(-0,4444, -0,2397, 1,1558)**; eixo (-0,0145, -0,0177, 0,9997),
+  1,3° da vertical (igual ao #12);
+- mexer nos dedos não move mais o cajado.
 
-| Dedo | Design | Ajuste | **Final** |
+Obs.: a coordenada (-0,458, -0,225, 1,156) do `design.json` é a do #11 (dedos 55/65/40).
+A pega real do #12 estava 9 mm ao lado dela.
+
+**Haste:** sem mudança, Ø 37 mm na pega e 41 mm no topo. O plano B (Ø 34 mm) não foi preciso.
+
+**Valores finais.** O `modelo.py` lê a pose do design e soma `AJUSTE_PEGA` (máx. ±5° por
+falange, em Z) e `AJUSTE_POLEGAR` (máx. ±10° por eixo, XYZ). O código recusa ajuste maior.
+
+| Dedo | Design (Z, falanges 1/2/3) | Ajuste | **Final** |
 |---|---|---|---|
-| indicador | 35/45/30 | −5/−5/0 | **30/40/30** |
-| médio | 37/47/30 | −5/−5/−5 | **32/42/25** |
-| anelar | 39/49/30 | −5/−5/−5 | **34/44/25** |
-| mínimo | 40/50/30 | −5/−5/−5 | **35/45/25** |
-| polegar | (não está no design) | — | 0/0/0 |
+| indicador | 30/40/30 | +2/−5/−5 | **32/35/25** |
+| médio | 32/45/32 | +5/+1/−3 | **37/46/29** |
+| anelar | 34/44/25 | −3/−1/0 | **31/43/25** |
+| mínimo | 20/25/30 | −3/−2/−1 | **17/23/29** |
 
-**Folga mínima entre a pele e a madeira da haste** (mm; negativo = dentro),
-medida vértice a vértice na pose de apresentação:
+| Polegar (XYZ) | Design | Ajuste | **Final** |
+|---|---|---|---|
+| Thumb1 | [-20, 0, 0] | (−10, 0, −10) | **[-30, 0, -10]** |
+| Thumb2 | [0, 0, 0] | (0, 0, −10) | **[0, 0, -10]** |
+| Thumb3 | [0, 0, 0] | (0, 0, −10) | **[0, 0, -10]** |
 
-| Região | Design puro (#11, com as cascas) | **Final (#12)** |
-|---|---|---|
-| indicador 1/2/3 | −4,2 / −3,6 / −3,0 | **+1,4 / +1,2 / +1,5** ✔ |
-| anelar 1/2/3 | −5,7 / −5,0 / −3,0 | **+0,2 / +0,2 / +1,3** ✔ |
-| médio 1/2/3 | −5,1 / +1,7 / +4,6 | −0,4 (2 vértices na junta) / +7,1 / +10,5 |
-| mínimo 1/2/3 | −10,6 / −16,5 / −16,8 | **−4,9 / −12,6 / −15,1** ✘ |
-| polegar 1/2/3 | +14,0 / −10,0 / −13,7 | +15,7 / **−10,8 / −16,5** ✘ |
-| palma | −9,3 | −4,2 ✘ |
+**Eixos do polegar.** Medidos no referencial da haste. O sinal de −20 em X está
+certo: o polegar dá a volta pela frente, no sentido oposto ao dos dedos. Com +X ele
+entra na madeira. Os efeitos de cada eixo:
+- X negativo no Thumb1 afasta o polegar da madeira e o abaixa;
+- **Z negativo** (Thumb1, 2 e 3) fecha o polegar em volta da haste e o abaixa em direção ao indicador;
+- Y quase não muda nada.
 
-Leitura dos números:
-- **O médio move a haste.** O `props.montar` põe o eixo do cajado no centro do
-  círculo que passa pelas juntas do médio. Abrir o médio 5° tirou a haste ~4 mm
-  de dentro da palma (de −9,3 para −4,2) e resolveu o indicador e o anelar
-  (0,2–1,5 mm). Por isso o médio fica com 7–10 mm de vão nas falanges 2 e 3. Nas
-  8 combinações do médio testadas, essa foi a melhor.
-- **Na faixa de ±5° não há solução para o mínimo, o polegar e a palma.**
-  - O mínimo curva num raio de ~24 mm em volta de uma haste de 18,5 mm de raio
-    e atravessa a madeira com qualquer ajuste de ±5°, inclusive girando em X ou
-    Y. A melhor busca ampla foi 20/25/30, ainda com −3 mm.
-  - O polegar não está no design e fica reto (T-pose), dentro da haste. Com
-    `RightHandThumb1 [-20,0,0]`, as folgas ficariam +19/+1,6/+3,7 mm.
-- **Nos closes a −30° e a +30° nada disso aparece.** O polegar e a face de
-  dentro do mínimo ficam escondidos pela haste. A mão lê como "fechada na
-  haste". Mesmo assim, os números ficam fora do pedido (ver Dúvidas).
-- O relatório do props.py (`pega.fracao_vertices_mao_dentro`) caiu de 0,14 para
-  0,06.
+Com [-20,0,0] puro, o polegar fica em pé ao lado da haste (ponta a −32° e 3 cm acima do
+indicador). Com o ajuste, a ponta vai a −46° e desce até a altura da ponta do indicador.
+
+**Folgas** (mm; negativo = dentro da madeira). Método do design:
+- vértice a vértice, na pose de apresentação;
+- pele + cascas temporárias da mão (`_tmp_necrose` a 1 mm e `_tmp_pontas` a 1,2 mm);
+- só o trecho de ±7 cm do punho;
+- contra a malha real da haste (BVH);
+- vale o menor valor de cada região, com a região dada pelo osso dominante do vértice.
+
+O `props.py` imprime estes números a cada regeneração (log `props: pega`, `folgas_mm` e
+`folgas_pele_mm`).
+
+| Região | #12 (mesmo método) | Design puro, haste já ancorada (+5,7 mm) | **Final #13** (pele + cascas) | Final #13, só pele |
+|---|---|---|---|---|
+| palma | −5,2 | +0,5 | **+0,5** ✔ (alvo 0 a +1) | +1,5 |
+| indicador 1/2/3 | +0,4 / +0,2 / +0,3 | +5,3 / +1,9 / −2,1 | **+5,0 / +2,1 / −0,2** ✔ | +5,9 / +3,0 / +0,9 |
+| médio 1/2/3 | −1,3 / +6,1 / +9,3 | +3,8 / +5,9 / +3,8 | **+3,8 / +1,8 / −0,4** ✔ | +4,7 / +2,7 / +0,8 |
+| anelar 1/2/3 | −0,8 / −0,8 / +0,1 | +4,0 / −0,8 / −2,9 | **+4,7 / +1,9 / −0,2** ✔ | +5,7 / +2,8 / +1,0 |
+| mínimo 1/2/3 | −5,8 / −13,2 / −15,7 | +2,3 / +0,1 / −3,1 | **+2,2 / +1,9 / −0,4** ✔ | +3,2 / +2,9 / +0,8 |
+| polegar 1/2/3 | +15,3 / −11,5 / −17,6 | +21,6 / +2,5 / +0,9 | **+23,3 / +2,1 / +0,7** ✔ | +23,5 / +2,9 / +1,7 |
+
+Leitura:
+- **Nenhum vértice passa de 1 mm dentro da madeira.** O pior é −0,4 mm, nas cascas do
+  médio e do mínimo. Na pele, que é o que vai para o `.glb`, nada fica dentro: o
+  mínimo é +0,8 mm.
+- **Os vãos ficam em no máximo 2,1 mm** nas polpas das falanges 2 e 3, na falange 3 do
+  polegar e na palma. Medindo só a pele, o maior é 3,0 mm (indicador 2).
+- A falange 1 dos dedos (2,2–5,0 mm) não tem limite de vão no design, e a base do
+  polegar (23 mm, afastada como numa mão real) fica isenta.
+- A numeração do #12 nesta tabela vem do mesmo método (BVH, ±7 cm). Ela dá cerca de
+  1 mm a menos que a tabela antiga (palma −4,2 no #12 antigo, −5,2 aqui).
+
+**A ordem do design** é a seguinte: primeiro o recuo da haste, depois abrir a falange 1
+de quem entra e, por último, fechar a 2 e a 3 de quem tem vão.
+- Anelar e mínimo seguiram a ordem: abriram a 1.
+- No médio, fechar só a 2 deixava 4,4 mm de vão. Por isso ele fecha a 1 (+5), e a 3
+  abre 3° para não entrar.
+- O indicador não fecha com a ordem: abrir a 1 deixa a 2 com 3,8 mm. A única saída
+  dentro de ±5° foi fechar a 1 (+2) e abrir a 2 e a 3 (−5/−5).
+
+**Conferência visual.** Closes a −30° e +30° (`VENANCIO_RAPIDO`) mais 4 ângulos só da mão
+e da haste. Os dedos fecham na haste sem vão visível e sem atravessar. O polegar dá a
+volta pela frente, com a ponta ao lado da do indicador.
+
+**O que não fechou.** O polegar não chega a ficar *deitado por cima* do indicador. A
+ponta dele para ao lado da ponta do indicador, a ~18 mm dele (−46° contra −84° em volta
+da haste). Ele encosta na madeira (+0,7 mm) e de fora lê como
+"fechado na haste". Fechar mais o polegar o afunda na madeira antes de ele chegar ao
+indicador (ver Dúvidas).
+
+### Histórico: rodada de otimização (#12)
+- No #12, a haste ia no centro do círculo pelas juntas do médio. Por isso abrir o médio
+  movia a haste.
+- Dedos finais do #12: indicador 30/40/30, médio 32/42/25, anelar 34/44/25, mínimo
+  35/45/25 e polegar 0/0/0.
+- Folgas na tabela da época: palma −4,2 e mínimo −4,9/−12,6/−15,1. O polegar ficava
+  reto, dentro da haste (−10,8/−16,5).
 
 ## Histórico: pose de apresentação (corrigida no `design.json`, ver `pose_notas`)
 - **Braço direito / cajado:** com `RightArm [0,0,58]` e `RightForeArm [70,0,0]` o eixo
@@ -331,19 +388,18 @@ Ajustes desta rodada:
 As dúvidas da rodada 3 (posições do crânio do cinto, do tinteiro e do livro, e a
 técnica de `pes_panos`) foram resolvidas no `design.json` e no `props.py`. Ficam
 estas:
-1. **Pega do cajado: o mínimo, o polegar e a palma não fecham em ±5°.** Os números
-   estão em "Pega do cajado". Propostas para o Designer e o Artista de props:
-   - mínimo em ~20/25/30 (−20/−25/0 em relação ao design);
-   - polegar entrando no design como `RightHandThumb1 [-20,0,0]` (+1,6 a +3,7 mm);
-   - haste ~5 mm mais longe da palma: deslocar o `punho` no `props.montar`
-     ou afinar a pega para Ø 32 mm.
-
-   Feito isso, o indicador e o anelar teriam que fechar de 5° a 10° de novo. Nos
-   closes não aparece nenhum dedo atravessando, mas os números não batem com
-   "nenhum dedo dentro da haste".
-2. **A nota do `pose_notas` "mexer nos dedos não move o cajado" não vale para o
-   médio:** o `props.montar` calcula o eixo da haste pelas juntas do médio. Aqui,
-   −5° no médio afastou a haste ~4 mm da palma.
+1. **Pega do cajado: resolvida no render #13** (setor Props, ver "Pega do cajado").
+   A haste ficou ancorada em `RightHand`, recuou 5,7 mm da palma e fecha dentro da
+   tolerância com Ø 37 mm. A dúvida antiga do médio que movia a haste deixou de
+   valer. Fica uma questão para o Designer: o polegar encosta na madeira pela frente,
+   mas não chega a *deitar por cima* do indicador, porque a ponta para a ~18 mm dele.
+   Fechar mais em Z leva a ponta até o indicador, mas afunda o polegar na madeira.
+   Exemplo: Thumb1 [-20,0,-10] e Thumb2/3 Z −20 põem a ponta a −85°, mas com as
+   falanges 2 e 3 a −9 e −15 mm. Para passar por fora do indicador, o polegar
+   precisaria de uma combinação de eixos fora da margem de ±10°. Ela fica para o
+   Designer decidir; a pega atual lê bem nos closes.
+2. **Coordenada da pega no `design.json`:** o texto ainda cita (-0,458, -0,225, 1,156)
+   (#11). A pega do #13 fica em (-0,4444, -0,2397, 1,1558) na pose.
 3. **Variantes nas peças do Modelador:** apliquei as `cor` que o `design.json`
    pede agora: barba `cinza_mortalha__pelo`, mozeta `cinza_mortalha__la`, cinto
    `cinza_mortalha__corda`, pontas e manchas `tinta_preta__pele`. Até o #11

@@ -1273,6 +1273,56 @@ def folga_entre(a, b):
     return round(min((t.find_nearest(inv_b @ (mw_a @ v.co))[3] or 9) for v in a.data.vertices), 4)
 
 
+# --------------------------------------------------------------------------
+# Pega do cajado (render #13, design "PEGA DO CAJADO")
+# --------------------------------------------------------------------------
+# Centro do punho no espaço do pose bone RightHand (m; X local = dorso da mão, -X = normal
+# da palma; Y = ao longo da mão; Z = eixo da haste). É a pega do #12 (círculo pelas juntas
+# do médio com os dedos do #12), fixada no osso, e recuada 5,7 mm em -X (para longe da
+# palma) até a folga da palma ficar em +0,5 mm (alvo 0 a +1 mm). Fixa: os dedos não a movem.
+PEGA_NO_OSSO = Vector((-0.0339, 0.0890, 0.0116))
+R_PEGA = 0.0185          # Ø 37 mm na pega (guia: 25–40 mm). Plano B do design: 0.017 (Ø 34)
+ALCANCE_PEGA = 0.07      # trecho medido: ±7 cm do punho ao longo da haste
+
+
+def _pontos_mao(obs, mt_inv, alcance=ALCANCE_PEGA):
+    """Vértices da mão direita na pose (avaliados), no referencial do cajado, com o osso
+    dominante de cada um (palma = RightHand; dedos = RightHand<Dedo><n>)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for ob in obs:
+        nomes = {vg.index: vg.name for vg in ob.vertex_groups}
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        for v, v0 in zip(me.vertices, ob.data.vertices):
+            if not v0.groups:
+                continue
+            n = nomes[max(v0.groups, key=lambda e: e.weight).group]
+            if not n.startswith(P + "RightHand"):
+                continue
+            q = mt_inv @ (ev.matrix_world @ v.co)
+            if abs(q.z) <= alcance:
+                out.append((n[len(P + "RightHand"):] or "palma", ob.name == "corpo", q))
+        ev.to_mesh_clear()
+    return out
+
+
+def folgas_pega(pontos, haste):
+    """Menor folga (mm, negativo = dentro da madeira) por região da mão, contra a malha
+    real da haste: 'folgas_mm' = pele + cascas (critério do design) e 'folgas_pele_mm'."""
+    t = BVHTree.FromObject(haste, bpy.context.evaluated_depsgraph_get())
+    tudo, pele = {}, {}
+    for reg, e_pele, q in pontos:
+        hit, nor, _, d = t.find_nearest(q)
+        f = d if (q - hit).dot(nor) >= 0 else -d
+        tudo[reg] = min(tudo.get(reg, 1e9), f)
+        if e_pele:
+            pele[reg] = min(pele.get(reg, 1e9), f)
+    ordem = ["palma"] + [f"{d}{k}" for d in ("Thumb", "Index", "Middle", "Ring", "Pinky") for k in (1, 2, 3)]
+    return {"folgas_mm": {k: round(tudo[k] * 1000, 1) for k in ordem if k in tudo},
+            "folgas_pele_mm": {k: round(pele[k] * 1000, 1) for k in ordem if k in pele}}
+
+
 def montar(m, ctx):
     """
     ctx: arm, pose, ponto_anel(a, dr, z), Z_CINTO, R_CORDA, CINTO_YC, t_quadril
@@ -1293,38 +1343,20 @@ def montar(m, ctx):
     if eixo.z < 0:
         eixo = -eixo
 
-    def _circ(a, b, c):
-        ab, ac = b - a, c - a
-        n = ab.cross(ac)
-        return a + (n.cross(ab) * ac.length_squared + ac.cross(n) * ab.length_squared) / (2 * n.length_squared)
-    pd = [arm.pose.bones[P + "RightHandMiddle1"].head, arm.pose.bones[P + "RightHandMiddle2"].head,
-          arm.pose.bones[P + "RightHandMiddle3"].tail]
-    punho = _circ(*[p.copy() for p in pd])
-    punho = punho - eixo * (punho - pd[0]).dot(eixo)
+    # pega ANCORADA no osso RightHand (render #13): ponto fixo no espaço do osso, então
+    # mexer nos dedos não move o cajado. Ver PEGA_NO_OSSO e props.md, "Pega".
+    punho = arm.matrix_world @ pb.matrix @ PEGA_NO_OSSO
     frente = Vector((0, -1, 0))
     frente = (frente - frente.dot(eixo) * eixo).normalized()
     lado_x = (-frente).cross(eixo).normalized()
     M_caj = matriz_eixos(lado_x, -frente, eixo, punho)
-    # pega: a mão fechada da pose (falanges 55/65/40) deixa um vão de só ~1 cm de raio no
-    # punho; a haste usa o diâmetro de cabo de caminhada (Ø 37 mm) e a face de dentro dos
-    # dedos fica escondida na madeira (conferido em close a -30° e +30°). Ver props.md.
-    dg = bpy.context.evaluated_depsgraph_get()
-    dist = []
-    for o in ctx["mao"]:
-        ev = o.evaluated_get(dg)
-        me = ev.to_mesh()
-        for v in me.vertices:
-            p = ev.matrix_world @ v.co
-            d = p - punho
-            a = d.dot(eixo)
-            if abs(a) < 0.04:
-                dist.append((d - eixo * a).length)
-        ev.to_mesh_clear()
-    dist.sort()
-    r_pega = 0.0185      # Ø 37 mm (guia: 25–40 mm)
-    R["pega"] = {"punho": tuple(round(c, 3) for c in punho), "eixo": tuple(round(c, 3) for c in eixo),
-                 "raio_pega": r_pega, "raio_mediano_da_mao": round(dist[len(dist) // 2], 4) if dist else None,
-                 "fracao_vertices_mao_dentro": round(sum(1 for x in dist if x < r_pega) / max(1, len(dist)), 2)}
+    # mão na pose (pele + cascas), guardada no referencial do cajado para medir as folgas
+    # depois que a haste existir (folgas_pega)
+    pontos_mao = _pontos_mao([o for o in [bpy.data.objects.get("corpo")] + list(ctx["mao"]) if o],
+                             M_caj.inverted())
+    r_pega = R_PEGA
+    R["pega"] = {"punho": tuple(round(c, 4) for c in punho), "eixo": tuple(round(c, 4) for c in eixo),
+                 "no_osso_RightHand": tuple(round(c, 4) for c in PEGA_NO_OSSO), "raio_pega": r_pega}
     Z_CRANIO_W = 1.908                     # centro do crânio do abade (design: ~1,91 m)
     z_base = (0.0 - punho.z) / eixo.z
     z_cr = (Z_CRANIO_W - punho.z) / eixo.z
@@ -1467,6 +1499,7 @@ def montar(m, ctx):
     # ---------------- construção (referencial de cada prop) ----------------
     objs = {}
     objs["cajado_haste"] = cajado(m, z_base=z_base, z_cranio=z_cr, r_pega=r_pega)[0]
+    R["pega"].update(folgas_pega(pontos_mao, objs["cajado_haste"]))
     objs["campainha"] = campainha(m, recuo=recuo_local)[0]
     objs["livro_capa"] = livro(m, baixo=baixo_livro)[0]
     objs["corrente"] = corrente(m, fim=p2 - p0, meio=p1 - p0, toco=(toco_a - p0, toco_b - p0))[0]
