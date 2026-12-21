@@ -176,7 +176,7 @@ Ferramentas compartilhadas em [`estudio/`](estudio/):
 | `blender_lib.py` | Primitivas, materiais por paleta, exportação `.glb` e renders de conferência |
 | `humano.py` | Corpo humano realista, esqueleto Mixamo, T-pose, roupas e acessórios riggados, exportação `.glb`/`.fbx` |
 | `texturas.py` | Texturas geradas por código ou baixadas das bibliotecas CC0 ambientCG e Poly Haven (registradas em `licencas.md`), aplicadas como cor × detalhe, rugosidade e normal map |
-| `guias/` | Guias de referência AAA que os agentes leem antes de trabalhar: `personagem-realista.md`, `props-armas.md`, `materiais-pbr.md` e `rig-tecido-animacao.md` | `metodo-estudio.md` e `tecnicas-referencia.md` são lidos primeiro por todos. |
+| `guias/` | Guias de referência AAA que os agentes leem antes de trabalhar: `personagem-realista.md`, `props-armas.md`, `materiais-pbr.md` e `rig-tecido-animacao.md`. `metodo-estudio.md` e `tecnicas-referencia.md` são lidos primeiro por todos |
 | `inspecionar_glb.py` | Confere o `.glb` contra o `design.json`: paleta = materiais, altura, triângulos e rig (ossos, pesos, influências) |
 | `status.py` | Registra o andamento de cada setor (`personagens/<slug>/status.json`) |
 | `painel.py` + `painel/index.html` | Gera o painel de acompanhamento |
