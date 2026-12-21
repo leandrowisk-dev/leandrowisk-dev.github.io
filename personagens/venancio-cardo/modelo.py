@@ -1357,6 +1357,12 @@ for ob in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
     print(f"[venancio] {ob.name}: materiais {[mm.name for mm in ob.data.materials]}")
 
 # ==========================================================================
+# Materiais e texturas (setor Materiais, materiais.py): logo antes das saídas
+# ==========================================================================
+import materiais as MAT
+MAT.aplicar_materiais(AQUI)
+
+# ==========================================================================
 # Saídas (GLB + FBX + renders)
 # ==========================================================================
 # pose de teste padrão do estúdio + punho direito pronado: com o cotovelo dobrado

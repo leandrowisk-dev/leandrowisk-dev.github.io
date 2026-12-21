@@ -714,12 +714,23 @@ def _limitar_influencias(arm, maximo: int = 4):
         bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 
 
+# (antes, depois): chamados em volta do export FBX. O estudio/texturas.py registra aqui
+# o "assar" da cor e da rugosidade, porque o exportador FBX só leva imagens ligadas
+# direto no Principled (ver estudio/guias/materiais-pbr.md, seção 4).
+GANCHOS_FBX: list = []
+
+
 def exportar_fbx(caminho):
-    bpy.ops.export_scene.fbx(
-        filepath=str(caminho), use_selection=False, object_types={"ARMATURE", "MESH"},
-        add_leaf_bones=False, bake_anim=False, use_armature_deform_only=True,
-        apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
-        mesh_smooth_type="FACE", path_mode="AUTO")
+    estados = [(depois, antes()) for antes, depois in GANCHOS_FBX]
+    try:
+        bpy.ops.export_scene.fbx(
+            filepath=str(caminho), use_selection=False, object_types={"ARMATURE", "MESH"},
+            add_leaf_bones=False, bake_anim=False, use_armature_deform_only=True,
+            apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+            mesh_smooth_type="FACE", path_mode="COPY", embed_textures=True)
+    finally:
+        for depois, estado in reversed(estados):
+            depois(estado)
     return pathlib.Path(caminho)
 
 
