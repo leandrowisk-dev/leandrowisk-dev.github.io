@@ -7,15 +7,15 @@
       "nota": "Briefing com premissas assumidas"
     },
     "roteirista": {
-      "inicio": "2026-12-21T19:55:04+00:00",
+      "inicio": "2026-12-21T23:47:02+00:00",
       "estado": "concluido",
-      "nota": "Crânio do cinto: peregrino desconhecido, a página em branco do Livro",
-      "fim": "2026-12-21T19:55:27+00:00"
+      "nota": "Roteiro ajustado ao design v2 (capuz com cauda, coluna de vértebras, manga que cobre o livro, pano limpo)",
+      "fim": "2026-12-21T23:48:49+00:00"
     },
     "designer": {
-      "inicio": "2026-12-21T23:39:30+00:00",
+      "inicio": "2026-12-21T23:47:02+00:00",
       "estado": "em_andamento",
-      "nota": "Rodada de design: silhueta, camadas, contraste, costas (design-v2.md)"
+      "nota": "Design v2 aprovado: aplicando em design.json/design.md"
     },
     "modelador": {
       "inicio": "2026-12-21T23:39:30+00:00",
@@ -46,6 +46,6 @@
       "fim": "2026-12-21T23:39:30+00:00"
     }
   },
-  "atualizado": "2026-12-21T23:39:30+00:00",
+  "atualizado": "2026-12-21T23:48:49+00:00",
   "rodada": 9
 }
