@@ -39,3 +39,5 @@
 - 2026-12-21 — Designer: redesign com referências de necromante (capuz com olhos acesos, cajado com crânio, relíquias de ossos, farrapos, cor espectral única).
 - 2026-12-21 — Modelador: modelo refeito com o design de necromante (2 iterações, 85 082 triângulos, inspeção sem problemas).
 - 2026-12-21 — Revisor (rodada 3): parece necromante; CORREÇÕES: Designer ratificar pose, livro e olhos; menores para Modelador e Roteirista. Diretor: criados os setores Props e armas e Materiais; o Venâncio passa por eles nesta rodada.
+- 2026-12-21 — Roteirista: origem do crânio do cinto ajustada (anônimo e coerente com o Livro dos Defuntos).
+- 2026-12-21 — Designer: pose, livro e olhos ratificados; superfícies e setor de cada peça definidos para Props e Materiais.

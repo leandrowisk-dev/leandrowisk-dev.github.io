@@ -8,19 +8,20 @@
     },
     "roteirista": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Ajustando a origem do crânio do cinto"
+      "estado": "concluido",
+      "nota": "Crânio do cinto: peregrino desconhecido, a página em branco do Livro",
+      "fim": "2026-12-21T19:55:27+00:00"
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "em_andamento",
-      "nota": "Ratificando pose/livro/olhos e definindo superfícies"
+      "estado": "concluido",
+      "nota": "Pose/livro/olhos ratificados; superfícies e setor de cada peça",
+      "fim": "2026-12-21T20:02:30+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-21T19:45:52+00:00",
-      "estado": "concluido",
-      "nota": "Necromante entregue: 85 mil tri, rig Mixamo, inspeção sem problemas",
-      "fim": "2026-12-21T19:47:18+00:00"
+      "inicio": "2026-12-21T20:02:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Panos dos pés e ajustes do Revisor"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -28,6 +29,6 @@
       "nota": "Parece necromante; falta o design registrar a pose, o livro e os olhos"
     }
   },
-  "atualizado": "2026-12-21T19:55:04+00:00",
+  "atualizado": "2026-12-21T20:02:30+00:00",
   "rodada": 6
 }

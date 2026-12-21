@@ -162,8 +162,11 @@ iluminado ou hábito liso.
    joelho; e um crânio pequeno pendurado no cinto de corda.** Ele
    leva no corpo um pedaço de cada irmão que ainda não libertou, e cada osso volta à
    cova quando aquele irmão descansa. A arrumação é a de um ossário de mosteiro, como
-   Évora e Sedlec: devocional, não macabra. O crânio pequeno é de um irmão sem nome, o
-   primeiro que a peste levou.
+   Évora e Sedlec: devocional, não macabra. O crânio pequeno não é de um irmão: é
+   de um peregrino desconhecido que morreu à porta do mosteiro no inverno antes da
+   peste, sem dizer o nome a ninguém. É o único morto que Venâncio nunca conseguiu
+   registrar no Livro dos Defuntos, e ele o leva junto ao corpo para não esquecer a
+   página que ficou em branco.
 3. **Capuz fundo e pontudo, puxado para a frente, que joga o rosto inteiro na sombra.
    Só aparecem a ponta do nariz, a barba grisalha rala, a pele cinzenta e encovada
    e os dois olhos acesos em verde-azulado.** O rosto de copista sereno se perdeu.
@@ -225,9 +228,6 @@ iluminado ou hábito liso.
   temperatura e de luz (veias acesas, pontas escuras), sem ferida nem carne exposta.
   Os ossos que ele carrega são relíquias limpas e devocionais, no espírito da Capela
   dos Ossos de Évora.
-- O crânio pequeno no cinto é anônimo (decisão do Diretor para manter o 12+ leve). Se
-  parecer pesado demais para o 12+, pode virar um crânio anônimo de um irmão sem
-  nome no necrológio, sem perder a leitura visual.
 
 ## Histórico de correções
 - 2026-12-21 — "Não tá parecendo um necromante" (referencias.md): âncoras reescritas
@@ -239,3 +239,6 @@ iluminado ou hábito liso.
 - 2026-12-21 — Coerência: História (relíquias, crânio no cajado, mão e rosto
   cinzentos, luz verde-azulada), maneirismo do olhar de baixo e nota de 12+
   ajustados.
+- 2026-12-21 — Revisão rodada 3: crânio do cinto passou a ser de um peregrino
+  desconhecido, o único morto sem nome no Livro dos Defuntos (coerente com "anotou
+  cada nome"); nota redundante ao Diretor removida.
