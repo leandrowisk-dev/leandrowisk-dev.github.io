@@ -36,6 +36,7 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 .stage canvas,.stage img{display:block;width:100%;height:100%;object-fit:contain}
 .stage .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
 .stage .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
+.stage canvas~.hint{color:#c9cfdd}
 .views{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .anims{margin-top:8px}
 .anims::before{content:'Animações';flex-basis:100%;font-size:13px;color:var(--mute)}
@@ -176,11 +177,12 @@ document.getElementById('atualizar').addEventListener('click', e => { e.currentT
 }
 </script>
 <script type="module">
-let THREE, GLTFLoader, OrbitControls;
+let THREE, GLTFLoader, OrbitControls, RoomEnvironment;
 try {
   THREE = await import('three');
   ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
   ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
 } catch (e) { THREE = null; }
 
 async function mount(st){
@@ -188,12 +190,22 @@ async function mount(st){
   const canvas = document.createElement('canvas');
   st.prepend(canvas);
   const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Carregando modelo…'; st.append(hint);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 3); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-3, 2, -3); scene.add(rim);
+  // luz de estúdio: fundo escuro, reflexo de ambiente, principal quente e contraluz fria
+  scene.background = new THREE.Color(0x1d2130);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight(0xb9c4dd, 0x2a2622, 0.6));
+  const key = new THREE.DirectionalLight(0xffe2c4, 2.4); key.position.set(2.5, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9fc0ff, 2.6); rim.position.set(-2.5, 3, -3.5); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0x9fc0ff, 1.4); rim2.position.set(3, 2, -3); scene.add(rim2);
+  const chao = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshStandardMaterial({ color: 0x23283a, roughness: 0.95 }));
+  chao.rotation.x = -Math.PI / 2; scene.add(chao);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   const ctl = new OrbitControls(cam, canvas);
   ctl.enableDamping = true;
