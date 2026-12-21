@@ -68,7 +68,7 @@ function escritorio(dados, raiz) {
   const buf = document.createElement('canvas'); buf.width = W; buf.height = HT;
   const b = buf.getContext('2d');
   const fixo = document.createElement('canvas'); fixo.width = W; fixo.height = HT;
-  let S = 1, img = null, t0 = performance.now(), quadro = 0, horaFixo = -1, rotDir = null;
+  let S = 1, img = null, t0 = performance.now(), tEntrega = 0, quadro = 0, horaFixo = -1, rotDir = null;
 
   // ---------- projeção e primitivas ----------
   const P = (x, y, z) => [OX + x - y, OY + (x + y) / 2 - z];
@@ -311,7 +311,8 @@ function escritorio(dados, raiz) {
     if (alvoI < 0) return null;
     const casa = EST[0], alvo = EST[alvoI];
     const A = mundo(casa, 22, 6), Bp = mundo(casa, 22, 34), C = mundo(alvo, 14, 30);
-    const ciclo = reduz ? 0.5 : ((t / 1000) % 16) / 16;
+    // entrega a pasta UMA vez (ao abrir a página ou trocar de etapa) e volta para a mesa
+    const ciclo = reduz ? 1 : Math.min(1, (t - tEntrega) / 16000);
     let k;
     if (ciclo < 0.3) k = ciclo / 0.3; else if (ciclo < 0.55) k = 1; else if (ciclo < 0.85) k = 1 - (ciclo - 0.55) / 0.3; else k = 0;
     const d1 = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]), d2 = Math.hypot(C[0] - Bp[0], C[1] - Bp[1]);
@@ -327,7 +328,7 @@ function escritorio(dados, raiz) {
     if (!andando && k === 1) frente = alvo.parede === 'y' ? 'y-' : 'x-';
     else if (!andando) frente = 'y+';
     else frente = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'x+' : 'x-') : (dy > 0 ? 'y+' : 'y-');
-    if (k === 0) return { x, y, emCasa: true, alvo: AGENTES[alvoI] };
+    if (k === 0) return { x, y, emCasa: true, alvo: AGENTES[alvoI], entregue: ciclo >= 0.85 };
     return { x, y, frente, passo: andando && Math.floor(t / 160) % 2, alvo: AGENTES[alvoI] };
   }
 
@@ -355,6 +356,7 @@ function escritorio(dados, raiz) {
       [bx, by] = P(...mundo(EST[0], 22, 0), H + 3); [nx, ny] = P(...mundo(EST[0], 22, 24), 0);
       texto = ativo(st.estado) && st.nota ? st.nota : (FRASES.diretor[st.estado] || FRASES.diretor.pendente);
       tom = { em_andamento: 'on', correcao: 'fix', concluido: 'ok', aprovado: 'ok' }[st.estado] || 'idle';
+      if (d?.entregue && !ativo(st.estado)) { texto = `Acompanhando o ${d.alvo.nome}.`; tom = 'idle'; }
     }
     Object.assign(rotDir.balao.style, { left: pct(bx / W), top: pct(by / HT) });
     Object.assign(rotDir.nome.style, { left: pct(nx / W), top: pct(ny / HT) });
@@ -409,6 +411,7 @@ function escritorio(dados, raiz) {
     const bt = ev.target.closest('button'); if (!bt) return;
     foco = ps[+bt.id.split('-').pop()];
     raiz.querySelectorAll('.of-tabs button').forEach(x => x.setAttribute('aria-selected', x === bt));
+    tEntrega = performance.now() - t0;
     carregaImagem(); rotulos(); desenha(performance.now());
   });
   new ResizeObserver(() => { layout(); desenha(performance.now()); }).observe(cena);
