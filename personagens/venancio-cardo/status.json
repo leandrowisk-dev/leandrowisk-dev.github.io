@@ -25,8 +25,8 @@
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
-      "estado": "correcao",
-      "nota": "Parece necromante; falta o design registrar a pose, o livro e os olhos"
+      "estado": "pendente",
+      "nota": "Rodada 3 pediu ajustes (feitos); rodada 4 depois do Animador"
     },
     "props": {
       "inicio": "2026-12-21T20:17:12+00:00",
@@ -35,6 +35,6 @@
       "fim": "2026-12-21T20:53:40+00:00"
     }
   },
-  "atualizado": "2026-12-21T20:57:14+00:00",
+  "atualizado": "2026-12-21T21:00:56+00:00",
   "rodada": 7
 }

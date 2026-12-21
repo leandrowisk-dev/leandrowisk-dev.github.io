@@ -19,11 +19,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--cobalt);color:#fff}
-header.band{padding-block:14px}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-header h1{font-weight:800;font-size:20px;line-height:1.2;margin:0}
-header p{margin:0;font-size:14px;opacity:.85}
-header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#12141c;font-weight:600;font-size:14px;border-radius:999px;padding:4px 12px;margin-left:auto}
+header.band{padding-block:6px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+header h1{font-weight:800;font-size:16px;line-height:1.2;margin:0}
+header p{margin:0;font-size:13px;opacity:.85}
+header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#12141c;font-weight:600;font-size:13px;border-radius:999px;padding:2px 10px}
+#now{margin-left:auto}
+#atualizar{font:600 13px/1 Archivo,system-ui,sans-serif;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:28px}
+#atualizar:hover{background:rgba(255,255,255,.15)}
+#atualizar:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#atualizar[disabled]{opacity:.6;cursor:progress}
+@media(max-width:600px){header p{display:none}#atualizar{margin-left:auto;order:1}#now{order:2;margin-left:0;width:100%}}
 .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--panel);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
@@ -83,6 +89,7 @@ ul.log time{display:block;font-size:13px;color:var(--mute)}
     <h1>Estúdio de personagens</h1>
     <p id="sum">Carregando…</p>
     <div id="now"></div>
+    <button type="button" id="atualizar" title="Buscar o andamento e o render mais recentes">↻ Atualizar</button>
   </div>
 </header>
 <section class="band office" aria-labelledby="of-h"><div class="wrap">
@@ -138,6 +145,10 @@ async function boot(){
   // o painel.py já manda só o personagem atual
   const p = d.personagens[0];
   if (!p) return;
+  // força baixar de novo o render e o modelo quando o painel é atualizado
+  const v = encodeURIComponent(d.gerado || Date.now());
+  if (p.preview) p.preview += (p.preview.includes('?') ? '&' : '?') + 'v=' + v;
+  if (p.modelo?.glb) p.modelo.glb += (p.modelo.glb.includes('?') ? '&' : '?') + 'v=' + v;
   const ativos = p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
   document.getElementById('sum').textContent = `atualizado em ${hora(d.gerado)}`;
   document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : p.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
@@ -157,6 +168,7 @@ async function boot(){
 }
 window.estudioBoot = boot;
 boot();
+document.getElementById('atualizar').addEventListener('click', e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Atualizando…'; location.reload(); });
 }
 </script>
 <script type="module">
