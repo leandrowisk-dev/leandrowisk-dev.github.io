@@ -14,8 +14,9 @@
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "correcao",
-      "nota": "Variantes novas, ferro e tons escuros da paleta"
+      "estado": "concluido",
+      "nota": "Ferro metálico, pretos no piso do guia, variantes novas",
+      "fim": "2026-12-21T22:24:52+00:00"
     },
     "modelador": {
       "inicio": "2026-12-21T20:57:14+00:00",
@@ -35,12 +36,11 @@
       "fim": "2026-12-21T21:39:56+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-21T21:39:56+00:00",
-      "estado": "concluido",
-      "nota": "Texturas: lã, couro, madeira (Poly Haven CC0) e procedurais (render #16)",
-      "fim": "2026-12-21T22:21:46+00:00"
+      "inicio": "2026-12-21T22:24:52+00:00",
+      "estado": "em_andamento",
+      "nota": "Aplicar ferro novo, pretos e lama da barra"
     }
   },
-  "atualizado": "2026-12-21T22:21:46+00:00",
+  "atualizado": "2026-12-21T22:24:52+00:00",
   "rodada": 9
 }

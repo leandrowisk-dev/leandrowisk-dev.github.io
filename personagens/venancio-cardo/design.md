@@ -125,11 +125,11 @@ Saíram o marrom-claro, o sépia, o pergaminho e o bronze.
 
 | Chave | Hex | Uso | Significado |
 |---|---|---|---|
-| habito | #1C1D22 | hábito (tronco, saia em tiras, mangas), meias, capuz (**dominante**) | o preto beneditino que apodreceu em dois anos de covas |
+| habito | #2A2B32 | hábito (tronco, saia em tiras, mangas), meias, capuz (**dominante**) | o preto beneditino que apodreceu em dois anos de covas |
 | cinza_mortalha | #4E535A | mozeta, panos dos pés, cinto de corda, barba (**secundária**) | linho de mortalha, cinza de cripta |
-| tinta_preta | #0D0C10 | forro do capuz, estola, capa do livro, cajado, amarras, chifre, pontas dos dedos, manchas de tinta | a tinta e a sombra; o ofício que virou rito |
+| tinta_preta | #1F1E24 | forro do capuz, estola, capa do livro, cajado, amarras, chifre, pontas dos dedos, manchas de tinta | a tinta e a sombra; o ofício que virou rito |
 | osso | #CBBE9C | crânio do abade, ossos da estola, rosário, crânio do cinto, folhas, pena (**secundária**) | marfim velho: relíquias limpas, devocionais |
-| ferro | #3A3D42 | campainha, corrente, ferragens do livro, arame, ponteira, aro | ferro escuro e fosco: o bronze foi enterrado |
+| ferro | #8A8C90 | campainha, corrente, ferragens do livro, arame, ponteira, aro (metálico 1, rugosidade 0,65; o hex é o metal limpo, e a carepa e a ferrugem escuras vêm na textura) | ferro escuro e fosco: o bronze foi enterrado |
 | pele | #8C8580 | rosto, pescoço, mão esquerda | o que ainda está vivo, mas já sem cor |
 | necrose | #5B6C7E | mão e antebraço direitos | a mão que escreve está morrendo primeiro |
 | olhos | #B4FFE8 | globos oculares (**emissivo**, 16) | a luz dos mortos já mora dentro dele |
@@ -138,7 +138,12 @@ Saíram o marrom-claro, o sépia, o pergaminho e o bronze.
 
 Os escuros vão do mais fundo para o mais claro: `tinta_preta` < `habito` < `ferro`
 < `cinza_mortalha`. Assim a estola e o forro ficam mais pretos que o hábito, e a
-mozeta se destaca sobre ele. O `ferro` se separa do pano pelo brilho metálico. O
+mozeta se destaca sobre ele. O `ferro` se separa do pano pelo brilho metálico.
+Os dois pretos ficam no piso de albedo do guia de materiais (`tinta_preta` ~31 sRGB,
+`habito` ~43): mais fundo que isso a GI quebra e a lama e o lustro não aparecem. O
+`ferro` segue o modelo físico do guia: o hex é o metal limpo (~140 sRGB, metálico
+1), e o escuro vem da carepa de forja e da ferrugem não metálicas que cobrem a
+maior parte da peça (ver `materiais_notas` no `design.json`). O
 `osso` é o claro principal e leva o olho para o crânio, a estola e o rosário. O
 `espectral` é saturado e emissivo e aparece em pontos espalhados do alto (olhos e
 crânio) até o chão (almas). Isso cria um caminho de luz pelo corpo.
@@ -152,6 +157,8 @@ cobre outra superfície, a peça aponta para a variante `"<cor>__<superficie>"`
 | Material | Onde | O que conta |
 |---|---|---|
 | **Lã grossa** (`habito`) | hábito, mangas, saia, meias, capuz | Lã velha de dois anos de covas. Fica lustrosa nos cotovelos e no peito, desbota no capuz e nos ombros, tem furos de traça e uma barra puída com lama seca. Ele ainda se veste de monge, mas o hábito apodrece com ele. |
+| **Lã com lama** (`habito__barra`) | ~15 cm de baixo da saia, seguindo os dentes | A mesma lã, puída, com lama seca craquelada subindo da barra: os dois anos andando entre covas. Para a lama ler sem cor nova, a lã desce para 0,65–0,75 no detalhe e a lama fica no teto (1,0), com rugosidade 0,97. |
+| **Lã gasta** (`habito__gasto`) | hábito e mangas a até ~8 cm dos cotovelos | A mesma lã, achatada e lustrosa (rugosidade ~0,72): o copista que passou a vida com os cotovelos na mesa. |
 | **Lã feltrada** (`cinza_mortalha__la`) | mozeta | A capa do abade, mais fina e mais velha que o hábito, com pingos de cera de vela no peito: o ofício que ele preside sozinho. |
 | **Linho de mortalha** (`cinza_mortalha`) | panos dos pés | Sobras dos enterros, encardidas de terra. |
 | **Corda de cânhamo** (`cinza_mortalha__corda`) | cinto, cordão do crânio pequeno | Peluda e gasta, mais escura no nó: o cinto de couro foi trocado pelo que sobrou. |
@@ -159,9 +166,9 @@ cobre outra superfície, a peça aponta para a variante `"<cor>__<superficie>"`
 | **Couro preto** (`tinta_preta__couro`) | capa do livro, amarras do cajado, tira do tinteiro | Gasto até a madeira nos cantos do livro e polido onde a mão o abre: é o objeto mais manuseado dele. |
 | **Freixo queimado** (`tinta_preta__madeira`) | haste do cajado | Madeira escurecida a fogo, rachada no veio e mais clara onde a mão direita aperta. |
 | **Chifre** (`tinta_preta__chifre`) | tinteiro | Polido pelo uso, com escorridos de tinta seca na boca. |
-| **Ferro** (`ferro`) | campainha, corrente, ferragens, ponteira, aro | Escuro, fosco e com ferrugem fina. A **campainha** é ferro de enterro: crosta de terra das covas, polida só no lábio e no badalo, onde bate. O bronze foi para a terra com a igreja. A corrente tem a quebra áspera do elo arrancado da estante. |
+| **Ferro** (`ferro`) | campainha, corrente, ferragens, ponteira, aro | Escuro, fosco e com ferrugem fina. Fisicamente: metal (metálico 1, hex claro) só nas arestas, rebites e pontos polidos; o resto é carepa de forja preta e ferrugem, não metálicas (detalhe 0,30–0,40, rugosidade 0,80–0,90), cobrindo ~50% na corrente e nas ferragens e ~65% na campainha. A **campainha** é ferro de enterro: crosta de terra das covas, polida só no lábio e no badalo, onde bate. O bronze foi para a terra com a igreja. A corrente tem a quebra áspera do elo arrancado da estante. |
 | **Osso limpo** (`osso`) | crânio do abade, ossos da estola, rosário | Relíquias **limpas e devocionais**, sem terra nem carne, alisadas pelo toque. As contas do rosário brilham de tanto serem passadas. O crânio do abade é marfim velho, um pouco mais amarelo na calota. |
-| **Osso velho** (`osso`) | crânio pequeno do cinto | O único osso mais baço e com terra nas suturas: o peregrino sem nome, que nunca virou relíquia nem entrada no livro. |
+| **Osso velho** (`osso__velho`) | crânio pequeno do cinto | O único osso mais baço e com terra nas suturas: o peregrino sem nome, que nunca virou relíquia nem entrada no livro. |
 | **Pergaminho** (`osso__pergaminho`) | folhas do livro | Amarelado, ondulado pela umidade, escuro nas bordas tocadas pelos dedos. |
 | **Pena** (`osso__pena`) | pena | Barbas desgrenhadas e cálamo manchado de tinta. |
 | **Pele cinzenta** (`pele`) | corpo | Seca e opaca, com poros e rugas finas e **nenhum rosado**. É o que ainda está vivo, mas já sem sangue. |
@@ -303,6 +310,21 @@ valem igual na T-pose e na pose (Hips não gira); os da mão valem na pose.
 - letras legíveis ou símbolos de outras escritas.
 
 ## Histórico de correções
+- **2026-12-21 — Dúvidas do Artista de materiais após o render #16.**
+  - **Variantes registradas** em `superficies` e nas peças: `habito__barra` (saia,
+    `subpartes.barra`), `habito__gasto` (cotovelos do tronco e das duas mangas,
+    `subpartes`) e `osso__velho` (cor do `cranio_cinto`). Mesmo hex, nenhuma cor nova.
+  - **Ferro:** de metálico 0,6 com #3A3D42 para **metálico 1, #8A8C90 (~140 sRGB),
+    rugosidade 0,65**. O escuro passa para a textura: carepa de forja e ferrugem não
+    metálicas (detalhe 0,30–0,40, rugosidade 0,80–0,90) em ~50–65% da peça, com o metal
+    exposto nas arestas, no lábio e no badalo. O sino e as ferragens têm que continuar
+    escuros no preview.
+  - **Pretos no piso do guia:** `habito` #1C1D22 → **#2A2B32** (~43 sRGB) e
+    `tinta_preta` #0D0C10 → **#1F1E24** (~31 sRGB). Com albedo tão baixo, o especular de
+    4% domina o pixel, então o render clareia pouco e a leitura de "quase preto"
+    continua. O forro fica ~1,9× mais escuro que o hábito, e a ordem dos escuros não
+    muda. A silhueta é preta chapada (não muda), e o `espectral` emissivo continua
+    sendo a única luz forte sobre o pano.
 - **2026-12-21 — Pega do cajado após o render #12.** A haste continua com Ø 37/41 mm,
   assenta na palma (recua ~5 mm, de −4,2 mm para 0 a +1 mm) e passa a ser ancorada em
   RightHand, então os dedos não movem mais o cajado. Dedos em Z: indicador 30/40/30,

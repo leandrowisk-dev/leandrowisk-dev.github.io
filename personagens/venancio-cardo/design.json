@@ -48,11 +48,11 @@
     "teste_silhueta": "em preto chapado, de frente: (1) ponta do capuz; (2) ombros mais largos que o quadril, com bordas serrilhadas; (3) linha vertical do cajado terminando numa forma redonda de crânio acima da cabeça, com o sino pendurado; (4) barra do hábito serrilhada; (5) braço esquerdo saindo para o lado com dedos abertos em garra. Se só o cajado com crânio sobrar, ainda tem que dizer 'necromante'."
   },
   "paleta": {
-    "habito": "#1C1D22",
+    "habito": "#2A2B32",
     "cinza_mortalha": "#4E535A",
-    "tinta_preta": "#0D0C10",
+    "tinta_preta": "#1F1E24",
     "osso": "#CBBE9C",
-    "ferro": "#3A3D42",
+    "ferro": "#8A8C90",
     "pele": "#8C8580",
     "necrose": "#5B6C7E",
     "olhos": "#B4FFE8",
@@ -60,11 +60,11 @@
     "vermelho_rubrica": "#7A1C18"
   },
   "paleta_uso": {
-    "habito": "DOMINANTE (quase preto frio) — habito_tronco, habito_saia (barra em tiras), mangas, meias, capuz (lado de fora)",
+    "habito": "DOMINANTE (quase preto frio, ~43 sRGB: no piso do guia para lã) — habito_tronco (cotovelos em habito__gasto), habito_saia (barra em tiras; barra em habito__barra), mangas, meias, capuz (lado de fora)",
     "cinza_mortalha": "SECUNDÁRIA (cinza frio de mortalha) — mozeta esfarrapada, panos dos pés, cinto de corda, cordão do crânio pequeno, barba rala",
-    "tinta_preta": "SOMBRA — forro do capuz, estola (pano), capa do livro, haste e amarras do cajado, chifre e tira do tinteiro, pontas necrosadas da mão direita, manchas de tinta da mão esquerda",
-    "osso": "SECUNDÁRIA CLARA (marfim velho) — crânio do Abade no cajado, ossos da estola, rosário, crânio pequeno do cinto, folhas do livro, pena",
-    "ferro": "ferro escuro e fosco — campainha de finados (com argola e badalo), corrente de biblioteca, cantoneiras e fecho do livro, arame do crânio, ponteira do cajado, aro do tinteiro",
+    "tinta_preta": "SOMBRA (o preto mais fundo, ~31 sRGB: piso tolerado do guia) — forro do capuz, estola (pano), capa do livro, haste e amarras do cajado, chifre e tira do tinteiro, pontas necrosadas da mão direita, manchas de tinta da mão esquerda",
+    "osso": "SECUNDÁRIA CLARA (marfim velho) — crânio do Abade no cajado, ossos da estola, rosário, crânio pequeno do cinto (osso__velho), folhas do livro, pena",
+    "ferro": "albedo do METAL limpo (metálico 1, ~140 sRGB); a leitura escura vem da carepa de forja e da ferrugem na textura (não metal, detalhe 0,30–0,40) — campainha de finados (com argola e badalo), corrente de biblioteca, cantoneiras e fecho do livro, arame do crânio, ponteira do cajado, aro do tinteiro",
     "pele": "corpo (cinzento e apagado): rosto, pescoço, mão esquerda e o que ficar à mostra",
     "necrose": "mão e antebraço DIREITOS até o cotovelo (casca), cinza-azulado",
     "olhos": "globos oculares do corpo, EMISSIVOS (núcleo claro da luz espectral)",
@@ -85,8 +85,8 @@
       "rugosidade": 0.7
     },
     "ferro": {
-      "metalico": 0.6,
-      "rugosidade": 0.7
+      "metalico": 1.0,
+      "rugosidade": 0.65
     },
     "pele": {
       "rugosidade": 0.6
@@ -106,9 +106,12 @@
       "rugosidade": 0.6
     }
   },
+  "materiais_notas": "Decisões do Designer após o render #16 (dúvidas do materiais.md). (1) FERRO: modelo físico do guia (metálico 0 ou 1; metal com albedo claro). O hex #8A8C90 (~140 sRGB) é o metal limpo, com metálico 1 e rugosidade média 0,65. A leitura 'ferro escuro e fosco' sai da textura: ~55% da superfície coberta de CAREPA DE FORJA (óxido preto de ferreiro) e ferrugem fina, as duas NÃO METAL (ORM B = 0), detalhe de cor 0,30–0,40 (efetivo ~45–55 sRGB, acima do piso de 30) e rugosidade 0,80–0,90; o metal exposto (detalhe 0,85–1,0, rugosidade 0,45–0,55) fica nas arestas, nos rebites, no lábio do sino, no badalo e nos elos onde roçam. Na campainha a carepa + crosta de terra cobre ~65%; na corrente e nas cantoneiras ~50%. Esta cor é exceção ao piso de detalhe 0,75 dos tecidos. Nada de laranja (o detalhe é cinza): a ferrugem lê como grão escuro e fosco. Alvo no preview: o sino e as ferragens continuam lidos como escuros (mais escuros que a mozeta) e se separam do pano pelos pontos de brilho metálico nas bordas. No FBX, asse também o metálico (ou mantenha 1 constante: a cor assada escura já segura a leitura). (2) PRETOS NO PISO: habito #1C1D22 → #2A2B32 (~43 sRGB) e tinta_preta #0D0C10 → #1F1E24 (~31 sRGB). Em albedo tão baixo, o reflexo especular de 4% domina o pixel, então o render clareia pouco (estimativa ~+20–35% no hábito) e a leitura de 'quase preto' contra o fundo claro continua; a razão linear entre forro e hábito fica ~1,9× (antes ~2,7×), e o forro continua mais preto que o hábito. O que se ganha é faixa para a lama, o lustro e o desbotado aparecerem. Ordem dos escuros mantida: tinta_preta < habito < ferro (carepa, com brilho) < cinza_mortalha. (3) BARRA: para a lama ler sem cor nova, a variante habito__barra comprime a lã para detalhe 0,65–0,75 e deixa a lama no teto (1,0), com rugosidade 0,97 e o relevo craquelado.",
   "superficies": {
-    "notas": "Para o Artista de materiais. Cada peça diz a 'superficie' e o 'desgaste'. Quando a mesma cor cobre superfícies com textura diferente, a peça aponta para a variante '<cor>__<superficie>' (mesmo hex, outra textura). Nenhuma cor nova. A cor sem sufixo é a superfície-base listada aqui. Emissivos (olhos, espectral) ficam sem textura.",
+    "notas": "Para o Artista de materiais. Cada peça diz a 'superficie' e o 'desgaste'. Quando a mesma cor cobre superfícies com textura diferente, a peça aponta para a variante '<cor>__<superficie>' (mesmo hex, outra textura), na 'cor' ou em 'subpartes' (trecho da peça). Nenhuma cor nova. A cor sem sufixo é a superfície-base listada aqui. Emissivos (olhos, espectral) ficam sem textura.",
     "habito": "lã grossa de hábito (sarja cardada, fios irregulares) — hábito, mangas, saia, meias, capuz",
+    "habito__barra": "a mesma lã, puída, com lama seca craquelada subindo da barra — ~15 cm de baixo da saia, seguindo os dentes (lã no detalhe 0,65–0,75, lama no teto 1,0, rugosidade 0,97)",
+    "habito__gasto": "a mesma lã, lustrosa e achatada pelo uso (rugosidade ~0,72, normal mais fraca) — hábito e mangas a até ~8 cm dos cotovelos",
     "cinza_mortalha": "linho de mortalha (trama aberta, fios grossos) — panos dos pés",
     "cinza_mortalha__la": "lã feltrada e fina — mozeta do abade",
     "cinza_mortalha__corda": "corda de cânhamo torcida — cinto e cordão do crânio pequeno",
@@ -118,10 +121,11 @@
     "tinta_preta__madeira": "freixo escurecido a fogo (veio ao longo da haste) — haste do cajado",
     "tinta_preta__chifre": "chifre de boi polido, com estrias — tinteiro",
     "tinta_preta__pele": "pele com tinta entranhada — pontas dos dedos das duas mãos",
-    "osso": "osso limpo (poros finos, suturas, rachaduras de idade) — crânios, ossos da estola, rosário",
+    "osso": "osso limpo (poros finos, suturas, rachaduras de idade) — crânio do abade, ossos da estola, rosário",
+    "osso__velho": "osso velho e baço, com terra nas suturas, nas rachas e nas órbitas (detalhe médio ~0,85, rugosidade ~0,80) — crânio do peregrino no cinto",
     "osso__pergaminho": "pergaminho velho (pele de animal raspada) — folhas do livro",
     "osso__pena": "pena de ganso (cálamo liso e barbas finas) — pena",
-    "ferro": "ferro forjado ou fundido, fosco, com ferrugem fina — campainha, corrente, ferragens, ponteira, aro, arame",
+    "ferro": "ferro forjado ou fundido: metal (metálico 1) só nas arestas e pontos polidos; o resto coberto de carepa de forja preta e ferrugem fina, não metal e escuras (ver materiais_notas) — campainha, corrente, ferragens, ponteira, aro, arame",
     "pele": "pele humana cinzenta (poros, rugas finas) — corpo",
     "necrose": "pele morta, seca e lisa, sem poros vivos — mão e antebraço direitos",
     "vermelho_rubrica": "seda — fita do livro",
@@ -189,8 +193,11 @@
       "tecnica": "casca",
       "setor": "modelador",
       "cor": "habito",
+      "subpartes": {
+        "cotovelos": "habito__gasto"
+      },
       "superficie": "lã grossa",
-      "desgaste": "lã gasta e lustrosa nos cotovelos e no peito, desbotada nos ombros, furos de traça",
+      "desgaste": "lã gasta e lustrosa nos cotovelos (habito__gasto, até ~8 cm da junta) e no peito, desbotada nos ombros, furos de traça",
       "obrigatoria": true,
       "regiao": "OSSOS_TRONCO + mixamorig:LeftArm, LeftForeArm, RightArm (+ base do pescoço): do quadril (z≈0,90) à base do pescoço; braço esquerdo até o punho; braço DIREITO só até o cotovelo",
       "notas": "afastamento ~1,5 cm, espessura ~4 mm, ocultar=True. O antebraço direito NÃO entra (fica com a casca de necrose)"
@@ -200,8 +207,11 @@
       "tecnica": "vestir",
       "setor": "modelador",
       "cor": "habito",
+      "subpartes": {
+        "cotovelo": "habito__gasto"
+      },
       "superficie": "lã grossa",
-      "desgaste": "farrapos com fios soltos; boca da manga manchada de tinta",
+      "desgaste": "farrapos com fios soltos; boca da manga manchada de tinta; lustrosa perto do cotovelo (habito__gasto)",
       "obrigatoria": true,
       "forma": "cone truncado aberto do meio do antebraço até o punho (boca raio ~0,10 m), com a borda de baixo em 6–8 tiras irregulares pendendo 5–14 cm abaixo do antebraço",
       "notas": "a mão esquerda viva sai do escuro. As tiras pendem para o lado da palma (baixo em T-pose). Pesos do antebraço; suavize. Sem tampa"
@@ -211,8 +221,11 @@
       "tecnica": "vestir",
       "setor": "modelador",
       "cor": "habito",
+      "subpartes": {
+        "cotovelo": "habito__gasto"
+      },
       "superficie": "lã grossa",
-      "desgaste": "borda rasgada e desfiada, sem bainha",
+      "desgaste": "borda rasgada e desfiada, sem bainha; lustrosa perto do cotovelo (habito__gasto)",
       "obrigatoria": true,
       "forma": "manga curta RASGADA: termina 3–5 cm acima do cotovelo direito, boca larga (raio ~0,09) com 5–6 farrapos de 4–10 cm pendendo sobre o cotovelo",
       "notas": "mostra o antebraço necrosado inteiro. Pesos de RightArm; os farrapos não podem cobrir as veias acesas"
@@ -222,8 +235,11 @@
       "tecnica": "vestir",
       "setor": "modelador",
       "cor": "habito",
+      "subpartes": {
+        "barra": "habito__barra"
+      },
       "superficie": "lã grossa",
-      "desgaste": "barra puída e com lama seca até ~15 cm de altura, terra nos joelhos, tiras desfiadas",
+      "desgaste": "barra puída e com lama seca até ~15 cm acima dos dentes (habito__barra), terra nos joelhos, tiras desfiadas",
       "obrigatoria": true,
       "forma": "cone truncado aberto do quadril (z≈0,92, raio ~0,19) até a barra (raio ~0,32), com a borda de baixo recortada em 14–18 TIRAS irregulares (dentes de 6–16 cm de altura, pontas entre z≈0,04 e z≈0,14, nenhuma abaixo de z=0,03), 2–3 rasgos verticais curtos (8–15 cm) subindo da barra",
       "notas": "PRECISA DEIXAR AS PERNAS ANDAREM: começa no quadril e abre para baixo. Os rasgos ficam nas laterais e atrás (onde a perna empurra). Suavize os pesos (vertex_group_smooth, 5–10 repetições); anel de cima ~100% Hips. Topo sobrepõe habito_tronco ~5 cm (sob o cinto). Folga de 2 cm no quadril esquerdo para o livro"
@@ -322,11 +338,11 @@
       "tecnica": "prender",
       "osso": "mixamorig:Hips",
       "setor": "props",
-      "cor": "osso",
+      "cor": "osso__velho",
       "subpartes": {
         "cordao": "cinza_mortalha__corda"
       },
-      "superficie": "osso",
+      "superficie": "osso velho",
       "desgaste": "osso mais velho e baço que as relíquias dos irmãos, com terra nas suturas; cordão encardido",
       "obrigatoria": true,
       "forma": "crânio pequeno (~0,12 alt × 0,085 larg × 0,11 prof: calota + face + órbitas fundas, sem mandíbula) preso por um ARREIO de cordão (volta na testa + arco sobre a calota, sem furo no osso) e pendurado por um cordão de ~15,5 cm (Ø ~6,6 mm) que sai do nó no cinto em ~(-0,210, -0,050, 0,994) e cai ~12° da vertical (desvio ~3,4 cm) até o crânio, encostado na lateral do quadril direito: centro em ~(-0,293, -0,055, 0,82), ~5 mm da saia; face meio de lado, virada para fora e ~45° para a frente (rotação do prop ~-86° em Z)",
@@ -595,7 +611,7 @@
       "setor": "props",
       "cor": "ferro",
       "superficie": "ferro fundido",
-      "desgaste": "ferro escuro com crosta de terra das covas e ferrugem na argola; polido só no lábio e no badalo, onde bate",
+      "desgaste": "ferro escurecido: carepa de forja e crosta de terra das covas (~65%, não metal) e ferrugem na argola; metal exposto só no lábio e no badalo, onde bate",
       "obrigatoria": true,
       "forma": "sino de mão de ferro fosco (cone truncado com ombro arredondado: Ø ~6,2 cm no ombro, ~9,3 cm na boca, ~9,25 cm de altura, lábio grosso) com asa no topo e badalo esférico (Ø ~1,9 cm), pendurado por 2 elos (~2,9 cm) de uma argola de arame presa sob o queixo do crânio, ~2,5 cm à frente dele; 14,7 cm da argola à boca. Na pose: argola em ~(-0,467, -0,311, 1,79) e boca do sino em z≈1,64 m",
       "notas": "a campainha de finados, de FERRO escuro (o bronze foi enterrado com a igreja). Pende na vertical, por fora do contorno do capuz, a ~1,2 cm da haste. A boca fica em ~1,64 m (antes ~1,70): subir pediria 1 elo a menos (sino colado no queixo) ou um sino menor que o de referência (V&A, Ø ~9,4 cm); o sino continua inteiro acima do ombro e fora do capuz. Malha própria, para a cadeia campainha_01..02"
