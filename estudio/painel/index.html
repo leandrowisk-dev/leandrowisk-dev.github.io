@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do estúdio</title>
+<meta name="claude:search" content="Painel do Estúdio de Personagens: mostra em que setor cada personagem está (Diretor, Roteirista, Designer, Modelador, Revisor, Aprovação), o log de trabalho, a paleta de cores, a evolução da modelagem e o modelo 3D giratório. Parece um quadro de produção de um estúdio de animação, com faixa azul-cobalto e marcadores amarelos para o que está em andamento.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1320);--ink:light-dark(#12141c,#eef0f7);--mute:light-dark(#5b6070,#a3a9bb);
+  --line:light-dark(#e3e5ec,#262c40);--panel:light-dark(#f4f5f9,#161b2c);
+  --cobalt:#1d3fbf;--cobalt-ink:light-dark(#1d3fbf,#8aa2ff);--yellow:#ffd400;--red:#d8321f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--cobalt);color:#fff}
+header h1{font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
+header p{margin:0;font-size:17px;opacity:.92}
+header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:#12141c;font-weight:600;border-radius:999px;padding:4px 12px;margin-top:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
+section.p{border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
+.stage canvas,.stage img{display:block;width:100%;height:100%;object-fit:contain}
+.stage .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.stage .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
+.views{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--cobalt-ink);outline-offset:2px}
+h2{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px}
+h3{font-size:18px;margin:28px 0 10px}
+.concept{color:var(--mute);margin:0 0 18px;max-width:62ch}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mute);margin-top:3px}
+.s-concluido .dot,.s-aprovado .dot{background:var(--cobalt-ink);border-color:var(--cobalt-ink)}
+.s-em_andamento .dot{background:var(--yellow);border-color:#b39500;box-shadow:0 0 0 0 rgba(255,212,0,.7);animation:pulse 1.6s infinite}
+.s-correcao .dot{background:var(--red);border-color:var(--red)}
+.s-pendente{color:var(--mute)}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,212,0,0)}100%{box-shadow:0 0 0 0 rgba(255,212,0,0)}}
+@media(prefers-reduced-motion:reduce){.s-em_andamento .dot{animation:none}}
+.step-name{font-weight:600}
+.step-note{font-size:14px;color:var(--mute)}
+.step-state{font-size:13px;white-space:nowrap;text-align:right}
+.s-em_andamento .step-state{font-weight:600}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;font-size:13px}
+.sw i{width:26px;height:26px;border-radius:6px;display:block;border:1px solid rgba(0,0,0,.12)}
+.sw b{font-weight:600}
+.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nums div{border-top:3px solid var(--ink);padding-top:6px}
+.nums b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.1}
+.nums span{font-size:13px;color:var(--mute)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-top:14px}
+.strip figure{flex:none;width:150px;margin:0;scroll-snap-align:start}
+.strip img{width:150px;height:150px;object-fit:cover;border-radius:10px;background:var(--panel);display:block}
+.strip figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.note{font-size:14px;color:var(--mute)}
+ul.log{list-style:none;margin:0;padding:0;font-size:15px}
+ul.log li{padding:8px 0;border-top:1px solid var(--line)}
+.files{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.files span{border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.files .no{color:var(--mute);border-style:dashed}
+.verdict{display:inline-block;font-weight:600;border-radius:8px;padding:4px 10px;background:var(--panel)}
+.verdict.ok{background:var(--cobalt);color:#fff}.verdict.fix{background:var(--red);color:#fff}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Estúdio de personagens</h1>
+    <p id="sum">Carregando o andamento…</p>
+    <div id="now"></div>
+    <nav id="nav" aria-label="Personagens"></nav>
+  </div>
+</header>
+<main id="main"></main>
+<footer class="band"><div class="wrap">
+  Esta página é uma foto do repositório, republicada pelo Diretor a cada etapa. Para regerar: <code>python3 estudio/painel.py</code>.
+  Gire o modelo 3D arrastando; aproxime com pinça ou roda do mouse.
+</div></footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROT = {pendente:'Na fila', em_andamento:'Trabalhando agora', concluido:'Entregue', correcao:'Corrigindo', aprovado:'Aprovado'};
+const hora = iso => { if(!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
+
+function step(e){
+  const quando = e.estado === 'em_andamento' ? (e.inicio ? 'desde ' + hora(e.inicio) : '') : hora(e.fim || e.inicio);
+  return `<li class="s-${esc(e.estado)}"><span class="dot" aria-hidden="true"></span>
+    <div><div class="step-name">${esc(e.nome)} <span class="note">· ${esc(e.entrega)}</span></div>${e.nota ? `<div class="step-note">${esc(e.nota)}</div>` : ''}</div>
+    <div class="step-state">${esc(ROT[e.estado] || e.estado)}<div class="note">${esc(quando)}</div></div></li>`;
+}
+
+function card(p){
+  const m = p.modelo;
+  const views = [m && ['3d','3D'], p.preview && ['preview','Render'], p.silhueta && ['silhueta','Silhueta']].filter(Boolean);
+  const nums = m ? [[ (p.altura_m ?? '—') + ' m','altura do design'],[m.triangulos.toLocaleString('pt-BR'),'triângulos'],[m.malhas,'peças'],[m.kb + ' KB','arquivo .glb']] : [];
+  const rev = p.revisao;
+  return `<section class="p band" id="${esc(p.slug)}"><div class="wrap">
+   <div class="top">
+     <div>
+       <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(m?.glb || '')}" data-preview="${esc(p.preview || '')}" data-silhueta="${esc(p.silhueta || '')}">
+         ${views.length ? '' : `<div class="empty"><div><b>Ainda sem modelo 3D</b><br>O Modelador entra depois do Designer.</div></div>`}
+       </div>
+       ${views.length ? `<div class="views" role="group" aria-label="Vista">${views.map(([k,l],i)=>`<button type="button" id="v-${esc(p.slug)}-${k}" data-v="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>` : ''}
+     </div>
+     <div>
+       <h2>${esc(p.nome)}</h2>
+       <p class="concept">${esc(p.conceito)}</p>
+       <ol class="steps">${p.etapas.map(step).join('')}</ol>
+       ${p.paleta.length ? `<h3>Paleta</h3><div class="pal">${p.paleta.map(c=>`<span class="sw" title="${esc(c.uso)}"><i style="background:${esc(c.hex)}"></i><span><b>${esc(c.chave.replace(/_/g,' '))}</b> ${esc(c.hex)}</span></span>`).join('')}</div>` : ''}
+     </div>
+   </div>
+   <div class="lower">
+     <div>
+       <h3>Modelagem</h3>
+       ${m ? `<div class="nums">${nums.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : '<p class="note">Nenhum .glb gerado ainda.</p>'}
+       ${p.iteracoes.length ? `<div class="strip" aria-label="Iterações da modelagem">${p.iteracoes.map(it=>`<figure><img loading="lazy" src="${esc(it.img)}" alt="Iteração ${esc(it.n)}"><figcaption>#${esc(it.n)} · ${esc(hora(it.quando))}<br>${esc(Number(it.triangulos).toLocaleString('pt-BR'))} tri</figcaption></figure>`).join('')}</div><p class="note">Cada render que o Modelador gerou, da primeira tentativa à atual.</p>` : (m ? '<p class="note">Iterações não registradas para este personagem.</p>' : '')}
+       ${p.silhueta_desc ? `<p class="note">Elemento marcante da silhueta: ${esc(p.silhueta_desc)}</p>` : ''}
+       <h3>Revisão</h3>
+       ${rev ? `<p><span class="verdict ${/APROVADO/.test(rev.texto)?'ok':'fix'}">Rodada ${esc(rev.rodada)}: ${esc(rev.texto)}</span></p>${Object.keys(rev.correcoes_por_setor).length ? `<p class="note">Correções pedidas: ${Object.entries(rev.correcoes_por_setor).map(([s,n])=>esc(s)+' ('+n+')').join(', ')}</p>` : ''}` : '<p class="note">O Revisor ainda não avaliou este personagem.</p>'}
+       <h3>Arquivos</h3>
+       <div class="files">${p.arquivos.map(a=>`<span class="${a.ok?'':'no'}">${a.ok?'✓':'…'} ${esc(a.nome)}</span>`).join('')}</div>
+     </div>
+     <div>
+       <h3>Log do Diretor</h3>
+       <ul class="log">${p.log.map(l=>`<li>${esc(l)}</li>`).join('') || '<li class="note">Sem registros.</li>'}</ul>
+     </div>
+   </div>
+  </div></section>`;
+}
+
+async function boot(){
+  let d;
+  try { d = await (await fetch('dados.json', {cache:'no-store'})).json(); }
+  catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar dados.json.'; return; }
+  const ps = d.personagens;
+  const ativos = ps.flatMap(p => p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => `${e.nome} em ${p.nome}`));
+  document.getElementById('sum').textContent = `${ps.length} personagem${ps.length===1?'':'s'} · atualizado em ${hora(d.gerado)}`;
+  document.getElementById('now').innerHTML = ativos.length ? `<span class="now">Trabalhando agora: ${ativos.map(esc).join(' · ')}</span>` : `<span class="now">Nenhum setor trabalhando agora</span>`;
+  document.getElementById('nav').innerHTML = ps.map(p=>`<a href="#${esc(p.slug)}">${esc(p.nome)}</a>`).join('');
+  document.getElementById('main').innerHTML = ps.map(card).join('');
+  for (const st of document.querySelectorAll('.stage')) {
+    const grp = st.parentElement.querySelector('.views');
+    if (!grp) continue;
+    const show = v => {
+      for (const b of grp.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v);
+      st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
+      if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; } else st.insertAdjacentHTML('afterbegin', `<img alt="${v==='preview'?'Render colorido':'Silhueta'}" src="${esc(st.dataset[v])}">`);
+    };
+    grp.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+    st.show = show;
+    show(grp.querySelector('button').dataset.v);
+  }
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+}
+window.estudioBoot = boot;
+boot();
+}
+</script>
+<script type="module">
+let THREE, GLTFLoader, OrbitControls;
+try {
+  THREE = await import('three');
+  ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+} catch (e) { THREE = null; }
+
+async function mount(st){
+  if (!THREE) { st.show?.('preview'); return; }
+  const canvas = document.createElement('canvas');
+  st.prepend(canvas);
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Carregando modelo…'; st.append(hint);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-3, 2, -3); scene.add(rim);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+  const ctl = new OrbitControls(cam, canvas);
+  ctl.enableDamping = true;
+  let raf = 0;
+  const draw = () => { raf = 0; const ch = ctl.update(); renderer.render(scene, cam); if (ch) req(); };
+  const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  ctl.addEventListener('change', req);
+  const size = () => { const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); req(); };
+  const ro = new ResizeObserver(size); ro.observe(st);
+  try {
+    const j = await (await fetch(st.dataset.glb)).json();
+    const buf = Uint8Array.from(atob(j.dados), c => c.charCodeAt(0)).buffer;
+    const gltf = await new GLTFLoader().parseAsync(buf, '');
+    scene.add(gltf.scene);
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * 1.25;
+    cam.position.set(c.x + dist * 0.45, c.y + s.y * 0.1, c.z + dist * 0.9);
+    ctl.target.copy(c); ctl.minDistance = dist * 0.25; ctl.maxDistance = dist * 3;
+    hint.textContent = 'Arraste para girar';
+    size(); req();
+  } catch (e) {
+    hint.textContent = 'Não foi possível abrir o .glb — veja o render.';
+  }
+}
+window.estudio3d = mount;
+for (const st of document.querySelectorAll('.stage[data-want3d]')) {
+  delete st.dataset.want3d;
+  if (st.parentElement.querySelector('[data-v="3d"][aria-pressed="true"]')) mount(st);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+# Estúdio de Personagens (Claude Code)
+
+Um estúdio de criação de personagens feito de agentes do Claude Code. Funciona
+**inteiro na nuvem**, em sessões do Claude Code na web (claude.ai/code) ou no app
+do celular/desktop: você não precisa instalar nada no seu computador.
+
+> A raiz deste repositório também serve o site do GitHub Pages (`index.html`,
+> `en.html`, `app-ads.txt`). O estúdio não mexe nesses arquivos.
+
+## Setores
+
+| Setor | Agente | O que faz | Entrega |
+|---|---|---|---|
+| Diretor | [`diretor`](.claude/agents/diretor.md) | Recebe o pedido, escreve o briefing, distribui as tarefas, coordena as correções e aprova | `pedido.md`, `ficha.md` |
+| Roteirista | [`roteirista`](.claude/agents/roteirista.md) | História, personalidade, motivações, voz e âncoras visuais | `roteiro.md` |
+| Designer | [`designer`](.claude/agents/designer.md) | Aparência, roupas, paleta e silhueta, além dos prompts de imagem | `design.md`, `design.json`, `prompts-imagem.md` |
+| Modelador | [`modelador`](.claude/agents/modelador.md) | Modelo 3D simples feito por um script Python do Blender, exportado em `.glb` | `modelo.py`, `<slug>.glb`, `preview.png`, `silhueta.png`, `modelo.md` |
+| Revisor | [`revisor`](.claude/agents/revisor.md) | Confere a coerência entre os setores e pede correções a quem for responsável | `revisao.md` |
+
+O fluxo é este:
+
+```
+pedido → Diretor → Roteirista → Designer → Modelador → Revisor ─┬─ APROVADO → Diretor aprova → ficha.md + commit
+                                    ▲                           │
+                                    └──── correções (até 3 rodadas) ┘
+```
+
+## Como pedir um novo personagem
+
+1. Abra uma sessão do Claude Code na nuvem com este repositório: em
+   [claude.ai/code](https://claude.ai/code) ou no app, escolha o repositório
+   `leandrowisk-dev.github.io`.
+2. Use o comando do estúdio e descreva o que você quer:
+
+   ```
+   /novo-personagem um ferreiro anão rabugento, mas de bom coração, para um jogo infantil de fantasia
+   ```
+
+   Também funciona sem o comando, em linguagem natural ("Crie um personagem: …"),
+   porque o `CLAUDE.md` manda a sessão seguir o processo do estúdio.
+3. A sessão assume o papel de Diretor e aciona cada setor em sequência. No fim,
+   ela faz commit e push no branch da sessão e responde com um resumo. Para levar
+   o personagem para o branch principal, peça "abra um pull request" ou faça o
+   merge pelo GitHub.
+
+**Dicas para um bom pedido:** diga o papel do personagem (herói, vilão, mascote…),
+o tipo de obra (jogo, livro, animação), o público, o tom e qualquer detalhe que seja
+obrigatório. O que você não disser, o Diretor decide e registra em
+`pedido.md → Premissas assumidas`.
+
+**Para alterar um personagem existente:**
+
+```
+/novo-personagem alterar janaina-lume: troque a capa amarela por uma laranja e dê a ela um chapéu de palha
+```
+
+Nesse caso, o Diretor aciona só os setores afetados e o Revisor no final.
+
+**Para chamar um setor isolado** (sem passar pelo fluxo completo), peça direto:
+"use o agente revisor em personagens/janaina-lume" ou "peça ao modelador para
+deixar a cabeça da Janaína 10% maior".
+
+## Acompanhar o trabalho: painel do estúdio
+
+O Diretor mantém uma página privada no Claude, o **Painel do estúdio**, e a atualiza
+a cada etapa. Para cada personagem, o painel mostra:
+
+- em que setor ele está agora e o que cada setor já entregou;
+- o log do Diretor e o veredito do Revisor;
+- a paleta de cores;
+- os números do modelo e a sequência de renders que o Modelador gerou enquanto
+  iterava;
+- o **modelo 3D**, que você gira com o dedo ou o mouse.
+
+A página aparece na sua lista de artifacts do Claude. O slug dela fica em
+`estudio/painel/ARTIFACT`. Ela é gerada por:
+
+```bash
+python3 estudio/status.py <slug> <setor> <estado> "nota"   # o Diretor marca o andamento
+python3 estudio/painel.py                                  # gera estudio/painel/dist/
+```
+
+Também dá para abrir o painel no navegador local com
+`python3 -m http.server -d estudio/painel/dist`.
+
+## O que cada personagem recebe
+
+```
+personagens/<slug>/
+├── ficha.md            ← comece por aqui (resumo, paleta, links)
+├── pedido.md           ← pedido original, briefing, premissas, log das rodadas
+├── roteiro.md          ← história, personalidade, motivações, voz
+├── design.md           ← visual explicado
+├── design.json         ← especificação técnica (altura, paleta, peças)
+├── prompts-imagem.md   ← prompts para Midjourney/DALL·E/Stable Diffusion/Flux
+├── modelo.py           ← script do Blender que gera o modelo
+├── <slug>.glb          ← modelo 3D
+├── preview.png         ← render colorido 3/4
+├── silhueta.png        ← silhueta preta, de frente
+├── modelo.md           ← notas do modelador
+├── revisao.md          ← checklist e veredito de cada rodada
+└── status.json         ← andamento por setor (lido pelo painel)
+```
+
+O catálogo fica em [`personagens/README.md`](personagens/README.md).
+
+Para ver o `.glb`, abra o arquivo no GitHub e baixe, ou arraste-o para um
+visualizador online de glTF (por exemplo, o *glTF Viewer* de donmccurdy ou o
+*3D Viewer* do Windows). Ele também abre direto no Blender, no Godot, no Unity
+(com o plugin glTFast) e em páginas web com `<model-viewer>`.
+
+## Blender na nuvem
+
+O ambiente de nuvem **consegue** rodar o Blender. Usamos o **Blender oficial como
+módulo Python** ([`bpy` no PyPI](https://pypi.org/project/bpy/), versão 5.3.1), sem
+interface gráfica:
+
+- `bash estudio/setup.sh` instala o `bpy` quando ele ainda não está instalado. O
+  download tem uns 430 MB e leva cerca de 1 minuto. O Modelador e o Revisor rodam
+  esse script sozinhos, já que cada sessão na nuvem começa num contêiner novo.
+- A exportação `.glb` usa o exportador glTF nativo do Blender.
+- Os renders usam **Cycles em CPU**. Eevee e Workbench precisam de GPU/EGL, que o
+  contêiner não tem.
+- O instalador completo do Blender (download.blender.org) é bloqueado pela rede do
+  ambiente, mas o `bpy` do PyPI traz o mesmo motor e basta para tudo o que o estúdio
+  faz.
+
+Ferramentas compartilhadas em [`estudio/`](estudio/):
+
+| Arquivo | Uso |
+|---|---|
+| `setup.sh` | Instala o Blender (`bpy`) se faltar |
+| `blender_lib.py` | Primitivas, materiais por paleta, exportação `.glb` e renders de conferência |
+| `inspecionar_glb.py` | Confere o `.glb` contra o `design.json` (paleta = materiais, altura, triângulos) |
+| `status.py` | Registra o andamento de cada setor (`personagens/<slug>/status.json`) |
+| `painel.py` + `painel/index.html` | Gera o painel de acompanhamento |
+
+Comandos úteis em qualquer sessão:
+
+```bash
+bash estudio/setup.sh
+python3 personagens/janaina-lume/modelo.py                 # regera .glb e renders
+python3 estudio/inspecionar_glb.py personagens/janaina-lume   # confere coerência técnica
+```
+
+## Personagem de exemplo
+
+[**Janaína Lume**](personagens/janaina-lume/ficha.md) é uma guardiã de farol de 16
+anos numa ilha do litoral nordestino, que conversa com as gaivotas. Ela foi criada
+passando por todos os setores, e o histórico completo está em `pedido.md` e
+`revisao.md`.
