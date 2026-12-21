@@ -246,11 +246,14 @@ cascas das mãos e as veias. Os passos 6 e 7 abaixo valem para quem modelar os p
 5. **Pose:** veja `pose_notas` (Head -34, LeftArm [32,0,18], RightArm [-10,50,75],
    RightForeArm [100,0,0], RightHand [0,28,0]). Se a saia rasgar com o passo, zere
    as pernas.
-6. **Pega do cajado:** dedos da direita em Z, falanges 1/2/3: indicador 35/45/30,
-   médio 37/47/30, anelar 39/49/30, mínimo 40/50/30; polegar no descanso. Confira no
-   close da mão de dois ângulos (-30° e +30°): nenhum dedo dentro da haste (Ø 37 mm)
-   e vão ≤ 2–3 mm. Ajuste de até ±5° por falange é livre (registre no `modelo.md`);
-   a ordem está em `pose_notas`.
+6. **Pega do cajado:** haste de Ø 37 mm assentada na palma: ~5 mm mais longe da palma
+   que no #12 e ancorada no osso RightHand, não no dedo médio. Dedos da direita em Z,
+   falanges 1/2/3: indicador 30/40/30, médio 32/45/32, anelar 34/44/25 e mínimo
+   20/25/30. Polegar `RightHandThumb1 [-20,0,0]`: ele envolve a haste pela frente, por
+   cima do indicador. Tolerância: nenhum vértice mais de 1 mm dentro da madeira e vão
+   ≤ 3 mm nas polpas e na palma. Ajuste livre de ±5° por falange (±10° no polegar),
+   registrado no `modelo.md`. Se nem assim fechar, afine só a pega para Ø 34 mm. A
+   ordem está em `pose_notas`.
 
 **Posições finais dos props (render #11, medidas no `props.md`):** os presos em Hips
 valem igual na T-pose e na pose (Hips não gira); os da mão valem na pose.
@@ -261,7 +264,7 @@ valem igual na T-pose e na pose (Hips não gira); os da mão valem na pose.
 | Corrente | cinto (0,148, -0,151, 0,986) → argola do livro (0,309, -0,104, 0,941) | mais baixo em z = 0,888 |
 | Tinteiro (boca) | (-0,195, -0,138, 0,962), ~-62° no anel | tira dobra no cinto em (-0,161, -0,120, 1,012) |
 | Crânio do peregrino | centro (-0,293, -0,055, 0,82); nó (-0,210, -0,050, 0,994) | cordão 15,5 cm a 12°; face 45° para a frente |
-| Cajado (pega) | (-0,458, -0,225, 1,156) na pose | eixo a 1,3° da vertical; topo do crânio em 2,015 |
+| Cajado (pega) | (-0,458, -0,225, 1,156) na pose, recuada ~5 mm da palma (item 6) | eixo a 1,3° da vertical; topo do crânio em 2,015 |
 | Campainha | argola (-0,467, -0,311, 1,79); boca em z ≈ 1,64 | 1,2 cm da haste |
 | Alma do chamado | (0,602, -0,535, 1,066) na pose | 27 cm sob a palma, 3,4 cm do fio do rosário |
 
@@ -300,6 +303,12 @@ valem igual na T-pose e na pose (Hips não gira); os da mão valem na pose.
 - letras legíveis ou símbolos de outras escritas.
 
 ## Histórico de correções
+- **2026-12-21 — Pega do cajado após o render #12.** A haste continua com Ø 37/41 mm,
+  assenta na palma (recua ~5 mm, de −4,2 mm para 0 a +1 mm) e passa a ser ancorada em
+  RightHand, então os dedos não movem mais o cajado. Dedos em Z: indicador 30/40/30,
+  médio 32/45/32, anelar 34/44/25 e mínimo 20/25/30. O polegar entra no design:
+  `RightHandThumb1 [-20,0,0]`, por cima do indicador. Tolerância: no máximo 1 mm
+  dentro da madeira e vão de até 3 mm. Se não fechar, a pega afina para Ø 34 mm.
 - **2026-12-21 — Design alinhado ao modelo entregue (Modelador rodada 3, Props
   render #11).** As coordenadas antigas caíam dentro do corpo ou da saia; valem as
   medidas do `props.md`.

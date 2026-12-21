@@ -14,8 +14,9 @@
     },
     "designer": {
       "inicio": "2026-12-21T19:55:04+00:00",
-      "estado": "correcao",
-      "nota": "Pega do cajado: mínimo, polegar e palma"
+      "estado": "concluido",
+      "nota": "Pega do cajado decidida (haste ancorada na mão, 5 dedos)",
+      "fim": "2026-12-21T21:25:44+00:00"
     },
     "modelador": {
       "inicio": "2026-12-21T20:57:14+00:00",
@@ -29,12 +30,11 @@
       "nota": "Rodada 3 pediu ajustes (feitos); rodada 4 depois do Animador"
     },
     "props": {
-      "inicio": "2026-12-21T20:17:12+00:00",
-      "estado": "concluido",
-      "nota": "props.py com 8 props, 13,8 mil triângulos (render #11)",
-      "fim": "2026-12-21T20:53:40+00:00"
+      "inicio": "2026-12-21T21:25:44+00:00",
+      "estado": "em_andamento",
+      "nota": "Pega do cajado: ancorar na mão e encaixar os dedos"
     }
   },
-  "atualizado": "2026-12-21T21:23:11+00:00",
+  "atualizado": "2026-12-21T21:25:44+00:00",
   "rodada": 8
 }
