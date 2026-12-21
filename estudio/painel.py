@@ -32,7 +32,9 @@ SETORES = [
     ("diretor", "Diretor", "Briefing"),
     ("roteirista", "Roteirista", "História"),
     ("designer", "Designer", "Visual"),
+    ("props", "Props e armas", "Objetos e armas"),
     ("modelador", "Modelador", "Modelo 3D"),
+    ("materiais", "Materiais", "Texturas"),
     ("revisor", "Revisor", "Coerência"),
     ("aprovacao", "Aprovação", "Ficha final"),
 ]
@@ -107,6 +109,8 @@ def _estado_inferido(pasta: pathlib.Path, slug: str) -> dict:
         "designer": "concluido" if tem("design.md", "design.json", "prompts-imagem.md") else "pendente",
         "modelador": ("concluido" if tem(f"{slug}.glb", "modelo.md")
                       else "em_andamento" if tem("modelo.py") else "pendente"),
+        "props": "concluido" if tem("props.md") else "pendente",
+        "materiais": "concluido" if tem("materiais.md") else "pendente",
         "revisor": "pendente",
         "aprovacao": "aprovado" if tem("ficha.md") else "pendente",
     }

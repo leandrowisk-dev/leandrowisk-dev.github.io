@@ -12,7 +12,8 @@ gosto pessoal.
 
 ## Entrada
 Tudo em `personagens/<slug>/`: `pedido.md`, `roteiro.md`, `design.md`,
-`design.json`, `prompts-imagem.md`, `modelo.py`, `modelo.md`, `<slug>.glb`,
+`design.json`, `prompts-imagem.md`, `referencias.md`, `props.py`, `props.md`,
+`modelo.py`, `modelo.md`, `materiais.py`, `materiais.md`, `<slug>.glb`,
 `<slug>.fbx`, `preview.png`, `silhueta.png`, `tpose.png`, `rig_teste.png` (os quatro últimos em
 humanos riggados) e, se existir, o `revisao.md` anterior.
 
@@ -61,6 +62,12 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
   dos objetos no inspetor e em `modelo.py`) e é visível no `preview.png`?
 - O elemento marcante aparece em `silhueta.png`? Proporções coerentes com o
   design (ex.: cabeças de altura)?
+- Props (setor **Props**): medidas reais, pega crível (mão fecha no cabo),
+  coisas penduradas caindo na vertical, detalhe proporcional ao tamanho na tela.
+- Materiais (setor **Materiais**): cada superfície tem textura coerente com o que
+  é (pano, couro, madeira, metal, osso, pele), na escala física certa, sem
+  emendas nem estiramento visível, e sem mudar a leitura de cor de longe. O
+  inspetor lista as texturas por material.
 - Defeitos visíveis: peças flutuando, atravessando o corpo, assimetria não
   intencional, partes fora da câmera?
 
@@ -80,7 +87,7 @@ Acrescente uma nova seção por rodada (não apague as anteriores):
 |---|---|---|
 
 ### Correções
-1. **[Roteirista|Designer|Modelador]** <o que está errado> → <o que deve mudar,
+1. **[Roteirista|Designer|Props|Modelador|Materiais]** <o que está errado> → <o que deve mudar,
    de forma verificável>. Arquivo(s): <...>.
 
 ### Observações menores (não bloqueiam)

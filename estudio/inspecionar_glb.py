@@ -11,7 +11,9 @@ Confere:
 - o .glb existe e abre no Blender;
 - cada cor da paleta do design.json existe como material de mesmo nome e com a
   mesma cor (tolerância pequena por arredondamento);
-- não há materiais "soltos" fora da paleta;
+- não há materiais "soltos" fora da paleta (variantes "<cor>__<superfície>",
+  como "habito__couro", contam como a cor "<cor>");
+- com textura, a cor conferida é o fator multiplicado pela textura;
 - a altura do modelo bate com design.json["altura_m"] (±5%);
 - o número de triângulos está abaixo de design.json["limite_triangulos"]
   (padrão 60 000);
@@ -30,6 +32,31 @@ import bpy
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from blender_lib import limites, linear_para_hex  # noqa: E402
+
+
+def _cor_base(entrada):
+    """
+    Cor base de um material. Sem textura, é o valor do Base Color. Com textura,
+    é o fator constante multiplicado por ela (nó Mix em Multiply ou RGB), que é
+    como o glTF guarda baseColorFactor × baseColorTexture.
+    """
+    if not entrada.is_linked:
+        return entrada.default_value
+    visitados, fila = set(), [entrada.links[0].from_node]
+    while fila:
+        n = fila.pop(0)
+        if n.name in visitados:
+            continue
+        visitados.add(n.name)
+        if n.type == "RGB":
+            return n.outputs[0].default_value
+        for e in n.inputs:
+            if e.type == "RGBA":
+                if e.is_linked:
+                    fila.append(e.links[0].from_node)
+                elif n.type in ("MIX", "MIX_RGB") and e.name not in ("Factor", "Fac"):
+                    return e.default_value
+    return (1.0, 1.0, 1.0, 1.0)
 
 
 def _distancia_hex(a: str, b: str) -> int:
@@ -60,26 +87,33 @@ def inspecionar(pasta: pathlib.Path) -> dict:
         bpy.context.view_layer.update()
     mn, mx = limites()
 
-    materiais = {}
+    materiais, texturas = {}, {}
     for m in bpy.data.materials:
         if not m.users or m.node_tree is None:
             continue
         bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
         if bsdf:
-            materiais[m.name] = linear_para_hex(bsdf.inputs["Base Color"].default_value)
+            materiais[m.name] = linear_para_hex(_cor_base(bsdf.inputs["Base Color"]))
+            imgs = sorted({n.image.name for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image})
+            if imgs:
+                texturas[m.name] = imgs
 
     paleta = {k: (v if isinstance(v, str) else (v or {}).get("hex"))
               for k, v in design.get("paleta", {}).items()}
     paleta = {k: v.upper() for k, v in paleta.items() if isinstance(v, str) and v.startswith("#")}
 
+    # Variantes de superfície: "habito__couro" é a cor "habito" com outra textura.
+    base = lambda nome: nome.split("__")[0]  # noqa: E731
+    usadas = {base(n) for n in materiais}
     for chave, hexa in paleta.items():
-        if chave not in materiais:
+        if chave not in usadas:
             problemas.append(f"Cor da paleta '{chave}' ({hexa}) não foi usada como material no modelo.")
-        elif _distancia_hex(materiais[chave], hexa) > 2:
-            problemas.append(f"Material '{chave}' tem cor {materiais[chave]}, mas a paleta pede {hexa}.")
-    for chave in materiais:
+    for mat_nome, cor in materiais.items():
+        chave = base(mat_nome)
         if chave not in paleta:
-            problemas.append(f"Material '{chave}' não existe na paleta do design.json.")
+            problemas.append(f"Material '{mat_nome}' não existe na paleta do design.json.")
+        elif _distancia_hex(cor, paleta[chave]) > 2:
+            problemas.append(f"Material '{mat_nome}' tem cor {cor}, mas a paleta pede {paleta[chave]}.")
 
     altura = mx.z - mn.z
     corpo = bpy.context.scene.objects.get("corpo")
@@ -143,6 +177,7 @@ def inspecionar(pasta: pathlib.Path) -> dict:
         "malhas": sorted(o.name for o in malhas),
         "triangulos": tris,
         "materiais": materiais,
+        "texturas": texturas,
         "problemas": problemas,
     }
 

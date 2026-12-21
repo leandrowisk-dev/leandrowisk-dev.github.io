@@ -63,19 +63,30 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
    internet e grava `referencias.md` antes de desenhar). Ele deve ler `pedido.md` e `roteiro.md` e
    entregar `design.md`, `design.json` e `prompts-imagem.md`.
 
-5. **Modelador** → acione `modelador`. Ele lê `design.json`/`design.md`, escreve
-   `modelo.py`, roda, e entrega `.glb`, `preview.png`, `silhueta.png`, `modelo.md`.
+5. **Props e armas** → acione `props`. Ele modela os objetos rígidos (armas,
+   cajados, livros, joias...) em `props.py`, um `.glb` avulso por prop em
+   `props/` e `props.md`.
 
-6. **Revisor** → acione `revisor`. Ele escreve/atualiza `revisao.md` com veredito
+6. **Modelador** → acione `modelador`. Ele lê `design.json`/`design.md`, escreve
+   `modelo.py` (corpo, roupas e os props do `props.py` presos ao esqueleto), roda, e
+   entrega `.glb`, `.fbx`, `preview.png`, `silhueta.png`, `modelo.md`.
+   Se o modelo já existia antes dos props, o Artista de props integra o `props.py`
+   no bloco de props do `modelo.py`.
+
+7. **Materiais** → acione `materiais`. Ele dá textura a cada superfície (trama,
+   veio, desgaste, poros) com `estudio/texturas.py` e `materiais.py`, embutidas no
+   `.glb`/`.fbx`, e entrega `materiais.md`.
+
+8. **Revisor** → acione `revisor`. Ele escreve/atualiza `revisao.md` com veredito
    `APROVADO` ou `CORREÇÕES NECESSÁRIAS`, cada correção endereçada a um setor.
 
-7. **Rodadas de correção.** Para cada correção, acione o setor responsável passando
+9. **Rodadas de correção.** Para cada correção, acione o setor responsável passando
    o trecho exato da revisão. Se uma correção de roteiro afetar o design, ou do
    design afetar o modelo, refaça a cadeia a partir do setor mais a montante.
    Depois, acione o Revisor de novo. Limite: **3 rodadas**; se ainda houver
    pendências, aprove com ressalvas listadas na ficha e avise o usuário.
 
-8. **Aprovação final (sua).** Antes de aprovar, você mesmo:
+10. **Aprovação final (sua).** Antes de aprovar, você mesmo:
    - abre `preview.png`, `silhueta.png` e, em humanos, `rig_teste.png`
      (ferramenta Read) e confirma que o personagem é reconhecível, bate com o
      briefing e deforma bem;
@@ -83,7 +94,7 @@ separadas por hífen; ex.: "Iara Correnteza" → `iara-correnteza`).
      `"problemas": []`;
    - confere que todos os arquivos da tabela existem.
 
-9. **Fechamento.**
+11. **Fechamento.**
    - Escreva `ficha.md` (modelo abaixo).
    - Atualize o catálogo em `personagens/README.md` (uma linha por personagem).
    - Registre a aprovação no `## Log` do `pedido.md`.

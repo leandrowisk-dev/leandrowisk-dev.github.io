@@ -14,7 +14,9 @@ do celular/desktop: você não precisa instalar nada no seu computador.
 | Diretor | [`diretor`](.claude/agents/diretor.md) | Recebe o pedido, escreve o briefing, distribui as tarefas, coordena as correções e aprova | `pedido.md`, `ficha.md` |
 | Roteirista | [`roteirista`](.claude/agents/roteirista.md) | História, personalidade, motivações, voz e âncoras visuais | `roteiro.md` |
 | Designer | [`designer`](.claude/agents/designer.md) | Aparência, roupas, paleta e silhueta, além dos prompts de imagem | `design.md`, `design.json`, `prompts-imagem.md` |
+| Props e armas | [`props`](.claude/agents/props.md) | Objetos rígidos com detalhe (armas, cajados, livros, joias), presos ao esqueleto e exportados também avulsos | `props.py`, `props/<prop>.glb`, `props.md` |
 | Modelador | [`modelador`](.claude/agents/modelador.md) | Humano 3D **realista e riggado** (esqueleto Mixamo, T-pose), gerado por script Python do Blender | `modelo.py`, `<slug>.glb`, `<slug>.fbx`, renders, `modelo.md` |
+| Materiais | [`materiais`](.claude/agents/materiais.md) | Texturas de cada superfície (trama do pano, veio da madeira, desgaste do metal, poros da pele) embutidas no `.glb`/`.fbx` | `materiais.py`, `materiais.md` |
 | Revisor | [`revisor`](.claude/agents/revisor.md) | Confere a coerência entre os setores e pede correções a quem for responsável | `revisao.md` |
 
 O fluxo é este:
@@ -95,7 +97,11 @@ personagens/<slug>/
 ├── design.md           ← visual explicado
 ├── design.json         ← especificação técnica (altura, paleta, peças)
 ├── prompts-imagem.md   ← prompts para Midjourney/DALL·E/Stable Diffusion/Flux
+├── referencias.md      ← pesquisa de referências do gênero
+├── props.py            ← props e armas (funções reutilizáveis)
+├── props/<prop>.glb    ← cada prop avulso, para reusar
 ├── modelo.py           ← script do Blender que gera o modelo
+├── materiais.py        ← que textura vai em cada material
 ├── <slug>.glb          ← modelo 3D com esqueleto e pesos (Godot, web, Unity)
 ├── <slug>.fbx          ← o mesmo, para Mixamo e Unity
 ├── tpose.png           ← pose de descanso do rig (T-pose)
@@ -103,6 +109,7 @@ personagens/<slug>/
 ├── silhueta.png        ← silhueta preta, de frente
 ├── rig_teste.png       ← pose exagerada para conferir a deformação
 ├── modelo.md           ← notas do modelador
+├── props.md / materiais.md ← notas dos artistas de props e de materiais
 ├── revisao.md          ← checklist e veredito de cada rodada
 └── status.json         ← andamento por setor (lido pelo painel)
 ```
@@ -167,6 +174,7 @@ Ferramentas compartilhadas em [`estudio/`](estudio/):
 | `setup.sh` | Instala o Blender (`bpy`) se faltar |
 | `blender_lib.py` | Primitivas, materiais por paleta, exportação `.glb` e renders de conferência |
 | `humano.py` | Corpo humano realista, esqueleto Mixamo, T-pose, roupas e acessórios riggados, exportação `.glb`/`.fbx` |
+| `texturas.py` | Texturas geradas por código (tecido, couro, madeira, metal, osso, pele...) aplicadas como cor × detalhe, rugosidade e normal map |
 | `inspecionar_glb.py` | Confere o `.glb` contra o `design.json`: paleta = materiais, altura, triângulos e rig (ossos, pesos, influências) |
 | `status.py` | Registra o andamento de cada setor (`personagens/<slug>/status.json`) |
 | `painel.py` + `painel/index.html` | Gera o painel de acompanhamento |

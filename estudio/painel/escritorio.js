@@ -5,14 +5,18 @@ const AGENTES = [
   { id: 'diretor', nome: 'Diretor', faz: 'Briefing e aprovação', camisa: '#2b2d42', pele: '#8d5524', cabelo: '#d0d0d0', estilo: 'curto', objeto: 'quadro', gravata: '#e63946' },
   { id: 'roteirista', nome: 'Roteirista', faz: 'História e personalidade', camisa: '#2a9d8f', pele: '#f1c27d', cabelo: '#3b2417', estilo: 'cacheado', objeto: 'estante', oculos: true },
   { id: 'designer', nome: 'Designer', faz: 'Visual, paleta e silhueta', camisa: '#e9c46a', pele: '#c68642', cabelo: '#e76f51', estilo: 'coque', objeto: 'paleta' },
+  { id: 'props', nome: 'Props e armas', faz: 'Objetos que ele carrega', camisa: '#6d597a', pele: '#a5673f', cabelo: '#2b2b2b', estilo: 'curto', objeto: 'armas', barba: true },
   { id: 'modelador', nome: 'Modelador', faz: 'Modelo 3D no Blender', camisa: '#457b9d', pele: '#e0ac69', cabelo: '#1d1d1d', estilo: 'curto', objeto: 'tela', fone: true },
+  { id: 'materiais', nome: 'Materiais', faz: 'Texturas e superfícies', camisa: '#f4a261', pele: '#f1c27d', cabelo: '#7b3f00', estilo: 'rabo', objeto: 'amostras' },
   { id: 'revisor', nome: 'Revisor', faz: 'Coerência entre setores', camisa: '#9b2226', pele: '#ffdbac', cabelo: '#efe9d6', estilo: 'calvo', objeto: 'checklist' },
 ];
 const FRASES = {
   diretor: { em_andamento: 'Escrevendo o briefing…', concluido: 'Briefing entregue.', pendente: 'Aguardando pedido.' },
   roteirista: { em_andamento: 'Escrevendo a história…', concluido: 'Roteiro entregue.', pendente: 'Esperando o briefing.', correcao: 'Corrigindo o roteiro…' },
   designer: { em_andamento: 'Desenhando o visual…', concluido: 'Design entregue.', pendente: 'Esperando o roteiro.', correcao: 'Ajustando o design…' },
+  props: { em_andamento: 'Modelando os props…', concluido: 'Props entregues.', pendente: 'Esperando o design.', correcao: 'Corrigindo os props…' },
   modelador: { em_andamento: 'Modelando no Blender…', concluido: 'Modelo exportado.', pendente: 'Esperando o design.', correcao: 'Corrigindo o modelo…' },
+  materiais: { em_andamento: 'Pintando as texturas…', concluido: 'Texturas aplicadas.', pendente: 'Esperando o modelo.', correcao: 'Ajustando as texturas…' },
   revisor: { em_andamento: 'Conferindo tudo…', concluido: 'Revisão feita.', pendente: 'Esperando o modelo.', correcao: 'Pediu correções.' },
 };
 const COR = {
@@ -21,13 +25,13 @@ const COR = {
   moldura: '#f7f3ea', quadro: '#fbfbf8', metal: '#90a4ae', vaso: '#c0673a', folha: '#4caf50', folha2: '#2e7d32',
 };
 // Sala: piso RW × RD (unidades = pixels da projeção), parede com altura H.
-const RW = 152, RD = 152, H = 80, SW = 44, M = 6, TOPO = 22; // TOPO: espaço para os balões acima das paredes
+const RW = 204, RD = 200, H = 80, SW = 44, M = 6, TOPO = 22; // TOPO: espaço para os balões acima das paredes
 const W = RW + RD + 8 + 2 * M, HT = H + 4 + (RW + RD) / 2 + 4 + 2 * M + TOPO;
 const OX = RD + 4 + M, OY = H + 4 + M + TOPO;
 // Estações: parede "x" (esquerda, ao longo de +y) e parede "y" (direita, ao longo de +x).
-const EST = [
-  { parede: 'x', o: 104 }, { parede: 'x', o: 56 },
-  { parede: 'y', o: 8 }, { parede: 'y', o: 56 }, { parede: 'y', o: 104 },
+const EST = [ // na ordem de AGENTES
+  { parede: 'x', o: 152 }, { parede: 'x', o: 104 }, { parede: 'x', o: 56 },
+  { parede: 'y', o: 14 }, { parede: 'y', o: 62 }, { parede: 'y', o: 110 }, { parede: 'y', o: 158 },
 ];
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,8 +126,9 @@ function escritorio(dados, raiz) {
     for (let i = 0; i < RW; i += 8) for (let j = 0; j < RD; j += 8)
       poli([P(i, j, 0), P(i + 8, j, 0), P(i + 8, j + 8, 0), P(i, j + 8, 0)], ((i + j) / 8) % 2 ? COR.chao : COR.chao2);
     // tapete
-    for (let i = 44; i < 116; i += 8) for (let j = 44; j < 116; j += 8)
-      poli([P(i, j, 0.2), P(i + 8, j, 0.2), P(i + 8, j + 8, 0.2), P(i, j + 8, 0.2)], (i === 44 || j === 44 || i === 108 || j === 108) ? '#e9c46a' : ((i + j) / 8) % 2 ? COR.tapete : COR.tapete2);
+    const t0 = 56, t1 = 152; // tapete no meio da sala
+    for (let i = t0; i < t1; i += 8) for (let j = t0; j < t1; j += 8)
+      poli([P(i, j, 0.2), P(i + 8, j, 0.2), P(i + 8, j + 8, 0.2), P(i, j + 8, 0.2)], (i === t0 || j === t0 || i === t1 - 8 || j === t1 - 8) ? '#e9c46a' : ((i + j) / 8) % 2 ? COR.tapete : COR.tapete2);
     // paredes (a interna da esquerda fica um pouco mais escura pela luz)
     caixa(-4, -4, 0, 4, RD + 4, H, COR.parede);
     caixa(0, -4, 0, RW, 4, H, COR.parede);
@@ -157,7 +162,7 @@ function escritorio(dados, raiz) {
       cx(st, 4, 0, 36, 36, 1.5, 25, COR.quadro);
       foco.etapas.forEach((et, i) => {
         const c = { concluido: '#2a9d8f', aprovado: '#2a9d8f', em_andamento: '#ffd400', correcao: '#d8321f' }[et.estado] || '#cfd8dc';
-        cx(st, 7 + (i % 3) * 11, 1.5, 50 - Math.floor(i / 3) * 11, 8, 0.5, 7, c, false);
+        cx(st, 6.5 + (i % 4) * 8, 1.5, 51 - Math.floor(i / 4) * 10, 6, 0.5, 7, c, false);
       });
     } else if (a.objeto === 'estante') {
       cx(st, 6, 0, 34, 32, 5, 30, escura(COR.mesa, 0.25));
@@ -187,6 +192,26 @@ function escritorio(dados, raiz) {
         for (let i = 0; i < 4; i++) cx(st, 8 + i * 7, 1.3, 38, 5, 0.3, 4 + i * 4, '#1b998b', false);
       }
       if (est === 'em_andamento' && Math.floor(t / 500) % 2) px(st, 37, 1.4, 60, '#ff595e', 2, 2);
+    } else if (a.objeto === 'armas') { // suporte de parede com espada, machado e martelo
+      cx(st, 4, 0, 40, 36, 2, 2, COR.mesa); cx(st, 4, 0, 56, 36, 2, 2, COR.mesa);
+      cx(st, 11, 2, 34, 2, 1, 26, '#cfd8dc'); cx(st, 7, 2.2, 41, 10, 1.2, 1.6, '#b08d57'); cx(st, 11, 2, 36, 2, 1.2, 5, '#5d4037');
+      cx(st, 22, 2, 33, 2, 1, 28, '#8d6e63'); cx(st, 24, 2.2, 52, 6, 1, 8, '#9aa5ad');
+      cx(st, 33, 2, 34, 2, 1, 20, '#8d6e63'); cx(st, 30, 2.2, 52, 8, 1.4, 5, '#78909c');
+    } else if (a.objeto === 'amostras') { // quadro de amostras de material
+      cx(st, 3, 0, 35, 38, 1, 27, COR.metal);
+      cx(st, 4, 0, 36, 36, 1.5, 25, '#fafafa');
+      const am = [['#8d5a3b', 'veio'], ['#3d4f6b', 'trama'], ['#9aa5ad', 'metal'], ['#6d4c41', 'couro'], ['#d8cfb8', 'osso'], ['#c68642', 'pele']];
+      am.forEach(([c, tipo], i) => {
+        const u = 7 + (i % 3) * 11, z = 49 - Math.floor(i / 3) * 11;
+        cx(st, u, 1.5, z, 8, 0.4, 8, c, false);
+        const e = escura(c, 0.25), l = clara(c, 0.3);
+        if (tipo === 'veio') for (let k = 0; k < 3; k++) cx(st, u, 1.9, z + 1.5 + k * 2.5, 8, 0.2, 0.8, e, false);
+        if (tipo === 'trama') for (let k = 0; k < 4; k++) cx(st, u + k * 2, 1.9, z + (k % 2) * 4, 1, 0.2, 4, l, false);
+        if (tipo === 'metal') cx(st, u + 1, 1.9, z + 5, 5, 0.2, 1, l, false);
+        if (tipo === 'couro') { cx(st, u + 2, 1.9, z + 2, 1, 0.2, 1, e, false); cx(st, u + 5, 1.9, z + 5, 1, 0.2, 1, e, false); }
+        if (tipo === 'osso') cx(st, u + 3, 1.9, z + 1, 1, 0.2, 6, e, false);
+        if (tipo === 'pele') { cx(st, u + 2, 1.9, z + 5, 1, 0.2, 1, e, false); cx(st, u + 5, 1.9, z + 2, 1, 0.2, 1, e, false); }
+      });
     } else if (a.objeto === 'checklist') {
       cx(st, 10, 0, 33, 24, 1, 30, '#7b5a3c');
       cx(st, 12, 1, 34, 20, 0.5, 26, '#fffbea', false);
@@ -214,6 +239,7 @@ function escritorio(dados, raiz) {
     }
     cx(st, 18, v, z + 2, 8, 1.4, 6, c); cx(st, 18, v, z + 7, 8, 6, 2, c); cx(st, 18, v + 5, z + 6.5, 8, 1, 1.5, c);
     if (a.estilo === 'coque') cx(st, 20, v + 0.5, z + 9, 4, 4, 4, c);
+    if (a.estilo === 'rabo') cx(st, 20.5, v - 1.5, z - 1, 3, 2, 8, c);
   }
 
   function rosto(a, st, dz, dv, dormindo) {
@@ -250,6 +276,7 @@ function escritorio(dados, raiz) {
     cx(st, 18, 3 + dv, 25 + dz, 8, 6, 8, a.pele);
     cabeloSentado(a, st, dz, dv);
     rosto(a, st, dz, dv, dormindo);
+    if (a.barba) { cx(st, 18.5, 8.6 + dv, 25 + dz, 7, 1, 3, a.cabelo); cx(st, 19.5, 8.6 + dv, 24 + dz, 5, 1, 1.5, a.cabelo); }
     if (a.fone) { cx(st, 17.5, 5 + dv, 33 + dz, 9, 2, 1.5, '#ef476f'); cx(st, 16.5, 4.5 + dv, 27 + dz, 1.5, 3, 4, '#ef476f'); cx(st, 26, 4.5 + dv, 27 + dz, 1.5, 3, 4, '#ef476f'); }
     if (dormindo && !reduz) {
       const zq = Math.floor(t / 600) % 3;
@@ -270,6 +297,8 @@ function escritorio(dados, raiz) {
     if (a.id === 'roteirista') { cx(st, 31, 12, 16, 8, 6, 4, '#fafafa'); cx(st, 32, 13, 20, 6, 5, 2, '#457b9d'); }
     if (a.id === 'designer') { cx(st, 30, 12, 16, 10, 7, 0.8, '#263238'); cx(st, 31, 13, 16.8, 8, 5, 0.2, '#e9c46a', false); cx(st, 34, 14, 17, 1, 5, 1, '#e76f51'); }
     if (a.id === 'modelador') { cx(st, 33, 13, 16, 2, 2, 4, COR.metal); cx(st, 30, 15, 18, 10, 1.5, 12, '#263238'); }
+    if (a.id === 'props') { cx(st, 30, 12, 16, 9, 6, 3, '#546e7a'); cx(st, 32, 14, 19, 2, 2, 3, '#546e7a'); cx(st, 4, 14, 16, 10, 1.5, 0.8, '#cfd8dc'); cx(st, 3, 13.5, 16, 3, 2.5, 1.2, '#5d4037'); }
+    if (a.id === 'materiais') { cx(st, 30, 12, 16, 3, 3, 3, '#8d5a3b'); cx(st, 34, 13, 16, 3, 3, 3, '#9aa5ad'); cx(st, 31, 16, 16, 3, 3, 3, '#3d4f6b'); cx(st, 36, 16.5, 16, 1, 1, 5, '#e76f51'); }
     if (a.id === 'revisor') { cx(st, 30, 12, 16, 10, 7, 1.2, '#fffbea'); cx(st, 31, 15, 17.2, 7, 1, 0.3, '#d8321f', false); }
     if (a.id === 'diretor') { cx(st, 4, 12, 16, 9, 7, 1.5, '#f4a261'); cx(st, 32, 13, 16, 4, 6, 0.8, '#212121'); }
     cx(st, 6, 13, 16, 3, 3, 4, '#fafafa');
@@ -379,12 +408,11 @@ function escritorio(dados, raiz) {
     g = b;
     b.clearRect(0, 0, W, HT);
     b.drawImage(fixo, 0, 0);
-    planta(4, 4);
     const d = diretorAndando(t);
     const fora = d && !d.emCasa;
     AGENTES.forEach((a, i) => estacao(a, EST[i], t, a.id === 'diretor' && fora));
     // o que está no chão, de trás para a frente
-    const chao = [{ p: 136 + 136, f: () => planta(136, 136, 1.2) }];
+    const chao = [{ p: RW + RD - 48, f: () => planta(RW - 24, RD - 24, 1.2) }];
     if (fora) chao.push({ p: d.x + d.y, f: () => emPe(AGENTES[0], d.x, d.y, d.frente, d.passo, true) });
     chao.sort((p, q) => p.p - q.p).forEach(o => o.f());
     if (hora < 6 || hora >= 19) { b.fillStyle = 'rgba(16,24,58,.28)'; b.fillRect(0, 0, W, HT); }

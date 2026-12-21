@@ -13,7 +13,7 @@
   violência gráfica (adequado a 12+).
 - **Público/uso:** personagem para jogo ou história de fantasia (pode ser
   antagonista ou aliado perigoso).
-- **Estilo visual alvo:** 3D estilizado low-poly, legível de longe; silhueta
+- **Estilo visual alvo:** humano 3D realista e riggado (esqueleto Mixamo), legível de longe; silhueta
   forte e reconhecível.
 
 ## Premissas assumidas
@@ -38,3 +38,4 @@
 - 2026-12-21 — Roteirista: âncoras reforçadas para leitura de necromante (referências de gênero).
 - 2026-12-21 — Designer: redesign com referências de necromante (capuz com olhos acesos, cajado com crânio, relíquias de ossos, farrapos, cor espectral única).
 - 2026-12-21 — Modelador: modelo refeito com o design de necromante (2 iterações, 85 082 triângulos, inspeção sem problemas).
+- 2026-12-21 — Revisor (rodada 3): parece necromante; CORREÇÕES: Designer ratificar pose, livro e olhos; menores para Modelador e Roteirista. Diretor: criados os setores Props e armas e Materiais; o Venâncio passa por eles nesta rodada.

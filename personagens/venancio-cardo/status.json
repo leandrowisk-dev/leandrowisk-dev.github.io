@@ -7,16 +7,14 @@
       "nota": "Briefing com premissas assumidas"
     },
     "roteirista": {
-      "inicio": "2026-12-21T19:03:08+00:00",
-      "estado": "concluido",
-      "nota": "Âncoras de necromante: crânio do abade no cajado, relíquias de ossos, olhos acesos",
-      "fim": "2026-12-21T19:04:43+00:00"
+      "inicio": "2026-12-21T19:55:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Ajustando a origem do crânio do cinto"
     },
     "designer": {
-      "inicio": "2026-12-21T19:04:43+00:00",
-      "estado": "concluido",
-      "nota": "Redesign: capuz com olhos acesos, cajado com crânio, ossos, farrapos, verde espectral",
-      "fim": "2026-12-21T19:13:30+00:00"
+      "inicio": "2026-12-21T19:55:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Ratificando pose/livro/olhos e definindo superfícies"
     },
     "modelador": {
       "inicio": "2026-12-21T19:45:52+00:00",
@@ -26,10 +24,10 @@
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo roteiro, design e modelo do necromante"
+      "estado": "correcao",
+      "nota": "Parece necromante; falta o design registrar a pose, o livro e os olhos"
     }
   },
-  "atualizado": "2026-12-21T19:47:46+00:00",
-  "rodada": 3
+  "atualizado": "2026-12-21T19:55:04+00:00",
+  "rodada": 6
 }

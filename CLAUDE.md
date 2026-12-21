@@ -11,7 +11,7 @@ Este repositório tem dois usos:
 Quando o usuário pedir para criar, alterar ou revisar um personagem, siga o
 processo do estúdio: assuma o papel do **Diretor** (`.claude/agents/diretor.md`,
 ou a skill `/novo-personagem`) e acione os subagentes `roteirista`, `designer`,
-`modelador` e `revisor`. Não pule setores nem a revisão.
+`props`, `modelador`, `materiais` e `revisor`. Não pule setores nem a revisão.
 
 ## Padrão de modelo
 Humanos saem realistas e riggados: base MakeHuman (`estudio/humano.py`),
