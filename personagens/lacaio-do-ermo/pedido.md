@@ -16,17 +16,22 @@
   osso com textura, pano com peso, ferro que brilha de forma diferente do osso.
 - **Leitura:** em um segundo, "é do Venâncio" (mesma luz verde-água, mesmo osso, mesmo cinza) e "não é
   o Venâncio" (menor presença, silhueta própria).
+- **Aliado, não inimigo:** esqueleto é inimigo comum em jogo de masmorra. Este tem de se distinguir de
+  um esqueleto inimigo na hora, visto de cima (~50°) e pequeno na tela: pela silhueta e pela luz de
+  cor única, não por um detalhe de perto.
 - **Uso:** Godot, Unity, Mixamo e web, com esqueleto pronto.
 
 ## Premissas assumidas
 - "Lacaio" = um tipo só de servo, um esqueleto humano. Variações ficam para depois, se o usuário pedir.
 - Sem nome próprio: é parte da história que ninguém saiba quem ele foi.
 - Pasta `lacaio-do-ermo`.
-- Vários na tela: precisa ser bem mais leve que o Venâncio (95 mil triângulos). Teto do modelo com a
-  arma: 15 000 triângulos, 1 malha, 1 material com um atlas de 1024, até 4 influências por vértice.
+- Vários na tela: precisa ser bem mais leve que o Venâncio (95 mil triângulos). Duas versões do
+  mesmo modelo, com a arma: a **cheia**, até 12 000 triângulos, e a **leve**, até 4 000, para muitos na
+  tela. Cada uma com 1 malha, 1 material, 1 atlas de 1024 (512 na leve) e até 4 influências por vértice.
 - Mesmo esqueleto Mixamo do Venâncio, com o mínimo de ossos extras para pano e pendurados.
 - Animações: parado, andar, correr, ataque (um só, com volta suave ao parado), dano, morte
   (desmonta em ossos) e nascer (levanta do chão, no tempo do `summon` do Venâncio).
 
 ## Log
 - 2026-12-22 — Diretor: briefing aberto.
+- 2026-12-22 — Roteirista: roçador sem nome da estrada do mosteiro; seis âncoras visuais. Diretor aprovou o roteiro.

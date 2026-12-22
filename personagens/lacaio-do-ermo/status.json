@@ -2,9 +2,21 @@
   "etapas": {
     "diretor": {
       "inicio": "2026-12-22T20:17:18+00:00",
+      "estado": "concluido",
+      "nota": "Briefing fechado: aliado, leve e diferente de esqueleto inimigo",
+      "fim": "2026-12-22T20:20:56+00:00"
+    },
+    "roteirista": {
+      "inicio": "2026-12-22T20:20:56+00:00",
+      "estado": "concluido",
+      "nota": "Um roçador sem nome, que volta só para abrir caminho",
+      "fim": "2026-12-22T20:23:34+00:00"
+    },
+    "designer": {
+      "inicio": "2026-12-22T20:23:34+00:00",
       "estado": "em_andamento",
-      "nota": "Briefing do lacaio que o Venâncio invoca"
+      "nota": "Capa de junco, risco de luz e roçadoura"
     }
   },
-  "atualizado": "2026-12-22T20:17:18+00:00"
+  "atualizado": "2026-12-22T20:23:34+00:00"
 }
