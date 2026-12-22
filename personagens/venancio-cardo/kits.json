@@ -161,6 +161,8 @@
         "cristal": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.08, "emissao": 1.2},
         "chama": {"hex": "#D9FFF4", "metalico": 0, "rugosidade": 0.3, "emissao": 4.0},
         "osso_prateado": {"hex": "#C9D2D4", "metalico": 0, "rugosidade": 0.4},
+        "osso_cranio": {"hex": "#D8C69C", "metalico": 0, "rugosidade": 0.55},
+        "osso_femur": {"hex": "#93A9B0", "metalico": 0, "rugosidade": 0.62},
         "madeira": {"hex": "#2B3038", "metalico": 0, "rugosidade": 0.7}
       }
     },
@@ -351,7 +353,7 @@
         {"nome": "ferragem", "forma": "virola, gancho e ponteira em bico de pena", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"ponteira": [44, 130]}, "osso": "mixamorig:RightHand"},
         {"nome": "latao", "forma": "raque das duas penas e 2 aneis na virola", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"raque_diametro": 14, "anel": 8}, "osso": "mixamorig:RightHand"},
         {"nome": "sulcos", "forma": "barbas e fenda", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:RightHand"},
-        {"nome": "cranio", "forma": "cranio do abade, boca atada", "material": "osso_polido", "cor": "#E0D6BC", "onde": "malha", "medidas_mm": {"origem": [0, -10, 1964]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade, boca atada", "material": "osso_polido", "cor": "#E0D6BC", "onde": "malha", "medidas_mm": {"origem": [0, -4, 1964], "rosto_erguido_graus": 15}, "osso": "mixamorig:RightHand"},
         {"nome": "orbitas", "forma": "2 lentes", "material": "luz_dele", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
         {"nome": "sino", "forma": "sino de hoje", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
       ]
@@ -413,7 +415,7 @@
         {"nome": "bracos_em_t", "forma": "2 bracos que acabam em voluta vazia com um broto", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"linha_x_z_espelhada": [[0, 1850], [40, 1872], [76, 1886], [112, 1884], [140, 1870], [148, 1848], [138, 1823], [112, 1812], [88, 1822], [82, 1842]], "secao": [30, 24], "voluta": 16, "ponta": 14, "olho": 45}, "osso": "mixamorig:RightHand"},
         {"nome": "ouro_menor", "forma": "gancho, coxim, aro da testa, tira do queixo e aros do no", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"coxim_z": [1865, 1915], "aro": 22, "tira": 22}, "osso": "mixamorig:RightHand"},
         {"nome": "janelas_do_no", "forma": "4 janelas de quatro lobos em volta", "material": "fundo_janela", "cor": "#17181C", "onde": "malha", "medidas_mm": {"diametro": 36}, "osso": "mixamorig:RightHand"},
-        {"nome": "cranio_e_ossos", "forma": "cranio do abade, boca atada; um osso em cada janela do no", "material": "osso_limpo", "cor": "#DACDA8", "onde": "malha", "medidas_mm": {"origem": [0, -10, 2035]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio_e_ossos", "forma": "cranio do abade, boca atada; um osso em cada janela do no", "material": "osso_limpo", "cor": "#DACDA8", "onde": "malha", "medidas_mm": {"origem": [0, -2, 2033], "rosto_erguido_graus": 15}, "osso": "mixamorig:RightHand"},
         {"nome": "orbitas", "forma": "2 lentes", "material": "luz_dele", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
         {"nome": "sino", "forma": "sino de hoje", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"},
         {"nome": "tira_do_nome", "forma": "pergaminho atado na asa do sino", "material": "pergaminho", "cor": "#CBBE9C", "onde": "malha", "medidas_mm": {"largura": 20, "comprimento": 110}, "osso": "sec_campainha_1"}
@@ -477,8 +479,9 @@
         {"nome": "torre", "forma": "base, capas das colunas, telhado boleado, pega, virola, gancho e ponteira", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"base_diametro": 250, "base_z": [1800, 1830], "telhado_diametro": 262, "telhado_z": [2050, 2150]}, "osso": "mixamorig:RightHand"},
         {"nome": "faixa_do_telhado", "forma": "em volta", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"altura": 34}, "osso": "mixamorig:RightHand"},
         {"nome": "runas_do_telhado", "forma": "fila cheia na faixa", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"altura": 24, "traco": 8}, "osso": "mixamorig:RightHand"},
-        {"nome": "colunas_e_cranio", "forma": "5 femures (falta o da frente) e o cranio do abade, boca atada", "material": "osso_prateado", "cor": "#C9D2D4", "onde": "malha", "medidas_mm": {"diametro": 16, "cabeca": 26, "do_eixo": 108, "graus_0_na_frente": [60, 120, 180, 240, 300], "origem_do_cranio": [0, -34, 1955]}, "osso": "mixamorig:RightHand"},
-        {"nome": "cristais", "forma": "3 velas de cristal atras do cranio", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"alturas": [150, 190, 130], "diametro": 32, "x": [-44, 0, 44], "y": 72, "base_z": 1830}, "osso": "mixamorig:RightHand"},
+        {"nome": "colunas", "forma": "5 femures; falta o da frente", "material": "osso_femur", "cor": "#93A9B0", "onde": "malha", "medidas_mm": {"diametro": 16, "cabeca": 26, "do_eixo": 108, "graus_0_na_frente": [60, 120, 180, 240, 300]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade, boca atada, rosto erguido", "material": "osso_cranio", "cor": "#D8C69C", "onde": "malha", "medidas_mm": {"origem": [0, -32, 1950], "rosto_erguido_graus": 10}, "osso": "mixamorig:RightHand"},
+        {"nome": "cristais", "forma": "3 velas de cristal atras do cranio", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"alturas": [150, 190, 130], "diametro": [32, 25, 32], "x": [-44, 0, 44], "y": [78, 83, 78], "base_z": 1830}, "osso": "mixamorig:RightHand"},
         {"nome": "orbitas_e_chamas", "forma": "2 lentes e a chama dos cristais", "material": "chama", "cor": "#D9FFF4", "onde": "malha", "medidas_mm": {"lente": 21, "chama": 12}, "osso": "mixamorig:RightHand"},
         {"nome": "sino", "forma": "sino de hoje", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
       ]
@@ -546,7 +549,7 @@
         {"nome": "garra", "forma": "6 costelas de alturas diferentes, uma partida", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"linha_raio_z": [[22, 1805], [88, 1835], [140, 1895], [161, 1970], [156, 2050], [128, 2112], [106, 2145]], "graus_0_na_frente": [-55, -110, -160, 160, 110, 55], "topo_z": [2080, 2145, 2120, 2090, 2040, 1980], "partida": 55, "secao": [26, 16], "ponta": 12}, "osso": "mixamorig:RightHand"},
         {"nome": "luz", "forma": "face de dentro das costelas", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"largura": 14}, "osso": "mixamorig:RightHand"},
         {"nome": "quinas", "forma": "fio das costelas", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:RightHand"},
-        {"nome": "cranio", "forma": "cranio do abade; forma-chave fala abre a boca; 2 pontas da tira arrebentada, rigidas", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"origem": [0, -10, 1990], "boca": [6, 26], "pontas_da_tira": [60, 40]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade; forma-chave fala abre a boca; 2 pontas da tira arrebentada, rigidas", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"origem": [0, -4, 1990], "rosto_erguido_graus": 15, "boca": [6, 26], "pontas_da_tira": [60, 40]}, "osso": "mixamorig:RightHand"},
         {"nome": "orbitas_e_boca", "forma": "2 lentes e o fundo da boca", "material": "nucleo", "cor": "#E0C4FF", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
         {"nome": "sino", "forma": "sino de hoje; o badalo e a ponta da costela partida, em corrente curta", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"badalo": 60}, "osso": "sec_campainha_1"}
       ]

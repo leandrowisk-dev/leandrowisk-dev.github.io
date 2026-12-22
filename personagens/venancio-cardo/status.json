@@ -30,8 +30,9 @@
     },
     "props": {
       "inicio": "2026-12-22T11:51:06+00:00",
-      "estado": "em_andamento",
-      "nota": "6 armas corrigidas e testadas na mão; inclinando os crânios para a câmera do jogo"
+      "estado": "concluido",
+      "nota": "6 armas prontas para pintar, com os olhos à vista na câmera do jogo",
+      "fim": "2026-12-22T12:01:15+00:00"
     },
     "materiais": {
       "inicio": "2026-12-22T12:01:06+00:00",
@@ -44,6 +45,6 @@
       "nota": "Ataque único pronto; consertando a saia que infla quando ele está parado"
     }
   },
-  "atualizado": "2026-12-22T12:01:06+00:00",
+  "atualizado": "2026-12-22T12:01:15+00:00",
   "rodada": 10
 }

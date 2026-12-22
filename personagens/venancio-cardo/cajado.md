@@ -217,7 +217,8 @@ O **Báculo da Espinha** é a arma do estado atual (nível 0). Os 6 níveis têm
 Cores e triângulos estão no `kits.json`. Só a arma tem nome próprio.
 
 A **haste torta** serve do nível 1 ao 5, só com outra pintura. O **gancho do sino** e o ponto do sino são
-iguais em todas. O crânio usa sempre a escala 0,92. Limites: topo até z 2150, raio da cabeça até 178.
+iguais em todas. O crânio usa sempre a escala 0,92 e **ergue o rosto** (a câmera do jogo
+vem de cima, uns 33°, e a sobrancelha esconde os olhos acesos do crânio reto): 15° nos níveis 3, 4 e 6 e 10° no 5. Limites: topo até z 2150, raio da cabeça até 178.
 
 | Nível | Material | Arma | Contorno em uma palavra | Motivo que as peças repetem |
 |---|---|---|---|---|
@@ -260,7 +261,7 @@ As penas que escrevem o Livro dos Defuntos, em aço. O crânio do abade fica ent
   14 para dentro, cada pena girada 20° para trás para não ser uma folha chata.
 - **Contorno de pena, e não de asa:** 3 cortes de 12 nas barbas de fora. A pena de fora (-x) é inteira, até z 2145. A do
   lado do corpo (+x) está **cortada na diagonal**, como pena apontada, e acaba em z 2060.
-- **Crânio** com a origem em (0, -10, 1964), sem tombar, boca atada com tira de couro. Sobram uns 20 de vazio de cada lado.
+- **Crânio** com a origem em (0, -4, 1964), rosto erguido 15°, boca atada com tira de couro. Sobram uns 20 de vazio de cada lado.
 - **Ponteira** em bico de pena de aço, 44 × 130, com a fenda manchada de tinta. Sino de latão.
 - Luz: só as órbitas.
 
@@ -272,7 +273,7 @@ Báculo em **tau** (T), outra forma de bastão de abade da época.
   (112, 1884), (140, 1870), (148, 1848), (138, 1823), (112, 1812), (88, 1822), (82, 1842). Seção de
   30 × 24 no meio, 16 na voluta e 14 na ponta, que acaba num broto de videira. O olho da voluta fica
   vazio, com uns 45.
-- **Crânio** no alto do T: origem em (0, -10, 2035), sem tombar. Coxim de ouro de z 1865 a 1915 e **aro
+- **Crânio** no alto do T: origem em (0, -2, 2033), rosto erguido 15°, sobre um cálice de ouro que sai do coxim. Coxim de ouro de z 1865 a 1915 e **aro
   de ouro** de 22 na testa. A tira do queixo vira galão de ouro.
 - **Vivo:** uma tira de pergaminho de 20 × 110, com um nome escrito, atada à asa do sino.
 - Luz: só as órbitas.
@@ -282,8 +283,9 @@ Báculo em **tau** (T), outra forma de bastão de abade da época.
   cheia de runas acesas.
 - **5 colunas que são fêmures** de osso prateado (Ø 16, cabeças de 26, capas de prata), a 108 do eixo, em
   60°, 120°, 180°, 240° e 300° (0° = frente). **Falta a da frente**, e é por ali que o crânio aparece.
-- **3 velas de cristal** Ø 32 atrás do crânio, em x -44, 0 e +44, y +72, da base (z 1830) até 150, 190 e 130 de
-  altura, com a chama dentro. O **crânio** tem a origem em (0, -34, 1955), boca atada.
+- **3 velas de cristal** atrás do crânio: Ø 32 em x -44 e +44, y +78, e Ø 25 em x 0, y +83, da base (z 1830) até 150, 190 e 130 de
+  altura, com a chama dentro. O **crânio** tem a origem em (0, -32, 1950), rosto erguido 10°, boca atada.
+- **Três brancos que não se confundem:** crânio em `osso_cranio` #D8C69C, fêmures em `osso_femur` #93A9B0, foscos, e a prata, que reflete.
 - Na haste, os 41 talhos acendem no fundo.
 - **Vivo:** a chama treme e as runas pulsam em 4 s.
 
@@ -300,7 +302,7 @@ Tem haste própria: a coluna inteira, em osso negro, com uma rachadura violeta q
 |---|---|---|---|---|---|---|
 | topo z | 2080 | 2145 | 2120 | 2090 | 2040 | 1980, partida |
 
-- **Crânio** negro com a origem em (0, -10, 1990) e a **boca aberta 26**. A tira arrebentou: as duas pontas
+- **Crânio** negro com a origem em (0, -4, 1990), rosto erguido 15°, e a **boca aberta 26**. A tira arrebentou: as duas pontas
   pendem, com 60 e 40, rígidas.
 - **Luz violeta:** órbitas, fundo da boca e um canal de 14 na face de dentro de cada costela.
 - **Vivo:** a luz bate em 1,2 s; a boca vai de 6 a 26 e volta, em 6 s (forma-chave `fala`); o badalo do sino é a
