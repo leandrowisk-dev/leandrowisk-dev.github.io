@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Painel do estúdio</title>
-<meta name="claude:search" content="Painel do Estúdio de Personagens: escritório isométrico em pixel art com os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) trabalhando, e abaixo o personagem atual com o modelo 3D giratório, o andamento por setor e o registro do que já foi feito.">
+<meta name="claude:search" content="Painel do Estúdio de Personagens: escritório isométrico em pixel art com os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) trabalhando, e abaixo o personagem atual com o modelo 3D giratório e um seletor que troca o kit de equipamento inteiro ou peça por peça, o andamento por setor e o registro do que já foi feito.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -41,6 +41,16 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 .anims{margin-top:8px}
 .anims::before{content:'Animações';flex-basis:100%;font-size:13px;color:var(--mute)}
 .anims button{min-height:36px;padding:0 12px;font-size:14px}
+.kits{margin-top:14px}
+.kits h3{margin:0 0 6px}
+.kits .views{margin-top:0}
+.kits p{margin:12px 0 6px;font-size:14px;color:var(--mute)}
+.pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.pecas label{display:block;font-size:14px;color:var(--mute)}
+.pecas select{display:block;width:100%;margin-top:2px;min-height:44px;padding:0 10px;font:600 16px/1.2 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.pecas select:focus-visible{outline:3px solid var(--cobalt-ink);outline-offset:2px}
+@media(max-width:480px){.pecas{grid-template-columns:minmax(0,1fr);gap:6px}.pecas label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:center;gap:8px}.pecas select{margin:0}}
+.kits .views button{padding:0 13px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible{outline:3px solid var(--cobalt-ink);outline-offset:2px}
@@ -152,18 +162,18 @@ async function boot(){
   // força baixar de novo o render e o modelo quando o painel é atualizado
   const v = encodeURIComponent(d.gerado || Date.now());
   if (p.preview) p.preview += (p.preview.includes('?') ? '&' : '?') + 'v=' + v;
-  if (p.modelo?.glb) p.modelo.glb += (p.modelo.glb.includes('?') ? '&' : '?') + 'v=' + v;
   const ativos = p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
   document.getElementById('sum').textContent = `atualizado em ${hora(d.gerado)}`;
   document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : p.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
   document.getElementById('main').innerHTML = card(p);
   try { window.escritorio?.({ ...d, personagens: [p] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
   const st = document.querySelector('.stage');
+  st.kits = p.modelo?.kits;
   const grp = document.querySelector('.views');
   const show = v => {
     grp?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
-    st.parentElement.querySelector('.anims')?.remove();
+    st.parentElement.querySelectorAll('.anims,.kits').forEach(n => n.remove());
     if (v === '3d') { if (window.estudio3d) window.estudio3d(st); else st.dataset.want3d = '1'; }
     else st.insertAdjacentHTML('afterbegin', `<img alt="Render colorido de ${esc(p.nome)}" src="${esc(st.dataset.preview)}">`);
   };
@@ -217,14 +227,17 @@ async function mount(st){
   const size = () => { const w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); req(); };
   const ro = new ResizeObserver(size); ro.observe(st);
   try {
-    const j = await (await fetch(st.dataset.glb)).json();
-    const buf = Uint8Array.from(atob(j.dados), c => c.charCodeAt(0)).buffer;
-    const gltf = await new GLTFLoader().parseAsync(buf, '');
+    const gltf = await abrir(st.dataset.glb);
+    if (st.kits) await kits(gltf, st, req, t => { hint.textContent = t; });
+    if (!canvas.isConnected) return;
     scene.add(gltf.scene);
     if (gltf.animations?.length) tick = animacoes(gltf, st, req);
+    // enquadra pela pose que aparece (não pela T-pose), com o cajado inteiro
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(o => { if (o.isSkinnedMesh) o.computeBoundingBox(); });
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * 1.25;
+    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * 1.2;
     cam.position.set(c.x + dist * 0.45, c.y + s.y * 0.1, c.z + dist * 0.9);
     ctl.target.copy(c); ctl.minDistance = dist * 0.25; ctl.maxDistance = dist * 3;
     hint.textContent = 'Arraste para girar';
@@ -232,6 +245,76 @@ async function mount(st){
   } catch (e) {
     hint.textContent = 'Não foi possível abrir o .glb — veja o render.';
   }
+}
+// os arquivos vêm como JSON com o .glb em base64; os bytes ficam guardados para a troca ser imediata na volta
+const baixados = new Map();
+async function abrir(url){
+  if (!baixados.has(url)) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('arquivo ' + r.status);
+    baixados.set(url, Uint8Array.from(atob((await r.json()).dados), c => c.charCodeAt(0)).buffer);
+  }
+  return new GLTFLoader().parseAsync(baixados.get(url), '');
+}
+// equipamento: cada peça é uma malha solta que passa a seguir os ossos do corpo
+async function kits(gltf, st, req, diz){
+  const K = st.kits, chave = 'kit:' + st.dataset.slug;
+  const osso = {}; gltf.scene.traverse(o => { if (o.isBone) osso[o.name] = o; });
+  const posto = {}, pedido = {}, sel = {};
+  let guardado = {}; try { guardado = JSON.parse(localStorage.getItem(chave)) || {}; } catch (e) {}
+  for (const e of K.encaixes) sel[e.id] = e.pecas.some(x => x.n === guardado[e.id]) ? guardado[e.id] : 0;
+
+  const box = document.createElement('div'); box.className = 'kits';
+  const h = document.createElement('h3'); h.textContent = 'Equipamento';
+  const linha = document.createElement('div'); linha.className = 'views'; linha.setAttribute('role', 'group'); linha.setAttribute('aria-label', 'Kit completo');
+  for (const v of K.niveis) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = v.n; b.textContent = v.nome; linha.append(b); }
+  const p = document.createElement('p'); p.textContent = 'Ou troque uma peça de cada vez:';
+  const grade = document.createElement('div'); grade.className = 'pecas';
+  for (const e of K.encaixes) {
+    const l = document.createElement('label'), s = document.createElement('select');
+    s.id = 'peca-' + e.id; s.dataset.e = e.id; l.textContent = e.nome;
+    for (const x of e.pecas) s.add(new Option(x.nome, x.n));
+    l.append(s); grade.append(l);
+  }
+  box.append(h, linha, p, grade);
+  st.parentElement.querySelector('.kits')?.remove();
+  st.parentElement.append(box);
+
+  const mostra = () => {
+    for (const s of grade.querySelectorAll('select')) s.value = sel[s.dataset.e];
+    for (const b of linha.children) b.setAttribute('aria-pressed', String(Object.values(sel).every(n => n === +b.dataset.n)));
+    try { localStorage.setItem(chave, JSON.stringify(sel)); } catch (e) {}
+  };
+  const tira = ms => { for (const m of ms || []) { m.removeFromParent(); m.skeleton.dispose(); m.geometry.dispose(); for (const t of Object.values(m.material)) t?.isTexture && t.dispose(); m.material.dispose(); } };
+  const carrega = async (id, n) => {
+    const vez = pedido[id] = {}, arq = K.encaixes.find(e => e.id === id).pecas.find(x => x.n === n).arq;
+    const ms = [];
+    if (arq) {
+      const g = await abrir(arq);
+      g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isSkinnedMesh) ms.push(o); });
+    }
+    if (pedido[id] !== vez) { tira(ms); return; }        // já escolheram outra
+    for (const m of ms) {
+      const sk = m.skeleton;
+      gltf.scene.add(m); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
+      m.bind(new THREE.Skeleton(sk.bones.map(b => osso[b.name]), sk.boneInverses), new THREE.Matrix4());
+      m.frustumCulled = false;
+    }
+    tira(posto[id]); posto[id] = ms; req();              // só tira a antiga quando a nova está pronta
+  };
+  let lote = 0;
+  const troca = async novo => {
+    const meu = ++lote, antes = { ...sel }, ids = Object.keys(novo).filter(id => novo[id] !== sel[id] || !posto[id]);
+    Object.assign(sel, novo); mostra(); diz('Trocando equipamento…');
+    const r = await Promise.allSettled(ids.map(id => carrega(id, novo[id])));
+    const falhou = ids.filter((id, i) => r[i].status === 'rejected' && sel[id] === novo[id]);
+    for (const id of falhou) sel[id] = antes[id];
+    if (falhou.length) mostra();
+    if (meu === lote) diz(falhou.length ? 'Uma peça não carregou. Tente de novo.' : 'Arraste para girar');
+  };
+  linha.addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(Object.fromEntries(K.encaixes.map(x => [x.id, +b.dataset.n]))); });
+  grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
+  await troca({ ...sel });
 }
 const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 function animacoes(gltf, st, req){
@@ -265,6 +348,7 @@ function animacoes(gltf, st, req){
   mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name !== 'death' && acao('idle-loop')) toca('idle-loop', 0.2); });
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
+  mixer.update(0);
   return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); return true; };
 }
 window.estudio3d = mount;

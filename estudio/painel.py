@@ -16,11 +16,14 @@ Não depende do Blender. Usa Pillow, se houver, para reduzir as imagens.
 from __future__ import annotations
 
 import base64
+import hashlib
+import io
 import json
 import pathlib
 import re
 import shutil
 import struct
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
@@ -100,6 +103,84 @@ def _info_glb(glb: pathlib.Path) -> dict:
     }
 
 
+def _glb_leve(glb: pathlib.Path) -> bytes:
+    """O mesmo .glb com as texturas de cor, brilho e ORM em WebP: baixa mais rápido no celular.
+    O relevo (normal) fica como está, porque a compressão o estraga."""
+    dados = glb.read_bytes()
+    if Image is None:
+        return dados
+    tam = struct.unpack_from("<I", dados, 12)[0]
+    gltf, bruto = json.loads(dados[20:20 + tam]), dados[28 + tam:]
+    relevo = {gltf["textures"][m["normalTexture"]["index"]]["source"]
+              for m in gltf.get("materials", []) if "normalTexture" in m}
+    troca = {}
+    for i, im in enumerate(gltf.get("images", [])):
+        if i in relevo or "bufferView" not in im:
+            continue
+        v = gltf["bufferViews"][im["bufferView"]]
+        ini = v.get("byteOffset", 0)
+        velho, novo = bruto[ini:ini + v["byteLength"]], io.BytesIO()
+        with Image.open(io.BytesIO(velho)) as foto:
+            foto.save(novo, "WEBP", quality=88, method=3)
+        if novo.tell() < len(velho):
+            troca[im["bufferView"]] = novo.getvalue()
+            im["mimeType"] = "image/webp"
+    partes, pos = [], 0
+    for i, v in enumerate(gltf["bufferViews"]):
+        ini = v.get("byteOffset", 0)
+        bloco = troca.get(i, bruto[ini:ini + v["byteLength"]])
+        v["byteOffset"], v["byteLength"] = pos, len(bloco)
+        bloco += b"\0" * (-len(bloco) % 4)
+        partes.append(bloco)
+        pos += len(bloco)
+    gltf["buffers"][0]["byteLength"] = pos
+    cab = json.dumps(gltf, separators=(",", ":")).encode()
+    cab += b" " * (-len(cab) % 4)
+    return (struct.pack("<4sII", b"glTF", 2, 28 + len(cab) + pos) + struct.pack("<I4s", len(cab), b"JSON") + cab
+            + struct.pack("<I4s", pos, b"BIN\0") + b"".join(partes))
+
+
+def _glb_em_json(glb: pathlib.Path, destino: pathlib.Path) -> str:
+    """O host de páginas não serve .glb: vai como JSON com o binário em base64. O ?v= muda só
+    quando o arquivo muda, para o navegador não baixar de novo o que já tem."""
+    texto = json.dumps({"formato": "glb-base64", "arquivo": glb.name,
+                        "dados": base64.b64encode(_glb_leve(glb)).decode()})
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(texto, encoding="utf-8")
+    return f"{destino.relative_to(DIST).as_posix()}?v={hashlib.sha1(texto.encode()).hexdigest()[:10]}"
+
+
+def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
+    """Corpo + peças trocáveis (kits/glb/, nomes em kits.json) para o seletor de equipamento."""
+    glb, desc = pasta / "kits" / "glb", json.loads(_ler(pasta / "kits.json") or "{}")
+    if not (glb / "corpo.glb").exists() or not desc.get("encaixes"):
+        return None
+    nomes = {p["id"]: p["nome"] for p in desc.get("pecas", [])}
+    niveis = [{"n": 0, "nome": "Base"}] + [
+        {"n": v["nivel"], "nome": re.sub(r"^d[eo] ", "", v["nome"])} for v in desc.get("niveis", [])]
+    encaixes, tarefas = [], []
+    for chave, e in desc["encaixes"].items():
+        opcoes = []
+        for v in niveis:
+            ident = f"{chave}_t{v['n']}"
+            arq = glb / f"{ident}.glb"
+            opcoes.append({"n": v["n"], "nome": nomes.get(ident) or ("Base" if arq.exists() else "Sem peça"),
+                           "arq": None})
+            if arq.exists():
+                tarefas.append((opcoes[-1], arq, destino / "kits" / f"{ident}.json"))
+        encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
+    with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
+        corpo = fila.submit(_glb_em_json, glb / "corpo.glb", destino / "kits" / "corpo.json")
+        for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
+            opcao["arq"] = url
+        return {"corpo": corpo.result(), "niveis": niveis, "encaixes": encaixes}
+
+
+# rótulo de cada encaixe no seletor da página
+ENCAIXES = {"cabeca": "Máscara", "peito": "Ombreiras e peito", "bracos": "Braçadeiras",
+            "pernas": "Cintura", "pes": "Botas", "arma": "Arma"}
+
+
 def _estado_inferido(pasta: pathlib.Path, slug: str) -> dict:
     """Quando não há status.json, deduz o andamento pelos arquivos entregues."""
     tem = lambda *n: all((pasta / x).exists() for x in n)  # noqa: E731
@@ -150,12 +231,10 @@ def _personagem(pasta: pathlib.Path) -> dict:
     modelo = None
     glb = pasta / f"{slug}.glb"
     if glb.exists():
-        destino.mkdir(parents=True, exist_ok=True)
-        # O host de páginas não serve .glb: vai como JSON com o binário em base64.
-        (destino / "modelo.json").write_text(
-            json.dumps({"formato": "glb-base64", "arquivo": glb.name,
-                        "dados": base64.b64encode(glb.read_bytes()).decode()}), encoding="utf-8")
-        modelo = {"glb": f"{slug}/modelo.json", **_info_glb(glb)}
+        kits = _kits(pasta, destino)
+        # com kits, o corpo faz as vezes do modelo e as peças entram por cima
+        modelo = {"glb": kits["corpo"] if kits else _glb_em_json(glb, destino / "modelo.json"),
+                  "kits": kits, **_info_glb(glb)}
 
     iteracoes = []
     log_it = pasta / ".iteracoes" / "log.jsonl"
