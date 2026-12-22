@@ -305,7 +305,7 @@ z_tronco = BASE["z_tronco"] | BASE["z_manga_d"]        # pele coberta pela túni
 z_braco_d = zona(corpo, [P + "RightArm", P + "RightForeArm", P + "RightHand"]
                  + [P + f"RightHand{d}{k}" for d in DEDOS for k in (1, 2, 3)])
 z_pontas_d = zona(corpo, [P + f"RightHand{d}3" for d in DEDOS])
-z_necrose = {i for i in z_braco_d if CO[i].x < XE + 0.06} - z_pontas_d - BASE["z_manga_d"]
+z_necrose = {i for i in z_braco_d if CO[i].x < XE + 0.12} - z_pontas_d    # sobe por baixo da manga: sem faixa de pele crua na divisa
 z_manchas_e = zona(corpo, [P + f"LeftHand{d}3" for d in ("Thumb", "Index", "Middle")])
 z_pernas = BASE["z_pernas"]
 z_pes = zona(corpo, [P + s + o for s in ("Left", "Right") for o in ("Foot", "ToeBase", "Leg")],
