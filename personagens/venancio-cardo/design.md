@@ -1,6 +1,11 @@
 # Venâncio Cardo — Design
 
-**Versão v2.** A proposta `design-v2.md` foi aprovada inteira pelo usuário em
+**Versão v3 (22/12/2026): v2 + armadura de osso, ferro negro e couro.** As medidas
+completas estão em `armadura-v3.md`; o resumo, em [Armadura v3](#armadura-v3). Onde este
+texto descrever a v2 de outro jeito (props presos na corda, voltas da corrente, 10 cores,
+41 ossos), vale a v3.
+
+**Base v2.** A proposta `design-v2.md` foi aprovada inteira pelo usuário em
 21/12/2026 e está aplicada aqui e no `design.json`. O que mudou em relação à v1, e o
 que cada setor precisa adaptar no código, está em
 [Mudanças v2 → para cada setor](#mudanças-v2--para-cada-setor).
@@ -164,6 +169,30 @@ O rosto não ganha rodada extra: só precisa não parecer manequim (gosto do dir
   de tinta.
 - **Cabelo:** a tonsura fica escondida pelo capuz e não é modelada.
 
+## Armadura v3
+Não é armadura de guerra, é relicário vestido: osso, ferro e couro, os materiais do cajado
+e do livro, agora no corpo. O usuário aprovou estas peças. Nenhuma vem do Templário.
+
+| Peça (`design.json`) | Forma | Cor | Osso |
+|---|---|---|---|
+| `ombreira_esquerda`, `ombreira_direita` | 3 placas de osso em telha por ombro. A de cima é uma **omoplata**, com crista e acrômio na quina do ombro. Moldura e 15 rebites de ferro. Borda de baixo em osso quebrado. Espelhadas | `osso__placa`, `ferro__negro` | Shoulder (placa 1), `sec_ombro_*1` e `*2` (placas 2 e 3) |
+| `ombreira_correias` | arreio de couro (22 mm) sobre a mozeta e sob o capuz, com colchete de capa de ferro no peito | `couro`, `ferro__negro` | pesos da mozeta, sem Arm |
+| `cinto_couro` | faixa de 50 mm em z = 0,958, logo abaixo da corda; fivela em ogiva deitada; ponta justa | `couro`, `ferro__negro` | Hips |
+| `cinto_argolas` | 4 argolas em D: tinteiro, crânio do peregrino e 2 para a corrente do livro | `ferro__negro`, `couro` | Hips |
+| `bracadeira` | antebraço **direito**, 100 mm, aberta no dorso; 3 tiras de ferro em grade sobre a veia acesa | `couro`, `ferro__negro` | RightForeArm |
+
+- **Silhueta:** a quina do acrômio e os dois degraus são o segundo ponto de leitura, depois do
+  cajado. Sem espinhos. No máximo 0,60 m entre as ombreiras, com os braços baixos.
+- **Assimetria:** ombreiras e cinto são simétricos. A braçadeira existe só à direita e reforça a
+  diferença entre os braços. A história é "ferro para segurar a necrose que sobe".
+- **Props da cintura:** todos pendem das argolas do cinto. A corrente do livro faz um V raso entre
+  duas argolas e sai da corda.
+- **Pano:** a mozeta assenta sob as placas e afunda sob as correias. O cinto franze a túnica, a
+  saia e o escapulário da frente. O das costas passa por cima do cinto, então a coluna de
+  vértebras fica inteira.
+- **Paleta:** entra só `couro` (#4A352A), porque o couro preto sumiria sobre o escapulário. São 11
+  cores.
+
 ## Roupas e acessórios
 ### Camadas de roupa, de dentro para fora
 Técnicas do `metodo-estudio.md` §2 e números do `tecnicas-referencia.md` §1–3. Medidas
@@ -183,7 +212,7 @@ em T-pose, com o corpo de 1,72 m.
 | 5 | `faixa_braco` | linho | cinza (`cinza_mortalha`) | **justa**, casca de ~8 mm | 4 cm de largura, 2 voltas, de 6 a 2 cm acima do cotovelo direito, nó com 2 pontas de 5 cm do lado de fora |
 | 6 | `escapulario_frente` | lã batida, fosca | **preto** (`tinta_preta`) | **solta simulada**, presa nos ombros | 28 cm de largura; a corda passa **por cima**; termina em z≈0,45 com a **franja de 5 falanges** |
 | 6 | `escapulario_costas` | lã batida | preto | **solta simulada**, presa nos ombros | 28 cm; a corda passa **por baixo**; cai livre até z≈0,22 e leva a **coluna de vértebras** |
-| 7 | `cinto_corda` | cânhamo | cinza (`cinza_mortalha__corda`) | justa (anel) + pontas com os pesos da saia | z≈1,00; **nó à frente-direita (~-40°)**, 2 pontas até ~0,62 m; segura o tinteiro (no nó) e o crânio (na ponta curta) |
+| 7 | `cinto_corda` | cânhamo | cinza (`cinza_mortalha__corda`) | justa (anel) + pontas com os pesos da saia | z≈1,00, logo acima do `cinto_couro`; **nó à frente-direita (~-40°)**, pontas livres até ~0,62 e ~0,80 m, por cima do couro |
 | 8 | `capuz` | lã feltrada | **cinza** (`cinza_mortalha__la`) | **justa** pela receita do capuz; **cauda solta simulada** | ápice ~5 cm acima do crânio; volume de 2,6–3,8 cm; abertura em superelipse avançando ~4 cm, aba enrolada de 1,2 cm; **cauda de 32 cm** (9 → 3 cm) até ~1,30 m nas costas |
 | 8 | `mozeta` | lã feltrada | cinza | **solta simulada**, presa no decote | ~0,58 m de ombro a ombro; frente em ponta redonda até ~1,30; laterais até o meio do braço; costas até ~1,22; barra limpa com 3 cortes na frente e nas laterais e 2 atrás (6–14 cm) |
 | 9 | `capuz_forro` | lã preta | preto | lado de dentro do capuz (Solidify 4 mm) | aparece só na abertura: a **boca preta** |
@@ -214,15 +243,15 @@ São 20 ossos no pano, contra 36 na v1, todos em dois desenhos que se leem de lo
 | **Cajado** (haste, ponteira, amarras) | haste reta de freixo (~1,88 m, Ø 37/41 mm), ponteira de ferro, amarras de couro e arame | madeira, ferro, couro | `tinta_preta__madeira`, `ferro`, `tinta_preta__couro` | rígida, prender (RightHand, modelado na pose) | não muda; o crânio e o sino rimam com o capuz pela luz e pelo ferro escuro |
 | **Crânio do Abade Ourique** + órbitas | crânio real com mandíbula presa por arame; topo em ~2,01 m | osso | `osso` + `espectral` | rígida, prender (RightHand) | não muda; ~35 cm acima do capuz |
 | **Campainha de finados** | sino de ferro (Ø 9,3 cm) sob o queixo do crânio; boca em ~1,64 m | ferro fosco | `ferro` | rígida, prender (RightHand) | não muda |
-| **Livro dos Defuntos** (capa, miolo, ferragens, runa, luz, fita) | códice de 20 × 28 × 9 cm **pendurado a prumo** da corrente, +72° em Z, topo ~8–12 cm abaixo da corda, encostado na saia com 5–15 mm de folga | couro, madeira, pergaminho, ferro, seda | `tinta_preta__couro`, `osso__pergaminho`, `ferro`, `espectral`, `vermelho_rubrica` | rígida, prender (Hips) | fica **sob a manga pendente**: com o braço baixo, a cortina cobre o livro ("protege o livro com o antebraço", feito pelo pano) |
-| **Corrente de biblioteca** | **2 voltas em volta da corda** no quadril esquerdo (~+70° a +85°), queda de ~10–12 cm até a argola, toco de 2 elos partido | ferro | `ferro` | rígida, prender (Hips) | vira parte do cinto; o livro **pende** dela |
-| **Tinteiro de chifre** + luz + pena | chifre preso pela tira no **nó** da corda (~-40°), boca em z≈0,95 | chifre, ferro, couro, pena | `tinta_preta__chifre`, `ferro`, `tinta_preta__couro`, `espectral`, `osso__pena` | rígida, prender (Hips) | parte de cima do **cacho** da direita |
-| **Crânio do peregrino** | crânio sem mandíbula num arreio de cordão, na **ponta curta da corda**; centro em z≈0,68, ~-60° no anel | osso velho, corda | `osso__velho`, `cinza_mortalha__corda` | rígida, prender (Hips) | parte de baixo do cacho, ≥ 3 cm do tinteiro. O cacho da direita espelha o livro da esquerda sem ficar simétrico |
+| **Livro dos Defuntos** (capa, miolo, ferragens, runa, luz, fita) | códice de 20 × 28 × 9 cm **pendurado a prumo** da corrente, +72° em Z, topo em z≈0,87 e centro em z≈0,735, encostado na saia com 5–15 mm de folga | couro, madeira, pergaminho, ferro, seda | `tinta_preta__couro`, `osso__pergaminho`, `ferro`, `espectral`, `vermelho_rubrica` | rígida, prender (Hips) | fica **sob a manga pendente**: com o braço baixo, a cortina cobre o livro ("protege o livro com o antebraço", feito pelo pano) |
+| **Corrente de biblioteca** | **V raso** entre as 2 argolas do cinto de couro (+160 e +250 mm), 2 elos de cada lado, argola do livro no fundo do V, toco de 2 elos partido | ferro | `ferro` | rígida, prender (Hips) | vira parte do cinto; o livro **pende** dela |
+| **Tinteiro de chifre** + luz + pena | chifre preso pela tira na **argola do cinto** em -160 mm (~-64°), boca em z≈0,885 | chifre, ferro, couro, pena | `tinta_preta__chifre`, `ferro`, `tinta_preta__couro`, `espectral`, `osso__pena` | rígida, prender (Hips) | parte de cima do **cacho** da direita |
+| **Crânio do peregrino** | crânio sem mandíbula num arreio de cordão, na **argola do cinto** em -265 mm (~-100°); centro em z≈0,76 | osso velho, corda | `osso__velho`, `cinza_mortalha__corda` | rígida, prender (Hips) | parte de baixo do cacho, ≥ 3 cm do tinteiro. O cacho da direita espelha o livro da esquerda sem ficar simétrico |
 | **Rosário** | **3 voltas** no punho esquerdo (contas de 13–14 mm) + fio de ~28 cm com falange final | osso | `osso` | rígida, prender (LeftHand, modelado na pose) | forma um **punho de osso**, o único claro na manga escura, logo depois da boca da manga |
 | **Almas (3)** | chamada (sob a palma), ombro (atrás do ombro esquerdo), chão (à frente-esquerda) | luz | `espectral` | rígida, prender (LeftHand, Spine2, Hips) | saem `alma_cranio` e `alma_baixa`: a área da cabeça fica limpa |
 | Mão necrosada, pontas, veias, manchas | como na v1; a necrose começa na borda da manga | — | `necrose`, `tinta_preta__pele`, `espectral` | justa (casca) / rígida (veias) | a faixa de linho cinza liga o braço morto à roupa |
 
-Total: **44 peças** no `design.json` (eram 45).
+Total: **50 peças** no `design.json` (44 da v2 e 6 da armadura v3).
 
 **Setores.**
 - `modelador`: corpo, olhos, barba, todo o pano (camadas 1–9), corda, coluna e franja de
@@ -244,6 +273,7 @@ mesmas.
 | **Claro** | `osso` | #CBBE9C | 0,52 | crânio do abade, coluna e sacro, franja, rosário, crânio do peregrino, folhas, pena (~5%) | relíquias limpas e devocionais |
 | **Acento de poder** | `espectral` / `olhos` | #3DFFC4 / #B4FFE8 | emissivo (5 / 16) | olhos, órbitas, veias, runa, folhas, tinteiro, 3 almas (~2%) | a luz dos mortos: a única cor viva |
 | Acento quente | `vermelho_rubrica` | #7A1C18 | — | **só** a fita do livro | o amor com que ele escrevia os nomes |
+| Couro (v3) | `couro` | #4A352A | 0,042 | cinto, correias das ombreiras, braçadeira | o ofício do encadernador, quente e gasto |
 | Suporte | `pele`, `necrose`, `ferro` | #8C8580, #5B6C7E, #8A8C90 | — | rosto e mão esquerda; mão direita; ferragens (metálico 1, escuro pela carepa na textura) | o vivo sem cor, o que morre primeiro, o bronze que foi enterrado |
 
 Por que esses dois hex:
@@ -364,8 +394,10 @@ por peça):**
 4. **Manga pendente** à esquerda e **manga cortada com faixa** à direita.
 5. **Cajado com crânio**, órbitas acesas e campainha, por fora do contorno.
 6. **Livro** pendurado, com a runa, a fita vermelha e a corrente nas voltas da corda.
-7. **As 10 cores usadas.** Atenção às pequenas: `vermelho_rubrica`, `olhos`,
+7. **As 11 cores usadas.** Atenção às pequenas: `vermelho_rubrica`, `olhos`,
    `necrose`.
+8. **Armadura v3:** ombreiras em omoplata, cinto com fivela em ogiva e argolas, e
+   braçadeira com janela (`armadura-v3.md`).
 
 **Pode simplificar:** a barba, a pena, a ponteira, as tiras dos pés (basta a bota), o
 arame do crânio e o nó com pontas da faixa do braço.
@@ -550,6 +582,17 @@ assim:
 Se o Roteirista quiser alinhar o texto, essas são as quatro frases.
 
 ## Histórico de correções
+- **2026-12-22 — Armadura v3 ("a qualidade da roupa e armadura do seu necromante tá muito
+  inferior").** O Templário original é rico por ter materiais diferentes lado a lado; Venâncio
+  era quase só pano. O usuário aprovou peças próprias de osso, ferro e couro.
+  - **Entram 6 peças:** `ombreira_esquerda`, `ombreira_direita`, `ombreira_correias`,
+    `cinto_couro`, `cinto_argolas` e `bracadeira`.
+  - **Materiais:** cor nova `couro` (#4A352A) e variantes `ferro__negro` e `osso__placa`.
+  - **Props da cintura** passam da corda para as argolas do cinto; a corrente perde as 2 voltas na
+    corda e o centro do livro desce de z≈0,80 para ≈0,735.
+  - **Pano:** novo bloco `pano.reacao_a_armadura`.
+  - **Rig:** 4 ossos `sec_ombro_*` (45 extras).
+  - Capuz, cauda, escapulário, coluna, pose, cajado e rosto não mudam.
 - **2026-12-21 — Design v2 aprovado ("capriche no design do personagem").** O usuário
   achou o personagem "muito plástico, parece que falta alguma coisa" e aprovou a
   proposta `design-v2.md` inteira (itens 1–7), com as três decisões da seção 7:
