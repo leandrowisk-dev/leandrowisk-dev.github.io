@@ -87,48 +87,62 @@
   },
   "mozeta": {
    "medidas": {
-    "projetados": 169,
-    "largura_na_pose_m": 0.576,
+    "projetados": 326,
+    "area_descanso_sobre_pose": {
+     "menor": 0.07,
+     "abaixo_de_0,4": 10,
+     "onde_na_pose": [
+      -0.225,
+      -0.014,
+      1.367
+     ]
+    },
+    "largura_na_pose_m": 0.57,
     "barra_z_na_pose": [
-     1.152
+     1.252
     ],
-    "apice_z_descanso": 1.769,
-    "comprimento_mediano_m": 0.28,
-    "pregas": 8,
-    "prega_crista_a_vale_max_mm": 52.0,
-    "cauda_m": 0.327,
-    "cauda_ponta_z_pose": 1.379,
-    "largura_descanso_m": 0.749,
-    "tempo_s": 2.2,
-    "triangulos": 3498,
-    "npz_kb": 59.5
+    "apice_z_descanso": 1.776,
+    "comprimento_mediano_m": 0.235,
+    "pregas": 10,
+    "prega_crista_a_vale_max_mm": 44.0,
+    "largura_descanso_m": 0.682,
+    "tempo_s": 4.8,
+    "triangulos": 3450,
+    "npz_kb": 60.8
    },
    "extra": {}
   },
   "capuz": {
    "medidas": {
-    "projetados": 169,
-    "largura_na_pose_m": 0.576,
+    "projetados": 326,
+    "area_descanso_sobre_pose": {
+     "menor": 0.07,
+     "abaixo_de_0,4": 10,
+     "onde_na_pose": [
+      -0.225,
+      -0.014,
+      1.367
+     ]
+    },
+    "largura_na_pose_m": 0.57,
     "barra_z_na_pose": [
-     1.152
+     1.252
     ],
-    "apice_z_descanso": 1.769,
-    "comprimento_mediano_m": 0.28,
-    "pregas": 8,
-    "prega_crista_a_vale_max_mm": 52.0,
-    "cauda_m": 0.327,
-    "cauda_ponta_z_pose": 1.379,
-    "largura_descanso_m": 0.749,
-    "tempo_s": 2.2,
-    "triangulos": 8472,
-    "npz_kb": 149.3
+    "apice_z_descanso": 1.776,
+    "comprimento_mediano_m": 0.235,
+    "pregas": 10,
+    "prega_crista_a_vale_max_mm": 44.0,
+    "largura_descanso_m": 0.682,
+    "tempo_s": 4.8,
+    "triangulos": 11542,
+    "npz_kb": 198.0
    },
    "extra": {}
   },
   "manga_esquerda": {
    "medidas": {
-    "embolo_pct": 0.44,
-    "embolo_dot05_pct": 1.7,
+    "embolo_pct": 0.05,
+    "embolo_dot05_pct": 0.9,
     "penetracao_na_pose_mm": {
      "corpo": [
       11.5,
@@ -139,17 +153,17 @@
       0
      ]
     },
-    "projetados": 133,
+    "projetados": 191,
     "dobras_cotovelo": 4,
     "boca_z_na_pose": 0.874,
-    "tempo_s": 0.4,
-    "triangulos": 3740,
-    "npz_kb": 62.0
+    "tempo_s": 0.6,
+    "triangulos": 4124,
+    "npz_kb": 67.2
    },
    "extra": {}
   }
  },
- "hash_entradas": "401462db4b7369bb",
+ "hash_entradas": "90e8cf9818755f3a",
  "hash_geometria": "632572495c2c35cc",
  "parametros": {
   "saia": {
@@ -195,38 +209,103 @@
    "raio_quina": 0.02
   },
   "capelo": {
-   "NF": 58,
-   "NT": 25,
+   "NF": 62,
+   "NT": 36,
    "TH": 2.3,
    "TH_ABRE": 1.02,
    "ABMAX": 0.74,
    "VOL": 0.028,
    "FOLGA": 0.0075,
    "NB": 15,
-   "N_PREGAS": 8,
+   "N_PREGAS": 10,
    "FASE": 2.3,
-   "X_LADO": 0.298,
-   "AMP": 0.026,
-   "Z_FRENTE": 1.215,
-   "Z_LADO": 1.255,
-   "Z_COSTAS": 1.15,
+   "X_LADO": 0.297,
+   "AMP": 0.022,
+   "Z_FRENTE": 1.268,
+   "Z_LADO": 1.28,
+   "Z_COSTAS": 1.252,
    "ARCO_COSTURA": 0.075,
-   "CAUDA": {
-    "th": [
-     0.78,
-     1.32
+   "BOJO": 0.03,
+   "OGIVA": 0.009,
+   "BARRA_PREGA": 0.006,
+   "NUCA": [
+    [
+     1.48,
+     0.12,
+     0.006,
+     -0.7,
+     1.05,
+     0.2
     ],
-    "dph": 0.36,
-    "comp": 0.33,
-    "w0": 0.092,
-    "w1": 0.021,
-    "n": 11
-   }
+    [
+     1.7,
+     0.12,
+     0.01,
+     0.5,
+     1.15,
+     -0.2
+    ],
+    [
+     1.93,
+     0.13,
+     0.017,
+     -0.3,
+     1.35,
+     0.17
+    ],
+    [
+     2.2,
+     0.12,
+     0.01,
+     0.5,
+     1.2,
+     -0.12
+    ]
+   ],
+   "QUEDA": [
+    [
+     0.3,
+     -0.1,
+     0.13,
+     0.013
+    ],
+    [
+     -0.5,
+     0.12,
+     0.15,
+     0.016
+    ],
+    [
+     1.05,
+     0.2,
+     0.14,
+     0.014
+    ],
+    [
+     -1.25,
+     0.25,
+     0.15,
+     0.013
+    ],
+    [
+     2.05,
+     0.25,
+     0.1,
+     0.006
+    ],
+    [
+     -1.95,
+     0.28,
+     0.1,
+     0.007
+    ]
+   ],
+   "GOLA": 0.009
   },
   "manga_esquerda": {
-   "INI": 0.15,
+   "INI": 0.1,
    "FIM_": 0.03,
-   "R0": 0.056,
+   "R0": 0.057,
    "RE": 0.074,
    "R1": 0.105,
    "QUEDA": 0.125,
@@ -258,6 +337,6 @@
   "manga_direita_m": 0.0055,
   "meias_m": 0.0035
  },
- "tempo_total_s": 4.8,
- "tamanho_total_kb": 490.8
+ "tempo_total_s": 6.4,
+ "tamanho_total_kb": 546.0
 }

@@ -2,7 +2,7 @@
 
 Primeira entrega do Animador. O modelo é o render #17, já texturizado. Nada da forma, das
 roupas, dos props nem das texturas mudou. Foram acrescentados três tipos de coisa:
-- 37 ossos secundários (`sec_*`) filhos dos ossos Mixamo, que continuam intactos;
+- 39 ossos secundários (`sec_*`) filhos dos ossos Mixamo, que continuam intactos;
 - 11 ações a 30 fps no `.glb` e no `.fbx`;
 - um `venancio-cardo_mixamo.fbx` só com os 52 ossos, para enviar ao Mixamo.
 
@@ -33,7 +33,7 @@ Todas as ações estão a 30 fps. Na engine, o tempo de um quadro é (q − 1)/3
 | `cast` | 45 | 1,50 s | não | 0 | toca o livro 9–11; carrega 15–21; **liberação (`cast`) no 22**, com o cajado batendo no chão; follow-through até o 28 |
 | `summon` | 90 | 3,00 s | não | 0 | **campainha (`bell`) no 11**: um só toque, o cajado bate no chão; **chamado (`summon`) no 40**; puxa no 46 e no 58; volta 66–91 |
 | `hit` | 15 | 0,50 s | não | 0 | deslocamento máximo no 3; overshoot no 6; guarda no 16 |
-| `death` | 66 | 2,20 s | não (segure o fim) | root motion: o quadril termina 0,38 m para trás, deitado | senta no 22; **chão no 33**; quique 33–37; pose final parada |
+| `death` | 100 | 3,33 s | não (segure o fim) | root motion: o quadril termina 0,49 m à frente e 0,10 m à esquerda, de bruços sobre o ombro esquerdo | golpe no peito 1–4; crava o cajado 11 e se segura até 30; joelhos cedem 31; **joelhos no chão no 44**; mão esquerda se abre 50–61; cajado começa a cair no 64; **cajado bate no 78** (quique 78–85); **corpo no chão no 83**; pano assenta até ~95 |
 | `turn_l` | 30 | 1,00 s | não | root motion: giro de +90° no quadril | pé E 10–15, pé D 15–21, ajuste 21–27 |
 | `turn_r` | 30 | 1,00 s | não | root motion: giro de −90° no quadril | pé D 10–15, pé E 15–21, ajuste 21–27 |
 
@@ -74,31 +74,22 @@ O glTF não guarda eventos. Os quadros em negrito viram, na engine:
     como quem limpa tinta;
   - o livro balança a cada passo.
 
-## Ossos secundários (37)
+## Ossos secundários (39)
 
-São 89 ossos no total (52 Mixamo e 37 `sec_*`), exatamente o orçamento do guia. Cada cadeia é reta, sem galho, e começa num osso Mixamo. Todos os `sec_*` deformam
+São 91 ossos no total: 52 Mixamo, 35 `sec_*` do `animacao.py` e 4 `sec_ombro_*` das ombreiras (`armadura.py`). Cada cadeia é reta, sem galho, e começa num osso Mixamo. Todos os `sec_*` deformam
 (`use_deform`), e por isso o FBX os mantém.
 
 | Cadeia | Ossos | Pai | Comprimento | Pesos |
 |---|---|---|---|---|
 | Barra do hábito (8 colunas × 3) | `sec_barra_{F,FE,E,TE,T,TD,D,FD}1..3` | `mixamorig:Hips` | 3 × 0,26–0,28 m, de z 0,86 até a barra (z 0,06) | Abaixo de z 0,70, só `sec_barra`: 2 colunas vizinhas pelo ângulo em volta do quadril × 2 ossos vizinhos da coluna (rampa de ±7 cm nas juntas 0,60 e 0,34), até 4 influências. De 0,80 a 0,70, rampa suave a partir dos `pesos_saia` do Modelador (Hips e coxa). Valem para a saia, as pontas da estola com os ossos e as pontas do cinto, que já seguiam a saia. |
-| Costas da mozeta (2 × 2) | `sec_capa_{TE,TD}1..2` | `mixamorig:Spine2` | 0,13 + 0,15 m, da linha do ombro (z 1,38) até a borda (z 1,10) | Só as costas (y > 0,02, \|x\| < 0,26), em rampa a partir de z 1,36. Os lados e a frente ficam com os pesos do Modelador (braço a 20%). |
-| Ponta do capuz | `sec_capuz_1` → `sec_capuz_2` | `mixamorig:Head` | 0,075 + 0,078 m, até a ponta (z 1,89) | Rampa de z 1,735 a 1,79. A aba do rosto fica 100% em Head. |
+| Costas da mozeta (2 × 2) | `sec_capa_{TE,TD}1..2` | `mixamorig:Spine2` | 0,13 + 0,15 m, da linha do ombro (z 1,38) até a borda (lida da malha, muda com a mozeta) | Só as costas (y > 0,02, \|x\| < 0,26), em rampa a partir de z 1,36. Os lados e a frente ficam com os pesos do Modelador (braço a 20%). |
 | Livro na corrente | `sec_corrente_1` → `sec_corrente_2` → `sec_livro` → `sec_fita_1` | `mixamorig:Hips` (cinto, lado E) | 0,13 / 0,10 / 0,16 / 0,205 m | **Rígidos:** elos 1–5 a 100% em `corrente_1`, elos 6–9 em `corrente_2`, o toco de 2 elos e o livro inteiro em `sec_livro`, e a fita vermelha em `sec_fita_1` (dobra só nos 4 cm de cima). A cabeça de cada osso fica num ponto de giro: cinto, ponto mais baixo do arco e argola do livro. |
 | Campainha | `sec_campainha_1` | `mixamorig:RightHand` | 0,147 m, da argola à boca | Sino, elos e badalo a 100% (rígido). O arame sob o queixo fica na mão. |
 | Crânio do peregrino | `sec_cranio_1` | `mixamorig:Hips` | 0,19 m, do nó ao centro do crânio | Crânio e arreio a 100%. O cordão dobra perto do nó (rampa de 0,5 a 4,5 cm). O nó fica em Hips. |
 | Rosário (fio) | `sec_rosario_1` | `mixamorig:LeftHand` | 0,31 m, até a falange final | As contas penduradas ficam rígidas, com uma rampa de 3,5 cm na saída do punho. As voltas do punho ficam na mão. |
 
-**Como o orçamento do guia foi repartido:** o guia dá 37 extras, 89 ossos no total (24 de barra,
-8 de capa, 2 de capuz e 3 de livro). O total foi mantido, mas a capa foi trocada por pendentes:
-- **Barra (24):** igual ao guia. É a peça que mais aparece e a que as pernas atravessariam.
-- **Mozeta (4 em vez de 8):** só as colunas das costas (TE e TD). As laterais E e D, presas em
-  Spine2, deixariam a ponta lateral no ar com os braços abaixados, e o braço a atravessaria. Os
-  lados continuam com os pesos de braço do Modelador.
-- **Os 4 que sobraram:** viraram 1 osso para cada pendente que o Diretor pediu
-  (`sec_fita_1`, `sec_campainha_1`, `sec_cranio_1` e `sec_rosario_1`). Assim, 3 (corrente e
-  livro) + 4 + 2 de capuz = 9, e 24 + 4 + 9 = 37. São objetos rígidos e curtos, e um pêndulo
-  por objeto basta.
+**Repartição:** 24 de barra, 4 de mozeta (só as costas: as laterais seguem o braço) e 1 por
+pendente. A ponta do capuz saiu do modelo e levou `sec_capuz_1..2`.
 
 Conferência:
 - Os pesos têm até 4 influências, normalizadas, e 0 vértices sem peso.
@@ -134,6 +125,22 @@ Não há restrições nem proxies no arquivo final. Tudo vai gravado em chaves.
 - **Gravação:** uma chave por quadro (Bézier). O exportador amostra quadro a quadro de qualquer
   jeito.
 
+### A `death` (pano por posição)
+A barra da `death` não usa a mola por coluna, e sim o `PanoSaia` do `animacao.py`:
+- as 24 juntas da saia têm comprimento fixo, limite de dobra e distância máxima às vizinhas;
+- a colisão é feita com a **pele** já deformada da saia, contra as pernas (que ficam sempre do
+  avesso do pano), o chão e o cajado caído;
+- `_amaciar` tira os estalos sem perder o contato: suaviza as juntas no mundo e reprojeta cada
+  quadro no chão;
+- `livro_na_saia` faz o livro acompanhar o pano a que está preso.
+
+O quadril de joelhos sai dos joelhos (`flex`), e o corpo pousa pelo ponto mais baixo do tronco.
+
+### Refazer só as ações
+`python3 refazer_acoes.py <cena.blend> <saida.glb> [ação ...] [--medir]`, sem rodar o `modelo.py`
+inteiro. `--medir` diz, quadro a quadro, quanto da perna aparece em 16 câmeras, o que passa do chão
+e a folga entre o cajado e o tronco.
+
 Medições do script:
 - os pés de apoio não escorregam: a velocidade da bola do pé no chão é constante, 0,60 m/s;
 - o IK das pernas pede no máximo 99,5% do comprimento delas;
@@ -159,7 +166,6 @@ porque não há Godot nem Unity aqui.
 |---|---|---|---|---|---|
 | `sec_barra_X1` → `sec_barra_X3` (8 entradas) | 1,6 (curva 1,0 → 0,6) | 0,5 | 0,3 | 0,03 | cápsulas das coxas e canelas |
 | `sec_capa_TE1` → `TE2`, `sec_capa_TD1` → `TD2` | 1,2 | 0,5 | 0,4 | 0,02 | plano das costas (Spine2) |
-| `sec_capuz_1` → `sec_capuz_2` | 2,0 | 0,6 | 0,1 | 0,02 | — |
 | `sec_corrente_1` → `sec_fita_1` | 0,4 (curva 0,6 → 0,2) | 0,25 | 1,0 | 0,02 (`sec_livro`: 0,07) | cápsulas da coxa e da canela E |
 | `sec_campainha_1` | 0,3 | 0,1 | 1,0 | 0,05 | — |
 | `sec_cranio_1` | 0,4 | 0,25 | 1,0 | 0,06 | cápsula da coxa D |
@@ -172,7 +178,7 @@ Colisores (filhos do `SpringBoneSimulator3D`):
 | `SpringBoneCollisionCapsule3D` | `mixamorig_LeftUpLeg` e `mixamorig_RightUpLeg` | 0,10 m | 0,41 m | barra, livro e crânio |
 | `SpringBoneCollisionCapsule3D` | `mixamorig_LeftLeg` e `mixamorig_RightLeg` | 0,075 m | 0,44 m | barra e livro |
 | `SpringBoneCollisionCapsule3D` | `mixamorig_LeftFoot` e `mixamorig_RightFoot` | 0,06 m | 0,15 m | barra |
-| `SpringBoneCollisionPlane3D` | `mixamorig_Spine2`, 3,5 cm para dentro das costas | — | — | mozeta |
+| `SpringBoneCollisionPlane3D` | `mixamorig_Spine2`, 1,2 cm para dentro das costas | — | — | mozeta |
 
 Cuidados na importação:
 - Na aba *Retarget* (BoneMap `SkeletonProfileHumanoid`), **desligue** *Remove Tracks →
@@ -197,7 +203,7 @@ Cuidados na importação:
 - **Magica Cloth 2:** um componente *BoneCloth* com as raízes:
   - `sec_barra_*1`, com *Gravity* 0,3, *Damping* 0,5, *Spring/Stiffness* 0,6 e *Collider*
     ligado;
-  - `sec_capa_*1` e `sec_capuz_1`, com os mesmos valores;
+  - `sec_capa_*1`, com os mesmos valores;
   - e um segundo *BoneCloth* mais solto (*Gravity* 1, *Damping* 0,2) para `sec_corrente_1`,
     `sec_campainha_1`, `sec_cranio_1` e `sec_rosario_1`.
 
@@ -239,13 +245,13 @@ func atacar(): anim.play("attack_1", 0.15)   # blend de 0,15 s; o impacto é o q
 Envie o **`venancio-cardo_mixamo.fbx`**, não o `.fbx` completo. Ele tem só os 52 ossos Mixamo,
 e os pesos dos `sec_` voltaram para os pais de antes:
 - a barra volta aos `pesos_saia`;
-- a mozeta e o capuz voltam aos pesos do Modelador;
+- a mozeta volta aos pesos do Modelador;
 - livro, corrente e crânio voltam a Hips;
 - a campainha volta a RightHand e o rosário a LeftHand.
 
 Com os ossos extras, o Mixamo recusa o esqueleto ("Unable to map existing skeleton") ou os
 descarta. O que o Mixamo **perde**:
-- os 37 `sec_*`: barra, mozeta, capuz, corrente e livro, fita, campainha, crânio e rosário. As
+- os 39 `sec_*`: barra, mozeta, corrente e livro, fita, campainha, crânio e rosário. As
   animações baixadas de lá trazem só os 52 ossos;
 - as 11 ações deste arquivo. O Mixamo não guarda as animações enviadas.
 
@@ -256,8 +262,9 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
 ## Simplificações
 - **Uma chave por quadro:** o IK e a mola são calculados quadro a quadro. As poses-chave
   "espaçadas" estão nas tabelas do `animacao.py`, não nas curvas do Blender.
-- **Cajado preso à mão:** ele é rígido em RightHand, então na `death` cai com a mão e fica no
-  chão ao lado do corpo. A pega não desliza na haste.
+- **Cajado preso à mão:** ele é rígido em RightHand e não tem osso próprio. Na `death` os dedos
+  afrouxam e a mão cai junto, pousada sobre a haste. Para o cajado rolar longe da mão seria
+  preciso um osso novo.
 - **`attack_1`:** é um golpe de cima para baixo no plano do lado direito. Um golpe horizontal
   na frente do corpo faria a parte de baixo da haste (1,16 m) cruzar as pernas.
 - **Mozeta:** só as costas balançam (ver acima).
@@ -268,7 +275,7 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
 - **Objetos de um osso só:** sino, badalo, crânio, fita e fio do rosário são rígidos. O badalo
   não bate dentro do sino.
 - **Colisões e quadris:** não há colisão entre a mão e o livro (no `cast` ela pousa na borda da
-  capa) nem entre a barra e o chão quando ele está deitado. Também não há *twist bones*.
+  capa). A barra só colide com o chão na `death`. Também não há *twist bones*.
 - **Dano e movimento:** o `hit` é só frontal. Não há variações (hit_back, hit_left).
 - **Root motion nos golpes:** é zero. O pé avança e volta, para a engine não precisar de root
   motion nos ataques.
@@ -280,11 +287,11 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
    protegendo o livro, a outra mania do roteiro? Isso cabe numa variação de idle.
 2. **`attack_1`:** fica o golpe de cima para baixo pelo lado direito, ou o Diretor quer uma
    estocada com a ponta? A estocada também evita o capuz.
-3. **`death`:** ele cambaleia, senta e tomba de costas, e o cajado fica no chão ao longo do
-   corpo, com root motion. Se o jogo preferir uma morte no lugar, faço uma variação ajoelhada.
+3. **`death`:** o cajado fica sob a mão. Se o Diretor quiser que ele role para longe, é preciso
+   criar um `sec_cajado`.
 4. **Velocidades:** andar a 0,60 m/s (lento, de propósito) e correr a 2,40 m/s. O design de
    jogo quer outros números?
 5. **`modelo.md`:** a seção "Instruções de uso" ainda manda enviar o `venancio-cardo.fbx` ao
    Mixamo. O certo agora é o `_mixamo.fbx`. Não editei o documento do Modelador.
-6. **Tamanho:** o `.fbx` passou de 10,7 para 19,0 MB, com 11 takes × 89 ossos por quadro. Se
+6. **Tamanho:** o `.fbx` passou de 10,7 para 19,0 MB, com 11 takes × 91 ossos por quadro. Se
    pesar, dá para usar `bake_anim_simplify_factor` 0,5–1,0 no FBX. O `.glb` subiu só 1,1 MB.

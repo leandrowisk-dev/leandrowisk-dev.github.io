@@ -16,16 +16,16 @@ Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Unity, com os
 ossos `sec_`), **`venancio-cardo_mixamo.fbx` (o arquivo certo para o Mixamo: só os
 52 ossos)**, `tpose.png`, `preview.png`, `silhueta.png`, `rig_teste.png`.
 
-Versão atual: **pano v3** (pregas desenhadas pelas fórmulas da referência, capuz e
+Versão atual (22/12/2026): **capuz sem cauda, mozeta curta e sem almas**, sobre o **pano v3** (pregas desenhadas pelas fórmulas da referência, capuz e
 mozeta num pano só, cintura justa para o cinto de couro da armadura v3).
 
 ## Inspeção (`python3 estudio/inspecionar_glb.py personagens/venancio-cardo`)
 | Item | valor |
 |---|---|
-| problemas | 1: a cor `couro` da paleta (armadura v3) ainda não é usada; some quando o `armadura.py` entrar |
+| problemas | `[]` (nenhum) |
 | altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
-| triângulos | 68 522 (teto do pano 70 000; sobram 31 000 até o limite do design, 100 000) |
-| malhas / ossos | 5 malhas; 89 ossos (52 Mixamo + 37 `sec_`) |
+| triângulos | 92 923 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 473, armadura 11 949, acessórios 9 494 |
+| malhas / ossos | 5 malhas; 91 ossos (52 Mixamo + 39 `sec_`) |
 | influências / vértices sem peso | máx. 4 / 0 |
 
 ## Pano
@@ -38,9 +38,9 @@ crista larga e o vale fechado.
 |---|---|---|
 | `habito_saia` | tabela de raios (72 ângulos × 70 alturas, vales cheios) → cinta justa e franzida de z 1,058 a 0,925 → casco do perfil até a barra + `AMP·f·(1+dobra)` | 14 pregas; 68 mm da crista ao vale na barra; barra 0,738 m; cinta 0,325 m; barra a z 0,043 (frente) e 0,031 (costas); 2 cortes atrás, no fundo de pregas |
 | escapulário | painel esticado (casco na horizontal) sobre túnica, saia, corda e couro, + dobras compridas e franzido na cinta | frente 270 mm, 245 sob o cinto; costas 225 mm; 3 e 2,5 dobras; barra a z 0,439 e 0,229 |
-| `manga_esquerda` | tubo em volta do braço dobrado, 4 dobras saindo de dentro do cotovelo, boca que pende | boca a z 0,874 na guarda; 1 corte de 9 cm |
-| `capuz` + `mozeta` | receita `criarCapuz`: alcance (casco) da cabeça + volume, superelipse, aba, fecho sob o queixo, descida pelo casco convexo **até a barra da mozeta** | um pano só, 161 vértices fundidos na costura; 8 pregas radiais que nascem abaixo do ombro; 0,576 m de largura na guarda; ápice z 1,769 |
-| cauda | os anéis nascem do contorno de uma janela na nuca do próprio capuz | 33 cm, 92 → 21 mm, achatada, torção de 16°, 2 vincos |
+| `manga_esquerda` | tubo em volta do braço dobrado, 4 dobras saindo de dentro do cotovelo, boca que pende; nasce a 100 mm da junta do ombro, sob a mozeta, com debrum na raiz | boca a z 0,874 na guarda; 1 corte de 9 cm |
+| `capuz` + `mozeta` | receita `criarCapuz`: alcance (casco) da cabeça + volume, superelipse, aba, fecho sob o queixo, descida pelo casco convexo **até a barra da mozeta** | um pano só, 161 vértices fundidos na costura; 10 pregas radiais que nascem abaixo do ombro; 0,574 m de largura na guarda; ápice z 1,776; **mozeta curta**: barra a z 1,27 na frente e dos lados e 1,25 atrás (antes 1,22 / 1,21 / 1,15) |
+| nuca do capuz | fecha redonda, sem cauda: bojo de 3 cm (o peso do pano), 4 pregas em diagonal que descem de uma têmpora e morrem do outro lado (`CAPELO["NUCA"]`), 6 que caem e se abrem nos ombros (`QUEDA`) e um rolo macio na base do pescoço (`GOLA`) | pregas de 6 a 19 mm; passagem capuz-ombro alisada |
 
 **Pose de costura.** Manga, capuz e mozeta são desenhados com os braços da guarda
 (`POSE_COSTURA`) e voltam ao descanso pela inversa do skinning, com os pesos gravados no
@@ -78,10 +78,9 @@ antes**: é o preço de a saia não seguir mais a coxa.
 | Malha | Triângulos | Peças do design dentro dela | Como deforma |
 |---|---|---|---|
 | `corpo` | 15 274 | corpo, olhos, barba, veias, zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
-| `roupa` | 39 996 | habito_saia 6 932, capuz com a cauda 4 619, capuz_forro 3 327, habito_tronco 3 782, manga_esquerda 3 740, mozeta 3 494, cinto_corda 3 092, escapulario_costas 2 262, meias 2 066, escapulario_frente 1 974, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
+| `roupa` | 39 996 | habito_saia 6 932, capuz 4 619, capuz_forro 3 327, habito_tronco 3 782, manga_esquerda 3 740, mozeta 3 494, cinto_corda 3 092, escapulario_costas 2 262, meias 2 066, escapulario_frente 1 974, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
 | `cajado` | 5 130 | cajado_haste, campainha | 100% `RightHand` |
 | `acessorios` | 7 228 | livro, corrente, tinteiro, crânio do cinto, rosário | 100% no osso |
-| `almas` | 894 | alma_chamada, alma_chao, alma_ombro (as 3 do design v2) | 100% no osso |
 
 Cada malha tem o atributo de vértice **`peca`** (INT, POINT) e o mapa
 id → nome em `ob["pecas"]` (JSON). Só existem no Blender durante o `modelo.py`.
@@ -112,13 +111,13 @@ segue o `uv_mundo` do Materiais. Props: UV reempacotado, 600 px/m em 1024 px.
 | faixa_braco | `roupa` (`cinza_mortalha`) | 2 cascas de 8,5 mm (6→4,2 e 3,7→2 cm acima do cotovelo) + nó e 2 pontas de ~5 cm (vestir) | RightArm, RightForeArm |
 | habito_saia | `roupa` (`habito` / `habito__avesso`) | pregas desenhadas (ver "Pano"); `SP.pesar_saia` | Hips, UpLegs, Legs (+ `sec_barra`) |
 | escapulario_frente / escapulario_costas | `roupa` (`tinta_preta`) | painel esticado com dobras, numa faixa só, separado no ombro; acima da corda/cintura pesos do corpo, abaixo os da saia | Spine*, Hips, pernas (+ `sec_barra` abaixo de 0,80) |
-| escapulario_coluna / escapulario_franja | — | **só âncoras** para o Props (`pano/ancoras_props.json` e `ctx["ancoras_escapulario"]`): 14 vértebras + sacro no meio do painel de trás, 5 falanges na barra da frente a cada 5,5 cm | — |
+| escapulario_coluna / escapulario_franja | — | **só âncoras** para o Props (`pano/ancoras_props.json` e `ctx["ancoras_escapulario"]`): 14 vértebras + sacro no meio do painel de trás (a 1ª 12 mm abaixo da barra da mozeta, medida no pano), 5 falanges na barra da frente a cada 5,5 cm | — |
 | cinto_corda | `roupa` | anel torcido por cima do escapulário na frente e por baixo dele nas costas; nó a −40°; ponta longa até z 0,62 com nó, curta (~22 cm) para −60°; vestir com os pesos da saia | Hips, pernas |
 | mozeta | `roupa` (`cinza_mortalha__la` / `__avesso`) | mesmo pano do capuz (ver "Pano"); pesos do `.npz` | Spine2, Shoulders, Arms (+ `sec_capa`) |
-| capuz (com a cauda) | `roupa` (`cinza_mortalha__la`) | receita `criarCapuz` (ver "Pano"); pesos do `.npz` | Head, Neck, Spine2 (+ `sec_capuz`) |
+| capuz | `roupa` (`cinza_mortalha__la`) | receita `criarCapuz` (ver "Pano"); pesos do `.npz` | Head, Neck, Spine2 |
 | capuz_forro | `roupa` (`tinta_preta`) | folha de dentro do capuz | idem |
 | manga_esquerda | `roupa` (`habito` / `habito__avesso`) | tubo desenhado no braço dobrado (ver "Pano"); pesos do `.npz` | LeftArm, LeftForeArm |
-| props (cajado, livro, corrente, tinteiro, crânio, rosário, almas) | `cajado`, `acessorios`, `almas` | props.py; 100% no osso | RightHand, Hips, LeftHand, Spine2 |
+| props (cajado, livro, corrente, tinteiro, crânio, rosário) | `cajado`, `acessorios` | props.py; 100% no osso | RightHand, Hips, LeftHand |
 
 ## Histórico: otimização (render #11 → #12)
 Medido peça por peça antes de cortar (`modelo.py` imprime as duas contagens).
@@ -346,14 +345,13 @@ Ajustes desta rodada:
 - Faces que nenhuma câmera vê em 5 poses são apagadas (avesso da saia acima de 0,45 m etc.).
 
 ## Pendências (para os setores)
-- **Animador:** perna fora em walk/run; `alma_chamada` fica dentro da barriga no idle e
-  aparece no escapulário; absorver os remendos em memória.
+- **Animador:** perna fora em walk/run; absorver os remendos em memória.
 - **Materiais:** `pano_prega` na cor, avessos e barra limpa.
 - **Armadura:** ombreiras, cinto e braçadeira (`armadura.py`).
 
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
-`acessorios`, `almas`) com um esqueleto só.
+`acessorios`, `armadura`) com um esqueleto só.
 - **Godot 4:** importe o `.glb`. Em *Import → Skeleton3D → Retarget*, use
   `BoneMap` com `SkeletonProfileHumanoid` (reconhece os nomes `mixamorig:*`). Os
   `sec_` ficam fora do perfil e continuam animando o pano; as 11 ações vêm no `.glb`.
@@ -361,11 +359,11 @@ O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
   *Avatar Definition = Create From This Model*. Ative *Emission* em `olhos` e
   `espectral`.
 - **Mixamo:** envie o **`venancio-cardo_mixamo.fbx`** (só os 52 ossos Mixamo, com os
-  pesos de antes dos `sec_`). O `venancio-cardo.fbx` tem os 89 ossos e o Mixamo
+  pesos de antes dos `sec_`). O `venancio-cardo.fbx` tem os 91 ossos e o Mixamo
   não aceita os extras. Baixe as animações em FBX.
 - **Web (three.js):** `GLTFLoader` + `AnimationMixer` (`SkinnedMesh`, 4 influências):
   ```js
   new GLTFLoader().load('venancio-cardo.glb', (g) => scene.add(g.scene));
   ```
   As partes emissivas usam `emissive`/`emissiveIntensity`; um `UnrealBloomPass`
-  realça olhos e almas. `g.scene.getObjectByName('cajado')` acha o cajado.
+  realça olhos, veias e runas. `g.scene.getObjectByName('cajado')` acha o cajado.

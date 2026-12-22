@@ -5,8 +5,8 @@ objetos já nomeados com o nome da peça do design. Cada prop é modelado no
 referencial dele mesmo:
   - origem na pega (cajado: centro do punho fechado) ou no ponto de fixação
     (livro: argola da corrente; corrente, tinteiro e crânio do cinto: o ponto
-    onde prendem no cinto; campainha: o ponto de suspensão sob o queixo;
-    rosário: centro do punho esquerdo; almas: a base da chama);
+    onde prendem no cinto; campainha: o fundo do gancho da virola;
+    rosário: centro do punho esquerdo);
   - +Z é o comprimento (o cajado sobe em +Z; o que pende desce em -Z);
   - -Y é a frente do prop (a face do crânio, a capa do livro, o lado de fora).
 
@@ -414,7 +414,7 @@ def igualar_texel(objs, referencia):
     densidade dela vira a de todos. Os outros são escalados para essa
     densidade e empacotados sem reescalar (cabem com folga).
     """
-    empacotar_uv(referencia, True, 0.01)
+    empacotar_uv(referencia, True, 0.002)
     fator = 1.0
     for _ in range(6):            # se algum prop não couber em 0–1, todos descem juntos
         alvo = densidade(referencia) * fator
@@ -619,18 +619,6 @@ def pesos_finais(roupa, corpo, acessorios, anim=None):
         antes = anim._pesos(acessorios)
         anim._guardar(acessorios, antes.keys(), antes)
     _gravar_receitas(acessorios, fonte, True)
-    # alma do chamado: no osso do fio do rosário, que pende a prumo da mão (ALMA_CHAMADA)
-    almas = bpy.data.objects.get("almas")
-    if almas is not None and "sec_rosario_1" in {b.name for b in almas.parent.data.bones}:
-        ids = {n: int(i) for i, n in json.loads(almas["pecas"]).items()}
-        at = almas.data.attributes["peca"].data
-        vs = [v.index for v in almas.data.vertices if at[v.index].value == ids["alma_chamada"]]
-        if anim is not None:
-            antes = anim._pesos(almas)
-            anim._guardar(almas, vs, antes)
-        for g in almas.vertex_groups:
-            g.remove(vs)
-        (almas.vertex_groups.get("sec_rosario_1") or almas.vertex_groups.new(name="sec_rosario_1")).add(vs, 1.0, "REPLACE")
 
 
 # ==========================================================================
@@ -813,7 +801,7 @@ def uv_plana(ob, eixo_u=0, eixo_v=1):
 
 
 # ==========================================================================
-# Crânio (relíquia de osso limpo) e chama (alma)
+# Crânio (relíquia de osso limpo)
 # ==========================================================================
 
 def _furos_cranio(q):
@@ -903,20 +891,23 @@ def _dente(m_dente, larg, alt, prof, quebrado=False):
     return ob
 
 
-def cranio(nome, material, escala=1.0, mandibula=True, alvo_tris=1500, vazio=None):
+def cranio(nome, material, escala=1.0, mandibula=True, alvo_tris=1500, vazio=None, fecha=0.0, relevo=None, passo=None):
     """
     Crânio humano com a face para -Y e a origem no centro da abóbada (~0,20 m de
     altura com mandíbula na escala 1). Volume por campo (`_campo_cranio`): órbitas e
     abertura nasal (em pera) de borda viva, arco zigomático solto da têmpora, dentes
     separados (um falta e um quebrou); mandíbula 8 mm abaixo (boca entreaberta).
     `vazio`: material do fundo das órbitas e do nariz (só as faces a > 5 mm da borda).
+    `fecha`: quanto a mandíbula sobe (m, escala 1; 0,0075 encosta os dentes: boca atada).
+    `relevo(q, d)`: escultura a mais sobre o campo (q espelhado, m na escala 1); `passo`: grade (m).
     """
     s = escala
 
     def campo(p):
-        return _campo_cranio(p / s) * s
+        d = _campo_cranio(p / s)
+        return (d if relevo is None else relevo(p / s, d)) * s
     lo, hi = (-0.080 * s, -0.106 * s, -0.076 * s), (0.080 * s, 0.110 * s, 0.110 * s)
-    ob = osso_sdf(nome, campo, lo, hi, 0.0024 * s if s > 0.8 else 0.0030 * s, alvo_tris, material, canto=0.14)
+    ob = osso_sdf(nome, campo, lo, hi, passo or (0.0024 * s if s > 0.8 else 0.0030 * s), alvo_tris, material, canto=0.14)
     uv_smart(ob, 60)
     if vazio is not None:
         ob.data.materials.append(vazio)
@@ -939,68 +930,19 @@ def cranio(nome, material, escala=1.0, mandibula=True, alvo_tris=1500, vazio=Non
         mand = osso_sdf("mand", lambda p: _campo_mandibula(p / s) * s, (-0.070 * s, -0.092 * s, -0.128 * s),
                         (0.070 * s, 0.040 * s, -0.012 * s), 0.0026 * s, 250, material)
         pecas.append(mand)
+        transformar(mand, Matrix.Translation((0, 0, fecha * s)))
         n_i = 8
         for k in range(n_i):
             if k == 2:
                 continue
             a = math.radians(-54 + 108 * k / (n_i - 1))
-            c = Vector((0.0265 * math.sin(a), -0.0465 - 0.0265 * math.cos(a), -0.0890)) * s
+            c = Vector((0.0265 * math.sin(a), -0.0465 - 0.0265 * math.cos(a), -0.0890 + fecha)) * s
             d = _dente(material, 0.0054 * s, 0.0110 * s, 0.0064 * s)
             pecas.append(transformar(d, Matrix.Translation(c) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.pi, 4, "Y")))
     for o in pecas:
         if not o.data.uv_layers:
             uv_smart(o, 66)
     return juntar(pecas, nome)
-
-
-def chama(nome, altura, material, seed=0, eixo=(0, 0, 1), rastro=0.08, linguas=2):
-    """Alma: gota com línguas e rastro torcido embaixo (sem figura). Base na origem."""
-    r = random.Random(seed)
-    eixo = Vector(eixo).normalized()
-    R = altura * 0.30
-    pecas = []
-
-    def gota(n, h, raio_max, torcao, inclina, lados, aneis):
-        verts, faces = [Vector((0, 0, 0))], []
-        for i in range(1, aneis):
-            u = i / aneis
-            rr = raio_max * math.sin(math.pi * u ** 0.7)
-            for k in range(lados):
-                a = 2 * math.pi * k / lados + torcao * u
-                verts.append(Vector((rr * math.cos(a) + inclina * h * u * u, rr * math.sin(a), h * u)))
-        verts.append(Vector((inclina * h, 0, h)))
-        top = len(verts) - 1
-        for k in range(lados):
-            faces.append((0, 1 + (k + 1) % lados, 1 + k))
-        for i in range(aneis - 2):
-            for k in range(lados):
-                a, b = 1 + i * lados + k, 1 + i * lados + (k + 1) % lados
-                faces.append((a, b, b + lados, a + lados))
-        last = 1 + (aneis - 2) * lados
-        for k in range(lados):
-            faces.append((last + k, last + (k + 1) % lados, top))
-        return malha(n, verts, faces, material)
-    pecas.append(gota(nome + "_c", altura, R, 1.2, 0.0, 8, 7))
-    for j in range(linguas):
-        ang = (j - (linguas - 1) / 2) * 1.1 + r.uniform(-0.2, 0.2)
-        g = gota(nome + "_l", altura * r.uniform(0.45, 0.6), R * 0.45, 0.8, 0.35, 6, 5)
-        transformar(g, Matrix.Translation((0, 0, altura * 0.38)) @ Matrix.Rotation(r.uniform(0, 2 * math.pi), 4, "Z")
-                    @ Matrix.Rotation(ang * 0.5, 4, "Y"))
-        pecas.append(g)
-    if rastro > 0:
-        pts, rs = [], []
-        for i in range(11):
-            u = i / 10
-            a = 2.6 * math.pi * u + r.uniform(0, 0.3)
-            pts.append(Vector((R * 0.45 * u * math.cos(a), R * 0.45 * u * math.sin(a), altura * 0.12 - rastro * u)))
-            rs.append(R * 0.38 * (1 - u) + 0.0012)
-        pecas.append(tubo(nome + "_r", pts, rs, material, lados=5))
-    for o in pecas:
-        if not o.data.uv_layers:
-            uv_smart(o)
-    ob = juntar(pecas, nome)
-    transformar(ob, Vector((0, 0, 1)).rotation_difference(eixo).to_matrix().to_4x4())
-    return acabar(ob, 80, wn=False)
 
 
 # ==========================================================================
@@ -1243,181 +1185,53 @@ def franja(m, pontos):
 # ==========================================================================
 # 1. Cajado de freixo com o crânio do Abade Ourique (RightHand)
 # ==========================================================================
-# Referencial: origem no centro do punho fechado, +Z ao longo da haste (para
-# cima), -Y = frente (para onde olha o crânio). Medidas: haste de freixo de
-# ~1,85 m (Ø 38–42 mm; na pega, o diâmetro que a mão fecha), crânio adulto de
-# 0,20 × 0,14 × 0,18 m, ponteira de ferro de 6,5 cm.
-NOS_HASTE = ((-0.60, 0.4), (0.15, 2.3), (0.40, 4.1))     # (z local, ângulo): nós do freixo
+# Báculo da Espinha: desenho e medidas em cajado.md; as partes (haste, virola, vértebra,
+# crânio, gancho...) estão em cajado.py, soltas, para as armas dos outros níveis usarem.
+# Referencial: origem no centro do punho fechado, +Z ao longo da haste (para cima),
+# -Y = frente (para onde olha o crânio), +X = lado do corpo.
 
-
-def _raio_haste(z, z_base, z_topo, r_pega):
-    t = (z - z_base) / (z_topo - z_base)
-    r = 0.0186 + 0.0022 * t                        # freixo mais grosso em cima
-    w = math.exp(-(z / 0.075) ** 4)                # zona da pega (gasta, do diâmetro da mão)
-    return r * (1 - w) + r_pega * w
-
-
-def cajado(m, z_base=-1.156, z_cranio=0.752, r_pega=0.0205):
-    """Haste + ponteira + amarras de couro + arame + crânio com mandíbula + órbitas acesas.
-    Uma malha (`cajado_haste`) com 5 materiais. Devolve [cajado_haste]."""
-    madeira, couro = mat(m, "tinta_preta__madeira"), mat(m, "tinta_preta__couro")
-    ferro, osso, luz = m["ferro"], m["osso"], m["espectral"]
-    rnd = random.Random(1348)
-    z_topo = z_cranio - 0.030                      # a haste entra no forame magno (escondida)
-    # --- haste: anéis densos só onde a forma muda (nós, pega, pontas) ---
-    zs = {z_base + 0.050, z_base + 0.066}
-    z = z_base + 0.066
-    while z < z_topo:
-        zs.add(round(z, 4))
-        z += 0.13
-    zs.add(z_topo)
-    for zn, _ in NOS_HASTE:
-        for d in (-0.045, -0.022, 0.0, 0.022, 0.045):
-            zs.add(zn + d)
-    for d in (-0.11, -0.075, -0.04, 0.04, 0.075, 0.11):
-        zs.add(d)
-    zs = sorted(z for z in zs if z_base + 0.05 <= z <= z_topo)
-    lados = 12
-    verts, faces, uvs = [], [], []
-    perim = 2 * math.pi * 0.021
-    partes = 3
-    for i, z in enumerate(zs):
-        r0 = _raio_haste(z, z_base, z_topo, r_pega)
-        for k in range(lados):
-            a = 2 * math.pi * k / lados
-            r = r0 * (1 + 0.025 * math.sin(3 * a + z * 7.0) * (1 - math.exp(-(z / 0.08) ** 4)))
-            for zn, an in NOS_HASTE:     # nó: calombo de um lado só
-                r += 0.0065 * math.exp(-((z - zn) / 0.024) ** 2) * max(0.0, math.cos(a - an)) ** 3
-            verts.append((r * math.cos(a), r * math.sin(a), z))
-    total = zs[-1] - zs[0]
-    for i in range(len(zs) - 1):
-        parte = min(partes - 1, int(((zs[i] + zs[i + 1]) / 2 - zs[0]) / total * partes))
-        v0 = zs[0] + parte * total / partes
-        for k in range(lados):
-            a, b = i * lados + k, i * lados + (k + 1) % lados
-            faces.append((a, b, b + lados, a + lados))
-            u0, u1 = k / lados * perim + parte * (perim + 0.05), (k + 1) / lados * perim + parte * (perim + 0.05)
-            uvs.append([(u0, zs[i] - v0), (u1, zs[i] - v0), (u1, zs[i + 1] - v0), (u0, zs[i + 1] - v0)])
-    haste = acabar(malha("haste", verts, faces, madeira, uvs), 50, wn=False)
-    # --- ponteira de ferro (forma de torno com lábio) + 2 cravos ---
-    rb = _raio_haste(z_base + 0.06, z_base, z_topo, r_pega)
-    zb = z_base
-    pont = torno("ponteira", [(0.0, zb), (0.014, zb), (rb + 0.001, zb + 0.003), (rb + 0.0035, zb + 0.009),
-                              (rb + 0.0035, zb + 0.052), (rb + 0.0055, zb + 0.055), (rb + 0.0055, zb + 0.062),
-                              (rb + 0.0035, zb + 0.065), (rb - 0.0005, zb + 0.066)], ferro, lados=12)
-    pont = acabar(pont, 35)
-    cravos = []
-    for a in (0.3, 0.3 + math.pi):
-        c = Vector((math.cos(a), math.sin(a), 0)) * (rb + 0.0035) + Vector((0, 0, zb + 0.030))
-        cr = torno("cravo", [(0.0035, -0.0005), (0.003, 0.0012), (0.0, 0.0022)], ferro, lados=6)
-        transformar(cr, Matrix.Translation(c) @ Vector((0, 0, 1)).rotation_difference(c.xy.to_3d().normalized())
-                    .to_matrix().to_4x4())
-        cravos.append(acabar(cr, 50, wn=False))
-    # --- crânio do abade (osso) + órbitas (espectral) ---
-    M_CR = Matrix.Translation((0, -0.005, z_cranio)) @ Matrix.Rotation(math.radians(10), 4, "X")
-    cr = transformar(cranio("cranio_abade", osso, 1.0, True, alvo_tris=1400, vazio=m["tinta_preta"]), M_CR)
-    orbs = [transformar(esfera("orb", (s * 0.0262, -0.052, -0.007), (0.0108, 0.007, 0.0098), luz, 10, 6), M_CR)
-            for s in (1, -1)]
-    orbs = [acabar(o, 80, wn=False) for o in orbs]
-    t_cr = BVHTree.FromObject(cr, bpy.context.evaluated_depsgraph_get())
-    # --- amarras de couro: uma tira em hélice (5 voltas) sob o crânio ---
-    z1, z0 = z_cranio - 0.072, z_cranio - 0.160
-    pts, nrm = [], []
-    n_h = 5 * 12
-    for i in range(n_h + 1):
-        u = i / n_h
-        a = 2 * math.pi * 5 * u + 0.4
-        z = z1 + (z0 - z1) * u
-        rr = _raio_haste(z, z_base, z_topo, r_pega) + 0.0018 + 0.0006 * math.sin(a * 0.5)
-        d = Vector((math.cos(a), math.sin(a), 0))
-        pts.append(d * rr + Vector((0, 0, z - 0.0025 * math.sin(a))))   # volta levemente torta
-        nrm.append(d)
-    helice = varrer("amarra", pts, retangulo(0.0028, 0.0145), couro, normais=nrm)
-    # ponta solta da tira, presa por baixo da última volta
-    a_f = 2 * math.pi * 5 + 0.4
-    d_f = Vector((math.cos(a_f), math.sin(a_f), 0))
-    t_f = Vector((-math.sin(a_f), math.cos(a_f), 0))
-    rr = _raio_haste(z0, z_base, z_topo, r_pega) + 0.0035
-    ponta = varrer("amarra_p", [d_f * rr + Vector((0, 0, z0)), d_f * (rr + 0.002) + t_f * 0.012 + Vector((0, 0, z0 - 0.018)),
-                                d_f * (rr + 0.006) + t_f * 0.016 + Vector((0, 0, z0 - 0.040))],
-                   retangulo(0.0028, 0.013), couro, normais=[d_f] * 3)
-    # 2 tiras subindo pelas têmporas (nunca pelas órbitas) até a calota
-    tiras = []
-    for s in (1, -1):
-        loc = [(s * 0.013, 0.012, -0.092), (s * 0.045, 0.006, -0.062), (s * 0.068, -0.002, -0.020),
-               (s * 0.072, 0.002, 0.020), (s * 0.060, 0.006, 0.065), (s * 0.032, 0.010, 0.098), (0.0, 0.012, 0.107)]
-        caminho = suavizar_caminho([M_CR @ Vector(p) for p in loc], 2)
-        pp, nn = [], []
-        for p in caminho:
-            hit, nor, _, _ = t_cr.find_nearest(p)
-            pp.append(hit + nor * 0.0022 if hit is not None else p)
-            nn.append(nor if hit is not None else Vector((s, 0, 0)))
-        topo_tira = Vector((s * 0.021, 0.004, z1 + 0.004))
-        pp.insert(0, topo_tira)
-        nn.insert(0, Vector((s, 0, 0)))
-        tiras.append(varrer("tira", pp, retangulo(0.0026, 0.012), couro, normais=nn))
-    amarras = [acabar(o, 40, wn=True) for o in [helice, ponta] + tiras]
-    # --- arame de ferro: 3 voltas sob o couro + amarrilhos da mandíbula ---
-    arames = []
-    pts = []
-    for i in range(37):
-        u = i / 36
-        a = 2 * math.pi * 3 * u
-        z = z0 - 0.006 - 0.018 * u
-        rr = _raio_haste(z, z_base, z_topo, r_pega) + 0.0013
-        pts.append(Vector((rr * math.cos(a), rr * math.sin(a), z)))
-    arames.append(tubo("arame", pts, 0.0013, ferro, lados=4))
-    for s in (1, -1):        # do ramo da mandíbula ao arco zigomático
-        loc = [(s * 0.062, 0.006, -0.050), (s * 0.067, 0.001, -0.033), (s * 0.071, -0.004, -0.018)]
-        arames.append(tubo("arame_m", [M_CR @ Vector(p) for p in loc], 0.0011, ferro, lados=4))
-    arames = [acabar(o, 80, wn=False) for o in arames]
-    ob = juntar([haste, pont] + cravos + [cr] + orbs + amarras + arames, "cajado_haste")
-    ob["pecas"] = "cajado_haste, cajado_ponteira, cajado_amarras (+arame), cranio_abade, cranio_abade_orbitas"
-    RELATORIO["cajado_local"] = {"z_base": z_base, "z_cranio": z_cranio, "r_pega": r_pega}
+def cajado(m, z_base=-1.156, r_pega=0.0185):
+    """Haste torta, pega de couro, ponteira, virola com gancho e raízes, coluna de vértebras e
+    crânio atado. Uma malha (`cajado_haste`). Devolve [cajado_haste]."""
+    import cajado as CJ
+    partes = CJ.montar(m, z_base, r_pega)
+    RELATORIO["cajado_local"] = {"z_base": z_base, "r_pega": r_pega,
+                                 "tris_por_peca": {n: sum(tris(o) for o in obs) for n, obs in partes.items()}}
+    ob = juntar([o for obs in partes.values() for o in obs], "cajado_haste")
+    ob["pecas"] = ", ".join(partes)
     return [ob]
 
 
-def queixo_cajado(z_cranio=0.752):
-    """Ponto sob o queixo (mandíbula) no referencial do cajado."""
-    M_CR = Matrix.Translation((0, -0.005, z_cranio)) @ Matrix.Rotation(math.radians(10), 4, "X")
-    return M_CR @ Vector((0, -0.078, -0.121))
-
-
 # ==========================================================================
-# 2. Campainha de finados (ferro), pendurada sob o queixo (RightHand)
+# 2. Campainha de finados (ferro), no gancho da virola (RightHand)
 # ==========================================================================
-# Referencial: origem no ponto de suspensão (argola de arame sob o queixo),
+# Referencial: origem no ponto de suspensão (cajado.SINO, onde a argola passa no gancho),
 # pende em -Z. Sino de mão de museu: ~12 cm de altura e Ø ~9,4 cm (V&A
 # O127696); aqui 9,2 cm de corpo e Ø 9,2 cm na boca, lábio grosso.
 
-def campainha(m, recuo=Vector((0, 0.0, 0)), n_elos=2):
-    """Argola sob o queixo (com o arame até a mandíbula), elos, sino, asa e badalo. `recuo` é o
-    vetor (referencial da campainha) da argola de suspensão até o queixo (o arame vai até lá)."""
+def campainha(m, n_elos=2):
+    """Argola que passa no gancho, elos, asa, sino e badalo."""
     ferro = m["ferro"]
     pecas = []
-    # argola de arame (pendurada no queixo) e o arame que a liga à mandíbula
-    R_a, r_a = 0.009, 0.0018
-    pecas.append(toro("argola", R_a, r_a, ferro, seg=10, lados=4,
+    # argola: atravessa a barra do gancho (12 mm), por isso é mais larga que os elos
+    R_a, r_a = 0.0125, 0.0021
+    pecas.append(toro("argola", R_a, r_a, ferro, seg=12, lados=4,
                       mt=Matrix.Translation((0, 0, R_a)) @ Matrix.Rotation(math.pi / 2, 4, "X")))
-    topo_arg = Vector((0, 0, 2 * R_a))
-    if recuo.length > 0.004:
-        pecas.append(tubo("arame_q", [topo_arg, topo_arg + Vector(recuo) * 0.5 + Vector((0, 0, 0.004)),
-                                      topo_arg + Vector(recuo)], 0.0012, ferro, lados=4))
     # elos alternados a 90°
     R, r, al = 0.0085, 0.0021, 1.45
     passo = 2 * R * al - 2.3 * r
     z = -(R * al - r)
     for k in range(n_elos):
-        rot = Matrix.Rotation(math.pi / 2, 4, "Y") @ (Matrix.Rotation(math.pi / 2, 4, "X") if k % 2 == 0 else Matrix())
+        rot = Matrix.Rotation(math.pi / 2, 4, "Y") @ (Matrix.Rotation(math.pi / 2, 4, "X") if k % 2 else Matrix())
         pecas.append(toro("elo", R, r, ferro, seg=10, lados=4, alongar=al, mt=Matrix.Translation((0, 0, z)) @ rot))
         z -= passo
     # asa (coroa) do sino
     z_asa = z + passo - (R * al - r) - 0.007
     pecas.append(toro("asa", 0.0075, 0.0026, ferro, seg=10, lados=4,
-                      mt=Matrix.Translation((0, 0, z_asa)) @ Matrix.Rotation(math.pi / 2, 4, "X")))
+                      mt=Matrix.Translation((0, 0, z_asa)) @ Matrix.Rotation(math.pi / 2, 4, "Y")))
     zt = z_asa - 0.0075
-    perfil = [(0.0, 0.0), (0.012, -0.001), (0.022, -0.004), (0.028, -0.010), (0.0305, -0.020), (0.031, -0.036),
-              (0.034, -0.056), (0.040, -0.073), (0.0455, -0.085), (0.0465, -0.0905), (0.0445, -0.0925),
+    perfil = [(0.0, 0.0), (0.012, -0.001), (0.022, -0.004), (0.028, -0.010), (0.0305, -0.020), (0.0310, -0.030),
+              (0.0330, -0.032), (0.0330, -0.036), (0.0315, -0.038), (0.034, -0.056), (0.040, -0.073), (0.0455, -0.085), (0.0465, -0.0905), (0.0445, -0.0925),
               (0.040, -0.089), (0.035, -0.078), (0.027, -0.050), (0.022, -0.020), (0.0, -0.008)]
     sino = torno("sino", [(r_, zt + z_) for r_, z_ in perfil], ferro, lados=16, inverter=True)
     pecas.append(sino)
@@ -1924,25 +1738,6 @@ def rosario(m, baixo=Vector((0, 0, -1)), comprimento=0.28, raio=None):
 
 
 # ==========================================================================
-# 8. Almas (chamas emissivas)
-# ==========================================================================
-# A alma do chamado flutua na vertical do fio do rosário: o osso do fio (sec_rosario_1) pende
-# sempre a prumo da mão, então "para cima" e "para a frente" valem em qualquer pose. Presa à mão
-# ela girava com o punho e entrava na barriga no idle.
-ALMA_CHAMADA = {"frente": 0.17, "acima": 0.19}      # m, do alto do fio até a base da chama
-ALMAS = {   # nome: (altura, seed, eixo, rastro, línguas)
-    "alma_chamada": (0.095, 1, (0, 0, 1), 0.08, 2),
-    "alma_ombro": (0.09, 2, (0.25, 0.1, 1), 0.06, 2),
-    "alma_chao": (0.10, 4, (0, 0, 1), 0.06, 2),
-}
-
-
-def alma(m, nome):
-    h, seed, eixo, rastro, ling = ALMAS[nome]
-    return [chama(nome, h, m["espectral"], seed=seed, eixo=eixo, rastro=rastro, linguas=ling)]
-
-
-# ==========================================================================
 # Montagem no Venâncio (posições, texel, .glb avulsos e prender)
 # ==========================================================================
 
@@ -2029,7 +1824,7 @@ def montar(m, ctx):
     pasta = pathlib.Path(ctx["pasta"])
     R = RELATORIO
 
-    # ---------------- pose de apresentação: cajado, campainha, rosário, almas ----------------
+    # ---------------- pose de apresentação: cajado, campainha, rosário ----------------
     posar(arm, pose)
     bpy.context.view_layer.update()
     pb = arm.pose.bones[P + "RightHand"]
@@ -2051,19 +1846,14 @@ def montar(m, ctx):
     r_pega = R_PEGA
     R["pega"] = {"punho": tuple(round(c, 4) for c in punho), "eixo": tuple(round(c, 4) for c in eixo),
                  "no_osso_RightHand": tuple(round(c, 4) for c in PEGA_NO_OSSO), "raio_pega": r_pega}
-    Z_CRANIO_W = 1.908                     # centro do crânio do abade (design: ~1,91 m)
     z_base = (0.0 - punho.z) / eixo.z
-    z_cr = (Z_CRANIO_W - punho.z) / eixo.z
     mt_rh = matriz_osso(arm, P + "RightHand")
-    R["topo_h"] = M_caj @ Vector((0, 0, z_cr - 0.088))
-    # campainha: suspensão à frente do queixo, longe o bastante da haste para o sino não tocá-la
-    qx_l = queixo_cajado(z_cr)              # no referencial do cajado (Z = eixo da haste)
-    qx = M_caj @ qx_l
+    R["topo_h"] = M_caj @ Vector((0, 0, 0.664))
+    # campainha: a argola passa no gancho da virola (ponto igual em todas as armas) e pende a prumo
+    import cajado as CJ
     frente_h = Vector((frente.x, frente.y, 0)).normalized()
-    precisa = 0.0465 + 0.023 + 0.006        # raio do sino + haste com arame + folga
-    susp = M_caj @ (qx_l + Vector((0, -1, 0)) * max(0.0, precisa + qx_l.y) + Vector((0, 0, -0.004)))
+    susp = M_caj @ Vector(CJ._m(CJ.SINO))
     M_camp = matriz_eixos(frente_h.cross(Vector((0, 0, 1))) * -1, -frente_h, Vector((0, 0, 1)), susp)
-    recuo_local = M_camp.inverted().to_3x3() @ (qx - susp)
     R["campainha_suspensao"] = tuple(round(c, 3) for c in susp)
     # rosário: referencial do punho esquerdo
     pe = arm.pose.bones[P + "LeftHand"]
@@ -2075,7 +1865,6 @@ def montar(m, ctx):
     M_ros = matriz_eixos(x_m, y_m, z_m, centro_punho)
     baixo_ros = M_ros.inverted().to_3x3() @ Vector((0, 0, -1))
     mt_lh = matriz_osso(arm, P + "LeftHand")
-    poses_almas = {"alma_ombro": (Vector((0.38, 0.15, 1.58)), matriz_osso(arm, P + "Spine2"), P + "Spine2")}
     pose_descanso(arm)
     bpy.context.view_layer.update()
 
@@ -2280,9 +2069,9 @@ def montar(m, ctx):
 
     # ---------------- construção (referencial de cada prop) ----------------
     objs = {}
-    objs["cajado_haste"] = cajado(m, z_base=z_base, z_cranio=z_cr, r_pega=r_pega)[0]
+    objs["cajado_haste"] = cajado(m, z_base=z_base, r_pega=r_pega)[0]
     R["pega"].update(folgas_pega(pontos_mao, objs["cajado_haste"]))
-    objs["campainha"] = campainha(m, recuo=recuo_local)[0]
+    objs["campainha"] = campainha(m)[0]
     objs["livro_capa"] = livro(m, baixo=baixo_livro)[0]
 
     objs["corrente"] = corrente(m, [[p - argola for p in v] for v in lados_w], [p - argola for p in toco_w])[0]
@@ -2300,8 +2089,6 @@ def montar(m, ctx):
         math.degrees(math.atan2((_no - _alvo).xy.length, _no.z - _alvo.z)), 1)}
     objs["rosario"] = rosario(m, baixo=baixo_ros, raio=raio_punho)[0]
     fio_d = [M_ros_d @ p for p in R.pop("_rosario_fio")]
-    for nome in ALMAS:
-        objs[nome] = alma(m, nome)[0]
     # relicário do escapulário: âncoras do Modelador → superfície do pano de agora
     anc = ctx.get("ancoras_escapulario") or json.loads((pasta / "pano" / "ancoras_props.json").read_text(encoding="utf-8"))
     vert = [a["co"] for a in anc["escapulario_coluna"] if a["tipo"] == "vertebra"]
@@ -2347,8 +2134,7 @@ def montar(m, ctx):
     avulsos = {"cajado": ["cajado_haste", "campainha"], "campainha": ["campainha"],
                "livro": ["livro_capa"], "corrente": ["corrente"], "tinteiro": ["tinteiro_chifre"],
                "cranio_cinto": ["cranio_cinto"], "rosario": ["rosario"],
-               "ossos_escapulario": ["escapulario_coluna", "escapulario_franja"],
-               "almas": list(ALMAS)}
+               "ossos_escapulario": ["escapulario_coluna", "escapulario_franja"]}
     # o cajado avulso leva a campainha pendurada no lugar dela
     M_camp_no_caj = M_caj.inverted() @ M_camp
     _t = BVHTree.FromObject(objs["cajado_haste"], bpy.context.evaluated_depsgraph_get(), deform=False)
@@ -2357,28 +2143,14 @@ def montar(m, ctx):
     transformar(objs["campainha"], M_camp_no_caj)
     exportar_avulso([objs[n] for n in avulsos["cajado"]], pasta / "props" / "cajado.glb")
     transformar(objs["campainha"], M_camp_no_caj.inverted())
-    for i, n in enumerate(ALMAS):            # no almas.glb ficam lado a lado, 15 cm entre si
-        transformar(objs[n], Matrix.Translation((0.15 * i, 0, 0)))
     for nome, lista in avulsos.items():
         if nome != "cajado":
             exportar_avulso([objs[n] for n in lista], pasta / "props" / f"{nome}.glb")
-    for i, n in enumerate(ALMAS):
-        transformar(objs[n], Matrix.Translation((-0.15 * i, 0, 0)))
 
     # ---------------- prender nos ossos (descanso) ----------------
     posicionar([objs["cajado_haste"]], arm, P + "RightHand", mt_rh.inverted() @ M_caj)
     posicionar([objs["campainha"]], arm, P + "RightHand", mt_rh.inverted() @ M_camp)
     posicionar([objs["rosario"]], arm, P + "LeftHand", mt_lh.inverted() @ M_ros)
-    for nome, (pos, mt, osso) in poses_almas.items():
-        posicionar([objs[nome]], arm, osso, mt.inverted() @ Matrix.Translation(pos))
-    # mesmo referencial do osso sec_rosario_1 (animacao.criar_ossos): Y desce pelo fio, X é a frente
-    y_f = (fio_d[1] - fio_d[0]).normalized()
-    z_f = Vector((1, 0, 0)).cross(y_f).normalized()
-    x_f = y_f.cross(z_f)
-    base_alma = fio_d[0] + x_f * ALMA_CHAMADA["frente"] - y_f * ALMA_CHAMADA["acima"]
-    posicionar([objs["alma_chamada"]], arm, P + "LeftHand", matriz_eixos(x_f, (-y_f).cross(x_f), -y_f, base_alma))
-    R["alma_chamada_descanso"] = tuple(round(c, 3) for c in base_alma)
-    posicionar([objs["alma_chao"]], arm, P + "Hips", Matrix.Translation((0.30, -0.45, 0.17)))
     posicionar([objs["livro_capa"]], arm, P + "Hips", M_livro)
     posicionar([objs["corrente"]], arm, P + "Hips", M_cor)
     posicionar([objs["tinteiro_chifre"]], arm, P + "Hips", M_tin)
@@ -2396,6 +2168,9 @@ def montar(m, ctx):
     SEC.update(CORRENTE=[tuple(topo_v), tuple(meio_q), tuple(argola)], LIVRO_CENTRO=tuple(centro_l),
                FITA=[tuple(fita_z1), tuple(fita_p2)], CRANIO=[tuple(K), tuple(centro_cp)],
                ROSARIO=[tuple(fio_d[0]), tuple(fio_d[1])])
+    # mola do sino: da argola à boca, no descanso (animacao.CAMPAINHA)
+    m_sino = mt_rh.inverted() @ M_camp
+    SEC["CAMPAINHA"] = [tuple(m_sino @ Vector((0, 0, z))) for z in (0.0, -R["campainha_altura"])]
     hips = ("osso", H)
     # livro: encostado na saia, anda com ela no ponto de apoio; a mola entra só com MOLA_LIVRO,
     # para balançar sem se afastar do corpo
@@ -2490,7 +2265,6 @@ def montar(m, ctx):
     t_livro = bvh_fora(objs["livro_capa"])
     R["folgas_mm"] = {
         "sino_x_cajado": round(R.pop("_folga_sino") * 1000, 1),
-        "fio_rosario_x_alma_chamada": round(folga_entre(objs["rosario"], objs["alma_chamada"]) * 1000, 1),
         "tinteiro_x_cranio_cinto": round(folga_entre(objs["tinteiro_chifre"], objs["cranio_cinto"]) * 1000, 1),
         "livro_x_saia": round(menor * 1000, 1),
         "corrente_x_livro": folga_mm(objs["corrente"], t_livro),

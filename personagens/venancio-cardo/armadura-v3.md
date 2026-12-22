@@ -50,7 +50,7 @@ degraus abaixo, que lê na silhueta. Sem espinhos, sem caveira, sem dente de ser
   do pescoço e não passam pela axila nem prendem o braço.
 - **Frente:** de cada canto da frente da placa 1 até o centro do peito, z ≈ 1,33, onde se
   prendem num **colchete de capa** de ferro (gancho e olhal, 42 × 18 × 4 mm).
-- **Costas:** de um canto de trás ao outro, z ≈ 1,36, passando **por baixo da cauda**.
+- **Costas:** de um canto de trás ao outro, z ≈ 1,36.
 - Cada ponta: chapinha de ferro de 24 × 18 mm sob a moldura, com 1 rebite.
 
 ### Posição, convivência e largura

@@ -757,7 +757,7 @@ def bracadeira(m, ctx, arm):
 
 def _carta_faixa(t, eixo, meia=14, voltas=14):
     """Tira de pano sob uma correia. eixo = pontos 3D (m) perto do pano; a tira é medida
-    ao longo da normal do pano, de dentro para fora (a cauda do capuz fica por cima)."""
+    ao longo da normal do pano, de dentro para fora."""
     cen = np.array([0.0, -0.045, 1.25])
 
     def no_pano(x):                                            # do eixo do tronco para fora
@@ -773,7 +773,8 @@ def _carta_faixa(t, eixo, meia=14, voltas=14):
         k = np.linspace(0, 1, len(p))[:, None]
         p += (ini - p[0]) * (1 - k) ** 6 + (fim - p[-1]) * k ** 6
         p = np.array([no_pano(x) for x in p])
-    p = V.curva(p[:: max(1, len(p) // 10)] if len(p) > 24 else p, 0.004)
+    k = max(1, len(p) // 10)
+    p = V.curva(np.vstack([p[:-k:k], p[-1:]]) if len(p) > 24 else p, 0.004)      # a ponta entra sempre: sem ela a correia parava antes do colchete
     N = np.array([np.array(t.find_nearest(Vector(x))[1]) for x in p])
     N *= np.sign(((p - cen) * N).sum(1, keepdims=True))
     N = ndi.gaussian_filter1d(N, 4, axis=0, mode="nearest")
@@ -797,13 +798,13 @@ def _carta_faixa(t, eixo, meia=14, voltas=14):
 
 
 def correias(m, ctx, arm, cantos):
-    """Arreio: 2 correias na frente até o colchete, 1 nas costas sob a cauda."""
+    """Arreio: 2 correias na frente até o colchete, 1 nas costas."""
     if not ctx.get("mozeta"):
         return {}
     M_C, M_F = mat(m, "couro"), mat(m, "ferro__negro")
-    t = V.arvore(ctx["mozeta"])                                # pano da frente e das costas (a cauda é do capuz)
-    if ctx.get("capuz"):                                       # e a descida do capuz acima da costura, sem a cauda
-        t = V.arvore(ctx["mozeta"], ctx["capuz"], filtro_face=lambda me, f: f.center.z < 1.46 and not (f.center.y > 0 and abs(f.center.x) < 0.075))
+    t = V.arvore(ctx["mozeta"])                                # pano da frente e das costas
+    if ctx.get("capuz"):                                       # e a descida do capuz acima da costura
+        t = V.arvore(ctx["mozeta"], ctx["capuz"], filtro_face=lambda me, f: f.center.z < 1.46)
     pf = [(-11, 0.3, .5), (-11, 2.4, 1), (-9.6, 3.3, .9), (9.6, 3.3, .9), (11, 2.4, 1), (11, 0.3, .5)]
     pecas = []
     zc = 1.330

@@ -25,7 +25,6 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | `pele pintada` procedural (necrose) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `necrose`: mão e antebraço direitos |
 | `olho pintado` procedural (olhos) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `olhos`: íris acesa, branco escuro |
 | `brilho` procedural (espectral) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `espectral`: veias, órbitas, runa, tinteiro |
-| `chama pintada` procedural (espectral__alma) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `espectral__alma`: almas: núcleo claro, pontas transparentes |
 | `ferro negro pintado` procedural (ferro__negro) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `ferro__negro`: ferragem da armadura: ferro enegrecido a óleo, sulco escuro, quina clara |
 | `osso pintado` procedural (osso__placa) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__placa`: placas de osso das ombreiras e da braçadeira |
 | Fabric Leather 02 (`fabric_leather_02`), de Rob Tuytel | Poly Haven | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | 2026-12-21 | `osso__correia`: cinto, correias e braçadeira em COURO castanho: sulcos, pesponto de linho, borda gasta |

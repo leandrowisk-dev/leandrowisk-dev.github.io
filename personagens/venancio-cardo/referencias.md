@@ -157,3 +157,49 @@ O que entrou no design:
 - o pano simulado com cortes reais.
 
 Nenhuma peça de jogo foi copiada.
+
+## Cajado (22/12/2026)
+Pedido do usuário: "refaça o cajado, procure referências". O desenho que saiu daqui está em
+`cajado.md`.
+
+**Limite desta pesquisa:** só a busca funcionou. As páginas não abriram neste ambiente, então **o texto
+abaixo vem dos trechos que a busca mostrou, e nenhuma imagem foi vista**. Antes de modelar, vale abrir os
+links do Fitzwilliam, do British Museum e do Met.
+
+### Peças históricas
+| Link | O que se vê (descrição do museu) | Lição |
+|---|---|---|
+| [Fitzwilliam, báculo de Limoges, 1220–1240](https://data.fitzmuseum.cam.ac.uk/id/object/139831) | a curva sai de um colar de folhas, tem a borda de fora denteada e acaba em cabeça de serpente; dentro dela, São Miguel e o dragão | a cabeça **nasce** de um colar; dentes por fora; figura no vazio de dentro |
+| [British Museum, báculo do séc. XIII](https://www.britishmuseum.org/collection/object/H_1878-1101-1) | a voluta é uma serpente de costas com crista, em volta de Adão e Eva | a curva pode ser um bicho com espinha à mostra |
+| [Met, báculo de osso](https://metmuseum.org/art/collection/search/471458) (achado pela busca; conferir se é este o registro) | a curva sai da boca de uma criatura; os enfeites são de placas de osso | osso em báculo existiu |
+| [Met, báculo de marfim, séc. XIV](https://metmuseum.org/art/collection/search/464047) | a voluta parece uma árvore cheia de nós que abriga as cenas | haste e cabeça podem ser a mesma planta |
+| [Met, trecho de haste de báculo, séc. XII, norte da Espanha](https://www.metmuseum.org/art/collection/search/469860) | marfim entalhado em 4 faixas; o topo podia ser curvo ou em T | a **haste** também conta história, em faixas |
+| [V&A, tau de marfim de morsa, c. 1140](https://collections.vam.ac.uk/item/O73082/tau-cross-head-unknown) | cabeça de báculo em T | outra forma de bastão de abade: virou o nível 4 |
+| [Sudarium](https://en.wikipedia.org/wiki/Sudarium) | pano pendurado no báculo onde a mão pega; ficou na heráldica como marca dos abades | tira de linho acima da pega |
+| [V&A, cruz processional de ferro](https://collections.vam.ac.uk/item/O118147/processional-cross-unknown) | ferro batido, talvez espanhola; nó em tambor com caveiras, monstros e folhas | ferro negro e caveira juntos em objeto de igreja |
+| [Lanterna dos mortos](https://en.wikipedia.org/wiki/Lanterns_of_the_Dead) | torre oca e estreita, com luz por aberturas no alto | nível 5: base, colunas, vazio aceso, telhado |
+| [Tenebrário](https://www.newadvent.org/cathen/07162c.htm) | castiçal em triângulo; as velas se apagam uma a uma no ofício de trevas | nível 2: contorno em escada e a história dos irmãos |
+| [Relicário de braço, Met](https://www.metmuseum.org/toah/works-of-art/47.101.33) | mão erguida, lida de longe na procissão; janelas para ver o osso | um gesto grande lê mais que o detalhe |
+| [Sino de mão da peste, Londres](https://www.londonmuseum.org.uk/collections/v/object-119084/plague-hand-bell/) e [sino dos mortos](https://en.wikipedia.org/wiki/Dead_bell) | ferro e madeira, séc. XVII; tocado nos enterros | o sino fica, de ferro |
+| [Pá medieval de madeira, Londres](https://www.londonmuseum.org.uk/collections/v/object-739844/wood-worked-wood-spade) | séc. XII a XV; algumas tinham o fio reforçado com ferro | ponteira do cajado e pá do nível 1 |
+
+### Jogos grandes
+| Link | O que diz | Lição |
+|---|---|---|
+| [Diablo III, palestra na GDC 2012](https://gameranx.com/features/id/5666/article/gdc-2012-the-art-of-diablo-iii/) | cada tipo de arma precisa de um contorno fácil de ler | contorno primeiro, enfeite depois |
+| [Diablo III, painel do Necromante](https://blizzpro.com/?p=69359) | a lança de osso era uma espinha enorme no conceito; no jogo não parecia lança de osso | vértebra grande, com vão, e um crânio para garantir |
+| [Diablo IV, relatório de junho de 2021](https://news.blizzard.com/en-us/article/23665024/diablo-iv-quarterly-updatejune-2021) | preferem formas grandes e cortam o que atrapalha a leitura | poucas peças, e grandes |
+| [Diablo IV, armas da Room 8](https://room8studio.com/news/room-8-groups-artwork-for-diablo-iv-a-closer-look/) | arma e armadura precisam combinar | o cajado repete a coluna das costas dele |
+| [Elden Ring, Staff of the Guilty](https://eldenring.wiki.gg/wiki/Staff_of_the_Guilty) | feito de uma muda seca | madeira torta tem mais caráter que vara torneada |
+| [Elden Ring, Helphen's Steeple](https://eldenring.wiki.gg/wiki/Helphen's_Steeple) | espada inspirada na árvore de lampiões que guia os mortos | a luz tem função na história |
+| [Warhammer, Nagash](https://www.waylandgames.co.uk/deathlords-nagash-supreme-lord-of-the-undead-99120207029) | cajado feito de ossos remodelados | o osso é a **estrutura**, não o enfeite |
+| [Warcraft, Engraved Gargoyle Femur](https://wow.gg/guides/engraved-gargoyle-femur-transmog-guide) (fonte fraca) | cabeça comprida de osso gravado, brilho frio, cinza e gelo | um osso grande e um brilho só |
+| [Warcraft, The Bringer of Death](https://wow.gg/guides/the-bringer-of-death-transmog-guide) (fonte fraca) | cabo escuro com um crânio na ponta | é o clichê que o cajado antigo repetia |
+
+**Procurado e não achado com descrição visual:** Dark Souls, Bloodborne, Path of Exile, Lords of the
+Fallen, Darkest Dungeon e Diablo II. A busca só trouxe números e história, então nada deles entrou.
+
+**O que é invenção nossa:** a mandíbula atada com tira. A busca não confirmou esse costume na Idade
+Média; ficou porque conta o medo que ele tem do abade.
+
+Referência aqui é vocabulário. Nenhuma arma de jogo foi copiada.

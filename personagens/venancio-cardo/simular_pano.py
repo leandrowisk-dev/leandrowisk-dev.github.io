@@ -7,7 +7,7 @@ Construção DIRETA pelas fórmulas da referência (criarCapuz, saia e capa): ra
 do que está embaixo + folga, descendo só abre, pregas desenhadas em cosseno e a
 sombra da prega guardada em `pano_prega`. Não há mais Cloth: a simulação encolhia a
 barra e apagava a prega. Cadeia de dentro para fora: saia -> escapulário -> manga
-esquerda -> capuz + mozeta (um pano só, com a cauda saindo do próprio capuz).
+esquerda -> capuz + mozeta (um pano só; a nuca fecha redonda, com as pregas caindo).
 
 Manga, capuz e mozeta são desenhados na POSE_COSTURA (braços da guarda) e levados ao
 descanso pela inversa do skinning; os pesos vão gravados no .npz ("pesos").
@@ -807,9 +807,20 @@ def gravar_prega(ob, v):
 # casco convexo do apoio (pescoço, ombros, braços), que aqui continua até a barra
 # da mozeta com as pregas radiais. Tudo desenhado na POSE_COSTURA.
 Z_OMBRO = 1.365        # na pose de costura
-CAPELO = dict(NF=58, NT=25, TH=2.3, TH_ABRE=1.02, ABMAX=0.74, VOL=0.028, FOLGA=0.0075, NB=15,
-              N_PREGAS=8, FASE=2.3, X_LADO=0.298, AMP=0.026, Z_FRENTE=1.215, Z_LADO=1.255, Z_COSTAS=1.150, ARCO_COSTURA=0.075,
-              CAUDA=dict(th=(0.78, 1.32), dph=0.36, comp=0.33, w0=0.092, w1=0.021, n=11))
+CAPELO = dict(NF=62, NT=36, TH=2.3, TH_ABRE=1.02, ABMAX=0.74, VOL=0.028, FOLGA=0.0075, NB=15,
+              N_PREGAS=10, FASE=2.3, X_LADO=0.297, AMP=0.022, Z_FRENTE=1.268, Z_LADO=1.280, Z_COSTAS=1.252, ARCO_COSTURA=0.075,
+              BOJO=0.030, OGIVA=0.009, BARRA_PREGA=0.006,
+              # pano que sobra na nuca: pregas em diagonal que descem de uma têmpora, cruzam a nuca e
+              # morrem do outro lado, alternadas (paralelas, viram faixa de múmia). Vale a vale: (altura th
+              # na nuca, meia largura, fundo m, centro e meia abertura em volta da nuca, inclinação);
+              # 0 = nuca, + = esquerda dele
+              NUCA=((1.48, 0.12, 0.006, -0.70, 1.05, 0.20), (1.70, 0.12, 0.010, 0.50, 1.15, -0.20),
+                    (1.93, 0.13, 0.017, -0.30, 1.35, 0.17), (2.20, 0.12, 0.010, 0.50, 1.20, -0.12)),
+              # pregas que caem da nuca e das têmporas e se abrem nos ombros: (ângulo da nuca na base,
+              # deriva por rad, meia largura, fundo)
+              QUEDA=((0.30, -0.10, 0.13, 0.013), (-0.50, 0.12, 0.15, 0.016), (1.05, 0.20, 0.14, 0.014), (-1.25, 0.25, 0.15, 0.013),
+                     (2.05, 0.25, 0.10, 0.006), (-1.95, 0.28, 0.10, 0.007)),
+              GOLA=0.009)           # rolo de pano assentado na base do pescoço
 
 
 def _casco(q):
@@ -853,25 +864,30 @@ def sim_capelo(ctx):
     beira = np.array([(t, a) for t in np.linspace(thT, TH, 120) for a in ([meia_abertura(t)] if t > thT + 0.004 else
                                                                           np.linspace(0, meia_abertura(thT + 0.004), 14))])
 
-    TH_C = sum(c["CAUDA"]["th"]) / 2            # raiz da cauda (atrás, no alto)
+    def queda(th, fi, some=1.0):
+        d, pr = 0.0, 1.0
+        for a_q, der, larg, fundo in c["QUEDA"]:
+            x = (fi - a_q + der * (th - TH)) / larg
+            f = math.exp(-x * x) * ls(1.45, 2.05, th) * some
+            d -= fundo * f
+            pr = min(pr, 1 - fundo / 0.016 * f)
+        return d, pr
 
     def dobras_capuz(th, ph):
-        """Pano que sobra: arcos que descem do alto para trás (têmpora -> nuca), a
-        nuca frouxa e as pregas que convergem para a raiz da cauda. Devolve
-        (deslocamento m, prega 0..1)."""
-        fi = abs(ph - math.pi)                               # 0 = nuca, pi = rosto
-        q = th + 0.62 * (1 - math.cos(fi)) + 0.05 * math.sin(ph)     # linha do arco: na nuca é baixa, na têmpora sobe
-        cr = float(crista(2 * math.pi * (q - 1.90) / 0.52, 0.7))
-        jan = ls(1.15, 1.55, q) * ls(0.55, 1.0, th) * ls(2.55, 1.75, fi)
-        a1 = (0.012 + 0.004 * ls(1.2, 0.4, fi)) * jan
-        # convergem para a cauda
-        du, dv = math.sin(th) * (ph - math.pi), th - TH_C
-        dist = math.hypot(du, dv)
-        chi = math.atan2(du, dv)                             # 0 = para baixo da raiz
-        cr2 = float(crista(5 * chi + 0.6, 0.7))
-        j2 = ls(0.15, 0.40, dist) * ls(1.15, 0.45, dist) * (1 - 0.7 * jan)
-        a2 = 0.0075 * j2
-        return a1 * cr + a2 * cr2, (1 - jan * (1 - cr)) * (1 - 0.7 * j2 * (1 - cr2))
+        """Pano que sobra na nuca: cada vale é uma rede que desce da têmpora à nuca e
+        sobe do outro lado, fechado em cima (o pano de cima pesa sobre ele) e aberto
+        embaixo. Devolve (deslocamento m, prega 0..1)."""
+        fi = (ph - math.pi + math.pi) % (2 * math.pi) - math.pi          # 0 = nuca, ±pi = rosto
+        alt = th + 0.50 * (1 - math.cos(fi))                             # linha do arco: na nuca é baixa, na têmpora sobe
+        d, pr = 0.0, 1.0
+        for q0, larg, fundo, cen, ab_, incl in c["NUCA"]:
+            x = (alt - q0 - incl * math.sin(fi)) / larg
+            f = math.exp(-(x / (0.75 if x < 0 else 1.35)) ** 2) * ls(ab_, 0.25 * ab_, abs(fi - cen))
+            beico = math.exp(-((x + 1.55) / 0.85) ** 2) * ls(ab_, 0.25 * ab_, abs(fi - cen))     # o pano pendurado acima do vale
+            d += fundo * (0.45 * beico - f)
+            pr = min(pr, 1 - min(1.0, fundo / 0.018) * f)
+        d2, pr2 = queda(th, fi)
+        return d + d2, min(pr, pr2)
 
     pesc = CO[np.array(grupo_peso(corpo, P + "Neck")) > 0.5]
     z_g = yH - 0.030
@@ -887,7 +903,10 @@ def sim_capelo(ctx):
         d = direcao(th, ph)
         atras, frente = max(0.0, -math.cos(ph)), max(0.0, math.cos(ph))
         vol = c["VOL"] + 0.012 * ls(1.2, 0.2, th) + 0.010 * atras * ls(0.3, 1.2, th)
-        bico = 0.030 * math.exp(-(((th - 0.95) / 0.40) ** 2)) * atras ** 2
+        # o peso do pano pende atrás, na altura da nuca: redondo, sem bico
+        bico = c["BOJO"] * ls(0.35, 1.55, th) * atras ** 1.5
+        # duas metades costuradas no meio: ogiva larga e baixa, não crista
+        bico += c["OGIVA"] * math.exp(-(math.sin(th) * math.sin(ph) / 0.30) ** 2) * ls(1.5, 0.7, th)
         dob, pr = dobras_capuz(th, ph)
         p = C + d * (alc(d) + vol + bico + dob)
         pf = abs((ph + math.pi) % (2 * math.pi) - math.pi)
@@ -896,7 +915,7 @@ def sim_capelo(ctx):
             d0 = direcao(1.45, ph)
             rh0 = (alc(d0) + c["VOL"] + 0.010 * atras) * math.sin(1.45)
             rh = math.hypot(p[0] - C[0], p[1] - C[1])
-            alvo_r = rh0 * (1 - 0.06 * ls(1.45, TH, th)) + dob
+            alvo_r = rh0 * (1 + (0.06 * atras - 0.03) * ls(1.45, TH, th)) + dob      # na nuca abre como sino
             if rh < alvo_r:
                 k_ = 1 + (alvo_r / max(rh, 1e-6) - 1) * ls(0.9, 1.5, pf)
                 p[0], p[1] = C[0] + (p[0] - C[0]) * k_, C[1] + (p[1] - C[1]) * k_
@@ -1055,12 +1074,20 @@ def sim_capelo(ctx):
         larg = np.linalg.norm(ta) / 6 * N_A / c["N_PREGAS"]
         # lisa e assentada no alto do ombro (a ombreira apoia ali); a prega nasce abaixo da linha do ombro
         z_n = Z_OMBRO - 0.065 * ls(0.13, 0.19, abs(q[0]))           # de lado, só abaixo da 3ª placa
-        nasce = max(0.05, ls(z_n, z_n - 0.13, q[2]) ** 0.7)
-        nasce = max(nasce, 0.55 * ls(0.05, 0.5, k) * ls(0.15, 0.08, abs(q[0])))
+        nasce = max(0.05, ls(z_n, z_n - 0.095, q[2]) ** 0.7)
+        nasce = max(nasce, (0.55 if q[1] < 0 else 0.30) * ls(0.05, 0.5, k) * ls(0.15, 0.08, abs(q[0])))
         amp = min(c["AMP"], 0.15 * larg) * nasce
         cr = float(crista(2 * math.pi * c["N_PREGAS"] * float(np.interp((ph / (2 * math.pi)) % 1.0, f_ang, fase_pr))
                           + c["FASE"] + 0.25 * math.sin(2 * ph + 1.0), 0.65))
-        return q + n * amp * 2 * cr, 1 - min(1.0, 1.15 * nasce) * (1 - cr)
+        q = q + n * amp * 2 * cr
+        # o pano do capuz sobra e deita na base do pescoço (nuca e lados; some na frente e sob a ombreira)
+        rolo = c["GOLA"] * ls(0.35, -0.35, math.cos(ph)) * ls(0.135, 0.085, abs(q[0]))
+        x_r = (k * comp_m - 0.044 - 0.010 * math.sin(2 * ph + 0.7)) / 0.026
+        q = q + n * rolo * (math.exp(-x_r * x_r) - 0.5 * math.exp(-((x_r - 2.1) / 0.8) ** 2))
+        dq, pq = queda(TH, (ph % (2 * math.pi)) - math.pi, ls(0.50, 0.0, k))         # as pregas da nuca se abrem no ombro
+        q = q + n * dq * ls(0.0, 0.10, k)                               # (em k = 0 elas já estão na base)
+        q[2] -= c["BARRA_PREGA"] * cr * nasce * ls(0.55, 1.0, k)         # a crista pende um pouco mais: a barra ondula
+        return q, min(pq, 1 - min(1.0, 1.15 * nasce) * (1 - cr))
     # ---- linhas
     linhas = [("casca", t) for t in ths]
     db = sorted(BORDAS)
@@ -1094,117 +1121,39 @@ def sim_capelo(ctx):
             prega.append(pr)
             st.append((u, (val / TH) * 0.5 if tipo == "casca" else 0.5 + 0.5 * val))
     i_cost = next(li for li, (t, v) in enumerate(linhas, 1) if t == "desce" and v >= k_cost)
-    # ---- cauda: o miolo da nuca vira a cauda (os anéis nascem do contorno do próprio capuz)
-    cd = c["CAUDA"]
-    lin_c = [li for li, (t, v) in enumerate(linhas, 1) if t == "casca" and cd["th"][0] <= v <= cd["th"][1]]
-    col_c = [j for j, u in enumerate(us) if abs(2 * math.pi * u - math.pi) <= cd["dph"]]
-    l0, l1, c0, c1 = lin_c[0], lin_c[-1], col_c[0], col_c[-1]
-    fora = {(li, j) for li in range(l0, l1) for j in range(c0, c1)}
     # face (linha li, coluna j) = entre as linhas li e li+1 da grade idx
     faces2, parte2, cantos = [], [], {}
     for li in range(len(linhas)):
         for j in range(NC - 1):
-            if (li, j) in fora:
-                continue
             f = tuple(dict.fromkeys(int(x) for x in (idx[li, j], idx[li + 1, j], idx[li + 1, j + 1], idx[li, j + 1])))
             if len(f) >= 3:
                 for a_, b_ in ((li, j), (li + 1, j), (li + 1, j + 1), (li, j + 1)):
                     cantos.setdefault((len(faces2), int(idx[a_, b_])), (a_, b_))
                 faces2.append(f)
                 parte2.append(0 if li < i_cost else 1)
-    jm = (c0 + c1) // 2
-    laco = [idx[l0, j] for j in range(jm, c1)] + [idx[l, c1] for l in range(l0, l1)] \
-        + [idx[l1, j] for j in range(c1, c0, -1)] + [idx[l, c0] for l in range(l1, l0, -1)] \
-        + [idx[l0, j] for j in range(c0, jm)]
-    laco = [int(i) for i in laco]
-    LV = np.array([verts[i] for i in laco])
-    seg = np.linalg.norm(np.roll(LV, -1, 0) - LV, axis=1)
-    th_k = 2 * math.pi * np.concatenate([[0], np.cumsum(seg)[:-1]]) / seg.sum()      # 0 = em cima/fora, + = lado do c1
-    sx = 1.0 if LV[len(LV) // 4][0] > LV[3 * len(LV) // 4][0] else -1.0
-    A0 = LV.mean(0)
-    t_sup = BVHTree.FromPolygons([tuple(v) for v in verts], faces2)
-
-    def env(z):
-        hit = t_sup.ray_cast(Vector((0, 1.0, z)), Vector((0, -1, 0)), 2.0)[0]
-        return hit.y if hit is not None else -9.0
-    n_an, ds = cd["n"], cd["comp"] / cd["n"]
-    eixo_c, pt = [A0.copy()], A0.copy()
-    for i in range(1, n_an + 1):
-        s_ = i / n_an
-        ang = math.radians(-12 - 78 * ls(0.0, 0.42, s_))              # sai para trás e o peso deita
-        pt = pt + ds * np.array([0, math.cos(ang), math.sin(ang)])
-        w = cd["w0"] + (cd["w1"] - cd["w0"]) * s_
-        if s_ > 0.3:
-            pt[1] = max(pt[1] - 0.25 * ds * ls(0.45, 1.0, s_), env(pt[2]) + 0.15 * w + 0.007)
-        eixo_c.append(pt.copy())
-    eixo_c = np.array(eixo_c)
-    for _ in range(3):
-        eixo_c[1:-1] = 0.25 * eixo_c[:-2] + 0.5 * eixo_c[1:-1] + 0.25 * eixo_c[2:]
-    ant = laco
-    n_l = len(laco)
-    for i in range(1, n_an + 1):
-        s_ = i / n_an
-        T = eixo_c[min(i + 1, n_an)] - eixo_c[i - 1]
-        T = T / np.linalg.norm(T)
-        Bx = np.array([1.0, 0, 0])
-        N = np.cross(T, Bx)
-        N = N if N[1] + N[2] > 0 else -N
-        gira = math.radians(16) * ls(0.35, 1.0, s_)                    # torção leve
-        B_, N_ = Bx * math.cos(gira) + N * math.sin(gira), N * math.cos(gira) - Bx * math.sin(gira)
-        w = cd["w0"] + (cd["w1"] - cd["w0"]) * s_ ** 0.85
-        e = w * (0.62 + (0.24 - 0.62) * ls(0.1, 0.5, s_))
-        b = ls(0.0, 0.42, s_)
-        o = eixo_c[i] + np.array([0.007 * math.sin(3.0 * s_), 0, 0])
-        novo = []
-        for k in range(n_l):
-            ct, sn = math.cos(th_k[k]), sx * math.sin(th_k[k])
-            # vincos ao comprido (2 por fora) e a beirada mais fina que o meio
-            v1 = math.exp(-(((th_k[k] - 0.75) / 0.28) ** 2)) + 0.7 * math.exp(-(((th_k[k] - 2 * math.pi + 0.95) / 0.28) ** 2))
-            f_v = 1 - 0.42 * v1 * ls(0.05, 0.4, s_) * ls(1.05, 0.6, s_)
-            Q = o + B_ * (w / 2 * math.copysign(abs(sn) ** 0.85, sn)) + N_ * (e / 2 * ct * f_v)
-            fun = A0 + (LV[k] - A0) * (1 - 0.55 * ls(0, 0.42, s_)) + (o - A0)
-            novo.append(len(verts))
-            verts.append((1 - b) * fun + b * Q)
-            prega.append(1 - 0.8 * min(1.0, v1) * ls(0.05, 0.4, s_))
-            st.append((th_k[k] / (2 * math.pi), s_))
-        for k in range(n_l):
-            k2 = (k + 1) % n_l
-            faces2.append((ant[k], novo[k], novo[k2], ant[k2]))
-            parte2.append(2)
-        ant = novo
-    ponta = len(verts)
-    verts.append(eixo_c[-1] + (eixo_c[-1] - eixo_c[-2]) * 0.25)
-    prega.append(1.0)
-    st.append((0.5, 1.0))
-    for k in range(n_l):
-        faces2.append((ant[k], ponta, ant[(k + 1) % n_l]))
-        parte2.append(2)
     V = np.array(verts)
-    # raiz macia: alisa os primeiros anéis e o entorno no capuz
     viz = {}
     for f in faces2:
         for a_, b_ in zip(f, f[1:] + f[:1]):
             viz.setdefault(a_, set()).add(b_)
             viz.setdefault(b_, set()).add(a_)
     peso = np.zeros(len(V))
-    for i in range(len(V)):
-        if i > max(laco) and st[i][1] < 0.40 and i > len(V) - 1 - n_l * n_an - 1:
-            peso[i] = 1
-    frente_ = set(laco)
-    for w_ in (1.0, 0.8, 0.5, 0.25):
-        for i in frente_:
-            peso[i] = max(peso[i], w_)
-        frente_ = {n for i in frente_ for n in viz[i] if peso[n] == 0}
-    # e o canto de cima da abertura: a grade se abre de uma linha para a outra e marcava um vinco
+    # canto de cima da abertura: a grade se abre de uma linha para a outra e marcava um vinco
     livre = {i for i in range(len(V)) if len(viz.get(i, ())) >= 3}
     beirada = {i for (a_, b_), n_ in _arestas(faces2).items() if n_ == 1 for i in (a_, b_)}
     for li, (t, v) in enumerate(linhas, 1):
         if t == "casca" and thT - 0.16 < v < thT + 0.22:
             for j in range(NC):
                 if idx[li, j] in livre and idx[li, j] not in beirada:
-                    peso[idx[li, j]] = max(peso[idx[li, j]], 0.6)
+                    peso[idx[li, j]] = max(peso[idx[li, j]], 0.3)
+    # e a passagem do capuz para o ombro (o casco faz uma quina ali): curva de lã
+    for li, (t, v) in enumerate(linhas, 1):
+        w_ = 0.8 * ls(TH - 0.22, TH - 0.02, v) if t == "casca" else 0.8 * ls(0.055, 0.015, v * comp_m)
+        for j in range(NC):
+            if w_ > 0 and idx[li, j] in livre and idx[li, j] not in beirada:
+                peso[idx[li, j]] = max(peso[idx[li, j]], w_)
     alvo = [i for i in range(len(V)) if peso[i] > 0 and i in viz]
-    for _ in range(5):
+    for _ in range(8):
         V2 = V.copy()
         for i in alvo:
             V2[i] = V[i] + 0.5 * peso[i] * (V[list(viz[i])].mean(0) - V[i])
@@ -1229,9 +1178,8 @@ def sim_capelo(ctx):
     if ctx.get("manga_esquerda") is not None:         # a manga pendente nasce por baixo da mozeta
         alvos.append(PN.arvore(ctx["manga_esquerda"], faces=lambda o, f: f.calc_center_median().z > 1.20))
     n_proj = 0
-    ordem_v = [i for i in viz if st[i][1] >= 0 and V[i][2] < z_g + 0.06
-               and not (i > max(laco) and i >= len(V) - 1 - n_l * n_an and st[i][1] > 0.3)]
-    for rodada in range(3):
+    ordem_v = [i for i in viz if st[i][1] >= 0 and V[i][2] < z_g + 0.06]
+    for rodada in range(5):
         nrm = np.zeros_like(V)
         for f in faces2:
             p = V[list(f)]
@@ -1252,13 +1200,13 @@ def sim_capelo(ctx):
         n_proj += int((falta > 1e-4).sum())
         if not (falta > 1e-4).any():
             break
-        for _ in range(6):                    # o empurrão se espalha: sem calombo
+        for _ in range(9):                    # o empurrão se espalha: sem calombo
             f2 = falta.copy()
             for i in ordem_v:
-                f2[i] = max(falta[i], 0.82 * float(np.mean(falta[list(viz[i])])))
+                f2[i] = max(falta[i], 0.90 * float(np.mean(falta[list(viz[i])])))
             falta = f2
         V = V + nrm * falta[:, None]
-        for _ in range((8, 4, 0)[rodada]):     # e o pano assenta: tira o serrilhado do empurrão
+        for _ in range((8, 6, 4, 3, 0)[rodada]):     # e o pano assenta: tira o serrilhado do empurrão
             V2 = V.copy()
             for i in ordem_v:
                 if st[i][1] > 0.52:
@@ -1266,16 +1214,11 @@ def sim_capelo(ctx):
                     V2[i] = V[i] + 0.5 * min(1.0, falta[i] / 0.005) * (V[vz].mean(0) - V[i])
             V = V2
     # ---- pesos: cabeça -> pescoço -> tronco pela altura; no lado, por fora da junta do
-    # ombro, o braço leva o pano que está deitado nele; a cauda passa de Head a Spine2
+    # ombro, o braço leva o pano que está deitado nele
     zB = arm.pose.bones[P + "Neck"].head.z - 0.055
-    i_cauda0 = len(V) - 1 - n_l * n_an
-    t_cauda = np.array([st[i][1] if i >= i_cauda0 else -1.0 for i in range(len(V))])
     z = V[:, 2]
     wH = lisa(yH - 0.05, yH + 0.03, z)
     wT = 1 - lisa(zB, zB + 0.10, z)
-    cau = t_cauda >= 0
-    wH = np.where(cau, 1 - lisa(0.05, 0.60, t_cauda), wH)
-    wT = np.where(cau, lisa(0.45, 1.0, t_cauda), wT)
     wN = np.maximum(0, 1 - wH - wT)
     soma = wH + wN + wT
     pesos = {P + "Head": wH / soma, P + "Neck": wN / soma, P + "Spine2": wT / soma}
@@ -1284,40 +1227,42 @@ def sim_capelo(ctx):
         J = np.array(pb_.head)
         ax = np.array((pb_.tail - pb_.head).normalized())
         eixo_d = np.linalg.norm((V - J) - ((V - J) @ ax)[:, None] * ax, axis=1)       # longe do braço (abas) o tronco manda
-        w = 0.92 * lisa(0.125, 0.20, V[:, 0] * sg) * lisa(-0.03, 0.10, (V - J) @ ax) * lisa(0.17, 0.09, eixo_d) * (~cau)
+        ao_longo = (V - J) @ ax
+        justo = 0.92 * lisa(0.125, 0.20, V[:, 0] * sg) * lisa(-0.03, 0.10, ao_longo) * lisa(0.13, 0.075, eixo_d)     # deitado no braço
+        folga_ = 0.80 * lisa(0.09, 0.25, V[:, 0] * sg) * lisa(-0.07, 0.12, ao_longo) * lisa(0.25, 0.05, eixo_d)     # a aba o segue aos poucos
+        w = 1 - (1 - justo) * (1 - folga_)
         # no alto do ombro o pano segue a clavícula, como a placa da ombreira que o cobre
-        o_ = lisa(0.09, 0.155, V[:, 0] * sg) * lisa(1.27, 1.33, z) * (~cau)
+        o_ = lisa(0.09, 0.155, V[:, 0] * sg) * lisa(1.27, 1.33, z)
         base_ = pesos[P + "Spine2"]
         pesos[P + lado + "Arm"] = w * base_
         pesos[P + lado + "Shoulder"] = (1 - w) * o_ * base_
         pesos[P + "Spine2"] = (1 - w) * (1 - o_) * base_
     mats_o = matrizes_osso(arm, pesos)
     Vr = para_repouso(V, pesos, mats_o)
+    tri = np.array([(f[0], f[k], f[k + 1]) for f in faces2 for k in range(1, len(f) - 1)])
+    area = lambda c_: np.linalg.norm(np.cross(c_[tri[:, 1]] - c_[tri[:, 0]], c_[tri[:, 2]] - c_[tri[:, 0]]), axis=1)  # noqa: E731
+    raz = area(Vr) / np.maximum(area(V), 1e-9)
+    pior = int(raz.argmin())
+    aperto = {"menor": round(float(raz.min()), 2), "abaixo_de_0,4": int((raz < 0.4).sum()),
+              "onde_na_pose": [round(float(x), 3) for x in V[tri[pior]].mean(0)]}
     # ---- uma malha só: espessura, avesso e debrum; depois separa capuz e mozeta na costura
     usados = sorted({i for f in faces2 for i in f})
     novo_i = {a: b for b, a in enumerate(usados)}
     faces3 = [tuple(novo_i[i] for i in f) for f in faces2]
     m = ctx["m"]
-    ob = PN.malha("capelo", Vr[usados], faces3, [material(m, n) for n in
+    # (montada NA POSE: a faixa do debrum, a espessura e a beirada medem o pano como ele se vê)
+    ob = PN.malha("capelo", V[usados], faces3, [material(m, n) for n in
                                                 ("cinza_mortalha__la", "tinta_preta", "cinza_mortalha__avesso")])
     PN.gravar_st(ob, np.array(st)[usados])
     gravar_prega(ob, np.array(prega)[usados])
     uv_c = {}
     uv_grade(verts, idx, linhas, NC, uv_c)
     lay = ob.data.uv_layers.new(name="UVMap")
-    L_cau = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(eixo_c, axis=0), axis=1))])
-    v0_c = uv_c[(l0, jm)][1]
     for pi, p_ in enumerate(ob.data.polygons):
         for li_, vi in zip(p_.loop_indices, faces2[pi]):
-            uvs = cantos.get((pi, vi))
-            if uvs is not None:
-                lay.data[li_].uv = (uv_c[uvs][0], -uv_c[uvs][1])
-            else:
-                kk_ = (vi - i_cauda0) % n_l if vi >= i_cauda0 else (laco.index(vi) if vi in laco else 0)
-                kf = kk_ if not (kk_ == 0 and any((v_ - i_cauda0) % n_l > n_l / 2 for v_ in faces2[pi] if v_ >= i_cauda0)) else n_l
-                s_ = st[vi][1] if vi >= i_cauda0 else 0.0
-                lay.data[li_].uv = (kf / n_l * 0.20, -(v0_c + s_ * L_cau[-1]))
-    relevo = PN.perfil_debrum(PN.distancia_borda(ob)) * np.where(Vr[usados][:, 2] > 1.42, 1.15, 1.0)
+            u_, v_ = uv_c[cantos[(pi, vi)]]
+            lay.data[li_].uv = (u_, -v_)
+    relevo = PN.perfil_debrum(PN.distancia_borda(ob)) * np.where(V[usados][:, 2] > 1.42, 1.15, 1.0)
     nf, nv = len(faces3), len(usados)
     # orienta para fora antes da espessura
     PN.orientar_normais(ob, lambda q: Vector((0, -0.02, min(q.z, 1.60))))
@@ -1336,26 +1281,27 @@ def sim_capelo(ctx):
                for k in range(len(me.polygons))]
     fo = PN.folhas(ob)
     me.polygons.foreach_set("material_index", [
-        (1 if parte_f[k] != 1 else 2) if fo[k] == PN.FOLHA_DENTRO else 0 for k in range(len(me.polygons))])
+        (1 if parte_f[k] == 0 else 2) if fo[k] == PN.FOLHA_DENTRO else 0 for k in range(len(me.polygons))])
     W1 = {n: np.concatenate([w[usados], w[usados]]) for n, w in pesos.items()}
     assert len(me.vertices) == 2 * nv
     out = {}
     H.pose_descanso(arm)
-    for nome, quais in (("mozeta", (1,)), ("capuz", (0, 2))):
-        fica = [k for k in range(len(me.polygons)) if parte_f[k] in quais
-                and not (parte_f[k] == 2 and fo[k] == PN.FOLHA_DENTRO)]
+    for nome, quais in (("mozeta", 1), ("capuz", 0)):
+        fica = [k for k in range(len(me.polygons)) if parte_f[k] == quais]
         o2, vs = recortar(ob, fica, nome, MATS[nome])
-        out[nome] = (o2, extra_pesos({n: w[vs] for n, w in W1.items()}))
+        W2 = {n: w[vs] for n, w in W1.items()}
+        o2.data.vertices.foreach_set("co", para_repouso(PN.coords(o2, False), W2, mats_o).ravel())
+        o2.data.update()
+        out[nome] = (o2, extra_pesos(W2))
     if esc2 is not None:
         bpy.data.objects.remove(esc2, do_unlink=True)
     bpy.data.objects.remove(ob, do_unlink=True)
     pregas = c["N_PREGAS"]
     co = PN.coords(out["mozeta"][0], False)
-    rel = {"projetados": n_proj, "largura_na_pose_m": round(float(np.ptp(V[usados][:, 0])), 3),
+    rel = {"projetados": n_proj, "area_descanso_sobre_pose": aperto, "largura_na_pose_m": round(float(np.ptp(V[usados][:, 0])), 3),
            "barra_z_na_pose": [round(float(z[usados].min()), 3)], "apice_z_descanso": round(float(Vr[usados][:, 2].max()), 3),
            "comprimento_mediano_m": round(comp_m, 3), "pregas": pregas,
-           "prega_crista_a_vale_max_mm": round(2000 * c["AMP"], 1), "cauda_m": round(float(L_cau[-1]), 3),
-           "cauda_ponta_z_pose": round(float(eixo_c[-1][2]), 3),
+           "prega_crista_a_vale_max_mm": round(2000 * c["AMP"], 1),
            "largura_descanso_m": round(float(np.ptp(co[:, 0])), 3)}
     return out, rel
 
@@ -1426,7 +1372,7 @@ def pesar_escapulario_alto(ob, corpo):
 # 6. Manga pendente esquerda
 # ==========================================================================
 
-MANGA = dict(INI=0.150, FIM_=0.030, R0=0.056, RE=0.074, R1=0.105, QUEDA=0.125, GIRO=24, R_CURVA=0.070,
+MANGA = dict(INI=0.100, FIM_=0.030, R0=0.057, RE=0.074, R1=0.105, QUEDA=0.125, GIRO=24, R_CURVA=0.070,
              N_DOBRAS=4, AMP=0.0085, PASSO_DOBRA=0.052, cortes=[(0.94, 0.09)])
 
 
@@ -1513,7 +1459,9 @@ def sim_manga(ctx):
     ac = np.concatenate([[0], np.cumsum([dens(x) for x in tt[1:]])])
     us = list(np.interp(np.linspace(0, ac[-1], 26), ac, tt))
     comp_b = tp.comprimento()
-    us = [u for u in us if u < 1 - (max(BORDAS) + 0.006) / comp_b] + [1 - d / comp_b for d in sorted(BORDAS, reverse=True)] + [1.0]
+    mb_ = (max(BORDAS) + 0.006) / comp_b            # debrum nas duas beiradas: a raiz aparece quando o braço sobe
+    us = [0.0] + [d / comp_b for d in sorted(BORDAS)] + [u for u in us if mb_ < u < 1 - mb_] \
+        + [1 - d / comp_b for d in sorted(BORDAS, reverse=True)] + [1.0]
     cortes = [(round(s * 32) / 32, 1 - L / comp_b) for s, L in c["cortes"]]
     rr = random.Random(5)
     gs = {s0: (PN.abertura(rr, tt_, 0.010), PN.abertura(rr, tt_, 0.010)) for s0, tt_ in cortes}
@@ -1544,7 +1492,8 @@ def sim_manga(ctx):
            "penetracao_na_pose_mm": {n: PN.penetracao(co_f, PN.arvore(o), 0.05) for n, o in (("corpo", corpo), ("tunica", tronco))},
            "projetados": n_proj, "dobras_cotovelo": c["N_DOBRAS"],
            "boca_z_na_pose": round(float(co_f[:, 2].min()), 3)}
-    relevo = relevo_debrum(ob, borda_barra(ob))
+    boca = borda_barra(ob)
+    relevo = relevo_debrum(ob, lambda a, b_, sa, sb: boca(a, b_, sa, sb) or max(sa[1], sb[1]) < 1e-4)
     PN.espessura(ob, ESP["manga_esquerda"], 1, relevo)
     t_ = PN.ler_st(ob)[:, 1]
     wf = lisa(tE - 0.17, tE + 0.17, t_)

@@ -6,7 +6,7 @@ Kits de equipamento do Venâncio Cardo: 5 encaixes + arma, 6 níveis, peças que
   python3 kits/kits.py --base <base.blend> --corpo       (corpo base: o que nunca troca, com as animações)
 
 Saída: kits/glb/<encaixe>_t<n>.glb (malha + esqueleto em T-pose, sem animação) e kits/glb/corpo.glb
-(corpo, livro, almas, esqueleto e as 11 animações). Trocar = esconder um .glb e mostrar outro no MESMO
+(corpo, livro, esqueleto e as 11 animações). Trocar = esconder um .glb e mostrar outro no MESMO
 esqueleto: os ossos têm os mesmos nomes e as mesmas matrizes de repouso.
 
 Cada nível é um módulo kits/nivel_<n>.py (ver kits/LEIA.md) com, tudo opcional:
@@ -243,7 +243,7 @@ def pintar(por, nivel, px, a_nivel=3):
             itens.append(cfg)
     aviso("sem pintor (material simples):", fora)
     # `c["mat"]` é usado pelos pintores para achar as faces: o nome novo basta
-    T.pintar_pecas(itens, ocultar_ao=("corpo__almas",))
+    T.pintar_pecas(itens)
     for it in itens:
         b = next(n for n in bpy.data.materials[it["mat"]].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         base = it["mat"].split("__", 1)[1]

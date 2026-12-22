@@ -3,7 +3,7 @@
   "nome_exibicao": "Venâncio Cardo",
   "versao_design": "v3 (v2 aprovada em 21/12/2026 + armadura de osso, ferro negro e couro aprovada em 22/12/2026; medidas completas em armadura-v3.md)",
   "altura_m": 1.72,
-  "altura_notas": "altura_m = altura do CORPO ereto em T-pose (objeto 'corpo', do calcanhar ao topo do crânio), sem capuz, cajado nem almas; é o que o inspetor mede quando há 'rig'. Não oculte a pele do topo do crânio nem a sola/calcanhar dos pés, senão a medida cai. Em T-pose o ápice do capuz fica em ~1,77 m (só ~5 cm acima do crânio) e a ponta da cauda do capuz em ~1,30 m, nas costas. Na pose de apresentação (curvado) o topo do crânio fica em ~1,60 m e o ápice do capuz em ~1,65 m; o crânio do abade no cajado fica com o topo em ~2,01 m (~35 cm acima do capuz). Em T-pose o cajado e as almas ficam em outro lugar, e tudo bem: não contam na altura.",
+  "altura_notas": "altura_m = altura do CORPO ereto em T-pose (objeto 'corpo', do calcanhar ao topo do crânio), sem capuz nem cajado; é o que o inspetor mede quando há 'rig'. Não oculte a pele do topo do crânio nem a sola/calcanhar dos pés, senão a medida cai. Em T-pose o ápice do capuz fica em ~1,77 m (só ~5 cm acima do crânio). Na pose de apresentação (curvado) o topo do crânio fica em ~1,60 m e o ápice do capuz em ~1,65 m; o crânio do abade no cajado fica com o topo em ~2,01 m (~35 cm acima do capuz). Em T-pose o cajado fica em outro lugar, e tudo bem: não conta na altura.",
   "estilo": "3D realista, riggado (Mixamo)",
   "rig": "mixamo",
   "humano": {
@@ -40,13 +40,13 @@
   },
   "proporcoes": {
     "cabecas_de_altura": 7.5,
-    "notas": "Anatomia real: ~7,5 cabeças (cabeça ~0,23 m). Ombros e quadril estreitos no CORPO. A forma é uma AMPULHETA feita só de pano: em cima a mozeta (~0,58 m de largura), no meio a cintura da corda (~0,34 m) e embaixo a saia em godê (~0,72 m na barra). Nada 'gordo': o corpo é justo e o volume vem só do pano solto. A leitura de 'necromante' vem da combinação: capuz com cauda + bloco cinza com boca preta e olhos acesos + cajado com crânio mais alto que ele + braço estendido com a alma subindo sob a mão + coluna de ossos nas costas."
+    "notas": "Anatomia real: ~7,5 cabeças (cabeça ~0,23 m). Ombros e quadril estreitos no CORPO. A forma é uma AMPULHETA feita só de pano: em cima a mozeta (~0,58 m de largura), no meio a cintura da corda (~0,34 m) e embaixo a saia em godê (~0,72 m na barra). Nada 'gordo': o corpo é justo e o volume vem só do pano solto. A leitura de 'necromante' vem da combinação: capuz fundo + bloco cinza com boca preta e olhos acesos + cajado com crânio mais alto que ele + braço estendido + coluna de ossos nas costas."
   },
   "silhueta": {
     "forma_base": "AMPULHETA ALTA E ESTREITA: no topo um BLOCO CINZA (capuz baixo + mozeta, ~0,58 m de largura, ~1/4 da altura); cintura marcada pela corda (~0,34 m); saia em godê abrindo até ~0,72 m na barra. Proporção capuz : mozeta : saia ≈ 1 : 1,2 : 3,5 (alturas em T-pose: capuz ~30 cm, mozeta 28 cm nas laterais e 36 cm atrás, saia ~100 cm do cinto à barra). Na pose, o tronco se curva ~22° para a frente",
-    "elemento_marcante": "cajado reto mais alto que ele com o CRÂNIO no topo (órbitas acesas) e a campainha de ferro pendurada sob o queixo do crânio, do lado direito dele (-X); do outro lado, o braço esquerdo estendido para o lado e para a frente, quase na horizontal, com a MANGA PENDENTE caindo em cortina sob o antebraço, punho caído, palma para baixo e uma alma subindo sob a mão. Capuz baixo em ogiva, com a boca preta e dois olhos acesos. De COSTAS: a linha cauda do capuz → coluna de vértebras → sacro, clara sobre o escapulário preto, no eixo do corpo",
+    "elemento_marcante": "báculo mais alto que ele, com uma CURVA DE VÉRTEBRAS cheia de espinhos em volta do CRÂNIO (órbitas acesas) e a campainha de ferro num gancho logo abaixo, do lado direito dele (-X); do outro lado, o braço esquerdo estendido para o lado e para a frente, quase na horizontal, com a MANGA PENDENTE caindo em cortina sob o antebraço, punho caído e palma para baixo. Capuz baixo em ogiva, com a boca preta e dois olhos acesos. De COSTAS: o capuz redondo com as pregas da nuca, e a linha coluna de vértebras → sacro, clara sobre o escapulário preto, no eixo do corpo",
     "assimetria": "As roupas grandes são SIMÉTRICAS (capuz, mozeta, escapulário, saia). A assimetria fica nos braços e nos props: braço ESQUERDO (+X) com a manga pendente em cortina e o rosário em 3 voltas no punho; braço DIREITO (-X) com a manga cortada 4 cm acima do cotovelo, faixa de linho cinza e o antebraço necrosado, com a braçadeira curta e aberta de couro e ferro, segurando o cajado vertical. Ombreiras e cinto são simétricos. Livro grande pendurado da corrente no quadril ESQUERDO; tinteiro e crânio do peregrino, menores, nas argolas do cinto à DIREITA. De longe: uma cortina de um lado e uma linha do outro",
-    "teste_silhueta": "em preto chapado, de frente: (1) ogiva baixa e arredondada do capuz, SEM ponta no alto; (2) ombros redondos da mozeta, mais largos que a cintura; (3) cortina da manga esquerda sob o braço estendido; (4) linha vertical do cajado terminando no crânio redondo acima da cabeça, com o sino pendurado; (5) barra larga do godê, com poucos cortes reais. De perfil: o capuz em gota deitada com a cauda caindo pelas costas. Se só o cajado com crânio sobrar, ainda tem que dizer 'necromante'. V3: a quina do acrômio e os dois degraus das ombreiras de osso, simétricos, são o SEGUNDO ponto de leitura, depois do cajado com crânio; sem espinhos e com no máximo 0,60 m entre as ombreiras."
+    "teste_silhueta": "em preto chapado, de frente: (1) ogiva baixa e arredondada do capuz, SEM ponta no alto; (2) ombros redondos da mozeta, mais largos que a cintura; (3) cortina da manga esquerda sob o braço estendido; (4) linha torta do cajado terminando numa curva de espinhos com o crânio dentro, separado dela por um vão em meia-lua, e o sino solto embaixo; (5) barra larga do godê, com poucos cortes reais. De perfil: o capuz em gota deitada, com a nuca redonda e o pano assentado nos ombros. Se só o cajado com crânio sobrar, ainda tem que dizer 'necromante'. V3: a quina do acrômio e os dois degraus das ombreiras de osso, simétricos, são o SEGUNDO ponto de leitura, depois do cajado com crânio; sem espinhos e com no máximo 0,60 m entre as ombreiras."
   },
   "paleta": {
     "habito": "#3A393F",
@@ -63,7 +63,7 @@
   },
   "paleta_uso": {
     "habito": "DOMINANTE, valor ESCURO (carvão, linear 0,042, ~50% da figura: é onde o olho descansa) — habito_tronco (cotovelos em habito__gasto), habito_saia (barra em habito__barra, lado de dentro em habito__avesso), manga_esquerda (avesso em habito__avesso), manga_direita, meias. O capuz NÃO é mais habito (passou a cinza_mortalha__la)",
-    "cinza_mortalha": "SECUNDÁRIA, valor MÉDIO (cinza de cinza de vela, levemente quente, linear 0,13, ~20%) — capuz com a cauda e mozeta (cinza_mortalha__la; lado de dentro da mozeta e da cauda em cinza_mortalha__avesso), cinto de corda e arreio do crânio pequeno (cinza_mortalha__corda), faixa de linho do braço direito e panos dos pés (cinza_mortalha), barba rala (cinza_mortalha__pelo). A corda no cinza médio foi aprovada; se o usuário pedir, ela volta ao carvão (variante habito__corda) e a cintura passa a ler só pela forma",
+    "cinza_mortalha": "SECUNDÁRIA, valor MÉDIO (cinza de cinza de vela, levemente quente, linear 0,13, ~20%) — capuz e mozeta (cinza_mortalha__la; lado de dentro da mozeta em cinza_mortalha__avesso), cinto de corda e arreio do crânio pequeno (cinza_mortalha__corda), faixa de linho do braço direito e panos dos pés (cinza_mortalha), barba rala (cinza_mortalha__pelo). A corda no cinza médio foi aprovada; se o usuário pedir, ela volta ao carvão (variante habito__corda) e a cintura passa a ler só pela forma",
     "tinta_preta": "SOMBRA, valor PRETO (linear 0,014, ~20%) — escapulário frente e costas (pano), forro do capuz, capa do livro, haste e amarras do cajado, chifre e tira do tinteiro, pontas necrosadas da mão direita, manchas de tinta da mão esquerda",
     "osso": "valor CLARO (marfim velho, linear 0,52, ~5%) — crânio do Abade no cajado, coluna de 14 vértebras e sacro nas costas, franja de 5 falanges na frente, rosário, crânio do peregrino (osso__velho), folhas do livro, pena; v3: placas das ombreiras (osso__placa), o que leva o claro a ~8%",
     "ferro": "albedo do METAL limpo (metálico 1, ~140 sRGB); a leitura escura vem da carepa de forja e da ferrugem na textura (não metal, detalhe 0,30–0,40) — campainha de finados (com argola e badalo), corrente de biblioteca, cantoneiras e fecho do livro, arame do crânio, ponteira do cajado, aro do tinteiro. Variante ferro__negro (v3: metal em toda a peça, enegrecido a óleo, que reflete) — moldura e rebites das ombreiras, colchete das correias, fivela, passador e argolas do cinto, grade da braçadeira",
@@ -71,7 +71,7 @@
     "pele": "corpo (cinzento e apagado): rosto, pescoço, mão esquerda e o que ficar à mostra",
     "necrose": "mão e antebraço DIREITOS, da borda da manga (4 cm acima do cotovelo) até os dedos (casca), cinza-azulado",
     "olhos": "globos oculares do corpo, EMISSIVOS (núcleo claro da luz espectral)",
-    "espectral": "ÚNICA COR DE PODER (emissiva, ~2%) — órbitas do crânio do cajado, veias da mão/antebraço direitos, runa da capa do livro, luz das folhas, luz do tinteiro, 3 almas flutuantes (chamada, ombro, chão)",
+    "espectral": "ÚNICA COR DE PODER (emissiva, ~2%) — órbitas do crânio do cajado, veias da mão/antebraço direitos, runa da capa do livro, luz das folhas, luz do tinteiro",
     "vermelho_rubrica": "ACENTO ÚNICO — fita marcadora do livro (nenhuma outra peça nesta versão)"
   },
   "materiais": {
@@ -112,7 +112,7 @@
       "rugosidade": 0.6
     }
   },
-  "materiais_notas": "Decisões do Designer (v2, aprovada em 21/12/2026; onde houver conflito, substituem as do render #16). (1) FERRO (não muda): modelo físico do guia (metálico 0 ou 1; metal com albedo claro). O hex #8A8C90 (~140 sRGB) é o metal limpo, com metálico 1 e rugosidade média 0,65. A leitura 'ferro escuro e fosco' sai da textura: ~55% da superfície coberta de CAREPA DE FORJA (óxido preto de ferreiro) e ferrugem fina, as duas NÃO METAL (ORM B = 0), detalhe de cor 0,30–0,40 e rugosidade 0,80–0,90; o metal exposto (detalhe 0,85–1,0, rugosidade 0,45–0,55) fica nas arestas, nos rebites, no lábio do sino, no badalo e nos elos onde roçam. Na campainha a carepa + crosta de terra cobre ~65%; na corrente e nas cantoneiras ~50%. Nada de laranja. No FBX, asse também o metálico. (2) ESCALA DE 4 VALORES (bloco 'valores'): tinta_preta #1F1E24 (preto, linear 0,014) < habito #3A393F (carvão, 0,042; era #2A2B32) < cinza_mortalha #66635E (médio, 0,13; era #4E535A) < osso #CBBE9C (claro, 0,52). Cada passo é ≥ 3× em luz linear, para separar peças vizinhas mesmo com luz rasante. O ferro se separa do pano pelo brilho metálico, não pelo valor. (3) PANO FOSCO: em toda a lã e no linho (habito e suas variantes de pano, cinza_mortalha, cinza_mortalha__la, cinza_mortalha__avesso, tinta_preta) rugosidade 0,95–0,97 e ESPECULAR do Principled × 0,25 (Specular IOR Level ~0,125), aplicado no materiais.py, porque o bloco 'materiais' só aceita metalico, rugosidade e emissao. Hoje o reflexo do ambiente lava os pretos (forro a 63 e hábito a 68 de luminância) e a separação de valor some. Couro, madeira, chifre, pele, corda, pelo e osso mantêm as rugosidades próprias da tabela do materiais.py. (4) PANO LIMPO (gosto do diretor): sai a lama da barra, saem os furos de traça e os pingos de cera. habito__barra passa a ser só a borda puída leve (desgaste de quina 0,2 nos ~6 cm de baixo e nas bordas dos cortes), com detalhe de cor 0,85–1,0. Ficam os degraus de tom: desbotado leve no alto do capuz e na cauda, lustro nos cotovelos (habito__gasto). (5) AVESSO: o lado de dentro do pano solto (Solidify com material_offset) usa habito__avesso e cinza_mortalha__avesso, mesmo hex com detalhe de cor constante ~0,4 (exceção ao piso de 0,75 dos tecidos, como o ferro), para a espessura ler na barra, nos cortes, na manga pendente, na mozeta e na cauda. Escapulário e forro não têm avesso (já são o preto). (6) DESGASTE DE QUINA: máscara de curvatura com força 0,2 (pouco) nas bordas do escapulário, da mozeta, da cauda, da barra, da manga pendente e da aba do capuz: quina escura até 60%, manchas de tom 0,72–1,06×, sem sujeira marrom. (7) OSSO: a coluna e a franja usam 'osso' (relíquias limpas, rugosidade ~0,7); só o crânio do peregrino é osso__velho. (8) TESTE DE VALOR no preview: ver 'valores.alvo_preview_luminancia'. (9) ARMADURA V3 (armadura-v3.md §4): FERRO__NEGRO = mesmo hex do ferro, metálico 1 em TODA a peça, rugosidade 0,38 (0,28 na quina, 0,50 no fundo), detalhe 0,42 no fundo e 1,0 nas quinas e rebites, ferrugem não metálica ≤ 10% e só nas juntas; não usa a carepa da nota 1, senão lê como pedra. COURO = metálico 0, rugosidade 0,62 (0,48 onde roça), borda gasta ×1,5, vinco ×0,6 junto à fivela e aos furos. OSSO__PLACA = mesmo hex do osso, rugosidade 0,62 (0,55 na crista, 0,72 na quebra), miolo ×0,85–0,95, quebra porosa ×0,60, sombra ×0,55 em 6 mm sob cada telha, no máximo 1 rachadura fina por placa. Desgaste de quina 0,2–0,25. O ferro precisa do ambiente do bloco 'apresentacao' para refletir.",
+  "materiais_notas": "Decisões do Designer (v2, aprovada em 21/12/2026; onde houver conflito, substituem as do render #16). (1) FERRO (não muda): modelo físico do guia (metálico 0 ou 1; metal com albedo claro). O hex #8A8C90 (~140 sRGB) é o metal limpo, com metálico 1 e rugosidade média 0,65. A leitura 'ferro escuro e fosco' sai da textura: ~55% da superfície coberta de CAREPA DE FORJA (óxido preto de ferreiro) e ferrugem fina, as duas NÃO METAL (ORM B = 0), detalhe de cor 0,30–0,40 e rugosidade 0,80–0,90; o metal exposto (detalhe 0,85–1,0, rugosidade 0,45–0,55) fica nas arestas, nos rebites, no lábio do sino, no badalo e nos elos onde roçam. Na campainha a carepa + crosta de terra cobre ~65%; na corrente e nas cantoneiras ~50%. Nada de laranja. No FBX, asse também o metálico. (2) ESCALA DE 4 VALORES (bloco 'valores'): tinta_preta #1F1E24 (preto, linear 0,014) < habito #3A393F (carvão, 0,042; era #2A2B32) < cinza_mortalha #66635E (médio, 0,13; era #4E535A) < osso #CBBE9C (claro, 0,52). Cada passo é ≥ 3× em luz linear, para separar peças vizinhas mesmo com luz rasante. O ferro se separa do pano pelo brilho metálico, não pelo valor. (3) PANO FOSCO: em toda a lã e no linho (habito e suas variantes de pano, cinza_mortalha, cinza_mortalha__la, cinza_mortalha__avesso, tinta_preta) rugosidade 0,95–0,97 e ESPECULAR do Principled × 0,25 (Specular IOR Level ~0,125), aplicado no materiais.py, porque o bloco 'materiais' só aceita metalico, rugosidade e emissao. Hoje o reflexo do ambiente lava os pretos (forro a 63 e hábito a 68 de luminância) e a separação de valor some. Couro, madeira, chifre, pele, corda, pelo e osso mantêm as rugosidades próprias da tabela do materiais.py. (4) PANO LIMPO (gosto do diretor): sai a lama da barra, saem os furos de traça e os pingos de cera. habito__barra passa a ser só a borda puída leve (desgaste de quina 0,2 nos ~6 cm de baixo e nas bordas dos cortes), com detalhe de cor 0,85–1,0. Ficam os degraus de tom: desbotado leve no alto do capuz, lustro nos cotovelos (habito__gasto). (5) AVESSO: o lado de dentro do pano solto (Solidify com material_offset) usa habito__avesso e cinza_mortalha__avesso, mesmo hex com detalhe de cor constante ~0,4 (exceção ao piso de 0,75 dos tecidos, como o ferro), para a espessura ler na barra, nos cortes, na manga pendente e na mozeta. Escapulário e forro não têm avesso (já são o preto). (6) DESGASTE DE QUINA: máscara de curvatura com força 0,2 (pouco) nas bordas do escapulário, da mozeta, da barra, da manga pendente e da aba do capuz: quina escura até 60%, manchas de tom 0,72–1,06×, sem sujeira marrom. (7) OSSO: a coluna e a franja usam 'osso' (relíquias limpas, rugosidade ~0,7); só o crânio do peregrino é osso__velho. (8) TESTE DE VALOR no preview: ver 'valores.alvo_preview_luminancia'. (9) ARMADURA V3 (armadura-v3.md §4): FERRO__NEGRO = mesmo hex do ferro, metálico 1 em TODA a peça, rugosidade 0,38 (0,28 na quina, 0,50 no fundo), detalhe 0,42 no fundo e 1,0 nas quinas e rebites, ferrugem não metálica ≤ 10% e só nas juntas; não usa a carepa da nota 1, senão lê como pedra. COURO = metálico 0, rugosidade 0,62 (0,48 onde roça), borda gasta ×1,5, vinco ×0,6 junto à fivela e aos furos. OSSO__PLACA = mesmo hex do osso, rugosidade 0,62 (0,55 na crista, 0,72 na quebra), miolo ×0,85–0,95, quebra porosa ×0,60, sombra ×0,55 em 6 mm sob cada telha, no máximo 1 rachadura fina por placa. Desgaste de quina 0,2–0,25. O ferro precisa do ambiente do bloco 'apresentacao' para refletir.",
   "valores": {
     "escala": [
       {
@@ -137,7 +137,7 @@
         "hex": "#66635E",
         "linear": 0.13,
         "area": "~20%",
-        "onde": "capuz com cauda e mozeta, corda, faixa do braço, panos dos pés"
+        "onde": "capuz e mozeta, corda, faixa do braço, panos dos pés"
       },
       {
         "valor": "claro",
@@ -153,7 +153,7 @@
         "hex": "#3DFFC4 / #B4FFE8",
         "linear": null,
         "area": "~2%",
-        "onde": "olhos, órbitas, veias, runa, folhas, tinteiro, 3 almas (emissivos)"
+        "onde": "olhos, órbitas, veias, runa, folhas, tinteiro (emissivos)"
       }
     ],
     "vizinhos_que_se_separam": [
@@ -198,7 +198,7 @@
     "avesso": "Solidify com material_offset: o lado de dentro usa <cor>__avesso (detalhe ~0,4); parede na barra",
     "rasgos": "corte REAL na malha com borda irregular; nunca vinco, dobra quebrada nem dente de serra uniforme",
     "colisao": "nunca desligada. A camada de cima colide com a de baixo. A perna nunca atravessa a saia nem o escapulário (tolerância zero, medida em mm por região)",
-    "camadas": "1 meias → 2 panos dos pés → 3 túnica (tronco, manga direita, saia) → 4 manga pendente esquerda → 5 faixa do braço → 6 escapulário → 7 corda (z 1,000) e cinto de couro (z 0,958), por cima do escapulário da frente e por baixo do das costas → 8 capuz com mozeta → 9 forro do capuz → 10 ombreiras e correias, sobre a mozeta e sob o capuz e a cauda",
+    "camadas": "1 meias → 2 panos dos pés → 3 túnica (tronco, manga direita, saia) → 4 manga pendente esquerda → 5 faixa do braço → 6 escapulário → 7 corda (z 1,000) e cinto de couro (z 0,958), por cima do escapulário da frente e por baixo do das costas → 8 capuz com mozeta → 9 forro do capuz → 10 ombreiras e correias, sobre a mozeta e sob o capuz",
     "reacao_a_armadura": "V3 (armadura-v3.md §5). MOZETA sob as placas: a ≤ 4 mm do apoio, pregas ≤ 3 mm, transição de 25 mm, com os MESMOS pesos da placa que a cobre; abaixo da placa 3 as pregas reabrem até ~10 mm. MOZETA sob as correias: sulco de 3 mm com lábio de 2,5 mm de cada lado e 3 dobras curtas (40–60 mm, 4 mm de altura) convergindo para o colchete e os cantos da placa. TÚNICA acima da corda: franzido vertical de 2,5–3,5 mm a cada 14–22 mm, de z 1,013 até sumir em 45 mm. SAIA: cós preso até z 0,925, a ≤ 4 mm da túnica; as 12 pregas abrem nos 60 mm abaixo do cinto. ESCAPULÁRIO DA FRENTE: 270 → 245 mm sob o cinto, com 3 pregas verticais, e volta em 80 mm. ESCAPULÁRIO DAS COSTAS: por cima do cinto (o colisor de trás inclui a faixa de couro)."
   },
   "superficies": {
@@ -208,17 +208,18 @@
     "habito__gasto": "a mesma lã, lustrosa e achatada pelo uso (rugosidade ~0,72, normal mais fraca) — túnica e manga pendente a até ~8 cm dos cotovelos",
     "habito__avesso": "o lado de dentro da mesma lã (detalhe de cor constante ~0,4) — avesso da saia e da manga pendente, visível na barra, nos cortes e na boca da manga",
     "cinza_mortalha": "linho de mortalha (trama aberta, fios grossos), encardido leve — panos dos pés e faixa do braço direito",
-    "cinza_mortalha__la": "lã feltrada, limpa, com desbotado leve no alto — capuz com a cauda e mozeta (a peça do Abade Ourique)",
-    "cinza_mortalha__avesso": "o lado de dentro da lã feltrada (detalhe de cor constante ~0,4) — avesso da mozeta e da cauda do capuz",
+    "cinza_mortalha__la": "lã feltrada, limpa, com desbotado leve no alto — capuz e mozeta (a peça do Abade Ourique)",
+    "cinza_mortalha__avesso": "o lado de dentro da lã feltrada (detalhe de cor constante ~0,4) — avesso da mozeta",
     "cinza_mortalha__corda": "corda de cânhamo torcida — cinto, pontas e arreio do crânio pequeno",
     "cinza_mortalha__pelo": "pelo curto e ralo — barba por fazer",
     "tinta_preta": "lã batida preta, fosca e limpa — forro do capuz e escapulário (frente e costas)",
-    "tinta_preta__couro": "couro curtido quase preto — capa do livro, amarras do cajado, tira do tinteiro",
-    "tinta_preta__madeira": "freixo escurecido a fogo (veio ao longo da haste) — haste do cajado",
+    "tinta_preta__couro": "couro curtido quase preto — capa do livro, tira do tinteiro",
+    "cinza_mortalha__madeira": "freixo escurecido a fogo (veio ao longo da haste): a pintura escurece a cor da paleta — haste e raiz do cajado",
+    "cinza_mortalha__couro": "couro curtido escuro com quina gasta: a pintura escurece a cor da paleta — pega e tira do cajado",
     "tinta_preta__chifre": "chifre de boi polido, com estrias — tinteiro",
     "tinta_preta__pele": "pele com tinta entranhada — pontas dos dedos das duas mãos",
     "osso": "osso limpo (poros finos, suturas, rachaduras de idade) — crânio do abade, coluna e sacro do escapulário, franja de falanges, rosário",
-    "osso__velho": "osso velho e baço, com terra nas suturas, nas rachas e nas órbitas (detalhe médio ~0,85, rugosidade ~0,80) — crânio do peregrino no cinto",
+    "osso__velho": "osso velho e baço, com terra nas suturas, nas rachas e nas órbitas (detalhe médio ~0,85, rugosidade ~0,80) — crânio do peregrino no cinto e vértebras 1, 2, 3 e 5 do cajado",
     "osso__pergaminho": "pergaminho velho (pele de animal raspada) — folhas do livro",
     "osso__pena": "pena de ganso (cálamo liso e barbas finas) — pena",
     "ferro": "ferro forjado ou fundido: metal (metálico 1) só nas arestas e pontos polidos; o resto coberto de carepa de forja preta e ferrugem fina, não metal e escuras (ver materiais_notas) — campainha, corrente, ferragens, ponteira, aro, arame",
@@ -354,7 +355,7 @@
       "superficie": "lã grossa",
       "desgaste": "limpa; lustrosa perto do cotovelo (habito__gasto); desgaste de quina 0,2 na boca e nos rasgos",
       "obrigatoria": true,
-      "forma": "MANGA PENDENTE: nasce no meio do braço (~14 cm do ombro), por cima da manga justa da túnica, presa ali em 2–3 fileiras; abre em tubo largo até a boca (raio ~13 cm), que termina ~3 cm antes da junta do punho (o rosário fica à mostra); a metade de baixo (lado da palma em T-pose, −Z) cai em CORTINA ~28 cm abaixo do antebraço, com a ponta de baixo alongada perto do punho; 2 rasgos longos (~15 cm) como cortes reais na cortina; espessura 3–4 mm (Solidify) com avesso",
+      "forma": "MANGA PENDENTE: nasce no alto do braço (100 mm da junta do ombro, sob a mozeta), por cima da manga justa da túnica, com a raiz debruada como a boca; abre em tubo largo até a boca (raio ~13 cm), que termina ~3 cm antes da junta do punho (o rosário fica à mostra); a metade de baixo (lado da palma em T-pose, −Z) cai em CORTINA ~28 cm abaixo do antebraço, com a ponta de baixo alongada perto do punho; 2 rasgos longos (~15 cm) como cortes reais na cortina; espessura 3–4 mm (Solidify) com avesso",
       "notas": "É a ASSIMETRIA forte e a moldura do gesto de chamar. Simular em T-pose (gravidade −Z), colidindo com a manga justa (folga 1,4–2,4 cm). Pesos: fileiras presas = vértice de pele mais perto (LeftArm); tubo em LeftForeArm; cortina em sec_manga_E1..2 (Animador). Com o braço abaixado ao lado do corpo, a cortina cobre o livro sem atravessar o tronco, a coxa nem o livro. Por baixo da borda lateral da mozeta. Sai o cone com 6–8 fiapos"
     },
     {
@@ -405,8 +406,8 @@
       "superficie": "osso limpo",
       "desgaste": "relíquias limpas e alisadas pelo toque, marfim mais claro nas arestas; nenhuma terra",
       "obrigatoria": true,
-      "forma": "COLUNA DE 14 VÉRTEBRAS + SACRO no eixo do painel das costas, vistas por trás (processo espinhoso para fora): 4 cervicais (2,2 cm de largura), 6 torácicas (3,0 cm) e 4 lombares (4,0 cm), crescendo para baixo; centros de z≈1,20 (logo abaixo da barra da mozeta) a z≈0,71 (T-pose), com passo de 3,4 cm nas cervicais, 3,8 cm nas torácicas e 4,2 cm nas lombares; SACRO triangular de 9 × 10 cm (largura × altura), ponta para baixo, de z≈0,68 a z≈0,58",
-      "notas": "O MOTIVO DAS COSTAS: a linha cauda do capuz → coluna → sacro, clara sobre preto, lida a 20 m. 1–2 mm acima do painel. Cada osso é RÍGIDO: recebe os pesos do ponto do painel onde assenta (não estica com o pano). Malhas-base do Props (SDF, 2–3 mm; forma reconhecível de vértebra cervical, torácica e lombar, e de sacro). Costuras só na textura/normal do painel; o fio vermelho fica de fora nesta versão. Substitui os 36 ossos da estola e a vértebra solta da nuca"
+      "forma": "COLUNA DE 14 VÉRTEBRAS + SACRO no eixo do painel das costas, vistas por trás (processo espinhoso para fora): 4 cervicais (2,2 cm de largura), 6 torácicas (3,0 cm) e 4 lombares (4,0 cm), crescendo para baixo; centros de z≈1,215 (logo abaixo da barra da mozeta) a z≈0,71 (T-pose), com passo de 3,4 cm nas cervicais, 3,8 cm nas torácicas e 4,2 cm nas lombares; SACRO triangular de 9 × 10 cm (largura × altura), ponta para baixo, de z≈0,68 a z≈0,58",
+      "notas": "O MOTIVO DAS COSTAS: a linha coluna → sacro, clara sobre preto, da barra da mozeta para baixo, lida a 20 m. 1–2 mm acima do painel. Cada osso é RÍGIDO: recebe os pesos do ponto do painel onde assenta (não estica com o pano). Malhas-base do Props (SDF, 2–3 mm; forma reconhecível de vértebra cervical, torácica e lombar, e de sacro). Costuras só na textura/normal do painel; o fio vermelho fica de fora nesta versão. Substitui os 36 ossos da estola e a vértebra solta da nuca"
     },
     {
       "nome": "escapulario_franja",
@@ -437,18 +438,15 @@
     {
       "nome": "capuz",
       "tecnica": "vestir",
-      "metodo": "justa (receita do capuz, tecnicas-referencia §1) + cauda solta_simulada",
+      "metodo": "justa (receita do capuz, tecnicas-referencia §1)",
       "camada": 8,
       "setor": "modelador",
       "cor": "cinza_mortalha__la",
-      "subpartes": {
-        "avesso_cauda": "cinza_mortalha__avesso"
-      },
       "superficie": "lã feltrada",
-      "desgaste": "limpa; desbotado leve no alto do capuz e ao longo da cauda (sol e chuva); desgaste de quina 0,2 na aba",
+      "desgaste": "limpa; desbotado leve no alto do capuz (sol e chuva); desgaste de quina 0,2 na aba",
       "obrigatoria": true,
-      "forma": "CAPUZ BAIXO COM CAUDA (uma peça com a mozeta, costurada no decote). Casca procedural em coordenadas esféricas a partir do centro da cabeça: raio = alcance da cabeça + 2,6–3,8 cm; de frente, ARCO OGIVAL SUAVE com o ápice arredondado só ~5 cm acima do crânio (nada de ponta no alto); abertura do rosto em SUPERELIPSE (topo reto, sem bico em V, sem divisão no meio) avançando ~4 cm sobre a testa, com aba enrolada de 1,2 cm; descida até o decote pelo casco convexo do apoio + 1,8 cm (copiar o apoio literal dá 'prateleira + parede'); dobras de 7 mm só embaixo. CAUDA (liripipe, séc. XIV): nasce atrás do ápice e cai pelas costas no eixo do corpo, 32 cm de comprimento, 9 cm de largura na raiz e 3 cm na ponta (tubo achatado), ponta em z≈1,30 (T-pose), deitada sobre a mozeta e apontando para a 1ª vértebra. De perfil, o capuz é uma GOTA DEITADA",
-      "notas": "BLOCO MÉDIO do topo, com a boca preta. Costura sem divisão (posição e normal médias na emenda). Pesos por altura: borda do rosto 100% Head, nuca em Neck/Spine2; cauda simulada (Cloth) e pesada em sec_capuz_1..3 (Animador). Os olhos acesos aparecem de frente no preview; se a aba os cobrir, recue a aba, não apague a emissão. A cabeça gira ±30° sem atravessar. Saem o cone com ponta de 14 cm, a aba-prateleira e a cor habito"
+      "forma": "CAPUZ FUNDO E PESADO (uma peça com a mozeta, costurada no decote). Casca procedural em coordenadas esféricas a partir do centro da cabeça: raio = alcance da cabeça + 2,6–3,8 cm; de frente, ARCO OGIVAL SUAVE com o ápice arredondado só ~5 cm acima do crânio (nada de ponta no alto); abertura do rosto em SUPERELIPSE (topo reto, sem bico em V, sem divisão no meio) avançando ~4 cm sobre a testa, com aba enrolada de 1,2 cm; descida até o decote pelo casco convexo do apoio + 1,8 cm (copiar o apoio literal dá 'prateleira + parede'); SEM ponta nem cauda (pedido do usuário): a NUCA fecha lisa e redonda, com o peso do pano pendendo atrás (bojo de 3 cm); 4 pregas em diagonal (6–19 mm) descem de uma têmpora, cruzam a nuca e morrem do outro lado, e 6 pregas (6–16 mm) caem da nuca e se abrem nos ombros, onde o pano assenta num rolo macio. De perfil, o capuz é uma GOTA DEITADA",
+      "notas": "BLOCO MÉDIO do topo, com a boca preta. Costura sem divisão (posição e normal médias na emenda). Pesos por altura: borda do rosto 100% Head, nuca em Neck/Spine2; sem osso secundário: o pano assenta na cabeça e não chicoteia. Os olhos acesos aparecem de frente no preview; se a aba os cobrir, recue a aba, não apague a emissão. A cabeça gira ±30° sem atravessar. Saem o cone com ponta de 14 cm, a aba-prateleira e a cor habito"
     },
     {
       "nome": "capuz_forro",
@@ -476,8 +474,8 @@
       "superficie": "lã feltrada",
       "desgaste": "limpa; desgaste de quina 0,2 na barra e nos cortes; sem pingos de cera",
       "obrigatoria": true,
-      "forma": "capa curta do Abade, costurada ao capuz no decote e presa ali em 2–3 fileiras (Spine2/Neck); nasce pelo casco convexo dos ombros + 1,6 cm. ~0,58 m de ombro a ombro na silhueta de frente; FRENTE fecha em ponta redonda até z≈1,30; LATERAIS até o meio do braço (com o braço abaixado; em T-pose cobre o deltoide, ~8–10 cm além da ponta do ombro); COSTAS até z≈1,22. BARRA LIMPA, com cortes reais de 6–14 cm: 3 na frente e nas laterais e 2 atrás. Espessura 3–4 mm (Solidify) com avesso",
-      "notas": "PANO SIMULADO: lã feltrada dobra largo, embolo < 8%. Por cima do escapulário e da manga pendente (folga 1,4–2,4 cm), por baixo da cauda do capuz. V3: sob as ombreiras e correias ela assenta e recebe os pesos da placa (pano.reacao_a_armadura); essa área não segue a regra de Arm ≤ 30%. Pesos: gola 100% Spine2/Neck; laterais com LeftArm/RightArm ≤ 30% (o resto em Spine2/Shoulder), suavizados, para o braço estendido levantar a borda sem esmagar o pano; costas em sec_capa_TE1/TD1 (Animador). Saem o sino serrilhado de 12–16 pontas e os pingos de cera"
+      "forma": "capa curta do Abade, costurada ao capuz no decote e presa ali em 2–3 fileiras (Spine2/Neck); nasce pelo casco convexo dos ombros + 1,6 cm. ~0,58 m de ombro a ombro na silhueta de frente; CURTA (pedido do usuário): na pose de costura a barra fica em z≈1,27 na FRENTE, ≈1,27 nas LATERAIS (3 a 6 cm abaixo da 3ª placa da ombreira) e ≈1,25 nas COSTAS, com 10 pregas radiais que nascem do ombro e ondulam a barra em 6 mm. BARRA LIMPA e debruada, sem cortes. Espessura 3–4 mm (Solidify) com avesso",
+      "notas": "PANO SIMULADO: lã feltrada dobra largo, embolo < 8%. Por cima do escapulário e da manga pendente (folga 1,4–2,4 cm), costurada ao capuz. V3: sob as ombreiras e correias ela assenta e recebe os pesos da placa (pano.reacao_a_armadura); essa área não segue a regra de Arm ≤ 30%. Pesos: gola 100% Spine2/Neck; laterais com LeftArm/RightArm ≤ 30% (o resto em Spine2/Shoulder), suavizados, para o braço estendido levantar a borda sem esmagar o pano; costas em sec_capa_TE1/TD1 (Animador). Saem o sino serrilhado de 12–16 pontas e os pingos de cera"
     },
     {
       "nome": "ombreira_esquerda",
@@ -495,7 +493,7 @@
       "desgaste": "crista polida, borda de baixo quebrada e porosa, no máximo 1 rachadura fina por placa (só na normal); quinas do ferro claras",
       "obrigatoria": true,
       "forma": "OMBREIRA EM OMOPLATA: 3 placas de osso (4,5 mm) em telha, a de cima cobrindo a de baixo em 14 mm. Placa 1: forma de omoplata, 140 mm (78 sobre o ombro + 62 caindo) × 170 mm em volta, com crista de 118 × 9 × 7 mm que termina no acrômio (26 × 16 mm, 8 mm além da linha do ombro). Placas 2 e 3: 48 mm (34 visíveis), 150 e 130 mm em volta. Borda de baixo em osso nu, com 5/4/3 lascas largas e irregulares (14–30 × 3–9 mm). Moldura de ferro em U (aba de 7 mm, 2,5 mm de espessura) na volta da placa 1, menos embaixo, e nas laterais das outras; rebites Ø 7 mm: 7 + 4 + 4",
-      "notas": "2º PONTO DE LEITURA DA SILHUETA. Sobre a mozeta: afastamento 11 / 5,5 / 1–2 mm (placas 1/2/3); fecha justa, nunca em sino. Sem espinho, caveira ou dente de serra. Borda de dentro a ~105 mm do eixo do pescoço e ≥ 15 mm do capuz; 35–45 mm de barra da mozeta aparecem embaixo; ≤ 0,60 m entre as duas ombreiras na POSE_COSTURA. Pesos: placa 1 = 100% LeftShoulder; placa 2 = 100% sec_ombro_E1; placa 3 = 100% sec_ombro_E2 (nunca misturar ossos na mesma placa: ela encolhe). Modelar na POSE_COSTURA e levar ao descanso pela inversa do osso. Detalhes em armadura-v3.md §1"
+      "notas": "2º PONTO DE LEITURA DA SILHUETA. Sobre a mozeta: afastamento 11 / 5,5 / 1–2 mm (placas 1/2/3); fecha justa, nunca em sino. Sem espinho, caveira ou dente de serra. Borda de dentro a ~105 mm do eixo do pescoço e ≥ 15 mm do capuz; 3 a 6 cm de barra da mozeta aparecem embaixo; ≤ 0,60 m entre as duas ombreiras na POSE_COSTURA. Pesos: placa 1 = 100% LeftShoulder; placa 2 = 100% sec_ombro_E1; placa 3 = 100% sec_ombro_E2 (nunca misturar ossos na mesma placa: ela encolhe). Modelar na POSE_COSTURA e levar ao descanso pela inversa do osso. Detalhes em armadura-v3.md §1"
     },
     {
       "nome": "ombreira_direita",
@@ -530,7 +528,7 @@
       "superficie": "couro encerado",
       "desgaste": "borda gasta mais clara, vinco escuro junto aos rebites",
       "obrigatoria": true,
-      "forma": "arreio de couro (22 × 3 mm) em volta do pescoço, por cima da mozeta e por baixo do capuz: 2 correias na frente, dos cantos da placa 1 ao COLCHETE DE CAPA de ferro (gancho e olhal, 42 × 18 × 4 mm) no centro do peito em z≈1,33; 1 correia nas costas, de canto a canto em z≈1,36, por baixo da cauda do capuz; chapinha de 24 × 18 mm com 1 rebite em cada ponta",
+      "forma": "arreio de couro (22 × 3 mm) em volta do pescoço, por cima da mozeta e por baixo do capuz: 2 correias na frente, dos cantos da placa 1 ao COLCHETE DE CAPA de ferro (gancho e olhal, 42 × 18 × 4 mm) no centro do peito em z≈1,33; 1 correia nas costas, de canto a canto em z≈1,36; chapinha de 24 × 18 mm com 1 rebite em cada ponta",
       "notas": "Pesos do ponto da mozeta onde assenta, com Arm = 0. Não passa pela axila nem prende o braço. Afunda 3 mm no pano (pano.reacao_a_armadura)"
     },
     {
@@ -753,7 +751,7 @@
       "desgaste": "seda desbotada e desfiada só na ponta: a única coisa ainda bem cuidada",
       "obrigatoria": true,
       "forma": "fita fina de seda (0,020 × 0,0015 × 0,19 m) pendendo da borda de baixo do livro, levemente inclinada para fora",
-      "notas": "ÚNICO vermelho do personagem; visível de frente contra a túnica carvão. Forma o 3º ponto focal (mão → alma → livro, na mesma vertical do lado esquerdo)"
+      "notas": "ÚNICO vermelho do personagem; visível de frente contra a túnica carvão. Forma o 3º ponto focal (mão → livro, na mesma vertical do lado esquerdo)"
     },
     {
       "nome": "corrente",
@@ -817,12 +815,29 @@
       "metodo": "rigida",
       "osso": "mixamorig:RightHand",
       "setor": "props",
-      "cor": "tinta_preta__madeira",
-      "superficie": "freixo escurecido a fogo",
-      "desgaste": "madeira carbonizada com rachas no veio; polida e um pouco mais clara onde a mão direita segura",
+      "cor": "cinza_mortalha__madeira",
+      "subpartes": {
+        "pega": "cinza_mortalha__couro",
+        "talhos": "tinta_preta"
+      },
+      "superficie": "freixo torto escurecido a fogo",
+      "desgaste": "veio fundo e quina gasta; couro da pega polido no meio",
       "obrigatoria": true,
-      "forma": "cilindro RETO de freixo escurecido a fogo, ~1,88 m, Ø 37 mm na base e na pega e 41 mm no topo (guia: cabo de 25–40 mm), levemente irregular (3 nós laterais), passando pelo centro do punho fechado da mão direita e ASSENTADO NA PALMA; o topo entra no forame magno do crânio. Saída de emergência (só se a pega não fechar na tolerância): afinar só o trecho da pega (±7 cm) para Ø 34 mm, nunca menos",
-      "notas": "Não muda na v2. Posicione pela POSE: na pose_apresentacao o centro do punho (pega, origem do prop) fica em ~(-0,458, -0,225, 1,156) DESLOCADO ~5 mm na direção da normal da palma (afastando-se dela) até a palma ficar com folga de 0 a +1 mm, eixo a ~1,3° da vertical. ANCORAGEM: calcule a pega a partir do osso RightHand (palma), não do círculo pelas juntas do dedo médio; depois de calculada, ela não depende dos dedos. TOLERÂNCIA da pega: nenhum vértice da mão (pele + cascas) mais de 1 mm dentro da madeira e vão ≤ 3 mm nas polpas das falanges 2–3 dos dedos, da falange 3 do polegar e na palma (ver pose_notas, PEGA DO CAJADO), ponteira em z≈0 e trecho visível da haste até ~1,82–1,84 m. Técnica: posar(arm, pose); modelar o cajado no lugar certo do mundo; levá-lo ao descanso aplicando a inversa de (pose_bone.matrix @ bone.matrix_local.inverted()) do RightHand; depois prender. Polido na pega (±7 cm do punho). NADA de gancho"
+      "forma": "Báculo da Espinha (cajado.md 3.1): haste TORTA (sai até 28 mm do eixo), Ø 38 a 41, veio torcido em 4 sulcos (1 volta a cada 900 mm), 3 nós com olho, toco de galho cortado no nó 3, 4 anéis cavados e 41 talhos na face da frente (4 × 10 + 1 em z 560). Pega reta de z 1062 a 1250, couro em hélice Ø 37 com um cordão em cada ponta",
+      "notas": "A pega é a mesma de antes: PEGA_NO_OSSO e eixo não mudam, e nenhum vértice da mão entra mais de 1 mm. Reta de z 1600 a 1795, Ø 41 no máximo: ali passa o sino"
+    },
+    {
+      "nome": "cajado_linho",
+      "tecnica": "prender",
+      "metodo": "rigida",
+      "osso": "mixamorig:RightHand",
+      "setor": "props",
+      "cor": "cinza_mortalha",
+      "superficie": "linho gasto",
+      "desgaste": "ponta desfiada, preso por baixo da própria volta",
+      "obrigatoria": false,
+      "forma": "sudário do abade: 5 voltas de tira em z 1498 a 1584 (Ø 46) e 2 pontas coladas na haste até z 1362 e 1418",
+      "notas": "rígido, sem osso"
     },
     {
       "nome": "cajado_ponteira",
@@ -832,26 +847,44 @@
       "setor": "props",
       "cor": "ferro",
       "superficie": "ferro forjado",
-      "desgaste": "gasta e brilhante na base",
+      "desgaste": "fio de baixo comido e brilhante",
       "obrigatoria": false,
-      "forma": "cilindro curto (~6,6 cm, Ø 45–48 mm, com lábio) um pouco mais largo na base da haste",
-      "notas": ""
+      "forma": "sapata da pá com que ele cavou as covas, dobrada em volta da madeira: cunha de 62 × 50, beiço, chapa que monta na outra na frente e 2 aletas cravadas até z 121",
+      "notas": "toca o chão em z 0 na pose"
     },
     {
-      "nome": "cajado_amarras",
+      "nome": "cajado_virola",
       "tecnica": "prender",
       "metodo": "rigida",
       "osso": "mixamorig:RightHand",
       "setor": "props",
-      "cor": "tinta_preta__couro",
+      "cor": "ferro",
       "subpartes": {
-        "arame": "ferro"
+        "raiz": "cinza_mortalha__madeira"
       },
-      "superficie": "couro cru",
-      "desgaste": "couro ressecado e rachado nas voltas; arame com ferrugem",
+      "superficie": "ferro martelado",
+      "desgaste": "marca de martelo, quina clara",
       "obrigatoria": true,
-      "forma": "4–5 voltas de tira de couro (toros achatados) no topo da haste e 2 tiras subindo pelos lados do crânio até a calota; 3 voltas de arame de ferro (podem ser peça separada em 'ferro' ou omitidas)",
-      "notas": "o crânio fica AMARRADO, não espetado. As tiras passam pelas têmporas, nunca pelas órbitas"
+      "forma": "colar de z 1795 a 1835, Ø 52 a 57, 2 lábios, a volta monta sobre si mesma e 4 cravos; gancho de barra quadrada torcida, fundo em (0, -72, 1808); acima dela a madeira (raiz) se divide: pescoço que entra no crânio, dedos que abraçam as vértebras 1 e 2 e 4 garras que seguram a calota",
+      "notas": "substitui cajado_amarras. O ponto do sino (0, -72, 1790) é igual nas armas dos 6 níveis"
+    },
+    {
+      "nome": "cajado_espinha",
+      "tecnica": "prender",
+      "metodo": "rigida",
+      "osso": "mixamorig:RightHand",
+      "setor": "props",
+      "cor": "osso",
+      "subpartes": {
+        "vertebras_escuras": "osso__velho",
+        "tutano": "tinta_preta",
+        "anel_do_tome": "espectral"
+      },
+      "superficie": "osso seco",
+      "desgaste": "2 pontas partidas e 1 espinho quebrado",
+      "obrigatoria": true,
+      "forma": "coluna em curva de báculo num plano girado 35° para a frente: 10 vértebras (de 69 × 58 a 43 × 30 mm; espinho em garra de 10 a 44) e um anel de Ø 37, a vértebra do Tomé, com lente acesa. Passa por fora e por cima do crânio e termina ao lado do olho. Topo em z 2149, raio máximo 178",
+      "notas": "as vértebras 1, 2, 3 e 5 usam osso__velho (mais escuro): a cor sobe da madeira para o crânio"
     },
     {
       "nome": "cranio_abade",
@@ -860,11 +893,15 @@
       "osso": "mixamorig:RightHand",
       "setor": "props",
       "cor": "osso",
+      "subpartes": {
+        "tira": "cinza_mortalha__couro",
+        "fundo_das_orbitas": "tinta_preta"
+      },
       "superficie": "osso",
-      "desgaste": "osso limpo de relíquia, marfim velho um pouco mais amarelado na calota, dentes gastos; nenhuma terra",
+      "desgaste": "marfim velho, suturas abertas, um dente falta e um quebrou",
       "obrigatoria": true,
-      "forma": "crânio humano adulto em tamanho real (~0,20 alt × 0,14 larg × 0,18 prof): calota, arcada, órbitas fundas, cavidade nasal, maçãs, maxilar com dentes simplificados em bloco, MANDÍBULA separada presa por arame (boca levemente aberta ~8 mm); centro em ~1,908 m e topo em ~2,015 m (na pose), face virada para a frente (-Y) e um pouco para baixo (~10°)",
-      "notas": "O MOTIVO QUE LÊ 'NECROMANTE' EM SILHUETA: a forma redonda do crânio no alto da linha do cajado, ~35 cm acima do ápice do capuz e por fora do contorno dele. Osso limpo, sem carne. Suas órbitas acesas rimam com os olhos dele (1º ponto focal)"
+      "forma": "crânio humano em escala 0,92, origem em (30, -26, 1964), queixo 12° para baixo e cabeça tombada 8° para o lado do corpo; linha temporal, arcada e 3 suturas esculpidas; BOCA FECHADA por uma tira de couro de 21 mm que passa sob o queixo e atrás das órbitas e dá nó no alto",
+      "notas": "o ponto mais claro do cajado. Foi Venâncio quem atou a boca. No nível 6 a tira arrebenta"
     },
     {
       "nome": "cranio_abade_orbitas",
@@ -876,8 +913,8 @@
       "superficie": "emissivo",
       "desgaste": "nenhum: limpas e acesas",
       "obrigatoria": true,
-      "forma": "2 esferas achatadas (raio ~0,016) no fundo das órbitas do crânio do abade",
-      "notas": "EMISSIVAS: as órbitas acesas, rimando com os olhos acesos dele logo abaixo"
+      "forma": "2 lentes de Ø 21 recuadas nas órbitas: a borda fica escura",
+      "notas": "EMISSIVAS, com a lente do Tomé: 3 pontos de luz, e só"
     },
     {
       "nome": "campainha",
@@ -887,49 +924,10 @@
       "setor": "props",
       "cor": "ferro",
       "superficie": "ferro fundido",
-      "desgaste": "ferro escurecido: carepa de forja e crosta de terra das covas (~65%, não metal) e ferrugem na argola; metal exposto só no lábio e no badalo, onde bate",
+      "desgaste": "ferro escurecido; metal claro só no lábio e no badalo",
       "obrigatoria": true,
-      "forma": "sino de mão de ferro fosco (cone truncado com ombro arredondado: Ø ~6,2 cm no ombro, ~9,3 cm na boca, ~9,25 cm de altura, lábio grosso) com asa no topo e badalo esférico (Ø ~1,9 cm), pendurado por 2 elos (~2,9 cm) de uma argola de arame presa sob o queixo do crânio, ~2,5 cm à frente dele; 14,7 cm da argola à boca. Na pose: argola em ~(-0,467, -0,311, 1,79) e boca do sino em z≈1,64 m",
-      "notas": "Não muda na v2. A campainha de finados, de FERRO escuro (o bronze foi enterrado com a igreja). Pende na vertical, por fora do contorno do capuz, a ~1,2 cm da haste. Malha própria, para a cadeia sec_campainha_1"
-    },
-    {
-      "nome": "alma_chamada",
-      "tecnica": "prender",
-      "metodo": "rigida",
-      "osso": "mixamorig:LeftHand",
-      "setor": "props",
-      "cor": "espectral",
-      "superficie": "emissivo",
-      "desgaste": "nenhum: limpa e acesa",
-      "obrigatoria": true,
-      "forma": "chama sem forma ~0,14 m: gota alongada para cima com 2–3 línguas e um rastro fino torcido de ~8 cm embaixo; na pose em ~(0,602, -0,535, 1,066): ~27 cm ABAIXO da palma esquerda, ~2 cm à frente dela e ~4 cm para o lado dos dedos, subindo em direção a ela, acima e por fora do livro",
-      "notas": "EMISSIVA. É o 'chamado' da pose (2º ponto focal): a alma sobe do chão até a mão, emoldurada pela cortina da manga pendente. Modele na pose e leve ao descanso pela inversa do LeftHand. Não pode encostar na mão, no rosário (folga ≥ 3 cm do fio), na cortina da manga nem na runa do livro"
-    },
-    {
-      "nome": "alma_chao",
-      "tecnica": "prender",
-      "metodo": "rigida",
-      "osso": "mixamorig:Hips",
-      "setor": "props",
-      "cor": "espectral",
-      "superficie": "emissivo",
-      "desgaste": "nenhum: limpa e acesa",
-      "obrigatoria": true,
-      "forma": "chama ~0,10 m com rastro, perto do chão, à frente e à esquerda dele (~(+0,30, -0,45, 0,17))",
-      "notas": "EMISSIVA; outra alma respondendo ao chamado, sob a mão estendida. Fora da barra do godê (folga ≥ 3 cm)"
-    },
-    {
-      "nome": "alma_ombro",
-      "tecnica": "prender",
-      "metodo": "rigida",
-      "osso": "mixamorig:Spine2",
-      "setor": "props",
-      "cor": "espectral",
-      "superficie": "emissivo",
-      "desgaste": "nenhum: limpa e acesa",
-      "obrigatoria": true,
-      "forma": "chama ~0,09 m com rastro curvo, atrás e acima do ombro esquerdo (~(+0,38, +0,15, 1,58) na pose)",
-      "notas": "EMISSIVA; aparece de frente por fora do contorno da mozeta (folga ≥ 4 cm da mozeta e da cauda do capuz)"
+      "forma": "sino de mão (Ø 93 na boca, 92 de altura) com um cordão em relevo, badalo, asa, 2 elos e uma argola de Ø 25 que passa no gancho da virola",
+      "notas": "Malha própria, para a cadeia sec_campainha_1. Ponto de suspensão em (0, -72, 1790); folga de 5 mm até a haste"
     }
   ],
   "ossos_secundarios": [
@@ -948,16 +946,7 @@
       "pai": "mixamorig:Spine2",
       "situacao": "muda: 4 → 2 (saem sec_capa_TE2 e sec_capa_TD2)",
       "comprimento_m": 0.16,
-      "notas": "as costas da mozeta vão da linha do ombro (z≈1,38) só até z≈1,22: um osso por coluna basta. Laterais e frente ficam com os pesos do Modelador (braço ≤ 30%). Colide com o plano das costas; a cauda do capuz fica por cima"
-    },
-    {
-      "cadeia": "cauda do capuz",
-      "ossos": "sec_capuz_1 → sec_capuz_2 → sec_capuz_3",
-      "n": 3,
-      "pai": "mixamorig:Head",
-      "situacao": "muda: 2 → 3 (entra sec_capuz_3; a ponta do capuz virou cauda)",
-      "comprimento_m": [0.10, 0.11, 0.11],
-      "notas": "sec_capuz_1 nasce atrás do ápice do capuz (raiz da cauda, ~z 1,62 em T-pose) e a cadeia desce pela nuca e pela mozeta até a ponta (z≈1,30). Pesos: rampa a partir da raiz; a aba do rosto 100% Head, a nuca em Neck/Spine2. Colide com o plano das costas (Spine2) e com a mozeta. Com a cabeça girando ±30°, a cauda escorrega pela mozeta e não atravessa o pescoço"
+      "notas": "as costas da mozeta vão da linha do ombro (z≈1,38) só até a barra (z≈1,25 na pose): um osso por coluna basta. Laterais e frente ficam com os pesos do Modelador (braço ≤ 30%). Colide com o plano das costas"
     },
     {
       "cadeia": "manga pendente esquerda",
@@ -975,7 +964,7 @@
       "pai": "mixamorig:Spine2",
       "situacao": "nova",
       "comprimento_m": [0.30, 0.34, 0.36],
-      "notas": "raiz no eixo das costas sob a barra da mozeta (z≈1,22), descendo até a barra do painel (z≈0,22). Pesos: fileiras dos ombros em Spine2; o resto em rampa pela cadeia; a coluna de ossos e o sacro rígidos, com os pesos do ponto onde assentam. Colide com o plano das costas (Spine2/Spine1) e com a saia (cápsulas das coxas + raio da saia): o painel fica sempre POR FORA da saia e da corda"
+      "notas": "raiz no eixo das costas sob a barra da mozeta (z≈1,25), descendo até a barra do painel (z≈0,22). Pesos: fileiras dos ombros em Spine2; o resto em rampa pela cadeia; a coluna de ossos e o sacro rígidos, com os pesos do ponto onde assentam. Colide com o plano das costas (Spine2/Spine1) e com a saia (cápsulas das coxas + raio da saia): o painel fica sempre POR FORA da saia e da corda"
     },
     {
       "cadeia": "livro na corrente",
@@ -1018,7 +1007,7 @@
       "notas": "as 3 voltas ficam na mão; o fio pendente na cadeia"
     }
   ],
-  "ossos_secundarios_notas": "Total v3: 45 extras (97 ossos com os 52 Mixamo): 24 barra + 2 mozeta + 3 cauda + 2 manga + 3 escapulário + 4 livro + 1 crânio + 1 campainha + 1 rosário + 4 telhas das ombreiras. No FBX Mixamo as 3 placas de cada ombreira vão a 100% em Shoulder. O guia dá 37 como composição de referência, não como teto; se o Diretor quiser segurar 89, corte nesta ordem: sec_corrente_2 (queda curta), sec_escap_T 3 → 2, sec_manga_E 2 → 1. No venancio-cardo_mixamo.fbx os pesos voltam aos pais: cauda → Head/Neck, manga → LeftForeArm, escapulário das costas → Spine2/Spine1/Hips (abaixo do cinto, pesos da saia), mozeta → Spine2. A colisão do pano nunca é desligada.",
+  "ossos_secundarios_notas": "Total v3: 42 extras (94 ossos com os 52 Mixamo): 24 barra + 2 mozeta + 2 manga + 3 escapulário + 4 livro + 1 crânio + 1 campainha + 1 rosário + 4 telhas das ombreiras. No FBX Mixamo as 3 placas de cada ombreira vão a 100% em Shoulder. O guia dá 37 como composição de referência, não como teto; se o Diretor quiser segurar 89, corte nesta ordem: sec_corrente_2 (queda curta), sec_escap_T 3 → 2, sec_manga_E 2 → 1. No venancio-cardo_mixamo.fbx os pesos voltam aos pais: manga → LeftForeArm, escapulário das costas → Spine2/Spine1/Hips (abaixo do cinto, pesos da saia), mozeta → Spine2. A colisão do pano nunca é desligada.",
   "pose_apresentacao": {
     "mixamorig:Spine": [8, 0, 0],
     "mixamorig:Spine1": [8, 0, 0],
@@ -1064,7 +1053,7 @@
     "mixamorig:LeftLeg": [8, 0, 0],
     "mixamorig:RightUpLeg": [5, 0, 0]
   },
-  "pose_notas": "V2 (design aprovado em 21/12/2026): os ângulos NÃO mudam. O que muda é o pano na pose, que tem que ser conferido nela (não só na T-pose): (a) MANGA PENDENTE: com LeftArm [32,0,18] o antebraço fica quase horizontal e a cortina pende ~28 cm sob ele, emoldurando a alma_chamada sem encostar nela nem no rosário; (b) ESCAPULÁRIO: na frente, acima da corda, ele acompanha o peito curvado; abaixo da corda pende a prumo sobre a saia (Hips não gira). Nas costas o painel cai livre e faz ponte das escápulas até a saia, sem atravessar a corda nem a saia; (c) CAUDA DO CAPUZ: com Neck 18 e Head -34 ela continua deitada sobre a mozeta, no eixo, com a ponta apontando para a 1ª vértebra; (d) MOZETA: o braço estendido levanta a borda lateral esquerda sem esmagar o pano (braço ≤ 30% nos pesos); (e) LIVRO: pende a prumo da corrente, sob a cortina. Colisão do pano sempre ligada. --- Postura de copista virada em ameaça (ratificada pelo Designer em 2026-12-21, renders #6–#8). COLUNA E CABEÇA: Spine 8 + Spine1 8 + Spine2 6 = 22° à frente; Neck 18 projeta o pescoço e Head -34 traz o rosto de volta quase à horizontal (22 + 18 − 34 = ~6° à frente no total). O queixo vai à frente com o pescoço, e os olhos acesos aparecem por baixo da aba do capuz na câmera do preview (elevação 12°). BRAÇO ESQUERDO (chamado): LeftShoulder [6,0,0] leva a clavícula à frente; LeftArm [32,0,18] gira o braço 32° para a frente e o abre para o lado, de modo que ele sai do contorno na silhueta de frente; LeftForeArm [8,0,0] quase reto; LeftHand [0,0,-10] deixa o punho caído com a palma para baixo; dedos abertos e meio curvos em garra (falanges 1 de -12 a -18, falanges 2 de -20 a -26, falanges 3 em -15, todos em Z). A alma_chamada sobe sob a palma, acima do livro. BRAÇO DIREITO (cajado): RightShoulder [0,0,-3]; RightArm [-10,50,75] abaixa o braço com rotação interna (Y 50); RightForeArm [100,0,0] dobra o cotovelo para a frente; RightHand [0,28,0] torce o punho para o eixo do punho fechado ficar vertical. Com isso a haste fica vertical (±1,3°), por fora do quadril. PEGA DO CAJADO (Designer, 2026-12-21, decisão após o render #12; substitui a de #11): pega de força real, com a haste ASSENTADA NA PALMA e os dedos fechando em volta. (1) HASTE: mantém Ø 37 mm na pega e 41 mm no topo; ela se afasta ~5 mm da palma (o bastante para a palma ficar com folga de 0 a +1 mm; no #12 estava −4,2 mm). A posição da haste passa a ser ancorada no osso RightHand (fixa depois de calculada), NÃO nas juntas do dedo médio: assim, mexer em qualquer dedo não move mais o cajado. Ponto de partida: a pega do #12 em (-0,458, -0,225, 1,156) deslocada ~5 mm na direção da normal da palma. (2) DEDOS, em Z (positivo fecha a direita), falanges 1/2/3: indicador 30/40/30, médio 32/45/32, anelar 34/44/25, mínimo 20/25/30. Indicador e anelar são os valores do #12, que já tinham folga de 0,2–1,5 mm; o médio fecha as falanges 2 e 3 para tirar o vão de 7–10 mm (agora pode, porque não move a haste); o mínimo abre (o dedo é curto e curva num raio menor que o da haste, então ele apoia com a polpa, sem envolver). (3) POLEGAR (eixos não normalizados em _normalizar_rolls; não vale a convenção Z dos outros dedos): RightHandThumb1 [-20,0,0] (valor medido pelo Modelador: folgas estimadas +19/+1,6/+3,7 mm), Thumb2 e Thumb3 em [0,0,0]. EFEITO DESEJADO: o polegar envolve a haste pela frente e fica deitado por cima do indicador (falanges 1–2), com a polpa da falange 3 encostada na madeira; a base do polegar (Thumb1) pode ficar afastada, como numa mão real. Se o sinal de -20 em X não produzir esse efeito, o Modelador acha o eixo e o sinal certos e registra no modelo.md. (4) TOLERÂNCIA (medida vértice a vértice na pose, pele + cascas da mão, no trecho de ±7 cm da pega): nenhum vértice mais de 1 mm dentro da madeira; vão ≤ 3 mm na face de dentro (polpa) das falanges 2 e 3 de indicador a mínimo, na polpa da falange 3 do polegar e na palma. Ficam isentos do vão a base do polegar (Thumb1), as faces laterais dos dedos e os nós de fora. Confirmar também no close de dois ângulos (-30° e +30°). (5) LIBERDADE DO MODELADOR: ±5° por falange em volta destes valores (no polegar, ±10° em qualquer eixo), registrando os valores finais no modelo.md. Ordem: primeiro o afastamento da haste até a palma dar 0 a +1 mm; depois dedos que entram abrem a falange 1; dedos com vão fecham a falange 2 e depois a 3. (6) SAÍDA DE EMERGÊNCIA: se, com o afastamento e os ±5°, o mínimo ou outro dedo continuar mais de 1 mm dentro, o Artista de props afina SÓ a pega (±7 cm do punho, transição suave) para Ø 34 mm, nunca menos; base em 37 e topo em 41 não mudam. Acima disso, volta para o Designer. PERNAS: passo curto, pé esquerdo à frente (LeftUpLeg [-8,0,0], LeftLeg [8,0,0] deixa a canela vertical) e direito um pouco atrás (RightUpLeg [5,0,0]). CONVENÇÃO (estudio/humano.py, _normalizar_rolls): nos braços, mãos e dedos o Z local aponta para a frente e o X local para baixo; Z negativo abaixa/fecha o lado esquerdo e Z positivo o direito; X positivo no braço e no antebraço gira para a frente nos dois lados; na coluna, no pescoço e na cabeça X positivo inclina para a frente; na coxa X negativo leva a perna à frente e na canela X positivo dobra o joelho. Ordem Euler XYZ (X aplicado primeiro). Se algum ajuste futuro for preciso, confira no preview.png e no silhueta.png: os olhos acesos visíveis de frente, o braço esquerdo fora do contorno com a cortina da manga embaixo e a haste vertical com a mão fechada nela.",
+  "pose_notas": "V2 (design aprovado em 21/12/2026): os ângulos NÃO mudam. O que muda é o pano na pose, que tem que ser conferido nela (não só na T-pose): (a) MANGA PENDENTE: com LeftArm [32,0,18] o antebraço fica quase horizontal e a cortina pende ~28 cm sob ele, sem encostar no rosário; (b) ESCAPULÁRIO: na frente, acima da corda, ele acompanha o peito curvado; abaixo da corda pende a prumo sobre a saia (Hips não gira). Nas costas o painel cai livre e faz ponte das escápulas até a saia, sem atravessar a corda nem a saia; (c) CAPUZ: com Neck 18 e Head -34 a nuca continua redonda, assentada nos ombros; (d) MOZETA: o braço estendido levanta a borda lateral esquerda sem esmagar o pano (braço ≤ 30% nos pesos); (e) LIVRO: pende a prumo da corrente, sob a cortina. Colisão do pano sempre ligada. --- Postura de copista virada em ameaça (ratificada pelo Designer em 2026-12-21, renders #6–#8). COLUNA E CABEÇA: Spine 8 + Spine1 8 + Spine2 6 = 22° à frente; Neck 18 projeta o pescoço e Head -34 traz o rosto de volta quase à horizontal (22 + 18 − 34 = ~6° à frente no total). O queixo vai à frente com o pescoço, e os olhos acesos aparecem por baixo da aba do capuz na câmera do preview (elevação 12°). BRAÇO ESQUERDO (chamado): LeftShoulder [6,0,0] leva a clavícula à frente; LeftArm [32,0,18] gira o braço 32° para a frente e o abre para o lado, de modo que ele sai do contorno na silhueta de frente; LeftForeArm [8,0,0] quase reto; LeftHand [0,0,-10] deixa o punho caído com a palma para baixo; dedos abertos e meio curvos em garra (falanges 1 de -12 a -18, falanges 2 de -20 a -26, falanges 3 em -15, todos em Z). BRAÇO DIREITO (cajado): RightShoulder [0,0,-3]; RightArm [-10,50,75] abaixa o braço com rotação interna (Y 50); RightForeArm [100,0,0] dobra o cotovelo para a frente; RightHand [0,28,0] torce o punho para o eixo do punho fechado ficar vertical. Com isso a haste fica vertical (±1,3°), por fora do quadril. PEGA DO CAJADO (Designer, 2026-12-21, decisão após o render #12; substitui a de #11): pega de força real, com a haste ASSENTADA NA PALMA e os dedos fechando em volta. (1) HASTE: mantém Ø 37 mm na pega e 41 mm no topo; ela se afasta ~5 mm da palma (o bastante para a palma ficar com folga de 0 a +1 mm; no #12 estava −4,2 mm). A posição da haste passa a ser ancorada no osso RightHand (fixa depois de calculada), NÃO nas juntas do dedo médio: assim, mexer em qualquer dedo não move mais o cajado. Ponto de partida: a pega do #12 em (-0,458, -0,225, 1,156) deslocada ~5 mm na direção da normal da palma. (2) DEDOS, em Z (positivo fecha a direita), falanges 1/2/3: indicador 30/40/30, médio 32/45/32, anelar 34/44/25, mínimo 20/25/30. Indicador e anelar são os valores do #12, que já tinham folga de 0,2–1,5 mm; o médio fecha as falanges 2 e 3 para tirar o vão de 7–10 mm (agora pode, porque não move a haste); o mínimo abre (o dedo é curto e curva num raio menor que o da haste, então ele apoia com a polpa, sem envolver). (3) POLEGAR (eixos não normalizados em _normalizar_rolls; não vale a convenção Z dos outros dedos): RightHandThumb1 [-20,0,0] (valor medido pelo Modelador: folgas estimadas +19/+1,6/+3,7 mm), Thumb2 e Thumb3 em [0,0,0]. EFEITO DESEJADO: o polegar envolve a haste pela frente e fica deitado por cima do indicador (falanges 1–2), com a polpa da falange 3 encostada na madeira; a base do polegar (Thumb1) pode ficar afastada, como numa mão real. Se o sinal de -20 em X não produzir esse efeito, o Modelador acha o eixo e o sinal certos e registra no modelo.md. (4) TOLERÂNCIA (medida vértice a vértice na pose, pele + cascas da mão, no trecho de ±7 cm da pega): nenhum vértice mais de 1 mm dentro da madeira; vão ≤ 3 mm na face de dentro (polpa) das falanges 2 e 3 de indicador a mínimo, na polpa da falange 3 do polegar e na palma. Ficam isentos do vão a base do polegar (Thumb1), as faces laterais dos dedos e os nós de fora. Confirmar também no close de dois ângulos (-30° e +30°). (5) LIBERDADE DO MODELADOR: ±5° por falange em volta destes valores (no polegar, ±10° em qualquer eixo), registrando os valores finais no modelo.md. Ordem: primeiro o afastamento da haste até a palma dar 0 a +1 mm; depois dedos que entram abrem a falange 1; dedos com vão fecham a falange 2 e depois a 3. (6) SAÍDA DE EMERGÊNCIA: se, com o afastamento e os ±5°, o mínimo ou outro dedo continuar mais de 1 mm dentro, o Artista de props afina SÓ a pega (±7 cm do punho, transição suave) para Ø 34 mm, nunca menos; base em 37 e topo em 41 não mudam. Acima disso, volta para o Designer. PERNAS: passo curto, pé esquerdo à frente (LeftUpLeg [-8,0,0], LeftLeg [8,0,0] deixa a canela vertical) e direito um pouco atrás (RightUpLeg [5,0,0]). CONVENÇÃO (estudio/humano.py, _normalizar_rolls): nos braços, mãos e dedos o Z local aponta para a frente e o X local para baixo; Z negativo abaixa/fecha o lado esquerdo e Z positivo o direito; X positivo no braço e no antebraço gira para a frente nos dois lados; na coluna, no pescoço e na cabeça X positivo inclina para a frente; na coxa X negativo leva a perna à frente e na canela X positivo dobra o joelho. Ordem Euler XYZ (X aplicado primeiro). Se algum ajuste futuro for preciso, confira no preview.png e no silhueta.png: os olhos acesos visíveis de frente, o braço esquerdo fora do contorno com a cortina da manga embaixo e a haste vertical com a mão fechada nela.",
   "limite_triangulos": 100000,
-  "limite_notas": "V3: a armadura soma no máximo 9 mil triângulos (ombreiras e correias 4,1 mil, cinto e argolas 2,4 mil, braçadeira 1,4 mil, reserva 1,1 mil). Estimativa v2: corpo MakeHuman ~27 mil; pano (túnica justa, saia simulada, mangas, capuz com cauda, forro, mozeta, escapulário frente e costas, faixa, corda) ~40 mil, porque o pano simulado com Solidify dobra as faces (simular numa grade de 2–4 cm e subdividir só onde faltar curva); ossos (coluna de 14 + sacro, franja de 5, rosário em 3 voltas, crânios) ~10 mil, menos que os 36 da estola; cajado, livro, corrente, tinteiro, campainha e 3 almas ~11 mil. Total ~88 mil. Use 8–12 lados nos tubos (veias, corda, elos) e esferas baixas nas contas."
+  "limite_notas": "V3: a armadura soma no máximo 9 mil triângulos (ombreiras e correias 4,1 mil, cinto e argolas 2,4 mil, braçadeira 1,4 mil, reserva 1,1 mil). Estimativa v2: corpo MakeHuman ~27 mil; pano (túnica justa, saia simulada, mangas, capuz, forro, mozeta, escapulário frente e costas, faixa, corda) ~40 mil, porque o pano simulado com Solidify dobra as faces (simular numa grade de 2–4 cm e subdividir só onde faltar curva); ossos (coluna de 14 + sacro, franja de 5, rosário em 3 voltas, crânios) ~10 mil, menos que os 36 da estola; cajado, livro, corrente, tinteiro e campainha ~10 mil. Total ~88 mil. Use 8–12 lados nos tubos (veias, corda, elos) e esferas baixas nas contas."
 }

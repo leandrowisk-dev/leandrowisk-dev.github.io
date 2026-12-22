@@ -273,6 +273,22 @@ def abrir_pano():
     vs[[v for f in fs for v in me.polygons[f].vertices]] = True
     me.vertices.foreach_set("select", vs)
     cn = [tuple(n.vector) for n in me.corner_normals]
+    # aberta NA POSE DE COSTURA: no descanso (T-pose) a mozeta estica e aperta em volta dos braços, e o
+    # debrum e o pesponto borravam ali
+    co_d = np.zeros(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co_d)
+    arm = ob.find_armature()
+    if arm is not None:
+        import humano as H
+        import pano as PN
+        import simular_pano as SP
+        H.posar(arm, SP.POSE_COSTURA)
+        bpy.context.view_layer.update()
+        co_p = PN.coords(ob)
+        H.pose_descanso(arm)
+        bpy.context.view_layer.update()
+        me.vertices.foreach_set("co", co_p.astype(np.float32).ravel())
+        me.update()
     costura = np.zeros(len(me.edges), bool)
     me.edges.foreach_get("use_seam", costura)
     bpy.context.scene.tool_settings.use_uv_select_sync = True
@@ -285,6 +301,9 @@ def abrir_pano():
     me.normals_split_custom_set(cn)
     ob.select_set(False)
     T.uv_metros(ob, fs)
+    me.vertices.foreach_set("co", co_d)
+    me.update()
+    me.normals_split_custom_set(cn)
     # cada ilha gira de volta para o fio do pano (rotação que melhor casa com o UV em metros)
     uv = np.zeros(len(me.loops) * 2, np.float32)
     me.uv_layers.active.data.foreach_get("uv", uv)
@@ -574,9 +593,10 @@ def pinta_la(c):
             # a faixa acaba onde a boca acaba: abaixo do ponto mais baixo da beirada é o peito da mozeta
             beira = d < 0.003
             if beira.any():
-                d = np.where(pos[:, 2] < pos[beira, 2].min() + 0.003, 9.0, d)
-                # debaixo do queixo o pano fecha: ali não há boca para debruar (sobrava um retalho solto)
-                d = np.where((pos[:, 2] < pos[beira, 2].min() + 0.032) & (np.abs(pos[:, 0] - pos[beira, 0].mean()) < 0.065), 9.0, d)
+                # e perto do queixo, onde o pano fecha, ela afina até sumir (cortada reta, sobrava um dente)
+                afina = np.clip((pos[:, 2] - pos[beira, 2].min() - 0.012) / 0.055, 0, 1)
+                afina = afina * afina * (3 - 2 * afina)
+                d = np.where(afina < 0.05, 9.0, d / np.maximum(afina, 0.05))
             cz = np.median(pos, axis=0)
             ao_longo = np.arctan2(pos[:, 0] - cz[0], pos[:, 2] - cz[2]) * 0.12
         q, v = _faixa(q, kk, d, larg, COR["debrum"])

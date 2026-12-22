@@ -3,7 +3,7 @@
 Necromante medieval: humano realista (MakeHuman) com esqueleto Mixamo em T-pose,
 roupas em casca/vestir e acessórios presos aos ossos. Ver modelo.md.
 
-Saem 5 malhas (rodada de otimização): corpo, roupa, cajado, acessorios e almas, com
+Saem 5 malhas (rodada de otimização): corpo, roupa, cajado, acessorios e armadura, com
 um material por face. O atributo de vértice "peca" e a propriedade ob["pecas"]
 dizem de que peça do design.json veio cada vértice (ver modelo.md, "Malhas").
 
@@ -492,7 +492,7 @@ faixa_braco = juntar(_voltas + [_extra_f], "faixa_braco")
 
 # ==========================================================================
 # PANO (simular_pano.py, offline): saia, escapulário, manga esquerda e o capuz com
-# a mozeta (um pano só, com a cauda nascendo do capuz). Aqui só se LÊ pano/<peça>.npz: malha assentada,
+# a mozeta (um pano só). Aqui só se LÊ pano/<peça>.npz: malha assentada,
 # reamostrada, com espessura fina (3–3,5 mm), avesso, debrum e os atributos
 # pano_st (s, t), pano_m (UV em metros), pano_borda (distância à beirada) e
 # pano_folha (0 fora, 1 avesso, 2 parede). Ver modelo.md, "Pano simulado".
@@ -550,7 +550,7 @@ escapulario_costas = separar(escapulario_frente, lambda p: _tf[p.index] > T_OMBR
 # são os mesmos que levaram o pano da pose de costura ao descanso.
 for _n in ("mozeta", "capuz", "manga_esquerda"):
     SP.aplicar_extra_pesos(PANO[_n], PANO_EXTRA[_n], arm)
-# capuz: lã por fora + parede da beirada + cauda (capuz) e o forro preto (capuz_forro)
+# capuz: lã por fora + parede da beirada (capuz) e o forro preto (capuz_forro)
 _fo = attr_face(PANO["capuz"], "pano_folha")
 capuz = PANO["capuz"]
 capuz_forro = separar(capuz, lambda p: _fo[p.index] == PN.FOLHA_DENTRO, "capuz_forro")
@@ -632,12 +632,15 @@ habito_tronco.data.update()
 
 # --- âncoras para o setor Props (coluna vertebral nas costas, franja na frente) ---
 # Só dados: os ossos são do Props. Coluna: 14 vértebras + sacro no meio do painel de
-# trás (z 1,20 -> 0,71; sacro 0,68 -> 0,58); franja: 5 falanges na barra da frente,
+# trás (a 1ª sai de baixo da barra da mozeta, medida aqui; última em 0,71; sacro 0,68 -> 0,58); franja: 5 falanges na barra da frente,
 # a cada 5,5 cm. Cada âncora = ponto na face de fora + normal (para fora).
 _t_ec = PN.arvore(escapulario_costas)
 _t_ef = PN.arvore(escapulario_frente)
 ANCORAS = {"escapulario_coluna": [], "escapulario_franja": []}
-for _z in [1.20 - (1.20 - 0.71) * k / 13 for k in range(14)] + [0.65]:
+_barra_t = min(q[2] for q in PN.coords(mozeta, False) if abs(q[0]) < 0.03 and q[1] > 0)
+Z_COLUNA = round(_barra_t - 0.012, 4)
+print("[venancio] barra da mozeta no meio das costas (descanso):", round(float(_barra_t), 4), "1ª vértebra:", Z_COLUNA)
+for _z in [Z_COLUNA - (Z_COLUNA - 0.71) * k / 13 for k in range(14)] + [0.65]:
     _hit, _nor = raio(_t_ec, Vector((0, 0.6, _z)), Vector((0, -1, 0)))
     if _hit is not None:
         ANCORAS["escapulario_coluna"].append({"co": [round(c, 4) for c in _hit], "normal": [round(c, 3) for c in _nor],
@@ -729,7 +732,7 @@ print("[venancio] armadura:", json.dumps(ARM.RELATORIO, ensure_ascii=False, defa
 # ==========================================================================
 # Props (setor Props, props.py): cajado com o crânio do Abade Ourique e a
 # campainha (RightHand), Livro dos Defuntos e corrente, tinteiro de chifre com a
-# pena e crânio do peregrino (Hips), rosário (LeftHand) e as 5 almas. Cada prop é
+# pena e crânio do peregrino (Hips), rosário (LeftHand). Cada prop é
 # modelado no referencial dele (origem na pega/fixação) e posto aqui pelas
 # medidas do corpo e da roupa atuais (cinto, saia, mão fechada). montar() também
 # exporta props/<nome>.glb e prende cada malha no osso. Ver props.md.
@@ -823,7 +826,7 @@ TRIS_PECAS = {o.name: tris(o) for o in bpy.context.scene.objects if o.type == "M
 # deixa sair em nenhuma pose está coberta por outra peça e é apagada, com 2 anéis de
 # margem. Só entram regiões que não balançam com os ossos sec_ do Animador: a pele
 # (cabeça sob o capuz, pescoço), o forro e a parede do capuz, o hábito do peito sob a
-# mozeta e o capuz (z > 1,33), as meias acima de 0,74 m (a barra só balança abaixo do
+# mozeta e o capuz (z > 1,37; a mozeta é curta e sobe com o braço), as meias acima de 0,74 m (a barra só balança abaixo do
 # meio da coxa), o lado de dentro do cinto de corda, o escapulário sob a mozeta e o
 # avesso da saia acima de 0,82 m.
 POSES_VIS = [
@@ -917,19 +920,30 @@ ALVOS_VIS = {   # objeto: (pode apagar a face?, margem)
             and p.center.z > Z_SOLA + 0.006, 2),
     capuz: (lambda p: True, 2),
     capuz_forro: (lambda p: True, 2),
-    habito_tronco: (lambda p: p.center.z > 1.33, 2),
+    habito_tronco: (lambda p: p.center.z > 1.37, 2),
     meias: (lambda p: p.center.z > 0.74, 2),
     cinto_corda: (lambda p: True, 1),
     # sob a mozeta (o escapulário não tem osso sec_ no alto)
-    escapulario_frente: (lambda p: p.center.z > 1.30, 2),
-    escapulario_costas: (lambda p: p.center.z > 1.24, 2),
+    escapulario_frente: (lambda p: p.center.z > 1.36, 2),
+    escapulario_costas: (lambda p: p.center.z > 1.34, 2),
     # avesso da saia: longe da barra ninguém o vê (e a folha de fora é vista dos dois lados)
     habito_saia: (lambda p: p.center.z > 0.45 and _fo_saia[p.index] == PN.FOLHA_DENTRO, 2),
-    mozeta: (lambda p: _fo_moz[p.index] == PN.FOLHA_DENTRO and p.center.z > 1.34, 2),
+    mozeta: (lambda p: _fo_moz[p.index] == PN.FOLHA_DENTRO and p.center.z > 1.37, 2),
 }
 OCLUSORES = [corpo, barba, meias, pes_panos, habito_tronco, habito_saia, manga_esquerda,
              manga_direita, faixa_braco, mozeta, capuz, capuz_forro, escapulario_frente,
              escapulario_costas, cinto_corda]
+# avesso da manga pendente, da raiz até passar o cotovelo: com o braço esticado (summon, T-pose) a dobra
+# do cotovelo o jogava até 3 mm para fora do pano. Pela boca, dali para dentro só se vê o escuro
+_fo_mg, _t_mg = attr_face(manga_esquerda, "pano_folha"), st_face(manga_esquerda)
+_bm = bmesh.new()
+_bm.from_mesh(manga_esquerda.data)
+_bm.faces.ensure_lookup_table()
+bmesh.ops.delete(_bm, geom=[f for f in _bm.faces if _fo_mg[f.index] == PN.FOLHA_DENTRO and _t_mg[f.index] < 0.56],
+                 context="FACES")
+_bm.to_mesh(manga_esquerda.data)
+_bm.free()
+
 _vis = faces_visiveis(list(ALVOS_VIS), OCLUSORES, POSES_VIS, direcoes_camera())
 for _ob, (_cand, _mg) in ALVOS_VIS.items():
     _antes = tris(_ob)
@@ -1005,21 +1019,13 @@ acessorios = montar_malha("acessorios", [
     (PROPS_OBJ["rosario"], "rosario"),
     (PROPS_OBJ["escapulario_coluna"], "escapulario_coluna"),
     (PROPS_OBJ["escapulario_franja"], "escapulario_franja")])
-# design v2: só as almas do design.json (alma_cranio e alma_baixa saíram); as que o
-# props.py ainda cria são apagadas aqui até o setor Props atualizar a lista
-_PECAS_DESIGN = {p_["nome"] for p_ in design["pecas"]}
-for _n in [n for n in PR.ALMAS if n not in _PECAS_DESIGN]:
-    if PROPS_OBJ.get(_n) is not None:
-        bpy.data.objects.remove(PROPS_OBJ.pop(_n), do_unlink=True)
-        print("[venancio] alma fora do design v2 apagada:", _n)
-almas = montar_malha("almas", [(PROPS_OBJ[n], n) for n in PR.ALMAS if n in PROPS_OBJ])
 armadura = montar_malha("armadura", [(o, n) for n, o in ARMADURA.items()])
 corpo = corpo_final
 
 # UV dos props: cada prop vinha num quadrado 0–1 próprio (props.py), com a mesma
 # densidade. Juntos, as ilhas se sobreporiam: cada malha é reempacotada e todas
 # voltam à MESMA densidade (a menor), para um Mapping por material no Godot.
-_uv = [cajado, acessorios, almas]
+_uv = [cajado, acessorios]
 for _o in _uv:
     PR.empacotar_uv(_o, True, 0.01)
 TEXEL_PROPS = min(PR.densidade(_o) for _o in _uv)
@@ -1218,45 +1224,7 @@ else:
     _sp = _iu.spec_from_file_location("venancio_animacao", AQUI / "animacao.py")
     ANIM = _iu.module_from_spec(_sp)
     _sp.loader.exec_module(ANIM)
-    # design v2: a estola virou escapulário. O animacao.py ainda pede as peças antigas;
-    # a frente/costas do escapulário fazem o papel das pontas (abaixo de 0,80 m seguem
-    # os sec_barra). Só em memória: animacao.py não muda.
-    _vdp = ANIM._vertices_da_peca
-    _ALIAS = {"estola_pontas": "escapulario_frente", "estola_ossos_pontas": "escapulario_costas"}
-
-    def _vdp_v2(ob, nome):
-        ids = ANIM._ids(ob)
-        nome = nome if nome in ids else _ALIAS.get(nome, nome)
-        return _vdp(ob, nome) if nome in ids else []
-    ANIM._vertices_da_peca = _vdp_v2
-    # design do pano v3: a barra segue o quadril e só de leve as coxas (cone em A no
-    # idle); as cápsulas das molas continuam impedindo a perna de atravessar.
-    ANIM.PESOS_SAIA = dict(SP.PESOS_SAIA)
-    # os sec_capa balançam só a parte da mozeta que é do TRONCO: tirar peso do braço das
-    # abas laterais desfaz a pose de costura e abria um degrau na barra, no braço direito
-    _pesar = ANIM.pesar
-
-    def _pesar_v3(arm_, roupa_, *resto):
-        _pesar(arm_, roupa_, *resto)
-        antes = ANIM.ORIGINAIS[roupa_.name]
-        atuais = ANIM._pesos(roupa_)
-        novos = {}
-        for v_ in ANIM._vertices_da_peca(roupa_, "mozeta"):
-            w0 = antes.get(v_)
-            if not w0:
-                continue
-            braco = {g: w for g, w in w0.items() if g.endswith("Arm")}
-            a_ = sum(braco.values())
-            sec = {g: w for g, w in atuais[v_].items() if g.startswith("sec_")}
-            s_ = sum(sec.values())
-            if a_ < 1e-3 or s_ < 1e-3:
-                continue
-            novos[v_] = {**braco, **{g: w * (1 - a_) for g, w in sec.items()},
-                         **{g: w * (1 - s_) for g, w in w0.items() if g not in braco}}
-        ANIM._gravar(roupa_, novos)
-    ANIM.pesar = _pesar_v3
-    vars(ANIM).update(PR.SEC)            # molas dos props (props.py)
-    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None)
+    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None, ancoras=PR.SEC)
     PR.pesos_finais(roupa, corpo, acessorios, ANIM)
     ARM.animar_telhas(arm)
     POSE_SEC.update(ARM.pose_telhas(arm, POSE_SEC))
@@ -1315,5 +1283,7 @@ else:
     if os.environ.get("VENANCIO_BLEND"):       # cena pronta (malhas, pesos, texturas, ações) para o kits.py
         pose_descanso(arm)
         bpy.ops.wm.save_as_mainfile(filepath=os.environ["VENANCIO_BLEND"], copy=True, compress=True)
+        import numpy as _np0
+        _np0.savez_compressed(os.environ["VENANCIO_BLEND"] + ".uv0.npz", **MAT.UV0)
     ARM.pesos_mixamo([armadura])
     ANIM.exportar_mixamo(arm, AQUI, design["nome"])     # por último: apaga os sec_
