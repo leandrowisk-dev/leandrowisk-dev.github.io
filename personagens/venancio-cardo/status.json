@@ -44,10 +44,11 @@
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
-      "estado": "correcao",
-      "nota": "Cajado: tirando um tranco na magia e a haste que entra na saia no golpe"
+      "estado": "concluido",
+      "nota": "Cajado sem tranco na magia e fora da saia; morte com apoio no cajado",
+      "fim": "2026-12-22T17:36:25+00:00"
     }
   },
-  "atualizado": "2026-12-22T17:07:01+00:00",
+  "atualizado": "2026-12-22T17:36:25+00:00",
   "rodada": 14
 }

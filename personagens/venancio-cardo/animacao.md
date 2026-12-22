@@ -32,7 +32,7 @@ Todas as ações estão a 30 fps. Na engine, o tempo de um quadro é (q − 1)/3
 | `cast` | 45 | 1,50 s | não | 0 (o pé E avança 0,10 m e volta) | a mão paira sobre a runa do livro 8–10; carrega diante do peito 14–21; **liberação (`cast`) no 22 = 0,70 s**, com a ponteira batendo no chão; segura até o 30; ponteira parada, mão volta 30–44 |
 | `summon` | 90 | 3,00 s | não | 0 | **campainha (`bell`) no 13 = 0,40 s**, um só toque; escuta até 28; **chamado (`summon`) no 39**; puxa no 48 e, com o corpo todo, no 62; segura até 68; volta 68–88 |
 | `hit` | 18 | 0,60 s | não | 0 (o pé D recua 0,10 m e volta) | tronco e cabeça para trás no 3–4; dobra sobre o peito no 6–7; guarda no 18 |
-| `death` | 100 | 3,33 s | não (segure o fim) | root motion: o quadril termina 0,49 m à frente e 0,10 m à esquerda, de bruços sobre o ombro esquerdo | golpe no peito 1–4; crava o cajado 11 e se segura até 30; joelhos cedem 31; **joelhos no chão no 44**; mão esquerda se abre 50–61; cajado começa a cair no 64; **cajado bate no 78** (quique 78–85); **corpo no chão no 83**; pano assenta até ~95 |
+| `death` | 100 | 3,33 s | não (segure o fim) | root motion: o quadril termina 0,49 m à frente e 0,10 m à esquerda, de bruços sobre o ombro esquerdo | golpe no peito 1–4; crava o cajado 0,55 m à frente no 11 e se segura até 30, inclinado sobre ele; joelhos cedem 31; **joelhos no chão no 44**; mão esquerda se abre 50–61; cajado começa a cair no 64; **cajado bate no 78** (quique 78–85); **corpo no chão no 83**; pano assenta até ~95 |
 | `turn_l` | 30 | 1,00 s | não | root motion: giro de +90° no quadril | pé E 10–15, pé D 15–21, ajuste 21–27 |
 | `turn_r` | 30 | 1,00 s | não | root motion: giro de −90° no quadril | pé D 10–15, pé E 15–21, ajuste 21–27 |
 
@@ -62,7 +62,7 @@ máxima entre todos os ossos (o `refazer_acoes.py` imprime esta medida como `[em
 | `cast` | 0,0 mm | 0,07° | 0,38 mm e 0,20° por quadro |
 | `summon` | 0,0 mm | 0,07° | 0,14 mm e 0,14° por quadro |
 | `hit` | 0,0 mm | 0,07° | 1,71 mm e 0,60° por quadro |
-| `turn_l` | 0,0 mm | 0,07° | 1,27 mm e 0,35° por quadro |
+| `turn_l` | 0,0 mm | 0,07° | 0,80 mm e 0,35° por quadro |
 | `turn_r` | 0,0 mm | 0,07° | 1,32 mm e 0,34° por quadro |
 
 Toque o `idle-loop` do começo (`seek(0)`) quando a ação acabar: não precisa de *blend*. Quem
@@ -126,8 +126,10 @@ Não há restrições nem proxies no arquivo final. Tudo vai gravado em chaves.
   partir dele:
   - nada dele fica abaixo do chão, com qualquer cabeça de arma: `cajado_cabeca` lê a malha e
     ergue a haste até o ponto mais baixo pousar;
-  - no `attack`, ele sobe pelo lado direito e desce em diagonal; a folga mínima medida é de 122 mm
-    entre a haste e o tronco e de 177 mm entre a cabeça do cajado e o capuz.
+  - no `attack`, ele sobe pelo lado direito e desce em diagonal; a folga mínima medida é de 125 mm
+    entre a haste e o tronco e de 170 mm entre a cabeça do cajado e o capuz;
+  - na `death`, a ponteira planta fora da roda que a saia abre de joelhos (T = −0,50; −0,78) e, quando
+    ele tomba, escorrega por fora da barra.
 - **`sec_*`:** a mola em Python (`estudio/animacao.py`, `simular_molas`) roda sobre o movimento
   já resolvido, com 4 subpassos por quadro. Ela faz:
   - o atraso e a continuidade do movimento, e o pêndulo do livro, do sino e do crânio;
@@ -144,7 +146,8 @@ Não há restrições nem proxies no arquivo final. Tudo vai gravado em chaves.
 Em todas as ações, a barra não usa a mola por coluna, e sim o `PanoSaia` do `animacao.py`:
 - as 24 juntas da saia têm comprimento fixo, limite de dobra e distância máxima às vizinhas;
 - a colisão é feita com a **pele** já deformada da saia, contra as pernas (que ficam sempre do
-  avesso do pano), o chão e o cajado caído;
+  avesso do pano), o chão e o cajado: com a haste em pé, a saia cede e encosta nela por dentro
+  (`_encosta`); com a haste caída, o pano pousa por cima (`cajado_no_pano`);
 - `_amaciar` tira os estalos sem perder o contato: suaviza as juntas no mundo e reprojeta cada
   quadro no chão;
 - nos ciclos ele roda várias voltas e a emenda é suavizada junto;
@@ -168,6 +171,16 @@ A régua da mão (`medir_mao`, chave `mao_e_no_pano` do `--medir`) testa em todo
 da mão esquerda inteira, do terço e da manga contra mozeta, escapulário, túnica, saia, cinto,
 correias e livro: `fundo_mm` é o pior quadro (0 = nunca entra), `entra` lista os quadros e `folga_mm`
 é a menor distância. A mão e o terço dão 0 mm em todas as ações.
+
+A régua da haste (`medir_haste`, chave `haste` do `--medir`) mede, em todos os quadros:
+- `haste_saia_mm`: quanto a haste entra na saia;
+- `cruza`: quantos pares de triângulos da haste e da saia se cortam;
+- `giro_graus`: quanto o eixo do cajado gira de um quadro ao outro. `acima` lista os que passam de 1,5°,
+  que só podem ser gesto de propósito: o golpe do `attack`, o cajado carregado no `run-loop` e, na
+  `death`, a hora de cravar (3 a 8) e a queda (64 a 82).
+
+A haste dá 0 mm dentro da saia nas 10 ações. No `summon` 39 e 40 o pano encosta nela (até 3 mm) e no `hit`
+8 e 9 ele raspa.
 
 Medições do script:
 - os pés de apoio não escorregam: a velocidade da bola do pé no chão é constante, 0,60 m/s;
@@ -306,12 +319,12 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
   motion nos ataques.
 
 ## Defeitos conhecidos
-Medidos na cena final, com a haste do cajado contra a malha da saia em todos os quadros:
-- **`cast`, quadros 13, 14 e 22:** o cajado dá um tranco. A ponteira pula cerca de 9 cm em direção à
-  saia e volta no quadro 15 (e no 23); no 22 ela encosta no pano.
-- **`attack`, quadro 9:** a ponta de baixo da haste some dentro da saia por um quadro.
-- **`death`, 37 a 79:** a ponteira atravessa o pano aberto no chão enquanto ele está de joelhos.
-- **`hit` 7 a 14, `summon` 13 a 22 e 40 a 45, `turn_l` 22 a 26:** a haste corta a borda da saia.
+- **Manga esquerda sob o escapulário**, em poucos quadros: `cast` 17 a 20 (até 70 mm), `hit` 2 a 4
+  (34 mm), `death` 51 a 56 (38 mm), `turn_l` 9 a 19 (17 mm) e `turn_r` 10 (3 mm).
+- **`death`, no chão:** a corrente entra até 48 mm (76 a 80) e a manga esquerda, até 24 mm. As pernas
+  encostam no pano por baixo, sem aparecer.
+- **`walk-loop` e `run-loop`:** o tinteiro toca a perna por baixo do pano.
+- **`walk-loop`, perto do 19:** a última lâmina da ombreira esquerda afunda na mozeta.
 
 ## Dúvidas para o Diretor
 1. **Curvas do Mixamo:** ao tocar uma ação de lá, a emenda com o `idle-loop` precisa de *blend*.
@@ -319,5 +332,5 @@ Medidos na cena final, com a haste do cajado contra a malha da saia em todos os 
    `RightHand`).
 3. **Velocidades:** andar a 0,60 m/s (lento, de propósito) e correr a 2,40 m/s. O design de
    jogo quer outros números?
-4. **Tamanho:** `.glb` 19,2 MB, `.fbx` 25,4 MB e `_mixamo.fbx` 17,2 MB. Se o `.fbx` pesar, dá para usar
+4. **Tamanho:** `.glb` 19,3 MB, `.fbx` 25,4 MB e `_mixamo.fbx` 17,3 MB. Se o `.fbx` pesar, dá para usar
    `bake_anim_simplify_factor` 0,5–1,0.

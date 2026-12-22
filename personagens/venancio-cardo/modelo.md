@@ -24,7 +24,7 @@ mozeta num pano só, cintura justa para o cinto de couro da armadura v3).
 |---|---|
 | problemas | `[]` (nenhum) |
 | altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
-| triângulos | 95 540 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 309, armadura 11 949, acessórios 12 275. Medido antes dos remates da rodada 5 (cós e faixa), que tiram cerca de 330; o número final sai na próxima geração |
+| triângulos | 95 176 (limite do design, 100 000): roupa 41 355, corpo 15 288, cajado 14 309, armadura 11 949, acessórios 12 275 |
 | malhas / ossos | 5 malhas; 91 ossos (52 Mixamo + 39 `sec_`) |
 | influências / vértices sem peso | máx. 4 / 0 |
 

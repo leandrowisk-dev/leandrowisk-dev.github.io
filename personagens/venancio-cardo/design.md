@@ -132,7 +132,7 @@ clara na túnica carvão. O pano é limpo e fosco; quem brilha é o ferro.
 coluna. O olho descansa na saia.
 
 ## Notas para o Modelador
-**Números de hoje:** 95 540 triângulos (limite 100 000), 5 malhas, **91 ossos** (52 Mixamo e 39 extras). O FBX do Mixamo leva
+**Números de hoje:** 95 176 triângulos (limite 100 000), 5 malhas, **91 ossos** (52 Mixamo e 39 extras). O FBX do Mixamo leva
 só os 52.
 
 **Essencial:** boca preta com os olhos visíveis de frente; vão entre crânio e curva do cajado; coluna que lê como osso; contraste

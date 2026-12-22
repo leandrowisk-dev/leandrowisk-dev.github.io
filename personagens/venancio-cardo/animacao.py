@@ -766,13 +766,17 @@ class PanoSaia:
             g = np.array([0, 0, -float(grav(q1 + 1))])
             if q1 >= n - fim_parado:
                 ar += 40.0 * (q1 - (n - fim_parado) + 1) / fim_parado
-            vara = objeto(q1 + 1, W_q[q1]) if objeto else None     # (a, b, raio): cajado já caído
+            vara = objeto(q1 + 1, W_q[q1]) if objeto else None     # (a, b, raio, modo): o cajado
+            vara0 = objeto(q0 + 1, W_q[q0]) if objeto else None
             for s in range(1, passos + 1):
                 f = s / passos
                 hips = Hq[q0] * (1 - f) + Hq[q1] * f
                 fix = Fq[q0] * (1 - f) + Fq[q1] * f
                 cap = Cq[q0] * (1 - f) + Cq[q1] * f
                 A_, B_, ra, rb = self._capsulas(cap, fol(q1))
+                vara_s = vara
+                if vara and vara0 and vara0[3] == vara[3]:
+                    vara_s = (vara0[0] * (1 - f) + vara[0] * f, vara0[1] * (1 - f) + vara[1] * f, *vara[2:])
                 alvo = self._alvo(hips, x, pendurar)
                 alto = np.maximum(chao, alto - 0.0015)     # chão de cada junta: sobe se a pele embaixo dela fura
                 v = (x - xa) / dt
@@ -793,7 +797,7 @@ class PanoSaia:
                     c = (d / np.maximum(dist, 1e-6)[..., None]) * (ex * 0.35)[..., None]
                     x = x + c - np.roll(c, 1, axis=1)
                     x = self._dobra(hips, x, cosm, alto)
-                    dx = self._empurrao(hips, x, Pf, fix, (A_, B_, ra, rb), chao, vara)
+                    dx = self._empurrao(hips, x, Pf, fix, (A_, B_, ra, rb), chao, vara_s)
                     corr += dx
                     x = x + dx
                     alto = np.where((dx[..., 2] > 2e-4) & (x[..., 2] < 0.14), np.maximum(alto, x[..., 2]), alto)
@@ -859,13 +863,15 @@ class PanoSaia:
         emp = N * np.clip(pen.max(axis=1), 0, 0.05)[:, None]
         emp *= self.aceita[:, None]
         baixo = np.maximum(chao - p[:, 2], 0)
-        if vara is not None:                           # o pano cai por cima do objeto
-            a, b, r = vara
+        if vara is not None and vara[3] == "cima":     # o pano cai por cima da haste deitada
+            a, b, r = vara[:3]
             ab = b - a
             tv = np.clip(((p[:, :2] - a[:2]) @ ab[:2]) / (ab[:2] @ ab[:2]), 0, 1)
             eixo = a + tv[:, None] * ab
             perto = np.linalg.norm(p[:, :2] - eixo[:, :2], axis=1) < 0.045
             baixo = np.where(perto, np.maximum(baixo, np.clip(eixo[:, 2] + r - p[:, 2], 0, 0.03)), baixo)
+        elif vara is not None:                         # haste em pé: o pano cede e encosta nela por dentro
+            emp[:self.n_pano] += self._encosta(hips, p[:self.n_pano], *vara[:3])
         emp[:, 2] += baixo
         m = np.linalg.norm(emp, axis=1)
         if m.max() <= 1e-5:
@@ -873,6 +879,26 @@ class PanoSaia:
         w = self.J * m[:, None, None]
         num = ((w * self.J).reshape(S_, 24).T @ (emp / self.J2[:, None])).reshape(3, 8, 3)
         return 1.2 * num / np.maximum(w.sum(0), 1e-9)[..., None] * (w.sum(0) > 1e-9)[..., None]
+
+    def _encosta(self, hips, p, a, b, r, cheio=0.05, some=0.13):
+        """Quanto cada amostra recua para o lado do quadril para a haste (a ponta, b topo) ficar por
+        fora do pano. As amostras são esparsas (15 graus): recua quem está a até `some` m de lado."""
+        np = self.np
+        ab = b - a
+        out = np.zeros_like(p)
+        if ab[2] < 0.12 * np.linalg.norm(ab):
+            return out
+        t = (p[:, 2] - a[2]) / ab[2]
+        d = (a + np.clip(t, 0, 1)[:, None] * ab)[:, :2] - hips[:2, 3]        # do quadril à haste, na altura da amostra
+        dist = np.maximum(np.linalg.norm(d, axis=1), 1e-6)
+        u = d / dist[:, None]
+        rel = p[:, :2] - hips[:2, 3]
+        longe, lado = (rel * u).sum(1), np.abs(rel[:, 0] * u[:, 1] - rel[:, 1] * u[:, 0])
+        pen = longe - (dist - r)
+        ok = (t > -0.04) & (t < 1) & (dist > 0.15) & (longe > 0) & (pen < 0.30)
+        k = np.clip((some - lado) / (some - cheio), 0, 1)
+        out[:, :2] = -u * (np.clip(pen, 0, 0.05) * k * ok * 0.5)[:, None]
+        return out
 
     def _amaciar(self, X, Hq, Fq, Cq, folga, chao, cosm, varas, filtro=4, limite=0.10,
                  estalo=0.07, larga=4, faixa=None):
@@ -1274,7 +1300,7 @@ class Ator:
             self._sola[lado] = p
         return self._sola[lado]
 
-    def eixo_no_chao(self, G, a, folga=0.025):
+    def eixo_no_chao(self, G, a, folga=0.0):
         """Inclina o eixo (em volta da pega) até a ponta e o topo ficarem acima do chão."""
         a = Vector(a).normalized()
         zmax = (G.z - folga) / self.Lg
@@ -1769,8 +1795,8 @@ def atacar(ator, N=36):
         G=[(1, G0), (3, G0 + Vector((-0.005, 0.015, 0.035))), (5.5, (-0.445, -0.09, 1.31)), (8, (-0.440, 0.040, 1.49)),
            (9, (-0.450, -0.10, 1.50)), (10, (-0.435, -0.42, 1.28)), (11, (-0.325, -0.60, 0.95)), (13, (-0.315, -0.625, 0.90)),
            (18, (-0.315, -0.615, 0.91)), (22, (-0.365, -0.50, 1.04)), (25.5, G0 + Vector((0.0, -0.03, 0.05))), (28, G0), (N + 1, G0)],
-        a=[(1, a0), (3, a0 + Vector((-0.03, 0.05, 0))), (6, (-0.24, 0.48, 0.84)), (7.6, (-0.32, 0.68, 0.66)), (8.4, (-0.29, 0.52, 0.80)),
-           (9.1, (-0.16, -0.06, 0.98)), (10, (0.12, -0.84, 0.50)), (10.5, (0.20, -0.95, -0.20)), (11, (0.27, -0.78, -0.72)), (18, (0.27, -0.78, -0.72)),
+        a=[(1, a0), (3, a0 + Vector((-0.03, 0.05, 0))), (6, (-0.24, 0.48, 0.84)), (7.6, (-0.32, 0.68, 0.66)), (8.4, (-0.20, 0.52, 0.83)),
+           (9.1, (0.05, -0.06, 0.99)), (10, (0.12, -0.84, 0.50)), (10.5, (0.20, -0.95, -0.20)), (11, (0.27, -0.78, -0.72)), (18, (0.27, -0.78, -0.72)),
            (21, (0.18, -0.90, -0.12)), (24, (0.03, -0.42, 0.90)), (26, a0 + Vector((0, -0.03, 0))), (28, a0), (N + 1, a0)],
         alt=[(1, 0.0), (11, 0.0), (12.3, 0.032), (14, 0.0), (15, 0.008), (16, 0.0), (N + 1, 0.0)],
         cy=[(8, -8.0), (11, 6.0), (18, 6.0), (27, 0.0)],
@@ -1996,13 +2022,15 @@ def morte(ator, N=100):
         kE=[(31, 0.0), (43, 1.0)], kD=[(30, 0.0), (41, 1.0)],
         pl=[(30, 5.0), (40, 25.0), (47, 62.0), (72, 62.0), (86, 55.0), (101, 58.0)],
         # ---- cajado: ponta no chão, eixo (para cima) e giro em volta dele
-        T=[(1, ator.T0), (5, tuple(ator.T0)), (8, (-0.42, -0.32, 0.055)), (11, (-0.42, -0.45, 0.0)), (64, (-0.42, -0.45, 0.0)),
-           (68, pt((-0.37, -0.45), (0.04, -0.06, 1.0))), (72, pt((-0.42, -0.60), (0.12, -0.42, 0.90))),
-           (75, pt((-0.42, -0.76), (0.22, -0.78, 0.58))), (78, pt((-0.39, -0.95), (0.33, -0.94, 0.05))),
-           (84, pt((-0.375, -1.00), (0.34, -0.94, 0.0))), (101, pt((-0.375, -1.00), (0.34, -0.94, 0.0)))],
-        a=[(1, ator.a0), (5, (0.02, 0.09, 1.0)), (9, (0.03, 0.10, 1.0)), (13, (0.03, 0.04, 1.0)), (16, (0.04, 0.05, 1.0)),
-           (30, (0.03, 0.04, 1.0)), (43, (0.09, 0.11, 1.0)), (47, (0.08, 0.09, 1.0)), (62, (0.08, 0.08, 1.0)), (68, (0.04, -0.06, 1.0)),
-           (72, (0.12, -0.42, 0.90)), (75, (0.22, -0.78, 0.58)), (78, (0.33, -0.94, 0.05)), (84, (0.34, -0.94, 0.0)), (101, (0.34, -0.94, 0.0))],
+        # planta longe e inclinado para ele: ajoelhado, a saia abre em roda e a ponteira fica fora dela;
+        # na queda a ponteira escorrega por fora da barra
+        T=[(1, ator.T0), (5, tuple(ator.T0)), (8, (-0.5, -0.50, 0.055)), (11, (-0.5, -0.78, 0.0)), (64, (-0.5, -0.78, 0.0)),
+           (68, pt((-0.37, -0.45), (0.23, 0.10, 1.0))), (72, pt((-0.42, -0.60), (0.4, -0.2, 0.89))),
+           (75, pt((-0.42, -0.76), (0.55, -0.58, 0.6))), (78, pt((-0.39, -0.95), (0.6, -0.8, 0.05))),
+           (84, pt((-0.375, -1.00), (0.5, -0.866, 0.0))), (101, pt((-0.375, -1.00), (0.5, -0.866, 0.0)))],
+        a=[(1, ator.a0), (5, (0.03, 0.09, 1.0)), (9, (0.05, 0.22, 1.0)), (13, (0.027, 0.272, 1.0)), (16, (0.034, 0.281, 1.0)),
+           (30, (0.027, 0.272, 1.0)), (43, (0.143, 0.409, 1.0)), (47, (0.142, 0.398, 1.0)), (62, (0.142, 0.387, 1.0)), (68, (0.23, 0.10, 1.0)),
+           (72, (0.4, -0.2, 0.89)), (75, (0.55, -0.58, 0.6)), (78, (0.6, -0.8, 0.05)), (84, (0.5, -0.866, 0.0)), (101, (0.5, -0.866, 0.0))],
         cy=[(1, 0.0), (64, 0.0), (78, 8.0), (101, 8.0)],
         quique=[(77.5, 0.0), (78.0, 0.0), (80, 0.05), (82, 0.0), (83.5, 0.014), (85, 0.0), (101, 0.0)],
         solta=[(64, 0.0), (74, 0.25), (84, 0.7), (101, 0.75)],
@@ -2118,7 +2146,7 @@ def virar(ator, sinal=1, N=30):
     r.chave(5, Head=(0, 22 * s, 0), Neck=(0, 6 * s, 0))
     r.chave(9, Head=(0, 30 * s, 0), Neck=(0, 8 * s, 0), Spine1=(0, 8 * s, 0), Spine2=(0, 9 * s, 0), qr=(0, 0, 10 * s))
     r.chave(12, **{pe1: pe_rot(pe1, 25 * s, 0.035)}, qr=(0, 0, 30 * s),
-            T=tuple(Vector(_rz(g["T"], 20 * s)) + Vector((0, 0, 0.05))), G=_rz(g["G"], 28 * s), cy=28 * s,
+            T=tuple(Vector(_rz(g["T"], 25 * s)) + Vector((0, 0, 0.04))), G=_rz(g["G"], 28 * s), cy=28 * s,
             mE=mE(30 * s, 0.6), mEy=_rzv(g["mEy"], 30 * s), mEx=_rzv(g["mEx"], 30 * s), pE=_rzv(g["pE"], 30 * s),
             Spine1=(0, 6 * s, 0), Spine2=(0, 6 * s, 0), Head=(0, 24 * s, 0))
     r.chave(15, **{pe1: pe_rot(pe1, 50 * s)}, qr=(0, 0, 52 * s), T=_rz(g["T"], 50 * s), G=_rz(g["G"], 52 * s),
@@ -2154,7 +2182,7 @@ MOLAS_ACAO = {"death": {"sec_corrente": {"limite": 180, "colisores": None}, "sec
 # murcha) e o alvo é esse cone, 60% a prumo. Ele só abre onde a perna empurra.
 EM_PE = dict(gravidade=0.0, pendurar=0.6)
 PANO_ACAO = {"death": dict(coxa=(0.90, 0.80), gravidade=Curva([(1, 0.0), (24, 0.0), (42, 15.0), (101, 15.0)]), forma=Curva([(1, 130.0), (28, 120.0), (44, 25.0), (66, 18.0), (80, 4.0), (101, 2.0)]),
-                           arrasto=Curva([(1, 5.0), (70, 4.0), (101, 5.0)]), caido=80, maciez=dict(filtro=3),
+                           arrasto=Curva([(1, 5.0), (70, 4.0), (101, 5.0)]), caido=79, maciez=dict(filtro=3),
                            folga=Curva([(1, 0.012), (66, 0.012), (73, 0.045), (82, 0.045), (92, 0.012), (101, 0.012)])),
              "walk-loop": dict(EM_PE, forma=lambda q: 70.0, arrasto=lambda q: 5.0, ar_vem=(0, 0.35, 0), folga=0.014, lado=0.75, lados=dict(E=12, D=12, FE=44, FD=44, TE=22, TD=22, T=24), alavanca=0.04,
                               maciez=dict(filtro=2, limite=0.14, estalo=0.14)),
@@ -2261,6 +2289,21 @@ for _n in ACOES:
     PANO_ACAO.setdefault(_n, PANO_PADRAO)
 
 
+RAIO_HASTE = 0.03          # raio da haste (18 mm, nós incluídos) + a folga do pano
+
+
+def cajado_no_pano(ator, caido=None):
+    """O cajado como obstáculo da saia. Em pé, o pano encosta por dentro; a partir do quadro
+    `caido` ele está no chão e o pano pousa por cima."""
+    import numpy as np
+
+    def f(q, W):
+        pt, _, tp = ator.cajado_pontas(W[P + "RightHand"])
+        deitado = caido is not None and q >= caido
+        return np.array(pt), np.array(tp), 0.028 if deitado else RAIO_HASTE, "cima" if deitado else "lado"
+    return f
+
+
 def resolver_acao(ator, nome):
     """Corpo (poses), pano da saia e molas de uma ação: lista de basis por quadro."""
     fn, ciclo, vel = ACOES[nome]
@@ -2276,7 +2319,7 @@ def resolver_acao(ator, nome):
         if pano:
             saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
             W_q = [ator.esq.mundo(b) for b in corpo]
-            for b, s in zip(corpo, saia_.simular(W_q, ciclo=True, **PANO_ACAO[nome])):
+            for b, s in zip(corpo, saia_.simular(W_q, ciclo=True, objeto=cajado_no_pano(ator), **PANO_ACAO[nome])):
                 b.update(s)
         A.simular_molas(ator.esq, corpo, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])
                                           and "sec_rosario" not in m.ossos[0]], ciclo=True, vento=vento)
@@ -2292,15 +2335,7 @@ def resolver_acao(ator, nome):
             saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
             W_q = [ator.esq.mundo(b) for b in basis_q]
             kw = dict(PANO_ACAO[nome])
-            if "caido" in kw:
-                q_ = kw.pop("caido")
-
-                def cajado(q, W, q_=q_):
-                    if q < q_:
-                        return None
-                    pt, _, tp = ator.cajado_pontas(W[P + "RightHand"])
-                    return saia_.np.array(pt), saia_.np.array(tp), 0.028
-                kw["objeto"] = cajado
+            kw["objeto"] = cajado_no_pano(ator, kw.pop("caido", None))
             for b, s in zip(basis_q, saia_.simular(W_q, **kw)):
                 b.update(s)
         A.simular_molas(ator.esq, basis_q, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])
@@ -2420,6 +2455,59 @@ def medir_mao(arm, esq, act, passo=1):
             if folga < o["folga_mm"][0]:
                 o["folga_mm"] = [round(folga), q, n]
     return out
+
+
+GIRO_MAX = 1.5            # graus por quadro: acima disso, só gesto de propósito
+
+
+def medir_haste(arm, esq, act, passo=1):
+    """A haste do cajado contra a saia, na malha, e o giro dela de um quadro a outro.
+    haste_saia_mm: quanto a haste entra. Em pé, do vértice até o pano, na horizontal, para longe do
+    quadril; ajoelhado ou caído (o pano deitado), a distância do vértice ao pano que está por cima.
+    cruza: pares de triângulos haste x saia por quadro. giro: ângulo do eixo entre quadros."""
+    import numpy as np
+    pele, ini = Pele(esq, [bpy.data.objects[n] for n in ("roupa", "cajado")]), 0
+    faces = {"habito_saia": [], "cajado_haste": []}
+    for n in ("roupa", "cajado"):
+        for f in bpy.data.objects[n].data.polygons:
+            peca = pele.peca[f.vertices[0] + ini]
+            if peca in faces:
+                faces[peca].append(tuple(v + ini for v in f.vertices))
+        ini += len(bpy.data.objects[n].data.vertices)
+    hv = np.nonzero(pele.peca == "cajado_haste")[0]
+    y = pele.co[hv, 1]
+    eixo = [hv[y < y.min() + 0.03], hv[y > y.max() - 0.03]]
+    ad = arm.animation_data
+    ad.action, ad.action_slot = act, act.slots[0]
+    f0, f1 = (int(x) for x in act.frame_range)
+    fundo, cruza, dirs = {}, {}, []
+    for q in range(f0, f1 + 1, passo):
+        bpy.context.scene.frame_set(q)
+        W = {pb.name: pb.matrix.copy() for pb in arm.pose.bones}
+        p = pele.pontos(W)
+        dirs.append((q, Vector(p[eixo[1]].mean(0) - p[eixo[0]].mean(0)).normalized()))
+        ts = BVHTree.FromPolygons(p.tolist(), faces["habito_saia"])
+        n = len(ts.overlap(BVHTree.FromPolygons(p.tolist(), faces["cajado_haste"])))
+        if n:
+            cruza[q] = n
+        H = W[P + "Hips"].translation
+        m = 0.0
+        for i in hv[::2] if n or H.z > 0.70 else []:     # caído, o pano por cima da haste é o certo
+            o = Vector(p[i])
+            if H.z > 0.70:
+                f = Vector((o.x - H.x, o.y - H.y, 0))
+                d = ts.ray_cast(o, f.normalized(), 0.30)[3] if f.length > 1e-4 else None
+            else:
+                d = ts.ray_cast(o, Vector((0, 0, 1)), 0.30)[3]
+                d = min(d, ts.find_nearest(o)[3]) if d else None
+            if d and d > 0.001:
+                m = max(m, d)
+        if m:
+            fundo[q] = round(m * 1000)
+    giro = {b[0]: round(math.degrees(a[1].angle(b[1])), 1) for a, b in zip(dirs, dirs[1:])}
+    pior = lambda d: [max(d.values()), max(d, key=d.get)] if d else [0, 0]
+    return {"haste_saia_mm": {"pior": pior(fundo), "quadros": fundo}, "cruza": {"pior": pior(cruza), "quadros": cruza},
+            "giro_graus": {"pior": pior(giro), "acima": {q: g for q, g in giro.items() if g > GIRO_MAX}}}
 
 
 def medir_acao(arm, esq, act, passo=1, vistas=True):
@@ -2543,6 +2631,7 @@ def medir_acao(arm, esq, act, passo=1, vistas=True):
     pv = out["pe_visto_%"]
     out["pe_visto_%"] = {"max": max(pv.values()), "quadro": max(pv, key=pv.get), "fim": list(pv.values())[-1]}
     out["mao_e_no_pano"] = medir_mao(arm, esq, act, passo)
+    out["haste"] = medir_haste(arm, esq, act, passo)
     return out
 
 

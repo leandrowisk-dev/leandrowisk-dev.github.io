@@ -176,7 +176,7 @@ Sem isto a armadura parece colada.
 
 ## 6. Triângulos
 **A malha de hoje tem 11 949.** Passou do alvo do papel (9 000, na tabela), e o personagem todo cabe
-no limite: 95 540 de 100 000.
+no limite: 95 176 de 100 000.
 
 | Conjunto | Alvo no papel |
 |---|---|
