@@ -256,6 +256,7 @@ function animacoes(gltf, st, req){
     if (clip) { atual = mixer.clipAction(clip); atual.reset().play(); clock.getDelta(); }
     req();
   });
+  box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); return true; };
 }
 window.estudio3d = mount;
