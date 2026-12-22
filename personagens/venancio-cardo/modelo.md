@@ -78,8 +78,8 @@ antes**: é o preço de a saia não seguir mais a coxa.
 ## Malhas
 | Malha | Triângulos | Peças do design dentro dela | Como deforma |
 |---|---|---|---|
-| `corpo` | 15 334 | corpo e olhos 13 804, veias 1 244, barba 286; zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
-| `roupa` | 41 673 | habito_saia 6 932, capuz 5 861, capuz_forro 4 625, pes_panos 4 044, habito_tronco 3 866, mozeta 3 448, cinto_corda 3 043, manga_esquerda 2 844, escapulario_costas 2 298, meias 2 066, escapulario_frente 1 982, manga_direita 420, faixa_braco 244 (812 com a faixa nova) | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
+| `corpo` | 15 288 | corpo e olhos 13 758, veias 1 244, barba 286; zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
+| `roupa` | 41 355 | habito_saia 6 932, capuz 5 861, capuz_forro 4 625, pes_panos 4 044, habito_tronco 3 866, mozeta 3 448, cinto_corda 3 043, manga_esquerda 2 844, escapulario_costas 2 298, meias 2 066, escapulario_frente 1 982, manga_direita 420, faixa_braco 812 (peças contadas antes de o cós novo tirar faces escondidas, por isso a soma passa do total) | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
 | `cajado` | 14 309 | cajado_haste 13 353, campainha 956 | 100% `RightHand` |
 | `armadura` | 11 949 | ombreiras 6 237, ombreira_correias 966, cinto_couro 2 109, cinto_argolas 1 192, bracadeira 1 445 | ver `armadura.py` |
 | `acessorios` | 12 275 | escapulario_coluna 4 879, escapulario_franja 430, livro_capa 2 334, rosario 2 140, cranio_cinto 1 004, tinteiro_chifre 792, corrente 696 | props no osso; coluna e franja seguem o escapulário |
