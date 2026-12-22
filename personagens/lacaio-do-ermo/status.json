@@ -14,9 +14,20 @@
     },
     "designer": {
       "inicio": "2026-12-22T20:23:34+00:00",
+      "estado": "concluido",
+      "nota": "Silhueta de cogumelo: disco de junco, risco de luz e roçadoura",
+      "fim": "2026-12-22T20:33:16+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-22T20:33:17+00:00",
       "estado": "em_andamento",
-      "nota": "Capa de junco, risco de luz e roçadoura"
+      "nota": "Roçadoura de ferro e madeira"
+    },
+    "modelador": {
+      "inicio": "2026-12-22T20:33:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Esqueleto, osso por osso"
     }
   },
-  "atualizado": "2026-12-22T20:23:34+00:00"
+  "atualizado": "2026-12-22T20:33:17+00:00"
 }

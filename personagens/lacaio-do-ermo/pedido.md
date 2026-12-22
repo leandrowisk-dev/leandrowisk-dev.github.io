@@ -32,6 +32,15 @@
 - Animações: parado, andar, correr, ataque (um só, com volta suave ao parado), dano, morte
   (desmonta em ossos) e nascer (levanta do chão, no tempo do `summon` do Venâncio).
 
+## Decisões do Diretor
+- **Arquivos:** `lacaio-do-ermo.glb`/`.fbx` (cheia) e `lacaio-do-ermo_leve.glb`/`.fbx` (leve). Conferir com
+  `python3 estudio/inspecionar_glb.py personagens/lacaio-do-ermo` e com `... personagens/lacaio-do-ermo leve`.
+- **Ataque:** fica a roçada larga e baixa do roteiro, com um passo reto à frente e o arco centrado no alvo.
+- **Morte:** usa translação de ossos; na Unity, importar como Generic. Apagar o risco é do jogo.
+- **Pose:** joelhos em ~26°, nunca guarda agachada.
+- **Sem kits:** o lacaio não equipa peças; os kits são do dono.
+
 ## Log
 - 2026-12-22 — Diretor: briefing aberto.
 - 2026-12-22 — Roteirista: roçador sem nome da estrada do mosteiro; seis âncoras visuais. Diretor aprovou o roteiro.
+- 2026-12-22 — Designer: design, medidas e orçamento de triângulos. Diretor aprovou e decidiu os pontos em aberto.
