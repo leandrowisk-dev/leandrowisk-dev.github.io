@@ -294,8 +294,8 @@ def gerar() -> pathlib.Path:
     pastas = sorted((p for p in PERSONAGENS.iterdir() if p.is_dir() and not p.name.startswith(".")),
                     key=lambda p: (p / "pedido.md").stat().st_mtime if (p / "pedido.md").exists() else 0,
                     reverse=True)
-    # A página mostra só o personagem atual: o que tem setor trabalhando ou em
-    # correção; se nenhum tiver, o mais recente.
+    # A página abre no personagem atual (o que tem setor trabalhando ou em correção; se
+    # nenhum tiver, o mais recente) e deixa ver também o último aprovado que tem kits.
     def em_producao(pasta):
         st = pasta / "status.json"
         if not st.exists():
@@ -303,9 +303,11 @@ def gerar() -> pathlib.Path:
         etapas = json.loads(st.read_text(encoding="utf-8")).get("etapas", {})
         return any(e.get("estado") in ("em_andamento", "correcao") for e in etapas.values())
     atual = next((p for p in pastas if em_producao(p)), pastas[0] if pastas else None)
+    outro = next((p for p in pastas if p != atual and (p / "ficha.md").exists()
+                  and (p / "kits" / "glb" / "corpo.glb").exists()), None)
     dados = {
         "gerado": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "personagens": [_personagem(atual)] if atual else [],
+        "personagens": [_personagem(p) for p in (atual, outro) if p],
     }
     (DIST / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     for arq in MODELO_HTML.parent.iterdir():  # index.html, escritorio.js...

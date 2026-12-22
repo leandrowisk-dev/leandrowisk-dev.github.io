@@ -38,6 +38,8 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 .stage .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
 .stage canvas~.hint{color:#c9cfdd}
 .views{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+#quem{padding-bottom:0}#quem .views{margin-top:0;margin-bottom:0}
+#quem[hidden]{display:none}
 .anims{margin-top:8px}
 .anims::before{content:'Animações';flex-basis:100%;font-size:13px;color:var(--mute)}
 .anims button{min-height:36px;padding:0 12px;font-size:14px}
@@ -110,6 +112,7 @@ ul.log time{display:block;font-size:13px;color:var(--mute)}
   <h2 id="of-h">O escritório</h2>
   <div id="office"></div>
 </div></section>
+<nav id="quem" class="band" aria-label="Personagem" hidden><div class="wrap views"></div></nav>
 <main id="main"></main>
 
 <script src="escritorio.js"></script>
@@ -156,20 +159,30 @@ async function boot(){
   let d;
   try { d = await (await fetch('dados.json', {cache:'no-store'})).json(); }
   catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar os dados.'; return; }
-  // o painel.py já manda só o personagem atual
-  const p = d.personagens[0];
-  if (!p) return;
+  // o painel.py manda o personagem atual e, se houver, o último pronto
+  const atual = d.personagens[0];
+  if (!atual) return;
   // força baixar de novo o render e o modelo quando o painel é atualizado
   const v = encodeURIComponent(d.gerado || Date.now());
-  if (p.preview) p.preview += (p.preview.includes('?') ? '&' : '?') + 'v=' + v;
-  const ativos = p.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
+  for (const p of d.personagens) if (p.preview) p.preview += (p.preview.includes('?') ? '&' : '?') + 'v=' + v;
+  const ativos = atual.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
   document.getElementById('sum').textContent = `atualizado em ${hora(d.gerado)}`;
-  document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : p.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
+  document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : atual.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
+  try { window.escritorio?.({ ...d, personagens: [atual] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
+  const quem = document.getElementById('quem');
+  if (d.personagens.length > 1) {
+    quem.hidden = false;
+    quem.firstElementChild.innerHTML = d.personagens.map(p => `<button type="button" data-slug="${esc(p.slug)}">${esc(p.nome)}</button>`).join('');
+    quem.addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrePersonagem(d.personagens.find(p => p.slug === b.dataset.slug)); });
+  }
+  abrePersonagem(atual);
+}
+function abrePersonagem(p){
+  document.querySelectorAll('#quem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === p.slug)));
   document.getElementById('main').innerHTML = card(p);
-  try { window.escritorio?.({ ...d, personagens: [p] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
   const st = document.querySelector('.stage');
   st.kits = p.modelo?.kits;
-  const grp = document.querySelector('.views');
+  const grp = st.parentElement.querySelector('.views');
   const show = v => {
     grp?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
     st.querySelectorAll('img,canvas,.hint').forEach(n => n.remove());
