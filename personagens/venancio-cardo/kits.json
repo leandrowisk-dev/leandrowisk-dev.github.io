@@ -168,7 +168,7 @@
     },
     {
       "nivel": 6, "id": "abismo", "nome": "do Abismo", "leitura": "metal preto com rachaduras violeta acesas e espinhos", "osso": "negro, rachado de violeta", "motivo_da_arma": "costela em garra",
-      "contorno": "garras no capuz e na bacia, costelas no peito e na coluna, espinhos baixos nos ombros", "vivo": "a luz bate em 1,2 s; a boca do cranio abre e fecha em 6 s (forma-chave fala); o badalo e a ponta da costela partida, em corrente",
+      "contorno": "garras no capuz e na bacia, costelas no peito e na coluna, espinhos baixos nos ombros", "vivo": "a luz bate em 1,2 s; a boca do cranio fica aberta e parada (move-la e ideia futura); o badalo e a ponta da costela partida, em corrente",
       "paleta": {
         "metal_preto": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.34},
         "quina": {"hex": "#7A6E8C", "metalico": 1, "rugosidade": 0.3},
@@ -549,7 +549,7 @@
         {"nome": "garra", "forma": "6 costelas de alturas diferentes, uma partida", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"linha_raio_z": [[22, 1805], [88, 1835], [140, 1895], [161, 1970], [156, 2050], [128, 2112], [106, 2145]], "graus_0_na_frente": [-55, -110, -160, 160, 110, 55], "topo_z": [2080, 2145, 2120, 2090, 2040, 1980], "partida": 55, "secao": [26, 16], "ponta": 12}, "osso": "mixamorig:RightHand"},
         {"nome": "luz", "forma": "face de dentro das costelas", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"largura": 14}, "osso": "mixamorig:RightHand"},
         {"nome": "quinas", "forma": "fio das costelas", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:RightHand"},
-        {"nome": "cranio", "forma": "cranio do abade; forma-chave fala abre a boca; 2 pontas da tira arrebentada, rigidas", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"origem": [0, -4, 1990], "rosto_erguido_graus": 15, "boca": [6, 26], "pontas_da_tira": [60, 40]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade, de boca aberta e parada; 2 pontas da tira arrebentada, rigidas", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"origem": [0, -4, 1990], "rosto_erguido_graus": 15, "boca": 26, "pontas_da_tira": [60, 40]}, "osso": "mixamorig:RightHand"},
         {"nome": "orbitas_e_boca", "forma": "2 lentes e o fundo da boca", "material": "nucleo", "cor": "#E0C4FF", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
         {"nome": "sino", "forma": "sino de hoje; o badalo e a ponta da costela partida, em corrente curta", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"badalo": 60}, "osso": "sec_campainha_1"}
       ]

@@ -73,7 +73,7 @@ nuca, as **ombreiras**, a **vértebra-mestra** entre elas e a **coluna**, que ga
 | 1 a 3 | só o sino | osso que já existe |
 | 4 | uma tira de pergaminho com um nome, atada ao sino | mesmo osso do sino |
 | 5 | a chama treme nos cristais; a luz das runas pulsa devagar (4 s) | força do brilho |
-| 6 | a luz bate como um coração (1,2 s); a boca do crânio abre e fecha devagar (6 s); o badalo do sino é a ponta da costela partida, numa corrente curta | brilho; forma-chave `fala` na malha da arma; osso do sino |
+| 6 | a luz bate como um coração (1,2 s); o badalo do sino é a ponta da costela partida, numa corrente curta. A boca do crânio está aberta e parada; fazê-la abrir e fechar é ideia futura | brilho; osso do sino |
 
 ## 3. Paleta por nível
 
@@ -258,7 +258,8 @@ A letra da runa e a folha do arabesco são para perto.
 |---|---|---|---|---|---|---|
 | 4 500 | 14 000 | 3 500 | 3 500 | 4 500 | **30 000** | 14 000 |
 
-Orçamento, não medida. O `design.json` limita o modelo todo a 100 mil: some a roupa fixa e veja se o limite precisa subir.
+Orçamento, não medida. Medido hoje, o personagem com kit completo vai de 101 741 (nível 1) a 106 268 (nível 4). O limite com
+kit é 110 000 (`limite_triangulos_com_kit`, no `design.json`); sem kit, continua 100 000.
 
 ## 8. Conferência
 1. **Fileira de 7** (atual + 6), de frente, **de costas** e no ângulo do jogo, a 150 px: uma vez em cor e outra em preto

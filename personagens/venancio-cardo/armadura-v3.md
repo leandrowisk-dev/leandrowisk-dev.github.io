@@ -5,9 +5,9 @@ escapulário e coluna das costas ficam. Este arquivo é a especificação; o con
 `design.json` (`pecas`).
 
 **Ideia:** não é armadura de guerra, é **relicário vestido**. Osso, ferro e couro são os
-mesmos materiais do cajado e do livro, agora no corpo. Do Templário vem só a técnica:
+mesmos materiais do cajado e do livro, agora no corpo. Da referência técnica vem só o método:
 materiais diferentes lado a lado, telhas sobrepostas, rebite onde há carga e ferragem presa
-no cinto. Nenhuma peça dele entra.
+no cinto. Nenhuma peça dela entra.
 
 **Convenções:** frente = -Y, esquerda dele = +X, medidas em mm (z em m, T-pose). "Pose de
 costura" = `POSE_COSTURA` do `simular_pano.py` (braços baixos). No cinto, as posições são mm
@@ -86,7 +86,7 @@ Placa rígida segue **um osso só, a 100%**. Misturar Shoulder e Arm nela encolh
 - **Camadas:** por cima da saia e do escapulário da frente e **por baixo do escapulário das
   costas**. A coluna não é cortada.
 - **Pesos:** 100% Hips.
-- **Acabamento:** borda boleada de 1 mm, sulco duplo a 4 e 7 mm das bordas, sem pesponto claro.
+- **Acabamento:** borda boleada de 1 mm, sulco duplo a 4 e 7 mm das bordas e pesponto claro (#8C7B5E).
 
 | Posição (mm) | Elemento | Medidas |
 |---|---|---|
@@ -167,15 +167,18 @@ Sem isto a armadura parece colada.
   canto da placa.
 - **Túnica acima da corda:** franzido vertical de 2,5 a 3,5 mm, a cada 14 a 22 mm, que nasce em
   z = 1,013 e some em 45 mm. Fundo da prega ×0,8 na cor.
-- **Saia:** cós preso até z = 0,925 (sob todo o cinto), comprimido a ≤ 4 mm da túnica. As 12
+- **Saia:** cós preso até z = 0,925 (sob todo o cinto), comprimido a ≤ 4 mm da túnica. As 14
   pregas nascem apertadas na borda de baixo do couro e abrem nos 60 mm seguintes.
 - **Escapulário da frente:** estreita de 270 para 245 mm sob o cinto, com 3 pregas verticais,
   e volta à largura em 80 mm.
 - **Escapulário das costas:** passa por cima do cinto. O colisor de trás ganha a faixa do couro.
 - **Braçadeira:** sombra de contato de 4 mm na pele. Não aperta a faixa de linho.
 
-## 6. Triângulos (teto 9 000)
-| Conjunto | Alvo |
+## 6. Triângulos
+**A malha de hoje tem 11 949.** Passou do alvo do papel (9 000, na tabela), e o personagem todo cabe
+no limite: 95 540 de 100 000.
+
+| Conjunto | Alvo no papel |
 |---|---|
 | Ombreiras: placas 2 300, moldura 660, rebites 600, correias e colchete 540 | 4 100 |
 | Cinto: faixa 500, fivela, chapa, passadores e biqueira 800, argolas e presilhas 850, rebites 250 | 2 400 |

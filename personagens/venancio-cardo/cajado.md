@@ -193,11 +193,7 @@ Só isso. São três pontos em triângulo, com o osso claro em volta. Haste aces
 São contas sobre a tabela, sem modelo. Na malha, o ponto mais justo do crânio é a vértebra: 18 de folga.
 
 ### 3.9 Triângulos
-| Haste, talhos e pega | Ponteira | Linho | Virola e gancho | Raízes | 11 vértebras | Crânio com dentes | Tira e luz | Sino | **Total** |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 200 | 150 | 180 | 330 | 420 | 1 570 | 1 820 | 230 | 864 | **6 764** |
-
-Se passar de 7 000, corte primeiro nos processos dos lados das vértebras 7 a 10.
+O cajado com o sino tem **14 309**. O que mudou do papel para a malha está em `props.md`, "O que mudou do `cajado.md`".
 
 ## 4. Como não virar gancho de pastor
 O gancho de pastor é liso, vazio e da grossura da haste. Este tem espinhos por fora, crânio dentro,
@@ -307,33 +303,21 @@ Tem haste própria: a coluna inteira, em osso negro, com uma rachadura violeta q
 - **Crânio** negro com a origem em (0, -4, 1990), rosto erguido 15°, e a **boca aberta 26**. A tira arrebentou: as duas pontas
   pendem, com 60 e 40, rígidas.
 - **Luz violeta:** órbitas, fundo da boca e um canal de 14 na face de dentro de cada costela.
-- **Vivo:** a luz bate em 1,2 s; a boca vai de 6 a 26 e volta, em 6 s (forma-chave `fala`); o badalo do sino é a
-  ponta da costela partida (60), numa corrente curta.
+- **Vivo:** a luz bate em 1,2 s; o badalo do sino é a ponta da costela partida (60), numa corrente curta. A boca fica
+  aberta e parada na malha; fazê-la abrir e fechar é ideia futura.
 
-## 6. Para os outros setores
-**Props**
-- Reescreve `cajado()`. `queixo_cajado()` deixa de mandar no sino: use (0, -72, 1790).
-- Ordem: haste e pega (medir as folgas da mão), curva e crânio em cinza, teste da seção 4, resto.
+## 6. Peças no `design.json`
 
-**Modelador, no `design.json`.** Peças que mudam:
+| Peça | O que é | Seção |
+|---|---|---|
+| `cajado_haste` | haste torta com 3 nós, talhos e pega de couro | 3.1 |
+| `cajado_linho` | tira do abade | 3.1 |
+| `cajado_ponteira` | sapata da pá | 3.2 |
+| `cajado_virola` | virola, gancho e raízes | 3.3 e 3.4 |
+| `cajado_espinha` | 10 vértebras e o anel do Tomé, com o tutano | 3.5 |
+| `cranio_abade` | crânio de boca atada | 3.6 |
+| `cranio_abade_orbitas` | lentes das órbitas | 3.7 |
+| `campainha` | sino | 3.3 |
 
-| Peça | Muda para |
-|---|---|
-| `cajado_haste` | haste torta com 3 nós, talhos e pega de couro (seção 3.1) |
-| `cajado_ponteira` | sapata da pá (3.2) |
-| `cajado_amarras` | vira `cajado_virola`: virola, gancho e raízes (3.3 e 3.4) |
-| nova: `cajado_espinha` | 11 vértebras, `osso`, subparte do tutano em `tinta_preta` (3.5) |
-| nova: `cajado_linho` | `cinza_mortalha` (3.1) |
-| `cranio_abade` | escala 0,92, boca fechada, tira de couro (3.6) |
-| `cranio_abade_orbitas` | lentes maiores e a lente do Tomé (3.7) |
-| `campainha` | só o ponto de prender |
-
-Nenhuma cor nova. Tudo rígido em `RightHand`, menos o sino. Não aparece nada flutuando.
-
-**Animador.** A cabeça agora chega a uns 160 mm do eixo (era cerca de 120). Medir de novo contra o
-capuz e o chão, mais ainda na morte.
-
-**Materiais.** O degradê da madeira para o osso, nas vértebras 1 a 5, é o que mais importa.
-
-**Roteirista.** A âncora 1 ainda diz que o crânio é preso por tiras e arame. A âncora 3 fala da cauda e
-a 8, das almas.
+Tudo é rígido em `RightHand`, menos o sino. Nada flutua em volta. O degradê da madeira para o osso, nas vértebras 1 a 5,
+é a passagem que mais importa manter.

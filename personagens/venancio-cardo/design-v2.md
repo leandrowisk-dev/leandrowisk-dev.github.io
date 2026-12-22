@@ -14,12 +14,12 @@
 **Pedido:** "capriche no design do personagem". O usuário acha o personagem "muito
 plástico, parece que falta alguma coisa". O rosto só precisa não parecer manequim.
 
-## 0. Diagnóstico (renders #18, `tpose.png`, comparação com o templário, costas)
+## 0. Diagnóstico (renders #18, `tpose.png`, comparação com a referência técnica, costas)
 | Sintoma | Causa | Técnica da referência que resolve |
 |---|---|---|
-| Lê como uma massa cinza só | hábito, estola, capuz e forro a 63–68 de luminância; mozeta a 89. Três valores colados | **blocos de valor grandes** (tabardo claro sobre armadura escura; no mago, capelo cinza sobre robe azul) |
+| Lê como uma massa cinza só | hábito, estola, capuz e forro a 63–68 de luminância; mozeta a 89. Três valores colados | **blocos de valor grandes** (claro sobre escuro, em áreas largas) |
 | "Plástico", "balão" | tronco em casca a 1,5 cm; saia em cone rígido; mozeta e barra em dente de serra uniforme ("papelão") | **pano simulado** com peso, folgas do guia, **corte real** com poucos rasgos |
-| Costas sem design | capuz em cone, mozeta serrilhada, uma vértebra solta na nuca, painel liso | **um motivo forte nas costas** (no templário, a cruz na capa), no eixo do corpo |
+| Costas sem design | capuz em cone, mozeta serrilhada, uma vértebra solta na nuca, painel liso | **um motivo forte nas costas**, no eixo do corpo |
 | Enfeite espalhado | 36 ossos pequenos nas duas tiras da estola leem como botões dourados | **poucos grupos legíveis**, o resto do pano descansa o olho |
 | Props "pendurados" | livro, tinteiro e crânio presos em pontos soltos do cinto | **ferragem presa no cinto** e em **cachos**, com peso que se lê |
 
@@ -339,8 +339,7 @@ Same character, front view, grayscale value study, flat lighting, four clear val
   (vale para a coluna): https://blizzpro.com/?p=69359
 - Elden Ring, classe Prophet (robe de monge, cinto de corda, um objeto marcante no
   pescoço: poucos motivos fortes): https://pcgamer.com/uk/five-elden-ring-classes-revealed
-- Referência interna aprovada: pranchas do templário e do mago (blocos de valor,
-  capelo cinza sobre robe escuro, motivo único nas costas, barra em godê), em
+- A referência técnica (blocos de valor, motivo único nas costas, barra em godê), em
   `estudio/guias/tecnicas-referencia.md`.
 
 O que foi aproveitado: o escapulário frente e costas (história real) como suporte do

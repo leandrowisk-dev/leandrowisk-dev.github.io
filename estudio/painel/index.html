@@ -192,7 +192,7 @@ async function mount(st){
   const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Carregando modelo…'; st.append(hint);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.NoToneMapping; // igual à página do Templário do zero
+  renderer.toneMapping = THREE.NoToneMapping; // igual à referência técnica
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   // luz de estúdio: fundo escuro, reflexo de ambiente, principal quente e contraluz fria

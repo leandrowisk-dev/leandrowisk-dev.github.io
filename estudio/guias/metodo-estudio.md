@@ -6,7 +6,7 @@ setores. Quando este guia e outro discordarem, vale este.
 
 **Referência ensina técnica, não peça.** Um personagem de referência mostra *como* fazer
 (pano com peso, peça rígida por volume, contraste, luz, conferência). Não copie as peças
-nem a identidade dele: o necromante não ganha cota de malha, placa ou cruz de templário.
+nem a identidade dele: o necromante não ganha cota de malha, placa ou cruz de cavaleiro.
 Para cada técnica, pergunte onde ela faz sentido **no design deste personagem**.
 
 Os números (pano, SDF, folgas, materiais, luz, medidas) e o **gosto do diretor** estão em

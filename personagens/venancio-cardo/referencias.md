@@ -144,8 +144,7 @@ estão em `design-v2.md` ("Fontes desta rodada"):
   - https://blog.eu.playstation.com/2019/09/09/the-creator-of-brutal-platformer-blasphemous-out-this-week-on-ps4-reveals-its-real-world-inspirations/
 - **Diablo III** (o osso precisa ler como osso na escala de jogo): https://blizzpro.com/?p=69359
 - **Elden Ring, Prophet** (robe, cinto de corda, poucos motivos fortes): https://pcgamer.com/uk/five-elden-ring-classes-revealed
-- **Referência interna aprovada:** as técnicas do templário e do mago em
-  `estudio/guias/tecnicas-referencia.md`. Foram usados os blocos de valor, o pano
+- **A referência técnica**, em `estudio/guias/tecnicas-referencia.md`. Foram usados os blocos de valor, o pano
   com peso, o motivo único nas costas e o capelo cinza sobre o robe escuro. Nenhuma
   peça foi copiada: sem cota, placa, cruz ou tabardo.
 
