@@ -38,8 +38,9 @@
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
-      "estado": "correcao",
-      "nota": "Bordado do rodapé, costura do capuz e capa do livro"
+      "estado": "concluido",
+      "nota": "Bordado reto e inteiro, costura do capuz e livro quase preto",
+      "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
@@ -47,6 +48,6 @@
       "nota": "Cajado: tirando um tranco na magia e a haste que entra na saia no golpe"
     }
   },
-  "atualizado": "2026-12-22T17:02:24+00:00",
+  "atualizado": "2026-12-22T17:07:01+00:00",
   "rodada": 14
 }

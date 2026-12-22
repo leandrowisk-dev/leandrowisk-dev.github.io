@@ -702,7 +702,7 @@ def pinta_tunica(c):
 
 
 def pinta_la(c):
-    """Capuz, cauda e mozeta: cinza-osso quente e claro; debrum quase preto com pesponto claro e
+    """Capuz e mozeta: cinza-osso quente e claro; debrum quase preto com pesponto claro e
     costura do meio (plano de simetria da peça)."""
     f = _campos_pano(c)
     cor, k, h = _pano(c, f, L(COR["la"]), forca=0.15, prega=0.34, ao_min=0.5)
@@ -724,8 +724,17 @@ def pinta_la(c):
         dm = np.abs(u) if u.min() < -0.1 and u.max() > 0.1 else np.abs(pos[:, 0] - xc)    # u = 0 é o meio das costas
         if peca == "mozeta":
             dm = np.where(pos[:, 1] > np.median(pos[:, 1]), dm, 9.0)
+        corre = f["uv0"][s, 1]
+        if peca == "capuz":
+            # o u = 0 morre no alto da cabeça (polo do UV): dali até o debrum da testa a costura segue o plano do meio
+            eixo = (np.abs(u) < 0.003) & (pos[:, 2] > np.percentile(pos[:, 2], 90))
+            if eixo.any():
+                y_fim, z_fim, x_fim = pos[eixo, 1].min(), pos[eixo, 2].max(), np.median(pos[eixo, 0])
+                frente = (pos[:, 1] < y_fim + 0.030) & (pos[:, 2] > z_fim - 0.10)
+                dm = np.where(frente, np.abs(pos[:, 0] - x_fim), dm)
+                corre = np.where(frente, pos[:, 1], corre)
         q, hh = _costura(q, hh, dm, 0.45, 0.0024)
-        q = _pesponto(q, dm, 0.008, f["uv0"][s, 1], COR["carvao"], kk)
+        q = _pesponto(q, dm, 0.008, corre, COR["carvao"], kk)
         if peca == "mozeta":
             ao_longo = u
         else:
@@ -748,6 +757,53 @@ def pinta_la(c):
 
 # Bordado do escapulário: uma lápide por nicho e um traço por irmão enterrado (roteiro: 41).
 LAPIDES = {"escapulario_frente": (7, 3), "escapulario_costas": (5, 4)}   # 7 x 3 + 5 x 4 = 41
+
+
+def _regua_rodape(U, P, fora, d, d_barra):
+    """Régua do rodapé, reta para quem olha o painel. As dobras ondulam a UV e a coluna `st`, então: a altura sai da posição no mundo (a barra
+    pendurada é reta), corrigida pela inclinação do pano; o X é medido numa seção na altura das lápides, contínuo de
+    lado a lado (parte no pano, parte na vista). Devolve Y e X (m), a altura seguindo a barra e a distância à beirada lateral mais próxima (retas ajustadas na UV)."""
+    b = fora & (d < 0.004) & (d_barra < 0.015)
+    lx, ly = np.median(P[fora & (d_barra < 0.12)], axis=0)[:2]
+    larg = np.ptp(P[b, 0])
+    meio = b & (np.abs(P[:, 0] - lx) < 0.36 * larg)
+    a, z0 = np.polyfit(P[meio, 0], P[meio, 2], 1)                   # barra média (pode pender de lado)
+    alt_m = P[:, 2] - (a * P[:, 0] + z0)
+    # metros de pano por metro de altura
+    zona = fora & (alt_m > 0.02) & (alt_m < 0.14)
+    e1 = np.linalg.svd(U[meio] - U[meio].mean(0), full_matrices=False)[2][0]
+    e2 = np.array([-e1[1], e1[0]])
+    if ((U[fora].mean(0) - U[meio].mean(0)) @ e2) < 0:
+        e2 = -e2
+    ux, uy = (U - U[meio].mean(0)) @ e1, (U - U[meio].mean(0)) @ e2
+    Y = alt_m * float(np.clip(np.polyfit(alt_m[zona], uy[zona], 1)[0], 1.0, 1.3))
+    # X: comprimento de arco da seção média, em função do x do mundo
+    n = 60
+    xs = np.linspace(P[zona, 0].min(), P[zona, 0].max(), n + 1)
+    xs = 0.5 * (xs[1:] + xs[:-1])
+    h = xs[1] - xs[0]
+    ys = np.array([np.median(P[q, 1]) if (q := zona & (np.abs(P[:, 0] - x) < h)).sum() > 3 else np.nan for x in xs])
+    ok = ~np.isnan(ys)
+    ys = np.interp(xs, xs[ok], ys[ok])
+    ys = np.convolve(np.pad(ys, 3, mode="edge"), np.ones(7) / 7, "valid")
+    # nem só pano, nem só vista: a beirada das costas vira para dentro e, medida só no pano, a última lápide sumia de lado
+    arco = 0.35 * np.concatenate([[0], np.cumsum(np.hypot(np.diff(xs), np.diff(ys)))]) + 0.65 * (xs - xs[0])
+    X = np.interp(P[:, 0], xs, arco) + (P[:, 0] - np.clip(P[:, 0], xs[0], xs[-1]))
+    # a moldura acompanha a barra de verdade; quem fica reto são as lápides
+    xo = np.linspace(P[meio, 0].min(), P[meio, 0].max(), 40)
+    onda = np.array([np.median(Y[meio & (np.abs(P[:, 0] - x) < 0.006)]) for x in xo])
+    onda = np.convolve(np.pad(onda, 3, mode="edge"), np.ones(7) / 7, "valid")
+    segue = Y - np.interp(P[:, 0], xo, onda) * (1 - sd(0.020, 0.044, Y))
+    # laterais: retas ajustadas na UV entre 7 e 20 cm da barra, acima do canto redondo
+    hs = np.arange(0.07, 0.20, 0.005)
+    faixa = [ux[fora & (np.abs(uy - y) < 0.0025)] for y in hs]
+    (bl, al), (br, ar) = np.polyfit(hs, [q.min() for q in faixa], 1), np.polyfit(hs, [q.max() for q in faixa], 1)
+    lados = []
+    for reta in ((ux - al - bl * uy) / math.hypot(1, bl), (ar + br * uy - ux) / math.hypot(1, br)):
+        q = fora & (Y > 0.10) & (Y < 0.18) & (np.abs(reta - 0.0335) < 0.004)
+        lados.append(reta - np.median((reta - d)[q]))                # emenda sem degrau com a moldura de cima, que vem da beirada
+    lados = np.minimum(*lados)
+    return Y, X, segue, lados
 
 
 def pinta_escapulario(c):
@@ -777,14 +833,26 @@ def pinta_escapulario(c):
         x = x - np.interp(0.5, sc, arco)                              # 0 = eixo do painel
         linha = lambda dist, meia: 1 - sd(meia - 0.0008, meia + 0.0008, np.abs(dist))    # noqa: E731
         fk = 0.55 + 0.45 * kk
+        fora = f["folha"][s] == FORA
+        Y, X, segue, lados = _regua_rodape(c["uvm"][s].astype(np.float64), c["pos"][s].astype(np.float64), fora, d, d_barra)
+        perto = 1 - sd(0.10, 0.16, Y)                                 # junto da barra a moldura é um retângulo; acima, a beirada
+        canto = 0.045 - np.hypot(np.maximum(0.045 - lados, 0), np.maximum(0.045 - segue, 0))      # canto arredondado, como o do pano
+        d = (d * (1 - perto) + np.where(canto < 0.045, canto, np.minimum(lados, segue)) * perto).astype(np.float32)
         # faixa dupla: fio largo a 2,2 cm e fio fino a 3,3 cm da beirada (contorno inteiro)
         m = np.maximum(linha(d - 0.021, 0.0052), linha(d - 0.0335, 0.0016))
         # rodapé: nichos em arco (lápides) com os traços, entre duas linhas
-        y0, alt, passo = 0.046, 0.052, (W - 2 * 0.044) / nichos
-        i = np.floor((x + W / 2 - 0.044) / passo)
-        dentro = (i >= 0) & (i < nichos)
-        xx = (x + W / 2 - 0.044) - (i + 0.5) * passo                 # centrado no nicho
-        yy = d_barra - y0
+        y0, alt = 0.046, 0.052
+        # as lápides cabem entre os fios finos, com a mesma folga dos dois lados (medida no ponto mais apertado)
+        beira = fora & (Y > y0) & (Y < y0 + alt) & (np.abs(lados - 0.0335 - 0.0016) < 0.0008)
+        eixo = np.median(X[fora & (Y > y0) & (Y < y0 + alt)])
+        x0, x1 = np.percentile(X[beira & (X < eixo)], 98), np.percentile(X[beira & (X > eixo)], 2)
+        util, xr = x1 - x0 - 2 * 0.003, X - 0.5 * (x0 + x1)
+        passo = util / nichos
+        print(f"[materiais] rodapé {peca}: {nichos} x {tracos} traços, passo {passo * 1000:.1f} mm, folga {(3 + passo * 500 - min(passo * 0.36, 0.019) * 1000):.1f} mm")
+        i = np.floor((xr + util / 2) / passo)
+        dentro = (i >= 0) & (i < nichos) & (Y < 0.2)
+        xx = (xr + util / 2) - (i + 0.5) * passo                     # centrado no nicho
+        yy = Y - y0
         r = min(passo * 0.36, 0.019)
         corpo = np.where(yy < alt - r, np.abs(xx) - r, np.hypot(xx, yy - (alt - r)) - r)
         arco = np.maximum(corpo, -yy)                                 # < 0 dentro da lápide
@@ -794,7 +862,7 @@ def pinta_escapulario(c):
             cx = (j - (tracos - 1) / 2) * esp
             bord = np.maximum(bord, linha(xx - cx, 0.0012) * (yy > 0.009) * (yy < alt - r * 1.05))
         bord = bord * dentro
-        bord = np.maximum(bord, linha(d_barra - y0 - alt - 0.012, 0.0015) * (d > 0.0335))
+        bord = np.maximum(bord, linha(Y - y0 - alt - 0.012, 0.0015) * (lados > 0.0335))
         sombra = 1 - 0.35 * (1 - sd(0.0, 0.004, np.abs(np.minimum(np.abs(np.abs(d - 0.021) - 0.0052), np.abs(d - 0.0335)))))
         q = q * sombra[:, None]
         # ponto de bordado: fio torcido de ~3 mm, um pouco irregular
@@ -802,7 +870,7 @@ def pinta_escapulario(c):
         m = np.maximum(m, bord * 0.92)
         q = _mix(q, fio[None, :] * (fk * torc)[:, None], m)
         if peca == "escapulario_costas":                              # costura do meio (some sob as vértebras)
-            livre = 1.0 * (d_barra > y0 + alt + 0.014)
+            livre = 1.0 * (Y > y0 + alt + 0.014)
             q, hh = _costura(q, hh, np.where(livre > 0, np.abs(x), 9.0))
         cor[s], h[s] = q, hh + 0.35 * m
     s = (f["borda"] < 0.004) & (f["folha"] != AVESSO)                 # quina da beirada, gasta de leve
@@ -1065,16 +1133,18 @@ def _dir_mundo(pos, p, d):
 def pinta_couro(c):
     """Couro do livro e das amarras: castanho quase preto, vinco escuro e quina gasta clara."""
     f = _campos_pano(c)
+    _fosco(c, 0.13)                                                     # couro seco: com 4% de reflexo a capa quase preta clareia para cinza
     foto = np.clip(T.amostrar(c["lad"], c["uvm"], c["texel_m"]), -2.5, 2.5)
     m1 = T.ruido3(c["pos"], 0.03, 41, 3)
     m2 = T.ruido3(c["pos"], 0.0022, 42, 2)
     k = (1 + 0.13 * foto) * (0.72 + 0.56 * m1) * (0.92 + 0.16 * m2)
     cor = L(COR["couro"])[None, :] * k[:, None]
     gasto = np.clip(_quina(c, "cinza_mortalha__couro", 0.0055) + 1.2 * np.clip(f["fino"] - 0.12, 0, 0.4), 0, 1)
-    cor = _mix(cor, L(COR["couro_gasto"])[None, :], 0.8 * gasto)
+    livro = 1.0 * (f["peca"] == "livro_capa")                          # capa quase preta; o relevo fica no brilho e na normal, e a quina gasta menos
+    cor = _mix(cor * (1 - 0.65 * livro)[:, None], L(COR["couro_gasto"])[None, :] * (1 - 0.35 * livro)[:, None], (0.8 - 0.25 * livro) * gasto)
     cor = cor * (0.28 + 0.72 * c["ao"])[:, None]
     return dict(cor=cor, rug=np.clip(0.60 - 0.12 * (m1 - 0.5) + 0.12 * gasto - 0.03 * foto, 0.4, 0.85),
-                h=0.10 * foto + 0.10 * m2)
+                h=(0.10 * foto + 0.10 * m2) * (1 + 0.5 * livro))
 
 
 def _dentes(c, s, l):
@@ -1708,7 +1778,7 @@ def itens_pintados(usados):
         dict(mat="tinta_preta", n=512, n_nrm=0, pintor=pinta_avesso(0.34, 0.80), ladrilho=feltro, tipo="avesso",
              uso="forro do capuz (quase preto) e avesso do escapulário"),
         dict(mat="osso__la", n=2048, n_nrm=2048, pintor=pinta_la, ladrilho=feltro, tipo="pano pintado",
-             uso="capuz, cauda e mozeta em CINZA-OSSO: tafetá de lã, debrum preto com pesponto claro"),
+             uso="capuz e mozeta em CINZA-OSSO: tafetá de lã, debrum preto com pesponto claro"),
         dict(mat="cinza_mortalha__avesso", n=512, n_nrm=0, pintor=pinta_avesso(0.42), ladrilho=feltro, tipo="avesso",
              uso="lado de dentro da mozeta (x 0,42 e AO)"),
         dict(mat="cinza_mortalha__corda", n=512, n_nrm=0, pintor=pinta_corda, ladrilho=corda, tipo="corda pintada",
@@ -1893,8 +1963,24 @@ def gerador_ferro(campos, **p):
     return cor, rug, h, met, est
 
 
+# o que não passa por `texturas.py`: a pintura dos kits (kits/pintura.py) e a malha do corpo (estudio/setup.sh)
+LINHA_KITS = ("| pintura dos kits 1 a 6 (couro, corda, madeira, ferro, cera, aço, latão, bronze, ouro, prata, esmalte e letras, cristal, trepadeira, ossos) "
+              "| gerada pelo estúdio | `kits/pintura.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `kit<nível>_<encaixe>` nos `.glb` de `kits/glb/` |\n")
+BASE_HUMANA = """
+## Base humana (malha, não textura)
+
+| Asset | Fonte | Link | Licença | Onde foi usada |
+|---|---|---|---|---|
+| Base humana do MakeHuman: malha, alvos de anatomia, esqueleto e pesos (pacote de dados do MPFB2) | MakeHuman Community | http://www.makehumancommunity.org (projeto) e https://github.com/makehumancommunity/mpfb2 (dados, versão `30c159e4`) | CC0 1.0 (`LICENSE.ASSETS.md` do repositório) | corpo, rosto, mãos e esqueleto do personagem |
+
+Só os dados são usados: o código do MPFB2, que tem outra licença, não roda nem é distribuído aqui.
+"""
+
+
 def escrever_licencas():
-    (AQUI / "licencas.md").write_text(T.tabela_licencas("Venâncio Cardo"), encoding="utf-8")
+    t = T.tabela_licencas("Venâncio Cardo")
+    corte = t.index("\nLicença das bibliotecas")
+    (AQUI / "licencas.md").write_text(t[:corte] + LINHA_KITS + t[corte:].rstrip("\n") + "\n" + BASE_HUMANA, encoding="utf-8")
 
 
 def _bsdf(nome):

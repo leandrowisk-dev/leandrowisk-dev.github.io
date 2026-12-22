@@ -41,3 +41,11 @@ Nenhuma textura tem logo, texto ou produto de marca.
 Licença das bibliotecas: as APIs do Poly Haven e do ambientCG não trazem campo de licença
 por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas
 bibliotecas publicam todo o acervo em CC0 1.0.
+
+## Base humana (malha, não textura)
+
+| Asset | Fonte | Link | Licença | Onde foi usada |
+|---|---|---|---|---|
+| Base humana do MakeHuman: malha, alvos de anatomia, esqueleto e pesos (pacote de dados do MPFB2) | MakeHuman Community | http://www.makehumancommunity.org (projeto) e https://github.com/makehumancommunity/mpfb2 (dados, versão `30c159e4`) | CC0 1.0 (`LICENSE.ASSETS.md` do repositório) | corpo, rosto, mãos e esqueleto do personagem |
+
+Só os dados são usados: o código do MPFB2, que tem outra licença, não roda nem é distribuído aqui.
