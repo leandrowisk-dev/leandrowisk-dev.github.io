@@ -1283,6 +1283,7 @@ else:
     gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE_SEC, pose_teste=TESTE_SEC, animacoes=True)
     if os.environ.get("VENANCIO_BLEND"):       # cena pronta (malhas, pesos, texturas, ações) para o kits.py
         pose_descanso(arm)
+        bpy.ops.file.pack_all()                # texturas dentro da cena: outra geração regrava a pasta compartilhada
         bpy.ops.wm.save_as_mainfile(filepath=os.environ["VENANCIO_BLEND"], copy=True, compress=True)
         import numpy as _np0
         _np0.savez_compressed(os.environ["VENANCIO_BLEND"] + ".uv0.npz", **MAT.UV0)
