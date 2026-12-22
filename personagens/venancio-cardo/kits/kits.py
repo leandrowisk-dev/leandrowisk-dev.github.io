@@ -210,7 +210,7 @@ def rodar(a):
 
     ARM._juntar = PT.marcando(ARM._juntar)          # cada pedaço guarda o nome depois do join (a pintura casa por nome)
     for nivel in [int(x) for x in a.nivel.split(",") if x]:
-        pinta = nivel in PT.NIVEIS and not a.sem_pintura
+        pinta = nivel in PT.NIVEIS and not a.sem_pintura and not a.variante      # a variante de cor só existe no rascunho
         ctx = C.Contexto(arm, por, dados, nivel, a.variante)
         for e in (a.encaixes.split(",") if a.encaixes else ENCAIXES):
             t1 = time.time()

@@ -36,8 +36,9 @@
     },
     "materiais": {
       "inicio": "2026-12-22T13:25:47+00:00",
-      "estado": "em_andamento",
-      "nota": "Abismo, Encantado e Aço pintados; agora Gravado, Couro e Ferro"
+      "estado": "concluido",
+      "nota": "Os 6 kits pintados; falta só regerar depois dos ajustes de forma",
+      "fim": "2026-12-22T14:02:00+00:00"
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
@@ -45,6 +46,6 @@
       "nota": "A mão esquerda entra na capa ao andar; mudando a pose da mão"
     }
   },
-  "atualizado": "2026-12-22T13:25:47+00:00",
+  "atualizado": "2026-12-22T14:02:00+00:00",
   "rodada": 11
 }

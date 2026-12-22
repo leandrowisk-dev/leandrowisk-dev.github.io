@@ -71,19 +71,32 @@ A pintura sai das **mesmas fórmulas da forma** (`cajado.py`): cada vértice gua
 
 **Outro tom:** cada cor é uma entrada em `COR`. Quem troca a madeira troca também `madeira_mao` e
 `madeira_talho`; para outra luz, `brasa_nucleo`, `brasa` e `brasa_beira` (o verde das veias acompanha `brasa`).
-Os níveis 1 a 6 do `kits/kits.py` têm materiais próprios (`comum.py`) e não passam por estes pintores; o nível 0
+Os níveis 1 a 6 do `kits/kits.py` têm pintores próprios (`kits/pintura.py`, seção abaixo); o nível 0
 (`--atual`) leva o cajado com esta pintura. Peça sem os atributos (`caj_v` = 0): madeira com veio no eixo
 comprido, osso comum. Vértebra que não nasce de madeira: `cajado.vertebra(..., ordem=6)` ou mais.
 
 ## Kits de armadura (níveis 1 a 6)
-Nível 6 pintado por `kits/pintura.py`, tudo gerado pelo estúdio (nenhuma textura baixada). Ver `kits/LEIA.md`, "Pintar um nível".
+Pintados por `kits/pintura.py`, tudo gerado pelo estúdio (nenhuma textura baixada). Um material por encaixe,
+`kit<nível>_<encaixe>`: cor, ORM, normal e emissão. Pintores e parâmetros em `kits/LEIA.md`, "Pintar um nível".
 
-| Material | Superfícies | Lado | Texel | `.glb` antes → depois |
-|---|---|---|---|---|
-| `kit6_peito` | metal preto, osso negro, luz, núcleo | 1024 | ~1 mm | 1,42 → 2,60 MB |
-| `kit6_arma` | idem | 1024 | ~1,3 mm | 1,47 → 2,30 MB |
-| `kit6_cabeca` | metal, osso, luz | 1024 | ~0,7 mm | 0,42 → 1,47 MB |
-| `kit6_bracos`, `_pernas`, `_pes` | metal, osso, luz | 512 | ~0,8 a 1 mm | 0,66 → 1,53 MB |
+| Nível | Superfícies | Escala do detalhe |
+|---|---|---|
+| 1 Couro | couro, corda, bronze, osso cru, madeira | grão de 3,4 mm, fio da corda 2,6 mm, veio 5,5 mm esticado 14 vezes |
+| 2 Ferro | ferro batido, rebite, cera, pavio, couro, osso | martelada 16 mm, ferrugem a até 3 mm da junta |
+| 3 Aço | aço, latão, couro, osso polido, tinta | barba da pena a cada 4,6 mm (8,5 nas chapas) |
+| 4 Gravado | aço escurecido com trepadeira de ouro, ouro, osso, pergaminho | ladrilho de 92 mm, reduzido por peça (0,36 a 0,92); relevo ~1 mm |
+| 5 Encantado | prata, esmalte com letras acesas, cristal, 3 ossos | letra de 14 a 21 mm, traço de ~3 mm |
+| 6 Abismo | metal preto, osso negro, luz, núcleo | martelada 17 mm, rachadura de 2 a 5 mm |
+
+| Encaixe | Lado | Texel | `.glb`, níveis 1 a 6 (MB) |
+|---|---|---|---|
+| peito | 1024 | ~1 mm | 2,5 a 3,0 (rascunho: 1,2 a 1,6) |
+| arma | 1024 | 0,9 a 1,3 mm | 1,7 a 2,4 (0,8 a 1,5) |
+| cabeça | 1024 | 0,5 a 0,7 mm | 1,0 a 1,7 (0,2 a 0,4) |
+| braços, pernas, pés | 512 | 0,8 a 1,1 mm | 0,3 a 0,8 cada |
+| **conjunto** | | | 6,9 a 8,8 (3,1 a 4,0) |
+
+**Trocar:** cor → `kits.json`; gasto e sujeira → `NIVEIS` em `pintura.py`; depois `kits.py --nivel N`. O `corpo.glb` não muda.
 
 **Sombra no pano:** `ao_sem_trocaveis` assa o AO dos panos sem as peças que trocam (`TROCAVEIS`) e devolve só 30%
 (`CONTATO`) da sombra delas, borrada. Vale no próximo `modelo.py`.

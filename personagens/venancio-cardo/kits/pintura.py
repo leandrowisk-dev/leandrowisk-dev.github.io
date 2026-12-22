@@ -593,14 +593,16 @@ def couro(g, p, pal):
     dobra = (1 - sd(0.004, 0.026, q)) * sd(0.42, 0.62, m1)
     labio = np.exp(-((q - 0.040) / 0.014) ** 2) * sd(0.42, 0.62, m1)
     corte = np.clip(np.exp(-(g["viva"] / (p["corte"] * 1e-3)) ** 1.7) * (0.55 + 0.7 * m2), 0, 1)
-    fresta = np.clip(0.8 * g["cav"] + 1.1 * sd(0.86, 0.30, g["ao"]) + 0.7 * np.exp(-(g["junta"] / 0.002) ** 1.4), 0, 1) * (1 - 0.6 * corte)
+    fresta = np.clip(0.45 * g["cav"] + 0.55 * sd(0.40, 0.05, g["ao"]) + 0.8 * np.exp(-(g["junta"] / 0.0022) ** 1.4), 0, 1) * (1 - 0.5 * corte)
     uso = np.clip(sd(0.50, 0.80, 0.65 * m1 + 0.35 * m2) + 0.5 * g["quina"], 0, 1)
-    k = (0.50 + 0.62 * m1) * (0.80 + 0.26 * grao) * (0.92 + 0.16 * cel)
+    risco = (1 - sd(0.0, 0.035, np.abs(T.ruido3(pos @ MAT._giro(24) * np.array([1, 1, 0.07], np.float32), 0.0050, 606, 1) - 0.5))) * sd(0.55, 0.72, m2)
+    nodoa = sd(0.52, 0.74, T.ruido3(pos, 0.060, 607, 3)) * (0.6 + 0.5 * m2)          # suor e gordura: mancha larga, escura
+    k = p.get("claro", 0.85) * (0.40 + 0.75 * m1) * (0.76 + 0.32 * grao) * (0.90 + 0.18 * cel) * (1 - 0.42 * nodoa)
     c = _hex(pal, p["cor"])[None] * k[:, None]
-    c = _mix(c, L(p["uso"])[None] * (0.6 + 0.4 * grao)[:, None], 0.45 * uso + 0.35 * labio)
+    c = _mix(c, L(p["uso"])[None] * (0.6 + 0.4 * grao)[:, None], np.clip(p.get("gasto", 0.45) * uso + 0.35 * labio + 0.45 * risco, 0, 0.9))
     c = _mix(c, L(p["beira"])[None] * (0.6 + 0.6 * m3)[:, None], 0.85 * corte)
     c = _mix(c, L(p["sujo"])[None] * np.ones((len(k), 1), np.float32), np.clip(0.80 * fresta + 0.72 * dobra, 0, 0.92))
-    c = c * (0.22 + 0.78 * g["ao"] ** 1.2)[:, None]
+    c = c * (0.40 + 0.60 * g["ao"] ** 0.7)[:, None]
     return dict(cor=c, rug=np.clip(p["rug"] + 0.10 * (1 - grao) - 0.16 * uso + 0.15 * fresta + 0.12 * corte, 0.35, 0.97), met=np.zeros(len(k), np.float32),
                 h=0.16 * grao - 0.45 * dobra + 0.12 * labio + 0.08 * corte * m3)
 
@@ -619,10 +621,19 @@ def madeira(g, p, pal):
     if (K == 40).any():                                                  # ponta, pescoço, pá: veio ao longo do eixo da peça
         s = K == 40
         pos, e = c["pos"][s], g["eixo"][s]
-        v1, v2 = _estica(_fio(pos, e, 0.0045, 621, 2, 0.022, 7)), _estica(_fio(pos, e, 0.0018, 622, 1, 0.016, 7))
-        ra = (1 - sd(0.0, 0.035, np.abs(_fio(pos, e, 0.0095, 623, 2, 0.02) - 0.5))) * sd(0.45, 0.6, T.ruido3(pos, 0.03, 624, 2))
+        lam = g["nome"][s] == "lamina"
+        if lam.any():                                                    # a lâmina é chata: o veio dela sobe com a haste
+            e = e.copy()
+            e[lam] = MAT._dir_mundo(pos[lam], MAT._caj(c)["p"][s][lam], np.array([0, 0, 1], np.float32))
+        q = pos.copy()                                                   # veio reto: o espaço encolhe 14 vezes no eixo de cada peça
+        for x in np.unique(g["nome"][s]):
+            m = g["nome"][s] == x
+            d = np.linalg.eigh(e[m].T @ e[m])[1][:, -1].astype(np.float32)
+            q[m] = pos[m] - (pos[m] @ d)[:, None] * d * 0.93
+        v1, v2 = _estica(T.ruido3(q, 0.0055, 621, 3)), _estica(T.ruido3(q, 0.0019, 622, 2))
+        ra = (1 - sd(0.0, 0.030, np.abs(T.ruido3(q, 0.0080, 623, 2) - 0.5))) * sd(0.45, 0.6, T.ruido3(pos, 0.03, 624, 2))
         fio = np.exp(-(g["viva"][s] / 0.002) ** 1.3)
-        k = 0.45 + 0.75 * v1 + 0.45 * (v2 - 0.5) - 0.7 * ra + 0.55 * fio
+        k = 0.55 + 0.80 * (v1 - 0.3) + 0.45 * (v2 - 0.5) - 0.7 * ra + 0.55 * fio
         cor[s] = _hex(pal, p["cor"])[None] * (np.clip(k, 0.06, 2) * (0.25 + 0.75 * g["ao"][s] ** 1.2))[:, None]
         r["rug"][s], r["h"][s] = 0.82, 0.25 * v1 - 0.4 * ra
     r["cor"] = cor
@@ -630,7 +641,7 @@ def madeira(g, p, pal):
         z = MAT._caj(c)["p"][:, 2]
         q = T.ruido3(c["pos"], 0.022, 625, 3)
         mol = (K == 40) * sd(p["terra"][0], p["terra"][1], z + 90 * (q - 0.5))
-        bar = mol * sd(0.50, 0.62, 0.5 * q + 0.5 * T.ruido3(c["pos"], 0.0060, 626, 3) + 0.10 * mol)
+        bar = mol * sd(0.56, 0.66, 0.5 * q + 0.5 * T.ruido3(c["pos"], 0.0060, 626, 3) + 0.10 * mol)
         cor = _mix(cor * (1 - 0.55 * mol)[:, None], L("#3A2A1B")[None] * (0.4 + 1.0 * T.ruido3(c["pos"], 0.0022, 627, 2))[:, None], 0.92 * bar)
         r["cor"], r["rug"], r["h"] = cor, r["rug"] * (1 - 0.45 * mol) + 0.42 * bar, r["h"] + 0.5 * bar
     if p.get("talho_aceso"):                                             # nível 5: a luz dele no fundo dos talhos
@@ -706,6 +717,7 @@ def gravado(g, p, pal):
     """Chapa escurecida com a trepadeira dourada em relevo: ouro claro no alto da folha, escuro na margem e na nervura, gasto em manchas."""
     from scipy import ndimage as ndi
     r = metal_nobre(g, p, pal)
+    r["cor"] = r["cor"] * np.array([1.0, 0.90, 0.72], np.float32)       # o aço oxidado puxa para o preto quente: azulado, parecia esmalte
     pos, (D, NV, px) = g["pos"], _vide()
     esc = g["vide_esc"]
     ij = [np.mod(g["vu"] / esc, D.shape[0] * px) / px - 0.5, np.mod(g["vv"] / esc, D.shape[1] * px) / px - 0.5]
@@ -716,9 +728,9 @@ def gravado(g, p, pal):
     den = (1 - sd(-0.30, 0.30, d)) * g["tem_vide"]
     alto = sd(0.0, -1.5, d)
     gasto = den * sd(0.62, 0.80, 0.6 * m1 + 0.4 * m2 + 0.10 * alto)          # onde a mão passa, o ouro some e fica o aço
-    ouro = den * (1 - 0.75 * gasto)
-    k = 0.42 + 0.50 * alto + 0.22 * (m2 - 0.5) - 0.42 * nv
-    c = _hex(pal, "ouro")[None] * np.clip(k, 0.08, 1)[:, None]
+    ouro = den * (1 - 0.60 * gasto)
+    k = 0.62 + 0.52 * alto + 0.18 * (m2 - 0.5) - 0.42 * nv
+    c = _hex(pal, "ouro")[None] * np.clip(k, 0.08, 1.05)[:, None]
     c = _mix(c, L("#F6D088")[None] * np.ones((len(k), 1), np.float32), 0.55 * sd(0.55, 1.0, alto) * m1)
     c = c * (0.30 + 0.70 * g["ao"] ** 1.2)[:, None]
     margem = np.exp(-((d - 0.55) / 0.55) ** 2) * g["tem_vide"] * (1 - den)
@@ -736,12 +748,12 @@ def corda(g, p, pal):
     de = 0.80 * e + 0.60 * v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-5)
     f1, f2 = _estica(_fio(pos, de, 0.0026, 661, 1, 0.010, 7)), _estica(_fio(pos, de, 0.0011, 662, 1, 0.008, 7))
     m1, m2 = T.ruido3(pos, 0.022, 663, 3), T.ruido3(pos, 0.0018, 664, 2)
-    vao = np.clip(1 - sd(0.12, 0.42, f1) + 0.9 * sd(0.88, 0.40, g["ao"]) + 0.7 * g["cav"], 0, 1)
+    vao = np.clip(1 - sd(0.12, 0.42, f1) + 0.6 * sd(0.45, 0.05, g["ao"]), 0, 1)
     k = 0.52 + 0.34 * f1 + 0.30 * (f2 - 0.5) + 0.35 * (m1 - 0.5)
     c = _hex(pal, p["cor"])[None] * k[:, None]
     c = _mix(c, L(p["beira"])[None] * np.ones((len(k), 1), np.float32), 0.55 * sd(0.55, 0.9, f1) * (0.3 + 0.8 * m2) * (1 - vao))
     c = _mix(c, L(p["sujo"])[None] * np.ones((len(k), 1), np.float32), 0.85 * vao)
-    return dict(cor=(c * (0.25 + 0.75 * g["ao"] ** 1.2)[:, None]).astype(np.float32), rug=np.full(len(k), 0.93, np.float32), met=np.zeros(len(k), np.float32),
+    return dict(cor=(c * (0.55 + 0.45 * g["ao"])[:, None]).astype(np.float32), rug=np.full(len(k), 0.93, np.float32), met=np.zeros(len(k), np.float32),
                 h=0.45 * f1 + 0.10 * f2)
 
 
@@ -753,12 +765,12 @@ def cera(g, p, pal):
     fino = np.clip(0.8 * np.exp(-(g["viva"] / 0.0045) ** 1.2) + 0.7 * g["quina"], 0, 1)
     baixo = np.clip(-g["nrm"][:, 2], 0, 1)
     cav = np.clip(0.8 * g["cav"] + 1.0 * sd(0.84, 0.30, g["ao"]) + 0.55 * np.exp(-(g["junta"] / 0.0022) ** 1.4), 0, 1)
-    k = 0.66 + 0.22 * m1 + 0.16 * (esc - 0.5)
+    k = 0.54 + 0.24 * m1 + 0.24 * (esc - 0.5)
     c = _hex(pal, p["cor"])[None] * k[:, None]
-    c = _mix(c, L(p["dentro"])[None] * (0.7 + 0.4 * m1)[:, None], 0.42 * (1 - g["ao"]) + 0.30 * baixo + 0.25 * cav)        # luz que volta por dentro: quente
-    c = _mix(c, L(p["beira"])[None] * np.ones((len(k), 1), np.float32), 0.70 * fino * (1 - 0.6 * cav))
+    c = _mix(c, L(p["dentro"])[None] * (0.7 + 0.4 * m1)[:, None], 0.50 * (1 - g["ao"]) + 0.34 * baixo + 0.25 * cav + 0.22 * sd(0.55, 0.85, m2))        # luz que volta por dentro: quente
+    c = _mix(c, L(p["beira"])[None] * np.ones((len(k), 1), np.float32), 0.52 * fino * (1 - 0.6 * cav))
     c = _mix(c, L(p["sujo"])[None] * np.ones((len(k), 1), np.float32), 0.72 * cav * (0.5 + m2 * 0.7))
-    ful = np.clip(1.25 * np.exp(-(g["pavio"] / 0.0085) ** 1.3) + 0.5 * np.exp(-g["pavio"] / 0.022) * sd(0.45, 0.7, 0.5 * esc + 0.5 * m2), 0, 1) * (0.6 + 0.6 * m3)
+    ful = np.clip(1.3 * np.exp(-(g["pavio"] / 0.0120) ** 1.5) + 0.7 * np.exp(-g["pavio"] / 0.024) * sd(0.45, 0.7, 0.5 * esc + 0.5 * m2), 0, 1) * (0.6 + 0.6 * m3)
     c = _mix(c, L("#17130F")[None] * np.ones((len(k), 1), np.float32), np.clip(0.92 * ful, 0, 0.95))
     c = c * (0.45 + 0.55 * g["ao"])[:, None]
     return dict(cor=c, rug=np.clip(0.36 + 0.22 * m2 + 0.25 * cav + 0.35 * ful, 0.25, 0.95), met=np.zeros(len(k), np.float32), h=0.12 * esc + 0.06 * m2)
@@ -775,9 +787,9 @@ def ferro_batido(g, p, pal):
     r["cor"] = _mix(r["cor"], _hex(pal, p["cor"])[None] * np.array([0.42, 0.46, 0.54], np.float32)[None] * (0.7 + 0.6 * m3)[:, None] * g["ao"][:, None], 0.62 * casca)
     r["cor"] = _mix(r["cor"], L(p["beira"])[None] * np.ones((len(x), 1), np.float32), 0.22 * labio)
     r["rug"], r["h"] = r["rug"] + 0.20 * casca, r["h"] + 0.16 * casca
-    perto = np.exp(-(g["junta"] / 0.0038) ** 1.5)
-    fer = np.clip(1.1 * g["cav"] + 1.1 * sd(0.80, 0.35, g["ao"]) + 0.95 * perto, 0, 1) * sd(0.30, 0.62, 0.55 * m2 + 0.45 * m3 + 0.10 * perto)
-    cf = MAT._rampa(m3 + 0.4 * (m2 - 0.5), (0.15, "#2E160C"), (0.50, "#6E3718"), (0.85, "#9A5524"))
+    perto = np.exp(-(g["junta"] / 0.0026) ** 1.5)
+    fer = np.clip(0.55 * g["cav"] + 0.55 * sd(0.45, 0.10, g["ao"]) + 1.0 * perto, 0, 1) * sd(0.36, 0.62, 0.55 * m2 + 0.45 * m3 + 0.12 * perto)
+    cf = MAT._rampa(m3 + 0.4 * (m2 - 0.5), (0.15, "#24130B"), (0.52, "#5A3018"), (0.88, "#8C4E24"))
     r["cor"] = _mix(r["cor"], cf * (0.35 + 0.65 * g["ao"])[:, None], p["ferrugem"] * fer)
     r["rug"] = np.clip(r["rug"] * (1 - fer) + 0.92 * fer, 0.2, 0.96)
     r["met"], r["h"] = r["met"] * (1 - 0.95 * p["ferrugem"] * fer), r["h"] + 0.10 * fer * m3
@@ -983,7 +995,7 @@ NIVEIS = {
             "aco": (metal_nobre, dict(cor="aco", patina="#20252D", beira="#F6F9FC", rug=0.20, claro=0.64, escova=0.26, fundo_escova=0.04, mossa=0.30, mancha=0.14, penas=True, tinta="#0B0D14")),
             "latao": (metal_nobre, dict(cor="latao", patina="#33230E", beira="#F3D596", rug=0.30, claro=0.62, escova=0.08, mossa=0.4, mancha=0.40)),
             "sulco": (metal_nobre, dict(cor="sulco", patina="#0B0D14", beira="#5A6370", rug=0.5, claro=0.4, escova=0.0, mossa=0.0, mancha=0.8)),
-            "couro_escuro": (couro, dict(cor="couro_escuro", uso="#6A4A34", beira="#8A6748", sujo="#0F0906", rug=0.62, corte=2.2)),
+            "couro_escuro": (couro, dict(cor="couro_escuro", uso="#6A4A34", beira="#7E5C40", sujo="#0F0906", rug=0.62, corte=2.0, claro=0.85, gasto=0.32)),
             "osso_polido": (osso_claro, dict(cor="osso_polido", claro=0.76, amarelo="#B4935C", encardido=0.50, beira="#F6EEDB", sujo="#33240F", rug=0.44, poro=0.6, fenda=0.9)),
             "madeira": (madeira, dict(cor="madeira", clareia=1.0, tinge=0.45)),
             "luz_dele": (luz_limpa, dict(luz="luz_dele", nucleo="#D9FFF4", branco=0.85)),
@@ -994,7 +1006,7 @@ NIVEIS = {
     4: dict(
         superficie={
             "aco_escurecido": (gravado, dict(cor="aco_escurecido", patina="#0B0C0F", beira="#7C8592", rug=0.34, claro=0.62, escova=0.10, mossa=0.4, mancha=0.40)),
-            "ouro": (metal_nobre, dict(cor="ouro", patina="#2E1D0A", beira="#F9DCA0", rug=0.28, claro=0.66, escova=0.06, mossa=0.5, mancha=0.45)),
+            "ouro": (metal_nobre, dict(cor="ouro", patina="#2E1D0A", beira="#FBE3AC", rug=0.32, claro=0.88, escova=0.06, mossa=0.5, mancha=0.22)),
             "fundo_janela": (fosco, dict(cor="fundo_janela")),
             "osso_limpo": (osso_claro, dict(cor="osso_limpo", claro=0.74, amarelo="#A07F4C", encardido=0.55, beira="#EFE5C6", sujo="#2C1F10", rug=0.62, poro=1.0, fenda=1.0)),
             "pergaminho": (osso_claro, dict(cor="pergaminho", claro=0.72, amarelo="#94774A", encardido=0.6, beira="#E0D5B4", sujo="#3A2B18", rug=0.82, poro=0.0, fenda=0.6)),
@@ -1006,10 +1018,10 @@ NIVEIS = {
     ),
     1: dict(
         superficie={
-            "couro_gasto": (couro, dict(cor="couro_gasto", uso="#A67C50", beira="#C9A377", sujo="#1E120A", rug=0.76, corte=4.2)),
+            "couro_gasto": (couro, dict(cor="couro_gasto", uso="#87592F", beira="#B0875A", sujo="#1C1009", rug=0.78, corte=2.6, claro=0.60, gasto=0.26)),
             "bronze": (metal_nobre, dict(cor="bronze", patina="#2F3427", beira="#C09A5E", rug=0.56, claro=0.60, escova=0.06, mossa=1.2, mancha=0.75)),
             "corda": (corda, dict(cor="corda", beira="#C9B98F", sujo="#2A2114")),
-            "osso_cru": (osso_claro, dict(cor="osso_cru", claro=0.66, amarelo="#7D6238", encardido=0.75, beira="#D8CBA6", sujo="#2B1E10", rug=0.82, poro=1.5, fenda=1.3)),
+            "osso_cru": (osso_claro, dict(cor="osso_cru", claro=0.66, amarelo="#7D6238", encardido=0.75, beira="#D8CBA6", sujo="#2B1E10", rug=0.82, poro=0.7, fenda=1.0)),
             "madeira": (madeira, dict(cor="madeira", clareia=1.25, tinge=0.6, terra=(1975, 2060))),
         },
         derrama=None, teto="#FFFFFF", especular=0.30,
@@ -1018,7 +1030,7 @@ NIVEIS = {
         superficie={
             "ferro": (ferro_batido, dict(cor="ferro", beira="#AEB6BF", sujo="#0F0E0E", rug=0.44, martelo=0.016, fundo=0.75, azul=0.12, ferrugem=0.85)),
             "rebite": (metal_nobre, dict(cor="rebite", patina="#2A1A10", beira="#D3D8DD", rug=0.38, claro=0.62, escova=0.0, mossa=1.0, mancha=0.45)),
-            "couro_marrom": (couro, dict(cor="couro_marrom", uso="#80583A", beira="#A47850", sujo="#140C07", rug=0.62, corte=2.4)),
+            "couro_marrom": (couro, dict(cor="couro_marrom", uso="#80583A", beira="#94683F", sujo="#140C07", rug=0.62, corte=2.0, claro=0.72, gasto=0.25)),
             "cera": (cera, dict(cor="cera", dentro="#C98E48", beira="#FBF3DA", sujo="#6E5630")),
             "pavio": (fosco, dict(cor="pavio")),
             "osso": (osso_claro, dict(cor="osso", claro=0.70, amarelo="#8C6E42", encardido=0.65, beira="#E6DBBC", sujo="#2A1C0F", rug=0.72, poro=1.2, fenda=1.1)),
