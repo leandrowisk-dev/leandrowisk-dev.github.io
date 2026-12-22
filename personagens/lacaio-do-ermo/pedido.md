@@ -46,3 +46,4 @@
 - 2026-12-22 — Roteirista: roçador sem nome da estrada do mosteiro; seis âncoras visuais. Diretor aprovou o roteiro.
 - 2026-12-22 — Designer: design, medidas e orçamento de triângulos. Diretor aprovou e decidiu os pontos em aberto.
 - 2026-12-22 — Props: roçadoura (814 triângulos na cheia, 270 na leve). Diretor aprovou e mandou clarear a lâmina.
+- 2026-12-22 — Modelador, rodada 1: esqueleto, capa, linho, rig e as duas versões (11 632 e 3 846 triângulos). Diretor pediu correções no fêmur, cotovelo, coluna, gola e mão esquerda.

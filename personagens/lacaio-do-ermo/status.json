@@ -25,10 +25,16 @@
       "fim": "2026-12-22T20:49:01+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-22T20:33:17+00:00",
+      "inicio": "2026-12-22T21:35:10+00:00",
+      "estado": "correcao",
+      "nota": "Segunda rodada: fêmur, cotovelo, coluna, gola e mão esquerda"
+    },
+    "materiais": {
+      "inicio": "2026-12-22T21:54:52+00:00",
       "estado": "em_andamento",
-      "nota": "Esqueleto, osso por osso"
+      "nota": "Osso, junco, linho, ferro e madeira"
     }
   },
-  "atualizado": "2026-12-22T20:49:01+00:00"
+  "atualizado": "2026-12-22T21:54:52+00:00",
+  "rodada": 2
 }
