@@ -1931,7 +1931,7 @@ def rosario(m, baixo=Vector((0, 0, -1)), comprimento=0.28, raio=None):
 # ela girava com o punho e entrava na barriga no idle.
 ALMA_CHAMADA = {"frente": 0.17, "acima": 0.19}      # m, do alto do fio até a base da chama
 ALMAS = {   # nome: (altura, seed, eixo, rastro, línguas)
-    "alma_chamada": (0.14, 1, (0, 0, 1), 0.08, 2),
+    "alma_chamada": (0.095, 1, (0, 0, 1), 0.08, 2),
     "alma_ombro": (0.09, 2, (0.25, 0.1, 1), 0.06, 2),
     "alma_chao": (0.10, 4, (0, 0, 1), 0.06, 2),
 }

@@ -7,28 +7,35 @@ Nenhuma textura tem logo, texto ou produto de marca.
 
 | Textura (asset) | Fonte | Link | Licença | Data | Material (onde foi usada) |
 |---|---|---|---|---|---|
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__barra`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__gasto`: cotovelos (lã lustrosa e achatada pelo uso) |
-| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `tinta_preta`: forro do capuz e estola (lã tingida de preto, fosca) |
-| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `cinza_mortalha__la`: mozeta (lã feltrada) |
-| Hessian 230 (`hessian_230`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/hessian_230 | CC0 1.0 | 2026-12-21 | `cinza_mortalha`: panos dos pés (linho de mortalha, trama aberta, encardido) |
-| `corda` procedural (corda_5c5a5cd5fe) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `cinza_mortalha__corda`: cinto e cordão do crânio (cânhamo) |
-| `pelo` procedural (pelo_a13a4c1c2a) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `cinza_mortalha__pelo`: barba por fazer |
-| Fabric Leather 02 (`fabric_leather_02`), de Rob Tuytel | Poly Haven | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | 2026-12-21 | `tinta_preta__couro`: capa do livro, amarras do cajado, tira do tinteiro (couro gasto e riscado) |
-| Flamed Black Veneer (`flamed_black_veneer`), de Jenelle van Heerden | Poly Haven | https://polyhaven.com/a/flamed_black_veneer | CC0 1.0 | 2026-12-21 | `tinta_preta__madeira`: haste do cajado (freixo escurecido a fogo; veio ao longo da haste, rachas) |
+| `pano pintado` procedural (osso__tunica) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__tunica`: saia e manga pendente em CARVÃO: sarja espinha-de-peixe, nesgas, faixa cinza-osso com pesponto |
+| `pano pintado` procedural (habito) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `habito`: tronco, manga direita e meias (sarja carvão) |
+| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__avesso`: lado de dentro da saia e da manga (x 0,45 e AO) |
+| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `osso__escapulario`: escapulário PRETO: faixa dupla cinza-osso e rodapé de 41 traços em lápides |
+| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `tinta_preta`: forro do capuz (quase preto) e avesso do escapulário |
+| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `osso__la`: capuz, cauda e mozeta em CINZA-OSSO: tafetá de lã, debrum preto com pesponto claro |
+| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `cinza_mortalha__avesso`: lado de dentro da mozeta (x 0,42 e AO) |
+| `corda pintada` procedural (cinza_mortalha__corda) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `cinza_mortalha__corda`: cinto e cordão do crânio (cânhamo, fundo escuro entre as pernas) |
+| Flamed Black Veneer (`flamed_black_veneer`), de Jenelle van Heerden | Poly Haven | https://polyhaven.com/a/flamed_black_veneer | CC0 1.0 | 2026-12-21 | `cinza_mortalha__madeira`: haste do cajado: freixo escurecido a fogo, veio, sulcos e quina gasta |
+| Fabric Leather 02 (`fabric_leather_02`), de Rob Tuytel | Poly Haven | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | 2026-12-21 | `cinza_mortalha__couro`: capa do livro, amarras, tiras (couro escuro, quina gasta) |
+| `ferro pintado` procedural (ferro) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `ferro`: campainha, corrente, cantoneiras, fecho, tiras, cravos, argolas, ponteira, arame, aro (ferro forjado: pátina escura metálica nos vales, metal claro e polido nas quinas) |
+| `osso pintado` procedural (osso) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso`: crânio do abade, rosário e ossos do escapulário (cavidade, fendas, crista polida) |
+| `osso pintado` procedural (osso__velho) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__velho`: crânio do peregrino no cinto (mais escuro) |
+| `pele pintada` procedural (pele) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `pele`: rosto na sombra do capuz, pescoço, mão esquerda |
+| `pelo pintado` procedural (cinza_mortalha__pelo) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `cinza_mortalha__pelo`: barba por fazer, na sombra do capuz |
+| `pele pintada` procedural (necrose) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `necrose`: mão e antebraço direitos |
+| `olho pintado` procedural (olhos) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `olhos`: íris acesa, branco escuro |
+| `brilho` procedural (espectral) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `espectral`: veias, órbitas, runa, tinteiro |
+| `chama pintada` procedural (espectral__alma) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `espectral__alma`: almas: núcleo claro, pontas transparentes |
+| `ferro negro pintado` procedural (ferro__negro) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `ferro__negro`: ferragem da armadura: ferro enegrecido a óleo, sulco escuro, quina clara |
+| `osso pintado` procedural (osso__placa) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__placa`: placas de osso das ombreiras e da braçadeira |
+| Fabric Leather 02 (`fabric_leather_02`), de Rob Tuytel | Poly Haven | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | 2026-12-21 | `osso__correia`: cinto, correias e braçadeira em COURO castanho: sulcos, pesponto de linho, borda gasta |
+| Fabric Leather 02 (`fabric_leather_02`), de Rob Tuytel | Poly Haven | https://polyhaven.com/a/fabric_leather_02 | CC0 1.0 | 2026-12-21 | `couro`: cordão da braçadeira e couro sem desenho próprio |
+| Hessian 230 (`hessian_230`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/hessian_230 | CC0 1.0 | 2026-12-21 | `cinza_mortalha`: panos dos pés e faixa do braço (linho limpo, trama aberta) |
 | `chifre` procedural (chifre_f981dfdbd3) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `tinta_preta__chifre`: tinteiro (chifre polido, estrias) |
 | `pele` procedural (pele_50de228522) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `tinta_preta__pele`: pontas dos dedos (tinta seca, fosca) |
-| `osso` procedural (osso_bf76aeac77) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso`: crânio do abade, ossos da estola, rosário (relíquias alisadas) |
-| `osso` procedural (osso_eefbf35183) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__velho`: crânio do peregrino no cinto (baço, terra nas suturas) |
 | `pergaminho` procedural (pergaminho_13d6cb56cb) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__pergaminho`: folhas do livro |
 | `pena` procedural (pena_a1426eb9a7) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__pena`: pena de ganso |
-| `pele` procedural (pele_50de228522) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `pele`: corpo: rosto, pescoço, mão esquerda (poros e sulcos) |
-| `pele_morta` procedural (pele_morta_9dd89a279f) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `necrose`: mão e antebraço direitos (pele morta, lisa) |
 | `seda` procedural (seda_2085512e48) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `vermelho_rubrica`: fita do livro (seda) |
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__avesso`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
-| Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `cinza_mortalha__avesso`: mozeta (lã feltrada) |
-| `ferro_gasto` procedural (ferro_unico) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `ferro`: campainha, corrente, cantoneiras, fecho, tiras, cravos, argolas, ponteira, arame, aro (carepa de forja e ferrugem; metal exposto nas arestas, cravos, contato dos elos, lábio do sino, badalo e ponta da ponteira) |
 
 Licença das bibliotecas: as APIs do Poly Haven e do ambientCG não trazem campo de licença
 por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas

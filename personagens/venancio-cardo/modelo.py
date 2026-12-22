@@ -1043,40 +1043,7 @@ for ob in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
 # Materiais e texturas (setor Materiais, materiais.py): logo antes das saídas
 # ==========================================================================
 import materiais as MAT
-# Avessos do pano (design v2): a mesma textura do direito até o setor Materiais
-# definir a sua (só em memória: materiais.py não muda)
-MAT.TEXTURAS.setdefault("habito__avesso", MAT.TEXTURAS["habito"])
-MAT.TEXTURAS.setdefault("cinza_mortalha__avesso", MAT.TEXTURAS.get("cinza_mortalha__la", MAT.TEXTURAS.get("cinza_mortalha")))
-# design v2: barra LIMPA. A textura antiga da barra (lama e vincos no relevo) lia como
-# amassado e deixava um retângulo na frente; enquanto o materiais.py ainda a tiver, a
-# barra usa a lã do hábito (só em memória).
-_tb = MAT.TEXTURAS.get("habito__barra")
-if _tb and "lama" in json.dumps(_tb, default=str):
-    MAT.TEXTURAS["habito__barra"] = MAT.TEXTURAS["habito"]
-_PECAS_PANO = ("habito_saia", "manga_esquerda", "mozeta", "capuz", "capuz_forro",
-               "escapulario_frente", "escapulario_costas")
-
-
-def _uv_pano(ob):
-    """UV0 do pano simulado (pano_m, em METROS: s·perímetro, t·comprimento)."""
-    ids = {n: int(i) for i, n in json.loads(ob["pecas"]).items()}
-    alvo = {ids[n] for n in _PECAS_PANO if n in ids}
-    at = ob.data.attributes["peca"].data
-    uv = ob.data.uv_layers.active.data
-    out = {}
-    for p in ob.data.polygons:
-        if at[p.vertices[0]].value in alvo:
-            for li in p.loop_indices:
-                out[li] = tuple(uv[li].uv)
-    return out
-
-
-_UV_PANO = _uv_pano(roupa)
 MAT.aplicar_materiais(AQUI)
-_uvl = roupa.data.uv_layers.active.data
-for _li, _uv in _UV_PANO.items():         # o uv_mundo do materiais.py não serve para pano caído
-    _uvl[_li].uv = _uv
-print("[venancio] UV em metros do pano simulado restaurado em", len(_UV_PANO), "cantos")
 
 # ==========================================================================
 # Saídas (GLB + FBX + renders)

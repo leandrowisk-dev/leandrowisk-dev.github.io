@@ -31,6 +31,7 @@ import hashlib
 import json
 import math
 import pathlib
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -1193,7 +1194,7 @@ def campos_por_texel(mat, n=1024):
     Rasteriza as faces de `mat` (UV 0–1, atlas único) em n × n texels. Devolve:
       mask (n, n) bool; e, para os N texels cobertos (na ordem de mask.nonzero()):
       pos (N, 3) e nrm (N, 3) no mundo (pose de descanso), obj (N,) índice em `objs`,
-      face (N,) polígono, bar (N, 3) baricêntricas, tri (N, 3) vértices do triângulo.
+      face (N,) polígono, bar (N, 3) baricêntricas, tri (N, 3) vértices e loops (N, 3) cantos do triângulo.
     """
     objs = _objs_do_material(mat)
     face_img = np.full((n, n), -1, np.int64)
@@ -1202,6 +1203,7 @@ def campos_por_texel(mat, n=1024):
     nrm_img = np.zeros((n, n, 3), np.float32)
     bar_img = np.zeros((n, n, 3), np.float32)
     tri_img = np.zeros((n, n, 3), np.int64)
+    lup_img = np.zeros((n, n, 3), np.int64)
     for k, ob in enumerate(objs):
         me = ob.data
         me.calc_loop_triangles()
@@ -1257,9 +1259,11 @@ def campos_por_texel(mat, n=1024):
             obj_img[ry, rx] = k
             bar_img[ry, rx] = b
             tri_img[ry, rx] = vs
+            lup_img[ry, rx] = L
     mask = face_img >= 0
     return {"mask": mask, "objs": objs, "n": n, "pos": pos_img[mask], "nrm": nrm_img[mask],
-            "obj": obj_img[mask], "face": face_img[mask], "bar": bar_img[mask], "tri": tri_img[mask]}
+            "obj": obj_img[mask], "face": face_img[mask], "bar": bar_img[mask], "tri": tri_img[mask],
+            "loops": lup_img[mask]}
 
 
 def dilatar(img, mask, passos=8):
@@ -1464,7 +1468,7 @@ def aplicar_unico(material, gerador, n=1024, margem_px=4, tipo="unico", uso="", 
     hn = (h_i - h_i[mask].min()) / max(float(np.ptp(h_i[mask])), 1e-9)
     cav = np.clip((borrar(hn, 2) - hn) * 4, 0, 1)
     ao_i = 1.0 - ao * cav
-    pasta = GERADO / "unico"
+    pasta = pasta_unica()
     cam = {"cor": pasta / f"{mat.name}_unico_cor.jpg", "orm": pasta / f"{mat.name}_unico_orm.jpg",
            "nrm": pasta / f"{mat.name}_unico_nrm.jpg"}
     _gravar_cor_nrm(cam, cor_i, nrm, "jpg")
@@ -1497,11 +1501,13 @@ def aplicar_unico(material, gerador, n=1024, margem_px=4, tipo="unico", uso="", 
 
 def _assar_cor(mat, pasta):
     info = json.loads(mat["textura"])
-    det = linear(_ler(info["mapas"]["cor"], "L"))
+    det = linear(_ler(info["mapas"]["cor"], "RGB"))        # cinza (ladrilho) ou RGB (peça pintada)
     pal = np.asarray(mat["paleta_lin"][:3], np.float32)
-    rgb = srgb(det[..., None] * pal[None, None, :])
+    rgb = srgb(det * pal[None, None, :])
     cam_c = pasta / f"{mat.name}_fbx_cor.jpg"
     _salvar(cam_c, (rgb * 255 + 0.5).astype(np.uint8), "RGB", "jpg")
+    if "orm" not in info["mapas"]:                         # pano fosco: rugosidade constante
+        return cam_c, None, None
     orm = _ler(info["mapas"]["orm"])
     cam_r = pasta / f"{mat.name}_fbx_rug.jpg"
     _salvar(cam_r, (orm[..., 1] * 255 + 0.5).astype(np.uint8), "L", "jpg")
@@ -1525,7 +1531,7 @@ def assar_fbx(pasta=None):
     para `restaurar_fbx`.
     """
     bpy = _bpy()
-    pasta = pathlib.Path(pasta or (GERADO / "fbx"))
+    pasta = pathlib.Path(pasta or pasta_unica("fbx"))
     estado = []
     for mat in bpy.data.materials:
         if not mat.get("textura") or not mat.users:
@@ -1593,3 +1599,455 @@ def tabela_licencas(titulo):
                "por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas",
                "bibliotecas publicam todo o acervo em CC0 1.0.", ""]
     return "\n".join(linhas)
+
+
+# ==========================================================================
+# 7. Peças PINTADAS: cor final em RGB num atlas único por material, com o desenho
+#    em metros do pano, a sombra das pregas, AO por raio e a quina gasta na COR.
+#    (guias/tecnicas-referencia.md, seções 0 e 0b). O pintor pensa na cor FINAL
+#    (linear); aqui ela é dividida pelo fator (a cor da paleta), que é o teto.
+# ==========================================================================
+
+UV_M = "UV_metros"      # 2ª camada de UV: metros por canto (trama, desenho, detail map do motor)
+
+
+def lin_hex(h):
+    h = h.lstrip("#")
+    return linear(np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)).astype(np.float32)
+
+
+def pasta_unica(nome="unico"):
+    """Uma pasta por cópia do repositório: o cache (estudio/vendor) pode ser compartilhado
+    entre cópias que rodam ao mesmo tempo, e estes arquivos têm nome fixo."""
+    return GERADO / f"{nome}_{hashlib.sha1(str(RAIZ).encode()).hexdigest()[:6]}"
+
+
+def guardar_uv_metros(ob):
+    """Copia o UV ativo (em metros) para a camada UV_M, antes de empacotar o atlas."""
+    me = ob.data
+    ativo = me.uv_layers.active
+    nome_at = ativo.name
+    a = np.zeros(len(me.loops) * 2, np.float32)
+    ativo.data.foreach_get("uv", a)
+    lay = me.uv_layers.get(UV_M) or me.uv_layers.new(name=UV_M, do_init=False)
+    lay.data.foreach_set("uv", a)
+    me.uv_layers.active = me.uv_layers[nome_at]
+    me.uv_layers[nome_at].active_render = True
+
+
+def attr_np(ob, nome):
+    """Atributo como numpy (1 ou 2 colunas) ou None."""
+    at = ob.data.attributes.get(nome)
+    if at is None:
+        return None
+    k = 2 if at.data_type == "FLOAT2" else 1
+    a = np.zeros(len(at.data) * k, np.int32 if at.data_type == "INT" else np.float32)
+    at.data.foreach_get("vector" if k == 2 else "value", a)
+    return a.reshape(-1, 2) if k == 2 else a
+
+
+def no_texel(campos, valores, padrao=0.0):
+    """Interpola nos texels um campo por vértice: `valores` = {nome do objeto: (nv,) ou (nv, k)}."""
+    k = next((v.shape[1:] for v in valores.values() if v is not None), ())
+    out = np.full((len(campos["pos"]),) + k, padrao, np.float32)
+    for i, ob in enumerate(campos["objs"]):
+        v = valores.get(ob.name)
+        if v is None:
+            continue
+        s = campos["obj"] == i
+        b = campos["bar"][s]
+        out[s] = np.einsum("ij,ij...->i...", b, v[campos["tri"][s]].astype(np.float32))
+    return out
+
+
+def _arestas_np(ob):
+    e = np.zeros(len(ob.data.edges) * 2, np.int64)
+    ob.data.edges.foreach_get("vertices", e)
+    return e.reshape(-1, 2)
+
+
+def relevo_vertice(ob, voltas=1, fator=0.5):
+    """
+    Quanto cada vértice fica à frente (+) ou atrás (−) da superfície alisada `voltas`
+    vezes, em metros, pela normal. 1 volta = quina e fresta; 10–14 voltas = crista e
+    vale de prega. Os vértices repetidos no mesmo lugar (costura) contam como um só.
+    """
+    me = ob.data
+    nv = len(me.vertices)
+    co = np.zeros(nv * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    nr = np.zeros(nv * 3, np.float32)
+    me.vertices.foreach_get("normal", nr)
+    nr = nr.reshape(-1, 3)
+    e = _arestas_np(ob)
+    gr = np.bincount(e.ravel(), minlength=nv).astype(np.float32)
+    x = co.astype(np.float64).copy()
+    for _ in range(voltas):
+        s = np.stack([np.bincount(e[:, 0], x[e[:, 1], c], nv) + np.bincount(e[:, 1], x[e[:, 0], c], nv)
+                      for c in range(3)], -1)
+        x = np.where(gr[:, None] > 0, x * (1 - fator) + fator * s / np.maximum(gr, 1)[:, None], x)
+    comp = np.linalg.norm(co[e[:, 0]] - co[e[:, 1]], axis=1)
+    media = (np.bincount(e[:, 0], comp, nv) + np.bincount(e[:, 1], comp, nv)) / np.maximum(gr, 1)
+    return np.einsum("ij,ij->i", co - x, nr).astype(np.float32), media.astype(np.float32)
+
+
+def ladrilho(tipo, escala_m, n=1024, biblioteca=None, forca=4.0, **p):
+    """Um mapa repetível para MISTURAR na pintura: {det: cinza de média 0 e desvio 1, escala, info}."""
+    cam, info = None, None
+    if biblioteca:
+        opc = dict(biblioteca[2]) if len(biblioteca) > 2 else {}
+        esc = opc.pop("escala_m", escala_m)
+        r = da_biblioteca(biblioteca[0], biblioteca[1], n=n, **opc)
+        if r is not None:
+            (cam, info), escala_m = r, esc
+    if cam is None:
+        cam = gerar(tipo, n=n, forca=forca, **p)
+    return {"det": linear(_ler(cam["cor"], "L")), "escala": escala_m, "info": info, "tipo": tipo, "n": n}
+
+
+def amostrar(lad, uv_m, texel_m):
+    """Amostra o ladrilho (bilinear, repetido) no UV em metros, já reduzido à densidade do
+    atlas (sem moiré). Devolve média 0 e desvio ~1."""
+    det = lad["det"]
+    n = det.shape[0]
+    alvo = lad["escala"] / max(texel_m, 1e-6)
+    while n > 32 and n > 1.4 * alvo:
+        n //= 2
+    det = redimensionar(det, n)
+    det = (det - det.mean()) / max(float(det.std()), 1e-6)
+    x = (uv_m[:, 0] / lad["escala"]) * n - 0.5
+    y = (1.0 - uv_m[:, 1] / lad["escala"]) * n - 0.5
+    x0, y0 = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+    fx, fy = (x - x0).astype(np.float32), (y - y0).astype(np.float32)
+    g = lambda i, j: det[j % n, i % n]                    # noqa: E731
+    return ((g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy)
+            + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy).astype(np.float32)
+
+
+def trama_fios(u, v, texel_m, fio=0.0018, tipo="tafeta", seed=5, espinha=0.040, amostras=2):
+    """
+    Trama FIO A FIO em metros do pano (u, v), para assar na cor e na normal: cada fio tem o seu tom,
+    que varia ao longo dele (fio irregular de 2–5 cm: é o risco que se lê a 1–2 m). `tipo`: "tafeta"
+    (um por cima, um por baixo) ou "sarja" (diagonal 2/2, em espinha-de-peixe a cada `espinha` m).
+    Superamostra o texel (sem moiré). Devolve tom (média 0, ~±1) e altura (0–1).
+    """
+    rng = np.random.default_rng(seed)
+    tab = rng.random(1 << 14).astype(np.float32)
+    h = lambda a, b: tab[(a * 7919 + b * 104729) & ((1 << 14) - 1)]            # noqa: E731
+
+    def tom(i, ao_longo, k):
+        x = ao_longo / 0.030 + h(i, 11 + k) * 50.0
+        j = np.floor(x).astype(np.int64)
+        f = (x - j).astype(np.float32)
+        f = f * f * (3 - 2 * f)
+        return 0.45 * h(i, 3 + k) + 0.55 * (h(i, j + 1000 * k) * (1 - f) + h(i, j + 1 + 1000 * k) * f)
+    T_, H_ = 0.0, 0.0
+    off = [(a + 0.5) / amostras - 0.5 for a in range(amostras)]
+    for du in off:
+        for dv in off:
+            x, y = (u + du * texel_m) / fio, (v + dv * texel_m) / fio
+            i, j = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+            fx, fy = np.abs(x - i - 0.5) * 2, np.abs(y - j - 0.5) * 2
+            if tipo == "sarja":
+                lado = np.where(np.floor(u / espinha).astype(np.int64) % 2 == 0, 1, -1)
+                cima = (i * lado + j) % 4 < 2
+            else:
+                cima = (i + j) % 2 == 0
+            t = np.where(cima, tom(i, v, 0), tom(j, u, 1)) * 2 - 1
+            perfil = np.where(cima, fx, fy) ** 2
+            T_ = T_ + t + np.where(cima, 0.22, -0.22) - 0.55 * (perfil - 0.33)
+            H_ = H_ + np.where(cima, 1.0, 0.45) * (1 - 0.6 * perfil)
+    n = amostras ** 2
+    T_ = T_ / n
+    return (T_ - T_.mean()).astype(np.float32), (H_ / n).astype(np.float32)
+
+
+def beirada(campos, mat, angulo=35.0, passo=0.0015, maximo=0.05):
+    """
+    Distância (m) de cada texel à beirada viva ou aberta mais perto da peça e a posição AO LONGO dela
+    (m, somada de aresta em aresta), para sulco, rebite e pesponto em peça rígida. Se a peça trouxer
+    `placa_borda` e `placa_s` (float por vértice, em metros), valem no lugar da medida: é o caminho para
+    chapa de quina boleada, que não tem aresta viva.
+    """
+    import bmesh
+    from mathutils import kdtree
+    N = len(campos["pos"])
+    d, s_ = np.full(N, maximo, np.float32), np.zeros(N, np.float32)
+    lim = math.radians(angulo)
+    for k, ob in enumerate(campos["objs"]):
+        st = campos["obj"] == k
+        idx = {i for i, m in enumerate(ob.data.materials) if m and m.name == mat}
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        viz = {}
+        for e in bm.edges:
+            fs = [f for f in e.link_faces if f.material_index in idx]
+            if len(fs) == 1 or (len(fs) == 2 and e.is_convex and e.calc_face_angle(0.0) > lim):
+                a, b = e.verts[0].index, e.verts[1].index
+                viz.setdefault(a, []).append(b)
+                viz.setdefault(b, []).append(a)
+        co = [ob.matrix_world @ v.co for v in bm.verts]
+        bm.free()
+        pts, ss, feito, arco = [], [], set(), {}
+        for ini in sorted(viz, key=lambda v: (len(viz[v]) != 1, v)):       # pontas soltas primeiro
+            if ini in arco:
+                continue
+            arco[ini] = 0.0
+            pilha = [ini]
+            while pilha:
+                a = pilha.pop()
+                for b in viz[a]:
+                    if (min(a, b), max(a, b)) in feito:
+                        continue
+                    feito.add((min(a, b), max(a, b)))
+                    comp = (co[b] - co[a]).length
+                    n = max(1, int(comp / passo))
+                    for j in range(n + 1):
+                        pts.append(co[a].lerp(co[b], j / n))
+                        ss.append(arco[a] + comp * j / n)
+                    if b not in arco:
+                        arco[b] = arco[a] + comp
+                        pilha.append(b)
+        if pts:
+            kd = kdtree.KDTree(len(pts))
+            for i, q in enumerate(pts):
+                kd.insert(q, i)
+            kd.balance()
+            r = [kd.find(q)[1:] for q in campos["pos"][st].tolist()]
+            d[st] = np.minimum(np.array([x[1] for x in r], np.float32), maximo)
+            s_[st] = np.array([ss[x[0]] for x in r], np.float32)
+    for nome, alvo in (("placa_borda", d), ("placa_s", s_)):
+        vals = {ob.name: attr_np(ob, nome) for ob in campos["objs"]}
+        if any(v is not None for v in vals.values()):
+            t = no_texel(campos, vals)
+            for k, ob in enumerate(campos["objs"]):
+                st = campos["obj"] == k
+                if vals[ob.name] is not None and np.ptp(t[st]) > 1e-5:
+                    alvo[st] = t[st]
+    return d, s_
+
+
+def assar_ao(ns, distancia=0.20, amostras=48, ocultar=()):
+    """
+    AO por raio (Cycles, CPU) na pose de descanso, no atlas de cada material:
+    `ns` = {nome do material: lado do mapa}. Os outros materiais recebem uma imagem de
+    descarte. `ocultar` = objetos que não fazem sombra (chamas). Devolve {nome: (n, n)}.
+    """
+    bpy = _bpy()
+    cena = bpy.context.scene
+    antes = (cena.render.engine, cena.cycles.samples, cena.world, cena.cycles.device)
+    cena.render.engine = "CYCLES"
+    cena.cycles.device = "CPU"
+    cena.cycles.samples = amostras
+    w = bpy.data.worlds.new("_ao")
+    w.light_settings.distance = distancia
+    cena.world = w
+    imgs, nos = {}, []
+    lixo = bpy.data.images.new("_ao_lixo", 8, 8)
+    objs = [o for o in cena.objects if o.type == "MESH"]
+    alvo = [o for o in objs if any(m and m.name in ns for m in o.data.materials)]
+    for m in {m for o in alvo for m in o.data.materials if m}:
+        if m.name in ns:
+            imgs[m.name] = bpy.data.images.new(f"_ao_{m.name}", ns[m.name], ns[m.name], float_buffer=True, is_data=True)
+        no = m.node_tree.nodes.new("ShaderNodeTexImage")
+        no.image = imgs.get(m.name, lixo)
+        for x in m.node_tree.nodes:
+            x.select = False
+        no.select = True
+        m.node_tree.nodes.active = no
+        nos.append((m, no))
+    escondidos = [(o, o.hide_render) for o in objs]
+    for o in objs:
+        o.hide_render = o.name in ocultar
+    b = cena.render.bake
+    b.margin, b.use_clear, b.use_selected_to_active, b.target = 0, False, False, "IMAGE_TEXTURES"
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in alvo:
+        o.hide_render = False
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.bake(type="AO", margin=0, use_clear=False)
+        o.select_set(False)
+        o.hide_render = o.name in ocultar
+    out = {}
+    for nome, im in imgs.items():
+        a = np.zeros(ns[nome] ** 2 * 4, np.float32)
+        im.pixels.foreach_get(a)
+        out[nome] = a.reshape(ns[nome], ns[nome], 4)[::-1, :, 0].copy()
+        bpy.data.images.remove(im)
+    for m, no in nos:
+        m.node_tree.nodes.remove(no)
+    bpy.data.images.remove(lixo)
+    for o, h in escondidos:
+        o.hide_render = h
+    cena.render.engine, cena.cycles.samples, cena.world, cena.cycles.device = antes
+    bpy.data.worlds.remove(w)
+    return out
+
+
+def _borrar_mascara(a, m, sigma):
+    """Desfoque que não mistura o vazio entre as ilhas."""
+    p = borrar(m.astype(np.float32), sigma)
+    return np.where(m, borrar(a * m, sigma) / np.maximum(p, 1e-3), 0.0)
+
+
+def _novo_no(mat, tipo, x, y, rotulo=""):
+    b = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    n = mat.node_tree.nodes.new(tipo)
+    n.location = (b.location.x + x, b.location.y + y)
+    n["textura_estudio"] = True
+    n.label = rotulo
+    return n
+
+
+def ligar_pintura(mat, cam, rug=None, met=None, forca_normal=1.0):
+    """Nós da peça pintada: imagem RGB × paleta → Base Color; ORM, normal, emissão e alfa só se
+    houver imagem (pano fosco usa rugosidade constante, sem gastar um mapa)."""
+    nt, L = mat.node_tree, mat.node_tree.links
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    paleta = tuple(b.inputs["Base Color"].default_value)
+    mat["paleta_lin"] = list(paleta)
+    mat["metalico"] = float(b.inputs["Metallic"].default_value) if met is None else float(met)
+    ic = _novo_no(mat, "ShaderNodeTexImage", -700, 250, "pintura (sRGB)")
+    ic.image = _imagem(cam["cor"], True)
+    mix = _novo_no(mat, "ShaderNodeMix", -350, 250, "pintura × paleta")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs[0].default_value = 1.0
+    mix.inputs[7].default_value = paleta
+    L.new(ic.outputs["Color"], mix.inputs[6])
+    L.new(mix.outputs[2], b.inputs["Base Color"])
+    if "alfa" in cam:
+        L.new(ic.outputs["Alpha"], b.inputs["Alpha"])
+        mat.surface_render_method = "BLENDED"
+    if "emi" in cam:
+        ie = _novo_no(mat, "ShaderNodeTexImage", -700, -700, "emissão (sRGB)")
+        ie.image = _imagem(cam["emi"], True)
+        L.new(ie.outputs["Color"], b.inputs["Emission Color"])
+    if "orm" in cam:
+        io = _novo_no(mat, "ShaderNodeTexImage", -700, -50, "ORM (R=AO G=rug B=metal)")
+        io.image = _imagem(cam["orm"], False)
+        sep = _novo_no(mat, "ShaderNodeSeparateColor", -350, -50)
+        L.new(io.outputs["Color"], sep.inputs[0])
+        L.new(sep.outputs[1], b.inputs["Roughness"])
+        L.new(sep.outputs[2], b.inputs["Metallic"])
+        g = _novo_no(mat, "ShaderNodeGroup", -100, -350)
+        g.node_tree = _grupo_ao()
+        L.new(sep.outputs[0], g.inputs[0])
+    elif rug is not None:
+        b.inputs["Roughness"].default_value = float(rug)
+    if "nrm" in cam:
+        inn = _novo_no(mat, "ShaderNodeTexImage", -700, -400, "normal (OpenGL +Y)")
+        inn.image = _imagem(cam["nrm"], False)
+        nm = _novo_no(mat, "ShaderNodeNormalMap", -350, -400)
+        nm.inputs["Strength"].default_value = forca_normal
+        L.new(inn.outputs["Color"], nm.inputs["Color"])
+        L.new(nm.outputs["Normal"], b.inputs["Normal"])
+
+
+def pintar_pecas(itens, ao_dist=0.20, ao_amostras=24, ocultar_ao=(), qualidade=90, margem_px=4):
+    """
+    Pinta vários materiais de uma vez. Cada item:
+      mat (nome), n (px da cor), pintor(campos) -> dict, uso, tipo;
+      n_nrm (px da normal, 0 = sem normal), ladrilho (saída de `ladrilho`, opcional).
+    `campos` = campos_por_texel + uvm (UV em metros), ao (AO por raio 0–1), texel_m, lad.
+    O pintor devolve: cor (N, 3) LINEAR FINAL; e, opcionais, rug (número ou (N,)), met (N,),
+    h (mm, relevo), alfa (N,), emi (N, 3) linear.
+    Ordem: empacota todos → assa o AO de todos → pinta um por um.
+    """
+    bpy = _bpy()
+    lados = {it["mat"]: uv_unico(bpy.data.materials[it["mat"]], it["n"], margem_px) for it in itens}
+    t_ao = time.time()
+    aos = assar_ao({it["mat"]: max(it["n"] // 2, 128) for it in itens}, ao_dist, ao_amostras, ocultar_ao)
+    print("[texturas] AO assado em", round(time.time() - t_ao, 1), "s")
+    pasta = pasta_unica()
+    for it in itens:
+        mat, n = bpy.data.materials[it["mat"]], it["n"]
+        t0 = time.time()
+        b = next(x for x in mat.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+        c = campos_por_texel(mat, n)
+        mask = c["mask"]
+        c["texel_m"] = lados[mat.name] / n
+        uvm = np.zeros((len(c["pos"]), 2), np.float32)
+        for i, ob in enumerate(c["objs"]):
+            s = c["obj"] == i
+            a = np.zeros(len(ob.data.loops) * 2, np.float32)
+            ob.data.uv_layers[UV_M].data.foreach_get("uv", a)
+            uvm[s] = np.einsum("ij,ijk->ik", c["bar"][s], a.reshape(-1, 2)[c["loops"][s]])
+        c["uvm"] = uvm
+        ao = aos[mat.name]
+        k = n // ao.shape[0]
+        m2 = mask[: ao.shape[0] * k, : ao.shape[0] * k].reshape(ao.shape[0], k, ao.shape[0], k).all((1, 3))
+        ao = dilatar(_borrar_mascara(ao, m2, 1.2), m2, 4)
+        ao = np.asarray(Image.fromarray(ao, "F").resize((n, n), Image.BILINEAR))
+        c["ao"] = np.clip(ao[mask], 0, 1)
+        c["lad"], c["mat"] = it.get("ladrilho"), mat.name
+        pal = c["pal"] = np.array(b.inputs["Base Color"].default_value[:3], np.float32)
+        r = it["pintor"](c)
+        mult = r["cor"] / np.maximum(pal, 1e-4)
+        teto = round(float((mult.max(1) > 1.02).mean()), 3)
+
+        def img(v, passos=8):
+            a = np.zeros(mask.shape + np.shape(v)[1:], np.float32)
+            a[mask] = v
+            return dilatar(a, mask, passos)
+        cam = {}
+        u8 = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)     # noqa: E731
+        pasta.mkdir(parents=True, exist_ok=True)
+
+        def grava(chave, arr, modo):
+            ext = "png" if modo == "RGBA" else "jpg"
+            f = pasta / f"{mat.name}_{chave}.{ext}"
+            im = Image.fromarray(arr, modo)
+            im.save(f, **({} if ext == "png" else dict(quality=qualidade, optimize=True, subsampling=0)))
+            cam[chave] = f
+        cor_i = u8(srgb(img(np.clip(mult, 0, 1))))
+        if r.get("alfa") is not None:
+            grava("cor", np.dstack([cor_i, u8(img(r["alfa"]))]), "RGBA")
+            cam["alfa"] = cam["cor"]
+        else:
+            grava("cor", cor_i, "RGB")
+        if r.get("emi") is not None:
+            grava("emi", u8(srgb(img(r["emi"]))), "RGB")
+        rug, met = r.get("rug", 0.9), r.get("met")
+        if np.ndim(rug) or met is not None:
+            N = len(c["pos"])
+            rug_t = np.broadcast_to(np.asarray(rug, np.float32), (N,))
+            met_t = np.broadcast_to(np.asarray(0.0 if met is None else met, np.float32), (N,))
+            ao_t = np.sqrt(c["ao"]) if met is not None else np.ones(N, np.float32)
+            grava("orm", u8(img(np.stack([ao_t, rug_t, met_t], -1))), "RGB")
+        nn = it.get("n_nrm", n)
+        if nn and r.get("h") is not None:
+            nrm = normal_gl(img(r["h"]), 1.0 / (c["texel_m"] * 1000.0))
+            nrm = dilatar(nrm, mask)
+            if nn < n:
+                nrm = redimensionar(nrm, nn)
+            nrm /= np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-6)
+            grava("nrm", _nrm_para_u8(nrm), "RGB")
+        for f in cam.values():
+            im = bpy.data.images.get(f.name)
+            if im is not None:
+                im.reload()
+        ligar_pintura(mat, cam, None if np.ndim(rug) else rug)
+        mat["escala_m"], mat["unico"] = lados[mat.name], True
+        if met is not None and np.ptp(met) > 0.3:
+            mat["metal_mapa"] = True
+        info = (it.get("ladrilho") or {}).get("info")
+        origem = FONTES[info["fonte"]]["nome"] if info else "gerada pelo estúdio"
+        mat["textura"] = json.dumps({"tipo": it["tipo"], "origem": origem, "n": n, "unico": True, "rgb": True,
+                                     "mapas": {k: str(v) for k, v in cam.items() if k != "alfa"}, "asset": None})
+        media = srgb(r["cor"].mean(0))
+        REGISTRO.append({
+            "material": mat.name, "tipo": it["tipo"], "origem": origem, "escala_m": lados[mat.name], "n": n,
+            "rug": round(float(np.mean(rug)), 2), "uso": it.get("uso", ""),
+            "asset": info.get("nome") if info else None, "id": info.get("asset") if info else None,
+            "pagina": info.get("pagina") if info else None,
+            "licenca": info.get("licenca") if info else "CC0 (gerada pelo estúdio)",
+            "autores": info.get("autores") if info else None,
+            "data": info.get("data_download") if info else _dt.date.today().isoformat(),
+            "mapas": {k: v.name for k, v in cam.items()}, "unico": True,
+            "estat": {"cor_final_media": "#" + "".join(f"{int(round(float(x) * 255)):02X}" for x in media),
+                      "texel_mm": round(lados[mat.name] / n * 1000, 2), "cobertura": round(float(mask.mean()), 2),
+                      "ao_medio": round(float(c["ao"].mean()), 2), "s": round(time.time() - t0, 1), "acima_do_teto": teto,
+                      "kB": round(sum(f.stat().st_size for f in set(cam.values())) / 1024)}})

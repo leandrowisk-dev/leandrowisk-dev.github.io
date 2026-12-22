@@ -27,7 +27,7 @@
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
       "estado": "pendente",
-      "nota": "Rodada 3 pediu ajustes (feitos); rodada 4 depois do Animador"
+      "nota": "Depois do ok no visual"
     },
     "props": {
       "inicio": "2026-12-22T02:20:44+00:00",
@@ -37,16 +37,16 @@
     },
     "materiais": {
       "inicio": "2026-12-22T01:43:42+00:00",
-      "estado": "em_andamento",
-      "nota": "Faixa, pesponto e sombra das pregas no pano"
+      "estado": "concluido",
+      "nota": "Trama, faixas, costura, osso, ferro negro e couro",
+      "fim": "2026-12-22T04:03:04+00:00"
     },
     "animador": {
       "inicio": "2026-12-21T22:53:35+00:00",
-      "estado": "concluido",
-      "nota": "37 ossos sec_ e 11 animações (idle, andar, correr, 2 ataques, conjurar, invocar, dano, morte, giros); _mixamo.fbx à parte",
-      "fim": "2026-12-21T23:39:30+00:00"
+      "estado": "pendente",
+      "nota": "Pano ao andar e correr, ombreiras com o braço erguido"
     }
   },
-  "atualizado": "2026-12-22T03:07:32+00:00",
+  "atualizado": "2026-12-22T04:03:04+00:00",
   "rodada": 10
 }
