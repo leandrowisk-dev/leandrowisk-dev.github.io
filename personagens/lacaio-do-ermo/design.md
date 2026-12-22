@@ -189,7 +189,7 @@ Não há `pele`: ele não tem carne. As cores novas são só `junco` e `madeira`
 | **Ferro** | corpo #8A8C90, fio #A9ABAE, encaixe #3A3B3F | corpo 0,55; fio 0,32; carepa 0,82 | martelado raso 0,6 | metal no corpo e no fio; carepa preta (não metal) em ~35%, perto do encaixe. Ferrugem mínima, só na emenda |
 | **Madeira** | #6B5A47; veio #4A3D30; pega #7F6C55 | 0,82; pega **0,55** | veio ao longo, 0,6 | lustrosa de 250 a 1200, onde as mãos correm. Terra seca nos 60 de baixo |
 | **Linha** | #1F1E24; brilho #35333A | 0,60 (encerada) | voltas de 2,5 | nenhum |
-| **Luz** | risco 100%, órbitas 35% | 0,5 | nenhum | força 4,0. Não ilumina a capa mais que ~0,2 |
+| **Luz** | risco 100%, órbitas 35% | 0,5 | nenhum | força **1,0** (0,6 com ACES); acima de 1,5 o verde vira ciano. Não ilumina a capa mais que ~0,2 |
 
 **Separação entre vizinhos:** crânio claro, linho escuro, capa média. Costela clara, linho escuro. Mão clara, madeira escura.
 Osso fosco, pega lustrosa, fio metálico. São 6 superfícies que não brilham igual: é o que evita o plástico.
@@ -268,7 +268,7 @@ esticado (sobram ~28 de alcance).
 | **Dano** | gola desce 40, ombros sobem, crânio some até o linho (topo a ~1,38 m). De cima ainda é disco inteiro, com o risco no meio |
 | **Morte** | pés, joelhos, bacia, costelas e braços descem no lugar, num raio de 0,45 m. A capa cai por último e abre +28° (±4°): montinho de ~0,90 m de largura e ~0,25 de altura. O crânio fica **sob o furo da gola**, tapando-o, até o risco apagar. Fora da capa, no máximo 150 de pé ou mão, e a roçadoura |
 
-Apagar o risco é um número no material (força da emissão, de 4 a 0): **quem faz é o jogo**, não o arquivo de animação.
+Apagar o risco é um número no material (força da emissão, de 1 a 0): **quem faz é o jogo**, não o arquivo de animação.
 
 ## Âncoras do roteiro → solução visual
 | # | Âncora | Solução | Motivo |

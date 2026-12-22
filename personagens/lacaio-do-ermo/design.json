@@ -46,8 +46,8 @@
     "madeira": {"rugosidade": 0.82},
     "ferro": {"metalico": 1.0, "rugosidade": 0.55},
     "tinta_preta": {"rugosidade": 0.60},
-    "espectral": {"emissao": 4.0, "rugosidade": 0.5},
-    "olhos": {"emissao": 1.4, "rugosidade": 0.5}
+    "espectral": {"emissao": 1.0, "rugosidade": 0.5},
+    "olhos": {"emissao": 0.35, "rugosidade": 0.5}
   },
   "material_unico": {
     "malhas": 1,
