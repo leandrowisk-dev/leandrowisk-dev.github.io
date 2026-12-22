@@ -221,7 +221,7 @@ def rodar(a):
                     raise
                 aviso(e, "sem gerador ainda")
                 continue
-            with PT.rachadura_na_textura(C) if pinta else contextlib.nullcontext():
+            with PT.desenho_na_textura(C) if pinta else contextlib.nullcontext():
                 obs = [o for o in (colocar_arma(mod, nivel, ctx) if e == "arma" else mod.modelar(nivel, ctx)) if o]
             ctx.posar()
             if not obs:

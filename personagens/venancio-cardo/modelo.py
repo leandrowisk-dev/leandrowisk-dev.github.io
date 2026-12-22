@@ -465,7 +465,7 @@ def pintar_zona(ob, vertices, mat, maioria=False):
     return n
 
 
-pintar_zona(corpo, z_necrose, m["necrose"])
+pintar_zona(corpo, z_necrose | z_pontas_d, m["necrose"])   # a tinta entra por cima: sem anel de pele na divisa
 pintar_zona(corpo, z_pontas_d, PR.mat(m, "tinta_preta__pele"), maioria=True)
 pintar_zona(corpo, z_manchas_e, PR.mat(m, "tinta_preta__pele"))
 barba = casca(corpo, "barba", PR.mat(m, "cinza_mortalha__pelo"), z_barba, afastamento=0.002)
