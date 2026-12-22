@@ -126,3 +126,34 @@ Regras de leitura que guiaram o redesign:
 4. **Gesto de invocação:** a mão aberta com a palma para baixo e uma luz subindo sob
    ela comunica "chama os mortos" mesmo parada. A alma fica sem rosto e sem corpo,
    para manter o 12+.
+
+## Pesquisa do Designer — design v2 (aprovado em 21/12/2026)
+Pedido: "capriche no design do personagem" (o modelo parecia "plástico"). As fontes
+estão em `design-v2.md` ("Fontes desta rodada"):
+- **Valores:** Proko, estudo de panejamento (muito escuro, pouco médio e um claro
+  pequeno no foco): https://www.proko.com/lesson/batman-drapery-studies
+- **Silhueta:**
+  - Creative Bloq: https://www.creativebloq.com/art/character-design/how-to-design-instantly-recognisable-characters-using-strong-silhouettes
+  - 80.lv: https://80.lv/articles/studying-character-art-silhouette-and-contrast
+- **Hábito beneditino** (túnica, cinto, escapulário frente e costas, capuz):
+  - https://www.archive.osb.org/gen/habit.html
+  - https://en.wikipedia.com/wiki/Scapular
+  - https://aleteia.org/2017/07/11/a-basic-field-guide-to-monastic-habits/
+- **Blasphemous** (um ícone forte, vocabulário de irmandade):
+  - https://blasphemous.fandom.com/wiki/The_Penitent_One
+  - https://blog.eu.playstation.com/2019/09/09/the-creator-of-brutal-platformer-blasphemous-out-this-week-on-ps4-reveals-its-real-world-inspirations/
+- **Diablo III** (o osso precisa ler como osso na escala de jogo): https://blizzpro.com/?p=69359
+- **Elden Ring, Prophet** (robe, cinto de corda, poucos motivos fortes): https://pcgamer.com/uk/five-elden-ring-classes-revealed
+- **Referência interna aprovada:** as técnicas do templário e do mago em
+  `estudio/guias/tecnicas-referencia.md`. Foram usados os blocos de valor, o pano
+  com peso, o motivo único nas costas e o capelo cinza sobre o robe escuro. Nenhuma
+  peça foi copiada: sem cota, placa, cruz ou tabardo.
+
+O que entrou no design:
+- o escapulário frente e costas (peça real do hábito), como suporte do motivo;
+- a coluna de vértebras como **um** ícone legível, no lugar de 36 ossos pequenos;
+- a cauda de capuz (*liripipe*, séc. XIV), no lugar da ponta no alto;
+- a escala de 4 valores;
+- o pano simulado com cortes reais.
+
+Nenhuma peça de jogo foi copiada.

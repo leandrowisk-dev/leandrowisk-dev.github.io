@@ -1,8 +1,13 @@
 # Venâncio Cardo: proposta de design v2
 
-**Status:** proposta do Designer, ainda **não aplicada**. `design.json` e `design.md`
-continuam valendo até o Diretor aprovar. Se aprovar, só mudam 2 hex da paleta (as 10
-chaves ficam) e a lista de peças muda nos pontos marcados abaixo.
+> **APROVADO em 21/12/2026 e aplicado em design.json/design.md.** O usuário aprovou a
+> proposta inteira (itens 1–7). Decisões da seção 7: capuz baixo com cauda; a estola
+> vira escapulário preto liso na frente com a coluna de vértebras nas costas; corda no
+> cinza médio (pode voltar ao carvão se o usuário pedir). A especificação oficial
+> agora é o `design.json`/`design.md`. Este arquivo fica como registro da proposta.
+
+**Status original:** proposta do Designer. Se aprovada, só mudam 2 hex da paleta (as
+10 chaves ficam) e a lista de peças muda nos pontos marcados abaixo.
 
 **Pedido:** "capriche no design do personagem". O usuário acha o personagem "muito
 plástico, parece que falta alguma coisa". O rosto só precisa não parecer manequim.
