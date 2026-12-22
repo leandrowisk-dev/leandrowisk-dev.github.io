@@ -1,0 +1,304 @@
+"""Encaixe `cabeca`: meia-máscara dentro do capuz + aro em volta dele, com fecho na nuca. Tudo 100% `Head`, em T-pose.
+
+Cartas: `aro` (a = mm em volta, 0 na testa, + = esquerda dele; b = 0 no meio da faixa, + = para cima),
+`nuca` (vista de trás: a = x para a ESQUERDA dele negativo, b = z - 1,660) e `rosto` (a = mm em volta do queixo, b = z - 1,540).
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from mathutils import Vector
+
+import armadura as ARM
+import comum as C
+import volume as V
+from volume import caixa2, gauss, liso, smin
+
+P = C.P
+CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
+GARRAS = (((.022, .150, 1.66), (.105, .110, 1.75), (.165, .030, 1.78)),
+          ((.022, .150, 1.66), (.140, .080, 1.69), (.200, .010, 1.71)),
+          ((.022, .150, 1.66), (.140, .080, 1.62), (.195, .000, 1.63)))
+
+
+def cartas(ctx):
+    if "cabeca" in ctx.cache:
+        return ctx.cache["cabeca"]
+    t = ctx.arvore("capuz")
+    cy = -.055
+    th = np.linspace(-math.pi, math.pi, 260, endpoint=False)
+    z = 1.676 + .014 * (.5 + .5 * np.cos(th)) ** 3
+    p, N = [], []
+    for a, zz in zip(th, z):
+        d = Vector((math.sin(a), -math.cos(a), 0))
+        r = V.raio_max(t, Vector((0, cy, zz)), d, .3)
+        q = Vector((0, cy, zz)) + d * (r or .12)
+        n = t.find_nearest(q)[1]
+        p.append(q)
+        N.append(n if n.dot(d) > 0 else -n)
+    from scipy import ndimage as ndi
+    p, N = np.array(p), np.array(N)
+    p = ndi.gaussian_filter1d(p, 5, axis=0, mode="wrap")
+    N = ndi.gaussian_filter1d(N, 8, axis=0, mode="wrap")
+    c = C.carta_fita(p, N, np.arange(-27, 28, 1.0), t, circular=True, alisa=2.6)
+    c.a -= c.a[len(c.a) // 2, 0]
+    if c.S[len(c.a) // 2, -1, 2] < c.S[len(c.a) // 2, 0, 2]:       # b sempre para cima
+        c.b = -c.b
+    nuca = C.carta_plana(t, (0, .06, 1.660), (-1, 0, 0), (0, 0, 1), (-104, 104), (-66, 92), dentro=.10, alcance=.30, alisa=2.0)
+    # sela da testa à nuca, sobre a costura (crista do nível 4)
+    g = np.radians(np.linspace(152, -33, 150))
+    p, N = [], []
+    for x in g:
+        d = Vector((0, math.cos(x), math.sin(x)))
+        h = t.ray_cast(Vector((0, -.06, 1.66)), d, .3)
+        r = V.raio_max(t, Vector((0, -.06, 1.66)), d, .3)
+        p.append(Vector((0, -.06, 1.66)) + d * r)
+        N.append(h[1] if h[1].dot(d) > 0 else -h[1])
+    p, N = np.array(p), np.array(N)
+    p, N = ndi.gaussian_filter1d(p, 3, axis=0, mode="nearest"), ndi.gaussian_filter1d(N, 5, axis=0, mode="nearest")
+    p[:, 0] = N[:, 0] = 0
+    sela = C.carta_fita(p, N, np.arange(-22, 23, 1.0), t, alisa=1.6)
+    # rosto: cilindro em volta do queixo
+    tr = ctx.arvore("corpo", "barba")
+    a, zs = np.radians(np.linspace(-78, 78, 53)), np.arange(1.488, 1.600, .004)
+    R = np.full((len(a), len(zs)), np.nan)
+    for i, x in enumerate(a):
+        for j, zz in enumerate(zs):
+            r = V.raio_max(tr, Vector((0, -.068, zz)), Vector((math.sin(x), -math.cos(x), 0)), .16)
+            R[i, j] = r if r else np.nan
+    R = V.molde(R, subir=4, alisa=1.8)
+    I, J = np.meshgrid(np.linspace(0, len(a) - 1, 190), np.linspace(0, len(zs) - 1, 130), indexing="ij")
+    Rf = ndi.map_coordinates(R, [I, J], order=3, mode="nearest")
+    af, zf = np.interp(I[:, 0], range(len(a)), a), np.interp(J[0], range(len(zs)), zs)
+    S = np.stack([Rf * np.sin(af)[:, None], -.068 - Rf * np.cos(af)[:, None], np.repeat(zf[None], len(af), 0)], 2)
+    arco = np.concatenate([np.zeros((1, len(zf))), np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=2) * 1000, 0)])
+    rosto = V.Carta(S, arco - arco[len(af) // 2], np.repeat((zf[None] - 1.540) * 1000, len(af), 0), fora=(0, -.06, 1.54), alisar_normal=4)
+    ctx.cache["cabeca"] = c, nuca, sela, rosto, t
+    return ctx.cache["cabeca"]
+
+
+# ==========================================================================
+def mascara(n, ctx, c):
+    a, b = c.a.astype(np.float32), c.b.astype(np.float32)
+    u = np.abs(a)
+    cima = np.interp(u, [0, 14, 40, 75], [42, 38, 30, 34])            # sob os olhos (z 1,582 no nariz)
+    baixo = np.interp(u, [0, 24, 52, 80], [-46, -44, -26, -8])
+    d = np.maximum(np.maximum(b - cima, baixo - b), u - 74)
+    o, m = [], ctx.mat(CHAPA[n])
+    top = np.full(a.shape, 9.0, np.float32)
+    corte = None
+    if n == 1:
+        top = top + 1.6 * gauss(u, 5) + .5 * V.ruido(a.shape, 22, 4)
+    elif n == 2:                                                       # cinco fendas em pé
+        corte = np.full(a.shape, 99., np.float32)
+        for x in (-32, -16, 0, 16, 32):
+            corte = np.minimum(corte, np.hypot(a - x, np.maximum(np.abs(b + 6) - 13, 0)) - 3)
+        top = top + 1.5 * liso(7, 5, np.abs(d))
+    elif n in (3, 6):                                                  # mandíbula: duas filas de dentes e o osso do queixo
+        x = (a / 11.5) % 1.0
+        vao = np.minimum(x, 1 - x) * 11.5 - (.8 if n == 3 else 2.4)
+        faixa = np.abs(b + 4) - 15
+        top = top + 3.0 * liso(-16, -30, b) + 1.8 * np.sqrt(np.clip(1 - ((x - .5) / .5) ** 2, 0, 1)) * liso(3, -3, faixa) - 2.2 * gauss(b + 4, 1.6) * liso(3, -3, faixa)
+        corte = np.where(u < 52, np.maximum(vao, faixa), 9)
+        if n == 6:
+            corte = np.minimum(corte, np.where(u < 54, np.abs(b + 4 + 2.0 * np.sin(a / 6)) - 2.0, 9))
+    e = d if corte is None else np.maximum(d, -corte)
+    o.append(C.folha("mascara", c, e, 5.0, top, m, 620, boleado=.9, dentro_ate=8))
+    if corte is not None and n == 6:
+        o.append(C.folha("mascara_luz", c, np.maximum(corte - 1, d + 3), 4.5, 6.8, ctx.mat("luz"), 260, boleado=.4, dentro_ate=2))
+    if n in (3, 4, 5):
+        fio = np.where(b > 0, np.abs(b - cima + 3.4) - 3.4, 9)
+        o.append(C.folha("mascara_fio", c, np.maximum(fio, u - 74), top.min() - 2, top + 1.8, ctx.mat({3: "latao", 4: "ouro", 5: "prata"}[n]), 240,
+                         boleado=1.2, dentro_ate=3))
+    if n == 5:
+        o.append(C.folha("mascara_runa", c, np.maximum(np.abs(b + 6) - 11, u - 50), top - 1, top + .7, ctx.mat("esmalte"), 120, dentro_ate=2))
+        import peito
+        o.append(C.folha("mascara_letras", c, peito.runas(a, b + 6, 8, u - 48), top, top + 1.5, ctx.mat("runa"), 320, dentro_ate=2))
+    if n == 1:
+        o.append(C.solido("mascara_corda", [x for y in (-34, -19, -4, 11) for x in C.ponto_x(c, 0, y, 13, 10, top, 4.5)], ctx.mat("corda")))
+    return o
+
+
+def aro(n, ctx, c):
+    a, b = c.a.astype(np.float32), c.b.astype(np.float32)
+    L = float(a.max())
+    m = ctx.mat(CHAPA[n])
+    o = []
+    d = np.abs(b) - 20.0
+    top = np.full(a.shape, 5.0, np.float32)
+    if n == 1:
+        d = np.abs(b - 1.8 * np.sin(a / 23) - 1.0 * np.sin(a / 9)) - 18 - 1.6 * np.sin(a / 31 + 1)
+        top = top + 1.0 + .7 * V.ruido(a.shape, 11, 2) + 1.2 * liso(5, 0, np.abs(d))
+    elif n == 2:
+        top = top + .5 * V.ruido(a.shape, 5, 2) + 1.4 * liso(5, 3.5, np.abs(d))
+    elif n == 3:
+        top = top + 3.2 * np.clip(1 - np.abs(b) / 20, 0, 1)             # aresta viva no meio
+    elif n == 6:
+        d = d + 3.5 * liso(9, 0, np.abs(np.abs(((a + 500) % 62) - 31))) * 1.0
+        frente = np.abs(a - 4.5 * np.sign(np.sin(b / 5.0)) - b * .15) - 4.0   # partido na testa
+        d = np.maximum(d, -frente)
+        lin = []
+        for q, (x0, x1) in enumerate(((22, 118), (-26, -120), (134, L - 24), (-134, -L + 24))):
+            lin += C.raio_quebrado((x0, -8 if q % 2 else 9), (x1, 9 if q % 2 else -8), 31 + q, passo=17, ramos=2, comp_ramo=(10, 18))
+        tr = C.rachaduras(c, lin)
+        top = top + 1.5 * liso(8, 1, np.abs(d)) - 3.2 * liso(3, .2, tr)
+    if n in (2, 3, 4, 5):
+        alma = {2: [(-20, 6.4), (-16, 6.4), (-15, 5), (15, 5), (16, 6.4), (20, 6.4)], 3: [(-20, 4.6), (0, 8.4), (20, 4.6)]}.get(n, [(-20, 5), (0, 5.6), (20, 5)])
+        o.append(C.cinta("aro", c, [(-20, .5), *alma, (20, .5)], m))
+    else:
+        o.append(C.folha("aro", c, d, .8, top, m, {1: 640}.get(n, 800), boleado=2.0 if n == 1 else .8, dentro_ate=3))
+    if n == 6:
+        o.append(C.folha("aro_luz", c, np.maximum(tr, d + 1.5), 1.2, top + 1.6 * liso(3, .2, tr), ctx.mat("luz"), 320, boleado=.4, dentro_ate=2))
+        o.append(C.folha("aro_fenda", c, np.maximum(frente - 1, np.abs(b) - 18), .8, 2.4, ctx.mat("luz"), 60, dentro_ate=2))
+    if n in (3, 4, 5):
+        w = {3: 5.0, 4: 8.0, 5: 5.5}[n]
+        for s in (-1, 1):
+            y1, y0 = 21.0, 21.0 - w
+            pf = [(y0, 4), (y0 + .8, 8), ((y0 + y1) / 2, 9.4), (y1 - .5, 8), (y1, .5)]
+            o.append(C.cinta(f"aro_fio{s}", c, pf if s > 0 else [(-b_, h) for b_, h in pf[::-1]], ctx.mat({3: "latao", 4: "ouro", 5: "prata"}[n])))
+    if n == 5:
+        o.append(C.cinta("aro_campo", c, [(-14.5, 5), (-14, 6.6), (14, 6.6), (14.5, 5)], ctx.mat("esmalte")))
+        o.append(C.cinta("aro_runas", c, [(-4, 6), (-3.4, 7.9), (3.4, 7.9), (4, 6)], ctx.mat("runa")))      # rascunho: faixa acesa contínua
+    if n == 2:
+        o.append(C.rebites("aro_reb", c, [(x, 0) for x in np.linspace(-L * .84, L * .84, 9)], top, ctx.mat("rebite"), 11))
+        ce = np.full(a.shape, 99., np.float32)
+        for x, y1, r in ((-30, -12, 6), (-20, -20, 7.5), (-9, -10, 5.5), (34, -19, 6.5), (45, -9, 5)):          # pinga da testa, sem descer na boca
+            ce = smin(ce, (np.hypot(a - x, np.maximum(np.abs(b - (y1 + 26) / 2) - (26 - y1) / 2, 0)) - r).astype(np.float32), 6)
+        o.append(C.folha("aro_cera", c, np.maximum(ce, b - 25), 1, np.where(b > 20, 4, top) + 3.2, ctx.mat("cera"), 420, boleado=2.4, dentro_ate=2))
+    if n == 1:
+        for s in (-1, 1):
+            o.append(C.folha(f"ilhos{s}", c, np.abs(np.hypot(a - s * L * .50, b) - 8) - 4.5, top - 1, top + 3.6, ctx.mat("bronze"), 170, boleado=2, dentro_ate=2))
+        o.append(C.solido("aro_corda", [x for y in (-40, -28, 28, 40) for x in C.ponto_x(c, y, 0, 13, 17, top, 5.5)], ctx.mat("corda")))
+    return o
+
+
+def fecho(n, ctx, c):
+    """O que fica atrás, no alto da nuca: a primeira coisa que a câmera do jogo vê."""
+    a, b = c.a.astype(np.float32), c.b.astype(np.float32)
+    o, m = [], ctx.mat(CHAPA[n])
+    placa = caixa2(a, b + 4, 30, 34, 9)
+    if n == 1:                                                         # nó de couro e duas pontas caídas
+        for s, comp, g in ((-1, 62, .30), (1, 56, -.22)):
+            x = a - s * 9 - (b - 6) * g
+            d = np.maximum(np.abs(x) - 8.5 - .06 * (6 - b), np.maximum(b - 8, -comp - b + .3 * x))
+            o.append(C.folha(f"no_ponta{s}", c, d, 1.0, 5 + .8 * V.ruido(a.shape, 14, 6 + s), m, 130, boleado=1.6, dentro_ate=2))
+        laco = []
+        for s in (-1, 1):
+            q = [(s * 25, 8, 6), (s * 17, 17, 13), (s * 3, 8, 18), (-s * 5, -8, 15), (-s * 3, -14, 6)]
+            pts = V.curva([C.no_carta(c, *x)[0] for x in q], .005)
+            laco.append(C.varrer(pts, np.array([[10.5, 4.2]] * len(pts)), [(1, .3), (.8, 1), (-.8, 1), (-1, .3), (-.8, -.6), (.8, -.6)],
+                                 ref=C.no_carta(c, 0, 0, 0)[1], ponta=False))
+        o.append(C.solido("no", laco, m, 40))
+    elif n == 2:
+        o.append(C.folha("fecho", c, placa, 3, 9.5 + 1.8 * liso(6, 4, -placa) + .5 * V.ruido(a.shape, 6, 1), m, 320, boleado=.9, dentro_ate=4))
+        o.append(C.rebites("fecho_reb", c, [(x, y) for x in (-21, 21) for y in (-29, 21)], 11.3, ctx.mat("rebite"), 10))
+        ce = np.full(a.shape, 99., np.float32)
+        for x, y0, y1, r in ((-9, 30, -34, 8), (4, 32, -52, 9.5), (17, 28, -16, 6.5)):
+            ce = smin(ce, (np.hypot(a - x - 2 * np.sin(b / 14), np.maximum(np.abs(b - (y0 + y1) / 2) - (y0 - y1) / 2, 0)) - r).astype(np.float32), 8)
+        o.append(C.folha("fecho_cera", c, ce, np.where(placa < 2, 9, 1), np.where(placa < 1, 14.5, 7.5), ctx.mat("cera"), 380, boleado=2.6, dentro_ate=2))
+    elif n == 3:                                                       # seis penas em leque, deitadas no capuz
+        for s in (-1, 1):
+            for q, (comp, g) in enumerate(((90, 14), (76, -16), (60, -46))):
+                g = math.radians(g)
+                x, y = s * a - 10, b - 6 + q * 5
+                u, v = x * math.cos(g) + y * math.sin(g), -x * math.sin(g) + y * math.cos(g)
+                t = np.clip(u / comp, 0, 1)
+                meia = 13.5 * np.interp(t, [0, .10, .5, .82, 1], [.40, .75, 1, .62, .02])
+                d = np.maximum((np.abs(v) - meia) * .92, np.maximum(-u, u - comp))
+                d = np.maximum(d, -np.where(u > comp * .62, np.abs(v) - .8, 9))
+                h = 2.0 + 1.4 * (2 - q) + 1.2 * t
+                o.append(C.folha(f"pena{s}{q}", c, d, h, h + 2.2 + 1.8 * gauss(v, 2.0) + 2.4 * (1 - np.abs(v) / 14), ctx.mat("aco"), 150, boleado=.5, dentro_ate=4))
+        f = np.maximum(np.abs(a) * .9 + np.abs(b + 2) * .55 - 24, -99)
+        o.append(C.folha("fecho", c, f, 4, 15 - .25 * np.abs(a), m, 160, boleado=.6, dentro_ate=4))
+        o.append(C.folha("fecho_fio", c, np.abs(f + 1) - 2.6, 4, 13.5, ctx.mat("latao"), 220, boleado=1.2, dentro_ate=2))
+    elif n == 4:
+        y = b + 48
+        q = C.quatro_lobos(a, y, 31)
+        o.append(C.folha("broche", c, np.maximum(q, -(q + 9)), 1, 11 + 1.8 * gauss(q + 4.5, 2), ctx.mat("ouro"), 420, boleado=1.4, dentro_ate=4))
+        o.append(C.folha("broche_fundo", c, q + 7, 1, 3, ctx.mat("fundo_janela"), 90, dentro_ate=2))
+        bola = np.hypot(a, y) - 9
+        o.append(C.folha("broche_miolo", c, bola, 2, 4 + 9 * np.sqrt(np.clip(1 - (np.hypot(a, y) / 9.5) ** 2, 0, 1)), ctx.mat("osso_limpo"), 120, boleado=1, dentro_ate=2))
+    elif n == 5:
+        og = C.ogiva(a, b + 2, 26, -36, 38)
+        o.append(C.folha("fecho", c, og, 3, 9 + 2.4 * liso(8, 5.5, -og), m, 320, boleado=1, dentro_ate=4))
+        o.append(C.folha("fecho_campo", c, og + 8, 8, 9.8, ctx.mat("esmalte"), 90, dentro_ate=2))
+        s = np.minimum(np.abs(np.hypot(a, b + 6) - 8.5) - 2.0, np.maximum(np.abs(a) - 1.8, np.abs(b + 4) - 20))
+        o.append(C.folha("fecho_sinal", c, np.maximum(s, og + 10), 9, 11, ctx.mat("runa"), 240, dentro_ate=2))
+    elif n == 6:
+        import peito
+        d = peito.campo_vertebra2(a, b, 78, 74)
+        o.append(C.folha("fecho", c, d, 2, 7 + peito.altura_vertebra(a, b, 78, 74, 16), ctx.mat("osso_negro"), 520, boleado=2, dentro_ate=5))
+        f = np.minimum(np.abs(np.abs(a) - 9) - 2.0, 99)
+        o.append(C.folha("fecho_luz", c, np.maximum(f, np.abs(b) - 22), 5, 11.5, ctx.mat("luz"), 120, dentro_ate=2))
+    return o
+
+
+def corpo_do_nivel(n, ctx, ca, nu, se, t):
+    o = []
+    if n == 4:                                                         # crista de ouro com 7 brotos
+        a, b = se.a.astype(np.float32), se.b.astype(np.float32)
+        L = float(a.max())
+        x = np.clip(a / L, 0, 1)
+        k = (x * 7) % 1.0
+        broto = np.sqrt(np.clip(1 - ((k - .5) / .46) ** 2, 0, 1))
+        meia = 9 + 8 * broto * np.interp(x, [0, .05, .9, 1], [.4, 1, 1, .5])
+        alto = 6 + 10 * broto * np.interp(x, [0, .12, .85, 1], [.3, 1, 1, .4])
+        lom = np.clip(1 - (b / np.maximum(meia, 1)) ** 2, 0, 1)
+        o.append(C.folha("crista", se, np.maximum(np.abs(b) - meia, np.maximum(3 - a, a - L + 3)), .8, 2.6 + alto * np.sqrt(lom) - 3.5 * gauss(np.abs(b) - meia * .45, 1.6) * broto,
+                         ctx.mat("ouro"), 1000, boleado=1.2, dentro_ate=4))
+    elif n == 5:
+        vs, gar = [], []
+        L = float(ca.a.max())
+        for s in (-1, 1):
+            for alt, dm, g in ((70, 26, 22), (60, 23, 50), (45, 20, 78)):
+                p, nn = C.no_carta(ca, s * L * (1 - g / 180), 2, 5)
+                h = nn * [1, 1, 0]
+                h /= np.linalg.norm(h)
+                d = h * math.cos(math.radians(35)) + np.array([0, 0, math.sin(math.radians(35))])
+                vs.append(C.cristal(p, d, alt, dm, afunda=4))
+                gar.append(C.varrer(np.array([p - d * .007, p + d * .004, p + d * .011]), np.array([1.4, 1.4, 1.12]) * dm / 2, C.HEXA, ref=(0, 1, .1), ponta=False))
+        o += [C.solido("cristais", vs, ctx.mat("cristal"), 20), C.solido("garras_prata", gar, ctx.mat("prata"), 30)]
+    elif n == 6:
+        ossos, luz = [], []
+        for cam in GARRAS:
+            for s in (-1, 1):
+                p = V.curva(np.array(cam) * [s, 1, 1], .017)
+                # empurra para fora: a costela passa 22 por fora do pano até a garra, sem tocar
+                u = np.linspace(0, 1, len(p))
+                for i, q in enumerate(p):
+                    lo, nn, _, dd = t.find_nearest(Vector(q))
+                    fora = (Vector(q) - Vector((0, -.05, q[2]))).normalized()
+                    nn = nn if nn.dot(fora) > 0 else -nn
+                    dist = (Vector(q) - lo).dot(nn)
+                    alvo = .014 + .010 * min(1, u[i] * 3)
+                    if dist < alvo:
+                        p[i] = q + np.array(nn) * (alvo - dist)
+                fim = p[-1] - p[-2]                                     # a garra abre para fora e para cima
+                fim = fim / np.linalg.norm(fim)
+                p = np.vstack([p, p[-1] + fim * .016 + np.array([s * .006, 0, .004])])
+                from scipy import ndimage as ndi
+                p[1:-1] = ndi.gaussian_filter1d(p, 1.0, axis=0, mode="nearest")[1:-1]
+                u = np.linspace(0, 1, len(p))
+                r = np.interp(u, [0, .10, .5, .78, 1], [14, 13, 12, 8.5, .5])
+                dentro = np.array([(Vector(q) - Vector((0, -.05, q[2] - .02))).normalized() for q in p])
+                ossos.append(C.varrer(p, np.stack([r, r * .66], 1), C.OSSO_CHATO, ref=dentro))
+                luz.append(C.varrer(p[1:-2] - dentro[1:-2] * r[1:-2, None] * .60e-3, np.stack([r * .48, r * .24], 1)[1:-2], C.LOSANGO, ref=dentro[1:-2]))
+        o += [C.solido("costelas_capuz", ossos, ctx.mat("osso_negro"), 30), C.solido("costelas_luz", luz, ctx.mat("luz"))]
+    return o
+
+
+def modelar(n, ctx):
+    ctx.posar()
+    ca, nu, se, ro, t = cartas(ctx)
+    ma = [o for o in mascara(n, ctx, ro) if o]
+    V.ao_raios(ma, [ctx.arvore("capuz", "corpo")], n=14)
+    fo = [o for o in aro(n, ctx, ca) + fecho(n, ctx, nu) + corpo_do_nivel(n, ctx, ca, nu, se, t) if o]
+    V.ao_raios(fo, [t], n=14)
+    out = []
+    g = {}
+    for o in ma + fo:
+        g.setdefault(o.data.materials[0].name, []).append(o)
+    for i, v in enumerate(g.values()):
+        out.append(ARM._juntar(v, f"cabeca_{i}"))
+    return C.prender_na_pose(out, ctx.arm, P + "Head")
