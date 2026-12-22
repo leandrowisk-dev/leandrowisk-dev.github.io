@@ -37,6 +37,7 @@ FORA, AVESSO, PAREDE = 0, 1, 2          # pano_folha (estudio/pano.py)
 # Cores FINAIS (sRGB) na luz da referência. Os três panos: preto < carvão frio < cinza quente.
 COR = dict(
     preto="#18171C", carvao="#3B3B43", cinza="#66635E", osso="#CBBE9C", osso_apagado="#8F8771", la="#7A7367",
+    poeira="#6A645B",                       # carvão puído e poeira da barra: entre a túnica e a lã
     faixa="#7F786A", linha="#A29A86", debrum="#201E23",
     osso_fundo="#5A4E3A", couro="#211A15", couro_gasto="#5A4D3F",
     aco="#8A8C90", correia="#4A352A", linha_couro="#8C7B5E",
@@ -431,9 +432,106 @@ def _campos_pano(c):
     return r
 
 
-def _pano(c, f, base, tipo="tafeta", fio=0.0018, forca=0.16, prega=0.34, ao_min=0.25):
+def _relevo_folha(ob, vs, escala):
+    """Quanto cada vértice de `vs` (a folha de fora de uma peça) fica à frente (+) ou atrás (-) do próprio pano alisado em `escala` metros.
+    Só anda pela folha de fora: o relevo_vertice passa pela parede e pelo avesso, e perto da barra a dobra sumia."""
+    me = ob.data
+    nv = len(me.vertices)
+    co, nr = np.zeros(nv * 3, np.float32), np.zeros(nv * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    me.vertices.foreach_get("normal", nr)
+    co, nr = co.reshape(-1, 3).astype(np.float64), nr.reshape(-1, 3)
+    _, un = np.unique(np.round(co, 5), axis=0, return_inverse=True)       # costura: vértices no mesmo lugar são um só
+    un = un.ravel()
+    e = T._arestas_np(ob)
+    e = np.unique(np.sort(un[e[vs[e[:, 0]] & vs[e[:, 1]]]], axis=1), axis=0)
+    e = e[e[:, 0] != e[:, 1]]
+    n = un.max() + 1
+    x0 = np.zeros((n, 3))
+    x0[un] = co
+    gr = np.bincount(e.ravel(), minlength=n)
+    h = float(np.linalg.norm(x0[e[:, 0]] - x0[e[:, 1]], axis=1).mean())
+    x = x0.copy()
+    for _ in range(max(int(round(2 * (escala / h) ** 2)), 1)):
+        s = np.stack([np.bincount(e[:, 0], x[e[:, 1], k], n) + np.bincount(e[:, 1], x[e[:, 0], k], n) for k in range(3)], -1)
+        x = np.where(gr[:, None] > 0, 0.5 * x + 0.5 * s / np.maximum(gr, 1)[:, None], x)
+    return np.einsum("ij,ij->i", (x0 - x)[un], nr).astype(np.float32)
+
+
+# peças (ligadas = um pano só, sem emenda) -> (escala larga m, escala fina m, peso do pano_prega, da larga, da fina)
+DOBRAS = {("habito_saia",): (0.090, 0.040, 0.55, 0.60, 0.25), ("manga_esquerda",): (0.050, 0.022, 0.35, 0.80, 0.55),
+          ("escapulario_frente",): (0.080, 0.035, 0.60, 0.50, 0.25), ("escapulario_costas",): (0.080, 0.035, 0.60, 0.50, 0.25)}
+
+
+def _dobra(c, f):
+    """Dobra por texel, 0 = fundo e 1 = crista: a prega do Modelador + o relevo medido na malha em duas escalas. É forma do próprio pano,
+    então continua certa com a saia em movimento. Peça fora de DOBRAS fica em NaN (usa o sombreado antigo)."""
+    N = len(c["pos"])
+    v, onde = np.full(N, np.nan, np.float32), {}
+    for i, ob in enumerate(c["objs"]):
+        if not ob.get("pecas"):
+            continue
+        ids, vals = _pecas(ob)
+        vals, fo = np.array(vals), T.attr_np(ob, "pano_folha")
+        lv = np.zeros(len(ob.data.loops), np.int32)
+        ob.data.loops.foreach_get("vertex_index", lv)
+        fora = np.zeros(len(vals), bool)
+        fora[lv[np.repeat(fo == FORA, [p.loop_total for p in ob.data.polygons])]] = True
+        for nm, (larga, fina, wp, wl, wf) in DOBRAS.items():
+            s = (c["obj"] == i) & np.isin(f["peca"].astype(str), nm)
+            if not s.any():
+                continue
+            vs = fora & np.isin(vals, [ids[x] for x in nm if x in ids])
+            soma = wp * (2.2 * f["prega"][s] - 1.45)
+            for esc, w, piso in ((larga, wl, 0.004), (fina, wf, 0.0015)):
+                g = _relevo_folha(ob, vs, esc)
+                g = np.clip(g / max(float(np.percentile(np.abs(g[vs]), 80)), piso), -1.8, 1.8)
+                soma = soma + w * T.no_texel(c, {o.name: (g if o is ob else np.zeros(len(o.data.vertices), np.float32)) for o in c["objs"]})[s]
+            v[s] = 0.5 + 0.5 * np.tanh(1.15 * (soma - np.median(soma) + 0.30))      # metade do pano fica no meio-tom claro, em toda peça
+            onde["+".join(nm)] = [round(float(q), 2) for q in np.percentile(v[s], [5, 50, 95])]
+    tem = ~np.isnan(v)
+    if tem.any():                                                       # tira a faceta da malha: ~5 mm de desfoque dentro da ilha
+        img, m = np.zeros(c["mask"].shape, np.float32), c["mask"].copy()
+        m[c["mask"]] = tem
+        img[m] = v[tem]
+        v[tem] = T._borrar_mascara(img, m, 0.005 / c["texel_m"])[m]
+    print("[materiais] dobra (p5, p50, p95):", onde)
+    return v
+
+
+def _vinco(c, f, pecas, escala, de=0.004, ate=0.016):
+    """0–1: quanto o pano afunda em relação a ele mesmo alisado em `escala` m (de `de` a `ate` metros)."""
+    v = np.zeros(len(c["pos"]), np.float32)
+    for i, ob in enumerate(c["objs"]):
+        ids, vals = _pecas(ob) if ob.get("pecas") else ({}, [])
+        s = (c["obj"] == i) & np.isin(f["peca"].astype(str), pecas)
+        if not s.any():
+            continue
+        fo = T.attr_np(ob, "pano_folha")
+        lv = np.zeros(len(ob.data.loops), np.int32)
+        ob.data.loops.foreach_get("vertex_index", lv)
+        fora = np.zeros(len(ob.data.vertices), bool)
+        fora[lv[np.repeat(fo == FORA, [p.loop_total for p in ob.data.polygons])]] = True
+        g = _relevo_folha(ob, fora & np.isin(vals, [ids[x] for x in pecas if x in ids]), escala)
+        v[s] = sd(de, ate, -T.no_texel(c, {o.name: (g if o is ob else np.zeros(len(o.data.vertices), np.float32)) for o in c["objs"]})[s])
+        img, m = np.zeros(c["mask"].shape, np.float32), c["mask"].copy()
+        m[c["mask"]] = s
+        img[m] = v[s]
+        v[s] = T._borrar_mascara(img, m, 0.008 / c["texel_m"])[m]
+    return v
+
+
+# contraste gravado na dobra: (fator no fundo, fator na crista, matiz do fundo, matiz da crista). A média do pano não muda (_pano);
+# NIVEL acerta o que sobra na imagem (a parte à vista não é a média do atlas): medido no render, cada pano a menos de 5% do que era
+NIVEL = {"habito_saia": 0.89}       # pela primeira peça do grupo de DOBRAS
+CONTRASTE = {"tunica": (0.24, 1.75, (0.86, 0.94, 1.20), (1.04, 1.00, 0.91)),
+             "preto": (0.45, 1.70, (0.92, 0.95, 1.12), (1.04, 1.00, 0.93))}
+
+
+def _pano(c, f, base, tipo="tafeta", fio=0.0018, forca=0.16, prega=0.34, ao_min=0.25, dobra=None):
     """Cor do pano liso: trama fio a fio, prega na cor, AO por raio, crista e quina mais claras.
-    Devolve cor, fator (para as faixas herdarem a sombra) e o relevo da trama em mm."""
+    Devolve cor, fator (para as faixas herdarem a sombra) e o relevo da trama em mm.
+    `dobra` = chave de CONTRASTE: o fundo de cada dobra fica escuro e frio, a crista clara e quente, com a mesma média de antes."""
     pos = c["pos"]
     fino = 0.5 * T.ruido3(pos, 1 / 140, 31, 1) + 0.5 * T.ruido3(pos, 1 / 330, 32, 1)
     tom, alt = T.trama_fios(c["uvm"][:, 0], c["uvm"][:, 1], c["texel_m"], fio, tipo)
@@ -441,10 +539,26 @@ def _pano(c, f, base, tipo="tafeta", fio=0.0018, forca=0.16, prega=0.34, ao_min=
     if c["lad"]:
         t = t * (1 + 0.05 * np.clip(T.amostrar(c["lad"], c["uvm"], c["texel_m"]), -2.2, 2.2))
     k = t * (0.92 + 0.08 * sd(0.2, 0.8, fino))
-    k = k * (1 - prega * (1 - f["prega"])) * (1 + 0.10 * sd(0.72, 1.0, f["prega"]))
+    kd = (1 - prega * (1 - f["prega"])) * (1 + 0.10 * sd(0.72, 1.0, f["prega"]))
+    tinta, suave = np.ones((len(k), 3), np.float32), np.ones(len(k), np.float32)
+    v = _dobra(c, f) if dobra else np.full(len(k), np.nan)
+    f["dobra"] = v
+    if dobra:
+        baixo, alto, frio, quente = CONTRASTE[dobra]
+        for nm in DOBRAS:
+            s = np.isin(f["peca"].astype(str), nm) & ~np.isnan(v)
+            if not s.any():
+                continue
+            novo = np.exp(np.log(baixo) + (np.log(alto) - np.log(baixo)) * v[s])
+            novo = novo * float(kd[s].mean() / novo.mean()) * NIVEL.get(nm[0], 1.0)
+            suave[s] = (novo / kd[s]) ** -0.45                          # a faixa clara da beirada herda só parte da dobra
+            kd[s] = novo
+            t_ = np.array(frio, np.float32)[None] * (1 - v[s][:, None]) + np.array(quente, np.float32)[None] * v[s][:, None]
+            tinta[s] = t_ / (t_ @ np.array([0.2126, 0.7152, 0.0722], np.float32))[:, None]
+    k = k * kd
     k = k * (1 + 0.35 * np.clip(f["fino"], -0.35, 0.5))
     k = k * (ao_min + (1 - ao_min) * np.clip(c["ao"] / 0.92, 0, 1) ** 1.15)
-    return base[None, :] * k[:, None], k, 0.22 * alt
+    return base[None, :] * tinta * k[:, None], k * suave, 0.22 * alt
 
 
 def _faixa(cor, k, d, largura, tom):
@@ -551,7 +665,16 @@ def pinta_tunica(c):
     """Saia, tronco, mangas e meias: carvão frio. Barra da saia e boca da manga pendente com faixa
     cinza-osso entre dois vivos pretos e pesponto (a faixa que se lê a 4 m)."""
     f = _campos_pano(c)
-    cor, k, h = _pano(c, f, L(COR["carvao"]), "sarja", 0.0017, 0.24)
+    cor, k, h = _pano(c, f, L(COR["carvao"]), "sarja", 0.0017, 0.24, dobra="tunica")
+    # lã gasta onde a crista roça, e poeira seca subindo ~25 cm da barra: tons do próprio pano, sem lama
+    pos, crista = c["pos"], np.where(np.isnan(f["dobra"]), 0, sd(0.70, 0.97, np.nan_to_num(f["dobra"])))
+    m1, m2 = T.ruido3(pos, 0.045, 41, 3), T.ruido3(pos, 0.009, 42, 2)
+    puido = 0.16 * crista * sd(0.30, 0.75, 0.75 * m1 + 0.25 * m2)
+    s = (f["peca"] == "habito_saia") & (f["folha"] != AVESSO)
+    if s.any():
+        alto = np.clip(pos[s, 2] - np.percentile(pos[s, 2], 0.5), 0, None)
+        puido[s] = np.clip(puido[s] + 0.24 * np.exp(-(alto / 0.13) ** 1.5) * (0.35 + 0.65 * crista[s]) * sd(0.15, 0.80, 0.75 * m1[s] + 0.25 * m2[s]), 0, 0.5)
+    cor = _mix(cor, L(COR["poeira"])[None, :] * k[:, None], puido.astype(np.float32))
     for peca, larg in ((n_, LARG[n_]) for n_ in ("habito_saia", "manga_esquerda")):
         s = (f["peca"] == peca) & (f["folha"] != AVESSO)
         if not s.any():
@@ -583,6 +706,11 @@ def pinta_la(c):
     costura do meio (plano de simetria da peça)."""
     f = _campos_pano(c)
     cor, k, h = _pano(c, f, L(COR["la"]), forca=0.15, prega=0.34, ao_min=0.5)
+    # vinco largo de verdade (raiz do pescoço, encontro com o capuz): sombra fraca, só onde a malha afunda. Esticada até a amplitude
+    # cheia, como na saia, ela virava mancha solta no pano quase liso
+    vinco = _vinco(c, f, ("mozeta", "capuz"), 0.080)
+    x = 1 - 0.24 * vinco
+    cor, k = cor * x[:, None] * (1 + vinco[:, None] * (np.array([0.99, 0.995, 1.04], np.float32) - 1)[None]), k * x
     todas = c["pos"][f["folha"] != AVESSO]
     xc = 0.5 * (todas[:, 0].min() + todas[:, 0].max())
     for peca, larg in ((n_, LARG[n_]) for n_ in ("mozeta", "capuz")):
@@ -624,7 +752,7 @@ LAPIDES = {"escapulario_frente": (7, 3), "escapulario_costas": (5, 4)}   # 7 x 3
 
 def pinta_escapulario(c):
     f = _campos_pano(c)
-    cor, k, h = _pano(c, f, L(COR["preto"]), fio=0.0015, forca=0.26, prega=0.30)
+    cor, k, h = _pano(c, f, L(COR["preto"]), fio=0.0015, forca=0.26, prega=0.30, dobra="preto")
     fio = L(COR["osso_apagado"]) * np.array([1.0, 1.0, 1.02], np.float32)
     for peca, (nichos, tracos) in LAPIDES.items():
         s = f["peca"] == peca
@@ -1775,6 +1903,11 @@ def _bsdf(nome):
 
 # peças que trocam com o kit (kits/kits.py, DE_PECA): a sombra delas não pode ficar pintada no pano, que é de todos os níveis
 TROCAVEIS = ("ombreira_esquerda", "ombreira_direita", "ombreira_correias", "escapulario_coluna", "bracadeira", "cajado_haste", "campainha")
+# panos soltos: o AO é o do próprio pano (dobra, raiz do pescoço). O que balança por cima (escapulário, livro, crânio, mão) deixava blocos escuros
+# de borda reta na saia, errados assim que ela se mexe; fica só `CONTATO_SOLTO` disso, bem borrado
+# (a manga fica junto da mozeta: a sombra sob a barra dela é de peça que anda junto)
+SOLTOS = {"osso__tunica": ("habito_saia",), "osso__la": ("manga_esquerda", "capuz", "capuz_forro", "mozeta")}
+CONTATO_SOLTO = 0.35
 CONTATO = 0.30          # quanto da sombra delas fica no pano: uma oclusão suave de contato, comum aos 6 níveis
 
 
@@ -1810,6 +1943,26 @@ def ao_sem_trocaveis():
             perda = np.where(m, np.clip(1.05 * (1 - x / np.maximum(y, 0.05)) - 0.05, 0, 1), 0)
             com[k] = a * (1 - CONTATO * perda)
             print("[materiais] sombra de peça trocável tirada do pano:", k, "texels", round(float((perda[m] > 0.1).mean()), 3))
+        soltos = {k: v for k, v in ns.items() if k in SOLTOS}
+        roupa = bpy.data.objects.get("roupa")
+        if not soltos or roupa is None:
+            return com
+        ids, vals = _pecas(roupa)
+        co = np.zeros(len(vals) * 3, np.float32)
+        roupa.data.vertices.foreach_get("co", co)
+        so = co.reshape(-1, 3).copy()
+        grupo = {ids[n]: 1 + i for i, g in enumerate(SOLTOS.values()) for n in g if n in ids}
+        so[:, 0] += 50.0 * np.array([grupo.get(x, 0) for x in vals], np.float32)              # cada grupo longe dos outros
+        roupa.data.vertices.foreach_set("co", so.ravel())
+        roupa.data.update()
+        proprio = assar(soltos, distancia, amostras, tuple(o.name for o in bpy.data.objects if o.type == "MESH" and o is not roupa))
+        roupa.data.vertices.foreach_set("co", co)
+        roupa.data.update()
+        for k, a in proprio.items():
+            m = a > 0.02
+            x, y = (T._borrar_mascara(q, m, 2.0) for q in (com[k], a))
+            perda = T._borrar_mascara(np.where(m, np.clip(1 - x / np.maximum(y, 0.05), 0, 1), 0).astype(np.float32), m, 0.012 * a.shape[0])
+            com[k] = a * (1 - CONTATO_SOLTO * perda)
         return com
     T.assar_ao = f_
     try:

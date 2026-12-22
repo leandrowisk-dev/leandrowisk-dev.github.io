@@ -56,6 +56,11 @@ e o verde vira ciano ou branco, então o `materiais.py` baixa. Em engine com blo
   irmão enterrado: 7 × 3 na frente + 5 × 4 atrás = 41** (roteiro).
 - **Capuz e mozeta:** debrum preto com pesponto claro, costura do meio rebatida.
 - **Prega:** × (1 − 0,34·(1 − `pano_prega`)), crista × 1,10. Sem o atributo, usa o relevo medido na malha.
+- **Dobra gravada (saia, manga pendente, escapulário):** `_dobra` soma o `pano_prega` ao relevo da folha de fora em duas escalas
+  (`DOBRAS`). `CONTRASTE` dá o fator e o matiz do fundo (escuro, frio) e da crista (clara, quente); `NIVEL` mantém a cor média à vista a
+  menos de 5% do que era. Crista um pouco puída e poeira leve nos ~13 cm da barra (`COR["poeira"]`).
+- **Capuz e mozeta:** só a prega acima e `_vinco`, uma sombra fraca (até −24%) onde a malha afunda mais de 4 mm em 8 cm. Não use
+  `_dobra` neles: esticado até a amplitude cheia, o relevo pequeno vira mancha.
 
 ## O cajado (Báculo da Espinha)
 A pintura sai das **mesmas fórmulas da forma** (`cajado.py`): cada vértice guarda a posição de desenho.
@@ -100,6 +105,11 @@ Pintados por `kits/pintura.py`, tudo gerado pelo estúdio (nenhuma textura baixa
 
 **Sombra no pano:** `ao_sem_trocaveis` assa o AO dos panos sem as peças que trocam (`TROCAVEIS`) e devolve só 30%
 (`CONTATO`) da sombra delas, borrada. Vale no próximo `modelo.py`.
+Saia, manga, capuz e mozeta (`SOLTOS`) usam o AO do próprio pano: a sombra do escapulário, do livro e do crânio ficava em blocos na
+saia e saía do lugar no andar. Restam 35% dela, bem borrada (`CONTATO_SOLTO`).
+
+**Teste em cópia:** copie a pasta `estudio/` de verdade. Com link simbólico, a cópia grava as imagens na mesma pasta
+`estudio/vendor/texturas/gerado/` do projeto, e as cenas `.blend` guardadas passam a mostrar o teste.
 
 ## Atributos usados (nenhum número de vértice, nenhuma coordenada fixa)
 `peca`, `pano_folha`, `pano_borda`, `pano_barra`, `pano_st`, `pano_m`, `pano_perim`, `pano_prega`;
