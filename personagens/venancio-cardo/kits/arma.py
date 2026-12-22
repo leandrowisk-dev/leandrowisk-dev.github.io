@@ -34,6 +34,8 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from scipy.optimize import linprog
 from scipy.spatial import cKDTree
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -674,32 +676,49 @@ def _coxim(m, arv):
     return obs
 
 
-def _faixa_no_cranio(m, arv, M, mat, larg=0.020, alto=0.040):
-    """Aro que assenta na testa e dá a volta na calota: cada altura do aro segue o osso dela."""
+def _faixa_no_cranio(m, osso, M, mat, larg=0.020, alto=0.040, folga=0.0028):
+    """Aro rígido em volta da testa e da calota, fechado por dentro, a `folga` do osso: a medida sai da superfície
+    inteira do crânio, não de raios soltos (entre um raio e outro o osso furava o ouro)."""
     PR = _pr()
     s = CJ.CRANIO["escala"]
-    n, hs = 32, (-larg / 2, 0.0, larg / 2)
-    ang = np.arange(n) * 2 * math.pi / n
-    c = [M @ (Vector((0, 0.010, alto + 0.012 * math.sin(a))) * s) for a in ang]
-    cima = (M.to_3x3() @ Vector((0, 0, 1))).normalized()
-    fora = [(M.to_3x3() @ Vector((math.cos(a), math.sin(a), 0.0))).normalized() for a in ang]
-    R = np.zeros((3, n))
-    for j, dz in enumerate(hs):
-        for k in range(n):
-            for da in (-0.07, 0.0, 0.07):
-                for e in (-0.003, 0.003):
-                    f = Matrix.Rotation(da, 3, cima) @ fora[k]
-                    h = arv.ray_cast(c[k] + cima * (dz + e) + f * 0.2, -f, 0.25)[0]
-                    if h is not None:
-                        R[j, k] = max(R[j, k], (h - c[k]).dot(fora[k]))
-        for _ in range(8):
-            R[j] = np.maximum(R[j], (np.roll(R[j], 1) + np.roll(R[j], -1)) / 2)
-    R[1] = np.maximum(R[1], (R[0] + R[2]) / 2)
-    w = larg / 2
-    perfil = [(-w, -0.0005), (-w, 0.0054), (-w * 0.70, 0.0054), (-w * 0.60, 0.0036), (w * 0.60, 0.0036), (w * 0.70, 0.0054), (w, 0.0054), (w, -0.0005)]
-    vs = [c[k] + fora[k] * (float(np.interp(z, hs, R[:, k])) + e) + cima * z for z, e in perfil for k in range(n)]
-    fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(perfil) - 1) for k in range(n)]
+    n, w = 32, larg / 2
+    v = np.array([tuple(M.inverted() @ (osso.matrix_world @ q.co)) for q in osso.data.vertices])
+    osso.data.calc_loop_triangles()
+    t = v[np.array([tuple(q.vertices) for q in osso.data.loop_triangles])]
+    g = [(i / 6, j / 6) for i in range(7) for j in range(7 - i)]
+    q = np.concatenate([t[:, 0] * (1 - i - j) + t[:, 1] * i + t[:, 2] * j for i, j in g]) - np.array([0, 0.010 * s, 0])
+    a = np.arctan2(q[:, 1], q[:, 0]) % (2 * math.pi)
+    z, r = q[:, 2] - (alto + 0.012 * np.sin(a)) * s, np.hypot(q[:, 0], q[:, 1])
+    # função de apoio: h(t) = quanto o aro avança na direção t. Série curta em h, com raio de curva mínimo, dá uma roda
+    # sempre convexa e sem canto; a programação linear acha a menor que cobre todas as fatias do osso
+    K = np.arange(8)
+    base = lambda t: np.hstack([np.cos(np.outer(t, K)), np.sin(np.outer(t, K[1:]))])           # noqa: E731
+    k2 = np.r_[K, K[1:]] ** 2
+    ta = np.arange(128) * 2 * math.pi / 128
+    B, O = base(ta), np.zeros((128, 15))
+    A, lim = [np.hstack([B * (1 - k2), O]), np.hstack([O, B * (1 - k2)])], [np.full(256, 0.022)]
+    px, py = r * np.cos(a), r * np.sin(a)
+    for zf in np.linspace(-w - folga, w + folga, 13):
+        p = np.abs(z - zf) < 0.0012
+        y = float(np.clip((zf + w) / larg, 0, 1))
+        A.append(np.hstack([B * (1 - y), B * y]))
+        lim.append((np.cos(ta)[:, None] * px[p] + np.sin(ta)[:, None] * py[p]).max(1))
+    x = linprog(np.r_[B.mean(0), B.mean(0)], -np.vstack(A), -np.concatenate(lim), bounds=(None, None)).x.reshape(2, 15)     # borda de baixo, borda de cima
+    t, d1 = np.arange(n) * 2 * math.pi / n, 1e-4
+    nn = np.stack([np.cos(t), np.sin(t)], 1)
+    P = [(base(t) @ q)[:, None] * nn + ((base(t + d1) - base(t - d1)) @ q / (2 * d1))[:, None] * np.stack([-nn[:, 1], nn[:, 0]], 1) for q in x]
+    e0 = folga
+    perfil = [(-w, e0), (-w, e0 + 0.0054), (-w * 0.70, e0 + 0.0054), (-w * 0.60, e0 + 0.0036), (w * 0.60, e0 + 0.0036), (w * 0.70, e0 + 0.0054), (w, e0 + 0.0054), (w, e0)]
+    vs = []
+    for h, e in perfil:
+        y = (h + w) / larg
+        for u in P[0] * (1 - y) + P[1] * y + nn * e:
+            vs.append(M @ Vector((u[0], 0.010 * s + u[1], (alto + 0.012 * u[1] / np.hypot(*u)) * s + h)))
+    q = len(perfil)
+    fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) % q * n + (k + 1) % n, (i + 1) % q * n + k) for i in range(q) for k in range(n)]
     ob = PR.malha("aro_da_testa", vs, fs, mat)
+    d = [x[3] for x in map(BVHTree.FromPolygons([tuple(x) for x in vs], fs).find_nearest, [osso.matrix_world @ p.co for p in osso.data.vertices]) if x[3] is not None]
+    print(f"[kits] aro da testa: folga mínima do osso {min(d) * 1000:.1f} mm; fura {len(BVHTree.FromPolygons([tuple(x) for x in vs], fs).overlap(BVHTree.FromObject(osso, bpy.context.evaluated_depsgraph_get())))} faces")
     PR.uv_smart(ob, 66)
     return PR.acabar(ob, 35, wn=False)
 
@@ -722,7 +741,7 @@ def arma_4(m):
     sino += [PR.acabar(pg, 50, wn=False), laco]
     galao = [o for o in cr if o.name.startswith(("tira", "no"))]
     return {"haste": pau, "ferragem": pega + CJ.ponteira(m) + CJ.virola(m) + corpo, "bracos_em_t": _bracos(m) + _bracos(m, 0.62, 1868.0, (math.pi / 2, -math.pi / 2)),
-            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m, arv) + aneis + ouro + galao + [_faixa_no_cranio(m, arv, M, m["ouro"])],
+            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m, arv) + aneis + ouro + galao + [_faixa_no_cranio(m, cr[0], M, m["ouro"])],
             "janelas_do_no": fundo, "cranio_e_ossos": [o for o in cr if o not in galao] + ossos, "sino": sino}
 
 

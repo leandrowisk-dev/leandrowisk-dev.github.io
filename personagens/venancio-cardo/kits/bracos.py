@@ -86,7 +86,7 @@ def modelar(n, ctx):
             for i in range(len(pts) - 1):
                 q += [pts[i], C.no_carta(c, float(meio[0, 60]) * .995 * (1 if (i + f) % 2 else -1), (x[i] + x[i + 1]) / 2, 9.5)[0]]
             cor.append(C.corda(np.array(q + [pts[-1]]), 6))
-        o.append(C.solido("corda", cor, M("corda")))
+        o.append(C.cordas("corda", cor, M("corda")))
         y = 96
         d = np.minimum(np.abs(caixa2(a - 34, b - y, 13, 16, 4) + 2.8) - 2.8, np.maximum(np.abs(b - y) - 2.2, np.abs(a - 34) - 13))
         casca("fivela", d, 6, 11.5, M("bronze"), 220, boleado=1.8, dentro_ate=2)
@@ -105,10 +105,10 @@ def modelar(n, ctx):
             u = np.clip((b - 4) / (B + 4), 0, 1)
             meia = 17 * np.interp(u, [0, .1, .5, .8, 1], [.55, .8, 1, .68, .03])
             d = np.maximum((np.abs(x) - meia) * .95, np.maximum(4 - b, b - B - 7))
-            d = np.maximum(d, -np.where(b > 72, np.abs(x) - 1.0, 9))
+            d = np.maximum(d, -(np.abs(x) - 3.2 * np.clip((b - B + 14) / 21, -1, 1)))          # só a ponta abre em V
             if i == 1:
                 d = np.maximum(d, -(jan - 1))
-            casca(f"pena{i}", d, 4 + 1.2 * (i != 1), 7 + 1.2 * (i != 1) + 1.7 * gauss(x, 2) + 2.4 * (1 - np.abs(x) / 17), M("aco"), 260, boleado=.5)
+            casca(f"pena{i}", d, 2.0, 7 + 1.2 * (i != 1) + 1.7 * gauss(x, 2) + 2.4 * (1 - np.abs(x) / 17), M("aco"), 260, boleado=.5)
         for y in (6, B - 22):
             casca(f"anel{y}", np.abs(b - y) - 4.5, 2, 10.6 - .10 * (b - y) ** 2, M("latao"), 260, boleado=1.4, dentro_ate=2)
     elif n == 4:

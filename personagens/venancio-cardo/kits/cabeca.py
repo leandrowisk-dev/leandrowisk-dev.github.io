@@ -81,6 +81,9 @@ def cartas(ctx):
 
 
 # ==========================================================================
+COST_MASCARA, COST_ARO = (-34, -19, -4, 11), (-42, -26, 26, 42)     # centros dos pontos em X do nível 1 (mm na carta)
+
+
 def mascara(n, ctx, c):
     a, b = c.a.astype(np.float32), c.b.astype(np.float32)
     u = np.abs(a)
@@ -98,7 +101,9 @@ def mascara(n, ctx, c):
             corte = np.minimum(corte, np.hypot(a - x, np.maximum(np.abs(b + 6) - 13, 0)) - 3)
         top = top + 1.5 * liso(7, 5, np.abs(d))
     elif n == 3:                                                       # mandíbula: leito raso; os dentes são peças
-        top = top + 3.4 * liso(-22, -34, b) + 2.0 * liso(20, 27, b) - 3.0 * liso(2, -2, np.abs(b + 4) - 17) * liso(60, 52, u)
+        v = np.abs(b + 4)
+        top = top + 3.4 * liso(-22, -34, b) + 2.0 * liso(20, 27, b) - 2.2 * liso(2, -2, v - 17) * liso(60, 52, u)
+        top = top + 2.6 * np.cos(np.pi * a / 11.2 + np.pi / 2) ** 2 * liso(12, 17, v) * liso(31, 20, v) * liso(58, 52, u)        # osso que sobe em volta de cada raiz
     elif n == 6:                                                       # mandíbula: duas filas de dentes e o osso do queixo
         x = (a / 11.5) % 1.0
         vao = np.minimum(x, 1 - x) * 11.5 - 2.4
@@ -108,29 +113,29 @@ def mascara(n, ctx, c):
         if n == 6:
             corte = np.minimum(corte, np.where(u < 54, np.abs(b + 4 + 2.0 * np.sin(a / 6)) - 2.0, 9))
     e = d if corte is None else np.maximum(d, -corte)
-    o.append(C.folha("mascara", c, e, 5.0, top, m, 470, boleado=.9, dentro_ate=8))
+    o.append(C.folha("mascara", c, e, 5.0, C.furos_x(c, top, [(0, y) for y in COST_MASCARA], 14, 10, 4) if n == 1 else top, m, 560 if n == 1 else 470, boleado=.9, dentro_ate=8))
     if corte is not None and n == 6:
         o.append(C.folha("mascara_luz", c, np.maximum(corte - 1, d + 3), 4.5, 6.8, ctx.mat("luz"), 260, boleado=.4, dentro_ate=2))
     if n in (3, 4, 5):
         x = np.linspace(-72, 72, 80)
         o.append(C.friso("mascara_fio", c, np.stack([x, np.interp(np.abs(x), [0, 14, 40, 75], [42, 38, 30, 34]) - 3], 1), 3.2, 2.6, top, ctx.mat({3: "latao", 4: "ouro", 5: "prata"}[n]),
-                         fechada=False, n=26, perfil=[(-1, None), (-.5, 1), (.5, 1), (1, None)]))
+                         fechada=False, n=22, perfil=[(-1, None), (-.5, 1), (.5, 1), (1, None)]))
     if n == 3:                                                         # 10 dentes à vista, em duas filas que fecham
         ds = []
         for i in range(10):
             x = (i - 4.5) * 11.2
             for s, L, w in ((1, 15.5, 5.3), (-1, 13.0, 4.9)):
                 k = (1.0 if i % 9 else .86) * (1 - .05 * abs(i - 4.5) / 4.5)
-                pts = [C.no_carta(c, x, -4 + s * y, h)[0] for y, h in ((L * k, 6.5), (L * k * .72, 10.2), (4, 11.6), (.7, 9.2))]
-                ds.append(C.varrer(np.array(pts), np.array([[w * .62, 3.2], [w, 3.6], [w * .96, 3.4], [w * .74, 2.0]]) * [1, 1],
-                                   [(1, -.6), (.62, .8), (-.62, .8), (-1, -.6)], ref=C.no_carta(c, x, -4, 0)[1], ponta=False))
+                pts = [C.no_carta(c, x, -4 + s * y, h)[0] for y, h in ((L * k + 5, 6.0), (L * k * .82, 9.4), (5, 10.8), (.5, 9.0))]
+                ds.append(C.varrer(np.array(pts), np.array([[w * .60, 3.4], [w, 4.0], [w * 1.05, 3.8], [w * .86, 2.6]]),
+                                   [(1, -1.2), (.66, .92), (-.66, .92), (-1, -1.2)], ref=C.no_carta(c, x, -4, 0)[1], ponta=False))
         o.append(C.solido("mascara_dentes", ds, m, 50))
     if n == 5:
         o.append(C.folha("mascara_runa", c, np.maximum(np.abs(b + 6) - 11, u - 50), top - 1, top + .7, ctx.mat("esmalte"), 120, dentro_ate=2))
         import peito
         o.append(C.folha("mascara_letras", c, peito.runas(a, b + 6, 8, u - 48), top, top + 1.5, ctx.mat("runa"), 220, dentro_ate=2))
     if n == 1:
-        o.append(C.solido("mascara_corda", [x for y in (-34, -19, -4, 11) for x in C.ponto_x(c, 0, y, 13, 10, top, 4.5)], ctx.mat("corda")))
+        o.append(C.cordas("mascara_corda", [x for y in COST_MASCARA for x in C.ponto_x(c, 0, y, 14, 10, top, 4)], ctx.mat("corda")))
     return o
 
 
@@ -158,10 +163,10 @@ def aro(n, ctx, c):
         tr = C.rachaduras(c, lin)
         top = top + 1.5 * liso(8, 1, np.abs(d)) - 3.2 * liso(3, .2, tr)
     if n in (2, 3, 4, 5):
-        alma = {2: [(-20, 6.4), (-16, 6.4), (-15, 5), (15, 5), (16, 6.4), (20, 6.4)], 3: [(-20, 4.6), (0, 8.4), (20, 4.6)]}.get(n, [(-20, 5), (0, 5.6), (20, 5)])
+        alma = {2: [(-20, 6.4), (-16, 6.4), (-15, 5), (15, 5), (16, 6.4), (20, 6.4)], 3: [(-20, 4.6), (-12, 6.7), (-4, 8.1), (4, 8.1), (12, 6.7), (20, 4.6)]}.get(n, [(-20, 5), (0, 5.6), (20, 5)])
         o.append(C.cinta("aro", c, [(-20, .5), *alma, (20, .5)], m))
     else:
-        o.append(C.folha("aro", c, d, .8, top, m, {1: 640}.get(n, 460), boleado=2.0 if n == 1 else .8, dentro_ate=3))
+        o.append(C.folha("aro", c, d, .8, C.furos_x(c, top, [(x, 0) for x in COST_ARO], 13, 20, 4.6, 1.1) if n == 1 else top, m, {1: 760}.get(n, 460), boleado=2.0 if n == 1 else .8, dentro_ate=3))
     if n == 6:
         o.append(C.folha("aro_luz", c, np.maximum(tr, d + 1.5), 1.2, top + 1.6 * liso(3, .2, tr), ctx.mat("luz"), 220, boleado=.4, dentro_ate=2))
         o.append(C.folha("aro_fenda", c, np.maximum(frente - 1, np.abs(b) - 18), .8, 2.4, ctx.mat("luz"), 60, dentro_ate=2))
@@ -186,7 +191,7 @@ def aro(n, ctx, c):
     if n == 1:
         for s in (-1, 1):
             o.append(C.folha(f"ilhos{s}", c, np.abs(np.hypot(a - s * L * .50, b) - 8) - 4.5, top - 1, top + 3.6, ctx.mat("bronze"), 170, boleado=2, dentro_ate=2))
-        o.append(C.solido("aro_corda", [x for y in (-40, -28, 28, 40) for x in C.ponto_x(c, y, 0, 13, 17, top, 5.5)], ctx.mat("corda")))
+        o.append(C.cordas("aro_corda", [x for y in COST_ARO for x in C.ponto_x(c, y, 0, 13, 20, top, 4.6)], ctx.mat("corda")))
     return o
 
 

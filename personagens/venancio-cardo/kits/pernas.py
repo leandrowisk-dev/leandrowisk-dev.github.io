@@ -101,16 +101,17 @@ def modelar(n, ctx):
         o.append(C.solido("penas", ps, M(mat), 24))
     if n == 1:
         larg = 20 + 4 * np.sin(a / 11) + 3 * np.sin(a / 4.3)                                  # capa de couro dobrada na crista
-        F("capa", np.maximum(np.maximum(arco - b - larg, b - arco - 5), np.abs(a - 8) - 72), top - 6, top + 4.5 + .6 * V.ruido(a.shape, 9, 7), M("couro_gasto"), 300,
+        capa = top + 4.5 + .6 * V.ruido(a.shape, 9, 7)
+        pts = [(x, float(np.interp(x, cr[ordem, 0], cr[ordem, 1]))) for x in np.linspace(-52, 70, 5)]
+        F("capa", np.maximum(np.maximum(arco - b - larg, b - arco - 5), np.abs(a - 8) - 72), top - 6, C.furos(c, capa, [(x - 4, y - 15) for x, y in pts], 6), M("couro_gasto"), 330,
           boleado=2.2, dentro_ate=4)
         cor = []
-        for x in np.linspace(-52, 70, 5):
-            y = float(np.interp(x, cr[ordem, 0], cr[ordem, 1]))
-            h = float(C.no_campo(c, top, x, y - 12))
-            cor.append(C.corda(np.array([C.no_carta(c, x + dx, y + dy, h + dh)[0] for dx, dy, dh in ((-4, -17, 2), (-2, -10, 8), (1, 2, 7), (3, 6, -6))]), 7.5))
+        for x, y in pts:                                                                      # sai do furo e dobra na crista
+            cor.append(C.corda(np.array([C.no_carta(c, x + dx, y + dy, capa + dh)[0] for dx, dy, dh in
+                                         ((-4, -15.6, -6), (-3.8, -14.4, .4), (-2.6, -9, 2.6), (.6, 1.5, 2.2), (2, 6.5, -2), (3, 6, -11))]), 6))
         for dx in (0, 9):                                                                     # corda que dá volta no pé e no cinto
             cor.append(C.corda(np.array([C.no_carta(c, x, y, h)[0] for x, y, h in ((-36, -26 - dx, -4), (-24, -27 - dx, 11), (4, -29 - dx, 15), (32, -27 - dx, 11), (45, -26 - dx, -4))]), 8))
-        o.append(C.solido("cordas", cor, M("corda")))
+        o.append(C.cordas("cordas", cor, M("corda")))
     elif n == 2:
         F("aro", np.maximum(np.maximum(arco - b - 17, b - arco - 3), np.maximum(-96 - a, a - 96)), top - 7, top + 3.4, M("ferro"), 150, boleado=.8, dentro_ate=4)
         for x0 in (-40, 46):

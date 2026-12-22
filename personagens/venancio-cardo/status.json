@@ -20,8 +20,9 @@
     },
     "modelador": {
       "inicio": "2026-12-22T13:25:47+00:00",
-      "estado": "em_andamento",
-      "nota": "Refinando vértebras da coluna e penas do Aço"
+      "estado": "concluido",
+      "nota": "Vértebras, penas, costuras e coroa refeitas",
+      "fim": "2026-12-22T14:31:14+00:00"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -35,10 +36,9 @@
       "fim": "2026-12-22T12:01:15+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-22T13:25:47+00:00",
-      "estado": "concluido",
-      "nota": "Os 6 kits pintados; falta só regerar depois dos ajustes de forma",
-      "fim": "2026-12-22T14:02:00+00:00"
+      "inicio": "2026-12-22T14:31:14+00:00",
+      "estado": "em_andamento",
+      "nota": "Últimos retoques de pintura antes da geração final"
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
@@ -47,6 +47,6 @@
       "fim": "2026-12-22T14:14:14+00:00"
     }
   },
-  "atualizado": "2026-12-22T14:14:14+00:00",
+  "atualizado": "2026-12-22T14:31:14+00:00",
   "rodada": 11
 }

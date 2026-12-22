@@ -43,6 +43,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.interpolate import poly_3d_calc
 
 from humano import prender, posar, pose_descanso
+import vertebra as VERTEBRA
 
 P = "mixamorig:"
 TEXEL = {"uv_por_m": None}      # preenchido por igualar_texel()
@@ -951,28 +952,6 @@ def cranio(nome, material, escala=1.0, mandibula=True, alvo_tris=1500, vazio=Non
 # Referencial de cada osso: origem no meio da base que encosta no pano; X = para o lado,
 # Y = para cima (ao longo da coluna), +Z = para fora do pano (ponta do processo espinhoso).
 
-def _campo_vertebra(tipo):
-    """Vértebra vista por trás. Medidas em mm (de ponta a ponta dos transversos:
-    cervical 44, torácica 56, lombar 70); devolve (campo em m, meia largura, meia altura, altura)."""
-    def f(pm):
-        p = s_espelho(pm * 1000.0)
-        if tipo == "cervical":
-            d = s_une(s_elipsoide(p, (0, 0, 3), (12.5, 10, 7)), s_elipsoide(p, (0, 1, 8), (9, 9.5, 5)), k=5)
-            d = s_une(d, s_capsula(p, (9, 2, 5), (19, 1, 5), 5.2, 4.6), k=5)
-            d = s_une(d, s_capsula(p, (0, 0, 10), (0, -13, 15), 4.6, 4.0), k=4)
-        elif tipo == "toracica":
-            d = s_une(s_elipsoide(p, (0, 0, 3), (15.5, 13, 8)), s_elipsoide(p, (0, 2, 9), (11, 12, 6)), k=6)
-            d = s_une(d, s_capsula(p, (10, 5, 8), (22.5, 10, 9), 5.6, 5.2), k=5)
-            d = s_une(d, s_capsula(p, (0, 3, 13), (0, -20, 20), 5.0, 3.8), k=4)         # espinhoso longo, caído
-        else:
-            d = s_une(s_elipsoide(p, (0, 0, 4), (21, 15, 9)), s_elipsoide(p, (0, 1, 10), (14.5, 14, 6.5)), k=7)
-            d = s_une(d, s_capsula(p, (15, 4, 8), (29.5, 7, 7.5), 6.0, 5.4), k=6)
-            d = s_une(d, s_caixa(p, (0, -5, 16), (4.4, 10.5, 9), 3.4), k=4)             # espinhoso em machadinha
-        return np.maximum(d, -p[..., 2]) / 1000.0                                       # base plana em z = 0
-    lim = {"cervical": (0.026, 0.018, 0.020), "toracica": (0.032, 0.027, 0.025), "lombar": (0.038, 0.024, 0.027)}[tipo]
-    return f, lim
-
-
 FORAMES_SACRO = ((22, 19.0), (3, 15.0), (-15, 11.0))
 
 
@@ -1012,16 +991,14 @@ _MODELOS_OSSO = {}
 
 
 def _modelo_osso(tipo, material, alvo, vazio=None):
-    """Malha-base (uma por tipo) dos ossos do relicário; copiada para cada peça."""
+    """Malha-base do sacro e da falange; copiada para cada peça (as vértebras estão em vertebra.py)."""
     if tipo not in _MODELOS_OSSO:
         if tipo == "falange":
             ob = osso_sdf("_falange", _campo_falange, (-.010, -.008, -.048), (.010, .008, .003), 0.0009, alvo, material,
                           canto=0.08)
         else:
-            f, (a, b, c) = (_campo_sacro, (0.050, 0.058, 0.024)) if tipo == "sacro" else _campo_vertebra(tipo)
-            ob = osso_sdf("_" + tipo, f, (-a, -b, -0.002), (a, b, c), 0.0013 if tipo == "sacro" else 0.0011, alvo,
-                          material, sem_base=lambda cen, n: cen.z < 0.0006 and n.z < -0.5,
-                          canto=0.22 if tipo == "sacro" else 0.08)
+            ob = osso_sdf("_sacro", _campo_sacro, (-0.050, -0.058, -0.002), (0.050, 0.058, 0.024), 0.0013, alvo,
+                          material, sem_base=lambda cen, n: cen.z < 0.0006 and n.z < -0.5, canto=0.22)
         if tipo == "sacro" and vazio is not None:
             ob.data.materials.append(vazio)
             for pl in ob.data.polygons:
@@ -1037,7 +1014,7 @@ def _modelo_osso(tipo, material, alvo, vazio=None):
 COLUNA = (["cervical"] * 4 + ["toracica"] * 6 + ["lombar"] * 4)
 PASSO_COLUNA = {"cervical": 3.4, "toracica": 3.8, "lombar": 4.2}
 ESCALA_COLUNA = [1.00, 1.06, 1.12, 1.18, 1.02, 1.06, 1.10, 1.14, 1.18, 1.22, 1.08, 1.12, 1.16, 1.20]
-TRIS_OSSO = {"cervical": 94, "toracica": 104, "lombar": 114, "sacro": 230, "falange": 62}
+TRIS_OSSO = {"cervical": 260, "toracica": 320, "lombar": 320, "sacro": 230, "falange": 62}
 
 
 def _raio_no_pano(t, p, d, alcance=0.3):
@@ -1067,11 +1044,12 @@ def _fita_teto(nome, pts, normais, larg, alt, material):
     return ob
 
 
-def coluna(m, pano, z_topo, z_ultima, z_sacro, giro=1.0):
+def coluna(m, pano, z_topo, z_ultima, z_sacro, giro=1.0, tris=TRIS_OSSO, costura=True):
     """
     14 vértebras + sacro costuradas no painel das costas. Cada osso acha o seu lugar por raio
     na superfície do pano (`pano`, BVH da folha de fora), toma a inclinação dela e tem a base
     moldada na dobra (nada flutua, nada afunda). Devolve (objeto no mundo, lista de ossos).
+    A forma das vértebras vem de vertebra.py (uma diferente da outra); costura=False traz só os ossos (kits).
     """
     osso, corda, preto = m["osso"], mat(m, "cinza_mortalha__corda"), m["tinta_preta"]
     r = random.Random(1348)
@@ -1084,9 +1062,14 @@ def coluna(m, pano, z_topo, z_ultima, z_sacro, giro=1.0):
     lista = [(tipo, z, e) for tipo, z, e in zip(COLUNA, zs, ESCALA_COLUNA)] + [("sacro", z_sacro, 1.0)]
     pecas, info = [], []
     for i, (tipo, z, e) in enumerate(lista):
-        me = _modelo_osso(tipo, osso, TRIS_OSSO[tipo], preto).copy()
-        ob = bpy.data.objects.new(f"{tipo}_{i + 1}", me)
-        bpy.context.scene.collection.objects.link(ob)
+        if tipo == "sacro":
+            me = _modelo_osso(tipo, osso, tris[tipo], preto).copy()
+            ob = bpy.data.objects.new(f"{tipo}_{i + 1}", me)
+            bpy.context.scene.collection.objects.link(ob)
+        else:
+            ob = VERTEBRA.osso(tipo, i, tris[tipo], osso, f"{tipo}_{i + 1}")
+            me = ob.data
+            uv_smart(ob, 66)                     # tem face por baixo dos processos: a projeção plana sobreporia
         meia_x = max(v.co.x for v in me.vertices) * e
         meia_y = max(v.co.y for v in me.vertices) * e
         # plano do pano sob o osso: 3 × 3 raios
@@ -1116,15 +1099,26 @@ def coluna(m, pano, z_topo, z_ultima, z_sacro, giro=1.0):
             s = max(-0.012, min(0.012, (hit - w).dot(Zn))) if hit is not None else 0.0
             v.co = T @ Vector((c.x, c.y, c.z + 0.0004 + s * (1 - 0.4 * min(1.0, c.z / alt))))
         me.update()
-        t_o = BVHTree.FromObject(ob, bpy.context.evaluated_depsgraph_get(), deform=False)
+        t_o = BVHTree.FromPolygons([tuple(v.co) for v in me.vertices], [tuple(q.vertices) for q in me.polygons])
         partes = [ob]
+        if not costura:
+            info.append({"tipo": tipo, "centro": o.copy(), "normal": Zn.copy(), "objs": partes, "meia_y": meia_y})
+            pecas += partes
+            continue
         # pontos de costura: um cordão curto por cima de cada transverso (e de cada asa do sacro)
         for lado in (-1, 1):
             xs = lado * meia_x * (0.60 if tipo != "sacro" else 0.62)
-            alvo_y = {"cervical": 0.001, "toracica": 0.008, "lombar": 0.006, "sacro": 0.033}[tipo] * e
-            meio = 0.0115 * e if tipo != "sacro" else 0.014
+            alvo_y = {"cervical": 0.0008, "toracica": 0.0066, "lombar": 0.0038, "sacro": 0.033}[tipo] * e
+            meio, dentro = (0.0088 * e, 0.0014) if tipo != "sacro" else (0.014, 0.0056)
+            if tipo != "sacro":                  # o ponto mais alto do transverso neste x: o cordão passa por cima dele
+                alt_y = []
+                for dy in range(-5, 6):
+                    w = T @ Vector((xs, alvo_y + dy / 1000, 0))
+                    hit = t_o.ray_cast(w + Zn * 0.06, -Zn, 0.075)[0]
+                    alt_y.append(((hit - w).dot(Zn) if hit is not None else -1, -abs(dy), dy))
+                alvo_y += max(alt_y)[2] / 1000
             pts, nn = [], []
-            for dy, no_osso in ((meio, False), (meio * 0.40, True), (-meio * 0.40, True), (-meio, False)):
+            for dy, no_osso in ((meio, False), (dentro, True), (-dentro, True), (-meio, False)):
                 w = T @ Vector((xs + lado * dy * 0.25, alvo_y + dy, 0))
                 hit = None
                 if no_osso:
@@ -1140,7 +1134,7 @@ def coluna(m, pano, z_topo, z_ultima, z_sacro, giro=1.0):
         info.append({"tipo": tipo, "centro": o.copy(), "normal": Zn.copy(), "objs": partes, "meia_y": meia_y})
         pecas += partes
     # cordão da medula: aparece nos vãos entre um osso e outro
-    for a, b in zip(info, info[1:]):
+    for a, b in zip(info, info[1:]) if costura else ():
         pa, pb = a["centro"] - Vector((0, 0, a["meia_y"] * 0.45)), b["centro"] + Vector((0, 0, b["meia_y"] * 0.45))
         pts = []
         for p in (pa, pb):

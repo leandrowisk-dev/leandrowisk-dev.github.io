@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import math
 
-import bpy
 import numpy as np
 from mathutils import Vector
 
@@ -56,23 +55,29 @@ def beirada(n, k, a, sg):
 
 
 def penas_da_beira(ctx, c, nome, k, top, sg):
-    """Nível 3: fila de penas que sai de baixo da chapa e abre para fora e para baixo, além do ombro."""
-    m, comp, larg, sobe = {0: (5, 78, 41, 40), 1: (5, 80, 40, 34), 2: (4, 84, 42, 26)}[k]
+    """Nível 3: fila de penas telhadas. O cálamo entra sob o friso da beirada, cada pena cobre um terço da vizinha e a
+    fila acompanha a placa de baixo; só a ponta abre um pouco para fora, e é ela que faz o contorno."""
+    m, comp, larg, abre = {0: (9, 60, 34, 16), 1: (9, 60, 34, 17), 2: (8, 62, 34, 19)}[k]
     ps = []
+    bm = float(c.b.max()) - 1
     for q, u in enumerate(np.linspace(-1, 1, m)):
-        x = u * (MEIA[k] - 16)
-        y = float(beirada(3, k, np.array([x]), sg)[0]) - 24
-        h = float(top.mean()) if not np.ndim(top) else float(C.no_campo(c, top, x, y))
-        p, nn = C.no_carta(c, x, y, h - 5 - .5 * (q % 2))
-        p1, _ = C.no_carta(c, x + 6 * u, y + 10, h - 5)
-        tg = (p1 - p) / np.linalg.norm(p1 - p)
-        lado = np.cross(tg, nn)
-        L = comp / 1000 * (1 - .14 * abs(u) + .05 * (q % 2))
-        g = math.radians(sobe)
-        s = np.linspace(0, 1, 5)
-        # sai rente à chapa e levanta a ponta: é a ponta que faz o contorno
-        pts = np.array([p + tg * L * t * math.cos(g * t) + nn * L * (t ** 1.6) * math.sin(g) for t in s])
-        ps.append(C.pena(pts, larg, nn + 0 * lado, alto=4.2))
+        x = u * (MEIA[k] - 13)
+        y = float(beirada(3, k, np.array([x]), sg)[0]) - 5.5
+        h = float(C.no_campo(c, top, x, y - 3))
+        L = comp * (1 - .20 * u * u - .18 * u ** 4 + (.05 if q % 2 else -.02))      # curta nas quinas: o braço erguido dobra a mozeta ali
+        pts = []
+        for t in np.linspace(0, 1, 7):
+            a_, b_, hh = x + 13 * u * (1 - .6 * u * u) * t, y + L * t, h - .6 + 3.0 * math.sin(math.pi * min(t * 1.4, 1)) * (k < 2) + (abre + 7 * u ** 4) * t ** 2.4
+            if b_ <= bm:
+                p, nn = C.no_carta(c, a_, b_, hh)
+            else:                                                      # passou do fim da carta: segue reto pela tangente
+                p, nn = C.no_carta(c, a_, bm, hh)
+                p0, _ = C.no_carta(c, a_, bm - 6, hh)
+                p = p + (p - p0) / 6 * (b_ - bm)
+            pts.append(p)
+            if t == 0:
+                n0 = nn
+        ps.append(C.pena(pts, larg * (1 - .10 * abs(u)), n0 * .5 + nn * .5, alto=2.6, giro=.17, curta=True))
     return C.solido(f"{nome}_penas{k}", ps, ctx.mat("aco"), 24)
 
 
@@ -162,21 +167,24 @@ def ombreira(n, ctx, c, lado):
         d2 = e if furo is None else smax(e, -furo, .6)
         top = dn + es + rel
         topos[k] = top
-        tr_n = {0: (900, 600, 420, 900, 520, 760), 1: (330, 260, 170, 200, 180, 280), 2: (300, 230, 150, 180, 200, 300)}[k][n - 1]
-        saida[k].append(C.folha(f"{nome}_p{k}", c, d2, dn, top, aco, tr_n, boleado=3.2 if n == 1 else (.7 if n in (3, 6) else 1.2),
+        tr_n = {0: (780, 520, 420, 720, 520, 690), 1: (290, 260, 170, 160, 180, 280), 2: (260, 230, 150, 150, 200, 300)}[k][n - 1]
+        rach, barra, cheio = [], [], top
+        if n == 1:                                                    # onde a corda entra no couro: rachadura e barra
+            rach = [(float(np.interp(y, r0[:, 1], r0[:, 0])), y) for y in (34, 54, 74, 94)] if k == 0 else []
+            barra = [(x, float(beirada(1, k, np.array([x]), sg)[0])) for x in np.linspace(-lg * .76, lg * .76, 4 if k == 0 else 3)]
+            cheio = C.furos(c, C.furos_x(c, top, rach, 27, 13, 6), [(x - 7, y - 17) for x, y in barra], 5.5)
+        saida[k].append(C.folha(f"{nome}_p{k}", c, d2, dn, cheio, aco, tr_n, boleado=3.2 if n == 1 else (.7 if n in (3, 6) else 1.2),
                                 vivo=48 if n == 1 else 36))
         # ---- o que é do nível
         s = saida[k]
         if n == 1:
             cordas = []
-            if k == 0:
-                for y in (34, 54, 74, 94):
-                    cordas += C.ponto_x(c, float(np.interp(y, r0[:, 1], r0[:, 0])), y, 26, 13, top, 7.5)
-            for x in np.linspace(-lg * .76, lg * .76, 4 if k == 0 else 3):      # barra chuleada
-                y = float(beirada(1, k, np.array([x]), sg)[0])
-                cordas.append(C.corda(np.array([C.no_carta(c, x + dx, y + dy, dn + dh)[0] for dx, dy, dh in
-                                                ((-7, -17, es - 2), (-6, -13, es + 4), (-1, -2, es + 5), (3, 5, 1), (4, 1, -4))]), 6.5))
-            s.append(C.solido(f"{nome}_corda{k}", cordas, ctx.mat("corda")))
+            for x, y in rach:
+                cordas += C.ponto_x(c, x, y, 27, 13, top, 6)
+            for x, y in barra:                                        # barra chuleada: sai do furo e dobra na beira
+                cordas.append(C.corda(np.array([C.no_carta(c, x + dx, y + dy, top + dh)[0] for dx, dy, dh in
+                                                ((-7.2, -17.5, -6), (-6.8, -16.5, .3), (-5, -12, 2.4), (-1, -3, 2.2), (2.5, 3.6, -2.5), (4, 1, -es - 4))]), 5.5))
+            s.append(C.cordas(f"{nome}_corda{k}", cordas, ctx.mat("corda")))
         if n == 2:
             if k == 0:                                                # aba levantada junto ao pescoço: chapa em pé, de beira dobrada
                 x = np.linspace(-80, 80, 60)
@@ -188,19 +196,19 @@ def ombreira(n, ctx, c, lado):
             if k == 0:                                                # duas cintas do pescoço à beirada
                 for q, x0 in enumerate((-46, 40)):
                     cin = np.maximum(np.abs(a - x0 - (b - 60) * .10 * np.sign(x0)) - 11, np.maximum(6 - b, 3 - lb))
-                    s.append(C.folha(f"{nome}_cinta{q}", c, cin, top - .5, top + 3.4, aco, 170, boleado=.8))
+                    s.append(C.folha(f"{nome}_cinta{q}", c, cin, top - .5, top + 3.4, aco, 130, boleado=.8))
                 pr = [(x0 + (y - 60) * .10 * np.sign(x0), y) for x0 in (-46, 40) for y in (18, 56, 92, 122)]
-                s.append(C.rebites(f"{nome}_reb{k}", c, pr, top + 3.4, ctx.mat("rebite"), 10))
+                s.append(C.rebites(f"{nome}_reb{k}", c, pr, top + 3.4, ctx.mat("rebite"), 10, lados=6))
             else:
                 y = (b0 + b1) / 2 + 9
                 s.append(C.rebites(f"{nome}_reb{k}", c, [(x, y - 8 * (x / lg) ** 2) for x in (-lg + 12, -lg * .3, lg * .3, lg - 12)], top,
-                                   ctx.mat("rebite"), 10))
+                                   ctx.mat("rebite"), 10, lados=6))
         if n == 3:
-            s.append(C.friso(f"{nome}_fio{k}", c, C.recuar(pol, 3.2), 3.4, 2.4, top, ctx.mat("latao"), n=40 if k == 0 else 30, perfil=[(-1, None), (-.6, .9), (.6, .9), (1, None)]))
+            s.append(C.friso(f"{nome}_fio{k}", c, C.recuar(pol, 3.2), 3.4, 2.4, top, ctx.mat("latao"), n=36 if k == 0 else 26, perfil=[(-1, None), (-.6, .9), (.6, .9), (1, None)]))
             s.append(penas_da_beira(ctx, c, nome, k, top, sg))
         if n == 4:
             larg = 12.0 if k == 0 else 10.0
-            s.append(C.friso(f"{nome}_friso{k}", c, C.recuar(pol, larg / 2 - .5), larg / 2, 4.2, dn + es, ctx.mat("ouro"), n=52 if k == 0 else 36, saia=5))
+            s.append(C.friso(f"{nome}_friso{k}", c, C.recuar(pol, larg / 2 - .5), larg / 2, 4.2, dn + es, ctx.mat("ouro"), n=44 if k == 0 else 30, saia=5))
             if k == 0:
                 for q in range(6):                                    # nervura no fundo de cada sulco, do pescoço à beirada
                     f_ = math.radians(-33 + 66 * q / 5)
@@ -212,7 +220,7 @@ def ombreira(n, ctx, c, lado):
                         if len(t) > 9:
                             s.append(C.friso(f"{nome}_ner{q}{t[0]}", c, np.stack([x[t], y[t]], 1), 3.2, 3.6, top, ctx.mat("ouro"), fechada=False, n=8,
                                              perfil=[(-1, None), (-.4, 1), (.4, 1), (1, None)], macio=1))
-                s.append(C.friso(f"{nome}_aro", c, C.linha_quatro_lobos(36, -2, 62), 5.5, 6.0, dn + es + 2, ctx.mat("ouro"), n=56, saia=6))
+                s.append(C.friso(f"{nome}_aro", c, C.linha_quatro_lobos(36, -2, 62), 5.5, 6.0, dn + es + 2, ctx.mat("ouro"), n=44, saia=6))
                 s.append(C.folha(f"{nome}_fundo", c, jan - 3, dn - .5, dn + 1.2, ctx.mat("fundo_janela"), 90, dentro_ate=2))
                 s.append(osso_da_mao(ctx, f"{nome}_osso", c, -2, 62, 46, dn + 1.5, -.5 * sg))
         if n == 5:
@@ -305,7 +313,7 @@ def velas_do_ombro(ctx, c, nome, topos, sg, saida):
             del y
         d = np.maximum(d, e + (.5 if k else -1.5))
         cima = topos[k] + 3.6 * np.sqrt(np.clip(-d / 7, 0, 1)) + .2
-        o = C.folha(f"{nome}_cera{k}", c, d, topos[k] - 1.2, cima, ctx.mat("cera"), 330 if k == 0 else 180, boleado=1.5, dentro_ate=2)
+        o = C.folha(f"{nome}_cera{k}", c, d, topos[k] - 1.2, cima, ctx.mat("cera"), 240 if k == 0 else 125, boleado=1.5, dentro_ate=2)
         if o:
             (out if k == 0 else saida[k]).append(o)
     return out
@@ -552,7 +560,7 @@ def vertebra_mestra(n, ctx, c):
                     q = [(s * (30 + dx), 34, 1), (s * (27 + dx), 21, 13), (s * (25 + dx), 8, 17), (s * (24 + dx), -8, 12), (s * (25 + dx), -20, 1)]
                     cs.append(C.corda([C.no_carta(c, *x)[0] for x in q], 6.5))
             cs.append(C.corda([C.no_carta(c, *x)[0] for x in ((-30, 14, 15), (-12, 5, 18), (0, 1, 21), (12, 5, 18), (30, 14, 15))], 6.5))
-            o.append(C.solido("mestra_corda", cs, ctx.mat("corda")))
+            o.append(C.cordas("mestra_corda", cs, ctx.mat("corda")))
         if n == 2:
             o.append(C.rebites("mestra_reb", c, [(-41, 8), (41, 8), (-14, 27), (14, 27)], top, ctx.mat("rebite"), 9))
             p, nn = C.no_carta(c, 0, 8, 10)
@@ -598,6 +606,28 @@ def lugares_da_coluna(z0=1.2141, z1=0.71):
 OSSO = {1: "osso_cru", 2: "osso", 3: "osso_polido", 4: "osso_limpo", 5: "osso_prateado", 6: "osso_negro"}
 
 
+TRIS_OSSO = {"cervical": 220, "toracica": 280, "lombar": 270, "sacro": 170}
+
+
+def _pesos_da(ob, fonte):
+    """Pesos de `fonte` (a coluna do modelo) pelos 3 vértices mais perto na altura do pano."""
+    from scipy.spatial import cKDTree
+    xz = lambda o: np.array([(v.co.x * .3, v.co.z) for v in o.data.vertices])             # noqa: E731  (a dobra corre em z)
+    d, k = cKDTree(xz(fonte)).query(xz(ob), k=3)
+    nomes = {g.index: g.name for g in fonte.vertex_groups}
+    fv = [{nomes[g.group]: g.weight for g in v.groups} for v in fonte.data.vertices]
+    ob.vertex_groups.clear()
+    for i in range(len(d)):
+        w = {}
+        for x, j in zip(1 / (d[i] + 1e-4), k[i]):
+            for q, y in fv[j].items():
+                w[q] = w.get(q, 0) + x * y
+        w = dict(sorted(w.items(), key=lambda q: -q[1])[:4])
+        t = sum(w.values())
+        for q, y in w.items():
+            (ob.vertex_groups.get(q) or ob.vertex_groups.new(name=q)).add([i], y / t, "REPLACE")
+
+
 def coluna(n, ctx):
     """Os ossos de hoje, na cor do nível, e o trilho: uma placa rígida por vértebra."""
     zs = lugares_da_coluna()
@@ -607,25 +637,13 @@ def coluna(n, ctx):
     a, b = c.a.astype(np.float32), c.b.astype(np.float32)
     out = []
     # ---- ossos
-    o = ctx.solta("escapulario_coluna").copy()
-    o.data = o.data.copy()
-    bpy.context.scene.collection.objects.link(o)
-    ossos = [i for i, m in enumerate(o.data.materials) if m and m.name == "osso"]
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(o.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index not in ossos], context="FACES")
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bm.to_mesh(o.data)
-    bm.free()
+    import props as PR
+    velha = ctx.solta("escapulario_coluna")
+    info, _ = PR.coluna({"osso": ctx.mat(OSSO[n]), "tinta_preta": ctx.mat(OSSO[n])}, t, zs[0], zs[-1], zs[-1] - .076, tris=TRIS_OSSO, costura=False)
+    o = ARM._juntar([x for q in info for x in q["objs"]], "coluna_ossos")
     for lay in list(o.data.uv_layers):
         o.data.uv_layers.remove(lay)
-    o.data.materials.clear()
-    o.data.materials.append(ctx.mat(OSSO[n]))
-    o.name = "coluna_ossos"
-    q, cv = C.curvatura(o)
-    V.atributo(o, "quina", q)
-    V.atributo(o, "cavidade", cv)
+    _pesos_da(o, velha)
     out.append(o)
     # ---- trilho
     lim = np.r_[zs[0] + (zs[0] - zs[1]) / 2 - .004, (zs[:-1] + zs[1:]) / 2, zs[-1] - (zs[-2] - zs[-1]) / 2]
@@ -637,6 +655,7 @@ def coluna(n, ctx):
     placas.append((.650, _sacro(n, ctx, c, a, b)))
     objs = [x for _, v in placas for x in v if x]
     V.ao_raios(objs + [o], [t], n=14)
+    C.H._skin(o, ctx.arm)
     for z, v in placas:
         v = [x for x in v if x]
         if v:
@@ -662,17 +681,17 @@ def _trecho(n, ctx, c, a, b, i, b0, b1, bz, r):
         g = r.uniform(-.09, .09)
         w = 35 + r.uniform(-3.5, 2.5)
         d = caixa2(a + r.uniform(-2, 2) + (b - m) * g, b - m - a * g * .6, w, h + 2.2, 3) + .9 * np.sin(a / 5 + i) * liso(3, 0, np.abs(np.abs(b - m) - h - 2))
-        o.append(C.folha(f"trilho{i}", k, d, .4, 3.2 + .7 * (i % 2) + .5 * V.ruido(a.shape, 9, i), ctx.mat("couro_gasto"), 90, boleado=1.6, dentro_ate=2))
+        o.append(C.folha(f"trilho{i}", k, d, .4, 3.2 + .7 * (i % 2) + .5 * V.ruido(a.shape, 9, i), ctx.mat("couro_gasto"), 56, boleado=1.6, dentro_ate=2))
         if i % 2 == 0:
-            o.append(C.solido(f"trilho_corda{i}", C.ponto_x(k, -24, b0, 13, 13, 3.6, 5) + C.ponto_x(k, 24, b0, 13, 13, 3.6, 5), ctx.mat("corda")))
+            o.append(C.cordas(f"trilho_corda{i}", C.ponto_x(k, -26 if i % 4 else 26, b0, 13, 13, 3.6, 4.4), ctx.mat("corda")))
     elif n == 2:
         d = caixa2(a, b - m, 35, h, 2.5)
         top = 3.4 + 1.4 * liso(5, 2, -d) + .35 * V.ruido(a.shape, 6, i)
-        o.append(C.folha(f"trilho{i}", k, d, .4, top, ctx.mat("ferro"), 90, boleado=.8, dentro_ate=2))
-        o.append(C.rebites(f"trilho_reb{i}", k, [(-28, m), (28, m)], 3.6, ctx.mat("rebite"), 9, lados=7))
+        o.append(C.folha(f"trilho{i}", k, d, .4, top, ctx.mat("ferro"), 56, boleado=.8, dentro_ate=2))
+        o.append(C.rebites(f"trilho_reb{i}", k, [(-28, m), (28, m)], 3.6, ctx.mat("rebite"), 9, lados=5))
         ce = np.maximum(np.abs(a - 15 - 2.5 * np.sin(b / 13)) - 3.8 - 1.4 * np.sin(b / 9 + 1), np.abs(b - m) - h)
         if i % 3 != 2:
-            o.append(C.folha(f"trilho_cera{i}", k, ce, 3, 6.6, ctx.mat("cera"), 50, boleado=2, dentro_ate=1))
+            o.append(C.folha(f"trilho_cera{i}", k, ce, 3, 6.6, ctx.mat("cera"), 36, boleado=2, dentro_ate=1))
     elif n == 3:                                           # espinha de peixe: um par de penas curtas
         for s in (-1, 1):
             g = math.radians(35)
@@ -683,13 +702,13 @@ def _trecho(n, ctx, c, a, b, i, b0, b1, bz, r):
             meia = 9.5 * np.interp(t_, [0, .12, .55, .85, 1], [.35, .8, 1, .62, .02])
             d = np.maximum((np.abs(v) - meia) * .92, np.maximum(-u, u - 48))
             d = smax(d, -np.where(u > 30, np.abs(v) - .6, 9), .3)
-            o.append(C.folha(f"pena{i}{s}", k, d, 1.2 + 3.0 * t_, 3.0 + 3.4 * t_ + 1.6 * gauss(v, 1.7) + 1.2 * (1 - np.abs(v) / 10), ctx.mat("aco"), 80,
+            o.append(C.folha(f"pena{i}{s}", k, d, 1.2 + 3.0 * t_, 3.0 + 3.4 * t_ + 1.6 * gauss(v, 1.7) + 1.2 * (1 - np.abs(v) / 10), ctx.mat("aco"), 60,
                              boleado=.4, dentro_ate=4))
     elif n == 4:
         d = caixa2(a, b - m, 35, h, 2)
         o.append(C.folha(f"trilho{i}", k, d, .4, 3.4, ctx.mat("aco_escurecido"), 40, boleado=.8, dentro_ate=2))
         o.append(C.folha(f"trilho_friso{i}", k, np.maximum(d - .4, 9 - (35 - np.abs(a)) - 0 if False else np.abs(np.abs(a) - 30.5) - 4.5), 2.4, 5.8,
-                         ctx.mat("ouro"), 70, boleado=1.3, dentro_ate=2))
+                         ctx.mat("ouro"), 44, boleado=1.3, dentro_ate=2))
     elif n == 5:
         d = caixa2(a, b - m, 35, h, 2)
         o.append(C.folha(f"trilho{i}", k, d, .4, 3.2, ctx.mat("esmalte"), 40, boleado=.8, dentro_ate=2))
@@ -699,13 +718,13 @@ def _trecho(n, ctx, c, a, b, i, b0, b1, bz, r):
         o.append(C.folha(f"letra{i}", k, let, 2.8, 4.2, ctx.mat("runa"), 36, dentro_ate=1))
     elif n == 6:
         o.append(C.folha(f"medula{i}", k, np.maximum(np.abs(a - 1.5 * np.sin(b / 5)) - 15 - 2.5 * np.sin(b / 7 + i), np.abs(b - m) - h - 1), .3, 2.2,
-                         ctx.mat("luz"), 60, dentro_ate=1))
+                         ctx.mat("luz"), 36, dentro_ate=1))
         pp = 130 - 46 * i / 13
         if b0 + 920 < 960:
             pp = min(pp, 100)
         ps = []
         for s in (-1, 1):
-            u = np.linspace(0, 1, 6)
+            u = np.linspace(0, 1, 5)
             x = 9 + (pp / 2 - 9) * np.sin(u * math.pi / 2)
             y = bz + 5 + 5 * np.sin(u * math.pi) - 25 * u ** 2.0
             if i == 0:
@@ -730,7 +749,7 @@ def _sacro(n, ctx, c, a, b):
     d = np.maximum((np.abs(a) - w + 0) * .86, y - 40)
     d = np.maximum(d, -62 - y)
     m = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "ouro", 5: "prata", 6: "metal_preto"}[n]
-    o = [C.folha("sacro_aro", k, d - 7, .4, 3.6 + 1.6 * liso(6, 2, np.abs(d - 3.5)), ctx.mat(m), 200, boleado=1.2 if n != 1 else 1.8, dentro_ate=2)]
+    o = [C.folha("sacro_aro", k, d - 7, .4, 3.6 + 1.6 * liso(6, 2, np.abs(d - 3.5)), ctx.mat(m), 120, boleado=1.2 if n != 1 else 1.8, dentro_ate=2)]
     if n in (5, 6):
         o.append(C.folha("sacro_luz", k, np.abs(d + 1) - 2.2, 3.4, 5.4, ctx.mat("runa" if n == 5 else "luz"), 120, dentro_ate=1))
     return o

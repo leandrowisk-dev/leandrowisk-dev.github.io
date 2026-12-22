@@ -23,7 +23,7 @@ import humano as H
 import materiais as MAT
 import texturas as T
 import volume as V
-from volume import smax
+from volume import gauss, liso, smax
 
 P = "mixamorig:"
 
@@ -283,9 +283,14 @@ def solido(nome, partes, mat, vivo=34):
     return ob
 
 
-def pena(pts, larg, ref, alto=3.4, giro=0.0):
-    """Pena de aço: lâmina de folha com a raque em aresta viva e as barbas caídas. pts (m) da raiz à ponta; larg em mm."""
+def pena(pts, larg, ref, alto=3.4, giro=0.0, curta=False):
+    """Pena de aço: lâmina de folha com a raque em aresta viva e as barbas caídas. pts (m) da raiz à ponta; larg em mm.
+    `curta`: 7 estações e seção de 4 cantos, para filas telhadas (metade dos triângulos)."""
     p = V.curva(np.asarray(pts, float), .004)
+    if curta:
+        p = p[np.round(np.linspace(0, len(p) - 1, 7)).astype(int)]
+        w, h = larg / 2 * np.array([.66, .92, 1.0, 1.0, .94, .68, .06]), alto * np.array([1.2, 1.1, 1, .95, .85, .6, .15])
+        return varrer(p, np.stack([w, h], 1), [(1, -.5), (0, 1), (-1, -.5), (0, -.3)], ref=ref, giro=np.full(7, giro), ponta=False)
     s = np.linspace(0, 1, 9)
     p = p[np.round(np.interp(s, [0, 1], [0, len(p) - 1])).astype(int)]
     w = larg / 2 * np.array([.26, .60, .86, .98, 1.0, .97, .86, .58, .06])
@@ -423,27 +428,77 @@ def pavio(p, alt=9, diam=4, eixo=(0, 0, 1)):
     return varrer(pts, np.array([1, .9, .6]) * diam / 2, circulo(5), ref=u)
 
 
-def corda(pts, diam=8, passo=None, lados=4, voltas=1.0):
-    """Corda de duas pernas torcidas: seção em 8 que gira ao longo da curva (m)."""
-    p = V.curva(np.asarray(pts, float), passo or diam / 1000 * .95)
-    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) * 1000
-    a = np.arange(lados) * 2 * math.pi / lados
-    r = np.where(np.arange(lados) % 2 == 0, 1.0, .62)
-    d = p - p.mean(0)
-    ref = np.array([0.13, 0.4, 0.9]) if np.linalg.norm(d[:, :2]) > np.linalg.norm(d[:, 2]) else np.array([0.9, 0.3, 0.1])
-    return varrer(p, np.full(len(p), diam / 2), np.stack([np.cos(a) * r, np.sin(a) * r], 1), ref=ref,
-                  giro=s / (diam * 2.2) * math.pi * voltas, ponta=False)
+def _estacoes(p, tol):
+    """Índices que bastam para a polilinha densa `p` não se afastar mais que `tol` (Douglas-Peucker)."""
+    fica, pilha = {0, len(p) - 1}, [(0, len(p) - 1)]
+    while pilha:
+        i, j = pilha.pop()
+        if j - i < 2:
+            continue
+        d = p[j] - p[i]
+        q = p[i + 1:j] - p[i]
+        e = np.linalg.norm(q - np.clip(q @ d / max(d @ d, 1e-12), 0, 1)[:, None] * d, axis=1)
+        k = int(e.argmax())
+        if e[k] > tol:
+            k += i + 1
+            fica.add(k)
+            pilha += [(i, k), (k, j)]
+    return sorted(fica)
 
 
-def ponto_x(c, a, b, larg, alt, h, diam=7):
-    """Costura em X sobre a carta: duas cordas curtas que entram na peça nas pontas."""
+def corda(pts, diam=8, lados=5, tol=.10):
+    """Cordão: tubo liso pela curva `pts` (m), aberto nas pontas (elas ficam dentro do furo). O fio enviesado é da pintura."""
+    p = V.curva(np.asarray(pts, float), diam / 4000)
+    p = p[_estacoes(p, tol * diam / 1000)]
+    s = np.diff(p, axis=0)
+    s /= np.linalg.norm(s, axis=1, keepdims=True) + 1e-12
+    t = np.vstack([s[:1], s[:-1] + s[1:], s[-1:]])
+    t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+    u = np.cross(t[0], np.eye(3)[np.abs(t[0]).argmin()])
+    ang = np.arange(lados) * 2 * math.pi / lados
+    A = []
+    for q, ti in zip(p, t):                                 # o quadro anda com a curva: não torce
+        u = u - ti * (u @ ti)
+        u /= np.linalg.norm(u) + 1e-12
+        A.append(q + diam / 2000 * (np.cos(ang)[:, None] * u + np.sin(ang)[:, None] * np.cross(ti, u)))
+    k = lados
+    F = [f for i in range(len(p) - 1) for x in range(k) for y in [(x + 1) % k]
+         for f in ((i * k + x, i * k + y, (i + 1) * k + y), (i * k + x, (i + 1) * k + y, (i + 1) * k + x))]
+    return np.concatenate(A), np.array(F)
+
+
+def cordas(nome, partes, mat):
+    """Objeto dos cordões, todo em normal suave."""
+    return solido(nome, partes, mat, 120)
+
+
+def _pontas_do_x(larg, alt):
+    return [(i * larg / 2, j * alt / 2) for i in (-1, 1) for j in (-1, 1)]
+
+
+def furos(c, top, onde, diam, fundo=2.6):
+    """Afunda o couro em volta de onde o cordão entra: `onde` [(a, b)] mm na carta."""
+    top = np.array(np.broadcast_to(np.asarray(top, np.float32), c.a.shape))
+    for x, y in onde:
+        d = np.hypot(c.a - x, c.b - y)
+        top -= fundo * liso(diam * .95, diam * .50, d) - .5 * gauss(d - diam * 1.15, diam * .22)          # beiço repuxado
+    return top.astype(np.float32)
+
+
+def furos_x(c, top, centros, larg, alt, diam, fundo=2.6):
+    return furos(c, top, [(a + x, b + y) for a, b in centros for x, y in _pontas_do_x(larg, alt)], diam, fundo)
+
+
+def ponto_x(c, a, b, larg, alt, h, diam=7, lados=5):
+    """Costura em X sobre a carta: dois cordões que saem de um furo, passam rente ao couro e entram no outro. `h` = couro sem os furos."""
     out = []
+    r = diam / 2
     for s in (-1, 1):
-        q = np.array([[-larg / 2, -s * alt / 2, -5], [-larg / 2 + 2, -s * alt / 2 * .85, 1.5], [0, 0, 3.4 + .8 * s],
-                      [larg / 2 - 2, s * alt / 2 * .85, 1.5], [larg / 2, s * alt / 2, -5]])
-        i, j = c.ij(a + q[:, 0], b + q[:, 1])
+        alto = r * .7 + (diam * .72 if s > 0 else 0)        # o segundo passa por cima do primeiro
+        q = np.array([[-1, -r - 3], [-.93, r * .1], [-.62, r * .75], [0, alto], [.62, r * .75], [.93, r * .1], [1, -r - 3]])
+        i, j = c.ij(a + q[:, 0] * larg / 2, b + s * q[:, 0] * alt / 2)
         hh = ndi.map_coordinates(np.broadcast_to(np.asarray(h, float), c.a.shape), [i, j], order=1, mode="nearest")
-        out.append(corda(c.mundo(i, j, hh + q[:, 2]), diam))
+        out.append(corda(c.mundo(i, j, hh + q[:, 1]), diam, lados))
     return out
 
 
