@@ -38,7 +38,10 @@ COR = dict(
     preto="#18171C", carvao="#3B3B43", cinza="#66635E", osso="#CBBE9C", osso_apagado="#8F8771", la="#7A7367",
     faixa="#7F786A", linha="#A29A86", debrum="#201E23",
     osso_fundo="#5A4E3A", couro="#211A15", couro_gasto="#5A4D3F", madeira="#171412", veio="#3A322A",
-    madeira_gasta="#57503F", aco="#8A8C90")
+    madeira_gasta="#57503F", aco="#8A8C90", correia="#4A352A", linha_couro="#8C7B5E")
+
+# largura (m) da faixa da beirada de cada peça de pano (os kits trocam)
+LARG = {"habito_saia": 0.046, "manga_esquerda": 0.034, "mozeta": 0.036, "capuz": 0.026}
 
 # ---- miudezas em ladrilho: (tipo do gerador, escala do ladrilho em m, opções) ----
 TEXTURAS = {
@@ -519,7 +522,7 @@ def pinta_tunica(c):
     cinza-osso entre dois vivos pretos e pesponto (a faixa que se lê a 4 m)."""
     f = _campos_pano(c)
     cor, k, h = _pano(c, f, L(COR["carvao"]), "sarja", 0.0017, 0.24)
-    for peca, larg in (("habito_saia", 0.046), ("manga_esquerda", 0.034)):
+    for peca, larg in ((n_, LARG[n_]) for n_ in ("habito_saia", "manga_esquerda")):
         s = (f["peca"] == peca) & (f["folha"] != AVESSO)
         if not s.any():
             continue
@@ -552,7 +555,7 @@ def pinta_la(c):
     cor, k, h = _pano(c, f, L(COR["la"]), forca=0.15, prega=0.34, ao_min=0.5)
     todas = c["pos"][f["folha"] != AVESSO]
     xc = 0.5 * (todas[:, 0].min() + todas[:, 0].max())
-    for peca, larg in (("mozeta", 0.036), ("capuz", 0.026)):
+    for peca, larg in ((n_, LARG[n_]) for n_ in ("mozeta", "capuz")):
         s = (f["peca"] == peca) & (f["folha"] != AVESSO)
         if not s.any():
             continue
@@ -800,7 +803,7 @@ def pinta_olhos(c):
     ang = np.full(N, 180.0, np.float32)
     for i, ob in enumerate(c["objs"]):
         s = c["obj"] == i
-        de_face, listas = _olho(ob, "olhos")
+        de_face, listas = _olho(ob, c["mat"])
         comp = np.array([de_face[x] for x in c["face"][s]])
         pos = c["pos"][s]
         a = np.full(len(pos), 180.0, np.float32)
@@ -1019,7 +1022,7 @@ def pinta_couro_cinto(c):
     da ponta do cinto. Trabalha na cor `couro` da paleta: corpo ~x 0,6,
     borda gasta ~x 1,3; no `osso__correia` o portador claro deixa a linha sair cor de linho."""
     f, d, s, gasto, cav, ao = _campos_placa(c, (0.40, 1.0))
-    pos, pal = c["pos"], L("#4A352A")
+    pos, pal = c["pos"], L(COR["correia"])
     foto = np.clip(T.amostrar(c["lad"], c["uvm"], c["texel_m"]), -2.5, 2.5)
     m1, m2 = T.ruido3(pos, 0.025, 121, 3), T.ruido3(pos, 0.0020, 122, 2)
     k_ = _carta(c)
@@ -1050,7 +1053,7 @@ def pinta_couro_cinto(c):
         fu, anel = pta * (1 - sd(0.0022, 0.0028, r)), pta * np.exp(-((r - 0.0040) / 0.0012) ** 2)
         k = (k * (1 - 0.45 * anel)) * (1 - 0.95 * fu)
         h = h - 1.2 * fu
-    cor = _mix(pal[None, :] * k[:, None], L("#8C7B5E")[None, :] * (0.8 + 0.4 * m2)[:, None], ponto)
+    cor = _mix(pal[None, :] * k[:, None], L(COR["linha_couro"])[None, :] * (0.8 + 0.4 * m2)[:, None], ponto)
     cor = cor * (0.18 + 0.82 * ao ** 1.2)[:, None]
     return dict(cor=cor, rug=np.clip(0.62 + 0.08 * (m1 - 0.5) - 0.14 * g + 0.1 * np.clip(sulco, 0, 1) - 0.03 * foto, 0.40, 0.85),
                 h=h)
@@ -1199,7 +1202,7 @@ def ferro_por_texel(campos):
     alvo = np.full(N, FERRO["alvo"]["ferragens"], np.float32)
     papel_t = np.empty(N, object)
     peca_t = np.empty(N, object)
-    mat = bpy.data.materials["ferro"]
+    mat = bpy.data.materials[campos["mat"]]
     for k, ob in enumerate(campos["objs"]):
         st = campos["obj"] == k
         if not st.any():

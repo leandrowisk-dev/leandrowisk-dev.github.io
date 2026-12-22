@@ -30,6 +30,7 @@ import datetime as _dt
 import hashlib
 import json
 import math
+import os
 import pathlib
 import time
 import urllib.error
@@ -1169,13 +1170,37 @@ def uv_unico(mat, n=1024, margem_px=4):
                     ob.data.vertices[v].select = True
         ob.hide_set(False)
         ob.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]
-    bpy.context.scene.tool_settings.use_uv_select_sync = True
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_mode(type="FACE")
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=margem_px / n,
-                            shape_method="CONCAVE")
-    bpy.ops.object.mode_set(mode="OBJECT")
+    # empacotar é o passo mais caro da pintura (CONCAVE): as mesmas ilhas saem do cache
+    cantos = [np.array([li for p in ob.data.polygons if p.select for li in p.loop_indices], np.int64) for ob in objs]
+
+    def ler(ob):
+        a = np.zeros(len(ob.data.loops) * 2, np.float32)
+        ob.data.uv_layers.active.data.foreach_get("uv", a)
+        return a.reshape(-1, 2)
+    h = hashlib.sha1(f"{margem_px}/{n}/2".encode())
+    for ob, li in zip(objs, cantos):
+        h.update(li.tobytes())
+        h.update(np.round(ler(ob)[li], 6).tobytes())
+    guardado = GERADO / "pacotes" / f"{h.hexdigest()[:20]}.npz"
+    if guardado.exists():
+        z = np.load(guardado)
+        for k, (ob, li) in enumerate(zip(objs, cantos)):
+            a = ler(ob)
+            a[li] = z[str(k)]
+            ob.data.uv_layers.active.data.foreach_set("uv", a.ravel())
+            ob.data.update()
+    else:
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.context.scene.tool_settings.use_uv_select_sync = True
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_mode(type="FACE")
+        bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=margem_px / n,
+                                shape_method="CONCAVE")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        guardado.parent.mkdir(parents=True, exist_ok=True)
+        tmp = guardado.with_name(f"{guardado.stem}_{os.getpid()}.npz")
+        np.savez_compressed(tmp, **{str(k): ler(ob)[li] for k, (ob, li) in enumerate(zip(objs, cantos))})
+        os.replace(tmp, guardado)
     for o in bpy.context.view_layer.objects:
         o.select_set(False)
     a3 = a2 = 0.0
