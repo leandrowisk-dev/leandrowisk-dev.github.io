@@ -655,7 +655,7 @@ def transferir_grupos(obj, mapa: dict[str, str]):
 
 def pesos_saia(obj, z_topo: float, z_solta: float, largura: float = 0.07,
                tras: float = 0.55, y_centro: float = 0.0, z_joelho: float | None = None,
-               canela: float = 0.0, canela_tras: float = 0.0):
+               canela: float = 0.0, canela_tras: float = 0.0, forca: float = 1.0):
     """
     Pesos de saia/hábito longo sem ossos extras (já ligada ao esqueleto com
     `vestir`): perto da cintura (z >= z_topo) 100% Hips; descendo até z_solta
@@ -668,6 +668,8 @@ def pesos_saia(obj, z_topo: float, z_solta: float, largura: float = 0.07,
     segue a canela, para o pano cair sobre o joelho dobrado em vez de virar
     uma tábua para a frente. `canela_tras` faz o mesmo na parte de trás (a
     saia vira uma "calça larga" abaixo do joelho e a canela não a atravessa).
+    `forca` (0..1) é o teto do que segue a perna: com 0,2–0,4 a saia em godê
+    mantém o cone em A em vez de afunilar nas pernas (o resto é Hips).
     """
     def suave(a, b, x):
         t = min(1.0, max(0.0, (x - a) / (b - a)))
@@ -682,7 +684,7 @@ def pesos_saia(obj, z_topo: float, z_solta: float, largura: float = 0.07,
         p = mw @ v.co
         f = suave(z_topo, z_solta, p.z) if z_solta < z_topo else 1.0
         tr = suave(y_centro - 0.04, y_centro + 0.10, p.y)
-        f *= 1.0 - (1.0 - tras) * tr
+        f *= forca * (1.0 - (1.0 - tras) * tr)
         lado = suave(-largura, largura, p.x)
         k = 0.0
         if z_joelho is not None and canela > 0:

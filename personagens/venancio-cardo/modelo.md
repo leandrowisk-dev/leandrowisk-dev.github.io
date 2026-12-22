@@ -1,113 +1,86 @@
 # Venâncio Cardo: modelo 3D
 
 Humano realista riggado: corpo MakeHuman com esqueleto Mixamo de 52 ossos em
-T-pose, roupas em casca/vestir, **pano simulado** (saia, escapulário, mozeta,
-capuz, cauda, manga esquerda) lido de `pano/*.npz` e props rígidos 100% no osso.
+T-pose, roupas em casca/vestir, **pano com pregas desenhadas** (saia, escapulário,
+manga esquerda, capuz + mozeta) lido de `pano/*.npz` e props rígidos 100% no osso.
 
 - Gerar: `python3 personagens/venancio-cardo/modelo.py` (≈1 min 45 s, Cycles CPU,
   com o Animador e as exportações).
-- Ressimular o pano (offline, só quando corpo, túnica ou o código do pano mudar):
-  `python3 personagens/venancio-cardo/simular_pano.py` (≈4 min 10 s) ou só
-  algumas peças: `... simular_pano.py capuz cauda` (as outras são lidas do `.npz`).
+- Refazer o pano (offline, quando corpo, túnica ou o código do pano mudar):
+  `python3 personagens/venancio-cardo/simular_pano.py` (≈5 s) ou só algumas peças:
+  `... simular_pano.py escapulario`.
+- Só o `.glb` com o idle, para comparar em pose: `VENANCIO_GLB=<arquivo> python3 .../modelo.py`
+  (com `VENANCIO_PREGA=1` a prévia já escurece o vale com `pano_prega`).
 
 Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Unity, com os
 ossos `sec_`), **`venancio-cardo_mixamo.fbx` (o arquivo certo para o Mixamo: só os
 52 ossos)**, `tpose.png`, `preview.png`, `silhueta.png`, `rig_teste.png`.
 
-Versão atual: **integração do pano simulado + design v2** (escapulário no lugar da
-estola, manga direita curta com faixa, nó do cinto a −40°, capuz com aba e cauda).
+Versão atual: **pano v3** (pregas desenhadas pelas fórmulas da referência, capuz e
+mozeta num pano só, cintura justa para o cinto de couro da armadura v3).
 
 ## Inspeção (`python3 estudio/inspecionar_glb.py personagens/venancio-cardo`)
-| Item | antes (#12/#13) | **agora (pano integrado)** |
-|---|---|---|
-| problemas | `[]` | **`[]`** |
-| altura do corpo (T-pose) | 1,72 m | **1,72 m** (alvo 1,72 m) |
-| triângulos | 64 142 | **64 400** (meta do Diretor ≤ 70 000 com 2 500 reservados ao Props: 66 900) |
-| malhas | 5 | 5 (`corpo`, `roupa`, `cajado`, `acessorios`, `almas`) |
-| ossos no `.glb` | 52 + 37 `sec_` | 89 (52 Mixamo + 37 `sec_`); `_mixamo.fbx` com 52 |
-| influências por vértice | máx. 4 | máx. 4 |
-| vértices sem peso | 0 | 0 |
-| `.glb` | — | 12,4 MB (com as texturas) |
-
-## Pano simulado
-Técnicas da referência (Templário do zero), aplicadas onde fazem sentido no
-necromante (nada de cota de malha ou peças do templário, só o método):
-
-- **Cadeia de dentro para fora** (`simular_pano.py`): monta corpo, túnica justa
-  (4,5 mm), manga direita e meias exatamente como o `modelo.py` (`simular_pano.base`,
-  a mesma função) e simula saia → escapulário → mozeta → capuz (casca procedural)
-  → cauda → manga esquerda. Cada peça colide com o corpo e com as camadas de baixo.
-- **Assentamento**: tubo/faixa paramétrico denso, pinos só onde o pano se prende,
-  freio de ar no último terço (o pano para de balançar, a forma fica), depois
-  reamostragem numa malha leve com linhas exatas nas bordas.
-- **Pano fino**: Solidify de 2,5–3,5 mm em todas as peças (nada de 14–20 mm), avesso
-  com material próprio (`habito__avesso`, `cinza_mortalha__avesso`, forro `tinta_preta`
-  no capuz) e parede só na beirada.
-- **Debrum** (beirada virada) nas barras e aberturas (barra da saia, da mozeta, boca
-  da manga esquerda, abertura do rosto, contorno do escapulário): relevo
-  `4,5 mm·exp(−(d/5 mm)²)` pela normal da folha de fora e **sulco de pesponto** de
-  −1 mm a ~1,6 cm da borda, com linhas de malha a 4, 9 e 16 mm da borda. Os cortes
-  ficam crus. No capuz o relevo é ×1,25: é o **rolo da aba**.
-- **Costura do meio das costas**: vinco de 2 mm na saia e no painel de trás do
-  escapulário.
-- **Sombreamento**: liso com quinas marcadas acima de 45° (`set_sharp_from_angle`),
-  Laplaciano leve só nas faces de dentro antes da espessura; sem subdivisão nem
-  ruído.
-- **UV em metros**: UV0 = `pano_m` (metros ao longo da linha e da coluna). Atributos
-  de vértice para o Materiais e o Animador: `pano_st` (s, t), `pano_m`, `pano_perim`,
-  `pano_borda` (distância à beirada com debrum), `pano_barra` (saia: distância à
-  barra) e, por face, `pano_folha` (0 fora, 1 avesso, 2 parede).
-- **Hash**: `pano/receita.json` guarda os parâmetros, as medidas e o hash de
-  (corpo, túnica, manga direita, meias, `simular_pano.py`, `estudio/pano.py`). O
-  `modelo.py` só lê os `.npz`; se o hash não bate, ele avisa para ressimular.
-- Biblioteca reutilizável: `estudio/pano.py` (tubo paramétrico, cortes,
-  reamostragem, projeção para fora, embolo, penetração, perna fora, espessura com
-  avesso e debrum, gravação/leitura `.npz`).
-
-Arquivos versionados em `pano/` (351 kB): `habito_saia.npz` 114 kB,
-`mozeta.npz` 95 kB, `escapulario.npz` 64 kB, `capuz.npz` 40 kB,
-`manga_esquerda.npz` 27 kB, `cauda.npz` 11 kB, `receita.json`,
-`ancoras_props.json` (escrito pelo `modelo.py`), `medidas_animacao.json`
-(perna fora em walk/run, escrito pelo `modelo.py`).
-
-### Medidas (receita.json, T-pose)
-| Peça | embolo (dot<0 / dot<0,5) | penetração folha de fora: pior mm (nº dentro) | avesso: pior mm (nº) | mov. último quadro | tris | sim |
-|---|---|---|---|---|---|---|
-| habito_saia | 0,13% / 3,9% | corpo +12,1 (0), túnica +8,2 (0), meias +10,0 (0) | túnica +4,8 (0), meias +6,8 (0) | 3,5 mm | 6 168 | 107 s |
-| escapulário | 0% / 0% | corpo +10,5, túnica +8,9, saia +9,0, corda +9,0 (0) | túnica +5,9, saia +4,9 (0) | 0,13 mm | 4 012 | 22 s |
-| mozeta | 0% / 0,6% | corpo +19,2, túnica +12,3, escapulário +0,4 (0) | túnica +9,9, escapulário +4,6 (0) | 0,33 mm | 5 556 | 102 s |
-| capuz | 0,66% / 1,1% | corpo +7,7, mozeta +4,9 (0) | corpo −9,9 (2), mozeta +0,3 (0) | — (casca) | 4 616 | 0,2 s |
-| cauda | n/a (tubo) | corpo +32, mozeta +3,3, capuz +1,4 (0; raiz afundada de propósito) | — | — (procedural) | 876 | 0,1 s |
-| manga_esquerda | 0% / 0% | corpo +16,1, túnica +13,4 (0) | túnica +10,4 (0) | 0,24 mm | 1 636 | 17 s |
-
-Formas medidas: saia com barra de **0,687 m** de largura, cós 0,31 m, barra
-z 0,045 (frente) / 0,028 (costas); escapulário com barra z 0,439 (frente) / 0,221
-(costas), 0 vértices dentro da túnica; mozeta 0,611 m de largura, ponta da frente
-z 1,269, costas 1,211, 2 cortes só atrás; capuz com ápice z 1,782 e aba até
-y −0,247; cauda de 0,44 m, da ponta da ogiva (0; 0,112; 1,724) até z 1,296;
-manga esquerda até z 1,049 (28 cm abaixo do antebraço, z 1,38).
-
-### Perna fora da saia (tolerância zero) — `pano/medidas_animacao.json`
-Teste por raio do eixo do quadril para fora, nos pontos das meias a ≤ 4 cm da folha
-de fora da saia; abaixo da barra + 3 cm não conta.
-| Pose | resultado |
+| Item | valor |
 |---|---|
-| T-pose | **0 pontos** |
-| walk-loop (37 quadros) | **perna fora em todos os quadros**: pior quadro 24 com 73 pontos (até 39 mm), sobretudo atrás à direita (−120°/−150°, z 0,1–0,4: canela de trás) |
-| run-loop (21 quadros) | **perna fora em todos os quadros**: pior quadro 6 com 179 pontos, coxa da frente (+30°, z 0,5–0,8) e canela de trás |
+| problemas | 1: a cor `couro` da paleta (armadura v3) ainda não é usada; some quando o `armadura.py` entrar |
+| altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
+| triângulos | 68 522 (teto do pano 70 000; sobram 31 000 até o limite do design, 100 000) |
+| malhas / ossos | 5 malhas; 89 ossos (52 Mixamo + 37 `sec_`) |
+| influências / vértices sem peso | máx. 4 / 0 |
 
-Isso acontece na faixa que os `sec_barra` do Animador controlam (abaixo de 0,80 m
-a saia segue as molas, não a perna). As cápsulas de colisão das molas
-(coxa 0,10 m, canela 0,078 m) foram medidas na saia antiga, afastada 2,8 cm; a
-saia nova fica a 2–4 cm das pernas e é mais fina. Ver "Pendências".
+## Pano
+**A prega é desenhada, não simulada** (`tecnicas-referencia.md` §0b). O Cloth saiu: ele
+encolhia a barra e só trazia amassado. `simular_pano.py` constrói cada peça de dentro para
+fora: raio medido do que está embaixo + folga, descendo só abre, pregas em cosseno com a
+crista larga e o vale fechado.
+
+| Peça | Construção | Números |
+|---|---|---|
+| `habito_saia` | tabela de raios (72 ângulos × 70 alturas, vales cheios) → cinta justa e franzida de z 1,058 a 0,925 → casco do perfil até a barra + `AMP·f·(1+dobra)` | 14 pregas; 68 mm da crista ao vale na barra; barra 0,738 m; cinta 0,325 m; barra a z 0,043 (frente) e 0,031 (costas); 2 cortes atrás, no fundo de pregas |
+| escapulário | painel esticado (casco na horizontal) sobre túnica, saia, corda e couro, + dobras compridas e franzido na cinta | frente 270 mm, 245 sob o cinto; costas 225 mm; 3 e 2,5 dobras; barra a z 0,439 e 0,229 |
+| `manga_esquerda` | tubo em volta do braço dobrado, 4 dobras saindo de dentro do cotovelo, boca que pende | boca a z 0,874 na guarda; 1 corte de 9 cm |
+| `capuz` + `mozeta` | receita `criarCapuz`: alcance (casco) da cabeça + volume, superelipse, aba, fecho sob o queixo, descida pelo casco convexo **até a barra da mozeta** | um pano só, 161 vértices fundidos na costura; 8 pregas radiais que nascem abaixo do ombro; 0,576 m de largura na guarda; ápice z 1,769 |
+| cauda | os anéis nascem do contorno de uma janela na nuca do próprio capuz | 33 cm, 92 → 21 mm, achatada, torção de 16°, 2 vincos |
+
+**Pose de costura.** Manga, capuz e mozeta são desenhados com os braços da guarda
+(`POSE_COSTURA`) e voltam ao descanso pela inversa do skinning, com os pesos gravados no
+`.npz`. Por isso no idle o caimento é o desenhado. Em T-pose as abas da mozeta sobem com o
+braço.
+
+**Pesos.** Saia: cós na pele do cinto; daí para baixo Hips + `sec_barra`, com a coxa a no
+máximo 28% (`PESOS_SAIA`, também alvo das molas). Mozeta: Head → Neck → Spine2 por altura,
+Shoulder no alto do ombro, Arm subindo ao longo do braço até 92%.
+
+**Atributos** (vértice): `pano_prega` (0 = fundo do vale, 1 = crista ou sem prega; em toda a
+malha `roupa`), `pano_st`, `pano_m`, `pano_borda`, `pano_barra`; face: `pano_folha`. O
+capuz e a mozeta não têm `pano_perim` (o UV já vem pronto por canto). Espessura de 3 a
+3,5 mm, debrum e sulco de pesponto como antes. A quina viva fica só na beirada.
+
+**Remendos em memória no `modelo.py`** (para o dono de cada setor absorver):
+- `ANIM.PESOS_SAIA` recebe o `SP.PESOS_SAIA`;
+- `ANIM.pesar` é embrulhado para os `sec_capa` não tirarem peso do braço das abas da mozeta;
+- `MAT.TEXTURAS["habito__barra"]` vira a lã do hábito enquanto ainda tiver lama.
+
+### Conferência (pontos da peça de baixo por fora da de cima)
+| Pose | mozeta e capuz | saia | escapulário |
+|---|---|---|---|
+| idle-loop (quadros 1 e 49) | 0 | 0 | 0 à vista; ~48 pontos da túnica a z 1,41, escondidos sob a mozeta |
+| apresentação | 0 | 0 | idem (31) |
+| T-pose | túnica: 2 pontos, 0,3 mm | 0 | 0 |
+
+Perna fora da saia (`pano/medidas_animacao.json`): T-pose 0; **idle-loop 0 em 97 quadros**;
+walk-loop pior quadro com 49 pontos, 35 mm (coxa da frente, z 0,7–0,9); run-loop 218
+pontos, 40 mm. Walk e run ficam com o Animador (cápsulas e molas da saia). **No
+`rig_teste.png` (coxa a 75°) a perna fura a frente da saia e do escapulário, mais do que
+antes**: é o preço de a saia não seguir mais a coxa.
 
 ## Malhas
 | Malha | Triângulos | Peças do design dentro dela | Como deforma |
 |---|---|---|---|
-| `corpo` | 15 548 | corpo, olhos, barba, veias, zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
-| `roupa` | 35 680 | habito_saia 5 938, mozeta 5 556, habito_tronco 3 802, capuz (com a cauda) 3 284, cinto_corda 3 096, escapulario_costas 2 088, meias 1 902, escapulario_frente 1 840, capuz_forro 1 830, manga_esquerda 1 636, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
+| `corpo` | 15 274 | corpo, olhos, barba, veias, zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
+| `roupa` | 39 996 | habito_saia 6 932, capuz com a cauda 4 619, capuz_forro 3 327, habito_tronco 3 782, manga_esquerda 3 740, mozeta 3 494, cinto_corda 3 092, escapulario_costas 2 262, meias 2 066, escapulario_frente 1 974, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
 | `cajado` | 5 130 | cajado_haste, campainha | 100% `RightHand` |
-| `acessorios` | 7 148 | livro, corrente, tinteiro, crânio do cinto, rosário | 100% no osso |
+| `acessorios` | 7 228 | livro, corrente, tinteiro, crânio do cinto, rosário | 100% no osso |
 | `almas` | 894 | alma_chamada, alma_chao, alma_ombro (as 3 do design v2) | 100% no osso |
 
 Cada malha tem o atributo de vértice **`peca`** (INT, POINT) e o mapa
@@ -137,14 +110,14 @@ segue o `uv_mundo` do Materiais. Props: UV reempacotado, 600 px/m em 1024 px.
 | habito_tronco | `roupa` | casca 4,5 mm sem o braço direito, 2 alisamentos; antebraço esquerdo com folga até ~7 mm no punho | tronco, braço esquerdo |
 | manga_direita | `roupa` | casca 5,5 mm até 4 cm acima do cotovelo, borda crua ±6 mm, 1 anel sobre a túnica | RightArm |
 | faixa_braco | `roupa` (`cinza_mortalha`) | 2 cascas de 8,5 mm (6→4,2 e 3,7→2 cm acima do cotovelo) + nó e 2 pontas de ~5 cm (vestir) | RightArm, RightForeArm |
-| habito_saia | `roupa` (`habito` / `habito__avesso`) | **simulada** (godê, 4 cortes reais atrás das pernas, debrum, vinco das costas); vestir + `pesos_saia` | Hips, UpLegs, Legs (+ `sec_barra`) |
-| escapulario_frente / escapulario_costas | `roupa` (`tinta_preta`) | **simulado** numa faixa só, separado no ombro; acima da corda/cintura pesos do corpo, abaixo os da saia | Spine*, Hips, pernas (+ `sec_barra` abaixo de 0,80) |
+| habito_saia | `roupa` (`habito` / `habito__avesso`) | pregas desenhadas (ver "Pano"); `SP.pesar_saia` | Hips, UpLegs, Legs (+ `sec_barra`) |
+| escapulario_frente / escapulario_costas | `roupa` (`tinta_preta`) | painel esticado com dobras, numa faixa só, separado no ombro; acima da corda/cintura pesos do corpo, abaixo os da saia | Spine*, Hips, pernas (+ `sec_barra` abaixo de 0,80) |
 | escapulario_coluna / escapulario_franja | — | **só âncoras** para o Props (`pano/ancoras_props.json` e `ctx["ancoras_escapulario"]`): 14 vértebras + sacro no meio do painel de trás, 5 falanges na barra da frente a cada 5,5 cm | — |
 | cinto_corda | `roupa` | anel torcido por cima do escapulário na frente e por baixo dele nas costas; nó a −40°; ponta longa até z 0,62 com nó, curta (~22 cm) para −60°; vestir com os pesos da saia | Hips, pernas |
-| mozeta | `roupa` (`cinza_mortalha__la` / `__avesso`) | **simulada**; vestir; Arm ≤ 30%; pesos suavizados | Spine2, Neck, clavículas (+ `sec_capa`) |
-| capuz | `roupa` (`cinza_mortalha__la`) | **casca procedural** sobre a mozeta assentada (gota deitada com bico atrás, aba de 6 cm, abertura em superelipse, rolo da aba) + cauda (tubo achatado procedural); vestir; Arm→Shoulder | Head, Neck, Spine2 (+ `sec_capuz`) |
+| mozeta | `roupa` (`cinza_mortalha__la` / `__avesso`) | mesmo pano do capuz (ver "Pano"); pesos do `.npz` | Spine2, Shoulders, Arms (+ `sec_capa`) |
+| capuz (com a cauda) | `roupa` (`cinza_mortalha__la`) | receita `criarCapuz` (ver "Pano"); pesos do `.npz` | Head, Neck, Spine2 (+ `sec_capuz`) |
 | capuz_forro | `roupa` (`tinta_preta`) | folha de dentro do capuz | idem |
-| manga_esquerda | `roupa` (`habito` / `habito__avesso`) | **simulada** (pendente, 2 cortes); vestir; LeftHand→LeftForeArm | LeftArm, LeftForeArm |
+| manga_esquerda | `roupa` (`habito` / `habito__avesso`) | tubo desenhado no braço dobrado (ver "Pano"); pesos do `.npz` | LeftArm, LeftForeArm |
 | props (cajado, livro, corrente, tinteiro, crânio, rosário, almas) | `cajado`, `acessorios`, `almas` | props.py; 100% no osso | RightHand, Hips, LeftHand, Spine2 |
 
 ## Histórico: otimização (render #11 → #12)
@@ -363,59 +336,20 @@ Ajustes desta rodada:
    como andar, idle e chamado, a haste não toca o corpo.
 
 ## Simplificações
-- **Capuz e cauda não são simulados.** O capuz é uma casca procedural (alcance da
-  cabeça + volume + ogiva baixa + bico atrás + aba) assentada sobre a mozeta
-  simulada; a cauda é um tubo achatado que segue a regra do assentamento (só cai,
-  nunca entra): reta no ar a partir da ponta da ogiva e deitada sobre a mozeta.
-  Um pano preso por um ponto só dava uma tábua no ar.
-- **O escapulário é preso** acima da corda (frente) e acima de z 1,10 (costas): no
-  alto ele segue o envelope do corpo + 1,6 cm e só abaixo disso cai solto sobre a
-  saia. Simulado inteiro, as beiradas viravam asas na cintura.
-- A saia é simulada **sem cortes** e os 4 cortes abrem só na malha final (fendas de
-  até 2×0,22% do perímetro na barra), para as abas não caírem para dentro.
-- O avesso usa por enquanto a mesma textura do direito (`MAT.TEXTURAS.setdefault`
-  em memória no `modelo.py`; `materiais.py` não mudou).
-- Túnica, meias e manga direita continuam cascas sem espessura (justas).
-- A mozeta tem uma prega vertical no meio da frente (sobra de pano da gola);
-  lê como a carcela de uma mozeta e foi mantida.
-- O `animacao.py` não mudou. No `modelo.py`, em memória, `ANIM._vertices_da_peca`
-  aceita os nomes antigos: `estola_pontas` → `escapulario_frente`,
-  `estola_ossos_pontas` → `escapulario_costas` (abaixo de 0,80 m seguem os
-  `sec_barra`). Os 37 `sec_` continuam; os 41 do design v2 ficam com o Animador.
-- O `props.py` ainda cria `alma_cranio` e `alma_baixa`; o `modelo.py` apaga as duas
-  (fora do design v2) até o Props atualizar a lista.
-- Faces que nenhuma câmera vê em 5 poses foram apagadas (pele sob a roupa, forro,
-  escapulário sob a mozeta, avesso da saia acima de 0,82 m etc.).
+- Nenhum pano é simulado: tudo é construção direta, com as pregas desenhadas.
+- 2 cortes na saia (o design pede 3 a 5) e nenhum na mozeta: pano limpo.
+- 14 pregas na saia (o design v3 fala em 12), pela densidade da capa da referência.
+- A túnica recolhe até 32 mm no alto do ombro, sob a mozeta, e 4 mm sob a cinta: evita
+  que ela apareça com o braço erguido.
+- Túnica, meias e manga direita continuam cascas sem espessura.
+- Sulcos sob as correias da ombreira não foram feitos: dependem da posição das correias.
+- Faces que nenhuma câmera vê em 5 poses são apagadas (avesso da saia acima de 0,45 m etc.).
 
 ## Pendências (para os setores)
-- **Animador (perna fora em walk/run):** em T-pose a perna fica 0 mm fora, mas em
-  `walk-loop` e `run-loop` todos os quadros têm pontos da meia fora da saia (pior:
-  walk q24, 73 pontos; run q6, 179 pontos; até 39 mm). É a faixa dos `sec_barra`
-  (z < 0,80). Sugestões: refazer as cápsulas para a saia nova (coxa ≥ 0,11 m,
-  canela ≥ 0,09 m), mais colunas (8 → 12), colisão entre colunas vizinhas e
-  menos atraso na mola de trás; os 41 ossos do design v2 (cauda 3, manga E 2,
-  escapulário costas 3, capa 2). Os pesos da cauda hoje: Head → Neck → Spine2 por t.
-  A medição roda sozinha no build (`pano/medidas_animacao.json`).
-- **Props:** vértebras/sacro e falanges do escapulário a partir de
-  `pano/ancoras_props.json` (ponto na face de fora + normal); reserva de ~2 500
-  triângulos. Revisar crânio do cinto (ponta curta da corda vai para −60°), tinteiro
-  e a corrente com o nó agora a −40°. Tirar `alma_cranio` e `alma_baixa`.
-- **Materiais:** texturas próprias de `habito__avesso` e `cinza_mortalha__avesso`;
-  usar `pano_borda` (debrum, pesponto), `pano_barra` (desgaste da barra) e o UV em
-  metros do pano.
-- **LODs, córnea/tearline e atlas de materiais**: como antes.
-
-## Dúvidas para o Designer
-1. **Cauda**: o design dá 32 cm com a ponta em z ≈ 1,30. Saindo da ponta de trás da
-   ogiva (z 1,72), ela precisa de 44 cm para chegar lá. Mantive a ponta em 1,30.
-2. **Largura da barra da saia**: 0,687 m (o design pede ~0,72 m). Mais largura pede
-   mais pano no godê e deixa a barra mais longa atrás; deixei assim para não pisar.
-3. **Fendas da saia vs. perna fora**: com tolerância zero, os cortes laterais foram
-   para 112° e 248° (atrás das pernas). Em walk/run as fendas mostram a canela de vez
-   em quando (131 pontos em walk, 45 em run, somados nos quadros; contados à
-   parte da perna que fura o pano). Corte que abre no passo é de propósito ou não?
-4. **Manga direita**: casca justa termina a 4 cm acima do cotovelo e a 2ª volta da
-   faixa fica na pele, como pedido.
+- **Animador:** perna fora em walk/run; `alma_chamada` fica dentro da barriga no idle e
+  aparece no escapulário; absorver os remendos em memória.
+- **Materiais:** `pano_prega` na cor, avessos e barra limpa.
+- **Armadura:** ombreiras, cinto e braçadeira (`armadura.py`).
 
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,

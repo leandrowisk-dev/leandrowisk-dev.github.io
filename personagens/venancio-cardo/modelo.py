@@ -10,6 +10,8 @@ dizem de que peça do design.json veio cada vértice (ver modelo.md, "Malhas").
 Variável de ambiente opcional (só para desenvolvimento):
   VENANCIO_RAPIDO=<pasta>  não exporta nem registra iteração; renderiza um preview
                            rápido e closes (rosto, mão, crânio) nessa pasta.
+  VENANCIO_GLB=<arquivo>   só o .glb com a ação idle-loop (sem FBX, renders nem
+                           iteração), para comparar em pose na luz do three.js.
 """
 import sys, pathlib, math, random, os
 AQUI = pathlib.Path(__file__).resolve().parent
@@ -30,6 +32,7 @@ import json
 P = "mixamorig:"
 DEDOS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
 RAPIDO = os.environ.get("VENANCIO_RAPIDO")
+SO_GLB = os.environ.get("VENANCIO_GLB")
 
 design = carregar_design(AQUI)
 preparar_cena()
@@ -80,15 +83,6 @@ def aplicar_mod(ob, mod):
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
-def solidificar(ob, espessura, offset=1.0):
-    mod = ob.modifiers.new("esp", "SOLIDIFY")
-    mod.thickness = espessura
-    mod.offset = offset
-    mod.use_even_offset = False
-    aplicar_mod(ob, mod)
-    return ob
-
-
 def tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
@@ -125,33 +119,6 @@ def tubo(nome, pts, raios, mat, lados=12, achatar=1.0, ref=(0, 0, 1), tampas=Tru
     return malha(nome, verts, faces, mat)
 
 
-def osso_longo(nome, a, b, r, mat, lados=6):
-    """Falange/conta alongada: tubo com as pontas afinadas."""
-    a, b = Vector(a), Vector(b)
-    return tubo(nome, [a, a.lerp(b, 0.12), a.lerp(b, 0.3), a.lerp(b, 0.7), a.lerp(b, 0.88), b],
-                [r * 0.6, r * 1.0, r * 0.62, r * 0.62, r * 1.0, r * 0.6], mat, lados=lados)
-
-
-def toro_baixo(nome, local, r_maior, r_menor, mat, seg=12, lados=6, rot=(0, 0, 0)):
-    """Toro leve (elos, voltas de couro, argolas) no plano XY, centrado em `local`."""
-    verts, faces = [], []
-    for i in range(seg):
-        a = 2 * math.pi * i / seg
-        c, d = Vector((math.cos(a), math.sin(a), 0)) * r_maior, Vector((math.cos(a), math.sin(a), 0))
-        for k in range(lados):
-            b = 2 * math.pi * k / lados
-            verts.append(c + d * r_menor * math.cos(b) + Vector((0, 0, r_menor * math.sin(b))))
-    for i in range(seg):
-        for k in range(lados):
-            a, b = i * lados + k, i * lados + (k + 1) % lados
-            a2, b2 = ((i + 1) % seg) * lados + k, ((i + 1) % seg) * lados + (k + 1) % lados
-            faces.append((a, a2, b2, b))
-    ob = malha(nome, verts, faces, mat)
-    ob.data.transform(Matrix.Translation(Vector(local)) @ Matrix.LocRotScale(None, Euler(rot), None))
-    ob.data.update()
-    return ob
-
-
 def torno(nome, perfil, mat, lados=32, tampa_baixo=False):
     """Superfície de revolução em torno de Z a partir de [(raio, z), ...]."""
     verts, faces = [], []
@@ -184,21 +151,6 @@ def arvore(*objs):
     return t
 
 
-def orientar_fora(ob, centro_de):
-    """Deixa as normais apontando para fora de `centro_de(ponto) -> ponto do eixo`."""
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    voto = sum(f.normal.dot(f.calc_center_median() - centro_de(f.calc_center_median()))
-               for f in bm.faces)
-    if voto < 0:
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    bm.to_mesh(ob.data)
-    bm.free()
-    ob.data.update()
-    return ob
-
-
 def raio(t, origem, direcao):
     loc, nor, _, _ = t.ray_cast(Vector(origem), Vector(direcao).normalized())
     return loc, nor
@@ -209,28 +161,10 @@ def suave(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def matriz_eixos(x, y, z, origem):
-    """Matriz 4x4 com colunas x, y, z (eixos locais) e translação `origem`."""
-    mt = Matrix((x, y, z)).transposed().to_4x4()
-    mt.translation = Vector(origem)
-    return mt
-
-
 def matriz_osso(nome_osso):
     """Matriz (pose atual) que leva o descanso ao mundo para o que segue o osso."""
     pb = arm.pose.bones[nome_osso]
     return pb.matrix @ arm.data.bones[nome_osso].matrix_local.inverted()
-
-
-def para_descanso(objs, nome_osso, mt=None):
-    """Peças modeladas no mundo NA POSE: leva ao descanso pela inversa do osso e prende."""
-    mt = mt or matriz_osso(nome_osso)
-    inv = mt.inverted()
-    for ob in objs:
-        aplicar_transf(ob)
-        ob.data.transform(inv)
-        ob.data.update()
-    return mt
 
 
 def limitar_bracos(ob, maximo):
@@ -557,8 +491,8 @@ vestir(_extra_f, corpo)
 faixa_braco = juntar(_voltas + [_extra_f], "faixa_braco")
 
 # ==========================================================================
-# PANO SIMULADO (simular_pano.py, offline): saia, escapulário, mozeta, capuz,
-# cauda e manga esquerda. Aqui só se LÊ pano/<peça>.npz: malha assentada,
+# PANO (simular_pano.py, offline): saia, escapulário, manga esquerda e o capuz com
+# a mozeta (um pano só, com a cauda nascendo do capuz). Aqui só se LÊ pano/<peça>.npz: malha assentada,
 # reamostrada, com espessura fina (3–3,5 mm), avesso, debrum e os atributos
 # pano_st (s, t), pano_m (UV em metros), pano_borda (distância à beirada) e
 # pano_folha (0 fora, 1 avesso, 2 parede). Ver modelo.md, "Pano simulado".
@@ -571,9 +505,9 @@ if RECEITA.get("hash_entradas") != _h:
           "python3 personagens/venancio-cardo/simular_pano.py para ressimular.")
 else:
     print("[venancio] pano simulado: hash das entradas confere", _h)
-PANO = {}
+PANO, PANO_EXTRA = {}, {}
 for _n in SP.ORDEM:
-    PANO[_n], _ = SP.ler_peca(_n, lambda k: PR.mat(m, k) if "__" in k else m[k])
+    PANO[_n], PANO_EXTRA[_n] = SP.ler_peca(_n, lambda k: PR.mat(m, k) if "__" in k else m[k])
 habito_saia, manga_esquerda, mozeta = PANO["habito_saia"], PANO["manga_esquerda"], PANO["mozeta"]
 T_OMBRO = RECEITA["pecas"]["escapulario"]["extra"]["t_ombro"]
 
@@ -612,12 +546,14 @@ _tf = st_face(PANO["escapulario"])
 escapulario_frente = PANO["escapulario"]
 escapulario_frente.name = "escapulario_frente"
 escapulario_costas = separar(escapulario_frente, lambda p: _tf[p.index] > T_OMBRO, "escapulario_costas")
-# capuz: lã por fora + parede da beirada (capuz) e o forro preto (capuz_forro); a cauda
-# (liripipe) é costurada no capuz e entra como parte dele
+# Os pesos do capuz, da mozeta e da manga vêm gravados com a peça (extra "pesos"):
+# são os mesmos que levaram o pano da pose de costura ao descanso.
+for _n in ("mozeta", "capuz", "manga_esquerda"):
+    SP.aplicar_extra_pesos(PANO[_n], PANO_EXTRA[_n], arm)
+# capuz: lã por fora + parede da beirada + cauda (capuz) e o forro preto (capuz_forro)
 _fo = attr_face(PANO["capuz"], "pano_folha")
 capuz = PANO["capuz"]
 capuz_forro = separar(capuz, lambda p: _fo[p.index] == PN.FOLHA_DENTRO, "capuz_forro")
-cauda = PANO["cauda"]
 
 
 def igualar_folhas(ob):
@@ -664,9 +600,7 @@ def pesos_por_altura(ob, fonte, z_a, z_b):
 
 
 # --- pesos (de dentro para fora) ---
-vestir(habito_saia, corpo)
-pesos_saia(habito_saia, z_topo=0.97, z_solta=0.70, largura=0.07, tras=0.9, y_centro=-0.02,
-           z_joelho=0.50, canela=0.8, canela_tras=0.7)
+SP.pesar_saia(habito_saia, corpo)
 igualar_folhas(habito_saia)
 for _e in (escapulario_frente, escapulario_costas):
     vestir(_e, corpo)
@@ -676,33 +610,25 @@ pesos_por_altura(escapulario_costas, habito_saia, 1.08, 0.98)
 for _e in (escapulario_frente, escapulario_costas):
     limitar_bracos(_e, 0.0)
     suavizar_pesos(_e, 3)
-vestir(mozeta, corpo)
-limitar_bracos(mozeta, 0.30)          # laterais: Arm no máximo 30% (design)
-suavizar_pesos(mozeta, 6)
-igualar_folhas(mozeta)
-for _c in (capuz, capuz_forro):
-    vestir(_c, corpo)
-    transferir_grupos(_c, {P + "LeftArm": P + "LeftShoulder", P + "RightArm": P + "RightShoulder"})
-    suavizar_pesos(_c, 3)
-# cauda: raiz 100% Head (afundada no capuz), descendo passa para Neck e Spine2
-vestir(cauda, corpo)
-for _g in list(cauda.vertex_groups):
-    cauda.vertex_groups.remove(_g)
-_gc = {n: cauda.vertex_groups.new(name=P + n) for n in ("Head", "Neck", "Spine2")}
-_stc = PN.ler_st(cauda)
-for _v in cauda.data.vertices:
-    _t = float(_stc[_v.index][1])
-    _w = {"Head": 1 - suave(0.0, 0.45, _t), "Spine2": suave(0.45, 1.0, _t)}
-    _w["Neck"] = max(0.0, 1 - _w["Head"] - _w["Spine2"])
-    for _n, _x in _w.items():
-        if _x > 1e-3:
-            _gc[_n].add([_v.index], _x, "REPLACE")
-vestir(manga_esquerda, corpo)
-transferir_grupos(manga_esquerda, {g.name: P + "LeftForeArm" for g in list(manga_esquerda.vertex_groups)
-                                   if "LeftHand" in g.name})
-suavizar_pesos(manga_esquerda, 3)
-igualar_folhas(manga_esquerda)
-capuz = juntar([capuz, cauda], "capuz")
+
+# Ombro da túnica sob a mozeta: recolhe para o eixo do braço (16 mm; 32 mm no
+# direito, que a guarda torce mais), onde a mozeta (e a
+# ombreira) sempre cobrem. Com o braço erguido o pano desce menos que o braço, e era a
+# túnica que aparecia por cima dele.
+for _ob in (habito_tronco, manga_direita):
+    for _v in _ob.data.vertices:
+        _x = abs(_v.co.x) - 0.176
+        _k = (0.016 if _v.co.x > 0 else 0.032) * suave(-0.035, 0.0, _x) * suave(0.135, 0.085, _x) * suave(1.37, 1.41, _v.co.z)
+        if _k > 0:
+            _r = Vector((0, _v.co.y + 0.016, _v.co.z - 1.379))
+            _v.co -= _r.normalized() * _k
+    _ob.data.update()
+for _v in habito_tronco.data.vertices:        # e 4 mm para dentro sob a cinta da saia (nunca se vê)
+    _k = 0.004 * suave(1.005, 0.975, _v.co.z)
+    if _k > 0:
+        _r = Vector((_v.co.x, _v.co.y - SP.YC_SAIA, 0))
+        _v.co -= _r.normalized() * _k
+habito_tronco.data.update()
 
 # --- âncoras para o setor Props (coluna vertebral nas costas, franja na frente) ---
 # Só dados: os ossos são do Props. Coluna: 14 vértebras + sacro no meio do painel de
@@ -721,6 +647,7 @@ _zb = float(_cof[:, 2].min())
 for _x in (-0.11, -0.055, 0.0, 0.055, 0.11):
     _hit, _nor = raio(_t_ef, Vector((_x, -0.6, _zb + 0.012)), Vector((0, 1, 0)))
     if _hit is not None:
+        _nor = (_nor + 2 * Vector((0, -1, 0))).normalized()      # a falange pende de frente, não de lado na dobra
         ANCORAS["escapulario_franja"].append({"co": [round(c, 4) for c in _hit], "normal": [round(c, 3) for c in _nor],
                                               "pendura_de_z": round(_zb, 4)})
 (AQUI / "pano" / "ancoras_props.json").write_text(json.dumps(ANCORAS, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -779,6 +706,10 @@ for j, pts in enumerate(_pontas):
         hit, nor = t_saia.find_nearest(pts[i])[:2]
         if hit is not None and (pts[i] - hit).dot(nor) < 0.012:
             pts[i] = hit + nor * 0.012
+    for _ in range(12):                 # a corda pesa: linha macia, por cima das cristas das pregas
+        q_ = [pts[0]] + [(pts[i - 1] + 2 * pts[i] + pts[i + 1]) / 4 for i in range(1, len(pts) - 1)] + [pts[-1]]
+        pts = [a_ if (a_.xy - Vector((0, CINTO_YC))).length >= (b_.xy - Vector((0, CINTO_YC))).length else
+               Vector((b_.x, b_.y, a_.z)) for a_, b_ in zip(q_, pts)]
     fios.append(tubo("ponta", pts, 0.0075, M_CORDA, lados=6))
     fios.append(aplicar_transf(esfera("no_p", tuple(pts[-1]), (0.012, 0.012, 0.014), M_CORDA,
                                       segmentos=8, aneis=6)))
@@ -794,7 +725,7 @@ Y_FRENTE_CINTO = ponto_anel(0).y
 # medidas do corpo e da roupa atuais (cinto, saia, mão fechada). montar() também
 # exporta props/<nome>.glb e prende cada malha no osso. Ver props.md.
 # ==========================================================================
-t_quadril = arvore(habito_saia, escapulario_frente)
+t_quadril = PN.arvore(habito_saia)     # só a folha de fora da saia (a beira do escapulário invertia o sinal da folga)
 PROPS = PR.montar(m, {
     "arm": arm, "pose": POSE, "ponto_anel": ponto_anel, "Z_CINTO": Z_CINTO, "R_CORDA": R_CORDA,
     "CINTO_YC": CINTO_YC, "t_quadril": t_quadril, "saia": habito_saia,
@@ -968,6 +899,7 @@ def apagar_invisiveis(ob, visiveis, candidata, margem=2):
 
 _z_topo_corpo = max(v.co.z for v in corpo.data.vertices)
 _fo_saia = attr_face(habito_saia, "pano_folha")
+_fo_moz = attr_face(mozeta, "pano_folha")
 ALVOS_VIS = {   # objeto: (pode apagar a face?, margem)
     corpo: (lambda p: p.material_index != 1 and p.center.z < _z_topo_corpo - 0.012
             and p.center.z > Z_SOLA + 0.006, 2),
@@ -979,8 +911,9 @@ ALVOS_VIS = {   # objeto: (pode apagar a face?, margem)
     # sob a mozeta (o escapulário não tem osso sec_ no alto)
     escapulario_frente: (lambda p: p.center.z > 1.30, 2),
     escapulario_costas: (lambda p: p.center.z > 1.24, 2),
-    # avesso da saia acima da zona que balança (os sec_barra só pegam abaixo de 0,80 m)
-    habito_saia: (lambda p: p.center.z > 0.82 and _fo_saia[p.index] == PN.FOLHA_DENTRO, 2),
+    # avesso da saia: longe da barra ninguém o vê (e a folha de fora é vista dos dois lados)
+    habito_saia: (lambda p: p.center.z > 0.45 and _fo_saia[p.index] == PN.FOLHA_DENTRO, 2),
+    mozeta: (lambda p: _fo_moz[p.index] == PN.FOLHA_DENTRO and p.center.z > 1.34, 2),
 }
 OCLUSORES = [corpo, barba, meias, pes_panos, habito_tronco, habito_saia, manga_esquerda,
              manga_direita, faixa_braco, mozeta, capuz, capuz_forro, escapulario_frente,
@@ -1011,6 +944,10 @@ def marcar_peca(ob, nome, ids):
 def montar_malha(nome, pecas):
     """pecas: [(objeto, nome da peça)]. Junta tudo no primeiro objeto."""
     ids = {}
+    if any(o.data.attributes.get("pano_prega") for o, _ in pecas):
+        for ob, _ in pecas:                 # pano_prega: 1 onde não há prega (o join poria 0 = fundo do vale)
+            if ob.data.attributes.get("pano_prega") is None:
+                SP.gravar_prega(ob, [1.0] * len(ob.data.vertices))
     for ob, nome_p in pecas:
         marcar_peca(ob, nome_p, ids)
     ob = juntar([o for o, _ in pecas], nome)
@@ -1027,6 +964,27 @@ roupa = montar_malha("roupa", [
     (faixa_braco, "faixa_braco"), (escapulario_frente, "escapulario_frente"),
     (escapulario_costas, "escapulario_costas"), (mozeta, "mozeta"), (capuz, "capuz"),
     (capuz_forro, "capuz_forro"), (cinto_corda, "cinto_corda")])
+
+
+def costurar(ob, pecas, tol=2e-5):
+    """Capuz e mozeta são UM pano: funde os vértices da linha da costura (mesma
+    posição, mesmos pesos), para a normal ser uma só e a emenda não aparecer."""
+    ids = {n: int(i) for i, n in json.loads(ob["pecas"]).items()}
+    alvo = {ids[n] for n in pecas}
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    lay = bm.verts.layers.int["peca"]
+    vs = [v for v in bm.verts if v[lay] in alvo and v.is_boundary]
+    antes = len(bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=vs, dist=tol)
+    n = antes - len(bm.verts)
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    return n
+
+
+print("[venancio] costura capuz-mozeta: vértices fundidos", costurar(roupa, ("capuz", "capuz_forro", "mozeta")))
 cajado = montar_malha("cajado", [(PROPS_OBJ["cajado_haste"], "cajado_haste"),
                                  (PROPS_OBJ["campainha"], "campainha")])
 acessorios = montar_malha("acessorios", [
@@ -1074,6 +1032,12 @@ import materiais as MAT
 # definir a sua (só em memória: materiais.py não muda)
 MAT.TEXTURAS.setdefault("habito__avesso", MAT.TEXTURAS["habito"])
 MAT.TEXTURAS.setdefault("cinza_mortalha__avesso", MAT.TEXTURAS.get("cinza_mortalha__la", MAT.TEXTURAS.get("cinza_mortalha")))
+# design v2: barra LIMPA. A textura antiga da barra (lama e vincos no relevo) lia como
+# amassado e deixava um retângulo na frente; enquanto o materiais.py ainda a tiver, a
+# barra usa a lã do hábito (só em memória).
+_tb = MAT.TEXTURAS.get("habito__barra")
+if _tb and "lama" in json.dumps(_tb, default=str):
+    MAT.TEXTURAS["habito__barra"] = MAT.TEXTURAS["habito"]
 _PECAS_PANO = ("habito_saia", "manga_esquerda", "mozeta", "capuz", "capuz_forro",
                "escapulario_frente", "escapulario_costas")
 
@@ -1283,8 +1247,55 @@ else:
         nome = nome if nome in ids else _ALIAS.get(nome, nome)
         return _vdp(ob, nome) if nome in ids else []
     ANIM._vertices_da_peca = _vdp_v2
-    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE)
-    MEDIDAS_PERNA = medir_pernas(arm, roupa)
+    # design do pano v3: a barra segue o quadril e só de leve as coxas (cone em A no
+    # idle); as cápsulas das molas continuam impedindo a perna de atravessar.
+    ANIM.PESOS_SAIA = dict(SP.PESOS_SAIA)
+    # os sec_capa balançam só a parte da mozeta que é do TRONCO: tirar peso do braço das
+    # abas laterais desfaz a pose de costura e abria um degrau na barra, no braço direito
+    _pesar = ANIM.pesar
+
+    def _pesar_v3(arm_, roupa_, *resto):
+        _pesar(arm_, roupa_, *resto)
+        antes = ANIM.ORIGINAIS[roupa_.name]
+        atuais = ANIM._pesos(roupa_)
+        novos = {}
+        for v_ in ANIM._vertices_da_peca(roupa_, "mozeta"):
+            w0 = antes.get(v_)
+            if not w0:
+                continue
+            braco = {g: w for g, w in w0.items() if g.endswith("Arm")}
+            a_ = sum(braco.values())
+            sec = {g: w for g, w in atuais[v_].items() if g.startswith("sec_")}
+            s_ = sum(sec.values())
+            if a_ < 1e-3 or s_ < 1e-3:
+                continue
+            novos[v_] = {**braco, **{g: w * (1 - a_) for g, w in sec.items()},
+                         **{g: w * (1 - s_) for g, w in w0.items() if g not in braco}}
+        ANIM._gravar(roupa_, novos)
+    ANIM.pesar = _pesar_v3
+    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None)
+    MEDIDAS_PERNA = medir_pernas(arm, roupa, ("idle-loop",) if SO_GLB else ("idle-loop", "walk-loop", "run-loop"))
+    if SO_GLB:
+        import humano as _hum
+        _hum._limitar_influencias(arm)
+        pose_descanso(arm)
+        bpy.context.scene.render.fps, bpy.context.scene.render.fps_base = 30, 1.0
+        arm.animation_data.action = None
+        if os.environ.get("VENANCIO_PREGA"):      # prévia do sombreado da prega na cor (o definitivo é do Materiais)
+            _pp = PN.ler_attr(roupa, "pano_prega")
+            _ca = roupa.data.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+            for _i, _x in enumerate(_pp):
+                _k = 1 - 0.34 * (1 - _x)
+                _ca.data[_i].color = (_k, _k, _k, 1)
+            roupa.data.color_attributes.active_color = _ca
+        bpy.ops.export_scene.gltf(filepath=SO_GLB, export_format="GLB", export_apply=False, export_skins=True,
+                                  export_yup=True, export_influence_nb=4, export_animations=True,
+                                  export_vertex_color="ACTIVE" if os.environ.get("VENANCIO_PREGA") else "MATERIAL",
+                                  export_animation_mode="ACTIONS", export_force_sampling=True, export_frame_step=1,
+                                  export_anim_slide_to_zero=True, export_reset_pose_bones=True)
+        if os.environ.get("VENANCIO_BLEND"):
+            bpy.ops.wm.save_as_mainfile(filepath=os.environ["VENANCIO_BLEND"])
+        sys.exit(0)
     if os.environ.get("VENANCIO_DIAG"):        # desenvolvimento: render dos piores quadros
         _pd = pathlib.Path(os.environ["VENANCIO_DIAG"])
         _mw = bpy.data.worlds.new("diag")

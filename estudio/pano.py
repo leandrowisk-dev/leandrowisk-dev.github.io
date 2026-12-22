@@ -735,7 +735,7 @@ def espessura(ob, esp, mat_dentro_idx=1, relevo=None, offset=-1.0):
     aplicado DEPOIS só na folha de fora, pela normal da folha (debrum, sulco de
     pesponto, vinco da costura): a parede da borda sobe junto e a beirada fica
     nítida. Grava `pano_folha` (0 fora, 1 dentro, 2 parede) e marca quinas por
-    ângulo (45°) para o sombreamento."""
+    folha (só a beirada é viva) para o sombreamento."""
     me = ob.data
     nv, nf = len(me.vertices), len(me.polygons)
     me.update()
@@ -776,10 +776,28 @@ def espessura(ob, esp, mat_dentro_idx=1, relevo=None, offset=-1.0):
     return ob
 
 
-def quinas(ob, graus=45.0):
-    """Sombreamento suave com quinas marcadas onde o pano dobra forte (> `graus`)."""
-    ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
-    ob.data.set_sharp_from_angle(angle=math.radians(graus))
+def quinas(ob, graus=100.0):
+    """Sombreamento suave; quina viva só na beirada (parede × folha, `pano_folha`)
+    e onde o pano dobra sobre si (> `graus`). Pano mole não tem quina no meio da
+    dobra: com 45° o vale virava um risco facetado."""
+    me = ob.data
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.set_sharp_from_angle(angle=math.radians(graus))
+    fo = folhas(ob)
+    if fo is None:
+        return
+    lados = {}
+    for p in me.polygons:
+        for k in p.edge_keys:
+            lados.setdefault(k, set()).add(fo[p.index] == FOLHA_PAREDE)
+    at = me.attributes.get("sharp_edge") or me.attributes.new("sharp_edge", "BOOLEAN", "EDGE")
+    v = [False] * len(me.edges)
+    at.data.foreach_get("value", v)
+    for i, e in enumerate(me.edges):
+        if len(lados.get(e.key, ())) == 2:
+            v[i] = True
+    at.data.foreach_set("value", v)
+    me.update()
 
 
 def folhas(ob):

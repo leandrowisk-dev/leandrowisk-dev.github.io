@@ -8,7 +8,7 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | Textura (asset) | Fonte | Link | Licença | Data | Material (onde foi usada) |
 |---|---|---|---|---|---|
 | Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
-| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__barra`: barra da saia, ~15 cm (lã puída a 0,65–0,75 e lama seca no teto) |
+| Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__barra`: hábito, mangas, saia, meias, capuz (lã grossa em sarja) |
 | Poly Wool Herringbone (`poly_wool_herringbone`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/poly_wool_herringbone | CC0 1.0 | 2026-12-21 | `habito__gasto`: cotovelos (lã lustrosa e achatada pelo uso) |
 | Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `tinta_preta`: forro do capuz e estola (lã tingida de preto, fosca) |
 | Caban (`caban`), de colormass, Rico Cilliers | Poly Haven | https://polyhaven.com/a/caban | CC0 1.0 | 2026-12-21 | `cinza_mortalha__la`: mozeta (lã feltrada) |
