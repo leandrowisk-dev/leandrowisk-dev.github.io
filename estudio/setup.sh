@@ -29,6 +29,9 @@ if [ ! -f "$DADOS/.commit" ] || [ "$(cat "$DADOS/.commit")" != "$MPFB_COMMIT" ];
   echo "[estudio] Dados da base humana em estudio/vendor/mpfb-data"
 fi
 
+# Peça rígida por campo de distância (estudio/volume.py): marching cubes
+python3 -c "import skimage" >/dev/null 2>&1 || pip install --quiet --break-system-packages scikit-image 2>/dev/null || pip install --quiet scikit-image
+
 # ---------------------------------------------------------------------------
 # 2. Blender como módulo Python (bpy)
 # ---------------------------------------------------------------------------

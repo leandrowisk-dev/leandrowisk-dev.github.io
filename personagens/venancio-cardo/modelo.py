@@ -694,12 +694,11 @@ no = ponto_anel(A_NO, 0.012)
 fios.append(aplicar_transf(esfera("no", tuple(no), (0.022, 0.016, 0.02), M_CORDA,
                                   segmentos=10, aneis=7)))
 t_saia = PN.arvore(habito_saia, escapulario_frente)
-_dir60 = Vector((math.sin(math.radians(-60)), -math.cos(math.radians(-60)), 0))
 _pontas = (
     # longa: cai até z ≈ 0,62 e termina num nó
     [no + Vector((0.006 * u, -0.012 * u, -(no.z - 0.62) * u)) for u in [i / 14 for i in range(15)]],
-    # curta (~22 cm): puxa para -60°, onde o Props pendura o crânio do peregrino
-    [no + _dir60 * (0.07 * u) + Vector((0, 0, -0.20 * u ** 1.1)) for u in [i / 10 for i in range(11)]],
+    # curta (~20 cm): cai entre -36° e -43°, longe do tinteiro (que pende da argola)
+    [no + Vector((0.022 * u, -0.006 * u, -0.20 * u ** 1.1)) for u in [i / 10 for i in range(11)]],
 )
 for j, pts in enumerate(_pontas):
     for i in range(1, len(pts)):        # por fora da saia e do escapulário
@@ -718,6 +717,16 @@ vestir(cinto_corda, habito_saia)     # anel = 100% Hips (topo da saia); pontas s
 Y_FRENTE_CINTO = ponto_anel(0).y
 
 # ==========================================================================
+# Armadura v3 (setor Props, armadura.py): medida agora no pano e na pele
+# ==========================================================================
+import armadura as ARM
+ARMADURA = ARM.montar(m, {
+    "arm": arm, "corpo": corpo, "tronco": habito_tronco, "saia": habito_saia, "mozeta": mozeta, "capuz": capuz,
+    "escapulario_frente": escapulario_frente, "escapulario_costas": escapulario_costas,
+    "yc_cinto": CINTO_YC, "pose_costura": SP.POSE_COSTURA, "pasta": AQUI})
+print("[venancio] armadura:", json.dumps(ARM.RELATORIO, ensure_ascii=False, default=str), ARM.ARGOLAS)
+
+# ==========================================================================
 # Props (setor Props, props.py): cajado com o crânio do Abade Ourique e a
 # campainha (RightHand), Livro dos Defuntos e corrente, tinteiro de chifre com a
 # pena e crânio do peregrino (Hips), rosário (LeftHand) e as 5 almas. Cada prop é
@@ -729,7 +738,10 @@ t_quadril = PN.arvore(habito_saia)     # só a folha de fora da saia (a beira do
 PROPS = PR.montar(m, {
     "arm": arm, "pose": POSE, "ponto_anel": ponto_anel, "Z_CINTO": Z_CINTO, "R_CORDA": R_CORDA,
     "CINTO_YC": CINTO_YC, "t_quadril": t_quadril, "saia": habito_saia,
-    "mao": [_tmp_necrose, _tmp_pontas], "pasta": AQUI, "ancoras_escapulario": ANCORAS})
+    "mao": [_tmp_necrose, _tmp_pontas], "pasta": AQUI, "ancoras_escapulario": ANCORAS,
+    "ossos_escapulario": True,
+    # o Props pendura no fundo da argola, por dentro do arame
+    "ancoras_cinto": {n_: {"pos": a_["pos"], "normal": a_["normal"]} for n_, a_ in ARM.ARGOLAS.items()}})
 for _k, _v in PR.RELATORIO.items():
     print("[venancio] props:", _k, _v)
 topo_h = PR.RELATORIO["topo_h"]
@@ -990,7 +1002,9 @@ cajado = montar_malha("cajado", [(PROPS_OBJ["cajado_haste"], "cajado_haste"),
 acessorios = montar_malha("acessorios", [
     (PROPS_OBJ["livro_capa"], "livro_capa"), (PROPS_OBJ["corrente"], "corrente"),
     (PROPS_OBJ["tinteiro_chifre"], "tinteiro_chifre"), (PROPS_OBJ["cranio_cinto"], "cranio_cinto"),
-    (PROPS_OBJ["rosario"], "rosario")])
+    (PROPS_OBJ["rosario"], "rosario"),
+    (PROPS_OBJ["escapulario_coluna"], "escapulario_coluna"),
+    (PROPS_OBJ["escapulario_franja"], "escapulario_franja")])
 # design v2: só as almas do design.json (alma_cranio e alma_baixa saíram); as que o
 # props.py ainda cria são apagadas aqui até o setor Props atualizar a lista
 _PECAS_DESIGN = {p_["nome"] for p_ in design["pecas"]}
@@ -999,6 +1013,7 @@ for _n in [n for n in PR.ALMAS if n not in _PECAS_DESIGN]:
         bpy.data.objects.remove(PROPS_OBJ.pop(_n), do_unlink=True)
         print("[venancio] alma fora do design v2 apagada:", _n)
 almas = montar_malha("almas", [(PROPS_OBJ[n], n) for n in PR.ALMAS if n in PROPS_OBJ])
+armadura = montar_malha("armadura", [(o, n) for n, o in ARMADURA.items()])
 corpo = corpo_final
 
 # UV dos props: cada prop vinha num quadrado 0–1 próprio (props.py), com a mesma
@@ -1273,7 +1288,12 @@ else:
                          **{g: w * (1 - s_) for g, w in w0.items() if g not in braco}}
         ANIM._gravar(roupa_, novos)
     ANIM.pesar = _pesar_v3
+    vars(ANIM).update(PR.SEC)            # molas dos props (props.py)
     POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None)
+    PR.pesos_finais(roupa, corpo, acessorios, ANIM)
+    ARM.animar_telhas(arm)
+    POSE_SEC.update(ARM.pose_telhas(arm, POSE_SEC))
+    TESTE_SEC.update(ARM.pose_telhas(arm, {**POSE_SEC, **TESTE_SEC}))
     MEDIDAS_PERNA = medir_pernas(arm, roupa, ("idle-loop",) if SO_GLB else ("idle-loop", "walk-loop", "run-loop"))
     if SO_GLB:
         import humano as _hum
@@ -1325,4 +1345,5 @@ else:
     (AQUI / "pano" / "medidas_animacao.json").write_text(json.dumps(MEDIDAS_PERNA, ensure_ascii=False, indent=1),
                                                          encoding="utf-8")
     gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE_SEC, pose_teste=TESTE_SEC, animacoes=True)
+    ARM.pesos_mixamo([armadura])
     ANIM.exportar_mixamo(arm, AQUI, design["nome"])     # por último: apaga os sec_
