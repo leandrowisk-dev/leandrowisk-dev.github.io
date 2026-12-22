@@ -45,8 +45,11 @@ de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
      Unity, Magica Cloth ou Dynamic Bone.
 2. **Animações** (ações do Blender com nomes em inglês curto, que é o padrão
    das engines): `idle-loop`, `walk-loop`, `run-loop`, `turn_l`/`turn_r` (opcional),
-   `attack_1`, `attack_2`, `cast`, `hit`, `death`, mais as de assinatura do
+   `attack` (um só, salvo pedido), `cast`, `hit`, `death`, mais as de assinatura do
    personagem (ex.: `summon` para o necromante chamar os mortos).
+   - As que não são ciclo (`attack`, `hit`, `cast`...) saem da pose do quadro 0 do
+     `idle-loop` e voltam exatamente a ela, em todos os ossos, com a velocidade
+     chegando na dele: o assentamento já faz parte da ação.
    - 30 fps. Ciclos (`idle-loop`, `walk-loop`, `run-loop`) fecham sem emenda:
      o primeiro quadro é igual ao último. O sufixo `-loop` faz o Godot ligar o
      loop sozinho na importação.

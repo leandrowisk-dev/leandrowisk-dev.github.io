@@ -233,7 +233,7 @@ async function mount(st){
     hint.textContent = 'Não foi possível abrir o .glb — veja o render.';
   }
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 function animacoes(gltf, st, req){
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const clock = new THREE.Clock();
@@ -248,14 +248,22 @@ function animacoes(gltf, st, req){
   box.innerHTML = itens.map(([n, l]) => `<button type="button" data-clip="${esc(n)}" aria-pressed="${n === ''}">${esc(l)}</button>`).join('');
   st.parentElement.querySelector('.anims')?.remove();
   st.parentElement.append(box);
-  box.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    mixer.stopAllAction(); atual = null; repor();
-    const clip = gltf.animations.find(c => c.name === b.dataset.clip);
-    if (clip) { atual = mixer.clipAction(clip); atual.reset().play(); clock.getDelta(); }
-    req();
-  });
+  // passagem suave entre animações; as que não são ciclo tocam uma vez e voltam ao Parado (a Morte fica no fim)
+  const acao = n => { const c = gltf.animations.find(c => c.name === n); return c ? mixer.clipAction(c) : null; };
+  const marca = n => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.clip === n)));
+  const toca = (n, passa) => {
+    const nova = acao(n); marca(nova ? n : '');
+    if (!nova) { mixer.stopAllAction(); atual = null; repor(); req(); return; }
+    const ciclo = n.endsWith('-loop'), antes = atual;
+    if (antes === nova && ciclo) return;
+    nova.reset(); nova.setLoop(ciclo ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); nova.clampWhenFinished = true;
+    nova.setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    if (antes && antes !== nova) antes.crossFadeTo(nova, passa, false);
+    if (!antes) clock.getDelta();
+    atual = nova; req();
+  };
+  mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name !== 'death' && acao('idle-loop')) toca('idle-loop', 0.2); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); return true; };
 }
