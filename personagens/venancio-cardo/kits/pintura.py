@@ -593,6 +593,8 @@ def couro(g, p, pal):
     dobra = (1 - sd(0.004, 0.026, q)) * sd(0.42, 0.62, m1)
     labio = np.exp(-((q - 0.040) / 0.014) ** 2) * sd(0.42, 0.62, m1)
     corte = np.clip(np.exp(-(g["viva"] / (p["corte"] * 1e-3)) ** 1.7) * (0.55 + 0.7 * m2), 0, 1)
+    if "roce" in g:                                                      # furo encardido: sem isto a beirada de cada furo virava um triângulo claro
+        corte = corte * (1 - 0.9 * g["roce"])
     fresta = np.clip(0.45 * g["cav"] + 0.55 * sd(0.40, 0.05, g["ao"]) + 0.8 * np.exp(-(g["junta"] / 0.0022) ** 1.4), 0, 1) * (1 - 0.5 * corte)
     uso = np.clip(sd(0.50, 0.80, 0.65 * m1 + 0.35 * m2) + 0.5 * g["quina"], 0, 1)
     risco = (1 - sd(0.0, 0.035, np.abs(T.ruido3(pos @ MAT._giro(24) * np.array([1, 1, 0.07], np.float32), 0.0050, 606, 1) - 0.5))) * sd(0.55, 0.72, m2)
@@ -745,16 +747,18 @@ def corda(g, p, pal):
     """Corda torcida: fio enviesado no cordão, fundo escuro entre os fios, pelo solto e alto puído."""
     pos, n, e = g["pos"], g["nrm"], g["eixo"]
     v = np.cross(n, e)
-    de = 0.80 * e + 0.60 * v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-5)
-    f1, f2 = _estica(_fio(pos, de, 0.0026, 661, 1, 0.010, 7)), _estica(_fio(pos, de, 0.0011, 662, 1, 0.008, 7))
+    de = 0.70 * e + 0.70 * v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-5)
+    fase = 3 * g["corda_a"] / (2 * math.pi) - g["corda_t"] / np.maximum(1.05 * g["corda_d"], 1)       # três cordões enrolados
+    f = np.abs(fase - np.floor(fase) - 0.5) * 2                          # 0 no alto do cordão, 1 no vão
+    f1, f2 = np.sqrt(np.clip(1 - f ** 2, 0, 1)), _estica(_fio(pos, de, 0.0011, 662, 1, 0.006, 7))
     m1, m2 = T.ruido3(pos, 0.022, 663, 3), T.ruido3(pos, 0.0018, 664, 2)
-    vao = np.clip(1 - sd(0.12, 0.42, f1) + 0.6 * sd(0.45, 0.05, g["ao"]), 0, 1)
-    k = 0.52 + 0.34 * f1 + 0.30 * (f2 - 0.5) + 0.35 * (m1 - 0.5)
+    vao = np.clip(sd(0.48, 0.95, f) + 0.6 * sd(0.45, 0.05, g["ao"]), 0, 1)
+    k = 0.38 + 0.42 * f1 + 0.36 * (f2 - 0.5) + 0.40 * (m1 - 0.5)
     c = _hex(pal, p["cor"])[None] * k[:, None]
     c = _mix(c, L(p["beira"])[None] * np.ones((len(k), 1), np.float32), 0.55 * sd(0.55, 0.9, f1) * (0.3 + 0.8 * m2) * (1 - vao))
-    c = _mix(c, L(p["sujo"])[None] * np.ones((len(k), 1), np.float32), 0.85 * vao)
+    c = _mix(c, L(p["sujo"])[None] * np.ones((len(k), 1), np.float32), 0.72 * vao)
     return dict(cor=(c * (0.55 + 0.45 * g["ao"])[:, None]).astype(np.float32), rug=np.full(len(k), 0.93, np.float32), met=np.zeros(len(k), np.float32),
-                h=0.45 * f1 + 0.10 * f2)
+                h=0.60 * f1 + 0.10 * f2)
 
 
 def cera(g, p, pal):
@@ -1067,6 +1071,97 @@ def _moldura(c, g, onde):
         g["lx"][i], g["lv"][i], g["lt"][i], g["comp"][i] = x, v, v / max(v.max(), 1e-5), q
 
 
+def _luz_dos_vizinhos(pos, n, y, raio=0.010):
+    """Média do AO dos texels vizinhos virados para o mesmo lado, puxada para o mais aberto. No crânio reduzido as lâminas se cruzam sob o aro,
+    e a metade enterrada de um triângulo grande deixava uma faixa preta de borda reta na testa."""
+    i = np.random.default_rng(5).choice(len(pos), min(len(pos), 40000), replace=False)
+    d, k = cKDTree(pos[i]).query(pos, k=64, distance_upper_bound=raio)
+    ok = k < len(i)
+    k = i[np.minimum(k, len(i) - 1)]
+    w = ok * np.exp(-(np.where(ok, d, 1) / (0.55 * raio)) ** 2) * np.clip((np.einsum("ij,ikj->ik", n, n[k]) - 0.2) / 0.8, 0, 1) * (0.02 + y[k] ** 2)
+    s = w.sum(1)
+    return np.where(s > 1e-4, (w * y[k]).sum(1) / np.maximum(s, 1e-6), y).astype(np.float32)
+
+
+def _regua_da_corda(c, g, onde):
+    """Régua de cada cordão (tubo solto): `corda_t` = mm ao longo do eixo, `corda_a` = ângulo em volta (rad), `corda_d` = diâmetro (mm),
+    e o `eixo` do próprio cordão. Os anéis de vértices saem andando pela malha a partir de uma ponta."""
+    ob, pos = c["objs"][0], g["pos"]
+    me = ob.data
+    co = np.zeros(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3) @ np.array(ob.matrix_world.to_3x3(), np.float32).T + np.array(ob.matrix_world.translation, np.float32)
+    _, un = np.unique(np.round(co, 6), axis=0, return_inverse=True)      # vértice partido (vinco) conta como um só
+    un = un.ravel()
+    pt = np.zeros((un.max() + 1, 3), np.float32)
+    pt[un] = co
+    faces = sorted(set(c["face"][onde].tolist()))
+    mat_ = T.attr_np(ob, "kit_sup")
+    alvo = mat_[me.polygons[faces[0]].vertices[0]]
+    viz, uso = {}, {}
+    for f in me.polygons:
+        if mat_[f.vertices[0]] != alvo:
+            continue
+        v = [int(un[i]) for i in f.vertices]
+        for a, b in zip(v, v[1:] + v[:1]):
+            viz.setdefault(a, set()).add(b)
+            viz.setdefault(b, set()).add(a)
+            uso[min(a, b), max(a, b)] = uso.get((min(a, b), max(a, b)), 0) + 1
+    borda = {v for k, n_ in uso.items() if n_ == 1 for v in k}
+    tubo, tubos = {}, []
+    for ini in viz:
+        if ini in tubo:
+            continue
+        fila = [ini]
+        tubo[ini] = len(tubos)
+        for a in fila:
+            for b in viz[a]:
+                if b not in tubo:
+                    tubo[b] = len(tubos)
+                    fila.append(b)
+        tubos.append(fila)
+    g["corda_t"], g["corda_a"], g["corda_d"] = (np.zeros(len(pos), np.float32) for _ in range(3))
+    ix = np.flatnonzero(onde)
+    de = np.array([tubo[int(un[i])] for i in c["tri"][ix][:, 0]])
+    for k in np.unique(de):
+        vs, i = tubos[k], ix[de == k]
+        pta = [v for v in vs if v in borda]
+        if pta:                                                         # um anel aberto: a ponta por onde se começa
+            anel, fila = {pta[0]}, [pta[0]]
+            for a in fila:
+                for b in viz[a]:
+                    if b in borda and b not in anel and uso.get((min(a, b), max(a, b))) == 1:
+                        anel.add(b)
+                        fila.append(b)
+        else:                                                           # tampado: o vértice mais longe do meio
+            anel = {vs[int(np.argmax(np.linalg.norm(pt[vs] - pt[vs].mean(0), axis=1)))]}
+        nivel, atual, visto = [], sorted(anel), set(anel)
+        while atual:
+            nivel.append(atual)
+            atual = sorted({b for a in atual for b in viz[a]} - visto)
+            visto |= set(atual)
+        m = np.array([pt[x].mean(0) for x in nivel])
+        if len(m) < 2:
+            continue
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(m, axis=0), axis=1))]
+        fino = np.linspace(0, s[-1], max(int(s[-1] / 0.0008), 4))
+        eixo = np.stack([np.interp(fino, s, m[:, j]) for j in range(3)], 1)
+        tg = np.gradient(eixo, axis=0)
+        tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-12
+        u = np.zeros_like(eixo)
+        q = np.cross(tg[0], np.eye(3)[np.abs(tg[0]).argmin()])
+        for j, t in enumerate(tg):                                      # quadro que anda com a curva, sem torcer
+            q = q - t * (q @ t)
+            q /= np.linalg.norm(q) + 1e-12
+            u[j] = q
+        j = cKDTree(eixo).query(pos[i])[1]
+        d = pos[i] - eixo[j]
+        g["corda_t"][i] = (fino[j] + (d * tg[j]).sum(1)) * 1000
+        g["corda_a"][i] = np.arctan2((d * np.cross(tg[j], u[j])).sum(1), (d * u[j]).sum(1))
+        g["corda_d"][i] = 2000 * np.median(np.linalg.norm(d, axis=1))
+        g["eixo"][i] = tg[j]
+
+
 ACESAS = ("luz", "nucleo", "runa", "chama", "luz_dele", "cristal")
 
 
@@ -1074,7 +1169,9 @@ def _campos(c, cfg, guia, luzes, solidos, sup):
     """Os campos por texel que os pintores usam (peça inteira, uma vez só)."""
     vals = lambda n: np.clip(T.no_texel(c, {o.name: T.attr_np(o, n) for o in c["objs"]}), 0, 1)            # noqa: E731
     pos, n = c["pos"], c["nrm"]
-    ao = np.minimum(np.clip(c["ao"] / 0.95, 0, 1), vals("ao") ** 0.8)
+    ao = np.clip(c["ao"] / 0.95, 0, 1)
+    if not cfg.get("sem_ao_de_vertice"):                                # o do vértice conhece o pano por baixo; na arma não há pano, e no crânio ele manchava faces inteiras
+        ao = np.minimum(ao, vals("ao") ** 0.8)
     pts = np.array([q for o in c["objs"] for q in T.arestas_vivas(o, range(len(o.data.polygons)), 32.0, 0.0008)], np.float32)
     viva = cKDTree(pts).query(pos, distance_upper_bound=0.05)[0].clip(0, 0.05).astype(np.float32)
     g = dict(pos=pos, nrm=n, ao=ao, quina=vals("quina"), cav=vals("cavidade"), viva=viva, racha=None)
@@ -1091,6 +1188,15 @@ def _campos(c, cfg, guia, luzes, solidos, sup):
     m_ = comprida | aceso
     if m_.any():
         g["eixo"][m_] = _ao_longo_do_osso(P[::2], pos[m_])
+    m_ = np.char.startswith(peca, "cranio_abade")
+    if m_.any():
+        de, partes = T.componentes(c["objs"][0], np.unique(c["face"][m_]).tolist())
+        m_[m_] = np.array([len(partes[de[f]]) > 12 for f in c["face"][m_].tolist()])       # dente solto fica com a sombra dele
+        g["ao"][m_] = np.maximum(ao[m_], _luz_dos_vizinhos(pos[m_], n[m_], ao[m_]))
+    if (sup == "corda").any():
+        _regua_da_corda(c, g, sup == "corda")
+        d_ = cKDTree(pos[sup == "corda"]).query(pos, distance_upper_bound=0.02)[0].clip(0, 0.02)
+        g["roce"] = np.where(sup == "corda", 0, sd(0.013, 0.004, d_)).astype(np.float32)       # couro que a corda roça em volta do furo
     # junta: distância à peça vizinha (até ~4 mm), para a sujeira e a sombra de contato
     Q, qi = _amostrar(luzes + solidos, 2e-6, com_peca=True)
     dq, iq = cKDTree(Q).query(pos, k=24, distance_upper_bound=0.008)
@@ -1195,7 +1301,45 @@ def _area_uv(uv, lf, m):
     return a
 
 
-def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
+def _ilhas_dobradas(me, uv, ilha, passo=0.0006):
+    """Ilhas que o desdobramento deitou sobre si mesmas ou espremeu: duas faces no mesmo texel mostram a tinta uma da outra, com borda reta."""
+    me.calc_loop_triangles()
+    nt = len(me.loop_triangles)
+    tl, tp, ta = np.zeros(nt * 3, np.int64), np.zeros(nt, np.int64), np.zeros(nt, np.float32)
+    me.loop_triangles.foreach_get("loops", tl)
+    me.loop_triangles.foreach_get("polygon_index", tp)
+    me.loop_triangles.foreach_get("area", ta)
+    q = uv[tl.reshape(-1, 3)].astype(np.float64)
+    a = 0.5 * ((q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0]))
+    ti, ruins = ilha[tp], []
+    for i in np.unique(ti):
+        m = np.flatnonzero(ti == i)
+        if len(m) < 2:
+            continue
+        esc2 = ta[m].sum() / max(np.abs(a[m]).sum(), 1e-12)             # m² por unidade de UV²
+        magro = np.abs(a[m]) * esc2 < 0.16 * ta[m]
+        virado = a[m] * np.sign(a[m].sum()) < 0
+        x = (q[m] - q[m].reshape(-1, 2).min(0)) * math.sqrt(esc2) / passo
+        lado = np.ceil(x.reshape(-1, 2).max(0)).astype(int) + 2
+        dobra = 0
+        if lado.max() < 6000:
+            conta = np.zeros(lado, np.int16)
+            for t in x:
+                p0, p1 = np.floor(t.min(0)).astype(int), np.ceil(t.max(0)).astype(int) + 1
+                X, Y = np.mgrid[p0[0]:p1[0], p0[1]:p1[1]] + 0.5
+                den = (t[1, 1] - t[2, 1]) * (t[0, 0] - t[2, 0]) + (t[2, 0] - t[1, 0]) * (t[0, 1] - t[2, 1])
+                if abs(den) < 1e-9:
+                    continue
+                l0 = ((t[1, 1] - t[2, 1]) * (X - t[2, 0]) + (t[2, 0] - t[1, 0]) * (Y - t[2, 1])) / den
+                l1 = ((t[2, 1] - t[0, 1]) * (X - t[2, 0]) + (t[0, 0] - t[2, 0]) * (Y - t[2, 1])) / den
+                conta[p0[0]:p1[0], p0[1]:p1[1]] += (l0 > 0.02) & (l1 > 0.02) & (l0 + l1 < 0.98)
+            dobra = int((conta > 1).sum()) * passo ** 2
+        if dobra > 2e-6 or ta[m][magro | virado].sum() > max(1.2e-5, 0.03 * ta[m].sum()):
+            ruins.append(int(i))
+    return ruins
+
+
+def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None, fino=None):
     """Abre a malha em poucas ilhas grandes (faces vizinhas dentro de um cone de normais) e reduz as que ninguém vê (AO baixo).
     O smart_project picava costela e vértebra em centenas de ilhas, e o atlas ficava com 22% de uso."""
     bm = bmesh.new()
@@ -1210,19 +1354,24 @@ def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
             if e.calc_face_angle(0) < math.radians(vinco):
                 viz[a].append((b, e.calc_length()))
                 viz[b].append((a, e.calc_length()))
-    ilha, cc, k = np.full(len(nf), -1), math.cos(math.radians(cone)), 0
-    for ini in np.argsort(-ar):
-        if ilha[ini] >= 0:
-            continue
-        soma, fila = nf[ini] * ar[ini], [ini]
-        ilha[ini] = k
-        for f in fila:
-            for g, _ in viz[f]:
-                if ilha[g] < 0 and nf[g] @ soma > cc * np.linalg.norm(soma):
-                    ilha[g] = k
-                    soma = soma + nf[g] * ar[g]
-                    fila.append(g)
-        k += 1
+    ilha = np.full(len(nf), -1)
+
+    def crescer(k, graus):
+        cc = math.cos(math.radians(graus))
+        for ini in np.argsort(-ar):
+            if ilha[ini] >= 0:
+                continue
+            soma, fila = nf[ini] * ar[ini], [ini]
+            ilha[ini] = k
+            for f in fila:
+                for g, _ in viz[f]:
+                    if ilha[g] < 0 and nf[g] @ soma > cc * np.linalg.norm(soma):
+                        ilha[g] = k
+                        soma = soma + nf[g] * ar[g]
+                        fila.append(g)
+            k += 1
+        return k
+    k = crescer(0, cone)
     for _ in range(4):                                                  # farelo entra na ilha vizinha
         t = np.bincount(ilha, ar, k)
         med = np.stack([np.bincount(ilha, nf[:, x] * ar, k) for x in range(3)], 1)
@@ -1235,7 +1384,8 @@ def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
     if not ob.data.uv_layers:
         ob.data.uv_layers.new(name="UVMap")
     lf = np.repeat(np.arange(len(nf)), [len(f.verts) for f in bm.faces])
-    for volta in (0, 1):
+    cones, partidas = [52.0, 38.0, 26.0], 0
+    for volta in range(2 + len(cones)):
         for e in bm.edges:
             e.seam = bool(len(e.link_faces) != 2 or ilha[e.link_faces[0].index] != ilha[e.link_faces[1].index])
         bm.to_mesh(ob.data)
@@ -1243,12 +1393,18 @@ def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.unwrap(method="CONFORMAL", fill_holes=False, margin=0.0)
         bpy.ops.object.mode_set(mode="OBJECT")
-        if volta:
-            break
-        # anel e tira em arco enchem mal o atlas (o arco abraça um vazio): cortados em trechos quase retos
         uv = np.zeros(len(lf) * 2, np.float32)
         ob.data.uv_layers.active.data.foreach_get("uv", uv)
-        uv, cortou = uv.reshape(-1, 2), 0
+        uv = uv.reshape(-1, 2)
+        if volta:                                                       # a ilha que dobrou cresce de novo num cone mais fechado
+            ruins = _ilhas_dobradas(ob.data, uv, ilha) if volta <= len(cones) else []
+            if not ruins:
+                break
+            partidas += len(ruins)
+            ilha[np.isin(ilha, ruins)] = -1
+            k = crescer(k, cones[volta - 1])
+            continue
+        # anel e tira em arco enchem mal o atlas (o arco abraça um vazio): cortados em trechos quase retos
         for q in np.unique(ilha):
             m, x = np.flatnonzero(ilha == q), uv[ilha[lf] == q]
             if len(m) < 8 or len(x) < 3:
@@ -1268,9 +1424,7 @@ def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
                 w = cKDTree(k0).query(c_)[1]
                 k0 = np.array([c_[w == j].mean(0) if (w == j).any() else k0[j] for j in range(n_)])
             ilha[m] = np.where(w == 0, ilha[m], k + w)
-            k, cortou = k + n_, cortou + 1
-        if not cortou:
-            break
+            k += n_
     bm.free()
     T.uv_metros(ob)
     ao = T.attr_np(ob, "ao")
@@ -1278,12 +1432,14 @@ def abrir_uv(ob, cone=72.0, vinco=88.0, escondido=0.4, maior=None):
     ob.data.loops.foreach_get("vertex_index", lv)
     m = np.bincount(ilha[lf], ao[lv], k) / np.maximum(np.bincount(ilha[lf], minlength=k), 1)
     esc = np.where(m < 0.42, escondido, 1.0)
+    if fino is not None:                                                # cordão: fica no fundo do furo, mas o fio enviesado some com texel grande
+        esc = np.where(np.bincount(ilha, ar * fino, k) / np.maximum(np.bincount(ilha, ar, k), 1e-12) > 0.5, 1.7, esc)
     if maior is not None:                                               # faces com letra ou desenho fino pedem mais texel
         esc = esc * (1 + 0.6 * (np.bincount(ilha, ar * maior, k) / np.maximum(np.bincount(ilha, ar, k), 1e-12) > 0.5))
     a = np.zeros(len(lv) * 2, np.float32)
     ob.data.uv_layers.active.data.foreach_get("uv", a)
     ob.data.uv_layers.active.data.foreach_set("uv", (a.reshape(-1, 2) * esc[ilha[lf]][:, None]).astype(np.float32).ravel())
-    print("[pintura] ilhas de UV:", len(np.unique(ilha)), "| reduzidas:", int((esc[np.unique(ilha)] < 1).sum()))
+    print("[pintura] ilhas de UV:", len(np.unique(ilha)), "| reduzidas:", int((esc[np.unique(ilha)] < 1).sum()), "| dobradas e partidas:", partidas)
 
 
 # lado da textura por encaixe: o texel fica entre 0,7 e 1,3 mm em todos
@@ -1292,7 +1448,7 @@ LADO = {"peito": 1024, "arma": 1024, "cabeca": 1024, "bracos": 512, "pernas": 51
 
 def pintar_kit(encaixe, nivel, obs, n=None):
     """Troca a cor de vértice por UMA textura do encaixe (cor, ORM, normal, emissão). Devolve [malha única]."""
-    cfg, n = NIVEIS[nivel], n or LADO[encaixe]
+    cfg, n = dict(NIVEIS[nivel], sem_ao_de_vertice=encaixe == "arma"), n or LADO[encaixe]
     pal = json.loads((pathlib.Path(__file__).parent.parent / "kits.json").read_text(encoding="utf-8"))["niveis"][nivel - 1]["paleta"]
     for o in obs:
         marcar(o)
@@ -1341,7 +1497,8 @@ def pintar_kit(encaixe, nivel, obs, n=None):
         bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
     fino = [sups.index(q) for q in cfg.get("nitido", ()) if q in sups]
-    abrir_uv(ob, maior=np.isin(T.attr_np(ob, "kit_sup")[[p.vertices[0] for p in ob.data.polygons]], fino) * 1.0)
+    de_face = T.attr_np(ob, "kit_sup")[[p.vertices[0] for p in ob.data.polygons]]
+    abrir_uv(ob, maior=np.isin(de_face, fino) * 1.0, fino=(de_face == sups.index("corda")) * 1.0 if "corda" in sups else None)
     T.guardar_uv_metros(ob)
 
     def pintor(c):

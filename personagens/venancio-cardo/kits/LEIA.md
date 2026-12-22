@@ -52,7 +52,7 @@ material e um atlas** (cor, ORM, normal, emissão): 1024 em peito, arma e cabeç
 | Pintor | Onde | O que pinta |
 |---|---|---|
 | `couro` | 1, 2, 3 | grão, dobra, risco, mancha, corte claro na beirada |
-| `corda` | 1 | fios enviesados no cordão, pelo solto |
+| `corda` | 1 | três fios torcidos em volta do eixo de cada cordão (`_regua_da_corda` anda pelos anéis da malha), pelo solto; o couro em volta do furo fica encardido |
 | `madeira` | 1 a 5 | haste = a pintura do cajado; resto = veio reto no eixo da peça. `terra` molha e suja a pá; `talho_aceso` acende os talhos |
 | `ferro_batido` | 2 | martelo, carepa que descasca, ferrugem só na junta e na fresta |
 | `cera` | 2 | grosso creme, fino claro e quente (a luz atravessa), fuligem pela distância ao `pavio` |
