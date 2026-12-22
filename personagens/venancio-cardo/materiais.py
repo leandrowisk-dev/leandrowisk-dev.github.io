@@ -16,6 +16,7 @@ atlas único por material (T.pintar_pecas):
 Nada aqui depende de número de vértice nem de coordenada fixa: só dos nomes das peças e dos
 atributos `pano_*`. Atributo ausente = o desenho que depende dele não aparece.
 """
+import contextlib
 import json
 import math
 import pathlib
@@ -1772,6 +1773,51 @@ def _bsdf(nome):
     return next(n for n in bpy.data.materials[nome].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 
 
+# peças que trocam com o kit (kits/kits.py, DE_PECA): a sombra delas não pode ficar pintada no pano, que é de todos os níveis
+TROCAVEIS = ("ombreira_esquerda", "ombreira_direita", "ombreira_correias", "escapulario_coluna", "bracadeira", "cajado_haste", "campainha")
+CONTATO = 0.30          # quanto da sombra delas fica no pano: uma oclusão suave de contato, comum aos 6 níveis
+
+
+@contextlib.contextmanager
+def ao_sem_trocaveis():
+    """Nos PANOS, o AO é assado de novo sem as peças trocáveis; a diferença volta só em parte (`CONTATO`) e borrada."""
+    assar = T.assar_ao
+
+    def f_(ns, distancia=0.20, amostras=48, ocultar=()):
+        com = assar(ns, distancia, amostras, ocultar)
+        panos = {k: v for k, v in ns.items() if k in PANOS}
+        volta = []
+        for ob in [o for o in bpy.data.objects if o.type == "MESH" and o.get("pecas")]:
+            ids, vals = _pecas(ob)
+            m = np.isin(vals, [i for n, i in ids.items() if n in TROCAVEIS])
+            if m.any():
+                co = np.zeros(len(m) * 3, np.float32)
+                ob.data.vertices.foreach_get("co", co)
+                longe = co.reshape(-1, 3).copy()
+                longe[m] += 50.0                                         # sai do alcance do raio sem mexer na malha
+                ob.data.vertices.foreach_set("co", longe.ravel())
+                ob.data.update()
+                volta.append((ob, co))
+        if not (panos and volta):
+            return com
+        sem = assar(panos, distancia, amostras, ocultar)
+        for ob, co in volta:
+            ob.data.vertices.foreach_set("co", co)
+            ob.data.update()
+        for k, a in sem.items():
+            m = a > 0.02                                                 # fora das ilhas o assado é zero
+            x, y = (T._borrar_mascara(q, m, 2.0) for q in (com[k], a))
+            perda = np.where(m, np.clip(1.05 * (1 - x / np.maximum(y, 0.05)) - 0.05, 0, 1), 0)
+            com[k] = a * (1 - CONTATO * perda)
+            print("[materiais] sombra de peça trocável tirada do pano:", k, "texels", round(float((perda[m] > 0.1).mean()), 3))
+        return com
+    T.assar_ao = f_
+    try:
+        yield
+    finally:
+        T.assar_ao = assar
+
+
 def aplicar_materiais(pasta=AQUI):
     global PAL_FERRO
     print("[materiais] superfícies (faces):", {**separar_superficies(), **adotar_armadura()})
@@ -1786,7 +1832,8 @@ def aplicar_materiais(pasta=AQUI):
     print("[materiais] pano reaberto sem cisalhar (faces):", abrir_pano())
     itens = itens_pintados(usados)
     pintados = {i["mat"] for i in itens}
-    T.pintar_pecas(itens, ocultar_ao=("almas",))
+    with ao_sem_trocaveis():
+        T.pintar_pecas(itens, ocultar_ao=("almas",))
     for nome, cfg in TEXTURAS.items():
         if nome not in usados or nome in pintados or cfg is None:
             continue

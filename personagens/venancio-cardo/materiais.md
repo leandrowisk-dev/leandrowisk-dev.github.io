@@ -75,6 +75,19 @@ Os níveis 1 a 6 do `kits/kits.py` têm materiais próprios (`comum.py`) e não 
 (`--atual`) leva o cajado com esta pintura. Peça sem os atributos (`caj_v` = 0): madeira com veio no eixo
 comprido, osso comum. Vértebra que não nasce de madeira: `cajado.vertebra(..., ordem=6)` ou mais.
 
+## Kits de armadura (níveis 1 a 6)
+Nível 6 pintado por `kits/pintura.py`, tudo gerado pelo estúdio (nenhuma textura baixada). Ver `kits/LEIA.md`, "Pintar um nível".
+
+| Material | Superfícies | Lado | Texel | `.glb` antes → depois |
+|---|---|---|---|---|
+| `kit6_peito` | metal preto, osso negro, luz, núcleo | 1024 | ~1 mm | 1,42 → 2,60 MB |
+| `kit6_arma` | idem | 1024 | ~1,3 mm | 1,47 → 2,30 MB |
+| `kit6_cabeca` | metal, osso, luz | 1024 | ~0,7 mm | 0,42 → 1,47 MB |
+| `kit6_bracos`, `_pernas`, `_pes` | metal, osso, luz | 512 | ~0,8 a 1 mm | 0,66 → 1,53 MB |
+
+**Sombra no pano:** `ao_sem_trocaveis` assa o AO dos panos sem as peças que trocam (`TROCAVEIS`) e devolve só 30%
+(`CONTATO`) da sombra delas, borrada. Vale no próximo `modelo.py`.
+
 ## Atributos usados (nenhum número de vértice, nenhuma coordenada fixa)
 `peca`, `pano_folha`, `pano_borda`, `pano_barra`, `pano_st`, `pano_m`, `pano_perim`, `pano_prega`;
 no cajado, `caj_p`, `caj_c`, `caj_l`, `caj_v` (ver o topo do `cajado.py`), `quina`, `cavidade`; na armadura, `quina`, `cavidade`, `ao`, `carta_a`, `carta_b`. Aceita ainda `placa_borda` e

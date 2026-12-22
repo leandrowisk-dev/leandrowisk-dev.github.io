@@ -16,6 +16,7 @@ As ferramentas estão em comum.py; o desenho, em ../kits.md e ../kits.json.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
 import json
 import os
@@ -32,9 +33,11 @@ import bpy  # noqa: E402  (antes do bmesh)
 import bmesh  # noqa: E402
 import numpy as np  # noqa: E402
 
+import armadura as ARM  # noqa: E402
 import comum as C  # noqa: E402
 import humano as H  # noqa: E402
 import materiais as MAT  # noqa: E402
+import pintura as PT  # noqa: E402
 
 ENCAIXES = ("cabeca", "peito", "bracos", "pernas", "pes", "arma")
 # peça do modelo -> encaixe; o resto é "corpo" e nunca troca (as tiras do pé saem de pes_panos em `tiras_do_pe`)
@@ -205,7 +208,9 @@ def rodar(a):
         rel[nome] = dict(tris=tris(ob), kB=exportar([ob], arm, saida / f"{nome}.glb", **k) // 1024)
         aviso(nome, rel[nome], round(time.time() - t0, 1), "s")
 
+    ARM._juntar = PT.marcando(ARM._juntar)          # cada pedaço guarda o nome depois do join (a pintura casa por nome)
     for nivel in [int(x) for x in a.nivel.split(",") if x]:
+        pinta = nivel in PT.NIVEIS and not a.sem_pintura
         ctx = C.Contexto(arm, por, dados, nivel, a.variante)
         for e in (a.encaixes.split(",") if a.encaixes else ENCAIXES):
             t1 = time.time()
@@ -216,16 +221,19 @@ def rodar(a):
                     raise
                 aviso(e, "sem gerador ainda")
                 continue
-            obs = [o for o in (colocar_arma(mod, nivel, ctx) if e == "arma" else mod.modelar(nivel, ctx)) if o]
+            with PT.rachadura_na_textura(C) if pinta else contextlib.nullcontext():
+                obs = [o for o in (colocar_arma(mod, nivel, ctx) if e == "arma" else mod.modelar(nivel, ctx)) if o]
             ctx.posar()
             if not obs:
                 continue
             C.acabar(obs, nivel)
+            if pinta:                             # uma textura por encaixe no lugar da cor de vértice
+                obs = PT.pintar_kit(e, nivel, obs)
             teto = dados["encaixes"][e]["triangulos_max"]
             n = sum(map(tris, obs))
             if n > teto:
                 aviso(f"AVISO: {e}_t{nivel} tem {n} triângulos (teto {teto})")
-            grava(e, f"{e}_t{nivel}{'m' if a.variante else ''}", obs, cor=True)
+            grava(e, f"{e}_t{nivel}{'m' if a.variante else ''}", obs, cor=not pinta)
             aviso("   ", e, round(time.time() - t1, 1), "s")
     if a.atual:                                   # nível 0: as peças de hoje, com a textura delas
         for e in [e for e in ENCAIXES if por.get(e)]:
@@ -243,5 +251,6 @@ if __name__ == "__main__":
     ap.add_argument("--variante", choices=list(C.VARIANTES))
     ap.add_argument("--corpo", action="store_true")
     ap.add_argument("--atual", action="store_true")
+    ap.add_argument("--sem-pintura", action="store_true", help="rascunho em cor de vértice, mesmo nos níveis já pintados")
     ap.add_argument("--saida")
     rodar(ap.parse_args())
