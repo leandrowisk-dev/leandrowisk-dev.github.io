@@ -1223,6 +1223,7 @@ else:
     import importlib.util as _iu        # pelo caminho: estudio/animacao.py tem o mesmo nome
     _sp = _iu.spec_from_file_location("venancio_animacao", AQUI / "animacao.py")
     ANIM = _iu.module_from_spec(_sp)
+    sys.modules["venancio_animacao"] = ANIM   # o inspect.getsource das classes dele precisa disto
     _sp.loader.exec_module(ANIM)
     POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None, ancoras=PR.SEC)
     PR.pesos_finais(roupa, corpo, acessorios, ANIM)

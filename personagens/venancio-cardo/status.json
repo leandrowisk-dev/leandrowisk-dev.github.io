@@ -29,9 +29,9 @@
       "nota": "Depois do ok no visual"
     },
     "props": {
-      "inicio": "2026-12-22T11:21:08+00:00",
+      "inicio": "2026-12-22T11:51:06+00:00",
       "estado": "em_andamento",
-      "nota": "6 armas em rascunho; ajustando pá, báculo e a haste do Abismo"
+      "nota": "6 armas corrigidas e testadas na mão; inclinando os crânios para a câmera do jogo"
     },
     "materiais": {
       "inicio": "2026-12-22T10:13:54+00:00",
@@ -40,11 +40,11 @@
       "fim": "2026-12-22T10:49:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-22T09:59:33+00:00",
+      "inicio": "2026-12-22T11:25:21+00:00",
       "estado": "em_andamento",
-      "nota": "Morte nova pronta; agora andar e correr"
+      "nota": "Ataque único pronto; consertando a saia que infla quando ele está parado"
     }
   },
-  "atualizado": "2026-12-22T11:21:08+00:00",
+  "atualizado": "2026-12-22T11:51:06+00:00",
   "rodada": 10
 }

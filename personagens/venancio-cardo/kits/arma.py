@@ -10,6 +10,20 @@ objeto. A parte "sino" tem a origem no ponto CJ.SINO e vai no osso `sec_campainh
 
 RASCUNHO: formas grandes e material por superfície. O que o kits.json marca como "textura" (arabesco, runas,
 rachadura, sulco, talhos) sai aqui, quando muda a leitura, como tirinha acesa ou friso de malha.
+SUPERFÍCIES (o que cada malha é, para a pintura). A tabela SUPERFICIE dá, por nome de objeto, a superfície do
+materiais.py e o código `caj_v`. caj_p e caj_v saem em TODA malha; caj_c e caj_l, em todas as novas e, nas que vêm
+do cajado.py, só onde o pintor delas os usa (igual ao cajado de hoje).
+Peça que veio pronta do cajado.py guarda o código de lá (haste 41, toco 42, pega 50, tira 51, virola 71...).
+  superfície                cor do nível (1 a 6)                                          peças
+  cinza_mortalha__madeira   madeira                                                      haste, toco, lâmina da pá, ponta, pescoço
+  cinza_mortalha__couro     couro_gasto, couro_marrom, couro_escuro                      pega, amarras, tira do queixo (1 a 3)
+  cinza_mortalha__corda     corda                                                        costura da pá
+  ferro                     bronze, ferro+rebite, aco+latao, aco_escurecido+ouro, prata, metal_preto   toda ferragem, pena, braços, torre, sino
+  osso__velho               osso_polido, osso_limpo, osso_prateado (2 tons), osso_negro  crânio, fêmur, falange, vértebra, costela
+  espectral                 luz_dele, runa, chama, luz, nucleo                           órbitas, sinais, chamas, vãos, fundo da boca
+  sem pintor ainda          cera, pavio, pergaminho, cristal, esmalte, fundo_janela, sulco
+Códigos novos: 21 fêmur, 22 falange, 23 costela, 24 medula, 32 a 36 luz, 74 chapa e barra forjada, 75 peça torneada.
+
 Coordenadas de desenho: as do cajado.py (mm, z a partir do chão, -y = frente, +x = lado do corpo).
 """
 import json
@@ -39,6 +53,20 @@ FAMILIA = {
     4: dict(ferro="aco_escurecido", couro="aco_escurecido", osso="osso_limpo", luz="luz_dele", vazio="fundo_janela"),
     5: dict(ferro="prata", couro="prata", osso="osso_prateado", luz="chama", vazio="esmalte"),
     6: dict(ferro="metal_preto", couro="metal_preto", osso="osso_negro", luz="nucleo", vazio="metal_preto"),
+}
+
+
+# nome do objeto -> (superfície do materiais.py, código caj_v). Código 0 = pintura genérica dessa superfície.
+SUPERFICIE = {
+    "ponta": ("cinza_mortalha__madeira", 40), "lamina": ("cinza_mortalha__madeira", 40), "pescoco": ("cinza_mortalha__madeira", 40),
+    "amarra": ("cinza_mortalha__couro", 51), "ponta_da_correia": ("cinza_mortalha__couro", 51), "tira": ("cinza_mortalha__couro", 51), "corda": ("cinza_mortalha__corda", 0),
+    "sapata": ("ferro", 74), "armacao": ("ferro", 74), "bracos": ("ferro", 74), "broto": ("ferro", 74), "folha": ("ferro", 74), "pena": ("ferro", 74), "raque": ("ferro", 74),
+    "anel_do_braco": ("ferro", 74), "coxim": ("ferro", 74), "borla": ("ferro", 74), "no": ("ferro", 74), "molduras": ("ferro", 74), "aro_da_testa": ("ferro", 74), "ponteira": ("ferro", 74),
+    "prato": ("ferro", 75), "anel": ("ferro", 75), "copo": ("ferro", 75), "aro": ("ferro", 75), "friso": ("ferro", 75), "colarinho": ("ferro", 75), "calice": ("ferro", 75), "base": ("ferro", 75),
+    "telhado": ("ferro", 75), "corucheu": ("ferro", 75), "capa": ("ferro", 75), "arco": ("ferro", 75), "pedestal": ("ferro", 75), "elo_do_badalo": ("ferro", 75), "campainha": ("ferro", 75),
+    "cravos": ("ferro", 73), "rebites": ("ferro", 73),
+    "femur": ("osso__velho", 21), "falange": ("osso__velho", 22), "costela": ("osso__velho", 23), "badalo": ("osso__velho", 23), "medula": ("osso__velho", 24),
+    "fundo_da_boca": ("espectral", 32), "chama": ("espectral", 33), "sinais": ("espectral", 34), "luz": ("espectral", 35), "rachadura": ("espectral", 36), "vao": ("espectral", 36),
 }
 
 
@@ -88,6 +116,24 @@ def materiais(nivel, contexto=None):
     if f["luz"]:
         m["espectral"] = m[f["luz"]]
     return m
+
+
+def _tom(mt, sufixo, hexa, rug=None):
+    """O mesmo material noutro tom. As chaves "hex", "quina" e "sujo" são as que o acabamento dos kits lê."""
+    novo = bpy.data.materials.get(mt.name + "_" + sufixo)
+    if novo is None:
+        novo = mt.copy()
+        novo.name = mt.name + "_" + sufixo
+        b = next(n for n in novo.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        b.inputs["Base Color"].default_value = _lin(hexa)
+        if rug is not None:
+            b.inputs["Roughness"].default_value = rug
+        if "hex" in novo:
+            c = [int(hexa[i:i + 2], 16) for i in (1, 3, 5)]
+            novo["hex"] = hexa
+            novo["quina"] = "#" + "".join("%02X" % min(255, int(x + (255 - x) * 0.45)) for x in c)
+            novo["sujo"] = "#" + "".join("%02X" % int(x * 0.42) for x in c)
+    return novo
 
 
 def _campo(nome, f, C, tris, mat, vivo=40, alisa=0.5):
@@ -187,30 +233,37 @@ def _cranio(m, centro, atado=True, tris=1900):
     return CJ.cranio_atado(m, centro, CJ.CRANIO["escala"], 0, 0, tris, atado)
 
 
-def _haste_e_pega(m, talhos=41):
-    return CJ.haste(m, talhos=talhos), CJ.pega(m)
+def _haste_e_pega(m, talhos=41, passo=31.0):
+    return CJ.haste(m, talhos=talhos, passo=passo), CJ.pega(m)
 
 
 # ==========================================================================
 # 1. Pá de Coveiro
 # ==========================================================================
 
-RACHA = np.array([(-44, 2066), (-36, 2040), (-50, 2012), (-30, 1982), (-40, 1950), (-24, 1916)], float)
+RACHA = np.array([(-46, 2062), (-38, 2036), (-51, 2008), (-32, 1980), (-41, 1950), (-26, 1918)], float)
+
+
+def _pa_y(x, z):
+    """Meio da chapa: telha (as beiras vêm para a frente) e a lâmina tomba para a frente em cima, como pá de cavar."""
+    return -20.0 * (x / 95) ** 2 * V.liso(1866, 1925, z) - 27.0 * np.clip((z - 1880) / 218, 0, 1) ** 1.6
+
+
+def _pa_meia(x, z):
+    """Meia espessura: grossa no meio, fina na beira e no fio."""
+    return 13.5 - 8.6 * V.liso(14, 92, np.abs(x)) - 4.0 * V.liso(1990, 2098, z)
 
 
 def _pa_campos(C):
+    """Meia largura, fio de cima, espessura, linha do canto quebrado e distância à rachadura."""
     X, Z = C.X, C.Z
-    larg = np.interp(Z, [1795, 1846, 1862, 1880, 1902, 1935, 1990, 2100], [18, 20, 42, 70, 88, 96, 100, 97]) + 0.9 * np.sin(Z / 11.0) + 0.6 * np.sin(Z / 4.3)
-    yc = -9.0 * (X / 100) ** 2 + 5.0 * V.liso(1880, 2000, Z)                  # telha: as beiras vêm para a frente
-    meia = 9.0 - 4.2 * V.liso(35, 100, np.abs(X)) - 1.5 * V.liso(2050, 2100, Z)
-    # canto quebrado: linha em lascas, da beira de fora ao fio de cima
-    lasca = np.interp(X, [-120, -100, -86, -78, -66, -58, -52, -44, -40, -36], [2026, 2030, 2044, 2033, 2050, 2040, 2062, 2068, 2096, 2130])
-    # rachadura: 14 em cima, 3 embaixo
-    rd = np.full(X[:, 0, :].shape, 99.0)
+    larg = np.interp(Z, [1795, 1852, 1858, 1866, 1874, 1886, 1930, 2010, 2100], [18, 20, 34, 72, 88, 95, 97, 94, 88]) + 0.8 * np.sin(Z / 11.0) + 0.5 * np.sin(Z / 4.3)
+    fio = 2098 - 20 * (np.abs(X) / 92) ** 2.4 + 0.9 * np.sin(X / 7.0)
+    lasca = np.interp(X, [-120, -96, -86, -78, -66, -58, -52, -45, -39, -35], [2022, 2026, 2036, 2024, 2042, 2032, 2054, 2060, 2090, 2130])
     c = V.curva(RACHA, 1.0, macia=False)
     d, k = cKDTree(c).query(np.stack([X[:, 0, :].ravel(), Z[:, 0, :].ravel()], 1))
-    rd = (d - np.interp(k, [0, len(c) * 0.75, len(c)], [9.0, 6.5, 1.4])).reshape(rd.shape)[:, None, :]
-    return larg, yc, meia, lasca, rd
+    rd = (d - np.interp(k, [0, len(c) * 0.75, len(c)], [9.5, 6.5, 1.4])).reshape(X[:, 0, :].shape)[:, None, :]
+    return larg, fio, lasca, rd
 
 
 def arma_1(m):
@@ -225,36 +278,38 @@ def arma_1(m):
     f = np.maximum(np.hypot(x, y) - r, np.maximum(1.2 + 2.6 * V.liso(6, 22, x) + 1.2 * np.sin(5 * an) - C.Z, C.Z - 68))
     f = np.maximum(f, 1.1 - np.abs(an - 0.9 - C.Z / 90) * 14 - 40 * V.liso(26, 46, C.Z) * 0.1)
     ponta = _campo("ponta", f, C, 260, m["madeira"], 36)
-    # lâmina
-    C = V.Caixa((-108, -32, 1790), (108, 30, 2106), 1.45)
+    # lâmina: telha com espinha no meio, ombros quase retos
+    C = V.Caixa((-104, -64, 1790), (104, 30, 2106), 1.5)
     X, Y, Z = C.X, C.Y, C.Z
-    larg, yc, meia, lasca, rd = _pa_campos(C)
-    f = np.maximum(np.abs(Y - yc) - meia, (np.abs(X) - larg) * 0.82)
-    colo = np.hypot(X, Y) - np.interp(Z, [1790, 1850, 1960, 1990], [20.0, 19.0, 6, 0.1])         # lombo que morre na lâmina
-    f = V.smin(f, np.maximum(colo, np.maximum(1792 - Z, Z - 1965)), 9)
-    f = np.maximum(f, np.maximum(Z - 2098, (Z - lasca) * 0.75 * (X < -34) - 60 * (X >= -34)))
+    larg, fio, lasca, rd = _pa_campos(C)
+    yc, meia = _pa_y(X, Z), _pa_meia(X, Z)
+    f = np.maximum(np.abs(Y - yc) - meia, np.maximum((np.abs(X) - larg) * 0.80, Z - fio))
+    ex = np.interp(Z, [1850, 1930, 2050], [1.0, 0.62, 0.45])
+    espinha = (np.hypot(X / ex, Y - yc) - np.interp(Z, [1790, 1850, 1900, 1990, 2046], [20.0, 20.5, 24, 18, 5])) * ex
+    f = V.smin(f, np.maximum(espinha, np.maximum(1792 - Z, Z - 2046)), 7)
+    f = np.maximum(f, (Z - lasca) * 0.75 * (X < -33) - 60 * (X >= -33))
     f = np.maximum(f, -rd)
     veio = np.abs(np.sin(X / 6.1 + 1.3 * np.sin(Z / 70.0) + 0.6 * np.sin(X / 17)))
-    f = f + 1.3 * np.exp(-(veio / 0.28) ** 2) * V.liso(1850, 1890, Z) + 0.5 * V.ruido(X.shape, (3, 3, 26), 9)
-    lam = _campo("lamina", f, C, 2300, m["madeira"], 38)
-    # sapata: chapa dobrada sobre o fio, com o mesmo canto a menos
-    e = np.maximum(np.abs(Y - yc) - meia - 2.8, (np.abs(X) - larg - 2.6) * 0.82)
-    onda = 1.6 * np.sin(X / 13) + 1.0 * np.sin(X / 5.1)
-    g = np.maximum(e, np.maximum(2038 + onda - Z, Z - 2101 + 1.8 * V.liso(20, 60, X) * (1 + np.sin(X / 7))))
-    g = np.maximum(g, (-33 + 3.0 * np.sin(Z / 4.0) + (Z - 2060) * 0.12 - X) * 0.9)                # o canto de fora foi embora
+    f = f + 1.2 * np.exp(-(veio / 0.28) ** 2) * V.liso(1850, 1890, Z) + 0.5 * V.ruido(X.shape, (3, 3, 26), 9)
+    lam = _campo("lamina", f, C, 2100, m["madeira"], 38)
+    # sapata em U: abraça o fio e desce pelos dois lados, mais estreita, até acabar em língua cravada
+    beira = np.minimum(larg - np.abs(X), fio - Z)
+    lado = np.interp(Z, [1916, 1924, 1960, 2040], [-6, 11, 19, 25]) + 1.2 * np.sin(Z / 9.0)
+    faixa = V.smin(fio - Z - 50 - 1.5 * np.sin(X / 13), larg - np.abs(X) - lado, 26)
+    g = np.maximum(np.maximum(np.abs(Y - yc) - meia - 3.0, -beira - 2.8), faixa)
+    g = np.maximum(g, np.where(X < -33, (Z - lasca + 7 + 2.0 * np.sin(X / 2.6)) * 0.8, -60))
     g = np.maximum(g, -(rd - 1.0))
-    g = V.smax(g, -(np.abs(Y - yc) - meia + 1.2 + 60 * (Z > 2092)), 0.5) + CJ._martelo(C, 15, 0.9, 3)
-    sap = _campo("sapata", g, C, 1100, m["bronze"], 34)
+    g = V.smax(g, -(np.abs(Y - yc) - meia + 1.2 + 60 * (beira < 4)), 0.5) + CJ._martelo(C, 15, 0.8, 3)
+    sap = _campo("sapata", g, C, 1250, m["bronze"], 34)
 
     def frente(x, z, lado=-1, folga=0.0):
-        yc = -9.0 * (x / 100) ** 2 + 5.0 * float(V.liso(1880, 2000, z))
-        return yc + lado * (9.0 - 4.2 * float(V.liso(35, 100, abs(x))) + folga)
-    cravos = [((x, frente(x, 2047, s, 2.4), 2047), (0, s, 0)) for x in (-16, 18, 52, 84) for s in (-1, 1)]
-    cravos = _rebites("cravos", cravos, m["bronze"], 5.6, 3.4)
+        return float(_pa_y(x, z)) + lado * (float(_pa_meia(x, z)) + folga)
+    pts = [(-12, 2054), (22, 2055), (54, 2049), (81, 2014), (85, 1976), (86, 1938), (-85, 1976), (-86, 1938)]
+    cravos = _rebites("cravos", [((x, frente(x, z, q, 2.4), z), (0, q, 0)) for x, z in pts for q in (-1, 1)], m["bronze"], 5.6, 3.4)
     # corda em X sobre a rachadura, com o laço pelas costas
     cordas = []
-    for i, (cx, cz) in enumerate(((-42, 2008), (-34, 1970), (-32, 1934))):
-        w, h = 19 - 2 * i, 12
+    for i, (cx, cz) in enumerate(((-42, 2004), (-36, 1968), (-33, 1936))):
+        w, h = 17 - i, 11
         for s in (1, -1):
             a, b = (cx - w, cz - s * h), (cx + w, cz + s * h)
             pts = [(a[0], frente(*a) + 6, a[1]), (a[0] + 1, frente(*a, folga=3.0), a[1]),
@@ -265,7 +320,7 @@ def arma_1(m):
             pts = [(cx - w, frente(cx - w, z, 1) - 6, z), (cx - w + 2, frente(cx - w, z, 1, 3.0), z),
                    (cx + w - 2, frente(cx + w, z, 1, 3.0), z), (cx + w, frente(cx + w, z, 1) - 6, z)]
             cordas.append(_tubo("corda", pts, 4.5, m["corda"], 6, 70, macio=14))
-    amarra = [_cintas_linho("amarra", 1786, 10.5, 6, 24, (20.5, 20.5), m["couro_gasto"], esp=4.4)]
+    amarra = [_cintas_linho("amarra", 1786, 10.5, 6, 24, (20.8, 20.8), m["couro_gasto"], esp=4.4)]
     # ponta da correia, solta para fora e colada na haste
     amarra.append(PR.acabar(PR.varrer("ponta_da_correia", [Vector(_m(q)) for q in ((23, -9, 1802), (26, -9, 1786), (25.5, -8, 1766), (27, -8, 1744), (25, -7, 1722))],
                                       [(0.0, -0.010), (0.003, -0.009), (0.003, 0.009), (0.0, 0.010)], m["couro_gasto"], ref=(0, 1, 0)), 40, wn=False))
@@ -278,28 +333,39 @@ def arma_1(m):
 # 2. Tenebrário de Finados
 # ==========================================================================
 
-VELAS = ((-140, 1885, 1915), (-72, 1930, 2010), (0, 1975, 2140), (72, 1930, 2060), (140, 1885, 1965))
+# x, prato, topo, raio, tombo do topo (x, y)
+VELAS = ((-140, 1885, 1910, 16.5, 0, 0), (-72, 1930, 2022, 13.5, -4, 3), (0, 1975, 2140, 15.0, 0, 0), (72, 1930, 2048, 16.0, 3, -2), (140, 1885, 1958, 14.0, 5, 2))
+# escorridos de cada vela: (ângulo em graus, até onde desce em fração da vela, raio em cima, raio na gota)
+ESCORRE = (((-100, 0.9, 6, 7), (20, 0.5, 3.5, 4)), ((-70, 0.95, 4.5, 6), (-20, 0.45, 2.4, 3.4), (160, 0.7, 3, 4)), ((-55, 0.30, 2.2, 3.2),),
+           ((-120, 0.62, 5.5, 7), (-85, 0.28, 2.4, 3.2), (-35, 1.0, 3.2, 5.0), (90, 0.8, 5, 6)), ((-80, 0.55, 3, 4.4), (-150, 1.0, 5.5, 6.5), (40, 0.4, 2.6, 3.6)))
 
 
-def _vela(m, x, zb, zt, k, inteira=False):
-    C = V.Caixa((x - 27, -27, zb - 1), (x + 27, 27, zt + 4), 1.1)
-    X, Y, Z = C.X - x, C.Y, C.Z
+def _vela(m, k):
+    x, zb, zt, r0, tx, ty = VELAS[k]
+    inteira = x == 0
+    C = V.Caixa((x - 30, -30, zb - 1), (x + 30, 30, zt + 5), 1.1)
+    s = np.clip((C.Z - zb) / (zt - zb), 0, 1) ** 2
+    X, Y, Z = C.X - x - tx * s, C.Y - ty * s, C.Z
     rad, an = np.hypot(X, Y), np.arctan2(Y, X)
-    borda = zt - (1.5 if inteira else 5.0 * (0.5 + 0.5 * np.sin(an + 2.1 * k)) + 1.5 * np.sin(3 * an + k))
-    f = V.smax(rad - 15 - 0.4 * np.sin(Z / 13 + k), Z - borda, 2.5)
-    f = np.maximum(f, -(np.hypot(X, Y) - 10.5 + 40 * (Z < borda - 5)) if not inteira else -99)
+    corpo = r0 * (1.0 - 0.10 * (Z - zb) / (zt - zb)) + 0.5 * np.sin(Z / 13 + k)
+    lado = math.radians(ESCORRE[k][0][0])                               # a beirada baixou do lado que escorreu mais
+    borda = zt - (1.0 if inteira else 1.5 + 5.5 * (0.5 + 0.5 * np.cos(an - lado)) ** 2 + 1.2 * np.sin(3 * an + k))
+    f = V.smax(rad - corpo, Z - borda, 2.0)
     if inteira:                                                       # ombro de vela nova
         f = V.smax(f, (rad + (Z - zt) * 0.9) * 0.74 - 4, 3)
-    f = V.smin(f, np.hypot(np.maximum(rad - 14, 0) * 0.75, Z - zb - 1) - (5.5 if inteira else 7.0), 5)
-    rg = np.random.default_rng(70 + k)
-    if not inteira:
-        for a in np.arange(5) * 2 * math.pi / 5 + rg.uniform(0, 1.2) + rg.uniform(-0.3, 0.3, 5):
-            fim = max(zb + 2, zt - rg.uniform(18, 66))
-            c, s = math.cos(a), math.sin(a)
-            f = V.smin(f, CJ._capsula((X, Y, Z), (15 * c, 15 * s, zt - 9), (16.6 * c, 16.6 * s, fim), 3.6, 6.0), 3.0)
+    else:
+        f = np.maximum(f, -np.maximum(rad - corpo + 3.6, borda - 7 - Z))                          # poço da cera
+    f = V.smin(f, np.hypot(np.maximum(rad - r0 + 1, 0) * 0.75, Z - zb - 1) - (4.0, 5.0, 4.0, 7.0, 5.0)[k], 5)
+    for i, (g, ate, a, b) in enumerate(ESCORRE[k]):
+        c, q = math.cos(math.radians(g)), math.sin(math.radians(g))
+        z0, z1 = zt - (8 if inteira else 5), max(zb + 3, zt - (zt - zb) * ate)
+        meio = r0 + 1.0
+        torto = 3.0 * math.sin(1.7 * i + k)
+        f = V.smin(f, CJ._capsula((X, Y, Z), (meio * c, meio * q, z0), ((meio + 0.6) * c - torto * q, (meio + 0.6) * q + torto * c, z1), a * 0.55, a * 0.75), 2.5)
+        f = V.smin(f, CJ._capsula((X, Y, Z), ((meio + 0.6) * c - torto * q, (meio + 0.6) * q + torto * c, z1 + 5), ((meio + 1) * c - torto * q, (meio + 1) * q + torto * c, z1), b * 0.7, b), 2.0)
     f = np.maximum(f, zb - 0.5 - Z)
-    ob = _campo("vela", f, C, 250 if not inteira else 230, m["cera"], 44)
-    pav = _tubo("pavio", [(x, 0, zt - 9), (x + 0.5, 0, zt), (x + 2.5, -1, zt + (0 if not inteira else 0)), (x + 5, -1.5, zt + 5)], [2.6, 2.4, 2.6, 1.6], m["pavio"], 5)
+    ob = _campo("vela", f, C, (190, 330, 270, 400, 300)[k], m["cera"], 44)
+    pav = _tubo("pavio", [(x + tx, ty, zt - 10), (x + tx + 0.5, ty, zt), (x + tx + 2.5, ty - 1, zt), (x + tx + 5, ty - 1.5, zt + 5)], [2.6, 2.4, 2.6, 1.6], m["pavio"], 5)
     return ob, pav
 
 
@@ -313,7 +379,7 @@ def arma_2(m):
         mt = Matrix.Translation(Vector((float(tr.cx(z)) / 1000, float(tr.cy(z)) / 1000, 0))) @ Matrix.Rotation(0.8 * i, 4, "Z")
         cintas += [PR.transformar(o, mt) for o in obs]
     # armação: barra forjada quadrada, soquete no meio, orelhas nos cantos
-    C = V.Caixa((-178, -30, 1816), (178, 30, 1986), 1.5)
+    C = V.Caixa((-178, -30, 1802), (178, 96, 1986), 1.6)
     X, Y, Z = C.X, C.Y, C.Z
     a, b, topo = np.array([-165.0, 1835]), np.array([165.0, 1835]), np.array([0.0, 1975])
 
@@ -327,27 +393,34 @@ def arma_2(m):
         f = np.minimum(f, np.maximum(np.maximum(np.abs(X - x) * 0.72 + np.abs(Z - z) - 21, np.abs(Y) - 9.2), 1829 - Z))
     f = np.minimum(f, V.smax(np.hypot(X, Y) - 25.5, np.maximum(1826 - Z, Z - 1850), 2.0))         # soquete
     f = np.minimum(f, np.maximum(np.hypot(X, Y) - np.interp(Z, [1848, 1868], [17, 6]), np.maximum(1845 - Z, Z - 1866)))
+    # 2 pés curtos para trás: barra que sai da base, dobra e pousa em garra; escora até o lado do triângulo
+    for q in (1, -1):
+        for a, b, r0, r1 in (((104, 0, 1835), (100, 58, 1835), 7.0, 6.6), ((100, 58, 1835), (102, 82, 1812), 6.6, 5.6), ((102, 82, 1812), (103, 90, 1812), 7.6, 6.0),
+                             ((100, 54, 1838), (62, 2, 1921), 5.0, 5.0)):
+            a, b = (np.array([v[0] * q, v[1], v[2]], np.float32) for v in (a, b))
+            f = np.minimum(f, CJ._capsula((X, Y, Z), a, b, r0, r1))
     f = f + CJ._martelo(C, 11, 1.0, 21)
-    arm = [_campo("armacao", f, C, 1500, m["ferro"], 34)]
-    for x, zb, _ in VELAS:                                            # espiga e prato
+    arm = [_campo("armacao", f, C, 1900, m["ferro"], 34)]
+    for x, zb in ((v[0], v[1]) for v in VELAS):                                            # espiga e prato
         zl = 1835 + 140 * (1 - abs(x) / 165) if x else 1972
         arm.append(_torno("prato", [(5.5, zl - 2), (5.0, zb - 9), (9, zb - 5), (21.5, zb - 2.5), (24.0, zb + 5), (22.0, zb + 5), (19, zb), (0, zb)], m["ferro"], 12, (x, 0, 0)))
     reb = _rebites("rebites", [((x, s * 9.0, z), (0, s, 0)) for x, z in ((-150, 1839), (150, 1839), (0, 1962), (-14, 1838), (14, 1838)) for s in (-1, 1)
                                if abs(x) != 14] + [((x, -s * 22.5, 1838), (x / 40, -s, 0)) for x in (-12, 12) for s in (1, -1)], m["rebite"], 5.0, 3.4)
     velas, pavios = [], []
-    for k, (x, zb, zt) in enumerate(VELAS):
-        v, p = _vela(m, x, zb, zt, k, x == 0)
+    for k in range(len(VELAS)):
+        v, p = _vela(m, k)
         velas.append(v)
         pavios.append(p)
     # cera que escorreu do prato e endureceu pendurada
     C = V.Caixa((-172, -28, 1800), (172, 28, 1936), 1.5)
     f = np.full(C.X.shape, 30.0, np.float32)
-    for x, zb, h, dy in ((-157, 1885, 52, -7), (-137, 1885, 34, -17), (-126, 1885, 20, 10), (-90, 1930, 46, -8), (-66, 1930, 30, -17), (55, 1930, 26, -14), (88, 1930, 54, -9),
-                         (126, 1885, 28, -14), (157, 1885, 46, -6), (143, 1885, 56, -15)):
+    for x, zb, h, dy, a in ((-158, 1885, 66, -7, 5.0), (-139, 1885, 22, -18, 3.2), (-126, 1885, 38, 11, 4.0), (-89, 1930, 34, -9, 3.4), (-80, 1930, 14, -16, 2.6), (54, 1930, 20, -13, 3.0),
+                            (64, 1930, 72, -18, 5.4), (84, 1930, 40, 12, 4.0), (128, 1885, 16, -15, 2.8), (158, 1885, 50, -4, 4.4)):
         cx = min(VELAS, key=lambda q: abs(q[0] - x))[0]
-        f = np.minimum(f, CJ._capsula((C.X, C.Y, C.Z), (x, dy, zb + 4), (x, dy, zb - h * 0.7), 5.8, 3.0))
-        f = V.smin(f, CJ._capsula((C.X, C.Y, C.Z), (x, dy, zb - h * 0.7), (x, dy, zb - h), 3.0, 4.2), 2.0)
-        f = V.smin(f, CJ._capsula((C.X, C.Y, C.Z), (x, dy, zb + 4), (cx + (x - cx) * 0.55, dy * 0.55, zb + 4), 5.0, 5.0), 3.0)
+        P = (C.X, C.Y, C.Z)
+        f = np.minimum(f, CJ._capsula(P, (x, dy, zb + 4), (x, dy, zb - h * 0.7), a * 1.15, a * 0.45))
+        f = V.smin(f, CJ._capsula(P, (x, dy, zb - h * 0.7), (x, dy, zb - h), a * 0.45, a * 0.75), 2.0)
+        f = V.smin(f, CJ._capsula(P, (x, dy, zb + 4), (cx + (x - cx) * 0.55, dy * 0.55, zb + 4), a, a), 3.0)
     velas.append(_campo("escorrido", f, C, 700, m["cera"], 48))
     ferro = CJ.ponteira(m) + CJ.virola(m) + CJ.gancho(m)
     return {"haste": pau, "pega": pega, "ferragem": ferro + cintas, "rebites": [reb], "armacao": arm, "velas": velas,
@@ -501,7 +574,7 @@ def _no_do_abade(m, zc=1560.0):
     f = np.maximum(f, -np.maximum(lobos, 27 - rad))
     corpo = _campo("no", f, C, 440, m["aco_escurecido"], 36)
     g = np.maximum(np.abs(lobos - 2.0) - 2.1, np.maximum(rad - bojo - 2.6, bojo - 3 - rad))
-    mold = _campo("molduras", g, C, 540, m["ouro"], 40, alisa=0.4)
+    mold = _campo("molduras", g, C, 480, m["ouro"], 40, alisa=0.4)
     fundo = _torno("fundo", [(28.0, zc - 20), (28.4, zc), (28.0, zc + 20)], m["fundo_janela"], 16, (cx, cy, 0))
     aros = [_torno("aro", [(21, zc + s * 34 - 5), (28, zc + s * 34 - 4), (30.5, zc + s * 34), (28, zc + s * 34 + 4), (21, zc + s * 34 + 5)], m["ouro"], 16, (cx, cy, 0)) for s in (-1, 1)]
     mt = Matrix.Translation(Vector((cx, cy, zc)) / 1000 + Vector((0, 0, 0)))
@@ -525,17 +598,21 @@ def _folha(p, r, mat, chata=0.55):
     return _tubo("folha", q, list(r * (0.55 + 1.6 * k * (1 - k) ** 1.2 + 0.2 * k) * (1 - k ** 3) + 0.5), mat, 6, 45, sy=chata, ref=(0, 1, 0))
 
 
-def _bracos(m):
+def _bracos(m, esc=1.0, z0=1850.0, giros=(0.0, math.pi)):
     """Os 2 braços do T: barra canelada varrida que enrola em voluta, broto na ponta, 3 folhas."""
     PR = _pr()
-    c = V.curva(np.array(TAU, float), 1.0)
+    grande = esc == 1.0
+    tau = (np.array(TAU, float) - [0, 1850]) * esc + [0, z0]
+    c = V.curva(tau, 1.0)
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(c, axis=0).T))])
     L = s[-1]
-    u = np.linspace(0, 1, 21)
+    u = np.linspace(0, 1, 20 if grande else 13)
     p = np.stack([np.interp(u * L, s, c[:, k]) for k in (0, 1)], 1)
-    r = np.interp(u, [0, 0.30, 0.62, 0.94, 1.0], [15.0, 14.0, 9.0, 6.8, 5.0])
+    r = np.interp(u, [0, 0.30, 0.62, 0.94, 1.0], [15.0, 14.0, 9.0, 6.8, 5.0]) * (1 if grande else 0.70)
     #   (no plano, na fundura): quina, canelura, filete... frente e costas iguais
-    face = [(1.0, 0.34), (0.74, 0.74), (0.46, 0.60), (0.22, 0.86), (-0.22, 0.86), (-0.46, 0.60), (-0.74, 0.74), (-1.0, 0.34)]
+    face = [(1.0, 0.34), (0.70, 0.76), (0.40, 0.58), (0.0, 0.92), (-0.40, 0.58), (-0.70, 0.76), (-1.0, 0.34)]
+    if not grande:
+        face = [(1.0, 0.34), (0.55, 0.62), (0.0, 0.92), (-0.55, 0.62), (-1.0, 0.34)]
     sec = face + [(q, -y) for q, y in face[::-1]]
     pts = [Vector(_m((x, 0, z))) for x, z in p]
     t = np.gradient(p, axis=0)
@@ -544,29 +621,33 @@ def _bracos(m):
     corpo = PR.varrer("bracos", pts, sec, m["ouro"], escala=list(r / 1000), normais=normais)
     _virar(corpo)
     obs = [PR.acabar(corpo, 28, wn=False)]
-    x, z = TAU[-1]
-    broto = _torno("broto", [(0, -13), (6.2, -9), (8.6, -2), (7.0, 6), (3.0, 13), (0, 17)], m["ouro"], 8, (0, 0, CJ.PEGA_Z), vivo=50)
+    x, z = tau[-1]
+    broto = _torno("broto", [(a * (1 if grande else 0.72), b * (1 if grande else 0.72)) for a, b in ((0, -13), (6.2, -9), (8.6, -2), (7.0, 6), (3.0, 13), (0, 17))], m["ouro"], 8 if grande else 6, (0, 0, CJ.PEGA_Z), vivo=50)
     PR.transformar(broto, Matrix.Translation(Vector(_m((x - 1, 0, z + 6)))) @ Matrix.Rotation(-0.25, 4, "Y"))
     obs.append(broto)
-    obs.append(_folha([(x + 1, 0, z - 6), (x + 9, 0, z + 3), (x + 9, 0, z + 14)], 5.0, m["ouro"]))
-    obs.append(_folha([(x - 3, 0, z - 6), (x - 11, 0, z + 2), (x - 12, 0, z + 12)], 5.0, m["ouro"]))
-    for a, r0 in ((((104, 0, 1890), (128, 0, 1902), (146, 0, 1903), (163, 0, 1913)), 10.0), (((146, 0, 1862), (160, 0, 1850), (165, 0, 1834), (174, 0, 1822)), 8.5),
-                  (((52, 0, 1882), (62, 0, 1902), (78, 0, 1909), (92, 0, 1905)), 8.5)):
+    if grande:
+        obs.append(_folha([(x + 1, 0, z - 6), (x + 9, 0, z + 3), (x + 9, 0, z + 14)], 5.0, m["ouro"]))
+        obs.append(_folha([(x - 3, 0, z - 6), (x - 11, 0, z + 2), (x - 12, 0, z + 12)], 5.0, m["ouro"]))
+        folhas = ((((104, 0, 1890), (128, 0, 1902), (146, 0, 1903), (163, 0, 1913)), 10.0), (((146, 0, 1862), (160, 0, 1850), (165, 0, 1834), (174, 0, 1822)), 8.5))
+    else:
+        folhas = ((((78, 0, z0 + 18), (92, 0, z0 + 20), (100, 0, z0 + 13), (110, 0, z0 + 14)), 7.5),)
+    for a, r0 in folhas:
         obs.append(_folha(a, r0, m["ouro"], 0.7))
     # anel que ata a folha maior
-    for q in (8,):
+    for q in (8,) if grande else ():
         n = Vector(normais[q])
         obs.append(_tubo("anel_do_braco", [(p[q][0] + 1000 * n.x * r[q] / 1000 * 1.12 * math.cos(w), r[q] * 1.02 * math.sin(w), p[q][1] + n.z * r[q] * 1.12 * math.cos(w))
                                            for w in np.linspace(0, 2 * math.pi, 13)[:-1]], 2.6, m["ouro"], 5, fechado=True, tampas=False))
-    outros = []
+    out = []
+    for g in giros:                                                  # um braço por direção
+        for o in obs:
+            e = o.copy()
+            e.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(e)
+            out.append(PR.transformar(e, Matrix.Rotation(g, 4, "Z")))
     for o in obs:
-        e = o.copy()
-        e.data = o.data.copy()
-        bpy.context.scene.collection.objects.link(e)
-        PR.transformar(e, Matrix.Diagonal((-1, 1, 1, 1)))
-        e.data.flip_normals()
-        outros.append(e)
-    return obs + outros
+        bpy.data.objects.remove(o)
+    return out
 
 
 def _coxim(m, arv):
@@ -624,10 +705,9 @@ def _faixa_no_cranio(m, arv, M, mat, larg=0.022, alto=0.028):
 
 def arma_4(m):
     PR = _pr()
-    pau, pega = _haste_e_pega(m)
-    cr, arv, M = _cranio(dict(m, cinza_mortalha__couro=m["ouro"]), (0, -10, 2035), tris=1600)
+    pau, pega = _haste_e_pega(m, passo=38.0)
+    cr, arv, M = _cranio(dict(m, cinza_mortalha__couro=m["ouro"]), (0, -10, 2035), tris=1520)
     corpo, ouro, fundo, ossos = _no_do_abade(m)
-    borlas = [_tubo("borla", [(43 * math.cos(a), 41 * math.sin(a), 1890), (50 * math.cos(a), 48 * math.sin(a), 1884), (51 * math.cos(a), 49 * math.sin(a), 1868)], [3.5, 5.5, 4.0], m["ouro"], 6) for a in (0.75, 2.4, 3.9, 5.5)]
     aneis = [_torno("friso", [(24.5, z - 2.6), (29.6, z - 2), (29.6, z + 2), (24.5, z + 2.6)], m["ouro"], 14) for z in (1799, 1831)]
     tr = CJ.Tronco()
     aneis.append(_torno("friso", [(23, 62.5), (28.6, 63.5), (28.6, 68.5), (23, 69.5)], m["ouro"], 18, (float(tr.cx(66)), float(tr.cy(66)), 0)))
@@ -640,8 +720,8 @@ def arma_4(m):
     laco = _tubo("laco", [(-7, -74, z0 + 1), (0, -78, z0 + 4), (9, -77, z0 + 3)], 1.8, m["pergaminho"], 5)
     sino += [PR.acabar(pg, 50, wn=False), laco]
     galao = [o for o in cr if o.name.startswith(("tira", "no"))]
-    return {"haste": pau, "ferragem": pega + CJ.ponteira(m) + CJ.virola(m) + corpo, "bracos_em_t": _bracos(m),
-            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m, arv) + borlas + aneis + ouro + galao + [_faixa_no_cranio(m, arv, M, m["ouro"])],
+    return {"haste": pau, "ferragem": pega + CJ.ponteira(m) + CJ.virola(m) + corpo, "bracos_em_t": _bracos(m) + _bracos(m, 0.62, 1868.0, (math.pi / 2, -math.pi / 2)),
+            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m, arv) + aneis + ouro + galao + [_faixa_no_cranio(m, arv, M, m["ouro"])],
             "janelas_do_no": fundo, "cranio_e_ossos": [o for o in cr if o not in galao] + ossos, "sino": sino}
 
 
@@ -675,21 +755,21 @@ def arma_5(m):
     pau, pega = _haste_e_pega(m)
     prata = m["prata"]
     # base: moldura larga, funda por baixo (o sino pendura no vão), cubo e virola
-    base = _torno("base", [(24, 1796), (34, 1800), (36, 1812), (44, 1820), (108, 1822), (113, 1812), (116, 1801), (122, 1800), (125, 1805),
-                           (125, 1813), (119, 1816), (119, 1822), (124, 1825), (122, 1831), (60, 1831), (52, 1836), (0, 1836)], prata, 30, vivo=30)
-    # barra do sino: do cubo à moldura, por dentro do vão da base
-    barra = CJ.gancho(m, pts=((0, -30, 1812), (0, -46, 1813), (0, -60, 1810), (0, -72, 1808.5), (0, -84, 1810), (0, -98, 1813), (0, -112, 1813), (0, -117, 1812)), lado=10)[:1]
+    base = _torno("base", [(24, 1794), (31, 1797), (33, 1804), (39, 1811), (54, 1817), (70, 1819.5), (118, 1821), (125, 1822.5), (126, 1825), (124, 1827), (113, 1827.5), (111, 1830),
+                           (62, 1830), (54, 1834), (0, 1834)], prata, 30, vivo=30)
+    # o mesmo gancho, mais baixo na ponta: cabe debaixo do prato
+    barra = CJ.gancho(m, pts=((0, -26, 1806), (0, -36, 1811), (0, -48, 1812.5), (0, -60, 1810), (0, -72, 1808.5), (0, -80, 1810), (0, -87, 1814)), lado=9.5)[:1]
     virola = CJ.virola(m, 1756, 1798, 26.0)
     # telhado: beiral, faixa escura, agulha côncava, coruchéus sobre as colunas
-    telhado = _torno("telhado", [(0, 2050), (112, 2050), (122, 2046), (130, 2049), (131, 2054), (126, 2058), (126, 2092), (131, 2095), (130, 2100), (118, 2103),
-                                 (92, 2107), (66, 2114), (44, 2124), (27, 2135), (14, 2141), (12, 2143), (0, 2150)], prata, 30, vivo=28)
-    faixa = _torno("faixa", [(126.6, 2058.5), (127.4, 2060), (127.4, 2090), (126.6, 2091.5)], m["esmalte"], 30, vivo=60)
+    telhado = _torno("telhado", [(0, 2053), (112, 2053), (126, 2052.5), (129.5, 2054), (129.5, 2056), (126, 2057.5), (126, 2091), (129.5, 2092.5), (129.5, 2094.5), (122, 2096.5),
+                                 (98, 2101), (70, 2109), (46, 2120), (28, 2133), (15, 2140), (12, 2143), (0, 2150)], prata, 30, vivo=28)
+    faixa = _torno("faixa", [(126.6, 2058), (127.2, 2059), (127.2, 2090), (126.6, 2091)], m["esmalte"], 30, vivo=60)
     miudo, luzes = [], []
     for g in range(0, 360, 60):
         x, y, _ = _polar(119, g, 0)
-        miudo.append(_torno("corucheu", [(6.5, 2099), (7.5, 2104), (4.6, 2107), (5.8, 2114), (0, 2134)], prata, 6, (x, y, 0), vivo=50))
+        miudo.append(_torno("corucheu", [(5.5, 2094), (6.0, 2100), (3.6, 2103), (4.8, 2110), (0, 2132)], prata, 6, (x, y, 0), vivo=50))
     # colunas: 5 fêmures com capas; falta o da frente
-    fem = _femur(m)
+    fem = _femur(dict(m, osso_prateado=_tom(m["osso_prateado"], "femur", "#93A9B0", 0.62)))
     cols = []
     for g in (60, 120, 180, 240, 300):
         o = fem if g == 300 else fem.copy()
@@ -716,7 +796,8 @@ def arma_5(m):
         c = (x, 72, 0)
         cristais.append(_torno("cristal", [(13, 1829), (16, 1840), (15, 1830 + h - 34), (9.5, 1830 + h - 14), (0, 1830 + h)], m["cristal"], 6, c, vivo=20))
         luzes.append(_torno("chama", [(0, 1830 + h - 66), (5.2, 1830 + h - 54), (6.0, 1830 + h - 46), (2.6, 1830 + h - 30), (0, 1830 + h - 14)], m["chama"], 6, c, vivo=60))
-    cr, arv, M = _cranio(m, (0, -34, 1955))
+    # 3 brancos que não se confundem: crânio em osso velho, fêmur azulado e fosco, prata que reflete
+    cr, arv, M = _cranio(dict(m, osso=_tom(m["osso_prateado"], "cranio", "#D8C69C", 0.55)), (0, -34, 1955))
     ped = _torno("pedestal", [(34, 1834), (36, 1840), (22, 1846), (13, 1858), (11, 1900), (12, 1912)], prata, 12, (0, -26, 0))
     # sinais acesos na faixa (rascunho: a forma da letra é da textura) e luz no fundo dos 41 talhos
     sinais = []
@@ -771,7 +852,7 @@ def _costela(m, g, topo, partida=False):
     c = V.curva(np.array(GARRA, float), 1.0)
     c = c[:int(np.argmin(np.abs(c[:, 1] - topo) + 1e3 * (c[:, 1] > topo)))+1]
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(c, axis=0).T))])
-    n = max(9, int(s[-1] / 21))
+    n = max(9, int(s[-1] / 23))
     u = np.linspace(0, 1, n + 1)
     p = np.stack([np.interp(u * s[-1], s, c[:, k]) for k in (0, 1)], 1)
     t = np.gradient(p, axis=0)
@@ -781,13 +862,14 @@ def _costela(m, g, topo, partida=False):
     er, et, ez = np.array([math.sin(a), -math.cos(a), 0]), np.array([math.cos(a), math.sin(a), 0]), np.array([0, 0, 1.0])
     comp = s[-1] / 480                                               # a que para antes afina menos
     w = 13 - 7.0 * (u * comp) ** 1.3 if partida else 13 - 7.0 * u ** 1.3
-    h = 9.2 - 3.0 * u
+    h = 10.0 - 3.6 * u
     no = 1 + 0.10 * np.sin(u * s[-1] / 26 + g) + 0.06 * np.sin(u * s[-1] / 9.5 + 2 * g)
     if not partida:
         w[-1], h[-1] = 3.2, 3.0
         w[-2] *= 0.86
     #   (ao lado, para fora): fio, lombo, fio, beiço, canal, beiço
-    sec = [(-1.0, -0.40), (-0.62, 0.30), (-0.20, 0.55), (0.06, 1.15), (0.34, 0.50), (0.72, 0.22), (1.0, -0.40), (0.62, -1.0), (0.40, -0.55), (-0.40, -0.55), (-0.62, -1.0)]
+    sec = [(-1.0, -0.30), (-0.42, 0.42), (0.0, 1.25), (0.42, 0.42), (1.0, -0.30), (0.60, -0.95), (0.38, -0.45), (-0.38, -0.45), (-0.60, -0.95)]
+    esporas = {round(n * q) for q in (0.34, 0.60)}                   # o lombo levanta em 2 esporas viradas para cima
     rg = np.random.default_rng(int(g) + 400)
     vs, luz = [], []
     for i in range(n + 1):
@@ -796,6 +878,8 @@ def _costela(m, g, topo, partida=False):
         tg = er * t[i, 0] + ez * t[i, 1]
         for q, r in sec:
             x = o + et * (q * w[i] * no[i]) + nf * (r * h[i] * no[i])
+            if q == 0.0 and i in esporas:
+                x = x + nf * min(10.0, 170.0 - p[i, 0] - 1.25 * h[i]) + tg * 13.0
             if partida and i == n:
                 x = x + tg * (rg.uniform(-9, 9) + 11 * q)
             vs.append(_m(x))
@@ -812,7 +896,7 @@ def _costela(m, g, topo, partida=False):
     fl = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(1, n - (0 if partida else 1))]
     lz = PR.malha("luz", luz, fl, m["luz"])
     PR.uv_smart(lz, 80)
-    return PR.acabar(ob, 32, wn=False), lz
+    return PR.acabar(ob, 16, wn=False), lz
 
 
 def _virar(ob):
@@ -863,12 +947,15 @@ def arma_6(m):
     osso = m["osso_negro"]
     haste = []
     # medula: enche o vão entre as vértebras e segue lisa e torcida até a virola
-    zs = [60, 100] + list(np.arange(130, 1010, 65.7)) + [1022, 1036, 1058, 1066, 1246, 1254, 1272, 1292] + list(np.linspace(1594, 1800, 9))
+    alturas = [148 + 107 * i for i in range(9)] + [1364, 1512]              # 9 embaixo, 2 maiores em cima
+    comp = [84] * 9 + [112, 128]
+    juntas = [(z + h / 2, z2 - h2 / 2) for z, h, z2, h2 in zip(alturas, comp, alturas[1:], comp[1:]) if z2 - z < 200] + [(98, 106), (1576, 1592)]
+    zs = sorted(set([60, 100] + [round(q, 1) for j in juntas for q in (j[0] - 6, j[1] + 6)] + [1050, 1058, 1066, 1246, 1254, 1272, 1300] + list(np.linspace(1594, 1800, 9))))
     tr = CJ.Tronco()
     lados, vs = 16, []
     for z in zs:
-        r = np.interp(z, [60, 100, 1010, 1030, 1066, 1246, 1280, 1300, 1590, 1602, 1800], [17, 14, 14, 19, 17, 17, 19, 14, 14, 20, 20])
-        q = float(V.liso(1590, 1620, z)) * 1.5 + 0.6 * float(1066 < z < 1500)
+        r = np.interp(z, [60, 100, 1030, 1050, 1066, 1246, 1280, 1310, 1570, 1600, 1800], [17, 12, 12, 19, 17, 17, 19, 13, 14, 20, 20])
+        q = float(V.liso(1590, 1620, z)) * 1.5 + 0.6 * float(1066 < z < 1300)
         for k in range(lados):
             a = 2 * math.pi * k / lados
             vs.append(_m(tr.ponto(z, a, r + q * (math.cos(4 * (a - z / 90)) - 0.3))))
@@ -878,16 +965,15 @@ def arma_6(m):
     PR.uv_smart(ob, 70)
     haste.append(PR.acabar(ob, 40, wn=False))
     # vértebras: eixo para cima, espinho para trás, uma um pouco girada da outra
-    alturas = list(np.linspace(100 + 33, 1020 - 33, 14)) + [1348, 1445, 1542]
-    giros = np.random.default_rng(6).uniform(-9, 9, 17)
+    giros = np.random.default_rng(6).uniform(-9, 9, len(alturas))
     base = {}
     for i, z in enumerate(alturas):
-        cima = i >= 14
-        L = 88 if cima else 62
-        W = (44 if cima else 43) + (i % 3 - 1)
-        q = i % 3 + 3 * cima
+        cima = i >= 9
+        q = i if cima else i % 3
         if q not in base:
-            base[q] = CJ.vertebra(m, L, W, 40, 15, 68, semente=q, quebra={1: ("t", 1), 3: "e"}.get(q), tris=250, osso="osso")
+            W = {9: 52, 10: 56}.get(i, 48 + (i % 3))
+            base[q] = CJ.vertebra(m, comp[i], W, 44 if cima else 40, 24 if cima else 19, 92 if cima else 80, semente=q % 5, quebra={1: ("t", 1), 9: "e"}.get(q), tris=400 if cima else 320,
+                                  osso="osso", ordem=8)
         o = base[q]
         o2 = o.copy()
         o2.data = o.data.copy()
@@ -904,7 +990,7 @@ def arma_6(m):
     cr, arv, M = _cranio(m, (0, -10, 1990), atado=False)
     _boca_aberta(cr[0], M)
     for k, z in enumerate((1850, 1884, 1917)):
-        v = CJ.vertebra(m, 32, 34 - 2 * k, 28, 10, 48 - 4 * k, semente=8 + k, tris=170, osso="osso")
+        v = CJ.vertebra(m, 32, 34 - 2 * k, 28, 10, 48 - 4 * k, semente=8 + k, tris=170, osso="osso", ordem=8)
         PR.transformar(v, Matrix.Translation(Vector(_m((0, 2 + 3 * k, z)))) @ Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0))).to_4x4())
         cr.append(v)
     cr.append(_tubo("medula", [(0, 0, 1830), (0, 4, 1880), (0, 10, 1950)], 11, osso, 8))
@@ -924,25 +1010,32 @@ def arma_6(m):
     fim = [pp[-1] + Vector((0.004, -0.001, -0.022)), pp[-1] + Vector((0.009, 0.002, -0.040))]
     tira = CJ._fita(PR, "tira", PR.suavizar_caminho(ini + pp + fim, 2),
                     [Vector(v) for v in np.repeat(np.array([[-1, 0, 0]] * 2 + [list(v) for v in nn] + [[1, 0, 0]] * 2, float), 2, axis=0)[:-1]], 0.021, 0.0032, m["metal_preto"])
-    # rachadura acesa: um raio que sobe a frente da haste (rascunho: vai para a textura)
+    # luz: um anel aceso em cada vão, com línguas que racham a beira das vértebras; na madeira lisa, um raio que sobe
     arvs = [CJ._arvore(o) for o in haste]
     rg = np.random.default_rng(66)
-    fitas = []
-    for z0, z1 in ((110, 1016), (1300, 1794)):
-        lin, x = [], 0.0
-        for i, z in enumerate(np.arange(z0, z1, 11.0)):
-            x = float(np.clip(x * 0.6 + rg.uniform(-7, 7), -9, 9))
-            meia = 1.3 + 1.7 * abs(math.sin(i * 0.9)) + 0.6 * (z > 1590)
+    fitas, vao = [], []
+    for z0, z1 in juntas:
+        zm = (z0 + z1) / 2
+        vao.append(_torno("vao", [(9, z0 - 7), (15.5, z0 - 1), (17, zm), (15.5, z1 + 1), (9, z1 + 7)], m["luz"], 8, (float(tr.cx(zm)), float(tr.cy(zm)), 0), vivo=70))
+    linhas = [(1600, 1794, 0.0, 3.2)]
+    for z0, z1 in juntas:
+        for z, sobe in ((z1, 1), (z0, -1)):
+            linhas += [(z, z + sobe * rg.uniform(20, 42), float(x), 2.7) for x in rg.permutation([-12, 0, 11])[:2]]
+    for z0, z1, x, larga in linhas:
+        lin, zz = [], np.linspace(z0, z1, max(4, int(abs(z1 - z0) / 10) + 1))
+        for i, z in enumerate(zz):
+            t = i / (len(zz) - 1)
+            x = float(np.clip(x + rg.uniform(-5, 5), -13, 13))
+            meia = larga * (1 - 0.85 * t if larga < 3 else 0.55 + 0.45 * abs(math.sin(i * 0.9))) + 0.2
             linha = []
             for u in (-meia, meia):
                 o = Vector(_m((float(tr.cx(z)) + x + u, -80, z)))
-                h = min((t.ray_cast(o, Vector((0, 1, 0)), 0.12)[0] or Vector((0, 9, 0)) for t in arvs), key=lambda q: q.y)
+                h = min((a.ray_cast(o, Vector((0, 1, 0)), 0.12)[0] or Vector((0, 9, 0)) for a in arvs), key=lambda q: q.y)
                 linha.append(h + Vector((0, -0.0007, 0)) if h.y < 1 else None)
-            lin.append(linha)
+            lin.append(linha if z1 > z0 else linha[::-1])
         for a, b in zip(lin, lin[1:]):
-            if None in a + b or max(abs(p.y - q.y) for p, q in zip(a, b)) > 0.014:
-                continue
-            fitas.append((a[0], a[1], b[1], b[0]))
+            if None not in a + b and max(abs(p.y - q.y) for p, q in zip(a, b)) < 0.014:
+                fitas.append((a[0], a[1], b[1], b[0]))
     racha = PR.malha("rachadura", [p for f in fitas for p in f], [tuple(range(4 * i, 4 * i + 4)) for i in range(len(fitas))], m["luz"])
     PR.uv_smart(racha, 66)
     # ponteira em espinho
@@ -964,15 +1057,40 @@ def arma_6(m):
     bm.to_mesh(sino[0].data)
     bm.free()
     zb = zi * 1000 + CJ.PEGA_Z
-    sino.append(_tubo("haste_do_badalo", [(0, -72, zb + 86), (0, -72, zb + 22)], 2.2, m["metal_preto"], 4))
-    sino.append(_tubo("badalo", [(0, -72, zb + 26), (1, -72, zb + 18), (0, -73, zb + 4), (-3, -75, zb - 14), (-9, -78, zb - 34)], [3, 6.5, 7.0, 5.0, 1.4], osso, 6, 40))
+    for k in range(4):                                               # corrente de 4 elos, um virado do outro
+        rot = Matrix.Rotation(math.pi / 2, 4, "Y") @ (Matrix.Rotation(math.pi / 2, 4, "X") if k % 2 else Matrix())
+        sino.append(PR.acabar(PR.toro("elo_do_badalo", 0.0068, 0.0020, m["metal_preto"], seg=8, lados=4, alongar=1.5,
+                                      mt=Matrix.Translation(Vector(_m((0, -72, zb + 76 - 15.8 * k)))) @ rot), 80, wn=False))
+    sino.append(_tubo("badalo", [(0, -72, zb + 21), (1, -72, zb + 13), (0, -73, zb + 1), (-3, -75, zb - 16), (-9, -78, zb - 37)], [2.4, 6.5, 7.0, 5.0, 1.4], osso, 6, 40))
     ferragem = CJ.pega(m) + [esp] + CJ.virola(m) + CJ.gancho(m)
-    return {"haste_de_vertebras": haste, "rachaduras": [racha], "ferragem": ferragem + [tira], "garra": [p[0] for p in pares], "luz": [p[1] for p in pares],
+    return {"haste_de_vertebras": haste, "rachaduras": [racha] + vao, "ferragem": ferragem + [tira], "garra": [p[0] for p in pares], "luz": [p[1] for p in pares],
             "cranio": [o for o in cr if not o.name.startswith("orb")], "orbitas_e_boca": orb, "sino": sino}
 
 
 # ==========================================================================
 
+def _marcar(ob):
+    """Grava caj_p, caj_c, caj_l e caj_v (os mesmos do cajado.py): o que veio de lá já tem código; o resto sai de
+    SUPERFICIE. caj_p é refeito em todos, porque a peça pode ter sido copiada ou girada depois."""
+    P = CJ._coords(ob)
+    if ob.data.attributes.get("caj_v") is None:
+        cod = SUPERFICIE.get(ob.name.split(".")[0], ("", 0))[1]
+        c = P - P.mean(0)
+        e = np.array([0, 0, 1.0]) if ob.name.startswith(("lamina", "ponta", "pescoco", "medula")) else np.linalg.svd(c, full_matrices=False)[2][0]
+        s = c @ e
+        # x, y = afastamento do eixo da peça; z fica no caj_l (m ao longo, 0 a 1), como na raiz
+        a = np.cross(e, [0, 1.0, 0] if abs(e[1]) < 0.9 else [1.0, 0, 0])
+        a /= np.linalg.norm(a)
+        q = np.stack([c @ a, c @ np.cross(e, a), 0 * s if cod == CJ.CODIGO["raiz"] else s], 1)
+        _marca(ob, cod, c=q, l=np.stack([s - s.min(), (s - s.min()) / max(np.ptp(s), 1e-6)], 1), p=P)
+    else:
+        ob.data.attributes["caj_p"].data.foreach_set("vector", (P + np.array([0, 0, CJ.PEGA_Z / 1000], np.float32)).astype(np.float32).ravel())
+
+
 def modelar(nivel, contexto=None):
     """{parte do kits.json: [objetos]} da arma do nível, no referencial do prop."""
-    return globals()["arma_%d" % nivel](materiais(nivel, contexto))
+    partes = globals()["arma_%d" % nivel](materiais(nivel, contexto))
+    for obs in partes.values():
+        for ob in obs:
+            _marcar(ob)
+    return partes
