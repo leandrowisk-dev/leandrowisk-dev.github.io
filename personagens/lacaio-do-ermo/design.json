@@ -35,7 +35,7 @@
     "junco": {"crista": "#A39C86", "meio": "#928C78", "vale": "#4E4A3F", "dentro": "#3C3930", "amarracao": "#6E6857", "ponta_cortada": "#B8B096"},
     "osso": {"base": "#CBBE9C", "fundo": "#8E8060", "ponta_porosa": "#B3A482", "cartilagem_seca": "#9A8C6C"},
     "cinza_mortalha": {"base": "#66635E", "dobra": "#45433F", "borda": "#7A766F"},
-    "ferro": {"corpo": "#45474C", "fio": "#A9ABAE", "encaixe": "#3A3B3F"},
+    "ferro": {"corpo": "#8A8C90", "fio": "#A9ABAE", "encaixe": "#3A3B3F"},
     "madeira": {"base": "#6B5A47", "veio": "#4A3D30", "pega": "#7F6C55"},
     "tinta_preta": {"base": "#1F1E24", "brilho": "#35333A"}
   },

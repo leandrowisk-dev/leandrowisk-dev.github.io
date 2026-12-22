@@ -38,9 +38,11 @@
 - **Ataque:** fica a roçada larga e baixa do roteiro, com um passo reto à frente e o arco centrado no alvo.
 - **Morte:** usa translação de ossos; na Unity, importar como Generic. Apagar o risco é do jogo.
 - **Pose:** joelhos em ~26°, nunca guarda agachada.
+- **Lâmina clara:** corpo em `#8A8C90`. Escura, ela sumia no piso visto de cima e sobrava só o fio.
 - **Sem kits:** o lacaio não equipa peças; os kits são do dono.
 
 ## Log
 - 2026-12-22 — Diretor: briefing aberto.
 - 2026-12-22 — Roteirista: roçador sem nome da estrada do mosteiro; seis âncoras visuais. Diretor aprovou o roteiro.
 - 2026-12-22 — Designer: design, medidas e orçamento de triângulos. Diretor aprovou e decidiu os pontos em aberto.
+- 2026-12-22 — Props: roçadoura (814 triângulos na cheia, 270 na leve). Diretor aprovou e mandou clarear a lâmina.

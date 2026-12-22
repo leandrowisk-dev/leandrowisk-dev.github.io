@@ -20,8 +20,9 @@
     },
     "props": {
       "inicio": "2026-12-22T20:33:17+00:00",
-      "estado": "em_andamento",
-      "nota": "Roçadoura de ferro e madeira"
+      "estado": "concluido",
+      "nota": "Roçadoura pronta, nas versões cheia e leve",
+      "fim": "2026-12-22T20:49:01+00:00"
     },
     "modelador": {
       "inicio": "2026-12-22T20:33:17+00:00",
@@ -29,5 +30,5 @@
       "nota": "Esqueleto, osso por osso"
     }
   },
-  "atualizado": "2026-12-22T20:33:17+00:00"
+  "atualizado": "2026-12-22T20:49:01+00:00"
 }

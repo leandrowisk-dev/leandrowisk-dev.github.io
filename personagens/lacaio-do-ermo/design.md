@@ -45,7 +45,7 @@ Na mesma escala o Venâncio tem ~78 px sem o cajado, contra 64 do lacaio.
 | Junco | médio-claro, 0,26 | 5 × o piso ou mais: o disco salta |
 | Linho | médio-escuro, 0,13 | **anel escuro** entre crânio e capa, e faixa escura sobre as costelas |
 | Madeira | escuro quente, 0,11 | separa do osso da mão |
-| Ferro | escuro, 0,06, com fio claro | o fio desenha a curva da lâmina |
+| Ferro | médio, 0,26 na lâmina (encaixe escuro, 0,04), com fio mais claro | 5 × o piso: a lâmina inteira aparece, não só o fio |
 | Linha e contorno do risco | preto, 0,014 | faz o verde aparecer sobre o osso claro |
 
 **Risco:** faixa acesa de **40** de largura, com 8 de tinta preta de cada lado (56 no total), pelo meio do crânio. Vai de 25
@@ -186,7 +186,7 @@ Não há `pele`: ele não tem carne. As cores novas são só `junco` e `madeira`
 | **Junco** | crista #A39C86, meio #928C78, vale #4E4A3F, dentro #3C3930, amarração #6E6857, ponta cortada #B8B096 | 0,88; crista 0,78; especular baixo | talos ao longo da queda, 1,5 | descorado no alto dos ombros; -10% nos últimos 25 da beirada. **Sem lama** |
 | **Osso** | #CBBE9C; quina +8%; fundo #8E8060; ponta porosa #B3A482 | 0,70; quina 0,58; ponta 0,82 | poro fino 0,3; suturas do crânio 0,8 | no máximo 1 rachadura por osso longo. Abaixo do joelho escurece até ×0,85. Terra só na sola e nos dedos dos pés, até 40 |
 | **Linho** | #66635E; dobra #45433F; borda #7A766F | 0,95; especular baixo | trama de 2 a 3, a 30% | bainha com pesponto; ponta desfiada em 10. Limpo |
-| **Ferro** | corpo #45474C, fio #A9ABAE, encaixe #3A3B3F | corpo 0,55; fio 0,32; carepa 0,82 | martelado raso 0,6 | metal no corpo e no fio; carepa preta (não metal) em ~35%, perto do encaixe. Ferrugem mínima, só na emenda |
+| **Ferro** | corpo #8A8C90, fio #A9ABAE, encaixe #3A3B3F | corpo 0,55; fio 0,32; carepa 0,82 | martelado raso 0,6 | metal no corpo e no fio; carepa preta (não metal) em ~35%, perto do encaixe. Ferrugem mínima, só na emenda |
 | **Madeira** | #6B5A47; veio #4A3D30; pega #7F6C55 | 0,82; pega **0,55** | veio ao longo, 0,6 | lustrosa de 250 a 1200, onde as mãos correm. Terra seca nos 60 de baixo |
 | **Linha** | #1F1E24; brilho #35333A | 0,60 (encerada) | voltas de 2,5 | nenhum |
 | **Luz** | risco 100%, órbitas 35% | 0,5 | nenhum | força 4,0. Não ilumina a capa mais que ~0,2 |
