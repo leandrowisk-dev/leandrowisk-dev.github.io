@@ -24,7 +24,7 @@ FIM = {0: 138.0, 1: 173.0, 2: 206.0}             # onde acaba o meio de cada pla
 MEIA = {0: 88.0, 1: 88.0, 2: 77.0}
 INICIO = {1: 122.0, 2: 158.0}
 FOLGA = {0: 10.5, 1: 5.8, 2: 2.0}
-ESP = {1: 7.0, 2: 8.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 6.0}
+ESP = {1: 7.0, 2: 10.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 6.0}
 CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
 
 
@@ -116,8 +116,8 @@ def ombreira(n, ctx, c, lado):
     es = ESP[n]
     aco = ctx.mat(CHAPA[n])
     saida = {0: [], 1: [], 2: []}
-    bossa = {1: 13.0, 6: 24.0}.get(n, 20.0) * gauss(b - 80, 42) * gauss(a - 2, 84) + (30.0 * gauss(b - 88, 44) * gauss(a, 76) if n == 4 else 0)
-    aba = {1: (0, 3, 4), 2: (6, 9, 13), 3: (0, 0, 0), 4: (0, 18, 28), 5: (0, 4, 6), 6: (0, 5, 8)}[n]          # a beira de baixo de cada placa abre para fora
+    bossa = {1: 13.0, 2: 27.0, 6: 24.0}.get(n, 20.0) * gauss(b - 80, 42) * gauss(a - 2, 84) + (30.0 * gauss(b - 88, 44) * gauss(a, 76) if n == 4 else 0)
+    aba = {1: (0, 3, 4), 2: (8, 12, 17), 3: (0, 0, 0), 4: (0, 18, 28), 5: (0, 4, 6), 6: (0, 5, 8)}[n]          # a beira de baixo de cada placa abre para fora
     trincas = raios_ombro(sg) if n == 6 else None
     topos = {}
     for k in (0, 1, 2):
@@ -162,7 +162,7 @@ def ombreira(n, ctx, c, lado):
         d2 = e if furo is None else smax(e, -furo, .6)
         top = dn + es + rel
         topos[k] = top
-        tr_n = {0: (900, 720, 420, 900, 520, 760), 1: (330, 260, 170, 200, 180, 280), 2: (300, 230, 150, 180, 200, 300)}[k][n - 1]
+        tr_n = {0: (900, 600, 420, 900, 520, 760), 1: (330, 260, 170, 200, 180, 280), 2: (300, 230, 150, 180, 200, 300)}[k][n - 1]
         saida[k].append(C.folha(f"{nome}_p{k}", c, d2, dn, top, aco, tr_n, boleado=3.2 if n == 1 else (.7 if n in (3, 6) else 1.2),
                                 vivo=48 if n == 1 else 36))
         # ---- o que é do nível
@@ -178,6 +178,13 @@ def ombreira(n, ctx, c, lado):
                                                 ((-7, -17, es - 2), (-6, -13, es + 4), (-1, -2, es + 5), (3, 5, 1), (4, 1, -4))]), 6.5))
             s.append(C.solido(f"{nome}_corda{k}", cordas, ctx.mat("corda")))
         if n == 2:
+            if k == 0:                                                # aba levantada junto ao pescoço: chapa em pé, de beira dobrada
+                x = np.linspace(-80, 80, 60)
+                u = np.linspace(-1, 1, 17)
+                s.append(C.friso(f"{nome}_aba", c, np.stack([x, 17 + 40 * (x / 80) ** 2], 1), 2.6, 3 + 33 * np.clip(1 - np.abs(u) ** 4, 0, 1) ** .8, top, aco, fechada=False, n=17,
+                                 perfil=[(-1, None), (-1, .84), (-1.9, .88), (-1.6, 1), (1.6, 1), (1.9, .88), (1, .84), (1, None)]))
+                p = C.no_carta(c, 0, 17, 40)[0]
+                print(f"[kits] aba do ombro {lado}: |x| {abs(p[0]) * 1000:.0f}, z {p[2]:.3f}")
             if k == 0:                                                # duas cintas do pescoço à beirada
                 for q, x0 in enumerate((-46, 40)):
                     cin = np.maximum(np.abs(a - x0 - (b - 60) * .10 * np.sign(x0)) - 11, np.maximum(6 - b, 3 - lb))
@@ -276,9 +283,9 @@ def velas_do_ombro(ctx, c, nome, topos, sg, saida):
         p, _ = C.no_carta(c, x, y, t0)
         eixo = np.array([sg * .10, 0, 1.0])
         p = p - np.array([0, 0, .002])
-        pra.append(C.varrer(np.array([p + [0, 0, z] for z in (-.012, .000, .004, .0055)]), np.array([.45, 1.35, 1.5, 1.42]) * dm / 2, C.circulo(14),
+        pra.append(C.varrer(np.array([p + [0, 0, z] for z in (-.012, .000, .004, .0055)]), np.array([.45, 1.35, 1.5, 1.42]) * dm / 2, C.circulo(11),
                             ref=(0, 1, 0), ponta=False))
-        v, bp = C.vela(p + np.array([0, 0, .004]), alt, dm, eixo, sm, lados=14)
+        v, bp = C.vela(p + np.array([0, 0, .004]), alt, dm, eixo, sm, lados=11)
         cer.append(v)
         pav.append(C.pavio(bp, 10, 4.2, eixo))
     out += [C.solido(nome + "_velas", cer, ctx.mat("cera"), 50), C.solido(nome + "_pavios", pav, ctx.mat("pavio")),
@@ -298,7 +305,7 @@ def velas_do_ombro(ctx, c, nome, topos, sg, saida):
             del y
         d = np.maximum(d, e + (.5 if k else -1.5))
         cima = topos[k] + 3.6 * np.sqrt(np.clip(-d / 7, 0, 1)) + .2
-        o = C.folha(f"{nome}_cera{k}", c, d, topos[k] - 1.2, cima, ctx.mat("cera"), 420 if k == 0 else 200, boleado=1.5, dentro_ate=2)
+        o = C.folha(f"{nome}_cera{k}", c, d, topos[k] - 1.2, cima, ctx.mat("cera"), 330 if k == 0 else 180, boleado=1.5, dentro_ate=2)
         if o:
             (out if k == 0 else saida[k]).append(o)
     return out

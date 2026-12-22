@@ -86,7 +86,7 @@ def modelar(n, ctx):
         fen = np.maximum(np.abs(b - 9 - .10 * a - 5.0 * np.arcsin(np.sin(a / 9)) * 2 / math.pi) - 6.0 * np.clip(1 - np.abs(a) / 66, 0, 1) ** .5, np.abs(a) - 64)
         d = np.maximum(e, -fen)
         top = top + 2.5 * liso(8, 0, fen)
-    F("asa", smax(d, e, 2.0), base, top, M(m), {1: 760, 2: 410, 3: 520, 4: 385, 5: 400, 6: 700}[n], boleado=2.4 if osso else .9, vivo=44 if osso else 34)
+    F("asa", smax(d, e, 2.0), base, top, M(m), {1: 760, 2: 760, 3: 700, 4: 640, 5: 640, 6: 700}[n], boleado=2.4 if osso else .9, vivo=44 if osso else 34)
 
     def penas(dados, mat):
         """Penas ou garras na borda de trás: (a, b, comprimento, subida)."""
@@ -152,7 +152,13 @@ def modelar(n, ctx):
         o.append(C.solido("garras", gs, M("osso_negro"), 28))
     if n != 1:                                                          # presilha: abraça o pé do osso e morde o couro do cinto
         gm = {2: "ferro", 3: "latao", 4: "ouro", 5: "prata", 6: "metal_preto"}[n]
-        F("presilha", caixa2(a - 9, b + 38, 41, 8, 3), -4.0, ndi.gaussian_filter(np.where(e < 4, 13.0, 3.5), 2.5) + 1.8 * liso(3, 5, np.abs(b + 38)), M(gm), 110, boleado=1.0, dentro_ate=8)
+        if n == 6:                                                      # forma fechada para a pintura: não mexer
+            F("presilha", caixa2(a - 9, b + 38, 41, 8, 3), -4.0, ndi.gaussian_filter(np.where(e < 4, 13.0, 3.5), 2.5) + 1.8 * liso(3, 5, np.abs(b + 38)), M(gm), 110, boleado=1.0, dentro_ate=8)
+        else:                                                           # fita de metal que sobe no pé do osso e volta ao couro
+            x = np.linspace(-34, 52, 60)
+            sobe = 1.5 + 10.5 * liso(-29, -19, a) * liso(47, 37, a)
+            o.append(C.friso("presilha", c, np.stack([x, 0 * x - 38], 1), 8.0, 4.4 * np.clip(np.linspace(0, 6, 15), 0, 1) * np.clip(np.linspace(6, 0, 15), 0, 1), sobe, M(gm),
+                             fechada=False, n=15, saia=9, macio=.6, perfil=[(-1, None), (-1, .35), (-.62, .9), (0, 1.1), (.62, .9), (1, .35), (1, None)]))
         o.append(C.rebites("pres_reb", c, [(-27, -38), (45, -38)], 5.0, M({2: "rebite", 3: "aco", 4: "ouro", 5: "prata", 6: "osso_negro"}[n]), 10, lados=6))
     o = [x for x in o if x]
     V.ao_raios(o, [t], n=18)

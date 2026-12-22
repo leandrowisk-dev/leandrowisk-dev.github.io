@@ -17,9 +17,8 @@ from volume import caixa2, gauss, liso, smin
 
 P = C.P
 CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
-PENAS = (((.012, .134, 1.668), (.080, .137, 1.666), (.146, .110, 1.654), (.204, .092, 1.634)),
-         ((.014, .137, 1.656), (.070, .139, 1.622), (.126, .122, 1.584), (.174, .114, 1.550)),
-         ((.012, .134, 1.646), (.044, .141, 1.600), (.078, .137, 1.552), (.108, .138, 1.512)))
+PENAS = (((.013, .097, 1.728), (.016, .127, 1.664), (.021, .141, 1.606), (.031, .150, 1.548)),       # penas de escrever: bico em cima, pluma embaixo
+         ((.036, .090, 1.724), (.038, .119, 1.662), (.043, .130, 1.614), (.054, .134, 1.574)))
 GARRAS = (((.022, .150, 1.66), (.105, .110, 1.75), (.165, .030, 1.78)),
           ((.022, .150, 1.66), (.140, .080, 1.69), (.200, .010, 1.71)),
           ((.022, .150, 1.66), (.140, .080, 1.62), (.195, .000, 1.63)))
@@ -61,7 +60,7 @@ def cartas(ctx):
     p, N = np.array(p), np.array(N)
     p, N = ndi.gaussian_filter1d(p, 3, axis=0, mode="nearest"), ndi.gaussian_filter1d(N, 5, axis=0, mode="nearest")
     p[:, 0] = N[:, 0] = 0
-    sela = C.carta_fita(p, N, np.arange(-22, 23, 1.0), t, alisa=1.6)
+    sela = C.carta_fita(p, N, np.arange(-40, 41, 1.0), t, alisa=1.6)
     # rosto: cilindro em volta do queixo
     tr = ctx.arvore("corpo", "barba")
     a, zs = np.radians(np.linspace(-78, 78, 53)), np.arange(1.488, 1.600, .004)
@@ -215,17 +214,20 @@ def fecho(n, ctx, c):
         for x, y0, y1, r in ((-9, 30, -34, 8), (4, 32, -52, 9.5), (17, 28, -16, 6.5)):
             ce = smin(ce, (np.hypot(a - x - 2 * np.sin(b / 14), np.maximum(np.abs(b - (y0 + y1) / 2) - (y0 - y1) / 2, 0)) - r).astype(np.float32), 8)
         o.append(C.folha("fecho_cera", c, ce, np.where(placa < 2, 9, 1), np.where(placa < 1, 14.5, 7.5), ctx.mat("cera"), 380, boleado=2.6, dentro_ate=2))
-    elif n == 3:                                                       # seis penas em leque
+    elif n == 3:                                                       # 4 penas de escrever, enfiadas atrás da faixa do escriba
         pen, raq = [], []
         for s in (-1, 1):
-            for q, cam in enumerate(PENAS):                            # abrem para trás e para os lados, com a ponta solta do capuz
-                p = np.array(cam) * [s, 1, 1]
-                pen.append(C.pena(p, (44, 42, 36)[q], np.array([s * .55, .80, .10]), alto=4.6))
-                r = C.V.curva(p, .004)[2:-6]                            # raque de latão por cima
-                nn = np.array([s * .55, .80, .10]) / np.linalg.norm([.55, .80, .10])
-                raq.append(C.varrer((r + nn * .0042)[np.linspace(0, len(r) - 1, 6).astype(int)], np.interp(np.linspace(0, 1, 6), [0, 1], [2.9, 1.1]), [(1, -.5), (0, .8), (-1, -.5)],
-                                    ref=nn, ponta=False))
-        o += [C.solido("penas", pen, ctx.mat("aco"), 24), C.solido("raques", raq, ctx.mat("latao"), 40)]
+            for q, cam in enumerate(PENAS):
+                p = V.curva(np.array(cam) * [s, 1, 1], .003)
+                nn = np.array([s * .30, 1.0, .10])
+                nn /= np.linalg.norm(nn)
+                k = int(len(p) * .36)
+                pen.append(C.pena(p[k:], (31, 28)[q], nn, alto=5.0, giro=-s * (.30, .42)[q]))
+                i = np.linspace(6, len(p) - 7, 7).astype(int)           # cano: grosso na mão, some na ponta da pluma
+                raq.append(C.varrer(p[i] + nn * .0012, np.array([3.4, 3.4, 3.2, 3.0, 2.6, 2.0, 1.0]), C.circulo(5), ref=nn, ponta=False))
+                raq.append(C.varrer(p[[9, 6, 3, 0]] + nn * .0012 * np.array([[1], [.6], [-.6], [-1.6]]), np.array([[4.2, 4.0], [4.6, 2.8], [3.0, 1.5], [.4, .5]]),
+                                    C.circulo(5), ref=nn, ponta=False))      # corte em bisel e bico
+        o += [C.solido("penas", pen, ctx.mat("aco"), 24), C.solido("raques", raq, ctx.mat("latao"), 50)]
         f = np.maximum(np.abs(a) * .9 + np.abs(b + 2) * .55 - 24, -99)
         o.append(C.folha("fecho", c, f, 4, 15 - .25 * np.abs(a), m, 160, boleado=.6, dentro_ate=4))
         o.append(C.folha("fecho_fio", c, np.abs(f + 1) - 2.6, 4, 13.5, ctx.mat("latao"), 220, boleado=1.2, dentro_ate=2))
@@ -255,17 +257,24 @@ def fecho(n, ctx, c):
 
 def corpo_do_nivel(n, ctx, ca, nu, se, t):
     o = []
-    if n == 4:                                                         # crista de ouro com 7 brotos
-        a, b = se.a.astype(np.float32), se.b.astype(np.float32)
-        L = float(a.max())
-        x = np.clip(a / L, 0, 1)
-        k = (x * 7) % 1.0
-        broto = np.sqrt(np.clip(1 - ((k - .5) / .46) ** 2, 0, 1))
-        meia = 9 + 8 * broto * np.interp(x, [0, .05, .9, 1], [.5, 1.1, 1.1, .5])
-        alto = 9 + 23 * broto * np.interp(x, [0, .12, .85, 1], [.3, 1, 1, .4])
-        lom = np.clip(1 - (b / np.maximum(meia, 1)) ** 2, 0, 1)
-        o.append(C.folha("crista", se, np.maximum(np.abs(b) - meia, np.maximum(3 - a, a - L + 3)), .8, 2.6 + alto * np.sqrt(lom) - 2.0 * gauss(np.abs(b) - meia * .45, 1.6) * broto,
-                         ctx.mat("ouro"), 1000, boleado=1.2, dentro_ate=4))
+    if n == 4:                                                         # crista de ouro contínua: quilha sobre a costura, com folhas dos lados
+        meio = se.a.shape[1] // 2
+        L = float(np.interp(-1.640, -se.S[60:, meio, 2], se.a[60:, meio]))   # acaba no alto do broche
+        x = np.linspace(0, 1, 46)
+        onda = (x * 5 + .15) % 1.0                                       # cinco ondas de folhagem que sobem devagar e caem para trás
+        onda = np.where(onda < .74, liso(0, .74, onda), liso(1, .74, onda))
+        env = np.interp(x, [0, .06, .22, .50, .80, 1], [.22, .42, .82, 1, .74, .50])
+        o.append(C.friso("crista", se, np.stack([4 + x * (L - 8), 0 * x], 1), 8.5, 29 * env * (.70 + .30 * onda), 2.0, ctx.mat("ouro"), fechada=False, n=46,
+                         perfil=[(-1, None), (-1, .10), (-.62, .20), (-.30, .62), (-.24, .93), (0, 1), (.24, .93), (.30, .62), (.62, .20), (1, .10), (1, None)]))
+        fs = []
+        for i in range(6):
+            a0 = 12 + i * (L - 66) / 5.0
+            for s in (-1, 1):
+                q = [(a0, s * 4, 5), (a0 + 13, s * 12, 9), (a0 + 26, s * 19, 10), (a0 + 36, s * 28, 8), (a0 + 36, s * 36, 10), (a0 + 27, s * 38, 14)]
+                p = np.array([C.no_carta(se, *k)[0] for k in q])
+                fs.append(C.varrer(p, np.array([[3.4, 3.0], [9.5, 4.2], [12.5, 4.6], [9.0, 3.8], [5.0, 3.0], [1.4, 1.2]]), [(1, -.4), (.2, .35), (0, 1), (-.2, .35), (-1, -.4)],
+                                   ref=C.no_carta(se, *q[2])[1], ponta=False))
+        o.append(C.solido("crista_folhas", fs, ctx.mat("ouro"), 40))
     elif n == 5:
         vs, gar = [], []
         L = float(ca.a.max())

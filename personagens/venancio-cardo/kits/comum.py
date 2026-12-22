@@ -312,6 +312,7 @@ def friso(nome, c, pts, meia, alto, base, mat, fechada=True, n=40, saia=3.0, per
         i, j = c.ij(q[:, 0], q[:, 1])
         base = ndi.gaussian_filter1d(ndi.maximum_filter1d(ndi.map_coordinates(np.asarray(base, float), [i, j], order=1, mode="nearest"), 3, mode=modo), macio, mode=modo)
     h0 = np.broadcast_to(np.asarray(base, float), (n,))
+    alto = np.asarray(alto, float)                                    # número, ou um valor por ponto (altura que varia)
     pf = perfil or [(-1, None), (-1, .55), (-.45, 1), (.45, 1), (1, .55), (1, None)]
     k = len(pf)
     A = np.stack([q + nn * meia * x for x, _ in pf], 1)

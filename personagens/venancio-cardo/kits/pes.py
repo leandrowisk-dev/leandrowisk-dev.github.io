@@ -76,8 +76,9 @@ def modelar(n, ctx):
             ga = []
             for x in (-.024, 0, .024):
                 q = co[np.abs(co[:, 0] - co[:, 0].mean() - x) < .012]
-                p = q[q[:, 1].argmin()] + [0, .010, .018]
-                ga.append(C.espinho(p, (x * 6, -.8, .95), 17, 16, (0, 0, 1), .10))
+                q = q[(q[:, 2] > .018) & (q[:, 2] < .034)]                 # nasce na ponta e engancha para baixo: na morte o peito do pé vira para o chão
+                p = q[q[:, 1].argmin()] + [0, .008, 0]
+                ga.append(C.espinho(p, (x * 6, -.85, -.42), 21, 16, (0, 0, -1), .10))
             g = C.solido(f"garras_{lado}", ga, ctx.mat("osso_negro"), 28)
             H.prender(g, arm, P + lado + "ToeBase")
             out.append(g)
