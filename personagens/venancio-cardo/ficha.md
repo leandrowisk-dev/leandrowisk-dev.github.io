@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** EM REVISÃO (rodada 5)
+**Status:** APROVADO (2026-12-22, 5 rodadas de revisão)
 **Conceito:** um monge copista que perdeu 41 irmãos para a peste, aprendeu a chamá-los de
 volta e não consegue mais deixá-los ir.
 
@@ -82,4 +82,11 @@ Como trocar as peças em Godot, Unity e web: [kits/LEIA.md](kits/LEIA.md).
 - Revisão: [revisao.md](revisao.md)
 
 ## Ressalvas
-A preencher com o veredito da rodada 5.
+Nenhuma é obrigatória nem se nota na câmera do jogo; de perto:
+- A manga esquerda entra um pouco sob o escapulário em poucos quadros de `cast`, `hit`, `death`,
+  `turn_l` e `turn_r`.
+- Na `death`, a corrente e a manga entram até 5 cm no chão no fim.
+- No `run-loop`, a arma do nível 6 passa a 23 mm da ombreira (o alvo era 30).
+
+Ideias para depois: versão leve para celular (hoje o `.glb` tem 19 MB), mais pregas na capa curta
+e as costelas da nuca do nível 6 menos parecidas com um inseto.

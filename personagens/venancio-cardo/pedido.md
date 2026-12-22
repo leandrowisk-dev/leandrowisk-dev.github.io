@@ -41,3 +41,9 @@
 - 2026-12-21 — Revisor (rodada 3): parece necromante; CORREÇÕES: Designer ratificar pose, livro e olhos; menores para Modelador e Roteirista. Diretor: criados os setores Props e armas e Materiais; o Venâncio passa por eles nesta rodada.
 - 2026-12-21 — Roteirista: origem do crânio do cinto ajustada (anônimo e coerente com o Livro dos Defuntos).
 - 2026-12-21 — Designer: pose, livro e olhos ratificados; superfícies e setor de cada peça definidos para Props e Materiais.
+- 2026-12-21 — Animador: 39 ossos extras e animações; design v2 (ampulheta, escapulário com coluna de vértebras).
+- 2026-12-22 — Refeito a pedido do usuário para tirar a aparência de plástico: pano simulado, armadura de osso, ferro e couro, texturas pintadas.
+- 2026-12-22 — A pedido do usuário: sem cauda no capuz, sem almas, capa curta, cajado novo, um só ataque e morte refeita.
+- 2026-12-22 — Seis kits de armadura e arma (Couro, Ferro, Aço, Gravado, Encantado, Abismo).
+- 2026-12-22 — Revisor (rodada 4): aprovado com ressalvas, 10 consertos feitos. Rodada 5: APROVADO.
+- 2026-12-22 — Diretor: personagem aprovado e fechado (ficha.md).

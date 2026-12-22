@@ -195,5 +195,6 @@ python3 estudio/inspecionar_glb.py personagens/janaina-lume   # confere coerênc
   16 anos numa ilha do litoral nordestino, que conversa com as gaivotas. Ela foi
   criada passando por todos os setores, no estilo de primitivas (o primeiro padrão
   do estúdio), e o histórico completo está em `pedido.md` e `revisao.md`.
-- **Venâncio Cardo** é um necromante medieval, ex-monge copista de 1350. É o
-  primeiro personagem no padrão humano realista riggado.
+- [**Venâncio Cardo**](personagens/venancio-cardo/ficha.md) é um necromante medieval,
+  ex-monge copista de 1350. É o primeiro personagem no padrão humano realista riggado,
+  com 10 animações e 6 kits de armadura e arma que trocam por peça.

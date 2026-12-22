@@ -347,11 +347,6 @@ Ajustes desta rodada:
 - Sulcos sob as correias da ombreira não foram feitos: dependem da posição das correias.
 - Faces que nenhuma câmera vê em 5 poses são apagadas (avesso da saia acima de 0,45 m etc.).
 
-## Pendências (para os setores)
-- **Animador:** absorver os remendos em memória.
-- **Materiais:** `pano_prega` na cor, avessos e barra limpa.
-- **Armadura:** ombreiras, cinto e braçadeira (`armadura.py`).
-
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
 `acessorios`, `armadura`) com um esqueleto só.
