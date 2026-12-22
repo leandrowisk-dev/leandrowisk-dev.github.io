@@ -17,11 +17,11 @@ from volume import caixa2, gauss, liso, smin
 
 P = C.P
 CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
-PENAS = (((.013, .097, 1.728), (.016, .127, 1.664), (.021, .141, 1.606), (.031, .150, 1.548)),       # penas de escrever: bico em cima, pluma embaixo
-         ((.036, .090, 1.724), (.038, .119, 1.662), (.043, .130, 1.614), (.054, .134, 1.574)))
-GARRAS = (((.022, .150, 1.66), (.105, .110, 1.75), (.165, .030, 1.78)),
-          ((.022, .150, 1.66), (.140, .080, 1.69), (.200, .010, 1.71)),
-          ((.022, .150, 1.66), (.140, .080, 1.62), (.195, .000, 1.63)))
+PENAS = (((.011, .097, 1.728), (.020, .127, 1.664), (.031, .141, 1.606), (.045, .150, 1.546)),       # penas de escrever em leque: bico em cima, pluma embaixo
+         ((.027, .090, 1.724), (.047, .119, 1.664), (.071, .130, 1.616), (.100, .134, 1.576)))
+GARRAS = (((.007, .146, 1.676), (.050, .143, 1.697), (.105, .100, 1.712), (.158, .012, 1.722)),                              # costelas: cada par nasce num ponto da vértebra e corre paralelo
+          ((.007, .146, 1.660), (.050, .143, 1.665), (.110, .095, 1.673), (.166, -.004, 1.672)),
+          ((.007, .146, 1.644), (.050, .143, 1.636), (.104, .092, 1.634), (.150, .012, 1.624)))
 
 
 def cartas(ctx):
@@ -195,7 +195,7 @@ def aro(n, ctx, c):
     return o
 
 
-def fecho(n, ctx, c):
+def fecho(n, ctx, c, t):
     """O que fica atrás, no alto da nuca: a primeira coisa que a câmera do jogo vê."""
     a, b = c.a.astype(np.float32), c.b.astype(np.float32)
     o, m = [], ctx.mat(CHAPA[n])
@@ -224,7 +224,9 @@ def fecho(n, ctx, c):
         for s in (-1, 1):
             for q, cam in enumerate(PENAS):
                 p = V.curva(np.array(cam) * [s, 1, 1], .003)
-                nn = np.array([s * .30, 1.0, .10])
+                y = np.array([t.ray_cast(Vector((v[0], .4, v[2])), Vector((0, -1, 0)))[0].y for v in p[5:]]) + (.009 + .004 * (1 - q))
+                p[5:, 1] = np.maximum(p[5:, 1] - .03, np.convolve(np.pad(y, 4, mode="edge"), np.ones(9) / 9, "valid"))      # deita no pano, a 9 e 13 mm
+                nn = np.array([s * (.22, .55)[q], 1.0, .10])
                 nn /= np.linalg.norm(nn)
                 k = int(len(p) * .36)
                 pen.append(C.pena(p[k:], (31, 28)[q], nn, alto=5.0, giro=-s * (.30, .42)[q]))
@@ -313,7 +315,7 @@ def corpo_do_nivel(n, ctx, ca, nu, se, t):
                 from scipy import ndimage as ndi
                 p[1:-1] = ndi.gaussian_filter1d(p, 1.0, axis=0, mode="nearest")[1:-1]
                 u = np.linspace(0, 1, len(p))
-                r = np.interp(u, [0, .10, .5, .78, 1], [14, 13, 12, 8.5, .5])
+                r = np.interp(u, [0, .12, .28, .5, .78, 1], [7, 10.5, 12.5, 12, 8.5, .5])
                 dentro = np.array([(Vector(q) - Vector((0, -.05, q[2] - .02))).normalized() for q in p])
                 ossos.append(C.varrer(p, np.stack([r, r * .66], 1), C.OSSO_CHATO, ref=dentro))
                 luz.append(C.varrer(p[1:-2] - dentro[1:-2] * r[1:-2, None] * .60e-3, np.stack([r * .72, r * .30], 1)[1:-2], C.LOSANGO, ref=dentro[1:-2]))
@@ -326,7 +328,7 @@ def modelar(n, ctx):
     ca, nu, se, ro, t = cartas(ctx)
     ma = [o for o in mascara(n, ctx, ro) if o]
     V.ao_raios(ma, [ctx.arvore("capuz", "corpo")], n=14)
-    fo = [o for o in aro(n, ctx, ca) + fecho(n, ctx, nu) + corpo_do_nivel(n, ctx, ca, nu, se, t) if o]
+    fo = [o for o in aro(n, ctx, ca) + fecho(n, ctx, nu, t) + corpo_do_nivel(n, ctx, ca, nu, se, t) if o]
     V.ao_raios(fo, [t], n=14)
     out = []
     g = {}

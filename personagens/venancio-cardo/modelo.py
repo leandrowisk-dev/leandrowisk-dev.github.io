@@ -27,6 +27,7 @@ sys.path.insert(0, str(AQUI))
 import props as PR          # setor Props (props.py) e o helper de variantes PR.mat
 import simular_pano as SP   # pano simulado (offline): base comum e leitura dos .npz
 import pano as PN           # estudio/pano.py: métricas e atributos do pano
+import remates as RM        # cós da saia e faixa do braço direito
 import json
 
 P = "mixamorig:"
@@ -319,10 +320,6 @@ z_barba = {i for i, c in enumerate(CO)
            if W_CABECA[i] > 0.5 and i not in OLHOS and 1.476 <= c.z <= NARIZ.z - 0.016
            and c.y < -0.062 and abs(c.x) < 0.075
            and not (abs(c.x) < 0.032 and 1.503 < c.z < 1.548 and c.y < -0.10)}
-# faixa do braço direito: 2 voltas, de 6 a 2 cm acima do cotovelo (a 1ª sobre a
-# borda crua da manga, a 2ª na pele)
-z_faixa = [{i for i in zona(corpo, [P + "RightArm", P + "RightForeArm"], limite=0.2)
-            if XE + a <= CO[i].x <= XE + b} for a, b in ((0.042, 0.060), (0.020, 0.037))]
 # ==========================================================================
 # Cascas (roupas justas, de dentro para fora) — sem ocultar ainda
 # ==========================================================================
@@ -471,24 +468,11 @@ pintar_zona(corpo, z_manchas_e, PR.mat(m, "tinta_preta__pele"))
 barba = casca(corpo, "barba", PR.mat(m, "cinza_mortalha__pelo"), z_barba, afastamento=0.002)
 
 # ==========================================================================
-# Faixa de mortalha no braço direito (casca, 2 voltas) + nozinho e 2 pontas
+# Faixa de mortalha no braço direito (remates.py): 2 voltas em hélice medidas na
+# manga e na pele, por cima da divisa com a necrose, com nó e 2 pontas deitados
 # ==========================================================================
-M_FAIXA = m["cinza_mortalha"]
-_voltas = [casca(corpo, f"_faixa{k}", M_FAIXA, z, afastamento=0.0085) for k, z in enumerate(z_faixa)]
-_eixo_bd = lambda x: Vector((x, -0.016, 1.379))  # noqa: E731  (eixo do braço direito em T-pose)
-_t_faixa = arvore(*_voltas)
-_xn = XE + 0.05
-_hit, _nor = raio(_t_faixa, _eixo_bd(_xn) + Vector((0, -0.35, 0.35)), Vector((0, 1, -1)).normalized())
-_no_f = (_hit if _hit is not None else _eixo_bd(_xn) + Vector((0, -0.04, 0.04))) + Vector((0, -0.003, 0.003))
-_partes_f = [aplicar_transf(esfera("no_faixa", tuple(_no_f), (0.011, 0.009, 0.009), M_FAIXA,
-                                   segmentos=8, aneis=6))]
-for _k, (_dx, _l) in enumerate(((0.012, 0.055), (-0.004, 0.045))):    # 2 pontas de ~5 cm caindo
-    _pts = [_no_f + Vector((_dx * u, -0.010 * u, -_l * u ** 1.2)) for u in [i / 6 for i in range(7)]]
-    _partes_f.append(tubo(f"ponta_faixa{_k}", _pts, [0.006 * (1 - 0.4 * i / 6) for i in range(7)],
-                          M_FAIXA, lados=6, achatar=0.35, ref=(1, 0, 0)))
-_extra_f = juntar(_partes_f, "_faixa_no")
-vestir(_extra_f, corpo)
-faixa_braco = juntar(_voltas + [_extra_f], "faixa_braco")
+faixa_braco = RM.faixa_do_braco([manga_direita, corpo], XE, m["cinza_mortalha"])
+vestir(faixa_braco, corpo)
 
 # ==========================================================================
 # PANO (simular_pano.py, offline): saia, escapulário, manga esquerda e o capuz com
@@ -717,6 +701,8 @@ for j, pts in enumerate(_pontas):
                                       segmentos=8, aneis=6)))
 cinto_corda = juntar(fios, "cinto_corda")
 vestir(cinto_corda, habito_saia)     # anel = 100% Hips (topo da saia); pontas seguem a perna
+# o alto da saia entra sob a corda e fecha na túnica: nenhuma borda aparece acima dela
+print("[venancio] cós da saia sob a corda (vértices assentados, tirados):", RM.assentar_cos(habito_saia, habito_tronco, CINTO_YC, Z_CINTO))
 Y_FRENTE_CINTO = ponto_anel(0).y
 
 # ==========================================================================

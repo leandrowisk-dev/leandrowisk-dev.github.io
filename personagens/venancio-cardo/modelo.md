@@ -24,7 +24,7 @@ mozeta num pano só, cintura justa para o cinto de couro da armadura v3).
 |---|---|
 | problemas | `[]` (nenhum) |
 | altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
-| triângulos | 95 540 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 473, armadura 11 949, acessórios 9 494 |
+| triângulos | 95 540 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 309, armadura 11 949, acessórios 12 275. Medido antes dos remates da rodada 5 (cós e faixa), que tiram cerca de 330; o número final sai na próxima geração |
 | malhas / ossos | 5 malhas; 91 ossos (52 Mixamo + 39 `sec_`) |
 | influências / vértices sem peso | máx. 4 / 0 |
 
@@ -68,19 +68,21 @@ capuz e a mozeta não têm `pano_perim` (o UV já vem pronto por canto). Espessu
 | apresentação | 0 | 0 | idem (31) |
 | T-pose | túnica: 2 pontos, 0,3 mm | 0 | 0 |
 
-Perna fora da saia (`pano/medidas_animacao.json`): T-pose 0; **idle-loop 0 em 97 quadros**;
-walk-loop pior quadro com 49 pontos, 35 mm (coxa da frente, z 0,7–0,9); run-loop 218
-pontos, 40 mm. Walk e run ficam com o Animador (cápsulas e molas da saia). **No
+Perna fora da saia: **0 vértices** no parado, no andar, no correr e no giro, na medida do
+Revisor no `.glb` (rodada 4). A medida do `modelo.py`, com tolerância zero
+(`pano/medidas_animacao.json`), dá T-pose 0, idle-loop 0 em 97 quadros e, no pior quadro,
+1 ponto a 0,6 mm no walk-loop e 3 pontos a 1,9 mm no run-loop, que não aparecem. **No
 `rig_teste.png` (coxa a 75°) a perna fura a frente da saia e do escapulário, mais do que
 antes**: é o preço de a saia não seguir mais a coxa.
 
 ## Malhas
 | Malha | Triângulos | Peças do design dentro dela | Como deforma |
 |---|---|---|---|
-| `corpo` | 15 274 | corpo, olhos, barba, veias, zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
-| `roupa` | 39 996 | habito_saia 6 932, capuz 4 619, capuz_forro 3 327, habito_tronco 3 782, manga_esquerda 3 740, mozeta 3 494, cinto_corda 3 092, escapulario_costas 2 262, meias 2 066, escapulario_frente 1 974, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
-| `cajado` | 5 130 | cajado_haste, campainha | 100% `RightHand` |
-| `acessorios` | 7 228 | livro, corrente, tinteiro, crânio do cinto, rosário | 100% no osso |
+| `corpo` | 15 334 | corpo e olhos 13 804, veias 1 244, barba 286; zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
+| `roupa` | 41 673 | habito_saia 6 932, capuz 5 861, capuz_forro 4 625, pes_panos 4 044, habito_tronco 3 866, mozeta 3 448, cinto_corda 3 043, manga_esquerda 2 844, escapulario_costas 2 298, meias 2 066, escapulario_frente 1 982, manga_direita 420, faixa_braco 244 (812 com a faixa nova) | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
+| `cajado` | 14 309 | cajado_haste 13 353, campainha 956 | 100% `RightHand` |
+| `armadura` | 11 949 | ombreiras 6 237, ombreira_correias 966, cinto_couro 2 109, cinto_argolas 1 192, bracadeira 1 445 | ver `armadura.py` |
+| `acessorios` | 12 275 | escapulario_coluna 4 879, escapulario_franja 430, livro_capa 2 334, rosario 2 140, cranio_cinto 1 004, tinteiro_chifre 792, corrente 696 | props no osso; coluna e franja seguem o escapulário |
 
 Cada malha tem o atributo de vértice **`peca`** (INT, POINT) e o mapa
 id → nome em `ob["pecas"]` (JSON). Só existem no Blender durante o `modelo.py`.
@@ -108,8 +110,9 @@ segue o `uv_mundo` do Materiais. Props: UV reempacotado, 600 px/m em 1024 px.
 | pes_panos | `roupa` | bota de pano + tiras; vestir | Foot, ToeBase, Leg |
 | habito_tronco | `roupa` | casca 4,5 mm sem o braço direito, 2 alisamentos; antebraço esquerdo com folga até ~7 mm no punho | tronco, braço esquerdo |
 | manga_direita | `roupa` | casca 5,5 mm até 4 cm acima do cotovelo, borda crua ±6 mm, 1 anel sobre a túnica | RightArm |
-| faixa_braco | `roupa` (`cinza_mortalha`) | 2 cascas de 8,5 mm (6→4,2 e 3,7→2 cm acima do cotovelo) + nó e 2 pontas de ~5 cm (vestir) | RightArm, RightForeArm |
+| faixa_braco | `roupa` (`cinza_mortalha`) | `remates.faixa_do_braco`: tira de linho de 27 mm em hélice, 2 voltas de 1 a 7,5 cm acima do cotovelo, com o raio medido na manga e na pele; cobre a divisa com a necrose; as pontas da tira entram sob o nó, e as 2 pontas soltas são fitas deitadas (vestir) | RightArm, RightForeArm |
 | habito_saia | `roupa` (`habito` / `habito__avesso`) | pregas desenhadas (ver "Pano"); `SP.pesar_saia` | Hips, UpLegs, Legs (+ `sec_barra`) |
+| cós da saia | `roupa` | `remates.assentar_cos`: tira o que passa de 3,5 cm acima do centro da corda e encosta a borda na túnica, 4 mm para dentro, a z 1,004: nenhuma borda aparece acima da corda | Hips |
 | escapulario_frente / escapulario_costas | `roupa` (`tinta_preta`) | painel esticado com dobras, numa faixa só, separado no ombro; acima da corda/cintura pesos do corpo, abaixo os da saia | Spine*, Hips, pernas (+ `sec_barra` abaixo de 0,80) |
 | escapulario_coluna / escapulario_franja | — | **só âncoras** para o Props (`pano/ancoras_props.json` e `ctx["ancoras_escapulario"]`): 14 vértebras + sacro no meio do painel de trás (a 1ª 12 mm abaixo da barra da mozeta, medida no pano), 5 falanges na barra da frente a cada 5,5 cm | — |
 | cinto_corda | `roupa` | anel torcido por cima do escapulário na frente e por baixo dele nas costas; nó a −40°; ponta longa até z 0,62 com nó, curta (~22 cm) para −60°; vestir com os pesos da saia | Hips, pernas |
@@ -345,7 +348,7 @@ Ajustes desta rodada:
 - Faces que nenhuma câmera vê em 5 poses são apagadas (avesso da saia acima de 0,45 m etc.).
 
 ## Pendências (para os setores)
-- **Animador:** perna fora em walk/run; absorver os remendos em memória.
+- **Animador:** absorver os remendos em memória.
 - **Materiais:** `pano_prega` na cor, avessos e barra limpa.
 - **Armadura:** ombreiras, cinto e braçadeira (`armadura.py`).
 

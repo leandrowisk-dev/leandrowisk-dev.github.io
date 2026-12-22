@@ -16,7 +16,8 @@ MAT = {1: ("couro_gasto", "couro_gasto"), 2: ("couro_marrom", "ferro"), 3: ("cou
        5: ("prata", "prata"), 6: ("metal_preto", "metal_preto")}
 
 
-def _casca(fonte, nome, cond, esp, mat):
+def _casca(fonte, nome, sg, cortes, esp, mat):
+    """Casca lisa da bota: `cortes` = [(ponto, normal)], fica o lado de trás da normal, com a borda cortada no plano."""
     k = fonte.copy()
     k.data = fonte.data.copy()
     k.modifiers.clear()
@@ -26,7 +27,11 @@ def _casca(fonte, nome, cond, esp, mat):
     bm = bmesh.new()
     bm.from_mesh(k.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not cond(f.calc_center_median())], context="FACES")
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x * sg <= 0], context="FACES")
+    for _ in range(6):                                                     # tira as dobras do pano: couro e metal são lisos
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    for p, nn in cortes:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=p, plane_no=nn, clear_outer=True)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.normal_update()
     for v in bm.verts:
@@ -39,7 +44,7 @@ def _casca(fonte, nome, cond, esp, mat):
     mod = k.modifiers.new("e", "SOLIDIFY")
     mod.thickness, mod.offset = esp / 1000 * .8, -1
     dec = k.modifiers.new("d", "DECIMATE")
-    dec.ratio = .5
+    dec.ratio = .8
     bpy.context.view_layer.objects.active = k
     for m in ("e", "d"):
         with bpy.context.temp_override(object=k):
@@ -60,10 +65,9 @@ def modelar(n, ctx):
     out = []
     for lado, sg in (("Left", 1), ("Right", -1)):
         tb = arm.data.bones[P + lado + "ToeBase"].head_local
-        meio = lambda c: c.x * sg > 0                                     # noqa: E731
         solo, bico = MAT[n]
-        s = _casca(f, f"solado_{lado}", lambda c: meio(c) and c.z < .017, 6, ctx.mat(solo))
-        b = _casca(f, f"biqueira_{lado}", lambda c: meio(c) and c.y < tb.y + .012 + .25 * (c.z - .03) and c.z > .008, 5, ctx.mat(bico))
+        s = _casca(f, f"solado_{lado}", sg, [((0, 0, .019), (0, 0, 1))], 7, ctx.mat(solo))
+        b = _casca(f, f"biqueira_{lado}", sg, [((0, tb.y + .012, .03), (0, 1, -.25)), ((0, 0, .012), (0, 0, -1))], 5, ctx.mat(bico))
         H.prender(b, arm, P + lado + "ToeBase")
         H.prender(s, arm, P + lado + "Foot")
         g = s.vertex_groups.new(name=P + lado + "ToeBase")

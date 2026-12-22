@@ -333,12 +333,17 @@ def osso_da_mao(ctx, nome, c, a0, b0, comp, h, giro=0.0):
 # ==========================================================================
 # Arreio
 # ==========================================================================
+# onde a tira da frente se prende na peça do peito: (x, y) mm na carta do peito, lado esquerdo dele. No 2 ela passa sob a
+# barra do triângulo e dobra por cima; no 3 entra sob a chapa; no 4 e no 5 entra na moldura, por um passante de metal
+ENGATE = {2: (11.0, 22.5), 3: (15.0, 37.0), 4: (21.0, 21.0), 5: (27.5, 22.0)}
+
+
 def arreio(n, ctx, t, cantos, zc):
     meia, mat, esp = {1: (19, "couro_gasto", 4.6), 2: (14, "couro_marrom", 3.4), 3: (12, "couro_escuro", 3.3), 4: (14, "aco_escurecido", 4.0),
                       5: (14, "esmalte", 3.6), 6: (8, "osso_negro", 9.0)}[n]
     m = ctx.mat(mat)
     pf = [(-meia, .3, .5), (-meia, esp * .72, 1), (-meia + 1.6, esp, .9), (meia - 1.6, esp, .9), (meia, esp * .72, 1), (meia, .3, .5)]
-    pecas = []
+    pecas, fins = [], []
 
     def faixa(nome, c):
         L = float(c.a[-1, 0])
@@ -349,6 +354,10 @@ def arreio(n, ctx, t, cantos, zc):
                 y = s * (meia - 1.8)
                 pecas.append(V.tira(f"{nome}_fr{s}", c, x, [(y - 3, .3, .6), (y - 2, esp + 2.2, 1), (y + 2, esp + 2.2, 1), (y + 3, .3, .6)],
                                     ctx.mat("ouro" if n == 4 else "prata"), base=False))
+            if len(nome) > 10:                             # passante de metal que prende a tira à moldura (só nas da frente)
+                q, w = L - (35 if n == 4 else 27), meia + 2.2
+                pecas.append(V.tira(nome + "_pas", c, [q, q + 9], [(-w, .3, 1), (-w, esp + 3.0, 1), (-w + 1.8, esp + 4.6, .8), (w - 1.8, esp + 4.6, .8), (w, esp + 3.0, 1), (w, .3, 1)],
+                                    ctx.mat("ouro" if n == 4 else "prata"), base=False))
             if n == 5:
                 pecas.append(V.tira(nome + "_luz", c, x, [(-2.6, esp - 1, 0), (-2.2, esp + .9, 0), (2.2, esp + .9, 0), (2.6, esp - 1, 0)], ctx.mat("runa"), base=False))
         elif n == 6:                                       # tendão de osso: nós de vértebra ao longo do fio
@@ -358,7 +367,7 @@ def arreio(n, ctx, t, cantos, zc):
             pts, nn = c.mundo(i, j, np.full(len(x), 3.2)), c.normal(i, j)
             pecas.append(C.solido(nome, [C.varrer(pts, np.stack([r * 1.5, r], 1), C.OSSO_CHATO, ref=nn.mean(0), ponta=False)], m, 30))
         else:
-            pecas.append(V.tira(nome, c, np.linspace(0, L, max(7, int(L / 14))), pf, m, base=False))
+            pecas.append(V.tira(nome, c, np.linspace(0, L, max(7, int(L / (14 if n != 2 else 19)))), pf, m, base=False))
             if n == 1:                                     # fivela de bronze: aro e fuso
                 b_ = c.recorte(18, 62, -30, 30, .8) if L > 70 else None
                 if b_ is not None and meia <= 28:
@@ -367,12 +376,18 @@ def arreio(n, ctx, t, cantos, zc):
                     d = np.minimum(d, np.maximum(np.abs(b) - 2.6, np.abs(a) - 14))
                     pecas.append(C.folha(nome + "_fiv", b_, d, esp - .5, esp + 4.8, ctx.mat("bronze"), 260, boleado=2.0, dentro_ate=2))
             else:
-                pecas.append(C.rebites(nome + "_reb", c, [(10, -5), (10, 5), (L - 12, 0)], esp, ctx.mat("rebite" if n == 2 else "latao"), 7))
+                pecas.append(C.rebites(nome + "_reb", c, [(10, -5), (10, 5)], esp, ctx.mat("rebite" if n == 2 else "latao"), 7))
         return c
     for lado, (_, _, sg) in ARM.LADOS.items():
         p = cantos[lado]["frente"]
         dx, zf = {1: (.024, zc + .018), 2: (.030, zc + .030), 3: (.022, zc + .040), 4: (.034, zc + .026), 5: (.026, zc + .034), 6: (.030, zc + .034)}[n]
         fim = (sg * dx, -.2, zf)
+        if n in ENGATE:
+            pe = ctx.cache["peito"]
+            i, j = pe.ij([sg * ENGATE[n][0]], [ENGATE[n][1]])
+            fim = tuple(float(q) for q in pe.mundo(i, j, np.zeros(1))[0])
+            fins.append(Vector(fim))
+            zf = fim[2]
         m1 = (p[0] * .55 + fim[0] * .45, p[1] * .4 - .2 * .6, p[2] * .45 + zf * .55)
         faixa(f"arreio_{lado}", ARM._carta_faixa(t, [p, m1, fim], meia=max(14, meia + 2)))
     e, d = cantos["Left"]["tras"], cantos["Right"]["tras"]
@@ -384,6 +399,8 @@ def arreio(n, ctx, t, cantos, zc):
     for o in pecas:                                        # só a aresta da correia gasta, e pouco
         V.atributo(o, "quina", V.ler(o, "quina") * .55)
     pontas = [(P + ld + "Shoulder", Vector(q)) for ld in ARM.LADOS for q in cantos[ld].values()]
+
+    pontas += [(P + "Spine2", q) for q in fins]            # a ponta da frente anda com a peça do peito, que é do Spine2
 
     def ancora(co):
         return [(nn, float(liso(.070, .015, (co - q).length))) for nn, q in pontas if (co - q).length < .070]
@@ -454,6 +471,13 @@ def peca_do_peito(n, ctx, c):
             d = np.minimum(d, np.hypot(a - p[0] - t * u[0], b - p[1] - t * u[1]) - 6.2)
         o.append(C.folha("castical", c, d, 3.5, 11.5 + .5 * V.ruido(a.shape, 7, 3), ctx.mat("ferro"), 420, boleado=1.6, dentro_ate=4))
         o.append(C.rebites("cast_reb", c, [(-45, -38), (45, -38), (0, 46)], 11.5, ctx.mat("rebite"), 10))
+        lc = []                                            # a tira do arreio passa sob a barra, dobra por cima e volta para o rebite
+        for s in (-1, 1):
+            q = [(20, 3.4), (14, 6.4), (8.2, 12.6), (0, 14.2), (-7.6, 12.4), (-8.6, 3.0)]
+            lc.append(C.varrer(np.array([C.no_carta(c, s * (12.6 + .85 * u), 22.5 + .52 * u, h)[0] for u, h in q]), np.array([[10.5, 1.3]] * 6),
+                               [(1, 1), (-1, 1), (-1, -1), (1, -1)], ref=C.no_carta(c, 0, 20, 0)[1], ponta=False))
+        o.append(C.solido("lacos", lc, ctx.mat("couro_marrom"), 40))
+        o.append(C.rebites("lacos_reb", c, [(s * (12.6 + .85 * 15.5), 22.5 + .52 * 15.5) for s in (-1, 1)], 7.0, ctx.mat("rebite"), 8, lados=6))
         ve, pv = [], []
         for x, y, h in ((-24, 6, 15), (0, 46, 20), (24, 6, 15)):
             p, nn = C.no_carta(c, x, y, 11)
@@ -488,6 +512,8 @@ def pena_bico(ctx, nome, c, a, b, W, HH, h0, alto):
     o = [C.folha(nome, c, smax(d, -np.minimum(furo, fenda), .4), h0, top, ctx.mat("aco"), 620, boleado=.7, dentro_ate=9)]
     gola = np.maximum(d - 1.5, np.abs(b - HH * .40) - HH * .065)
     o.append(C.folha(nome + "_gola", c, gola, h0, top + 2.6, ctx.mat("latao"), 220, boleado=1.4, dentro_ate=4))
+    if nome == "bico_peito":                               # os 2 rebites que prendem as tiras do arreio sob a chapa
+        o.append(C.rebites(nome + "_reb", c, [(-15, HH * .40), (15, HH * .40)], top + 2.6, ctx.mat("latao"), 7, lados=6))
     o.append(C.folha(nome + "_furo", c, np.abs(furo - 1.2) - 1.5, top - 1, top + 1.5, ctx.mat("latao"), 160, boleado=.8, dentro_ate=2))
     return o
 
