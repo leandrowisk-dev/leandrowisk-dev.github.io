@@ -258,7 +258,7 @@ A letra da runa e a folha do arabesco são para perto.
 |---|---|---|---|---|---|---|
 | 4 500 | 14 000 | 3 500 | 3 500 | 4 500 | **30 000** | 14 000 |
 
-Orçamento, não medida. Medido hoje, o personagem com kit completo vai de 101 741 (nível 1) a 106 268 (nível 4). O limite com
+Orçamento, não medida. Medido hoje, o personagem com kit completo vai de 103 034 (nível 1) a 107 506 (nível 4). O limite com
 kit é 110 000 (`limite_triangulos_com_kit`, no `design.json`); sem kit, continua 100 000.
 
 ## 8. Conferência

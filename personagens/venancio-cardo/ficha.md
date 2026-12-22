@@ -60,7 +60,7 @@ corpo e as animações são sempre os mesmos, e os níveis se misturam.
 Como trocar as peças em Godot, Unity e web: [kits/LEIA.md](kits/LEIA.md).
 
 ## Modelo 3D e animações
-- **Números:** 1,72 m, 95 176 triângulos (até ~106 mil com kit), 91 ossos (52 Mixamo e 39 extras
+- **Números:** 1,72 m, 95 176 triângulos (até ~107,5 mil com kit), 91 ossos (52 Mixamo e 39 extras
   para pano, livro, sino e terço).
 - **Animações (10):** parado, andar, correr, ataque, conjurar, invocar, dano, morte e virar
   para os dois lados. Prévias em [animacoes/](animacoes/), detalhes em [animacao.md](animacao.md).
