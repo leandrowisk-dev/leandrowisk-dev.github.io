@@ -1,68 +1,117 @@
 # Venâncio Cardo: modelo 3D
 
 Humano realista riggado: corpo MakeHuman com esqueleto Mixamo de 52 ossos em
-T-pose, roupas feitas com casca/vestir e props rígidos pesados 100% no osso de
-cada um. Para gerar, rode `python3 personagens/venancio-cardo/modelo.py`
-(≈45 s, Cycles CPU).
+T-pose, roupas em casca/vestir, **pano simulado** (saia, escapulário, mozeta,
+capuz, cauda, manga esquerda) lido de `pano/*.npz` e props rígidos 100% no osso.
 
-Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Mixamo, Unity),
-`tpose.png`, `preview.png`, `silhueta.png` e `rig_teste.png`.
+- Gerar: `python3 personagens/venancio-cardo/modelo.py` (≈1 min 45 s, Cycles CPU,
+  com o Animador e as exportações).
+- Ressimular o pano (offline, só quando corpo, túnica ou o código do pano mudar):
+  `python3 personagens/venancio-cardo/simular_pano.py` (≈4 min 10 s) ou só
+  algumas peças: `... simular_pano.py capuz cauda` (as outras são lidas do `.npz`).
 
-Versão atual: **rodada de otimização para padrão de jogo**, render **#12**
-(`.iteracoes/012.png`, 2026-12-21), com a **pega do cajado ajustada no render #13**
-(`.iteracoes/013.png`; ver "Pega do cajado"). Ela vem antes das texturas: a partir daqui, a
-topologia e as malhas são definitivas para o Artista de materiais e o Animador. O
-render anterior de referência é o #11 (85 494 triângulos, 33 malhas).
+Arquivos: `venancio-cardo.glb` (web, Godot), `venancio-cardo.fbx` (Unity, com os
+ossos `sec_`), **`venancio-cardo_mixamo.fbx` (o arquivo certo para o Mixamo: só os
+52 ossos)**, `tpose.png`, `preview.png`, `silhueta.png`, `rig_teste.png`.
+
+Versão atual: **integração do pano simulado + design v2** (escapulário no lugar da
+estola, manga direita curta com faixa, nó do cinto a −40°, capuz com aba e cauda).
 
 ## Inspeção (`python3 estudio/inspecionar_glb.py personagens/venancio-cardo`)
-| Item | #11 (antes) | **#12 (agora)** |
+| Item | antes (#12/#13) | **agora (pano integrado)** |
 |---|---|---|
 | problemas | `[]` | **`[]`** |
 | altura do corpo (T-pose) | 1,72 m | **1,72 m** (alvo 1,72 m) |
-| caixa total (com cajado e almas, T-pose) | 1,72 × 2,02 m | 1,718 × 2,015 m (largura × prof.) |
-| triângulos | 85 494 | **64 142** (−21 352, −25%; guia: 40–70 mil) |
-| malhas | 33 | **5** (guia: ≤ 10) |
-| ossos | 52 | 52 (os 22 essenciais Mixamo presentes) |
-| influências por vértice | máx. 4 | máx. 4, somas normalizadas em 1,000 (conferido no `.glb`) |
+| triângulos | 64 142 | **64 400** (meta do Diretor ≤ 70 000 com 2 500 reservados ao Props: 66 900) |
+| malhas | 5 | 5 (`corpo`, `roupa`, `cajado`, `acessorios`, `almas`) |
+| ossos no `.glb` | 52 + 37 `sec_` | 89 (52 Mixamo + 37 `sec_`); `_mixamo.fbx` com 52 |
+| influências por vértice | máx. 4 | máx. 4 |
 | vértices sem peso | 0 | 0 |
-| `.glb` / `.fbx` | 3,2 MB / 4,2 MB | **2,6 MB / 2,3 MB** |
-| materiais | — | 19: as 10 cores da paleta e 9 variantes `<cor>__<superficie>` do design, nenhuma cor nova |
+| `.glb` | — | 12,4 MB (com as texturas) |
 
-Na pose de apresentação, o topo do crânio do abade fica em 2,01 m.
+## Pano simulado
+Técnicas da referência (Templário do zero), aplicadas onde fazem sentido no
+necromante (nada de cota de malha ou peças do templário, só o método):
 
-## Malhas (rodada de otimização)
-As peças que deformam com o mesmo esqueleto ficam numa malha só, com **um
-material por face**. Os nomes de material são os da paleta e das variantes do
-`design.json`.
+- **Cadeia de dentro para fora** (`simular_pano.py`): monta corpo, túnica justa
+  (4,5 mm), manga direita e meias exatamente como o `modelo.py` (`simular_pano.base`,
+  a mesma função) e simula saia → escapulário → mozeta → capuz (casca procedural)
+  → cauda → manga esquerda. Cada peça colide com o corpo e com as camadas de baixo.
+- **Assentamento**: tubo/faixa paramétrico denso, pinos só onde o pano se prende,
+  freio de ar no último terço (o pano para de balançar, a forma fica), depois
+  reamostragem numa malha leve com linhas exatas nas bordas.
+- **Pano fino**: Solidify de 2,5–3,5 mm em todas as peças (nada de 14–20 mm), avesso
+  com material próprio (`habito__avesso`, `cinza_mortalha__avesso`, forro `tinta_preta`
+  no capuz) e parede só na beirada.
+- **Debrum** (beirada virada) nas barras e aberturas (barra da saia, da mozeta, boca
+  da manga esquerda, abertura do rosto, contorno do escapulário): relevo
+  `4,5 mm·exp(−(d/5 mm)²)` pela normal da folha de fora e **sulco de pesponto** de
+  −1 mm a ~1,6 cm da borda, com linhas de malha a 4, 9 e 16 mm da borda. Os cortes
+  ficam crus. No capuz o relevo é ×1,25: é o **rolo da aba**.
+- **Costura do meio das costas**: vinco de 2 mm na saia e no painel de trás do
+  escapulário.
+- **Sombreamento**: liso com quinas marcadas acima de 45° (`set_sharp_from_angle`),
+  Laplaciano leve só nas faces de dentro antes da espessura; sem subdivisão nem
+  ruído.
+- **UV em metros**: UV0 = `pano_m` (metros ao longo da linha e da coluna). Atributos
+  de vértice para o Materiais e o Animador: `pano_st` (s, t), `pano_m`, `pano_perim`,
+  `pano_borda` (distância à beirada com debrum), `pano_barra` (saia: distância à
+  barra) e, por face, `pano_folha` (0 fora, 1 avesso, 2 parede).
+- **Hash**: `pano/receita.json` guarda os parâmetros, as medidas e o hash de
+  (corpo, túnica, manga direita, meias, `simular_pano.py`, `estudio/pano.py`). O
+  `modelo.py` só lê os `.npz`; se o hash não bate, ele avisa para ressimular.
+- Biblioteca reutilizável: `estudio/pano.py` (tubo paramétrico, cortes,
+  reamostragem, projeção para fora, embolo, penetração, perna fora, espessura com
+  avesso e debrum, gravação/leitura `.npz`).
 
-| Malha | Triângulos | Materiais (slots) | Peças do design dentro dela | Como deforma |
-|---|---|---|---|---|
-| `corpo` | 15 830 | `pele`, `olhos`, `necrose`, `tinta_preta__pele`, `cinza_mortalha__pelo`, `espectral` | corpo (14 300, com os olhos e as zonas de material da mão), barba (286), veias_antebraco (932), veias_mao (312) | pesos do MakeHuman; barba e veias com os pesos do corpo (`vestir`) |
-| `roupa` | 34 592 | `habito`, `cinza_mortalha`, `cinza_mortalha__la`, `tinta_preta`, `osso`, `cinza_mortalha__corda` | habito_saia (6 144), capuz + forro (4 830), habito_tronco (4 154), cinto_corda (4 108), pes_panos (4 044), mozeta (3 832), estola_ossos (2 144), meias (1 960), estola_ossos_pontas (1 096), manga_esquerda (756), manga_direita (616), estola (500), estola_pontas (408) | casca/`vestir` sobre o corpo; saia com `pesos_saia`; cinto e pontas da estola com os pesos da saia; ossos da estola com os pesos da estola |
-| `cajado` | 5 130 | `tinta_preta__madeira`, `ferro`, `osso`, `espectral`, `tinta_preta__couro` | cajado_haste (haste, ponteira, amarras, crânio do abade e órbitas: 4 266), campainha (864) | rígido: 100% `RightHand` |
-| `acessorios` | 7 148 | `tinta_preta__couro`, `osso__pergaminho`, `ferro`, `espectral`, `vermelho_rubrica`, `tinta_preta__chifre`, `osso__pena`, `osso`, `cinza_mortalha__corda` | livro_capa (livro inteiro: 2 334), rosario (2 088), cranio_cinto (1 078), corrente (856, 11 elos), tinteiro_chifre (com luz e pena: 792) | rígido: livro, corrente, tinteiro e crânio 100% `Hips`; rosário 100% `LeftHand` |
-| `almas` | 1 442 | `espectral` | alma_chamada (`LeftHand`), alma_ombro (`Spine2`), alma_cranio (`Head`), alma_chao e alma_baixa (`Hips`), 250–298 cada | rígido: 100% no osso de cada alma |
+Arquivos versionados em `pano/` (351 kB): `habito_saia.npz` 114 kB,
+`mozeta.npz` 95 kB, `escapulario.npz` 64 kB, `capuz.npz` 40 kB,
+`manga_esquerda.npz` 27 kB, `cauda.npz` 11 kB, `receita.json`,
+`ancoras_props.json` (escrito pelo `modelo.py`), `medidas_animacao.json`
+(perna fora em walk/run, escrito pelo `modelo.py`).
 
-**Por que esses grupos:**
-- **`corpo` separado** por causa das shape keys futuras (expressões, piscar). A
-  barba e as veias vão junto porque estão coladas na pele e precisam acompanhar
-  as mesmas shape keys.
-- **`roupa`**: todo o tecido, a corda e os ossos costurados na estola, porque
-  deformam junto com o corpo. Fica uma malha só, com 6 materiais.
-- **`cajado`**: é a "arma". Fica numa malha própria para a engine poder trocá-lo,
-  escondê-lo ou largá-lo no chão (prop de cena) sem mexer no resto.
-- **`acessorios`**: os rígidos do cinto e o rosário, todos sem física própria
-  por enquanto.
-- **`almas`**: são todas emissivas, com 1 material e 1 draw call. A engine pode
-  desligá-las como efeito (LOD, menu de opções).
+### Medidas (receita.json, T-pose)
+| Peça | embolo (dot<0 / dot<0,5) | penetração folha de fora: pior mm (nº dentro) | avesso: pior mm (nº) | mov. último quadro | tris | sim |
+|---|---|---|---|---|---|---|
+| habito_saia | 0,13% / 3,9% | corpo +12,1 (0), túnica +8,2 (0), meias +10,0 (0) | túnica +4,8 (0), meias +6,8 (0) | 3,5 mm | 6 168 | 107 s |
+| escapulário | 0% / 0% | corpo +10,5, túnica +8,9, saia +9,0, corda +9,0 (0) | túnica +5,9, saia +4,9 (0) | 0,13 mm | 4 012 | 22 s |
+| mozeta | 0% / 0,6% | corpo +19,2, túnica +12,3, escapulário +0,4 (0) | túnica +9,9, escapulário +4,6 (0) | 0,33 mm | 5 556 | 102 s |
+| capuz | 0,66% / 1,1% | corpo +7,7, mozeta +4,9 (0) | corpo −9,9 (2), mozeta +0,3 (0) | — (casca) | 4 616 | 0,2 s |
+| cauda | n/a (tubo) | corpo +32, mozeta +3,3, capuz +1,4 (0; raiz afundada de propósito) | — | — (procedural) | 876 | 0,1 s |
+| manga_esquerda | 0% / 0% | corpo +16,1, túnica +13,4 (0) | túnica +10,4 (0) | 0,24 mm | 1 636 | 17 s |
 
-**Como achar uma peça dentro da malha** (para o Animador pesar os `sec_*` e para
-o Artista de materiais):
-- cada malha tem o atributo de vértice **`peca`** (INT, domínio POINT);
-- o mapa id → nome da peça está em `ob["pecas"]` (JSON);
-- nenhum vértice é fundido entre peças, então os elos da corrente, o livro e
-  os elos, o sino e o badalo da campainha continuam ilhas separadas (use
-  *loose parts* para separar os elos).
+Formas medidas: saia com barra de **0,687 m** de largura, cós 0,31 m, barra
+z 0,045 (frente) / 0,028 (costas); escapulário com barra z 0,439 (frente) / 0,221
+(costas), 0 vértices dentro da túnica; mozeta 0,611 m de largura, ponta da frente
+z 1,269, costas 1,211, 2 cortes só atrás; capuz com ápice z 1,782 e aba até
+y −0,247; cauda de 0,44 m, da ponta da ogiva (0; 0,112; 1,724) até z 1,296;
+manga esquerda até z 1,049 (28 cm abaixo do antebraço, z 1,38).
+
+### Perna fora da saia (tolerância zero) — `pano/medidas_animacao.json`
+Teste por raio do eixo do quadril para fora, nos pontos das meias a ≤ 4 cm da folha
+de fora da saia; abaixo da barra + 3 cm não conta.
+| Pose | resultado |
+|---|---|
+| T-pose | **0 pontos** |
+| walk-loop (37 quadros) | **perna fora em todos os quadros**: pior quadro 24 com 73 pontos (até 39 mm), sobretudo atrás à direita (−120°/−150°, z 0,1–0,4: canela de trás) |
+| run-loop (21 quadros) | **perna fora em todos os quadros**: pior quadro 6 com 179 pontos, coxa da frente (+30°, z 0,5–0,8) e canela de trás |
+
+Isso acontece na faixa que os `sec_barra` do Animador controlam (abaixo de 0,80 m
+a saia segue as molas, não a perna). As cápsulas de colisão das molas
+(coxa 0,10 m, canela 0,078 m) foram medidas na saia antiga, afastada 2,8 cm; a
+saia nova fica a 2–4 cm das pernas e é mais fina. Ver "Pendências".
+
+## Malhas
+| Malha | Triângulos | Peças do design dentro dela | Como deforma |
+|---|---|---|---|
+| `corpo` | 15 548 | corpo, olhos, barba, veias, zonas de necrose e tinta | pesos MakeHuman; barba e veias com `vestir` |
+| `roupa` | 35 680 | habito_saia 5 938, mozeta 5 556, habito_tronco 3 802, capuz (com a cauda) 3 284, cinto_corda 3 096, escapulario_costas 2 088, meias 1 902, escapulario_frente 1 840, capuz_forro 1 830, manga_esquerda 1 636, pes_panos + manga_direita + faixa_braco 4 708 | casca/`vestir`; saia com `pesos_saia`; ver "Peças" |
+| `cajado` | 5 130 | cajado_haste, campainha | 100% `RightHand` |
+| `acessorios` | 7 148 | livro, corrente, tinteiro, crânio do cinto, rosário | 100% no osso |
+| `almas` | 894 | alma_chamada, alma_chao, alma_ombro (as 3 do design v2) | 100% no osso |
+
+Cada malha tem o atributo de vértice **`peca`** (INT, POINT) e o mapa
+id → nome em `ob["pecas"]` (JSON). Só existem no Blender durante o `modelo.py`.
 
 ```python
 import json
@@ -72,53 +121,33 @@ at = ob.data.attributes["peca"].data
 saia = [v.index for v in ob.data.vertices if at[v.index].value == ids["habito_saia"]]
 ```
 
-O atributo e a propriedade existem só no Blender, durante o `modelo.py`. Não vão
-para o `.glb` nem para o `.fbx`. Por isso o `animacao.py`, chamado pelo
-`modelo.py` antes da exportação, consegue usá-los.
-
-**UV (para o Artista de materiais):**
-- `corpo`: o UV do MakeHuman. A barba usa o mesmo UV, e as veias ficam com UV
-  (0, 0), porque são emissivas e sem textura.
-- `roupa`: as cascas (habito_tronco, meias, mozeta) trazem o UV do MakeHuman. A
-  saia, o capuz, as mangas, a estola, os ossos, os panos dos pés e o cinto ficam
-  com UV (0, 0). A roupa inteira vai receber o `uv_mundo` em metros.
-- `cajado`, `acessorios` e `almas`: o UV em metros do `props.py`, agora
-  **reempacotado por malha** (sem ilhas sobrepostas dentro de 0–1) e com **a
-  mesma densidade nas três**: **604 px/m numa textura de 1024 px** (0,590
-  unidade de UV por metro). Antes era 1 062 px/m, mas cada prop ocupava um
-  quadrado 0–1 próprio, e juntos eles se sobreporiam. Os `.glb` avulsos de
-  `props/` mantêm o UV original.
+**UV:** o pano simulado tem UV0 em metros (`pano_m`), restaurado depois do
+`materiais.py` (o `uv_mundo` dele não serve para pano caído). O resto da roupa
+segue o `uv_mundo` do Materiais. Props: UV reempacotado, 600 px/m em 1024 px.
 
 ## Peças
-| Peça (design) | Malha | Técnica | Osso(s) |
+| Peça (design) | Objeto | Técnica | Osso(s) |
 |---|---|---|---|
-| corpo | `corpo` | criar_humano | todos (pesos MakeHuman) |
-| olhos | `corpo` (material `olhos`) | criar_humano | Head |
-| barba | `corpo` (`cinza_mortalha__pelo`) | casca 2 mm, sem ocultar | Head |
-| mao_direita_necrose | `corpo` (material `necrose`) | **zona de material** na pele (antes, casca de 1 mm) | RightForeArm, RightHand, dedos |
-| mao_direita_pontas | `corpo` (`tinta_preta__pele`) | zona de material (falanges 3 da direita) | dedos da direita |
-| mao_esquerda_manchas | `corpo` (`tinta_preta__pele`) | zona de material (falanges 3 de polegar, indicador e médio) | dedos da esquerda |
-| veias_antebraco / veias_mao | `corpo` (`espectral`) | tubos projetados na pele; **vestir** (antes, prender) | RightForeArm, RightHand |
-| meias | `roupa` | casca 5 mm, ocultar | coxas e canelas |
-| pes_panos | `roupa` | "bota de pano" (Decimate 0,45) + 12 tiras enroladas; vestir | Foot, ToeBase, Leg |
-| habito_tronco | `roupa` | casca 15 mm alisada | tronco, clavículas, braços |
-| manga_esquerda / manga_direita | `roupa` | vestir (cone + farrapos) | LeftForeArm / RightArm |
-| habito_saia | `roupa` | vestir + `pesos_saia` (96 colunas × 16 anéis, 16 dentes, 3 rasgos) | Hips, UpLegs, Legs |
-| capuz + capuz_forro | `roupa` (`habito` por fora, `tinta_preta` por dentro) | vestir; **uma casca de 20 mm** com o forro na face de dentro | Head, Neck, Spine2, clavículas |
-| mozeta | `roupa` (`cinza_mortalha__la`) | casca afastada em sino (Decimate 0,5) + 15 pontas; vestir; Arm ≤ 20% | Spine2, clavículas, braços |
-| estola / estola_pontas | `roupa` (`tinta_preta`) | vestir (pontas com os pesos da saia) | tronco / Hips, pernas |
-| estola_ossos / estola_ossos_pontas | `roupa` (`osso`) | vestir com os pesos da estola / das pontas | idem |
-| cinto_corda | `roupa` (`cinza_mortalha__corda`) | vestir com os pesos da saia | anel 100% Hips; pontas seguem a coxa |
-| cajado_haste, cajado_ponteira, cajado_amarras, cranio_abade, cranio_abade_orbitas | `cajado` | props.py; 100% no osso | RightHand |
-| campainha | `cajado` | props.py; 100% no osso (ilhas separadas para a cadeia `sec_`) | RightHand |
-| livro_capa, livro_miolo, livro_cantoneiras, livro_runa, livro_luz_folhas, livro_fita | `acessorios` | props.py; 100% no osso | Hips |
-| corrente | `acessorios` (11 elos + elo partido, ilhas separadas) | props.py; 100% no osso | Hips |
-| tinteiro_chifre, tinteiro_luz, pena | `acessorios` | props.py; 100% no osso | Hips |
-| cranio_cinto | `acessorios` | props.py; 100% no osso | Hips |
-| rosario | `acessorios` | props.py; 100% no osso | LeftHand |
-| alma_chamada, alma_ombro, alma_cranio, alma_chao, alma_baixa | `almas` | props.py; 100% no osso | LeftHand, Spine2, Head, Hips, Hips |
+| corpo, olhos | `corpo` | criar_humano (+ `simular_pano.ajustar_olhos`) | todos / Head |
+| barba | `corpo` | casca 2 mm | Head |
+| mao_direita_necrose, mao_direita_pontas, mao_esquerda_manchas | `corpo` | zonas de material | braço/dedos |
+| veias_antebraco / veias_mao | `corpo` | tubos na pele; vestir | RightForeArm, RightHand |
+| meias | `roupa` | casca 3,5 mm (base comum) | coxas, canelas |
+| pes_panos | `roupa` | bota de pano + tiras; vestir | Foot, ToeBase, Leg |
+| habito_tronco | `roupa` | casca 4,5 mm sem o braço direito, 2 alisamentos; antebraço esquerdo com folga até ~7 mm no punho | tronco, braço esquerdo |
+| manga_direita | `roupa` | casca 5,5 mm até 4 cm acima do cotovelo, borda crua ±6 mm, 1 anel sobre a túnica | RightArm |
+| faixa_braco | `roupa` (`cinza_mortalha`) | 2 cascas de 8,5 mm (6→4,2 e 3,7→2 cm acima do cotovelo) + nó e 2 pontas de ~5 cm (vestir) | RightArm, RightForeArm |
+| habito_saia | `roupa` (`habito` / `habito__avesso`) | **simulada** (godê, 4 cortes reais atrás das pernas, debrum, vinco das costas); vestir + `pesos_saia` | Hips, UpLegs, Legs (+ `sec_barra`) |
+| escapulario_frente / escapulario_costas | `roupa` (`tinta_preta`) | **simulado** numa faixa só, separado no ombro; acima da corda/cintura pesos do corpo, abaixo os da saia | Spine*, Hips, pernas (+ `sec_barra` abaixo de 0,80) |
+| escapulario_coluna / escapulario_franja | — | **só âncoras** para o Props (`pano/ancoras_props.json` e `ctx["ancoras_escapulario"]`): 14 vértebras + sacro no meio do painel de trás, 5 falanges na barra da frente a cada 5,5 cm | — |
+| cinto_corda | `roupa` | anel torcido por cima do escapulário na frente e por baixo dele nas costas; nó a −40°; ponta longa até z 0,62 com nó, curta (~22 cm) para −60°; vestir com os pesos da saia | Hips, pernas |
+| mozeta | `roupa` (`cinza_mortalha__la` / `__avesso`) | **simulada**; vestir; Arm ≤ 30%; pesos suavizados | Spine2, Neck, clavículas (+ `sec_capa`) |
+| capuz | `roupa` (`cinza_mortalha__la`) | **casca procedural** sobre a mozeta assentada (gota deitada com bico atrás, aba de 6 cm, abertura em superelipse, rolo da aba) + cauda (tubo achatado procedural); vestir; Arm→Shoulder | Head, Neck, Spine2 (+ `sec_capuz`) |
+| capuz_forro | `roupa` (`tinta_preta`) | folha de dentro do capuz | idem |
+| manga_esquerda | `roupa` (`habito` / `habito__avesso`) | **simulada** (pendente, 2 cortes); vestir; LeftHand→LeftForeArm | LeftArm, LeftForeArm |
+| props (cajado, livro, corrente, tinteiro, crânio, rosário, almas) | `cajado`, `acessorios`, `almas` | props.py; 100% no osso | RightHand, Hips, LeftHand, Spine2 |
 
-## Otimização: o que mudou (render #11 → #12)
+## Histórico: otimização (render #11 → #12)
 Medido peça por peça antes de cortar (`modelo.py` imprime as duas contagens).
 
 | Peça | #11 | #12 | O que foi feito |
@@ -334,107 +363,75 @@ Ajustes desta rodada:
    como andar, idle e chamado, a haste não toca o corpo.
 
 ## Simplificações
-- `habito_tronco` e `meias` são cascas sem espessura (sem Solidify). A bota de
-  `pes_panos` também é uma superfície sem espessura. Só as tiras por cima dela
-  têm espessura real (5,5 mm). O material não usa backface culling, então não
-  aparecem buracos.
-- A necrose e as manchas de tinta das mãos são **zonas de material** da pele, não
-  cascas. O limite entre a pele e a necrose segue as arestas do MakeHuman (perto
-  do cotovelo). Uma transição suave fica para a textura.
-- As veias acesas são tubos sobre a pele, pesados como a pele. No punho muito
-  torcido elas acompanham a pele, sem ficar rígidas.
-- `cinto_corda` usa **vestir com os pesos da saia**, não `prender` em Hips. O anel
-  na cintura sai 100% Hips, igual ao prender, mas as pontas penduradas seguem a
-  coxa e não atravessam a saia no passo.
-- Pele, capuz, hábito do peito, meias, cinto e ossos da estola perderam as faces
-  que nenhuma câmera vê em 5 poses de teste. Uma pose muito fora delas (por
-  exemplo, o capuz arrancado ou a cabeça virada mais de 35° com a câmera rente
-  ao chão) pode mostrar o vazio onde estava a nuca.
-- O cordão do crânio pequeno está na peça `cranio_cinto`
-  (`cinza_mortalha__corda`). O aro e a tira do tinteiro estão em
-  `tinteiro_chifre`.
-- Não há arame no crânio do abade (opcional no design). A mandíbula está na mesma
-  peça do crânio, 8 mm abaixo (boca entreaberta).
-- A mozeta não tem rasgos verticais separados: 3 das 15 pontas são longas e finas.
-- O capuz tem pesos suavizados. Com giros de cabeça muito grandes (>30°), a borda
-  pode encostar na mozeta.
-- O livro é rígido em Hips. Com a coxa esquerda muito levantada (75° no
-  rig_teste), a saia passa por trás dele. Isso fica para a cadeia
-  `sec_corrente_*` → `sec_livro` do Animador.
+- **Capuz e cauda não são simulados.** O capuz é uma casca procedural (alcance da
+  cabeça + volume + ogiva baixa + bico atrás + aba) assentada sobre a mozeta
+  simulada; a cauda é um tubo achatado que segue a regra do assentamento (só cai,
+  nunca entra): reta no ar a partir da ponta da ogiva e deitada sobre a mozeta.
+  Um pano preso por um ponto só dava uma tábua no ar.
+- **O escapulário é preso** acima da corda (frente) e acima de z 1,10 (costas): no
+  alto ele segue o envelope do corpo + 1,6 cm e só abaixo disso cai solto sobre a
+  saia. Simulado inteiro, as beiradas viravam asas na cintura.
+- A saia é simulada **sem cortes** e os 4 cortes abrem só na malha final (fendas de
+  até 2×0,22% do perímetro na barra), para as abas não caírem para dentro.
+- O avesso usa por enquanto a mesma textura do direito (`MAT.TEXTURAS.setdefault`
+  em memória no `modelo.py`; `materiais.py` não mudou).
+- Túnica, meias e manga direita continuam cascas sem espessura (justas).
+- A mozeta tem uma prega vertical no meio da frente (sobra de pano da gola);
+  lê como a carcela de uma mozeta e foi mantida.
+- O `animacao.py` não mudou. No `modelo.py`, em memória, `ANIM._vertices_da_peca`
+  aceita os nomes antigos: `estola_pontas` → `escapulario_frente`,
+  `estola_ossos_pontas` → `escapulario_costas` (abaixo de 0,80 m seguem os
+  `sec_barra`). Os 37 `sec_` continuam; os 41 do design v2 ficam com o Animador.
+- O `props.py` ainda cria `alma_cranio` e `alma_baixa`; o `modelo.py` apaga as duas
+  (fora do design v2) até o Props atualizar a lista.
+- Faces que nenhuma câmera vê em 5 poses foram apagadas (pele sob a roupa, forro,
+  escapulário sob a mozeta, avesso da saia acima de 0,82 m etc.).
 
-## Pendências futuras (abaixo do guia `personagem-realista.md`)
-- **LODs:** não há `_LOD1`/`_LOD2`. A sugestão é um Decimate (collapse) em cópias
-  da `roupa`, dos props e das almas, com o rosto e as mãos protegidos, exportadas
-  no FBX com os sufixos. No `.glb`, o Godot 4 gera os LODs sozinho na
-  importação.
-- **Córnea e tearline:** os olhos são emissivos (16) e não têm calota de córnea
-  brilhante separada nem tearline. Isso é coerente com a luz espectral, mas fica
-  abaixo do checklist.
-- **Materiais:** são 19 (10 cores e 9 variantes de superfície do design), e o guia
-  pede ≤ 8 por personagem. As 5 malhas dão 27 pares malha × material (draw
-  calls). Para descer, seria preciso um atlas que unisse as variantes de mesma
-  cor (por exemplo, `tinta_preta`, `__couro`, `__madeira` e `__chifre` num
-  material só, com a textura diferenciando). Isso é decisão do Designer e do
-  Artista de materiais.
-- **Ossos secundários:** a barra, a mozeta, o capuz e a cadeia corrente → livro
-  (e a campainha, se o Diretor quiser) ficam com o Animador. As malhas já estão
-  prontas para isso (atributo `peca`, ilhas separadas).
-- **Dobras:** não há dobras de tensão na geometria. Elas ficam para o normal map
-  do Artista de materiais.
-- **`<slug>_mixamo.fbx`** só com os 52 ossos: vai ser necessário quando entrarem os
-  ossos `sec_`.
+## Pendências (para os setores)
+- **Animador (perna fora em walk/run):** em T-pose a perna fica 0 mm fora, mas em
+  `walk-loop` e `run-loop` todos os quadros têm pontos da meia fora da saia (pior:
+  walk q24, 73 pontos; run q6, 179 pontos; até 39 mm). É a faixa dos `sec_barra`
+  (z < 0,80). Sugestões: refazer as cápsulas para a saia nova (coxa ≥ 0,11 m,
+  canela ≥ 0,09 m), mais colunas (8 → 12), colisão entre colunas vizinhas e
+  menos atraso na mola de trás; os 41 ossos do design v2 (cauda 3, manga E 2,
+  escapulário costas 3, capa 2). Os pesos da cauda hoje: Head → Neck → Spine2 por t.
+  A medição roda sozinha no build (`pano/medidas_animacao.json`).
+- **Props:** vértebras/sacro e falanges do escapulário a partir de
+  `pano/ancoras_props.json` (ponto na face de fora + normal); reserva de ~2 500
+  triângulos. Revisar crânio do cinto (ponta curta da corda vai para −60°), tinteiro
+  e a corrente com o nó agora a −40°. Tirar `alma_cranio` e `alma_baixa`.
+- **Materiais:** texturas próprias de `habito__avesso` e `cinza_mortalha__avesso`;
+  usar `pano_borda` (debrum, pesponto), `pano_barra` (desgaste da barra) e o UV em
+  metros do pano.
+- **LODs, córnea/tearline e atlas de materiais**: como antes.
 
-## Dúvidas para o Diretor e o Designer
-As dúvidas da rodada 3 (posições do crânio do cinto, do tinteiro e do livro, e a
-técnica de `pes_panos`) foram resolvidas no `design.json` e no `props.py`. Ficam
-estas:
-1. **Pega do cajado: resolvida no render #13** (setor Props, ver "Pega do cajado").
-   A haste ficou ancorada em `RightHand`, recuou 5,7 mm da palma e fecha dentro da
-   tolerância com Ø 37 mm. A dúvida antiga do médio que movia a haste deixou de
-   valer. Fica uma questão para o Designer: o polegar encosta na madeira pela frente,
-   mas não chega a *deitar por cima* do indicador, porque a ponta para a ~18 mm dele.
-   Fechar mais em Z leva a ponta até o indicador, mas afunda o polegar na madeira.
-   Exemplo: Thumb1 [-20,0,-10] e Thumb2/3 Z −20 põem a ponta a −85°, mas com as
-   falanges 2 e 3 a −9 e −15 mm. Para passar por fora do indicador, o polegar
-   precisaria de uma combinação de eixos fora da margem de ±10°. Ela fica para o
-   Designer decidir; a pega atual lê bem nos closes.
-2. **Coordenada da pega no `design.json`:** o texto ainda cita (-0,458, -0,225, 1,156)
-   (#11). A pega do #13 fica em (-0,4444, -0,2397, 1,1558) na pose.
-3. **Variantes nas peças do Modelador:** apliquei as `cor` que o `design.json`
-   pede agora: barba `cinza_mortalha__pelo`, mozeta `cinza_mortalha__la`, cinto
-   `cinza_mortalha__corda`, pontas e manchas `tinta_preta__pele`. Até o #11
-   elas usavam a cor-base. A cor e o hex são os mesmos e só o nome muda. Se o
-   Diretor quiser os nomes antigos, basta trocar o `PR.mat(...)` por `m[...]`.
-4. **Densidade de UV dos props:** juntar os props pediu reempacotar o UV, e a
-   densidade caiu de 1 062 para 604 px/m (texturas de 1024 px), ainda acima dos
-   ~512 px/m do guia para 3ª pessoa. Se o Artista de materiais quiser 1 062 com
-   detalhe só tileable (sem bake único), dá para voltar a um quadrado por prop
-   com deslocamentos inteiros de UV (estilo UDIM).
+## Dúvidas para o Designer
+1. **Cauda**: o design dá 32 cm com a ponta em z ≈ 1,30. Saindo da ponta de trás da
+   ogiva (z 1,72), ela precisa de 44 cm para chegar lá. Mantive a ponta em 1,30.
+2. **Largura da barra da saia**: 0,687 m (o design pede ~0,72 m). Mais largura pede
+   mais pano no godê e deixa a barra mais longa atrás; deixei assim para não pisar.
+3. **Fendas da saia vs. perna fora**: com tolerância zero, os cortes laterais foram
+   para 112° e 248° (atrás das pernas). Em walk/run as fendas mostram a canela de vez
+   em quando (131 pontos em walk, 45 em run, somados nos quadros; contados à
+   parte da perna que fura o pano). Corte que abre no passo é de propósito ou não?
+4. **Manga direita**: casca justa termina a 4 cm acima do cotovelo e a 2ª volta da
+   faixa fica na pele, como pedido.
 
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
-`acessorios`, `almas`) com um esqueleto só. Os props são malhas com 100% de peso
-no osso de cada um, não objetos filhos de osso. Por isso as engines os tratam como
-qualquer `SkinnedMesh`.
+`acessorios`, `almas`) com um esqueleto só.
 - **Godot 4:** importe o `.glb`. Em *Import → Skeleton3D → Retarget*, use
-  `BoneMap` com `SkeletonProfileHumanoid`. O perfil reconhece os nomes Mixamo
-  (`mixamorig:*`), e as animações Mixamo e humanoides podem ser
-  reaproveitadas. Para esconder o cajado (desarmado) ou as almas (efeito
-  desligado), use `visible = false` no `MeshInstance3D` correspondente.
-- **Unity:** importe o `.fbx` e, em *Rig*, escolha *Animation Type = Humanoid* e
-  *Avatar Definition = Create From This Model*. O mapeamento dos ossos Mixamo é
-  automático. Os materiais vêm com as cores da paleta. Para a luz dos olhos, do
-  crânio e das almas, ative *Emission* nos materiais `olhos` e `espectral`. Cada
-  malha vira um `SkinnedMeshRenderer`, e o cajado e as almas podem ser
-  desligados à parte.
-- **Mixamo:** envie o `venancio-cardo.fbx`. O esqueleto já tem nomes Mixamo e
-  pesos, então o Mixamo usa o rig existente e pula o auto-rig. Baixe as animações
-  "Without Skin" ou "With Skin" em FBX.
-- **Web (three.js):** carregue com `GLTFLoader` e anime com `AnimationMixer`
-  (`SkinnedMesh`, 4 influências por vértice):
+  `BoneMap` com `SkeletonProfileHumanoid` (reconhece os nomes `mixamorig:*`). Os
+  `sec_` ficam fora do perfil e continuam animando o pano; as 11 ações vêm no `.glb`.
+- **Unity:** importe o `venancio-cardo.fbx`; em *Rig*, *Animation Type = Humanoid*,
+  *Avatar Definition = Create From This Model*. Ative *Emission* em `olhos` e
+  `espectral`.
+- **Mixamo:** envie o **`venancio-cardo_mixamo.fbx`** (só os 52 ossos Mixamo, com os
+  pesos de antes dos `sec_`). O `venancio-cardo.fbx` tem os 89 ossos e o Mixamo
+  não aceita os extras. Baixe as animações em FBX.
+- **Web (three.js):** `GLTFLoader` + `AnimationMixer` (`SkinnedMesh`, 4 influências):
   ```js
   new GLTFLoader().load('venancio-cardo.glb', (g) => scene.add(g.scene));
   ```
-  As partes emissivas usam `emissive` e `emissiveIntensity` do glTF. Um
-  `UnrealBloomPass` deixa os olhos e as almas com brilho. Para achar uma malha,
-  use `g.scene.getObjectByName('cajado')`.
+  As partes emissivas usam `emissive`/`emissiveIntensity`; um `UnrealBloomPass`
+  realça olhos e almas. `g.scene.getObjectByName('cajado')` acha o cajado.

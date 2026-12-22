@@ -23,6 +23,9 @@ from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(AQUI))
 import props as PR          # setor Props (props.py) e o helper de variantes PR.mat
+import simular_pano as SP   # pano simulado (offline): base comum e leitura dos .npz
+import pano as PN           # estudio/pano.py: métricas e atributos do pano
+import json
 
 P = "mixamorig:"
 DEDOS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
@@ -308,16 +311,9 @@ corpo, arm = criar_humano(design["humano"], m["pele"], olhos=m["olhos"],
                           altura_m=design["altura_m"])
 tpose(arm)
 # Olhos acesos mais visíveis sob o capuz (Diretor, render #6): globos 12% maiores e
-# 1,5 mm à frente (mostram mais da esfera entre as pálpebras). A emissão (16) vem do
-# design.json (materiais.olhos.emissao, ratificada pelo Designer)
-_olhos = {i for p in corpo.data.polygons if p.material_index == 1 for i in p.vertices}
-for _s in (1, -1):
-    _ids = [i for i in _olhos if corpo.data.vertices[i].co.x * _s > 0]
-    _c = sum((corpo.data.vertices[i].co for i in _ids), Vector()) / len(_ids)
-    for i in _ids:
-        v = corpo.data.vertices[i]
-        v.co = _c + (v.co - _c) * 1.12 + Vector((0, -0.0015, 0))
-corpo.data.update()
+# 1,5 mm à frente (simular_pano.ajustar_olhos, o mesmo do pano: entra no hash). A
+# emissão (16) vem do design.json (materiais.olhos.emissao, ratificada pelo Designer)
+SP.ajustar_olhos(corpo)
 EMISSAO_OLHOS = design["materiais"]["olhos"]["emissao"]
 m["olhos"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = EMISSAO_OLHOS
 print("[venancio] emissão dos olhos:", EMISSAO_OLHOS)
@@ -366,15 +362,18 @@ NARIZ = min((c for c in CO if c.z > 1.45), key=lambda c: c.y)
 # ==========================================================================
 # Zonas do corpo (TODAS antes de ocultar a pele: os índices mudam depois)
 # ==========================================================================
-z_tronco = zona(corpo, OSSOS_TRONCO + [P + "LeftArm", P + "LeftForeArm", P + "RightArm", P + "Neck"],
-                zmin=0.86)
-z_tronco = {i for i in z_tronco if CO[i].z <= 1.49 and W_CABECA[i] < 0.3 and CO[i].x > XE + 0.045}
+# Túnica justa (4,5 mm, sem o braço direito), manga direita justa até 4 cm acima
+# do cotovelo e meias: a MESMA base que o simular_pano.py usou de colisor
+# (simular_pano.base). O hash dela confere com o pano/receita.json.
+BASE = SP.base(corpo, arm, m["habito"])
+habito_tronco, manga_direita, meias = BASE["tronco"], BASE["manga_d"], BASE["meias"]
+z_tronco = BASE["z_tronco"] | BASE["z_manga_d"]        # pele coberta pela túnica + manga direita
 z_braco_d = zona(corpo, [P + "RightArm", P + "RightForeArm", P + "RightHand"]
                  + [P + f"RightHand{d}{k}" for d in DEDOS for k in (1, 2, 3)])
 z_pontas_d = zona(corpo, [P + f"RightHand{d}3" for d in DEDOS])
-z_necrose = {i for i in z_braco_d if CO[i].x < XE + 0.06} - z_pontas_d
+z_necrose = {i for i in z_braco_d if CO[i].x < XE + 0.06} - z_pontas_d - BASE["z_manga_d"]
 z_manchas_e = zona(corpo, [P + f"LeftHand{d}3" for d in ("Thumb", "Index", "Middle")])
-z_pernas = zona(corpo, OSSOS_PERNAS + [P + "Hips"], zmin=0.075, zmax=0.90)
+z_pernas = BASE["z_pernas"]
 z_pes = zona(corpo, [P + s + o for s in ("Left", "Right") for o in ("Foot", "ToeBase", "Leg")],
              limite=0.4, zmax=0.16)
 # Pele dos pés: tudo fica dentro de pes_panos. Só um remendo de sola (até 4 mm acima
@@ -386,11 +385,13 @@ z_barba = {i for i, c in enumerate(CO)
            if W_CABECA[i] > 0.5 and i not in OLHOS and 1.476 <= c.z <= NARIZ.z - 0.016
            and c.y < -0.062 and abs(c.x) < 0.075
            and not (abs(c.x) < 0.032 and 1.503 < c.z < 1.548 and c.y < -0.10)}
-
+# faixa do braço direito: 2 voltas, de 6 a 2 cm acima do cotovelo (a 1ª sobre a
+# borda crua da manga, a 2ª na pele)
+z_faixa = [{i for i in zona(corpo, [P + "RightArm", P + "RightForeArm"], limite=0.2)
+            if XE + a <= CO[i].x <= XE + b} for a, b in ((0.042, 0.060), (0.020, 0.037))]
 # ==========================================================================
 # Cascas (roupas justas, de dentro para fora) — sem ocultar ainda
 # ==========================================================================
-meias = casca(corpo, "meias", m["habito"], z_pernas, afastamento=0.005)
 
 def bota_de_pano(nome, mat, vertices, z_topo=0.16, folga=0.006, fechar=0.012, voxel=0.0095, decimar=0.45):
     """Panos de mortalha enrolados nos pés, em forma de "bota de pano". A pele dos pés
@@ -503,9 +504,6 @@ for v in pes_panos.data.vertices:      # sola rente ao chão
 pes_panos.data.update()
 vestir(pes_panos, corpo)               # pesos de Foot, ToeBase e Leg do corpo
 
-habito_tronco = casca(corpo, "habito_tronco", m["habito"], z_tronco, afastamento=0.015)
-alisar(habito_tronco, 8)            # lã grossa não marca músculo
-afastar(habito_tronco, [corpo], folga=0.013)
 
 # Mão direita necrosada, pontas e manchas de tinta: ZONAS DE MATERIAL no próprio corpo
 # (rodada de otimização; antes eram 3 cascas de 1 mm sobre a pele oculta: mesma
@@ -539,492 +537,194 @@ pintar_zona(corpo, z_manchas_e, PR.mat(m, "tinta_preta__pele"))
 barba = casca(corpo, "barba", PR.mat(m, "cinza_mortalha__pelo"), z_barba, afastamento=0.002)
 
 # ==========================================================================
-# Hábito: saia aberta do quadril até a barra em tiras (vestir + pesos de saia)
+# Faixa de mortalha no braço direito (casca, 2 voltas) + nozinho e 2 pontas
 # ==========================================================================
-Z_SAIA_TOPO, Z_QUADRIL = 1.02, 0.90
-N_SAIA, LINHAS_SAIA = 96, 16      # 96 colunas: a barra em dentes precisa delas
-
-
-def _secao_saia(z):
-    if z >= Z_QUADRIL:
-        t = (Z_SAIA_TOPO - z) / (Z_SAIA_TOPO - Z_QUADRIL)
-        a, b = (0.178, 0.132, -0.035), (0.205, 0.150, -0.018)
-    else:
-        t = (Z_QUADRIL - z) / (Z_QUADRIL - 0.06)
-        a, b = (0.205, 0.150, -0.018), (0.32, 0.29, -0.01)
-    return tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
-
-
-# barra: 16 tiras (dentes) de larguras irregulares + 3 rasgos (laterais e atrás)
-larg = [rnd.randint(4, 8) for _ in range(16)]
-while sum(larg) != N_SAIA:
-    i = rnd.randrange(16)
-    larg[i] += 1 if sum(larg) < N_SAIA else (-1 if larg[i] > 4 else 0)
-barra = []
-for w in larg:
-    ponta = rnd.uniform(0.04, 0.14)
-    entalhe = ponta + rnd.uniform(0.06, 0.16)
-    for j in range(w):
-        t = (j + 0.5) / w
-        barra.append(entalhe + (ponta - entalhe) * (1 - abs(2 * t - 1)))
-for ang_r in (math.pi / 2, -math.pi / 2, math.pi * 0.93):      # rasgos verticais
-    k = round(((ang_r) % (2 * math.pi)) / (2 * math.pi) * N_SAIA) % N_SAIA
-    barra[k] = max(barra[k], 0.0) + rnd.uniform(0.08, 0.15)
-barra = [max(0.035, b) for b in barra]
-verts, faces = [], []
-for i in range(LINHAS_SAIA):
-    u = i / (LINHAS_SAIA - 1)
-    for k in range(N_SAIA):
-        a = 2 * math.pi * k / N_SAIA
-        # mais anéis perto do quadril (onde a forma muda)
-        z = Z_SAIA_TOPO - (Z_SAIA_TOPO - barra[k]) * (u ** 1.15)
-        rx, ry, yc = _secao_saia(z)
-        verts.append(Vector((rx * math.sin(a), yc - ry * math.cos(a), z)))
-for i in range(LINHAS_SAIA - 1):
-    for k in range(N_SAIA):
-        a, b = i * N_SAIA + k, i * N_SAIA + (k + 1) % N_SAIA
-        faces.append((a, a + N_SAIA, b + N_SAIA, b))
-habito_saia = malha("habito_saia", verts, faces, m["habito"])
-orientar_fora(habito_saia, lambda c: Vector((0, -0.02, c.z)))
-afastar(habito_saia, [corpo], folga=0.028)
-afastar(habito_saia, [habito_tronco], folga=0.008)
-solidificar(habito_saia, 0.004)
-vestir(habito_saia, corpo)
-pesos_saia(habito_saia, z_topo=0.97, z_solta=0.62, largura=0.07, tras=0.9, y_centro=-0.02,
-           z_joelho=0.50, canela=0.8, canela_tras=0.7)
+M_FAIXA = m["cinza_mortalha"]
+_voltas = [casca(corpo, f"_faixa{k}", M_FAIXA, z, afastamento=0.0085) for k, z in enumerate(z_faixa)]
+_eixo_bd = lambda x: Vector((x, -0.016, 1.379))  # noqa: E731  (eixo do braço direito em T-pose)
+_t_faixa = arvore(*_voltas)
+_xn = XE + 0.05
+_hit, _nor = raio(_t_faixa, _eixo_bd(_xn) + Vector((0, -0.35, 0.35)), Vector((0, 1, -1)).normalized())
+_no_f = (_hit if _hit is not None else _eixo_bd(_xn) + Vector((0, -0.04, 0.04))) + Vector((0, -0.003, 0.003))
+_partes_f = [aplicar_transf(esfera("no_faixa", tuple(_no_f), (0.011, 0.009, 0.009), M_FAIXA,
+                                   segmentos=8, aneis=6))]
+for _k, (_dx, _l) in enumerate(((0.012, 0.055), (-0.004, 0.045))):    # 2 pontas de ~5 cm caindo
+    _pts = [_no_f + Vector((_dx * u, -0.010 * u, -_l * u ** 1.2)) for u in [i / 6 for i in range(7)]]
+    _partes_f.append(tubo(f"ponta_faixa{_k}", _pts, [0.006 * (1 - 0.4 * i / 6) for i in range(7)],
+                          M_FAIXA, lados=6, achatar=0.35, ref=(1, 0, 0)))
+_extra_f = juntar(_partes_f, "_faixa_no")
+vestir(_extra_f, corpo)
+faixa_braco = juntar(_voltas + [_extra_f], "faixa_braco")
 
 # ==========================================================================
-# Mangas: esquerda longa em farrapos, direita rasgada acima do cotovelo
+# PANO SIMULADO (simular_pano.py, offline): saia, escapulário, mozeta, capuz,
+# cauda e manga esquerda. Aqui só se LÊ pano/<peça>.npz: malha assentada,
+# reamostrada, com espessura fina (3–3,5 mm), avesso, debrum e os atributos
+# pano_st (s, t), pano_m (UV em metros), pano_borda (distância à beirada) e
+# pano_folha (0 fora, 1 avesso, 2 parede). Ver modelo.md, "Pano simulado".
 # ==========================================================================
+RECEITA = SP.ler_receita()
+_h = SP.hash_entradas(BASE["hash_geo"])
+if RECEITA.get("hash_entradas") != _h:
+    print("[venancio] AVISO: o corpo, a túnica ou o código do pano mudaram desde a última "
+          "simulação (hash", RECEITA.get("hash_entradas"), "->", _h, "). Rode "
+          "python3 personagens/venancio-cardo/simular_pano.py para ressimular.")
+else:
+    print("[venancio] pano simulado: hash das entradas confere", _h)
+PANO = {}
+for _n in SP.ORDEM:
+    PANO[_n], _ = SP.ler_peca(_n, lambda k: PR.mat(m, k) if "__" in k else m[k])
+habito_saia, manga_esquerda, mozeta = PANO["habito_saia"], PANO["manga_esquerda"], PANO["mozeta"]
+T_OMBRO = RECEITA["pecas"]["escapulario"]["extra"]["t_ombro"]
 
 
-def secao_braco(x):
-    sec = [c for c in CO if abs(c.x - x) < 0.02 and c.z > 1.2]
-    return ((min(c.y for c in sec) + max(c.y for c in sec)) / 2,
-            (min(c.z for c in sec) + max(c.z for c in sec)) / 2)
+def separar(ob, manter_em_b, nome_b):
+    """Tira de `ob` as faces `manter_em_b(p)` e devolve um objeto novo com elas."""
+    ob2 = ob.copy()
+    ob2.data = ob.data.copy()
+    ob2.name = nome_b
+    bpy.context.scene.collection.objects.link(ob2)
+    for alvo, fica in ((ob, lambda p: not manter_em_b(p)), (ob2, manter_em_b)):
+        bm = bmesh.new()
+        bm.from_mesh(alvo.data)
+        bm.faces.ensure_lookup_table()
+        sai = [f for f in bm.faces if not fica(alvo.data.polygons[f.index])]
+        bmesh.ops.delete(bm, geom=sai, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(alvo.data)
+        bm.free()
+        alvo.data.update()
+    return ob2
 
 
-def farrapos(nome, ancoras, mat):
-    """Tiras de pano: lista de (ponto, direção, comprimento, largura, direção da largura)."""
-    pecas = []
-    for j, (p0, d, comp, lg, w) in enumerate(ancoras):
-        d = Vector(d).normalized()
-        w = Vector(w)
-        w = (w - w.dot(d) * d).normalized()
-        vs, fs = [], []
-        for i in range(4):
-            u = i / 3
-            c = Vector(p0) + d * comp * u
-            meia = lg * (1 - 0.75 * u) / 2
-            vs += [c - w * meia, c + w * meia]
-        for i in range(3):
-            fs.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-        pecas.append(malha(f"{nome}_{j}", vs, fs, mat))
-    return pecas
+def attr_face(ob, nome):
+    at = ob.data.attributes.get(nome)
+    return [d.value for d in at.data] if at is not None else None
 
 
-lados_manga = 28
-# esquerda: do meio do antebraço até além do punho, boca larga (r ~0,10)
-xs = [0.52, 0.57, 0.62, 0.66, 0.69]
-rs = [0.058, 0.064, 0.074, 0.088, 0.100]
-yc, zc = secao_braco(0.60)
-pts_m = [Vector((x, yc, zc)) for x in xs]
-manga_esquerda = tubo("manga_esquerda", pts_m, rs, m["habito"], lados=lados_manga, tampas=False)
-bm = bmesh.new()
-bm.from_mesh(manga_esquerda.data)
-for v in bm.verts:   # boca irregular
-    if v.co.x > 0.68:
-        v.co.x += rnd.uniform(-0.012, 0.012)
-bm.to_mesh(manga_esquerda.data)
-bm.free()
-anc = []
-for j in range(7):
-    a = math.radians(-75 + 150 * j / 6 + rnd.uniform(-8, 8))    # 0 = embaixo
-    p0 = Vector((0.672 + rnd.uniform(-0.01, 0.01), yc - math.sin(a) * 0.094, zc - math.cos(a) * 0.094))
-    anc.append((p0, (rnd.uniform(0.0, 0.25), -math.sin(a) * 0.25, -1), rnd.uniform(0.05, 0.14),
-                rnd.uniform(0.03, 0.045), (0, -math.cos(a), math.sin(a))))
-manga_esquerda = juntar([manga_esquerda] + farrapos("farr_e", anc, m["habito"]), "manga_esquerda")
-orientar_fora(manga_esquerda, lambda c: Vector((c.x, yc, zc)))
-afastar(manga_esquerda, [corpo, habito_tronco], folga=0.012)
-solidificar(manga_esquerda, 0.004)
-vestir(manga_esquerda, corpo)
-transferir_grupos(manga_esquerda, {g.name: P + "LeftForeArm"
-                                   for g in list(manga_esquerda.vertex_groups) if "LeftHand" in g.name})
-
-# direita: curta, termina ~4 cm acima do cotovelo, com farrapos pendendo sobre ele
-X_BOCA_D = XE + 0.04
-xs = [-0.29, -0.33, -0.36, X_BOCA_D]
-rs = [0.066, 0.072, 0.082, 0.090]
-yc, zc = secao_braco(-0.34)
-manga_direita = tubo("manga_direita", [Vector((x, yc, zc)) for x in xs], rs, m["habito"],
-                     lados=lados_manga, tampas=False)
-bm = bmesh.new()
-bm.from_mesh(manga_direita.data)
-for v in bm.verts:
-    if v.co.x < X_BOCA_D + 0.005:
-        v.co.x += rnd.uniform(-0.01, 0.01)
-bm.to_mesh(manga_direita.data)
-bm.free()
-anc = []
-for j, a_g in enumerate((-150, -95, -40, 15, 70, 130)):
-    a = math.radians(a_g + rnd.uniform(-10, 10))     # 0 = embaixo
-    off = Vector((0, -math.sin(a) * 0.086, -math.cos(a) * 0.086))
-    p0 = Vector((X_BOCA_D + 0.01, yc, zc)) + off
-    anc.append((p0, (-1, off.y * 2.0, off.z * 2.0 - 0.35), rnd.uniform(0.04, 0.10),
-                rnd.uniform(0.03, 0.045), (0, -math.cos(a), math.sin(a))))
-manga_direita = juntar([manga_direita] + farrapos("farr_d", anc, m["habito"]), "manga_direita")
-orientar_fora(manga_direita, lambda c: Vector((c.x, yc, zc)))
-afastar(manga_direita, [corpo, habito_tronco], folga=0.012)
-solidificar(manga_direita, 0.004)
-vestir(manga_direita, corpo)
-transferir_grupos(manga_direita, {g.name: P + "RightArm" for g in list(manga_direita.vertex_groups)
-                                  if "RightForeArm" in g.name or "RightHand" in g.name})
-
-# ==========================================================================
-# Mozeta esfarrapada (capa curta em sino) — forma tirada do corpo, afastada
-# ==========================================================================
+def st_face(ob):
+    st = PN.ler_st(ob)
+    return [sum(st[i][1] for i in p.vertices) / len(p.vertices) for p in ob.data.polygons]
 
 
-def _barra_moz(x):
-    return 1.215 + (1.368 - 1.215) * suave(0.12, 0.20, abs(x))
+# escapulário: frente (t até o ombro) e costas, peças do design
+_tf = st_face(PANO["escapulario"])
+escapulario_frente = PANO["escapulario"]
+escapulario_frente.name = "escapulario_frente"
+escapulario_costas = separar(escapulario_frente, lambda p: _tf[p.index] > T_OMBRO, "escapulario_costas")
+# capuz: lã por fora + parede da beirada (capuz) e o forro preto (capuz_forro); a cauda
+# (liripipe) é costurada no capuz e entra como parte dele
+_fo = attr_face(PANO["capuz"], "pano_folha")
+capuz = PANO["capuz"]
+capuz_forro = separar(capuz, lambda p: _fo[p.index] == PN.FOLHA_DENTRO, "capuz_forro")
+cauda = PANO["cauda"]
 
 
-def _topo_moz(y):
-    return 1.47 + 0.05 * suave(-0.06, 0.04, y)
+def igualar_folhas(ob):
+    """Avesso com os MESMOS pesos da folha de fora (o Solidify põe a cópia i+nv
+    atrás do vértice i): as duas folhas nunca se separam na animação."""
+    nv = len(ob.data.vertices) // 2
+    fo = attr_face(ob, "pano_folha")
+    dentro = {i for p in ob.data.polygons if fo[p.index] == PN.FOLHA_DENTRO for i in p.vertices}
+    if not dentro or min(dentro) < nv:
+        return 0
+    gs = {g.index: g for g in ob.vertex_groups}
+    pesos = [[(e.group, e.weight) for e in ob.data.vertices[i].groups] for i in range(nv)]
+    for g in ob.vertex_groups:
+        g.remove(list(range(nv, 2 * nv)))
+    for i in range(nv):
+        for gi, w in pesos[i]:
+            gs[gi].add([i + nv], w, "REPLACE")
+    return nv
 
 
-z_moz = {i for i, c in enumerate(CO)
-         if abs(c.x) <= 0.30 and _barra_moz(c.x) - 0.01 <= c.z <= _topo_moz(c.y) and W_CABECA[i] < 0.3}
-mozeta = casca(corpo, "mozeta", PR.mat(m, "cinza_mortalha__la"), z_moz, afastamento=0.03)
-alisar(mozeta, 14, 0.6)
-# sino: abre para fora conforme desce (só no tronco; no braço fica rente)
-deslocar_normal(mozeta, lambda c: 0.04 * suave(1.42, 1.22, c.z) * (1 - suave(0.15, 0.21, abs(c.x))))
-alisar(mozeta, 4, 0.5)
-# otimização: a casca herda a densidade do MakeHuman no peito e nos ombros, mas a lã
-# feltrada não marca músculo; o Decimate (collapse) preserva a borda e o sino
-_dec = mozeta.modifiers.new("dec", "DECIMATE")
-_dec.ratio = 0.5
-aplicar_mod(mozeta, _dec)
-alisar(mozeta, 2, 0.4)
-# barra em 15 pontas esfarrapadas (6–15 cm) prolongando a borda de baixo
-bm = bmesh.new()
-bm.from_mesh(mozeta.data)
-bm.verts.ensure_lookup_table()
-adj = {}
-for e in bm.edges:
-    if e.is_boundary:
-        a, b = e.verts
-        adj.setdefault(a.index, []).append(b.index)
-        adj.setdefault(b.index, []).append(a.index)
-visto, lacos = set(), []
-for s0 in adj:
-    if s0 in visto:
-        continue
-    laco, ant, cur = [s0], None, s0
-    visto.add(s0)
-    while True:
-        prox = [n for n in adj[cur] if n != ant and n not in visto]
-        if not prox:
-            break
-        ant, cur = cur, prox[0]
-        laco.append(cur)
-        visto.add(cur)
-    lacos.append(laco)
-lacos = [l for l in lacos if sum(bm.verts[i].co.z for i in l) / len(l) < 1.42]
-laco = max(lacos, key=len)
-pos = [bm.verts[i].co.copy() for i in laco]
-seg = [(pos[(i + 1) % len(pos)] - pos[i]).length for i in range(len(pos))]
-total = sum(seg)
-s_acum = [0.0]
-for d in seg[:-1]:
-    s_acum.append(s_acum[-1] + d)
-N_PONTAS = 15
-cortes = sorted(rnd.uniform(0, 1) for _ in range(N_PONTAS - 1))
-cortes = [0.0] + [0.6 * c + 0.4 * (i + 1) / N_PONTAS for i, c in enumerate(cortes)] + [1.0]
-comp_ponta = [rnd.uniform(0.06, 0.15) for _ in range(N_PONTAS)]
-for k in rnd.sample(range(N_PONTAS), 3):          # 3 rasgos: pontas longas e finas
-    comp_ponta[k] = rnd.uniform(0.13, 0.16)
-
-
-def _ponta(s):
-    for k in range(N_PONTAS):
-        if cortes[k] <= s <= cortes[k + 1]:
-            t = (s - cortes[k]) / max(1e-6, cortes[k + 1] - cortes[k])
-            return 0.012 + (comp_ponta[k] - 0.012) * (1 - abs(2 * t - 1)) ** 1.3
-    return 0.012
-
-
-colunas = []
-verts_laco = [bm.verts[i] for i in laco]
-for j, v in enumerate(verts_laco):
-    dentro = [e.other_vert(v).co for e in v.link_edges if not e.other_vert(v).is_boundary]
-    cont = (v.co - sum(dentro, Vector()) / len(dentro)).normalized() if dentro else Vector((0, 0, -1))
-    fora = Vector((v.co.x, v.co.y + 0.02, 0))
-    fora = fora.normalized() if fora.length > 1e-6 else Vector()
-    d = (cont * 0.45 + Vector((0, 0, -1)) * 0.55 + fora * 0.12).normalized()
-    L = _ponta(s_acum[j] / total)
-    col = [v]
-    for r in range(1, 4):
-        col.append(bm.verts.new(v.co + d * L * r / 3))
-    colunas.append(col)
-for j in range(len(colunas)):
-    a, b = colunas[j], colunas[(j + 1) % len(colunas)]
-    for r in range(3):
-        bm.faces.new((a[r], b[r], b[r + 1], a[r + 1]))
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-bm.to_mesh(mozeta.data)
-bm.free()
-orientar_fora(mozeta, lambda c: Vector((0, 0.0, c.z)) if abs(c.x) < 0.17 else Vector((c.x, -0.016, 1.379)))
-afastar(mozeta, [corpo, habito_tronco], folga=0.02)
-solidificar(mozeta, 0.005)
-for p in mozeta.data.polygons:
-    p.use_smooth = True
-mozeta.modifiers.clear()
-vestir(mozeta, corpo)
-limitar_bracos(mozeta, 0.20)
-suavizar_pesos(mozeta, 6)
-
-# ==========================================================================
-# Capuz pontudo e fundo + forro preto
-# ==========================================================================
-YC, ZC, RX, RY_T, RY_F, RZ = -0.045, 1.625, 0.140, 0.150, 0.250, 0.158
-Z_CAPUZ_BAIXO = 1.425
-N_CAP = 48
-aneis = []
-N_CUPULA = 16
-for i in range(1, N_CUPULA + 1):  # cúpula
-    t = math.pi / 2 * i / N_CUPULA
-    aneis.append((ZC + RZ * math.cos(t), math.sin(t), YC, 1.0))
-for j in range(1, 13):  # parte de baixo: desce até os ombros
-    u = j / 12
-    aneis.append((ZC - (ZC - Z_CAPUZ_BAIXO) * u, 1.0 + 0.30 * u * u,
-                  YC + (-0.005 - YC) * suave(0.0, 1.0, u), 1.0 - 0.25 * suave(0, 1, u)))
-verts = [(0.0, YC, ZC + RZ)]
-for z, s, yc_, ky in aneis:
-    for k in range(N_CAP):
-        a = 2 * math.pi * k / N_CAP
-        ry = (RY_F if math.cos(a) > 0 else RY_T) * ky
-        verts.append((RX * s * math.sin(a), yc_ - ry * s * math.cos(a), z))
-faces = [(0, 1 + (k + 1) % N_CAP, 1 + k) for k in range(N_CAP)]
-for i in range(len(aneis) - 1):
-    for k in range(N_CAP):
-        a, b = 1 + i * N_CAP + k, 1 + i * N_CAP + (k + 1) % N_CAP
-        faces.append((a, b, b + N_CAP, a + N_CAP))
-# ponta: ~14 cm acima do crânio, inclinada ~20° para trás
-DIR_PONTA = Vector((0, math.sin(math.radians(24)), math.cos(math.radians(24))))
-for idx in range(len(verts)):
-    p = Vector(verts[idx])
-    d = Vector((p.x / RX, (p.y - YC) / RY_T, (p.z - ZC) / RZ))
-    if d.length > 1e-6:
-        w = max(0.0, (d.normalized().dot(DIR_PONTA) - 0.45) / 0.55) ** 1.7
-        verts[idx] = tuple(p + DIR_PONTA * 0.11 * w)
-capuz = malha("capuz", verts, faces, m["habito"])
-orientar_fora(capuz, lambda c: Vector((0, YC, ZC)))
-# abertura do rosto (oval) na frente: aba 7–9 cm à frente do nariz
-A_X, A_Z0, A_Z1 = 0.100, 1.445, 1.680
-zc_ab, az = (A_Z0 + A_Z1) / 2, (A_Z1 - A_Z0) / 2
-bm = bmesh.new()
-bm.from_mesh(capuz.data)
-apagar = [f for f in bm.faces if f.calc_center_median().y < YC - 0.02
-          and (f.calc_center_median().x / A_X) ** 2 + ((f.calc_center_median().z - zc_ab) / az) ** 2 < 1.0]
-bmesh.ops.delete(bm, geom=apagar, context="FACES")
-borda = [v for v in bm.verts if v.is_boundary and v.co.y < YC - 0.02]
-for v in borda:
-    r = math.sqrt((v.co.x / A_X) ** 2 + ((v.co.z - zc_ab) / az) ** 2)
-    v.co.x, v.co.z = v.co.x / r, zc_ab + (v.co.z - zc_ab) / r
-viz = {w for v in borda for e in v.link_edges for w in e.verts} - set(borda)
-for _ in range(3):
-    bmesh.ops.smooth_vert(bm, verts=list(viz), factor=0.5, use_axis_x=True, use_axis_y=True,
-                          use_axis_z=True)
-bmesh.ops.dissolve_degenerate(bm, dist=0.002, edges=bm.edges)
-bm.to_mesh(capuz.data)
-bm.free()
-afastar(capuz, [corpo], folga=0.03)
-afastar(capuz, [mozeta, habito_tronco], folga=0.006)
-# capuz_forro na MESMA malha (rodada de otimização): um Solidify de 20 mm com a casca
-# de fora 16 mm acima da superfície (lã do capuz, material habito) e a de dentro 4 mm
-# abaixo (forro, tinta_preta), as mesmas posições do capuz e do forro separados de
-# antes; some a casca interna do capuz, que ficava escondida atrás do forro.
-capuz.data.materials.append(m["tinta_preta"])
-_mod = capuz.modifiers.new("esp", "SOLIDIFY")
-_mod.thickness, _mod.offset, _mod.use_even_offset = 0.020, 0.6, False
-_mod.material_offset, _mod.material_offset_rim = 1, 0
-aplicar_mod(capuz, _mod)
-_c_cap = Vector((0, YC, ZC))
-_me = capuz.data
-_voto = sum(p.normal.dot(p.center - Vector((0, YC, min(p.center.z, ZC)))) for p in _me.polygons
-            if p.material_index == 1)
-if _voto > 0:      # o deslocamento de material caiu na casca de fora: troca as cascas
-    _rim = {p.index for p in _me.polygons
-            if abs(p.normal.dot((p.center - Vector((0, YC, min(p.center.z, ZC)))).normalized())) < 0.35
-            and p.material_index == 0}
-    for p in _me.polygons:
-        if p.index not in _rim:
-            p.material_index = 1 - p.material_index
-print("[venancio] capuz: faces de forro", sum(1 for p in _me.polygons if p.material_index == 1),
-      "de lã", sum(1 for p in _me.polygons if p.material_index == 0), "(voto", round(_voto, 3), ")")
-vestir(capuz, corpo)
-transferir_grupos(capuz, {P + "LeftArm": P + "LeftShoulder", P + "RightArm": P + "RightShoulder"})
-suavizar_pesos(capuz, 3)
-
-# ==========================================================================
-# Estola (tiras pretas do pescoço ao cinto, e pontas até o joelho) + ossos
-# ==========================================================================
-t_sup = arvore(capuz, mozeta, habito_tronco)
-X_EST, L_EST, E_EST = 0.082, 0.10, 0.008
-
-
-def caminho_estola(s):
-    """Linha central da estola de um lado (s=+1 esquerda), da nuca ao cinto: [(p, n)]."""
-    pts = []
-    # canga: por cima do capuz/mozeta, em volta do pescoço (de trás para a frente)
-    for k in range(9):
-        th = math.radians(150 * k / 8)
-        d = Vector((s * math.sin(th) * 1.0, math.cos(th), 0))
-        alvo = Vector((0, -0.02, 1.40)) + Vector((d.x * 0.155, d.y * 0.13, 0))
-        orig = alvo + d * 0.35 + Vector((0, 0, 0.25))
-        hit, nor = raio(t_sup, orig, alvo - orig)
-        if hit is None:
+def pesos_por_altura(ob, fonte, z_a, z_b):
+    """Abaixo de z_b os pesos vêm de `fonte` (ex.: a saia), acima de z_a ficam os
+    atuais (corpo), com mistura linear entre as duas alturas."""
+    tmp = ob.copy()
+    tmp.data = ob.data.copy()
+    bpy.context.scene.collection.objects.link(tmp)
+    for g in list(tmp.vertex_groups):
+        tmp.vertex_groups.remove(g)
+    vestir(tmp, fonte)
+    W1 = [{ob.vertex_groups[e.group].name: e.weight for e in v.groups} for v in ob.data.vertices]
+    W2 = [{tmp.vertex_groups[e.group].name: e.weight for e in v.groups} for v in tmp.data.vertices]
+    for v, w1, w2 in zip(ob.data.vertices, W1, W2):
+        k = suave(z_a, z_b, v.co.z)          # 0 em cima (corpo), 1 embaixo (fonte)
+        if k <= 0:
             continue
-        pts.append((hit, nor))
-    # tira da frente: cai reta a partir do ponto mais saliente e volta ao corpo no cinto
-    ultimo = None
-    zs = [1.40 - (1.40 - 0.99) * i / 22 for i in range(23)]
-    for z in zs:
-        hit, nor = raio(t_sup, (s * X_EST, -0.8, z), (0, 1, 0))
-        y = hit.y if hit else ultimo
-        yd = y if ultimo is None else min(y, ultimo)
-        ultimo = yd
-        w = suave(1.12, 1.01, z)
-        pts.append((Vector((s * X_EST, yd + (y - yd) * w, z)), Vector((0, -1, 0))))
-    return pts
+        mix = {n: (1 - k) * w1.get(n, 0) + k * w2.get(n, 0) for n in set(w1) | set(w2)}
+        for n, w in mix.items():
+            g = ob.vertex_groups.get(n) or ob.vertex_groups.new(name=n)
+            if w > 1e-4:
+                g.add([v.index], w, "REPLACE")
+            elif n in w1:
+                g.remove([v.index])
+    bpy.data.objects.remove(tmp, do_unlink=True)
 
 
-def fita_caminho(nome, pts, largura, mat, desloc=0.004, alisar_n=3):
-    cs = [p for p, _ in pts]
-    ns = [n.normalized() for _, n in pts]
-    for _ in range(alisar_n):   # suaviza o caminho e as normais
-        cs = [cs[0]] + [(cs[i - 1] + cs[i] * 2 + cs[i + 1]) / 4 for i in range(1, len(cs) - 1)] + [cs[-1]]
-        ns = [ns[0]] + [((ns[i - 1] + ns[i] * 2 + ns[i + 1]) / 4).normalized()
-                        for i in range(1, len(ns) - 1)] + [ns[-1]]
-    verts, faces, quadros = [], [], []
-    for i, (c, n) in enumerate(zip(cs, ns)):
-        t = (cs[min(i + 1, len(cs) - 1)] - cs[max(i - 1, 0)]).normalized()
-        w = t.cross(n).normalized()
-        n2 = w.cross(t).normalized()
-        c2 = c + n2 * desloc
-        verts += [c2 - w * largura / 2, c2 + w * largura / 2]
-        quadros.append((c2, t, w, n2))
-    for i in range(len(cs) - 1):
-        faces.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-    return malha(nome, verts, faces, mat), quadros
+# --- pesos (de dentro para fora) ---
+vestir(habito_saia, corpo)
+pesos_saia(habito_saia, z_topo=0.97, z_solta=0.70, largura=0.07, tras=0.9, y_centro=-0.02,
+           z_joelho=0.50, canela=0.8, canela_tras=0.7)
+igualar_folhas(habito_saia)
+for _e in (escapulario_frente, escapulario_costas):
+    vestir(_e, corpo)
+# frente: abaixo da corda segue a saia; costas: abaixo da cintura segue a saia
+pesos_por_altura(escapulario_frente, habito_saia, SP.Z_CINTO + 0.01, SP.Z_CINTO - 0.05)
+pesos_por_altura(escapulario_costas, habito_saia, 1.08, 0.98)
+for _e in (escapulario_frente, escapulario_costas):
+    limitar_bracos(_e, 0.0)
+    suavizar_pesos(_e, 3)
+vestir(mozeta, corpo)
+limitar_bracos(mozeta, 0.30)          # laterais: Arm no máximo 30% (design)
+suavizar_pesos(mozeta, 6)
+igualar_folhas(mozeta)
+for _c in (capuz, capuz_forro):
+    vestir(_c, corpo)
+    transferir_grupos(_c, {P + "LeftArm": P + "LeftShoulder", P + "RightArm": P + "RightShoulder"})
+    suavizar_pesos(_c, 3)
+# cauda: raiz 100% Head (afundada no capuz), descendo passa para Neck e Spine2
+vestir(cauda, corpo)
+for _g in list(cauda.vertex_groups):
+    cauda.vertex_groups.remove(_g)
+_gc = {n: cauda.vertex_groups.new(name=P + n) for n in ("Head", "Neck", "Spine2")}
+_stc = PN.ler_st(cauda)
+for _v in cauda.data.vertices:
+    _t = float(_stc[_v.index][1])
+    _w = {"Head": 1 - suave(0.0, 0.45, _t), "Spine2": suave(0.45, 1.0, _t)}
+    _w["Neck"] = max(0.0, 1 - _w["Head"] - _w["Spine2"])
+    for _n, _x in _w.items():
+        if _x > 1e-3:
+            _gc[_n].add([_v.index], _x, "REPLACE")
+vestir(manga_esquerda, corpo)
+transferir_grupos(manga_esquerda, {g.name: P + "LeftForeArm" for g in list(manga_esquerda.vertex_groups)
+                                   if "LeftHand" in g.name})
+suavizar_pesos(manga_esquerda, 3)
+igualar_folhas(manga_esquerda)
+capuz = juntar([capuz, cauda], "capuz")
 
-
-pts_e = caminho_estola(1)
-pts_d = caminho_estola(-1)
-pts_estola = list(reversed(pts_d)) + pts_e[1:]
-estola, quadros = fita_caminho("estola", pts_estola, L_EST, m["tinta_preta"])
-orientar_fora(estola, lambda c: Vector((0, -0.02, c.z)))
-solidificar(estola, E_EST)
-vestir(estola, corpo)
-suavizar_pesos(estola, 4)
-
-# pontas da estola: do cinto até o joelho, sobre a saia, cortadas em V
-t_saia = arvore(habito_saia)
-pontas = []
-for s in (1, -1):
-    vs, fs = [], []
-    zs = [1.01 - (1.01 - 0.53) * i / 16 for i in range(17)]
-    for z in zs:
-        for c in (-1, 0, 1):
-            x = s * X_EST + c * L_EST / 2
-            hit, _ = raio(t_saia, (x, -0.8, z), (0, 1, 0))
-            y = (hit.y if hit else -0.2) - 0.012
-            vs.append(Vector((x, y, z)))
-    for i in range(len(zs) - 1):
-        for c in range(2):
-            a = i * 3 + c
-            fs.append((a, a + 1, a + 4, a + 3))
-    base = len(zs) - 1
-    vs.append(Vector((s * X_EST, vs[base * 3 + 1].y - 0.003, 0.475)))   # bico do V
-    fs.append((base * 3, base * 3 + 1, len(vs) - 1))
-    fs.append((base * 3 + 1, base * 3 + 2, len(vs) - 1))
-    pontas.append(malha("estola_p", vs, fs, m["tinta_preta"]))
-estola_pontas = juntar(pontas, "estola_pontas")
-orientar_fora(estola_pontas, lambda c: Vector((0, 0.0, c.z)))
-solidificar(estola_pontas, E_EST)
-vestir(estola_pontas, habito_saia)       # pesos da SAIA: segue as pernas sem rasgar
-
-
-def vertebra(nome, c, t, w, n, esc, mat):
-    c = Vector(c) + n * 0.006 * esc
-    corpo_v = tubo(nome, [c - n * 0.005 * esc, c + n * 0.005 * esc], 0.0115 * esc, mat, lados=10)
-    asas = [tubo(nome + "_a", [c + w * k * 0.009 * esc, c + w * k * 0.022 * esc],
-                 [0.0045 * esc, 0.0025 * esc], mat, lados=6) for k in (1, -1)]
-    espinho = tubo(nome + "_e", [c - t * 0.008 * esc + n * 0.002, c - t * 0.019 * esc + n * 0.003],
-                   [0.004 * esc, 0.002 * esc], mat, lados=6)
-    return [corpo_v, *asas, espinho]
-
-
-def falanges_v(nome, c, t, w, n, mat, esc=1.0):
-    """Par de falanges atravessadas na tira (arrumação de ossário)."""
-    out = []
-    for k in (0.65, -0.65):
-        base = Vector(c) + t * k * 0.011 * esc + n * 0.006
-        out.append(osso_longo(nome, base - w * 0.019 * esc, base + w * 0.019 * esc, 0.0058 * esc, mat))
-    return out
-
-
-def amostrar(quadros, ds, inicio=0.0):
-    """Quadros (c, t, w, n) a cada `ds` metros de arco a partir de `inicio`."""
-    out, acum, alvo = [], 0.0, inicio
-    for i in range(len(quadros) - 1):
-        a, b = quadros[i], quadros[i + 1]
-        seg = (b[0] - a[0]).length
-        while acum + seg >= alvo and seg > 0:
-            u = (alvo - acum) / seg
-            out.append(tuple(x.lerp(y, u) if j == 0 else x.lerp(y, u).normalized()
-                             for j, (x, y) in enumerate(zip(a, b))))
-            alvo += ds
-        acum += seg
-    return out
-
-
-ossos = []
-meio = len(pts_d) - 1   # quadro da nuca (centro de trás)
-c, t, w, n = quadros[meio]
-ossos += vertebra("vert_nuca", c + n * E_EST, t, w, n, 1.6, m["osso"])
-for lado in (1, -1):
-    qs = quadros[meio:] if lado == 1 else list(reversed(quadros[:meio + 1]))
-    qs = [(c, t if lado == 1 else -t, w if lado == 1 else -w, n) for c, t, w, n in qs]
-    pecas_tira = [q for q in amostrar(qs, 0.05, inicio=0.33) if q[0].z > 1.04]
-    for j, (c, t, w, n) in enumerate(pecas_tira[:9]):
-        tt = -t   # aponta para cima ao longo da tira
-        if j % 2 == 0:
-            ossos += vertebra(f"vert_{lado}_{j}", c + n * E_EST, tt, w, n, 1.0, m["osso"])
-        else:
-            ossos += falanges_v(f"fal_{lado}_{j}", c + n * E_EST, tt, w, n, m["osso"])
-estola_ossos = juntar(ossos, "estola_ossos")
-vestir(estola_ossos, estola)
-
-ossos = []
-for s in (1, -1):
-    for j, z in enumerate((0.93, 0.83, 0.73, 0.63)):
-        hit, _ = raio(t_saia, (s * X_EST, -0.8, z), (0, 1, 0))
-        c = Vector((s * X_EST, hit.y - 0.012 - E_EST, z))
-        t, w, n = Vector((0, 0, 1)), Vector((1, 0, 0)), Vector((0, -1, 0))
-        if j % 2 == 0:
-            ossos += vertebra(f"vp_{s}_{j}", c, t, w, n, 0.9, m["osso"])
-        else:
-            ossos += falanges_v(f"fp_{s}_{j}", c, t, w, n, m["osso"], 0.9)
-    hit, _ = raio(t_saia, (s * X_EST, -0.8, 0.50), (0, 1, 0))
-    bico = Vector((s * X_EST, (hit.y if hit else -0.3) - 0.025, 0.478))
-    ossos.append(tubo("cordao_p", [bico + Vector((0, 0.004, 0.01)), bico - Vector((0, 0, 0.012))], 0.0015,
-                      m["osso"], lados=5))
-    ossos.append(osso_longo("fal_pend", bico - Vector((0, 0, 0.012)), bico - Vector((0, 0.004, 0.05)),
-                            0.0065, m["osso"]))
-estola_ossos_pontas = juntar(ossos, "estola_ossos_pontas")
-vestir(estola_ossos_pontas, estola_pontas)
+# --- âncoras para o setor Props (coluna vertebral nas costas, franja na frente) ---
+# Só dados: os ossos são do Props. Coluna: 14 vértebras + sacro no meio do painel de
+# trás (z 1,20 -> 0,71; sacro 0,68 -> 0,58); franja: 5 falanges na barra da frente,
+# a cada 5,5 cm. Cada âncora = ponto na face de fora + normal (para fora).
+_t_ec = PN.arvore(escapulario_costas)
+_t_ef = PN.arvore(escapulario_frente)
+ANCORAS = {"escapulario_coluna": [], "escapulario_franja": []}
+for _z in [1.20 - (1.20 - 0.71) * k / 13 for k in range(14)] + [0.65]:
+    _hit, _nor = raio(_t_ec, Vector((0, 0.6, _z)), Vector((0, -1, 0)))
+    if _hit is not None:
+        ANCORAS["escapulario_coluna"].append({"co": [round(c, 4) for c in _hit], "normal": [round(c, 3) for c in _nor],
+                                              "tipo": "sacro" if _z < 0.7 else "vertebra"})
+_cof = PN.coords(escapulario_frente, False)
+_zb = float(_cof[:, 2].min())
+for _x in (-0.11, -0.055, 0.0, 0.055, 0.11):
+    _hit, _nor = raio(_t_ef, Vector((_x, -0.6, _zb + 0.012)), Vector((0, 1, 0)))
+    if _hit is not None:
+        ANCORAS["escapulario_franja"].append({"co": [round(c, 4) for c in _hit], "normal": [round(c, 3) for c in _nor],
+                                              "pendura_de_z": round(_zb, 4)})
+(AQUI / "pano" / "ancoras_props.json").write_text(json.dumps(ANCORAS, ensure_ascii=False, indent=1), encoding="utf-8")
+print("[venancio] âncoras para Props:", {k: len(v) for k, v in ANCORAS.items()})
 
 # ==========================================================================
 # Pele coberta some (depois de TODAS as zonas, cascas e peças de vestir)
@@ -1032,35 +732,27 @@ vestir(estola_ossos_pontas, estola_pontas)
 ocultar_pele(corpo, z_tronco | z_pernas | z_pes_oc)
 
 # ==========================================================================
-# Cinto de corda torcida (anel em Hips; pontas seguem a saia)
+# Cinto de corda torcida (anel em Hips; pontas seguem a saia). Passa POR CIMA do
+# escapulário na frente e POR BAIXO dele nas costas (o painel de trás foi
+# simulado sobre ela: simular_pano.corda_costas usa o mesmo anel).
 # ==========================================================================
-t_cintura = arvore(habito_tronco, habito_saia, estola, estola_pontas)
-Z_CINTO, CINTO_YC, R_CORDA = 1.0, -0.035, 0.013
-N_CINTO = 72
+Z_CINTO, CINTO_YC, R_CORDA, N_CINTO = SP.Z_CINTO, SP.CINTO_YC, SP.R_CORDA, SP.N_CINTO
+_rs_costas = SP.anel_cinto(PN.arvore(habito_tronco, habito_saia))
+_rs_frente = SP.anel_cinto(PN.arvore(habito_tronco, habito_saia, escapulario_frente))
 rs = []
-for k in range(N_CINTO):
-    a = 2 * math.pi * k / N_CINTO
-    d = Vector((math.sin(a), -math.cos(a), 0))
-    r = 0.12
-    for z in (Z_CINTO - R_CORDA, Z_CINTO, Z_CINTO + R_CORDA):
-        hit, _ = raio(t_cintura, Vector((0, CINTO_YC, z)) + d * 0.6, -d)
-        if hit:
-            r = max(r, (Vector((hit.x, hit.y - CINTO_YC, 0))).length)
-    rs.append(r + R_CORDA * 0.8)
-rs = [(rs[k - 1] + 2 * rs[k] + rs[(k + 1) % N_CINTO]) / 4 for k in range(N_CINTO)]
+for _k in range(N_CINTO):           # frente (|a| < 80°): por fora do escapulário
+    _a = 2 * math.pi * _k / N_CINTO
+    _f = 1 - suave(math.radians(70), math.radians(90), abs(((_a + math.pi) % (2 * math.pi)) - math.pi))
+    rs.append(_rs_frente[_k] * _f + _rs_costas[_k] * (1 - _f))
 
 
 def ponto_anel(a, dr=0.0, z=Z_CINTO):
-    k = (a % (2 * math.pi)) / (2 * math.pi) * N_CINTO
-    k0 = int(k) % N_CINTO
-    f = k - int(k)
-    r = rs[k0] * (1 - f) + rs[(k0 + 1) % N_CINTO] * f + dr
-    return Vector((r * math.sin(a), CINTO_YC - r * math.cos(a), z))
+    return SP.ponto_anel(rs, a, dr, z)
 
 
 M_CORDA = PR.mat(m, "cinza_mortalha__corda")
 fios = []
-N_PASSOS = 150
+N_PASSOS = 110
 for fase in (0.0, math.pi):
     pts = []
     for i in range(N_PASSOS + 1):
@@ -1070,19 +762,24 @@ for fase in (0.0, math.pi):
         ph = fase + 2 * math.pi * i / N_PASSOS * 26
         pts.append(c + (rad * math.cos(ph) + Vector((0, 0, 1)) * math.sin(ph)) * R_CORDA * 0.45)
     fios.append(tubo("fio", pts, R_CORDA * 0.6, M_CORDA, lados=6, tampas=False))
-A_NO = math.radians(38)       # nó do lado esquerdo-frente
+A_NO = math.radians(-40)      # nó na frente-direita (design v2)
 no = ponto_anel(A_NO, 0.012)
 fios.append(aplicar_transf(esfera("no", tuple(no), (0.022, 0.016, 0.02), M_CORDA,
                                   segmentos=10, aneis=7)))
-for j, (dx, comp) in enumerate(((0.012, 0.25), (-0.010, 0.21))):
-    p0 = no + Vector((dx, -0.004, -0.012))
-    pts = [p0 + Vector((dx * 0.6 * u + 0.01 * math.sin(3 * u), -0.012 * u, -comp * u)) for u in
-           [i / 10 for i in range(11)]]
-    for i in range(1, len(pts)):        # por fora da saia
+t_saia = PN.arvore(habito_saia, escapulario_frente)
+_dir60 = Vector((math.sin(math.radians(-60)), -math.cos(math.radians(-60)), 0))
+_pontas = (
+    # longa: cai até z ≈ 0,62 e termina num nó
+    [no + Vector((0.006 * u, -0.012 * u, -(no.z - 0.62) * u)) for u in [i / 14 for i in range(15)]],
+    # curta (~22 cm): puxa para -60°, onde o Props pendura o crânio do peregrino
+    [no + _dir60 * (0.07 * u) + Vector((0, 0, -0.20 * u ** 1.1)) for u in [i / 10 for i in range(11)]],
+)
+for j, pts in enumerate(_pontas):
+    for i in range(1, len(pts)):        # por fora da saia e do escapulário
         hit, nor = t_saia.find_nearest(pts[i])[:2]
-        if hit is not None and (pts[i] - hit).dot(nor) < 0.014:
-            pts[i] = hit + nor * 0.014
-    fios.append(tubo("ponta", pts, 0.008, M_CORDA, lados=6))
+        if hit is not None and (pts[i] - hit).dot(nor) < 0.012:
+            pts[i] = hit + nor * 0.012
+    fios.append(tubo("ponta", pts, 0.0075, M_CORDA, lados=6))
     fios.append(aplicar_transf(esfera("no_p", tuple(pts[-1]), (0.012, 0.012, 0.014), M_CORDA,
                                       segmentos=8, aneis=6)))
 cinto_corda = juntar(fios, "cinto_corda")
@@ -1097,11 +794,11 @@ Y_FRENTE_CINTO = ponto_anel(0).y
 # medidas do corpo e da roupa atuais (cinto, saia, mão fechada). montar() também
 # exporta props/<nome>.glb e prende cada malha no osso. Ver props.md.
 # ==========================================================================
-t_quadril = arvore(habito_saia, estola_pontas)
+t_quadril = arvore(habito_saia, escapulario_frente)
 PROPS = PR.montar(m, {
     "arm": arm, "pose": POSE, "ponto_anel": ponto_anel, "Z_CINTO": Z_CINTO, "R_CORDA": R_CORDA,
     "CINTO_YC": CINTO_YC, "t_quadril": t_quadril, "saia": habito_saia,
-    "mao": [_tmp_necrose, _tmp_pontas], "pasta": AQUI})
+    "mao": [_tmp_necrose, _tmp_pontas], "pasta": AQUI, "ancoras_escapulario": ANCORAS})
 for _k, _v in PR.RELATORIO.items():
     print("[venancio] props:", _k, _v)
 topo_h = PR.RELATORIO["topo_h"]
@@ -1184,7 +881,8 @@ TRIS_PECAS = {o.name: tris(o) for o in bpy.context.scene.objects if o.type == "M
 # margem. Só entram regiões que não balançam com os ossos sec_ do Animador: a pele
 # (cabeça sob o capuz, pescoço), o forro e a parede do capuz, o hábito do peito sob a
 # mozeta e o capuz (z > 1,33), as meias acima de 0,74 m (a barra só balança abaixo do
-# meio da coxa), o lado de dentro do cinto de corda e o verso dos ossos da estola.
+# meio da coxa), o lado de dentro do cinto de corda, o escapulário sob a mozeta e o
+# avesso da saia acima de 0,82 m.
 POSES_VIS = [
     {},
     POSE,
@@ -1269,19 +967,24 @@ def apagar_invisiveis(ob, visiveis, candidata, margem=2):
 
 
 _z_topo_corpo = max(v.co.z for v in corpo.data.vertices)
+_fo_saia = attr_face(habito_saia, "pano_folha")
 ALVOS_VIS = {   # objeto: (pode apagar a face?, margem)
     corpo: (lambda p: p.material_index != 1 and p.center.z < _z_topo_corpo - 0.012
             and p.center.z > Z_SOLA + 0.006, 2),
     capuz: (lambda p: True, 2),
+    capuz_forro: (lambda p: True, 2),
     habito_tronco: (lambda p: p.center.z > 1.33, 2),
     meias: (lambda p: p.center.z > 0.74, 2),
     cinto_corda: (lambda p: True, 1),
-    estola_ossos: (lambda p: True, 1),
-    estola_ossos_pontas: (lambda p: True, 1),
+    # sob a mozeta (o escapulário não tem osso sec_ no alto)
+    escapulario_frente: (lambda p: p.center.z > 1.30, 2),
+    escapulario_costas: (lambda p: p.center.z > 1.24, 2),
+    # avesso da saia acima da zona que balança (os sec_barra só pegam abaixo de 0,80 m)
+    habito_saia: (lambda p: p.center.z > 0.82 and _fo_saia[p.index] == PN.FOLHA_DENTRO, 2),
 }
 OCLUSORES = [corpo, barba, meias, pes_panos, habito_tronco, habito_saia, manga_esquerda,
-             manga_direita, mozeta, capuz, estola, estola_pontas, estola_ossos,
-             estola_ossos_pontas, cinto_corda]
+             manga_direita, faixa_braco, mozeta, capuz, capuz_forro, escapulario_frente,
+             escapulario_costas, cinto_corda]
 _vis = faces_visiveis(list(ALVOS_VIS), OCLUSORES, POSES_VIS, direcoes_camera())
 for _ob, (_cand, _mg) in ALVOS_VIS.items():
     _antes = tris(_ob)
@@ -1321,16 +1024,23 @@ corpo_final = montar_malha("corpo", [(corpo, "corpo"), (barba, "barba"),
 roupa = montar_malha("roupa", [
     (habito_tronco, "habito_tronco"), (meias, "meias"), (pes_panos, "pes_panos"),
     (habito_saia, "habito_saia"), (manga_esquerda, "manga_esquerda"), (manga_direita, "manga_direita"),
-    (mozeta, "mozeta"), (capuz, "capuz"), (estola, "estola"), (estola_pontas, "estola_pontas"),
-    (estola_ossos, "estola_ossos"), (estola_ossos_pontas, "estola_ossos_pontas"),
-    (cinto_corda, "cinto_corda")])
+    (faixa_braco, "faixa_braco"), (escapulario_frente, "escapulario_frente"),
+    (escapulario_costas, "escapulario_costas"), (mozeta, "mozeta"), (capuz, "capuz"),
+    (capuz_forro, "capuz_forro"), (cinto_corda, "cinto_corda")])
 cajado = montar_malha("cajado", [(PROPS_OBJ["cajado_haste"], "cajado_haste"),
                                  (PROPS_OBJ["campainha"], "campainha")])
 acessorios = montar_malha("acessorios", [
     (PROPS_OBJ["livro_capa"], "livro_capa"), (PROPS_OBJ["corrente"], "corrente"),
     (PROPS_OBJ["tinteiro_chifre"], "tinteiro_chifre"), (PROPS_OBJ["cranio_cinto"], "cranio_cinto"),
     (PROPS_OBJ["rosario"], "rosario")])
-almas = montar_malha("almas", [(PROPS_OBJ[n], n) for n in PR.ALMAS])
+# design v2: só as almas do design.json (alma_cranio e alma_baixa saíram); as que o
+# props.py ainda cria são apagadas aqui até o setor Props atualizar a lista
+_PECAS_DESIGN = {p_["nome"] for p_ in design["pecas"]}
+for _n in [n for n in PR.ALMAS if n not in _PECAS_DESIGN]:
+    if PROPS_OBJ.get(_n) is not None:
+        bpy.data.objects.remove(PROPS_OBJ.pop(_n), do_unlink=True)
+        print("[venancio] alma fora do design v2 apagada:", _n)
+almas = montar_malha("almas", [(PROPS_OBJ[n], n) for n in PR.ALMAS if n in PROPS_OBJ])
 corpo = corpo_final
 
 # UV dos props: cada prop vinha num quadrado 0–1 próprio (props.py), com a mesma
@@ -1360,7 +1070,34 @@ for ob in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
 # Materiais e texturas (setor Materiais, materiais.py): logo antes das saídas
 # ==========================================================================
 import materiais as MAT
+# Avessos do pano (design v2): a mesma textura do direito até o setor Materiais
+# definir a sua (só em memória: materiais.py não muda)
+MAT.TEXTURAS.setdefault("habito__avesso", MAT.TEXTURAS["habito"])
+MAT.TEXTURAS.setdefault("cinza_mortalha__avesso", MAT.TEXTURAS.get("cinza_mortalha__la", MAT.TEXTURAS.get("cinza_mortalha")))
+_PECAS_PANO = ("habito_saia", "manga_esquerda", "mozeta", "capuz", "capuz_forro",
+               "escapulario_frente", "escapulario_costas")
+
+
+def _uv_pano(ob):
+    """UV0 do pano simulado (pano_m, em METROS: s·perímetro, t·comprimento)."""
+    ids = {n: int(i) for i, n in json.loads(ob["pecas"]).items()}
+    alvo = {ids[n] for n in _PECAS_PANO if n in ids}
+    at = ob.data.attributes["peca"].data
+    uv = ob.data.uv_layers.active.data
+    out = {}
+    for p in ob.data.polygons:
+        if at[p.vertices[0]].value in alvo:
+            for li in p.loop_indices:
+                out[li] = tuple(uv[li].uv)
+    return out
+
+
+_UV_PANO = _uv_pano(roupa)
 MAT.aplicar_materiais(AQUI)
+_uvl = roupa.data.uv_layers.active.data
+for _li, _uv in _UV_PANO.items():         # o uv_mundo do materiais.py não serve para pano caído
+    _uvl[_li].uv = _uv
+print("[venancio] UV em metros do pano simulado restaurado em", len(_UV_PANO), "cantos")
 
 # ==========================================================================
 # Saídas (GLB + FBX + renders)
@@ -1369,6 +1106,109 @@ MAT.aplicar_materiais(AQUI)
 # para cima o cajado apontaria o crânio para a frente do rosto e esconderia a
 # cabeça na câmera do rig_teste (o punho também entra no teste de deformação)
 TESTE = {**POSE_TESTE, P + "RightHand": (0, -60, 0)}
+
+
+def medir_pernas(arm, roupa, acoes=("walk-loop", "run-loop")):
+    """Perna fora do pano (tolerância zero) em T-pose e em TODOS os quadros das
+    ações: pontos das meias a até 4 cm da saia (folha de fora) que um raio
+    horizontal, do eixo do quadril para fora, não encontra pano; abaixo da barra
+    + 3 cm não conta (o pé passa por baixo). Também mede o pior quadro."""
+    ids = {n: int(i) for i, n in json.loads(roupa["pecas"]).items()}
+    at = [0] * len(roupa.data.vertices)
+    roupa.data.attributes["peca"].data.foreach_get("value", at)
+    fo = attr_face(roupa, "pano_folha")
+    v_meia = [i for i, x in enumerate(at) if x == ids["meias"]]
+    f_saia = [tuple(p.vertices) for p in roupa.data.polygons
+              if at[p.vertices[0]] == ids["habito_saia"] and fo[p.index] == PN.FOLHA_FORA]
+    v_saia = sorted({i for f in f_saia for i in f})
+    import numpy as _np
+    # vértices das beiradas dos CORTES da saia (borda que não é cós nem barra): a
+    # perna vista pela fenda de um corte conta à parte da perna que fura o pano
+    st_r = PN.ler_st(roupa)
+    cont = {}
+    for f in f_saia:
+        for a_, b_ in zip(f, f[1:] + f[:1]):
+            k_ = (min(a_, b_), max(a_, b_))
+            cont[k_] = cont.get(k_, 0) + 1
+    t_max = {}
+    for i in v_saia:
+        k_ = round(float(st_r[i][0]), 4)
+        t_max[k_] = max(t_max.get(k_, 0.0), float(st_r[i][1]))
+    v_corte = sorted({i for (a_, b_), n_ in cont.items() if n_ == 1 for i in (a_, b_)
+                      if 0.08 < float(st_r[i][1]) < t_max.get(round(float(st_r[i][0]), 4), 1.0) - 0.03})
+
+    def um_quadro(lista=None):
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = roupa.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = _np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(-1, 3) @ _np.array(roupa.matrix_world.to_3x3()).T + _np.array(roupa.matrix_world.translation)
+        h = arm.matrix_world @ arm.pose.bones[P + "Hips"].head
+        eixo = (h.x, h.y)
+        cs = co[v_saia]
+        ang = _np.arctan2(cs[:, 0] - eixo[0], -(cs[:, 1] - eixo[1]))
+        zb = _np.full(72, 9.0)
+        _np.minimum.at(zb, ((ang + _np.pi) / (2 * _np.pi) * 72).astype(int) % 72, cs[:, 2])
+
+        def z_barra(x, y):
+            a = math.atan2(x - eixo[0], -(y - eixo[1]))
+            return float(zb[int((a + math.pi) / (2 * math.pi) * 72) % 72])
+        lst = []
+        n, pior = PN.perna_fora(co[v_meia], co, f_saia, perto=0.04, eixo=eixo, z_barra=z_barra, lista=lst)
+        cc = co[v_corte] if v_corte else _np.zeros((0, 3))
+        pela_fenda = [q for q in lst if len(cc) and _np.min(_np.linalg.norm(cc - _np.array(q[:3]), axis=1)) < 0.05]
+        furo = [q for q in lst if q not in pela_fenda]
+        if lista is not None:
+            lista.extend(furo)
+        return len(furo), (round(max(q[3] for q in furo) * 1000, 1) if furo else 0.0), len(pela_fenda)
+
+    out = {}
+    pose_descanso(arm)
+    bpy.context.view_layer.update()
+    _r = um_quadro()
+    out["tpose"] = {"pontos": _r[0], "pior_mm": _r[1], "pela_fenda_dos_cortes": _r[2]}
+    ad = arm.animation_data
+    for nome in acoes:
+        act = bpy.data.actions.get(nome)
+        if act is None:
+            out[nome] = "ação não encontrada"
+            continue
+        ad.action = act
+        if act.slots:
+            ad.action_slot = act.slots[0]
+        f0, f1 = (int(x) for x in act.frame_range)
+        piores, tot, fenda, q_ruins = (0, 0.0, None), 0, 0, 0
+        for f in range(f0, f1 + 1):
+            bpy.context.scene.frame_set(f)
+            n, pior, nf = um_quadro()
+            tot += n
+            fenda += nf
+            q_ruins += n > 0
+            if (n, pior) > piores[:2]:
+                piores = (n, pior, f)
+        out[nome] = {"quadros": f1 - f0 + 1, "quadros_com_perna_fora": q_ruins, "pontos_total": tot,
+                     "pior_quadro": piores[2], "pontos_no_pior": piores[0], "pior_mm": piores[1],
+                     "vistos_pela_fenda_dos_cortes_total": fenda}
+        if piores[2] is not None:          # onde: histograma (lado, altura) no pior quadro
+            bpy.context.scene.frame_set(piores[2])
+            lst = []
+            um_quadro(lst)
+            h = arm.matrix_world @ arm.pose.bones[P + "Hips"].head
+            hist = {}
+            for x, y, z, d in lst:
+                a = round(math.degrees(math.atan2(x - h.x, -(y - h.y))) / 30) * 30
+                k = f"{a:+d}° z{round(z, 1)}"
+                hist[k] = hist.get(k, 0) + 1
+            out[nome]["onde_no_pior"] = dict(sorted(hist.items()))
+        ad.action = None
+    bpy.context.scene.frame_set(1)
+    pose_descanso(arm)
+    print("[venancio] perna fora da saia:", out)
+    return out
+
+
 if RAPIDO:
     pasta = pathlib.Path(RAPIDO)
     posar(arm, POSE)
@@ -1432,6 +1272,46 @@ else:
     _sp = _iu.spec_from_file_location("venancio_animacao", AQUI / "animacao.py")
     ANIM = _iu.module_from_spec(_sp)
     _sp.loader.exec_module(ANIM)
+    # design v2: a estola virou escapulário. O animacao.py ainda pede as peças antigas;
+    # a frente/costas do escapulário fazem o papel das pontas (abaixo de 0,80 m seguem
+    # os sec_barra). Só em memória: animacao.py não muda.
+    _vdp = ANIM._vertices_da_peca
+    _ALIAS = {"estola_pontas": "escapulario_frente", "estola_ossos_pontas": "escapulario_costas"}
+
+    def _vdp_v2(ob, nome):
+        ids = ANIM._ids(ob)
+        nome = nome if nome in ids else _ALIAS.get(nome, nome)
+        return _vdp(ob, nome) if nome in ids else []
+    ANIM._vertices_da_peca = _vdp_v2
     POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE)
+    MEDIDAS_PERNA = medir_pernas(arm, roupa)
+    if os.environ.get("VENANCIO_DIAG"):        # desenvolvimento: render dos piores quadros
+        _pd = pathlib.Path(os.environ["VENANCIO_DIAG"])
+        _mw = bpy.data.worlds.new("diag")
+        _mw.use_nodes = True
+        _mw.node_tree.nodes["Background"].inputs["Color"].default_value = hex_para_linear("#E9E6E1")
+        _mw.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
+        bpy.context.scene.world = _mw
+        _luzes = []
+        for _rot, _f in (((50, 0, 35), 2.6), ((60, 0, -50), 1.2), ((-60, 0, 160), 2.5)):
+            bpy.ops.object.light_add(type="SUN", rotation=tuple(math.radians(r) for r in _rot))
+            bpy.context.object.data.energy = _f
+            _luzes.append(bpy.context.object)
+        for _an in ("walk-loop", "run-loop"):
+            _act = bpy.data.actions[_an]
+            arm.animation_data.action = _act
+            arm.animation_data.action_slot = _act.slots[0]
+            bpy.context.scene.frame_set(MEDIDAS_PERNA[_an]["pior_quadro"])
+            for _az in (-30, -140, 140, 30):
+                _h = arm.matrix_world @ arm.pose.bones[P + "Hips"].head
+                cam, mira = bl._camera(Vector((_h.x, _h.y, 0.45)), 4, _az, 8, 1.05)
+                bl._render(_pd / f"diag_{_an}_{_az}.png", 500, 12)
+                bl._limpa([cam, mira])
+            arm.animation_data.action = None
+        bl._limpa(_luzes)
+        bpy.context.scene.frame_set(1)
+        pose_descanso(arm)
+    (AQUI / "pano" / "medidas_animacao.json").write_text(json.dumps(MEDIDAS_PERNA, ensure_ascii=False, indent=1),
+                                                         encoding="utf-8")
     gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE_SEC, pose_teste=TESTE_SEC, animacoes=True)
     ANIM.exportar_mixamo(arm, AQUI, design["nome"])     # por último: apaga os sec_

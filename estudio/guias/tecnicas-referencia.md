@@ -21,6 +21,26 @@ foram estas, e nenhuma delas é a simulação:
 Regra: **toda peça de pano tem borda acabada e desenho em metros do pano.** Pano liso, sem
 borda e sem costura lê como massinha, por melhor que seja o caimento.
 
+## 0b. A prega é DESENHADA, a simulação só assenta (o ponto que faltava)
+Na referência o pano já **nasce** com pregas regulares e o fundo delas já nasce escuro. A
+física só dá peso. Esperar a simulação inventar dobras dá pano liso com amassados
+aleatórios. `f` = 0 em cima, 1 na barra; `k` = 0..1 na largura; `liso` = smoothstep.
+| Peça | Prega (raio somado) | Cor do vértice (multiplica) |
+|---|---|---|
+| Capa | `dobra = cos((k−0,5)·2π·6)`; `r += 0,026·liso(0,12, 0,9, f)·(1+dobra) + 0,05·f`; abre 36% mais larga embaixo | `1 − 0,17·liso(0,12, 0,9, f)·(1−dobra)` |
+| Saia | `dobra = sin(k·2π·(4 na folha de trás, 2 em cada folha da frente) + 0,6)`; `r += 0,012·f·(1+dobra)` | `1 − 0,14·f·(1−dobra)`; avesso × 0,5 |
+| Capuz, parte de baixo | `0,007·sin(ph·6 + th·2,5)·liso(0,9, 2,2, th)` e, na descida, `0,003·sin(ph·8 + 0,5)` | forro a 35% |
+
+- Vale escuro e crista clara **na cor** é o que faz a prega ler de longe em qualquer luz:
+  `1 − 0,17·(1−dobra)` chega a **−34%** no fundo da prega.
+- Pintura do pano: cor base × trama a 30% × (0,95 a 1,0 de ruído fino). Faixa da borda em
+  OUTRA cor, com linha de sombra de 4 mm a −35% na costura da faixa. Pesponto a 2,4 cm da
+  barra, 65% cheio, 90 traços por metro, −35%. Costura do meio das costas com 2,2 mm, −40%.
+  Peça aplicada: sombra de 4 mm em volta, −30%.
+- O pano é **limpo**. O interesse vem da prega, da faixa, da costura e do contraste entre peças.
+- Conferir sempre em **pose** (`idle-loop`), ao lado da referência e na mesma luz. A T-pose
+  esconde a saia que afunila nas pernas e a capa que vira tábua.
+
 ## 1. Pano solto simulado (Cloth do Blender)
 A referência usou uma grade de pontos com peso (Verlet). No Blender o equivalente é o
 modificador Cloth sobre uma grade/tubo, com pinning e colisão.
