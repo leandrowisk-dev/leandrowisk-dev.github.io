@@ -57,7 +57,8 @@ VERTEBRAS = ((66, 54, 42, 16, 78), (70, 58, 45, 36, 94), (68, 57, 44, 44, 92), (
 CODIGO = dict(anel=11, cranio=20, olho=30, luz_anel=31, raiz=40, haste=41, toco=42, tutano=43, pega=50, tira=51,
               linho=60, ponta=61, ponteira=70, virola=71, gancho=72, cravo=73)
 OLHO = (0.0262, -0.0500, -0.0090)              # centro da lente da órbita (m, crânio em escala 1; x espelha)
-CRANIO = dict(centro=(30, -26, 1964), escala=0.92, queixo=12, tombo=8)
+# queixo > 0 baixa o rosto, < 0 ergue: a câmera do jogo olha de cima (~33°) e a arcada escondia as órbitas acesas
+CRANIO = dict(centro=(30, -18, 1966), escala=0.92, queixo=-14, tombo=8)
 
 
 def _pr():
@@ -794,7 +795,7 @@ GARRAS = (([(-12, 44, -92), (-30, 66, -45), (-58, 48, -2), (-68, 12, 42), (-46, 
 
 
 def raiz(m, arv_cranio=None, M_cranio=None, escala=0.92, dedos=True, garras=GARRAS, tris=1200,
-         pescoco=((0, 0, 1796), (3, 1, 1822), (13, 6, 1852), (25, 11, 1892), (30, 10, 1930))):
+         pescoco=((0, 0, 1796), (3, 1, 1822), (13, 6, 1852), (25, 8, 1892), (30, 2, 1930))):
     """Madeira acima da virola: pescoço que entra no crânio, dedos que abraçam as 2 primeiras vértebras e
     garras que seguram a calota. Um campo só: tudo solda e sai torcido do mesmo tronco."""
     PR = _pr()

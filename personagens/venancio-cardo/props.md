@@ -103,9 +103,9 @@ saem em metros com a origem na pega.
 | `curva_espinha(m, vertebras, quebras, velhas)` | a fileira na curva, o anel do Tomé, o tutano e a luz | | 3 866 |
 | `cranio_atado(m, centro, escala, queixo, tombo, atado)` | crânio esculpido, órbitas acesas, tira na boca | `atado=False` abre a boca e tira o couro (t6) | 2 996 |
 
-**Medidas reais:** 2,149 m de altura; cabeça de 285 mm de lado a lado, 224 mm de fundo e 354 mm de altura; raio máximo 178 mm
-(espinho 4). Vãos: vértebra × crânio 14 mm, vértebra × tira 6 mm, crânio × virola 39 mm, sino × haste
-5 mm, sino × crânio 32 mm. A argola descansa no gancho.
+**Medidas reais:** 2,149 m de altura; cabeça de 286 mm de lado a lado, 228 mm de fundo e 356 mm de altura; raio máximo 178 mm
+(espinho 4). Vãos: vértebra × crânio 18 mm, vértebra × tira 22 mm, crânio × virola 54 mm, sino × haste
+5 mm, sino × crânio 74 mm. O crânio ergue o rosto 14° para as órbitas aparecerem na câmera do jogo. A argola descansa no gancho.
 
 **O que mudou do `cajado.md`** (depois de ver o barro):
 - vértebras uns 25% maiores e espinhos até 44 mm: no papel elas sumiam a 150 px;

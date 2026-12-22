@@ -163,8 +163,10 @@ fica na perpendicular do plano (`v`: x +0,57, y +0,82).
   11 fica em 0,90. O crânio é o mais claro de todos (1,0).
 
 ### 3.6 O crânio do abade
-- Malha de hoje em **escala 0,92**, com a origem em **(37, -26, 1964)** e a face para a frente (-y).
-- Queixo 12° para baixo, e a cabeça **tombada 8° para o lado do corpo**: ele escuta os nomes.
+- Malha de hoje em **escala 0,92**, com a origem em **(30, -18, 1966)** e a face para a frente (-y).
+- **Rosto erguido 14°**, e a cabeça **tombada 8° para o lado do corpo**: ele escuta os nomes. Antes o
+  queixo descia 12°, e na câmera do jogo (~33° de cima) a arcada escondia as órbitas acesas.
+- O pescoço de madeira entra no furo da base logo atrás da mandíbula e acaba em (30, 2, 1930).
 - **Boca fechada**, com a mandíbula 8 mais acima. Uma **tira de couro de 22 × 3** passa sob o queixo,
   sobe pelas têmporas atrás das órbitas e fecha no alto. O caminho é o das tiras de hoje, começando em
   (0, -45, -118). Foi Venâncio quem atou: ele tem medo do que o abade diria. **No nível 6 a tira arrebenta.**
@@ -186,9 +188,9 @@ Só isso. São três pontos em triângulo, com o osso claro em volta. Haste aces
 | Largura vista de frente | | cerca de 250, ou 21 px (era 12) |
 | Haste entre z 1620 e 1790 | não engrossa | Ø 40, reta |
 | Vão de dentro da curva | 40 ou mais | 36 a 70, do alto para o lado |
-| Sino × queixo | sem tocar | cerca de 12 entre gancho e queixo |
+| Sino × queixo | sem tocar | 58 entre gancho e crânio, na malha |
 
-São contas sobre a tabela, sem modelo. O artista confere na malha: o ponto mais justo é queixo × gancho.
+São contas sobre a tabela, sem modelo. Na malha, o ponto mais justo do crânio é a vértebra: 18 de folga.
 
 ### 3.9 Triângulos
 | Haste, talhos e pega | Ponteira | Linho | Virola e gancho | Raízes | 11 vértebras | Crânio com dentes | Tira e luz | Sino | **Total** |
@@ -218,7 +220,7 @@ Cores e triângulos estão no `kits.json`. Só a arma tem nome próprio.
 
 A **haste torta** serve do nível 1 ao 5, só com outra pintura. O **gancho do sino** e o ponto do sino são
 iguais em todas. O crânio usa sempre a escala 0,92 e **ergue o rosto** (a câmera do jogo
-vem de cima, uns 33°, e a sobrancelha esconde os olhos acesos do crânio reto): 15° nos níveis 3, 4 e 6 e 10° no 5. Limites: topo até z 2150, raio da cabeça até 178.
+vem de cima, uns 33°, e a sobrancelha esconde os olhos acesos do crânio reto): 14° no nível 0, 15° nos níveis 3, 4 e 6 e 10° no 5. Limites: topo até z 2150, raio da cabeça até 178.
 
 | Nível | Material | Arma | Contorno em uma palavra | Motivo que as peças repetem |
 |---|---|---|---|---|
