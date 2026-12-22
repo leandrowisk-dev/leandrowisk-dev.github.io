@@ -13,10 +13,9 @@
       "fim": "2026-12-21T23:48:49+00:00"
     },
     "designer": {
-      "inicio": "2026-12-22T02:13:56+00:00",
-      "estado": "concluido",
-      "nota": "Armadura v3 especificada",
-      "fim": "2026-12-22T02:20:17+00:00"
+      "inicio": "2026-12-22T08:56:25+00:00",
+      "estado": "em_andamento",
+      "nota": "Kits: 6 níveis de equipamento para 5 encaixes e a arma"
     },
     "modelador": {
       "inicio": "2026-12-22T00:08:34+00:00",
@@ -47,6 +46,6 @@
       "nota": "Pano ao andar e correr, ombreiras com o braço erguido"
     }
   },
-  "atualizado": "2026-12-22T04:03:04+00:00",
+  "atualizado": "2026-12-22T08:56:25+00:00",
   "rodada": 10
 }

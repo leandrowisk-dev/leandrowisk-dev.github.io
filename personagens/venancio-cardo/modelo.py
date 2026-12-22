@@ -1312,5 +1312,8 @@ else:
     (AQUI / "pano" / "medidas_animacao.json").write_text(json.dumps(MEDIDAS_PERNA, ensure_ascii=False, indent=1),
                                                          encoding="utf-8")
     gerar_saidas_rig(AQUI, design["nome"], arm, pose=POSE_SEC, pose_teste=TESTE_SEC, animacoes=True)
+    if os.environ.get("VENANCIO_BLEND"):       # cena pronta (malhas, pesos, texturas, ações) para o kits.py
+        pose_descanso(arm)
+        bpy.ops.wm.save_as_mainfile(filepath=os.environ["VENANCIO_BLEND"], copy=True, compress=True)
     ARM.pesos_mixamo([armadura])
     ANIM.exportar_mixamo(arm, AQUI, design["nome"])     # por último: apaga os sec_
