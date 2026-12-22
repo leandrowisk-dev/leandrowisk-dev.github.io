@@ -41,10 +41,11 @@
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
-      "estado": "em_andamento",
-      "nota": "Ataque único pronto; consertando a saia que infla quando ele está parado"
+      "estado": "concluido",
+      "nota": "10 animações prontas: um ataque só, com volta suave ao parado",
+      "fim": "2026-12-22T12:03:33+00:00"
     }
   },
-  "atualizado": "2026-12-22T12:01:15+00:00",
+  "atualizado": "2026-12-22T12:03:33+00:00",
   "rodada": 10
 }

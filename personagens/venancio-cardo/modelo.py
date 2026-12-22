@@ -1225,8 +1225,8 @@ else:
     ANIM = _iu.module_from_spec(_sp)
     sys.modules["venancio_animacao"] = ANIM   # o inspect.getsource das classes dele precisa disto
     _sp.loader.exec_module(ANIM)
-    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None, ancoras=PR.SEC)
-    PR.pesos_finais(roupa, corpo, acessorios, ANIM)
+    POSE_SEC, TESTE_SEC, _ = ANIM.aplicar(arm, POSE, TESTE, ["idle-loop"] if SO_GLB else None, ancoras=PR.SEC,
+                                        antes_das_acoes=lambda: PR.pesos_finais(roupa, corpo, acessorios, ANIM))
     ARM.animar_telhas(arm)
     POSE_SEC.update(ARM.pose_telhas(arm, POSE_SEC))
     TESTE_SEC.update(ARM.pose_telhas(arm, {**POSE_SEC, **TESTE_SEC}))

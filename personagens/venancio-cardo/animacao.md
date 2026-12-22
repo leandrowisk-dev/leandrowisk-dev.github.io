@@ -58,12 +58,12 @@ máxima entre todos os ossos (o `refazer_acoes.py` imprime esta medida como `[em
 
 | Ação | Posição | Rotação | Velocidade |
 |---|---|---|---|
-| `attack` | 0,0 mm | 0,07° | 0,45 mm e 0,36° por quadro |
-| `cast` | 0,0 mm | 0,07° | 0,31 mm e 0,20° por quadro |
-| `summon` | 0,0 mm | 0,07° | 0,20 mm e 0,14° por quadro |
-| `hit` | 0,0 mm | 0,07° | 1,02 mm e 0,31° por quadro |
-| `turn_l` | 0,0 mm | 0,07° | 1,71 mm e 0,42° por quadro |
-| `turn_r` | 0,0 mm | 0,07° | 2,02 mm e 0,57° por quadro |
+| `attack` | 0,0 mm | 0,07° | 0,65 mm e 0,35° por quadro |
+| `cast` | 0,0 mm | 0,07° | 0,38 mm e 0,20° por quadro |
+| `summon` | 0,0 mm | 0,07° | 0,14 mm e 0,14° por quadro |
+| `hit` | 0,0 mm | 0,07° | 1,71 mm e 0,60° por quadro |
+| `turn_l` | 0,0 mm | 0,07° | 1,81 mm e 0,46° por quadro |
+| `turn_r` | 0,0 mm | 0,07° | 2,00 mm e 0,57° por quadro |
 
 Toque o `idle-loop` do começo (`seek(0)`) quando a ação acabar: não precisa de *blend*. Quem
 cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-loop` ou no
@@ -125,8 +125,8 @@ Não há restrições nem proxies no arquivo final. Tudo vai gravado em chaves.
   partir dele:
   - nada dele fica abaixo do chão, com qualquer cabeça de arma: `cajado_cabeca` lê a malha e
     ergue a haste até o ponto mais baixo pousar;
-  - no `attack`, ele sobe pelo lado direito e desce em diagonal; a folga mínima medida é de 124 mm
-    entre a haste e o tronco e de 166 mm entre a cabeça do cajado e o capuz.
+  - no `attack`, ele sobe pelo lado direito e desce em diagonal; a folga mínima medida é de 122 mm
+    entre a haste e o tronco e de 177 mm entre a cabeça do cajado e o capuz.
 - **`sec_*`:** a mola em Python (`estudio/animacao.py`, `simular_molas`) roda sobre o movimento
   já resolvido, com 4 subpassos por quadro. Ela faz:
   - o atraso e a continuidade do movimento, e o pêndulo do livro, do sino e do crânio;
