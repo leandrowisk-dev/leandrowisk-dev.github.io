@@ -9,7 +9,8 @@ from mathutils import Matrix, Vector
 P = "mixamorig:"
 LADOS = {"Left": 1, "Right": -1}
 # eixo do cabo no meio da palma, em T-pose (m): entre as cabeças dos metacarpos e o meio da mão
-PALMA = {"Left": Vector((.700, -.022, 1.2805)), "Right": Vector((-.700, -.022, 1.2805))}
+# a esquerda segura mais perto dos nós dos dedos, para eles darem a volta no cabo
+PALMA = {"Left": Vector((.712, -.022, 1.2745)), "Right": Vector((-.700, -.022, 1.2805))}
 
 
 def zerar(arm):
@@ -48,7 +49,7 @@ def _base(x, y):
     return Matrix((x, y, x.cross(y))).transposed()
 
 
-def braco(arm, lado, alvo, eixo, passo=5, polegar=1, gordo=(25, 28)):
+def braco(arm, lado, alvo, eixo, passo=5, polegar=1, obliqua=25, frente=0.0, gordo=(25, 28)):
     """Leva a palma ao ponto `alvo` do cabo de direção `eixo` (rumo à lâmina). Procura o giro do
     cotovelo e a pega oblíqua que menos torcem o punho. Devolve um relatório."""
     s = LADOS[lado]
@@ -63,7 +64,7 @@ def braco(arm, lado, alvo, eixo, passo=5, polegar=1, gordo=(25, 28)):
     aux = r.orthogonal().normalized()
     for rho in range(0, 360, passo * 2):
         f0 = Matrix.Rotation(math.radians(rho), 3, r) @ aux
-        for psi in range(-25, 26, 5):
+        for psi in range(-obliqua, obliqua + 1, 5):
             n = f0.cross(r)
             f = Matrix.Rotation(math.radians(psi), 3, n) @ f0
             t = Matrix.Rotation(math.radians(psi), 3, n) @ r
@@ -98,6 +99,7 @@ def braco(arm, lado, alvo, eixo, passo=5, polegar=1, gordo=(25, 28)):
                 lat, fr = math.degrees(math.atan2(s * Up.x, -Up.z)), math.degrees(math.atan2(-Up.y, -Up.z))
                 custo = (torce / gordo[0]) ** 2 + (dobra / gordo[1]) ** 2 + 6 * (max(0, abs(torce) - 33) / 5) ** 2
                 custo += (max(0, 6 - lat) / 5) ** 2 + (max(0, lat - 42) / 5) ** 2 + (max(0, fr - 50) / 5) ** 2 + (max(0, -fr - 22) / 6) ** 2
+                custo += frente * (1 + f.y)                    # nós dos dedos para a frente: a pega aparece
                 custo += .25 * (max(0, lat - 24) / 10) ** 2
                 if melhor is None or custo < melhor[0]:
                     melhor = (custo, Da.copy(), Df.copy(), Dh.copy(), dict(torcao_punho=round(torce, 1), dobra_punho=round(dobra, 1), cotovelo=round(math.degrees(ang), 1),
@@ -124,8 +126,8 @@ def pontos_do_osso(malhas, osso):
     return out
 
 
-def fechar_dedos(arm, malhas, a, b, raio, folga=.0004):
-    """Fecha cada dedo até a falange encostar no cabo (cilindro a-b); polegar pelo outro lado."""
+def fechar_por_passo(arm, malhas, a, b, raio, lados, folga=.0004):
+    """Pega simples: fecha cada dedo, da base à ponta, até a falange encostar no cabo (cilindro a-b)."""
     a, b = Vector(a), Vector(b)
     u = (b - a).normalized()
 
@@ -137,8 +139,8 @@ def fechar_dedos(arm, malhas, a, b, raio, folga=.0004):
             m = min(m, (q - u * q.dot(u)).length)
         return m - raio
     rel = {}
-    for lado, s in LADOS.items():
-        # mão assentada: recua a palma se os metacarpos entram no cabo
+    for lado in lados:
+        s = LADOS[lado]
         for d in ("Index", "Middle", "Ring", "Pinky"):
             ang = []
             for i, lim in ((1, 88), (2, 100), (3, 70)):
@@ -179,6 +181,104 @@ def fechar_dedos(arm, malhas, a, b, raio, folga=.0004):
         arm.pose.bones[o3].matrix_basis = Matrix.Rotation(math.radians(k * .6), 4, "X")
         bpy.context.view_layer.update()
         rel[f"{lado}Thumb"] = [x, z, k, d]
+    return rel
+
+
+def fechar_dedos(arm, malhas, a, b, raio, passo=6, lados=("Left", "Right")):
+    """Punho fechado em volta do cabo (cilindro a-b). Cada dedo procura as três dobras que encostam mais
+    falanges sem entrar no cabo; o polegar vem pelo outro lado, até perto da ponta do indicador."""
+    a, b = Vector(a), Vector(b)
+    u = (b - a).normalized()
+    e1 = u.orthogonal().normalized()
+    e2 = u.cross(e1)
+    U_ = np.array([e1, e2])
+    U3 = np.array([e1, e2, u])
+    ab = arm.data.bones
+
+    def cadeia(lado, d):
+        os_ = [f"{P}{lado}Hand{d}{i}" for i in (1, 2, 3)]
+        pai = ab[os_[0]].parent
+        rel_ = [(ab[o].parent.matrix_local.inverted() @ ab[o].matrix_local) for o in os_]
+        pts = []
+        for o in os_:
+            p = pontos_do_osso(malhas, o)
+            inv = ab[o].matrix_local.inverted()
+            pts.append(np.array([[*(inv @ q), 1.0] for q in p]) if p else np.zeros((0, 4)))
+        return os_, arm.pose.bones[pai.name].matrix.copy(), rel_, pts
+
+    def poe(base, rel_, pts, rots):
+        M, out = base, []
+        for r, R, p in zip(rel_, rots, pts):
+            M = M @ r @ R
+            if len(p):
+                q = (p @ np.array(M).T)[:, :3] - np.array(a)
+                out.append(q @ U3.T)                          # (plano do cabo, ao longo dele)
+            else:
+                out.append(np.zeros((0, 3)))
+        return out
+    rad = math.radians
+    rel = {}
+    for lado in lados:
+        s = LADOS[lado]
+        pontas = []
+        for d in ("Index", "Middle", "Ring", "Pinky"):
+            os_, base, rel_, pts = cadeia(lado, d)
+            if not len(pts[0]):                               # a leve tem dois dedos por bloco: o par copia o vizinho
+                continue
+            best = None
+            for g1 in range(12, 97, passo):
+                for g2 in range(20, 107, passo):
+                    for f3 in (.45, .7, .9):
+                        g = (g1, g2, g2 * f3)
+                        q = poe(base, rel_, pts, [Matrix.Rotation(rad(-s * x), 4, "Z") for x in g])
+                        D = [np.linalg.norm(x[:, :2], axis=1).min() - raio for x in q]
+                        c = sum(abs(x) * w + max(0, -x - .0008) * 14 for x, w in zip(D, (.8, 1.0, 1.2)))
+                        c += .0011 * abs(g2 - g1 * .95) / 20
+                        if best is None or c < best[0]:
+                            best = (c, g, [round(float(x) * 1000, 1) for x in D], q[2][:, :2].mean(0))
+            _, g, D, pt = best
+            pontas.append(pt)
+            for o, x in zip(os_, g):
+                arm.pose.bones[o].matrix_basis = Matrix.Rotation(rad(-s * x), 4, "Z")
+            rel[f"{lado}{d}"] = [round(x) for x in g] + [D]
+        for vaz, che in (("Index", "Middle"), ("Pinky", "Ring")):
+            if f"{lado}{vaz}" not in rel:
+                for i in (1, 2, 3):
+                    arm.pose.bones[f"{P}{lado}Hand{vaz}{i}"].matrix_basis = arm.pose.bones[f"{P}{lado}Hand{che}{i}"].matrix_basis.copy()
+        os_, base, rel_, pts = cadeia(lado, "Thumb")
+        alvo = pontas[0] / np.linalg.norm(pontas[0])
+        # o polegar não pode atravessar a própria mão nem o indicador
+        ind = [f"{P}{lado}Hand"] + [f"{P}{lado}HandIndex{i}" for i in (1, 2, 3)]
+        bpy.context.view_layer.update()
+        viz = []
+        for o in ind:
+            D_ = delta(arm, o)
+            viz += [np.array(D_ @ v) - np.array(a) for v in pontos_do_osso(malhas, o)]
+        viz = np.array(viz)
+        longe = np.linalg.norm(viz - (np.array(base @ rel_[0].translation) - np.array(a)), axis=1) > .024
+        viz3 = viz[longe]
+        meta = np.c_[viz3 @ U_.T, viz3 @ np.array(u)]
+        q3 = lambda q: q[1:]  # noqa: E731
+        best = None
+        for x in range(-60, 61, 10):
+            for z in range(-60, 61, 10):
+                for y in (-30, 0, 30):
+                    R1 = Matrix.Rotation(rad(y), 4, "Y") @ Matrix.Rotation(rad(x), 4, "X") @ Matrix.Rotation(rad(z), 4, "Z")
+                    for k in range(-60, 61, 15):
+                        q = poe(base, rel_, pts, [R1, Matrix.Rotation(rad(k), 4, "X"), Matrix.Rotation(rad(k * .8), 4, "X")])
+                        D = [np.linalg.norm(w[:, :2], axis=1).min() - raio for w in q]
+                        t = q[2][:, :2].mean(0)
+                        c = abs(D[1]) + 1.3 * abs(D[2]) + sum(max(0, -w - .0008) * 14 for w in D)
+                        c += .006 * (1 - float(t @ alvo) / np.linalg.norm(t))
+                        c += sum(max(0, .0125 - np.linalg.norm(w[:, None] - meta[None], axis=2).min()) for w in q3(q)) * 3 + (abs(x) + abs(z) + abs(y)) * 1.2e-5 + abs(k) * 1e-5
+                        if best is None or c < best[0]:
+                            best = (c, x, y, z, k, [round(float(w) * 1000, 1) for w in D])
+        _, x, y, z, k, D = best
+        arm.pose.bones[os_[0]].matrix_basis = Matrix.Rotation(rad(y), 4, "Y") @ Matrix.Rotation(rad(x), 4, "X") @ Matrix.Rotation(rad(z), 4, "Z")
+        arm.pose.bones[os_[1]].matrix_basis = Matrix.Rotation(rad(k), 4, "X")
+        arm.pose.bones[os_[2]].matrix_basis = Matrix.Rotation(rad(k * .8), 4, "X")
+        rel[f"{lado}Thumb"] = [x, y, z, k, D]
+    bpy.context.view_layer.update()
     return rel
 
 
@@ -256,10 +356,10 @@ def parado(arm, malhas, props, inclina=(5, 5, 4), coxa=-14, joelho=26, tornozelo
     eixo = M.to_3x3() @ Vector((0, 0, 1))
     ori = M.translation.copy()
     na = lambda s: M @ Vector(props.ponto(s, props._flecha(s)))  # noqa: E731
-    rel = {"Direito": braco(arm, "Right", na(PEGA_D), eixo), "Esquerdo": braco(arm, "Left", na(PEGA_E), eixo)}
+    rel = {"Direito": braco(arm, "Right", na(PEGA_D), eixo), "Esquerdo": braco(arm, "Left", na(PEGA_E), eixo, frente=14)}
     arm.pose.bones["sec_arma"].matrix = M
     bpy.context.view_layer.update()
-    rel["dedos"] = fechar_dedos(arm, malhas, na(1000), na(1180), raio_cabo)
+    rel["dedos"] = {**fechar_dedos(arm, malhas, na(1000), na(1180), raio_cabo, lados=("Left",)), **fechar_por_passo(arm, malhas, na(1000), na(1180), raio_cabo, ("Right",))}
     arm.pose.bones["sec_arma"].matrix = M
     bpy.context.view_layer.update()
     rel["paineis"] = paineis(arm)

@@ -122,3 +122,93 @@ def ponta(k):
 
 CAIXA_VOLTA = ((-112, -146, 1304), (112, 108, 1432))
 CAIXA_PONTA = ((-80, -210, 900), (80, -92, 1356))
+
+
+
+def _forro(th, leve=False):
+    """Anel de pano por dentro da gola: (borda de fora, borda junto do pescoço) em cada ângulo."""
+    c = _volta(th)
+    r = np.hypot(c[:, 0], c[:, 1])[:, None]
+    fora = c * [1, 1, 0] / r * (r - 13) + np.c_[0 * th, 0 * th, c[:, 2] - 8]
+    # na frente e dos lados a borda de dentro sobe junto do pescoço: vista de trás, é pano, não um poço
+    dentro = np.stack([(21 if leve else 28) * np.sin(th), (0 if leve else 1) - 24.5 * np.cos(th), np.maximum(fora[:, 2] + 6, 1384)], 1)
+    return fora, dentro
+
+
+def forro_baixo(n, leve=False):
+    """Anel de seção triangular (fechado): 6 faces por gomo."""
+    th = np.linspace(0, 2 * math.pi, n, endpoint=False) + math.pi / n
+    a, b = _forro(th, leve)
+    ap = 1 / math.cos(math.pi / n)                          # o polígono envolve o anel de fora
+    a = a * [ap, ap, 1]
+    m = (a + b) / 2 - [0, 0, 9]
+    V = np.concatenate([a, b, m]).astype(np.float32)
+    F = []
+    for i in range(n):
+        j = (i + 1) % n
+        for p, q in ((0, n), (n, 2 * n), (2 * n, 0)):
+            F += [(p + i, p + j, q + j), (p + i, q + j, q + i)]
+    F = np.array(F, np.int32)
+    v = V[F].astype(float)
+    if np.einsum("ij,ij->i", v[:, 0], np.cross(v[:, 1], v[:, 2])).sum() < 0:
+        F = F[:, ::-1]
+    return V, F
+
+
+def forro(P):
+    """O mesmo anel na alta: pano franzido que desce para o pescoço."""
+    if "forro" not in _M:
+        th = np.linspace(0, 2 * math.pi, 420, endpoint=False)
+        a, b = _forro(th)
+        L = []
+        for w in np.linspace(0, 1, 16):
+            fr = 1.7 * np.sin(th * 17 + 2.2 * np.sin(th * 3)) * math.sin(math.pi * w) + 2.0 * math.sin(math.pi * w)
+            L.append(a + (b - a) * w + np.c_[0 * th, 0 * th, fr])
+        _M["forro"] = np.concatenate(L)
+    return nuvem(P, _M["forro"], np.full(len(_M["forro"]), 2.6), k=6)
+
+
+CAIXA_FORRO = ((-82, -96, 1330), (82, 82, 1402))
+
+
+# --- assentar: deformação suave aplicada à alta e à baixa, para não mexer nos triângulos nem na UV
+def _deslocar(n, P):
+    """Deslocamento (mm) da peça `n` nos pontos P."""
+    P = np.asarray(P, float)
+    x, y, z = P.T
+    D = np.zeros_like(P)
+    if n == "linho_volta":
+        # dos lados para trás, a metade de cima dobra para dentro e para baixo, até junto do pescoço:
+        # de cima não se vê o buraco da gola, e a mandíbula passa por cima da dobra
+        th = np.degrees(np.abs(np.arctan2(x, -y)))
+        b = liso(34, 82, th)
+        r = np.hypot(x, y) + 1e-9
+        g = (z - 1390) / 32
+        dr = b * np.interp(g, [0, .4, .8, 1.05, 1.3], [0, -7, -24, -38, -41])
+        D[:, 0], D[:, 1] = x / r * dr, y / r * dr
+        D[:, 2] = b * np.interp(g, [0, .4, .8, 1.05, 1.3], [0, 5, -3, -19, -24])
+        D[:, 2] -= 8 * liso(50, 22, th) * liso(1340, 1362, z)     # na frente baixa um pouco: passagem do queixo
+    else:
+        # afasta da borda do V, mais logo abaixo do nó, e estreita ali; a raiz continua dentro do nó
+        q = liso(1225, 1270, z) * liso(1354, 1334, z)
+        D[:, 1] = -6.0 * liso(1120, 1230, z) - 6.0 * q
+        # a quina de trás e de fora de cada ponta é a que encosta na borda da capa: ela vem para a frente
+        # e para o meio, a face da frente quase não muda
+        fundo = np.interp(z, [1255, 1289, 1300, 1318, 1337], [-173, -156, -153, -139, -118])
+        D[:, 1] -= .5 * q * np.maximum(0, y - fundo)
+        x0 = 7.0 if n.endswith("E") else -7.0
+        D[:, 0] = -(x - x0) * .4 * q
+    return D
+
+
+def assentar(n, P):
+    return (np.asarray(P, float) + _deslocar(n, P)).astype(np.float32)
+
+
+def normais_assentadas(n, V, N, F, e=.25):
+    """Normais por canto levadas pela mesma deformação (cofatora do jacobiano)."""
+    V = np.asarray(V, float)
+    J = np.stack([(_deslocar(n, V + e * np.eye(3)[k]) - _deslocar(n, V - e * np.eye(3)[k])) / (2 * e) for k in range(3)], -1) + np.eye(3)
+    C = np.stack([np.cross(J[:, 1], J[:, 2]), np.cross(J[:, 2], J[:, 0]), np.cross(J[:, 0], J[:, 1])], 1)
+    r = np.einsum("fcij,fcj->fci", C[F], np.asarray(N, float))
+    return (r / (np.linalg.norm(r, axis=2, keepdims=True) + 1e-12)).astype(np.float32)

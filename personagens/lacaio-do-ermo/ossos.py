@@ -185,13 +185,13 @@ def _vertebra(P, z0, z1, tipo, i, fina=True):
     d = smin(d, haste(s, [(fc - 3, 29 * k, -4, 4.2, 5.0), (fc - 3, 29.5 * k, -H - 3, 3.0, 4.2)], ref=(0, 1, 0)), 3)
     j = [.6, -1.0, .4, 1.1, -.7, .3, -.9, 1.0, -.4][i]
     if tipo == "l":
-        d = smin(d, haste(s, [(17 * k, 22 * k, 3, 5.4, 3.6), (30 * k, 27 * k, 3.5, 4.6, 2.7), (42 * k, 31 * k, 4.5 + j, 5.2, 2.8)], ref=(0, 0, 1)), 5)
+        d = smin(d, haste(s, [(17 * k, 22 * k, 3, 5.4, 3.6), (26 * k, 25.5 * k, 3.5, 6.0, 3.8), (33 * k, 28 * k, 4 + j * .6, 7.2, 4.6)], ref=(0, 0, 1), quina=2.6), 5)
         d = smin(d, haste(s, [(j * .3, 36 * k, -2, 10 * k, 3.4), (j * .7, 48 * k, -4, 10.5 * k, 2.6), (j, 59 * k, -6, 11 * k, 3.6)], ref=(0, 0, 1), quina=2.6), 5)
     elif tipo == "m":
-        d = smin(d, haste(s, [(15 * k, 23 * k, 3, 5.4, 4.0), (25 * k, 31 * k, 4, 5.0, 4.0)], ref=(0, 0, 1)), 5)
+        d = smin(d, haste(s, [(15 * k, 23 * k, 3, 5.4, 4.0), (24 * k, 30 * k, 4, 6.2, 4.8)], ref=(0, 0, 1), quina=2.6), 5)
         d = smin(d, haste(s, [(j * .3, 36 * k, -2, 9 * k, 3.4), (j, 58 * k, -9, 8.5 * k, 3.2)], ref=(0, 0, 1), quina=2.6), 5)
     else:
-        d = smin(d, haste(s, [(14 * k, 24 * k, 4, 5.4, 4.2), (27 * k, 36 * k, 7, 4.4, 3.8), (34 * k, 41 * k, 8 + j, 5.4, 4.8)], ref=(0, 0, 1)), 5)
+        d = smin(d, haste(s, [(14 * k, 24 * k, 4, 5.4, 4.2), (25 * k, 35 * k, 7, 5.4, 4.6), (30 * k, 39 * k, 7.5 + j * .6, 6.6, 5.4)], ref=(0, 0, 1), quina=2.6), 5)
         d = smin(d, haste(s, [(j * .3, 35 * k, -2, 7.5 * k, 3.6), (j * .7, 48 * k, -13, 6 * k, 2.8), (j, 59 * k, -24, 5 * k, 3.2)], ref=(0, .3, 1)), 5)
     return d
 
@@ -304,10 +304,11 @@ def pescoco(P):
 def femur(P):
     h, k = J["quadril"], J["joelho"]
     d = el(P, h, (R_CABECA,) * 3)
-    colo = haste(P, [(*h, 14, 13), (*(h + [18, 2, -9]), 13, 11.5), (*(h + [35, 4, -22]), 18, 13)], ref=(0, 0, 1))
+    # colo a ~125 graus da haste, com sela visível entre a cabeça e o trocanter
+    colo = haste(P, [(*h, 14, 13), (*(h + [19, 2, -13]), 11.5, 10.5), (*(h + [36, 4, -27]), 16, 13)], ref=(0, 0, 1))
     d = smin(d, colo, 6)
     # haste: arco de 10 para a frente
-    a, b = np.array([148.5, 8.0, 838.0]), np.array([143.0, -24.0, 512.0])
+    a, b = np.array([150.0, 8.0, 826.0]), np.array([143.0, -24.0, 512.0])
     pts = []
     for s in np.linspace(0, 1, 9):
         p = a + (b - a) * s
@@ -318,7 +319,8 @@ def femur(P):
     pts2 = [(x, y, z, b_, a_) for x, y, z, a_, b_ in pts]             # normal = trás/frente
     fz = haste(P, pts2, ref=(0, -1, 0), forma=linha)
     d = smin(d, fz, 8)
-    d = smin(d, el(P, (157, 13, 850), (13, 18, 23), eixos((.15, .1, 1))), 9)       # grande trocânter
+    d = smin(d, el(P, (157, 13, 840), (15.5, 20, 24), eixos((-.12, .1, 1))), 12)      # grande trocânter: ombro largo e redondo,
+    d = smin(d, el(P, (159, 17, 853), (11, 14, 11)), 8)                             # na altura do meio da cabeça
     d = smin(d, el(P, (133, 24, 806), (8, 8, 12)), 9)                              # pequeno trocânter
     d = smin(d, tubo(P, [(134, 24, 812, 5), (149, 27, 842, 5.5)]), 7)                # crista entre os dois
     # joelho: dois côndilos, epicôndilos, tróclea
@@ -461,7 +463,7 @@ def falange(P, a, b, sai, rb, rc, rh, ponta=False, chata=.86):
 R_DEDO = {"Index": (7.4, 5.6, 4.8), "Middle": (7.6, 5.8, 5.0), "Ring": (7.2, 5.5, 4.7), "Pinky": (6.4, 4.8, 4.2), "Thumb": (7.4, 6.6, 5.4)}
 
 
-def umero(P):
+def umero(P, fossas=True):
     o, c = J["ombro"], J["cotovelo"]
     d = smin(el(P, o, (21.5,) * 3), el(P, o + [6, -4, 13], (13, 13, 9)), 9)
     pts = [(*(o + [14, 0, 0]), 17, 17), (*(o + [45, 0, 0]), 14, 14), (*(o + [95, 0, 1]), 12.6, 13), (*(o + [150, -1, 0]), 12.2, 12.6), (*(c + [-44, -1, 0]), 11.5, 16), (*(c + [-22, 0, 0]), 9.5, 24)]
@@ -471,6 +473,8 @@ def umero(P):
     d = smin(d, el(P, c + [-12, 2, 24], (11, 7, 7)), 8)
     # roldana e capítulo: cilindro no eixo do cotovelo
     d = smin(d, tubo(P, [(*(c + [0, 0, -21]), 13.2), (*(c + [0, 0, -9]), 10.2), (*(c + [0, 0, 1]), 11.6), (*(c + [0, 0, 6]), 11.0), (*(c + [0, 0, 16]), 11.8)]), 5)
+    if not fossas:                                          # a baixa fica cheia; as fossas vêm do bake
+        return smin(d, el(P, c + [-15, 0, 0], (15, 11.5, 21)), 6)
     d = cava(d, el(P, c + [-20, 12, -7], (12, 9, 10)), 4)                               # fossa do olécrano
     d = cava(d, el(P, c + [-18, -13, -5], (9, 7, 11)), 4)
     return d
@@ -483,13 +487,15 @@ def antebraco(P):
            ((math.radians(-62), 4.6, 8), (math.radians(-30), 7, 10), (math.radians(10), 8, 11), (math.radians(55), 7.4, 11), (math.radians(98), 7.0, 11), (math.radians(125), 5.0, 9))]
     d = haste(P, aro, ref=(0, 0, 1), quina=2.3)
     d = haste(P, [(x, y, z, h, r) for x, y, z, r, h in aro], ref=(0, 0, 1), quina=2.3)
+    d = smin(d, el(P, c + [-7, 18, -8], (11, 7.5, 11)), 6)                             # olécrano: capuz redondo atrás da roldana
+    d = smin(d, el(P, c + [13, -13, -9], (6.5, 6, 9)), 5)                              # coronoide, na frente
     ul = [(*(c + [20, 7, -8]), 12, 9.5), (*(c + [44, 9, -9]), 9.6, 8.4), (*(c + [90, 12, -7]), 7.9, 7.5), (*(c + [140, 13.5, -4]), 7.4, 7.2), (*(c + [185, 14, -2]), 6.8, 6.6), (*(w + [-22, 15, 0]), 7.6, 7.4)]
     ang = lambda a, s: 1 + .14 * gauss(np.abs(a) - .6, .5) * liso(1, .6, s)  # noqa: E731
     d = smin(d, haste(P, ul, ref=(0, 1, 0), forma=ang), 6)
     d = smin(d, el(P, w + [-17, 15.5, 0], (9, 8.4, 8.4)), 5)
     d = smin(d, el(P, w + [-9, 19.5, 2], (6, 3.6, 3.6)), 3)                              # estiloide
     # rádio: cabeça em disco no capítulo, tuberosidade, ponta larga no punho
-    ra = smax(np.hypot(P[:, 1] - c[1], P[:, 2] - (c[2] + 13.5)) - 11.3, np.abs(P[:, 0] - (c[0] + 15.6)) - 4.8, 2.5)
+    ra = smax(np.hypot(P[:, 1] - c[1], P[:, 2] - (c[2] + 13.5)) - 12.2, np.abs(P[:, 0] - (c[0] + 16.2)) - 5.6, 4)
     rd = [(*(c + [16, 0, 13.5]), 8, 8), (*(c + [36, -1, 13]), 6.8, 6.8), (*(c + [70, -9, 9]), 7.6, 7.2), (*(c + [115, -13.5, 5]), 7.9, 7.4), (*(c + [165, -14.5, 3]), 7.8, 7.4), (*(w + [-38, -14, 2]), 10, 8.6), (*(w + [-18, -10, 0]), 16, 10.5)]
     ra = smin(ra, haste(P, rd, ref=(0, 1, 0)), 4)
     ra = smin(ra, el(P, c + [44, 4, 10], (12, 5, 6)), 5)
@@ -597,7 +603,7 @@ def ilhas():
     I["canela"] = (canela, rel(canela, (k, 44), (t, 34)), ((98, -66, 46), (214, 36, 474)), P_ + "LeftLeg", "canelas", True)
     I["pe"] = (pe, rel(pe, ((178, 30, 24), 34)), ((130, -168, -4), (220, 54, 94)), P_ + "LeftFoot", "pes", True)
     I["dedos_pe"] = (dedos_pe, rel(dedos_pe), ((130, -210, -4), (220, -120, 36)), P_ + "LeftToeBase", "pes", True)
-    I["umero"] = (umero, rel(umero, (c, 38)), ((140, -44, 1262), (418, 18, 1336)), P_ + "LeftArm", "umeros", True)
+    I["umero"] = (lambda P: umero(P, False), rel(umero, (c, 38)), ((140, -44, 1262), (418, 18, 1336)), P_ + "LeftArm", "umeros", True)
     I["antebraco"] = (antebraco, rel(antebraco, (c, 30), (w, 34)), ((376, -52, 1272), (632, 18, 1330)), P_ + "LeftForeArm", "antebracos", True)
     I["mao"] = (mao, rel(mao, (w, 28)), ((610, -66, 1276), (742, 24, 1320)), P_ + "LeftHand", "maos", True)
     for n in ("Thumb", "Index", "Middle", "Ring", "Pinky"):

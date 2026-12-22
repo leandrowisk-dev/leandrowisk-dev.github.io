@@ -9,6 +9,7 @@ LACAIO_CACHE=pasta guarda as malhas prontas entre execuções; sem ela, refaz do
 Módulos: campo.py (campos de distância), cranio.py, ossos.py, capa.py, linho.py (formas),
 baixa.py (malhas baixas), uv.py (atlas), pose.py (IK e pose parada), props.py (roçadoura).
 """
+import hashlib
 import json
 import math
 import pathlib
@@ -158,7 +159,7 @@ def risco(V, F, versao):
     isto é textura: 0 triângulos. Devolve [(nome, V, F, N, chave)]."""
     from mathutils.bvhtree import BVHTree
     t = BVHTree.FromPolygons([tuple(x) for x in V], [tuple(int(i) for i in f) for f in F])
-    n = 20 if versao == "cheia" else 11
+    n = 12 if versao == "cheia" else 7
     c0 = CR.CENTRO + [0, -6, -4]
     zf = CR.CENTRO[2] + (-17 + 25) * .985
     zt = CR.CENTRO[2] + (-14 + 20)
@@ -192,11 +193,14 @@ def risco(V, F, versao):
             f = f[:, ::-1]
         N_ = np.array(N_)
         out.append((nome, P_, f, N_[f], chave))
-    h = 1.3 if versao == "cheia" else 3.6
-    fita("risco", [np.linspace(-20 + a, 20 + b, 5 if versao == "cheia" else 3) for a, b in osc], "espectral", h)
-    fita("risco_contorno_E", [np.array([19.5 + b, 28 + b * .5]) for a, b in osc], "tinta_preta", h - .15)
-    fita("risco_contorno_D", [np.array([-28 + a * .5, -19.5 + a]) for a, b in osc], "tinta_preta", h - .15)
-    lados = 8 if versao == "cheia" else 5
+    if versao == "cheia":
+        fita("risco", [np.linspace(-20 + a, 20 + b, 3) for a, b in osc], "espectral", 3.0)
+        fita("risco_contorno_E", [np.array([19.5 + b, 28 + b * .5]) for a, b in osc], "tinta_preta", 2.8)
+        fita("risco_contorno_D", [np.array([-28 + a * .5, -19.5 + a]) for a, b in osc], "tinta_preta", 2.8)
+    else:                                                   # contorno = uma fita larga por baixo da acesa
+        fita("risco", [np.array([-20 + a, 20 + b]) for a, b in osc], "espectral", 8.0)
+        fita("risco_contorno", [np.array([-28 + a * .5, 28 + b * .5]) for a, b in osc], "tinta_preta", 6.0)
+    lados = 8 if versao == "cheia" else 4
     for s, l in ((1, "E"), (-1, "D")):
         c = CR.CENTRO + np.array([s * 22.0, -52.0, -35.0])
         h_ = t.ray_cast(Vector(CR.CENTRO + np.array([s * 26.0, -110.0, -36.0])), Vector((-s * .09, 1, .01)).normalized())
@@ -216,26 +220,44 @@ def montar(versao, arm, m, com_risco=True):
     nomes = list(pecas)
 
     def atlas():
-        ilhas = {g: [] for g in U.GRUPOS}
+        """Peça cujos triângulos não mudaram fica onde está em uv_base.npz; só o resto é recortado e
+        encaixado nos espaços livres do seu bloco."""
+        base = np.load(AQUI / "uv_base.npz") if (AQUI / "uv_base.npz").exists() else {}
         rot = {n: np.zeros(len(p["F"]), np.int32) for n, p in pecas.items()}
-        q = 0
+        uv_ = {n: np.zeros((len(p["F"]), 3, 2), np.float32) for n, p in pecas.items()}
+        novas, presas, q = {g: [] for g in U.GRUPOS}, {g: [] for g in U.GRUPOS}, 0
         for n in nomes:
             p = pecas[n]
+            k = f"{versao}/{n}/"
+            sinal = np.frombuffer(hashlib.sha1(np.asarray(p["F"], np.int32).tobytes()).digest()[:8], np.uint8)
+            if k + "f" in base and np.array_equal(base[k + "f"], sinal):
+                uv_[n] = base[k + "uv"].astype(np.float32) / 64 / 1024
+                ids = base[k + "ilha"]
+                for i in np.unique(ids):
+                    rot[n][ids == i] = q
+                    presas[grupo(n)].append(uv_[n][ids == i] * 1024)
+                    q += 1
+                continue
+            info["uv"].setdefault("pecas_refeitas", []).append(n)
             # falanges são miúdas: ganham textura; o que a capa esconde perde
             peso = {"linha": 1.15, "pescoco": .7}.get(n, 1.35 if n.startswith("dedo_") else .55 if n.startswith("umero") else .8 if n.startswith("coluna_Spine2") else 1.0)
             for fs, t in U.ilhas_uv(p["V"], p["F"]):
-                ilhas[grupo(n)].append(((n, q), t, peso))
+                if n == "linho_forro":                     # por baixo ninguém vê
+                    peso = 1.0 if p["N"][fs, 0, 2].mean() > .3 else .2
+                novas[grupo(n)].append(((n, q), t, peso))
                 rot[n][fs] = q
                 q += 1
-        uv_, esc = {n: np.zeros((len(p["F"]), 3, 2), np.float32) for n, p in pecas.items()}, []
-        for g, lista in ilhas.items():
-            r, e = U.empacotar(lista, U.GRUPOS[g], 4 if versao == "cheia" else 6)
+        esc = []
+        for gi, (g, lista) in enumerate(novas.items()):
+            e = float(base[f"{versao}/escala"][gi]) if len(base) else 0.0
+            if lista:
+                r, e = U.empacotar(lista, U.GRUPOS[g], 4 if versao == "cheia" else 5, presas=presas[g], teto=e if presas[g] else None)
+                for (n, k), t in r.items():
+                    uv_[n][rot[n] == k] = t / 1024
             esc.append(e)
-            for (n, k), t in r.items():
-                uv_[n][rot[n] == k] = t / 1024
         return [np.array(esc)] + [uv_[n] for n in nomes] + [rot[n] for n in nomes]
     fonte = (AQUI / "uv.py").read_text(encoding="utf-8")
-    r = B.guardar(f"atlas_{versao}", atlas, fonte, *(float(np.abs(p["V"]).sum()) for p in pecas.values()), len(nomes))
+    r = B.guardar(f"atlas_{versao}", atlas, fonte, *(float(np.abs(p["V"]).sum()) for p in pecas.values()), len(nomes), B._texto(montar))
     uvs = dict(zip(nomes, r[1:1 + len(nomes)]))
     rot = dict(zip(nomes, r[1 + len(nomes):]))
     info["uv"]["escala_px_por_mm"] = {g: round(float(e), 3) for g, e in zip(U.GRUPOS, r[0])}
@@ -293,7 +315,7 @@ def montar(versao, arm, m, com_risco=True):
             pesar(ob, arm, {P + "Head": 1.0})
             l.append(ob)
         info["tris_trabalho"] = sum(len(o.data.polygons) for o in l)
-        for nome, sel in (("risco", l[:3]), ("orbitas", l[3:])):
+        for nome, sel in (("risco", l[:-2]), ("orbitas", l[-2:])):
             ob = bl._juntar(sel, nome)
             ob["so_trabalho"] = "na versão final é textura (0 triângulos)"
             obs.append(ob)
@@ -398,14 +420,16 @@ def alta(saida, fino=1.0):
     I = O.ilhas()
     for n, (f, fa, cx, osso, peca, esp) in I.items():
         vox = (.8 if n in ("cranio",) else .55 if n.startswith(("dedo_", "linha", "dedos_pe")) else .9) * fino
-        V, F = B.guardar(f"alta_{n}", lambda: maiores(*malhar(fa, *cx, vox)), vox, B._fonte())
+        V, F = B.guardar(f"alta_{n}", lambda: maiores(*malhar(fa, *cx, vox)), vox, B._fonte(n))
         dens("alta_" + n, V, F, "tinta_preta" if n == "linha" else "osso")
         if esp:
             dens(f"alta_{n}_D", *espelhar(V, F), "osso")
     for n, f, cx in (("linho_volta", LN.volta, LN.CAIXA_VOLTA), ("linho_ponta_E", LN.ponta(0), LN.CAIXA_PONTA), ("linho_ponta_D", LN.ponta(1), LN.CAIXA_PONTA)):
-        V, F = B.guardar(f"alta_{n}", lambda: maiores(*malhar(lambda P: f(P, True), *cx, .9 * fino)), fino, B._fonte())
-        dens("alta_" + n, V, F, "cinza_mortalha")
-    V, F = B.guardar("alta_gola", lambda: maiores(*malhar(K.gola_alta, (-95, -95, 1320), (95, 95, 1410), .8 * fino)), fino, B._fonte())
+        V, F = B.guardar(f"alta_{n}", lambda: maiores(*malhar(lambda P: f(P, True), *cx, .9 * fino)), fino, B._fonte(n))
+        dens("alta_" + n, LN.assentar(n, V), F, "cinza_mortalha")
+    V, F = B.guardar("alta_linho_forro", lambda: maiores(*malhar(LN.forro, *LN.CAIXA_FORRO, .9 * fino)), fino, B._fonte("linho_forro"))
+    dens("alta_linho_forro", V, F, "cinza_mortalha")
+    V, F = B.guardar("alta_gola", lambda: maiores(*malhar(K.gola_alta, (-95, -95, 1320), (95, 95, 1410), .8 * fino)), fino, B._fonte("capa_gola"))
     dens("alta_capa_gola", V, F, "junco", K.COR["amarracao"] / K.COR["meio"])
     V, F, C = K.alta("cheia", fino)
     dens("alta_capa_junco", V, F, "junco", C / K.COR["meio"])

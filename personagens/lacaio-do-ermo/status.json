@@ -26,15 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-22T21:35:10+00:00",
-      "estado": "correcao",
-      "nota": "Segunda rodada: fêmur, cotovelo, coluna, gola e mão esquerda"
+      "estado": "concluido",
+      "nota": "Forma aprovada, versões cheia e leve",
+      "fim": "2026-12-22T22:49:11+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-22T21:54:52+00:00",
+      "inicio": "2026-12-22T22:41:21+00:00",
       "estado": "em_andamento",
-      "nota": "Osso, junco, linho, ferro e madeira"
+      "nota": "Pintura pronta; aguardando a malha da rodada 2"
     }
   },
-  "atualizado": "2026-12-22T21:54:52+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-22T22:49:11+00:00",
+  "rodada": 3
 }

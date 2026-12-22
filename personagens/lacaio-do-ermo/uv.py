@@ -211,9 +211,10 @@ def _mascara(t, cel, borda):
     return g.reshape(h, k, w, k).any((1, 3))
 
 
-def empacotar(ilhas, regioes, margem=MARGEM, cel=2):
+def empacotar(ilhas, regioes, margem=MARGEM, cel=2, presas=(), teto=None):
     """Encaixa as ilhas pela forma real (não pela caixa), nas 4 posições, na maior escala que cabe.
-    ilhas: [(chave, uv em mm, peso)]; regioes: retângulos em px. Devolve {chave: uv px} e px/mm."""
+    ilhas: [(chave, uv em mm, peso)]; regioes: retângulos em px; presas: ilhas (uv px) que já têm lugar;
+    teto: escala máxima. Devolve {chave: uv px} e px/mm."""
     from scipy.signal import fftconvolve
     x0, y0 = min(r[0] for r in regioes), min(r[1] for r in regioes)
     x1, y1 = max(r[0] + r[2] for r in regioes), max(r[1] + r[3] for r in regioes)
@@ -221,6 +222,13 @@ def empacotar(ilhas, regioes, margem=MARGEM, cel=2):
     livre0 = np.zeros((H_, W), bool)
     for x, y, w, h in regioes:
         livre0[(y - y0) // cel:(y - y0 + h) // cel, (x - x0) // cel:(x - x0 + w) // cel] = True
+    for t in presas:
+        o = np.floor((t.reshape(-1, 2).min(0) - margem / 2 - np.array([x0, y0])) / cel) * cel + np.array([x0, y0])
+        m = _mascara(t - o - margem / 2, cel, margem / 2)
+        ix, iy = ((o - np.array([x0, y0])) / cel).astype(int)
+        yy, xx = np.nonzero(m)
+        ok = (yy + iy >= 0) & (yy + iy < H_) & (xx + ix >= 0) & (xx + ix < W)
+        livre0[yy[ok] + iy, xx[ok] + ix] = False
     areas = [np.abs(np.cross(np.c_[t[:, 1] - t[:, 0], np.zeros(len(t))], np.c_[t[:, 2] - t[:, 0], np.zeros(len(t))])[:, 2]).sum() / 2 * p * p for _, t, p in ilhas]
     ordem = sorted(range(len(ilhas)), key=lambda i: -areas[i])
 
@@ -250,8 +258,13 @@ def empacotar(ilhas, regioes, margem=MARGEM, cel=2):
             pos[ilhas[i][0]] = (t + np.array([x0 + x * cel, y0 + y * cel]) + margem / 2).astype(np.float32)
         return pos
     cheio = math.sqrt(livre0.sum() * cel * cel / sum(areas))
+    if teto:
+        bom = tenta(teto)
+        if bom is not None:
+            return bom, teto
+        cheio = min(cheio, teto)
     lo, hi, bom = 0.0, cheio, None
-    f = .80
+    f = .97 if teto else .80
     while bom is None:
         bom = tenta(cheio * f)
         if bom is None:

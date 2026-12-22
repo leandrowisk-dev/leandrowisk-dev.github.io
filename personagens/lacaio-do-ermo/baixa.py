@@ -6,23 +6,36 @@ import numpy as np
 import capa as K
 import linho as LN
 import ossos as O
-from campo import espelhar, gradiente, guardar, maiores, malhar
+from campo import espelhar, gradiente, guardar, liso, maiores, malhar
 
 # triângulos por ilha (uma ilha; as espelhadas contam duas vezes). Soma = orçamento do design
 ALVO = {
-    "cheia": dict(cranio=1360, pescoco=100, bacia=760, coluna_Spine=164, coluna_Spine1=160, coluna_Spine2=136, costelas=720,
-                  femur=206, patela=44, canela=230, pe=290, dedos_pe=110, umero=90, antebraco=180, mao=244, linha=80, dedo=20,
+    "cheia": dict(cranio=1360, pescoco=100, bacia=760, coluna_Spine=116, coluna_Spine1=108, coluna_Spine2=136, costelas=720,
+                  femur=236, patela=44, canela=230, pe=290, dedos_pe=110, umero=108, antebraco=214, mao=244, linha=80, dedo=20,
                   volta=240, ponta=90, gola=96),
-    "leve": dict(cranio=480, pescoco=24, bacia=268, coluna_Spine=54, coluna_Spine1=48, coluna_Spine2=38, costelas=240,
-                 femur=70, patela=10, canela=80, pe=84, dedos_pe=40, umero=32, antebraco=64, mao=64, dedo=9, volta=76, ponta=32, gola=60),
+    "leve": dict(cranio=480, pescoco=24, bacia=268, coluna_Spine=28, coluna_Spine1=26, coluna_Spine2=30, costelas=240,
+                 femur=90, patela=10, canela=80, pe=84, dedos_pe=40, umero=32, antebraco=70, mao=64, dedo=9, volta=76, ponta=32, gola=60),
 }
 
 
-def _bpy_dec(V, F, alvo, simetria):
+# onde a redução deve gastar triângulos: 1 = normal, menor = preserva
+PESOS = {
+    "femur": lambda P: 1 - .90 * liso(775, 815, P[:, 2]),
+    "umero": lambda P: 1 - .95 * liso(-60, -34, P[:, 0] - O.J["cotovelo"][0]),
+    "antebraco": lambda P: 1 - .88 * liso(52, 34, P[:, 0] - O.J["cotovelo"][0]),
+}
+# na leve, só o trocanter (a cabeça do fêmur some dentro do encaixe) e as pontas do cotovelo
+PESOS_LEVE = {**PESOS,
+    "femur": lambda P: 1 - .975 * liso(780, 815, P[:, 2]) * liso(130, 146, P[:, 0]),
+    "antebraco": lambda P: 1 - .96 * liso(46, 30, P[:, 0] - O.J["cotovelo"][0]),
+}
+
+
+def _bpy_dec(V, F, alvo, simetria, peso=None):
     """Decimate; ilha solta (dedo, costela flutuante) é reduzida à parte, com 8 faces no mínimo."""
     cs = _componentes(V, F)
     if len(cs) == 1:
-        return _dec1(V, F, alvo, simetria)
+        return _dec1(V, F, alvo, simetria, peso)
     area = [np.linalg.norm(np.cross(V[c[:, 1]] - V[c[:, 0]], V[c[:, 2]] - V[c[:, 0]]), axis=1).sum() for c in cs]
     vs, fs, n = [], [], 0
     livre = max(alvo - 8 * len(cs), 0)
@@ -35,14 +48,14 @@ def _bpy_dec(V, F, alvo, simetria):
     return np.vstack(vs), np.vstack(fs)
 
 
-def _dec1(V, F, alvo, simetria):
-    v, f = _dec(V, F, alvo, simetria)
+def _dec1(V, F, alvo, simetria, peso=None):
+    v, f = _dec(V, F, alvo, simetria, peso)
     if len(f) > alvo * 1.15:                              # face plana demais trava o Decimate: treme 0,02 mm
-        v, f = _dec(V + np.random.default_rng(0).normal(0, .02, V.shape).astype(np.float32), F, alvo, simetria)
+        v, f = _dec(V + np.random.default_rng(0).normal(0, .02, V.shape).astype(np.float32), F, alvo, simetria, peso)
     return v, f
 
 
-def _dec(V, F, alvo, simetria):
+def _dec(V, F, alvo, simetria, peso=None):
     import bpy
     from volume import _mesh
     me = _mesh("tmp_dec", V, F)
@@ -53,6 +66,12 @@ def _dec(V, F, alvo, simetria):
     m = ob.modifiers.new("d", "DECIMATE")
     m.ratio = alvo / len(F)
     m.use_collapse_triangulate = True
+    if peso is not None:
+        g = ob.vertex_groups.new(name="p")
+        w = np.clip(peso(V), .02, 1)
+        for q in np.unique(np.round(w, 2)):
+            g.add([int(i) for i in np.nonzero(np.round(w, 2) == q)[0]], float(q), "REPLACE")
+        m.vertex_group, m.vertex_group_factor = "p", 1.0
     if simetria:
         m.use_symmetry = True
         m.symmetry_axis = "X"
@@ -73,11 +92,11 @@ def fechar(V, F):
     return V[us], inv.reshape(-1, 3).astype(np.int32)
 
 
-def reduzir(f, cx, vox, alvo, simetria=False, inchar=.55, voltas=3):
+def reduzir(f, cx, vox, alvo, simetria=False, inchar=.55, voltas=3, peso=None):
     """Campo liso -> malha com ~alvo triângulos, vértices de volta à superfície e um pouco para
     fora, para o contorno não perder corpo com as cordas dos triângulos."""
     V, F = maiores(*malhar(f, *cx, vox))
-    v, t = _bpy_dec(V, F, alvo, simetria)
+    v, t = _bpy_dec(V, F, alvo, simetria, peso)
     v, t = fechar(v, t)
     for k in range(voltas):                               # Newton no campo
         n = gradiente(f, v)
@@ -167,13 +186,17 @@ def pecas_ossos(versao):
             alvo += 12
         if versao == "leve" and n == "patela":
             continue
+        if versao == "cheia" and n.startswith("coluna_"):
+            f = _coluna_media(n[7:])
         if versao == "leve" and n in LEVES:
             f = LEVES[n]
         if versao == "leve" and n == "cranio":          # arco da bochecha fechado, órbita rasa
             f = cranio_leve
         vox = VOX.get(chave, .7 if chave == "dedo" else 1.6)
         sim = not esp and n in ("cranio", "bacia", "costelas", "pescoco")
-        arr = guardar(f"baixa_{versao}_{n}", lambda f=f, cx=cx, vox=vox, alvo=alvo, sim=sim, n=n: _faz(f, cx, vox, alvo, sim, versao == "leve" and n == "costelas"), alvo, vox, sim, _fonte())
+        arr = guardar(f"baixa_{versao}_{n}", lambda f=f, cx=cx, vox=vox, alvo=alvo, sim=sim, n=n: _faz(f, cx, vox, alvo, sim, versao == "leve" and n == "costelas", (PESOS_LEVE if versao == "leve" else PESOS).get(n)), alvo, vox, sim, _fonte(n), *([_texto(str(getattr(PESOS_LEVE[n], "__code__").co_consts))] if versao == "leve" and PESOS_LEVE.get(n) is not PESOS.get(n) else []))
+        if versao == "leve" and n == "antebraco":        # olécrano de ponta chata: com poucos triângulos ele virava espinho
+            arr[0][:, 0] = np.maximum(arr[0][:, 0], O.J["cotovelo"][0] - 12)
         out[n] = dict(V=arr[0], F=arr[1], N=arr[2], osso=osso, peca=peca, cor="osso")
         if esp:
             v, t = espelhar(arr[0], arr[1])
@@ -183,14 +206,52 @@ def pecas_ossos(versao):
     def ap():
         d = _apertar(out, versao)
         return [np.array(sorted(d)), *(d[n] for n in sorted(d))]
-    k = guardar(f"aperto_{versao}", ap, _fonte())
+    k = guardar(f"aperto_{versao}", ap, _texto(_apertar, pares_de_juntas), *(float(np.abs(p["V"]).sum()) for p in out.values()))
     k = dict(zip([str(n) for n in k[0]], k[1:]))
     for n in list(out):                                    # aplica o aperto e refaz os espelhados
         if n in k:
             out[n]["V"] = k[n]
             if "par" in out[n]:
                 out[out[n]["par"]]["V"] = k[n] * [-1, 1, 1]
+    for n in ("Spine", "Spine1"):
+        v, t, nn = processos_laterais(n, 4 if versao == "cheia" else 3)
+        out["proc_" + n] = dict(V=v, F=t, N=nn, osso="mixamorig:" + n, peca="coluna", cor="osso")
     return out
+
+
+def processos_laterais(nome, lados=4):
+    """Os processos dos lados de cada vértebra, em blocos rombudos e fechados: caixa (12 faces) na cheia,
+    prisma de três lados (8) na leve."""
+    V, F = [], []
+    for v in O.COL[nome]:
+        c, _ = O._no_eixo((v[1] + v[2]) / 2)
+        k = np.interp((v[1] + v[2]) / 2, [1010, 1090, 1150, 1220, 1275], [1.0, .96, .90, .80, .74])
+        j = [.6, -1.0, .4, 1.1, -.7, .3, -.9, 1.0, -.4][O.VERT.index(v)]
+        x1, y1 = (36.5, 29.5) if v[3] == "l" else (30.5, 34.5)
+        a, b = np.array([10 * k, c[1] + 22 * k, c[2] + 2.5]), np.array([x1 * k, c[1] + y1 * k, c[2] + 4 + j * .6])
+        u = (b - a) / np.linalg.norm(b - a)
+        w = np.cross([0, 0, 1.0], u)
+        for s in (1, -1):
+            i0 = len(V)
+            for p, h, e in ((a, 6.2, 4.6), (b, 6.8, 4.2)):
+                for sz, sw in ((-1, -1), (-1, 1), (1, 1), (1, -1)) if lados == 4 else ((-1, -.2), (1, 1.2), (1, -1.2)):
+                    q = p + np.array([0, 0, 1.0]) * h * sz + w * e * sw
+                    V.append([q[0] * s, q[1], q[2]])
+            fs = [(0, 1, 2), (0, 2, 3), (4, 6, 5), (4, 7, 6)] if lados == 4 else [(0, 1, 2), (3, 5, 4)]
+            for m in range(lados):
+                n = (m + 1) % lados
+                fs += [(m, m + lados, n + lados), (m, n + lados, n)]
+            F += [tuple(i0 + t for t in (f if s < 0 else f[::-1])) for f in fs]
+    V, F = np.array(V, np.float32), np.array(F, np.int32)
+    if conferir(V, F)[2] < 0:
+        F = F[:, ::-1]
+    return V, F, _normais_face(V, F)
+
+
+def _normais_face(V, F):
+    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    return np.repeat(n[:, None], 3, 1).astype(np.float32)
 
 
 def pares_de_juntas(versao):
@@ -301,8 +362,8 @@ def manga_de_linha(lados=8, aneis=5):
     return V, F
 
 
-def _faz(f, cx, vox, alvo, sim, maior=False):
-    v, t = reduzir(f, cx, vox, alvo, sim)
+def _faz(f, cx, vox, alvo, sim, maior=False, peso=None):
+    v, t = reduzir(f, cx, vox, alvo, sim, peso=peso)
     if maior:                                              # leve: sem as duas costelas flutuantes soltas
         ids, inv = np.unique(max(_componentes(v, t), key=len), return_inverse=True)
         v, t = v[ids], inv.reshape(-1, 3).astype(t.dtype)
@@ -316,6 +377,50 @@ def cranio_leve(P):
     d = C.base(P - O.v3(C.CENTRO), False)
     d = np.minimum(d, el(q, (52, -30, -44), (11, 36, 13)))                       # fecha atrás do arco
     return smin(d, el(q, (24, -46, -37), (20, 14, 17)), 1.5)                      # fundo mais raso
+
+
+def _coluna_media(nome):
+    """A coluna da cheia em blocos limpos (corpo com cintura, lâmina, processos rombudos): facetas e
+    furos finos viravam espinhos na redução e vêm do bake."""
+    from campo import haste, liso, nuvem, smin
+    vs = O.COL[nome]
+    topo = O.coluna(nome) if nome == "Spine2" else None
+
+    def f(P):
+        q = O.esp(P)
+        d = np.full(len(P), 60.0, np.float32)
+        for v in vs:
+            c, t = O._no_eixo((v[1] + v[2]) / 2)
+            k = np.interp((v[1] + v[2]) / 2, [1010, 1090, 1150, 1220, 1275], [1.0, .96, .90, .80, .74])
+            H = (v[2] - v[1]) / 2
+            e = [c + t * h for h in (-H - 1.5, -H * .55, 0, H * .55, H + 1.5)]
+            r = [1.0, .95, .84, .95, 1.0]
+            corpo = haste(P, [(*p, 17.5 * k * w, 25 * k * w) for p, w in zip(e, r)], ref=(0, 1, 0), quina=2.2)
+            corpo = np.maximum(corpo, np.abs((P - O.v3(c)) @ O.v3(t)) - H - 1.6)
+            j = [.6, -1.0, .4, 1.1, -.7, .3, -.9, 1.0, -.4][O.VERT.index(v)]
+            a, b_, cz = c
+            lam = haste(q, [(13 * k, b_ + 12 * k, cz + 3, 9 * k, 5), (11 * k, b_ + 27 * k, cz + 1, 10.5 * k, 5), (0, b_ + 37 * k, cz - 2, 11 * k, 5)], ref=(0, 0, 1), quina=2.6)
+            if v[3] == "l":
+                lat = [(14 * k, b_ + 23 * k, cz + 3, 6.5, 4.6), (34 * k, b_ + 28 * k, cz + 4 + j * .6, 7.4, 5.0)]
+                esp_ = [(0, b_ + 34 * k, cz - 2, 10.5 * k, 4.2), (0, b_ + 60 * k, cz - 6, 11 * k, 4.4)]
+            elif v[3] == "m":
+                lat = [(12 * k, b_ + 23 * k, cz + 3, 6.5, 5.0), (26 * k, b_ + 31 * k, cz + 4, 6.6, 5.2)]
+                esp_ = [(0, b_ + 34 * k, cz - 2, 9.5 * k, 4.2), (0, b_ + 59 * k, cz - 9, 9 * k, 4.2)]
+            else:
+                lat = [(12 * k, b_ + 24 * k, cz + 4, 6.0, 5.0), (31 * k, b_ + 39 * k, cz + 7.5 + j * .6, 6.8, 5.6)]
+                esp_ = [(0, b_ + 34 * k, cz - 2, 8 * k, 4.2), (0, b_ + 59 * k, cz - 22, 6.5 * k, 4.2)]
+            u = smin(corpo, lam, 4)
+            if nome == "Spine2":                             # nas outras os processos são blocos à parte (processos_laterais)
+                u = smin(u, haste(q, lat, ref=(0, 0, 1), quina=3), 3)
+            u = smin(u, haste(P, esp_, ref=(0, 0, 1), quina=3), 3)
+            d = np.minimum(d, u)
+        if topo is not None:                               # o toco de T6 a T8, igual ao da alta
+            m = P[:, 2] > 1284
+            if m.any():
+                w = liso(1284, 1292, P[m, 2])
+                d[m] = smin(d[m], topo(P[m]) + 20 * (1 - w), 1.5)
+        return d
+    return f
 
 
 def _coluna_leve(nome):
@@ -334,7 +439,8 @@ def _coluna_leve(nome):
             c, _ = O._no_eixo((v[1] + v[2]) / 2)
             kk = np.interp(c[2], [1010, 1150, 1275], [1.0, .9, .74])
             d = smin(d, haste(P, [(0, c[1] + 12, c[2], 11 * kk, 5), (0, c[1] + 58 * kk, c[2] - 7, 9 * kk, 4)], ref=(0, 0, 1)), 3)
-            d = smin(d, haste(q, [(10, c[1] + 18 * kk, c[2] + 3, 6, 5), (41 * kk, c[1] + 29 * kk, c[2] + 5, 4.5, 3.5)], ref=(0, 0, 1)), 3)
+            if nome == "Spine2":
+                d = smin(d, haste(q, [(10, c[1] + 18 * kk, c[2] + 3, 6, 5), (33 * kk, c[1] + 27 * kk, c[2] + 5, 7.5, 5.5)], ref=(0, 0, 1), quina=3), 3)
         return np.maximum(d, np.maximum(ini - 2.5 - P[:, 2], P[:, 2] - fim))
     return f
 
@@ -347,11 +453,33 @@ def _pescoco_leve(P):
 LEVES = {"pescoco": _pescoco_leve, **{"coluna_" + n: _coluna_leve(n) for n in ("Spine", "Spine1", "Spine2")}}
 
 
-def _fonte():
+def _texto(*fs):
+    import inspect
+    return "".join(f if isinstance(f, str) else inspect.getsource(f) for f in fs)
+
+
+def _fonte(n):
+    """Texto de que a peça depende: cada osso só olha o próprio bloco de ossos.py."""
     import hashlib
     import pathlib
     p = pathlib.Path(__file__).parent
-    return hashlib.sha1(b"".join((p / a).read_bytes() for a in ("campo.py", "cranio.py", "ossos.py", "linho.py", "baixa.py"))).hexdigest()
+    ler = lambda a: (p / a).read_text(encoding="utf-8")  # noqa: E731
+    t = [ler("campo.py"), _texto(reduzir, _bpy_dec, _dec1, _dec, fechar, _simetrico, normais_campo, _faz)]
+    if n.startswith(("linho", "capa")):
+        t += [ler("linho.py").split("# --- assentar")[0] if n.startswith("linho") else _texto(K.gola_campo, K.gola_linha, K.gola_alta, K.ponto)]
+    else:
+        blocos = ler("ossos.py").split("\n# " + "=" * 74 + "\n")
+        t.append(blocos[0])                                 # juntas e utilidades
+        titulo = {"cranio": "-", "pescoco": "Pescoço", "bacia": "Bacia", "coluna": "Coluna", "costelas": "Costelas", "femur": "Perna", "patela": "Perna", "canela": "Perna",
+                  "pe": "Perna", "dedos": "Perna"}.get(n.split("_")[0], "Braço")
+        for tt, corpo in zip(blocos[1::2], blocos[2::2]):
+            if titulo in tt:
+                t.append(corpo)
+        if n == "cranio":
+            t += [ler("cranio.py"), _texto(cranio_leve)]
+        if n.startswith("coluna"):
+            t.append(_texto(_coluna_leve, _coluna_media))
+    return hashlib.sha1("".join(t).encode()).hexdigest()
 
 
 def pecas_linho(versao):
@@ -360,9 +488,14 @@ def pecas_linho(versao):
     for n, f, cx, alvo, vox in (("linho_volta", LN.volta, LN.CAIXA_VOLTA, A["volta"], 1.6),
                                 ("linho_ponta_E", LN.ponta(0), LN.CAIXA_PONTA, A["ponta"], 1.4), ("linho_ponta_D", LN.ponta(1), LN.CAIXA_PONTA, A["ponta"], 1.4),
                                 ("capa_gola", K.gola_campo, ((-95, -95, 1320), (95, 95, 1410)), A["gola"], 1.6)):
-        a = guardar(f"baixa_{versao}_{n}", lambda f=f, cx=cx, alvo=alvo, vox=vox: _faz(f, cx, vox, alvo, False), alvo, vox, _fonte())
+        a = guardar(f"baixa_{versao}_{n}", lambda f=f, cx=cx, alvo=alvo, vox=vox: _faz(f, cx, vox, alvo, False), alvo, vox, _fonte(n))
+        if n.startswith("linho"):                          # assenta por deformação: a UV e os triângulos não mudam
+            v = LN.assentar(n, a[0])
+            a = (v, a[1], LN.normais_assentadas(n, a[0], a[2], a[1]))
         out[n] = dict(V=a[0], F=a[1], N=a[2], cor="junco" if n == "capa_gola" else "cinza_mortalha", peca="capa_junco" if n == "capa_gola" else "linho",
                       osso="sec_linho" if "ponta" in n else "sec_capa")
+    v, t = LN.forro_baixo(8 if versao == "cheia" else 5, versao == "leve")
+    out["linho_forro"] = dict(V=v, F=t, N=_normais_face(v, t), osso="sec_capa", peca="linho", cor="cinza_mortalha")
     return out
 
 

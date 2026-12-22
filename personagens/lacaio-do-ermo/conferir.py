@@ -64,7 +64,7 @@ def _comps(V, F):
     return [c for c in B._componentes(V, F) if len(c)]
 
 
-def folga(A, B):
+def folga(A, B, pts=None):
     """Menor distância (mm) de A (vértices, meios de aresta e de face) à superfície de B, e o ponto.
     Negativa = A entra em B (testado só nas ilhas fechadas de B, por maioria de 5 raios)."""
     Va, Fa = A
@@ -72,7 +72,8 @@ def folga(A, B):
     t = arv(Vb, Fb)
     fech = [c for c in _comps(Vb, Fb) if _fechada(c)]
     tf = arv(Vb, np.vstack(fech)) if fech else None
-    pts = np.vstack([Va[np.unique(Fa)], Va[Fa].mean(1), (Va[Fa] + np.roll(Va[Fa], 1, 1)).reshape(-1, 3) / 2])
+    if pts is None:
+        pts = np.vstack([Va[np.unique(Fa)], Va[Fa].mean(1), (Va[Fa] + np.roll(Va[Fa], 1, 1)).reshape(-1, 3) / 2])
     m, onde = 9e9, None
     raios = [Vector(x).normalized() for x in ((.12, .29, .95), (-.31, .2, -.93), (.9, .11, .42), (-.85, -.37, .37), (.21, -.94, .27))]
     for p in pts:
@@ -93,6 +94,15 @@ def folga(A, B):
         if d < m:
             m, onde = d, p
     return round(m * 1000, 1), [int(round(x * 1000)) for x in onde]
+
+
+def pontas_fora_do_no(c):
+    """Amostras das duas pontas do linho abaixo do nó (z de descanso < 1322), na pose atual."""
+    V, F = c.parte("linho", ["sec_linho"])
+    z = c.o["linho"][0][:, 2]
+    w = np.array([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]) / 6
+    p, h = np.einsum("kq,fqi->fki", w, V[F]).reshape(-1, 3), (z[F] @ w.T).ravel()
+    return p[h < 1.322]
 
 
 def _fechada(F):
@@ -136,7 +146,10 @@ JUNTAS = [  # nome, (peça, osso) de cima, (peça, osso) de baixo, osso que gira
 def _parte(c, versao, peca, osso):
     if osso and peca == "maos" and versao == "leve":
         osso = osso.replace("Index", "Middle").replace("Pinky", "Ring")
-    return c.parte(peca, [P + osso] if osso else None)
+    V, F = c.parte(peca, [P + osso] if osso else None)
+    if peca == "coluna" and osso:                        # os processos dos lados são ilhas à parte
+        F = max(_comps(V, F), key=len)
+    return V, F
 
 
 def medir(versao, arm, obs, info):
@@ -158,7 +171,7 @@ def medir(versao, arm, obs, info):
         PO.paineis(arm)
         capa = c.posar("capa_junco")
         d = {"umero": folga(c.parte("umeros"), capa), "costelas": folga(c.parte("costelas"), capa), "coluna": folga(c.parte("coluna"), capa),
-             "antebraco": folga(c.parte("antebracos"), capa), "pontas_do_linho": folga(c.parte("linho", ["sec_linho"]), capa)}
+             "antebraco": folga(c.parte("antebracos"), capa), "pontas_do_linho_fora_do_no": folga(capa, capa, pontas_fora_do_no(c))}
         d["linho_x_costelas"] = folga(c.parte("linho", ["sec_linho"]), c.posar("costelas"))
         f[nome] = d
     r["folgas_da_capa_mm (menor distância; ponto no mundo)"] = f
@@ -177,6 +190,17 @@ def medir(versao, arm, obs, info):
         j[nome] = l
     r["vao_das_juntas_mm"] = j
     r["pior_vao_mm"] = max((x, n, a) for n, l in j.items() for a, x in l.items())
+    # --- cabeça contra a gola (pescoço 40%, cabeça 60% do ângulo) ------------------------
+    k = {}
+    for nome, g in {"repouso": (0, 0, 0), "15 para a frente": (15, 0, 0), "20 para a frente": (20, 0, 0), "20 para trás": (-20, 0, 0), "giro de 35": (0, 0, 35),
+                    "giro de 35 com 12 à frente": (12, 0, 35), "15 de lado": (0, 15, 0)}.items():
+        PO.zerar(arm)
+        for osso, w in (("Neck", .4), ("Head", .6)):
+            for e, x in zip(((1, 0, 0), (0, 1, 0), (0, 0, 1)), g):
+                PO.girar(arm, P + osso, e, x * w)
+        li = c.posar("linho")
+        k[nome] = {"cranio": folga(c.parte("cranio"), li), "pescoco": folga(c.parte("pescoco"), li)}
+    r["linho_x_cabeca_mm"] = k
     # --- pose parada ------------------------------------------------------------------
     try:
         import props
@@ -187,7 +211,7 @@ def medir(versao, arm, obs, info):
         r["pose_parada"].update(
             topo_cranio_mm=round(float(c.posar("cranio")[0][:, 2].max()) * 1000), sola_mm=round(float(z.min()) * 1000, 1), pe_do_cabo_mm=round(float(rc[0][:, 2].min()) * 1000, 1),
             capa_x_umero=folga(c.parte("umeros"), capa), capa_x_antebraco=folga(c.parte("antebracos"), capa), capa_x_costelas=folga(c.parte("costelas"), capa),
-            capa_x_cranio=folga(c.parte("cranio"), capa), capa_x_cabo=folga(rc, capa), capa_x_pontas=folga(c.parte("linho", ["sec_linho"]), capa),
+            capa_x_cranio=folga(c.parte("cranio"), capa), capa_x_cabo=folga(rc, capa), capa_x_pontas_fora_do_no=folga(capa, capa, pontas_fora_do_no(c)),
             linho_x_cranio=folga(c.parte("cranio"), c.posar("linho")), cabo_x_costelas=folga(rc, c.posar("costelas")), cabo_x_femur=folga(rc, c.posar("femures")),
             maos_no_cabo=folga(c.parte("maos"), rc), pontas_x_bacia=folga(c.parte("linho", ["sec_linho"]), c.posar("bacia")), pontas_x_cabo=folga(c.parte("linho", ["sec_linho"]), rc))
     except ImportError:

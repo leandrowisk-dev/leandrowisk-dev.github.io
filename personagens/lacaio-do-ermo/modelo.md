@@ -19,22 +19,22 @@ medidas completas em JSON.
 | `cranio` (com mandíbula) | `Head` | campo, redução simétrica | 1 360 | 480 |
 | `pescoco` | `Neck` | campo | 98 | 24 |
 | `costelas` | `Spine2` | campo, redução simétrica | 722 | 214 |
-| `coluna` (3 ilhas) | `Spine2`, `Spine1`, `Spine` | campo | 460 | 140 |
+| `coluna` (3 blocos + processos laterais) | `Spine2`, `Spine1`, `Spine` | campo; processos em blocos rombudos feitos à mão | 504 | 180 |
 | `bacia` | `Hips` | campo, redução simétrica | 760 | 268 |
-| `femures` | `UpLeg` | campo, espelhado | 500 | 140 |
+| `femures` | `UpLeg` | campo, espelhado | 556 | 180 |
 | `canelas` (tíbia, fíbula, patela) | `Leg` | campo, espelhado | 460 | 184 |
 | `pes` | `Foot`, `ToeBase` | campo, espelhado | 800 | 252 |
-| `umeros` | `Arm` | campo, espelhado | 180 | 64 |
-| `antebracos` | `ForeArm` | campo, espelhado | 360 | 128 |
+| `umeros` | `Arm` | campo, espelhado | 216 | 64 |
+| `antebracos` | `ForeArm` | campo, espelhado | 428 | 140 |
 | `maos` | `Hand` e cada falange no seu dedo | campo, espelhado | 1 084 | 356 |
 | `linha_antebraco` | `LeftForeArm` | manga feita à mão; as 14 voltas vêm do bake | 80 | pintada |
-| `linho` | volta e nó `sec_capa`; pontas `sec_linho` | varredura | 416 | 140 |
+| `linho` | volta, nó e forro `sec_capa`; pontas `sec_linho` | varredura; forro = anel de pano por dentro da gola | 464 | 170 |
 | `capa_junco` | `sec_capa`, `sec_capa_E/_D/_T` | superfície calculada, feixe a feixe | 3 538 | 1 186 |
 | `rocadoura` | `sec_arma` | `props.py` | 814 | 270 |
-| **Total** | | | 11 632 | 3 846 |
+| **Total** | | | 11 884 | 3 968 |
 
 `risco` e `orbitas` são adesivos **só de trabalho** (marcados com a propriedade `so_trabalho`), para as imagens desta etapa.
-Na versão final são textura: 0 triângulos.
+Na versão final são textura: 0 triângulos. Contando os adesivos, os arquivos têm 11 984 e 3 996.
 
 ## Esqueleto
 52 ossos Mixamo + 6: `sec_capa`, `sec_capa_E`, `sec_capa_D`, `sec_capa_T`, `sec_linho`, `sec_arma`. Cada osso do corpo é uma
@@ -43,7 +43,7 @@ painel; dali em diante, painel. Entre 100° e 135° a camada de cima divide o pe
 Na `leve`, indicador + médio e anelar + mínimo são um bloco só, presos ao médio e ao anelar.
 
 `pose.py` traz o que o Animador precisa: braço por IK até a palma no cabo (`braco`), dedos que fecham até encostar
-(`fechar_dedos`), painéis que copiam o braço (`paineis`) e a pose parada (`parado`).
+(`fechar_dedos` faz o punho, `fechar_por_passo` a pega simples), painéis que copiam o braço (`paineis`) e a pose parada (`parado`).
 
 ## UV0 (atlas de 1024; a leve usa o mesmo desenho)
 Mapa em `uv.py`, em px com a origem embaixo à esquerda.
@@ -57,6 +57,11 @@ Mapa em `uv.py`, em px com a origem embaixo à esquerda.
 | linho | 468, 500, 250, 288 |
 | ossos | 724, 500, 296, 288 e 4, 796, 1016, 224 |
 | roçadoura | 768, 0, 256, 492 |
+
+`uv_base.npz` guarda a UV da rodada 1. `modelo.py` devolve cada peça ao lugar de antes enquanto os triângulos dela não mudarem; o
+que mudou é aberto de novo e entra no espaço livre do próprio bloco. Na rodada 2 mudaram, nas duas versões: `coluna` inteira, `femures`,
+`umeros`, `antebracos` e a ilha nova `linho_forro`. O resto é idêntico, inclusive volta e pontas do linho, que só mudaram de forma.
+Para assar: a baixa fica a até 5 mm da alta nos ossos longos, a 12 mm no linho e a 13 mm na coluna, onde ela tampa os furos entre as vértebras.
 
 Só a capa repete UV (tiras, corda, avesso, corte). No resto não há sobreposição.
 No `.blend` da alta, a coleção `alta` tem um objeto `alta_<ilha>` por ilha; `baixa` tem a versão cheia; `mestres` tem sete
@@ -72,7 +77,7 @@ retângulos planos (`mestre_*`), com o relevo por cima e a UV no lugar certo, pa
 | Folga sobre o ombro | pivô ±165, 0, 1300 | ±166, -14,8, 1298,5 | é a junta exata do ombro, para a folga não mudar |
 | Crista da bacia | z 970 | z 984 | encontra o sacro na junta `Spine` |
 | Roçadoura na pose parada | y -240, 46° | y -220, 48° | a mão esquerda não alcançava; ombro esquerdo desce 8° e avança, tronco gira 6° |
-| Pegas | 1160 e 1020 | 1150 e 1040 | 1160 entra no encaixe; 1020 fica longe |
+| Pegas | 1160 e 1020 | 1150 e 1040 | 1160 entra no encaixe; 1020 fica longe; o punho esquerdo dobra 39° para os nós dos dedos virem à frente |
 | Dedos do pé | vão até 1,5 | miolo dentro da cabeça do metatarso | o rig dobra todos numa junta 17 mm acima delas |
 | Leve | amarrações em volume | pintadas | triângulos para o crânio e as mãos |
 
@@ -82,16 +87,20 @@ retângulos planos (`mestre_*`), com o relevo por cima e a UV no lugar certo, pa
 | Altura (sola ao topo do crânio) | 1618,7 mm | 1617,5 mm |
 | Ossos do rig / influências por vértice, no máximo | 58 / 3 | 58 / 3 |
 | Vértices sem peso | 0 | 0 |
-| Ilhas / com face invertida / com volume negativo | 68 / 0 / 0 | 47 / 0 / 0 |
+| Ilhas / com face invertida / com volume negativo | 71 / 0 / 0 | 50 / 0 / 0 |
 | Pior vão de junta, em repouso e nos limites | 0,86 mm | 0,9 mm |
-| Capa ao úmero: repouso / pior caso | 20,9 / 15,2 mm | 75,0 / 72,2 mm |
+| Capa ao úmero: repouso / pior caso | 20,6 / 15,3 mm | 78,8 / 71,4 mm |
 | Capa às costelas: repouso / pior caso | 18,3 / 18,3 mm | 18,1 / 18,1 mm |
-| Capa às pontas do linho: pior caso | -5,6 mm | -0,7 mm |
+| Capa às pontas do linho, fora do nó: pior caso / pose parada | 2,5 / 9,0 mm | 7,1 / 17,7 mm |
+| Linho ao pescoço: repouso / pior caso | 4,6 / 1,8 mm | 6,9 / 5,4 mm |
+| Linho ao crânio: repouso / pior caso | 18,9 / 2,0 mm | 28,1 / 5,8 mm |
+| Mãos no cabo, na pose parada: quanto entram | 2,4 mm | 4,2 mm |
 | Sobreposição de UV (fora a capa) | 0 px | 0 px |
 
 Limites medidos: braço a 50° para o lado, 60° para a frente e 35° + 45° juntos; coluna de -6° a 12° por osso; joelho até 90°; punho
-±45° de dobra e ±35° de torção; falanges até 90° (a última até 60°). Negativo = encosta e entra: é a raiz das pontas do
-linho, atrás do nó, onde o pano pousa na capa.
+±45° de dobra e ±35° de torção; falanges até 90° (a última até 60°). Cabeça: 20° para a frente e para trás,
+giro de 35°, giro de 35° com 12° à frente e 15° de lado, com 40% do ângulo no pescoço e 60% na cabeça. Além de 20° para a frente o queixo
+encosta no linho. "Fora do nó" = abaixo de z 1322: acima disso a raiz das pontas fica escondida no nó.
 
 Todas as ilhas são fechadas, menos as cinco cordas da cheia, abertas por baixo, onde entram na capa. O inspetor só reclama de haver
 várias malhas e materiais: a junção em 1 malha e 1 material é do setor de Materiais. Ele conta também os adesivos de trabalho.
