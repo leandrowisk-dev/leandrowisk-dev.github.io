@@ -192,19 +192,19 @@ async function mount(st){
   const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Carregando modelo…'; st.append(hint);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NoToneMapping; // igual à página do Templário do zero
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   // luz de estúdio: fundo escuro, reflexo de ambiente, principal quente e contraluz fria
-  scene.background = new THREE.Color(0x1d2130);
+  scene.background = new THREE.Color(0x2a2d38);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0xb9c4dd, 0x2a2622, 0.6));
-  const key = new THREE.DirectionalLight(0xffe2c4, 2.4); key.position.set(2.5, 4, 3); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9fc0ff, 2.6); rim.position.set(-2.5, 3, -3.5); scene.add(rim);
-  const rim2 = new THREE.DirectionalLight(0x9fc0ff, 1.4); rim2.position.set(3, 2, -3); scene.add(rim2);
-  const chao = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshStandardMaterial({ color: 0x23283a, roughness: 0.95 }));
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 0.9));
+  const key = new THREE.DirectionalLight(0xfff1dd, 2.2); key.position.set(-2, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xdfe6ff, 1.6); rim.position.set(2.5, 2.5, -3); scene.add(rim);
+
+  const chao = new THREE.Mesh(new THREE.CircleGeometry(2, 48), new THREE.MeshStandardMaterial({ color: 0x3a3e4b, roughness: 1 }));
   chao.rotation.x = -Math.PI / 2; scene.add(chao);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
   const ctl = new OrbitControls(cam, canvas);

@@ -5,6 +5,22 @@ necromante feitos em three.js por código). **Isto ensina técnica, não peça.*
 armadura, cota, cruz ou elmo para outro personagem. Use cada técnica onde ela faz sentido
 no design do personagem em produção (veja `metodo-estudio.md`).
 
+## 0. Por que sai "massinha de modelar" (e como a referência evita)
+O diretor rejeitou o primeiro pano simulado do necromante: "parece massinha". As causas
+foram estas, e nenhuma delas é a simulação:
+| Causa da massinha | O que a referência faz |
+|---|---|
+| Pano grosso (capuz com 14 mm) e borda redonda, como um tubo | Folha fina de 5 mm, folha de dentro escura (× 0,4) e parede só na barra |
+| Borda sem acabamento | **Beirada virada** em relevo (`4,5 mm·exp(−(d/5 mm)²)`), sulco de pesponto, rebites e costuras |
+| Uma cor lisa por peça | **Desenho no pano em metros**: faixa de debrum, pesponto tracejado a 2,4 cm da barra, costura do meio das costas, trama, cruz, desgaste. Tudo segue o pano dobrado |
+| Normal de lã forte ou ruído grosso | Trama fina (2–3 mm) misturada a 30%; nada de "pele de laranja" |
+| Tudo do mesmo valor e fosco | Degraus de valor, avesso escuro, especular do pano × 0,25 e metal que reflete |
+| Sombra só da luz | AO e cavidade na cor (bake), quina gasta mais clara |
+| Render em Cycles cinza e macio | Mostrar na mesma luz da referência: sem tone mapping, hemisfério 0,9, sol 2,2, contraluz 1,6, `RoomEnvironment` 0,55 |
+
+Regra: **toda peça de pano tem borda acabada e desenho em metros do pano.** Pano liso, sem
+borda e sem costura lê como massinha, por melhor que seja o caimento.
+
 ## 1. Pano solto simulado (Cloth do Blender)
 A referência usou uma grade de pontos com peso (Verlet). No Blender o equivalente é o
 modificador Cloth sobre uma grade/tubo, com pinning e colisão.
