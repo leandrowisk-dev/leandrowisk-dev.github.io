@@ -37,6 +37,11 @@ def abrir(cena):
     bpy.context.scene.render.fps, bpy.context.scene.render.fps_base = 30, 1.0
     anim = _modulo("venancio_animacao", AQUI / "animacao.py")
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    if arm.data.bones["sec_livro"].use_connect:        # cena montada antes da correção do livro
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="EDIT")
+        arm.data.edit_bones["sec_livro"].use_connect = False
+        bpy.ops.object.mode_set(mode="OBJECT")
     pose = anim.pose_apresentacao()
     ator, _ = anim.montar_ator(arm, pose)
     # direção do braço na pose de costura: o armadura.montar mede no build, aqui refazemos
@@ -80,6 +85,8 @@ def main():
     print(f"[refazer] ações em {time.time() - t0:.1f} s")
     import armadura
     armadura.animar_telhas(arm, nomes)
+    for velha in [x for x in bpy.data.actions if x.name not in anim.ACOES]:      # saíram do elenco (attack_1, attack_2)
+        bpy.data.actions.remove(velha)
     ordem = [bpy.data.actions[n] for n in anim.ACOES if n in bpy.data.actions]
     anim.A.preparar_nla(arm, ordem)
     if a.medir:

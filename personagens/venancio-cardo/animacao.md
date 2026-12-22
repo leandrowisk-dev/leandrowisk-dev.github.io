@@ -3,7 +3,7 @@
 Primeira entrega do Animador. O modelo é o render #17, já texturizado. Nada da forma, das
 roupas, dos props nem das texturas mudou. Foram acrescentados três tipos de coisa:
 - 39 ossos secundários (`sec_*`) filhos dos ossos Mixamo, que continuam intactos;
-- 11 ações a 30 fps no `.glb` e no `.fbx`;
+- 10 ações a 30 fps no `.glb` e no `.fbx`;
 - um `venancio-cardo_mixamo.fbx` só com os 52 ossos, para enviar ao Mixamo.
 
 O descanso continua em T-pose: `tpose.png` saiu idêntico, com 0 pixels diferentes.
@@ -25,21 +25,20 @@ Todas as ações estão a 30 fps. Na engine, o tempo de um quadro é (q − 1)/3
 
 | Ação | Quadros | Duração | Loop | Velocidade (root) | Eventos e notas |
 |---|---|---|---|---|---|
-| `idle-loop` | 96 | 3,20 s | sim | 0 | respiração (1 por ciclo), peso que passa de um pé ao outro, cabeça atrasada; 20–75: mania de esfregar o polegar no indicador |
-| `walk-loop` | 36 | 1,20 s | sim | **0,60 m/s** (in-place) | calcanhar D no 1 e E no 19; cajado planta no 19 e sai do chão no 3 (passando a emenda) |
-| `run-loop` | 20 | 0,67 s | sim | **2,40 m/s** (in-place) | contato D no 1 e E no 11; voo de ~3 q depois de cada impulso; cajado não toca o chão |
-| `attack_1` | 36 | 1,20 s | não | 0 (o pé E avança 0,27 m e volta) | antecipação 4–12; golpe 13–15; **impacto (`hit`) no 15**; hold 15–19; **cancelável a partir do 24** |
-| `attack_2` | 36 | 1,20 s | não | 0 | carga 5–12; empurrão 13–15; **disparo (`attack`) no 15**; coice 15–20; cancelável a partir do 26 |
-| `cast` | 45 | 1,50 s | não | 0 | toca o livro 9–11; carrega 15–21; **liberação (`cast`) no 22**, com o cajado batendo no chão; follow-through até o 28 |
-| `summon` | 90 | 3,00 s | não | 0 | **campainha (`bell`) no 11**: um só toque, o cajado bate no chão; **chamado (`summon`) no 40**; puxa no 46 e no 58; volta 66–91 |
-| `hit` | 15 | 0,50 s | não | 0 | deslocamento máximo no 3; overshoot no 6; guarda no 16 |
+| `idle-loop` | 96 | 3,20 s | sim | 0 | respiração (1 por ciclo), peso que passa de um pé ao outro, cabeça atrasada; mão esquerda ao peito com o rosário; 24–66: o polegar corre uma conta. É a pose de onde toda ação sai e aonde volta |
+| `walk-loop` | 36 | 1,20 s | sim | **0,60 m/s** (in-place) | calcanhar E no 30 e D no 12; o cajado planta com o pé E no 30 e sai do chão no 14. O quadro 1 (pé E à frente, cajado plantado) é parecido com a guarda |
+| `run-loop` | 20 | 0,67 s | sim | **2,40 m/s** (in-place) | contato D no 8 e E no 18; cajado cruzado diante do corpo, nas duas mãos; não toca o chão |
+| `attack` | 36 | 1,20 s | não | 0 (o pé E avança 0,18 m e volta) | martelada em diagonal; carga 1–8; golpe 8–11; **impacto (`hit`) no 11 = 0,33 s**; segura até 17; **cancelável a partir do 19**; ponteira replanta no 28 |
+| `cast` | 45 | 1,50 s | não | 0 (o pé E avança 0,10 m e volta) | a mão paira sobre a runa do livro 8–10; carrega ao peito 14–21; **liberação (`cast`) no 22 = 0,70 s**, com a ponteira batendo no chão; segura até o 30; ponteira parada, mão volta 30–44 |
+| `summon` | 90 | 3,00 s | não | 0 | **campainha (`bell`) no 13 = 0,40 s**, um só toque; escuta até 28; **chamado (`summon`) no 39**; puxa no 48 e, com o corpo todo, no 62; segura até 68; volta 68–88 |
+| `hit` | 18 | 0,60 s | não | 0 (o pé D recua 0,10 m e volta) | tronco e cabeça para trás no 3–4; dobra sobre o peito no 6–7; guarda no 18 |
 | `death` | 100 | 3,33 s | não (segure o fim) | root motion: o quadril termina 0,49 m à frente e 0,10 m à esquerda, de bruços sobre o ombro esquerdo | golpe no peito 1–4; crava o cajado 11 e se segura até 30; joelhos cedem 31; **joelhos no chão no 44**; mão esquerda se abre 50–61; cajado começa a cair no 64; **cajado bate no 78** (quique 78–85); **corpo no chão no 83**; pano assenta até ~95 |
 | `turn_l` | 30 | 1,00 s | não | root motion: giro de +90° no quadril | pé E 10–15, pé D 15–21, ajuste 21–27 |
 | `turn_r` | 30 | 1,00 s | não | root motion: giro de −90° no quadril | pé D 10–15, pé E 15–21, ajuste 21–27 |
 
 Contato dos pés nos ciclos (para *foot IK* ou sons de passo):
-- **`walk-loop`:** D apoia de 1 a 24 e E de 19 a 6 (passando a emenda). O cajado apoia de 19 a 3 (passando a emenda).
-- **`run-loop`:** D apoia de 1 a 8 e E de 11 a 18.
+- **`walk-loop`:** D apoia de 12 a 35 e E de 30 a 17 (passando a emenda). O cajado apoia de 30 a 14 (passando a emenda).
+- **`run-loop`:** D apoia de 8 a 15 e E de 18 a 5 (passando a emenda).
 
 Velocidade e pés:
 - No apoio, o ponto do pé no chão recua a velocidade constante, igual à velocidade de jogo. O
@@ -50,6 +49,25 @@ Velocidade e pés:
 O glTF não guarda eventos. Os quadros em negrito viram, na engine:
 - no Godot, uma *Method Track* no `AnimationPlayer`;
 - no Unity, um `AnimationEvent` em *Import → Animation → Events*.
+
+### Emenda com o `idle-loop`
+`attack`, `cast`, `summon`, `hit` e `turn_*` começam no quadro 1 do `idle-loop` e terminam nele, em
+todos os 91 ossos (`costurar` no `animacao.py`; `turn_*` com o corpo girado de 90°). Os últimos
+quadros se fundem com os últimos do `idle-loop`, então a velocidade também chega na dele. Diferença
+máxima entre todos os ossos (o `refazer_acoes.py` imprime esta medida como `[emenda]`):
+
+| Ação | Posição | Rotação | Velocidade |
+|---|---|---|---|
+| `attack` | 0,0 mm | 0,07° | 0,45 mm e 0,36° por quadro |
+| `cast` | 0,0 mm | 0,07° | 0,31 mm e 0,20° por quadro |
+| `summon` | 0,0 mm | 0,07° | 0,20 mm e 0,14° por quadro |
+| `hit` | 0,0 mm | 0,07° | 1,02 mm e 0,31° por quadro |
+| `turn_l` | 0,0 mm | 0,07° | 1,71 mm e 0,42° por quadro |
+| `turn_r` | 0,0 mm | 0,07° | 2,02 mm e 0,57° por quadro |
+
+Toque o `idle-loop` do começo (`seek(0)`) quando a ação acabar: não precisa de *blend*. Quem
+cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-loop` ou no
+`run-loop`, comece do quadro 1 com um *blend* de 0,15 a 0,20 s.
 
 ### O que o roteiro pediu e onde aparece
 - **Curvado, pescoço à frente, olhar por baixo da aba:** a guarda de jogo é a curvatura da
@@ -65,13 +83,11 @@ O glTF não guarda eventos. Os quadros em negrito viram, na engine:
 - **A mão esquerda (viva) chama:**
   - em `summon`, ela vai à pose da apresentação, palma para baixo e em garra, e puxa do chão
     duas vezes;
-  - em `cast`, ela busca a força na runa do livro;
-  - em `attack_2`, é ela que dispara a rajada.
+  - em `cast`, ela busca a força na runa do livro e a solta.
 - **Toca a campainha uma vez, nunca duas:** em `summon`, ele ergue o cajado e o bate uma vez no
   chão. O sino balança pela mola.
 - **Manias:**
-  - no `idle-loop`, a mão esquerda descansa na corda do cinto e esfrega o polegar no indicador
-    como quem limpa tinta;
+  - no `idle-loop`, a mão esquerda fica ao peito e o polegar corre as contas do rosário;
   - o livro balança a cada passo.
 
 ## Ossos secundários (39)
@@ -81,7 +97,7 @@ São 91 ossos no total: 52 Mixamo, 35 `sec_*` do `animacao.py` e 4 `sec_ombro_*`
 
 | Cadeia | Ossos | Pai | Comprimento | Pesos |
 |---|---|---|---|---|
-| Barra do hábito (8 colunas × 3) | `sec_barra_{F,FE,E,TE,T,TD,D,FD}1..3` | `mixamorig:Hips` | 3 × 0,26–0,28 m, de z 0,86 até a barra (z 0,06) | Abaixo de z 0,70, só `sec_barra`: 2 colunas vizinhas pelo ângulo em volta do quadril × 2 ossos vizinhos da coluna (rampa de ±7 cm nas juntas 0,60 e 0,34), até 4 influências. De 0,80 a 0,70, rampa suave a partir dos `pesos_saia` do Modelador (Hips e coxa). Valem para a saia, as pontas da estola com os ossos e as pontas do cinto, que já seguiam a saia. |
+| Barra do hábito (8 colunas × 3) | `sec_barra_{F,FE,E,TE,T,TD,D,FD}1..3` | `mixamorig:Hips` | 0,36 + 0,26 + 0,28 m, de z 0,96 até a barra (z 0,06) | Abaixo de z 0,86, só `sec_barra`: 2 colunas vizinhas pelo ângulo em volta do quadril × 2 ossos vizinhos da coluna (rampa de ±7 cm nas juntas 0,60 e 0,34), até 4 influências. De 0,98 a 0,86, rampa suave a partir dos `pesos_saia` do Modelador (Hips e coxa). Valem para a saia, as pontas da estola com os ossos e as pontas do cinto, que já seguiam a saia. |
 | Costas da mozeta (2 × 2) | `sec_capa_{TE,TD}1..2` | `mixamorig:Spine2` | 0,13 + 0,15 m, da linha do ombro (z 1,38) até a borda (lida da malha, muda com a mozeta) | Só as costas (y > 0,02, \|x\| < 0,26), em rampa a partir de z 1,36. Os lados e a frente ficam com os pesos do Modelador (braço a 20%). |
 | Livro na corrente | `sec_corrente_1` → `sec_corrente_2` → `sec_livro` → `sec_fita_1` | `mixamorig:Hips` (cinto, lado E) | 0,13 / 0,10 / 0,16 / 0,205 m | **Rígidos:** elos 1–5 a 100% em `corrente_1`, elos 6–9 em `corrente_2`, o toco de 2 elos e o livro inteiro em `sec_livro`, e a fita vermelha em `sec_fita_1` (dobra só nos 4 cm de cima). A cabeça de cada osso fica num ponto de giro: cinto, ponto mais baixo do arco e argola do livro. |
 | Campainha | `sec_campainha_1` | `mixamorig:RightHand` | 0,147 m, da argola à boca | Sino, elos e badalo a 100% (rígido). O arame sob o queixo fica na mão. |
@@ -107,34 +123,40 @@ Não há restrições nem proxies no arquivo final. Tudo vai gravado em chaves.
   "embrulho de bala".
 - **Cajado:** é tratado como corpo rígido, com ponta, pega e eixo. A mão direita é calculada a
   partir dele:
-  - nada dele fica abaixo do chão;
-  - no `attack_1`, o golpe corre num plano do lado direito (x ≈ −0,45). Assim a haste nunca
-    cruza o capuz nem o tronco: a folga mínima medida é de 11 cm. A mão sobe no máximo até a
-    altura da orelha (1,49 m) e o topo vai para trás e para fora. É o ajuste de punho que o
-    `rig_teste` pedia.
+  - nada dele fica abaixo do chão, com qualquer cabeça de arma: `cajado_cabeca` lê a malha e
+    ergue a haste até o ponto mais baixo pousar;
+  - no `attack`, ele sobe pelo lado direito e desce em diagonal; a folga mínima medida é de 124 mm
+    entre a haste e o tronco e de 166 mm entre a cabeça do cajado e o capuz.
 - **`sec_*`:** a mola em Python (`estudio/animacao.py`, `simular_molas`) roda sobre o movimento
   já resolvido, com 4 subpassos por quadro. Ela faz:
   - o atraso e a continuidade do movimento, e o pêndulo do livro, do sino e do crânio;
-  - a colisão com cápsulas nas pernas (barra, livro e crânio) e com o plano das costas (mozeta);
+  - a colisão com cápsulas nas pernas (livro e crânio) e com o plano das costas (mozeta, que não
+    sobe mais de 13° do descanso: não vira para cima);
   - o vento de frente nos ciclos in-place.
 
   Nos ciclos, a mola roda 3 voltas e grava a última. Os 6 quadros finais convergem para o
   primeiro, e a emenda não salta. Fora dos ciclos, ela assenta 45 quadros antes do quadro 1.
-- **Barra:** o alvo de cada coluna é onde os `pesos_saia` antigos levariam o pano (a saia segue
-  a coxa como antes), com atraso e inércia. As cápsulas das pernas empurram o pano para fora.
 - **Gravação:** uma chave por quadro (Bézier). O exportador amostra quadro a quadro de qualquer
   jeito.
 
-### A `death` (pano por posição)
-A barra da `death` não usa a mola por coluna, e sim o `PanoSaia` do `animacao.py`:
+### A barra do hábito (pano por posição)
+Em todas as ações, a barra não usa a mola por coluna, e sim o `PanoSaia` do `animacao.py`:
 - as 24 juntas da saia têm comprimento fixo, limite de dobra e distância máxima às vizinhas;
 - a colisão é feita com a **pele** já deformada da saia, contra as pernas (que ficam sempre do
   avesso do pano), o chão e o cajado caído;
 - `_amaciar` tira os estalos sem perder o contato: suaviza as juntas no mundo e reprojeta cada
   quadro no chão;
-- `livro_na_saia` faz o livro acompanhar o pano a que está preso.
+- nos ciclos ele roda várias voltas e a emenda é suavizada junto;
+- em pé, o alvo é o cone do descanso, que já é a lã assentada pelo peso (`EM_PE`: gravidade 0, 60% a
+  prumo). O pano só abre onde a perna empurra;
+- o empurrão da perna some acima da coxa (`coxa=(z sem empurrão, z com empurrão inteiro)`). Perto do
+  cós a alavanca é de poucos centímetros, e 1 cm de contato abriria a coluna inteira: a saia inflava;
+- com o quadril no chão (`death`), o pano só desce a partir do cós;
+- `livro_na_saia` faz o livro acompanhar o pano a que está preso, quase a prumo quando ele está em pé.
 
-O quadril de joelhos sai dos joelhos (`flex`), e o corpo pousa pelo ponto mais baixo do tronco.
+Os ajustes por ação estão em `PANO_ACAO`; o padrão, em `PANO_PADRAO`.
+
+Na `death`, o quadril de joelhos sai dos joelhos (`flex`), e o corpo pousa pelo ponto mais baixo do tronco.
 
 ### Refazer só as ações
 `python3 refazer_acoes.py <cena.blend> <saida.glb> [ação ...] [--medir]`, sem rodar o `modelo.py`
@@ -145,7 +167,7 @@ Medições do script:
 - os pés de apoio não escorregam: a velocidade da bola do pé no chão é constante, 0,60 m/s;
 - o IK das pernas pede no máximo 99,5% do comprimento delas;
 - o cajado não passa abaixo do chão;
-- `walk-loop` e `idle-loop` têm 0 vértices de meia ou de pano do pé fora da saia.
+- fora da `death`, a perna não atravessa a saia em nenhum quadro medido.
 
 ## Física de mola na engine
 
@@ -237,7 +259,9 @@ Na web não há mola. O balanço gravado nas curvas já aparece. Os eventos fica
 ```gdscript
 @onready var anim: AnimationPlayer = $venancio_cardo/AnimationPlayer
 func _ready(): anim.play("idle-loop")
-func atacar(): anim.play("attack_1", 0.15)   # blend de 0,15 s; o impacto é o quadro 15 = 0,467 s
+func atacar(): 
+    anim.play("attack", 0.08)     # o impacto é o quadro 11 = 0,333 s; cancelável no 19 = 0,60 s
+    anim.queue("idle-loop")       # emenda exata, sem blend
 ```
 
 ## Mixamo
@@ -253,7 +277,7 @@ Com os ossos extras, o Mixamo recusa o esqueleto ("Unable to map existing skelet
 descarta. O que o Mixamo **perde**:
 - os 39 `sec_*`: barra, mozeta, corrente e livro, fita, campainha, crânio e rosário. As
   animações baixadas de lá trazem só os 52 ossos;
-- as 11 ações deste arquivo. O Mixamo não guarda as animações enviadas.
+- as 10 ações deste arquivo. O Mixamo não guarda as animações enviadas.
 
 Para usar uma animação do Mixamo com o balanço, toque-a no rig completo (`.glb`/`.fbx`): os
 `sec_` não têm trilha nela e ficam por conta da mola da engine. A informação de que o Mixamo
@@ -265,33 +289,24 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
 - **Cajado preso à mão:** ele é rígido em RightHand e não tem osso próprio. Na `death` os dedos
   afrouxam e a mão cai junto, pousada sobre a haste. Para o cajado rolar longe da mão seria
   preciso um osso novo.
-- **`attack_1`:** é um golpe de cima para baixo no plano do lado direito. Um golpe horizontal
-  na frente do corpo faria a parte de baixo da haste (1,16 m) cruzar as pernas.
 - **Mozeta:** só as costas balançam (ver acima).
-- **Barra:** entre as colunas, o pano é interpolado. Em poses extremas, como a coxa a 75° do
-  `rig_teste`, a frente estica num vinco diagonal. No `run-loop`, entre os dentes da barra
-  aparecem ~200 vértices da meia no quadro 3, pela fresta dos dentes, sem atravessar o pano.
-  Em `walk-loop` e `idle-loop` são 0.
+- **Barra:** entre as colunas, o pano é interpolado.
 - **Objetos de um osso só:** sino, badalo, crânio, fita e fio do rosário são rígidos. O badalo
   não bate dentro do sino.
-- **Colisões e quadris:** não há colisão entre a mão e o livro (no `cast` ela pousa na borda da
-  capa). A barra só colide com o chão na `death`. Também não há *twist bones*.
+- **Colisões e quadris:** não há colisão entre a mão e o livro (no `cast` ela para antes da
+  capa). Também não há *twist bones*.
 - **Dano e movimento:** o `hit` é só frontal. Não há variações (hit_back, hit_left).
 - **Root motion nos golpes:** é zero. O pé avança e volta, para a engine não precisar de root
   motion nos ataques.
 - **Prévias:** foram feitas com 12 amostras e *denoise*, em 320 px.
 
 ## Dúvidas para o Diretor
-1. **Guarda da mão esquerda:** ela descansa na corda do cinto, na frente da barriga. É de
-   onde ela sai para chamar, disparar e tocar o livro. Serve, ou o Diretor prefere o antebraço
-   protegendo o livro, a outra mania do roteiro? Isso cabe numa variação de idle.
-2. **`attack_1`:** fica o golpe de cima para baixo pelo lado direito, ou o Diretor quer uma
-   estocada com a ponta? A estocada também evita o capuz.
-3. **`death`:** o cajado fica sob a mão. Se o Diretor quiser que ele role para longe, é preciso
-   criar um `sec_cajado`.
-4. **Velocidades:** andar a 0,60 m/s (lento, de propósito) e correr a 2,40 m/s. O design de
+1. **Curvas do Mixamo:** ao tocar uma ação de lá, a emenda com o `idle-loop` precisa de *blend*.
+2. **`death`:** o cajado fica sob a mão, por decisão do Diretor (a arma é trocável e se prende em
+   `RightHand`).
+3. **Velocidades:** andar a 0,60 m/s (lento, de propósito) e correr a 2,40 m/s. O design de
    jogo quer outros números?
-5. **`modelo.md`:** a seção "Instruções de uso" ainda manda enviar o `venancio-cardo.fbx` ao
+4. **`modelo.md`:** a seção "Instruções de uso" ainda manda enviar o `venancio-cardo.fbx` ao
    Mixamo. O certo agora é o `_mixamo.fbx`. Não editei o documento do Modelador.
-6. **Tamanho:** o `.fbx` passou de 10,7 para 19,0 MB, com 11 takes × 91 ossos por quadro. Se
+5. **Tamanho:** o `.fbx` passou de 10,7 para 19,0 MB, com 11 takes (medida antiga) × 91 ossos por quadro. Se
    pesar, dá para usar `bake_anim_simplify_factor` 0,5–1,0 no FBX. O `.glb` subiu só 1,1 MB.

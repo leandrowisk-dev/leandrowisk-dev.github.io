@@ -40,9 +40,10 @@ P = "mixamorig:"
 # Barra do hábito: 8 colunas x 3 ossos. Ângulo em volta do quadril (0 = frente,
 # +90 = esquerda/+X).
 COLUNAS = {"F": 0, "FE": 45, "E": 90, "TE": 135, "T": 180, "TD": -135, "D": -90, "FD": -45}
-Z_BARRA = (0.86, 0.60, 0.34, 0.06)        # cabeças dos ossos 1..3 e ponta do 3
+Z_BARRA = (0.96, 0.60, 0.34, 0.06)        # cabeças dos ossos 1..3 e ponta do 3
 Y_EIXO_SAIA = -0.02                       # eixo da saia (modelo.py: y_centro)
-Z_SEC_SAIA = (0.80, 0.70)                 # acima: pesos_saia; abaixo: só sec_barra
+Z_SEC_SAIA = (0.98, 0.86)                 # acima: pesos_saia; abaixo: só sec_barra. O pano dobra logo
+                                          # abaixo do cinto: mais baixo que isso, a coxa sai pela frente
 # Alvo da mola da barra: os mesmos PESOS_SAIA do simular_pano.py. A saia segue o quadril
 # e só de leve as coxas (cone em A no idle); as cápsulas impedem a perna de atravessar.
 PESOS_SAIA = dict(z_topo=0.95, z_solta=0.50, largura=0.20, tras=0.45, y_centro=-0.02,
@@ -187,7 +188,9 @@ def criar_ossos(arm, roupa):
                 ref = Vector((0, -1, 0))
             b.align_roll(ref)
             b.parent = anterior
-            b.use_connect = (anterior.name.startswith("sec_") and (anterior.tail - cab).length < 1e-5)
+            # sec_livro fica solto: o Blender ignora a posição animada de osso conectado
+            b.use_connect = (nome != "sec_livro" and anterior.name.startswith("sec_")
+                             and (anterior.tail - cab).length < 1e-5)
             b.use_deform = True
             anterior = b
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -436,8 +439,8 @@ def montar_molas(esq, roupa):
             out.append(("plano", M @ p0, n))
         return out
     for col in CAPA:
-        molas.append(Mola([f"sec_capa_{col}1", f"sec_capa_{col}2"], k=110, c=10, pendurar=0.25,
-                          colisores=costas, raio=0.01, limite=40))
+        molas.append(Mola([f"sec_capa_{col}1", f"sec_capa_{col}2"], k=170, c=17, pendurar=0.12,
+                          colisores=costas, raio=0.01, limite=13))     # a mozeta curta não vira para cima
     molas.append(Mola(["sec_corrente_1", "sec_corrente_2", "sec_livro", "sec_fita_1"], k=60, c=4.5,
                       pendurar=0.6, colisores=colisores_lado("Left", 0.125),
                       raio={"sec_corrente_1": 0.01, "sec_corrente_2": 0.01, "sec_livro": 0.06, "sec_fita_1": 0.01},
@@ -445,7 +448,7 @@ def montar_molas(esq, roupa):
     molas.append(Mola(["sec_campainha_1"], k=65, c=1.6, pendurar=0.85, raio=0.0, limite=40))
     molas.append(Mola(["sec_cranio_1"], k=52, c=3.0, pendurar=0.7, colisores=colisores_lado("Right", 0.105),
                       raio=0.06, limite=50))
-    molas.append(Mola(["sec_rosario_1"], k=36, c=2.4, pendurar=0.8, raio=0.0, limite=60))
+    molas.append(Mola(["sec_rosario_1"], k=36, c=4.2, pendurar=0.8, raio=0.0, limite=60))
     return molas
 
 
@@ -538,10 +541,13 @@ class PanoSaia:
         pes = [(pele.gi[i], pele.gw[i]) for i in ids]
         self.n_pano = len(ids)
         self.massa_extra = 0
-        # objetos presos à saia (livro, crânio, tinteiro): os cantos também sentem o chão
-        if acessorios is not None:
-            ac = Pele(esq, [acessorios], so=("livro_capa", "cranio_cinto", "tinteiro_chifre"))
-            for nome in ("livro_capa", "cranio_cinto", "tinteiro_chifre"):
+        # o que vai preso à saia (escapulário, livro, crânio, tinteiro): os cantos também sentem o chão
+        for ob, pecas in ((roupa, ("escapulario_frente", "escapulario_franja")),
+                          (acessorios, ("livro_capa", "cranio_cinto", "tinteiro_chifre"))):
+            if ob is None:
+                continue
+            ac = Pele(esq, [ob], so=pecas)
+            for nome in pecas:
                 sel = np.nonzero((ac.peca == nome) & (np.isin(ac.gi, list(sec)).any(1)))[0]
                 if not len(sel):
                     continue
@@ -624,15 +630,16 @@ class PanoSaia:
         if not hasattr(self, "_fatias"):
             self._fatias = self._medir_pernas()
         pts, raios = [], []
-        for osso, a, b, ra, rb in self._fatias:
+        # caído no chão valem as cápsulas gordas: o pano tem de ficar longe da perna, não rente
+        for osso, a, b, ra, rb in ([] if self.gordo else self._fatias):
             M = np.array(W[osso])
             pts.append((M[:3, :3] @ a + M[:3, 3], M[:3, :3] @ b + M[:3, 3]))
             raios.append((ra, rb))
         J = {l + n: np.array(W[P + l + n].translation) for l in LADOS for n in ("UpLeg", "Leg", "Foot", "ToeBase")}
         for lado in LADOS:
-            a, b, ra, rb = self.RAIOS[2]
-            pts.append((J[lado + a], J[lado + b]))
-            raios.append((ra, rb))
+            for a, b, ra, rb in (self.RAIOS if self.gordo else self.RAIOS[2:]):
+                pts.append((J[lado + a], J[lado + b]))
+                raios.append((ra, rb))
         for a, b, ra, rb in self.RAIOS[:2]:
             for t in (0.25, 0.55, 0.9):
                 pts.append(tuple(J[l + a] * (1 - t) + J[l + b] * t for l in reversed(LADOS)))
@@ -668,13 +675,20 @@ class PanoSaia:
     def simular(self, W_q, forma=lambda q: 60.0, arrasto=lambda q: 4.0, folga=0.010, passos=8, iters=6,
                 aquecer=15, gravidade=15.0, abre=(1.15, 1.35, 1.6), atrito=0.55, chao=0.008, fim_parado=10,
                 pendurar=0.2, dobra=(52.0, 65.0, 60.0), junto=0.6, objeto=None,
-                vmax=4.5, ciclo=False, ar_vem=(0.0, 0.0, 0.0), voltas=3, maciez=None, alavanca=0.12):
+                vmax=4.5, ciclo=False, ar_vem=(0.0, 0.0, 0.0), voltas=3, maciez=None, alavanca=0.12, lados=None, lado=0.50, gordo=False,
+                coxa=(0.84, 0.72)):
         """W_q: matrizes de pose por quadro (dict). forma(q): rigidez que devolve o pano ao
         cone (1/s²); arrasto(q): freio do ar (1/s). Devolve por quadro {osso: basis}.
         ciclo=True: W_q sem o quadro repetido; simula `voltas` voltas e grava a última.
         ar_vem: velocidade do ar (m/s) que passa pelo corpo (ciclos no lugar)."""
         np, esq = self.np, self.esq
+        self.gordo = gordo
+        # o empurrão da perna some acima da coxa: ali o braço de alavanca é de poucos cm e 1 cm de
+        # contato abriria a coluna inteira (a saia "inflava" desde a cintura)
+        t_ = np.clip((coxa[0] - self.co[:, 2]) / (coxa[0] - coxa[1]), 0, 1)
+        self.aceita = t_ * t_ * (3 - 2 * t_)
         n = len(W_q)
+        fol = (lambda i: float(folga(i % n + 1))) if callable(folga) else (lambda i: folga)
         dt = 1.0 / A.FPS / passos
         Hq = [np.array(W[P + "Hips"]) for W in W_q]
         Fq = [np.array([W[f] for f in self.fixos]) @ self.finv for W in W_q]
@@ -688,16 +702,23 @@ class PanoSaia:
         x0_ = self.rest[:, :, :3, 3] + self.rest[:, :, :3, 1] * self.L[..., None]
         self.pen0 = None
         self._empurrao(np.array(R0[P + "Hips"]), x0_, np.einsum("sf,fij,sj->si", self.wfix, fix0[:, :3, :], self.co),
-                       fix0, self._capsulas(self._pernas(R0), folga), chao, None)
+                       fix0, self._capsulas(self._pernas(R0), fol(0)), chao, None)
+        if gordo:
+            self.pen0 = self.pen0 * 0
         self.J2 = np.maximum((self.J ** 2).sum((1, 2)), alavanca)   # quanto menor, mais o pano cede perto do cós
-        g = np.array([0, 0, -gravidade])
-        cosm = [math.radians(d) for d in dobra]
+        grav = gravidade if callable(gravidade) else (lambda q: gravidade)
+        self.LADO = lado
+        cosm = [np.full(8, math.radians(d)) for d in dobra]
+        if lados:                                   # colunas de lado e de trás abrem menos que as da frente
+            for i_, c_ in enumerate(self.COLS):
+                cosm[0][i_] = math.radians(lados.get(c_, dobra[0]))
         ar_vem = np.array(ar_vem)
         if ciclo:
             fim_parado = 0
         for i in range(-(voltas - 1) * n if ciclo else -aquecer, n):
             q0, q1 = ((i - 1) % n, i % n) if ciclo else (max(i - 1, 0), max(i, 0))
             fk, ar = forma(q1 + 1), arrasto(q1 + 1)
+            g = np.array([0, 0, -float(grav(q1 + 1))])
             if q1 >= n - fim_parado:
                 ar += 40.0 * (q1 - (n - fim_parado) + 1) / fim_parado
             vara = objeto(q1 + 1, W_q[q1]) if objeto else None     # (a, b, raio): cajado já caído
@@ -706,7 +727,7 @@ class PanoSaia:
                 hips = Hq[q0] * (1 - f) + Hq[q1] * f
                 fix = Fq[q0] * (1 - f) + Fq[q1] * f
                 cap = Cq[q0] * (1 - f) + Cq[q1] * f
-                A_, B_, ra, rb = self._capsulas(cap, folga)
+                A_, B_, ra, rb = self._capsulas(cap, fol(q1))
                 alvo = self._alvo(hips, x, pendurar)
                 alto = np.maximum(chao, alto - 0.0015)     # chão de cada junta: sobe se a pele embaixo dela fura
                 v = (x - xa) / dt
@@ -747,7 +768,9 @@ class PanoSaia:
                 X.append(x.copy())
                 varas.append(vara)
         k_ = 3 if ciclo else 1                      # ciclo: três cópias, para a emenda ser lisa também
-        X = self._amaciar(X * k_, Hq * k_, Fq * k_, Cq * k_, folga, chao, cosm, varas * k_, **(maciez or {}))
+        margem = min(n, 12)
+        faixa = range(n - margem, 2 * n + margem) if ciclo else None
+        X = self._amaciar(X * k_, Hq * k_, Fq * k_, Cq * k_, fol, chao, cosm, varas * k_, faixa=faixa, **(maciez or {}))
         saida = []
         for i, x in enumerate(X[n:2 * n] if ciclo else X):
             W = self._ossos(Hq[i], x)
@@ -789,6 +812,7 @@ class PanoSaia:
             pen = pen - self.pen0
         pen[self.n_pano:] = 0                          # objetos só sentem o chão
         emp = N * np.clip(pen.max(axis=1), 0, 0.05)[:, None]
+        emp *= self.aceita[:, None]
         baixo = np.maximum(chao - p[:, 2], 0)
         if vara is not None:                           # o pano cai por cima do objeto
             a, b, r = vara
@@ -806,7 +830,7 @@ class PanoSaia:
         return 1.2 * num / np.maximum(w.sum(0), 1e-9)[..., None] * (w.sum(0) > 1e-9)[..., None]
 
     def _amaciar(self, X, Hq, Fq, Cq, folga, chao, cosm, varas, filtro=4, limite=0.10,
-                 estalo=0.07, larga=4):
+                 estalo=0.07, larga=4, faixa=None):
         """Tira estalo e tremor SEM perder o contato: suaviza as juntas no mundo (mais onde a
         aceleração passa de `limite` m/quadro²) e reprojeta cada quadro em chão, pele e comprimento."""
         np = self.np
@@ -823,9 +847,9 @@ class PanoSaia:
                 X[1:-1] += 0.5 * w[1:-1, ..., None] * ((X[2:] + X[:-2]) / 2 - X[1:-1])
             for _ in range(filtro if volta == 0 else 1):
                 X[1:-1] = 0.25 * X[:-2] + 0.5 * X[1:-1] + 0.25 * X[2:]
-            for i in range(len(X)):
+            for i in faixa or range(len(X)):
                 x, hips, fix = X[i].copy(), Hq[i], Fq[i]
-                cap = self._capsulas(Cq[i], folga)
+                cap = self._capsulas(Cq[i], folga(i))
                 Pf = np.einsum("sf,fij,sj->si", self.wfix, fix[:, :3, :], self.co)
                 alto = np.full((3, 8), chao)
                 x = self._dobra(hips, x, cosm, alto)
@@ -849,9 +873,9 @@ class PanoSaia:
                 for _j in range(larga):
                     w[1:-1] = np.maximum(w[1:-1], 0.85 * np.maximum(w[:-2], w[2:]))
                 X[1:-1] += 0.5 * w[1:-1, ..., None] * ((X[2:] + X[:-2]) / 2 - X[1:-1])
-            for i in range(len(X)):
+            for i in faixa or range(len(X)):
                 hips, fix = Hq[i], Fq[i]
-                A_, B_, ra, rb = self._capsulas(Cq[i], folga)
+                A_, B_, ra, rb = self._capsulas(Cq[i], folga(i))
                 Pf = np.einsum("sf,fij,sj->si", self.wfix, fix[:, :3, :], self.co)
                 alto = np.full((3, 8), chao)
                 x = self._dobra(hips, X[i].copy(), livre, alto, setor=False)
@@ -877,8 +901,9 @@ class PanoSaia:
             c = (d * u).sum(1)
             lat = d - c[:, None] * u
             lat = lat / np.maximum(np.linalg.norm(lat, axis=1, keepdims=True), 1e-9)
-            muito = c < math.cos(maximo[k])
-            d = np.where(muito[:, None], u * math.cos(maximo[k]) + lat * math.sin(maximo[k]), d)
+            lim = np.broadcast_to(maximo[k], (8,))
+            muito = c < np.cos(lim)
+            d = np.where(muito[:, None], u * np.cos(lim)[:, None] + lat * np.sin(lim)[:, None], d)
             # cada coluna fica no seu setor: não cruza a vizinha nem entra por baixo dele
             lado, fora = (d * tg).sum(1), (d * ou).sum(1)
             l2, f2 = np.clip(lado, -self.LADO, self.LADO), np.maximum(fora, -0.20)
@@ -887,10 +912,17 @@ class PanoSaia:
             falta = np.sqrt(np.maximum(1 - l2 ** 2 - f2 ** 2, 1e-4)) * np.where(z2 < 0, -1, 1)
             mexeu = ((l2 != lado) | (f2 != fora)) & setor
             d = np.where(mexeu[:, None], tg * l2[:, None] + ou * f2[:, None] + eixo * falta[:, None], d)
-            if k:                          # perto do chão a barra deita, não fica em pé como tábua
-                sobe = (d[:, 2] > 0.12) & (p[:, 2] < 0.40)
+            # perto do chão a barra deita, não fica em pé como tábua; com o quadril no chão (corpo
+            # caído), o pano só desce a partir do cós: a barra não arma balão nas costas
+            teto = np.full(8, 0.12 if k else 1.0)
+            teto = np.where(p[:, 2] < 0.40, teto, 1.0)
+            if hips[2, 3] < 0.45:
+                teto = np.minimum(teto, np.interp(hips[2, 3], [0.30, 0.45], [-0.10 if k else 0.02, 1.0]))
+                teto = np.where(p[:, 2] < 0.10, np.maximum(teto, 0.12), teto)
+            sobe = d[:, 2] > teto
+            if sobe.any():
                 h = d[:, :2] / np.maximum(np.linalg.norm(d[:, :2], axis=1, keepdims=True), 1e-6)
-                plano = np.concatenate([h * math.sqrt(1 - 0.12 ** 2), np.full((8, 1), 0.12)], axis=1)
+                plano = np.concatenate([h * np.sqrt(1 - teto ** 2)[:, None], teto[:, None]], axis=1)
                 d = np.where(sobe[:, None], plano, d)
             fundo = p[:, 2] + d[:, 2] * self.L[k] < chao[k]       # a junta para no chão, sem encolher o osso
             if fundo.any():
@@ -926,30 +958,55 @@ class PanoSaia:
         return out
 
 
-def livro_na_saia(esq, basis_q, pesos=(("E1", 0.35), ("FE1", 0.23), ("E2", 0.08)), chao=0.012,
-                  cantos=None, fr=0.34):
+def livro_na_saia(esq, basis_q, pesos=None, chao=0.012,
+                  cantos=None, fr=0.34, segue=1.0):
     """O livro pesa 2/3 no pano da saia e 1/3 em sec_livro. Quando ele cai, os dois têm de
     girar juntos, senão a capa encolhe e entra na perna: sec_livro copia o movimento médio
     do pano (corrente idem) e a fita deita no chão. Só rotação e a posição do sec_livro."""
+    pl = Pele(esq, [bpy.data.objects["acessorios"]], so=("livro_capa",))
+    do_livro = pl.np.where(pl.gi == esq.nomes.index("sec_livro"), pl.gw, 0).sum(1)
+    fr = float(do_livro.max())
+    capa = pl.np.nonzero(do_livro > 0.2)[0]        # a fita não entra: tem o osso dela
+    if pesos is None:                              # os da malha (o props.py copia o pano no ponto de contato)
+        soma = {n: float(pl.np.where(pl.gi == i, pl.gw, 0).sum()) / len(pl.co)
+                for i, n in enumerate(esq.nomes) if n.startswith("sec_barra")}
+        pesos = [(n[10:], w) for n, w in soma.items() if w > 0.02]
+    if not pesos:
+        return
     nomes = [f"sec_barra_{c}" for c, _ in pesos]
     inv = {n: esq.rest[n].inverted() for n in nomes}
-    for b in basis_q:
+    hinv = esq.rest[P + "Hips"].inverted()
+    for iq, b in enumerate(basis_q, 1):
         W = esq.mundo(b)
         S = Matrix(((0,) * 4,) * 4)
         for n, (_, w) in zip(nomes, pesos):
             S = S + (W[n] @ inv[n]) * w
         S = S * (1 / sum(w for _, w in pesos))
         ancora = esq.rest["sec_livro"].translation.lerp(Vector(LIVRO_CENTRO), 0.5)
-        R = S.to_quaternion().to_matrix().to_4x4()
+        R = S.to_quaternion()
+        sg = segue(iq) if callable(segue) else segue
+        if sg < 1.0:                               # em pé o livro pesa: a mola dele segura parte da inclinação
+            Q = (W[P + "Hips"] @ hinv).to_quaternion()
+            R = Q.slerp(R, sg)
+        R = R.to_matrix().to_4x4()
         R.translation = (S @ ancora) - R.to_3x3() @ ancora
         if cantos is not None:                     # o livro não fura o chão: só o terço dele anda, então 3x
             z = min((S @ c).z * (1 - fr) + (R @ c).z * fr for c in cantos)
             if z < 0.004:
                 R.translation = R.translation + Vector((0, 0, (0.004 - z) / fr))
+            for _ in range(3):                     # e confere na pele de verdade, vértice a vértice
+                W["sec_livro"] = R @ esq.rest["sec_livro"]
+                p = pl.pontos(W, capa)[:, 2]
+                pior = int(p.argmin())
+                if p[pior] > 0.001:
+                    break
+                R.translation = R.translation + Vector((0, 0, (0.003 - float(p[pior])) / float(do_livro[capa[pior]])))
         alvo = R @ esq.rest["sec_livro"]
         for a, prox in (("sec_corrente_1", None), ("sec_corrente_2", alvo.translation)):
             base = W[esq.pai[a]] @ esq.rel[a]
             fim = prox if prox is not None else (R @ esq.rest["sec_corrente_2"]).translation
+            if fim.z < 0.02:                       # caído: a corrente deita no chão
+                fim = Vector((fim.x, fim.y, 0.02))
             M = (A.alinhar(base.to_3x3().col[1], fim - base.translation) @ base.to_3x3()).to_4x4()
             M.translation = base.translation
             b[a], W[a] = base.inverted() @ M, M
@@ -1114,6 +1171,27 @@ class Ator:
                 a = h.normalized() * math.cos(e) + Vector((0, 0, math.sin(e)))
         return self.cajado_ponta(T, a, yaw)
 
+    def cajado_cabeca(self, G, a, yaw=0.0, alt=0.0):
+        """Pega em G e eixo a; se a cabeça (qualquer arma) passaria do chão, a haste sobe girando
+        na pega até o ponto mais baixo da malha ficar a `alt` do chão."""
+        import numpy as np
+        self.cajado_deitado(self.T0, self.a0)      # garante self._caj
+        a = Vector(a).normalized()
+        h = Vector((a.x, a.y, 0))
+        h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
+        for _ in range(14):
+            M = self.cajado_pega(G, a, yaw)
+            H = np.array(M)
+            p = self._caj @ H[:3, :3].T + H[:3, 3]
+            along = (p - np.array(G)) @ np.array(a)
+            falta = np.where(along > 0.3, 0.003 + alt - p[:, 2], -1.0)
+            i = int(np.argmax(falta))
+            if falta[i] < 5e-4 or a.z > 0.5:
+                break
+            e = math.asin(max(-1.0, min(1.0, a.z))) + float(falta[i]) / max(float(along[i]), 0.3)
+            a = h * math.cos(e) + Vector((0, 0, math.sin(e)))
+        return self.cajado_pega(G, a, yaw)
+
     def solido(self):
         """Pele do que assenta no chão quando ele cai: tronco, cabeça, capuz e mozeta."""
         if not hasattr(self, "_solido"):
@@ -1247,9 +1325,11 @@ GUARDA = {      # pose base de jogo: a curvatura de copista da apresentação
     "Spine": (8, 0, 0), "Spine1": (8, 0, 0), "Spine2": (6, 0, 0), "Neck": (18, 0, 0),
     "Head": (-26, 0, 0), "LeftShoulder": (2, 0, -2), "RightShoulder": (0, 0, -3),
 }
-QUADRIL_G = Vector((0.001, -0.005, 0.946))
-PE_G = {"Left": (0.165, -0.075, 0.0, 0.0, 8.0), "Right": (-0.165, 0.045, 0.0, 0.0, -8.0)}
-MAO_E_G = (Vector((0.205, -0.235, 1.005)), Vector((-0.55, -0.35, -0.75)), Vector((-0.25, 0.85, -0.3)))
+QUADRIL_G = Vector((0.001, -0.005, 0.957))         # joelhos quase retos: a perna não pede espaço à saia
+PE_G = {"Left": (0.145, -0.045, 0.0, 0.0, 8.0), "Right": (-0.145, 0.030, 0.0, 0.0, -8.0)}
+MAO_E_G = (Vector((0.155, -0.275, 1.160)), Vector((-0.72, -0.25, 0.45)), Vector((-0.45, 0.75, -0.30)))   # rosário ao peito
+POLO_E_G = (0.75, 0.35, -0.65)
+DEDOS_G = 0.62
 
 
 def _fk(base: dict, extra: dict | None = None, ator=None) -> dict:
@@ -1290,23 +1370,26 @@ def mao_d_guarda(ator, dx=0.0, dy=0.0, dz=0.0, T=None):
 
 
 def idle(ator, N=96):
+    """Parado, vivo: respira fundo e devagar, o peso passa do cajado para as pernas e volta, a
+    cabeça chega atrasada e, no meio, o polegar corre uma conta do rosário. É a pose de onde
+    todas as ações saem e aonde todas voltam (ver `costurar`)."""
     out = []
     for q in range(N + 1):
         f = q / N
-        resp = math.sin(2 * math.pi * f)
-        peso = math.sin(2 * math.pi * f + 0.6)
+        resp = _onda(f, (1.0, 1, 0.26), (0.18, 2, 0.20))
+        peso = _onda(f, (1.0, 1, 0.55))
         c = quadro_guarda(ator, q, respira=resp, peso=peso,
-                          olhar=(1.5 * math.sin(2 * math.pi * (f - 0.1)), 3 * math.sin(2 * math.pi * (f - 0.08))))
-        # mania: esfrega polegar e indicador (só no meio do ciclo, 6 vezes)
-        env = suave(0.2, 0.32, f) * (1 - suave(0.68, 0.8, f))
-        esf = env * (0.5 + 0.5 * math.sin(2 * math.pi * 6 * f))
-        c.fk.update(dedos_esq(0.35 + 0.1 * env, polegar=0.5 * env, esfrega=esf, q=q))
+                          olhar=(_onda(f, (1.8, 1, 0.42)), _onda(f, (3.2, 1, 0.72), (1.2, 2, 0.1))))
+        c.fk[P + "Spine"] = tuple(a + b for a, b in zip(c.fk[P + "Spine"], (0.5 * resp, 0.9 * peso, 0.7 * peso)))
+        env = suave(0.22, 0.32, f) * (1 - suave(0.60, 0.72, f))
+        esf = env * (0.5 + 0.5 * math.sin(2 * math.pi * 5 * f))
+        c.fk.update(dedos_esq(DEDOS_G, polegar=0.4 * env, esfrega=esf, q=q))
         pos, dedos, palma = MAO_E_G
-        c.mao_e = mao_esq(pos + Vector((0.006 * peso, 0, 0.004 * resp + 0.01 * env)), dedos, palma)
+        c.mao_e = mao_esq(pos + Vector((0.008 * peso, -0.004 * resp, 0.007 * resp + 0.004 * esf)), dedos, palma)
+        c.polo_e = Vector(POLO_E_G)
         c.mao_d = mao_d_guarda(ator, dx=0.006 * peso, dz=0.003 * resp)
         out.append(c)
-    return out
-
+    return solas_no_chao(ator, out)
 
 
 def _passo(f, contato, beta, S, y_meio, x, yaw, lift, p_hs, p_to, arrasta=0.0):
@@ -1340,97 +1423,137 @@ def _passo(f, contato, beta, S, y_meio, x, yaw, lift, p_hs, p_to, arrasta=0.0):
 V_ANDAR, V_CORRER = 0.60, 2.40          # m/s (o in-place não sai do lugar; ver animacao.md)
 
 
+def solas_no_chao(ator, quadros):
+    """Sobe o tornozelo o quanto a sola (medida na malha) passaria do chão."""
+    for c in quadros:
+        for _ in range(2):
+            W = ator.esq.mundo(ator.resolver(c))
+            for lado in LADOS:
+                falta = 0.001 - float(ator.sola(lado).pontos(W)[:, 2].min())
+                if falta > 0:
+                    tz, Rp, Rd = c.pes[lado]
+                    c.pes[lado] = (tz + Vector((0, 0, falta)), Rp, Rd)
+    return quadros
+
+
+def _onda(f, *harm):
+    """Soma de cossenos: (amplitude, frequência por ciclo, fase em que é máximo)."""
+    return sum(a * math.cos(2 * math.pi * n * (f - f0)) for a, n, f0 in harm)
+
+
 def andar(ator, N=36):
-    """Andar pesado e arrastado: passo curto, quadril que sobe pouco e cai de lado,
-    tronco curvado, braço esquerdo quase parado e o cajado plantado a cada passo
-    do pé esquerdo, como apoio."""
+    """Homem de 50 anos apoiado no cajado. Os dois passos são diferentes: no direito (f = 0)
+    ele cai sobre a perna sem ajuda; no esquerdo (f = 0,5) o cajado planta junto, o corpo se
+    apoia nele e a queda é menor. O peso desce logo depois do contato e sobe devagar; o tronco,
+    o pescoço e a cabeça chegam atrasados, nessa ordem. A mão esquerda leva o rosário ao peito."""
     S = V_ANDAR * N / A.FPS                       # 0,72 m por ciclo
     beta = 0.64
     out = []
     for q in range(N + 1):
-        f = q / N
+        f = (q + 25) / N % 1.0                     # começa com o pé E no chão, à frente, e o cajado plantado
         c = Quadro()
-        yaw_q = 5.0 * math.cos(2 * math.pi * f)
-        roll_q = 4.0 * math.sin(2 * math.pi * f)
-        bob = -0.010 * math.cos(4 * math.pi * (f - 0.08))
-        pos = Vector((-0.022 * math.cos(2 * math.pi * (f - 0.25)), 0.0, 0.906 + bob))
-        c.quadril = (pos, rot_mundo(3, roll_q, yaw_q))
-        omb = -4.0 * math.cos(2 * math.pi * (f - 0.05))
+        yaw_q = _onda(f, (5.0, 1, 0.0))
+        roll_q = _onda(f, (3.6, 1, 0.22), (0.8, 2, 0.12))
+        # altura: mínima logo depois de cada contato (0,07 e 0,57), a do passo direito mais funda
+        bob = _onda(f, (-0.012, 2, 0.08), (-0.004, 1, 0.08), (-0.003, 4, 0.06))
+        pos = Vector((_onda(f, (-0.024, 1, 0.27)) - 0.008, _onda(f, (0.006, 2, 0.02)), 0.926 + bob))
+        c.quadril = (pos, rot_mundo(4 + _onda(f, (1.0, 2, 0.10)), roll_q, yaw_q))
+        omb = _onda(f, (-4.5, 1, 0.05))
         tw = omb - yaw_q
+        apoio = _onda(f, (1.0, 1, 0.66))           # pendurado no cajado: pende para a direita
         c.fk = _fk(GUARDA, {
-            "Spine": (2 + 0.8 * math.cos(4 * math.pi * (f - 0.1)), tw * 0.3, -roll_q * 0.35),
-            "Spine1": (2, tw * 0.35, -roll_q * 0.3),
-            "Spine2": (0, tw * 0.35, -roll_q * 0.2),
-            "Neck": (-1, -omb * 0.5, 0),
-            "Head": (-2 - 1.5 * math.cos(4 * math.pi * (f - 0.14)), -omb * 0.5 + 1.0 * math.sin(2 * math.pi * (f - 0.15)),
-                     roll_q * 0.3),
+            "Spine": (3 + _onda(f, (1.2, 2, 0.12)), tw * 0.3, -roll_q * 0.35 - 0.8 * apoio),
+            "Spine1": (3 + _onda(f, (1.2, 2, 0.15)), tw * 0.35, -roll_q * 0.3 - 0.8 * apoio),
+            "Spine2": (1 + _onda(f, (0.9, 2, 0.18)), tw * 0.35, -roll_q * 0.2 - 0.6 * apoio),
+            "Neck": (1 + _onda(f, (1.6, 2, 0.21)), -omb * 0.5, 0.8 * apoio),
+            "Head": (-5 + _onda(f, (2.2, 2, 0.26), (0.8, 1, 0.25)), -omb * 0.5 + _onda(f, (1.2, 1, 0.40)), roll_q * 0.3 + apoio),
+            "RightShoulder": (0, 0, -3.5 - 3.5 * apoio),
+            "LeftShoulder": (0, 0, _onda(f, (1.5, 2, 0.12))),
         }, ator)
-        c.fk.update(dedos_esq(0.35, q=q))
+        c.fk.update(dedos_esq(0.62, q=q))
         for lado, contato, sx in (("Right", 0.0, -1), ("Left", 0.5, 1)):
-            c.pes[lado] = _passo(f, contato, beta, S, -0.02, 0.13 * sx, 6 * sx, 0.035, -6, 18, arrasta=0.35)
-        # braço esquerdo: segura a frente do cinto, balanço curto e atrasado
-        bal = -0.035 * math.cos(2 * math.pi * (f - 0.07))
-        p0, dd, pl = MAO_E_G
-        c.mao_e = mao_esq(p0 + Vector((-0.01, bal, 0.006 * math.sin(4 * math.pi * f))), dd, pl)
-        # cajado: planta com o pé esquerdo (f = 0,5) e recua com o chão
+            c.pes[lado] = _passo(f, contato, beta, S, -0.02, 0.125 * sx, 7 * sx, 0.035, -7, 20, arrasta=0.35)
+        # mão esquerda: recolhida diante do peito com o rosário, balanço curto e atrasado
+        bal = _onda(f, (1.0, 1, 0.55))
+        c.mao_e = mao_esq(Vector((0.155 + pos.x * 0.6, -0.285 - 0.020 * bal, 1.150 + bob * 0.8 + _onda(f, (0.006, 2, 0.20)))),
+                          (-0.72, -0.25, 0.45), (-0.45, 0.75, -0.30))
+        c.polo_e = Vector((0.75, 0.35, -0.65))
+        # cajado: planta com o pé esquerdo e recua com o chão; na volta passa rente ao chão
         gam = 0.55
         fc = (f - 0.5) % 1.0
-        x_t = -0.44
-        y_t0 = -0.30
+        x_t, y_t0 = -0.44, -0.34
         if fc < gam:
             T = Vector((x_t, y_t0 + S * fc, 0.0))
-            G = Vector((-0.415 + pos.x * 0.5, lerp(-0.27, -0.17, fc / gam), 0))
+            G = Vector((-0.415 + pos.x * 0.5, lerp(-0.30, -0.17, fc / gam), 0))
         else:
-            s = (fc - gam) / (1 - gam)
-            e = ease(s)
-            T = Vector((x_t, lerp(y_t0 + S * gam, y_t0, e), 0.07 * math.sin(math.pi * s)))
-            G = Vector((-0.415 + pos.x * 0.5, lerp(-0.17, -0.27, e), 0))
+            s_ = (fc - gam) / (1 - gam)
+            e = ease(s_)
+            T = Vector((x_t - 0.015 * math.sin(math.pi * s_), lerp(y_t0 + S * gam, y_t0, e),
+                        0.075 * math.sin(math.pi * s_ ** 0.85)))
+            G = Vector((-0.415 + pos.x * 0.5, lerp(-0.17, -0.30, e), 0))
         d = G - T
         hz = math.sqrt(max(ator.Lg ** 2 - d.x ** 2 - d.y ** 2, 0.01))
         G.z = T.z + hz
         c.mao_d = ator.cajado_ponta(T, G - T, yaw=yaw_q * 0.5)
         out.append(c)
-    return out
+    return solas_no_chao(ator, out)
 
 
 def correr(ator, N=20):
-    """Corrida curta e encurvada (fuga apressada), com fase de voo e o cajado levado
-    na diagonal, sem tocar o chão."""
+    """Corrida pesada: o cajado vai cruzado diante do corpo, nas duas mãos, e gira com os
+    ombros. Passo curto e baixo, queda funda depois de cada contato, voo curto."""
     S = V_CORRER * N / A.FPS                       # 1,6 m por ciclo
     beta = 0.36
     out = []
     for q in range(N + 1):
-        f = q / N
+        f = (q + 13) / N % 1.0                     # mesma fase do andar
         c = Quadro()
-        yaw_q = 8.0 * math.cos(2 * math.pi * f)
-        roll_q = 3.0 * math.sin(2 * math.pi * f)
-        bob = -0.028 * math.cos(4 * math.pi * (f - 0.15))
-        pos = Vector((-0.012 * math.cos(2 * math.pi * (f - 0.2)), 0.02, 0.88 + bob))
-        c.quadril = (pos, rot_mundo(10, roll_q, yaw_q))
-        omb = -9.0 * math.cos(2 * math.pi * (f - 0.04))
+        yaw_q = _onda(f, (7.0, 1, 0.0))
+        roll_q = _onda(f, (3.2, 1, 0.20))
+        bob = _onda(f, (-0.030, 2, 0.13), (-0.006, 4, 0.11))
+        pos = Vector((_onda(f, (-0.014, 1, 0.20)), _onda(f, (0.010, 2, 0.05)), 0.908 + bob))
+        c.quadril = (pos, rot_mundo(8 + _onda(f, (2.0, 2, 0.16)), roll_q, yaw_q))
+        omb = _onda(f, (-7.0, 1, 0.05))
         tw = omb - yaw_q
         c.fk = _fk(GUARDA, {
-            "Spine": (3 + 1.5 * math.cos(4 * math.pi * (f - 0.2)), tw * 0.3, -roll_q * 0.3),
-            "Spine1": (2, tw * 0.35, -roll_q * 0.3),
-            "Spine2": (1, tw * 0.35, 0),
-            "Neck": (-4, -omb * 0.5, 0),
-            "Head": (-10 - 2 * math.cos(4 * math.pi * (f - 0.25)), -omb * 0.45, roll_q * 0.3),
+            "Spine": (3 + _onda(f, (2.0, 2, 0.18)), tw * 0.3, -roll_q * 0.35),
+            "Spine1": (3 + _onda(f, (1.8, 2, 0.21)), tw * 0.35, -roll_q * 0.3),
+            "Spine2": (1 + _onda(f, (1.2, 2, 0.24)), tw * 0.35, -roll_q * 0.1),
+            "Neck": (-4 + _onda(f, (1.5, 2, 0.27)), -omb * 0.5, 0),
+            "Head": (-11 + _onda(f, (2.5, 2, 0.32)), -omb * 0.45, roll_q * 0.3),
+            "LeftShoulder": (0, 0, 2 + _onda(f, (2.0, 2, 0.18))), "RightShoulder": (0, 0, -2 - _onda(f, (2.0, 2, 0.18))),
         }, ator)
-        c.fk.update(dedos_esq(0.55, q=q))
+        c.fk.update(dedos_esq(0.95, q=q))
         for lado, contato, sx in (("Right", 0.0, -1), ("Left", 0.5, 1)):
-            c.pes[lado] = _passo(f, contato, beta, S, 0.05, 0.11 * sx, 5 * sx, 0.16, -4, 30)
-        # braço esquerdo bombeando (cotovelo ~90°)
-        bal = math.cos(2 * math.pi * (f - 0.06))
-        c.mao_e = mao_esq(Vector((0.21, -0.20 - 0.13 * bal, 1.06 + 0.05 * bal)), (-0.35, -0.75, 0.25),
-                          (-0.8, 0.0, -0.4))
-        c.polo_e = Vector((0.4, 0.9, -0.3))
-        # cajado na diagonal (topo à frente), balançando com o passo
-        a = Vector((-0.12, -0.62 - 0.05 * bal, 0.78)).normalized()
-        G = Vector((-0.40, -0.16 + 0.06 * bal, 1.02 + 0.03 * math.cos(4 * math.pi * (f - 0.2))))
-        c.mao_d = ator.cajado_pega(G, a, yaw=0)
+            c.pes[lado] = _passo(f, contato, beta, S, 0.10, 0.115 * sx, 6 * sx, 0.085, -5, 30)
+        # cajado cruzado: preso ao peito, um pouco atrasado em relação aos ombros
+        atraso = rot_mundo(_onda(f, (3.0, 2, 0.30)), _onda(f, (2.0, 1, 0.30)), _onda(f, (-6.0, 1, 0.10)))
+        a = (atraso @ Vector(CRUZADO["eixo"])).normalized()
+        cen = Vector((pos.x, 0.0, 0.0))
+        G = cen + atraso @ (Vector(CRUZADO["pega"]) - Vector((0, 0, 1.0))) + Vector((0, 0, 1.0 + _onda(f, (-0.024, 2, 0.20))))
+        c.mao_d = ator.cajado_pega(G, a, yaw=CRUZADO["yaw"])
+        c.polo_d = Vector(CRUZADO["polo_d"])
+        c.mao_e = mao_na_haste(G, a, CRUZADO["entre_maos"], CRUZADO["dedos"])
+        c.polo_e = Vector((0.8, 0.35, -0.6))
         out.append(c)
-    return out
+    return solas_no_chao(ator, out)
 
+
+# cajado cruzado (corrida): pega da mão direita, eixo (para a cabeça do cajado) e a esquerda na haste
+CRUZADO = dict(pega=(-0.27, -0.37, 1.00), eixo=(0.70, -0.30, 0.66), yaw=0.0, entre_maos=0.38,
+               dedos=(-0.60, -0.50, 0.50), polo_d=(-0.7, 0.5, -0.5))
+
+
+def mao_na_haste(G, a, dist, dedos, raio=0.018):
+    """Mão esquerda fechada na haste, a `dist` metros da pega direita: a haste atravessa a palma."""
+    a = Vector(a).normalized()
+    y = Vector(dedos)
+    y = (y - a * y.dot(a)).normalized()
+    x = y.cross(a)                                  # palma virada para a haste (e para o corpo)
+    if x.y < 0:
+        x = -x
+    p = Vector(G) + a * dist - y * 0.085 - x * (raio + 0.018)
+    return mao_esq(p, y, x)
 
 
 # ---- ações pose a pose ------------------------------------------------------
@@ -1441,7 +1564,7 @@ def estado_guarda(ator):
     d = {"q": tuple(QUADRIL_G), "qr": (0, 0, 0), "E": PE_G["Left"], "D": PE_G["Right"],
          "T": tuple(ator.T0), "G": tuple(ator.G0), "a": tuple(ator.a0), "modo": 0.0, "cy": 0.0,
          "mE": tuple(MAO_E_G[0]), "mEy": tuple(MAO_E_G[1]), "mEx": tuple(MAO_E_G[2]),
-         "dE": (0.35, 0.0, 0.0, 0.0), "trem": 0.0, "garra": 0.0}
+         "dE": (DEDOS_G, 0.0, 0.0, 0.0), "trem": 0.0, "garra": 0.0, "pE": POLO_E_G}
     for k in FK_CANAIS:
         d[k] = (0.0, 0.0, 0.0)
     return d
@@ -1467,50 +1590,72 @@ class Roteiro:
         return self
 
     def quadros(self, N):
-        ator = self.ator
-        cv = A.curvas_de_poses(self.poses)
-        garra_pose = {k: v for k, v in ator.POSE.items() if k.startswith(P + "LeftHand") and k != P + "LeftHand"}
-        out = []
-        for q in range(1, N + 2):
-            v = A.avaliar(cv, q)
-            c = Quadro()
-            c.fk = _fk(GUARDA, {k: v[k] for k in FK_CANAIS}, ator)
-            fe, ab, pol, esf = v["dE"]
-            dd = dedos_esq(fe, abre=ab, polegar=pol, esfrega=esf, tremor=v["trem"], q=q)
-            g = v["garra"]
-            for k, val in garra_pose.items():
-                b = dd.get(k, (0, 0, 0))
-                dd[k] = tuple(lerp(b[i], val[i], g) for i in range(3))
-            c.fk.update(dd)
-            c.quadril = (Vector(v["q"]), rot_mundo(*v["qr"]))
-            c.pes["Left"] = pe(*v["E"])
-            c.pes["Right"] = pe(*v["D"])
-            # cajado: modo 0 = ponta T no chão e pega puxada para G; 1 = pega G e eixo a
-            T, G = Vector(v["T"]), Vector(v["G"])
-            d = G - T
-            hz = math.sqrt(max(ator.Lg ** 2 - d.x ** 2 - d.y ** 2, 0.01))
-            h0 = ator.cajado_ponta(T, Vector((d.x, d.y, hz)), yaw=v["cy"])
-            h1 = ator.cajado_pega(G, ator.eixo_no_chao(G, Vector(v["a"])), yaw=v["cy"])
-            m = min(1.0, max(0.0, v["modo"]))
-            if m <= 0:
-                c.mao_d = h0
-            elif m >= 1:
-                c.mao_d = h1
-            else:
-                R = h0.to_quaternion().slerp(h1.to_quaternion(), m).to_matrix().to_4x4()
-                R.translation = h0.translation.lerp(h1.translation, m)
-                c.mao_d = R
-            pt, _, tp = ator.cajado_pontas(c.mao_d)          # nada abaixo do chão
-            baixo = min(pt.z, tp.z)
-            if baixo < -0.001:
-                c.mao_d = Matrix.Translation(Vector((0, 0, -baixo))) @ c.mao_d
-            c.mao_e = mao_esq(v["mE"], v["mEy"], v["mEx"])
-            if "pE" in v:
-                c.polo_e = Vector(v["pE"])
-            out.append(c)
-        return out
+        return montar_quadros(self.ator, A.curvas_de_poses(self.poses), N)
 
 
+def canais(ator, N, **chaves):
+    """Ação por canal, cada um com os seus tempos (a sobreposição vem daí). Canal ausente fica
+    na guarda; as chaves da guarda no primeiro e no último quadro entram sozinhas."""
+    g = estado_guarda(ator)
+    cv = {}
+    for k, v0 in g.items():
+        ks = [(q, tuple(v) if isinstance(v, (tuple, list, Vector)) else v) for q, v in chaves.pop(k, [])]
+        if not ks or ks[0][0] > 1:
+            ks = [(1, v0)] + ks
+        if ks[-1][0] < N + 1:
+            ks.append((N + 1, v0))
+        cv[k] = Curva(ks)
+    for k, ks in chaves.items():
+        cv[k] = Curva(ks)
+    return montar_quadros(ator, cv, N)
+
+
+def montar_quadros(ator, cv, N):
+    garra_pose = {k: v for k, v in ator.POSE.items() if k.startswith(P + "LeftHand") and k != P + "LeftHand"}
+    out = []
+    for q in range(1, N + 2):
+        v = A.avaliar(cv, q)
+        c = Quadro()
+        c.fk = _fk(GUARDA, {k: v[k] for k in FK_CANAIS}, ator)
+        fe, ab, pol, esf = v["dE"]
+        dd = dedos_esq(fe, abre=ab, polegar=pol, esfrega=esf, tremor=v["trem"], q=q)
+        g = v["garra"]
+        for k, val in garra_pose.items():
+            b = dd.get(k, (0, 0, 0))
+            dd[k] = tuple(lerp(b[i], val[i], g) for i in range(3))
+        c.fk.update(dd)
+        c.quadril = (Vector(v["q"]), rot_mundo(*v["qr"]))
+        c.pes["Left"] = pe(*v["E"])
+        c.pes["Right"] = pe(*v["D"])
+        # cajado: modo 0 = ponta T no chão e pega puxada para G; 1 = pega G e eixo a
+        T, G = Vector(v["T"]), Vector(v["G"])
+        d = G - T
+        hz = math.sqrt(max(ator.Lg ** 2 - d.x ** 2 - d.y ** 2, 0.01))
+        h0 = ator.cajado_ponta(T, Vector((d.x, d.y, hz)), yaw=v["cy"])
+        h1 = ator.cajado_pega(G, ator.eixo_no_chao(G, Vector(v["a"])), yaw=v["cy"])
+        if "alt" in v:                         # a cabeça do cajado bate no chão: a malha manda
+            h1 = ator.cajado_cabeca(G, Vector(v["a"]), v["cy"], v["alt"])
+        m = min(1.0, max(0.0, v["modo"]))
+        if m <= 0:
+            c.mao_d = h0
+        elif m >= 1:
+            c.mao_d = h1
+        else:
+            R = h0.to_quaternion().slerp(h1.to_quaternion(), m).to_matrix().to_4x4()
+            R.translation = h0.translation.lerp(h1.translation, m)
+            c.mao_d = R
+        pt, _, tp = ator.cajado_pontas(c.mao_d)          # nada abaixo do chão
+        baixo = min(pt.z, tp.z)
+        if baixo < -0.001:
+            c.mao_d = Matrix.Translation(Vector((0, 0, -baixo))) @ c.mao_d
+        c.mao_e = mao_esq(v["mE"], v["mEy"], v["mEx"])
+        c.polo_e = Vector(v["pE"])
+        if "pD" in v:
+            c.polo_d = Vector(v["pD"])
+        out.append(c)
+    return out
+
+    
 def _rz(v, ang, centro=(0.001, -0.005)):
     a = math.radians(ang)
     x, y = v[0] - centro[0], v[1] - centro[1]
@@ -1521,145 +1666,178 @@ def _rzv(v, ang):
     return tuple(rot_mundo(0, 0, ang) @ Vector(v))
 
 
-def ataque_cajado(ator, N=36):
-    """attack_1: golpe de cima para baixo com o crânio do cajado, no plano do lado
-    direito (x ~ -0,45), para a haste nunca cruzar o capuz nem o tronco.
-    Antecipação 4-12 (segura 10-12), golpe 13-15, impacto 15, overshoot e hold
-    15-19, volta à guarda 20-37 (cancelável a partir do 24)."""
-    r = Roteiro(ator)
-    g = r.atual
-    T0, G0, a0 = Vector(g["T"]), Vector(g["G"]), Vector(g["a"])
-    r.chave(4, modo=0.0, G=tuple(G0 + Vector((0, 0, 0.01))))
-    r.chave(7, modo=1.0, G=(-0.46, -0.10, 1.30), a=(-0.10, 0.30, 0.95),
-            Spine=(-2, -4, 0), Spine1=(-2, -4, 0), Head=(0, 6, 0), qr=(0, 0, -4),
-            q=tuple(QUADRIL_G + Vector((-0.01, 0.02, 0.005))))
-    r.chave(10, G=(-0.47, 0.03, 1.47), a=(-0.12, 0.62, 0.78),
-            Spine=(-4, -6, 0), Spine1=(-4, -6, 2), Spine2=(-2, -3, 0), Head=(4, 12, 0),
-            qr=(-2, 0, -7), q=tuple(QUADRIL_G + Vector((-0.02, 0.04, 0.012))),
-            E=(0.165, -0.075, 0.0, 10, 8), mE=(0.34, -0.30, 1.22), mEy=(0.3, -0.9, 0.1),
-            mEx=(0.1, 0.1, -1), dE=(0.5, 0.4, 0.0, 0.0))
-    r.chave(12, G=(-0.47, 0.05, 1.49), a=(-0.12, 0.66, 0.74), E=(0.165, -0.11, 0.03, 0, 8))
-    r.chave(13, G=(-0.46, -0.18, 1.42), a=(-0.06, -0.15, 0.99), E=(0.168, -0.22, 0.04, -4, 8),
-            Spine=(2, 0, 0), Spine1=(2, 0, 0))
-    r.chave(15, G=(-0.45, -0.46, 1.10), a=(0.0, -0.94, -0.34),
-            Spine=(10, 5, 0), Spine1=(8, 6, 0), Spine2=(4, 3, 0), Neck=(-2, 0, 0), Head=(-12, -6, 0),
-            qr=(8, 0, 8), q=tuple(QUADRIL_G + Vector((0.0, -0.10, -0.06))),
-            E=(0.17, -0.34, 0.0, 0, 8), D=(-0.165, 0.045, 0.0, 14, -8),
-            mE=(0.36, 0.06, 1.04), mEy=(0.4, 0.5, -0.75), mEx=(0.2, 0.8, 0.3), dE=(0.2, 1.0, 0, 0))
-    r.chave(17, G=(-0.45, -0.50, 1.04), a=(0.0, -0.89, -0.46), Spine=(12, 6, 0), q=tuple(QUADRIL_G + Vector((0.0, -0.11, -0.07))))
-    r.chave(19, G=(-0.45, -0.49, 1.05), a=(0.0, -0.90, -0.44))
-    r.chave(24, G=(-0.44, -0.33, 1.12), a=(-0.02, -0.30, 0.95), Spine=(5, 3, 0), Spine1=(4, 3, 0),
-            Spine2=(2, 1, 0), Head=(-5, -3, 0), qr=(4, 0, 4), q=tuple(QUADRIL_G + Vector((0.0, -0.07, -0.035))),
-            D=PE_G["Right"], mE=tuple(MAO_E_G[0] + Vector((0.04, 0.02, 0.05))), dE=(0.35, 0.3, 0, 0))
-    r.chave(28, E=(0.168, -0.22, 0.035, -2, 8), q=tuple(QUADRIL_G + Vector((0.0, -0.04, -0.015))))
-    r.chave(31, E=PE_G["Left"], G=tuple(G0 + Vector((0, -0.02, 0.03))), a=tuple(a0), modo=1.0, T=tuple(T0))
-    r.chave(33, modo=0.0, G=tuple(G0))
-    r.guarda(37)
-    return r.quadros(N)
-
-
-def rajada(ator, N=36):
-    """attack_2: rajada espectral pela mão esquerda (a viva). Puxa a mão ao ombro
-    (garra, tronco enrolado) 4-12, empurra em 2 quadros (13-15), solta no 15, coice
-    da mão 15-20 e volta. O cajado fica plantado."""
-    r = Roteiro(ator)
-    G0 = Vector(r.atual["G"])
-    r.chave(5, mE=(0.22, -0.20, 1.12), mEy=(-0.2, -0.5, 0.85), mEx=(0.1, -0.9, -0.3), dE=(0.6, 0.2, 0.2, 0))
-    r.chave(10, mE=(0.25, -0.06, 1.31), mEy=(-0.15, -0.2, 0.97), mEx=(-0.4, -0.9, 0.1), dE=(0.85, 0.5, 0.4, 0),
-            Spine=(-1, 4, 0), Spine1=(-1, 5, 0), Spine2=(0, 4, 0), Head=(2, -11, 0), qr=(0, 0, 5),
-            q=tuple(QUADRIL_G + Vector((0.01, 0.025, 0.005))), G=tuple(G0 + Vector((0.0, 0.03, 0))),
-            D=(-0.165, 0.045, 0.0, 0, -8))
-    r.chave(12, mE=(0.26, -0.04, 1.33), trem=3.5)
-    r.chave(13, trem=0.0, mE=(0.22, -0.32, 1.33), Spine=(2, 0, 0), Spine1=(2, 0, 0))
-    r.chave(15, mE=(0.17, -0.67, 1.33), mEy=(0.1, -0.25, 0.96), mEx=(0.0, -1.0, 0.25), dE=(0.0, 1.0, 0.0, 0),
-            Spine=(4, -3, 0), Spine1=(5, -4, 0), Spine2=(2, -4, 0), Head=(-6, 9, 0), qr=(2, 0, -6),
-            q=tuple(QUADRIL_G + Vector((0.0, -0.05, -0.02))), D=(-0.165, 0.045, 0.0, 10, -8),
-            G=tuple(G0 + Vector((0.0, -0.03, 0))))
-    r.chave(17, mE=(0.18, -0.64, 1.42), mEx=(0.0, -0.8, 0.6), Spine1=(1, -4, 0), Spine2=(-2, -4, 0))
-    r.chave(20, mE=(0.18, -0.62, 1.40))
-    r.chave(26, mE=(0.22, -0.42, 1.13), mEy=(-0.3, -0.6, -0.5), mEx=(-0.3, 0.3, -0.9), dE=(0.4, 0.3, 0, 0),
-            Spine=(1, -1, 0), Spine1=(1, -1, 0), Spine2=(0, -1, 0), Head=(-2, 3, 0), qr=(0, 0, -2),
-            q=tuple(QUADRIL_G + Vector((0.0, -0.02, -0.008))), D=PE_G["Right"], G=tuple(G0))
-    r.guarda(37)
-    return r.quadros(N)
+def atacar(ator, N=36):
+    """attack: martelada em diagonal, de trás do ombro direito para o chão à frente. Ele não
+    esgrima: ergue um peso e o deixa cair com o corpo inteiro.
+    1-8 carrega (peso na perna de trás, quadril e tronco enrolam, a mão esquerda mede a
+    distância); 8-11 golpe, na ordem quadril, tronco, braço, cajado, com um passo curto do pé
+    esquerdo; 11 IMPACTO (0,33 s); 11-17 segura o peso, a cabeça quica 3 cm; 18-28 arranca o
+    cajado do chão, recua o pé e replanta a ponteira (28); 28-37 assenta na respiração do idle.
+    Cancelável a partir do 19."""
+    g = estado_guarda(ator)
+    Q, G0, a0 = QUADRIL_G, Vector(g["G"]), Vector(g["a"])
+    d = lambda x, y, z: tuple(Q + Vector((x, y, z)))
+    E0, D0 = PE_G["Left"], PE_G["Right"]
+    passo = (0.170, -0.340)
+    return canais(
+        ator, N,
+        q=[(3, d(-0.014, 0.020, -0.016)), (6, d(-0.040, 0.058, -0.012)), (8, d(-0.036, 0.055, 0.004)),
+           (11, d(0.0, -0.115, -0.085)), (13, d(0.006, -0.145, -0.108)), (17, d(0.004, -0.140, -0.100)),
+           (22, d(-0.010, -0.075, -0.045)), (27, d(-0.012, -0.012, 0.002)), (30, d(-0.006, -0.004, -0.010)), (35, d(0, 0, 0))],
+        qr=[(3, (1, 0, -3)), (7, (-4, 2.5, -15)), (8, (-3, 2.5, -14)), (10, (4, -1, 6)), (12, (6, -2, 12)), (17, (6, -2, 11)),
+            (24, (5, 0, 2)), (30, (1, 0, -1)), (35, (0, 0, 0))],
+        Spine=[(3, (1, -1, 0)), (7, (-6, -7, 0)), (8.6, (-6, -8, 0)), (11, (10, 4, 0)), (13, (17, 7, 0)), (17, (16, 6, 0)),
+               (24, (5, 2, 0)), (30, (2, 0, 0)), (35, (0, 0, 0))],
+        Spine1=[(3.5, (1, -1, 0)), (7.5, (-6, -8, 1)), (9, (-5, -8, 1)), (11.4, (8, 6, 0)), (13.5, (12, 8, 0)), (17.5, (11, 7, 0)),
+                (25, (4, 2, 0)), (31, (1.5, 0, 0)), (36, (0, 0, 0))],
+        Spine2=[(4, (0, -1, 0)), (8, (-4, -6, 0)), (9.4, (-3, -6, 0)), (11.8, (5, 5, 0)), (14, (7, 6, 0)), (18, (6, 5, 0)),
+                (26, (2, 1, 0)), (32, (1, 0, 0)), (36, (0, 0, 0))],
+        Neck=[(7, (2, 6, 0)), (11, (-4, -4, 0)), (14, (-2, -5, 0)), (18, (-4, -4, 0)), (27, (0, 0, 0)), (32, (1, 0, 0))],
+        Head=[(4, (3, 4, 0)), (8, (4, 16, 0)), (11, (-16, -6, 0)), (13.5, (-10, -9, 0)), (18, (-16, -7, 0)), (26, (-5, -1, 0)),
+              (31, (2, 1, 0)), (36, (0, 0, 0))],
+        LeftShoulder=[(7, (0, 0, 6)), (11, (0, 0, -2)), (18, (0, 0, -2)), (28, (0, 0, 0))],
+        RightShoulder=[(7.5, (0, 0, -12)), (9, (0, 0, -12)), (11.5, (6, 0, 5)), (18, (5, 0, 4)), (27, (0, 0, -3)), (33, (0, 0, 0))],
+        E=[(6.5, E0), (8.6, (0.168, -0.200, 0.045, -8, 8)), (10.4, (*passo, 0.0, -7, 7)), (11.6, (*passo, 0.0, 0, 7)),
+           (19, (*passo, 0.0, 0, 7)), (21, (*passo, 0.004, 10, 7)), (24, (0.168, -0.205, 0.040, 2, 8)), (27, E0)],
+        D=[(3, D0), (8.5, D0), (11, (*D0[:3], 15, D0[4])), (13, (*D0[:3], 20, D0[4])), (18, (*D0[:3], 19, D0[4])), (24, D0)],
+        modo=[(1, 1.0), (N + 1, 1.0)],
+        G=[(1, G0), (3, G0 + Vector((-0.005, 0.015, 0.035))), (5.5, (-0.445, -0.09, 1.31)), (8, (-0.440, 0.040, 1.49)),
+           (9, (-0.450, -0.10, 1.50)), (10, (-0.435, -0.42, 1.28)), (11, (-0.325, -0.60, 0.95)), (13, (-0.315, -0.625, 0.90)),
+           (18, (-0.315, -0.615, 0.91)), (22, (-0.365, -0.50, 1.04)), (25.5, G0 + Vector((0.0, -0.03, 0.05))), (28, G0), (N + 1, G0)],
+        a=[(1, a0), (3, a0 + Vector((-0.03, 0.05, 0))), (6, (-0.24, 0.48, 0.84)), (7.6, (-0.32, 0.68, 0.66)), (8.4, (-0.29, 0.52, 0.80)),
+           (9.1, (-0.16, -0.06, 0.98)), (10, (0.12, -0.84, 0.50)), (10.5, (0.20, -0.95, -0.20)), (11, (0.27, -0.78, -0.72)), (18, (0.27, -0.78, -0.72)),
+           (21, (0.18, -0.90, -0.12)), (24, (0.03, -0.42, 0.90)), (26, a0 + Vector((0, -0.03, 0))), (28, a0), (N + 1, a0)],
+        alt=[(1, 0.0), (11, 0.0), (12.3, 0.032), (14, 0.0), (15, 0.008), (16, 0.0), (N + 1, 0.0)],
+        cy=[(8, -8.0), (11, 6.0), (18, 6.0), (27, 0.0)],
+        mE=[(4, (0.20, -0.34, 1.20)), (8, (0.24, -0.56, 1.36)), (9, (0.27, -0.55, 1.33)), (11, (0.47, -0.36, 1.20)),
+            (13.5, (0.54, -0.18, 1.20)), (18, (0.52, -0.19, 1.18)), (24, (0.33, -0.36, 1.18)), (30, MAO_E_G[0] + Vector((0.004, 0.0, -0.012))), (35, MAO_E_G[0])],
+        mEy=[(4, (-0.45, -0.70, 0.50)), (8, (-0.05, -0.93, 0.36)), (11, (0.70, -0.40, -0.40)), (14, (0.78, 0.10, -0.45)), (18, (0.75, 0.05, -0.50)),
+             (24, (-0.10, -0.80, 0.10)), (30, MAO_E_G[1])],
+        mEx=[(4, (-0.40, 0.30, -0.80)), (8, (-0.10, -0.35, -0.93)), (11, (0.10, 0.40, -0.90)), (18, (0.10, 0.50, -0.85)), (24, (-0.45, 0.30, -0.80)),
+             (30, MAO_E_G[2])],
+        dE=[(4, (0.40, 0.3, 0, 0)), (8, (0.05, 0.9, 0, 0)), (11, (0.30, 0.8, 0.1, 0)), (18, (0.50, 0.3, 0.1, 0)), (28, (DEDOS_G, 0, 0, 0))],
+        pE=[(8, (0.85, 0.30, -0.45)), (12, (0.55, 0.75, -0.35)), (18, (0.55, 0.75, -0.35)), (28, POLO_E_G)],
+    )
 
 
 def conjurar(ator, N=45):
-    """cast: a mão esquerda busca a força no Livro dos Defuntos (toca a runa, 3-11),
-    sobe com ela até o peito, palma para cima e tremendo (12-21), e solta no 22
-    para a frente e para cima, enquanto o cajado bate no chão. Follow-through até 28."""
-    r = Roteiro(ator)
-    T0, G0, a0 = (Vector(r.atual[k]) for k in ("T", "G", "a"))
-    r.chave(4, mE=(0.30, -0.16, 0.98), mEy=(0.2, -0.5, -0.85), mEx=(-0.9, -0.1, 0.2), Head=(6, 0, 0))
-    r.chave(9, mE=(0.425, -0.08, 0.90), mEy=(-0.05, -0.35, -0.95), mEx=(-1.0, 0.1, 0.0), dE=(0.15, 0.6, 0, 0),
-            Spine=(5, 5, -9), Spine1=(4, 3, -9), Spine2=(2, 0, -4), Head=(12, 6, 8), Neck=(2, 0, 0),
-            LeftShoulder=(0, 0, -6),
-            q=tuple(QUADRIL_G + Vector((0.045, 0.0, -0.03))), qr=(0, -4, 0), G=tuple(G0 + Vector((0.02, 0, -0.01))))
-    r.chave(11, mE=(0.425, -0.08, 0.895))
-    r.chave(15, mE=(0.31, -0.26, 1.04), mEy=(0.2, -0.95, 0.15), mEx=(0.0, 0.1, 1.0), dE=(0.4, 0.3, 0.2, 0),
-            Spine=(0, 1, -1), Spine1=(0, 1, -1), Spine2=(0, 0, 0), Head=(10, 3, 0), Neck=(0, 0, 0),
-            LeftShoulder=(0, 0, 0), q=tuple(QUADRIL_G + Vector((0.01, 0.0, 0.0))), qr=(0, 0, 0))
-    r.chave(19, mE=(0.17, -0.37, 1.25), mEy=(0.1, -0.95, 0.25), dE=(0.6, 0.2, 0.3, 0), trem=4.0,
-            Spine1=(-2, 0, 0), Spine2=(-2, 0, 0), Head=(6, 0, 0), q=tuple(QUADRIL_G + Vector((0.0, 0.0, 0.012))),
-            modo=1.0, G=tuple(G0 + Vector((0, -0.02, 0.07))), a=tuple(a0))
-    r.chave(21, mE=(0.17, -0.38, 1.27), trem=5.0)
-    r.chave(22, mE=(0.20, -0.57, 1.37), mEy=(0.1, -0.5, 0.86), mEx=(0.0, -0.75, 0.66), dE=(0.0, 1.0, 0.0, 0),
-            trem=0.0, Spine=(2, -2, 0), Spine1=(1, -2, 0), Spine2=(-5, -2, 0), Head=(-8, 2, 0),
-            modo=0.0, G=tuple(G0 + Vector((0, -0.04, 0))), q=tuple(QUADRIL_G + Vector((0.0, -0.01, -0.005))))
-    r.chave(24, q=tuple(QUADRIL_G + Vector((0.0, -0.015, -0.022))), Spine=(4, -2, 0))
-    r.chave(28, mE=(0.21, -0.59, 1.39), Spine2=(-4, -2, 0))
-    r.chave(34, mE=(0.24, -0.45, 1.16), mEy=(-0.2, -0.6, -0.6), mEx=(-0.3, 0.3, -0.9), dE=(0.4, 0.3, 0, 0),
-            Spine=(1, -1, 0), Spine1=(0, -1, 0), Spine2=(-1, -1, 0), Head=(-2, 1, 0), G=tuple(G0),
-            q=tuple(QUADRIL_G + Vector((0.0, -0.005, -0.006))))
-    r.guarda(46)
-    return r.quadros(N)
+    """cast: a mão esquerda paira sobre a runa do Livro (8-10), arranca a força dali e a traz ao
+    peito com o corpo se fechando em volta dela (17-20, tremendo), e a solta no 22 (0,70 s) para a
+    frente e para cima, com um passo curto, enquanto a ponteira bate no chão. Segura até 29; a
+    mão desce pesada e volta ao rosário."""
+    g = estado_guarda(ator)
+    Q, G0, a0 = QUADRIL_G, Vector(g["G"]), Vector(g["a"])
+    d = lambda x, y, z: tuple(Q + Vector((x, y, z)))
+    E0, D0 = PE_G["Left"], PE_G["Right"]
+    passo = (0.160, -0.255)
+    return canais(
+        ator, N,
+        q=[(4, d(0.012, 0.004, -0.010)), (9, d(0.034, 0.010, -0.026)), (15, d(0.004, 0.030, -0.018)), (19, d(-0.008, 0.044, -0.022)),
+           (20.5, d(-0.008, 0.042, -0.024)), (23, d(0.006, -0.066, -0.030)), (25.5, d(0.008, -0.080, -0.050)), (30, d(0.006, -0.074, -0.042)),
+           (36, d(-0.006, -0.020, -0.010)), (40, d(-0.003, -0.004, -0.008)), (44, d(0, 0, 0))],
+        qr=[(8, (1, -3, 5)), (16, (1, 0, -4)), (20, (2, 0, -7)), (23, (1, 0, 5)), (30, (1, 0, 5)), (38, (0, 0, 0))],
+        Spine=[(4, (2, 2, 1)), (9, (4, 6, 3)), (15, (3, 0, -2)), (20, (6, -1, -4)), (22.5, (-2, -1, 5)), (25, (2, -1, 7)), (30, (1, -1, 6)),
+               (38, (1, 0, 1)), (43, (0, 0, 0))],
+        Spine1=[(5, (1, 2, 0)), (9.6, (3, 6, 3)), (16, (4, 0, -2)), (20.4, (6, -1, -4)), (23, (-4, -1, 5)), (26, (0, -1, 7)), (30.5, (0, -1, 6)),
+                (39, (1.5, 0, 1)), (44, (0, 0, 0))],
+        Spine2=[(10, (1, 2, 2)), (17, (3, 0, -1)), (20.8, (4, 0, -2)), (23.6, (-6, 0, 4)), (27, (-3, 0, 5)), (31, (-3, 0, 5)), (40, (0.8, 0, 0)), (44, (0, 0, 0))],
+        Neck=[(9, (2, 2, 6)), (16, (3, 0, 0)), (20.5, (4, 0, 0)), (24, (-5, 0, -3)), (31, (-4, 0, -3)), (40, (1, 0, 0))],
+        Head=[(5, (5, 0, 10)), (10, (9, 4, 16)), (16, (9, 0, 4)), (20.8, (12, 0, 2)), (24.4, (-10, 0, -5)), (31, (-8, 0, -5)), (39, (2, 0, 0)), (44, (0, 0, 0))],
+        LeftShoulder=[(9, (0, 0, -5)), (16, (2, 0, 2)), (20, (3, 0, 6)), (23, (5, 0, -4)), (30, (4, 0, -3)), (38, (0, 0, 0))],
+        E=[(20, E0), (21.6, (0.163, -0.180, 0.030, -8, 7)), (23.2, (*passo, 0.0, 0, 7)), (30.5, (*passo, 0.0, 0, 7)),
+           (33.5, (0.166, -0.175, 0.030, 4, 8)), (36.5, E0)],
+        D=[(20.5, D0), (24.5, (*D0[:3], 11, D0[4])), (30, (*D0[:3], 11, D0[4])), (35, D0)],
+        modo=[(12, 0.0), (14, 1.0), (21.6, 1.0), (22.4, 0.0), (N + 1, 0.0)],
+        G=[(12, G0), (16, G0 + Vector((0, 0.0, 0.050))), (20, G0 + Vector((0, 0.012, 0.085))), (22, G0 + Vector((0, -0.01, 0.0))),
+           (25, G0 + Vector((0.0, -0.025, -0.012))), (30, G0 + Vector((0, -0.02, -0.01))), (37, G0)],
+        cy=[(21, 0.0), (22.5, 6.0), (25, -3.0), (29, 0.0)],
+        mE=[(4, (0.275, -0.315, 1.10)), (8, (0.415, -0.385, 1.115)), (10.5, (0.418, -0.378, 1.108)), (14, (0.345, -0.360, 1.12)), (18, (0.155, -0.335, 1.235)),
+            (20.5, (0.145, -0.315, 1.225)), (22, (0.215, -0.555, 1.330)), (23.5, (0.255, -0.665, 1.400)), (30, (0.260, -0.650, 1.385)),
+            (35, (0.275, -0.470, 1.195)), (40, (0.175, -0.310, 1.140)), (44, MAO_E_G[0])],
+        mEy=[(4, (-0.1, -0.8, 0.0)), (8, (0.25, -0.60, -0.70)), (10.5, (0.25, -0.55, -0.75)), (14, (0.05, -0.95, 0.10)), (18, (-0.45, -0.80, 0.35)),
+             (20.5, (-0.50, -0.75, 0.40)), (23, (0.10, -0.62, 0.78)), (30, (0.10, -0.66, 0.74)), (35, (-0.15, -0.88, -0.25)), (41, MAO_E_G[1])],
+        mEx=[(4, (-0.6, 0.5, -0.5)), (8, (-0.72, 0.25, -0.60)), (10.5, (-0.72, 0.25, -0.60)), (14, (-0.20, 0.30, 0.90)), (18, (0.0, 0.45, 0.90)),
+             (20.5, (0.0, 0.45, 0.90)), (23, (0.0, -0.78, -0.62)), (30, (0.0, -0.74, -0.66)), (35, (-0.35, 0.10, -0.92)), (41, MAO_E_G[2])],
+        dE=[(5, (0.30, 0.5, 0, 0)), (8, (0.15, 0.7, 0, 0)), (11, (0.75, 0.2, 0.2, 0)), (18, (0.62, 0.2, 0.3, 0)), (20.8, (0.80, 0.1, 0.3, 0)),
+            (22.6, (0.0, 1.0, 0.0, 0)), (30, (0.12, 0.8, 0, 0)), (36, (0.50, 0.2, 0, 0)), (42, (DEDOS_G, 0, 0, 0))],
+        trem=[(14, 0.0), (18, 4.0), (21, 5.0), (22, 0.0)],
+        pE=[(3, POLO_E_G), (7, (0.97, 0.10, 0.10)), (11, (0.97, 0.10, 0.10)), (16, (0.85, 0.15, -0.55)), (23, (0.75, 0.25, -0.65)), (30, (0.75, 0.25, -0.65)), (40, POLO_E_G)],
+    )
 
 
 def chamar(ator, N=90):
-    """summon (assinatura): ergue o cajado e o bate UMA vez no chão (a campainha
-    toca no 11), escuta, e chama os mortos com a mão esquerda estendida, palma para
-    baixo, em garra que puxa do chão duas vezes (pose da apresentação)."""
-    r = Roteiro(ator)
-    T0, G0, a0 = (Vector(r.atual[k]) for k in ("T", "G", "a"))
+    """summon (assinatura): ergue o cajado e o bate UMA vez no chão com o corpo caindo sobre ele
+    (13 = 0,40 s; a campainha toca), escuta de cabeça baixa, e chama os mortos: a mão esquerda
+    estende-se rente ao chão, fecha-se em garra e puxa duas vezes para cima; a segunda custa
+    mais, o corpo inteiro sobe junto e segura (62-68). Solta, cansado, e volta ao rosário."""
+    g = estado_guarda(ator)
+    Q, G0, a0 = QUADRIL_G, Vector(g["G"]), Vector(g["a"])
+    d = lambda x, y, z: tuple(Q + Vector((x, y, z)))
+    D0 = PE_G["Right"]
     HE = ator.HE0
-    pE, yE, xE = tuple(HE.translation), tuple(HE.to_3x3().col[1]), tuple(HE.to_3x3().col[0])
-    r.chave(6, modo=1.0, G=tuple(G0 + Vector((0, -0.015, 0.075))), a=tuple((a0 + Vector((0, -0.06, 0))).normalized()),
-            Head=(6, 0, 0), Spine2=(-1, 0, 0))
-    r.chave(9, G=tuple(G0 + Vector((0, -0.01, 0.085))))
-    r.chave(11, modo=0.0, G=tuple(G0), cy=9.0, Head=(8, 0, 2))
-    r.chave(14, cy=-3.0)
-    r.chave(17, cy=0.0)
-    r.chave(26, Head=(10, -4, 6), Neck=(2, 0, 0))
-    r.chave(30, mE=(0.32, -0.30, 1.10), mEy=(0.4, -0.85, -0.2), mEx=(0.1, -0.2, -1.0), dE=(0.3, 0.6, 0, 0))
-    r.chave(40, mE=pE, mEy=yE, mEx=xE, garra=1.0, dE=(0.35, 0, 0, 0),
-            Spine=(3, 0, 0), Spine1=(3, 0, 0), Spine2=(1, 0, 0), Head=(-8, 0, 0), Neck=(0, 0, 0),
-            LeftShoulder=(4, 0, 2), q=tuple(QUADRIL_G + Vector((0.0, -0.01, -0.01))))
-    pE2 = Vector(pE)
-    r.chave(46, mE=tuple(pE2 + Vector((0, 0.01, 0.05))), garra=1.0, dE=(0.9, 0, 0, 0), trem=2.5)
-    r.chave(50, mE=tuple(pE2 + Vector((0, 0.0, 0.0))), dE=(0.4, 0, 0, 0), trem=1.0)
-    r.chave(58, mE=tuple(pE2 + Vector((0, 0.015, 0.07))), dE=(1.0, 0, 0, 0), trem=3.5, Head=(-10, 0, 0))
-    r.chave(66, mE=tuple(pE2 + Vector((0, 0.01, 0.06))), trem=2.0)
-    r.chave(74, mE=(0.32, -0.32, 1.10), mEy=(0.4, -0.85, -0.2), mEx=(0.1, -0.2, -1.0), garra=0.3,
-            dE=(0.35, 0.2, 0, 0), trem=0.0, Spine=(1, 0, 0), Spine1=(1, 0, 0), Spine2=(0, 0, 0), Head=(-2, 0, 0))
-    r.guarda(91)
-    return r.quadros(N)
+    pE, yE, xE = Vector(HE.translation), tuple(HE.to_3x3().col[1]), tuple(HE.to_3x3().col[0])
+    m = lambda x, y, z: tuple(pE + Vector((x, y, z)))
+    return canais(
+        ator, N,
+        q=[(3, d(0, 0, -0.012)), (9, d(-0.018, 0.014, 0.012)), (11, d(-0.018, 0.012, 0.012)), (14, d(-0.024, -0.030, -0.052)), (18, d(-0.022, -0.026, -0.040)),
+           (28, d(-0.014, -0.010, -0.018)), (38, d(0.012, -0.050, -0.058)), (42, d(0.014, -0.052, -0.062)), (48, d(0.0, -0.014, -0.012)), (54, d(0.010, -0.046, -0.050)),
+           (62, d(-0.010, 0.022, 0.006)), (68, d(-0.010, 0.022, 0.004)), (75, d(-0.004, -0.004, -0.026)), (82, d(0, 0, -0.006)), (88, d(0, 0, 0))],
+        qr=[(9, (-1, 0, -5)), (13, (4, 0, 2)), (20, (3, 0, 1)), (38, (4, 0, 7)), (48, (0, 0, 2)), (54, (4, 0, 7)), (62, (-2, 0, -2)), (68, (-2, 0, -2)), (78, (0, 0, 0))],
+        Spine=[(4, (1, 0, 0)), (10, (-4, -1, -2)), (14, (7, 0, 1)), (18, (6, 0, 1)), (28, (3, 0, 0)), (38, (8, 2, 5)), (42, (8, 2, 5)), (48, (1, 0, 2)),
+               (54, (7, 2, 5)), (62, (-3, 0, 0)), (68, (-3, 0, 0)), (76, (4, 0, 0)), (84, (1, 0, 0)), (89, (0, 0, 0))],
+        Spine1=[(10.5, (-4, -1, -2)), (14.6, (6, 0, 1)), (19, (5, 0, 1)), (29, (3, 0, 0)), (39, (7, 2, 5)), (43, (7, 2, 5)), (49, (1, 0, 2)),
+                (55, (6, 2, 5)), (63, (-4, 0, 0)), (69, (-4, 0, 0)), (77, (4, 0, 0)), (85, (1, 0, 0)), (89, (0, 0, 0))],
+        Spine2=[(11, (-3, 0, 0)), (15, (3, 0, 0)), (20, (3, 0, 0)), (40, (4, 0, 3)), (50, (0, 0, 1)), (56, (3, 0, 3)), (64, (-4, 0, 0)), (69.5, (-4, 0, 0)), (78, (2, 0, 0)), (86, (0, 0, 0))],
+        Neck=[(10, (-2, 0, 0)), (16, (5, 0, 0)), (26, (4, 0, 0)), (40, (-3, 0, 4)), (50, (-1, 0, 3)), (64, (-4, 0, 0)), (70, (-4, 0, 0)), (79, (4, 0, 0)), (87, (0, 0, 0))],
+        Head=[(5, (3, 0, 0)), (11, (-6, 0, 0)), (15.5, (9, 0, 2)), (19, (6, 0, 2)), (27, (9, -5, 7)), (32, (7, -5, 7)), (41, (-10, 0, 8)), (50, (-3, 0, 5)), (57, (-9, 0, 7)),
+              (64, (-14, 0, 2)), (70, (-13, 0, 2)), (80, (6, 0, 0)), (88, (0, 0, 0))],
+        LeftShoulder=[(30, (0, 0, 0)), (39, (5, 0, 0)), (48, (3, 0, 5)), (54, (5, 0, 0)), (62, (2, 0, 9)), (68, (2, 0, 9)), (78, (0, 0, -2)), (85, (0, 0, 0))],
+        D=[(57, D0), (62, (*D0[:3], 5, D0[4])), (68, (*D0[:3], 5, D0[4])), (75, D0)],
+        modo=[(3, 0.0), (5, 1.0), (12.4, 1.0), (13, 0.0), (N + 1, 0.0)],
+        G=[(3, G0), (9, G0 + Vector((0, -0.01, 0.115))), (11, G0 + Vector((0, -0.01, 0.120))), (13, G0 + Vector((0, -0.01, 0.0))), (18, G0 + Vector((0, -0.01, -0.01))),
+           (54, G0 + Vector((0.01, -0.015, -0.01))), (62, G0 + Vector((0, 0.01, 0.0))), (80, G0)],
+        a=[(3, a0), (10, (a0 + Vector((0, -0.05, 0))).normalized()), (13, a0)],
+        cy=[(11, -4.0), (13, 9.0), (16, -4.0), (20, 1.5), (25, 0.0)],
+        mE=[(9, (0.165, -0.275, 1.185)), (14, (0.155, -0.300, 1.090)), (20, (0.155, -0.290, 1.115)), (27, (0.200, -0.330, 1.150)), (33, (0.330, -0.460, 1.170)),
+            (39, m(0.0, -0.02, -0.03)), (42, m(0, -0.02, -0.035)), (48, m(-0.02, 0.04, 0.09)), (50, m(-0.02, 0.04, 0.085)), (54.5, m(0.01, -0.025, -0.03)),
+            (62, m(-0.05, 0.09, 0.22)), (68, m(-0.05, 0.09, 0.215)), (75, (0.300, -0.350, 1.060)), (82, (0.180, -0.300, 1.120)), (88, MAO_E_G[0])],
+        mEy=[(27, (-0.45, -0.75, 0.30)), (33, (0.25, -0.90, 0.10)), (39, yE), (56, yE), (62, (0.30, -0.85, 0.38)), (68, (0.30, -0.85, 0.36)), (75, (-0.10, -0.75, -0.55)), (83, MAO_E_G[1])],
+        mEx=[(27, (-0.45, 0.45, -0.70)), (33, (-0.20, 0.0, -0.98)), (39, xE), (68, xE), (75, (-0.50, 0.30, -0.75)), (83, MAO_E_G[2])],
+        garra=[(30, 0.0), (39, 1.0), (68, 1.0), (75, 0.0)],
+        dE=[(12, (0.80, 0, 0, 0)), (24, (DEDOS_G, 0, 0, 0)), (33, (0.15, 0.7, 0, 0)), (40, (0.30, 0.2, 0, 0)), (47, (0.95, 0, 0, 0)), (54.5, (0.35, 0.2, 0, 0)), (61, (1.05, 0, 0, 0)),
+            (68, (1.0, 0, 0, 0)), (74, (0.25, 0.4, 0, 0)), (84, (DEDOS_G, 0, 0, 0))],
+        trem=[(42, 0.0), (47, 2.5), (54, 1.0), (61, 4.0), (68, 3.0), (72, 0.0)],
+        pE=[(33, (0.80, 0.25, -0.55)), (62, (0.80, 0.30, -0.55)), (75, POLO_E_G)],
+    )
 
 
-def dano(ator, N=15):
-    """hit: sem antecipação. Deslocamento máximo no 3 (tronco e cabeça para trás,
-    braço esquerdo solto), assentamento com overshoot 3-8 e guarda no 16."""
-    r = Roteiro(ator)
-    G0 = Vector(r.atual["G"])
-    r.chave(3, Spine=(-6, 2, 0), Spine1=(-7, 3, 0), Spine2=(-5, 2, 0), Neck=(-4, 0, 0), Head=(-9, 7, -4),
-            q=tuple(QUADRIL_G + Vector((0.0, 0.06, 0.006))), qr=(-4, 0, 3),
-            mE=(0.33, -0.10, 1.14), mEy=(0.6, -0.5, -0.6), mEx=(0.3, -0.3, -0.9), dE=(0.1, 1.0, 0, 0),
-            G=tuple(G0 + Vector((0.0, 0.05, 0.0))), E=(0.165, -0.075, 0.0, -6, 8))
-    r.chave(6, Spine=(2, -1, 0), Spine1=(2, -1, 0), Spine2=(1, 0, 0), Neck=(1, 0, 0), Head=(3, -2, 1),
-            q=tuple(QUADRIL_G + Vector((0.0, 0.015, -0.012))), qr=(1, 0, -1), E=PE_G["Left"],
-            mE=(0.25, -0.22, 1.05), G=tuple(G0 + Vector((0.0, -0.01, 0.0))))
-    r.chave(9, Spine=(-0.5, 0, 0), Spine1=(-0.5, 0, 0), Head=(-1, 1, 0), q=tuple(QUADRIL_G + Vector((0, 0.004, 0.0))))
-    r.guarda(16)
-    return r.quadros(N)
+def dano(ator, N=18):
+    """hit: sem antecipação. Leva o golpe no peito no quadro 1; o tronco dobra e recua até o 4, a
+    cabeça chicoteia atrasada, a mão esquerda larga o rosário e cobre o peito, o pé direito dá um
+    passo curto atrás e o cajado, que não sai do chão, o segura. Volta em 0,6 s."""
+    g = estado_guarda(ator)
+    Q, G0 = QUADRIL_G, Vector(g["G"])
+    d = lambda x, y, z: tuple(Q + Vector((x, y, z)))
+    D0 = PE_G["Right"]
+    atras = (D0[0] - 0.015, D0[1] + 0.105, 0.0)
+    return canais(
+        ator, N,
+        q=[(2, d(0.006, 0.040, -0.010)), (4, d(0.010, 0.088, -0.040)), (6, d(0.006, 0.080, -0.052)), (10, d(-0.004, 0.026, -0.018)), (14, d(-0.002, -0.004, -0.008)), (18, d(0, 0, 0))],
+        qr=[(3, (-5, 0, 9)), (6, (3, 0, 7)), (11, (1, 0, 0)), (16, (0, 0, 0))],
+        Spine=[(2.4, (-5, 2, 5)), (4, (4, 3, 8)), (6.5, (11, 2, 6)), (11, (4, 0, 0)), (17, (0, 0, 0))],
+        Spine1=[(2.6, (-7, 2, 5)), (4.6, (4, 3, 7)), (7, (10, 2, 5)), (11.6, (4, 0, 0)), (17.5, (0, 0, 0))],
+        Spine2=[(2.8, (-6, 1, 3)), (5, (4, 2, 4)), (7.6, (6, 1, 3)), (12, (2, 0, 0)), (17.5, (0, 0, 0))],
+        Neck=[(3, (-9, 0, 4)), (5.4, (4, 0, 3)), (8, (7, 0, 0)), (13, (1, 0, 0)), (18, (0, 0, 0))],
+        Head=[(2, (4, -2, 0)), (3.8, (-17, 9, -8)), (6.6, (10, 4, -4)), (9, (8, 0, 0)), (13.5, (-2, 0, 0)), (18, (0, 0, 0))],
+        LeftShoulder=[(3, (0, 0, 10)), (7, (3, 0, 5)), (14, (0, 0, 0))],
+        RightShoulder=[(3, (0, 0, 7)), (8, (0, 0, 3)), (14, (0, 0, 0))],
+        D=[(1.5, D0), (2.8, (D0[0] - 0.008, D0[1] + 0.055, 0.028, 6, D0[4])), (4.2, (*atras, 0, D0[4])), (10, (*atras, 0, D0[4])), (12, (D0[0] - 0.008, D0[1] + 0.05, 0.026, 6, D0[4])), (14, D0)],
+        G=[(3, G0 + Vector((0.0, 0.055, 0.0))), (6, G0 + Vector((0.01, 0.035, -0.02))), (13, G0)],
+        mE=[(2.6, (0.300, -0.355, 1.225)), (4.4, (0.235, -0.330, 1.200)), (7, (0.120, -0.285, 1.160)), (10, (0.115, -0.265, 1.150)), (17, MAO_E_G[0])],
+        mEy=[(2.6, (0.25, -0.85, 0.40)), (4.4, (-0.40, -0.70, 0.55)), (7, (-0.80, -0.10, 0.55)), (10, (-0.80, -0.10, 0.50)), (17, MAO_E_G[1])],
+        mEx=[(3, (-0.30, 0.30, -0.80)), (7, MAO_E_G[2])],
+        dE=[(2.5, (0.05, 1.0, 0, 0)), (6.5, (0.90, 0, 0, 0)), (10, (0.85, 0, 0, 0)), (17, (DEDOS_G, 0, 0, 0))],
+    )
 
 
 def _perna_fk(ator, W, lado, plantar):
@@ -1908,18 +2086,25 @@ def virar_d(ator):
 MOLAS_ACAO = {"death": {"sec_corrente": {"limite": 180, "colisores": None}, "sec_campainha": {"raio": 0.055, "limite": 100},
                         "sec_rosario": {"raio": 0.012, "limite": 110, "amostras": (0.3, 0.6)}}}
 # ações em que a barra é simulada pelo PanoSaia (o resto usa a Mola por coluna)
-PANO_ACAO = {"death": dict(forma=Curva([(1, 130.0), (28, 120.0), (44, 25.0), (66, 18.0), (80, 4.0), (101, 2.0)]),
-                           arrasto=Curva([(1, 5.0), (70, 4.0), (101, 5.0)]), caido=80),
-             "walk-loop": dict(forma=lambda q: 70.0, arrasto=lambda q: 5.0, ar_vem=(0, 0.35, 0), folga=0.014, alavanca=0.04,
+# em pé, a forma de descanso JÁ é a lã assentada pelo peso: gravidade 0 (senão conta duas vezes e o cone
+# murcha) e o alvo é esse cone, 60% a prumo. Ele só abre onde a perna empurra.
+EM_PE = dict(gravidade=0.0, pendurar=0.6)
+PANO_ACAO = {"death": dict(coxa=(0.90, 0.80), gravidade=Curva([(1, 0.0), (24, 0.0), (42, 15.0), (101, 15.0)]), forma=Curva([(1, 130.0), (28, 120.0), (44, 25.0), (66, 18.0), (80, 4.0), (101, 2.0)]),
+                           arrasto=Curva([(1, 5.0), (70, 4.0), (101, 5.0)]), caido=80, maciez=dict(filtro=3),
+                           folga=Curva([(1, 0.012), (66, 0.012), (73, 0.045), (82, 0.045), (92, 0.012), (101, 0.012)])),
+             "walk-loop": dict(EM_PE, forma=lambda q: 70.0, arrasto=lambda q: 5.0, ar_vem=(0, 0.35, 0), folga=0.014, lado=0.75, lados=dict(E=12, D=12, FE=44, FD=44, TE=22, TD=22, T=24), alavanca=0.04,
                               maciez=dict(filtro=2, limite=0.14, estalo=0.14)),
-             "run-loop": dict(forma=lambda q: 60.0, arrasto=lambda q: 5.0, ar_vem=(0, 1.2, 0), folga=0.014, alavanca=0.04,
-                             maciez=dict(filtro=1, limite=0.22, estalo=0.22), dobra=(70.0, 65.0, 60.0), vmax=7.0)}
+             "run-loop": dict(EM_PE, coxa=(0.90, 0.80), forma=lambda q: 60.0, arrasto=lambda q: 5.0, ar_vem=(0, 1.2, 0), folga=0.014, alavanca=0.04,
+                             maciez=dict(filtro=1, limite=0.22, estalo=0.22), dobra=(70.0, 65.0, 60.0), vmax=7.0, lado=0.75, lados=dict(E=18, D=18, TE=30, TD=30, T=34))}
+LIVRO_MORTE = Curva([(1, 0.15), (30, 0.15), (44, 0.4), (66, 0.5), (80, 1.0), (101, 1.0)])
+PANO_PADRAO = dict(EM_PE, forma=lambda q: 70.0, arrasto=lambda q: 5.0, folga=0.014, alavanca=0.04, lado=0.75,
+                   lados=dict(E=12, D=12, FE=44, FD=44, TE=22, TD=22, T=30),
+                   maciez=dict(filtro=2, limite=0.14, estalo=0.14))
 ACOES = {
     "idle-loop": (idle, True, 0.0),
     "walk-loop": (andar, True, V_ANDAR),
     "run-loop": (correr, True, V_CORRER),
-    "attack_1": (ataque_cajado, False, 0.0),
-    "attack_2": (rajada, False, 0.0),
+    "attack": (atacar, False, 0.0),
     "cast": (conjurar, False, 0.0),
     "summon": (chamar, False, 0.0),
     "hit": (dano, False, 0.0),
@@ -1929,62 +2114,162 @@ ACOES = {
 }
 
 
+# ação -> (quadros para sair do idle, quadros para voltar a ele, giro final do corpo em graus)
+COSTURA = {"attack": (5, 10, 0), "cast": (6, 12, 0), "summon": (8, 16, 0), "hit": (1, 7, 0), "death": (1, 0, 0),
+           "turn_l": (6, 10, 90), "turn_r": (6, 10, -90)}
+
+
+def costurar(ator, basis_q, idle_q, entra, sai, giro=0.0):
+    """Emenda com o idle em TODOS os ossos (os sec_ também). Os primeiros quadros saem dos
+    primeiros do idle e os últimos se fundem com os ÚLTIMOS do idle (que emendam no quadro 1
+    dele). O peso chega a 1 com derivada zero: pose e velocidade do fim são as do idle."""
+    n, m = len(basis_q), len(idle_q) - 1           # idle_q[m] == idle_q[0]
+    I = Matrix.Identity(4)
+    hips = P + "Hips"
+    Rz = Matrix.Translation(Vector((0.001, -0.005, 0))) @ Matrix.Rotation(math.radians(giro), 4, "Z") \
+        @ Matrix.Translation(Vector((-0.001, 0.005, 0)))
+    H0 = ator.esq.rest[hips]
+    girado = lambda M: H0.inverted() @ Rz @ H0 @ M
+
+    def funde(b, alvo, w, gira):
+        for o in set(b) | set(alvo):
+            A_, B_ = b.get(o, I), alvo.get(o, I)
+            if gira and o == hips:
+                B_ = girado(B_)
+            R = A_.to_quaternion().slerp(B_.to_quaternion(), w).to_matrix().to_4x4()
+            R.translation = A_.translation.lerp(B_.translation, w)
+            b[o] = R
+    macio = lambda t: t * t * t * (t * (6 * t - 15) + 10)      # derivadas 1 e 2 nulas nas pontas
+    for i in range(min(entra, n)):
+        funde(basis_q[i], idle_q[i], 1 - macio(i / entra), False)
+    for k in range(sai):
+        funde(basis_q[n - 1 - k], idle_q[m - k], 1 - macio(k / sai), bool(giro))
+    return basis_q
+
+
+def medir_emenda(ator, basis_q, idle_q, giro=0.0):
+    """Diferença máxima, por osso, entre o fim da ação e o quadro 1 do idle: posição (mm),
+    rotação (graus) e as mesmas duas em velocidade (por quadro)."""
+    esq = ator.esq
+    c = Matrix.Translation(Vector((0.001, -0.005, 0)))
+    Rz = c @ Matrix.Rotation(math.radians(-giro), 4, "Z") @ c.inverted()
+    W = lambda b: {o: Rz @ M for o, M in esq.mundo(b).items()}
+    f1, f0 = W(basis_q[-1]), W(basis_q[-2])
+    i0, i1 = esq.mundo(idle_q[0]), esq.mundo(idle_q[1])
+    ang = lambda A_, B_: math.degrees(2 * math.acos(min(1.0, abs(A_.to_quaternion().dot(B_.to_quaternion())))))
+    pior = lambda f: max(((round(f(o), 3), o) for o in f1), key=lambda t: t[0])
+    return {"pos_mm": pior(lambda o: (f1[o].translation - i0[o].translation).length * 1000),
+            "rot_graus": pior(lambda o: ang(f1[o], i0[o])),
+            "vel_mm_quadro": pior(lambda o: ((f1[o].translation - f0[o].translation) - (i1[o].translation - i0[o].translation)).length * 1000),
+            "vel_graus_quadro": pior(lambda o: ang(f0[o].inverted() @ f1[o], i0[o].inverted() @ i1[o]))}
+
+
+def idle_pronto(ator):
+    """O idle já resolvido com pano e molas (uma vez por processo; VENANCIO_CACHE=<arquivo>
+    guarda entre processos durante a iteração)."""
+    if not hasattr(ator, "_idle"):
+        import hashlib
+        import os
+        import pickle
+        arq = os.environ.get("VENANCIO_CACHE")
+        chave = None
+        if arq:                                    # só na iteração: o texto do que decide o idle
+            t = pathlib.Path(__file__).read_text(encoding="utf-8")
+            corta = lambda a, b: t[t.index(a):t.index(b, t.index(a) + 5)]
+            partes = [corta("\nclass PanoSaia", "\ndef livro_na_saia"), corta("\ndef livro_na_saia", "\nclass Quadro"),
+                      corta("\nGUARDA = ", "\ndef _passo("), corta("\nEM_PE = ", "\nACOES = {")]
+            chave = hashlib.sha1(("".join(partes) + bpy.data.filepath).encode()).hexdigest()
+        if arq and os.path.exists(arq):
+            k, d = pickle.load(open(arq, "rb"))
+            if k == chave:
+                ator._idle = [{o: Matrix(M) for o, M in b.items()} for b in d]
+                return ator._idle
+        ator._idle = resolver_acao(ator, "idle-loop")
+        if arq:
+            pickle.dump((chave, [{o: [list(r) for r in M] for o, M in b.items()} for b in ator._idle]), open(arq, "wb"))
+    return ator._idle
+
+
+PANO_ACAO["attack"] = dict(PANO_PADRAO, lados=dict(E=14, D=14, FE=62, FD=62, TE=22, TD=22, T=30), coxa=(0.90, 0.80))
+PANO_ACAO["turn_l"] = PANO_ACAO["turn_r"] = dict(PANO_PADRAO, coxa=(0.90, 0.80))
+PANO_ACAO["idle-loop"] = dict(PANO_PADRAO, voltas=2, passos=5)      # quase parado: basta
+for _n in ACOES:
+    PANO_ACAO.setdefault(_n, PANO_PADRAO)
+
+
+def resolver_acao(ator, nome):
+    """Corpo (poses), pano da saia e molas de uma ação: lista de basis por quadro."""
+    fn, ciclo, vel = ACOES[nome]
+    quadros = fn(ator)
+    basis_q = [ator.resolver(c) for c in quadros]
+    antes = [(m, dict(vars(m))) for m in ator.molas]
+    for prefixo, kw in MOLAS_ACAO.get(nome, {}).items():
+        ajustar_molas(ator.molas, prefixo, **kw)
+    vento = (lambda i, v=vel: Vector((0, 3.0 * v, 0))) if vel else None
+    if ciclo:
+        corpo = basis_q[:-1]
+        pano = nome in PANO_ACAO
+        if pano:
+            saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
+            W_q = [ator.esq.mundo(b) for b in corpo]
+            for b, s in zip(corpo, saia_.simular(W_q, ciclo=True, **PANO_ACAO[nome])):
+                b.update(s)
+        A.simular_molas(ator.esq, corpo, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
+                        ciclo=True, vento=vento)
+        if pano:
+            livro_na_saia(ator.esq, corpo, segue=0.15)
+        ultimo = dict(basis_q[-1])
+        ultimo.update({k: v for k, v in corpo[0].items() if k.startswith("sec_")})
+        basis_q = corpo + [ultimo]
+    else:
+        pano = nome in PANO_ACAO
+        if pano:
+            saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
+            W_q = [ator.esq.mundo(b) for b in basis_q]
+            kw = dict(PANO_ACAO[nome])
+            if "caido" in kw:
+                q_ = kw.pop("caido")
+
+                def cajado(q, W, q_=q_):
+                    if q < q_:
+                        return None
+                    pt, _, tp = ator.cajado_pontas(W[P + "RightHand"])
+                    return saia_.np.array(pt), saia_.np.array(tp), 0.028
+                kw["objeto"] = cajado
+            for b, s in zip(basis_q, saia_.simular(W_q, **kw)):
+                b.update(s)
+        A.simular_molas(ator.esq, basis_q, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
+                        ciclo=False, vento=vento)
+        if pano:
+            ac = Pele(ator.esq, [bpy.data.objects["acessorios"]], so=("livro_capa",))
+            q_ = ac.co[ac.co[:, 2] > 0.60, :3]
+            cantos = [Vector(q_[int((q_ @ ac.np.array((x, y, z))).argmax())])
+                      for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+            livro_na_saia(ator.esq, basis_q, cantos=cantos, segue=LIVRO_MORTE if nome == "death" else 0.15)
+    for m, d in antes:
+        vars(m).update(d)
+    return basis_q
+
+
 def gerar_acoes(ator, nomes=None):
     acoes = []
     for nome, (fn, ciclo, vel) in ACOES.items():
         if nomes and nome not in nomes:
             continue
-        quadros = fn(ator)
-        basis_q = [ator.resolver(c) for c in quadros]
-        antes = [(m, dict(vars(m))) for m in ator.molas]
-        for prefixo, kw in MOLAS_ACAO.get(nome, {}).items():
-            ajustar_molas(ator.molas, prefixo, **kw)
-        vento = (lambda i, v=vel: Vector((0, 3.0 * v, 0))) if vel else None
-        if ciclo:
-            corpo = basis_q[:-1]
-            pano = nome in PANO_ACAO
-            if pano:
-                saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
-                W_q = [ator.esq.mundo(b) for b in corpo]
-                for b, s in zip(corpo, saia_.simular(W_q, ciclo=True, **PANO_ACAO[nome])):
-                    b.update(s)
-            A.simular_molas(ator.esq, corpo, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
-                            ciclo=True, vento=vento)
-            if pano:
-                livro_na_saia(ator.esq, corpo)
-            ultimo = dict(basis_q[-1])
-            ultimo.update({k: v for k, v in corpo[0].items() if k.startswith("sec_")})
-            basis_q = corpo + [ultimo]
-        else:
-            pano = nome in PANO_ACAO
-            if pano:
-                saia_ = PanoSaia(ator.esq, bpy.data.objects["roupa"], bpy.data.objects.get("acessorios"))
-                W_q = [ator.esq.mundo(b) for b in basis_q]
-                kw = dict(PANO_ACAO[nome])
-                if "caido" in kw:
-                    q_ = kw.pop("caido")
-
-                    def cajado(q, W, q_=q_):
-                        if q < q_:
-                            return None
-                        pt, _, tp = ator.cajado_pontas(W[P + "RightHand"])
-                        return saia_.np.array(pt), saia_.np.array(tp), 0.028
-                    kw["objeto"] = cajado
-                for b, s in zip(basis_q, saia_.simular(W_q, **kw)):
-                    b.update(s)
-            A.simular_molas(ator.esq, basis_q, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
-                            ciclo=False, vento=vento)
-            if pano:
-                ac = Pele(ator.esq, [bpy.data.objects["acessorios"]], so=("livro_capa",))
-                q_ = ac.co[ac.co[:, 2] > 0.60, :3]
-                cantos = [Vector(q_[int((q_ @ ac.np.array((x, y, z))).argmax())])
-                          for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
-                livro_na_saia(ator.esq, basis_q, cantos=cantos)
-        for m, d in antes:
-            vars(m).update(d)
+        basis_q = [dict(b) for b in idle_pronto(ator)] if nome == "idle-loop" else resolver_acao(ator, nome)
+        if nome in COSTURA:
+            entra, sai, giro = COSTURA[nome]
+            costurar(ator, basis_q, idle_pronto(ator), entra, sai, giro)
+            if sai:
+                print(f"[emenda] {nome} -> idle-loop: {medir_emenda(ator, basis_q, idle_pronto(ator), giro)}")
         acoes.append(A.gravar_acao(ator.arm, nome, basis_q, ciclo))
         print(f"[animador] {nome}: {len(basis_q)} quadros ({(len(basis_q) - 1) / A.FPS:.2f} s)")
     return acoes
+
+
+
+
+from mathutils.kdtree import KDTree  # noqa: E402
 
 
 def medir_acao(arm, esq, act, passo=1, vistas=True):
@@ -2012,6 +2297,10 @@ def medir_acao(arm, esq, act, passo=1, vistas=True):
     tronco = np.nonzero(np.isin(peca, ("corpo", "habito_tronco", "capuz", "mozeta")) & (pele.co[:, 2] > 0.9)
                         & (pele.co[:, 0] > -0.30) & (pele.co[:, 0] < 0.30))[0]
     haste = sel("cajado_haste")
+    capuz_v = sel("capuz")[::3]
+    caj_v = np.nonzero([n_.startswith(("cajado", "campainha")) for n_ in peca])[0]
+    cab_caj = caj_v[abs(pele.co[caj_v, 1] - np.median(pele.co[haste, 1])) > 0.62][::4] if len(haste) else caj_v[:0]
+    cc = {}
     cams = [Vector((math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e)))
             for e in (math.radians(45), math.radians(15)) for a in (i * math.pi / 4 for i in range(8))]
     ad = arm.animation_data
@@ -2082,6 +2371,12 @@ def medir_acao(arm, esq, act, passo=1, vistas=True):
         for a_, b_ in pares:
             if a_ in tx and b_ in tx:
                 out["cruza"].setdefault(f"{a_}/{b_}", []).append(len(tx[a_].overlap(tx[b_])))
+        if len(cab_caj) and len(capuz_v):
+            t_ = KDTree(len(capuz_v))
+            for i, j in enumerate(capuz_v):
+                t_.insert(p[j], i)
+            t_.balance()
+            cc[q] = round(min(t_.find(p[i])[2] for i in cab_caj) * 1000)
         if len(haste):
             h = p[haste]
             c_ = pele.co[haste]
@@ -2092,6 +2387,7 @@ def medir_acao(arm, esq, act, passo=1, vistas=True):
             out["cajado_tronco_mm"][q] = round(float(np.linalg.norm(r - k[:, None] * ab, axis=1).min()) * 1000)
     ad.action = None
     out["cruza"] = {k: [min(v), max(v)] for k, v in out["cruza"].items() if max(v)}
+    out["cabeca_capuz_mm"] = {"min": min(cc.values()), "quadro": min(cc, key=cc.get)} if cc else None
     c = out["cajado_tronco_mm"]
     out["cajado_tronco_mm"] = {"min": min(c.values()), "quadro": min(c, key=c.get)} if c else None
     pv = out["pe_visto_%"]
@@ -2124,16 +2420,20 @@ def montar_ator(arm, POSE):
     return Ator(arm, esq, molas, POSE), molas
 
 
-def aplicar(arm, POSE: dict, TESTE: dict, nomes=None, ancoras: dict | None = None):
+def aplicar(arm, POSE: dict, TESTE: dict, nomes=None, ancoras: dict | None = None, antes_das_acoes=None):
     """Cria os sec_, pesa, grava as ações e devolve (pose, pose_teste) com os sec_
     assentados, para o preview e o rig_teste. `ancoras` (props.SEC): pontos de giro dos
-    pendentes calculados no build, com os nomes das constantes da seção 1."""
+    pendentes calculados no build, com os nomes das constantes da seção 1. `antes_das_acoes`:
+    função chamada com os pesos dos sec_ prontos e antes de gerar as ações (os pesos finais dos
+    acessórios: o livro lê deles quanto segue o pano)."""
     globals().update(ancoras or {})
     bpy.context.scene.render.fps = A.FPS
     bpy.context.scene.render.fps_base = 1.0
     roupa, cajado, acessorios = (bpy.data.objects[n] for n in ("roupa", "cajado", "acessorios"))
     criar_ossos(arm, roupa)
     pesar(arm, roupa, cajado, acessorios)
+    if antes_das_acoes:
+        antes_das_acoes()
     ator, molas = montar_ator(arm, POSE)
     esq = ator.esq
     acoes = gerar_acoes(ator, nomes)
