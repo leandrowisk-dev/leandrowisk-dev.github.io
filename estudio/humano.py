@@ -741,7 +741,22 @@ def exportar_fbx(caminho, animacoes: bool = False):
     finally:
         for depois, estado in reversed(estados):
             depois(estado)
+    _sem_caminhos_da_maquina(caminho)
     return pathlib.Path(caminho)
+
+
+def _sem_caminhos_da_maquina(caminho) -> None:
+    """O exportador grava o caminho absoluto das texturas (já embutidas) no .fbx. Troca a
+    pasta por um relativo do MESMO tamanho ("./././"), que não desloca o binário."""
+    caminho = pathlib.Path(caminho)
+    dados = caminho.read_bytes()
+    pastas = {str(caminho.parent), str(caminho.parent.resolve())}
+    if bpy.data.filepath:
+        pastas.add(str(pathlib.Path(bpy.data.filepath).parent))
+    for pasta in pastas:
+        b = (pasta.rstrip("/") + "/").encode()
+        dados = dados.replace(b, b"./" * (len(b) // 2) + b"/" * (len(b) % 2))
+    caminho.write_bytes(dados)
 
 
 def _entrar_na_acao(arm, nome: str) -> None:
@@ -758,7 +773,8 @@ def _entrar_na_acao(arm, nome: str) -> None:
 
 def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
                      pose_teste: dict | None = None, fbx: bool = True,
-                     animacoes: bool = False, acao_preview: str | None = None) -> dict:
+                     animacoes: bool = False, acao_preview: str | None = None,
+                     camera_preview: dict | None = None) -> dict:
     """
     Exporta <nome>.glb (+ <nome>.fbx para Mixamo/Unity) com esqueleto e pesos,
     e renderiza: tpose.png (descanso), preview.png e silhueta.png (pose de
@@ -768,6 +784,8 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
     descanso em T-pose. Sem ações, o padrão continua igual (Janaína).
     acao_preview="idle-loop": preview.png e silhueta.png saem do 1º quadro dessa ação
     (a pose que o jogo mostra), em vez da pose de apresentação.
+    camera_preview: azimute/elevacao do preview.png (ex.: câmera baixa, para o rosto
+    aparecer sob um capuz).
     """
     import blender_lib as bl
     pasta = pathlib.Path(pasta)
@@ -808,7 +826,7 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
     posar(arm, POSE_APRESENTACAO if pose is None else pose)
     if acao_preview:
         _entrar_na_acao(arm, acao_preview)
-    bl.renderizar_preview(pasta / "preview.png")
+    bl.renderizar_preview(pasta / "preview.png", **(camera_preview or {}))
     bl.renderizar_silhueta(pasta / "silhueta.png")
     if acao_preview:
         arm.animation_data.action = None

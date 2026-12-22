@@ -374,6 +374,9 @@ def _render(caminho, resolucao: int, amostras: int):
     cena.view_settings.view_transform = "Standard"   # cores do PNG = cores da paleta (sem AgX/Filmic)
     cena.view_settings.look = "None"
     cena.render.filepath = str(caminho)
+    for m in ("filename", "date", "time", "render_time", "camera", "scene", "frame", "hostname", "memory"):
+        if hasattr(cena.render, "use_stamp_" + m):   # sem caminho nem dados da máquina no PNG
+            setattr(cena.render, "use_stamp_" + m, False)
     bpy.ops.render.render(write_still=True)
 
 

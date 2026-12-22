@@ -1,118 +1,107 @@
 # Venâncio Cardo — Revisão
 
-## Rodada 3 — 2026-12-21
+## Rodada 4 — 2026-12-22
 
-O número segue o `status.json` (rodada 3). Não há `revisao.md` das rodadas
-anteriores: a 1 foi interrompida pela troca para humano realista e a 2 foi
-rejeitada pelo usuário ("não tá parecendo um necromante") antes da revisão.
-Esta é a primeira revisão gravada.
+**Veredito:** APROVADO COM RESSALVAS. O visual, o rig e os 6 kits passam. O personagem só fecha depois
+dos 10 itens obrigatórios abaixo: 4 defeitos de modelo e pintura, 1 imagem, 1 limpeza de arquivos e 4 textos
+ou contratos que não batem com o que existe.
 
-**Veredito:** CORREÇÕES NECESSÁRIAS. O modelo passa e não precisa ser regerado.
-A única correção que bloqueia é de documentação no design.
+**Fora desta rodada:** o cajado em `cast`, `attack`, `hit`, `summon`, `turn_l` e `death`, que está em correção no
+Animador. Essas seis ações precisam de uma conferência própria depois.
 
 ### Inspeção do modelo
-`python3 estudio/inspecionar_glb.py personagens/venancio-cardo`:
-- **Altura do corpo:** 1,72 m, igual ao alvo de 1,72 m.
-- **Caixa:** 1,72 × 2,017 m (largura × profundidade, T-pose com o cajado).
-- **Triângulos:** 85 082 de um limite de 100 000.
-- **Malhas:** 44. Todas as 45 peças do `design.json` existem, porque `olhos` é um
-  material do `corpo`.
-- **Rig:** 52 ossos, no máximo 4 influências por vértice e 0 vértices sem peso.
-- **Materiais:** os 10 da paleta, com os hex idênticos aos do `design.json` e
-  nenhum material extra.
-- **Emissão no .glb:** `espectral` tem força 5 e `olhos` tem força **16**. O
-  `design.json` pede 6 (ver correção 1).
-- **Arquivos:** `.glb` com 2,8 MB e `.fbx` com 4,6 MB.
-- **`problemas`:** `[]`.
+| Item | Medido |
+|---|---|
+| Problemas do inspetor | nenhum |
+| Altura do corpo | 1,72 m (alvo 1,72 m) |
+| Triângulos | 95 540 de 100 000: roupa 41 673, corpo 15 334, cajado 14 309, acessórios 12 275, armadura 11 949 |
+| Rig | 91 ossos no `.glb` e no `.fbx`; 52 no FBX do Mixamo; máx. 4 influências; 0 vértices sem peso |
+| Ações | 10 no `.glb` e no `.fbx`; um só ataque |
+| Emenda com o parado (ossos em relação ao quadril) | 0 mm no começo e no fim das ações; no `hit`, 1,2 mm meio quadro antes do fim |
+| Perna fora da saia | 0 vértices em `idle-loop`, `walk-loop`, `run-loop` e `turn_r` |
+| Kits | 36 peças, 1 material cada, todas com o esqueleto do corpo; cada peça dentro do seu orçamento |
+| Personagem com kit completo | 101 741 (nível 1) a 106 268 (nível 4) triângulos |
+| Arma × capuz, máscara e ombreiras, níveis 1 a 6 | nenhum cruzamento em parado, andar, correr e `turn_r`; mínimo no correr: 18 mm do capuz, 23 mm da ombreira do nível 6 |
 
 ### Checklist
 | Item | Status | Observação |
 |---|---|---|
-| Pedido: necromante medieval, sombrio, 12+, humano realista riggado | ✅ | O tom é melancólico e ameaçador. Os ossos são limpos e não há carne nem ferida. O `pedido.md` ainda diz "estilizado low-poly" no briefing (ver observações). |
-| **Leitura de gênero (`silhueta.png`)** | ✅ | Só pela sombra se lê necromante: capuz em ponta, ombros serrilhados, cajado mais alto que ele com um crânio redondo e o sino no topo, barra em tiras, braço que chama com dedos em garra e almas soltas no ar. Quatro dos cinco sinais do `teste_silhueta` aparecem nítidos e o quinto, o braço, também lê. |
-| **Leitura de gênero (`preview.png`)** | ✅ | Bate com os motivos de `referencias.md`: capuz fundo com olho aceso, uma única cor espectral saturada sobre roupa quase preta, cajado com crânio de órbitas acesas, estola de ossos, grimório acorrentado com runa, mão necrosada com veias acesas, farrapos e almas. Não sobrou nada de frade ou pastor: não há gancho, bronze nem couro marrom. |
-| Roteiro: dados básicos consistentes | ⚠️ | O crânio do cinto é "de um irmão sem nome, o primeiro que a peste levou", mas a história diz que ele anotou o nome de cada um dos 41 (ver observações). A nota ao Diretor sobre o crânio "virar anônimo" ficou redundante, porque ele já é anônimo. |
-| Roteiro: motivação, medo e conflito | ✅ | O livro, o abade e Tomé amarram a motivação, o medo e o preço (a mão). |
-| Roteiro → Design: as 8 âncoras | ✅ | As 8 estão na tabela de âncoras com a solução e o motivo de referência. |
-| Época, ofício e clima → roupas | ✅ | Hábito beneditino podre, mozeta do abade, cinto de corda, ferro no lugar do bronze, runa latina e panos de mortalha nos pés. |
-| Paleta e silhueta ↔ personalidade | ✅ | Uma cor de poder, um acento quente na rubrica e um triângulo escuro com o topo em ponta. |
-| design.md ↔ design.json: paleta, peças e altura | ✅ | São 10 cores com os mesmos hex, 45 peças e 1,72 m nos dois. Toda peça usa uma chave da paleta. |
-| **design.md ↔ design.json ↔ modelo: pose, emissão e livro** | ❌ | A `pose_apresentacao` tem valores novos (Head -34, LeftArm [32,0,18], RightArm [-10,50,75], RightForeArm [100,0,0], RightHand [0,28,0]). A primeira metade de `pose_notas`, a âncora 7 e o histórico do `design.md` ainda descrevem a pose antiga (Head -16, LeftArm [60,0,-22], RightArm [0,0,58], RightForeArm [70,0,0]). A emissão de `olhos` é 6 no design e 16 no modelo. O livro mede 28 × 38 × 12 cm no design e 20,4 × 27,7 × 8,8 cm no modelo, girado +72° em Z. |
-| Design → prompts | ✅ | Os 10 hex e nomes estão corretos. O cajado está na mão direita e o livro no quadril esquerdo. O crânio do cinto é anônimo e fica à direita. São 5 almas sem rosto, e o negative prompt cobre gore, gancho e bronze. Nenhum prompt contradiz o roteiro. |
-| Inspetor sem problemas | ✅ | `problemas: []`. |
-| Rig: a pose de descanso é T-pose (`tpose.png`) | ✅ | Os braços ficam na horizontal e as pernas retas. O cajado, o rosário e a alma da mão seguem os ossos da mão, como o prompt 6 prevê. |
-| Rig: `rig_teste.png` | ✅ | A pele não atravessa a roupa: a canela levantada mostra as `meias` e não a pele. Nenhum acessório se solta: o cajado fica na mão direita, o rosário e a alma no punho esquerdo, e o livro, a corrente, o crânio pequeno e a corda no quadril. Não há articulação quebrada, e a mozeta e as mangas acompanham os braços. Com as cores consertadas, os ossos, a runa e a fita aparecem certos. Pontos menores estão nas observações. |
-| `.fbx` existe | ✅ | `venancio-cardo.fbx`. |
-| Peças obrigatórias no modelo e visíveis | ✅ / ⚠️ | As 45 estão no .glb. No preview se veem o capuz, o forro, o olho, a mozeta, a estola com os ossos e as pontas, a corda, o crânio pequeno, o rosário, a necrose, as veias, as pontas pretas, as manchas da esquerda, o livro com a runa, as luzes, a fita e a corrente, o cajado com as amarras, o crânio, as órbitas e a campainha, e 4 a 5 almas. O `tinteiro_chifre` e o `tinteiro_luz` ficam atrás do quadril direito e não aparecem no preview, por decisão do próprio design ("lado direito e de trás"). |
-| Lados (assimetria) | ✅ | O cajado está na mão direita (-X), com a manga direita rasgada e o antebraço necrosado. O livro e a corrente ficam no quadril esquerdo (+X). O crânio pequeno e o tinteiro ficam à direita. O braço que chama é o esquerdo, a mão viva. |
-| Elemento marcante na silhueta | ✅ | O crânio do abade fica por fora e bem acima do capuz (topo a ~2,01 m na pose), com a campainha pendurada. |
-| Proporções | ✅ | Anatomia de ~7,5 cabeças e 1,72 m. A largura dos ombros vem da mozeta. |
-| Defeitos visíveis | ⚠️ | Não há peças fora da câmera nem assimetria acidental. Os pontos menores estão nas observações: pés, cordão do crânio pequeno e cajado no rig_teste. |
-| Limite 12+ | ✅ | Os crânios e ossos são limpos e cor de marfim, sem carne, sangue nem expressão de horror. As almas são chamas sem rosto. A runa usa só cruz e letras latinas. |
-| `modelo.md`: uso em Godot, Unity, Mixamo e web | ✅ | Os quatro estão lá, com retarget/BoneMap no Godot, Humanoid no Unity, upload do FBX com o rig existente no Mixamo e `GLTFLoader` + `AnimationMixer` + bloom na web. |
+| Necromante medieval reconhecível | ✅ | Capuz fundo, olhos acesos, crânio na curva de vértebras, coluna nas costas e livro com runa. Lê também em preto chapado. |
+| Sem cara de plástico, no nível da referência | ✅ | Na mesma luz, o pano tem trama, prega com sombra, debrum e pesponto. Osso, couro e ferro se separam. Exceção de perto: as botas dos kits. |
+| Costas | ⚠️ | Capuz redondo, coluna no eixo e painel solto funcionam. Falham o bordado do rodapé e a borda da saia acima da corda (itens 3 e 4). |
+| Capuz sem cauda, capa curta, sem almas, cajado refeito | ✅ | Os quatro conferidos em 6 ângulos. |
+| Um ataque, com volta ao parado | ✅ | Medido nos ossos. O caminho do cajado fica para a próxima conferência. |
+| Peças obrigatórias no modelo | ❌ | A `faixa_braco` não existe como faixa (item 1). |
+| Kits: só peças trocam | ✅ | A roupa vem sempre do `corpo.glb`. |
+| Kits: cada nível se distingue na câmera do jogo | ✅ | Fila dos 7 níveis a ~150 px, 33° de cima, de frente, de costas e de lado: castanho, ferro com velas, aço claro, ouro, verde-água e violeta. |
+| Kits: misturas | ✅ | 4 misturas vistas, entre elas Ombreiras do Abismo com Máscara de Couro e com a Encantada. Nada se cruza à vista. |
+| Kits: acabamento | ❌ | O arreio dos níveis 2 a 5 não chega à peça do peito (item 2). |
+| Roteiro ↔ design ↔ prompts | ✅ | Âncoras, cores, lados, 41 traços, 41 talhos, 11 vértebras e as armas dos 6 níveis batem. |
+| Documentos técnicos ↔ modelo | ❌ | Itens 8, 9 e 10. |
+| Licenças | ✅ | As 5 texturas baixadas (Poly Haven) estão no `licencas.md` como CC0. O resto é gerado por código, inclusive a madeira dos kits. |
+| Repositório público | ❌ | Itens 5 e 6. Nenhum e-mail nem nome de pessoa. |
 
-### Avaliação das dúvidas do Modelador (`modelo.md`)
-1. **Medidas do livro:** aceitar as medidas do modelo, 0,204 × 0,088 × 0,277 m e
-   rotação de +72° em Z. O livro continua grande e escuro, lê bem no preview e
-   encosta na coxa sem atravessar a saia. O sinal +Z para a capa olhar para a
-   frente e a esquerda está certo pela convenção (+X = esquerda).
-2. **Emissão dos olhos 16:** aceitar. Com 6 o olho sumia na sombra do capuz. Com
-   16 ele é o ponto mais aceso do rosto e não estoura no render, e isso cumpre a
-   regra do próprio design ("não diminua a emissão").
-3. **Nova pose:** aceitar. Com Head -34 o rosto ainda fica ~6° à frente no total
-   (22 + 18 − 34) e olha por baixo da aba. Com LeftArm [32,0,18] o braço que chama
-   aparece na silhueta de frente. Com o braço direito novo a haste fica vertical e
-   a mão fecha nela. Pela regra do Modelador ("não edite roteiro nem design"),
-   porém, a pose foi gravada no `design.json` por quem não é dono dele. O Designer
-   precisa assumir essas mudanças (correção 1).
+### Correções obrigatórias
+1. **[Modelador] Faixa de linho do braço direito.** Das duas voltas sobraram 4 triângulos soltos. O nó e as duas pontas
+   flutuam sobre o cotovelo, e uma lasca clara aparece atrás dele. O recorte `z_faixa` é mais estreito que as faces do braço, e a
+   casca sai vazia. → Construir as 2 voltas como anel próprio, apoiado na manga e na pele, com o nó encostado nelas. Conferir no
+   parado, de trás e pela direita dele: a divisa entre manga e necrose fica toda coberta. Arquivo: `modelo.py`.
+2. **[Modelador] Arreio dos kits 2, 3, 4 e 5.** As tiras da frente acabam no ar. Vão medido até a peça do peito: 17 a 20 mm no
+   nível 2, 8 mm no 3, 16 mm no 4 e 11 mm no 5. No nível 2, a ponta da tira fica a uns 40 mm do ferro do triângulo, que
+   parece colado no pano. Os níveis 1 e 6 estão certos. → Cada tira termina sob a peça ou numa argola presa a ela, com vão 0.
+   Arquivo: `kits/peito.py`; regerar `peito_t2` a `peito_t5`.
+3. **[Materiais] Bordado do rodapé das costas.** A linha de cima ondula e faz pontas, três das cinco lápides saem entortadas, e a
+   moldura passa por cima da primeira. O rodapé da frente está reto, mas a moldura corta a última lápide no canto. → Desenhar
+   o rodapé numa régua reta que ignore as dobras e deixar uma folga entre a moldura e as lápides das pontas. Continuam 7 × 3 e
+   5 × 4 traços. Arquivo: `materiais.py`.
+4. **[Modelador] Borda de cima da saia.** Acima da corda, dos lados e atrás, a saia encontra a túnica numa linha em serra, por volta
+   de z 1,05. Parece erro de malha. → Esconder o encontro sob a corda ou fechar com uma borda lisa.
+   Conferir de costas a 1,3 m. Arquivos: `simular_pano.py`, `modelo.py`.
+5. **[Modelador] Caminhos da máquina dentro dos arquivos.** Os dois `.fbx` têm 213 ocorrências cada um, no caminho das
+   texturas. `preview.png` e `silhueta.png` têm 1 cada, no metadado do Blender. → Exportar o FBX com caminho
+   relativo e gravar as imagens sem metadado. Uma busca por raiz de pasta temporária nos binários tem de dar 0.
+6. **[Designer] Menção a outro projeto do usuário.** `armadura-v3.md` linha 8, `design-v2.md` linhas 17, 22 e 342, e
+   `referencias.md` linha 147 citam pelo nome os personagens de referência. → Trocar por "a referência técnica".
+7. **[Modelador] `preview.png` sem os olhos.** No quadro do parado a borda do capuz cobre os dois: sobram 4 pixels verdes. O
+   `design.json` exige que apareçam. → Baixar a câmera do preview e deixá-la mais de frente. O modelo não
+   muda: a 20° e na altura do corpo os dois olhos aparecem.
+8. **[Modelador] `modelo.md` desatualizado.**
+   - Inspeção: cajado e acessórios são 14 309 e 12 275, e não 14 473 e 9 494. As parcelas de hoje não somam o total.
+   - Tabela "Malhas": corpo, roupa, cajado e acessórios com números antigos, e falta a malha `armadura`.
+   - "Conferência" e "Pendências" dizem que a perna sai da saia no andar e no correr. O `animacao.md` diz que não sai, e a medida
+     desta rodada confirma o `animacao.md`.
+9. **[Props] Boca do crânio no nível 6.** `kits.md`, `kits.json` e `cajado.md` prometem a forma-chave `fala` na arma. O
+   `arma_t6.glb` não tem nenhuma forma-chave: a boca está aberta e parada. → Exportar a forma-chave. Se o Diretor preferir não ter o
+   movimento, o Designer tira a promessa dos três arquivos.
+10. **[Designer] Especificações que contradizem o que existe.**
+    - `cajado.md`, seção 6: os recados ao Roteirista (tiras e arame, cauda, almas) já foram resolvidos. Remover.
+    - `cajado.md`, 3.9: diz 6 764 triângulos, com corte acima de 7 000. O cajado tem 14 309. Remeter ao `props.md`, "O que mudou".
+    - `armadura-v3.md`: pede o cinto "sem pesponto claro" e teto de 9 000 triângulos. O cinto tem pesponto claro, como diz o
+      `materiais.md`, e a malha tem 11 949.
+    - `kits.md`, seção 7, deixa em aberto o limite com kit. A conta é 66 360 do corpo mais 35 a 40 mil do kit. Registrar no
+      `design.json` um limite para o personagem com kit (110 000 cobre todos).
 
-### Correções
-1. **[Designer]** O design não descreve mais o modelo entregue em três pontos, e o
-   `pose_notas` se contradiz: a primeira metade traz os valores antigos e o fim
-   traz "AJUSTES DO MODELADOR" com os novos. → Ratifique as três decisões no
-   `design.json` e no `design.md`. Não é preciso regerar o modelo, porque o
-   `modelo.py` já lê a pose do `design.json` e usa a emissão 16.
-   - **Pose:** reescreva `pose_notas` de uma vez só com os valores atuais (Head
-     -34, LeftArm [32,0,18], RightArm [-10,50,75], RightForeArm [100,0,0],
-     RightHand [0,28,0]). Não pode sobrar nenhuma menção a Head -16/-20,
-     LeftArm [60,0,-22], "abaixado 58°" ou "cotovelo 70°". No `design.md`,
-     atualize a solução da âncora 7 e acrescente uma linha ao histórico.
-   - **Emissão dos olhos:** `materiais.olhos.emissao` = 16.0 no `design.json`. No
-     `design.md`, troque "(emissivo, 6,0)" e "`olhos` = 6,0" por 16.
-   - **Livro:** dimensões de 20 × 28 × 9 cm (largura × altura × espessura) e capa
-     girada +72° em Z, na peça `livro_capa` do `design.json` e nas duas menções a
-     "28 × 38 × 12 cm" do `design.md` (tabela de peças e âncora 5).
-   - Arquivos: `design.json`, `design.md`.
+Os itens 1, 3, 4, 5 e 7 cabem na mesma regeração que vai receber as animações corrigidas.
 
-### Observações menores (não bloqueiam)
-- **[Modelador] Pés:** os `pes_panos` seguem a forma dos dedos e, no preview e no
-  rig_teste, leem como pés descalços cinzentos. As faixas em espiral de 2,5 mm
-  quase não aparecem. Isso contraria o "bare feet" do negative prompt e o espírito
-  da âncora 6. Sugestão: alisar a casca sobre os dedos (sem relevo das unhas e
-  dos vãos) ou engrossar as faixas para 5 mm ou mais.
-- **[Modelador] Cordão do crânio pequeno:** sai do cinto quase na horizontal,
-  como uma vareta rígida, e o crânio fica a ~6 cm da saia, à direita. Sugestão:
-  fazer o cordão cair na vertical, com o crânio encostado na lateral do quadril e
-  ainda fora do caminho da coxa.
-- **[Modelador] `modelo.md`:** diz que o render entregue é o #7, mas o atual é o
-  #8, regerado pelo Diretor depois da correção das cores. Atualize a referência.
-- **[Modelador] rig_teste:** na pose exagerada, a haste do cajado passa por trás
-  do capuz e a ponta encosta na manga esquerda. A causa é o comprimento do cajado
-  (~1,9 m) preso à mão direita, não um erro de pesos. Vale registrar no
-  `modelo.md` que animações com o braço direito acima da cabeça vão pedir ajuste
-  do punho.
-- **[Designer] Tinteiro:** é `obrigatoria`, mas fica atrás do quadril direito e
-  não aparece no preview. Se ele importa para a leitura, ponha-o mais à lateral;
-  se não importa, marque `obrigatoria: false`. O `cinto_corda` está como
-  `prender` em Hips no design, mas o modelo usa `vestir` com os pesos da saia.
-  Vale alinhar a técnica no `design.json`.
-- **[Roteirista]** "Um irmão sem nome, o primeiro que a peste levou" não fecha com
-  "anotou cada nome no necrológio". Sugestão: "um crânio sem nome, de uma cova
-  comum que a peste deixou sem marca". Remova também a nota redundante ao
-  Diretor sobre torná-lo anônimo.
-- **[Diretor] `pedido.md`:** o briefing ainda diz "Estilo visual alvo: 3D
-  estilizado low-poly", embora o log registre a troca para humano realista e
-  riggado. Atualize o briefing.
-- **Pose:** com Head -34 o "queixo baixo" do roteiro ficou mais neutro, e a
-  ameaça vem da aba e do olho aceso. Isso é questão de gosto e funciona no
-  preview.
+### Correções opcionais
+- **[Modelador] Botas dos kits:** de perto parecem papel amassado, com a divisa entre metal e sola em serra; cinta, lâminas e
+  ogiva não se reconhecem. Aparece só a ponta de um pé. Alisar a sola e separar os materiais resolve.
+- **[Modelador] Nuca do nível 6:** as seis costelas saem de um ponto só e abrem em estrela. De costas parecem uma aranha
+  pousada no capuz, e não costelas que o abraçam. Sugestão: raízes ao longo do aro e pontas voltadas para a frente.
+- **[Modelador] Nuca do nível 3:** as penas caem quase paralelas; o `kits.md` pede leque.
+- **[Materiais] Costura do capuz:** acaba de repente no alto, antes da borda, e no preview lê como mancha. Levar até o debrum.
+- **[Materiais] Capa do livro:** marrom-acinzentada média; o roteiro pede quase preta. No preview ela é mais clara que o escapulário.
+- **[Animador] `run-loop` com o nível 6:** o cajado passa a 23 mm da ombreira; a regra do `kits.json` é 30.
+- **[Props] Contas do terço:** facetadas de perto.
+- **[Materiais] `licencas.md`:** acrescentar a base humana do MakeHuman (CC0), que hoje só está no `README.md`.
+
+### Limites conhecidos, aceitos
+- No `rig_teste.png` a coxa a 75° fura a saia e o escapulário. Está registrado, e nenhuma ação conferida chega lá.
+- Na câmera do jogo, 33° de cima, os olhos dele somem sob o capuz em todos os níveis. A leitura fica com o cajado e as costas.
+
+## Histórico
+- **Rodada 1** (21/12): interrompida pela troca do estilo de primitivas para humano realista. Sem revisão gravada.
+- **Rodada 2** (21/12): rejeitada pelo usuário antes da revisão, porque não parecia um necromante.
+- **Rodada 3** (21/12): modelo aprovado; correção de documentação (pose, emissão dos olhos e medidas do livro no design). Resolvida.
+  As observações menores também: pés em panos, crânio do cinto a prumo, tinteiro à vista, crânio do peregrino e briefing.
+- Entre as rodadas 3 e 4 mudaram pano, capuz, capa, cajado, armadura, pinturas e animações, e entraram os 6 kits.
