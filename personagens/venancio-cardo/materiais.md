@@ -28,14 +28,16 @@ no atlas. O inspetor confere só o teto, **não a cor final**. A cor final é a 
 | `ferro__negro` | moldura, rebite, fivela, argola, grade | #8A8C90 × ~0,25, quina × 0,6–0,9; metal 1; rug. 0,38 | 1024 + ORM + normal | 0,5 |
 | `osso__correia` | cinto, correias, braçadeira | couro #4A352A × ~0,6, borda × 1,35, pesponto #8C7B5E, furos | 1024 + ORM + normal | 0,5 |
 | `couro` | cordão da braçadeira | #4A352A | 256 | 0,5 |
-| `ferro` | sino, corrente, ferragem do livro e do cajado | pátina escura metálica, quina clara | 1024 + ORM + normal | 0,4 |
-| `cinza_mortalha__madeira` | haste | freixo queimado, veio, sulco | 1024 + ORM + normal | 0,6 |
+| `ferro` | sino, corrente, ferragem do livro e do cajado | no cajado e no sino, ferro batido #4B4B50, óxido #5C361F só nas frestas, fio #8A8C90; no resto, pátina escura e quina clara | 1024 + ORM + normal | 0,35 |
+| `cinza_mortalha__madeira` | haste, raízes e tutano do cajado | freixo queimado: fundo #0B0908, meio #2E251D, aresta #665944 | 1024 + ORM + normal | 0,7 |
+| `cinza_mortalha__linho` | tira de mortalha na haste | #5A5347 encardido em #2F271E | 512 + normal | 0,3 |
 | `cinza_mortalha__couro` | livro, amarras | #211A15, quina #5A4D3F | 1024 + ORM + normal | 0,7 |
-| `osso`, `osso__velho` | crânios, coluna, franja, rosário | cavidade e fendas em #5A4E3A | 1024 / 512 | 0,5–0,7 |
+| `osso` | crânio do abade e anel do Tomé, coluna das costas, franja, rosário | cavidade e fendas em #5A4E3A; no cajado, #241A10, e a luz das órbitas na emissão | 1024 + ORM + normal 512 + emissão | 0,5–0,7 |
+| `osso__velho` | coluna do cajado e crânio do cinto | madeira que vira osso | 1024 + ORM + normal | 0,6 |
 | `cinza_mortalha__corda` | corda | cinza, fundo escuro entre as pernas | 512 | 2,2 |
 | `pele`, `necrose`, `cinza_mortalha__pelo` | corpo | rosto × 0,27 na sombra do capuz | 1024 / 512 | 0,5–0,9 |
 | `olhos` | olhos | íris e anel acesos, branco escuro (emissão 2,0) | 256 | 0,4 |
-| `espectral` | veias, órbitas, runa, tinteiro | #3DFFC4 na emissão (1,0), difusa quase zero | 256 | — |
+| `espectral` | veias, órbitas, runa, tinteiro | #3DFFC4 na emissão (1,0), difusa quase zero; órbitas e anel do cajado em brasa (núcleo #EDFFF8, beira #0A5F49) | 512 | — |
 | `espectral__alma` | almas | núcleo claro → verde → ponta transparente (emissão 1,25) | 256 PNG com alfa | — |
 
 Ladrilho, como antes: `cinza_mortalha` (linho dos pés e da faixa do braço), chifre, pena,
@@ -55,9 +57,27 @@ e o verde vira ciano ou branco, então o `materiais.py` baixa. Em engine com blo
 - **Capuz e mozeta:** debrum preto com pesponto claro, costura do meio rebatida.
 - **Prega:** × (1 − 0,34·(1 − `pano_prega`)), crista × 1,10. Sem o atributo, usa o relevo medido na malha.
 
+## O cajado (Báculo da Espinha)
+A pintura sai das **mesmas fórmulas da forma** (`cajado.py`): cada vértice guarda a posição de desenho.
+- **Madeira:** o veio segue a fase torcida dos sulcos e desvia dos nós; o mapa de raios denso da haste vira
+  sombra, aresta e normal. Polida até ~6 cm da pega.
+- **41 talhos:** só na textura (`cajado.talhos_tabela`): fundo preto abaixo do meio, face de cima clara,
+  comprimento, altura e ângulo variando; o 10º de cada dezena é mais comprido.
+- **Madeira → osso:** `OSSO_DA_VERTEBRA` (0,10 / 0,34 / 0,58 / 0,80 / 0,95 / 1...) diz quanto cada vértebra já é osso. O
+  preto entra em línguas ao longo do corpo, primeiro pelas cavidades; a crista e a ponta clareiam antes.
+- **Cada vértebra** sorteia o seu amarelo e a sua sujeira. Trinca grande só em `RACHADAS` (4, 6 e 9).
+- **Luz derramada:** cada lente clareia, na emissão do `osso`, só o que está virado para ela, até ~2 cm.
+- **Ferro:** `_ferro_forjado` cobre ponteira, virola, gancho, cravos e sino. Livro e corrente seguem como antes.
+
+**Outro tom:** cada cor é uma entrada em `COR`. Quem troca a madeira troca também `madeira_mao` e
+`madeira_talho`; para outra luz, `brasa_nucleo`, `brasa` e `brasa_beira` (o verde das veias acompanha `brasa`).
+Os níveis 1 a 6 do `kits/kits.py` têm materiais próprios (`comum.py`) e não passam por estes pintores; o nível 0
+(`--atual`) leva o cajado com esta pintura. Peça sem os atributos (`caj_v` = 0): madeira com veio no eixo
+comprido, osso comum. Vértebra que não nasce de madeira: `cajado.vertebra(..., ordem=6)` ou mais.
+
 ## Atributos usados (nenhum número de vértice, nenhuma coordenada fixa)
 `peca`, `pano_folha`, `pano_borda`, `pano_barra`, `pano_st`, `pano_m`, `pano_perim`, `pano_prega`;
-na armadura, `quina`, `cavidade`, `ao`, `carta_a`, `carta_b`. Aceita ainda `placa_borda` e
+no cajado, `caj_p`, `caj_c`, `caj_l`, `caj_v` (ver o topo do `cajado.py`), `quina`, `cavidade`; na armadura, `quina`, `cavidade`, `ao`, `carta_a`, `carta_b`. Aceita ainda `placa_borda` e
 `placa_s` (m). Faltando um deles, só o detalhe que depende dele some.
 
 O UV: a 1ª camada é o atlas; a 2ª (`UV_metros`) tem 1 unidade = 1 m, para detail map no motor.

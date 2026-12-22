@@ -6,7 +6,7 @@ Coordenadas de desenho: mm, z = altura a partir da ponteira (chão), eixo (0, 0)
 (z local = z - 1156).
 
 Partes (cada uma devolve objetos prontos, com UV em metros e normal da malha densa):
-  haste()       madeira torta com veio torcido, nós, 4 anéis e 41 talhos
+  haste()       madeira torta com veio torcido, nós e 4 anéis (os 41 talhos: talhos_tabela(), pintados)
   pega()        couro enrolado com sobreposição (Ø 37) e os 2 cordões
   linho()       pano do abade, 5 voltas e 2 pontas
   ponteira()    sapata de pá
@@ -15,6 +15,13 @@ Partes (cada uma devolve objetos prontos, com UV em metros e normal da malha den
   raiz()        madeira que nasce da virola: pescoço, dedos sobre as vértebras, garras no crânio
   cranio_atado() crânio do abade, boca fechada, tira de couro e órbitas acesas
 O campo é esculpido em numpy (estudio/volume.py), vira malha densa e é reduzido.
+
+Atributos de vértice para a pintura (materiais.py), gravados por cada parte e guardados pelo join:
+  caj_p  posição de desenho (m, z a partir da ponteira, antes de qualquer pose ou esticada)
+  caj_c  posição na própria peça (vértebra, anel, crânio em escala 1, lente; na raiz e no tutano, o
+         afastamento até a linha do centro)
+  caj_l  (m ao longo, 0 a 1 até a ponta) na raiz e no tutano; na haste, (quantos talhos, 0)
+  caj_v  que peça é: ver CODIGO (vértebras: 1 a 10, da haste para a ponta)
 """
 import math
 
@@ -47,6 +54,9 @@ MIOLO = (20.0, 1985.0)                         # "para fora" sai daqui
 VERTEBRAS = ((66, 54, 42, 16, 78), (70, 58, 45, 36, 94), (68, 57, 44, 44, 92), (66, 54, 43, 40, 92),
              (63, 51, 41, 43, 84), (60, 47, 38, 34, 78), (56, 43, 35, 29, 68), (52, 39, 32, 24, 62),
              (47, 34, 29, 17, 54), (42, 30, 26, 10, 46))
+CODIGO = dict(anel=11, cranio=20, olho=30, luz_anel=31, raiz=40, haste=41, toco=42, tutano=43, pega=50, tira=51,
+              linho=60, ponta=61, ponteira=70, virola=71, gancho=72, cravo=73)
+OLHO = (0.0262, -0.0500, -0.0090)              # centro da lente da órbita (m, crânio em escala 1; x espelha)
 CRANIO = dict(centro=(30, -26, 1964), escala=0.92, queixo=12, tombo=8)
 
 
@@ -69,6 +79,31 @@ def _uz(u, z, v=0.0):
 # ==========================================================================
 # Ferramentas
 # ==========================================================================
+
+def _coords(ob):
+    a = np.empty(len(ob.data.vertices) * 3, np.float32)
+    ob.data.vertices.foreach_get("co", a)
+    return a.reshape(-1, 3)
+
+
+def _marca(ob, que, c=None, l=None, p=None):
+    """Grava os atributos da pintura. `c` = coordenada da peça, `l` = (ao longo, 0 a 1), `p` = já no lugar."""
+    n = len(ob.data.vertices)
+    p = (_coords(ob) if p is None else p) + np.array([0, 0, PEGA_Z / 1000], np.float32)
+    for nome, tipo, campo, v in (("caj_p", "FLOAT_VECTOR", "vector", p), ("caj_c", "FLOAT_VECTOR", "vector", c),
+                                 ("caj_l", "FLOAT2", "vector", l), ("caj_v", "FLOAT", "value", np.full(n, CODIGO.get(que, que)))):
+        if v is None:
+            continue
+        at = ob.data.attributes.get(nome) or ob.data.attributes.new(nome, tipo, "POINT")
+        at.data.foreach_set(campo, np.ascontiguousarray(v, np.float32).ravel())
+    return ob
+
+
+def _ao_da_linha(P, pts, s, t):
+    """Para pontos P (m): afastamento até a linha `pts` mais perto e (m ao longo, 0 a 1) nela."""
+    d, k = cKDTree(pts).query(P)
+    return P - pts[k], np.stack([s[k], t[k]], -1), d
+
 
 def _capsula(P, a, b, ra, rb=None, esc=(1, 1, 1)):
     """Cápsula de raio variável em grade P = (X, Y, Z); `esc` achata o espaço (lâmina)."""
@@ -209,7 +244,7 @@ def raio_haste(zs, na=72, tronco=None, topo=1800.0, seco=1.0, semente=3):
 
 
 def haste(m, z0=62.0, topo=1800.0, talhos=41, seco=1.0, tronco=None, passo=31.0):
-    """Madeira da ponteira à virola (o trecho sob a pega fica vazio). [madeira, toco, talhos]
+    """Madeira da ponteira à virola (o trecho sob a pega fica vazio). [madeira, toco]
     As colunas da malha SEGUEM o veio torcido (fundo, 2 ombros e lombo de cada sulco): a quina corre
     a haste inteira com poucos triângulos. Anéis só onde a forma muda (nós, anéis cavados, pontas)."""
     PR = _pr()
@@ -273,8 +308,8 @@ def haste(m, z0=62.0, topo=1800.0, talhos=41, seco=1.0, tronco=None, passo=31.0)
     f = np.maximum(f, 12 - t)
     f = np.maximum(f, -(np.abs(rad - 6.5) - 0.9 + 50 * (t < 43)))     # anel de crescimento na face cortada
     obs.append(_pronto("toco", V.malhar(f, C, alisa=0.5), 110, PR.mat(m, "cinza_mortalha__madeira"), 40))
-    if talhos:
-        obs.append(_talhos(m, tr, ob, talhos))
+    _marca(ob, "haste", l=np.tile([float(talhos), 0.0], (len(ob.data.vertices), 1)))      # os cortes são pintados
+    _marca(obs[1], "toco")
     return obs
 
 
@@ -296,23 +331,19 @@ def _arvore(ob):
     return BVHTree.FromObject(ob, bpy.context.evaluated_depsgraph_get())
 
 
-def _talhos(m, tr, ob, n):
-    """Um corte em lente por irmão, na face da frente: 4 grupos de 10 e um sozinho em z 560."""
-    PR = _pr()
-    arv = _arvore(ob)
-    z_t = [1040 - g * 110 - 9.0 * k for g in range(4) for k in range(10)][:n - 1] + [560.0]
-    Vs, F, uv = [], [], []
+def talhos_tabela(n=41):
+    """Os cortes a faca da face da frente, um por irmão: 4 grupos de 10 e um sozinho em z 560. Linhas de
+    (z, x do meio, meio comprimento, meia altura, inclinação, fundo), em mm na superfície da haste; x = 0
+    é a frente. O 10º de cada grupo é mais comprido, como quem fecha a dezena. Vão na textura."""
     rg = np.random.default_rng(41)
-    for z in z_t:
-        c = -math.pi / 2 + rg.normal(0, 0.05)
-        meia, alt, inc = 0.50 + rg.normal(0, 0.05), 2.1 + rg.normal(0, 0.25), rg.normal(0.8, 0.7)
-        b = len(Vs)
-        for k, (a, h) in enumerate(((-1, 0), (-0.5, 0.9), (-0.5, -0.9), (0, 1), (0, -1), (0.5, 0.8), (0.5, -0.8), (1, 0))):
-            an, zz = c + a * meia, z + h * alt + a * inc
-            Vs.append(_sobre(arv, tr, zz, an, 0.50 if h else 0.10, perto=((2, 0), (-2, 0), (0, 0.12), (0, -0.12))))
-            uv.append((a * 0.011, h * 0.002 + (z - 560) / 1000 * 1.4))
-        F += [(b, b + 2, b + 1), (b + 1, b + 2, b + 4, b + 3), (b + 3, b + 4, b + 6, b + 5), (b + 5, b + 6, b + 7)]
-    return PR.malha("talhos", Vs, F, m["tinta_preta"], [[uv[i] for i in f] for f in F])
+    z_t = [1040 - g * 110 - 9.0 * k for g in range(4) for k in range(10)][:n - 1] + [560.0]
+    out = []
+    for i, z in enumerate(z_t):
+        fecha = i % 10 == 9 or i == len(z_t) - 1
+        meia = 14.5 if fecha else 9.5 + rg.normal(0, 1.7)
+        out.append((z + rg.normal(0, 0.7), rg.normal(0, 1.4), meia, float(np.clip(rg.normal(2.5, 0.55), 1.7, 3.5)) * (1.25 if fecha else 1),
+                    float(np.clip(rg.normal(0.10, 0.13), -0.2, 0.42)), float(np.clip(rg.normal(1.6, 0.4), 0.9, 2.4))))
+    return np.array(out, np.float32)
 
 
 def pega(m, z0=1062.0, z1=1250.0, r_pega=18.5):
@@ -347,20 +378,24 @@ def pega(m, z0=1062.0, z1=1250.0, r_pega=18.5):
         pts = [Vector(_m((19.0 * math.cos(a), 19.0 * math.sin(a), z + 0.8 * math.sin(a + z)))) for a in
                [2 * math.pi * k / 14 for k in range(14)]]
         obs.append(PR.acabar(PR.varrer("cordao", pts, PR.circulo(5, 0.3, 0.6, 1.0), couro, escala=0.0042, fechado=True, tampas=False), 80, wn=False))
-    return obs
+    return [_marca(o, "pega") for o in obs]
 
 
-def linho(m, madeira=None, z0=1498.0, z1=1584.0, pontas=((1362.0, -2.00, 0.75), (1418.0, -1.35, 0.55)), tronco=None):
+# voltas do linho, da de baixo para a de cima: altura (0 a 1), meia largura (mm), fase e quanto sobe (mm)
+VOLTAS_LINHO = ((0.52, 17, 0.9, 7), (0.18, 14, 2.6, -8), (0.80, 14, 4.0, -6), (0.40, 13, 5.4, 10), (0.62, 12, 1.7, -10))
+Z_LINHO = (1498.0, 1584.0)
+
+
+def linho(m, madeira=None, z0=Z_LINHO[0], z1=Z_LINHO[1], pontas=((1362.0, -2.00, 0.75), (1418.0, -1.35, 0.55)), tronco=None):
     """Pano do abade: voltas montadas umas nas outras, com vinco, e 2 pontas gastas coladas na haste."""
     PR = _pr()
-    pano = m["cinza_mortalha"]
+    pano = PR.mat(m, "cinza_mortalha__linho")
     tr = tronco or Tronco()
     zs, na = np.arange(z0, z1 + 0.1, 1.5), 72
     A = np.arange(na) * 2 * math.pi / na
     Z, A = np.meshgrid(zs, A, indexing="ij")
     R = np.full(Z.shape, 20.6)
-    ordem = ((0.52, 17, 0.9, 7), (0.18, 14, 2.6, -8), (0.80, 14, 4.0, -6), (0.40, 13, 5.4, 10), (0.62, 12, 1.7, -10))
-    for t, meia, fase, inc in ordem:
+    for t, meia, fase, inc in VOLTAS_LINHO:
         c = z0 + t * (z1 - z0) + inc * np.sin(A + fase)
         d = np.abs(Z - c) - meia
         dentro = 1 - V.liso(-1.2, 0.6, d)
@@ -368,7 +403,7 @@ def linho(m, madeira=None, z0=1498.0, z1=1584.0, pontas=((1362.0, -2.00, 0.75), 
         beira = 0.7 * np.exp(-((d + 2.0) / 1.3) ** 2)
         R = R * (1 - dentro) + (np.maximum(R, 20.8) * 0.55 + 20.9 * 0.45 + 1.7 + vinco + beira) * dentro
     R -= 1.6 * (1 - V.liso(0, 5, np.minimum(Z - z0, z1 - Z)))
-    obs = [_casca("linho", tr, zs, R, 520, pano, angulo_vivo=34)]
+    obs = [_marca(_casca("linho", tr, zs, R, 520, pano, angulo_vivo=34), "linho")]
     arv = _arvore(madeira) if madeira else None
     for k, (zf, a0, torce) in enumerate(pontas):
         n, vs, fs, uvs = 11, [], [], []
@@ -389,6 +424,7 @@ def linho(m, madeira=None, z0=1498.0, z1=1584.0, pontas=((1362.0, -2.00, 0.75), 
                 fs.append(f)
                 uvs.append([((q % 4) * 0.007, -(q // 4) * abs(zf - z0) / n / 1000 + 0.3 * k) for q in f])
         ob = PR.malha("ponta", vs, fs, pano, uvs)
+        _marca(ob, "ponta", l=[(2 * (i % 4) / 3 - 1, (i // 4) / n) for i in range(len(vs))])     # (-1 a 1 na largura, 0 a 1 até a ponta)
         md = ob.modifiers.new("s", "SOLIDIFY")
         md.thickness, md.offset = 0.0018, 1.0
         PR._aplicar_mods(ob)
@@ -438,6 +474,7 @@ def ponteira(m, tris=420, tronco=None):
     for s in (1, -1):
         c = (float(tr.cx(98)) + s * 23.4, float(tr.cy(98)), 98)
         obs.append(_cravo(m, V.rebite(_m(c), (s, 0, 0), 5.6, 3.4, 6)))
+    _marca(obs[0], "ponteira")
     return obs
 
 
@@ -445,7 +482,7 @@ def _cravo(m, vf):
     PR = _pr()
     ob = V.objeto("cravo", [vf], m["ferro"])
     PR.uv_smart(ob, 80)
-    return PR.acabar(ob, 45, wn=False)
+    return _marca(PR.acabar(ob, 45, wn=False), "cravo")
 
 
 def virola(m, z0=1795.0, z1=1835.0, r=26.0, tris=330):
@@ -465,7 +502,7 @@ def virola(m, z0=1795.0, z1=1835.0, r=26.0, tris=330):
         c = ((r + 0.2) * math.cos(a), (r + 0.2) * math.sin(a), (z0 + z1) / 2 + (1.5, -2, 0.5, 2)[k])
         cravos.append(V.rebite(_m(c), (math.cos(a), math.sin(a), 0.0), 5.4, 3.6, 6))
     ob = _pronto("virola", V.malhar(f, C, alisa=0.45), tris, m["ferro"], 34)
-    return [ob] + [_cravo(m, c) for c in cravos]
+    return [_marca(ob, "virola")] + [_cravo(m, c) for c in cravos]
 
 
 def gancho(m, pts=((0, -18, 1804), (0, -30, 1813), (0, -44, 1817), (0, -58, 1813), (0, -72, 1808.5), (0, -83, 1813), (0, -87, 1823), (0, -81, 1830)),
@@ -497,7 +534,7 @@ def gancho(m, pts=((0, -18, 1804), (0, -30, 1813), (0, -44, 1817), (0, -58, 1813
     d = Vector((0, -1, 0.25)).normalized()
     PR.transformar(base, Matrix.Translation(_m((0, -25.0, 1807))) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4())
     obs.append(PR.acabar(base, 40, wn=False))
-    return obs
+    return [_marca(o, "gancho") for o in obs]
 
 
 # ==========================================================================
@@ -560,8 +597,9 @@ def campo_vertebra(C, L, W, D, E, T, semente=0, quebra=None):
     return d + 0.30 * V.ruido(d.shape, 9.0 / C.vox, semente)
 
 
-def vertebra(m, L, W, D, E, T, semente=0, quebra=None, tris=240, mt=None, osso="osso"):
-    """Vértebra solta (origem no meio, Y = eixo, +Z = espinho), em metros; `mt` leva ao lugar."""
+def vertebra(m, L, W, D, E, T, semente=0, quebra=None, tris=240, mt=None, osso="osso__velho", ordem=None):
+    """Vértebra solta (origem no meio, Y = eixo, +Z = espinho), em metros; `mt` leva ao lugar. `ordem` (1 = a
+    que sai da madeira) diz ao pintor quanto dela ainda é madeira."""
     PR = _pr()
     C = V.Caixa((-T / 2 - 9, -L / 2 - E * 0.75 - 9, -D / 2 - 9), (T / 2 + 9, L / 2 + 11, D / 2 + E + 7), 1.15 if W > 34 else 0.95)
     dz = V.malhar(campo_vertebra(C, L, W, D, E, T, semente, quebra), C, alisa=0.6)
@@ -576,7 +614,10 @@ def vertebra(m, L, W, D, E, T, semente=0, quebra=None, tris=240, mt=None, osso="
         i = int(np.linalg.norm(co - alvo, axis=1).argmin())
         ob.data.vertices[i].co = alvo + np.array(d) * 0.0012
     PR.uv_smart(ob, 66)
-    return PR.transformar(ob, mt) if mt is not None else ob
+    c = _coords(ob)
+    if mt is not None:
+        PR.transformar(ob, mt)
+    return _marca(ob, semente + 1 if ordem is None else ordem, c=c)
 
 
 def _curva_uz():
@@ -599,9 +640,9 @@ def lugar_na_curva(u, z):
     return _pr().matriz_eixos(T3.cross(O3), T3, O3, _m(_uz(u, z)))
 
 
-def curva_espinha(m, vertebras=VERTEBRAS, quebras={3: "e", 5: ("t", -1), 7: ("t", 1)}, tris=(430, 260), velhas=(0, 1, 2, 4)):
+def curva_espinha(m, vertebras=VERTEBRAS, quebras={3: "e", 5: ("t", -1), 7: ("t", 1)}, tris=(430, 260)):
     """As 10 vértebras, o anel do Tomé com a luz e o tutano escuro. [ossos..., tutano, luz]
-    `velhas`: as de osso mais escuro (a cor passa da madeira para o crânio)."""
+    A coluna inteira usa `osso__velho`: o pintor passa da madeira para o osso pelo número da vértebra."""
     PR = _pr()
     obs = []
     n = len(vertebras)
@@ -618,7 +659,7 @@ def curva_espinha(m, vertebras=VERTEBRAS, quebras={3: "e", 5: ("t", -1), 7: ("t"
         u, z = c[int(np.searchsorted(s, centros[i]))]
         mt = lugar_na_curva(u, z) @ Matrix.Rotation(math.radians(rg.normal(0, 5)), 4, "Y")
         alvo = int(tris[0] + (tris[1] - tris[0]) * i / (n - 1))
-        obs.append(vertebra(m, L - folga, W, D, E, T, i, quebras.get(i), alvo, mt, "osso__velho" if i in velhas else "osso"))
+        obs.append(vertebra(m, L - folga, W, D, E, T, i, quebras.get(i), alvo, mt))
     # vértebra 11: anel com dois cornichos, face virada para v
     C = V.Caixa((-13, -28, -26), (13, 24, 28), 0.9)
     rad = np.hypot(C.Y, C.Z)
@@ -629,7 +670,8 @@ def curva_espinha(m, vertebras=VERTEBRAS, quebras={3: "e", 5: ("t", -1), 7: ("t"
     mt = lugar_na_curva(*c[-1])
     ob = V.reduzir("tome", V.malhar(f, C, alisa=0.5), 200, m["osso"], angulo_vivo=44)
     PR.uv_smart(ob, 66)
-    obs.append(PR.transformar(ob, mt))
+    q = _coords(ob)
+    obs.append(_marca(PR.transformar(ob, mt), "anel", c=q))
     # tutano: dentro dos corpos, um pouco menor que a cintura; escurece os vãos
     c = c[(c[:, 1] > 1806) | (c[:, 0] > 0)]
     idx = np.linspace(0, len(c) - 22, 15).astype(int)
@@ -637,9 +679,14 @@ def curva_espinha(m, vertebras=VERTEBRAS, quebras={3: "e", 5: ("t", -1), 7: ("t"
     for i in idx:
         M = lugar_na_curva(*c[i])
         pts.append(M @ Vector((0, 0, -0.0045)))
-    obs.append(PR.acabar(PR.tubo("tutano", pts, [0.0125 - 0.0060 * i / 14 for i in range(15)], m["tinta_preta"], lados=6), 80, wn=False))
+    tut = PR.acabar(PR.tubo("tutano", pts, [0.0125 - 0.0060 * i / 14 for i in range(15)], PR.mat(m, "cinza_mortalha__madeira"), lados=6), 80, wn=False)
+    pts = np.array(pts)
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+    q, l, _ = _ao_da_linha(_coords(tut), pts, s, s / s[-1])
+    obs.append(_marca(tut, "tutano", c=q, l=l))
     luz = PR.acabar(PR.esfera("luz_tome", (0, 0, 0), (0.0028, 0.0094, 0.0094), m["espectral"], 8, 4), 80, wn=False)
-    obs.append(PR.transformar(luz, mt))
+    q = _coords(luz)[:, [1, 2, 0]] / 0.0094                 # (no disco, no disco, fundo), 1 = beira
+    obs.append(_marca(PR.transformar(luz, mt), "luz_anel", c=q))
     return obs
 
 
@@ -687,14 +734,22 @@ def cranio_atado(m, centro, escala=0.92, queixo=12, tombo=8, tris=1900, atado=Tr
     PR = _pr()
     M = matriz_cranio(centro, escala, queixo, tombo)
     s = escala
-    cr = PR.cranio("cranio_abade", m["osso"], s, True, alvo_tris=tris, vazio=m["tinta_preta"], fecha=0.0075 if atado else 0.0,
+    cr = PR.cranio("cranio_abade", PR.mat(m, "osso"), s, True, alvo_tris=tris, vazio=m["tinta_preta"], fecha=0.0075 if atado else 0.0,
                    relevo=relevo_cranio, passo=0.0017 * s)
-    PR.transformar(cr, M)
+    # o fundo das órbitas e do nariz fica no MESMO osso (a sombra e a luz são pintadas, sem recorte preto)
+    for pl in cr.data.polygons:
+        pl.material_index = 0
+    while len(cr.data.materials) > 1:
+        cr.data.materials.pop(index=len(cr.data.materials) - 1)
+    q = _coords(cr) / s
+    _marca(PR.transformar(cr, M), "cranio", c=q)
     arv = BVHTree.FromObject(cr, bpy.context.evaluated_depsgraph_get())
     obs = [cr]
     for k in (1, -1):
-        o = PR.esfera("orb", (k * 0.0262 * s, -0.0500 * s, -0.0090 * s), (0.0104, 0.0042, 0.0090), m["espectral"], 8, 5)
-        obs.append(PR.acabar(PR.transformar(o, M), 80, wn=False))
+        c, r = np.array((k * OLHO[0], OLHO[1], OLHO[2])) * s, (0.0104, 0.0042, 0.0090)
+        o = PR.esfera("orb", c, r, m["espectral"], 8, 5)
+        q = ((_coords(o) - c) / np.array(r))[:, [0, 2, 1]]
+        obs.append(_marca(PR.acabar(PR.transformar(o, M), 80, wn=False), "olho", c=q))
     if atado:
         couro = PR.mat(m, "cinza_mortalha__couro")
         meio = [(0.0, -0.052, -0.120), (0.022, -0.050, -0.116), (0.044, -0.030, -0.092), (0.064, -0.016, -0.052),
@@ -723,6 +778,8 @@ def cranio_atado(m, centro, escala=0.92, queixo=12, tombo=8, tris=1900, atado=Tr
             q = [topo + n0 * 0.003, topo + d * 0.010 + n0 * 0.008, topo + d * L * 0.7 + n0 * 0.003, topo + d * L - n0 * 0.006]
             q = [x if arv.find_nearest(x)[3] > 0.002 else x + n0 * 0.004 for x in q]
             obs.append(_fita(PR, "no", q, [n0] * 4, 0.011, 0.0026, couro))
+        for o in obs[3:]:
+            _marca(o, "tira")
     return obs, arv, M
 
 
@@ -794,7 +851,23 @@ def raiz(m, arv_cranio=None, M_cranio=None, escala=0.92, dedos=True, garras=GARR
     perto = 1 - V.liso(1850, 1900, C.Z)
     f = f + 0.9 * np.maximum(np.abs(n), 0) - 0.6 + 1.6 * perto * np.exp(-((np.abs((an / (2 * math.pi) * 6) % 1 - 0.5) * 2) / 0.35) ** 2)
     f = np.maximum(f, 1793 - C.Z)
-    return [_pronto("raiz", V.malhar(f, C, alisa=0.6), tris, PR.mat(m, "cinza_mortalha__madeira"), 44)]
+    ob = _pronto("raiz", V.malhar(f, C, alisa=0.6), tris, PR.mat(m, "cinza_mortalha__madeira"), 44)
+    # veio ao longo de cada raiz: o ramo mais perto (menos o raio dele) e a altura nele
+    P, melhor = _coords(ob), None
+    for p, r0, r1, pot in trilhas:
+        p = p / 1000 - np.array([0, 0, PEGA_Z / 1000])
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+        q, l, d = _ao_da_linha(P, p, s, s / s[-1])
+        d = d - _raios_ao_longo(p, r0, r1, pot)[cKDTree(p).query(P)[1]] / 1000
+        if r1 > 10:                                               # pescoço e tronco não acabam em ponta
+            l[:, 1] *= 0.35
+        if melhor is None:
+            melhor = [q, l, d]
+        else:
+            k = d < melhor[2]
+            for a, b in zip(melhor, (q, l, d)):
+                a[k] = b[k]
+    return [_marca(ob, "raiz", c=melhor[0], l=melhor[1])]
 
 
 # ==========================================================================

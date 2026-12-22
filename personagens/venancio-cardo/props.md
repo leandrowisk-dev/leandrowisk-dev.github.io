@@ -226,15 +226,16 @@ materiais aplicar a textura certa:
 
 | Variante | Onde |
 |---|---|
-| `cinza_mortalha__madeira` | haste e raízes do cajado |
+| `cinza_mortalha__madeira` | haste, raízes e tutano do cajado |
+| `cinza_mortalha__linho` | tira de mortalha na haste do cajado |
 | `cinza_mortalha__couro` | pega do cajado e tira do crânio |
-| `osso__velho` | vértebras 1, 2, 3 e 5 do cajado (e o crânio do cinto, posto pelo `materiais.py`) |
+| `osso__velho` | as 10 vértebras do cajado (e o crânio do cinto, posto pelo `materiais.py`) |
 | `tinta_preta__couro` | capa do livro, tira do tinteiro |
 | `tinta_preta__chifre` | chifre do tinteiro |
 | `osso__pergaminho` | miolo do livro |
 | `osso__pena` | pena |
 | `cinza_mortalha__corda` | arreio e cordão do crânio do peregrino, pontos de costura e medula da coluna, cordões da franja |
-| `tinta_preta` | talhos e tutano do cajado, fundo das órbitas e do nariz dos dois crânios e dos forames do sacro |
+| `tinta_preta` | fundo das órbitas e do nariz do crânio do cinto e dos forames do sacro |
 
 Usam a cor-base `osso` (crânios, coluna, franja e rosário), `ferro`, `espectral` e
 `vermelho_rubrica`. O inspetor confere as 16 cores: todas batem com a paleta.
@@ -259,9 +260,8 @@ Usam a cor-base `osso` (crânios, coluna, franja e rosário), `ferro`, `espectra
 - No `run-loop` o livro e o tinteiro ainda entram na saia.
 
 ## Pontos fracos e dúvidas
-0. **Cajado:** visto bem de lado a curva se fecha e sobra o crânio com a crista; os talhos são lascas
-   escuras coladas 0,5 mm acima da madeira (um sulco de verdade cabe na textura); a madeira pintada
-   está mais clara do que o design pede, e o degradê da madeira para o osso é tímido (Materiais).
+0. **Cajado:** visto bem de lado a curva se fecha e sobra o crânio com a crista; os talhos
+   agora são pintados (cor e normal), sem malha.
 1. **Ponta curta da corda** (Modelador): termina em cima do tinteiro (folga de 0 mm; a
    especificação pede 20). Ela deveria descer rente à ponta longa, entre −36° e −43°.
 2. **Pregas fundas da saia nova:** o livro e o crânio encostam na crista, então ficam 8 a 10 cm à

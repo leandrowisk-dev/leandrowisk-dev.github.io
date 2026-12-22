@@ -37,8 +37,18 @@ FORA, AVESSO, PAREDE = 0, 1, 2          # pano_folha (estudio/pano.py)
 COR = dict(
     preto="#18171C", carvao="#3B3B43", cinza="#66635E", osso="#CBBE9C", osso_apagado="#8F8771", la="#7A7367",
     faixa="#7F786A", linha="#A29A86", debrum="#201E23",
-    osso_fundo="#5A4E3A", couro="#211A15", couro_gasto="#5A4D3F", madeira="#171412", veio="#3A322A",
-    madeira_gasta="#57503F", aco="#8A8C90", correia="#4A352A", linha_couro="#8C7B5E")
+    osso_fundo="#5A4E3A", couro="#211A15", couro_gasto="#5A4D3F",
+    aco="#8A8C90", correia="#4A352A", linha_couro="#8C7B5E",
+    # madeira: fundo do veio, meio-tom, aresta gasta; mão (polida perto da pega) e o lado claro do talho
+    madeira="#0B0908", veio="#2E251D", madeira_gasta="#665944", madeira_mao="#2C2019", madeira_talho="#665E4E",
+    # coluna do cajado: osso que saiu da madeira (curtido), osso amarelado, fundo de cavidade
+    osso_curtido="#6A4F30", osso_amarelo="#B0955C", osso_cavidade="#241A10",
+    # linho sujo da haste: fio, encardido e fiapo da beirada
+    linho="#5A5347", linho_sujo="#2F271E", linho_fio="#66635E",
+    # ferro do cajado e do sino: pele de forja, fio gasto, óxido das frestas (multiplicam metal)
+    ferro_forja="#4B4B50", ferro_gasto="#8A8C90", ferro_oxido="#5C361F",
+    # luz: núcleo, corpo (a cor da paleta) e beira da brasa
+    brasa_nucleo="#EDFFF8", brasa="#3DFFC4", brasa_beira="#0A5F49")
 
 # largura (m) da faixa da beirada de cada peça de pano (os kits trocam)
 LARG = {"habito_saia": 0.046, "manga_esquerda": 0.034, "mozeta": 0.036, "capuz": 0.026}
@@ -69,7 +79,7 @@ FERRO = dict(n=1024, alvo={"campainha": 0.45, "ferragens": 0.35, "arame": 0.70},
 PELES = ("pele", "necrose", "tinta_preta__pele")   # specular 0,35 (F0 2,8%, guia seção 1)
 # pano fosco: especular x 0,25 (KHR_materials_specular)
 PANOS = ("habito", "habito__avesso", "cinza_mortalha", "osso__tunica", "osso__la",
-         "cinza_mortalha__avesso", "cinza_mortalha__corda", "osso__escapulario", "tinta_preta")
+         "cinza_mortalha__avesso", "cinza_mortalha__corda", "cinza_mortalha__linho", "osso__escapulario", "tinta_preta")
 # emissão final: acima de ~1,5 o canal estoura e o verde vira ciano ou branco sem tone mapping
 EMISSAO = {"olhos": 2.0, "espectral": 1.0, "espectral__alma": 1.25}
 
@@ -692,40 +702,235 @@ def pinta_corda(c):
 
 def _quina(c, mat, alcance, angulo=30.0):
     """1 na aresta viva, 0 a `alcance` m dela (com ruído que quebra a linha)."""
+    from scipy.spatial import cKDTree
     out = np.zeros(len(c["pos"]), np.float32)
     for i, ob in enumerate(c["objs"]):
         s = c["obj"] == i
         idx = {j for j, m in enumerate(ob.data.materials) if m and m.name == mat}
         fs = [p.index for p in ob.data.polygons if p.material_index in idx]
-        d = T.dist_pontos(c["pos"][s], T.arestas_vivas(ob, fs, angulo, 0.001), 0.05)
+        pts = T.arestas_vivas(ob, fs, angulo, 0.001)
+        if not pts or not s.any():
+            continue
+        d = cKDTree(np.array(pts, np.float32)).query(c["pos"][s], distance_upper_bound=0.05)[0].clip(0, 0.05)
         out[s] = np.exp(-(d / alcance) ** 1.3)
     r = T.ruido3(c["pos"], 0.012, 61, 3)
     return np.clip(out * (0.35 + 1.3 * r), 0, 1)
 
 
+# ---- cajado: posição de desenho por texel (atributos caj_* do cajado.py) ----
+def _caj(c):
+    """Campos `caj_*` por texel: p (mm de desenho), c (m, na própria peça), l (ao longo), v (que peça é; 0 =
+    não é do cajado). O desenho sai das MESMAS fórmulas da forma, e não de coordenada fixa."""
+    def ler(ob, nome, k):
+        at = ob.data.attributes.get(nome)
+        if at is None:
+            return None
+        a = np.zeros(len(at.data) * k, np.float32)
+        at.data.foreach_get("value" if k == 1 else "vector", a)
+        return a.reshape(-1, k)
+    out = {}
+    for ch, nome, k in (("p", "caj_p", 3), ("c", "caj_c", 3), ("l", "caj_l", 2), ("v", "caj_v", 1)):
+        d = {ob.name: ler(ob, nome, k) for ob in c["objs"]}
+        out[ch] = np.zeros((len(c["pos"]), k), np.float32) if all(x is None for x in d.values()) else T.no_texel(c, d)
+    out["p"] = out["p"] * 1000
+    out["v"] = np.rint(out["v"][:, 0]).astype(int)
+    return out
+
+
+def _perto_de(c, trechos, maximo=0.05):
+    """Distância (m) de cada texel às faces dos materiais cujo nome acaba em `trechos` (contato: raiz no osso)."""
+    from scipy.spatial import cKDTree
+    pts = []
+    rg = np.random.default_rng(7)
+    for ob in c["objs"]:
+        idx = {j for j, m in enumerate(ob.data.materials) if m and m.name.endswith(trechos)}
+        me = ob.data
+        me.calc_loop_triangles()
+        cod = T.attr_np(ob, "caj_v")
+        co = np.array([ob.matrix_world @ v.co for v in me.vertices], np.float32)
+        tr = np.array([t.vertices[:] for t in me.loop_triangles
+                       if t.material_index in idx and (cod is None or round(cod[t.vertices[0]]) != 43)], np.int64)   # 43: tutano
+        if not len(tr):
+            continue
+        A, B, C_ = co[tr[:, 0]], co[tr[:, 1]], co[tr[:, 2]]
+        n = np.clip(np.linalg.norm(np.cross(B - A, C_ - A), axis=1) / 2 / 2.5e-6, 3, 4000).astype(int)
+        k = np.repeat(np.arange(len(tr)), n)
+        u, v = rg.random((2, len(k), 1)).astype(np.float32)
+        fl = (u + v) > 1
+        u, v = np.where(fl, 1 - u, u), np.where(fl, 1 - v, v)
+        pts.append(A[k] + (B[k] - A[k]) * u + (C_[k] - A[k]) * v)
+    if not pts:
+        return np.full(len(c["pos"]), maximo, np.float32)
+    return cKDTree(np.vstack(pts)).query(c["pos"], distance_upper_bound=maximo)[0].clip(0, maximo).astype(np.float32)
+
+
+def _fosco(c, nivel=0.25):
+    """Especular do material sendo pintado (0,5 = 4% de reflexo): carvão e fresta não podem brilhar em cinza."""
+    _bsdf(c["mat"]).inputs["Specular IOR Level"].default_value = nivel
+
+
+def _acender(c, forca):
+    """Liga a emissão do material que está sendo pintado (o mapa de emissão diz onde)."""
+    _bsdf(c["mat"]).inputs["Emission Strength"].default_value = forca
+
+
+def _rampa(t, *cores):
+    """Tom 0–1 pela lista [(posição, cor)], em linear."""
+    x = np.array([p for p, _ in cores], np.float32)
+    y = np.stack([L(h) for _, h in cores])
+    return np.stack([np.interp(t, x, y[:, k]) for k in range(3)], -1).astype(np.float32)
+
+
+def _fibra(q, s, semente=51):
+    """Veio, fibra fina e racha de seca em volta de um eixo: `q` (m) = ponto na seção, `s` (m) ao longo."""
+    p = lambda k: np.concatenate([q[:, :2], (q[:, 2] + s * k)[:, None]], 1).astype(np.float32)       # noqa: E731
+    largo = T.ruido3(p(0.05), 0.0070, semente, 2)
+    linha = np.abs(np.mod(largo * 5.0 + 0.5 * T.ruido3(p(0.05), 0.0030, semente + 4, 2), 1.0) - 0.5) * 2      # anéis cortados ao comprido
+    veio = 0.30 * largo + 0.42 * linha + 0.28 * T.ruido3(p(0.045), 0.0030, semente + 5, 2)
+    fibra = T.ruido3(p(0.035), 0.0013, semente + 1, 2)
+    racha = (1 - sd(0.0, 0.035, np.abs(T.ruido3(p(0.09), 0.0105, semente + 2, 2) - 0.5))) * sd(0.42, 0.58, T.ruido3(p(0.5), 0.030, semente + 3, 2))
+    return veio, fibra, racha
+
+
+def _madeira_haste(c, cj, sel, tom, h, cor2):
+    """Haste: o veio segue a fase torcida da forma, o relevo da madeira densa desce para a textura, e os nós,
+    os anéis e os talhos entram no lugar exato. Muda tom, h e cor2 (camada por cima) nos texels `sel`."""
+    import cajado as CJ
+    from scipy import ndimage as ndi
+    x, y, z = cj["p"][sel].T
+    pos_s = cj["p"][sel] / 1000
+    tr = CJ.Tronco()
+    zc = np.clip(z, 66, 1800)
+    dx, dy = x - tr.cx(zc), y - tr.cy(zc)
+    A = np.arctan2(dy, dx)
+    F = CJ._fase(z, A)
+    q = np.stack([0.020 * np.cos(F), 0.020 * np.sin(F), np.zeros_like(F)], -1)
+    veio, fibra, racha = _fibra(q, z / 1000)
+    zd = np.arange(62.0, 1801.0, 3.0)
+    R = CJ.raio_haste(zd)
+    k = R - ndi.gaussian_filter(R, (3.0, 3.0), mode=("nearest", "wrap"))
+    ij = [(z - 62) / 3.0, (A / (2 * math.pi) * R.shape[1]) % R.shape[1]]
+    em = lambda a: ndi.map_coordinates(a, ij, order=1, mode="grid-wrap")                              # noqa: E731
+    k, alto = em(k), em(R)
+    fundo, crista = np.clip(-k / 1.0, 0, 1), np.clip((k - 0.30) / 0.9, 0, 1)
+    no_anel = np.max([1 - sd(7.0, 10.0, np.abs(z - za)) for za in CJ.ANEIS], axis=0)          # o anel tem sombra própria
+    fundo, crista = fundo * (1 - no_anel), crista * (1 - no_anel) * sd(12.0, 34.0, np.abs(z - 1606))
+    queima = T.ruido3(np.stack([dx, dy, z * 0.35], -1).astype(np.float32) / 1000, 0.045, 57, 3)          # fogo desigual
+    pelo = T.ruido3(np.stack([20 * np.cos(F), 20 * np.sin(F), z * 0.022], -1).astype(np.float32) / 1000, 0.0021, 59, 2)
+    t = 0.27 + 0.62 * (veio - 0.5) + 0.55 * (fibra - 0.5) + 0.55 * (pelo - 0.5) + 0.50 * (queima - 0.5) - 0.62 * fundo - 0.55 * racha
+    gasto = crista * (0.35 + 1.1 * T.ruido3(np.stack([dx, dy, z * 0.3], -1).astype(np.float32) / 1000, 0.012, 58, 3))
+    t = t + 0.70 * gasto * (0.5 + pelo)
+    hh = 0.9 * (alto - np.hypot(dx, dy)).clip(-1.5, 1.5) + 0.30 * (veio - 0.5) + 0.10 * fibra - 0.45 * racha
+    for zn, an, _, alt in CJ.NOS:                                       # nó: anéis em volta de um olho queimado
+        da = (A - math.radians(an) + math.pi) % (2 * math.pi) - math.pi
+        d = np.hypot((z - zn) / alt, da * tr.d(np.clip(z, 66, 1800)) / 2 / 17.0) + 0.10 * (veio - 0.5)
+        dentro = 1 - sd(0.95, 1.35, d)
+        anel = 0.5 + 0.5 * np.cos(2 * math.pi * d * 5.5)
+        tn = 0.30 + 0.34 * anel * sd(0.30, 0.5, d) + 0.5 * (fibra - 0.5) - 0.6 * (1 - sd(0.26, 0.46, d)) + 0.55 * np.exp(-((d - 0.62) / 0.12) ** 2) * gasto.clip(0.3, 1)
+        t = t * (1 - dentro) + tn * dentro - 0.35 * np.exp(-((d - 1.18) / 0.12) ** 2)
+        hh = hh - 0.35 * dentro * (1 - anel)
+    for za in CJ.ANEIS:                                                 # anel cavado a faca: fundo preto, dois fios claros
+        w = np.abs(z - za)
+        t = t - 0.08 * (1 - sd(3.6, 6.8, w)) - 0.40 * np.exp(-((z - za - 5.2) / 1.5) ** 2) - 0.22 * np.exp(-((z - za + 5.8) / 1.0) ** 2) \
+            + 0.50 * np.exp(-((w - 7.8) / 1.1) ** 2) * np.clip(3.0 * T.ruido3(pos_s, 0.009, 60, 2) - 1.15, 0, 1)
+    # polida pela mão: tom igual, quente, quase sem fibra
+    mao = np.exp(-(np.maximum(np.maximum(z - 1262, 1050 - z), 0) / 62.0) ** 1.6)
+    t = t * (1 - 0.55 * mao) + (0.40 + 0.35 * (veio - 0.5)) * 0.55 * mao
+    c2 = np.concatenate([np.broadcast_to(L(COR["madeira_mao"]), (len(z), 3)), (0.55 * mao * (1 - 0.6 * fundo))[:, None]], 1)
+    n = int(round(float(cj["l"][sel][:, 0].max())))
+    if n:                                                               # a face foi aplainada antes de cortar: mais clara
+        face = np.exp(-(((A + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) / 0.70) ** 6) * sd(545, 560, z) * sd(1052, 1040, z)
+        t = t + 0.13 * face * (1 - no_anel)
+    if n:                                                               # talhos: V de faca, um lado claro
+        s0 = ((A + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) * tr.d(np.clip(z, 66, 1800)) / 2
+        for zt, xm, meia, alt, inc, prof in CJ.talhos_tabela(n):
+            i = np.nonzero((np.abs(s0 - xm) < meia + 3) & (np.abs(z - zt) < alt + 7))[0]
+            if not len(i):
+                continue
+            u = (s0[i] - xm) / meia
+            w = z[i] - zt - inc * (s0[i] - xm) - 0.5 * np.sin(s0[i] / 3.1 + zt)
+            m = alt * np.sqrt(np.clip(1 - np.abs(u) ** 2.4, 0, 1)) * (1 - 0.22 * u)         # entra fundo, sai raspando
+            q_ = w / np.maximum(m, 0.05)
+            corte = 1 - sd(0.82, 1.12, np.abs(q_))
+            corte = corte * (np.abs(u) < 1)
+            fio = -0.15                                                 # o fundo fica abaixo do meio
+            sobe = np.clip((q_ - fio) / (1 - fio), 0, 1)                 # face de cima, comprida: madeira clara
+            claro = sd(0.30, 0.52, sobe) * (0.85 + 0.6 * fibra[i])
+            preto = np.exp(-((q_ - fio) / 0.40) ** 4)
+            t[i] = t[i] * (1 - corte) + (0.0 + 0.10 * claro) * corte - 0.30 * np.exp(-((np.abs(w) - m - 0.7) / 1.0) ** 2) * (np.abs(u) < 1.0)
+            c2[i, :3] = c2[i, :3] * (1 - corte)[:, None] + L(COR["madeira_talho"])[None, :] * corte[:, None]
+            c2[i, 3] = c2[i, 3] * (1 - corte) + corte * np.clip(1.15 * claro, 0, 1) * (1 - preto)
+            hh[i] = hh[i] - 0.6 * prof * corte * np.clip(1 - np.where(q_ > fio, sobe, np.clip((fio - q_) / (1 + fio), 0, 1)), 0, 1)
+    tom[sel], h[sel], cor2[sel] = t, hh, c2
+    return mao, gasto
+
+
 def pinta_madeira(c):
-    """Freixo escurecido a fogo: veio ao longo da haste, sulco preto e quina/pega gastas."""
-    f = _campos_pano(c)
-    pos = c["pos"]
-    ao = c["ao"]
-    pts = pos - pos.mean(0)
-    eixo = np.linalg.svd(pts[:: max(1, len(pts) // 4000)], full_matrices=False)[2][0]
-    t = pts @ eixo
-    trans = pts - t[:, None] * eixo[None, :]
-    p2 = trans * 1.0 + (t * 0.045)[:, None] * eixo[None, :]           # comprido no eixo: vira fibra
-    veio = T.ruido3(p2, 0.0042, 51, 3)
-    fibra = T.ruido3(p2, 0.0016, 52, 2)
-    faixa = T.ruido3(trans + (t * 0.12)[:, None] * eixo[None, :], 0.012, 53, 2)
-    foto = np.clip(T.amostrar(c["lad"], c["uvm"], c["texel_m"]), -2, 2)
-    g = np.clip(0.5 + 1.9 * (veio - 0.5) + 0.7 * (fibra - 0.5) + 0.10 * foto, 0, 1)
-    cor = _mix(np.broadcast_to(L(COR["madeira"]), (len(g), 3)), L(COR["veio"])[None, :], g * (0.45 + 0.55 * faixa))
-    sulco = 1 - sd(0.24, 0.36, veio)
-    cor = cor * (1 - 0.65 * sulco)[:, None]
-    gasto = np.clip(_quina(c, "cinza_mortalha__madeira", 0.005) + 1.8 * np.clip(f["fino"] - 0.10, 0, 0.4), 0, 1)
-    cor = _mix(cor, L(COR["madeira_gasta"])[None, :], 0.75 * gasto)
-    cor = cor * (0.30 + 0.70 * ao)[:, None]
-    return dict(cor=cor, rug=np.clip(0.80 - 0.22 * gasto - 0.10 * g + 0.1 * sulco, 0.4, 0.95),
-                h=0.25 * (veio - 0.5) - 0.35 * sulco + 0.08 * fibra)
+    """Freixo escurecido a fogo: fundo do veio e dos nós quase preto, meio-tom pardo, aresta gasta clara. Perto da
+    pega, polida pela mão. Fora do cajado (sem `caj_v`), o veio corre no eixo comprido da peça."""
+    import cajado as CJ
+    f, cj, K = _campos_pano(c), _caj(c), CJ.CODIGO
+    _fosco(c)
+    pos, ao, v = c["pos"], c["ao"], cj["v"]
+    N = len(pos)
+    tom, h = np.zeros(N, np.float32), np.zeros(N, np.float32)
+    cor2 = np.zeros((N, 4), np.float32)
+    mao, gasto = np.zeros(N, np.float32), np.zeros(N, np.float32)
+    s = v == K["haste"]
+    if s.any():
+        mao[s], gasto[s] = _madeira_haste(c, cj, s, tom, h, cor2)
+    s = v == K["toco"]
+    if s.any():                                                          # galho cortado: casca queimada, topo com anéis
+        p = cj["p"][s] - np.array([-14, 10, 1398], np.float32)
+        d = np.array([math.cos(math.radians(125)), math.sin(math.radians(125)), 0.42], np.float32)
+        d /= np.linalg.norm(d)
+        t_ = p @ d
+        rad = np.linalg.norm(p - t_[:, None] * d, axis=1)
+        veio, fibra, racha = _fibra((p - t_[:, None] * d) / 1000, t_ / 1000)
+        topo = sd(0.35, 0.8, c["nrm"][s] @ _dir_mundo(pos[s], p, d))
+        aneis = 0.5 + 0.5 * np.cos(2 * math.pi * rad / 2.1 + 2 * veio)
+        tom[s] = (0.34 + 1.0 * (veio - 0.5) + 0.4 * (fibra - 0.5) - 0.5 * racha) * (1 - topo) + topo * (0.38 + 0.30 * aneis - 0.4 * (rad < 2.2) + 0.3 * (fibra - 0.5))
+        h[s] = 0.3 * veio - 0.3 * racha + 0.15 * topo * aneis
+    s = v == K["raiz"]
+    if s.any():                                                          # raiz: fibra ao longo do ramo, ponta queimada
+        q, (ao_longo, t_) = cj["c"][s], cj["l"][s].T
+        veio, fibra, racha = _fibra(q * 1.15, ao_longo, 151)
+        fino = f["fino"][s]
+        cr, va = np.clip((fino - 0.03) * 4.5, 0, 1), np.clip(-(fino + 0.02) * 4.5, 0, 1)
+        gasto[s] = cr * (0.4 + 1.0 * T.ruido3(pos[s], 0.010, 58, 3))
+        queima = T.ruido3(pos[s], 0.040, 57, 3)
+        tom[s] = 0.28 + 0.85 * (veio - 0.5) + 0.55 * (fibra - 0.5) + 0.5 * (queima - 0.5) - 0.55 * racha - 0.45 * va + 0.85 * gasto[s] - 0.16 * sd(0.45, 1.0, t_)
+        h[s] = 0.45 * (veio - 0.5) + 0.15 * fibra - 0.6 * racha
+    s = v == K["tutano"]
+    if s.any():                                                          # por dentro das vértebras: a mesma madeira, carvão
+        veio, fibra, _ = _fibra(cj["c"][s], cj["l"][s][:, 0], 181)
+        tom[s] = 0.10 + 0.35 * (veio - 0.5) + 0.2 * (fibra - 0.5)
+        h[s] = 0.3 * veio
+    s = v == 0
+    if s.any():
+        pts = pos[s] - pos[s].mean(0)
+        eixo = np.linalg.svd(pts[:: max(1, len(pts) // 4000)], full_matrices=False)[2][0]
+        t_ = pts @ eixo
+        p2 = pts - t_[:, None] * eixo[None, :] * 0.955
+        veio, fibra = T.ruido3(p2, 0.0046, 51, 3), T.ruido3(p2, 0.0016, 52, 2)
+        racha = (1 - sd(0.0, 0.035, np.abs(T.ruido3(p2, 0.0100, 53, 2) - 0.5))) * sd(0.42, 0.58, T.ruido3(pts, 0.030, 54, 2))
+        fibra = fibra + 0.04 * np.clip(T.amostrar(c["lad"], c["uvm"][s], c["texel_m"]), -2, 2)
+        g = np.clip(_quina(c, c["mat"], 0.005)[s] + 1.8 * np.clip(f["fino"][s] - 0.10, 0, 0.4), 0, 1)
+        gasto[s] = g
+        tom[s] = 0.36 + 1.05 * (veio - 0.5) + 0.4 * (fibra - 0.5) + 0.5 * (T.ruido3(pos[s], 0.05, 57, 3) - 0.5) - 0.5 * racha + 0.6 * g
+        h[s] = 0.3 * (veio - 0.5) + 0.1 * fibra - 0.45 * racha
+    cor = _rampa(np.clip(tom, 0, 1), (0.0, COR["madeira"]), (0.42, COR["veio"]), (0.95, COR["madeira_gasta"]))
+    cor = _mix(cor, cor2[:, :3], cor2[:, 3])
+    cor = cor * (0.16 + 0.84 * np.clip(ao / 0.92, 0, 1) ** 1.3)[:, None]
+    rug = 0.84 - 0.16 * gasto - 0.40 * mao + 0.10 * (tom < 0.12) + 0.10 * (tom - 0.4)
+    return dict(cor=cor, rug=np.clip(rug, 0.38, 0.95), h=h, met=np.zeros(N, np.float32))      # met: liga o AO no mapa ORM
+
+
+def _dir_mundo(pos, p, d):
+    """Direção `d` do desenho (mm) no mundo, pela relação entre os texels (a peça já foi girada pela pose)."""
+    M = np.linalg.lstsq(np.c_[p / 1000, np.ones(len(p))], pos, rcond=None)[0]
+    w = np.asarray(d, np.float32) @ M[:3]
+    return (w / np.linalg.norm(w)).astype(np.float32)
 
 
 def pinta_couro(c):
@@ -743,10 +948,147 @@ def pinta_couro(c):
                 h=0.10 * foto + 0.10 * m2)
 
 
+def _dentes(c, s, l):
+    """Pedaços soltos pequenos do crânio (os dentes): [(máscara em `s`, 1 na gengiva a 0 no fio)]."""
+    out = []
+    for k, ob in enumerate(c["objs"]):
+        idx = {j for j, m in enumerate(ob.data.materials) if m and m.name == c["mat"]}
+        de_face, listas = T.componentes(ob, [p.index for p in ob.data.polygons if p.material_index in idx])
+        area = np.array([sum(ob.data.polygons[f].area for f in li) for li in listas])
+        meu = c["obj"][s] == k
+        comp = np.full(len(s), -1)
+        comp[meu] = [de_face[x] for x in c["face"][s][meu]]
+        for j in np.unique(comp[meu]):
+            g = comp == j
+            z = l[g][:, 2]
+            if area[j] < 6e-4 and np.ptp(z) < 0.02 and -0.095 < z.mean() < -0.050:
+                t = (z - z.min()) / max(np.ptp(z), 1e-5)
+                out.append((g, sd(0.35, 0.95, t if z.mean() > -0.071 else 1 - t)))
+    print("[materiais] dentes do crânio:", len(out))
+    return out
+
+
+# quanto cada vértebra já é osso (1 = a que sai da haste)
+OSSO_DA_VERTEBRA = (0.10, 0.34, 0.58, 0.80, 0.95, 1.0, 1.0, 1.0, 1.0, 1.0)
+RACHADAS = (4, 6, 9)                      # só estas têm trinca grande
+
+
+def _osso_cajado(c, f, cj, r, emi):
+    """Coluna, anel do Tomé e crânio do abade. A madeira sobe pela coluna: a 1ª vértebra é quase só freixo
+    queimado, com o preto nas cavidades; a 5ª já é osso. Cada uma tem o seu amarelo e a sua sujeira. A luz das
+    órbitas e do anel derrama no osso em volta (emissão)."""
+    import cajado as CJ
+    K = CJ.CODIGO
+    v, pos, ao, q = cj["v"], c["pos"], np.clip(c["ao"] / 0.92, 0, 1), cj["c"]
+    vals = lambda nome: np.clip(T.no_texel(c, {ob.name: T.attr_np(ob, nome) for ob in c["objs"]}), 0, 1)     # noqa: E731
+    tem = [ob for ob in c["objs"] if ob.data.attributes.get("quina")]
+    qn, cv = (vals("quina"), vals("cavidade")) if tem else (np.zeros(len(v)), np.zeros(len(v)))
+    raiz = _perto_de(c, "__madeira", 0.03)
+    rg = np.random.default_rng(12)
+    verde = L(COR["brasa"])
+    for i in sorted(set(v[v > 0].tolist())):
+        s = np.nonzero(v == i)[0]
+        l, p, a = q[s], pos[s], ao[s]
+        fino, largo = f["fino"][s], np.clip(0.5 + f["largo"][s] / 0.006, 0, 1)
+        cav = np.clip(0.75 * cv[s] + np.clip(-(fino + 0.02) * 2.6, 0, 1), 0, 1)
+        gasto = np.clip(sd(0.30, 0.85, qn[s]) + np.clip((fino - 0.10) * 1.8, 0, 0.8), 0, 1)
+        p_ = p @ _giro(38) + 0.010 * (T.ruido3(p, 0.012, 170, 2)[:, None] - 0.5)          # sem a grade do ruído
+        m1, m2 = T.ruido3(p_, 0.021, 171 + i, 4, 0.62), T.ruido3(p_, 0.005, 172 + i, 3)
+        poro = 1 - sd(0.27, 0.40, T.ruido3(p, 0.0013, 173, 2))
+        amar, sujo = rg.uniform(0.05, 0.95), rg.uniform(0.25, 1.0)
+        oss, ponta, racha, tom_m, lam, pen = 1.0, 0.0, np.zeros(len(s)), None, np.full(len(s), 0.5), np.zeros(len(s))
+        if i <= 10:                                                      # vértebra: Y = eixo, Z = para fora
+            hy = max(np.abs(l[:, 1]).max(), 1e-4)
+            cz, cx_ = np.percentile(l[:, 2], 99.5), np.percentile(np.abs(l[:, 0]), 99.5)
+            ponta = sd(0.55, 1.0, np.maximum(l[:, 2] / cz, np.abs(l[:, 0]) / cx_))
+            lam = T.ruido3((l * np.array([1, 0.10, 1], np.float32)), 0.0022, 174 + i, 3)      # lamela ao longo do corpo
+            oss = OSSO_DA_VERTEBRA[min(i, len(OSSO_DA_VERTEBRA)) - 1]
+            veio, fibra, rch = _fibra(l[:, [0, 2, 1]] * np.array([1, 1, 0], np.float32), l[:, 1] + 0.07 * i, 151)
+            # o preto entra em línguas ao longo do osso, pelas cavidades e pelo lado da haste
+            lingua = T.ruido3(l * np.array([1, 0.16, 1], np.float32) + 0.05 * i, 0.0085, 176, 3)
+            w = (1 - oss) * 1.18 + 1.25 * (lingua - 0.5) + 0.55 * cav + 0.50 * (1 - a) - (0.20 + 0.25 * oss) * gasto - 0.24 * oss * ponta - 0.14 * l[:, 1] / hy - 0.20
+            w = w - 0.75 * max(oss - 0.8, 0) / 0.2                       # da 5ª em diante quase nada
+            pen = sd(0.22, 0.62, w)
+            tom_m = 0.30 + 0.95 * (veio - 0.5) + 0.5 * (fibra - 0.5) - 0.5 * rch - 0.5 * cav + 0.55 * gasto + 0.10 * ponta
+            if i in RACHADAS:
+                d1, d2, _ = T.voronoi3(l + 0.007 * (T.ruido3(l, 0.009, 74, 2)[:, None] - 0.5), 0.030, 73 + i)
+                racha = (1 - sd(0.004, 0.030, d2 - d1)) * (T.ruido3(l, 0.03, 75 + i, 2) > 0.47)
+        elif i == K["cranio"]:
+            amar, sujo = 0.45, 0.50
+            import props as PR
+            furo = sd(-0.0030, -0.0095, PR._campo_cranio(l.astype(float), False))                      # dentro dos furos
+            a = a * (1 - 0.92 * furo)
+            a = a ** 1.20                                                 # fundo do nariz e das órbitas quase preto
+            poro = 0.35 * poro
+            d1, d2, _ = T.voronoi3(l + 0.010 * (T.ruido3(l, 0.014, 74, 2)[:, None] - 0.5), 0.052, 79)
+            racha = (1 - sd(0.002, 0.016, d2 - d1)) * (T.ruido3(l, 0.05, 78, 2) > 0.56)
+            lam = m2
+        else:
+            amar, sujo = 0.55, 0.8
+        # osso limpo -> amarelado -> cavidade
+        cor = _mix(np.broadcast_to(L(COR["osso"]) * 0.90, (len(s), 3)), L(COR["osso_amarelo"])[None, :] * 0.86,
+                   np.clip(amar * (0.35 + 1.1 * m1) + 0.25 * (1 - largo), 0, 1))
+        cor = cor * (0.80 + 0.26 * lam)[:, None] * (1 - 0.30 * poro * (0.4 + m2))[:, None]
+        cor = _mix(cor, L(COR["osso_curtido"])[None, :], np.full(len(s), 0.95 * (1 - oss) ** 0.7, np.float32) * (1 - 0.35 * oss * gasto))
+        enc = np.clip(sujo * (1.0 * sd(0.45, 0.80, m1) * (0.3 + m2) + 0.55 * (1 - largo) + 0.8 * sd(0.92, 0.55, a)), 0, 0.85) * (1 - 0.7 * gasto)
+        cor = _mix(cor, L(COR["osso_curtido"])[None, :], enc)
+        fundo = np.clip(1.15 * cav + 1.25 * sd(0.80, 0.25, a) + 0.55 * racha, 0, 0.96) * (1 - 0.6 * gasto)
+        cor = _mix(cor, L(COR["osso_cavidade"])[None, :], fundo)
+        cor = _mix(cor, L(COR["osso"])[None, :], np.clip(0.80 * gasto * (0.35 + 0.9 * m2) + 0.30 * ponta * (1 - cav), 0, 0.9) * (0.25 + 0.75 * oss))
+        rug = 0.66 + 0.14 * fundo - 0.18 * gasto
+        h = 0.10 * lam - 0.14 * poro - 0.55 * racha
+        if tom_m is not None:                                            # a madeira por cima
+            mad = _rampa(np.clip(tom_m, 0, 1), (0.0, COR["madeira"]), (0.42, COR["veio"]), (0.95, COR["madeira_gasta"]))
+            cor = _mix(cor, mad, pen)
+            borda = np.exp(-((w - 0.24) / 0.10) ** 2) * (1 - pen)          # tanino na frente da mancha
+            cor = cor * (1 - 0.45 * borda)[:, None]
+            rug = rug * (1 - pen) + 0.82 * pen
+            h = h * (1 - pen) + (0.45 * (veio - 0.5) - 0.5 * rch) * pen
+        # raiz encostada: tanino escorrido e sombra de contato
+        d = raiz[s]
+        cor = cor * (1 - 0.72 * np.exp(-(d / 0.0032) ** 1.5))[:, None]
+        cor = _mix(cor, L(COR["osso_curtido"])[None, :] * 0.6, 0.65 * np.exp(-(d / 0.008) ** 2) * (0.4 + 1.1 * m2))
+        cor = cor * (0.10 + 0.90 * a ** 1.35)[:, None]
+        r["cor"][s], r["rug"][s], r["h"][s] = cor, np.clip(rug, 0.42, 0.92), h
+        if i == K["cranio"]:
+            r["rug"][s] = np.maximum(r["rug"][s], 0.98 * furo)
+            for g, gengiva in _dentes(c, s, l):                              # dente: raiz escura, coroa amarela e lisa
+                r["cor"][s[g]] *= _mix(np.broadcast_to(np.array([1.0, 0.93, 0.76], np.float32), (g.sum(), 3)), np.array([[0.30, 0.20, 0.12]], np.float32), gengiva)
+                r["rug"][s[g]] = 0.46 + 0.3 * gengiva
+        # luz derramada: cada lente ilumina o osso virado para ela
+        if i in (K["cranio"], K["anel"]):
+            M = np.linalg.lstsq(np.c_[l, np.ones(len(l))], p, rcond=None)[0]
+            lentes = [(-CJ.OLHO[0], CJ.OLHO[1], CJ.OLHO[2]), CJ.OLHO] if i == K["cranio"] else [(0, 0, 0)]
+            R0 = 0.0095
+            for o in lentes:
+                oq = np.array([*o, 1.0]) @ M
+                vet = oq[None, :] - p
+                d = np.linalg.norm(vet, axis=1)
+                frente = np.clip((np.einsum("ij,ij->i", vet / np.maximum(d, 1e-5)[:, None], c["nrm"][s]) + 0.25) / 1.25, 0, 1)
+                alc = 0.0052 if i == K["cranio"] else 0.0036
+                luz = frente * np.exp(-np.maximum(d - R0, 0) / alc) * sd(0.030, 0.020, d)
+                emi[s] += verde[None, :] * (0.40 * luz * (0.75 + 0.5 * m2))[:, None]
+    np.clip(emi, 0, 0.9, out=emi)
+
+
 def pinta_osso(escuro=1.0, fendas=1.0):
-    """Osso: cavidade e poro escuros na cor, crista polida clara; `escuro` baixa o tom (relíquia velha)."""
+    """Osso: cavidade e poro escuros na cor, crista polida clara; `escuro` baixa o tom (relíquia velha).
+    As peças do cajado (coluna, anel e crânio do abade) têm pintura própria: _osso_cajado."""
     def f_(c):
-        f = _campos_pano(c)
+        f, cj = _campos_pano(c), _caj(c)
+        if not cj["v"].any():
+            return comum(c, f)
+        r = comum(c, f)
+        emi = np.zeros((len(c["pos"]), 3), np.float32)
+        _osso_cajado(c, f, cj, r, emi)
+        _fosco(c, 0.30)
+        r["met"] = np.zeros(len(emi), np.float32)                       # não é metal: liga o AO no mapa ORM
+        if emi.max() > 0.02:
+            r["emi"] = emi
+            _acender(c, 1.0)
+        return r
+
+    def comum(c, f):
         pos, ao = c["pos"], c["ao"]
         cav = np.clip(-(f["fino"] - 0.02) * 2.2, 0, 1)
         cri = np.clip((f["fino"] - 0.06) * 2.0, 0, 1)
@@ -876,9 +1218,72 @@ def pinta_brilho(c):
     """Veias, órbitas, runa, tinteiro: o verde da paleta na emissão e quase nada na cor difusa (a luz
     da cena somava com a emissão, estourava dois canais e virava ciano)."""
     N = len(c["pos"])
-    verde = L("#3DFFC4")
+    verde = L(COR["brasa"])
     v = 0.86 + 0.14 * T.ruido3(c["pos"], 0.004, 98, 2)
-    return dict(cor=np.broadcast_to(verde * 0.05, (N, 3)), emi=verde[None, :] * v[:, None], rug=0.6)
+    emi = verde[None, :] * v[:, None]
+    cj = _caj(c)
+    s = (cj["v"] == 30) | (cj["v"] == 31)                             # órbitas e anel do cajado: brasa no fundo do buraco
+    if s.any():
+        q = cj["c"][s]
+        rad = np.hypot(q[:, 0], q[:, 1]) + 0.22 * (T.ruido3(c["pos"][s], 0.0035, 99, 3) - 0.5)
+        emi[s] = _rampa(rad, (0.0, COR["brasa_nucleo"]), (0.32, COR["brasa_nucleo"]), (0.60, COR["brasa"]), (0.98, COR["brasa_beira"]))
+    return dict(cor=np.broadcast_to(verde * 0.05, (N, 3)), emi=emi, rug=0.6)
+
+
+def pinta_linho(c):
+    """Tira de mortalha na haste: tafetá fino e irregular, encardida, com a beirada de cada volta puída, fiapos
+    e a sombra na volta de baixo. Mais escura que o osso."""
+    import cajado as CJ
+    cj, K = _caj(c), CJ.CODIGO
+    pos, ao, v = c["pos"], c["ao"], cj["v"]
+    N = len(pos)
+    ao = np.where(v == K["ponta"], 0.55 + 0.45 * ao, ao)               # colada na madeira: o raio não enxerga a folga
+    u, w = c["uvm"][:, 0].copy(), c["uvm"][:, 1].copy()                 # m: u na volta, w atravessa a tira
+    beira = np.full(N, 9.0, np.float32)                                # mm até a beirada da tira
+    sombra = np.zeros(N, np.float32)
+    fim = np.full(N, 99.0, np.float32)                                 # mm até a ponta rasgada
+    s = v == K["linho"]
+    if s.any():
+        x, y, z = cj["p"][s].T
+        tr = CJ.Tronco()
+        A = np.arctan2(y - tr.cy(z), x - tr.cx(z))
+        z0, z1 = CJ.Z_LINHO
+        be, so = np.full(len(z), 9.0), np.zeros(len(z))
+        ww = z.copy()
+        for t, meia, fase, inc in CJ.VOLTAS_LINHO:
+            d = np.abs(z - (z0 + t * (z1 - z0) + inc * np.sin(A + fase))) - meia
+            d = d + 1.1 * (T.ruido3(pos[s], 0.0030, 141, 2) - 0.5)
+            dentro = d < 0
+            be, so = np.where(dentro, -d, be), np.where(dentro, 0, np.maximum(so, np.exp(-np.maximum(d, 0) / 2.2)))
+            ww = np.where(dentro, z - (z0 + t * (z1 - z0) + inc * np.sin(A + fase)), ww)
+        beira[s], sombra[s] = np.minimum(be, np.minimum(z - z0, z1 - z) + 0.5), so
+        u[s], w[s] = A * 0.0225, ww / 1000
+    s = v == K["ponta"]
+    if s.any():
+        l = cj["l"][s]
+        beira[s] = (1 - np.abs(l[:, 0])) * 9.5
+        fim[s] = (1 - l[:, 1]) * 110
+        u[s], w[s] = l[:, 1] * 0.11, l[:, 0] * 0.0095
+    irr = 0.0016 * (T.ruido3(pos, 0.012, 142, 2) - 0.5)
+    tom, alt = T.trama_fios(u + irr, w + irr, c["texel_m"], 0.0011, "tafeta")
+    m1, m2, m3 = T.ruido3(pos, 0.028, 143, 3), T.ruido3(pos, 0.006, 144, 3), T.ruido3(pos, 0.0014, 145, 2)
+    k = (1 + 0.22 * np.clip(tom, -1.6, 1.6)) * (0.80 + 0.40 * m2)
+    cor = L(COR["linho"])[None, :] * k[:, None]
+    f = _campos_pano(c)
+    sujo = np.clip(1.5 * sd(0.40, 0.70, m1) * (0.5 + m2) + 1.0 * (1 - ao) + 1.6 * np.clip(-f["fino"], 0, 0.4), 0, 0.9)
+    cor = _mix(cor, L(COR["linho_sujo"])[None, :] * (0.7 + 0.6 * m3)[:, None], 0.85 * sujo)
+    # beirada puída: 2 mm sem trama fechada, fiapo claro e buraco escuro alternados
+    puido = (1 - sd(0.3, 2.4, beira + 2.2 * (m2 - 0.5))) * 0.8
+    fio = T.ruido3(pos, 0.0022, 146, 2)
+    cor = _mix(cor, _mix(np.broadcast_to(L(COR["linho_sujo"]) * 0.55, (N, 3)), L(COR["linho_fio"])[None, :] * 0.85, sd(0.35, 0.70, fio)), puido)
+    parede = (v == K["ponta"]) & (beira < 0.35)                          # espessura da tira: linho encardido, sem desenho
+    cor[parede] = L(COR["linho_sujo"]) * 0.9
+    # ponta rasgada: só fios ao comprido nos últimos 12 mm
+    rasgo = 1 - sd(5.0, 15.0, fim + 9 * (m2 - 0.5))
+    fio2 = T.ruido3(np.stack([w / 0.0009, u / 0.014, 0 * u], -1).astype(np.float32), 1.0, 147, 1)
+    cor = _mix(cor, _mix(np.broadcast_to(L(COR["linho_sujo"]) * 0.30, (N, 3)), L(COR["linho_fio"])[None, :], sd(0.40, 0.58, fio2)), 0.9 * rasgo)
+    cor = cor * (1 - 0.62 * sombra)[:, None] * (0.14 + 0.86 * np.clip(ao / 0.92, 0, 1) ** 1.3)[:, None]
+    return dict(cor=cor, rug=0.96, h=0.10 * alt - 0.35 * puido * (1 - fio) - 0.5 * rasgo * (1 - sd(0.35, 0.6, fio2)) + 0.3 * (m2 - 0.5))
 
 
 def pinta_ferro(c):
@@ -891,7 +1296,51 @@ def pinta_ferro(c):
     mult = (cor * (1 + 0.22 * risco) * (0.25 + 0.75 * ao))[:, None] * (
         1 - quente[:, None] * np.array([0.05, 0.24, 0.42], np.float32))
     print("[materiais] ferro:", json.dumps(est["escuro_por_grupo"], ensure_ascii=False))
-    return dict(cor=L("#8A8C90")[None, :] * mult, rug=np.clip(rug + 0.10 * quente - 0.05 * risco, 0.2, 0.8), met=met, h=h)
+    r = dict(cor=L("#8A8C90")[None, :] * mult, rug=np.clip(rug + 0.10 * quente - 0.05 * risco, 0.2, 0.8), met=met, h=h)
+    _ferro_forjado(c, r)
+    return r
+
+
+def _ferro_forjado(c, r):
+    """Ponteira, virola, gancho, cravos e sino: ferro batido escuro e contínuo (sem mancha recortada). Tom por
+    pancada de martelo, óxido castanho só nas frestas, fio e lábio gastos até o metal."""
+    f, cj = _campos_pano(c), _caj(c)
+    v = cj["v"]
+    papel, sino = c.get("papel"), f["peca"] == "campainha"
+    s = np.nonzero((v >= 70) | sino)[0]
+    if not len(s):
+        return
+    p, ao = c["pos"][s], np.clip(c["ao"][s] / 0.92, 0, 1)
+    fino = f["fino"][s]
+    vals = lambda nome: np.clip(T.no_texel(c, {ob.name: T.attr_np(ob, nome) for ob in c["objs"]}), 0, 1)[s]     # noqa: E731
+    tem = any(ob.data.attributes.get("quina") for ob in c["objs"])
+    qn, cv = (vals("quina"), vals("cavidade")) if tem else (0 * ao, 0 * ao)
+    qa = _quina(c, c["mat"], 0.0022, 32.0)[s]
+    m1, m2, m3 = T.ruido3(p, 0.030, 191, 3), T.ruido3(p, 0.007, 192, 3), T.ruido3(p, 0.0018, 193, 2)
+    d1, _, cel = T.voronoi3(p + 0.003 * (m2[:, None] - 0.5), 0.0095, 194)                    # pancadas de ~9 mm
+    risco = 1 - sd(0.0, 0.06, np.abs(T.ruido3(p @ _giro(35) * np.array([1, 1, 0.08], np.float32), 0.0022, 195, 1) - 0.5))
+    g = np.clip(0.95 * qa + 0.75 * sd(0.45, 1.0, qn) + 1.4 * np.clip(fino - 0.12, 0, 0.4), 0, 1) * (0.45 + 0.9 * m2)
+    vs, z = v[s], cj["p"][s][:, 2]
+    fio = (vs == 70) * (1 - sd(7.0, 15.0, z + 8 * (m2 - 0.5)))                                  # a sapata raspa no chão
+    if papel is not None:
+        pp = papel[s]
+        roca = np.isin(pp, ("elo", "badalo")) * 0.55
+        g = np.maximum(g, roca * sd(0.35, 0.75, 0.5 * m1 + 0.5 * m2 + 0.4 * np.clip(fino, 0, 0.4)))
+    ex = c.get("exposto")
+    if ex is not None:
+        g = np.maximum(g, 0.9 * sd(0.45, 0.85, ex[s]) * sino[s] * (0.55 + 0.6 * m2))              # lábio do sino
+    raspa = T.ruido3(p * np.array([1, 1, 0.12], np.float32), 0.0024, 196, 2)                   # riscos para cima, do chão
+    g = np.clip(np.maximum(g, np.maximum(fio * (0.45 + 0.9 * raspa), (vs == 70) * 0.8 * sd(34.0, 8.0, z) * sd(0.56, 0.72, raspa))), 0, 1)
+    cav = np.clip(1.1 * cv + np.clip(-(fino + 0.04) * 2.2, 0, 1) + 1.1 * sd(0.75, 0.25, ao), 0, 1) * (1 - g)
+    cor = L(COR["ferro_forja"])[None, :] * ((0.92 + 0.16 * cel) * (0.55 + 0.9 * m1) * (0.85 + 0.3 * m2) * (1 + 0.08 * risco))[:, None]
+    ox = np.clip(sd(0.10, 0.60, cav * (0.55 + 0.9 * m2)) + 0.45 * sd(0.60, 0.80, 0.6 * m1 + 0.4 * m2), 0, 0.92) * (1 - g)
+    cor = _mix(cor, L(COR["ferro_oxido"])[None, :] * (0.45 + 0.9 * m3)[:, None], 0.85 * ox)
+    cor = _mix(cor, L(COR["ferro_gasto"])[None, :] * (0.78 + 0.22 * m3)[:, None], 0.92 * g)
+    cor = cor * (0.20 + 0.80 * ao ** 1.2)[:, None]
+    r["cor"][s] = cor
+    r["rug"][s] = np.clip(0.38 + 0.16 * (m1 - 0.5) + 0.10 * (m2 - 0.5) + 0.30 * ox - 0.16 * g, 0.22, 0.85)
+    r["met"][s] = np.clip(1 - 0.85 * sd(0.35, 0.8, ox), 0, 1)
+    r["h"][s] = -0.42 * np.exp(-(d1 / 0.42) ** 2) + 0.05 * m3 - 0.12 * ox * m3
 
 
 # ---- armadura (armadura.py, armadura-v3.md seção 4): ferro__negro, osso__placa, couro ----
@@ -1136,21 +1585,23 @@ def itens_pintados(usados):
         dict(mat="cinza_mortalha__corda", n=512, n_nrm=0, pintor=pinta_corda, ladrilho=corda, tipo="corda pintada",
              uso="cinto e cordão do crânio (cânhamo, fundo escuro entre as pernas)"),
         dict(mat="cinza_mortalha__madeira", n=1024, n_nrm=1024, pintor=pinta_madeira, ladrilho=mad, tipo="madeira pintada",
-             uso="haste do cajado: freixo escurecido a fogo, veio, sulcos e quina gasta"),
+             uso="haste e raízes do cajado: freixo queimado, veio torcido, nós, 41 talhos a faca, polida perto da pega"),
+        dict(mat="cinza_mortalha__linho", n=512, n_nrm=512, pintor=pinta_linho, tipo="linho pintado",
+             uso="tira de mortalha do cajado: trama fina, encardida, beirada puída"),
         dict(mat="cinza_mortalha__couro", n=1024, n_nrm=512, pintor=pinta_couro, ladrilho=couro, tipo="couro pintado",
              uso="capa do livro, amarras, tiras (couro escuro, quina gasta)"),
         dict(mat="ferro", n=1024, n_nrm=1024, pintor=pinta_ferro, tipo="ferro pintado", uso=FERRO["uso"]),
         dict(mat="osso", n=1024, n_nrm=512, pintor=pinta_osso(0.86), tipo="osso pintado",
-             uso="crânio do abade, rosário e ossos do escapulário (cavidade, fendas, crista polida)"),
-        dict(mat="osso__velho", n=512, n_nrm=512, pintor=pinta_osso(0.62), tipo="osso pintado",
-             uso="crânio do peregrino no cinto (mais escuro)"),
+             uso="crânio do abade e anel (com a luz das órbitas derramada), rosário e ossos do escapulário"),
+        dict(mat="osso__velho", n=1024, n_nrm=1024, pintor=pinta_osso(0.62), tipo="osso pintado",
+             uso="coluna do cajado (madeira que vira osso, vértebras 1 a 5) e crânio do peregrino no cinto"),
         dict(mat="pele", n=1024, n_nrm=512, pintor=pinta_pele, ladrilho=pele, tipo="pele pintada",
              uso="rosto na sombra do capuz, pescoço, mão esquerda"),
         dict(mat="cinza_mortalha__pelo", n=512, n_nrm=0, pintor=pinta_barba, ladrilho=pelo, tipo="pelo pintado",
              uso="barba por fazer, na sombra do capuz"),
         dict(mat="necrose", n=512, n_nrm=0, pintor=pinta_necrose, tipo="pele pintada", uso="mão e antebraço direitos"),
         dict(mat="olhos", n=256, n_nrm=0, pintor=pinta_olhos, tipo="olho pintado", uso="íris acesa, branco escuro"),
-        dict(mat="espectral", n=256, n_nrm=0, pintor=pinta_brilho, tipo="brilho", uso="veias, órbitas, runa, tinteiro"),
+        dict(mat="espectral", n=512, n_nrm=0, pintor=pinta_brilho, tipo="brilho", uso="veias, órbitas, runa, tinteiro"),
         dict(mat="espectral__alma", n=256, n_nrm=0, pintor=pinta_alma, tipo="chama pintada",
              uso="almas: núcleo claro, pontas transparentes"),
     ]
@@ -1279,7 +1730,7 @@ def ferro_por_texel(campos):
         chave = "arame" if pp == "arame" else pc
         grupo[i] = grupos.setdefault(chave, len(grupos))
         alvo[i] = FERRO["alvo"].get(chave, FERRO["alvo"]["ferragens"])
-    campos["papel"], campos["peca_texel"], campos["grupos"] = papel_t, peca_t, grupos
+    campos["papel"], campos["peca_texel"], campos["grupos"], campos["exposto"] = papel_t, peca_t, grupos, expo
     return dict(exposicao=expo, alvo_escuro=alvo, grupo=grupo, terra=terra)
 
 
