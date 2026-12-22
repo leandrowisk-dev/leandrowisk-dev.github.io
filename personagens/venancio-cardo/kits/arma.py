@@ -569,7 +569,7 @@ def _bracos(m):
     return obs + outros
 
 
-def _coxim(m):
+def _coxim(m, arv):
     """Almofada de ouro de 8 gomos com friso, sobre um colarinho; em cima, o cálice onde a nuca assenta."""
     PR = _pr()
     perfil = [(18, 1861, 0), (30, 1864, 0.4), (42, 1873, 0.9), (47, 1886, 1), (45, 1898, 1), (36, 1909, 0.8), (22, 1915, 0.3), (14, 1916, 0)]
@@ -586,7 +586,10 @@ def _coxim(m):
     PR.uv_smart(ob, 60)
     obs = [PR.acabar(ob, 26, wn=False)]
     obs.append(_torno("colarinho", [(27, 1836), (28, 1842), (24, 1846), (19, 1851), (19, 1856), (26, 1860), (28, 1864), (22, 1868)], m["ouro"], 16))
-    obs.append(_torno("calice", [(24, 1908), (25, 1914), (17, 1920), (13.5, 1932), (15, 1940), (19, 1944), (15, 1948), (20, 1958), (30, 1970), (34, 1982), (30, 1984), (0, 1976)], m["ouro"], 12, (0, 8, 0)))
+    # o cálice sobe até entrar 2 mm no osso
+    toca = [arv.ray_cast(Vector(_m((31 * math.cos(a), 8 + 31 * math.sin(a), 1950))), Vector((0, 0, 1)), 0.09)[0] for a in np.linspace(0, 2 * math.pi, 24)]
+    sobe = min((h.z * 1000 + CJ.PEGA_Z for h in toca if h is not None), default=1982.0) + 2 - 1984
+    obs.append(_torno("calice", [(24, 1908), (25, 1914), (17, 1920), (13.5, 1932), (15, 1940), (19, 1944), (15, 1948), (20, 1958 + sobe * 0.5), (30, 1970 + sobe), (34, 1982 + sobe), (30, 1984 + sobe), (0, 1976 + sobe)], m["ouro"], 12, (0, 8, 0)))
     return obs
 
 
@@ -638,7 +641,7 @@ def arma_4(m):
     sino += [PR.acabar(pg, 50, wn=False), laco]
     galao = [o for o in cr if o.name.startswith(("tira", "no"))]
     return {"haste": pau, "ferragem": pega + CJ.ponteira(m) + CJ.virola(m) + corpo, "bracos_em_t": _bracos(m),
-            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m) + borlas + aneis + ouro + galao + [_faixa_no_cranio(m, arv, M, m["ouro"])],
+            "ouro_menor": CJ.gancho(dict(m, ferro=m["ouro"])) + _coxim(m, arv) + borlas + aneis + ouro + galao + [_faixa_no_cranio(m, arv, M, m["ouro"])],
             "janelas_do_no": fundo, "cranio_e_ossos": [o for o in cr if o not in galao] + ossos, "sino": sino}
 
 
@@ -906,7 +909,7 @@ def arma_6(m):
         cr.append(v)
     cr.append(_tubo("medula", [(0, 0, 1830), (0, 4, 1880), (0, 10, 1950)], 11, osso, 8))
     s = CJ.CRANIO["escala"]
-    boca = PR.esfera("fundo_da_boca", (0, 0.000, -0.080 * s), (0.026 * s, 0.006 * s, 0.028 * s), m["luz"], 10, 6)
+    boca = PR.esfera("fundo_da_boca", (0, 0.003, -0.078 * s), (0.013 * s, 0.007 * s, 0.034 * s), m["luz"], 10, 6)
     PR.transformar(boca, M)
     orb = [o for o in cr if o.name.startswith("orb")] + [PR.acabar(boca, 80, wn=False)]
     # tira arrebentada: passa pelo alto da cabeça e as 2 pontas pendem
@@ -961,6 +964,7 @@ def arma_6(m):
     bm.to_mesh(sino[0].data)
     bm.free()
     zb = zi * 1000 + CJ.PEGA_Z
+    sino.append(_tubo("haste_do_badalo", [(0, -72, zb + 86), (0, -72, zb + 22)], 2.2, m["metal_preto"], 4))
     sino.append(_tubo("badalo", [(0, -72, zb + 26), (1, -72, zb + 18), (0, -73, zb + 4), (-3, -75, zb - 14), (-9, -78, zb - 34)], [3, 6.5, 7.0, 5.0, 1.4], osso, 6, 40))
     ferragem = CJ.pega(m) + [esp] + CJ.virola(m) + CJ.gancho(m)
     return {"haste_de_vertebras": haste, "rachaduras": [racha], "ferragem": ferragem + [tira], "garra": [p[0] for p in pares], "luz": [p[1] for p in pares],
