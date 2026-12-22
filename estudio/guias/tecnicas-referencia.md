@@ -38,6 +38,11 @@ aleatórios. `f` = 0 em cima, 1 na barra; `k` = 0..1 na largura; `liso` = smooth
   barra, 65% cheio, 90 traços por metro, −35%. Costura do meio das costas com 2,2 mm, −40%.
   Peça aplicada: sombra de 4 mm em volta, −30%.
 - O pano é **limpo**. O interesse vem da prega, da faixa, da costura e do contraste entre peças.
+- A régua é sempre o arquivo **original** que o usuário mandou, em qualidade cheia; nunca a
+  versão leve ou reduzida dele.
+- **Riqueza vem de materiais diferentes lado a lado** (na referência: aço, malha, couro, pelo
+  e linho). Personagem quase só de pano liso perde, por melhor que seja a dobra. Cada
+  personagem precisa de 4 ou mais materiais próprios dele que se separem a 4 m.
 - Conferir sempre em **pose** (`idle-loop`), ao lado da referência e na mesma luz. A T-pose
   esconde a saia que afunila nas pernas e a capa que vira tábua.
 
