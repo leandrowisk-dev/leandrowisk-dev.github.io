@@ -43,11 +43,10 @@
     },
     "animador": {
       "inicio": "2026-12-22T11:25:21+00:00",
-      "estado": "concluido",
-      "nota": "Mão esquerda segura o terço, fora do pano nas 10 animações",
-      "fim": "2026-12-22T14:14:14+00:00"
+      "estado": "correcao",
+      "nota": "Cajado: tirando um tranco na magia e a haste que entra na saia no golpe"
     }
   },
-  "atualizado": "2026-12-22T16:06:49+00:00",
-  "rodada": 11
+  "atualizado": "2026-12-22T16:11:17+00:00",
+  "rodada": 12
 }

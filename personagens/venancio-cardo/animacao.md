@@ -1,22 +1,22 @@
 # Venâncio Cardo — Animação
 
-Primeira entrega do Animador. O modelo é o render #17, já texturizado. Nada da forma, das
-roupas, dos props nem das texturas mudou. Foram acrescentados três tipos de coisa:
+O Animador acrescenta ao modelo três coisas, sem mudar forma, roupas, props nem texturas:
 - 39 ossos secundários (`sec_*`) filhos dos ossos Mixamo, que continuam intactos;
 - 10 ações a 30 fps no `.glb` e no `.fbx`;
 - um `venancio-cardo_mixamo.fbx` só com os 52 ossos, para enviar ao Mixamo.
 
-O descanso continua em T-pose: `tpose.png` saiu idêntico, com 0 pixels diferentes.
+O descanso continua em T-pose.
 
 **Arquivos**
 - `animacao.py` (este personagem): ossos, pesos, molas e ações. O `modelo.py` o chama
   antes das saídas.
-- `estudio/animacao.py` (biblioteca): FK/IK, mola dos `sec_*`, gravação das ações e prévias.
-  Para gerar as prévias: `python3 estudio/animacao.py previas personagens/venancio-cardo`.
+- `estudio/animacao.py` (biblioteca): FK/IK, mola dos `sec_*`, gravação das ações.
   Para conferir o `.glb`: `python3 estudio/animacao.py conferir personagens/venancio-cardo`.
-- `animacoes/<ação>.gif`: 12 quadros de 320 px cada, renderizados em Cycles CPU a partir do
-  `.glb` reimportado num Blender limpo. A câmera é fixa em 3/4 (azimute 40°, do lado do livro)
-  e o chão é xadrez.
+- `animacoes/<ação>.gif` (10, um por ação): feitos do `venancio-cardo.glb` final num renderizador
+  web (three.js), com 480 px de altura e até 1,5 MB. A câmera é fixa em 3/4 de frente, com o cajado
+  inteiro no quadro e o chão xadrez, que recua a 0,60 e a 2,40 m/s no `walk-loop` e no `run-loop`.
+  O `attack.gif` segue pelo `idle-loop` inteiro, para mostrar a volta ao parado.
+  `estudio/animacao.py previas` faz a versão antiga, em Cycles; não a rode, porque ela os sobrescreve.
 
 ## Ações
 
@@ -304,7 +304,14 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
 - **Dano e movimento:** o `hit` é só frontal. Não há variações (hit_back, hit_left).
 - **Root motion nos golpes:** é zero. O pé avança e volta, para a engine não precisar de root
   motion nos ataques.
-- **Prévias:** foram feitas com 12 amostras e *denoise*, em 320 px.
+
+## Defeitos conhecidos
+Medidos na cena final, com a haste do cajado contra a malha da saia em todos os quadros:
+- **`cast`, quadros 13, 14 e 22:** o cajado dá um tranco. A ponteira pula cerca de 9 cm em direção à
+  saia e volta no quadro 15 (e no 23); no 22 ela encosta no pano.
+- **`attack`, quadro 9:** a ponta de baixo da haste some dentro da saia por um quadro.
+- **`death`, 37 a 79:** a ponteira atravessa o pano aberto no chão enquanto ele está de joelhos.
+- **`hit` 7 a 14, `summon` 13 a 22 e 40 a 45, `turn_l` 22 a 26:** a haste corta a borda da saia.
 
 ## Dúvidas para o Diretor
 1. **Curvas do Mixamo:** ao tocar uma ação de lá, a emenda com o `idle-loop` precisa de *blend*.
@@ -312,7 +319,5 @@ recusa ossos extras vem de relatos de fórum (guia, seção 2); falta confirmar 
    `RightHand`).
 3. **Velocidades:** andar a 0,60 m/s (lento, de propósito) e correr a 2,40 m/s. O design de
    jogo quer outros números?
-4. **`modelo.md`:** a seção "Instruções de uso" ainda manda enviar o `venancio-cardo.fbx` ao
-   Mixamo. O certo agora é o `_mixamo.fbx`. Não editei o documento do Modelador.
-5. **Tamanho:** o `.fbx` passou de 10,7 para 19,0 MB, com 11 takes (medida antiga) × 91 ossos por quadro. Se
-   pesar, dá para usar `bake_anim_simplify_factor` 0,5–1,0 no FBX. O `.glb` subiu só 1,1 MB.
+4. **Tamanho:** `.glb` 19,2 MB, `.fbx` 25,4 MB e `_mixamo.fbx` 17,2 MB. Se o `.fbx` pesar, dá para usar
+   `bake_anim_simplify_factor` 0,5–1,0.
