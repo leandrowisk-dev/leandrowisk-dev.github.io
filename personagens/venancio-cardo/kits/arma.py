@@ -106,6 +106,9 @@ def materiais(nivel, contexto=None):
             pal = next(n["paleta"] for n in json.load(fh)["niveis"] if n["nivel"] == nivel)
     faz = ctx.get("material") or (lambda chave, d: material_simples("arma_t%d_%s" % (nivel, chave), d))
     m = {k: faz(k, d) for k, d in pal.items()}
+    for k in ("osso_cranio", "osso_femur"):                          # só a arma do nível 5 usa: não estão no TOM do comum.py
+        if k in m:
+            _gasto(m[k], pal[k]["hex"])
     f = FAMILIA[nivel]
     if "madeira" in m:
         m["cinza_mortalha__madeira"] = m["madeira"]
@@ -118,22 +121,13 @@ def materiais(nivel, contexto=None):
     return m
 
 
-def _tom(mt, sufixo, hexa, rug=None):
-    """O mesmo material noutro tom. As chaves "hex", "quina" e "sujo" são as que o acabamento dos kits lê."""
-    novo = bpy.data.materials.get(mt.name + "_" + sufixo)
-    if novo is None:
-        novo = mt.copy()
-        novo.name = mt.name + "_" + sufixo
-        b = next(n for n in novo.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        b.inputs["Base Color"].default_value = _lin(hexa)
-        if rug is not None:
-            b.inputs["Roughness"].default_value = rug
-        if "hex" in novo:
-            c = [int(hexa[i:i + 2], 16) for i in (1, 3, 5)]
-            novo["hex"] = hexa
-            novo["quina"] = "#" + "".join("%02X" % min(255, int(x + (255 - x) * 0.45)) for x in c)
-            novo["sujo"] = "#" + "".join("%02X" % int(x * 0.42) for x in c)
-    return novo
+def _gasto(mt, hexa):
+    """Tom da quina e da sujeira tirado da própria cor, nas chaves que o acabamento dos kits lê."""
+    c = [int(hexa[i:i + 2], 16) for i in (1, 3, 5)]
+    if "quina" in mt:
+        mt["quina"] = "#" + "".join("%02X" % int(x + (255 - x) * 0.45) for x in c)
+        mt["sujo"] = "#" + "".join("%02X" % int(x * 0.42) for x in c)
+        mt["forca"] = 0.7
 
 
 def _campo(nome, f, C, tris, mat, vivo=40, alisa=0.5):
@@ -229,8 +223,14 @@ def _pescoco(m, pts, r0, r1, mat, tris=260, semente=4):
     return _campo("pescoco", f, C, tris, mat, 40)
 
 
-def _cranio(m, centro, atado=True, tris=1900):
-    return CJ.cranio_atado(m, centro, CJ.CRANIO["escala"], 0, 0, tris, atado)
+# nível -> (origem do crânio em mm, graus que ele ergue o rosto): a câmera do jogo vem de cima (33°) e a sobrancelha
+# esconde o olho aceso do crânio reto; com o queixo erguido os dois aparecem
+CRANIO = {3: ((0, -4, 1964), 15), 4: ((0, -2, 2033), 15), 5: ((0, -32, 1950), 10), 6: ((0, -4, 1990), 15)}
+
+
+def _cranio(m, nivel, atado=True, tris=1900):
+    centro, ergue = CRANIO[nivel]
+    return CJ.cranio_atado(m, centro, CJ.CRANIO["escala"], -ergue, 0, tris, atado)
 
 
 def _haste_e_pega(m, talhos=41, passo=31.0):
@@ -539,9 +539,9 @@ def _bico(m):
 
 def arma_3(m):
     pau, pega = _haste_e_pega(m)
-    cr, arv, M = _cranio(m, (0, -10, 1964))
+    cr, arv, M = _cranio(m, 3)
     penas = [_pena(m, -1, True), _pena(m, 1, False)]
-    colo = _pescoco(m, ((0, 0, 1812), (0, 2, 1850), (0, 8, 1890), (0, 8, 1925)), 17, 11, m["madeira"])
+    colo = _pescoco(m, ((0, 0, 1812), (0, 2, 1850), (0, 8, 1885), (0, 14, 1930)), 17, 11, m["madeira"])
     aneis = [_torno("anel", [(24.5, z - 4), (29.5, z - 3.4), (30.5, z), (29.5, z + 3.4), (24.5, z + 4)], m["latao"], 18) for z in (1798, 1833)]
     copo = _torno("copo", [(26, 1833), (28, 1842), (21, 1852), (19, 1860), (16.5, 1862)], m["aco"], 14)
     return {"haste": pau, "pega_e_tira": pega + [o for o in cr if o.name.startswith(("tira", "no"))],
@@ -667,28 +667,29 @@ def _coxim(m, arv):
     PR.uv_smart(ob, 60)
     obs = [PR.acabar(ob, 26, wn=False)]
     obs.append(_torno("colarinho", [(27, 1836), (28, 1842), (24, 1846), (19, 1851), (19, 1856), (26, 1860), (28, 1864), (22, 1868)], m["ouro"], 16))
-    # o cálice sobe até entrar 2 mm no osso
-    toca = [arv.ray_cast(Vector(_m((31 * math.cos(a), 8 + 31 * math.sin(a), 1950))), Vector((0, 0, 1)), 0.09)[0] for a in np.linspace(0, 2 * math.pi, 24)]
-    sobe = min((h.z * 1000 + CJ.PEGA_Z for h in toca if h is not None), default=1982.0) + 2 - 1984
-    obs.append(_torno("calice", [(24, 1908), (25, 1914), (17, 1920), (13.5, 1932), (15, 1940), (19, 1944), (15, 1948), (20, 1958 + sobe * 0.5), (30, 1970 + sobe), (34, 1982 + sobe), (30, 1984 + sobe), (0, 1976 + sobe)], m["ouro"], 12, (0, 8, 0)))
+    # o cálice sobe até a metade da volta entrar no osso (o crânio ergue o rosto)
+    toca = [arv.ray_cast(Vector(_m((31 * math.cos(a), 14 + 31 * math.sin(a), 1945))), Vector((0, 0, 1)), 0.09)[0] for a in np.linspace(0, 2 * math.pi, 24)]
+    sobe = float(np.median([h.z * 1000 + CJ.PEGA_Z for h in toca if h is not None])) + 2 - 1984
+    obs.append(_torno("calice", [(24, 1908), (25, 1914), (17, 1920), (13.5, 1932), (15, 1940), (19, 1944), (15, 1948), (20, 1958 + sobe * 0.5), (30, 1970 + sobe), (34, 1982 + sobe), (30, 1984 + sobe), (0, 1976 + sobe)], m["ouro"], 12, (0, 14, 0)))
     return obs
 
 
-def _faixa_no_cranio(m, arv, M, mat, larg=0.022, alto=0.028):
+def _faixa_no_cranio(m, arv, M, mat, larg=0.020, alto=0.040):
     """Aro que assenta na testa e dá a volta na calota: cada altura do aro segue o osso dela."""
     PR = _pr()
     s = CJ.CRANIO["escala"]
     n, hs = 32, (-larg / 2, 0.0, larg / 2)
     ang = np.arange(n) * 2 * math.pi / n
     c = [M @ (Vector((0, 0.010, alto + 0.012 * math.sin(a))) * s) for a in ang]
+    cima = (M.to_3x3() @ Vector((0, 0, 1))).normalized()
     fora = [(M.to_3x3() @ Vector((math.cos(a), math.sin(a), 0.0))).normalized() for a in ang]
     R = np.zeros((3, n))
     for j, dz in enumerate(hs):
         for k in range(n):
             for da in (-0.07, 0.0, 0.07):
                 for e in (-0.003, 0.003):
-                    f = Matrix.Rotation(da, 3, "Z") @ fora[k]
-                    h = arv.ray_cast(c[k] + Vector((0, 0, dz + e)) + f * 0.2, -f, 0.25)[0]
+                    f = Matrix.Rotation(da, 3, cima) @ fora[k]
+                    h = arv.ray_cast(c[k] + cima * (dz + e) + f * 0.2, -f, 0.25)[0]
                     if h is not None:
                         R[j, k] = max(R[j, k], (h - c[k]).dot(fora[k]))
         for _ in range(8):
@@ -696,7 +697,7 @@ def _faixa_no_cranio(m, arv, M, mat, larg=0.022, alto=0.028):
     R[1] = np.maximum(R[1], (R[0] + R[2]) / 2)
     w = larg / 2
     perfil = [(-w, -0.0005), (-w, 0.0054), (-w * 0.70, 0.0054), (-w * 0.60, 0.0036), (w * 0.60, 0.0036), (w * 0.70, 0.0054), (w, 0.0054), (w, -0.0005)]
-    vs = [c[k] + fora[k] * (float(np.interp(z, hs, R[:, k])) + e) + Vector((0, 0, z)) for z, e in perfil for k in range(n)]
+    vs = [c[k] + fora[k] * (float(np.interp(z, hs, R[:, k])) + e) + cima * z for z, e in perfil for k in range(n)]
     fs = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(perfil) - 1) for k in range(n)]
     ob = PR.malha("aro_da_testa", vs, fs, mat)
     PR.uv_smart(ob, 66)
@@ -706,7 +707,7 @@ def _faixa_no_cranio(m, arv, M, mat, larg=0.022, alto=0.028):
 def arma_4(m):
     PR = _pr()
     pau, pega = _haste_e_pega(m, passo=38.0)
-    cr, arv, M = _cranio(dict(m, cinza_mortalha__couro=m["ouro"]), (0, -10, 2035), tris=1520)
+    cr, arv, M = _cranio(dict(m, cinza_mortalha__couro=m["ouro"]), 4, tris=1520)
     corpo, ouro, fundo, ossos = _no_do_abade(m)
     aneis = [_torno("friso", [(24.5, z - 2.6), (29.6, z - 2), (29.6, z + 2), (24.5, z + 2.6)], m["ouro"], 14) for z in (1799, 1831)]
     tr = CJ.Tronco()
@@ -769,7 +770,7 @@ def arma_5(m):
         x, y, _ = _polar(119, g, 0)
         miudo.append(_torno("corucheu", [(5.5, 2094), (6.0, 2100), (3.6, 2103), (4.8, 2110), (0, 2132)], prata, 6, (x, y, 0), vivo=50))
     # colunas: 5 fêmures com capas; falta o da frente
-    fem = _femur(dict(m, osso_prateado=_tom(m["osso_prateado"], "femur", "#93A9B0", 0.62)))
+    fem = _femur(dict(m, osso_prateado=m["osso_femur"]))
     cols = []
     for g in (60, 120, 180, 240, 300):
         o = fem if g == 300 else fem.copy()
@@ -793,12 +794,12 @@ def arma_5(m):
     # velas de cristal com a chama dentro
     cristais = []
     for x, h in ((-44, 150), (0, 190), (44, 130)):
-        c = (x, 72, 0)
-        cristais.append(_torno("cristal", [(13, 1829), (16, 1840), (15, 1830 + h - 34), (9.5, 1830 + h - 14), (0, 1830 + h)], m["cristal"], 6, c, vivo=20))
+        c, e = (x, 78 if x else 83, 0), (1.0 if x else 0.78)                 # a do meio é mais fina: cabe entre a nuca e o fêmur
+        cristais.append(_torno("cristal", [(13 * e, 1829), (16 * e, 1840), (15 * e, 1830 + h - 34), (9.5 * e, 1830 + h - 14), (0, 1830 + h)], m["cristal"], 6, c, vivo=20))
         luzes.append(_torno("chama", [(0, 1830 + h - 66), (5.2, 1830 + h - 54), (6.0, 1830 + h - 46), (2.6, 1830 + h - 30), (0, 1830 + h - 14)], m["chama"], 6, c, vivo=60))
     # 3 brancos que não se confundem: crânio em osso velho, fêmur azulado e fosco, prata que reflete
-    cr, arv, M = _cranio(dict(m, osso=_tom(m["osso_prateado"], "cranio", "#D8C69C", 0.55)), (0, -34, 1955))
-    ped = _torno("pedestal", [(34, 1834), (36, 1840), (22, 1846), (13, 1858), (11, 1900), (12, 1912)], prata, 12, (0, -26, 0))
+    cr, arv, M = _cranio(dict(m, osso=m["osso_cranio"]), 5)
+    ped = _torno("pedestal", [(34, 1834), (36, 1840), (22, 1846), (13, 1858), (11, 1902), (14, 1924)], prata, 12, (0, -26, 0))
     # sinais acesos na faixa (rascunho: a forma da letra é da textura) e luz no fundo dos 41 talhos
     sinais = []
     def traco(k, u0, z0, u1, z1, e=1.5):
@@ -834,7 +835,7 @@ def arma_5(m):
     tira = [o for o in cr if o.name.startswith(("tira", "no"))]
     orb = [o for o in cr if o.name.startswith("orb")]
     return {"haste": pau, "torre": pega + CJ.ponteira(m) + virola + [base, telhado, ped] + barra + miudo + tira, "faixa_do_telhado": [faixa],
-            "runas_do_telhado": [sin], "colunas_e_cranio": cols + [o for o in cr if o not in tira and o not in orb], "cristais": cristais,
+            "runas_do_telhado": [sin], "colunas": cols, "cranio": [o for o in cr if o not in tira and o not in orb], "cristais": cristais,
             "orbitas_e_chamas": orb + luzes, "sino": _sino(m, "prata")}
 
 
@@ -987,15 +988,15 @@ def arma_6(m):
     # garra
     pares = [_costela(m, g, z, g == 55) for g, z in COSTELAS]
     # crânio de boca aberta sobre 2 vértebras pequenas
-    cr, arv, M = _cranio(m, (0, -10, 1990), atado=False)
+    cr, arv, M = _cranio(m, 6, atado=False)
     _boca_aberta(cr[0], M)
     for k, z in enumerate((1850, 1884, 1917)):
         v = CJ.vertebra(m, 32, 34 - 2 * k, 28, 10, 48 - 4 * k, semente=8 + k, tris=170, osso="osso", ordem=8)
         PR.transformar(v, Matrix.Translation(Vector(_m((0, 2 + 3 * k, z)))) @ Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0))).to_4x4())
         cr.append(v)
-    cr.append(_tubo("medula", [(0, 0, 1830), (0, 4, 1880), (0, 10, 1950)], 11, osso, 8))
+    cr.append(_tubo("medula", [(0, 0, 1830), (0, 4, 1880), (0, 10, 1925), (0, 14, 1955)], 11, osso, 8))
     s = CJ.CRANIO["escala"]
-    boca = PR.esfera("fundo_da_boca", (0, 0.003, -0.078 * s), (0.013 * s, 0.007 * s, 0.034 * s), m["luz"], 10, 6)
+    boca = PR.esfera("fundo_da_boca", (0, 0.010 * s, -0.078 * s), (0.013 * s, 0.007 * s, 0.034 * s), m["luz"], 10, 6)
     PR.transformar(boca, M)
     orb = [o for o in cr if o.name.startswith("orb")] + [PR.acabar(boca, 80, wn=False)]
     # tira arrebentada: passa pelo alto da cabeça e as 2 pontas pendem

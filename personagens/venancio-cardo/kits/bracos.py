@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from mathutils import Vector
 
 import armadura as ARM
 import comum as C
@@ -13,6 +14,47 @@ from volume import caixa2, gauss, liso, smin
 
 P = C.P
 B = 118.0
+
+
+def alargar(obs, ctx, t_pele):
+    """O braço esquerdo tem a manga justa da túnica por baixo: a peça espelhada abre, em cada altura, o que a manga
+    passa da pele do direito."""
+    if "folga_esq" not in ctx.cache:
+        t = ctx.arvore("habito_tronco")
+        eixo = {}
+        for ld in ("Left", "Right"):
+            o = ctx.arm.data.bones[P + ld + "ForeArm"]
+            p = np.array(o.tail_local)
+            d = np.array(o.head_local) - p
+            eixo[ld] = p, d / np.linalg.norm(d)
+        us, dif = np.arange(.014, .150, .006), []
+        for u in us:
+            m = 0.0
+            for g in np.arange(36) * math.pi / 18:
+                r = []
+                for ld, arv in (("Left", t), ("Right", t_pele)):
+                    p, d = eixo[ld]
+                    lado = np.cross(d, [0, 0, 1.0]) * (1 if ld == "Left" else -1)
+                    lado /= np.linalg.norm(lado)
+                    q = np.cross(lado, d)
+                    q = q * np.sign(q[2])
+                    r.append(V.raio_max(arv, Vector(p + d * u), Vector(lado * math.cos(g) + q * math.sin(g)), .055))
+                if r[0] and r[1]:
+                    m = max(m, r[0] - r[1])
+            dif.append(m)
+        from scipy import ndimage as ndi
+        ctx.cache["folga_esq"] = eixo["Left"], us, ndi.maximum_filter1d(dif, 3) + .0006
+    (p, d), us, dif = ctx.cache["folga_esq"]
+    for o in obs:
+        co = np.empty(len(o.data.vertices) * 3)
+        o.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        u = (co - p) @ d
+        r = co - p - u[:, None] * d
+        r /= np.linalg.norm(r, axis=1, keepdims=True) + 1e-9
+        o.data.vertices.foreach_set("co", (co + r * np.interp(u, us, dif)[:, None]).ravel())
+        o.data.update()
+    return obs
 
 
 def modelar(n, ctx):
@@ -120,4 +162,4 @@ def modelar(n, ctx):
     for x in o:
         g.setdefault(x.data.materials[0].name, []).append(x)
     out = C.prender_na_pose([ARM._juntar(q, f"brac_{i}") for i, q in enumerate(g.values())], ctx.arm, P + "RightForeArm")
-    return out + C.espelhar(out, ctx.arm)
+    return out + alargar(C.espelhar(out, ctx.arm), ctx, t)

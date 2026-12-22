@@ -76,8 +76,8 @@ def modelar(n, ctx):
             ga = []
             for x in (-.024, 0, .024):
                 q = co[np.abs(co[:, 0] - co[:, 0].mean() - x) < .012]
-                p = q[q[:, 1].argmin()] + [0, .006, .012]
-                ga.append(C.espinho(p, (x * 6, -1, .12), 30, 18, (0, 0, -1), .35))
+                p = q[q[:, 1].argmin()] + [0, .010, .018]
+                ga.append(C.espinho(p, (x * 6, -.8, .95), 17, 16, (0, 0, 1), .10))
             g = C.solido(f"garras_{lado}", ga, ctx.mat("osso_negro"), 28)
             H.prender(g, arm, P + lado + "ToeBase")
             out.append(g)

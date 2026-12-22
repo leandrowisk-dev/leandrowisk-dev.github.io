@@ -24,7 +24,7 @@ FIM = {0: 138.0, 1: 173.0, 2: 206.0}             # onde acaba o meio de cada pla
 MEIA = {0: 88.0, 1: 88.0, 2: 77.0}
 INICIO = {1: 122.0, 2: 158.0}
 FOLGA = {0: 10.5, 1: 5.8, 2: 2.0}
-ESP = {1: 7.0, 2: 5.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 6.0}
+ESP = {1: 7.0, 2: 8.0, 3: 4.0, 4: 5.0, 5: 5.0, 6: 6.0}
 CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
 
 
@@ -43,9 +43,10 @@ def beirada(n, k, a, sg):
             x = a - c * lg
             b = b - f * np.clip(np.where(x < t, (x + w / 2) / (w / 2 + t), (w / 2 - x) / (w / 2 - t)), 0, 1)
         b = b + 1.6 * np.sin(a / 7.0 + k * 2) + 1.0 * np.sin(a / 3.1 + k)
-    elif n == 3:                                          # fila de penas
-        q, _ = _penas(a, k)
-        b = b - 8 + 30 * np.clip(1 - np.abs(q), 0, 1) ** .85
+    elif n == 3:                                          # a chapa recua: quem faz a beirada são as penas
+        b = b - (12 if k == 0 else 16)
+    elif n == 4:                                          # curva limpa que cai numa ponta só
+        b = b - 2 + 14 * np.cos(np.clip(u, -1, 1) * math.pi / 2) ** 3
     elif n == 5:                                          # uma ponta suave de arco no meio
         b = b + 9 * np.clip(1 - np.abs(u) * 1.6, 0, 1) ** 1.3
     elif n == 6:                                          # três ganchos largos, virados para trás
@@ -54,12 +55,25 @@ def beirada(n, k, a, sg):
     return b
 
 
-def _penas(a, k):
-    """Posição (-1 a 1) dentro da pena e índice dela."""
-    m = {0: 5, 1: 5, 2: 4}[k]
-    x = (a / MEIA[k] + 1) / 2 * m
-    i = np.clip(np.floor(x), 0, m - 1)
-    return (x - i) * 2 - 1, i
+def penas_da_beira(ctx, c, nome, k, top, sg):
+    """Nível 3: fila de penas que sai de baixo da chapa e abre para fora e para baixo, além do ombro."""
+    m, comp, larg, sobe = {0: (5, 78, 41, 40), 1: (5, 80, 40, 34), 2: (4, 84, 42, 26)}[k]
+    ps = []
+    for q, u in enumerate(np.linspace(-1, 1, m)):
+        x = u * (MEIA[k] - 16)
+        y = float(beirada(3, k, np.array([x]), sg)[0]) - 24
+        h = float(top.mean()) if not np.ndim(top) else float(C.no_campo(c, top, x, y))
+        p, nn = C.no_carta(c, x, y, h - 5 - .5 * (q % 2))
+        p1, _ = C.no_carta(c, x + 6 * u, y + 10, h - 5)
+        tg = (p1 - p) / np.linalg.norm(p1 - p)
+        lado = np.cross(tg, nn)
+        L = comp / 1000 * (1 - .14 * abs(u) + .05 * (q % 2))
+        g = math.radians(sobe)
+        s = np.linspace(0, 1, 5)
+        # sai rente à chapa e levanta a ponta: é a ponta que faz o contorno
+        pts = np.array([p + tg * L * t * math.cos(g * t) + nn * L * (t ** 1.6) * math.sin(g) for t in s])
+        ps.append(C.pena(pts, larg, nn + 0 * lado, alto=4.2))
+    return C.solido(f"{nome}_penas{k}", ps, ctx.mat("aco"), 24)
 
 
 def contorno(n, k, sg):
@@ -88,9 +102,9 @@ def raios_ombro(sg):
     s = 11 if sg > 0 else 23
     out = {0: [], 1: [], 2: []}
     for q, (a0, a1, a2, a3) in enumerate(((-56, -44, -50, -34), (4, -4, 10, 16), (58, 50, 44, 50))):
-        out[0] += C.raio_quebrado((a0 * .55, 8 + 6 * q % 9), (a1, 140), s + q, passo=19, ramos=2, comp_ramo=(16, 30))
-        out[1] += C.raio_quebrado((a1, 122), (a2, 178), s + 10 + q, passo=15, ramos=1, comp_ramo=(10, 18))
-        out[2] += C.raio_quebrado((a2, 158), (a3, 208), s + 20 + q, passo=14, ramos=0) if q != 1 else []
+        out[0] += C.raio_quebrado((a0 * .55, 8 + 6 * q % 9), (a1, 140), s + q, passo=24, ramos=1, comp_ramo=(16, 26), meia=4.6)
+        out[1] += C.raio_quebrado((a1, 122), (a2, 178), s + 10 + q, passo=19, ramos=0, meia=4.4)
+        out[2] += C.raio_quebrado((a2, 158), (a3, 208), s + 20 + q, passo=17, ramos=0, meia=4.0) if q != 1 else []
     return out
 
 
@@ -102,17 +116,18 @@ def ombreira(n, ctx, c, lado):
     es = ESP[n]
     aco = ctx.mat(CHAPA[n])
     saida = {0: [], 1: [], 2: []}
-    bossa = 20.0 * gauss(b - 80, 42) * gauss(a - 2, 84) + (9.0 * gauss(b - 70, 50) * gauss(a, 70) if n == 4 else 0)
+    bossa = {1: 13.0, 6: 24.0}.get(n, 20.0) * gauss(b - 80, 42) * gauss(a - 2, 84) + (30.0 * gauss(b - 88, 44) * gauss(a, 76) if n == 4 else 0)
+    aba = {1: (0, 3, 4), 2: (6, 9, 13), 3: (0, 0, 0), 4: (0, 18, 28), 5: (0, 4, 6), 6: (0, 5, 8)}[n]          # a beira de baixo de cada placa abre para fora
     trincas = raios_ombro(sg) if n == 6 else None
     topos = {}
     for k in (0, 1, 2):
-        pol, aro = contorno(n, k, sg)
+        pol, _ = contorno(n, k, sg)
         e = c.contorno(pol)
-        d_aro = c.dist(aro)
         lb = beirada(n, k, a, sg) - b                                # mm até a beirada de baixo (medida em b)
         dn = FOLGA[k] + (bossa - 2.0 * liso(26, 4, b) if k == 0 else 0) + 0 * b
         b0, b1, lg = (0, FIM[0], MEIA[0]) if k == 0 else (INICIO[k], FIM[k], MEIA[k])
         v = np.clip((b - b0) / (b1 - b0), 0, 1)
+        dn = dn + aba[k] * v ** 2
         rel = np.zeros_like(b)
         furo = None
         if k:
@@ -130,16 +145,12 @@ def ombreira(n, ctx, c, lado):
             from scipy.spatial import cKDTree
             d, _ = cKDTree(pt).query(np.stack([a.ravel(), b.ravel()], 1))
             rel += .10 * np.minimum(d.reshape(a.shape), 9) + 1.8 * liso(6.5, 5, np.abs(e)) * liso(0, 1.5, np.abs(e))
-        elif n == 3:                                                  # penas: cada uma pisa na vizinha, raque em relevo
-            q, i = _penas(a, k)
-            sobe = liso(62 if k == 0 else 44, 26 if k == 0 else 20, lb)
-            rel += sobe * (2.4 * (q + 1) / 2 + 1.5 * gauss(q * lg / 5, 2.0) - .5)
-            fenda = np.abs(q) * lg / 5 - .9
-            furo = np.where((lb < 20) & (lb > -40), fenda, 9.0)
+        elif n == 3 and k == 0:                                       # chapa lisa com uma aresta viva da gola à quina
+            rel += 5.0 * np.clip(1 - np.abs(a - 2) / 46, 0, 1) * liso(4, 40, b)
         elif n == 4 and k == 0:                                       # cinco gomos que abrem do pescoço para a quina
             fi = np.degrees(np.arctan2(a, b + 74))
             g = ((fi + 33) / 66 * 5) % 1.0
-            rel += 4.6 * np.abs(np.sin(np.pi * g)) ** .7 * liso(-9, -20, e) * liso(4, 26, b)
+            rel += 10.0 * (np.abs(np.sin(np.pi * g)) ** .75 - .35) * liso(-8, -22, e) * liso(4, 30, b)
         elif n == 6:
             rel += 1.4 * liso(12, 2, np.abs(e))
         if n == 4 and k == 0:
@@ -151,7 +162,7 @@ def ombreira(n, ctx, c, lado):
         d2 = e if furo is None else smax(e, -furo, .6)
         top = dn + es + rel
         topos[k] = top
-        tr_n = {0: (900, 760, 900, 900, 620, 1100), 1: (330, 260, 380, 240, 220, 400), 2: (300, 230, 320, 210, 200, 340)}[k][n - 1]
+        tr_n = {0: (900, 720, 420, 900, 520, 760), 1: (330, 260, 170, 200, 180, 280), 2: (300, 230, 150, 180, 200, 300)}[k][n - 1]
         saida[k].append(C.folha(f"{nome}_p{k}", c, d2, dn, top, aco, tr_n, boleado=3.2 if n == 1 else (.7 if n in (3, 6) else 1.2),
                                 vivo=48 if n == 1 else 36))
         # ---- o que é do nível
@@ -178,50 +189,53 @@ def ombreira(n, ctx, c, lado):
                 s.append(C.rebites(f"{nome}_reb{k}", c, [(x, y - 8 * (x / lg) ** 2) for x in (-lg + 12, -lg * .3, lg * .3, lg - 12)], top,
                                    ctx.mat("rebite"), 10))
         if n == 3:
-            fio = np.maximum(np.abs(d_aro - 3.6) - 3.6, e)
-            s.append(C.folha(f"{nome}_fio{k}", c, fio, top - 1, top + 2.0, ctx.mat("latao"), 330 if k == 0 else 220, boleado=1.4,
-                             dentro_ate=3))
+            s.append(C.friso(f"{nome}_fio{k}", c, C.recuar(pol, 3.2), 3.4, 2.4, top, ctx.mat("latao"), n=40 if k == 0 else 30, perfil=[(-1, None), (-.6, .9), (.6, .9), (1, None)]))
+            s.append(penas_da_beira(ctx, c, nome, k, top, sg))
         if n == 4:
             larg = 12.0 if k == 0 else 10.0
-            fri = np.abs(e + larg / 2) - larg / 2
-            s.append(C.folha(f"{nome}_friso{k}", c, fri, top - 1.5, top + 2.0 + 1.0 * gauss(e + larg / 2, 2.4), ctx.mat("ouro"),
-                             560 if k == 0 else 330, boleado=1.0, dentro_ate=5))
+            s.append(C.friso(f"{nome}_friso{k}", c, C.recuar(pol, larg / 2 - .5), larg / 2, 4.2, dn + es, ctx.mat("ouro"), n=52 if k == 0 else 36, saia=5))
             if k == 0:
-                ner = np.minimum(g, 1 - g) * (b + 74) * math.radians(66 / 5)
-                ner = np.maximum(np.maximum(ner - 3.4, e + 8), -(jan - 6))
-                s.append(C.folha(f"{nome}_nervura", c, ner, top - 1, top + 2.4, ctx.mat("ouro"), 420, boleado=1.6, dentro_ate=3))
-                s.append(C.folha(f"{nome}_aro", c, np.abs(jan - 2) - 5, top - 2, top + 4.2 + gauss(jan - 2, 2), ctx.mat("ouro"), 420,
-                                 boleado=1.4, dentro_ate=4))
+                for q in range(6):                                    # nervura no fundo de cada sulco, do pescoço à beirada
+                    f_ = math.radians(-33 + 66 * q / 5)
+                    y = np.linspace(3, FIM[0] - 8, 60)
+                    x = np.tan(f_) * (y + 74)
+                    bom = (C.quatro_lobos(x + 2, y - 62, 33) > 3) & (np.abs(x) < 79 - 14 * (y > 105)) & (y < beirada(4, 0, x, sg) - 8)
+                    for t in np.split(np.arange(60), np.flatnonzero(~bom)):
+                        t = t[bom[t]]
+                        if len(t) > 9:
+                            s.append(C.friso(f"{nome}_ner{q}{t[0]}", c, np.stack([x[t], y[t]], 1), 3.2, 3.6, top, ctx.mat("ouro"), fechada=False, n=8,
+                                             perfil=[(-1, None), (-.4, 1), (.4, 1), (1, None)], macio=1))
+                s.append(C.friso(f"{nome}_aro", c, C.linha_quatro_lobos(36, -2, 62), 5.5, 6.0, dn + es + 2, ctx.mat("ouro"), n=56, saia=6))
                 s.append(C.folha(f"{nome}_fundo", c, jan - 3, dn - .5, dn + 1.2, ctx.mat("fundo_janela"), 90, dentro_ate=2))
                 s.append(osso_da_mao(ctx, f"{nome}_osso", c, -2, 62, 46, dn + 1.5, -.5 * sg))
         if n == 5:
-            fri = np.abs(e + 4) - 4
-            s.append(C.folha(f"{nome}_mold{k}", c, fri, top - 1, top + 2.6, aco, 420 if k == 0 else 260, boleado=1.6, dentro_ate=4))
+            s.append(C.friso(f"{nome}_mold{k}", c, C.recuar(pol, 3.6), 3.8, 3.2, top, aco, n=46 if k == 0 else 32, perfil=[(-1, None), (-.55, 1), (.55, 1), (1, None)]))
             if k == 0:
                 og = C.ogiva(a, 112 - b, 40, 8, 98)
                 s.append(C.folha(f"{nome}_campo", c, og, top - 1, top + .9, ctx.mat("esmalte"), 150, dentro_ate=3))
-                s.append(C.folha(f"{nome}_mold_og", c, np.abs(og - 1.5) - 3.2, top - 1, top + 3.8, aco, 300, boleado=1.6, dentro_ate=3))
+                s.append(C.folha(f"{nome}_mold_og", c, np.abs(og - 1.5) - 3.2, top - 1, top + 3.8, aco, 200, boleado=1.6, dentro_ate=3))
                 sinal = np.minimum(np.abs(np.hypot(a, b - 66) - 17) - 3.4,                   # sinal do livro: roda e haste em cruz fina
                                    np.maximum(np.minimum(np.abs(a), np.abs(b - 66)) - 2.6, np.abs(b - 66) + np.abs(a) - 32))
-                s.append(C.folha(f"{nome}_sinal", c, np.maximum(sinal, og + 5), top + .4, top + 1.9, ctx.mat("runa"), 420, dentro_ate=2))
+                s.append(C.folha(f"{nome}_sinal", c, np.maximum(sinal, og + 5), top + .4, top + 1.9, ctx.mat("runa"), 240, dentro_ate=2))
             else:
                 y0 = (b0 + 14 + b1) / 2 + 5
                 arc = b - (y0 - 10 * (a / lg) ** 2)
                 fx = np.maximum(np.abs(arc) - 12, np.abs(a) - lg + 11)
                 s.append(C.folha(f"{nome}_faixa{k}", c, fx, top - 1, top + .8, ctx.mat("esmalte"), 130, dentro_ate=3))
-                s.append(C.folha(f"{nome}_luz{k}", c, runas(a, arc, 8.5, np.abs(a) - lg + 16), top + .3, top + 1.7, ctx.mat("runa"), 520,
+                s.append(C.folha(f"{nome}_luz{k}", c, runas(a, arc, 8.5, np.abs(a) - lg + 16), top + .3, top + 1.7, ctx.mat("runa"), 330,
                                  dentro_ate=2))
         if n == 6:
             s.append(C.folha(f"{nome}_luz{k}", c, np.maximum(tr, e + 1.5), dn + es - 4.5, dn + es - .4 + (rel + 3.4 * liso(3.0, .2, tr)) * .9,
-                             ctx.mat("luz"), 360 if k == 0 else 150, boleado=.4, dentro_ate=2, passo=.7))
-            esp = {0: [(-34, 102, 45), (0, 90, 55), (36, 102, 40)], 1: [(-26, 150, 38), (24, 150, 38)], 2: [(-22, 184, 30), (22, 184, 30)]}[k]
+                             ctx.mat("luz"), 250 if k == 0 else 115, boleado=.4, dentro_ate=2, passo=.7))
+            esp = {0: [(-36, 100, 58), (0, 88, 72), (38, 100, 52)], 1: [(-28, 148, 50), (26, 148, 50)], 2: [(-22, 182, 40), (22, 182, 40)]}[k]
             ps = []
             for x, y, L in esp:
                 p, nn = C.no_carta(c, x, y, top - 1)
                 fora = np.array([sg, 0, 0])
                 dr = nn * .75 + fora * .55 + np.array([0, -x / 160, .10 if k == 0 else -.45])
-                ps.append(C.espinho(p, dr, L, 32 - 4 * k, cima=(0, 0, 1) if k == 0 else (sg * .2, 0, -1), curva=.30))
+                ps.append(C.espinho(p, dr, L, 36 - 4 * k, cima=(0, 0, 1) if k == 0 else (sg * .2, 0, -1), curva=.30))
             s.append(C.solido(f"{nome}_esp{k}", ps, ctx.mat("osso_negro"), 28))
+            s.append(C.friso(f"{nome}_quina{k}", c, C.recuar(pol, 1.6), 1.7, 1.6, top, ctx.mat("quina"), n=36 if k == 0 else 26, macio=1, perfil=[(-1, None), (0, 1), (1, None)]))
     # ---- o que cresce na quina de fora
     if n == 2:
         saida[0] += velas_do_ombro(ctx, c, nome, topos, sg, saida)
@@ -257,7 +271,7 @@ def velas_do_ombro(ctx, c, nome, topos, sg, saida):
     """Dois tocos na quina de fora, com prato; a cera escorre pela calota e pelas telhas."""
     out, cer, pav, pra = [], [], [], []
     t0 = topos[0]
-    lug = [(-20, 78, 50, 32, 3), (22, 86, 32, 28, 5)]
+    lug = [(-22, 80, 64, 35, 3), (22, 88, 44, 31, 5)]
     for x, y, alt, dm, sm in lug:
         p, _ = C.no_carta(c, x, y, t0)
         eixo = np.array([sg * .10, 0, 1.0])
@@ -305,22 +319,23 @@ def osso_da_mao(ctx, nome, c, a0, b0, comp, h, giro=0.0):
 # Arreio
 # ==========================================================================
 def arreio(n, ctx, t, cantos, zc):
-    meia, mat, esp = {1: (19, "couro_gasto", 4.6), 2: (14, "couro_marrom", 3.4), 3: (12, "couro_escuro", 3.3), 4: (11, "aco_escurecido", 4.2),
-                      5: (11, "prata", 4.2), 6: (8, "osso_negro", 9.0)}[n]
+    meia, mat, esp = {1: (19, "couro_gasto", 4.6), 2: (14, "couro_marrom", 3.4), 3: (12, "couro_escuro", 3.3), 4: (14, "aco_escurecido", 4.0),
+                      5: (14, "esmalte", 3.6), 6: (8, "osso_negro", 9.0)}[n]
     m = ctx.mat(mat)
     pf = [(-meia, .3, .5), (-meia, esp * .72, 1), (-meia + 1.6, esp, .9), (meia - 1.6, esp, .9), (meia, esp * .72, 1), (meia, .3, .5)]
     pecas = []
 
     def faixa(nome, c):
         L = float(c.a[-1, 0])
-        if n in (4, 5):                                    # elos chatos: placas de cantos vivos com vão
-            q = max(4, round(L / 30))
-            ed = np.linspace(4, L - 4, q + 1)
-            for i in range(q):
-                p = [(-meia, 1.0, 1), (-meia, esp - 1, 1), (-meia + 2.6, esp + 1, 1), (meia - 2.6, esp + 1, 1), (meia, esp - 1, 1), (meia, 1.0, 1)]
-                pecas.append(V.tira(f"{nome}_{i}", c, [ed[i] + 1.2, (ed[i] + ed[i + 1]) / 2, ed[i + 1] - 1.2], p, m, base=False))
-            r = [(x, 0) for x in ed[1:-1]]
-            pecas.append(C.rebites(nome + "_pino", c, r, 2.0, ctx.mat("ouro" if n == 4 else "prata"), 9))
+        if n in (4, 5):                                    # faixa contínua com friso nas duas bordas (no 5, linha de luz no meio)
+            x = np.linspace(0, L, max(7, int(L / 17)))
+            pecas.append(V.tira(nome, c, x, [(-meia, .3, .3), (-meia, esp, .3), (meia, esp, .3), (meia, .3, .3)], m, base=False))
+            for s in (-1, 1):
+                y = s * (meia - 1.8)
+                pecas.append(V.tira(f"{nome}_fr{s}", c, x, [(y - 3, .3, .6), (y - 2, esp + 2.2, 1), (y + 2, esp + 2.2, 1), (y + 3, .3, .6)],
+                                    ctx.mat("ouro" if n == 4 else "prata"), base=False))
+            if n == 5:
+                pecas.append(V.tira(nome + "_luz", c, x, [(-2.6, esp - 1, 0), (-2.2, esp + .9, 0), (2.2, esp + .9, 0), (2.6, esp - 1, 0)], ctx.mat("runa"), base=False))
         elif n == 6:                                       # tendão de osso: nós de vértebra ao longo do fio
             x = np.linspace(0, L, max(8, int(L / 11)))
             r = 4.6 + 3.8 * np.abs(np.sin(x / 34 * math.pi)) ** 6
@@ -465,7 +480,7 @@ def pena_bico(ctx, nome, c, a, b, W, HH, h0, alto):
 def lanterna(ctx, nome, c, a, b, W, HH, cw, ch):
     og = C.ogiva(a, b, W / 2, -HH / 2, HH / 2)
     og2 = np.maximum(og + 9.5, -9.)
-    o = [C.folha(nome, c, np.maximum(og, -(og + 9.5)), 2.5, 13.0 + 2.6 * gauss(og + 4.5, 2.4), ctx.mat("prata"), 620, boleado=1.4, dentro_ate=5),
+    o = [C.folha(nome, c, np.maximum(og, -(og + 9.5)), 2.5, 13.0 + 2.6 * gauss(og + 4.5, 2.4), ctx.mat("prata"), 420, boleado=1.4, dentro_ate=5),
          C.folha(nome + "_campo", c, og2, 2.5, 4.4, ctx.mat("esmalte"), 130, dentro_ate=2)]
     x, y = np.abs(a), b + HH * .02
     v = np.clip((y + ch / 2) / ch, 0, 1)
@@ -672,11 +687,11 @@ def _trecho(n, ctx, c, a, b, i, b0, b1, bz, r):
         d = caixa2(a, b - m, 35, h, 2)
         o.append(C.folha(f"trilho{i}", k, d, .4, 3.2, ctx.mat("esmalte"), 40, boleado=.8, dentro_ate=2))
         o.append(C.folha(f"trilho_friso{i}", k, np.maximum(d - .4, np.abs(np.abs(a) - 31.5) - 3.5), 2.4, 5.4, ctx.mat("prata"), 70, boleado=1.3, dentro_ate=2))
-        o.append(C.folha(f"medula{i}", k, np.maximum(np.abs(a) - 8, np.abs(b - m) - h - 1), 2.8, 4.2, ctx.mat("runa"), 40, dentro_ate=1))
+        o.append(C.folha(f"medula{i}", k, np.maximum(np.abs(a) - 8, np.abs(b - m) - h - 1), 2.8, 4.2, ctx.mat("runa"), 20, dentro_ate=1))
         let = np.maximum(np.maximum(np.minimum(np.abs(np.abs(a) - 19) - 1.7, np.abs(b - m - (4 if i % 2 else -4)) - 1.6), np.abs(b - m) - h + 6), np.abs(np.abs(a) - 19) - 6)
-        o.append(C.folha(f"letra{i}", k, let, 2.8, 4.2, ctx.mat("runa"), 60, dentro_ate=1))
+        o.append(C.folha(f"letra{i}", k, let, 2.8, 4.2, ctx.mat("runa"), 36, dentro_ate=1))
     elif n == 6:
-        o.append(C.folha(f"medula{i}", k, np.maximum(np.abs(a - 1.5 * np.sin(b / 5)) - 10 - 2 * np.sin(b / 7 + i), np.abs(b - m) - h - 1), .3, 2.2,
+        o.append(C.folha(f"medula{i}", k, np.maximum(np.abs(a - 1.5 * np.sin(b / 5)) - 15 - 2.5 * np.sin(b / 7 + i), np.abs(b - m) - h - 1), .3, 2.2,
                          ctx.mat("luz"), 60, dentro_ate=1))
         pp = 130 - 46 * i / 13
         if b0 + 920 < 960:

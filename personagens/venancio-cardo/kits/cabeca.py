@@ -17,6 +17,9 @@ from volume import caixa2, gauss, liso, smin
 
 P = C.P
 CHAPA = {1: "couro_gasto", 2: "ferro", 3: "aco", 4: "aco_escurecido", 5: "prata", 6: "metal_preto"}
+PENAS = (((.012, .134, 1.668), (.080, .137, 1.666), (.146, .110, 1.654), (.204, .092, 1.634)),
+         ((.014, .137, 1.656), (.070, .139, 1.622), (.126, .122, 1.584), (.174, .114, 1.550)),
+         ((.012, .134, 1.646), (.044, .141, 1.600), (.078, .137, 1.552), (.108, .138, 1.512)))
 GARRAS = (((.022, .150, 1.66), (.105, .110, 1.75), (.165, .030, 1.78)),
           ((.022, .150, 1.66), (.140, .080, 1.69), (.200, .010, 1.71)),
           ((.022, .150, 1.66), (.140, .080, 1.62), (.195, .000, 1.63)))
@@ -95,26 +98,38 @@ def mascara(n, ctx, c):
         for x in (-32, -16, 0, 16, 32):
             corte = np.minimum(corte, np.hypot(a - x, np.maximum(np.abs(b + 6) - 13, 0)) - 3)
         top = top + 1.5 * liso(7, 5, np.abs(d))
-    elif n in (3, 6):                                                  # mandíbula: duas filas de dentes e o osso do queixo
+    elif n == 3:                                                       # mandíbula: leito raso; os dentes são peças
+        top = top + 3.4 * liso(-22, -34, b) + 2.0 * liso(20, 27, b) - 3.0 * liso(2, -2, np.abs(b + 4) - 17) * liso(60, 52, u)
+    elif n == 6:                                                       # mandíbula: duas filas de dentes e o osso do queixo
         x = (a / 11.5) % 1.0
-        vao = np.minimum(x, 1 - x) * 11.5 - (.8 if n == 3 else 2.4)
+        vao = np.minimum(x, 1 - x) * 11.5 - 2.4
         faixa = np.abs(b + 4) - 15
         top = top + 3.0 * liso(-16, -30, b) + 1.8 * np.sqrt(np.clip(1 - ((x - .5) / .5) ** 2, 0, 1)) * liso(3, -3, faixa) - 2.2 * gauss(b + 4, 1.6) * liso(3, -3, faixa)
         corte = np.where(u < 52, np.maximum(vao, faixa), 9)
         if n == 6:
             corte = np.minimum(corte, np.where(u < 54, np.abs(b + 4 + 2.0 * np.sin(a / 6)) - 2.0, 9))
     e = d if corte is None else np.maximum(d, -corte)
-    o.append(C.folha("mascara", c, e, 5.0, top, m, 620, boleado=.9, dentro_ate=8))
+    o.append(C.folha("mascara", c, e, 5.0, top, m, 470, boleado=.9, dentro_ate=8))
     if corte is not None and n == 6:
         o.append(C.folha("mascara_luz", c, np.maximum(corte - 1, d + 3), 4.5, 6.8, ctx.mat("luz"), 260, boleado=.4, dentro_ate=2))
     if n in (3, 4, 5):
-        fio = np.where(b > 0, np.abs(b - cima + 3.4) - 3.4, 9)
-        o.append(C.folha("mascara_fio", c, np.maximum(fio, u - 74), top.min() - 2, top + 1.8, ctx.mat({3: "latao", 4: "ouro", 5: "prata"}[n]), 240,
-                         boleado=1.2, dentro_ate=3))
+        x = np.linspace(-72, 72, 80)
+        o.append(C.friso("mascara_fio", c, np.stack([x, np.interp(np.abs(x), [0, 14, 40, 75], [42, 38, 30, 34]) - 3], 1), 3.2, 2.6, top, ctx.mat({3: "latao", 4: "ouro", 5: "prata"}[n]),
+                         fechada=False, n=26, perfil=[(-1, None), (-.5, 1), (.5, 1), (1, None)]))
+    if n == 3:                                                         # 10 dentes à vista, em duas filas que fecham
+        ds = []
+        for i in range(10):
+            x = (i - 4.5) * 11.2
+            for s, L, w in ((1, 15.5, 5.3), (-1, 13.0, 4.9)):
+                k = (1.0 if i % 9 else .86) * (1 - .05 * abs(i - 4.5) / 4.5)
+                pts = [C.no_carta(c, x, -4 + s * y, h)[0] for y, h in ((L * k, 6.5), (L * k * .72, 10.2), (4, 11.6), (.7, 9.2))]
+                ds.append(C.varrer(np.array(pts), np.array([[w * .62, 3.2], [w, 3.6], [w * .96, 3.4], [w * .74, 2.0]]) * [1, 1],
+                                   [(1, -.6), (.62, .8), (-.62, .8), (-1, -.6)], ref=C.no_carta(c, x, -4, 0)[1], ponta=False))
+        o.append(C.solido("mascara_dentes", ds, m, 50))
     if n == 5:
         o.append(C.folha("mascara_runa", c, np.maximum(np.abs(b + 6) - 11, u - 50), top - 1, top + .7, ctx.mat("esmalte"), 120, dentro_ate=2))
         import peito
-        o.append(C.folha("mascara_letras", c, peito.runas(a, b + 6, 8, u - 48), top, top + 1.5, ctx.mat("runa"), 320, dentro_ate=2))
+        o.append(C.folha("mascara_letras", c, peito.runas(a, b + 6, 8, u - 48), top, top + 1.5, ctx.mat("runa"), 220, dentro_ate=2))
     if n == 1:
         o.append(C.solido("mascara_corda", [x for y in (-34, -19, -4, 11) for x in C.ponto_x(c, 0, y, 13, 10, top, 4.5)], ctx.mat("corda")))
     return o
@@ -140,17 +155,20 @@ def aro(n, ctx, c):
         d = np.maximum(d, -frente)
         lin = []
         for q, (x0, x1) in enumerate(((22, 118), (-26, -120), (134, L - 24), (-134, -L + 24))):
-            lin += C.raio_quebrado((x0, -8 if q % 2 else 9), (x1, 9 if q % 2 else -8), 31 + q, passo=17, ramos=2, comp_ramo=(10, 18))
+            lin += C.raio_quebrado((x0, -8 if q % 2 else 9), (x1, 9 if q % 2 else -8), 31 + q, passo=17, ramos=0, meia=4.0)
         tr = C.rachaduras(c, lin)
         top = top + 1.5 * liso(8, 1, np.abs(d)) - 3.2 * liso(3, .2, tr)
     if n in (2, 3, 4, 5):
         alma = {2: [(-20, 6.4), (-16, 6.4), (-15, 5), (15, 5), (16, 6.4), (20, 6.4)], 3: [(-20, 4.6), (0, 8.4), (20, 4.6)]}.get(n, [(-20, 5), (0, 5.6), (20, 5)])
         o.append(C.cinta("aro", c, [(-20, .5), *alma, (20, .5)], m))
     else:
-        o.append(C.folha("aro", c, d, .8, top, m, {1: 640}.get(n, 800), boleado=2.0 if n == 1 else .8, dentro_ate=3))
+        o.append(C.folha("aro", c, d, .8, top, m, {1: 640}.get(n, 460), boleado=2.0 if n == 1 else .8, dentro_ate=3))
     if n == 6:
-        o.append(C.folha("aro_luz", c, np.maximum(tr, d + 1.5), 1.2, top + 1.6 * liso(3, .2, tr), ctx.mat("luz"), 320, boleado=.4, dentro_ate=2))
+        o.append(C.folha("aro_luz", c, np.maximum(tr, d + 1.5), 1.2, top + 1.6 * liso(3, .2, tr), ctx.mat("luz"), 220, boleado=.4, dentro_ate=2))
         o.append(C.folha("aro_fenda", c, np.maximum(frente - 1, np.abs(b) - 18), .8, 2.4, ctx.mat("luz"), 60, dentro_ate=2))
+    if n == 6:                                                         # fio claro nas duas beiras: é ele que separa o aro do pano à noite
+        for s in (-1, 1):
+            o.append(C.cinta(f"aro_quina{s}", c, [(s * 20 - 1.6, 4.5), (s * 20, 8.6), (s * 20 + 1.6, 4.5)], ctx.mat("quina"), 48))
     if n in (3, 4, 5):
         w = {3: 5.0, 4: 8.0, 5: 5.5}[n]
         for s in (-1, 1):
@@ -197,18 +215,17 @@ def fecho(n, ctx, c):
         for x, y0, y1, r in ((-9, 30, -34, 8), (4, 32, -52, 9.5), (17, 28, -16, 6.5)):
             ce = smin(ce, (np.hypot(a - x - 2 * np.sin(b / 14), np.maximum(np.abs(b - (y0 + y1) / 2) - (y0 - y1) / 2, 0)) - r).astype(np.float32), 8)
         o.append(C.folha("fecho_cera", c, ce, np.where(placa < 2, 9, 1), np.where(placa < 1, 14.5, 7.5), ctx.mat("cera"), 380, boleado=2.6, dentro_ate=2))
-    elif n == 3:                                                       # seis penas em leque, deitadas no capuz
+    elif n == 3:                                                       # seis penas em leque
+        pen, raq = [], []
         for s in (-1, 1):
-            for q, (comp, g) in enumerate(((90, 14), (76, -16), (60, -46))):
-                g = math.radians(g)
-                x, y = s * a - 10, b - 6 + q * 5
-                u, v = x * math.cos(g) + y * math.sin(g), -x * math.sin(g) + y * math.cos(g)
-                t = np.clip(u / comp, 0, 1)
-                meia = 13.5 * np.interp(t, [0, .10, .5, .82, 1], [.40, .75, 1, .62, .02])
-                d = np.maximum((np.abs(v) - meia) * .92, np.maximum(-u, u - comp))
-                d = np.maximum(d, -np.where(u > comp * .62, np.abs(v) - .8, 9))
-                h = 2.0 + 1.4 * (2 - q) + 1.2 * t
-                o.append(C.folha(f"pena{s}{q}", c, d, h, h + 2.2 + 1.8 * gauss(v, 2.0) + 2.4 * (1 - np.abs(v) / 14), ctx.mat("aco"), 150, boleado=.5, dentro_ate=4))
+            for q, cam in enumerate(PENAS):                            # abrem para trás e para os lados, com a ponta solta do capuz
+                p = np.array(cam) * [s, 1, 1]
+                pen.append(C.pena(p, (44, 42, 36)[q], np.array([s * .55, .80, .10]), alto=4.6))
+                r = C.V.curva(p, .004)[2:-6]                            # raque de latão por cima
+                nn = np.array([s * .55, .80, .10]) / np.linalg.norm([.55, .80, .10])
+                raq.append(C.varrer((r + nn * .0042)[np.linspace(0, len(r) - 1, 6).astype(int)], np.interp(np.linspace(0, 1, 6), [0, 1], [2.9, 1.1]), [(1, -.5), (0, .8), (-1, -.5)],
+                                    ref=nn, ponta=False))
+        o += [C.solido("penas", pen, ctx.mat("aco"), 24), C.solido("raques", raq, ctx.mat("latao"), 40)]
         f = np.maximum(np.abs(a) * .9 + np.abs(b + 2) * .55 - 24, -99)
         o.append(C.folha("fecho", c, f, 4, 15 - .25 * np.abs(a), m, 160, boleado=.6, dentro_ate=4))
         o.append(C.folha("fecho_fio", c, np.abs(f + 1) - 2.6, 4, 13.5, ctx.mat("latao"), 220, boleado=1.2, dentro_ate=2))
@@ -229,6 +246,8 @@ def fecho(n, ctx, c):
         import peito
         d = peito.campo_vertebra2(a, b, 78, 74)
         o.append(C.folha("fecho", c, d, 2, 7 + peito.altura_vertebra(a, b, 78, 74, 16), ctx.mat("osso_negro"), 520, boleado=2, dentro_ate=5))
+        lz = np.hypot(a / 46, (b + 2) / 40) - 1 - .10 * np.sin(np.arctan2(b, a) * 9)
+        o.append(C.folha("fecho_brasa", c, lz * 40, .6, 6.5 + 2 * (1 - np.hypot(a / 46, b / 40)), ctx.mat("luz"), 150, boleado=1, dentro_ate=2))
         f = np.minimum(np.abs(np.abs(a) - 9) - 2.0, 99)
         o.append(C.folha("fecho_luz", c, np.maximum(f, np.abs(b) - 22), 5, 11.5, ctx.mat("luz"), 120, dentro_ate=2))
     return o
@@ -242,10 +261,10 @@ def corpo_do_nivel(n, ctx, ca, nu, se, t):
         x = np.clip(a / L, 0, 1)
         k = (x * 7) % 1.0
         broto = np.sqrt(np.clip(1 - ((k - .5) / .46) ** 2, 0, 1))
-        meia = 9 + 8 * broto * np.interp(x, [0, .05, .9, 1], [.4, 1, 1, .5])
-        alto = 6 + 10 * broto * np.interp(x, [0, .12, .85, 1], [.3, 1, 1, .4])
+        meia = 9 + 8 * broto * np.interp(x, [0, .05, .9, 1], [.5, 1.1, 1.1, .5])
+        alto = 9 + 23 * broto * np.interp(x, [0, .12, .85, 1], [.3, 1, 1, .4])
         lom = np.clip(1 - (b / np.maximum(meia, 1)) ** 2, 0, 1)
-        o.append(C.folha("crista", se, np.maximum(np.abs(b) - meia, np.maximum(3 - a, a - L + 3)), .8, 2.6 + alto * np.sqrt(lom) - 3.5 * gauss(np.abs(b) - meia * .45, 1.6) * broto,
+        o.append(C.folha("crista", se, np.maximum(np.abs(b) - meia, np.maximum(3 - a, a - L + 3)), .8, 2.6 + alto * np.sqrt(lom) - 2.0 * gauss(np.abs(b) - meia * .45, 1.6) * broto,
                          ctx.mat("ouro"), 1000, boleado=1.2, dentro_ate=4))
     elif n == 5:
         vs, gar = [], []
@@ -283,7 +302,7 @@ def corpo_do_nivel(n, ctx, ca, nu, se, t):
                 r = np.interp(u, [0, .10, .5, .78, 1], [14, 13, 12, 8.5, .5])
                 dentro = np.array([(Vector(q) - Vector((0, -.05, q[2] - .02))).normalized() for q in p])
                 ossos.append(C.varrer(p, np.stack([r, r * .66], 1), C.OSSO_CHATO, ref=dentro))
-                luz.append(C.varrer(p[1:-2] - dentro[1:-2] * r[1:-2, None] * .60e-3, np.stack([r * .48, r * .24], 1)[1:-2], C.LOSANGO, ref=dentro[1:-2]))
+                luz.append(C.varrer(p[1:-2] - dentro[1:-2] * r[1:-2, None] * .60e-3, np.stack([r * .72, r * .30], 1)[1:-2], C.LOSANGO, ref=dentro[1:-2]))
         o += [C.solido("costelas_capuz", ossos, ctx.mat("osso_negro"), 30), C.solido("costelas_luz", luz, ctx.mat("luz"))]
     return o
 

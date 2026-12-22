@@ -38,7 +38,7 @@ TOM = {
     "aco_escurecido": ("#7C8592", "#121418", .7), "ouro": ("#F6D088", "#5E4218", .7), "fundo_janela": ("#22242A", "#0A0A0C", .3),
     "osso_limpo": ("#EFE5C6", "#6E6045", .7), "pergaminho": ("#E0D5B4", "#776A4E", .5),
     "prata": ("#FBFDFF", "#4A555C", .7), "esmalte": ("#2B6266", "#061416", .5), "osso_prateado": ("#EEF4F5", "#66757A", .7),
-    "metal_preto": ("#7A6E8C", "#08070A", .75), "osso_negro": ("#756B84", "#0C0A10", .8), "quina": ("#9A8FAC", "#2C2735", .5),
+    "metal_preto": ("#A39DC4", "#08070A", 1.0), "osso_negro": ("#A9A2C2", "#0C0A10", 1.0), "quina": ("#9A8FAC", "#2C2735", .5),
 }
 # sem mapa de tons a emissão acima de 1 estoura para branco e a matiz do nível some: o rascunho segura aqui
 LUZ_MAX = {"cristal": .26, "runa": 1.0, "luz": 1.05, "nucleo": .95}
@@ -104,7 +104,10 @@ def curvatura(ob):
 LUZ_DA_CENA = {"couro_gasto": .34, "couro_marrom": .40, "couro_escuro": .45, "corda": .46, "cera": .72, "osso_negro": .75}
 
 
-def tingir(ob, base, quina, sujo, forca, semente=0, mancha=0.10, luz=.55):
+CORTE_QUINA = {"metal_preto": .62, "osso_negro": .30}          # só a aresta viva clareia: o resto da chapa fica preto
+
+
+def tingir(ob, base, quina, sujo, forca, semente=0, mancha=0.10, luz=.55, corte=.12):
     """Cor de vértice linear. Devolve a cor que vai no material (teto), e grava a razão."""
     b, q, s = (np.array(T.lin_hex(x)) * luz for x in (base, quina, sujo))
     teto = np.maximum(b, q)
@@ -114,7 +117,7 @@ def tingir(ob, base, quina, sujo, forca, semente=0, mancha=0.10, luz=.55):
     co = np.empty(len(k) * 3)
     ob.data.vertices.foreach_get("co", co)
     m = T.ruido3(co.reshape(-1, 3).astype(np.float32), 0.030, 300 + semente, 3) - 0.5
-    g = np.clip((k - 0.12) * 1.25, 0, 1) * forca * (0.75 + 0.9 * m).clip(0, 1.3)
+    g = np.clip((k - corte) * 1.1 / (1 - corte), 0, 1) * forca * (0.75 + 0.9 * m).clip(0, 1.3)
     c = b[None] * (1 + mancha * 4 * m)[:, None]
     c = c + (s[None] - c) * np.clip(0.95 * cav + 0.55 * (1 - ao) ** 1.4, 0, 0.92)[:, None]
     c = c + (q[None] - c) * np.clip(g, 0, 1)[:, None]
@@ -175,7 +178,7 @@ def ogiva(x, y, meia, base, topo):
     return np.maximum(np.where(y > y0, arco, x - meia), base - y)
 
 
-def raio_quebrado(ini, fim, semente, passo=15.0, torto=0.55, ramos=2, comp_ramo=(16, 34)):
+def raio_quebrado(ini, fim, semente, passo=15.0, torto=0.55, ramos=2, comp_ramo=(16, 34), meia=2.3):
     """Rachadura: tronco em ziguezague de `ini` a `fim` e ramos curtos. Devolve [(pontos densos, meia largura)]."""
     r = np.random.default_rng(semente)
     ini, fim = np.array(ini, float), np.array(fim, float)
@@ -187,7 +190,7 @@ def raio_quebrado(ini, fim, semente, passo=15.0, torto=0.55, ramos=2, comp_ramo=
     des[2:-1:2] = -np.abs(des[2:-1:2]) - passo * 0.12
     des[0] = des[-1] = 0
     p = ini + (fim - ini) * (t + np.r_[0, r.uniform(-.25, .25, n - 1) / n, 0])[:, None] + lado * des[:, None]
-    out = [(V.curva(p, 0.6, macia=False), 2.3)]
+    out = [(V.curva(p, 0.6, macia=False), meia)]
     for k in r.choice(np.arange(1, n), size=min(ramos, n - 1), replace=False):
         d = p[k + 1] - p[k - 1]
         g = math.atan2(d[1], d[0]) + r.choice([-1, 1]) * r.uniform(.6, 1.1)
@@ -278,6 +281,74 @@ def solido(nome, partes, mat, vivo=34):
     V.atributo(ob, "cavidade", cv)
     me.normals_split_custom_set([tuple(c.vector) for c in me.corner_normals])
     return ob
+
+
+def pena(pts, larg, ref, alto=3.4, giro=0.0):
+    """Pena de aço: lâmina de folha com a raque em aresta viva e as barbas caídas. pts (m) da raiz à ponta; larg em mm."""
+    p = V.curva(np.asarray(pts, float), .004)
+    s = np.linspace(0, 1, 9)
+    p = p[np.round(np.interp(s, [0, 1], [0, len(p) - 1])).astype(int)]
+    w = larg / 2 * np.array([.26, .60, .86, .98, 1.0, .97, .86, .58, .06])
+    h = alto * np.array([1.2, 1.1, 1, .95, .9, .8, .7, .5, .15])
+    return varrer(p, np.stack([w, h], 1), [(1, -.55), (.12, .45), (0, 1), (-.12, .45), (-1, -.55), (0, -.35)], ref=ref, giro=np.full(9, giro), ponta=False)
+
+
+def friso(nome, c, pts, meia, alto, base, mat, fechada=True, n=40, saia=3.0, perfil=None, macio=2.0):
+    """Moldura de seção constante levada pela linha `pts` (a, b mm). `base`: altura (campo 2D da carta ou número);
+    é alisada ao longo da linha, então o friso não copia o relevo da chapa."""
+    p = np.asarray(pts, float)
+    q = np.vstack([p, p[:1]]) if fechada else p
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+    u = np.linspace(0, t[-1], n + 1)[:-1] if fechada else np.linspace(0, t[-1], n)
+    q = np.stack([np.interp(u, t, q[:, k]) for k in (0, 1)], 1)
+    modo = "wrap" if fechada else "nearest"
+    if fechada:
+        tg = np.roll(q, -1, 0) - np.roll(q, 1, 0)
+    else:
+        tg = np.gradient(q, axis=0)
+    tg /= np.linalg.norm(tg, axis=1, keepdims=True) + 1e-9
+    nn = np.stack([-tg[:, 1], tg[:, 0]], 1)
+    if np.ndim(base):
+        i, j = c.ij(q[:, 0], q[:, 1])
+        base = ndi.gaussian_filter1d(ndi.maximum_filter1d(ndi.map_coordinates(np.asarray(base, float), [i, j], order=1, mode="nearest"), 3, mode=modo), macio, mode=modo)
+    h0 = np.broadcast_to(np.asarray(base, float), (n,))
+    pf = perfil or [(-1, None), (-1, .55), (-.45, 1), (.45, 1), (1, .55), (1, None)]
+    k = len(pf)
+    A = np.stack([q + nn * meia * x for x, _ in pf], 1)
+    Hh = np.stack([h0 - saia if y is None else h0 + alto * y for _, y in pf], 1)
+    i, j = c.ij(A[..., 0].ravel(), A[..., 1].ravel())
+    Vv = c.mundo(i, j, Hh.ravel())
+    F = []
+    for x in range(n if fechada else n - 1):
+        y = (x + 1) % n
+        for m in range(k - 1):
+            F += [(x * k + m, x * k + m + 1, y * k + m + 1), (x * k + m, y * k + m + 1, y * k + m)]
+    F = np.array(F)
+    nf = np.cross(Vv[F[:, 1]] - Vv[F[:, 0]], Vv[F[:, 2]] - Vv[F[:, 0]])
+    cen = Vv.reshape(n, k, 3).mean(1)[F[:, 0] // k]
+    if (nf * (Vv[F].mean(1) - cen)).sum() < 0:
+        F = F[:, ::-1]
+    return solido(nome, [(Vv, F)], mat, 40)
+
+
+def recuar(pts, r):
+    """Contorno fechado (a, b) recuado `r` mm para dentro."""
+    from scipy.spatial import cKDTree
+    p = V.curva(np.asarray(pts, float), .8, fechada=True, macia=False)
+    t = np.roll(p, -2, 0) - np.roll(p, 2, 0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
+    area = (p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]).sum()
+    q = p + np.stack([-t[:, 1], t[:, 0]], 1) * r * (1 if area > 0 else -1)
+    return q[cKDTree(p).query(q)[0] > r * .93]                         # nos cantos de dentro as normais se cruzam: fora
+
+
+def linha_quatro_lobos(R, x0=0.0, y0=0.0, n=160):
+    """Contorno (a, b) da janela de quatro lobos."""
+    p, r = R * .46, R * .54
+    t = np.arange(n) * 2 * math.pi / n
+    q = (t + math.pi / 4) % (math.pi / 2) - math.pi / 4                 # ângulo dentro do lobo
+    s = p * np.cos(q) + np.sqrt(np.maximum(r * r - (p * np.sin(q)) ** 2, 0))
+    return np.stack([x0 + s * np.cos(t), y0 + s * np.sin(t)], 1)
 
 
 def espinho(p, dirc, comp, base, cima=(0, 0, 1), curva=0.25, n=6, afunda=5.0):
@@ -416,6 +487,12 @@ def no_carta(c, a, b, h):
 # ==========================================================================
 # Cartas medidas
 # ==========================================================================
+def no_campo(c, campo, a, b):
+    """Valor de um campo 2D da carta no ponto (a, b) mm."""
+    i, j = c.ij([a], [b])
+    return ndi.map_coordinates(np.asarray(campo, float), [i, j], order=1, mode="nearest")[0]
+
+
 def carta_plana(t, origem, X, Y, xs, ys, dentro=0.14, alcance=0.34, alisa=3.0, passo=1.2):
     """Superfície vista de frente: grade (a em X, b em Y, mm) em volta de `origem` (m), medida por raios que saem
     de `dentro` m atrás do plano. O que os raios não acham toma o vizinho."""
@@ -627,7 +704,8 @@ def acabar(obs, semente=0):
             at.data.foreach_set("color", np.ones(len(o.data.vertices) * 4, np.float32))
             o.data.color_attributes.active_color = at
             continue
-        tetos[m.name] = (m, tingir(o, m["hex"], m["quina"], m["sujo"], m["forca"], semente, luz=1.0 if m["metal"] > .5 else LUZ_DA_CENA.get(m["kit"], .55)))
+        tetos[m.name] = (m, tingir(o, m["hex"], m["quina"], m["sujo"], m["forca"], semente, luz=1.0 if m["metal"] > .5 else LUZ_DA_CENA.get(m["kit"], .55),
+                                      corte=CORTE_QUINA.get(m["kit"], .12)))
     for m, t in tetos.values():
         next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = [*t, 1.0]
     return obs
