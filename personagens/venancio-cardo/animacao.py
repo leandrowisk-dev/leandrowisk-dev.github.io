@@ -452,6 +452,51 @@ def montar_molas(esq, roupa):
     return molas
 
 
+def terco_pendente(ator, basis_q, ciclo, k=36.0, c=5.5, raio=0.022, vento=None, passos=4, aquecer=45, limite=50.0):
+    """O fio do terço: pêndulo de comprimento fixo cuja cabeça anda (do punho para dentro da mão
+    fechada, ver `Quadro.terco`). Pende a prumo, atrasa no balanço e não entra no tronco, nas
+    coxas nem no chão."""
+    esq, o = ator.esq, "sec_rosario_1"
+    L, n, dt = esq.comp[o], len(basis_q), 1.0 / A.FPS / passos
+    W_q = [esq.mundo(b) for b in basis_q]
+    base = [W[o] for W in W_q]                       # cabeça já no lugar, rotação ainda a da mão
+    seq = list(range(n)) * 3 if ciclo else [0] * aquecer + list(range(n))
+    pende = Vector((0, 0, -1))
+    x, v, fim, ant = base[0].translation + pende * L, Vector(), [None] * n, seq[0] if not ciclo else n - 1
+    for i in seq:
+        W = W_q[i]
+        eixo = [W[P + b].translation for b in ("Hips", "Spine1", "Spine2")]
+        cols = [("capsula", eixo[0], eixo[1], 0.165), ("capsula", eixo[1], eixo[2], 0.165)]
+        cols.append(("capsula", W["sec_livro"].translation, W["sec_livro"] @ Vector((0, esq.comp["sec_livro"], 0)), 0.130))
+        cols += [("capsula", W[P + l + "UpLeg"].translation, W[P + l + "Leg"].translation, 0.115) for l in LADOS]
+        for sub in range(1, passos + 1):
+            cab = base[ant].translation.lerp(base[i].translation, sub / passos)
+            ac = (cab + pende * L - x) * k - v * c + (vento(i) if vento else Vector())
+            novo = x + (v + ac * dt) * dt
+            d = (novo - cab).normalized()
+            ang = math.degrees(d.angle(pende))
+            if ang > limite:
+                d = Matrix.Rotation(math.radians(limite), 3, pende.cross(d).normalized()) @ pende
+            novo = A._empurrar(cab + d * L, cab, raio, cols, 0.0, (0.35, 0.7))
+            novo = cab + (novo - cab).normalized() * L
+            v, x = (novo - x) / dt, novo
+        fim[i], ant = x - base[i].translation, i
+    for i in range(n):
+        R = (A.alinhar(base[i].to_3x3().col[1], fim[i]) @ base[i].to_3x3()).to_4x4()
+        R.translation = base[i].translation
+        M = base[i].inverted() @ R
+        loc = basis_q[i][o].translation
+        basis_q[i][o] = Matrix.Translation(loc) @ M
+    if ciclo:                                        # emenda
+        q0 = basis_q[0][o].to_quaternion()
+        for s in range(1, 7):
+            M = basis_q[n - s][o]
+            R = M.to_quaternion().slerp(q0, ((7 - s) / 7) ** 2).to_matrix().to_4x4()
+            R.translation = M.translation
+            basis_q[n - s][o] = R
+    return basis_q
+
+
 def ajustar_molas(molas, nome, **kw):
     for m in molas:
         if nome in m.ossos[0]:
@@ -1069,6 +1114,7 @@ class Quadro:
         self.polo_d = None
         self.mao_e = None
         self.polo_e = None
+        self.terco = (0.0, 0.0)            # (terço na mão 0..1, quanto o polegar puxou a conta 0..1)
 
 
 def pe(x, y, lift=0.0, pitch=0.0, yaw=0.0, contato=None):
@@ -1283,6 +1329,10 @@ class Ator:
             polo = c.polo_e or (W[P + "Spine2"].to_3x3() @ self.polo_e_local)
             esq.ik2(P + "LeftArm", P + "LeftForeArm", W, basis, c.mao_e.translation, polo,
                     ponta_rot=c.mao_e.to_3x3(), torcao_inf=0.5)
+        na_mao, puxa = c.terco                       # a mola (terco_pendente) lê daqui a cabeça do fio
+        rel = esq.rel["sec_rosario_1"]
+        pega = rel.translation.lerp(PEGA_TERCO - Vector((0, 0, 0.009 * puxa)), na_mao)
+        basis["sec_rosario_1"] = Matrix.Translation(rel.inverted() @ pega)
         return basis
 
 
@@ -1302,9 +1352,11 @@ DEDOS = ("Index", "Middle", "Ring", "Pinky")
 
 
 def dedos_esq(fecha=0.3, abre=0.0, polegar=0.0, esfrega=0.0, tremor=0.0, q=0):
-    """FK dos dedos da esquerda. fecha 0..1 (garra), abre (afasta), esfrega (o
-    polegar desliza no indicador: a mania do copista), tremor (graus)."""
+    """FK dos dedos da esquerda. fecha 0..1 (garra) e até 2 (punho em volta do terço, com o
+    polegar deitado sobre o indicador), abre (afasta), esfrega (o polegar passa a conta),
+    tremor (graus)."""
     fk = {}
+    punho = terco_na_mao(fecha)
     for i, d in enumerate(DEDOS):
         t = tremor * math.sin(q * 1.7 + i * 1.3)
         base = (-12 - 4 * i) * fecha - 4 + t
@@ -1312,10 +1364,16 @@ def dedos_esq(fecha=0.3, abre=0.0, polegar=0.0, esfrega=0.0, tremor=0.0, q=0):
         fk[P + f"LeftHand{d}2"] = (0, 0, (-20 - 4 * i) * fecha - 6 + t)
         fk[P + f"LeftHand{d}3"] = (0, 0, -15 * fecha - 4)
     fk[P + "LeftHandIndex1"] = (0, -6 * abre, -12 * fecha - 4 - 8 * esfrega)
-    fk[P + "LeftHandThumb1"] = (8 * polegar + 6 * esfrega, 0, -6 * polegar)
-    fk[P + "LeftHandThumb2"] = (0, 0, -10 * polegar - 10 * esfrega)
-    fk[P + "LeftHandThumb3"] = (0, 0, -8 * polegar - 8 * esfrega)
+    fk[P + "LeftHandThumb1"] = (8 * polegar + 6 * esfrega, 0, -6 * polegar + (25 + 5 * esfrega) * punho)
+    fk[P + "LeftHandThumb2"] = (0, 0, -10 * polegar - 10 * esfrega - 6 * punho)
+    fk[P + "LeftHandThumb3"] = (0, 0, -8 * polegar - 8 * esfrega - 6 * punho)
     return fk
+
+
+def terco_na_mao(fecha):
+    """0 = o fio do terço pende do punho (mão aberta ou ocupada); 1 = passa por dentro da mão
+    fechada e pende por baixo dela. Abrir a mão deixa o fio escorrer de volta para o punho."""
+    return suave(0.9, 1.7, fecha)
 
 
 # ==========================================================================
@@ -1327,9 +1385,11 @@ GUARDA = {      # pose base de jogo: a curvatura de copista da apresentação
 }
 QUADRIL_G = Vector((0.001, -0.005, 0.957))         # joelhos quase retos: a perna não pede espaço à saia
 PE_G = {"Left": (0.145, -0.045, 0.0, 0.0, 8.0), "Right": (-0.145, 0.030, 0.0, 0.0, -8.0)}
-MAO_E_G = (Vector((0.155, -0.275, 1.160)), Vector((-0.72, -0.25, 0.45)), Vector((-0.45, 0.75, -0.30)))   # rosário ao peito
-POLO_E_G = (0.75, 0.35, -0.65)
-DEDOS_G = 0.62
+# a esquerda conta o terço à frente do ventre: abaixo da barra da mozeta, acima do cinto
+MAO_E_G = (Vector((0.158, -0.328, 1.078)), Vector((-0.82, -0.50, -0.12)), Vector((-0.42, 0.85, 0.10)))
+POLO_E_G = (0.92, 0.05, 0.05)                     # cotovelo aberto: a boca da manga cai por fora do cinto
+DEDOS_G = 2.0
+PEGA_TERCO = Vector((0.020, 0.088, 0.050))         # onde o fio entra no punho (referencial da mão esquerda)
 
 
 def _fk(base: dict, extra: dict | None = None, ator=None) -> dict:
@@ -1371,7 +1431,7 @@ def mao_d_guarda(ator, dx=0.0, dy=0.0, dz=0.0, T=None):
 
 def idle(ator, N=96):
     """Parado, vivo: respira fundo e devagar, o peso passa do cajado para as pernas e volta, a
-    cabeça chega atrasada e, no meio, o polegar corre uma conta do rosário. É a pose de onde
+    cabeça chega atrasada e, no meio, o polegar passa três contas do terço. É a pose de onde
     todas as ações saem e aonde todas voltam (ver `costurar`)."""
     out = []
     for q in range(N + 1):
@@ -1382,10 +1442,11 @@ def idle(ator, N=96):
                           olhar=(_onda(f, (1.8, 1, 0.42)), _onda(f, (3.2, 1, 0.72), (1.2, 2, 0.1))))
         c.fk[P + "Spine"] = tuple(a + b for a, b in zip(c.fk[P + "Spine"], (0.5 * resp, 0.9 * peso, 0.7 * peso)))
         env = suave(0.22, 0.32, f) * (1 - suave(0.60, 0.72, f))
-        esf = env * (0.5 + 0.5 * math.sin(2 * math.pi * 5 * f))
-        c.fk.update(dedos_esq(DEDOS_G, polegar=0.4 * env, esfrega=esf, q=q))
+        esf = env * (0.5 - 0.5 * math.cos(2 * math.pi * 3 * (f - 0.22)))       # devagar, conta a conta
+        c.fk.update(dedos_esq(DEDOS_G, esfrega=0.9 * esf, q=q))
+        c.terco = (1.0, esf)
         pos, dedos, palma = MAO_E_G
-        c.mao_e = mao_esq(pos + Vector((0.008 * peso, -0.004 * resp, 0.007 * resp + 0.004 * esf)), dedos, palma)
+        c.mao_e = mao_esq(pos + Vector((0.008 * peso, -0.004 * resp, 0.007 * resp)), dedos, palma)
         c.polo_e = Vector(POLO_E_G)
         c.mao_d = mao_d_guarda(ator, dx=0.006 * peso, dz=0.003 * resp)
         out.append(c)
@@ -1445,7 +1506,7 @@ def andar(ator, N=36):
     """Homem de 50 anos apoiado no cajado. Os dois passos são diferentes: no direito (f = 0)
     ele cai sobre a perna sem ajuda; no esquerdo (f = 0,5) o cajado planta junto, o corpo se
     apoia nele e a queda é menor. O peso desce logo depois do contato e sobe devagar; o tronco,
-    o pescoço e a cabeça chegam atrasados, nessa ordem. A mão esquerda leva o rosário ao peito."""
+    o pescoço e a cabeça chegam atrasados, nessa ordem. A mão esquerda leva o terço à frente do ventre."""
     S = V_ANDAR * N / A.FPS                       # 0,72 m por ciclo
     beta = 0.64
     out = []
@@ -1470,14 +1531,17 @@ def andar(ator, N=36):
             "RightShoulder": (0, 0, -3.5 - 3.5 * apoio),
             "LeftShoulder": (0, 0, _onda(f, (1.5, 2, 0.12))),
         }, ator)
-        c.fk.update(dedos_esq(0.62, q=q))
+        c.fk.update(dedos_esq(DEDOS_G, q=q))
+        c.terco = (1.0, 0.0)
         for lado, contato, sx in (("Right", 0.0, -1), ("Left", 0.5, 1)):
             c.pes[lado] = _passo(f, contato, beta, S, -0.02, 0.125 * sx, 7 * sx, 0.035, -7, 20, arrasta=0.35)
-        # mão esquerda: recolhida diante do peito com o rosário, balanço curto e atrasado
+        # mão esquerda: carrega o terço à frente do ventre; balanço curto e atrasado
         bal = _onda(f, (1.0, 1, 0.55))
-        c.mao_e = mao_esq(Vector((0.155 + pos.x * 0.6, -0.285 - 0.020 * bal, 1.150 + bob * 0.8 + _onda(f, (0.006, 2, 0.20)))),
-                          (-0.72, -0.25, 0.45), (-0.45, 0.75, -0.30))
-        c.polo_e = Vector((0.75, 0.35, -0.65))
+        g_ = MAO_E_G[0]
+        c.mao_e = mao_esq(Vector((g_.x + pos.x * 0.6 - 0.006 * bal, g_.y - 0.034 - 0.012 * bal,
+                                  g_.z - 0.071 + bob * 1.4 + _onda(f, (0.006, 2, 0.20)))),
+                          MAO_E_G[1] + Vector((0, -0.05 * bal, 0)), MAO_E_G[2])
+        c.polo_e = Vector(POLO_E_G)
         # cajado: planta com o pé esquerdo e recua com o chão; na volta passa rente ao chão
         gam = 0.55
         fc = (f - 0.5) % 1.0
@@ -1620,6 +1684,7 @@ def montar_quadros(ator, cv, N):
         fe, ab, pol, esf = v["dE"]
         dd = dedos_esq(fe, abre=ab, polegar=pol, esfrega=esf, tremor=v["trem"], q=q)
         g = v["garra"]
+        c.terco = (terco_na_mao(fe) * (1 - g), esf)
         for k, val in garra_pose.items():
             b = dd.get(k, (0, 0, 0))
             dd[k] = tuple(lerp(b[i], val[i], g) for i in range(3))
@@ -1709,8 +1774,8 @@ def atacar(ator, N=36):
            (21, (0.18, -0.90, -0.12)), (24, (0.03, -0.42, 0.90)), (26, a0 + Vector((0, -0.03, 0))), (28, a0), (N + 1, a0)],
         alt=[(1, 0.0), (11, 0.0), (12.3, 0.032), (14, 0.0), (15, 0.008), (16, 0.0), (N + 1, 0.0)],
         cy=[(8, -8.0), (11, 6.0), (18, 6.0), (27, 0.0)],
-        mE=[(4, (0.20, -0.34, 1.20)), (8, (0.24, -0.56, 1.36)), (9, (0.27, -0.55, 1.33)), (11, (0.47, -0.36, 1.20)),
-            (13.5, (0.54, -0.18, 1.20)), (18, (0.52, -0.19, 1.18)), (24, (0.33, -0.36, 1.18)), (30, MAO_E_G[0] + Vector((0.004, 0.0, -0.012))), (35, MAO_E_G[0])],
+        mE=[(4, (0.19, -0.42, 1.12)), (8, (0.24, -0.56, 1.36)), (9, (0.27, -0.55, 1.33)), (11, (0.47, -0.36, 1.20)),
+            (13.5, (0.54, -0.18, 1.20)), (18, (0.52, -0.19, 1.18)), (24, (0.33, -0.41, 1.08)), (30, MAO_E_G[0] + Vector((0.004, -0.012, -0.012))), (35, MAO_E_G[0])],
         mEy=[(4, (-0.45, -0.70, 0.50)), (8, (-0.05, -0.93, 0.36)), (11, (0.70, -0.40, -0.40)), (14, (0.78, 0.10, -0.45)), (18, (0.75, 0.05, -0.50)),
              (24, (-0.10, -0.80, 0.10)), (30, MAO_E_G[1])],
         mEx=[(4, (-0.40, 0.30, -0.80)), (8, (-0.10, -0.35, -0.93)), (11, (0.10, 0.40, -0.90)), (18, (0.10, 0.50, -0.85)), (24, (-0.45, 0.30, -0.80)),
@@ -1751,9 +1816,9 @@ def conjurar(ator, N=45):
         G=[(12, G0), (16, G0 + Vector((0, 0.0, 0.050))), (20, G0 + Vector((0, 0.012, 0.085))), (22, G0 + Vector((0, -0.01, 0.0))),
            (25, G0 + Vector((0.0, -0.025, -0.012))), (30, G0 + Vector((0, -0.02, -0.01))), (37, G0)],
         cy=[(21, 0.0), (22.5, 6.0), (25, -3.0), (29, 0.0)],
-        mE=[(4, (0.275, -0.315, 1.10)), (8, (0.415, -0.385, 1.115)), (10.5, (0.418, -0.378, 1.108)), (14, (0.345, -0.360, 1.12)), (18, (0.155, -0.335, 1.235)),
+        mE=[(4, (0.275, -0.360, 1.10)), (8, (0.415, -0.385, 1.115)), (10.5, (0.418, -0.378, 1.108)), (14, (0.345, -0.360, 1.12)), (18, (0.155, -0.335, 1.235)),
             (20.5, (0.145, -0.315, 1.225)), (22, (0.215, -0.555, 1.330)), (23.5, (0.255, -0.665, 1.400)), (30, (0.260, -0.650, 1.385)),
-            (35, (0.275, -0.470, 1.195)), (40, (0.175, -0.310, 1.140)), (44, MAO_E_G[0])],
+            (35, (0.275, -0.460, 1.130)), (40, (0.178, -0.350, 1.064)), (44, MAO_E_G[0])],
         mEy=[(4, (-0.1, -0.8, 0.0)), (8, (0.25, -0.60, -0.70)), (10.5, (0.25, -0.55, -0.75)), (14, (0.05, -0.95, 0.10)), (18, (-0.45, -0.80, 0.35)),
              (20.5, (-0.50, -0.75, 0.40)), (23, (0.10, -0.62, 0.78)), (30, (0.10, -0.66, 0.74)), (35, (-0.15, -0.88, -0.25)), (41, MAO_E_G[1])],
         mEx=[(4, (-0.6, 0.5, -0.5)), (8, (-0.72, 0.25, -0.60)), (10.5, (-0.72, 0.25, -0.60)), (14, (-0.20, 0.30, 0.90)), (18, (0.0, 0.45, 0.90)),
@@ -1798,13 +1863,13 @@ def chamar(ator, N=90):
            (54, G0 + Vector((0.01, -0.015, -0.01))), (62, G0 + Vector((0, 0.01, 0.0))), (80, G0)],
         a=[(3, a0), (10, (a0 + Vector((0, -0.05, 0))).normalized()), (13, a0)],
         cy=[(11, -4.0), (13, 9.0), (16, -4.0), (20, 1.5), (25, 0.0)],
-        mE=[(9, (0.165, -0.275, 1.185)), (14, (0.155, -0.300, 1.090)), (20, (0.155, -0.290, 1.115)), (27, (0.200, -0.330, 1.150)), (33, (0.330, -0.460, 1.170)),
+        mE=[(9, (0.160, -0.332, 1.090)), (13.5, (0.158, -0.395, 0.978)), (18, (0.160, -0.392, 0.985)), (27, (0.195, -0.400, 1.050)), (33, (0.330, -0.460, 1.150)),
             (39, m(0.0, -0.02, -0.03)), (42, m(0, -0.02, -0.035)), (48, m(-0.02, 0.04, 0.09)), (50, m(-0.02, 0.04, 0.085)), (54.5, m(0.01, -0.025, -0.03)),
-            (62, m(-0.05, 0.09, 0.22)), (68, m(-0.05, 0.09, 0.215)), (75, (0.300, -0.350, 1.060)), (82, (0.180, -0.300, 1.120)), (88, MAO_E_G[0])],
+            (62, m(-0.05, 0.09, 0.22)), (68, m(-0.05, 0.09, 0.215)), (75, (0.300, -0.390, 1.030)), (82, (0.180, -0.350, 1.062)), (88, MAO_E_G[0])],
         mEy=[(27, (-0.45, -0.75, 0.30)), (33, (0.25, -0.90, 0.10)), (39, yE), (56, yE), (62, (0.30, -0.85, 0.38)), (68, (0.30, -0.85, 0.36)), (75, (-0.10, -0.75, -0.55)), (83, MAO_E_G[1])],
         mEx=[(27, (-0.45, 0.45, -0.70)), (33, (-0.20, 0.0, -0.98)), (39, xE), (68, xE), (75, (-0.50, 0.30, -0.75)), (83, MAO_E_G[2])],
         garra=[(30, 0.0), (39, 1.0), (68, 1.0), (75, 0.0)],
-        dE=[(12, (0.80, 0, 0, 0)), (24, (DEDOS_G, 0, 0, 0)), (33, (0.15, 0.7, 0, 0)), (40, (0.30, 0.2, 0, 0)), (47, (0.95, 0, 0, 0)), (54.5, (0.35, 0.2, 0, 0)), (61, (1.05, 0, 0, 0)),
+        dE=[(12, (DEDOS_G + 0.3, 0, 0, 0)), (24, (DEDOS_G, 0, 0, 0)), (33, (0.15, 0.7, 0, 0)), (40, (0.30, 0.2, 0, 0)), (47, (0.95, 0, 0, 0)), (54.5, (0.35, 0.2, 0, 0)), (61, (1.05, 0, 0, 0)),
             (68, (1.0, 0, 0, 0)), (74, (0.25, 0.4, 0, 0)), (84, (DEDOS_G, 0, 0, 0))],
         trem=[(42, 0.0), (47, 2.5), (54, 1.0), (61, 4.0), (68, 3.0), (72, 0.0)],
         pE=[(33, (0.80, 0.25, -0.55)), (62, (0.80, 0.30, -0.55)), (75, POLO_E_G)],
@@ -1813,7 +1878,7 @@ def chamar(ator, N=90):
 
 def dano(ator, N=18):
     """hit: sem antecipação. Leva o golpe no peito no quadro 1; o tronco dobra e recua até o 4, a
-    cabeça chicoteia atrasada, a mão esquerda larga o rosário e cobre o peito, o pé direito dá um
+    cabeça chicoteia atrasada, a mão esquerda se abre e volta fechada ao ventre, o pé direito dá um
     passo curto atrás e o cajado, que não sai do chão, o segura. Volta em 0,6 s."""
     g = estado_guarda(ator)
     Q, G0 = QUADRIL_G, Vector(g["G"])
@@ -1833,10 +1898,10 @@ def dano(ator, N=18):
         RightShoulder=[(3, (0, 0, 7)), (8, (0, 0, 3)), (14, (0, 0, 0))],
         D=[(1.5, D0), (2.8, (D0[0] - 0.008, D0[1] + 0.055, 0.028, 6, D0[4])), (4.2, (*atras, 0, D0[4])), (10, (*atras, 0, D0[4])), (12, (D0[0] - 0.008, D0[1] + 0.05, 0.026, 6, D0[4])), (14, D0)],
         G=[(3, G0 + Vector((0.0, 0.055, 0.0))), (6, G0 + Vector((0.01, 0.035, -0.02))), (13, G0)],
-        mE=[(2.6, (0.300, -0.355, 1.225)), (4.4, (0.235, -0.330, 1.200)), (7, (0.120, -0.285, 1.160)), (10, (0.115, -0.265, 1.150)), (17, MAO_E_G[0])],
-        mEy=[(2.6, (0.25, -0.85, 0.40)), (4.4, (-0.40, -0.70, 0.55)), (7, (-0.80, -0.10, 0.55)), (10, (-0.80, -0.10, 0.50)), (17, MAO_E_G[1])],
+        mE=[(2.6, (0.300, -0.430, 1.140)), (4.4, (0.220, -0.395, 1.110)), (7, (0.160, -0.390, 1.015)), (10, (0.158, -0.360, 1.034)), (17, MAO_E_G[0])],
+        mEy=[(2.6, (0.25, -0.85, 0.40)), (4.4, (-0.40, -0.75, 0.30)), (7, (-0.82, -0.42, 0.10)), (10, (-0.82, -0.46, 0.0)), (17, MAO_E_G[1])],
         mEx=[(3, (-0.30, 0.30, -0.80)), (7, MAO_E_G[2])],
-        dE=[(2.5, (0.05, 1.0, 0, 0)), (6.5, (0.90, 0, 0, 0)), (10, (0.85, 0, 0, 0)), (17, (DEDOS_G, 0, 0, 0))],
+        dE=[(2.5, (0.05, 1.0, 0, 0)), (7.5, (DEDOS_G + 0.2, 0, 0, 0)), (17, (DEDOS_G, 0, 0, 0))],
     )
 
 
@@ -1942,16 +2007,16 @@ def morte(ator, N=100):
         quique=[(77.5, 0.0), (78.0, 0.0), (80, 0.05), (82, 0.0), (83.5, 0.014), (85, 0.0), (101, 0.0)],
         solta=[(64, 0.0), (74, 0.25), (84, 0.7), (101, 0.75)],
         # ---- mão esquerda
-        mE=[(1, MAO_E_G[0]), (3, (0.20, -0.26, 1.06)), (7, (0.09, -0.20, 1.13)), (13, (0.075, -0.255, 1.10)), (24, (0.075, -0.245, 1.14)),
-            (31, (0.075, -0.25, 1.12)), (41, (0.075, -0.275, 0.77)), (45, (0.075, -0.285, 0.69)), (50, (0.08, -0.285, 0.69)),
-            (55, (0.20, -0.34, 0.68)), (61, (0.40, -0.34, 0.62)), (68, (0.42, -0.34, 0.60)), (75, (0.42, -0.50, 0.50)),
-            (81, (0.36, -0.93, 0.12)), (84, (0.38, -1.02, 0.095)), (88, (0.38, -1.025, 0.085)), (101, (0.38, -1.025, 0.085))],
+        mE=[(1, MAO_E_G[0]), (3, (0.21, -0.38, 1.03)), (7, (0.180, -0.20, 1.02)), (13, (0.170, -0.255, 0.99)), (24, (0.165, -0.245, 1.08)),
+            (31, (0.165, -0.25, 1.03)), (41, (0.165, -0.275, 0.72)), (45, (0.170, -0.285, 0.60)), (50, (0.175, -0.285, 0.59)),
+            (55, (0.20, -0.34, 0.68)), (61, (0.40, -0.34, 0.62)), (68, (0.42, -0.34, 0.60)), (75, (0.45, -0.62, 0.51)),
+            (77.5, (0.46, -0.86, 0.32)), (81, (0.41, -1.00, 0.115)), (84, (0.38, -1.02, 0.095)), (88, (0.38, -1.025, 0.085)), (101, (0.38, -1.025, 0.085))],
         peito=[(3, 0.0), (7, 1.0), (50, 1.0), (55, 0.0)],
         mEy=[(1, MAO_E_G[1]), (7, (-0.80, -0.10, 0.55)), (50, (-0.80, -0.15, 0.50)), (56, (0.0, -0.90, 0.0)), (62, (0.55, -0.75, -0.25)),
              (68, (0.55, -0.75, -0.30)), (76, (0.35, -0.85, -0.35)), (84, (-0.40, -0.75, -0.45)), (90, (-0.45, -0.70, -0.56)), (101, (-0.45, -0.70, -0.56))],
         mEx=[(1, MAO_E_G[2]), (7, (-0.25, 0.95, 0.10)), (50, (-0.25, 0.95, 0.10)), (56, (-0.6, 0.2, 0.75)), (62, (-0.10, -0.25, 0.95)),
              (76, (-0.2, -0.2, 0.95)), (84, (0.2, -0.2, 0.95)), (101, (0.21, -0.19, 0.95))],
-        pE=[(1, (0.6, 0.6, -0.4)), (7, (0.75, 0.1, -0.65)), (50, (0.75, 0.1, -0.65)), (62, (0.5, 0.5, -0.7)), (76, (0.9, 0.2, 0.2)), (84, (0.62, 0.75, 0.25)), (101, (0.62, 0.75, 0.25))],
+        pE=[(1, POLO_E_G), (7, (0.75, 0.1, -0.65)), (50, (0.75, 0.1, -0.65)), (62, (0.5, 0.5, -0.7)), (76, (0.9, 0.2, 0.2)), (84, (0.62, 0.75, 0.25)), (101, (0.62, 0.75, 0.25))],
         pD=[(1, pD0), (30, pD0), (37, (-0.80, 0.15, -0.55)), (64, (-0.80, 0.15, -0.55)), (75, (-0.70, 0.55, 0.0)),
             (84, (-0.45, 0.75, 0.25)), (101, (-0.45, 0.75, 0.25))],
         dE=[(1, (0.35, 0, 0, 0)), (3, (0.1, 1.0, 0, 0)), (7, (0.75, 0.2, 0.2, 0)), (50, (0.75, 0.2, 0.2, 0)), (60, (0.10, 0.7, 0, 0)),
@@ -1978,6 +2043,7 @@ def morte(ator, N=100):
             f = 1 - sol * (0.75 if "Thumb" not in k else 0.5)
             c.fk[k] = tuple(x * f for x in v)
         c.fk.update(dedos_esq(*cv("dE", q), q=q))
+        c.terco = (terco_na_mao(cv.c["dE"](q)[0]), 0.0)
         pos, rot = cv("q", q) + Vector((0, 0, 0.0012 * t1)), rot_mundo(*cv("qr", q))
         ke, kd = cv("kE", q), cv("kD", q)
         pe_em = {"Left": pe(*cv.c["eE"](q)[:3], cv.c["eE"](q)[3], c0["Left"][4]),
@@ -2020,9 +2086,9 @@ def morte(ator, N=100):
             np_ = cv("peito", q)
             if np_ > 0:                            # a mão pousa por cima da mozeta, não dentro dela
                 alvo, p_ = c.mao_e.translation, ator.frente().pontos(W)
-                perto = (abs(p_[:, 0] - alvo.x + 0.05) < 0.06) & (abs(p_[:, 2] - alvo.z - 0.03) < 0.06)
+                perto = (abs(p_[:, 0] - alvo.x + 0.05) < 0.06) & (p_[:, 2] > alvo.z - 0.04) & (p_[:, 2] < alvo.z + 0.20)
                 if perto.any():
-                    y = min(cv("mE", q).y, float(p_[perto, 1].min()) - 0.022)
+                    y = min(cv("mE", q).y, float(p_[perto, 1].min()) - 0.072)
                     c.mao_e.translation = Vector((alvo.x, lerp(cv("mE", q).y, y, np_), alvo.z))
             for lado in LADOS:                     # o pé que dobra não fura o chão
                 sobe[lado] += max(0.0, 0.002 - float(ator.sola(lado).pontos(W)[:, 2].min()))
@@ -2047,26 +2113,25 @@ def virar(ator, sinal=1, N=30):
         nx, ny = _rz((x, y), ang)[:2]
         return (nx, ny, lift, pt, yw + ang)
 
-    def rot_estado(ang):
-        return dict(q=_rz(g["q"], ang) if False else g["q"], qr=(0, 0, ang),
-                    T=_rz(g["T"], ang), G=_rz(g["G"], ang), cy=ang,
-                    mE=_rz(g["mE"], ang), mEy=_rzv(g["mEy"], ang), mEx=_rzv(g["mEx"], ang))
+    sobe = Vector((0, -0.015, 0.035 if s < 0 else 0.0))      # o livro balança para a frente: a manga passa por cima
+    mE = lambda ang, w: _rz(tuple(Vector(g["mE"]) + sobe * w), ang)
     r.chave(5, Head=(0, 22 * s, 0), Neck=(0, 6 * s, 0))
     r.chave(9, Head=(0, 30 * s, 0), Neck=(0, 8 * s, 0), Spine1=(0, 8 * s, 0), Spine2=(0, 9 * s, 0), qr=(0, 0, 10 * s))
     r.chave(12, **{pe1: pe_rot(pe1, 25 * s, 0.035)}, qr=(0, 0, 30 * s),
             T=tuple(Vector(_rz(g["T"], 20 * s)) + Vector((0, 0, 0.05))), G=_rz(g["G"], 28 * s), cy=28 * s,
-            mE=_rz(g["mE"], 30 * s), mEy=_rzv(g["mEy"], 30 * s), mEx=_rzv(g["mEx"], 30 * s),
+            mE=mE(30 * s, 0.6), mEy=_rzv(g["mEy"], 30 * s), mEx=_rzv(g["mEx"], 30 * s), pE=_rzv(g["pE"], 30 * s),
             Spine1=(0, 6 * s, 0), Spine2=(0, 6 * s, 0), Head=(0, 24 * s, 0))
     r.chave(15, **{pe1: pe_rot(pe1, 50 * s)}, qr=(0, 0, 52 * s), T=_rz(g["T"], 50 * s), G=_rz(g["G"], 52 * s),
-            cy=52 * s, mE=_rz(g["mE"], 52 * s), mEy=_rzv(g["mEy"], 52 * s), mEx=_rzv(g["mEx"], 52 * s),
+            cy=52 * s, mE=mE(52 * s, 1.0), mEy=_rzv(g["mEy"], 52 * s), mEx=_rzv(g["mEx"], 52 * s), pE=_rzv(g["pE"], 52 * s),
             Spine1=(0, 5 * s, 0), Spine2=(0, 5 * s, 0), Head=(0, 16 * s, 0), Neck=(0, 4 * s, 0))
     r.chave(18, **{pe2: pe_rot(pe2, 70 * s, 0.035)}, qr=(0, 0, 74 * s))
     r.chave(21, **{pe2: pe_rot(pe2, 90 * s)}, qr=(0, 0, 88 * s), T=_rz(g["T"], 90 * s), G=_rz(g["G"], 90 * s),
-            cy=90 * s, mE=_rz(g["mE"], 90 * s), mEy=_rzv(g["mEy"], 90 * s), mEx=_rzv(g["mEx"], 90 * s),
+            cy=90 * s, mE=mE(90 * s, 1.0), mEy=_rzv(g["mEy"], 90 * s), mEx=_rzv(g["mEx"], 90 * s), pE=_rzv(g["pE"], 90 * s),
             Spine1=(0, 1 * s, 0), Spine2=(0, 1 * s, 0), Head=(0, 4 * s, 0), Neck=(0, 1 * s, 0))
     r.chave(24, **{pe1: pe_rot(pe1, 90 * s, 0.02)}, qr=(0, 0, 92 * s), Head=(0, -2 * s, 0), Neck=(0, 0, 0),
             Spine1=(0, -1 * s, 0), Spine2=(0, -1 * s, 0))
-    r.chave(27, **{pe1: pe_rot(pe1, 90 * s)}, qr=(0, 0, 90 * s), Head=(0, 0, 0), Spine1=(0, 0, 0), Spine2=(0, 0, 0))
+    r.chave(27, **{pe1: pe_rot(pe1, 90 * s)}, qr=(0, 0, 90 * s), Head=(0, 0, 0), Spine1=(0, 0, 0), Spine2=(0, 0, 0),
+            mE=mE(90 * s, 0.0))
     r.chave(31)
     return r.quadros(N)
 
@@ -2083,8 +2148,7 @@ def virar_d(ator):
 # 6. Montagem: ossos, pesos, ações e poses estáticas (chamado pelo modelo.py)
 # ==========================================================================
 # nome: (função, ciclo?, velocidade de jogo m/s para o vento da mola)
-MOLAS_ACAO = {"death": {"sec_corrente": {"limite": 180, "colisores": None}, "sec_campainha": {"raio": 0.055, "limite": 100},
-                        "sec_rosario": {"raio": 0.012, "limite": 110, "amostras": (0.3, 0.6)}}}
+MOLAS_ACAO = {"death": {"sec_corrente": {"limite": 180, "colisores": None}, "sec_campainha": {"raio": 0.055, "limite": 100}}}
 # ações em que a barra é simulada pelo PanoSaia (o resto usa a Mola por coluna)
 # em pé, a forma de descanso JÁ é a lã assentada pelo peso: gravidade 0 (senão conta duas vezes e o cone
 # murcha) e o alvo é esse cone, 60% a prumo. Ele só abre onde a perna empurra.
@@ -2214,8 +2278,9 @@ def resolver_acao(ator, nome):
             W_q = [ator.esq.mundo(b) for b in corpo]
             for b, s in zip(corpo, saia_.simular(W_q, ciclo=True, **PANO_ACAO[nome])):
                 b.update(s)
-        A.simular_molas(ator.esq, corpo, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
-                        ciclo=True, vento=vento)
+        A.simular_molas(ator.esq, corpo, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])
+                                          and "sec_rosario" not in m.ossos[0]], ciclo=True, vento=vento)
+        terco_pendente(ator, corpo, True, vento=vento)
         if pano:
             livro_na_saia(ator.esq, corpo, segue=0.15)
         ultimo = dict(basis_q[-1])
@@ -2238,8 +2303,9 @@ def resolver_acao(ator, nome):
                 kw["objeto"] = cajado
             for b, s in zip(basis_q, saia_.simular(W_q, **kw)):
                 b.update(s)
-        A.simular_molas(ator.esq, basis_q, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])],
-                        ciclo=False, vento=vento)
+        A.simular_molas(ator.esq, basis_q, [m for m in ator.molas if not (pano and "sec_barra" in m.ossos[0])
+                                            and "sec_rosario" not in m.ossos[0]], ciclo=False, vento=vento)
+        terco_pendente(ator, basis_q, False, vento=vento)
         if pano:
             ac = Pele(ator.esq, [bpy.data.objects["acessorios"]], so=("livro_capa",))
             q_ = ac.co[ac.co[:, 2] > 0.60, :3]
@@ -2270,6 +2336,90 @@ def gerar_acoes(ator, nomes=None):
 
 
 from mathutils.kdtree import KDTree  # noqa: E402
+
+
+class ReguaMao:
+    """A mão esquerda INTEIRA (vértices, polegar incluído) e o terço contra o pano do tronco:
+    profundidade sob a peça (0 = nunca entra) e a menor folga, por quadro."""
+    PANOS = ("mozeta", "escapulario_frente", "habito_tronco", "habito_saia", "cinto_couro", "cinto_corda", "ombreira_correias",
+             "livro_capa")
+
+    def __init__(self, esq, pele, faces):
+        np = self.np = pele.np
+        self.esq, self.pele = esq, pele
+        Li = np.array(esq.rest[P + "LeftHand"].inverted())
+        loc = pele.co @ Li.T
+        self.mao = np.nonzero((pele.peca == "corpo") & (pele.co[:, 0] > 0.60) & (loc[:, 1] > 0.0))[0]
+        w = np.where(pele.gi == esq.nomes.index("sec_rosario_1"), pele.gw, 0).sum(1)
+        self.terco = np.nonzero((pele.peca == "rosario") & (w > 0.5))[0]
+        self.manga = np.nonzero(pele.peca == "manga_esquerda")[0][::3]
+        self.panos = {}
+        for n in self.PANOS:
+            # a manga (parte do tronco presa ao braço) não conta: a mão mora nela
+            fs = [f for f in faces if pele.peca[f[0]] == n and abs(pele.co[f[0], 0]) < (0.24 if n.startswith("habito") else 9)]
+            if not fs:
+                continue
+            self.panos[n] = fs
+
+    def _um(self, p, ids, arvore, eixo):
+        """Raio do eixo do tronco para fora, a partir de cada vértice: se ele encontra o pano, a
+        mão está por baixo dele, àquela profundidade."""
+        fundo, folga, n = 0.0, 9.0, 0
+        for i in ids:
+            o = Vector(p[i])
+            perto = min((a + (b - a) * max(0.0, min(1.0, (o - a).dot(b - a) / (b - a).length_squared)) for a, b in eixo),
+                        key=lambda c: (o - c).length)
+            fora = (o - perto).normalized()
+            _, _, _, d = arvore.ray_cast(o, fora, 0.20)
+            if d is not None and d > 0.0005:
+                fundo, n = max(fundo, d), n + 1
+                continue
+            _, _, _, d = arvore.find_nearest(o, 0.25)
+            if d is not None:
+                folga = min(folga, d)
+        return fundo * 1000, n, folga * 1000
+
+    def __call__(self, p, W):
+        """{(quem, peça): (profundidade mm, vértices, folga mm)}"""
+        out = {}
+        nos = [Vector(W[P + b].translation) for b in ("Hips", "Spine1", "Spine2", "Neck")]
+        eixo = list(zip(nos, nos[1:]))
+        for n, fs in self.panos.items():
+            t = BVHTree.FromPolygons(p.tolist(), fs)
+            grupos = [("mao", self.mao), ("terco", self.terco)]
+            if n.startswith(("cinto", "livro", "habito_saia", "escapulario")):
+                grupos.append(("manga", self.manga))
+            for quem, ids in grupos:
+                out[quem, n] = self._um(p, ids, t, eixo)
+        return out
+
+
+def medir_mao(arm, esq, act, passo=1):
+    """A régua da mão em todos os quadros: {"mao": {...}, "terco": {...}} com o pior quadro
+    (`fundo_mm`: [mm, quadro, peça]), os quadros que entram no pano e a menor folga."""
+    obs = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm and o.name in ("corpo", "roupa", "acessorios", "armadura")]
+    pele = Pele(esq, obs)
+    faces, ini = [], 0
+    for ob in obs:
+        faces += [tuple(v + ini for v in f.vertices) for f in ob.data.polygons]
+        ini += len(ob.data.vertices)
+    regua = ReguaMao(esq, pele, faces)
+    ad = arm.animation_data
+    ad.action, ad.action_slot = act, act.slots[0]
+    f0, f1 = (int(x) for x in act.frame_range)
+    out = {q: {"fundo_mm": [0, 0, ""], "entra": {}, "folga_mm": [999, 0, ""]} for q in ("mao", "terco", "manga")}
+    for q in range(f0, f1 + 1, passo):
+        bpy.context.scene.frame_set(q)
+        W = {pb.name: pb.matrix for pb in arm.pose.bones}
+        for (quem, n), (fundo, _, folga) in regua(pele.pontos(W), W).items():
+            o = out[quem]
+            if fundo >= 0.5:
+                o["entra"][q] = max(o["entra"].get(q, 0), round(fundo))
+            if fundo > o["fundo_mm"][0]:
+                o["fundo_mm"] = [round(fundo, 1), q, n]
+            if folga < o["folga_mm"][0]:
+                o["folga_mm"] = [round(folga), q, n]
+    return out
 
 
 def medir_acao(arm, esq, act, passo=1, vistas=True):
@@ -2392,6 +2542,7 @@ def medir_acao(arm, esq, act, passo=1, vistas=True):
     out["cajado_tronco_mm"] = {"min": min(c.values()), "quadro": min(c, key=c.get)} if c else None
     pv = out["pe_visto_%"]
     out["pe_visto_%"] = {"max": max(pv.values()), "quadro": max(pv, key=pv.get), "fim": list(pv.values())[-1]}
+    out["mao_e_no_pano"] = medir_mao(arm, esq, act, passo)
     return out
 
 

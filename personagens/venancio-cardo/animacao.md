@@ -25,11 +25,11 @@ Todas as ações estão a 30 fps. Na engine, o tempo de um quadro é (q − 1)/3
 
 | Ação | Quadros | Duração | Loop | Velocidade (root) | Eventos e notas |
 |---|---|---|---|---|---|
-| `idle-loop` | 96 | 3,20 s | sim | 0 | respiração (1 por ciclo), peso que passa de um pé ao outro, cabeça atrasada; mão esquerda ao peito com o rosário; 24–66: o polegar corre uma conta. É a pose de onde toda ação sai e aonde volta |
+| `idle-loop` | 96 | 3,20 s | sim | 0 | respiração (1 por ciclo), peso que passa de um pé ao outro, cabeça atrasada; mão esquerda fechada à frente do ventre, com o terço pendendo por baixo; 22–68: o polegar passa três contas. É a pose de onde toda ação sai e aonde volta |
 | `walk-loop` | 36 | 1,20 s | sim | **0,60 m/s** (in-place) | calcanhar E no 30 e D no 12; o cajado planta com o pé E no 30 e sai do chão no 14. O quadro 1 (pé E à frente, cajado plantado) é parecido com a guarda |
 | `run-loop` | 20 | 0,67 s | sim | **2,40 m/s** (in-place) | contato D no 8 e E no 18; cajado cruzado diante do corpo, nas duas mãos; não toca o chão |
 | `attack` | 36 | 1,20 s | não | 0 (o pé E avança 0,18 m e volta) | martelada em diagonal; carga 1–8; golpe 8–11; **impacto (`hit`) no 11 = 0,33 s**; segura até 17; **cancelável a partir do 19**; ponteira replanta no 28 |
-| `cast` | 45 | 1,50 s | não | 0 (o pé E avança 0,10 m e volta) | a mão paira sobre a runa do livro 8–10; carrega ao peito 14–21; **liberação (`cast`) no 22 = 0,70 s**, com a ponteira batendo no chão; segura até o 30; ponteira parada, mão volta 30–44 |
+| `cast` | 45 | 1,50 s | não | 0 (o pé E avança 0,10 m e volta) | a mão paira sobre a runa do livro 8–10; carrega diante do peito 14–21; **liberação (`cast`) no 22 = 0,70 s**, com a ponteira batendo no chão; segura até o 30; ponteira parada, mão volta 30–44 |
 | `summon` | 90 | 3,00 s | não | 0 | **campainha (`bell`) no 13 = 0,40 s**, um só toque; escuta até 28; **chamado (`summon`) no 39**; puxa no 48 e, com o corpo todo, no 62; segura até 68; volta 68–88 |
 | `hit` | 18 | 0,60 s | não | 0 (o pé D recua 0,10 m e volta) | tronco e cabeça para trás no 3–4; dobra sobre o peito no 6–7; guarda no 18 |
 | `death` | 100 | 3,33 s | não (segure o fim) | root motion: o quadril termina 0,49 m à frente e 0,10 m à esquerda, de bruços sobre o ombro esquerdo | golpe no peito 1–4; crava o cajado 11 e se segura até 30; joelhos cedem 31; **joelhos no chão no 44**; mão esquerda se abre 50–61; cajado começa a cair no 64; **cajado bate no 78** (quique 78–85); **corpo no chão no 83**; pano assenta até ~95 |
@@ -62,8 +62,8 @@ máxima entre todos os ossos (o `refazer_acoes.py` imprime esta medida como `[em
 | `cast` | 0,0 mm | 0,07° | 0,38 mm e 0,20° por quadro |
 | `summon` | 0,0 mm | 0,07° | 0,14 mm e 0,14° por quadro |
 | `hit` | 0,0 mm | 0,07° | 1,71 mm e 0,60° por quadro |
-| `turn_l` | 0,0 mm | 0,07° | 1,81 mm e 0,46° por quadro |
-| `turn_r` | 0,0 mm | 0,07° | 2,00 mm e 0,57° por quadro |
+| `turn_l` | 0,0 mm | 0,07° | 1,27 mm e 0,35° por quadro |
+| `turn_r` | 0,0 mm | 0,07° | 1,32 mm e 0,34° por quadro |
 
 Toque o `idle-loop` do começo (`seek(0)`) quando a ação acabar: não precisa de *blend*. Quem
 cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-loop` ou no
@@ -87,7 +87,8 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 - **Toca a campainha uma vez, nunca duas:** em `summon`, ele ergue o cajado e o bate uma vez no
   chão. O sino balança pela mola.
 - **Manias:**
-  - no `idle-loop`, a mão esquerda fica ao peito e o polegar corre as contas do rosário;
+  - no `idle-loop` e no `walk-loop`, a mão esquerda conta o terço à frente do ventre, entre a barra
+    da mozeta e o cinto; no `idle-loop` o polegar passa as contas, devagar;
   - o livro balança a cada passo.
 
 ## Ossos secundários (39)
@@ -102,7 +103,7 @@ São 91 ossos no total: 52 Mixamo, 35 `sec_*` do `animacao.py` e 4 `sec_ombro_*`
 | Livro na corrente | `sec_corrente_1` → `sec_corrente_2` → `sec_livro` → `sec_fita_1` | `mixamorig:Hips` (cinto, lado E) | 0,13 / 0,10 / 0,16 / 0,205 m | **Rígidos:** elos 1–5 a 100% em `corrente_1`, elos 6–9 em `corrente_2`, o toco de 2 elos e o livro inteiro em `sec_livro`, e a fita vermelha em `sec_fita_1` (dobra só nos 4 cm de cima). A cabeça de cada osso fica num ponto de giro: cinto, ponto mais baixo do arco e argola do livro. |
 | Campainha | `sec_campainha_1` | `mixamorig:RightHand` | 0,147 m, da argola à boca | Sino, elos e badalo a 100% (rígido). O arame sob o queixo fica na mão. |
 | Crânio do peregrino | `sec_cranio_1` | `mixamorig:Hips` | 0,19 m, do nó ao centro do crânio | Crânio e arreio a 100%. O cordão dobra perto do nó (rampa de 0,5 a 4,5 cm). O nó fica em Hips. |
-| Rosário (fio) | `sec_rosario_1` | `mixamorig:LeftHand` | 0,31 m, até a falange final | As contas penduradas ficam rígidas, com uma rampa de 3,5 cm na saída do punho. As voltas do punho ficam na mão. |
+| Rosário (fio) | `sec_rosario_1` | `mixamorig:LeftHand` | 0,31 m, até a falange final | As contas penduradas ficam rígidas, com uma rampa de 3,5 cm na saída do punho. As voltas do punho ficam na mão. O osso também tem *location*: com a mão fechada, o fio passa por dentro dela; quando ela abre (`attack`, `cast`, `hit`, `death`), escorre de volta para o punho. |
 
 **Repartição:** 24 de barra, 4 de mozeta (só as costas: as laterais seguem o braço) e 1 por
 pendente. A ponta do capuz saiu do modelo e levou `sec_capuz_1..2`.
@@ -163,6 +164,11 @@ Na `death`, o quadril de joelhos sai dos joelhos (`flex`), e o corpo pousa pelo 
 inteiro. `--medir` diz, quadro a quadro, quanto da perna aparece em 16 câmeras, o que passa do chão
 e a folga entre o cajado e o tronco.
 
+A régua da mão (`medir_mao`, chave `mao_e_no_pano` do `--medir`) testa em todos os quadros os vértices
+da mão esquerda inteira, do terço e da manga contra mozeta, escapulário, túnica, saia, cinto,
+correias e livro: `fundo_mm` é o pior quadro (0 = nunca entra), `entra` lista os quadros e `folga_mm`
+é a menor distância. A mão e o terço dão 0 mm em todas as ações.
+
 Medições do script:
 - os pés de apoio não escorregam: a velocidade da bola do pé no chão é constante, 0,60 m/s;
 - o IK das pernas pede no máximo 99,5% do comprimento delas;
@@ -191,7 +197,7 @@ porque não há Godot nem Unity aqui.
 | `sec_corrente_1` → `sec_fita_1` | 0,4 (curva 0,6 → 0,2) | 0,25 | 1,0 | 0,02 (`sec_livro`: 0,07) | cápsulas da coxa e da canela E |
 | `sec_campainha_1` | 0,3 | 0,1 | 1,0 | 0,05 | — |
 | `sec_cranio_1` | 0,4 | 0,25 | 1,0 | 0,06 | cápsula da coxa D |
-| `sec_rosario_1` | 0,3 | 0,2 | 1,0 | 0,015 | — |
+| `sec_rosario_1` | 0,3 | 0,2 | 1,0 | 0,02 | cápsulas das coxas (deixe a *location* do osso com o `AnimationPlayer`) |
 
 Colisores (filhos do `SpringBoneSimulator3D`):
 
