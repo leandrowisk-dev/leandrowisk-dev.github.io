@@ -1,3 +1,5 @@
+**SUPERADO em 22/12/2026.** O personagem de hoje está em `design.md` e `design.json`; as fontes, em `referencias.md`. Fica só como registro.
+
 # Venâncio Cardo: proposta de design v2
 
 > **APROVADO em 21/12/2026 e aplicado em design.json/design.md.** O usuário aprovou a

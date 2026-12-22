@@ -24,7 +24,7 @@ mozeta num pano só, cintura justa para o cinto de couro da armadura v3).
 |---|---|
 | problemas | `[]` (nenhum) |
 | altura do corpo (T-pose) | 1,72 m (alvo 1,72 m) |
-| triângulos | 92 923 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 473, armadura 11 949, acessórios 9 494 |
+| triângulos | 95 540 (limite do design, 100 000): roupa 41 673, corpo 15 334, cajado 14 473, armadura 11 949, acessórios 9 494 |
 | malhas / ossos | 5 malhas; 91 ossos (52 Mixamo + 39 `sec_`) |
 | influências / vértices sem peso | máx. 4 / 0 |
 
@@ -354,7 +354,7 @@ O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
 `acessorios`, `armadura`) com um esqueleto só.
 - **Godot 4:** importe o `.glb`. Em *Import → Skeleton3D → Retarget*, use
   `BoneMap` com `SkeletonProfileHumanoid` (reconhece os nomes `mixamorig:*`). Os
-  `sec_` ficam fora do perfil e continuam animando o pano; as 11 ações vêm no `.glb`.
+  `sec_` ficam fora do perfil e continuam animando o pano; as 10 ações vêm no `.glb`.
 - **Unity:** importe o `venancio-cardo.fbx`; em *Rig*, *Animation Type = Humanoid*,
   *Avatar Definition = Create From This Model*. Ative *Emission* em `olhos` e
   `espectral`.

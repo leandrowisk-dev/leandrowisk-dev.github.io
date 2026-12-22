@@ -20,7 +20,7 @@ no atlas. O inspetor confere só o teto, **não a cor final**. A cor final é a 
 |---|---|---|---|---|
 | `osso__tunica` | saia e manga pendente | carvão frio #3B3B43; faixa #7F786A entre vivos #18171C | 2048 + normal 2048 | 1,0 |
 | `osso__escapulario` | escapulário, frente e costas | preto #18171C; faixa dupla e bordado #8F8771 | 2048 + normal 2048 | 0,6 |
-| `osso__la` | capuz, cauda e mozeta | cinza-osso quente #7A7367; debrum #201E23; pesponto #A29A86 | 2048 + normal 2048 | 0,6 |
+| `osso__la` | capuz e mozeta | cinza-osso quente #7A7367; debrum #201E23; pesponto #A29A86 | 2048 + normal 2048 | 0,6 |
 | `habito` | tronco, manga direita, meias | carvão #3A393F (teto) | 1024 + normal | 1,5 |
 | `habito__avesso`, `cinza_mortalha__avesso` | avessos | × 0,45 e × 0,42, mais AO | 512 | 3–4 |
 | `tinta_preta` | forro do capuz, avesso do escapulário | quase preto | 512 | 2,6 |
@@ -38,7 +38,6 @@ no atlas. O inspetor confere só o teto, **não a cor final**. A cor final é a 
 | `pele`, `necrose`, `cinza_mortalha__pelo` | corpo | rosto × 0,27 na sombra do capuz | 1024 / 512 | 0,5–0,9 |
 | `olhos` | olhos | íris e anel acesos, branco escuro (emissão 2,0) | 256 | 0,4 |
 | `espectral` | veias, órbitas, runa, tinteiro | #3DFFC4 na emissão (1,0), difusa quase zero; órbitas e anel do cajado em brasa (núcleo #EDFFF8, beira #0A5F49) | 512 | — |
-| `espectral__alma` | almas | núcleo claro → verde → ponta transparente (emissão 1,25) | 256 PNG com alfa | — |
 
 Ladrilho, como antes: `cinza_mortalha` (linho dos pés e da faixa do braço), chifre, pena,
 folhas do livro, fita, pontas dos dedos.

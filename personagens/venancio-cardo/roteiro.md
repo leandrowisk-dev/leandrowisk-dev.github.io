@@ -44,14 +44,17 @@ proibira abrir. Lá estava o *Liber Silentii*, escrito dois séculos antes por u
 da própria casa que dizia ter ouvido os mortos no silêncio das vigílias. Venâncio
 seguiu o método do livro: ler o nome de um morto em voz baixa, à noite, com tinta
 feita da cinza das velas de finados. Na primeira noite ouviu Tomé chamar por ele. Na
-décima, escreveu o nome do noviço com essa tinta e viu a luz fria se erguer da cova.
+décima, escreveu o nome do noviço com essa tinta e viu a luz fria se erguer da cova,
+atravessar o claustro e entrar na página, na linha onde o nome ainda secava.
 
 Hoje, em 1350, o mosteiro está meio em ruínas, mas não vazio. Ossos animados,
 silenciosos e obedientes, consertam o telhado da igreja, cavam covas decentes e
 guardam a estrada contra os saqueadores que pilham as aldeias despovoadas. Os
-espíritos dos irmãos voltam às vésperas para cantar o ofício com ele. Como se faz nos
+espíritos dos irmãos voltam às vésperas para cantar o ofício com ele. Ouvem-se, mas não
+se veem: o morto chamado pelo nome fica preso à linha onde o nome foi escrito e ao osso
+que sobrou dele, e a luz não passa dali. Como se faz nos
 ossários dos mosteiros, Venâncio limpou os ossos que a peste deixou sem cova e leva
-no corpo uma relíquia de cada irmão que ainda não libertou; o crânio do Abade
+consigo uma relíquia de cada irmão que ainda não libertou; o crânio do Abade
 Ourique vai no alto do cajado. A aldeia abaixo sobrevive em parte graças a essa
 proteção e, ainda assim, faz o sinal da cruz quando vê a luz verde-azulada no
 campanário. O bispo mandou alguém investigar.
@@ -82,7 +85,9 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
   "misericórdia" aquilo que é medo de ficar sozinho e culpa por ter sobrevivido.
 - Manias, hábitos, jeito de se mover: anda curvado, com a cabeça projetada para a
   frente, a postura de trinta anos sobre a estante. Esfrega o polegar e o indicador
-  da mão esquerda como quem limpa tinta que não está lá. Quando caminha, conta os
+  da mão esquerda como quem limpa tinta que não está lá. Parado, ocupa essa mão com o
+  terço: segura-o à frente do ventre e passa as contas com o polegar, um nome por
+  conta, e recomeça quando chega ao do abade. Quando caminha, conta os
   passos em latim, baixinho. Para antes de cruzar qualquer porta, por hábito do
   claustro. Diante dos vivos, olha de dentro da sombra do capuz, por baixo da borda.
   Toca a campainha uma única vez antes de falar com os mortos, nunca duas.
@@ -123,10 +128,10 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
 
 ## Relações
 - **Tomé (espírito do noviço, 14 anos):** foi o último a morrer nos braços de
-  Venâncio e o primeiro que ele chamou. Aparece como uma luz fria em forma de menino,
-  carregando uma vela que não derrete. É o companheiro constante, quase um filho, e
-  também a consciência dele: cada vez mais pergunta "quando é que a gente vai
-  embora?". Só existe na história, não entra no modelo 3D.
+  Venâncio e o primeiro que ele chamou. É uma voz de menino que vem da ponta do cajado,
+  da vértebra em anel que era dele e que fica acesa. É o companheiro constante, quase um
+  filho, e também a consciência dele: cada vez mais pergunta "quando é que a gente vai
+  embora?". A figura do menino só existe na história; no modelo 3D ele é essa luz.
 - **Abade Ourique (morto):** mentor severo e amado, que trancou o *Liber Silentii* e
   avisou que "há livros que se guardam para não serem lidos". O nome dele é o único
   do necrológio que Venâncio nunca leu em voz alta, porque tem medo do que o abade
@@ -143,26 +148,36 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
 
 ## Âncoras visuais para o Designer
 Regra geral: a leitura de "necromante" vem da **combinação** destes motivos, não de
-um deles sozinho. A silhueta em preto chapado já deve dizer "necromante" (capuz
-com a ponta caída numa cauda, barra larga com cortes, cajado com crânio mais alto
-que ele). Nenhum osso tem carne: são relíquias limpas, cor de marfim velho, no
-espírito da Capela dos Ossos de Évora. Nada de gancho de pastor, bronze brilhante,
-couro marrom claro, rosto iluminado ou hábito novo e sem uso.
+um deles sozinho. A silhueta em preto chapado já deve dizer "necromante" (capuz fundo
+e redondo sobre a capa curta, saia larga, cajado mais alto que ele com um crânio dentro
+de uma curva de espinhos). Nenhum osso tem carne: são relíquias limpas, cor de marfim
+velho, no espírito da Capela dos Ossos de Évora. Nada de gancho de pastor, bronze
+brilhante, couro marrom claro, rosto iluminado ou hábito novo e sem uso. As âncoras
+descrevem o estado atual (nível 0); o que os outros níveis trocam está em "Progressão do
+equipamento".
 
-1. **Cajado alto de freixo escurecido, mais alto que ele, com o crânio do Abade
-   Ourique preso no topo por tiras de couro escuro e arame. As órbitas brilham na
-   luz dos mortos. Sob o queixo do crânio pende a campainha de finados, agora de
-   ferro escuro e fosco.** Ele carrega o abade para guiar o caminho e, ao mesmo
-   tempo, leva no alto o único juiz que teme e cujo nome nunca leu em voz alta. A
-   campainha é a dos enterros da peste, que ele toca uma vez antes de chamar os
-   mortos; é de ferro porque o bronze do sino foi enterrado com a igreja. O cajado
-   substitui o gancho de pastor e é o motivo que lê "necromante" até em silhueta.
-2. **Ossos dos 41 irmãos usados como relíquia: um escapulário preto e liso, de frente
-   e de costas, que leva nas costas uma única coluna de 14 vértebras costuradas no
+1. **Báculo da Espinha: haste torta de freixo escurecido, mais alta que ele, com 41
+   talhos. Do colar de ferro no alto nasce uma curva de vértebras, como a de um báculo de
+   abade, que passa por fora e por cima do crânio do Abade Ourique e acaba num anel de
+   osso aceso. O crânio fica dentro da curva, agarrado por raízes da própria madeira, com
+   as órbitas acesas e a boca atada por uma tira de couro. De um gancho de ferro, abaixo
+   dele, pende a campainha de finados, de ferro escuro.** Ele
+   carrega o abade para guiar o caminho e, ao mesmo tempo, leva no alto o único juiz que
+   teme e cujo nome nunca leu em voz alta. Foi Venâncio quem atou a boca, por medo do que ela
+   diria; as órbitas acenderam assim mesmo, sem ninguém chamar. As onze vértebras são dos
+   últimos onze a morrer, na ordem da morte, e a do anel é a de Tomé. Há um talho por
+   irmão, e a ponteira é o ferro da primeira pá com que ele cavou. A campainha é a dos
+   enterros da peste, que ele toca uma vez antes de chamar os mortos; é de ferro porque o
+   bronze do sino foi enterrado com a igreja. A curva não pode ler como gancho de pastor:
+   tem espinhos por fora e o crânio por dentro.
+2. **Ossos dos 41 irmãos usados como relíquia: um escapulário preto, de frente e de
+   costas, com contorno e rodapé de lápides bordados em cinza-osso, que leva nas costas
+   uma única coluna de 14 vértebras costuradas no
    eixo do corpo, crescendo para baixo e terminando num sacro, e na frente uma franja
    curta de 5 falanges; um rosário de contas de osso (vértebras pequenas e falanges)
-   enrolado em três voltas no pulso esquerdo; e um crânio pequeno pendurado no cinto
-   de corda.** Ele
+   enrolado em três voltas no pulso esquerdo, com um fio solto que ele segura para contar;
+   e um crânio pequeno pendurado numa argola do cinto.** As lápides do bordado somam 41
+   traços, um por irmão. Ele
    leva no corpo um pedaço de cada irmão que ainda não libertou, e cada osso volta à
    cova quando aquele irmão descansa. A arrumação é a de um ossário de mosteiro, como
    Évora e Sedlec: devocional, não macabra. A coluna é o necrológio que ele leva às
@@ -173,9 +188,9 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
    peste, sem dizer o nome a ninguém. É o único morto que Venâncio nunca conseguiu
    registrar no Livro dos Defuntos, e ele o leva junto ao corpo para não esquecer a
    página que ficou em branco.
-3. **Capuz fundo, baixo e arredondado, puxado para a frente, que joga o rosto inteiro
-   na sombra. A ponta não fica no alto da cabeça: vira uma cauda de uns 32 cm
-   (liripipe, como se usava no séc. XIV) que cai pelas costas. Só aparecem a ponta do nariz, a barba grisalha rala, a pele cinzenta e encovada
+3. **Capuz fundo, baixo e arredondado, sem ponta e sem cauda, puxado para a frente, que
+   joga o rosto inteiro na sombra e assenta numa capa curta sobre os ombros (mozeta). Só
+   aparecem a ponta do nariz, a barba grisalha rala, a pele cinzenta e encovada
    e os dois olhos acesos em verde-azulado.** O rosto de copista sereno se perdeu.
    Quem olha para ele vê o que a aldeia vê, o Escrivão dos Mortos, e os olhos acesos
    mostram que a luz dos mortos já mora dentro dele.
@@ -192,7 +207,7 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
 5. **Livro dos Defuntos maior e mais escuro: códice grosso de capa de madeira forrada
    de couro quase preto, cantoneiras de ferro, preso ao cinto por uma corrente de
    ferro em arco. Na capa, uma runa acesa em verde-azulado; das páginas escapa a
-   mesma luz. No nó da corda, do outro lado do quadril, o tinteiro de chifre escuro
+   mesma luz. Numa argola do cinto, do outro lado do quadril, o tinteiro de chifre escuro
    com a pena espetada, também aceso.** O livro é o objeto-chave e a fonte do poder;
    a corrente é a da estante da biblioteca, arrancada quando ele levou o livro. O
    livro fica sob a manga longa e pendente do braço esquerdo: quando o braço baixa,
@@ -201,10 +216,11 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
    próprio mosteiro (cruz, letras latinas entrelaçadas), nunca letras hebraicas,
    árabes ou nórdicas. O tinteiro guarda a tinta de cinza das velas de finados que
    faz o chamado funcionar.
-6. **Hábito beneditino quase preto, gasto mas limpo, com poucos cortes longos e reais
-   na barra e na manga esquerda (nada de franja picada), e capuz e capa curta (mozeta)
-   numa peça só de lã cinza sobre os ombros, que alarga a silhueta. Cinto de corda de
-   cânhamo cinza médio no lugar do couro. Pés enrolados em panos cinza, sem pele
+6. **Hábito beneditino quase preto, gasto mas limpo, com poucos cortes reais atrás da
+   saia e na manga esquerda (nada de franja picada), e capuz e capa curta (mozeta)
+   numa peça só de lã cinza-osso sobre os ombros, que alarga a silhueta. Corda de cânhamo
+   cinza na cintura e, logo abaixo, um cinto de couro escuro com argolas, de onde pendem
+   o livro, o tinteiro e o crânio pequeno. Pés enrolados em panos cinza, sem pele
    rosada à mostra.** Ele ainda se veste de monge e não se vê como outra coisa; o
    hábito se gastou em dois anos de covas e ruínas, mas ele o mantém limpo. O capuz
    com a mozeta era o do Abade Ourique: ele o vestiu porque não sobrou ninguém para
@@ -213,21 +229,62 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
 7. **Pose de poder a partir da postura de copista: costas ainda curvadas e pescoço
    projetado para a frente, cabeça quase neutra, e o olhar vindo da boca escura do
    capuz, por baixo da borda, com os olhos acesos em verde-azulado visíveis na sombra; mão
-   esquerda estendida para a frente, palma para baixo, chamando os mortos do chão;
-   mão direita fechada no cajado.** Trinta anos sobre a estante deixaram a
+   direita fechada no cajado. Parado, a mão esquerda segura o terço à frente do ventre e
+   conta as contas. Só na conjuração ela se estende para a frente, palma para baixo,
+   chamando os mortos do chão.** Trinta anos sobre a estante deixaram a
    curvatura, e agora ela vira a postura de quem se inclina sobre as covas para
    chamar. A ameaça não vem de abaixar a cabeça, e sim do olho aceso espreitando sob
    a borda do capuz: é assim que ele olha os vivos, de longe, de dentro da sombra, desconfiado.
-   A mão que chama é a esquerda, a que ainda está viva.
+   A mão que chama é a esquerda, a que ainda está viva, a mesma que reza: para chamar,
+   ela larga o terço.
 8. **Paleta com uma só cor de poder: tudo em preto, cinza-carvão, cinza de cinza de
    vela (capuz com mozeta, corda, faixa do braço e panos dos pés) e ferro escuro, ossos
    em marfim velho, e o verde-azulado espectral saturado (emissivo) nos olhos, nas
-   órbitas do crânio, na runa e nas páginas do livro, no tinteiro, nas veias da mão
-   direita e em 3 a 5 almas flutuando à volta dele (chamas pequenas sem forma, não
-   figuras). O único acento quente é o vermelho-rubrica, na fita marcadora do livro
-   ou na linha que costura as vértebras ao escapulário.** O verde-azulado é a luz dos mortos, a cor que está
-   tomando o lugar da vida dele; as almas são os irmãos que o acompanham. O vermelho
+   órbitas do crânio e no anel de osso do cajado, na runa e nas páginas do livro, no
+   tinteiro e nas veias do braço direito. Nada flutua em volta dele. O único acento
+   vermelho é o da rubrica, na fita marcadora do livro.** O verde-azulado é a luz dos
+   mortos, a cor que está tomando o lugar da vida dele. Os irmãos o acompanham, mas não à
+   vista: estão nos nomes do livro e nos ossos que ele carrega, e a luz só aparece onde há
+   um nome escrito, a tinta que o escreveu, um osso que responde ou o corpo dele. É também
+   a prova do que ele nega: um morto livre não precisaria de página. O vermelho
    da rubrica é o que resta do copista e do amor com que ele escrevia os nomes.
+
+## Progressão do equipamento
+O nível 0 é o das âncoras: o Báculo da Espinha, ombreiras de osso em forma de omoplata e
+uma braçadeira de couro e ferro no braço da necrose. Nos seis níveis a roupa, o livro, o
+tinteiro e a luz verde-azulada dos olhos não mudam; trocam só as peças rígidas e a arma.
+Nos dois primeiros o crânio do abade fica na igreja, virado para o altar: para cavar e
+para apagar velas, Venâncio não quer juiz olhando.
+
+1. **de Couro, Pá de Coveiro.** A segunda pá de 1348, de madeira, rachada e costurada com
+   corda, e o couro do arreio em que ele carregava os mortos até a cova; o bronze baço é do
+   sino, que ele desenterrou. Mostra o homem que enterrava sozinho e consertava a
+   ferramenta à noite, porque de manhã havia mais um.
+2. **de Ferro, Tenebrário de Finados.** O castiçal do ofício de trevas, em que as velas se
+   apagam uma a uma, e chapas das portas que os saqueadores arrombaram, tudo pingado da
+   cera dos enterros. As velas gastas são dos irmãos e a do meio, inteira, é a dele: ele
+   anda armado com a conta de quem ficou.
+3. **de Aço, Duas Penas.** Espadas largadas na estrada, que os ossos refundiram na forma das
+   penas do Livro dos Defuntos: a cortada escreveu os quarenta e um nomes, a inteira espera
+   o do peregrino. O copista que só transcrevia começou a achar que o que ele escreve é
+   obedecido.
+4. **Gravado, Báculo do Abade.** O tesouro com que o Abade Ourique devia ter sido enterrado:
+   aço coberto de trepadeira dourada e janelas de relicário, cada uma com um osso da mão de
+   um irmão. Ele diz que só o guarda, mas já o veste, e a tira de pergaminho atada à
+   campainha traz o nome que ele não lê em voz alta.
+5. **Encantado, Lanterna dos Mortos.** A prata dos cálices, que ninguém mais usa, fundida
+   numa torre como as que se acendiam nos cemitérios, com cinco fêmures por colunas e velas
+   de cristal acesas na luz do livro. Em volta ele escreveu *Requiem aeternam dona eis*,
+   "dai-lhes o descanso eterno", com a mesma luz que não os deixa dormir.
+6. **do Abismo, Voz do Abismo.** Isto ele não tirou de lugar nenhum: leu enfim em voz alta o
+   nome do abade, e os ossos que já levava enegreceram, a coluna das costas criou costelas e
+   o crânio arrebentou a tira e abriu a boca. A luz que saiu é violeta, não é a dos irmãos,
+   e a voz sabe tudo o que o abade sabia, mas não o chama de filho.
+
+**O custo do nível 6.** Cada vez que a boca se abre, Venâncio perde um nome. A linha
+continua no livro, na letra dele, mas ele a lê e já não sabe de quem foi. O primeiro que
+perdeu foi o de Tomé: o menino ainda pede para ir embora, e Venâncio pergunta, com toda a
+gentileza, quem está falando.
 
 ## Notas para o Diretor
 - Fiz o livro proibido (*Liber Silentii*) ser obra de um monge cristão do próprio
@@ -237,8 +294,8 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
   símbolos que remetam a essas culturas.
 - Evitei a Inquisição, que seria anacrônica em Portugal em 1350. O investigador é
   um enviado do bispo, o que é historicamente plausível.
-- O companheiro (Tomé) fica só na história, como pedido. Se quiserem um modelo dele
-  no futuro, a silhueta é simples: figura pequena de luz fria segurando uma vela.
+- O companheiro (Tomé) fica só na história, como pedido. No modelo ele é a luz no anel
+  de osso do cajado; não há figura de menino.
 - Para manter o 12+, os mortos aparecem como luz, ossos limpos e silêncio. Nada de
   carne nem de horror corporal. A transformação da mão é mudança de cor, de
   temperatura e de luz (veias acesas, pontas escuras), sem ferida nem carne exposta.
@@ -252,6 +309,7 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
   necrosada até o cotovelo; livro acorrentado com runa acesa e tinteiro; hábito quase
   preto em farrapos com mozeta, cinto de corda e pés em panos; pose de chamado; uma
   só cor de poder verde-azulada com almas flutuantes e rubrica como único quente).
+  As almas saíram em 2026-12-22.
 - 2026-12-21 — Coerência: História (relíquias, crânio no cajado, mão e rosto
   cinzentos, luz verde-azulada), maneirismo do olhar de baixo e nota de 12+
   ajustados.
@@ -263,7 +321,8 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
   Maneirismo diante dos vivos ajustado no mesmo sentido ("olha de dentro da sombra
   do capuz, por baixo da aba").
 - 2026-12-21 — Design v2 aprovado: capuz baixo e arredondado com cauda (liripipe) de
-  ~32 cm no lugar do capuz pontudo (âncoras 3 e regra geral).
+  ~32 cm no lugar do capuz pontudo (âncoras 3 e regra geral). A cauda saiu em
+  2026-12-22.
 - 2026-12-21 — Design v2: a estola com fileiras de ossos virou escapulário preto liso
   com coluna de 14 vértebras e sacro nas costas e franja de 5 falanges na frente;
   sentido na história: a coluna é o necrológio às costas, na ordem das mortes, e o
@@ -280,3 +339,14 @@ couro marrom claro, rosto iluminado ou hábito novo e sem uso.
 - 2026-12-21 — Design v2: "aba" trocada por "borda do capuz" (Manias e âncora 7);
   tinteiro no nó da corda, do outro lado do livro; rosário em três voltas no pulso
   (âncoras 2 e 5).
+- 2026-12-22 — Visual final: capuz sem cauda, com a mozeta (âncora 3 e regra geral).
+- 2026-12-22 — Visual final: sem almas à volta dele; os irmãos ficam presos aos nomes do
+  livro e aos ossos (História, Tomé, âncora 8, nota ao Diretor). Vermelho só na fita.
+- 2026-12-22 — Cajado novo, o Báculo da Espinha (âncora 1).
+- 2026-12-22 — Parado, a mão esquerda conta o terço; o gesto de chamar fica para a
+  conjuração (Manias e âncora 7).
+- 2026-12-22 — Escapulário com bordado de lápides; livro, tinteiro e crânio pequeno nas
+  argolas do cinto de couro, sob a corda; cortes só atrás da saia e na manga (âncoras 2, 5
+  e 6).
+- 2026-12-22 — Nova seção "Progressão do equipamento", com os 6 níveis e o custo do
+  último.

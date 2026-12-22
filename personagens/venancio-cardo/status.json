@@ -8,13 +8,15 @@
     },
     "roteirista": {
       "inicio": "2026-12-22T15:59:07+00:00",
-      "estado": "em_andamento",
-      "nota": "Ajustando a história ao visual final"
+      "estado": "concluido",
+      "nota": "História no visual final, com a origem de cada kit",
+      "fim": "2026-12-22T16:02:49+00:00"
     },
     "designer": {
       "inicio": "2026-12-22T15:59:07+00:00",
-      "estado": "em_andamento",
-      "nota": "Atualizando os textos do design para a versão final"
+      "estado": "concluido",
+      "nota": "Textos e prompts no visual final, com um prompt por kit",
+      "fim": "2026-12-22T16:06:49+00:00"
     },
     "modelador": {
       "inicio": "2026-12-22T13:25:47+00:00",
@@ -46,6 +48,6 @@
       "fim": "2026-12-22T14:14:14+00:00"
     }
   },
-  "atualizado": "2026-12-22T15:59:07+00:00",
+  "atualizado": "2026-12-22T16:06:49+00:00",
   "rodada": 11
 }

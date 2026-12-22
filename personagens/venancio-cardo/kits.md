@@ -247,7 +247,8 @@ A letra da runa e a folha do arabesco são para perto.
 - **Rachadura do nível 6:** 3 a 6 no tronco e 2 nos ramos, 2 ou 3 troncos por placa, que continuam de uma placa para a outra.
   Entre dois troncos, 40 ou mais de preto liso. Assim lê como raio, e não como rede.
 - Luz grande vem de **fresta de verdade ou cristal**: esterno, dentes, face de dentro das costelas, eixo da coluna, velas.
-- Runas: letras latinas entrelaçadas e cruz fina, a escrita do sinal do livro. Nada de hebraico, árabe ou runa nórdica.
+- Runas: letras latinas e cruz fina, a escrita do sinal do livro. As faixas do nível 5 dizem, legível,
+  "REQVIEM AETERNAM DONA EIS". Nada de hebraico, árabe ou runa nórdica.
 - Aço e prata precisam de ambiente para refletir; sem ele, viram cinza.
 - Nada de elmo, gorjal, peitoral inteiro ou brasão (cavaleiro), nem de mitra, cruz grande ou estola (clérigo).
 
@@ -278,7 +279,7 @@ Em cada um, ombreiras, coluna e arma primeiro.
    Se inclinar, limite o tamanho a 80 × 70 antes de mexer na mola.
 3. **Os pés quase não aparecem**, e a braçadeira esquerda some na manga. Não gastar tempo ali.
 4. **A cera do nível 2 é motivo dele, não cor do nível.** Se de longe ela pesar mais que o ferro, encurte os escorridos.
-5. **Pá e castiçal não têm o crânio do abade** (1 e 2), e o roteiro põe o crânio no cajado. Mantive para a escada ter
-   para onde subir. Decisão do Diretor.
+5. **Pá e castiçal não têm o crânio do abade** (1 e 2). Respondido pelo roteiro: nesses níveis o crânio fica na
+   igreja, porque Venâncio não quer juiz olhando. Ele volta ao cajado no nível 3.
 
 As referências estão em `referencias.md`. Nenhuma peça foi copiada de jogo ou de outro personagem.

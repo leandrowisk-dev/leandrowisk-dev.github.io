@@ -60,7 +60,8 @@ Leia os dois arquivos antes de começar.
   exporta `<slug>.glb` e `<slug>.fbx` (com esqueleto, pesos e no máximo 4
   influências por vértice) e renderiza:
   - `tpose.png`: pose de descanso;
-  - `preview.png` e `silhueta.png`: na pose de apresentação do design;
+  - `preview.png` e `silhueta.png`: na pose de apresentação do design (com
+    animações prontas, passe `acao_preview="idle-loop"`: sai a pose que o jogo mostra);
   - `rig_teste.png`: pose exagerada para conferir a deformação.
 
 **`estudio/blender_lib.py`** (primitivas, materiais e renders): `materiais_da_paleta`,

@@ -744,9 +744,21 @@ def exportar_fbx(caminho, animacoes: bool = False):
     return pathlib.Path(caminho)
 
 
+def _entrar_na_acao(arm, nome: str) -> None:
+    """Põe o esqueleto no 1º quadro da ação `nome`."""
+    pose_descanso(arm)
+    ac = bpy.data.actions[nome]
+    ad = arm.animation_data or arm.animation_data_create()
+    ad.action = ac
+    if ad.action_slot is None and ac.slots:
+        ad.action_slot = ac.slots[0]
+    bpy.context.scene.frame_set(int(ac.frame_range[0]))
+    bpy.context.view_layer.update()
+
+
 def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
                      pose_teste: dict | None = None, fbx: bool = True,
-                     animacoes: bool = False) -> dict:
+                     animacoes: bool = False, acao_preview: str | None = None) -> dict:
     """
     Exporta <nome>.glb (+ <nome>.fbx para Mixamo/Unity) com esqueleto e pesos,
     e renderiza: tpose.png (descanso), preview.png e silhueta.png (pose de
@@ -754,6 +766,8 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
     animacoes=True (personagem com animacao.py): exporta todas as ações do Blender
     (uma faixa NLA muda por ação, nenhuma ativa) no .glb e no .fbx, a 30 fps, com o
     descanso em T-pose. Sem ações, o padrão continua igual (Janaína).
+    acao_preview="idle-loop": preview.png e silhueta.png saem do 1º quadro dessa ação
+    (a pose que o jogo mostra), em vez da pose de apresentação.
     """
     import blender_lib as bl
     pasta = pathlib.Path(pasta)
@@ -792,8 +806,12 @@ def gerar_saidas_rig(pasta, nome: str, arm, pose: dict | None = None,
         saidas["acoes"] = acoes
     bl.renderizar_preview(pasta / "tpose.png", azimute=20)
     posar(arm, POSE_APRESENTACAO if pose is None else pose)
+    if acao_preview:
+        _entrar_na_acao(arm, acao_preview)
     bl.renderizar_preview(pasta / "preview.png")
     bl.renderizar_silhueta(pasta / "silhueta.png")
+    if acao_preview:
+        arm.animation_data.action = None
     bl._registrar_iteracao(pasta, saidas)
     posar(arm, {**(POSE_APRESENTACAO if pose is None else pose), **(pose_teste or POSE_TESTE)})
     bl.renderizar_preview(pasta / "rig_teste.png", azimute=35)
