@@ -2,7 +2,7 @@
 
 Pedido: refazer o cajado com referências. O antigo era uma vara reta com um crânio amarrado no topo:
 silhueta de pirulito, que serve para qualquer necromante.
-**Escolhido: o Báculo da Espinha** (opção A), peça `arma_t3`. As pesquisas estão em `referencias.md`,
+**Escolhido: o Báculo da Espinha** (opção A), a arma do **estado atual** (nível 0). As pesquisas estão em `referencias.md`,
 seção "Cajado".
 
 **Medidas.** Tudo em mm. **z** = altura a partir da ponteira, no chão. **x** = para o lado, + é a
@@ -167,7 +167,7 @@ fica na perpendicular do plano (`v`: x +0,57, y +0,82).
 - Queixo 12° para baixo, e a cabeça **tombada 8° para o lado do corpo**: ele escuta os nomes.
 - **Boca fechada**, com a mandíbula 8 mais acima. Uma **tira de couro de 22 × 3** passa sob o queixo,
   sobe pelas têmporas atrás das órbitas e fecha no alto. O caminho é o das tiras de hoje, começando em
-  (0, -45, -118). Foi Venâncio quem atou: ele tem medo do que o abade diria. **No t6 a tira arrebenta.**
+  (0, -45, -118). Foi Venâncio quem atou: ele tem medo do que o abade diria. **No nível 6 a tira arrebenta.**
 - Fica todo fora da curva: 36 livres por cima, uns 50 para trás e 30 até o anel do Tomé.
 
 ### 3.7 Luz (#3DFFC4, `espectral`)
@@ -176,7 +176,7 @@ fica na perpendicular do plano (`v`: x +0,57, y +0,82).
 | 2 órbitas | lente de Ø 22 no fundo de cada uma (hoje 20 × 18), recuada para a borda ficar escura | a de hoje |
 | anel do Tomé | lente de Ø 15 | metade das órbitas |
 
-Só isso. São três pontos em triângulo, com o osso claro em volta. Medula acesa fica para o t5 e o t6.
+Só isso. São três pontos em triângulo, com o osso claro em volta. Haste acesa fica para os níveis 5 e 6.
 
 ### 3.8 Limites conferidos no papel
 | Limite | Valor pedido | No desenho |
@@ -213,29 +213,33 @@ Se ainda parecer gancho, feche a ponta: a vértebra 11 desce para z 2005 e a 10 
 assim, volte ao Designer antes de texturizar.
 
 ## 5. A família: uma arma por nível
-A **haste torta** serve do t1 ao t5, só com outra pintura. O **gancho do sino** e o ponto do sino são
-iguais em todas. O crânio usa sempre a escala 0,92.
+O **Báculo da Espinha** é a arma do estado atual (nível 0). Os 6 níveis têm outras armas, no material do nível.
+Cores e triângulos estão no `kits.json`. Só a arma tem nome próprio.
 
-| Nível | Arma | Contorno em uma palavra |
-|---|---|---|
-| t1 | Pá de Coveiro | **placa** quebrada |
-| t2 | Tenebrário de Finados | **escada** de velas |
-| t3 | Cajado do Escrivão | **curva** com espinhos |
-| t4 | Báculo do Abade | **T** com duas volutas |
-| t5 | Lanterna dos Mortos | **torre** acesa |
-| t6 | Voz do Abismo | **garra** aberta para cima |
+A **haste torta** serve do nível 1 ao 5, só com outra pintura. O **gancho do sino** e o ponto do sino são
+iguais em todas. O crânio usa sempre a escala 0,92. Limites: topo até z 2150, raio da cabeça até 178.
 
-### t1 Pá de Coveiro
-- Madeira crua, ponteira só de madeira gasta. A pega é barbante, sem couro. Sem linho e sem talhos.
+| Nível | Material | Arma | Contorno em uma palavra | Motivo que as peças repetem |
+|---|---|---|---|---|
+| 1 de Couro | couro gasto, bronze fosco | Pá de Coveiro | **placa** quebrada | rachadura costurada com corda |
+| 2 de Ferro | ferro martelado, rebites | Tenebrário de Finados | **escada** de velas | vela apagada, cera escorrida |
+| 3 de Aço | aço polido, friso de latão | Duas Penas | **V** de penas | pena de aço com fenda |
+| 4 Gravado | arabesco dourado | Báculo do Abade | **T** com duas volutas | trepadeira e janela de quatro lobos |
+| 5 Encantado | prata, runas, cristais acesos | Lanterna dos Mortos | **torre** acesa | vela de cristal em arco ogival |
+| 6 do Abismo | metal preto rachado de violeta | Voz do Abismo | **garra** aberta para cima | costela em garra |
+
+### 1. Pá de Coveiro
+- Madeira crua, ponteira só de madeira gasta. Pega de couro gasto. Sem linho e sem talhos.
 - **Lâmina** para cima: 200 de largura, z 1800 a 2100, 18 de espessura, ombros caídos, meio cavado em 8.
-- **Sapata de ferro** de 62 no fio de cima, com o **canto de fora quebrado** (falta 60 × 45).
-- **Rachadura aberta** de 14 × 130 que desce do canto quebrado, costurada com 2 voltas de corda. É o vazio.
-- O gancho do sino é um cravo torto.
+  Seis voltas de couro de 24 a prendem na haste, de z 1800 a 1850.
+- **Sapata de bronze fosco** de 62 no fio de cima, com o **canto de fora quebrado** (falta 60 × 45).
+- **Rachadura aberta** de 14 × 130 que desce do canto quebrado, costurada em X com corda de 9. É o vazio.
+- O gancho do sino é um cravo torto. O sino é de bronze fosco.
 
-### t2 Tenebrário de Finados
-Troca a vela única, que também era um pirulito. O tenebrário é o castiçal em triângulo cujas velas se
-apagavam uma a uma no ofício de trevas, como os irmãos.
-- **Armação** de ferro negro em triângulo, barra de 14 × 14: base em z 1835, de x -165 a +165, e vértice
+### 2. Tenebrário de Finados
+O tenebrário é o castiçal em triângulo cujas velas se apagavam uma a uma no ofício de trevas, como os irmãos.
+- **Haste** com 2 cintas de ferro rebitadas, em z 1440 e 1560. Pega de couro marrom.
+- **Armação** de ferro martelado em triângulo, barra de 14 × 14: base em z 1835, de x -165 a +165, e vértice
   em z 1975. Vazia no meio. Ao longo de x, para ler de frente.
 - **5 velas** Ø 30 em pratos de Ø 46:
 
@@ -249,26 +253,42 @@ apagavam uma a uma no ofício de trevas, como os irmãos.
 
 - Todas apagadas, com pavio preto e escorrido de 12. **A do meio está inteira:** é a dele.
 
-### t4 Báculo do Abade
-Báculo em **tau** (T), outra forma de bastão de abade da época. É simétrico, para não repetir o t3.
-- **Nó** de ouro Ø 74 × 60 em z 1560, com 3 cristais Ø 26.
+### 3. Duas Penas
+As penas que escrevem o Livro dos Defuntos, em aço. O crânio do abade fica entre elas.
+- **Duas penas** em V, ao longo de x, espelhadas. Raque em (|x|, z): (20, 1832), (62, 1872), (104, 1915),
+  (122, 1960), (134, 2050), (126, 2145). Raque de **latão** Ø 14; barbas de aço de 6 de espessura, 38 para fora e
+  14 para dentro, cada pena girada 20° para trás para não ser uma folha chata.
+- **Contorno de pena, e não de asa:** 3 cortes de 12 nas barbas de fora. A pena de fora (-x) é inteira, até z 2145. A do
+  lado do corpo (+x) está **cortada na diagonal**, como pena apontada, e acaba em z 2060.
+- **Crânio** com a origem em (0, -10, 1964), sem tombar, boca atada com tira de couro. Sobram uns 20 de vazio de cada lado.
+- **Ponteira** em bico de pena de aço, 44 × 130, com a fenda manchada de tinta. Sino de latão.
+- Luz: só as órbitas.
+
+### 4. Báculo do Abade
+Báculo em **tau** (T), outra forma de bastão de abade da época.
+- **Nó** de aço escurecido Ø 78 × 70 em z 1560, com arabesco dourado, aros de ouro e **4 janelas de quatro lobos** Ø 36,
+  cada uma com um osso da mão. Virola e ponteira também gravadas.
 - **Dois braços** espelhados ao longo de x. Centro (x, z): (0, 1850), (40, 1872), (76, 1886),
   (112, 1884), (140, 1870), (148, 1848), (138, 1823), (112, 1812), (88, 1822), (82, 1842). Seção de
   30 × 24 no meio, 16 na voluta e 14 na ponta, que acaba num broto de videira. O olho da voluta fica
   vazio, com uns 45.
 - **Crânio** no alto do T: origem em (0, -10, 2035), sem tombar. Coxim de ouro de z 1865 a 1915 e **aro
   de ouro** de 22 na testa. A tira do queixo vira galão de ouro.
+- **Vivo:** uma tira de pergaminho de 20 × 110, com um nome escrito, atada à asa do sino.
 - Luz: só as órbitas.
 
-### t5 Lanterna dos Mortos
-- **Base** de prata Ø 250, z 1800 a 1830. **Telhado** boleado Ø 262, z 2050 a 2150.
-- **5 colunas que são fêmures** de osso frio (Ø 16, cabeças de 26, capas de prata), a 108 do eixo, em
+### 5. Lanterna dos Mortos
+- **Base** de prata Ø 250, z 1800 a 1830. **Telhado** boleado Ø 262, z 2050 a 2150, com uma faixa escura de 34
+  cheia de runas acesas.
+- **5 colunas que são fêmures** de osso prateado (Ø 16, cabeças de 26, capas de prata), a 108 do eixo, em
   60°, 120°, 180°, 240° e 300° (0° = frente). **Falta a da frente**, e é por ali que o crânio aparece.
-- **Crânio** com a origem em (0, -5, 1955). **Chama** de 150 × 190 atrás dele, em y +45.
-- Na haste, um canal azul de 12 desce da base até o nó 3.
+- **3 velas de cristal** Ø 32 atrás do crânio, em x -44, 0 e +44, y +72, da base (z 1830) até 150, 190 e 130 de
+  altura, com a chama dentro. O **crânio** tem a origem em (0, -34, 1955), boca atada.
+- Na haste, os 41 talhos acendem no fundo.
+- **Vivo:** a chama treme e as runas pulsam em 4 s.
 
-### t6 Voz do Abismo
-Tem haste própria: a coluna inteira, em osso negro. Sai o anel partido, que repetia o nimbo do capuz.
+### 6. Voz do Abismo
+Tem haste própria: a coluna inteira, em osso negro, com uma rachadura violeta que sobe até a virola.
 - **Haste:** 14 vértebras de z 100 a 1020 e 3 de z 1300 a 1590, corpo Ø 44, processos até 35 do eixo. A
   pega é igual às outras. De z 1600 a 1795 é osso liso de Ø 40.
 - **6 costelas** que abrem em garra e não se fecham. Distância ao eixo e z: (22, 1805), (88, 1835),
@@ -280,9 +300,11 @@ Tem haste própria: a coluna inteira, em osso negro. Sai o anel partido, que rep
 |---|---|---|---|---|---|---|
 | topo z | 2080 | 2145 | 2120 | 2090 | 2040 | 1980, partida |
 
-- **Crânio** com a origem em (0, -10, 1990) e a **boca aberta 26**. A tira arrebentou: as duas pontas
+- **Crânio** negro com a origem em (0, -10, 1990) e a **boca aberta 26**. A tira arrebentou: as duas pontas
   pendem, com 60 e 40, rígidas.
 - **Luz violeta:** órbitas, fundo da boca e um canal de 14 na face de dentro de cada costela.
+- **Vivo:** a luz bate em 1,2 s; a boca vai de 6 a 26 e volta, em 6 s (forma-chave `fala`); o badalo do sino é a
+  ponta da costela partida (60), numa corrente curta.
 
 ## 6. Para os outros setores
 **Props**

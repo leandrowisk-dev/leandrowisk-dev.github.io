@@ -1,294 +1,284 @@
 # Venâncio Cardo: kits de armadura e arma
 
-São 6 conjuntos de 6 peças (36 no total), para equipar e trocar no dungeon roguelike. O jogador
-mistura níveis à vontade. O contrato para máquina é o `kits.json`; este arquivo explica as
-decisões. **O nível 3 é o visual base do personagem.** Mudou em 22/12: capuz sem cauda, sem almas
-flutuando, capa dos ombros mais curta e cajado novo (`cajado.md`).
+**A roupa não muda. Só trocam peças rígidas por cima dela.** São 6 níveis × 6 encaixes = 36 peças, e o
+jogador mistura níveis à vontade. O contrato para máquina é o `kits.json`.
 
-Convenções: frente = -Y, esquerda dele = +X, medidas em mm, alturas (z) em m na T-pose. Na saia,
-0° = frente, + = esquerda dele, 180° = costas.
+**Os níveis são os mesmos para todos os heróis:** de Couro, de Ferro, de Aço, Gravado, Encantado, do Abismo. O
+**material e a cor** dizem o nível, iguais em qualquer classe. A **forma** diz o necromante: osso, vértebra, vela,
+pena, sino. Só a arma tem nome próprio.
 
-## 1. A escada em uma olhada
-A história da escada é a dele: o homem que cavou as covas vira o escrivão, veste o tesouro do
-abade, acende a lanterna e acaba no silêncio que mais teme.
+Quatro regras valem para tudo:
+1. **Cada nível se lê por UMA mudança forte de material e luz**, igual em todas as peças dele.
+2. **A forma-base é a mesma nos 6 níveis**: mesmo tamanho, mesma folga, mesmo osso. O desenho do nível entra por
+   cima. O contorno só muda onde lê de longe.
+3. **Cada peça repete um motivo da arma do mesmo nível.**
+4. **Nenhuma placa sobre a saia** nem na ponta de um pano. Nada flutua em volta dele, nem fumaça.
 
-| Nível | Conjunto | De onde vem no roteiro | Família de material | O que muda na silhueta |
+Convenções: frente = -Y, esquerda dele = +X, medidas em mm, alturas (z) em m. Peito na pose de costura; o
+resto em T-pose. Ângulo na cintura: 0° = frente, + = esquerda dele, 180° = costas. As medidas são de papel,
+tiradas do `design.json` e do código do pano: **meça na malha e mantenha as folgas**.
+
+## 1. O que é fixo e o que troca
+
+**Fixo:** corpo, olhos, hábito inteiro, escapulário com bordado e franja, capuz e mozeta (pano e cor), corda,
+cinto com argolas, faixa de linho, bota de pano, livro, corrente, tinteiro, crânio do cinto, rosário,
+esqueleto e animações.
+
+| Encaixe | Peça | Forma-base, igual em todos | O que sai do estado atual | Osso |
 |---|---|---|---|---|
-| t1 | **Coveiro da Peste** | inverno de 1348, 41 covas cavadas com o que tinha à mão | estopa, burel, corda, osso com terra | capuz de saco fofo com remendo, ombro caído, braços finos sem cortina, saia curta com os pés à mostra, pá no lugar do cajado |
-| t2 | **Copista do Ermo** | o monge limpo e exato do scriptorium | lã crua clara, lã preta, couro de encadernação | ombros de couro com nervos de lombada, castiçal em triângulo no lugar do crânio |
-| t3 | **Escrivão dos Mortos** | o apelido que a aldeia lhe deu | lã, osso, ferro negro, couro | omoplatas, coluna inteira, báculo de vértebras com o crânio do abade dentro da curva |
-| t4 | **Relicário do Abade** | os paramentos e o tesouro com que Dom Ourique devia ter sido enterrado | lã vinho, ouro velho, cristal, osso limpo | cúpulas de ouro nos ombros, báculo em T de ouro com o crânio no alto |
-| t5 | **Vigília das Almas** | os irmãos voltam às vésperas e cantam com ele | mortalha azul-cinza, prata rendada, chama azul | uma lanterna acesa em cada ombro, chamas na barra, torre acesa no cajado |
-| t6 | **Silêncio do Abismo** | o medo dele: o silêncio absoluto | lã negra, osso enegrecido, luz violeta | arco atrás da cabeça, costelas abertas atrás dos ombros, saia larga fendida, garra de costelas no cajado |
+| `cabeca` | Máscara | meia-máscara dentro do capuz + **aro em volta do capuz**, com fecho na nuca | nada (hoje é vazio) | `Head` |
+| `peito` | Ombreiras | 2 ombreiras (calota + 2 telhas), arreio, peça do peito, **vértebra-mestra** e **coluna com trilho** nas costas | ombreiras, correias, coluna | `Shoulder`, `sec_ombro_*`, `Spine2`, peso do pano |
+| `bracos` | Braçadeiras | par com janela no dorso | braçadeira direita | `ForeArm` |
+| `pernas` | Bacia | duas asas de osso ilíaco nos lados da cintura, sobre a corda e o cinto | nada (hoje é vazio) | `Hips` |
+| `pes` | Botas | solado + biqueira sobre a bota de pano | as 12 tiras dos pés | `Foot`, `ToeBase` |
+| `arma` | nome próprio | haste, pega, gancho e sino; a cabeça muda | cajado e sino | `RightHand`, `sec_campainha_1` |
 
-**A coluna conta a escada:** 5 vértebras amarradas (t1), 9 em ordem (t2), as 14 com o sacro (t3),
-as 14 engastadas em ouro (t4), a medula acesa (t5) e a coluna que abriu as costelas (t6).
-O rodapé com 41 marcas, uma por irmão, continua em todo escapulário: risco de carvão, ponto de
-linho, bordado, ouro, azul e, no t6, marcas apagadas.
+**Estado atual = nível 0**, separado dos 6. **Encaixe vazio mostra a peça do nível 0.**
 
-**Vizinhos não se repetem.** t1 é claro em cima e pardo; t2 inverte os valores do t3 (saia clara e
-capuz preto, contra saia escura e capuz claro); t4 troca a cor do pano para vinho; t5 vai para o
-azul médio; t6 volta ao escuro, mas com outra forma. Nenhum par vizinho divide a mesma ombreira
-nem a mesma cabeça de arma.
+**Por que bacia, e não escarcela:** a saia abre uns 90 mm da cintura até a altura do livro. Uma placa pendurada
+ou deita no pano ou o atravessa. A bacia fica **acima** da saia, presa só ao quadril: o pano se move por
+baixo e nada fura ao andar ou ajoelhar. Lê de costas e de 3/4, alarga a cintura e é osso de necromante.
 
-### Nomes no jogo
-O encaixe tem um nome fixo na classe, como o Mago tem Chapéu e Manto.
+## 2. A escada
 
-| Encaixe | Nome na classe | t1 | t2 | t3 | t4 | t5 | t6 |
-|---|---|---|---|---|---|---|---|
-| `cabeca` | Capuz | Capuz de Coveiro | Capuz de Copista | Capuz do Escrivão | Capuz do Abade | Capuz da Vigília | Capuz do Silêncio |
-| `peito` | Escapulário | Avental de Coveiro | Escapulário de Copista | Escapulário do Escrivão | Escapulário do Abade | Escapulário da Vigília | Costelas do Silêncio |
-| `bracos` | Mangas | Tiras de Coveiro | Mangas de Copista | Mangas do Escrivão | Mangas do Abade | Mangas da Vigília | Mangas do Silêncio |
-| `pernas` | Hábito | Hábito de Coveiro | Hábito de Copista | Hábito do Escrivão | Hábito do Abade | Hábito da Vigília | Hábito do Silêncio |
-| `pes` | Panos dos pés | Trapos de Coveiro | Alparcas de Copista | Panos do Escrivão | Sapatos do Abade | Passos da Vigília | Passos do Silêncio |
-| `arma` | Cajado | Pá de Coveiro | Tenebrário de Finados | Cajado do Escrivão | Báculo do Abade | Lanterna dos Mortos | Voz do Abismo |
+| Nível | A leitura, comum a todos os heróis | O osso do necromante | Arma | Motivo da arma nas peças | O que muda no contorno |
+|---|---|---|---|---|---|
+| 1 **de Couro** | couro gasto e bronze fosco | cru, amarrado com corda | Pá de Coveiro | rachadura costurada com corda | beirada mole e rasgada |
+| 2 **de Ferro** | ferro escuro martelado, rebites, couro marrom | cintado de ferro | Tenebrário de Finados | vela apagada, cera escorrida | dois tocos de vela em cada ombro |
+| 3 **de Aço** | aço claro polido, friso de latão | polido, com ponta de aço | Duas Penas | pena de aço com fenda | beirada em pontas de pena, para baixo |
+| 4 **Gravado** | **arabesco dourado** cobrindo a chapa | riscado e dourado, dentro de janelas | Báculo do Abade | trepadeira e janela de quatro lobos | crista baixa no capuz, ombro mais alto |
+| 5 **Encantado** | prata, **runas e cristais verde-água acesos** | prateado, com luz entre as vértebras | Lanterna dos Mortos | vela de cristal em arco ogival | cristais nos ombros e atrás do capuz |
+| 6 **do Abismo** | **metal preto rachado de violeta**, espinhos | negro, rachado, vivo | Voz do Abismo | costela em garra | garras no capuz, nos ombros, nas costas e na cintura |
 
-### Tipo de malha
-(a) mesma malha, outra pintura. (b) mesma malha com peças rígidas a mais ou a menos. (c) pano novo.
+**3 e 4 não podem se confundir:** no 3 a chapa é clara e lisa e o latão é só um fio na borda. No 4 a chapa é
+escurecida e o dourado cobre perto de metade dela.
 
-| | t1 | t2 | t3 | t4 | t5 | t6 |
-|---|---|---|---|---|---|---|
-| Capuz | **c** | a | a | b | b | b |
-| Escapulário | **c** | b | a | b | b | b |
-| Mangas | b | b | a | b | b | b |
-| Hábito | **c** | a | a | b | b | **c** |
-| Pés | b | b | a | b | b | b |
-| Arma | b | b | base nova | b | b | b |
+### De costas e de cima, o ângulo do jogo
+O pano cinza-osso do capuz e da mozeta é o fundo. Quatro coisas mudam em cima dele: o **aro** e o fecho da
+nuca, as **ombreiras**, a **vértebra-mestra** entre elas e a **coluna**, que ganha um trilho de 70 de largura
+(uns 6 px; hoje os ossos dão 2 ou 3).
 
-Pano novo só em 4 das 36 peças, e todo ele sai dos geradores que já existem no
-`simular_pano.py`, com outros parâmetros (estão no `kits.json`, campo `gerador`).
+| Nível | Aro e nuca | Vértebra-mestra | Coluna com trilho |
+|---|---|---|---|
+| 1 | tira de couro com nó | osso cru amarrado | retalhos de couro costurados com corda |
+| 2 | aro de ferro rebitado, cera pingada na nuca | ferro com uma vela derretida | placas de ferro rebitadas, fio de cera no meio |
+| 3 | aro de aço, 6 penas abertas em leque | bico de pena grande, para baixo | um par de penas curtas por vértebra, como espinha de peixe |
+| 4 | aro com arabesco, crista até um broche | quatro lobos de ouro com osso | placas escuras com arabesco e friso de ouro |
+| 5 | faixa de runas acesa em toda a volta, 6 cristais | ogiva com cristal aceso | faixa escura com linha de luz no eixo |
+| 6 | 6 costelas em garra saindo da nuca | vértebra negra rachada, com espinho | **um par de costelas negras por vértebra**, 130 de ponta a ponta, luz violeta no eixo |
 
-## 2. Onde cai cada malha de hoje
+### O que se mexe
+| Nível | Movimento | Como |
+|---|---|---|
+| 1 a 3 | só o sino | osso que já existe |
+| 4 | uma tira de pergaminho com um nome, atada ao sino | mesmo osso do sino |
+| 5 | a chama treme nos cristais; a luz das runas pulsa devagar (4 s) | força do brilho |
+| 6 | a luz bate como um coração (1,2 s); a boca do crânio abre e fecha devagar (6 s); o badalo do sino é a ponta da costela partida, numa corrente curta | brilho; forma-chave `fala` na malha da arma; osso do sino |
 
-| Vai para | Malhas |
+## 3. Paleta por nível
+
+| Nível | Cores (as que se veem) |
 |---|---|
-| **Corpo base** (não troca) | `corpo`, `olhos`, `barba`, veias, `meias`, `cinto_couro`, `cinto_argolas`, livro, corrente, tinteiro com pena, `cranio_cinto`, `rosario` |
-| `cabeca` | `capuz`, `capuz_forro` |
-| `peito` | `mozeta`, `habito_tronco` (só o tronco), `escapulario_frente`, `escapulario_costas`, `escapulario_coluna`, `escapulario_franja`, `ombreira_esquerda`, `ombreira_direita`, `ombreira_correias` e a faixa franzida da saia acima da corda |
-| `bracos` | a manga justa esquerda do `habito_tronco`, `manga_esquerda`, `manga_direita`, `faixa_braco`, `bracadeira` |
-| `pernas` | `habito_saia` (abaixo da corda), `cinto_corda` |
-| `pes` | `pes_panos` |
-| `arma` | `cajado_haste` (haste, ponteira, virola, curva de vértebras e crânio do abade) e `campainha` |
+| 1 | couro gasto **#7A5234**, bronze fosco **#7D6238** (metal, rug. 0,60), corda #8F7F62, osso cru #B8A983, madeira #584A3C |
+| 2 | ferro **#4C5056** (metal, rug. 0,48), rebite #8A8E93, couro marrom **#5A3B27**, cera #D8CDAE, pavio #1F1E24, osso #CBBE9C, madeira #40382F |
+| 3 | aço **#D0D6DD** (metal, rug. 0,16), latão **#C8A050** (metal, rug. 0,28), sulco #3E4550, couro escuro #3A281D, osso polido #E0D6BC, madeira #2A2624 |
+| 4 | aço escurecido **#343942** (metal, rug. 0,36), ouro **#D2A24C** (metal, rug. 0,28), fundo de janela #17181C, osso #DACDA8, pergaminho #CBBE9C, madeira #2E211C |
+| 5 | prata **#DDE5EA** (metal, rug. 0,20), esmalte escuro #12363A, runa e cristal **#3DFFC4**, chama #D9FFF4, osso prateado #C9D2D4, madeira #2B3038 |
+| 6 | metal preto **#1E1A24** (metal, rug. 0,34), quina #7A6E8C, osso negro #342E3B, luz **#9A4DFF**, núcleo #E0C4FF |
 
-Quatro decisões precisam de motivo:
-- **O escapulário inteiro é do `peito`** (seção 3).
-- **Capuz e mozeta se separam**, embora sejam um pano só. A ombreira assenta na mozeta e usa os
-  pesos dela, então as duas têm de andar no mesmo encaixe. A costura já existe no modelo e vira a
-  divisa.
-- **O cinto de couro é do corpo base**, porque livro, tinteiro e crânio pendem das argolas dele. A
-  forma nunca muda, mas a **cor do couro e da ferragem segue o hábito equipado**, para um cinto
-  castanho não sobrar no meio de um conjunto preto.
-- **A campainha existe nas 6 armas**, no mesmo ponto. É a assinatura sonora dele, e assim um só
-  osso (`sec_campainha_1`) serve a todas.
+O verde-água também é a luz dele: olhos, veias, livro e tinteiro nunca mudam. Até o nível 4 a armadura não acende
+(só as órbitas do crânio do cajado, no 3 e no 4). No 6 a luz da armadura é outra, violeta.
 
-## 3. O escapulário, que atravessa peito e pernas
-**Decisão: frente, costas, coluna e franja são uma peça só, do `peito`, e pendem livres sobre a
-saia.** É como a roupa funciona de verdade: o escapulário entra pela cabeça e cai por cima do
-hábito. Partir o painel na cintura cortaria a coluna em duas metades de níveis diferentes, e a
-coluna é a marca dele.
+## 4. Os conjuntos
+Cada parágrafo **Prancha** serve para montar a imagem de ideias, de frente e de costas. A roupa é sempre a de hoje.
 
-| O jogador troca | O que acontece | Por que não sobra buraco nem pedaço solto |
-|---|---|---|
-| só o `peito` | o painel inteiro troca | a saia é um tubo fechado e pintado nos 360°, inclusive atrás do painel. Se o painel novo for mais curto (t1), aparece saia pronta |
-| só as `pernas` | a saia troca por baixo do painel | toda saia tem a mesma superfície na faixa onde o painel encosta (regra J6), e o painel usa sempre os pesos da saia t3 |
-| `peito` t5 com `pernas` t1 | o painel comprido passa por cima da saia curta | a barra do painel da frente fica em z 0,44 e a de trás em z 0,23; a saia curta termina em z 0,17 |
+### 1. de Couro
+**Prancha.** Um coveiro na peste de 1348. Couro castanho gasto, grosso, cortado à faca, com a beirada rasgada e uma
+rachadura em cada peça, costurada com corda. Fivelas e argolas de bronze fosco. Máscara lisa de couro contra o cheiro
+das covas. Arreio de carregar caixão, cruzado numa argola de bronze. Nos lados da cintura, dois ossos ilíacos crus,
+amarrados com corda. **De costas:** a tira do capuz com um nó, uma vértebra crua amarrada entre os ombros e a coluna
+sobre retalhos de couro. Na mão, a pá de cova de canto quebrado. Fosco, pobre, útil.
 
-O preço: o desenho mais forte da saia fica dos lados, porque a frente e as costas já têm dono. Por
-isso as fendas do t6 e as chamas mais altas do t5 ficam fora do setor do painel.
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara de Couro** | couro liso, sem bico, costura no meio; aro de couro torto com nó atrás e 2 pontas de 60 coladas no capuz |
+| **Ombreiras de Couro** | couro de 8, beirada rasgada, rachadura de 90 costurada em X; tiras de 40 com fivela de bronze; **argola de bronze Ø 54** no peito; vértebra-mestra e coluna de osso cru; trilho de couro costurado |
+| **Braçadeiras de Couro** | couro em 3 voltas, amarrado com corda |
+| **Bacia de Couro** | ilíacos de osso cru, um lascado, com capa de couro na borda de cima e corda |
+| **Botas de Couro** | biqueira e sola de couro grosso, 2 voltas de corda |
+| **Pá de Coveiro** | lâmina de madeira rachada e costurada, sapata de bronze fosco sem um canto |
 
-## 4. Regras de junção (valem para os 36)
-Cada peça é conferida **contra este gabarito, e não contra as outras 35**. São 36 conferências, em
-vez de 7 776 combinações de roupa.
+### 2. de Ferro
+**Prancha.** O ofício dos mortos, depois que as velas se apagam. Chapa de ferro escuro, grossa, com marca de
+martelo, cintas e rebites grandes sobre couro marrom. Em cada ombro, dois tocos de vela apagados, com a cera clara
+escorrida na chapa. No peito, um castiçal em triângulo. Meia-máscara com cinco fendas. **De costas:** aro rebitado
+com cera pingada na nuca, uma vela derretida entre os ombros e a coluna em placas de ferro rebitadas. Na mão, o
+castiçal grande com cinco velas em escada. Pesado e apagado.
 
-| # | Junção | Regra |
-|---|---|---|
-| J1 | capuz × mozeta | Todos terminam no mesmo **anel da gola** (a costura atual, z ~1,42), com os mesmos vértices e pesos. Com níveis diferentes, o jogo liga a `capuz_vira`: tira de 22 × 3 mm, do pano do capuz, 4 mm por fora da mozeta. Com níveis iguais ela fica desligada |
-| J2 | nuca × costas | O pano da nuca assenta nos ombros: até 100 mm do eixo, z 1,39 a 1,50, nada do peito passa de 5 mm de altura. A correia das costas (z ~1,36) cruza logo abaixo |
-| J3 | cabeça × ombros | Esfera da cabeça: raio de 270 mm com centro em (0; 0; 1,66). Rígida do capuz fica dentro. Rígida do peito acima de z 1,45 fica fora, com 15 mm de folga. A cabeça gira ±30° sem bater |
-| J4 | peito × saia | Corte em **z 1,000**. A faixa franzida acima dele passa para o peito. A corda (z 0,987 a 1,013) existe em todo nível e cobre a linha |
-| J5 | escapulário × cinto | De z 0,915 a 1,020 todo painel tem a forma do t3: na frente 245 mm e por baixo de corda e cinto; atrás 225 mm e por cima dos dois. Nada rígido na frente |
-| J6 | painel × saia | De -35° a +35° (z 0,915 a 0,42) e de 150° a 210° (z 0,915 a 0,21), nenhuma saia passa da superfície da t3. Pode ficar até 20 mm para dentro. Sem fenda e sem rígida |
-| J7 | props × saia | De +50° a +110° e de -50° a -125°, z 0,56 a 0,925, a saia segue a t3 com 5 mm de tolerância: ali encostam livro, tinteiro e crânio. **Forma livre só abaixo de z 0,56** |
-| J8 | mozeta × mangas | Mozeta mínima: chega a 250 mm do eixo e desce até z 1,28 na frente, 1,29 dos lados e 1,26 atrás, na pose de costura (a do t3 ficou curta: 1,27 / 1,27 / 1,25). A manga pendente nasce a 100 mm da junta do ombro, já no modelo base, com a raiz debruada; a mozeta cobre essa raiz por 40 a 50 mm em cima do braço e 10 mm dos lados |
-| J9 | mangas × mãos | Rosário e punho esquerdo sempre à vista. À direita, a braçadeira vai de 22 a 150 mm do punho, tem até 14 mm de altura e janela de 24 × 84 sobre a veia. A faixa de linho existe em todo nível |
-| J10 | saia × pés | O calçado cobre até z 0,16, passa no máximo 14 mm da bota atual e nunca desce do chão. A meia é do corpo base, então a saia curta não mostra pele |
-| J11 | arma × mão | Pega em `PEGA_NO_OSSO`, Ø 37 em ±70 mm, ponteira no chão, topo até z 2,15 e cabeça com raio até 175 |
-| J12 | faces escondidas | Só se apaga uma face se a peça que a cobre for do mesmo encaixe, ou se os 6 níveis a cobrirem. O corte atual (`apagar_invisiveis`: tronco acima de z 1,37, painel acima de 1,36 na frente e 1,34 atrás, avesso da mozeta acima de 1,37; o que a mozeta curta deixou à vista voltou) precisa ser refeito por encaixe |
-| J13 | mão no idle | Na frente-esquerda, z 0,90 a 1,05, nada passa de 14 mm do cinto: a mão esquerda descansa na corda |
-| J14 | campainha | Pende sempre a 72 mm à frente da haste, z 1,765 a 1,79. De z 1,62 a 1,79 a haste não engrossa: ali passa o sino |
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara de Ferro** | 5 fendas verticais de 6; aro com 9 rebites; cera pingada na frente e na nuca |
+| **Ombreiras de Ferro** | chapa martelada, 2 cintas de 22, rebites Ø 10; **2 velas apagadas** (Ø 32 × 50 e Ø 28 × 32) na quina de fora, com escorridos de 16 a 28; triângulo vazado de 90 no peito; vértebra-mestra e trilho de ferro |
+| **Braçadeiras de Ferro** | 3 cintas rebitadas sobre couro marrom; um escorrido de cera por fora |
+| **Bacia de Ferro** | ilíaco de osso com aro e 2 cintas de ferro; um toco derretido na borda |
+| **Botas de Ferro** | solado cravado, biqueira com uma cinta |
+| **Tenebrário de Finados** | triângulo de ferro vazio com 5 velas apagadas |
 
-**Encaixe vazio:** proponho mostrar o t1 (dúvida no fim).
+### 3. de Aço
+**Prancha.** Os mortos escritos em aço. Chapa clara, espelhada, lisa, de aresta viva, com um fio de latão na borda. A
+beirada das ombreiras é uma fila de penas viradas para baixo, com fenda manchada de tinta. No peito, um bico
+de pena grande. A meia-máscara é uma mandíbula de aço. **De costas:** seis penas de aço abertas em leque na nuca, um
+bico de pena entre os ombros e a coluna em espinha de peixe, com um par de penas curtas em cada vértebra. No cajado,
+duas penas em V com o crânio do abade no meio. Elegante e frio: ave de mau agouro.
 
-## 5. Régua de leitura
-Com a figura a 150 px, **1 px vale 12 mm**; a 200 px, 9 mm. Daí saem os mínimos:
-- traço que precisa ler: **20 mm no pano, 12 mm em peça rígida acesa**, com 18 mm entre dois traços;
-- runa e veio são **canais desenhados**: contínuos, de largura constante, ponta redonda. Nada de
-  rede de rachaduras;
-- divisa entre materiais sempre reta ou em curva lisa, coberta por friso. Nada de serrilha;
-- nenhuma área preta sem friso ou quina clara em volta. Vale em dobro para o t6;
-- a câmera olha de cima: alto do capuz, ombros, barra da saia e cabeça da arma levam o desenho
-  principal; os pés levam o mínimo;
-- **cabeça de arma: de 6 a 8 vezes a largura da haste, com um vazio de 40 mm ou mais dentro**. Sem o
-  vazio, vira pirulito. Medida em preto chapado, de frente, de lado e de costas;
-- **nada flutua em volta dele**, em nível nenhum. Toda luz fica dentro de uma peça ou pintada no pano.
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara de Aço** | mandíbula com 10 dentes sulcados; aro com fio de latão; **3 penas por lado** (90, 75 e 60) que nascem do fecho da nuca, deitadas no capuz para fora e para baixo |
+| **Ombreiras de Aço** | beirada das 3 placas em **penas** (5, 5 e 4, de 34 de largura, pontas 22 além da chapa), fio de latão de 7; **bico de pena** de 64 × 104 no peito e outro, de 96 × 84, atrás; um par de penas de 48 por vértebra |
+| **Braçadeiras de Aço** | 3 penas compridas que apontam para o cotovelo, 2 anéis de latão |
+| **Bacia de Aço** | asa de aço com a borda de trás em 3 pontas de pena, fio de latão |
+| **Botas de Aço** | biqueira de 3 lâminas com fenda no meio |
+| **Duas Penas** | duas penas de aço em V, raque de latão, e o crânio, de boca atada |
 
-**Luz.** O verde-azulado #3DFFC4 é dele, não do equipamento: olhos, veias, livro, tinteiro e órbitas
-do crânio até o t4 (no t3, também o anel da última vértebra do cajado). O equipamento só acende no t5 (azul **#4FA8FF**) e no t6 (violeta
-**#9A4DFF**), e lá a cor do nível precisa ocupar bem mais área que a verde. Os hex são os que se
-veem; o teto do material fica com o setor de Materiais.
+### 4. Gravado
+**Prancha.** O tesouro com que Dom Ourique devia ter sido enterrado. Aço escurecido coberto de arabesco dourado: uma
+trepadeira de margem de livro iluminado, que enche a chapa, com friso de ouro largo em toda beirada. Em cada peça há
+uma janela de quatro lobos com um osso de verdade dentro. **De costas:** uma crista baixa de ouro desce pela costura do
+capuz até um broche na nuca, a janela maior fica entre os ombros e a coluna corre em placas gravadas de borda dourada. No
+cajado, um T de ouro com o crânio em cima. Rico e fechado, como cofre.
 
-## 6. Os conjuntos, peça por peça
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara Gravada** | arabesco na máscara e no aro, friso de 8; **crista** de ouro de 34 × 16 com 7 brotos redondos, da testa a z 1,60 na nuca, onde fecha num broche de quatro lobos Ø 62 |
+| **Ombreiras Gravadas** | calota com 5 gomos (12 mais alta), arabesco em toda a chapa, friso de 12, **janela Ø 64 com osso**; medalhão Ø 96 no peito; **medalhão Ø 88** na vértebra-mestra; trilho gravado com friso de 9 |
+| **Braçadeiras Gravadas** | 2 anéis de ouro de 14, moldura de ouro na janela, arabesco |
+| **Bacia Gravada** | arabesco, friso de 12 e janela Ø 48 com osso |
+| **Botas Gravadas** | biqueira com friso e arabesco |
+| **Báculo do Abade** | T de ouro com duas voltas, crânio em cima |
 
-**As armas são uma família** (medidas em `cajado.md`, seção 5). A haste torta serve do t1 ao t5, o
-gancho do sino é o mesmo nas seis e o crânio do abade entra no t3. Os contornos: placa quebrada (t1),
-escada de velas (t2), curva com espinhos (t3), T com volutas (t4), torre acesa (t5), garra aberta (t6).
-**O crânio também conta uma história:** no t3 a boca dele está atada; no t6 a tira arrebenta e ele fala.
+### 5. Encantado
+**Prancha.** Os irmãos voltam para cantar, e a luz dele passa para a armadura. Prata clara cortada por **faixas escuras
+com runas verde-água acesas**, da mesma escrita do livro: em volta do capuz, nas telhas dos ombros, nos braços, na
+cintura. Velas de cristal com a chama dentro crescem na quina dos ombros e no peito. **De costas:** a faixa de runas dá
+a volta no capuz, seis cristais abrem em meia coroa na nuca, uma ogiva acesa brilha entre os ombros, e a coluna é uma
+linha de luz até embaixo. No cajado, uma torre de prata e fêmures, acesa.
 
-### t1 Coveiro da Peste
-Paleta: estopa #8A7F6C, burel #5F564A, remendo #3B3732, corda #7C705A, osso velho #B8A983,
-madeira #584A3C, ferrugem fosca #5C4A40. Nada brilha.
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara Encantada** | aro de prata com faixa de esmalte de 26 e runas em toda a volta; na nuca, **6 cristais** (70, 60 e 45 por lado) para trás e para fora |
+| **Ombreiras Encantadas** | ogiva de esmalte com runa na calota; **faixa de runas em cada telha**; **3 cristais** (42, 64 e 38) na quina de fora; lanterna de 86 × 106 no peito; **ogiva com cristal** de 40 × 64 na vértebra-mestra; trilho de esmalte com luz de 16 no eixo |
+| **Braçadeiras Encantadas** | 5 arcos ogivais sobre esmalte, uma runa em cada |
+| **Bacia Encantada** | asa de prata com faixa de runas e uma vela de cristal de 40 na borda de trás |
+| **Botas Encantadas** | biqueira ogival de prata e fio de luz no solado |
+| **Lanterna dos Mortos** | torre de fêmures e prata com cristais acesos |
 
-| Peça | Forma e material | Leitura a 150 px |
-|---|---|---|
-| **Capuz** (c) | saco de estopa mais fofo (34 mm de volume), costura do meio à vista, um remendo de 110 × 90 no alto | cabeça redonda e clara com um remendo |
-| **Avental** (c) | mozeta curta e quase sem prega (530 de largura na pose), 3 cortes largos de 70. Sem ombreira nem correia. O painel vira avental escuro: barra da frente em z 0,62, das costas em z 0,45, com bolso de 130 × 110. Nas costas, **5 vértebras grandes** (80 de largura, a cada 80) amarradas num cordão, sem sacro | ombro caído, avental curto, cinco ossos amarrados |
-| **Mangas** (b) | sai a manga pendente e sai a braçadeira. Manga justa de burel, 4 tiras de estopa de 28 no antebraço esquerdo, faixa de estopa no direito | braços finos, o esquerdo listrado |
-| **Hábito** (c) | saia curta e reta: barra em z 0,17, 570 de largura, 8 pregas rasas, 2 fendas laterais de 280 com a meia por baixo, 3 remendos de 130 × 160 | saia curta com os pés à mostra |
-| **Pés** (b) | bota de pano de burel com só 3 tiras por pé e barbante no tornozelo | pé escuro com 3 listras |
-| **Pá** (b) | haste torta de madeira crua, pega de barbante. Lâmina de madeira para cima, 200 × 300 × 18, com sapata de ferro de 62 na ponta e **o canto de fora quebrado** (60 × 45). Uma rachadura aberta de 14 × 130, costurada com corda. Topo em z 2,10. O sino pende de um cravo torto | pá de cova quebrada: diz o ofício |
+### 6. do Abismo
+**Prancha.** A coluna que ele leva nas costas acordou e abriu as costelas. Tudo preto, com quina clara, cortado por
+rachaduras violeta acesas. No peito, um esterno partido mostra um núcleo que bate como coração, com três pares de
+costelas que se erguem do pano. Espinhos baixos deitados para fora nos ombros. Mãos de osso negro agarram os antebraços.
+**De costas, é onde ele mais assusta:** seis costelas saem da nuca, abraçam o capuz e acabam em garras abertas; a coluna
+inteira virou uma caixa de costelas negras, com a luz violeta correndo no eixo; as asas da bacia têm garras. O cajado é uma
+espinha que acaba em garra. Dentro, o crânio do abade arrebentou a tira que o calava e abre a boca. Tem de assustar já em
+preto chapado.
 
-**Riscos:** o pardo já foi rejeitado uma vez por parecer frade. Por isso o burel é cinza-terra, e o
-avental escuro com os ossos sobe o contraste. A saia mais estreita pode ser furada pela perna no
-`run-loop`: as fendas laterais existem para isso.
+| Peça | O que entra na forma-base |
+|---|---|
+| **Máscara do Abismo** | mandíbula negra com luz entre os dentes; aro rachado, partido na testa; **3 pares de costelas** (22 × 14, ponta de 8) em volta do capuz, com a face de dentro acesa |
+| **Ombreiras do Abismo** | placas negras rachadas; **espinhos baixos para fora: 3 na calota (55, 45 e 35), 2 em cada telha (40 e 30)**; **esterno partido** com fenda acesa de 30 × 100 e 3 pares de costelas; vértebra-mestra com espinho de 34; na coluna, **um par de costelas por vértebra**, de 130 de ponta a ponta em cima a 84 embaixo, e luz de 24 no eixo |
+| **Braçadeiras do Abismo** | uma mão de osso negro agarra o antebraço, luz entre os dedos; 3 espinhos de 26 deitados para o cotovelo |
+| **Bacia do Abismo** | asa de osso negro com **3 garras** na borda de trás e uma fenda acesa |
+| **Botas do Abismo** | biqueira negra rachada, 3 garras curtas |
+| **Voz do Abismo** | haste de vértebras, garra de 6 costelas, crânio que abre a boca |
 
-### t2 Copista do Ermo
-Paleta: lã crua #7C776D, lã preta #26252B, linho #A69D88, couro #5A3A28, ferro negro, cera
-#CFC4A4. Nada brilha. A lã sem tingir com escapulário e capuz pretos segue um hábito que existiu,
-o dos cistercienses.
+## 5. Onde cada peça encaixa
+As armas têm as medidas em `cajado.md`, seção 5.
 
-| Peça | Forma e material | Leitura a 150 px |
-|---|---|---|
-| **Capuz** (a) | capuz de lã preta, beirada de linho de 20 em volta do rosto | capuz preto com aro claro |
-| **Escapulário** (b) | mozeta e painel pretos com contorno de linho de 20. Nos ombros, **uma peça de couro por lado (150 × 170 × 5) com 3 nervos de lombada** (14 de largura, 9 de altura), como o dorso de um códice. Correias e colchete ficam. 9 vértebras, sem sacro nem franja | bloco preto limpo com duas capas de couro |
-| **Mangas** (b) | manga pendente de lã crua com barra preta de 30; punho de couro sem a grade de ferro, com a janela da veia | manga larga clara, punho de couro |
-| **Hábito** (a) | lã crua com barra preta lisa de 70; corda preta | saia clara com barra preta: o contrário do t3 |
-| **Pés** (b) | bota de pano preta, aba de sola de 9 e 2 correias de couro de 26 com fivela | pé preto com duas tiras |
-| **Tenebrário** (b) | castiçal de ferro em triângulo, vazio no meio (330 de largura, barra de 14), com **5 velas de alturas diferentes**, todas apagadas (Ø 30; a do meio vai a z 2,14). No ofício de trevas elas se apagam uma a uma, como os irmãos. A do meio está inteira: é a dele. Da cinza das outras sai a tinta | escada de velas claras sobre ferro preto |
+**Máscara** (tudo 100% `Head`)
+- **Meia-máscara:** dentro do capuz, do meio do nariz até 8 sob o queixo, 5 da pele, 3 a 4 de espessura. A borda
+  de cima fica **14 ou mais abaixo dos olhos**, e sobram 8 até a beirada do capuz. Cobre a barba.
+- **Aro:** por fora do capuz, volta inteira, 40 de altura, 4 de espessura. Na frente passa 6 acima da beirada; dos
+  lados e atrás segue em z ~1,68, acima das pregas da nuca. **Fecho** de 60 × 70 atrás, com o centro em z 1,66. Fica só
+  onde o capuz é 100% `Head`: conferir os pesos. **Não desce sobre a abertura.**
+- **Crista, cristal e garra só do nível 4 em diante, e nada de ponta no alto.** Tudo cabe numa esfera de raio
+  270 com centro em (0; 0; 1,66). As penas do 3 ficam deitadas (até 10 do pano).
+- **Costelas do nível 6**, em m, lado esquerdo (espelhar), 22 por fora do pano até a garra. Raiz em (0,022; 0,150; 1,66).
+  A de cima passa em (0,105; 0,11; 1,75) e acaba em (0,165; 0,03; 1,78). A do meio passa em (0,140; 0,08; 1,69) e acaba
+  em (0,200; 0,01; 1,71). A de baixo passa em (0,140; 0,08; 1,62) e acaba em (0,195; 0,00; 1,63).
 
-**Riscos:** mozeta, capuz e painel pretos juntos podem virar mancha; o contorno de linho e o couro
-são obrigatórios. É o nível mais perto de "só pintura", então a ombreira precisa mesmo mudar.
+**Ombreiras, peito e costas**
+- **Ombreira-base:** calota de 140 × 170 e 2 telhas de 48 (34 à vista), com as folgas de hoje. Sai a crista da omoplata,
+  que é só do estado atual. Calota em `Shoulder`, telhas em `sec_ombro_*1` e `sec_ombro_*2`.
+- **Altura livre sobre a mozeta:** até 14 com |x| de 105 a 160; até 48 de 160 a 220; até 75 de 220 em diante. Nada
+  a menos de 105 do eixo. Vela, cristal e espinho só com |x| acima de 220, para fora. Largura total até 740.
+- **Arreio:** o caminho das correias de hoje, com o peso da mozeta e sem `Arm`.
+- **Peça do peito:** 100% `Spine2`, z 1,27 a 1,38, |x| até 50. No nível 6 vai de 1,22 a 1,38, |x| até 115, e abaixo da
+  barra da mozeta fica 12 ou mais à frente do pano. Acima de z 1,35, até 18 de altura, por causa do queixo do capuz.
+- **Vértebra-mestra:** no meio das costas, sobre a mozeta, 100 × 84, z 1,28 a 1,365, sobre a correia de trás. Rígida, com
+  o **peso de um ponto só da mozeta** (o do centro dela), para subir junto quando o pano balança. Até 20 de altura (34 no 6).
+- **Coluna:** as 14 âncoras e o sacro de `pano/ancoras_props.json`, no mesmo lugar. **Trilho:** uma placa por vértebra, 70
+  de largura, 3 de espessura, com o peso da própria vértebra e 2 de vão até a próxima. No sacro, contorno de 8 em volta.
+- **Costelas das costas (nível 6):** erguem de 8 a 22 do painel, sem encostar na barra da mozeta. Do cinto para baixo,
+  até 100 de ponta a ponta.
+- **Nuca livre:** com |x| até 100 e z de 1,39 a 1,50, nada passa de 5 da mozeta.
 
-### t3 Escrivão dos Mortos
-O visual base. Medidas em `armadura-v3.md`, cores em `materiais.md`, cajado em `cajado.md`. Para
-separar as peças, só três ajustes, todos invisíveis com o conjunto inteiro: a saia é cortada sob a corda, a túnica é cortada na cava e a
-raiz da manga pendente sobe 50 mm por baixo da mozeta.
+**Braçadeiras:** 100% `ForeArm`, de 22 a 140 acima do punho, 1,5 de folga, justas nas duas bocas, até 14 de altura (26
+nos espinhos do nível 6, no lado de fora). Par espelhado, com a janela de 24 × 84 no dorso: à direita ela mostra a
+veia acesa. A esquerda vive dentro da manga larga e não toca o rosário.
 
-| Peça | O que é | Leitura a 150 px |
-|---|---|---|
-| **Capuz** (a) | capuz cinza-osso redondo, debrum preto | cabeça clara com a boca preta |
-| **Escapulário** (a) | mozeta, túnica, painel com friso, 14 vértebras e sacro, 5 falanges, omoplatas com moldura de ferro, correias | ombreiras de osso e coluna inteira |
-| **Mangas** (a) | manga pendente com friso, faixa de linho, braçadeira com grade | cortina de um lado, ferro do outro |
-| **Hábito** (a) | saia de 14 pregas com faixa clara, corda | sino escuro com barra clara |
-| **Pés** (a) | bota de linho com 6 tiras por pé | pé enfaixado |
-| **Cajado** (nova) | **Báculo da Espinha:** haste torta com 3 nós e 41 talhos, pega de couro, ponteira feita da sapata da pá. Da virola de ferro brota uma curva de 11 vértebras que passa por cima do crânio do abade, de boca atada. A última é a do Tomé. Topo em z 2,14. Órbitas e anel do Tomé acesos em verde-azulado; sino num gancho de ferro | curva de espinhos com o crânio dentro e um vazio entre os dois |
+**Bacia:** 100% `Hips`. Uma asa por lado, de ±78° a ±143°, z 0,945 a 1,050, com uns 200 de
+comprimento em volta e 105 de altura. Contorno de osso ilíaco: arco em cima, mais alto atrás, e um recorte embaixo.
+- Assenta 6 por fora da corda e abre para fora até 26 na borda de cima. Presa por 2 grampos no couro do cinto.
+- **Nunca abaixo de z 0,935:** ali começam as argolas e a saia solta.
+- Para antes do painel das costas (146°) e deixa livre a frente, onde a mão descansa. Garra do 6 e ponta de pena
+  do 3 crescem para trás e para fora, até 40, por fora do painel.
+- Folga da pena do tinteiro: 20.
 
-**Riscos:** a divisão mexe em malhas prontas. A prova é o render do conjunto inteiro antes e depois do
-corte, que deve sair igual. O cajado não pode lembrar gancho de pastor: fazer o teste da seção 4 do
-`cajado.md`.
+**Botas:** a bota de pano fica; saem as tiras. Solado de 12 e biqueira de 76. Biqueira em `ToeBase`, solado
+dividido em `Foot` e `ToeBase`. Até 14 por fora da bota (36 nas garras), nunca abaixo do chão.
 
-### t4 Relicário do Abade
-Paleta: vinho #5A1E2A, vinho fundo #3A151E, preto-vinho #1C1519, ouro bordado #B08D45, ouro velho
-#C29A4B (metal), cristal #DCE7E1, osso limpo #DACDA8. **Não brilha: reflete.** A ideia vem dos
-relicários medievais: osso guardado atrás de cristal, com uma cédula de pergaminho com o nome do
-santo. Para um copista que não quer esquecer nomes, é o tesouro certo.
+**Arma:** pega Ø 37 em ±70, ponteira em z 0, topo até 2 150, raio da cabeça até 178, sino em (0, -72, 1790).
 
-| Peça | Forma e material | Leitura a 150 px |
-|---|---|---|
-| **Capuz** (b) | lã vinho; galão de ouro de 32 da testa à nuca, descendo até a costura da gola; aro rígido de ouro de 16 na aba; **broche de quatro lobos** Ø 52 atrás da cabeça, sobre o galão, em z 1,62, com cristal de 26 | risca de ouro no alto, vista de cima; um ponto de ouro nas costas |
-| **Escapulário** (b) | mozeta vinho com galão de 36. **Ombreira em cúpula de 5 gomos** (145 × 170, 34 acima da mozeta) com janela de cristal de 66 × 46 e um osso dentro, mais 2 telhas de ouro. No lugar das correias, **medalhão em quatro lobos** Ø 86 no peito, com cristal e cédula. No painel preto, videira de iluminura em ouro: haste de 22, 5 pares de folhas de 42, contorno de 24. Nas costas, duas linhas de ouro de 20 ladeiam a coluna. Franja com capas de ouro | cúpulas de ouro, medalhão, trepadeira na faixa |
-| **Mangas** (b) | galão de 52 na boca da manga vinho. No direito, **relicário de braço**: 118 de ouro com janela de cristal sobre a veia acesa. A relíquia é a mão dele, que está morrendo | barra de ouro na manga, antebraço dourado |
-| **Hábito** (b) | saia vinho fundo, barra de 120 com a mesma videira, **14 ampolas de ouro e cristal** (34 × 52), uma na crista de cada prega em z 0,18; cordão de ouro com 2 borlas | barra larga de ouro com pontos que piscam |
-| **Pés** (b) | bota vinho, biqueira de ouro de 72, argola de 24 no tornozelo | ponta de ouro a cada passo |
-| **Báculo** (b) | báculo em **tau**, o T dos abades antigos: dois braços de ouro de 320 de ponta a ponta, que acabam em voluta com o olho vazio e um broto de videira. O crânio do abade fica no alto do T, com aro de ouro na testa (topo em z 2,14). Nó de ouro abaixo do sino, com 3 cristais. Simétrico, para não repetir o t3 | T de ouro com duas voltas e o crânio em cima |
-
-**Riscos:** ouro sem ambiente para refletir vira marrom. A fita vermelha do livro some um pouco
-sobre o vinho. Videira com folha menor que 40 vira ruído. As ampolas têm de seguir o ponto da saia
-onde nascem, senão atravessam a prega. Cruz de braços iguais fica de fora do painel, para não
-lembrar outro personagem.
-
-### t5 Vigília das Almas
-Paleta: mortalha azul #71859D, azul-noite #25324B, tinta azul #131A29, prata velha #B4BFCA (metal),
-osso frio #B9C0BF, **luz #4FA8FF** com núcleo #C9E6FF. A ideia é a **lanterna dos mortos**, a torre
-com luz no alto que marcava cemitérios medievais.
-
-| Peça | Forma e material | O que brilha | Leitura a 150 px |
-|---|---|---|---|
-| **Capuz** (b) | mortalha azul; aro de prata de 28 em volta do rosto; **broche de prata** Ø 52 atrás da cabeça, em z 1,62 | canal de 12 no aro; 3 chamas de 24 no alto, a do meio com 210; uma gota de 24 × 34 no broche | rosto contornado de azul; um ponto azul nas costas, na linha da medula |
-| **Escapulário** (b) | mozeta azul com arcada pintada (traço de 20). **Uma lanterna por ombro**: gaiola de prata Ø 76 × 90, 6 colunas de 12, telhado boleado, sobre base de prata, com 2 telhas. Correias azul-noite. Coluna de osso frio, sem franja | a chama das lanternas; no painel, um arco (traço de 24, 170 × 330) com uma chama dentro; a **medula de 26** entre as vértebras | uma luz em cada ombro e uma linha azul nas costas |
-| **Mangas** (b) | manga azul; braçadeira de prata em arcada de 5 arcos | linha de 22 na boca da manga; luz entre os arcos, sem cobrir a janela da veia | argola de luz que balança no braço |
-| **Hábito** (b) | saia azul-noite, corda prateada. Na barra, faixa clara de 62 com **uma arcada escura** (14 arcos, um por prega, traço de 20), a mesma da mozeta. Nada solto da saia | **uma chama por prega**, pintada no pano e nascida do seu arco (42 na base; 300 e 420 de altura, alternadas; 480 em 4 delas, dos lados) | fogo azul que sobe da barra, saindo de uma fila de arcos |
-| **Pés** (b) | bota azul, aba de prata, argola | sola acesa, 13 de altura | contorno azul no chão |
-| **Lanterna** (b) | torre Ø 250 com **5 fêmures de coluna, com capas de prata; falta a da frente**, e por ali aparece o crânio do abade. Telhado baixo e boleado, topo em z 2,15 | chama de 150 × 190 atrás do crânio; órbitas quase brancas; canal de 12 na haste | torre acesa com o crânio recortado |
-
-**Riscos:** azul e verde-azulado são vizinhos. Se confundirem na tela, desça a luz verde do livro e
-do tinteiro para metade quando houver peça t5, sem trocar a cor. A lanterna do ombro é a peça que
-mais fica perto da cabeça: respeitar J3. Muita luz junta vira borrão; no máximo 5% da figura acesa.
-
-### t6 Silêncio do Abismo
-Paleta: negro #16131B, negro médio #29242F, **friso #574D68**, roxo fundo #2C1A48, osso negro
-#342E3B com quina #6D6280, ferro #7A738C (metal), **luz #9A4DFF** com núcleo #E0C4FF. Aqui ele virou
-o que teme. Continua relicário e assombração: nenhuma chapa de cavaleiro, nenhum espinho.
-
-| Peça | Forma e material | O que brilha | Leitura a 150 px |
-|---|---|---|---|
-| **Capuz** (b) | negro médio com friso de 22 na aba. Atrás da cabeça, um **nimbo partido**: arco de ferro de 250°, raio de 160, 34 de largura, inclinado 20° para trás. A abertura fica embaixo, para a nuca dobrar, e **girada 25° para a esquerda dele**: uma ponta desce mais que a outra. É a auréola de santo que não fechou | canal de 14 na face da frente do nimbo | arco violeta 70 mm acima do capuz |
-| **Costelas** (b) | mozeta com friso de 30. **3 pares de costelas abertas** atrás dos ombros: seção de 28 × 16, pontas redondas, até 340 do eixo e z 1,50, 40 afastadas da mozeta, em duas hastes de ferro, uma de cada lado da coluna, que param em z 1,38 (abaixo da nuca livre, J2). Omoplatas t3 em osso negro com a borda de baixo lisa. Coluna de osso negro | canal de 12 nas costelas, 14 na crista das omoplatas, medula de 30; na frente, o **sinal do Liber**: círculo Ø 170 com cruz e um fio que desce até a barra (traço de 22) | seis costelas abertas com fio violeta |
-| **Mangas** (b) | manga negra com friso de 30. No antebraço direito, uma **mão de osso negro que o segura** (125, dedos de 14): o irmão que pede para ir embora | o avesso da manga em degradê de 160 para dentro; fio de 12 entre os dedos | a boca da manga vira um buraco violeta |
-| **Hábito** (c) | saia de duas folhas. A de fora é negra, abre só para os lados até 820, com friso de 30 e **6 fendas** de 475 de altura e 75 na barra (±45°, ±105°, ±140°). A de dentro é a saia t3 aparada, roxa | a folha de dentro, da barra para cima, em 400 | saia larga com seis riscas violeta |
-| **Pés** (b) | bota negra, 3 ossos no peito do pé, argola | 2 canais de 12 entre os ossos | duas riscas violeta |
-| **Voz** (b) | a haste inteira virou coluna de osso negro. No alto, **6 costelas abrem em garra**, de alturas desiguais (z 1,98 a 2,145), uma partida, e não se fecham. No meio, o crânio do abade **de boca aberta** (26), com a tira do queixo arrebentada: o que ele teme ouvir | canal de 14 por dentro de cada costela; órbitas e boca | garra violeta aberta para cima, com o crânio gritando dentro |
-
-**Riscos:** mancha preta. O friso roxo-cinza e a quina clara do osso são obrigatórios em toda peça;
-teste em cinza sobre fundo escuro. As costelas podem tocar a manga esquerda, que já passa pelas
-costas no `run-loop`: medir ali primeiro. O nimbo precisa de folga do capuz com a cabeça inclinada.
+## 6. Régua de construção
+Com a figura a 150 px, 1 px = 12 mm. De longe leem o material, a beirada, o cristal, a garra e a **faixa** de luz.
+A letra da runa e a folha do arabesco são para perto.
+- **Cada material é a sua malha**, atravessando a de baixo. Dois materiais numa malha só dão divisa serrilhada.
+- **Runa, arabesco e rachadura ficam na textura** (cor, relevo e brilho). Runa de 6 a 8 de traço e 18 a 24 de altura,
+  em fila cheia, para a faixa inteira ler acesa. Arabesco com haste de 7 e folha de 14, cobrindo de 40 a 50% da chapa.
+- **Rachadura do nível 6:** 3 a 6 no tronco e 2 nos ramos, 2 ou 3 troncos por placa, que continuam de uma placa para a outra.
+  Entre dois troncos, 40 ou mais de preto liso. Assim lê como raio, e não como rede.
+- Luz grande vem de **fresta de verdade ou cristal**: esterno, dentes, face de dentro das costelas, eixo da coluna, velas.
+- Runas: letras latinas entrelaçadas e cruz fina, a escrita do sinal do livro. Nada de hebraico, árabe ou runa nórdica.
+- Aço e prata precisam de ambiente para refletir; sem ele, viram cinza.
+- Nada de elmo, gorjal, peitoral inteiro ou brasão (cavaleiro), nem de mitra, cruz grande ou estola (clérigo).
 
 ## 7. Triângulos
-O modelo atual tem 82 582. Os tetos abaixo somam 100 mil, então **qualquer mistura cabe**.
 
-| Corpo base | Capuz | Escapulário | Mangas | Hábito | Pés | Arma | Total |
-|---|---|---|---|---|---|---|---|
-| 29 000 | 11 000 | 25 000 | 10 000 | 13 000 | 5 000 | 7 000 | **100 000** |
+| Cabeça | Peito | Braços | Pernas | Pés, com a bota | **Conjunto** | Arma |
+|---|---|---|---|---|---|---|
+| 4 500 | 14 000 | 3 500 | 3 500 | 4 500 | **30 000** | 14 000 |
 
-São limites de projeto, repartidos a partir da contagem atual; a divisão real só se mede depois do
-corte por encaixe. Os ossos do esqueleto não mudam: nenhuma peça pede osso novo.
+Orçamento, não medida. O `design.json` limita o modelo todo a 100 mil: some a roupa fixa e veja se o limite precisa subir.
 
-## 8. Ordem de produção
-1. **Fechar o t3** (capuz sem cauda, capa curta, cajado novo), separar nos 6 encaixes e aplicar o
-   gabarito. Prova: o conjunto inteiro sai igual antes e depois do corte.
-2. **t1**, que tem quase todo o pano novo e testa a mistura com mozeta pequena e saia curta.
-3. **t6**, o outro extremo: peças que mais avançam e a saia mais larga.
-4. **Teste de mistura t1 × t3 × t6** em `idle-loop`, `walk-loop`, `run-loop` e `cast`, com folgas em
-   mm, e uma prancha a 150 px. Se passar aqui, o gabarito está certo para o resto.
-5. **t4**, depois **t5** (a lanterna do ombro usa a mesma base da cúpula).
-6. **t2** por último: é o mais barato, quase só pintura.
-7. Conferir as 36 contra o gabarito e fazer a versão leve.
+## 8. Conferência
+1. **Fileira de 7** (atual + 6), de frente, **de costas** e no ângulo do jogo, a 150 px: uma vez em cor e outra em preto
+   chapado. Quem não conhece o personagem tem de dizer o nível pela cor.
+2. Olhos acesos visíveis de frente com todas as máscaras.
+3. `death` inteiro, com atenção de 31 a 83: capuz × ombreira, garras × ombreira, esterno × chão.
+4. `idle-loop`, `walk-loop`, `run-loop`: manga esquerda × bacia; pena do tinteiro × bacia; túnica × borda de cima da
+   bacia; mozeta balançando × vértebra-mestra e primeiras costelas da coluna.
+5. `cast` e `summon`: braço levantado × velas, cristais e espinhos; ombreira × cajado com 30 ou mais.
+6. Mistura: Ombreiras do Abismo com Máscara de Couro, Encantada e do Abismo.
 
-Em cada conjunto: arma e ombros primeiro, porque é o que lê de longe; pés por último.
+**Ordem:** forma-base das 5 peças, sem desenho, conferida em todas as animações; depois os níveis 6, 1, 4, 5, 2 e 3.
+Em cada um, ombreiras, coluna e arma primeiro.
 
-## 9. Dúvidas para o Diretor
-1. **Encaixe vazio existe no jogo?** Propus mostrar o t1. Se o herói puder ficar sem peça, falta
-   desenhar uma roupa de baixo.
-2. **Pá e castiçal no lugar do crânio** (t1 e t2): o roteiro põe o crânio do abade no cajado. Aqui ele
-   só aparece do t3 em diante, para a escada ter para onde subir. Precisa do seu aval.
-3. **Azul do t5 e violeta do t6:** escolhi os hex. Se os outros heróis já têm valores fixos, uso os
-   deles, porque o jogador reconhece raridade pela cor.
-4. **Nimbo atrás da cabeça** (t6): o gosto registrado é "nada de ponta no alto da cabeça". O arco é
-   liso e fica atrás, mas passa 70 mm do capuz. Vale mostrar em imagem antes de modelar.
+## 9. Pontos fracos e dúvidas
+1. **Bacia × manga esquerda** é o encontro mais arriscado. Se tocar, baixe a abertura de 26 para 10 dos dois lados.
+2. **A mozeta balança nas costas.** A vértebra-mestra segue o pano, mas pode inclinar demais na corrida.
+   Se inclinar, limite o tamanho a 80 × 70 antes de mexer na mola.
+3. **Os pés quase não aparecem**, e a braçadeira esquerda some na manga. Não gastar tempo ali.
+4. **A cera do nível 2 é motivo dele, não cor do nível.** Se de longe ela pesar mais que o ferro, encurte os escorridos.
+5. **Pá e castiçal não têm o crânio do abade** (1 e 2), e o roteiro põe o crânio no cajado. Mantive para a escada ter
+   para onde subir. Decisão do Diretor.
 
-## Fontes
-- Relicários com janela de cristal e cédula com o nome do santo: [V&A, relicário](https://collections.vam.ac.uk/item/O110474/reliquary-unknown) e [The Met, relíquias e relicários](https://www.metmuseum.org/en/essays/relics-and-reliquaries-in-medieval-christianity)
-- Lanterna dos mortos: [Lanterns of the Dead](https://en.wikipedia.org/wiki/Lanterns_of_the_Dead)
-- Armas da família nova (báculos, tau, tenebrário, sino, pá): `referencias.md`, seção "Cajado"
-- Hábito cisterciense de lã sem tingir: [Universidade de Sheffield, Cistercians in Yorkshire](https://www.dhi.ac.uk/cistercians/cistercian_life/monastic_life/clothing/index.php)
-
-As referências deram vocabulário. Nenhuma peça foi copiada de jogo ou de outro personagem.
+As referências estão em `referencias.md`. Nenhuma peça foi copiada de jogo ou de outro personagem.

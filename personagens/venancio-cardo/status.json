@@ -14,14 +14,14 @@
     },
     "designer": {
       "inicio": "2026-12-22T10:18:43+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo os 6 kits: só as peças trocam, a roupa fica"
+      "estado": "concluido",
+      "nota": "Os 6 kits desenhados: Couro, Ferro, Aço, Gravado, Encantado, Abismo",
+      "fim": "2026-12-22T10:41:26+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-22T09:20:21+00:00",
-      "estado": "concluido",
-      "nota": "Capuz sem ponta, sem almas, capa dos ombros curta",
-      "fim": "2026-12-22T10:19:13+00:00"
+      "inicio": "2026-12-22T10:41:26+00:00",
+      "estado": "em_andamento",
+      "nota": "Rascunho 3D dos 6 kits de armadura"
     },
     "revisor": {
       "inicio": "2026-12-21T19:47:46+00:00",
@@ -29,10 +29,9 @@
       "nota": "Depois do ok no visual"
     },
     "props": {
-      "inicio": "2026-12-22T09:32:58+00:00",
-      "estado": "concluido",
-      "nota": "Cajado novo modelado: Báculo da Espinha",
-      "fim": "2026-12-22T10:13:53+00:00"
+      "inicio": "2026-12-22T10:41:26+00:00",
+      "estado": "em_andamento",
+      "nota": "Rascunho das 6 armas dos kits"
     },
     "materiais": {
       "inicio": "2026-12-22T10:13:54+00:00",
@@ -45,6 +44,6 @@
       "nota": "Morte nova pronta; agora andar e correr"
     }
   },
-  "atualizado": "2026-12-22T10:19:13+00:00",
+  "atualizado": "2026-12-22T10:41:26+00:00",
   "rodada": 10
 }

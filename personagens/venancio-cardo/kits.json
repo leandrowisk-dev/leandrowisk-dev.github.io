@@ -1,795 +1,556 @@
 {
   "nome": "venancio-cardo",
   "documento": "kits",
-  "versao": "2 (22/12/2026): sem cauda no capuz, sem almas flutuando, familia nova de armas (cajado.md)",
-  "descricao": "6 conjuntos x 6 encaixes = 36 pecas. O jogador mistura niveis: toda peca respeita o gabarito de juncao. Texto completo em kits.md.",
+  "versao": "3 (22/12/2026): a roupa nao muda; so trocam pecas rigidas; niveis com os nomes comuns a todos os herois",
+  "descricao": "6 niveis x 6 encaixes = 36 pecas, mais o estado atual (nivel 0). Texto em kits.md; medidas das armas em cajado.md secao 5.",
   "convencoes": {
     "frente": "-Y",
     "esquerda_dele": "+X",
-    "z": "metros, T-pose, salvo indicacao de pose de costura",
-    "angulo_na_saia": "graus em volta do eixo da saia: 0 = frente, + = esquerda dele, 180 = costas",
-    "medidas": "mm",
-    "peca_rigida": "cada peca rigida segue um osso so, a 100%. Quando a parte lista ossos dos dois lados, e uma copia por lado",
-    "tipo_malha": {
-      "a": "mesma malha do t3 com outra pintura",
-      "b": "mesma malha do t3 com pecas rigidas a mais ou a menos",
-      "c": "forma nova de pano (todas saem dos geradores que ja existem em simular_pano.py, com outros parametros)"
-    },
-    "origem_da_parte": {
-      "atual": "malha que ja existe no modelo t3",
-      "pintura": "desenho no atlas da peca, sem malha",
-      "rigida_nova": "peca nova por campo de distancia",
-      "pano_novo": "pano novo por parametro"
-    },
-    "cor": "hex que se VE. O teto do material (a textura so escurece) fica com o setor de Materiais"
+    "medidas": "mm; campos _m em metros; na arma, z a partir da ponteira. Vazio = igual a forma_base do encaixe",
+    "poses": "peito na POSE_COSTURA; o resto em T-pose",
+    "angulo_na_cintura": "0 = frente, + = esquerda dele, 180 = costas",
+    "pares": "modela a esquerda e espelha",
+    "cor": "hex que se ve",
+    "onde": "malha = malha propria daquele material; textura = cor, relevo e brilho pintados na malha de baixo",
+    "osso": "nome do osso, ou a chave de 'ossos' do encaixe (ex.: calota, telhas, coluna)"
   },
-  "regua_de_leitura": {
-    "mm_por_px_a_150px": 12,
-    "mm_por_px_a_200px": 9,
-    "traco_minimo_pano_mm": 20,
-    "traco_minimo_rigida_mm": 12,
-    "vao_minimo_entre_canais_mm": 18,
-    "cabeca_de_arma": {"largura_sobre_a_haste": [6, 8], "vazio_minimo_mm": 40},
-    "nada_flutua": "nenhuma peca solta em volta dele, em nivel nenhum: toda luz fica dentro de uma peca ou pintada no pano",
-    "regra": "runa e veio sao canais desenhados, continuos, de largura constante e ponta redonda. Proibido: rede de rachaduras, divisa em dente de serra, mancha preta sem friso ou quina clara"
-  },
-  "corpo_base": {
-    "descricao": "nunca muda de forma com o equipamento",
-    "malhas": [
-      "corpo", "olhos", "barba", "veias_antebraco", "veias_mao", "meias",
-      "cinto_couro", "cinto_argolas",
-      "livro_capa", "corrente", "tinteiro_chifre", "cranio_cinto", "rosario"
-    ],
-    "luz_de_identidade": "#3DFFC4",
-    "cinto": {
-      "motivo": "as argolas seguram livro, tinteiro e cranio: se o cinto trocasse, a identidade ficaria solta",
-      "malha_fixa": true,
-      "pintura_segue_encaixe": "pernas",
-      "pintura": {
-        "t1": {"couro": "#4B4137", "ferragem": "#5C4A40"},
-        "t2": {"couro": "#5A3A28", "ferragem": "#8A8C90"},
-        "t3": {"couro": "#4A352A", "ferragem": "#8A8C90"},
-        "t4": {"couro": "#3A151E", "ferragem": "#C29A4B"},
-        "t5": {"couro": "#25324B", "ferragem": "#B4BFCA"},
-        "t6": {"couro": "#29242F", "ferragem": "#7A738C"}
+  "fixo": ["corpo", "olhos", "barba", "veias_antebraco", "veias_mao", "meias", "habito_tronco", "habito_saia", "manga_esquerda", "manga_direita", "faixa_braco", "escapulario_frente", "escapulario_costas", "escapulario_franja", "capuz", "capuz_forro", "mozeta", "cinto_corda", "cinto_couro", "cinto_argolas", "pes_panos (so a bota)", "livro", "corrente", "tinteiro_chifre", "cranio_cinto", "rosario"],
+  "encaixe_vazio": "mostra a peca do nivel 0",
+  "encaixes": {
+    "cabeca": {
+      "peca": "Máscara",
+      "substitui": [],
+      "ossos": {"tudo": "mixamorig:Head"},
+      "triangulos_max": 4500,
+      "forma_base": {
+        "meia_mascara": {"de": "meio do nariz", "ate_sob_o_queixo": 8, "folga_da_pele": 5, "espessura": 4, "abaixo_dos_olhos_min": 14, "folga_da_beirada_do_capuz": 8},
+        "aro": {"onde": "por fora do capuz, volta inteira", "altura": 40, "espessura": 4, "na_frente_acima_da_beirada": 6, "lados_e_costas_z": 1680},
+        "fecho_da_nuca": {"largura": 60, "altura": 70, "centro_z": 1660}
+      },
+      "limites": {"desce_na_abertura": false, "so_onde_o_capuz_e_100_head": true, "crista_cristal_garra_a_partir_do_nivel": 4, "ponta_no_alto": false, "esfera_raio": 270, "esfera_centro_m": [0, 0, 1.66]}
+    },
+    "peito": {
+      "peca": "Ombreiras",
+      "substitui": ["ombreira_esquerda", "ombreira_direita", "ombreira_correias", "escapulario_coluna"],
+      "ossos": {"calota": "mixamorig:LeftShoulder e RightShoulder", "telha_1": "sec_ombro_E1 e D1", "telha_2": "sec_ombro_E2 e D2", "peca_do_peito": "mixamorig:Spine2", "arreio": "peso da mozeta, sem Arm", "vertebra_mestra": "peso de um ponto so da mozeta, o do centro dela", "coluna": "peso do ponto do escapulario_costas; o trilho usa o da propria vertebra"},
+      "triangulos_max": 14000,
+      "forma_base": {
+        "calota": {"comprimento": 140, "em_volta": 170, "folga_da_mozeta": 11, "sem": "crista da omoplata"},
+        "telhas": {"quantidade": 2, "altura": 48, "visivel": 34, "em_volta": [150, 130], "folga_da_mozeta": [5.5, 1.5]},
+        "arreio": {"caminho": "o das correias de hoje", "largura": 24},
+        "peca_do_peito": {"z_m": [1.27, 1.38], "x_max": 50},
+        "vertebra_mestra": {"largura": 100, "altura": 84, "z_m": [1.28, 1.365], "altura_sobre_o_pano_max": 20, "nivel_6": 34},
+        "coluna": "14 ancoras e sacro de pano/ancoras_props.json",
+        "trilho": {"uma_placa_por_vertebra": true, "largura": 70, "espessura": 3, "vao": 2, "contorno_do_sacro": 8}
+      },
+      "limites": {
+        "altura_sobre_a_mozeta": [{"x_de": 105, "x_ate": 160, "max": 14}, {"x_de": 160, "x_ate": 220, "max": 48}, {"x_de": 220, "x_ate": 370, "max": 75}],
+        "x_minimo_da_ombreira": 105,
+        "vela_cristal_espinho_x_min": 220,
+        "largura_total_max": 740,
+        "nuca_livre": {"x_max": 100, "z_m": [1.39, 1.5], "altura_max": 5},
+        "peca_do_peito_altura_max": {"abaixo_de_z_1_35": 45, "acima_de_z_1_35": 18},
+        "peca_do_peito_nivel_6": {"z_m": [1.22, 1.38], "x_max": 115, "a_frente_do_pano_abaixo_da_mozeta_min": 12}
       }
     },
-    "triangulos_max": 29000
-  },
-  "encaixes": [
-    {
-      "id": "cabeca",
-      "nome_na_classe": "Capuz",
-      "malhas_atuais": ["capuz", "capuz_forro"],
-      "materiais_atuais": ["osso__la", "tinta_preta"],
-      "ossos": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"],
-      "malha_extra": {"nome": "capuz_vira", "visivel_quando": "nivel de cabeca diferente do nivel de peito", "largura_mm": 22, "espessura_mm": 3, "triangulos": 300, "material": "o do pano do capuz"},
-      "termina_em": "anel da gola (costura capuz-mozeta, z ~1,42)",
-      "triangulos_max": 11000
+    "bracos": {
+      "peca": "Braçadeiras",
+      "substitui": ["bracadeira"],
+      "ossos": {"tudo": "mixamorig:LeftForeArm e RightForeArm"},
+      "triangulos_max": 3500,
+      "forma_base": {"acima_do_punho": [22, 140], "folga": 1.5, "espessura": 4, "janela_no_dorso": [24, 84], "bocas": "justas"},
+      "limites": {"altura_max": 14, "altura_max_espinhos_nivel_6": 26}
     },
-    {
-      "id": "peito",
-      "nome_na_classe": "Escapulário",
-      "malhas_atuais": [
-        "mozeta", "habito_tronco (so o tronco, cortado na cava esquerda)", "faixa franzida da saia acima de z 1,000",
-        "escapulario_frente", "escapulario_costas", "escapulario_coluna", "escapulario_franja",
-        "ombreira_esquerda", "ombreira_direita", "ombreira_correias"
-      ],
-      "materiais_atuais": ["osso__la", "cinza_mortalha__avesso", "habito", "osso__tunica", "osso__escapulario", "tinta_preta", "osso", "osso__placa", "ferro__negro", "osso__correia", "cinza_mortalha__corda"],
-      "ossos": ["mixamorig:Spine", "mixamorig:Spine1", "mixamorig:Spine2", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "mixamorig:LeftArm", "mixamorig:RightArm", "mixamorig:Hips", "sec_capa_*", "sec_escap_T*", "sec_barra_*", "sec_ombro_*"],
-      "termina_em": "em cima no anel da gola; na cintura na linha z 1,000 (sob a corda); embaixo o escapulario pende livre sobre a saia",
-      "triangulos_max": 25000
+    "pernas": {
+      "peca": "Bacia",
+      "substitui": [],
+      "ossos": {"tudo": "mixamorig:Hips"},
+      "triangulos_max": 3500,
+      "forma_base": {"forma": "asa de osso iliaco por lado: arco em cima, mais alto atras, recorte embaixo", "angulo_graus": [78, 143], "z_m": [0.945, 1.05], "comprimento_em_volta": 200, "altura": 105, "espessura": 7, "por_fora_da_corda": 6, "abre_na_borda_de_cima": 26, "presa_por": "2 grampos no couro do cinto"},
+      "limites": {"z_min_m": 0.935, "cresce_para_tras_e_para_fora_max": 40, "folga_da_pena": 20, "toca_a_saia": false}
     },
-    {
-      "id": "bracos",
-      "nome_na_classe": "Mangas",
-      "malhas_atuais": ["habito_tronco (manga justa esquerda, da cava ao punho)", "manga_esquerda", "manga_direita", "faixa_braco", "bracadeira"],
-      "materiais_atuais": ["habito", "osso__tunica", "habito__avesso", "cinza_mortalha", "osso__correia", "ferro__negro", "couro"],
-      "ossos": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E1", "sec_manga_E2"],
-      "termina_em": "em cima na cava, sob a mozeta; a manga pendente para 30 mm antes do punho esquerdo; a necrose e o rosario ficam a vista",
-      "triangulos_max": 10000
+    "pes": {
+      "peca": "Botas",
+      "substitui": ["pes_panos (as 12 tiras)"],
+      "ossos": {"biqueira": "mixamorig:LeftToeBase e RightToeBase", "solado": "Foot e ToeBase, dividido na dobra", "resto": "mixamorig:LeftFoot e RightFoot"},
+      "triangulos_max": 4500,
+      "forma_base": {"solado": 12, "biqueira": 76, "espessura": 4},
+      "limites": {"por_fora_da_bota_max": 14, "garras_nivel_6_max": 36, "abaixo_do_chao": false, "nota": "o teto de triangulos inclui a bota de pano"}
     },
-    {
-      "id": "pernas",
-      "nome_na_classe": "Hábito",
-      "malhas_atuais": ["habito_saia (abaixo de z 1,000)", "cinto_corda"],
-      "materiais_atuais": ["osso__tunica", "habito__avesso", "cinza_mortalha__corda"],
-      "ossos": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"],
-      "termina_em": "em cima na linha z 1,000, coberta pela corda; embaixo na barra",
-      "triangulos_max": 13000
-    },
-    {
-      "id": "pes",
-      "nome_na_classe": "Panos dos pés",
-      "malhas_atuais": ["pes_panos"],
-      "materiais_atuais": ["cinza_mortalha"],
-      "ossos": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"],
-      "termina_em": "cano em z 0,16, por fora da meia",
-      "triangulos_max": 5000
-    },
-    {
-      "id": "arma",
-      "nome_na_classe": "Cajado",
-      "malhas_atuais": ["cajado_haste (com ponteira, pega, linho, virola e gancho, raizes, espinha, cranio_abade e luzes)", "campainha"],
-      "materiais_atuais": ["cinza_mortalha__madeira", "cinza_mortalha__couro", "cinza_mortalha", "ferro", "osso", "espectral", "tinta_preta"],
-      "familia": {
-        "medidas_completas": "cajado.md",
-        "igual_nas_seis": "pega, ponto e gancho do sino em (0, -72, 1790), cranio do abade em escala 0,92 (t3 a t6)",
-        "haste_torta": "a mesma malha do t1 ao t5; o t6 tem haste propria",
-        "eixos_das_medidas": "mm; x + = esquerda dele, y - = frente, z a partir da ponteira na pose; origem no eixo da pega"
-      },
-      "ossos": ["mixamorig:RightHand", "sec_campainha_1"],
-      "termina_em": "pega fixa; ponteira em z 0 na pose",
-      "triangulos_max": 7000
+    "arma": {
+      "peca": "nome proprio",
+      "substitui": ["cajado_haste", "cajado_linho", "cajado_ponteira", "cajado_virola", "cajado_espinha", "cranio_abade", "cranio_abade_orbitas", "campainha"],
+      "ossos": {"tudo": "mixamorig:RightHand", "sino": "sec_campainha_1"},
+      "triangulos_max": 14000,
+      "forma_base": {"pega_diametro": 37, "pega_de_cada_lado": 70, "ponteira_z": 0, "sino_suspensao": [0, -72, 1790], "sino_diametro": 93, "cranio_escala": 0.92},
+      "limites": {"topo_z_max": 2150, "raio_da_cabeca_max": 178, "haste_diametro_max_z_1620_a_1790": 41}
     }
+  },
+  "regras": [
+    "material e cor dizem o nivel, iguais em todos os herois; a forma diz o necromante; so a arma tem nome proprio",
+    "cada nivel se le por uma mudanca forte de material e luz, de frente e de costas",
+    "a forma-base nao muda; o desenho do nivel entra por cima; so muda o contorno descrito em 'contorno'",
+    "olhos acesos e boca do capuz sempre livres",
+    "nada sobre a saia nem na ponta de um pano; nada flutua, nem fumaca",
+    "cada material e a sua malha; runa, arabesco e rachadura ficam na textura",
+    "nivel 3: chapa clara e lisa, latao so na borda; nivel 4: chapa escurecida, arabesco em 40 a 50% dela",
+    "rachadura do nivel 6: 2 ou 3 troncos por placa, de 3 a 6, ramos de 2, com 40 ou mais de preto liso entre eles",
+    "sem elmo, gorjal, peitoral inteiro ou brasao; sem mitra, cruz grande ou estola",
+    "ombreira a 30 ou mais do cajado e sem tocar o capuz em nenhuma animacao"
   ],
-  "gabarito_de_juncao": [
-    {"id": "J1", "entre": ["cabeca", "peito"], "regra": "Anel da gola: todo capuz termina e toda mozeta comeca nos mesmos vertices e com os mesmos pesos da costura atual (z ~1,42). Quando os niveis dos dois encaixes sao diferentes, liga a malha capuz_vira: tira de 22 mm de largura e 3 mm de espessura, do material do capuz, 4 mm por fora da mozeta. Com niveis iguais ela fica desligada, e o t3 inteiro continua identico ao de hoje.", "folga_mm": 4},
-    {"id": "J2", "entre": ["cabeca", "peito"], "regra": "Nuca livre: o pano da nuca assenta nos ombros. Em |x| <= 100 e z de 1,39 a 1,50 nada do peito passa de 5 mm acima da mozeta; so a correia das costas (z ~1,36) cruza logo abaixo."},
-    {"id": "J3", "entre": ["cabeca", "peito"], "regra": "Esfera da cabeca: raio 270 com centro em (0; 0; 1,66). Peca rigida do capuz fica dentro dela; peca rigida do peito acima de z 1,45 fica fora dela com 15 de folga."},
-    {"id": "J4", "entre": ["peito", "pernas"], "regra": "Linha da cintura: a saia e cortada em z 1,000. A faixa franzida acima do corte passa para o peito. A corda (z 0,987 a 1,013) existe em todos os niveis e cobre a divisa."},
-    {"id": "J5", "entre": ["peito", "pernas"], "regra": "Casa do cinto: de z 0,915 a 1,020 todo escapulario tem a mesma forma do t3 (245 de largura na frente, por baixo de corda e cinto; 225 atras, por cima dos dois). Nenhuma peca rigida na frente nessa faixa."},
-    {"id": "J6", "entre": ["peito", "pernas"], "regra": "Setor do painel: de -35 a +35 graus (z 0,915 a 0,42) e de 150 a 210 graus (z 0,915 a 0,21) nenhuma saia passa da superficie da saia t3; pode ficar ate 20 para dentro. Sem corte e sem peca rigida. O escapulario usa sempre os pesos da saia t3 (pesos_gabarito)."},
-    {"id": "J7", "entre": ["pernas", "corpo_base"], "regra": "Setor dos props: de +50 a +110 graus e de -50 a -125 graus, z 0,56 a 0,925, a saia segue a t3 com 5 de tolerancia. O livro, o tinteiro e o cranio encostam ali. Forma livre so abaixo de z 0,56."},
-    {"id": "J8", "entre": ["peito", "bracos"], "regra": "Mozeta minima: na pose de costura chega a |x| 250 e desce ate z 1,28 na frente, 1,29 dos lados e 1,26 atras (a do t3 ficou curta: 1,27 / 1,27 / 1,25). A manga pendente nasce a 100 mm da junta do ombro (ja no modelo base) com a raiz debruada: a mozeta cobre a raiz por 40 a 50 mm em cima do braco e 10 dos lados, na pose de costura."},
-    {"id": "J9", "entre": ["bracos", "corpo_base"], "regra": "Punhos livres: rosario e punho esquerdo sempre a vista. No braco direito, a bracadeira ocupa de 22 a 150 mm acima do punho, com no maximo 14 de altura e janela minima de 24 x 84 no dorso sobre a veia. A faixa de linho de 20 a 60 mm acima do cotovelo existe em todos os niveis."},
-    {"id": "J10", "entre": ["pernas", "pes"], "regra": "O calcado cobre ate z 0,16, passa no maximo 14 para fora da bota atual e nunca desce de z 0. A meia (corpo base) continua por cima do tornozelo, entao a saia curta nao mostra pele."},
-    {"id": "J11", "entre": ["arma", "corpo_base"], "regra": "Pega em PEGA_NO_OSSO, diametro 37 nos 70 mm de cada lado, ponteira em z 0 e topo ate z 2,15 na pose. Raio maximo da cabeca da arma: 175."},
-    {"id": "J12", "entre": ["todos"], "regra": "Uma face so pode ser apagada por estar escondida se a peca que a cobre for do mesmo encaixe. Entre encaixes, so se TODOS os 6 niveis a cobrirem."},
-    {"id": "J13", "entre": ["bracos", "peito", "pernas"], "regra": "Zona da mao no idle: na frente-esquerda (0 a +50 graus), z 0,90 a 1,05, nada passa de 14 acima do cinto atual, porque a mao esquerda descansa na corda."},
-    {"id": "J14", "entre": ["arma", "corpo_base"], "regra": "A campainha pende sempre do mesmo ponto (72 a frente do eixo da haste, z 1,765 a 1,79 na pose), para o osso sec_campainha_1 servir a todas as armas. De z 1,62 a 1,79 a haste fica com o diametro atual: ali passa o sino."}
-  ],
-  "encaixe_vazio": "mostra a peca t1 (a confirmar com o Diretor)",
-  "conjuntos": [
+  "orcamento": {"conjunto_sem_arma": 30000, "arma": 14000},
+  "atual": {"nivel": 0, "nome": "Estado atual", "pecas": "as do design.json; cabeca e pernas vazias"},
+  "niveis": [
     {
-      "id": "coveiro",
-      "nivel": 1,
-      "nome": "Coveiro da Peste",
-      "ideia": "inverno de 1348: ele cavou 41 covas com o que tinha a mao",
-      "familia_de_material": "estopa, burel cinza-terra, corda, madeira e osso com terra",
+      "nivel": 1, "id": "couro", "nome": "de Couro", "leitura": "couro gasto e bronze fosco", "osso": "cru, amarrado com corda", "motivo_da_arma": "rachadura costurada com corda",
+      "contorno": "beirada mole e rasgada", "vivo": null,
       "paleta": {
-        "estopa": {"hex": "#8A7F6C", "metalico": 0, "rugosidade": 0.97},
-        "burel": {"hex": "#5F564A", "metalico": 0, "rugosidade": 0.97},
-        "remendo": {"hex": "#3B3732", "metalico": 0, "rugosidade": 0.97},
-        "corda": {"hex": "#7C705A", "metalico": 0, "rugosidade": 0.9},
-        "osso_velho": {"hex": "#B8A983", "metalico": 0, "rugosidade": 0.8},
-        "madeira": {"hex": "#584A3C", "metalico": 0, "rugosidade": 0.85},
-        "ferro_ferrugem": {"hex": "#5C4A40", "metalico": 0, "rugosidade": 0.85},
-        "forro": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.96}
-      },
-      "luz": null
+        "couro_gasto": {"hex": "#7A5234", "metalico": 0, "rugosidade": 0.75},
+        "bronze": {"hex": "#7D6238", "metalico": 1, "rugosidade": 0.6},
+        "corda": {"hex": "#8F7F62", "metalico": 0, "rugosidade": 0.9},
+        "osso_cru": {"hex": "#B8A983", "metalico": 0, "rugosidade": 0.8},
+        "madeira": {"hex": "#584A3C", "metalico": 0, "rugosidade": 0.85}
+      }
     },
     {
-      "id": "copista",
-      "nivel": 2,
-      "nome": "Copista do Ermo",
-      "ideia": "o monge limpo e exato do scriptorium, com couro de encadernar livro",
-      "familia_de_material": "la crua clara, la preta lisa, couro com nervos de lombada",
+      "nivel": 2, "id": "ferro", "nome": "de Ferro", "leitura": "ferro escuro martelado, rebites, couro marrom", "osso": "cintado de ferro", "motivo_da_arma": "vela apagada, cera escorrida",
+      "contorno": "dois tocos de vela em cada ombro", "vivo": null,
       "paleta": {
-        "la_crua": {"hex": "#7C776D", "metalico": 0, "rugosidade": 0.96},
-        "la_preta": {"hex": "#26252B", "metalico": 0, "rugosidade": 0.96},
-        "linho": {"hex": "#A69D88", "metalico": 0, "rugosidade": 0.96},
-        "couro": {"hex": "#5A3A28", "metalico": 0, "rugosidade": 0.6},
-        "ferro_negro": {"hex": "#8A8C90", "metalico": 1, "rugosidade": 0.38},
+        "ferro": {"hex": "#4C5056", "metalico": 1, "rugosidade": 0.48},
+        "rebite": {"hex": "#8A8E93", "metalico": 1, "rugosidade": 0.36},
+        "couro_marrom": {"hex": "#5A3B27", "metalico": 0, "rugosidade": 0.6},
+        "cera": {"hex": "#D8CDAE", "metalico": 0, "rugosidade": 0.45},
+        "pavio": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.96},
         "osso": {"hex": "#CBBE9C", "metalico": 0, "rugosidade": 0.7},
-        "cera": {"hex": "#CFC4A4", "metalico": 0, "rugosidade": 0.45},
-        "madeira": {"hex": "#40382F", "metalico": 0, "rugosidade": 0.8},
-        "forro": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.96}
-      },
-      "luz": null
+        "madeira": {"hex": "#40382F", "metalico": 0, "rugosidade": 0.8}
+      }
     },
     {
-      "id": "escrivao",
-      "nivel": 3,
-      "nome": "Escrivão dos Mortos",
-      "ideia": "o visual base, inteiro: o apelido que a aldeia lhe deu",
-      "familia_de_material": "la cinza-osso, la preta com friso, osso, ferro negro e couro",
+      "nivel": 3, "id": "aco", "nome": "de Aço", "leitura": "aco claro polido com friso de latao", "osso": "polido, com ponta de aco", "motivo_da_arma": "pena de aco com fenda",
+      "contorno": "beirada das ombreiras em pontas de pena, para baixo", "vivo": null,
       "paleta": {
-        "la_capelo": {"hex": "#7A7367", "metalico": 0, "rugosidade": 0.96},
-        "debrum": {"hex": "#201E23", "metalico": 0, "rugosidade": 0.96},
-        "tunica": {"hex": "#3B3B43", "metalico": 0, "rugosidade": 0.96},
-        "faixa": {"hex": "#7F786A", "metalico": 0, "rugosidade": 0.96},
-        "escapulario": {"hex": "#18171C", "metalico": 0, "rugosidade": 0.96},
-        "bordado": {"hex": "#8F8771", "metalico": 0, "rugosidade": 0.96},
-        "linho": {"hex": "#66635E", "metalico": 0, "rugosidade": 0.96},
-        "corda": {"hex": "#66635E", "metalico": 0, "rugosidade": 0.9},
-        "osso": {"hex": "#CBBE9C", "metalico": 0, "rugosidade": 0.62},
-        "ferro_negro": {"hex": "#8A8C90", "metalico": 1, "rugosidade": 0.38},
-        "couro": {"hex": "#4A352A", "metalico": 0, "rugosidade": 0.62},
-        "madeira": {"hex": "#40382F", "metalico": 0, "rugosidade": 0.8},
-        "forro": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.96}
-      },
-      "luz": {"hex": "#3DFFC4", "onde": "so as orbitas e o anel da ultima vertebra do cajado; e a luz de identidade, nao a do equipamento"}
+        "aco": {"hex": "#D0D6DD", "metalico": 1, "rugosidade": 0.16},
+        "latao": {"hex": "#C8A050", "metalico": 1, "rugosidade": 0.28},
+        "sulco": {"hex": "#3E4550", "metalico": 1, "rugosidade": 0.4},
+        "couro_escuro": {"hex": "#3A281D", "metalico": 0, "rugosidade": 0.6},
+        "osso_polido": {"hex": "#E0D6BC", "metalico": 0, "rugosidade": 0.45},
+        "madeira": {"hex": "#2A2624", "metalico": 0, "rugosidade": 0.7},
+        "luz_dele": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.4, "emissao": 5.0}
+      }
     },
     {
-      "id": "relicario",
-      "nivel": 4,
-      "nome": "Relicário do Abade",
-      "ideia": "os paramentos e o tesouro com que Dom Ourique devia ter sido enterrado",
-      "familia_de_material": "la vinho, ouro velho, cristal de rocha e osso limpo",
+      "nivel": 4, "id": "gravado", "nome": "Gravado", "leitura": "arabesco dourado gravado", "osso": "limpo, dentro de janelas de ouro", "motivo_da_arma": "trepadeira e janela de quatro lobos",
+      "contorno": "crista baixa no capuz; calota 12 mais alta", "vivo": "tira de pergaminho atada ao sino (sec_campainha_1)",
       "paleta": {
-        "vinho": {"hex": "#5A1E2A", "metalico": 0, "rugosidade": 0.9},
-        "vinho_fundo": {"hex": "#3A151E", "metalico": 0, "rugosidade": 0.94},
-        "preto_vinho": {"hex": "#1C1519", "metalico": 0, "rugosidade": 0.96},
-        "ouro_bordado": {"hex": "#B08D45", "metalico": 0, "rugosidade": 0.55},
-        "ouro_velho": {"hex": "#C29A4B", "metalico": 1, "rugosidade": 0.36},
-        "cristal": {"hex": "#DCE7E1", "metalico": 0, "rugosidade": 0.08},
+        "aco_escurecido": {"hex": "#343942", "metalico": 1, "rugosidade": 0.36},
+        "ouro": {"hex": "#D2A24C", "metalico": 1, "rugosidade": 0.28},
+        "fundo_janela": {"hex": "#17181C", "metalico": 0, "rugosidade": 0.6},
         "osso_limpo": {"hex": "#DACDA8", "metalico": 0, "rugosidade": 0.6},
         "pergaminho": {"hex": "#CBBE9C", "metalico": 0, "rugosidade": 0.82},
         "madeira": {"hex": "#2E211C", "metalico": 0, "rugosidade": 0.6},
-        "forro": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.96}
-      },
-      "luz": null
+        "luz_dele": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.4, "emissao": 5.0}
+      }
     },
     {
-      "id": "vigilia",
-      "nivel": 5,
-      "nome": "Vigília das Almas",
-      "ideia": "a lanterna dos mortos, a torre que alumiava os cemiterios medievais; os irmaos cantam o oficio dentro dela",
-      "familia_de_material": "mortalha azul-cinza, prata velha rendada e chama azul",
+      "nivel": 5, "id": "encantado", "nome": "Encantado", "leitura": "prata com runas e cristais verde-agua acesos", "osso": "prateado, com luz entre as vertebras", "motivo_da_arma": "vela de cristal em arco ogival",
+      "contorno": "cristais na quina dos ombros e atras do capuz", "vivo": "chama treme nos cristais; runas pulsam em 4 s",
       "paleta": {
-        "mortalha_azul": {"hex": "#71859D", "metalico": 0, "rugosidade": 0.95},
-        "azul_noite": {"hex": "#25324B", "metalico": 0, "rugosidade": 0.96},
-        "tinta_azul": {"hex": "#131A29", "metalico": 0, "rugosidade": 0.96},
-        "prata_velha": {"hex": "#B4BFCA", "metalico": 1, "rugosidade": 0.34},
-        "osso_frio": {"hex": "#B9C0BF", "metalico": 0, "rugosidade": 0.62},
-        "luz": {"hex": "#4FA8FF", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
-        "luz_nucleo": {"hex": "#C9E6FF", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
-        "madeira": {"hex": "#2B3038", "metalico": 0, "rugosidade": 0.7},
-        "forro": {"hex": "#10131B", "metalico": 0, "rugosidade": 0.96}
-      },
-      "luz": {"hex": "#4FA8FF", "nucleo": "#C9E6FF", "emissao": 3.0, "onde": "lanternas dos ombros, medula da coluna, aro e broche do capuz, boca da manga, chamas pintadas na saia, sola, torre do cajado"}
+        "prata": {"hex": "#DDE5EA", "metalico": 1, "rugosidade": 0.2},
+        "esmalte": {"hex": "#12363A", "metalico": 0, "rugosidade": 0.25},
+        "runa": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
+        "cristal": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.08, "emissao": 1.2},
+        "chama": {"hex": "#D9FFF4", "metalico": 0, "rugosidade": 0.3, "emissao": 4.0},
+        "osso_prateado": {"hex": "#C9D2D4", "metalico": 0, "rugosidade": 0.4},
+        "madeira": {"hex": "#2B3038", "metalico": 0, "rugosidade": 0.7}
+      }
     },
     {
-      "id": "silencio",
-      "nivel": 6,
-      "nome": "Silêncio do Abismo",
-      "ideia": "o medo dele realizado: o silencio absoluto; os ossos ficaram pretos e a coluna abriu as costelas",
-      "familia_de_material": "la negra com friso roxo-cinza, osso enegrecido de quina clara, luz violeta",
+      "nivel": 6, "id": "abismo", "nome": "do Abismo", "leitura": "metal preto com rachaduras violeta acesas e espinhos", "osso": "negro, rachado de violeta", "motivo_da_arma": "costela em garra",
+      "contorno": "garras no capuz e na bacia, costelas no peito e na coluna, espinhos baixos nos ombros", "vivo": "a luz bate em 1,2 s; a boca do cranio abre e fecha em 6 s (forma-chave fala); o badalo e a ponta da costela partida, em corrente",
       "paleta": {
-        "negro": {"hex": "#16131B", "metalico": 0, "rugosidade": 0.96},
-        "negro_medio": {"hex": "#29242F", "metalico": 0, "rugosidade": 0.94},
-        "friso": {"hex": "#574D68", "metalico": 0, "rugosidade": 0.9},
-        "roxo_fundo": {"hex": "#2C1A48", "metalico": 0, "rugosidade": 0.95},
+        "metal_preto": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.34},
+        "quina": {"hex": "#7A6E8C", "metalico": 1, "rugosidade": 0.3},
         "osso_negro": {"hex": "#342E3B", "metalico": 0, "rugosidade": 0.42},
-        "quina": {"hex": "#6D6280", "metalico": 0, "rugosidade": 0.38},
-        "ferro_abismo": {"hex": "#7A738C", "metalico": 1, "rugosidade": 0.34},
-        "luz": {"hex": "#9A4DFF", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
-        "luz_nucleo": {"hex": "#E0C4FF", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
-        "madeira": {"hex": "#1D1922", "metalico": 0, "rugosidade": 0.6}
-      },
-      "luz": {"hex": "#9A4DFF", "nucleo": "#E0C4FF", "emissao": 3.0, "onde": "arco atras da cabeca, medula e costelas, sinal do escapulario, avesso da manga, fendas da saia, peito do pe, garra do cajado"}
+        "luz": {"hex": "#9A4DFF", "metalico": 0, "rugosidade": 0.4, "emissao": 3.5},
+        "nucleo": {"hex": "#E0C4FF", "metalico": 0, "rugosidade": 0.4, "emissao": 4.0}
+      }
     }
   ],
   "pecas": [
     {
-      "id": "cabeca_t1", "nome": "Capuz de Coveiro", "encaixe": "cabeca", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "c", "base": "simular_pano.sim_capelo",
-      "gerador": {"CAPELO": {"VOL": 0.034, "AMP": 0.012, "N_PREGAS": 5}},
+      "id": "cabeca_t1", "nome": "Máscara de Couro", "encaixe": "cabeca", "nivel": 1,
       "partes": [
-        {"nome": "saco", "origem": "pano_novo", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"volume": 34, "aba": 12}},
-        {"nome": "remendo_alto", "origem": "pintura", "material": "remendo", "cor": "#3B3732", "medidas_mm": {"largura": 110, "altura": 90, "ponto": 12}},
-        {"nome": "costura_do_meio", "origem": "pintura", "material": "remendo", "cor": "#3B3732", "medidas_mm": {"largura": 8}},
-        {"nome": "forro", "origem": "pano_novo", "material": "forro", "cor": "#1F1E24", "medidas_mm": {"espessura": 3}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": null,
-      "leitura_150px": "cabeca redonda e fofa de saco claro, com um remendo escuro no alto", "triangulos_max": 7500
+        {"nome": "meia_mascara", "forma": "couro liso, sem bico", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Head"},
+        {"nome": "aro", "forma": "tira de couro torta com no na nuca e 2 pontas coladas no capuz", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"ponta": 60}, "osso": "mixamorig:Head"},
+        {"nome": "costuras", "forma": "corda em X no meio da mascara e no aro", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 7}, "osso": "mixamorig:Head"},
+        {"nome": "ilhoses", "forma": "2 discos foscos, um em cada tempora", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {"diametro": 24}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "cabeca_t2", "nome": "Capuz de Copista", "encaixe": "cabeca", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "a", "base": "capuz + capuz_forro (t3)",
+      "id": "peito_t1", "nome": "Ombreiras de Couro", "encaixe": "peito", "nivel": 1,
       "partes": [
-        {"nome": "pano", "origem": "atual", "malha": "capuz", "material": "la_preta", "cor": "#26252B", "medidas_mm": {}},
-        {"nome": "beirada_do_rosto", "origem": "pintura", "material": "linho", "cor": "#A69D88", "medidas_mm": {"largura": 20}},
-        {"nome": "forro", "origem": "atual", "malha": "capuz_forro", "material": "forro", "cor": "#1F1E24", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": null,
-      "leitura_150px": "capuz preto liso com um aro claro em volta do rosto", "triangulos_max": 8300
+        {"nome": "ombreiras", "forma": "couro grosso, beirada de baixo rasgada, uma rachadura na calota", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"espessura": 8, "rachadura": 90}, "osso": "calota e telhas"},
+        {"nome": "costuras", "forma": "corda em X na rachadura e na beirada", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 9}, "osso": "o da placa"},
+        {"nome": "arreio", "forma": "tiras largas de carregar caixao", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"largura": 40, "espessura": 5}, "osso": "arreio"},
+        {"nome": "fivelas", "forma": "uma em cada ponta de tira", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {"largura": 50, "altura": 34}, "osso": "arreio"},
+        {"nome": "argola", "forma": "anel onde as tiras cruzam", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {"diametro": 54, "secao": 11, "centro_z": 1325}, "osso": "peca_do_peito"},
+        {"nome": "ossos_das_costas", "forma": "vertebra-mestra, 14 vertebras e sacro", "material": "osso_cru", "cor": "#B8A983", "onde": "malha", "medidas_mm": {}, "osso": "vertebra_mestra e coluna"},
+        {"nome": "trilho", "forma": "retalhos de couro", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {}, "osso": "coluna"},
+        {"nome": "lacadas", "forma": "corda na vertebra-mestra e a cada duas vertebras", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 7}, "osso": "o da vertebra"}
+      ]
     },
     {
-      "id": "cabeca_t3", "nome": "Capuz do Escrivão", "encaixe": "cabeca", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "a", "base": "visual base: capuz redondo, sem cauda",
+      "id": "bracos_t1", "nome": "Braçadeiras de Couro", "encaixe": "bracos", "nivel": 1,
       "partes": [
-        {"nome": "pano", "origem": "atual", "malha": "capuz", "material": "la_capelo", "cor": "#7A7367", "medidas_mm": {}},
-        {"nome": "debrum", "origem": "pintura", "material": "debrum", "cor": "#201E23", "medidas_mm": {}},
-        {"nome": "forro", "origem": "atual", "malha": "capuz_forro", "material": "forro", "cor": "#1F1E24", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": null,
-      "leitura_150px": "capuz cinza-osso redondo com a boca preta", "triangulos_max": 8300
+        {"nome": "couro", "forma": "3 voltas que se cobrem, com a janela", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"volta": 44}, "osso": "ForeArm"},
+        {"nome": "amarra", "forma": "corda cruzada por dentro", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 7}, "osso": "ForeArm"},
+        {"nome": "fivela", "forma": "uma, no lado de fora", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {"largura": 34, "altura": 28}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "cabeca_t4", "nome": "Capuz do Abade", "encaixe": "cabeca", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "capuz + capuz_forro (t3)",
+      "id": "pernas_t1", "nome": "Bacia de Couro", "encaixe": "pernas", "nivel": 1,
       "partes": [
-        {"nome": "pano", "origem": "atual", "malha": "capuz", "material": "vinho", "cor": "#5A1E2A", "medidas_mm": {}},
-        {"nome": "galao_do_alto", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 32, "vivo_escuro": 6, "vai_ate": "costura da gola, nas costas"}},
-        {"nome": "aro_da_aba", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"largura": 16, "espessura": 5}, "osso": "mixamorig:Head"},
-        {"nome": "broche_da_nuca", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"diametro": 52, "espessura": 7, "lobos": 4, "centro_z": 1620}, "osso": "mixamorig:Head"},
-        {"nome": "cristal_do_broche", "origem": "rigida_nova", "material": "cristal", "cor": "#DCE7E1", "medidas_mm": {"diametro": 26}, "osso": "mixamorig:Head"},
-        {"nome": "forro", "origem": "atual", "malha": "capuz_forro", "material": "forro", "cor": "#1F1E24", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": null,
-      "leitura_150px": "capuz vinho com uma risca de ouro da testa a nuca, aro de ouro no rosto e um broche atras", "triangulos_max": 9200
+        {"nome": "asas", "forma": "ossos iliacos, o esquerdo lascado", "material": "osso_cru", "cor": "#B8A983", "onde": "malha", "medidas_mm": {"lasca": 26}, "osso": "mixamorig:Hips"},
+        {"nome": "capa", "forma": "couro costurado na borda de cima", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"altura": 36, "espessura": 5}, "osso": "mixamorig:Hips"},
+        {"nome": "amarras", "forma": "corda por 2 furos, presa ao cinto", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 9}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "cabeca_t5", "nome": "Capuz da Vigília", "encaixe": "cabeca", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "capuz + capuz_forro (t3)",
+      "id": "pes_t1", "nome": "Botas de Couro", "encaixe": "pes", "nivel": 1,
       "partes": [
-        {"nome": "pano", "origem": "atual", "malha": "capuz", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {}},
-        {"nome": "aro_de_prata", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"largura": 28, "espessura": 7}, "osso": "mixamorig:Head"},
-        {"nome": "canal_do_aro", "origem": "rigida_nova", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 12, "profundidade": 2}, "osso": "mixamorig:Head"},
-        {"nome": "tres_chamas_do_alto", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 24, "comprimento_central": 210, "comprimento_lateral": 140}},
-        {"nome": "broche_da_nuca", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"diametro": 52, "espessura": 7, "centro_z": 1620}, "osso": "mixamorig:Head"},
-        {"nome": "gota_do_broche", "origem": "rigida_nova", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 24, "altura": 34}, "osso": "mixamorig:Head"},
-        {"nome": "forro", "origem": "atual", "malha": "capuz_forro", "material": "forro", "cor": "#10131B", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": "aro do rosto, tres chamas no alto e gota do broche, azul",
-      "leitura_150px": "capuz azul-cinza com o rosto contornado de luz azul, tres riscas acesas no alto e um ponto azul atras", "triangulos_max": 9800
+        {"nome": "solado_e_biqueira", "forma": "couro grosso", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {}, "osso": "solado e biqueira"},
+        {"nome": "corda", "forma": "2 voltas no peito do pe", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 9}, "osso": "resto"}
+      ]
     },
     {
-      "id": "cabeca_t6", "nome": "Capuz do Silêncio", "encaixe": "cabeca", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "b", "base": "capuz + capuz_forro (t3)",
+      "id": "arma_t1", "nome": "Pá de Coveiro", "encaixe": "arma", "nivel": 1, "cranio": false,
       "partes": [
-        {"nome": "pano", "origem": "atual", "malha": "capuz", "material": "negro_medio", "cor": "#29242F", "medidas_mm": {}},
-        {"nome": "friso_da_aba", "origem": "pintura", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 22}},
-        {"nome": "nimbo_partido", "origem": "rigida_nova", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {"raio_externo": 160, "largura": 34, "espessura": 8, "arco_graus": 250, "abertura": "embaixo, para a nuca dobrar", "abertura_girada_para_a_esquerda_dele_graus": 25, "inclinacao_para_tras_graus": 20, "centro_xyz_m": [0, 0.14, 1.69], "folga_do_capuz": 10}, "osso": "mixamorig:Head"},
-        {"nome": "canal_do_nimbo", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 14}, "osso": "mixamorig:Head"},
-        {"nome": "dois_suportes", "origem": "rigida_nova", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {"largura": 14, "comprimento": 60}, "osso": "mixamorig:Head"},
-        {"nome": "forro", "origem": "atual", "malha": "capuz_forro", "material": "negro", "cor": "#16131B", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:Head", "mixamorig:Neck", "mixamorig:Spine2"], "brilho": "canal violeta na face da frente do nimbo",
-      "leitura_150px": "arco violeta atras da cabeca, 70 mm acima do capuz", "triangulos_max": 10200
+        {"nome": "haste", "forma": "haste torta da familia, sem talhos", "material": "madeira", "cor": "#584A3C", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "pega_e_amarras", "forma": "couro na pega e 6 voltas que prendem a lamina", "material": "couro_gasto", "cor": "#7A5234", "onde": "malha", "medidas_mm": {"largura": 24, "amarras_z": [1800, 1850]}, "osso": "mixamorig:RightHand"},
+        {"nome": "lamina", "forma": "lamina para cima, rachadura aberta", "material": "madeira", "cor": "#584A3C", "onde": "malha", "medidas_mm": {"largura": 200, "base_z": 1800, "topo_z": 2100, "espessura": 18, "rachadura": [14, 130]}, "osso": "mixamorig:RightHand"},
+        {"nome": "metal", "forma": "sapata da lamina sem um canto e cravo torto do sino", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {"sapata": 62, "falta": [60, 45]}, "osso": "mixamorig:RightHand"},
+        {"nome": "costura", "forma": "corda em X na rachadura", "material": "corda", "cor": "#8F7F62", "onde": "malha", "medidas_mm": {"diametro": 9}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje", "material": "bronze", "cor": "#7D6238", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
+      ]
     },
 
     {
-      "id": "peito_t1", "nome": "Avental de Coveiro", "encaixe": "peito", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "c", "base": "simular_pano.sim_capelo + simular_pano.sim_escapulario; sem ombreiras, correias, sacro e franja",
-      "gerador": {"CAPELO": {"X_LADO": 0.265, "Z_FRENTE": 1.275, "Z_LADO": 1.285, "Z_COSTAS": 1.255, "AMP": 0.012, "N_PREGAS": 5}, "ESCAP": {"z_frente": 0.62, "z_costas": 0.45}},
+      "id": "cabeca_t2", "nome": "Máscara de Ferro", "encaixe": "cabeca", "nivel": 2,
       "partes": [
-        {"nome": "mozeta_curta", "origem": "pano_novo", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"largura_na_pose": 530, "cortes": 3, "corte_comprimento": 70}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco)", "material": "burel", "cor": "#5F564A", "medidas_mm": {}},
-        {"nome": "avental_frente", "origem": "pano_novo", "material": "remendo", "cor": "#3B3732", "medidas_mm": {"largura": 270, "barra_z": 620}},
-        {"nome": "painel_costas", "origem": "pano_novo", "material": "remendo", "cor": "#3B3732", "medidas_mm": {"largura": 225, "barra_z": 450}},
-        {"nome": "bolso_remendo", "origem": "pintura", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"largura": 130, "altura": 110}},
-        {"nome": "cinco_vertebras", "origem": "atual", "malha": "escapulario_coluna (forma lombar)", "material": "osso_velho", "cor": "#B8A983", "medidas_mm": {"quantidade": 5, "largura": 80, "passo": 80, "z_primeira": 1160}},
-        {"nome": "cordao_das_vertebras", "origem": "rigida_nova", "material": "corda", "cor": "#7C705A", "medidas_mm": {"diametro": 9}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "ombros caidos e estreitos, avental escuro curto e cinco ossos grandes amarrados nas costas", "triangulos_max": 13000
+        {"nome": "meia_mascara_e_aro", "forma": "chapa martelada; 5 fendas verticais na mascara; fecho de chapa na nuca", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"fenda": 6}, "osso": "mixamorig:Head"},
+        {"nome": "rebites", "forma": "9 em volta do aro", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 10}, "osso": "mixamorig:Head"},
+        {"nome": "cera", "forma": "pingos na testa, sem descer na abertura, e um escorrido na nuca", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"pingo": [12, 30], "escorrido_da_nuca": [30, 60]}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "peito_t2", "nome": "Escapulário de Copista", "encaixe": "peito", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "b", "base": "mozeta, tronco, escapulario e correias t3; saem placas, moldura, 5 vertebras, sacro e franja",
+      "id": "peito_t2", "nome": "Ombreiras de Ferro", "encaixe": "peito", "nivel": 2,
       "partes": [
-        {"nome": "mozeta", "origem": "atual", "malha": "mozeta", "material": "la_preta", "cor": "#26252B", "medidas_mm": {}},
-        {"nome": "friso_da_mozeta", "origem": "pintura", "material": "linho", "cor": "#A69D88", "medidas_mm": {"largura": 20}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco)", "material": "la_crua", "cor": "#7C776D", "medidas_mm": {}},
-        {"nome": "escapulario", "origem": "atual", "malha": "escapulario_frente + escapulario_costas", "material": "la_preta", "cor": "#26252B", "medidas_mm": {}},
-        {"nome": "contorno", "origem": "pintura", "material": "linho", "cor": "#A69D88", "medidas_mm": {"largura": 20}},
-        {"nome": "ombreiras_de_lombada", "origem": "rigida_nova", "material": "couro", "cor": "#5A3A28", "medidas_mm": {"comprimento": 150, "largura_em_volta": 170, "espessura": 5, "nervos": 3, "nervo_altura": 9, "nervo_largura": 14}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "correias_e_colchete", "origem": "atual", "malha": "ombreira_correias", "material": "couro", "cor": "#5A3A28", "medidas_mm": {"largura": 22}},
-        {"nome": "nove_vertebras", "origem": "atual", "malha": "escapulario_coluna (9 de 14)", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {"quantidade": 9, "z_primeira": 1200, "z_ultima": 850}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "bloco preto limpo nos ombros com duas capas de couro e uma linha curta de ossos nas costas", "triangulos_max": 17500
+        {"nome": "ombreiras", "forma": "chapa martelada de beirada reta, 2 cintas por cima, 2 pratos de vela na quina de fora", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"espessura": 5, "cinta": 22, "pratos": [48, 42]}, "osso": "calota e telhas"},
+        {"nome": "rebites", "forma": "nas cintas, nas telhas e no trilho", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 10}, "osso": "o da placa"},
+        {"nome": "velas_dos_ombros", "forma": "2 velas apagadas; a cera escorre pela calota e e cortada em cada telha", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"diametros": [32, 28], "alturas": [50, 32], "x": [235, 275], "escorrido": [16, 28]}, "osso": "calota e telhas"},
+        {"nome": "pavios", "forma": "pavio queimado", "material": "pavio", "cor": "#1F1E24", "onde": "malha", "medidas_mm": {"diametro": 4, "altura": 9}, "osso": "o da vela"},
+        {"nome": "arreio", "forma": "correias", "material": "couro_marrom", "cor": "#5A3B27", "onde": "malha", "medidas_mm": {"largura": 30}, "osso": "arreio"},
+        {"nome": "castical_do_peito", "forma": "triangulo vazado", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"largura": 90, "altura": 84, "barra": 12, "centro_z": 1320}, "osso": "peca_do_peito"},
+        {"nome": "vertebra_mestra_e_trilho", "forma": "vertebra de ferro e uma placa por vertebra", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {}, "osso": "vertebra_mestra e coluna"},
+        {"nome": "coluna", "forma": "14 vertebras e sacro", "material": "osso", "cor": "#CBBE9C", "onde": "malha", "medidas_mm": {}, "osso": "coluna"},
+        {"nome": "cera_menor", "forma": "3 tocos de 14 no castical, vela derretida na vertebra-mestra e um fio no trilho, cortado em cada placa", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"vela": [30, 18], "escorrido": [10, 16]}, "osso": "o da placa"}
+      ]
     },
     {
-      "id": "peito_t3", "nome": "Escapulário do Escrivão", "encaixe": "peito", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "a", "base": "atual, sem mudanca de aparencia (so a divisao da saia em z 1,000 e da tunica na cava)",
+      "id": "bracos_t2", "nome": "Braçadeiras de Ferro", "encaixe": "bracos", "nivel": 2,
       "partes": [
-        {"nome": "mozeta", "origem": "atual", "malha": "mozeta", "material": "la_capelo", "cor": "#7A7367", "medidas_mm": {}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco) + faixa franzida", "material": "tunica", "cor": "#3B3B43", "medidas_mm": {}},
-        {"nome": "escapulario", "origem": "atual", "malha": "escapulario_frente + escapulario_costas", "material": "escapulario", "cor": "#18171C", "medidas_mm": {"largura_frente": 270, "largura_costas": 225}},
-        {"nome": "bordado_41_tracos", "origem": "pintura", "material": "bordado", "cor": "#8F8771", "medidas_mm": {}},
-        {"nome": "coluna_e_sacro", "origem": "atual", "malha": "escapulario_coluna", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {"quantidade": 14, "sacro": 90}},
-        {"nome": "franja", "origem": "atual", "malha": "escapulario_franja", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {"quantidade": 5}},
-        {"nome": "ombreiras_omoplata", "origem": "atual", "malha": "ombreira_esquerda + ombreira_direita", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {}},
-        {"nome": "molduras_e_rebites", "origem": "atual", "malha": "ombreira_esquerda + ombreira_direita", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {}},
-        {"nome": "correias", "origem": "atual", "malha": "ombreira_correias", "material": "couro", "cor": "#4A352A", "medidas_mm": {"largura": 22}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_ombro_*", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "ombreiras de osso, faixa preta com friso e a coluna inteira nas costas", "triangulos_max": 21000
+        {"nome": "couro", "forma": "cano com janela", "material": "couro_marrom", "cor": "#5A3B27", "onde": "malha", "medidas_mm": {}, "osso": "ForeArm"},
+        {"nome": "cintas", "forma": "3 cintas marteladas", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"largura": 26}, "osso": "ForeArm"},
+        {"nome": "rebites", "forma": "3 por cinta", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 8}, "osso": "ForeArm"},
+        {"nome": "cera", "forma": "um escorrido no lado de fora", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"largura": 14, "comprimento": 60}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "peito_t4", "nome": "Escapulário do Abade", "encaixe": "peito", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "panos, coluna e franja t3; ombreiras e fecho novos na mesma carta das ombreiras t3",
+      "id": "pernas_t2", "nome": "Bacia de Ferro", "encaixe": "pernas", "nivel": 2,
       "partes": [
-        {"nome": "mozeta", "origem": "atual", "malha": "mozeta", "material": "vinho", "cor": "#5A1E2A", "medidas_mm": {}},
-        {"nome": "galao_da_mozeta", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 36}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco)", "material": "vinho_fundo", "cor": "#3A151E", "medidas_mm": {}},
-        {"nome": "escapulario", "origem": "atual", "malha": "escapulario_frente + escapulario_costas", "material": "preto_vinho", "cor": "#1C1519", "medidas_mm": {}},
-        {"nome": "videira_de_iluminura", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"haste": 22, "folha": 42, "contorno": 24, "pares_de_folhas": 5}},
-        {"nome": "ombreiras_em_cupula", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"comprimento": 145, "largura_em_volta": 170, "gomos": 5, "altura_sobre_a_mozeta": 34, "espessura": 5}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "janelas_de_cristal", "origem": "rigida_nova", "material": "cristal", "cor": "#DCE7E1", "medidas_mm": {"largura": 66, "altura": 46, "bojo": 9}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "reliquias_dentro", "origem": "rigida_nova", "material": "osso_limpo", "cor": "#DACDA8", "medidas_mm": {"largura": 46, "altura": 20}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "duas_telhas_por_ombro", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"altura": 48, "visivel": 34}, "osso": ["sec_ombro_E1", "sec_ombro_E2", "sec_ombro_D1", "sec_ombro_D2"]},
-        {"nome": "medalhao_quadrilobo", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"diametro": 86, "cristal": 46, "espessura": 12}, "osso": "mixamorig:Spine2"},
-        {"nome": "cedula_do_nome", "origem": "rigida_nova", "material": "pergaminho", "cor": "#CBBE9C", "medidas_mm": {"largura": 34, "altura": 8}, "osso": "mixamorig:Spine2"},
-        {"nome": "coluna_e_sacro", "origem": "atual", "malha": "escapulario_coluna", "material": "osso_limpo", "cor": "#DACDA8", "medidas_mm": {"quantidade": 14}},
-        {"nome": "engaste_da_coluna", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"duas_linhas": 20, "distancia_do_eixo": 62}},
-        {"nome": "franja_com_capas_de_ouro", "origem": "atual", "malha": "escapulario_franja", "material": "osso_limpo", "cor": "#DACDA8", "medidas_mm": {"quantidade": 5}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_ombro_*", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "duas cupulas de ouro nos ombros, medalhao no peito e trepadeira dourada na faixa preta", "triangulos_max": 23500
+        {"nome": "asas", "forma": "iliaco", "material": "osso", "cor": "#CBBE9C", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Hips"},
+        {"nome": "aro_e_cintas", "forma": "aro na borda de cima e 2 cintas em pe", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"aro": 22, "cinta": 30}, "osso": "mixamorig:Hips"},
+        {"nome": "rebites", "forma": "no aro e nas cintas", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 10}, "osso": "mixamorig:Hips"},
+        {"nome": "toco_derretido", "forma": "vela baixa na borda, atras, com escorrido", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"diametro": 28, "altura": 18, "escorrido": 18}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "peito_t5", "nome": "Escapulário da Vigília", "encaixe": "peito", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "panos e coluna t3; ombreiras viram lanternas; correias t3 repintadas; sai a franja",
+      "id": "pes_t2", "nome": "Botas de Ferro", "encaixe": "pes", "nivel": 2,
       "partes": [
-        {"nome": "mozeta", "origem": "atual", "malha": "mozeta", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {}},
-        {"nome": "arcada_da_mozeta", "origem": "pintura", "material": "tinta_azul", "cor": "#131A29", "medidas_mm": {"traco": 20, "altura": 60}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco)", "material": "azul_noite", "cor": "#25324B", "medidas_mm": {}},
-        {"nome": "escapulario", "origem": "atual", "malha": "escapulario_frente + escapulario_costas", "material": "tinta_azul", "cor": "#131A29", "medidas_mm": {}},
-        {"nome": "arco_com_chama", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"traco": 24, "arco_largura": 170, "arco_altura": 330, "chama_largura": 60, "chama_altura": 150}},
-        {"nome": "base_da_ombreira", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"comprimento": 140, "largura_em_volta": 160, "espessura": 5}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "lanternas_dos_ombros", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"diametro": 76, "altura": 90, "colunas": 6, "coluna": 12, "eixo_x": 260, "topo_z_max_na_pose_de_costura": 1480}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "chamas_dos_ombros", "origem": "rigida_nova", "material": "luz_nucleo", "cor": "#C9E6FF", "medidas_mm": {"diametro": 40, "altura": 60}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "duas_telhas_por_ombro", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"altura": 48, "visivel": 34}, "osso": ["sec_ombro_E1", "sec_ombro_E2", "sec_ombro_D1", "sec_ombro_D2"]},
-        {"nome": "correias_e_colchete", "origem": "atual", "malha": "ombreira_correias", "material": "azul_noite", "cor": "#25324B", "medidas_mm": {"largura": 22}},
-        {"nome": "coluna_e_sacro", "origem": "atual", "malha": "escapulario_coluna", "material": "osso_frio", "cor": "#B9C0BF", "medidas_mm": {"quantidade": 14}},
-        {"nome": "medula_acesa", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 26, "contorno_do_sacro": 20}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_ombro_*", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": "chama dentro das duas lanternas, arco com chama na frente, medula acesa entre as vertebras",
-      "leitura_150px": "uma luz azul em cada ombro, dentro de gaiola de prata, e uma linha azul descendo as costas", "triangulos_max": 24000
+        {"nome": "solado", "forma": "couro grosso", "material": "couro_marrom", "cor": "#5A3B27", "onde": "malha", "medidas_mm": {}, "osso": "solado"},
+        {"nome": "biqueira", "forma": "chapa martelada com uma cinta", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"cinta": 18}, "osso": "biqueira"},
+        {"nome": "rebites", "forma": "na cinta", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 8}, "osso": "biqueira"}
+      ]
     },
     {
-      "id": "peito_t6", "nome": "Costelas do Silêncio", "encaixe": "peito", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "b", "base": "panos e coluna t3; omoplatas t3 com outro contorno; costelas novas; saem correias e franja",
+      "id": "arma_t2", "nome": "Tenebrário de Finados", "encaixe": "arma", "nivel": 2, "cranio": false,
       "partes": [
-        {"nome": "mozeta", "origem": "atual", "malha": "mozeta", "material": "negro_medio", "cor": "#29242F", "medidas_mm": {}},
-        {"nome": "friso_da_mozeta", "origem": "pintura", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 30}},
-        {"nome": "tunica", "origem": "atual", "malha": "habito_tronco (tronco)", "material": "negro", "cor": "#16131B", "medidas_mm": {}},
-        {"nome": "escapulario", "origem": "atual", "malha": "escapulario_frente + escapulario_costas", "material": "negro", "cor": "#16131B", "medidas_mm": {}},
-        {"nome": "friso_do_escapulario", "origem": "pintura", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 20}},
-        {"nome": "sinal_do_liber", "origem": "pintura", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"traco": 22, "circulo_diametro": 170, "fio_ate_a_barra": 300}},
-        {"nome": "costelas_abertas", "origem": "rigida_nova", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"pares": 3, "secao_largura": 28, "secao_espessura": 16, "alcance_x": 340, "z_de": 1240, "z_ate": 1500, "folga_da_mozeta": 40, "ponta_raio": 10}, "osso": "mixamorig:Spine2"},
-        {"nome": "canal_das_costelas", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 12, "profundidade": 3}, "osso": "mixamorig:Spine2"},
-        {"nome": "espinha_de_apoio", "origem": "rigida_nova", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {"hastes": 2, "distancia_do_eixo": 78, "largura": 22, "z_de": 1230, "z_ate": 1380}, "osso": "mixamorig:Spine2"},
-        {"nome": "omoplatas_negras", "origem": "atual", "malha": "ombreira_esquerda + ombreira_direita (borda de baixo lisa)", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {}},
-        {"nome": "canal_da_crista", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 14, "comprimento": 118}, "osso": ["mixamorig:LeftShoulder", "mixamorig:RightShoulder"]},
-        {"nome": "coluna_e_sacro", "origem": "atual", "malha": "escapulario_coluna", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"quantidade": 14}},
-        {"nome": "medula_violeta", "origem": "pintura", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 30, "contorno_do_sacro": 22}}
-      ],
-      "osso": ["mixamorig:Spine2", "mixamorig:Spine1", "mixamorig:LeftShoulder", "mixamorig:RightShoulder", "sec_ombro_*", "sec_capa_*", "sec_escap_T*", "sec_barra_*"], "brilho": "canal violeta nas costelas, na crista das omoplatas, na medula e no sinal da frente",
-      "leitura_150px": "tres pares de costelas abertas atras dos ombros, com fio violeta, e coluna acesa", "triangulos_max": 25000
+        {"nome": "haste", "forma": "haste torta da familia", "material": "madeira", "cor": "#40382F", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "pega", "forma": "couro enrolado", "material": "couro_marrom", "cor": "#5A3B27", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "ferragem", "forma": "ponteira, virola, gancho e 2 cintas na haste", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"cintas_z": [1440, 1560]}, "osso": "mixamorig:RightHand"},
+        {"nome": "rebites", "forma": "nas cintas e na armacao", "material": "rebite", "cor": "#8A8E93", "onde": "malha", "medidas_mm": {"diametro": 9}, "osso": "mixamorig:RightHand"},
+        {"nome": "armacao", "forma": "triangulo vazio com 5 pratos", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {"barra": 14, "base_z": 1835, "meia_largura": 165, "vertice_z": 1975, "prato": 46}, "osso": "mixamorig:RightHand"},
+        {"nome": "velas", "forma": "5 velas apagadas; escorridos na armacao", "material": "cera", "cor": "#D8CDAE", "onde": "malha", "medidas_mm": {"diametro": 30, "x": [-140, -72, 0, 72, 140], "base_z": [1885, 1930, 1975, 1930, 1885], "topo_z": [1915, 2010, 2140, 2060, 1965], "escorrido": [12, 50]}, "osso": "mixamorig:RightHand"},
+        {"nome": "pavios", "forma": "pavio queimado em cada vela, dentro do topo", "material": "pavio", "cor": "#1F1E24", "onde": "malha", "medidas_mm": {"diametro": 5, "altura": 9}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje", "material": "ferro", "cor": "#4C5056", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
+      ]
     },
 
     {
-      "id": "bracos_t1", "nome": "Tiras de Coveiro", "encaixe": "bracos", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "b", "base": "manga justa esquerda, manga_direita e faixa_braco t3; saem manga pendente e bracadeira",
+      "id": "cabeca_t3", "nome": "Máscara de Aço", "encaixe": "cabeca", "nivel": 3,
       "partes": [
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "burel", "cor": "#5F564A", "medidas_mm": {}},
-        {"nome": "tiras_do_antebraco_esquerdo", "origem": "rigida_nova", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"quantidade": 4, "largura": 28, "espessura": 5}, "osso": "mixamorig:LeftForeArm"},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"largura": 40}}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm"], "brilho": null,
-      "leitura_150px": "bracos finos, sem cortina, com o esquerdo listrado de claro", "triangulos_max": 4600
+        {"nome": "meia_mascara_e_aro", "forma": "mandibula com 10 dentes sulcados; aro de aresta viva", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Head"},
+        {"nome": "penas_da_nuca", "forma": "3 penas por lado, nascem do fecho da nuca e deitam no capuz para fora e para baixo", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"comprimentos": [90, 75, 60], "largura": 24, "altura_max": 10}, "osso": "mixamorig:Head"},
+        {"nome": "frisos", "forma": "fio na borda do aro, da mascara e do fecho", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"largura": 6}, "osso": "mixamorig:Head"},
+        {"nome": "sulcos", "forma": "raque, barbas e vao dos dentes", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "bracos_t2", "nome": "Mangas de Copista", "encaixe": "bracos", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "b", "base": "todas as malhas t3; sai a grade de ferro da bracadeira",
+      "id": "peito_t3", "nome": "Ombreiras de Aço", "encaixe": "peito", "nivel": 3,
       "partes": [
-        {"nome": "manga_pendente", "origem": "atual", "malha": "manga_esquerda", "material": "la_crua", "cor": "#7C776D", "medidas_mm": {}},
-        {"nome": "barra_da_manga", "origem": "pintura", "material": "la_preta", "cor": "#26252B", "medidas_mm": {"largura": 30}},
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "la_preta", "cor": "#26252B", "medidas_mm": {}},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "linho", "cor": "#A69D88", "medidas_mm": {"largura": 40}},
-        {"nome": "punho_de_couro", "origem": "atual", "malha": "bracadeira (couro e cordao)", "material": "couro", "cor": "#5A3A28", "medidas_mm": {"comprimento": 100, "janela_largura": 24, "janela_comprimento": 84}}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E*"], "brilho": null,
-      "leitura_150px": "manga larga clara com barra preta de um lado, punho de couro do outro", "triangulos_max": 7000
+        {"nome": "ombreiras", "forma": "chapa lisa de aresta viva; a beirada de cada placa e uma fila de penas em bico", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"penas_por_placa": [5, 5, 4], "largura": 34, "alem_da_chapa": 22, "espessura": 4}, "osso": "calota e telhas"},
+        {"nome": "frisos", "forma": "fio na borda de cima de cada placa, no bico do peito e no das costas", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"largura": 7}, "osso": "o da placa"},
+        {"nome": "sulcos", "forma": "raque, barbas e fenda manchada de tinta", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "o da placa"},
+        {"nome": "arreio", "forma": "correias", "material": "couro_escuro", "cor": "#3A281D", "onde": "malha", "medidas_mm": {}, "osso": "arreio"},
+        {"nome": "bico_do_peito", "forma": "bico para baixo, com fenda e furo vazados", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"largura": 64, "altura": 104, "furo": 12, "centro_z": 1325}, "osso": "peca_do_peito"},
+        {"nome": "bico_das_costas", "forma": "vertebra-mestra em bico de pena largo, para baixo", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"largura": 96, "altura": 84}, "osso": "vertebra_mestra"},
+        {"nome": "coluna", "forma": "14 vertebras e sacro", "material": "osso_polido", "cor": "#E0D6BC", "onde": "malha", "medidas_mm": {}, "osso": "coluna"},
+        {"nome": "trilho_de_penas", "forma": "no lugar da placa, um par de penas curtas por vertebra, caidas 35 graus; contorno no sacro", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"comprimento": 48, "largura": 18, "ponta_a_ponta": 84}, "osso": "coluna"}
+      ]
     },
     {
-      "id": "bracos_t3", "nome": "Mangas do Escrivão", "encaixe": "bracos", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "a", "base": "atual (so a raiz da manga pendente sobe 50 mm, escondida sob a mozeta)",
+      "id": "bracos_t3", "nome": "Braçadeiras de Aço", "encaixe": "bracos", "nivel": 3,
       "partes": [
-        {"nome": "manga_pendente", "origem": "atual", "malha": "manga_esquerda", "material": "tunica", "cor": "#3B3B43", "medidas_mm": {}},
-        {"nome": "faixa_da_boca", "origem": "pintura", "material": "faixa", "cor": "#7F786A", "medidas_mm": {"largura": 34}},
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "tunica", "cor": "#3B3B43", "medidas_mm": {}},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "linho", "cor": "#66635E", "medidas_mm": {"largura": 40}},
-        {"nome": "bracadeira_couro", "origem": "atual", "malha": "bracadeira", "material": "couro", "cor": "#4A352A", "medidas_mm": {"comprimento": 100}},
-        {"nome": "bracadeira_grade", "origem": "atual", "malha": "bracadeira", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"tiras": 3}}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E*"], "brilho": null,
-      "leitura_150px": "cortina escura com friso de um lado, couro e ferro do outro", "triangulos_max": 7500
+        {"nome": "penas", "forma": "3 penas compridas que apontam para o cotovelo", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"largura": 34}, "osso": "ForeArm"},
+        {"nome": "aneis", "forma": "um em cada boca", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"largura": 8}, "osso": "ForeArm"},
+        {"nome": "sulcos", "forma": "raque e barbas", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "bracos_t4", "nome": "Mangas do Abade", "encaixe": "bracos", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "mangas e faixa t3; bracadeira nova na mesma carta do antebraco",
+      "id": "pernas_t3", "nome": "Bacia de Aço", "encaixe": "pernas", "nivel": 3,
       "partes": [
-        {"nome": "manga_pendente", "origem": "atual", "malha": "manga_esquerda", "material": "vinho", "cor": "#5A1E2A", "medidas_mm": {}},
-        {"nome": "galao_da_boca", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 52, "vivo_escuro": 6}},
-        {"nome": "avesso_da_manga", "origem": "pintura", "material": "preto_vinho", "cor": "#1C1519", "medidas_mm": {}},
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "vinho_fundo", "cor": "#3A151E", "medidas_mm": {}},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "pergaminho", "cor": "#CBBE9C", "medidas_mm": {"largura": 40}},
-        {"nome": "relicario_de_braco", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"comprimento": 118, "espessura": 4, "aneis": 2, "anel_largura": 16, "altura_max": 11}, "osso": "mixamorig:RightForeArm"},
-        {"nome": "janela_de_cristal", "origem": "rigida_nova", "material": "cristal", "cor": "#DCE7E1", "medidas_mm": {"largura": 30, "comprimento": 84, "bojo": 5}, "osso": "mixamorig:RightForeArm"}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E*"], "brilho": null,
-      "leitura_150px": "boca da manga com larga barra de ouro e antebraco direito dourado", "triangulos_max": 8400
+        {"nome": "asas", "forma": "chapa em forma de iliaco; borda de tras em 3 pontas de pena", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"ponta": 30, "largura": 32}, "osso": "mixamorig:Hips"},
+        {"nome": "friso", "forma": "fio na borda de cima", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"largura": 7}, "osso": "mixamorig:Hips"},
+        {"nome": "sulcos", "forma": "raque e barbas", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "bracos_t5", "nome": "Mangas da Vigília", "encaixe": "bracos", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "mangas e faixa t3; bracadeira nova na mesma carta do antebraco",
+      "id": "pes_t3", "nome": "Botas de Aço", "encaixe": "pes", "nivel": 3,
       "partes": [
-        {"nome": "manga_pendente", "origem": "atual", "malha": "manga_esquerda", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {}},
-        {"nome": "barra_acesa", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 22, "distancia_da_beirada": 18}},
-        {"nome": "avesso_da_manga", "origem": "pintura", "material": "azul_noite", "cor": "#25324B", "medidas_mm": {}},
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "azul_noite", "cor": "#25324B", "medidas_mm": {}},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {"largura": 40}},
-        {"nome": "arcada_de_prata", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"comprimento": 118, "espessura": 4, "arcos": 5, "coluna": 12, "altura_max": 11}, "osso": "mixamorig:RightForeArm"},
-        {"nome": "luz_sob_a_arcada", "origem": "rigida_nova", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"faixa": 60, "deixa_a_janela_livre": 24}, "osso": "mixamorig:RightForeArm"}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E*"], "brilho": "aro azul na boca da manga e luz entre os arcos da bracadeira",
-      "leitura_150px": "argola de luz azul balancando no braco esquerdo e punho de prata aceso no direito", "triangulos_max": 8800
+        {"nome": "biqueira", "forma": "3 laminas em telha, fenda no meio", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {}, "osso": "biqueira"},
+        {"nome": "friso", "forma": "fio na borda", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"largura": 6}, "osso": "biqueira"},
+        {"nome": "solado", "forma": "couro liso", "material": "couro_escuro", "cor": "#3A281D", "onde": "malha", "medidas_mm": {}, "osso": "solado"}
+      ]
     },
     {
-      "id": "bracos_t6", "nome": "Mangas do Silêncio", "encaixe": "bracos", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "b", "base": "mangas e faixa t3; mao de osso nova no antebraco direito",
+      "id": "arma_t3", "nome": "Duas Penas", "encaixe": "arma", "nivel": 3, "cranio": true,
       "partes": [
-        {"nome": "manga_pendente", "origem": "atual", "malha": "manga_esquerda", "material": "negro_medio", "cor": "#29242F", "medidas_mm": {}},
-        {"nome": "friso_da_boca", "origem": "pintura", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 30}},
-        {"nome": "avesso_aceso", "origem": "pintura", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"degrade_da_boca_para_dentro": 160}},
-        {"nome": "mangas_justas", "origem": "atual", "malha": "habito_tronco (manga esquerda) + manga_direita", "material": "negro", "cor": "#16131B", "medidas_mm": {}},
-        {"nome": "faixa_do_braco_direito", "origem": "atual", "malha": "faixa_braco", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 40}},
-        {"nome": "mao_que_segura", "origem": "rigida_nova", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"comprimento": 125, "dedos": 5, "dedo_largura": 14, "altura_max": 13}, "osso": "mixamorig:RightForeArm"},
-        {"nome": "luz_entre_os_dedos", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 12, "deixa_a_janela_livre": 24}, "osso": "mixamorig:RightForeArm"}
-      ],
-      "osso": ["mixamorig:LeftArm", "mixamorig:LeftForeArm", "mixamorig:RightArm", "mixamorig:RightForeArm", "sec_manga_E*"], "brilho": "avesso da manga em degrade violeta; fio violeta entre os dedos da mao de osso",
-      "leitura_150px": "a boca da manga vira um buraco violeta; mao preta agarrada ao antebraco direito", "triangulos_max": 9200
+        {"nome": "haste", "forma": "haste torta da familia, com os 41 talhos", "material": "madeira", "cor": "#2A2624", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "pega_e_tira", "forma": "couro na pega e tira que ata a boca do cranio", "material": "couro_escuro", "cor": "#3A281D", "onde": "malha", "medidas_mm": {"tira": 21}, "osso": "mixamorig:RightHand"},
+        {"nome": "duas_penas", "forma": "V; a de fora inteira, a do lado do corpo cortada na diagonal; 3 cortes nas barbas de cada uma", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"linha_x_z_espelhada": [[20, 1832], [62, 1872], [104, 1915], [122, 1960], [134, 2050], [126, 2145]], "barba_de_fora": 38, "barba_de_dentro": 14, "topo_z": [2145, 2060], "gira_para_tras_graus": 20, "espessura": 6, "corte": 12}, "osso": "mixamorig:RightHand"},
+        {"nome": "ferragem", "forma": "virola, gancho e ponteira em bico de pena", "material": "aco", "cor": "#D0D6DD", "onde": "malha", "medidas_mm": {"ponteira": [44, 130]}, "osso": "mixamorig:RightHand"},
+        {"nome": "latao", "forma": "raque das duas penas e 2 aneis na virola", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {"raque_diametro": 14, "anel": 8}, "osso": "mixamorig:RightHand"},
+        {"nome": "sulcos", "forma": "barbas e fenda", "material": "sulco", "cor": "#3E4550", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade, boca atada", "material": "osso_polido", "cor": "#E0D6BC", "onde": "malha", "medidas_mm": {"origem": [0, -10, 1964]}, "osso": "mixamorig:RightHand"},
+        {"nome": "orbitas", "forma": "2 lentes", "material": "luz_dele", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje", "material": "latao", "cor": "#C8A050", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
+      ]
     },
 
     {
-      "id": "pernas_t1", "nome": "Hábito de Coveiro", "encaixe": "pernas", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "c", "base": "simular_pano.sim_saia",
-      "gerador": {"SAIA": {"N_PREGAS": 8, "AMP": 0.018, "Z_FRENTE": 0.17, "Z_COSTAS": 0.16, "RX": 0.285, "RY": 0.265, "cortes": [[0.29, 0.28], [0.71, 0.28]]}, "novo_parametro": {"Z_TRAVA": 0.56, "sentido": "acima desta altura usa o perfil da t3; abaixo o pano cai quase a prumo"}},
+      "id": "cabeca_t4", "nome": "Máscara Gravada", "encaixe": "cabeca", "nivel": 4,
       "partes": [
-        {"nome": "saia_curta", "origem": "pano_novo", "material": "burel", "cor": "#5F564A", "medidas_mm": {"largura_da_barra": 570, "barra_z": 170, "fendas_laterais": 2, "fenda_comprimento": 280}},
-        {"nome": "tres_remendos", "origem": "pintura", "material": "remendo", "cor": "#3B3732", "medidas_mm": {"quantidade": 3, "largura": 130, "altura": 160, "ponto": 14}},
-        {"nome": "barra_puida", "origem": "pintura", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"largura": 24}},
-        {"nome": "corda_de_tres_nos", "origem": "atual", "malha": "cinto_corda", "material": "corda", "cor": "#7C705A", "medidas_mm": {"diametro": 26}}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "saia curta e reta, com os pes a mostra e remendos grandes", "triangulos_max": 9000
+        {"nome": "meia_mascara_e_aro", "forma": "chapa lisa", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Head"},
+        {"nome": "arabesco", "forma": "trepadeira na mascara e em volta do aro", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 5, "folha": 11}, "osso": "mixamorig:Head"},
+        {"nome": "frisos", "forma": "nas bordas", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"largura": 8}, "osso": "mixamorig:Head"},
+        {"nome": "crista_e_broche", "forma": "sobre a costura do capuz, da testa a nuca, 7 brotos redondos; acaba num broche de quatro lobos", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"largura": 34, "altura": 16, "acaba_z": 1600, "broche": 62}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "pernas_t2", "nome": "Hábito de Copista", "encaixe": "pernas", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "a", "base": "habito_saia + cinto_corda (t3)",
+      "id": "peito_t4", "nome": "Ombreiras Gravadas", "encaixe": "peito", "nivel": 4,
       "partes": [
-        {"nome": "saia", "origem": "atual", "malha": "habito_saia", "material": "la_crua", "cor": "#7C776D", "medidas_mm": {}},
-        {"nome": "barra_lisa", "origem": "pintura", "material": "la_preta", "cor": "#26252B", "medidas_mm": {"largura": 70}},
-        {"nome": "corda", "origem": "atual", "malha": "cinto_corda", "material": "la_preta", "cor": "#26252B", "medidas_mm": {"diametro": 26}}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "saia longa clara com uma barra preta: o contrario do t3", "triangulos_max": 10200
+        {"nome": "ombreiras", "forma": "calota de 5 gomos, telhas lisas", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {"mais_alta": 12, "espessura": 5}, "osso": "calota e telhas"},
+        {"nome": "arabesco", "forma": "trepadeira que enche gomos, telhas e placas do trilho", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 7, "folha": 14, "cobre_por_cento": [40, 50]}, "osso": "o da placa"},
+        {"nome": "frisos", "forma": "beiradas das placas e do trilho, nervuras dos gomos, aro das janelas", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"friso": 12, "trilho": 9, "nervura": 8, "aro": 10}, "osso": "o da placa"},
+        {"nome": "medalhoes", "forma": "aro de quatro lobos no peito e outro na vertebra-mestra", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"peito": 96, "costas": 88, "espessura": 14, "peito_centro_z": 1325}, "osso": "peca_do_peito; vertebra_mestra"},
+        {"nome": "fundo_das_janelas", "forma": "quatro lobos: ombros, peito e costas", "material": "fundo_janela", "cor": "#17181C", "onde": "malha", "medidas_mm": {"ombro": 64, "peito": 70, "costas": 66, "fundo": 9}, "osso": "o da janela"},
+        {"nome": "ossos", "forma": "um osso da mao em cada janela; 14 vertebras e sacro na coluna", "material": "osso_limpo", "cor": "#DACDA8", "onde": "malha", "medidas_mm": {"osso_da_mao": 46}, "osso": "o da janela; coluna"},
+        {"nome": "arreio_e_trilho", "forma": "elos chatos no arreio; uma placa por vertebra", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {}, "osso": "arreio; coluna"}
+      ]
     },
     {
-      "id": "pernas_t3", "nome": "Hábito do Escrivão", "encaixe": "pernas", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "a", "base": "atual, cortado em z 1,000 sob a corda",
+      "id": "bracos_t4", "nome": "Braçadeiras Gravadas", "encaixe": "bracos", "nivel": 4,
       "partes": [
-        {"nome": "saia", "origem": "atual", "malha": "habito_saia", "material": "tunica", "cor": "#3B3B43", "medidas_mm": {"largura_da_barra": 738}},
-        {"nome": "faixa_da_barra", "origem": "pintura", "material": "faixa", "cor": "#7F786A", "medidas_mm": {"largura": 46}},
-        {"nome": "corda", "origem": "atual", "malha": "cinto_corda", "material": "corda", "cor": "#66635E", "medidas_mm": {"diametro": 26}}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "sino escuro com 14 pregas e faixa clara na barra", "triangulos_max": 10200
+        {"nome": "cano", "forma": "cano com janela", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {}, "osso": "ForeArm"},
+        {"nome": "arabesco", "forma": "entre os aneis", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 6, "folha": 12}, "osso": "ForeArm"},
+        {"nome": "ouro", "forma": "2 aneis e moldura de lobos na janela", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"anel": 14, "moldura": 8}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "pernas_t4", "nome": "Hábito do Abade", "encaixe": "pernas", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "habito_saia + anel do cinto_corda (t3); pontas da corda viram borlas",
+      "id": "pernas_t4", "nome": "Bacia Gravada", "encaixe": "pernas", "nivel": 4,
       "partes": [
-        {"nome": "saia", "origem": "atual", "malha": "habito_saia", "material": "vinho_fundo", "cor": "#3A151E", "medidas_mm": {}},
-        {"nome": "barra_de_iluminura", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 120, "haste": 22, "folha": 42, "filete": 20}},
-        {"nome": "ampolas_da_barra", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"quantidade": 14, "largura": 34, "altura": 52, "centro_z": 180, "uma_por_crista": true}, "osso": "pesos do ponto da saia"},
-        {"nome": "vidro_das_ampolas", "origem": "rigida_nova", "material": "cristal", "cor": "#DCE7E1", "medidas_mm": {"diametro": 20}, "osso": "pesos do ponto da saia"},
-        {"nome": "cordao", "origem": "atual", "malha": "cinto_corda", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"diametro": 26}},
-        {"nome": "duas_borlas", "origem": "rigida_nova", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"diametro": 30, "altura": 70}, "osso": "pesos das pontas da corda"}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": null,
-      "leitura_150px": "saia vinho com barra larga de ouro e pontos que piscam em cada prega", "triangulos_max": 12000
+        {"nome": "asas", "forma": "chapa em forma de iliaco", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Hips"},
+        {"nome": "arabesco", "forma": "em volta da janela", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 7, "folha": 14}, "osso": "mixamorig:Hips"},
+        {"nome": "ouro", "forma": "friso da borda e aro da janela", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"friso": 12, "aro": 8}, "osso": "mixamorig:Hips"},
+        {"nome": "fundo_da_janela", "forma": "quatro lobos", "material": "fundo_janela", "cor": "#17181C", "onde": "malha", "medidas_mm": {"diametro": 48}, "osso": "mixamorig:Hips"},
+        {"nome": "osso", "forma": "um osso da mao", "material": "osso_limpo", "cor": "#DACDA8", "onde": "malha", "medidas_mm": {"comprimento": 34}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "pernas_t5", "nome": "Hábito da Vigília", "encaixe": "pernas", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "habito_saia + cinto_corda (t3)",
+      "id": "pes_t4", "nome": "Botas Gravadas", "encaixe": "pes", "nivel": 4,
       "partes": [
-        {"nome": "saia", "origem": "atual", "malha": "habito_saia", "material": "azul_noite", "cor": "#25324B", "medidas_mm": {}},
-        {"nome": "chamas_nas_pregas", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"quantidade": 14, "largura_na_base": 42, "largura_minima": 20, "altura_alternada": [300, 420], "quatro_dos_lados": 480, "uma_por_crista": true}},
-        {"nome": "barra", "origem": "pintura", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {"largura": 62}},
-        {"nome": "arcada_da_barra", "origem": "pintura", "material": "tinta_azul", "cor": "#131A29", "medidas_mm": {"traco": 20, "altura": 62, "arcos": 14, "um_por_prega": true}},
-        {"nome": "corda", "origem": "atual", "malha": "cinto_corda", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"diametro": 26}}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": "uma chama azul pintada em cada prega, saindo do seu arco",
-      "leitura_150px": "fogo azul que sobe da barra pelas pregas, saindo de uma fila de arcos", "triangulos_max": 10200
+        {"nome": "biqueira_e_solado", "forma": "lisos", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {}, "osso": "biqueira e solado"},
+        {"nome": "arabesco", "forma": "em cima da biqueira", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 5, "folha": 11}, "osso": "biqueira"},
+        {"nome": "friso", "forma": "na borda", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"largura": 10}, "osso": "biqueira"}
+      ]
     },
     {
-      "id": "pernas_t6", "nome": "Hábito do Silêncio", "encaixe": "pernas", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "c", "base": "simular_pano.sim_saia (folha de fora) + habito_saia t3 aparada abaixo de z 0,62 (folha de dentro)",
-      "gerador": {"SAIA": {"N_PREGAS": 14, "AMP": 0.040, "Z_FRENTE": 0.045, "Z_COSTAS": 0.025, "RX": 0.41, "RY": 0.281, "fendas_abertas_graus": [-105, -45, 45, 105, 140, -140], "fenda_topo_z": 0.52, "fenda_largura_na_barra": 0.075}, "novo_parametro": {"Z_TRAVA": 0.56, "trava_do_painel": "nos setores do J6 o raio e a prega (AMP 0.034) continuam os da t3; so os lados abrem", "sentido": "acima desta altura usa o perfil da t3; abaixo o pano abre ate o raio novo"}},
+      "id": "arma_t4", "nome": "Báculo do Abade", "encaixe": "arma", "nivel": 4, "cranio": true,
       "partes": [
-        {"nome": "folha_de_fora", "origem": "pano_novo", "material": "negro", "cor": "#16131B", "medidas_mm": {"largura_da_barra": 820, "fendas": 6, "fenda_altura": 475, "fenda_largura_na_barra": 75}},
-        {"nome": "friso_da_barra_e_das_fendas", "origem": "pintura", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 30}},
-        {"nome": "folha_de_dentro", "origem": "atual", "malha": "habito_saia (z abaixo de 0,62)", "material": "roxo_fundo", "cor": "#2C1A48", "medidas_mm": {"recuo": 30}},
-        {"nome": "brilho_das_fendas", "origem": "pintura", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"degrade_da_barra_para_cima": 400}},
-        {"nome": "corda", "origem": "atual", "malha": "cinto_corda", "material": "friso", "cor": "#574D68", "medidas_mm": {"diametro": 26}}
-      ],
-      "osso": ["mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "sec_barra_*"], "brilho": "seis fendas com luz violeta que sobe da barra",
-      "leitura_150px": "barra mais larga do jogo dele, preta, com seis fendas violeta", "triangulos_max": 13000
+        {"nome": "haste", "forma": "haste torta da familia, com os 41 talhos", "material": "madeira", "cor": "#2E211C", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "ferragem", "forma": "pega, ponteira, virola e no da haste", "material": "aco_escurecido", "cor": "#343942", "onde": "malha", "medidas_mm": {"no": [78, 70], "no_z": 1560}, "osso": "mixamorig:RightHand"},
+        {"nome": "arabesco", "forma": "no no, na virola e na ponteira", "material": "ouro", "cor": "#D2A24C", "onde": "textura", "medidas_mm": {"haste": 5, "folha": 11}, "osso": "mixamorig:RightHand"},
+        {"nome": "bracos_em_t", "forma": "2 bracos que acabam em voluta vazia com um broto", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"linha_x_z_espelhada": [[0, 1850], [40, 1872], [76, 1886], [112, 1884], [140, 1870], [148, 1848], [138, 1823], [112, 1812], [88, 1822], [82, 1842]], "secao": [30, 24], "voluta": 16, "ponta": 14, "olho": 45}, "osso": "mixamorig:RightHand"},
+        {"nome": "ouro_menor", "forma": "gancho, coxim, aro da testa, tira do queixo e aros do no", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {"coxim_z": [1865, 1915], "aro": 22, "tira": 22}, "osso": "mixamorig:RightHand"},
+        {"nome": "janelas_do_no", "forma": "4 janelas de quatro lobos em volta", "material": "fundo_janela", "cor": "#17181C", "onde": "malha", "medidas_mm": {"diametro": 36}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio_e_ossos", "forma": "cranio do abade, boca atada; um osso em cada janela do no", "material": "osso_limpo", "cor": "#DACDA8", "onde": "malha", "medidas_mm": {"origem": [0, -10, 2035]}, "osso": "mixamorig:RightHand"},
+        {"nome": "orbitas", "forma": "2 lentes", "material": "luz_dele", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje", "material": "ouro", "cor": "#D2A24C", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"},
+        {"nome": "tira_do_nome", "forma": "pergaminho atado na asa do sino", "material": "pergaminho", "cor": "#CBBE9C", "onde": "malha", "medidas_mm": {"largura": 20, "comprimento": 110}, "osso": "sec_campainha_1"}
+      ]
     },
 
     {
-      "id": "pes_t1", "nome": "Trapos de Coveiro", "encaixe": "pes", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "b", "base": "pes_panos t3 com 3 das 6 tiras por pe",
+      "id": "cabeca_t5", "nome": "Máscara Encantada", "encaixe": "cabeca", "nivel": 5,
       "partes": [
-        {"nome": "bota_de_pano", "origem": "atual", "malha": "pes_panos (bota)", "material": "burel", "cor": "#5F564A", "medidas_mm": {}},
-        {"nome": "tres_tiras_por_pe", "origem": "atual", "malha": "pes_panos (tiras)", "material": "estopa", "cor": "#8A7F6C", "medidas_mm": {"largura": 26}},
-        {"nome": "barbante_do_tornozelo", "origem": "rigida_nova", "material": "corda", "cor": "#7C705A", "medidas_mm": {"diametro": 9, "voltas": 2}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": null,
-      "leitura_150px": "pe escuro com tres listras claras", "triangulos_max": 3400
+        {"nome": "meia_mascara_e_aro", "forma": "chapa clara", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Head"},
+        {"nome": "faixa", "forma": "em toda a volta do aro", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"altura": 26}, "osso": "mixamorig:Head"},
+        {"nome": "runas", "forma": "fila cheia na faixa", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"traco": 6, "altura": 18}, "osso": "mixamorig:Head"},
+        {"nome": "cristais", "forma": "3 velas de cristal por lado, nascem do aro para tras, para fora e um pouco para cima", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"alturas": [70, 60, 45], "diametros": [26, 23, 20], "graus_a_partir_da_nuca": [22, 50, 78], "sobe_graus": 35}, "osso": "mixamorig:Head"},
+        {"nome": "chamas", "forma": "dentro de cada cristal", "material": "chama", "cor": "#D9FFF4", "onde": "malha", "medidas_mm": {"largura": 9}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "pes_t2", "nome": "Alparcas de Copista", "encaixe": "pes", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "b", "base": "bota de pano t3 sem as tiras",
+      "id": "peito_t5", "nome": "Ombreiras Encantadas", "encaixe": "peito", "nivel": 5,
       "partes": [
-        {"nome": "bota_de_pano", "origem": "atual", "malha": "pes_panos (bota)", "material": "la_preta", "cor": "#26252B", "medidas_mm": {}},
-        {"nome": "aba_da_sola", "origem": "rigida_nova", "material": "couro", "cor": "#5A3A28", "medidas_mm": {"aba": 9, "altura": 13}},
-        {"nome": "duas_correias", "origem": "rigida_nova", "material": "couro", "cor": "#5A3A28", "medidas_mm": {"largura": 26, "espessura": 4}},
-        {"nome": "fivela", "origem": "rigida_nova", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"largura": 24, "altura": 20}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": null,
-      "leitura_150px": "pe preto com duas tiras de couro", "triangulos_max": 4300
+        {"nome": "ombreiras", "forma": "chapa clara com moldura ogival na calota", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"espessura": 5}, "osso": "calota e telhas"},
+        {"nome": "campos", "forma": "ogiva na calota, faixa em cada telha, trilho da coluna", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"ogiva": [84, 90], "faixa": 24, "trilho": 70}, "osso": "o da placa; coluna"},
+        {"nome": "runas", "forma": "sinal na ogiva, fila cheia em cada telha, uma letra de cada lado de cada vertebra", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"sinal": 60, "traco": 7, "altura": 18}, "osso": "o da placa"},
+        {"nome": "cristais", "forma": "3 velas na quina de fora, para fora e para cima", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"alturas": [42, 64, 38], "diametros": [22, 28, 18], "x": [235, 280], "sobe_graus": 45}, "osso": "calota"},
+        {"nome": "lanternas", "forma": "moldura ogival no peito e na vertebra-mestra", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"peito": [86, 106], "costas": [92, 84], "espessura": 18, "peito_centro_z": 1325}, "osso": "peca_do_peito; vertebra_mestra"},
+        {"nome": "cristais_das_lanternas", "forma": "vela de cristal em cada moldura", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"peito": [48, 76], "costas": [40, 64]}, "osso": "peca_do_peito; vertebra_mestra"},
+        {"nome": "chamas", "forma": "dentro de cada cristal", "material": "chama", "cor": "#D9FFF4", "onde": "malha", "medidas_mm": {"largura": 10}, "osso": "o do cristal"},
+        {"nome": "arreio", "forma": "elos chatos; borda do trilho", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"borda": 7}, "osso": "arreio; coluna"},
+        {"nome": "coluna", "forma": "14 vertebras e sacro", "material": "osso_prateado", "cor": "#C9D2D4", "onde": "malha", "medidas_mm": {}, "osso": "coluna"},
+        {"nome": "medula", "forma": "luz no eixo, um trecho por vertebra, a vista entre elas", "material": "runa", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"largura": 16}, "osso": "coluna"}
+      ]
     },
     {
-      "id": "pes_t3", "nome": "Panos do Escrivão", "encaixe": "pes", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "a", "base": "atual, sem mudanca",
+      "id": "bracos_t5", "nome": "Braçadeiras Encantadas", "encaixe": "bracos", "nivel": 5,
       "partes": [
-        {"nome": "bota_e_tiras", "origem": "atual", "malha": "pes_panos", "material": "linho", "cor": "#66635E", "medidas_mm": {"tiras_por_pe": 6, "largura": 26}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": null,
-      "leitura_150px": "pe cinza enfaixado", "triangulos_max": 4100
+        {"nome": "arcada", "forma": "cano com 5 arcos ogivais e a janela", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"coluna": 12}, "osso": "ForeArm"},
+        {"nome": "campo", "forma": "atras dos arcos", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"altura": 70}, "osso": "ForeArm"},
+        {"nome": "runas", "forma": "uma por arco", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"traco": 7, "altura": 24}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "pes_t4", "nome": "Sapatos do Abade", "encaixe": "pes", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "bota de pano t3 sem as tiras",
+      "id": "pernas_t5", "nome": "Bacia Encantada", "encaixe": "pernas", "nivel": 5,
       "partes": [
-        {"nome": "bota_de_pano", "origem": "atual", "malha": "pes_panos (bota)", "material": "vinho", "cor": "#5A1E2A", "medidas_mm": {}},
-        {"nome": "biqueira", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"comprimento": 72, "espessura": 3}},
-        {"nome": "risca_do_peito_do_pe", "origem": "pintura", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 22}},
-        {"nome": "argola_do_tornozelo", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"altura": 24, "espessura": 4}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": null,
-      "leitura_150px": "ponta de ouro que aparece sob a barra a cada passo", "triangulos_max": 4700
+        {"nome": "asas", "forma": "chapa em forma de iliaco", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:Hips"},
+        {"nome": "faixa", "forma": "segue o arco de cima", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"altura": 30}, "osso": "mixamorig:Hips"},
+        {"nome": "runas", "forma": "fila cheia na faixa", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"altura": 20, "traco": 7}, "osso": "mixamorig:Hips"},
+        {"nome": "cristal", "forma": "vela de cristal na borda de tras, para fora", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"altura": 40, "diametro": 20}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "pes_t5", "nome": "Passos da Vigília", "encaixe": "pes", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "bota de pano t3 sem as tiras",
+      "id": "pes_t5", "nome": "Botas Encantadas", "encaixe": "pes", "nivel": 5,
       "partes": [
-        {"nome": "bota_de_pano", "origem": "atual", "malha": "pes_panos (bota)", "material": "mortalha_azul", "cor": "#71859D", "medidas_mm": {}},
-        {"nome": "aba_da_sola", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"aba": 9, "altura": 8}},
-        {"nome": "sola_acesa", "origem": "rigida_nova", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"altura": 13}},
-        {"nome": "argola_do_tornozelo", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"altura": 24, "espessura": 4}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": "contorno azul em volta da sola",
-      "leitura_150px": "pe com a sola acesa em azul", "triangulos_max": 4600
+        {"nome": "biqueira_e_solado", "forma": "biqueira ogival", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {}, "osso": "biqueira e solado"},
+        {"nome": "fio_de_luz", "forma": "em volta do solado", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"altura": 6}, "osso": "solado"}
+      ]
     },
     {
-      "id": "pes_t6", "nome": "Passos do Silêncio", "encaixe": "pes", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "b", "base": "bota de pano t3 sem as tiras",
+      "id": "arma_t5", "nome": "Lanterna dos Mortos", "encaixe": "arma", "nivel": 5, "cranio": true,
       "partes": [
-        {"nome": "bota_de_pano", "origem": "atual", "malha": "pes_panos (bota)", "material": "negro_medio", "cor": "#29242F", "medidas_mm": {}},
-        {"nome": "tres_ossos_do_peito_do_pe", "origem": "rigida_nova", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"quantidade": 3, "largura": 18, "comprimento": 110, "altura": 9}},
-        {"nome": "canais_entre_os_ossos", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"quantidade": 2, "largura": 12}},
-        {"nome": "argola_do_tornozelo", "origem": "rigida_nova", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {"altura": 24, "espessura": 4}}
-      ],
-      "osso": ["mixamorig:LeftFoot", "mixamorig:LeftToeBase", "mixamorig:LeftLeg", "mixamorig:RightFoot", "mixamorig:RightToeBase", "mixamorig:RightLeg"], "brilho": "dois canais violeta no peito do pe",
-      "leitura_150px": "pe preto com duas riscas violeta", "triangulos_max": 4900
+        {"nome": "haste", "forma": "haste torta da familia, com os 41 talhos", "material": "madeira", "cor": "#2B3038", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "talhos_acesos", "forma": "luz no fundo dos 41 talhos", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "mixamorig:RightHand"},
+        {"nome": "torre", "forma": "base, capas das colunas, telhado boleado, pega, virola, gancho e ponteira", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {"base_diametro": 250, "base_z": [1800, 1830], "telhado_diametro": 262, "telhado_z": [2050, 2150]}, "osso": "mixamorig:RightHand"},
+        {"nome": "faixa_do_telhado", "forma": "em volta", "material": "esmalte", "cor": "#12363A", "onde": "malha", "medidas_mm": {"altura": 34}, "osso": "mixamorig:RightHand"},
+        {"nome": "runas_do_telhado", "forma": "fila cheia na faixa", "material": "runa", "cor": "#3DFFC4", "onde": "textura", "medidas_mm": {"altura": 24, "traco": 8}, "osso": "mixamorig:RightHand"},
+        {"nome": "colunas_e_cranio", "forma": "5 femures (falta o da frente) e o cranio do abade, boca atada", "material": "osso_prateado", "cor": "#C9D2D4", "onde": "malha", "medidas_mm": {"diametro": 16, "cabeca": 26, "do_eixo": 108, "graus_0_na_frente": [60, 120, 180, 240, 300], "origem_do_cranio": [0, -34, 1955]}, "osso": "mixamorig:RightHand"},
+        {"nome": "cristais", "forma": "3 velas de cristal atras do cranio", "material": "cristal", "cor": "#3DFFC4", "onde": "malha", "medidas_mm": {"alturas": [150, 190, 130], "diametro": 32, "x": [-44, 0, 44], "y": 72, "base_z": 1830}, "osso": "mixamorig:RightHand"},
+        {"nome": "orbitas_e_chamas", "forma": "2 lentes e a chama dos cristais", "material": "chama", "cor": "#D9FFF4", "onde": "malha", "medidas_mm": {"lente": 21, "chama": 12}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje", "material": "prata", "cor": "#DDE5EA", "onde": "malha", "medidas_mm": {}, "osso": "sec_campainha_1"}
+      ]
     },
 
     {
-      "id": "arma_t1", "nome": "Pá de Coveiro", "encaixe": "arma", "nivel": 1, "conjunto": "coveiro",
-      "tipo_malha": "b", "base": "haste torta e campainha t3; saem espinha, cranio, linho, ponteira e couro da pega",
+      "id": "cabeca_t6", "nome": "Máscara do Abismo", "encaixe": "cabeca", "nivel": 6,
       "partes": [
-        {"nome": "haste", "origem": "atual", "malha": "cajado_haste (so a haste)", "material": "madeira", "cor": "#584A3C", "medidas_mm": {"diametro_da_pega": 37, "fim_z": 1840}},
-        {"nome": "lamina_de_madeira", "origem": "rigida_nova", "material": "madeira", "cor": "#584A3C", "medidas_mm": {"largura": 200, "altura": 300, "espessura": 18, "cavado": 8, "base_z": 1800, "topo_z": 2100, "rachadura_aberta": [14, 130]}},
-        {"nome": "gancho_do_sino", "origem": "rigida_nova", "material": "ferro_ferrugem", "cor": "#5C4A40", "medidas_mm": {"forma": "cravo torto", "alcance": 74, "diametro": 12, "suspensao_xyz": [0, -72, 1790]}},
-        {"nome": "sapata_de_ferro", "origem": "rigida_nova", "material": "ferro_ferrugem", "cor": "#5C4A40", "medidas_mm": {"altura": 62, "espessura": 6, "canto_de_fora_quebrado": [60, 45]}},
-        {"nome": "corda_de_amarrar", "origem": "rigida_nova", "material": "corda", "cor": "#7C705A", "medidas_mm": {"diametro": 9, "voltas": 5}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "ferro_ferrugem", "cor": "#5C4A40", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": null,
-      "leitura_150px": "pa de cova com a lamina para cima e um canto quebrado", "triangulos_max": 3200
+        {"nome": "meia_mascara_e_aro", "forma": "mandibula negra com vao entre os dentes; aro partido na testa", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"vao": 8}, "osso": "mixamorig:Head"},
+        {"nome": "costelas", "forma": "vertebra no fecho da nuca e 3 pares que abracam o capuz por tras e abrem em garra dos lados", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"secao": [22, 14], "ponta": 8, "folga_do_capuz": 22}, "caminho_m_espelhado": {"cima": [[0.022, 0.15, 1.66], [0.105, 0.11, 1.75], [0.165, 0.03, 1.78]], "meio": [[0.022, 0.15, 1.66], [0.14, 0.08, 1.69], [0.2, 0.01, 1.71]], "baixo": [[0.022, 0.15, 1.66], [0.14, 0.08, 1.62], [0.195, 0.0, 1.63]]}, "osso": "mixamorig:Head"},
+        {"nome": "luz", "forma": "face de dentro das costelas, um fio por fora de cada uma e o vao dos dentes", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"dentro": 10, "fora": 5}, "osso": "mixamorig:Head"},
+        {"nome": "rachaduras", "forma": "4 troncos em volta do aro", "material": "luz", "cor": "#9A4DFF", "onde": "textura", "medidas_mm": {"tronco": [3, 6], "ramo": 2}, "osso": "mixamorig:Head"},
+        {"nome": "quinas", "forma": "fio gasto das bordas", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "mixamorig:Head"}
+      ]
     },
     {
-      "id": "arma_t2", "nome": "Tenebrário de Finados", "encaixe": "arma", "nivel": 2, "conjunto": "copista",
-      "tipo_malha": "b", "base": "haste torta, pega, ponteira, virola, gancho e campainha t3; saem espinha, cranio e linho",
+      "id": "peito_t6", "nome": "Ombreiras do Abismo", "encaixe": "peito", "nivel": 6,
       "partes": [
-        {"nome": "haste", "origem": "atual", "malha": "cajado_haste (so a haste)", "material": "madeira", "cor": "#40382F", "medidas_mm": {"diametro_da_pega": 37, "fim_z": 1830}},
-        {"nome": "armacao_em_triangulo", "origem": "rigida_nova", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"barra": 14, "base_z": 1835, "meia_largura": 165, "vertice_z": 1975, "vazia_no_meio": true}},
-        {"nome": "cinco_pratos", "origem": "rigida_nova", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"diametro": 46}},
-        {"nome": "cinco_velas_apagadas", "origem": "rigida_nova", "material": "cera", "cor": "#CFC4A4", "medidas_mm": {"diametro": 30, "x": [-140, -72, 0, 72, 140], "base_z": [1885, 1930, 1975, 1930, 1885], "topo_z": [1915, 2010, 2140, 2060, 1965]}},
-        {"nome": "pavios", "origem": "rigida_nova", "material": "forro", "cor": "#1F1E24", "medidas_mm": {"diametro": 5, "altura": 10}},
-        {"nome": "escorridos", "origem": "rigida_nova", "material": "cera", "cor": "#CFC4A4", "medidas_mm": {"largura": 12, "comprimento": 50, "menos_na_do_meio": true}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": null,
-      "leitura_150px": "escada de cinco velas claras e apagadas sobre um triangulo de ferro vazio", "triangulos_max": 4200
+        {"nome": "ombreiras", "forma": "placas de beirada em gancho largo", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"espessura": 6}, "osso": "calota e telhas"},
+        {"nome": "espinhos", "forma": "baixos, deitados para fora; os das telhas tambem para baixo", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"calota": [55, 45, 35], "telha_1": [40, 40], "telha_2": [30, 30], "base": 24, "x_min": 220}, "osso": "o da placa"},
+        {"nome": "rachaduras", "forma": "2 ou 3 troncos por placa, que continuam na de baixo", "material": "luz", "cor": "#9A4DFF", "onde": "textura", "medidas_mm": {"tronco": [3, 6], "ramo": 2}, "osso": "o da placa"},
+        {"nome": "quinas", "forma": "fio gasto das placas e dos espinhos", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "o da peca"},
+        {"nome": "esterno", "forma": "partido ao meio, fenda aberta de verdade", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"largura": 90, "z": [1220, 1380], "espessura": 16, "fenda": [30, 100]}, "osso": "peca_do_peito"},
+        {"nome": "nucleo", "forma": "luz no fundo da fenda, que pulsa", "material": "nucleo", "cor": "#E0C4FF", "onde": "malha", "medidas_mm": {"largura": 30, "altura": 100}, "osso": "peca_do_peito"},
+        {"nome": "costelas_do_peito", "forma": "3 pares que saem do esterno e se erguem do pano, pontas para a frente", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"secao": [20, 12], "x_max": [95, 115, 110], "z": [1345, 1295, 1245], "altura_na_ponta": [15, 35, 45]}, "osso": "peca_do_peito"},
+        {"nome": "arreio", "forma": "tendao de osso no lugar das correias", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {}, "osso": "arreio"},
+        {"nome": "vertebra_mestra", "forma": "vertebra rachada, com um espinho", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"espinho": 34}, "osso": "vertebra_mestra"},
+        {"nome": "coluna_com_costelas", "forma": "14 vertebras e sacro; no lugar do trilho, um par de costelas por vertebra, pontas para fora e para baixo", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"ponta_a_ponta_de_cima_a_baixo": [130, 84], "abaixo_do_cinto_max": 100, "secao": [14, 9], "ergue_do_painel": [8, 22], "espinho": 26}, "osso": "coluna"},
+        {"nome": "luz_dos_ossos", "forma": "eixo da coluna, um trecho por vertebra; face de dentro das costelas do peito; fenda da vertebra-mestra", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"eixo": 24, "peito": 9}, "osso": "o da peca"}
+      ]
     },
     {
-      "id": "arma_t3", "nome": "Cajado do Escrivão", "encaixe": "arma", "nivel": 3, "conjunto": "escrivao",
-      "tipo_malha": "b", "base": "Baculo da Espinha: malha base nova da familia, ver cajado.md secao 3. Da malha antiga ficam o cranio e a campainha",
+      "id": "bracos_t6", "nome": "Braçadeiras do Abismo", "encaixe": "bracos", "nivel": 6,
       "partes": [
-        {"nome": "haste", "origem": "rigida_nova", "material": "madeira", "cor": "#40382F", "medidas_mm": {"diametro_da_pega": 37, "desvio_maximo_do_eixo": 30, "nos_z": [330, 760, 1400], "talhos": 41, "aneis_cavados": 4, "reta_de_z": 1600, "reta_ate_z": 1795}},
-        {"nome": "pega_de_couro", "origem": "rigida_nova", "material": "couro", "cor": "#4A352A", "medidas_mm": {"diametro": 37, "z_de": 1066, "z_ate": 1246}},
-        {"nome": "tira_de_linho", "origem": "rigida_nova", "material": "linho", "cor": "#66635E", "medidas_mm": {"largura": 26, "voltas": 5, "z_de": 1500, "z_ate": 1580, "pontas_ate_z": [1370, 1415]}},
-        {"nome": "ponteira_sapata_da_pa", "origem": "rigida_nova", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"largura": 62, "fundura": 40, "aletas_ate_z": 120}},
-        {"nome": "virola_e_gancho", "origem": "rigida_nova", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"diametro": 52, "z_de": 1795, "z_ate": 1835, "gancho_secao": 12, "suspensao_xyz": [0, -72, 1790]}},
-        {"nome": "raizes_do_cranio", "origem": "rigida_nova", "material": "madeira", "cor": "#40382F", "medidas_mm": {"pescoco_diametro": [34, 26], "raizes": 2, "raiz_diametro": [14, 9]}},
-        {"nome": "espinha_em_curva", "origem": "rigida_nova", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {"vertebras": 11, "comprimento": 584, "plano_x_por_u": 0.82, "plano_y_por_u": -0.57, "linha_u_z": [[-14, 1800], [-52, 1842], [-88, 1895], [-109, 1958], [-101, 2025], [-66, 2080], [-14, 2109], [46, 2108], [100, 2084], [134, 2045], [142, 2012]], "topo_z": 2142}},
-        {"nome": "tutano", "origem": "rigida_nova", "material": "forro", "cor": "#1F1E24", "medidas_mm": {"diametro": 14}},
-        {"nome": "cranio_do_abade", "origem": "atual", "malha": "cajado_haste (cranio)", "material": "osso", "cor": "#CBBE9C", "medidas_mm": {"escala": 0.92, "origem_xyz": [37, -26, 1964], "queixo_para_baixo_graus": 12, "tomba_para_o_corpo_graus": 8, "boca": "fechada"}},
-        {"nome": "tira_do_queixo", "origem": "rigida_nova", "material": "couro", "cor": "#4A352A", "medidas_mm": {"largura": 22, "espessura": 3}},
-        {"nome": "orbitas_e_anel_do_tome", "origem": "rigida_nova", "material": "luz_de_identidade", "cor": "#3DFFC4", "medidas_mm": {"orbita_diametro": 22, "anel_diametro": 15}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "ferro_negro", "cor": "#8A8C90", "medidas_mm": {"diametro": 93}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": "orbitas e anel da ultima vertebra, verde-azulados (luz de identidade)",
-      "leitura_150px": "curva de vertebras com espinhos, o cranio dentro dela e um vazio entre os dois; sino embaixo", "triangulos_max": 7000
+        {"nome": "cano", "forma": "cano com a janela", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {}, "osso": "ForeArm"},
+        {"nome": "mao_e_espinhos", "forma": "mao de osso que agarra o cano, a janela entre dois dedos; 3 espinhos deitados para o cotovelo", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"dedo": 16, "espinho": 26}, "osso": "ForeArm"},
+        {"nome": "luz", "forma": "vao entre os dedos, fora da janela", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"largura": 7}, "osso": "ForeArm"},
+        {"nome": "quinas", "forma": "nos dos dedos", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "ForeArm"}
+      ]
     },
     {
-      "id": "arma_t4", "nome": "Báculo do Abade", "encaixe": "arma", "nivel": 4, "conjunto": "relicario",
-      "tipo_malha": "b", "base": "haste torta, pega, ponteira, virola, gancho, cranio e campainha t3; saem espinha, raizes e linho",
+      "id": "pernas_t6", "nome": "Bacia do Abismo", "encaixe": "pernas", "nivel": 6,
       "partes": [
-        {"nome": "haste", "origem": "atual", "malha": "cajado_haste (so a haste)", "material": "madeira", "cor": "#2E211C", "medidas_mm": {"diametro_da_pega": 37}},
-        {"nome": "cranio_do_abade", "origem": "atual", "malha": "cajado_haste (cranio)", "material": "osso_limpo", "cor": "#DACDA8", "medidas_mm": {"escala": 0.92, "origem_xyz": [0, -10, 2035], "boca": "fechada"}},
-        {"nome": "bracos_em_tau", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"ponta_a_ponta": 320, "linha_x_z_espelhada": [[0, 1850], [40, 1872], [76, 1886], [112, 1884], [140, 1870], [148, 1848], [138, 1823], [112, 1812], [88, 1822], [82, 1842]], "secao_no_meio": [30, 24], "secao_na_voluta": 16, "secao_na_ponta": 14, "olho_vazio": 45}},
-        {"nome": "coxim_do_cranio", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"z_de": 1865, "z_ate": 1915}},
-        {"nome": "galao_do_queixo", "origem": "rigida_nova", "material": "ouro_bordado", "cor": "#B08D45", "medidas_mm": {"largura": 22, "espessura": 3}},
-        {"nome": "aro_da_testa", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"altura": 22, "espessura": 4}},
-        {"nome": "tres_cristais", "origem": "rigida_nova", "material": "cristal", "cor": "#DCE7E1", "medidas_mm": {"diametro": 26}},
-        {"nome": "no_da_haste", "origem": "rigida_nova", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {"diametro": 74, "altura": 60, "z": 1560}},
-        {"nome": "orbitas", "origem": "atual", "malha": "cajado_haste (orbitas)", "material": "luz_de_identidade", "cor": "#3DFFC4", "medidas_mm": {"diametro": 22}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "ouro_velho", "cor": "#C29A4B", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": "so as orbitas verde-azuladas",
-      "leitura_150px": "T de ouro com duas voltas vazias e o cranio em cima", "triangulos_max": 6800
+        {"nome": "asas", "forma": "iliaco com 3 garras na borda de tras, para fora, e uma fenda aberta", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"garra": 40, "base": 24, "fenda": [12, 80]}, "osso": "mixamorig:Hips"},
+        {"nome": "grampos", "forma": "2 ganchos que mordem o cinto e um aro na borda de cima", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"largura": 20}, "osso": "mixamorig:Hips"},
+        {"nome": "luz", "forma": "fundo da fenda", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"largura": 12}, "osso": "mixamorig:Hips"},
+        {"nome": "rachaduras", "forma": "2 troncos que saem da fenda", "material": "luz", "cor": "#9A4DFF", "onde": "textura", "medidas_mm": {"tronco": [3, 6], "ramo": 2}, "osso": "mixamorig:Hips"},
+        {"nome": "quinas", "forma": "fio das garras", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "mixamorig:Hips"}
+      ]
     },
     {
-      "id": "arma_t5", "nome": "Lanterna dos Mortos", "encaixe": "arma", "nivel": 5, "conjunto": "vigilia",
-      "tipo_malha": "b", "base": "haste torta, pega, ponteira, gancho, cranio e campainha t3; saem espinha, raizes e linho; lanterna nova em volta do cranio",
+      "id": "pes_t6", "nome": "Botas do Abismo", "encaixe": "pes", "nivel": 6,
       "partes": [
-        {"nome": "haste", "origem": "atual", "malha": "cajado_haste (so a haste)", "material": "madeira", "cor": "#2B3038", "medidas_mm": {"diametro_da_pega": 37}},
-        {"nome": "canal_da_haste", "origem": "pintura", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 12, "z_de": 1400, "z_ate": 1795}},
-        {"nome": "base_da_torre", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"diametro": 250, "z_de": 1800, "z_ate": 1830}},
-        {"nome": "cinco_femures_de_coluna", "origem": "rigida_nova", "material": "osso_frio", "cor": "#B9C0BF", "medidas_mm": {"diametro": 16, "cabeca": 26, "distancia_do_eixo": 108, "graus_0_e_a_frente": [60, 120, 180, 240, 300], "falta": "a da frente"}},
-        {"nome": "capas_dos_femures", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"altura": 22}},
-        {"nome": "telhado_baixo", "origem": "rigida_nova", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {"diametro": 262, "ponta": "boleada", "base_z": 2050, "topo_z": 2150}},
-        {"nome": "cranio_do_abade", "origem": "atual", "malha": "cajado_haste (cranio)", "material": "osso_frio", "cor": "#B9C0BF", "medidas_mm": {"escala": 0.92, "origem_xyz": [0, -5, 1955], "boca": "fechada"}},
-        {"nome": "chama_atras_do_cranio", "origem": "rigida_nova", "material": "luz", "cor": "#4FA8FF", "medidas_mm": {"largura": 150, "altura": 190, "centro_y": 45}},
-        {"nome": "orbitas", "origem": "atual", "malha": "cajado_haste (orbitas)", "material": "luz_nucleo", "cor": "#C9E6FF", "medidas_mm": {"diametro": 22}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "prata_velha", "cor": "#B4BFCA", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": "chama azul dentro da torre, canal na haste e orbitas quase brancas",
-      "leitura_150px": "torre acesa em azul com o cranio recortado dentro", "triangulos_max": 6600
+        {"nome": "biqueira_e_solado", "forma": "chapa com 3 garras curtas", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"garra": 36}, "osso": "biqueira e solado"},
+        {"nome": "rachaduras", "forma": "2 troncos em cima", "material": "luz", "cor": "#9A4DFF", "onde": "textura", "medidas_mm": {"tronco": [3, 6], "ramo": 2}, "osso": "biqueira"},
+        {"nome": "quinas", "forma": "fio das garras", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 3}, "osso": "biqueira"}
+      ]
     },
     {
-      "id": "arma_t6", "nome": "Voz do Abismo", "encaixe": "arma", "nivel": 6, "conjunto": "silencio",
-      "tipo_malha": "b", "base": "pega, gancho, cranio (mandibula aberta 26 mm) e campainha t3; haste de vertebras e costelas novas",
+      "id": "arma_t6", "nome": "Voz do Abismo", "encaixe": "arma", "nivel": 6, "cranio": true,
       "partes": [
-        {"nome": "haste_de_vertebras", "origem": "rigida_nova", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"vertebras_embaixo": 14, "z_de": 100, "z_ate": 1020, "vertebras_em_cima": 3, "em_cima_z_de": 1300, "em_cima_z_ate": 1590, "corpo_diametro": 44, "processos_ate_do_eixo": 35, "trecho_liso_z": [1600, 1795], "trecho_liso_diametro": 40}},
-        {"nome": "pega", "origem": "atual", "malha": "cajado_haste (pega)", "material": "madeira", "cor": "#1D1922", "medidas_mm": {"diametro": 37}},
-        {"nome": "ponteira_virola_e_gancho", "origem": "atual", "malha": "cajado_haste (ferragens)", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {"suspensao_xyz": [0, -72, 1790]}},
-        {"nome": "cranio_do_abade", "origem": "atual", "malha": "cajado_haste (cranio)", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"escala": 0.92, "origem_xyz": [0, -10, 1990], "boca_aberta": 26}},
-        {"nome": "tira_do_queixo_arrebentada", "origem": "rigida_nova", "material": "friso", "cor": "#574D68", "medidas_mm": {"largura": 22, "pontas": [60, 40], "rigida": true}},
-        {"nome": "seis_costelas_em_garra", "origem": "rigida_nova", "material": "osso_negro", "cor": "#342E3B", "medidas_mm": {"linha_raio_z": [[22, 1805], [88, 1835], [140, 1895], [161, 1970], [156, 2050], [128, 2112], [106, 2145]], "graus_0_e_a_frente": [-55, -110, -160, 160, 110, 55], "topo_z": [2080, 2145, 2120, 2090, 2040, 1980], "partida_na_ponta": 55, "secao_na_raiz": [26, 16], "secao_na_ponta": 12}},
-        {"nome": "canal_das_costelas", "origem": "rigida_nova", "material": "luz", "cor": "#9A4DFF", "medidas_mm": {"largura": 14, "face": "a de dentro"}},
-        {"nome": "orbitas_e_boca", "origem": "atual", "malha": "cajado_haste (orbitas) + fundo da boca", "material": "luz_nucleo", "cor": "#E0C4FF", "medidas_mm": {"diametro": 22}},
-        {"nome": "campainha", "origem": "atual", "malha": "campainha", "material": "ferro_abismo", "cor": "#7A738C", "medidas_mm": {}}
-      ],
-      "osso": ["mixamorig:RightHand", "sec_campainha_1"], "brilho": "fio violeta por dentro das costelas, orbitas e boca acesas",
-      "leitura_150px": "garra de costelas aberta para cima, com fio violeta, e o cranio gritando no meio", "triangulos_max": 7000
+        {"nome": "haste_de_vertebras", "forma": "a haste inteira e uma coluna; os 41 talhos no trecho liso", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"embaixo": 14, "embaixo_z": [100, 1020], "em_cima": 3, "em_cima_z": [1300, 1590], "corpo_diametro": 44, "processos_do_eixo": 35, "lisa_z": [1600, 1795], "lisa_diametro": 40}, "osso": "mixamorig:RightHand"},
+        {"nome": "rachaduras", "forma": "um tronco que sobe a haste ate a virola", "material": "luz", "cor": "#9A4DFF", "onde": "textura", "medidas_mm": {"tronco": [3, 6], "ramo": 2}, "osso": "mixamorig:RightHand"},
+        {"nome": "ferragem", "forma": "pega, ponteira em espinho, virola e gancho", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {}, "osso": "mixamorig:RightHand"},
+        {"nome": "garra", "forma": "6 costelas de alturas diferentes, uma partida", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"linha_raio_z": [[22, 1805], [88, 1835], [140, 1895], [161, 1970], [156, 2050], [128, 2112], [106, 2145]], "graus_0_na_frente": [-55, -110, -160, 160, 110, 55], "topo_z": [2080, 2145, 2120, 2090, 2040, 1980], "partida": 55, "secao": [26, 16], "ponta": 12}, "osso": "mixamorig:RightHand"},
+        {"nome": "luz", "forma": "face de dentro das costelas", "material": "luz", "cor": "#9A4DFF", "onde": "malha", "medidas_mm": {"largura": 14}, "osso": "mixamorig:RightHand"},
+        {"nome": "quinas", "forma": "fio das costelas", "material": "quina", "cor": "#7A6E8C", "onde": "textura", "medidas_mm": {"traco": 4}, "osso": "mixamorig:RightHand"},
+        {"nome": "cranio", "forma": "cranio do abade; forma-chave fala abre a boca; 2 pontas da tira arrebentada, rigidas", "material": "osso_negro", "cor": "#342E3B", "onde": "malha", "medidas_mm": {"origem": [0, -10, 1990], "boca": [6, 26], "pontas_da_tira": [60, 40]}, "osso": "mixamorig:RightHand"},
+        {"nome": "orbitas_e_boca", "forma": "2 lentes e o fundo da boca", "material": "nucleo", "cor": "#E0C4FF", "onde": "malha", "medidas_mm": {"diametro": 21}, "osso": "mixamorig:RightHand"},
+        {"nome": "sino", "forma": "sino de hoje; o badalo e a ponta da costela partida, em corrente curta", "material": "metal_preto", "cor": "#1E1A24", "onde": "malha", "medidas_mm": {"badalo": 60}, "osso": "sec_campainha_1"}
+      ]
     }
   ],
-  "ordem_de_producao": ["fechar o t3 (capuz sem cauda, capa curta, cajado novo), separar nos 6 encaixes e provar que ele inteiro ficou igual", "t1", "t6", "teste de mistura t1 x t3 x t6", "t4", "t5", "t2", "teste final das 36 pecas contra o gabarito"],
-  "orcamento": {
-    "conjunto_com_corpo_max": 100000,
-    "nota": "a soma dos tetos (corpo base 29000 + cabeca 11000 + peito 25000 + bracos 10000 + pernas 13000 + pes 5000 + arma 7000) da 100000, entao qualquer mistura de niveis cabe. O modelo atual tem 82582."
-  }
+  "ordem_de_producao": ["forma-base sem desenho, em todas as animacoes", "6", "1", "4", "5", "2", "3", "fileira de 7, de frente e de costas"]
 }
