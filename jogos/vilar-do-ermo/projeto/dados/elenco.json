@@ -12,31 +12,45 @@
       "lado": 512,
       "niveis_kit": [
         0,
-        1
+        1,
+        2,
+        3
       ]
     },
     "kits": {
       "cabeca": {
-        "1": "res://elenco/venancio-cardo/cabeca_t1.glb"
+        "1": "res://elenco/venancio-cardo/cabeca_t1.glb",
+        "2": "res://elenco/venancio-cardo/cabeca_t2.glb",
+        "3": "res://elenco/venancio-cardo/cabeca_t3.glb"
       },
       "peito": {
         "0": "res://elenco/venancio-cardo/peito_t0.glb",
-        "1": "res://elenco/venancio-cardo/peito_t1.glb"
+        "1": "res://elenco/venancio-cardo/peito_t1.glb",
+        "2": "res://elenco/venancio-cardo/peito_t2.glb",
+        "3": "res://elenco/venancio-cardo/peito_t3.glb"
       },
       "bracos": {
         "0": "res://elenco/venancio-cardo/bracos_t0.glb",
-        "1": "res://elenco/venancio-cardo/bracos_t1.glb"
+        "1": "res://elenco/venancio-cardo/bracos_t1.glb",
+        "2": "res://elenco/venancio-cardo/bracos_t2.glb",
+        "3": "res://elenco/venancio-cardo/bracos_t3.glb"
       },
       "pernas": {
-        "1": "res://elenco/venancio-cardo/pernas_t1.glb"
+        "1": "res://elenco/venancio-cardo/pernas_t1.glb",
+        "2": "res://elenco/venancio-cardo/pernas_t2.glb",
+        "3": "res://elenco/venancio-cardo/pernas_t3.glb"
       },
       "pes": {
         "0": "res://elenco/venancio-cardo/pes_t0.glb",
-        "1": "res://elenco/venancio-cardo/pes_t1.glb"
+        "1": "res://elenco/venancio-cardo/pes_t1.glb",
+        "2": "res://elenco/venancio-cardo/pes_t2.glb",
+        "3": "res://elenco/venancio-cardo/pes_t3.glb"
       },
       "arma": {
         "0": "res://elenco/venancio-cardo/arma_t0.glb",
-        "1": "res://elenco/venancio-cardo/arma_t1.glb"
+        "1": "res://elenco/venancio-cardo/arma_t1.glb",
+        "2": "res://elenco/venancio-cardo/arma_t2.glb",
+        "3": "res://elenco/venancio-cardo/arma_t3.glb"
       }
     }
   },

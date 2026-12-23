@@ -13,16 +13,22 @@
       "fim": "2026-12-23T22:04:55+00:00"
     },
     "programador": {
-      "inicio": "2026-12-23T22:05:36+00:00",
+      "inicio": "2026-12-23T23:03:20+00:00",
       "estado": "em_andamento",
-      "nota": "Mundo aberto: terreno e povoados"
+      "nota": "Conquistar as cidades no mundo aberto"
     },
     "combate": {
       "inicio": "2026-12-23T22:05:36+00:00",
       "estado": "concluido",
       "nota": "Luta com horda, exército e habilidades",
       "fim": "2026-12-23T22:55:22+00:00"
+    },
+    "fases": {
+      "inicio": "2026-12-23T23:03:20+00:00",
+      "fim": "2026-12-23T23:03:20+00:00",
+      "estado": "concluido",
+      "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-23T22:55:22+00:00"
+  "atualizado": "2026-12-23T23:03:20+00:00"
 }
