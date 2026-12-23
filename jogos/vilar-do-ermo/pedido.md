@@ -48,3 +48,4 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 - 2026-12-23: Diretor: conferiu testes e fotos; baixou o dano dos camponeses para quem está começando. Versão no painel, esperando o usuário jogar.
 - 2026-12-23: Usuário pediu RPG de mundo aberto ao estilo de Diablo, do lado do vilão. Diretor refez o conceito e as fatias.
 - 2026-12-23: Game designer: regras do mundo aberto. Diretor aprovou: três povoados em qualquer ordem, exército obrigatório para conquistar, dificuldade sempre crescente. Construção em duas etapas, cada uma publicada para jogar.
+- 2026-12-23: Usuário pediu mundo de verdade, com lugares e animais, e fixou: criatura só no Estúdio de Personagens. Game designer entregou `mundo-vivo.md` (9 paisagens, 17 tipos de lugar, eventos, animais) e `encomendas.md`. Diretor aprovou.

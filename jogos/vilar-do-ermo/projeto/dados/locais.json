@@ -1,0 +1,239 @@
+{
+  "_leia": "Numeros do mundo fora das cidades. Regra em mundo-vivo.md. Metros, segundos, posicao = (x, 0, -avanco), como em mundo.json. _anim_s = tempo da animacao em ritmo 1; dividir pelo ritmo. n = conquistas, F do campo = n; vida e dano daqui crescem com mundo.json, dificuldade. dono = cidade que, tomada, esfria o lugar. fatia = primeira fatia em que entra. espera_modelo = desligado ate o Estudio de Personagens entregar (encomendas.md).",
+  "limites": {
+    "lugar_desenhos": 6, "lugar_triangulos": 6000,
+    "_lugar": "dentro dos 45 desenhos e 45 mil triangulos de cenario, nunca alem deles",
+    "borda_a_borda_minimo_m": 48,
+    "animal_de_luta_ocupa": "uma das 8 vagas de inimigo",
+    "ambiente_grande_no_quadro": 6, "ambiente_miudo_no_quadro": 24, "ambiente_miudo_especies_no_quadro": 2,
+    "ambiente_some_quando_inimigo_acorda": true, "ambiente_some_em_s": 2.0,
+    "gente_em_rotina_no_quadro": 3, "eventos_ao_mesmo_tempo": 1,
+    "ambiente_parado_alem_de_m": 24, "ambiente_nasce_fora_do_quadro": true
+  },
+  "densidade": {"algo_a_cada_s": 15, "maximo_sem_nada_s": 20, "velocidade_da_conta": 3.6},
+  "uso": {
+    "_leia": "O botao Corpo tambem usa o objeto do lugar. Corpo de verdade ao alcance tem preferencia.",
+    "alcance": 2.0, "cancela_ao_andar": true, "xp_do_lugar": 25,
+    "aviso_na_primeira_vez": true, "sair_do_lugar_zera_apos_m": 12, "tentar_de_novo_s": 20
+  },
+  "frio": {"_leia": "lugar com dono tomado: chao frio de mundo.json e a mudanca escrita em cada tipo", "mudanca_s": 4.0},
+  "tipos": {
+    "cemiterio": {
+      "nome": "Cemitério", "fatia": 2, "raio": 8, "atividade": "memoria", "dura_s": 60, "repete_s": 0,
+      "covas": 7, "raio_do_arco": 5.0, "arco_graus": 240, "campainha": {"animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267},
+      "sequencias": [3, 4, 5], "acesa_s": 0.6, "intervalo_s": 0.25, "pisar_a": 0.9, "tempo_por_sequencia_s": 25,
+      "erro": {"inimigos": 2, "vem_de_m": 14}, "erros_maximo": 3, "fecha_s": 240,
+      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "marcado"}},
+      "frio": {"acesa_s": 0.9}
+    },
+    "anta": {
+      "nome": "Anta", "fatia": 2, "raio": 9, "atividade": "pesos", "dura_s": 60, "repete_s": 0,
+      "lajes": 3, "raio_das_lajes": 6.0, "lacaios_por_laje": 1, "minimo_lacaios": 3, "abre_s": 1.5, "fecha_apos_soltar_s": 3.0,
+      "tampa_abre_por_dentro": true, "pegar_s": 1.5,
+      "guarda": {"tipo": "ceifa", "grupo": [3, 4], "vem_de_m": 16, "quando": "ao_abrir", "alvo_preferido": "lacaio_na_laje"},
+      "premio": {"item": 1, "raridade_minima": "lavrado"},
+      "frio": {"minimo_lacaios": 2, "lajes": 2}
+    },
+    "moinho": {
+      "nome": "Moinho", "fatia": 2, "raio": 8, "encosta_no_rio": true, "atividade": "compasso", "dura_s": 25, "repete_s": 300,
+      "comporta_vida": 60, "quem_fere_comporta": "lacaio", "voltas_s": [1.6, 1.4, 1.2], "folga_s": 0.18, "botao": "atacar",
+      "erros_maximo": 3, "erro": {"inimigos": 1, "vem_de_m": 10},
+      "premio": {"gume": {"lacaio_dano_pct": 20, "dura_s": 180}},
+      "frio": {"folga_s": 0.24}
+    },
+    "carvoaria": {
+      "nome": "Carvoaria", "fatia": 2, "raio": 9, "atividade": "ganancia", "dura_s": 40, "repete_s": 300,
+      "fornos": 3, "alcance": 3.0, "calor_por_s": 5.0, "brasa_maxima": 60, "brasa_cai_por_s": 0.5, "dura_total_s": 20,
+      "ondas": [{"aos_s": 5, "inimigos": 2}, {"aos_s": 10, "inimigos": 3}, {"aos_s": 16, "inimigos": 3, "capataz": true}],
+      "vem_de_m": 16, "chuva_calor_vezes": 0.5,
+      "premio": {"brasa": true, "se_esgotar": {"item": 1, "raridade_minima": "marcado", "uma_vez": true}},
+      "frio": {"calor_por_s": 2.5, "ondas_desligadas": true}
+    },
+    "ermida": {
+      "nome": "Ermida", "fatia": 2, "raio": 9, "atividade": "sozinho", "dura_s": 45, "repete_s": 0,
+      "lacaio_entra": false, "calor_por_s": -2.0, "calor_minimo": 1,
+      "velas": 5, "raio_das_velas": 5.0, "alcance": 1.2, "apagar_s": 0.5, "reacende_s": 12,
+      "guarda": {"tipos": ["cepo"], "grupo": [1, 1]},
+      "premio": {"calor_maximo": 5},
+      "frio": {"lacaio_entra": true, "calor_por_s": 0.0}
+    },
+    "pedreira": {
+      "nome": "Pedreira", "fatia": 2, "raio": 11, "atividade": "isca", "dura_s": 45, "repete_s": 0,
+      "veios": 3, "pedras_por_veio": 2, "quem_quebra": "pedra", "pedra_a_cada_s": 4.0, "aviso_s": 1.2, "raio_da_pedra": 1.8,
+      "mira": "onde_o_venancio_esta_no_aviso", "dano": 15, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "comeca_a_m": 9,
+      "guarda": {"grupo": [2, 3], "quando": "primeiro_veio"},
+      "premio": {"item": 1, "raridade_minima": "marcado", "encaixe": "arma"},
+      "frio": {"guarda_desligada": true}
+    },
+    "arraial": {
+      "nome": "Arraial da vigia", "fatia": 2, "raio": 9, "atividade": "furtivo", "dura_s": 50, "repete_s": 0,
+      "vigias": {"parados": [3, 4], "ronda": 1}, "ruido_maximo": 100, "ruido_por_s": {"andar_depressa": 12, "lacaio_dentro": 6}, "ruido_cai_por_s": 5,
+      "devagar_ate_direcional": 0.5, "lacaio_espera_na_borda_se_devagar": true, "visao": {"alcance": 5.0, "graus": 70, "ruido_por_s": 60},
+      "bau_segurar_s": 3.0,
+      "premio": {"item": 1, "raridade_minima": "lavrado"}, "premio_se_acordar": {"item": 1, "raridade_minima": "marcado"},
+      "frio": {"vigias": {"parados": [2, 2], "ronda": 0}}
+    },
+    "cruzeiro": {
+      "nome": "Encruzilhada", "fatia": 3, "raio": 6, "atividade": "escolha", "dura_s": 15, "repete_s": 0,
+      "ofertas": 3, "leva": 1, "opcoes": {"dar_lacaios": {"custo_lacaios": 2, "item": 1, "raridade_minima": "marcado"}, "dar_calor_maximo": {"custo": 5, "pontos": 1}, "dar_item": {"custo_itens": 1, "troca_por_encaixe_escolhido": true}},
+      "frio": {"ofertas": 4}
+    },
+    "fojo": {
+      "nome": "Fojo do lobo", "fatia": 3, "raio": 14, "atividade": "encurralar", "dura_s": 60, "repete_s": 0, "espera_modelo": "lobo",
+      "muros_m": 24, "boca_m": 12, "lobos": [3, 4], "poco_prende_s": 6, "premio": {"besta": "lobo_de_osso"}, "frio": {"lobos": [4, 5]}
+    },
+    "castro": {
+      "nome": "Castro", "fatia": 3, "raio": 16, "atividade": "subir_sob_ataque", "dura_s": 90, "repete_s": 0,
+      "aneis": 3, "queda_de_pedra_a_cada_s": 5, "defensores": [8, 10], "premio": {"item": 1, "raridade_minima": "lavrado", "abre_mapa_m": 120}, "frio": {"queda_de_pedra_a_cada_s": 0}
+    },
+    "pombal": {
+      "nome": "Pombal", "fatia": 3, "raio": 6, "atividade": "impedir_recado", "dura_s": 30, "repete_s": 420, "espera_modelo": "pomba",
+      "recados": 3, "entre_recados_s": 7, "premio": {"adia_retomada_s": 240}, "se_falhar": {"cidade_avisada": true}, "frio": {"premio": {"revela_encontros": true}}
+    },
+    "casa_fechada": {
+      "nome": "Casa fechada", "fatia": 3, "raio": 5, "atividade": "procurar", "dura_s": 45, "repete_s": 0, "interior": [8, 6],
+      "esconderijos": 5, "certos": 1, "procurar_s": 1.5, "pistas": 2, "premio": {"nomes": 2, "item": 1, "raridade_minima": "simples"}, "frio": {"pistas": 3}
+    },
+    "barca": {
+      "nome": "Embarcadouro", "fatia": 3, "raio": 8, "encosta_no_rio": true, "atividade": "travessia", "dura_s": 40, "repete_s": 0,
+      "corda_vida": 80, "ondas": 2, "premio": {"travessia": true, "viagem_rapida_pelo_rio": true}, "frio": {"ondas": 0}
+    },
+    "berrao": {
+      "nome": "Berrão de pedra", "fatia": 3, "raio": 4, "atividade": "enigma_de_direcao", "dura_s": 40, "repete_s": 0,
+      "segue_o_olhar_m": 40, "cavar_s": 3.0, "premio": {"item": 1, "raridade_minima": "marcado"}, "frio": {"rasto_no_chao": true}
+    },
+    "mina": {
+      "nome": "Mina velha", "fatia": 3, "raio": 7, "atividade": "calabouco_luz", "dura_s": 300, "repete_s": 1200, "calabouco": true,
+      "salas": [4, 6], "luz_do_venancio_m": 7, "candeias": 4, "premio": {"item": 2, "raridade_minima": "lavrado", "nivel_mais": 1}, "frio": {"candeias": 6}
+    },
+    "gruta": {
+      "nome": "Gruta", "fatia": 3, "raio": 6, "atividade": "calabouco_agua", "dura_s": 240, "repete_s": 1200, "calabouco": true, "espera_modelo": "urso",
+      "salas": [3, 5], "agua_sobe_a_cada_s": 25, "agua_fica_s": 8, "premio": {"besta": "urso_de_osso"}, "frio": {"agua_fica_s": 5}
+    },
+    "cripta": {
+      "nome": "Cripta", "fatia": 3, "raio": 8, "atividade": "calabouco_ordem", "dura_s": 360, "repete_s": 1200, "calabouco": true,
+      "salas": [5, 7], "nomes_para_ler": 4, "premio": {"item": 1, "raridade_minima": "reliquia"}, "frio": {"nomes_para_ler": 3}
+    }
+  },
+  "calabouco": {
+    "_leia": "Cena propria, montada de salas prontas com semente. Vale o mesmo teto de figuras.",
+    "entrada_s": 2.0, "sala_m": [12, 18], "corredor_largura": 4, "inimigos_por_sala": [4, 8], "forca_mais": 1,
+    "atalho_para_a_saida": true, "exercito_entra": true, "morte_volta": "porta_do_calabouco", "refaz_salas_s": 1200
+  },
+  "lugares_por_regiao": {
+    "vale_do_ermo": {"cemiterio": 1, "anta": 1, "moinho": 1, "carvoaria": 1, "ermida": 1, "pedreira": 1, "arraial": 1},
+    "serra_dos_castanheiros": {"anta": 1, "carvoaria": 2, "pedreira": 1, "fojo": 2, "castro": 1, "casa_fechada": 2, "berrao": 1, "mina": 1, "gruta": 1},
+    "ribeira_das_barcas": {"cemiterio": 1, "moinho": 3, "arraial": 1, "cruzeiro": 2, "casa_fechada": 1, "pombal": 1, "barca": 3, "gruta": 1, "cripta": 1},
+    "terra_do_bispo": {"cemiterio": 1, "ermida": 3, "arraial": 2, "cruzeiro": 2, "castro": 1, "pombal": 3, "berrao": 2, "mina": 1, "cripta": 2, "pedreira": 1}
+  },
+  "biomas": {
+    "centeio": {"nome": "Centeio e pousio", "fatia": 2, "fora_da_estrada_vezes": 0.9, "visao_vezes": 1.0, "arvores_por_1000m2": 1},
+    "castanhal": {"nome": "Castanhal", "fatia": 2, "fora_da_estrada_vezes": 0.9, "visao_vezes": 0.8, "arvores_por_1000m2": 12},
+    "varzea": {"nome": "Várzea", "fatia": 2, "fora_da_estrada_vezes": 0.85, "visao_vezes": 1.0, "arvores_por_1000m2": 3},
+    "charneca": {"nome": "Charneca", "fatia": 2, "fora_da_estrada_vezes": 0.9, "visao_vezes": 1.2, "arvores_por_1000m2": 0.5},
+    "serra_de_pedra": {"nome": "Serra de pedra", "fatia": 2, "fora_da_estrada_vezes": 0.85, "visao_vezes": 1.0, "arvores_por_1000m2": 0.3},
+    "mata": {"nome": "Mata fechada", "fatia": 3, "fora_da_estrada_vezes": 0.8, "visao_vezes": 0.6, "arvores_por_1000m2": 18},
+    "paul": {"nome": "Paul", "fatia": 3, "fora_da_estrada_vezes": 0.65, "visao_vezes": 0.8, "arvores_por_1000m2": 2},
+    "vinha_e_olival": {"nome": "Vinha e olival", "fatia": 4, "fora_da_estrada_vezes": 0.9, "visao_vezes": 1.0, "arvores_por_1000m2": 5},
+    "sobreiral": {"nome": "Sobreiral", "fatia": 4, "fora_da_estrada_vezes": 1.0, "visao_vezes": 1.1, "arvores_por_1000m2": 3}
+  },
+  "visao": {"_leia": "acorda_a_m de mundo.json vezes visao_vezes do bioma, do tempo e da noite; nunca fora desta faixa", "minimo_m": 6, "maximo_m": 12},
+  "dia": {
+    "ciclo_s": 720, "comeca_em": 0.15, "noite_fracao": {"_conta": "0.25 + 0.75 * corrupcao do mundo", "base": 0.25, "por_corrupcao": 0.75},
+    "noite": {"visao_vezes": 0.8, "gente_em_rotina": false, "ronda_leva_tocha_vista_a_m": 25, "luz_minima_no_inimigo": 0.45},
+    "anoitecer_s": 60
+  },
+  "tempo": {
+    "troca_s": [240, 420], "mudanca_s": 20, "nao_muda_em_luta": true,
+    "tipos": {
+      "limpo": {"fatia": 2, "peso": 55, "visao_vezes": 1.0},
+      "nevoeiro": {"fatia": 2, "peso": 25, "visao_vezes": 0.7},
+      "chuva": {"fatia": 2, "peso": 20, "visao_vezes": 0.85, "apaga_tocha": true},
+      "trovoada": {"fatia": 3, "peso": 8, "visao_vezes": 0.85, "raio_a_cada_s": 12, "raio_aviso_s": 1.2, "raio_dano": 20, "raio_m": 2.0, "alvo": "arvore_isolada"},
+      "neve": {"fatia": 3, "peso": 10, "so_biomas": ["serra_de_pedra", "charneca"], "visao_vezes": 0.9, "fora_da_estrada_vezes": 0.85}
+    }
+  },
+  "gente_em_rotina": {
+    "tipos": ["restolha", "cepo"], "ve_a_m": 14, "animacao": "alert", "corre_para": "cidade_livre_mais_perto", "no_maximo_por_ponto": 1, "volta_s": 240,
+    "calar": {"alcance": 1.5, "segurar_perto_s": 1.0, "xp": 5}, "some_ao_entrar_na_cidade": true,
+    "nao_da_corpo_nem_apanha": true,
+    "cidade_avisada": {"dura_s": 120, "defensores_da_reserva_na_entrada": 2, "acumula": false}
+  },
+  "nomes": {"_leia": "mortos da peste que ninguem anotou: ler e parar ao lado", "ler_s": 1.2, "alcance": 1.5, "a_cada": 4, "calor_maximo": 3, "xp": 5},
+  "eventos": {
+    "a_cada_s": [180, 300], "nasce_a_m": [30, 45], "some_a_m": 60, "nao_comeca_se": ["luta", "dobre", "retomada", "atividade"],
+    "tipos": {
+      "enterro": {"fatia": 2, "peso": 30, "pessoas": 4, "velocidade": 0.9, "anda_m": 40, "seguir_a_m": [8, 18], "premio_sem_luta": {"nomes": 1, "lacaio": 1}},
+      "feira_em_viagem": {"fatia": 2, "peso": 30, "pessoas": 5, "velocidade": 0.9, "anda_m": 60, "bau": true, "foge_com_bau_s": 60, "raridade_minima": "marcado"},
+      "tocha_na_serra": {"fatia": 2, "peso": 20, "pessoas": 3, "so_noite": true, "premio_sem_luta": {"mostra_lugar_no_mapa": 1}},
+      "sino_de_nevoeiro": {"fatia": 2, "peso": 20, "pessoas": 0, "toques": 3, "entre_toques_s": 6, "acha_em_s": 45, "premio_sem_luta": {"item": 1, "raridade_minima": "simples"}},
+      "cacada": {"fatia": 3, "peso": 25, "pessoas": 4, "espera_modelo": "cao"},
+      "rebanho": {"fatia": 3, "peso": 25, "pessoas": 1, "espera_modelo": "ovelha"},
+      "queimada": {"fatia": 3, "peso": 15, "frente_m_por_s": 0.8, "dano_por_s": 6},
+      "romaria": {"fatia": 4, "peso": 20, "pessoas": 8}
+    }
+  },
+  "animais": {
+    "regras": {
+      "ambiente": {"foge_do_venancio_a_m": 7, "foge_de_lacaio_a_m": 9, "nao_leva_dano": true},
+      "de_campones_nunca_morre": true,
+      "bravo_ao_cair": {"corpo_dura_s": 18, "some_em": "folha_seca"},
+      "bestas_erguidas_maximo": 2
+    },
+    "luta": {
+      "lobo": {"fatia": 2, "espera_modelo": true, "biomas": ["castanhal", "mata", "charneca", "serra_de_pedra"], "grupo": [3, 4], "vida": 35, "dano": 9, "dano_em_lacaio": 9, "velocidade": 4.6, "acerto_s": 0.4, "rodeia_m": 5.0, "ataca_de_cada_vez": 1, "xp": 7, "calor_do_corpo": 10},
+      "javali": {"fatia": 3, "espera_modelo": true, "biomas": ["castanhal", "mata", "paul", "sobreiral"], "grupo": [1, 2], "vida": 70, "dano": 22, "dano_em_lacaio": 30, "velocidade": 3.0, "acerto_s": 0.7, "investida_m": 9, "investida_velocidade": 8, "tonto_s": 1.5, "xp": 12, "calor_do_corpo": 18},
+      "urso": {"fatia": 3, "espera_modelo": true, "biomas": ["mata", "serra_de_pedra"], "grupo": [1, 1], "vida": 260, "dano": 26, "dano_em_lacaio": 45, "velocidade": 3.2, "acerto_s": 0.75, "acerto_forte_s": 1.1, "raio_forte": 2.5, "xp": 60, "calor_do_corpo": 40},
+      "cao": {"fatia": 2, "espera_modelo": true, "onde": "casais, rebanhos, arraial", "grupo": [1, 2], "vida": 25, "dano": 6, "dano_em_lacaio": 10, "velocidade": 4.4, "acerto_s": 0.37, "ladra_s": 0.8, "ladrar_acorda_m": 14, "ao_zerar": "foge_e_some", "xp": 4, "calor_do_corpo": 0},
+      "vibora": {"fatia": 3, "espera_modelo": true, "biomas": ["serra_de_pedra", "charneca"], "grupo": [1, 1], "vida": 8, "dano": 12, "dano_em_lacaio": 0, "velocidade": 0.0, "acerto_s": 0.5, "aviso_s": 1.0, "xp": 2, "calor_do_corpo": 0}
+    },
+    "ambiente": {
+      "gralha": {"fatia": 2, "espera_modelo": true, "tamanho": "miudo", "bando": [5, 9], "biomas": "todos", "corrompido": "fica"},
+      "perdiz": {"fatia": 3, "espera_modelo": true, "tamanho": "miudo", "bando": [3, 5], "biomas": ["centeio", "charneca"], "corrompido": "some"},
+      "coelho": {"fatia": 3, "espera_modelo": true, "tamanho": "miudo", "bando": [1, 3], "biomas": ["centeio", "charneca", "sobreiral"], "corrompido": "some"},
+      "ra": {"fatia": 3, "espera_modelo": true, "tamanho": "miudo", "bando": [2, 4], "biomas": ["varzea", "paul"], "corrompido": "cala"},
+      "garca": {"fatia": 3, "espera_modelo": true, "tamanho": "grande", "bando": [1, 2], "biomas": ["varzea", "paul"], "corrompido": "some"},
+      "raposa": {"fatia": 3, "espera_modelo": true, "tamanho": "grande", "bando": [1, 1], "biomas": ["castanhal", "vinha_e_olival"], "corrompido": "leva_a_segredo"},
+      "corco": {"fatia": 3, "espera_modelo": true, "tamanho": "grande", "bando": [2, 3], "biomas": ["mata", "castanhal", "sobreiral"], "corrompido": "para_e_olha"}
+    },
+    "de_camponeses": {
+      "ovelha": {"fatia": 2, "espera_modelo": true, "tamanho": "grande", "bando": [4, 6], "onde": "pasto a ate 60 m de cidade", "espanto_empurra_m": 1.0},
+      "galinha": {"fatia": 3, "espera_modelo": true, "tamanho": "miudo", "bando": [3, 6], "onde": "casal, aldeia"},
+      "boi": {"fatia": 3, "espera_modelo": true, "tamanho": "grande", "bando": [1, 2], "onde": "campo de centeio", "corre_em_linha_m": 12, "derruba": true, "dano": 0},
+      "mula": {"fatia": 3, "espera_modelo": true, "tamanho": "grande", "bando": [1, 1], "onde": "carroca", "foge_com_carga_s": 20, "velocidade": 2.6}
+    },
+    "erguidos": {
+      "lobo_de_osso": {"fatia": 3, "espera_modelo": true, "vem_de": ["lobo caido", "fojo"], "contas": 1, "calor": 8, "vida": 40, "dano": 14, "acerto_s": 0.4, "velocidade": 5.0, "papel": "persegue quem foge e quem atira de longe"},
+      "boi_de_osso": {"fatia": 3, "espera_modelo": true, "vem_de": ["ossada na varzea"], "contas": 2, "calor": 20, "vida": 180, "dano": 10, "dano_em_tranqueira": 40, "acerto_s": 0.8, "velocidade": 2.4, "papel": "arromba tranqueira e segura beco"},
+      "javali_de_osso": {"fatia": 4, "espera_modelo": true, "vem_de": ["javali caido"], "contas": 1, "calor": 12, "vida": 80, "dano": 22, "acerto_s": 0.7, "velocidade": 3.2, "papel": "abre fila em beco"},
+      "urso_de_osso": {"fatia": 4, "espera_modelo": true, "vem_de": ["urso caido", "gruta"], "contas": 3, "calor": 30, "vida": 320, "dano": 34, "acerto_s": 0.75, "velocidade": 3.0, "papel": "um corpo que vale tres"}
+    }
+  },
+  "fatia_2": {
+    "regiao": "vale_do_ermo",
+    "manchas_de_bioma": [
+      {"_leia": "a primeira que contem o ponto vale; o resto e centeio", "bioma": "varzea", "x": [0, 380], "avanco": [84, 117]},
+      {"bioma": "serra_de_pedra", "x": [332, 380], "avanco": [117, 240]},
+      {"bioma": "charneca", "x": [150, 332], "avanco": [178, 240]},
+      {"bioma": "castanhal", "x": [225, 380], "avanco": [0, 84]},
+      {"bioma": "charneca", "x": [0, 42], "avanco": [117, 240]}
+    ],
+    "lugares": [
+      {"id": "covas_dos_rocadores", "nome": "Covas dos Roçadores", "tipo": "cemiterio", "x": 208, "avanco": 57, "dono": "vilar_do_ermo"},
+      {"id": "moinho_do_passadico", "nome": "Moinho do Passadiço", "tipo": "moinho", "x": 138, "avanco": 87, "dono": "casal_do_souto"},
+      {"id": "carvoaria_do_cepo", "nome": "Carvoaria do Cepo", "tipo": "carvoaria", "x": 312, "avanco": 26, "dono": "vilar_do_ermo"},
+      {"id": "pedreira_da_ponte", "nome": "Pedreira da Ponte", "tipo": "pedreira", "x": 356, "avanco": 125, "dono": "vilar_do_ermo"},
+      {"id": "anta_da_moura", "nome": "Anta da Moura", "tipo": "anta", "x": 292, "avanco": 212, "dono": "vilar_do_ermo"},
+      {"id": "ermida_da_charneca", "nome": "Ermida da Charneca", "tipo": "ermida", "x": 192, "avanco": 208, "dono": "pedralva"},
+      {"id": "arraial_da_vigia", "nome": "Arraial da Vigia", "tipo": "arraial", "x": 22, "avanco": 150, "dono": "pedralva"}
+    ],
+    "nomes": [[20, 25], [16, 62], [140, 14], [150, 60], [212, 88], [262, 42], [300, 82], [360, 20], [362, 80], [22, 215], [150, 228], [170, 130], [240, 190], [345, 180], [358, 222], [24, 118]],
+    "gente_em_rotina": [[128, 68], [30, 45], [250, 25], [160, 145], [245, 88], [335, 200]],
+    "espera_animal": {
+      "lobo": [[345, 205], [352, 46]],
+      "cao": [[80, 55], [22, 150]],
+      "ovelha": [[25, 85], [165, 190]],
+      "gralha": [[208, 57], [292, 212], [150, 60], [345, 180]]
+    }
+  }
+}
