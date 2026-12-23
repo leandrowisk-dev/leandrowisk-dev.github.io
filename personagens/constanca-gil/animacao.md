@@ -37,8 +37,8 @@ Em "perna fora" da `death` conta o que aparece de fora; por baixo dela, entre a 
 Fraco ou simplificado:
 - `run-loop`: a esquerda acompanha a saia de punho fechado, perto do pano, mas não o prende: o pano não franze na mão.
 - `alert`: o cabo para a poucos milímetros da saia, sem afundar o pano.
-- `death`, furos da saia vistos de trás e do lado direito (o pano tem uma face só, e o avesso some). Quadros 20–26: fechados. Quadros 39–45: ainda
-  abrem fendas escuras pequenas na barra e na lateral, nas duas versões. Somando seis vistas, a pior soma é 27 cm² na cheia (41; antes, 54 no 39) e 20 na leve (45).
+- `death`, furos da saia vistos de trás e do lado direito (onde o material tem uma face só). Quadros 19–28, 36–45 e 52–55:
+  abrem furos escuros pequenos na barra e na lateral, nas duas versões. Os `.glb` saem com material de duas faces, que os fecha; no `.fbx`, ligar duas faces na engine. Somando seis vistas, a pior soma é 27 cm² na cheia (41; antes, 54 no 39) e 20 na leve (45).
 - A saia de baixo cruza a saia presa, na leve, até 21 mm na `death`, 26 no `attack` e 22 no `run-loop`. São duas camadas de pano: não aparece perna.
 - A saia é dobrada só por oito ossos: cai e assenta como pano pesado, sem as dobras miúdas de uma simulação de malha.
 - Não há osso de olho: o olhar é a cabeça.

@@ -88,7 +88,7 @@ def ligar(alvo, pasta, fbx=False):
     sai.location = (400, 0)
     L.new(b.outputs[0], sai.inputs["Surface"])
     b.inputs["Specular IOR Level"].default_value = .5
-    mat.use_backface_culling = True                          # uma face só: a malha tem forro onde o avesso aparece
+    mat.use_backface_culling = False                         # duas faces: pano dobrado na queda não abre furo
     mat.surface_render_method = "DITHERED"
 
     def img(papel, y):

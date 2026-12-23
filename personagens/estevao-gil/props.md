@@ -55,4 +55,4 @@ Fivela Ø 46, arame 6, com a emenda da forja mais grossa.
 - **Cunha e velo:** a tira sai do cinto para a frente (o meio da cunha fica 14 à frente do cinto). Se o velo estufar mais que isso
   abaixo do cinto, avance o osso; não gire a cunha.
 - Na leve: talhos, dentes, degrau da solda e o nó viram pintura ou somem; a tira é um corpo só.
-- **Não conferido:** dedos fechados no cabo. Depende da mão posada do Modelador.
+- Dedos fechados no cabo: conferidos no modelo final.

@@ -40,7 +40,7 @@ o machado atravessado na barriga é a tranca da porta. A cunha do pai, no cinto,
 | 3 | **Botas** | sola 5, corpo 2,5 / 6 | cano de 120, bico redondo, dobra funda no peito do pé; meia sola à vista na borda | tira de couro com 2 voltas e nó por fora |
 | 4 | **Túnica ruiva** | 3 / 6 a 10 | barra em z 640, meia coxa; **10 pregas que nascem do cinto**, 18 de fundo na barra; corte de 120 de cada lado; beirada virada de 14 com pesponto | por cima da cabeça; cinto |
 | 5 | **Rolo das mangas** | rolo de 45 × 16 | pano da túnica dobrado 3 vezes acima do cotovelo, com 8 de linho aparecendo; 3 rugas apertadas logo acima | o próprio aperto |
-| 6 | **Colete de velo** | couro 4 + pelo 25 a 45 / 10 da túnica | ver abaixo | 2 tiras de couro na frente; cinto |
+| 6 | **Colete de velo** | couro 4 + pelo 25 a 45 / 10 da túnica | ver abaixo | cinto |
 | 7 | **Cinto** | 38 × 4 | z 1015, por cima do colete: **aperta o velo de 45 para 14**, que estufa acima e abaixo | fivela de argola Ø 46, de ferro, na frente |
 | 8 | **Cunha** | 150 × 55 × 38 | tira de couro de 10 presa no cinto, a 35° para a direita dele | nó no furo da cunha |
 

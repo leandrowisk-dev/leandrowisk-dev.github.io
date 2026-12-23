@@ -25,3 +25,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Animador, rodada 2: correções entregues, Diretor aprovou. Vai ao Revisor.
 - 2026-12-23 — Revisor, rodada 1: CORREÇÕES pequenas (gola, imagens antigas, texto). Modelador e Animador corrigindo.
 - 2026-12-23 — Rodada de correção da revisão: gola, queda, ossos do pano, imagens e textos. Volta ao Revisor.
+- 2026-12-23 — Revisor, rodada 2: APROVADO. Diretor aprovou e fechou a ficha. Material dos `.glb` passou a ter duas faces.

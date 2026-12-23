@@ -171,7 +171,7 @@ def _img(nome, A, srgb):
 def material(nome, cor, nr, orm):
     mt = bpy.data.materials.new(nome)
     mt.use_nodes = True
-    mt.use_backface_culling = True
+    mt.use_backface_culling = False
     N, L = mt.node_tree.nodes, mt.node_tree.links
     p = N["Principled BSDF"]
     t = {k: N.new("ShaderNodeTexImage") for k in ("cor", "normal", "orm")}

@@ -151,7 +151,6 @@
       "mecha": {"comprimento": [45, 70], "largura": [18, 30], "quantidade_cheia": 150, "quantidade_leve": 50, "angulo_maximo_para_fora_graus": 20},
       "abertura_da_frente": {"peito": 110, "cinto": 30},
       "beirada_virada": 16,
-      "tiras": {"z": [1300, 1180], "largura": 9},
       "cava_altura": 240
     },
     "tunica": {"espessura": 3, "folga": [6, 10], "barra_z": 640, "largura_na_barra": 560, "pregas": 10, "fundo_da_prega": 18, "corte_lateral": 120, "beirada_virada": 14, "embolo_maximo": 0.08},
@@ -198,7 +197,7 @@
     {"nome": "calca", "tecnica": "casca", "cor": "castanho", "camada": 3, "regiao": "quadril ao tornozelo", "obrigatoria": true, "notas": "sobra sobre a boca da bota; remendo ruivo em relevo de 1,5 mm no joelho esquerdo, com ponto em cruz"},
     {"nome": "botas", "tecnica": "vestir", "cor": "couro", "camada": 4, "regiao": "pés até 120 mm", "obrigatoria": true, "notas": "bico redondo, dobra no peito do pé, meia sola à vista"},
     {"nome": "tunica", "tecnica": "vestir", "cor": "ruivo", "camada": 5, "regiao": "ombros até meia coxa, manga enrolada acima do cotovelo", "pesos": "pele até o cinto; abaixo, Hips, UpLeg e sec_tunica_*", "obrigatoria": true, "subpartes": {"rolo_da_manga_borda": "linho"}, "notas": "10 pregas desenhadas que nascem do cinto; corte lateral de 120; beirada virada com pesponto; avesso escuro"},
-    {"nome": "colete", "tecnica": "vestir", "cor": "velo", "camada": 6, "regiao": "ombros até z 880, aberto na frente", "pesos": "Spine2 no alto, Spine1 no meio, Hips abaixo do cinto; ombro até 25% de Shoulder, 0 de Arm", "obrigatoria": true, "subpartes": {"beirada": "couro__camurca", "tiras": "couro"}, "notas": "PEÇA PRINCIPAL. Velo para fora, mechas que descem, beirada de camurça virada. Ver design.md, seção 3"},
+    {"nome": "colete", "tecnica": "vestir", "cor": "velo", "camada": 6, "regiao": "ombros até z 880, aberto na frente", "pesos": "Spine2 no alto, Spine1 no meio, Hips abaixo do cinto; ombro até 25% de Shoulder, 0 de Arm", "obrigatoria": true, "subpartes": {"beirada": "couro__camurca"}, "notas": "PEÇA PRINCIPAL. Velo para fora, mechas que descem, beirada de camurça virada. Ver design.md, seção 3"},
     {"nome": "cinto", "tecnica": "vestir", "cor": "couro", "camada": 7, "regiao": "cintura, z 1015, por cima do colete", "pesos": "mixamorig:Hips", "obrigatoria": true, "subpartes": {"fivela": "ferro"}, "notas": "aperta o velo de 45 para 14 mm; fivela de argola simples; ponta de 120 mm caindo por dentro da volta"},
     {"nome": "cunha", "tecnica": "prender", "osso": "sec_cunha", "cor": "madeira__carvalho", "camada": 8, "obrigatoria": true, "subpartes": {"tira": "couro"}, "notas": "OBJETO PESSOAL, do pai. Cabeça esgarçada, faces polidas, três talhos de faca"},
     {"nome": "machado", "tecnica": "prender", "osso": "sec_arma", "cor": "ferro", "camada": 9, "obrigatoria": true, "subpartes": {"cabo": "madeira"}, "notas": "ferro dobrado em volta do olho e lâmina de aço caldeado, com a linha de solda à vista. Ver design.md, seção 4"}

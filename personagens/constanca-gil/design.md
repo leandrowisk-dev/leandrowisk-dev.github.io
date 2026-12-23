@@ -119,7 +119,7 @@ Plano da lâmina a ~35° do chão, para a câmera ver o arco. Folga da mão ao g
 | `idle-loop` | 100 | balança muito pouco, no compasso de uma cantiga; a esquerda abre e fecha devagar; os olhos vão de um lado ao outro |
 | `walk-loop` | 30 | passo curto e firme, quadril baixo; foice com a ponta para trás e para baixo; a esquerda continua à frente |
 | `run-loop` | 20 | **a esquerda segura a saia de baixo**, 80 acima, para livrar o joelho; foice colada à coxa, fio para trás |
-| `attack` | 36 | esquerda avança baixa (1–6) e **agarra** (7–9); direita entra por fora e por trás do molho (10–12) e **puxa para si, rente** (13–15, acerto no 14), a 60 ou mais da mão esquerda; segura e **repara**, cabeça de lado (16–23); solta e recua meio passo (24–36) |
+| `attack` | 36 | a foice abre para fora e para trás (1–7) enquanto a esquerda avança; a esquerda **agarra** (10–12); a foice entra por fora e **puxa para si, rente** (13–17, acerto no 14), a 60 ou mais da mão esquerda; segura e **repara**, cabeça de lado (18–23); solta e recua meio passo (24–36) |
 | `hit` | 15 | protege o rosto com o antebraço e os dedais; o corpo gira de lado, a saia dá a volta 3 quadros depois |
 | `death` | 65 | joelhos, mão esquerda no chão, senta sobre as pernas e deita de lado, como quem cansou. Solta a foice antes. Sem sangue |
 | `alert` | 75 | para e **escuta**: cabeça inclina, a mão esquerda pede silêncio com a palma aberta; quatro batidas leves do cabo na coxa, no ritmo da cantiga; espera resposta; volta |

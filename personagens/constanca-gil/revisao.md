@@ -83,3 +83,50 @@ o `animacao.md`. As texturas do `_mixamo.fbx` são as da cheia; a gola, não (co
 
 ### Para fechar a rodada 2
 Comparar o `_mixamo.fbx` com o `.fbx`, olhar a nuca da leve nos quadros da correção 2, rodar o inspetor nas duas versões e abrir as imagens novas.
+
+## Rodada 2 — 2026-12-23
+
+**Veredito:** APROVADO
+
+### Inspeção do modelo
+Inspetor sem problemas nas duas versões: 17 957 e 4 965 triângulos, 1,657 m, 62 ossos, até 4 influências, 1 malha, 1 material, atlas de 2048 e 512.
+`.glb` e `.fbx` iguais em repouso e nas sete ações (até 0,01 mm).
+
+### Correções da rodada 1
+| Item | Status | Observação |
+|---|---|---|
+| 1. Gola do `_mixamo.fbx` | ✅ | Nenhum ponto diferente do `.fbx` em repouso; 52 ossos, mesmas texturas |
+| 2. Furo na nuca da leve | ✅ | Fechado parada, no `alert` 20 e no `walk-loop` 9, de costas e dos lados. Ver a menor 3 |
+| 3. "Mulher do Estêvão" | ✅ | Agora "irmã do Estêvão" |
+| 4. Imagens antigas | ✅ | `tpose.png`, `materiais.png` e `dupla.png` mostram o arquivo final; `vistas.png` apagada; `materiais.md` certo |
+| Menor: fim da `death` | ✅ | O último passo caiu de 11 para 1,7 mm; ela para sem tranco |
+| Menor: furos da saia na `death` | ⚠️ | Menores, mas não fechados. Ver a menor 1 |
+| Menores: tamanhos e "provisórios" | ✅ | Textos conferidos |
+| Menores: quadros do agarrão e chapéu | ⚠️ | Falta o texto, abaixo |
+| Menor: remendo das costas | ⚠️ | Continua; só de perto. Pode ficar assim |
+
+### Regressão
+| Item | Status | Observação |
+|---|---|---|
+| `idle`, `walk`, `run`, `attack`, `hit`, `alert` | ✅ | Iguais à rodada 1; na leve só mudaram 9 pontos da gola |
+| Ciclos e volta ao parado | ✅ | Emenda de 0,00 mm; `attack`, `hit` e `alert` voltam ao parado (até 0,05 mm) |
+| Troca de ação depois da `death` | ✅ | O pano não herda a deformação: diferença 0,0 nas duas versões |
+| 52°, parado e `attack` | ✅ | Chapéu, foice e volta ao parado leem bem nas duas versões |
+| 52°, `death` | ⚠️ | A queda lê bem. Restam os furos da menor 1 |
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Furos da saia na `death`: o texto diz "Quadros 20–26: fechados", e não estão.** Vê-se um furo escuro na barra de trás, sobre a perna
+   direita, do 19 ao 28 nas duas versões, com uns 4 cm de lado na leve (24). Aparece de trás (160°) e do lado direito dela (290°), a 52°.
+   Ele volta menor do 36 ao 43, e no 54 abre outro entre as pernas (visto de 225°).
+   → Corrigir ao menos o texto, `animacao.md`, linhas 40 e 41: "Quadros 19–28, 36–45 e 52–55: abrem furos escuros pequenos na barra e na lateral, nas
+   duas versões." No jogo, desligar o descarte de faces do material (na Godot, *Cull Mode: Disabled*) resolve sem refazer nada.
+2. **[Designer] Agarrão do `attack`:** o arquivo está bom; o design ficou para trás. Só texto:
+   - `design.md`, linha 122: "a foice abre para fora e para trás (1–7) enquanto a esquerda avança; a esquerda **agarra** (10–12); a foice
+     entra e **puxa para si, rente** (13–17, acerto no 14), a 60 ou mais da mão esquerda; segura e **repara**, cabeça de lado (18–23); solta e
+     recua meio passo (24–36)".
+   - `design.json`, linha 211, campo `corpo`: os mesmos quadros.
+3. **[Modelador] Nuca:** de costas e de perto ainda se vê um triângulo escuro pequeno entre o pescoço e a gola, ao lado do lenço, nas duas versões. Some
+   a 52° na distância do jogo. Pode ficar assim.
+4. **[Designer] Chapéu, opcional:** o design diz Ø 320 e o modelo tem 336, desvio já registrado no `modelo.md`. Se quiser igualar: `design.md`, linhas
+   20, 47 e 145; `design.json`, linhas 139 e 174; `../camponeses/design.md`, linhas 34 e 63.
+5. **[Props] `props.md`, linha 58:** "Não conferido: dedos fechados no cabo da foice" → conferido no modelo final.

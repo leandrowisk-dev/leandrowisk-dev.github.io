@@ -55,4 +55,4 @@ props.posicionar(ch, arm, "mixamorig:Head", mt)
 - **Pose da foice:** os três alvos do design (palma, curva, ponta) não cabem numa foice com estas medidas. `matriz_na_pose` acerta a
   palma; a curva erra 33 e a ponta 70. O plano sai a **10° do chão, e não a 35°**. De cima (52°) o arco aparece bem assim.
 - Na leve: sem cordão dos dedais, boca do canudo pintada, talhos em pintura.
-- **Não conferido:** dedos fechados no cabo da foice e dedais com a mão posada. Dependem do Modelador.
+- Dedos fechados no cabo da foice e dedais: conferidos no modelo final.

@@ -35,6 +35,7 @@ Chão: o corpo e o machado não entram; o pano entra 3,7 / 7,2 no 52 (limite 10)
 Fora do limite ou fraco:
 - `death` 41–45: ao sentar, a coxa direita ainda aparece pela frente da túnica até 23 mm na cheia (44) e 6 na leve (45), dentro dos 25 de
   trânsito. O pano sobe e fica embolado no colo: a túnica só tem quatro ossos para duas coxas que se abrem. Em repouso, nada aparece.
+- `death` 37–44: a frente da túnica mostra o avesso por 0,27 s. Os `.glb` saem com material de duas faces, que evita o furo; no `.fbx`, ligar duas faces na engine.
 - `death` 36–48: a cunha do cinto entra até 8,5 / 8,7 mm no velo.
 - `run-loop` quase não tem fase de voo: lê como trote pesado, de quem não sabe correr.
 

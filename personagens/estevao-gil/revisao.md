@@ -76,3 +76,42 @@ o `animacao.md` e com o design. O `_mixamo.fbx` tem a mesma malha, a mesma gola 
 
 ### Para fechar a rodada 2
 Olhar a gola nos quadros da correção 1, rodar o inspetor nas duas versões, comparar o `_mixamo.fbx` com a cheia e abrir as imagens novas.
+
+## Rodada 2 — 2026-12-23
+
+**Veredito:** APROVADO
+
+### Inspeção do modelo
+Inspetor sem problemas nas duas versões: 17 985 e 4 980 triângulos, 1,771 e 1,766 m, 58 ossos, até 4 influências, 1 malha, 1 material, atlas de
+2048 e 512. `.glb` e `.fbx` iguais em repouso e nas sete ações (até 0,01 mm). `_mixamo.fbx` igual ao `.fbx` em repouso, com 52 ossos.
+
+### Correções da rodada 1
+| Item | Status | Observação |
+|---|---|---|
+| 1. Gola da cheia e furo junto do colete | ✅ | `alert` 33, 38 e 40, `attack` 13 e parado, de frente, dos lados e de costas, nas duas versões: sem pele sobre o linho e sem furo. Nos três arquivos |
+| 2. `materiais.png` e `vistas.png` | ✅ | A primeira mostra o arquivo final; a segunda foi apagada |
+| Menores: `materiais.md`, `modelo.md`, `attack` sem alvo | ✅ | Textos conferidos com os arquivos |
+| Menores: tiras do colete e `props.md` | ⚠️ | Falta o texto, abaixo |
+| Menor: faixas de tom na frente da túnica | ⚠️ | Continuam; só de perto. Pode ficar assim |
+
+### Regressão
+| Item | Status | Observação |
+|---|---|---|
+| `idle`, `walk`, `run`, `attack`, `hit`, `alert` | ✅ | Iguais à rodada 1; só mudaram os pontos da gola acertados |
+| Ciclos e volta ao parado | ✅ | Emenda de 0,00 mm; `attack`, `hit` e `alert` voltam ao parado (até 0,05 mm) |
+| Troca de ação depois da `death` | ✅ | O pano não herda a deformação: diferença 0,0 nas duas versões |
+| 52°, parado e `attack` | ✅ | Machado, colete e volta ao parado leem bem nas duas versões |
+| 52°, `death` | ⚠️ | A queda lê bem e para parada. A túnica se move com mais calma (pior passo de 278 para 109 mm por quadro). Ver a menor 1 |
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Túnica aberta na `death`, quadros 37 a 44.** Quando ele senta, a barra levanta do lado direito dele e na frente, e aparece o
+   avesso, que no jogo some (o pano tem uma face só). A 52° são até 110 cm² na cheia (38) e 95 na leve (38), por 0,27 s. Na rodada 1 eram 145 e
+   186 no quadro 37, e eu não tinha listado. Melhorou, mas é a menor que mais vale resolver. O `animacao.md` não fala dela.
+   → Agora: uma linha no `animacao.md`, depois da linha 36. No jogo, desligar o descarte de faces do material (na Godot, *Cull Mode: Disabled*)
+   resolve sem refazer nada. Se houver nova rodada de animação, baixar a barra direita nesses quadros.
+2. **[Designer] Tiras do colete:** não foram modeladas e não fazem falta. Só texto:
+   - `design.md`, linha 43, última coluna: "2 tiras de couro na frente; cinto" → "cinto".
+   - `design.json`, linha 154: apagar `"tiras": {"z": [1300, 1180], "largura": 9},`.
+   - `design.json`, linha 201: tirar `, "tiras": "couro"` de `subpartes`.
+   - `prompts-imagem.md`, linha 8: "open at the front with two leather ties" → "open at the front, held by the belt".
+3. **[Props] `props.md`, linha 58:** "Não conferido: dedos fechados no cabo" → conferido: as duas mãos fecham no cabo.
