@@ -17,3 +17,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Designer entregou; Diretor aprovou e pediu que as duas mortes terminem no chão. Props começa.
 - 2026-12-23 — Props entregou; Diretor aprovou. Próximo: Modelador, quando terminar a segunda dupla.
 - 2026-12-23 — Modelador entregou corpo e roupa (17.913 e 4.984 triângulos); Diretor aprovou. No golpe a palma direita vai em (-200, -430, 790), para o cabo não entrar na anca.
+- 2026-12-23 — Materiais entregou; Diretor aprovou. Acerto pequeno de malha antes da animação: fechar a dobra do cotovelo na leve.

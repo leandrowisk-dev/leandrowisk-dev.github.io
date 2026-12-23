@@ -26,15 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-23T18:12:14+00:00",
-      "fim": "2026-12-23T18:12:14+00:00",
-      "estado": "aprovado",
-      "nota": "Corpo e roupa aprovados"
+      "estado": "correcao",
+      "nota": "Fechar a dobra do cotovelo na leve"
     },
     "materiais": {
       "inicio": "2026-12-23T18:12:14+00:00",
-      "estado": "em_andamento",
-      "nota": "Lã, linho, palha, pele e madeira"
+      "estado": "aprovado",
+      "nota": "Tecidos, pele e madeira aprovados",
+      "fim": "2026-12-23T19:03:48+00:00"
     }
   },
-  "atualizado": "2026-12-23T18:12:14+00:00"
+  "atualizado": "2026-12-23T19:03:48+00:00",
+  "rodada": 2
 }

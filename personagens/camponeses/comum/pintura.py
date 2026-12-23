@@ -525,7 +525,7 @@ def rosto(F, M, homem=False):
     q["h"] = q["h"] + lab * .10 * risco
     q["rug"] = q["rug"] - .09 * lab
     fecha = g_(z, zb + .35 * np.cos(ax / lb * np.pi), .75 if not F.leve else 1.7) * liso(lb + 1.5, lb - 2, ax) * fr
-    pinta(q, "#35170F", .80 * fecha)
+    pinta(q, "#35170F", M.get("fecha", .80) * fecha)
     q["cor"] = q["cor"] * (1 - .13 * g_(z, zb - b - 4.2, 2.6) * liso(16, 5, ax) * fr)[:, None]
     # sardas e manchas de sol no nariz e na bochecha
     if not F.leve:
@@ -828,4 +828,122 @@ def marca_de_forno(F, q, marcas, lado=1):
         pinta(q, "#B5705A", .55 * k * np.exp(-((v + .1 * w) / (.8 * w)) ** 2))
         q["h"] = q["h"] + .18 * k * np.exp(-(v / w) ** 2)
         q["rug"] = q["rug"] - .10 * k * np.exp(-(v / w) ** 2)
+    return q
+
+
+# ==========================================================================
+# Lavoura e eira: lã rala, lã encaroçada, palha presa, remendo de ponto grosso, pele velha e barba por fazer
+# ==========================================================================
+def la_rala(F, base, vale, crista, f=None, rug=.95):
+    """Sarja barata, já fina de uso: ao contrário do burel, o fio é que manda. Meada que varia de tom em faixa ao longo da trama, e
+    lugar ralo onde a urdidura mais clara aparece."""
+    f = dobra(F, *F.cores) if f is None else f
+    q = pano(F, base, vale, crista, 1.9, "sarja", rug, .115, .26, .05, "caban", 274, f, dob=1.)
+    fx = ruido(np.c_[F.u, F.v], 13, 341, 2, (12, 1), F.passo)            # meada
+    ra = liso(.05, .75, ruido(F.P, 70, 342, 3, texel=F.passo) + .30 * np.clip(f, -1, 1))
+    q["cor"] = q["cor"] * (1 + .055 * fx)[:, None]
+    cz = q["cor"].mean(1, keepdims=True) * lin("#A08C70") / lin("#A08C70").mean()
+    q["cor"] = mix(q["cor"], cz * 1.06, .42 * ra)
+    if not F.leve:
+        fio = ruido(np.c_[F.u, F.v], 2.0, 343, 1, (1, 11))
+        q["cor"] = mix(q["cor"], crista * 1.15, .30 * ra * liso(.45, 1.1, fio))
+        q["h"] = q["h"] + .16 * ra * fio
+    return q
+
+
+def encarocada(F, q, cor, k=1., cel=7.5, seme=351):
+    """Caroço de lã velha: bolinhas de feltro presas na trama, mais juntas onde roça, com a sombra delas."""
+    if F.leve:
+        a = ruido(F.P, 17, seme, 2)
+        q["cor"] = q["cor"] * (1 + .13 * k * a)[:, None] if np.isscalar(k) else q["cor"] * (1 + .13 * (k * a))[:, None]
+        return q
+    for c_, s, lim in ((cel, 0, .38), (cel * .55, 1, .52)):
+        d, _, val = T.voronoi3(F.P.astype(np.float64), c_, seme + s)
+        r = (.17 + .15 * val) * np.clip(.4 + .6 * k, 0, 1)
+        bo, aro = liso(r, r * .45, d) * (val > lim), np.exp(-((d - r * 1.12) / .055) ** 2) * (val > lim)
+        q["cor"] = mix(q["cor"], cor, .46 * bo)
+        q["cor"] = q["cor"] * (1 - .20 * aro)[:, None]
+        q["h"] = q["h"] + .75 * (c_ / cel) * bo
+    return q
+
+
+def palhinhas(F, q, X, k, cor="#C9AC6A", cel=21., comp=12., larg=.85, seme=361):
+    """Palha curta agarrada no pano. X = coordenada plana (mm); k = quantas (0..1). Só na cheia: na leve viraria ponto claro."""
+    if F.leve:
+        return q
+    i, j = np.floor(X[:, 0] / cel), np.floor(X[:, 1] / cel)
+    m, tom = np.zeros(len(F), np.float32), np.zeros(len(F), np.float32)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            a, b = i + di, j + dj
+            h = [_h(a, b, seme + s) for s in range(5)]
+            g = h[2] * np.pi
+            u, v = X[:, 0] - (a + h[0]) * cel, X[:, 1] - (b + h[1]) * cel
+            s, t = u * np.cos(g) + v * np.sin(g), -u * np.sin(g) + v * np.cos(g)
+            t = t - .012 * s * s
+            c = comp * (.45 + .55 * h[4])
+            p = liso(larg, larg * .4, np.abs(t)) * liso(c * .5 + .8, c * .5 - .8, np.abs(s)) * (h[3] < k)
+            tom = np.where(p > m, .75 + .5 * h[4], tom)
+            m = np.maximum(m, p)
+    q["cor"] = mix(q["cor"], lin(cor) * tom[:, None], .88 * m)
+    q["rug"] = q["rug"] + (.70 - q["rug"]) * m
+    q["h"] = q["h"] + .6 * m
+    return q
+
+
+def ponto_grosso(F, q, s, t, L, A, linha="#CFC4A8", passo=10., braco=5., zona=1., pano_=1., dobra_=4.):
+    """Remendo costurado por cima, a chuleio grosso. s, t = coordenada no pano (mm) com o meio em 0; L x A = tamanho.
+    `pano_` = cor do pano novo (fator por canal)."""
+    k = 2.1 if F.leve else 1.
+    tor = 1.4 * np.sin(s * .05 + 1) + 1.1 * np.sin(t * .07)
+    ds, dt = L / 2 - np.abs(s + tor), A / 2 - np.abs(t + tor)
+    d = np.minimum(ds, dt)
+    z = np.asarray(zona, float) * liso(-braco * 2 * k, -braco * k, d)
+    den = liso(-.5 * k, .5 * k, d) * z
+    q["cor"] = mix(q["cor"], q["cor"] * np.asarray(pano_), den)
+    q["cor"] = q["cor"] * (1 - z * (.42 * g_(d, -.6 * k, 1.5 * k) + .16 * g_(d, dobra_ * k, 1.2 * k)))[:, None]
+    q["h"] = q["h"] + z * (1.1 * liso(-.4, 1.6 * k, d) + .4 * g_(d, dobra_ * .5 * k, dobra_ * .4 * k))
+    w = np.where(ds < dt, t, s)
+    w = w + .30 * d                                           # chuleio: ponto deitado
+    p = passo * k
+    fio = liso(1.15 * k, .55 * k, np.abs((w / p) % 1 - .5) * p) * liso(braco * k, braco * k - 1.2, np.abs(d)) * z
+    q["cor"] = mix(q["cor"], lin(linha), (.90 if not F.leve else .62) * fio)
+    q["h"] = q["h"] + .8 * fio
+    return q
+
+
+def barba_rala(F, q, k, cor="#D2CCC1", sombra="#8F7468", cel=1.75, forca=.55, seme=371):
+    """Barba por fazer: ponta de pelo, uma a uma, só na cor. A pele escurece um nada por baixo; sem relevo, para não ler cicatriz."""
+    pinta(q, sombra, .26 * k)
+    if F.leve:
+        pinta(q, cor, .13 * k)
+        q["rug"] = q["rug"] + .05 * k
+        return q
+    P = F.P * [1, 1, .62]                                     # o pelo deita para baixo
+    d, _, val = T.voronoi3(P.astype(np.float64), cel, seme)
+    fio = liso(.44, .16, d) * (val > .22) * k
+    pinta(q, cor, forca * fio * (.6 + .4 * val))
+    pinta(q, cor, .12 * k)
+    q["rug"] = q["rug"] + .06 * k
+    return q
+
+
+def manchas_de_idade(F, q, k, cor="#8E6248", cel=15., seme=381):
+    """Lentigo: mancha chata, castanha, de beira solta, poucas e de tamanho desigual. Nunca clara, nunca em relevo."""
+    P = F.P + 1.3 * np.c_[ruido(F.P, 5, seme, 2), ruido(F.P, 5, seme + 1, 2), ruido(F.P, 5, seme + 2, 2)]
+    d, _, val = T.voronoi3(P.astype(np.float64), cel * (1.5 if F.leve else 1), seme + 3)
+    r = .10 + .24 * np.clip((val - .5) * 2, 0, 1)
+    m = liso(r * 1.25, r * .55, d) * (val > .5)
+    pinta(q, cor, (.42 if not F.leve else .30) * m * k * (.6 + .4 * val))
+    return q
+
+
+def boca_entreaberta(F, q, M, cor="#8C5548", fundo=5.):
+    """O vão dos lábios é malha virada para dentro: sem luz, fica um risco preto. Recebe carne clara e perde a sombra pintada."""
+    lb, zb = M["boca"]
+    ax = np.abs(F.x)
+    k = liso(lb + 3, lb - 1, ax) * liso(7, 3.5, np.abs(F.z - zb)) * liso(M["frente"] + 25, M["frente"] - 5, F.y)
+    pra_dentro = np.clip(liso(.15, -.25, -F.N[:, 1]) + liso(.80, .95, np.abs(F.N[:, 2])), 0, 1)
+    pinta(q, cor, .85 * k * pra_dentro)
+    del fundo
     return q
