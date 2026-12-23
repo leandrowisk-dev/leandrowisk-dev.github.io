@@ -10,7 +10,11 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
 - `death` termina com o corpo no chão e se lê a 52°.
+- Lâmina do cutelo a 30° do chão (era 45°): o fio lê claro na câmera do jogo.
+- Mancha de umidade na face de fora da tampa: aprovada, em castanho frio, sem vermelho.
+- Argola das chaves em ferro de forja escuro; brilho só no gasto.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou (cores mais claras na barra e no tabaco, velocidade própria da Guiomar, manto em X como licença).
+- 2026-12-23 — Props entregou cutelo, tampa e chaves; Diretor aprovou, com a argola a escurecer.

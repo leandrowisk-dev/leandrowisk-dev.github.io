@@ -158,12 +158,59 @@ PERO = {
     "alecrim:leve": (512, [("leve", (180, 14, 0), 100, (0, 5, 4), (300, 400), (1500, 1580), 20, (150, 1.0))]),
     "mangual:leve:0": (768, [("LEVE, 52°", (52, 0, -90), 2290, (0, 0, 826), (1880, 90), (20, 2035), 500, (-60, 1.0))]),
 }
+CATARINA = {
+    "batedor": (2048, [
+        ("batedor: face de bater (-Y)", (0, 0, -90), 640, (0, 0, 105), (1420, 330), (20, 80), 100, (-60, 1.0)),
+        ("de lado", (90, 0, -90), 640, (0, 0, 105), (1420, 100), (20, 450), 100, (-50, 1.0)),
+        ("costas, com a nervura que continua o cabo", (180, 0, -90), 640, (0, 0, 105), (1420, 330), (20, 595), 100, (140, 1.0)),
+        ("câmera do jogo, 52°", (0, 52, -90), 720, (0, 0, 105), (1420, 280), (20, 965), 100, (-60, 1.0)),
+        ("canto comido e racha de 80", (-35, 24, 0), 170, (0, 0, 345), (420, 520), (1470, 80), 20, (-60, 1.0)),
+        ("mossa e veio levantado", (-40, 18, 0), 120, (-54, -8, 268), (420, 440), (1470, 645), 20, (-90, 1.0)),
+        ("ombro sem degrau; pega escura", (215, 26, 0), 190, (0, 0, 60), (420, 400), (1470, 1130), 20, (150, 1.0)),
+    ]),
+    "batedor:leve": (1024, [("LEVE, 52°, pelas costas", (180, 52, -90), 640, (0, 0, 105), (1100, 240), (20, 1290), 100, (140, 1.0))]),
+    "cordel": (512, [
+        ("cordel: sete nós, todos diferentes", (10, 8, -90), 420, (0, 0, -178), (1420, 110), (20, 1590), 50, (-50, 1.0)),
+        ("o nó de 20, o do dedo dela", (20, 14, 0), 90, (0, 0, -186), (420, 420), (1470, 1590), 20, (-50, 1.0)),
+    ]),
+    "cordel:leve": (256, [("LEVE, 52°", (0, 52, -90), 420, (0, 0, -178), (1420, 110), (20, 1770), 50, (-50, 1.0))]),
+}
+GUIOMAR = {
+    "cutelo": (1024, [
+        ("cutelo: chapa batida, fio claro", (90, 0, -90), 370, (0, -22, 105), (900, 300), (20, 80), 50, (50, 1.0)),
+        ("a mesma chapa com a luz do outro lado", (90, 0, -90), 370, (0, -22, 105), (900, 300), (960, 80), 50, (110, 1.0)),
+        ("por cima (costas) e como a câmera do jogo o vê na pose", (180, 0, -90), 370, (0, -22, 105), (900, 100), (20, 430), 50, (0, 1.0)),
+        ("", (-113, 57, -90), 370, (0, -22, 105), (900, 260), (20, 580), 50, (-60, 1.0)),
+        ("fio: riscos da pedra, dente, onda", (76, -8, -90), 90, (0, -52, 200), (440, 410), (960, 430), 20, (0, 1.0)),
+        ("talas, espiga, rebites, sebo", (58, 24, 0), 150, (0, 0, 0), (440, 410), (1420, 430), 20, (-20, 1.0)),
+    ]),
+    "cutelo:leve": (512, [("LEVE", (90, 0, -90), 370, (0, -22, 105), (440, 150), (20, 895), 50, (50, 1.0)),
+                          ("LEVE, 52° na pose", (-113, 57, -90), 370, (0, -22, 105), (440, 150), (480, 895), 50, (-60, 1.0))]),
+    "tampa": (2048, [
+        ("tampa: face de fora", (0, 0, 0), 500, (0, 0, 0), (620, 620), (20, 1100), 100, (-60, 1.0)),
+        ("por dentro: travessas e pega", (180, 0, 0), 500, (0, 0, 0), (620, 620), (650, 1100), 100, (130, 1.0)),
+        ("de lado", (90, 0, 0), 145, (0, -38, 0), (180, 620), (1280, 1100), 100, (-40, 1.0)),
+        ("chanfro, batoque, talho, mossa", (-35, 35, 0), 230, (-40, -66, 165), (410, 620), (1470, 1100), 50, (-60, 1.0)),
+        ("pega a 38 da tábua", (150, 30, 0), 330, (0, 0, 20), (620, 470), (20, 1775), 50, (130, 1.0)),
+        ("marca de umidade: linha de água, sem vermelho", (-14, 20, 0), 260, (-30, -70, -130), (620, 470), (650, 1775), 50, (-60, 1.0)),
+    ]),
+    "tampa:leve": (1024, [("LEVE, 52° na inclinação da pose", (-23, 30, -15), 640, (0, -40, 0), (610, 470), (1280, 1775), 100, (-60, 1.0))]),
+    "chaves": (1024, [
+        ("nove chaves, três modelos, três tamanhos", (0, 0, 0), 250, (0, 0, -110), (620, 640), (20, 2300), 50, (-60, 1.0)),
+        ("quatro com fio, cada um com o seu nó", (0, 0, 0), 116, (0, 0, -100), (620, 640), (650, 2300), 20, (-60, 1.0)),
+        ("de lado", (90, 0, 0), 73, (0, 0, -110), (180, 640), (1280, 2300), 50, (-40, 1.0)),
+    ]),
+    "chaves:leve": (512, [("LEVE, 52°: cinco chaves", (0, 52, 0), 220, (0, 0, -112), (410, 300), (1470, 2300), 50, (-60, 1.0)),
+                          ("LEVE", (0, 0, 0), 250, (0, 0, -110), (410, 290), (1470, 2650), 50, (-60, 1.0))]),
+}
 FOLHAS = {"estevao-gil": (ESTEVAO, (1920, 1440), "Estêvão Gil: machado de lenha, cunha do pai, fivela"),
           "constanca-gil": (CONSTANCA, (1920, 1710), "Constança Gil: foice de mão, dedais de cana, chapéu de palha"),
           "maria-afonso": (MARIA, (1920, 2360), "Maria Afonso: pá de forno e carimbo de pão"),
           "domingos-vasques": (DOMINGOS, (1920, 1880), "Domingos Vasques: martelo de ferrador, tenaz, ferradura de burrinha"),
           "martim-peres": (MARTIM, (1920, 2790), "Martim Peres: forcado de um galho só e chapéu de palha"),
-          "pero-anes": (PERO, (1920, 2180), "Pero Anes: mangual de três peças e raminho de alecrim")}
+          "pero-anes": (PERO, (1920, 2180), "Pero Anes: mangual de três peças e raminho de alecrim"),
+          "catarina-esteves": (CATARINA, (1920, 2070), "Catarina Esteves: batedor de roupa e cordel de sete nós"),
+          "guiomar-nunes": (GUIOMAR, (1920, 3010), "Guiomar Nunes: cutelo de cozinha, tampa de barril e argola com chaves")}
 
 
 def rodar(props, pasta, args):

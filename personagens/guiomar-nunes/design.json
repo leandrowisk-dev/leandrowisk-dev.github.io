@@ -339,7 +339,7 @@
     "palma_direita": [-265, -235, 935],
     "ponta_do_cutelo": [-196, -482, 1034],
     "direcao_do_cutelo": [0.25, -0.9, 0.36],
-    "plano_da_lamina_com_o_chao_graus": 45,
+    "plano_da_lamina_com_o_chao_graus": 30,
     "fio": "para baixo e para fora",
     "queixo_erguido_graus": 6,
     "distancia_entre_os_pes": 240,

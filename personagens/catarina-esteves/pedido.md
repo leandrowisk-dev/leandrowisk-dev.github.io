@@ -10,7 +10,9 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
 - `death` termina com o corpo no chão e se lê a 52°.
+- Ombro do batedor 27 mm mais comprido: aprovado. O cordel só se lê de perto: aceito, é detalhe da história.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou (cores mais claras na barra e no tabaco, velocidade própria da Guiomar, manto em X como licença).
+- 2026-12-23 — Props entregou batedor e cordel; Diretor aprovou.

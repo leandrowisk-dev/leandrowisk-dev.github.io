@@ -17,7 +17,12 @@
       "estado": "concluido",
       "nota": "Design aprovado",
       "fim": "2026-12-23T14:13:05+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-23T16:40:12+00:00",
+      "estado": "em_andamento",
+      "nota": "Armas e objetos da dupla 5"
     }
   },
-  "atualizado": "2026-12-23T14:13:05+00:00"
+  "atualizado": "2026-12-23T16:40:12+00:00"
 }

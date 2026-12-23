@@ -149,7 +149,7 @@ diferente: é assim que sabe qual é qual. Olhais lustrosos, hastes escuras, fer
 
 ## 7. Pose parada
 Direita, de frente, **queixo erguido 6°**. Pés a 240, escondidos; joelhos a 4°. **A tampa encostada ao lado esquerdo do corpo**, face para a frente-esquerda e um pouco
-para cima, com a borda de baixo rente à saia. O cutelo baixo, à direita, afastado da saia, lâmina para a frente com o plano a 45° e o fio para baixo e para
+para cima, com a borda de baixo rente à saia. O cutelo baixo, à direita, afastado da saia, lâmina para a frente com o plano a 30° e o fio para baixo e para
 fora. Cotovelo direito aberto. Entre a tampa e o cutelo, as chaves à vista.
 
 | Ponto | Posição | Conta |

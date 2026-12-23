@@ -20,9 +20,15 @@
     },
     "props": {
       "inicio": "2026-12-23T14:52:13+00:00",
-      "estado": "em_andamento",
-      "nota": "Ferramentas"
+      "estado": "aprovado",
+      "nota": "Props aprovados pelo Diretor",
+      "fim": "2026-12-23T16:40:11+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-23T16:40:12+00:00",
+      "estado": "pendente",
+      "nota": "Espera Martim e Pero"
     }
   },
-  "atualizado": "2026-12-23T14:52:13+00:00"
+  "atualizado": "2026-12-23T16:40:12+00:00"
 }
