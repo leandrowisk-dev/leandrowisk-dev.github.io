@@ -6,19 +6,29 @@ const PASSO_A_CADA := 0.95
 
 var frade: Lutador
 var _andou := 0.0
+## Quando cada som repetido pode tocar de novo: com 15 pessoas brigando, só os do jogador ficam na frente.
+var _de_novo: Dictionary = {}
 var _onde := Vector3.ZERO
 
 
 func _ready() -> void:
 	Eventos.golpe_no_ar.connect(func(_q: Node3D) -> void: Som.tocar("golpe_ar", -7.0))
-	Eventos.golpe_acertou.connect(func(_q: Node3D, alvo: Node3D, _d: int) -> void: Som.tocar("golpe_acerto", 0.0 if alvo == frade else -3.0))
+	Eventos.golpe_acertou.connect(_acerto)
 	Eventos.golpe_na_lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("golpe_grave", 1.0))
 	Eventos.lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("machado_preso", -4.0))
 	Eventos.personagem_morreu.connect(_queda)
 	Eventos.tocou_campainha.connect(func(_o: Vector3) -> void: Som.tocar("campainha", -3.0, 0.0))
 	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void:
-		Som.tocar("erguer", -2.0)
-		Som.tocar("espanto", -5.0))
+		_espacado("erguer", -2.0, 0.2)
+		_espacado("espanto", -5.0, 0.2))
+	Eventos.lacaio_estourou.connect(func(_o: Vector3, _r: float) -> void: Som.tocar("estalo_ossos", 0.0))
+	Eventos.exercito_avancou.connect(func(_o: Vector3, _r: float, _s: float) -> void: Som.tocar("ordem", -1.0))
+	Eventos.cortejo_erguido.connect(func(_o: Vector3, _r: float) -> void: Som.tocar("cortejo", -1.0, 0.0))
+	Eventos.agarrou.connect(func(_a: Node3D) -> void: Som.tocar("tenaz", -2.0))
+	Eventos.pediu_ajuda.connect(func(_q: Node3D) -> void:
+		Som.tocar("tenaz", 0.0)
+		Som.tocar("alerta", -3.0))
+	Eventos.habilidade_pronta.connect(func(_n: String) -> void: Som.tocar("pronta", -14.0, 0.0))
 	Eventos.calor_colhido.connect(func(_o: Vector3, _q: int) -> void: Som.tocar("colher", -3.0))
 	Eventos.recusou.connect(func(_a: String) -> void: Som.tocar("recusa", -4.0))
 	Eventos.grupo_percebeu.connect(func(_id: String) -> void: Som.tocar("alerta", -7.0))
@@ -27,8 +37,25 @@ func _ready() -> void:
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 
 
+func _acerto(quem: Node3D, alvo: Node3D, _d: int) -> void:
+	if alvo == frade:
+		Som.tocar("golpe_acerto", 0.0)
+	elif quem == frade:
+		_espacado("golpe_acerto", -2.0, 0.03)
+	else:
+		_espacado("golpe_acerto", -12.0, 0.16)
+
+
+func _espacado(nome: String, volume: float, segundos: float) -> void:
+	var agora := Time.get_ticks_msec() / 1000.0
+	var chave := nome + str(volume)
+	if agora >= float(_de_novo.get(chave, 0.0)):
+		_de_novo[chave] = agora + segundos
+		Som.tocar(nome, volume)
+
+
 func _queda(quem: Node3D) -> void:
-	Som.tocar("ossos" if quem is Lacaio else "queda_corpo", -4.0)
+	_espacado("ossos" if quem is Lacaio else "queda_corpo", -4.0, 0.08)
 
 
 func _physics_process(_delta: float) -> void:

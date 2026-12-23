@@ -27,4 +27,5 @@ func soltar(quem: Lutador) -> void:
 
 
 func alvo_de(quem: Lutador) -> Lutador:
-	return _donos.get(quem)
+	var alvo: Variant = _donos.get(quem)
+	return alvo if is_instance_valid(alvo) else null

@@ -5,14 +5,14 @@ extends "res://testes/caso_de_partida.gd"
 func teste_corpo_pisca_e_some() -> void:
 	await abrir()
 	var corpo: Corpo = await por_corpo("restolha")
-	await jogar(9.8)
+	await jogar(13.8)
 	confere(not corpo.piscando(), "cedo demais para piscar")
 	await jogar(0.4)
 	confere(corpo.piscando(), "devia piscar nos últimos 4 s")
 	await jogar(3.6)
-	confere(not corpo.gasto, "sumiu antes de 14 s")
+	confere(not corpo.gasto, "sumiu antes de 18 s")
 	await jogar(0.3)
-	confere(corpo.gasto, "devia sumir aos 14 s")
+	confere(corpo.gasto, "devia sumir aos 18 s")
 	igual(p.corpos.size(), 0, "corpos")
 	p.frade.pedir("erguer")
 	confere(p.frade.ator.acao != "summon", "corpo afundando não serve")
@@ -25,14 +25,14 @@ func teste_so_serve_depois_da_queda() -> void:
 	await abrir()
 	var c := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1), true)
 	c.apanhar(999, p.frade)
-	await jogar(2.0)
+	await jogar(1.6)
 	igual(p.corpos.size(), 0, "corpos antes do fim da queda")
 	await jogar(0.5)
 	igual(p.corpos.size(), 1, "corpos depois da queda")
 	await fechar()
 
 
-func teste_o_quinto_corpo_leva_o_mais_antigo() -> void:
+func teste_corpo_demais_leva_o_mais_antigo() -> void:
 	await abrir()
 	var primeiro: Corpo = await por_corpo("restolha")
 	for i in 4:
@@ -44,7 +44,7 @@ func teste_o_quinto_corpo_leva_o_mais_antigo() -> void:
 
 func teste_mira_o_corpo_mais_perto_e_no_alcance() -> void:
 	await abrir()
-	var longe: Corpo = await por_corpo("restolha", 2.2)
+	var longe: Corpo = await por_corpo("restolha", 2.7)
 	igual(p.frade.corpo_mirado, longe, "corpo mirado")
 	var perto: Corpo = await por_corpo("restolha", 0.8)
 	igual(p.frade.corpo_mirado, perto, "o mais perto")

@@ -12,24 +12,43 @@ var frade: Lutador
 var _r: Dictionary = Dados.tabela("regras")["camera"]
 var _nuvens: Dictionary = {}
 var _onda := MeshInstance3D.new()
+var _tween_onda: Tween
 var _clarao := StandardMaterial3D.new()
 var _mota := QuadMesh.new()
 var _tex: GradientTexture2D
 var _calor_voando: StandardMaterial3D
+var _avisos: Array[AvisoNoChao] = []
+var _alvo_da_ordem := MeshInstance3D.new()
 
 
 func _ready() -> void:
 	_mota.size = Vector2.ONE
-	_nuvem("faisca", 10, 0.28, 0.09, 3.6, BRASA, true)
+	_nuvem("faisca", 10, 0.28, 0.09, 3.6, BRASA, true, 4)
+	_nuvem("ossos", 26, 0.6, 0.17, 6.0, Color(0.86, 0.82, 0.7), false)
 	_nuvem("clarao", 18, 0.42, 0.15, 5.2, Color(1.0, 0.86, 0.5), true)
 	_nuvem("terra", 16, 0.7, 0.2, 2.6, TERRA, false)
-	_nuvem("cova", 22, 0.9, 0.24, 2.3, TERRA * 0.85, false)
+	_nuvem("cova", 22, 0.9, 0.24, 2.3, TERRA * 0.85, false, 3)
 	_nuvem("alma", 16, 0.9, 0.13, 1.5, VERDE, true)
 	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_clarao.albedo_color = Color(1.0, 0.9, 0.75, 0.45)
 	_montar_onda()
+	for i in 4:
+		var a := AvisoNoChao.new()
+		_avisos.append(a)
+		add_child(a)
+	_montar_ordem()
+	Eventos.golpe_anunciado.connect(_avisar_golpe)
+	Eventos.exercito_avancou.connect(_mostrar_ordem)
+	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
+		_soltar("ossos", onde + Vector3(0, 0.9, 0))
+		_soltar("clarao", onde + Vector3(0, 0.9, 0))
+		_abrir_onda(onde, raio, 0.3)
+		camera.tremer(float(_r["tremor_estalo"])))
+	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.7))
+	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("faisca", alvo.global_position + Vector3(0, 1.0, 0)))
+	Eventos.dizimo_pago.connect(func(de: Vector3, _q: int) -> void: _voar_calor(de, 1))
 	Eventos.golpe_acertou.connect(_golpe)
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.1, 0))
@@ -37,7 +56,7 @@ func _ready() -> void:
 	Eventos.golpe_na_lamina_presa.connect(func(onde: Vector3) -> void: _soltar("clarao", onde + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_erguido.connect(func(onde: Vector3) -> void:
 		_soltar("cova", onde + Vector3(0, 0.1, 0))
-		_abrir_onda(onde))
+		_abrir_onda(onde, float(Dados.tabela("regras")["erguer"]["espanto_raio"]), 0.55))
 	Eventos.chamado_falhou.connect(func(onde: Vector3) -> void: _soltar("terra", Vector3(onde.x, 0.1, onde.z)))
 	Eventos.calor_colhido.connect(_calor)
 
@@ -47,14 +66,19 @@ func vestir_quem_chega(no: Node) -> void:
 		SombraSimples.vestir.call_deferred(no)
 
 
+## Pausa e tremor são do jogador: o que ele dá e o que ele leva. Sete lacaios batendo tremeriam a tela sem parar.
 func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	var no_jogador := alvo == frade
+	var dele := quem == frade
 	_soltar("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0))
-	camera.tremer(float(_r["tremor_golpe_no_jogador" if no_jogador else "tremor_golpe"]))
-	var gelo := float(_r["congelar_golpe_s"])
+	if not no_jogador and not dele:
+		return
+	var ferido := alvo as Lutador
+	var caiu := not ferido.vivo()
+	camera.tremer(float(_r["tremor_golpe_no_jogador" if no_jogador else ("tremor_queda" if caiu else "tremor_golpe")]))
+	var gelo := float(_r["congelar_queda_s" if caiu else "congelar_golpe_s"])
 	if quem is Lutador:
 		(quem as Lutador).ator.congelar(gelo)
-	var ferido := alvo as Lutador
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
 	if ferido.ator.malhas.size() == 1:
@@ -67,17 +91,22 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 
 func _calor(de: Vector3, _quanto: int) -> void:
 	_soltar("alma", de + Vector3(0, 0.3, 0))
+	_voar_calor(de, 3)
+
+
+## Bolas de calor voam do corpo para a mão dele.
+func _voar_calor(de: Vector3, quantas: int) -> void:
 	if not is_instance_valid(frade):
 		return
 	if _calor_voando == null:
 		_calor_voando = _brilho(BRASA, true)
 		_calor_voando.albedo_color = BRASA
-	# bolas de calor voam do corpo para a mão dele
-	for i in 3:
+	for i in quantas:
 		var bola := MeshInstance3D.new()
 		bola.mesh = _mota
 		bola.material_override = _calor_voando
 		bola.scale = Vector3.ONE * 0.34
+		bola.position = de  # senão aparece um quadro na origem do mundo
 		bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(bola)
 		var a := de + Vector3(0, 0.35, 0)
@@ -91,23 +120,53 @@ func _calor(de: Vector3, _quanto: int) -> void:
 
 
 func _montar_onda() -> void:
-	_onda.mesh = AnelDoCorpo._malha(1.0, 0.07)
+	_onda.mesh = AnelDoCorpo._malha(1.0, 0.035)
 	_onda.material_override = _brilho(VERDE, false)
 	_onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_onda.visible = false
 	add_child(_onda)
 
 
-## O espanto se vê: um anel corre do lacaio até onde o susto alcança.
-func _abrir_onda(onde: Vector3) -> void:
-	var raio := float(Dados.tabela("regras")["erguer"]["espanto_raio"])
+func _avisar_golpe(quem: Node3D, alcance: float, cone: float, segundos: float) -> void:
+	var livre: AvisoNoChao = _avisos.pop_front()
+	_avisos.append(livre)
+	livre.anunciar(quem as Lutador, alcance, cone, segundos)
+
+
+func _montar_ordem() -> void:
+	_alvo_da_ordem.mesh = AnelDoCorpo._malha(1.0, 0.018)
+	_alvo_da_ordem.material_override = _brilho(Color(0.35, 0.68, 1.0), false)
+	(_alvo_da_ordem.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	_alvo_da_ordem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_alvo_da_ordem.visible = false
+	add_child(_alvo_da_ordem)
+
+
+## Para onde o exército foi mandado: o anel fecha sobre o ponto e fica fraco enquanto a ordem vale.
+func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
+	_alvo_da_ordem.position = Vector3(onde.x, 0.07, onde.z)
+	_alvo_da_ordem.visible = true
+	var m := _alvo_da_ordem.material_override as StandardMaterial3D
+	var t := create_tween()
+	t.tween_method(func(f: float) -> void:
+		_alvo_da_ordem.scale = Vector3.ONE * lerpf(raio * 1.5, raio * 0.7, f)
+		m.albedo_color = Color(0.35, 0.68, 1.0, lerpf(0.2, 0.9, f)), 0.0, 1.0, 0.25)
+	t.tween_property(m, "albedo_color:a", 0.0, segundos).set_ease(Tween.EASE_IN)
+	t.tween_callback(_alvo_da_ordem.hide)
+
+
+## Um anel corre do centro até onde o efeito alcança: espanto, estouro, cortejo.
+func _abrir_onda(onde: Vector3, raio: float, dura: float) -> void:
+	if _tween_onda:
+		_tween_onda.kill()
 	_onda.position = Vector3(onde.x, 0.06, onde.z)
 	_onda.visible = true
 	var m := _onda.material_override as StandardMaterial3D
 	var t := create_tween()
+	_tween_onda = t
 	t.tween_method(func(f: float) -> void:
 		_onda.scale = Vector3(1, 1, 1) * lerpf(0.4, raio, f)
-		m.albedo_color = Color(VERDE, 0.75 * (1.0 - f)), 0.0, 1.0, 0.55).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		m.albedo_color = Color(VERDE, 0.75 * (1.0 - f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(_onda.hide)
 
 
@@ -120,10 +179,10 @@ func _soltar(nome: String, onde: Vector3) -> void:
 	n.restart()
 
 
-## Duas nuvens de cada tipo, reaproveitadas em rodízio.
-func _nuvem(nome: String, quantas: int, vida: float, tamanho: float, forca: float, cor: Color, brilha: bool) -> void:
+## Algumas nuvens de cada tipo, reaproveitadas em rodízio.
+func _nuvem(nome: String, quantas: int, vida: float, tamanho: float, forca: float, cor: Color, brilha: bool, quantas_nuvens := 2) -> void:
 	var par: Array = []
-	for i in 2:
+	for i in quantas_nuvens:
 		var n := CPUParticles3D.new()
 		n.emitting = false
 		n.visible = false

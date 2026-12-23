@@ -53,8 +53,8 @@ func teste_o_bairro_inteiro_ate_a_vitoria() -> void:
 		if p.acabou():
 			break
 	igual(p.estado, Partida.Estado.VENCENDO, "estado")
-	igual(vistos.size(), 14, "camponeses")
-	igual(vistos.values().count("cepo"), 6, "Cepos")
+	igual(vistos.size(), 40, "gente da vila (o chefe caiu sem chamar reforço)")
+	igual(vistos.values().count("domingos"), 1, "Domingos")
 	confere(pico <= int(r["limites"]["inimigos_vivos"]), "vivos ao mesmo tempo: %d" % pico)
 	confere(p.terreno.fechadas.is_empty(), "as duas lenhas deviam abrir")
 	await jogar(5.0)
@@ -66,7 +66,7 @@ func teste_o_bairro_inteiro_ate_a_vitoria() -> void:
 	await fechar()
 
 
-func teste_nunca_mais_de_5_vivos_nem_de_2_golpeando() -> void:
+func teste_limite_de_vivos_e_de_golpes_por_vez() -> void:
 	for semente: int in [1, 2, 3]:
 		await abrir({"vazia": false, "semente": semente})
 		seed(semente)
@@ -85,8 +85,8 @@ func teste_nunca_mais_de_5_vivos_nem_de_2_golpeando() -> void:
 			golpes = maxi(golpes, p.camponeses.filter(func(c: Campones) -> bool:
 				return c.golpeando() and p.vez.alvo_de(c) == p.frade).size())
 			await passos(1)
-		igual(vivos, 5, "vivos no pico (semente %d)" % semente)
-		igual(golpes, 2, "golpeando no pico (semente %d)" % semente)
+		igual(vivos, int(r["limites"]["inimigos_vivos"]), "vivos no pico (semente %d)" % semente)
+		confere(golpes >= 2 and golpes <= int(r["medo"]["atacantes_no_venancio"]), "golpeando no pico: %d (semente %d)" % [golpes, semente])
 		await fechar()
 
 

@@ -88,6 +88,36 @@ def alerta():
                  (0.2, tom(330, 0.2) * queda(0.2, 0.05) + 0.4 * ruido(0.2, 500, 1800) * queda(0.2, 0.02)))
 
 
+def estalo_ossos():
+    """Lacaio que estoura: pancada seca e lascas de osso em volta."""
+    lascas = [(0.02 + 0.028 * i, (0.9 - 0.06 * i) * tom(1150 + 330 * ((i * 5) % 7), 0.06) * queda(0.06, 0.009)) for i in range(12)]
+    return somar(0.7, (0, 1.2 * ruido(0.3, 80, 900) * queda(0.3, 0.05)), (0, tom(70, 0.35) * queda(0.35, 0.08)), *lascas)
+
+
+def ordem():
+    """Avançar: duas batidas de báculo no chão e um sopro grave que sobe."""
+    batida = tom(120, 0.2) * queda(0.2, 0.04) + 0.6 * ruido(0.2, 200, 1400) * queda(0.2, 0.012)
+    t = tempo(0.5)
+    return somar(0.75, (0, batida), (0.13, 1.2 * batida), (0.15, 0.45 * tom(150 + 120 * t, 0.5) * queda(0.5, 0.18, 0.08)))
+
+
+def cortejo():
+    """Muitos se erguem: três sinos graves e a terra toda."""
+    terra = ruido(1.4, 50, 450) * queda(1.4, 0.35, 0.08)
+    return somar(2.2, (0, 0.8 * terra), (0, sino(196, 2.0, 0.6)), (0.12, 0.7 * sino(233, 1.8, 0.5)), (0.24, 0.6 * sino(294, 1.7, 0.5)))
+
+
+def tenaz():
+    """A tenaz fecha: ferro com ferro."""
+    return somar(0.4, *[(d, g * sum(a * tom(f, 0.35) * queda(0.35, m) for f, a, m in ((1480, 1, 0.05), (2310, 0.6, 0.035), (3870, 0.4, 0.02))))
+                        for d, g in ((0, 0.6), (0.045, 1.0))])
+
+
+def pronta():
+    """Habilidade de volta: uma nota curta."""
+    return somar(0.3, (0, 0.5 * tom(660, 0.12) * queda(0.12, 0.03)), (0.07, 0.6 * tom(990, 0.2) * queda(0.2, 0.05)))
+
+
 def vitoria():
     return somar(3.4, (0, sino(220, 3.2, 0.9)), (0.5, 0.7 * sino(261.6, 2.7, 0.8)), (1.0, 0.7 * sino(329.6, 2.3, 0.8)), (1.0, 0.5 * sino(110, 2.3, 1.0)))
 
@@ -97,7 +127,8 @@ def derrota():
     return somar(2.7, (0, sino(146.8, 2.5, 0.8)), (0.7, 0.8 * sino(138.6, 1.9, 0.7)), (0, 0.35 * ruido(2.6, 60, 300) * np.sin(np.pi * t / 2.6)))
 
 
-SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota]
+SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
+        estalo_ossos, ordem, cortejo, tenaz, pronta]
 
 if __name__ == "__main__":
     for f in SONS:

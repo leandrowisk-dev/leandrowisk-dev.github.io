@@ -4,7 +4,7 @@
 | Pasta | O que há |
 |---|---|
 | `cenas/principal.gd` | Junta tudo; fases da tela (abertura, jogando, pausa, vitória, derrota); salva o progresso |
-| `jogo/` | Só regra. `palco.gd` (o que todos enxergam) ← `frade`, `lacaio`, `campones` ← `grupo` ← `partida.gd` (vitória, derrota, separação). `terreno.gd` (onde se pisa), `vez.gd` (quem pode atacar), `corpo.gd`, `controle.gd` |
+| `jogo/` | Só regra. `palco.gd` (o que todos enxergam) ← `frade`, `lacaio`, `campones` ← `grupo` ← `luta.gd` (regras de luta, sem saber de fase) ← `partida.gd` (ponte, vitória, derrota). `terreno.gd` (onde se pisa), `vez.gd` (quem pode atacar), `corpo.gd`, `controle.gd` |
 | `arte/` | Só desenho. `cenario_ponte`, `tranqueira`, `efeitos`, `anel`, `seta`, `sombra_simples`; `pedreiro.gd` junta peças numa malha por material |
 | `interface/` | `hud`, `medidor`, `botao_acao`, `painel`, `estilo` (cores), `sons_do_jogo` (qual aviso toca qual som) |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
@@ -20,6 +20,10 @@ Progresso (`user://progresso.json`): `kit`, `bairros` (lista), `melhor_tempo` (p
 Campos novos: `controle.zona_morta`, `medo.desistir_s` (larga a perseguição e passa a vez),
 `medo.entra_de_longe` (de onde o reforço vem andando) e `separacao`, que absorveu `medo.separacao_minima`.
 **Números do GDD alterados:** `dano` do Cepo (25 → 18) e da Restolha (10 → 7), pelo Diretor.
+
+**Luta fora da ponte:** estenda `Luta`, chame `passo_da_luta(delta)` e `definir_contas(n)`, e sobrescreva `queda_na_vila`,
+`virar_corpo` e `chamar_reforco` como a `Partida` faz. Os números e o porquê de cada um estão em `combate.md`.
+Os botões e contas saem de uma folha só (`interface/caras.gd`): desenho novo de botão entra ali, para não gastar desenhos.
 
 ## O que mudou em `nucleo/`
 - `ator.gd`: o tempo da ação é contado na física, não no AnimationPlayer; `agir(nome, ritmo, marcos)`

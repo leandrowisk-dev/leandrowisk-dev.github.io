@@ -15,6 +15,8 @@ const GRUPO := &"lutadores"
 @export var cone := 0.4
 @export var ritmo_ataque := 1.0
 @export var giro := 12.0
+## A queda também pode ser mais ligeira: numa luta cheia, esperar o corpo cair é tempo morto.
+@export var ritmo_queda := 1.0
 
 ## Golpe só acerta a outra equipe. Vazio = sem equipe, acerta qualquer um.
 var equipe := ""
@@ -29,7 +31,14 @@ var raio := 0.3
 var nome := ""
 ## Quantos inimigos podem investir contra este ao mesmo tempo.
 var max_atacantes := 1
+## Segundos que ainda fica preso no lugar por um golpe (pode bater, não anda).
+var agarrado := 0.0
+## Quem deu o último golpe que valeu.
+var ultimo_golpe_de: Lutador
 var _imune_tropeco := 0.0
+var _empurrao := Vector3.ZERO
+
+const FREIO_DO_EMPURRAO := 12.0
 
 
 static func criar(slug: String, onde: Vector3) -> Lutador:
@@ -84,6 +93,7 @@ func apanhar(quanto: int, de: Lutador) -> bool:
 	var valor := _medir(quanto, de)
 	if valor <= 0:
 		return false
+	ultimo_golpe_de = de
 	vida = maxi(vida - valor, 0)
 	vida_mudou.emit(vida, vida_maxima)
 	Eventos.golpe_acertou.emit(de, self, valor)
@@ -102,8 +112,18 @@ func morrer() -> void:
 	vida = 0
 	direcao = Vector3.ZERO
 	remove_from_group(GRUPO)
-	agir("death")
+	agir("death", ritmo_queda)
 	Eventos.personagem_morreu.emit(self)
+
+
+## Joga o corpo para trás: `passo` é a direção e quantos metros ele desliza até parar.
+func empurrar(passo: Vector3) -> void:
+	_empurrao = Vector3(passo.x, 0, passo.z) * FREIO_DO_EMPURRAO
+
+
+## Fica preso no lugar por um tempo.
+func agarrar(segundos: float) -> void:
+	agarrado = maxf(agarrado, segundos)
 
 
 func olhar_para(ponto: Vector3) -> void:
@@ -122,6 +142,16 @@ func distancia(outro: Node3D) -> float:
 
 func rival(outro: Lutador) -> bool:
 	return outro != self and outro.vivo() and (equipe == "" or outro.equipe != equipe)
+
+
+## Todos os rivais dentro do alcance e do cone, do mais perto ao mais longe.
+func alvos_a_frente(ate: float, abertura: float) -> Array[Lutador]:
+	var todos: Array[Lutador] = []
+	for outro: Lutador in get_tree().get_nodes_in_group(GRUPO):
+		if rival(outro) and distancia(outro) <= ate and no_cone(outro, abertura):
+			todos.append(outro)
+	todos.sort_custom(func(a: Lutador, b: Lutador) -> bool: return distancia(a) < distancia(b))
+	return todos
 
 
 ## O rival vivo mais perto dentro do alcance e do cone de frente (abertura: 1 = só à frente, -1 = volta toda).
@@ -143,12 +173,16 @@ func no_cone(outro: Node3D, abertura: float) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_imune_tropeco = maxf(_imune_tropeco - delta, 0.0)
+	agarrado = maxf(agarrado - delta, 0.0)
+	if _empurrao.length() > 0.05:  # vale também para quem acabou de cair
+		mover(_empurrao * delta)
+		_empurrao *= exp(-FREIO_DO_EMPURRAO * delta)
 	if vivo():
 		_pensar(delta)
 	if not vivo():
 		return
 	var v := Vector3.ZERO
-	if not preso() and direcao.length() > 0.02:
+	if not preso() and agarrado <= 0.0 and direcao.length() > 0.02:
 		ator.soltar()
 		v = direcao.limit_length(1.0) * velocidade
 		mover(v * delta)

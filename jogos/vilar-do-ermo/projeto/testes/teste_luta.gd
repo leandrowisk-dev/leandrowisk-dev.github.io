@@ -2,19 +2,23 @@ extends "res://testes/caso_de_partida.gd"
 ## Golpes, tropeços e a janela da lâmina presa (critério 8).
 
 
-func teste_golpe_acerta_na_hora_e_libera_aos_0_6() -> void:
+func teste_golpe_acerta_na_hora_e_libera_logo() -> void:
 	await abrir()
 	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, 1.2), true)  # nas costas
 	p.frade.olhar_para(alvo.position)
 	p.frade.pedir("atacar")
-	await jogar(0.28)
+	await jogar(0.22)
 	igual(alvo.vida, 60, "vida antes do impacto")
 	await jogar(0.1)
 	igual(alvo.vida, 45, "vida depois do impacto")
+	confere(p.frade.preso(), "aos 0,32 s ainda está no golpe")
+	await jogar(0.05)
+	confere(not p.frade.preso(), "aos 0,37 s já pode andar ou usar outro botão")
+	p.frade._tentar("atacar")
+	confere(p.frade.ator.tempo > 0.3, "mas outro golpe só aos 0,48 s")
 	await jogar(0.15)
-	confere(p.frade.preso(), "aos 0,53 s ainda está no golpe")
-	await jogar(0.1)
-	confere(not p.frade.preso(), "aos 0,63 s já pode agir")
+	p.frade._tentar("atacar")
+	confere(p.frade.ator.tempo < 0.1, "aos 0,52 s golpeia de novo")
 	await fechar()
 
 
@@ -22,12 +26,12 @@ func teste_botao_apertado_cedo_fica_guardado() -> void:
 	await abrir()
 	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
 	p.frade.pedir("atacar")
-	await jogar(0.2)
-	p.frade.pedir("atacar")  # cedo demais: a espera de 0,15 s vence antes
-	await jogar(0.45)
+	await jogar(0.1)
+	p.frade.pedir("atacar")  # cedo demais: a espera de 0,25 s vence antes
+	await jogar(0.5)
 	confere(not p.frade.preso(), "não devia repetir o golpe")
 	p.frade.pedir("atacar")
-	await jogar(0.5)
+	await jogar(0.35)
 	p.frade.pedir("atacar")
 	await jogar(0.55)
 	igual(alvo.vida, 15, "três golpes no total")
@@ -80,9 +84,12 @@ func teste_venancio_apanha_tropeca_e_ganha_folego() -> void:
 	confere(p.frade.apanhar(10, c), "depois vale de novo")
 	confere(p.frade.ator.acao != "hit", "mas ainda não tropeça")
 	igual(p.frade.vida, p.frade.vida_maxima - 20, "calor")
-	await jogar(1.0)
+	await jogar(2.0)
 	p.frade.apanhar(10, c)
-	igual(p.frade.ator.acao, "hit", "depois de 1,5 s tropeça")
+	igual(p.frade.ator.acao, "hit", "depois de 2,5 s tropeça")
+	await jogar(2.6)
+	p.frade.apanhar(6, c)
+	confere(p.frade.ator.acao != "hit", "golpe pequeno não tira o controle")
 	await fechar()
 
 

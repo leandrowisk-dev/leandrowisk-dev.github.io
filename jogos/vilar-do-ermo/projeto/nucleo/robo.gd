@@ -6,6 +6,7 @@ extends Node
 ##   {"t": 1.0, "apertar": "direita", "por": 1.5}
 ##   {"t": 1.0, "arrastar": [0.2, 0.6, 0.3, 0.6], "por": 1}  (dedo na tela: de x,y até x,y, de 0 a 1)
 ##   {"t": 1.0, "tocar": "Atacar"}                           (toca no botão visível com esse texto)
+##   {"t": 1.0, "segurar": "Corpo", "por": 0.5}              (encosta e fica)
 ##   {"t": 2.0, "chamar": "trocar_personagem", "com": [1]}   (método da cena principal)
 ##   {"t": 3.0, "conferir": "vivos", "igual": 2}             (método ou variável da cena principal)
 ##   {"t": 4.0, "foto": "luta"}
@@ -22,6 +23,7 @@ var _relogio := 0.0
 var _anterior := 0.0
 var _dedo_andar := Vector2.INF
 var _piloto: Node
+var _ataque := Vector2.INF
 var _toques := 0
 var _relatorio := {"fotos": [], "falhas": [], "pico": {"desenhos": 0, "triangulos": 0, "nos": 0}}
 
@@ -102,6 +104,9 @@ func _executar(passo: Dictionary) -> void:
 	elif passo.has("tocar"):
 		if not _tocar_botao(passo["tocar"]):
 			_relatorio["falhas"].append("t=%.1f: não há botão visível '%s'" % [_relogio, passo["tocar"]])
+	elif passo.has("segurar"):
+		if not _tocar_botao(passo["segurar"], float(passo.get("por", 0.5))):
+			_relatorio["falhas"].append("t=%.1f: não há botão visível '%s'" % [_relogio, passo["segurar"]])
 	elif passo.has("piloto"):
 		_ligar_piloto(cena, passo)
 	elif passo.has("chamar"):
@@ -138,16 +143,16 @@ func _mover_dedo(onde: Vector2) -> void:
 	_dedo_andar = onde
 
 
-func _tocar_botao(texto: String) -> bool:
+func _tocar_botao(texto: String, por := 0.08) -> bool:
 	for botao: Button in get_tree().current_scene.find_children("*", "Button", true, false):
-		if botao.text == texto and botao.is_visible_in_tree():
+		if (botao.text == texto or botao.name == texto) and botao.is_visible_in_tree():
 			var onde := botao.get_global_transform_with_canvas() * (botao.size / 2.0)
 			_toques += 1
 			var indice := 1 + _toques % 4 if _dedo_andar != Vector2.INF else 0
 			_dedo(true, onde, indice)
 			if indice == 0:
 				_dedo_andar = Vector2.INF
-			_soltar.append({"dedo": onde, "indice": indice, "t": _relogio + 0.08})
+			_soltar.append({"dedo": onde, "indice": indice, "t": _relogio + por})
 			return true
 	return false
 
@@ -157,14 +162,37 @@ func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
 	if _piloto:
 		_piloto.queue_free()
 		_piloto = null
+		_segurar_ataque(false)
 	if passo["piloto"] == "":
 		_andar(Vector3.ZERO)
 		return
 	_piloto = (load("res://testes/piloto.gd") as GDScript).new()
 	_piloto.set("mover", _andar)
-	_piloto.set("apertar", func(acao: String) -> void: _tocar_botao(acao.capitalize()))
+	# o piloto fala em ações; a tela tem botões (o Corpo vale por dois)
+	_piloto.set("apertar", func(acao: String) -> void:
+		if acao == "erguer":
+			_tocar_botao("Corpo")
+		elif acao == "colher":
+			_tocar_botao("Corpo", 0.45)
+		else:
+			_tocar_botao({"avancar": "Avançar"}.get(acao, acao.capitalize())))
+	_piloto.set("segurar", _segurar_ataque)
 	add_child(_piloto)
 	_piloto.call("preparar", cena.get("partida"), passo["piloto"], int(passo.get("semente", 7)), float(passo.get("esquiva", 0.8)), float(passo.get("vagar", 1.0)))
+
+
+## Dedo que fica em Atacar enquanto o piloto quiser.
+func _segurar_ataque(sim: bool) -> void:
+	if sim == (_ataque != Vector2.INF):
+		return
+	if not sim:
+		_dedo(false, _ataque, 9)
+		_ataque = Vector2.INF
+		return
+	var botao := get_tree().current_scene.find_children("Atacar", "Button", true, false)[0] as Button
+	if botao.is_visible_in_tree():
+		_ataque = botao.get_global_transform_with_canvas() * (botao.size / 2.0)
+		_dedo(true, _ataque, 9)
 
 
 func _andar(direcao: Vector3) -> void:
@@ -185,6 +213,8 @@ func _andar(direcao: Vector3) -> void:
 func _fotografar(nome: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	if _relatorio["fotos"].is_empty():
+		RenderingServer.force_draw(false)  # a primeira vez desenha a folha dos botões, uma vez só: não conta
 	RenderingServer.force_draw(false)
 	var pico: Dictionary = _relatorio["pico"]
 	pico["desenhos"] = maxi(pico["desenhos"], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))

@@ -5,6 +5,12 @@ extends CanvasLayer
 signal pediu(o_que: String)
 
 const MARGEM := 30.0
+const ATACAR := 176.0
+const CORPO := 132.0
+const HABILIDADE := 114.0
+## Os outros botões ficam em arco em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima)].
+const ARCO := {"corpo": 176.0, "avancar": 210.0, "estalar": 243.0, "cortejo": 276.0}
+const RAIO_DO_ARCO := 208.0
 
 var _jogo := Control.new()
 var _medidor := Medidor.new()
@@ -14,22 +20,29 @@ var _pausa: BotaoToque
 var _ferida := ColorRect.new()
 var _dor := 0.0
 var _zona := Estilo.rotulo("", 44)
+var _numeros := Numeros.new()
+var _chefe := BarraDoChefe.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(Caras.new())
 	_montar_ferida()
 	_jogo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_jogo)
+	_jogo.add_child(_numeros)  # por baixo dos botões
+	_jogo.add_child(_chefe)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(polegar)
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
-	_botoes["atacar"] = BotaoAcao.criar("atacar", "Atacar", 190, Color(0.96, 0.84, 0.62))
-	_botoes["erguer"] = BotaoAcao.criar("erguer", "Erguer", 142, Estilo.VERDE)
-	_botoes["colher"] = BotaoAcao.criar("colher", "Colher", 142, Estilo.CALOR)
+	_botoes["atacar"] = BotaoAcao.criar("atacar", ATACAR)
+	_botoes["corpo"] = BotaoAcao.criar("corpo", CORPO)
+	_botoes["avancar"] = BotaoAcao.criar("avancar", HABILIDADE)
+	_botoes["estalar"] = BotaoAcao.criar("estalar", HABILIDADE)
+	_botoes["cortejo"] = BotaoAcao.criar("cortejo", HABILIDADE)
 	for b: BotaoAcao in _botoes.values():
 		_jogo.add_child(b)
 	_pausa = BotaoToque.new("II")
@@ -46,7 +59,11 @@ func _ready() -> void:
 	add_child(painel)
 	painel.escolheu.connect(func(botao: String) -> void: pediu.emit(botao))
 	Eventos.opcoes_mudaram.connect(_acender)
-	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _acender(false, false))
+	Eventos.habilidade_pode.connect(func(nome: String, sim: bool) -> void: (_botoes[nome] as BotaoAcao).acender(sim))
+	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void:
+		for nome: String in _botoes:
+			if nome != "atacar":
+				(_botoes[nome] as BotaoAcao).acender(false))
 	Eventos.venancio_ferido.connect(func(_quanto: int) -> void: _dor = 1.0)
 	get_viewport().size_changed.connect(_arrumar)
 	_arrumar()
@@ -66,8 +83,7 @@ func anunciar(texto: String) -> void:
 
 
 func _acender(erguer: bool, colher: bool) -> void:
-	(_botoes["erguer"] as BotaoAcao).acender(erguer)
-	(_botoes["colher"] as BotaoAcao).acender(colher)
+	(_botoes["corpo"] as BotaoAcao).usos(erguer, colher)
 
 
 func _arrumar() -> void:
@@ -77,9 +93,12 @@ func _arrumar() -> void:
 	janela.content_scale_factor = 1.75 if em_pe else 1.0
 	var tela := get_viewport().get_visible_rect().size
 	var canto := tela - Vector2(MARGEM, MARGEM + (90.0 if em_pe else 0.0))
-	(_botoes["atacar"] as Control).position = canto - Vector2(190, 190)
-	(_botoes["erguer"] as Control).position = canto - Vector2(172, 348)
-	(_botoes["colher"] as Control).position = canto - Vector2(350, 158)
+	var centro := canto - Vector2(ATACAR, ATACAR) / 2.0
+	(_botoes["atacar"] as Control).position = centro - Vector2(ATACAR, ATACAR) / 2.0
+	for nome: String in ARCO:
+		var b: BotaoAcao = _botoes[nome]
+		b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(ARCO[nome])) * RAIO_DO_ARCO - b.size / 2.0
+	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 456.0), 26.0 if not em_pe else 170.0)
 	_pausa.position = Vector2(tela.x - MARGEM - _pausa.size.x, 22)
 	_zona.size = Vector2(tela.x, 60)
 	_zona.position = Vector2(0, tela.y * 0.2)

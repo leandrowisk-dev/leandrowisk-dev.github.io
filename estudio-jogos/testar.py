@@ -5,6 +5,7 @@ Uso:
     python3 estudio-jogos/testar.py <jogo>                 # tudo, em paralelo
     python3 estudio-jogos/testar.py <jogo> --so testes     # só os testes automáticos
     python3 estudio-jogos/testar.py <jogo> --so robo       # só o robô jogando
+    python3 estudio-jogos/testar.py <jogo> --roteiros vitoria,toque   # só estes roteiros
 
 1. Importa os arquivos e falha se a Godot reclamar de qualquer coisa.
 2. Roda projeto/testes/teste_*.gd.
@@ -78,6 +79,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("jogo")
     p.add_argument("--so", choices=["testes", "robo"])
+    p.add_argument("--roteiros", default="", help="nomes separados por vírgula; só o robô, só estes")
     a = p.parse_args()
     raiz = projeto(a.jogo)
     problemas = importar(a.jogo)
@@ -86,9 +88,14 @@ def main() -> int:
         return 1
     ruim = False
     with ThreadPoolExecutor(4) as fila:
-        tarefas = [] if a.so == "robo" else [fila.submit(testes, a.jogo)]
+        tarefas = [] if a.so == "robo" or a.roteiros else [fila.submit(testes, a.jogo)]
         if a.so != "testes":
             roteiros = sorted(r.stem for r in (raiz / "testes/roteiros").glob("*.json"))
+            if a.roteiros:
+                pedidos = a.roteiros.split(",")
+                if faltam := set(pedidos) - set(roteiros):
+                    p.error(f"roteiro não existe: {', '.join(sorted(faltam))}")
+                roteiros = pedidos
             tarefas += [fila.submit(robo, a.jogo, r, t) for r in roteiros for t in TELAS]
         for t in tarefas:
             nome, falhas, resumo = t.result()

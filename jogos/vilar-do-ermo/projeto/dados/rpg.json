@@ -21,26 +21,26 @@
     "teto_contas": 7,
     "teto_contas_com_venancio_leve": 14,
     "conta_alem_do_teto": {"lacaio_vida_pct": 8, "lacaio_dano_pct": 8},
-    "dizimo_calor": 3,
+    "dizimo_calor": 2,
     "lacaio_de_elite": {"vem_de": ["capataz", "chefe"], "vida_vezes": 1.6, "dano_vezes": 1.4, "escala": 1.08, "maximo": 2},
-    "sem_lacaio": {"atacantes_no_venancio": 3, "inimigo_hesita_vezes": 0.0, "inimigo_recua": false},
+    "sem_lacaio": {"atacantes_no_venancio": 4, "inimigo_hesita_vezes": 0.0, "inimigo_recua": false},
     "formacao": {"por_fila": 3, "distancia_lado": 1.1, "distancia_fila": 1.2},
     "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0}
   },
   "habilidades": {
     "avancar": {
-      "nome": "Toque de avançar", "fatia": 2, "nivel": 2, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967,
+      "nome": "Toque de avançar", "fatia": 2, "nivel": 2, "animacao": "cast", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8,
       "recarga_s": 12.0, "calor": 0, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
-      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [40, 60, 80], "velocidade_vezes": [1.4, 1.5, 1.6]}
+      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}
     },
     "estalar": {
-      "nome": "Estalar ossos", "fatia": 2, "nivel": 3, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967,
-      "recarga_s": 8.0, "calor": 0, "minimo_lacaios": 1, "alcance": 12.0, "raio": 3.0, "tropeca": true, "deixa_corpo": false,
-      "por_grau": {"dano": [40, 55, 70], "raio": [3.0, 3.3, 3.6]}
+      "nome": "Estalar ossos", "fatia": 2, "nivel": 3, "animacao": "cast", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8,
+      "recarga_s": 10.0, "calor": 0, "minimo_lacaios": 1, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 1.2, "deixa_corpo": false,
+      "por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}
     },
     "cortejo": {
-      "nome": "Cortejo", "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267, "livre_anim_s": 2.233,
-      "recarga_s": 40.0, "calor": 20, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true,
+      "nome": "Cortejo", "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5,
+      "recarga_s": 30.0, "calor": 20, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
       "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
     },
     "vala": {
@@ -128,6 +128,9 @@
     "_leia": "Cada variante parte da ficha base em regras.json; _vezes multiplica o campo. tom multiplica a cor da textura. desde_forca = F minima para aparecer. Campos de texto dizem o comportamento, descrito no gdd.md.",
     "cepo": {"base": "cepo", "fatia": 2, "xp": 10, "desde_forca": 0, "elite": false},
     "restolha": {"base": "restolha", "fatia": 2, "xp": 6, "desde_forca": 0, "elite": false},
+    "ajudante": {"base": "ajudante", "fatia": 2, "xp": 4, "desde_forca": 0, "elite": false},
+    "vizinha": {"base": "vizinha", "fatia": 2, "xp": 2, "desde_forca": 0, "elite": false},
+    "domingos": {"base": "domingos", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "desde_forca": 1},
     "miliciano": {
       "base": "cepo", "nome": "o Miliciano", "fatia": 2, "xp": 14, "desde_forca": 2, "elite": false,
       "vida_vezes": 1.25, "dano_vezes": 1.1, "ritmo_ataque": 0.95, "escala": 1.03, "tom": "#9DA6B4",

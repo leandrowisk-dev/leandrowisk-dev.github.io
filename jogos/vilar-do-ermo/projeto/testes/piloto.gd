@@ -6,11 +6,16 @@ extends Node
 ## quando não há ninguém prestes a golpear.
 ## Tem o vagar de gente: entre um golpe e o próximo passam 0,25 a 0,7 s a mais que o mínimo, leva
 ## 0,3 a 0,8 s para decidir o que fazer com um corpo e 0,6 a 1,6 s para seguir caminho.
+## Segura Atacar enquanto há alguém ao alcance; solta para desviar, usar corpo ou habilidade.
+## Habilidades, com a demora dele: avançar com 2 lacaios ou mais e gente perto; estalar quando o estouro pega 3 ou
+## um chefe; cortejo com 2 corpos em volta. "colher" e "erguer" ficam sem o que a estratégia delas proíbe.
 ## Os comandos saem por `mover` (Vector3 no chão) e `apertar` (ação).
 
 const REACAO := 0.25
 const PENSA := 0.1
-const VAGAR_GOLPE: Array[float] = [0.25, 0.7]
+const VAGAR_HABILIDADE: Array[float] = [0.6, 2.5]
+## Quem está aprendendo também demora a achar o botão de bater.
+const VAGAR_GOLPE: Array[float] = [0.1, 0.5]
 const VAGAR_CORPO: Array[float] = [0.3, 0.8]
 const VAGAR_CAMINHO: Array[float] = [0.6, 1.6]
 
@@ -21,7 +26,8 @@ var esquiva := 0.65
 var vagar := 1.0
 var mover: Callable
 var apertar: Callable
-var contagem := {"ataques": 0, "erguidos": 0, "colhidos": 0, "desvios": 0, "dano": 0}
+var segurar: Callable
+var contagem := {"ataques": 0, "erguidos": 0, "colhidos": 0, "desvios": 0, "habilidades": 0}
 var _sorte := RandomNumberGenerator.new()
 var _t := 0.0
 var _direcao := Vector3.ZERO
@@ -30,6 +36,9 @@ var _apertou := 0.0
 var _querido: Corpo
 var _pensa_corpo := 0.0
 var _pensa_caminho := 0.0
+var _pensa_habilidade := 0.0
+var _pensa_golpe := 0.0
+var _batendo := false
 
 
 func preparar(qual: Partida, como: String, semente: int, habilidade := 0.65, demora := 1.0) -> void:
@@ -44,6 +53,11 @@ func preparar(qual: Partida, como: String, semente: int, habilidade := 0.65, dem
 		mover = func(d: Vector3) -> void: partida.frade.direcao = d
 	if not apertar.is_valid():
 		apertar = func(a: String) -> void: partida.frade.pedir(a)
+	if not segurar.is_valid():
+		segurar = func(sim: bool) -> void:
+			if sim and not partida.frade.segurando:
+				partida.frade.pedir("atacar")
+			partida.frade.segurando = sim
 
 
 func _physics_process(delta: float) -> void:
@@ -59,7 +73,10 @@ func _physics_process(delta: float) -> void:
 	_t -= delta
 	if _t <= 0.0:
 		_t = PENSA
+		_batendo = false
 		_direcao = _pensar()
+		segurar.call(_batendo)
+	_pensa_habilidade -= delta
 	mover.call(_direcao)
 
 
@@ -67,7 +84,8 @@ func _observar(delta: float) -> void:
 	for c: Campones in partida.camponeses:
 		if c.golpeando():
 			if not _vistos.has(c):
-				_vistos[c] = [0.0, _sorte.randf() < esquiva]
+				# só desvia do que dói: machado e tenaz
+				_vistos[c] = [0.0, c.dano >= 10 and _sorte.randf() < esquiva]
 			_vistos[c][0] += delta
 		else:
 			_vistos.erase(c)
@@ -93,6 +111,12 @@ func _pensar() -> Vector3:
 		return lado
 	if frade.preso():
 		return Vector3.ZERO
+	var qual := _querer_habilidade()
+	if qual != "":
+		_pensa_habilidade = vagar * _sorte.randf_range(VAGAR_HABILIDADE[0], VAGAR_HABILIDADE[1])
+		contagem["habilidades"] += 1
+		apertar.call(qual)
+		return Vector3.ZERO
 	var uso := _querer_corpo()
 	if uso[0] != null and not _aperto():
 		var corpo: Corpo = uso[0]
@@ -110,16 +134,42 @@ func _pensar() -> Vector3:
 		return _seguir()
 	if frade.distancia(alvo) <= 1.55:
 		if frade.no_cone(alvo, -0.2) or frade.distancia(alvo) < 0.9:
-			_apertar("atacar")
+			if _pensa_golpe > 0.0:
+				_pensa_golpe -= PENSA
+				return Vector3.ZERO
+			_batendo = true
 			return Vector3.ZERO
+	else:
+		_pensa_golpe = vagar * _sorte.randf_range(VAGAR_GOLPE[0], VAGAR_GOLPE[1])
 	return _ate(alvo.position)
+
+
+func _querer_habilidade() -> String:
+	var f := partida.frade as Frade
+	if _pensa_habilidade > 0.0 or f.preso() or estrategia == "colher":
+		return ""
+	var perto := partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0)
+	var chefe := perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false))
+	if perto.is_empty():
+		return ""
+	if f.pode_usar("cortejo") and f.vida > 45 and not _aperto() \
+			and partida.corpos.filter(func(c: Corpo) -> bool: return c.usavel() and c.position.distance_to(f.position) < 7.0).size() >= 2:
+		return "cortejo"
+	if f.pode_usar("avancar") and partida.contas() >= 2 and (perto.size() >= 3 or chefe):
+		return "avancar"
+	if f.pode_usar("estalar") and partida.contas() >= 2:
+		for l in partida.lacaios:
+			var pega := partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and l.distancia(c) < 3.0)
+			if pega.size() >= 3 or pega.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.descoberto()):
+				return "estalar"
+	return ""
 
 
 func _apertar(acao: String) -> void:
 	if _apertou > 0.0:
 		return
-	_apertou = 0.6 + vagar * _sorte.randf_range(VAGAR_GOLPE[0], VAGAR_GOLPE[1]) if acao == "atacar" else 0.2
-	contagem[{"atacar": "ataques", "erguer": "erguidos", "colher": "colhidos"}[acao]] += 1
+	_apertou = 0.6
+	contagem[{"erguer": "erguidos", "colher": "colhidos"}[acao]] += 1
 	apertar.call(acao)
 
 
@@ -128,7 +178,7 @@ func _perigo() -> Campones:
 	for c: Campones in _vistos:
 		var visto: Array = _vistos[c]
 		if visto[1] and visto[0] >= REACAO and c.vivo() and partida.frade.distancia(c) < c.alcance + 0.4 \
-				and c.ator.tempo < float(c.ator.ficha["impactos"]["attack"]) and c.no_cone(partida.frade, 0.3):
+				and c.ator.tempo < float(c.ficha.get("morde_anim_s", c.ator.ficha["impactos"]["attack"])) and c.no_cone(partida.frade, 0.3):
 			return c
 	return null
 
@@ -150,7 +200,7 @@ func _melhor_alvo() -> Campones:
 			continue
 		var n := partida.frade.distancia(c) - (2.0 if c.descoberto() else 0.0) - (0.8 if c.vida < c.vida_maxima else 0.0)
 		# machado no alto vindo para cá: não entra na frente
-		if c.tipo == "cepo" and c.golpeando() and not c.descoberto() and c.ator.tempo < 0.6:
+		if c.dano >= 10 and c.golpeando() and not c.descoberto() and c.ator.tempo < 0.6:
 			n += 2.0
 		if n < nota:
 			nota = n
@@ -170,25 +220,25 @@ func _mais_perto() -> Campones:
 func _querer_corpo() -> Array:
 	var f := partida.frade as Frade
 	var falta := f.vida_maxima - f.vida
-	var cabe := partida.contas() < int(partida.regras["limites"]["lacaios_vivos"])
+	var cabe := partida.contas() < partida.contas_maximas
 	var custo := int(partida.regras["erguer"]["custo_calor"])
 	var melhor: Corpo = null
 	for c in partida.corpos:
-		if c.usavel() and f.position.distance_to(c.position) < 9.0 and (melhor == null \
+		if c.usavel() and f.position.distance_to(c.position) < 7.0 and (melhor == null \
 				or f.position.distance_to(c.position) < f.position.distance_to(melhor.position)):
 			melhor = c
 	if melhor == null:
 		return [null, ""]
 	match estrategia:
 		"erguer":
-			return [melhor, "erguer"] if cabe and f.vida > custo + 1 else [null, ""]
+			return [melhor, "erguer"] if cabe and f.vida > custo + 1 and (partida.contas() <= partida.contas_maximas - 3 or not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)) else [null, ""]
 		"colher":
 			return [melhor, "colher"] if falta >= mini(melhor.calor, 15) else [null, ""]
-	# misturar: chama enquanto tem calor de sobra, colhe quando falta
-	var sobra := f.vida - custo
-	if cabe and (sobra >= 55 or (sobra >= 35 and melhor.tipo == "restolha")):
+	# misturar: com luta em volta, só repõe o exército quando ele encolheu e só colhe quando o calor aperta
+	var calmo := not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)
+	if cabe and f.vida - custo >= 30 and (calmo or partida.contas() <= partida.contas_maximas - 3):
 		return [melhor, "erguer"]
-	if falta >= melhor.calor * 0.7:
+	if falta >= mini(melhor.calor, 15) and f.vida < (90 if calmo else 50):
 		return [melhor, "colher"]
 	return [null, ""]
 

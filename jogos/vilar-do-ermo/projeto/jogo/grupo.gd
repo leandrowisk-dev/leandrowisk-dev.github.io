@@ -17,6 +17,8 @@ var _espera := -1.0
 var _faltam: Array = []
 var _relogio := 0.0
 var _voz_acabou := false
+var _avisando := 0.0
+var _reforcos := 0
 
 
 func _init(da_partida: Palco, os_dados: Dictionary, busca: Callable) -> void:
@@ -44,8 +46,12 @@ func passo(delta: float) -> void:
 		disparado = true
 		criar()
 		perceber()
-	if percebeu and not _voz_acabou and _voz_interrompida():
-		todos_lutam()
+	if percebeu and not _voz_acabou:
+		_avisando += delta
+		if _voz_interrompida():
+			todos_lutam()
+		elif _avisando >= float(partida.regras["medo"]["aviso_basta_s"]):
+			_os_outros_vao()
 	if _faltam.is_empty():
 		return
 	if disparado:
@@ -84,6 +90,25 @@ func todos_lutam() -> void:
 	for c in vivos:
 		if c.estado != Campones.Estado.ENTRA:
 			c.lutar()
+
+
+## O aviso já se ouviu: os outros não esperam a voz terminar.
+func _os_outros_vao() -> void:
+	_voz_acabou = true
+	for c in vivos:
+		if c != voz and c.estado != Campones.Estado.ENTRA:
+			c.lutar()
+
+
+## O chefe chamou: vem metade dos reforços de cada vez (a outra metade fica para o segundo chamado).
+func reforcar() -> void:
+	var todos: Array = dados.get("reforcos", [])
+	var metade := ceili(todos.size() / 2.0)
+	for m: Dictionary in todos.slice(_reforcos * metade, (_reforcos + 1) * metade):
+		var novo := m.duplicate()
+		novo["atraso_s"] = _relogio + float(m["atraso_s"])
+		_faltam.append(novo)
+	_reforcos += 1
 
 
 ## Alguém terminou de entrar em cena.
@@ -134,7 +159,7 @@ func _por_em_cena(m: Dictionary) -> void:
 	c.terminou_o_aviso.connect(todos_lutam)
 	c.chegou_ao_posto.connect(chegou.bind(c))
 	vivos.append(c)
-	if m == dados["membros"][int(dados["alerta"])]:
+	if voz == null and m == dados["membros"][int(dados["alerta"])]:
 		voz = c
 	partida.receber_campones(c)
 	c.olhar_para(Terreno.ponto(0.0, float(m["avanco"]) - 4.0))

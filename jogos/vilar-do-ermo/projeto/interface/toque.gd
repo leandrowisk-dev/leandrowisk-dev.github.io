@@ -23,3 +23,9 @@ static func encostou(botao: Button, evento: InputEvent, redondo := false) -> boo
 		return false
 	botao.get_viewport().set_input_as_handled()
 	return true
+
+
+## Este dedo saiu da tela? (O dedo pode ter escorregado para fora do botão: vale do mesmo jeito.)
+static func soltou(evento: InputEvent, dedo: int) -> bool:
+	var toque := evento as InputEventScreenTouch
+	return toque != null and not toque.pressed and toque.index == dedo

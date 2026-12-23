@@ -1,0 +1,22 @@
+[
+  {"t": 0.2, "chamar": "zerar_progresso"},
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_roda", "com": [5, 5]},
+  {"t": 3.0, "foto": "0-pronto"},
+  {"t": 3.1, "arrastar": [0.2, 0.7, 0.2, 0.705], "por": 12},
+  {"t": 3.2, "segurar": "Atacar", "por": 1.1},
+  {"t": 3.52, "foto": "1-golpe"},
+  {"t": 3.7, "foto": "2-numeros"},
+  {"quando": "golpeando", "igual": true, "ate": 0.5},
+  {"t": 5.2, "conferir": "golpeando", "igual": false},
+  {"t": 5.3, "chamar": "montar_roda", "com": [5, 0]},
+  {"t": 5.6, "tocar": "Avançar"},
+  {"quando": "avancando", "igual": true, "ate": 2},
+  {"espera": 0.15, "foto": "3-avancar"},
+  {"espera": 0.5, "tocar": "Estalar"},
+  {"quando": "estourou", "igual": true, "ate": 2, "foto": "4-estalar"},
+  {"espera": 0.3, "foto": "4b-recarga"},
+  {"espera": 0.8, "tocar": "Cortejo"},
+  {"quando": "chamado_no_auge", "igual": true, "ate": 3, "foto": "5-cortejo"},
+  {"espera": 0.1, "fim": true}
+]

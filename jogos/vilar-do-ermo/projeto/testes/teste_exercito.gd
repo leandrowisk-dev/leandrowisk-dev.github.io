@@ -1,0 +1,241 @@
+extends "res://testes/caso_de_partida.gd"
+## Golpe em arco, segurar, exército, dízimo, habilidades e o chefe (gdd.md, seções 4, 9 e 12).
+
+
+func _lacaio(onde: Vector3) -> Lacaio:
+	var l := p.nascer_lacaio(onde, onde + Vector3(0, 0, -5)) as Lacaio
+	p.lacaios.append(l)
+	return l
+
+
+func _pronto(l: Lacaio) -> void:
+	await ate(func() -> bool: return l.pronto)
+
+
+func teste_golpe_pega_o_arco_e_empurra() -> void:
+	await abrir()
+	var f := p.frade.position
+	var frente := [p.criar_campones("cepo", f + Vector3(-0.8, 0, -1.2), true), p.criar_campones("ajudante", f + Vector3(0, 0, -1.3), true),
+		p.criar_campones("restolha", f + Vector3(0.8, 0, -1.2), true)]
+	var atras := p.criar_campones("cepo", f + Vector3(0, 0, 1.6), true)
+	p.frade.pedir("atacar")
+	await jogar(0.3)
+	for c: Campones in frente:
+		igual(c.vida, c.vida_maxima - 15, "%s no arco" % c.tipo)
+	igual(atras.vida, atras.vida_maxima, "quem está atrás")
+	await jogar(0.5)
+	var leve: float = -frente[1].position.z + f.z - 1.3
+	var pesado: float = Vector2(frente[0].position.x, frente[0].position.z - f.z).length() - Vector2(0.8, 1.2).length()
+	confere(leve > 0.35 and leve < 0.7, "o Ajudante andou %.2f m para trás" % leve)
+	confere(pesado < leve * 0.6, "o Cepo é pesado: %.2f m" % pesado)
+	await fechar()
+
+
+func teste_vizinha_cai_com_um_golpe_e_o_ajudante_com_dois() -> void:
+	await abrir()
+	var v := p.criar_campones("vizinha", p.frade.position + Vector3(0.4, 0, -1.2), true)
+	var a := p.criar_campones("ajudante", p.frade.position + Vector3(-0.4, 0, -1.2), true)
+	p.frade.pedir("atacar")
+	await jogar(0.55)
+	igual([v.vivo(), a.vivo()], [false, true], "depois de um golpe")
+	p.frade.pedir("atacar")
+	await jogar(0.4)
+	igual(a.vivo(), false, "Ajudante depois de dois")
+	await fechar()
+
+
+func teste_segurar_repete_e_vai_ate_o_alvo() -> void:
+	await abrir()
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -4), true)
+	p.frade.segurando = true
+	confere(await ate(func() -> bool:
+		p.frade.direcao = Vector3.ZERO  # polegar solto
+		return alvo.vida <= alvo.vida_maxima - 30, 3.0), "devia ir até ele e bater duas vezes")
+	p.frade.segurando = false
+	await jogar(0.6)
+	var antes := alvo.vida
+	await jogar(1.0)
+	igual(alvo.vida, antes, "soltou, parou")
+	await fechar()
+
+
+func teste_andar_cancela_a_recuperacao_mas_nao_o_golpe() -> void:
+	await abrir()
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
+	var de := p.frade.position
+	p.frade.pedir("atacar")
+	for i in 14:
+		p.frade.direcao = Vector3(1, 0, 0)
+		await passos(1)
+	igual(p.frade.position, de, "antes do acerto fica no lugar")
+	for i in 14:
+		p.frade.direcao = Vector3(1, 0, 0)
+		await passos(1)
+	confere(alvo.vida < alvo.vida_maxima, "o golpe sai")
+	confere(p.frade.position.x > de.x + 0.2, "anda antes do fim da animação")
+	await fechar()
+
+
+func teste_dizimo_so_de_quem_o_lacaio_derruba() -> void:
+	await abrir()
+	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
+	await _pronto(l)
+	p.frade.vida = 50
+	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
+	igual(p.frade.vida, 50 + int(Dados.tabela("rpg")["exercito"]["dizimo_calor"]), "calor com a queda do lacaio")
+	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
+	igual(p.frade.vida, 50 + int(Dados.tabela("rpg")["exercito"]["dizimo_calor"]), "a dele não paga")
+	await fechar()
+
+
+func teste_sem_lacaio_a_vila_perde_o_medo() -> void:
+	await abrir()
+	p.quedas = 10
+	var c := p.criar_campones("restolha", p.frade.position + Vector3(0, 0, -3))
+	await passos(2)
+	igual(p.frade.max_atacantes, int(Dados.tabela("rpg")["exercito"]["sem_lacaio"]["atacantes_no_venancio"]), "atacantes sem exército")
+	c.ver_queda(c.position)
+	confere(c.estado != Campones.Estado.RECUA, "ninguém recua")
+	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
+	await passos(2)
+	igual(p.frade.max_atacantes, int(r["medo"]["atacantes_no_venancio"]), "atacantes com exército")
+	c.ver_queda(c.position)
+	igual(c.estado, Campones.Estado.RECUA, "com exército, o medo volta")
+	confere(l.vivo(), "lacaio de pé")
+	await fechar()
+
+
+func teste_avancar_manda_e_fortalece_o_exercito() -> void:
+	await abrir()
+	var recusas := [0]
+	var ouvir := func(_a: String) -> void: recusas[0] += 1
+	Eventos.recusou.connect(ouvir)
+	p.frade.pedir("avancar")
+	igual(recusas[0], 1, "sem lacaio, recusa")
+	igual(float(p.frade.recargas.get("avancar", 0.0)), 0.0, "recusa não gasta recarga")
+	Eventos.recusou.disconnect(ouvir)
+	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
+	await _pronto(l)
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -8.8), true)
+	alvo.vida_maxima = 999
+	alvo.vida = 999
+	p.frade.pedir("avancar")
+	await jogar(0.55)
+	confere(p.avancando(), "a ordem devia valer aos 0,5 s")
+	confere(await ate(func() -> bool: return alvo.vida < 999, 4.0), "o lacaio devia chegar e bater")
+	igual(999 - alvo.vida, int(r["lacaio"]["dano"]) * 2, "dano dobrado")
+	confere(float(p.frade.recargas["avancar"]) > 5.0, "recarga")
+	await fechar()
+
+
+func teste_estalar_gasta_um_lacaio_e_fere_em_volta() -> void:
+	await abrir()
+	var perto := _lacaio(p.frade.position + Vector3(0, 0, -4))
+	var longe := _lacaio(p.frade.position + Vector3(3, 0, 1))
+	await _pronto(perto)
+	perto.figurante = true
+	longe.figurante = true
+	var a := p.criar_campones("vizinha", perto.position + Vector3(1, 0, -1), true)
+	var b := p.criar_campones("cepo", perto.position + Vector3(-1.5, 0, 0), true)
+	var c := p.criar_campones("cepo", perto.position + Vector3(0, 0, -5), true)
+	p.frade.pedir("estalar")
+	await jogar(0.55)
+	igual(p.lacaios, [longe] as Array[Lutador], "estoura o que está no meio deles")
+	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [false, 22, 0], "quem o estouro pega")
+	igual(p.frade.vida, p.frade.vida_maxima, "calor não paga")
+	await fechar()
+
+
+func teste_cortejo_ergue_todos_e_o_que_passa_das_contas_dura_pouco() -> void:
+	await abrir({"contas": 1})
+	for i in 3:
+		await por_corpo("restolha", 1.0 + i)
+	p.frade.pedir("cortejo")
+	await jogar(0.9)
+	igual(p.contas(), 3, "lacaios")
+	igual(p.corpos.size(), 0, "corpos")
+	igual(p.frade.vida, p.frade.vida_maxima - 20, "calor")
+	await jogar(14.2)
+	igual(p.contas(), 1, "só fica quem cabe nas contas")
+	await fechar()
+
+
+func teste_apanhar_no_meio_da_habilidade_nao_gasta_nada() -> void:
+	await abrir()
+	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
+	await _pronto(l)
+	var inimigo := p.criar_campones("cepo", Vector3(5, 0, -3), true)
+	p.frade.pedir("estalar")
+	await jogar(0.3)
+	p.frade.apanhar(18, inimigo)
+	await jogar(0.6)
+	confere(l.vivo(), "o lacaio continua")
+	confere(p.frade.pode_usar("estalar"), "sem recarga gasta")
+	await fechar()
+
+
+func teste_tenaz_prende_e_bate_duas_vezes() -> void:
+	await abrir()
+	var f: Dictionary = r["inimigos"]["domingos"]
+	var d := p.criar_campones("domingos", p.frade.position + Vector3(0, 0, -1.4), true)
+	d.olhar_para(p.frade.position)
+	d._golpear(p.frade)
+	await jogar(0.55)
+	confere(p.frade.agarrado > 0.0, "a tenaz devia prender aos 0,49 s")
+	igual(p.frade.vida, p.frade.vida_maxima, "prender não fere")
+	await jogar(0.7)
+	igual(p.frade.vida_maxima - p.frade.vida, int(f["dano"]) + int(f["dano_segundo"]), "as duas batidas valem")
+	await jogar(0.2)
+	igual(p.frade.agarrado, 0.0, "solta")
+	await jogar(2.0)
+	# quem sai antes da mordida escapa das duas
+	var antes := p.frade.vida
+	d.olhar_para(p.frade.position)
+	d._golpear(p.frade)
+	await jogar(0.3)
+	p.frade.position.x += 3.0
+	await jogar(1.2)
+	igual(p.frade.vida, antes, "escapou")
+	await fechar()
+
+
+func teste_chefe_ferido_chama_reforco() -> void:
+	await abrir({"vazia": false})
+	for g in p.grupos:
+		g.criado = true
+		g.disparado = true
+	var g := p.grupo("portas")
+	g.criado = false
+	g.criar()
+	p.frade.protegido = true
+	await jogar(2.0)
+	var chefe: Campones = p.camponeses.filter(func(c: Campones) -> bool: return c.tipo == "domingos")[0]
+	var antes := g.vivos.size() + g._faltam.size()
+	chefe.apanhar(int(chefe.vida_maxima * 0.4), p.frade)
+	confere(await ate(func() -> bool: return g._reforcos == 1, 8.0), "devia chamar abaixo de 66%")
+	igual(g.vivos.size() + g._faltam.size(), antes + 4, "vêm quatro")
+	await fechar()
+
+
+func teste_variante_parte_da_base() -> void:
+	var base := Campones.ficha_de("cepo")
+	var m := Campones.ficha_de("miliciano")
+	igual(m["vida"], float(base["vida"]) * 1.25, "vida do Miliciano")
+	igual(m["slug"], base["slug"], "modelo")
+	igual(Campones.ficha_de("ajudante")["alcance"], base["alcance"], "o Ajudante herda o alcance")
+
+
+func teste_figuras_em_cena_ficam_no_teto() -> void:
+	await abrir()
+	for i in 7:
+		_lacaio(p.frade.position + Vector3(i - 3, 0, 2))
+	for i in 3:
+		await por_corpo("restolha", 1.0 + i)
+	p.frade.pedir("cortejo")
+	await jogar(0.9)
+	igual(p.contas(), 9, "no máximo dois além das contas")
+	for i in 3:
+		p.criar_campones("vizinha", p.frade.position + Vector3(i, 0, -5), true).apanhar(999, p.frade)
+	await jogar(2.5)
+	igual(p.corpos.size(), 1, "corpos cedem lugar aos lacaios a mais")
+	await fechar()

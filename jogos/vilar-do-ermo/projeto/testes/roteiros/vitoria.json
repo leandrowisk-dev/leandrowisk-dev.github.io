@@ -15,6 +15,8 @@
   {"espera": 2.5, "foto": "4-largo"},
   {"quando": "luta_cheia", "igual": true, "ate": 60},
   {"espera": 0.5, "foto": "5-luta-cheia"},
+  {"quando": "chefe_golpeando", "igual": true, "ate": 90, "foto": "5b-chefe"},
+  {"espera": 0.6, "foto": "5c-chefe-bate"},
   {"quando": "estado", "igual": "vitoria", "ate": 120},
   {"piloto": ""},
   {"espera": 1.0, "foto": "6-vitoria"},

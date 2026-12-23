@@ -8,16 +8,16 @@ func teste_erguer_cobra_ocupa_conta_e_o_lacaio_luta_sozinho() -> void:
 	var antes := p.frade.vida
 	p.frade.pedir("erguer")
 	igual(p.frade.ator.acao, "summon", "ação")
-	await jogar(0.95)
+	await jogar(0.72)
 	igual(p.frade.vida, antes, "calor antes do efeito")
 	igual(p.contas(), 0, "contas antes do efeito")
-	await jogar(0.12)
+	await jogar(0.14)
 	igual(p.frade.vida, antes - int(r["erguer"]["custo_calor"]), "calor depois do efeito")
 	igual(p.contas(), 1, "contas depois do efeito")
 	confere(corpo.gasto, "o corpo devia afundar")
 	confere(not p.lacaios[0].pronto, "o lacaio ainda nasce")
 	await jogar(1.4)
-	confere(p.lacaios[0].pronto, "o lacaio devia estar pronto aos 2,38 s")
+	confere(p.lacaios[0].pronto, "o lacaio devia estar pronto aos 1,86 s")
 	var alvo := p.criar_campones("restolha", p.lacaios[0].position + Vector3(0, 0, -3), true)
 	confere(await ate(func() -> bool: return alvo.vida < alvo.vida_maxima, 6.0), "o lacaio não lutou sozinho")
 	igual(alvo.vida_maxima - alvo.vida, int(r["lacaio"]["dano"]), "dano do lacaio")
@@ -30,14 +30,14 @@ func teste_venancio_livre_depois_do_chamado() -> void:
 	p.frade.pedir("erguer")
 	p.frade.direcao = Vector3(1, 0, 0)
 	var de := p.frade.position
-	for i in 100:  # 1,67 s com o polegar apertado: não cancela nem anda
+	for i in 52:  # 0,87 s com o polegar apertado: não cancela nem anda
 		p.frade.direcao = Vector3(1, 0, 0)
 		await passos(1)
 	igual(p.frade.position, de, "posição durante o chamado")
 	for i in 14:
 		p.frade.direcao = Vector3(1, 0, 0)
 		await passos(1)
-	confere(p.frade.position.x > de.x, "devia andar aos 1,8 s")
+	confere(p.frade.position.x > de.x, "devia andar aos 0,95 s")
 	igual(p.contas(), 1, "contas")
 	await fechar()
 
@@ -48,7 +48,7 @@ func teste_apanhar_antes_do_efeito_desfaz_o_chamado() -> void:
 	corpo.resta = 0.5
 	var inimigo := p.criar_campones("restolha", Vector3(5, 0, -3), true)
 	p.frade.pedir("erguer")
-	await jogar(0.9)
+	await jogar(0.6)
 	igual(corpo.resta, 0.5, "relógio do corpo parado durante o chamado")
 	var antes := p.frade.vida
 	p.frade.apanhar(10, inimigo)
@@ -68,7 +68,7 @@ func teste_apanhar_depois_do_efeito_nao_impede_o_lacaio() -> void:
 	await por_corpo("restolha")
 	var inimigo := p.criar_campones("restolha", Vector3(5, 0, -3), true)
 	p.frade.pedir("erguer")
-	await jogar(1.1)
+	await jogar(0.85)
 	var antes := p.frade.vida
 	p.frade.apanhar(10, inimigo)
 	igual(p.frade.vida, antes - 10, "calor")
@@ -82,22 +82,22 @@ func teste_atacar_desiste_do_chamado_so_antes_do_efeito() -> void:
 	await abrir()
 	var corpo: Corpo = await por_corpo("restolha")
 	p.frade.pedir("erguer")
-	await jogar(0.6)
+	await jogar(0.5)
 	p.frade.pedir("atacar")
 	igual(p.frade.ator.acao, "attack", "ação ao desistir")
 	igual(p.frade.vida, p.frade.vida_maxima, "calor ao desistir")
 	confere(corpo.usavel(), "o corpo fica")
 	await jogar(0.7)
 	p.frade.pedir("erguer")
-	await jogar(1.2)
+	await jogar(0.85)
 	p.frade.pedir("atacar")
 	igual(p.frade.ator.acao, "summon", "depois do efeito não desiste")
 	igual(p.contas(), 1, "contas")
 	await fechar()
 
 
-func teste_tres_contas_e_o_quarto_e_recusado() -> void:
-	await abrir()
+func teste_contas_cheias_recusam() -> void:
+	await abrir({"contas": 3})
 	for i in 3:
 		await erguer_ate_ficar_pronto()
 	igual(p.contas(), 3, "contas")
@@ -161,7 +161,7 @@ func teste_colher_devolve_o_calor_de_cada_corpo_ate_o_maximo() -> void:
 		var corpo: Corpo = await por_corpo(tipo)
 		p.frade.vida = 30
 		p.frade.pedir("colher")
-		await jogar(0.6)
+		await jogar(0.5)
 		igual(p.frade.vida, 30, "%s: calor antes da hora" % tipo)
 		await jogar(0.2)
 		igual(p.frade.vida, 30 + vale, "%s: calor depois" % tipo)
@@ -185,14 +185,14 @@ func teste_apanhar_interrompe_a_colheita_so_antes_da_hora() -> void:
 	var inimigo := p.criar_campones("restolha", Vector3(5, 0, -3), true)
 	p.frade.vida = 40
 	p.frade.pedir("colher")
-	await jogar(0.5)
+	await jogar(0.4)
 	p.frade.apanhar(10, inimigo)
 	await jogar(0.5)
 	igual(p.frade.vida, 30, "calor interrompido")
 	confere(corpo.usavel(), "o corpo fica")
-	await jogar(1.2)
+	await jogar(2.2)
 	p.frade.pedir("colher")
-	await jogar(0.8)
+	await jogar(0.6)
 	p.frade.apanhar(10, inimigo)
 	igual(p.frade.ator.acao, "cast", "depois da hora não tropeça")
 	igual(p.frade.vida, 30 + int(r["inimigos"]["cepo"]["calor_do_corpo"]) - 10, "calor")
@@ -206,7 +206,7 @@ func teste_espanto_para_os_vizinhos_e_nao_repete() -> void:
 	var longe := p.criar_campones("restolha", p.frade.position + Vector3(0, 0, -10))
 	p.frade.max_atacantes = 0  # ninguém ataca: só o espanto interessa
 	p.frade.pedir("erguer")
-	await jogar(1.05)
+	await jogar(0.85)
 	igual(perto.estado, Campones.Estado.ESPANTO, "quem está perto")
 	confere(longe.estado != Campones.Estado.ESPANTO, "quem está longe não se espanta")
 	await jogar(0.8)

@@ -8,6 +8,8 @@ var pronto := false
 ## Só aparece (cortejo da vitória ou volta de quem se perdeu); não ocupa conta nova.
 var figurante := false
 var alvo: Lutador
+## Segundos que ainda fica de pé; INF = até cair. Só quem veio a mais no cortejo tem prazo.
+var dura := INF
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
 var _reve := 0.0
 var _pausa := 0.0
@@ -58,6 +60,15 @@ func desistir(segundos: float) -> void:
 	queda.tween_callback(queue_free)
 
 
+## Estalar ossos: some de uma vez, sem cair. Quem fere os outros é a `Luta`.
+func estourar() -> void:
+	vida = 0
+	partida.perder_lacaio(self)
+	remove_from_group(GRUPO)
+	hide()
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_callback(queue_free).set_delay(0.3)
+
+
 func morrer() -> void:
 	partida.perder_lacaio(self)
 	super()
@@ -82,6 +93,11 @@ func _pensar(delta: float) -> void:
 		return
 	_pausa -= delta
 	_reve -= delta
+	dura -= delta
+	if dura <= 0.0:
+		morrer()
+		return
+	velocidade = float(_r["velocidade"]) * (float(partida.ordem["velocidade"]) if partida.avancando() else 1.0)
 	if _reve <= 0.0 or not _serve(alvo):
 		_reve = float(_r["trocar_alvo_s"])
 		alvo = _escolher()
@@ -91,6 +107,9 @@ func _pensar(delta: float) -> void:
 		return
 	if alvo:
 		_brigar()
+	elif partida.avancando():
+		if position.distance_to(_ponto_da_ordem()) > 1.2:
+			_andar_ate(_ponto_da_ordem())
 	else:
 		_seguir()
 
@@ -110,9 +129,13 @@ func _brigar() -> void:
 func _seguir() -> void:
 	var dono := partida.frade
 	# cada um tem seu lugar atrás do Venâncio, para não andarem empilhados
-	var lugar := partida.lacaios.find(self) - 1
-	var atras := dono.global_position - dono.global_basis.z * 0.9 + dono.global_basis.x * lugar * 1.1
-	if distancia(dono) > float(_r["seguir_distancia"]):
+	var f: Dictionary = Dados.tabela("rpg")["exercito"]["formacao"]
+	var n := partida.lacaios.find(self)
+	var por_fila := int(f["por_fila"])
+	var lado := (n % por_fila - (por_fila - 1) / 2.0) * float(f["distancia_lado"])
+	var fila := 0.9 + floorf(float(n) / por_fila) * float(f["distancia_fila"])
+	var atras := dono.global_position - dono.global_basis.z * fila + dono.global_basis.x * lado
+	if distancia(dono) > float(_r["seguir_distancia"]) + fila - 0.9:
 		_andar_ate(atras)
 
 
@@ -122,7 +145,20 @@ func _andar_ate(ponto: Vector3) -> void:
 	direcao = d.normalized()
 
 
+func _ponto_da_ordem() -> Vector3:
+	var quem: Variant = partida.ordem["alvo"]
+	return (quem as Lutador).position if is_instance_valid(quem) and (quem as Lutador).vivo() else partida.ordem["ponto"]
+
+
+func _golpe_no_ponto() -> void:
+	var a := alvo_a_frente(alcance, cone)
+	if a:
+		a.apanhar(roundi(dano * (float(partida.ordem["dano"]) if partida.avancando() else 1.0)), self)
+
+
 func _serve(c: Lutador) -> bool:
+	if partida.avancando():  # mandado avançar, só interessa quem está onde ele apontou
+		return is_instance_valid(c) and c.vivo() and c.na_luta() and c.position.distance_to(_ponto_da_ordem()) <= float(partida.ordem["raio"])
 	return is_instance_valid(c) and c.vivo() and c.na_luta() \
 		and distancia(c) <= float(_r["raio_de_busca"]) \
 		and partida.frade.distancia(c) <= float(_r["coleira"])
@@ -130,8 +166,20 @@ func _serve(c: Lutador) -> bool:
 
 func _escolher() -> Lutador:
 	var melhor: Lutador = null
+	var nota := INF
+	var e: Dictionary = partida.regras["exercito"]
 	for c in partida.camponeses:
-		if _serve(c) and (melhor == null or distancia(c) < distancia(melhor)):
+		if not _serve(c):
+			continue
+		var n := distancia(c)
+		if c == partida.foco:
+			n -= float(e["foco_vale_m"])
+		# não vão sete em cima de um só
+		for l: Lacaio in partida.lacaios:
+			if l != self and l.alvo == c:
+				n += float(e["cheio_custa_m"])
+		if n < nota:
+			nota = n
 			melhor = c
 	return melhor
 

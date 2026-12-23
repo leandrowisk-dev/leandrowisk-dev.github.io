@@ -118,6 +118,12 @@ Ordem: 21, 22, 28, 27, 25, 26, 23, 24. Até chegarem, os provisórios continuam.
 | 38 | **Alcaide** (vila murada) e **Corregedor** (cidade) | Chefes das maiores conquistas; história a escrever |
 | 39 | **Estêvão:** `attack_miss`, golpe que erra e não prende. **Estêvão e Constança:** `walk_back-loop` | Hoje o jogo disfarça os dois |
 
+### H. Pedidos do Combate (animações a mais em quem já existe)
+Detalhes e porquês em `combate.md`, seção 6.
+- **Venâncio:** sequência de 3 golpes em arco (0,20, 0,20 e 0,35 s) e gesto de ordem com o braço (0,35 s). Vale fazer junto da versão leve.
+- **Lacaio:** segundo golpe, diferente do primeiro (0,40 s).
+- **Domingos:** golpe que erra (0,50 s) e chamado, batendo o martelo na tenaz (0,80 s).
+
 ## Como o jogo recebe
 1. O item fica APROVADO lá, com `_leve.glb` e ficha. 2. O Diretor de jogos traz com a ferramenta do elenco. 3. O Combate ajusta vida, dano
 e ritmo ao tempo de acerto **real**; o desejado é meta. 4. Marca-se `espera_modelo` como falso em `locais.json`, ou troca-se a base em

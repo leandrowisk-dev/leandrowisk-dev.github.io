@@ -1,5 +1,5 @@
 class_name Partida
-extends Palco
+extends Luta
 ## Uma partida num bairro: quem está em pé, quem caiu, as contas do terço, vitória e derrota.
 ## Só regra. Cenário, tela e som ficam de fora e escutam `Eventos`.
 
@@ -20,6 +20,7 @@ static func nova(com: Dictionary = {}) -> Partida:
 	p.name = "Partida"
 	p.bairro = p.regras["bairros"][p.bairro_id]
 	p.kit = int(com.get("kit", 0))
+	p.contas_maximas = int(com.get("contas", p.bairro["contas"]))
 	p.sorte.seed = int(com.get("semente", 0)) if com.has("semente") else randi()
 	p.terreno = Terreno.new(p.bairro)
 	if not com.get("vazia", false):
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_venancio.vestir(kit)
 	frade.olhar_para(frade.position + Vector3.FORWARD)
 	Eventos.partida_comecou.emit(frade.vida, frade.vida_maxima)
+	definir_contas(contas_maximas)
 
 
 func grupo(id: String) -> Grupo:
@@ -56,54 +58,27 @@ func criar_campones(tipo: String, onde: Vector3, parado := false) -> Campones:
 
 
 func queda_na_vila(c: Lutador) -> void:
-	camponeses.erase(c)
 	for g in grupos:
 		g.caiu(c)
-	for outro: Campones in camponeses:
-		outro.ver_queda(c.global_position)
+	super(c)
 	for g in grupos:
 		if g.vencido():
 			_abrir_depois_de(g.id)
 
 
 func virar_corpo(l: Lutador) -> void:
-	var c := l as Campones
-	var no_chao := corpos.filter(func(o: Corpo) -> bool: return not o.em_uso)
-	if corpos.size() >= int(regras["limites"]["corpos_no_chao"]) and not no_chao.is_empty():
-		(no_chao[0] as Corpo).afundar()
-	var corpo := Corpo.de(c, c.tipo, int(c.ficha["calor_do_corpo"]))
-	corpo.sumiu.connect(func(qual: Corpo) -> void: corpos.erase(qual))
-	corpos.append(corpo)
-	add_child(corpo)
+	super(l)
+	var corpo: Corpo = corpos[-1]
 	if acabou():
 		corpo.usar()
 	if _cortejo:
 		_erguer_do_cortejo(corpo)
 
 
-## Começa a sair da terra; só vira lacaio de verdade em `confirmar_lacaio`.
-func nascer_lacaio(onde: Vector3, olhando: Vector3) -> Lutador:
-	var l := Lacaio.novo(self, onde)
-	add_child(l)
-	l.olhar_para(olhando)
-	return l
-
-
-func confirmar_lacaio(l: Lutador, corpo: Corpo) -> void:
-	lacaios.append(l)
-	corpo.afundar()
-	Eventos.contas_mudaram.emit(contas())
-	Eventos.lacaio_erguido.emit(l.global_position)
-	var e: Dictionary = regras["erguer"]
-	for c: Campones in camponeses:
-		if c.global_position.distance_to(l.global_position) <= float(e["espanto_raio"]):
-			c.espantar(l.global_position, float(e["espanto_s"]), float(e["espanto_intervalo_s"]))
-
-
-func perder_lacaio(l: Lutador) -> void:
-	if l in lacaios:
-		lacaios.erase(l)
-		Eventos.contas_mudaram.emit(contas())
+func chamar_reforco(quem: Lutador) -> void:
+	for g in grupos:
+		if quem in g.vivos:
+			g.reforcar()
 
 
 ## Vitória: a campainha chama todo corpo do chão, sem custo nem limite.
@@ -136,7 +111,7 @@ func _physics_process(delta: float) -> void:
 			tempo += delta
 			for g in grupos:
 				g.passo(delta)
-			_separar(delta)
+			passo_da_luta(delta)
 			if not grupos.is_empty() and grupos.all(func(g: Grupo) -> bool: return g.vencido()):
 				estado = Estado.VENCENDO
 				_fim = 0.0
@@ -178,36 +153,3 @@ func _erguer_do_cortejo(corpo: Corpo) -> void:
 	var l := nascer_lacaio(corpo.position, frade.global_position) as Lacaio
 	l.figurante = true
 	corpo.afundar()
-
-
-## Ninguém fica dentro de ninguém. Lacaio não atrapalha o Venâncio: é ele quem sai do caminho.
-func _separar(delta: float) -> void:
-	var s: Dictionary = regras["separacao"]
-	var passo := float(s["velocidade"]) * delta
-	var todos: Array[Lutador] = [frade]
-	for l: Lacaio in lacaios:
-		if l.pronto:
-			todos.append(l)
-	for c: Campones in camponeses:
-		if c.estado != Campones.Estado.ENTRA:
-			todos.append(c)
-	for i in todos.size():
-		for j in range(i + 1, todos.size()):
-			var a := todos[i]
-			var b := todos[j]
-			var minimo := float(s["mesma_equipe"] if a.equipe == b.equipe else s["equipes_diferentes"])
-			if a == frade:
-				minimo = float(s["frade_e_lacaio"] if b is Lacaio else s["frade_e_campones"])
-			var d := b.position - a.position
-			d.y = 0.0
-			var falta := minimo - d.length()
-			if falta <= 0.0:
-				continue
-			var lado := d.normalized() if d.length() > 0.01 else Vector3.RIGHT.rotated(Vector3.UP, i + j)
-			var parte_a := 0.5
-			if a == frade:
-				parte_a = 0.0 if b is Lacaio else 1.0
-			elif a.ator.acao == "attack" or b.ator.acao == "attack":
-				parte_a = 0.0 if a.ator.acao == "attack" else 1.0
-			a.mover(-lado * minf(falta * parte_a, passo))
-			b.mover(lado * minf(falta * (1.0 - parte_a), passo))

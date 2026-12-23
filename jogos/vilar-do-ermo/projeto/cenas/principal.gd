@@ -77,33 +77,62 @@ func golpeando() -> bool:
 
 ## Chamado na parte que se vê: o lacaio já rompendo a terra.
 func chamado_no_auge() -> bool:
-	return chamando() and partida.frade.ator.tempo > 1.75
+	return chamando() and partida.frade.ator.tempo > 1.3
 
 
 func corpo_ao_alcance() -> bool:
 	return pode_andar() and (partida.frade as Frade).pode_erguer()
 
 
-## O quadro mais pesado que as regras permitem: kit 1, 3 lacaios, 5 camponeses e 4 corpos, no largo.
+## O quadro mais pesado que as regras permitem, no largo: kit 1, 7 lacaios, 8 da vila (com o chefe) e 3 corpos.
 func montar_pior_quadro() -> void:
 	Dados.progresso["kit"] = 1
 	_nova_partida()
 	partida.grupos.clear()
 	partida.frade.position = Terreno.ponto(0, 32)
 	camera.saltar()
-	for i in 4:
-		var c := partida.criar_campones("restolha", Terreno.ponto(-3.0 + 2.0 * i, 29.5), true)
-		c.apanhar(999, partida.frade)
 	for i in 3:
-		var l := partida.nascer_lacaio(Terreno.ponto(-1.8 + 1.8 * i, 30.6), Terreno.ponto(0, 36)) as Lacaio
+		var c := partida.criar_campones("restolha", Terreno.ponto(-3.0 + 2.6 * i, 29.5), true)
+		c.apanhar(999, partida.frade)
+	for i in 7:
+		var l := partida.nascer_lacaio(Terreno.ponto(-3.6 + 1.2 * i, 30.8 + 0.7 * (i % 2)), Terreno.ponto(0, 36)) as Lacaio
 		partida.lacaios.append(l)
-	for i in 5:
-		partida.criar_campones("cepo" if i % 2 else "restolha", Terreno.ponto(-3.0 + 1.5 * i, 34.4), true).olhar_para(partida.frade.position)
-	Eventos.contas_mudaram.emit(3)
+	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "domingos", "restolha", "ajudante", "vizinha", "cepo"]
+	for i in quem.size():
+		partida.criar_campones(quem[i], Terreno.ponto(-3.8 + 1.1 * i, 34.2 + 0.9 * (i % 2)), true).olhar_para(partida.frade.position)
+	Eventos.contas_mudaram.emit(7)
 
 
 func luta_cheia() -> bool:
-	return partida.camponeses.size() >= 4 and partida.contas() >= 2
+	return partida.camponeses.size() >= 5 and partida.contas() >= 4
+
+
+func avancando() -> bool:
+	return partida.avancando()
+
+
+func estourou() -> bool:
+	return float((partida.frade as Frade).recargas.get("estalar", 0.0)) > 7.7
+
+
+func chefe_golpeando() -> bool:
+	return partida.camponeses.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.golpeando() and c.ator.tempo > 0.2 and c.ator.tempo < 0.36)
+
+
+func perder_calor(quanto: int) -> void:
+	(partida.frade as Frade).mudar_calor(-quanto)
+
+
+## Põe gente parada em volta, para foto e para conferir os botões sem depender da sorte.
+func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
+	partida.grupos.clear()
+	for i in quantos:
+		var a := deg_to_rad(-60.0 + 120.0 * i / maxf(quantos - 1, 1))
+		partida.criar_campones("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(sin(a), 0, -cos(a)) * 1.5, true)
+	for i in lacaios_de_pe:
+		var l := partida.nascer_lacaio(partida.frade.position + Vector3(-1.0 + 2.0 * i, 0, 0.6), Vector3(0, 0, -20)) as Lacaio
+		partida.lacaios.append(l)
+	Eventos.contas_mudaram.emit(partida.contas())
 
 
 func pode_andar() -> bool:
@@ -167,12 +196,12 @@ func _abertura() -> void:
 	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS  # parado, mas respirando
 	hud.jogando(false)
 	var linhas: Array[String] = ["Você é Venâncio Cardo. Tome a vila.",
-		"Derrube quem defende a ponte. De cada corpo, erga um lacaio ou colha o calor.",
-		"Dedo na esquerda anda; botões na direita."]
+		"Junte um exército: toque em Corpo para erguer quem caiu; segure para colher o calor.",
+		"Dedo na esquerda anda. Segure Atacar para bater sem parar."]
 	if get_window().size.y > get_window().size.x:
 		linhas.append("Fica melhor com o celular deitado.")
 	elif not DisplayServer.is_touchscreen_available():
-		linhas[2] = "Setas andam. Espaço ataca, E ergue, Q colhe."
+		linhas[2] = "Setas andam. Espaço ataca, E ergue, Q colhe, 1, 2 e 3 comandam."
 	_enquadrar(true)
 	camera.saltar()
 	hud.painel.abrir(TITULO, Estilo.TEXTO, linhas, ["Começar"])

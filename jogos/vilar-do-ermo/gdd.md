@@ -33,8 +33,8 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 
 1. **Só lacaio derruba tranqueira.** O golpe do Venâncio nela não faz nada.
 2. **Só lacaio faz o dobre andar** (seção 6). Sem exército não existe conquista.
-3. **Sem lacaio de pé, a vila perde o medo:** 3 atacam o Venâncio por vez, ninguém hesita nem recua.
-4. **Dízimo:** cada inimigo derrubado por lacaio devolve 3 de calor. O exército sustenta; colher é socorro.
+3. **Sem lacaio de pé, a vila perde o medo:** 4 (Combate) atacam o Venâncio por vez, ninguém hesita nem recua.
+4. **Dízimo:** cada inimigo derrubado por lacaio devolve 2 (Combate) de calor. O exército sustenta; colher é socorro.
 5. **Colher rende menos** (35 e 20 viram 20 e 12) e **erguer custa menos** (15 vira 8).
 
 **Contas** (lacaios de pé): 3 no início, +1 por conquista, +1 no nível 4, teto de 7. Cada conta além do teto dá +8% de vida
@@ -171,7 +171,7 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | 2 | Miliciano e Corredeira |
 | 4 | Rezadeira, que solta lacaios |
 | 5 | Ronda dupla: dois grupos vizinhos acordam juntos |
-| 7 | Três atacam o Venâncio por vez |
+| 7 | Três atacam o Venâncio por vez. (Combate): já são 3 desde o início; aqui passaria a 4, não medido |
 | 9 | Um capataz em todo grupo de 5 ou mais |
 
 **Conquistas 1 a 10**, na ordem prevista, com tributo sempre. Nível e equipamento vêm da experiência e das quedas simuladas. A
@@ -206,14 +206,14 @@ Subir do nível L pede 45 × L^1,5 de experiência: 45, 127, 234, 360, 503, 661,
 ### Habilidades (seis; leva três)
 | Habilidade | Nível | Animação | Efeito no grau 1 | Recarga | Paga com |
 |---|---|---|---|---|---|
-| **Toque de avançar** | 2 | `cast` | Exército corre ao ponto mirado (até 10 m), 4 s com +40% de dano | 12 s | Nada; exige 1 lacaio |
-| **Estalar ossos** | 3 | `cast` | O lacaio mais perto dos inimigos estoura: 40 de dano em 3 m, e tropeçam | 8 s | Um lacaio, que não deixa corpo |
-| **Cortejo** | 5 | `summon` | Ergue de uma vez todo corpo a até 7 m; os que passam das contas duram 12 s | 40 s | 20 de calor |
+| **Toque de avançar** | 2 | `cast` | Exército corre ao ponto mirado (até 10 m), 4 s com +100% de dano (Combate) | 12 s | Nada; exige 1 lacaio |
+| **Estalar ossos** | 3 | `cast` | O lacaio mais perto dos inimigos estoura: 22 de dano em 3 m, tropeçam e são empurrados (Combate) | 10 s (Combate) | Um lacaio, que não deixa corpo |
+| **Cortejo** | 5 | `summon` | Ergue de uma vez todo corpo a até 7 m; os que passam das contas (até 2, Combate) duram 12 s | 30 s (Combate) | 20 de calor |
 | Vala aberta (fatia 3) | 7 | `summon` | Mãos prendem quem está num círculo de 3 m por 2 s | 18 s | 10 de calor |
 | Mortalha (fatia 3) | 9 | `cast` | Por 3 s, o golpe no Venâncio vai para o lacaio mais perto | 22 s | Lacaios |
 | Sopro frio (fatia 3) | 11 | `cast` | Cone de 5 m: 22 de dano e 30% mais lento por 3 s | 10 s | 12 de calor |
 
-- **Efeito** aos 0,70 s (`cast`) e 1,01 s (`summon`). Apanhar antes interrompe e não gasta nada nem conta recarga; depois, não tropeça.
+- **Efeito** aos 0,50 s (`cast`) e 0,79 s (`summon`) (Combate). Apanhar antes interrompe e não gasta nada nem conta recarga; depois, não tropeça.
 - **Mira:** o inimigo mais perto na frente; sem alvo, 6 m à frente. O dano sobe com o dano do Venâncio.
 - **Recusa** (som seco, nada gasto): sem lacaio, sem corpo ou se o calor ficaria abaixo de 1.
 
@@ -339,8 +339,8 @@ Retomada, item do tributo, Corredeira, ceifa, passadiço. **Não corte:** exérc
 | `erguer.custo_calor` | 15 | 8 |
 | `inimigos.cepo.calor_do_corpo` | 35 | 20 |
 | `inimigos.restolha.calor_do_corpo` | 20 | 12 |
-| `lacaio.vida` | 45 | 55 |
-| `lacaio.dano` | 10 | 12 |
+| `lacaio.vida` | 45 | 65 (Combate) |
+| `lacaio.dano` | 10 | 5 (Combate) |
 | `lacaio.ritmo_ataque` | 1,0 | 1,2 (acerto em 0,53 s) |
 | `lacaio.raio_de_busca`, `coleira`, `perdido_distancia` | 6, 9, 12 | 8, 12, 16 |
 | `corpo.dura_s` | 14 | 18 |

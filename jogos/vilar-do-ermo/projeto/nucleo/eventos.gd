@@ -9,6 +9,7 @@ signal jogo_salvo
 
 # pedidos do jogador (botões da tela)
 signal botao_apertado(acao: String)
+signal botao_solto(acao: String)
 
 # partida
 signal partida_comecou(calor: int, maximo: int)
@@ -19,6 +20,9 @@ signal perdeu(quem: String)
 signal calor_mudou(calor: int, maximo: int)
 signal venancio_ferido(quanto: int)
 signal contas_mudaram(ocupadas: int)
+signal contas_maximas(total: int)
+## Um lacaio derrubou alguém: volta um pouco de calor.
+signal dizimo_pago(de: Vector3, quanto: int)
 ## O que dá para fazer agora: a tela apaga os botões que não servem.
 signal opcoes_mudaram(erguer: bool, colher: bool)
 signal recusou(acao: String)
@@ -28,7 +32,21 @@ signal lacaio_erguido(onde: Vector3)
 signal chamado_falhou(onde: Vector3)
 signal calor_colhido(de: Vector3, quanto: int)
 
+# habilidades
+signal habilidade_pode(nome: String, sim: bool)
+signal recarga_comecou(nome: String, segundos: float)
+## A recarga acabou na tela.
+signal habilidade_pronta(nome: String)
+signal exercito_avancou(onde: Vector3, raio: float, segundos: float)
+signal lacaio_estourou(onde: Vector3, raio: float)
+signal cortejo_erguido(onde: Vector3, raio: float)
+
 # vila
+## Golpe perigoso a caminho: a área no chão, quanto falta para acertar.
+signal golpe_anunciado(quem: Node3D, alcance: float, cone: float, segundos: float)
+signal agarrou(alvo: Node3D)
+signal chefe_chegou(quem: Node3D)
+signal pediu_ajuda(quem: Node3D)
 signal grupo_percebeu(id: String)
 signal lamina_presa(onde: Vector3)
 signal golpe_na_lamina_presa(onde: Vector3)

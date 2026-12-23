@@ -6,7 +6,7 @@
   {"t": 1.4, "conferir": "golpeando", "igual": true},
   {"t": 1.45, "foto": "1-dois-dedos"},
   {"t": 2.2, "conferir": "andou", "igual": true},
-  {"t": 2.3, "tocar": "Erguer"},
+  {"t": 2.3, "tocar": "Corpo"},
   {"t": 2.4, "conferir": "chamando", "igual": false},
   {"t": 2.5, "tocar": "II"},
   {"t": 2.7, "conferir": "estado", "igual": "pausa"},

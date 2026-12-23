@@ -1,0 +1,20 @@
+[
+  {"t": 0.2, "chamar": "zerar_progresso"},
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_roda", "com": [3, 0]},
+  {"t": 0.8, "segurar": "Atacar", "por": 1.2},
+  {"quando": "corpo_ao_alcance", "igual": true, "ate": 8},
+  {"espera": 0.2, "foto": "1-corpos"},
+  {"chamar": "perder_calor", "com": [40]},
+  {"conferir": "calor", "igual": 60},
+  {"segurar": "Corpo", "por": 0.6},
+  {"espera": 0.2, "foto": "2-segurando"},
+  {"espera": 1.1, "conferir": "calor", "igual": 66},
+  {"conferir": "lacaios", "igual": 0},
+  {"foto": "3-colheu"},
+  {"espera": 0.4, "tocar": "Corpo"},
+  {"quando": "chamando", "igual": true, "ate": 1},
+  {"espera": 1.2, "conferir": "lacaios", "igual": 1},
+  {"conferir": "calor", "igual": 58},
+  {"espera": 0.1, "fim": true}
+]
