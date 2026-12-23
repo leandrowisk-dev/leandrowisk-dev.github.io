@@ -32,8 +32,9 @@
     },
     "materiais": {
       "inicio": "2026-12-23T15:38:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Couro e ferro"
+      "estado": "aprovado",
+      "nota": "Couro e ferro aprovados",
+      "fim": "2026-12-23T16:44:52+00:00"
     },
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
@@ -41,5 +42,5 @@
       "nota": "Sete ações"
     }
   },
-  "atualizado": "2026-12-23T15:38:30+00:00"
+  "atualizado": "2026-12-23T16:44:52+00:00"
 }

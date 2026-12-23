@@ -28,13 +28,13 @@ CAMADAS = [("avental_saia", "avental_avesso", PE.CY, .030), ("avental_saia", "ve
 QUADRO = ((.20, -.06, .87), 2.04)            # a pá ocupa 1,8 m
 LIMITE = {"cheia": 18000, "leve": 5000}
 PX = {"cheia": 2048, "leve": 512}
-DENS = {"forro": .35, "cabeca": 1.8, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.3, "mao_D": 1.3, "cabelo": 1.2, "sobrancelha": 1.3, "avental_saia": 1.0, "avental_avesso": .45, "avental_peito": 1.05, "vestido_saia": .72, "saia_avesso": .35, "saia_de_baixo": .5,
+DENS = {"forro": .35, "cabeca": 1.8, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.3, "mao_D": 1.3, "cabelo": 1.2, "cabelo_solto": 1.0, "cabelo_fundo": .4, "sobrancelha": 1.3, "avental_saia": 1.0, "avental_avesso": .45, "avental_peito": 1.05, "vestido_saia": .72, "saia_avesso": .35, "saia_de_baixo": .5,
         "vestido_corpo": .85, "carimbo": 1.7, "pa": .95, "meia_E": .3, "meia_D": .3, "sapato_E": .9, "sapato_D": .9, "lenco": 1.05, "sup:farinha__avesso": .45}
 
 
 def cena():
     d = bl.carregar_design(AQUI)
-    d["humano"] = {**d["humano"], "alvos": {**d["humano"]["alvos"], **PE.ALVOS}}
+    d["humano"] = {**d["humano"], **PE.MACROS, "alvos": {**d["humano"]["alvos"], **PE.ALVOS}}
     bl.preparar_cena()
     m = bl.materiais_da_paleta(d["paleta"], d["materiais"])
     c = C.Corpo(d, m, PE.NOMES)

@@ -18,3 +18,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Designer entregou; Diretor aprovou. Props começa.
 - 2026-12-23 — Props: peças prontas nas duas versões. Diretor aprovou. Modelador trabalhando no corpo e na roupa.
 - 2026-12-23 — Modelador entregou; roupa aprovada. Diretor pediu que ela se leia como mulher: cabelo à vista, rosto mais suave, busto, cintura e quadril. Pega esquerda em s 900.
+- 2026-12-23 — Modelador corrigiu cabelo, rosto e corpo; Diretor aprovou. Vai para Materiais.

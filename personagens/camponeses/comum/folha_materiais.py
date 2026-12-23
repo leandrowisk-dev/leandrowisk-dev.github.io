@@ -37,8 +37,11 @@ def fotos(slug):
 
 def como_no_jogo(ob):
     """Uma face só, como no motor: a câmera atravessa o avesso, e o avesso virado para a luz não faz sombra. Sem a segunda parte,
-    a face que está 1 mm atrás de um avesso saía preta no Cycles (os pontos pretos da gola do Estêvão na leve)."""
+    a face que está 1 mm atrás de um avesso saía preta no Cycles (os pontos pretos da gola do Estêvão na leve). Material de duas
+    faces (o normal desde a segunda dupla) fica como está: o motor também mostra o avesso."""
     for m in ob.data.materials:
+        if not m.use_backface_culling:
+            continue
         N, L = m.node_tree.nodes, m.node_tree.links
         sai = next(x for x in N if x.type == "OUTPUT_MATERIAL")
         de = sai.inputs["Surface"].links[0].from_socket
@@ -99,8 +102,11 @@ def paineis():
 
 
 def abrir_glb(slug, versao, repouso=False):
-    """Importa uma cópia do .glb da pasta numa cena vazia. Devolve a malha."""
+    """Importa uma cópia do .glb da pasta numa cena vazia. Devolve a malha. Enquanto o Animador não entregou as ações, a pose parada
+    vem da cena da etapa `base` (mesma malha, mesmos mapas)."""
     import bpy
+    if not repouso and not MT._animado(PERS / slug / (MT.nome(slug, versao) + ".glb")):
+        return MT.abrir(slug, versao)[0]
     d = FOTOS / slug
     d.mkdir(parents=True, exist_ok=True)
     f = shutil.copy(PERS / slug / (MT.nome(slug, versao) + ".glb"), d)

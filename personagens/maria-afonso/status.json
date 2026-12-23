@@ -26,10 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-23T13:06:49+00:00",
-      "estado": "correcao",
-      "nota": "Cabelo e corpo mais femininos"
+      "estado": "aprovado",
+      "nota": "Cabelo, rosto e corpo corrigidos",
+      "fim": "2026-12-23T16:44:52+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-23T16:44:52+00:00",
+      "estado": "em_andamento",
+      "nota": "Linho, burel, pele e madeira"
     }
   },
-  "atualizado": "2026-12-23T15:38:30+00:00",
+  "atualizado": "2026-12-23T16:44:52+00:00",
   "rodada": 2
 }

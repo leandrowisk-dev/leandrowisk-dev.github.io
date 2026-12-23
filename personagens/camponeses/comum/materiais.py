@@ -33,6 +33,7 @@ TRABALHO = pathlib.Path(os.environ.get("MAT_TRABALHO", PERS.parent / "estudio/ve
 FIOS = int(os.environ.get("MAT_FIOS", "2"))
 LADO = {"cheia": 2048, "leve": 512}
 SOBRE = {"cheia": 2, "leve": 4}                  # superamostra da pintura
+ARMAS = ("machado", "foice", "cunha", "martelo", "tenaz", "tenaz_b")      # peças que se afastam do corpo: a oclusão delas é só delas
 QUALI = {"cheia": dict(cor=93, normal=95, orm=90), "leve": dict(cor=93, normal=94, orm=92)}
 # final do nome de cada imagem (o começo é o slug, com _leve na leve)
 IMAGENS = dict(cor="cor.jpg", normal="normal.jpg", orm="orm.jpg", rugosidade="rugosidade.jpg", metal="metal.png")
@@ -292,6 +293,7 @@ def base(slug, versao):
     interp = lambda Q: np.einsum("nk,nki->ni", b, Q[T[k]]).astype(np.float32)  # noqa: E731
     P_ = interp(J.V)
     cv = interp(J.cor)
+    cv0 = cv.copy()                                           # só a sombra da dobra, sem o desenho provisório do modelador
     extra = np.zeros(len(k), np.float32)
     for a0, b0, f in J.tintas:                                # dobras e desenho do modelador, avaliados no ponto
         q = (fk >= a0) & (fk < b0)
@@ -317,7 +319,7 @@ def base(slug, versao):
     t3, t2 = J.UV[of[:, None], oc] * 1000, J.UV01[of[:, None], oc] * LADO[versao]
     ar = lambda t: np.abs((t[:, 1, 0] - t[:, 0, 0]) * (t[:, 2, 1] - t[:, 0, 1]) - (t[:, 1, 1] - t[:, 0, 1]) * (t[:, 2, 0] - t[:, 0, 0]))  # noqa: E731
     dens = np.sqrt(ar(t2) / np.maximum(ar(t3), 1e-9))
-    D = dict(iy=iy.astype(np.int16), ix=ix.astype(np.int16), P=P_ * 1000, N=interp(N), uv=np.einsum("nk,nki->ni", b, J.UV[fk[:, None], oc[k]]).astype(np.float32) * 1000, cv=cv, h0=(extra * 1000).astype(np.float32),
+    D = dict(iy=iy.astype(np.int16), ix=ix.astype(np.int16), P=P_ * 1000, N=interp(N), uv=np.einsum("nk,nki->ni", b, J.UV[fk[:, None], oc[k]]).astype(np.float32) * 1000, cv=cv, cv0=cv0, h0=(extra * 1000).astype(np.float32),
              curva=interp(curva)[:, 0], dens=dens[k].astype(np.float32), peca=dono_peca[fk], sup=J.sup[fk].astype(np.int8), ilha=J.ilha[fk].astype(np.int16))
     # bainhas: beira de baixo de cada peça, com a distância e a posição ao longo dela
     Bh = {}
@@ -359,7 +361,7 @@ def base(slug, versao):
         b_.matrix_basis.identity()
     for o in [o for o in bpy.data.objects if o not in (ob, c.arm)]:
         bpy.data.objects.remove(o, do_unlink=True)
-    arma = [x for x in ("machado", "foice", "cunha") if x in fx]
+    arma = [x for x in ARMAS if x in fx]
     me = ob.data
     so = lambda nomes_, dentro=True: _parte(ob, [i for nm in fx for i in range(*fx[nm]) if (nm in nomes_) == dentro])  # noqa: E731
     corpo, ar_ = so(arma, False), so(arma)
@@ -489,7 +491,7 @@ def pintar(slug, versao, rapido=""):
     mask[lin_, col] = True
     perto, longe = (_oclusao(ao, k, lin_, col, n, mask) for k in ("perto", "longe"))
     if "arma" in ao:
-        q = np.isin(Z["peca"], [info["pecas"].index(x) for x in ("machado", "foice", "cunha") if x in info["pecas"]])
+        q = np.isin(Z["peca"], [info["pecas"].index(x) for x in ARMAS if x in info["pecas"]])
         perto[q] = longe[q] = _oclusao(ao, "arma", lin_, col, n, mask)[q]
     fica = (lin_ % passo == 0) & (col % passo == 0)
     ns = n // passo
@@ -509,7 +511,7 @@ def pintar(slug, versao, rapido=""):
             continue
         z = {a: b[k] for a, b in Z.items()}
         z["N"] = z["N"] / np.maximum(np.linalg.norm(z["N"], axis=1, keepdims=True), 1e-9)
-        F = PT.Pontos(P=z["P"], N=z["N"], u=z["uv"][:, 0], v=z["uv"][:, 1], cv=z["cv"], h0=z["h0"], curva=z["curva"], perto=z["perto"], longe=z["longe"], dens=z["dens"], ilha=z["ilha"], sup=z["sup"],
+        F = PT.Pontos(P=z["P"], N=z["N"], u=z["uv"][:, 0], v=z["uv"][:, 1], cv=z["cv"], cv0=z.get("cv0"), h0=z["h0"], curva=z["curva"], perto=z["perto"], longe=z["longe"], dens=z["dens"], ilha=z["ilha"], sup=z["sup"],
                       peca=nm, borda=bo, leve=versao == "leve", passo=float(np.median(1 / np.maximum(z["dens"], 1e-3)) / ss), nomes=info["sup"])
         if nm in info["props"]:
             j = info["props"].index(nm)

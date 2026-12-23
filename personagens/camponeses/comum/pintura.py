@@ -558,7 +558,7 @@ def olho(F, centro, raio, iris="#5A4632", luz=(-.30, .34)):
     return saida(cor, .38 if F.leve else .26, 0.)
 
 
-def mao(F, J, Q, base, queimado, base_quei, homem=True, unha="#C79A84", sujo="#4A3325"):
+def mao(F, J, Q, base, queimado, base_quei, homem=True, unha="#C79A84", sujo="#4A3325", pelo=("#4A2F20", .28)):
     """Mão e antebraço em T-pose (palma para baixo). J, Q = junta e ponta dos ossos em mm (lado esquerdo). Antebraço queimado até o
     punho da manga, nós vermelhos com vinco, tendão, unha, palma mais clara com linhas e encardido no vinco."""
     P = F.P * np.where(F.x[:, None] < 0, [-1, 1, 1], [1, 1, 1])
@@ -606,7 +606,7 @@ def mao(F, J, Q, base, queimado, base_quei, homem=True, unha="#C79A84", sujo="#4
         q["h"] -= .3 * li
     if homem and not F.leve:                                  # pelo do antebraço: risco fino, só na cor
         f = ruido(np.c_[P[:, 0] + .8 * P[:, 1], P[:, 1] * 1.0 - .25 * P[:, 0] + P[:, 2]], 2.0, 145, 1, (8, 1))
-        pinta(q, "#4A2F20", .28 * liso(.55, 1.15, f) * dor * liso(pul[0] - 5, pul[0] - 45, P[:, 0]))
+        pinta(q, pelo[0], pelo[1] * liso(.55, 1.15, f) * dor * liso(pul[0] - 5, pul[0] - 45, P[:, 0]))
     ao = np.clip(.45 * F.perto + .55 * F.longe, 0, 1)
     pinta(q, np.asarray(base) * [.42, .28, .24], (1 - ao) ** 1.2 * .45)
     q["rug"] = q["rug"] + .03 * (1 - dor)
@@ -635,3 +635,115 @@ def sobrancelha(F, p):
     q["cor"] = q["cor"] * .92
     return q
 
+
+
+# ==========================================================================
+# Oficina: couro grosso de avental, queimadura e ferro de forja
+# ==========================================================================
+def risco_de_dobra(F, zona, larg=1.4, comp=210., alto=21., seme=151, eixo="z"):
+    """Vincos compridos e quase deitados, só onde a peça dobra (`zona` 0..1). Devolve (fundo, crista ao lado), 0..1."""
+    X = np.c_[F.x + 14 * ruido(F.P, 60, seme + 1, 2), F.z] if eixo == "z" else np.c_[F.z + 14 * ruido(F.P, 60, seme + 1, 2), F.x]
+    r = ruido(X, alto, seme, 2, (comp / alto, 1), F.passo)
+    g = 1 / alto * 1.9                                        # inclinação típica do ruído por mm
+    forca = liso(.15, .75, zona + .45 * ruido(F.P, 48, seme + 2, 2)) * np.clip(zona * 1.6, 0, 1)
+    w = larg * (2.6 if F.leve else 1.)
+    return (np.exp(-(r / (g * w)) ** 2) * forca).astype(np.float32), (np.exp(-((r - g * 2.4 * w) / (g * 1.7 * w)) ** 2) * forca).astype(np.float32)
+
+
+def couro_grosso(F, p, f, lustro, seco, zona_dobra, rug=.62, rug_lustro=.40):
+    """Couro de oficina: poro largo, dobra que marca, e três estados que seguem o uso. `lustro`: onde corpo e mão roçam (liso, quente);
+    `seco`: onde o fogo e o chão ressecam (fosco, acinzentado, craquelado). Máscaras 0..1; f = dobra da malha."""
+    b, cr, va = lin(p["base"]) * [.93, 1., 1.05], lin(p["crista"]) * [.92, 1., 1.06], lin(p["vale"])      # a luz quente e o rebate avermelham: sai um pouco mais pardo
+    m1, m2, m3 = ruido(F.P, 170, 161, 2), ruido(F.P, 42, 162, 3, texel=F.passo), ruido(F.P, 9, 163, 2, texel=F.passo)
+    ft = 0. if F.leve else foto(F, "fabric_leather_02", 300)
+    lustro, seco = np.clip(lustro, 0, 1), np.clip(seco, 0, 1)
+    cor = mix(np.broadcast_to(b, (len(F), 3)), va, np.clip(-f, 0, 1) * (.72 if F.leve else .60))
+    cor = mix(cor, cr, np.clip(f, 0, 1) * .42)
+    cor = cor * (1 + .055 * m1 + .045 * m2 + (0 if F.leve else .035 * m3 + .04 * ft))[:, None]
+    # roçado: a cera sobe, o poro fecha; a crista do poro fica clara, o fundo guarda a sujeira
+    cor = mix(cor, cr * [.94, .92, .90], .55 * lustro * (.80 + .20 * m2))
+    cor = cor * (1 - .16 * np.exp(-((lustro - .30) / .16) ** 2))[:, None]     # em volta do gasto, a gordura escurece
+    # seco: perde o vermelho e clareia um pouco
+    cz = cor.mean(1, keepdims=True) * lin("#84705C") / lin("#84705C").mean()
+    cor = mix(cor, cz * 1.10, .55 * seco)
+    ru = rug + .05 * m2 + .02 * m3
+    ru = ru * (1 - lustro) + (rug_lustro + .035 * m2 + .03 * m3) * lustro
+    ru = ru * (1 - seco) + (.88 + .03 * m2) * seco
+    h = .30 * m2 + (0. if F.leve else (.13 * m3 + .10 * ft) * (1 - .6 * lustro))
+    fu, ao_lado = risco_de_dobra(F, zona_dobra)
+    cor = mix(cor, va * .72, .72 * fu)
+    cor = mix(cor, cr * 1.08, .30 * ao_lado)
+    ru, h = ru + .10 * fu - .08 * ao_lado, h - .70 * fu + .30 * ao_lado
+    if not F.leve:
+        # poro largo de couro de boi (3 a 5 mm) e craquelado do trecho seco
+        d1, d2, _ = T.voronoi3(F.P.astype(np.float64), 4.2, 164)
+        po = liso(.16, .02, d2 - d1)
+        cor = cor * (1 - (.10 - .05 * lustro) * po)[:, None]
+        h = h - .16 * po * (1 - .5 * lustro)
+        Q = (F.P + 3.5 * np.c_[m2, m3, m2]).astype(np.float64)
+        e1, e2, _ = T.voronoi3(Q, 13., 165)
+        for s_, i_ in ((.6, 166), (-.9, 167)):               # arranhão de ferramenta: fino, claro, para todo lado
+            a = ruido(np.c_[F.x + s_ * F.z, F.z - s_ * F.x], 3.2, i_, 1, (1, 22)) * liso(-.2, .6, m2 * s_)
+            a = liso(.92, 1.2, a) * (1 - seco)
+            cor, h = mix(cor, cr * 1.05, .34 * a), h - .22 * a
+        ra = liso(.085, .015, e2 - e1) * liso(.35, .9, seco + .35 * m2)
+        cor = mix(cor, va * .55, .62 * ra)
+        h, ru = h - .55 * ra, ru + .05 * ra
+    ao = .35 * F.perto + .65 * F.longe
+    cor = mix(cor, va * .60, np.clip(1 - ao, 0, 1) ** 1.2 * .60)
+    return saida(cor, np.clip(ru, .34, .95), h)
+
+
+def chamusco(F, q, k, p):
+    """Fogo que lambeu o couro: do pardo ao preto conforme k (0..1), fosco e encolhido."""
+    k = np.clip(k, 0, 1)
+    q["cor"] = mix(q["cor"], lin(p["chamuscado"]), .80 * liso(.08, .50, k))
+    q["cor"] = mix(q["cor"], lin(p["queimado"]) * .62, .88 * liso(.52, .92, k))
+    q["rug"] = q["rug"] + (.90 - q["rug"]) * liso(.1, .6, k)
+    q["h"] = q["h"] - .5 * liso(.45, .95, k) + (0 if F.leve else .35 * ruido(F.P, 6, 171, 2, texel=F.passo) * liso(.4, .9, k))
+    return q
+
+
+def fagulhas(F, q, pontos, p):
+    """Queimaduras de fagulha: (x, z, raio em mm, força). Furo preto raso, borda levantada, aro pardo; as grandes escorrem 2 a 3 raios."""
+    from scipy.spatial import cKDTree
+    pontos = np.asarray(pontos, float)
+    k0, aro, halo = (np.zeros(len(F), np.float32) for _ in range(3))
+    X = np.c_[F.x, F.z] + (0 if F.leve else 1.) * np.c_[ruido(F.P, 5, 172, 3), ruido(F.P, 5, 173, 3)]
+    A = cKDTree(X)
+    for x, z, r, a in pontos:
+        i = np.asarray(A.query_ball_point((x, z), r * 3.4 + 2), int)
+        if not len(i):
+            continue
+        dx, dz = X[i, 0] - x, X[i, 1] - z
+        dz = np.where(dz < 0, dz * (.62 if r > 3 else .85), dz)       # cai enquanto queima
+        d = np.hypot(dx, dz) / r
+        m = 1 if not F.leve else .9
+        k0[i] = np.maximum(k0[i], a * m * liso(1.05, .72, d))
+        aro[i] = np.maximum(aro[i], a * np.exp(-((d - 1.22) / .24) ** 2))
+        halo[i] = np.maximum(halo[i], a * liso(2.9, 1.0, d))
+    q["cor"] = mix(q["cor"], lin(p["chamuscado"]), .50 * halo)
+    q["cor"] = mix(q["cor"], lin("#7E5C40"), .30 * aro * (1 - k0))
+    q["cor"] = mix(q["cor"], lin(p["queimado"]) * .38, .95 * k0)
+    q["rug"] = q["rug"] + (.90 - q["rug"]) * np.clip(k0 + .6 * halo, 0, 1)
+    q["h"] = q["h"] + .40 * aro - .85 * k0
+    return q
+
+
+def ferro_de_forja(F, q, corpo, claro, rug=(.40, .60)):
+    """Tira o cromo: fora de `claro` (0..1, o que o uso poliu) o ferro fica preto de forja, com o alto da batida raspado e carepa no
+    fundo. Segue sendo metal: o escuro vem da cor do reflexo, não de tirar o brilho. `corpo`: máscara dos pontos de ferro."""
+    m = np.asarray(corpo, bool)
+    cl = np.clip(claro, 0, 1)
+    h = q["h"]
+    a = np.clip((h - np.median(h[m])) / max(float(np.std(h[m])), 1e-3), -2, 2)
+    n1, n2 = ruido(F.P, 24, 181, 3, texel=F.passo), ruido(F.P, 5, 182, 2, texel=F.passo)
+    t = np.clip(.42 + .24 * a + .20 * n1 + .08 * n2, 0, 1)
+    esc = mix(np.broadcast_to(lin("#2F2E30"), (len(F), 3)), lin("#67686C"), t)
+    pl = liso(.25, .55, n1 - .22 * a) * (1 - .4 * F.leve)      # carepa: placa azulada, fosca
+    esc = mix(esc, lin("#33343A"), .55 * pl)
+    ru = np.clip(rug[1] - (rug[1] - rug[0]) * t + .06 * pl, .30, .72)
+    q["cor"] = np.where(m[:, None], mix(esc, q["cor"], cl), q["cor"])
+    q["rug"] = np.where(m, ru * (1 - cl) + q["rug"] * cl, q["rug"])
+    q["h"] = np.where(m, h * (1.5 - .5 * cl) + .05 * pl * (1 - cl), h)
+    return q

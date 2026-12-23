@@ -12,9 +12,11 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - Lições dela: gola que não abre nem deixa pele passar com a cabeça virada; saia e túnica com ossos que aceitam giro, posição e escala; golpe que se lê a 52°.
 - Oito ossos extras: aprovados. A tenaz que abre e morde é a marca do golpe dele.
 - Fenda do avental, touca sem fita, bigode e correias em Y: aprovados como licença de design (sem fonte medieval).
+- Chamuscado na barra do avental, não no colo; pega da tenaz escura: aprovados.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo. Designer começa.
 - 2026-12-23 — Designer entregou; Diretor aprovou. Props começa.
 - 2026-12-23 — Props: peças prontas nas duas versões. Diretor aprovou. Modelador trabalhando no corpo e na roupa.
 - 2026-12-23 — Modelador entregou; Diretor aprovou. Tenaz abre até 8°, mão fixa. Seguem Materiais e Animador.
+- 2026-12-23 — Materiais entregou; Diretor aprovou (couro lustrado na barriga, ferro preto com brilho só no gasto).
