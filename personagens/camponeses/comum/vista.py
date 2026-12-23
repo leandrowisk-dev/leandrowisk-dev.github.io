@@ -101,7 +101,7 @@ def uma_face(ob):
         L.new(x.outputs[0], sai.inputs["Surface"])
 
 
-def foto(caminho, az, el, alvo, larg, px=(800, 800), am=48):
+def foto(caminho, az, el, alvo, larg, px=(800, 800), am=48, limpo=False):
     s = bpy.context.scene
     c = bpy.data.cameras.new("_cam")
     c.type, c.clip_end = "ORTHO", 60
@@ -115,7 +115,7 @@ def foto(caminho, az, el, alvo, larg, px=(800, 800), am=48):
     r = s.render
     r.engine = "CYCLES"
     r.threads_mode, r.threads = "FIXED", 2
-    s.cycles.device, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = "CPU", am, False, 4
+    s.cycles.device, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = "CPU", am, limpo, 4
     s.cycles.sample_clamp_indirect = 2
     r.resolution_x, r.resolution_y = px
     r.image_settings.file_format = "PNG"

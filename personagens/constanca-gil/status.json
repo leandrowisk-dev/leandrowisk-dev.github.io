@@ -29,8 +29,9 @@
     },
     "materiais": {
       "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "em_andamento",
-      "nota": "Lã, linho, pele, couro e metal"
+      "estado": "concluido",
+      "nota": "Texturas finais nas duas versões",
+      "fim": "2026-12-23T08:03:08+00:00"
     },
     "animador": {
       "inicio": "2026-12-23T06:43:53+00:00",
@@ -38,5 +39,5 @@
       "nota": "Sete ações de gente comum"
     }
   },
-  "atualizado": "2026-12-23T06:43:53+00:00"
+  "atualizado": "2026-12-23T08:03:08+00:00"
 }
