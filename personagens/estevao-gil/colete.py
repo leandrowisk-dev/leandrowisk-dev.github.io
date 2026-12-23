@@ -7,7 +7,7 @@ from comum.corpo import pesos_da_pele, so_tronco
 
 CAP = .258                                   # ponta do ombro: com o velo dá o bloco de 600 mm
 FILAS = (1.415, 1.310, 1.195, 1.105)         # nas costas, fileiras de mechas que quebram o contorno do pano
-BRACO = .38                                  # a ponta do ombro desce com o braço (o design pedia 0: a cava ficava oca)
+BRACO = .25                                  # a ponta do ombro desce com o braço (o design pedia 0: a cava ficava oca)
 lin, liso, unit, mistura = M.lin, M.liso, M.unit, M.mistura
 
 
@@ -92,7 +92,7 @@ def montar(c, versao, zc=1.015, zb=.880):
     chao = v.bvh()
     alta = v
     borda = liso(.05, .01, np.clip(campo(v.V, zc, zb, CAP), 0, None))
-    velo = M.reduzir(v, 545 if leve else 1480, .35 + .3 * borda)
+    velo = M.reduzir(v, 520 if leve else 1400, .35 + .3 * borda)
     velo.Nc = None
     # ---- mechas soltas, só onde fazem contorno ----
     r = np.random.default_rng(11)
@@ -114,7 +114,7 @@ def montar(c, versao, zc=1.015, zb=.880):
     fica = (z < zb + .050) | ((ax > .205) & (z > 1.375) & (s < .55)) | ((z > zc) & (z < zc + .09) & (s < .50)) | ((z > zc) & (z < zc + .09) & (Q[:, 1] > 0)) | ((Q[:, 1] > .0) & (z > zc + .09) & (z < 1.45) & (ax < .20) & (s < .52)) | (s < .20)
     Q, N = Q[fica], N[fica]
     if leve:
-        k = r.permutation(len(Q))[:44]
+        k = r.permutation(len(Q))[:40]
         Q, N = Q[k], N[k]
     ru, rw = M.Ruido(4, .20), M.Ruido(9, .11)
     ms = []
@@ -202,7 +202,7 @@ def montar(c, versao, zc=1.015, zb=.880):
 
 def forro_cava(c, velo, tunica, fundo=.085):
     """Fecha a cava: nasce na própria borda do velo e vai até afundar na túnica. Sem fresta e sem fundo aberto."""
-    b = tunica.bvh()
+    b, bv = tunica.bvh(), velo.bvh()
     n = velo.normais(2)
     ms = []
     for ct in M.contornos(velo):
@@ -216,6 +216,8 @@ def forro_cava(c, velo, tunica, fundo=.085):
             q = P_ + r * d - n[ct] * .012 - np.array([s, 0, 0]) * d * .55
             if k == 1:
                 q = np.array([M.perto(b, x)[0] + M.perto(b, x)[1] * h for x in q])
+            else:                                            # sempre 11 mm por baixo do velo: na leve o ombro furava
+                q = np.array([M.perto(bv, x)[0] - M.perto(bv, x)[1] * .011 for x in q])
             L.append(q)
         cam = lin(c.paleta["couro"]["camurca"])
         g = M.grade(np.array(L), "couro__camurca", np.array([.62, .42, .25])[:, None, None] * np.ones((3, len(ct), 1)) * cam, fechada=True, nome="couro_dentro", ilha=int(s > 0) + 8)
@@ -225,6 +227,6 @@ def forro_cava(c, velo, tunica, fundo=.085):
         ms.append(g)
     m = M.juntar(ms, "couro_dentro")
     m.W = so_tronco(c, pesos_da_pele(c, m.V, 24), .25, m.V, BRACO)
-    k = len(ms) and np.concatenate([np.repeat([1, 0, 0], len(g.V) // 3) for g in ms]).astype(bool)
+    k = len(ms) and np.concatenate([np.repeat([1, 1, 0], len(g.V) // 3) for g in ms]).astype(bool)
     m.W[k] = velo.W[[int(np.argmin(np.linalg.norm(velo.V - x, axis=1))) for x in m.V[k]]]
     return m

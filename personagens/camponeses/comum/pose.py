@@ -134,10 +134,11 @@ def palma(corpo, lado, raio, ao_longo=.80, y=None):
     return np.array([x, yc, zp - raio])
 
 
-def braco(ps, lado, alvo, eixo, of_palma, polegar=1, obliqua=20, lat=(8, 40), frente=(-18, 48), peso_torce=1.0, cotovelo_fora=None, dedos=None, passo=8):
+def braco(ps, lado, alvo, eixo, of_palma, polegar=1, obliqua=20, lat=(8, 40), frente=(-18, 48), peso_torce=1.0, cotovelo_fora=None, dedos=None, passo=8, prona=.5, punho=42, torce_max=45):
     """IK: leva a palma a `alvo` com o cabo ao longo de `eixo`. Varre o giro em volta do cabo, a pega oblíqua e o
     giro do cotovelo; escolhe o que menos torce o punho. `dedos`: direção do mundo para onde os dedos devem
-    apontar (preferência). Devolve relatório."""
+    apontar (preferência). `prona`: parte da torção que o antebraço assume (rádio sobre ulna), para o punho não
+    torcer sozinho. `punho`, `torce_max`: a partir de quantos graus a dobra e a torção custam caro. Devolve relatório."""
     c, s = ps.c, LADOS[lado]
     ob, fb, hb = (ps.rest[P + lado + n] for n in ("Arm", "ForeArm", "Hand"))
     L1, L2 = np.linalg.norm(fb[:3, 3] - ob[:3, 3]), np.linalg.norm(hb[:3, 3] - fb[:3, 3])
@@ -192,16 +193,28 @@ def braco(ps, lado, alvo, eixo, of_palma, polegar=1, obliqua=20, lat=(8, 40), fr
     Up = U @ peito
     la, fr = np.degrees(np.arctan2(s * Up[..., 0], -Up[..., 2])), np.degrees(np.arctan2(-Up[..., 1], -Up[..., 2]))
     fora = lambda x, lo, hi, w: (np.maximum(0, lo - x) / w) ** 2 + (np.maximum(0, x - hi) / w) ** 2  # noqa: E731
-    custo = peso_torce * (torce / 28) ** 2 + (dobra / 26) ** 2 + 6 * (np.maximum(0, abs(torce) - 45) / 6) ** 2 + 4 * (np.maximum(0, dobra - 42) / 6) ** 2
+    custo = peso_torce * (torce / 28) ** 2 + (dobra / 26) ** 2 + 6 * (np.maximum(0, abs(torce) - torce_max) / 6) ** 2 + 4 * (np.maximum(0, dobra - punho) / 6) ** 2
     custo = custo + fora(la, *lat, 5) + fora(fr, *frente, 5)
     if dedos is not None:
         custo = custo + 2.5 * (1 - f @ unit(np.asarray(dedos, float)))[:, None]
     i, j = np.unravel_index(custo.argmin(), custo.shape)
     ps.orientar(lado + "Arm", Da[i, j])
     ps.orientar(lado + "ForeArm", Df[i, j])
+    if prona:                                                # gira o antebraço no próprio eixo, para o lado que alivia o punho
+        def resta(g):
+            q_ = (rot(G[i, j], g) @ Df[i, j]).T @ Dh[i]
+            f_, p_ = q_ @ x0, q_ @ np.array([0, -1., 0])
+            v_ = np.cross(f_, x0)
+            c_ = float(f_ @ x0)
+            t_ = p_ * c_ + np.cross(v_, p_) + v_ * (v_ @ p_) / max(1 + c_, 1e-6)
+            return math.degrees(math.atan2(-t_[2], -t_[1])) * s
+        T0 = float(torce[i, j])
+        g = min((k * T0 * prona for k in (1, -1)), key=lambda g: abs(resta(g)))
+        ps.orientar(lado + "ForeArm", rot(G[i, j], g) @ Df[i, j])
+        torce[i, j] = resta(g)
     ps.orientar(lado + "Hand", Dh[i])
     e = (ps.delta(lado + "Hand") @ np.r_[of_palma, 1])[:3]
-    return dict(torcao=round(float(torce[i, j]), 1), dobra=round(float(dobra[i, j]), 1), cotovelo=round(math.degrees(ang[i, j]), 1), lado=round(float(la[i, j]), 1),
+    return dict(prona=round(float(T0 * prona), 1) if prona else 0, torcao=round(float(torce[i, j]), 1), dobra=round(float(dobra[i, j]), 1), cotovelo=round(math.degrees(ang[i, j]), 1), lado=round(float(la[i, j]), 1),
                 frente=round(float(fr[i, j]), 1), sobra_mm=round((L1 + L2 - L[i]) * 1000, 1), obliqua=int(pg[i]), erro_mm=round(float(np.linalg.norm(e - alvo)) * 1000, 2), custo=round(float(custo[i, j]), 2))
 
 
@@ -353,7 +366,9 @@ def soltar_saia(ps, saias, pernas, eixos, folga=.006, voltas=16, teto=34, alav=.
     dados = []                                               # vértices e o meio de cada face: a perna também fura entre eles
     for sa in saias:
         f3 = np.where(sa.F[:, 3:] >= 0, sa.F[:, 3:], sa.F[:, 2:3])
-        idx = np.vstack([np.repeat(np.arange(len(sa.V))[:, None], 4, 1), np.c_[sa.F[:, :3], f3]])
+        q4 = np.c_[sa.F[:, :3], f3]
+        meio = [q4] if len(sa.F) > 260 else [q4, *(q4[:, [i, i, (i + 1) % 4, (i + 1) % 4]] for i in range(4)), *(q4[:, [i, i, i, (i + 2) % 4]] for i in range(4))]
+        idx = np.vstack([np.repeat(np.arange(len(sa.V))[:, None], 4, 1), *meio])            # malha larga (leve): também arestas e quartos
         W = sa.W[idx].mean(1)
         us = np.where(W[:, list(io.values())].sum(1) > .15)[0]
         r0 = np.c_[sa.V[idx[us]].mean(1)[:, :2] - centro, np.zeros(len(us))]
@@ -369,12 +384,12 @@ def soltar_saia(ps, saias, pernas, eixos, folga=.006, voltas=16, teto=34, alav=.
                 if h[0] is None:
                     continue
                 f = .22 - h[3] + folga
-                pior = max(pior, f)                    # conta a folga pedida: a volta também a respeita
                 for o, ex in eixos.items():
                     w, al = w_[io[o]], float(e0[:2] @ np.array(ex))
                     br = np.linalg.norm(q - ps.cabeca(o))
                     if w > .10 and al > .35 and br > alav:
                         falta[o] = max(falta[o], f / max(al, .6) / br * min(1, w * 1.3))
+                        pior = max(pior, f)            # só o que algum painel alcança, com a folga pedida: a volta também a respeita
         return falta, pior
 
     def gira(o, g):

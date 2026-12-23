@@ -668,6 +668,8 @@ def tampar(m, menor=9e9, maior=0., cor=None, pular=None):
         m.cor = np.vstack([m.cor, m.cor[c].mean(0) if cor is None else cor])
         if m.W is not None:
             m.W = np.vstack([m.W, m.W[c].mean(0)])
+        if m.Nc is not None:
+            m.Nc = np.vstack([m.Nc, np.zeros(3)])
         F = np.array([[b, a, n, -1] for a, b in zip(c, c[1:] + c[:1])])
         U = np.zeros((len(F), 4, 2))
         U[:, :3] = m.V[F[:, :3]][:, :, [0, 2]]

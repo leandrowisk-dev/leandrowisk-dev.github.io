@@ -179,17 +179,18 @@ def pelos(c, leve):
     m3 = K.plantar(pele, Q, D, (.036 if leve else .034), .0115, "cabelo", (b, b, pt * .8), 3, (.000, .0040, -.002), .06, .24, semente=6, giro=.1)
     out["barba"] = M.juntar([cal, m2, m3], "barba")
     # ---- sobrancelha grossa: a esquerda mais alta ----
-    sb = []
-    for s, sobe in ((1, .0030), (-1, 0.)):
-        n = 2 if leve else 4
-        for i in range(n):
-            x = .012 + i * .034 / n
-            z = 1.6475 + sobe + .0045 * np.sin((x - .010) / .042 * np.pi * .8)
-            sb.append((novo([s * x, -.16, z]), np.array([s * 1., .1, .22 - .20 * i])))
-    out["sobrancelha"] = K.plantar(pele, [a for a, _ in sb], [d for _, d in sb], .026 if leve else .019, .0088, "cabelo", (b * .8, b * .8, b), 2, (.0002, .0014, -.0010), 0, .24, semente=8, giro=0, massa=.5)
+    out["sobrancelha"] = K.sobrancelhas(pele, .0115, .0520, lambda u: 1.6470 + .0060 * np.sin(np.pi * (.12 + .74 * u)) - .0045 * u, .0082, (0., .0025), b * .8, 4 if leve else 8)
     for m in out.values():
         m.W = c.w(len(m.V), Head=1)
     return out
+
+
+def _manga(c, lado, s, leve, ru):
+    x1 = X_ROLO - ALT_ROLO + .010
+    dob = [(.393, .85, .010, .004, .6 + s), (.370, 1.0, .0115, .006, 2.4 + s), (.343, .8, .013, .008, .2 * s), (.303, .55, .016, .012, 3.6 - s)]
+    xs = np.array([.180, .215, .24, .268, .288, .304, .318, .332, .343, .354, .365, .374, .384, .394, x1]) if not leve else np.array([.206, .224, .30, .352, x1])
+    cr = dict(ru, base=ru["base"] * .75 + lin("#A8624A") * .25)
+    return R.manga(c, lado, .180, x1, 9 if leve else 16, xs, lambda X: .008 + .005 * liso(.32, .38, X) - .003 * liso(.38, .406, X) - (.013 * liso(.222, .208, X) if leve else .004 * liso(.235, .185, X)), dob if not leve else dob[1:3], "ruivo", cr, s)
 
 
 def roupa(c, leve):
@@ -238,13 +239,18 @@ def roupa(c, leve):
         return R._cor_prega(np.clip(h * 1.2, -1, 1), ru), h * .0060
     t.tinta = dobras_t
     tl = M.reduzir(t, 200 if leve else 640, uv=False)
+    if leve:                                                 # o ombro da túnica acaba no próprio anel da manga
+        mangas_leve = {lado: _manga(c, lado, s, True, ru) for lado, s in (("Left", 1), ("Right", 2))}
+        for lado, m in mangas_leve.items():
+            R.costurar(tl, m, 9, c.junta[lado + "Arm"])
     n0 = len(tl.F)
     tl = M.tampar(tl, pular=lambda P: abs(P[:, 0]).min() < .15)          # fundo da cava: pelo vão do braço não se vê o oco
     tl = M.desdobrar(tl, (tl.centros()[:, 1] > -.02).astype(int) + 2 * (np.arange(len(tl.F)) >= n0) * (1 + (tl.centros()[:, 0] > 0)))
     tl.tinta = dobras_t
     rq = C.Raios(c, ["tronco_pernas"], .62, 1.05, (0, CY), 26)
-    sa = R.Saia(ZC + .004, lambda a: Z_TUN + .004 * np.sin(3 * np.asarray(a) + 1) + .003 * np.sin(7 * np.asarray(a)), lambda a: rq(a, np.full(np.shape(a), ZC)) + .0065, (.243, .176, CY), 11, .022, semente=4, centro=(0, CY), perna=lambda a, z: rq(a, z), folga_perna=.006, irregular=.60, expoente=.45, nasce=.22)
-    fo, de = R.malha_saia(sa, 2 if leve else 5, 4 if leve else 7, "ruivo", "ruivo__avesso", ru, dentro=.045 if leve else .085, esp=.007 if leve else .003, nome="tunica_saia")
+    sa = R.Saia(ZC + .004, lambda a: Z_TUN + .004 * np.sin(3 * np.asarray(a) + 1) + .003 * np.sin(7 * np.asarray(a)), lambda a: rq(a, np.full(np.shape(a), ZC)) + .0065, (.243, .176, CY), 11, .022, semente=4, centro=(0, CY), perna=lambda a, z: rq(a, z), folga_perna=.018 if leve else .008, irregular=.60, expoente=.45, nasce=.22,
+                calma=lambda a, t: 1 + 1.25 * liso(1.45, .95, np.abs((np.asarray(a) + np.pi) % (2 * np.pi) - np.pi)) * liso(.40, .66, t))      # na frente a barriga alisava as pregas
+    fo, de = R.malha_saia(sa, 2 if leve else 5, 4 if leve else 7, "ruivo", "ruivo__avesso", ru, dentro=.045 if leve else .085, esp=.007 if leve else .006, nome="tunica_saia")
 
     def aberta(P, cor):
         """Abertura de 120 de cada lado: a aba da frente deita por cima da de trás (linha funda, pesponto ao lado)."""
@@ -270,11 +276,7 @@ def roupa(c, leve):
     tp.W = c.w(len(tp.V), Hips=.5) + .5 * tp.W
     o["_tunica_tronco"], o["_tunica_saia"], o["tunica_avesso"], o["tunica_tampa"] = tl, fo, de, tp
     for lado, s in (("Left", 1), ("Right", 2)):
-        x1 = X_ROLO - ALT_ROLO + .010
-        dob = [(.393, .85, .010, .004, .6 + s), (.370, 1.0, .0115, .006, 2.4 + s), (.343, .8, .013, .008, .2 * s), (.303, .55, .016, .012, 3.6 - s)]
-        xs = np.array([.180, .215, .24, .268, .288, .304, .318, .332, .343, .354, .365, .374, .384, .394, x1]) if not leve else np.array([.195, .27, .32, .356, x1])
-        cr = dict(ru, base=ru["base"] * .75 + lin("#A8624A") * .25)
-        o["manga_" + "ED"[s - 1]] = R.manga(c, lado, .180, x1, 9 if leve else 16, xs, lambda X: .008 + .005 * liso(.32, .38, X) - .003 * liso(.38, .406, X) - .004 * liso(.235, .185, X), dob if not leve else dob[1:3], "ruivo", cr, s)
+        o["manga_" + "ED"[s - 1]] = mangas_leve[lado] if leve else _manga(c, lado, s, False, ru)
         rl = R.rolo_manga(c, lado, X_ROLO, ALT_ROLO, .016, "ruivo", ru, "linho", li, .010, 9 if leve else 13, leve, s)
         o["rolo_" + "ED"[s - 1]] = M.juntar(rl, "rolo")
     # ---- calça ----
@@ -285,23 +287,23 @@ def roupa(c, leve):
     for lado, s in (("Left", 1), ("Right", 2)):
         dob = [(kz + J3, .0125, .021, .014, np.pi), (kz, .0155, .021, -.008, np.pi + .3 * (s - 1.5)), (kz - J3, .0125, .021, -.016, np.pi - .2), (kz + .070, .005, .016, .012, .5), (kz - .062, .005, .016, .0, -.4),
                (.226, .0095, .013, .014, 2.6 + s), (.187, .0150, .013, -.010, .3 + s), (.150, .0140, .012, .010, 3.0 - s)]
-        o["calca_" + "ED"[s - 1]] = R.calca(c, lado, .80, .11, 10 if leve else 17, zs, fg, "castanho", cs, dob if not leve else dob[:3] + dob[6:7], s, joelho=.0085, some=(.650, .740, .028))
+        o["calca_" + "ED"[s - 1]] = R.calca(c, lado, .80, .11, 10 if leve else 17, zs, fg, "castanho", cs, dob if not leve else dob[:3] + dob[6:7], s, joelho=.0085, some=(.635, .73, .040) if leve else (.650, .740, .028))
     jo = c.junta["LeftLeg"]
     cc = o["calca_E"]
     if not leve:
-        q = np.array([jo[0] + .004, -.12, jo[2] - .034])
+        q = np.array([jo[0] + .004, -.12, jo[2] - .060])
         rm, pt = R.remendo(cc, q, (1, 0, 0), (0, 0, 1), .078, .092, "ruivo", lin(p["ruivo"]["remendo"]), li, (5, 5), pontos=4, relevo=.0042)
         rm.W, pt.W = C.pesos_da_pele(c, rm.V, 12), C.pesos_da_pele(c, pt.V, 12)
         o["remendo"], o["remendo_ponto"] = rm, pt
     else:
-        q = np.array([jo[0] + .004, -.12, jo[2] - .034])
+        q = np.array([jo[0] + .004, -.12, jo[2] - .060])
         rm, _ = R.remendo(cc, q, (1, 0, 0), (0, 0, 1), .078, .092, "ruivo", lin(p["ruivo"]["remendo"]), li, (3, 3), pontos=0)
         rm.W = C.pesos_da_pele(c, rm.V, 12)
         o["remendo"] = rm
     # ---- botas ----
     to = c.junta["LeftFoot"]
     vinc = [((to[0], -.075, .088), (0, .62, .78), .008, .0042, .055), ((to[0], -.058, .112), (0, .45, .89), .008, .0030, .055), ((to[0], -.150, .045), (0, .95, .3), .007, .0016, .05)]
-    b, balta = R.calcado(c, "Left", .128, .0065, .012, "couro", co, 130 if leve else 330, 40 if leve else 90, vincos=vinc)
+    b, balta = R.calcado(c, "Left", .128, .0065, .012, "couro", co, 106 if leve else 330, 34 if leve else 90, vincos=vinc)
     bico = liso(-.19, -.235, b.V[:, 1])
     b.cor = M.mistura(b.cor, np.tile(lin(p["couro"]["quina"]), (len(b.V), 1)), .6 * bico * (b.V[:, 2] > .014))
     o["bota_E"], o["bota_D"] = b, b.espelhar(c.ossos)

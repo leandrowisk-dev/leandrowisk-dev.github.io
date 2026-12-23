@@ -23,9 +23,20 @@
     },
     "modelador": {
       "inicio": "2026-12-23T05:03:46+00:00",
+      "estado": "concluido",
+      "nota": "Cheia e leve, caimento e chapéu corrigidos",
+      "fim": "2026-12-23T06:43:53+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-23T06:43:53+00:00",
       "estado": "em_andamento",
-      "nota": "Rodada 2: ajustes de caimento e chapéu"
+      "nota": "Lã, linho, pele, couro e metal"
+    },
+    "animador": {
+      "inicio": "2026-12-23T06:43:53+00:00",
+      "estado": "em_andamento",
+      "nota": "Sete ações de gente comum"
     }
   },
-  "atualizado": "2026-12-23T05:03:46+00:00"
+  "atualizado": "2026-12-23T06:43:53+00:00"
 }

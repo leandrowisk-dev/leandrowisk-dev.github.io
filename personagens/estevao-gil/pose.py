@@ -11,7 +11,7 @@ EIXOS = {"sec_tunica_F": (0, -1), "sec_tunica_T": (0, 1), "sec_tunica_E": (1, 0)
 def _barra(c, ps, r):
     p = getattr(c, "pecas", None)
     if p:
-        r["barra"] = PO.soltar_saia(ps, [p["tunica_saia"]], [p["calca_E"], p["calca_D"]], EIXOS, folga=.003, teto=55, alav=.10)
+        r["barra"] = PO.soltar_saia(ps, [p["tunica_saia"]], [p["calca_E"], p["calca_D"]], EIXOS, folga=.003, teto=55, alav=.10, voltas=45)
 
 
 def _maos(ps, mt, pegas, dedos=True, **kw):
@@ -67,8 +67,8 @@ def parada(c):
         ps.girar(n + "Shoulder", (0, 0, 1), -10 if s > 0 else 0)
         ps.girar(n + "Shoulder", (0, 1, 0), s * 7)
     mt = np.array(PR.matriz_na_pose())
-    mt[:3, 3] += (-.08, -.07, -.04)                          # com o velo e a barriga do cepo, o cotovelo direito precisa deste espaço
-    r.update(_maos(ps, mt, "parado", Right=dict(lat=(18, 60), frente=(-40, 30), obliqua=24)))
+    mt[:3, 3] += (-.11, -.13, .01)                           # com o velo e a barriga do cepo, o cotovelo direito precisa deste espaço
+    r.update(_maos(ps, mt, "parado", Right=dict(lat=(34, 65), frente=(-40, 40), obliqua=15, punho=28, torce_max=58, prona=.56), Left=dict(obliqua=20, punho=26)))
     _barra(c, ps, r)
     return ps, r
 

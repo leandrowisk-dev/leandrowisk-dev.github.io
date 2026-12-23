@@ -386,7 +386,7 @@ def so_tronco(corpo, W, ombro=.25, V=None, braco=0.):
     W /= W.sum(1, keepdims=True)
     if braco:
         jo = corpo.junta["LeftArm"]
-        k = braco * liso(jo[0] - .045, jo[0] + .045, abs(V[:, 0])) * liso(jo[2] - .09, jo[2] - .01, V[:, 2])
+        k = braco * liso(jo[0] - .09, jo[0] + .05, abs(V[:, 0])) * liso(jo[2] - .16, jo[2] - .01, V[:, 2])      # transição larga: a estreita dobrava a cava
         W *= (1 - k)[:, None]
         W[np.arange(len(V)), np.where(V[:, 0] > 0, corpo.i("LeftArm"), corpo.i("RightArm"))] += k
     return W

@@ -17,3 +17,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Roteirista e Designer entregaram; Diretor aprovou. Props e Modelador começam juntos.
 - 2026-12-23 — Props: ferramentas e objetos prontos nas duas versões. Diretor aprovou.
 - 2026-12-23 — Modelador, rodada 1: cheia e leve prontas, inspetor sem problemas. Diretor aprovou o conjunto e pediu ajustes (chapéu, queda da saia, pregas da túnica, leves).
+- 2026-12-23 — Modelador, rodada 2: ajustes feitos. Diretor aprovou o modelo. Materiais e Animador começam juntos.

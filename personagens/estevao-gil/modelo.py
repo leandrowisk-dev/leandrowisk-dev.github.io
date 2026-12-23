@@ -15,8 +15,9 @@ import numpy as np  # noqa: E402
 import blender_lib as bl  # noqa: E402
 import colete as CO  # noqa: E402
 import pecas as PE  # noqa: E402
+import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import corpo as C, malha as M, montar as MO, superficies as S  # noqa: E402
+from comum import avesso as AV, corpo as C, malha as M, montar as MO, superficies as S  # noqa: E402
 
 SLUG = "estevao-gil"
 CLOSES = [("colete", 24, 10, (0, -.10, 1.18), .74), ("colete, costas", 180, 10, (0, 0, 1.18), .74), ("rosto", 12, 2, (0, -.12, 1.58), .33), ("machado e mãos", 0, 20, (-.05, -.35, 1.03), .86), ("túnica e barra", 20, 5, (0, -.1, .74), .62),
@@ -37,8 +38,9 @@ def medir(c, ps, p, pose):
     return dict(machado_velo=G.distancia(ps, [p["machado"]], ve), maos_velo=G.distancia(ps, [so_mao(c, p["mao_E"]), so_mao(c, p["mao_D"])], ve), antebraco_velo=G.folga(ps, ve[:1], [p["mao_D"]], .03), cunha_velo=G.distancia(ps, [p["cunha"]], ve),
                 sola_chao=round(float(min(ps.malha(p["bota_E"])[:, 2].min(), ps.malha(p["bota_D"])[:, 2].min())) * 1000, 1))
 
+LIMITE = {"cheia": 18000, "leve": 5000}
 PX = {"cheia": 2048, "leve": 512}
-DENS = {"cabeca": 1.75, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.35, "mao_D": 1.35, "cabelo": 1.0, "barba": 1.25, "sobrancelha": 1.3, "velo": 1.05, "mechas": .80, "couro_dentro": .45, "machado": 1.45, "cunha": 1.3, "fivela": 1.3,
+DENS = {"forro": .35, "cabeca": 1.75, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.35, "mao_D": 1.35, "cabelo": 1.0, "barba": 1.25, "sobrancelha": 1.3, "velo": 1.05, "mechas": .80, "couro_dentro": .45, "machado": 1.45, "cunha": 1.3, "fivela": 1.3,
         "tunica_avesso": .45, "tunica_tampa": .12, "calca_E": .72, "calca_D": .72, "bota_E": .95, "bota_D": .95, "remendo": 1.2}
 
 
@@ -71,10 +73,10 @@ def construir(c, versao):
     roupa, _ = PE.roupa(c, leve)
     col["couro_dentro"] = M.juntar([col["couro_dentro"], CO.forro_cava(c, col["velo"], roupa["_tunica_tronco"])], "couro_dentro")
     cin, pf = PE.cinto(c, col["_alta"], leve)
-    # sob o colete a túnica não aparece: some o que está a mais de 45 mm da beirada
+    # sob o colete a túnica não aparece: some o que está a mais de 45 mm da beirada (80 na barra da frente, onde o velo é curto)
     def sob(m):
         C_ = m.centros()
-        return m.filtra(CO.campo(C_, PE.ZC, PE.ZB, PE.CAP) < np.where((abs(C_[:, 0]) > .115) & (C_[:, 2] > 1.12), .15, .045))
+        return m.filtra(CO.campo(C_, PE.ZC, PE.ZB, PE.CAP) < np.where((abs(C_[:, 0]) > .115) & (C_[:, 2] > 1.12), .15, np.where((C_[:, 2] < .99) & (C_[:, 1] < -.05), .080, .068 if leve else .045)))
     inteiras = {**pele, **{k.strip("_"): v for k, v in roupa.items()}, "cinto": cin, **{k: v for k, v in col.items() if k[0] != "_"}, "alta_velo": col["_alta"]}
     p = {**pele, **PE.pelos(c, leve)}
     from comum import mechas as K
@@ -102,7 +104,7 @@ def construir(c, versao):
 def gerar(versao, exporta=True, c=None):
     c = c or cena()
     p, inteiras = construir(c, versao)
-    c.pecas = p
+    AV.fechar(c, p, PZ.POSES, versao, LIMITE[versao])
     ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
     if exporta:
         MO.exportar(ob, c, AQUI, SLUG, versao, PE.VOLTA)
@@ -111,6 +113,5 @@ def gerar(versao, exporta=True, c=None):
 
 
 if __name__ == "__main__":
-    import pose as PZ
     from comum import gerar as G
     G.rodar(sys.modules[__name__], PZ, sys.argv[1:])

@@ -502,7 +502,7 @@ def dedais_na_mao(versao, corpo, arm, m=None):
 # ==========================================================================
 # Chapéu de palha
 # ==========================================================================
-ABA_R, COPA_A, COPA_B, COPA_H, ESP_PALHA = 160.0, 79.0, 86.0, 70.0, 4.0
+ABA_R, COPA_A, COPA_B, COPA_H, ESP_PALHA = 168.0, 85.0, 98.0, 70.0, 4.0
 TRANCA = 12.0
 
 
@@ -531,7 +531,7 @@ def _polar(r, z, th):
 
 def chapeu(versao="cheia", m=None, cordao=None, com_cordao=True):
     """
-    Chapéu pequeno: copa de 165 (oval 158 × 172), aba Ø 320. Uma malha: `palha` e `linho`.
+    Chapéu que veste a cabeça: copa oval 170 × 196 (162 × 188 por dentro), aba Ø 336. Uma malha: `palha` e `linho`.
     `cordao` = pontos (mm, no referencial do chapéu) do lado direito, por baixo do queixo, ao esquerdo
     (+X, onde vai o nó); padrão: medido no rosto dela. `rel` na palha = (ângulo, mm do centro pela trança).
     """
@@ -802,7 +802,7 @@ def _trama_palha(th, v, loc):
     # comprimento ao longo da espiral; o raio cresce no disco, para na copa e volta a crescer na aba
     tab_phi = np.linspace(-7, 2 * np.pi * 21, 5000)
     vc = (tab_phi / (2 * np.pi) + .5) * TRANCA
-    r = np.interp(vc, [0, 80, 150, 230, 260], [2, 82, 84, 160, 170])
+    r = np.interp(vc, [0, 88, 160, 238, 268], [2, 90, 92, 168, 178])
     s = np.interp(phi, tab_phi, np.cumsum(r) * (tab_phi[1] - tab_phi[0]))
     y = np.abs(2 * f - 1)
     lado = f > .5
@@ -835,7 +835,7 @@ def pintor_chapeu(c):
     base = base * (1 + .10 * np.minimum(tom, 0))[:, None]
     base = B.tinta(base, pal["sombra"], np.clip(.80 * sombra + .25 * np.clip(-m, 0, 1), 0, 1))
     r = np.hypot(L[:, 0], L[:, 1])
-    base *= (1 - .22 * np.exp(-((r - 86) / 9) ** 2) * (L[:, 2] < 14))[:, None]    # suor e pó no pé da copa
+    base *= (1 - .22 * np.exp(-((r - 95) / 9) ** 2) * (L[:, 2] < 14))[:, None]    # suor e pó no pé da copa
     z = zona[k]
     den = z == ZONAS["palha_dentro"]
     base[den] *= .80

@@ -3,6 +3,7 @@ import numpy as np
 
 from comum import corpo as C, malha as M, mechas as K, panos as N_, roupa as R
 from comum.pose import palma
+import props as PR
 
 lin, liso, unit = M.lin, M.liso, M.unit
 ZC, CY = 1.000, -.050                        # cinto, eixo do tronco
@@ -32,19 +33,21 @@ def cores(p, k):
     return dict(base=b, vale=lin(d.get("vale", d.get("dobra", d["base"]))), crista=lin(d["crista"]) if "crista" in d else np.clip(b * 1.16, 0, 1), avesso=lin(d["avesso"]) if "avesso" in d else b * .45)
 
 
-def pesos_saia(c, V, lados=.40, coxa=.75):
+def pesos_saia(c, V, lados=.40, coxa=.90):
     """Quadril e parte da coxa até z ~680; daí para baixo, 4 painéis de 2 ossos."""
     x, y, z = V.T
     th = np.arctan2(x, -(y - CY))
     ab = np.abs(np.degrees(th))
     fr, tr = liso(100, 62, ab), liso(105, 145, ab)            # o painel da frente cobre as duas coxas
     la = 1 - fr - tr
+    lados = lados + .30 * liso(.86, .74, z)                  # abaixo do gomo o lado também acompanha a coxa
     coxa = lados + (coxa - lados) * fr                       # as duas saias iguais na frente; nos gomos, menos
-    t1 = liso(.74, .60, z) * (1 - (coxa - .40) * .75 * fr * liso(.36, .50, z))
+    t1 = liso(.74, .60, z) * (1 - fr) + liso(.66, .48, z) * fr      # na frente o pano vai com a coxa até o joelho; dali cai
     t2 = liso(.565, .375, z)
-    cx = np.where(z < .74, (coxa * (1 - .55 * tr)) * (1 - liso(.74, .60, z)) + (1 - t1) * liso(.74, .60, z), coxa * liso(.90, .74, z) * (1 - .55 * tr))
+    cx = coxa * liso(.90, .74, z) * (1 - .55 * tr)
+    cx = np.where(z < .74, cx * (1 - liso(.74, .60, z)) + (1 - t1) * liso(.74, .60, z), cx)
     cx = np.minimum(cx, 1 - t1)
-    e_ = liso(-.05, .05, x)
+    e_ = liso(-.085, .085, x)
     w = dict(F=fr, T=tr, E=la * (x > 0), D=la * (x <= 0))
     k = {}
     for a, b in w.items():
@@ -64,9 +67,17 @@ def rosto(V):
 def pele(c, leve, campo_l):
     p = c.paleta["pele"]
     base, quei, clara = (lin(p[k]) for k in ("base", "queimado", "sob_o_lenco"))
-    cab, _ = C.cabeca(c, 620 if leve else 1900, 1.335, esconder=lambda V: liso(.004, .02, campo_l(V)) * liso(1.375, 1.40, V[:, 2]))
+    cab, _ = C.cabeca(c, 596 if leve else 1900, 1.335, esconder=lambda V: liso(.004, .02, campo_l(V)) * liso(1.375, 1.40, V[:, 2]))
     cb = campo_l(cab.V)
     cab = cab.filtra(~((cb[np.maximum(cab.F, 0)] > .010).all(1) & (cab.centros()[:, 2] > 1.392)))
+    ce = cab.centros()
+    cab = cab.filtra(~((abs(ce[:, 0]) > .066) & (ce[:, 2] < 1.40)))      # ombro nu: o vestido cobre, e na leve ele furava o pano
+    if leve:                                                 # a redução abria a boca num losango preto: lábios juntos e fundo fechado
+        for ct in M.contornos(cab):
+            q = cab.V[ct]
+            if len(ct) > 7 and abs(q[:, 2].mean() - 1.4605) < .004 and np.ptp(q[:, 0]) > .03:
+                cab.V[ct, 2] = 1.4605 + (q[:, 2] - 1.4605) * .30
+        M.tampar(cab, .13, .06, base, lambda q: abs(q[:, 2].mean() - 1.4605) > .004 or np.ptp(q[:, 0]) < .03)
     cab.cor[:] = base
 
     def tinta(P, _c):
@@ -115,14 +126,8 @@ def pelos(c, leve):
             L.append(l_ * (1 if s > 0 else .86))
             W.append(w)
     m = K.plantar(chao, Q, D, L, W, "cabelo", (b * .8, b, pt * .9), 3 if leve else 5, (.0010, .0032, .000), .0, .16, semente=3, giro=.0, onda=.003, massa=.9)
-    sol = K.plantar(chao, [np.array([.0415, -.118, 1.558])], [np.array([-.10, -.12, -1.])], [.098], [.0070], "cabelo", (b, b, pt * 1.1), 3 if leve else 6, (.002, .009, .004), .1, .30, semente=5, giro=.3, onda=.009)
-    sb = []
-    for s, sobe in ((1, .0028), (-1, 0.)):
-        n = 2 if leve else 4
-        for i in range(n):
-            x = .012 + i * .031 / n
-            sb.append((np.array([s * x, -.16, 1.5405 + sobe + .0040 * np.sin((x - .010) / .038 * np.pi * .8)]), np.array([s * 1., .1, .20 - .18 * i])))
-    so = K.plantar(chao, [a for a, _ in sb], [d for _, d in sb], .024 if leve else .017, .0066, "cabelo", (b * .8, b * .8, b), 2, (.0002, .0012, -.0010), 0, .24, semente=8, giro=0, massa=.5)
+    sol = K.plantar(chao, [np.array([.0500, -.108, 1.545])], [np.array([.02, .10, -1.])], [.060], [.0085], "cabelo", (b, b, pt * 1.1), 3 if leve else 6, (.0012, .0030, .0006), .06, .22, semente=5, giro=.1, onda=.003)
+    so = K.sobrancelhas(chao, .0125, .0470, lambda u: 1.5385 + .0052 * np.sin(np.pi * (.12 + .74 * u)) - .0040 * u, .0052, (0., .0015), b * .85, 4 if leve else 9)
     o = {"cabelo": M.juntar([m, sol], "cabelo"), "sobrancelha": so}
     for x in o.values():
         x.W = c.w(len(x.V), Head=1)
@@ -159,24 +164,25 @@ def cabeca_de_pano(c, leve):
 
 
 def chapeu_lugar(lenco_alta):
-    """Assenta a copa (interior 75 x 82) no lenço o mais baixo que der, com 2 mm de sobra; tomba 3 graus para trás."""
+    """Enfia a copa no lenço até a borda ficar logo acima da dobra da testa (52 mm abaixo do alto do pano) ou até o
+    pano encostar na palha, o que vier antes. Tomba 3 graus para trás."""
     V = lenco_alta.V
     a = np.radians(3.)
     Rx = np.array([[1, 0, 0], [0, np.cos(a), np.sin(a)], [0, -np.sin(a), np.cos(a)]])       # frente sobe
+    A, B_, H = PR.COPA_A / 1000 - .0035, PR.COPA_B / 1000 - .0035, PR.COPA_H / 1000 - .0045
     melhor = None
-    for z in np.arange(1.545, 1.622, .003):
-        for y in np.arange(-.075, -.035, .004):
+    for z in np.arange(V[:, 2].max() - .052, 1.622, .002):
+        for y in np.arange(-.075, -.030, .002):
             q = (V - np.array([0, y, z])) @ Rx
             q = q[q[:, 2] > -.002]
-            k = np.interp(q[:, 2], [0, 22, 47, 61.5, 66][0:5] if False else [0, .022, .047, .0575, .0655], [1.0, .985, .965, .90, .55])
-            f = np.hypot(q[:, 0] / .0755, q[:, 1] / .0825) / k
-            f = np.where(q[:, 2] > .0655, 9., f)
-            if len(q) and f.max() < 1.0:
-                melhor = (z, y)
-                break
+            k = np.interp(q[:, 2], [0, .022, .047, .0575, .0655], [1.0, .985, .965, .90, .55])
+            f = np.where(q[:, 2] > H, 9., np.hypot(q[:, 0] / A, q[:, 1] / B_) / k).max()
+            if f < 1.0 and (melhor is None or f < melhor[2]):
+                melhor = (z, y, f)
         if melhor:
             break
-    z, y = melhor or (1.6195, -.05)
+    z, y, f = melhor
+    print("chapéu enfiado", round((V[:, 2].max() - z) * 1000), "mm; aperto", round(f, 3))
     mt = np.eye(4)
     mt[:3, :3], mt[:3, 3] = Rx, (0, y, z)
     return mt
@@ -195,7 +201,7 @@ def cordao(lenco_alta, borda, mt, corpo):
         r = M.mais_longe(b, ce, d, .2)
         q.append(ce + d * ((r if np.isfinite(r) else .08) + .0030))
     q = np.array(q)
-    q[0], q[-1] = [(mt @ np.r_[s * .074, -.004, .002, 1])[:3] for s in (-1, 1)]
+    q[0], q[-1] = [(mt @ np.r_[s * (PR.COPA_A / 1000 - .005), -.004, .002, 1])[:3] for s in (-1, 1)]
     return [tuple((inv @ np.r_[x, 1])[:3] * 1000) for x in q]
 
 
@@ -240,7 +246,7 @@ def roupa(c, leve):
     k = liso(ZC + .055, ZC + .008, t.V[:, 2])
     r2 = rr + np.maximum(raio_c(th) + .0035 - rr, 0) * k
     t.V[:, 0], t.V[:, 1] = np.sin(th) * r2, CY - np.cos(th) * r2
-    tl = M.reduzir(t, 230 if leve else 880, uv=False)
+    tl = M.reduzir(t, 256 if leve else 880, .5 * liso(.10, .16, abs(t.V[:, 0])) if leve else None, uv=False)
     tl = M.desdobrar(tl, (tl.centros()[:, 1] > -.03).astype(int))
     t.tinta = tl.tinta = dobras
     o["vestido_corpo"] = tl
@@ -254,22 +260,16 @@ def roupa(c, leve):
         g.cor = ru["base"] * np.tile([.5, .9, 1.15, 1.], len(Q))[:, None]
         g.W = C.pesos_da_pele(c, g.V, 12)
         o["vestido_gola"] = g
-    o["camisa_gola"] = R.gola(c, 1.350, 1.374, .015, .0035, .0015, "linho", li, 7 if leve else 20, fenda=.006, cy=-.028)
+    o["camisa_gola"] = R.gola(c, 1.350, 1.374, .015, .0035, .0015, "linho", li, 7 if leve else 20, fenda=.006, cy=-.028, desce=.007 if leve else .026)
     # ---- mangas: vestido, rolo, camisa e punho dobrado ----
     for lado, s in (("Left", 1), ("Right", 2)):
         k = "ED"[s - 1]
         x1 = X_ROLO - ALT_ROLO + .008
         dob = [(.325, .9, .009, .004, .6 + s), (.302, 1., .0105, .006, 2.4 + s), (.276, .75, .012, .008, .3 * s), (.240, .55, .015, .010, 3.6 - s)]
-        xs = np.array([.145, .175, .20, .222, .238, .252, .265, .277, .289, .300, .311, .322, .333, x1]) if not leve else np.array([.186, .203, .258, .305, x1])
-        o["manga_" + k] = R.manga(c, lado, .145, x1, 8 if leve else 15, xs, lambda X: .009 + .004 * liso(.26, .31, X) - .003 * liso(.32, .345, X) + (0 if leve else -.003) * liso(.19, .15, X), dob if not leve else dob[1:3], "ruivo", ru, s)
-        if leve:                                             # os dois primeiros anéis são costurados por dentro do vestido, com os pesos dele: o ombro não abre
-            mg, bv = o["manga_" + k], tl.bvh()
-            for i in range(16):
-                q, no, _ = M.perto(bv, mg.V[i])
-                mg.V[i] = q - (.007 if i < 8 else .002) * no
-            anel = mg.copia()
-            M.transferir(anel, tl, uv=False)
-            mg.W = np.vstack([anel.W[:16], mg.W[16:]])
+        xs = np.array([.145, .175, .20, .222, .238, .252, .265, .277, .289, .300, .311, .322, .333, x1]) if not leve else np.array([.188, .205, .258, .305, x1])
+        o["manga_" + k] = R.manga(c, lado, .145, x1, 8 if leve else 15, xs, lambda X: .009 + .004 * liso(.26, .31, X) - .003 * liso(.32, .345, X) - (.012 * liso(.203, .190, X) if leve else .003 * liso(.19, .15, X)), dob if not leve else dob[1:3], "ruivo", ru, s)
+        if leve:
+            R.costurar(tl, o["manga_" + k], 8, c.junta[lado + "Arm"])
         o["rolo_" + k] = M.juntar(R.rolo_manga(c, lado, X_ROLO, ALT_ROLO, .014, "ruivo", ru, None, None, .0, 8 if leve else 13, leve, s), "rolo")
         x2 = X_CAMISA - .025
         dc = [(.412, 1., .011, .005, 1.2 + s), (.440, .8, .011, -.006, 3.8 + s), (.468, .9, .010, .005, .2 + s)]
@@ -287,9 +287,9 @@ def roupa(c, leve):
     from scipy.interpolate import RegularGridInterpolator
     fi = RegularGridInterpolator((zs_, th_), G, bounds_error=False, fill_value=None)
     quad = lambda a, z: fi(np.stack(np.broadcast_arrays(np.clip(z, .16, 1.06), np.asarray(a, float) % (2 * np.pi)), -1))  # noqa: E731
-    sb = R.Saia(Z_COS, lambda a: Z_BAIXO + .005 * np.sin(3 * np.asarray(a)) + .004 * np.sin(7 * np.asarray(a) + 1), lambda a: quad(a, np.full(np.shape(a), Z_COS)) + .012, (.258, .205, CY), 12, .024, semente=6, centro=(0, CY),
-                perna=lambda a, z: np.minimum(quad(a, np.maximum(z, .70)), .215), folga_perna=.010, irregular=.45, nasce=.16, expoente=.75)
-    fo, de = R.malha_saia(sb, 2 if leve else 3, 4 if leve else 9, "aveia", "aveia__avesso", av, dentro=.045 if leve else .10, esp=.007 if leve else .003, nome="saia_de_baixo")
+    sb = R.Saia(Z_COS, lambda a: Z_BAIXO + .005 * np.sin(3 * np.asarray(a)) + .004 * np.sin(7 * np.asarray(a) + 1), lambda a: quad(a, np.full(np.shape(a), Z_COS)) + .012, (.252, .178, -.036), 12, .024, semente=6, centro=(0, CY),
+                perna=lambda a, z: np.minimum(quad(a, np.maximum(z, .70)), .215), folga_perna=.024 if leve else .013, irregular=.45, nasce=.16, expoente=.75)
+    fo, de = R.malha_saia(sb, 2 if leve else 3, 5 if leve else 9, "aveia", "aveia__avesso", av, dentro=.13 if leve else .16, esp=.007 if leve else .003, nome="saia_de_baixo")
 
     def tomada(P, cor):
         """Prega costurada a 90 da barra (encurtaram a saia), poeira na barra."""
@@ -320,7 +320,7 @@ def roupa(c, leve):
         return np.where(z > Z_COS, np.maximum(quad(a, z) + .012, 0) * liso(Z_COS, ZC, z) + r * (1 - liso(Z_COS, ZC, z)), r)
     # ---- saia presa ----
     sp = N_.Apanhada(c, ZC, CY, raio_c, base, PINOS)
-    pr, pa, palta = sp.malha(530 if leve else 2270, "ruivo", "ruivo__avesso", ru)
+    pr, pa, palta = sp.malha(450 if leve else 2200, "ruivo", "ruivo__avesso", ru)
     ce = fo.centros()                                        # por baixo da saia presa a de baixo não existe: nada para furar
     tc = np.arctan2(ce[:, 0], -(ce[:, 1] - CY))
     o["saia_de_baixo"] = fo.filtra(ce[:, 2] < np.max([sp.zb(tc + k) for k in (-.3, -.15, 0, .15, .3)], 0) + .070)
@@ -378,7 +378,7 @@ def roupa(c, leve):
     to = c.junta["LeftFoot"]
     vi = [((to[0], -.135, .040), (0, .95, .3), .006, .0015, .045)]
     boca = lambda V: np.interp(V[:, 1], [to[1] - .085, to[1] - .055, to[1] - .01, to[1] + .05], [.066, .090, .104, .110])  # noqa: E731
-    b, balta = R.calcado(c, "Left", .115, .005, .005, "couro", co, 88 if leve else 290, 34 if leve else 84, vincos=vi, boca=boca)
+    b, balta = R.calcado(c, "Left", .115, .005, .005, "couro", co, 72 if leve else 290, 30 if leve else 84, vincos=vi, boca=boca)
     b.cor = M.mistura(b.cor, np.tile(lin(p["couro"]["quina"]), (len(b.V), 1)), .6 * liso(-.17, -.215, b.V[:, 1]) * (b.V[:, 2] > .006))
     o["sapato_E"], o["sapato_D"] = b, b.espelhar(c.ossos)
     if not leve:                                             # tira por cima do peito do pé, nó por fora

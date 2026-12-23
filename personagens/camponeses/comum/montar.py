@@ -112,6 +112,11 @@ def montar(corpo, pecas, slug, versao, px, dens, acha, ao=True):
     J, ds, fx = unir(pecas, dens)
     UV, ppm = A.empacotar(J, ds, px, 3 if px >= 1024 else 1.5 if px < 512 else 2)
     oc = A.oclusao(J) if ao else None
+    if ao:                                                   # vão estreito fica escuro, nunca preto
+        oc = .30 + .70 * oc
+    if ao and "forro" in fx:                                 # o verso das faces não pode virar buraco escuro
+        i = np.unique(np.maximum(J.F[slice(*fx["forro"])], 0))
+        oc[i] = np.maximum(oc[i], .60)
     cor, nr, orm, inf = A.pintar(J, UV, ppm, px, acha, oc)
     ob = J.para_bpy(slug)
     me = ob.data

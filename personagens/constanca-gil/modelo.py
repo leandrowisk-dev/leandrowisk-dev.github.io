@@ -14,16 +14,18 @@ import numpy as np  # noqa: E402
 
 import blender_lib as bl  # noqa: E402
 import pecas as PE  # noqa: E402
+import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import corpo as C, malha as M, montar as MO, superficies as S  # noqa: E402
+from comum import avesso as AV, corpo as C, malha as M, montar as MO, superficies as S  # noqa: E402
 
 SLUG = "constanca-gil"
 CLOSES = [("saia apanhada", 32, 8, (.02, -.08, .82), .66), ("saia, costas", 205, 10, (0, 0, .78), .74), ("chapéu e rosto", 16, 4, (0, -.24, 1.42), .42), ("mão dos dedais", 30, 28, (.10, -.44, 1.0), .34), ("foice", -30, 34, (-.33, -.30, .76), .52),
           ("rosto", 8, -4, (0, -.26, 1.39), .27), ("cabeça, costas", 180, 12, (0, -.10, 1.33), .52), ("cinto e aba", 60, 14, (.10, -.12, .92), .40), ("manga", 55, 10, (.22, -.25, 1.08), .40), ("sapatos e barra", 25, 8, (.02, -.12, .16), .60)]
 PARES = {"perna_x_saia_de_baixo": (["_pernas"], ["saia_de_baixo"], lambda V: V[:, 2] > .16), "saia_de_baixo_x_presa": (["saia_de_baixo"], ["saia_presa"], None), "corpo_x_vestido": (["_tronco"], ["vestido_corpo"], None),
          "antebraco_x_punho": (["mao_E", "mao_D"], ["punho_E", "punho_D"], None), "cabeca_x_lenco": (["cabeca"], ["lenco"], None), "lenco_x_chapeu": (["lenco"], ["chapeu"], None)}
+LIMITE = {"cheia": 18000, "leve": 5000}
 PX = {"cheia": 2048, "leve": 512}
-DENS = {"cabeca": 1.8, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.3, "mao_D": 1.3, "cabelo": 1.1, "sobrancelha": 1.3, "saia_presa": 1.0, "saia_de_baixo": .66, "saia_avesso": .35, "presa_avesso": .5, "saia_aba": 1.0, "chapeu": 1.0, "lenco": 1.05,
+DENS = {"forro": .35, "cabeca": 1.8, "olho_E": 2.2, "olho_D": 2.2, "mao_E": 1.3, "mao_D": 1.3, "cabelo": 1.1, "sobrancelha": 1.3, "saia_presa": 1.0, "saia_de_baixo": .66, "saia_avesso": .35, "presa_avesso": .5, "saia_aba": 1.0, "chapeu": 1.0, "lenco": 1.05,
         "vestido_corpo": .95, "dedais": 1.7, "foice": 1.5, "meia_E": .5, "meia_D": .5, "sapato_E": .9, "sapato_D": .9, "remendo": 1.1}
 
 
@@ -71,8 +73,11 @@ def prova(c):
 def gerar(versao, exporta=True, c=None):
     c = c or cena()
     p, inteiras = construir(c, versao)
-    ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
     p["_pernas"], p["_tronco"] = prova(c)
+    AV.fechar(c, p, PZ.POSES, versao, LIMITE[versao])
+    pernas = {k: p.pop(k) for k in ("_pernas", "_tronco")}
+    ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
+    p.update(pernas)
     c.pecas = p
     if exporta:
         MO.exportar(ob, c, AQUI, SLUG, versao, PE.VOLTA)
@@ -89,6 +94,5 @@ def medir(c, ps, p, pose):
 
 _ = M
 if __name__ == "__main__":
-    import pose as PZ
     from comum import gerar as G
     G.rodar(sys.modules[__name__], PZ, sys.argv[1:])

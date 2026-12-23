@@ -108,15 +108,17 @@ class Saia:
         g = t ** self.exp
         r0, r1 = self.topo(th), rb
         r = r0 + (r1 - r0) * g
-        if self.perna is not None:
-            r = np.maximum(r, self.perna(th, z) + self.fp + .35 * self.fundo * t)
         k2 = (k + 1) % self.n
         amp = self.amp[k] * (1 - fase) + self.amp[k2] * fase
         abre = liso(0, 1, np.clip((t - self.ini[k]) / (1 - self.ini[k]), 0, 1)) * .8 + .2 * liso(0, .08, t)
         o = onda(fase)
         d = self.fundo * amp * (self.nasce + (1 - self.nasce) * abre)
-        if self.calma is not None:
-            d = d * self.calma(th)
+        vale = .35 * self.fundo * t
+        if self.calma is not None:                           # fator por ângulo; o vale inteiro cabe por fora da perna
+            d = d * self.calma(th, t)
+            vale = np.maximum(vale, .62 * d * liso(.36, .60, t))
+        if self.perna is not None:
+            r = np.maximum(r, self.perna(th, z) + self.fp + vale)
         r = r + d * (o - .62) + .004 * t * self.ru(np.stack([s * .3, c * .3, z], -1))
         if self.perna is not None:                            # o vale nunca encosta na coxa
             m = self.perna(th, z) + self.fp
@@ -163,7 +165,7 @@ def malha_saia(s, por_prega, linhas, sup, avesso, cores, virada=.014, dentro=.07
     # por dentro das pregas vizinhas também: numa parede íngreme 3 mm para dentro não bastam
     rd = lambda P: np.hypot(P[..., 0] - s.c[0], P[..., 1] - s.c[1])  # noqa: E731
     r0 = rd(Q)
-    rm = np.min([rd(s(th2 + k_, T2)[0]) for k_ in (-.12, -.07, -.035, 0, .035, .07, .12)], 0)
+    rm = np.min([rd(s(th2 + k_, T2)[0]) for k_ in (-.17, -.12, -.07, -.035, 0, .035, .07, .12, .17)], 0)
     Q[1] -= n2[1] * (.5 * (r0 - rm)[1] + esp)[..., None]
     Q[2] -= n2[2] * (r0 - rm + esp)[2][..., None]
     Q[0] = P_[-1]
@@ -269,6 +271,43 @@ def manga(corpo, lado, x0, x1, colunas, linhas, folga, dobras, sup, cores, semen
     return g
 
 
+def costurar(tronco, mg, colunas, j, linha=1):
+    """Emenda sem degrau (versão leve): a boca do tronco no braço vai para cima do anel `linha` da manga, com os
+    pesos e as normais dele. O anel de antes fica por dentro, para não abrir fresta. j: junta do ombro."""
+    s = 1 if mg.V[:, 0].mean() > 0 else -1
+    anel = np.arange(linha * colunas, (linha + 1) * colunas)
+    A = mg.V[anel]
+    laco = [k for k in contornos(tronco) if s * tronco.V[k][:, 0].mean() > abs(j[0]) * .85]
+    if not laco:
+        raise RuntimeError("costurar: o tronco não tem boca de manga")
+    k = np.array(max(laco, key=len))
+    B = np.roll(A, -1, 0)
+    radial = lambda P: unit(np.c_[np.zeros(len(P)), P[:, 1] - j[1], P[:, 2] - j[2]])  # noqa: E731
+    for m in (tronco, mg):
+        if m.Nc is None:
+            m.Nc = np.zeros_like(m.V)
+    if tronco.W is None:
+        raise RuntimeError("costurar: tronco sem pesos")
+    for i in k:
+        p = tronco.V[i]
+        # mesma direção em volta do braço: ponto do polígono do anel com o ângulo de p
+        d = unit(np.array([[p[1] - j[1], p[2] - j[2]]]))[0]
+        melhor = None
+        for a_, (a, b) in enumerate(zip(A, B)):
+            M_ = np.array([[b[1] - a[1], -d[0]], [b[2] - a[2], -d[1]]])
+            if abs(np.linalg.det(M_)) < 1e-12:
+                continue
+            t, r = np.linalg.solve(M_, [j[1] - a[1], j[2] - a[2]])
+            if -1e-6 <= t <= 1 + 1e-6 and r > 0:
+                melhor = (a_, np.clip(t, 0, 1))
+        a_, t = melhor
+        b_ = (a_ + 1) % colunas
+        tronco.V[i] = A[a_] * (1 - t) + A[b_] * t
+        tronco.W[i] = mg.W[anel[a_]] * (1 - t) + mg.W[anel[b_]] * t
+    tronco.Nc[k], mg.Nc[anel] = radial(tronco.V[k]), radial(A)
+    return k
+
+
 def rolo_manga(corpo, lado, x_fim, altura, espessura, sup, cores, linho=None, cor_linho=None, mostra=.008, colunas=14, leve=False, semente=1):
     """Pano dobrado em 3 voltas acima do cotovelo; `linho`: superfície da camisa que aparece por baixo."""
     from .corpo import LADOS
@@ -326,14 +365,14 @@ def _para_dentro_anel(g, c):
     return float((n * unit(d)).sum()) < 0
 
 
-def gola(corpo, z_frente, z_tras, altura, folga, esp, sup, cor, colunas=20, y0=None, fenda=0., nome="gola", cy=.0):
+def gola(corpo, z_frente, z_tras, altura, folga, esp, sup, cor, colunas=20, y0=None, fenda=0., nome="gola", cy=.0, desce=.026):
     """Tira em pé em volta do pescoço, inclinada (frente mais baixa), com lábio e avesso. fenda: abertura na frente (m)."""
     th = np.linspace(0, 2 * np.pi, colunas, endpoint=False) + np.pi / colunas
     b = corpo.parte("tudo")
     from .malha import mais_longe
     k = .5 - .5 * np.cos(th)                                  # 0 frente, 1 nuca
     z = z_frente + (z_tras - z_frente) * liso(0, 1, k)
-    niveis = [(-.026, -.001, .72), (0, .001, .9), (altura - .002, .0, 1.05), (altura, -.0008, 1.1), (altura - .001, -esp * 2, .8), (altura * .3, -esp * 2 - .001, .45)]
+    niveis = [(-desce, -.001, .72), (0, .001, .9), (altura - .002, .0, 1.05), (altura, -.0008, 1.1), (altura - .001, -esp * 2, .8), (altura * .3, -esp * 2 - .001, .45)]
     P_ = []
     for dz, dr, _ in niveis:
         lin_ = []

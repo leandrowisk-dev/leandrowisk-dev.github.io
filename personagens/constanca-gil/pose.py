@@ -61,7 +61,7 @@ def _barra(c, ps, r):
     r["barra"] = PO.soltar_saia(ps, *q, e1, soma_=so, voltas=24, teto=TETO, folga=.001)
     Rq = ps.delta("Hips")[:3, :3]
     for o, e in e2.items():
-        ps.girar(o, Rq @ np.cross([0, 0, -1.], np.array([*e, 0.])), -.75 * so[o[:-1] + "1"])
+        ps.girar(o, Rq @ np.cross([0, 0, -1.], np.array([*e, 0.])), -1.0 * so[o[:-1] + "1"])
     r["barra2"] = PO.soltar_saia(ps, *q, e2, voltas=24, alav=.06, teto=TETO, folga=.012)
 
 

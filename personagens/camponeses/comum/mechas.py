@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 from mathutils import Vector
 
-from .malha import Malha, juntar, liso, mistura, unit
+from .malha import Malha, grade, juntar, liso, mistura, unit
 
 
 def semear(m, passo, semente=0, aceita=None, tam=None):
@@ -208,7 +208,6 @@ def plantar(chao, pontos, dirs, comp, larg, sup, cores, n=3, altura=(-.003, .004
 def enxugar(m, outras, limite=.30, area=2.0e-5):
     """Tira as mechas soltas que mostram o avesso (uma face só: viram um risco escuro). Para cada face, 26 direções
     por trás; se de alguma ela é vista sem nada na frente, conta. `limite`: fração da área da mecha."""
-    from mathutils import Vector
     T, of, _ = m.tris()
     tudo = juntar([m, *outras]).bvh()
     A, B, C_ = (m.V[T[:, k]] for k in range(3))
@@ -238,3 +237,24 @@ def enxugar(m, outras, limite=.30, area=2.0e-5):
     fica = np.ones(len(m.F), bool)
     fica[of[np.isin(comp, fora)]] = False
     return m.filtra(fica), len(fora)
+
+
+def sobrancelhas(chao, x0, x1, arco, largura, sobe, cor, passos=9, y=-.20):
+    """Duas sobrancelhas de contorno limpo, espelhadas: fita que segue o arco, afina na ponta de fora, com o meio mais
+    alto e as beiras coladas na pele. arco(u): z ao longo (u de 0, no nariz, a 1); sobe: (direita, esquerda) em m."""
+    ms = []
+    u = np.linspace(0, 1, passos)
+    w = largura / 2 * np.interp(u, [0, .10, .45, .75, 1], [.62, .92, 1., .72, .10])
+    for s, dz in ((-1, sobe[0]), (1, sobe[1])):
+        P_ = []
+        for v, alt in ((-1, .0002), (0, .0013), (1, .0002)):
+            l_ = []
+            for ui, wi in zip(u, w):
+                h = chao.ray_cast(Vector((s * (x0 + (x1 - x0) * ui), y, float(arco(ui)) + dz + v * wi)), Vector((-.0 * s, 1, 0)), .3)
+                l_.append(np.array(h[0]) + np.array(h[1]) * alt)
+            P_.append(l_)
+        g = grade(np.array(P_), "cabelo", np.array([.95, 1.1, .95])[:, None, None] * np.ones((3, passos, 1)) * cor, nome="sobrancelha", ilha=int(s > 0))
+        if g.normais()[:, 1].mean() > 0:
+            g.inverter()
+        ms.append(g)
+    return juntar(ms, "sobrancelha")

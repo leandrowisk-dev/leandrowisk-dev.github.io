@@ -35,7 +35,7 @@ props.posicionar(ch, arm, "mixamorig:Head", mt)
 | Lâmina: arco, corda, fundo, volta para trás | 400, 285, 135, 30 | 399, 286, 136, 30 (pela meia largura) |
 | Larguras; espessura | 26, 32, 8; 3,5 a 1 | iguais; 4,3 na nervura, 2,5 na beirada das costas, fio em aresta |
 | Dedais: comprimento; diâmetro; parede | 62/58/48; 23/22/19; 2 | iguais, bocas cortadas a faca com até 1,8 de inclinação |
-| Chapéu: aba; copa; queda; ondulação | Ø 320; 165 × 70; 12° na frente; 6 | Ø 320 (±2, com o fim da trança recuado 5); oval 158 × 172 × 70; 12°; 5,6 |
+| Chapéu: aba; copa; queda; ondulação | Ø 320; 165 × 70; 12° na frente; 6 | Ø 336 (±2, com o fim da trança recuado 5); oval 170 × 196 × 70 (162 × 188 por dentro); 12°; 5,6 |
 
 ## UV, atributos e pintura
 - UV único de 0 a 1 por prop, sem sobreposição nem espelho. Densidade em 1024 px: foice 4140 px/m, dedais 5250, chapéu 1720.
@@ -47,11 +47,11 @@ props.posicionar(ch, arm, "mixamorig:Head", mt)
 
 ## Conferido no corpo do design (T-pose, sem roupa)
 - **Dedais:** folga do dedo ao canudo de -0,5 (médio), 0,2 (anelar) e 0,2 (mínimo). O negativo entra na parede de cana, não aparece.
-- **Chapéu:** com a origem em (0, -57, 1597) o topo fica em z 1667 e o cordão passa rente ao queixo com 9 de folga para o lenço.
+- **Chapéu:** enfiado 48 mm no lenço, origem em (0, -43, 1585), topo em z 1655, borda da copa logo acima da dobra da testa.
 
 ## Divergências e avisos
-- **Copa pequena:** com 165 ela só desce ~33 abaixo do alto do crânio. Fiz oval (158 × 172) para assentar na cabeça. O lenço
-  precisa ficar com até 7 atrás e na frente nessa altura, ou fura a copa.
+- **Copa aumentada na rodada 2 (Modelador, a pedido do Diretor):** com 165 ela só descia 33 e parecia pousada na cabeça. Agora é
+  oval 170 × 196 por fora e a aba tem 336. Desenho, trança, queda e número de triângulos não mudaram.
 - **Pose da foice:** os três alvos do design (palma, curva, ponta) não cabem numa foice com estas medidas. `matriz_na_pose` acerta a
   palma; a curva erra 33 e a ponta 70. O plano sai a **10° do chão, e não a 35°**. De cima (52°) o arco aparece bem assim.
 - Na leve: sem cordão dos dedais, boca do canudo pintada, talhos em pintura.
