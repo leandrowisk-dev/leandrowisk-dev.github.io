@@ -300,7 +300,7 @@ def gerar() -> pathlib.Path:
                     key=lambda p: (p / "pedido.md").stat().st_mtime if (p / "pedido.md").exists() else 0,
                     reverse=True)
     # A página recebe quem está em produção (setor trabalhando ou em correção; se ninguém
-    # estiver, o mais recente) e depois os aprovados, do mais novo para o mais antigo.
+    # estiver, o mais recente), quem espera a vez e depois os aprovados, do mais novo para o mais antigo.
     def estados(pasta):
         st = pasta / "status.json"
         return {k: e.get("estado") for k, e in json.loads(st.read_text(encoding="utf-8")).get("etapas", {}).items()} if st.exists() else {}
@@ -308,6 +308,8 @@ def gerar() -> pathlib.Path:
     if not producao and pastas:
         producao = [next((p for p in pastas if estados(p)), pastas[0])]
     prontos = [p for p in pastas if p not in producao and p.name not in EXEMPLOS and estados(p).get("aprovacao") == "aprovado"]
+    # começados que esperam a vez de um setor: entram depois dos que estão em produção
+    producao += [p for p in pastas if p not in producao + prontos and p.name not in EXEMPLOS and estados(p)]
     dados = {
         "gerado": datetime.now().astimezone().isoformat(timespec="seconds"),
         "personagens": [_personagem(p) for p in producao + prontos],
