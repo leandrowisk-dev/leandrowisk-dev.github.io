@@ -10,6 +10,11 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
 - `death` termina com o corpo no chão e se lê a 52°.
+- Arco na mão esquerda (`sec_arco`) e flecha na direita (`sec_arma`): aprovado.
+- Tira de couro no antebraço esquerdo contra a corda: aprovada, estreita e gasta. O cotovelo também abre um pouco.
+- A trança fica atrás.
+- Tiro sai 0,73 s depois do comando: aprovado. Flecha da mão some por escala no osso; as chaves têm de sobreviver à exportação.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
+- 2026-12-23 — Designer entregou; Diretor aprovou.

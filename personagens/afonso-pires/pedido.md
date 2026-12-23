@@ -10,6 +10,11 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
 - `death` termina com o corpo no chão e se lê a 52°.
+- Rosto à luz sob o capuz recuado: aprovado, para não lembrar o Venâncio.
+- Joelhos a 26° parado: aprovado, é a âncora dele.
+- A capa pende de `Spine2`; o Animador adapta `comum/saia.py` para isso.
+- Tiro sai 0,67 s depois do comando: aprovado. Pedra da mão some por escala no osso; as chaves têm de sobreviver à exportação.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
+- 2026-12-23 — Designer entregou; Diretor aprovou.
