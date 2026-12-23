@@ -41,8 +41,15 @@ _sp.loader.exec_module(AB)
 
 P, FPS = "mixamorig:", 30
 LADOS = {"Left": 1, "Right": -1}
-LOOPS = ("idle-loop", "walk-loop", "run-loop")
+LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop")
 ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert")
+
+
+def ordem(ficha):
+    """As ações do personagem: as sete e, se ele a declara, `work-loop` (o gesto do ofício)."""
+    return ORDEM + tuple(n for n in ("work-loop",) if n in ficha.acoes)
+
+
 VERSOES = ("cheia", "leve")
 rad, deg = np.radians, np.degrees
 
@@ -1691,7 +1698,7 @@ def medir_uma(ficha, trab, versao, nome):
 
 def medir(ficha, trab, nomes=None):
     trab = pathlib.Path(trab)
-    ps = [(v, n) for n in nomes or ORDEM for v in VERSOES]
+    ps = [(v, n) for n in nomes or ordem(ficha) for v in VERSOES]
     _paralelo(ficha, [("_medir", trab, v, n) for v, n in ps])
     tudo = [json.loads((trab / f"medida_{n}_{v}.json").read_text()) for v, n in ps]
     for t in tudo:
@@ -1733,7 +1740,7 @@ def acoes_no_esqueleto(ficha, m, trab):
     for pb in arm.pose.bones:
         pb.rotation_mode = "XYZ"
         pb.matrix_basis = Matrix()
-    for n in ORDEM:
+    for n in ordem(ficha):
         B = m.basis(ler(trab, n))
         lista = []
         for t in range(len(B["sec_arma"])):
@@ -1971,7 +1978,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
 
 
-GIFS = [(n, "34") for n in ORDEM] + [(n, "alto") for n in ("attack", "death")]
+GIFS = [(n, "34") for n in (*ORDEM, "work-loop")] + [(n, "alto") for n in ("attack", "death")]
 
 
 def imagens(ficha, pasta, tmp, am=36):
@@ -2019,12 +2026,12 @@ def principal(ficha, a):
         arq = ficha.arquivo.parent / casca.ARQUIVO
         if arq.exists():
             raise SystemExit(f"{arq} já existe, e a base já veio recuada por ela. Apague, refaça `base` e `resolver`, e rode `casca` de novo.")
-        r = casca.recuar({v: (Modelo(a[0], v), [ler(a[0], n) for n in ORDEM]) for v in VERSOES}, arq, teto=getattr(ficha, "casca_teto", .032))
+        r = casca.recuar({v: (Modelo(a[0], v), [ler(a[0], n) for n in ordem(ficha)]) for v in VERSOES}, arq, teto=getattr(ficha, "casca_teto", .032))
         print(f"[{ficha.slug}] {arq.name}: {r}\nAgora refaça `base` (é ela que aplica a tabela) e `resolver`.")
         return
     if cmd == "resolver":
         c = Cena(ficha, a[0])
-        for n in a[1:] or ORDEM:
+        for n in a[1:] or ordem(ficha):
             r = c.idle() if n == "idle-loop" else ficha.acoes[n](c)
             if n == "idle-loop":
                 c.rel_panos = c.rel_panos if hasattr(c, "rel_panos") else {}
@@ -2043,7 +2050,7 @@ def principal(ficha, a):
             return exportar(ficha, *a)
         return _paralelo(ficha, [("exportar", *a[:3], v) for v in VERSOES])
     if cmd == "gifs":
-        return _paralelo(ficha, [("_gif", *a[:2], n, v) for n, v in GIFS if not a[2:] or n in a[2:]])
+        return _paralelo(ficha, [("_gif", *a[:2], n, v) for n, v in GIFS if n in ordem(ficha) and (not a[2:] or n in a[2:])])
     if cmd == "_gif":
         return gif(ficha, *a)
     if cmd == "imagens":

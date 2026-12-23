@@ -38,10 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-23T20:42:39+00:00",
+      "estado": "aprovado",
+      "nota": "Oito animações aprovadas",
+      "fim": "2026-12-23T23:56:16+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-23T23:56:17+00:00",
       "estado": "em_andamento",
-      "nota": "Animando a Maria"
+      "nota": "Revisão"
     }
   },
-  "atualizado": "2026-12-23T20:42:39+00:00",
+  "atualizado": "2026-12-23T23:56:17+00:00",
   "rodada": 3
 }
