@@ -53,7 +53,7 @@ com pesponto pintado; cicatriz só como um tom (viravam pontos brancos); bigode,
 | `domingos-vasques_leve.glb` | 447 | 542 |
 | `domingos-vasques_leve.fbx` | 806 | 569 |
 
-Ainda sem as ações, que somam o seu próprio peso.
+Medidos antes das ações, que somam o seu próprio peso.
 
 ## Reaplicar ou trocar
 ```

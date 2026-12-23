@@ -38,16 +38,15 @@
     },
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
-      "estado": "aprovado",
-      "nota": "Sete animações aprovadas",
-      "fim": "2026-12-23T20:42:39+00:00"
+      "estado": "correcao",
+      "nota": "Perna no avental quando parado"
     },
     "revisor": {
       "inicio": "2026-12-23T20:42:39+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão final"
+      "estado": "pendente",
+      "nota": "Espera a correção"
     }
   },
-  "atualizado": "2026-12-23T20:42:39+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-23T21:24:07+00:00",
+  "rodada": 3
 }

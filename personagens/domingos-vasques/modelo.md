@@ -15,7 +15,7 @@ python3 personagens/domingos-vasques/modelo.py               # cheia, leve, imag
 | | Triângulos | Vértices | Atlas | Densidade mediana | Ossos | Influências |
 |---|---:|---:|---|---:|---|---|
 | Cheia | 17 987 (limite 18 000) | 10 750 | 2048, 61% ocupado | 0,83 px/mm | 52 + 8 | 4, soma 1,0 |
-| Leve | 4 990 (limite 5 000) | 3 272 | 512, 52% ocupado | 0,19 px/mm | 52 + 8 | 4, soma 1,0 |
+| Leve | 4 989 (limite 5 000) | 3 272 | 512, 52% ocupado | 0,19 px/mm | 52 + 8 | 4, soma 1,0 |
 
 Uma malha, um material opaco, escala 1. Altura 1,686 com a touca (design 1,68). Avental até y -278 na barriga.
 UV: 38 texels repetidos. `_mixamo.fbx`: só os 52 ossos.
@@ -38,7 +38,7 @@ UV: 38 texels repetidos. `_mixamo.fbx`: só os 52 ossos.
 | `tenaz` | `tenaz`, `tenaz_b` | Props, duas metades | `sec_tenaz`, `sec_tenaz_b` | 992 |
 | (sem peça) | `forro` | versos que alguma pose mostra, 0,8 mm para dentro (`comum/avesso.py`) | os da peça de fora | 386 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: ver `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × avental | Camisa × avental | Tenaz / martelo ao avental | Martelo à tenaz | Sola |
@@ -60,7 +60,7 @@ Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atrib
 | 14° (golpe) | 100 mm mais perto do rebite (`_maos(..., sobe=.10)`) | indicador e médio a 5, anelar a 17, mínimo a 43 |
 | 14 a 16° | na pega do design | os dedos **não alcançam** a haste `b` (médio a ~35) |
 
-Na animação, faça a mão escorregar ~100 mm para o rebite enquanto abre e voltar quando morde: `sec_tenaz` recua na mesma medida.
+Na animação a mão fica parada: a tenaz abre no máximo 8° (decisão do Diretor), e `sec_tenaz` não recua.
 `props.abertura(graus)` dá as matrizes dos dois ossos.
 
 ## Pesos e ossos extras
@@ -69,7 +69,7 @@ Na animação, faça a mão escorregar ~100 mm para o rebite enquanto abre e vol
 - `sec_camisa_T`: barra de trás. `sec_arma`: palma direita, +Z para a cabeça do martelo. Os 8 aceitam giro, posição e escala.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Material de duas faces: o `.glb` já vem assim; no `.fbx`, desligue o backface culling.
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap só conhece os 52).
 - **Mixamo:** enviar `domingos-vasques_mixamo.fbx`. As ações voltam sem avental animado: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `domingos-vasques.glb` ou `_leve.glb` (longe, muitos em cena).
@@ -85,5 +85,5 @@ Na animação, faça a mão escorregar ~100 mm para o rebite enquanto abre e vol
 - Leve: uma mordida de fogo por aba no máximo, rolo sem as voltas, reforço sem pontos.
 - O `forro` cobre parada, passo e golpe. Câmera por baixo ainda acha versos.
 
-## Dúvidas para o Designer
-- A mão que escorrega na tenaz serve, ou preferem limitar a abertura a ~8° e deixar a mão parada?
+## Decidido
+- A abertura da tenaz fica em 8° e a mão não escorrega nos cabos.
