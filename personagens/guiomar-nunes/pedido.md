@@ -20,3 +20,5 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Props entregou cutelo, tampa e chaves; Diretor aprovou, com a argola a escurecer.
 - 2026-12-23 — Props escureceu a argola e fixou o cutelo a 30°; Diretor aprovou.
 - 2026-12-23 — Modelador entregou; Diretor aprovou corpo e roupa. Aceito: pivô das chaves em y -271,5 (barriga) e tampa menos deitada no corte.
+- 2026-12-23 — Materiais entregou; Diretor aprovou.
+- 2026-12-23 — Falta fechar a boca na cheia (vão preto): Modelador, só movendo vértices.

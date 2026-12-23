@@ -35,8 +35,13 @@
       "estado": "aprovado",
       "nota": "Tecidos, pele e madeira aprovados",
       "fim": "2026-12-23T19:03:48+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-23T22:25:08+00:00",
+      "estado": "em_andamento",
+      "nota": "Animando"
     }
   },
-  "atualizado": "2026-12-23T21:08:40+00:00",
+  "atualizado": "2026-12-23T22:25:08+00:00",
   "rodada": 2
 }

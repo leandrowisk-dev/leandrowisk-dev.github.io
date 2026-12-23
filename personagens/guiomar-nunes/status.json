@@ -26,15 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-23T18:12:14+00:00",
-      "estado": "aprovado",
-      "nota": "Corpo e roupa aprovados",
-      "fim": "2026-12-23T21:08:40+00:00"
+      "estado": "correcao",
+      "nota": "Fechar a boca"
     },
     "materiais": {
       "inicio": "2026-12-23T21:08:40+00:00",
-      "estado": "em_andamento",
-      "nota": "Pintando tecidos, pele e armas"
+      "estado": "aprovado",
+      "nota": "Tecidos, pele e armas aprovados",
+      "fim": "2026-12-23T22:25:07+00:00"
     }
   },
-  "atualizado": "2026-12-23T21:08:40+00:00"
+  "atualizado": "2026-12-23T22:25:07+00:00",
+  "rodada": 2
 }
