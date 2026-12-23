@@ -3,6 +3,8 @@
     python3 personagens/lacaio-do-ermo/materiais.py tudo ALTA.blend SAIDA     assa, pinta e exporta as duas versões
     ... materiais.py base | raios | pintar | exportar  VERSAO ALTA.blend SAIDA  uma etapa só (cheia ou leve)
     ... materiais.py imagens SAIDA                                              materiais.png, preview e leitura de cima
+    ... materiais.py trocar PASTA ARQ.glb ARQ.fbx ...                           troca só as imagens de arquivos prontos, já animados;
+                                                                                PASTA contém mapas_cheia e mapas_leve
 
 ALTA.blend = saída de `modelo.py alta ALTA.blend`. As etapas caras (base, raios) ficam em cache em SAIDA/_mat e só
 refazem quando o ALTA.blend ou o modelo mudam; `pintar` e `exportar` refazem sempre.
@@ -672,9 +674,124 @@ def exportar(versao, alta, saida, destino=None):
         diz(f"{arq}: {len(dados) / 1024:.0f} KB", f"CAMINHO DE MÁQUINA: {sujo}" if sujo else "sem caminho de máquina")
 
 
+# ==========================================================================
+# 5. Trocar as imagens dentro de um arquivo pronto (malha, ossos e animações ficam byte a byte)
+# ==========================================================================
+def _trocar_glb(dados, nova):
+    """`nova(papel, bytes antigos)` devolve os bytes novos; papel = cor, normal, orm ou emissao, pelo lugar no material."""
+    import struct
+    n = struct.unpack("<I", dados[12:16])[0]
+    j, bin_ = json.loads(dados[20:20 + n]), dados[28 + n:]
+    papel = {}
+    for m in j["materials"]:
+        p = m.get("pbrMetallicRoughness", {})
+        for k, t in (("cor", p.get("baseColorTexture")), ("orm", p.get("metallicRoughnessTexture")), ("normal", m.get("normalTexture")), ("emissao", m.get("emissiveTexture"))):
+            if t:
+                papel[j["images"][j["textures"][t["index"]]["source"]]["bufferView"]] = k
+    assert sorted(papel.values()) == ["cor", "emissao", "normal", "orm"], f"esperava um material com quatro imagens, achei {papel}"
+    out, vs = bytearray(), j["bufferViews"]
+    for i in sorted(range(len(vs)), key=lambda i: vs[i].get("byteOffset", 0)):
+        a = vs[i].get("byteOffset", 0)
+        b = bin_[a:a + vs[i]["byteLength"]]
+        if i in papel:
+            b = nova(papel[i], b)
+        out += b"\0" * (-len(out) % 4)
+        vs[i]["byteOffset"], vs[i]["byteLength"] = len(out), len(b)
+        out += b
+    j["buffers"][0]["byteLength"] = len(out)
+    out += b"\0" * (-len(out) % 4)
+    t = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode()
+    t += b" " * (-len(t) % 4)
+    return struct.pack("<4sII", b"glTF", 2, 28 + len(t) + len(out)) + struct.pack("<I4s", len(t), b"JSON") + t + struct.pack("<I4s", len(out), b"BIN\0") + bytes(out)
+
+
+def _trocar_fbx(dados, nova):
+    """FBX binário: só o campo Content de cada Video muda; os endereços dos blocos seguintes são recalculados."""
+    import struct
+    versao = struct.unpack("<I", dados[23:27])[0]
+    fmt, tam = ("<QQQB", 25) if versao >= 7500 else ("<IIIB", 13)
+    achadas = []
+
+    def texto(p):                                                   # primeira propriedade, se for texto
+        return dados[p + 5:p + 5 + struct.unpack("<I", dados[p + 1:p + 5])[0]] if dados[p:p + 1] == b"S" else b""
+
+    def no(pos, base, dono):
+        """Lê o nó em `pos` e o reescreve para começar em `base`. Devolve (bytes, posição do próximo)."""
+        fim, nprop, lprop, ln = struct.unpack(fmt, dados[pos:pos + tam])
+        if fim == 0:
+            return dados[pos:pos + tam], pos + tam
+        nome = dados[pos + tam:pos + tam + ln]
+        p0 = pos + tam + ln
+        prop, q = dados[p0:p0 + lprop], p0 + lprop
+        if nome == b"Video":
+            dono = {"nome": b""}
+            k = q                                                   # o nome do arquivo está num nó irmão do Content
+            while k < fim:
+                f2, _, _, l2 = struct.unpack(fmt, dados[k:k + tam])
+                if f2 == 0:
+                    break
+                if dados[k + tam:k + tam + l2] in (b"RelativeFilename", b"Filename"):
+                    dono["nome"] = texto(k + tam + l2) or dono["nome"]
+                k = f2
+        elif nome == b"Content" and dono and prop[:1] == b"R" and lprop > 5:
+            arq = dono["nome"].decode("utf-8", "replace").lower()
+            papel = next((r for ch, r in (("rugosidade", "fbx_rugosidade"), ("metal", "fbx_metal"), ("normal", "normal"), ("emissao", "emissao"), ("cor", "cor")) if ch in arq.replace("\\", "/").split("/")[-1]), None)
+            assert papel, f"imagem desconhecida no FBX: {arq}"
+            b = nova(papel, prop[5:])
+            achadas.append(papel)
+            prop = b"R" + struct.pack("<I", len(b)) + b
+        corpo = bytearray()
+        ini = base + tam + ln + len(prop)
+        while q < fim:
+            b, q = no(q, ini + len(corpo), dono)
+            corpo += b
+        novo = ini + len(corpo)
+        return struct.pack(fmt, novo, nprop, len(prop), ln) + nome + prop + bytes(corpo), fim
+
+    out, pos = bytearray(dados[:27]), 27
+    while True:
+        nulo = struct.unpack(fmt, dados[pos:pos + tam])[0] == 0
+        b, pos = no(pos, len(out), None)
+        out += b
+        if nulo:
+            break
+    # rodapé: 16 bytes de marca, 4 zeros, zeros até múltiplo de 16 (1 a 16), versão, 120 zeros e marca final
+    out += dados[pos:pos + 20]
+    out += b"\0" * (16 - len(out) % 16) + dados[-140:]
+    assert sorted(achadas) == ["cor", "emissao", "fbx_metal", "fbx_rugosidade", "normal"], f"imagens achadas: {achadas}"
+    return bytes(out)
+
+
+def trocar(pasta, arquivos):
+    """Põe os mapas de PASTA/mapas_cheia ou PASTA/mapas_leve (escolhe pelo tamanho da imagem) em cada .glb ou .fbx, no lugar."""
+    import io
+
+    from PIL import Image
+    pasta = pathlib.Path(pasta)
+    lado = lambda b: Image.open(io.BytesIO(b)).size[0]  # noqa: E731
+
+    def nova(papel, velho):
+        v = next(k for k, n in LADO.items() if n == lado(velho))
+        f = next((pasta / f"mapas_{v}").glob(f"lacaio_{papel}.*"))
+        b = f.read_bytes()
+        assert b[:4] == velho[:4] or b[:2] == velho[:2], f"{f.name}: formato diferente do que está no arquivo"
+        return b
+    for a in map(pathlib.Path, arquivos):
+        dados = a.read_bytes()
+        f = {".glb": _trocar_glb, ".fbx": _trocar_fbx}[a.suffix.lower()]
+        assert f(dados, lambda _p, b: b) == dados or a.suffix.lower() == ".glb", f"{a.name}: FBX com formato inesperado; nada foi mudado"
+        novo = f(dados, nova)
+        tmp = a.with_name(a.name + ".tmp")
+        tmp.write_bytes(novo)
+        tmp.replace(a)
+        diz(f"{a.name}: {len(dados) / 1024:.0f} -> {len(novo) / 1024:.0f} KB, só as imagens")
+
+
 def principal(arg):
-    if not arg or arg[0] not in ("tudo", "base", "raios", "pintar", "exportar", "imagens"):
+    if not arg or arg[0] not in ("tudo", "base", "raios", "pintar", "exportar", "imagens", "trocar"):
         raise SystemExit(__doc__)
+    if arg[0] == "trocar":
+        return trocar(arg[1], arg[2:])
     if arg[0] == "imagens":
         import vitrine
         return vitrine.imagens(pathlib.Path(arg[1]).resolve())

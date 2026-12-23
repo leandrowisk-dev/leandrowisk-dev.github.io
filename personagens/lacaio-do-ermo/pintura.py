@@ -25,7 +25,7 @@ C = {k: lin(v) for k, v in dict(
     tinta="#1F1E24", tinta_brilho="#35333A", luz="#22F4B0", luz_beira="#0CB27C", tinta_verde="#0D3B30",
     junco="#928C78", crista="#A39C86", vale="#4E4A3F", breu="#25221C", dentro="#3C3930", amarracao="#6E6857", corte="#BFB590", palha="#BBAF88", ocre="#8C7A55", oliva="#82836A", murcho="#6C6351",
     linho="#66635E", dobra="#45433F", borda="#7A766F", linho_breu="#2C2A28",
-    ferro="#8A8C90", fio="#C2C5C8", encaixe="#3A3B3F", carepa="#2F2F33", ferrugem="#6B4630", ferro_medio="#74767B",
+    ferro="#8A8C90", fio="#C2C5C8", encaixe="#3A3B3F", carepa="#2F2F33", ferrugem="#6B4630", ferro_vivo="#B4B7BC", fio_vivo="#D6D9DC",
     madeira="#6B5A44", veio="#3E3226", pega="#87704F", seca="#877858", breu_madeira="#241C16").items()}
 
 
@@ -413,49 +413,58 @@ def rocadoura(F, arma, versao):
     dfio, dcos = dist("fio"), dist("costas")
     lam = S > props.ENC1 + 2
     m1, m2, m3 = r3(q, 46, 91, 3), r3(q, 17, 92, 3), r3(q, 6, 93, 2)
-    d1, d2, vl = T.voronoi3((q / 1000).astype(np.float32), .017, 94)               # marca de martelo
-    d1 = d1 * 17
-    tom = 1.0 + .22 * (vl - .5) + .26 * (m1 - .5) + .08 * (m2 - .5)
-    c = C["ferro"] * tom[:, None]
-    c = mist(c, C["ferro_medio"] * .80, .50 * liso(.60, .68, m2 * .3 + m1 * .7))     # pátina em degraus
-    r = .47 + .12 * (m1 - .5) + .08 * (vl - .5)
-    mt = np.full(len(S), .75)                                                        # metal puro fica preto sem ambiente (guia, seção 4)
+    # Metal de verdade (0,95 a 1): a cor quase não varia; quem desenha a peça é o reflexo, pela rugosidade e pelo relevo.
+    d1, d2, vl = T.voronoi3((q * [0, 1, .8] / 1000).astype(np.float32), .019, 94)   # marcas de martelo, do tamanho de ~20 mm
+    d1, d2 = d1 * 19, d2 * 19
+    borda_m = liso(3.2, .4, d2 - d1)                                                # crista entre duas marcas
+    c = C["ferro_vivo"] * (.94 + .10 * (vl - .5) + .10 * (m1 - .5) + .15 * liso(6, .4, d2 - d1) - .10 * liso(6, 1, d1))[:, None]
+    r = .35 + .07 * (vl - .5) + .07 * (m1 - .5) - .06 * borda_m
+    mt = np.full(len(S), 1.0)
     # riscos da pedra de amolar: perpendiculares ao fio, só perto dele
     curva_ = np.arctan2(np.maximum(S - 1538, 0), np.maximum(U + 58, 5)) if lam.any() else 0 * S
     ang = np.where(S > 1538, curva_ * 95, S - 1538)
-    ris = r3(np.c_[ang, U * .12 + 0 * S, np.sign(X) * 40], 2.6, 95, 2)
-    amol = lam * liso(17, 13, dfio + 9 * (m2 - .5))
-    c = mist(c, C["fio"] * (.92 + .34 * (ris[:, None] - .5)), .85 * amol)
-    r = r * (1 - amol) + (.40 + .14 * (ris - .5)) * amol
+    ris = r3(np.c_[ang, U * .12 + 0 * S, np.sign(X) * 40], 4.2, 95, 2)
+    amol = lam * liso(16, 12, dfio + 5 * (m2 - .5))
+    c = mist(c, C["fio_vivo"], .85 * amol)
+    r = r * (1 - amol) + (.235 + .10 * (ris - .5)) * amol
     fio = lam * (zf == Z["fio"])
-    c = mist(c, C["fio"] * (1.05 + .22 * (ris[:, None] - .5)), .95 * fio)
-    r = r * (1 - fio) + (.30 + .10 * (ris - .5)) * fio
-    # costas e quinas: claras de bater
-    cost = lam * liso(4.5, .5, dcos + 3 * (m3 - .5)) * liso(.35, .6, m2)
-    c = mist(c, C["fio"] * .9, .55 * cost)
-    r -= .12 * cost
-    # carepa preta: cobre o encaixe e sobe pela lâmina em línguas; ilhas no meio, longe do fio
-    borda = 1332 + 46 * (m1 - .5) * 2 + 34 * (m2 - .5) * 2 + 24 * liso(10, 60, dfio)
-    car = liso(borda + 9, borda - 5, S)
-    ilha = liso(.70, .76, m1 * .45 + m2 * .55 + .10 * liso(1480, 1360, S)) * liso(16, 30, dfio) * lam
-    car = np.clip(np.maximum(car, .80 * ilha), 0, 1)
-    gasto = ~lam * (liso(.80, .90, m2 * .5 + m3 * .5) * .6 + .7 * liso(4, 0, np.abs(S - props.ENC0 - 2)) + .5 * liso(5, 0, np.abs(S - props.ENC1)))   # encaixe: quina gasta
-    car = np.clip(car * (1 - np.clip(gasto, 0, .85)), 0, 1)
-    cc = mist(C["carepa"], C["encaixe"] * 1.5, m3 * .6 + .4 * vl)
-    c = mist(c, cc, car)
-    r = r * (1 - car) + (.80 + .08 * (m3 - .5)) * car
+    c = mist(c, C["fio_vivo"] * 1.04, .95 * fio)
+    r = r * (1 - fio) + (.18 + .06 * (ris - .5)) * fio
+    # costas, gancho e quinas: polidas de bater
+    cost = lam * liso(5.0, .5, dcos + 2 * (m3 - .5))
+    c = mist(c, C["fio_vivo"], .55 * cost)
+    r = r * (1 - cost) + (.25 + .05 * (m3 - .5)) * cost
+    # carepa preta: cobre o encaixe e sobe um pouco pela lâmina em línguas de borda seca
+    borda = 1326 + 34 * (m1 - .5) * 2 + 26 * (m2 - .5) * 2 + 18 * liso(10, 60, dfio)
+    car = liso(borda + 4, borda - 3, S)
+    quina = np.maximum(liso(.16, .42, F["rel"][f][:, 1]), np.maximum(liso(5, .5, np.abs(S - props.ENC0 - 1)), liso(6, 1, np.abs(S - props.ENC1))))
+    gasto = ~lam * np.clip(quina * liso(.25, .5, m2 * .5 + m3 * .5) + .85 * liso(.74, .82, m2 * .55 + m3 * .45), 0, 1)     # metal vivo nas quinas e batidas
+    car = np.clip(car * (1 - gasto), 0, 1)
+    c = mist(c, mist(C["carepa"], C["encaixe"] * 1.35, m3 * .6 + .4 * vl), car)
+    r = r * (1 - .7 * gasto) + .30 * .7 * gasto
+    r = r * (1 - car) + (.78 + .10 * (m3 - .5)) * car
     mt = mt * (1 - car)
     # ferrugem mínima: emenda, cravo e a junta com a madeira
     demenda, dcravo = dist("emenda"), dist("cravo")
-    fe = np.clip(liso(7, 1.5, demenda + 5 * (m3 - .5)) + liso(7, 3.5, dcravo) * (zf != Z["cravo"]) + .5 * liso(9, 2, np.abs(S - 1190)), 0, 1) * liso(.35, .65, m2 * .5 + m3 * .5)
+    cravo = zf == Z["cravo"]
+    fe = np.clip(liso(7, 1.5, demenda + 5 * (m3 - .5)) + liso(7, 3.5, dcravo) + .5 * liso(9, 2, np.abs(S - 1190)), 0, 1) * liso(.35, .65, m2 * .5 + m3 * .5) * ~cravo
     c = mist(c, C["ferrugem"] * .75, .65 * fe)
     r, mt = r * (1 - fe) + .9 * fe, mt * (1 - fe)
-    c = mist(c, C["carepa"] * .35, np.maximum(.9 * (zf == Z["emenda"]), .9 * (zf == Z["escondido"])))
-    mt[(zf == Z["emenda"]) | (zf == Z["escondido"])] = 0
-    c = mist(c, C["ferro"] * 1.1, .7 * (zf == Z["cravo"]) * liso(.3, .6, m2))
+    esc = (zf == Z["emenda"]) | (zf == Z["escondido"])
+    c = mist(c, C["carepa"] * .35, .9 * esc)
+    mt[esc] = 0
+    c[cravo], r[cravo], mt[cravo] = C["ferro_vivo"], .30, 1.0
     c *= (1 - .45 * (1 - F["arma"][f]))[:, None]
-    cor[f], rug[f], met[f] = c, np.clip(r, .26, .95), mt
-    alt[f] = (.45 * liso(0, 9, d1) * lam * (1 - amol) + .30 * car * (m3 - .3) + .10 * (m3 - .5) - .10 * amol * ris)
+    cor[f], rug[f], met[f] = c, np.clip(r, .15, .95), mt
+    # relevo: seção abaulada (o brilho anda pela face plana), marca de martelo côncava, faixa amolada caindo para o fio
+    v = dfio / np.maximum(dfio + dcos, 1e-3)
+    larg = np.minimum(dfio + dcos, 60)
+    abaul = .42 * larg * v * (1 - v)                                                # ~20 graus na beirada
+    golpe = .011 * np.minimum(d1, 11) ** 2 + 2.6 * (r3(q, 80, 97, 2) - .5)          # ~12 graus na crista, mais uma ondulação larga
+    arco = -.0010 * (S - 1440) ** 2                                                 # curva ao comprido: ~12 graus na base e na ponta
+    desce = -.15 * 3 * np.logaddexp(0, (13 - dfio) / 3)                             # mais 8 graus, com passagem de ~6 mm
+    corpo = lam * (1 - car)
+    alt[f] = (lam * (arco + abaul + desce) + corpo * golpe * liso(9, 17, dfio) * liso(0, 6, dcos) + .30 * car * (m3 - .3) + .10 * ~lam * (m3 - .5) - .05 * amol * ris)
     return dict(cor=cor, rug=rug, met=met, alt=alt)
 
 
