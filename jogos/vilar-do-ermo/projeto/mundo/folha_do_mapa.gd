@@ -1,0 +1,196 @@
+class_name FolhaDoMapa
+extends Control
+## O desenho do mapa: terra, rio, estradas, casas, lugares, locais descobertos, quem joga e o destino.
+## Só desenha e diz o que foi tocado. Os botões e os textos são do `Mapa`.
+
+signal tocou(id: String)
+
+const METROS_POR_PONTO := 4.0
+const PAPEL := Color(0.62, 0.55, 0.42)
+const TINTA := Color(0.16, 0.12, 0.1)
+const TINTAS := {"centeio": Color(0.66, 0.57, 0.38), "castanhal": Color(0.52, 0.37, 0.24), "varzea": Color(0.44, 0.47, 0.32), "charneca": Color(0.5, 0.43, 0.45), "serra_de_pedra": Color(0.55, 0.56, 0.58)}
+
+var estado: EstadoDoMundo
+var jogador := Vector3.ZERO
+var frente := Vector3.BACK
+var escolhido := ""
+var destino := ""
+var _fundo: ImageTexture
+var _base: PackedColorArray
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	clip_contents = true
+
+
+## Chame ao abrir: refaz a névoa e a mancha por cima da terra.
+func atualizar() -> void:
+	var r := estado.regiao
+	var w := ceili(r.tamanho.x / METROS_POR_PONTO)
+	var h := ceili(r.tamanho.y / METROS_POR_PONTO)
+	var foto := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var primeira := _base.is_empty()
+	for y in h:
+		for x in w:
+			var c := Vector2((x + 0.5) * METROS_POR_PONTO, (y + 0.5) * METROS_POR_PONTO - r.tamanho.y)
+			if primeira:
+				_base.append((TINTAS[r.paisagem_em(c)] as Color).lerp(PAPEL, 0.35) * (0.94 + 0.06 * sin(x * 1.9 + y * 2.7)))
+			var cor := _base[y * w + x]
+			cor = cor.lerp(Color(0.16, 0.24, 0.24), estado.corrupcao.quanto(c) * 0.85)
+			if estado.na_nevoa(c):
+				cor = cor.lerp(Color(0.13, 0.12, 0.13), 0.62)
+			foto.set_pixel(x, y, cor)
+	if _fundo == null:
+		_fundo = ImageTexture.create_from_image(foto)
+	else:
+		_fundo.update(foto)
+	queue_redraw()
+
+
+func _escala() -> float:
+	return size.x / estado.regiao.tamanho.x
+
+
+func na_folha(c: Vector2) -> Vector2:
+	return Vector2(c.x, c.y + estado.regiao.tamanho.y) * _escala()
+
+
+## Onde fica cada coisa que se pode escolher.
+func onde_fica(id: String) -> Vector2:
+	if id == "mosteiro":
+		return estado.regiao.inicio
+	var l := estado.regiao.lugar(id)
+	if l:
+		return l.praca["c"]
+	for q in estado.regiao.locais.lista:
+		if q["id"] == id:
+			return q["c"]
+	return Vector2.INF
+
+
+func _gui_input(evento: InputEvent) -> void:
+	var toque := evento as InputEventScreenTouch
+	if toque == null or not toque.pressed:
+		return
+	var melhor := ""
+	var menor := 58.0
+	var ids: Array = ["mosteiro"] + estado.regiao.lugares.map(func(l: Planta) -> String: return l.id)
+	for l in estado.regiao.locais.lista:
+		if estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
+			ids.append(l["id"])
+	for id: String in ids:
+		var d := na_folha(onde_fica(id)).distance_to(toque.position)
+		if d < menor:
+			menor = d
+			melhor = id
+	if melhor != "":
+		accept_event()
+		tocou.emit(melhor)
+
+
+func _draw() -> void:
+	if estado == null or _fundo == null:
+		return
+	var r := estado.regiao
+	var e := _escala()
+	draw_texture_rect(_fundo, Rect2(Vector2.ZERO, size), false)
+	var rio := PackedVector2Array()
+	for c in r.rio:
+		rio.append(na_folha(c))
+	if rio.size() > 1:
+		draw_polyline(rio, Color(0.17, 0.21, 0.24), r.rio_largura * e + 3.0)
+		draw_polyline(rio, Color(0.3, 0.37, 0.41), r.rio_largura * e)
+	for t in r.estradas:
+		_linha(t["pontos"], Color(0.8, 0.7, 0.52), maxf(float(t["larg"]) * e, 2.5))
+	for t: Dictionary in r.dados["travessias"]:
+		var c := na_folha(Vector2(float(t["x"]), r.rio_em(float(t["x"]))))
+		var v := Vector2(maxf(float(t["largura"]) * e, 7.0), r.rio_largura * e + 5.0)
+		draw_rect(Rect2(c - v / 2.0, v), Color(0.72, 0.64, 0.5))
+	for l in r.lugares:
+		for q in l.ruas:
+			_linha(q["pontos"], Color(0.72, 0.64, 0.5), maxf(float(q["larg"]) * e, 1.5))
+		draw_circle(na_folha(l.praca["c"]), float(l.praca["r"]) * e, Color(0.72, 0.64, 0.5))
+		for casa in l.casas:
+			var dele: bool = (estado.quarteiroes[l.id] as Array[bool])[int(casa["q"])]
+			draw_set_transform(na_folha(casa["c"]), -float(casa["giro"]), Vector2.ONE)
+			var meia := (casa["meia"] as Vector2) * e
+			draw_rect(Rect2(-meia, meia * 2.0), Color(0.1, 0.36, 0.31) if dele else Color(0.33, 0.17, 0.12))
+		draw_set_transform(Vector2.ZERO)
+		for q in l.quarteiroes:
+			var dele: bool = (estado.quarteiroes[l.id] as Array[bool])[int(q["id"])]
+			_losango(na_folha(q["c"]), 6.5, Estilo.VERDE if dele else Color(0.95, 0.78, 0.45))
+	for l in r.locais.lista:
+		var v: int = estado.visitas[l["id"]]
+		if v == EstadoDoMundo.Visita.OCULTO:
+			continue
+		var c := na_folha(l["c"])
+		draw_circle(c, 13.0, TINTA)
+		draw_circle(c, 11.0, Color(0.86, 0.77, 0.58) if v == EstadoDoMundo.Visita.VISITADO else Color(0.56, 0.49, 0.39))
+		_sinal(l["tipo"], c)
+		_nome(l["nome"], c + Vector2(0, 27), 15, Color(0.95, 0.89, 0.76))
+	var m := na_folha(r.inicio)
+	draw_circle(m, 14.0, TINTA)
+	draw_circle(m, 12.0, Estilo.VERDE.darkened(0.25))
+	draw_line(m + Vector2(0, -8), m + Vector2(0, 8), TINTA, 3.0)
+	draw_line(m + Vector2(-5, -3), m + Vector2(5, -3), TINTA, 3.0)
+	_nome("São Romão do Ermo", m + Vector2(0, 32), 17, Estilo.TEXTO)
+	for l in r.lugares:
+		var topo := na_folha(Vector2(l.centro.x, l.retangulo().position.y)) - Vector2(0, 6)
+		_nome(l.nome, topo.max(Vector2(80, 26)), 22, Estilo.VERDE if estado.tomado(l.id) else Estilo.TEXTO)
+	for par: Array in [[escolhido, Estilo.TEXTO], [destino, Estilo.CALOR]]:
+		if par[0] != "":
+			draw_arc(na_folha(onde_fica(par[0])), 23.0 if par[1] == Estilo.CALOR else 19.0, 0, TAU, 32, par[1], 3.5, true)
+	var j := na_folha(Vector2(jogador.x, jogador.z))
+	var f := Vector2(frente.x, frente.z).normalized()
+	var seta := PackedVector2Array([j + f * 17.0, j - f * 10.0 + f.orthogonal() * 11.0, j - f * 4.0, j - f * 10.0 - f.orthogonal() * 11.0])
+	draw_colored_polygon(seta, Color(0.98, 0.42, 0.14))
+	seta.append(seta[0])
+	draw_polyline(seta, TINTA, 2.5, true)
+
+
+func _linha(pontos: PackedVector2Array, cor: Color, larg: float) -> void:
+	var p := PackedVector2Array()
+	for c in pontos:
+		p.append(na_folha(c))
+	draw_polyline(p, cor, larg)
+
+
+func _losango(c: Vector2, r: float, cor: Color) -> void:
+	for k: Array in [[r + 2.5, TINTA], [r, cor]]:
+		var t: float = k[0]
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -t), c + Vector2(t, 0), c + Vector2(0, t), c + Vector2(-t, 0)]), k[1])
+
+
+func _nome(texto: String, onde: Vector2, tam: int, cor: Color) -> void:
+	var fonte := get_theme_default_font()
+	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var o := Vector2(clampf(onde.x - larg / 2.0, 6.0, size.x - larg - 6.0), clampf(onde.y, tam + 2.0, size.y - 6.0))
+	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 7, Color(0.07, 0.06, 0.06, 0.92))
+	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+
+
+## Um risco para cada tipo de local, que se lê num dedo de tamanho.
+func _sinal(tipo: String, c: Vector2) -> void:
+	match tipo:
+		"cemiterio", "ermida":
+			draw_line(c + Vector2(0, -7), c + Vector2(0, 7), TINTA, 3.0)
+			draw_line(c + Vector2(-4.5, -2.5), c + Vector2(4.5, -2.5), TINTA, 3.0)
+			if tipo == "ermida":
+				draw_arc(c + Vector2(0, 1), 7.0, PI, TAU, 12, TINTA, 2.0)
+		"moinho":
+			for i in 3:
+				var v := Vector2.from_angle(i * PI / 3.0) * 7.0
+				draw_line(c - v, c + v, TINTA, 2.5)
+		"carvoaria":
+			draw_colored_polygon(Estilo.chama(c + Vector2(0, 1), 7.5), Color(0.6, 0.22, 0.08))
+		"pedreira":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-8, 6), c + Vector2(-2, -6), c + Vector2(2, 1), c + Vector2(4, -3), c + Vector2(8, 6)]), TINTA)
+		"arraial":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-7, 6), c + Vector2(0, -7), c + Vector2(7, 6)]), TINTA)
+		"anta":
+			draw_line(c + Vector2(-7.5, -4), c + Vector2(7.5, -4), TINTA, 4.0)
+			draw_line(c + Vector2(-4, -4), c + Vector2(-4, 7), TINTA, 3.0)
+			draw_line(c + Vector2(4, -4), c + Vector2(4, 7), TINTA, 3.0)
+		_:
+			draw_circle(c, 4.0, TINTA)

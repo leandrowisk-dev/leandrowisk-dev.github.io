@@ -1,0 +1,19 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.1, "chamar": "mostrar_gente", "com": [false]},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 1]},
+  {"espera": 1.0, "foto": "rua"},
+  {"espera": 0.1, "chamar": "ir_para_lugar", "com": ["pedralva"]},
+  {"espera": 1.0, "foto": "praca"},
+  {"espera": 0.1, "chamar": "ir_para_seara"},
+  {"espera": 1.0, "foto": "seara"},
+  {"espera": 0.1, "chamar": "por_em", "com": [290, 30]},
+  {"espera": 1.0, "foto": "castanhal"},
+  {"espera": 0.1, "chamar": "por_em", "com": [360, 190]},
+  {"espera": 1.0, "foto": "serra"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["moinho_do_passadico"]},
+  {"espera": 1.0, "foto": "moinho"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["arraial_da_vigia"]},
+  {"espera": 1.0, "foto": "arraial"},
+  {"espera": 0.1, "fim": true}
+]

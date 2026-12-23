@@ -1,0 +1,19 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.8, "conferir": "lacaios_perto", "igual": 7},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["covas_dos_rocadores"]},
+  {"espera": 1.0, "foto": "cemiterio"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["moinho_do_passadico"]},
+  {"espera": 1.0, "foto": "moinho"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["carvoaria_do_cepo"]},
+  {"espera": 1.0, "foto": "carvoaria"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["pedreira_da_ponte"]},
+  {"espera": 1.0, "foto": "pedreira"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["anta_da_moura"]},
+  {"espera": 1.0, "foto": "anta"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["ermida_da_charneca"]},
+  {"espera": 1.0, "foto": "ermida"},
+  {"espera": 0.1, "chamar": "ir_para_local", "com": ["arraial_da_vigia"]},
+  {"espera": 1.0, "foto": "arraial"},
+  {"espera": 0.1, "fim": true}
+]
