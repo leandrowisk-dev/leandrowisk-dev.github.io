@@ -67,7 +67,7 @@ Da Constança: ela inclina para a frente, com uma mão vazia adiantada e a outra
 - **Fenda no meio**, de z 560 até a barra: o ferrador prende o casco entre os joelhos. As duas abas passam 30 uma sobre a outra; parado, não se
   vê a calça pelo vão. É também o que deixa cada perna levar a sua aba.
 - **Beirada cortada a faca**, sem bainha: parede de 3 clara, camurça à vista, contorno torto de pele. Avesso camurça.
-- **Chamuscado** do colo até o joelho (z 950 a 500): escurece em mancha, com 9 pingos de brasa. Três **mordidas de fogo** na beirada, de 8 a 20,
+- **Chamuscado** na barra (pintado mais baixo que a proposta, z 950 a 500, para não virar camuflagem): escurece em mancha, com 9 pingos de brasa. Três **mordidas de fogo** na beirada, de 8 a 20,
   de verdade na malha.
 - **Reforço** de 150 × 110 na coxa esquerda, costurado, onde o casco apoia. É o único remendo.
 - **Correias em Y:** duas de 55 sobem do peito, passam pelos ombros e se juntam atrás, em z 1190, numa só, que desce até a correia da cintura
@@ -101,7 +101,7 @@ Comprimento **480**, ~1,1 kg (estimado). Duas metades iguais, cruzadas num rebit
 | **Boca** | da ponta ao rebite, 140; os últimos 60 são a mordida: chata, 26 de largura, com uma meia-cana de Ø 30 no meio |
 | **Rebite** | Ø 20, cabeça batida, 5 saliente; as duas metades passam uma sobre a outra, 12 + 12 |
 | **Hastes** | 340; de 16 × 12 no rebite para Ø 10 na ponta, com calombo Ø 13; levemente abertas |
-| **Uso** | boca e pega claras de atrito; resto preto de forja; batida rasa ao longo das hastes |
+| **Uso** | boca clara de atrito; pega e resto pretos de forja; batida rasa ao longo das hastes |
 
 **Mão:** centro da palma a 90 da ponta das hastes, ou seja, **a 250 do rebite e a 390 da ponta da boca**.
 
@@ -109,10 +109,10 @@ Comprimento **480**, ~1,1 kg (estimado). Duas metades iguais, cruzadas num rebit
 | Estado | Ângulo entre as metades | Boca | Entre as hastes, na palma |
 |---|---|---|---|
 | Parado | 5° | ~12 | ~64 |
-| Aberta, no golpe | 16° | ~39 | ~112 |
-| Mordendo um cabo de 33 | 14° | ~33 | ~103 |
+| Aberta, no golpe (proposta) | 16° | ~39 | ~112 |
+| Mordendo um cabo de 33 (proposta) | 14° | ~33 | ~103 |
 
-Mais que 16° e a mão não fecha. Na pose parada os dedos abraçam as **duas** hastes; aberta, o polegar segura uma e os dedos empurram a outra.
+**Como ficou:** a tenaz abre no máximo 8°, porque a mão fica parada nos cabos (decisão do Diretor). Na pose parada os dedos abraçam as **duas** hastes; aberta, o polegar segura uma e os dedos empurram a outra.
 
 ## 6. Paleta e materiais
 | Chave | Hex | Uso | Significado |
@@ -177,9 +177,9 @@ Frente do avental estimada em y -270 a z 1000. Dedos ao couro: 15 ou mais. Os al
 ### `attack`: agarra, puxa, bate, bate
 | Quadros | O que acontece | Onde |
 |---|---|---|
-| 1–7 | abre os dois braços: tenaz para a esquerda e **aberta a 16°**, martelo sobe atrás do ombro direito | palmas: esquerda (330, -150, 1060), direita (-360, 180, 1440) |
+| 1–7 | abre os dois braços: tenaz para a esquerda e **aberta a 8°**, martelo sobe atrás do ombro direito | palmas: esquerda (330, -150, 1060), direita (-360, 180, 1440) |
 | 8–11 | passo de 280 com o pé esquerdo; a tenaz entra de fora para dentro | |
-| 12 | **morde** (16° para 14°), com tranco de um quadro | palma (170, -600, 985); boca a ~985 à frente |
+| 12 | **morde** (fecha um pouco), com tranco de um quadro | palma (170, -600, 985); boca a ~985 à frente |
 | 13–18 | **puxa** com o corpo todo: quadril gira 30°, o peso volta ao pé direito, a esquerda recolhe para a cintura | palma (215, -285, 965): 315 de puxão |
 | 19–21 | **primeira batida**, por cima do ombro. Acerto no **21** | cabeça do martelo em (-10, -740, 1000), ~115 à frente da boca da tenaz |
 | 22–25 | o martelo **quica** só 320 | |
@@ -216,8 +216,8 @@ Sem sangue. Fica de barriga para cima: o Estêvão cai de lado e a Maria, de fre
 
 **Encaixes para troca:** cabeça (touca), peito (avental, correias e ferradura), braços (nus do ombro ao punho), pernas, pés, arma (martelo e tenaz).
 
-### Decisão pendente
-Se 6 ossos for teto firme: sai `sec_camisa_T` (a barra vai com as coxas) e sai `sec_tenaz_b` (tenaz rígida, quase fechada). O segundo corte custa
+### Decidido: ficam os ossos extras
+Se um dia 6 ossos for teto firme: sai `sec_camisa_T` (a barra vai com as coxas) e sai `sec_tenaz_b` (tenaz rígida, quase fechada). O segundo corte custa
 caro: sem a boca abrir e morder, o golpe perde a parte que é dele.
 
 ## 10. O que reaproveita e o que é novo

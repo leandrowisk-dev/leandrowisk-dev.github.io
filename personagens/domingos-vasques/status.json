@@ -39,9 +39,14 @@
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
       "estado": "correcao",
-      "nota": "O avesso do avental fura a frente quando dobra"
+      "nota": "Perna no avental quando parado"
+    },
+    "revisor": {
+      "inicio": "2026-12-23T20:42:39+00:00",
+      "estado": "pendente",
+      "nota": "Espera a correção"
     }
   },
-  "atualizado": "2026-12-23T18:32:24+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-23T21:24:07+00:00",
+  "rodada": 3
 }

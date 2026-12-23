@@ -74,7 +74,8 @@ Dedos no cabo, da falange do meio para a ponta: de -1,4 a 0,8 na parada; no golp
 - Golpe: a palma direita foi para (-200, -430, 790), 70 mais para fora. Em x -130 o pé do cabo entra na anca.
 
 ## Limites conhecidos
-- Leve: sem fios de sobrancelha nem pontos de remendo. Na axila e no cotovelo esquerdos uma face de ~10 mm mostra o verso: preta sem o material de duas faces.
+- Leve: sem fios de sobrancelha nem pontos de remendo.
+- `acerto.py` (chamado no fim de `modelo.gerar`) move 56 vértices da leve: o avesso da manga não fura mais o cotovelo esquerdo, e a axila e a gola fecham atrás do ombro. UV, pesos e triângulos não mudam. Na axila resta uma face de ~5 mm, vista de perto.
 - Reto ou de braços erguidos a camisa está fora do seu desenho: um pedaço do forro pode aparecer na frente, embaixo.
 
 ## Dúvidas para o Designer

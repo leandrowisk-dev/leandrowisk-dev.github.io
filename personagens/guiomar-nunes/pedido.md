@@ -19,3 +19,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Designer entregou; Diretor aprovou (cores mais claras na barra e no tabaco, velocidade própria da Guiomar, manto em X como licença).
 - 2026-12-23 — Props entregou cutelo, tampa e chaves; Diretor aprovou, com a argola a escurecer.
 - 2026-12-23 — Props escureceu a argola e fixou o cutelo a 30°; Diretor aprovou.
+- 2026-12-23 — Modelador entregou; Diretor aprovou corpo e roupa. Aceito: pivô das chaves em y -271,5 (barriga) e tampa menos deitada no corte.

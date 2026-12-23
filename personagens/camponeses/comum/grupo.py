@@ -1,6 +1,6 @@
 """grupo.png: os camponeses lado a lado, na mesma escala, de frente e a 52 graus, e a tira em cinza com cada um a 64 px de altura.
 
-    python3 personagens/camponeses/comum/grupo.py [slugs...] [saida.png]     # sem slugs: os seis prontos
+    python3 personagens/camponeses/comum/grupo.py [slugs...] [saida.png]     # sem slugs: os oito prontos
 
 Quem já tem animação no .glb é fotografado no primeiro quadro da `idle-loop` (o arquivo só é lido). Quem ainda não tem usa as fotos
 da pose parada que o `modelo.py` dele deixou na pasta temporária (rode-o antes)."""
@@ -108,4 +108,4 @@ def folha(slugs, saida):
 if __name__ == "__main__":
     a = sys.argv[1:]
     sd = a.pop() if a and a[-1].endswith(".png") else AQUI.parent / "grupo.png"
-    folha(a or ["estevao-gil", "constanca-gil", "maria-afonso", "domingos-vasques", "martim-peres", "pero-anes"], sd)
+    folha(a or ["estevao-gil", "constanca-gil", "maria-afonso", "domingos-vasques", "martim-peres", "pero-anes", "catarina-esteves", "guiomar-nunes"], sd)

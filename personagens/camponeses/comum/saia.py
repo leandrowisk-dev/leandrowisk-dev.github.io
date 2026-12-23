@@ -251,11 +251,11 @@ class Saia:
             h.append(loc @ nor + folga)
         return np.array(i, int), np.array(n).reshape(-1, 3), np.array(h)
 
-    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None, depois=None):
+    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None, depois=None, alvos=None):
         """M: ossos do corpo (T, 4, 4) por nome. `mole` (T,): 0 = pano armado, 1 = murcho. `lado`: quadro (de 0) a partir do qual o ponto
         que atravessou a perna sai pelo lado mais perto. `veste` (T,): puxão leve do pano
         para onde as pernas o levariam se fosse uma calça larga, para a barra não subir acima do joelho no tombo. `depois`: (peso (T,), dict) troca, conforme o peso, as
-        constantes de `k` pelas do dict (o pano ganha folga só no trecho que precisa). `voltas` > 1: ciclo, devolve a última."""
+        constantes de `k` pelas do dict (o pano ganha folga só no trecho que precisa). `alvos` {osso: (T, 4, 4)}: outro destino para o puxão. `voltas` > 1: ciclo, devolve a última."""
         T, J = len(M[P + "Hips"]), len(self.oss)
         K = dict({"estica": 2500., "prega": 120., "amassa": 14., "murcho": 14., "toca": 20000., "chao": 40000., "atrito": 60., "desl": 200., "escala": .10, "escala_armado": 3., "lim_d": .09, "lim_e": (-1.25, .30)}, **(k or {}))
         mole = np.zeros(T) if mole is None else mole
@@ -271,7 +271,7 @@ class Saia:
                     w = Wj / np.maximum(Wj.sum(1, keepdims=True), 1e-9)
                     for j, o in enumerate(self.oss):
                         n = 0 if j < self.nc else 1
-                        for m_, f_ in ((L[n], {"E": 1, "D": 0}.get(o.rstrip("12")[-1], .5)), (R[n], {"E": 0, "D": 1}.get(o.rstrip("12")[-1], .5))):
+                        for m_, f_ in ((alvos[o][t], 1.),) if alvos and o in alvos else ((L[n], {"E": 1, "D": 0}.get(o.rstrip("12")[-1], .5)), (R[n], {"E": 0, "D": 1}.get(o.rstrip("12")[-1], .5))):
                             if f_:
                                 al[n0:n0 + len(X)] += f_ * w[:, j, None] * (X @ m_[:3, :3].T + m_[:3, 3])
                     n0 += len(X)

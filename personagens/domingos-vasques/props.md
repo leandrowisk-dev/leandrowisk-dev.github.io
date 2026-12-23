@@ -71,4 +71,4 @@ meia-cana a **14°**, como no design.
   `cravos=False` ou diminua `couro`.
 - Na leve: sem meia-cana funda, furos e cravos pintados, corpo da tenaz de quatro lados.
 - **Arestas abertas** (martelo 48, tenaz 28, ferradura 14): topo do cabo dentro do olho, base do rebite e espiga do cravo, enterradas.
-- **Não conferido:** dedos nas hastes. A 16° elas têm 124 por fora; se a mão não fechar, o ponto fraco é a mão, não a tenaz.
+- **Dedos nas hastes:** conferidos até 8°, a abertura máxima usada nas animações.

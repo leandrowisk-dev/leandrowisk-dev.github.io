@@ -183,7 +183,7 @@
       "hastes": {"comprimento": 340, "secao_no_rebite": [16, 12], "ponta_diametro": 10, "calombo": 13},
       "mao_a_partir_da_ponta_das_hastes": 90,
       "mao_ao_rebite": 250,
-      "abertura_graus": {"parado": 5, "aberta": 16, "mordendo_cabo_de_33": 14, "maximo": 16},
+      "abertura_graus": {"parado": 5, "aberta": 8, "maximo": 8},
       "peso_estimado_kg": 1.1
     }
   },
@@ -219,7 +219,7 @@
   "ossos_secundarios": [
     {"nome": "sec_arma", "pai": "mixamorig:RightHand", "pivo_mm": "centro da palma direita", "tipo": "animado", "porque": "mesmo encaixe dos dez; na morte ele larga o martelo"},
     {"nome": "sec_tenaz", "pai": "mixamorig:LeftHand", "pivo_mm": "centro da palma esquerda", "tipo": "animado", "porque": "a tenaz é a segunda ferramenta; cai antes dele na morte"},
-    {"nome": "sec_tenaz_b", "pai": "sec_tenaz", "pivo_mm": "centro do rebite, 250 à frente da palma; eixo do rebite em X local", "tipo": "animado", "limite_graus": 16, "porque": "a boca tem de abrir e morder: é a metade do golpe que só ele tem"},
+    {"nome": "sec_tenaz_b", "pai": "sec_tenaz", "pivo_mm": "centro do rebite, 250 à frente da palma; eixo do rebite em X local", "tipo": "animado", "limite_graus": 8, "porque": "a boca tem de abrir e morder: é a metade do golpe que só ele tem"},
     {"nome": "sec_avental_E1", "pai": "mixamorig:Hips", "pivo_mm": [115, -235, 900], "tipo": "segue a coxa esquerda", "limite_graus": 80, "canais": ["giro", "posicao"], "porque": "uma coluna por perna: um painel só na frente foi furado pela coxa na death do Estêvão"},
     {"nome": "sec_avental_E2", "pai": "sec_avental_E1", "pivo_mm": [125, -250, 500], "tipo": "mola dura", "limite_graus": 70, "canais": ["giro", "posicao", "escala"], "porque": "a aba cai do joelho na vertical; sentado, deita sobre a canela"},
     {"nome": "sec_avental_D1", "pai": "mixamorig:Hips", "pivo_mm": [-115, -235, 900], "tipo": "segue a coxa direita", "limite_graus": 80, "canais": ["giro", "posicao"], "porque": "igual, do lado direito"},
@@ -241,14 +241,14 @@
     "idle-loop": {"quadros": 96, "loop": true, "corpo": "a barriga respira e empurra o couro 6 mm; o peso vai aos calcanhares e volta; a tenaz abre e fecha 2 graus"},
     "walk-loop": {"quadros": 30, "loop": true, "corpo": "passo curto, bamboleio de 25 mm para cada lado, tronco para trás; ferramentas baixas, apontadas para a frente; cada aba do avental bate no joelho do seu lado e cai um quadro depois"},
     "run-loop": {"quadros": 20, "loop": true, "corpo": "corre ereto, pernas curtas e rápidas, barriga 2 quadros atrasada; martelo junto ao peito, tenaz fechada ao lado da coxa; a fenda abre e fecha"},
-    "attack": {"quadros": 54, "loop": false, "acertos": [21, 27], "acerto": 21, "janelas_de_dano": [[20, 21], [26, 27]], "agarra": 12, "preso": [12, 27], "cancelavel_a_partir_de": 42, "corpo": "1-7 abre os dois braços, tenaz a 16 graus, martelo atrás do ombro direito; 8-11 passo de 280 mm com o pé esquerdo, a tenaz entra de fora para dentro; 12 morde; 13-18 puxa 315 mm com giro de quadril de 30 graus; 19-21 primeira batida por cima do ombro; 22-25 o martelo quica 320 mm; 26-27 segunda batida, 40 mm mais baixa; 28-33 abre e larga; 34-54 recolhe o pé e volta, desacelerando"},
+    "attack": {"quadros": 54, "loop": false, "acertos": [21, 27], "acerto": 21, "janelas_de_dano": [[20, 21], [26, 27]], "agarra": 12, "preso": [12, 27], "cancelavel_a_partir_de": 42, "corpo": "1-7 abre os dois braços, tenaz a 8 graus, martelo atrás do ombro direito; 8-11 passo de 280 mm com o pé esquerdo, a tenaz entra de fora para dentro; 12 morde; 13-18 puxa 315 mm com giro de quadril de 30 graus; 19-21 primeira batida por cima do ombro; 22-25 o martelo quica 320 mm; 26-27 segunda batida, 40 mm mais baixa; 28-33 abre e larga; 34-54 recolhe o pé e volta, desacelerando"},
     "hit": {"quadros": 14, "loop": false, "corpo": "a barriga absorve, o couro treme; tronco 10 graus para trás; tenaz e martelo cruzam na frente; os pés não saem do chão"},
     "death": {"quadros": 76, "loop": false, "corpo": "1-8 golpe na barriga, a tenaz cai, bate no 12 e para no 18; 9-18 passo atrás, mão esquerda na ferradura; 19-31 senta de uma vez, impacto no 30; 32-46 sentado, cada aba escorre sobre a sua coxa, o martelo bate no chão uma vez no 40; 47-62 deita de costas, um pouco para a direita, pernas escorregam; 63-76 o couro assenta até o 70, últimos quadros imóveis. Sem sangue; termina em até 1,8 × 1,2 m com as ferramentas"},
     "alert": {"quadros": 64, "loop": false, "corpo": "1-20 estica o pescoço e aperta os olhos, para reconhecer o corte; 24 uma batida seca do martelo na haste da tenaz; 30-46 olha para a esquerda e balança a cabeça para o vizinho; volta"}
   },
   "acoes_alvos_mm": {
     "attack": {
-      "quadro_7": {"palma_esquerda": [330, -150, 1060], "palma_direita": [-360, 180, 1440], "tenaz_graus": 16},
+      "quadro_7": {"palma_esquerda": [330, -150, 1060], "palma_direita": [-360, 180, 1440], "tenaz_graus": 8},
       "quadro_12": {"palma_esquerda": [170, -600, 985], "tenaz_graus": 14},
       "quadro_18": {"palma_esquerda": [215, -285, 965], "tenaz_graus": 14},
       "quadro_21": {"palma_direita": [-68, -530, 1082], "cabeca_do_martelo": [-10, -740, 1000]},
