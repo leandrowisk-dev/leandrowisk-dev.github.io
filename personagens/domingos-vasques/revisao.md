@@ -88,3 +88,32 @@ Uma malha e um material de duas faces. `.glb` e `.fbx` iguais em repouso e nas s
 
 ### Para fechar a rodada 2
 Repetir os quadros das correções 1 e 2, o inspetor nas duas versões, a comparação `.glb` × `.fbx` e a leitura do "Regerar".
+
+## Rodada 2 — 2026-12-23
+
+**Veredito:** APROVADO
+
+### Inspeção do modelo
+Inspetor sem problemas nas duas versões: 17 987 e 4 989 triângulos, 60 ossos, até 4 influências. `.glb` e `.fbx` iguais em repouso e nas sete ações,
+até 0,01 mm. Texturas idênticas às da rodada 1.
+
+### Correções da rodada 1
+| Item | Status | Observação |
+|---|---|---|
+| 1. Perna através do avental no `idle-loop` | ✅ | De 60 para 0 cm² na cheia e de 22 para 0 na leve, no quadro 49. O que resta no ciclo é uma lasca de até 3 cm² perto do 93, só na cheia |
+| 2. Camisa na correia, na leve | ✅ | Some parado, andando e no `alert`, de frente, de costas e a 52°. Só dois vértices desceram, até 14 mm. Em `run-loop` e `attack` passam lascas de até 4 cm² |
+| 3. Ordem de regeração | ✅ | Sequência inteira no "Regerar", com `TRAB`, `MAPAS`, `DESTINO`, atalhos e o comando `casca`; `modelo.md` e `materiais.md` apontam para ela. Bate com o código. Quem a executou foi o Animador, numa cópia; eu não repeti |
+| Menores 1 a 6 | ✅ | Textos acertados e `vistas.png` apagada |
+| Menores 7 e 8 | ⚠️ | `silhueta.png` e os detalhes da `death` ficam como estão |
+
+### Regressão
+| Item | Status | Observação |
+|---|---|---|
+| `walk-loop`, `run-loop`, `attack`, `hit`, `alert`, `death` | ✅ | Idênticas à rodada 1 (0,0 mm), fora os dois vértices da camisa na leve |
+| `idle-loop` | ✅ | Só o avental mudou, até 18 mm. Emenda do ciclo em 0,00 mm; `attack`, `hit` e `alert` ainda voltam ao parado |
+| Malha, UV e pesos | ✅ | Iguais |
+| Troca de ação depois da `death` | ✅ | Diferença 0,0 nos quatro arquivos |
+
+### Observação menor (não bloqueia)
+- **[Animador] `animacao.md`, "Regerar", passo 5:** o inspetor só confere a cheia. Acrescentar a linha
+  `python3 estudio/inspecionar_glb.py personagens/domingos-vasques leve`.

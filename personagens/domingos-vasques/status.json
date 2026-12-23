@@ -44,10 +44,17 @@
     },
     "revisor": {
       "inicio": "2026-12-23T22:58:36+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão, rodada 2"
+      "estado": "aprovado",
+      "nota": "Aprovado na rodada 2",
+      "fim": "2026-12-23T23:08:51+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-23T23:08:51+00:00",
+      "fim": "2026-12-23T23:08:51+00:00",
+      "estado": "aprovado",
+      "nota": "Pronto"
     }
   },
-  "atualizado": "2026-12-23T22:58:36+00:00",
+  "atualizado": "2026-12-23T23:08:51+00:00",
   "rodada": 3
 }

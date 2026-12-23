@@ -138,6 +138,7 @@ python3 $ANIM exportar $TRAB $MAPAS $DESTINO
 python3 $ANIM gifs $DESTINO $TMP_IMG
 python3 $ANIM imagens $DESTINO $TMP_IMG
 python3 estudio/inspecionar_glb.py personagens/domingos-vasques
+python3 estudio/inspecionar_glb.py personagens/domingos-vasques leve
 ```
 Atalhos:
 - só a textura mudou: `pintar` e `aplicar` (com ações no arquivo, `aplicar` troca só as imagens);
