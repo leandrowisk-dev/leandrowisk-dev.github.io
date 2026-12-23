@@ -4,7 +4,7 @@ Registra em que pé está cada setor de um jogo (lido pelo painel).
 Uso (pelo Diretor, ao acionar e ao receber cada setor):
     python3 estudio-jogos/status.py <jogo> <setor> <estado> ["nota curta"]
 
-setor:  diretor | designer | fases | programador | arte | interface | som | testador | aprovacao
+setor:  diretor | designer | combate | fases | programador | arte | interface | som | testador | aprovacao
 estado: pendente | em_andamento | concluido | correcao | aprovado
 """
 
@@ -16,7 +16,7 @@ from datetime import datetime
 
 from comum import JOGOS
 
-SETORES = ["diretor", "designer", "fases", "programador", "arte", "interface", "som", "testador", "aprovacao"]
+SETORES = ["diretor", "designer", "combate", "fases", "programador", "arte", "interface", "som", "testador", "aprovacao"]
 ESTADOS = ["pendente", "em_andamento", "concluido", "correcao", "aprovado"]
 
 

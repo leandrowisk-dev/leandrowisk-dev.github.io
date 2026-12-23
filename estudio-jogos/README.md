@@ -11,7 +11,7 @@ ou só diga na conversa o que quer. O jogo aparece jogável no **Painel do Estú
 que abre no celular.
 
 ## Equipe
-Diretor → Game designer → Programador (fatia jogável) → Fases → Arte, Interface e Som →
+Diretor → Game designer → Programador (fatia jogável) → Combate → Fases → Arte, Interface e Som →
 Testador → aprovação. As instruções ficam em `.claude/agents/jogo-*.md`.
 
 ## Ferramentas

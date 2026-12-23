@@ -13,6 +13,10 @@ ser erguido como lacaio e luta ao lado dele), avanço **bairro por bairro**, cel
 (2026-12-23, depois de receber o primeiro bairro. **Esta direção vale sobre as escolhas anteriores**:
 o avanço deixa de ser bairro por bairro e passa a ser um mundo aberto de cidades.)
 
+> Acho que um agente que tem que ajustar o combate com base nos jogos do estilo, principalmente do diablo.
+
+(2026-12-23. Criado o setor **Combate**, `jogo-combate`.)
+
 ## Conceito
 RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é Venâncio Cardo: anda livre pelo mundo, conquista cidade por cidade e espalha a corrupção, enquanto o mundo reage cada vez mais forte.
 

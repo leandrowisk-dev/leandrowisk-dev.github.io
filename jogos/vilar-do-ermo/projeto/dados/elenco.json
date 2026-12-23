@@ -75,5 +75,17 @@
     "opcoes": {
       "lado": 512
     }
+  },
+  "domingos-vasques": {
+    "nome": "Domingos Vasques, o Cravo",
+    "cena": "res://elenco/domingos-vasques/domingos-vasques_leve.glb",
+    "impactos": {
+      "attack": 0.67
+    },
+    "andar_ms": 0.8,
+    "correr_ms": 1.9,
+    "opcoes": {
+      "lado": 512
+    }
   }
 }

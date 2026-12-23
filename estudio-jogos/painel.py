@@ -23,6 +23,7 @@ PAINEL = ESTUDIO / "painel"
 DIST = PAINEL / "dist"
 SETORES = [
     ("diretor", "Diretor", "Pedido e aprovação"), ("designer", "Game designer", "Regras e números"),
+    ("combate", "Combate", "Ritmo e peso da luta"),
     ("fases", "Fases", "Mapas e desafios"), ("programador", "Programador", "Código na Godot"),
     ("arte", "Arte de jogo", "Cenário, luz e efeitos"), ("interface", "Interface", "Telas e controles"),
     ("som", "Som", "Efeitos e música"), ("testador", "Testador", "Joga e caça defeito"),
@@ -32,6 +33,7 @@ SETORES = [
 AGENTES = [
     dict(id="diretor", camisa="#1b4332", pele="#c68642", cabelo="#2b2b2b", estilo="curto", objeto="quadro", gravata="#ffd400"),
     dict(id="designer", camisa="#e76f51", pele="#f1c27d", cabelo="#3b2417", estilo="coque", objeto="estante", oculos=True),
+    dict(id="combate", camisa="#7f1d1d", pele="#c68642", cabelo="#111111", estilo="rabo", objeto="armas"),
     dict(id="fases", camisa="#6d597a", pele="#8d5524", cabelo="#111111", estilo="cacheado", objeto="quadros"),
     dict(id="programador", camisa="#263238", pele="#ffdbac", cabelo="#7b3f00", estilo="curto", objeto="tela", fone=True, barba=True),
     dict(id="arte", camisa="#e9c46a", pele="#a5673f", cabelo="#1d1d1d", estilo="rabo", objeto="amostras"),
@@ -39,7 +41,8 @@ AGENTES = [
     dict(id="som", camisa="#2a9d8f", pele="#8d5524", cabelo="#d0d0d0", estilo="curto", objeto="armas", fone=True),
     dict(id="testador", camisa="#9b2226", pele="#f1c27d", cabelo="#efe9d6", estilo="calvo", objeto="checklist", oculos=True),
 ]
-FAZENDO = {"diretor": "Escrevendo o pedido…", "designer": "Definindo as regras…", "fases": "Desenhando a fase…",
+FAZENDO = {"diretor": "Escrevendo o pedido…", "designer": "Definindo as regras…", "combate": "Ajustando a luta…",
+           "fases": "Desenhando a fase…",
            "programador": "Programando…", "arte": "Montando o cenário…", "interface": "Desenhando as telas…",
            "som": "Criando os sons…", "testador": "Jogando para achar defeito…"}
 
@@ -55,7 +58,13 @@ def _escritorio() -> str:
                         js, count=1, flags=re.S)
         if n != 1:
             raise SystemExit(f"o escritorio.js do Estúdio de Personagens mudou de formato: não achei {nome}")
-    return js.replace("Personagem aprovado!", "Jogo aprovado!")
+    # Lá são oito mesas; aqui são nove. A sala cresce uma mesa na parede da esquerda.
+    for de, para in (("Personagem aprovado!", "Jogo aprovado!"), ("RD = 248", "RD = 296"),
+                     ("{ parede: 'x', o: 200 }", "{ parede: 'x', o: 248 }, { parede: 'x', o: 200 }")):
+        if de not in js:
+            raise SystemExit(f"o escritorio.js do Estúdio de Personagens mudou de formato: não achei {de}")
+        js = js.replace(de, para, 1)
+    return js
 
 
 def _imagem(origem, nome: str, lado: int) -> str | None:

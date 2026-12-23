@@ -15,6 +15,7 @@ Leia antes: `estudio-jogos/guias/metodo.md` e `estudio-jogos/README.md`.
 | Setor (`status.py`) | Agente | Entrega em `jogos/<slug>/` |
 |---|---|---|
 | designer | `jogo-designer` | `gdd.md`, `projeto/dados/*.json` |
+| combate | `jogo-combate` | luta ajustada e medida, `combate.md` |
 | fases | `jogo-fases` | `fases.md`, dados e cenas das fases |
 | programador | `jogo-programador` | `projeto/` jogável, testes, `tecnica.md` |
 | arte | `jogo-arte` | cenário, luz, efeitos, `arte.md` |
@@ -35,7 +36,7 @@ Leia antes: `estudio-jogos/guias/metodo.md` e `estudio-jogos/README.md`.
 4. **Fatia jogável primeiro.** Designer → Programador, com cenário simples: 1 personagem, 1
    desafio, começo e fim. Publique e mostre ao usuário **antes** de crescer. Se não for
    divertido aí, arte e som não consertam.
-5. **Crescer.** Fases → Programador → Arte, Interface e Som → Testador. Setores que mexem
+5. **Crescer.** Combate (toda vez que a luta mudar) → Fases → Programador → Arte, Interface e Som → Testador. Setores que mexem
    em arquivos diferentes podem andar juntos; dois nunca editam a mesma cena.
 6. **Correção.** Cada item do Testador vai para o setor dono, com o texto exato. Até 3
    rodadas; o que sobrar vira ressalva dita ao usuário.

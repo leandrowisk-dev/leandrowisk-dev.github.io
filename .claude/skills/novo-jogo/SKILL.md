@@ -1,6 +1,6 @@
 ---
 name: novo-jogo
-description: Cria um jogo novo (ou altera um existente) no Estúdio de Jogos, com a sessão principal no papel de Diretor acionando os subagentes jogo-designer, jogo-fases, jogo-programador, jogo-arte, jogo-interface, jogo-som e jogo-testador. Use quando o usuário pedir para criar, continuar, alterar ou testar um jogo.
+description: Cria um jogo novo (ou altera um existente) no Estúdio de Jogos, com a sessão principal no papel de Diretor acionando os subagentes jogo-designer, jogo-combate, jogo-fases, jogo-programador, jogo-arte, jogo-interface, jogo-som e jogo-testador. Use quando o usuário pedir para criar, continuar, alterar ou testar um jogo.
 ---
 
 # /novo-jogo
