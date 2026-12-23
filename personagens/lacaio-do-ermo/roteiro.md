@@ -104,7 +104,7 @@ de boca fechada e com a ferramenta baixa**. Alguém cuidou dele.
    e diz de quem ele é. Costelas de baixo, coluna, bacia e pernas ficam à vista.
 2. **Um risco aceso em verde-água no alto do crânio, da testa à nuca, da largura de dois dedos; as
    órbitas acesas, mais fracas.** É o sinal do nome que falta, um traço e não uma letra. De cima
-   mostra que é aliado e para onde olha. Não há outra luz nele.
+   mostra que é do Venâncio e para onde olha. Não há outra luz nele.
 3. **Roçadoura: cabo de madeira até o queixo dele e lâmina de ferro escuro que continua a linha do
    cabo e se curva na ponta, com um gancho pequeno nas costas.** É a ferramenta com que morreu; o fio
    gasto e claro mostra que trabalha. Não pode ler como gadanha da Morte, alabarda ou cajado.

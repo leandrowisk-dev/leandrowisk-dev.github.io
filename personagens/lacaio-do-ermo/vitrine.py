@@ -1,4 +1,5 @@
-"""Imagens do lacaio final (setor Materiais): lê SAIDA/lacaio-do-ermo*.glb e grava materiais.png, preview.png e leitura_topo.png."""
+"""Imagens do lacaio final (setor Materiais): lê SAIDA/lacaio-do-ermo*.glb e grava materiais.png, preview.png, tpose.png,
+com_o_dono.png e leitura_topo.png."""
 import json
 import math
 import pathlib
@@ -96,6 +97,32 @@ def dupla(saida, arq, versao="cheia", px=(1300, 1000), am=64, az=28, el=12, chao
     importar_dono(-1.15)
     CF.estudio(chao=chao)
     CF.foto(arq, az, el, (-.50, -.05, 1.09), 3.12, px, am)
+    sem_pontos(arq)
+
+
+def sem_pontos(arq, margem=30):
+    """Tira os pontos brancos de um pixel só (ruído do Cycles). Limitar a luz no render também os tira, mas apaga o brilho da lâmina."""
+    a = np.asarray(Image.open(arq).convert("RGB")).copy()
+    q = np.pad(a, ((1, 1), (1, 1), (0, 0)), "edge")
+    v = np.stack([q[1 + i:q.shape[0] - 1 + i, 1 + j:q.shape[1] - 1 + j] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j])
+    y = lambda x: x.astype(float).mean(-1)  # noqa: E731
+    s = y(a) > y(v).max(0) + margem
+    a[s] = np.median(v, 0)[s].astype(np.uint8)
+    Image.fromarray(a).save(arq, optimize=True)
+
+
+def descanso(saida, arq, am=140):
+    """tpose.png: a pose de descanso do .glb final. Os painéis dos ombros sobem 70 graus, só na imagem, para mostrar os braços."""
+    import pose as PO
+    arm = abrir(saida, pose=False)
+    if arm.animation_data:
+        arm.animation_data_clear()
+    PO.zerar(arm)
+    CF.estudio()
+    for osso, s in (("sec_capa_E", 1), ("sec_capa_D", -1)):
+        PO.girar(arm, osso, (0, 1, 0), -70 * s)
+    CF.foto(arq, 20, 12, (0, 0, .80), 1.95, am=am)
+    sem_pontos(arq)
 
 
 VISTAS = {  # nome: azimute, elevação, alvo, largura (m)
@@ -158,28 +185,33 @@ def topo(saida, arq, alturas=(100, 64), versoes=("cheia", "leve"), am=96, graus=
 
 
 def imagens(saida, am=110):
-    """materiais.png (4 vistas e closes), preview.png, com_o_dono.png e leitura_topo.png, em `saida`."""
+    """materiais.png (4 vistas e closes), preview.png, tpose.png, com_o_dono.png e leitura_topo.png, em `saida`."""
     abrir(saida, "cheia")
     CF.estudio()
     T = Image.new("RGB", (2080, 2020), "#2A2D38")
     for i, n in enumerate(("frente", "tresq", "costas", "costasq")):
         az, el, alvo, _ = VISTAS[n]
         CF.foto(saida / "_q.png", az, el, alvo, 1.12, (520, 900), am)
+        sem_pontos(saida / "_q.png")
         T.paste(Image.open(saida / "_q.png").convert("RGB"), (520 * i, 0))
     for i, n in enumerate(("cranio", "capa", "mao", "lamina")):
         CF.foto(saida / "_q.png", *VISTAS[n], (520, 520), am)
+        sem_pontos(saida / "_q.png")
         T.paste(Image.open(saida / "_q.png").convert("RGB"), (520 * i, 900))
     CF.foto(saida / "preview.png", 28, 12, (.05, -.05, .80), 1.85, (900, 900), am)
+    sem_pontos(saida / "preview.png")
     abrir(saida, "leve")
     CF.estudio()
     for i, n in enumerate(("frente", "tresq", "costas", "cranio")):
         az, el, alvo, larg = VISTAS[n]
         CF.foto(saida / "_q.png", az, el, alvo, larg, (520, 520), am)
+        sem_pontos(saida / "_q.png")
         T.paste(Image.open(saida / "_q.png").convert("RGB"), (520 * i, 1420 + 40))
     d = ImageDraw.Draw(T)
     d.text((10, 8), "CHEIA (atlas 1024)", fill="#C8CCD8")
     d.text((10, 1432), "LEVE (atlas 512)", fill="#C8CCD8")
     T.crop((0, 0, 2080, 1980)).save(saida / "materiais.png", optimize=True)
+    descanso(saida, saida / "tpose.png")
     dupla(saida, saida / "com_o_dono.png", am=am)
     topo(saida, saida / "leitura_topo.png")
     (saida / "_q.png").unlink()

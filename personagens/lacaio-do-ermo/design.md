@@ -5,7 +5,7 @@ medidas de pose e de tela são **calculadas**; o Modelador confirma no render.
 
 ## Conceito visual
 **"Um morto agasalhado."** É um esqueleto de trabalhador com uma capa de junco que alguém trançou para ele não passar frio.
-De cima, vê-se um disco claro com um crânio no meio e um risco de luz: é do Venâncio, e não é inimigo.
+De cima, vê-se um disco claro com um crânio no meio e um risco de luz: é do Venâncio. Para a vila, é o inimigo.
 
 ## 1. Leitura de cima e de longe
 **Silhueta:** cogumelo. Em cima, um disco largo; embaixo, bacia estreita e duas pernas finas; na diagonal, a roçadoura.
@@ -186,7 +186,7 @@ Não há `pele`: ele não tem carne. As cores novas são só `junco` e `madeira`
 | **Junco** | crista #A39C86, meio #928C78, vale #4E4A3F, dentro #3C3930, amarração #6E6857, ponta cortada #B8B096 | 0,88; crista 0,78; especular baixo | talos ao longo da queda, 1,5 | descorado no alto dos ombros; -10% nos últimos 25 da beirada. **Sem lama** |
 | **Osso** | #CBBE9C; quina +8%; fundo #8E8060; ponta porosa #B3A482 | 0,70; quina 0,58; ponta 0,82 | poro fino 0,3; suturas do crânio 0,8 | no máximo 1 rachadura por osso longo. Abaixo do joelho escurece até ×0,85. Terra só na sola e nos dedos dos pés, até 40 |
 | **Linho** | #66635E; dobra #45433F; borda #7A766F | 0,95; especular baixo | trama de 2 a 3, a 30% | bainha com pesponto; ponta desfiada em 10. Limpo |
-| **Ferro** | corpo #8A8C90, fio #A9ABAE, encaixe #3A3B3F | corpo 0,55; fio 0,32; carepa 0,82 | martelado raso 0,6 | metal no corpo e no fio; carepa preta (não metal) em ~35%, perto do encaixe. Ferrugem mínima, só na emenda |
+| **Ferro** | corpo #8A8C90, fio #A9ABAE, encaixe #3A3B3F | corpo 0,30 a 0,40; fio 0,15 a 0,24; carepa 0,75 | martelado raso 0,6 | metal no corpo e no fio; carepa preta (não metal) em ~35%, perto do encaixe. Ferrugem mínima, só na emenda |
 | **Madeira** | #6B5A47; veio #4A3D30; pega #7F6C55 | 0,82; pega **0,55** | veio ao longo, 0,6 | lustrosa de 250 a 1200, onde as mãos correm. Terra seca nos 60 de baixo |
 | **Linha** | #1F1E24; brilho #35333A | 0,60 (encerada) | voltas de 2,5 | nenhum |
 | **Luz** | risco 100%, órbitas 35% | 0,5 | nenhum | força **1,0** (0,6 com ACES); acima de 1,5 o verde vira ciano. Não ilumina a capa mais que ~0,2 |

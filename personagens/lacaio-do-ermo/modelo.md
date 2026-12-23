@@ -10,6 +10,7 @@ python3 personagens/lacaio-do-ermo/modelo.py cheia            # só uma versão 
 python3 personagens/lacaio-do-ermo/modelo.py alta SAIDA.blend # malha alta + baixa + tiras planas, para assar
 python3 personagens/lacaio-do-ermo/modelo.py topo             # refaz leitura_topo.png
 ```
+**Cuidado:** `modelo.py` regrava os `.glb` e `.fbx` daqui sem textura e sem ações. Depois dele, rode `materiais.py` e `animacao.py exportar`.
 `LACAIO_CACHE=pasta` guarda as malhas entre execuções (do zero são alguns minutos); `LACAIO_MEDIDAS=pasta` grava as
 medidas completas em JSON.
 
@@ -79,6 +80,7 @@ retângulos planos (`mestre_*`), com o relevo por cima e a UV no lugar certo, pa
 | Roçadoura na pose parada | y -240, 46° | y -220, 48° | a mão esquerda não alcançava; ombro esquerdo desce 8° e avança, tronco gira 6° |
 | Pegas | 1160 e 1020 | 1150 e 1040 | 1160 entra no encaixe; 1020 fica longe; o punho esquerdo dobra 39° para os nós dos dedos virem à frente |
 | Dedos do pé | vão até 1,5 | miolo dentro da cabeça do metatarso | o rig dobra todos numa junta 17 mm acima delas |
+| Patela (cheia) | encosta no fêmur em T-pose | recuada 10 mm (`RECUO_PATELA`, em `ossos.py`) | presa à canela, ela se afastava até 13,6 mm com o joelho dobrado. Em T-pose entra até 5,8 mm no fêmur, por trás |
 | Leve | amarrações em volume | pintadas | triângulos para o crânio e as mãos |
 
 ## Inspetor e medidas
@@ -89,6 +91,7 @@ retângulos planos (`mestre_*`), com o relevo por cima e a UV no lugar certo, pa
 | Vértices sem peso | 0 | 0 |
 | Ilhas / com face invertida / com volume negativo | 71 / 0 / 0 | 50 / 0 / 0 |
 | Pior vão de junta, em repouso e nos limites | 0,86 mm | 0,9 mm |
+| Patela ao fêmur ou à tíbia: pose parada / pior quadro das ações em pé | 0 / 4,2 mm (`run-loop`, `spawn`) | fundida à tíbia |
 | Capa ao úmero: repouso / pior caso | 20,6 / 15,3 mm | 78,8 / 71,4 mm |
 | Capa às costelas: repouso / pior caso | 18,3 / 18,3 mm | 18,1 / 18,1 mm |
 | Capa às pontas do linho, fora do nó: pior caso / pose parada | 2,5 / 9,0 mm | 7,1 / 17,7 mm |
@@ -106,11 +109,18 @@ Todas as ilhas são fechadas, menos as cinco cordas da cheia, abertas por baixo,
 várias malhas e materiais: a junção em 1 malha e 1 material é do setor de Materiais. Ele conta também os adesivos de trabalho.
 
 ## Uso
-- **Godot 4**: importe o `.glb`; em Skeleton3D > Import use um BoneMap com o perfil `SkeletonProfileHumanoid` (reconhece Mixamo).
-  Os `sec_*` ficam fora do mapa e tocam das animações.
-- **Unity**: importe o `.fbx`, Rig = Humanoid. Os `sec_*` entram como ossos extras.
-- **Mixamo**: envie o `.fbx` e mantenha o esqueleto. As animações de lá não movem a capa: aplique `paineis` depois.
-- **Web (three.js)**: `GLTFLoader` lê o `.glb` direto. Use a `_leve` para o Lacaio em jogo.
+Igual ao [`animacao.md`](animacao.md), seção "Tocar", que tem os detalhes. `death` e `spawn` movem ossos por **translação**, e
+redirecionar para outro esqueleto joga isso fora: os ossos deixam de cair.
+
+- **Godot 4**: use o `.glb` sem redirecionar (sem BoneMap). O sufixo `-loop` liga o loop sozinho.
+- **Unity**: use o `.fbx` com *Rig = Generic*, e não *Humanoid*. Marque *Loop Time* nos três `-loop`.
+- **Mixamo**: envie `lacaio-do-ermo_mixamo.fbx` (52 ossos padrão, sem ações), e não o `.fbx` de 58 ossos. Com as animações de lá
+  a capa fica rígida, e braço alto a fura.
+- **Web (three.js)**: `GLTFLoader` lê o `.glb` direto. Com sombra ligada, `light.shadow.bias = -0.002`.
+- Em jogo, com vários na tela, use a `_leve`.
+- **O metal precisa de um ambiente com contraste para brilhar.** A lâmina é metal puro: mostra o que está em volta. Dê a ela um céu ou uma
+  sonda de reflexo com partes claras e escuras (Godot: `Sky` ou `ReflectionProbe`; Unity: *Skybox* ou *Reflection Probe*; three.js:
+  `scene.environment`). Com ambiente liso, de uma cor só, ela fica cinza e opaca.
 
 ## Dúvidas para o Designer
 1. O braço do rig é ~65 mm mais curto que o do desenho. A pose ficou de pé com a mudança acima; se quiser o cabo a 46°, a mão

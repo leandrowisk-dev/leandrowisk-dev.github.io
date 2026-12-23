@@ -16,7 +16,7 @@
   osso com textura, pano com peso, ferro que brilha de forma diferente do osso.
 - **Leitura:** em um segundo, "é do Venâncio" (mesma luz verde-água, mesmo osso, mesmo cinza) e "não é
   o Venâncio" (menor presença, silhueta própria).
-- **Aliado, não inimigo:** esqueleto é inimigo comum em jogo de masmorra. Este tem de se distinguir de
+- **É do Venâncio, e se distingue de um esqueleto comum:** esqueleto é inimigo comum em jogo de masmorra. Este tem de se distinguir de
   um esqueleto inimigo na hora, visto de cima (~50°) e pequeno na tela: pela silhueta e pela luz de
   cor única, não por um detalhe de perto.
 - **Uso:** Godot, Unity, Mixamo e web, com esqueleto pronto.
@@ -56,3 +56,4 @@
 - 2026-12-23 — Usuário definiu: o necromante é o vilão. O lacaio serve ao vilão e ataca a vila; "aliado" aqui quer dizer aliado do necromante. A forma não muda.
 - 2026-12-23 — Animador: sete ações nas duas versões. Diretor viu quadro a quadro e aprovou. Lâmina nova trocada nos cinco arquivos; inspetor sem problemas.
 - 2026-12-23 — Revisor, rodada 1: CORRIGIR (patela solta na cheia, seção "Uso", quatro imagens antigas).
+- 2026-12-23 — Revisor, rodada 2: APROVADO. Diretor aprovou o personagem.

@@ -6,7 +6,7 @@ Uma malha, um material (`lacaio`) e um atlas por versão, tudo opaco. Código: `
 ```
 python3 personagens/lacaio-do-ermo/modelo.py alta ALTA.blend              # malha alta (Modelador)
 python3 personagens/lacaio-do-ermo/materiais.py tudo ALTA.blend SAIDA     # as duas versões (~5 min)
-python3 personagens/lacaio-do-ermo/materiais.py imagens SAIDA             # materiais.png, preview, com_o_dono, leitura_topo
+python3 personagens/lacaio-do-ermo/materiais.py imagens SAIDA             # materiais.png, preview, tpose, com_o_dono, leitura_topo
 ```
 `SAIDA` é uma pasta de trabalho fora do git, por exemplo `estudio/vendor/texturas/gerado/lacaio`. Depois, copie os `.glb`,
 `.fbx` e as imagens para cá. **`modelo.py` regrava os `.glb` e `.fbx` daqui sem textura:** depois dele, rode `materiais.py`.
@@ -38,8 +38,9 @@ línguas da capa leem todas a mesma linha da tira, para o corte claro cair sempr
 | | Cheia | Leve |
 |---|---:|---:|
 | Atlas | 1024 | 512 |
-| `.glb` sem textura → final | 1230 KB → 2316 KB | 549 KB → 824 KB |
-| `.fbx` final | 2167 KB | 804 KB |
+| `.glb` final, com as 7 ações | 2946 KB | 1419 KB |
+| `.fbx` final, com as 7 ações | 5941 KB | 4551 KB |
+| `_mixamo.fbx`, sem ações | 2196 KB | — |
 
 Mapas no `.glb`: cor, normal (OpenGL) e oclusão/rugosidade/metal em JPEG; emissão em PNG. **Uma face só** (`doubleSided` falso): a malha é fechada e a capa
 tem avesso. O `.fbx` não guarda isso: na engine, deixe o material sem dupla face. O `.fbx` leva rugosidade e metal em

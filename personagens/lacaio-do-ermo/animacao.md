@@ -32,6 +32,9 @@ O tempo do quadro q é (q − 1) / 30 s.
 Emendas: loops fecham com 0,00 mm e 0,03°; começo e fim de `attack`, `hit` e fim de `spawn` diferem do parado em 0,00 mm e 0,03°.
 Chão: ossos e ferramenta não entram no piso, menos a sola do cabo da leve (1,5 mm no parado) e a ponta do linho na `death` (1,4 mm no quadro 23).
 
+A patela da cheia fica fora da coluna "Vão de junta": é uma ilha solta, presa à canela. Recuada 10 mm, o pior vão é 0,0 no `idle-loop`, 2,3 no
+`attack`, 3,1 no `hit`, 4,0 no `walk-loop`, 4,2 no `run-loop` e no `spawn`; na `death` os ossos se separam de propósito.
+
 A `leve` passa de 1,5 mm de vão em dois pontos: punho direito dobrado (2,7 no `attack` 18, 2,8 no `spawn` 63) e polegar direito
 (1,8 a 1,9). Na `attack`, o antebraço passa a 1,7 mm das costelas (quadro 33) e a 5,9 da bacia (28), sem tocar.
 
@@ -67,7 +70,8 @@ No Unity com Magica Cloth 2: um *BoneCloth* por osso, *Gravity* 0,3 e *Damping* 
 - **Unity**: use o `.fbx` com *Rig = Generic* para estas sete ações. Em Humanoid, `death` e `spawn` perdem a queda dos ossos, e os
   `sec_*` só tocam se marcados em *Animation > Mask*. Marque *Loop Time* nos três `-loop`.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `death`, `setLoop(THREE.LoopOnce)`
-  e `clampWhenFinished = true`.
+  e `clampWhenFinished = true`. Com sombra ligada, use `light.shadow.bias = -0.002`: no valor padrão, a faixa da capa da leve logo abaixo da
+  camada de cima fica quase preta de perto.
 - **Blender**: o importador de FBX liga ossos encostados (*Connected*), e osso ligado não se desloca: a `death` sai errada só ali.
   Use o `.glb` ou desmarque *Connected* nos ossos.
 - `walk-loop` e `run-loop` não movem a raiz: mova o personagem na velocidade da tabela. Noutra velocidade, mude a velocidade do clipe na mesma proporção.

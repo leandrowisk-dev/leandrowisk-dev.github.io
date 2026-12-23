@@ -347,6 +347,15 @@ def patela(P):
     return cava(d, el(P, k + [0, 0, 8], (60, 31.8, 31.8)), 1.5)
 
 
+RECUO_PATELA = 10.0                                                 # mm
+
+
+def patela_solta(P):
+    """Patela da cheia (ilha à parte, presa à canela). Encostada no fêmur em T-pose, ela se afastava até 13,6 mm com o
+    joelho dobrado; recuada, encosta na pose parada e o vão fica em até 4,2 mm no run-loop. A leve usa `patela`, fundida à tíbia."""
+    return patela(P - v3((0, RECUO_PATELA, 0)))
+
+
 def canela(P):
     k, t = J["joelho"], J["tornozelo"]
     # platô: apoia nos dois côndilos
@@ -599,7 +608,7 @@ def ilhas():
         I["coluna_" + n] = (f, rel(f), ((-50, -44, z0), (50, 130, z1)), P_ + n, "coluna", False)
     I["costelas"] = (costelas, rel(costelas), ((-146, -124, 1032), (146, 92, 1362)), P_ + "Spine2", "costelas", False)
     I["femur"] = (femur, rel(femur, (k, 48), (h, 26)), ((74, -80, 452), (182, 46, 892)), P_ + "LeftUpLeg", "femures", True)
-    I["patela"] = (patela, rel(patela), _cx(k + [0, -39, 6], m=28), P_ + "LeftLeg", "femures", True)
+    I["patela"] = (patela_solta, rel(patela_solta), _cx(k + [0, RECUO_PATELA - 39, 6], m=28), P_ + "LeftLeg", "femures", True)
     I["canela"] = (canela, rel(canela, (k, 44), (t, 34)), ((98, -66, 46), (214, 36, 474)), P_ + "LeftLeg", "canelas", True)
     I["pe"] = (pe, rel(pe, ((178, 30, 24), 34)), ((130, -168, -4), (220, 54, 94)), P_ + "LeftFoot", "pes", True)
     I["dedos_pe"] = (dedos_pe, rel(dedos_pe), ((130, -210, -4), (220, -120, 36)), P_ + "LeftToeBase", "pes", True)

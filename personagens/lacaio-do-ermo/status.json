@@ -3,8 +3,8 @@
     "diretor": {
       "inicio": "2026-12-22T20:17:18+00:00",
       "estado": "concluido",
-      "nota": "Briefing fechado: aliado, leve e diferente de esqueleto inimigo",
-      "fim": "2026-12-22T20:20:56+00:00"
+      "nota": "Servo do vilão, leve e diferente de esqueleto comum",
+      "fim": "2026-12-23T03:01:41+00:00"
     },
     "roteirista": {
       "inicio": "2026-12-22T20:20:56+00:00",
@@ -26,8 +26,9 @@
     },
     "modelador": {
       "inicio": "2026-12-22T21:35:10+00:00",
-      "estado": "correcao",
-      "nota": "Patela do joelho, uso no motor e imagens antigas"
+      "estado": "concluido",
+      "nota": "Patela e imagens corrigidas",
+      "fim": "2026-12-23T03:01:41+00:00"
     },
     "materiais": {
       "inicio": "2026-12-23T00:21:21+00:00",
@@ -44,10 +45,16 @@
     "revisor": {
       "inicio": "2026-12-23T02:11:36+00:00",
       "estado": "concluido",
-      "nota": "Rodada 1: três correções pequenas",
-      "fim": "2026-12-23T02:35:25+00:00"
+      "nota": "Rodada 2: aprovado",
+      "fim": "2026-12-23T03:01:41+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-23T03:01:41+00:00",
+      "fim": "2026-12-23T03:01:41+00:00",
+      "estado": "aprovado",
+      "nota": "Pronto, com versão cheia e leve"
     }
   },
-  "atualizado": "2026-12-23T02:35:25+00:00",
+  "atualizado": "2026-12-23T03:01:41+00:00",
   "rodada": 5
 }

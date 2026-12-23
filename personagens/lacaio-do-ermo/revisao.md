@@ -72,3 +72,27 @@ Contorno poligonal da capa nos ombros; facetas nos dedos e no crânio da leve de
 
 ### Para fechar a rodada 2
 Medir o vão da patela (até ~4 mm nas cinco ações em pé), rodar o inspetor nas duas versões e olhar as quatro imagens novas.
+
+## Rodada 2 — 2026-12-23
+
+**Veredito:** APROVADO. As três correções obrigatórias da rodada 1 estão resolvidas. Esta rodada conferiu só elas e a `ficha.md`.
+
+| Correção da rodada 1 | Status | O que foi conferido |
+|---|---|---|
+| 1. Patela da cheia | ✅ | Nos três arquivos, só os vértices das duas patelas mudaram, exatamente 10 mm em +Y. Faces, UV, pesos, esqueleto, texturas e as 7 ações são idênticos aos de antes (o `_mixamo` segue sem ações). Vão medido em todos os quadros, igual no `.glb` e no `.fbx`: 0 no parado, 4,2 mm no pior quadro do `run-loop` (antes, 7,8 e 13,6) |
+| 2. `modelo.md`, "Uso" | ✅ | Unity em *Generic*, Godot com o `.glb` sem BoneMap, Mixamo com o `_mixamo.fbx`: igual ao `animacao.md` |
+| 3. Quatro imagens | ✅ | `tpose.png` com textura e risco verde-água; `materiais.png`, `com_o_dono.png` e `leitura_topo.png` com a lâmina que reflete |
+
+Pior vão da patela nas outras ações: `attack` 2,3; `hit` 3,1; `walk-loop` 4,0; `spawn` 4,2 mm (a partir do 58). No `attack` ela entra até
+5,9 mm no osso, do lado escondido. Inspetor sem problemas nas duas versões.
+
+**Aceito pelo Diretor:** os dez GIFs e `silhueta.png` ainda têm a patela antiga, 1 a 2 px de diferença.
+
+### Frases a acertar (não bloqueiam)
+1. **[Diretor] `ficha.md`, Personalidade: "não faz som" é falso.** O roteiro lhe dá o roçar de junco, o estalo de osso e a batida do cabo no
+   chão. Trocar por "não fala".
+2. **[Diretor] `ficha.md`, Ressalvas:** "ainda não foram abertas no Godot, na Unity nem no Mixamo" está sob "Não se notam na câmera do
+   jogo", e não é esse tipo de ressalva. Separar.
+3. **[Diretor] `ficha.md`, Visual:** "roceiros de chuva" está trocado; seria "capa de chuva dos roceiros". E os objetos de `props/` saem sem
+   textura: vale avisar na tabela.
+4. **[Animador] `animacao.md`:** o pior vão da patela no `walk-loop` é 4,0 mm (quadro 25, perna direita), não 3,3.

@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** em correção final
+**Status:** APROVADO (2026-12-23, 2 rodadas de revisão)
 **Conceito:** o esqueleto de um roçador de mato que morreu sem que ninguém perguntasse o nome dele, e
 que o necromante chama da terra para abrir caminho até a vila que quer tomar.
 
@@ -15,11 +15,11 @@ que o necromante chama da terra para abrir caminho até a vila que quer tomar.
 
 ## Personalidade
 Não tem vontade, tem ofício. Vai à frente do dono, corta o que barra o caminho e só isso: não
-persegue, não ameaça, não faz som. Anda baixo e firme, como quem trabalhou em ladeira.
+persegue, não ameaça, não fala. Só se ouvem o junco, o osso e a batida do cabo. Anda baixo e firme, como quem trabalhou em ladeira.
 
 ## Visual
 - **Silhueta:** cone largo de junco sobre pernas de osso finas, com uma haste comprida.
-- **Roupa:** capa de junco em camadas, como a dos roceiros de chuva, e um pano de linho no pescoço.
+- **Roupa:** capa de junco em camadas, como as capas de chuva dos roceiros, e um pano de linho no pescoço.
 - **Arma:** roçadoura, uma lâmina curva de ferro num cabo de madeira.
 - **Marca:** o risco verde-água no alto do crânio, a falta do nome. Acende ao nascer e apaga ao morrer.
 
@@ -40,7 +40,7 @@ quadro a quadro com o `summon` do Venâncio. Prévias em [animacoes/](animacoes/
 | Godot, web | [lacaio-do-ermo.glb](lacaio-do-ermo.glb) · [lacaio-do-ermo_leve.glb](lacaio-do-ermo_leve.glb) |
 | Unity (*Rig = Generic*) | [lacaio-do-ermo.fbx](lacaio-do-ermo.fbx) · [lacaio-do-ermo_leve.fbx](lacaio-do-ermo_leve.fbx) |
 | Mixamo | [lacaio-do-ermo_mixamo.fbx](lacaio-do-ermo_mixamo.fbx) (só os 52 ossos) |
-| Objetos soltos | [props/](props/) |
+| Objetos soltos (sem a textura final) | [props/](props/) |
 
 **No jogo:**
 - O ferro só brilha se a cena tiver o que refletir: céu com contraste ou sonda de reflexo.
@@ -58,4 +58,5 @@ quadro a quadro com o `summon` do Venâncio. Prévias em [animacoes/](animacoes/
 Não se notam na câmera do jogo; de perto:
 - O contorno da capa nos ombros é um pouco poligonal, e os dedos e o crânio da versão leve são facetados.
 - Ossos e capa se cruzam por instantes no desmonte da `death` e ao romper a terra no `spawn`.
-- As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verdade.
+
+As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verdade.
