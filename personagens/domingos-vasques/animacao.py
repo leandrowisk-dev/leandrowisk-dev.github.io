@@ -3,6 +3,7 @@
 
     python3 personagens/domingos-vasques/animacao.py base TRAB                 # malha do modelo.py, sem exportar
     ... animacao.py resolver TRAB [ação ...]                                   # calcula as poses (TRAB/<ação>.npz)
+    ... animacao.py casca TRAB                                                # malha nova: refaz acerto_casca.json (ver animacao.md, Regerar)
     ... animacao.py medir TRAB [ação ...]                                      # régua em todos os quadros, nas duas versões
     ... animacao.py exportar TRAB MAPAS DESTINO                                # .glb e .fbx, cheia e leve, com as ações
     ... animacao.py gifs DESTINO TMP [ação ...]                                # animacoes/*.gif, do .glb final
@@ -464,6 +465,33 @@ def _livre(n, T):
 
 
 AV = ["avental", "avental_beirada", "reforco"]
+def camisa_sob_a_correia(ob, versao, fx, folga=.009):
+    """Na leve, dois vértices da camisa saem por cima da correia do ombro direito, junto ao pescoço: descem para `folga` por baixo dela."""
+    if versao != "leve":
+        return
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    F = lambda p: [tuple(me.polygons[i].vertices) for i in range(*map(int, fx[p]))]  # noqa: E731
+    arv = BVHTree.FromPolygons([v.co for v in me.vertices], F("correias"))
+    n = 0
+    for i in {i for f in F("camisa_corpo") for i in f}:
+        v = me.vertices[i].co
+        if v.x < 0 and v.z > 1.43:
+            p, nor, _, d = arv.find_nearest(v)
+            s = (v - p).dot(nor)
+            if d < .008 and s > -folga:
+                me.vertices[i].co = v - nor * (s + folga)
+                n += 1
+    print(f"[domingos-vasques] camisa sob a correia: {n} vértices")
+
+
+def couro_no_joelho(c, M):
+    """idle-loop: na troca de peso o joelho esquerdo empurra a aba. Nas pontas o couro fica onde estava, porque as outras ações saem dali."""
+    q = np.arange(1, len(M["sec_arma"]) + 1)
+    r = c.desencosta(M, ["avental"], ["calca_E", "calca_D"], [f"sec_avental_{k}" for k in ("E1", "D1", "E2", "D2")], folga=.006, custo=.05, liso=20., peso=suave(3, 16, q) * (1 - suave(82, 95, q)))
+    print("   couro do idle-loop à frente do joelho (mm, graus):", r)
+
+
 FICHA = A.Ficha(
     slug="domingos-vasques", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_MARTELO, minimo=PZ.MIN_D, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", "sec_tenaz", "sec_tenaz_b"), montado=montado, base_extra=base_extra,
@@ -477,7 +505,7 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel(f"sec_avental_{k}2", (0, -1), 60, w=6.0, z=.60, lado=4, volta=True, prumo=.8) for k in "ED"], ["avental"], ["calca_E", "calca_D", "sapato_E", "sapato_D"], .014, alav=.06),
         A.Grupo([A.Painel("sec_camisa_T", (0, 1), 45, w=8.5, z=.42, lado=6)], ["camisa_barra"], ["calca_E", "calca_D"], .013)],
     brisa=lambda T: np.c_[onda(T, (1, .15, .1)), onda(T, (2, .35, -.2)), np.zeros(T)],
-    sem_mao=_livre,
+    sem_mao=_livre, acerto_idle=couro_no_joelho, acerto_malha=camisa_sob_a_correia,
     quadro={"attack": (2.5, (-.03, -.32, .86)), "death": (2.4, (0, .10, .70))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 7), ("attack", 12), ("attack", 21), ("death", 36), ("death", 76)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 13, 20), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 18, 20), assento=(["calca_E", "calca_D"], ["Hips", "LeftUpLeg", "RightUpLeg"], 31, 46)),

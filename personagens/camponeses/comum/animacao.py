@@ -1360,6 +1360,8 @@ class Cena:
             self.b_idle = self.bracos(C, ciclo=True, solto=np.array([12., 6, 14]))
             M, rel = self.montar(C, self.b_idle)
             self.p_idle = self.panos(M, True, self.f.brisa(C.T))
+            if hasattr(self.f, "acerto_idle"):
+                self.f.acerto_idle(self, M)
             self.M_idle, self.r_idle = M, rel
         return self.M_idle, self.r_idle
 
@@ -1457,6 +1459,8 @@ class Ficha(SimpleNamespace):
     parado (canais), acoes {nome: f(cena)} (idle devolve os canais; as outras, (M, relatório)), grupos() -> [Grupo], brisa(T);
     obst {osso: peças} que os braços evitam, r_ante e r_mao (m), op {lado: limites do braço}, prona;
     vel {ação: m/s}, pares da régua (`medir`), eventos.
+    Opcionais: casca_teto (m), maior recuo do avesso; acerto_idle(cena, M), último acerto dos panos do idle-loop (não mexe no primeiro nem no último quadro, de onde saem as outras
+    ações); acerto_malha(ob, versao), vértices que a cópia de trabalho muda antes da tabela do avesso.
     Quem tem ferramenta também na outra mão declara `props` (ossos `sec_*` que não são pano), `montado(cena, M, C)` (escreve esses ossos
     depois dos braços) e `base_extra(c)` (dados que só a pose do Modelador dá, guardados em base.npz)."""
 
@@ -1489,6 +1493,8 @@ def preparar(ficha, trab, versao):
         if hasattr(ficha, "base_extra"):
             d |= ficha.base_extra(c)
         np.savez(trab / "base.npz", psi=psi, **d)
+    if hasattr(ficha, "acerto_malha"):
+        ficha.acerto_malha(ob, versao, inf["fx"])
     n = casca.aplicar(ob, versao, ficha.arquivo.parent / casca.ARQUIVO)
     if n:
         print(f"[{ficha.slug}] casca {versao}: {n} vértices do avesso recuados")
@@ -1814,6 +1820,7 @@ def exportar(ficha, trab, mapas, destino, versao):
     import humano as H
     from . import materiais as MT
     destino, mapas = pathlib.Path(destino).resolve(), pathlib.Path(mapas).resolve() / versao
+    destino.mkdir(parents=True, exist_ok=True)
     nome = ficha.slug + ("" if versao == "cheia" else "_leve")
     m = Modelo(trab, versao)
     from .gola import TABELA, acertar_gola
@@ -2008,6 +2015,13 @@ def principal(ficha, a):
         if len(a) == 1:
             return _paralelo(ficha, [("base", a[0], v) for v in VERSOES])
         return preparar(ficha, *a)
+    if cmd == "casca":
+        arq = ficha.arquivo.parent / casca.ARQUIVO
+        if arq.exists():
+            raise SystemExit(f"{arq} já existe, e a base já veio recuada por ela. Apague, refaça `base` e `resolver`, e rode `casca` de novo.")
+        r = casca.recuar({v: (Modelo(a[0], v), [ler(a[0], n) for n in ORDEM]) for v in VERSOES}, arq, teto=getattr(ficha, "casca_teto", .032))
+        print(f"[{ficha.slug}] {arq.name}: {r}\nAgora refaça `base` (é ela que aplica a tabela) e `resolver`.")
+        return
     if cmd == "resolver":
         c = Cena(ficha, a[0])
         for n in a[1:] or ORDEM:

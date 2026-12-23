@@ -23,3 +23,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Animador entregou as sete ações; Diretor aprovou a atuação e devolveu o avental: o avesso atravessa a frente nas dobras.
 - 2026-12-23 — Animador entregou; Diretor aprovou as sete animações. O avesso do avental furava a frente nas dobras: corrigido com `acerto_casca.json` (só o avesso recuou). Aceitos: encontros curtos de pano na queda (quadros 24 a 30), que não aparecem na câmera do jogo.
 - 2026-12-23 — Revisor, rodada 1: três correções (perna no avental no `idle-loop`, camisa na correia da leve, ordem de regeração). Todas com o Animador.
+- 2026-12-23 — Animador fechou as três correções; Diretor conferiu. Revisor, rodada 2.

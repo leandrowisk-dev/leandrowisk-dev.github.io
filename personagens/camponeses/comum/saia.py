@@ -47,7 +47,8 @@ def capsula(a, b, ra, rb, n=14, m=7):
 
 class Saia:
     """conf: cima, baixo = ossos de cada nível (baixo pode ser vazio; os ossos sem filho recebem escala); pano = peças que
-    pendem; pernas = peças que empurram; coxa, joelho, quadril = raios (m) do corpo que a malha não tem."""
+    pendem; pernas = peças que empurram; coxa, joelho, quadril = raios (m) do corpo que a malha não tem. Opcionais: junto = {osso: osso da
+    saia com que ele anda} (avental solto por cima); toca = peças de `pano` que as pernas empurram (sem ela, só a primeira)."""
 
     def __init__(self, modelos, conf):
         self.ms, self.c = modelos, conf
@@ -63,12 +64,18 @@ class Saia:
         for q, md in enumerate(modelos):
             ij = [md.ossos.index(o) for o in self.oss]
             F = md.tris(*conf["pano"])
-            F = F[md.W[F][:, :, ij].sum((1, 2)) > .05]
+            F = F[md.W[F][:, :, ij + [md.ossos.index(o) for o in conf.get("junto", ())]].sum((1, 2)) > .05]
             v = np.unique(F)
             inv = np.full(len(md.V), -1)
             inv[v] = np.arange(len(v))
             F = inv[F]
             W, X = md.W[v], md.V[v]
+            if conf.get("junto"):
+                W = W.copy()
+                for de, para in conf["junto"].items():
+                    a, b = md.ossos.index(de), md.ossos.index(para)
+                    W[:, b] += W[:, a]
+                    W[:, a] = 0
             B = np.concatenate([np.c_[W[:, i, None] * (X - self.piv[k]), W[:, i]] for k, i in enumerate(ij)], 1)       # (n, 4J)
             Wf = W.copy()
             Wf[:, ij] = 0
@@ -87,11 +94,11 @@ class Saia:
             # pontos de contato: vértices, meios de aresta compridos e centros
             C = [np.c_[np.arange(len(v)), np.arange(len(v)), np.arange(len(v))]]
             if q == 0:                                                           # a peça que encosta na perna leva a malha fina de pontos
-                den = np.isin(v, md.verts(*conf["pano"][:1]))
+                den = np.isin(v, md.verts(*conf.get("toca", conf["pano"][:1])))
                 e2 = e[(l0 > .05) & den[e].all(1)]
                 C += [F[den[F].all(1)], np.c_[e2, e2[:, :1]]]
             else:
-                C = [C[0][np.isin(v, md.verts(*conf["pano"][:1]))]]
+                C = [C[0][np.isin(v, md.verts(*conf.get("toca", conf["pano"][:1])))]]
             col.append(np.concatenate(C) + n0)
             n0 += len(v)
         self.B, self.m, self.C = np.concatenate(blocos), np.concatenate(massa), np.concatenate(col)

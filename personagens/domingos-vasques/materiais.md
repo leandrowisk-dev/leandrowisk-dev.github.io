@@ -63,7 +63,7 @@ python3 personagens/camponeses/comum/materiais.py pintar  domingos-vasques cheia
 python3 personagens/camponeses/comum/materiais.py aplicar domingos-vasques cheia   # .glb, .fbx e _mixamo.fbx (se já há ações, só troca imagem)
 python3 personagens/camponeses/comum/materiais.py trocar  <pasta de mapas> <arquivo .glb ou .fbx> ...
 ```
-O mesmo com `leve`. `MAT_TRABALHO` muda a pasta de trabalho. Onde cada coisa vai e o que gastou: `domingos-vasques/materiais.py`. As
+O mesmo com `leve`. `MAT_TRABALHO` muda a pasta de trabalho. Se a malha mudou, isto é o passo 2 da sequência em `animacao.md`, "Regerar". Onde cada coisa vai e o que gastou: `domingos-vasques/materiais.py`. As
 receitas: `comum/pintura.py` (`couro_grosso`, `chamusco`, `fagulhas`, `ferro_de_forja` são novas e servem aos outros).
 No Unity, use `_metal.png` (metal no RGB, lisura no alfa) com o `.fbx`; Godot e web leem o ORM do `.glb` direto.
 

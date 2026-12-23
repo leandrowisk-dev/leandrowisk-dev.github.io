@@ -22,7 +22,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 
 | Ação | Pé patina (até 2) | Mão ao cabo (até 3) | Perna através do couro (até 5) | Barra da camisa cortada pela calça | Ferramenta no corpo ou na roupa | Emenda com o parado |
 |---|---|---|---|---|---|---|
-| `idle-loop` | 0,0 / 0,0 | 0,1 / 1,0 | **8,3** / 3,1 | 7 / 5 | não | 0,0 |
+| `idle-loop` | 0,0 / 0,0 | 0,1 / 1,0 | 0,9 / 0 | 7 / 5 | não | 0,0 |
 | `walk-loop` | 0,1 / 0,2 | 0,2 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `run-loop` | 0,0 / 0,1 | 0,0 / 1,1 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `attack` | 0,2 / 0,6 | 0,3 / 1,2 | 3,0 / 3,3 | 7 / 6 nas pontas | não | 0,0 |
@@ -44,7 +44,7 @@ Avesso à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², c
 | | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `hit` | `alert` | `death` |
 |---|---|---|---|---|---|---|---|
 | antes | 0 / 6,9 | 11,8 / 5,9 | 16,7 / 18,1 | 17,2 / 23,5 | 9,3 / 6,9 | 1,0 / 3,4 | 117 / 75 |
-| agora | 0 / 6,9 | 1,0 / 4,9 | 6,9 / 6,4 | 6,9 / 19,1 | 0 / 6,4 | 1,0 / 2,9 | 43 / 35 |
+| agora | 3,9 / 6,9 | 1,0 / 4,9 | 6,9 / 6,4 | 6,9 / 19,1 | 0 / 6,4 | 1,0 / 2,9 | 43 / 35 |
 
 Da camisa, na leve, eram até 25 cm² e agora são 0. Os 43 e 35 da `death` são da cintura, onde o couro dobra sob a barriga (57 e 53), vistos de trás da cabeça; na cheia o avesso passa 1,4 mm à frente.
 O que sobra na leve é o alto da fenda, à frente dos joelhos.
@@ -54,7 +54,7 @@ Fraco ou simplificado:
 - `death`, 24–30 e 49–52: a barra da camisa fura a beirada de cima do couro, até 38 (24, cheia) e 52 (30, leve), um ou dois quadros de cada vez.
 - `death`, 30–63: a barra da camisa cruza o lado da calça enquanto ele senta e deita, até 95 mm no 56 e 57. Vê-se como barra torta de camisa, e só de lado; a barra tem um osso só.
 - `death`: o punho esquerdo afunda no couro do colo do 26 ao 28 e encosta nele até o 54, e o braço direito raspa a beirada do peitoral do 40 ao 52.
-- `idle-loop`: os 8 mm de coxa no couro, no 49, e os 7 da camisa vêm da pose parada do modelo.
+- `idle-loop`: na troca de peso o joelho esquerdo saía pelo couro (até 60 cm² à vista no 49). Os quatro ossos do avental agora andam com ele, no máximo 6,5 mm e 2°; restam lascas de até 3 cm², de 0° a 50° para os dois lados. O primeiro e o último quadro não mudaram, porque as outras ações saem deles.
 - `hit`: o braço direito raspa a beirada do couro em um quadro (6 mm).
 - `attack`: o punho direito chega ao limite nas batidas (torção 72°, dobra 64°, do 20 ao 22).
 - O martelo bate no ar, acima da boca da tenaz: quem recebe o golpe é o alvo preso.
@@ -106,8 +106,48 @@ Não filtre esses canais na importação, senão o avental sai do lugar.
 
 ## O que se perde no Mixamo
 O `domingos-vasques_mixamo.fbx` tem só os 52 ossos padrão e nenhuma ação. Lá, avental, camisa e ferramentas vão presos ao osso-pai:
-sem balanço do couro, sem a tenaz abrir, sem ferramentas caindo na morte. As sete ações daqui não passam pelo Mixamo.
+sem balanço do couro (ao andar e correr, a coxa aparece através do avental, dos dois lados), sem a tenaz abrir, sem ferramentas caindo na morte. As sete ações daqui não passam pelo Mixamo.
 
 ## Regerar
-`python3 personagens/domingos-vasques/animacao.py base|resolver|medir|exportar|gifs|imagens` (uso no topo do arquivo). As prévias estão em
-`animacoes/` (as com `_alto` são vistas a 52°) e as poses-chave das duas versões em `rig_teste.png`.
+Da raiz do repositório, nesta ordem. Os três nomes:
+- `TRAB`: pasta de trabalho vazia, fora do git (malhas `.blend` e uma pose `.npz` por ação; cerca de 40 MB);
+- `MAPAS`: a pasta com `cheia/` e `leve/` que o `materiais.py pintar` grava, em `$MAT_TRABALHO/final/domingos-vasques`;
+- `DESTINO`: onde saem os quatro arquivos; a pasta do personagem, ou outra para comparar antes de trocar.
+
+```
+bash estudio/setup.sh
+export MAT_TRABALHO=/caminho/mat  TRAB=/caminho/trab  TMP_IMG=/caminho/tmp
+MAPAS=$MAT_TRABALHO/final/domingos-vasques   DESTINO=personagens/domingos-vasques
+MAT=personagens/camponeses/comum/materiais.py   ANIM=personagens/domingos-vasques/animacao.py
+
+# 1. malha e pesos: regrava os cinco arquivos SEM textura e SEM ações; siga até o fim
+python3 personagens/domingos-vasques/modelo.py
+# 2. texturas, também no _mixamo.fbx
+for v in cheia leve; do for c in base pintar aplicar; do python3 $MAT $c domingos-vasques $v; done; done
+# 3. só se a malha mudou: tabela nova do avesso do couro
+rm personagens/domingos-vasques/acerto_casca.json      # antes de tudo: com a tabela velha, o `base` para
+python3 $ANIM base $TRAB
+python3 $ANIM resolver $TRAB
+python3 $ANIM casca $TRAB                               # grava acerto_casca.json
+# 4. ações, já com a tabela
+python3 $ANIM base $TRAB
+python3 $ANIM resolver $TRAB
+python3 $ANIM medir $TRAB
+python3 $ANIM exportar $TRAB $MAPAS $DESTINO
+# 5. prévias e conferência
+python3 $ANIM gifs $DESTINO $TMP_IMG
+python3 $ANIM imagens $DESTINO $TMP_IMG
+python3 estudio/inspecionar_glb.py personagens/domingos-vasques
+```
+Atalhos:
+- só a textura mudou: `pintar` e `aplicar` (com ações no arquivo, `aplicar` troca só as imagens);
+- só uma ação mudou: passo 4, com o nome dela no fim de `resolver` e de `medir`, no mesmo `TRAB`; depois o 5.
+  Se foi o `idle-loop`, resolva todas: as outras saem dele;
+- só a malha da leve ou só a da cheia: o passo 3 vale igual, porque a tabela é uma para as duas.
+
+Sequência executada inteira em 23/12/2026 numa cópia do repositório, com `TRAB` e `MAT_TRABALHO` novos: os `.glb` e `.fbx` saíram do mesmo tamanho
+que os entregues, com as mesmas imagens, os ossos Mixamo idênticos e os do couro a menos de 0,5 mm. Tempo com a máquina dividida:
+`modelo.py` 17 min, `materiais.py` cerca de 20, passos 3 e 4 27 min, prévias mais de 20.
+As prévias com `_alto` são vistas a 52°; as poses-chave das duas versões estão em `rig_teste.png`.
+Além da tabela, o `base` baixa dois vértices da camisa da leve, que saíam por cima da correia do ombro direito
+(`camisa_sob_a_correia`, em `animacao.py`).

@@ -9,6 +9,7 @@ python3 personagens/domingos-vasques/modelo.py               # cheia, leve, imag
 ... modelo.py imagens cheia | leve                           # refaz as imagens
 ... modelo.py trabalho SAIDA.blend                           # peças e corpo inteiros + malha final (não versionar)
 ```
+Estes arquivos saem sem textura e sem ações. A sequência inteira até o arquivo final está em `animacao.md`, em "Regerar".
 **Cuidado:** regrava os `.glb` e `.fbx`. Texturas e ações dos outros setores entram depois dele.
 
 ## Números (inspetor: `problemas` vazio nas duas)
