@@ -1,0 +1,40 @@
+# Estúdio de Jogos
+
+O irmão do Estúdio de Personagens: uma equipe de agentes que faz jogos em Godot, inteira na
+nuvem. Os personagens de `personagens/` entram nos jogos já animados e com os kits.
+
+## Pedir um jogo
+```
+/novo-jogo <conte a ideia>
+```
+ou só diga na conversa o que quer. O jogo aparece jogável no **Painel do Estúdio de Jogos**,
+que abre no celular.
+
+## Equipe
+Diretor → Game designer → Programador (fatia jogável) → Fases → Arte, Interface e Som →
+Testador → aprovação. As instruções ficam em `.claude/agents/jogo-*.md`.
+
+## Ferramentas
+| Comando (`python3 estudio-jogos/...`) | Faz |
+|---|---|
+| `setup.py` | instala a Godot (as outras chamam sozinhas) |
+| `novo_jogo.py <slug> "Nome" [--em-pe]` | abre `jogos/<slug>/` a partir de `base/` |
+| `importar_personagem.py <jogo> <personagem>... [--kits 0,3,6]` | traz personagens, velocidades e tempo dos golpes |
+| `sons.py <jogo>` | gera os efeitos sonoros básicos |
+| `testar.py <jogo>` | importa, roda os testes e põe o robô para jogar em 3 telas, com fotos |
+| `exportar.py <jogo>` | gera a versão de navegador e a confere num Chromium |
+| `status.py <jogo> <setor> <estado> "nota"` | marca o andamento |
+| `painel.py` | gera o painel para publicar |
+
+O jogo `sala-de-teste` é o próprio projeto-base (`base/`): serve para ver um personagem
+recém-chegado andando, batendo e trocando de equipamento.
+
+## Pasta de um jogo
+```
+jogos/<slug>/
+├── ficha.md       ← resumo final      ├── arte.md, interface.md, som.md
+├── pedido.md      ← pedido e log      ├── testes.md    ← veredito de cada rodada
+├── gdd.md         ← regras            ├── status.json  ← andamento (painel)
+├── fases.md, tecnica.md               └── projeto/     ← projeto Godot
+```
+Requer Python com `numpy` e `Pillow`, já presentes no ambiente da nuvem.

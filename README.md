@@ -7,6 +7,8 @@ do celular/desktop: você não precisa instalar nada no seu computador.
 > A raiz deste repositório também serve o site do GitHub Pages (`index.html`,
 > `en.html`, `app-ads.txt`). O estúdio não mexe nesses arquivos.
 
+> Os jogos feitos com estes personagens são do [Estúdio de Jogos](estudio-jogos/README.md).
+
 ## Setores
 
 | Setor | Agente | O que faz | Entrega |

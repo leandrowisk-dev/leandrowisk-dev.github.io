@@ -1,11 +1,13 @@
 # Instruções para o Claude Code neste repositório
 
-Este repositório tem dois usos:
+Este repositório tem três usos:
 
 1. **Site** (GitHub Pages): `index.html`, `en.html`, `app-ads.txt` na raiz. Não
    mexa neles em tarefas do estúdio.
 2. **Estúdio de Personagens**: agentes em `.claude/agents/`, ferramentas em
    `estudio/`, personagens em `personagens/<slug>/`. Veja o `README.md`.
+3. **Estúdio de Jogos**: agentes `.claude/agents/jogo-*.md`, ferramentas em
+   `estudio-jogos/`, jogos em `jogos/<slug>/`. Veja `estudio-jogos/README.md`.
 
 ## Pedidos de personagem
 Quando o usuário pedir para criar, alterar ou revisar um personagem, siga o
@@ -26,3 +28,9 @@ objetos, ou quando o usuário pedir.
 - Render só com Cycles em CPU (Eevee/Workbench precisam de GPU e falham aqui).
 - Regerar um modelo: `python3 personagens/<slug>/modelo.py`.
 - Conferir um modelo: `python3 estudio/inspecionar_glb.py personagens/<slug>`.
+
+## Pedidos de jogo
+Quando o usuário pedir para criar, continuar, alterar ou testar um jogo, assuma o papel do
+Diretor de jogos (`.claude/agents/jogo-diretor.md`, ou a skill `/novo-jogo`) e acione os
+subagentes `jogo-*`. Primeiro uma fatia jogável, publicada para ele jogar; depois o resto.
+Tarefa de jogo não altera `personagens/` nem `estudio/`.

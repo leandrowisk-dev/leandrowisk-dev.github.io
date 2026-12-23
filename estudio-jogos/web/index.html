@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>__TITULO__</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#12141f;color:#eef0f7;font:16px/1.5 system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;outline:0;touch-action:none}
+#espera{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#12141f}
+#espera[hidden]{display:none}
+#espera b{font-size:22px}
+#trilho{width:min(280px,70vw);height:8px;border-radius:4px;background:#2a3044;overflow:hidden}
+#barra{height:100%;width:0;background:#ffd400}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="espera"><b>__TITULO__</b><div id="trilho"><div id="barra"></div></div><span id="aviso" role="status">Baixando…</span></div>
+<script src="index.js"></script>
+<script>
+{
+// O host de páginas não serve .wasm nem .pck: eles vêm em pedaços de texto (gzip + base64)
+// e são remontados aqui. A Godot pede os arquivos com fetch(), então basta responder por ele.
+const PARTES = __PARTES__, CONFIG = __CONFIG__;
+const barra = document.getElementById('barra'), aviso = document.getElementById('aviso'), espera = document.getElementById('espera');
+const total = Object.values(PARTES).flat().length;
+let prontas = 0;
+const redeReal = window.fetch.bind(window);
+async function pedaco(url) {
+  for (let vez = 0; ; vez++) {
+    try {
+      const r = await redeReal(url);
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const texto = atob((await r.json()).d), bytes = new Uint8Array(texto.length);
+      for (let i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
+      barra.style.width = `${++prontas / total * 100}%`;
+      return bytes;
+    } catch (e) { if (vez === 2) throw e; }
+  }
+}
+async function remontar(nome) {
+  const partes = await Promise.all(PARTES[nome].map(pedaco));
+  return new Response(new Blob(partes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+const falhou = e => { espera.hidden = false; aviso.textContent = `Não abriu: ${e?.message || e}`; console.error(e); };
+(async () => {
+  const nomes = Object.keys(PARTES), arquivos = {};
+  (await Promise.all(nomes.map(remontar))).forEach((b, i) => { arquivos[nomes[i]] = b; });
+  aviso.textContent = 'Abrindo…';
+  window.fetch = (alvo, op) => {
+    const nome = String(alvo?.url || alvo).split('?')[0].split('/').pop();
+    if (!arquivos[nome]) return redeReal(alvo, op);
+    const corpo = arquivos[nome]; delete arquivos[nome];
+    return Promise.resolve(new Response(corpo, { headers: { 'Content-Type': nome.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } }));
+  };
+  await new Engine(CONFIG).startGame({ canvas: document.getElementById('canvas') });
+  espera.hidden = true;
+  document.body.dataset.pronto = '1';
+})().catch(falhou);
+}
+</script>
+</body>
+</html>

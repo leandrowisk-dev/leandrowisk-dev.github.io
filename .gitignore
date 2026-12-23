@@ -4,3 +4,13 @@ __pycache__/
 estudio/vendor/
 comparacao_*.jpg
 .claude/worktrees/
+# Estúdio de Jogos
+estudio-jogos/vendor/
+estudio-jogos/saida/
+estudio-jogos/painel/dist/
+estudio-jogos/base/elenco/
+estudio-jogos/base/**/*.import
+estudio-jogos/base/**/*.uid
+jogos/*/projeto/elenco/
+jogos/*/projeto/**/*.import
+.godot/

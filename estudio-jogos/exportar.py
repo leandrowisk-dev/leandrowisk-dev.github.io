@@ -1,0 +1,72 @@
+"""
+Gera a versão web de um jogo, para jogar no navegador do celular ou do computador.
+
+Uso:
+    python3 estudio-jogos/exportar.py <jogo>        # gera e confere num Chromium
+
+Sai em estudio-jogos/saida/<jogo>/web/. A Godot gera .wasm e .pck, que o host de páginas do
+Claude não serve; aqui eles viram pedaços de .json comprimidos, remontados pela página.
+"""
+
+from __future__ import annotations
+
+import base64
+import gzip
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+from comum import ESTUDIO, SAIDA, erros_de, projeto, rodar_godot
+from testar import importar
+
+PEDACO = 6_000_000  # bytes por parte, antes do base64
+
+
+def exportar(jogo: str) -> pathlib.Path:
+    raiz, saida = projeto(jogo), SAIDA / jogo
+    problemas = importar(jogo)
+    bruto, web = saida / "web-bruto", saida / "web"
+    for p in (bruto, web):
+        shutil.rmtree(p, ignore_errors=True)
+        p.mkdir(parents=True)
+    if not problemas:
+        codigo, texto = rodar_godot(["--headless", "--path", raiz, "--export-release", "Web", bruto / "index.html"],
+                                    saida / "exportar.log", 300)
+        problemas = erros_de(texto) + ([f"exportação saiu com código {codigo}"] if codigo else [])
+    if problemas:
+        raise SystemExit("EXPORTAÇÃO FALHOU\n  " + "\n  ".join(problemas))
+
+    partes = {}
+    for nome in ("index.wasm", "index.pck"):
+        dados = gzip.compress((bruto / nome).read_bytes(), 6, mtime=0)
+        partes[nome] = []
+        for i in range(0, len(dados), PEDACO):
+            arq = f"{nome.split('.')[-1]}-{i // PEDACO:02d}.json"
+            (web / arq).write_text(json.dumps({"d": base64.b64encode(dados[i:i + PEDACO]).decode()}))
+            partes[nome].append(arq)
+    for js in bruto.glob("*.js"):
+        shutil.copyfile(js, web / js.name)
+    original = (bruto / "index.html").read_text(encoding="utf-8")
+    config = re.search(r"GODOT_CONFIG\s*=\s*(\{.*?\});", original, re.S).group(1)
+    titulo = re.search(r'config/name="(.*?)"', (raiz / "project.godot").read_text(encoding="utf-8")).group(1)
+    pagina = (ESTUDIO / "web/index.html").read_text(encoding="utf-8")
+    pagina = (pagina.replace("__TITULO__", titulo.replace("&", "&amp;").replace("<", "&lt;"))
+              .replace("__PARTES__", json.dumps(partes)).replace("__CONFIG__", config))
+    (web / "index.html").write_text(pagina, encoding="utf-8")
+    mb = sum(f.stat().st_size for f in web.iterdir()) / 1e6
+    pck = (bruto / "index.pck").stat().st_size / 1e6
+    print(f"[web] {jogo}: página com {mb:.1f} MB (dados do jogo: {pck:.1f} MB)" + ("  AVISO: acima de 60 MB demora no celular" if mb > 60 else ""))
+    return web
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    pasta = exportar(sys.argv[1])
+    foto = SAIDA / sys.argv[1] / "web.png"
+    r = subprocess.run(["node", ESTUDIO / "web/conferir.js", pasta, foto], timeout=110)
+    print(f"[web] {'ok' if r.returncode == 0 else 'FALHOU'}; foto em {foto}")
+    sys.exit(r.returncode)
