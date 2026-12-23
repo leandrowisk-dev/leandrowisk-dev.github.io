@@ -72,8 +72,10 @@ function escritorio(dados, raiz) {
   cv.style.aspectRatio = `${W} / ${HT}`;
   // desenho em baixa resolução (pixels de verdade) e ampliação sem suavizar
   const buf = document.createElement('canvas'); buf.width = W; buf.height = HT;
-  const b = buf.getContext('2d');
+  const b = buf.getContext('2d', { willReadFrequently: true });
   const fixo = document.createElement('canvas'); fixo.width = W; fixo.height = HT;
+  // na memória comum: na da placa de vídeo o celular apaga o cenário quando o app vai para o fundo
+  const fx = fixo.getContext('2d', { willReadFrequently: true });
   let S = 1, img = null, t0 = performance.now(), tEntrega = 0, quadro = 0, horaFixo = -1, rotDir = null;
 
   // ---------- projeção e primitivas ----------
@@ -122,7 +124,7 @@ function escritorio(dados, raiz) {
     return '#1d3557';
   }
   function desenhaFixo(hora) {
-    g = fixo.getContext('2d');
+    g = fx;
     g.clearRect(0, 0, W, HT);
     caixa(0, 0, -4, RW, RD, 4, COR.borda, false);
     for (let i = 0; i < RW; i += 8) for (let j = 0; j < RD; j += 8)
@@ -417,8 +419,14 @@ function escritorio(dados, raiz) {
     im.src = src;
   }
 
+  let tConfere = 0;
   function desenha(agora) {
     const t = agora - t0, hora = new Date().getHours();
+    if (agora - tConfere > 1000) { // o meio do tapete sumiu: o cenário foi apagado, desenha de novo
+      tConfere = agora;
+      const [mx, my] = P(116, 116, 0);
+      if (!fx.getImageData(Math.round(mx), Math.round(my), 1, 1).data[3]) horaFixo = -1;
+    }
     if (hora !== horaFixo) { desenhaFixo(hora); horaFixo = hora; }
     g = b;
     b.clearRect(0, 0, W, HT);
@@ -458,6 +466,8 @@ function escritorio(dados, raiz) {
     carregaImagem(); rotulos(); desenha(performance.now());
   });
   new ResizeObserver(() => { layout(); desenha(performance.now()); }).observe(cena);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) horaFixo = -1; });
+  fixo.addEventListener('contextrestored', () => { horaFixo = -1; });
   carregaImagem();
   layout();
   requestAnimationFrame(laco);

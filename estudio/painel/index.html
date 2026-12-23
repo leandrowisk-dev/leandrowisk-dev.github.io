@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Painel do estúdio</title>
-<meta name="claude:search" content="Painel do Estúdio de Personagens: escritório isométrico em pixel art com os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) trabalhando, e abaixo o personagem atual com o modelo 3D giratório e um seletor que troca o kit de equipamento inteiro ou peça por peça, o andamento por setor e o registro do que já foi feito.">
+<meta name="claude:search" content="Painel do Estúdio de Personagens: escritório isométrico em pixel art com os agentes (Diretor, Roteirista, Designer, Modelador, Revisor) trabalhando, e abaixo a lista de personagens com uma bolinha de cor (verde pronto, laranja em andamento, vermelho parado) e o personagem escolhido com o modelo 3D giratório e um seletor que troca o kit de equipamento inteiro ou peça por peça, o andamento por setor e o registro do que já foi feito.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 #atualizar:hover{background:rgba(255,255,255,.15)}
 #atualizar:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 #atualizar[disabled]{opacity:.6;cursor:progress}
-@media(max-width:600px){header p{display:none}#atualizar{margin-left:auto;order:1}#now{order:2;margin-left:0;width:100%}}
+@media(max-width:600px){header .now{border-radius:12px}header p{display:none}#atualizar{margin-left:auto;order:1}#now{order:2;margin-left:0;width:100%}}
 .top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--panel);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1/1;max-height:640px;width:100%}
@@ -38,7 +38,19 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 .stage .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute)}
 .stage canvas~.hint{color:#c9cfdd}
 .views{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-#quem{padding-bottom:0}#quem .views{margin-top:0;margin-bottom:0}
+#quem{padding-bottom:0;--verde:#22a55a;--laranja:#f08c00;--vermelho:#e03131}
+.lista-topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:12px}
+.lista-topo h2{margin:0;font-size:clamp(24px,3vw,32px)}
+.lista-topo p{margin:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mute)}
+.lista-topo span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:8px}
+@media(min-width:700px){.lista{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.lista button{display:flex;align-items:center;gap:9px;width:100%;height:100%;min-height:56px;padding:8px 10px;text-align:left;line-height:1.25}
+.lista b,.lista small{display:block}
+.lista b{font-weight:600;font-size:14.5px}
+.lista small{font-size:13px;opacity:.75}
+.ponto{flex:none;width:12px;height:12px;border-radius:50%;background:var(--vermelho)}
+.ponto.pronto{background:var(--verde)}.ponto.andamento{background:var(--laranja)}
 #quem[hidden]{display:none}
 .anims{margin-top:8px}
 .anims::before{content:'Animações';flex-basis:100%;font-size:13px;color:var(--mute)}
@@ -64,11 +76,11 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 ol.steps li:first-child{border-top:0}
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--mute);margin-top:3px}
-.s-concluido .dot,.s-aprovado .dot{background:var(--cobalt-ink);border-color:var(--cobalt-ink)}
-.s-em_andamento .dot{background:var(--yellow);border-color:#b39500;box-shadow:0 0 0 0 rgba(255,212,0,.7);animation:pulse 1.6s infinite}
-.s-correcao .dot{background:var(--red);border-color:var(--red)}
+.s-concluido .dot,.s-aprovado .dot{background:#22a55a;border-color:#22a55a}
+.s-em_andamento .dot{background:#f08c00;border-color:#f08c00;box-shadow:0 0 0 0 rgba(240,140,0,.7);animation:pulse 1.6s infinite}
+.s-correcao .dot{background:#f08c00;border-color:#f08c00}
 .s-pendente{color:var(--mute)}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,212,0,0)}100%{box-shadow:0 0 0 0 rgba(255,212,0,0)}}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(240,140,0,0)}100%{box-shadow:0 0 0 0 rgba(240,140,0,0)}}
 @media(prefers-reduced-motion:reduce){.s-em_andamento .dot{animation:none}}
 .step-name{font-weight:600}
 .step-note{font-size:14px;color:var(--mute)}
@@ -112,7 +124,10 @@ ul.log time{display:block;font-size:13px;color:var(--mute)}
   <h2 id="of-h">O escritório</h2>
   <div id="office"></div>
 </div></section>
-<nav id="quem" class="band" aria-label="Personagem" hidden><div class="wrap views"></div></nav>
+<nav id="quem" class="band" aria-labelledby="quem-h" hidden><div class="wrap">
+  <div class="lista-topo"><h2 id="quem-h">Personagens</h2><p id="contagem"></p></div>
+  <ul class="lista"></ul>
+</div></nav>
 <main id="main"></main>
 
 <script src="escritorio.js"></script>
@@ -155,24 +170,53 @@ function card(p){
   </div></section>`;
 }
 
+// verde: pronto; laranja: algum setor trabalhando; vermelho: parado, esperando um setor
+const ativo = e => e.estado === 'em_andamento' || e.estado === 'correcao';
+const feito = e => e.estado === 'concluido' || e.estado === 'aprovado';
+function situacao(p){
+  if (p.etapas.some(e => e.id === 'aprovacao' && e.estado === 'aprovado')) return { cor: 'pronto', texto: 'Pronto' };
+  const a = p.etapas.find(ativo);
+  if (a) return { cor: 'andamento', texto: (a.estado === 'correcao' ? 'Correção: ' : 'Agora: ') + a.nome };
+  const falta = p.etapas.find(e => !feito(e));
+  return { cor: 'parado', texto: falta ? 'Espera: ' + falta.nome : 'Parado' };
+}
+// o escritório mostra todos os setores ocupados, cada um com os personagens em que trabalha
+function escritorioDe(ps, atual){
+  if (!ps.some(p => p.etapas.some(ativo))) return atual;
+  return { ...atual, etapas: atual.etapas.map(e => {
+    const com = ps.map(p => ({ p, e: p.etapas.find(x => x.id === e.id) })).filter(x => x.e && ativo(x.e));
+    if (!com.length) return { ...e, estado: feito(e) ? e.estado : 'pendente', nota: '' };
+    const nomes = com.map(x => x.p.nome.split(' ')[0]);
+    return { ...e, estado: com.some(x => x.e.estado === 'em_andamento') ? 'em_andamento' : 'correcao',
+      nota: nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0] };
+  }) };
+}
+
 async function boot(){
   let d;
   try { d = await (await fetch('dados.json', {cache:'no-store'})).json(); }
   catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar os dados.'; return; }
   // o painel.py manda primeiro quem está em produção, depois os aprovados
-  const atual = d.personagens[0];
-  if (!atual) return;
+  if (!d.personagens.length) return;
+  // na lista: em andamento (o mais adiantado primeiro), parados e prontos
+  const ordem = { andamento: 0, parado: 1, pronto: 2 }, passos = p => p.etapas.filter(feito).length;
+  d.personagens.forEach(p => { p.sit = situacao(p); });
+  d.personagens.sort((a, b) => ordem[a.sit.cor] - ordem[b.sit.cor] || (a.sit.cor === 'pronto' ? 0 : passos(b) - passos(a) || a.nome.localeCompare(b.nome, 'pt')));
+  const atual = d.personagens[0], foco = escritorioDe(d.personagens, atual);
   // força baixar de novo o render e o modelo quando o painel é atualizado
   const v = encodeURIComponent(d.gerado || Date.now());
   for (const p of d.personagens) if (p.preview) p.preview += (p.preview.includes('?') ? '&' : '?') + 'v=' + v;
-  const ativos = atual.etapas.filter(e => e.estado === 'em_andamento' || e.estado === 'correcao').map(e => e.nome);
+  const ativos = foco.etapas.filter(ativo).map(e => e.nome);
   document.getElementById('sum').textContent = `atualizado em ${hora(d.gerado)}`;
   document.getElementById('now').innerHTML = `<span class="now">${ativos.length ? 'Trabalhando agora: ' + ativos.map(esc).join(' · ') : atual.etapas.some(e => e.estado === 'aprovado') ? 'Personagem aprovado' : 'Nenhum setor trabalhando agora'}</span>`;
-  try { window.escritorio?.({ ...d, personagens: [atual] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
+  try { window.escritorio?.({ ...d, personagens: [foco] }, document.getElementById('office')); } catch (e) { document.getElementById('office').textContent = 'Não foi possível desenhar o escritório.'; }
   const quem = document.getElementById('quem');
   if (d.personagens.length > 1) {
     quem.hidden = false;
-    quem.firstElementChild.innerHTML = d.personagens.map(p => `<button type="button" data-slug="${esc(p.slug)}">${esc(p.nome)}</button>`).join('');
+    const n = c => d.personagens.filter(p => p.sit.cor === c).length;
+    document.getElementById('contagem').innerHTML = [['pronto', 'pronto', 'prontos'], ['andamento', 'em andamento', 'em andamento'], ['parado', 'parado', 'parados']]
+      .map(([c, um, mais]) => `<span><i class="ponto ${c}" aria-hidden="true"></i>${n(c)} ${n(c) === 1 ? um : mais}</span>`).join('');
+    quem.querySelector('.lista').innerHTML = d.personagens.map(p => `<li><button type="button" data-slug="${esc(p.slug)}"><i class="ponto ${p.sit.cor}" aria-hidden="true"></i><span><b>${esc(p.nome.split(',')[0])}</b><small>${esc(p.sit.texto)}</small></span></button></li>`).join('');
     quem.addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrePersonagem(d.personagens.find(p => p.slug === b.dataset.slug)); });
   }
   abrePersonagem(d.personagens.find(p => p.modelo || p.preview) || atual);   // de preferência um que já se possa ver
