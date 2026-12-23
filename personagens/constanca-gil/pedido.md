@@ -23,3 +23,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Modelador: `camponeses/comum/gola.py` fecha as frestas da gola só movendo vértices. O Animador aplica ao exportar.
 - 2026-12-23 — Animador, rodada 2: correções entregues, Diretor aprovou. Vai ao Revisor.
 - 2026-12-23 — Revisor, rodada 1: CORREÇÕES pequenas (gola, imagens antigas, texto). Modelador e Animador corrigindo.
+- 2026-12-23 — Rodada de correção da revisão: gola, queda, ossos do pano, imagens e textos. Volta ao Revisor.

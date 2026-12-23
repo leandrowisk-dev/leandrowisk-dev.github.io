@@ -1,8 +1,8 @@
 # Estêvão Gil: materiais
 
 Um material opaco, uma face só, com três mapas: **cor**, **normal** (OpenGL, +Y) e **ORM** (vermelho = oclusão, verde =
-rugosidade, azul = metal). Atlas de 2048 na cheia e 512 na leve. A UV e a malha são as do modelo aprovado (diferença 0 em
-posição, normal, UV e pesos). Fotos em `materiais.png`; origem das texturas em `licencas.md`.
+rugosidade, azul = metal). Atlas de 2048 na cheia e 512 na leve. A UV é a do modelo aprovado; depois da pintura só mudaram
+vértices da gola e, na leve, das pálpebras (`comum/gola.py`), sem tocar UV nem mapas. Fotos em `materiais.png`, tiradas do `.glb` entregue; origem das texturas em `licencas.md`.
 
 ## Superfícies (medidas no mapa final da cheia; rugosidade = p5 / mediana / p95)
 | Material | Peças | Textura | Escala | Rugosidade | Metal | Cor mediana |
@@ -40,20 +40,22 @@ Os pontos pretos da gola não eram tinta: são faces 1 mm atrás de um avesso, q
 é a da camisa (#ABA084); as fotos agora tratam o avesso como o motor de jogo (`como_no_jogo`).
 
 ## Tamanhos (KB)
-| Arquivo | Antes | Depois |
+| Arquivo | Antes das texturas | Final, com as sete ações |
 |---|---|---|
-| `estevao-gil.glb` | 2629 | 4352 |
-| `estevao-gil.fbx` | 8827 | 4056 |
+| `estevao-gil.glb` | 2629 | 4860 |
+| `estevao-gil.fbx` | 8827 | 7498 |
 | `estevao-gil_mixamo.fbx` | 8815 | 4044 |
-| `estevao-gil_leve.glb` | 539 | 673 |
-| `estevao-gil_leve.fbx` | 879 | 632 |
+| `estevao-gil_leve.glb` | 539 | 1175 |
+| `estevao-gil_leve.fbx` | 879 | 4074 |
+
+O `_mixamo.fbx` é sem ações, 52 ossos.
 
 ## Reaplicar ou trocar
 ```
 bash estudio/setup.sh
 python3 personagens/camponeses/comum/materiais.py base    estevao-gil cheia   # campos por ponto e oclusão (uma vez por malha)
 python3 personagens/camponeses/comum/materiais.py pintar  estevao-gil cheia   # grava as cinco imagens
-python3 personagens/camponeses/comum/materiais.py aplicar estevao-gil cheia   # .glb, .fbx e _mixamo.fbx (com ações, só troca imagem)
+python3 personagens/camponeses/comum/materiais.py aplicar estevao-gil cheia   # .glb, .fbx e _mixamo.fbx (se já há ações, só troca imagem)
 python3 personagens/camponeses/comum/materiais.py trocar  <pasta de mapas> <arquivo .glb ou .fbx> ...
 ```
 O mesmo com `leve`. `MAT_TRABALHO` muda a pasta de trabalho. Para mudar uma superfície: a receita está em `comum/pintura.py`; onde ela
@@ -64,5 +66,4 @@ No Unity, use `_metal.png` (metal no RGB, lisura no alfa) com o `.fbx`; Godot e 
 
 ## Limites
 - Um fio de 1,8 mm ocupa menos de um ponto do mapa (0,35 ponto por mm): na cheia a sarja aparece como diagonal fina e irregular, não fio a fio.
-- Na leve, o canto de baixo do olho e a gola mostram frestas de 2 a 3 mm entre peças. É da malha; textura não fecha.
 - O metal depende do que há para refletir: em cena de fundo todo escuro ele escurece. As fotos usam contraluz larga, como painel.

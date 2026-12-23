@@ -7,9 +7,9 @@ from comum.malha import lin, liso
 
 # fotos de materiais.png: (título, azimute, altura, alvo, largura em m, luz)
 CENTRO_X = -.23
-CLOSES = [("rosto e barba", 10, 2, (0, -.12, 1.58), .34, ""), ("colete de velo", 24, 10, (0, -.10, 1.18), .74, ""), ("colete, costas", 180, 10, (0, 0, 1.18), .74, ""), ("machado, estúdio de painéis", -5, 32, (-.62, -.42, 1.26), .42, "paineis"),
+CLOSES = [("rosto e barba", 10, 2, (0, -.12, 1.58), .34, ""), ("colete de velo", 24, 10, (0, -.10, 1.18), .74, ""), ("colete, costas", 180, 10, (0, 0, 1.18), .74, ""), ("machado, estúdio de painéis", -5, 32, (-.53, -.42, 1.12), .42, "paineis"),
           ("cinto, cunha e mão", 5, 14, (.02, -.28, .96), .46, ""), ("túnica, barra e remendo", 16, 5, (.05, -.1, .66), .62, ""), ("rolo da manga e antebraço", 50, 14, (.24, -.12, 1.18), .42, ""), ("bota e poeira", 40, 12, (.25, -.06, .12), .42, "")]
-CLOSES_LEVE = [("rosto e gola", 10, 4, (0, -.12, 1.54), .46, ""), ("colete, costas", 180, 10, (0, 0, 1.18), .74, ""), ("cinto e túnica", 16, 8, (0, -.1, .84), .70, ""), ("machado, estúdio de painéis", -5, 32, (-.62, -.42, 1.26), .42, "paineis")]
+CLOSES_LEVE = [("rosto e gola", 10, 4, (0, -.12, 1.54), .46, ""), ("colete, costas", 180, 10, (0, 0, 1.18), .74, ""), ("cinto e túnica", 16, 8, (0, -.1, .84), .70, ""), ("machado, estúdio de painéis", -5, 32, (-.53, -.42, 1.12), .42, "paineis")]
 
 I = {}
 ZC, ZB, CY, Z_TUN = 1015., 880., -45., 640.

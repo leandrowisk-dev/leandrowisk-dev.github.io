@@ -1,4 +1,5 @@
-"""Fotos com o material final (rode depois de `materiais.py pintar`; lê a cena guardada pela etapa `base`).
+"""Fotos com o material final, tiradas do `.glb` entregue na pasta do personagem (lido de uma cópia): quadro 1 do `idle-loop`
+e, no tpose, a pose de repouso.
 
     python3 personagens/camponeses/comum/folha_materiais.py <slug> tomar  <cheia|leve> [de] [ate]   # tira as fotos que faltam
     python3 personagens/camponeses/comum/folha_materiais.py <slug> montar                           # monta materiais.png, preview.png e tpose.png
@@ -28,9 +29,8 @@ def fotos(slug):
     for v in ("cheia", "leve"):
         L = [(f"{v}_{i}", f"{v}: {t}" if i == 0 else t, az, el, (al[0] + m.CENTRO_X, *al[1:]), la, (640, 860), 20, "") for i, (t, az, el, al, la, _) in enumerate(CORPO)]
         L += [(f"{v}_c{i}", ("leve: " if v == "leve" else "") + t, az, el, al, la, (640, 640), 24, lz) for i, (t, az, el, al, la, lz) in enumerate(m.CLOSES if v == "cheia" else m.CLOSES_LEVE)]
-        L += [(f"dupla_frente_{v}", "", 14, 6, (-.12, -.10, .87), 1.62, (900, 1125), 24, ""), (f"dupla_cima_{v}", "", 14, 52, (-.12, -.12, .92), 1.62, (900, 1125), 24, "")]
         if v == "cheia":
-            L += [("preview", "", 28, 8, (-.12, -.06, .87), 1.62, (900, 1200), 40, ""), ("tpose", "", 0, 6, (0, -.05, .86), 1.95, (1200, 1200), 24, "tpose")]
+            L += [("dupla_frente_cheia", "", 14, 6, (-.12, -.10, .87), 1.62, (900, 1125), 24, ""), ("dupla_cima_cheia", "", 14, 52, (-.12, -.12, .92), 1.62, (900, 1125), 24, ""), ("preview", "", 28, 8, (-.12, -.06, .87), 1.62, (900, 1200), 40, ""), ("tpose", "", 0, 6, (0, -.05, .86), 1.95, (1200, 1200), 24, "tpose")]
         r[v] = L
     return r
 
@@ -98,6 +98,35 @@ def paineis():
     L.new(mx.outputs[0], out.inputs["Surface"])
 
 
+def abrir_glb(slug, versao, repouso=False):
+    """Importa uma cópia do .glb da pasta numa cena vazia. Devolve a malha."""
+    import bpy
+    d = FOTOS / slug
+    d.mkdir(parents=True, exist_ok=True)
+    f = shutil.copy(PERS / slug / (MT.nome(slug, versao) + ".glb"), d)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(f))
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    ob = max((o for o in bpy.data.objects if o.type == "MESH" and o.find_armature() == arm), key=lambda o: len(o.data.vertices))
+    for o in bpy.data.objects:                                # o importador cria uma esfera para desenhar os ossos
+        o.hide_render = o is not ob
+    ad = arm.animation_data
+    if ad:
+        for n in ad.nla_tracks:
+            n.mute = True
+        ad.action = None
+    for b in arm.pose.bones:
+        b.matrix_basis.identity()
+    if ad and not repouso:
+        a = next(a for a in bpy.data.actions if a.name.startswith("idle-loop"))
+        ad.action = a
+        if ad.action_slot is None:
+            ad.action_slot = a.slots[0]
+        bpy.context.scene.frame_set(int(a.frame_range[0]))
+    bpy.context.view_layer.update()
+    return ob
+
+
 def tomar(slug, versao, de=0, ate=99):
     import bpy
     from comum import vista as VI
@@ -108,10 +137,7 @@ def tomar(slug, versao, de=0, ate=99):
         q = [f for f in L if f[8] == tipo]
         if not q:
             continue
-        ob, arm = MT.abrir(slug, versao)
-        if tipo == "tpose":
-            for b in arm.pose.bones:
-                b.matrix_basis.identity()
+        ob = abrir_glb(slug, versao, tipo == "tpose")
         como_no_jogo(ob)
         luz = VI.estudio()
         for o in luz[2:]:                                     # contraluz larga como um painel: ponto de sol estourava a lâmina inteira

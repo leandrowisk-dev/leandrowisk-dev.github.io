@@ -578,12 +578,16 @@ def _reduz(a, k):
 # 5. Aplicar nos arquivos da pasta (sem ações ainda) e pôr a malha numa cena para foto
 # ==========================================================================
 def abrir(slug, versao, pasta=None, fbx=False):
-    """Abre a malha final com o esqueleto na pose parada e os mapas ligados. Devolve (objeto, esqueleto)."""
+    """Abre a malha final com o esqueleto na pose parada e os mapas ligados. Devolve (objeto, esqueleto). A cena guardada pela etapa
+    `base` é a do modelo.py, com as frestas da gola abertas: quem tem tabela em comum/gola.py é acertado aqui, em repouso."""
     import bpy
     bpy.ops.wm.open_mainfile(filepath=str(_pasta_base(slug, versao) / "cena.blend"))
     ob = next(o for o in bpy.data.objects if o.type == "MESH")
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     ob.hide_render = False
+    from comum import gola
+    if (slug, versao) in gola.TABELA:
+        diz(f"gola: {gola.acertar_gola(ob, slug, versao)} vértices")
     ligar(ob, pasta or mapas(slug, versao), fbx)
     return ob, arm
 
@@ -594,7 +598,7 @@ def _animado(a):
     d = a.read_bytes()
     if a.suffix == ".glb":
         return bool(json.loads(d[20:20 + struct.unpack("<I", d[12:16])[0]]).get("animations"))
-    return b"AnimationStack\x00\x01" in d
+    return b"FbxAnimStack" in d                               # só existe quando há ação; "AnimationStack" sozinho enganava
 
 
 def aplicar(slug, versao):

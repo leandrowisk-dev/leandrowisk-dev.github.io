@@ -1,8 +1,8 @@
 # Constança Gil: materiais
 
 Um material opaco, uma face só, com três mapas: **cor**, **normal** (OpenGL, +Y) e **ORM** (vermelho = oclusão, verde =
-rugosidade, azul = metal). Atlas de 2048 na cheia e 512 na leve. A UV e a malha são as do modelo aprovado (diferença 0 em
-posição, normal, UV e pesos). Fotos em `materiais.png`; origem das texturas em `licencas.md`.
+rugosidade, azul = metal). Atlas de 2048 na cheia e 512 na leve. A UV é a do modelo aprovado; depois da pintura só mudaram
+vértices da gola (`comum/gola.py`), sem tocar UV nem mapas. Fotos em `materiais.png`, tiradas do `.glb` entregue; origem das texturas em `licencas.md`.
 
 ## Superfícies (medidas no mapa final da cheia; rugosidade = p5 / mediana / p95)
 | Material | Peças | Textura | Escala | Rugosidade | Metal | Cor mediana |
@@ -39,20 +39,22 @@ pesponto mais largo, remendo com ponto em cruz pintado, íris maior e mais escur
 O pesponto da gola sai na leve: 10 mm são dois pontos do mapa e viravam um borrão claro. Ficou só o vinco da dobra.
 
 ## Tamanhos (KB)
-| Arquivo | Antes | Depois |
+| Arquivo | Antes das texturas | Final, com as sete ações |
 |---|---|---|
-| `constanca-gil.glb` | 2309 | 3731 |
-| `constanca-gil.fbx` | 8847 | 3826 |
+| `constanca-gil.glb` | 2309 | 4243 |
+| `constanca-gil.fbx` | 8847 | 7416 |
 | `constanca-gil_mixamo.fbx` | 8827 | 3806 |
-| `constanca-gil_leve.glb` | 476 | 602 |
-| `constanca-gil_leve.fbx` | 878 | 611 |
+| `constanca-gil_leve.glb` | 476 | 1107 |
+| `constanca-gil_leve.fbx` | 878 | 4201 |
+
+O `_mixamo.fbx` é sem ações, 52 ossos.
 
 ## Reaplicar ou trocar
 ```
 bash estudio/setup.sh
 python3 personagens/camponeses/comum/materiais.py base    constanca-gil cheia   # campos por ponto e oclusão (uma vez por malha)
 python3 personagens/camponeses/comum/materiais.py pintar  constanca-gil cheia   # grava as cinco imagens
-python3 personagens/camponeses/comum/materiais.py aplicar constanca-gil cheia   # .glb, .fbx e _mixamo.fbx (com ações, só troca imagem)
+python3 personagens/camponeses/comum/materiais.py aplicar constanca-gil cheia   # .glb, .fbx e _mixamo.fbx (se já há ações, só troca imagem)
 python3 personagens/camponeses/comum/materiais.py trocar  <pasta de mapas> <arquivo .glb ou .fbx> ...
 ```
 O mesmo com `leve`. `MAT_TRABALHO` muda a pasta de trabalho. Para mudar uma superfície: a receita está em `comum/pintura.py`; onde ela
@@ -63,5 +65,4 @@ No Unity, use `_metal.png` (metal no RGB, lisura no alfa) com o `.fbx`; Godot e 
 
 ## Limites
 - Um fio de 1,8 mm ocupa menos de um ponto do mapa (0,42 ponto por mm): na cheia a sarja aparece como diagonal fina e irregular, não fio a fio.
-- Entre a gola do vestido e a camisa há frestas escuras de 3 a 8 mm, nas duas versões. É da malha; textura não fecha.
 - O metal depende do que há para refletir: em cena de fundo todo escuro ele escurece. As fotos usam contraluz larga, como painel.
