@@ -327,7 +327,9 @@ for a in g["animations"]:
 - [ ] Há overlap: filhos de 1 a 3 q atrasados, `sec_*` de 2 a 4 q e livro com fase de pêndulo.
 - [ ] O golpe sai em 2 a 4 q, com hold no impacto. Eventos e quadro de cancelamento anotados.
 - [ ] Nada atravessa: saia × pernas, mão × cajado, livro × coxa, capuz × cabeça.
-- [ ] Sem chaves de escala. Sem restrição nem proxy no arquivo final.
+- [ ] Sem chaves de escala no corpo. Pano gravado na animação (`sec_*` de saia, túnica, avental) pode ter giro, posição e
+      escala, e então **as três trilhas existem em todas as ações** (escala 1 onde não muda), senão o pano fica deformado ao trocar
+      de ação. No Godot, desligar *Remove Immutable Tracks* na importação. Sem restrição nem proxy no arquivo final.
 - [ ] `.glb` e `.fbx` têm todas as ações, com as durações conferidas pelo script.
 - [ ] O `<slug>_mixamo.fbx` tem só os 52 ossos.
 - [ ] O GIF de cada ação foi revisto quadro a quadro.
