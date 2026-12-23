@@ -308,7 +308,7 @@ def costurar(tronco, mg, colunas, j, linha=1):
     return k
 
 
-def rolo_manga(corpo, lado, x_fim, altura, espessura, sup, cores, linho=None, cor_linho=None, mostra=.008, colunas=14, leve=False, semente=1):
+def rolo_manga(corpo, lado, x_fim, altura, espessura, sup, cores, linho=None, cor_linho=None, mostra=.008, colunas=14, leve=False, semente=1, justo=.55):
     """Pano dobrado em 3 voltas acima do cotovelo; `linho`: superfície da camisa que aparece por baixo."""
     from .corpo import LADOS
     s = LADOS[lado]
@@ -316,7 +316,7 @@ def rolo_manga(corpo, lado, x_fim, altura, espessura, sup, cores, linho=None, co
     x0 = x_fim - altura
     xs = np.linspace(x0, x_fim + .012, 4)
     _, R = raios_braco(corpo, lado, xs, colunas)
-    rb = R.max(0) * .55 + R.mean() * .45 + .004
+    rb = R.max(0) * justo + R.mean() * (1 - justo) + .004        # justo: quanto o rolo segue a forma do braço
     e, a = espessura, altura
     if leve:
         pf = [(.04 * a, .1 * e), (0, .8 * e), (.45 * a, 1.05 * e), (.97 * a, .95 * e), (a, .1 * e)]

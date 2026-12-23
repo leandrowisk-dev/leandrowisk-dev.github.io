@@ -26,9 +26,10 @@
     },
     "modelador": {
       "inicio": "2026-12-23T13:06:49+00:00",
-      "estado": "em_andamento",
-      "nota": "Corpo e roupa"
+      "estado": "correcao",
+      "nota": "Cabelo e corpo mais femininos"
     }
   },
-  "atualizado": "2026-12-23T13:28:27+00:00"
+  "atualizado": "2026-12-23T15:38:30+00:00",
+  "rodada": 2
 }

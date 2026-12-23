@@ -26,9 +26,20 @@
     },
     "modelador": {
       "inicio": "2026-12-23T13:06:49+00:00",
+      "estado": "concluido",
+      "nota": "Corpo e roupa aprovados",
+      "fim": "2026-12-23T15:38:30+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-23T15:38:30+00:00",
       "estado": "em_andamento",
-      "nota": "Corpo e roupa"
+      "nota": "Couro e ferro"
+    },
+    "animador": {
+      "inicio": "2026-12-23T15:38:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Sete ações"
     }
   },
-  "atualizado": "2026-12-23T13:28:27+00:00"
+  "atualizado": "2026-12-23T15:38:30+00:00"
 }

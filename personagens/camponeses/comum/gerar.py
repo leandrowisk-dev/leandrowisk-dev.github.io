@@ -2,7 +2,8 @@
 `rodar(modulo, poses, argv)`.
 
 O módulo do personagem precisa de: SLUG, AQUI, cena(), gerar(versao, exporta, c), CLOSES (closes da folha),
-PARES (camadas a medir), e opcional medir(c, ps, p) -> dict (folgas só dele)."""
+PARES (camadas a medir), e opcionais medir(c, ps, p) -> dict (folgas só dele) e QUADRO = (alvo, largura) das fotos
+da pose parada, para quem segura coisa comprida."""
 from __future__ import annotations
 
 import json
@@ -118,16 +119,17 @@ def uma(X, PZ, versao, exporta):
         med["poses"][nome] = m
         ps.aplicar()
         if nome == "parada":
+            qa, ql = getattr(X, "QUADRO", ((-.12, -.06, .87), 1.62))
             if cheia:
-                VI.foto(X.AQUI / "preview.png", 28, 8, (-.12, -.06, .87), 1.62, (900, 1200), 64)
-                silhueta(ob, X.AQUI / "silhueta.png", larg=1.62, alvo=(-.12, -.06, .87))
-            q = (0, -.10, .87)
-            VI.folha([(0, 5, q, 1.42), (180, 5, q, 1.42), (90, 5, q, 1.42), (-90, 5, q, 1.42), (0, 52, (0, -.12, .92), 1.42)], t / f"vistas_{versao}.png", (520, 693), 36,
+                VI.foto(X.AQUI / "preview.png", 28, 8, qa, ql, (900, 1200), 64)
+                silhueta(ob, X.AQUI / "silhueta.png", larg=ql, alvo=qa)
+            q, lq = (qa[0] * .6 if hasattr(X, "QUADRO") else 0, -.10, .87), getattr(X, "QUADRO", (0, 1.42))[1]
+            VI.folha([(0, 5, q, lq), (180, 5, q, lq), (90, 5, q, lq), (-90, 5, q, lq), (0, 52, (q[0], -.12, .92), lq)], t / f"vistas_{versao}.png", (520, 693), 36,
                      titulos=[f"{versao} · {x}" for x in ("frente", "costas", "lado esquerdo", "lado direito", "de cima, 52 graus")])
             cl = X.CLOSES if cheia else X.CLOSES[:5]
             VI.folha([x[1:] for x in cl], t / f"closes_{versao}.png", (520, 520), 36, colunas=5, titulos=[f"{versao} · {x[0]}" for x in cl])
-            VI.foto(t / f"dupla_frente_{versao}.png", 14, 6, (-.12, -.10, .87), 1.62, (900, 1125), 48)
-            VI.foto(t / f"dupla_cima_{versao}.png", 14, 52, (-.12, -.12, .92), 1.62, (900, 1125), 48)
+            VI.foto(t / f"dupla_frente_{versao}.png", 14, 6, (qa[0], -.10, .87), ql, (900, 1125), 48)
+            VI.foto(t / f"dupla_cima_{versao}.png", 14, 52, (qa[0], -.12, .92), ql, (900, 1125), 48)
         elif cheia:
             rig += [(nome, az, el) for az, el in ((28, 8), (205, 10))]
             VI.folha([(28, 8, (0, -.12, .90), 1.55), (205, 10, (0, -.12, .90), 1.55)], t / f"rig_{nome}.png", (520, 693), 28, titulos=[nome, nome + " · costas"])
@@ -162,7 +164,7 @@ def compor(X):
     fs = [f"{k}_{v}.png" for v in ("cheia", "leve") for k in ("vistas", "closes") if (t / f"{k}_{v}.png").exists()]
     if fs:
         _pilha([ab(f) for f in fs]).save(X.AQUI / "vistas.png")
-    rg = [f for f in ("rig_passo.png", "rig_erguidos.png", "rig_agachado.png", "rig_golpe.png") if (t / f).exists()]
+    rg = [f for f in ("rig_passo.png", "rig_erguidos.png", "rig_agachado.png", "rig_golpe.png", "rig_alerta.png", "rig_ajoelhado.png", "rig_deitado.png") if (t / f).exists()]
     if rg:
         _pilha([ab(f) for f in rg], 2).save(X.AQUI / "rig_teste.png")
 

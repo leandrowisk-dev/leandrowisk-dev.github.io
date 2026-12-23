@@ -197,9 +197,10 @@ def ilhas_uv(m):
     return m
 
 
-def cabeca(corpo, tris, z_corte, ajuste=None, esconder=None):
+def cabeca(corpo, tris, z_corte, ajuste=None, esconder=None, orelha=0.):
     """Cabeça e pescoço até z_corte, com os olhos encaixados. `ajuste(V) -> V` mexe na forma antes de reduzir.
-    `esconder(V) -> (n,) 0..1`: onde pode ficar rala (sob cabelo, lenço, barba)."""
+    `esconder(V) -> (n,) 0..1`: onde pode ficar rala (sob cabelo, lenço, barba). `orelha`: 0..1, malha
+    a mais na orelha de quem a tem à mostra."""
     a = corpo.alta
     V = a.V.copy()
     if ajuste:
@@ -224,6 +225,9 @@ def cabeca(corpo, tris, z_corte, ajuste=None, esconder=None):
         peso += .06 * np.exp(-(np.linalg.norm((m1.V - o) * [1, .6, 1.3], axis=1) / .024) ** 2)
     nz = m1.V[m1.V[:, 1].argmin()]
     peso += .12 * np.exp(-(np.linalg.norm(m1.V - nz - [0, .01, .005], axis=1) / .022) ** 2)
+    if orelha:                                               # a orelha é onde a cabeça passa da largura do crânio
+        pe = np.percentile(abs(m1.V[(m1.V[:, 2] > olho_z - .055) & (m1.V[:, 2] < olho_z + .02), 0]), 90)
+        peso += orelha * liso(pe - .008, pe + .002, abs(m1.V[:, 0])) * liso(olho_z - .09, olho_z - .075, m1.V[:, 2]) * liso(olho_z + .05, olho_z + .035, m1.V[:, 2])
     peso = np.clip(peso, 0, 1)
     if esconder is not None:
         peso *= 1 - .85 * esconder(m1.V)

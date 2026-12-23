@@ -81,12 +81,26 @@ class Gola:
         ok = np.isfinite(r)
         return np.interp(self.th, self.th[ok], r[ok], period=2 * np.pi)
 
+    def raio(self, torto=.0012):
+        """(pele no lábio, raio da tira) por coluna."""
+        zb = self.base(self.th)
+        labio = self._pele(zb + self.alt)
+        r0 = C.raio_convexo(self.th, np.minimum(self._pele(zb + self.alt * .5), labio * 1.12)) + self.fg
+        return labio, np.maximum(r0, labio + self.fg) + torto * np.sin(3 * self.th + 1)
+
+    def decote(self, V, sobe=.0, entra=.005):
+        """Campo do decote da peça de baixo (> 0 fica): abaixo da base da tira, ou por fora dela. Assim o pano chega à tira também
+        em cima do trapézio, onde o ombro é quase deitado, e não sobra pele entre os dois."""
+        th, r = np.arctan2(V[:, 0], -(V[:, 1] - self.cy)), np.hypot(V[:, 0], V[:, 1] - self.cy)
+        if not hasattr(self, "_r0"):
+            self._r0 = self.raio()[1]
+        rg = np.interp(th, self.th, self._r0, period=2 * np.pi)
+        por_fora = np.minimum(r - rg - entra, self.base(th) + .013 * np.sin(th) ** 2 + .003 - V[:, 2])      # só em cima do ombro: o queixo não conta
+        return np.maximum(self.base(th) + sobe - V[:, 2], por_fora)
+
     def malha(self, sup, cor, desce=.026, leve=False, nome="gola", torto=.0012):
         th, zb = self.th, self.base(self.th)
-        labio = self._pele(zb + self.alt)
-        r0 = C.raio_convexo(th, np.minimum(self._pele(zb + self.alt * .5), labio * 1.12)) + self.fg
-        r0 = np.maximum(r0, labio + self.fg)
-        r0 = r0 + torto * np.sin(3 * th + 1)
+        labio, r0 = self.raio(torto)
         e = self.esp
         niveis = [(-desce, r0 - .001, .72), (0, r0 + e, .92), (self.alt - .003, r0 + e * 1.3, 1.05), (self.alt, r0 + e * .5, 1.12), (self.alt - .002, r0 - e * .7, .86), (self.alt * .35, r0 - e, .58)]
         if leve:
@@ -127,7 +141,7 @@ class Gola:
 # ==========================================================================
 def rolo_ombro(c, lado, x0, larg, esp, sup, cores, colunas=14, leve=False, semente=1, braco=.8):
     """Manga enrolada até o ombro: anel de `larg` a partir de |x| = x0. Pesos: `braco` no Arm, o resto no Shoulder."""
-    g = R.rolo_manga(c, lado, x0 + larg, larg, esp, sup, cores, None, None, .0, colunas, leve, semente)[0]
+    g = R.rolo_manga(c, lado, x0 + larg, larg, esp, sup, cores, None, None, .0, colunas, leve, semente, justo=.92)[0]
     g.W = c.w(len(g.V), **{lado + "Arm": braco, lado + "Shoulder": 1 - braco})
     return g
 

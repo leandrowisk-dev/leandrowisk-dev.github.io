@@ -17,7 +17,7 @@ PREGAS = (-.150, .020, .170)                 # onde nascem as três pregas de pe
 # o corpo pronto saiu magro e jovem com os alvos do design: aqui os que faltavam (ombro, tronco reto, braço cheio, idade)
 ALVOS = {"torso/torso-scale-horiz-incr": .90, "torso/torso-scale-depth-incr": .55, "torso/measure-waist-circ-incr": 1.0, "torso/torso-muscle-dorsi-incr": .40, "torso/measure-shoulder-dist-incr": .55, "stomach/stomach-tone-decr": .45,
          "stomach/stomach-pregnant-incr": .06, "hip/hip-scale-horiz-incr": .30, "hip/hip-scale-depth-decr": .20, "neck/neck-scale-horiz-incr": .35, "neck/neck-scale-vert-decr": .45, "neck/neck-scale-depth-incr": .35,
-         "neck/neck-double-incr": .25, "head/head-age-incr": .50, "head/head-fat-incr": .12, "mouth/mouth-laugh-lines-in": .60, "mouth/mouth-angles-down": .20, "mouth/mouth-lowerlip-volume-incr": .60, "mouth/mouth-upperlip-volume-incr": .45,
+         "neck/neck-double-incr": .25, "head/head-age-incr": .50, "head/head-fat-incr": .12, "mouth/mouth-laugh-lines-in": .60, "mouth/mouth-angles-down": .20, "mouth/mouth-lowerlip-volume-incr": .35, "mouth/mouth-upperlip-volume-incr": .30, "mouth/mouth-scale-horiz-incr": .30,
          "nose/nose-scale-vert-decr": .35, "nose/nose-width2-incr": .40, "cheek/l-cheek-volume-incr": .50, "cheek/r-cheek-volume-incr": .45, "chin/chin-width-incr": .10, "chin/chin-jaw-drop-decr": .20,
          **{k.format(s): v for s in "lr" for k, v in {"arms/{}-upperarm-fat-incr": .70, "arms/{}-upperarm-shoulder-muscle-incr": .35, "arms/{}-lowerarm-fat-incr": .35, "arms/{}-lowerarm-muscle-incr": .50, "legs/{}-upperleg-fat-incr": .40,
                                                      "legs/{}-lowerleg-fat-incr": .40, "eyes/{}-eye-bag-incr": .40, "eyes/{}-eye-scale-incr": .40}.items()}}
@@ -66,7 +66,7 @@ def sob_o_lenco(V):
 def pele(c, leve, gola):
     p = c.paleta["pele"]
     base, quei, clara, vale = (lin(p[k]) for k in ("base", "queimado", "sob_o_lenco", "vale"))
-    cab, _ = C.cabeca(c, 720 if leve else 2350, 1.400, ajuste=lambda V: sob_o_lenco(gola.recuar(V)), esconder=lambda V: liso(.010, .03, V[:, 2] - borda_lenco(V)))
+    cab, _ = C.cabeca(c, 720 if leve else 2350, 1.400, ajuste=lambda V: sob_o_lenco(gola.recuar(V)), esconder=lambda V: liso(.010, .03, V[:, 2] - borda_lenco(V)), orelha=.30 if leve else .45)
     alto = cab.V[:, 2] - borda_lenco(cab.V)
     ce = cab.centros()
     cab = cab.filtra(~(alto[np.maximum(cab.F, 0)] > .016).all(1))
@@ -96,15 +96,15 @@ def pele(c, leve, gola):
         linha = g(z, 1.6615, .0020) * g(abs(x), .031, .015) * fr
         cilio = g(z, 1.6572, .0017) * g(abs(x), .0315, .0135) * fr
         olheira = g(z - .10 * (abs(x) - .03), 1.6395, .0030) * g(abs(x), .029, .013) * fr
-        cor = cor * (1 - .26 * olho - .26 * linha - .60 * cilio - .16 * olheira)[:, None]
+        cor = cor * (1 - .26 * olho - .26 * linha - .60 * cilio - .26 * olheira)[:, None]
         riso = g(abs(x) - .0175 - .42 * (1.612 - z), 0, .0024) * liso(1.578, 1.588, z) * liso(1.616, 1.604, z) * fr
-        cor = cor * (1 - np.where(x > 0, .30, .24) * riso)[:, None]
+        cor = cor * (1 - np.where(x > 0, .46, .38) * riso)[:, None]
         lab = g(z, 1.5875, .0085) * g(x, 0, .0200) * liso(-.128, -.140, y)
         cor = M.mistura(cor, t(lin("#95523F")), .66 * lab)
         cor = cor * (1 - .62 * g(z, 1.5880 - .10 * np.maximum(abs(x) - .012, 0), .0011) * g(x, 0, .0220) * liso(-.12, -.133, y))[:, None]
         cor = cor * (1 - .18 * g(z, 1.5730, .0035) * g(x, 0, .013) * fr)[:, None]
         rugas = sum(g(z - .04 * abs(x), zz, .0011) for zz in (1.690, 1.700)) * g(x, 0, .034) * fr
-        cor = cor * (1 - .14 * rugas - .20 * liso(1.560, 1.53, z) * liso(-.13, -.08, y))[:, None]
+        cor = cor * (1 - (.22 * rugas) - .28 * liso(1.560, 1.53, z) * liso(-.13, -.08, y))[:, None]
         pesc = liso(1.545, 1.51, z)
         cor = M.mistura(cor, t(vale), .25 * pesc * liso(-.02, -.07, y))
         orelha = liso(.068, .080, abs(x))
@@ -139,7 +139,7 @@ def pelos(c, leve):
     def campo(V):
         y = V[:, 1]
         # repartido ao meio: duas ondas que sobem da risca e descem pela têmpora até sumir atrás da orelha
-        linha = np.interp(y, [-.150, -.122, -.106, -.092, -.078, -.066, -.055, -.045, -.022, -.004, .012, .030], [1.6990, 1.6970, 1.6900, 1.6800, 1.6730, 1.6700, 1.6720, 1.6780, 1.6720, 1.6100, 1.5600, 1.5400])
+        linha = np.interp(y, [-.150, -.122, -.106, -.092, -.078, -.066, -.055, -.045, -.022, -.004, .012, .030], [1.6990, 1.6970, 1.6890, 1.6770, 1.6670, 1.6620, 1.6640, 1.6750, 1.6720, 1.6100, 1.5600, 1.5400])
         return np.minimum(V[:, 2] - linha, borda_lenco(V) + .010 - V[:, 2])
     cal, _ = K.calota(c, campo, lambda V: .0034 + 0 * V[:, 0], "cabelo", b, 80 if leve else 300, telha=(.010, .06, .5, .0012, 4), voltas=2, alisar=3, sombra=.35)
     ru = M.Ruido(5, .010, 2)
@@ -154,16 +154,8 @@ def pelos(c, leve):
         cor = M.mistura(cor, np.tile(pt * 1.25, (len(P), 1)), .75 * cz)
         return cor, .0006 * f
     cal.tinta = tinta
-    Q, D, L, W = [], [], [], []
-    for s in (1, -1):                                        # fios soltos na têmpora, na frente da orelha
-        for x, y, z, dy, l_, w in ((.0690, -.088, 1.686, -.04, .072, .0048), (.0735, -.066, 1.684, .10, .044, .0042)):
-            Q.append(np.array([s * x, y, z]))
-            D.append(np.array([s * .03, dy, -1.]))
-            L.append(l_ * (1 if s > 0 else .82))
-            W.append(w)
-    mt = K.plantar(c.parte("cabeca"), Q[:: 2 if leve else 1], D[:: 2 if leve else 1], L[:: 2 if leve else 1], W[:: 2 if leve else 1], "cabelo", (ra, b, pt), 3 if leve else 5, (.0010, .0034, .0030), .05, .20, semente=3, giro=.05, onda=.004, massa=.7)
     so = K.sobrancelhas(c.parte("cabeca"), .0135, .0490, lambda u: 1.6745 + .0070 * np.sin(np.pi * (.12 + .68 * u)) - .0050 * u, .0050, (-.0012, .0), b * .9, 4 if leve else 9, y=-.24)
-    o = {"cabelo": cal, "cabelo_solto": mt, "sobrancelha": so}
+    o = {"cabelo": cal, "sobrancelha": so}
     for x in o.values():
         x.W = c.w(len(x.V), Head=1) if x is not cal else C.pesos_da_pele(c, x.V, 8)
     return o
@@ -213,7 +205,7 @@ def lenco_pontas(c, no, chao, leve):
     for s, comp, dx, tw in ((1, .230, .052, .35), (-1, .190, -.060, -.25)):
         Q = AE.queda_de_ponta(no + [s * .012, .012, -.008], chao, comp, dx, folga=.007, n=5 if leve else 9, solta=.004)
         N = np.tile([s * .12, 1., .10], (len(Q), 1))
-        ms.append(AE.fita_pano(Q, N, lambda t: .026 + .046 * float(liso(0, .45, t)) - .010 * float(liso(.9, 1, t)), "linho", co, esp=.0022, pregas=1 if leve else 2, fundo=lambda t: .010 - .003 * t, leve=leve, torce=tw))
+        ms.append(AE.fita_pano(Q, N, lambda t: .026 + .046 * float(liso(0, .45, t)) - .010 * float(liso(.9, 1, t)), "linho", co, esp=.0070 if leve else .0022, pregas=1 if leve else 2, fundo=lambda t: .010 - .003 * t, leve=leve, torce=tw))
     m = M.juntar(ms, "lenco_pontas")
     k = liso(.006, .055, no[2] - m.V[:, 2])
     W = c.w(len(m.V), Head=1 - k, sec_lenco=k)
@@ -231,11 +223,10 @@ def roupa(c, leve, gola):
     # ---- vestido, corpo: reto do ombro ao quadril ----
     X_OM = .255
     dentro = lambda V: np.minimum(np.minimum(V[:, 2] - (ZC - .035), X_OM - abs(V[:, 0])), 1.56 - V[:, 2])  # noqa: E731
-    pesc = lambda V: gola.base(np.arctan2(V[:, 0], -(V[:, 1] - gola.cy))) - .002  # noqa: E731
 
     def campo_v(V):
         perto = np.hypot(V[:, 0], V[:, 1] - gola.cy) < .135
-        return np.minimum(dentro(V), np.where(perto, pesc(V) - V[:, 2], 1.))
+        return np.minimum(dentro(V), np.where(perto, gola.decote(V, -.002), gola.base(np.arctan2(V[:, 0], -(V[:, 1] - gola.cy))) + .030 - V[:, 2]))
     t = R.casca_pano(c, dentro, .008, "codea", cd["base"], voltas=30, campo=campo_v, nome="vestido_corpo")
     an = AE.Anel([t.filtra(abs(t.centros()[:, 0]) < .205)], ZC - .03, 1.42, CY, nz=36, nt=72)
     quadril = np.array([c.raio_h("tronco_pernas", np.full(72, z), an.th, (0, CY)) for z in (.90, .95, 1.0)])
@@ -268,7 +259,7 @@ def roupa(c, leve, gola):
         h += .55 * lon * liso(60, 110, np.abs(np.degrees(a))) * liso(1.36, 1.22, z)
         cor = R._cor_prega(np.clip(h, -1, 1), cd)
         cor = cor * (1 + .13 * liso(1.42, 1.47, z) * liso(.09, .14, abs(x)))[:, None]
-        so = np.exp(-((pesc(P) - z - .011) / .0017) ** 2) * (np.hypot(x, y - gola.cy) < .13)
+        so = np.exp(-((gola.decote(P, -.002) - .010) / .0017) ** 2) * (np.hypot(x, y - gola.cy) < .13)
         return cor * (1 - .30 * so)[:, None], .0048 * h - .0010 * so
     h = dobras(t.V, None)[1]
     t.V += t.normais(2) * (np.clip(h, -.004, .006) * 1.2 * liso(1.40, 1.30, t.V[:, 2]))[:, None]
@@ -337,8 +328,8 @@ def roupa(c, leve, gola):
     meia = np.interp(T, [0, .30, .75, 1], [.150, .190, .200, .185])
     A = ap.angulo(U * meia, Z)
     h = .010 * AE.prega_de_peso((U - .55 * liso(0, 1, T) + .05) * meia, .020) * liso(.0, .5, T) + .008 * AE.prega_de_peso((U + .62 - .25 * T) * meia, .018) * liso(.15, .6, T) * liso(1, .8, T)
-    P_ = ap.ponto(A, Z, .0090 + h)
-    peito = AE.folha(P_, CY, "farinha", fa, "farinha__avesso", fa["avesso"], esp=.0022, H=h / .010, beira=("farinha", fa["crista"]), lados="aed", labio=.012, linhas=None, nome="avental_peito")
+    P_ = ap.ponto(A, Z, (.0130 + .008 * np.clip(abs(U) - .5, 0, 1) if leve else .0090) + h)
+    peito = AE.folha(P_, CY, "farinha", fa, "farinha__avesso", fa["avesso"], esp=.0022, H=h / .010, beira=("farinha", fa["crista"]), lados="aed", labio=.004 if leve else .012, linhas=None, nome="avental_peito")
     # ---- avental: saia ----
     asa = AE.Anel([t.filtra(abs(t.centros()[:, 0]) < .20), fo], .40, ZC + .03, CY, nz=40, nt=120, largo=.06)
     asa.pendurar(ZC - .03).alisar(1)
@@ -352,22 +343,22 @@ def roupa(c, leve, gola):
     Z = ZC + .004 + (barra - ZC - .004) * T
     A = U * lim * (1 - .06 * T)
     rente = AE.Anel([t.filtra(abs(t.centros()[:, 0]) < .20), fo], ZC - .045, ZC + .03, CY, nz=9, nt=120)
-    justo = lambda a, z: np.maximum(rente(a, np.maximum(z, ZC - .045)), rente(a, np.full(np.shape(a), ZC))) + .003  # noqa: E731
+    justo = lambda a, z: np.max([rente(a, np.clip(z, ZC - .045, zz)) for zz in (ZC, ZC - .014, ZC - .028)], 0) + .0035  # noqa: E731
     r = asa(A, Z)
     r = r + (np.minimum(justo(A, Z), r) - r) * liso(.13, .0, T)      # na tira o pano encosta no vestido; dali abre
     h = np.zeros_like(T)
-    for th0, am, inc in zip(marcas, (.8, 1., 1.), (-.05, .02, .05)):     # nascem apertadas na tira, abrem e perdem metade antes da barra
-        d = (A - (th0 * lim + inc * T)) * r
-        h += .027 * am * AE.prega_de_peso(d, .011 + .024 * T) * liso(-.02, .14, T) * (1 - .50 * liso(.50, 1., T))
+    for x0, am, inc in zip(PREGAS, (.9, 1., 1.), (-.010, .012, .010)):     # caem a prumo da tira, abrem e perdem metade antes da barra
+        d = (A - np.arcsin(np.clip((x0 + inc * T) / r, -.95, .95))) * r
+        h += .031 * am * AE.prega_de_peso(d, .011 + .021 * T) * liso(-.02, .14, T) * (1 - .15 * liso(.50, 1., T))
     h += .006 * (R.onda(A * 9 / (2 * np.pi) + .35) - .6) * liso(.35, 1, T) * liso(75, 100, np.abs(np.degrees(A)))
     fr = .0035 * (R.onda(A * 34 / (2 * np.pi) + .3 * np.sin(5 * A)) - .7) * liso(.10, .0, T)
-    rt_ = r + .003 + .007 * liso(0, .12, T) + np.maximum(h, -.004) + fr
+    rt_ = r + (.007 + .007 * T if leve else .003) + .007 * liso(0, .12, T) + np.maximum(h, -.004) + fr
     passo_z = -np.diff(Z, axis=0, prepend=Z[:1])
-    for i in range(1, len(rt_)):                             # pende: volta para dentro no máximo 7 mm a cada 100 de queda
-        rt_[i] = np.maximum(rt_[i], rt_[i - 1] - .07 * passo_z[i])
+    for i in range(1, len(rt_)):                             # pende: volta para dentro no máximo 1 mm a cada 100 de queda
+        rt_[i] = np.maximum(rt_[i], rt_[i - 1] - .012 * passo_z[i])
     P_ = asa.ponto(A, Z, rt_ - asa(A, Z))
     lin_av = [2, 4, 6] if leve else [4, 8, 11, 13, 15]
-    saia_av = AE.folha(P_, CY, "farinha", fa, "farinha__avesso", fa["avesso"], esp=.0024, H=np.clip(h / .024, -1, 1), beira=("farinha", fa["crista"]), lados="ebd", labio=.014, linhas=lin_av, salto=2, nome="avental_saia")
+    saia_av = AE.folha(P_, CY, "farinha", fa, "farinha__avesso", fa["avesso"], esp=.0024, H=np.clip(h / .024, -1, 1), beira=("farinha", fa["crista"]), lados="ebd", labio=.014, linhas=lin_av, salto=2, nome="avental_saia", sobra=.005 if leve else .001)
     alto["avental"] = M.juntar([saia_av[0], peito[0]])
     ru, ru2 = M.Ruido(17, .05, 3), M.Ruido(18, .012, 2)
     po, tomb = lin(p["farinha"]["po"]), fa["vale"]
@@ -399,21 +390,29 @@ def roupa(c, leve, gola):
         return M.mistura(cor, np.tile(po, (len(x), 1)), .70 * d_), .0030 * k - .0008 * ps
     for m in (*peito, *saia_av):
         m.W = None
-    P1, S1 = M.juntar(peito, "avental_peito"), M.juntar(saia_av, "avental_saia")
-    P1.tinta = S1.tinta = no_avental
+    ce = fo.centros()                                        # por baixo do avental o vestido não existe: nada para furar o pano claro
+    ab_ = np.abs(np.degrees(np.arctan2(ce[:, 0], -(ce[:, 1] - CY))))
+    alto["saia"] = fo
+    o["vestido_saia"] = fo.filtra(~((ce[:, 2] > Z_AV + .080) & (ab_ < 82)))
+    ce = tl.centros()
+    o["vestido_corpo"] = tl.filtra(~((ce[:, 1] < CY) & (ce[:, 2] < Z_PEITO - .050) & (abs(ce[:, 0]) < np.interp(ce[:, 2], [1.09, 1.10, 1.28, 1.33], [.10, .120, .135, .105]))))
+    P1, S1, A1 = M.juntar(peito, "avental_peito"), M.juntar(saia_av[:2], "avental_saia"), saia_av[2]
+    A1.nome = "avental_avesso"
+    P1.tinta = S1.tinta = A1.tinta = no_avental
+    A1.W = pesos_saia(c, A1.V, True)
     P1.W = AE.pesos_de(t, P1.V, 10)
     S1.W = pesos_saia(c, S1.V, True)
-    o["avental_peito"], o["avental_saia"] = P1, S1
+    o["avental_peito"], o["avental_saia"], o["avental_avesso"] = P1, S1, A1
     # alça por trás do pescoço, por baixo da gola da nuca
     canto = [P_i for P_i in (ap.ponto(ap.angulo(np.array([s * .138]), np.array([Z_PEITO - .010])), np.array([Z_PEITO - .010]), .010)[0] for s in (1, -1))]
     guia = [canto[0], (.128, -.10, 1.44), (.112, -.045, 1.495), (.090, .005, 1.505), (.045, .035, 1.488), (0, .045, 1.478), (-.045, .035, 1.488), (-.090, .005, 1.505), (-.112, -.045, 1.495), (-.128, -.10, 1.44), canto[1]]
-    Q, N = AE.assentar(guia, tb, .0055, 13 if leve else 27)
+    Q, N = AE.assentar(guia, tb, .0100 if leve else .0045, 15 if leve else 27)
     Q[0], Q[-1] = canto
-    al = AE.correia(Q, N, .022, .0024, "linho", li["base"], leve)
+    al = AE.correia(Q, N, .022, .0024, "linho", li["base"], leve, sobre=tb, fundo=leve)
     al.W = AE.pesos_de(t, al.V, 8)
     # tira da cintura e laço
     tudo = AE.Anel([t.filtra(abs(t.centros()[:, 0]) < .2), fo, peito[0], saia_av[0]], ZC - .008, ZC + .012, CY, nz=5, nt=120)
-    ti = R.cinto(lambda a, z: tudo(a, np.full(np.shape(a), ZC)) + .000, ZC, .026, .0026, "linho", li["base"] * .97, 18 if leve else 36, (0, CY), ondula=.003, leve=leve)
+    ti = R.cinto(lambda a, z: tudo(a, np.full(np.shape(a), ZC)) + (.0085 if leve else 0), ZC, .026, .0026, "linho", li["base"] * .97, 18 if leve else 36, (0, CY), ondula=.003, leve=leve)
     rt = float(tudo(np.pi, ZC))
     k0 = np.array([0, CY + rt + .012, ZC - .002])
     la = [ti, AE.no_pano(k0, (0, 1, 0), (0, 0, 1), (.036, .034, .026), "linho", li, voltas=1, leve=leve, nome="laco")]
@@ -425,7 +424,7 @@ def roupa(c, leve, gola):
         n_ = np.array([[s * .3 * np.cos(np.pi * q), np.sin(np.pi * q) * .6 + .3, np.cos(np.pi * q)] for q in f])
         la.append(AE.fita_pano(L, n_, lambda q: .016 + .010 * np.sin(np.pi * q), "linho", li, esp=.002, pregas=1, fundo=.001, leve=True))
         Q = AE.queda_de_ponta(k0 + [s * .008, .006, -.012], chao, comp, dx, folga=.006, n=4 if leve else 7, solta=.006)
-        la.append(AE.fita_pano(Q, np.tile([s * .1, 1., .05], (len(Q), 1)), lambda q: .024, "linho", li, esp=.0022, pregas=1, fundo=.003, leve=True, torce=.35 * s))
+        la.append(AE.fita_pano(Q, np.tile([s * .1, 1., .05], (len(Q), 1)), lambda q: .024, "linho", li, esp=.0050 if leve else .0022, pregas=1, fundo=.003, leve=True, torce=.35 * s))
     m = M.juntar(la, "avental_tira")
     m.W = C.so_tronco(c, C.pesos_da_pele(c, m.V, 40, c.peso("Spine", "Spine1", "Spine2", "Hips") > .6), .0)
     q = m.V[:, 2] < ZC - .05
@@ -444,7 +443,7 @@ def roupa(c, leve, gola):
     # ---- sapatos ----
     to = c.junta["LeftFoot"]
     vi = [((to[0], -.135, .040), (0, .95, .3), .006, .0015, .045)]
-    b, balta = R.calcado(c, "Left", .095, .005, .005, "couro", couro, 80 if leve else 330, 30 if leve else 84, vincos=vi, boca=lambda V: np.interp(V[:, 1], [to[1] - .085, to[1] - .05, to[1], to[1] + .05], [.062, .086, .095, .100]), larg_sola=.003)
+    b, balta = R.calcado(c, "Left", .095, .005, .005, "couro", couro, 80 if leve else 330, 30 if leve else 84, vincos=vi, boca=lambda V: np.interp(V[:, 1], [to[1] - .085, to[1] - .05, to[1], to[1] + .05], [.084, .094, .097, .100]), larg_sola=.003)
     b.cor = M.mistura(b.cor, np.tile(lin(p["couro"]["quina"]), (len(b.V), 1)), .6 * liso(-.17, -.215, b.V[:, 1]) * (b.V[:, 2] > .006))
     costura = lambda P, cor: M.mistura(cor, np.tile(po, (len(P), 1)), .45 * np.exp(-((P[:, 2] - .013) / .004) ** 2))  # noqa: E731
     b.tinta = costura
@@ -466,14 +465,33 @@ def roupa(c, leve, gola):
     return o, alto
 
 
-def carimbo_lugar(c, altas, gola):
+def recuo_sob_avental(V):
+    """Quanto o vestido pode recuar: 35 mm escondido sob o avental, 8 à vista (senão a barra abre em sino)."""
+    a = np.abs(np.degrees(np.arctan2(V[:, 0], -(V[:, 1] - CY))))
+    return .008 + .027 * liso(Z_AV - .02, Z_AV + .03, V[:, 2]) * liso(104, 88, a)
+
+
+def carimbo_lugar(c, altas, gola, leve=False):
     """Furo do carimbo 18 à frente do pano, e a volta do cordão medida por cima da roupa e por baixo da dobra da gola."""
     b = M.juntar([M.Malha(m.V, m.F, sup="?") for m in altas]).bvh()
     y = CY - M.mais_longe(b, (0, CY, ZC_CAR), (0, -1, 0), .5) - .0185
     o = np.array([0, y, ZC_CAR])
-    guia = [(-.012, y + .012, ZC_CAR + .075), (-.048, -.14, 1.37), (-.074, -.085, 1.462), (-.074, -.030, 1.494), (-.045, .022, 1.494), (0, .034, 1.492)]
+    guia = [(-.012, y + .012, ZC_CAR + .075), (-.050, -.16, 1.37), (-.072, -.125, 1.455), (-.092, -.060, 1.515), (-.088, .000, 1.530), (-.050, .045, 1.518), (0, .058, 1.512)]
     guia = guia + [(-x, y_, z) for x, y_, z in guia[-2::-1]]
-    Q, _ = AE.assentar(guia, b, .0085, 19)
+    Q, _ = AE.assentar(guia, b, .0130 if leve else .0085, 19)
+    if leve:                                                 # a leve só usa sete pontos: as cordas entre eles também têm de passar por fora
+        k = np.linspace(0, len(Q) - 1, 7).round().astype(int)
+        q, solto = Q[k], np.array([1, 1, 0, 0, 0, 1, 1.])    # só no peito: atrás o cordão continua por baixo da dobra da gola
+        for _ in range(12):
+            for i in (0, 1, 4, 5):
+                for u in np.linspace(0, 1, 9):
+                    x = q[i] * (1 - u) + q[i + 1] * u
+                    ponto, n_, _d = M.perto(b, x)
+                    f = .009 - (x - ponto).dot(n_)
+                    if f > 0:
+                        q[i] = q[i] + n_ * f * (1 - u) * solto[i]
+                        q[i + 1] = q[i + 1] + n_ * f * u * solto[i + 1]
+        Q[k] = q
     mt = np.eye(4)
     mt[:3, 3] = o
     return mt, [tuple((q - o) * 1000) for q in Q]
