@@ -14,3 +14,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo. Designer começa.
+- 2026-12-23 — Designer entregou; Diretor aprovou e pediu que as duas mortes terminem no chão. Props começa.
