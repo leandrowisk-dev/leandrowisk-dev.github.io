@@ -73,13 +73,13 @@ fora os vértices da gola, que `comum/gola.py` acerta na exportação para fecha
 
 Em `walk-loop`, `run-loop`, `attack` e `death`, os `sec_saia_*` trazem chaves de **escala e de posição**. Não filtre esses canais na importação,
 senão a saia sai do lugar e as pernas aparecem.
+Todo `sec_*` tem giro, posição e escala gravados nas sete ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
+  Na importação, desligue *Remove Immutable Tracks* (vem ligado): ele apaga os canais parados dos `sec_*`, e o pano volta a herdar a escala da ação anterior.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
 - **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `constanca-gil.001|attack`; marque *Loop Time* nos três `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e a `death` perde a foice caindo e a saia no chão.
-- **Escala que sobra**: no `.glb`, `idle-loop`, `hit` e `alert` não têm canal de escala dos `sec_*`. Se o tocador não zera a pose entre ações, a escala
-  da ação anterior fica no pano. No Godot, ligue `deterministic` no `AnimationPlayer` ou chame `skeleton.reset_bone_poses()` ao trocar.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
 - **Blender**: o importador de FBX liga `sec_saia_E2` e `sec_saia_D2` ao osso-pai (*Connected*) e ignora a posição deles: desligue

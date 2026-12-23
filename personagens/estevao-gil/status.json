@@ -28,15 +28,15 @@
       "fim": "2026-12-23T13:06:49+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "concluido",
-      "nota": "Texturas finais nas duas versões",
-      "fim": "2026-12-23T08:03:08+00:00"
+      "inicio": "2026-12-23T13:29:39+00:00",
+      "estado": "em_andamento",
+      "nota": "Imagens finais"
     },
     "animador": {
       "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "correcao",
-      "nota": "Pano na queda"
+      "estado": "concluido",
+      "nota": "Queda refeita",
+      "fim": "2026-12-23T13:29:39+00:00"
     },
     "revisor": {
       "inicio": "2026-12-23T11:53:57+00:00",
@@ -45,6 +45,6 @@
       "fim": "2026-12-23T12:22:01+00:00"
     }
   },
-  "atualizado": "2026-12-23T13:06:49+00:00",
+  "atualizado": "2026-12-23T13:29:39+00:00",
   "rodada": 4
 }

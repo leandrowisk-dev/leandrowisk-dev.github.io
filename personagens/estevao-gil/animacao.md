@@ -66,13 +66,13 @@ reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o 
 fora os vértices da gola, que `comum/gola.py` acerta na exportação para fechar frestas.
 
 Na `death`, os `sec_tunica_*` trazem chaves de **escala e de posição**. Não filtre esses canais na importação, senão a túnica sai do lugar.
+Todo `sec_*` tem giro, posição e escala gravados nas sete ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
+  Na importação, desligue *Remove Immutable Tracks* (vem ligado): ele apaga os canais parados dos `sec_*`, e o pano volta a herdar a escala da ação anterior.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
 - **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `estevao-gil.001|attack`; marque *Loop Time* nos três `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e o machado deixa de correr na mão.
-- **Escala que sobra**: no `.glb`, `idle-loop`, `hit` e `alert` não têm canal de escala dos `sec_*`. Se o tocador não zera a pose entre ações, a escala
-  da ação anterior fica no pano. No Godot, ligue `deterministic` no `AnimationPlayer` ou chame `skeleton.reset_bone_poses()` ao trocar.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
 - **Emendas**: `attack`, `hit` e `alert` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para

@@ -1650,20 +1650,24 @@ def acoes_no_esqueleto(ficha, m, trab):
 
 
 def _grava_escala(arm, act, lista):
-    """`gravar_acao` só grava giro e posição: aqui entra a escala dos poucos ossos de pano que a usam."""
+    """Completa `gravar_acao`, que não grava escala nem posição parada: todo `sec_*` leva giro, posição e escala em toda ação,
+    mesmo sem mudar (primeira e última chave). Sem isso, ao trocar de ação o pano fica com a deformação da anterior."""
     from bpy_extras import anim_utils
     cb, n = anim_utils.action_ensure_channelbag_for_slot(act, act.slots[0]), len(lista)
     for o in lista[0]:
-        S = np.array([d[o].to_scale() for d in lista])
-        if np.abs(S - 1).max() < 1e-4:
-            continue
-        for i in range(3):
-            fc = cb.fcurves.new(f'pose.bones["{o}"].scale', index=i, group_name=o)
-            fc.keyframe_points.add(n)
-            fc.keyframe_points.foreach_set("co", np.c_[np.arange(1, n + 1), S[:, i]].ravel())
-            for k in fc.keyframe_points:
-                k.interpolation, k.handle_left_type, k.handle_right_type = "BEZIER", "AUTO_CLAMPED", "AUTO_CLAMPED"
-            fc.update()
+        S, L = np.array([d[o].to_scale() for d in lista]), np.array([d[o].translation for d in lista])
+        for prop, v, neutro, folga in (("scale", S, 1, 1e-4), ("location", L, 0, 1e-6)):
+            dp, parado = f'pose.bones["{o}"].{prop}', np.abs(v - neutro).max() < folga
+            if cb.fcurves.find(dp, index=0) or (parado and not o.startswith("sec_")):
+                continue
+            q = np.array([1, n]) if parado else np.arange(1, n + 1)
+            for i in range(3):
+                fc = cb.fcurves.new(dp, index=i, group_name=o)
+                fc.keyframe_points.add(len(q))
+                fc.keyframe_points.foreach_set("co", np.c_[q, np.full(len(q), float(neutro)) if parado else v[:, i]].ravel())
+                for k in fc.keyframe_points:
+                    k.interpolation, k.handle_left_type, k.handle_right_type = "BEZIER", "AUTO_CLAMPED", "AUTO_CLAMPED"
+                fc.update()
 
 
 def _limpo(arq):
@@ -1674,7 +1678,8 @@ def _limpo(arq):
 
 
 def _sem_escala(glb):
-    """O exportador escreve um canal de escala por osso, sempre 1: tira os canais (o binário fica como está)."""
+    """O exportador escreve um canal de escala por osso, sempre 1: tira os do corpo (o binário fica como está). Os dos `sec_*`
+    ficam sempre, mesmo parados, e as ações saem todas com o mesmo conjunto de canais: assim nenhuma herda o pano da outra."""
     import struct
     d = glb.read_bytes()
     n = struct.unpack("<I", d[12:16])[0]
@@ -1683,15 +1688,19 @@ def _sem_escala(glb):
         fica, novos = [], []
         for c in a["channels"]:
             sm = a["samplers"][c["sampler"]]
-            if c["target"]["path"] == "scale":
+            if c["target"]["path"] == "scale" and not g["nodes"][c["target"]["node"]]["name"].startswith("sec_"):
                 ac = g["accessors"][sm["output"]]
                 v = np.frombuffer(d, "<f4", ac["count"] * 3, 28 + n + g["bufferViews"][ac["bufferView"]].get("byteOffset", 0) + ac.get("byteOffset", 0))
-                if np.abs(v - 1).max() < 1e-4:                                   # os sec_* de um pano simulado usam escala: esses ficam
+                if np.abs(v - 1).max() < 1e-4:
                     continue
             c["sampler"] = len(novos)
             novos.append(sm)
             fica.append(c)
         a["channels"], a["samplers"] = fica, novos
+    canais = {a["name"]: {(g["nodes"][c["target"]["node"]]["name"], c["target"]["path"]) for c in a["channels"]} for a in g["animations"]}
+    todos = set().union(*canais.values()) | {(x["name"], p) for x in g["nodes"] if x.get("name", "").startswith("sec_") for p in ("rotation", "translation", "scale")}
+    falta = {a: sorted(todos - c) for a, c in canais.items() if todos - c}
+    assert not falta, f"{glb.name}: canais que faltam {falta}"
     j = json.dumps(g, separators=(",", ":"), ensure_ascii=False).encode()
     j += b" " * (-len(j) % 4)
     glb.write_bytes(struct.pack("<4sII", b"glTF", 2, 20 + len(j) + len(resto)) + struct.pack("<I4s", len(j), b"JSON") + j + resto)
