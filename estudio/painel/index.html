@@ -350,7 +350,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','spawn':'Surgir','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','spawn':'Surgir','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
 const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}};
 function animacoes(gltf, st, req){
