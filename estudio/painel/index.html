@@ -188,7 +188,7 @@ function escritorioDe(ps, atual){
     if (!com.length) return { ...e, estado: feito(e) ? e.estado : 'pendente', nota: '' };
     const nomes = com.map(x => x.p.nome.split(' ')[0]);
     return { ...e, estado: com.some(x => x.e.estado === 'em_andamento') ? 'em_andamento' : 'correcao',
-      nota: nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes.at(-1) : nomes[0] };
+      nota: nomes.length > 2 ? nomes.length + ' personagens' : nomes.join(' e ') };
   }) };
 }
 
