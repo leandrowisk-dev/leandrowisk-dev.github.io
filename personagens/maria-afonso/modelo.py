@@ -12,6 +12,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "estudio"), str(AQUI.parent / "camponeses")]
 import numpy as np  # noqa: E402
 
+import acerto as AC  # noqa: E402
 import blender_lib as bl  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
@@ -94,6 +95,7 @@ def gerar(versao, exporta=True, c=None):
     AV.fechar(c, p, PZ.POSES, versao, LIMITE[versao])
     medida = {k: p.pop(k) for k in ("_pernas", "_tronco")}
     ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
+    print("acerto do cabelo:", AC.acertar(ob, versao), "vértices", flush=True)
     p.update(medida)
     c.pecas = p
     if exporta:

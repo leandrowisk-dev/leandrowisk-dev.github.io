@@ -20,3 +20,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Modelador entregou; roupa aprovada. Diretor pediu que ela se leia como mulher: cabelo à vista, rosto mais suave, busto, cintura e quadril. Pega esquerda em s 900.
 - 2026-12-23 — Modelador corrigiu cabelo, rosto e corpo; Diretor aprovou. Vai para Materiais.
 - 2026-12-23 — Materiais entregou; Diretor aprovou. Falta fechar um vão pequeno na malha do cabelo, atrás da orelha.
+- 2026-12-23 — Vão do cabelo fechado (`acerto.py`). Vai para o Animador.

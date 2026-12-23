@@ -26,16 +26,22 @@
     },
     "modelador": {
       "inicio": "2026-12-23T13:06:49+00:00",
-      "estado": "correcao",
-      "nota": "Fechar um vão pequeno no cabelo, atrás da orelha"
+      "estado": "aprovado",
+      "nota": "Vão do cabelo fechado",
+      "fim": "2026-12-23T18:12:14+00:00"
     },
     "materiais": {
       "inicio": "2026-12-23T16:44:52+00:00",
       "estado": "aprovado",
       "nota": "Linho, burel, pele e pá aprovados",
       "fim": "2026-12-23T17:39:04+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-23T18:12:14+00:00",
+      "estado": "em_andamento",
+      "nota": "Sete ações"
     }
   },
-  "atualizado": "2026-12-23T17:39:04+00:00",
+  "atualizado": "2026-12-23T18:12:14+00:00",
   "rodada": 3
 }

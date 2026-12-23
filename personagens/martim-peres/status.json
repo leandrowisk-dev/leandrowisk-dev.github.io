@@ -23,7 +23,18 @@
       "estado": "concluido",
       "nota": "Ferramentas prontas",
       "fim": "2026-12-23T14:52:13+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-23T18:12:14+00:00",
+      "fim": "2026-12-23T18:12:14+00:00",
+      "estado": "aprovado",
+      "nota": "Corpo e roupa aprovados"
+    },
+    "materiais": {
+      "inicio": "2026-12-23T18:12:14+00:00",
+      "estado": "em_andamento",
+      "nota": "Lã, linho, palha, pele e madeira"
     }
   },
-  "atualizado": "2026-12-23T14:52:13+00:00"
+  "atualizado": "2026-12-23T18:12:14+00:00"
 }

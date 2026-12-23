@@ -73,6 +73,7 @@ Dedos no cabo, da falange do meio para a ponta: direita de -1,1 a 2,3; esquerda 
 - Vestido 32 mm mais largo na barra: é o que os joelhos pedem no golpe.
 
 ## Limites conhecidos
+- `acerto.py` (chamado no fim de `modelo.gerar`) move 22 vértices na cheia e 9 na leve: fecha os bolsos do cabelo atrás das orelhas, a fresta sob a barra do lenço e o vão do pescoço. UV, pesos, triângulos e contagem não mudam.
 - **Ajoelhado:** a prova usa giros fixos; de costas ainda aparece uma lasca de cada sapato na saia, e a barra do avental encosta no vestido. Na `death` assente com `comum/saia.py`.
 - Agachado fundo não é pose de jogo: a saia abre em sino.
 - Leve: remendo sem pontos, rolo sem as voltas, boca em linha.
