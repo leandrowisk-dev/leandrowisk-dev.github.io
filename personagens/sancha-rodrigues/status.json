@@ -20,9 +20,15 @@
     },
     "props": {
       "inicio": "2026-12-23T16:40:12+00:00",
-      "estado": "em_andamento",
-      "nota": "Armas e objetos da dupla 5"
+      "estado": "aprovado",
+      "nota": "Props aprovados pelo Diretor",
+      "fim": "2026-12-23T18:07:57+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-23T18:07:57+00:00",
+      "estado": "pendente",
+      "nota": "Espera Catarina e Guiomar"
     }
   },
-  "atualizado": "2026-12-23T16:40:12+00:00"
+  "atualizado": "2026-12-23T18:07:57+00:00"
 }

@@ -99,7 +99,7 @@ def _base(z, menos_y, onde_mm):
     return mt
 
 
-def matriz_cutelo_na_pose(palma_mm=(-265, -235, 935), direcao=(.25, -.90, .36), plano=45.0):
+def matriz_cutelo_na_pose(palma_mm=(-265, -235, 935), direcao=(.25, -.90, .36), plano=30.0):
     """Cutelo -> mundo; `plano` = graus da chapa com o chão, com o fio para baixo e para fora (-X)."""
     d = Vector(direcao).normalized()
     lado = d.cross(Vector((0, 0, 1))).normalized()
@@ -837,18 +837,30 @@ def pintor_chaves(c):
     ol = (zona == Z["olhal"]) * 1.0
     ar = (zona == Z["argola"]) * 1.0
     pal = (zona == Z["palhetao"]) * 1.0
-    # olhal e argola: polidos de dedos e de roçar
-    lus = np.clip(np.maximum(ol * (.92 + .25 * mancha), ar * (.62 + .35 * mancha)), 0, 1)
-    C = B.tinta(C, fe["chave_olhal"] * 1.10, lus)
-    R = R * (1 - lus) + .27 * lus
+    # argola e olhais: ferro de forja, com casca escura e áspera
+    forja = np.maximum(ol, ar)
+    C = B.tinta(C, fe["chave_vale"] * .80, forja * np.clip(.62 + .5 * mancha, 0, .92))
+    R = R + forja * (.12 + .05 * fino)
+    H = H + forja * .05 * B.ruido(L, 3.2, 46, 2)
+    # brilho só onde ferro roça ferro: o arco de baixo da argola, do lado de cima, e o alto do vão de cada olhal
+    ang = np.degrees(np.arctan2(L[:, 0], -(L[:, 2] + ARO_R)))
+    dentro = B.suave(ARO_R + 2.4, ARO_R - 1.0, np.hypot(L[:, 0], L[:, 2] + ARO_R))
+    gasto_ar = ar * B.suave(62, 48, np.abs(ang) + 6 * mancha) * dentro
+    a_ = np.radians([k[4] for k in CHAVES])
+    toque = np.stack([ARO_R * np.sin(a_), 0 * a_, -ARO_R - ARO_R * np.cos(a_) + ARO_FIO + [g[1] for g in GIRO]], -1)
+    perto = np.min([np.linalg.norm(L - q, axis=1) for q in toque], 0)
+    gasto_ol = ol * B.suave(6.5, 3.0, perto + 1.2 * mancha)
+    lus = np.clip(np.maximum(gasto_ar, gasto_ol) * (.80 + .3 * mancha), 0, 1)
+    C = B.tinta(C, fe["chave_olhal"] * 1.1, .92 * lus)
+    R = R * (1 - lus) + .30 * lus
     H = H * (1 - .7 * lus)
     # pontas dos palhetões roçadas na fechadura
     gasto = pal * np.clip(.40 + .5 * mancha, 0, 1) * (np.abs(nrm[:, 2]) > .3)
     C, R = B.tinta(C, fe["chave_olhal"], .7 * gasto), R - .12 * gasto
     # ferrugem só no fundo: colo, canto do palhetão, contato com a argola
-    fer = np.clip(B.suave(.15, .55, B.ruido(L, 6, 44, 3)) * (1 - lus) * .55 * (1 - ar) + .35 * ar * B.suave(.3, .6, B.ruido(L, 7, 45, 3)), 0, .7)
+    fer = np.clip(B.suave(.15, .55, B.ruido(L, 6, 44, 3)) * (1 - lus) * .55 * (1 - ar) * (1 - .55 * ol) + .30 * ar * (1 - lus) * B.suave(.3, .6, B.ruido(L, 7, 45, 3)), 0, .7)
     C = B.tinta(C, fe["ferrugem"] * (.85 + .3 * fino)[:, None], fer)
-    R, met = R + .32 * fer, met * (1 - fer)
+    R, met = np.minimum(R + .32 * fer, .88), met * (1 - fer)
     if not (zona == Z["fio_atado"]).any():                          # leve: furo na cor nas duas chaves de olhal cheio
         for k in CHAVES:
             if k[7] and k[0] <= 100:

@@ -180,12 +180,12 @@ GUIOMAR = {
         ("cutelo: chapa batida, fio claro", (90, 0, -90), 370, (0, -22, 105), (900, 300), (20, 80), 50, (50, 1.0)),
         ("a mesma chapa com a luz do outro lado", (90, 0, -90), 370, (0, -22, 105), (900, 300), (960, 80), 50, (110, 1.0)),
         ("por cima (costas) e como a câmera do jogo o vê na pose", (180, 0, -90), 370, (0, -22, 105), (900, 100), (20, 430), 50, (0, 1.0)),
-        ("", (-113, 57, -90), 370, (0, -22, 105), (900, 260), (20, 580), 50, (-60, 1.0)),
+        ("", (-94, 57, -90), 370, (0, -22, 105), (900, 260), (20, 580), 50, (-60, 1.0)),
         ("fio: riscos da pedra, dente, onda", (76, -8, -90), 90, (0, -52, 200), (440, 410), (960, 430), 20, (0, 1.0)),
         ("talas, espiga, rebites, sebo", (58, 24, 0), 150, (0, 0, 0), (440, 410), (1420, 430), 20, (-20, 1.0)),
     ]),
     "cutelo:leve": (512, [("LEVE", (90, 0, -90), 370, (0, -22, 105), (440, 150), (20, 895), 50, (50, 1.0)),
-                          ("LEVE, 52° na pose", (-113, 57, -90), 370, (0, -22, 105), (440, 150), (480, 895), 50, (-60, 1.0))]),
+                          ("LEVE, 52° na pose", (-94, 57, -90), 370, (0, -22, 105), (440, 150), (480, 895), 50, (-60, 1.0))]),
     "tampa": (2048, [
         ("tampa: face de fora", (0, 0, 0), 500, (0, 0, 0), (620, 620), (20, 1100), 100, (-60, 1.0)),
         ("por dentro: travessas e pega", (180, 0, 0), 500, (0, 0, 0), (620, 620), (650, 1100), 100, (130, 1.0)),
@@ -203,6 +203,74 @@ GUIOMAR = {
     "chaves:leve": (512, [("LEVE, 52°: cinco chaves", (0, 52, 0), 220, (0, 0, -112), (410, 300), (1470, 2300), 50, (-60, 1.0)),
                           ("LEVE", (0, 0, 0), 250, (0, 0, -110), (410, 290), (1470, 2650), 50, (-60, 1.0))]),
 }
+AFONSO = {
+    "funda": (2048, [
+        ("funda no descanso (T-pose): esticada, as duas cordas juntas", (90, 0, -90), 1040, (0, 0, 344), (1880, 130), (20, 80), 100, (-60, 1.0)),
+        ("de lado: a presa, com a dedeira, e a de largar, com o nó", (0, 0, -90), 1040, (0, 0, 344), (1880, 130), (20, 265), 100, (-60, 1.0)),
+        ("malhete: tranças lado a lado, abertas em losango", (50, -28, 0), 140, (0, 0, 665), (460, 480), (20, 450), 20, (-60, 1.0)),
+        ("costas do malhete", (40, 30, 0), 140, (0, 0, 665), (460, 480), (493, 450), 20, (-60, 1.0)),
+        ("dedeira de 34 e nó de largar", (30, 20, 0), 105, (0, 0, 20), (460, 480), (966, 450), 20, (-60, 1.0)),
+    ]),
+    "pedra": (512, [("a pedra: 52 × 46 × 38", (40, 20, 0), 70, (0, 0, 0), (460, 480), (1440, 450), 20, (-60, 1.0))]),
+    "funda_u": (2048, [
+        ("parada, em U: cinco ossos, dobras em arco", (0, 0, 0), 560, (-90, -345, 820), (610, 440), (20, 985), 100, (-60, 1.0)),
+        ("a dobra de baixo", (0, 10, 0), 130, (-95, -345, 705), (400, 440), (650, 985), 20, (-60, 1.0)),
+    ]),
+    "funda_giro": (1024, [("girando: a mão à direita, a pedra na ponta", (0, 52, 0), 820, (-585, -480, 1610), (410, 440), (1070, 985), 100, (-60, 1.0))]),
+    "funda_solta": (1024, [("aberta, 1400", (0, 0, 0), 340, (0, 0, 700), (110, 440), (1500, 985), 100, (-60, 1.0))]),
+    "funda_u:leve": (1024, [("LEVE, 52° na pose", (0, 52, 0), 560, (-90, -345, 820), (270, 440), (1630, 985), 100, (-60, 1.0))]),
+    "bolsa": (2048, [
+        ("bolsa: face de fora", (0, 6, 0), 280, (0, 0, -85), (560, 540), (20, 1480), 50, (-60, 1.0)),
+        ("quatro pedras à vista", (20, 50, 0), 280, (0, 0, -65), (560, 540), (600, 1480), 50, (-60, 1.0)),
+        ("lado: presilha para a correia de 38", (90, 6, 0), 280, (0, 0, -85), (330, 540), (1180, 1480), 50, (40, 1.0)),
+    ]),
+    "bolsa:leve": (1024, [("LEVE, 52° na pose", (90, 52, 0), 300, (0, 0, -65), (370, 540), (1530, 1480), 50, (40, 1.0))]),
+    "chocalho": (1024, [
+        ("chocalho entupido de lã", (0, 0, 0), 140, (0, -20, -45), (390, 470), (20, 2075), 20, (-60, 1.0)),
+        ("boca, dobra e rebites", (60, -25, 0), 140, (0, -20, -45), (390, 470), (430, 2075), 20, (-20, 1.0)),
+    ]),
+    "chocalho:leve": (512, [("LEVE, 52°", (0, 52, 0), 140, (0, -20, -45), (270, 470), (840, 2075), 20, (-60, 1.0))]),
+    "faca": (1024, [
+        ("faca na bainha: não sai, não tem lâmina", (0, 0, -90), 250, (0, -10, 3), (760, 170), (1140, 2075), 50, (-60, 1.0)),
+        ("tira enrolada, virola e costura", (-30, 30, 0), 130, (0, -10, 25), (370, 235), (1140, 2310), 20, (-60, 1.0)),
+    ]),
+    "faca:leve": (512, [("LEVE, 52°", (0, 52, -90), 250, (0, -10, 3), (370, 235), (1530, 2310), 50, (-60, 1.0))]),
+}
+SANCHA = {
+    "arco_armado": (2048, [
+        ("arco com a corda posta: 1250, corda a 150", (90, 0, -90), 1330, (0, 70, 0), (1880, 270), (20, 80), 100, (-60, 1.0)),
+    ]),
+    "arco_armado:cheia:500": (2048, [
+        ("puxado a 500: as lâminas giram 12,9°, a corda não muda de comprimento", (90, 0, -90), 1720, (0, 175, 0), (1880, 760), (20, 405), 100, (-60, 1.0)),
+    ]),
+    "arco": (2048, [
+        ("costas: pele do pau, dois nós, falha de casca", (0, 0, -90), 1330, (0, 60, 0), (1880, 80), (20, 1220), 100, (-60, 1.0)),
+        ("pega: tira velha em espiral", (120, 15, 0), 170, (0, 0, 0), (360, 480), (20, 1355), 20, (-60, 1.0)),
+        ("nó e casca", (-20, 10, 0), 150, (0, 20, 180), (360, 480), (400, 1355), 20, (-60, 1.0)),
+        ("entalhe: dois cortes de 4", (150, 10, 0), 80, (0, 130, 610), (360, 480), (780, 1355), 20, (60, 1.0)),
+    ]),
+    "corda": (512, [("corda: laço e meio reforçado", (150, 10, 0), 80, (0, 142, 605), (180, 480), (1160, 1355), 20, (60, 1.0)),
+                    ("", (60, 10, 0), 110, (0, 150, 0), (180, 480), (1350, 1355), 20, (20, 1.0))]),
+    "arco_armado:leve": (1024, [("LEVE, 52°", (40, 52, 0), 620, (0, 70, 0), (340, 480), (1560, 1355), 100, (-60, 1.0))]),
+    "flecha": (1024, [
+        ("flecha: 650, três penas, ponta romba", (90, 0, -90), 690, (0, 0, 322), (1880, 110), (20, 1890), 100, (-60, 1.0)),
+        ("penas de 90 × 14 e amarrilhos", (40, 20, 0), 130, (0, 0, 80), (360, 420), (20, 2055), 20, (-60, 1.0)),
+        ("ponta de 22 × 48", (40, 20, 0), 90, (0, 0, 625), (360, 420), (400, 2055), 20, (-60, 1.0)),
+        ("entalhe da corda", (70, 5, 0), 40, (0, 0, 12), (360, 420), (780, 2055), 20, (20, 1.0)),
+    ]),
+    "flecha:leve": (512, [("LEVE, 52° (atlas de 128 no projétil)", (90, 52, -90), 690, (0, 0, 322), (740, 150), (1160, 2055), 100, (-60, 1.0))]),
+    "pena": (512, [
+        ("pena de garça, 150 × 22", (0, 0, 90), 190, (0, 0, -72), (480, 170), (1160, 2280), 20, (-60, 1.0)),
+        ("cordão", (40, 10, 0), 70, (0, 0, -5), (120, 170), (1650, 2280), 20, (-60, 1.0)),
+    ]),
+    "pena:leve": (256, [("LEVE", (0, 0, 0), 80, (0, 0, -72), (90, 170), (1800, 2280), 20, (-60, 1.0))]),
+    "aljava": (2048, [
+        ("aljava: couro mole riscado de silva, seis flechas", (0, 0, -90), 690, (0, 0, -130), (1880, 330), (20, 2530), 100, (-60, 1.0)),
+        ("52°: flechas em leque pequeno", (0, 52, 0), 330, (0, 0, 20), (560, 500), (20, 2915), 50, (-60, 1.0)),
+        ("atrás: duas presilhas ao cinto", (160, 30, 0), 330, (0, 0, 30), (560, 500), (600, 2915), 50, (-60, 1.0)),
+    ]),
+    "aljava:leve": (1024, [("LEVE, 52° na pose: quatro flechas, penas em cruz", (-88, 28, 0), 480, (0, 0, 40), (720, 500), (1180, 2915), 50, (-60, 1.0))]),
+}
 FOLHAS = {"estevao-gil": (ESTEVAO, (1920, 1440), "Estêvão Gil: machado de lenha, cunha do pai, fivela"),
           "constanca-gil": (CONSTANCA, (1920, 1710), "Constança Gil: foice de mão, dedais de cana, chapéu de palha"),
           "maria-afonso": (MARIA, (1920, 2360), "Maria Afonso: pá de forno e carimbo de pão"),
@@ -210,7 +278,9 @@ FOLHAS = {"estevao-gil": (ESTEVAO, (1920, 1440), "Estêvão Gil: machado de lenh
           "martim-peres": (MARTIM, (1920, 2790), "Martim Peres: forcado de um galho só e chapéu de palha"),
           "pero-anes": (PERO, (1920, 2180), "Pero Anes: mangual de três peças e raminho de alecrim"),
           "catarina-esteves": (CATARINA, (1920, 2070), "Catarina Esteves: batedor de roupa e cordel de sete nós"),
-          "guiomar-nunes": (GUIOMAR, (1920, 3010), "Guiomar Nunes: cutelo de cozinha, tampa de barril e argola com chaves")}
+          "guiomar-nunes": (GUIOMAR, (1920, 3010), "Guiomar Nunes: cutelo de cozinha, tampa de barril e argola com chaves"),
+          "afonso-pires": (AFONSO, (1920, 2610), "Afonso Pires: funda de lã, pedra, bolsa, chocalho entupido e faca na bainha"),
+          "sancha-rodrigues": (SANCHA, (1920, 3480), "Sancha Rodrigues: arco curto, flecha de ponta romba, aljava e pena de garça")}
 
 
 def rodar(props, pasta, args):

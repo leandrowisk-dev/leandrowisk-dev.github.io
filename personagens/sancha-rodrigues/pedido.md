@@ -14,7 +14,9 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - Tira de couro no antebraço esquerdo contra a corda: aprovada, estreita e gasta. O cotovelo também abre um pouco.
 - A trança fica atrás.
 - Tiro sai 0,73 s depois do comando: aprovado. Flecha da mão some por escala no osso; as chaves têm de sobreviver à exportação.
+- Pontas do arco recalculadas com o recuo da corda; as lâminas dobram até à ponta, para a madeira não fazer cotovelo.
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou.
+- 2026-12-23 — Props entregou arco, flecha, aljava e pena; Diretor aprovou.

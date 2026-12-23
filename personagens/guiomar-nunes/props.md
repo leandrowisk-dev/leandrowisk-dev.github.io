@@ -17,7 +17,7 @@ import props as PR
 p["cutelo"] = MO.de_prop(PR.cutelo(versao), c, "sec_arma", b["sec_arma"].matrix_local, PR.pintor_cutelo)
 p["tampa"]  = MO.de_prop(PR.tampa(versao), c, "sec_tampa", b["sec_tampa"].matrix_local, PR.pintor_tampa)
 p["chaves"] = MO.de_prop(PR.chaves(versao), c, "sec_chaves", np.array(PR.matriz_chaves()), PR.pintor_chaves)
-PR.matriz_cutelo_na_pose(plano=45); PR.matriz_tampa_na_pose()        # prop -> mundo na pose parada
+PR.matriz_cutelo_na_pose(); PR.matriz_tampa_na_pose()        # prop -> mundo na pose parada
 PR.chaves("cheia", quais=[4])                                        # só a chave de 150, com a argola
 ```
 
@@ -58,11 +58,13 @@ PR.chaves("cheia", quais=[4])                                        # só a cha
 - **Duas travessas**, como no design (o pedido dizia "travessa").
 - **A pega assenta por cima das travessas**, não só entre elas: com 48 de travessa e 38 livres, o eixo cai 4 acima do topo. Fica num
   entalhe, com uma cavilha em cada ponta.
-- **O fio da pose parada reflete o horizonte de trás, à direita dela** (azimute -132°, elevação -11° com o plano a 45°). Sem luz ali, a
-  lâmina lê escura. Testei na leve, com céu claro no horizonte: a **30°** o fio lê claro mesmo a 18 mm por pixel; a 45°, quase não. O design
-  prevê "inclinar mais o plano". Recomendo `matriz_cutelo_na_pose(plano=30)`; a decisão é do Diretor e do Animador.
+- **Plano do cutelo a 30°**, aprovado: é o padrão de `matriz_cutelo_na_pose()`. A 45° a chapa refletia o chão de trás e lia escura; a 30° pega
+  o horizonte claro.
+- **Argola e olhais em ferro de forja**, escuro e áspero (0,60 a 0,65). Só brilha (0,30) o arco de baixo da argola, do lado de cima, e o
+  alto do vão de cada olhal, onde ferro roça ferro. É pedido do Diretor e vale sobre o "olhal lustroso" do design.
 - **Leitura a 52°** (leve, ~18 mm por pixel): a tampa lê como madeira, com o tom das tábuas; as frestas, a rolha e os riscos separam-se a
-  ~11 mm por pixel. Chaves: três a cinco pontos claros. Cutelo: quadrado escuro com um lado claro.
+  ~11 mm por pixel. Cutelo: a chapa lê clara, cinza-azulada, a 30°. Chaves: hastes escuras com um risco claro no arco
+  da argola; não brilham como pontos claros.
 - **Chaves encostadas:** há pares de até 8 triângulos que se tocam na cheia (12 na leve), entre olhais vizinhos e argola.
 - **Arestas abertas** (cutelo 44, tampa 230, chaves ~110): dentro das frestas, das travessas, do cabo e dos olhais.
 - **Não conferido:** dedos na pega e no cabo, folga da tampa ao vestido, chaves sobre a saia (faltam o corpo e a roupa dela).

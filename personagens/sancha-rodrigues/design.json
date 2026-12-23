@@ -165,7 +165,7 @@
     "folga_minima_entre_camadas": 2,
     "tranca": {"comprimento": 550, "largura": [48, 26], "cruzes": 11, "inicio": [0, 95, 1550]},
     "pena": {"tamanho": [150, 22], "onde": "na ponta da trança, pendurada"},
-    "arco": {"comprimento_com_corda": 1250, "pega": [100, 28, 30], "lamina_na_pega": [30, 20], "lamina_na_ponta": [14, 11], "corda_a_pega": 150, "corda_diametro": 5, "puxada_cheia": 500, "pivo_das_laminas": 90, "peso_de_0_a_100_entre": [90, 350]},
+    "arco": {"comprimento_com_corda": 1250, "pega": [100, 28, 30], "lamina_na_pega": [30, 20], "lamina_na_ponta": [14, 11], "corda_a_pega": 150, "corda_diametro": 5, "puxada_cheia": 500, "pivo_das_laminas": 90, "peso_de_0_a_100_entre": [90, 625]},
     "dobra_do_arco": [{"corda_a_pega": 150, "giro_graus": 0}, {"corda_a_pega": 325, "giro_graus": 4.8}, {"corda_a_pega": 400, "giro_graus": 8.1}, {"corda_a_pega": 500, "giro_graus": 12.9}],
     "flecha": {"comprimento": 650, "haste": 9, "penas": [90, 14], "ponta_romba": [22, 48]},
     "aljava": {"tamanho": [460, 95, 60], "boca": [-225, -70, 1010], "fundo": [-248, 137, 600], "flechas": 6, "flechas_na_leve": 4, "saem_da_boca": 190}
@@ -310,8 +310,8 @@
   "pose_alvos_mm": {
     "palma_esquerda": [250, -290, 1060],
     "direcao_do_arco_para_cima": [0.42, 0.25, 0.87],
-    "ponta_de_cima_do_arco": [510, -135, 1599],
-    "ponta_de_baixo_do_arco": [-10, -445, 521],
+    "ponta_de_cima_do_arco": [598, -32, 1535],
+    "ponta_de_baixo_do_arco": [72, -345, 445],
     "meio_da_corda": [333, -191, 991],
     "palma_direita": [-265, -90, 1030],
     "pe_direito_a_frente": 150,

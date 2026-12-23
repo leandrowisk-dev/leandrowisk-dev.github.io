@@ -160,7 +160,7 @@ para a esquerda e um pouco deitada: o ouvido vai primeiro. Antebraço esquerdo �
 |---|---|---|
 | Ombros | (±165, 0, 1396) | estimado |
 | Palma esquerda (pega) | (250, -290, 1060) | a ~452 do ombro: 76% do alcance de 597 |
-| Direção do arco, para cima | (0,42; 0,25; 0,87) | ponta de cima (510, -135, 1599), de baixo (-10, -445, 521) |
+| Direção do arco, para cima | (0,42; 0,25; 0,87) | ponta de cima (598, -32, 1535), de baixo (72, -345, 445), já com os 150 de recuo da corda |
 | Meio da corda | (333, -191, 991) | virada 45° para fora e para baixo: ~100 do antebraço |
 | Palma direita | (-265, -90, 1030) | a ~390 do ombro: 65% |
 

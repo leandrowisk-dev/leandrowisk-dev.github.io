@@ -14,7 +14,9 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - Joelhos a 26° parado: aprovado, é a âncora dele.
 - A capa pende de `Spine2`; o Animador adapta `comum/saia.py` para isso.
 - Tiro sai 0,67 s depois do comando: aprovado. Pedra da mão some por escala no osso; as chaves têm de sobreviver à exportação.
+- Correia da bolsa: é do Modelador, porque segue a capa (até 344 triângulos na cheia, 70 na leve).
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou.
+- 2026-12-23 — Props entregou funda, pedra, bolsa, chocalho e faca; Diretor aprovou.
