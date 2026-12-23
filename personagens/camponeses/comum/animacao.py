@@ -1,0 +1,1844 @@
+"""Animação dos camponeses: o que serve aos dez. O que é de cada um (parado, ações, panos) fica em
+personagens/<slug>/animacao.py, que só monta uma `Ficha` e chama `principal(ficha, argv)`.
+
+Como uma ação é feita:
+1. canais: poses-chave do quadril, tronco, pés, arma e mãos soltas (`Canais`), costuradas ao idle-loop nas pontas;
+2. corpo: cinemática direta do tronco, pé que não escorrega (rola no calcanhar ou na junta dos dedos), IK de perna;
+3. braços: a mão vai ao cabo (ou a uma mão solta no espaço) e um otimizador acha, para a ação inteira, o giro da
+   mão, a obliquidade da pega e o giro do cotovelo mais lisos que respeitam punho, colete e vestido;
+4. panos: cada painel `sec_*` é um pêndulo com peso e atraso; a perna que encosta é um piso para o ângulo;
+5. `Regua` mede tudo em mm, em todos os quadros, nas duas versões.
+
+Convenção: metros; frente -Y, esquerda da pessoa +X. As rotações dos canais são graus em eixos do mundo do osso-pai:
+X + inclina para a frente, Y + inclina para a esquerda dela, Z + gira para a esquerda dela. `M[osso]` (T, 4, 4) leva o
+descanso à pose."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import pathlib
+import subprocess
+import sys
+from types import SimpleNamespace
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from scipy.optimize import minimize
+from scipy.spatial import cKDTree
+
+COMUM = pathlib.Path(__file__).resolve().parent
+RAIZ = COMUM.parents[2]
+sys.path[:0] = [p for p in (str(COMUM.parent), str(RAIZ / "estudio")) if p not in sys.path]
+import importlib.util  # noqa: E402  (a de estudio/ tem o mesmo nome da do personagem: carrega pelo caminho)
+
+_sp = importlib.util.spec_from_file_location("estudio_animacao", RAIZ / "estudio/animacao.py")
+AB = importlib.util.module_from_spec(_sp)
+_sp.loader.exec_module(AB)
+
+P, FPS = "mixamorig:", 30
+LADOS = {"Left": 1, "Right": -1}
+LOOPS = ("idle-loop", "walk-loop", "run-loop")
+ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert")
+VERSOES = ("cheia", "leve")
+rad, deg = np.radians, np.degrees
+
+
+# ==========================================================================
+# 1. Álgebra em lote (primeiro eixo = quadro)
+# ==========================================================================
+def nrm(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def ponto(a, b):
+    return (a * b).sum(-1, keepdims=True)
+
+
+def tr(R):
+    return np.swapaxes(R, -1, -2)
+
+
+def vez(R, v):
+    """R (..., 3, 3) por v (..., 3)."""
+    return (R @ np.asarray(v, float)[..., None])[..., 0]
+
+
+def base(x, y):
+    """Colunas ortonormais: x, y (o mais perto do pedido), z."""
+    x = nrm(np.asarray(x, float))
+    y = np.asarray(y, float)
+    y = nrm(y - x * ponto(y, x))
+    x, y = np.broadcast_arrays(x, y)
+    return np.stack([x, y, np.cross(x, y)], -1)
+
+
+def eixo_ang(e, g):
+    """Rotação de g graus em volta do eixo e; vale para lotes."""
+    g = rad(np.asarray(g, float))
+    e = np.broadcast_to(nrm(np.asarray(e, float)), g.shape + (3,))
+    K = np.zeros(g.shape + (3, 3))
+    K[..., 0, 1], K[..., 0, 2], K[..., 1, 2] = -e[..., 2], e[..., 1], -e[..., 0]
+    K[..., 1, 0], K[..., 2, 0], K[..., 2, 1] = e[..., 2], -e[..., 1], e[..., 0]
+    s, c = np.sin(g)[..., None, None], np.cos(g)[..., None, None]
+    return np.eye(3) + s * K + (1 - c) * (K @ K)
+
+
+def rot(r):
+    """(T, 3) graus -> X, depois Y, depois Z, nos eixos do mundo do osso-pai."""
+    r = np.asarray(r, float)
+    return eixo_ang((0, 0, 1), r[..., 2]) @ eixo_ang((0, 1, 0), r[..., 1]) @ eixo_ang((1, 0, 0), r[..., 0])
+
+
+def quat(R):
+    """(T, 3, 3) -> (T, 4) wxyz, com sinal contínuo."""
+    q = np.array([Matrix(m.tolist()).to_quaternion() for m in np.asarray(R).reshape(-1, 3, 3)])
+    for i in range(1, len(q)):
+        if q[i] @ q[i - 1] < 0:
+            q[i] = -q[i]
+    return q
+
+
+def de_quat(q):
+    w, x, y, z = np.moveaxis(nrm(np.asarray(q, float)), -1, 0)
+    return np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x),
+                     2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1).reshape(w.shape + (3, 3))
+
+
+def slerp(A, B, w):
+    """Mistura de rotações em lote: w 0 -> A, 1 -> B."""
+    qa, qb = quat(A), quat(B)
+    s = np.sign((qa * qb).sum(-1, keepdims=True))
+    s[s == 0] = 1
+    qb = qb * s
+    c = np.clip((qa * qb).sum(-1, keepdims=True), -1, 1)
+    t = np.arccos(c)
+    w = np.broadcast_to(np.asarray(w, float).reshape(-1, 1), (len(qa), 1))
+    f = np.where(t < 1e-5, 1.0, np.sin(t))
+    return de_quat(np.where(t < 1e-5, 1 - w, np.sin((1 - w) * t) / f) * qa + np.where(t < 1e-5, w, np.sin(w * t) / f) * qb)
+
+
+def afim(R, t):
+    R, t = np.asarray(R, float), np.asarray(t, float)
+    f = np.broadcast_shapes(R.shape[:-2], t.shape[:-1])
+    M = np.zeros(f + (4, 4))
+    M[..., :3, :3], M[..., :3, 3], M[..., 3, 3] = R, t, 1
+    return M
+
+
+def em_volta(R, p):
+    """Rotação R em volta do ponto p."""
+    return afim(R, p - vez(R, p))
+
+
+def apl(M, p):
+    """Pontos p (N, 3) por M (T, 4, 4) -> (T, N, 3)."""
+    return np.einsum("tij,nj->tni", M[:, :3, :3], np.atleast_2d(p)) + M[:, None, :3, 3]
+
+
+def suave(a, b, x):
+    """0 em a, 1 em b (a pode ser maior), com velocidade e aceleração zero nas pontas."""
+    x = np.asarray(x, float)
+    if a == b:
+        return (x >= b).astype(float)
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def gauss(x, s, ciclo=False):
+    """Alisa no tempo. Fora de ciclo, as pontas ficam onde estão. `ciclo`: o último quadro repete o primeiro."""
+    x = np.asarray(x, float)
+    um = x.ndim == 1
+    x = x[:, None] if um else x
+    n = min(int(3 * s) + 1, len(x) - 2)
+    if s <= 0 or n < 1:
+        return x[:, 0] if um else x
+    k = np.exp(-.5 * (np.arange(-n, n + 1) / s) ** 2)
+    k /= k.sum()
+    if ciclo:
+        y = x[:-1]
+        pad = np.concatenate([y[-n:], y, y[:n]])
+    else:
+        pad = np.concatenate([2 * x[:1] - x[n:0:-1], x, 2 * x[-1:] - x[-2:-n - 2:-1]])
+    f = pad.reshape(len(pad), -1)
+    r = np.stack([np.convolve(f[:, j], k, "valid") for j in range(f.shape[1])], 1).reshape((-1,) + x.shape[1:])
+    if ciclo:
+        r = np.concatenate([r, r[:1]])
+    return r[:, 0] if um else r
+
+
+def onda(T, *cs):
+    """Soma de senos que fecham em T-1 quadros: (voltas, amplitude, fase em voltas)."""
+    f = np.arange(T) / (T - 1)
+    return sum(a * np.sin(2 * np.pi * (n * f + p)) for n, a, p in cs)
+
+
+# ==========================================================================
+# 2. Modelo: esqueleto, malha e peças de uma versão
+# ==========================================================================
+class Modelo:
+    def __init__(self, trab, versao="cheia"):
+        trab = pathlib.Path(trab)
+        bpy.ops.wm.open_mainfile(filepath=str(trab / f"{versao}.blend"))
+        self.versao = versao
+        self.arm = arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+        self.ob = ob = next(o for o in bpy.data.objects if o.type == "MESH")
+        bs = sorted(arm.data.bones, key=lambda b: len(b.parent_recursive))
+        self.ossos = [b.name for b in bs]                                    # pais antes dos filhos
+        self.pai = {b.name: b.parent.name if b.parent else None for b in bs}
+        self.rest = {b.name: np.array(b.matrix_local) for b in bs}
+        self.cab = {n: m[:3, 3].copy() for n, m in self.rest.items()}
+        self.cauda = {b.name: np.array(b.tail_local) for b in bs}
+        me = ob.data
+        V = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", V)
+        self.V = V.reshape(-1, 3).astype(float)
+        me.calc_loop_triangles()
+        self.F = np.array([t.vertices for t in me.loop_triangles], np.int32)
+        poli = np.array([t.polygon_index for t in me.loop_triangles])
+        g_ = [self.ossos.index(g.name) for g in ob.vertex_groups]
+        self.W = np.zeros((len(self.V), len(self.ossos)))
+        for v in me.vertices:
+            for g in v.groups:
+                self.W[v.index, g_[g.group]] = g.weight
+        self.W /= self.W.sum(1, keepdims=True)
+        z = np.load(trab / f"{versao}_info.npz")
+        self.peca = {str(n): np.nonzero((poli >= a) & (poli < b))[0] for n, (a, b) in zip(z["pecas"], z["fx"])}
+
+    def verts(self, *pecas):
+        return np.unique(self.F[np.concatenate([self.peca[p] for p in pecas if p in self.peca])])
+
+    def tris(self, *pecas):
+        return self.F[np.concatenate([self.peca[p] for p in pecas if p in self.peca])]
+
+    def pele(self, M, t, idx=None):
+        """Vértices (todos ou `idx`) no quadro t."""
+        V, W = (self.V, self.W) if idx is None else (self.V[idx], self.W[idx])
+        out = np.zeros_like(V)
+        for i in np.nonzero(W.any(0))[0]:
+            k = W[:, i] > 0
+            m = M[self.ossos[i]][t]
+            out[k] += W[k, i, None] * (V[k] @ m[:3, :3].T + m[:3, 3])
+        return out
+
+    def pele_lote(self, M, idx=None, V=None, W=None):
+        """(T, n, 3): os vértices `idx`, ou pontos avulsos V com pesos W, em todos os quadros."""
+        if V is None:
+            V, W = self.V[idx], self.W[idx]
+        out = 0.0
+        for i in np.nonzero(W.any(0))[0]:
+            m = M[self.ossos[i]]
+            out = out + W[None, :, i, None] * (np.einsum("tij,nj->tni", m[:, :3, :3], V) + m[:, None, :3, 3])
+        return out
+
+    def densa(self, tris, n=3):
+        """Pontos sobre os triângulos: (V, W, normal do triângulo no descanso)."""
+        w = np.array([(a, b, n - a - b) for a in range(n + 1) for b in range(n + 1 - a)]) / n
+        V = np.einsum("kq,fqi->fki", w, self.V[tris]).reshape(-1, 3)
+        W = np.einsum("kq,fqi->fki", w, self.W[tris]).reshape(-1, len(self.ossos))
+        a, b, c = np.moveaxis(self.V[tris], 1, 0)
+        return V, W, np.repeat(nrm(np.cross(b - a, c - a)), len(w), 0)
+
+    def basis(self, M):
+        """M (descanso -> pose) -> matriz local de cada osso (a que vira chave)."""
+        out = {}
+        for n in self.ossos:
+            W = M[n] @ self.rest[n]
+            p = self.pai[n]
+            out[n] = np.linalg.inv(self.rest[n]) @ W if p is None else np.linalg.inv(M[p] @ self.rest[n]) @ W
+        return out
+
+
+# ==========================================================================
+# 3. Canais: poses-chave -> valor por quadro
+# ==========================================================================
+class Canais(dict):
+    """Um vetor (T, k) por canal. `chaves` interpola por Hermite: segura nos extremos e nas poses repetidas."""
+
+    def __init__(self, T, padrao):
+        super().__init__({k: np.tile(np.atleast_1d(np.asarray(v, float)), (T, 1)) for k, v in padrao.items()})
+        self.T, self.ciclos = T, set()                                                                      # ciclos: lados com `passada`
+        self.padrao = {k: np.atleast_1d(np.asarray(v, float)) for k, v in padrao.items()}
+
+    def chaves(self, canal, *ks, alisa=0.0, mais=False):
+        """ks: (quadro 1..T, valor); None = valor do parado. `mais`: os valores se somam ao parado."""
+        ref = self.padrao[canal]
+        c = AB.Curva([(q, [float(x) for x in (ref if v is None else ref + v if mais else np.atleast_1d(v))]) for q, v in ks])
+        self[canal] = gauss(np.array([c(q) for q in range(1, self.T + 1)]).reshape(self.T, -1), alisa)
+        return self
+
+    def curva(self, *ks):
+        """Curva avulsa (T,) de valores escalares."""
+        c = AB.Curva([(q, [float(v)]) for q, v in ks])
+        return np.array([c(q)[0] for q in range(1, self.T + 1)])
+
+    def soma(self, canal, x):
+        x = np.asarray(x, float)
+        self[canal] = self[canal] + (x if x.ndim == 2 else x[:, None])
+        return self
+
+
+def quadro_arma(eixo, fio):
+    """Rotação da arma (colunas X, Y, Z do prop): +Z ao longo do cabo, fio em -Y."""
+    z = nrm(np.asarray(eixo, float))
+    y = -np.asarray(fio, float)
+    y = nrm(y - z * ponto(y, z))
+    return np.stack([np.cross(y, z), y, z], -1)
+
+
+def costura(C, idle, entra, sai):
+    """Funde os primeiros `entra` e os últimos `sai` quadros com o idle-loop, canal por canal: a ação começa e termina
+    na pose dele e na velocidade dele."""
+    T, n = C.T, idle.T - 1
+    q = np.arange(T)
+    w1 = 1 - suave(0, entra, q)[:, None] if entra else np.zeros((T, 1))
+    w2 = suave(T - 1 - sai, T - 1, q)[:, None] if sai else np.zeros((T, 1))
+    for k in idle:
+        if k in C:
+            C[k] = C[k] + w1 * (idle[k][q % n] - idle.padrao[k])
+            C[k] = C[k] * (1 - w2) + w2 * idle[k][(q - (T - 1)) % n]
+    return C
+
+
+# ==========================================================================
+# 4. Corpo: tronco, pés, pernas e braços
+# ==========================================================================
+def zero(mais=None):
+    """Canais neutros (T-pose com os pés no lugar). O personagem troca os valores do parado."""
+    d = dict(mao_pesoL=0, mao_pesoR=0, mao_deL=[0] * 15, mao_deR=[0] * 15,                                        # postura de dedos solta e o peso dela
+             quadril=(0, 0, 0), quadril_r=(0, 0, 0), sp0=(0, 0, 0), sp1=(0, 0, 0), sp2=(0, 0, 0), ombL=(0, 0, 0), ombR=(0, 0, 0), pesc=(0, 0, 0), cabeca=(0, 0, 0),
+             peL=(0, 0), peR=(0, 0), incL=0, incR=0, altL=0, altR=0, girL=0, girR=0, joeL=0, joeR=0,          # pé: apoio x, y; inclinação (+ ponta sobe); altura; giro para fora; joelho para fora
+             soltaL=0, soltaR=0, polegarL=0, polegarR=0, livreL=0, livreR=0, viraL=0, viraR=0, segue=1, anda=0,                        # solta: dedos abrem (graus); livre: 1 = mão fora do cabo; vira: 1 = pega invertida, polegar para o pé do cabo; segue: arma e mãos acompanham o peito
+             estL=(0, 0, 0), estR=(0, 0, 0),                                                                    # ombro que se estica atrás da mão (vetor de rotação, graus; `Cena.alcancar`)
+             maoL=(0, 0, 0), maoR=(0, 0, 0), dedL=(0, -1, 0), dedR=(0, -1, 0), palL=(0, 0, -1), palR=(0, 0, -1),   # mão livre: palma no mundo, para onde vão os dedos, para onde olha a palma
+             arma_p=(0, 0, 0), arma_q=(1, 0, 0, 0), pegaL=0, pegaR=0,                                          # arma: origem e quaternion no mundo; pegas (mm do pé do cabo)
+             pernaL=0, pernaR=0, torL=(0, 0, 0), torR=(0, 0, 0), rpeL=(0, 0, 0), rpeR=(0, 0, 0), jdL=(0, -1, 0), jdR=(0, -1, 0))   # perna livre (morte): tornozelo, giro do pé e direção do joelho no mundo
+    return d | (mais or {})
+
+
+class Corpo:
+    def __init__(self, m: Modelo, palma, pega):
+        """palma: {lado: centro do cabo na palma, no descanso (m)}; pega(s_mm (T,)) -> (T, 3) ponto do eixo do cabo no
+        referencial da arma."""
+        self.m, self.palma, self.pega = m, {k: np.asarray(v, float) for k, v in palma.items()}, pega
+        c, V, W = m.cab, m.V, m.W
+        self.sola = {}
+        for l in LADOS:
+            f, t = m.ossos.index(P + l + "Foot"), m.ossos.index(P + l + "ToeBase")
+            k = (V[:, 2] < .022) & (W[:, f] + W[:, t] > .6)
+            w = W[k][:, [f, t]]
+            self.sola[l] = (V[k], w / w.sum(1, keepdims=True))
+        self.calc = {l: np.array([c[P + l + "Foot"][0], self.sola[l][0][:, 1].max() - .010, 0]) for l in LADOS}
+        self.peito0 = None
+        self.nuv = {}
+
+    # ---- tronco ---------------------------------------------------------------
+    def tronco(self, C):
+        c, T, M = self.m.cab, C.T, {}
+        H = c[P + "Hips"]
+        R = rot(C["quadril_r"])
+        M[P + "Hips"] = afim(R, H + C["quadril"] - vez(R, H))
+
+        def filho(n, pai, r):
+            M[P + n] = M[P + pai] @ em_volta(rot(r), c[P + n])
+        filho("Spine", "Hips", C["sp0"]), filho("Spine1", "Spine", C["sp1"]), filho("Spine2", "Spine1", C["sp2"])
+        filho("LeftShoulder", "Spine2", C["ombL"]), filho("RightShoulder", "Spine2", C["ombR"])
+        for l in LADOS:                                                                                    # estica por cima da pose-chave
+            v = C["est" + l[0]]
+            a = np.linalg.norm(v, axis=1)
+            if a.max() > 1e-6:
+                S = P + l + "Shoulder"
+                M[S] = M[P + "Spine2"] @ em_volta(eixo_ang(np.where(a[:, None] > 1e-6, v, [1., 0, 0]), a) @ rot(C["omb" + l[0]]), c[S])
+        filho("Neck", "Spine2", C["pesc"]), filho("Head", "Neck", C["cabeca"])
+        assert T == len(M[P + "Hips"])
+        return M
+
+    # ---- pernas ---------------------------------------------------------------
+    def pe(self, l, C):
+        k, s, c = l[0], LADOS[l], self.m.cab
+        x, inc, alt, gir = C["pe" + k], C["inc" + k][:, 0], C["alt" + k][:, 0], C["gir" + k][:, 0]
+        t, b = c[P + l + "Foot"], c[P + l + "ToeBase"]
+        ref = np.array([t[0], t[1], 0])
+        up, dn = np.clip(inc, 0, None), np.clip(-inc, 0, None)
+        A = em_volta(eixo_ang((-1, 0, 0), up), self.calc[l]) @ em_volta(eixo_ang((1, 0, 0), dn), b)        # rola no calcanhar ou na junta dos dedos
+        Mf = em_volta(eixo_ang((0, 0, 1), s * gir), ref) @ A
+        Mt = Mf @ em_volta(eixo_ang((-1, 0, 0), np.clip(dn, 0, 38)), b)                                    # os dedos ficam chatos no chão
+        V, w = self.sola[l]
+        zs = apl(Mf, V)[..., 2] * w[:, 0] + apl(Mt, V)[..., 2] * w[:, 1]
+        d = np.c_[x - ref[:2], alt - zs.min(1)]
+        X = apl(Mf, V) * w[None, :, :1] + apl(Mt, V) * w[None, :, 1:]
+        d[:, :2] += self.sem_patinar(X + d[:, None], alt < 1e-4, C["anda"][:, 0] / FPS, l in C.ciclos)
+        Mf[:, :3, 3] += d
+        Mt[:, :3, 3] += d
+        return Mf, Mt
+
+    @staticmethod
+    def sem_patinar(X, chao, passo, ciclo):
+        """Correção no plano (T, 2) para o pé rolar sem deslizar: o ponto que toca fica parado contra o piso, que recua `passo`."""
+        T = len(X)
+        c = np.zeros((T, 2))
+        n = T - 1 if ciclo else T
+        ini = next((t for t in range(n) if not chao[t]), 0) if ciclo else 0                                 # no ciclo, começa a contar com o pé no ar
+        ordem = [(ini + t) % n for t in range(n)] if ciclo else list(range(T))
+        blocos, b = [], []
+        for t in ordem:
+            if chao[t]:
+                b.append(t)
+            elif b:
+                blocos.append(b)
+                b = []
+        if b:
+            blocos.append(b)
+        pontas = []
+        for b in blocos:
+            e = np.zeros((len(b), 2))
+            for j in range(1, len(b)):
+                P0, P1 = X[b[j - 1]], X[b[j]]
+                h = P0[:, 2] + P1[:, 2]
+                k = np.exp(-(h - h.min()) / .0004)
+                e[j] = e[j - 1] - ((P1 - P0)[:, :2] * k[:, None]).sum(0) / k.sum() + (0, passo[b[j]])
+            e -= 0 if (not ciclo and b[0] == 0) else e[-1] if (not ciclo and b[-1] == T - 1) else (e[0] + e[-1]) / 2
+            c[b] = e
+            pontas.append((b, e))
+        for j, (b, e) in enumerate(pontas):                                                                 # no ar, passa de uma correção à outra
+            if j + 1 == len(pontas) and not ciclo:
+                continue
+            b2, e2 = pontas[(j + 1) % len(pontas)]
+            m = (b2[0] - b[-1]) % n if ciclo else b2[0] - b[-1]
+            for i in range(1, m):
+                f = i / m
+                f = f * f * (3 - 2 * f)
+                c[(b[-1] + i) % n if ciclo else b[-1] + i] = e[-1] * (1 - f) + e2[0] * f
+        if ciclo:
+            c[-1] = c[0]
+        return c
+
+    def perna(self, l, M, C, rel):
+        k, s, c = l[0], LADOS[l], self.m.cab
+        a, b, f, tb = (P + l + n for n in ("UpLeg", "Leg", "Foot", "ToeBase"))
+        Mf, Mt = self.pe(l, C)
+        fr = np.array([0, -1, 0.])
+        pp = nrm(.45 * vez(M[P + "Hips"][:, :3, :3], fr) + .55 * vez(Mf[:, :3, :3], fr))
+        pp = vez(eixo_ang((0, 0, 1), s * C["joe" + k][:, 0]), pp)
+        w = np.clip(C["perna" + k], 0, 1)
+        if w.any():                                                                                        # perna livre: tornozelo e pé dados no mundo
+            R = slerp(Mf[:, :3, :3], rot(C["rpe" + k]), w[:, 0])
+            A = apl(Mf, c[f])[:, 0] * (1 - w) + C["tor" + k] * w
+            rt = slerp(tr(Mf[:, :3, :3]) @ Mt[:, :3, :3], np.broadcast_to(np.eye(3), R.shape), w[:, 0])
+            Mf = afim(R, A - vez(R, c[f]))
+            Mt = Mf @ em_volta(rt, c[tb])
+            pp = nrm(pp * (1 - w) + nrm(C["jd" + k]) * w)
+        M[f], M[tb] = Mf, Mt
+        H, A = apl(M[P + "Hips"], c[a])[:, 0], apl(Mf, c[f])[:, 0]
+        r1, r2 = c[b] - c[a], c[f] - c[b]
+        L1, L2 = np.linalg.norm(r1), np.linalg.norm(r2)
+        d = A - H
+        L = np.linalg.norm(d, axis=1)
+        u = nrm(d)
+        passa = np.maximum(L - (L1 + L2) * .998, 0)                                                        # longe demais: o pé vem junto e a régua acusa
+        for n in (f, tb):
+            M[n][:, :3, 3] -= u * passa[:, None]
+        rel[l]["perna"], rel[l]["falta_pe"] = L / (L1 + L2), passa * 1000
+        L = L - passa
+        pp = nrm(pp - u * ponto(pp, u))
+        q = (L1 ** 2 - L2 ** 2 + L ** 2) / (2 * L)
+        K = H + u * q[:, None] + pp * np.sqrt(np.maximum(L1 ** 2 - q ** 2, 0))[:, None]
+        for n, orig, dr, rr in ((a, H, K - H, r1), (b, K, H + u * L[:, None] - K, r2)):
+            R = base(dr, pp) @ tr(base(rr, fr))
+            M[n] = afim(R, orig - vez(R, c[n]))
+        rel[l]["joelho"] = 180 - deg(np.arccos(np.clip((L1 ** 2 + L2 ** 2 - L ** 2) / (2 * L1 * L2), -1, 1)))
+
+    # ---- arma e pegas ----------------------------------------------------------
+    def _segue(self, M, C, p):
+        """Leva um ponto (T, 3), dado na pose parada, junto com o peito."""
+        w = C["segue"]
+        D = M[P + "Spine2"] @ np.linalg.inv(self.peito0)
+        R = slerp(np.broadcast_to(np.eye(3), D[:, :3, :3].shape), D[:, :3, :3], w[:, 0])
+        return R, p * (1 - w) + (vez(D[:, :3, :3], p) + D[:, :3, 3]) * w
+
+    def arma(self, M, C):
+        R, p = self._segue(M, C, C["arma_p"])
+        return afim(R @ de_quat(C["arma_q"]), p)
+
+    def pega_de(self, l, M, Ma, C, ref):
+        """Referencial da pega (T, 4, 4): o do cabo, ou, com a mão livre, um cabo invisível que dá a mão pedida."""
+        k, s = l[0], LADOS[l]
+        no = afim(Ma[:, :3, :3], vez(Ma[:, :3, :3], self.pega(C["pega" + k][:, 0])) + Ma[:, :3, 3])
+        if C["vira" + k].any():
+            no = afim(no[:, :3, :3] @ eixo_ang((0, 1, 0), 180 * C["vira" + k][:, 0]), no[:, :3, 3])
+        w = np.clip(C["livre" + k][:, 0], 0, 1)
+        if not w.any():
+            return no
+        R, p = self._segue(M, C, C["mao" + k])
+        f, n = vez(R, nrm(C["ded" + k])), vez(R, nrm(C["pal" + k]))
+        n = nrm(n - f * ponto(n, f))
+        Dh = np.stack([s * f, np.cross(-n, s * f), -n], -1)
+        t = -Dh[..., 1]
+        ps = rad(ref[1])
+        r, f0 = f * math.sin(ps) + t * math.cos(ps), f * math.cos(ps) - t * math.sin(ps)
+        Rv = quadro_arma(r, f0) @ eixo_ang((0, 0, 1), np.full(len(f), -ref[0]))
+        return afim(slerp(no[:, :3, :3], Rv, w), no[:, :3, 3] * (1 - w[:, None]) + p * w[:, None])
+
+    # ---- braços -----------------------------------------------------------------
+    def braco(self, D, p):
+        """p (..., 3) graus: giro da mão em volta do cabo, pega oblíqua e giro do cotovelo (0 = para fora, - = para baixo)."""
+        l, s, c = D["l"], LADOS[D["l"]], self.m.cab
+        a, b, h = (c[P + l + n] for n in ("Arm", "ForeArm", "Hand"))
+        L1, L2 = np.linalg.norm(b - a), np.linalg.norm(h - b)
+        of = self.palma[l] - h
+        R0t = base(np.array([s, 0, 0.]), np.array([0, -1, 0.])).T
+        r = D["G"][..., :3, 2]
+        f0 = vez(D["G"][..., :3, :3] @ eixo_ang((0, 0, 1), p[..., 0]), np.array([0, -1, 0.]))
+        ps = rad(p[..., 1:2])
+        f, t = f0 * np.cos(ps) + r * np.sin(ps), r * np.cos(ps) - f0 * np.sin(ps)
+        Dh = base(f, t) @ R0t
+        d = D["G"][..., :3, 3] - vez(Dh, of) - D["S"]
+        L = np.linalg.norm(d, axis=-1)
+        teto = (L1 + L2) * .9985
+        Lc = np.clip(L, .12, teto)
+        u = nrm(d)
+        q = (L1 ** 2 - L2 ** 2 + Lc ** 2) / (2 * Lc)
+        hh = np.sqrt(np.maximum(L1 ** 2 - q ** 2, 0))
+        polo = vez(D["peito"], np.array([s * .92, .30, .10]))
+        e1 = nrm(polo - u * ponto(polo, u))
+        e2 = np.cross(u, e1)
+        fi = rad(p[..., 2:3]) * s
+        E = D["S"] + u * q[..., None] + (e1 * np.cos(fi) + e2 * np.sin(fi)) * hh[..., None]
+        W = D["S"] + u * Lc[..., None]
+        U, Ga = nrm(E - D["S"]), nrm(W - E)
+        Da = base(U, Ga - U * ponto(Ga, U)) @ R0t
+        ang = deg(np.arccos(np.clip((U * Ga).sum(-1), -1, 1)))
+        Df = eixo_ang(np.cross(U, Ga), ang) @ Da
+        Q = tr(Df) @ Dh
+        f2 = Q[..., :, 0] * s
+        dobra = deg(np.arccos(np.clip(f2[..., 0] * s, -1, 1)))
+        x0 = np.array([s, 0, 0.])
+        co, p0 = f2[..., 0] * s, -Q[..., :, 1]
+        v = np.cross(f2, x0)
+        t2 = p0 * co[..., None] + np.cross(v, p0) + v * (ponto(v, p0)[..., 0] / np.maximum(1 + co, 1e-6))[..., None]
+        torce = deg(np.arctan2(-t2[..., 2], -t2[..., 1])) * s
+        Up = vez(tr(D["peito"]), U)
+        return dict(Da=Da, Df=Df, Dh=Dh, E=E, W=W, U=U, Ga=Ga, falta=np.maximum(L - teto, 0), dobra=dobra, torce=torce, cot=ang,
+                    lat=deg(np.arctan2(s * Up[..., 0], -Up[..., 2])), fr=deg(np.arctan2(-Up[..., 1], -Up[..., 2])), sobra=(teto - L) * 1000, dentro=s * Up[..., 0])
+
+    PRONA = .5                                                               # parte da torção que o antebraço assume
+
+    def por_braco(self, l, M, D, p):
+        r = self.braco(D, p)
+        c, s = self.m.cab, LADOS[l]
+        Df = eixo_ang(r["Ga"], -s * self.PRONA * r["torce"]) @ r["Df"]
+        for n, R, o in (("Arm", r["Da"], D["S"]), ("ForeArm", Df, r["E"]), ("Hand", r["Dh"], r["W"])):
+            M[P + l + n] = afim(R, o - vez(R, c[P + l + n]))
+        r["erro"] = np.linalg.norm(apl(M[P + l + "Hand"], self.palma[l])[:, 0] - D["G"][:, :3, 3], axis=1) * 1000
+        return r
+
+    def dados_braco(self, l, M, G):
+        return dict(l=l, S=apl(M[P + l + "Shoulder"], self.m.cab[P + l + "Arm"])[:, 0], peito=M[P + "Spine2"][:, :3, :3], G=G)
+
+    def inverso(self, l, M, G):
+        """Parâmetros (T, 3) que reproduzem um braço já posado."""
+        c, s = self.m.cab, LADOS[l]
+        D = self.dados_braco(l, M, G)
+        Dh = M[P + l + "Hand"][:, :3, :3]
+        f, t, r = s * Dh[..., 0], -Dh[..., 1], G[:, :3, 2]
+        ps = np.arctan2(ponto(f, r), ponto(t, r))
+        f0 = f * np.cos(ps) - t * np.sin(ps)
+        loc = vez(tr(G[:, :3, :3]), f0)
+        rho = deg(np.arctan2(loc[:, 0], -loc[:, 1]))
+        E = apl(M[P + l + "ForeArm"], c[P + l + "ForeArm"])[:, 0]
+        p = np.c_[rho, deg(ps[:, 0]), np.zeros(len(rho))]
+        g = np.arange(-180, 180, .5)
+        for i in range(len(p)):
+            Di = {k: (np.broadcast_to(v[i], (len(g),) + v[i].shape) if isinstance(v, np.ndarray) else v) for k, v in D.items()}
+            q = np.tile(p[i], (len(g), 1))
+            q[:, 2] = g
+            p[i, 2] = g[np.linalg.norm(self.braco(Di, q)["E"] - E[i], axis=1).argmin()]
+        return p
+
+    # ---- obstáculos: pontos com normal, presos ao osso que manda neles -------------
+    def obstaculo(self, osso, pecas):
+        ch = (osso, tuple(pecas))
+        if ch not in self.nuv:
+            t = self.m.tris(*pecas)
+            i = self.m.ossos.index(P + osso)
+            t = t[self.m.W[t][:, :, i].mean(1) > .34]
+            V, _, n = self.m.densa(t, 3) if len(t) else (np.zeros((1, 3)) + 99, 0, np.zeros((1, 3)))
+            self.nuv[ch] = (cKDTree(V), V, n)
+        return self.nuv[ch]
+
+    def perto(self, M, pontos, r, obst, esc=.006):
+        """Punição de pontos (T, n, 3) a menos de r da superfície das peças de `obst` ({osso: peças})."""
+        tot = 0.0
+        for osso, pecas in obst.items():
+            kd, V, n = self.obstaculo(osso, pecas)
+            iM = np.linalg.inv(M[P + osso])
+            q = np.einsum("tij,tnj->tni", iM[:, :3, :3], pontos) + iM[:, None, :3, 3]
+            d, i = kd.query(q.reshape(-1, 3), distance_upper_bound=.13)
+            fora = i >= len(V)
+            i = np.minimum(i, len(V) - 1)
+            sd = ((q.reshape(-1, 3) - V[i]) * n[i]).sum(1)
+            d = np.where(fora, .13, np.where(sd < 0, -d, d)).reshape(q.shape[:2])
+            tot = tot + (np.maximum(r - d, 0) / esc) ** 2
+        return tot.sum(1)
+
+    def custo_braco(self, D, p, ref, M, op):
+        r = self.braco(D, p)
+        m = lambda x: np.maximum(x, 0)  # noqa: E731
+        c = (r["torce"] / 42) ** 2 + (r["dobra"] / 34) ** 2 + 4 * (m(abs(r["torce"]) - op["torce"]) / 5) ** 2 + 4 * (m(r["dobra"] - op["dobra"]) / 5) ** 2
+        c = c + (m(op["lat"][0] - r["lat"]) / 6) ** 2 * (r["fr"] < 95) + (m(r["lat"] - op["lat"][1]) / 8) ** 2 * (r["fr"] < 95) + (m(-r["fr"] - 35) / 6) ** 2
+        c = c + (m(-.05 - r["dentro"]) / .06) ** 2 + (r["falta"] / .002) ** 2 + (m(abs(p[..., 1]) - 24) / 2) ** 2 + 2 * (m(r["cot"] - 135) / 6) ** 2 + (((p - ref) / op["solto"]) ** 2).sum(-1)
+        w = np.array([.10, .35, .6, .85, 1.0])[None, :, None]
+        f = r["E"][:, None] * (1 - w) + r["W"][:, None] * w
+        mao = D["G"][:, None, :3, 3] * np.array([1., .5])[None, :, None] + r["W"][:, None] * np.array([0, .5])[None, :, None]
+        a = D["S"][:, None] + (r["E"] - D["S"])[:, None] * np.array([.80, .92])[None, :, None]
+        if op.get("chao"):
+            c = c + (m(op["chao"] - f[..., 2]) / .004).__pow__(2).sum(1)
+        c = c + self.perto(M, a, op["r_alto"], op["obst_alto"], .0035)
+        c = c + self.perto(M, f, op["r_ante"], op["obst"], .005) + self.perto(M, mao, op["r_mao"], op["obst"], .005)
+        return c, r
+
+    def resolver_braco(self, D, M, ref, op, ini=None, fim=None, ciclo=False, liso=2.0, semente=None):
+        """Acha, para a ação inteira, os três números do braço: menor custo com caminho liso no tempo."""
+        T = len(D["S"])
+        ref = np.broadcast_to(np.asarray(ref, float), (T, 3))
+        if semente is None:
+            # caminho mais barato por uma grade (programação dinâmica): evita o vale errado, com o braço do outro lado do peito
+            g = np.array([(a, b, c) for a in (range(-168, 169, 14) if op.get("largo") else range(-84, 85, 14)) for b in (-20, -10, 0, 10, 20) for c in range(-105, 106, 15)], float)
+            n = len(g)
+            pulo = (((g[:, None] - g[None]) / (12, 8, 12)) ** 2).sum(2)
+            tot, de, tz = None, [], None
+            for t in range(T):
+                Dt = {k: (np.broadcast_to(v[t], (n,) + v[t].shape) if isinstance(v, np.ndarray) else v) for k, v in D.items()}
+                Mt = {k: np.broadcast_to(M[k][t], (n, 4, 4)) for k in {P + o for o in op["obst"]}}
+                c, r_ = self.custo_braco(Dt, ref[t] + g, ref[t], Mt, op)
+                tz, ta = r_["torce"], tz if t else None                           # o antebraço não dá a volta de um quadro para o outro
+                if t == 0 and ini is not None:
+                    c = c + 1e4 * ((((ref[0] + g - ini) / (12, 8, 12)) ** 2).sum(1))
+                if t == T - 1 and fim is not None:
+                    c = c + 1e4 * ((((ref[t] + g - fim) / (12, 8, 12)) ** 2).sum(1))
+                if t:
+                    # aceita-se um salto grande só se valer a pena
+                    x = tot[None] + pulo + (((ref[t] - ref[t - 1]) / 12) ** 2).sum() + ((tz[:, None] - ta[None]) / 22) ** 2
+                    i = x.argmin(1)
+                    de.append(i)
+                    c = c + x[np.arange(n), i]
+                tot = c
+            cam = [int(tot.argmin())]
+            for i in de[::-1]:
+                cam.append(int(i[cam[-1]]))
+            p = ref + g[cam[::-1]]
+        else:
+            p = np.array(semente, float)
+        livre = np.ones(T, bool)
+        p = gauss(p, 2.0, ciclo)
+        for v, i in ((ini, 0), (fim, -1)):
+            if v is not None:
+                p[i], livre[i] = v, False
+        esc = np.array([10., 6., 10.])
+        if ciclo:
+            livre[-1] = False
+
+        def f(x):
+            q = p.copy()
+            q[livre] = x.reshape(-1, 3) * esc
+            if ciclo:
+                q[-1] = q[0]
+            c0, _ = self.custo_braco(D, q, ref, M, op)
+            g_ = np.zeros((T, 3))
+            for k in range(3):
+                dq = q.copy()
+                dq[:, k] += .05
+                g_[:, k] = (self.custo_braco(D, dq, ref, M, op)[0] - c0) / .05
+            y = q / esc
+            gy = np.zeros((T, 3))
+            if ciclo:
+                y2 = np.roll(y[:-1], -1, 0) - 2 * y[:-1] + np.roll(y[:-1], 1, 0)
+                w = 2 * liso * y2
+                gy[:-1] = np.roll(w, 1, 0) - 2 * w + np.roll(w, -1, 0)
+                c0 = c0[:-1]
+            else:
+                y2 = y[2:] - 2 * y[1:-1] + y[:-2]
+                w = 2 * liso * y2
+                gy[2:] += w
+                gy[1:-1] -= 2 * w
+                gy[:-2] += w
+            return c0.sum() + liso * (y2 ** 2).sum(), (g_ * esc + gy)[livre].ravel()
+        r = minimize(f, (p / esc)[livre].ravel(), jac=True, method="L-BFGS-B", options=dict(maxiter=140, maxfun=190))
+        p[livre] = r.x.reshape(-1, 3) * esc
+        if ciclo:
+            p[-1] = p[0]
+        return p
+
+    # ---- dedos -------------------------------------------------------------------
+    NOMES = ("Index", "Middle", "Ring", "Pinky")
+
+    def dedos(self, l, M, v):
+        """v (T, 15): três dobras por dedo (graus) e o polegar (x, z, dobra)."""
+        s = LADOS[l]
+        for i, d in enumerate(self.NOMES + ("Thumb",)):
+            for k in (1, 2, 3):
+                o = f"{P}{l}Hand{d}{k}"
+                if d == "Thumb":
+                    R = eixo_ang((0, 0, 1), v[:, 13]) @ eixo_ang((1, 0, 0), v[:, 12]) if k == 1 else eixo_ang((1, 0, 0), v[:, 14] * (1 if k == 2 else .6))
+                else:
+                    R = eixo_ang((0, 0, 1), -s * v[:, 3 * i + k - 1])
+                r = self.m.rest[o]
+                M[o] = M[self.m.pai[o]] @ (r @ afim(R, np.zeros((len(R), 3))) @ np.linalg.inv(r))
+
+
+# ==========================================================================
+# 5. Panos e pendurados: pêndulo com peso, atraso e contato
+# ==========================================================================
+class Painel:
+    """Um osso `sec_*` que pende. `fora` (x, y) = para onde ele abre; `teto` graus; `w`, `z` = frequência (rad/s) e
+    amortecimento; `lado` = quanto balança de lado (graus). `volta`: o osso de baixo desfaz o giro do de cima e cai a prumo."""
+
+    def __init__(self, osso, fora, teto=45, w=11.0, z=.38, lado=5.0, volta=False, prumo=1.0, piso=0.0, coxa=None, copia=.9):
+        self.osso, self.fora, self.teto, self.w, self.z, self.lado, self.volta, self.prumo, self.piso = osso, np.array([*fora, 0.]), teto, w, z, lado, volta, prumo, piso
+        self.coxa, self.copia = coxa, copia
+        self.fora = self.fora / np.linalg.norm(self.fora)
+        self.eixo = np.cross([0, 0, -1.], self.fora)
+        self.lat = np.cross(self.fora, [0, 0, -1.])                             # para onde a ponta vai com giro de lado positivo
+
+    def da_coxa(self, M):
+        """Balanço da coxa do mesmo lado, em graus no eixo do painel: o pano de lado vai e volta com ela."""
+        if not self.coxa:
+            return np.zeros(len(M[P + "Hips"]))
+        d = vez(tr(M[P + "Hips"][:, :3, :3]) @ M[P + self.coxa + "UpLeg"][:, :3, :3], np.array([0, 0, -1.]))
+        return self.copia * deg(np.arctan2(d @ self.lat, np.maximum(-d[:, 2], .15)))
+
+    def giro(self, th, fi):
+        return eixo_ang(self.fora, fi) @ eixo_ang(self.eixo, th)
+
+
+class Grupo:
+    """Painéis do mesmo nível e as peças que eles precisam cobrir."""
+
+    def __init__(self, paineis, fora, dentro, folga=.003, alav=.10, voltas=22, minimo_w=.10):
+        self.paineis, self.fora, self.dentro, self.folga, self.alav, self.voltas, self.minimo_w = paineis, fora, dentro, folga, alav, voltas, minimo_w
+
+
+def pisar(m: Modelo, M, g: Grupo, th0, fi, quadros=None, devolve=True):
+    """Menor abertura (T, n) que deixa as peças de dentro cobertas, a partir de th0. De cada ponto do pano sai um raio de
+    fora para dentro; se acha a perna antes do pano, o painel dono do ponto abre."""
+    T, ps = len(M[P + "Hips"]), g.paineis
+    f = m.tris(*g.fora)
+    if len(f) > 520:
+        idx = np.vstack([np.repeat(np.unique(f)[:, None], 3, 1), f])
+    else:
+        idx = np.vstack([np.repeat(np.unique(f)[:, None], 3, 1), f, f[:, [0, 0, 1]], f[:, [1, 1, 2]], f[:, [2, 2, 0]]])
+    V, W = m.V[idx].mean(1), m.W[idx].mean(1)
+    io = [m.ossos.index(p.osso) for p in ps]
+    for i, p in zip(io, ps):                                                    # o painel de baixo, ainda não resolvido, vai com o de cima
+        for j, n in enumerate(m.ossos):
+            if m.pai.get(n) == p.osso:
+                W[:, i] += W[:, j]
+                W[:, j] = 0
+    k = W[:, io].max(1) > g.minimo_w
+    V, W, idx = V[k], W[k], idx[k]
+    r0 = np.array([nrm(np.r_[v[:2] - (0, m.cab[P + "Hips"][1]), 0]) for v in V])
+    centro = m.V[np.unique(f)][:, :2].mean(0)
+    r0 = nrm(np.c_[V[:, :2] - centro, np.zeros(len(V))])
+    al = np.stack([r0 @ p.fora for p in ps], 1)                                 # quanto o painel move o ponto para fora
+    fixo = m.pele_lote({**M, **{p.osso: np.zeros((T, 4, 4)) for p in ps}}, V=V, W=W)
+    den = np.unique(np.concatenate([m.verts(*g.dentro)]))
+    vd = m.pele_lote(M, den)
+    mapa = np.zeros(len(m.V), int)
+    mapa[den] = np.arange(len(den))
+    fd = mapa[m.tris(*g.dentro)].tolist()
+    th, sobra = np.array(th0, float), np.zeros(T)
+    hom = np.c_[V, np.ones(len(V))]
+    for t in range(T) if quadros is None else quadros:
+        arv = BVHTree.FromPolygons(vd[t].tolist(), fd)
+        e = r0 @ (M[P + "Hips"][t][:3, :3]).T
+        pais = [M[m.pai[p.osso]][t] for p in ps]
+
+        def mede(g_, so=None):
+            X, piv = fixo[t].copy(), []
+            for j, p in enumerate(ps):
+                Mo = pais[j] @ em_volta(p.giro(g_[j], fi[t, j]), m.cab[p.osso])
+                X += W[:, io[j], None] * (hom @ Mo.T)[:, :3]
+                piv.append(vez(Mo[:3, :3], m.cab[p.osso]) + Mo[:3, 3])
+            falta, pior = np.zeros(len(ps)), 0.0
+            O, De = (X + e * .22).tolist(), (-e).tolist()
+            for i in range(len(X)):
+                h = arv.ray_cast(O[i], De[i], .22 + g.folga)
+                if h[0] is None:
+                    continue
+                fs = .22 - h[3] + g.folga
+                br = np.linalg.norm(X[i] - np.array(piv), axis=1)
+                ok = (W[i, io] > g.minimo_w) & (al[i] > .35) & (br > g.alav)
+                if ok.any():
+                    falta = np.where(ok, np.maximum(falta, fs / np.maximum(al[i], .6) / br * np.minimum(1, W[i, io] * 1.3)), falta)
+                    pior = max(pior, fs)
+            return falta, pior
+        for v_ in range(g.voltas):
+            falta, pior = mede(th[t])
+            passo = np.minimum(np.minimum(deg(falta) * .75, 10), [p.teto for p in ps] - th[t])
+            if passo.max() < .12:
+                break
+            th[t] += np.maximum(passo, 0)
+        if devolve and v_:                                                      # o que sobrou volta: um painel não paga pelo vizinho
+            pior = mede(th[t])[1]
+            for passo in (8, 3):
+                for j in np.argsort(-(th[t] - th0[t])):
+                    while th[t, j] - th0[t, j] > passo:
+                        g_ = th[t].copy()
+                        g_[j] -= passo
+                        p2 = mede(g_)[1]
+                        if p2 > max(pior, 0) + .0006:
+                            break
+                        th[t], pior = g_, max(pior, p2)
+        sobra[t] = pior
+    return th, sobra * 1000
+
+
+def envelope(x, raio=2, s=1.4, ciclo=False):
+    """Curva lisa que nunca passa por baixo de x."""
+    y = np.asarray(x, float)
+    b = np.concatenate([y[:-1][-9:], y, y[1:][:9]]) if ciclo else np.pad(y, 9, mode="edge")
+    n = len(b)
+    mx = np.array([b[max(0, i - raio):i + raio + 1].max() for i in range(n)])
+    r = gauss(mx, s)
+    r = np.maximum(r, b)
+    r = np.maximum(gauss(r, .7), b)[9:-9]
+    if ciclo:
+        r[0] = r[-1] = max(r[0], r[-1])
+    return r
+
+
+def pendulo(m, M, p: Painel, piso, ciclo, vento=None, passos=8, ini=None, extra=None):
+    """(th, fi) por quadro. O alvo é o prumo (gravidade); a aceleração da ponta dá o atraso; `piso` é o contato.
+    `vento` (T, 3) m/s². `ini` = (th, fi, velocidades) do idle-loop."""
+    T = len(piso)
+    Mp = M[m.pai[p.osso]]
+    L = np.linalg.norm(m.cauda[p.osso] - m.cab[p.osso])
+    ponta = apl(Mp, m.cauda[p.osso] * .7 + m.cab[p.osso] * .3)[:, 0]
+    n = T - 1
+    if ciclo:
+        ac = (np.roll(ponta[:-1], -1, 0) - 2 * ponta[:-1] + np.roll(ponta[:-1], 1, 0)) * FPS ** 2
+        ac = np.concatenate([ac, ac[:1]])
+    else:
+        ac = np.zeros((T, 3))
+        ac[1:-1] = (ponta[2:] - 2 * ponta[1:-1] + ponta[:-2]) * FPS ** 2
+    ac = np.clip(gauss(ac, .8, ciclo), -30, 30)
+    if vento is not None:
+        ac = ac - vento
+    R = Mp[:, :3, :3]
+    e, la = vez(R, p.fora), vez(R, p.lat)
+    bx = vez(tr(R), np.broadcast_to([0, 0, -1.], (T, 3)))                          # o prumo, visto do osso-pai
+    eq, eq_l = deg(np.arctan2(bx @ p.fora, -bx[:, 2])) * p.prumo, deg(np.arctan2(bx @ p.lat, -bx[:, 2])) * p.prumo
+    if extra is not None:
+        eq = eq + extra
+    a_e, a_l = -deg((ac * e).sum(1)) / L * .55, -deg((ac * la).sum(1)) / L * .55
+    seq = list(range(n)) * 4 if ciclo else [0] * 30 + list(range(T))
+    th, fi, vt, vf = max(eq[0], piso[0]), 0.0, 0.0, 0.0
+    if ini is not None:
+        th, fi, vt, vf = ini
+        seq = list(range(T))
+    out, dt, ant = np.zeros((T, 2)), 1 / FPS / passos, seq[0]
+    for i, t in enumerate(seq):
+        if not (i == 0 and ini is not None):
+            for sp in range(1, passos + 1):
+                f = sp / passos
+                mi = lambda x: x[ant] * (1 - f) + x[t] * f  # noqa: E731,B023
+                vt += (-p.w ** 2 * (th - mi(eq)) - 2 * p.z * p.w * vt + mi(a_e)) * dt
+                vf += (-(p.w * .9) ** 2 * (fi - mi(eq_l) * .4) - 2 * p.z * p.w * vf + mi(a_l)) * dt
+                th, fi = th + vt * dt, fi + vf * dt
+                b = mi(piso)
+                if th < b:
+                    th, vt = b, max(vt, (piso[t] - piso[ant]) * FPS)
+                if th > p.teto:
+                    th, vt = p.teto, min(vt, 0)
+                if abs(fi) > p.lado:
+                    fi, vf = math.copysign(p.lado, fi), 0.0
+        ant = t
+        if i >= len(seq) - (n if ciclo else T):
+            out[t] = th, fi
+    if ciclo:                                                                     # fecha: o resto da diferença se espalha no ciclo
+        out[-1] = out[0]
+    return out[:, 0], out[:, 1]
+
+
+# ==========================================================================
+# 6. Cena: canais -> todos os ossos
+# ==========================================================================
+class Cena:
+    """ficha: ver `Ficha`."""
+
+    def __init__(self, ficha, trab):
+        self.f, self.trab = ficha, pathlib.Path(trab)
+        self.leve = Modelo(trab, "leve")
+        self.m = Modelo(trab, "cheia")
+        z = np.load(self.trab / "base.npz", allow_pickle=True)
+        self.K = Corpo(self.m, {l: z["palma_" + l] for l in LADOS}, ficha.pega)
+        self.K.PRONA = ficha.prona
+        self.tab = {l: z["dedos_" + l] for l in LADOS}
+        self.PSI = z["psi"]
+        self.parada = {k[2:]: z[k][None] for k in z.files if k.startswith("M_")}
+        self.C = {}
+        Ma, d = (self.parada["sec_arma"] @ self.m.rest["sec_arma"])[0], ficha.parado      # arma e mãos do parado, como o Modelador as deixou
+        d.setdefault("arma_p", Ma[:3, 3])
+        d.setdefault("arma_q", quat(Ma[None, :3, :3])[0])
+        for l, s in LADOS.items():
+            H = self.parada[P + l + "Hand"][0]
+            for k, v in (("mao", H[:3, :3] @ z["palma_" + l] + H[:3, 3]), ("ded", s * H[:3, 0]), ("pal", -H[:3, 2])):
+                d.setdefault(k + l[0], v)
+        ficha.parado = zero(d)
+        self._parado()
+
+    def _parado(self):
+        """Ajusta o peito e as pegas do parado; os braços saem da pose do Modelador."""
+        C = Canais(1, self.f.parado)
+        M = self.K.tronco(C)
+        self.K.peito0 = M[P + "Spine2"][0]
+        self.ref, self.r_alto = {}, {}
+        Ma = self.K.arma(M, C)
+        for l in LADOS:
+            G = self.K.pega_de(l, M, Ma, C, (0, 0))
+            self.ref[l] = self.K.inverso(l, {**M, **{k: v for k, v in self.parada.items() if k.startswith(P + l) and "Shoulder" not in k}}, G)[0]
+            D, r, x = self.K.dados_braco(l, M, G), getattr(self.f, "r_alto", 0.0), None   # o braço nunca é empurrado mais longe do que já está no parado
+            x = self.K.braco(D, self.ref[l][None])
+            a = D["S"][:, None] + (x["E"] - D["S"])[:, None] * np.array([.80, .92])[None, :, None]
+            while r > .02 and self.K.perto(M, a, r, self.f.obst_alto, .007)[0] > .05:
+                r -= .002
+            self.r_alto[l] = r
+            t = self.tab[l]                                                   # polegar: um só para todas as obliquidades; dedos: sem os degraus da busca
+            t[:, 12:] = t[int(np.abs(self.PSI - self.ref[l][1]).argmin()), 12:]
+            t[:, :12] = gauss(t[:, :12], 1.0)
+
+    def op(self, l, **kw):
+        o = dict(torce=58, dobra=38, lat=(6, 62), solto=np.array([45., 14, 60]), r_alto=self.r_alto[l], r_ante=self.f.r_ante, r_mao=self.f.r_mao, obst=self.f.obst, obst_alto=self.f.obst_alto)
+        o.update(self.f.op.get(l, {}))
+        o.update(kw)
+        o["largo"] = l[0] in str(o.get("largo", ""))                            # lados em que a mão pode dar a volta no cabo
+        return o
+
+    def corpo(self, C):
+        rel = {l: {} for l in LADOS}
+        M = self.K.tronco(C)
+        for l in LADOS:
+            self.K.perna(l, M, C, rel)
+        Ma = self.K.arma(M, C)
+        M["sec_arma"] = Ma @ np.linalg.inv(self.m.rest["sec_arma"])
+        return M, Ma, rel
+
+    def bracos(self, C, ciclo=False, sai=0, ref=None, liso=2.0, solta=None, **kw):
+        """{lado: (T, 3)}. Fora de ciclo, as pontas são as do idle-loop e os últimos `sai` quadros o seguem."""
+        M, Ma, _ = self.corpo(C)
+        out, T = {}, C.T
+        for l in LADOS:
+            r = np.asarray((ref or {}).get(l, self.ref[l]), float)
+            D = self.K.dados_braco(l, M, self.K.pega_de(l, M, Ma, C, self.ref[l]))
+            if ciclo:
+                p = self.K.resolver_braco(D, M, r, self.op(l, **kw), ciclo=True, liso=liso)
+            else:
+                f = self.b_idle[l]
+                p = self.K.resolver_braco(D, M, r, self.op(l, **kw), f[0], None if sai < 0 else f[0], liso=liso)
+                if sai > 0:
+                    w = suave(T - 1 - sai, T - 1, np.arange(T))[:, None]
+                    p = p * (1 - w) + w * f[(np.arange(T) - (T - 1)) % (len(f) - 1)]
+            out[l] = p
+        return out
+
+    def alcancar(self, C, b, sai=0, minimo=7.0, teto=20.0, voltas=3, ciclo=False, **kw):
+        """Onde o braço ficou no limite, o ombro vai atrás da mão (até `teto` graus) e o quadril completa. Refaz os braços."""
+        T, c = C.T, self.m.cab
+        w = np.minimum(suave(0, 4, np.arange(T)), suave(T - 1, T - 1 - max(sai, 1), np.arange(T))) if sai >= 0 else suave(0, 4, np.arange(T))
+        w = np.ones(T) if ciclo else w
+        for volta in range(voltas):
+            M, Ma, _ = self.corpo(C)
+            mexeu = 0.0
+            for l in LADOS:
+                D = self.K.dados_braco(l, M, self.K.pega_de(l, M, Ma, C, self.ref[l]))
+                r = self.K.braco(D, b[l])
+                usa = 1 - np.clip(C["livre" + l[0]][:, 0], 0, 1) if kw.get("so_no_cabo", True) else 1.0
+                falta = envelope(np.maximum(minimo - r["sobra"], 0) * usa, 2, 1.2, ciclo) * w * 1.15
+                if falta.max() < 1:
+                    continue
+                mexeu = max(mexeu, falta.max())
+                R2 = M[P + "Spine2"][:, :3, :3]
+                o = apl(M[P + l + "Shoulder"], c[P + l + "Shoulder"])[:, 0]
+                br, u = vez(tr(R2), D["S"] - o), vez(tr(R2), nrm(r["W"] - D["S"]))
+                eixo = np.cross(br, u)
+                g = deg(falta / 1000 / np.maximum(np.linalg.norm(eixo, axis=1), .05))
+                v = C["est" + l[0]] + nrm(eixo) * g[:, None]
+                a = np.linalg.norm(v, axis=1, keepdims=True)
+                C["est" + l[0]] = v * np.minimum(1, teto / np.maximum(a, 1e-6))
+                resto = envelope(np.maximum(a[:, 0] - teto, 0), 2, 1.2, ciclo) * rad(1) * .12 * w          # o que o ombro não dá, o quadril dá
+                C["quadril"] = C["quadril"] + nrm(r["W"] - D["S"]) * [1, 1, .3] * resto[:, None]
+            if mexeu < 1:
+                break
+            M, Ma, _ = self.corpo(C)
+            for l in LADOS:
+                D = self.K.dados_braco(l, M, self.K.pega_de(l, M, Ma, C, self.ref[l]))
+                if ciclo:
+                    b[l] = self.K.resolver_braco(D, M, self.ref[l], self.op(l, **{k: v for k, v in kw.items() if k != "so_no_cabo"}), ciclo=True, semente=b[l])
+                    continue
+                f = self.b_idle[l]
+                p = self.K.resolver_braco(D, M, self.ref[l], self.op(l, **{k: v for k, v in kw.items() if k != "so_no_cabo"}), f[0], None if sai < 0 else f[0], semente=b[l])
+                if sai > 0:
+                    k = suave(T - 1 - sai, T - 1, np.arange(T))[:, None]
+                    p = p * (1 - k) + k * f[(np.arange(T) - (T - 1)) % (len(f) - 1)]
+                b[l] = p
+        return b
+
+    def montar(self, C, b):
+        """Corpo, braços e dedos. Devolve M e o relatório."""
+        M, Ma, rel = self.corpo(C)
+        for l in LADOS:
+            D = self.K.dados_braco(l, M, self.K.pega_de(l, M, Ma, C, self.ref[l]))
+            r = self.K.por_braco(l, M, D, b[l])
+            rel[l] |= {k: r[k] for k in ("torce", "dobra", "lat", "fr", "cot", "sobra", "erro")}
+            k = l[0]
+            v = np.stack([np.interp(b[l][:, 1], self.PSI, self.tab[l][:, j]) for j in range(15)], -1)
+            v[:, :12] = np.maximum(v[:, :12] - C["solta" + k] * np.tile([.7, 1.0, .8], 4), np.tile([4., 8, 5], 4))
+            v[:, 12:] *= 1 - np.clip(C["solta" + k] / 90, 0, .7)
+            if "mao_de" + k in C:                                              # mistura com posturas soltas da mão
+                w = np.clip(C["mao_peso" + k], 0, 1)
+                v = v * (1 - w) + C["mao_de" + k] * w
+            self.K.dedos(l, M, v)
+        return M, rel
+
+    def panos(self, M, ciclo, vento=None, idle=None, sai=0, entra=5, grupos=None, manual=None):
+        """Escreve os `sec_*` que pendem. `idle` = (th, fi) do idle-loop por painel, para sair dele e voltar a ele.
+        `manual`: {osso: (T,) graus somados ao prumo}. Devolve {osso: (th, fi)}."""
+        T, out = len(M[P + "Hips"]), {}
+        rest = [n for n in self.m.ossos if n.startswith("sec_") and n != "sec_arma"]
+        for n in rest:
+            M[n] = M[self.m.pai[n]].copy()
+        rel = self.rel_panos = {}
+        if "SEM_PANO" in os.environ:                                   # rascunho rápido
+            return out
+        for g in grupos or self.f.grupos():
+            ps = g.paineis
+            fc = np.stack([p.da_coxa(M) for p in ps], 1)
+            fi = fc.copy()
+            th0 = np.stack([-out[self.m.pai[p.osso]][0] if p.volta else np.full(T, p.piso) for p in ps], 1)
+            req = np.max([pisar(m, M, g, th0, fi)[0] for m in (self.m, self.leve)], 0)
+            for j, p in enumerate(ps):
+                piso = envelope(req[:, j], ciclo=ciclo)
+                ini = None
+                if idle:
+                    a, b_ = idle[p.osso]
+                    ini = (a[0], b_[0], (a[1] - a[0]) * FPS, (b_[1] - b_[0]) * FPS)
+                ex = np.zeros(T)
+                if manual and p.osso in manual:
+                    ex = ex + manual[p.osso]
+                th, fj = pendulo(self.m, M, p, piso, ciclo, vento, ini=ini, extra=ex)
+                if ciclo:
+                    th, fj = np.maximum(gauss(th, .6, True), piso), gauss(fj, .6, True)
+                if idle:
+                    q, nn = np.arange(T), len(idle[p.osso][0]) - 1
+                    w = suave(T - 1 - sai, T - 1, q) if sai else np.zeros(T)
+                    a, b_ = (x[(q - (T - 1)) % nn] for x in idle[p.osso])
+                    th = np.maximum(gauss(th, .6), piso * (1 - w)) * (1 - w) + a * w
+                    fj = gauss(fj, .6) * (1 - w) + b_ * w
+                    w = 1 - suave(0, entra, q)
+                    a, b_ = (x[q % nn] for x in idle[p.osso])
+                    th, fj = th * (1 - w) + a * w, fj * (1 - w) + b_ * w
+                out[p.osso] = [th, fj]
+                fi[:, j] = fc[:, j] + fj
+            t2 = np.stack([out[p.osso][0] for p in ps], 1)
+            for volta in range(2):                                              # o balanço de lado pode ter descoberto a perna
+                t3 = np.max([pisar(m, M, g, t2, fi, devolve=False)[0] for m in (self.m, self.leve)], 0)
+                d = t3 - t2
+                if d.max() < .15:
+                    break
+                for j in range(len(ps)):
+                    d[:, j] = envelope(d[:, j], 1, 1.0, ciclo)
+                if idle:
+                    d[0] = 0
+                    d[-1] = d[-1] if sai < 0 else 0
+                t2 = t2 + d
+            for j, p in enumerate(ps):
+                out[p.osso][0] = t2[:, j]
+                M[p.osso] = M[self.m.pai[p.osso]] @ em_volta(p.giro(t2[:, j], fi[:, j]), self.m.cab[p.osso])
+                rel[p.osso] = (round(float(t2[:, j].min()), 1), round(float(t2[:, j].max()), 1))
+            for n in rest:                                                      # os filhos ainda não resolvidos vêm junto
+                if n not in out:
+                    M[n] = M[self.m.pai[n]].copy()
+        self.rel_panos = rel
+        return out
+
+    # ---- chão --------------------------------------------------------------------------
+    def mais_baixo(self, M, pecas=None, sem=()):
+        """(T,) altura do ponto mais baixo (m) das peças, nas duas versões."""
+        o = []
+        for m in (self.m, self.leve):
+            idx = m.verts(*[p for p in (pecas or m.peca) if p in m.peca and p not in sem])
+            o.append(m.pele_lote(M, idx)[..., 2].min(1))
+        return np.min(o, 0)
+
+    def assentar(self, C, pecas, de, folga=.001, colar=None, voltas=3):
+        """Sobe o quadril onde as `pecas` entrariam no chão, a partir do quadro `de`; de `colar` em diante também desce até tocar."""
+        q = np.arange(1, C.T + 1)
+        for v in range(voltas):
+            M, _, _ = self.corpo(C)
+            for n in self.m.ossos:                                              # braços e panos ainda não existem: vão com o osso-pai
+                if n not in M:
+                    M[n] = M[self.m.pai[n]]
+            z = self.mais_baixo(M, pecas)
+            for l in LADOS:                                                      # pé solto: sobe o tornozelo, não o corpo
+                w = np.clip(C["perna" + l[0]][:, 0], 0, 1)
+                zp = self.mais_baixo(M, self.f.medir["sola"][l])
+                C["tor" + l[0]] = C["tor" + l[0]] + np.c_[np.zeros((C.T, 2)), envelope(np.maximum(folga - zp, 0) * (w > 0), 1, .8)]
+            sobe = envelope(np.maximum(folga - z, 0) * (q >= de), 1, .8)
+            if colar:
+                sobe = np.where(q >= colar, gauss(folga - z, .5), sobe)
+            C["quadril"] = C["quadril"] + np.c_[np.zeros((C.T, 2)), sobe]
+        return C
+
+    def arma_no_chao(self, C, de, peca, folga=0.0):
+        """De `de` em diante, a arma fica apoiada: o ponto mais baixo dela no z = 0."""
+        q = np.arange(1, C.T + 1)
+        V = [m.V[m.verts(peca)] for m in (self.m, self.leve)]
+        Ma = afim(de_quat(C["arma_q"]), C["arma_p"]) @ np.linalg.inv(self.m.rest["sec_arma"])
+        z = np.min([apl(Ma, v)[..., 2].min(1) for v in V], 0)
+        w = suave(de - 3, de, q)
+        C["arma_p"] = C["arma_p"] - np.c_[np.zeros((C.T, 2)), (z - folga) * w]
+
+    def panos_no_chao(self, M, de, folga=.004, pula=()):
+        """Depois de `panos`: o painel que entrou no chão gira o mínimo para ficar em cima dele."""
+        T = len(M[P + "Hips"])
+        for g in self.f.grupos():
+            for p in [p for p in g.paineis if not p.osso.startswith(tuple(pula) or "-")]:
+                filhos = [n for n in self.m.ossos if n == p.osso or self.m.pai.get(n) == p.osso]
+                pai, th = M[self.m.pai[p.osso]], np.zeros(T)
+                base_ = {n: M[n].copy() for n in filhos}
+                ms = [(m, np.nonzero(m.W[:, [m.ossos.index(n) for n in filhos]].sum(1) > .3)[0]) for m in (self.m, self.leve)]
+                ms = [x for x in ms if len(x[1])]
+                g_ = np.array(sorted(range(-100, 101, 4), key=abs), float)
+                R = eixo_ang(p.eixo, g_)
+                for t in range(de - 1, T):
+                    z = np.zeros(len(g_))
+                    piv = apl(M[p.osso][t][None], self.m.cab[p.osso])[0, 0]
+                    for m, i in ms:
+                        io = [m.ossos.index(n) for n in filhos]
+                        w = m.W[i][:, io].sum(1)
+                        tudo = m.pele(M, t, i)
+                        X = sum(m.W[i][:, k, None] * (np.c_[m.V[i], np.ones(len(i))] @ base_[n][t].T)[:, :3] for k, n in zip(io, filhos))
+                        resto = tudo - X
+                        G = pai[t][:3, :3] @ R @ pai[t][:3, :3].T
+                        X2 = np.einsum("gij,nj->gni", G, X - w[:, None] * piv) + w[None, :, None] * piv
+                        z = np.minimum(z, (resto[None] + X2)[..., 2].min(1) + folga)
+                    ok = np.nonzero(z >= -.0005)[0]
+                    th[t] = g_[ok[0] if len(ok) else z.argmax()]
+                a = gauss(np.sign(th) * envelope(abs(th), 1, 1.0), .8)
+                piv = apl(M[p.osso], self.m.cab[p.osso])[:, 0]
+                G = pai[:, :3, :3] @ eixo_ang(p.eixo, a) @ tr(pai[:, :3, :3])
+                D = afim(G, piv - vez(G, piv))
+                for n in filhos:
+                    M[n] = D @ base_[n]
+
+    def saia_nas_pernas(self, M, w, pano, pernas, prefixo="sec_saia_", folga=.010, lisa=.35):
+        """Saia comprida no chão: com peso `w` (T,), cada painel deixa de pender do quadril e passa a vestir as pernas, como uma calça larga.
+        O de cima vai com a coxa e o de baixo com a canela; cada um fecha até encostar na perna, ou abre só até o chão. O que ainda
+        entraria no chão sobe. Os de trás passam por cima da panturrilha."""
+        T, c = len(w), self.m.cab
+        qs = np.nonzero(w > 0)[0]
+        cam = {}
+        for n, a in ((1, "UpLeg"), (2, "Leg")):
+            L, R = M[P + "Left" + a], M[P + "Right" + a]
+            meio = (c[P + "Left" + a] + c[P + "Right" + a]) / 2
+            o = (apl(L, c[P + "Left" + a]) + apl(R, c[P + "Right" + a]))[:, 0] / 2
+            Rm = slerp(L[:, :3, :3], R[:, :3, :3], np.full(T, .5))
+            cam |= {f"E{n}": L, f"D{n}": R, f"F{n}": afim(Rm, o - vez(Rm, meio)), f"T{n}": afim(Rm, o - vez(Rm, meio))}
+        cam["T1"] = M[P + "Hips"]
+        paineis = {p.osso: p for g in self.f.grupos() for p in g.paineis}
+        g_ = np.arange(75, -76, -3.0)                                            # do aberto ao fechado
+        F = self.m.tris(*pernas)
+        novo = {}
+        for n in "12":
+            bruto = {}
+            for k in "FTED":
+                osso, filho = prefixo + k + n, prefixo + k + "2"
+                eixo, piv = paineis[osso].eixo, c[osso]
+                B = cam[k + n]
+                if n == "2":                                                     # a articulação segue a ponta do painel de cima
+                    topo = apl(novo[prefixo + k + "1"], piv)[:, 0]
+                    B = afim(B[:, :3, :3], topo - vez(B[:, :3, :3], piv)) if k != "T" else novo[prefixo + "T1"]
+                io, i2 = self.m.ossos.index(osso), self.m.ossos.index(filho)
+                vs = self.m.verts(*pano)
+                vs = vs[self.m.W[vs][:, io] > .45]
+                X0 = self.m.V[vs]
+                fora = np.array([{"F": (0, -1, 0), "T": (0, 1, 0), "E": (1, 0, 0), "D": (-1, 0, 0)}[k]], float)[0]
+                R = eixo_ang(eixo, g_)
+                Xg = np.einsum("gij,nj->gni", R, X0 - piv) + piv
+                th = np.zeros(T)
+                for t in qs:
+                    Y = np.einsum("ij,gnj->gni", B[t][:3, :3], Xg) + B[t][:3, 3]
+                    chao = Y[..., 2].min(1)
+                    bate = np.zeros(len(g_), bool)
+                    bv = BVHTree.FromPolygons(self.m.pele(M, t).tolist(), F.tolist())
+                    for j in range(len(g_)):
+                        for y in Y[j].tolist():
+                            loc, nor, _, d = bv.find_nearest(y)
+                            if d < folga or (d < .03 and (np.array(y) - loc) @ nor < 0):
+                                bate[j] = True
+                                break
+                        if bate[j]:
+                            break
+                    j1 = int(np.argmax(bate)) if bate.any() else len(g_) - 1
+                    livre = (np.arange(len(g_)) < max(j1, 1)) & ((g_ <= (75 if k + n == 'T1' else 24)) | (np.arange(len(g_)) == j1 - 1))
+                    ok = livre & (chao >= .004)
+                    d_ = B[t][:3, :3] @ fora
+                    if not ok.any():
+                        j = int(np.argmax(np.where(livre, chao - .0004 * abs(g_), -9)))
+                    elif d_[2] > -.2:                                            # olha para cima ou de lado: cai até encostar
+                        quer = max(-45.0, g_[np.nonzero(ok)[0][-1]])
+                        alvo = quer * np.clip(.75 + d_[2], .6, 1) if quer < 0 else quer
+                        j = np.nonzero(ok)[0][np.argmin(abs(g_[ok] - alvo))]
+                    else:
+                        j = np.nonzero(ok)[0][np.argmin(abs(g_[ok]))]
+                    th[t] = g_[j]
+                th[:qs[0]] = th[qs[0]]
+                th = gauss(th, 1.6)
+                bruto[k] = (B, B @ em_volta(eixo_ang(eixo, th), piv), X0, qs, th)
+            for k, (B, N, X0, _, th) in bruto.items():                           # painéis vizinhos se acertam: sem vinco virado do avesso
+                osso = prefixo + k + n
+                va, vb = ("E", "D") if k in "FT" else ("F", "T")
+                md = slerp(bruto[va][1][:, :3, :3], bruto[vb][1][:, :3, :3], np.full(T, .5))
+                R, piv = slerp(N[:, :3, :3], md, np.full(T, lisa)), c[osso]
+                N = afim(R, apl(N, piv)[:, 0] - vez(R, piv))
+                z = np.array([apl(N[t][None], X0)[0, :, 2].min() for t in range(T)])
+                N[:, 2, 3] += envelope(np.maximum(.003 - z, 0) * (w > 0), 1, .8)
+                novo[osso] = N
+                self.rel_panos[osso + "*"] = (round(float(th[qs].min()), 1), round(float(th[qs].max()), 1))
+        for osso, N in novo.items():                                             # mistura: gira e leva a articulação
+            a, piv = M[osso], c[osso]
+            R = slerp(a[:, :3, :3], N[:, :3, :3], w)
+            o = apl(a, piv)[:, 0] * (1 - w[:, None]) + apl(N, piv)[:, 0] * w[:, None]
+            M[osso] = afim(R, o - vez(R, piv))
+
+    # ---- receitas prontas -----------------------------------------------------------
+    def idle(self):
+        if not hasattr(self, "b_idle"):
+            C = self.f.acoes["idle-loop"](self)
+            for k in C:
+                C[k][-1] = C[k][0]
+            self.C["idle-loop"] = C
+            self.b_idle = {l: np.tile(self.ref[l], (C.T, 1)) for l in LADOS}
+            self.b_idle = self.bracos(C, ciclo=True, solto=np.array([12., 6, 14]))
+            M, rel = self.montar(C, self.b_idle)
+            self.p_idle = self.panos(M, True, self.f.brisa(C.T))
+            self.M_idle, self.r_idle = M, rel
+        return self.M_idle, self.r_idle
+
+    def ciclo(self, C, vento=None, tetos=None, pisos=None, estica_livre=False, **kw):
+        for k in C:
+            C[k][-1] = C[k][0]
+        self.idle()
+        b = self.alcancar(C, self.bracos(C, ciclo=True, **kw), ciclo=True, so_no_cabo=not estica_livre)
+        M, rel = self.montar(C, b)
+        self.panos(M, True, vento, grupos=self._com_tetos(tetos, pisos))
+        return M, rel
+
+    def _com_tetos(self, tetos, pisos=None):
+        gs = self.f.grupos()
+        for p in [p for g in gs for p in g.paineis]:
+            p.teto, p.piso = (tetos or {}).get(p.osso, p.teto), (pisos or {}).get(p.osso, p.piso)
+        return gs
+
+    def no_pano(self, C, ponto, vento=None, grupos=None):
+        """(T, 3): por onde passa, num ciclo, o ponto do pano que no descanso está em `ponto`. Para a mão que segura o pano."""
+        M, _, _ = self.corpo(C)
+        for n in self.m.ossos:
+            if n not in M:
+                M[n] = M[self.m.pai[n]]
+        self.panos(M, True, vento, grupos=grupos)
+        i = np.argsort(np.linalg.norm(self.m.V - ponto, axis=1))[:6]
+        return gauss(self.m.pele_lote(M, i).mean(1), .6, True)
+
+    def do_mundo(self, C, l, pos=None, ded=None, pal=None):
+        """Escreve a mão livre `l` em posição e direções do mundo, qualquer que seja o canal `segue`."""
+        M, _, _ = self.corpo(C)
+        D, w, k = M[P + "Spine2"] @ np.linalg.inv(self.K.peito0), C["segue"], l[0]
+        assert np.allclose(w, w[0]) and w[0, 0] in (0., 1.), "segue tem de ser 0 ou 1"
+        iD = np.linalg.inv(D) if w[0, 0] == 1 else np.broadcast_to(np.eye(4), D.shape)
+        if pos is not None:
+            C["mao" + k] = vez(iD[:, :3, :3], np.broadcast_to(np.asarray(pos, float), (C.T, 3))) + iD[:, :3, 3]
+        for n, v in (("ded", ded), ("pal", pal)):
+            if v is not None:
+                C[n + k] = vez(iD[:, :3, :3], np.broadcast_to(np.asarray(v, float), (C.T, 3)))
+
+    def acao(self, C, entra=6, sai=12, sai_panos=8, entra_panos=5, manual=None, chao_pano=12, tetos=None, pisos=None, veste=None, quieto=0, **kw):
+        """Costura com o idle-loop, resolve braços e panos. `sai` < 0: a ação não volta (morte)."""
+        self.idle()
+        costura(C, self.C["idle-loop"], entra, max(sai, 0))
+        b = self.alcancar(C, self.bracos(C, sai=sai, **kw), sai, **{k: v for k, v in kw.items() if k not in ("liso", "ref", "solta")})
+        if quieto:                                                               # corpo já no chão: o braço para de procurar posição
+            for l in LADOS:
+                p = b[l].copy()
+                p[quieto - 1:] = p[quieto - 1]
+                b[l] = np.where(np.arange(C.T)[:, None] < quieto - 5, b[l], gauss(p, 1.0))
+        M, rel = self.montar(C, b)
+        if sai < 0:                                                              # mão solta que entraria no chão sobe até a pele tocar
+            for volta in range(2):
+                for n in self.m.ossos:
+                    if n not in M:
+                        M[n] = M[self.m.pai[n]]
+                for l in LADOS:
+                    z = self.mais_baixo(M, self.f.medir["mao"][l])
+                    C["mao" + l[0]] = C["mao" + l[0]] + np.c_[np.zeros((C.T, 2)), envelope(np.maximum(.0005 - z, 0) * (C["livre" + l[0]][:, 0] > 0), 1, .8)]
+                M, rel = self.montar(C, b)
+        self.panos(M, False, None, self.p_idle, -1 if sai < 0 else sai_panos, entra_panos, manual=manual, grupos=self._com_tetos(tetos, pisos))
+        if sai < 0 and "SEM_PANO" not in os.environ:
+            if veste:
+                self.saia_nas_pernas(M, **veste)
+            self.panos_no_chao(M, chao_pano, pula=["sec_saia"] if veste else ())
+        return M, rel
+
+
+def passada(C, k, fase, vel, apoio, y0, x0, alto, toca, sai, chuta, fora=0.0, abre=0.0, pico=.85, rola=.10):
+    """Um pé do ciclo, no lugar: no apoio recua a `vel` (m/s) exata; no ar volta com a velocidade casada nas pontas.
+    `apoio` = parte do ciclo no chão; `toca`/`sai`/`chuta` = inclinação do pé (graus); `abre` = arco para fora no ar (m)."""
+    n, s = C.T - 1, 1 if k == "L" else -1
+    f = (np.arange(C.T) / n + fase) % 1.0
+    D, va = vel * apoio * n / FPS, vel * (1 - apoio) * n / FPS
+    u = np.clip((f - apoio) / (1 - apoio), 0, 1)
+    h00, h10, h01, h11 = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u, -2 * u ** 3 + 3 * u ** 2, u ** 3 - u ** 2
+    ar = h00 * D / 2 + h10 * va - h01 * D / 2 + h11 * va
+    y = y0 + np.where(f < apoio, -D / 2 + vel * f * n / FPS, ar)
+    C.ciclos.add("Left" if k == "L" else "Right")
+    C["anda"] = np.full((C.T, 1), float(vel))
+    C["pe" + k] = np.c_[x0 + s * abre * np.sin(np.pi * u) ** 2 * (f >= apoio), y]
+    C["alt" + k] = (alto * np.sin(np.pi * u ** pico) ** 1.6 * (f >= apoio))[:, None]
+    C["gir" + k] = np.full((C.T, 1), float(fora))
+    c = AB.Curva([(a, [float(b)]) for a, b in ((0, toca), (rola * apoio + .02, 0), (.55 * apoio, 0), (apoio, sai), (apoio + .28 * (1 - apoio), chuta), (apoio + .78 * (1 - apoio), toca * 1.15), (1, toca))])
+    C["inc" + k] = np.array([c(x)[0] for x in f])[:, None]
+
+
+class Ficha(SimpleNamespace):
+    """O que cada personagem declara:
+    slug, X (modelo.py), PZ (pose.py), raio (m) do cabo, minimo (dobra mínima dos dedos), pega(s_mm) -> ponto do cabo;
+    parado (canais), acoes {nome: f(cena)} (idle devolve os canais; as outras, (M, relatório)), grupos() -> [Grupo], brisa(T);
+    obst {osso: peças} que os braços evitam, r_ante e r_mao (m), op {lado: limites do braço}, prona;
+    vel {ação: m/s}, pares da régua (`medir`), eventos."""
+
+
+# ==========================================================================
+# 7. Base de trabalho: malha igual à do .glb, palmas, dedos e pose parada
+# ==========================================================================
+def preparar(ficha, trab, versao):
+    """Refaz a malha do modelo.py sem exportar e guarda .blend, faces por peça e, na cheia, mãos e parada."""
+    from . import pose as PO
+    trab = pathlib.Path(trab)
+    trab.mkdir(parents=True, exist_ok=True)
+    X, PZ = ficha.X, ficha.PZ
+    c = X.cena()
+    c, ob, J, p, _, inf = X.gerar(versao, False, c)
+    np.savez(trab / f"{versao}_info.npz", pecas=np.array(list(inf["fx"])), fx=np.array(list(inf["fx"].values())))
+    if versao == "cheia":
+        ps, _ = PZ.POSES["parada"](c)
+        d = {"M_" + o: ps.delta(o) for o in ps.n}
+        psi = np.arange(-25, 26, 5)
+        for l, s in LADOS.items():
+            d["palma_" + l] = c.palma[l]
+            tab = []
+            for g in psi:
+                q = PO.Pose(c)
+                e = np.array([s * math.sin(math.radians(g)), -math.cos(math.radians(g)), 0])
+                r = PO.fechar(q, l, c.palma[l] - e * .1, c.palma[l] + e * .1, ficha.raio, minimo=ficha.minimo)
+                tab.append([x for n in Corpo.NOMES for x in r[n][:3]] + r["Thumb"][:3])
+            d["dedos_" + l] = np.array(tab, float)
+        np.savez(trab / "base.npz", psi=psi, **d)
+    for i in bpy.data.images:
+        if not i.packed_file and i.has_data:
+            i.pack()
+    arm = c.arm
+    arm.name, arm.data.name = ficha.slug, ficha.slug + "_esqueleto"
+    for o in [o for o in bpy.data.objects if o not in (ob, arm)]:
+        o.parent = None
+        bpy.data.objects.remove(o, do_unlink=True)
+    ob.name = ficha.slug
+    for b in arm.pose.bones:
+        b.matrix_basis.identity()
+    bpy.ops.outliner.orphans_purge(do_recursive=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(trab / f"{versao}.blend"), compress=True)
+    print(f"[{ficha.slug}] base {versao}: {len(J.V)} vértices")
+
+
+def gravar(trab, nome, M, C=None):
+    np.savez(pathlib.Path(trab) / f"{nome}.npz", **M)
+
+
+def ler(trab, nome):
+    z = np.load(pathlib.Path(trab) / f"{nome}.npz")
+    return {k: z[k] for k in z.files}
+
+
+def resumo(nome, cena, M, rel):
+    print(f"[{nome}] {len(M['sec_arma'])} quadros; panos {cena.rel_panos}")
+    if nome == "death":
+        V, sh = cena.m.pele(M, len(M["sec_arma"]) - 1), {l: apl(M[P + l + "Shoulder"], cena.m.cab[P + l + "Arm"])[-1, 0].round(2).tolist() for l in LADOS}
+        print("   deitado: de", V.min(0).round(3).tolist(), "a", V.max(0).round(3).tolist(), "ombros", sh)
+    for l in LADOS:
+        r = rel[l]
+        f = lambda k: f"{r[k].min():.0f}@{int(r[k].argmin()) + 1}..{r[k].max():.0f}@{int(r[k].argmax()) + 1}"  # noqa: E731,B023
+        print(f"   {l:5s} erro {r['erro'].max():.1f} mm  torção {f('torce')}  dobra {f('dobra')}  lado {f('lat')}  frente {f('fr')}  cotovelo {f('cot')}  sobra {f('sobra')}"
+              f"  joelho {f('joelho')}  perna {r['perna'].max():.3f}  falta pé {r['falta_pe'].max():.1f} mm")
+        q = np.nonzero((abs(r["torce"]) > 82) | (r["dobra"] > 62) | (r["erro"] > 2))[0]
+        if len(q):
+            print("      punho: " + " ".join(f"{i + 1}:{r['torce'][i]:.0f}/{r['dobra'][i]:.0f}" + (f"/e{r['erro'][i]:.0f}" if r["erro"][i] > 2 else "") for i in q))
+        q = np.nonzero(r["sobra"] < 4)[0]
+        if len(q):
+            print("      braço no limite: " + " ".join(f"{i + 1}:{r['sobra'][i]:.0f}" for i in q))
+
+
+# ==========================================================================
+# 8. Régua: tudo em mm, em todos os quadros
+# ==========================================================================
+RAIOS = [Vector(x).normalized() for x in ((.12, .29, .95), (-.31, .2, -.93), (.9, .11, .42), (-.85, -.37, .37), (.21, -.94, .27))]
+
+
+def cruza(V, Fa, Fb):
+    """Quantos pares de triângulos se cortam."""
+    return len(BVHTree.FromPolygons(V.tolist(), Fa.tolist()).overlap(BVHTree.FromPolygons(V.tolist(), Fb.tolist())))
+
+
+def entra(V, idx, Fb, perto=.05, n_ok=.5):
+    """O quanto os pontos `idx` passam para dentro da superfície Fb (mm, 0 se nada), e a menor distância por fora."""
+    arv = BVHTree.FromPolygons(V.tolist(), Fb.tolist())
+    f, d = 0.0, 99.0
+    onde = None
+    for i in idx:
+        p = Vector(V[i])
+        h = arv.find_nearest(p, perto)
+        if h[0] is None:
+            continue
+        x = (p - h[0]).dot(h[1])
+        if x < 0 and abs(x) >= n_ok * h[3]:
+            if -x > f:
+                f, onde = -x, int(i)
+        else:
+            d = min(d, h[3])
+    return f * 1000, d * 1000, onde
+
+
+def cobre(m, M, t, dentro, fora, zmax=9.0):
+    """Quanto a perna passa para fora do pano (mm): do pano, um raio pela normal dele; se o primeiro encontro é com a face
+    de dentro da perna, o ponto está dentro dela e a distância à pele mais próxima é o atravessamento.
+    `zmax`: altura no descanso acima da qual o pano está escondido por outra peça."""
+    V = m.pele(M, t)
+    pior = 0.0
+    f = m.tris(*fora)
+    f = f[m.V[f][:, :, 2].max(1) < zmax]
+    n = np.cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]])
+    nv = np.zeros_like(V)
+    for k in range(3):
+        np.add.at(nv, f[:, k], n)
+    u = np.unique(f)
+    pts, nor = np.vstack([V[u], V[f].mean(1)]), nrm(np.vstack([nv[u], n]) + 1e-12)
+    for peca in dentro:
+        arv = BVHTree.FromPolygons(V.tolist(), m.tris(peca).tolist())
+        for q, d in zip(pts, nor):
+            h = arv.ray_cast(Vector(q), Vector(d), .15)
+            if h[0] is not None and h[1].dot(Vector(d)) > 0:
+                pior = max(pior, arv.find_nearest(Vector(q))[3])
+    return pior * 1000
+
+
+def patinar(m, M, vel, pecas, de=0, ate=None):
+    """Maior deslize do pé no chão por quadro e a soma do pior apoio (mm), contra um piso que recua a `vel`."""
+    T, pior, soma = len(M["sec_arma"]), 0.0, 0.0
+    for l in LADOS:
+        V = m.pele_lote(M, m.verts(*pecas[l]))
+        chao, ac = V[..., 2] < .0015, 0.0
+        for t in range(de, (ate or T) - 1):
+            c = chao[t] & chao[t + 1]
+            if not c.any():
+                ac = 0.0
+                continue
+            d = V[t + 1][c][:, :2] - V[t][c][:, :2] - (0, vel / FPS)
+            k = np.linalg.norm(d, axis=1).min() * 1000
+            ac += k
+            pior, soma = max(pior, k), max(soma, ac)
+    return round(pior, 2), round(soma, 2)
+
+
+def diferenca(m, A, a, B, b):
+    d = g = 0.0
+    for o in m.ossos:
+        X, Y, c = A[o][a], B[o][b], m.cab[o]
+        d = max(d, np.linalg.norm((X[:3, :3] - Y[:3, :3]) @ c + X[:3, 3] - Y[:3, 3]) * 1000)
+        g = max(g, float(deg(np.arccos(np.clip((np.trace(X[:3, :3].T @ Y[:3, :3]) - 1) / 2, -1, 1)))))
+    return round(d, 3), round(g, 3)
+
+
+def emenda(m, M, idle, nome):
+    """(mm, graus): pose no começo e no fim contra o idle-loop (ou a volta do próprio ciclo) e o passo do último quadro."""
+    T = len(M["sec_arma"])
+    if nome in LOOPS:
+        def passo(a, b):
+            return max(np.linalg.norm((M[o][b] - M[o][a])[:3, :3] @ m.cab[o] + (M[o][b] - M[o][a])[:3, 3]) * 1000 for o in m.ossos)
+        return dict(fim=diferenca(m, M, T - 1, M, 0), passo_na_emenda=round(passo(T - 2, T - 1), 2), passo_seguinte=round(passo(0, 1), 2))
+    r = dict(comeco=diferenca(m, M, 0, idle, 0))
+    if nome != "death":
+        r |= dict(fim=diferenca(m, M, T - 1, idle, 0), penultimo=diferenca(m, M, T - 2, idle, len(idle["sec_arma"]) - 2))
+    return r
+
+
+def medir_uma(ficha, trab, versao, nome):
+    m, M, I = Modelo(trab, versao), ler(trab, nome), ler(trab, "idle-loop")
+    T, md = len(M["sec_arma"]), ficha.medir
+    tem = lambda ps: [p for p in ps if p in m.peca]  # noqa: E731
+    arma = m.tris(*md["arma"])
+    va = np.unique(arma)
+    r = {k: np.zeros(T) for k in ("chao_corpo", "chao_pano", "chao_arma", "arma_corta")}
+    pano = m.verts(*tem(md["pano"]))
+    corpo = np.setdiff1d(np.arange(len(m.V)), np.r_[va, pano])
+    maos = {l: m.verts(*tem(md["mao"][l])) for l in LADOS}
+    dono = m.W.argmax(1)
+    maos = {l: v[[("Hand" in m.ossos[dono[i]]) for i in v]] for l, v in maos.items()}
+    livre = np.load(pathlib.Path(trab) / f"{nome}_livre.npz")
+    for k in md["pares"]:
+        r[k] = np.zeros(T)
+    for k in md["cobre"]:
+        r[k] = np.zeros(T)
+    r |= {"mao_L": np.zeros(T), "mao_R": np.zeros(T)}
+    fora_mao = m.tris(*tem(md["corpo_todo"]))
+    nm = np.array(["Hand" in m.ossos[i] for i in dono])
+    fora_mao = fora_mao[~nm[fora_mao].any(1)]
+    for t in range(T):
+        V = m.pele(M, t)
+        r["chao_corpo"][t], r["chao_pano"][t], r["chao_arma"][t] = -V[corpo, 2].min() * 1000, -V[pano, 2].min() * 1000, -V[va, 2].min() * 1000
+        r["arma_corta"][t] = cruza(V, arma, fora_mao)
+        ar = BVHTree.FromPolygons(V.tolist(), arma.tolist())
+        for l in LADOS:
+            r["mao_" + l[0]][t] = 0 if livre[l][t] > 0 else min(ar.find_nearest(p)[3] for p in V[maos[l]].tolist()) * 1000
+        for k, (a, b) in md["pares"].items():
+            r[k][t] = entra(V, m.verts(*tem(a)), m.tris(*tem(b)))[0]
+        for k, (a, b, *z) in md["cobre"].items():
+            r[k][t] = cobre(m, M, t, tem(a), tem(b), *z)
+    out = dict(versao=versao, acao=nome, quadros=T, emenda=emenda(m, M, I, nome), pior={k: (round(float(v.max()), 1), int(v.argmax()) + 1, int((v > 3).sum())) for k, v in r.items()})
+    if nome != "death":
+        out["patina"] = patinar(m, M, ficha.vel.get(nome, 0.0), md["sola"])
+    np.savez(pathlib.Path(trab) / f"regua_{nome}_{versao}.npz", **r)
+    return out
+
+
+def medir(ficha, trab, nomes=None):
+    trab = pathlib.Path(trab)
+    ps = [(v, n) for n in nomes or ORDEM for v in VERSOES]
+    _paralelo(ficha, [("_medir", trab, v, n) for v, n in ps])
+    tudo = [json.loads((trab / f"medida_{n}_{v}.json").read_text()) for v, n in ps]
+    for t in tudo:
+        print(f"== {t['acao']} ({t['versao']}) {t['quadros']} q; patina {t.get('patina')}; emenda {t['emenda']}")
+        print("   " + "; ".join(f"{k} {v[0]}@{v[1]}" + (f" ({v[2]}q>3)" if v[2] else "") for k, v in t["pior"].items()))
+    return tudo
+
+
+# ==========================================================================
+# 9. Processos, exportação e imagens
+# ==========================================================================
+def _paralelo(ficha, cmds, n=2):
+    fila, vivos, falhou = list(cmds), [], []
+    while fila or vivos:
+        while fila and len(vivos) < n:
+            c = fila.pop(0)
+            vivos.append((c, subprocess.Popen([sys.executable, str(ficha.arquivo), *map(str, c)])))
+        vivos[0][1].wait()
+        for x in [x for x in vivos if x[1].poll() is not None]:
+            if x[1].returncode:
+                falhou.append(x[0])
+            vivos.remove(x)
+    if falhou:
+        raise SystemExit(f"falhou: {falhou}")
+
+
+def acoes_no_esqueleto(ficha, m, trab):
+    """As sete ações como chaves no esqueleto, uma faixa NLA por ação; descanso em T-pose."""
+    arm, acoes = m.arm, []
+    bpy.context.view_layer.objects.active = arm
+    for o in bpy.data.objects:
+        o.select_set(o == arm)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in arm.data.edit_bones:
+        b.use_connect = False                                                            # osso ligado ignora translação
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"
+        pb.matrix_basis = Matrix()
+    for n in ORDEM:
+        B = m.basis(ler(trab, n))
+        lista = []
+        for t in range(len(B["sec_arma"])):
+            d = {}
+            for o in m.ossos:
+                X = Matrix(B[o][t].tolist())
+                if X.translation.length < 2e-5:
+                    X.translation = (0, 0, 0)
+                d[o] = X
+            lista.append(d)
+        acoes.append(AB.gravar_acao(arm, n, lista, n in LOOPS))
+    s = bpy.context.scene
+    s.render.fps, s.render.fps_base = FPS, 1.0
+    s.frame_start, s.frame_end = 1, max(int(a.frame_range[1]) for a in acoes)
+    AB.preparar_nla(arm, acoes)
+    for pb in arm.pose.bones:
+        pb.matrix_basis = Matrix()
+    s.frame_set(1)
+    bpy.context.view_layer.update()
+    return acoes
+
+
+def _limpo(arq):
+    dados = arq.read_bytes()
+    sujo = [x.decode() for x in (b"/home/", b"/tmp/", b"/root/", b"/usr/") if x in dados]
+    assert not sujo, f"{arq.name}: caminho de máquina {sujo}"
+    print(f"  {arq.name}: {len(dados) / 1024:.0f} KB")
+
+
+def _sem_escala(glb):
+    """O exportador escreve um canal de escala por osso, sempre 1: tira os canais (o binário fica como está)."""
+    import struct
+    d = glb.read_bytes()
+    n = struct.unpack("<I", d[12:16])[0]
+    g, resto = json.loads(d[20:20 + n]), d[20 + n:]
+    for a in g["animations"]:
+        fica, novos = [], []
+        for c in a["channels"]:
+            sm = a["samplers"][c["sampler"]]
+            if c["target"]["path"] == "scale":
+                ac = g["accessors"][sm["output"]]
+                v = np.frombuffer(d, "<f4", ac["count"] * 3, 28 + n + g["bufferViews"][ac["bufferView"]].get("byteOffset", 0) + ac.get("byteOffset", 0))
+                assert np.abs(v - 1).max() < 1e-4, "ação com escala"
+                continue
+            c["sampler"] = len(novos)
+            novos.append(sm)
+            fica.append(c)
+        a["channels"], a["samplers"] = fica, novos
+    j = json.dumps(g, separators=(",", ":"), ensure_ascii=False).encode()
+    j += b" " * (-len(j) % 4)
+    glb.write_bytes(struct.pack("<4sII", b"glTF", 2, 20 + len(j) + len(resto)) + struct.pack("<I4s", len(j), b"JSON") + j + resto)
+
+
+def exportar(ficha, trab, mapas, destino, versao):
+    """.glb e .fbx com as sete ações e o material de comum/materiais.py. `mapas`: pasta com cheia/ e leve/. Malha, UV e
+    pesos saem como o modelo.py os fez. O _mixamo.fbx não é tocado: continua só com os 52 ossos, sem ações."""
+    import humano as H
+    from . import materiais as MT
+    destino, mapas = pathlib.Path(destino).resolve(), pathlib.Path(mapas).resolve() / versao
+    nome = ficha.slug + ("" if versao == "cheia" else "_leve")
+    m = Modelo(trab, versao)
+    acoes_no_esqueleto(ficha, m, trab)
+    for i in list(bpy.data.images):
+        bpy.data.images.remove(i)
+    MT.ligar(m.ob, mapas, fbx=True)
+    H.exportar_fbx(mapas / f"{nome}.fbx", animacoes=True)                                # ao lado das imagens: o caminho gravado some
+    (mapas / f"{nome}.fbx").replace(destino / f"{nome}.fbx")
+    MT.ligar(m.ob, mapas)
+    bpy.ops.outliner.orphans_purge(do_recursive=True)
+    bpy.ops.export_scene.gltf(filepath=str(destino / f"{nome}.glb"), export_format="GLB", export_apply=False, export_skins=True, export_cameras=False, export_lights=False, export_yup=True, export_influence_nb=4,
+                              export_image_format="AUTO", export_attributes=False, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_frame_step=1, export_anim_slide_to_zero=True,
+                              export_optimize_animation_size=True, export_reset_pose_bones=True, export_def_bones=False)
+    _sem_escala(destino / f"{nome}.glb")
+    for x in (".glb", ".fbx"):
+        _limpo(destino / (nome + x))
+    print("  ações:", AB.acoes_do_glb(destino / f"{nome}.glb"))
+
+
+def _poe(m, B, t):
+    for o in m.ossos:
+        m.arm.pose.bones[o].rotation_mode = "QUATERNION"
+        m.arm.pose.bones[o].matrix_basis = Matrix(B[o][t].tolist())
+    bpy.context.view_layer.update()
+
+
+def prova(ficha, trab, nome, quadros, vistas, saida, versao="cheia", px=(300, 330), am=10, larg=2.1, alvo=(0, -.15, .85), colunas=None):
+    """Folha de contato para revisar: uma linha por vista (azimute, elevação). Sai do .npz, sem exportar."""
+    from PIL import Image, ImageDraw
+    from . import vista as VI
+    m, M = Modelo(trab, versao), ler(trab, nome)
+    B = m.basis(M)
+    VI.uma_face(m.ob)
+    VI.estudio(chao="#3A3E48", ganho=.62)
+    _quadriculado()
+    tmp = pathlib.Path(saida).with_suffix(".tmp.png")
+    I = []
+    for az, el in vistas:
+        for q in quadros:
+            _poe(m, B, q - 1)
+            VI.foto(tmp, az, el, alvo, larg, px, am)
+            x = Image.open(tmp).convert("RGB")
+            ImageDraw.Draw(x).text((5, 3), f"{q}  az{az} el{el}", fill="#FFFFFF")
+            I.append(x)
+    n = colunas or len(quadros)
+    T = Image.new("RGB", (px[0] * n, px[1] * math.ceil(len(I) / n)))
+    for i, x in enumerate(I):
+        T.paste(x, (px[0] * (i % n), px[1] * (i // n)))
+    T.save(saida)
+    tmp.unlink(missing_ok=True)
+
+
+def _quadriculado():
+    """Piso em quadros de 25 cm, para ver se o pé escorrega."""
+    bpy.data.objects["_chao"].scale = (3, 3, 1)
+    nt = bpy.data.materials["_chao"].node_tree
+    ch, g, mp = (nt.nodes.new(x) for x in ("ShaderNodeTexChecker", "ShaderNodeNewGeometry", "ShaderNodeVectorMath"))
+    a = nt.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3]
+    ch.inputs["Color1"].default_value, ch.inputs["Color2"].default_value, ch.inputs["Scale"].default_value = (*a, 1), (*[x * .68 for x in a], 1), 4
+    mp.operation, mp.name, mp.inputs[1].default_value = "ADD", "desl", (.003, .003, .007)
+    nt.links.new(g.outputs["Position"], mp.inputs[0])
+    nt.links.new(mp.outputs[0], ch.inputs["Vector"])
+    nt.links.new(ch.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+VISTA = {"34": (35, 12), "alto": (20, 52)}
+
+
+def _abrir_glb(ficha, pasta, versao="cheia"):
+    """O .glb entregue, como a engine o recebe: uma face só, esqueleto sem ação escolhida, luz do estúdio e piso quadriculado."""
+    from . import vista as VI
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    s.render.fps, s.render.fps_base = FPS, 1.0                                           # o importador converte segundos em quadros
+    bpy.ops.import_scene.gltf(filepath=str(pathlib.Path(pasta) / (ficha.slug + ("" if versao == "cheia" else "_leve") + ".glb")))
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    for o in bpy.data.objects:
+        if o.type == "MESH" and not any(x.type == "ARMATURE" for x in o.modifiers):
+            o.hide_render = True
+        elif o.type == "MESH":
+            VI.uma_face(o)
+    ad = arm.animation_data or arm.animation_data_create()
+    ad.action = None
+    for t in list(ad.nla_tracks):
+        ad.nla_tracks.remove(t)
+    VI.estudio(chao="#3A3E48", ganho=.62)
+    _quadriculado()
+    return arm
+
+
+def _acao(arm, nome):
+    ad = arm.animation_data
+    ad.action = next(a for a in bpy.data.actions if a.name == nome or a.name.startswith(nome + "_"))
+    if ad.action_slot is None and ad.action.slots:
+        ad.action_slot = ad.action.slots[0]
+    return ad.action
+
+
+def _enquadra(ficha, nome):
+    return ficha.quadro.get(nome, (2.05, (0, -.15, .84)))
+
+
+def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
+    """Um .gif por ação, do .glb final, com piso; nos ciclos o piso anda na velocidade da ação."""
+    from PIL import Image
+    from . import vista as VI
+    pasta = pathlib.Path(pasta).resolve()
+    arm = _abrir_glb(ficha, pasta)
+    act = _acao(arm, nome)
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    passo = passo or (4 if nome == "idle-loop" else 3 if nome == "alert" else 2)
+    qs = list(range(f0, f1 + (0 if nome in LOOPS else 1), passo))
+    larg, alvo = _enquadra(ficha, nome)
+    if vista == "alto":
+        alvo = (alvo[0], alvo[1] - .05, alvo[2] - .15)
+    tmp = pathlib.Path(tmp) / f"_{ficha.slug}_{nome}_{vista}.png"
+    quad, s = [], bpy.context.scene
+    for q in qs:
+        s.frame_set(q)
+        bpy.data.materials["_chao"].node_tree.nodes["desl"].inputs[1].default_value = (.003, .003 - ficha.vel.get(nome, 0) * (q - f0) / FPS, .007)
+        VI.foto(tmp, *VISTA[vista], alvo, larg, (px, px), am, True)
+        quad.append(Image.open(tmp).convert("RGB"))
+    tmp.unlink()
+    dur = [int(1000 * passo / FPS / 10) * 10 for _ in quad]                              # GIF só aceita centésimos
+    if nome not in LOOPS:
+        dur[-1] = 900
+    a = np.concatenate([np.asarray(x).reshape(-1, 3) for x in quad[::max(len(quad) // 12, 1)]])   # paleta por k-médias, com as cores raras protegidas
+    cor, n_ = np.unique(a // 3, axis=0, return_counts=True)
+    cor, n_ = cor * 3.0 + 1, n_ ** .4
+    k = cor[np.random.default_rng(3).choice(len(cor), 128, replace=False, p=n_ / n_.sum())]
+    for _ in range(14):
+        i = cKDTree(k).query(cor)[1]
+        p = np.bincount(i, n_, 128)
+        k = np.where(p[:, None] > 0, np.stack([np.bincount(i, n_ * cor[:, c], 128) for c in range(3)], 1) / np.maximum(p, 1e-9)[:, None], k)
+    pal = Image.new("P", (1, 1))
+    pal.putpalette(k.round().astype(np.uint8).tobytes())
+    for i in range(1, len(quad)):                                                        # ruído do render não vira mudança
+        x, y = np.asarray(quad[i]).astype(int), np.asarray(quad[i - 1]).astype(int)
+        quad[i] = Image.fromarray(np.where((np.abs(x - y).max(2) < 10)[..., None], y, x).astype(np.uint8))
+    im = [x.quantize(palette=pal, dither=Image.NONE) for x in quad]
+    d = pasta / "animacoes"
+    d.mkdir(exist_ok=True)
+    arq = d / (nome + ("_alto" if vista == "alto" else "") + ".gif")
+    im[0].save(arq, save_all=True, append_images=im[1:], duration=dur, loop=0, optimize=True)
+    print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
+
+
+GIFS = [(n, "34") for n in ORDEM] + [(n, "alto") for n in ("attack", "death")]
+
+
+def imagens(ficha, pasta, tmp, am=36):
+    """rig_teste.png: oito poses das ações, na cheia e na leve, do .glb final."""
+    from PIL import Image, ImageDraw
+    from . import vista as VI
+    pasta, tmp, fx = pathlib.Path(pasta).resolve(), pathlib.Path(tmp) / f"_{ficha.slug}_rig.png", []
+    for v in VERSOES:
+        arm = _abrir_glb(ficha, pasta, v)
+        for n, q in ficha.poses_rig:
+            act = _acao(arm, n)
+            bpy.context.scene.frame_set(int(act.frame_range[0]) + q - 1)
+            larg, alvo = _enquadra(ficha, n)
+            VI.foto(tmp, 32, 14, alvo, larg, (400, 400), am, True)
+            x = Image.open(tmp).convert("RGB")
+            ImageDraw.Draw(x).text((8, 6), f"{v}: {n}, quadro {q}", fill="#FFFFFF")
+            fx.append(x)
+    T = Image.new("RGB", (400 * 4, 400 * math.ceil(len(fx) / 4)))
+    for i, x in enumerate(fx):
+        T.paste(x, (400 * (i % 4), 400 * (i // 4)))
+    T.save(pasta / "rig_teste.png", optimize=True)
+    tmp.unlink(missing_ok=True)
+    print("  rig_teste.png")
+
+
+def folha_cmd(ficha, a):
+    """prova TRAB ação q1,q2,... az/el,az/el saida [versao] [larg] [px]"""
+    trab, nome, qs, vs, saida = a[:5]
+    v = a[5] if len(a) > 5 else "cheia"
+    larg = float(a[6]) if len(a) > 6 else ficha.quadro.get(nome, (2.1, (0, -.15, .85)))[0]
+    px = int(a[7]) if len(a) > 7 else 300
+    alvo = tuple(float(x) for x in a[8].split(",")) if len(a) > 8 else ficha.quadro.get(nome, (2.1, (0, -.15, .85)))[1]
+    prova(ficha, trab, nome, [int(q) for q in qs.split(",")], [tuple(float(y) for y in x.split("/")) for x in vs.split(",")], saida, v, (px, int(px * 1.1)), 10, larg, alvo)
+
+
+def principal(ficha, a):
+    if not a:
+        raise SystemExit(sys.modules["__main__"].__doc__)
+    cmd, a = a[0], a[1:]
+    if cmd == "base":
+        if len(a) == 1:
+            return _paralelo(ficha, [("base", a[0], v) for v in VERSOES])
+        return preparar(ficha, *a)
+    if cmd == "resolver":
+        c = Cena(ficha, a[0])
+        for n in a[1:] or ORDEM:
+            r = c.idle() if n == "idle-loop" else ficha.acoes[n](c)
+            if n == "idle-loop":
+                c.rel_panos = c.rel_panos if hasattr(c, "rel_panos") else {}
+            gravar(a[0], n, r[0])
+            livre = ficha.sem_mao(n, len(r[0]["sec_arma"]))
+            np.savez(pathlib.Path(a[0]) / f"{n}_livre.npz", **livre)
+            resumo(n, c, *r)
+        return
+    if cmd == "medir":
+        return medir(ficha, a[0], a[1:])
+    if cmd == "_medir":
+        r = medir_uma(ficha, *a)
+        return pathlib.Path(a[0], f"medida_{a[2]}_{a[1]}.json").write_text(json.dumps(r, default=float, ensure_ascii=False))
+    if cmd == "exportar":
+        if len(a) == 4:
+            return exportar(ficha, *a)
+        return _paralelo(ficha, [("exportar", *a[:3], v) for v in VERSOES])
+    if cmd == "gifs":
+        return _paralelo(ficha, [("_gif", *a[:2], n, v) for n, v in GIFS if not a[2:] or n in a[2:]])
+    if cmd == "_gif":
+        return gif(ficha, *a)
+    if cmd == "imagens":
+        return imagens(ficha, *a)
+    if cmd == "prova":
+        return folha_cmd(ficha, a)
+    raise SystemExit(f"comando desconhecido: {cmd}")

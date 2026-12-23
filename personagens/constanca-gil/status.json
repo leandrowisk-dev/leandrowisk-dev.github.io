@@ -35,9 +35,10 @@
     },
     "animador": {
       "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "em_andamento",
-      "nota": "Sete ações de gente comum"
+      "estado": "correcao",
+      "nota": "Saia na queda e golpe mais forte"
     }
   },
-  "atualizado": "2026-12-23T08:03:08+00:00"
+  "atualizado": "2026-12-23T09:10:47+00:00",
+  "rodada": 2
 }
