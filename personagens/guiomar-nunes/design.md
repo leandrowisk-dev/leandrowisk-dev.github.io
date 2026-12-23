@@ -206,6 +206,9 @@ na ponta, e não tem o choque antes. Os pés acabam onde começaram: ela não av
 A 52°: disco claro, véu claro em cima, sino escuro comprido atrás com a borda de poeira, duas solas. A Maria também cai de frente, mas esticada no chão com a pá ao
 lado; esta é a única **sobre** alguma coisa. Sem sangue. Ocupa 1,85 × 1,0 m; com o cutelo, até 1,85 × 1,3.
 
+**A tampa tem de se ler a 52°** (condição do Diretor): madeira à vista em pelo menos um terço do disco, com 90 ou mais de borda livre do lado da frente e do lado direito da
+cabeça. A cabeça pousa 60 atrás do centro; o véu cai só para a esquerda; os antebraços ficam para dentro da borda. Se no render o disco não aparecer, avance a tampa mais 60.
+
 ## 9. Ossos extras e encaixes
 **Doze** além dos 52, o teto:
 - `sec_arma` (mão direita); `sec_tampa` (**mão esquerda**: solta-se dela no fim da `death` e abre no `attack` sem torcer o punho); `sec_veu` (filho de `Neck`, a
@@ -225,7 +228,8 @@ lado; esta é a única **sobre** alguma coisa. Sem sangue. Ocupa 1,85 × 1,0 m; 
 
 - **Anime as pernas primeiro para dentro desses limites**, depois calcule a saia com `comum/saia.py` (`ciclo`, duas voltas ou mais). Se um joelho furar, encurte o passo, não
   alargue o pano. Meta: perna fora **0** nos ciclos, barra no chão até 5.
-- A velocidade que sai daí é ~0,7 m/s a andar e ~1,9 a correr. É de propósito: ela não persegue ninguém.
+- **Para o jogo: velocidade própria, 0,7 m/s a andar e 1,9 m/s a correr** (aprovada pelo Diretor). É de propósito: ela não persegue ninguém. Não a mova à velocidade
+  dos outros: os pés deslizam e a perna fura o pano.
 - Os pontos da barra em pé estão a menos de 15 do chão, onde o `saia.py` já liga o atrito: em `idle`, `walk` e `run`, baixe `atrito` para ~15, senão a barra cola e
   dá saltos.
 
@@ -284,3 +288,6 @@ chaves; cutelo quadrado com fio.
 **Não incluir:** avental, touca de freira, pano no queixo, preto puro, cruz, terço, corda, barra rasgada, bolsa, aro de ferro na tampa, vinho, sangue, osso.
 **Corpo:** as prontas saíram magras. Quero barriga e quadril cheios **antes** de vestir: quadril de 480 ou mais. Se faltar, some `measure-hips-circ` e `measure-waist-circ`.
 **T-pose:** a tampa fica em pé na mão esquerda, face para a frente, de z ~1035 a ~1515: não muda a altura. O cutelo fica deitado ao longo de Y.
+
+## Histórico de correções
+- 2026-12-23 — Aprovado pelo Diretor. Velocidade própria anotada para o jogo; leitura da tampa sob a cabeça na `death` medida e obrigatória.

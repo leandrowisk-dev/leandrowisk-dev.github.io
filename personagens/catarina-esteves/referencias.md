@@ -39,7 +39,7 @@ Os motivos foram combinados aqui; nenhuma figura ou peça das fontes foi copiada
 
 ## Incerto
 - **Manto em X, na frente e nas costas:** não achei fonte medieval. O roteiro pede "cruzado no peito e atado atrás"; o segundo X, nas costas, é decisão do
-  design do grupo, e o caminho do pano é invenção minha.
+  design do grupo, e o caminho do pano é invenção minha. O Diretor aprovou como licença.
 - **Nó no alto da testa:** sem fonte medieval; decisão do grupo.
 - **Manga cortada acima do cotovelo:** ideia minha. Serve para mostrar o braço sem repetir o rolo de manga dos outros.
 - Peso do batedor (~0,9 kg): calculado para madeira de densidade comum.
