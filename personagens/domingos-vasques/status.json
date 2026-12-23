@@ -38,9 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Sete ações"
+      "estado": "correcao",
+      "nota": "O avesso do avental fura a frente quando dobra"
     }
   },
-  "atualizado": "2026-12-23T16:44:52+00:00"
+  "atualizado": "2026-12-23T18:32:24+00:00",
+  "rodada": 2
 }

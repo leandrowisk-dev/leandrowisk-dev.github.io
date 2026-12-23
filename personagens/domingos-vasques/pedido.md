@@ -20,3 +20,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Props: peças prontas nas duas versões. Diretor aprovou. Modelador trabalhando no corpo e na roupa.
 - 2026-12-23 — Modelador entregou; Diretor aprovou. Tenaz abre até 8°, mão fixa. Seguem Materiais e Animador.
 - 2026-12-23 — Materiais entregou; Diretor aprovou (couro lustrado na barriga, ferro preto com brilho só no gasto).
+- 2026-12-23 — Animador entregou as sete ações; Diretor aprovou a atuação e devolveu o avental: o avesso atravessa a frente nas dobras.
