@@ -4,6 +4,9 @@
 > Quando terminar com o lacaio eu quero que faça 10 componeses diferentes com roupas e armas
 > diferentes 5 homens e 5 mulheres.
 
+> São inimigos do necromante, só que o necromante é o cara mau da história e os camponeses moram
+> numa vila na qual o necromante quer tomar.
+
 ## Proposta do Diretor (o usuário ainda não confirmou)
 Gente do vale abaixo do mosteiro, serra de Trás-os-Montes, 1350. Cada um com ofício, corpo, idade,
 roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
@@ -30,5 +33,5 @@ roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
 - Não repetir a roçadoura do lacaio nem o cajado do Venâncio.
 - Fazer um homem e uma mulher completos primeiro, mostrar, e só depois os outros oito.
 
-## Em aberto
-- São aliados, inimigos ou só moradores?
+- São gente comum defendendo a casa, não soldados: arma de trabalho, roupa de trabalho, coragem e medo.
+  Pose de quem defende, nunca de guerreiro treinado. O vilão é o necromante.

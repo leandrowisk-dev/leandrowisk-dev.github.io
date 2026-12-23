@@ -47,3 +47,4 @@
 - 2026-12-22 — Seis kits de armadura e arma (Couro, Ferro, Aço, Gravado, Encantado, Abismo).
 - 2026-12-22 — Revisor (rodada 4): aprovado com ressalvas, 10 consertos feitos. Rodada 5: APROVADO.
 - 2026-12-22 — Diretor: personagem aprovado e fechado (ficha.md).
+- 2026-12-23 — Usuário definiu: o necromante é o vilão da história e quer tomar a vila dos camponeses. Roteiro volta ao Roteirista; modelo, kits e animações não mudam.
