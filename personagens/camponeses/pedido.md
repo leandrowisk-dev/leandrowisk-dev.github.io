@@ -21,7 +21,7 @@ roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
 | M1 | Ceifeira | foice de mão | saia presa na cintura, lenço e chapéu de palha | média, firme, 30 |
 | M2 | Padeira | pá de forno | avental claro, mangas arregaçadas, lenço | grande, forte, 45 |
 | M3 | Caçadora | arco curto | túnica até o joelho, calça justa, aljava | alta, magra, 25 |
-| M4 | Lavadeira | batedor de roupa | saia molhada na barra, xale cruzado no peito | baixa, robusta, 35 |
+| M4 | Lavadeira | batedor de roupa | saia molhada na barra, manto curto cruzado no peito | baixa, robusta, 35 |
 | M5 | Taberneira viúva | cutelo e tampa de barril como escudo | vestido escuro, véu, cinto com chaves | cheia, 55 |
 
 ## Premissas
@@ -35,3 +35,6 @@ roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
 
 - São gente comum defendendo a casa, não soldados: arma de trabalho, roupa de trabalho, coragem e medo.
   Pose de quem defende, nunca de guerreiro treinado. O vilão é o necromante.
+
+## Log
+- 2026-12-23 — Roteirista: Vilar do Ermo e os dez camponeses; Venâncio reescrito como vilão. Diretor aprovou. Espera o lacaio terminar.

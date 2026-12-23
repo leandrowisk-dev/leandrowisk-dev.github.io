@@ -4,22 +4,23 @@
 
 **Status:** APROVADO (2026-12-22, 5 rodadas de revisão)
 **Conceito:** um monge copista que perdeu 41 irmãos para a peste, aprendeu a chamá-los de
-volta e não consegue mais deixá-los ir.
+volta e agora quer tomar a vila vizinha para que os vivos paguem o preço por ele.
 
 ## Identidade
 - **Nome:** Irmão Venâncio Cardo, "o Frade do Ermo" ou "o Escrivão dos Mortos".
 - **Idade:** 50 anos. Humano.
 - **Origem:** Mosteiro de São Romão do Ermo (fictício), serra entre Trás-os-Montes e a
   Galiza, em 1350, dois anos depois da peste.
-- **Papel:** necromante; antagonista trágico ou aliado perigoso.
+- **Papel:** necromante e vilão; inimigo dos camponeses de Vilar do Ermo.
 
 ## Personalidade e motivação
-- **Traços:** meticuloso, compassivo, teimoso em silêncio, erudito, gentil com os mortos e
-  distante dos vivos.
-- **Desejo:** terminar o *Livro dos Defuntos* e dar aos 41 irmãos os ritos que faltaram.
+- **Traços:** meticuloso, cortês sem piedade, teimoso em silêncio, erudito, gentil com os
+  mortos e distante dos vivos.
+- **Desejo:** guardar os 41 irmãos consigo sem gastar mais nada de si.
 - **Necessidade:** viver o luto e aceitar que lembrar alguém não exige prendê-lo.
 - **Medo:** ser o último que se lembra deles e um dia esquecer também.
-- **Conflito:** cada nome que ele chama lhe custa calor, memória e humanidade.
+- **Conflito:** cada chamado custa calor e memória. Ele escreve no livro o nome de gente viva
+  da vila, que paga no lugar dele: esfria, esquece os seus e morre.
 
 ## Visual
 - **Silhueta:** ampulheta alta e estreita, capuz redondo e saia larga de pregas, com um

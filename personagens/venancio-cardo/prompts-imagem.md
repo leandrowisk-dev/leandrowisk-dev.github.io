@@ -45,7 +45,7 @@ Realistic character turnaround sheet, three views side by side: front, left prof
 ```
 
 ## 4. Folha de expressões (6 emoções do roteiro)
-*Seis bustos com o capuz um pouco recuado: ternura com os mortos, rigidez com os vivos, cansaço, medo do abade, teimosia silenciosa, luto.*
+*Seis bustos com o capuz um pouco recuado: ternura com os mortos, cortesia fria com os vivos, cansaço, medo do abade, teimosia silenciosa, luto.*
 
 ```
 Realistic expression sheet, six bust portraits in a 3x2 grid, plain light background, same man, outfit and lighting in every panel, subtle facial expressions. [DNA]. The hood sits slightly back so the gaunt ashen face is readable. Panels: 1) tenderness, a soft fatherly half-smile, looking down; 2) rigid and curt, eyes turned away from the viewer; 3) deep exhaustion, eyelids half closed, the glow dimmed; 4) quiet fear, looking up at the skull on his staff; 5) silent stubbornness, a small nod while the eyes stay hard; 6) grief, forehead resting on the dark book, blue-grey right hand on its cover.

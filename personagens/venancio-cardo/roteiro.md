@@ -4,10 +4,10 @@
 Irmão Venâncio Cardo, 50 anos, foi durante três décadas o copista mais paciente do
 Mosteiro de São Romão do Ermo, até a Peste Negra levar quarenta e um dos seus irmãos
 em menos de um inverno. Sozinho no mosteiro vazio, ele aprendeu num livro proibido
-da própria casa a ouvir os mortos e depois a chamá-los de volta. O que ele quer é
-dar aos irmãos os ritos e a memória que a peste lhes roubou. O que está em jogo é
-saber se isso ainda é misericórdia ou se virou a incapacidade de deixá-los ir, e
-quanto dele próprio vai sobrar quando terminar.
+da própria casa a ouvir os mortos e depois a chamá-los de volta. Cada chamado custa
+calor e memória, e ele achou quem pague no seu lugar: os vivos de Vilar do Ermo, a vila
+abaixo do mosteiro, escritos um por um no livro dos mortos. Ele é o vilão da história, e
+o que está em jogo é a vila.
 
 ## Dados básicos
 - Nome completo / apelidos: Venâncio Cardo; "Irmão Venâncio" para quem ainda o
@@ -19,9 +19,8 @@ quanto dele próprio vai sobrar quando terminar.
   oblato aos 9 anos no Mosteiro de São Romão do Ermo, beneditino e fictício, que fica
   num vale alto e frio. A história se passa em 1350, dois anos depois de a peste
   chegar à Península Ibérica.
-- Ocupação / papel na história: ex-monge copista e iluminador, guardião do que
-  sobrou do mosteiro e necromante. Na história pode ser antagonista trágico ou aliado
-  perigoso.
+- Ocupação / papel na história: ex-monge copista e iluminador, senhor do que sobrou do
+  mosteiro e necromante. É o vilão: quer tomar a vila, e os camponeses são seus inimigos.
 - Espécie (se não for humano): humano. A magia, porém, está mudando o corpo dele.
 
 ## História
@@ -33,7 +32,7 @@ dos irmãos mortos para que sejam lembrados na oração de cada aniversário. Pa
 escrever um nome era um ato de amor: "enquanto o nome está na página, a pessoa não
 cai no esquecimento".
 
-Em 1348 a peste subiu o vale. Os monges abriram as portas aos doentes da aldeia e
+Em 1348 a peste subiu o vale. Os monges abriram as portas aos doentes da vila e
 adoeceram junto. Em poucos meses Venâncio sepultou quarenta e um homens, do velho Abade
 Ourique ao noviço Tomé, de 14 anos. Quase todos morreram sem confissão, sem missa e
 sem cova própria, porque não sobrou padre para os ritos nem braço para cavar. Ele
@@ -48,16 +47,15 @@ décima, escreveu o nome do noviço com essa tinta e viu a luz fria se erguer da
 atravessar o claustro e entrar na página, na linha onde o nome ainda secava.
 
 Hoje, em 1350, o mosteiro está meio em ruínas, mas não vazio. Ossos animados,
-silenciosos e obedientes, consertam o telhado da igreja, cavam covas decentes e
-guardam a estrada contra os saqueadores que pilham as aldeias despovoadas. Os
+silenciosos e obedientes, consertam o telhado da igreja, cavam covas e vigiam a
+estrada, primeiro contra os saqueadores, agora contra quem queira sair da vila. Os
 espíritos dos irmãos voltam às vésperas para cantar o ofício com ele. Ouvem-se, mas não
 se veem: o morto chamado pelo nome fica preso à linha onde o nome foi escrito e ao osso
 que sobrou dele, e a luz não passa dali. Como se faz nos
 ossários dos mosteiros, Venâncio limpou os ossos que a peste deixou sem cova e leva
 consigo uma relíquia de cada irmão que ainda não libertou; o crânio do Abade
-Ourique vai no alto do cajado. A aldeia abaixo sobrevive em parte graças a essa
-proteção e, ainda assim, faz o sinal da cruz quando vê a luz verde-azulada no
-campanário. O bispo mandou alguém investigar.
+Ourique vai no alto do cajado. Em Vilar do Ermo, a gente faz o sinal da cruz quando vê
+a luz verde-azulada no campanário. O bispo mandou alguém investigar.
 
 O preço já aparece. A mão direita, a que escreve os nomes, perdeu o calor e a cor:
 está cinza-azulada até o cotovelo, com as veias acesas da mesma luz fria e as pontas
@@ -65,14 +63,29 @@ dos dedos escuras como tinta seca. O rosto ficou cinzento e encovado. Venâncio 
 esquece coisas da própria infância. Os espíritos, sobretudo Tomé, começaram a pedir
 para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
 
+No inverno passado ele descobriu que outro podia pagar. Um almocreve, Lopo Eanes, deu o
+nome em troca de pousada, e Venâncio o escreveu no Livro dos Defuntos com o homem ainda
+vivo. Naquela noite os irmãos cantaram e a necrose não subiu; foi Lopo quem acordou
+gelado, sem lembrar como se chamava a filha. Venâncio anotou o dia e a hora, entendeu
+muito bem o que tinha feito e molhou a pena outra vez.
+
+**Por que ele quer a vila.** Vilar do Ermo tem cento e doze pessoas, e ele fez a conta:
+bastam para pagar o canto dos irmãos pelo resto da vida dele. Nome de vivo só pega se a
+própria pessoa o der, de boca ou por recado; por isso ele precisa da vila cercada e de
+tempo para perguntar, casa por casa.
+
+**O que acontece com quem ele vence.** Quem dá o nome continua vivo, mas perde aos poucos
+o calor e as lembranças, até não conhecer os seus e morrer de frio em menos de um ano.
+Depois os ossos se levantam e sobem a estrada para servir no mosteiro, presos à linha do
+livro.
+
 ## Personalidade
 - Traços principais:
   - **Meticuloso:** registra tudo. Anota no necrológio a hora em que cada espírito
     responde e a fase da lua, e corrige com raspadeira qualquer letra torta, mesmo
     exausto às três da manhã.
-  - **Compassivo de verdade:** divide o pão com os viajantes, faz curativos nos
-    feridos dos saqueadores e manda os ossos levarem lenha às viúvas da aldeia antes
-    do inverno, sem pedir nada em troca.
+  - **Cortês sem piedade:** pede licença, pergunta o nome, agradece e escreve. Manda os
+    ossos levarem lenha às casas que já esfriaram, porque um nome que dura mais paga mais.
   - **Teimoso em silêncio:** não discute. Quando alguém o proíbe de alguma coisa, ele
     concorda com a cabeça e faz assim mesmo, à noite.
   - **Erudito e sem vaidade:** lê latim, um pouco de grego e de árabe de tradução, e
@@ -82,7 +95,9 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
     fossem os estranhos.
 - Defeito/contradição interna: acredita que está devolvendo aos irmãos a paz que a
   peste lhes negou, mas é ele quem não os deixa descansar. Chama de "dever" e de
-  "misericórdia" aquilo que é medo de ficar sozinho e culpa por ter sobrevivido.
+  "misericórdia" aquilo que é medo de ficar sozinho e culpa por ter sobrevivido. Nisso
+  ele se engana; quanto à vila, não. Sabe que são inocentes, sabe como cada um acaba e
+  acha o preço justo, porque não é ele quem paga.
 - Manias, hábitos, jeito de se mover: anda curvado, com a cabeça projetada para a
   frente, a postura de trinta anos sobre a estante. Esfrega o polegar e o indicador
   da mão esquerda como quem limpa tinta que não está lá. Parado, ocupa essa mão com o
@@ -96,19 +111,18 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
   larga cair sobre o livro até cobri-lo.
 
 ## Motivações
-- Desejo: terminar o *Livro dos Defuntos*, que para ele significa dar a cada um dos
-  41 irmãos missa, cova própria e uma última confissão ouvida. Depois disso pretende
-  libertá-los, e acha que só ele pode fazer isso.
-- Necessidade: viver o luto, perdoar-se por ter sobrevivido e aceitar que lembrar
-  alguém não exige mantê-lo preso. Também precisa voltar a deixar que os vivos se
-  aproximem.
+- Desejo: guardar os 41 irmãos consigo sem gastar mais nada de si. Diz que vai
+  libertá-los quando terminar o *Livro dos Defuntos*, com missa, cova própria e
+  confissão para cada um, mas em dois anos sempre faltou alguma coisa.
+- Necessidade: viver o luto e aceitar que lembrar alguém não exige mantê-lo preso. Isso
+  explica o que ele faz, não desculpa.
 - Medo: o silêncio absoluto, o de ser o último que se lembra deles e um dia esquecer
   também. Teme ainda o julgamento do Abade Ourique, cujo nome ele nunca teve coragem
   de ler em voz alta.
-- Conflito central: cada nome que ele chama lhe custa um pedaço de calor, de
-  memória e de humanidade. Para terminar o livro precisa de mais poder, e a aldeia,
-  o enviado do bispo e os próprios espíritos começam a pedir que ele pare. Terminar
-  o trabalho e salvar a si mesmo são, cada vez mais, coisas opostas.
+- Conflito central: cada nome de morto que ele chama custa calor e memória a alguém, e
+  ele decidiu que será à vila. Os camponeses se recusam a dizer como se chamam e
+  defendem a ponte com as ferramentas que têm. Para não perder os seus mortos, ele
+  precisa tirar deles os vivos.
 
 ## Voz
 - Como fala: baixo, devagar, com pausas longas, como quem ainda obedece ao silêncio
@@ -117,34 +131,41 @@ para ir embora. Ele responde que ainda não, porque primeiro precisa terminar.
   perceber o vocabulário do ofício de copista (margem, rasura, colofão, rubrica,
   "erro do escriba") e mistura nas frases fragmentos da liturgia em latim (*requiem
   aeternam*, *in memoria aeterna*). Com os mortos, a voz amolece e fica quase
-  familiar. Com os vivos, encurta.
+  familiar. Com os vivos, encurta. Nunca levanta a voz, não ri e não ameaça: informa.
 - 3 falas de exemplo:
-  - "Ninguém morre de todo enquanto há quem lhe saiba o nome. Eu sei quarenta e um,
-    senhora. Não me peça que os esqueça."
-  - "Um copista não inventa nada, só transcreve. Se a morte deles está escrita, que
-    mal há em eu corrigir um erro do escriba?"
-  - "Ainda não, Tomé. Falta a tua missa. Falta a cova do Irmão Gonçalo. Falta... Eu
-    sei. Eu sei que estás cansado. Eu também estou."
+  - "Boa noite, senhora. Perdoe a hora. Venho só pelo seu nome. A porta, os meus
+    consertam depois."
+  - "A peste levou metade desta vila e não anotou ninguém. Eu anoto. Vossa mercê há de
+    convir que é mais do que ela fez."
+  - "Ainda não, Tomé. Lá embaixo há casas que chegam para muitos invernos teus. Não
+    chores por elas. Nem lhes sabes o nome."
 
 ## Relações
 - **Tomé (espírito do noviço, 14 anos):** foi o último a morrer nos braços de
   Venâncio e o primeiro que ele chamou. É uma voz de menino que vem da ponta do cajado,
   da vértebra em anel que era dele e que fica acesa. É o companheiro constante, quase um
-  filho, e também a consciência dele: cada vez mais pergunta "quando é que a gente vai
-  embora?". A figura do menino só existe na história; no modelo 3D ele é essa luz.
+  filho, e também a consciência que ele não escuta: cada vez mais pergunta "quando é que
+  a gente vai embora?" e pede que deixe a vila em paz. A figura do menino só existe na
+  história; no modelo 3D ele é essa luz.
 - **Abade Ourique (morto):** mentor severo e amado, que trancou o *Liber Silentii* e
   avisou que "há livros que se guardam para não serem lidos". O nome dele é o único
   do necrológio que Venâncio nunca leu em voz alta, porque tem medo do que o abade
   diria.
-- **Mécia Andrade (viúva da aldeia do Ermo):** parteira e ervanária, perdeu marido e
-  duas filhas na peste. É a única dos vivos que sobe ao mosteiro sem medo. Leva-lhe
-  pão e cuida da mão gelada dele, e ao mesmo tempo é a tentação perigosa: implora que
-  ele chame as filhas. Ele ainda não disse nem sim nem não.
+- **Mécia Andrade (viúva de Vilar do Ermo):** parteira e ervanária, perdeu marido e duas
+  filhas na peste. Era a única dos vivos que subia ao mosteiro sem medo, levava-lhe pão e
+  cuidava da mão gelada. No verão levou também, a pedido de sete doentes da vila, os
+  nomes deles, para que ele rezasse. Ele os escreveu. Mécia foi a primeira a entender e
+  ensinou a vila a não dizer o nome. Ele lhe oferece a voz das filhas em troca do nome
+  dela; ela diz não, e toda noite pensa nisso.
 - **Frei Lourenço de Valdeira (dominicano, enviado do bispo):** pregador culto e
   sincero que veio julgar se o "frade do Ermo" é santo ou herege. Os dois estudaram
-  juntos os mesmos autores e se respeitam como adversários. Lourenço é a voz que diz
-  a Venâncio, em termos que ele entende, que ele está segurando os mortos para não
-  ter de soltar a si mesmo.
+  juntos os mesmos autores e se respeitavam como adversários. Lourenço apresentou-se com o
+  nome inteiro, por cortesia, e Venâncio o escreveu nessa mesma noite. Recolhido na vila,
+  ainda diz que ele segura os mortos para não ter de soltar a si mesmo, mas já precisa
+  ler os salmos que sabia de cor.
+- **Os camponeses de Vilar do Ermo:** gente comum que ficou para defender a casa. Ele não
+  os odeia; para ele são linhas por preencher, e é isso que os assusta. Ver
+  `personagens/camponeses/roteiro.md`.
 
 ## Âncoras visuais para o Designer
 Regra geral: a leitura de "necromante" vem da **combinação** destes motivos, não de
@@ -178,8 +199,8 @@ equipamento".
    enrolado em três voltas no pulso esquerdo, com um fio solto que ele segura para contar;
    e um crânio pequeno pendurado numa argola do cinto.** As lápides do bordado somam 41
    traços, um por irmão. Ele
-   leva no corpo um pedaço de cada irmão que ainda não libertou, e cada osso volta à
-   cova quando aquele irmão descansa. A arrumação é a de um ossário de mosteiro, como
+   leva no corpo um pedaço de cada irmão que ainda não libertou e diz que cada osso volta à
+   cova quando aquele irmão descansar; nenhum voltou ainda. A arrumação é a de um ossário de mosteiro, como
    Évora e Sedlec: devocional, não macabra. A coluna é o necrológio que ele leva às
    costas: cada vértebra é de um irmão, costurada na ordem em que morreram, a mesma
    das linhas do Livro dos Defuntos, e o sacro fecha a coluna como o colofão fecha
@@ -192,7 +213,7 @@ equipamento".
    joga o rosto inteiro na sombra e assenta numa capa curta sobre os ombros (mozeta). Só
    aparecem a ponta do nariz, a barba grisalha rala, a pele cinzenta e encovada
    e os dois olhos acesos em verde-azulado.** O rosto de copista sereno se perdeu.
-   Quem olha para ele vê o que a aldeia vê, o Escrivão dos Mortos, e os olhos acesos
+   Quem olha para ele vê o que a vila vê, o Escrivão dos Mortos, e os olhos acesos
    mostram que a luz dos mortos já mora dentro dele.
 4. **Mão direita necrosada até o cotovelo: pele cinza-azulada, veias acesas em
    verde-azulado subindo do pulso pelo antebraço e pontas dos dedos escuras, quase
@@ -281,7 +302,8 @@ para apagar velas, Venâncio não quer juiz olhando.
    o crânio arrebentou a tira e abriu a boca. A luz que saiu é violeta, não é a dos irmãos,
    e a voz sabe tudo o que o abade sabia, mas não o chama de filho.
 
-**O custo do nível 6.** Cada vez que a boca se abre, Venâncio perde um nome. A linha
+**O custo do nível 6.** Cada vez que a boca se abre, Venâncio perde um nome, e este preço
+ninguém da vila pode pagar por ele. A linha
 continua no livro, na letra dele, mas ele a lê e já não sabe de quem foi. O primeiro que
 perdeu foi o de Tomé: o menino ainda pede para ir embora, e Venâncio pergunta, com toda a
 gentileza, quem está falando.
@@ -350,3 +372,7 @@ gentileza, quem está falando.
   e 6).
 - 2026-12-22 — Nova seção "Progressão do equipamento", com os 6 níveis e o custo do
   último.
+- 2026-12-23 — Venâncio passa a ser o vilão, como o usuário definiu: escreve nomes de vivos
+  para que paguem o preço dos chamados e por isso quer a vila, Vilar do Ermo (Resumo,
+  papel, História, Personalidade, Motivações, falas, Relações e custo do nível 6).
+  Aparência, objetos, gestos e kits não mudaram; na âncora 2 só mudou o motivo.

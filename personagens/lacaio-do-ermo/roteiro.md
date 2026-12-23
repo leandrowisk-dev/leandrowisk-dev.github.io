@@ -4,17 +4,17 @@
 Um dos vinte e três roçadores de mato que morreram abrindo a estrada do mosteiro no inverno da
 peste. Venâncio Cardo, o homem que vive de guardar nomes, tinha anotado aqueles homens no livro de
 contas só como um número. Hoje os chama da terra pela falha da oração, o lugar onde o nome devia
-estar, e eles vêm fazer a única coisa que lhes sobrou: ir à frente e abrir caminho. Está em jogo
-quanto Venâncio pode gastar deles antes de admitir que também eram alguém.
+estar, e eles vêm fazer a única coisa que lhes sobrou: ir à frente e abrir caminho, agora até a
+vila que ele quer tomar. Está em jogo se alguém ainda descobre, antes disso, quem eles eram.
 
 ## Dados básicos
 - Nome completo / apelidos: ninguém sabe. Venâncio diz *famule*, "servo", a palavra que na oração
-  dos defuntos vem logo antes do nome. A gente da aldeia diz "os de junco".
+  dos defuntos vem logo antes do nome. A gente da vila diz "os de junco".
 - Idade: homem adulto; os ossos dizem uns trinta anos e muito peso carregado.
 - Origem (lugar, época, cultura): serra entre Trás-os-Montes e a Galiza, morto no inverno de
   1348 para 1349. Era de fora do vale; de onde, não ficou escrito.
 - Ocupação / papel na história: roçador, trabalhador pago por dia para cortar tojo e giesta e
-  manter a estrada aberta. Hoje, aliado invocado.
+  manter a estrada aberta. Hoje, servo invocado de Venâncio, o vilão, contra a vila.
 - Espécie: esqueleto humano animado.
 
 ## História
@@ -27,18 +27,18 @@ Venâncio achou-os na primavera, já só ossos. Lavou-os, deu a cada um cova pr�
 estrada que tinham aberto e quis escrever quem eram. Só havia o número, na letra dele. O peregrino
 morreu sem dizer o nome a ninguém; a estes, foi ele que não perguntou.
 
-Os quarenta e um irmãos ele nunca manda lutar. Manda estes, e a si mesmo explica que "não são da
-casa". Sem nome não há linha do livro que os prenda, e por isso não volta ninguém, nem voz nem
-lembrança: volta o ofício que o osso ainda sabe. O chamado sem nome quase não lhe custa calor nem
-memória, e por ser barato ele chama demais.
+Os quarenta e um irmãos ele nunca manda lutar. Manda estes, que "não são da casa", roçar a estrada
+do mosteiro até Vilar do Ermo e derrubar quem se puser no meio. Sem nome não há linha do livro que
+os prenda, e por isso não volta ninguém, nem voz nem lembrança: volta o ofício que o osso ainda
+sabe. O chamado sem nome quase não lhe custa calor nem memória, e por ser barato ele chama demais.
 
 ## Como se chama quem não tem nome
 Copista marca a falta de letras com um risco por cima da palavra. Venâncio pinta esse risco, com a
 tinta de cinza, no alto do crânio de cada um: "aqui falta alguma coisa". Para chamar, toca a
 campainha uma vez, escuta, diz *famule* e, onde entraria o nome, **cala-se**. É o silêncio que puxa.
 
-Se um dia alguém disser o nome certo de um deles, ele deixa de ser lacaio: vira uma pessoa, com
-linha no livro, e Venâncio já não poderá mandá-lo apanhar.
+Se um dia alguém disser o nome certo de um deles, ele deixa de ser lacaio: volta a ser uma pessoa,
+o silêncio já não o puxa, e ele descansa. Venâncio sabe disso, e por isso não procura saber.
 
 ## Personalidade
 Não tem vontade própria; tem ofício. O que parece caráter é hábito de trabalho.
@@ -72,25 +72,27 @@ Os quadros são os do `summon` de Venâncio (90 quadros, 30 por segundo).
 ## Motivações
 - Desejo: nenhum que se saiba. O corpo quer acabar a jornada.
 - Necessidade: um nome, ou o descanso.
-- Medo: não tem; é o que deixa Venâncio mais envergonhado.
-- Conflito central: é tratado com toda a ternura e gasto sem conta, pelo mesmo homem.
+- Medo: não tem; é o que Venâncio mais aprecia nele.
+- Conflito central: é guardado como coisa de valor e gasto sem conta, pelo mesmo homem.
 
 ## Voz
 Não fala. O som dele é junco seco roçando, como vento num canavial, e um estalo limpo de osso
 quando para. Para dizer "entendi", bate o cabo no chão **uma vez**, como a campainha.
 Falas de Venâncio para ele:
-- "Levanta-te. E perdoa-me, que nem sei a quem peço perdão."
-- "Está frio. Eu sei que não sentes. Fecha a capa assim mesmo."
-- "Vinte e três. Escrevi vinte e três e achei que a conta estava certa."
+- "Levanta-te. A estrada ainda não chegou à vila."
+- "Fecha a capa. O que é meu não anda em desalinho."
+- "Vinte e três. A conta está certa. Não falta nenhum."
 
 ## Relações
 - **Venâncio Cardo:** depois de cada luta ele recolhe os ossos, lava, junta o que partiu com linha
-  de encadernar, reforça o risco e pede desculpa. Trança com as próprias mãos as capas de junco,
-  para que não passem frio, ele que já não o sente. Cuida do corpo para não ter de perguntar pela
-  pessoa: a mesma recusa que tem com os irmãos, só que aqui sem a desculpa do amor.
+  de encadernar, reforça o risco e confere a conta. Trança com as próprias mãos as capas de junco,
+  para que a chuva não estrague o osso. É zelo de dono, o mesmo que tem com os livros: cuida do
+  que lhe pertence e nunca pergunta pela pessoa.
 - **Os outros roçadores:** trabalham em linha, lado a lado, como na estrada. Nunca se atropelam.
-- **Mécia Andrade:** levou-lhes caldo naquele inverno e lembra que um deles cantava. Ainda não o
-  disse a Venâncio.
+- **Mécia Andrade:** levou-lhes caldo naquele inverno e lembra que um deles cantava. Não o disse a
+  Venâncio; na vila, pergunta se alguém guardou o nome.
+- **Os camponeses de Vilar do Ermo:** para ele são o que está no caminho, sem ódio. Se largam a
+  ferramenta e saem da frente, não os toca.
 
 ## Âncoras visuais para o Designer
 Contra o esqueleto inimigo: aquele é osso nu, boca aberta e arma erguida; este está **agasalhado,
@@ -119,3 +121,8 @@ de boca fechada e com a ferramenta baixa**. Alguém cuidou dele.
 - Vinte e três é o número da história, não um limite de jogo.
 - Se for preciso cortar algo na versão leve, manter as âncoras 1, 2 e 3; a 5 pode ficar só na
   textura.
+
+## Histórico de correções
+- 2026-12-23 — Venâncio agora é o vilão: o caminho que o lacaio abre vai até a vila, e o cuidado
+  do dono lê como posse (Resumo, papel, História, nome, Motivações, falas, Relações). Âncoras e
+  gestos não mudaram.
