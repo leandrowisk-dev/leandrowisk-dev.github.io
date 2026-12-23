@@ -38,10 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
-      "estado": "correcao",
-      "nota": "O avesso do avental fura a frente quando dobra"
+      "estado": "aprovado",
+      "nota": "Sete animações aprovadas",
+      "fim": "2026-12-23T20:42:39+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-23T20:42:39+00:00",
+      "estado": "em_andamento",
+      "nota": "Revisão final"
     }
   },
-  "atualizado": "2026-12-23T18:32:24+00:00",
+  "atualizado": "2026-12-23T20:42:39+00:00",
   "rodada": 2
 }
