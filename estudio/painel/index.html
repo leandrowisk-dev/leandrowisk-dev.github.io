@@ -139,7 +139,7 @@ function card(p){
    <div class="top">
      <div>
        <div class="stage" data-slug="${esc(p.slug)}" data-glb="${esc(p.modelo?.glb || '')}" data-preview="${esc(p.preview || '')}">
-         ${views.length ? '' : `<div class="empty"><div><b>Ainda sem modelo 3D</b><br>O Modelador entra depois do Designer.</div></div>`}
+         ${views.length ? '' : `<div class="empty"><div><b>Ainda sem modelo 3D</b><br>Aparece aqui assim que o Modelador entregar.</div></div>`}
        </div>
        ${views.length > 1 ? `<div class="views" role="group" aria-label="Vista">${views.map(([k,l],i)=>`<button type="button" data-v="${k}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>` : ''}
      </div>
@@ -159,7 +159,7 @@ async function boot(){
   let d;
   try { d = await (await fetch('dados.json', {cache:'no-store'})).json(); }
   catch(e){ document.getElementById('sum').textContent = 'Não foi possível carregar os dados.'; return; }
-  // o painel.py manda o personagem atual e, se houver, o último pronto
+  // o painel.py manda primeiro quem está em produção, depois os aprovados
   const atual = d.personagens[0];
   if (!atual) return;
   // força baixar de novo o render e o modelo quando o painel é atualizado
@@ -175,7 +175,7 @@ async function boot(){
     quem.firstElementChild.innerHTML = d.personagens.map(p => `<button type="button" data-slug="${esc(p.slug)}">${esc(p.nome)}</button>`).join('');
     quem.addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrePersonagem(d.personagens.find(p => p.slug === b.dataset.slug)); });
   }
-  abrePersonagem(atual);
+  abrePersonagem(d.personagens.find(p => p.modelo) || atual);   // de preferência um que já se possa ver
 }
 function abrePersonagem(p){
   document.querySelectorAll('#quem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === p.slug)));

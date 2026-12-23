@@ -2,8 +2,9 @@
 
 Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
 
-- **Quem:** ceifeira, foice de mão. Irmandade com Estêvão (`estevao-gil`). Primeira dupla: define o estilo dos outros oito.
+- **Quem:** Ceifeira de 30 anos que defende a vila com a foice de mão e procura, entre os lacaios, um homem com quem dançou. Irmã do Estêvão.
 - **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Dupla:** é a primeira; define o estilo dos outros oito.
 - **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
 
 ## Decisões do Diretor

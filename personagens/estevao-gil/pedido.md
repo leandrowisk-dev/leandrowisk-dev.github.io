@@ -2,8 +2,9 @@
 
 Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
 
-- **Quem:** lenhador, machado de lenha. Irmandade com Constança (`constanca-gil`). Primeira dupla: define o estilo dos outros oito.
+- **Quem:** Lenhador de 30 anos que ensinou o atalho ao necromante sem saber e agora fecha o caminho com o machado. Irmão da Constança.
 - **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Dupla:** é a primeira; define o estilo dos outros oito.
 - **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
 
 ## Decisões do Diretor

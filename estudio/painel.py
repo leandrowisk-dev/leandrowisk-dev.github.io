@@ -212,7 +212,8 @@ def _personagem(pasta: pathlib.Path) -> dict:
 
     nome = design.get("nome_exibicao") or (re.search(r"^#\s+(.+?)(?:\s+—.*)?$", pedido, re.M) or [None, slug])[1]
     conceito = _limpa_md(_secao(roteiro, "Resumo")) or _limpa_md(
-        re.sub(r"^-\s*\*\*Conceito:\*\*", "", _secao(pedido, "Briefing").split("\n- ")[0]))
+        re.sub(r"^-\s*\*\*Conceito:\*\*", "", _secao(pedido, "Briefing").split("\n- ")[0])) or _limpa_md(
+        (re.search(r"^- \*\*Quem:\*\* (.+)$", pedido, re.M) or [None, ""])[1])
 
     inferido = _estado_inferido(pasta, slug)
     etapas = []
@@ -287,6 +288,9 @@ def _personagem(pasta: pathlib.Path) -> dict:
     }
 
 
+EXEMPLOS = {"janaina-lume"}   # personagem de demonstração, fora do painel
+
+
 def gerar() -> pathlib.Path:
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -294,20 +298,18 @@ def gerar() -> pathlib.Path:
     pastas = sorted((p for p in PERSONAGENS.iterdir() if p.is_dir() and not p.name.startswith(".")),
                     key=lambda p: (p / "pedido.md").stat().st_mtime if (p / "pedido.md").exists() else 0,
                     reverse=True)
-    # A página abre no personagem atual (o que tem setor trabalhando ou em correção; se
-    # nenhum tiver, o mais recente) e deixa ver também o último aprovado que tem kits.
-    def em_producao(pasta):
+    # A página recebe quem está em produção (setor trabalhando ou em correção; se ninguém
+    # estiver, o mais recente) e depois os aprovados, do mais novo para o mais antigo.
+    def estados(pasta):
         st = pasta / "status.json"
-        if not st.exists():
-            return False
-        etapas = json.loads(st.read_text(encoding="utf-8")).get("etapas", {})
-        return any(e.get("estado") in ("em_andamento", "correcao") for e in etapas.values())
-    atual = next((p for p in pastas if em_producao(p)), pastas[0] if pastas else None)
-    outro = next((p for p in pastas if p != atual and (p / "ficha.md").exists()
-                  and (p / "kits" / "glb" / "corpo.glb").exists()), None)
+        return {k: e.get("estado") for k, e in json.loads(st.read_text(encoding="utf-8")).get("etapas", {}).items()} if st.exists() else {}
+    producao = [p for p in pastas if {"em_andamento", "correcao"} & set(estados(p).values())]
+    if not producao and pastas:
+        producao = [next((p for p in pastas if estados(p)), pastas[0])]
+    prontos = [p for p in pastas if p not in producao and p.name not in EXEMPLOS and estados(p).get("aprovacao") == "aprovado"]
     dados = {
         "gerado": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "personagens": [_personagem(p) for p in (atual, outro) if p],
+        "personagens": [_personagem(p) for p in producao + prontos],
     }
     (DIST / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     for arq in MODELO_HTML.parent.iterdir():  # index.html, escritorio.js...
