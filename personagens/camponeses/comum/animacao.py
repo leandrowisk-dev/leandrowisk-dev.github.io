@@ -1215,14 +1215,19 @@ class Cena:
                 for n in filhos:
                     M[n] = D @ base_[n]
 
-    def saia_solta(self, M, mole=None, ciclo=False, idle=None, sai=0, entra=4, **kw):
+    def saia_solta(self, M, mole=None, ciclo=False, idle=None, sai=0, entra=4, freia=None, **kw):
         """Saia comprida pela simulação de saia.py, sobre os mesmos ossos. `mole` (T,): de 0 (pano armado) a 1 (murcho, no chão).
-        Com `idle` (as matrizes do idle-loop), sai da saia dele e, com `sai` > 0, volta a ela nos últimos quadros."""
+        Com `idle` (as matrizes do idle-loop), sai da saia dele e, com `sai` > 0, volta a ela nos últimos quadros.
+        `freia` (de 0): a partir desse quadro o pano vai chegando ao repouso dele, achado com 45 quadros a mais de corpo parado, e para no último quadro."""
         from .saia import Saia
         if not hasattr(self, "_saia"):
             self._saia = Saia([self.m, self.leve], self.f.saia)
         T, c, nos = len(M[P + "Hips"]), self.m.cab, self._saia.oss
         corpo = {o: x for o, x in M.items() if o not in nos}
+        if freia is not None:                                                    # corpo parado no fim, para o pano dizer onde quer ficar
+            mais = lambda x: np.concatenate([x, np.repeat(x[-1:], 45, 0)])  # noqa: E731
+            corpo, mole = {o: mais(x) for o, x in corpo.items()}, mais(np.asarray(mole, float))
+            kw = dict(kw, veste=mais(np.asarray(kw["veste"], float))) if kw.get("veste") is not None else kw
         N = self._saia.correr(corpo, mole, voltas=3 if ciclo else 1, ini={o: M[o][0] for o in nos}, **kw)
         if ciclo:                                                                # fecha a volta
             for o in nos:
@@ -1233,7 +1238,11 @@ class Cena:
             S = np.linalg.norm(B, axis=1)
             U = np.linalg.svd(B / S[:, None])
             R = de_quat(gauss(quat(U[0] @ U[2]), .7, ciclo))
-            S, d = np.exp(gauss(np.log(S), .7, ciclo)), gauss(apl(N[o], c[o])[:, 0] - apl(M[self.m.pai[o]] if self.m.pai[o] not in nos else N[self.m.pai[o]], c[o])[:, 0], .7, ciclo)
+            pd = N[self.m.pai[o]] if self.m.pai[o] in nos else corpo[self.m.pai[o]]
+            S, d = np.exp(gauss(np.log(S), .7, ciclo)), gauss(apl(N[o], c[o])[:, 0] - apl(pd, c[o])[:, 0], .7, ciclo)
+            if freia is not None:                                                # chega ao repouso com velocidade zero
+                w = suave(freia, T - 1, np.arange(T))
+                R, S, d = slerp(R[:T], np.broadcast_to(R[-1], (T, 3, 3)), w), np.exp(np.log(S[:T]) * (1 - w[:, None]) + np.log(S[-1]) * w[:, None]), d[:T] * (1 - w[:, None]) + d[-1] * w[:, None]
             N[o + "*"] = (R, S, d)
         for o in nos:                                                            # pai antes do filho: a costura vai com ele
             R, S, d = N.pop(o + "*")

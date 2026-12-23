@@ -1,6 +1,6 @@
 # Constança Gil: modelo
 
-Ceifeira, mulher do Estêvão. O que é dela está em `pecas.py`; saia apanhada, lenço, mangas e sapatos vêm dos módulos
+Ceifeira, irmã do Estêvão. O que é dela está em `pecas.py`; saia apanhada, lenço, mangas e sapatos vêm dos módulos
 de `../camponeses/comum/`. Corpo: dados CC0 do MakeHuman, só lidos.
 
 ```
@@ -39,7 +39,7 @@ UV: 55 texels repetidos em 4 milhões, quase todos nas dobras das mãos.
 
 Superfícies para Materiais (nomes do design, atributo de face `superficie` e função em `comum/superficies.py`):
 `pele olhos cabelo linho ruivo ruivo__avesso aveia aveia__avesso couro palha palha__cana madeira ferro ferro__fio`.
-Cor, relevo e rugosidade do atlas são provisórios.
+Cor, relevo e rugosidade finais do atlas: `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × saia de baixo | Saia de baixo × presa | Giro F1/T1/E1/D1 | Giro F2/T2/E2/D2 |

@@ -22,7 +22,12 @@
       "inicio": "2026-12-23T12:39:28+00:00",
       "estado": "em_andamento",
       "nota": "Ferramentas e objetos"
+    },
+    "modelador": {
+      "inicio": "2026-12-23T13:06:49+00:00",
+      "estado": "em_andamento",
+      "nota": "Corpo e roupa"
     }
   },
-  "atualizado": "2026-12-23T12:39:28+00:00"
+  "atualizado": "2026-12-23T13:06:49+00:00"
 }

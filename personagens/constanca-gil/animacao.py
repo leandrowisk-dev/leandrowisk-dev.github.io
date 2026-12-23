@@ -287,8 +287,8 @@ def morrer(c):
     c.assentar(C, CORPO, 14, colar=50)
     c.fixar_joelhos(C, {"R": (15, 29, (-.150, -.215, .062), (.03, 1), .118), "L": (21, 43, (.115, -.225, .062), (0, 1), .118)}, entra=5, sai=14)
     return c.acao(C, entra=3, sai=-1, chao=.040, chao_pano=10, quieto=51, tetos=dict(sec_lenco=20, sec_saia_F1=70, sec_saia_T1=40, sec_saia_E1=40, sec_saia_D1=40), lat=(-60, 90), largo="LR", solto=np.array([110., 14, 80]), saia=dict(
-        mole=A.suave(44, 56, np.arange(T)), lado=36, k=dict(toca=60000., chao=120000.),
-        veste=(A.suave(12, 20, np.arange(T)) + 16 * A.suave(33, 38, np.arange(T)) * (1 - .8 * A.suave(45, 50, np.arange(T)))) * (1 - .75 * A.suave(54, 62, np.arange(T)))))
+        mole=A.suave(44, 56, np.arange(T)), lado=36, freia=56, k=dict(toca=100000., chao=160000., lim_d=.20, lim_e=(-1., .6), desl=50., escala_armado=.5),
+        veste=(A.suave(12, 20, np.arange(T)) + 16 * A.suave(33, 38, np.arange(T)) * (1 - .8 * A.suave(45, 50, np.arange(T)))) * (1 - .75 * A.suave(56, 63, np.arange(T)))))
 
 
 SAIA1 = ["saia_de_baixo"]

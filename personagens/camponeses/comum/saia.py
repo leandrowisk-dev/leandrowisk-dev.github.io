@@ -251,12 +251,13 @@ class Saia:
             h.append(loc @ nor + folga)
         return np.array(i, int), np.array(n).reshape(-1, 3), np.array(h)
 
-    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None):
+    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None, depois=None):
         """M: ossos do corpo (T, 4, 4) por nome. `mole` (T,): 0 = pano armado, 1 = murcho. `lado`: quadro (de 0) a partir do qual o ponto
         que atravessou a perna sai pelo lado mais perto. `veste` (T,): puxão leve do pano
-        para onde as pernas o levariam se fosse uma calça larga, para a barra não subir acima do joelho no tombo. `voltas` > 1: ciclo, devolve a última."""
+        para onde as pernas o levariam se fosse uma calça larga, para a barra não subir acima do joelho no tombo. `depois`: (peso (T,), dict) troca, conforme o peso, as
+        constantes de `k` pelas do dict (o pano ganha folga só no trecho que precisa). `voltas` > 1: ciclo, devolve a última."""
         T, J = len(M[P + "Hips"]), len(self.oss)
-        K = dict({"estica": 2500., "prega": 120., "amassa": 14., "murcho": 14., "toca": 20000., "chao": 40000., "atrito": 60., "desl": 200., "escala": .10, "escala_armado": 3.}, **(k or {}))
+        K = dict({"estica": 2500., "prega": 120., "amassa": 14., "murcho": 14., "toca": 20000., "chao": 40000., "atrito": 60., "desl": 200., "escala": .10, "escala_armado": 3., "lim_d": .09, "lim_e": (-1.25, .30)}, **(k or {}))
         mole = np.zeros(T) if mole is None else mole
         h = 1 / (FPS * passos)
         def corpo(t):
@@ -290,7 +291,9 @@ class Saia:
         A, o, V = pontos(x, R0, corpos[0])
         vel = np.zeros_like(V)
         fora = {n: np.tile(np.eye(4), (T, 1, 1)) for n in self.oss}
-        lim = [b for j in range(J) for b in [(None, None)] * 3 + [(-.09, .09)] * 3 + ([(-1.25, .30)] * 3 if self.folha[j] else [(0, 0)] * 3)]
+        def limites(K):
+            return [b for j in range(J) for b in [(None, None)] * 3 + [(-K["lim_d"], K["lim_d"])] * 3 + ([tuple(K["lim_e"])] * 3 if self.folha[j] else [(0, 0)] * 3)]
+        lim, K0 = limites(K), K
         n_q = (T - 1) * voltas
         def guarda(t, A, o):
             for j, n in enumerate(self.oss):
@@ -313,6 +316,10 @@ class Saia:
                         p1, p2 = ([m_[:3, :3] @ self.ms[0].cab[P + l + o] + m_[:3, 3] for m_ in N] for o in (o1, o2))
                         pern.append((p1[0] * (1 - f) + p1[1] * f, p2[0] * (1 - f) + p2[1] * f))
                 w = float(mole[t1 - 1] * (1 - f) + mole[t1] * f)
+                if depois is not None:
+                    w2 = float(depois[0][t1 - 1] * (1 - f) + depois[0][t1] * f)
+                    K = dict(K0, **{c: tuple(np.array(K0[c]) * (1 - w2) + np.array(v) * w2) if c == "lim_e" else K0[c] * (1 - w2) + v * w2 for c, v in depois[1].items()})
+                    lim = limites(K)
                 kk = dict(K, **{"in": .5 / h ** 2, "amassa": K["amassa"] * (1 - w) + K["murcho"] * w, "atrito": K["atrito"] * (1 - .7 * w), "escala": np.exp(np.log(K["escala_armado"]) * (1 - w) + np.log(K["escala"]) * w)})
                 Vant = V
                 Sant = Vant[self.C].mean(1)

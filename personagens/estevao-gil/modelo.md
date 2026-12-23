@@ -37,7 +37,7 @@ UV: 163 texels repetidos em 4 milhões (dobras de mão, bota e barba; 11 na leve
 
 Superfícies para Materiais (nomes do design, atributo de face `superficie` e função em `comum/superficies.py`):
 `pele olhos cabelo linho ruivo ruivo__avesso castanho couro couro__camurca velo velo__mecha madeira madeira__carvalho ferro ferro__olho ferro__aco ferro__fio`.
-Cor, relevo e rugosidade do atlas são provisórios.
+Cor, relevo e rugosidade finais do atlas: `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Calça × túnica | Giro dos painéis F/T/E/D | Gola × pescoço |
@@ -65,7 +65,7 @@ Indicador e médio no cabo com vão de 2,3 a 4,4 mm; os mínimos ficam ~5 soltos
 
 ## Desvios do design
 - O corpo do `design.json` saía atlético. `CEPO`, em `modelo.py`, soma alvos: pescoço curto e grosso, tronco fundo, barriga, pernas grossas.
-- Machado 110 mm para a direita dele, 130 à frente e 10 acima do alvo da parada: com o corpo mais fundo, o antebraço entrava no velo.
+- Machado cerca de 105 mm para a direita dele, 120 à frente e 5 a 20 abaixo do alvo da parada: com o corpo mais fundo, o antebraço entrava no velo.
 - Remendo centrado na patela (60 mm abaixo da junta do joelho), não na junta.
 - Barra da túnica com 497 mm em vez de 560 e abertura lateral desenhada (aba sobre aba), não recortada: vazada, mostrava a calça.
 - Ruivo ×0,90 do valor do design, provisório.
