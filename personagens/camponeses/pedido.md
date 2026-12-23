@@ -1,0 +1,34 @@
+# Camponeses — Pedido (na fila, começa quando o Lacaio do Ermo for aprovado)
+
+## Pedido original
+> Quando terminar com o lacaio eu quero que faça 10 componeses diferentes com roupas e armas
+> diferentes 5 homens e 5 mulheres.
+
+## Proposta do Diretor (o usuário ainda não confirmou)
+Gente do vale abaixo do mosteiro, serra de Trás-os-Montes, 1350. Cada um com ofício, corpo, idade,
+roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
+
+| # | Quem | Arma | Roupa que dá a silhueta | Corpo |
+|---|---|---|---|---|
+| H1 | Lavrador | forcado de madeira | túnica curta, chapéu de palha largo | magro, alto, 40 |
+| H2 | Lenhador | machado de lenha | colete de pele de ovelha, mangas arregaçadas | largo, forte, 30 |
+| H3 | Pastor | funda e faca | capa grossa com capuz, bolsa de pedras | baixo, seco, 25 |
+| H4 | Ferrador | martelo e tenaz | avental comprido de couro, touca | barrigudo, braços grossos, 50 |
+| H5 | Debulhador velho | mangual | camisa larga, calça remendada, touca de linho | curvado, 65 |
+| M1 | Ceifeira | foice de mão | saia presa na cintura, lenço e chapéu de palha | média, firme, 30 |
+| M2 | Padeira | pá de forno | avental claro, mangas arregaçadas, lenço | grande, forte, 45 |
+| M3 | Caçadora | arco curto | túnica até o joelho, calça justa, aljava | alta, magra, 25 |
+| M4 | Lavadeira | batedor de roupa | saia molhada na barra, xale cruzado no peito | baixa, robusta, 35 |
+| M5 | Taberneira viúva | cutelo e tampa de barril como escudo | vestido escuro, véu, cinto com chaves | cheia, 55 |
+
+## Premissas
+- Humanos realistas, mesmo esqueleto Mixamo dos outros, para Godot, Unity, Mixamo e web.
+- Duas bases (homem e mulher) com corpo variado de verdade, não o mesmo boneco com outra roupa.
+- Versão cheia e leve, como no lacaio: podem aparecer vários na tela.
+- Rosto simples, sem rodada extra. O esforço vai para silhueta, roupa, caimento e ferramenta.
+- Metal com metal 0,9 ou mais e relevo, conferido na luz com reflexos do painel.
+- Não repetir a roçadoura do lacaio nem o cajado do Venâncio.
+- Fazer um homem e uma mulher completos primeiro, mostrar, e só depois os outros oito.
+
+## Em aberto
+- São aliados, inimigos ou só moradores?
