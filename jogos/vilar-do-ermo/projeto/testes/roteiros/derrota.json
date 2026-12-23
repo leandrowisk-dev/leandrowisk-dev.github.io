@@ -1,0 +1,13 @@
+[
+  {"t": 0.4, "chamar": "zerar_progresso"},
+  {"t": 0.6, "tocar": "Começar"},
+  {"t": 0.8, "piloto": "parado"},
+  {"quando": "estado", "igual": "derrota", "ate": 90},
+  {"piloto": ""},
+  {"espera": 0.5, "foto": "1-derrota"},
+  {"tocar": "De novo"},
+  {"espera": 0.4, "conferir": "pode_andar", "igual": true},
+  {"conferir": "calor", "igual": 100},
+  {"conferir": "zona", "igual": "estrada"},
+  {"espera": 0.1, "fim": true}
+]

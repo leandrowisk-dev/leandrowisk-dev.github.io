@@ -7,6 +7,7 @@ const VERSAO := 1
 
 var progresso: Dictionary = {}
 var _tabelas: Dictionary = {}
+var _cenas: Dictionary = {}
 
 
 func _ready() -> void:
@@ -23,6 +24,13 @@ func tabela(nome: String) -> Dictionary:
 ## Ficha técnica de um personagem do elenco (arquivo, velocidades, tempo dos golpes, kits).
 func ficha(slug: String) -> Dictionary:
 	return tabela("elenco").get(slug, {})
+
+
+## Modelo de personagem. Fica guardado: recomeçar a partida e erguer um lacaio não leem disco.
+func cena(caminho: String) -> PackedScene:
+	if not _cenas.has(caminho):
+		_cenas[caminho] = load(caminho)
+	return _cenas[caminho]
 
 
 func carregar_progresso() -> void:

@@ -2,7 +2,8 @@
   "_leia": "Campos com _anim_s sao posicao dentro da animacao: tempo real = valor / ritmo. Os outros _s sao segundos reais. Distancias em metros, velocidades em m/s. cone = cosseno do angulo a partir da frente (como em Lutador.alvo_a_frente). Mundo: posicao = (x, 0, -avanco). Tempo de impacto de attack e cast vem de elenco.json.",
   "controle": {
     "botao_guardado_s": 0.15,
-    "limiar_correr": 0.45
+    "limiar_correr": 0.45,
+    "zona_morta": 0.12
   },
   "camera": {
     "distancia": 13.0,
@@ -93,7 +94,7 @@
       "nome": "o Cepo",
       "vida": 60,
       "velocidade": 2.15,
-      "dano": 25,
+      "dano": 18,
       "dano_em_lacaio": 25,
       "alcance": 1.6,
       "cone": 0.7,
@@ -115,7 +116,7 @@
       "nome": "a Restolha",
       "vida": 30,
       "velocidade": 2.95,
-      "dano": 10,
+      "dano": 7,
       "dano_em_lacaio": 20,
       "alcance": 1.4,
       "cone": 0.6,
@@ -138,13 +139,21 @@
     "atacantes_por_lacaio": 1,
     "cerco_distancia": [3.0, 4.0],
     "hesitar_distancia": 2.2,
-    "separacao_minima": 0.9,
     "olhar_vizinho_cada_s": [3.0, 5.0],
     "olhar_vizinho_s": 0.5,
     "recuar_raio": 5.0,
     "recuar_distancia": 2.5,
     "recuar_intervalo_s": 6.0,
-    "sozinho_hesita_vezes": 2.0
+    "sozinho_hesita_vezes": 2.0,
+    "desistir_s": 5.0,
+    "entra_de_longe": 2.8
+  },
+  "separacao": {
+    "mesma_equipe": 0.9,
+    "equipes_diferentes": 0.8,
+    "frade_e_campones": 0.7,
+    "frade_e_lacaio": 0.6,
+    "velocidade": 3.0
   },
   "bairros": {
     "ponte": {

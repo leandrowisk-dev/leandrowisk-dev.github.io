@@ -1,19 +1,35 @@
 class_name Lutador
-extends CharacterBody3D
-## Personagem que anda, ataca e apanha. Serve para o herói e para os inimigos:
-## quem comanda só preenche `direcao` e chama `atacar()`.
+extends Node3D
+## Personagem que anda, ataca e apanha: base do Venâncio, do lacaio e dos camponeses.
+## Quem comanda só preenche `direcao` e chama `atacar()`.
+## O chão é plano e os limites vêm de `terreno`, então não há corpo de física.
 
 signal vida_mudou(atual: int, maxima: int)
+
+const GRUPO := &"lutadores"
 
 @export var velocidade := 2.6
 @export var vida_maxima := 3
 @export var dano := 1
 @export var alcance := 1.7
+@export var cone := 0.4
+@export var ritmo_ataque := 1.0
 @export var giro := 12.0
 
+## Golpe só acerta a outra equipe. Vazio = sem equipe, acerta qualquer um.
+var equipe := ""
 var direcao := Vector3.ZERO
 var vida := 0
 var ator := Ator.new()
+var terreno: Terreno
+## Posição da animação a partir da qual já pode andar ou agir de novo.
+var livre_em := INF
+var raio := 0.3
+## Nome para a tela ("o Cepo").
+var nome := ""
+## Quantos inimigos podem investir contra este ao mesmo tempo.
+var max_atacantes := 1
+var _imune_tropeco := 0.0
 
 
 static func criar(slug: String, onde: Vector3) -> Lutador:
@@ -25,90 +41,156 @@ static func criar(slug: String, onde: Vector3) -> Lutador:
 
 
 func _ready() -> void:
-	add_to_group("lutadores")
-	var forma := CollisionShape3D.new()
-	var capsula := CapsuleShape3D.new()
-	capsula.radius = 0.3
-	capsula.height = 1.7
-	forma.shape = capsula
-	forma.position.y = 0.85
-	add_child(forma)
+	add_to_group(GRUPO)
 	add_child(ator)
 	ator.impacto.connect(_ao_impacto)
-	trocar_corpo(ator.slug)
-
-
-func trocar_corpo(slug: String) -> void:
-	ator.carregar(slug)
+	ator.marco.connect(_ao_marco)
+	ator.terminou.connect(_ao_terminar)
+	ator.carregar(ator.slug)
 	vida = vida_maxima
-	vida_mudou.emit(vida, vida_maxima)
 
 
 func vivo() -> bool:
 	return vida > 0
 
 
-func atacar() -> bool:
-	if not vivo() or ator.ocupado():
+## Já percebeu o inimigo? Quem dorme ou ainda entra em cena não conta.
+func na_luta() -> bool:
+	return vivo()
+
+
+## Está no meio de uma ação que ainda não pode ser largada?
+func preso() -> bool:
+	return ator.ocupado() and ator.tempo < livre_em
+
+
+func agir(acao: String, ritmo := 1.0, livre := INF, marcos := {}) -> bool:
+	if not ator.agir(acao, ritmo, marcos):
 		return false
-	var alvo := alvo_a_frente(alcance * 1.5, -0.2)
-	if alvo:
-		olhar_para(alvo.global_position)
-	Som.tocar("golpe_ar", -6.0)
-	return ator.agir("attack")
+	livre_em = livre
+	return true
 
 
-func apanhar(quanto: int, de: Lutador) -> void:
+func atacar() -> bool:
+	if not vivo() or preso():
+		return false
+	return agir("attack", ritmo_ataque)
+
+
+## Tira vida. Devolve se o golpe valeu. Quem tem regra própria muda `_medir` e `_deve_tropecar`.
+func apanhar(quanto: int, de: Lutador) -> bool:
 	if not vivo():
-		return
-	vida = maxi(vida - quanto, 0)
+		return false
+	var valor := _medir(quanto, de)
+	if valor <= 0:
+		return false
+	vida = maxi(vida - valor, 0)
 	vida_mudou.emit(vida, vida_maxima)
-	Som.tocar("golpe_acerto")
-	Eventos.golpe_acertou.emit(de, self)
-	if vida > 0:
-		ator.agir("hit")
-		return
-	ator.agir("death")
-	collision_layer = 0
+	Eventos.golpe_acertou.emit(de, self, valor)
+	if vida == 0:
+		morrer()
+	elif _deve_tropecar():
+		tropecar()
+	return true
+
+
+func tropecar() -> void:
+	agir("hit")
+
+
+func morrer() -> void:
+	vida = 0
+	direcao = Vector3.ZERO
+	remove_from_group(GRUPO)
+	agir("death")
 	Eventos.personagem_morreu.emit(self)
 
 
 func olhar_para(ponto: Vector3) -> void:
 	var d := ponto - global_position
-	if Vector2(d.x, d.z).length() > 0.01:
-		rotation.y = atan2(d.x, d.z)
+	if Vector2(d.x, d.z).length() < 0.01:
+		return
+	# as regras viram na hora; o desenho vira em alguns quadros
+	var antes := rotation.y
+	rotation.y = atan2(d.x, d.z)
+	ator.rotation.y = wrapf(ator.rotation.y + antes - rotation.y, -PI, PI)
 
 
-## O vivo mais perto dentro do alcance e do cone de frente (abertura: 1 = só à frente, -1 = volta toda).
-func alvo_a_frente(raio: float, abertura := 0.4) -> Lutador:
+func distancia(outro: Node3D) -> float:
+	return Vector2(outro.global_position.x - global_position.x, outro.global_position.z - global_position.z).length()
+
+
+func rival(outro: Lutador) -> bool:
+	return outro != self and outro.vivo() and (equipe == "" or outro.equipe != equipe)
+
+
+## O rival vivo mais perto dentro do alcance e do cone de frente (abertura: 1 = só à frente, -1 = volta toda).
+func alvo_a_frente(ate: float, abertura := 0.4) -> Lutador:
 	var melhor: Lutador = null
-	var menor := raio
-	for outro: Lutador in get_tree().get_nodes_in_group("lutadores"):
-		if outro == self or not outro.vivo():
-			continue
-		var d := outro.global_position - global_position
-		d.y = 0.0
-		if d.length() < menor and d.normalized().dot(global_basis.z) >= abertura:
-			menor = d.length()
+	var menor := ate
+	for outro: Lutador in get_tree().get_nodes_in_group(GRUPO):
+		if rival(outro) and distancia(outro) <= menor and no_cone(outro, abertura):
+			menor = distancia(outro)
 			melhor = outro
 	return melhor
 
 
+func no_cone(outro: Node3D, abertura: float) -> bool:
+	var d := outro.global_position - global_position
+	d.y = 0.0
+	return d.length() < 0.05 or d.normalized().dot(global_basis.z) >= abertura
+
+
 func _physics_process(delta: float) -> void:
-	var v := Vector3.ZERO
-	if vivo() and not ator.ocupado():
-		v = direcao.limit_length(1.0) * velocidade
-	velocity = Vector3(v.x, velocity.y + get_gravity().y * delta, v.z)
-	move_and_slide()
-	if v.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), 1.0 - exp(-giro * delta))
+	_imune_tropeco = maxf(_imune_tropeco - delta, 0.0)
 	if vivo():
-		ator.locomover(v.length())
+		_pensar(delta)
+	if not vivo():
+		return
+	var v := Vector3.ZERO
+	if not preso() and direcao.length() > 0.02:
+		ator.soltar()
+		v = direcao.limit_length(1.0) * velocidade
+		mover(v * delta)
+		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), 1.0 - exp(-giro * delta))
+	ator.locomover(v.length())
+
+
+func _process(delta: float) -> void:
+	ator.rotation.y *= exp(-18.0 * delta)
+
+
+func mover(passo: Vector3) -> void:
+	position = terreno.limitar(position, position + passo, raio) if terreno else position + passo
+
+
+## Decide o que fazer neste passo (preenche `direcao`, chama ações).
+func _pensar(_delta: float) -> void:
+	pass
+
+
+func _medir(quanto: int, _de: Lutador) -> int:
+	return quanto
+
+
+func _deve_tropecar() -> bool:
+	return true
 
 
 func _ao_impacto(acao: String) -> void:
-	if acao != "attack":
-		return
-	var alvo := alvo_a_frente(alcance)
+	if acao == "attack":
+		_golpe_no_ponto()
+
+
+func _golpe_no_ponto() -> void:
+	var alvo := alvo_a_frente(alcance, cone)
 	if alvo:
 		alvo.apanhar(dano, self)
+
+
+func _ao_marco(_nome: String) -> void:
+	pass
+
+
+func _ao_terminar(_acao: String) -> void:
+	pass

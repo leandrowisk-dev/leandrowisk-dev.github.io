@@ -42,6 +42,9 @@ Fps em celular real não foi medido: aqui o desenho é feito pelo processador.
 - Som tocando na saída aparece como vazamento: chame `Som.calar()`.
 - `.wasm`, `.pck` e `.glb` não são servidos na página do Claude: `exportar.py` os converte.
 
+- O `Button` da Godot só ouve o primeiro dedo: com o polegar no direcional, os outros botões não
+  respondem. Copie `interface/toque.gd` e `nucleo/robo.gd` de `jogos/vilar-do-ermo/projeto/`.
+
 ## Android
 Ainda não montado: precisa do Android SDK, e o site dele (`dl.google.com`) está fora da rede
 deste ambiente. Até lá, o jogo no celular é pela página.

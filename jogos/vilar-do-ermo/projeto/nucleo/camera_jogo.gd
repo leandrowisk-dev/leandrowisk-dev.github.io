@@ -8,6 +8,9 @@ extends Camera3D
 @export var volta := 45.0
 @export var suavidade := 6.0
 
+## Quanto o alvo fica fora do centro da tela, em metros (x para a esquerda, y para cima).
+var desvio := Vector2.ZERO
+var _desviado := Vector2.ZERO
 var _foco := Vector3.ZERO
 var _tremor := 0.0
 
@@ -16,7 +19,13 @@ func _ready() -> void:
 	fov = 32.0
 	if alvo:
 		_foco = alvo.global_position
-	Eventos.golpe_acertou.connect(func(_q: Node3D, _a: Node3D) -> void: tremer(0.06))
+
+
+## Corta direto para o alvo (começo de partida).
+func saltar() -> void:
+	if alvo:
+		_foco = alvo.global_position
+		_desviado = desvio
 
 
 func tremer(forca: float) -> void:
@@ -38,5 +47,6 @@ func _process(delta: float) -> void:
 	var tela := get_viewport().get_visible_rect().size
 	var recuo := distancia * clampf(1.15 * tela.y / maxf(tela.x, 1.0), 1.0, 1.6)
 	global_transform = Transform3D(giro, centro + giro.z * recuo)
-	h_offset = randf_range(-_tremor, _tremor)
-	v_offset = randf_range(-_tremor, _tremor)
+	_desviado = _desviado.lerp(desvio, 1.0 - exp(-suavidade * 0.7 * delta))
+	h_offset = _desviado.x + randf_range(-_tremor, _tremor)
+	v_offset = -_desviado.y + randf_range(-_tremor, _tremor)

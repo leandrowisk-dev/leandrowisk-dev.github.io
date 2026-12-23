@@ -29,3 +29,5 @@ cenário simples, vitória, derrota e recomeço. Kit só no visual base e no ní
 ## Log
 - 2026-12-23: Diretor: jogo aberto; elenco da fatia: Venâncio, Lacaio, Estêvão e Constança.
 - 2026-12-23: Game designer: regras e números da fatia (erguer ou colher cada corpo; até 3 lacaios; 14 camponeses). Diretor aprovou.
+- 2026-12-23: Programador: entrada da ponte jogável do começo ao fim, com cenário, telas e sons.
+- 2026-12-23: Diretor: conferiu testes e fotos; baixou o dano dos camponeses para quem está começando. Versão no painel, esperando o usuário jogar.

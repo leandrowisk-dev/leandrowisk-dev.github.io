@@ -3,22 +3,39 @@ extends Node3D
 ## Corpo animado de um personagem do Estúdio de Personagens.
 ## Cuida só do que se vê: carregar o .glb, misturar animações, avisar a hora do golpe
 ## e trocar o equipamento. Quem anda, apanha e decide é o nó de cima.
+##
+## O tempo da ação é contado aqui, no passo fixo da física, e não pelo AnimationPlayer: assim
+## o golpe acerta na mesma hora em qualquer celular, mesmo com o desenho lento.
 
 ## O golpe encostou (tempo tirado do animacao.md do personagem). É aqui que o dano acontece.
 signal impacto(acao: String)
+## Outros momentos da ação, pedidos em `agir(..., marcos)`.
+signal marco(nome: String)
 signal terminou(acao: String)
 
 const MISTURA := 0.15
+const IMPACTO := "impacto"
 ## A Godot liga a repetição e corta o "-loop" do nome ao importar: idle-loop vira idle.
 const CICLOS: Array[String] = ["idle", "walk", "run"]
+
+## Desliga o desenho do movimento (o piloto de testes joga centenas de partidas sem ninguém ver).
+static var so_regras := false
 
 var slug := ""
 var ficha: Dictionary = {}
 var tocador: AnimationPlayer
 var esqueleto: Skeleton3D
 var acao := ""
+## Posição dentro da animação da ação atual, em segundos.
+var tempo := 0.0
+var ritmo := 1.0
+var duracao := 0.0
+var malhas: Array[MeshInstance3D] = []
 var _pecas: Dictionary = {}
-var _tempo_impacto := -1.0
+var _marcos: Array = []
+var _vez := 0
+var _gelo := 0.0
+var _recupera := 0.0
 
 
 func carregar(novo_slug: String) -> bool:
@@ -30,17 +47,18 @@ func carregar(novo_slug: String) -> bool:
 	for filho in get_children():
 		filho.queue_free()
 	_pecas.clear()
-	var cena: PackedScene = load(ficha["cena"])
-	var corpo := cena.instantiate()
+	var corpo := Dados.cena(ficha["cena"]).instantiate()
 	add_child(corpo)
 	tocador = corpo.find_children("*", "AnimationPlayer", true, false)[0]
 	esqueleto = corpo.find_children("*", "Skeleton3D", true, false)[0]
 	tocador.playback_default_blend_time = MISTURA
-	tocador.animation_finished.connect(_ao_terminar)
+	tocador.active = not so_regras
+	malhas.assign(corpo.find_children("*", "MeshInstance3D", true, false))
 	for encaixe: String in ficha.get("kits", {}):
 		equipar(encaixe, 0)
-	acao = ""
-	locomover(0.0)
+	acao = "idle"
+	tocador.play("idle", 0.0)  # sem mistura: não vem de nenhuma pose, senão sai da T-pose
+	tocador.advance(0.0)
 	return true
 
 
@@ -63,15 +81,47 @@ func locomover(velocidade: float) -> void:
 
 
 ## Ação única (attack, hit, cast, death...). Volta ao parado sozinha, menos a morte.
-func agir(nome: String, ritmo := 1.0) -> bool:
+## `marcos` = {nome: posição na animação}; cada um sai no sinal `marco`.
+func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA) -> bool:
 	if not tem(nome) or acao == "death":
 		return false
 	acao = nome
-	_tempo_impacto = ficha.get("impactos", {}).get(nome, -1.0)
+	_vez += 1
+	tempo = 0.0
+	ritmo = novo_ritmo
+	duracao = tocador.get_animation(nome).length
+	_gelo = 0.0
+	_recupera = 0.0
+	_marcos.clear()
+	var batida: float = ficha.get("impactos", {}).get(nome, -1.0)
+	if batida >= 0.0:
+		_marcos.append([batida, IMPACTO])
+	for m: String in marcos:
+		_marcos.append([float(marcos[m]), m])
+	_marcos.sort()
 	tocador.speed_scale = 1.0  # a corrida mexe nisto; o golpe tem o próprio tempo
 	tocador.stop(true)
-	tocador.play(nome, MISTURA, ritmo)
+	tocador.play(nome, mistura, novo_ritmo)
+	if mistura == 0.0:
+		tocador.advance(0.0)
 	return true
+
+
+## Larga a ação no meio e volta ao parado, com mistura. A morte não se larga.
+func soltar() -> void:
+	if ocupado() and acao != "death":
+		acao = ""
+		_vez += 1
+		_marcos.clear()
+		locomover(0.0)
+
+
+## Segura o desenho por um instante no golpe (o tempo das regras não para; o desenho alcança depois).
+func congelar(segundos: float) -> void:
+	if ocupado():
+		_gelo = segundos
+		_recupera = segundos
+		tocador.speed_scale = 0.0
 
 
 func ocupado() -> bool:
@@ -82,41 +132,61 @@ func ocupado() -> bool:
 ## Todas as peças usam o mesmo esqueleto do corpo, então seguem a animação sozinhas.
 func equipar(encaixe: String, nivel: int) -> void:
 	if _pecas.has(encaixe):
+		malhas.erase(_pecas[encaixe])
 		_pecas[encaixe].queue_free()
 		_pecas.erase(encaixe)
 	var niveis: Dictionary = ficha.get("kits", {}).get(encaixe, {})
 	var caminho: String = niveis.get(str(nivel), niveis.get("0", ""))
 	if caminho == "":
 		return
-	var origem := (load(caminho) as PackedScene).instantiate()
+	var origem := Dados.cena(caminho).instantiate()
 	var malha: MeshInstance3D = origem.find_children("*", "MeshInstance3D", true, false)[0]
 	malha.owner = null
 	malha.get_parent().remove_child(malha)
 	esqueleto.add_child(malha)
 	malha.skeleton = NodePath("..")
 	origem.free()
+	malha.cast_shadow = malhas[0].cast_shadow
+	malha.lod_bias = malhas[0].lod_bias
+	malhas.append(malha)
 	_pecas[encaixe] = malha
 
 
-func _process(_delta: float) -> void:
-	if _tempo_impacto >= 0.0 and tocador.current_animation == acao \
-			and tocador.current_animation_position >= _tempo_impacto:
-		_tempo_impacto = -1.0
-		impacto.emit(acao)
+func _physics_process(delta: float) -> void:
+	if not ocupado() or tempo >= duracao:
+		return
+	tempo += delta * ritmo
+	_degelar(delta)
+	var minha := _vez
+	while not _marcos.is_empty() and tempo >= float(_marcos[0][0]):
+		var nome: String = _marcos.pop_front()[1]
+		if nome == IMPACTO:
+			impacto.emit(acao)
+		else:
+			marco.emit(nome)
+		if minha != _vez:  # quem ouviu já trocou de ação
+			return
+	if tempo >= duracao:
+		var feita := acao
+		if feita != "death":
+			acao = ""
+			locomover(0.0)
+		terminou.emit(feita)
 
 
-func _trocar(nome: String, ritmo: float) -> void:
-	tocador.speed_scale = 1.0
+func _degelar(delta: float) -> void:
+	if _gelo > 0.0:
+		_gelo -= delta
+		if _gelo <= 0.0:
+			tocador.speed_scale = 2.0
+	elif _recupera > 0.0:
+		_recupera -= delta
+		if _recupera <= 0.0:
+			tocador.speed_scale = 1.0
+
+
+func _trocar(nome: String, novo_ritmo: float) -> void:
 	if acao != nome:
 		acao = nome
 		tocador.play(nome)
-	tocador.speed_scale = clampf(ritmo, 0.5, 2.0)
-
-
-func _ao_terminar(nome: StringName) -> void:
-	if String(nome) != acao:
-		return
-	if acao != "death":
-		acao = ""
-		locomover(0.0)
-	terminou.emit(String(nome))
+	tocador.speed_scale = clampf(novo_ritmo, 0.5, 2.0)

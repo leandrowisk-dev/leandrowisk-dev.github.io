@@ -19,7 +19,7 @@ func _ready() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventScreenTouch:
 		var toque := evento as InputEventScreenTouch
-		if toque.pressed and _dedo < 0 and toque.position.x < size.x * 0.5:
+		if toque.pressed and _dedo < 0 and is_visible_in_tree() and toque.position.x < size.x * 0.5:
 			_dedo = toque.index
 			_centro = toque.position
 			_ponto = _centro
@@ -34,7 +34,9 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _notification(aviso: int) -> void:
 	# o app saiu da frente: sem isto o personagem continua andando sozinho
-	if aviso == NOTIFICATION_APPLICATION_FOCUS_OUT or aviso == NOTIFICATION_EXIT_TREE:
+	# (idem quando a tela some por baixo do dedo: pausa, painel de fim)
+	if aviso in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_EXIT_TREE, NOTIFICATION_PAUSED] \
+			or aviso == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		soltar()
 
 

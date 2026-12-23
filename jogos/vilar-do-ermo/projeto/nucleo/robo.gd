@@ -10,11 +10,19 @@ extends Node
 ##   {"t": 3.0, "conferir": "vivos", "igual": 2}             (método ou variável da cena principal)
 ##   {"t": 4.0, "foto": "luta"}
 ##   {"t": 5.0, "fim": true}
+##   {"piloto": "misturar", "esquiva": 0.8}                  (joga sozinho, com o dedo na tela)
+##
+## Um passo também pode esperar: "espera" = segundos depois do passo anterior;
+## "quando" + "igual" = até o método da cena devolver aquilo, por no máximo "ate" segundos (60).
 
 var _passos: Array = []
 var _soltar: Array = []
 var _saida := ""
 var _relogio := 0.0
+var _anterior := 0.0
+var _dedo_andar := Vector2.INF
+var _piloto: Node
+var _toques := 0
 var _relatorio := {"fotos": [], "falhas": [], "pico": {"desenhos": 0, "triangulos": 0, "nos": 0}}
 
 
@@ -47,12 +55,13 @@ func _process(delta: float) -> void:
 	for s: Dictionary in _soltar.duplicate():
 		if _relogio >= s["t"]:
 			if s.has("dedo"):
-				_dedo(false, s["dedo"])
+				_dedo(false, s["dedo"], s.get("indice", 0))
 			else:
 				Input.action_release(s["acao"])
 			_soltar.erase(s)
-	while not _passos.is_empty() and _relogio >= float(_passos[0]["t"]):
+	while not _passos.is_empty() and _chegou_a_hora(_passos[0]):
 		var passo: Dictionary = _passos.pop_front()
+		_anterior = _relogio
 		if passo.has("fim"):
 			_encerrar()
 			return
@@ -60,6 +69,22 @@ func _process(delta: float) -> void:
 	if _passos.is_empty():
 		_relatorio["falhas"].append("o roteiro acabou sem o passo fim")
 		_encerrar()
+
+
+func _chegou_a_hora(passo: Dictionary) -> bool:
+	if _relogio < float(passo.get("t", 0.0)) or _relogio < _anterior + float(passo.get("espera", 0.0)):
+		return false
+	if not passo.has("quando") or _ler(passo["quando"]) == passo["igual"]:
+		return true
+	if _relogio < _anterior + float(passo.get("ate", 60.0)):
+		return false
+	_relatorio["falhas"].append("%s não virou %s em %s s (é %s)" % [passo["quando"], passo["igual"], passo.get("ate", 60.0), _ler(passo["quando"])])
+	return true
+
+
+func _ler(nome: String) -> Variant:
+	var cena := get_tree().current_scene
+	return cena.call(nome) if cena.has_method(nome) else cena.get(nome)
 
 
 func _executar(passo: Dictionary) -> void:
@@ -70,50 +95,91 @@ func _executar(passo: Dictionary) -> void:
 	elif passo.has("arrastar"):
 		var tela := get_viewport().get_visible_rect().size
 		var p: Array = passo["arrastar"]
-		var de := Vector2(p[0], p[1]) * tela
 		var ate := Vector2(p[2], p[3]) * tela
-		_dedo(true, de)
-		var arrasto := InputEventScreenDrag.new()
-		arrasto.position = ate
-		arrasto.relative = ate - de
-		get_viewport().push_input(arrasto, true)
+		_dedo(true, Vector2(p[0], p[1]) * tela)
+		_mover_dedo(ate)
 		_soltar.append({"dedo": ate, "t": _relogio + float(passo.get("por", 0.5))})
 	elif passo.has("tocar"):
-		for botao: Button in cena.find_children("*", "Button", true, false):
-			if botao.text == passo["tocar"] and botao.is_visible_in_tree():
-				_clique(botao.get_global_rect().get_center())
-				return
-		_relatorio["falhas"].append("t=%s: não há botão visível '%s'" % [passo["t"], passo["tocar"]])
+		if not _tocar_botao(passo["tocar"]):
+			_relatorio["falhas"].append("t=%.1f: não há botão visível '%s'" % [_relogio, passo["tocar"]])
+	elif passo.has("piloto"):
+		_ligar_piloto(cena, passo)
 	elif passo.has("chamar"):
 		if cena.has_method(passo["chamar"]):
 			cena.callv(passo["chamar"], passo.get("com", []))
 		else:
-			_relatorio["falhas"].append("t=%s: a cena não tem %s()" % [passo["t"], passo["chamar"]])
+			_relatorio["falhas"].append("t=%.1f: a cena não tem %s()" % [_relogio, passo["chamar"]])
 	elif passo.has("conferir"):
 		var nome: String = passo["conferir"]
-		var valor: Variant = cena.call(nome) if cena.has_method(nome) else cena.get(nome)
+		var valor: Variant = _ler(nome)
 		if valor != passo["igual"]:
-			_relatorio["falhas"].append("t=%s: %s é %s, esperado %s" % [passo["t"], nome, valor, passo["igual"]])
+			_relatorio["falhas"].append("t=%.1f: %s é %s, esperado %s" % [_relogio, nome, valor, passo["igual"]])
 	elif passo.has("foto"):
 		_fotografar(passo["foto"])
 
 
-func _dedo(pressionado: bool, onde: Vector2) -> void:
+## O dedo entra pelo mesmo caminho do aparelho (Input), em pixels da janela. Assim valem as regras
+## de verdade: só o primeiro dedo vira clique de mouse, e a escala da tela conta.
+func _dedo(pressionado: bool, onde: Vector2, indice := 0) -> void:
 	var toque := InputEventScreenTouch.new()
+	toque.index = indice
 	toque.pressed = pressionado
-	toque.position = onde
-	get_viewport().push_input(toque, true)
+	toque.position = get_viewport().get_final_transform() * onde
+	Input.parse_input_event(toque)
+	if indice == 0:
+		_dedo_andar = onde if pressionado else Vector2.INF
 
 
-## Os botões da Godot ouvem o clique que ela mesma cria a partir do dedo.
-func _clique(onde: Vector2) -> void:
-	for apertado: bool in [true, false]:
-		var clique := InputEventMouseButton.new()
-		clique.button_index = MOUSE_BUTTON_LEFT
-		clique.pressed = apertado
-		clique.position = onde
-		clique.global_position = onde
-		get_viewport().push_input(clique, true)
+func _mover_dedo(onde: Vector2) -> void:
+	var arrasto := InputEventScreenDrag.new()
+	arrasto.position = get_viewport().get_final_transform() * onde
+	arrasto.relative = arrasto.position - get_viewport().get_final_transform() * _dedo_andar
+	Input.parse_input_event(arrasto)
+	_dedo_andar = onde
+
+
+func _tocar_botao(texto: String) -> bool:
+	for botao: Button in get_tree().current_scene.find_children("*", "Button", true, false):
+		if botao.text == texto and botao.is_visible_in_tree():
+			var onde := botao.get_global_transform_with_canvas() * (botao.size / 2.0)
+			_toques += 1
+			var indice := 1 + _toques % 4 if _dedo_andar != Vector2.INF else 0
+			_dedo(true, onde, indice)
+			if indice == 0:
+				_dedo_andar = Vector2.INF
+			_soltar.append({"dedo": onde, "indice": indice, "t": _relogio + 0.08})
+			return true
+	return false
+
+
+## Piloto de testes no comando, mas com o dedo: direcional na esquerda e botões na direita.
+func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
+	if _piloto:
+		_piloto.queue_free()
+		_piloto = null
+	if passo["piloto"] == "":
+		_andar(Vector3.ZERO)
+		return
+	_piloto = (load("res://testes/piloto.gd") as GDScript).new()
+	_piloto.set("mover", _andar)
+	_piloto.set("apertar", func(acao: String) -> void: _tocar_botao(acao.capitalize()))
+	add_child(_piloto)
+	_piloto.call("preparar", cena.get("partida"), passo["piloto"], int(passo.get("semente", 7)), float(passo.get("esquiva", 0.8)), float(passo.get("vagar", 1.0)))
+
+
+func _andar(direcao: Vector3) -> void:
+	if direcao == Vector3.ZERO:
+		if _dedo_andar != Vector2.INF:
+			_dedo(false, _dedo_andar)
+		return
+	var centro := get_viewport().get_visible_rect().size * Vector2(0.17, 0.72)
+	var volta := (get_viewport().get_camera_3d() as CameraJogo).volta
+	var d := direcao.rotated(Vector3.UP, -deg_to_rad(volta))
+	if _dedo_andar == Vector2.INF:
+		_dedo(true, centro)
+	var ponto := centro + Vector2(d.x, d.z) * Direcional.RAIO
+	if ponto.distance_to(_dedo_andar) > 1.0:
+		_mover_dedo(ponto)
 
 
 func _fotografar(nome: String) -> void:

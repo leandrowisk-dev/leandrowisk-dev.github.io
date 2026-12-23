@@ -121,8 +121,8 @@ nesse meio-tempo perde calor sem perder o controle. A partida começa com o calo
 |---|---|---|---|---|
 | **Venâncio** | Jogador | Báculo, 15, aos 0,33 s | Parado ao chamar | Calor na barra, contas no terço |
 | **Lacaio** | Aliado, isca | Roçadoura, 10, aos 0,63 s | Perde de qualquer um sozinho | Risco verde-água no crânio |
-| **Cepo** (Estêvão) | Lento, pesado, vai no frade | Machado, 25, aos **0,67 s** | De 0,71 a 1,45 s a lâmina está presa: dano em dobro | Machado sobe atrás do ombro; bloco claro |
-| **Restolha** (Constança) | Rápida, caça lacaio | Foice, 10 (**20 em lacaio**), aos **0,43 s** | Pouca vida; qualquer golpe a interrompe | Foice sobe; disco de palha |
+| **Cepo** (Estêvão) | Lento, pesado, vai no frade | Machado, 18, aos **0,67 s** | De 0,71 a 1,45 s a lâmina está presa: dano em dobro | Machado sobe atrás do ombro; bloco claro |
+| **Restolha** (Constança) | Rápida, caça lacaio | Foice, 7 (**20 em lacaio**), aos **0,43 s** | Pouca vida; qualquer golpe a interrompe | Foice sobe; disco de palha |
 
 - **Mira:** o Cepo para de girar aos 0,35 s, e sobra 0,32 s para sair do cone (1,1 m correndo). A
   Restolha trava aos 0,20 s: é mais fácil interrompê-la do que fugir.
@@ -137,12 +137,15 @@ nesse meio-tempo perde calor sem perder o controle. A partida começa com o calo
 
 | | Golpes do Venâncio | Golpes de um lacaio | Derruba o Venâncio | Derruba um lacaio |
 |---|---|---|---|---|
-| **Cepo** (60) | 4, ou 2 com a lâmina presa | 6 | 4 golpes (5 com kit 1) | 2 golpes |
-| **Restolha** (30) | 2 | 3 | 10 golpes (12 com kit 1) | 3 golpes |
+| **Cepo** (60) | 4, ou 2 com a lâmina presa | 6 | 6 golpes (7 com kit 1) | 2 golpes |
+| **Restolha** (30) | 2 | 3 | 15 golpes (18 com kit 1) | 3 golpes |
 
 Na fatia são **14 camponeses, 6 Cepos e 8 Restolhas**: 600 de vida para derrubar e 370 de calor nos corpos.
 
-**Estimativa, ainda não jogada.** Supõe um golpe do Venâncio a cada 1,6 s, luta 50% mais longa por
+**Medido em 2026-12-23** (`tecnica.md`): a partida dura cerca de 1 min 30 s, e o dano foi reduzido para
+18 e 7 porque o piloto iniciante quase não vencia. A tabela abaixo é a previsão antiga, com 25 e 10.
+
+**Estimativa inicial.** Supõe um golpe do Venâncio a cada 1,6 s, luta 50% mais longa por
 esquiva, metade dos golpes inimigos evitada e 1,8 lacaio de pé em média.
 
 | Jeito de jogar | Luta | Calor gasto | Calor disponível | Resultado previsto |

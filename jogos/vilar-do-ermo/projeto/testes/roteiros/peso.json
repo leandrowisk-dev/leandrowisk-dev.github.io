@@ -1,0 +1,9 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_pior_quadro"},
+  {"t": 3.6, "conferir": "corpos", "igual": 4},
+  {"t": 3.6, "conferir": "inimigos", "igual": 5},
+  {"t": 3.6, "conferir": "lacaios", "igual": 3},
+  {"t": 3.7, "foto": "pior-quadro"},
+  {"t": 3.9, "fim": true}
+]
