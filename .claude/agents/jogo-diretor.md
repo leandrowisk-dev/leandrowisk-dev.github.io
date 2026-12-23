@@ -32,7 +32,8 @@ Leia antes: `estudio-jogos/guias/metodo.md` e `estudio-jogos/README.md`.
 3. **Elenco.** Os personagens vêm do Estúdio de Personagens:
    `python3 estudio-jogos/importar_personagem.py <slug> <personagem>...`. Só entram os que
    têm modelo e animação. Falta alguém, um golpe ou uma versão leve? Anote no `pedido.md`
-   como encomenda e avise o usuário; não mexa em `personagens/`.
+   como encomenda (`encomendas.md`) e avise o usuário; não mexa em `personagens/`. **Todo
+   personagem, animal, lacaio ou criatura é feito lá**; aqui se faz todo o resto.
 4. **Fatia jogável primeiro.** Designer → Programador, com cenário simples: 1 personagem, 1
    desafio, começo e fim. Publique e mostre ao usuário **antes** de crescer. Se não for
    divertido aí, arte e som não consertam.

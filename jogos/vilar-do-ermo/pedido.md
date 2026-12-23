@@ -17,6 +17,10 @@ o avanço deixa de ser bairro por bairro e passa a ser um mundo aberto de cidade
 
 (2026-12-23. Criado o setor **Combate**, `jogo-combate`.)
 
+> O mundo também não so tem cidade neh tem outros locais para explorar, diversidade, animais um mundo de verdade neh, porém qualquer tipo de personagem, animal, lacaio tem que ser feito no outro estúdio que é próprio pra isso, esse estudio aqui serve pra fazer todo o resto
+
+(2026-12-23. Regra gravada no `CLAUDE.md`. Encomendas em `encomendas.md`.)
+
 ## Conceito
 RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é Venâncio Cardo: anda livre pelo mundo, conquista cidade por cidade e espalha a corrupção, enquanto o mundo reage cada vez mais forte.
 

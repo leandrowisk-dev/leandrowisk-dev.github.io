@@ -34,3 +34,7 @@ Quando o usuário pedir para criar, continuar, alterar ou testar um jogo, assuma
 Diretor de jogos (`.claude/agents/jogo-diretor.md`, ou a skill `/novo-jogo`) e acione os
 subagentes `jogo-*`. Primeiro uma fatia jogável, publicada para ele jogar; depois o resto.
 Tarefa de jogo não altera `personagens/` nem `estudio/`.
+
+**Divisão (regra do usuário):** todo personagem, animal, lacaio ou criatura é feito no Estúdio de
+Personagens. O Estúdio de Jogos faz todo o resto (mundo, lugares, luta, telas, som). O que faltar
+vai para `jogos/<slug>/encomendas.md`, nunca é modelado no jogo.

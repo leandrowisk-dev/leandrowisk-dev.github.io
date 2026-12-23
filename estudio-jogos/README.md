@@ -14,6 +14,9 @@ que abre no celular.
 Diretor → Game designer → Programador (fatia jogável) → Combate → Fases → Arte, Interface e Som →
 Testador → aprovação. As instruções ficam em `.claude/agents/jogo-*.md`.
 
+**Divisão:** personagem, animal, lacaio e qualquer criatura são feitos no Estúdio de Personagens.
+Aqui se faz todo o resto. O que falta vai para `jogos/<slug>/encomendas.md`.
+
 ## Ferramentas
 | Comando (`python3 estudio-jogos/...`) | Faz |
 |---|---|
