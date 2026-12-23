@@ -1,0 +1,16 @@
+# Pero Anes, "o Moinha" — Pedido
+
+Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
+
+- **Quem:** Debulhador de 65 anos, o mais velho da vila, que guarda os nomes de cabeça e faz vigília no adro com o mangual.
+- **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Dupla:** terceira (Martim e Pero, filho e pai). Segue o estilo das duas primeiras.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+
+## Decisões do Diretor
+- As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
+- Ferramenta comprida em `walk-loop` e `run-loop`: largura total de até 1,1 m.
+- Até 8 ossos extras por pessoa.
+
+## Log
+- 2026-12-23 — Roteiro separado do grupo. Designer começa.

@@ -2,7 +2,7 @@
 
     python3 personagens/<slug>/props.py folha <prop>     # renderiza os quadros dele em /tmp
     python3 personagens/<slug>/props.py folha montar     # junta tudo em props.png
-Sem nome, faz tudo em seguida.
+Sem nome, faz tudo em seguida. O nome do quadro pode levar a versão e a abertura: "pa:leve", "tenaz:cheia:16".
 """
 import os
 import pathlib
@@ -50,8 +50,65 @@ CONSTANCA = {
         ("nó do cordão, à esquerda", (50, 5, 0), 90, (52, -52, -160), (380, 420), (1490, 1235), 20, (0, .9)),
     ]),
 }
+# a 52° do jogo a peça está deitada: com +X para cima, a câmera fica em az 52, el 0, giro -90 (o cabo na horizontal)
+MARIA = {
+    "pa": (2048, [
+        ("pá, face de cima (+X)", (90, 0, -90), 2090, (0, 0, 525), (1880, 300), (20, 80), 500, (-50, 1.0)),
+        ("de lado: o pescoço entra por baixo da paleta", (0, 0, -90), 2090, (0, 0, 525), (1880, 70), (20, 425), 500, (-40, 1.0)),
+        ("câmera do jogo, 52° de cima", (52, 0, -90), 2090, (0, 0, 525), (1880, 250), (20, 545), 500, (-60, 1.0)),
+        ("paleta: arco queimado, dentes, farinha", (90, 6, 0), 345, (0, -8, 1395), (560, 560), (20, 855), 100, (-40, 1.0)),
+        ("por baixo", (-90, 6, 0), 345, (0, -8, 1372), (440, 560), (600, 855), 100, (-150, 1.0)),
+        ("racha até a cravilha", (62, 26, 0), 120, (12, 0, 1300), (400, 400), (1060, 855), 20, (-40, 1.0)),
+        ("borda queimada e dente", (55, 24, 0), 120, (8, 48, 1520), (400, 400), (1480, 855), 20, (-60, 1.0)),
+        ("pega polida: palma direita (centro) e nó da vara", (68, 0, -90), 640, (0, 0, 40), (820, 90), (1060, 1310), 100, (-50, 1.0)),
+    ]),
+    "pa:leve": (1024, [
+        ("LEVE, 52°", (52, 0, -90), 2090, (0, 0, 525), (1300, 180), (20, 1470), 500, (-60, 1.0)),
+        ("leve: paleta", (78, 14, 0), 345, (0, -8, 1395), (300, 300), (1360, 1470), 100, (-40, 1.0)),
+    ]),
+    "carimbo": (1024, [
+        ("carimbo: a face, uma metade para cada um", (0, 0, 0), 84, (0, 0, 4), (440, 440), (20, 1840), 20, (-60, 1.0)),
+        ("52° de cima", (-24, 52, 0), 100, (0, 0, 10), (400, 440), (480, 1840), 20, (-70, 1.0)),
+        ("costas: cabinho, furo e nó", (156, 22, 0), 100, (0, 0, 10), (400, 440), (900, 1840), 20, (95, 1.0)),
+        ("com o cordão", (24, 14, 0), 380, (0, 50, 130), (300, 440), (1320, 1840), 100, (-50, 1.0)),
+    ]),
+    "carimbo:leve": (512, [("leve", (-24, 24, 0), 100, (0, 0, 10), (260, 260), (1640, 1840), 20, (-60, 1.0))]),
+}
+DOMINGOS = {
+    "martelo": (1024, [
+        ("martelo: lado", (90, 0, 0), 350, (0, 0, 95), (330, 560), (20, 80), 100, (-45, 1.0)),
+        ("frente", (0, 0, 0), 350, (0, 0, 95), (200, 560), (360, 80), 100, (-45, 1.0)),
+        ("câmera do jogo, 52°", (52, 0, -90), 350, (0, 0, 95), (560, 240), (580, 80), 100, (-60, 1.0)),
+        ("face polida, beirada amassada", (22, 14, 0), 66, (0, -50, 233), (380, 380), (1160, 80), 20, (-60, 1.0)),
+        ("cunha e olho, 3/4 de costas", (132, 34, 0), 140, (0, 4, 236), (340, 380), (1560, 80), 20, (90, 1.0)),
+        ("corpo martelado, canto escuro", (66, 16, 0), 92, (0, 0, 236), (560, 250), (580, 390), 20, (-90, 1.0)),
+        ("pega polida e pé esgarçado", (78, 6, -90), 150, (0, 0, -4), (380, 150), (1160, 530), 20, (-45, 1.0)),
+    ]),
+    "martelo:leve": (512, [("LEVE", (60, 24, 0), 380, (0, 0, 95), (220, 200), (1640, 530), 100, (-60, 1.0))]),
+    "tenaz:cheia:0": (1024, [("tenaz fechada, 0°", (90, 0, -90), 500, (0, 0, 150), (620, 220), (20, 735), 100, (-45, 1.0))]),
+    "tenaz:cheia:5": (1024, [
+        ("parada, 5°", (90, 0, -90), 500, (0, 0, 150), (620, 220), (650, 735), 100, (-45, 1.0)),
+        ("câmera do jogo, 52°", (52, 0, -90), 500, (0, 0, 150), (900, 210), (20, 1040), 100, (-90, 1.0)),
+        ("de lado: as metades passam uma sobre a outra", (0, 0, -90), 500, (0, 0, 150), (900, 110), (20, 1320), 100, (40, 1.0)),
+        ("rebite batido, preto de forja", (68, 18, 0), 125, (0, 0, 232), (300, 390), (1600, 1040), 20, (90, 1.0)),
+    ]),
+    "tenaz:cheia:16": (1024, [
+        ("aberta, 16°", (90, 0, -90), 500, (0, 0, 150), (620, 220), (1280, 735), 100, (-45, 1.0)),
+        ("boca: a mordida e a meia-cana", (62, 25, 0), 105, (0, 0, 338), (300, 390), (950, 1040), 20, (-135, 1.0)),
+        ("a outra face", (118, 25, 0), 105, (0, 0, 338), (300, 390), (1280, 1040), 20, (-45, 1.0)),
+    ]),
+    "tenaz:leve:16": (512, [("LEVE, 16°", (90, 0, -90), 500, (0, 0, 150), (620, 220), (20, 1510), 100, (-45, 1.0))]),
+    "ferradura": (1024, [
+        ("ferradura: frente", (0, 0, 0), 96, (0, 0, 0), (300, 300), (680, 1510), 20, (-45, 1.0)),
+        ("52° de cima", (-20, 52, 0), 96, (0, 0, 0), (300, 300), (990, 1510), 20, (60, 1.0)),
+        ("por dentro do couro: cravos dobrados", (158, 14, 0), 96, (0, 0, 0), (300, 300), (1300, 1510), 20, (90, 1.0)),
+    ]),
+    "ferradura:leve": (512, [("leve", (0, 0, 0), 96, (0, 0, 0), (260, 260), (1640, 1510), 20, (-45, 1.0))]),
+}
 FOLHAS = {"estevao-gil": (ESTEVAO, (1920, 1440), "Estêvão Gil: machado de lenha, cunha do pai, fivela"),
-          "constanca-gil": (CONSTANCA, (1920, 1710), "Constança Gil: foice de mão, dedais de cana, chapéu de palha")}
+          "constanca-gil": (CONSTANCA, (1920, 1710), "Constança Gil: foice de mão, dedais de cana, chapéu de palha"),
+          "maria-afonso": (MARIA, (1920, 2360), "Maria Afonso: pá de forno e carimbo de pão"),
+          "domingos-vasques": (DOMINGOS, (1920, 1880), "Domingos Vasques: martelo de ferrador, tenaz, ferradura de burrinha")}
 
 
 def rodar(props, pasta, args):
@@ -62,13 +119,14 @@ def rodar(props, pasta, args):
         if args and nome not in args:
             continue
         preparar_cena()
-        props.pintado(nome, "cheia", n)
+        peca, versao, *abre = (nome.split(":") + ["cheia"])[:3] if ":" in nome else (nome, "cheia")
+        props.pintado(peca, versao, n, *([float(abre[0])] if abre and abre[0] != "cheia" else []))
         for i, (_, (az, el, g), larg, alvo, px, _, _, luz) in enumerate(vistas):
             B.estudio(luz[2] if len(luz) > 2 else alvo, luz[:2])          # 3º valor: centro das luzes, se não for o alvo
-            B.foto(tmp / f"{nome}_{i}.png", alvo, az, el, larg, px, g)
+            B.foto(tmp / f"{nome.replace(':', '_')}_{i}.png", alvo, az, el, larg, px, g)
     if args and "montar" not in args:
         return
-    Q = [dict(img=tmp / f"{nome}_{i}.png", x=v[5][0], y=v[5][1] + 22, rotulo=v[0], px_mm=v[4][0] / v[2], regua=v[6])
+    Q = [dict(img=tmp / f"{nome.replace(':', '_')}_{i}.png", x=v[5][0], y=v[5][1] + 22, rotulo=v[0], px_mm=v[4][0] / v[2], regua=v[6])
          for nome, (_, vistas) in quadros.items() for i, v in enumerate(vistas)]
     print(B.folha(Q, pasta / "props.png", l, a, titulo))
 

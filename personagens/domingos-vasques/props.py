@@ -14,7 +14,7 @@ nasce no referencial do rebite, com os mesmos eixos. **Abrir = girar `sec_tenaz_
 FERRADURA: origem = centro da peça na face de fora do couro; -Y para fora; +Z para cima; pontas para cima.
 
 Rodar `python3 props.py` regrava props/*.glb; `python3 props.py folha` regrava props.png;
-`python3 props.py folga` mede a tenaz de 2° a 16°.
+`python3 props.py folga` mede a tenaz de 0° a 16°.
 """
 import math
 import pathlib
@@ -172,7 +172,7 @@ def martelo(versao="cheia", m=None):
     for i in range(len(E) - 1):
         zona, mat = E[i + 1][4], E[i + 1][5]
         zona = "face" if E[i][4] == "face" and zona == "face" else zona
-        grupo = "face" if zona == "face" else "gume" if zona == "gume" else "corpo"
+        grupo = zona if zona in ("face", "gume") else "labio" if cheia and i == 1 else "corpo"      # a beirada é viva: o brilho não dá a volta
         for j in range(n):
             a, b = (3 * n // 4 + j) % n, (3 * n // 4 + j + 1) % n
             if olho and olho[0] <= i < olho[1] and (a in topo_k or a in base_k):
@@ -320,7 +320,7 @@ def montar_tenaz(a, b, graus_a_mais=0.0):
     return a
 
 
-def medir_tenaz(versao="cheia", passos=(2, 3, 5, 7, 9, 12, 14, 16)):
+def medir_tenaz(versao="cheia", passos=(0, 2, 3, 5, 8, 11, 14, 16)):
     """Abertura por abertura: cruzamento das malhas (tem de ser 0), folga entre elas, boca e hastes."""
     from mathutils.bvhtree import BVHTree
     out = []
@@ -567,9 +567,9 @@ def pintor_tenaz(c):
     Z = ZONAS
     n = len(L)
     z = L[:, 2]
-    mart, borda = B.martelado(L / np.array([1, 1, 2.1], np.float32), 12, .46, 31)
+    mart, borda = B.martelado(L / np.array([1, 1, 2.1], np.float32), 12, .66, 31)
     fino, mancha = B.ruido(L, 1.7, 71, 3), B.ruido(L, 26, 72, 4)
-    esc = np.clip(.38 + .60 * mancha + .10 * borda + .16 * fino, 0, 1)
+    esc = np.clip(.34 + .60 * mancha + .10 * borda + .16 * fino - .8 * mart, 0, 1)      # o alto da batida fica claro, o fundo guarda a carepa
     C = B.tinta(_cor3(fe["forja_crista"], n), fe["forja"], np.clip(esc * 1.5, 0, 1))
     C = B.tinta(C, fe["forja_vale"], np.clip(esc * 1.6 - .8, 0, .9))
     R, H, Mt = .50 + .10 * esc + .03 * fino, mart + .05 * fino, np.full(n, .90, np.float32)

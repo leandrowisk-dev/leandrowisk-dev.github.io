@@ -16,3 +16,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Log
 - 2026-12-23 — Roteiro separado do grupo. Designer começa.
 - 2026-12-23 — Designer entregou; Diretor aprovou. Props começa.
+- 2026-12-23 — Props: peças prontas nas duas versões. Diretor aprovou. Modelador trabalhando no corpo e na roupa.
