@@ -1,0 +1,28 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-23T12:22:23+00:00",
+      "fim": "2026-12-23T12:22:23+00:00",
+      "estado": "concluido",
+      "nota": "Segunda dupla"
+    },
+    "roteirista": {
+      "inicio": "2026-12-23T12:22:23+00:00",
+      "fim": "2026-12-23T12:22:23+00:00",
+      "estado": "concluido",
+      "nota": "História pronta"
+    },
+    "designer": {
+      "inicio": "2026-12-23T12:22:23+00:00",
+      "estado": "concluido",
+      "nota": "Design aprovado",
+      "fim": "2026-12-23T12:39:28+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-23T12:39:28+00:00",
+      "estado": "em_andamento",
+      "nota": "Ferramentas e objetos"
+    }
+  },
+  "atualizado": "2026-12-23T12:39:28+00:00"
+}

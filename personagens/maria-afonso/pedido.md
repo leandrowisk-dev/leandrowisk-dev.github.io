@@ -1,0 +1,18 @@
+# Maria Afonso, "a Fornada" — Pedido
+
+Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
+
+- **Quem:** Padeira de 45 anos que mantém aceso o forno da vila e barra a rua com a pá de forno.
+- **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Dupla:** segunda (Maria e Domingos). Segue o estilo de Estêvão e Constança.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+
+## Decisões do Diretor
+- As mesmas da primeira dupla (ver `../estevao-gil/pedido.md`).
+- Lições dela: gola que não abre nem deixa pele passar com a cabeça virada; saia e túnica com ossos que aceitam giro, posição e escala; golpe que se lê a 52°.
+- Avental de peito e barra do vestido no tornozelo (z 170): aprovados.
+- **Pá em movimento:** parada, atravessada como no design. Em `walk-loop` e `run-loop` ela vai mais em pé (cabo a cerca de 55° do chão, disco no alto, à frente e à esquerda), com largura total de até 1,1 m: vários camponeses andam juntos na tela. Vale sobre o design.md.
+
+## Log
+- 2026-12-23 — Roteiro separado do grupo. Designer começa.
+- 2026-12-23 — Designer entregou; Diretor aprovou. Props começa.

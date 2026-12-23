@@ -1,0 +1,18 @@
+# Domingos Vasques, "o Cravo" — Pedido
+
+Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
+
+- **Quem:** Ferrador de 50 anos que afiou, sem perguntar, as roçadouras que o necromante deu aos mortos, e agora segura a porta com martelo e tenaz.
+- **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Dupla:** segunda (Maria e Domingos). Segue o estilo de Estêvão e Constança.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+
+## Decisões do Diretor
+- As mesmas da primeira dupla (ver `../estevao-gil/pedido.md`).
+- Lições dela: gola que não abre nem deixa pele passar com a cabeça virada; saia e túnica com ossos que aceitam giro, posição e escala; golpe que se lê a 52°.
+- Oito ossos extras: aprovados. A tenaz que abre e morde é a marca do golpe dele.
+- Fenda do avental, touca sem fita, bigode e correias em Y: aprovados como licença de design (sem fonte medieval).
+
+## Log
+- 2026-12-23 — Roteiro separado do grupo. Designer começa.
+- 2026-12-23 — Designer entregou; Diretor aprovou. Props começa.
