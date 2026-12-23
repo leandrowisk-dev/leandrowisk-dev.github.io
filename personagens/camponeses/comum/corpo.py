@@ -313,8 +313,9 @@ def olhos(corpo, tris_por_olho=36, ajuste=None, cores=None):
     return out
 
 
-def mao_antebraco(corpo, lado, tris, x_corte, ajuste=None):
-    """Do corte no antebraço (|x| = x_corte, junto do cotovelo) até a ponta dos dedos."""
+def mao_antebraco(corpo, lado, tris, x_corte, ajuste=None, denso=None):
+    """Do corte no antebraço (|x| = x_corte, junto do cotovelo) até a ponta dos dedos. Braço nu: suba o corte até o ombro e
+    peça malha no cotovelo com `denso(|x|)` -> 0..1, somado ao peso."""
     a = corpo.alta
     s = LADOS[lado]
     c = a.centros()
@@ -327,6 +328,8 @@ def mao_antebraco(corpo, lado, tris, x_corte, ajuste=None):
     xm = corpo.junta[lado + "Hand"][0] * s
     # mais densa nos dedos e nos nós; rala no antebraço
     peso = .25 + .5 * liso(xm - .01, xm + .06, x) + .15 * liso(xm + .09, xm + .11, x)
+    if denso:
+        peso = np.clip(peso + denso(x), 0, 1)
     if ajuste:
         m.V = ajuste(m.V)
     b = reduzir(m, tris, peso)

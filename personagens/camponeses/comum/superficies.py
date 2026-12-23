@@ -121,6 +121,7 @@ def tabela(paleta):
     """nome da superfície -> função(x, y, cor)."""
     t = {"velo": lambda x, y, c: velo(x, y, c, paleta), "velo__mecha": lambda x, y, c: velo_mecha(x, y, c, paleta), "cabelo": fio, "ruivo": sarja, "castanho": lambda x, y, c: trama(x, y, c, .0032, .16, .96), "aveia": lambda x, y, c: trama(x, y, c, .0030, .15),
          "linho": lambda x, y, c: trama(x, y, c, .0019, .12, .92), "couro": couro, "couro__camurca": lambda x, y, c: couro(x, y, c, .85), "pele": pele, "madeira": madeira, "palha": palha,
+         "farinha": lambda x, y, c: trama(x, y, c, .0026, .10, .93), "codea": lambda x, y, c: sarja(x, y, c, .0036), "fuligem": lambda x, y, c: trama(x, y, c, .0034, .06, .94), "couro__chamuscado": lambda x, y, c: couro(x, y, c, .88),
          "palha__cana": lambda x, y, c: (madeira(x, y, c, .42)[0] ** 1.0, 0 * x, .42, 0), "olhos": lambda x, y, c: fosco(x, y, c, .15), "ferro": ferro,
          "ferro__fio": lambda x, y, c: ferro(x, y, c, .17, 1.0, .1), "ferro__aco": lambda x, y, c: ferro(x, y, c, .26, 1.0, .05), "ferro__olho": lambda x, y, c: ferro(x, y, c, .48, .92, .018)}
 

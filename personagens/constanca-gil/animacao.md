@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–36 | 1,17 | não | 0 (pé E avança 35 cm e volta) | a foice abre para fora e para trás 1–7, na altura do rosto, peso no pé D; o pé E investe 5–9; arco de fora para dentro 9–12; a esquerda **agarra 10–12**; **acerto 13–14 = 0,43 s**; puxa até o quadril 15–17 com giro de bacia; segura até o 23; cancelável do 28 |
 | `hit` | 1–15 | 0,47 | não | 0 (pé D recua 8,5 cm e volta) | mão no rosto no 4; corpo todo girado no 6; a saia chega ~3 quadros depois |
 | `alert` | 1–75 | 2,47 | não | 0 | cabeça inclina e palma sobe 14–20; cabo bate na coxa no 27, 34, 41 e 48; espera 49–58; volta |
-| `death` | 1–65 | 2,13 | não, segure o fim | 0 | larga a foice 3–5, ela bate no chão no 17 e para no 22; joelho D no 14, joelho E no 20; mão E no chão no 32; senta 32–38; deita 40–52; pernas estendem até o 57 e a saia murcha até o 63 |
+| `death` | 1–65 | 2,13 | não, segure o fim | 0 | larga a foice 3–5, ela bate no chão no 17 e para no 22; joelho D no 14, joelho E no 20; mão E no chão no 32; senta 32–38; deita 40–52; pernas estendem até o 57; a saia murcha, freia do 57 em diante e para no 65 |
 
 - No `attack`, a esquerda agarra a 0,70 m à frente dela, 0,96 m do chão, e puxa até 0,52 m. A foice vai de 1,60 m de altura, atrás do ombro, a 1,16 m à frente e
   0,86 m do chão. Dano só em 13–14. A lâmina nunca passa a menos de 178 mm da mão esquerda (mínimo pedido: 60).
@@ -27,17 +27,19 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 0,1 / 0,4 | 0,1 / 0,5 | 2,4 / 3,8 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,2 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,1 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
-| `death` | ver abaixo | 0,1 / 0,2 até largar | 0 / 0 em repouso; 22 / 11 em trânsito | 0 / 0 | não | 0,0 no começo |
+| `death` | ver abaixo | 0,1 / 0,2 até largar | 0 / 0 em repouso; 26 / 22 em trânsito, no 55 (até 25) | 0 / 0 | não | 0,0 no começo |
 
 `death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés), 4,2 (joelho D, 15–29), 10,6 (joelho E, 21–39, quando já rola de lado)
-e 1,9 (mão E, 32–40). Chão: o corpo entra 0,5; a foice 0,9; o pano 12,0 / 13,1 no 54 (limite 10) e 0 em repouso.
+e 1,9 (mão E, 32–40). Chão: o corpo entra 0,5; a foice 0,9; o pano 8,7 / 9,1 no 54 (limite 10) e 0 em repouso.
+Fim: a barra da saia chega ao último quadro andando 0,1 mm por quadro.
 Em "perna fora" da `death` conta o que aparece de fora; por baixo dela, entre a perna e o chão, o pano dobra e cruza mais, sem se ver.
 
 Fraco ou simplificado:
 - `run-loop`: a esquerda acompanha a saia de punho fechado, perto do pano, mas não o prende: o pano não franze na mão.
 - `alert`: o cabo para a poucos milímetros da saia, sem afundar o pano.
-- `death` 40–52: deitar passa rápido e a saia se torce; por um ou dois quadros a barra mostra o avesso, visto de trás.
-- A saia de baixo cruza a saia presa, na leve, até 28 mm na `death`, 26 no `attack` e 22 no `run-loop`. São duas camadas de pano: não aparece perna nem buraco.
+- `death`, furos da saia vistos de trás e do lado direito (o pano tem uma face só, e o avesso some). Quadros 20–26: fechados. Quadros 39–45: ainda
+  abrem fendas escuras pequenas na barra e na lateral, nas duas versões. Somando seis vistas, a pior soma é 27 cm² na cheia (41; antes, 54 no 39) e 20 na leve (45).
+- A saia de baixo cruza a saia presa, na leve, até 21 mm na `death`, 26 no `attack` e 22 no `run-loop`. São duas camadas de pano: não aparece perna.
 - A saia é dobrada só por oito ossos: cai e assenta como pano pesado, sem as dobras miúdas de uma simulação de malha.
 - Não há osso de olho: o olhar é a cabeça.
 
@@ -51,7 +53,7 @@ Fraco ou simplificado:
 | `sec_arma` | `mixamorig:RightHand` | foice: parada na mão, solta na `death` |
 
 Em `walk-loop`, `run-loop`, `attack` e `death`, a saia é simulada (`comum/saia.py`) direto nesses oito ossos, com inércia, peso, contato com as
-pernas e chão. Eles giram, se deslocam até 85 mm, e os `2` usam escala de 0,50 a 1,30.
+pernas e chão. Eles giram, se deslocam até 123 mm, e os `2` usam escala de 0,37 a 1,32.
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue em
 `attack`, `hit` e `death` (a queda do pano já vem simulada), e nunca ponha mola em `sec_arma`.
@@ -76,6 +78,8 @@ senão a saia sai do lugar e as pernas aparecem.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
 - **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `constanca-gil.001|attack`; marque *Loop Time* nos três `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e a `death` perde a foice caindo e a saia no chão.
+- **Escala que sobra**: no `.glb`, `idle-loop`, `hit` e `alert` não têm canal de escala dos `sec_*`. Se o tocador não zera a pose entre ações, a escala
+  da ação anterior fica no pano. No Godot, ligue `deterministic` no `AnimationPlayer` ou chame `skeleton.reset_bone_poses()` ao trocar.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
 - **Blender**: o importador de FBX liga `sec_saia_E2` e `sec_saia_D2` ao osso-pai (*Connected*) e ignora a posição deles: desligue

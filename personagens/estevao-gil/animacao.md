@@ -14,7 +14,8 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `death` | 1–70 | 2,30 | não, segure o fim | 0 | machado crava no 9; joelhos no chão ~23; senta de lado ~40; a mão D larga 41–47; ombro no chão ~52; machado deitado no 57, quica e para no 61; o corpo assenta até o 68 |
 
 - No `attack`, dano só entre 17 e 18. A lâmina para no ar 1,16 m à frente e a 0,34 m do chão, e fica ali até soltar: é onde deve estar o que foi atingido.
-- Na `death`, corpo de 1,48 × 0,66 m; com o machado, 1,48 × 0,86 m. Sem sangue.
+- `attack` sem alvo: do 19 ao 38 ele puxa o machado preso e empurra com o pé. Se errou o golpe, salte do 19 para o 39 com mistura curta (0,1 a 0,15 s).
+- Na `death`, corpo de 1,49 × 0,63 m; com o machado, 1,49 × 0,86 m. Sem sangue.
 
 ## Medidas (pior quadro de todos, mm, cheia / leve)
 
@@ -28,14 +29,13 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `alert` | 0,0 / 0,0 | 0,2 / 1,2 | 0 / 0 | 0 / 0 | encosta no 19 (só na cheia) | 0,0 |
 | `death` | ver abaixo | 1,4 / 2,1 | ver abaixo | 0 / 0 | não | 0,0 no começo |
 
-`death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés, 1–17), 1,0 (joelhos, 25–31) e 9,6 (quadril, 40–43).
-Chão: o corpo entra 2,8 num quadro da cheia e nada na leve; o pano 3,5 / 6,0; o machado nada. A mão que larga o cabo de propósito não conta em "Mão ao cabo".
+`death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés, 1–17), 1,0 (joelhos, 25–31) e 10,0 (quadril, 40–43).
+Chão: o corpo e o machado não entram; o pano entra 3,7 / 7,2 no 52 (limite 10). A mão que larga o cabo de propósito não conta em "Mão ao cabo".
 
 Fora do limite ou fraco:
-- `death` 37–47: ao sentar, a coxa direita atravessa a frente da túnica até 79 mm na cheia e 58 na leve, contra os 25 pedidos em trânsito.
-  A túnica só tem quatro ossos para duas coxas que se abrem 90°. Do alto não se nota; de frente e rente ao chão, sim.
-- `death` em repouso, na cheia: 12 mm de calça fora da túnica no quadril, contra 10. Na leve, nada.
-- `death` 37–48: a cunha do cinto entra até 4,9 mm no velo.
+- `death` 41–45: ao sentar, a coxa direita ainda aparece pela frente da túnica até 23 mm na cheia (44) e 6 na leve (45), dentro dos 25 de
+  trânsito. O pano sobe e fica embolado no colo: a túnica só tem quatro ossos para duas coxas que se abrem. Em repouso, nada aparece.
+- `death` 36–48: a cunha do cinto entra até 8,5 / 8,7 mm no velo.
 - `run-loop` quase não tem fase de voo: lê como trote pesado, de quem não sabe correr.
 
 ## Ossos extras
@@ -47,7 +47,7 @@ Fora do limite ou fraco:
 | `sec_cunha` | `mixamorig:Hips` | cunha no cinto: balanço curto e rápido |
 | `sec_arma` | `mixamorig:RightHand` | machado: a mão corre pelo cabo; gira e anda sozinho enquanto está preso e quando cai |
 
-Na `death`, os quatro `sec_tunica_*` são simulados (`comum/saia.py`): giram, se deslocam até 156 mm e usam escala de 0,31 a 1,35, e o pano
+Na `death`, os quatro `sec_tunica_*` são simulados (`comum/saia.py`): giram, se deslocam até 320 mm e usam escala de 0,22 a 2,01, e o pano
 cai sobre as coxas e assenta. O velo não tem osso próprio: o atraso dele vem só do tronco.
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue em
@@ -71,6 +71,8 @@ Na `death`, os `sec_tunica_*` trazem chaves de **escala e de posição**. Não f
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
 - **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `estevao-gil.001|attack`; marque *Loop Time* nos três `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e o machado deixa de correr na mão.
+- **Escala que sobra**: no `.glb`, `idle-loop`, `hit` e `alert` não têm canal de escala dos `sec_*`. Se o tocador não zera a pose entre ações, a escala
+  da ação anterior fica no pano. No Godot, ligue `deterministic` no `AnimationPlayer` ou chame `skeleton.reset_bone_poses()` ao trocar.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
 - **Emendas**: `attack`, `hit` e `alert` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
