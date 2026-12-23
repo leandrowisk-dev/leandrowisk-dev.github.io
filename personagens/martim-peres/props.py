@@ -20,6 +20,7 @@ import sys
 import bpy  # noqa: F401  (carrega o mathutils)
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.geometry import delaunay_2d_cdt
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1] / "estudio"))
@@ -99,11 +100,11 @@ class _Curva:
 
 #               s, x, y, meia altura (x), meia largura (y)
 _MEIO = _Curva([(0, 0, 0, 16.6, 17.6), (170, 1.2, 4.6, 16.0, 17.5), (420, 2.6, 10.6, 16.2, 17.4), (700, .8, 14.0, 15.8, 17.6),
-                (960, -1.8, 11.8, 16.1, 17.1), (1180, -2.8, 6.4, 15.6, 16.4), (1330, -1.4, 1.6, 15.0, 15.2), (1400, .4, 1.4, 14.2, 13.4),
-                (1455, 5, 4.4, 13.0, 12.2), (1530, 16.5, 6.2, 11.7, 11.6), (1605, 34.5, 1.8, 10.2, 9.9), (1660, 51, -3.0, 8.5, 8.7), (1700, 64.5, -4.6, 6.7, 6.9)])
-_ESQ = _Curva([(1340, -1.4, -3, 10, 9), (1368, -.4, -10.5, 13.0, 11.6), (1395, .8, -23.5, 13.7, 13.0), (1425, 2.8, -41, 13.3, 13.2),
+                (960, -1.8, 11.8, 16.1, 17.1), (1180, -2.8, 6.4, 15.6, 16.4), (1330, -1.4, 1.6, 15.0, 15.2), (1385, .0, 1.3, 17.0, 13.8),
+                (1455, 5, 4.4, 13.6, 12.2), (1530, 16.5, 6.2, 11.7, 11.6), (1605, 34.5, 1.8, 10.2, 9.9), (1660, 51, -3.0, 8.5, 8.7), (1700, 64.5, -4.6, 6.7, 6.9)])
+_ESQ = _Curva([(1340, -1.4, -3, 10, 9), (1368, -.4, -10.5, 14.4, 11.6), (1395, .8, -23.5, 14.6, 13.0), (1425, 2.8, -41, 13.3, 13.2),
                (1470, 8, -66, 12.4, 12.1), (1512, 16.5, -90, 12.7, 12.5), (1548, 23.5, -105, 11.0, 10.8), (1610, 40, -121, 9.6, 9.8), (1674, 66, -130, 6.8, 6.5)])
-_DIR = _Curva([(1350, -1.2, 6, 9, 9), (1384, .2, 13.5, 12.4, 11.6), (1412, 1.8, 25.5, 12.8, 12.6), (1440, 4.6, 40, 12.6, 12.2),
+_DIR = _Curva([(1350, -1.2, 6, 9, 9), (1384, .2, 13.5, 14.0, 11.6), (1412, 1.8, 25.5, 13.6, 12.6), (1440, 4.6, 40, 12.6, 12.2),
                (1490, 11, 65.5, 11.6, 11.2), (1545, 20.5, 93, 10.8, 10.9), (1600, 36, 113, 9.4, 9.6), (1664, 61, 128, 6.6, 6.7)])
 _FIM = {"m": 1700.0, "e": 1674.0, "d": 1664.0}
 _CUR = {"m": _MEIO, "e": _ESQ, "d": _DIR}
@@ -364,22 +365,19 @@ def _casca(M):
     fora = [q(g, s, -.6) for g, s in c]
     gm, sm = zip(*[(meio[0] + (g - meio[0]) * .93, meio[1] + (s - meio[1]) * .93) for g, s in c])
     dentro = [q(meio[0] + (g - meio[0]) * .93, meio[1] + (s - meio[1]) * .93, 1.7 + .5 * math.sin(i * 2.1)) for i, (g, s) in enumerate(c)]
-    # miolo com dois pontos, para seguir a barriga do galho
-    m = [q(-44, meio[1] - 1, 2.5), q(-76, meio[1], 2.6)]
-    onde = {p: (g * .42, s) for p, g, s in zip([*dentro, *m], [*gm, -44, -76], [*sm, meio[1] - 1, meio[1]])}
+    # miolo com três pontos, para seguir a barriga do galho
+    im = [(-46, meio[1] - 4), (-62, meio[1] + 8), (-76, meio[1] - 2)]
+    pts = [*dentro, *[q(g, s, 2.6) for g, s in im]]
+    onde = [(g * .30, s) for g, s in [*zip(gm, sm), *im]]    # desenrolado: 0,30 mm por grau
     n = len(c)
-    perto = [0 if g > -60 else 1 for g, _ in c]
-    f = lambda pts, z, g: M.f("casca", pts, [onde[p] for p in pts], z, g, "casca", "madeira__dentes")            # noqa: E731
-    for i in range(n):
-        k = (i + 1) % n
-        a, b = perto[i], perto[k]
-        f((dentro[i], dentro[k], m[a]), "casca", "casca")
-        if a != b:
-            f((dentro[k], m[b], m[a]), "casca", "casca")
+    V, _, T, orig, *_ = delaunay_2d_cdt([Vector(p) for p in onde], [], [list(range(n))], 1, 1e-4)
+    for tri in T:
+        k = [orig[i][0] for i in tri]
+        M.f("casca", [pts[i] for i in k], [onde[i] for i in k], "casca", "casca", "casca", "madeira__dentes")
     ac = B.acumulado(dentro, True)
     for i in range(n):
         k = (i + 1) % n
-        M.f("casca", (dentro[i], dentro[k], fora[k], fora[i]), ((ac[i], 0), (ac[i + 1], 0), (ac[i + 1], 3), (ac[i], 3)), "casca_beira", "casca_beira",
+        M.f("casca", (dentro[i], dentro[k], fora[k], fora[i]), ((ac[i], 0), (ac[i + 1], 0), (ac[i + 1], 3), (ac[i], 3)), "casca_beira", f"cb{i}",
             f"cascab{2 * i // n}", "madeira__dentes")
 
 
@@ -404,14 +402,14 @@ def _cai(th):
 
 
 def _onda(th):
-    return 5.2 * math.sin(3 * th + 1.1) + 3.8 * math.sin(5 * th + .4)
+    return 5.6 * math.sin(3 * th + 1.1) + 3.6 * math.sin(5 * th + .4) - 4.0
 
 
 def _alto(e, z, th):
     """Alto da copa afundado por uma mão, à direita da frente, e um vinco que desce por trás."""
     x, y = e * math.sin(th), -e * math.cos(th)
     k = float(B.suave(60, 90, z))
-    cova = 12.0 * math.exp(-((x + .20) / .42) ** 2 - ((y + .12) / .62) ** 2)
+    cova = 14.0 * math.exp(-((x + .20) / .42) ** 2 - ((y + .12) / .62) ** 2)
     return k * (1.8 * math.sin(2 * th + .6) - 1.2 - cova)
 
 
@@ -419,8 +417,8 @@ FEITIO = CH.Feitio(
     copa=(93.0, 106.0), altura=95.0, aba=(225.0, 235.0), torto=(-3.0, 4.0), cai=_cai, onda=_onda, alto=_alto,
     aneis={"cheia": [(.34, 93.5), (.68, 93.0), (.90, 87.5), (.975, 73), (.995, 48), (1.0, 25), (1.03, 1.5)],
            "leve": [(.74, 93), (.97, 76), (1.0, 24), (1.03, 1)]},
-    abas={"cheia": [.27, .53, .76, 1.0], "leve": [.5, 1.0]}, centro_z=(83.5, 90.0),
-    dentro={"cheia": [(.955, 58, 58), (.80, 84.0, 96)], "leve": [(.82, 80.0, 90)]}, lados={"cheia": 42, "leve": 20}, disco={"cheia": 3, "leve": 1},
+    abas={"cheia": [.27, .53, .76, 1.0], "leve": [.5, 1.0]}, centro_z=(83.0, 90.0),
+    dentro={"cheia": [(.955, 58, 58), (.80, 76.0, 86)], "leve": [(.80, 74.0, 86)]}, lados={"cheia": 42, "leve": 20}, disco={"cheia": 3, "leve": 1},
     soltas=(.3, .8, 1.35, 1.7, 2.2, 2.52, 2.62, 3.1, 3.55, 3.9, 4.5, 6.05), mordida=CH.Mordida(), fita=(2.0, 24.0, 1.8), fita_fim=2.0,
     raios=((0, 97, 190, 325, 345), (2, 99, 101, 232, 246)), voltas=30)
 

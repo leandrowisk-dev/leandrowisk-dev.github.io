@@ -17,7 +17,12 @@
       "estado": "concluido",
       "nota": "Design aprovado",
       "fim": "2026-12-23T13:57:02+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-23T14:52:13+00:00",
+      "estado": "em_andamento",
+      "nota": "Ferramentas"
     }
   },
-  "atualizado": "2026-12-23T13:57:02+00:00"
+  "atualizado": "2026-12-23T14:52:13+00:00"
 }
