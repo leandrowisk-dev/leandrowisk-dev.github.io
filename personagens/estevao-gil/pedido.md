@@ -21,3 +21,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Modelador, rodada 2: ajustes feitos. Diretor aprovou o modelo. Materiais e Animador começam juntos.
 - 2026-12-23 — Materiais: texturas finais entregues, Diretor aprovou. Frestas pequenas na gola (Constança; Estêvão leve) ficam para acerto de vértices depois da animação.
 - 2026-12-23 — Animador, rodada 1: sete ações entregues. Diretor pediu correção: machado mais para trás na subida e mão fora do velo na morte.
+- 2026-12-23 — Modelador: `camponeses/comum/gola.py` fecha as frestas da gola só movendo vértices. O Animador aplica ao exportar.
