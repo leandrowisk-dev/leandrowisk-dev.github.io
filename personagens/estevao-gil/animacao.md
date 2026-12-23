@@ -1,6 +1,6 @@
 # Estêvão Gil: animação
 
-Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (58 ossos). Descanso em T-pose, nenhum osso em escala.
+Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (58 ossos). Descanso em T-pose; só a túnica usa escala, e só na `death`.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
@@ -8,13 +8,13 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 1–101 | 3,33 | sim | 0 | respira fundo e troca o peso de lado |
 | `walk-loop` | 1–35 | 1,13 | sim | **0,92 m/s** | pé D apoia no 1, pé E no 18 |
 | `run-loop` | 1–23 | 0,73 | sim | **2,15 m/s** | pé D apoia no 1, pé E no 12 |
-| `attack` | 1–50 | 1,63 | não | 0 | sobe 4–15; desce 16–18; **acerto no 18 = 0,57 s**; lâmina presa e corpo descoberto 19–38; pé na coisa 33–37; solta ~38; cancelável do 42 |
+| `attack` | 1–50 | 1,63 | não | 0 | leva o machado para trás do ombro direito 4–13, tronco aberto; segura 13–15; desce 16–18 com o corpo caindo junto; **acerto no 18 = 0,57 s**; lâmina presa e corpo descoberto 19–38; pé na coisa 33–37; solta ~38; cancelável do 42 |
 | `hit` | 1–16 | 0,50 | não | 0 (pé D recua 13 cm e volta) | encolhe até o 6; pé planta no 5 |
 | `alert` | 1–60 | 1,97 | não | 0 | prende o ar 4–10; cabo bate na palma no 22 e no 28; olha para a esquerda 32–44 |
-| `death` | 1–70 | 2,30 | não, segure o fim | 0 | machado crava no 9; joelhos no chão ~26; senta ~37; a mão D larga 41–47; ombro no chão ~52; machado deitado no 57, quica e para no 61; o corpo assenta até o 68 |
+| `death` | 1–70 | 2,30 | não, segure o fim | 0 | machado crava no 9; joelhos no chão ~23; senta de lado ~40; a mão D larga 41–47; ombro no chão ~52; machado deitado no 57, quica e para no 61; o corpo assenta até o 68 |
 
-- No `attack`, dano só entre 17 e 18. A lâmina para no ar 1,09 m à frente e a 0,34 m do chão, e fica ali até soltar: é onde deve estar o que foi atingido.
-- Na `death`, corpo de 1,53 × 0,70 m; com o machado, 1,53 × 0,90 m. Sem sangue.
+- No `attack`, dano só entre 17 e 18. A lâmina para no ar 1,16 m à frente e a 0,34 m do chão, e fica ali até soltar: é onde deve estar o que foi atingido.
+- Na `death`, corpo de 1,48 × 0,66 m; com o machado, 1,48 × 0,86 m. Sem sangue.
 
 ## Medidas (pior quadro de todos, mm, cheia / leve)
 
@@ -23,18 +23,19 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 0,0 / 0,0 | 0,2 / 1,2 | 0 / 0 | 2,1 / 3,3 | não | 0,0 |
 | `walk-loop` | 0,1 / 0,1 | 0,2 / 1,2 | 0 / 0 | 4,3 / 5,0 | não | 0,0 |
 | `run-loop` | 0,1 / 0,1 | 0,2 / 1,0 | 0,5 / 0 | 0 / 0 | não | 0,0 |
-| `attack` | 0,0 / 0,1 | 0,6 / 2,5 | 3,1 / 0 | 0,5 / 0 | não | 0,0 |
+| `attack` | 0,1 / 0,2 | 0,5 / 2,9 | 3,8 / 0 | 2,0 / 0,5 | não | 0,1 |
 | `hit` | 0,0 / 0,0 | 0,3 / 1,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,2 / 1,2 | 0 / 0 | 0 / 0 | encosta no 19 (só na cheia) | 0,0 |
-| `death` | não se aplica | 1,3 / 2,8 | não se aplica | **8,9** / 4,3 | não | 0,0 no começo |
+| `death` | ver abaixo | 1,4 / 2,1 | ver abaixo | 0 / 0 | não | 0,0 no começo |
 
-Chão: corpo e machado não entram; na `death`, o pano entra 3,1 / 4,5 (limite 10). A mão que larga o cabo de propósito não conta em "Mão ao cabo".
+`death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés, 1–17), 1,0 (joelhos, 25–31) e 9,6 (quadril, 40–43).
+Chão: o corpo entra 2,8 num quadro da cheia e nada na leve; o pano 3,5 / 6,0; o machado nada. A mão que larga o cabo de propósito não conta em "Mão ao cabo".
 
 Fora do limite ou fraco:
-- `death` 45–48, cheia: a mão direita passa 8,9 mm dentro da ponta do velo, ao soltar o cabo.
-- `death` 23–46: ajoelhado e tombado, a coxa sai por baixo da túnica até 74 mm. A túnica é curta e só tem quatro ossos.
-- `death` 26–48: a cunha do cinto entra até 5,3 mm no velo.
-- Na `death`, joelhos e pés escorregam no chão enquanto ele cai.
+- `death` 37–47: ao sentar, a coxa direita atravessa a frente da túnica até 79 mm na cheia e 58 na leve, contra os 25 pedidos em trânsito.
+  A túnica só tem quatro ossos para duas coxas que se abrem 90°. Do alto não se nota; de frente e rente ao chão, sim.
+- `death` em repouso, na cheia: 12 mm de calça fora da túnica no quadril, contra 10. Na leve, nada.
+- `death` 37–48: a cunha do cinto entra até 4,9 mm no velo.
 - `run-loop` quase não tem fase de voo: lê como trote pesado, de quem não sabe correr.
 
 ## Ossos extras
@@ -46,10 +47,11 @@ Fora do limite ou fraco:
 | `sec_cunha` | `mixamorig:Hips` | cunha no cinto: balanço curto e rápido |
 | `sec_arma` | `mixamorig:RightHand` | machado: a mão corre pelo cabo; gira e anda sozinho enquanto está preso e quando cai |
 
-O velo não tem osso próprio: o atraso dele vem só do tronco.
+Na `death`, os quatro `sec_tunica_*` são simulados (`comum/saia.py`): giram, se deslocam até 156 mm e usam escala de 0,31 a 1,35, e o pano
+cai sobre as coxas e assenta. O velo não tem osso próprio: o atraso dele vem só do tronco.
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue em
-`attack`, `hit` e `death`, e nunca ponha mola em `sec_arma`.
+`attack`, `hit` e `death` (a queda do pano já vem simulada), e nunca ponha mola em `sec_arma`.
 
 | Ossos | Godot `SpringBoneSimulator3D` (rigidez / arrasto / gravidade / raio) | Unity Dynamic Bone (damping / elasticity / stiffness / inert) |
 |---|---|---|
@@ -60,7 +62,10 @@ No Unity com Magica Cloth 2: *BoneCloth* com os quatro `sec_tunica_*` como raíz
 
 ## Tocar
 Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. Não testei os arquivos dentro de Godot, Unity ou three.js;
-reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,02 mm, no `.glb` e no `.fbx`.
+reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,05 mm, no `.glb` e no `.fbx`,
+fora os vértices da gola, que `comum/gola.py` acerta na exportação para fechar frestas.
+
+Na `death`, os `sec_tunica_*` trazem chaves de **escala e de posição**. Não filtre esses canais na importação, senão a túnica sai do lugar.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
