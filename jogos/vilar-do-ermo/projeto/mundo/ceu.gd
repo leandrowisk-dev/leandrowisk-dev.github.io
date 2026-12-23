@@ -1,0 +1,58 @@
+class_name Ceu
+extends Node3D
+## Sol, luz do ambiente e neblina. Escurece e esfria em quatro passos, conforme o mundo vai sendo tomado.
+
+const MUDA_S := 4.0
+
+var sol := DirectionalLight3D.new()
+var ar := Environment.new()
+var passo := -1
+var _passos: Array = Dados.tabela("mundo")["corrupcao"]["mundo"]["ceu"]
+
+
+func _ready() -> void:
+	sol.rotation_degrees = Vector3(-47, -38, 0)
+	sol.shadow_enabled = true
+	sol.shadow_opacity = 0.62
+	sol.shadow_blur = 1.4
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sol.directional_shadow_max_distance = 34.0
+	add_child(sol)
+	ar.background_mode = Environment.BG_COLOR
+	ar.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ar.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	ar.fog_enabled = true
+	ar.fog_mode = Environment.FOG_MODE_DEPTH
+	ar.fog_depth_begin = 17.0
+	ar.fog_depth_end = 46.0
+	ar.fog_density = 0.85
+	var mundo := WorldEnvironment.new()
+	mundo.environment = ar
+	add_child(mundo)
+	mudar(0.0, true)
+
+
+## `quanto` = corrupção do mundo, de 0 a 1.
+func mudar(quanto: float, na_hora := false) -> void:
+	var novo := 0
+	for i in _passos.size():
+		if quanto >= float(_passos[i]["de"]) - 0.0001:
+			novo = i
+	if novo == passo:
+		return
+	passo = novo
+	var p: Dictionary = _passos[passo]
+	var luz := Color(p["luz"] as String)
+	var bruma := Color(p["neblina"] as String)
+	# a neblina do arquivo é a cor do ar claro; aqui ela é funda, para as figuras saltarem do cenário
+	var fundo := bruma * 0.27
+	fundo.a = 1.0
+	var alvos := [[sol, "light_color", luz], [sol, "light_energy", 1.12 * float(p["forca_da_luz"])], [ar, "background_color", fundo * 0.8], [ar, "fog_light_color", fundo],
+		[ar, "ambient_light_color", Color(0.6, 0.63, 0.75).lerp(bruma, 0.3)], [ar, "ambient_light_energy", 0.62 + 0.12 * float(p["forca_da_luz"])]]
+	if na_hora or not is_inside_tree():
+		for a: Array in alvos:
+			(a[0] as Object).set(a[1], a[2])
+		return
+	var t := create_tween().set_parallel()
+	for a: Array in alvos:
+		t.tween_property(a[0], NodePath(a[1] as String), a[2], MUDA_S)

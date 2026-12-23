@@ -1,0 +1,20 @@
+[
+  {"t": 0.3, "cena": "testes/vista"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["casal", 0, 0]},
+  {"espera": 0.2, "foto": "1-casal"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["aldeia", 0, 0]},
+  {"espera": 0.2, "foto": "2-aldeia"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["vila_de_ponte", 0, 0]},
+  {"espera": 0.2, "foto": "3-vila_de_ponte"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["vila_de_mercado", 0, 0]},
+  {"espera": 0.2, "foto": "4-vila_de_mercado"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["vila_murada", 0, 0]},
+  {"espera": 0.2, "foto": "5-vila_murada"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["cidade", 0, 0]},
+  {"espera": 0.2, "foto": "6-cidade"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["vila_de_mercado", 2, 45]},
+  {"espera": 0.2, "foto": "7-vila_de_mercado-lado"},
+  {"espera": 0.2, "chamar": "mostrar", "com": ["vila_murada", 0, 45]},
+  {"espera": 0.2, "foto": "8-vila_murada-lado"},
+  {"espera": 0.1, "fim": true}
+]

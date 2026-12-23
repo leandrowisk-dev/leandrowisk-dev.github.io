@@ -11,6 +11,7 @@ extends Node
 ##   {"t": 3.0, "conferir": "vivos", "igual": 2}             (método ou variável da cena principal)
 ##   {"t": 4.0, "foto": "luta"}
 ##   {"t": 5.0, "fim": true}
+##   {"cena": "cenas/mundo"}                                 (troca para res://cenas/mundo.tscn)
 ##   {"piloto": "misturar", "esquiva": 0.8}                  (joga sozinho, com o dedo na tela)
 ##
 ## Um passo também pode esperar: "espera" = segundos depois do passo anterior;
@@ -107,6 +108,10 @@ func _executar(passo: Dictionary) -> void:
 	elif passo.has("segurar"):
 		if not _tocar_botao(passo["segurar"], float(passo.get("por", 0.5))):
 			_relatorio["falhas"].append("t=%.1f: não há botão visível '%s'" % [_relogio, passo["segurar"]])
+	elif passo.has("cena"):
+		RenderingServer.force_draw(false)  # cena trocada sem nunca ter sido desenhada deixa textura presa
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://%s.tscn" % passo["cena"])
 	elif passo.has("piloto"):
 		_ligar_piloto(cena, passo)
 	elif passo.has("chamar"):

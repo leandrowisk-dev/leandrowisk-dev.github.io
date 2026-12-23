@@ -1,0 +1,23 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.8, "conferir": "lacaios_perto", "igual": 7},
+  {"espera": 0.1, "chamar": "ir_para_seara"},
+  {"espera": 1.0, "foto": "centeio"},
+  {"espera": 0.1, "chamar": "por_em", "com": [290, 30]},
+  {"espera": 1.0, "foto": "castanhal"},
+  {"espera": 0.1, "chamar": "por_em", "com": [240, 93]},
+  {"espera": 1.0, "foto": "varzea"},
+  {"espera": 0.1, "chamar": "por_em", "com": [230, 215]},
+  {"espera": 1.0, "foto": "charneca"},
+  {"espera": 0.1, "chamar": "por_em", "com": [360, 190]},
+  {"espera": 1.0, "foto": "serra"},
+  {"espera": 0.1, "chamar": "por_em", "com": [95, 96]},
+  {"espera": 1.0, "foto": "vau"},
+  {"espera": 0.1, "chamar": "por_em", "com": [270, 92]},
+  {"espera": 1.0, "foto": "ponte"},
+  {"espera": 0.1, "chamar": "por_em", "com": [180, 92]},
+  {"espera": 1.0, "foto": "passadico"},
+  {"espera": 0.1, "chamar": "por_em", "com": [372, 8]},
+  {"espera": 1.0, "foto": "borda"},
+  {"espera": 0.1, "fim": true}
+]

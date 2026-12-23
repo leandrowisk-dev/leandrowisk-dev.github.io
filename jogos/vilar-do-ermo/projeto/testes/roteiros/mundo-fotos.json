@@ -1,0 +1,21 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.8, "conferir": "lacaios_perto", "igual": 7},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["casal_do_souto", 0]},
+  {"espera": 1.0, "foto": "casal_do_souto-1"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["vilar_do_ermo", 0]},
+  {"espera": 1.0, "foto": "vilar_do_ermo-1"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["vilar_do_ermo", 1]},
+  {"espera": 1.0, "foto": "vilar_do_ermo-2"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["vilar_do_ermo", 2]},
+  {"espera": 1.0, "foto": "vilar_do_ermo-3"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 0]},
+  {"espera": 1.0, "foto": "pedralva-1"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 1]},
+  {"espera": 1.0, "foto": "pedralva-2"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 2]},
+  {"espera": 1.0, "foto": "pedralva-3"},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 3]},
+  {"espera": 1.0, "foto": "pedralva-4"},
+  {"espera": 0.1, "fim": true}
+]

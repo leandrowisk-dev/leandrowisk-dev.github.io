@@ -1,0 +1,7 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.8, "conferir": "lacaios_perto", "igual": 7},
+  {"espera": 0.1, "chamar": "montar_pior_quadro"},
+  {"espera": 3.0, "foto": "1-pior-quadro"},
+  {"espera": 0.1, "fim": true}
+]

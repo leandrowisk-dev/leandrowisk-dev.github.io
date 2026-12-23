@@ -1,0 +1,20 @@
+[
+  {"t": 0.3, "cena": "cenas/mundo"},
+  {"espera": 0.8, "conferir": "lacaios_perto", "igual": 7},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["vilar_do_ermo", 0]},
+  {"espera": 0.8, "foto": "0-antes"},
+  {"espera": 0.1, "chamar": "corromper", "com": ["vilar_do_ermo", 0]},
+  {"espera": 1.6, "foto": "1-crescendo"},
+  {"espera": 4.5, "foto": "2-quarteirao"},
+  {"espera": 0.1, "chamar": "tomar", "com": ["vilar_do_ermo"]},
+  {"espera": 6.5, "foto": "3-lugar"},
+  {"conferir": "ceu_agora", "igual": 1},
+  {"espera": 0.1, "chamar": "tomar", "com": ["casal_do_souto"]},
+  {"espera": 0.1, "chamar": "ir_para_quarteirao", "com": ["pedralva", 1]},
+  {"espera": 6.0, "conferir": "ceu_agora", "igual": 2},
+  {"foto": "4-lusco-fusco"},
+  {"espera": 0.1, "chamar": "tomar", "com": ["pedralva"]},
+  {"espera": 6.5, "conferir": "ceu_agora", "igual": 3},
+  {"foto": "5-noite"},
+  {"espera": 0.1, "fim": true}
+]
