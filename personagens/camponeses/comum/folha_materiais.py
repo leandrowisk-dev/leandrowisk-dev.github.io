@@ -26,11 +26,13 @@ def fotos(slug):
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     r = {}
+    G = getattr(m, "LARGURA", 0)                             # quem tem arma atravessada pede quadro mais largo, no centro dela
+    dx = m.CENTRO_X if G else -.12
     for v in ("cheia", "leve"):
-        L = [(f"{v}_{i}", f"{v}: {t}" if i == 0 else t, az, el, (al[0] + m.CENTRO_X, *al[1:]), la, (640, 860), 20, "") for i, (t, az, el, al, la, _) in enumerate(CORPO)]
+        L = [(f"{v}_{i}", f"{v}: {t}" if i == 0 else t, az, el, (al[0] + m.CENTRO_X, *al[1:]), max(la, G), (640, 860), 20, "") for i, (t, az, el, al, la, _) in enumerate(CORPO)]
         L += [(f"{v}_c{i}", ("leve: " if v == "leve" else "") + t, az, el, al, la, (640, 640), 24, lz) for i, (t, az, el, al, la, lz) in enumerate(m.CLOSES if v == "cheia" else m.CLOSES_LEVE)]
         if v == "cheia":
-            L += [("dupla_frente_cheia", "", 14, 6, (-.12, -.10, .87), 1.62, (900, 1125), 24, ""), ("dupla_cima_cheia", "", 14, 52, (-.12, -.12, .92), 1.62, (900, 1125), 24, ""), ("preview", "", 28, 8, (-.12, -.06, .87), 1.62, (900, 1200), 40, ""), ("tpose", "", 0, 6, (0, -.05, .86), 1.95, (1200, 1200), 24, "tpose")]
+            L += [("dupla_frente_cheia", "", 14, 6, (dx, -.10, .87), max(1.62, G), (900, 1125), 24, ""), ("dupla_cima_cheia", "", 14, 52, (dx, -.12, .92), max(1.62, G), (900, 1125), 24, ""), ("preview", "", 28, 8, (dx, -.06, .87), max(1.62, G), (900, 1200), 40, ""), ("tpose", "", 0, 6, (0, -.05, .86), 1.95, (1200, 1200), 24, "tpose")]
         r[v] = L
     return r
 

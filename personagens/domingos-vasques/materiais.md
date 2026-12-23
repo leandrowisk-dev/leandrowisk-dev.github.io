@@ -42,7 +42,7 @@ Densidade na cheia: rosto 1,5 ponto por mm, ferramentas 1,2, mãos 0,9, avental 
 
 ## A leve não é a cheia reduzida
 Pintada de novo a 512, a partir da malha leve: sem poro, arranhão nem craquelado; 26 fagulhas maiores; vinco e pesponto mais largos; reforço
-com pesponto pintado; bigode, sobrancelha e íris com mais contraste; lustro do avental menos forte (0,47), porque sem o poro ele virava bola de plástico.
+com pesponto pintado; cicatriz só como um tom (viravam pontos brancos); bigode, sobrancelha e íris com mais contraste; lustro do avental menos forte (0,47), porque sem o poro ele virava bola de plástico.
 
 ## Tamanhos (KB)
 | Arquivo | Antes | Com o material final |

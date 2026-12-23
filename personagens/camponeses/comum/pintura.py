@@ -179,7 +179,7 @@ def _fio_a_fio(F, fio, tipo):
     return .55 * a + .50 * b + k * .55 * (alt - .5), k * alt + .16 * (a + b)
 
 
-def pano(F, base, vale, crista, fio=1.8, tipo="sarja", rug=.95, forca=.075, relevo=.16, mancha=.055, asset=None, tam_foto=274, f=None, dob=.95):
+def pano(F, base, vale, crista, fio=1.8, tipo="sarja", rug=.95, forca=.075, relevo=.16, mancha=.055, asset=None, tam_foto=274, f=None, dob=.95, k_foto=1.):
     """Pano de lã ou linho: prega na cor (fundo escuro), fio a fio, irregularidade de tecido fotografado e mancha larga."""
     f = dobra(F, *F.cores) if f is None else f
     le = F.leve
@@ -189,14 +189,14 @@ def pano(F, base, vale, crista, fio=1.8, tipo="sarja", rug=.95, forca=.075, rele
     tom = mancha * m1 + mancha * .8 * m2
     if le:
         fibra = ruido(F.uv, 14, 23, 2, (1, 3.2)) + ruido(F.uv, 14, 24, 2, (3.2, 1))
-        tom = tom * 1.35 + .045 * fibra
+        tom = tom * 1.35 + .045 * k_foto * fibra
         h = .5 * fibra
         rug_ = rug + .02 * m2
     else:
         t, alt = _fio_a_fio(F, fio, tipo)
         ft = foto(F, asset, tam_foto) if asset else 0.
-        tom = tom + forca * t + .038 * ft
-        h = relevo * alt + .055 * ft
+        tom = tom + forca * t + .038 * k_foto * ft
+        h = relevo * alt + .055 * k_foto * ft
         rug_ = rug + .025 * m2 - .025 * (alt - .5)
     # a oclusão entra na cor de leve: o fundo do vinco nunca fica preto
     ao = .30 * F.perto + .70 * F.longe
@@ -291,14 +291,15 @@ def la_aberta(F, base, vale, crista, fio=2.2, rug=.95, f=None):
     return q
 
 
-def linho(F, base, vale, crista, f=None, rug=.92):
-    """Linho: fio irregular, com nós compridos; amassado miúdo."""
-    q = pano(F, base, vale, crista, 1.3, "tafeta", rug, .06, .13, .04, "hessian_230", 269, f)
+def linho(F, base, vale, crista, f=None, rug=.92, fio=1.3, trama=1.):
+    """Linho: fio irregular, com nós compridos; amassado miúdo. `trama`: força da trama na cor (no pano claro e grande, 1 vira quadrícula
+    de longe)."""
+    q = pano(F, base, vale, crista, fio, "tafeta", rug, .06 * trama, .13 * min(1, .5 + .5 * trama), .04, "hessian_230", 269, f, k_foto=min(1, 1.3 * trama))
     n = ruido(F.uv, 3.0, 55, 1, (1, 9)).clip(.55, 1.4) - .55 + ruido(F.uv, 3.0, 56, 1, (9, 1)).clip(.55, 1.4) - .55
     a = ruido(F.P, 22, 57, 2)
     if not F.leve:
-        q["cor"] = q["cor"] * (1 - .13 * n)[:, None]
-        q["h"] += .16 * n
+        q["cor"] = q["cor"] * (1 - .13 * trama * n)[:, None]
+        q["h"] += .16 * trama * n
     q["h"] += .35 * a
     q["cor"] = q["cor"] * (1 + .03 * a)[:, None]
     return q
@@ -746,4 +747,85 @@ def ferro_de_forja(F, q, corpo, claro, rug=(.40, .60)):
     q["cor"] = np.where(m[:, None], mix(esc, q["cor"], cl), q["cor"])
     q["rug"] = np.where(m, ru * (1 - cl) + q["rug"] * cl, q["rug"])
     q["h"] = np.where(m, h * (1.5 - .5 * cl) + .05 * pl * (1 - cl), h)
+    return q
+
+
+# ==========================================================================
+# Forno: burel, farinha e marca de queimadura
+# ==========================================================================
+def burel(F, base, vale, crista, f=None, rug=.96):
+    """Burel: lã batida no pisão. A trama some sob o pelo; o que se lê é o feltro, a bolinha de uso e a prega gorda, de crista
+    desbotada e fundo escuro."""
+    f = dobra(F, *F.cores) if f is None else f
+    q = pano(F, base, vale, crista, 2.0, "tafeta", rug, .030, .06, .045, "caban", 274, f, dob=1.)
+    cr = np.clip(f + .25 * np.clip(F.curva * 3, -1, 1), 0, 1)
+    q["cor"] = mix(q["cor"], crista * 1.10, .42 * cr ** 1.3)
+    n1 = ruido(F.P, 90, 301, 3)
+    cz = q["cor"].mean(1, keepdims=True)
+    q["cor"] = q["cor"] + (cz * lin("#A98A58") / lin("#A98A58").mean() - q["cor"]) * (.30 * np.clip(n1, 0, 1))[:, None]      # lã crua misturada: ora mais parda
+    if F.leve:
+        return q
+    p1, p2 = ruido(F.P, 5.5, 302, 2, texel=F.passo), ruido(F.P, 2.2, 303, 1)
+    q["cor"] = q["cor"] * (1 + .055 * p1 + .05 * p2)[:, None]
+    d1, _, val = T.voronoi3(F.P.astype(np.float64), 9., 304)      # bolinha de uso
+    bo = liso(.20, .08, d1) * (val > .55)
+    q["cor"] = mix(q["cor"], crista * 1.02, .16 * bo)
+    q["h"] = q["h"] + .22 * p1 + .10 * p2 + .45 * bo
+    return q
+
+
+def farinha(F, q, k, cor="#F0E8D6", X=None):
+    """Pó de farinha: assenta no alto do fio e na ruga da pele, em grão, com beira que se desfaz. k = quanto há (0..1), não a mancha."""
+    X = F.P if X is None else X
+    a, b = ruido(X, 34, 311, 4, texel=F.passo), ruido(X, 4.5, 312, 2, texel=F.passo)
+    m = np.clip(k * 1.25 + (.42 * a + (0 if F.leve else .28 * b)) * liso(0, .25, k) - .16, 0, 1) * np.clip(k * 3, 0, 1)
+    q["cor"] = mix(q["cor"], lin(cor), .86 * m)
+    q["rug"] = q["rug"] + (.97 - q["rug"]) * np.clip(1.3 * m, 0, 1)
+    if not F.leve:
+        q["h"] = q["h"] + .10 * m * b
+    return q
+
+
+def penteado(F, p, polo, centro, larg=2.0, claro=1., cinza=0.):
+    """Cabelo puxado da testa para o nó da nuca: o fio segue os meridianos que vão de um polo ao outro (`polo` = o nó, `centro` = meio
+    da cabeça, mm), e não a UV da malha. Usa só a posição: a costura das placas não aparece."""
+    b, pt, rz = lin(p["base"]), lin(p["ponta"]), lin(p["raiz"])
+    ax = np.asarray(polo, float) - np.asarray(centro, float)
+    ax = ax / np.linalg.norm(ax)
+    e1 = np.array([1., 0, 0])
+    e2 = np.cross(ax, e1)
+    d = F.P - np.asarray(centro)
+    ps = np.arctan2(d @ e1, d @ e2) * 80
+    t = d @ ax
+    k = 3.6 if F.leve else 1.                                  # a 512 o ponto tem ~5 mm: mecha, não fio
+    ps = ps + 1.5 * ruido(np.c_[ps, t], 40, 321, 1, (1, 2))
+    X = np.c_[ps, t]
+    f1, f2, f3 = ruido(X, larg * k, 322, 1, (1, 45)), ruido(X, 2.6 * larg * k, 323, 1, (1, 30)), ruido(X, 13, 324, 2, (1, 9))
+    f = 1.1 * f1 + .55 * f2 + .15 * f3 + .05 if F.leve else .42 * f1 + .42 * f2 + .42 * f3
+    cor = mix(np.broadcast_to(rz, (len(F), 3)), b, liso(-.55 if F.leve else -.85, .10, f))
+    cor = mix(cor, pt, liso(.25, 1.0, f) * (.95 if F.leve else .50) * claro)
+    if cinza:
+        cor = mix(cor, pt * 1.5, cinza * liso(.62, .95, ruido(X, 1.7 * k, 325, 1, (1, 60))))
+    ao = .45 * F.perto + .55 * F.longe
+    cor = mix(cor, rz * .5, np.clip(1 - ao, 0, 1) ** 1.2 * .65)
+    return saida(cor, np.clip((.80 if F.leve else .68) - .10 * liso(.1, .9, f), .5, .85), .40 * f1 + .75 * f2 + .9 * f3)
+
+
+def marca_de_forno(F, q, marcas, lado=1):
+    """Queimadura velha de borda de forno: risco fino atravessado no antebraço, rosa pardo com a beira escura. marcas: (x, y, meio
+    comprimento, meia largura, giro, força) em mm, T-pose."""
+    x = np.abs(F.x)
+    for x0, y0, L, w, g, a in marcas:
+        c, s_ = np.cos(g), np.sin(g)
+        u, v = (F.y - y0) * c + (x - x0) * s_, -(F.y - y0) * s_ + (x - x0) * c
+        v = v - .010 * u * u + .5 * ruido(F.P, 7, 331, 2)
+        w = w * (1 - .55 * np.clip(np.abs(u) / L, 0, 1) ** 2)
+        k = liso(L * 1.1, L * .75, np.abs(u)) * (F.x * lado > 0) * (F.N[:, 2] > -.1) * a
+        if F.leve:
+            pinta(q, "#A5644E", .30 * k * np.exp(-(v / 4.5) ** 2))
+            continue
+        pinta(q, "#94523F", .60 * k * np.exp(-((v - .8 * w) / .8) ** 2))      # uma beira só: risco, não contorno
+        pinta(q, "#B5705A", .55 * k * np.exp(-((v + .1 * w) / (.8 * w)) ** 2))
+        q["h"] = q["h"] + .18 * k * np.exp(-(v / w) ** 2)
+        q["rug"] = q["rug"] - .10 * k * np.exp(-(v / w) ** 2)
     return q

@@ -322,10 +322,12 @@ def mao(F, nm):
     q["cor"] = q["cor"] * (1 - np.c_[.05 * v, .02 * v, -.01 * v])
     # cicatriz de fagulha: lisa, clara, com aro rosado
     for x0, y0, a, t in CICATRIZ[s]:
-        a = a * (1.7 if F.leve else 1.)
         u, w = (x - x0) * np.cos(t) + (y - y0) * np.sin(t), -(x - x0) * np.sin(t) + (y - y0) * np.cos(t)
         d = np.sqrt((u / a) ** 2 + (w / max(a * .52, 1.5)) ** 2)
         k = liso(1.1, .75, d) * (F.N[:, 2] > -.1)
+        if F.leve:                                            # 5 mm por ponto: cicatriz clara viraria ponto branco; fica um tom, quase nada
+            PT.pinta(q, p["crista"], .30 * k)
+            continue
         PT.pinta(q, "#A05A48", .45 * np.exp(-((d - 1.3) / .30) ** 2) * (F.N[:, 2] > -.1))
         PT.pinta(q, p["cicatriz"], .85 * k)
         q["rug"], q["h"] = q["rug"] - .12 * k, q["h"] - .18 * k

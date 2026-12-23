@@ -26,16 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-23T13:06:49+00:00",
-      "estado": "aprovado",
-      "nota": "Cabelo, rosto e corpo corrigidos",
-      "fim": "2026-12-23T16:44:52+00:00"
+      "estado": "correcao",
+      "nota": "Fechar um vão pequeno no cabelo, atrás da orelha"
     },
     "materiais": {
       "inicio": "2026-12-23T16:44:52+00:00",
-      "estado": "em_andamento",
-      "nota": "Linho, burel, pele e madeira"
+      "estado": "aprovado",
+      "nota": "Linho, burel, pele e pá aprovados",
+      "fim": "2026-12-23T17:39:04+00:00"
     }
   },
-  "atualizado": "2026-12-23T16:44:52+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-23T17:39:04+00:00",
+  "rodada": 3
 }
