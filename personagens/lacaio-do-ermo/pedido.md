@@ -50,3 +50,4 @@
 - 2026-12-22 — Modelador, rodada 1: esqueleto, capa, linho, rig e as duas versões (11 632 e 3 846 triângulos). Diretor pediu correções no fêmur, cotovelo, coluna, gola e mão esquerda.
 - 2026-12-22 — Modelador, rodada 2: fêmur, cotovelo, vértebras, gola, mão esquerda e folga do linho corrigidos (11 884 e 3 968 triângulos). Diretor aprovou a forma.
 - 2026-12-22 — Materiais: 1 malha, 1 material e 1 atlas por versão, tudo gerado por código. Diretor aprovou; inspetor sem problemas nas duas versões.
+- 2026-12-23 — Usuário: a arma do lacaio não reage à luz como os cajados e armaduras. Medido: metal 0,74 contra 0,90 a 0,98. Voltou a Materiais.
