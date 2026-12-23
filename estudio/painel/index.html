@@ -270,7 +270,7 @@ async function mount(st){
     gltf.scene.traverse(o => { if (o.isSkinnedMesh) o.computeBoundingBox(); });
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * 1.2;
+    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * (gltf.animations.some(a => a.name === 'spawn') ? 1.5 : 1.2); // lacaio: a arma estendida precisa de folga
     cam.position.set(c.x + dist * 0.45, c.y + s.y * 0.1, c.z + dist * 0.9);
     ctl.target.copy(c); ctl.minDistance = dist * 0.25; ctl.maxDistance = dist * 3;
     hint.textContent = 'Arraste para girar';
@@ -349,8 +349,17 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Ataque 1','attack_2':'Ataque 2','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','spawn':'Surgir','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+// brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
+const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}};
 function animacoes(gltf, st, req){
+  const luzes = new Map(), regra = BRILHO[st.dataset.slug];
+  if (regra) gltf.scene.traverse(o => { if (o.isMesh && o.material.emissiveMap) luzes.set(o.material, o.material.emissiveIntensity); });
+  const brilho = () => {
+    if (!regra) return;
+    const r = atual && regra[atual.getClip().name], k = r ? THREE.MathUtils.clamp((atual.time * 30 + 1 - r[0]) / (r[1] - r[0]), 0, 1) : 1;
+    luzes.forEach((v, m) => { m.emissiveIntensity = v * (r ? r[2] + (r[3] - r[2]) * k : 1); });
+  };
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const clock = new THREE.Clock();
   const inicial = [];
@@ -360,7 +369,8 @@ function animacoes(gltf, st, req){
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const box = document.createElement('div');
   box.className = 'views anims'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Animações');
-  const itens = [['', 'Pose'], ...gltf.animations.map(c => [c.name, NOMES[c.name] || c.name])];
+  const ordem = n => { const i = Object.keys(NOMES).indexOf(n); return i < 0 ? 99 : i; };
+  const itens = [['', 'Pose'], ...gltf.animations.map(c => [c.name, NOMES[c.name] || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
   box.innerHTML = itens.map(([n, l]) => `<button type="button" data-clip="${esc(n)}" aria-pressed="${n === ''}">${esc(l)}</button>`).join('');
   st.parentElement.querySelector('.anims')?.remove();
   st.parentElement.append(box);
@@ -369,7 +379,7 @@ function animacoes(gltf, st, req){
   const marca = n => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.clip === n)));
   const toca = (n, passa) => {
     const nova = acao(n); marca(nova ? n : '');
-    if (!nova) { mixer.stopAllAction(); atual = null; repor(); req(); return; }
+    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
     nova.reset(); nova.setLoop(ciclo ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); nova.clampWhenFinished = true;
@@ -382,7 +392,7 @@ function animacoes(gltf, st, req){
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   mixer.update(0);
-  return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); return true; };
+  return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); brilho(); return true; };
 }
 window.estudio3d = mount;
 for (const st of document.querySelectorAll('.stage[data-want3d]')) {

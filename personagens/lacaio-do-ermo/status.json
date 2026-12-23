@@ -37,11 +37,17 @@
       "fim": "2026-12-23T00:35:55+00:00"
     },
     "animador": {
-      "inicio": "2026-12-23T00:51:30+00:00",
+      "inicio": "2026-12-23T01:29:44+00:00",
+      "estado": "concluido",
+      "nota": "Sete ações nas duas versões, medidas em todos os quadros",
+      "fim": "2026-12-23T02:10:30+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-23T02:11:36+00:00",
       "estado": "em_andamento",
-      "nota": "Sete ações animadas; agora medir e acertar folgas"
+      "nota": "Conferindo as duas versões, texturas e animações"
     }
   },
-  "atualizado": "2026-12-23T00:51:30+00:00",
+  "atualizado": "2026-12-23T02:11:36+00:00",
   "rodada": 4
 }
