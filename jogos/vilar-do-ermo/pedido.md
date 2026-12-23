@@ -8,19 +8,26 @@
 Escolhas do usuário (2026-12-23): **ação com lacaios** (anda e luta com o Venâncio; quem morre pode
 ser erguido como lacaio e luta ao lado dele), avanço **bairro por bairro**, celular **deitado**.
 
+> Eu quero um jogo de rpg de munda aberto ao estilo de diablo porém na perspectiva do vilão no qual ele vai corrompendo o mundo conquistando as cidades, uma dificuldade que vai evoluindo cada vez mais a medida que vai conquistando, vários tipos de cidades tamanhos e densidades.
+
+(2026-12-23, depois de receber o primeiro bairro. **Esta direção vale sobre as escolhas anteriores**:
+o avanço deixa de ser bairro por bairro e passa a ser um mundo aberto de cidades.)
+
 ## Conceito
-Você é Venâncio Cardo, o necromante, e quer tomar Vilar do Ermo. Derrube os camponeses que defendem cada bairro, erga os mortos como lacaios e use-os para tomar o próximo.
+RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é Venâncio Cardo: anda livre pelo mundo, conquista cidade por cidade e espalha a corrupção, enquanto o mundo reage cada vez mais forte.
 
 ## Premissas
-- Nome do jogo provisório: "Vilar do Ermo".
-- Ação 3D em vista isométrica, com os personagens do estúdio, no navegador do celular e do computador.
-- O necromante é o vilão de verdade; os camponeses são gente comum defendendo a casa. Sem sangue.
-- Qualquer camponês erguido vira o mesmo Lacaio do Ermo: é o modelo que existe.
-- Um bairro é uma partida de 2 a 5 minutos. Os kits do Venâncio são a progressão entre bairros.
+- É o mesmo jogo crescendo: luta, lacaios, erguer e colher continuam. Vilar do Ermo é a primeira vila; o nome do jogo segue provisório.
+- "Ao estilo de Diablo": vista isométrica, muitos inimigos, níveis, habilidades, itens que caem e se equipam. Nada copiado da marca: nomes, visual e textos são nossos.
+- Um jogador, sem internet. Celular deitado e computador, no navegador.
+- Corrupção se vê: terra, céu, casas e gente mudam onde ele conquistou.
+- O necromante é o vilão de verdade. Sem sangue.
+- Enquanto só há Estêvão e Constança animados, os defensores se repetem com força, tamanho de grupo e comportamento diferentes.
 
-## Fatia jogável
-Só o primeiro bairro, a entrada da vila pela ponte, com Estêvão e Constança como tipos de inimigo,
-cenário simples, vitória, derrota e recomeço. Kit só no visual base e no nível 1.
+## Fatias
+1. Entrada da ponte: feita.
+2. **Mundo aberto pequeno (a próxima):** uma região para andar livremente, com três povoados de tamanhos e densidades diferentes, conquista, corrupção visível, dificuldade que sobe, nível, habilidades e itens.
+3. Mais regiões, tipos de cidade e inimigos, conforme o elenco crescer.
 
 ## Encomendas ao Estúdio de Personagens
 - Versão leve do Venâncio, com kits.
@@ -31,3 +38,4 @@ cenário simples, vitória, derrota e recomeço. Kit só no visual base e no ní
 - 2026-12-23: Game designer: regras e números da fatia (erguer ou colher cada corpo; até 3 lacaios; 14 camponeses). Diretor aprovou.
 - 2026-12-23: Programador: entrada da ponte jogável do começo ao fim, com cenário, telas e sons.
 - 2026-12-23: Diretor: conferiu testes e fotos; baixou o dano dos camponeses para quem está começando. Versão no painel, esperando o usuário jogar.
+- 2026-12-23: Usuário pediu RPG de mundo aberto ao estilo de Diablo, do lado do vilão. Diretor refez o conceito e as fatias.

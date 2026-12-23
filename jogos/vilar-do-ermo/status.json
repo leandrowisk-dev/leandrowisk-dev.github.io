@@ -3,21 +3,18 @@
     "diretor": {
       "inicio": "2026-12-23T20:14:00+00:00",
       "estado": "concluido",
-      "nota": "Pedido escrito",
-      "fim": "2026-12-23T20:14:01+00:00"
+      "nota": "Novo rumo: mundo aberto",
+      "fim": "2026-12-23T21:55:01+00:00"
     },
     "designer": {
-      "inicio": "2026-12-23T20:14:01+00:00",
-      "estado": "concluido",
-      "nota": "Regras, números e primeira fase",
-      "fim": "2026-12-23T20:18:51+00:00"
+      "inicio": "2026-12-23T21:55:01+00:00",
+      "estado": "em_andamento",
+      "nota": "Mundo, cidades, corrupção e dificuldade"
     },
     "programador": {
       "inicio": "2026-12-23T20:18:51+00:00",
-      "estado": "concluido",
-      "nota": "Primeiro bairro jogável",
-      "fim": "2026-12-23T21:17:09+00:00"
+      "estado": "pendente"
     }
   },
-  "atualizado": "2026-12-23T21:17:09+00:00"
+  "atualizado": "2026-12-23T21:55:01+00:00"
 }

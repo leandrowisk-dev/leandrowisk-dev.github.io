@@ -4,4 +4,4 @@ Os jogos do estúdio e em que pé estão.
 
 | Jogo | O que é | Situação |
 |---|---|---|
-| [Vilar do Ermo](vilar-do-ermo/pedido.md) | Você é o necromante e toma a vila bairro por bairro, erguendo os mortos | primeiro bairro jogável, esperando a opinião do usuário |
+| [Vilar do Ermo](vilar-do-ermo/pedido.md) | RPG de ação em mundo aberto do lado do vilão: conquiste as cidades e corrompa o mundo | primeira batalha jogável; mundo aberto em produção |
