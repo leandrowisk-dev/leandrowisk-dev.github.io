@@ -13,3 +13,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 
 ## Log
 - 2026-12-23 — Roteiro separado do grupo.
+- 2026-12-23 — Designer entregou; Diretor aprovou (cores mais claras na barra e no tabaco, velocidade própria da Guiomar, manto em X como licença).

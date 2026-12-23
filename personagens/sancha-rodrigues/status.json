@@ -1,0 +1,22 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-23T13:57:02+00:00",
+      "fim": "2026-12-23T13:57:02+00:00",
+      "estado": "concluido",
+      "nota": "Quinta dupla"
+    },
+    "roteirista": {
+      "inicio": "2026-12-23T13:57:02+00:00",
+      "fim": "2026-12-23T13:57:02+00:00",
+      "estado": "concluido",
+      "nota": "História pronta"
+    },
+    "designer": {
+      "inicio": "2026-12-23T13:57:02+00:00",
+      "estado": "em_andamento",
+      "nota": "Roupa, arma e pose"
+    }
+  },
+  "atualizado": "2026-12-23T13:57:02+00:00"
+}

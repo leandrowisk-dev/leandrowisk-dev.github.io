@@ -155,7 +155,7 @@ mantenha a direção (0,54; -0,80; -0,28).
 | `attack` | 54 | ver abaixo | |
 | `hit` | 16 | verga para trás na altura do peito, um pé recua; a cabeça chega depois e o chapéu tomba 8° | o cabo sobe na frente e apara |
 | `alert` | 76 | fala com os bois quando tem medo: estala a língua e **ergue a aba** com o dedo (24–38); olha longe (38–50); dá meio passo de lado, para tapar a porta (52–62); volta | os dentes pousam no chão (16–22) enquanto a esquerda larga; sobem em 50–58 |
-| `death` | 78 | ver abaixo | |
+| `death` | 80 | ver abaixo | |
 
 ### `attack`: espeta baixo, ergue de lado
 | Quadros | O que acontece | Onde |
@@ -172,18 +172,24 @@ Dano de 13 a 14; de 16 a 26 o outro sobe e é jogado para a direita dele. Cancel
 arco que se lê a 52°. A Maria varre baixo, na horizontal, para a esquerda; ele **sobe**, para a direita. O cabo fica sempre do lado direito do corpo: nunca
 passa na frente do rosto nem por cima do chapéu.
 
-### `death`: dobra-se
+### `death`: dobra-se, e não cabe na dobra
 | Quadros | O que acontece |
 |---|---|
 | 1–8 | o golpe o verga para o lado; os dentes caem no chão no 8 e ele se apoia no cabo inclinado |
-| 9–24 | as mãos escorregam pelo cabo, devagar; joelho esquerdo no 18, direito no 24, com peso: a túnica sobe e assenta |
-| 25–34 | o cabo foge da mão para a direita dele, bate no 32 e para no 38; a cabeça pende e **o chapéu cai** (27), bate de borda no 33 |
-| 28–46 | o chapéu bambeia como moeda e deita, à frente-direita, a 350 ou mais da cabeça |
-| 32–54 | senta nos calcanhares; o tronco desce sobre as coxas em três paradas; o antebraço esquerdo chega ao chão no 44, a testa pousa nele no 54 |
-| 55–78 | a respiração sai e as costas baixam 20; as pontas da fita assentam por último (64), junto do rosto; **tudo parado** do 70 em diante |
+| 9–22 | as mãos escorregam pelo cabo, devagar; joelho esquerdo no 17, direito no 22, com peso: a túnica sobe e assenta |
+| 23–31 | o cabo foge da mão para a direita dele, bate no 29 e para no 35; a cabeça pende e **o chapéu cai** (25), bate de borda no 31 |
+| 26–42 | o chapéu bambeia como moeda e deita, à frente-direita, a 350 ou mais da cabeça |
+| 28–44 | senta nos calcanhares; o tronco desce sobre as coxas em duas paradas; o antebraço esquerdo chega ao chão no 37, a testa pousa nele no 44 |
+| 45–49 | a dobra aguenta um instante: parece que acabou |
+| 50–61 | o ombro esquerdo cede e ele **tomba para a esquerda**, longe do forcado: quadril no chão no 56, ombro no 58, a cabeça sobre o braço esquerdo no 61 |
+| 58–69 | as canelas escorregam para trás, compridas demais para a dobra: joelhos de ~140° para **~85°**; o braço direito cai à frente do peito (64) |
+| 70–80 | as pontas da fita assentam por último (71), à frente do rosto; **tudo parado** do 73 em diante |
 
-Sem sangue. O mais comprido da vila termina sendo o mais pequeno: um dorso cor de barro, um disco de palha ao lado. Estêvão cai de lado, Constança de
-lado para a frente, Maria de frente, Domingos de costas; ele não se deita. Ocupa 0,9 × 0,5 m; com o forcado, até 1,9 × 1,1.
+**Repouso:** deitado sobre o lado esquerdo, encolhido, coxas a ~75° do tronco. Ponto mais alto, ombro ou anca direita, em z **até 420** (estimado). O braço
+esquerdo fica estendido para a frente, com a fita à vista. A 52° lê-se um corpo em vírgula: dorso cor de barro, pernas dobradas, cabeça de cabelo escuro e
+um disco de palha **solto, longe dela**, que é o sinal mais rápido de que acabou.
+
+Sem sangue. Estêvão também acaba de lado, mas esticado (1,49 × 0,63); Martim é uma vírgula. Ocupa ~1,2 × 0,9 m; com o forcado, até 2,0 × 1,6.
 
 ## 8. Ossos extras e encaixes
 **Sete** além dos 52 (teto: 8):
@@ -196,8 +202,9 @@ lado para a frente, Maria de frente, Domingos de costas; ele não se deita. Ocup
   pontas** e aceitam giro, posição e escala (0,4 a 1,3).
 - Pesos: até z 1000 é quadril; daí à barra, passa para o painel do seu quadrante, com mistura de 80 no meio da frente, das costas e dos lados. A frente
   acompanha a coxa em ~75%, como no Estêvão. O papo e o cinto são 100% quadril e `Spine`.
-- Dobrado no fim, as costas da túnica **sobem** com o tronco: a barra de trás para sobre as nádegas, sem entrar na calça. Limites: perna fora do pano 0 em
-  repouso e até 25 em trânsito.
+- Enquanto ele se dobra (28 a 49), as costas da túnica **sobem** com o tronco: a barra de trás para sobre as nádegas, sem entrar na calça.
+- No tombo, os dois painéis da direita (`FD`, `TD`) escorrem por cima da coxa e pousam; os da esquerda (`FE`, `TE`) ficam presos por baixo, até 10 dentro do
+  chão. A barra já não anda no 73. Limites: perna fora do pano 0 em repouso e até 25 em trânsito.
 - A ponta do cinto usa os pesos da aba esquerda; não tem osso.
 
 **Encaixes para troca:** cabeça (chapéu; o cabelo é inteiro), peito (túnica e cinto), braços, pernas, pés, arma. Ver `design.json`.
@@ -248,3 +255,8 @@ que nasce do galho; ombro caído.
 **Não incluir:** remendo, bolsa, capuz, faca, fivela de ferro, dentes de ferro, travessa no forcado, músculo marcado, palha solta na roupa.
 **Corpo:** confira magreza **antes** de vestir. Se sair cheio, some os alvos `-decr` de tronco, braço e perna até 1,0 e só depois baixe `weight` até 0,10.
 **T-pose:** o forcado fica deitado ao longo de Y, na altura da mão, com a curva dos dentes para cima: não muda a altura medida.
+
+## Histórico de correções
+- **2026-12-23, pedido do Diretor:** a `death` terminava de joelhos, dobrado, e visto de cima parecia vivo. Agora a dobra cede e ele tomba para a esquerda,
+  encolhido, em até 420 de altura; de 78 para 80 quadros. Mudaram as seções 7 e 8 e, no `design.json`, `acoes.death` e o `porque` de `sec_tunica_TE`.
+- O código do chapéu passa, com parâmetros, de `constanca-gil/props.py` para `camponeses/comum/` (Props).

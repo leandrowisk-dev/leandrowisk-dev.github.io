@@ -208,18 +208,24 @@ desenho. A largura do arco a 52° vem de o plano dele estar **inclinado 30° par
 **Emenda:** o pau precisa chegar ao 62 no mesmo ângulo e velocidade do quadro 1 do parado. Um balanço dura 44 quadros: não cabe deixá-lo morrer sozinho.
 Quem o trava é o caminho da ponta do cabo entre o 40 e o 62; ajuste esse caminho, não corte.
 
-### `death`: senta-se, como em fim de malha
+### `death`: senta-se, como em fim de malha, e deita
 | Quadros | O que acontece |
 |---|---|
-| 1–8 | leva o golpe; tenta o passo atrás de sempre, e o pé não responde |
-| 9–18 | põe o cabo de pé, com a ponta para cima, à direita: vira bengala. A direita corre de s 330 para 900, a esquerda para 1050. O pau volta e **bate no cabo** no 18: um estalo só |
-| 19–38 | desce agarrado ao cabo, mão abaixo de mão; joelhos abrem; **senta no chão** no 38, com peso: as costas da camisa chegam 3 quadros depois |
-| 39–57 | larga. O cabo cai para a frente, ao lado da perna direita: bate no 55, o pau no 57, rola um quarto de volta e para no 64 |
-| 42–66 | as pernas escorregam, meio abertas; a mão esquerda sobe ao alecrim e cai no colo (58); as costas curvam mais; **o queixo desce ao peito**, a touca segura a boca |
-| 67–80 | a camisa assenta atrás, no chão, e entre as pernas, até o 72; **tudo parado** |
+| 1–7 | leva o golpe; tenta o passo atrás de sempre, e o pé não responde |
+| 8–15 | põe o cabo de pé, com a ponta para cima, à direita: vira bengala. A direita corre de s 330 para 900, a esquerda para 1050. O pau volta e **bate no cabo** no 15: um estalo só |
+| 16–32 | desce agarrado ao cabo, mão abaixo de mão; joelhos abrem; **senta no chão** no 32, com peso: as costas da camisa chegam 3 quadros depois |
+| 33–48 | larga. O cabo cai para a frente, ao lado da perna direita: bate no 46, o pau no 48, rola um quarto de volta e para no 55 |
+| 35–50 | as pernas escorregam, meio abertas; a mão esquerda sobe ao alecrim (42); o queixo desce ao peito. Um instante parece dormido na vigília |
+| 51–65 | o tronco **escorrega para a esquerda**, longe do mangual: a mão esquerda desce ao chão e não segura (54), cotovelo no 57, ombro no 61; a cabeça deita sobre o braço, **com a touca no chão**, no 65 |
+| 60–70 | os joelhos acompanham e tombam para a esquerda, dobrados a ~50°, um sobre o outro; o braço direito cai à frente da barriga (67) |
+| 71–80 | a camisa e as pontas da fita assentam até o 73; **tudo parado** |
 
-Sem sangue. Acaba **sentado**, curvado sobre si, como quem dormiu na vigília: nenhum outro termina assim. Ocupa 0,8 × 1,0 m; com o mangual, até
-1,0 × 2,1.
+**Repouso:** deitado sobre o lado e o braço esquerdos, costas ainda em curva. Ponto mais alto, o ombro ou a anca direita, em z **até 400** (estimado). A 52°
+lê-se um corpo: oval claro de linho no chão, touca clara numa ponta, calça escura na outra. O alecrim fica **por cima do ombro de baixo**, virado para a
+frente, à vista; se o braço o esconder, avance o ombro direito menos.
+
+Sem sangue. Martim, o filho, tomba depressa de dentro da dobra; o pai escorrega devagar, sentado, e quase se deita por vontade. As duas mortes acabam do
+mesmo lado e são parentes, não iguais: joelho dele a 50°, do Martim a 85°. Ocupa ~1,3 × 0,8 m; com o mangual, até 2,3 × 1,5.
 
 ## 8. Ossos extras e encaixes
 **Oito** além dos 52 (o teto): `sec_arma`, `sec_elo`, `sec_pirtigo`; `sec_camisa_FE`, `sec_camisa_FD`, `sec_camisa_TE`, `sec_camisa_TD` (pivô em z 850, até a
@@ -228,7 +234,8 @@ barra); `sec_touca` (as duas pontas da fita, filho de `Head`).
 - **Barra da camisa:** um osso por perna, na frente e atrás, como na túnica do Martim. Em `comum/saia.py`, os quatro em `cima` e nada em `baixo`: todos recebem
   giro, posição e escala (0,4 a 1,3). As aberturas de 110 dos lados deixam a frente e as costas irem cada uma para o seu lado quando ele senta.
 - Pesos: até z 880, quadril; daí à barra, o quadrante; a frente acompanha a coxa em ~60%, menos que na túnica, porque é larga e tem de **pender**.
-- **Morte:** a frente cai no colo e afunda entre as coxas; as costas deitam no chão. Perna fora do pano 0 em repouso e até 25 em trânsito; pano no chão até 10.
+- **Morte:** sentado (32 a 50), a frente cai no colo e afunda entre as coxas e as costas deitam no chão. Quando o tronco escorrega, `FD` e `TD` escorrem por
+  cima da anca; `FE` e `TE` ficam por baixo. Perna fora do pano 0 em repouso e até 25 em trânsito; pano no chão até 10; sem movimento do 73 em diante.
 
 **Encaixes para troca:** cabeça (touca), peito (camisa e alecrim), braços, pernas, pés, arma (os três ossos do mangual saem juntos).
 
@@ -277,3 +284,9 @@ verdade; alecrim que sai do contorno.
 **Não incluir:** cinto, bolsa, barba comprida, bengala, corrente, prego no pau, terço, cruz no peito, corcunda esculpida na malha, rasgão.
 **Comece pela prova:** antes de detalhar, faça a camisa lisa e rode as quatro curvas da seção 3. Se falhar ali, nada depois conserta.
 **T-pose:** ele fica ereto, com sobra de pano nas costas e na frente. É o esperado.
+
+## Histórico de correções
+- **2026-12-23, pedido do Diretor:** a `death` terminava sentado, e visto de cima parecia vivo. Agora ele senta, escorrega para a esquerda e deita sobre o
+  braço, com a touca no chão, em até 400 de altura e nos mesmos 80 quadros. Mudaram as seções 7 e 8 e, no `design.json`, `acoes.death` e o `porque` de
+  `sec_camisa_FE`.
+- O cálculo do balanço (seção 4) fica com o Animador.
