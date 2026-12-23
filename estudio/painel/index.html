@@ -175,7 +175,7 @@ async function boot(){
     quem.firstElementChild.innerHTML = d.personagens.map(p => `<button type="button" data-slug="${esc(p.slug)}">${esc(p.nome)}</button>`).join('');
     quem.addEventListener('click', e => { const b = e.target.closest('button'); if (b) abrePersonagem(d.personagens.find(p => p.slug === b.dataset.slug)); });
   }
-  abrePersonagem(d.personagens.find(p => p.modelo) || atual);   // de preferência um que já se possa ver
+  abrePersonagem(d.personagens.find(p => p.modelo || p.preview) || atual);   // de preferência um que já se possa ver
 }
 function abrePersonagem(p){
   document.querySelectorAll('#quem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === p.slug)));
@@ -192,7 +192,8 @@ function abrePersonagem(p){
   };
   grp?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
   st.show = show;
-  if (p.modelo) show('3d'); else if (p.preview) show('preview');
+  // sem animações o 3D ainda está de braços abertos: abre no render, em pose
+  if (p.modelo && (p.modelo.acoes || !p.preview)) show('3d'); else if (p.preview) show('preview');
 }
 window.estudioBoot = boot;
 boot();

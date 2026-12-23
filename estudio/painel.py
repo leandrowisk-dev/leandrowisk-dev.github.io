@@ -99,6 +99,7 @@ def _info_glb(glb: pathlib.Path) -> dict:
         "malhas": len(gltf.get("meshes", [])),
         "triangulos": tris,
         "materiais": len(gltf.get("materials", [])),
+        "acoes": len(gltf.get("animations", [])),
         "kb": round(len(dados) / 1024),
     }
 
