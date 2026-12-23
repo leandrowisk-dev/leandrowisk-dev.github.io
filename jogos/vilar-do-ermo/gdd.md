@@ -1,245 +1,389 @@
-# Vilar do Ermo: GDD
+# Vilar do Ermo: GDD do mundo aberto
 
-Todos os números estão em `projeto/dados/regras.json`, que manda se houver diferença. Aqui, tempo
-é real, já dividido pelo ritmo da animação. No JSON, campo `_anim_s` é posição dentro da animação.
+Números: `projeto/dados/mundo.json` (lugares, força, corrupção), `rpg.json` (níveis, itens, inimigos) e
+`regras.json` (luta básica). O JSON manda se houver diferença. **A luta da fatia 1 continua valendo**
+(`gdd-fatia-1.md`, seções 4 e 5): ataque, corpo, tempos de erguer e colher, medo da vila, vez de atacar,
+machado preso. O que muda nela está na seção 12.
+
+**F** = força do lugar. **n** = conquistas feitas.
 
 ## 1. Em uma frase
-O jogador é o Venâncio, derruba camponeses e **ergue** cada corpo como lacaio ou **colhe** o calor
-dele para se curar, enquanto os vizinhos que sobram cercam o frade e desfazem o exército.
+O jogador é o Venâncio, anda livre pelo mundo e **junta um exército de mortos para tomar cidade por cidade**,
+enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que perdeu.
 
 ## 2. Ciclo
-- **A cada 10 s:** escapar do machado, derrubar alguém, decidir o que fazer com o corpo.
-- **A cada partida (2 a 3 min):** atravessar um bairro, grupo por grupo, e tomá-lo.
-- **Entre partidas:** cada bairro tomado dá um kit, que aumenta o calor máximo.
+- **A cada 10 s:** apontar o exército, escapar do machado, decidir o que fazer com o corpo.
+- **A cada 3 a 5 min:** tomar um lugar pequeno, ou um ou dois quarteirões de um grande.
+- **Entre conquistas:** subir de nível, vestir uma peça, escolher o próximo alvo no mapa, escolher o que fazer com
+  o lugar tomado.
 
 ## 3. Decisões
-**Calor** é a vida e também a moeda do chamado. **Memória** são três contas do terço: cada lacaio de
-pé ocupa uma.
 
 | Decisão | De um lado | Do outro |
 |---|---|---|
-| O que fazer com o corpo | **Erguer:** custa 15 de calor, dá um lacaio | **Colher:** devolve 35 (Cepo) ou 20 (Restolha) |
-| Quando | **Agora:** o espanto para os vizinhos por 1 s, mas ele fica 1,8 s sem andar | **Depois:** mais seguro, mas o corpo some em 14 s |
-| Quem derrubar primeiro | **Restolha:** cai em 2 golpes e é quem desfaz lacaio | **Cepo:** é quem mais fere o frade; o corpo dele vale mais calor |
-| Como abrir o Cepo | Sair do golpe e bater enquanto a lâmina está presa (dano em dobro) | Deixar um lacaio receber o machado e bater nesse tempo |
+| Para onde ir | Lugar pequeno: seguro, dá pouco | Lugar grande: escola dura com 3 lacaios, dá o maior salto |
+| O corpo | **Erguer:** 8 de calor, mais exército | **Colher:** 20 ou 12 de calor agora |
+| O lacaio | Guardar: bate, serve de isca e faz o dobre andar | **Estalar:** perde um lacaio, fere todos em volta |
+| A cidade tomada | **Tributo:** lacaios e itens com o tempo, mas a vila tenta retomar | **Arrancar os nomes:** força na hora e para sempre, mas o mundo endurece 1 |
+| O ponto de nível | Venâncio, exército ou habilidade | |
+| Onde lutar | Puxar o grupo para o chão frio, que cura lacaios e ergue de graça | Avançar rápido, com chão vivo que dá mais calor |
 
-Nenhum extremo deve vencer com folga; a conta está na seção 6.
+## 4. O exército é o coração
+**Problema medido:** só colher vencia 98% e misturar 95%. Cinco regras resolvem isso:
 
-## 4. Regras
+1. **Só lacaio derruba tranqueira.** O golpe do Venâncio nela não faz nada.
+2. **Só lacaio faz o dobre andar** (seção 6). Sem exército não existe conquista.
+3. **Sem lacaio de pé, a vila perde o medo:** 3 atacam o Venâncio por vez, ninguém hesita nem recua.
+4. **Dízimo:** cada inimigo derrubado por lacaio devolve 3 de calor. O exército sustenta; colher é socorro.
+5. **Colher rende menos** (35 e 20 viram 20 e 12) e **erguer custa menos** (15 vira 8).
+
+**Contas** (lacaios de pé): 3 no início, +1 por conquista, +1 no nível 4, teto de 7. Cada conta além do teto dá +8% de vida
+e dano a todos os lacaios. Com a versão leve do Venâncio, o teto sobe para 14.
+
+- **Lacaio de elite:** corpo de capataz ou chefe vira um lacaio 8% maior, com 1,6 vez a vida e 1,4 vez o dano. No máximo 2.
+- **Ossário:** em qualquer marco, a até 4 m e 3 s sem luta, nasce um lacaio de graça a cada 4 s, até ter 3.
+  Por isso ninguém fica preso sem exército.
+- **Formação:** 3 por fila atrás dele; lacaio nunca bloqueia o Venâncio.
+
+**Previsão, não medida.** Simulação simples em Python: sem espaço, beco, habilidades, chão frio nem o comportamento especial das
+variantes; metade dos pontos em treinos. Com os números da fatia 1 ela dá 98, 100 e 35% em 67 s (misturar, só colher, só erguer); o piloto
+mediu 95, 98 e 50% em 87 s. Serve para comparar, não para garantir. Chance de vencer o quarteirão mais fácil e o mais difícil, em trechos
+seguidos, com calor cheio no início de cada um:
+
+| Conquista | Misturar | Só erguer | Só colher |
+|---|---|---|---|
+| 1ª, Casal do Souto (F0) | 100% | 98% | 37%, e não faz o dobre |
+| 2ª, Vilar do Ermo (F2) | 99 a 100% | 99 a 100% | 3 a 45%, idem |
+| 3ª, Pedralva da Feira (F4) | 89 a 100% | 55 a 100% | 0 a 1%, idem |
+| Pedralva primeiro (F2, só 3 lacaios) | 46 a 100% | 1 a 100% | 0 a 5%, idem |
+
+Em lugar pequeno, só erguer e misturar empatam: colher só faz falta em Pedralva e no aperto. É o preço de pôr o exército no centro.
+
+## 5. Mundo
+
+### Regiões
+| Região | Fatia | Tamanho | Lugares | Abre |
+|---|---|---|---|---|
+| **Vale do Ermo** | 2 | 380 × 240 m | casal, vila de ponte, vila de mercado | Início |
+| Serra dos Castanheiros | 3 | 460 × 320 m | aldeia, vila de ponte, vila de mercado | 2 conquistas |
+| Ribeira das Barcas | 3 | 520 × 360 m | aldeia, 2 vilas muradas | 5 conquistas |
+| Terra do Bispo | 4 | 560 × 420 m | cidade, 2 casais | 8 conquistas |
+
+### Andar e escolher
+- **Livre dentro da região.** Rio só se cruza em ponte, vau ou passadiço. Nada obriga uma ordem.
+- **Estrada:** 4,0 m/s na estrada e 3,6 fora, depois de 3 s sem luta. Em luta vale 3,4.
+- **Mapa** (botão no canto, pausa o jogo): mostra desde o início os três lugares, o tipo, quantos quarteirões faltam e o aviso de força:
+  *fácil, justo, perigoso, muito perigoso* (F + força do tipo, menos as contas ganhas desde o início). O resto abre a 30 m. Tocar num lugar põe a seta do chão nele.
+- **Viagem rápida:** no mapa, para o mosteiro ou qualquer lugar conquistado. Exige 5 s sem luta; ele toca a campainha
+  (`summon`), a tela escurece e o exército vai junto. Sem custo. Recusada com dobre em andamento.
+- **Borda da região:** mato fechado e muro de pedra; não há parede invisível em campo aberto.
+
+### Encontros no campo
+Seis pontos fixos. O grupo dorme até o Venâncio chegar a 9 m.
+
+| Tipo | Quem | Dá |
+|---|---|---|
+| Ronda | 3 ou 4, andando na estrada | Corpos e experiência |
+| Ceifa | 3 a 5, só mulheres com foice | Corpos leves, bons para encher o exército |
+| Carroça | 4 ou 5 com um capataz, parados | Baú com item Marcado ou melhor |
+
+Voltam 240 s depois, só com o jogador a mais de 40 m e se ainda houver lugar livre na região. A F do campo é n.
+
+## 6. Cidades
+
+| Tipo | Metros | Casas | Casas/ha | Gente/ha | Defensores | Quarteirões | Tranqueiras (vida) | Força | O que muda no jogo |
+|---|---|---|---|---|---|---|---|---|---|
+| **Casal** | 56 × 56 | 5 | 16 | 45 | 14 | 1 | nenhuma | 0 | Aberto por todos os lados: dá para cercar. Sem sino |
+| **Aldeia** | 90 × 60 | 14 | 26 | 48 | 26 | 2 | 1 (150) | 1 | Rua única: os grupos vêm em fila |
+| **Vila de ponte** | 120 × 70 | 32 | 38 | 40 | 34 | 3 | 3 (120) | 1 | Gargalo de 5 m na ponte, ou volta longa pelo poente |
+| **Vila de mercado** | 100 × 90 | 78 | 87 | 58 | 52 | 4 | 3 (200) | 2 | Becos de 2,4 m: o exército vira fila e sai gente das portas; praça larga no meio |
+| **Vila murada** | 130 × 110 | 140 | 98 | 56 | 80 | 6 | 2 (600) | 2 | Cerco: manter lacaios vivos na porta enquanto a vila sai por outra |
+| **Cidade** | 200 × 160 | 340 | 106 | 41 | 130 | 9 | 6 (500) | 3 | Vários bairros murados, cada um com o seu capataz; toma-se em várias sessões |
+
+**Sorteio com semente:** cada lugar sai de `tipos_de_lugar` (traçado, rua, beco, pegada e altura das casas, entradas, raio da
+praça, grupos). Regras: a praça primeiro, depois ruas das entradas até ela, casas viradas para a rua, becos entre elas.
+Toda porta de casa, praça e entrada tem caminho de 2,4 m ou mais; se não tiver, sorteia de novo com semente + 1.
+Mesma semente, mesmo lugar.
+
+**Casa na frente da câmera** baixa para 1 m de altura em 0,2 s. Sem isso, beco esconde o jogador.
+
+### Tomar uma cidade
+| Etapa | Gatilho | Efeito | Bordas |
+|---|---|---|---|
+| **1. Entrar** | Chegar à tranqueira | Lacaios a até 8 m batem nela sozinhos; cai em 0,6 s | 3 lacaios iniciais levam 8 a 13 s nas vilas da fatia. Sem lacaio: voltar ao marco |
+| **2. Quarteirões** | Vencer todos os grupos dali | Vira **marco** (volta da morte, ossário), as casas apagam, abre um baú | Morrer no meio repovoa só o quarteirão incompleto |
+| **3. Sino de rebate** | 6 s depois de um grupo acordar | Acorda mais um grupo do mesmo quarteirão, uma vez só | Vencer antes dos 6 s evita. Casal e aldeia não têm |
+| **4. Chefe** | Último quarteirão tomado | Sai na praça com 3 de guarda; chama um grupo ao perder parte da vida | Morrer aqui repõe o chefe inteiro |
+| **5. Dobre** | Chefe caído, Venâncio a 3 m do centro, botão Corpo | Ele toca a campainha; a barra enche com lacaios dentro do círculo, enquanto vêm 1 a 3 ondas | Abaixo |
+
+- **Defensores são finitos.** Os de fora do quadro esperam em casa e saem por porta a 9 m ou mais, quando resta 1 do grupo.
+  As ondas do dobre são os últimos.
+- **Dobre:** com o mínimo de lacaios no círculo (2 no casal, 3 nas vilas) enche em 14, 20 ou 26 s na fatia; mais lacaios
+  aceleram até 1,5 vez. Sem nenhum, cai meio segundo por segundo, nunca abaixo de zero. O Venâncio pode sair do círculo e lutar.
+  Se ele morrer, a barra zera, mas o chefe não volta.
+- **Tomada** = dobre completo. Quem sobrou vira as costas, corre e some em 3 s.
+- **Dá:** +1 conta, experiência, peça de equipamento à escolha entre 3, marco com viagem rápida, e a escolha da cidade.
+
+### A escolha da cidade (uma vez por lugar)
+| | Tributo | Arrancar os nomes |
+|---|---|---|
+| Ganha | 1 lacaio a cada 60 s (guarda 3) e 1 item a cada 240 s (guarda 2), para buscar lá | +12 de calor máximo e +1 ponto, já |
+| Custa | Pode ser retomada | F de todo o mundo +1 para sempre; o lugar fica vazio |
+| Na tela | Gente cinzenta parada às portas, luz verde-água nas janelas | Portas abertas, nenhuma luz |
+
+### Retomada
+- **Gatilho:** 2 ou mais conquistas, um lugar com tributo e um livre; a cada 240 a 330 s. Na fatia, no máximo 2.
+- **Efeito:** aviso com seta e 75 s para chegar. Atacam 6 + n, até 12. Cada lacaio guardado lá segura mais 15 s.
+- **Defender:** 1,5 vez a experiência e um item. **Perder:** o tributo para até ele expulsar 6 invasores.
+  A conquista, a conta e o marco **nunca** se perdem.
+- **Bordas:** adia durante chefe ou dobre. Uma por vez. Jogo fechado não conta tempo.
+
+## 7. Corrupção
+- **No lugar:** cada quarteirão espalha a sua parte, até 80%; o dobre leva a 100% e passa 18 m da borda. A mancha cresce em 4 s
+  a partir do marco: terra cinza, folha seca, janela âmbar que vira verde-água.
+- **No mundo:** peso dos lugares tomados sobre o total (na fatia: 1, 3 e 5). O céu muda em 0, 10, 40 e 100%: outono, tarde sem
+  sol, lusco-fusco e noite dos nomes. A noite nunca esconde inimigo: machado e foice continuam legíveis.
+
+| Onde | Ganho | Custo |
+|---|---|---|
+| **Chão frio** (tomado) | Lacaio recupera 2 de vida por segundo; erguer é de graça | Colher rende metade |
+| **Mundo corrompido** | Erguer custa até 50% menos | Corpo dá até 30% menos calor, em qualquer lugar |
+
+A tentação: quanto mais ele conquista, menos calor sobra no mundo, e mais ele depende dos mortos.
+
+## 8. Dificuldade
+**F = o maior entre (n + força do tipo + nomes arrancados) e (maior F já tomada + 1).** Assim, em qualquer ordem, a próxima
+cidade é sempre mais forte que a anterior. F só muda na conquista, nunca durante uma luta.
+
+| O que cresce | Conta | Por que não vira esponja |
+|---|---|---|
+| Vida | × (1 + 0,17 F) | Acompanha o dano esperado: 4 ou 5 golpes no Cepo, sempre |
+| Dano no Venâncio | × (1 + 0,14 F) | Ele cai em cerca de 6 golpes do Cepo, sempre |
+| Dano em lacaio | × (1 + 0,13 F) | Lacaio aguenta 3 |
+| Defensores | × (1 + 0,04 n) | |
+| Grupo | +1 a cada 5 de F, até 8 | |
+
+**O que aperta de verdade é o comportamento:**
+
+| F | Entra |
+|---|---|
+| 1 | Capataz, que dá ordem |
+| 2 | Miliciano e Corredeira |
+| 4 | Rezadeira, que solta lacaios |
+| 5 | Ronda dupla: dois grupos vizinhos acordam juntos |
+| 7 | Três atacam o Venâncio por vez |
+| 9 | Um capataz em todo grupo de 5 ou mais |
+
+**Conquistas 1 a 10**, na ordem prevista, com tributo sempre. Nível e equipamento vêm da experiência e das quedas simuladas. A
+parte da fatia 3 em diante é previsão, a refazer com medida.
+
+| # | Lugar | F | Nível | Contas | Vida do Cepo | Golpes no Cepo (preso) | Na Restolha | Lacaio no Cepo | Cepo derruba o Venâncio | Restolha derruba | Cepo derruba lacaio | Grupo |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Casal | 0 | 2 | 3 | 60 | 4 (2) | 2 | 5 | 6 | 16 | 3 | 2 a 4 |
+| 2 | Vila de ponte | 2 | 4 | 5 | 80 | 4 (2) | 2 | 6 | 6 | 15 | 3 | 3 a 5 |
+| 3 | Vila de mercado | 4 | 6 | 6 | 101 | 5 (3) | 3 | 6 | 6 | 14 | 3 | 4 a 6 |
+| 4 | Aldeia | 5 | 8 | 7 | 111 | 5 (3) | 3 | 6 | 6 | 15 | 3 | 4 a 5 |
+| 5 | Vila de ponte | 6 | 9 | 7 +1 | 121 | 5 (3) | 3 | 6 | 6 | 15 | 3 | 4 a 6 |
+| 6 | Vila de mercado | 7 | 10 | 7 +2 | 131 | 5 (3) | 3 | 6 | 6 | 15 | 3 | 5 a 7 |
+| 7 | Aldeia | 8 | 12 | 7 +3 | 142 | 5 (3) | 3 | 6 | 6 | 15 | 3 | 4 a 5 |
+| 8 | Vila murada | 9 | 12 | 7 +4 | 152 | 5 (3) | 3 | 6 | 6 | 14 | 3 | 5 a 6 |
+| 9 | Vila murada | 10 | 14 | 7 +5 | 162 | 5 (3) | 3 | 6 | 6 | 16 | 3 | 6 a 7 |
+| 10 | Cidade | 12 | 16 | 7 +6 | 182 | 5 (3) | 3 | 6 | 6 | 15 | 3 | 6 a 7 |
+
+## 9. RPG
 
 ### Controles
-Polegar esquerdo anda: até 0,45 de inclinação, 1,0 m/s; acima, 3,4 m/s. São **três botões** à
-direita: **Atacar** (grande), **Erguer** e **Colher**. Pausa fica no canto. Botão apertado durante
-outra ação é guardado por 0,15 s. No teclado: espaço, E e Q.
+Direcional à esquerda. À direita, **Atacar** (segurar repete) e **quatro botões**: **Corpo** e três habilidades.
+**Corpo:** toque ergue; segurar 0,3 s colhe, com o anel do botão enchendo. No teclado: espaço, E, Q, 1, 2, 3. Mapa e bolsa ficam no canto e pausam.
 
-### Equipes
-Há duas, *frade* e *vila*. Golpe só acerta a outra equipe. Lacaio não bloqueia a passagem do Venâncio.
+### Níveis
+Subir do nível L pede 45 × L^1,5 de experiência: 45, 127, 234, 360, 503, 661, 833, 1018. Cada nível dá +6 de calor máximo,
++6% de dano, +7% de vida e +6% de dano dos lacaios, 1 ponto, e devolve metade do calor. A fatia termina perto do nível 8 (máximo 9).
 
-### Atacar (`attack`)
-- **Gatilho:** botão. Vira para o inimigo mais perto na mira (2,5 m) e golpeia.
-- **Efeito:** aos 0,33 s, 15 de dano no inimigo mais perto do cone (1,7 m). Só um alvo.
-- **Limite:** pode andar ou golpear de novo aos 0,6 s.
-- **Bordas:** tropeçar antes de 0,33 s anula o golpe. Sem alvo, golpeia o ar.
+**Ponto:** um grau numa habilidade aberta (3 graus, o primeiro vem de graça) ou num treino (5 graus de 8%): **Ossos fortes**
+(vida do lacaio), **Fio novo** (dano do lacaio), **Mão pesada** (dano do Venâncio).
 
-### Corpo
-- **Gatilho:** a `death` do camponês termina. Antes disso não dá para usar.
-- **Efeito:** um anel verde-água no chão, mais largo no Cepo. O corpo usável mais perto, até 2,5 m, tem
-  o anel mais forte: é nele que Erguer e Colher agem. Corpo não bloqueia ninguém.
-- **Limite:** dura 14 s; nos últimos 4 s o anel pisca. Depois afunda em 0,6 s e não serve mais.
-- **Bordas:** no máximo 4 no chão; se vier o 5º, o mais antigo sem uso afunda. Durante o Erguer ou o
-  Colher, o relógio dele para. Se a ação for interrompida, volta a contar com pelo menos 2 s.
+### Habilidades (seis; leva três)
+| Habilidade | Nível | Animação | Efeito no grau 1 | Recarga | Paga com |
+|---|---|---|---|---|---|
+| **Toque de avançar** | 2 | `cast` | Exército corre ao ponto mirado (até 10 m), 4 s com +40% de dano | 12 s | Nada; exige 1 lacaio |
+| **Estalar ossos** | 3 | `cast` | O lacaio mais perto dos inimigos estoura: 40 de dano em 3 m, e tropeçam | 8 s | Um lacaio, que não deixa corpo |
+| **Cortejo** | 5 | `summon` | Ergue de uma vez todo corpo a até 7 m; os que passam das contas duram 12 s | 40 s | 20 de calor |
+| Vala aberta (fatia 3) | 7 | `summon` | Mãos prendem quem está num círculo de 3 m por 2 s | 18 s | 10 de calor |
+| Mortalha (fatia 3) | 9 | `cast` | Por 3 s, o golpe no Venâncio vai para o lacaio mais perto | 22 s | Lacaios |
+| Sopro frio (fatia 3) | 11 | `cast` | Cone de 5 m: 22 de dano e 30% mais lento por 3 s | 10 s | 12 de calor |
 
-### Erguer (`summon` do Venâncio com `spawn` do lacaio, ritmo 1,25 nos dois)
+- **Efeito** aos 0,70 s (`cast`) e 1,01 s (`summon`). Apanhar antes interrompe e não gasta nada nem conta recarga; depois, não tropeça.
+- **Mira:** o inimigo mais perto na frente; sem alvo, 6 m à frente. O dano sobe com o dano do Venâncio.
+- **Recusa** (som seco, nada gasto): sem lacaio, sem corpo ou se o calor ficaria abaixo de 1.
 
-| Tempo | O que acontece |
+### Itens
+Seis encaixes. **O nível do item é o visual do kit** (0 é o traje de hoje); as peças se misturam.
+
+| Encaixe | Atributo fixo por nível do item |
 |---|---|
-| 0 s | Vira para o corpo; `summon` e `spawn` começam juntos, o lacaio ainda sob o chão |
-| 0,32 s | Campainha: um toque só |
-| **1,01 s** | **Efeito:** cobra 15 de calor, ocupa uma conta, o corpo afunda e o **espanto** acontece |
-| 1,79 s | Venâncio pode andar e agir (cancela com mistura de 0,15 s) |
-| 2,38 s | O lacaio fica pronto: só agora luta e pode ser atingido |
+| Arma | +12% de dano |
+| Peito | +10 de calor máximo |
+| Cabeça | +6% de dano dos lacaios |
+| Braços | +6% de vida dos lacaios |
+| Pernas | 2% menos dano recebido |
+| Pés | 3% menos recarga |
 
-- **Espanto:** camponeses a até 5 m do corpo param por 1 s, olhando para ele. Golpe já começado
-  continua. Cada um só se espanta de novo depois de 8 s.
-- **Recusa** (som seco, o botão treme, nada é gasto): sem corpo ao alcance, 3 lacaios de pé, ou calor
-  que ficaria abaixo de 1. O botão já aparece apagado nesses casos.
-- **Atacar durante o chamado:** antes de 1,01 s, desiste e golpeia; nada é gasto e o corpo fica. Entre
-  1,01 e 1,79 s, vale só o botão guardado.
-- **Direcional durante o chamado:** não cancela. O polegar costuma estar apertado.
-- **Apanhar durante o chamado:** antes de 1,01 s, perde calor, tropeça e o chamado falha; o
-  lacaio some sob o chão em 0,2 s, nada é cobrado e o corpo fica. Depois, perde calor, mas não tropeça, e o
-  lacaio nasce.
-- **Cair durante o chamado:** é derrota, com ou sem lacaio nascendo.
-- **O calor mudou no meio:** a condição de calor é conferida de novo aos 1,01 s; se falhar, conta como recusa.
+- **Raridade** = quantos atributos extras: Simples 0 (60%), Marcado 1 (28%), Lavrado 2 (10%), Relíquia 3 (2%). Extras sorteados sem
+  repetir entre 8: calor, dano, vida e dano de lacaio, dízimo, colheita, recarga e experiência.
+- **Queda:** 6% por inimigo, 35% por capataz ou chefe, e os baús. Nível pela conquista: 1, 2, 2 e depois 3. Na fatia, perto de 20 itens.
+- **Prêmio da 1ª, 2ª e 3ª conquista:** nível 1, 2 e 3. Isso garante ver os três kits em qualquer ordem.
+- **Bolsa:** 12 espaços, sem peso. Pega ao passar a 1,5 m. Tocar compara com o vestido, com seta verde ou vermelha; tocar de novo
+  veste. Um botão "desfazer" dá experiência. Bolsa cheia: o item fica no chão 90 s (no máximo 6; some o mais antigo de menor raridade).
 
-### Colher (`cast`)
-- **Gatilho:** botão, com corpo ao alcance e calor abaixo do máximo. Senão, recusa.
-- **Efeito:** aos 0,70 s o calor do corpo passa para ele, até o máximo, e o corpo afunda.
-- **Limite:** livre aos 0,97 s. É mais rápido que erguer, de propósito: é a saída do aperto.
-- **Bordas:** apanhar antes de 0,70 s interrompe e o corpo fica; depois, não tropeça até os 0,97 s.
-  Atacar antes de 0,70 s desiste.
+### Morte e save
+- **Morte:** perde **todo o exército** e 10% da experiência já feita no nível atual (nunca desce de nível). Itens ficam. Volta com calor
+  cheio no último marco, em menos de 2 s, e o ossário refaz 3 lacaios. O painel diz quem o derrubou.
+- **Save automático**, um só: a cada 20 s fora de luta e em quarteirão, conquista, nível, item, viagem e app escondido. Quem fecha
+  no meio da luta volta ao último marco. Save ilegível: guarda cópia e começa de novo, avisando. O save da fatia 1 com o kit 1 vira a peça de peito nível 1.
 
-### Dano no Venâncio
-Perde calor, toca `hit` (0,6 s) e fica 0,5 s sem receber outro dano. Só volta a tropeçar depois de 1,5 s;
-nesse meio-tempo perde calor sem perder o controle. A partida começa com o calor no máximo; ele não cai nem volta sozinho.
+### Vitória da fatia e fim
+Conquistar os três lugares mostra "O Vale do Ermo é seu": tempo, nível, mortes, corrupção. Dá para continuar andando
+ou recomeçar com outra semente.
 
-### Lacaio
-- **Gatilho:** luta sozinho com o inimigo mais perto (6 m), desde que o alvo esteja a até 9 m do
-  Venâncio. Sem alvo, segue a 1,8 m dele. Ele não persegue.
-- **Efeito:** 10 de dano aos 0,63 s, um golpe a cada 2,6 s, mais ou menos. Tem 45 de vida.
-- **Limite:** 3 de pé. O que está nascendo já conta. Passa de um grupo para o outro.
-- **Cai:** toca `death`, apaga o risco do crânio, libera a conta na hora e some. **Não deixa corpo.**
-- **Bordas:** a mais de 12 m do Venâncio por 2 s, ressurge perto dele com `spawn`, com a mesma vida.
-  Para mudar de zona, passa primeiro pelo ponto de `passagens`.
+## 10. Elenco
+Todos saem de dois modelos. Muda o tom da roupa (multiplica a cor, sem verde-água), a escala (até 8%), os números e o comportamento.
+Vida e dano na F 0.
 
-### Medo da vila (vale para Cepo e Restolha)
+| Quem | Modelo | Vida | Dano | Escala, tom | O que faz | Fraqueza |
+|---|---|---|---|---|---|---|
+| **Cepo** | Estêvão | 60 | 18 | normal | Vai no Venâncio | Machado preso: dano em dobro |
+| **Restolha** | Constança | 30 | 7 (20 em lacaio) | normal | Caça lacaio | Qualquer golpe a interrompe |
+| **Miliciano** | Estêvão | 75 | 20 | 3%, azul-cinza | Procura lacaio, não hesita nem recua | Machado preso |
+| **Corredeira** | Constança | 24 | 10 | −4%, barro | Dá a volta no exército e vai no Venâncio | Pouca vida |
+| **Rezadeira** | Constança | 30 | 7 | normal, roxo-cinza | Fica a 6 m e **chama pelo nome** (`alert`, 2,47 s): no fim, solta o lacaio mais perto em 7 m. Anel cor de pão enchendo no chão | Qualquer dano interrompe |
+| **Capataz** (elite) | Estêvão | 120 | 21 | 6%, couro | **Ordem** (`alert`, 1,97 s): por 6 s, aliados em 8 m batem mais seguido e não têm medo | Fazê-lo tropeçar durante a ordem |
+| **A Caseira** (chefe, casal) | Constança | 150 | 11 | 5%, palha | Não tropeça ao atacar; chama um grupo com metade da vida | Sozinha contra 3 lacaios |
+| **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 270 e 90 | 23 e 9 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
+| **O Almotacé** (Pedralva) | Estêvão | 390 | 23 | 8%, vinho | Ordem com 10 m e dois chamados de grupo | Estalar o cerco dele |
 
-| Quando | O que se vê |
+O chamado pelo nome vem da história: um nome certo solta um lacaio. É o único efeito à distância até Sancha e Afonso chegarem.
+Mécia, Lopo e os outros da vila não aparecem: não têm modelo.
+
+## 11. FATIA 2: Vale do Ermo
+
+### Mapa
+O início é o mosteiro, ao sul, com marco e ossário. O rio corta o vale de leste a oeste.
+
+| Lugar | Tipo | Centro (x, avanço) | Caminho a partir do mosteiro |
+|---|---|---|---|
+| **Mosteiro** | marco | 180, 25 | |
+| **Casal do Souto** | casal, 56 × 56 m | 80, 55 | 79 m, 20 s, sem cruzar o rio |
+| **Vilar do Ermo** | vila de ponte, 120 × 70 m | 270, 140 | 120 m, 30 s, até a ponte |
+| **Pedralva da Feira** | vila de mercado, 100 × 90 m | 95, 180 | 178 m, 45 s, pelo passadiço até a porta do nascente; ou pelo vau, depois do casal |
+
+- **Ponte antiga:** o trecho de 42 m da fatia 1 entra inteiro em Vilar (posição = antiga + 270 em x, + 81 em avanço), com estrada, ponte, as
+  duas lenhas (agora tranqueiras de 120 de vida) e o largo como primeiro quarteirão. Os grupos antigos saem; valem os sorteados.
+  A terceira tranqueira fecha o lado do poente, por onde chega a estrada de Pedralva.
+- **Começo que ensina:** a ronda da estrada do casal tem 1 Restolha na frente no primeiro jogo; o ossário já dá 3 lacaios na saída.
+  Um aviso curto por ação nova, na primeira vez, sem parar o jogo.
+
+### Qualquer ordem funciona (simulado, misturar, pior quarteirão)
+| Ordem | F | Vence |
+|---|---|---|
+| Casal, Vilar, Pedralva | 0, 2, 4 | 100, 99, 89% |
+| Casal, Pedralva, Vilar | 0, 3, 4 | 100, 88, 97% |
+| Vilar, Casal, Pedralva | 1, 2, 4 | 97, 100, 89% |
+| Vilar, Pedralva, Casal | 1, 3, 4 | 97, 98, 100% |
+| Pedralva, Vilar, Casal | 2, 3, 4 | 46, 99, 100% |
+| Pedralva, Casal, Vilar | 2, 3, 4 | 46, 100, 97% |
+
+Pedralva primeiro é para quem quer sofrer; o mapa avisa "perigoso", e cada quarteirão tomado fica tomado.
+
+### Tempo previsto
+| Parte | Minutos |
 |---|---|
-| O grupo percebe o frade | Um só toca `alert` e avisa; os outros viram para ele. Quem apanha durante o aviso vai lutar |
-| Está sem vez de atacar | Fica a 3 ou 4 m. A cada 3 a 5 s vira o corpo para o vizinho mais perto por 0,5 s |
-| Ganha a vez | Chega a 2,2 m, **para e hesita**, e só então avança e golpeia |
-| Um vizinho cai a até 5 m | Vira as costas, corre 2,5 m, para, olha outro vizinho e volta (no máximo a cada 6 s) |
-| Um vizinho é erguido | Espanto de 1 s |
-| Sobrou sozinho no grupo | Hesita o dobro do tempo |
+| Luta nos três lugares (406 s simulados, vezes 1,3, a diferença para o medido na fatia 1) | 9 |
+| Encontros no campo (4) e uma retomada | 3,5 |
+| Andar entre lugares e dentro deles | 3,5 |
+| Mapa, bolsa, nível, escolhas | 2 |
+| Uma ou duas mortes, tranqueiras, espera do ossário | 2 |
+| **Total** | **20** |
 
-- **Vez de atacar:** no máximo 2 contra o Venâncio e 1 por lacaio. A vez passa adiante depois do golpe, ao
-  tropeçar, recuar ou cair.
-- **Não andar de costas:** não há animação. Recuar é virar e correr.
-- **Percebem o frade** no gatilho do grupo ou quando um deles apanha.
+Pedaços: Casal 3 min; Vilar 5 (três quarteirões); Pedralva 7, em dois pedaços, com marco em cada um dos quatro quarteirões.
 
-### Avanço e tranqueiras
-- **Gatilho:** cada grupo entra por `gatilho` em `regras.json`: passar de um ponto, ou restarem N vivos do
-  grupo anterior.
-- **Efeito:** uma pilha de lenha fecha cada ponta da ponte. Vencido o grupo indicado, ela abre em 0,6 s.
-- **Limite:** 5 inimigos vivos; quem passar disso espera a vaga.
-- **Bordas:** voltar é livre. Sem inimigo à vista, uma seta no chão mostra o caminho.
-
-## 5. Elenco
-
-| Quem | Papel | Golpe | Fraqueza | Como o jogador percebe |
-|---|---|---|---|---|
-| **Venâncio** | Jogador | Báculo, 15, aos 0,33 s | Parado ao chamar | Calor na barra, contas no terço |
-| **Lacaio** | Aliado, isca | Roçadoura, 10, aos 0,63 s | Perde de qualquer um sozinho | Risco verde-água no crânio |
-| **Cepo** (Estêvão) | Lento, pesado, vai no frade | Machado, 18, aos **0,67 s** | De 0,71 a 1,45 s a lâmina está presa: dano em dobro | Machado sobe atrás do ombro; bloco claro |
-| **Restolha** (Constança) | Rápida, caça lacaio | Foice, 7 (**20 em lacaio**), aos **0,43 s** | Pouca vida; qualquer golpe a interrompe | Foice sobe; disco de palha |
-
-- **Mira:** o Cepo para de girar aos 0,35 s, e sobra 0,32 s para sair do cone (1,1 m correndo). A
-  Restolha trava aos 0,20 s: é mais fácil interrompê-la do que fugir.
-- **Cepo e tropeço:** não tropeça durante o ataque; o dano em dobro aparece em clarão e som mais grave. Fora
-  do ataque, tropeça no máximo a cada 2 s.
-- **Cepo errou:** a lâmina **fica presa do mesmo jeito**. O `animacao.md` sugere pular esse trecho; aqui
-  ele é a recompensa da esquiva. Terra levantada no ponto disfarça a lâmina parada no ar.
-- **Alvo do Cepo:** o Venâncio, mas golpeia o lacaio que estiver a até 1,5 m. **Da Restolha:** o lacaio
-  mais perto (7 m); sem lacaio, o Venâncio.
-
-## 6. Contas
-
-| | Golpes do Venâncio | Golpes de um lacaio | Derruba o Venâncio | Derruba um lacaio |
-|---|---|---|---|---|
-| **Cepo** (60) | 4, ou 2 com a lâmina presa | 6 | 6 golpes (7 com kit 1) | 2 golpes |
-| **Restolha** (30) | 2 | 3 | 15 golpes (18 com kit 1) | 3 golpes |
-
-Na fatia são **14 camponeses, 6 Cepos e 8 Restolhas**: 600 de vida para derrubar e 370 de calor nos corpos.
-
-**Medido em 2026-12-23** (`tecnica.md`): a partida dura cerca de 1 min 30 s, e o dano foi reduzido para
-18 e 7 porque o piloto iniciante quase não vencia. A tabela abaixo é a previsão antiga, com 25 e 10.
-
-**Estimativa inicial.** Supõe um golpe do Venâncio a cada 1,6 s, luta 50% mais longa por
-esquiva, metade dos golpes inimigos evitada e 1,8 lacaio de pé em média.
-
-| Jeito de jogar | Luta | Calor gasto | Calor disponível | Resultado previsto |
-|---|---|---|---|---|
-| Só colher | 96 s | 480 em dano | 100 + 370 | No limite, e mais longa |
-| Só erguer | 63 s | 220 em dano, 90 em chamados | 100 | Perde |
-| Misturar (erguer 5 Restolhas, colher o resto) | 63 s | 220 em dano, 75 em chamados | 100 + 270 | Vence com 75 de sobra |
-
-Duração prevista: 63 s de luta, uns 25 s com corpos, 25 s andando e 16 s de entradas. Dá **cerca de 2 min 10 s**,
-e 3 min para quem está aprendendo. Ajuste pela medida do robô, nesta ordem: `dano` dos inimigos,
-`calor_do_corpo`, `custo_calor`.
-
-## 7. Vitória, derrota e recomeço
-- **Vitória:** cai o último do grupo `portas`. Depois de 1 s, Venâncio toca a campainha (`summon`) e **todos os
-  corpos no chão se erguem**, sem custo nem limite de contas. Aos 3 s vem o painel: bairro tomado, tempo, melhor tempo
-  e o Kit de Couro no corpo dele. "Jogar de novo" já começa com o kit (calor máximo 120).
-- **Derrota:** o calor chega a zero. Toca `death`, os lacaios caem juntos e os camponeses param. Aos
-  0,8 s vem o painel com quem o derrubou ("o Cepo" ou "a Restolha") e "De novo".
-- **Os dois ao mesmo tempo:** vale a derrota.
-- **Recomeço:** do início do bairro, sem recarregar a página, em menos de 2 s do toque até poder andar.
-- **Salvar:** bairros tomados, kit e melhor tempo. App fora da tela pausa o jogo.
-
-## 8. Campanha
-
-| # | Bairro | Quem defende | Kit ao vencer |
-|---|---|---|---|
-| 1 | Entrada da ponte | Estêvão, o Cepo; Constança, a Restolha | 1, de Couro |
-| 2 | Taberna e ferraria | Guiomar, a Tranca; Domingos, o Cravo | 2, de Ferro |
-| 3 | Monte dos castanheiros | Afonso, o Pedrisco; Sancha, a Garça | 3, de Aço |
-| 4 | Vau e lavadouro | Catarina, a Rã | 4, Gravado |
-| 5 | Forno de todos | Maria, a Fornada | 5, Encantado |
-| 6 | Igreja e adro | Martim, o Vara; Pero, o Moinha | 6, do Abismo |
-
-## 9. Fatia: entrada da ponte
-Faixa de 42 m. O avanço é o eixo −Z, que na tela sobe para a direita: posição = `(x, 0, -avanco)`.
-
-| Zona | Avanço | Largura | O que é |
-|---|---|---|---|
-| Estrada | 0 a 14 m | 12 m | Terra batida e castanheiros; Venâncio começa nos 3 m |
-| Ponte | 14 a 24 m | 5 m | Pedra, com parapeito; rio que não se atravessa; lenha nas duas pontas |
-| Largo | 24 a 42 m | 16 m | Primeiras casas; duas portas de onde sai o reforço |
-
-| Grupo | Quem | Entra quando | Ensina |
-|---|---|---|---|
-| `vigia` | 1 Restolha | Avanço de 4,5 m | Bater e usar o corpo; com calor cheio, só Erguer acende |
-| `cepo_da_estrada` | 1 Cepo | 7 s depois da vigia cair | Esquivar e punir; a lenha 1 abre |
-| `ponte` | 2 Cepos, 1 Restolha | Avanço de 14,5 m | Lacaio como isca no aperto; a lenha 2 abre |
-| `largo` | 3 Restolhas, 1 Cepo | Avanço de 25,5 m | Proteger o exército |
-| `portas` | 3 Restolhas, 2 Cepos | 3 s depois de restar 1 do `largo` | Tudo junto |
-
-**Teto de peso:** 9 combatentes vivos (Venâncio, 3 lacaios e 5 inimigos) e 4 corpos.
+### Teto de peso
+**No máximo 18 figuras: 7 lacaios, 8 inimigos e 3 corpos.** Um corpo que se ergue troca de lugar, e a conta não muda.
+Gente cinzenta parada (até 3 no quadro) só aparece sem luta e conta nas 18.
 
 | No pior quadro | Desenhos | Triângulos |
 |---|---|---|
-| Venâncio (42 desenhos no visual base; 103 mil triângulos no kit 1) | 42 | 103 mil |
-| 3 lacaios, 5 inimigos e 4 corpos | 12 | 57 mil |
-| Sombras simples | 9 | 2 mil |
-| Cenário, no máximo | 45 | 50 mil |
-| Interface e anéis, no máximo | 20 | 1 mil |
-| **Total** | **128 de 150** | **213 mil de 250 mil** |
+| Venâncio com a mistura de kits mais pesada, e a sombra | 43 | 107,7 mil |
+| 18 figuras e as sombras | 36 | 93,6 mil |
+| Cenário, em blocos de 20 m, casas iguais juntas | 45 | 45 mil |
+| Interface, anéis, itens no chão, efeitos | 20 | 1 mil |
+| **Total** | **144 de 150** | **247 mil de 250 mil** |
 
-A sombra real dobraria o Venâncio e estouraria o teto. Por isso cada personagem projeta a sombra de uma
-forma simples invisível, de até 200 triângulos (`SHADOWS_ONLY`), com a sombra da própria malha desligada.
+Página: hoje 40 MB, com teto de 50. Entram os kits 2 e 3. Se passar, sai primeiro o visual base das peças que o kit 1 cobre, depois o kit 3.
 
-**Fora da fatia:** bairros 2 a 6, kits 2 a 6, ataque à distância, ordens aos lacaios, loja e falas.
+### Fica fora
+Outras regiões e os tipos aldeia, murada e cidade (só os números existem); habilidades 4 a 6; kits 4 a 6; ataque à distância; loja, dinheiro
+e forja; missões e falas; interior de casa; ordens por lacaio; mais de um save; montaria; som novo por lugar.
 
-### Avisos ao Programador (lidos em `nucleo/`)
-- `Ator._trocar` muda `speed_scale` e `agir` não o devolve a 1: golpe dado correndo sairia 1,4 vez mais rápido.
-  Zere em `agir`, senão todos os tempos daqui falham.
-- `Lutador._ao_impacto` dá dano em qualquer ação com impacto, e `cast` tem um. Filtre por `attack`.
-- `summon` não está em `impactos`: use `efeito_anim_s`, pela posição da animação.
-- `alvo_a_frente` não conhece equipes, e `apanhar` sempre toca `hit`, mesmo no meio do chamado.
-- `ocupado()` só libera no fim da animação; os tempos `livre_anim_s` precisam cancelar antes.
+### Se apertar, corte nesta ordem
+Retomada, item do tributo, Corredeira, ceifa, passadiço. **Não corte:** exército, dobre, corrupção na tela, qualquer ordem, save.
 
-## 10. Critérios (sim ou não)
-1. A partida começa, e dá para vencer e para perder usando só o toque.
-2. Erguer com sucesso tira 15 de calor, ocupa uma conta e deixa um lacaio que luta sozinho.
-3. Apanhar antes de 1,01 s do chamado não gasta calor, não cria lacaio e deixa o corpo no chão.
-4. Apanhar depois de 1,01 s tira calor, e o lacaio nasce mesmo assim.
-5. Com 3 lacaios de pé, Erguer é recusado; quando um cai, volta a funcionar.
-6. Colher devolve 35 no Cepo e 20 na Restolha, nunca passa do máximo, e o corpo some.
-7. Um corpo sem uso pisca e some 14 s depois de o anel aparecer.
-8. O Cepo com a lâmina presa cai em 2 golpes do Venâncio; fora disso, em 4.
-9. Nunca há mais de 5 camponeses vivos, nem mais de 2 golpeando o Venâncio ao mesmo tempo; quando um cai, quem está perto recua.
-10. Do toque em "De novo" até poder andar passam menos de 2 s, e o pior quadro respeita 150 desenhos e 250 mil triângulos.
+### Ordem de construção sugerida
+1. Mundo com terreno em grade, os três lugares sorteados e câmera em beco. 2. Tranqueira, quarteirão, chefe e dobre no casal.
+3. Exército de 7 e números novos; medir com o piloto. 4. F, variantes, níveis e habilidades. 5. Corrupção e itens. 6. Mapa, viagem, save, retomada.
 
-## 11. Encomendas
+## 12. Mudanças pedidas em `regras.json` (o Programador aplica)
 
-| Para | O quê | Trava a fatia? |
+| Campo | De | Para |
 |---|---|---|
-| Personagens | Versão leve do Venâncio com kits: até 30 mil triângulos e 8 desenhos | Não, mas ocupa quase metade do teto |
-| Personagens | Animações dos outros oito camponeses, a partir do bairro 2 | Não |
-| Personagens | Andar de costas, de frente para o perigo, para Estêvão e Constança | Não; hoje eles viram e correm |
-| Personagens | Ataque do Estêvão que erra, com a lâmina no chão | Não; hoje a terra disfarça |
-| Arte | Estrada, ponte, largo, pilha de lenha, anel do corpo, terra levantada, clarão | Sim |
-| Som | Campainha, espanto, calor colhido, recusa, machado preso, lenha abrindo, vitória e derrota | Não |
-| Interface | Barra de calor, três contas, três botões com estado apagado, painéis, seta | Sim |
+| `erguer.custo_calor` | 15 | 8 |
+| `inimigos.cepo.calor_do_corpo` | 35 | 20 |
+| `inimigos.restolha.calor_do_corpo` | 20 | 12 |
+| `lacaio.vida` | 45 | 55 |
+| `lacaio.dano` | 10 | 12 |
+| `lacaio.ritmo_ataque` | 1,0 | 1,2 (acerto em 0,53 s) |
+| `lacaio.raio_de_busca`, `coleira`, `perdido_distancia` | 6, 9, 12 | 8, 12, 16 |
+| `corpo.dura_s` | 14 | 18 |
+| `limites` (inimigos, lacaios, corpos, cenário) | 5, 3, 4 e 50 mil | Usar `mundo.json`: 8, 7, 3 e 45 mil |
+| `kits.*.calor_maximo_extra` | 0 e 20 | Sai: vale `rpg.json` |
+| `bairros.ponte.grupos`, `premio_kit` | da fatia 1 | Fora de uso; zonas e passagens ficam |
+
+**Avisos:**
+- `Terreno` só conhece faixas em fila: o mundo pede grade ou malha de caminho, para lacaio e camponês contornarem casa.
+- Beco de 2,4 m e 7 lacaios: em fila, sem empurrar o Venâncio, e com a separação menor quando não couber.
+- 19 esqueletos vivos ao mesmo tempo nunca foram medidos no celular. **Meça isso antes de tudo.** Se travar, o corte é de inimigos (8 para 6), não de lacaios.
+- Inimigo a mais de 28 m dorme e não é desenhado; a cidade não cria os 52 de uma vez.
+- O piloto precisa aprender a fazer o dobre, quebrar tranqueira e usar habilidade.
+
+**Se o equilíbrio medido fugir** da faixa (misturar 80 a 95% por quarteirão no mediano; só colher abaixo de 40%), ajuste nesta ordem:
+`lacaio.dano`, `dano_por_forca`, `dizimo_calor`, `defensores`.
+
+## 13. Critérios (sim ou não)
+1. Do mosteiro dá para andar até os três lugares sem tela de carregamento e tomá-los em qualquer ordem.
+2. Os três lugares têm 5, 32 e 78 casas, e a mesma semente gera sempre o mesmo mapa.
+3. O golpe do Venâncio não fere tranqueira; o do lacaio, sim, e ela abre quando a vida acaba.
+4. O dobre não avança sem lacaio no círculo e avança mais rápido com mais lacaios.
+5. Cada conquista dá +1 conta e uma peça à escolha entre 3; com as três feitas e nível 4 ou mais, há 7 lacaios de pé.
+6. O piloto mediano que só colhe não conquista nenhum lugar; o que mistura vence pelo menos 80% das tentativas em cada quarteirão.
+7. A F de cada conquista é maior que a da anterior nas seis ordens possíveis.
+8. Tomar um quarteirão muda a cor do chão e das janelas dele; tomar os três muda o céu.
+9. No chão tomado, erguer não gasta calor, e o lacaio ferido recupera vida.
+10. A Rezadeira solta um lacaio se ninguém a ferir em 2,47 s e não solta nenhum se for ferida antes.
+11. As três habilidades funcionam no toque, têm recarga visível e são recusadas sem gasto quando falta lacaio, corpo ou calor.
+12. Vestir peças dos kits 1, 2 e 3 misturadas muda o modelo e os números, e a mudança continua depois de fechar e abrir.
+13. Morrer tira o exército e devolve o controle no último marco em menos de 2 s, com itens, nível e quarteirões tomados.
+14. Com 7 lacaios, 8 inimigos e 3 corpos na praça de Pedralva, o quadro fica em até 150 desenhos e 250 mil triângulos, e a página em até 50 MB.
+
+## 14. Encomendas ao Estúdio de Personagens, por prioridade
+
+| # | O quê | Por quê | Trava a fatia 2? |
+|---|---|---|---|
+| 1 | **Venâncio leve com os kits:** até 30 mil triângulos e 8 desenhos | Dobra o exército: de 7 para 14 lacaios, e de 8 para 14 inimigos | Não |
+| 2 | **Sancha, a Garça** (`idle`, `walk`, `run`, `attack`, `hit`, `alert`, `death`) | Primeira arqueira: obriga a mandar o exército. O que mais muda a luta | Não |
+| 3 | **Martim, o Vara** (só falta animar) | Alcance longo; terceiro corpo na multidão, o mais barato de obter | Não |
+| 4 | **Maria, a Fornada** (só falta animar) | Ocupa a rua inteira: feita para beco; chefe | Não |
+| 5 | **Domingos, o Cravo** (só falta animar) | Puxa a arma do lacaio; defensor de tranqueira | Não |
+| 6 | **Afonso, o Pedrisco** | Segundo à distância, que foge | Não |
+| 7 | Guiomar, a Tranca; Pero, o Moinha (só falta animar); Catarina, a Rã | Variedade | Não |
+| 8 | Lacaio com 2 ou 3 capas diferentes, no mesmo peso | Exército de 7 iguais fica repetido | Não |
+| 9 | Estêvão: ataque que erra. Os dois: andar de costas | Hoje o jogo disfarça | Não |

@@ -8,13 +8,15 @@
     },
     "designer": {
       "inicio": "2026-12-23T21:55:01+00:00",
-      "estado": "em_andamento",
-      "nota": "Mundo, cidades, corrupção e dificuldade"
+      "estado": "concluido",
+      "nota": "Regras do mundo aberto",
+      "fim": "2026-12-23T22:04:55+00:00"
     },
     "programador": {
-      "inicio": "2026-12-23T20:18:51+00:00",
-      "estado": "pendente"
+      "inicio": "2026-12-23T22:04:56+00:00",
+      "estado": "em_andamento",
+      "nota": "Mundo aberto, etapa A: andar e conquistar"
     }
   },
-  "atualizado": "2026-12-23T21:55:01+00:00"
+  "atualizado": "2026-12-23T22:04:56+00:00"
 }

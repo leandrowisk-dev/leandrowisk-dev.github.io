@@ -1,0 +1,198 @@
+{
+  "_leia": "Numeros do mundo. Distancias em metros, tempos em segundos. Mundo: posicao = (x, 0, -avanco), como em regras.json. n = conquistas feitas. F = forca do lugar. A cidade e sorteada com semente = semente_do_mundo + ordem do lugar, a partir de tipos_de_lugar. fatia = primeira fatia em que entra.",
+  "limites": {
+    "figuras_vivas_e_corpos": 18,
+    "lacaios": 7,
+    "inimigos": 8,
+    "corpos": 3,
+    "desenhos_cenario": 45,
+    "triangulos_cenario": 45000,
+    "desenhos_interface_e_efeitos": 20,
+    "com_venancio_leve": {"figuras_vivas_e_corpos": 32, "lacaios": 14, "inimigos": 14, "corpos": 4},
+    "bloco_de_cenario_m": 20,
+    "inimigo_dorme_alem_de_m": 28,
+    "parado_some_alem_de_m": 24
+  },
+  "andar": {
+    "velocidade_estrada": 4.0,
+    "estrada_sem_combate_s": 3.0,
+    "lacaio_velocidade_estrada": 4.2,
+    "fora_da_estrada_vezes": 0.9
+  },
+  "camera": {"casa_na_frente_baixa_para_m": 1.0, "casa_na_frente_s": 0.2},
+  "dificuldade": {
+    "forca": "maior entre (n + forca_do_tipo + arrancados) e (maior F ja tomada + 1)",
+    "vida_por_forca": 0.17,
+    "dano_por_forca": 0.14,
+    "dano_em_lacaio_por_forca": 0.13,
+    "xp_por_forca": 0.15,
+    "defensores_por_conquista": 0.04,
+    "grupo_mais_1_a_cada_forca": 5,
+    "grupo_maximo": 8,
+    "atacantes_no_venancio": {"base": 2, "mais_1_na_forca": 7},
+    "comportamento_na_forca": {
+      "1": "capataz", "2": "miliciano e corredeira", "4": "rezadeira",
+      "5": "ronda dupla: dois grupos vizinhos acordam juntos",
+      "7": "tres atacam o Venancio por vez",
+      "9": "guarda de elite: um capataz em cada grupo de 5 ou mais"
+    },
+    "aviso_no_mapa": {"_conta": "F + forca do tipo - (contas ganhas, contando as alem do teto, menos contas_iniciais)", "facil_ate": 1, "justo_ate": 3, "perigoso_ate": 5}
+  },
+  "tipos_de_lugar": {
+    "casal": {
+      "nome": "Casal", "fatia": 2, "forca": 0, "peso_corrupcao": 1,
+      "tamanho": [56, 56], "casas": 5, "pegada_casa": [8, 6], "altura_casa": [2.8, 3.4], "tracado": "terreiro",
+      "rua": 8, "beco": 5, "entradas": 3, "praca_raio": 8,
+      "quarteiroes": 1, "defensores": 14, "grupo": [2, 4], "capatazes": 0, "tranqueiras": 0, "tranqueira_vida": 0,
+      "sino_de_rebate": false, "chefe": "caseira",
+      "dobre": {"lacaios": 2, "segundos": 14, "raio": 6, "ondas": 1, "onda": 3}
+    },
+    "aldeia": {
+      "nome": "Aldeia", "fatia": 3, "forca": 1, "peso_corrupcao": 2,
+      "tamanho": [90, 60], "casas": 14, "pegada_casa": [7, 6], "altura_casa": [3.0, 3.8], "tracado": "rua_unica",
+      "rua": 6, "beco": 4, "entradas": 2, "praca_raio": 8,
+      "quarteiroes": 2, "defensores": 26, "grupo": [3, 4], "capatazes": 1, "tranqueiras": 1, "tranqueira_vida": 150,
+      "sino_de_rebate": false, "chefe": "caseira",
+      "dobre": {"lacaios": 2, "segundos": 18, "raio": 6, "ondas": 1, "onda": 4}
+    },
+    "vila_de_ponte": {
+      "nome": "Vila de ponte", "fatia": 2, "forca": 1, "peso_corrupcao": 3,
+      "tamanho": [120, 70], "casas": 32, "pegada_casa": [7, 6], "altura_casa": [3.2, 4.4], "tracado": "ponte_e_rua",
+      "rua": 5, "beco": 3, "entradas": 2, "praca_raio": 9,
+      "quarteiroes": 3, "defensores": 34, "grupo": [3, 5], "capatazes": 2, "tranqueiras": 3, "tranqueira_vida": 120,
+      "sino_de_rebate": true, "chefe": "estevao",
+      "dobre": {"lacaios": 3, "segundos": 20, "raio": 6, "ondas": 2, "onda": 3}
+    },
+    "vila_de_mercado": {
+      "nome": "Vila de mercado", "fatia": 2, "forca": 2, "peso_corrupcao": 5,
+      "tamanho": [100, 90], "casas": 78, "pegada_casa": [6, 6], "altura_casa": [4.2, 6.0], "tracado": "malha_com_praca",
+      "rua": 4, "beco": 2.4, "entradas": 3, "praca_raio": 12,
+      "quarteiroes": 4, "defensores": 52, "grupo": [4, 6], "capatazes": 4, "tranqueiras": 3, "tranqueira_vida": 200,
+      "sino_de_rebate": true, "chefe": "almotace",
+      "dobre": {"lacaios": 3, "segundos": 26, "raio": 7, "ondas": 2, "onda": 5}
+    },
+    "vila_murada": {
+      "nome": "Vila murada", "fatia": 3, "forca": 2, "peso_corrupcao": 7,
+      "tamanho": [130, 110], "casas": 140, "pegada_casa": [6, 5], "altura_casa": [4.5, 6.5], "tracado": "muro_e_aneis",
+      "rua": 4, "beco": 2.4, "entradas": 2, "praca_raio": 10,
+      "quarteiroes": 6, "defensores": 80, "grupo": [4, 5], "capatazes": 6, "tranqueiras": 2, "tranqueira_vida": 600,
+      "sino_de_rebate": true, "chefe": "alcaide",
+      "dobre": {"lacaios": 3, "segundos": 30, "raio": 7, "ondas": 3, "onda": 5}
+    },
+    "cidade": {
+      "nome": "Cidade", "fatia": 4, "forca": 3, "peso_corrupcao": 12,
+      "tamanho": [200, 160], "casas": 340, "pegada_casa": [6, 5], "altura_casa": [5.0, 8.0], "tracado": "bairros_murados",
+      "rua": 5, "beco": 2.4, "entradas": 4, "praca_raio": 14,
+      "quarteiroes": 9, "defensores": 130, "grupo": [4, 5], "capatazes": 12, "tranqueiras": 6, "tranqueira_vida": 500,
+      "sino_de_rebate": true, "chefe": "corregedor",
+      "dobre": {"lacaios": 3, "segundos": 36, "raio": 8, "ondas": 3, "onda": 6}
+    }
+  },
+  "conquista": {
+    "tranqueira": {"quem_fere": "lacaio", "cai_s": 0.6, "lacaio_ataca_a": 8.0},
+    "sino_de_rebate": {"raio_do_sino": 14.0, "atraso_s": 6.0, "acorda_grupos": 1, "uma_vez_por_quarteirao": true, "silencia_ao_tomar_quarteirao": true},
+    "reforco_de_porta": {"entra_quando_restam": 1, "entra_no_maximo": 3, "intervalo_s": 0.6, "porta_a_pelo_menos": 9.0},
+    "quarteirao": {"tomado_quando_restam": 0, "vira_marco": true, "bau": true},
+    "chefe": {"aparece_com_quarteiroes_faltando": 0, "guarda": 3},
+    "dobre": {
+      "animacao": "summon", "ritmo": 1.25, "comeca_a": 3.0,
+      "ganho_por_s": "lacaios_no_circulo / dobre.lacaios", "ganho_maximo": 1.5,
+      "sem_lacaio_perde_por_s": 0.5,
+      "ondas_em": {"1": [0.1], "2": [0.1, 0.5], "3": [0.1, 0.4, 0.7]}
+    },
+    "sobreviventes_fogem_s": 3.0,
+    "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 40},
+    "escolha": {
+      "tributo": {
+        "lacaio_a_cada_s": 60, "lacaios_guardados": 3, "item_a_cada_s": 240, "itens_guardados": 2,
+        "pode_ser_retomado": true
+      },
+      "arrancar_nomes": {"calor_maximo": 12, "pontos": 1, "arrancados": 1, "pode_ser_retomado": false}
+    }
+  },
+  "corrupcao": {
+    "por_lugar": {"_conta": "80 * quarteiroes tomados / total; o resto vem do dobre", "ate_o_dobre": 80, "depois_do_dobre": 100, "espalha_s": 4.0, "passa_da_borda_m": 18},
+    "chao_frio": {
+      "lacaio_cura_por_s": 2.0, "erguer_custo_vezes": 0.0, "colher_vezes": 0.5, "inimigo_velocidade_vezes": 1.0
+    },
+    "mundo": {
+      "_conta": "soma do peso_corrupcao dos lugares tomados / soma de todos os da fatia",
+      "calor_colhido_perde_no_maximo": 0.3,
+      "erguer_custo_perde_no_maximo": 0.5,
+      "ceu": [
+        {"de": 0.0, "nome": "outono", "luz": "#FFE2B8", "neblina": "#B9C3C4", "forca_da_luz": 1.0},
+        {"de": 0.1, "nome": "tarde sem sol", "luz": "#D9D3C4", "neblina": "#8E9A9B", "forca_da_luz": 0.85},
+        {"de": 0.4, "nome": "lusco-fusco", "luz": "#A9B4C4", "neblina": "#5E6F72", "forca_da_luz": 0.7},
+        {"de": 0.99, "nome": "noite dos nomes", "luz": "#86A8AC", "neblina": "#2F4A4A", "forca_da_luz": 0.6}
+      ]
+    },
+    "cores": {"terra": "#4A4B50", "folha": "#6E6A62", "janela_viva": "#FFB45A", "janela_tomada": "#3DFFC4", "gente": "#8F9698"},
+    "gente_parada_por_lugar": 6,
+    "gente_parada_no_quadro": 3
+  },
+  "retomada": {
+    "comeca_com_conquistas": 2,
+    "intervalo_s": [240, 330],
+    "maximo_por_vez": 1,
+    "maximo_na_fatia_2": 2,
+    "aviso_s": 75,
+    "atacantes": {"base": 6, "por_conquista": 1, "maximo": 12},
+    "guarnicao_segura_s_por_lacaio": 15,
+    "adia_se": ["dobre", "chefe", "sem_lugar_com_tributo", "sem_lugar_livre"],
+    "se_perder": {"tributo_parado": true, "invasores_ficam": 6, "zera_guardados": true, "perde_conta": false},
+    "se_defender": {"xp_vezes": 1.5, "itens": 1}
+  },
+  "viagem": {"sem_combate_s": 5.0, "animacao": "summon", "ritmo": 1.25, "sai_anim_s": 1.267, "escurece_s": 0.5, "leva_exercito": true, "de_qualquer_lugar": true},
+  "mapa": {"nevoa_abre_m": 30, "mostra_de_inicio": ["mosteiro", "casal_do_souto", "vilar_do_ermo", "pedralva"], "pausa_o_jogo": true, "seta_para_destino_marcado": true},
+  "encontros": {
+    "volta_s": 240,
+    "volta_longe_m": 40,
+    "acorda_a_m": 9,
+    "so_volta_com_lugar_livre": true,
+    "tipos": {
+      "ronda": {"grupo": [3, 4], "peso": 50, "anda_na_estrada": true, "bau": false},
+      "carroca": {"grupo": [4, 5], "peso": 30, "anda_na_estrada": false, "bau": true, "capataz": true},
+      "ceifa": {"grupo": [3, 5], "peso": 20, "anda_na_estrada": false, "bau": false, "so_tipos": ["restolha", "corredeira"]}
+    }
+  },
+  "regioes": [
+    {
+      "id": "vale_do_ermo", "nome": "Vale do Ermo", "fatia": 2, "tamanho": [380, 240],
+      "inicio": {"x": 180, "avanco": 25},
+      "marcos": [{"id": "mosteiro", "nome": "São Romão do Ermo", "x": 180, "avanco": 25, "ossario": true}],
+      "lugares": [
+        {"id": "casal_do_souto", "nome": "Casal do Souto", "tipo": "casal", "ordem": 1, "centro": {"x": 80, "avanco": 55}},
+        {"id": "vilar_do_ermo", "nome": "Vilar do Ermo", "tipo": "vila_de_ponte", "ordem": 2, "centro": {"x": 270, "avanco": 140}},
+        {"id": "pedralva", "nome": "Pedralva da Feira", "tipo": "vila_de_mercado", "ordem": 3, "centro": {"x": 95, "avanco": 180}}
+      ],
+      "rio": {"largura": 10, "pontos": [[0, 104], [95, 104], [180, 98], [270, 100], [380, 100]]},
+      "travessias": [
+        {"id": "ponte_do_vilar", "tipo": "ponte", "x": 270, "avanco": [95, 105], "largura": 5},
+        {"id": "vau", "tipo": "vau", "x": 95, "avanco": [99, 109], "largura": 14},
+        {"id": "passadico", "tipo": "vau", "x": 180, "avanco": [93, 103], "largura": 4}
+      ],
+      "ponte_antiga": {"_leia": "o trecho de 42 m de regras.json, bairro ponte, entra deslocado", "soma_x": 270, "soma_avanco": 81},
+      "estradas": [
+        {"id": "do_souto", "largura": 5, "pontos": [[180, 25], [130, 40], [108, 55]]},
+        {"id": "do_vilar", "largura": 5, "pontos": [[180, 25], [235, 55], [270, 81], [270, 95]]},
+        {"id": "do_vau", "largura": 5, "pontos": [[80, 83], [95, 99], [95, 135]]},
+        {"id": "da_feira", "largura": 5, "pontos": [[145, 180], [180, 165], [210, 145]]},
+        {"id": "do_passadico", "largura": 3, "pontos": [[180, 25], [180, 103], [180, 165]]}
+      ],
+      "encontros": [
+        {"x": 130, "avanco": 42, "tipo": "ronda"},
+        {"x": 228, "avanco": 55, "tipo": "ronda"},
+        {"x": 180, "avanco": 78, "tipo": "ceifa"},
+        {"x": 40, "avanco": 85, "tipo": "carroca"},
+        {"x": 180, "avanco": 150, "tipo": "carroca"},
+        {"x": 330, "avanco": 60, "tipo": "carroca"}
+      ],
+      "arvores": 260,
+      "muros_de_campo": 40
+    },
+    {"id": "serra_dos_castanheiros", "nome": "Serra dos Castanheiros", "fatia": 3, "tamanho": [460, 320], "lugares_por_tipo": {"aldeia": 1, "vila_de_ponte": 1, "vila_de_mercado": 1}, "abre_com_conquistas": 2},
+    {"id": "ribeira_das_barcas", "nome": "Ribeira das Barcas", "fatia": 3, "tamanho": [520, 360], "lugares_por_tipo": {"aldeia": 1, "vila_murada": 2}, "abre_com_conquistas": 5},
+    {"id": "terra_do_bispo", "nome": "Terra do Bispo", "fatia": 4, "tamanho": [560, 420], "lugares_por_tipo": {"cidade": 1, "casal": 2}, "abre_com_conquistas": 8}
+  ],
+  "ordem_prevista": ["casal", "vila_de_ponte", "vila_de_mercado", "aldeia", "vila_de_ponte", "vila_de_mercado", "aldeia", "vila_murada", "vila_murada", "cidade"]
+}
