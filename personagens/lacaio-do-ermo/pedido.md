@@ -52,3 +52,4 @@
 - 2026-12-22 — Materiais: 1 malha, 1 material e 1 atlas por versão, tudo gerado por código. Diretor aprovou; inspetor sem problemas nas duas versões.
 - 2026-12-23 — Usuário: a arma do lacaio não reage à luz como os cajados e armaduras. Medido: metal 0,74 contra 0,90 a 0,98. Voltou a Materiais.
 - 2026-12-23 — Materiais: ferro refeito com metal 1,0 e relevo martelado; o brilho agora anda pela lâmina como no cajado do dono. Diretor aprovou; entra nos arquivos finais depois das animações.
+- 2026-12-23 — Usuário: a lâmina ainda parecia opaca. Causa: a luz do painel era uniforme demais. Painel com luz de estúdio com reflexos; prévia do lacaio com a lâmina nova e a pose parada.

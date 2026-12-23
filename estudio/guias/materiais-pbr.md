@@ -381,3 +381,11 @@ Pelos trechos da busca (a rede deste ambiente bloqueou abrir a página):
 - Tecidos arqueológicos: Wolverton (ADS) https://archaeologydataservice.ac.uk/catalogue/adsdata/arch-7172-1/dissemination/mkmono_11_0_103.pdf ; Durham https://etheses.durham.ac.uk/id/eprint/5599/1/5599_3015.PDF
 - 80 Level (sujeira de baixo para cima por *position map*; curvatura e AO; pele): https://80.lv/articles/wasteland-car-subtle-butcher/ , https://80.lv/articles/how-to-texture-an-authentic-old-stove-with-substance-3d-painter/ , https://80.lv/articles/how-to-create-skin-with-micro-details-for-a-realistic-3d-samurai
 - GameDev.net, *Troubleshooting Physically-Based Content*: https://www.gamedev.net/articles/visual-arts/troubleshooting-physically-based-content-r4459/
+
+## Metal precisa de algo claro E escuro para refletir
+Metal 1,0 com boa textura ainda parece chapa cinza fosca num ambiente uniforme. Antes de culpar a
+textura, teste a mesma peça em duas luzes: um ambiente liso e um estúdio com painéis claros
+separados por vãos escuros (`estudioDeLuz` em `estudio/painel/index.html`), inclusive com rebote
+baixo, que é o que a face virada para o chão reflete. No jogo isso equivale a um céu/ambiente com
+contraste ou uma sonda de reflexo (Godot: `ReflectionProbe`; Unity: `Reflection Probe`). Sem isso,
+nenhum metal brilha no jogo.

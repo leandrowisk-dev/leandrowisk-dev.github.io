@@ -200,14 +200,34 @@ document.getElementById('atualizar').addEventListener('click', e => { e.currentT
 }
 </script>
 <script type="module">
-let THREE, GLTFLoader, OrbitControls, RoomEnvironment;
+let THREE, GLTFLoader, OrbitControls;
 try {
   THREE = await import('three');
   ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
   ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
-  ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
 } catch (e) { THREE = null; }
 
+// O que o metal reflete: painéis de luz em volta, com vãos escuros entre eles.
+// Num ambiente uniforme o metal liso vira chapa cinza, por melhor que seja a textura.
+function estudioDeLuz(){
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x15171d);
+  const painel = (w, h, pos, cor, forca) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(forca), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
+  };
+  const N = 7;
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2 + 0.25, fino = i % 2;
+    painel(fino ? 1.1 : 2.2, fino ? 8 : 5, [Math.sin(a) * 6, fino ? 1.5 : 3, Math.cos(a) * 6], fino ? 0xdfe8ff : 0xfff0dc, fino ? 6 : 4.5);
+  }
+  painel(5, 5, [0, 8, 0], 0xffffff, 3.2);
+  painel(16, 16, [0, -6, 0], 0x6a6660, 0.8);
+  // rebote baixo: é o que a lâmina reflete quando a face olha para o chão
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.6; painel(1.8, 1.6, [Math.sin(a) * 4, -3.6, Math.cos(a) * 4], i % 2 ? 0xdfe8ff : 0xfff0dc, 3); }
+  return s;
+}
 async function mount(st){
   if (!THREE) { st.show?.('preview'); return; }
   const canvas = document.createElement('canvas');
@@ -221,9 +241,9 @@ async function mount(st){
   // luz de estúdio: fundo escuro, reflexo de ambiente, principal quente e contraluz fria
   scene.background = new THREE.Color(0x2a2d38);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 0.9));
+  scene.environment = pmrem.fromScene(estudioDeLuz(), 0.008).texture;
+  scene.environmentIntensity = 0.8;
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 0.85));
   const key = new THREE.DirectionalLight(0xfff1dd, 2.2); key.position.set(-2, 4, 3); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfe6ff, 1.6); rim.position.set(2.5, 2.5, -3); scene.add(rim);
 
