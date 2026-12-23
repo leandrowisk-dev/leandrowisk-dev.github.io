@@ -30,7 +30,7 @@ Altura {a}, uma malha e um material.
 | Cheia | {t0} | 2048 | poucos na tela ou câmera perto |
 | Leve | {t1} | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
 **Ataque:** {g}
 
