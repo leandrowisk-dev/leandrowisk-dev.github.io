@@ -74,6 +74,7 @@ Dedos no cabo, da falange do meio para a ponta: direita de -1,1 a 3,2; esquerda 
 - Quadro 26: com a direita em (-120, -330, 960) o pé do cabo encosta na túnica, à frente da barriga. Leve as duas palmas ~50 para a frente.
 
 ## Limites conhecidos
+- `acerto.py` (chamado no fim de `modelo.gerar`) move cinco vértices na cheia e quatro na leve: o branco do olho passa por baixo do canto da pálpebra e fecha o risco escuro. UV, pesos, triângulos e contagem não mudam.
 - Leve: sem mechas, sem tira no sapato; aba e trança pintadas.
 - O `forro` cobre parada, passo e golpe. Câmera por baixo ainda acha versos.
 

@@ -16,3 +16,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou (cores mais claras na barra e no tabaco, velocidade própria da Guiomar, manto em X como licença).
 - 2026-12-23 — Props entregou batedor e cordel; Diretor aprovou.
+- 2026-12-23 — Modelador entregou; Diretor aprovou corpo e roupa. Aceito por ora: na leve, a manga esquerda passa à frente da beira do manto; Materiais usa duas faces na beira.
