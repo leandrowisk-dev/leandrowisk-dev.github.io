@@ -1,0 +1,22 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-23T20:14:00+00:00",
+      "estado": "concluido",
+      "nota": "Pedido escrito",
+      "fim": "2026-12-23T20:14:01+00:00"
+    },
+    "designer": {
+      "inicio": "2026-12-23T20:14:01+00:00",
+      "estado": "concluido",
+      "nota": "Regras, números e primeira fase",
+      "fim": "2026-12-23T20:18:51+00:00"
+    },
+    "programador": {
+      "inicio": "2026-12-23T20:18:51+00:00",
+      "estado": "em_andamento",
+      "nota": "Fatia jogável: entrada da ponte"
+    }
+  },
+  "atualizado": "2026-12-23T20:18:51+00:00"
+}

@@ -1,0 +1,10 @@
+[
+  {"t": 0.3, "chamar": "trocar_personagem", "com": [-1]},
+  {"t": 1.0, "foto": "kit-base"},
+  {"t": 1.1, "chamar": "trocar_kit", "com": [3]},
+  {"t": 1.6, "foto": "kit-3"},
+  {"t": 1.7, "chamar": "trocar_kit", "com": [6]},
+  {"t": 1.8, "apertar": "baixo", "por": 0.8},
+  {"t": 2.4, "foto": "kit-6-correndo"},
+  {"t": 2.9, "fim": true}
+]

@@ -1,0 +1,232 @@
+{
+  "_leia": "Campos com _anim_s sao posicao dentro da animacao: tempo real = valor / ritmo. Os outros _s sao segundos reais. Distancias em metros, velocidades em m/s. cone = cosseno do angulo a partir da frente (como em Lutador.alvo_a_frente). Mundo: posicao = (x, 0, -avanco). Tempo de impacto de attack e cast vem de elenco.json.",
+  "controle": {
+    "botao_guardado_s": 0.15,
+    "limiar_correr": 0.45
+  },
+  "camera": {
+    "distancia": 13.0,
+    "inclinacao": 42.0,
+    "volta": 45.0,
+    "tremor_golpe": 0.06,
+    "tremor_golpe_no_jogador": 0.12,
+    "congelar_golpe_s": 0.06
+  },
+  "limites": {
+    "inimigos_vivos": 5,
+    "lacaios_vivos": 3,
+    "corpos_no_chao": 4,
+    "desenhos_cenario": 45,
+    "triangulos_cenario": 50000,
+    "triangulos_sombra_por_personagem": 200
+  },
+  "venancio": {
+    "slug": "venancio-cardo",
+    "calor_maximo": 100,
+    "calor_baixo": 30,
+    "velocidade_andar": 1.0,
+    "velocidade_correr": 3.4,
+    "invulneravel_apos_dano_s": 0.5,
+    "imunidade_tropeco_s": 1.5,
+    "ataque": {
+      "animacao": "attack",
+      "ritmo": 1.0,
+      "dano": 15,
+      "alcance": 1.7,
+      "cone": 0.2,
+      "alcance_mira": 2.5,
+      "cone_mira": -0.2,
+      "livre_anim_s": 0.6
+    }
+  },
+  "erguer": {
+    "animacao": "summon",
+    "animacao_lacaio": "spawn",
+    "ritmo": 1.25,
+    "campainha_anim_s": 0.4,
+    "efeito_anim_s": 1.267,
+    "livre_anim_s": 2.233,
+    "custo_calor": 15,
+    "calor_restante_minimo": 1,
+    "alcance_corpo": 2.5,
+    "afundar_lacaio_interrompido_s": 0.2,
+    "espanto_raio": 5.0,
+    "espanto_s": 1.0,
+    "espanto_intervalo_s": 8.0
+  },
+  "colher": {
+    "animacao": "cast",
+    "ritmo": 1.0,
+    "livre_anim_s": 0.967,
+    "alcance_corpo": 2.5,
+    "corpo_afunda_s": 0.6
+  },
+  "corpo": {
+    "dura_s": 14.0,
+    "aviso_final_s": 4.0,
+    "afunda_s": 0.6,
+    "minimo_apos_interrupcao_s": 2.0
+  },
+  "lacaio": {
+    "slug": "lacaio-do-ermo",
+    "vida": 45,
+    "velocidade": 3.0,
+    "dano": 10,
+    "alcance": 1.6,
+    "cone": 0.5,
+    "ritmo_ataque": 1.0,
+    "pausa_entre_golpes_s": [0.4, 0.8],
+    "imunidade_tropeco_s": 1.5,
+    "raio_de_busca": 6.0,
+    "coleira": 9.0,
+    "trocar_alvo_s": 0.5,
+    "seguir_distancia": 1.8,
+    "perdido_distancia": 12.0,
+    "perdido_s": 2.0,
+    "risco_acende_anim_s": [0.4, 0.567],
+    "risco_apaga_anim_s": [1.433, 2.367],
+    "some_apos_queda_s": 1.0
+  },
+  "inimigos": {
+    "cepo": {
+      "slug": "estevao-gil",
+      "nome": "o Cepo",
+      "vida": 60,
+      "velocidade": 2.15,
+      "dano": 25,
+      "dano_em_lacaio": 25,
+      "alcance": 1.6,
+      "cone": 0.7,
+      "distancia_para_golpear": 1.3,
+      "ritmo_ataque": 0.85,
+      "trava_mira_anim_s": 0.3,
+      "tropeca_no_ataque": false,
+      "imunidade_tropeco_s": 2.0,
+      "descoberto_anim_s": [0.6, 1.233],
+      "dano_descoberto_vezes": 2,
+      "pausa_entre_golpes_s": [1.2, 2.0],
+      "hesitar_s": [0.4, 0.9],
+      "alvo_preferido": "venancio",
+      "desvia_para_lacaio_a": 1.5,
+      "calor_do_corpo": 35
+    },
+    "restolha": {
+      "slug": "constanca-gil",
+      "nome": "a Restolha",
+      "vida": 30,
+      "velocidade": 2.95,
+      "dano": 10,
+      "dano_em_lacaio": 20,
+      "alcance": 1.4,
+      "cone": 0.6,
+      "distancia_para_golpear": 1.1,
+      "ritmo_ataque": 1.0,
+      "trava_mira_anim_s": 0.2,
+      "tropeca_no_ataque": true,
+      "imunidade_tropeco_s": 0.0,
+      "descoberto_anim_s": [],
+      "dano_descoberto_vezes": 1,
+      "pausa_entre_golpes_s": [1.0, 1.6],
+      "hesitar_s": [0.2, 0.5],
+      "alvo_preferido": "lacaio",
+      "procura_lacaio_a": 7.0,
+      "calor_do_corpo": 20
+    }
+  },
+  "medo": {
+    "atacantes_no_venancio": 2,
+    "atacantes_por_lacaio": 1,
+    "cerco_distancia": [3.0, 4.0],
+    "hesitar_distancia": 2.2,
+    "separacao_minima": 0.9,
+    "olhar_vizinho_cada_s": [3.0, 5.0],
+    "olhar_vizinho_s": 0.5,
+    "recuar_raio": 5.0,
+    "recuar_distancia": 2.5,
+    "recuar_intervalo_s": 6.0,
+    "sozinho_hesita_vezes": 2.0
+  },
+  "bairros": {
+    "ponte": {
+      "nome": "Entrada da ponte",
+      "inicio": {"x": 0.0, "avanco": 3.0},
+      "zonas": [
+        {"id": "estrada", "avanco": [0.0, 14.0], "largura": 12.0},
+        {"id": "ponte", "avanco": [14.0, 24.0], "largura": 5.0},
+        {"id": "largo", "avanco": [24.0, 42.0], "largura": 16.0}
+      ],
+      "passagens": [
+        {"entre": ["estrada", "ponte"], "x": 0.0, "avanco": 14.0},
+        {"entre": ["ponte", "largo"], "x": 0.0, "avanco": 24.0}
+      ],
+      "tranqueiras": [
+        {"id": "lenha_1", "avanco": 14.0, "abre_ao_vencer": "cepo_da_estrada"},
+        {"id": "lenha_2", "avanco": 24.0, "abre_ao_vencer": "ponte"}
+      ],
+      "tranqueira_abre_s": 0.6,
+      "grupos": [
+        {
+          "id": "vigia",
+          "criar": "no_inicio",
+          "gatilho": {"tipo": "avanco", "valor": 4.5},
+          "membros": [{"tipo": "restolha", "x": 0.0, "avanco": 10.0, "atraso_s": 0.0}],
+          "alerta": 0
+        },
+        {
+          "id": "cepo_da_estrada",
+          "criar": "no_gatilho",
+          "gatilho": {"tipo": "restam", "grupo": "vigia", "vivos": 0, "espera_s": 7.0},
+          "membros": [{"tipo": "cepo", "x": 5.5, "avanco": 12.0, "atraso_s": 0.0}],
+          "alerta": 0
+        },
+        {
+          "id": "ponte",
+          "criar": "ao_vencer:cepo_da_estrada",
+          "gatilho": {"tipo": "avanco", "valor": 14.5},
+          "membros": [
+            {"tipo": "cepo", "x": -1.2, "avanco": 20.0, "atraso_s": 0.0},
+            {"tipo": "cepo", "x": 1.2, "avanco": 21.0, "atraso_s": 0.0},
+            {"tipo": "restolha", "x": 0.0, "avanco": 22.5, "atraso_s": 0.0}
+          ],
+          "alerta": 0
+        },
+        {
+          "id": "largo",
+          "criar": "ao_vencer:ponte",
+          "gatilho": {"tipo": "avanco", "valor": 25.5},
+          "membros": [
+            {"tipo": "restolha", "x": -4.0, "avanco": 32.0, "atraso_s": 0.0},
+            {"tipo": "cepo", "x": 0.0, "avanco": 33.0, "atraso_s": 0.0},
+            {"tipo": "restolha", "x": 4.0, "avanco": 32.0, "atraso_s": 0.0},
+            {"tipo": "restolha", "x": 1.5, "avanco": 35.0, "atraso_s": 0.0}
+          ],
+          "alerta": 2
+        },
+        {
+          "id": "portas",
+          "criar": "no_gatilho",
+          "gatilho": {"tipo": "restam", "grupo": "largo", "vivos": 1, "espera_s": 3.0},
+          "membros": [
+            {"tipo": "restolha", "x": -7.0, "avanco": 34.0, "atraso_s": 0.0},
+            {"tipo": "cepo", "x": 7.0, "avanco": 36.0, "atraso_s": 0.6},
+            {"tipo": "restolha", "x": -7.0, "avanco": 34.0, "atraso_s": 1.2},
+            {"tipo": "cepo", "x": 7.0, "avanco": 36.0, "atraso_s": 1.8},
+            {"tipo": "restolha", "x": 7.0, "avanco": 36.0, "atraso_s": 2.4}
+          ],
+          "alerta": 1
+        }
+      ],
+      "premio_kit": 1
+    }
+  },
+  "kits": {
+    "0": {"nome": "visual base", "calor_maximo_extra": 0},
+    "1": {"nome": "Kit de Couro", "calor_maximo_extra": 20}
+  },
+  "fim": {
+    "vitoria_espera_s": 1.0,
+    "vitoria_painel_s": 3.0,
+    "derrota_painel_s": 0.8,
+    "recomeco_maximo_s": 2.0
+  }
+}

@@ -106,7 +106,9 @@ func _physics_process(delta: float) -> void:
 		ator.locomover(v.length())
 
 
-func _ao_impacto(_acao: String) -> void:
+func _ao_impacto(acao: String) -> void:
+	if acao != "attack":
+		return
 	var alvo := alvo_a_frente(alcance)
 	if alvo:
 		alvo.apanhar(dano, self)

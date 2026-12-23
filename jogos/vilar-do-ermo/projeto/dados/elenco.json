@@ -1,0 +1,79 @@
+{
+  "venancio-cardo": {
+    "nome": "Venâncio Cardo",
+    "cena": "res://elenco/venancio-cardo/corpo.glb",
+    "impactos": {
+      "attack": 0.33,
+      "cast": 0.7
+    },
+    "andar_ms": 0.6,
+    "correr_ms": 2.4,
+    "opcoes": {
+      "lado": 512,
+      "niveis_kit": [
+        0,
+        1
+      ]
+    },
+    "kits": {
+      "cabeca": {
+        "1": "res://elenco/venancio-cardo/cabeca_t1.glb"
+      },
+      "peito": {
+        "0": "res://elenco/venancio-cardo/peito_t0.glb",
+        "1": "res://elenco/venancio-cardo/peito_t1.glb"
+      },
+      "bracos": {
+        "0": "res://elenco/venancio-cardo/bracos_t0.glb",
+        "1": "res://elenco/venancio-cardo/bracos_t1.glb"
+      },
+      "pernas": {
+        "1": "res://elenco/venancio-cardo/pernas_t1.glb"
+      },
+      "pes": {
+        "0": "res://elenco/venancio-cardo/pes_t0.glb",
+        "1": "res://elenco/venancio-cardo/pes_t1.glb"
+      },
+      "arma": {
+        "0": "res://elenco/venancio-cardo/arma_t0.glb",
+        "1": "res://elenco/venancio-cardo/arma_t1.glb"
+      }
+    }
+  },
+  "lacaio-do-ermo": {
+    "nome": "Lacaio do Ermo",
+    "cena": "res://elenco/lacaio-do-ermo/lacaio-do-ermo_leve.glb",
+    "impactos": {
+      "attack": 0.63
+    },
+    "andar_ms": 0.78,
+    "correr_ms": 2.4,
+    "opcoes": {
+      "lado": 512
+    }
+  },
+  "estevao-gil": {
+    "nome": "Estêvão Gil, o Cepo",
+    "cena": "res://elenco/estevao-gil/estevao-gil_leve.glb",
+    "impactos": {
+      "attack": 0.57
+    },
+    "andar_ms": 0.92,
+    "correr_ms": 2.15,
+    "opcoes": {
+      "lado": 512
+    }
+  },
+  "constanca-gil": {
+    "nome": "Constança Gil, a Restolha",
+    "cena": "res://elenco/constanca-gil/constanca-gil_leve.glb",
+    "impactos": {
+      "attack": 0.43
+    },
+    "andar_ms": 0.9,
+    "correr_ms": 2.45,
+    "opcoes": {
+      "lado": 512
+    }
+  }
+}

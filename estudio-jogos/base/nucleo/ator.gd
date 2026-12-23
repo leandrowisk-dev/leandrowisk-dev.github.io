@@ -68,6 +68,7 @@ func agir(nome: String, ritmo := 1.0) -> bool:
 		return false
 	acao = nome
 	_tempo_impacto = ficha.get("impactos", {}).get(nome, -1.0)
+	tocador.speed_scale = 1.0  # a corrida mexe nisto; o golpe tem o próprio tempo
 	tocador.stop(true)
 	tocador.play(nome, MISTURA, ritmo)
 	return true

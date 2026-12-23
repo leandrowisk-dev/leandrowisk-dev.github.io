@@ -63,3 +63,26 @@ func teste_morto_nao_age() -> void:
 	igual(l.atacar(), false, "ataque de morto")
 	igual(l.ator.acao, "death", "ação")
 	l.queue_free()
+
+
+func teste_golpe_dado_correndo_nao_acelera() -> void:
+	var ator := Ator.new()
+	add_child(ator)
+	ator.carregar(Dados.tabela("elenco").keys()[0])
+	ator.locomover(4.5)
+	confere(ator.tocador.speed_scale > 1.2, "a corrida devia acelerar as pernas")
+	ator.agir("attack")
+	igual(ator.tocador.speed_scale, 1.0, "ritmo do golpe")
+	ator.queue_free()
+
+
+func teste_so_o_golpe_fere() -> void:
+	var slug: String = Dados.tabela("elenco").keys()[0]
+	var heroi := Lutador.criar(slug, Vector3.ZERO)
+	var alvo := Lutador.criar(slug, Vector3(0, 0, 1.1))
+	add_child(heroi)
+	add_child(alvo)
+	heroi.ator.impacto.emit("cast")
+	igual(alvo.vida, alvo.vida_maxima, "vida depois de um impacto que não é golpe")
+	heroi.queue_free()
+	alvo.queue_free()

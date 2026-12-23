@@ -1,0 +1,42 @@
+class_name CameraJogo
+extends Camera3D
+## Câmera isométrica que segue um alvo com suavidade e treme nos golpes.
+
+@export var alvo: Node3D
+@export var distancia := 8.0
+@export var inclinacao := 42.0
+@export var volta := 45.0
+@export var suavidade := 6.0
+
+var _foco := Vector3.ZERO
+var _tremor := 0.0
+
+
+func _ready() -> void:
+	fov = 32.0
+	if alvo:
+		_foco = alvo.global_position
+	Eventos.golpe_acertou.connect(func(_q: Node3D, _a: Node3D) -> void: tremer(0.06))
+
+
+func tremer(forca: float) -> void:
+	_tremor = maxf(_tremor, forca)
+
+
+## Direção do controle (x, y na tela) virada para o chão visto por esta câmera.
+func no_chao(controle: Vector2) -> Vector3:
+	return Vector3(controle.x, 0, controle.y).rotated(Vector3.UP, deg_to_rad(volta))
+
+
+func _process(delta: float) -> void:
+	if alvo:
+		_foco = _foco.lerp(alvo.global_position, 1.0 - exp(-suavidade * delta))
+	_tremor = move_toward(_tremor, 0.0, delta * 0.4)
+	var centro := _foco + Vector3.UP * 0.9
+	var giro := Basis.from_euler(Vector3(deg_to_rad(-inclinacao), deg_to_rad(volta), 0))
+	# tela em pé enxerga menos para os lados: afasta para compensar
+	var tela := get_viewport().get_visible_rect().size
+	var recuo := distancia * clampf(1.15 * tela.y / maxf(tela.x, 1.0), 1.0, 1.6)
+	global_transform = Transform3D(giro, centro + giro.z * recuo)
+	h_offset = randf_range(-_tremor, _tremor)
+	v_offset = randf_range(-_tremor, _tremor)

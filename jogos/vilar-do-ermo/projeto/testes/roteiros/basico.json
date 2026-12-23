@@ -1,0 +1,12 @@
+[
+  {"t": 1.0, "foto": "1-inicio"},
+  {"t": 1.1, "apertar": "direita", "por": 0.9},
+  {"t": 1.7, "foto": "2-correndo"},
+  {"t": 2.3, "chamar": "aproximar"},
+  {"t": 2.5, "apertar": "atacar"},
+  {"t": 3.15, "foto": "3-golpe"},
+  {"t": 4.8, "apertar": "atacar"},
+  {"t": 7.1, "apertar": "atacar"},
+  {"t": 9.4, "foto": "4-queda"},
+  {"t": 9.6, "fim": true}
+]
