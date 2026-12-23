@@ -17,8 +17,9 @@
     },
     "props": {
       "inicio": "2026-12-23T02:47:17+00:00",
-      "estado": "em_andamento",
-      "nota": "Ferramenta e objetos"
+      "estado": "concluido",
+      "nota": "Ferramentas prontas, metal refletindo",
+      "fim": "2026-12-23T03:35:13+00:00"
     },
     "modelador": {
       "inicio": "2026-12-23T02:47:17+00:00",
@@ -26,5 +27,5 @@
       "nota": "Corpo e roupa"
     }
   },
-  "atualizado": "2026-12-23T02:47:17+00:00"
+  "atualizado": "2026-12-23T03:35:13+00:00"
 }

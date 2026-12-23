@@ -15,3 +15,5 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 
 ## Log
 - 2026-12-23 — Roteirista e Designer entregaram; Diretor aprovou. Props e Modelador começam juntos.
+- 2026-12-23 — Props: ferramentas e objetos prontos nas duas versões. Diretor aprovou.
+- 2026-12-23 — Diretor viu o primeiro corpo: colete e machado aprovados; pediu saia da túnica mais pesada, corpo mais largo, rugas na calça e costas do velo com volume.
