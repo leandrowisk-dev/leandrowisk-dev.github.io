@@ -26,9 +26,8 @@
     },
     "modelador": {
       "inicio": "2026-12-22T21:35:10+00:00",
-      "estado": "concluido",
-      "nota": "Forma aprovada, versões cheia e leve",
-      "fim": "2026-12-22T22:49:11+00:00"
+      "estado": "correcao",
+      "nota": "Patela do joelho, uso no motor e imagens antigas"
     },
     "materiais": {
       "inicio": "2026-12-23T00:21:21+00:00",
@@ -44,10 +43,11 @@
     },
     "revisor": {
       "inicio": "2026-12-23T02:11:36+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo as duas versões, texturas e animações"
+      "estado": "concluido",
+      "nota": "Rodada 1: três correções pequenas",
+      "fim": "2026-12-23T02:35:25+00:00"
     }
   },
-  "atualizado": "2026-12-23T02:11:36+00:00",
-  "rodada": 4
+  "atualizado": "2026-12-23T02:35:25+00:00",
+  "rodada": 5
 }

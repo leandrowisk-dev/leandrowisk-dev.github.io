@@ -1,0 +1,30 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-23T02:47:17+00:00",
+      "fim": "2026-12-23T02:47:17+00:00",
+      "estado": "concluido"
+    },
+    "roteirista": {
+      "inicio": "2026-12-23T02:47:17+00:00",
+      "fim": "2026-12-23T02:47:17+00:00",
+      "estado": "concluido"
+    },
+    "designer": {
+      "inicio": "2026-12-23T02:47:17+00:00",
+      "fim": "2026-12-23T02:47:17+00:00",
+      "estado": "concluido"
+    },
+    "props": {
+      "inicio": "2026-12-23T02:47:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Ferramenta e objetos"
+    },
+    "modelador": {
+      "inicio": "2026-12-23T02:47:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Corpo e roupa"
+    }
+  },
+  "atualizado": "2026-12-23T02:47:17+00:00"
+}

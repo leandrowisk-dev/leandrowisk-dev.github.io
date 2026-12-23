@@ -55,3 +55,4 @@
 - 2026-12-23 — Usuário: a lâmina ainda parecia opaca. Causa: a luz do painel era uniforme demais. Painel com luz de estúdio com reflexos; prévia do lacaio com a lâmina nova e a pose parada.
 - 2026-12-23 — Usuário definiu: o necromante é o vilão. O lacaio serve ao vilão e ataca a vila; "aliado" aqui quer dizer aliado do necromante. A forma não muda.
 - 2026-12-23 — Animador: sete ações nas duas versões. Diretor viu quadro a quadro e aprovou. Lâmina nova trocada nos cinco arquivos; inspetor sem problemas.
+- 2026-12-23 — Revisor, rodada 1: CORRIGIR (patela solta na cheia, seção "Uso", quatro imagens antigas).

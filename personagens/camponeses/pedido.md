@@ -38,3 +38,4 @@ roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
 
 ## Log
 - 2026-12-23 — Roteirista: Vilar do Ermo e os dez camponeses; Venâncio reescrito como vilão. Diretor aprovou. Espera o lacaio terminar.
+- 2026-12-23 — Diretor: primeira dupla é **Estêvão, "o Cepo"** (`estevao-gil`) e **Constança, "a Restolha"** (`constanca-gil`), irmãos. Juntos testam quase tudo que os outros oito vão usar: corpo largo e corpo médio, lã de ovelha, linho, saia presa, palha, couro, madeira e lâmina de metal. Cada camponês tem sua pasta em `personagens/<slug>/`; o que é comum (corpo, roupa, exportação) fica em `personagens/camponeses/comum/`.

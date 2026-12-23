@@ -1,0 +1,16 @@
+# Estêvão Gil, "o Cepo" — Pedido
+
+Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedido.md).
+
+- **Quem:** lenhador, machado de lenha. Irmandade com Constança (`constanca-gil`). Primeira dupla: define o estilo dos outros oito.
+- **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+
+## Decisões do Diretor
+- As duas versões são obrigatórias. A leve é a que o jogo no celular deve usar com vários na tela.
+- Esforço em silhueta, caimento, contraste de material e ferramenta; rosto só não pode parecer manequim.
+- Conferir de costas, de lado e por cima (~52°), além da frente. Metal conferido em luz com reflexo.
+- Encaixes por região ficam separáveis no arquivo de trabalho; kits de troca só se o usuário pedir.
+
+## Log
+- 2026-12-23 — Roteirista e Designer entregaram; Diretor aprovou. Props e Modelador começam juntos.
