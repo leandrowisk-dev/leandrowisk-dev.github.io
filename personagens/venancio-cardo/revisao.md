@@ -123,3 +123,39 @@ Fora do castiçal, o maior afundamento é de 1 cm² e o contorno não muda em ne
 - **[Modelador] `LEIA.md`, "Leve":** com o corpo novo, o teto do corpo e a pior mistura mudaram (16 210 → 16 250; 29 850 → 29 916). Sobram 84 triângulos.
 - De muito perto, a trama do pano some, como o `modelo.md` avisa. Em troca, a leve não mostra os riscos claros na manga nem a dobra escura na barra (`attack_2` 22)
   que a cheia mostra.
+
+## Versão leve, kits 4 a 6 — 2026-12-24
+
+**Veredito:** APROVADO
+
+Os níveis 4 a 6 e o castiçal de sete velas são fiéis à cheia e servem ao jogo. A correção da seção anterior (`arma_t2` com cinco velas) está resolvida. O `corpo.glb`
+também mudou neste commit (`893dea1`); conferi-o de novo e continua bom. Há dois defeitos pequenos nas cabeças das armas 4 e 5, só visíveis de perto.
+
+### Limites
+| Item | Status | Observação |
+|---|---|---|
+| Triângulos | ✅ | Kits 4, 5 e 6: 29 854, 29 797 e 29 812. Kit 2 com o castiçal novo: 29 845. Pior mistura dos sete níveis: 29 916 |
+| Draws e materiais | ✅ | 1 malha e 1 material por arquivo; 7 draws com tudo vestido |
+| Esqueleto e nomes | ✅ | 91 ossos, mesma ordem, hierarquia e T-pose; pesos somam 1; nomes iguais; nenhum caminho de máquina |
+| Ações do `corpo.glb` | ✅ | As 10, com valores iguais aos da cheia |
+
+### Fidelidade
+| Item | Status | Observação |
+|---|---|---|
+| Pavios do `arma_t2` | ✅ | Sete velas. A ponta de cada pavio fica a menos de 2 mm do ponto da tabela do `LEIA.md`, 0,2 mm na altura, na leve e na cheia |
+| Brilho dos níveis 5 e 6 | ✅ | Cristais, letreiros e garras acendem nos mesmos lugares, a 52° e de perto; o letreiro lê-se igual. A soma da luz fica até 7% abaixo no nível 5 e até 9% no 6 |
+| Kits 4, 5 e 6 a 52°, de costas e de perto | ✅ | Mesma silhueta, cor e metal. Exceções de perto: observações 1 e 2 |
+| Misturas 6-0-5-1-4-2, 4-6-5-0-3-6 e 2-4-6-6-1-5 | ✅ | Ordem: cabeça, peito, braços, pernas, pés, arma. Nenhuma fresta nova, nada solto |
+| Ações do corpo e as quatro novas pedidas | ✅ | Nenhum buraco nem peça a furar o pano que a cheia não tenha |
+| Avesso | ✅ | Nenhuma mancha clara, também na `death` |
+
+**Como olhei.** Cheia e leve lado a lado, mesma luz e câmera: 12 pares de corpo inteiro (kits e misturas), 22 de perto e 2 de confirmação em ação. Além disso, medi a diferença de
+profundidade, contorno e cor, de seis lados, a cada 6 a 8 quadros. As 14 ações foram cobertas, mas nem todas em todos os kits: as quatro novas foram medidas no kit 5 e em
+duas misturas. O maior afundamento é de 0,6 cm² e o contorno não muda em nenhuma mancha de 2 cm. O brilho foi medido em quatro poses, de sete lados. Não testei dentro da engine.
+
+### Observações menores (não bloqueiam)
+1. **[Modelador] `arma_t5`:** o arco de prata da frente, sob o letreiro, afundou na caveira. Dele sobram duas lascas soltas acima da testa; na cheia vai inteiro de uma coluna à outra.
+2. **[Modelador] `arma_t4`:** o aro dourado da caveira tem um dente de uns 8 mm na beira de baixo, na frente, e ficou amassado em volta.
+   A 52°, com o corpo inteiro na tela, nenhum dos dois se vê. Vale corrigir se o jogo mostrar a arma de perto (inventário, seleção). Sobram 84 triângulos na pior mistura:
+   os que faltam aqui têm de sair de outra parte da mesma arma.
+3. **[Modelador] `LEIA.md`, "Luz dos níveis 5 e 6":** diz "até 5% de diferença"; a 52° medi até 7% no nível 5 e 9% no 6. Não se nota na imagem.
