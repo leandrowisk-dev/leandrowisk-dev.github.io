@@ -5,7 +5,7 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - **Quem:** Padeira de 45 anos que mantém aceso o forno da vila e barra a rua com a pá de forno.
 - **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
 - **Dupla:** segunda (Maria e Domingos). Segue o estilo de Estêvão e Constança.
-- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), oito ações (as sete pedidas e o `work-loop`, o gesto do trabalho).
 
 ## Decisões do Diretor
 - As mesmas da primeira dupla (ver `../estevao-gil/pedido.md`).
@@ -24,3 +24,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Animador entregou as oito ações; Diretor aprovou. `attack` é uma varrida de combate; `work-loop` é o gesto do forno.
 - 2026-12-24 — `attack`: fechar a mão esquerda no cabo, quadros 12 a 16.
 - 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.
+- 2026-12-24 — Ações refeitas (braços, `alert`, `death`). Diretor olhou de perto as sete principais e aprovou; segue para a rodada 2 do Revisor.

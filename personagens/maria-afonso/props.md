@@ -63,4 +63,4 @@ avental: ponha a origem **18 à frente do pano**. Alto do disco em z +35, nó em
   frente. Se quiser peso, incline até 15° para baixo pela matriz.
 - Volta do cordão padrão estimada pelo design (gola em z 1450 e 1482): passe a sua, senão ela atravessa a gola.
 - **Arestas abertas** (24 na pá, 22 no carimbo): bases de cravilha e pontas do cordão, enterradas.
-- **Não conferido:** dedos fechados no cabo. Depende da mão posada do Modelador.
+- Dedos e polegar fechados no cabo: conferido na pose parada e nas oito ações.

@@ -137,7 +137,7 @@ deitado, 30° virado para a frente e caindo 8° para a esquerda dela, face do di
 | Ponto | Posição | Conta |
 |---|---|---|
 | Palma direita (s 500) | (-265, -130, 985) | a ~430 do ombro direito: cotovelo dobrado ~90°, para fora e para trás |
-| Palma esquerda (s 950) | (121, -353, 922) | a ~570 do ombro esquerdo; **alcance estimado de 600**: cotovelo a ~35° |
+| Palma esquerda (s 900) | ver `animacao.md` (o design pedia s 950, (121, -353, 922)) | a ~570 do ombro esquerdo; **alcance estimado de 600**: cotovelo a ~35° |
 | Pé do cabo (s 0) | (-694, 118, 1055) | passa 130 ou mais à frente do cotovelo direito |
 | Centro do disco (s 1895) | (931, -821, 791) | |
 | Cabo na frente da barriga (x 0) | (0, -283, 942) | folga ao avental: 40 ou mais |
@@ -149,37 +149,37 @@ frente chapada é a leitura dela. Os alvos são o centro da palma, já com o rai
 30 quadros por segundo.
 | Ação | Quadros | Corpo | A pá |
 |---|---|---|---|
-| `idle-loop` | 104 | respira fundo; troca o peso devagar; no meio, olha de lado para o vizinho | a mão esquerda corre 40 no cabo e volta, como na boca do forno; o disco sobe e desce 15, dois quadros atrasado |
+| `idle-loop` | 104 | respira fundo; troca o peso devagar; no meio, olha de lado para o vizinho | a mão esquerda corre 25 no cabo e volta, como na boca do forno; o disco sobe e desce 15, dois quadros atrasado |
 | `walk-loop` | 34 | passo largo e pesado, tronco reto, quadril baixo | gira para 40° à frente e cola na cintura: palmas em (-285, -70, 965) e (18, -324, 909). Largura cai para ~1,55 m. O disco nunca desce de z 650 |
 | `run-loop` | 22 | corre reta, passo curto, avental batendo nos joelhos | mesma pega, 50 mais alta e firme contra a barriga; o disco balança até 60. **Não troca de mão nem vira para trás**, para a mistura com o andar não arrastar o cabo |
-| `attack` | 48 | ver abaixo | |
+| `attack` | 42 | ver abaixo | |
 | `hit` | 16 | dobra sobre a pá, um pé atrás; olha por cima do ombro direito, para o lado do forno; endireita | o cabo sobe e apara; o disco cai 250 e volta |
 | `death` | 74 | ver abaixo | |
-| `alert` | 72 | ergue o queixo e procura fumo no ar (1–16); a mão esquerda larga o cabo e **enxuga a palma no avental** (24–38); olha por cima do ombro (40–52); retoma | a **borda do disco pousa no chão** (18–22, cabo a ~38°) para a direita não segurar sozinha; sobe em 54–64 |
+| `alert` | 34 | **viu o inimigo:** susto até o 5, recua o pé direito, pose forte no 12, segura até o 22, volta à guarda | desce como lança, com o disco apontado para o inimigo; palmas em s 330 e 740 |
+| `work-loop` | 54 | a estocada e o giro do forno, sem dano (era o `attack` deste design) | palmas em s 180 e de 620 a 350 |
 
-### `attack`: estocada e giro
-| Quadros | O que acontece | Palmas e disco |
-|---|---|---|
-| 1–9 | recua o peso para o pé direito, tronco abre 30°; o cabo aponta reto para a frente; **a direita corre de s 500 para 180** | direita (-300, 150, 1050); esquerda em s 620, (-225, -281, 1012); disco ~1,53 m à frente |
-| 10–12 | segura, um tempo curto | |
-| 13–16 | passo de 380 com o pé esquerdo; empurra com quadril e costas: **mete o pão**. Acerto no **16** | direita (-70, -560, 1000); esquerda em s 350, (-63, -729, 988); disco a **~2,27 m à frente, z 880** |
-| 17–19 | trava com o peso no pé da frente; o cabo **gira 95° sobre si mesmo**, da esquerda para a direita dela | o disco passa de roda a risca: é a leitura do giro visto de cima |
-| 20–25 | alavanca: varre 45° para a **esquerda dela** e tira o outro do caminho | direita (-150, -330, 1010); esquerda em s 600, (146, -626, 981) |
-| 26–48 | desfaz o giro, recolhe o pé, a direita volta a s 500 | a varrida já acaba do lado da parada: a volta é curta e desacelera |
+### `attack`: varrida do ombro
+| Quadros | O que acontece |
+|---|---|
+| 1–8 | recua o peso e a pá sobe para trás do ombro esquerdo; as palmas correm para s 850 e 1240 |
+| 8–10 | segura, um tempo curto |
+| 11–15 | investe com o pé direito e varre de cima para baixo, da esquerda para a direita dela, com o disco de quina. Acerto no **14** (0,43 s), entre 1,2 e 1,6 m do chão |
+| 16–20 | trava com o peso no pé da frente |
+| 21–42 | recolhe o pé, as palmas voltam a s 500 e 900 |
 
-Dano de 14 a 16; empurrão, sem dano, de 20 a 25. Cancelável do 38. O disco percorre ~0,75 m na estocada e ~1,3 m na varrida.
+Dano de 12 a 15. Cancelável do 24. Alcance, janela e alturas medidos em `animacao.md`.
 
 ### `death`: a parede cai para a frente
 | Quadros | O que acontece |
 |---|---|
-| 1–10 | leva o golpe parada; a borda do disco bate no chão e ela se apoia no cabo como em bengala |
+| 1–10 | leva o golpe parada; o pé do cabo bate no chão no 9, disco no alto, e ela se apoia nele como em bengala |
 | 11–24 | as mãos escorregam; joelho direito no 17, esquerdo no 23. A saia assenta em volta |
-| 25–33 | a mão esquerda larga e procura o carimbo; o cabo tomba para a **esquerda** dela e bate no 36, quica uma vez, para no 42 |
+| 25–33 | a mão esquerda larga e procura o carimbo; a pá tomba para a **frente** dela, o disco bate no 36 e para no 42 |
 | 34–54 | senta nos calcanhares, a mão direita vai ao chão (40) e ela desce de frente, devagar: barriga, peito, rosto virado para a direita |
 | 55–74 | braço relaxa; o carimbo rola e fica à vista junto do ombro esquerdo; a saia murcha até o 68 e **para**; últimos quadros imóveis |
 
-Sem sangue. A folha clara some embaixo dela e sobra a côdea escura: a luz da rua apaga. Pá no chão, paralela ao corpo, à esquerda, sem
-cruzar pernas nem braços. Ocupa até 2,2 × 1,2 m, com a pá.
+Sem sangue. A folha clara some embaixo dela e sobra a côdea escura: a luz da rua apaga. Pá no chão, à frente e à direita dela, sem
+cruzar pernas nem braços. Ocupa 1,5 × 2,5 m, com a pá.
 
 ## 9. Ossos extras e encaixes
 **Doze** além dos 52, o teto do grupo para saia longa:

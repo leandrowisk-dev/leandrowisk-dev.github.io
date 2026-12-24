@@ -4,6 +4,11 @@
 
 **Veredito:** CORREÇÕES NECESSÁRIAS
 
+> **Aviso sobre os números de quadro desta rodada** (acrescentado em 24/12). Os quadros citados para **braços, punhos e mãos** saíram deslocados, por erro das
+> minhas ferramentas. O defeito e a correção continuam valendo; o quadro, não. Os tirados das folhas de perto estão um a menos (o 12 é o 13). Os da régua
+> foram lidos a 24 quadros por segundo em vez de 30: o real é (número − 1) × 1,25 + 1 (o 9 é o 11). Para achar o lugar certo, vale a tabela
+> de braços do `animacao.md`. Os quadros de pano, saia, avental e alcance do golpe (correção 4 e menor 1) estão certos: vieram de outra ferramenta.
+
 Corpo, roupa, pá, texturas e leitura estão aprovados, e o `idle-loop` está limpo. O que impede a aprovação está nos braços (`attack` e `death`)
 e numa mancha no avental da leve ao correr.
 

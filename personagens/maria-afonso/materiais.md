@@ -43,15 +43,13 @@ Pintada de novo a 512, a partir da malha leve: sem poro nem fio de trama; mecha 
 tom, sem risco; íris mais clara; massa do carimbo rebaixada (acendia de longe); X do remendo mais grosso; arco tostado da pá reforçado.
 
 ## Tamanhos (KB)
-| Arquivo | Antes | Com o material final |
-|---|---|---|
-| `maria-afonso.glb` | 2280 | 3554 |
-| `maria-afonso.fbx` | 8924 | 3476 |
-| `maria-afonso_mixamo.fbx` | 8899 | 3451 |
-| `maria-afonso_leve.glb` | 450 | 553 |
-| `maria-afonso_leve.fbx` | 783 | 564 |
-
-Ainda sem as ações, que somam o seu próprio peso.
+| Arquivo | Com o material e as oito ações |
+|---|---|
+| `maria-afonso.glb` | 4217 |
+| `maria-afonso.fbx` | 7711 |
+| `maria-afonso_mixamo.fbx` (sem ações) | 3451 |
+| `maria-afonso_leve.glb` | 1215 |
+| `maria-afonso_leve.fbx` | 4799 |
 
 ## Reaplicar ou trocar
 ```
@@ -66,7 +64,6 @@ O mesmo com `leve`. `MAT_TRABALHO` muda a pasta de trabalho. Onde cada coisa vai
 No Unity, use `_metal.png` (metal no RGB, lisura no alfa) com o `.fbx`; Godot e web leem o ORM do `.glb` direto.
 
 ## Limites
-- **Furo atrás da orelha (malha):** ali o cabelo dobra sobre si e três triângulos ficam num bolso sem luz. A cor e a oclusão já estão
-  claras, então só aparece em render com raios (Cycles). Para sumir de vez, é preciso achatar essas faces. Na leve há um caso igual entre o pescoço e a gola, à direita.
+- O furo atrás da orelha, e o igual a ele entre o pescoço e a gola da leve, já foram fechados na malha (`acerto.py`).
 - A sobrancelha é uma peça solta; pintei pelo miúdo na pele em volta para ela não parecer colada.
 - Poro e fio de 1 mm ficam no limite do mapa: aparecem como grão irregular, não um a um.

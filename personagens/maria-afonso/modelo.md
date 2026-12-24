@@ -37,7 +37,7 @@ barra do vestido 632 (600), avental aberto 564 na barra. `_mixamo.fbx`: só os 5
 | `pa` | `pa` | Props | `sec_arma` | 908 |
 | (sem peça) | `forro` | versos que alguma pose mostra, 0,8 mm para dentro (`comum/avesso.py`) | os da peça de fora | 342 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são os finais (ver `materiais.md`).
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × vestido | Vestido × avental | Cabo ao avental | Mão direita / esquerda ao avental | Sola |
@@ -61,14 +61,14 @@ Dedos no cabo, da falange do meio para a ponta: direita de -1,1 a 1,8; esquerda 
 - Os 12 aceitam giro, posição e escala.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Material de duas faces: o `.glb` já sai assim; no `.fbx`, ligue na engine.
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap só conhece os 52).
 - **Mixamo:** enviar `maria-afonso_mixamo.fbx`. As ações voltam sem saia animada: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `maria-afonso.glb` ou `_leve.glb` (longe, muitos em cena).
 
 ## Desvios do design
 - **Corpo:** os alvos de `design.json` davam uma mulher magra e jovem, e a primeira correção lia como homem. `ALVOS` e `MACROS`, em `pecas.py`, dão busto, cintura e quadril, ombro mais estreito e em queda,
-  pescoço e queixo mais finos, boca cheia. Antes e depois em `antes_depois.png`. O design não foi mexido.
+  pescoço e queixo mais finos, boca cheia. O design não foi mexido.
 - **Pega parada:** palmas em (-262, -178, 1004) e (79, -386, 950), com a esquerda em s 900. Em (121, -353, 922) o braço não chega sem girar o tronco.
 - **Sob o avental o vestido não existe** na malha do jogo (furava o pano claro). Inteiro só na versão de trabalho: quem tirar o avental para trocar de roupa parte dela.
 - Vestido 32 mm mais largo na barra: é o que os joelhos pedem no golpe.
