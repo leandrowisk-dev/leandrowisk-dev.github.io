@@ -16,3 +16,6 @@ def catalogo(c, n):
     "os itens da classe; nos poderes, também os comuns"
     x = dict(bruto(c, n)["itens"])
     return {**comum("poderes")["itens"], **x} if n == "poderes" else x
+def quem(c):
+    "nome da pessoa, idade e a história em uma linha"
+    f = ficha(c); return f"{f['pessoa']}, {f['idade']} anos. {f['quem']}" if f.get("idade") else f"{f['pessoa']}. {f['quem']}"

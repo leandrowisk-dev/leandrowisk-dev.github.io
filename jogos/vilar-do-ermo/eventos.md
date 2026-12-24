@@ -51,7 +51,7 @@ As fontes foram lidas por resumo de busca, não página a página, e os números
 | 5 | Aviso de 45 s: um toque sozinho | Três torres, qualquer ordem. A cada 20 s um anel: lacaio dentro fica 25% mais lento por 3 s. **Cortar a corda** (Corpo, 1,5 s). A última guarda mais gente | Rezadeira e Capataz | **Silêncio:** a próxima marcha sai sem corno e com 4 a menos | Calou os três: acordam 20% mais tarde por 10 min. Não: a próxima trama leva 2 a mais |
 | 6 | Só com cidade retomada ou livre. Aviso de 90 s: batida de estacas | **Quatro obras**, 60 s cada. Lacaio derruba a obra a meio; pronta, tem 200 de vida. Há sempre um portão guardado | Lenhador, Miliciano, Arqueira atrás | Peça **Lavrada de redução ou vida de lacaio** | O que ficou de pé **continua no mapa** até ele derrubar, e aquela cidade guarda mais 1 quarteirão |
 | 7 | Aviso de 60 s: o vento para | **Seguir pegadas:** 3 rastos, um leva a um fogo escondido, outro a uma emboscada, outro a um baú. O corpo não se desfaz enquanto neva | Ronda comum | **Corpo guardado:** os 3 primeiros lacaios erguidos depois são de elite por 60 s | Geada por 10 min: sem mais efeito que a cor |
-| 8 | A cada 90 min de jogo. Aviso de 3 min, com o caminho no mapa | **Chefe:** um sino em carro de quatro rodas, vai de cidade em cidade a 0,8 m/s. **Rodas:** só lacaio quebra (150 cada). **Badalada** a cada 12 s: anel anunciado 1,5 s, atira longe. Parado, os três cabos descem, e o sino cai com 3 toques de Corpo | 3 ondas de 8, cabos dos três feitios | **1 Relíquia** na primeira vez; depois, glosa à escolha entre 3 | O sino fica caído onde parou, como marco do que ele fez. Se chega: a cidade fica 10 min com guarda dobrada |
+| 8 | A cada 90 min de jogo. Aviso de 3 min, com o caminho no mapa | **Chefe:** um sino em carro de quatro rodas, vai de cidade em cidade a 0,8 m/s. **Rodas:** só lacaio quebra (150 cada). **Badalada** a cada 12 s: anel anunciado 1,5 s, atira longe. Parado, os três cabos descem, e o sino cai com 3 toques de Corpo | 3 ondas de 8, cabos dos três feitios | **1 Relíquia** na primeira vez; depois, poder à escolha entre 3 | O sino fica caído onde parou, como marco do que ele fez. Se chega: a cidade fica 10 min com guarda dobrada |
 | 9 | Sem aviso grande: um cabo batido no chão, uma vez | Seguir 3 batidas, 20 s cada, pelo som e por um brilho | 0 a 3, perdidos | 1 **mandador** (lacaio de elite) | |
 | 10 | Sem aviso grande: brilho | Ler 5 nomes antes que se apaguem (60 s). Ler prende-o 1 s | Um grupo chega ao 3º | 8 de tinta; antes da fatia 2, 20 de experiência | |
 | 11 | Só em cidade com tributo. O mapa mostra a cor a voltar | Apagar 5 janelas em 90 s. **Ninguém luta dentro de casa** | 4, Vizinha e Ajudante | 1 pista da trama seguinte | Não foi: a raiz daquela cidade cai a 0 |
@@ -61,28 +61,28 @@ As fontes foram lidas por resumo de busca, não página a página, e os números
 **Quem se une:** a "Queimada" e a "Romaria" de `mundo-vivo.md`, 3 passam a ser as daqui. Enterro, feira em viagem, tocha e sino no nevoeiro continuam, como pequenos.
 **Dia, noite e tempo** servem de sorteio, não de sistema novo: à noite, o nevoeiro, os nomes e a Romaria pesam o dobro; com chuva, a Cheia dobra e a Queimada não sai; o Nevão começa sempre pela manhã. Enquanto há grande, o tempo não troca.
 
-### 2.3 Quatro glosas (da fatia 2 em diante)
+### 2.3 Quatro poderes (da fatia 2 em diante)
 Só saem no evento, 35% por vitória e certa na 3ª. Usam o leitor de `builds.md`, 7.2.
-| Glosa | Vai em | Muda | Efeito | De |
+| Poder | Vai em | Muda | Efeito | De |
 |---|---|---|---|---|
 | **Maré** | gume | Golpe | Quem cai em chão frio deixa dois corpos, uma vez a cada 15 a 10 s | Transbordo |
 | **Cinza quente** | pano | Estalar | Depois do estouro, lacaios batem 15 a 25% mais por 5 s | Queimada |
 | **Água parada** | gume | Golpe | Quem ele acerta fica 15 a 25% mais lento por 2 s | Cheia |
 | **Corda cortada** | pano | Avançar | Quem a ordem alcança demora mais 1 a 1,5 s a bater | Sinos |
 
-**Rubricas** (glosas que mudam o elemento de uma habilidade; `builds.md`, 2.8): certas na 1ª vitória. Nevão, Frio; Queimada, Fogo; Cheia, Raio; Transbordo, Podridão.
+**Rubricas** (poderes que mudam o elemento de uma habilidade; `builds.md`, 2.8): certas na 1ª vitória. Nevão, Frio; Queimada, Fogo; Cheia, Raio; Transbordo, Podridão.
 
 ### 2.4 O que cada um faz aos elementos
 Vale para os dois lados, na zona e enquanto o evento dura. O rasto não muda elemento.
 | Evento ou tempo | Elemento | O que muda |
 |---|---|---|
-| **Transbordo** | Podridão | Ao cair, o Mofo passa a 4 m, e não a 2 |
-| **Queimada** | Fogo | Quem cai Em chamas acende 1 vizinho a até 2 m. A frente de fogo é Fogo: acende quem toca |
-| **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Em chamas dura metade. Do Inverno 1 em diante, a cada 15 s um risco avisa 1,2 s e cai um raio na água |
-| **Nevão** | Frio | Gelado dura **o dobro** e pega já no 1º golpe. O gelo que derrete não molha: volta a gelar |
+| **Transbordo** | Podridão | Ao cair, o Veneno passa a 4 m, e não a 2 |
+| **Queimada** | Fogo | Quem cai com Queimadura acende 1 vizinho a até 2 m. A frente de fogo é Fogo: acende quem toca |
+| **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Queimadura dura metade. Do Inverno 1 em diante, a cada 15 s um risco avisa 1,2 s e cai um raio na água |
+| **Nevão** | Frio | Lentidão dura **o dobro** e pega já no 1º golpe. O gelo que derrete não molha: volta a gelar |
 | **Romaria, Sinos** | Luz | Lume e anel são Luz: atrasam lacaio. Apagar e calar é a resposta |
 | **Carro do Sino** | Raio | As ferragens do carro são de ferro (o sino é de bronze): fraco a raio. O carro continua a pedir lacaio nas rodas |
-| **Chuva** (tempo) | Raio | Todos Molhados, a céu aberto. Em chamas dura metade |
+| **Chuva** (tempo) | Raio | Todos Molhados, a céu aberto. Queimadura dura metade |
 | **Trovoada** (tempo) | Raio | Molhados, e um risco no chão avisa 1,2 s antes de cada raio (`builds.md`, 2.8) |
 
 Muro, Nevoeiro, Nomes e Lumes à janela não mexem em elemento. O aviso do evento mostra o ícone do elemento em alta: dá tempo de trocar a arma, a Rubrica ou a peça de resistência. **Que resistência levar:** Queimada, fogo; Romaria, Sinos e Carro, luz; Cheia e trovoada, raio (`builds.md`, 2.9).
@@ -178,7 +178,7 @@ Leva em que ele perde duas cidades não sobe o peso da seguinte. Mudar de nível
 
 ### O Caderno, nossa temporada
 O livro dele é feito de cadernos. Um **vira com 40 pontos**: casa grande 4, grande 2, Vigília 1. Perto de 2 h e meia para quem faz de tudo; no ritmo dele para os outros. Sem servidor, sem data e sem perder nada por ficar fora.
-Cada um traz **1 regra do mundo, 1 evento que pesa o triplo, 2 glosas com o dobro da chance, 4 tarefas e 1 marca** (cor do fogo do marco, tinta das letras). As marcas ficam para sempre. Jogados os oito, embaralham-se.
+Cada um traz **1 regra do mundo, 1 evento que pesa o triplo, 2 poderes com o dobro da chance, 4 tarefas e 1 marca** (cor do fogo do marco, tinta das letras). As marcas ficam para sempre. Jogados os oito, embaralham-se.
 | Caderno | Regra do mundo | Pesa |
 |---|---|---|
 | **do sal** | O corpo dura o dobro; colher dá metade | Nevão |
@@ -222,7 +222,7 @@ Entram em `builds.md`, 6.1. **E** = eventos.
 | Com a **G1** | – | Trégua, levas e nomes que valem por duas levas: a guerra já nasce sem fim | Critérios 1 e 2 |
 | **Logo depois da G1, antes da 1** | **E1. A terra transborda** | A imagem de 4 canais, paletas, Regente, saco. **O Transbordo**, o Nevoeiro, os Lumes à janela | Critérios 3 a 7 |
 | Depois da G2 | **E2. O tempo fecha** | Nevão com Frio, Queimada com Fogo, Nomes; dia e noite | Critérios 3 a 6 com eles |
-| Depois da R1 | **E3. Eles respondem** | Romaria, Cheia, Sinos; as quatro glosas; **Raio, Molhado e Luz** | Critérios 8 e 11 |
+| Depois da R1 | **E3. Eles respondem** | Romaria, Cheia, Sinos; os quatro poderes; **Raio, Molhado e Luz** | Critérios 8 e 11 |
 | Depois da 3 | **E4. Obra grande** | Muro, Carro do Sino, Cadernos, peso sem teto | Critérios 9 e 10 |
 
 **Dentro da E1:** (a) quatro canais, com a foto de hoje igual ponto a ponto; (b) paleta de evento e céu; (c) Regente com as tramas da G1; (d) Transbordo; (e) os dois pequenos; (f) piloto e peso.

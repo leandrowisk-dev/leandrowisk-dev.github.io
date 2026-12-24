@@ -1,7 +1,7 @@
 {
 "_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
 "itens": {
-  "pele_de_enguia": {"o_que": "linha", "nome": "Pele de enguia", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "Na vazante, anda 15% mais depressa", "na_mao": "Fugir na baixa", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
-  "escama": {"o_que": "linha", "nome": "Escama", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Na cheia, não tropeça", "na_mao": "Aguentar na alta", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
+  "pele_de_enguia": {"o_que": "linha", "nome": "Pele de enguia", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "Na vazante, anda 15% mais depressa", "na_mao": "Fugir na vazante", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "escama": {"o_que": "linha", "nome": "Escama", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Na cheia, não tropeça", "na_mao": "Aguentar na cheia", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
 }
 }

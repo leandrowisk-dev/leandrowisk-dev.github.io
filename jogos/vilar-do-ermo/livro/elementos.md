@@ -18,10 +18,11 @@
 3. **Quando pega:** habilidade, na hora. Golpe, no 2º acerto na mesma pessoa em 4 s. Chão, depois de 1 s.
 4. **Ninguém é imune:** o estado pega sempre, mesmo em quem resiste.
 
-### Os dez estados
+### Os dez estados, e um de uma classe só
 5. **Cada pessoa tem no máximo três:** um que **fere** (Sangramento, Queimadura, Veneno), um que **trava** (Lentidão, Congelamento, Paralisia, Atordoamento, Medo) e um que **enfraquece** (Fraqueza, Vulnerável). O novo toma o lugar do velho do mesmo grupo.
    Quem acabou de parar não para logo outra vez: a regra do descanso está em [combate](combate.md).
 6. **O que o estado tira é parte de um golpe já calculado.** Não passa outra vez pela conta. A exceção é o crítico: o Sangramento de um crítico é maior.
+   **Fuligem** é o que a nuvem da Defumadora põe, no lugar do Veneno. Não passa de pessoa a pessoa. Ela não usa podridão: a nuvem fere como osso.
 7. **Sem sangue na tela:** corte claro, lasca e pó.
 
 <!-- ESTADOS -->
@@ -29,7 +30,7 @@
 |---|---|---|---|---|---|---|---|---|
 | **Sangramento** | Perde 20% do golpe ao longo do tempo; o dobro enquanto corre ou ataca | 4 s | até 3 | Lâmina, lasca, e todo crítico de osso | Colher; chão frio | Nele é a tinta que escorre; no lacaio, pó de osso. Colher estanca | Gota clara com um corte | Risco seco |
 | **Queimadura** | Perde 30% do golpe, depressa | 3 s | renova | Fogo | Colher; água corta metade | Nele, 20% do golpe. O lacaio também arde | Chama | Sopro e crepitar |
-| **Veneno** | Perde 30% do golpe, devagar. Se cai antes do fim, passa a 1 pessoa a até 2 m, uma vez | 6 s | renova | Podridão | Nada: é preciso esperar | Ninguém o usa contra ele | Três bolas | Madeira que cede |
+| **Veneno** | Terra de cova, no pano e no cabo. Tira vida devagar (30% do golpe), e quem cai suja o vizinho: 1 pessoa a até 2 m, uma vez. Não é doença | 6 s | renova | Podridão | Nada: é preciso esperar | Ninguém o usa contra ele | Três bolas | Madeira que cede |
 | **Lentidão** | Anda e bate 25% mais devagar | 2 s | renova | Frio, no 1º acerto; luz, só nos lacaios | Passa sozinha; fogo derrete | O lacaio atrasa com sino e reza, 3 s | Floco de 6 pontas | Vidro fino |
 | **Congelamento** | Parado e Vulnerável. Estalar, crítico ou pancada parte o gelo | 1 s | renova | Frio em quem já está com Lentidão ou Molhado | Golpe pesado; fogo | Ninguém o usa contra ele | Floco dentro de um quadrado | Estalo de gelo |
 | **Paralisia** | Trava 0,4 s a cada 1,5 s: perde o golpe que ia dar | 3 s | renova | Raio | Passa sozinha | O raio da trovoada tropeça-o uma vez; não trava em série | Ziguezague | Chicote curto |
@@ -37,6 +38,7 @@
 | **Medo** | Larga o alvo e foge | 2 s | renova | Matraca, Calar, a última vela | Passa sozinho | Ele e os lacaios não têm medo | Olho aberto | Sussurro |
 | **Fraqueza** | Bate 20% mais fraco | 4 s | renova | Tirar o calor, Bolor no cabo, armadura do Ossário | Passa sozinha | Ninguém a usa contra ele | Seta para baixo | Corda frouxa |
 | **Vulnerável** | Leva 20% mais de tudo | 3 s | renova | Alcunha, raspadeira; quem está com Congelamento ou Atordoamento | Passa sozinho | Ninguém o usa contra ele | Escudo partido | Nota grave no acerto |
+| **Fuligem (só da Defumadora)** | Tira vida devagar (30% do golpe) enquanto está na nuvem e depois. Não passa de pessoa a pessoa. Arde com fogo | 6 s | renova | Só a nuvem dela | Passa sozinha, fora da nuvem | Ninguém o usa contra ela | Três flocos escuros | Fole baixo |
 <!-- FIM ESTADOS -->
 
 ### Reações
@@ -45,7 +47,7 @@
 | Molhado | raio | **Descarga:** salta para 2, a até 4 m |
 | Molhado | frio | **Gelo na hora:** Congelamento sem passar por Lentidão |
 | Congelamento | Estalar, Carga, crítico ou pancada | **Gelo partido:** 40% do golpe a 2 m em volta |
-| Veneno | fogo | **Fogo-fátuo:** estoura em 2,5 m com metade do golpe |
+| Veneno ou Fuligem | fogo | **Fogo-fátuo:** estoura em 2,5 m com metade do golpe |
 | Lentidão ou Congelamento | fogo | **Degelo:** acaba o gelo, e a pessoa fica Molhada por 4 s |
 
 8. Reação gasta o estado e não acende outra reação. Cada pessoa solta no máximo uma por conjuro. Molhado vem do rio, da chuva, da Cheia e do degelo; e corta a Queimadura a metade.

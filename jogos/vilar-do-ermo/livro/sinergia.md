@@ -25,7 +25,7 @@
 | **Medo** | Calar, Ofício de trevas, Matraca (arma) | Costelas da terra, Chão de vidro |
 | **Fraqueza** | Tirar o calor, Cinza nos olhos | Ceifa geral, Pá (arma) |
 | **Vulnerável** | Alcunha, Raspadeira (arma), Alcunha dobrada (poder) | Dia de ira, Cajado (arma), Ferro preso (poder), Da geada (joia) |
-| **Corpo no chão** | Cova antiga, Vala comum, Pá (arma), Maré (poder) | Cortejo, Estalar ossos, De cova a cova, Vala comum, Ossário de pé, Candeia (arma), Dois de uma vez (poder), Colheita larga (poder), Pão repartido (poder), Pavio curto (poder), Terra solta (poder), Do sineiro (joia), Da colheita (joia), Do coveiro (joia) |
+| **Corpo no chão** | Cova antiga, Vala comum, Pá (arma), Maré (poder) | Cortejo, Estalar ossos, De cova a cova, Vala comum, Ossário de pé, Candeia (arma), Dois de uma vez (poder), Colheita larga (poder), Pão repartido (poder), Pavio curto (poder), Terra solta (poder), Da campainha (joia), Da colheita (joia), Do coveiro (joia) |
 | **Lacaio de pé** | Cortejo, Alcunha, Cabido, Ossário de pé, Cova funda (poder) | Toque de avançar, Mandador, Ceifa geral, Estalar ossos, Mortalha, Cabido, Ossário de pé, Matraca (arma), Mão que marca (poder), Cinza quente (poder), Braço emprestado (poder), Do escrivão (joia) |
 | **Molhado** | Água parada (poder) | Sopro frio, Corrente do livro, Noite branca, Dia de ira |
 <!-- FIM LIGA -->

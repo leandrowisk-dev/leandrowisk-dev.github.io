@@ -96,7 +96,7 @@ Domingos, Estêvão, Constança e os chefes das cidades não lideram: já têm o
 - **O último da fila nunca se dobra**; a opção aparece fechada, com o motivo. Por isso nunca falta líder, nem depois do nível 6. No jogo todo dobram-se no máximo quatro.
 - Vale o último **que já está no jogo**: até Catarina chegar é Martim ("Nem à Aldonça o digo"); até Afonso, Sancha na serra e Martim na gruta; até Pero, Guiomar. **Quem é o último de alguma fila não se dobra em nenhuma.**
 - Quem já mandou neste nível só manda outra vez se a fila não tiver outro. Se os outros ficam a trabalhar para ele (seção 5), o último da fila foge na primeira noite.
-- **A glosa é da casa, não do líder:** cai igual com quem estiver no lugar. A lembrança do dobrado continua na Vigília, que é uma noite já vivida.
+- **O poder é da casa, não do líder:** cai igual com quem estiver no lugar. A lembrança do dobrado continua na Vigília, que é uma noite já vivida.
 
 ### 2.5 Memória
 Fica no herói, passa de um nível a outro e guarda **três fatos**, sempre o mais recente. Cada um muda uma coisa só, com frase.
@@ -156,7 +156,7 @@ Volta a ser cidade livre, com quarteirões, defesa própria, chefe e dobre. O te
 | **Marco, viagem, chão frio, luz** | Perde | Volta |
 | **Tributo e guarda** | Param; a guarda perde-se. Peça já guardada espera no mosteiro | Recomeçam do zero |
 | **Lugar frio daquela cidade** | Deixa de ser frio | Volta |
-| **Contas do exército, ponto, calor, peça à escolha, glosa** | **Ficam** | Só na 1ª conquista de cada cidade. Nunca de novo |
+| **Contas do exército, ponto, calor, peça à escolha, poder** | **Ficam** | Só na 1ª conquista de cada cidade. Nunca de novo |
 | **Experiência da conquista** | Fica | Não dá. A dos inimigos conta inteira; da 3ª reconquista da mesma cidade no nível em diante, metade |
 | **n** (preparo e refugiados) e **maior F** | Não descem | Não sobem |
 | **"O vale é seu"** e abertura do Inverno | Ficam para sempre | Pedem as três ao mesmo tempo, **uma vez** |
@@ -261,7 +261,7 @@ Mina, gruta, cripta e castro de `mundo-vivo.md`, 2, são estas mesmas: a casa da
 | **Defesa** | 3 grupos, um por posto. O resto entra das tendas. A vigia fica longe das duas entradas: calá-la primeiro pede atravessar devagar |
 | **Chefe** | **Maria**, com 2 postos vencidos ou 6 pessoas de pé. Vida 300 (504 na F 4, 25 golpes só dele). Derruba-o em 6 ou 7. Com o fogo aceso, ela luta colada nele: apagar é a virada (conta abaixo) |
 | **Dura** | 3 a 4 min |
-| **Só aqui** | Glosa **Pão repartido** (pano, Colher): colher dá aos lacaios 15 a 25% de dano por 6 s |
+| **Só aqui** | Poder **Pão repartido** (pano, Colher): colher dá aos lacaios 15 a 25% de dano por 6 s |
 
 **A conta do fogo**, Maria sozinha contra ele: golpe de 1,82 s (1,37 e 0,45 parada), espera média de 2,2 s, hesitação de 0,5 s.
 | | Um golpe a cada | Derruba-o em 6 ou 7 golpes |
@@ -281,7 +281,7 @@ São 35% mais golpes. A vida dela fica nos 504: o fogo antigo a esticava, este a
 | **Defesa** | Lance 1, só pedra. 2, pedra e 5 pessoas. 3, **emboscada** por trás, com os três sinais. 4, 2 Arqueiras no alto |
 | **Chefe** | **Sancha**: 3 poleiros, 2 flechas e troca. **Um lacaio deixado no poleiro o fecha**; com dois fechados, ela desce e luta no chão. Vida 210 |
 | **Dura** | 3 a 4 min |
-| **Só aqui** | Glosa **Pena de garça** (gume, Avançar): quem a ordem alcança leva 20 a 35% a mais dos lacaios por 5 s. E **o alto é dele**: até o fim daquele nível, todo aviso chega 60 s antes |
+| **Só aqui** | Poder **Pena de garça** (gume, Avançar): quem a ordem alcança leva 20 a 35% a mais dos lacaios por 5 s. E **o alto é dele**: até o fim daquele nível, todo aviso chega 60 s antes |
 
 ### 4.3 Subterrâneo: "a Lapa" (o primeiro, fora da vila)
 | | |
@@ -294,7 +294,7 @@ São 35% mais golpes. A vida dela fica nos 504: o fogo antigo a esticava, este a
 | **Defesa** | 1 a 3 regras ruins da lista das Vigílias, conforme o Inverno (1 até o 1, 2 até o 3, 3 depois). **Não se escolhem: descobrem-se** por pistas. Sempre uma boa. "Noite curta" não sai aqui |
 | **Chefe** | **Martim** segura a passagem: a vara alcança 2,45 m e só cabe um de cada vez. Há uma segunda galeria, com uma escora (60 de vida, só lacaio). **Avançar** manda os mortos por ela: atacado dos dois lados, ele larga a passagem e fica 3 s sem alcance. Vida 260 (437 na F 4, 22 golpes só dele). Derruba-o em 8. Reação: 0,80 s |
 | **Dura** | 4 a 5 min |
-| **Só aqui** | Glosa **Passagem fechada** (pano, Morte): lacaio que cai deixa lentos os que estão a 2 m por 2 s. Vale para todo subterrâneo. O tema **Gruta** e o chefe entram nas Vigílias |
+| **Só aqui** | Poder **Passagem fechada** (pano, Morte): lacaio que cai deixa lentos os que estão a 2 m por 2 s. Vale para todo subterrâneo. O tema **Gruta** e o chefe entram nas Vigílias |
 
 ### 4.4 Caso especial: "as adegas da Tranca", na vila
 O que muda em relação à Lapa:
@@ -307,7 +307,7 @@ O que muda em relação à Lapa:
 | **Defesa** | Regras como na Lapa |
 | **Chefe** | **Guiomar**: apara de frente (dano × 0,25); de lado e de costas, inteiro. A cada 15 s fecha uma porta por 4 s entre ele e metade do exército. Vida 280 |
 | **Dura** | 4 a 5 min |
-| **Prêmio** | A mesma glosa dos subterrâneos. O tema **Adega** e a **Guiomar** entram nas Vigílias |
+| **Prêmio** | O mesmo poder dos subterrâneos. O tema **Adega** e a **Guiomar** entram nas Vigílias |
 
 ### 4.5 Como se descobre
 Três pistas, na ordem **onde, quantos, quem**. A surpresa (reencontro, regra, segunda fogueira) nenhuma conta.
@@ -334,7 +334,7 @@ O prisioneiro é sempre alguém com esse gesto. Ajudante e Vizinha usam o do Est
 
 ### 4.6 Prêmio
 - **1 peça a cada 12 de Gente** que havia na casa, de 1 a 4, uma delas Lavrada; tinta e experiência de uma Vigília de degrau 3 × Inverno (no vale, 100 de experiência). Casa cheia é mais dura e paga mais: por isso esperar também é escolha.
-- **A glosa da casa** sai certa na primeira vitória naquele tipo de casa, seja quem for o líder. Depois, 35%.
+- **O poder da casa** sai certo na primeira vitória naquele tipo de casa, seja quem for o líder. Depois, 35%.
 - Gente derrubada na estrada não conta para o prêmio da casa, e cada marcha dá 1 peça: esperar para colher marchas rende menos que uma Vigília.
 
 ## 5. O que fazer com quem perdeu
@@ -344,7 +344,7 @@ O líder larga a ferramenta. Três respostas, uma vez por casa. A tela mostra o 
 | **Na história** | "Podem ir. Eu sei onde moram." | O líder dá o nome para os outros saírem. Venâncio cumpre, e escreve | Ficam onde estão, trabalhando para o mosteiro |
 | **Ganha já** | 2 peças Lavradas | A próxima casa aparece no mapa com **onde e quem** | A casa vira marco com ossário |
 | **Para onde vão** | Outra localidade | Outra localidade | Os que fugiram, outra localidade |
-| **Ganha depois** | O reencontro: a glosa da casa no melhor sorteio | A próxima casa começa com metade da Gente | 1 peça ou 10 de tinta a cada 240 s, guarda 2 |
+| **Ganha depois** | O reencontro: o poder da casa no melhor sorteio | A próxima casa começa com metade da Gente | 1 peça ou 10 de tinta a cada 240 s, guarda 2 |
 | **Custa** | O líder volta na próxima casa, ao lado do outro, com o truque a mais; metade dos que sobraram vai junto | **Aquele líder não manda nunca mais;** entra o próximo da fila (2.4), e a tela diz isso antes. **Ninguém mais fala:** sem prisioneiro nem notícia na próxima casa. As surpresas ficam no escuro | A primeira trama seguinte é **libertá-los**, com 8 pessoas; se conseguem, +12 de Gente |
 | **Para quem** | Quer luta e peça | Quer chegar logo | Quer base e renda |
 
@@ -417,7 +417,7 @@ Cada nível é uma guerra nova: as cidades recomeçam livres. Cada casa grande v
 | Quem trabalha nas casas | `work-loop` do Estêvão e da Constança, já no jogo. O da **Maria** foi tirado na importação: trazer de volta. Treino é o `attack` no poste |
 | Emboscada, pedra que rola, candeias | `defesa_da_feira`; a Pedreira; as velas da Ermida e a visão da ronda do Arraial |
 | Subterrâneo e serra | Região pequena de `expansao.md`, passo 7 |
-| Glosas das casas | Leitor de efeitos da fatia 2, nomes de `builds.md`, 7.2 |
+| Poderes das casas | Leitor de efeitos da fatia 2, nomes de `builds.md`, 7.2 |
 
 ## 9. Ordem de construção
 Entra em `builds.md`, 6.1. Cada uma se joga e se publica sozinha. As fatias **E**, dos eventos, estão em `eventos.md`, 7: a E1 vem logo depois da G1.
@@ -540,7 +540,7 @@ Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 11. No acampamento sossegado há 8 pessoas, com 4 ocupações ou mais, e quem está sem arma nunca pode ser atingido.
 12. Apagar o fogo, quebrar a bancada e calar o vigia mudam a luta, cada um do seu jeito, em qualquer ordem.
 13. Em 20 jogos novos aparecem as quatro localidades da R1, duas casas seguidas nunca ficam no mesmo lugar, e atacar uma com gente marchando encontra menos gente nela.
-14. Líder dobrado nunca volta a mandar, e a casa dele tem outro líder e a mesma glosa; lugar ocupado fecha a atividade e guarda o prêmio.
+14. Líder dobrado nunca volta a mandar, e a casa dele tem outro líder e o mesmo poder; lugar ocupado fecha a atividade e guarda o prêmio.
 15. A Lapa e uma Vigília usam as mesmas salas e regras; apagar uma candeia muda a distância a que acordam.
 16. Nas adegas, uma porta por visita cede em 4 s, e nunca há mais de uma casa na vila por nível.
 17. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com trama, guarda ou casa em cena.

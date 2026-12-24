@@ -1,14 +1,19 @@
 {
  "nome": "Capitão sem Paga",
- "quem": "Um mercenário a quem o rei não pagou. Os homens dele morreram de febre à espera, e ele não os dispensou",
+ "pessoa": "Mem Cerdeira",
+ "idade": 46,
+ "quem": "Um capitão português a soldo do rei de Castela. A febre levou o rei e a companhia no mesmo cerco. Ninguém pagou, e ele não dispensou os homens",
  "frase": "Quatro soldados mortos, em formação, que batem ao toque do tambor",
+ "quer": "O celeiro, os telhados e o inverno: é o soldo que lhe devem, e decidiu que Vilar o paga",
+ "vilania": "A vila não lhe deve nada, e ele sabe. Também sabe que bastava dispensar os homens",
+ "rezadeira": "Estás dispensado",
  "recurso": {
   "nome": "Compasso, de 0 a 8",
   "ganha": "1 por golpe que acerta no tempo do tambor",
   "gasta": "Ordens de formação. Parado, desce 1 por segundo"
  },
  "conquista": "Os quatro em cunha são o aríete: a tranqueira cai a pancada, e o sino é tomado de assalto",
- "como_ergue": "Não ergue ninguém: só os quatro dele. Um corpo devolve um soldado caído, com a arma desse corpo",
+ "como_ergue": "Não ergue ninguém: só os da companhia dele, que chama pelo posto. A terra leva um corpo e devolve um soldado, com a arma desse corpo",
  "atributo": "forca",
  "elementos": [
   "osso",

@@ -1,14 +1,19 @@
 {
  "nome": "Dizimeiro",
- "quem": "O cobrador das rendas do bispo. Depois da peste continuou a cobrar, também aos mortos",
- "frase": "Quem lhe deve morre a dever, e levanta-se para pagar",
+ "pessoa": "Paio Soutelo",
+ "idade": 57,
+ "quem": "O clérigo que recolhe o dízimo para a tulha do bispo. A peste levou metade do rol, e ele não riscou ninguém",
+ "frase": "Quem ele não riscou do rol continua a trabalhar",
+ "quer": "O dízimo de sessenta casas, quando só trinta e poucas têm fumo",
+ "vilania": "Para não confessar um rol falso, tira aos vivos a parte dos mortos. Quando não chega, põe os mortos a trabalhar",
+ "rezadeira": "Estás riscado",
  "recurso": {
-  "nome": "Dívida, até 5 por pessoa",
-  "ganha": "Assentar e riscar nomes",
-  "gasta": "Cobrar: a dívida vira dano, ou vira trabalho"
+  "nome": "Assento, até 5 por pessoa",
+  "ganha": "Assentar",
+  "gasta": "Recolher: o assento vira dano, ou vira trabalho"
  },
- "conquista": "Os devedores carregam a própria tranqueira para fora: cada ponto de Dívida é 4 s de trabalho",
- "como_ergue": "Só quem cai a dever se levanta, e por tempo contado",
+ "conquista": "Os assentados carregam a própria tranqueira para fora: cada assento vale 4 s de jeira",
+ "como_ergue": "Só quem cai assentado se levanta, e por tempo contado",
  "atributo": "comando",
  "elementos": [
   "frio",
@@ -17,19 +22,19 @@
  ],
  "escolas": {
   "rol": "Rol",
-  "penhor": "Penhor"
+  "tulha": "Tulha"
  },
  "coop": "O chefe: marca um, e todos os outros batem mais nele",
  "corpo": "masculino",
  "saia_comprida": false,
- "silhueta": "Capa curta, bolsa e chaves, rol debaixo do braço",
+ "silhueta": "Tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, rol aberto nas duas mãos",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],
  "esboco": {
   "companheiros": 7.0,
   "habilidades": {
-   "diz_cobrar": [
+   "diz_recolha": [
     30,
     2.2
    ],

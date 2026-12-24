@@ -77,6 +77,12 @@ Um nome por coisa. À direita, como estava em `resistencia.md`, `eventos.md` e n
 | **Lentidão, Congelamento** | Devagar; parado | Gelado |
 | **Queimadura**, **Veneno** | Os estados de fogo e de podridão | Em chamas, Mofo |
 | **Crítico** | O golpe que fere mais | Golpe cheio, Palavra cheia |
+| **Assento** | O recurso do Dizimeiro, até 5 por pessoa | Dívida |
+| **Rio**, cheia e vazante | O recurso da Barqueira | Maré |
+| **Fuligem** | O estado da nuvem da Defumadora | Veneno, nela |
+| **Da campainha** | Conjunto de joias | Do sineiro |
+| **Gadanha de feno, Candeia de finados, Arreio de cova, Relicário** | Peças | Gadanha de centeio, Candeia de adro, Arreio de caixão, Relicário de prata |
+| **Meia-lua de São João, Coifa dos Quarenta e Um Pontos, Cilício do Avesso, Joelheiras de Quem Enterrou** | Peças únicas | Meia-lua de São Miguel, Coifa dos Quarenta e Um Nós, Cilício de Crina Preta, Joelheiras do Coveiro Velho |
 | **Força, Saber, Comando, Vigor** | Os atributos | Punho, Saber, Voz, Fôlego |
 | **Calor** | A vida e o que paga as habilidades, no Necromante | Igual |
 | **Conta** | Um lugar de lacaio | Igual |

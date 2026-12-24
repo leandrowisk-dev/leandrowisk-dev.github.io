@@ -257,7 +257,7 @@ Tudo em `livro/dados/`. O Programador copia para `projeto/dados/` só o que a fa
 Teste: `salvo_v2_vale_zerado.json` (nível 7, 6 pontos, 3 peças, vale tomado) passa por 3 e 4 e abre com 6 pontos, as 3 peças e as 3 cidades.
 
 ### 6.5 No código
-- Nó, poder e Necrológio são **fontes** da conta única (passo 4). A conta tem os **quatro partes** do livro (`livro/combate.md`) desde a fatia 0: cada fonte diz em que grupo soma, grupo vazio vale 1. Na 0 só o primeiro tem número, com os treinos de hoje dentro, e o resultado sai igual ao de `Heroi` agora, inteiro a inteiro. Os tetos se conferem no fim de cada grupo.
+- Nó, poder e Necrológio são **fontes** da conta única (passo 4). A conta tem as **quatro partes** do livro (`livro/combate.md`) desde a fatia 0: cada fonte diz em que parte soma, parte vazia vale 1. Na 0 só o primeiro tem número, com os treinos de hoje dentro, e o resultado sai igual ao de `Heroi` agora, inteiro a inteiro. Os tetos se conferem no fim de cada grupo.
 - **Elemento** viaja com o golpe: `apanhar(dano, quem)` ganha um terceiro campo, `osso` se ninguém disser. A pessoa guarda até três estados, o tempo que falta e se está molhada; Lentidão usa o mesmo "lento" das Variações.
 - Variação, nó de regra, Caminho, poder e regra de Vigília passam pelo mesmo leitor de efeitos (seção 7.2). O jogo de hoje é o caso sem nenhum ligado.
 - `Conquista` usa n (cidades já tomadas alguma vez **neste** nível do Inverno, mesmo que tenham caído); o herói usa `contas_ganhas`. Quem é dono da cidade agora é um terceiro campo. Hoje são um só: separar no primeiro passo da G1.
@@ -356,7 +356,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 17. Uma classe de teste, só em dados, com o corpo do Venâncio, 1 escola e 1 Caminho, abre a Página dela e não recebe peça de outra classe.
 18. Com tudo em 10, sem joia e com peças até o nível 3, `Heroi` dá os mesmos números de hoje, inteiro a inteiro, do nível 1 ao 9.
 19. Do nível 1 ao 30, todo ponto escreve regra, Variação, habilidade ou um passo que muda um dos quatro números, e a cada 5 níveis, do 10 em diante, há um cartão de escolha.
-20. A ficha mostra os quatro partes, e multiplicá-los à mão dá o dano que aparece. Em 200 golpes, o crítico sai entre metade e uma vez e meia do esperado.
+20. A ficha mostra as quatro partes, e multiplicá-los à mão dá o dano que aparece. Em 200 golpes, o crítico sai entre metade e uma vez e meia do esperado.
 21. Quatro joias de conjunto ficam entre 95 e 110% de quatro avulsas do mesmo nível, e 2 e 2 funciona.
 22. Juntar 3 peças nunca apaga um poder que não esteja no livro, e nunca aceita peça vestida ou travada.
 23. Sem Caminho, Rubrica nem arma de elemento, todo dano é osso e a linha de base do vale sai igual à de antes.

@@ -1,11 +1,16 @@
 {
  "nome": "Barqueira",
- "quem": "Fazia a travessia do rio. No tempo da peste, cobrou para levar, e não chegou à outra margem",
- "frase": "Manda na maré: enche, e os afogados vêm; vaza, e ela puxa todos",
+ "pessoa": "Ouroana Barbeita",
+ "idade": 38,
+ "quem": "Fazia a travessia do rio. Na peste, cobrou para levar e deixou a gente a meio caminho",
+ "frase": "Manda no rio: enche, e os afogados vêm; vaza, e ela puxa todos",
+ "quer": "A ponte no chão, para o vale voltar a passar na barca dela",
+ "vilania": "Largava os que fugiam doentes numa ilhota e dizia que era a outra margem. Quando a cheia veio, ouviu e não voltou",
+ "rezadeira": "Já chegaste",
  "recurso": {
-  "nome": "Maré, que sobe e desce sozinha a cada 20 s",
+  "nome": "Rio, que enche e vaza sozinho a cada 20 s",
   "ganha": "O tempo",
-  "gasta": "Nada: cada habilidade muda conforme a maré está cheia ou vazia"
+  "gasta": "Nada: cada habilidade muda conforme o rio está na cheia ou na vazante"
  },
  "conquista": "A onda leva a tranqueira na cheia; na vazante, a corda do sino é puxada do rio",
  "como_ergue": "Na cheia os afogados saem da água; na vazante voltam a ela",
@@ -23,7 +28,7 @@
  "coop": "O ritmo: junta o grupo para os outros baterem",
  "corpo": "feminino",
  "saia_comprida": false,
- "silhueta": "Calças arregaçadas, capa de oleado, vara às costas",
+ "silhueta": "Saia apanhada entre as pernas, como calça; capa curta de couro ensebado, vara às costas",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],

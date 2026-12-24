@@ -45,12 +45,5 @@
   "encaixes_com_modelo": 6,
   "triangulos_vestido": 30000
  },
- "peso_mb": {
-  "corpo": 8.4,
-  "arma": 1.1,
-  "peca": 1.0,
-  "golpe": 0.02,
-  "som": 0.04,
-  "de_onde": "corpo e arma: medidos no jogo de hoje; peça: média da versão cheia; golpe: pacote de ações do Venâncio dividido pelo número delas; som: estimado"
- }
+ "peso_mb": {"corpo": 2.4, "arma": 0.3, "peca": 0.3, "golpe": 0.2, "som": 0.04, "de_onde": "arquivos da versão leve, antes de encolher para a página. corpo: medido (corpo.glb); peça e arma: meio da faixa de 0,1 a 0,5; golpe: venancio_acoes.glb, 3,1 MB com 16 ações; som: estimado"}
 }

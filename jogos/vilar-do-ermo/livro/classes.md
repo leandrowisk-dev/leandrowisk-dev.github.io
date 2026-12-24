@@ -1,7 +1,14 @@
 # Classes
-Cinco vilões do mesmo Portugal, uma geração depois da peste. Todos comandam mortos, cada um do seu jeito, porque sem eles nenhuma cidade cai. **Nenhum é cópia de outro jogo.**
+Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos comandam mortos, cada um do seu jeito, porque sem eles nenhuma cidade cai. **Nenhum é cópia de outro jogo.**
 
 **Regras comuns, conteúdo próprio.** Fórmula, crítico, estados, atributos, raridade e o jeito de encher a Ultimate são de todos. Árvore, habilidades, armas, peças, conjuntos e builds são de cada um, na sua pasta de `dados/`. Meta final de toda classe: a do Necromante.
+
+**História conferida e aprovada** (`personagens/classes.md`, no branch do Estúdio de Personagens).
+1. **Por que os mortos se levantam:** o morto fica preso a quem lhe negou alguma coisa, e se solta quando alguém lha dá. Venâncio negou o nome; o Capitão, a dispensa; a Barqueira, a outra margem; a Defumadora, a porta aberta; o Dizimeiro, o risco no rol. A Rezadeira serve contra os cinco, só com outra frase.
+2. **Nome, livro e luz verde-água são só do Venâncio.** Os outros não escrevem nem pedem nome, e cada um precisa de outra luz.
+3. **Em cada jogo, só um desce sobre a vila.** Com outra classe, Venâncio fica no mosteiro: a luz no campanário, a porta fechada, e a campainha que toca uma vez quando a vila cai.
+4. **Em grupo,** fizeram um trato até a primeira neve: cada um quer outra coisa. Classe repetida conta como um vilão só, nas falas e no fim.
+5. Muda por classe só o que se diz na cara do vilão, e a cena final com a Mécia.
 
 ## O que cada uma já tem, e o mínimo para ficar completa
 <!-- QUADRO -->
@@ -20,16 +27,19 @@ Cinco vilões do mesmo Portugal, uma geração depois da peste. Todos comandam m
 <!-- FIM QUADRO -->
 
 ## Necromante
-**Escreve o nome dos que caem, e eles se levantam para trabalhar.** Venâncio Cardo, o último dos quarenta e um. Recurso: **Calor**, que é também a vida dele. Atributo: Saber. Toma a cidade com os lacaios, que carregam a tranqueira e puxam a corda. No grupo, é o exército. Tudo o mais está nos capítulos: [árvore](arvore.md), [armas](armas.md), [armaduras](armaduras.md).
+**Cala-se onde entraria o nome, e os que ninguém nomeou se levantam para trabalhar.** Venâncio Cardo, o monge que enterrou os outros quarenta e um. Recurso: **Calor**, que é também a vida dele. Atributo: Saber. Toma a cidade com os lacaios, que carregam a tranqueira e puxam a corda. No grupo, é o exército. Tudo o mais está nos capítulos: [árvore](arvore.md), [armas](armas.md), [armaduras](armaduras.md).
 
 <!-- FICHAS -->
 ## Capitão sem Paga
-**Quatro soldados mortos, em formação, que batem ao toque do tambor.** Um mercenário a quem o rei não pagou. Os homens dele morreram de febre à espera, e ele não os dispensou.
+**Quatro soldados mortos, em formação, que batem ao toque do tambor.** Mem Cerdeira, 46 anos. Um capitão português a soldo do rei de Castela. A febre levou o rei e a companhia no mesmo cerco. Ninguém pagou, e ele não dispensou os homens.
 |  |  |
 |---|---|
 | Recurso | **Compasso, de 0 a 8.** Ganha: 1 por golpe que acerta no tempo do tambor. Gasta: ordens de formação. parado, desce 1 por segundo |
-| Quem o serve | Não ergue ninguém: só os quatro dele. Um corpo devolve um soldado caído, com a arma desse corpo |
+| Quem o serve | Não ergue ninguém: só os da companhia dele, que chama pelo posto. A terra leva um corpo e devolve um soldado, com a arma desse corpo |
 | Como toma a cidade | Os quatro em cunha são o aríete: a tranqueira cai a pancada, e o sino é tomado de assalto |
+| Quer da vila | O celeiro, os telhados e o inverno: é o soldo que lhe devem, e decidiu que Vilar o paga |
+| A vilania | A vila não lhe deve nada, e ele sabe. Também sabe que bastava dispensar os homens |
+| O que a Rezadeira diz | "Estás dispensado." |
 | Atributo e elementos | Força; osso, frio, raio |
 | No grupo | A linha: para quem vem e abre a guarda do chefe |
 | Corpo e silhueta | masculino; gibão, chapa num ombro só, tambor às costas |
@@ -43,54 +53,63 @@ Cinco vilões do mesmo Portugal, uma geração depois da peste. Todos comandam m
 | Armadura | **Gibão**: Anda 8% mais depressa em formação; **Cota de malha**: Quem o fere de perto leva 10% de volta; **Chapa**: Não é empurrado nem tropeça |
 
 ## Barqueira
-**Manda na maré: enche, e os afogados vêm; vaza, e ela puxa todos.** Fazia a travessia do rio. No tempo da peste, cobrou para levar, e não chegou à outra margem.
+**Manda no rio: enche, e os afogados vêm; vaza, e ela puxa todos.** Ouroana Barbeita, 38 anos. Fazia a travessia do rio. Na peste, cobrou para levar e deixou a gente a meio caminho.
 |  |  |
 |---|---|
-| Recurso | **Maré, que sobe e desce sozinha a cada 20 s.** Ganha: o tempo. Gasta: nada: cada habilidade muda conforme a maré está cheia ou vazia |
+| Recurso | **Rio, que enche e vaza sozinho a cada 20 s.** Ganha: o tempo. Gasta: nada: cada habilidade muda conforme o rio está na cheia ou na vazante |
 | Quem o serve | Na cheia os afogados saem da água; na vazante voltam a ela |
 | Como toma a cidade | A onda leva a tranqueira na cheia; na vazante, a corda do sino é puxada do rio |
+| Quer da vila | A ponte no chão, para o vale voltar a passar na barca dela |
+| A vilania | Largava os que fugiam doentes numa ilhota e dizia que era a outra margem. Quando a cheia veio, ouviu e não voltou |
+| O que a Rezadeira diz | "Já chegaste." |
 | Atributo e elementos | Força; frio, raio, osso |
 | No grupo | O ritmo: junta o grupo para os outros baterem |
-| Corpo e silhueta | feminino; calças arregaçadas, capa de oleado, vara às costas |
-| Cheia | **Onda de cheia**: Na cheia: uma onda de 8 m leva todos e deixa-os Molhados, com 3 mortos na crista; **Remanso**: Segura a maré onde está por 6 s |
+| Corpo e silhueta | feminino; saia apanhada entre as pernas, como calça; capa curta de couro ensebado, vara às costas |
+| Cheia | **Onda de cheia**: Na cheia: uma onda de 8 m leva todos e deixa-os Molhados, com 3 mortos na crista; **Remanso**: Segura o rio como está por 6 s |
 | Vazante | **Rede**: Na vazante: lança a rede, pega até 4 e arrasta-os para junto dela |
-| Barca | **Passagem**: Atravessa 9 m de pé na barca, por cima de água ou de gente, e leva os mortos; **Linha de ferro**: Lança o arpão preso a uma corrente; em água, o raio corre por toda a poça |
-| Ultimates | **A cheia grande** (toma o chão): Por 9 s o rio vem até ela: tudo é água, todos ficam Molhados, e a maré não desce. *O ronco chega antes da água; depois só madeira a bater em madeira*; **A outra margem** (salva da derrota): Ela entra na barca e sai de cena por 3 s; volta onde quiser, com metade da vida que tinha perdido, e os mortos de pé. *A tela cobre-se de névoa, um remo bate três vezes* |
+| Barca | **Passagem**: Atravessa 9 m de pé na barca, por cima de água ou de gente, e leva os mortos; **Linha de ferro**: Lança o gancho da barca, preso à corrente de amarrar; em água, o raio corre por toda a poça |
+| Ultimates | **A cheia grande** (toma o chão): Por 9 s o rio vem até ela: tudo é água, todos ficam Molhados, e o rio não vaza. *O ronco chega antes da água; depois só madeira a bater em madeira*; **A outra margem** (salva da derrota): Ela entra na barca e sai de cena por 3 s; volta onde quiser, com metade da vida que tinha perdido, e os mortos de pé. *A tela cobre-se de névoa, um remo bate três vezes* |
 | Armas | **Vara de barca** (golpe-assinatura): Empurra 2 m na cheia, puxa 2 m na vazante; **Fisga**: Crava e prende: o golpe seguinte puxa a pessoa; **Rede de mão**: Cobre quem está à frente e deixa-o com Lentidão; fere pouco; **Faca de escama**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo |
 | Armadura | **Pele de enguia**: Na vazante, anda 15% mais depressa; **Escama**: Na cheia, não tropeça |
 
 ## Defumadora
-**Os mortos só andam dentro do fumo dela.** A mulher paga para defumar as casas da peste. Fechou portas com gente viva dentro.
+**Os mortos só andam dentro do fumo dela.** Brites Louredo, 52 anos. Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro.
 |  |  |
 |---|---|
-| Recurso | **Fumo.** Ganha: queimar ervas e corpos. Gasta: cada nuvem gasta; sem nuvem, não há mortos |
+| Recurso | **Fumo.** Ganha: queimar ervas, palha e roupa velha. Gasta: cada nuvem gasta; sem nuvem, não há mortos |
 | Quem o serve | Todos os corpos dentro da nuvem levantam-se; fora dela, caem |
-| Como toma a cidade | O fumo entra pelas frestas: os defensores saem a tossir, e os mortos dela apodrecem a barricada por dentro |
-| Atributo e elementos | Vigor; podridão, fogo, osso |
+| Como toma a cidade | O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro |
+| Quer da vila | Fechar a vila inteira, uma porta de cada vez: quem escapou de uma casa mora lá e pode contar |
+| A vilania | A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu |
+| O que a Rezadeira diz | "A porta está aberta." |
+| Atributo e elementos | Vigor; fogo, osso |
 | No grupo | O terreno: decide onde se luta |
-| Corpo e silhueta | feminino; saia presa à cinta, máscara de pano, turíbulo |
-| Zimbro | **Nuvem de zimbro**: Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair; **Cheiro doce**: Quem respira esquece-se dela por 4 s e anda para dentro da nuvem |
-| Vento | **Fole**: Sopra todas as nuvens 6 m para onde aponta, com os mortos dentro; **Casa fechada**: As nuvens param de se gastar enquanto ela não sair do lugar |
+| Corpo e silhueta | feminino; saia presa à cinta, máscara de pano (nunca de bico), braseiro de corrente |
+| Zimbro | **Nuvem de zimbro**: Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair. Os vivos lá dentro ficam com Fuligem: perdem vida devagar, e não passa de pessoa a pessoa; **Cheiro de casa**: Quem respira julga que é o fumo do seu lume, e anda para dentro da nuvem por 4 s |
+| Vento | **Fole**: Sopra todas as nuvens 6 m para onde aponta, com os mortos dentro; **Ar parado**: As nuvens param de se gastar enquanto ela não sair do lugar |
 | Lume | **Pegar fogo**: A nuvem mirada arde de uma vez, e acaba |
-| Ultimates | **Dia sem sol** (toma o chão): O fumo cobre a tela inteira por 8 s: todo corpo anda, e os vivos só veem a 2 m. *O céu amarela, e só se ouve tossir*; **A casa toda** (contagem que explode): Fecha o grupo num círculo de fumo por 4 s; na quinta batida, arde tudo o que está dentro. *Uma porta que se tranca, quatro pancadas do lado de dentro, e o clarão* |
-| Armas | **Turíbulo** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Forcado de monda**: Finca e puxa a pessoa 1 m para dentro da nuvem; **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Molho de zimbro**: Atira um punhado que arde devagar no chão |
+| Ultimates | **Dia sem sol** (toma o chão): O fumo cobre a tela inteira por 8 s: todo corpo anda, e os vivos só veem a 2 m. *O céu amarela, e só se ouve o fole*; **O último fole** (contagem que explode): Fecha o grupo num círculo de fumo por 4 s; no quinto sopro, o fumo acende por cima. *Quatro sopros de fole, cada um mais fundo, e o clarão* |
+| Armas | **Braseiro de corrente** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Gancho de roupa**: Engancha e puxa a pessoa 1 m para dentro da nuvem; **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Molho de zimbro**: Atira um punhado que arde devagar no chão |
 | Armadura | **Linho encerado**: Dentro da nuvem os estados duram metade; **Capa de ervas**: A nuvem anda com ela |
 
 ## Dizimeiro
-**Quem lhe deve morre a dever, e levanta-se para pagar.** O cobrador das rendas do bispo. Depois da peste continuou a cobrar, também aos mortos.
+**Quem ele não riscou do rol continua a trabalhar.** Paio Soutelo, 57 anos. O clérigo que recolhe o dízimo para a tulha do bispo. A peste levou metade do rol, e ele não riscou ninguém.
 |  |  |
 |---|---|
-| Recurso | **Dívida, até 5 por pessoa.** Ganha: assentar e riscar nomes. Gasta: cobrar: a dívida vira dano, ou vira trabalho |
-| Quem o serve | Só quem cai a dever se levanta, e por tempo contado |
-| Como toma a cidade | Os devedores carregam a própria tranqueira para fora: cada ponto de Dívida é 4 s de trabalho |
+| Recurso | **Assento, até 5 por pessoa.** Ganha: assentar. Gasta: recolher: o assento vira dano, ou vira trabalho |
+| Quem o serve | Só quem cai assentado se levanta, e por tempo contado |
+| Como toma a cidade | Os assentados carregam a própria tranqueira para fora: cada assento vale 4 s de jeira |
+| Quer da vila | O dízimo de sessenta casas, quando só trinta e poucas têm fumo |
+| A vilania | Para não confessar um rol falso, tira aos vivos a parte dos mortos. Quando não chega, põe os mortos a trabalhar |
+| O que a Rezadeira diz | "Estás riscado." |
 | Atributo e elementos | Comando; frio, osso, raio |
 | No grupo | O chefe: marca um, e todos os outros batem mais nele |
-| Corpo e silhueta | masculino; capa curta, bolsa e chaves, rol debaixo do braço |
-| Rol | **Assento**: Assenta uma dívida em quem está à frente, até 5. Quem cai a dever levanta-se e trabalha 4 s por ponto; **Cobrar**: Cobra todas as dívidas à vista: 6 de frio por ponto, e a dívida acaba; **Juros**: Por 8 s, toda dívida à vista sobe 1 ponto a cada 2 s |
-| Penhor | **Penhora**: Toma a ferramenta de uma pessoa por 6 s: ela fica com Fraqueza, ele com um escudo; **Fiador**: Liga duas pessoas a até 8 m: metade do que fere uma fere a outra |
-| Ultimates | **Dia de São Miguel** (vira a horda): É dia de pagar: por 8 s todos à vista devem 5, e quem cai a dever trabalha o dobro do tempo. *Moedas a cair numa mesa, cada vez mais depressa, e os nomes riscados no ar*; **A arca** (invoca algo enorme): Uma arca de ferro do tamanho de um carro cai no campo e engole quem encosta, até 3; abre-se ao fim de 6 s, e eles saem do lado dele. *Um baque que apaga o resto, e a tranca a rodar* |
-| Armas | **Rol de rendas** (golpe-assinatura): Risca um nome no ar: fere de longe quem ele mira, e cada risco é 1 ponto de Dívida; **Vara de medir**: Bate com a ponta: quem está a dever leva 1 golpe a mais; **Balança de ferro**: Dois pratos na corrente: o segundo golpe fere o que o primeiro não feriu; **Besta de cobrador**: Um virote; se a pessoa deve 5, atravessa-a |
-| Armadura | **Beca**: Quem lhe deve bate 10% mais fraco; **Sobrepeliz de chapa**: Cada dívida cobrada dá um escudo |
+| Corpo e silhueta | masculino; tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, rol aberto nas duas mãos |
+| Rol | **Assento**: Assenta quem está à frente, até 5. Quem cai assentado levanta-se e trabalha 4 s por ponto; **Recolha**: Recolhe todos os assentos à vista: 6 de frio por ponto, e o assento acaba; **Leitura do rol**: Lê o rol em voz alta por 8 s: todo assentado à vista ganha 1 ponto a cada 2 s |
+| Tulha | **Embargo**: Embarga a ferramenta de uma pessoa por 6 s: ela fica com Fraqueza, ele com um escudo; **Mesma casa**: Duas pessoas a até 8 m contam como uma casa só: metade do que fere uma fere a outra |
+| Ultimates | **Dia de São Miguel** (vira a horda): Por 8 s todos à vista ficam com 5 assentos, e quem cai assentado trabalha o dobro do tempo. *Grão a cair numa tulha, cada vez mais depressa, e o rol lido em voz alta*; **A tulha** (invoca algo enorme): Uma caixa de grão do tamanho de um carro, de madeira, com a cruz do cabido na tampa, cai no campo e engole quem encosta, até 3; abre-se ao fim de 6 s, e eles saem do lado dele. *Um baque que apaga o resto, e a tampa a bater* |
+| Armas | **Rol do dízimo** (golpe-assinatura): Assenta uma casa no ar: fere de longe quem ele mira, e cada golpe é 1 Assento; **Vara do cabido**: Vara de cerimônia, com remate de cruz: quem está assentado leva 1 golpe a mais; **Medidas de grão**: Dois alqueires de madeira ferrada numa corrente: o segundo golpe fere o que o primeiro não feriu; **Besta do cabido**: Um virote; se a pessoa tem 5 assentos, atravessa-a |
+| Armadura | **Sobrepeliz**: Quem está assentado bate 10% mais fraco; **Murça de chapa**: Cada assento recolhido dá um escudo |
 <!-- FIM FICHAS -->
 
 ## Molde de classe
@@ -107,20 +126,24 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 | 7 | **Peças:** 6 encaixes × 6 níveis (os mesmos de todos os heróis, com a forma da classe) e uma linha a mais. Até 30 mil triângulos vestido | Personagens |
 | 8 | Efeito de cada habilidade por código; uns 12 sons | Efeitos, Som |
 
-**Saia ou capa comprida em no máximo duas classes:** Necromante e Defumadora. O Dizimeiro usa capa curta por isso.
+**Saia ou capa comprida em no máximo duas classes:** Necromante e Defumadora. O Dizimeiro usa murça curta, e sobrepeliz só até o joelho, por isso.
 
 ### A conta, por classe
 <!-- PRODUCAO -->
 | Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças: níveis do kit e linhas | Peso, estimado |
 |---|---|---|---|---|---|---|
-| **Necromante** | 4 (curta) | 11 | já existe | 2 | os 6 níveis já existem; 10 de linha nova | 13 MB |
-| **Capitão sem Paga** | 12 (comprida em duas mãos, curta com escudo, arco e besta) | 23 | masculino | 5 | 36 e 5 | 20 MB |
-| **Barqueira** | 0 (nenhuma nova) | 21 | feminino | 4 | 36 e 5 | 19 MB |
-| **Defumadora** | 4 (livro ou foco) | 21 | feminino | 4 | 36 e 5 | 19 MB |
-| **Dizimeiro** | 0 (nenhuma nova) | 22 | masculino | 4 | 36 e 5 | 19 MB |
+| **Necromante** | 4 (curta) | 11; 6 já chegaram | já existe; falta o gigante do Ossário | 6 (3 armas e 3 de mão esquerda) | os 6 níveis já existem; 10 de linha nova | 8 MB |
+| **Capitão sem Paga** | 12 (comprida em duas mãos, curta com escudo, arco e besta) | 23 | masculino | 5 | 36 e 5 | 13 MB |
+| **Barqueira** | 0 (nenhuma nova) | 21 | feminino | 4 | 36 e 5 | 10 MB |
+| **Defumadora** | 4 (livro ou foco) | 21 | feminino | 4 | 36 e 5 | 11 MB |
+| **Dizimeiro** | 0 (nenhuma nova) | 22 | masculino | 4 | 36 e 5 | 10 MB |
 <!-- FIM PRODUCAO -->
 
-Só se carrega a classe escolhida e o que está vestido: na mão do jogador, uma classe pesa o corpo, uma arma e cinco peças. Corpo e arma foram medidos no jogo de hoje; o resto é estimativa, com a versão cheia das peças. A versão leve deve baixar isto, e ainda não foi medida.
+**Do Necromante já chegaram 16 ações,** 6 delas das 11 só dele; nenhuma foi testada no jogo. Tempos e reservas: [animacoes.json](dados/comum/jogo/animacoes.json). Faltam cinco próprias e os golpes da pega curta.
 
-## A resolver com o Roteirista
-O Dizimeiro cobra a renda do bispo: cristão, do cabido, e assim tem de se ver. A Defumadora não envenena poços nem espalha a peste: ela fecha portas. Os dois cuidados evitam repetir calúnias da época.
+Só se carrega a classe escolhida e o que está vestido. O peso soma corpo, armas novas, uma linha de peças, animações e sons, pelos arquivos da **versão leve, antes de encolher para a página**: corpo 2,4 MB, medido; peça e arma 0,3 MB, meio da faixa; cada animação 0,2 MB, medido no pacote de 16. O que mais pesa numa classe nova são as animações.
+
+## Dois cuidados que não se negociam
+**Defumadora:** não envenena, não espalha doença, não queima gente. O estado dela é a **Fuligem**, que vem só da nuvem e não passa de pessoa a pessoa. Máscara de pano, nunca de bico. As portas fechadas contam-se, não se mostram.
+**Dizimeiro:** clérigo do cabido, com rol, dízimo, tulha e jeira. Homem direito, de feições comuns e cara barbeada, sem amarelo nem chapéu pontudo.
+Os dois evitam repetir calúnias da época contra os judeus. Nenhum boato do jogo culpa um povo ou um doente. `conferir.py` acusa as palavras proibidas nos textos e nos identificadores.

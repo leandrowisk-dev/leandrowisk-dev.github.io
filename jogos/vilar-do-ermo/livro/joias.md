@@ -14,7 +14,7 @@
 <!-- CONJUNTOS -->
 | Conjunto | Junta | 2 | 4 |
 |---|---|---|---|
-| **Do sineiro** | Procissão e Pira | Corpo dura 4 s a mais | A cada 6 corpos gastos, de qualquer jeito, o próximo Estalar sai sem gastar nada e sem recarga |
+| **Da campainha** | Procissão e Pira | Corpo dura 4 s a mais | A cada 6 corpos gastos, de qualquer jeito, o próximo Estalar sai sem gastar nada e sem recarga |
 | **Da geada** | Mão Fria e Cova Rasa | +8% de dano em quem está Vulnerável | Golpe em quem tem Veneno ou Queimadura dá Congelamento por 0,8 s, uma vez a cada 6 s por pessoa |
 | **Do cárcere** | Abade e Silêncio | 4% menos dano recebido | Com 3 lacaios ou menos em campo, cada conta vazia ou nome no livro dá +1,5% de dano a todos os dele, até 10% |
 | **Do escrivão** | Mão Fria e Procissão | Lacaios batem 8% mais em quem ele acertou há até 3 s | Golpe dele que derruba faz todos os lacaios baterem já, uma vez a cada 4 s |

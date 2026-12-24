@@ -1,17 +1,21 @@
 {
  "nome": "Defumadora",
- "quem": "A mulher paga para defumar as casas da peste. Fechou portas com gente viva dentro",
+ "pessoa": "Brites Louredo",
+ "idade": 52,
+ "quem": "Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro",
  "frase": "Os mortos só andam dentro do fumo dela",
+ "quer": "Fechar a vila inteira, uma porta de cada vez: quem escapou de uma casa mora lá e pode contar",
+ "vilania": "A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu",
+ "rezadeira": "A porta está aberta",
  "recurso": {
   "nome": "Fumo",
-  "ganha": "Queimar ervas e corpos",
+  "ganha": "Queimar ervas, palha e roupa velha",
   "gasta": "Cada nuvem gasta; sem nuvem, não há mortos"
  },
- "conquista": "O fumo entra pelas frestas: os defensores saem a tossir, e os mortos dela apodrecem a barricada por dentro",
+ "conquista": "O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro",
  "como_ergue": "Todos os corpos dentro da nuvem levantam-se; fora dela, caem",
  "atributo": "vigor",
  "elementos": [
-  "podridao",
   "fogo",
   "osso"
  ],
@@ -23,7 +27,7 @@
  "coop": "O terreno: decide onde se luta",
  "corpo": "feminino",
  "saia_comprida": true,
- "silhueta": "Saia presa à cinta, máscara de pano, turíbulo",
+ "silhueta": "Saia presa à cinta, máscara de pano (nunca de bico), braseiro de corrente",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Confere o livro: cada classe, o que é comum, e os capítulos. Sem erro = sai com 0.
   conferir.py          tudo        conferir.py CLASSE   só uma classe e o comum"""
-import json, re, sys
+import json, re, sys, unicodedata
 from collections import Counter
 import ler
 from ler import AQUI, catalogo, classes, comum, ficha, jogo
@@ -10,7 +10,8 @@ def ver(ok, *m):
     if not ok: erros.append(" ".join(map(str, m)))
 EST, PEGA, META = comum("estados"), comum("pegas"), ler.le(ler.D / "comum/metas.json")
 PEC, ATR, VOC, ELE, COMB = (jogo(n) for n in "pecas atributos vocabulario elementos combate".split())
-ESTADOS = set(EST["itens"]); RECURSOS = ESTADOS | set(EST["recursos_fora_dos_estados"])
+ESTADOS = set(EST["itens"]); RECURSOS = ESTADOS | set(EST["recursos_fora_dos_estados"]) | set(EST["so_de_uma_classe"])
+ANI = jogo("animacoes")["itens"]
 CORPO = ("arma", "cabeca", "peito", "bracos", "pernas", "pes")
 SOLTOS = {"golpe", "critico", "sangramento", "conjurar", "colher", "erguer", "ultimate", "morte_de_lacaio", "morte", "uma_habilidade"}
 SEM_GRUPO = {"dano_de_" + e: "dano_de_elemento_pct" for e in ELE["elementos"]} | {"resiste_a_" + e: "resiste_a_pct" for e in ("fogo", "luz", "raio")}
@@ -168,6 +169,25 @@ def entre():
 CAP = "LEIA classes equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
 VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|mana)\b"
+TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
+# história conferida: o que estas duas classes nunca dizem, nem nos textos nem nos identificadores
+SEM = {"defumadora": r"casa toda|contag(?!em\b)|contamin|\btoss|podr|apodrec|veneno|envenen|\bpeste\b|queima\w* (?:\w+ ){0,3}corpo|\b(?:ervas|palha) e corpos|\bpoco\b|turibulo|forcado|cheiro doce|pancadas do lado",
+       "dizimeiro": r"divida|\bdev(?:e|em|er|ia|iam|edor\w*)\b|endivid|\bjuros?\b|penhor|fiador|moeda|balanca|\bbolsas?\b|cobra|cobro|\barcas?\b|\busur|\bouro\b|\brendas?\b|\bchaves?\b|\bpag(?:a|ar|am|ou)\b|riscar? um nome"}
+def limpa(s): return "".join(x for x in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(x)).replace("_", " ")
+def historia():
+    cap = (AQUI / "classes.md").read_text() if (AQUI / "classes.md").exists() else ""
+    for c, r in SEM.items():
+        partes = {p.name: p.read_text() for p in (ler.D / c).glob("*.json")}
+        m = re.search(rf"^## {ficha(c)['nome']}\n(.*?)(?=^## |<!-- FIM)", cap, flags=re.S | re.M); partes["classes.md"] = m.group(1) if m else ""
+        for n, s in partes.items():
+            for x in re.finditer(r, limpa(s)): ver(False, f"{c}/{n}", "palavra proibida pela história:", x.group(0))
+    for x in EST["so_de_uma_classe"]:
+        for c in classes():
+            if c != EST["so_de_uma_classe"][x]["classe"]: ver(not any(x in y.get("produz", []) + y.get("aproveita", []) for n in ("habilidades", "armas", "poderes") for y in catalogo(c, n).values()), c, "usa um estado que é só de outra classe:", x)
+    for p in [*ler.D.rglob("*.json"), *(AQUI / (n + ".md") for n in CAP if (AQUI / (n + ".md")).exists())]:
+        for x in re.finditer(TROCADOS, p.read_text().split("<!-- GLOSSARIO -->")[0]): ver(False, p.name, "nome trocado pela conferência de história:", x.group(0))
+    for c in classes(): ver(all(ficha(c).get(k) for k in ("pessoa", "quer", "vilania", "rezadeira")), c, "sem pessoa, o que quer, por que é vilão ou o que a Rezadeira diz")
+    for h, x in catalogo("necromante", "habilidades").items(): ver(x["animacao"] in ANI, "necromante/" + h, "animação que não está em animacoes.json:", x["animacao"])
 def capitulos():
     frase = {}
     for n in CAP:
@@ -198,7 +218,7 @@ if __name__ == "__main__":
         try: classe(c)
         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
     if quais == classes() and not erros:
-        entre(); capitulos()
+        entre(); historia(); capitulos()
         if not erros: em_dia()
     for a in avisos: print("aviso:", a)
     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")

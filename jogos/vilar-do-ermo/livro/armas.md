@@ -11,7 +11,10 @@
 6. **Pega é o grupo de animação.** São seis no jogo todo. A classe que usa uma pega já feita muda a postura, o ritmo, o alcance e o efeito, e ganha um golpe só dela.
 7. **Cada classe tem um golpe-assinatura.** O do Necromante é o do Tenebrário: apagar as sete velas.
 8. As primeiras armas novas usam a pega que já existe (comprida numa mão): Pá, Tenebrário, Gadanha. As curtas vêm depois.
-9. **A matraca, e não o sino:** ele só tocou o sino uma vez.
+9. **A matraca, e não a campainha:** essa ele toca uma vez por chamado, nunca duas. Para bater em compasso, serve a madeira.
+10. **Báculo de luz fria:** com arma curta, nos gestos de cajado o báculo surge na mão dele em 0,1 s, de baixo para cima, e a curta some. No fim, ou se ele cancela, troca de volta em 0,15 s.
+11. **Gadanha:** o corpo alcança 1,7 m, e o rastro da lâmina leva o golpe a 2,6 m. Se não se ler na tela, baixa-se o número.
+12. O que vai na mão esquerda pende da anca. A **Candeia** arde na luz fria do livro, nunca em chama amarela.
 
 ### Do Necromante
 <!-- TIPOS -->
@@ -38,12 +41,12 @@ Cada uma: três golpes encadeados e um forte. Passar um golpe de um corpo para o
 <!-- PEGAS -->
 | Pega | Base | Quem usa |
 |---|---|---|
-| **Comprida numa mão** | existe (cajado, mão direita) | Necromante: Cajado, Pá, Tenebrário, Gadanha; Capitão sem Paga: Chuço; Barqueira: Fisga; Defumadora: Forcado de monda; Dizimeiro: Vara de medir |
+| **Comprida numa mão** | existe (cajado, mão direita) | Necromante: Cajado, Pá, Tenebrário, Gadanha; Capitão sem Paga: Chuço; Barqueira: Fisga; Defumadora: Gancho de roupa; Dizimeiro: Vara do cabido |
 | **Comprida em duas mãos** | nova | Capitão sem Paga: Acha; Barqueira: Vara de barca |
-| **Curta** | nova | Necromante: Matraca, Raspadeira; Capitão sem Paga: Maça; Barqueira: Rede de mão, Faca de escama; Defumadora: Tocha; Dizimeiro: Balança de ferro |
+| **Curta** | nova | Necromante: Matraca, Raspadeira; Capitão sem Paga: Maça; Barqueira: Rede de mão, Faca de escama; Defumadora: Tocha; Dizimeiro: Medidas de grão |
 | **Curta com escudo** | nova | Capitão sem Paga: Espada e escudo |
-| **Arco e besta** | nova | Capitão sem Paga: Besta; Dizimeiro: Besta de cobrador |
-| **Livro ou foco** | nova | Defumadora: Turíbulo, Molho de zimbro; Dizimeiro: Rol de rendas |
+| **Arco e besta** | nova | Capitão sem Paga: Besta; Dizimeiro: Besta do cabido |
+| **Livro ou foco** | nova | Defumadora: Braseiro de corrente, Molho de zimbro; Dizimeiro: Rol do dízimo |
 <!-- FIM PEGAS -->
 
 ## O que não faz

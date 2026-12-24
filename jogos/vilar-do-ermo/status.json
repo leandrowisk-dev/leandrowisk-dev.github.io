@@ -6,10 +6,10 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-24T18:38:24+00:00",
+      "inicio": "2026-12-24T22:40:14+00:00",
       "estado": "concluido",
-      "nota": "Livro pronto: 5 classes, 17 builds",
-      "fim": "2026-12-24T19:35:10+00:00"
+      "nota": "Livro pronto: classes, arsenal e DPS",
+      "fim": "2026-12-24T22:44:48+00:00"
     },
     "programador": {
       "inicio": "2026-12-24T21:16:34+00:00",
@@ -29,5 +29,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T21:16:34+00:00"
+  "atualizado": "2026-12-24T22:44:48+00:00"
 }

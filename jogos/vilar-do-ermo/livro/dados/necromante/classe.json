@@ -1,7 +1,11 @@
 {
  "nome": "Necromante",
- "quem": "Venâncio Cardo, o último dos quarenta e um",
- "frase": "Escreve o nome dos que caem, e eles levantam-se para trabalhar",
+ "pessoa": "Venâncio Cardo",
+ "quem": "O monge que enterrou os outros quarenta e um",
+ "frase": "Cala-se onde entraria o nome, e os que ninguém nomeou se levantam para trabalhar",
+ "quer": "Os nomes dos vivos",
+ "vilania": "Pergunta o nome, e quem o dá fica preso a ele",
+ "rezadeira": "O nome certo",
  "recurso": {
   "nome": "Calor",
   "ganha": "Dízimo dos lacaios, colher corpos",

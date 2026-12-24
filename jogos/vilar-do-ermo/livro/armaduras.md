@@ -25,7 +25,7 @@
 | Encaixe | Do Claustro | Do Ossário | Da Cova |
 |---|---|---|---|
 | **Cabeça** | Coifa: Conjura 5% mais depressa | Capuz: +6% de dano dos lacaios | Carapuço: Cada queda feita por ele acelera o golpe 3% por 3 s, até 3 vezes |
-| **Peito** | Cilício: Quando ele apanha, os lacaios a até 5 m batem 5% mais por 3 s | Hábito: +10 de calor | Arreio de caixão: Sem lacaio a até 5 m, leva 2% menos dano |
+| **Peito** | Cilício: Quando ele apanha, os lacaios a até 5 m batem 5% mais por 3 s | Hábito: +10 de calor | Arreio de cova: Sem lacaio a até 5 m, leva 2% menos dano |
 | **Braços** | Mangas de copista: Ergue e colhe 5% mais depressa | Braçais: +6% de vida dos lacaios | Luvas de corda: O golpe chega 3% mais longe e empurra mais |
 | **Pernas** | Barra pesada: Só tropeça com golpe 8% maior | Grevas: 2% menos dano recebido | Joelheiras: Depois de levar um golpe, anda 4% mais depressa por 2 s |
 | **Pés** | Sandálias: Depois de uma habilidade, anda 4% mais depressa por 2 s | Botas: 3% menos recarga | Tamancos: Passar por cima de um corpo dá 1 de calor, uma vez por corpo |
