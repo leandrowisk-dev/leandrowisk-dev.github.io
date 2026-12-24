@@ -21,3 +21,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Acerto de malha entregue e aprovado (`acerto.py`). Próximo: animação, depois da Maria.
 - 2026-12-24 — Animador entregou as animações; Diretor aprovou todas menos a `death`: o cabo atravessa o ombro do 15 ao 25.
 - 2026-12-24 — Usuário apontou o braço esquerdo torcido no `attack`. Diretor retirou a aprovação; correção com o Animador, com conferência de pose em todas as ações.
+- 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.

@@ -39,12 +39,13 @@
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
       "estado": "correcao",
-      "nota": "Perna sobre o avental no ataque"
+      "nota": "Corrigindo braços e alerta"
     },
     "revisor": {
       "inicio": "2026-12-24T00:49:37+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo o ataque novo"
+      "estado": "concluido",
+      "nota": "Devolveu: braços e punhos",
+      "fim": "2026-12-24T02:28:54+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-23T23:08:51+00:00",
@@ -52,6 +53,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T01:24:37+00:00",
-  "rodada": 5
+  "atualizado": "2026-12-24T02:28:54+00:00",
+  "rodada": 6
 }

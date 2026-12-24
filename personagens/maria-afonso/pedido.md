@@ -23,3 +23,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Vão do cabelo fechado (`acerto.py`). Vai para o Animador.
 - 2026-12-23 — Animador entregou as oito ações; Diretor aprovou. `attack` é uma varrida de combate; `work-loop` é o gesto do forno.
 - 2026-12-24 — `attack`: fechar a mão esquerda no cabo, quadros 12 a 16.
+- 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.

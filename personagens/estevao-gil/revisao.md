@@ -115,3 +115,44 @@ Inspetor sem problemas nas duas versões: 17 985 e 4 980 triângulos, 1,771 e 1,
    - `design.json`, linha 201: tirar `, "tiras": "couro"` de `subpartes`.
    - `prompts-imagem.md`, linha 8: "open at the front with two leather ties" → "open at the front, held by the belt".
 3. **[Props] `props.md`, linha 58:** "Não conferido: dedos fechados no cabo" → conferido: as duas mãos fecham no cabo.
+
+## Rodada 3 — 2026-12-24: `attack` de combate e `work-loop`
+
+**Veredito:** CORREÇÕES NECESSÁRIAS. O golpe está bom; os braços, não.
+
+### O que mudou nos arquivos
+Comparado com a versão aprovada, antes do commit `10917e2`, nos `.glb` da cheia e da leve: malha, UV, pesos, imagens, material e esqueleto **idênticos**; as outras
+seis ações, diferença 0,0; o `attack` antigo é o `work-loop`, diferença 0,0. `.fbx` igual ao `.glb` nas oito ações, até 0,01 mm. Inspetor sem problemas
+nas duas versões. O `attack` novo começa e acaba no parado (0,02 mm), e a arma não atravessa corpo nem roupa em nenhum quadro.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| `attack` como golpe | ✅ | Lê como machadada a 52° e de frente: sobe atrás do ombro, passo, desce em diagonal do ombro ao peito, volta à guarda |
+| `attack`, mãos e punhos | ❌ | Correção 2 |
+| `work-loop` e `death`, mãos | ❌ | Correção 3 |
+| `idle-loop`, `walk-loop`, `run-loop`, `hit`, braços | ✅ | Ombro, cotovelo, punho e dedos parecem de gente |
+
+Folhas de perto, do quadril para cima, 400 px, de frente e a 45°, na cheia (a leve tem os mesmos ossos): `attack`, `hit` e `run-loop` a cada 3
+quadros; `work-loop` e `death` (até o 27) a cada 4; `walk-loop` a cada 9; `idle-loop`, um. As juntas foram medidas em **todos** os quadros com `comum/bracos.py`. O `alert`
+não foi julgado: vai ser refeito.
+
+### Correções obrigatórias
+1. **[Animador] O antebraço esquerdo gira para o lado contrário da mão** (código comum, vale para todos os camponeses). Em
+   `camponeses/comum/animacao.py`, linha 545, `por_braco` usa `-s * self.PRONA * r["torce"]`. No braço direito (`s = -1`) o sinal sai certo; no
+   esquerdo sai trocado: em vez de o antebraço assumir metade da torção, o punho fica com uma vez e meia. Medido aqui: 105 de
+   105 quadros trocados na esquerda, 0 de 331 na direita.
+   → Usar `self.PRONA * r["torce"]` nos dois lados e resolver de novo as ações. A mão e a arma não saem do lugar: só a pele do antebraço muda.
+   Conferir: em todos os quadros com o antebraço girado, `ForeArm` e `Hand` giram para o mesmo lado, nos dois braços.
+2. **[Animador] No `attack`, do 10 ao 26, as mãos carregam o machado em vez de segurar.** A palma esquerda vira para cima de um quadro para o outro (63° do 9
+   para o 10) e fica assim no golpe e na parada: torcida até 120° e dobrada 60°, como punho quebrado. A direita também vai de palma para cima, e do 22
+   ao 29 os dedos se abrem.
+   → Mãos por cima do cabo, polegar fechado, e a virada do punho espalhada por vários quadros. Conferir nas folhas de frente e a 45°, do 9 ao 30: nenhuma palma à
+   vista, nenhum salto de mais de 30° por quadro no punho.
+3. **[Animador] O mesmo no `work-loop` e na `death`.** `work-loop`, 15 a 40: as duas palmas para cima (torção de 112°; salto de 78° no 14). `death`, 6 a 13: punhos dobrados
+   de lado, 55° no esquerdo e 42° no direito (limite 32), e mão esquerda espalmada no cabo.
+   → Mesma pega do `attack` corrigido. O `work-loop` pode ficar por último, pela prioridade do pedido.
+   Já existia nas rodadas 1 e 2, e eu aprovei sem olhar as mãos de perto.
+
+### Observação menor (não bloqueia)
+- **[Animador] Leve, `attack` 11 a 24 e `work-loop`:** entre o velo e a túnica, abaixo do cinto e à esquerda dele, abre uma fresta escura de uns 2 × 3 cm. Só de perto.

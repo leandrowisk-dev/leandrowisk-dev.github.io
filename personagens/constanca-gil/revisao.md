@@ -130,3 +130,35 @@ Inspetor sem problemas nas duas versões: 17 957 e 4 965 triângulos, 1,657 m, 6
 4. **[Designer] Chapéu, opcional:** o design diz Ø 320 e o modelo tem 336, desvio já registrado no `modelo.md`. Se quiser igualar: `design.md`, linhas
    20, 47 e 145; `design.json`, linhas 139 e 174; `../camponeses/design.md`, linhas 34 e 63.
 5. **[Props] `props.md`, linha 58:** "Não conferido: dedos fechados no cabo da foice" → conferido no modelo final.
+
+## Rodada 3 — 2026-12-24: `attack` de combate e `work-loop`
+
+**Veredito:** CORREÇÕES NECESSÁRIAS. O golpe lê bem; o punho da foice, não.
+
+### O que mudou nos arquivos
+Comparado com a versão aprovada, antes do commit `10917e2`, nos `.glb` da cheia e da leve: malha, UV, pesos, imagens, material e esqueleto **idênticos**; as outras
+seis ações, diferença 0,0; o `attack` antigo é o `work-loop`, diferença 0,0. `.fbx` igual ao `.glb` nas oito ações, até 0,01 mm. Inspetor sem problemas
+nas duas versões. O `attack` novo começa e acaba no parado (0,02 mm), e a arma não atravessa corpo nem roupa em nenhum quadro.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| `attack` como golpe | ✅ | Foice atrás do ombro, passo, corte em diagonal, mão esquerda na frente do rosto, volta à guarda. A lâmina de fio no 13 foi aceita pelo Diretor |
+| `attack`, punho direito | ❌ | Correção 2 |
+| Outras ações, braços | ✅ | Parecem de gente. O `bracos.py` acusa o ombro direito no `run-loop` (102°, limite 90), mas a pose é natural |
+
+Folhas de perto, do quadril para cima, 400 px, de frente e a 45°, na cheia (a leve tem os mesmos ossos): `attack`, `hit` e `run-loop` a cada 3
+quadros; `work-loop` a cada 3; `death` (até o 24) a cada 5; `walk-loop` a cada 9; `idle-loop`, um. As juntas foram medidas em **todos** os quadros com `comum/bracos.py`. O `alert`
+não foi julgado: vai ser refeito.
+
+### Correções obrigatórias
+1. **[Animador] O antebraço esquerdo gira para o lado contrário da mão** (código comum, vale para todos os camponeses). Em
+   `camponeses/comum/animacao.py`, linha 545, `por_braco` usa `-s * self.PRONA * r["torce"]`. No braço direito (`s = -1`) o sinal sai certo; no
+   esquerdo sai trocado: em vez de o antebraço assumir metade da torção, o punho fica com uma vez e meia. Medido aqui: 338 de
+   338 quadros trocados na esquerda, 0 de 123 na direita.
+   → Usar `self.PRONA * r["torce"]` nos dois lados e resolver de novo as ações. A mão e a arma não saem do lugar: só a pele do antebraço muda.
+   Conferir: em todos os quadros com o antebraço girado, `ForeArm` e `Hand` giram para o mesmo lado, nos dois braços.
+2. **[Animador] No `attack`, do 7 ao 13, o punho direito dobra ao contrário.** No 10, a mão dobra 126° para trás e aponta para a cabeça dela, com a foice saindo para
+   o outro lado; no 12, o quadro do acerto, ainda são 107°. Vê-se de frente.
+   → Levar a foice com o cotovelo e o antebraço, com a mão na linha do antebraço. Conferir com `bracos.py`: até 75° para o dorso e 45° de lado, do 7 ao 13,
+   sem mudar a altura nem o quadro do acerto.

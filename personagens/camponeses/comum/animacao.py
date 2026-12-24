@@ -32,7 +32,7 @@ from scipy.spatial import cKDTree
 COMUM = pathlib.Path(__file__).resolve().parent
 RAIZ = COMUM.parents[2]
 sys.path[:0] = [p for p in (str(COMUM.parent), str(RAIZ / "estudio")) if p not in sys.path]
-from . import casca  # noqa: E402
+from . import bracos, casca  # noqa: E402
 import importlib.util  # noqa: E402  (a de estudio/ tem o mesmo nome da do personagem: carrega pelo caminho)
 
 _sp = importlib.util.spec_from_file_location("estudio_animacao", RAIZ / "estudio/animacao.py")
@@ -542,7 +542,7 @@ class Corpo:
     def por_braco(self, l, M, D, p):
         r = self.braco(D, p)
         c, s = self.m.cab, LADOS[l]
-        Df = eixo_ang(r["Ga"], -s * self.PRONA * r["torce"]) @ r["Df"]
+        Df = eixo_ang(r["Ga"], self.PRONA * r["torce"]) @ r["Df"]                 # mesmo sinal nos dois lados: o eixo Ga já espelha
         for n, R, o in (("Arm", r["Da"], D["S"]), ("ForeArm", Df, r["E"]), ("Hand", r["Dh"], r["W"])):
             M[P + l + n] = afim(R, o - vez(R, c[P + l + n]))
         r["erro"] = np.linalg.norm(apl(M[P + l + "Hand"], self.palma[l])[:, 0] - D["G"][:, :3, 3], axis=1) * 1000
@@ -609,6 +609,9 @@ class Corpo:
         a = D["S"][:, None] + (r["E"] - D["S"])[:, None] * np.array([.80, .92])[None, :, None]
         if op.get("chao"):
             c = c + (m(op["chao"] - f[..., 2]) / .004).__pow__(2).sum(1)
+        if op.get("humano"):                                                     # ombro e cotovelo dentro do alcance (comum/bracos.py)
+            t_ = tr(D["peito"])
+            c = c + op["humano"] * bracos.custo(vez(t_, r["U"]), vez(t_, r["Ga"]), LADOS[D["l"]], vez(t_, D["S"] - r["W"])[..., 2] > bracos.BAIXA)
         c = c + self.perto(M, a, op["r_alto"], op["obst_alto"], .0035)
         c = c + self.perto(M, f, op["r_ante"], op["obst"], .005) + self.perto(M, mao, op["r_mao"], op["obst"], .005)
         return c, r
@@ -617,6 +620,7 @@ class Corpo:
         """Acha, para a ação inteira, os três números do braço: menor custo com caminho liso no tempo."""
         T = len(D["S"])
         ref = np.broadcast_to(np.asarray(ref, float), (T, 3))
+        liso = op.get("liso", liso)
         if semente is None:
             # caminho mais barato por uma grade (programação dinâmica): evita o vale errado, com o braço do outro lado do peito
             g = np.array([(a, b, c) for a in (range(-168, 169, 14) if op.get("largo") else range(-84, 85, 14)) for b in (-20, -10, 0, 10, 20) for c in range(-105, 106, 15)], float)
@@ -913,6 +917,8 @@ class Cena:
         for l in LADOS:
             G = self.K.pega_de(l, M, Ma, C, (0, 0))
             self.ref[l] = self.K.inverso(l, {**M, **{k: v for k, v in self.parada.items() if k.startswith(P + l) and "Shoulder" not in k}}, G)[0]
+            if l in (getattr(self.f, "ref_bracos", None) or {}):                  # opcional: parado com pega diferente da do Modelador; (giro da mão, obliquidade, cotovelo) em graus
+                self.ref[l] = np.array(self.f.ref_bracos[l], float)
             D, r, x = self.K.dados_braco(l, M, G), getattr(self.f, "r_alto", 0.0), None   # o braço nunca é empurrado mais longe do que já está no parado
             x = self.K.braco(D, self.ref[l][None])
             a = D["S"][:, None] + (x["E"] - D["S"])[:, None] * np.array([.80, .92])[None, :, None]
@@ -922,6 +928,8 @@ class Cena:
             t = self.tab[l]                                                   # polegar: um só para todas as obliquidades; dedos: sem os degraus da busca
             t[:, 12:] = t[int(np.abs(self.PSI - self.ref[l][1]).argmin()), 12:]
             t[:, :12] = gauss(t[:, :12], 1.0)
+            if l in (getattr(self.f, "polegares", None) or {}):                   # opcional: polegar em volta do cabo quando a busca o deixa esticado (x, z, dobra)
+                t[:, 12:] = self.f.polegares[l]
 
     def op(self, l, **kw):
         o = dict(torce=58, dobra=38, lat=(6, 62), solto=np.array([45., 14, 60]), r_alto=self.r_alto[l], r_ante=self.f.r_ante, r_mao=self.f.r_mao, obst=self.f.obst, obst_alto=self.f.obst_alto)
@@ -1689,6 +1697,7 @@ def medir_uma(ficha, trab, versao, nome):
         out["patina"] = patinar(m, M, ficha.vel.get(nome, 0.0), md["sola"])
     else:
         out["apoios"] = {n: (desliza(m, M, *x), x[2], x[3]) for n, x in md.get("apoios", {}).items()}
+    out["bracos"] = bracos.conferir(m, M)                                       # articulação fora do alcance humano: (lado, medida, quadros, pior, quadro)
     k = casca.Casca(m)                                                          # o avesso não pode furar a face de fora
     d = k.distancia(M)
     out["casca"] = dict(menor_mm=round(float(d.min()), 1), quadro=int(d.min(1).argmin()) + 1, a_vista={p: [float(z) for z in x] for p, x in k.a_vista(M).items()})
@@ -1978,7 +1987,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
 
 
-GIFS = [(n, "34") for n in (*ORDEM, "work-loop")] + [(n, "alto") for n in ("attack", "death")]
+GIFS = [(n, "34") for n in (*ORDEM, "work-loop")] + [(n, "alto") for n in ("attack", "death", "alert")]
 
 
 def imagens(ficha, pasta, tmp, am=36):
@@ -2042,6 +2051,11 @@ def principal(ficha, a):
         return
     if cmd == "medir":
         return medir(ficha, a[0], a[1:])
+    if cmd == "bracos":
+        m = Modelo(a[0], "leve")
+        for n in a[1:] or ordem(ficha):
+            bracos.imprimir(m, ler(a[0], n), n)
+        return
     if cmd == "_medir":
         r = medir_uma(ficha, *a)
         return pathlib.Path(a[0], f"medida_{a[2]}_{a[1]}.json").write_text(json.dumps(r, default=float, ensure_ascii=False))

@@ -27,3 +27,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Revisor aprovou na rodada 2; Diretor aprovou. Pronto.
 - 2026-12-24 — `attack` de combate entregue; o antigo virou `work-loop`. Diretor aprovou; Revisor confere.
 - 2026-12-24 — Diretor retirou a aprovação do `attack`: coxa sobre o couro no quadro 9 e punho no 17.
+- 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.

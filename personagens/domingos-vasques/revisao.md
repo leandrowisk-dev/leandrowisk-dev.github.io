@@ -117,3 +117,38 @@ até 0,01 mm. Texturas idênticas às da rodada 1.
 ### Observação menor (não bloqueia)
 - **[Animador] `animacao.md`, "Regerar", passo 5:** o inspetor só confere a cheia. Acrescentar a linha
   `python3 estudio/inspecionar_glb.py personagens/domingos-vasques leve`.
+
+## Rodada 3 — 2026-12-24: `attack` de combate e `work-loop`
+
+**Veredito:** CORREÇÕES NECESSÁRIAS, pelos dois itens que o Diretor já devolveu e pela correção 1.
+
+### O que mudou nos arquivos
+Comparado com a versão aprovada, antes do commit `10917e2`, nos `.glb` da cheia e da leve: malha, UV, pesos, imagens, material e esqueleto **idênticos**; as outras
+seis ações, diferença 0,0; o `attack` antigo é o `work-loop`, diferença 0,0. `.fbx` igual ao `.glb` nas oito ações, até 0,01 mm. Inspetor sem problemas
+nas duas versões. O `attack` novo começa e acaba no parado (0,02 mm), e a arma não atravessa corpo nem roupa em nenhum quadro.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| `attack` como golpe | ✅ | A tenaz abre a guarda, o martelo vem de lado na altura do rosto, com passo e volta à guarda. Lê a 52° e de frente |
+| `attack`, coxa no couro (9) e punho direito | ❌ | Já com o Animador. O punho sai do limite do 8 ao 17, não só no 17: 81° de lado no 11 e 84° de dobra em volta do 15 |
+| Outras ações, braços | ✅ | Parecem de gente |
+| Camisa sob o couro, na leve | ⚠️ | Menor 1 |
+
+Folhas de perto, do quadril para cima, 400 px, de frente e a 45°, na cheia (a leve tem os mesmos ossos): `attack`, `hit` e `run-loop` a cada 3
+quadros; `work-loop` a cada 3; `death` (até o 28) a cada 4; `walk-loop` a cada 9; `idle-loop`, um. As juntas foram medidas em **todos** os quadros com `comum/bracos.py`. O `alert`
+não foi julgado: vai ser refeito.
+
+### Correções obrigatórias
+1. **[Animador] O antebraço esquerdo gira para o lado contrário da mão** (código comum, vale para todos os camponeses). Em
+   `camponeses/comum/animacao.py`, linha 545, `por_braco` usa `-s * self.PRONA * r["torce"]`. No braço direito (`s = -1`) o sinal sai certo; no
+   esquerdo sai trocado: em vez de o antebraço assumir metade da torção, o punho fica com uma vez e meia. Medido aqui: 388 de
+   388 quadros trocados na esquerda, 0 de 125 na direita.
+   → Usar `self.PRONA * r["torce"]` nos dois lados e resolver de novo as ações. A mão e a arma não saem do lugar: só a pele do antebraço muda.
+   Conferir: em todos os quadros com o antebraço girado, `ForeArm` e `Hand` giram para o mesmo lado, nos dois braços.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Leve, `attack`, 5 a 22:** a camisa fura o peito do avental. Do 6 ao 10 é uma lasca clara acima da correia, até 10 cm²; do 12 ao 20, até 21 cm², na
+   beirada junto da alça, onde parece dobra da camisa. Na cheia não se vê. O `animacao.md`, linha 54, diz que na leve a camisa ficou em 0: não vale para o `attack`.
+   Como a ação vai ser resolvida de novo, vale baixar esses vértices.
+2. **[Animador] `death`, 12 a 26:** o punho do martelo cai de lado até 63° (limite 45). Parece mão que afrouxa; pode ficar.
