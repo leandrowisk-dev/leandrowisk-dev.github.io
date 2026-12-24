@@ -7,6 +7,9 @@ machado preso. O que muda nela está na seção 12.
 
 **F** = força do lugar. **n** = conquistas feitas.
 
+**Como cada cidade se defende, o que se descobre antes, a retomada e as metas de dificuldade estão em `defesas.md`**, que manda
+nesses assuntos (2026-12-24). É desenho, ainda não construído.
+
 ## 1. Em uma frase
 O jogador é o Venâncio, anda livre pelo mundo e **junta um exército de mortos para tomar cidade por cidade**,
 enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que perdeu.
@@ -32,7 +35,7 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 **Problema medido:** só colher vencia 98% e misturar 95%. Cinco regras resolvem isso:
 
 1. **Só lacaio derruba tranqueira.** O golpe do Venâncio nela não faz nada.
-2. **Só lacaio faz o dobre andar** (seção 6). Sem exército não existe conquista.
+2. **Só lacaio que ele ergueu faz o dobre andar** (seção 6); o emprestado do ossário luta, mas não conta (`defesas.md`, 5).
 3. **Sem lacaio de pé, a vila perde o medo:** 4 (Combate) atacam o Venâncio por vez, ninguém hesita nem recua.
 4. **Dízimo:** cada inimigo derrubado por lacaio devolve 2 (Combate) de calor. O exército sustenta; colher é socorro.
 5. **Colher rende menos** (35 e 20 viram 20 e 12) e **erguer custa menos** (15 vira 8).
@@ -42,7 +45,7 @@ e dano a todos os lacaios. Com a versão leve do Venâncio, o teto sobe para 14.
 
 - **Lacaio de elite:** corpo de capataz ou chefe vira um lacaio 8% maior, com 1,6 vez a vida e 1,4 vez o dano. No máximo 2.
 - **Ossário:** em qualquer marco, a até 4 m e 3 s sem luta, nasce um lacaio de graça a cada 4 s, até ter 3; ele também se aquece, 12 de calor por segundo (Etapa B).
-  Por isso ninguém fica preso sem exército.
+  Por isso ninguém fica preso sem exército. São **emprestados**: com as contas cheias, erguer um corpo troca o de menos vida.
 - **Formação:** 3 por fila atrás dele; lacaio nunca bloqueia o Venâncio.
 
 **Previsão, não medida.** Simulação simples em Python: sem espaço, beco, habilidades, chão frio nem o comportamento especial das
@@ -91,7 +94,7 @@ Voltam 240 s depois, só com o jogador a mais de 40 m e se ainda houver lugar li
 
 ## 6. Cidades
 
-| Tipo | Metros | Casas | Casas/ha | Gente/ha | Defensores | Quarteirões | Tranqueiras (vida) | Força | O que muda no jogo |
+| Tipo | Metros | Casas | Casas/ha | Gente/ha | Defensores | Quarteirões | Tranqueiras (vida) | Força | O que muda no jogo (defesa própria: `defesas.md`) |
 |---|---|---|---|---|---|---|---|---|---|
 | **Casal** | 56 × 56 | 5 | 16 | 45 | 14 | 1 | nenhuma | 0 | Aberto por todos os lados: dá para cercar. Sem sino |
 | **Aldeia** | 90 × 60 | 14 | 26 | 48 | 26 | 2 | 1 (150) | 1 | Rua única: os grupos vêm em fila |
@@ -118,7 +121,7 @@ Mesma semente, mesmo lugar.
 
 - **Defensores são finitos.** Os de fora do quadro esperam em casa e saem por porta a 9 m ou mais, quando restam 2 do grupo; por grupo, até 3 pessoas saem de casa nas vilas grandes (Etapa B).
   As ondas do dobre são os últimos.
-- **Dobre:** com o mínimo de lacaios no círculo (2 no casal, 3 nas vilas) enche em 14, 20 ou 26 s na fatia; mais lacaios
+- **Dobre:** contam só os lacaios que ele ergueu. Com 2 no círculo no casal, 3 nas vilas, enche em 14, 20 ou 26 s na fatia; mais lacaios
   aceleram até 1,5 vez. Sem nenhum, cai meio segundo por segundo, nunca abaixo de zero. O Venâncio pode sair do círculo e lutar.
   Se ele morrer, a barra zera, mas o chefe não volta.
 - **Tomada** = dobre completo. Quem sobrou vira as costas, corre e some em 3 s.
@@ -132,11 +135,9 @@ Mesma semente, mesmo lugar.
 | Na tela | Gente cinzenta parada às portas, luz verde-água nas janelas | Portas abertas, nenhuma luz |
 
 ### Retomada
-- **Gatilho:** 2 ou mais conquistas, um lugar com tributo e um livre; a cada 240 a 330 s. Na fatia, no máximo 2.
-- **Efeito:** aviso com seta e 75 s para chegar. Atacam 6 + n, até 12. Cada lacaio guardado lá segura mais 15 s.
-- **Defender:** 1,5 vez a experiência e um item. **Perder:** o tributo para até ele expulsar 6 invasores.
-  A conquista, a conta e o marco **nunca** se perdem.
-- **Bordas:** adia durante chefe ou dobre. Uma por vez. Jogo fechado não conta tempo.
+Na fatia 2 entra como **uma coluna na estrada**, uma vez por vale (`defesas.md`, 4): depois da segunda conquista, 8 pessoas saem da
+cidade livre para uma dele. Cada uma que cai no caminho falta depois na cidade. Se chegam, só o tributo para, até ele vencê-las.
+A conquista, a conta e o marco **nunca** se perdem. A versão repetida, com guarnição, fica para a fatia 3.
 
 ## 7. Corrupção
 - **No lugar:** cada quarteirão espalha a sua parte, até 80%; o dobre leva a 100% e passa 18 m da borda. A mancha cresce em 4 s
@@ -158,12 +159,12 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | O que cresce | Conta | Por que não vira esponja |
 |---|---|---|
 | Vida | × (1 + 0,17 F) | Acompanha o dano esperado: 4 ou 5 golpes no Cepo, sempre |
-| Dano no Venâncio | × (1 + 0,24 F) (Etapa B) | Ele cai em cerca de 6 golpes do Cepo, sempre |
+| Dano no Venâncio | × (1 + 0,24 F) (Etapa B); vai a 0,28 com as defesas | Ele cai em cerca de 6 golpes do Cepo, sempre |
 | Dano em lacaio | × (1 + 0,21 F) (Etapa B) | Lacaio aguenta 3 |
-| Defensores | × (1 + 0,04 n) | |
+| Defensores | × (1 + 0,04 n); vai a 0,16 com as defesas | São os refugiados das cidades tomadas |
 | Grupo | +1 a cada 5 de F, até 8 | |
 
-**O que aperta de verdade é o comportamento:**
+**O que aperta de verdade é o comportamento:** a defesa de cada cidade (`defesas.md`) e, em qualquer lugar:
 
 | F | Entra |
 |---|---|
@@ -326,7 +327,7 @@ Outras regiões e os tipos aldeia, murada e cidade (só os números existem); ha
 e forja; missões e falas; interior de casa; ordens por lacaio; mais de um save; montaria; som novo por lugar.
 
 ### Se apertar, corte nesta ordem
-Retomada, item do tributo, Corredeira, ceifa, passadiço. **Não corte:** exército, dobre, corrupção na tela, qualquer ordem, save.
+Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeira, ceifa. O passadiço agora serve à volta de Vilar: não corte. **Não corte:** exército, dobre, corrupção na tela, qualquer ordem, save.
 
 ### Ordem de construção sugerida
 1. Mundo com terreno em grade, os três lugares sorteados e câmera em beco. 2. Tranqueira, quarteirão, chefe e dobre no casal.
@@ -355,8 +356,7 @@ Retomada, item do tributo, Corredeira, ceifa, passadiço. **Não corte:** exérc
 - Inimigo a mais de 28 m dorme e não é desenhado; a cidade não cria os 52 de uma vez.
 - O piloto precisa aprender a fazer o dobre, quebrar tranqueira e usar habilidade.
 
-**Se o equilíbrio medido fugir** da faixa (misturar 80 a 95% por quarteirão no mediano; só colher abaixo de 40%), ajuste nesta ordem:
-`lacaio.dano`, `dano_por_forca`, `dizimo_calor`, `defensores`.
+**Se o equilíbrio medido fugir** das metas, siga a ordem de ajuste de `defesas.md`, seção 6.
 
 ## 13. Critérios (sim ou não)
 1. Do mosteiro dá para andar até os três lugares sem tela de carregamento e tomá-los em qualquer ordem.
@@ -364,7 +364,7 @@ Retomada, item do tributo, Corredeira, ceifa, passadiço. **Não corte:** exérc
 3. O golpe do Venâncio não fere tranqueira; o do lacaio, sim, e ela abre quando a vida acaba.
 4. O dobre não avança sem lacaio no círculo e avança mais rápido com mais lacaios.
 5. Cada conquista dá +1 conta e uma peça à escolha entre 3; com as três feitas e nível 4 ou mais, há 7 lacaios de pé.
-6. O piloto mediano que só colhe não conquista nenhum lugar; o que mistura vence pelo menos 80% das tentativas em cada quarteirão.
+6. O piloto mediano que só colhe, mesmo usando o ossário, não conquista nenhum lugar; o que mistura cumpre as metas de `defesas.md`, seção 6.
 7. A F de cada conquista é maior que a da anterior nas seis ordens possíveis.
 8. Tomar um quarteirão muda a cor do chão e das janelas dele; tomar os três muda o céu.
 9. No chão tomado, erguer não gasta calor, e o lacaio ferido recupera vida.
