@@ -8,8 +8,9 @@
     },
     "designer": {
       "inicio": "2026-12-24T14:45:32+00:00",
-      "estado": "em_andamento",
-      "nota": "Árvore, itens, builds e pós-jogo"
+      "estado": "concluido",
+      "nota": "Árvore, itens, 6 builds e pós-jogo desenhados",
+      "fim": "2026-12-24T15:02:20+00:00"
     },
     "programador": {
       "inicio": "2026-12-24T14:07:34+00:00",
@@ -29,5 +30,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T14:45:32+00:00"
+  "atualizado": "2026-12-24T15:02:20+00:00"
 }
