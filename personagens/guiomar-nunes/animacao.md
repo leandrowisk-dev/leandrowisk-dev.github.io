@@ -29,7 +29,7 @@ Alvo de pé, de 1,80 m, a cerca de 1 m. Dois acertos:
 | `attack` | 0,0 / 0,0 | 0,1 / 0,6 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,1 / 0,5 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,1 / 0,7 | 0 / 0 | não | 0,0 |
-| `death` | 0,0 até ajoelhar | 0,1 / 0,5 até largar | 0 / 8, no 15 | a mão D raspa o cutelo no 53, um quadro (14 / 7) | 0,0 no começo |
+| `death` | 0,0 até ajoelhar | 0,1 / 0,5 até largar | 0 / 8, no 15 | a mão D raspa a borda da tampa no 53, um quadro (14 / 7) | 0,0 no começo |
 
 O que sobra:
 - A barra da saia roça o chão: o pano entra até 11 mm e o avesso, que não se vê, até 36. Em piso que desce, isso não abre vão.

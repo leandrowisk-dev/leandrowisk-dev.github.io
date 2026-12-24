@@ -137,3 +137,34 @@ na leve; quadros piores na outra versão. Closes da saia, do avental e do sinete
 4. **[Materiais] Manga da leve:** o degrau de tom em volta do braço continua. Só de perto.
 5. **[Props] `props.md`, linha 11:** "pintura provisória" refere-se aos avulsos; vale dizer.
 6. `work-loop` (sem prioridade): antebraço esquerdo a −95° e punho a −51°.
+
+## Rodada 3 — 2026-12-24
+
+**Veredito:** APROVADO
+
+Só a `death` mudou, e resolve a menor 1 da rodada 2: ela agora deita, com o rosto, os antebraços e as mãos no chão, em vez de ficar nas pontas dos dedos.
+
+### Inspeção do modelo
+Sem problemas; mesmos triângulos, altura e ossos. Comparei com o commit `652f3e4`, vértice a vértice, `.glb` e `.fbx`, cheia e leve: malha, UV, pesos, texturas e as outras sete ações são idênticos (0,0000 mm).
+`.glb` e `.fbx` iguais entre si na `death` (0,01 mm). `pouso.py`: cabeça a 8 mm do chão (6 na leve), cotovelos 4 e −8, mãos 12 e −3, bacia 4. Parada do 66 ao 74.
+
+### Checklist da `death`
+| Item | Status | Observação |
+|---|---|---|
+| Apoio no chão | ✅ | `ver_queda.py`: nada paira |
+| Ajoelhar, 14 a 21 | ✅ | desce em dois tempos, joelho D e joelho E. O quadril cai depressa em dois quadros (12 cm cada, 13 a 15) e para no baque; é igual ao que já estava aprovado, e lê-se como peso, não como salto |
+| Avental e saia, 14 a 21 | ✅ | riscos e manchas pequenas na ponta esquerda do avental, em trânsito. A saia à frente dele chega a 37 cm² no 14 e 12 no 21. No tamanho do jogo não se nota |
+| Pontas da saia, 27 a 33 | ✅ | os dois cantos dobram-se para fora e mostram o avesso, que é pintado. Saia comprida de quem se ajoelha faz isso; de trás e de lado, lê-se como pano amontoado |
+| Ombros de −99 a −105° (52 a 74) | ✅ | parecem de gente: braços abertos na altura do ombro, cotovelos dobrados, palmas no chão. É como dorme quem dorme de bruços |
+| Punho direito −87° (49 a 52) | ✅ | é a mão a receber o peso, 4 quadros |
+| Sinete e lenço | ✅ | pousam e param |
+
+**O que olhei.** Folhas de perto, de frente, a 45° e a 52°, a cada 3 quadros; 24 fotos do 14 ao 46, de frente, de lado e de trás; pose final de oito lados; a leve nos quadros piores; 16 fotos no tamanho do jogo.
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Pose final, canto esquerdo da saia:** é o mais duro dos dois, dobrado como cartão, com o avesso escuro à vista. No tamanho do jogo é uma pontinha. Se reabrir, deitá-lo mais uns centímetros.
+2. **[Animador] Pose final, cheia:** 58 cm² de saia à frente do avental, vista rente ao chão; a 52°, 5.
+3. As menores 3 a 6 da rodada 2 continuam valendo. As menores 1 e 2 estão resolvidas.

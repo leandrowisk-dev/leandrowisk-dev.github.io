@@ -44,10 +44,17 @@
     },
     "revisor": {
       "inicio": "2026-12-24T11:40:49+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo a queda nova"
+      "estado": "aprovado",
+      "nota": "Rodada 3 aprovada",
+      "fim": "2026-12-24T12:30:24+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-24T12:30:24+00:00",
+      "fim": "2026-12-24T12:30:24+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovado"
     }
   },
-  "atualizado": "2026-12-24T11:40:49+00:00",
+  "atualizado": "2026-12-24T12:30:24+00:00",
   "rodada": 3
 }

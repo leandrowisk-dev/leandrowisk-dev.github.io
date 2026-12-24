@@ -88,3 +88,35 @@ A 52°, de frente, de lado e de trás, nas duas versões: uma peça só, com as 
    rente ao chão, a barra parece uma tábua em balanço. Se for mexer de novo, baixar a barra até uns 30 mm.
 2. **`death`, pose final:** a cabeça apoia-se no braço e na tampa: está certa.
 3. As menores da rodada 1 continuam valendo; `pedido.md`, linha 8, ainda diz "sete ações".
+
+## Rodada 3 — 2026-12-24
+
+**Veredito:** APROVADO
+
+Só a `death` mudou. A madeira foge-lhe das mãos e ela cai estendida, com uma mão ainda na tampa: conta melhor a história do que a pose anterior.
+
+### Inspeção do modelo
+Sem problemas; mesmos triângulos, altura e ossos. Comparei com o commit `652f3e4`, vértice a vértice, `.glb` e `.fbx`, cheia e leve: malha, UV, pesos, texturas e as outras seis ações são idênticos (0,0000 mm).
+`.glb` e `.fbx` iguais entre si na `death` (0,01 mm). `pouso.py`: cabeça a 4 mm do chão, cotovelos 16 e 10 (24 e 15 na leve), mão D 6, bacia 4. A mão E, a 37, está em cima da tampa. No fim, menos de 1 mm por quadro.
+
+### Checklist da `death`
+| Item | Status | Observação |
+|---|---|---|
+| Apoio no chão | ✅ | `ver_queda.py`: nada paira |
+| De ajoelhada a estendida, 46 a 60 | ✅ | a tampa cai de chapa, ela fica apoiada nos braços e escorrega com ela. Quadril e cabeça descem sem salto (até 23 e 46 mm por quadro do 53 ao 63) |
+| Mão direita, 53 | ✅ | **não toca no cutelo:** passa a mais de 12 cm dele em todos os quadros. O que ela raspa é a borda da **tampa**, ao sair: 2 mm no 53, 17 no 52. Não se vê. O `animacao.md` troca os nomes |
+| Punhos (até −58°) e antebraços (101 e 96°) | ✅ | mão espalmada na borda e, depois, palma no chão; parecem de gente |
+| Véu na pose final | ✅ | a barra é reta, mas a 52° lê-se como pano que caiu nas costas. Melhorou: metade dela a 39 mm do vestido, 55 no máximo (49 e 64 na leve); eram até 94 e 118 |
+| Molho de chaves | ✅ | pende, abre no chão e para |
+| Saia | ✅ | espalha-se em pregas; nada fura |
+
+**O que olhei.** Folhas de perto, de frente, a 45° e a 52°, a cada 3 quadros; 24 fotos do 46 ao 80, com closes da mão, do ombro e da tampa; pose final de oito lados; a leve na pose final; 16 fotos no tamanho do jogo.
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Véu, de lado e rente ao chão:** a barra ainda sai reta por cima da cintura, sem pousar. Se reabrir, deixar um canto cair mais que o outro tira o ar de tábua.
+2. **[Modelador] Pontas do cinto nas costas:** ficam no ar, em V, em pé acima da saia. No tamanho do jogo não se nota.
+3. **[Animador] `death`, 56 a 60, de lado:** a barra da saia levanta-se do chão atrás e mostra as canelas, por poucos quadros.
+4. `animacao.md`, linha 32: trocar "cutelo" por "tampa" no 53. As menores da rodada 1 continuam valendo.

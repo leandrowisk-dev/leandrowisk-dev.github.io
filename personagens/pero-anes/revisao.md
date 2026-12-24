@@ -100,3 +100,46 @@ se aplica a essa vista. ✅
 2. **`death`, 56:** calça à frente da camisa, 49 cm² a 52° e 78 a 10°, a escorregar de lado: igual à rodada 1, em trânsito.
 3. **`death`, pose final:** a cabeça fica a uns 10 cm do chão. Comum a vários camponeses.
 4. `pedido.md`, linha 8, ainda diz "sete ações".
+
+## Rodada 3 — 2026-12-24
+
+**Veredito:** CORREÇÕES NECESSÁRIAS
+
+Só a `death` mudou. O corpo ficou bem: cabeça, costas, braços e pés pousam de verdade, e a queda convence. Mas a virada para o lado trouxe um defeito novo no pano: o quadril esquerdo
+atravessa a camisa e fica assim na pose final.
+
+### Inspeção do modelo
+Sem problemas; mesmos triângulos, altura e ossos. Comparei com o commit `652f3e4`, vértice a vértice, `.glb` e `.fbx`, cheia e leve: malha, UV, pesos, texturas e as outras sete ações são idênticos (0,0000 mm).
+`.glb` e `.fbx` iguais entre si na `death` (0,01 mm). `pouso.py`: cabeça a 4 mm do chão (5 na leve), mãos 1 e 6, cotovelos 1 e 4 (3 e 15 na leve), bacia 2 (−5).
+
+### Checklist da `death`
+| Item | Status | Observação |
+|---|---|---|
+| Apoio no chão | ✅ | `ver_queda.py`: nada paira |
+| Ombro, cotovelo, punho e dedos | ✅ | naturais; os avisos da régua são os do `animacao.md`. O tranco de 40° no braço direito (37) é a mão a soltar o cabo |
+| Agachado, 21 a 34 | ✅ | a camisa assenta nas coxas e cai entre as pernas; joelhos abertos de quem desce agarrado a uma bengala |
+| Barra da camisa em pé, pose final | ⚠️ | não é o caso do capuz do Afonso: ver abaixo |
+| Quadril esquerdo × camisa, do 59 ao fim | ❌ | correção 1 |
+
+**A barra: natural ou casca dura?** Natural, com ressalva. Ele está de lado, e por baixo da camisa há quadril: a barra fica uns 8 cm acima dele, como camisa larga que faz tenda das costelas à anca. O capuz do Afonso estava vazio.
+O que dá ar de saco é a aresta reta, sem uma prega a ceder. Melhora sozinha se a correção 1 baixar o pano.
+
+### Correções obrigatórias
+1. **[Animador] O quadril esquerdo sai pela camisa.** O pano some por dentro da anca, e um pedaço da barra reaparece sozinho, enrolado na coxa, como um trapo solto com a ponta em pé. Vê-se a 52° de perto, de −30° a 20°,
+   nas duas versões; no tamanho do jogo são umas pontas claras junto da coxa. Fica na tela, porque é a pose final, e a queda aprovada antes não tinha isto.
+
+   | Calça à frente da camisa a 52°, cm² (pior vista) | 56 | 66 | 80 |
+   |---|---:|---:|---:|
+   | Queda anterior, cheia | 49 | 14 | 3 |
+   | Queda nova, cheia | 62 | 67 | 57 |
+   | Queda nova, leve | 32 | 38 | 34 |
+
+   → Do 56 ao 70, levar a barra do lado esquerdo (`sec_camisa_FE` e `sec_camisa_TE`) para fora da anca, ou subi-la inteira para a cintura, como camisa que arregaçou na queda. O que não pode é metade ficar em cima e metade em baixo.
+   Conferir na pose final: até 10 cm² a 52°, de −50° a 50°, nas duas versões; barra contínua, sem pedaço solto na coxa, vista de 0°, 20° e −30°.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `death`, 34, cheia:** até 48 cm² de calça à frente da camisa a 52°, vista de lado (12 de frente); o `animacao.md` promete até 21 do 17 ao 37. À vista é o joelho que sobe. Acertar o texto.
+2. **Pose final:** dois talhos escuros pequenos na camisa, perto da barra da frente. São dobras que se cruzam; saem com a correção 1.
+
+### Para fechar a rodada 4
+Só a `death`, do 50 ao 80, nas duas versões.

@@ -38,16 +38,15 @@
     },
     "animador": {
       "inicio": "2026-12-24T09:29:14+00:00",
-      "estado": "aprovado",
-      "nota": "Queda aprovada pelo Diretor",
-      "fim": "2026-12-24T11:40:51+00:00"
+      "estado": "correcao",
+      "nota": "camisa no quadril, no fim da queda"
     },
     "revisor": {
       "inicio": "2026-12-24T11:40:51+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo a queda nova"
+      "estado": "correcao",
+      "nota": "1 correção na camisa, no fim da queda"
     }
   },
-  "atualizado": "2026-12-24T11:40:51+00:00",
-  "rodada": 3
+  "atualizado": "2026-12-24T12:30:24+00:00",
+  "rodada": 5
 }

@@ -27,3 +27,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Fita do pulso refeita; Diretor olhou de perto e aprovou. Segue para a rodada 2 do Revisor.
 - 2026-12-24 — Revisor aprovou. O Diretor segurou o fechamento: no fim da `death` a cabeça fica no ar, visível com chão e sombra. Volta ao Animador.
 - 2026-12-24 — Queda refeita, corpo apoiado no chão. Diretor olhou com chão e sombra e quadro a quadro e aprovou. Volta ao Revisor.
+- 2026-12-24 — Rodada 3 do Revisor: aprovado. Ficha escrita.

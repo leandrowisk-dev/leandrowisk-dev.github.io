@@ -116,3 +116,34 @@ Na leve, igual. No fim da `death` anda até 0,5 mm por quadro (eram 31 a 60). O 
 - **`death`, pose final:** a cabeça fica a uns 16 cm do chão, sem apoio. Só rente ao chão se vê. É comum a vários camponeses: convém acertar no código comum, uma vez.
 - `work-loop` (sem prioridade): cabo na fita do 23 ao 28 e na barra da túnica do 33 ao 35, já escritos.
 - `pedido.md`, linha 8, ainda diz "sete ações".
+
+## Rodada 3 — 2026-12-24
+
+**Veredito:** APROVADO
+
+Só a `death` mudou. Ele tomba para a esquerda e termina meio de bruços, com um joelho dobrado, o braço esquerdo estendido e a mão direita ao lado do rosto. É a pose final mais natural das quatro.
+
+### Inspeção do modelo
+Sem problemas; mesmos triângulos, altura e ossos. Comparei com o commit `652f3e4`, vértice a vértice, `.glb` e `.fbx`, cheia e leve: malha, UV, pesos, texturas e as outras sete ações são idênticos (0,0000 mm).
+`.glb` e `.fbx` iguais entre si na `death`. `pouso.py`: cabeça a 6 mm do chão (5 na leve; eram 160), mãos −1 e 13, cotovelos 9 e −3, bacia 8. No fim, menos de 1 mm por quadro.
+
+### Checklist da `death`
+| Item | Status | Observação |
+|---|---|---|
+| Apoio no chão | ✅ | `ver_queda.py`: nada paira |
+| Largar o cabo, 1 a 6 | ✅ | **não se nota como tranco.** Vi os seis quadros de frente, a 52° e de perto da mão: os dedos abrem, a mão recua com a palma para cima e vai à barriga. Os 77° são num quadro só (3), quando os dedos se soltam. Lê-se como reflexo da pancada, e a 52° a aba do chapéu distrai |
+| Ombro direito −95° (60 a 80) | ✅ | parece de gente: braço à altura do ombro, cotovelo dobrado, palma no chão |
+| Punho esquerdo −49° (5) e direito −51° (26) | ✅ | de passagem, com a mão a abrir |
+| Tombo, 50 a 66 | ✅ | o braço corre no chão e o corpo rola por cima; ombro e cotovelo sem dobra impossível |
+| Túnica | ✅ | calça à frente dela até 14 cm² a 52° (55), 4 no fim |
+| Chapéu, forcado e fita | ✅ | caem, batem e param |
+
+**O que olhei.** Folhas de perto, de frente, a 45° e a 52°, a cada 3 quadros; os quadros 1 a 6, um a um; pose final de oito lados; a leve na pose final; 16 fotos no tamanho do jogo.
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Se reabrir, 2 a 4:** espalhar o giro da mão esquerda por mais um ou dois quadros tira o aviso da régua.
+2. **[Animador] Leve, pose final:** costura visível entre o ombro e as costas da túnica, só de perto.
+3. `work-loop` (sem prioridade): cabo na fita do 23 ao 28 e na barra da túnica do 33 ao 35, já escritos.
