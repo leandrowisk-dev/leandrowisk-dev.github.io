@@ -117,3 +117,13 @@ O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra con
 - **Gigante do Ossário:** arco de ossos que anda, com vão por onde se passa; 7 730 triângulos na leve, esqueleto próprio, uma pisada a cada 1,5 s.
 - **Nome:** "Relicário", sem "de prata".
 - **Regra do báculo de luz:** surge de 0 a 0,10 s da ação, de baixo para cima, enquanto a arma curta some; some nos últimos 0,15 s, ou nos 0,15 s da mistura de saída se o gesto for cancelado. Malha: `kits/glb_leve/arma_t0.glb` (3 890 triângulos, 1 desenho), com material de luz fria.
+
+**Leva 4 completa em animação (2026-12-24), no mesmo `venancio_acoes.glb` (16 ações, 3,1 MB), não testada no jogo:**
+| Ação | Dura | Efeito | Cancela | Cuidar |
+|---|---|---|---|---|
+| `dash` | 0,87 s | 0,10 s, desliza até 0,45 s | 0,45 s | Sai para `run-loop` nos 0,57 s dele (mistura 0,12 s), `walk-loop` nos 0,97 s (0,15), `attack_1` do começo (0,10), `idle-loop` (0,20) |
+| `scythe_spin` | 1,13 s | 0,45 s | 0,95 s, repete | |
+| `ult_white_night` | 1,40 s | 0,45 s | 0,87 s | Entra de qualquer ponto do `hit`, mistura 0,10 s |
+
+- **Gadanha na mão:** só `attack_1` a `attack_3` e `scythe_spin`; em `attack`, `shovel_smash` e `death` a lâmina entra no chão. Na `death`, a arma some.
+- `shovel_smash` repete em 0,85 s sem saltar (visto em movimento). `ult_tenebrae` mudou só o braço esquerdo; tempos iguais.
