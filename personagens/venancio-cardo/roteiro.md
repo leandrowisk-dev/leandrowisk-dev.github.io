@@ -308,6 +308,27 @@ continua no livro, na letra dele, mas ele a lê e já não sabe de quem foi. O p
 perdeu foi o de Tomé: o menino ainda pede para ir embora, e Venâncio pergunta, com toda a
 gentileza, quem está falando.
 
+## Os elementos
+O jogo dá a ele cinco. O que está marcado (novo) foi criado para isso e aprovado pelo Diretor.
+- **Osso:** é o báculo na mão e os roçadores que ele levanta. As relíquias dos irmãos ele não parte
+  nem atira.
+- **Frio:** é a mão direita, que perdeu o calor, e o de quem ele escreve no livro.
+- **Fogo:** é fogo de vela que já ardeu por um morto: a cinza está na tinta, a cera no Tenebrário.
+- **Podridão:** é a terra das covas da peste, abertas à pressa. Come cabo, corda e pano. Não é a
+  doença, e ele não a espalha.
+- **Raio:** a trovoada da serra procura ferro, e ele anda com ferro na mão, no cinto e no chão: a
+  campainha, a corrente do livro, a ponteira da pá. Não manda no céu. Um dia de cheia o raio veio, a
+  mão que já não sente não largou, e o ferro ficou com um resto dele, que passa a quem está
+  perto (novo).
+
+**O preço do raio** (novo). Ninguém da vila o paga por ele. Depois de cada um fica surdo por um tempo, e
+não ouve os irmãos: é o silêncio absoluto, o que mais teme. O raio atravessa a campainha sem a fazer
+tocar, e por isso não conta como toque. A tira com o nome do abade nunca arde; ele repara, e não diz nada.
+- "Não sou eu que o mando. Passa por mim primeiro, e vossa mercê estava perto."
+- "Fala mais alto, Tomé. É do trovão. Diz outra vez."
+
+**A luz não é dele.** A que ele tem é a dos mortos, fria. Lume, sino e reza são da gente da vila.
+
 ## Notas para o Diretor
 - Fiz o livro proibido (*Liber Silentii*) ser obra de um monge cristão do próprio
   mosteiro de propósito. Na Península Ibérica do século XIV é tentador atribuir a
@@ -376,3 +397,5 @@ gentileza, quem está falando.
   para que paguem o preço dos chamados e por isso quer a vila, Vilar do Ermo (Resumo,
   papel, História, Personalidade, Motivações, falas, Relações e custo do nível 6).
   Aparência, objetos, gestos e kits não mudaram; na âncora 2 só mudou o motivo.
+- 2026-12-24 — Nova seção "Os elementos": osso, frio, fogo, podridão e raio, com o preço do
+  raio e duas falas. Nada do que já estava escrito mudou.
