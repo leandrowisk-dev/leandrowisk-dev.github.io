@@ -39,7 +39,7 @@ O atlas ocupa pouco porque a aba do chapéu é um disco grande; Materiais pode g
 | `forcado` | `forcado` | Props | `sec_arma` | 1 220 |
 | (sem peça) | `forro` | versos que alguma pose mostra (`comum/avesso.py`) | os da peça de fora | 392 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: ver `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × túnica | Cabo à túnica | Mão direita / esquerda à túnica | Chapéu aos ombros | Sola |
@@ -64,7 +64,7 @@ Dedos no cabo, da falange do meio para a ponta: direita de -1,1 a 3,2; esquerda 
 - Os sete aceitam giro, posição e escala. O papo não tem osso: anda com o tronco e o cinto.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Material de duas faces (`doubleSided`).
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap "SkeletonProfileHumanoid" só conhece os 52).
 - **Mixamo:** enviar `martim-peres_mixamo.fbx`. As ações voltam sem pano animado: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `martim-peres.glb` ou `_leve.glb` (longe, muitos em cena).

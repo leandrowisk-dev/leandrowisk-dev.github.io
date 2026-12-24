@@ -72,4 +72,4 @@ leve, com e sem cordão: vértices, faces, UV, normais e pintura com diferença 
   Para 140: `aba=(235, 245)` no `FEITIO`.
 - **Forquilha mais larga que 48:** três dentes de raiz 26 lado a lado pedem ~75 antes de se separarem. Passa de 48 em s 1374 e chega aí a ~75.
 - **Arestas abertas** só em peças enterradas ou soltas: nós e casca (36 no forcado), fita e pontas de palha no chapéu.
-- **Não conferido:** dedos fechados no cabo e chapéu na cabeça. Dependem do Modelador.
+- Dedos no cabo e chapéu na cabeça: conferidos no modelo e nas animações (`revisao.md`).

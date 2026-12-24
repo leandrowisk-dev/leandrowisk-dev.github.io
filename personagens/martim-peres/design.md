@@ -157,6 +157,8 @@ mantenha a direção (0,54; -0,80; -0,28).
 | `alert` | 76 | fala com os bois quando tem medo: estala a língua e **ergue a aba** com o dedo (24–38); olha longe (38–50); dá meio passo de lado, para tapar a porta (52–62); volta | os dentes pousam no chão (16–22) enquanto a esquerda larga; sobem em 50–58 |
 | `death` | 80 | ver abaixo | |
 
+> **O que vale agora:** o golpe de feno abaixo virou `work-loop`; `attack` e `alert` são de combate e foram refeitos. Tempos e quadros finais em `animacao.md`.
+
 ### `attack`: espeta baixo, ergue de lado
 | Quadros | O que acontece | Onde |
 |---|---|---|

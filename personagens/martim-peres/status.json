@@ -38,16 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-23T22:25:07+00:00",
-      "estado": "concluido",
-      "nota": "Sete ações aprovadas pelo Diretor",
-      "fim": "2026-12-24T04:16:45+00:00"
+      "estado": "correcao",
+      "nota": "Fita do pulso"
     },
     "revisor": {
       "inicio": "2026-12-24T04:16:45+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo de perto"
+      "estado": "concluido",
+      "nota": "Só falta a fita do pulso",
+      "fim": "2026-12-24T05:03:01+00:00"
     }
   },
-  "atualizado": "2026-12-24T04:16:45+00:00",
-  "rodada": 4
+  "atualizado": "2026-12-24T05:03:01+00:00",
+  "rodada": 5
 }
