@@ -122,7 +122,8 @@
     "como": "o jogo sorteia uma vez por instância. Tom = multiplicação da cor em valor linear dentro de um retângulo de UV. Peça = malha com o mesmo esqueleto, atlas e material, visível ou não",
     "tons": {
       "tom_gibao": {"cru": [1.0, 1.0, 1.0], "ferrugem": [0.83, 0.46, 0.44], "castanho": [0.56, 0.46, 0.42]},
-      "tom_ferro": {"limpo": [1.0, 1.0, 1.0], "velho": [0.82, 0.68, 0.56]}
+      "tom_ferro": {"limpo": [1.0, 1.0, 1.0], "velho": [0.82, 0.68, 0.56]},
+      "tom_faixa": {"pedralva": [1.0, 1.0, 1.0], "bispo": [0.22, 0.95, 0.85]}
     },
     "tons_resultado_hex": {"gibao": {"cru": "#B7A784", "ferrugem": "#A8755A", "castanho": "#8D7558"}},
     "retangulos_uv": "a definir pelo Materiais; escrever na ficha em pixels do atlas de 512, com 4 de margem",

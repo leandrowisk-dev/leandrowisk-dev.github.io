@@ -126,6 +126,7 @@ O jogo sorteia uma vez, ao nascer. **Nenhuma variação muda a silhueta, o esque
 |---|---|---|
 | `tom_gibao` | cru (1; 1; 1) · ferrugem (0,83; 0,46; 0,44) · castanho (0,56; 0,46; 0,42) | #B7A784 · #A8755A · #8D7558 |
 | `tom_ferro` (só o gorro) | limpo (1; 1; 1) · velho (0,82; 0,68; 0,56) | mais escuro e pardo, nunca laranja |
+| `tom_faixa` | Pedralva (1; 1; 1) · Bispo (0,22; 0,95; 0,85) | #93455A · #484353, cinza-carvão. Não é sorteio: a cor diz de quem é o miliciano |
 
 **Peças que ligam e desligam:** malhas pequenas no mesmo arquivo, com o mesmo esqueleto, atlas e material.
 | Malha | Regra | Forma |
@@ -138,7 +139,7 @@ O jogo sorteia uma vez, ao nascer. **Nenhuma variação muda a silhueta, o esque
 **Regras:** capuz nunca com gibão castanho: sem a touca, faltaria o ponto claro na cabeça. Dois iguais nunca lado a lado. Escala no jogo de **0,97 a 1,03**, com a velocidade do passo multiplicada pela mesma escala. Início em quadro
 sorteado; **giro de cabeça de até ±10° só no `idle-loop`, `walk-loop` e `run-loop`**.
 **Conta:** 3 gibões × touca ou capuz, menos o par proibido = 5; × 2 ferros × 2 posições × barba = **40 figuras**.
-**Não varia:** faixa, chuço, formato do gorro.
+**Não varia por sorteio:** faixa, chuço, formato do gorro.
 
 ## 7. Pose parada: plantado
 Pés afastados **480**, peso igual, joelhos 6°, queixo baixo 6°. A direita segura o chuço cravado no chão; a esquerda, fechada, ao lado da coxa, sem tocar.
