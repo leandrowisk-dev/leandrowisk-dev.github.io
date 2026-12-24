@@ -15,9 +15,9 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 1 | Venâncio leve com kits 1 a 3 (até 30 mil triângulos e 8 desenhos, kit vestido), com as 10 ações de hoje | modelando |
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | aprovadas (`acoes/venancio_acoes.glb`) |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` (golpes em arco, efeito em 0,20 / 0,20 / 0,35 s; o terceiro gira) | animando |
-| 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | lacaio desenhado |
+| 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; `attack_wide` e `carry-loop` aprovadas; `attack_2` em correção |
 | 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados; armas em produção |
-| 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40). Lacaio: `carry-loop` | na fila |
+| 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40). | na fila |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | Mécia desenhada |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada |

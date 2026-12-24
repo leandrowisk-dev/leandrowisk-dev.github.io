@@ -3,6 +3,13 @@
 Código em `props.py` (base comum em `estudio/props_base.py`), conferência em `props.png`. Medidas em mm; `s` = distância à ponta de ferro.
 Regravar os avulsos: `python3 personagens/egas-lamoso/props.py`. Folha: `... props.py folha`. Pedra contra a haste: `... props.py folgas`.
 
+> ## ANIMADOR: leia isto antes de mexer na pedra
+> 1. **Pivô da pedra a 131, não a 170.** `sec_pedra_2` fica **131 mm** abaixo de `sec_pedra_1`: é onde a argola encosta no último elo. (O 170 do design é o comprimento da corrente, não a distância entre pivôs.)
+> 2. **Nunca ponha a pedra a prumo à mão: use `PR.pendurar_livre(vara_no_mundo)`.** Com a cabeça da vara tombada para trás do braço, a prumo ela entra 20 a 23 na haste. A função devolve as
+>    matrizes locais de `sec_pedra_1` e `sec_pedra_2` com o menor desvio que a encosta sem atravessar.
+>
+> Pormenores em "Pedra: o que o Animador precisa saber".
+
 | Função | Osso | Triângulos cheia / leve | Teto do design | Materiais |
 |---|---|---|---|---|
 | `vara` (haste, riscas, ferragem, braço, olhal) | `sec_arma` | **762** / **96** | 800 / 200 | `madeira`, `ferro` |

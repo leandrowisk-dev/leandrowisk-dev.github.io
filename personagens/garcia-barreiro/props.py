@@ -91,13 +91,13 @@ def gorro(versao="cheia", m=None):
     """Calota de uma chapa, 205 × 236 × 105, borda dobrada de 5. As mossas são relevo pintado. `ferro`. Na pintura, `rel` = planta do alto."""
     cheia = _cheia(versao)
     M = B.Malha()
-    n = 20 if cheia else 10
+    n = 20 if cheia else 12
     a, b = GORRO[0] / 2 - 2.5, GORRO[1] / 2 - 2.5
     ang = [2 * math.pi * k / n for k in range(n)]
 
     def aro(r, z, fora=0.0):
         return [((a * r + fora) * math.cos(g), (b * r + fora) * math.sin(g), z) for g in ang]
-    T_ = (.07, .20, .36, .53, .71, .88) if cheia else (.09, .42, .76)
+    T_ = (.07, .20, .36, .53, .71, .88) if cheia else (.24, .62)
     if cheia:
         A = [aro(1, 20, -4.0), aro(1, 1.0, -2.0), aro(1, 0, 1.2), aro(1, 2.4, 2.5), aro(1, 5.2, 1.6), aro(1, 6.2, .2)]
         zona = ["dentro", "borda", "borda", "borda", "borda"]
