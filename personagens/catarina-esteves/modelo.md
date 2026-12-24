@@ -16,7 +16,7 @@ python3 personagens/catarina-esteves/modelo.py               # cheia, leve, imag
 | | Triângulos | Vértices | Atlas | Densidade mediana | Ossos | Influências |
 |---|---:|---:|---|---:|---|---|
 | Cheia | 17 931 (limite 18 000) | 10 324 | 2048, 63% ocupado | 0,84 px/mm | 52 + 12 | 4, soma 1,0 |
-| Leve | 4 986 (limite 5 000) | 3 138 | 512, 53% ocupado | 0,20 px/mm | 52 + 12 | 4, soma 1,0 |
+| Leve | 4 950 (limite 5 000) | 3 105 | 512, 53% ocupado | 0,20 px/mm | 52 + 12 | 4, soma 1,0 |
 
 Uma malha, um material opaco, escala 1. Altura em T-pose 1,547 com o nó do lenço (design ~1,55); na parada, 1,516. Barra do vestido 658 (design 640).
 Na parada ocupa 0,76 × 0,91 m. `_mixamo.fbx`: só os 52 ossos.
@@ -29,7 +29,7 @@ Na parada ocupa 0,76 × 0,91 m. `_mixamo.fbx`: só os 52 ossos.
 | `lenco` | `lenco`, `lenco_barra`, `lenco_no`, `lenco_pontas`, `lenco_fresta` | pano que veste o crânio, da nuca para a testa; nó de três voltas e duas pontas tesas; tira escura que fecha a borda | `Head`; pontas em `sec_lenco` | 1 728 |
 | `gola` | `gola`, `vestido_fresta` | gola interna funda (`comum/gola.py`) | pescoço e tronco | 420 |
 | `vestido` | `vestido_corpo`, `vestido_gola`, `manga_*`, `manga_boca_*` | casca reta, com ponte no busto; manga costurada no ombro, cortada acima do cotovelo, com avesso fundo | corpo | 2 742 |
-| | `vestido_saia`, `saia_avesso`, `remendo`, `remendo_ponto` | dez pregas secas que viram sete tubos molhados na linha da água | `Hips`, `sec_saia_*`, `UpLeg` | 1 516 |
+| | `vestido_saia`, `saia_avesso`, `remendo`, `remendo_ponto` (os dois últimos só na cheia) | dez pregas secas que viram sete tubos molhados na linha da água | `Hips`, `sec_saia_*`, `UpLeg` | 1 516 |
 | `saia_de_baixo` | `saia_de_baixo` | só a barra, 25 à vista | idem | 120 |
 | `faixa` | `faixa` | duas voltas de linho | tronco | 480 |
 | `manto` | `manto_E`, `manto_D`, `manto_no`, `manto_pontas` | duas metades que saem dos rins, cruzam no peito e nas costas e atam atrás; beirada até a roupa | tronco (no máximo 30% do braço); pontas em `sec_manto` | 3 228 |
@@ -71,7 +71,8 @@ Leve: perna fora do pano 0 em todas; o menor vão é 1,4, no golpe. Dedos no cab
 - **Web:** three.js `GLTFLoader`, `catarina-esteves.glb` ou `_leve.glb` (longe, muitos em cena).
 
 ## Limites conhecidos
-- Leve: sem pontos no remendo nem tira no sapato; nó do cordel com quatro lados. Atrás do braço direito a beira do manto mostra o próprio verso.
+- Leve: o remendo é só pintado na textura da saia. `sem_placa`, em `modelo.py`, tira a placa e o verso dela depois do atlas, para a UV e os mapas não mudarem; `acerto_manto.json` já está nos índices novos.
+- Leve: sem tira no sapato; nó do cordel com quatro lados. Atrás do braço direito a beira do manto mostra o próprio verso.
 - Leve: na parada, a manga esquerda passa à frente da beira do manto e a emenda sai em degrau. A saia também abre mais que a da cheia, para livrar a perna.
 - No ajoelhado a saia precisa abrir atrás (72° e -24°), senão a sola aparece. Na animação quem faz é `comum/saia.py`.
 

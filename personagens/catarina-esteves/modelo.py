@@ -134,6 +134,38 @@ def acertar(c, p, altas):
             q[i][:, :2] = eixo + r * (1 - .003 / np.linalg.norm(r, axis=1))[:, None]
 
 
+def sem_placa(ob, J, inf, p):
+    """Leve: o remendo do joelho fica só pintado na textura da saia (`materiais.py`). A placa de 25 pontos não acompanhava o pano e se levantava dele nas ações.
+    Ela nasce e só sai aqui, depois do atlas, com as faces do `forro` que são o verso dela: assim UV, mapas e o resto da malha ficam como eram.
+    `acerto_manto.json` já está nos índices de depois do corte."""
+    import bmesh
+    fora = J.sup == inf["sup"].index("aveia__remendo")
+    fica = np.where(~fora)[0]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    fs = [bm.faces[int(i)] for i in np.where(fora)[0]]
+    bmesh.ops.delete(bm, geom=fs, context="FACES")           # leva também os pontos e arestas que só elas usavam
+    bm.to_mesh(ob.data)
+    bm.free()
+    antes = np.r_[0, np.cumsum(~fora)]                       # face antiga -> face nova
+    usa = lambda F: np.isin(np.arange(len(J.V)), F[F >= 0])  # noqa: E731
+    v = ~(usa(J.F[fora]) & ~usa(J.F[fica]))                  # só os pontos da placa saem; os índices dos outros têm de bater com o objeto
+    novo = np.r_[np.cumsum(v) - 1, -1]
+    N = J.copia()
+    N.V, N.W, N.cor, N.Nc = J.V[v], J.W[v], J.cor[v], None if J.Nc is None else J.Nc[v]
+    N.F, N.UV, N.sup, N.ilha, N.UV01 = novo[J.F[fica]], J.UV[fica], J.sup[fica], J.ilha[fica], J.UV01[fica]
+    N.props = [(int(antes[a]), int(antes[b]), q) for a, b, q in getattr(J, "props", [])]
+    N.tintas = [(int(antes[a]), int(antes[b]), q) for a, b, q in getattr(J, "tintas", []) if antes[b] > antes[a]]
+    inf["fx"] = {k: (int(antes[a]), int(antes[b])) for k, (a, b) in inf["fx"].items() if k != "remendo"}
+    inf["por_peca"] = {k: N.filtra(np.arange(a, b)).n_tris() for k, (a, b) in inf["fx"].items()}
+    inf.update(triangulos=N.n_tris(), vertices=len(N.V))
+    if len(ob.data.vertices) != len(N.V) or [tuple(f.vertices) for f in ob.data.polygons] != [tuple(int(i) for i in f if i >= 0) for f in N.F]:
+        raise ValueError("sem_placa: o objeto e a malha ficaram diferentes")
+    p.pop("remendo")
+    return N
+
+
 def gerar(versao, exporta=True, c=None):
     c = c or cena()
     p, inteiras = construir(c, versao)
@@ -141,6 +173,8 @@ def gerar(versao, exporta=True, c=None):
     AV.fechar(c, p, PZ.POSES, versao, LIMITE[versao])
     medida = {k: p.pop(k) for k in ("_pernas", "_tronco")}
     ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
+    if versao == "leve":
+        J = sem_placa(ob, J, inf, p)
     p.update(medida)
     c.pecas = p
     if exporta:
