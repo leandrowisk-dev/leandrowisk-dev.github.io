@@ -19,3 +19,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24 — Roteiro aprovado pelo Diretor. Vai ao Designer.
 - 2026-12-24 — Design aprovado pelo Diretor. Props começa.
 - 2026-12-24 — Props aprovados pelo Diretor, com as medidas do `props.md`. Falta provar no corpo.
+- 2026-12-24: modelo aprovado pelo Diretor (17 965 e 4 987 triângulos). Para o Animador: no `order`, a mão direita fica em (-340, -240, 2000); baixar a capa com `sec_capa_*` quando o braço sobe; no `attack`, fechar o furo de 10 mm atrás da vara; na `death`, assentar capa e túnica.

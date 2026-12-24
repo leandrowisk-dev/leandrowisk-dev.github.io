@@ -24,9 +24,11 @@ def ossos(x1, x2, yf, yt, z1, z2, zb):
     return L
 
 
-def pesos(c, V, cy, z1, z2, meio=.140, lado=.160, coxa=.90, lados=.40):
+def pesos(c, V, cy, z1, z2, meio=.140, lado=.160, coxa=.90, lados=.40, centro=None):
     """`meio`: largura da mistura entre as pernas, na linha do meio da frente e das costas; `lado`: a mistura entre frente e costas, nos
-    lados. Acima do pivô o pano vai com o quadril e parte da coxa, como nas saias de quatro painéis."""
+    lados. Acima do pivô o pano vai com o quadril e parte da coxa, como nas saias de quatro painéis. `centro`: ver `pesos_centro`."""
+    if centro:
+        return pesos_centro(c, V, cy, z1, z2, **{"lado": lado, "coxa": coxa, "lados": lados, **centro})
     x, y, z = V.T
     e = (z1 - z2) / .250
     q = lambda d: z1 + d * e  # noqa: E731
@@ -47,6 +49,42 @@ def pesos(c, V, cy, z1, z2, meio=.140, lado=.160, coxa=.90, lados=.40):
         b = (ex if sx > 0 else 1 - ex) * (ff if sy < 0 else 1 - ff)
         w[f"sec_saia_{n}1"], w[f"sec_saia_{n}2"] = t1 * (1 - t2) * b, t1 * t2 * b
     return c.w(len(V), Hips=1 - t1 - cx, LeftUpLeg=cx * ex, RightUpLeg=cx * (1 - ex), **w)
+
+
+def pesos_centro(c, V, cy, z1, z2, pre="sec_saia_", largura=.090, troca=.060, atras=None, lado=.160, coxa=.90, lados=.40, coxa_lado=.50, coxa_atras=.40):
+    """Saia com uma coluna no meio: `<pre>FE` e `FD` seguem as coxas; `<pre>F` (meio da frente) e `<pre>T` (costas) só obedecem ao peso,
+    e o pano cai entre as pernas em vez de armar em arco. `<pre>FF` e `<pre>TT`, se existirem, levam o meio abaixo de `z2`.
+    `largura`: faixa toda do osso do meio; `troca`: a passagem de cada lado dela; `atras`: (largura, troca) das costas, se forem outras.
+    `coxa_lado`, `coxa_atras`: quanto a `UpLeg` leva abaixo do pivô, nos lados e atrás de cada perna."""
+    x, y, z = V.T
+    e = (z1 - (z1 - .250 if z2 is None else z2)) / .250
+    q = lambda d: z1 + d * e  # noqa: E731
+    ax, ab = np.abs(x), np.abs(np.degrees(np.arctan2(x, -(y - cy))))
+    faixa = lambda l_, t_: liso(l_ / 2 + t_, l_ / 2, ax)  # noqa: E731
+    ff = liso(lado / 2, -lado / 2, y - cy)                   # 1 na frente, 0 atrás
+    mf, mt = faixa(largura, troca) * ff, faixa(*(atras or (largura, troca))) * (1 - ff)
+    fr, tr = liso(100, 62, ab), liso(105, 145, ab)
+    la = np.clip(1 - fr - tr, 0, 1)
+    ex = liso(-.045, .045, x)
+    # quanto a coxa leva: acima do pivô como nas outras saias; abaixo, só nos lados e atrás; no meio, nada
+    lad = lados + .30 * liso(q(.14), q(.02), z)
+    cima = (lad + (coxa - lad) * fr) * (1 - .55 * tr) * liso(q(.18), q(.02), z) * (1 - .80 * (mf + mt))
+    baixo = (coxa_lado * la + coxa_atras * tr) * (1 - mt) * (1 - mf)
+    t1 = liso(q(.02), q(-.12), z) * (1 - fr) + liso(q(-.06), q(-.24), z) * fr
+    t1 = t1 * (1 - mf) + liso(q(.04), q(-.14), z) * mf
+    k = liso(q(.02), q(-.20), z)
+    cx = np.minimum(np.where(z < q(.02), cima * (1 - k) + (baixo + (1 - t1) * (1 - mf - mt)) * k, cima), 1)
+    s = np.minimum(t1, 1 - cx)
+    t2 = 0 * z if z2 is None else liso(z2 + .095 * e, z2 - .095 * e, z)
+    tem = lambda n: pre + n in c.ossos  # noqa: E731
+    lf = ff * (1 - mf / np.maximum(ff, 1e-6))                # frente fora da faixa do meio
+    w = {pre + "FE": s * lf * (x > 0), pre + "FD": s * lf * (x <= 0)}
+    for n, m in (("F", s * mf), ("T", s * (1 - ff))):
+        b = t2 if tem(n * 2) else 0
+        w[pre + n] = m * (1 - b)
+        if tem(n * 2):
+            w[pre + n * 2] = m * b
+    return c.w(len(V), Hips=1 - s - cx, LeftUpLeg=cx * ex, RightUpLeg=cx * (1 - ex), **w)
 
 
 def colunas(vales, cristas, n):
