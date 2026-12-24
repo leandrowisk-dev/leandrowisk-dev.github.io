@@ -1,0 +1,113 @@
+{
+  "nome": "javali",
+  "nome_exibicao": "Javali",
+  "papel_no_jogo": "Animal que luta: investida que se desvia e quebra a formação",
+  "grupo": "vilar-do-ermo",
+  "tipo": "animal",
+  "altura_m": 0.87,
+  "altura_notas": "altura total do modelo em descanso. ATENÇÃO: no descanso do esqueleto a crina está em pé (escala 1), com o topo em z 868; nas ações parado ela desce a 0,25. Na cernelha, com a crina deitada, 0,80 m",
+  "altura_na_cernelha_m": 0.8,
+  "estilo": "3D realista, animal, leve para vários na tela",
+  "esqueleto": {"arquivo": "personagens/animais/esqueletos.json", "familia": "pesado", "ossos": 31, "alteracoes": "nenhuma"},
+  "comportamento": {"quer": "que o deixem fossar", "teme": "ser cercado", "avisa": "a crina levanta-se, a cabeça baixa, a mão risca o chão"},
+  "silhueta": {
+    "forma_base": "cunha alta à frente e baixa atrás",
+    "elemento_marcante": "crina que se abre e mostra uma risca clara no dorso",
+    "teste_silhueta": "a 52° de cima, 17 mm por pixel: ~75 × 20 px. Com a crina em pé tem de aparecer uma risca clara de 3 px, de qualquer lado e em cinza"
+  },
+  "paleta": {
+    "cerda": "#655A4C",
+    "crina": "#2C2621",
+    "crina_base": "#B39F7A",
+    "bochecha": "#8C7A62",
+    "pele": "#6A5148",
+    "presa": "#CFC2A0",
+    "casco": "#241F1B",
+    "boca": "#6E423C",
+    "olhos": "#3A2618"
+  },
+  "paleta_uso": {
+    "cerda": "DOMINANTE, escura (luminância 0,11; pontas 0,20): corpo",
+    "crina": "SECUNDÁRIA, muito escura (0,02): crina por fora, orelhas, pernas",
+    "crina_base": "ACENTO, claro (0,36): lado de dentro da crina; só se vê com ela em pé",
+    "bochecha": "média (0,20): bochecha, focinho",
+    "pele": "disco do focinho, beiço",
+    "presa": "presas",
+    "casco": "cascos",
+    "boca": "dentro da boca",
+    "olhos": "olhos pequenos, sem brilho próprio"
+  },
+  "cores_pintadas": {
+    "cerda": {"base": "#655A4C", "ponta": "#8C7C64", "raiz": "#38312A", "lama": "#6E5C46"},
+    "crina": {"base": "#2C2621", "ponta": "#4A4037"},
+    "crina_base": {"base": "#B39F7A"},
+    "bochecha": {"base": "#8C7A62", "ponta": "#A8967A"},
+    "presa": {"base": "#CFC2A0", "raiz": "#9A8860"}
+  },
+  "superficies": {
+    "cerda": {"rugosidade": 0.8, "metalico": 0, "relevo": "cerdas ralas e direitas, 40 a 70 mm, ponta clara", "desgaste": "lama seca nas pernas e na barriga, 0,95", "fonte": "código: texturas.pelo, fio grosso; texturas.lama"},
+    "disco": {"rugosidade": 0.4, "metalico": 0, "relevo": "grão e vincos", "fonte": "código: texturas.pele"},
+    "presa": {"rugosidade": 0.35, "metalico": 0, "relevo": "estria ao comprido", "fonte": "código: texturas.osso"},
+    "casco": {"rugosidade": 0.5, "metalico": 0, "relevo": "estrias deitadas", "fonte": "código: texturas.chifre"}
+  },
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal"],
+    "tamanho_px": {"cheia": 1024, "leve": 512},
+    "area_do_atlas_pct": {"corpo": 39, "cabeca_boca": 23, "orelhas": 3, "crina": 8, "bracos": 9, "pernas": 10, "cauda": 2, "presas_cascos": 2, "margens": 4},
+    "notas": "o corpo pode espelhar os dois lados pela crina"
+  },
+  "limite_triangulos": 6000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 6000, "atlas_px": 1024, "uso": "de trabalho: fonte do relevo"},
+    "leve": {"limite_triangulos": 2500, "alvo": 2422, "atlas_px": 512, "limite_glb_mb": 0.6}
+  },
+  "orcamento_triangulos_leve": {"corpo": 760, "cabeca_queixo_focinho": 560, "orelhas": 72, "presas": 40, "bracos": 360, "pernas": 380, "cauda": 50, "crina_e_pontas": 200},
+  "medidas_mm": {
+    "cernelha": {"pele": 790, "com_crina_deitada": 800, "com_crina_em_pe": 868},
+    "focinho_a_nadega": 1275,
+    "garupa_z": 650,
+    "peito": {"largura": 330, "fundo": 470, "quilha_z": 320},
+    "anca_largura": 235,
+    "cabeca": {"comprimento": 390, "largura": 210},
+    "disco": [60, 48],
+    "orelha": 110,
+    "presas": {"baixo_a_vista": 45, "diametro": 13, "cima": 18},
+    "cauda": 185,
+    "canela_diametro": 38,
+    "casco": [55, 45],
+    "crina": {"y": [-480, 60], "altura_em_pe": 90, "altura_deitada": 22, "dentes": 14, "abre_graus": 20, "laminas": 2},
+    "pontas_de_pelo": 8,
+    "peso_estimado_kg": 85
+  },
+  "pecas": [
+    {"nome": "corpo", "tecnica": "malha própria", "cor": "cerda", "obrigatoria": true, "notas": "cunha; pernas curtas e finas"},
+    {"nome": "cabeca", "tecnica": "malha própria", "cor": "bochecha", "obrigatoria": true, "notas": "um terço do comprimento, perfil direito"},
+    {"nome": "crina", "tecnica": "malha própria", "osso": "crina_1, crina_2", "cor": "crina", "obrigatoria": true, "notas": "SINAL DE AVISO. Duas lâminas em V, claras por dentro"},
+    {"nome": "presas", "tecnica": "malha própria", "osso": "queixo; as de cima, cabeca", "cor": "presa", "obrigatoria": true, "notas": "curtas: 45 mm à vista"},
+    {"nome": "olhos", "tecnica": "malha própria", "cor": "olhos", "obrigatoria": true}
+  ],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "charge-loop", "stun-loop"],
+  "acoes_fps": 30,
+  "acoes": {
+    "idle-loop": {"quadros": 100, "segundos": 3.3, "loop": true, "crina": 0.25, "corpo": "fossa no 20 e no 44; no 70 levanta a cabeça e escuta"},
+    "walk-loop": {"quadros": 25, "segundos": 0.8, "loop": true, "crina": 0.25, "andamento": "passo", "passada_m": 0.8, "velocidade_no_jogo_m_s": 1.0, "corpo": "dorso parado, cabeça baixa"},
+    "run-loop": {"quadros": 15, "segundos": 0.467, "loop": true, "crina": 0.5, "andamento": "trote", "passada_m": 1.25, "velocidade_no_jogo_m_s": 2.68, "corpo": "cauda em pé; é como foge"},
+    "alert": {"quadros": 22, "segundos": 0.7, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 9, "pose_forte_s": 0.267, "crina": [0.25, 1.0], "crina_sobe": [5, 9], "risca_o_chao": [[6, 11], [13, 18]], "acaba_em": "quadro 1 do attack, não na pose parada", "corpo": "cabeça a z 300; a mão direita risca duas vezes, 240 mm para trás"},
+    "charge-loop": {"quadros": 12, "segundos": 0.367, "loop": true, "crina": 1.0, "andamento": "galope transverso", "passada_m": 2.2, "velocidade_no_jogo_m_s": 6.0, "vira_no_maximo_graus": 5, "corpo": "a direito, cabeça a z 330"},
+    "attack": {"quadros": 36, "segundos": 1.17, "loop": false, "crina": 1.0, "aviso": [1, 8], "acerto": 22, "acerto_s": 0.7, "janela_de_dano": [20, 24], "cancelavel_a_partir_de": 28, "alvo": "coxa, a 1,02 m à frente e 0,56 m de altura", "entra_no_charge_loop_depois_do": 12, "volta_do_charge_loop_no": 13, "acerto_depois_da_volta_s": 0.3, "corpo": "1-8 recolhe 150 mm; 9-19 dispara; 20-21 mãos cravam; 22 gancho de baixo para cima; 23-26 segue; 27-36 abana a cabeça"},
+    "stun-loop": {"quadros": 46, "segundos": 1.5, "loop": true, "crina": 0.25, "corpo": "mãos abertas 330 mm, garupa a balançar 40, cabeça a z 350 em oito, orelhas caídas"},
+    "hit": {"quadros": 8, "segundos": 0.23, "loop": false, "corpo": "a cabeça vira 15 graus e a crina salta; quase não acusa"},
+    "death": {"quadros": 54, "segundos": 1.77, "loop": false, "parado_a_partir_de": 46, "altura_maxima_em_repouso_mm": 330, "corpo": "carpos no chão no 10, focinho desliza 200 mm, garupa cai para a esquerda no 34, cabeça no 44, crina baixa até o 46. Sem sangue; ocupa 1,4 × 0,8 m"}
+  },
+  "acoes_alvos_mm": {
+    "alert": {"quadro_9": {"cabeca_z": 300, "crina_escala": 1.0}, "risco": {"avanca": 60, "puxa_para_tras": 240}},
+    "attack": {"quadro_8": {"recolhe": 150, "cabeca_z": 300}, "quadro_22": {"presas": [55, -1020, 560], "presas_z_do_inicio_ao_fim": [250, 620]}, "quadro_26": {"cabeca_z": 760}},
+    "notas": "Calculados com os ossos da família. O quadro 12 do attack e o 1 do charge-loop são a mesma pose, e o 13 segue o 2"
+  },
+  "pose_apresentacao": {"pescoco_1": [8, 0, 0], "cabeca": [6, 0, 0]},
+  "pose_notas": "Giro +X baixa a cabeça. Na apresentação, crina_1 e crina_2 com escala 0,25 no eixo longo",
+  "variacoes": {"escala": [0.88, 1.05], "tom_geral": [0.85, 1.15], "pecas_liga_desliga": []}
+}

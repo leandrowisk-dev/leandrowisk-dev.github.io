@@ -1,0 +1,85 @@
+{
+  "nome": "ovelha",
+  "nome_exibicao": "Ovelha churra",
+  "papel_no_jogo": "Animal de ambiente: rebanho que fecha passagem",
+  "grupo": "vilar-do-ermo",
+  "tipo": "animal",
+  "altura_m": 0.79,
+  "altura_notas": "altura total do modelo em descanso, cabeça levantada, até o tufo da testa: é o que o inspetor mede. Na cernelha, 0,65 m",
+  "altura_na_cernelha_m": 0.65,
+  "estilo": "3D realista, animal, leve para dezenas na tela",
+  "esqueleto": {"arquivo": "personagens/animais/esqueletos.json", "familia": "casco", "ossos": 28, "alteracoes": "nenhuma"},
+  "comportamento": {"quer": "erva e estar encostada às outras", "teme": "o que vem depressa, e ficar de fora", "avisa": "as cabeças sobem todas ao mesmo tempo"},
+  "silhueta": {
+    "forma_base": "novelo comprido sobre quatro paus",
+    "elemento_marcante": "cabeça e orelhas escuras à frente de um oval cor de pão",
+    "teste_silhueta": "a 52° de cima, 17 mm por pixel: oval ~47 × 25 px, cabeça ~9 × 7 px. Dez juntas têm de se poder contar"
+  },
+  "paleta": {"la": "#B59E78", "cara": "#3B3028", "barro": "#7A654A", "casco": "#2A2420", "olhos": "#8A6A32"},
+  "paleta_uso": {
+    "la": "DOMINANTE, média-clara (luminância 0,36; fundo 0,12): velo",
+    "cara": "SECUNDÁRIA, muito escura (0,03): cara, orelhas, pernas",
+    "barro": "sujidade na barriga, nádega e cauda",
+    "casco": "casco e nariz",
+    "olhos": "olhos, pupila deitada"
+  },
+  "cores_pintadas": {
+    "la": {"base": "#B59E78", "ponta": "#CBB48C", "fundo": "#6A583E"},
+    "cara": {"base": "#3B3028", "luz": "#574A3E"},
+    "barro": {"base": "#7A654A"},
+    "casco": {"base": "#2A2420"}
+  },
+  "superficies": {
+    "la": {"rugosidade": 0.95, "metalico": 0, "relevo": "mechas de 50 × 18 mm a descer do dorso, risca ao meio", "desgaste": "barro seco por baixo; palha em dois sítios", "fonte": "código: texturas.la_feltrada, com mechas desenhadas"},
+    "cara": {"rugosidade": 0.8, "metalico": 0, "relevo": "pelo curto de 8 mm", "fonte": "código: texturas.pelo"},
+    "casco": {"rugosidade": 0.55, "metalico": 0, "relevo": "estrias deitadas; fenda pintada", "fonte": "código: texturas.chifre"}
+  },
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal"],
+    "tamanho_px": {"cheia": 512, "leve": 256},
+    "area_do_atlas_pct": {"velo": 58, "cabeca": 16, "orelhas": 4, "pernas": 13, "cauda": 5, "margens": 4},
+    "notas": "o velo pode espelhar os dois lados pela risca do dorso; as quatro pernas partilham dois espaços"
+  },
+  "limite_triangulos": 4000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 4000, "atlas_px": 512, "uso": "de trabalho: fonte do relevo"},
+    "leve": {"limite_triangulos": 1200, "alvo": 1180, "atlas_px": 256, "limite_glb_mb": 0.5}
+  },
+  "orcamento_triangulos_leve": {"velo_pescoco": 420, "cabeca": 230, "orelhas": 40, "pernas": 360, "cauda": 40, "pontas_de_la": 90},
+  "medidas_mm": {
+    "cernelha": {"nua": 620, "com_velo": 665},
+    "ponta_do_ombro_a_nadega": 690,
+    "velo": {"comprimento": 800, "largura": 420, "z": [290, 665], "grosso": [45, 60], "beira_irregular": 20},
+    "cabeca": [200, 95],
+    "orelha": [100, 35],
+    "canela_grosso": 24,
+    "casco": [45, 38],
+    "entre_as_pernas": 140,
+    "pontas_de_la": {"quantas": 10, "comprimento": [30, 50]},
+    "peso_estimado_kg": 38
+  },
+  "pecas": [
+    {"nome": "velo", "tecnica": "malha própria", "cor": "la", "obrigatoria": true, "notas": "volume só, sem cintura; beira de baixo irregular"},
+    {"nome": "cabeca", "tecnica": "malha própria", "cor": "cara", "obrigatoria": true, "notas": "orelhas na horizontal, tufo na testa, sem cornos"},
+    {"nome": "pernas", "tecnica": "malha própria", "cor": "cara", "obrigatoria": true, "notas": "carpo e jarrete à vista; casco fendido na pintura"},
+    {"nome": "olhos", "tecnica": "pintura", "cor": "olhos", "obrigatoria": true}
+  ],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop"],
+  "animacoes_notas": "sem attack, hit, alert ou death: foge com run-loop",
+  "acoes_fps": 30,
+  "acoes": {
+    "idle-loop": {"quadros": 120, "segundos": 3.97, "loop": true, "arranca_erva": [8, 20, 32, 52, 64], "cabeca_levantada": [78, 104], "quadro_de_aviso": 88, "corpo": "pasta, mão esquerda à frente, peito 70 mm mais baixo entre as escápulas; levanta a cabeça e rumina do 78 ao 104"},
+    "walk-loop": {"quadros": 31, "segundos": 1.0, "loop": true, "andamento": "passo", "passada_m": 0.7, "velocidade_no_jogo_m_s": 0.7, "corpo": "cabeça acena 25 mm; velo 2 quadros atrasado"},
+    "run-loop": {"quadros": 14, "segundos": 0.433, "loop": true, "andamento": "galope transverso", "passada_m": 1.5, "velocidade_no_jogo_m_s": 3.46, "ritmo_aceitavel": [0.75, 1.2], "corpo": "um voo só, encolhido; garupa salta 60 mm"}
+  },
+  "acoes_alvos_mm": {
+    "idle-loop": {"nariz_z": 20, "peito_desce": 70, "escapula_sobe": 70, "mao_E_a_frente": 170, "mao_D_atras": 90, "nariz_z_de_cabeca_levantada": 480},
+    "walk-loop": {"cabeca_z": 600}
+  },
+  "pose_apresentacao": {"pescoco_1": [12, 0, 0], "pescoco_2": [8, 0, 0], "cabeca": [-4, 0, 0]},
+  "pose_notas": "Giro +X baixa a cabeça. A pose de pastar é a do quadro 1 do idle-loop, por cinemática inversa",
+  "variacoes": {"escala": [0.9, 1.08], "tom_geral": [0.85, 1.08], "preta": {"tom_geral_rgb": [0.3, 0.28, 0.28], "uma_em_cada": 12}, "pecas_liga_desliga": []}
+}

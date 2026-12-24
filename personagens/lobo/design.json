@@ -1,0 +1,110 @@
+{
+  "nome": "lobo",
+  "nome_exibicao": "Lobo ibérico",
+  "papel_no_jogo": "Animal que luta, em matilha",
+  "grupo": "vilar-do-ermo",
+  "tipo": "animal",
+  "altura_m": 0.87,
+  "altura_notas": "altura total do modelo em descanso, até a ponta da orelha: é o que o inspetor mede. Na cernelha, 0,70 m",
+  "altura_na_cernelha_m": 0.7,
+  "estilo": "3D realista, animal, leve para vários na tela",
+  "esqueleto": {"arquivo": "personagens/animais/esqueletos.json", "familia": "canino", "ossos": 30, "alteracoes": "nenhuma"},
+  "comportamento": {"quer": "o que ficou para trás", "teme": "ficar sozinho, o fogo, o cão de guarda", "avisa": "encolhe-se e fica quieto antes do bote"},
+  "silhueta": {
+    "forma_base": "régua comprida, baixa e estreita",
+    "elemento_marcante": "cabeça abaixo do dorso, máscara clara, risca escura no dorso",
+    "teste_silhueta": "a 52° de cima, 17 mm por pixel: corpo ~65 × 11 px; encolhido, ~52 px. O encolher tem de se ver em cinza"
+  },
+  "paleta": {
+    "flanco": "#8F7A5E",
+    "dorso": "#6B5D4B",
+    "claro": "#CBBFA6",
+    "fulvo": "#A58A68",
+    "escuro": "#2E2822",
+    "boca": "#7A4A45",
+    "dente": "#CFC3A8",
+    "olhos": "#B58A3A"
+  },
+  "paleta_uso": {
+    "flanco": "DOMINANTE (luminância 0,21): lados, pescoço, coxas",
+    "dorso": "SECUNDÁRIA, escura (0,12): sela, crina, alto da cauda",
+    "claro": "ACENTO, claro (0,53): bochecha, beiço de cima, garganta, barriga",
+    "fulvo": "média (0,27): pernas, atrás da orelha; focinho mais ruço",
+    "escuro": "marcas (0,02): risca dos braços, cauda, contorno do olho, nariz, unhas",
+    "boca": "língua e gengiva, só com a boca aberta",
+    "dente": "caninos e blocos de dentes",
+    "olhos": "olhos âmbar, sem brilho próprio"
+  },
+  "cores_pintadas": {
+    "flanco": {"base": "#8F7A5E", "crista": "#A9936F", "vale": "#564839"},
+    "dorso": {"base": "#6B5D4B", "ponta": "#3A332A", "raiz": "#4B4034"},
+    "claro": {"base": "#CBBFA6", "crista": "#DAD0BA", "vale": "#8F8268"},
+    "fulvo": {"base": "#A58A68", "focinho": "#8A5F43", "vale": "#6A533B"},
+    "escuro": {"base": "#2E2822", "nariz": "#1E1A17"}
+  },
+  "superficies": {
+    "pelo": {"rugosidade": 0.85, "metalico": 0, "relevo": "mechas de 30 a 60 mm no dorso, 12 a 20 na perna e na cara, no sentido do pelo", "fonte": "código: texturas.pelo, direção pintada"},
+    "nariz": {"rugosidade": 0.35, "metalico": 0, "relevo": "grão fino", "fonte": "código: texturas.pele"},
+    "olhos": {"rugosidade": 0.12, "metalico": 0, "relevo": "liso", "fonte": "cor lisa com contorno"},
+    "dente": {"rugosidade": 0.4, "metalico": 0, "relevo": "liso", "fonte": "cor lisa"},
+    "almofadas_e_unhas": {"rugosidade": 0.8, "metalico": 0, "relevo": "grão", "fonte": "código: texturas.pele"}
+  },
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal"],
+    "tamanho_px": {"cheia": 1024, "leve": 512},
+    "area_do_atlas_pct": {"corpo_pescoco": 40, "cabeca_boca": 22, "orelhas": 4, "bracos": 11, "pernas": 12, "cauda": 7, "margens": 4},
+    "notas": "corpo sem espelho: a sela não é simétrica. Braços e pernas podem partilhar o espaço dos dois lados"
+  },
+  "limite_triangulos": 6000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 6000, "atlas_px": 1024, "uso": "de trabalho: fonte do relevo"},
+    "leve": {"limite_triangulos": 2500, "alvo": 2472, "atlas_px": 512, "limite_glb_mb": 0.6}
+  },
+  "orcamento_triangulos_leve": {"corpo_pescoco": 780, "cabeca_queixo_boca": 520, "orelhas": 72, "bracos": 380, "pernas": 420, "cauda": 130, "pontas_de_pelo": 170},
+  "medidas_mm": {
+    "cernelha_pele": 700,
+    "cernelha_com_crina": 735,
+    "ponta_do_ombro_a_nadega": 750,
+    "peito": {"fundo": 315, "quilha_z": 385, "largura": 190},
+    "barriga": {"largura": 150, "z": 440},
+    "cabeca": {"comprimento": 262, "largura_nas_faces": 135, "focinho": 130, "degrau_da_testa": 12},
+    "pescoco_fundo_com_pelo": 210,
+    "cauda": {"osso": 380, "pelo_na_ponta": 45, "largura_no_meio": 90, "ponta_z": 240},
+    "mao": [95, 75],
+    "pe": [85, 65],
+    "entre_as_maos": 110,
+    "pontas_de_pelo": {"quantas": 14, "comprimento": [25, 60], "base_enterrada": 15}
+  },
+  "pecas": [
+    {"nome": "corpo", "tecnica": "malha própria", "cor": "flanco", "obrigatoria": true, "notas": "tronco, pescoço, pernas e cauda numa malha só, com o volume do pelo"},
+    {"nome": "cabeca", "tecnica": "malha própria", "cor": "claro", "obrigatoria": true, "notas": "queixo separa-se por dentro da boca; orelhas em pé"},
+    {"nome": "olhos", "tecnica": "malha própria", "cor": "olhos", "obrigatoria": true, "notas": "embutidos, com contorno escuro"},
+    {"nome": "dentes_e_lingua", "tecnica": "malha própria", "cor": "dente", "obrigatoria": true, "notas": "4 caninos e 2 blocos; escondidos de boca fechada"},
+    {"nome": "pontas_de_pelo", "tecnica": "malha própria", "cor": "dorso", "obrigatoria": true, "notas": "14 cunhas opacas"}
+  ],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
+  "acoes_fps": 30,
+  "acoes": {
+    "idle-loop": {"quadros": 90, "segundos": 2.97, "loop": true, "corpo": "respira pelo flanco; orelha no 30; cheira no 55"},
+    "walk-loop": {"quadros": 17, "segundos": 0.533, "loop": true, "andamento": "trote", "passada_m": 1.28, "velocidade_no_jogo_m_s": 2.4, "corpo": "trote de viagem, cabeça baixa, dorso parado"},
+    "run-loop": {"quadros": 13, "segundos": 0.4, "loop": true, "andamento": "galope rotatório", "passada_m": 2.6, "velocidade_no_jogo_m_s": 6.5, "ritmo_aceitavel": [0.7, 1.1], "corpo": "dois voos; lombo dobra de -16 a 18 graus"},
+    "attack": {"quadros": 37, "segundos": 1.2, "loop": false, "aviso": [5, 9], "acerto": 13, "acerto_s": 0.4, "janela_de_dano": [12, 14], "cancelavel_a_partir_de": 24, "alvo": "braço ou peito, a 0,98 m à frente e 0,92 m de altura", "corpo": "1-4 encolhe; 5-9 imóvel; 10-12 salta; 13 a boca fecha; 14-18 sacode; 19-22 cai nas mãos; 23-37 recua de lado"},
+    "hit": {"quadros": 10, "segundos": 0.3, "loop": false, "corpo": "a garupa foge para o lado, a cabeça vira ao golpe, orelhas coladas"},
+    "alert": {"quadros": 46, "segundos": 1.5, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 13, "pose_forte_s": 0.4, "som": [11, 36], "corpo": "uivo: focinho 60 graus para cima, boca pouco aberta"},
+    "death": {"quadros": 44, "segundos": 1.43, "loop": false, "parado_a_partir_de": 38, "altura_maxima_em_repouso_mm": 230, "corpo": "mãos cedem, peito desliza 120 mm, garupa cai para a esquerda, cabeça no 36. Sem sangue; ocupa 1,3 × 0,8 m"}
+  },
+  "acoes_alvos_mm": {
+    "attack": {
+      "quadro_9": {"nariz": [0, -620, 470], "bacia_para_tras": 120, "bacia_para_baixo": 110, "escapula_acima_do_dorso": 35},
+      "quadro_13": {"boca": [0, -980, 920], "anca_y_z": [-40, 500], "maos_z": 650, "queixo_abre_antes_graus": 30}
+    },
+    "alert": {"quadro_13": {"nariz_z": 1000, "giro_x": {"pescoco_1": -34, "pescoco_2": -24, "cabeca": -18, "queixo": 12}}},
+    "notas": "Calculados com os ossos da família. Pé que empurra só sai do chão no 13"
+  },
+  "pose_apresentacao": {"pescoco_1": [22, 0, 0], "pescoco_2": [16, 0, 0], "cabeca": [-12, 0, 0], "cauda_1": [-6, 0, 0]},
+  "pose_notas": "Giro +X baixa a cabeça. Uma mão 60 mm adiantada, por cinemática inversa",
+  "variacoes": {"escala": [0.94, 1.04], "tom_geral": [0.88, 1.1], "cabeca_graus": 10, "pecas_liga_desliga": []}
+}

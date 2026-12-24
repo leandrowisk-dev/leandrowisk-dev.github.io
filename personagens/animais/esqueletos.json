@@ -1,0 +1,157 @@
+{
+  "documento": "esqueletos de animais: canino, casco, pesado",
+  "estado": "calculado; nada renderizado",
+  "unidade": "mm",
+  "convencoes": {
+    "frente": "-Y",
+    "esquerda_do_animal": "+X",
+    "chao_z": 0,
+    "origem_y": "perto do meio entre maos e pes: exato no canino, 23 a frente dele no casco, 10 no pesado",
+    "lados": "a lista traz o lado esquerdo (_E); o direito (_D) e o mesmo com x trocado de sinal, com pai _D quando o pai tem lado",
+    "eixo_longo": "+Y do osso, da cabeca para a ponta",
+    "eixo_x_local": "paralelo ao +X do mundo nos dois lados, sem espelhar",
+    "giro_x_positivo": {"perna": "ponta para tras", "pescoco_cabeca_queixo": "ponta para baixo", "cauda": "ponta para cima"},
+    "raiz": "pelvis",
+    "influencias_por_vertice_max": 4,
+    "nao_usar_no_design_json": "rig (o inspetor exigiria ossos humanos); usar a chave esqueleto"
+  },
+  "familias": {
+    "canino": {
+      "referencia": "lobo",
+      "cernelha_mm": 700,
+      "ossos_total": 30,
+      "ossos_max": 32,
+      "vagas": ["extra_1", "extra_2"],
+      "serve_a": ["lobo", "cao-de-guarda", "raposa", "lobo de osso"],
+      "entre_maos_e_pes_mm": 634,
+      "angulos_parado_graus": {"ombro": 115, "cotovelo": 143, "joelho": 127, "jarrete": 136},
+      "limites_graus": {"ombro": [60, 160], "cotovelo": [40, 165], "carpo": [35, 195], "anca": [50, 160], "joelho": [45, 160], "jarrete": [40, 163], "queixo_abre": [0, 35], "lombo": [-20, 20], "escapula": [-18, 18]},
+      "ossos": [
+        {"nome": "pelvis", "pai": null, "cabeca": [0, 250, 615], "ponta": [0, 130, 630], "giro": "XYZ", "posicao": true},
+        {"nome": "lombo", "pai": "pelvis", "cabeca": [0, 130, 630], "ponta": [0, -40, 632], "giro": "XZ", "posicao": false},
+        {"nome": "peito", "pai": "lombo", "cabeca": [0, -40, 632], "ponta": [0, -345, 600], "giro": "XZ", "posicao": false},
+        {"nome": "pescoco_1", "pai": "peito", "cabeca": [0, -355, 590], "ponta": [0, -440, 650], "giro": "XYZ", "posicao": false},
+        {"nome": "pescoco_2", "pai": "pescoco_1", "cabeca": [0, -440, 650], "ponta": [0, -520, 722], "giro": "XYZ", "posicao": false},
+        {"nome": "cabeca", "pai": "pescoco_2", "cabeca": [0, -520, 722], "ponta": [0, -775, 660], "giro": "XYZ", "posicao": false},
+        {"nome": "queixo", "pai": "cabeca", "cabeca": [0, -585, 672], "ponta": [0, -752, 636], "giro": "X", "posicao": false},
+        {"nome": "orelha_E", "pai": "cabeca", "cabeca": [45, -545, 765], "ponta": [62, -550, 868], "giro": "XZ", "posicao": false},
+        {"nome": "cauda_1", "pai": "pelvis", "cabeca": [0, 322, 610], "ponta": [0, 395, 525], "giro": "XZ", "posicao": false},
+        {"nome": "cauda_2", "pai": "cauda_1", "cabeca": [0, 395, 525], "ponta": [0, 430, 405], "giro": "XZ", "posicao": false},
+        {"nome": "cauda_3", "pai": "cauda_2", "cabeca": [0, 430, 405], "ponta": [0, 440, 285], "giro": "XZ", "posicao": false},
+        {"nome": "escapula_E", "pai": "peito", "cabeca": [38, -315, 668], "ponta": [65, -400, 521], "giro": "XYZ", "posicao": true, "desliza_mm": {"y": [-20, 20], "z": [-10, 35]}},
+        {"nome": "umero_E", "pai": "escapula_E", "cabeca": [65, -400, 521], "ponta": [70, -282, 353], "giro": "XYZ", "posicao": false},
+        {"nome": "radio_E", "pai": "umero_E", "cabeca": [70, -282, 353], "ponta": [56, -292, 130], "giro": "X", "posicao": false},
+        {"nome": "mao_E", "pai": "radio_E", "cabeca": [56, -292, 130], "ponta": [55, -317, 32], "giro": "X", "posicao": false},
+        {"nome": "dedos_mao_E", "pai": "mao_E", "cabeca": [55, -317, 32], "ponta": [60, -378, 10], "giro": "X", "posicao": false},
+        {"nome": "femur_E", "pai": "pelvis", "cabeca": [60, 265, 573], "ponta": [80, 198, 355], "giro": "XYZ", "posicao": false},
+        {"nome": "tibia_E", "pai": "femur_E", "cabeca": [80, 198, 355], "ponta": [62, 336, 165], "giro": "X", "posicao": false},
+        {"nome": "metatarso_E", "pai": "tibia_E", "cabeca": [62, 336, 165], "ponta": [60, 317, 32], "giro": "X", "posicao": false},
+        {"nome": "dedos_pe_E", "pai": "metatarso_E", "cabeca": [60, 317, 32], "ponta": [62, 262, 10], "giro": "X", "posicao": false}
+      ],
+      "calcanhar_E": [62, 362, 188],
+      "nadega_E": [45, 330, 560],
+      "derivados": {
+        "cao-de-guarda": "posicoes proprias no design.json dele",
+        "raposa": {"cernelha_mm": 380, "escala": 0.54, "perna": 0.9, "cauda": 1.7},
+        "lobo de osso": {"cernelha_mm": 700, "escala": 1.0, "extra_1": "manta de junco, filho de peito", "queixo": "sem chave"}
+      },
+      "andamentos": {
+        "passo": {"quadros": 25, "contato": {"pe_E": 1, "mao_E": 7, "pe_D": 13, "mao_D": 19}, "quadros_no_chao": 15, "passada_m": 0.92, "velocidade_m_s": 1.15},
+        "trote": {"quadros": 17, "contato": {"mao_E": 1, "pe_D": 1, "mao_D": 9, "pe_E": 9}, "quadros_no_chao": 7, "passada_m": 1.28, "velocidade_m_s": 2.4},
+        "galope": {"quadros": 13, "tipo": "rotatorio", "contato": {"pe_D": 1, "pe_E": 2, "mao_E": 7, "mao_D": 8}, "quadros_no_chao": 3, "voo": {"esticado": [5, 7], "encolhido": [11, 13]}, "passada_m": 2.6, "velocidade_m_s": 6.5}
+      }
+    },
+    "casco": {
+      "referencia": "ovelha",
+      "cernelha_mm": 650,
+      "ossos_total": 28,
+      "ossos_max": 28,
+      "vagas": [],
+      "serve_a": ["ovelha", "cabra", "corco", "boi", "mula", "boi de osso"],
+      "entre_maos_e_pes_mm": 566,
+      "angulos_parado_graus": {"ombro": 100, "cotovelo": 130, "joelho": 116, "jarrete": 136},
+      "limites_graus": {"ombro": [80, 145], "cotovelo": [60, 160], "carpo": [45, 182], "joelho": [60, 150], "jarrete": [60, 165], "peito": [-8, 8], "escapula": [-14, 14]},
+      "ossos": [
+        {"nome": "pelvis", "pai": null, "cabeca": [0, 230, 590], "ponta": [0, 60, 600], "giro": "XYZ", "posicao": true},
+        {"nome": "peito", "pai": "pelvis", "cabeca": [0, 60, 600], "ponta": [0, -320, 555], "giro": "XZ", "posicao": false},
+        {"nome": "pescoco_1", "pai": "peito", "cabeca": [0, -330, 540], "ponta": [0, -408, 635], "giro": "XYZ", "posicao": false},
+        {"nome": "pescoco_2", "pai": "pescoco_1", "cabeca": [0, -408, 635], "ponta": [0, -490, 740], "giro": "XYZ", "posicao": false},
+        {"nome": "cabeca", "pai": "pescoco_2", "cabeca": [0, -490, 740], "ponta": [0, -650, 625], "giro": "XYZ", "posicao": false},
+        {"nome": "queixo", "pai": "cabeca", "cabeca": [0, -520, 693], "ponta": [0, -632, 612], "giro": "XZ", "posicao": false},
+        {"nome": "orelha_E", "pai": "cabeca", "cabeca": [52, -508, 748], "ponta": [150, -515, 722], "giro": "YZ", "posicao": false},
+        {"nome": "cauda_1", "pai": "pelvis", "cabeca": [0, 300, 575], "ponta": [0, 325, 480], "giro": "XZ", "posicao": false},
+        {"nome": "cauda_2", "pai": "cauda_1", "cabeca": [0, 325, 480], "ponta": [0, 330, 385], "giro": "XZ", "posicao": false},
+        {"nome": "escapula_E", "pai": "peito", "cabeca": [45, -289, 601], "ponta": [78, -366, 468], "giro": "XYZ", "posicao": true, "desliza_mm": {"y": [-12, 12], "z": [-10, 70]}},
+        {"nome": "umero_E", "pai": "escapula_E", "cabeca": [78, -366, 468], "ponta": [82, -255, 375], "giro": "XYZ", "posicao": false},
+        {"nome": "radio_E", "pai": "umero_E", "cabeca": [82, -255, 375], "ponta": [72, -260, 208], "giro": "X", "posicao": false},
+        {"nome": "mao_E", "pai": "radio_E", "cabeca": [72, -260, 208], "ponta": [70, -260, 68], "giro": "X", "posicao": false},
+        {"nome": "dedos_mao_E", "pai": "mao_E", "cabeca": [70, -260, 68], "ponta": [72, -308, 8], "giro": "X", "posicao": false},
+        {"nome": "femur_E", "pai": "pelvis", "cabeca": [72, 237, 557], "ponta": [95, 170, 392], "giro": "XYZ", "posicao": false},
+        {"nome": "tibia_E", "pai": "femur_E", "cabeca": [95, 170, 392], "ponta": [72, 312, 235], "giro": "X", "posicao": false},
+        {"nome": "metatarso_E", "pai": "tibia_E", "cabeca": [72, 312, 235], "ponta": [72, 306, 70], "giro": "X", "posicao": false},
+        {"nome": "dedos_pe_E", "pai": "metatarso_E", "cabeca": [72, 306, 70], "ponta": [75, 258, 8], "giro": "X", "posicao": false}
+      ],
+      "calcanhar_E": [72, 337, 262],
+      "nadega_E": [55, 304, 545],
+      "derivados": {
+        "cabra": {"cernelha_mm": 700, "escala": 1.08, "pescoco_mais_em_pe_graus": 10},
+        "corco": {"cernelha_mm": 700, "escala": 1.08, "canelas": 1.35, "tronco": 0.85, "garupa_acima_da_cernelha_mm": 20},
+        "boi": {"cernelha_mm": 1350, "escala": 2.08, "canelas": 0.85, "pescoco": "na horizontal"},
+        "boi de osso": {"cernelha_mm": 1350, "escala": 2.08, "canelas": 0.85},
+        "mula": {"cernelha_mm": 1350, "escala": 2.08, "pescoco": 1.25, "cabeca": 1.1, "orelha": "para cima"}
+      },
+      "velocidade_entre_tamanhos": "multiplica pela raiz da escala, nao pela escala",
+      "andamentos": {
+        "passo": {"quadros": 31, "contato": {"pe_E": 1, "mao_E": 9, "pe_D": 16, "mao_D": 24}, "quadros_no_chao": 19, "passada_m": 0.7, "velocidade_m_s": 0.7},
+        "galope": {"quadros": 14, "tipo": "transverso", "contato": {"pe_D": 1, "pe_E": 3, "mao_D": 6, "mao_E": 8}, "quadros_no_chao": 4, "voo": {"encolhido": [12, 14]}, "passada_m": 1.5, "velocidade_m_s": 3.46}
+      }
+    },
+    "pesado": {
+      "referencia": "javali",
+      "cernelha_mm": 800,
+      "cernelha_notas": "com a crina deitada; o topo da escapula fica em z 618 e as espinhas da coluna sobem ate a pele, z 790",
+      "ossos_total": 31,
+      "ossos_max": 32,
+      "vagas": ["extra_1"],
+      "serve_a": ["javali", "urso", "javali de osso", "urso de osso"],
+      "entre_maos_e_pes_mm": 656,
+      "angulos_parado_graus": {"ombro": 110, "cotovelo": 135, "joelho": 124, "jarrete": 141},
+      "limites_graus": {"ombro": [75, 145], "cotovelo": [55, 155], "joelho": [60, 150], "jarrete": [60, 160], "queixo_abre": [0, 25], "lombo": [-12, 12], "escapula": [-14, 14]},
+      "ossos": [
+        {"nome": "pelvis", "pai": null, "cabeca": [0, 270, 570], "ponta": [0, 130, 600], "giro": "XYZ", "posicao": true},
+        {"nome": "lombo", "pai": "pelvis", "cabeca": [0, 130, 600], "ponta": [0, -60, 625], "giro": "XZ", "posicao": false},
+        {"nome": "peito", "pai": "lombo", "cabeca": [0, -60, 625], "ponta": [0, -400, 560], "giro": "XZ", "posicao": false},
+        {"nome": "pescoco_1", "pai": "peito", "cabeca": [0, -410, 550], "ponta": [0, -490, 540], "giro": "XYZ", "posicao": false},
+        {"nome": "pescoco_2", "pai": "pescoco_1", "cabeca": [0, -490, 540], "ponta": [0, -565, 535], "giro": "XYZ", "posicao": false},
+        {"nome": "cabeca", "pai": "pescoco_2", "cabeca": [0, -565, 535], "ponta": [0, -925, 385], "giro": "XYZ", "posicao": false},
+        {"nome": "queixo", "pai": "cabeca", "cabeca": [0, -630, 455], "ponta": [0, -880, 362], "giro": "X", "posicao": false},
+        {"nome": "focinho", "pai": "cabeca", "cabeca": [0, -870, 408], "ponta": [0, -925, 385], "giro": "XZ", "posicao": false},
+        {"nome": "orelha_E", "pai": "cabeca", "cabeca": [75, -600, 600], "ponta": [95, -610, 705], "giro": "XZ", "posicao": false},
+        {"nome": "crina_1", "pai": "peito", "cabeca": [0, -330, 778], "ponta": [0, -330, 868], "giro": "", "posicao": false, "escala": "eixo longo, 0,25 a 1"},
+        {"nome": "crina_2", "pai": "lombo", "cabeca": [0, -60, 715], "ponta": [0, -60, 785], "giro": "", "posicao": false, "escala": "eixo longo, 0,25 a 1"},
+        {"nome": "cauda_1", "pai": "pelvis", "cabeca": [0, 345, 590], "ponta": [0, 385, 410], "giro": "XZ", "posicao": false},
+        {"nome": "escapula_E", "pai": "peito", "cabeca": [55, -358, 618], "ponta": [92, -449, 423], "giro": "XYZ", "posicao": true, "desliza_mm": {"y": [-15, 15], "z": [-10, 25]}},
+        {"nome": "umero_E", "pai": "escapula_E", "cabeca": [92, -449, 423], "ponta": [98, -318, 292], "giro": "XYZ", "posicao": false},
+        {"nome": "radio_E", "pai": "umero_E", "cabeca": [98, -318, 292], "ponta": [78, -318, 134], "giro": "X", "posicao": false},
+        {"nome": "mao_E", "pai": "radio_E", "cabeca": [78, -318, 134], "ponta": [75, -318, 50], "giro": "X", "posicao": false},
+        {"nome": "dedos_mao_E", "pai": "mao_E", "cabeca": [75, -318, 50], "ponta": [78, -352, 6], "giro": "X", "posicao": false},
+        {"nome": "femur_E", "pai": "pelvis", "cabeca": [80, 284, 527], "ponta": [105, 217, 320], "giro": "XYZ", "posicao": false},
+        {"nome": "tibia_E", "pai": "femur_E", "cabeca": [105, 217, 320], "ponta": [72, 340, 162], "giro": "X", "posicao": false},
+        {"nome": "metatarso_E", "pai": "tibia_E", "cabeca": [72, 340, 162], "ponta": [70, 338, 52], "giro": "X", "posicao": false},
+        {"nome": "dedos_pe_E", "pai": "metatarso_E", "cabeca": [70, 338, 52], "ponta": [72, 298, 6], "giro": "X", "posicao": false}
+      ],
+      "calcanhar_E": [72, 368, 195],
+      "nadega_E": [60, 351, 520],
+      "derivados": {
+        "urso": {"cernelha_mm": 1050, "apoio": "planta do pe inteira, calcanhar no chao", "metatarso": "deitado, jarrete a z 75", "mao_graus_do_chao": 35, "crina_1": "bossa do ombro", "crina_2": "sem chave", "reaproveita": ["idle-loop", "walk-loop"], "posicoes": "proprias, a desenhar com ele"}
+      },
+      "andamentos": {
+        "passo": {"quadros": 25, "contato": {"pe_E": 1, "mao_E": 7, "pe_D": 13, "mao_D": 19}, "quadros_no_chao": 15, "passada_m": 0.8, "velocidade_m_s": 1.0},
+        "trote": {"quadros": 15, "contato": {"mao_E": 1, "pe_D": 1, "mao_D": 8, "pe_E": 8}, "quadros_no_chao": 6, "passada_m": 1.25, "velocidade_m_s": 2.68},
+        "galope": {"quadros": 12, "tipo": "transverso", "contato": {"pe_D": 1, "pe_E": 2, "mao_D": 5, "mao_E": 7}, "quadros_no_chao": 3, "voo": {"encolhido": [10, 12]}, "passada_m": 2.2, "velocidade_m_s": 6.0}
+      }
+    }
+  },
+  "andamentos_notas": "contato = quadro em que a pata pousa; quadros_no_chao = intervalos com apoio; o ciclo tem quadros - 1 intervalos, a 30 por segundo. O pe no chao recua a velocidade do ciclo, com erro ate 2 mm",
+  "fontes": "ver esqueletos.md, secao 8: comprimentos por fatores citados de memoria, nao confirmados na busca"
+}

@@ -1,0 +1,101 @@
+{
+  "nome": "gralha",
+  "nome_exibicao": "Gralha-preta",
+  "papel_no_jogo": "Animal miúdo: aviso e marca da corrupção",
+  "grupo": "vilar-do-ermo",
+  "tipo": "animal miúdo",
+  "altura_m": 0.29,
+  "altura_notas": "da forma pousada, do chão ao alto da cabeça. O arquivo tem duas formas: medir só a pousada",
+  "comprimento_m": 0.45,
+  "estilo": "3D realista simplificado, para bando",
+  "esqueleto": null,
+  "comportamento": {"quer": "o que os outros deixam", "teme": "o que se mexe depressa", "avisa": "cala-se, estica o pescoço e abre as asas"},
+  "silhueta": {
+    "forma_base": "pousada: gota; voando: cruz larga",
+    "elemento_marcante": "dedos na ponta da asa, bico curto, cauda reta",
+    "teste_silhueta": "a 52° de cima, 17 mm por pixel: pousada ~26 × 9 px; voando ~54 × 26 px"
+  },
+  "paleta": {"preto": "#2B2D35", "brilho": "#596070", "bico": "#1C1B1E", "olhos": "#0E0D0F"},
+  "paleta_uso": {
+    "preto": "DOMINANTE, muito escuro (luminância 0,03): corpo e por baixo da asa",
+    "brilho": "média (0,12): faixa pintada no alto da asa, no dorso e na nuca; azul-cinza, nunca verde",
+    "bico": "bico e pernas",
+    "olhos": "um ponto com luz"
+  },
+  "superficies": {"penas": {"rugosidade": 0.45, "metalico": 0, "relevo": "nenhum: três fiadas de penas pintadas", "fonte": "pintado; texturas.pena só como guia"}},
+  "material_unico": {
+    "malhas": "2 formas, uma malha cada",
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "duas_faces": true,
+    "mapas": ["cor"],
+    "tamanho_px": {"leve": 128},
+    "espaco_no_atlas_dos_miudos_px": [64, 64],
+    "area_do_atlas_pct": {"asa": 46, "corpo": 30, "cauda": 12, "cabeca_bico": 8, "margens": 4},
+    "notas": "a textura de 128 é uma só para todos os miúdos; as duas asas partilham o mesmo desenho"
+  },
+  "limite_triangulos": 150,
+  "versoes": {"leve": {"limite_triangulos": 150, "alvo": 148, "atlas_px": 128, "limite_glb_mb": 0.05}},
+  "orcamento_triangulos_leve": {
+    "pousada": {"corpo": 48, "bico": 6, "cauda": 6, "asas": 4, "pernas": 4, "total": 68},
+    "voando": {"corpo": 40, "bico": 5, "cauda": 5, "asas": 30, "total": 80}
+  },
+  "medidas_mm": {
+    "comprimento": 450,
+    "envergadura": 920,
+    "asa": {"comprimento": 415, "largura": 165, "dedos": 5, "dedo": [70, 95], "graus_para_cima": 6},
+    "cauda": {"comprimento": 165, "largura_fechada": 60, "largura_aberta": 150},
+    "bico": [52, 20],
+    "cabeca_largura": 62,
+    "corpo": {"largura": 110, "fundo": 115},
+    "perna_a_vista": 55
+  },
+  "formas": {
+    "pousada": {
+      "origem": "entre os pés, no chão",
+      "lados": 6,
+      "aneis": [
+        {"nome": "raiz_da_cauda", "y": 110, "z": 125, "largura": 55, "altura": 45},
+        {"nome": "traseira", "y": 50, "z": 150, "largura": 95, "altura": 95},
+        {"nome": "peito", "y": -35, "z": 185, "largura": 110, "altura": 115},
+        {"nome": "pescoco", "y": -85, "z": 235, "largura": 70, "altura": 74},
+        {"nome": "cabeca", "y": -118, "z": 262, "largura": 62, "altura": 60}
+      ],
+      "ponta_do_bico": [0, -185, 250],
+      "ponta_da_cauda": {"y": 265, "z": 70, "largura": 60}
+    },
+    "voando": {
+      "origem": "centro do corpo",
+      "lados": 5,
+      "aneis": [
+        {"nome": "raiz_da_cauda", "y": 85, "z": 0, "largura": 50, "altura": 32},
+        {"nome": "traseira", "y": 30, "z": 0, "largura": 90, "altura": 70},
+        {"nome": "peito", "y": -50, "z": 0, "largura": 108, "altura": 92},
+        {"nome": "pescoco", "y": -115, "z": 8, "largura": 66, "altura": 62},
+        {"nome": "cabeca", "y": -155, "z": 12, "largura": 60, "altura": 54}
+      ],
+      "ponta_do_bico": [0, -225, 6],
+      "ponta_da_cauda": {"y": 225, "z": -5, "largura": 150},
+      "asa_esquerda_xy": {"ombro": [45, -60], "pulso": [190, -105], "pontas_dos_dedos": [[392, -80], [430, -40], [460, 5], [448, 50], [415, 88]], "entradas_para_dentro": 80, "volta": [[230, 95], [50, 75]]}
+    }
+  },
+  "cor_do_vertice": {
+    "canal": "vermelho; verde e azul a 1",
+    "zero": "parado",
+    "um": "mexe",
+    "voando": {"corpo": 0, "asa_ombro": 0, "asa_pulso": 0.35, "asa_pontas": 1},
+    "pousada": {"corpo": 0, "pescoco": 0.4, "cabeca_e_bico": 1},
+    "aviso": "é marca, não tinta: o material não a pode multiplicar"
+  },
+  "movimento_sugerido_ao_jogo": {
+    "voando": {"batidas_por_segundo": 4, "ponta_da_asa_z_mm": [-180, 260], "plana": "um segundo a cada três ou quatro batidas"},
+    "pousada": {"cabeca_desce_mm": 120, "cabeca_avanca_mm": 60}
+  },
+  "pecas": [
+    {"nome": "pousada", "tecnica": "malha própria", "cor": "preto", "obrigatoria": true},
+    {"nome": "voando", "tecnica": "malha própria", "cor": "preto", "obrigatoria": true, "notas": "asa numa folha de duas faces"}
+  ],
+  "animacoes": [],
+  "pose_apresentacao": {},
+  "variacoes": {"escala": [0.92, 1.06], "tom_geral": [0.9, 1.1]}
+}

@@ -1,0 +1,133 @@
+{
+  "nome": "cao-de-guarda",
+  "nome_exibicao": "Cão de guarda",
+  "papel_no_jogo": "Animal que luta: alarme de casal, rebanho e arraial",
+  "grupo": "vilar-do-ermo",
+  "tipo": "animal",
+  "altura_m": 0.87,
+  "altura_notas": "altura total do modelo em descanso, até o alto da cabeça: é o que o inspetor mede. Na cernelha, 0,75 m",
+  "altura_na_cernelha_m": 0.75,
+  "estilo": "3D realista, animal, leve para vários na tela",
+  "esqueleto": {
+    "arquivo": "personagens/animais/esqueletos.json",
+    "familia": "canino",
+    "ossos": 30,
+    "alteracoes": "mesmos nomes e pais; posições próprias em posicoes_mm",
+    "entre_maos_e_pes_mm": 582
+  },
+  "posicoes_mm": {
+    "pelvis": [[0, 245, 660], [0, 110, 680]],
+    "lombo": [[0, 110, 680], [0, -50, 685]],
+    "peito": [[0, -50, 685], [0, -355, 650]],
+    "pescoco_1": [[0, -365, 640], [0, -440, 710]],
+    "pescoco_2": [[0, -440, 710], [0, -520, 785]],
+    "cabeca": [[0, -520, 785], [0, -800, 715]],
+    "queixo": [[0, -590, 725], [0, -775, 685]],
+    "orelha_E": [[80, -560, 835], [105, -590, 725]],
+    "cauda_1": [[0, 318, 650], [0, 400, 565]],
+    "cauda_2": [[0, 400, 565], [0, 445, 430]],
+    "cauda_3": [[0, 445, 430], [0, 455, 290]],
+    "escapula_E": [[60, -300, 715], [95, -400, 565]],
+    "umero_E": [[95, -400, 565], [105, -254, 398]],
+    "radio_E": [[105, -254, 398], [100, -264, 145]],
+    "mao_E": [[100, -264, 145], [100, -291, 36]],
+    "dedos_mao_E": [[100, -291, 36], [105, -355, 12]],
+    "femur_E": [[85, 255, 615], [105, 171, 385]],
+    "tibia_E": [[105, 171, 385], [92, 311, 178]],
+    "metatarso_E": [[92, 311, 178], [92, 291, 36]],
+    "dedos_pe_E": [[92, 291, 36], [95, 236, 12]]
+  },
+  "comportamento": {"quer": "que ninguém passe do muro sem ele saber", "teme": "que o dono caia", "avisa": "põe-se de frente e ladra duas vezes, com as mãos a saltar"},
+  "silhueta": {
+    "forma_base": "bloco claro e largo sobre quatro colunas",
+    "elemento_marcante": "dorso claro com três malhas, orelha caída, coleira",
+    "teste_silhueta": "a 52° de cima, 17 mm por pixel: ~66 × 18 px. Ao lado do lobo (11 px), em cinza, tem de se ver mais largo e de dorso claro"
+  },
+  "paleta": {
+    "claro": "#CDBE9E",
+    "malha": "#7E6A50",
+    "couro": "#5A3B26",
+    "escuro": "#2A241F",
+    "boca": "#8A5450",
+    "dente": "#CFC3A8",
+    "olhos": "#6B4A28"
+  },
+  "paleta_uso": {
+    "claro": "DOMINANTE, claro (luminância 0,52): corpo, pernas, focinho",
+    "malha": "SECUNDÁRIA (0,15): cabeça, sela, raiz da cauda",
+    "couro": "escuro (0,05): coleira",
+    "escuro": "nariz, beiço, contorno do olho, unhas",
+    "boca": "língua",
+    "dente": "dentes",
+    "olhos": "olhos castanhos"
+  },
+  "cores_pintadas": {
+    "claro": {"base": "#CDBE9E", "crista": "#DCCFB4", "vale": "#8E7F62", "terra": "#9A8462"},
+    "malha": {"base": "#7E6A50", "crista": "#947E61", "vale": "#4A3E30"},
+    "couro": {"base": "#5A3B26", "esfregado": "#7E5A3E", "vinco": "#33210F"},
+    "escuro": {"base": "#2A241F"}
+  },
+  "superficies": {
+    "pelo": {"rugosidade": 0.88, "metalico": 0, "relevo": "mechas de 40 a 70 mm no corpo, 15 na cara e na perna", "desgaste": "terra até o cotovelo", "fonte": "código: texturas.pelo, direção pintada"},
+    "couro": {"rugosidade": 0.55, "metalico": 0, "relevo": "grão de 0,6 mm", "desgaste": "beiras esfregadas", "fonte": "camponeses/comum/pintura.couro"},
+    "nariz": {"rugosidade": 0.35, "metalico": 0, "relevo": "grão fino", "fonte": "código: texturas.pele"},
+    "beico": {"rugosidade": 0.45, "metalico": 0, "relevo": "liso", "fonte": "código: texturas.pele"},
+    "olhos": {"rugosidade": 0.12, "metalico": 0, "relevo": "liso", "fonte": "cor lisa com contorno"}
+  },
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal"],
+    "tamanho_px": {"cheia": 1024, "leve": 512},
+    "area_do_atlas_pct": {"corpo_pescoco": 41, "cabeca_boca": 21, "orelhas": 4, "bracos": 11, "pernas": 11, "cauda": 6, "coleira": 2, "margens": 4},
+    "notas": "corpo sem espelho: as malhas são diferentes nos dois lados"
+  },
+  "limite_triangulos": 6000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 6000, "atlas_px": 1024, "uso": "de trabalho: fonte do relevo"},
+    "leve": {"limite_triangulos": 2500, "alvo": 2490, "atlas_px": 512, "limite_glb_mb": 0.6}
+  },
+  "orcamento_triangulos_leve": {"corpo_pescoco": 800, "cabeca_queixo_boca": 540, "orelhas": 60, "bracos": 380, "pernas": 400, "cauda": 120, "pontas_de_pelo": 130, "coleira": 60},
+  "medidas_mm": {
+    "cernelha_pele": 750,
+    "ponta_do_ombro_a_nadega": 750,
+    "peito": {"largura": 300, "fundo": 345, "quilha_z": 405},
+    "barriga": {"largura": 260, "z": 440},
+    "cabeca": {"comprimento": 285, "largura": 190, "focinho": 125, "degrau_da_testa": 30, "beico_abaixo_do_queixo": 15},
+    "orelha": 120,
+    "cauda": {"comprimento": 430, "largura": 95},
+    "mao": [110, 95],
+    "entre_as_maos": 210,
+    "coleira": {"largura": 55, "espessura": 6, "afunda": 12, "ponta_do_no": 80},
+    "pontas_de_pelo": {"quantas": 10, "comprimento": [30, 60]},
+    "peso_estimado_kg": 60
+  },
+  "pecas": [
+    {"nome": "corpo", "tecnica": "malha própria", "cor": "claro", "obrigatoria": true, "notas": "volume do pelo na malha; pernas direitas e grossas"},
+    {"nome": "cabeca", "tecnica": "malha própria", "cor": "malha", "obrigatoria": true, "notas": "larga, testa marcada, beiço, orelha caída"},
+    {"nome": "olhos", "tecnica": "malha própria", "cor": "olhos", "obrigatoria": true},
+    {"nome": "dentes_e_lingua", "tecnica": "malha própria", "cor": "dente", "obrigatoria": true, "notas": "a língua vê-se no sit-loop"},
+    {"nome": "coleira", "tecnica": "malha própria", "osso": "pescoco_1", "cor": "couro", "obrigatoria": true, "notas": "couro com nó, sem metal"}
+  ],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "sit-loop", "attack", "hit", "alert"],
+  "animacoes_notas": "sem death: foge com run-loop",
+  "acoes_fps": 30,
+  "acoes": {
+    "idle-loop": {"quadros": 90, "segundos": 2.97, "loop": true, "corpo": "cabeça alta; olha 25 graus para cada lado, no 30 e no 62"},
+    "walk-loop": {"quadros": 25, "segundos": 0.8, "loop": true, "andamento": "passo", "passada_m": 0.96, "velocidade_no_jogo_m_s": 1.2, "corpo": "pesado; a cabeça sobe e desce 20 mm"},
+    "run-loop": {"quadros": 13, "segundos": 0.4, "loop": true, "andamento": "galope rotatório", "passada_m": 2.2, "velocidade_no_jogo_m_s": 5.5, "corpo": "lombo dobra até 10 graus"},
+    "sit-loop": {"quadros": 90, "segundos": 2.97, "loop": true, "mistura_s": 0.3, "corpo": "sentado, tronco 39 graus em pé, metatarso deitado no chão, boca aberta 10 graus"},
+    "attack": {"quadros": 34, "segundos": 1.1, "loop": false, "aviso": [5, 7], "acerto": 12, "acerto_s": 0.367, "janela_de_dano": [11, 14], "cancelavel_a_partir_de": 20, "alvo": "tronco, a 0,96 m à frente e 0,86 m de altura", "corpo": "1-4 peso para trás; 5-7 segura; 8-11 carrega com o peito; 12 a boca fecha; 13-17 empurra mais 80 mm; 18 mãos no chão; 19-34 recua de frente"},
+    "hit": {"quadros": 10, "segundos": 0.3, "loop": false, "corpo": "baixa a cabeça, o peito cede 40 mm, volta; não foge"},
+    "alert": {"quadros": 25, "segundos": 0.8, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 7, "pose_forte_s": 0.2, "latidos": [7, 17], "latidos_s": [0.2, 0.533], "corpo": "dois latidos; as mãos saem 60 mm do chão; a cauda enrola por cima da garupa"}
+  },
+  "acoes_alvos_mm": {
+    "attack": {"quadro_12": {"boca": [0, -960, 860], "bacia_a_frente": 220, "maos_z": 200, "queixo_abre_antes_graus": 30}},
+    "sit-loop": {"anca_y_z": [218, 185], "joelho_y_z": [-26, 200], "jarrete_y_z": [174, 50], "ponta_do_metatarso_y_z": [34, 32], "ombro_y_z": [-330, 565], "maos": "no sítio da pose parada"},
+    "notas": "Calculados com as posições acima"
+  },
+  "pose_apresentacao": {"pescoco_1": [-6, 0, 0], "cabeca": [4, 0, 0], "cauda_1": [12, 0, 0], "cauda_2": [14, 0, 0]},
+  "pose_notas": "Giro +X baixa a cabeça e sobe a cauda",
+  "variacoes": {"escala": [0.94, 1.05], "tom_geral": [0.85, 1.05], "outra_pelagem": "só outra textura de 512 na mesma malha", "pecas_liga_desliga": []}
+}
