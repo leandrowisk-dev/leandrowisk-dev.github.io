@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–42 | 1,37 | não | 0 (pé D avança 35 cm e volta) | a pá sobe para trás do ombro esquerdo 1–8; segura 8–10; investe com o pé direito e **varre 11–15**, de cima para baixo, da esquerda para a direita dela; **acerta no 14 (0,43 s)**; segura 16–20; recua o pé 24–30 e volta à guarda; cancelável do 24 |
 | `hit` | 1–17 | 0,53 | não | 0 | dobra sobre a pá e o cabo sobe para aparar 2–6; olha por cima do ombro D, para o forno, no 9; endireita |
 | `alert` | 1–34 | 1,13 | não | 0 (pé D recua e volta) | **viu o inimigo:** a cabeça fica de frente e o corpo leva o susto 1–5; o pé D recua 4–10 e a pá desce como lança; **pose forte no 12 (0,37 s)**, o disco apontado para o inimigo; segura até o 22; volta à guarda até o 34 |
-| `death` | 1–74 | 2,43 | não, segure o fim | 0 | o pé do cabo bate no chão no 9 (som) e ela se apoia nele, disco no alto; as mãos escorregam; joelho D no 17, joelho E no 23; larga a pá no 27, que tomba para a frente e bate no 36 (som), para no 42; mão D no chão no 44; deita de frente até o 52; o pano assenta até o 62 e para no 70 |
+| `death` | 1–74 | 2,43 | não, segure o fim | 0 | o pé do cabo bate no chão no 9 (som) e ela se apoia nele, disco no alto; as mãos escorregam; joelho D no 17, joelho E no 23; larga a pá no 27, que tomba para a frente e bate no 36 (som), para no 42; mão D no chão no 44; deita de frente até o 54, a cabeça no chão, os braços dobrados aos lados, pousados no 61; o pano assenta até o 62 e para no 70 |
 | `work-loop` | 1–54 | 1,77 | sim | 0 (pé E avança 36 cm e volta) | mete o pão: recua 1–9; segura 10–12; estocada 13–16, o pão chega ao fundo do forno no 16; vira a pá de quina 17–19; **varre para a esquerda 20–25**; o disco cai pelo peso e ela o levanta com as pernas 26–38 |
 
 - **Golpe do `attack`:** um só. Janela de dano nos quadros **12 a 15**; o disco vem de quina e cruza a frente dela entre o 13 e o 14, a 1,48 m do chão
@@ -34,17 +34,26 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `work-loop` | 0,2 / 1,5 | 0,6 / 1,6 | 5,7 / 9,3 no 16 | não | 0,0 |
 | `hit` | 0,0 / 0,1 | 0,1 / 0,7 | 7,1 / 6,4 no 4 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,3 / 1,8 | 0 / 1,3 | não | 0,0 |
-| `death` | 0,0 / 0,0 | 0,8 / 1,2 até largar | **35** / 12 em trânsito, do 23 ao 29, por baixo da barra | não | 0,0 no começo |
+| `death` | 0,0 / 0,0 | 0,7 / 1,2 até largar | **32** / 9 em trânsito, do 23 ao 29, por baixo da barra | não | 0,0 no começo |
 
 `idle-loop` conferido inteiro, de 50° à direita a 50° à esquerda, a 8° e a 52° de altura, nas duas versões: nenhuma perna na frente da saia e nenhuma saia na frente do avental.
-Na `death`, a pá entra no chão 1,0 / 0 e a mão 0. O avental, ajoelhada, amontoa no chão em vez de atravessá-lo; deitada, ficam até 43 / 45 dele abaixo do chão, debaixo dela, sem se ver.
+Na `death`, a pá entra no chão 1,0 / 0 e a mão 0. O avental, ajoelhada, amontoa no chão em vez de atravessá-lo; deitada, ficam até 66 / 74 dele abaixo do chão, debaixo dela, sem se ver.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py maria-afonso [leve]`: mm entre o chão e o ponto mais baixo de cada parte, no `.glb`; negativo é dentro do chão):
+
+| | cabeça | bacia | ombro E / D | cotovelo E / D | mão E / D | pé E / D |
+|---|---|---|---|---|---|---|
+| cheia | **8** (era 160) | 4 | 38 / 33 | 4 (era 340) / −8 (era 250) | 12 / −3 | 4 / 4 |
+| leve | **6** | 4 | 38 / 35 | 6 / −4 | 12 / −4 | 2 / 1 |
+
+Os joelhos ficam debaixo da saia. As pontas do lenço caem ao lado do pescoço e o carimbo fica no chão, com o meio do cordel até 9 / 24 mm dentro dele. As costas ficam a 89: ela está de bruços.
 
 Avesso à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve; `medir` imprime isto em todas as ações):
 
 | | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `hit` | `alert` | `death` | `work-loop` |
 |---|---|---|---|---|---|---|---|---|
-| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 1,5 / 0,5 | 1,0 / 18 no 11 | 27 / 27 | 8,8 / 2,9 |
-| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 3,4 / 11 | 5,4 / 9,3 | 29 / 27 | 4,9 / 9,3 |
+| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 1,5 / 0,5 | 1,0 / 18 no 11 | 39 / 40, no 21 | 8,8 / 2,9 |
+| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 3,4 / 11 | 5,4 / 9,3 | 34 / 34 | 4,9 / 9,3 |
 
 Vestido furando o avental (cm², pior de dez vistas, de 50° a 50°, a 10° e a 52°): 0 em `idle-loop`, `walk-loop`, `run-loop`, `attack` e `work-loop`; 2,6 / 0 no `hit`;
 4,7 / 0 no `alert`, no canto esquerdo da barra; 36 / 66 na `death`, ao ajoelhar (14–20) e ao deitar (35 e 53–74).
@@ -56,7 +65,8 @@ trocaram de peso, para andar com a dobra debaixo do joelho (`avesso_na_dobra`): 
 Braços (`bracos`, limites em `comum/bracos.py`): `idle-loop` todo dentro. Fora do limite, sem se ver de perto como braço torto:
 - punho direito de lado, 36° (limite 32), no `walk-loop` e no `run-loop`; punho esquerdo de lado, 52° (limite 45), no `alert`, no `work-loop` e na volta do `attack`;
 - antebraço esquerdo girado até 95° (limite 85) no `hit`, no `work-loop` e no 33 do `attack`;
-- passagem rápida da guarda para a pega nova: até 46° num quadro (limite 30) no 2–4 do `attack` e da `death`, e 42° no 12 do `attack`, que é o golpe.
+- `death`: com a palma no chão ao lado da cabeça, ombros até −105° (52–74; limite −80); punho direito dobrado até 87° (49–52; limite 75), ao apoiar a mão; antebraço esquerdo 91° no 3; mão direita que gira 32° (47);
+- passagem rápida da guarda para a pega nova: até 51° num quadro (limite 30) no 2–4 do `attack` e da `death`, e 42° no 12 do `attack`, que é o golpe.
 
 Fraco ou simplificado:
 - `work-loop`, 24–35: o carimbo, pendurado do peito dobrado, encosta no antebraço esquerdo.

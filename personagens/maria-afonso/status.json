@@ -38,16 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T09:29:15+00:00",
-      "estado": "em_andamento",
-      "nota": "apoiando o corpo no chão no fim da queda"
+      "estado": "aprovado",
+      "nota": "Queda aprovada pelo Diretor",
+      "fim": "2026-12-24T11:40:54+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-24T06:05:14+00:00",
-      "estado": "aprovado",
-      "nota": "aprovado pelo Revisor",
-      "fim": "2026-12-24T08:36:11+00:00"
+      "inicio": "2026-12-24T11:40:54+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo a queda nova"
     }
   },
-  "atualizado": "2026-12-24T09:29:15+00:00",
+  "atualizado": "2026-12-24T11:40:54+00:00",
   "rodada": 6
 }

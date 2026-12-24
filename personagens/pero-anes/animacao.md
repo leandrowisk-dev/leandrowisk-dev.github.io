@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–47 | 1,53 | não | 0 (pé E avança 30 cm, pé D 20, e voltam) | recolhe à direita 1–8; meio passo 9–13; o pau passa por cima da cabeça 13–16; **acerta no 17 (0,53 s)**; o peso o puxa um passo adiante 18–23; recompõe-se 24–47; cancelável do 30 |
 | `hit` | 1–22 | 0,70 | não | 0 | a curva aumenta, o joelho E cede, o pé D recua 12 cm no 6; a cabeça baixa e volta a erguer-se |
 | `alert` | 1–39 | 1,27 | não | 0 | avistou-o: o susto endireita-lhe as costas 4–5; a mão E larga o cabo no 3, o pé E abre 11 cm de lado; **pose forte no 13**: mangual erguido na direita, braço E aberto, barrando a passagem; segura até o 23; a mão volta ao cabo no 35 |
-| `death` | 1–80 | 2,63 | não, segure o fim | 0 | tenta o passo atrás e o pé só arrasta 4–8; o cabo vira bengala no 13; desce agarrado e senta no 32; larga; o pau bate no chão no 45 e o cabo no 46; a mão E no alecrim 42–49, o queixo desce; escorrega para a esquerda 51–62; tudo parado do 73 |
+| `death` | 1–80 | 2,63 | não, segure o fim | 0 | tenta o passo atrás e o pé só arrasta 4–8; o cabo vira bengala no 13; desce agarrado e senta no 32; larga; o pau bate no chão no 45 e o cabo no 46; a mão E no alecrim 42–49, o queixo desce; escorrega para a esquerda 51–62; a nuca pousa no 67 e o braço D, que vem atrasado, no 68; a camisa para no 70 e o corpo no 73 |
 | `work-loop` | 1–62 | 2,03 | sim | 0 | gesto do ofício: malha o cereal no chão, com o pau na horizontal no 17 e a ponta no chão no 19; recua um passo no compasso |
 
 ## `attack`: o pau na cabeça ou no ombro
@@ -39,12 +39,22 @@ posição. Do 10 ao 25 do `attack`, do 10 ao 17 do `work-loop`, do 3 ao 27 do `a
 O que sobra:
 - `death`: ao agachar, a frente da camisa sobe com as coxas e pousa nelas (17–31); vista a 52°, a calça à frente do pano não passa de 21 cm² do 17 ao 37 (chegava a 130). De frente e à altura dele, do 20 ao 25, a parte alta da camisa dobra-se por cima da barra, entre as pernas, e a barra não se vê inteira. Escorregando de lado, o corpo afunda até 31 mm
   no chão (59) e a barra 45 (34), sempre do lado de baixo.
-- O avesso da camisa aparece em manchas de até 17 cm² ao sentar, na `death`; nas outras ações, até 5 cm².
+- O avesso da camisa aparece em manchas de até 17 cm² ao sentar, na `death`, e de até 26 na leve ao rolar de lado (59); nas outras ações, até 5 cm².
+- No fim da `death` a camisa entra até 26 mm no chão e as mangas até 11, sempre por baixo dele.
 - A base do pescoço passa por dentro da gola da camisa já na T-pose (17 a 34 mm, coberta). O queixo não encosta nela em nenhuma ação.
-- Pontas da touca (`sec_touca`): pendem do queixo com uma ida e volta e assentam; nunca acima do horizonte, e paradas do 75 ao 80 da `death`. Entram na manga
+- Pontas da touca (`sec_touca`): pendem do queixo com uma ida e volta e assentam; nunca acima do horizonte, e a partir do 72 da `death` andam menos de 4 mm por quadro. Entram na manga
   esquerda com o braço colado ao queixo (`attack` 17–19, até 26 mm; `death` 22–32 e 71–80, até 30) e na mão que tapa a boca (40 e 57–65, até 15); no
   queixo, até 16 mm no `attack` (9–19), 6 na `death` e menos de 1 no parado.
 - Não há osso de olho: o olhar é a cabeça.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py pero-anes [leve]`: mm entre o chão e o ponto mais baixo de cada parte, no `.glb`; negativo é dentro do chão):
+
+| | cabeça | costas | bacia | ombro E / D | cotovelo E / D | mão E / D | joelho E / D | pé E / D |
+|---|---|---|---|---|---|---|---|---|
+| cheia | **4** (era 100) | 8 | 2 | 17 / 79 | 1 / 4 | 1 / 6 | 1 / 1 | 4 / 2 |
+| leve | **5** | 8 | −4 | 17 / 83 | 3 / 15 | 1 / 6 | 6 / 2 | 4 / 4 |
+
+O ombro direito fica alto porque ele cai de lado, com o peito aberto para cima.
 
 ## Braços dentro do alcance humano
 Mão presa ao cabo e nada atravessado não provam que a pose é possível. `python3 $ANIM bracos $TRAB` mede cada quadro no referencial do peito
@@ -56,7 +66,7 @@ também a junta que salta: mais de 30° de mudança de passo num quadro, ou mão
 |---|---|
 | `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `work-loop` | nenhum |
 | `alert` | mão E ao abrir: tranco de 33° no 7 |
-| `death` | descendo agarrado ao cabo, ombro E 103° (20–26); mão E a caminho do alecrim, 36° de lado (38, 54–57) e giro de 37° (37, 64–65); punho D 41° de lado (57–62), com ele já a deitar |
+| `death` | descendo agarrado ao cabo, ombro E 103° (20–26); mão E a caminho do alecrim, 38° de lado (38, 54–57) e giro de 42° (37); tranco de 40° no braço D (37) |
 
 ## O que mudou em relação ao design
 - `attack` deixou de ser a pancada no chão, que passou inteira para `work-loop`, com a palma direita em (−200, −430, 790).

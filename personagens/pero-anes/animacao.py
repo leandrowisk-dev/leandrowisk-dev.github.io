@@ -26,7 +26,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A  # noqa: E402
+from comum import animacao as A, articulado as AR, pouso  # noqa: E402
 from comum import pendurado as PD  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, vez  # noqa: E402
 
@@ -86,6 +86,8 @@ def pousa(c, C, ks, folga=0.0):
 
 def montado(c, M, C):
     """O pau pendurado do cabo pelo elo e as pontas da touca."""
+    if hasattr(C, "solto"):                                                      # na queda os braços vão pelas juntas
+        AR.aplicar(c, M, C)
     T, I = C.T, getattr(c, "pend_idle", None)
     fecha, e_idle, volta = getattr(C, "fecha", False), getattr(C, "e_idle", False), getattr(C, "volta", 0)
 
@@ -368,6 +370,9 @@ def alertar(c):
 
 
 CORPO = ["cabeca", "touca", "touca_barra", "camisa_corpo", "calca_E", "calca_D", "sapato_E", "sapato_D"]
+# pose final da `death`, já apoiada: as pernas caídas para a esquerda, o peito aberto para cima, os dois ombros, a nuca e os braços no chão
+FIM = dict(quadril=(0.3291, 0.3198, -0.705), quadril_r=(92.51, 118.1, 70.21), sp0=(-5.098, 3.006, -12.59), sp1=(-5.664, 3.34, -13.99), sp2=(-6.231, 3.674, -15.39), pesc=(4.058, -1.537, 7.968), cabeca=(2.372, -2.39, 24), ombL=(0, 0, -8), ombR=(0, 0, 8),
+           torL=(-0.318, 0.5537, 0.07004), torR=(-0.1609, 0.2717, 0.09854), rpeL=(-10.34, 85.18, -75.49), rpeR=(129.5, 55.74, 73.47), jdL=(-0.4083, -0.9116, 0.04808), jdR=(0.3759, -0.8077, -0.4543))
 
 
 def morrer(c):
@@ -394,7 +399,9 @@ def morrer(c):
     C.chaves("rpeR", (1, (0, 0, -22)), (34, (0, 0, -22)), (48, (-14, -6, -34)), (57, (-4, 10, -26)), (65, (20, 70, -4)), (70, (32, 78, 0)), (80, (32, 78, 0)))
     C.chaves("jdL", (1, (.42, -.9, .1)), (34, (.42, -.7, .6)), (47, (.45, -.2, .87)), (55, (.55, -.4, .7)), (63, (.0, -.98, .05)), (80, (0, -1, 0)))
     C.chaves("jdR", (1, (-.42, -.9, .1)), (34, (-.42, -.7, .6)), (48, (-.45, -.2, .87)), (57, (-.1, -.5, .86)), (65, (.05, -.98, .15)), (80, (.05, -.99, .08)))
+    pouso.deita(C, 53, 66, FIM, cabeca=3, pernas=2)
     c.assentar(C, CORPO, 24, colar=33)
+    C["quadril"] = C["quadril"] - np.c_[np.zeros((T, 2)), .012 * suave(60, 68, np.arange(1, T + 1))]    # a camisa e a carne cedem: sem isto ele fica 1 cm no ar
     # cabo: vira bengala à direita dele; depois cai para a frente, ao lado da perna
     b, b2, L, back = (-255, -350, 14), (-350, -360, 14), pelo_ponto, (0, 1, 0)          # ao cair, o pé do cabo salta para fora
     C["segue"] = C.curva((1, 1), (5, 0), (T, 0))[:, None]
@@ -431,7 +438,20 @@ def morrer(c):
     C.chaves("maoR", (1, (-.29, -.42, .53)), (33, (-.29, -.42, .53)), (38, (-.34, -.20, .30)), (43, (-.30, .02, .15)), (52, (-.28, .02, .14)), (57, (-.05, -.08, .26)), (62, (.28, -.10, .24)), (67, (.44, -.16, .040)), (80, (.45, -.16, .036)))
     C.chaves("dedR", (1, (.4, -.8, .2)), (33, (.4, -.8, .2)), (42, (-.1, -.95, -.3)), (52, (-.1, -.95, -.3)), (62, (.4, -.8, -.4)), (68, (.35, -.93, 0)), (80, (.35, -.93, 0)))
     C.chaves("palR", (1, (.8, .3, -.2)), (33, (.8, .3, -.2)), (42, (.2, 0, -1)), (52, (.2, 0, -1)), (62, (.1, .3, -.9)), (68, (0, 0, -1)), (80, (0, 0, -1)))
-    M, rel = c.acao(C, entra=2, entra_panos=1, sai=-1, chao=.045, chao_pano=20, quieto=73, lat=(-60, 95), largo="LR", solto=np.array([110., 14, 80]))
+    chao = dict(pal=(0, 0, 1), vira=3, pulso=.030)
+    C.solto = {
+        "Left": AR.Solto((55, 62), [                                             # a mão escorrega do alecrim, abre e cai de costas
+            (61, dict(U=(.55, -.70, .10), dobra=70, prona=-20)),
+            (65, dict(U=(.75, -.45, .10), dobra=50, mao=(.92, -.22, .085), cot_em=(.69, -.14, .070), ded=(.93, -.35, .1), **chao)),
+            (68, dict(U=(.8, -.3, .1), dobra=50, mao=(.93, -.24, .055), cot_em=(.70, -.13, .068), ded=(.93, -.35, 0), **chao)),
+            (72, dict(U=(.8, -.3, .1), dobra=50, mao=(.93, -.24, .052), cot_em=(.70, -.13, .066), ded=(.93, -.35, 0), **chao)), (80, None)]),
+        "Right": AR.Solto((52, 58), [                                            # vai com o corpo para o lado; quando o peito abre, cai para trás
+            (57, dict(U=(-.15, -.60, -.80), dobra=85, prona=0)),
+            (61.5, dict(U=(-.45, -.45, -.75), dobra=88, prona=-10)),
+            (67, dict(U=(-.85, .15, -.35), dobra=40, mao=(.54, .70, .075), cot_em=(.68, .47, .075), ded=(-.6, .8, .1), **chao)),
+            (70, dict(U=(-.8, .3, -.3), dobra=35, mao=(.53, .72, .048), cot_em=(.68, .48, .072), ded=(-.6, .8, 0), **chao)),
+            (73, dict(U=(-.8, .3, -.3), dobra=35, mao=(.53, .72, .046), cot_em=(.68, .48, .070), ded=(-.6, .8, 0), **chao)), (80, None)])}
+    M, rel = c.acao(C, entra=2, entra_panos=1, sai=-1, chao=.045, chao_pano=20, quieto=75, lat=(-60, 95), largo="LR", solto=np.array([110., 14, 80]))
     if "SEM_PANO" not in os.environ:
         assenta(c, M, q, 40)
         w = suave(54, 62, q)                                                    # deitado de lado, a aba da frente cai sobre a coxa em vez de ficar em pé
@@ -454,8 +474,11 @@ def assenta(c, M, q, de):
     a, abas = de - 1, c.f.saia["cima"]
     fim = {o: x[a:].copy() for o, x in M.items()}
     k = q[a:]
-    c.saia_solta(fim, mole=suave(de, de + 6, k), entra=1, freia=66 - a, k=dict(toca=120000., chao=120000.),
+    c.saia_solta(fim, mole=suave(de, de + 6, k), entra=1, k=dict(toca=120000., chao=120000.),
                  depois=(np.ones(len(k)), dict(lim_d=.20, lim_e=(-1.4, .6), desl=50.)), veste=10 * suave(de, de + 6, k))
+    s, H = 70 - a, fim[P + "Hips"]                                               # no 70 o pano já parou: dali em diante fica como está (o repouso da simulação virava a aba de trás do avesso)
+    for o in abas:
+        fim[o][s:] = H[s:] @ np.linalg.inv(H[s]) @ fim[o][s]
     w = suave(de, de + 4, k)[:, None, None]
     for o in abas:
         M[o][a:] = M[o][a:] * (1 - w) + fim[o] * w

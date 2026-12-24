@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–44 | 1,43 | não | 0 (pé E avança 28 cm e volta) | arma o cutelo ao alto 1–6; **empurra com a tampa no 9 e no 10**; abre-a para a esquerda e desce o cutelo por cima 11–13; **acerta no 14 (0,43 s)**; puxa a lâmina 15–17; segura até o 20; volta 21–44; cancelável do 21 |
 | `hit` | 1–19 | 0,60 | não | 0 | a tampa sobe até a boca em três quadros; o tranco vem no 5 e dobra-lhe os joelhos |
 | `alert` | 1–37 | 1,20 | não | 0 | avistou-o: ombros e tampa sobem no susto 4–5; **pose forte no 13**: cutelo apontado, de braço esticado, a tampa fechada diante do corpo; segura até o 22; volta 23–37 |
-| `death` | 1–80 | 2,63 | não, segure o fim | 0 | joelho D no 17, joelho E no 20; a ponta do cutelo toca o chão no 22 e ele deita no 27; a tampa pousa de pé no 24 (som); as duas mãos na borda 31–45; o pé da tampa escorrega e ela cai de chapa no 50 (som); Guiomar desce com ela e deita o rosto no antebraço, em cima da madeira; tudo parado do 70 |
+| `death` | 1–80 | 2,63 | não, segure o fim | 0 | joelho D no 17, joelho E no 20; a ponta do cutelo toca o chão no 22 e ele deita no 27; a tampa pousa de pé no 24 (som); as duas mãos na borda 31–45; o pé da tampa escorrega e ela cai de chapa no 50 (som); a madeira escorrega para a frente e para a esquerda dela, 50–63, e Guiomar estende-se de bruços no chão, rosto de lado, a mão E em cima da tampa e a D no chão; tudo parado do 72 |
 
 ## `attack`: a porta bate e a tranca cai
 Alvo de pé, de 1,80 m, a cerca de 1 m. Dois acertos:
@@ -29,14 +29,23 @@ Alvo de pé, de 1,80 m, a cerca de 1 m. Dois acertos:
 | `attack` | 0,0 / 0,0 | 0,1 / 0,6 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,1 / 0,5 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,1 / 0,7 | 0 / 0 | não | 0,0 |
-| `death` | 0,0 até ajoelhar | 0,1 / 0,5 até largar | 4 / 14, no 65 | a manga E assenta na tampa e entra até 32 / 4 no fim, por baixo do rosto | 0,0 no começo |
+| `death` | 0,0 até ajoelhar | 0,1 / 0,5 até largar | 0 / 8, no 15 | a mão D raspa o cutelo no 53, um quadro (14 / 7) | 0,0 no começo |
 
 O que sobra:
 - A barra da saia roça o chão: o pano entra até 11 mm e o avesso, que não se vê, até 36. Em piso que desce, isso não abre vão.
 - `death`: ao ajoelhar, debaixo da saia, os joelhos escorregam até 32 mm e as canelas entram 40 no chão (23–24); a tampa entra 16 no 24, ao pousar.
-  Deitada, o avesso da saia aparece em até 15 cm².
-- `alert`: a mão roça o vestido 7 mm no 28, ao voltar. O véu assenta nas costas; de pé, a raiz dele entra nelas de 13 a 45 mm conforme a ação, por baixo da queda. Caída (`death`, do 58 em diante), ele fica inteiro por cima do vestido.
+  Ao cair, o avesso da saia aparece em até 14 cm² (57). Deitada, a frente da saia entra 26 mm no chão e o passador das chaves 20, debaixo da barriga; as chaves, 11.
+- `alert`: a mão roça o vestido 7 mm no 28, ao voltar. O véu assenta nas costas; de pé, a raiz dele entra nelas de 13 a 45 mm conforme a ação, por baixo da queda. Caída (`death`, do 68 em diante), ele fica inteiro por cima do vestido, a cerca de 28 mm das costas (eram 40 a 50).
 - Não há osso de olho: o olhar é a cabeça.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py guiomar-nunes [leve]`: mm entre o chão e o ponto mais baixo de cada parte, no `.glb`; negativo é dentro do chão):
+
+| | cabeça | bacia | ombro E / D | cotovelo E / D | mão E / D | joelho E / D | pé E / D |
+|---|---|---|---|---|---|---|---|
+| cheia | **4** (estava em cima da tampa) | 4 | 40 / 38 | 16 / 10 | 37 / 6 | 1 / 12 | 2 / 2 |
+| leve | **4** | 5 | 44 / 42 | 24 / 15 | 37 / 6 | 1 / 12 | 1 / 1 |
+
+A mão E está sobre a tampa, que tem 3 cm e meio de altura. As costas ficam a 96: ela está de bruços.
 
 ## Braços dentro do alcance humano
 Mão presa ao cabo e nada atravessado não provam que a pose é possível. `python3 $ANIM bracos $TRAB` mede cada quadro no referencial do peito
@@ -50,7 +59,7 @@ também a junta que salta: mais de 30° de mudança de passo num quadro, ou mão
 | `attack` | punho D de lado, 57° no 13 (8, 9, 11–16): é a quebra do punho no corte; trancos de 41° (E, 7) e 37° (D, 14); a mão E gira 33° no 12, ao abrir a tampa |
 | `hit` | trancos de 40° (E, 3) e 31° (D, 3), ao levantar a tampa em três quadros |
 | `alert` | punho D de lado, 48° (12–24), com o braço esticado |
-| `death` | punhos de lado enquanto a tampa roda debaixo das mãos: D 62°, E 50° (43–47); trancos no baque (50) |
+| `death` | punhos de lado enquanto a tampa roda debaixo das mãos: D 58° (15, 42–47), E 50° (45 e 46), e o D ao pousar (65–70); ombro D −88° (62 e 63); já deitada, os antebraços giram até E 101° e D 96° (65–80), de palma no chão |
 
 ## O que mudou em relação ao design
 - `alert` segue o pedido de 24/12: já não toca nas chaves nem olha para o lado. O pedido dizia "a esquerda agarra o molho de chaves"; a

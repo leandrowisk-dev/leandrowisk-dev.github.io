@@ -194,11 +194,12 @@ def deita(C, de, ate, fim, cabeca=2, pernas=0, forca=1.6):
 # ==========================================================================
 # Braços
 # ==========================================================================
-def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.002, junto=.03, pesa=1.0, fica=1.0):
+def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.002, junto=.03, pesa=1.0, fica=1.0, giros=None):
     """O braço que ficou no ar pousa: use depois de `c.acao(...)`, um por lado ("Left"/"Right"). Muda só ombro, cotovelo e punho desse lado em `M`.
     `mao="chao"`: a mão vai ao chão; `mao=("avental", ...)`: a palma encosta nessas peças (a direita que aperta o peito, a barriga); `mao=None`: fica como está.
     `cotovelo="chao"`: o cotovelo desce até o chão se der; `None`: solto. `corpo`: peças que o braço não pode atravessar (padrão: as de `mao` e o tronco).
     `pesa`: quanto vale o cotovelo no chão; `fica`: quanto vale a mão não sair de onde foi animada (mão na barriga que escorrega para o lado: desça `pesa` a .7 ou .5 antes de subir `fica`).
+    `giros`: os 7 graus já achados (a lista impressa em "giros"), para a pose aprovada não mudar quando a roupa muda.
     O ajuste entra do quadro `de` ao `toca` e fica até o fim; quem já está no lugar não se mexe. Confira com `pouso.alturas(c.m, M)` e de perto.
     Só vale com o corpo quieto depois de `toca`: ponha `toca` onde o tronco já parou. Devolve {medida: mm}."""
     from mathutils.bvhtree import BVHTree
@@ -279,12 +280,12 @@ def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.00
         g = np.asarray(x) / [45, 45, 45, 40, 45, 25, 16]
         return (r["chao"] / .002) ** 2 + (r["cotovelo"] / .010) ** 2 * pesa + (r.get("mao", 0) / .003) ** 2 + (r.get("chata", 0) / .01) ** 2 + (r.get("entra", 0) / .003) ** 2 + fica * (r.get("longe", 0) / .02) ** 2 + .6 * (g @ g)
     melhor = None
-    if f(np.zeros(7)) > 1:                                                     # já pousado: não procura outro lugar
+    if giros is None and f(np.zeros(7)) > 1:                                                     # já pousado: não procura outro lugar
         for x0 in ([0] * 7, [0, 25 * s, 0, 0, 0, 0, 0], [0, 0, 20 * s, 15, 0, 0, 0], [30, 20 * s, 0, 10, 0, 0, 0], [30, 20 * s, 0, 0, 20, 10, 0], [30, 30 * s, 0, 15, -20, -10, 0]):
             r = minimize(f, np.array(x0, float), method="Powell", options=dict(maxiter=5, xtol=.2, ftol=2e-3))
             melhor = r if melhor is None or r.fun < melhor.fun else melhor
         melhor = minimize(f, melhor.x, method="Powell", options=dict(maxiter=10, xtol=.1, ftol=1e-3))
-    x = np.zeros(7) if melhor is None else melhor.x
+    x = np.asarray(giros, float) if giros is not None else np.zeros(7) if melhor is None else melhor.x
     w = _suave(de - 1, toca - 1, np.arange(T))
     N = {o: M[o].copy() for o in filhos}
     for t in np.nonzero(w > 0)[0]:
@@ -305,7 +306,7 @@ def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.00
             N[o][t] = G[o]
     M.update(N)
     r = {k: round(v * 1000, 1) for k, v in partes_do_custo(x).items()}
-    print(f"   braço {lado} pousa: ombro {np.round(x[:3])}, cotovelo {x[3]:.0f}, antebraço {x[4]:.0f}, punho {np.round(x[5:])} graus; falta (mm) {r}")
+    print(f"   braço {lado} pousa: ombro {np.round(x[:3])}, cotovelo {x[3]:.0f}, antebraço {x[4]:.0f}, punho {np.round(x[5:])} graus; giros {np.round(x, 2).tolist()}; falta (mm) {r}")
     return r
 
 

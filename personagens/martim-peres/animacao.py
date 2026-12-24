@@ -27,7 +27,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A  # noqa: E402
+from comum import animacao as A, articulado as AR, pouso  # noqa: E402
 from comum import pendurado as PD  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, vez  # noqa: E402
 
@@ -87,6 +87,8 @@ def pousa(c, C, ks, folga=0.0):
 
 def montado(c, M, C):
     """Chapéu na cabeça (ou solto no mundo) e as pontas da fita penduradas do pulso."""
+    if hasattr(C, "solto"):                                                      # na queda os braços vão pelas juntas
+        AR.aplicar(c, M, C)
     H, cab = M[P + "Head"], c.m.cab
     q = cab["sec_chapeu"]
     M["sec_chapeu"] = H @ A.em_volta(A.rot(C["cha_r"]), q)
@@ -353,6 +355,7 @@ def apanhar(c):
 
 
 SOLTA = [16, 24, 12, 24, 26, 10, 28, 28, 10, 30, 26, 10, 4, -4, 6]
+MOLE = [7, 13, 8, 9, 14, 8, 9, 15, 9, 8, 14, 9, 2, -4, 4]                       # palma no chão, sem força
 
 
 def alertar(c):
@@ -386,6 +389,9 @@ def alertar(c):
 
 CORPO = ["cabeca", "cabelo", "tunica_corpo", "tunica_papo", "cinto", "calca_E", "calca_D"]
 CHAO_CHAPEU = np.array([-.52, -.95])                                          # onde o chapéu para
+# pose final da `death`, já apoiada: meio de bruços sobre o lado esquerdo, joelho direito dobrado à frente, a face direita à mostra
+FIM = dict(quadril=(0.4053, 0.03928, -0.8795), quadril_r=(79.9, 58.52, 39.36), sp0=(8.566, 5.064, 14.33), sp1=(9.518, 5.627, 15.92), sp2=(10.47, 6.189, 17.51), pesc=(-28.84, -16.82, -24.13), cabeca=(-7.199, -13.86, -42.7), ombL=(0, 4, -8), ombR=(0, 0, 8),
+           torL=(-0.2043, 0.569, 0.07832), torR=(-0.09682, 0.1411, 0.07475), rpeL=(101.7, 84.42, 20.45), rpeR=(142.4, 64.66, 38.45), jdL=(-0.5951, -0.8022, -0.04749), jdR=(-0.1163, -0.9609, -0.2514))
 
 
 def morrer(c):
@@ -409,7 +415,8 @@ def morrer(c):
     C.chaves("rpeL", (1, (0, 0, 10)), (15, (0, 0, 10)), (18.5, (38, 0, 6)), (22, (62, 0, 4)), (25, (64, 0, 4)), (32, (118, 0, 4)), (49, (126, 0, 4)), (54, (112, 26, 2)), (58, (88, 80, 0)), (69, (72, 86, 0)), (80, (72, 86, 0)))
     C.chaves("jdR", (1, (-.35, -.94, 0)), (10, (-.35, -.94, 0)), (17, (-.10, -.95, -.30)), (24, (-.10, -.95, -.30)), (34, (-.12, -.98, .10)), (49, (-.12, -.98, .10)), (57, (-.45, -.85, .28)), (69, (-.60, -.80, .06)), (80, (-.60, -.80, .06)))
     C.chaves("jdL", (1, (.17, -.98, 0)), (15, (.17, -.98, 0)), (22, (.10, -.95, -.30)), (25, (.10, -.95, -.30)), (34, (.12, -.98, .10)), (49, (.12, -.98, .10)), (57, (-.30, -.95, 0)), (69, (-.60, -.80, -.02)), (80, (-.60, -.80, -.02)))
-    c.assentar(C, CORPO, 12, colar=57)
+    pouso.deita(C, 52, 62, FIM, pernas=2)
+    c.assentar(C, CORPO, 12, colar=60)
     c.fixar_joelhos(C, {"R": (17, 48, (-.160, -.285, .078), (0, 1), .125), "L": (22, 48, (.160, -.310, .078), (0, 1), .125)}, entra=6, sai=6)
     # forcado: planta-o de pé à direita e desce por ele com a mão direita, a esquerda na barriga; largado no 24, o cabo tomba para fora e bate
     b, L = (-235, -1030, 60), pelo_ponto
@@ -423,13 +430,28 @@ def morrer(c):
     C["livreR"], C["livreL"] = C.curva((1, 0), (24, 0), (30, 1), (80, 1))[:, None], C.curva((1, 0), (2.5, .06), (8.5, 1), (80, 1))[:, None]
     for l in "LR":
         C["mao_de" + l], C["mao_peso" + l] = np.tile(np.array(SOLTA, float), (T, 1)), C.curva((1, 0), (24, 0), (32, 1), (80, 1))[:, None]
-    C.chaves("maoL", (1, (.02, -.56, .62)), (23, (.02, -.56, .62)), (28, (.05, -.56, .50)), (33, (.10, -.66, .22)), (37, (.10, -.74, .036)), (49, (.10, -.74, .030)), (54, (.38, -.84, .034)), (59, (.72, -.90, .034)), (69, (.76, -.88, .032)), (80, (.76, -.88, .032)))
-    C.chaves("dedL", (1, (-.5, -.8, -.3)), (23, (-.5, -.8, -.3)), (31, (-.5, -.75, -.4)), (37, (-.45, -.89, 0)), (49, (-.45, -.89, 0)), (58, (.25, -.96, 0)), (80, (.25, -.96, 0)))
-    C.chaves("palL", (1, (0, .3, -1)), (23, (0, .3, -1)), (37, (0, 0, -1)), (52, (0, 0, -1)), (60, (-.95, 0, -.25)), (80, (-.95, 0, -.25)))
+    C.chaves("maoL", (1, (.02, -.56, .62)), (23, (.02, -.56, .62)), (28, (.05, -.56, .50)), (33, (.10, -.66, .22)), (37, (.10, -.74, .036)), (49, (.10, -.74, .030)), (54, (.38, -.84, .034)), (59, (.85, -.78, .034)), (69, (1.10, -.60, .032)), (80, (1.10, -.60, .032)))
+    C.chaves("dedL", (1, (-.5, -.8, -.3)), (23, (-.5, -.8, -.3)), (31, (-.5, -.75, -.4)), (37, (-.45, -.89, 0)), (49, (-.45, -.89, 0)), (58, (.5, -.85, 0)), (80, (.6, -.8, 0)))
+    C.chaves("palL", (1, (0, .3, -1)), (23, (0, .3, -1)), (37, (0, 0, -1)), (80, (0, 0, -1)))
     C.chaves("maoR", (1, (-.16, -.44, .70)), (24, (-.16, -.44, .66)), (30, (-.30, -.42, .50)), (37, (-.34, -.62, .12)), (41, (-.30, -.70, .036)), (49, (-.30, -.70, .034)), (54, (-.10, -.76, .16)), (59, (.40, -.80, .30)), (64, (.56, -.82, .040)), (80, (.56, -.82, .036)))
     C.chaves("dedR", (1, (.4, -.8, -.4)), (24, (.4, -.8, -.4)), (37, (.35, -.9, -.2)), (49, (.35, -.94, 0)), (60, (.45, -.85, -.2)), (66, (.5, -.86, 0)), (80, (.5, -.86, 0)))
     C.chaves("palR", (1, (.6, .1, -.7)), (24, (.6, .1, -.7)), (40, (0, 0, -1)), (54, (0, 0, -1)), (66, (0, 0, -1)), (80, (0, 0, -1)))
     C["mao_pesoL"] = C.curva((1, 0), (2, 0), (6, 1), (80, 1))[:, None]
+    chao, d = dict(pal=(0, 0, -1), vira=5, pulso=.022), (.76, -.60, .10)
+    C.solto = {
+        "Left": AR.Solto((49, 54), [                                             # apara o tombo, a mão corre no chão e o braço fica estendido para lá da cabeça
+            (54, dict(U=(.3, -.8, .5), roda=0, dobra=60, prona=40, manso=.4, mao=(.52, -.84, .080), pal=(0, 0, -1), ded=(.2, -.97, 0), vira=.8)),
+            (57, dict(U=(.1, -.3, .95), roda=30, dobra=30, prona=40, manso=.6, mao=(.96, -.76, .075), pal=(0, 0, -1), ded=(.6, -.8, .1), vira=.8)),
+            (62, dict(U=(-.1, .3, .93), roda=38, dobra=8, prona=26, flete=-15, manso=.5, mao=(1.17, -.57, .055), cot_em=(.99, -.30, .075), pal=(0, 0, -1), ded=(.6, -.8, 0), vira=1.5, pulso=.022)),
+            (67, dict(segue=True, manso=.5, mao=(1.18, -.57, .047), cot_em=(1.0, -.30, .056), pal=(0, 0, -1), ded=(.6, -.8, 0), vira=1.5, pulso=.022)), (80, None)]),
+        "Right": AR.Solto((51, 56), [                                            # vem por cima, atrasada, e cai ao lado do rosto
+            (55, dict(U=(-.20, -.95, -.10), dobra=45, mao=(.20, -.86, .20), pal=(0, 0, -1), ded=(.5, -.8, -.1), vira=3)),
+            (59, dict(U=(-.45, -.85, .10), dobra=60, mao=(.60, -.86, .15), pal=(0, 0, -1), ded=(.65, -.7, 0), vira=4)),
+            (62, dict(U=(-.75, -.40, .05), dobra=75, mao=(.71, -.82, .052), cot_em=(.47, -.59, .11), ded=d, **chao)),
+            (66, dict(U=(-.9, -.1, -.1), dobra=80, mao=(.72, -.80, .045), cot_em=(.47, -.57, .055), ded=d, **chao)),
+            (70, dict(U=(-.9, -.1, -.1), dobra=80, mao=(.72, -.80, .045), cot_em=(.47, -.57, .055), ded=d, **chao)), (80, None)])}
+    for l in "LR":                                                               # no chão a mão fica mole: as pontas dos dedos pousam
+        C["mao_de" + l] = C["mao_de" + l] + (np.array(MOLE) - np.array(SOLTA)) * suave(53, 61, q)[:, None]
     barriga(c, C, C.curva((1, 1), (23, 1), (30, 0), (80, 0)))
     chapeu_cai(c, C, 23)
     M, rel = c.acao(C, entra=2, entra_panos=1, sai=-1, chao=.045, chao_pano=20, quieto=71, lat=(-60, 95), largo="LR", solto=np.array([110., 14, 80]),

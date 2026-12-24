@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–44 | 1,43 | não | 0 (pé E avança 46 cm e volta) | arma com o tronco: quadril e ombros giram para trás e a mão D vem ao quadril 1–8; segura no 9; investe 10–12; **acerta no 13 (0,40 s)**; arranca 16–20; guarda 21–28; volta 29–44; cancelável do 21 |
 | `hit` | 1–16 | 0,50 | não | 0 | verga para trás à altura do peito, o cabo sobe para aparar 3–8 |
 | `alert` | 1–37 | 1,20 | não | 0 | avistou-o: susto no 4–5 (ombros sobem, o chapéu pula 4 cm) e o pé D recua 25 cm; **pose forte no 13**, de forcado baixado para o inimigo; segura até o 22; volta 23–37 |
-| `death` | 1–80 | 2,63 | não, segure o fim | 0 | larga a mão E no 3 e leva-a à barriga no 9; planta o forcado de pé à direita no 9 e desce por ele só com a mão D; joelho D no 17, joelho E no 22; o chapéu sai no 23, bate no 39 e para no 54; larga o cabo no 24, que tomba para fora e bate no 39; dobra-se sobre as coxas 36–49; tomba para a esquerda 50–61; tudo parado do 71 |
+| `death` | 1–80 | 2,63 | não, segure o fim | 0 | larga a mão E no 3 e leva-a à barriga no 9; planta o forcado de pé à direita no 9 e desce por ele só com a mão D; joelho D no 17, joelho E no 22; o chapéu sai no 23, bate no 39 e para no 54; larga o cabo no 24, que tomba para fora e bate no 39; dobra-se sobre as coxas 36–49; tomba para a esquerda 50–61, o braço E corre no chão e fica estendido para lá da cabeça, a mão D cai ao lado do rosto no 66; termina meio de bruços, face à mostra; tudo parado do 71 |
 | `work-loop` | 1–54 | 1,77 | sim | 0 | gesto do ofício: espeta baixo no 14, ergue o feno de lado 18–26, vira no 30 |
 
 ## `attack`: estocada ao peito
@@ -34,9 +34,18 @@ origem do personagem, 9 cm à esquerda dela. A mão direita empurra da altura do
 O que sobra:
 - `attack` e `work-loop`: os 7,5 mm da leve são a ponta do pé girando quando o calcanhar levanta; o pé inteiro não anda.
 - `death`: ao ajoelhar, os joelhos escorregam até 6 mm; dobrado sobre as coxas (36–52), a raiz da coxa direita entra até 45 mm na aba da
-  túnica, na dobra do quadril; deitado, a manga esquerda, debaixo dele, entra 17 mm no chão (26 no 56) e a barra 12 (25 no 57).
-- O avesso da túnica aparece em até 3 cm² nos ciclos e 10 na `death`. Os 10 a 12 cm² que a régua ainda dá ao `forro` são a boca dos sapatos, que é aberta.
+  túnica, na dobra do quadril (55 no 62, já deitado); no fim, a manga direita entra 15 mm no chão, por baixo do braço.
+- O avesso da túnica aparece em até 3 cm² nos ciclos e 13 na `death` (65). Os 10 a 12 cm² que a régua ainda dá ao `forro` são a boca dos sapatos, que é aberta.
 - Não há osso de olho: o olhar é a cabeça.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py martim-peres [leve]`: mm entre o chão e o ponto mais baixo de cada parte, no `.glb`; negativo é dentro do chão):
+
+| | cabeça | bacia | ombro E / D | cotovelo E / D | mão E / D | joelho E / D | pé E / D |
+|---|---|---|---|---|---|---|---|
+| cheia | **6** (era 160) | 8 | 10 / 40 | 9 / −3 | −1 / 13 | 2 / 1 | 3 / 2 |
+| leve | **5** | 9 | 15 / 51 | 8 / 0 | −1 / 11 | 5 / 5 | 3 / 3 |
+
+As costas ficam a 66: ele está de bruços sobre o lado esquerdo.
 
 Pontas da fita (`sec_fita`), cheia e leve:
 
@@ -65,7 +74,7 @@ também a junta que salta: mais de 30° de mudança de passo num quadro, ou mão
 | `idle-loop` | antebraço E 88° no 43 |
 | `attack` | só o tranco do golpe: 37° (E, 13) e 34° (D, 15) |
 | `hit`, `alert` | mão E gira 35° e 33° no susto (2 e 3); no `alert`, outra vez ao voltar (34) |
-| `death` | tranco ao largar o cabo (E 2–4, D 3); punho D 51° no 26; a mão D gira 36° ao largar (28); no tombo, ombro E 145° e antebraço E 92° (54–58), com o corpo a rolar por cima do braço |
+| `death` | tranco ao largar o cabo (E 3–4, 77° no 3; D 34° no 3); punho de lado E 49° (5), D 51° (4 e 26); a mão gira ao largar, E 34° (4) e D 36° (28 e 29); ombro D −95° (60–80), com a palma no chão ao lado do rosto |
 | `work-loop` | punho de lado: E 52° (14 e 15), D 49° (13) |
 
 A mão esquerda segura o cabo por baixo, com os dedos de um lado e o polegar fechado por cima (`polegares`, na ficha; no `attack` e no `alert`, a até 2 mm do cabo): com o braço da frente

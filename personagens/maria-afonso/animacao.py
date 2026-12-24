@@ -10,6 +10,7 @@
     ... animacao.py imagens DESTINO TMP                                        # rig_teste.png, do .glb final
     ... animacao.py prova TRAB ação 1,8,18 35/12,90/8 saida.png [versao]       # folha de revisão
 """
+import copy
 import math
 import pathlib
 import sys
@@ -22,7 +23,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A  # noqa: E402
+from comum import animacao as A, articulado as AR, pouso  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, tr, vez  # noqa: E402
 
 
@@ -210,6 +211,15 @@ SOLTA = dedos({"Index": (16, 24, 12), "Middle": (24, 26, 0), "Ring": (28, 28, 0)
 PLANA = dedos({"Index": (-6, 6, 4), "Middle": (-4, 6, 2), "Ring": (-3, 8, 2), "Pinky": (-4, 9, 2)})
 FECHADA = dedos({"Index": (34, 38, 20), "Middle": (42, 40, 18), "Ring": (46, 40, 16), "Pinky": (48, 38, 14)}, (8, -10, 14))
 CORPO = ["cabeca", "lenco", "vestido_corpo", "avental_peito", "avental_tira", "meia_E", "meia_D"]
+MOLE = dedos({"Index": (7, 13, 8), "Middle": (9, 14, 0), "Ring": (9, 15, 0), "Pinky": (8, 14, 0)}, (2, -4, 4))                      # palma no chão, sem força
+# pose final da `death`, já apoiada: de bruços, a face esquerda no chão, os cotovelos pousados e os pés deitados
+FIM = dict(quadril=(0.05601, -0.6619, -0.7977), quadril_r=(87.14, -4.819, -3.76), sp0=(9.9, 0.8912, -1.703), sp1=(11, 0.9903, -1.892), sp2=(12.1, 1.089, -2.081), pesc=(-26.85, -16.2, -28.99), cabeca=(-8.129, -12.65, -46.68), ombL=(0, -4, -8), ombR=(0, 4, 8),
+           torL=(0.2116, 0.1752, 0.06873), torR=(-0.1235, 0.1807, 0.07201), rpeL=(145.9, 7.909, -11.26), rpeR=(147.1, 36.25, -2.494), jdL=(-0.1448, -0.1694, -0.9749), jdR=(-0.5177, -0.1726, -0.838))
+
+
+def montado(c, M, C):
+    if hasattr(C, "solto"):                                                      # no fim da queda os braços vão pelas juntas
+        AR.aplicar(c, M, C)
 
 
 def ponta(C, *ks, s=2050, vai=-1):
@@ -442,6 +452,25 @@ def avistar(c):
     return r
 
 
+def carimbo_no_chao(c, M, rumo):
+    """Giro do carimbo caído para o lado `rumo`: o cordel sobe ou desce o bastante para o disco pousar."""
+    o, melhor = "sec_carimbo", None
+    k, S = c.m.cab[o], M[P + "Spine2"][-1]
+    piv = S[:3, :3] @ k + S[:3, 3]
+    for g in np.arange(-30, 46, 1.):
+        h = A.nrm(np.array([*(A.nrm(rumo)[:2] * math.cos(math.radians(g))), math.sin(math.radians(g))]))
+        cima = A.nrm(np.array([0, 0, 1.]) - h * h[2])
+        R = np.stack([np.cross(cima, -h), cima, -h], -1)
+        z = []
+        for m in (c.m, c.leve):
+            v = m.V[m.verts("carimbo")] - k
+            z.append(((v[v[:, 2] < -.20]) @ R.T)[:, 2].min() + piv[2])
+        if melhor is None or abs(min(z) - .001) < melhor[0]:
+            melhor = abs(min(z) - .001), R, g
+    print(f"   carimbo no chão: cordel a {melhor[2]:.0f} graus, disco a {melhor[0] * 1000:.0f} mm")
+    return melhor[1]
+
+
 def morrer(c):
     """O cabo escorrega pelas mãos até bater no chão e ela se apoia nele; as mãos descem, um joelho e depois o outro; larga, a pá tomba para a frente; procura o carimbo, a mão direita vai ao chão e ela desce de frente."""
     T = 74
@@ -490,13 +519,38 @@ def morrer(c):
     C["mao_deR"] = np.array(SOLTA) * (1 - g) + np.array(PLANA) * g
     C["mao_deL"] = np.array(SOLTA) * (1 - h) + np.array(FECHADA) * h
     c.assentar(C, CORPO, 14, colar=52)
-    c.fixar_joelhos(C, {"R": (17, 74, (-.130, -.215, .062), (-.03, 1), .118), "L": (23, 74, (.130, -.225, .062), (.03, 1), .118)}, entra=5, sai=1)
+    joelhos = {"R": (17, 74, (-.130, -.215, .062), (-.03, 1), .118), "L": (23, 74, (.130, -.225, .062), (.03, 1), .118)}
+    D = copy.deepcopy(C)
+    c.fixar_joelhos(D, joelhos, entra=5, sai=1)
+    q = np.arange(1, T + 1)                                                      # a bacia vai chegando ao lugar que o segundo joelho pede; sem isto saltava 6 cm no 21
+    C["quadril"] = C["quadril"] + (D["quadril"] - C["quadril"])[22] * (suave(11, 23, q) * (q < 23))[:, None]
+    c.fixar_joelhos(C, joelhos, entra=5, sai=1)
+    C["quadril"][19:22] = [C["quadril"][18] * (1 - suave(18, 22, x)) + C["quadril"][22] * suave(18, 22, x) for x in (19, 20, 21)]
+    pouso.deita(C, 44, 54, FIM, cabeca=3)
     q = np.arange(T)
-    M, rel = c.acao(C, entra=3, sai=-1, humano=6, chao=.040, chao_pano=10, quieto=55, tetos=dict(sec_lenco=40, sec_saia_F1=80, sec_saia_T1=60, sec_saia_E1=40, sec_saia_D1=40), lat=(-60, 90), largo="LR", solto=np.array([110., 14, 80]), saia=dict(
+    pe = {k: C[k].copy() for k in ("torL", "torR")}
+    c.assentar(C, CORPO, 44, colar=54)
+    for k, v in pe.items():
+        C[k] = np.where(q[:, None] < 43, v, C[k])                                # até a queda nada muda: a saia chega ao tombo dobrada do mesmo modo
+    C["quadril"] = C["quadril"] - np.c_[np.zeros((T, 2)), .013 * suave(48, 56, q + 1)]    # o pano e a carne cedem: sem isto ela fica 1 cm no ar
+    chao = dict(pal=(0, 0, -1), vira=5, pulso=.022)
+    C.solto = {
+        "Left": AR.Solto((46, 52), [                                             # passa do carimbo e cai dobrado ao lado da cabeça
+            (52, dict(U=(.75, -.60, .10), dobra=50, mao=(.42, -1.33, .070), cot_em=(.44, -1.09, .11), ded=(-.05, -.99, .1), **chao)),
+            (56, dict(U=(.9, -.2, .2), dobra=75, mao=(.44, -1.38, .045), cot_em=(.46, -1.12, .070), ded=(-.1, -.99, 0), **chao)),
+            (61, dict(U=(.9, -.2, .2), dobra=75, mao=(.44, -1.38, .042), cot_em=(.46, -1.12, .068), ded=(-.1, -.99, 0), **chao)), (74, None)]),
+        "Right": AR.Solto((44, 48), [                                            # apoiou, cede: a mão corre no chão, o cotovelo abre para fora e pousa
+            (48, dict(U=(-.85, -.45, -.1), dobra=95, prona=10, flete=-45, mao=(-.345, -.98, .090), ded=(-.05, -.98, .15), pal=(0, 0, -1), vira=1, pulso=.050)),
+            (51, dict(segue=True, mao=(-.41, -1.12, .085), cot_em=(-.42, -.88, .19), ded=(-.2, -.95, .1), pal=(0, 0, -1), vira=1, pulso=.040)),
+            (57, dict(U=(-.9, -.1, .1), dobra=60, mao=(-.48, -1.26, .055), cot_em=(-.385, -1.01, .068), ded=(-.5, -.85, 0), **chao)),
+            (62, dict(segue=True, manso=.6, mao=(-.48, -1.26, .042), cot_em=(-.385, -1.01, .055), ded=(-.5, -.85, 0), **chao)), (74, None)])}
+    m = suave(50, 57, q + 1)[:, None]                                            # no chão a mão fica mole
+    for l in "LR":
+        C["mao_de" + l] = C["mao_de" + l] * (1 - m) + np.array(MOLE) * m
+    M, rel = c.acao(C, entra=3, sai=-1, humano=6, chao=.040, chao_pano=10, quieto=62, tetos=dict(sec_lenco=40, sec_saia_F1=80, sec_saia_T1=60, sec_saia_E1=40, sec_saia_D1=40), lat=(-60, 90), largo="LR", solto=np.array([110., 14, 80]), saia=dict(
         mole=suave(40, 56, q), lado=36, freia=56, veste=suave(12, 20, q), k=dict(toca=100000., chao=160000., lim_d=.20, lim_e=(-1., .6), desl=50., escala_armado=.5)))
     # o carimbo vai com a mão esquerda: escapa de baixo do peito e fica no chão, de costas para cima, entre o rosto e a mão
-    h = A.nrm(np.array([.87, -.50, 0]))
-    Rt = np.stack([np.cross([0, 0, 1.], -h), [0, 0, 1.], -h], -1)
+    Rt = carimbo_no_chao(c, M, np.array([.87, -.50, 0]))
     k, w = c.m.cab["sec_carimbo"], suave(40, 52, q + 1)
     p = vez(M[P + "Spine2"][:, :3, :3], np.broadcast_to(k, (T, 3))) + M[P + "Spine2"][:, :3, 3]
     R = A.slerp(M["sec_carimbo"][:, :3, :3], np.broadcast_to(Rt, (T, 3, 3)), w)
@@ -537,6 +591,7 @@ def avesso_na_dobra(ob, versao, fx):
 
 
 FICHA = A.Ficha(
+    montado=montado,
     slug="maria-afonso", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_CABO, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": varrer, "hit": apanhar, "alert": avistar, "death": morrer, "work-loop": fornear},
     saia=dict(cima=[f"sec_saia_{k}1" for k in "FTED"], baixo=[f"sec_saia_{k}2" for k in "FTED"], pano=["vestido_saia", "avental_saia"], toca=["vestido_saia", "avental_saia"], junto={"sec_avental": "sec_saia_F1"},
