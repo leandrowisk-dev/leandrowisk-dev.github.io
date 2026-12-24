@@ -38,14 +38,14 @@
     },
     "animador": {
       "inicio": "2026-12-24T07:12:28+00:00",
-      "estado": "correcao",
-      "nota": "apoiar a cabeça no chão no fim da queda"
+      "estado": "aprovado",
+      "nota": "Animações aprovadas pelo Diretor",
+      "fim": "2026-12-24T09:14:56+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-24T00:49:37+00:00",
-      "estado": "concluido",
-      "nota": "Devolveu: braços e punhos",
-      "fim": "2026-12-24T02:28:54+00:00"
+      "inicio": "2026-12-24T09:14:56+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo a versão nova"
     },
     "aprovacao": {
       "inicio": "2026-12-23T23:08:51+00:00",
@@ -53,6 +53,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T08:36:11+00:00",
+  "atualizado": "2026-12-24T09:14:56+00:00",
   "rodada": 7
 }

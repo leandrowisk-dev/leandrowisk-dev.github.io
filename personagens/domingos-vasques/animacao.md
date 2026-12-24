@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–40 | 1,30 | não | 0 (pé E avança 34 cm e volta) | a tenaz sobe fechada e **afasta a guarda do outro 4–14**, para a esquerda dele; o martelo sobe atrás do ombro 1–8, tronco girado; investe com o pé esquerdo 7–12; **o martelo desce em diagonal 10–15, de fora para dentro, e acerta no 13 (0,40 s)**; freia e segura 16–19, à frente da barriga; recua o pé 23–30 e volta à guarda; cancelável do 24 |
 | `hit` | 1–14 | 0,43 | não | 0 | cruza martelo e tenaz na frente do peito 4–8 e volta |
 | `alert` | 1–36 | 1,17 | não | 0 (pé E avança 17 cm e volta) | avistou o inimigo: ombros sobem e o peso vai para trás até o 5 (0,13 s); finca o pé E e **aponta o martelo, com a tenaz aberta à frente do peito: pose forte no 13 (0,40 s)**; segura até o 23; volta à guarda |
-| `death` | 1–76 | 2,50 | não, segure o fim | 0 | golpe no 3; solta a tenaz, no chão do 15 ao 19; dois passos para trás 8–17; mão E na ferradura do 17; senta 19–30, assento no chão no 30; martelo toca o chão no 40 e fica solto do ~50; deita 46–62; o couro para no ~70 |
+| `death` | 1–76 | 2,50 | não, segure o fim | 0 | golpe no 3; solta a tenaz, no chão do 15 ao 19; dois passos para trás 8–17; mão E na ferradura do 17; senta 19–30, assento no chão no 30; martelo toca o chão no 40 e fica solto do ~50; deita 46–59; **a nuca é a última a pousar, no 62**, dá um quique de 1 cm e para no 67; corpo parado do 68 em diante |
 | `work-loop` | 1–54 | 1,77 | sim | 0 (pé E avança 28 cm e volta) | a tenaz abre 1–7; passo 7–11; **morde no 12**; puxa e arma o martelo 13–18; **bate no 21 (0,67 s) e no 27 (0,87 s)**; a tenaz solta 28–35; volta 34–54 |
 
 - **Golpe do `attack`:** um só, o do martelo; a tenaz só desvia. Janela de dano nos quadros **12 a 14**. A cabeça do martelo desce de fora para dentro: 1,65 m do chão no 12,
@@ -33,14 +33,24 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 0,1 / 0,2 | 0,2 / 0,6 | 2,5 / 0 | 7 / 6 nas pontas | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,1 / 1,1 | 0 / 0 | 6 / 5 nas pontas | não | 0,0 |
 | `alert` | 0,1 / 0,3 | 0,1 / 1,2 | 1,1 / 0 | 6 / 5 nas pontas | não | 0,0 |
-| `death` | ver abaixo | 0,2 / 0,5 até largar | à vista: **40** / 0 em trânsito (até 25), 0 em repouso | à vista: **95** / 80 em trânsito, 9 / 0 em repouso | não | 0,0 no começo |
+| `death` | ver abaixo | 0,2 / 0,5 até largar | **81** / 27 no 27, sentando (medida bruta, com o que fica escondido) | **100** / 91 no 54, deitando | não | 0,0 no começo |
 | `work-loop` | 0,2 / 0,6 | 0,2 / 1,2 | 2,6 / 0 | 7 / 6 nas pontas | não | 0,0 |
 
-`death`, apoios: pés 0,0 enquanto recebem peso; o assento desliza **21 / 22** do 31 ao 46 (limite 10). Chão: a calça entra 8,7 num quadro só, o da batida (30);
-a barra da camisa 9,9 no 57 e 9,0 no fim, por baixo dele; as ferramentas 0,0 / 0,7. O couro chega ao fim andando 0,2 mm por quadro.
+`death`, apoios: pés 0,0 enquanto recebem peso; o assento desliza **18 / 19** do 31 ao 46 (limite 10). Chão: a calça entra 8,7 / 2,3, o pior na batida (30), e passa de 3 em 10 quadros na cheia;
+a barra da camisa 17,7 / 7,4, o pior no 56, por baixo dele; as ferramentas 0,0 / 0,7. O couro chega ao fim andando 0,2 mm por quadro.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py domingos-vasques [leve]`, mm entre o chão e o ponto mais baixo de cada parte, no `.glb`):
+
+| | cabeça com a touca | costas | bacia | cotovelo E / D | mão D | ombro E / D | joelho E / D | pés |
+|---|---|---|---|---|---|---|---|---|
+| cheia | **8** (era 174) | 11 | -1 | 8 / 1 | 2 | 103 / 80 | 70 / 70 | 1 / 1 |
+| leve | **5** | 7 | 30 | 9 / 7 | 1 | 108 / 78 | 80 / 56 | 1 / 1 |
+
+As costas largas o apoiam: os ombros ficam a 8–10 cm porque o tronco é grosso, e os joelhos a 6–8 cm, com a perna quase esticada entre a nádega e o calcanhar.
+A dobra da nuca se divide em 17° na coluna, 6° no pescoço e 23° na cabeça. A mão esquerda está encostada no peitoral, ao lado da ferradura (0,6 mm); era ela que pairava.
 
 Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-loop`, `hit` e `alert` ficam dentro do alcance humano. Fora do limite:
-`attack`, punho direito de lado a 48° (limite 45°) no 14; `death`, punho direito a 55° do 25 ao 33 e do 42 ao 46, com o peso do martelo, e esquerdo a 49° no 9 e no 10;
+`attack`, punho direito de lado a 48° (limite 45°) no 14; `death`, punho direito a 55° do 25 ao 33 e do 41 ao 47, com o peso do martelo, e esquerdo a 48° no 10;
 `work-loop`, ombro direito torcido até 106° (limite 80°) do 13 ao 17, com o martelo armado, e punho a 56° no 20. O polegar direito fecha em volta do cabo em todas.
 
 ### Roupa sobre roupa no peito
@@ -61,17 +71,17 @@ Avesso à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², c
 
 | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `hit` | `alert` | `death` | `work-loop` |
 |---|---|---|---|---|---|---|---|
-| 3,9 / 6,9 | 1,0 / 4,9 | 6,9 / 6,4 | 10,8 / 27,4 | 0 / 6,4 | 14,7 / 12,7 | 39 / 35 | 5,9 / 24 |
+| 3,9 / 6,9 | 1,0 / 4,9 | 6,9 / 6,4 | 10,8 / 27,4 | 0 / 6,4 | 14,7 / 12,7 | 115 / 112 | 5,9 / 24 |
 
-Os 39 e 35 da `death` são da cintura, onde o couro dobra sob a barriga (57 e 53), vistos de trás da cabeça.
+Os 115 e 112 da `death` são da cintura, onde o couro dobra sob a barriga enquanto ele deita (57 e 55), vistos de trás da cabeça; duram a queda.
 O que sobra na leve é o alto da fenda, à frente dos joelhos.
 
 Fraco ou simplificado:
-- `death`, 26–29, só na cheia: a coxa aparece através do couro na dobra do joelho, 40 mm no 28. São quatro quadros, no meio da queda.
+- `death`, 26–29, só na cheia: a coxa passa pelo couro na dobra do joelho, 81 mm no 27 (67 antes do pouso novo; a olho, de três lados, os quadros são iguais aos de antes). São quatro quadros, no meio da queda.
 - `death`, 24–30 e 49–52: a barra da camisa fura a beirada de cima do couro, até 38 (24, cheia) e 52 (30, leve), um ou dois quadros de cada vez.
 - `death`, 26–31: visto de frente e de baixo, entre as pernas, a calça não tem fundilho e vê-se a correia das costas; de cima o avental cobre.
-- `death`, 30–63: a barra da camisa cruza o lado da calça enquanto ele senta e deita, até 95 mm no 56 e 57. Vê-se como barra torta de camisa, e só de lado; a barra tem um osso só.
-- `death`: o punho esquerdo afunda no couro do colo do 26 ao 28 e encosta nele até o 54, e o braço direito raspa a beirada do peitoral do 40 ao 52.
+- `death`, 30–63: a barra da camisa cruza o lado da calça enquanto ele senta e deita, até 100 mm no 54. Vê-se como barra torta de camisa, e só de lado; a barra tem um osso só.
+- `death`: o punho esquerdo afunda no couro do colo do 26 ao 28 e, sentado, a mão fica apertada no peito, e o braço direito raspa a beirada do peitoral do 40 ao 52.
 - `idle-loop`: na troca de peso o joelho esquerdo saía pelo couro (até 60 cm² à vista no 49). Os quatro ossos do avental agora andam com ele, no máximo 6,5 mm e 2°; restam lascas de até 3 cm², de 0° a 50° para os dois lados. O primeiro e o último quadro não mudaram, porque as outras ações saem deles.
 - `hit`: o braço direito raspa a beirada do couro em um quadro (6 mm).
 - `attack`: o alto do braço direito, dentro da manga, entra na alça do couro (até 44 mm, por baixo do pano: não aparece).
