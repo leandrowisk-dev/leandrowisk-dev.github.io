@@ -31,7 +31,7 @@ As fontes foram lidas por resumo de busca, não página a página, e os números
 |---|---|---|---|---|---|
 | 1 | **O Transbordo** | D, grande | A mancha passa 60 m da cidade: terra cinza com veios verdes a pulsar, copas nuas | Céu verde-fundo, neblina perto | Janelas livres apagam; as dele ardem em verde |
 | 2 | **Romaria dos lumes** | H, grande | Faixa de 14 m ao longo da estrada **volta à cor viva**, fio de luz no meio | Dourado baixo, neblina aberta | Lumes em cada porta por onde passa |
-| 3 | **A Queimada** | H, grande | Charneca e centeio pretos, brasa nas bordas; frente de fogo de 24 m | Laranja, fumo grosso | Paredes tingidas de brasa |
+| 3 | **A Queimada** | H, grande | Charneca e restolho já ceifado pretos, brasa nas bordas; frente de fogo de 24 m | Laranja, fumo grosso | Paredes tingidas de brasa |
 | 4 | **A Cheia** | H, grande | Várzea vira espelho de água até 22 m do rio; só os tufos ficam secos | Cinza-azul, chuva | Rio claro e rápido; vau e passadiço somem |
 | 5 | **Os sinos do vale todo** | H, grande | Anéis claros saem de cada adro e empurram a mancha a cada toque | Branco de manhã sem sol | Todas as janelas acendem, até nas cidades dele |
 | 6 | **O Muro** | H, grande, **fica** | Estacas e tranqueiras fecham as estradas de uma cidade livre; do lado de dentro a terra reverdece | Fila de tochas vista de longe | Casas de dentro com luz e bandeira de pano |
@@ -44,15 +44,15 @@ As fontes foram lidas por resumo de busca, não página a página, e os números
 ### 2.2 O que se faz, e o que se ganha
 | # | Quando e aviso | A atividade | Quem luta | Só ele dá | Deixa depois |
 |---|---|---|---|---|---|
-| 1 | Sorteio, ou **ele solta**: com 40 de Fome, segurar Corpo num marco. Aviso de 45 s: o chão pulsa | Cada queda na zona dá **nomes soltos**. Gastá-los numa das 5 covas: 20, 40 ou 60. **Espanto** sobe com as quedas: a 1/3 e 2/3 vem uma onda, cheio vem a **caçada**, que vale 30 nomes. Morrer larga metade | Todos; a caçada é Capataz, 2 Milicianos e Garça | **Escolher o encaixe** da peça: arma, cabeça, peito... A de 60 é Lavrada | A mancha recua para 30 m, e não 18, por 10 min |
-| 2 | Aviso de 60 s: cantam ao longe | Seguem por três paragens. Em cada uma, vencer a escolta e **apagar o lume grande** (Corpo, 1,5 s), ou deixar passar. Quem leva lume e não tem arma foge | Rezadeira, Vara, Milicianos | **Lume guardado:** por 10 min, toda trama aparece no lugar exato, desde o começo | Apagou os três: a estrada fica fria por 10 min. Não: por 5 min ninguém sobe de graça naquela faixa |
-| 3 | Aviso de 45 s: fumo no horizonte, e a direção numa seta | A frente anda a 1 m/s. **Usá-la:** queima os dois lados (8 por segundo nele, 12 no inimigo). **Pará-la:** vencer os 3 que ateiam. Há sempre uma falha de 4 m para passar | Ajudante, Restolha, Cepo | Peça **Lavrada com linha de dano** certa | Terra preta por 10 min: sem mato, todos se veem 20% mais longe e ninguém embosca |
-| 4 | Aviso de 60 s: sino de água, o rio clareia | Fechar **3 comportas**, uma delas a do moinho. Fora dos tufos, 28% mais lento para todos. A **ponte nunca fecha**, e a água sobe em 20 s: ninguém fica preso | Vara, Fornada, Cepo nas comportas | Peça **Lavrada com linha de calor** certa | O lodo mostra 4 covas velhas: 1 corpo em cada, por 10 min |
+| 1 | Sorteio, ou **ele solta**: com 40 de Fome, segurar Corpo num marco. Aviso de 45 s: o chão pulsa | Cada queda na zona solta da terra **nomes soltos**: são de mortos da peste, não de quem caiu, e não dizem de quem. Gastá-los numa das 5 covas: 20, 40 ou 60. **Espanto** sobe com as quedas: a 1/3 e 2/3 vem uma onda, cheio vem a **caçada**, que vale 30 nomes. Morrer larga metade | Todos; a caçada é Capataz, 2 Milicianos e Arqueira | **Escolher o encaixe** da peça: arma, cabeça, peito... A de 60 é Lavrada | A mancha recua para 30 m, e não 18, por 10 min |
+| 2 | Aviso de 60 s: cantam ao longe | Seguem por três paragens. Em cada uma, vencer a escolta e **apagar o lume grande** (Corpo, 1,5 s), ou deixar passar. Quem leva lume e não tem arma foge | Rezadeira, Forcado, Milicianos | **Lume guardado:** por 10 min, toda trama aparece no lugar exato, desde o começo | Apagou os três: a estrada fica fria por 10 min. Não: por 5 min ninguém sobe de graça naquela faixa |
+| 3 | Aviso de 45 s: fumo no horizonte, e a direção numa seta | A frente anda a 1 m/s. **Usá-la:** queima os dois lados (8 por segundo nele, 12 no inimigo). **Pará-la:** vencer os 3 que ateiam. Há sempre uma falha de 4 m para passar | Ajudante, Ceifeira, Lenhador | Peça **Lavrada com linha de dano** certa | Terra preta por 10 min: sem mato, todos se veem 20% mais longe e ninguém embosca |
+| 4 | Aviso de 60 s: sino de água, o rio clareia | Fechar **3 comportas**, uma delas a do moinho. Fora dos tufos, 28% mais lento para todos. A **ponte nunca fecha**, e a água sobe em 20 s: ninguém fica preso | Forcado, Padeira, Lenhador nas comportas | Peça **Lavrada com linha de calor** certa | O lodo mostra 4 covas velhas: 1 corpo em cada, por 10 min |
 | 5 | Aviso de 45 s: um toque sozinho | Três torres, qualquer ordem. A cada 20 s um anel: lacaio dentro fica 25% mais lento por 3 s. **Cortar a corda** (Corpo, 1,5 s). A última guarda mais gente | Rezadeira e Capataz | **Silêncio:** a próxima marcha sai sem corno e com 4 a menos | Calou os três: acordam 20% mais tarde por 10 min. Não: a próxima trama leva 2 a mais |
-| 6 | Só com cidade retomada ou livre. Aviso de 90 s: batida de estacas | **Quatro obras**, 60 s cada. Lacaio derruba a obra a meio; pronta, tem 200 de vida. Há sempre um portão guardado | Cepo, Miliciano, Garça atrás | Peça **Lavrada de redução ou vida de lacaio** | O que ficou de pé **continua no mapa** até ele derrubar, e aquela cidade guarda mais 1 quarteirão |
+| 6 | Só com cidade retomada ou livre. Aviso de 90 s: batida de estacas | **Quatro obras**, 60 s cada. Lacaio derruba a obra a meio; pronta, tem 200 de vida. Há sempre um portão guardado | Lenhador, Miliciano, Arqueira atrás | Peça **Lavrada de redução ou vida de lacaio** | O que ficou de pé **continua no mapa** até ele derrubar, e aquela cidade guarda mais 1 quarteirão |
 | 7 | Aviso de 60 s: o vento para | **Seguir pegadas:** 3 rastos, um leva a um fogo escondido, outro a uma emboscada, outro a um baú. O corpo não se desfaz enquanto neva | Ronda comum | **Corpo guardado:** os 3 primeiros lacaios erguidos depois são de elite por 60 s | Geada por 10 min: sem mais efeito que a cor |
 | 8 | A cada 90 min de jogo. Aviso de 3 min, com o caminho no mapa | **Chefe:** um sino em carro de quatro rodas, vai de cidade em cidade a 0,8 m/s. **Rodas:** só lacaio quebra (150 cada). **Badalada** a cada 12 s: anel anunciado 1,5 s, atira longe. Parado, os três cabos descem, e o sino cai com 3 toques de Corpo | 3 ondas de 8, cabos dos três feitios | **1 Relíquia** na primeira vez; depois, glosa à escolha entre 3 | O sino fica caído onde parou, como marco do que ele fez. Se chega: a cidade fica 10 min com guarda dobrada |
-| 9 | Sem aviso grande: campainhas | Seguir 3 toques, 20 s cada, pelo som e por um brilho | 0 a 3, perdidos | 1 **roçador** (lacaio de elite) | |
+| 9 | Sem aviso grande: um cabo batido no chão, uma vez | Seguir 3 batidas, 20 s cada, pelo som e por um brilho | 0 a 3, perdidos | 1 **mandador** (lacaio de elite) | |
 | 10 | Sem aviso grande: brilho | Ler 5 nomes antes que se apaguem (60 s). Ler prende-o 1 s | Um grupo chega ao 3º | 8 de tinta; antes da fatia 2, 20 de experiência | |
 | 11 | Só em cidade com tributo. O mapa mostra a cor a voltar | Apagar 5 janelas em 90 s. **Ninguém luta dentro de casa** | 4, Vizinha e Ajudante | 1 pista da trama seguinte | Não foi: a raiz daquela cidade cai a 0 |
 
@@ -97,7 +97,7 @@ O que ainda não foi construído (evento, feitio, localidade, Muro) fica fora do
 - **Texto:** "Ficaram calados. Dez minutos." / "Vem gente pela estrada da serra. Não são os mesmos."
 
 ### 3.3 Arrancar os nomes, depois de zerar
-Quem é dali esquece; quem vem de fora não tem o que esquecer. A cidade fica **fora da guerra nesta leva e na próxima**. Depois, gente nova entra nas casas vazias e risca nomes seus na porta: volta a poder ser atacada, sem tributo, até ele escolher outra vez.
+Quem é dali esquece; quem vem de fora não tem o que esquecer. A cidade fica **fora da guerra nesta leva e na próxima**. Depois, gente nova entra nas casas vazias e risca na porta a marca da casa, um sinal sem letras: volta a poder ser atacada, sem tributo, até ele escolher outra vez.
 - **Preço:** F +1 na região enquanto o efeito durar, como hoje; já não se soma para sempre.
 - **Com as três assim,** a leva não tem o que tomar: salta as tramas e acende logo a casa grande, que espera por ele. Os eventos seguem. É a guerra curta, não a guerra desligada.
 
@@ -124,7 +124,7 @@ Leva em que ele perde duas cidades não sobe o peso da seguinte. Mudar de nível
 **Uma hora depois de zerar**, tirada da simulação (quem faz de tudo):
 | Min. | O que acontece | Ele |
 |---|---|---|
-| 1 | Nevoeiro dos roçadores | Ganha um roçador |
+| 1 | Nevoeiro dos roçadores | Ganha um mandador |
 | 2,5 | Trama contra Pedralva | Apaga o fogo aos 6 |
 | 4 a 9 | **O Transbordo** | Entra depois do fogo |
 | 10 | Trama contra Vilar, depois de um pequeno | Corta |

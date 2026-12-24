@@ -52,17 +52,17 @@ Começa na **primeira conquista** e corre no vale inteiro. No mapa, cada cidade 
 Sobe 1 a cada 300 s, até 3. Apagar um fogo tira 1; cortar uma **carroça** (encontro que já existe) tira 1 e para a subida por 300 s.
 | Ferro | Quem aparece | Trama |
 |---|---|---|
-| 0 | Ajudante, Vizinha, Cepo, Restolha | tamanho base |
-| 1 | Entram Vara e Fornada | +2 |
-| 2 | Entram Miliciano e Garça | +4 |
+| 0 | Ajudante, Vizinha, Lenhador, Ceifeira | tamanho base |
+| 1 | Entram Forcado e Padeira | +2 |
+| 2 | Entram Miliciano e Arqueira | +4 |
 | 3 | Um Capataz a mais, e F +1 | +6 |
 
 ### 2.3 Gente comum: o padrão
 Toda trama é de camponeses **sem nome próprio**, com um Capataz à frente. Cada uma tem um feitio sorteado, para não parecer a mesma:
 | Feitio | Quem predomina | Como luta |
 |---|---|---|
-| **Ceifeiros** | Restolha, Vizinha | Muitos e rápidos, caçam lacaio |
-| **Lenhadores** | Cepo, Ajudante | Poucos golpes, pesados; lâmina prende |
+| **Ceifeiros** | Ceifeira, Vizinha | Muitos e rápidos, caçam lacaio |
+| **Lenhadores** | Lenhador, Ajudante | Poucos golpes, pesados; lâmina prende |
 | **Do forno** | Padeira, Vizinha | Varrem a rua e abrem a formação |
 | **Caçadores** | Arqueira, Forcado | De longe, atrás de dois da frente |
 
@@ -210,7 +210,7 @@ O **tipo** diz a atividade e o prêmio. A **localidade** diz a planta, uma mudan
 As quatro primeiras servem também de **ponto de reunião** das tramas desde a G1, com fogueira e duas tendas, sem a mudança na luta.
 | Localidade (x, avanço) | Tipo | Planta e luta | O que a denuncia | Reaproveita | Fatia |
 |---|---|---|---|---|---|
-| **Souto fechado** (252, 16), mata do castanhal | Acampamento | Troncos cortam a visão: acordam 20% mais tarde, e a Garça quase não tem tiro | Machado ao longe, tocos frescos | Castanhal | R1 |
+| **Souto fechado** (252, 16), mata do castanhal | Acampamento | Troncos cortam a visão: acordam 20% mais tarde, e a Arqueira quase não tem tiro | Machado ao longe, tocos frescos | Castanhal | R1 |
 | **Penedos** (16, 192), charneca | Acampamento | Aberto: veem de 20% mais longe. Penedos param flecha, dos dois lados | Fumo visto de longe | Pedras da charneca | R1 |
 | **Lameiro** (16, 84), margem alagada | Acampamento | Uma entrada por estrado seco, outra pela lama, 6% mais lenta para todos | Pegadas fundas, juncos cortados | Várzea | R1 |
 | **Curral caído** (242, 224), ruína | Acampamento | Anel de muro com duas falhas de 2,4 m; os lacaios abrem uma terceira (100 de vida) | Luz entre as pedras | Muro de campo, tranqueira | R1 |
@@ -276,7 +276,7 @@ São 35% mais golpes. A vida dela fica nos 504: o fogo antigo a esticava, este a
 | **Planta** | Um caminho de 5 m de largura em 4 lances de 16 m, com recantos dos lados, e a aldeia vazia no alto. O jogo é plano: a subida é desenho (muro, degrau, vista), não altura |
 | **Vida** | Secam carne e lã, enchem cestos de pedra, aparam flecha; os de cima acenam aos de baixo |
 | **Atividade: subir entre pedras** | A pedra rola pelo lance: faixa acesa 1,2 s antes, 15 de dano nele, 30 no lacaio, 40 no inimigo. Esperar no recanto e correr. **Avançar** manda os mortos ao calço, no fim do lance: calço quebrado, a pedra seguinte não vem |
-| **Defesa** | Lance 1, só pedra. 2, pedra e 5 pessoas. 3, **emboscada** por trás, com os três sinais. 4, 2 Garças no alto |
+| **Defesa** | Lance 1, só pedra. 2, pedra e 5 pessoas. 3, **emboscada** por trás, com os três sinais. 4, 2 Arqueiras no alto |
 | **Chefe** | **Sancha**: 3 poleiros, 2 flechas e troca. **Um lacaio deixado no poleiro o fecha**; com dois fechados, ela desce e luta no chão. Vida 210 |
 | **Dura** | 3 a 4 min |
 | **Só aqui** | Glosa **Pena de garça** (gume, Avançar): quem a ordem alcança leva 20 a 35% a mais dos lacaios por 5 s. E **o alto é dele**: até o fim daquele nível, todo aviso chega 60 s antes |
@@ -512,7 +512,7 @@ Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 | `gdd.md`, 5 | Encontro só volta se há lugar livre | Volta sempre, menos na trégua |
 | `mundo-vivo.md`, 2 | Lugar frio fica frio; Arraial, Carvoaria, Pedreira e Ermida sempre abertos | O frio acompanha a dona. Um deles pode estar ocupado por uma casa grande |
 | `mundo-vivo.md`, 2 | Mina, gruta, cripta e castro soltos; o Pombal adia a retomada em 4 min | Servem de casa à Resistência; o Pombal adia a próxima trama |
-| Nomes na tela | "A Garça", "a Fornada" e "o Vara" repetem-se | Já na G1, os repetidos viram "Arqueira", "Padeira" e "Forcado" |
+| Nomes na tela | "A Garça", "a Fornada" e "o Vara" repetem-se | Já na G1, os repetidos viram "Arqueira", "Padeira", "Forcado", "Lenhador" e "Ceifeira" |
 
 ## 14. Riscos
 - **Correr atrás cansa.** Freios: uma trama por vez, 4 a 7 min de prazo, guarda que segura sozinha, trégua de 10 min a cada leva vencida, nomes que tiram uma cidade da guerra por duas levas. Se passar de 30% do tempo, aumentar o sossego antes de tudo.
