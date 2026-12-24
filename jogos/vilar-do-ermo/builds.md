@@ -298,14 +298,18 @@ Todo dano tem **um** elemento. Sem Voto nem Rubrica é osso, e nada muda no jogo
 
 | Elemento | De onde vem, na história | Estado que põe | Muda a luta porque |
 |---|---|---|---|
-| **Osso** | As relíquias dos irmãos e os mortos que ele ergue | Nenhum | Ninguém resiste a ele. É o que **quebra o gelo** |
+| **Osso** | O báculo e os roçadores | Nenhum | Ninguém resiste a ele. É o que **quebra o gelo** |
 | **Frio** | A mão direita sem calor; quem ele escreve acorda gelado | **Gelado:** 25% mais lento por 2 s. Conta como lento: abre o **Descoberto** | Abre a janela para bater mais forte |
 | **Fogo** | A tinta é cinza das velas de finados; o castiçal do ofício de trevas é arma dele | **Em chamas:** mais 30% do golpe, ao longo de 3 s | Acender e sair de perto |
 | **Raio** | A trovoada da serra procura ferro: a campainha, a ponteira de pá, a corrente do livro | Nenhum: **salta** para mais 1 pessoa a até 3 m, com 30% do dano | Procurar gente junta e água |
 | **Podridão** | A terra das covas da peste. Apodrece cabo, corda e pano, **nunca a pessoa** | **Mofo:** bate 15% mais fraco por 4 s. Se cai, passa a quem está a 2 m, uma vez | Aguentar mais, e preparar o fogo |
 | **Luz**, só deles | O sino, o lume, a reza | Lacaio 25% mais lento por 3 s. Nele, só o dano | Obriga a calar o sino primeiro |
 
-O roteiro do Venâncio sustenta osso, frio, vela e cova. **Raio não está lá:** é proposta daqui, e pede uma linha ao Roteirista.
+**História conferida** (`personagens/venancio-cardo/roteiro.md`, "Os elementos", no branch de Personagens):
+- **Raio:** num dia de cheia a trovoada procurou o ferro dele, a mão que não sente não largou, e um resto ficou. Por isso há raio com céu limpo. Depois dele, fica surdo um tempo: só história, sem efeito no jogo. A campainha não toca.
+- **Falas:** "Não sou eu que o mando. Passa por mim primeiro, e vossa mercê estava perto." Antes do nível 6 do Inverno: "Fala mais alto, Tomé. É do trovão. Diz outra vez."
+- **Fogo em Erguer ou nos lacaios:** a brasa fica na lâmina da roçadoura. O lacaio não arde.
+- **Cor do raio:** branco com borda amarelo-pálida, não lilás (confunde com a luz violeta do nível 6). O Artista confere ao lado da luz dos camponeses; a forma quebrada é que distingue.
 
 **Regras curtas**
 - **Preço:** golpe ou habilidade de elemento bate 10% menos na hora; o estado devolve. Vale para Voto e Rubrica. O Sopro já nasce Frio, com o número que tem.
@@ -328,16 +332,16 @@ Combinação não põe estado nem acende outra. Molhado também corta Em chamas 
 |---|---|---|
 | **Mão morta** (Frio) | Gelado dura mais 0,5 a 1 s | 1ª vitória no Nevão |
 | **Vela de finados** (Fogo) | Em chamas tira mais 5 a 10% do golpe | 1ª vitória na Queimada |
-| **Ferro de sino** (Raio) | O salto leva mais 5 a 10% do dano | 1ª vitória na Cheia |
+| **Ferro de trovoada** (Raio) | O salto leva mais 5 a 10% do dano | 1ª vitória na Cheia |
 | **Terra de peste** (Podridão) | Mofo enfraquece mais 3 a 5% | 1ª vitória no Transbordo |
 
 - Serve em: Golpe, Erguer, Avançar, Estalar, Cortejo, Sopro, Vala, Mortalha. A Mortalha põe o estado em quem bate nele. Uma por habilidade; a mesma Rubrica pode ir em duas habilidades.
 - **Lacaio com elemento:** em Erguer, todos os que ele erguer; em Cortejo, os do Cortejo; em Avançar, todos enquanto dura a ordem. A mais recente manda.
-- **Rubrica vale mais que Voto.** Pira com Ferro de sino no Estalar é uma **Pira de raio**: mesmo Voto, mesmos nós, outra luta. Trocar de habilidade é de graça no marco. Quem venceu o evento antes de a Rubrica existir recebe-a ao abrir.
+- **Rubrica vale mais que Voto.** Pira com Ferro de trovoada no Estalar é uma **Pira de raio**: mesmo Voto, mesmos nós, outra luta. Trocar de habilidade é de graça no marco. Quem venceu o evento antes de a Rubrica existir recebe-a ao abrir.
 
 | Build de elemento | Como se monta | O que nasce |
 |---|---|---|
-| **Trovoada** | Pira; Ferro de sino em Estalar e Golpe | Corpo estoura, o raio salta. Procura o rio e a chuva |
+| **Trovoada** | Pira; Ferro de trovoada em Estalar e Golpe | Corpo estoura, o raio salta. Procura o rio e a chuva |
 | **Lascas** | Mão Fria; Estouro seco sem Rubrica | A lâmina gela, o Estalar de osso quebra |
 | **Fogo-fátuo** | Cova Rasa; Vela de finados no Estalar | O chão apodrece todos, um estouro acende |
 | **Fila gelada** | Procissão; Mão morta em Erguer; Carga | O exército deixa todos Descobertos |
@@ -1047,7 +1051,7 @@ A chave `atributos` vai para um arquivo e `joias` para o outro.
   "rubricas": {
     "mao_morta": {"elemento": "frio", "campo": "dura_s", "soma": [0.5, 1.0], "certa_em": "nevao"},
     "vela_de_finados": {"elemento": "fogo", "campo": "parte", "soma": [0.05, 0.1], "certa_em": "queimada"},
-    "ferro_de_sino": {"elemento": "raio", "campo": "parte", "soma": [0.05, 0.1], "certa_em": "cheia"},
+    "ferro_de_trovoada": {"elemento": "raio", "campo": "parte", "soma": [0.05, 0.1], "certa_em": "cheia"},
     "terra_de_peste": {"elemento": "podridao", "campo": "bate_menos", "soma": [0.03, 0.05], "certa_em": "transbordo"}
   },
   "materia": {

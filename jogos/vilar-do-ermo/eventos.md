@@ -81,7 +81,7 @@ Vale para os dois lados, na zona e enquanto o evento dura. O rasto não muda ele
 | **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Em chamas dura metade |
 | **Nevão** | Frio | Gelado dura **o dobro** e pega já no 1º golpe. O gelo que derrete não molha: volta a gelar |
 | **Romaria, Sinos** | Luz | Lume e anel são Luz: atrasam lacaio. Apagar e calar é a resposta |
-| **Carro do Sino** | Raio | É de ferro: fraco a raio. O carro continua a pedir lacaio nas rodas |
+| **Carro do Sino** | Raio | As ferragens do carro são de ferro (o sino é de bronze): fraco a raio. O carro continua a pedir lacaio nas rodas |
 | **Chuva** (tempo) | Raio | Todos Molhados, a céu aberto. Em chamas dura metade |
 | **Trovoada** (tempo) | Raio | Molhados, e um risco no chão avisa 1,2 s antes de cada raio (`builds.md`, 2.8) |
 
