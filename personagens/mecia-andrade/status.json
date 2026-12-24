@@ -1,0 +1,16 @@
+{
+  "etapas": {
+    "roteirista": {
+      "inicio": "2026-12-24T16:44:27+00:00",
+      "fim": "2026-12-24T16:44:27+00:00",
+      "estado": "aprovado",
+      "nota": "Roteiro aprovado"
+    },
+    "designer": {
+      "inicio": "2026-12-24T16:44:27+00:00",
+      "estado": "em_andamento",
+      "nota": "Desenho"
+    }
+  },
+  "atualizado": "2026-12-24T16:44:27+00:00"
+}
