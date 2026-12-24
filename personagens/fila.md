@@ -8,15 +8,19 @@ Ordem de trabalho do Diretor. Primeiro terminam os dez camponeses; os setores qu
 ## Encomenda do jogo Vilar do Ermo (2026-12-24, liberada pelo usuário)
 Medidas e nomes de animação: `jogos/vilar-do-ermo/encomendas.md`, no branch do Estúdio de Jogos.
 
-| Leva | O quê | Estado |
-|---|---|---|
-| 1 | Venâncio leve com kits (até 30 mil triângulos e 8 desenhos, kit vestido); kits 1 a 3, depois 4 a 6 | modelagem começando |
-| 1 | Venâncio, 10 animações novas: `attack_1`, `attack_2`, `attack_3`, `attack_blade`, `order`, `burst`, `breath`, `pit`, `shroud`, `harvest` | na fila |
-| 1 | Lacaio: 2 capas a mais, lacaio de elite, `attack_2`, `attack_wide`, `carry-loop` | na fila |
-| 2 | Capataz, Rezadeira, Almotacé (chefe), Caseira (chefe) | na fila |
-| 2 | Miliciano, Corredeira, Ajudante, Vizinha | na fila |
-| 3 | Lobo, cão de guarda, gralha, ovelha, javali; depois lacaios de osso | na fila |
-| entre levas | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias | na fila |
+Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
+| Lote | O quê | Estado |
+|---|---|---|
+| 1 | Venâncio leve com kits 1 a 3 (até 30 mil triângulos e 8 desenhos, kit vestido), com as 10 ações de hoje | modelando |
+| 2 | Venâncio: `attack_blade`, `burst`, `order` | na fila |
+| 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` | na fila |
+| 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | na fila |
+| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | roteiro |
+| 6 | Venâncio: `breath`, `pit`, `shroud`, `harvest`. Lacaio: `carry-loop` | na fila |
+| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha (roteiro já em andamento) | na fila |
+| sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias | na fila |
+
+Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
 Regras: sem sangue, só adultos, verde-água só no que é do Venâncio; na ficha, o segundo exato do acerto e a velocidade em m/s.
 Também entram na fila, no fim: `work-loop` dos camponeses que faltam e os retoques anotados nas fichas.
