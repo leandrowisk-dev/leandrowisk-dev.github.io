@@ -14,7 +14,7 @@ Números de tela são calculados (17 por pixel); nada foi renderizado. É um bic
 |---|---|---|
 | Corpo, do focinho à garupa | 75 px de lado, 59 de frente; **20 de largo no ombro, 14 na anca** | alargar o ombro, nunca a anca |
 | Crina deitada | risca escura de 2 px | — |
-| **Crina em pé** | **duas riscas claras em V, 3 a 4 px, do cachaço ao lombo** | clarear a base das cerdas; altura até 110 |
+| **Crina em pé** | **duas riscas claras em V, 3 a 4 px, da cernelha ao meio do dorso** (22 px) | clarear a base das cerdas; altura até 110 |
 | Focinho | 10 × 5 px, mais claro na ponta | clarear a bochecha |
 | Presas | 1 a 2 px, só de perto | não aumentar |
 
@@ -23,7 +23,7 @@ Números de tela são calculados (17 por pixel); nada foi renderizado. É um bic
 **O sinal que não falha:** parado, o dorso é uma linha escura. Zangado, acende-se uma risca clara no meio dele, vista de qualquer lado. É o mesmo sinal no `alert`, na `charge-loop` e no `attack`.
 
 ## 2. Corpo
-**800 na cernelha,** com a crina deitada (pele a 790; crina em pé, 868). Macho adulto, ~85 kg.
+**800 na cernelha,** com a crina deitada (pele a 790; crina em pé, 863). Macho adulto, ~85 kg.
 | Medida | Valor |
 |---|---|
 | Focinho à nádega | 1 275 |
@@ -42,8 +42,11 @@ O ombro tem por baixo do pelo uma placa grossa: a massa do ombro é lisa, não m
 
 ## 3. Cerdas e crina
 - **Volume na malha:** cachaço, bochecha, barriga da garganta.
-- **Crina:** duas lâminas em V, da nuca (y -480) ao meio do lombo (y 60), com a beira de cima dentada (14 dentes). Abertas 20° para fora. **Altura de 90 em pé, 22 deitada:** `crina_1` e `crina_2` escalam de 0,25 a 1.
-  Lado de fora escuro na ponta; **lado de dentro e base claros**. Deitadas, encostam e só se vê a ponta escura.
+- **Crina:** duas lâminas, da cernelha (y -400) ao meio do dorso (y -20), com a beira de cima dentada (12 dentes). A esquerda tem 90 de altura, a direita 66.
+  Lado de fora escuro; **lado de dentro e base claros**. **Dobram, sem escala nenhuma,** nos ossos `crina_E` e `crina_D`:
+  - **em pé,** abrem em V, 20° para cada lado, e mostram o claro;
+  - **deitadas,** caem as duas para a direita, a esquerda por cima: só se vê o escuro, com ~15 de altura.
+- Da nuca à cernelha as cerdas são volume e pintura escura, sem lâmina: ali o pescoço dobra.
 - Oito pontas de malha: 2 em cada bochecha, 2 no peito, 2 no pincel da cauda.
 - Cerdas pintadas de 40 a 70, ralas, a direito, cada uma com a ponta clara e rachada. **Sem ondas:** isto é cerda, não pelo de lobo.
 
@@ -68,7 +71,7 @@ O ombro tem por baixo do pelo uma placa grossa: a massa do ombro é lisa, não m
 | `idle-loop` | 100 | 3,30 | focinho a z 60, fossa duas vezes (no 20 e no 44: empurra 80 e levanta); no 70 levanta a cabeça e escuta; cauda sacode |
 | `walk-loop` | 25 | 0,80 | **passo**, pernas curtas e rápidas, dorso parado, cabeça baixa a acenar 15 |
 | `run-loop` | 15 | 0,47 | **trote**, cauda em pé: é como foge |
-| `alert` | 22 | 0,70 | risca o chão, ver abaixo |
+| `alert` | 22 | 0,70 | risca o chão, ver abaixo. **Acaba em pose de investida.** Se ele atacar, o jogo emenda no `attack` sem mistura; **se não atacar, mistura 0,30 s para o `idle-loop`** (ou 0,15 s para o `run-loop`, se foge), e a crina deita nesse tempo. Se só esperar, segura o quadro 22 até 0,5 s |
 | `charge-loop` | 12 | 0,37 | **galope**, crina em pé, cabeça a z 330, a direito |
 | `attack` | 36 | 1,17 | ver abaixo |
 | `stun-loop` | 46 | 1,50 | ver abaixo |
@@ -82,7 +85,7 @@ O ombro tem por baixo do pelo uma placa grossa: a massa do ombro é lisa, não m
 | `charge-loop` | 2,20 m | **6,0 m/s** | pé D 1, pé E 2, mão D 5, mão E 7, no ar do 10 ao 12; 3 de apoio |
 
 ### `alert`: risca o chão
-1–5: a cabeça vira de uma vez para a frente. **5–9 a crina levanta-se de trás para a frente**, a cabeça baixa até z 300, as orelhas vão para trás. A mão direita risca **duas vezes**, do 6 ao 11 e do 13 ao 18: avança 60, crava e puxa 240 para trás. Pose forte no 9 (0,27 s).
+1–5: a cabeça vira de uma vez para a frente. **5–9 a crina levanta-se**, a cabeça baixa até z 300, as orelhas vão para trás. A mão direita risca **duas vezes**, do 6 ao 11 e do 13 ao 18: avança 60, crava e puxa 240 para trás. Pose forte no 9 (0,27 s).
 Do 19 ao 22 o peso vai para trás. **Não volta à pose parada:** emenda no `attack` ou na `charge-loop`, com a crina em pé.
 
 ### `attack`: investida e gancho (acerto no 22 = 0,70 s da partida)
@@ -113,5 +116,5 @@ Leve **2 422** de 2 500, 1 malha, 1 material, atlas 512, 31 ossos. Cheia de trab
 ## 6. Notas para o Modelador
 **Essencial, nesta ordem:** cunha com a garupa baixa; cabeça comprida sem pescoço; crina que abre; pernas curtas e finas; focinho mais claro.
 **Pode simplificar:** dentro da boca, dedos, disco (seis lados, narinas pintadas).
-**Cuidado:** a crina só escala no eixo longo; se o motor não aceitar escala em osso, use duas alturas da lâmina com giro de 70° para trás. Diga ao Diretor antes.
+**Cuidado:** ao levantar, a lâmina esquerda sai primeiro e a direita um quadro depois; ao deitar, a direita vai primeiro. Assim não se atravessam.
 **Não incluir:** presas de elefante, olhos vermelhos, corcunda exagerada, cauda em caracol, pele rosada, espuma, cicatriz.

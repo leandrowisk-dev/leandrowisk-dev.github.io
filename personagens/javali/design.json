@@ -5,7 +5,7 @@
   "grupo": "vilar-do-ermo",
   "tipo": "animal",
   "altura_m": 0.87,
-  "altura_notas": "altura total do modelo em descanso. ATENÇÃO: no descanso do esqueleto a crina está em pé (escala 1), com o topo em z 868; nas ações parado ela desce a 0,25. Na cernelha, com a crina deitada, 0,80 m",
+  "altura_notas": "altura total do modelo em descanso. ATENÇÃO: no descanso do esqueleto a crina está em pé, com o topo em z 863; nas ações calmas ela dobra e deita. Na cernelha, com a crina deitada, 0,80 m",
   "altura_na_cernelha_m": 0.8,
   "estilo": "3D realista, animal, leve para vários na tela",
   "esqueleto": {"arquivo": "personagens/animais/esqueletos.json", "familia": "pesado", "ossos": 31, "alteracoes": "nenhuma"},
@@ -66,7 +66,7 @@
   },
   "orcamento_triangulos_leve": {"corpo": 760, "cabeca_queixo_focinho": 560, "orelhas": 72, "presas": 40, "bracos": 360, "pernas": 380, "cauda": 50, "crina_e_pontas": 200},
   "medidas_mm": {
-    "cernelha": {"pele": 790, "com_crina_deitada": 800, "com_crina_em_pe": 868},
+    "cernelha": {"pele": 790, "com_crina_deitada": 800, "com_crina_em_pe": 863},
     "focinho_a_nadega": 1275,
     "garupa_z": 650,
     "peito": {"largura": 330, "fundo": 470, "quilha_z": 320},
@@ -78,36 +78,37 @@
     "cauda": 185,
     "canela_diametro": 38,
     "casco": [55, 45],
-    "crina": {"y": [-480, 60], "altura_em_pe": 90, "altura_deitada": 22, "dentes": 14, "abre_graus": 20, "laminas": 2},
+    "crina": {"y": [-400, -20], "altura_da_lamina": {"E": 90, "D": 66}, "altura_deitada": 15, "dentes": 12, "laminas": 2, "graus_da_vertical": {"em_pe": {"E": 20, "D": -20}, "deitada": {"E": -105, "D": -100}}, "escala_de_osso": "nenhuma"},
     "pontas_de_pelo": 8,
     "peso_estimado_kg": 85
   },
   "pecas": [
     {"nome": "corpo", "tecnica": "malha própria", "cor": "cerda", "obrigatoria": true, "notas": "cunha; pernas curtas e finas"},
     {"nome": "cabeca", "tecnica": "malha própria", "cor": "bochecha", "obrigatoria": true, "notas": "um terço do comprimento, perfil direito"},
-    {"nome": "crina", "tecnica": "malha própria", "osso": "crina_1, crina_2", "cor": "crina", "obrigatoria": true, "notas": "SINAL DE AVISO. Duas lâminas em V, claras por dentro"},
+    {"nome": "crina", "tecnica": "malha própria", "osso": "crina_E, crina_D", "cor": "crina", "obrigatoria": true, "notas": "SINAL DE AVISO. Duas lâminas claras por dentro; em pé abrem em V, deitadas caem as duas para a direita"},
     {"nome": "presas", "tecnica": "malha própria", "osso": "queixo; as de cima, cabeca", "cor": "presa", "obrigatoria": true, "notas": "curtas: 45 mm à vista"},
     {"nome": "olhos", "tecnica": "malha própria", "cor": "olhos", "obrigatoria": true}
   ],
   "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "charge-loop", "stun-loop"],
   "acoes_fps": 30,
+  "acoes_crina": "em cada ação, crina = 0 deitada, 1 em pé; o giro dos dois ossos vai de graus_da_vertical.deitada a em_pe. A subir, E um quadro antes de D; a descer, D antes",
   "acoes": {
-    "idle-loop": {"quadros": 100, "segundos": 3.3, "loop": true, "crina": 0.25, "corpo": "fossa no 20 e no 44; no 70 levanta a cabeça e escuta"},
-    "walk-loop": {"quadros": 25, "segundos": 0.8, "loop": true, "crina": 0.25, "andamento": "passo", "passada_m": 0.8, "velocidade_no_jogo_m_s": 1.0, "corpo": "dorso parado, cabeça baixa"},
+    "idle-loop": {"quadros": 100, "segundos": 3.3, "loop": true, "crina": 0, "corpo": "fossa no 20 e no 44; no 70 levanta a cabeça e escuta"},
+    "walk-loop": {"quadros": 25, "segundos": 0.8, "loop": true, "crina": 0, "andamento": "passo", "passada_m": 0.8, "velocidade_no_jogo_m_s": 1.0, "corpo": "dorso parado, cabeça baixa"},
     "run-loop": {"quadros": 15, "segundos": 0.467, "loop": true, "crina": 0.5, "andamento": "trote", "passada_m": 1.25, "velocidade_no_jogo_m_s": 2.68, "corpo": "cauda em pé; é como foge"},
-    "alert": {"quadros": 22, "segundos": 0.7, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 9, "pose_forte_s": 0.267, "crina": [0.25, 1.0], "crina_sobe": [5, 9], "risca_o_chao": [[6, 11], [13, 18]], "acaba_em": "quadro 1 do attack, não na pose parada", "corpo": "cabeça a z 300; a mão direita risca duas vezes, 240 mm para trás"},
+    "alert": {"quadros": 22, "segundos": 0.7, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 9, "pose_forte_s": 0.267, "crina": [0, 1], "crina_sobe": [5, 9], "risca_o_chao": [[6, 11], [13, 18]], "acaba_em": "quadro 1 do attack, não na pose parada", "se_atacar": "emenda no attack, sem mistura", "se_nao_atacar": {"mistura_para_idle_loop_s": 0.3, "mistura_para_run_loop_s": 0.15, "segura_o_ultimo_quadro_ate_s": 0.5}, "corpo": "cabeça a z 300; a mão direita risca duas vezes, 240 mm para trás"},
     "charge-loop": {"quadros": 12, "segundos": 0.367, "loop": true, "crina": 1.0, "andamento": "galope transverso", "passada_m": 2.2, "velocidade_no_jogo_m_s": 6.0, "vira_no_maximo_graus": 5, "corpo": "a direito, cabeça a z 330"},
     "attack": {"quadros": 36, "segundos": 1.17, "loop": false, "crina": 1.0, "aviso": [1, 8], "acerto": 22, "acerto_s": 0.7, "janela_de_dano": [20, 24], "cancelavel_a_partir_de": 28, "alvo": "coxa, a 1,02 m à frente e 0,56 m de altura", "entra_no_charge_loop_depois_do": 12, "volta_do_charge_loop_no": 13, "acerto_depois_da_volta_s": 0.3, "corpo": "1-8 recolhe 150 mm; 9-19 dispara; 20-21 mãos cravam; 22 gancho de baixo para cima; 23-26 segue; 27-36 abana a cabeça"},
-    "stun-loop": {"quadros": 46, "segundos": 1.5, "loop": true, "crina": 0.25, "corpo": "mãos abertas 330 mm, garupa a balançar 40, cabeça a z 350 em oito, orelhas caídas"},
+    "stun-loop": {"quadros": 46, "segundos": 1.5, "loop": true, "crina": 0, "corpo": "mãos abertas 330 mm, garupa a balançar 40, cabeça a z 350 em oito, orelhas caídas"},
     "hit": {"quadros": 8, "segundos": 0.23, "loop": false, "corpo": "a cabeça vira 15 graus e a crina salta; quase não acusa"},
     "death": {"quadros": 54, "segundos": 1.77, "loop": false, "parado_a_partir_de": 46, "altura_maxima_em_repouso_mm": 330, "corpo": "carpos no chão no 10, focinho desliza 200 mm, garupa cai para a esquerda no 34, cabeça no 44, crina baixa até o 46. Sem sangue; ocupa 1,4 × 0,8 m"}
   },
   "acoes_alvos_mm": {
-    "alert": {"quadro_9": {"cabeca_z": 300, "crina_escala": 1.0}, "risco": {"avanca": 60, "puxa_para_tras": 240}},
+    "alert": {"quadro_9": {"cabeca_z": 300, "crina": 1}, "risco": {"avanca": 60, "puxa_para_tras": 240}},
     "attack": {"quadro_8": {"recolhe": 150, "cabeca_z": 300}, "quadro_22": {"presas": [55, -1020, 560], "presas_z_do_inicio_ao_fim": [250, 620]}, "quadro_26": {"cabeca_z": 760}},
     "notas": "Calculados com os ossos da família. O quadro 12 do attack e o 1 do charge-loop são a mesma pose, e o 13 segue o 2"
   },
   "pose_apresentacao": {"pescoco_1": [8, 0, 0], "cabeca": [6, 0, 0]},
-  "pose_notas": "Giro +X baixa a cabeça. Na apresentação, crina_1 e crina_2 com escala 0,25 no eixo longo",
+  "pose_notas": "Giro +X baixa a cabeça. Na apresentação, a crina deitada",
   "variacoes": {"escala": [0.88, 1.05], "tom_geral": [0.85, 1.15], "pecas_liga_desliga": []}
 }

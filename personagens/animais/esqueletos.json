@@ -127,8 +127,8 @@
         {"nome": "queixo", "pai": "cabeca", "cabeca": [0, -630, 455], "ponta": [0, -880, 362], "giro": "X", "posicao": false},
         {"nome": "focinho", "pai": "cabeca", "cabeca": [0, -870, 408], "ponta": [0, -925, 385], "giro": "XZ", "posicao": false},
         {"nome": "orelha_E", "pai": "cabeca", "cabeca": [75, -600, 600], "ponta": [95, -610, 705], "giro": "XZ", "posicao": false},
-        {"nome": "crina_1", "pai": "peito", "cabeca": [0, -330, 778], "ponta": [0, -330, 868], "giro": "", "posicao": false, "escala": "eixo longo, 0,25 a 1"},
-        {"nome": "crina_2", "pai": "lombo", "cabeca": [0, -60, 715], "ponta": [0, -60, 785], "giro": "", "posicao": false, "escala": "eixo longo, 0,25 a 1"},
+        {"nome": "crina_E", "pai": "peito", "cabeca": [12, -210, 756], "ponta": [43, -210, 841], "giro": "dobradica", "posicao": false, "sem_espelho": true, "dobradica_y_z": [[-400, 778], [-20, 722]], "graus_da_vertical": {"em_pe": 20, "deitada": -105}},
+        {"nome": "crina_D", "pai": "peito", "cabeca": [-12, -210, 750], "ponta": [-35, -210, 812], "giro": "dobradica", "posicao": false, "sem_espelho": true, "dobradica_y_z": [[-400, 772], [-20, 716]], "graus_da_vertical": {"em_pe": -20, "deitada": -100}},
         {"nome": "cauda_1", "pai": "pelvis", "cabeca": [0, 345, 590], "ponta": [0, 385, 410], "giro": "XZ", "posicao": false},
         {"nome": "escapula_E", "pai": "peito", "cabeca": [55, -358, 618], "ponta": [92, -449, 423], "giro": "XYZ", "posicao": true, "desliza_mm": {"y": [-15, 15], "z": [-10, 25]}},
         {"nome": "umero_E", "pai": "escapula_E", "cabeca": [92, -449, 423], "ponta": [98, -318, 292], "giro": "XYZ", "posicao": false},
@@ -143,7 +143,7 @@
       "calcanhar_E": [72, 368, 195],
       "nadega_E": [60, 351, 520],
       "derivados": {
-        "urso": {"cernelha_mm": 1050, "apoio": "planta do pe inteira, calcanhar no chao", "metatarso": "deitado, jarrete a z 75", "mao_graus_do_chao": 35, "crina_1": "bossa do ombro", "crina_2": "sem chave", "reaproveita": ["idle-loop", "walk-loop"], "posicoes": "proprias, a desenhar com ele"}
+        "urso": {"cernelha_mm": 1050, "apoio": "planta do pe inteira, calcanhar no chao", "metatarso": "deitado, jarrete a z 75", "mao_graus_do_chao": 35, "ossos": 29, "sem": ["crina_E", "crina_D"],"reaproveita": ["idle-loop", "walk-loop"], "posicoes": "proprias, a desenhar com ele"}
       },
       "andamentos": {
         "passo": {"quadros": 25, "contato": {"pe_E": 1, "mao_E": 7, "pe_D": 13, "mao_D": 19}, "quadros_no_chao": 15, "passada_m": 0.8, "velocidade_m_s": 1.0},

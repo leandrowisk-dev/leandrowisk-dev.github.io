@@ -34,11 +34,13 @@
     "area_do_atlas_pct": {"asa": 46, "corpo": 30, "cauda": 12, "cabeca_bico": 8, "margens": 4},
     "notas": "a textura de 128 é uma só para todos os miúdos; as duas asas partilham o mesmo desenho"
   },
-  "limite_triangulos": 150,
-  "versoes": {"leve": {"limite_triangulos": 150, "alvo": 148, "atlas_px": 128, "limite_glb_mb": 0.05}},
+  "limite_triangulos": 300,
+  "limite_triangulos_por_forma": 150,
+  "limite_notas": "150 por forma, porque só uma aparece de cada vez; 300 é o arquivo inteiro, que é o que o inspetor soma",
+  "versoes": {"leve": {"limite_triangulos": 300, "alvo": 284, "atlas_px": 128, "limite_glb_mb": 0.05}},
   "orcamento_triangulos_leve": {
-    "pousada": {"corpo": 48, "bico": 6, "cauda": 6, "asas": 4, "pernas": 4, "total": 68},
-    "voando": {"corpo": 40, "bico": 5, "cauda": 5, "asas": 30, "total": 80}
+    "pousada": {"corpo": 60, "bico": 8, "cauda": 8, "asas": 44, "pernas": 16, "total": 136},
+    "voando": {"corpo": 40, "bico": 6, "cauda": 14, "asas": 88, "total": 148}
   },
   "medidas_mm": {
     "comprimento": 450,

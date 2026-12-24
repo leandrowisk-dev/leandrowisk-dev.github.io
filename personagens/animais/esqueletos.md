@@ -119,8 +119,8 @@ Serve a: **javali, urso, e os de osso**. Só parado e andar passam de um para o 
 | `queixo` | cabeca | 0, -630, 455 | 0, -880, 362 | X, 0 a 25° | |
 | `focinho` | cabeca | 0, -870, 408 | 0, -925, 385 | X Z, ±15° | disco do nariz; no urso, o lábio |
 | `orelha_E` | cabeca | 75, -600, 600 | 95, -610, 705 | X Z | |
-| `crina_1` | peito | 0, -330, 778 | 0, -330, 868 | **só escala, no eixo longo (+Y do osso), 0,25 a 1** | levanta as cerdas do ombro |
-| `crina_2` | lombo | 0, -60, 715 | 0, -60, 785 | **só escala, no eixo longo (+Y do osso), 0,25 a 1** | e as do dorso |
+| `crina_E` | peito | 12, -210, 756 | 43, -210, 841 | só na dobradiça | lâmina esquerda das cerdas, 90 de altura |
+| `crina_D` | peito | -12, -210, 750 | -35, -210, 812 | só na dobradiça | lâmina direita, 66 de altura |
 | `cauda_1` | pelvis | 0, 345, 590 | 0, 385, 410 | X Z | |
 | `escapula_E` | peito | 55, -358, 618 | 92, -449, 423 | X ±14° + posição | y ±15, z até +25 |
 | `umero_E` | escapula | 92, -449, 423 | 98, -318, 292 | X | dentro do tronco |
@@ -133,7 +133,11 @@ Serve a: **javali, urso, e os de osso**. Só parado e andar passam de um para o 
 | `dedos_pe_E` | metatarso | 70, 338, 52 | 72, 298, 6 | X | |
 
 **O urso apoia a planta do pé inteira, com o calcanhar no chão.** No descanso dele, `metatarso` fica **deitado**, com o jarrete a z ~75, e `mao` a 35° do chão. Os nomes são os mesmos; as posições, dele. De pé (2 m), quem levanta é `pelvis`.
-Nele, `crina_1` serve à bossa do ombro e `crina_2` fica sem chave.
+Ele não tem os dois ossos da crina: fica com 29.
+
+**A crina dobra, não escala.** A dobradiça corre ao comprido do dorso, de (y -400, z 778) a (y -20, z 722). Ângulo a partir da vertical,
++ para a esquerda: **em pé, E +20° e D -20°**, abertas em V; **deitada, E -105° e D -100°**: caem as duas para a direita, a E por
+cima da D, com o lado escuro para fora. O descanso do esqueleto é com elas em pé.
 **Limites:** ombro 75 a 145; cotovelo 55 a 155; joelho 60 a 150; jarrete 60 a 160.
 
 ## 6. Andamentos

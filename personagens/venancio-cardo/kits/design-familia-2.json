@@ -1,0 +1,113 @@
+{
+  "nome": "venancio-cardo",
+  "documento": "kits, familia 2",
+  "nivel_desenhado": 1,
+  "estado": "papel; nada modelado",
+  "ideia": "o copista que ficou sozinho: linho, pelego, crina e madeira de cinza",
+  "convencoes": "as do ../kits.json: frente -Y, esquerda dele +X, medidas em mm, campos _m em metros; arma com z a partir da ponteira",
+  "arquivos": "<encaixe>_t<nivel>b.glb; b = familia 2",
+  "nao_muda": ["corpo", "habito", "capuz", "mozeta", "saia", "escapulario", "corda", "cinto", "livro", "tinteiro", "terco", "bota de pano", "esqueleto", "acoes"],
+  "regra_dos_panos": "coifa, gola e barra sao a superficie do pano empurrada para fora, com os mesmos pesos; na leve nascem do corpo.glb leve",
+  "excecao": "a barra pesada cobre a saia; e pano sobre pano, sem nada rigido",
+  "paleta": {
+    "linho": {"hex": "#CFC4A6", "metalico": 0, "rugosidade": 0.9},
+    "pelego": {"hex": "#B3A585", "metalico": 0, "rugosidade": 0.95},
+    "crina": {"hex": "#3A3028", "metalico": 0, "rugosidade": 0.7},
+    "freixo_cinza": {"hex": "#A8A296", "metalico": 0, "rugosidade": 0.92},
+    "carvao": {"hex": "#26221F", "metalico": 0, "rugosidade": 0.95},
+    "risco_aceso": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.4, "emissao": 3.0},
+    "corda": {"hex": "#8F7F62", "metalico": 0, "rugosidade": 0.9},
+    "sola": {"hex": "#8C7C60", "metalico": 0, "rugosidade": 0.85},
+    "pergaminho": {"hex": "#C2AE84", "metalico": 0, "rugosidade": 0.82},
+    "tinta": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.6},
+    "chumbo": {"hex": "#7C7F82", "metalico": 0.6, "rugosidade": 0.62},
+    "bronze": {"hex": "#7D6238", "metalico": 1, "rugosidade": 0.6},
+    "osso_cru": {"hex": "#B8A983", "metalico": 0, "rugosidade": 0.8}
+  },
+  "tons_pintados": {
+    "linho": {"sujo": "#A3946F"},
+    "pelego": {"ponta": "#C9BB9A", "chao": "#6E6048"},
+    "crina": {"ponta": "#6A5A48"}
+  },
+  "pecas": [
+    {
+      "id": "arma_t1b", "nome": "Vara de cinza", "encaixe": "arma", "familia": 2, "nivel": 1, "cranio": false,
+      "contorno": "folha aberta em cima",
+      "distingue": "vara clara inteira; cabeca estreita, 9 x 13 px, com luz por dentro",
+      "triangulos": {"cheia": 8000, "leve": 2400},
+      "ponto_do_efeito": [0, 0, 1985],
+      "partes": [
+        {"nome": "haste", "forma": "haste torta da familia, sem talhos; ponteira da propria madeira, queimada", "material": "freixo_cinza", "medidas_mm": {"ponteira_z": 0, "de_1620_a_1790_diametro_max": 41}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 2900, "leve": 680}},
+        {"nome": "pega", "forma": "linho enrolado", "material": "linho", "medidas_mm": {"diametro": 37, "z": [1066, 1246]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 500, "leve": 140}},
+        {"nome": "colar", "forma": "7 voltas de corda", "material": "corda", "medidas_mm": {"diametro": 50, "z": [1795, 1840]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 400, "leve": 120}},
+        {"nome": "cabeca", "forma": "duas metades da madeira rachada, a do lado do corpo partida", "material": "freixo_cinza", "medidas_mm": {"plano": "x = 0,82 u; y = -0,57 u", "de_fora_u_z": [[-12, 1840], [-50, 1878], [-80, 1938], [-84, 1995], [-64, 2058], [-30, 2110], [-6, 2145]], "do_corpo_u_z": [[12, 1840], [44, 1874], [70, 1928], [74, 1983], [58, 2038], [32, 2076]], "secao_na_base": [26, 20], "ponta": 12, "raio_max": 97}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 2200, "leve": 900}},
+        {"nome": "risco", "forma": "racha acesa na frente da haste e na face de dentro das metades", "material": "risco_aceso", "medidas_mm": {"haste_z": [1290, 1795], "haste_largura": [5, 8], "fundo": 4, "falhas": 3, "cabeca_z": [1860, 2060], "cabeca_largura": 10}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 300, "leve": 200}},
+        {"nome": "gancho_e_alfinete", "forma": "toco de galho nos pontos do gancho de hoje; alfinete no colar", "material": "freixo_cinza; bronze", "medidas_mm": {"alfinete": 34}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 150, "leve": 40}},
+        {"nome": "sino_com_pano", "forma": "sino de hoje em bronze; linho atado na metade de cima, boca livre", "material": "bronze; linho", "medidas_mm": {"suspensao": [0, -72, 1790], "pano_acima_de_z": 1700}, "osso": "sec_campainha_1", "triangulos": {"cheia": 1550, "leve": 320}}
+      ]
+    },
+    {
+      "id": "cabeca_t1b", "nome": "Coifa", "encaixe": "cabeca", "familia": 2, "nivel": 1,
+      "distingue": "o alto do capuz fica branco: mancha de 13 x 11 px em vez de um anel escuro",
+      "triangulos": {"cheia": 2600, "leve": 1050},
+      "partes": [
+        {"nome": "touca", "forma": "4 gomos sobre o alto do capuz, 3 costuras da testa a nuca, beira virada", "material": "linho", "medidas_mm": {"por_fora_do_capuz": 5, "espessura": 3, "atras_da_beirada": 25, "beira": 12, "relevo_da_costura": 3}, "z_min_m": {"lados": 1.675, "nuca": 1.64}, "osso": "mixamorig:Head", "triangulos": {"cheia": 1800, "leve": 700}},
+        {"nome": "no_da_nuca", "forma": "no chato e 2 pontas coladas no capuz; alfinete", "material": "linho; bronze", "medidas_mm": {"no": [40, 24], "ponta": 60, "altura_max": 10}, "osso": "mixamorig:Head", "triangulos": {"cheia": 350, "leve": 130}},
+        {"nome": "boca_atada", "forma": "tira sobre a boca, dentro do capuz; no lugar da meia-mascara", "material": "linho", "medidas_mm": {"altura": 36, "folga_da_pele": 5, "abaixo_dos_olhos_min": 14}, "osso": "mixamorig:Head", "triangulos": {"cheia": 450, "leve": 220}}
+      ]
+    },
+    {
+      "id": "peito_t1b", "nome": "Cilício", "encaixe": "peito", "familia": 2, "nivel": 1,
+      "distingue": "somem as quinas dos ombros; anel preto felpudo de 34 x 18 px; duas cordas claras nas costas",
+      "triangulos": {"cheia": 11400, "leve": 3600},
+      "partes": [
+        {"nome": "gola", "forma": "anel sobre a mozeta, aberto a frente num corte atado", "material": "crina", "medidas_mm": {"da_descida_do_capuz": 15, "acima_da_barra_da_mozeta": 35, "altura_na_nuca": 5, "altura_nos_ombros": 12, "corte": 60}, "osso": "pesos da mozeta", "triangulos": {"cheia": 4200, "leve": 1300}},
+        {"nome": "franja", "forma": "22 cunhas opacas desiguais", "material": "crina", "medidas_mm": {"comprimento": [15, 25], "mozeta_a_vista_min": 10}, "osso": "pesos da mozeta", "triangulos": {"cheia": 900, "leve": 220}},
+        {"nome": "coluna", "forma": "14 vertebras e sacro, sem trilho", "material": "osso_cru", "medidas_mm": {}, "osso": "coluna", "triangulos": {"cheia": 3600, "leve": 1450}},
+        {"nome": "cordas_dos_nos", "forma": "uma corda de cada lado da coluna; 41 nos", "material": "corda", "medidas_mm": {"diametro": 8, "do_eixo": 32, "no": 14, "nos_esquerda": 21, "nos_direita": 20}, "osso": "o da vertebra ao lado", "triangulos": {"cheia": 2540, "leve": 570}},
+        {"nome": "carta", "forma": "pergaminho dobrado, preso por alfinete; letra que nao se le", "material": "pergaminho; bronze", "medidas_mm": {"largura": 44, "altura": 70}, "z_m": [1.295, 1.365], "osso": "peso de um ponto da mozeta", "triangulos": {"cheia": 160, "leve": 60}}
+      ]
+    },
+    {
+      "id": "bracos_t1b", "nome": "Mangas de copista", "encaixe": "bracos", "familia": 2, "nivel": 1,
+      "distingue": "braco direito claro ate perto do cotovelo, com a boca preta de tinta; 10 x 5 px",
+      "triangulos": {"cheia": 2200, "leve": 720},
+      "partes": [
+        {"nome": "mangas", "forma": "par folgado, justo nas bocas, 4 dobras; a direita com janela atada, a esquerda sem", "material": "linho", "medidas_mm": {"acima_do_punho": [22, 190], "altura_max": 14, "do_cotovelo_min": 45, "janela_direita": [24, 84]}, "osso": "ForeArm", "triangulos": {"cheia": 1700, "leve": 560}},
+        {"nome": "atilhos", "forma": "cordao cruzado na janela e um no em cada boca", "material": "corda", "medidas_mm": {"diametro": 5}, "osso": "ForeArm", "triangulos": {"cheia": 400, "leve": 140}},
+        {"nome": "tinta", "forma": "mancha na boca direita; 3 provas de pena na esquerda", "material": "tinta", "onde": "textura", "medidas_mm": {"ate": 40}, "osso": "ForeArm"},
+        {"nome": "alfinete", "forma": "um, na direita", "material": "bronze", "medidas_mm": {"comprimento": 24}, "osso": "RightForeArm", "triangulos": {"cheia": 100, "leve": 20}}
+      ]
+    },
+    {
+      "id": "pernas_t1b", "nome": "Barra pesada", "encaixe": "pernas", "familia": 2, "nivel": 1,
+      "distingue": "cintura limpa e faixa clara grossa em volta da saia; 44 x 5 px",
+      "triangulos": {"cheia": 3080, "leve": 956},
+      "partes": [
+        {"nome": "faixa", "forma": "pele de carneiro com la, segue as 14 pregas e os 2 cortes; borda de cima irregular", "material": "pelego", "medidas_mm": {"por_fora_embaixo": 10, "por_fora_em_cima": 6, "para_dentro": 3, "borda_irregular": 8, "la": 12}, "z_m": ["barra da saia", 0.195], "osso": "pesos do ponto da saia por baixo", "triangulos": {"cheia": 2240, "leve": 760}},
+        {"nome": "chumbos", "forma": "14 selos, um por prega; um alfinete de bronze atras", "material": "chumbo; bronze", "medidas_mm": {"diametro": 36, "espessura": 6}, "z_m": 0.085, "osso": "pesos de um ponto so da saia", "triangulos": {"cheia": 840, "leve": 196}, "se_faltar": "na leve, para a textura"}
+      ]
+    },
+    {
+      "id": "pes_t1b", "nome": "Sandálias", "encaixe": "pes", "familia": 2, "nivel": 1,
+      "distingue": "sola clara e pe de pano a vista; fraco, 5 x 3 px so ao andar",
+      "triangulos": {"cheia": 1200, "leve": 420},
+      "partes": [
+        {"nome": "solas", "forma": "freixo, dividida na dobra dos dedos; uma tacha de bronze", "material": "sola; bronze", "medidas_mm": {"espessura": 12, "por_fora_da_bota": 14}, "osso": "Foot e ToeBase", "triangulos": {"cheia": 400, "leve": 200}},
+        {"nome": "correias", "forma": "corda em X no peito do pe e uma volta no tornozelo, com no", "material": "corda", "medidas_mm": {"diametro": 9}, "osso": "Foot", "triangulos": {"cheia": 800, "leve": 220}}
+      ]
+    }
+  ],
+  "orcamento": {
+    "cheia": {"soma": 28480, "sem_arma": 20480},
+    "leve": {"corpo": 15890, "pecas": 9146, "vestido_inteiro": 25036, "pior_mistura_pelos_tetos": 29690, "limite": 30000, "desenhos": 7, "desenhos_limite": 8},
+    "tetos_da_leve": {"arma": 3950, "cabeca": 1850, "peito": 4950, "bracos": 1150, "pernas": 1050, "pes": 850},
+    "textura_leve_px": {"arma": 512, "cabeca": 512, "peito": 512, "bracos": 512, "pernas": 512, "pes": 256}
+  },
+  "crescimento": [
+    {"nivel": 1, "nome": "Rascunho", "leitura": "linho cru, pelego, crina e cinza", "metal": "alfinete de bronze", "preto_no_claro": "manchas"},
+    {"nivel": 2, "nome": "Pautado", "leitura": "pergaminho com linhas de pauta", "metal": "pregos e fechos de ferro", "preto_no_claro": "linhas"},
+    {"nivel": 3, "nome": "Encadernado", "leitura": "velino branco com margem preta", "metal": "fechos de latao", "preto_no_claro": "margem cheia"}
+  ],
+  "a_combinar": ["decidido: ele nao foi expulso; a carta do peito e a do bispo, que o manda explicar-se", "builds.md 2.1 diz que a familia nova usa o modelo da antiga"]
+}

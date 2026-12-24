@@ -19,7 +19,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados; armas em produção |
 | 6 | Venâncio: `breath`, `pit`, `shroud`, `harvest`. Lacaio: `carry-loop` | na fila |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado |
-| sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias | na fila |
+| sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada |
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
 Regras: sem sangue, só adultos, verde-água só no que é do Venâncio; na ficha, o segundo exato do acerto e a velocidade em m/s.

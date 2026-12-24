@@ -44,7 +44,7 @@ Corpo em anéis, com o centro (y, z), a largura e a altura de cada um:
 | Ponta do bico | (-185, 250) | (-225, 6) |
 | Ponta da cauda | (265, 70), larga 60 | (225, -5), larga 150 |
 
-- **`pousada`:** corpo 25° em pé; asa fechada só na pintura e em duas quinas no ombro, com a ponta a acabar 15 antes da cauda. Duas pernas de 2 triângulos. Bico na horizontal.
+- **`pousada`:** corpo 25° em pé; asa fechada em relevo baixo, com a ponta a acabar 15 antes da cauda. Duas pernas de 8 triângulos, com os dedos. Bico na horizontal.
 - **`voando`:** asa aberta a direito, 6° para cima. Contorno da asa esquerda (x, y): ombro (45, -60), pulso (190, -105), dedos 1 a 5 com a ponta em (392, -80), (430, -40), (460, 5), (448, 50), (415, 88), entradas entre eles a 80 para dentro, volta em (230, 95) e (50, 75).
   Uma folha só, de duas faces. Pernas recolhidas.
 
@@ -77,11 +77,13 @@ Um pedaço de **64 × 64** no canto da textura de 128 dos miúdos. Só cor; sem 
 ## 6. Triângulos
 | Forma | Corpo | Bico | Cauda | Asas | Pernas | Total |
 |---|---|---|---|---|---|---|
-| `pousada` | 48 | 6 | 6 | 4 | 4 | **68** |
-| `voando` | 40 | 5 | 5 | 30 | 0 | **80** |
-| | | | | | **As duas** | **148** de 150 |
+| `pousada` | 60 | 8 | 8 | 44 | 16 | **136** de 150 |
+| `voando` | 40 | 6 | 14 | 88 | 0 | **148** de 150 |
 
-Contei o limite para as **duas juntas**. Se for por forma, a folga vai para os dedos da asa.
+O limite de 150 é **por forma**, porque só uma aparece de cada vez; o arquivo soma 284.
+- **`voando`:** a folga está na asa. Cada dedo ganha duas arestas (borda redonda e entrada em curva) e a asa tem três fiadas da
+  frente para trás, para dobrar no pulso sem quina.
+- **`pousada`:** a asa fechada é uma peça baixa de cada lado, 8 acima do corpo, com a ponta solta; o pé ganha três dedos.
 Arquivo até 0,05 MB: sem normais de textura, posições e UV só.
 
 ## 7. Notas para o Modelador
