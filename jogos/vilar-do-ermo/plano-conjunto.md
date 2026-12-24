@@ -55,18 +55,34 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 | Constança Gil aprovada: os dez camponeses prontos, cheios e leves | `personagens/constanca-gil/` (conferir o nome da pasta) | `attack`: 0,37 s, dano nos quadros 11 a 13, rastro do 10 ao 14; `alert` 1,10 s, pose em 0,37 s |
 | Lacaio: `attack_2` (1,20 s; acerto 0,40; dano 12 a 15; cancela 0,63; 1,2 a 1,6 m), `attack_wide` (1,40 s; 0,55; 13 a 23; 0,90; 1,2 a 1,5 m) e `carry-loop` (guardada) | `personagens/lacaio-do-ermo/acoes/lacaio_acoes.glb` | Colar com `acoes_novas.py anexar BASE.glb SAIDA.glb`. O cabo também acerta, a 1,0 m. Precisa de rastro na lâmina: a 45° os dois golpes se parecem. Não testado no jogo |
 
-## Encomendas do livro, por leva (2026-12-24)
-Fonte: `livro/` (armas, pegas, molde de classe em `livro/classes.md`). Luta primeiro, trabalho por último.
-| Quando | Pedido |
-|---|---|
-| Fatias 1 e 2 | Nada novo: usam as peças, os golpes e o gesto `burst` de hoje |
-| Fatia 3 | Kits 4 a 6 do Venâncio leve (liberados: a forma não mudou) |
-| Fatia 4a | Pega curta: 3 golpes encadeados e 1 forte; modelo da Matraca |
-| Fatia 4b | Linha de armadura Da Cova, 5 peças |
-| Fatia 5 | Raspadeira; Rolo dos mortos, Candeia e Relicário (mão esquerda) |
-| Fatia 6 | Gigante do Ossário, até 25 mil triângulos |
-| Depois | Capitão sem Paga: corpo, 12 golpes de pega, 23 animações próprias, 5 armas, 36 peças de kit e 5 da linha nova |
-A segunda família `t1b` (vara de cinza e outras) volta para a fila depois dos kits 4 a 6.
+## Encomendas do livro, por leva (2026-12-24, ordem acertada entre os dois estúdios)
+Fonte: `livro/`. Levas em `builds.md`, 6.1. Luta primeiro, trabalho por último. Nome de classe e fala só fecham depois da resposta do Roteirista (`personagens/classes.md`, no branch deles).
+1. Kits 4 a 6 do Venâncio leve.
+2. Linha Do Claustro (coifa, cilício, mangas, barra pesada, sandálias) e a vara de cinza: leva 2.
+3. Gadanha, modelo novo: leva 4.
+4. Pega curta (3 golpes e 1 forte), Matraca e linha Da Cova: leva 5.
+5. Raspadeira, Rolo dos mortos, Candeia, Relicário: leva 6.
+6. Gigante do Ossário, até 25 mil triângulos: leva 7.
+7. Capitão sem Paga.
+8. Animações de trabalho.
+
+**Linhas novas:** um modelo por peça, 5 da Do Claustro e 5 da Da Cova; os seis níveis saem por cor e material.
+
+### As 11 animações próprias do Necromante
+Nenhuma segura a leva: até chegar, vale a reserva. O segundo é do efeito.
+| Leva | Nome | Para | Efeito | Reserva |
+|---|---|---|---|---|
+| 1 | `shovel_smash` | Pá: pancada de cima, pesada | 0,45 s | `attack` |
+| 2 | `snuff` | Tenebrário: apaga as sete velas, golpe-assinatura | 0,35 s | `attack_3` |
+| 2 | `ult_tenebrae` | Ofício de trevas | 0,60 s | `burst` |
+| 4 | `dash` | Pegada fria: arranque curto | 0,10 s | `run-loop` em ritmo 3 |
+| 4 | `scythe_spin` | Gadanha: giro em volta | 0,45 s | `attack_3` |
+| 4 | `ult_white_night` | Noite branca | 0,45 s | `burst` |
+| 5 | `ult_chapter` | Cabido | 0,50 s | `order` |
+| 5 | `ult_grave` | Vala comum | 0,80 s | `pit` |
+| 7 | `ult_ossuary` | Ossário de pé: ergue o gigante | 0,90 s | `summon` |
+| 8 | `sink` | De cova a cova: afunda e reaparece | 0,40 s | `summon` e escurecer |
+| 8 | `ult_wrath` | Dia de ira: transforma-se | 0,60 s | `burst` |
 
 ## Venâncio: as dez ações novas, aprovadas (2026-12-24)
 Arquivo `personagens/venancio-cardo/acoes/venancio_acoes.glb` (1,9 MB, só esqueleto), no branch deles. Não testadas no jogo. Janelas, arcos e pontos de saída: `animacao.md`, "Ações novas". Além de `attack_blade`, `burst` e `order`:
