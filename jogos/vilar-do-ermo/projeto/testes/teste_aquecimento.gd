@@ -1,0 +1,149 @@
+extends CasoDeTeste
+## A tela de carregamento tem de usar tudo uma vez. O que ficar de fora trava o jogo na primeira aparição.
+
+var _jogo: Node
+
+
+func abrir() -> void:
+	Aquecimento.depressa = true
+	_jogo = (load("res://cenas/principal.tscn") as PackedScene).instantiate()
+	add_child(_jogo)
+	await get_tree().process_frame
+
+
+func fechar() -> void:
+	_jogo.queue_free()
+	Dados.aqueceu = false
+	Dados.atrasados.clear()
+	Som.atrasados.clear()
+	await get_tree().process_frame
+	get_tree().paused = false
+	await get_tree().process_frame
+
+
+func _feitos() -> Array[String]:
+	return (_jogo.get("aquecimento") as Aquecimento).feitos
+
+
+func teste_tudo_dos_dados_passa_pelo_aquecimento() -> void:
+	await abrir()
+	var feitos := _feitos()
+	var pedidos: Array[String] = ["efeitos", "seta", "lacaio:comum", "lacaio:elite", "mundo:tranqueira", "tela:mapa"]
+	for tabela: String in ["regras", "rpg"]:
+		for tipo: String in Dados.tabela(tabela)["inimigos"]:
+			if not tipo.begins_with("_"):
+				pedidos.append("inimigo:" + tipo)
+	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+		pedidos.append("raridade:" + r)
+	var kits: Dictionary = Dados.ficha("venancio-cardo")["kits"]
+	for e: String in kits:
+		for n: String in kits[e]:
+			pedidos.append("peca:%s:%s" % [e, n])
+	for arquivo in DirAccess.get_files_at("res://sons"):
+		if arquivo.ends_with(".wav") or arquivo.ends_with(".ogg"):
+			pedidos.append("som:" + arquivo.get_basename())
+	for arquivo in DirAccess.get_files_at("res://mundo/sombreadores"):
+		if arquivo.ends_with(".gdshader"):
+			pedidos.append("mundo:" + arquivo.get_basename())
+	for nome in pedidos:
+		confere(nome in feitos, "%s ficou fora do aquecimento" % nome)
+	confere(pedidos.size() > 60, "a conferência achou só %d coisas nos dados" % pedidos.size())
+	igual(_jogo.call("sem_aquecer"), [] as Array[String], "o que a abertura mostra sem ter aquecido")
+	await fechar()
+
+
+func teste_inimigo_novo_nos_dados_entra_sozinho() -> void:
+	var tabela: Dictionary = Dados.tabela("rpg")["inimigos"]
+	tabela["novo_de_teste"] = {"base": "cepo", "nome": "o Novo", "tom": "#112233"}
+	await abrir()
+	confere("inimigo:novo_de_teste" in _feitos(), "inimigo novo não entrou no aquecimento")
+	tabela.erase("novo_de_teste")
+	await fechar()
+
+
+func teste_material_esquecido_e_acusado() -> void:
+	await abrir()
+	var partida: Jornada = _jogo.get("partida")
+	var no := MeshInstance3D.new()
+	no.mesh = SphereMesh.new()
+	var m := StandardMaterial3D.new()
+	m.rim_enabled = true
+	no.material_override = m
+	partida.add_child(no)
+	igual((_jogo.call("sem_aquecer") as Array).size(), 1, "material que não aqueceu")
+	partida.remove_child(no)
+	no.free()
+	Dados.cena("res://elenco/venancio-cardo/peito_t1.glb")
+	igual((_jogo.call("sem_aquecer") as Array).size(), 0, "peça já lida na abertura")
+	Som.call("_buscar", "alerta")
+	igual((_jogo.call("sem_aquecer") as Array).size(), 0, "som já lido na abertura")
+	await fechar()
+
+
+func teste_ensaio_mostra_todos_os_efeitos() -> void:
+	var e := Efeitos.new()
+	add_child(e)
+	var palco := Palco.new()
+	palco.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(palco)
+	var c := Campones.novo(palco, "cepo", Vector3.ZERO)
+	palco.add_child(c)
+	e.ensaiar(c)
+	for no: Node3D in e.get_children():
+		confere(no.visible, "efeito fora do ensaio: %s (%s)" % [no.name, no.get_class()])
+	e.descansar()
+	await get_tree().process_frame
+	for no: Node3D in e.get_children():
+		confere(not no.visible and not no.has_meta("passageiro"), "efeito sobrou depois do ensaio: %s" % no.name)
+	palco.queue_free()
+	e.queue_free()
+	await get_tree().process_frame
+
+
+## O ensaio não deixa rastro: nem gente, nem corpo, nem grupo, nem tela aberta.
+func teste_ensaio_nao_deixa_rastro() -> void:
+	await abrir()
+	var partida: Jornada = _jogo.get("partida")
+	igual(_jogo.call("estado"), "abertura", "estado depois do aquecimento")
+	igual(_jogo.get_node_or_null("Ensaio"), null, "o palco do ensaio")
+	igual(partida.camponeses.size(), 1, "gente da vila (só o primeiro encontro)")
+	igual(partida.lacaios.size(), 0, "lacaios")
+	igual(partida.corpos.size(), 0, "corpos")
+	igual(partida.despojos.no_chao.size(), 0, "peças no chão")
+	igual(get_tree().get_nodes_in_group(Lutador.GRUPO).filter(func(q: Node) -> bool: return _jogo.is_ancestor_of(q)).size(), 2, "lutadores: Venâncio e o primeiro")
+	var hud: Hud = _jogo.get("hud")
+	confere(not hud.ficha.visible and not hud.escolha.visible and hud.painel.visible, "tela do ensaio ficou aberta")
+	confere(not (_jogo.get("aquecimento") as Aquecimento).visible, "o pano ficou na frente")
+	await fechar()
+
+
+## Cada aviso no chão tinha o próprio sombreador: a placa montava quatro vezes o mesmo, uma em cada golpe pesado.
+func teste_avisos_no_chao_dividem_o_sombreador() -> void:
+	var a := AvisoNoChao.new()
+	var b := AvisoNoChao.new()
+	add_child(a)
+	add_child(b)
+	confere((a.material_override as ShaderMaterial).shader == (b.material_override as ShaderMaterial).shader, "cada aviso tem o próprio sombreador")
+	a.queue_free()
+	b.queue_free()
+	await get_tree().process_frame
+
+
+## Quem grita ou apanha pode sair de cena no meio: antes, a Godot acusava "Lambda capture was freed" no registro.
+func teste_grito_de_quem_saiu_de_cena() -> void:
+	var e := Efeitos.new()
+	add_child(e)
+	var palco := Palco.new()
+	palco.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(palco)
+	var c := Campones.novo(palco, "capataz", Vector3.ZERO)
+	palco.add_child(c)
+	c.estado = Campones.Estado.ORDENA
+	e.call("_gritar", c, 3.0, 0.4, Color.WHITE, Campones.Estado.ORDENA)
+	e.call("_clarear", c)
+	c.free()
+	await esperar(0.6)
+	confere((e.get("_gritos") as Array).all(func(g: Node3D) -> bool: return not g.visible), "o anel do grito ficou na tela")
+	palco.queue_free()
+	e.queue_free()
+	await get_tree().process_frame

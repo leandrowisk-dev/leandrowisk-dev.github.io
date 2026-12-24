@@ -8,6 +8,9 @@ const VERSAO := 1
 var progresso: Dictionary = {}
 var _tabelas: Dictionary = {}
 var _cenas: Dictionary = {}
+## Modelos lidos do disco no meio do jogo, depois do aquecimento (deveria ficar vazio).
+var atrasados: Array[String] = []
+var aqueceu := false
 
 
 func _ready() -> void:
@@ -29,6 +32,8 @@ func ficha(slug: String) -> Dictionary:
 ## Modelo de personagem. Fica guardado: recomeçar a partida e erguer um lacaio não leem disco.
 func cena(caminho: String) -> PackedScene:
 	if not _cenas.has(caminho):
+		if aqueceu:
+			atrasados.append(caminho)
 		_cenas[caminho] = load(caminho)
 	return _cenas[caminho]
 

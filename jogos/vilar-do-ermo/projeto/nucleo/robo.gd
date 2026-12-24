@@ -11,6 +11,7 @@ extends Node
 ##   {"t": 3.0, "conferir": "vivos", "igual": 2}             (método ou variável da cena principal)
 ##   {"t": 4.0, "foto": "luta"}
 ##   {"t": 5.0, "fim": true}
+##   {"carregando": true}                                    (em qualquer lugar do roteiro: a tela de carregamento anda no ritmo de verdade)
 ##   {"cena": "cenas/mundo"}                                 (troca para res://cenas/mundo.tscn)
 ##   {"piloto": "misturar", "esquiva": 0.8}                  (joga sozinho, com o dedo na tela)
 ##
@@ -48,6 +49,8 @@ func _ready() -> void:
 		_encerrar()
 		return
 	_passos = lido
+	# a tela de carregamento só é andada quadro a quadro no roteiro que a fotografa
+	Aquecimento.depressa = not _passos.any(func(p: Dictionary) -> bool: return p.has("carregando"))
 	# aqui o desenho é feito pelo processador: só desenha nos quadros de foto
 	RenderingServer.render_loop_enabled = false
 	set_process(true)
@@ -55,6 +58,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_relogio += delta
+	_conferir_aquecimento()  # todo quadro: há clarão que dura menos de um décimo de segundo
 	for s: Dictionary in _soltar.duplicate():
 		if _relogio >= s["t"]:
 			if s.has("dedo"):
@@ -72,6 +76,16 @@ func _process(delta: float) -> void:
 	if _passos.is_empty():
 		_relatorio["falhas"].append("o roteiro acabou sem o passo fim")
 		_encerrar()
+
+
+## Nada pode aparecer no jogo sem ter passado pela tela de carregamento: seria uma travada na primeira vez.
+func _conferir_aquecimento() -> void:
+	var cena := get_tree().current_scene
+	if cena and cena.has_method("sem_aquecer"):
+		for falta: String in cena.call("sem_aquecer"):
+			var frase := "fora do aquecimento: " + falta
+			if frase not in _relatorio["falhas"]:
+				_relatorio["falhas"].append(frase)
 
 
 func _chegou_a_hora(passo: Dictionary) -> bool:

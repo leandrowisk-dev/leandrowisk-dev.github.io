@@ -1,0 +1,353 @@
+extends Node
+## Faz cada coisa do jogo duas vezes e mede o pior quadro da primeira e da segunda.
+## `medir_primeiro_uso.py` põe isto como autoload numa cópia exportada; no jogo publicado não existe.
+## As listas saem dos dados: inimigo, habilidade, encaixe ou lugar novo entra sozinho.
+
+const JS_ZERAR := "window.__zerar && window.__zerar()"
+const JS_LER := "JSON.stringify(window.__ler ? window.__ler() : {})"
+
+var _jogo: Node
+var _p: Jornada
+var _f: Frade
+var _na_web := OS.has_feature("web")
+var _antes := 0
+var _pior := 0.0
+var _quadros := 0
+var _por_quadro := Callable()
+var _quem: Campones
+var _so := ""
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--so="):
+			_so = a.trim_prefix("--so=")
+	seed(7)
+	_rodar()
+
+
+func _process(_delta: float) -> void:
+	var agora := Time.get_ticks_usec()
+	if _antes > 0:
+		_pior = maxf(_pior, (agora - _antes) / 1000.0)
+		_quadros += 1
+	_antes = agora
+	if _por_quadro.is_valid():
+		_por_quadro.call()
+
+
+func _rodar() -> void:
+	while _botao("Começar") == null:
+		await get_tree().process_frame
+	_jogo = get_tree().current_scene
+	for i in 8:  # pronto é quando já se desenha no ritmo, não quando o botão existe
+		await get_tree().process_frame
+	print("ABRIU %d" % Time.get_ticks_msec())
+	await _esperar(1.5)
+	_escolher("Começar")
+	_p = _jogo.get("partida")
+	_f = _p.frade
+	if _so == "jogando":
+		await _jogando()
+		print("FIM")
+		return
+	_f.protegido = true
+	_p._primeiro.dormir_de_novo()
+	_p._primeiro = null
+	_p.encontros.clear()
+	_p.comecou = true
+	await _esperar(2.5)
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _cidades, _paisagens, _avisos, _sons]:
+		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
+			await parte.call()
+	print("FIM")
+	Som.calar()
+	if not _na_web:
+		get_tree().quit()
+
+
+# --- o que se faz ---
+
+## Uma partida de verdade, do começo, com o piloto dos testes: nada montado à mão.
+func _jogando() -> void:
+	var piloto: Node = (load("res://testes/piloto_mundo.gd") as GDScript).new()
+	add_child(piloto)
+	piloto.call("preparar", _p, "misturar", 7)
+	(_jogo.get("controle") as Node).process_mode = Node.PROCESS_MODE_DISABLED  # senão o direcional parado manda ficar
+	for i in 60:
+		await _passo("Jogando: trecho %d" % (i + 1), 1, func() -> void: pass, 3.0)
+		print("GRUPO trecho %d: %.0f s, %d quedas, %d lacaios, %s" % [i + 1, _p.tempo, _p.quedas, _p.lacaios.size(), _jogo.call("onde_estou")])
+	piloto.queue_free()
+
+
+func _golpe_no_ar() -> void:
+	await _duas("Venâncio: golpe no ar", func() -> void: _f.pedir("atacar"), 1.0)
+
+
+func _vila() -> void:
+	for tipo: String in Dados.tabela("rpg")["inimigos"]:
+		if tipo.begins_with("_"):
+			continue
+		var nome := tipo.capitalize()
+		for vez in [1, 2]:
+			await _passo("%s: aparece" % nome, vez, func() -> void: _quem = _por(tipo, 3.0), 0.5)
+			await _passo("%s: avista" % nome, vez, func() -> void:
+				Eventos.grupo_percebeu.emit("medida")
+				_quem.avisar(), 1.0)
+			_quem.lutar()
+			_quem.parado = true
+			if _quem.ficha.has("ordem"):
+				await _passo("%s: dá ordem" % nome, vez, func() -> void:
+					_quem.estado = Campones.Estado.ORDENA
+					_quem.agir("alert")
+					Eventos.ordem_anunciada.emit(_quem, 8.0, 1.0), 1.0)
+			if _quem.ficha.has("chamar_pelo_nome"):
+				await _passo("%s: chama pelo nome" % nome, vez, func() -> void:
+					_quem.estado = Campones.Estado.NOMEIA
+					_quem.agir("alert")
+					Eventos.nome_anunciado.emit(_quem, 7.0, 1.0)
+					Eventos.nome_soltou.emit(_f.position), 1.0)
+			await _passo("%s: golpeia" % nome, vez, func() -> void: _quem._golpear(_f), 1.4)
+			await _passo("%s: apanha" % nome, vez, func() -> void: _quem.apanhar(1, _f), 0.6)
+			await _passo("%s: cai" % nome, vez, func() -> void: _quem.apanhar(99999, _f), 1.6)
+			await _limpar()
+
+
+## Um grupo inteiro de uma vez, como o jogo faz: entra em cena, percebe e luta.
+func _grupo() -> void:
+	for vez in [1, 2, 3]:
+		var b := Bando.novo(_p, "medida", Vector2(_f.position.x, _f.position.z + 5.0), 0)
+		var tipos: Array[String] = ["cepo", "restolha", "ajudante", "vizinha", "ajudante", "vizinha"]
+		for i in tipos.size():
+			b.por(tipos[i], Vector2(_f.position.x + i - 2.5, _f.position.z + 5.0))
+		await _passo("Grupo de 6: entra em cena", vez, func() -> void:
+			var t := Time.get_ticks_usec()
+			b.montar()
+			print("GRUPO montado em %.1f ms" % ((Time.get_ticks_usec() - t) / 1000.0)), 0.8)
+		await _passo("Grupo de 6: avista", vez, func() -> void: b.perceber(), 1.5)
+		b.dormir_de_novo()
+		await _esperar(0.5)
+
+
+func _venancio() -> void:
+	for vez in [1, 2]:
+		_quem = _por("vizinha", 1.2)
+		await _passo("Venâncio: golpe acerta", vez, func() -> void: _f.pedir("atacar"), 1.0)
+		_f.protegido = false
+		await _passo("Venâncio: é ferido", vez, func() -> void: _f.apanhar(5, _quem), 0.8)
+		_f.vida = 20
+		_f._imune = 0.0
+		_f._imune_tropeco = 0.0
+		await _passo("Venâncio: tropeça", vez, func() -> void: _f.apanhar(19, _quem), 0.8)
+		_f.protegido = true
+		_quem.apanhar(99999, _f)
+		await _ate(func() -> bool: return not _p.corpos.is_empty())
+		_f.vida = 60
+		await _esperar(0.5)
+		await _passo("Venâncio: ergue", vez, func() -> void: _f.pedir("erguer"), 2.6)
+		_por("vizinha", 1.2).apanhar(99999, _f)
+		await _ate(func() -> bool: return _p.corpos.any(func(c: Corpo) -> bool: return c.usavel()))
+		_f.vida = 60
+		await _esperar(0.3)
+		await _passo("Venâncio: colhe", vez, func() -> void: _f.pedir("colher"), 1.8)
+		await _limpar()
+
+
+func _exercito() -> void:
+	await _duas("Lacaio sai do marco", func() -> void: _p.nascer_do_marco(_f.position + Vector3(1, 0, 1)), 1.8)
+	await _duas("Lacaio de elite", func() -> void: _p.nascer_do_marco(_f.position + Vector3(-1, 0, 1), true), 1.8)
+	await _duas("Sobe de nível", func() -> void: _jogo.call("dar_niveis", 2), 1.2)
+	_jogo.call("dar_niveis", 2)
+	for h: String in Dados.tabela("rpg")["habilidades"]:
+		if h.begins_with("_") or not _f.habilidades.has(h):
+			continue
+		for vez in [1, 2]:
+			while _p.contas() < 3:
+				_p.nascer_do_marco(_f.position + Vector3(1.2, 0, _p.contas() - 1.0))
+			for i in 3:
+				var c := _por("ajudante", 2.4)
+				c.position.x += i - 1.0
+				if h == "cortejo":
+					c.apanhar(99999, _f)
+			_f.vida = _f.vida_maxima
+			await _ate(func() -> bool: return _p.lacaios.all(func(l: Lacaio) -> bool: return l.pronto))
+			await _esperar(1.2)
+			_f.recargas.clear()
+			await _passo("Habilidade: %s" % h, vez, func() -> void: _f.pedir(h), 2.2)
+			await _limpar()
+	await _duas("Lacaio cai", func() -> void: _p.lacaios[0].morrer(), 1.6)
+
+
+func _pecas() -> void:
+	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+		await _duas("Peça no chão: %s" % r, func() -> void: _p.despojos.largar(Itens.sortear(_p.sorte, 1, r), _f.position + Vector3(2, 0, -2)), 0.5)
+	for e: String in Dados.ficha(_f.ator.slug)["kits"]:
+		for n: String in Dados.ficha(_f.ator.slug)["kits"][e]:
+			if n == "0":
+				continue
+			for vez in [1, 2]:
+				await _passo("Veste %s %s" % [e, n], vez, func() -> void:
+					_p.heroi.equipado[e] = {"encaixe": e, "nivel": int(n), "raridade": "simples", "extras": {}}
+					_p.heroi.mudou.emit(), 0.4)
+				_p.heroi.equipado.erase(e)
+				_p.heroi.mudou.emit()
+				await _esperar(0.3)
+
+
+func _telas() -> void:
+	for qual: String in ["bolsa", "mapa", "pausar"]:
+		for vez in [1, 2]:
+			if qual == "bolsa":
+				_jogo.call("dar_peca", "peito", 2, "lavrado")
+			await _passo("Abre %s" % qual, vez, func() -> void: _jogo.call("_escolher", qual), 0.7)
+			match qual:
+				"bolsa":
+					_jogo.call("_fechar_ficha")
+				"mapa":
+					_jogo.call("_fechar_mapa")
+				_:
+					_jogo.call("_comecar")
+			await _esperar(0.4)
+
+
+func _cidades() -> void:
+	var vez := 0
+	for l in _p.regiao.lugares:
+		vez += 1
+		var c: Conquista = _p.conquistas[l.id]
+		_jogo.call("ir_para_quarteirao", l.id, 0)
+		_f.protegido = true
+		await _esperar(1.5)
+		for t in l.tranqueiras.slice(0, 1):
+			_jogo.call("por_em", t["c"].x + 2.0, -t["c"].y)
+			await _esperar(1.0)
+			await _passo("Cidade: tranqueira ferida", vez, func() -> void: c.ferir_tranqueira(t["id"], 1), 0.6)
+			await _passo("Cidade: tranqueira abre", vez, func() -> void: c.ferir_tranqueira(t["id"], 99999), 1.6)
+		_jogo.call("ir_para_quarteirao", l.id, 0)
+		await _esperar(0.6)
+		await _passo("Cidade: sino de rebate", vez, func() -> void: Eventos.sino_tocou.emit(_f.position), 0.8)
+		await _passo("Cidade: quarteirão cai", vez, func() -> void: _jogo.call("vencer_quarteiroes", l.id), 2.5)
+		_jogo.call("ir_para_lugar", l.id)
+		await _esperar(0.6)
+		c.chefes.dormir_de_novo()
+		await _passo("Cidade: chefe em cena", vez, func() -> void: c.chefes.montar(), 0.6)
+		await _passo("Cidade: chefe avista", vez, func() -> void: c.chefes.perceber(), 1.0)
+		await _passo("Cidade: chefe cai", vez, func() -> void: _jogo.call("vencer_chefe", l.id), 1.0)
+		_p.sem_luta = 99.0
+		while _p.lacaios.size() < 3:
+			_p.nascer_do_marco(_f.position + Vector3(1.0, 0, _p.lacaios.size() - 1.0))
+		await _esperar(2.0)
+		await _passo("Cidade: dobre", vez, func() -> void: c.comecar_dobre(), 2.0)
+		await _passo("Cidade: tomada", vez, func() -> void: c.dobre = 1.0, 2.0)
+		await _ate(func() -> bool: return _jogo.call("estado") == "escolha", 6.0)
+		await _passo("Cidade: escolha do destino", vez, func() -> void: _jogo.call("_escolheu_cartao", 0), 0.7)
+		if _jogo.call("estado") == "escolha":
+			_jogo.call("_escolheu_cartao", 0)
+		await _esperar(1.0)
+		if _jogo.call("estado") != "jogando":
+			_jogo.call("_comecar")
+
+
+func _paisagens() -> void:
+	var vistas := {}
+	for l: Dictionary in _p.regiao.locais.lista:
+		var b: String = _p.regiao.paisagem_em(l["c"])
+		if not vistas.has(b):
+			vistas[b] = l
+	for b: String in vistas:
+		var onde: Vector2 = vistas[b]["c"]
+		await _duas("Paisagem: %s" % b, func() -> void: _jogo.call("por_em", onde.x, -onde.y), 1.0, func() -> void: _jogo.call("por_em", _p.regiao.inicio.x, -_p.regiao.inicio.y))
+
+
+func _avisos() -> void:
+	var textos: Array[String] = []
+	for k: String in Conselhos.TEXTOS:
+		textos.append_array(Conselhos.TEXTOS[k])
+	for vez in [1, 2]:
+		var fila := textos.duplicate()
+		await _passo("Avisos e nomes na tela", vez, func() -> void: _por_quadro = func() -> void:
+			if not fila.is_empty():
+				var t: String = fila.pop_front()
+				Eventos.aviso.emit(t, 1.0)
+				(_jogo.get("hud") as Hud).anunciar(t), 3.0)
+
+
+func _sons() -> void:
+	var nomes: Array[String] = []
+	for a in ResourceLoader.list_directory("res://sons"):
+		nomes.append(a.get_basename())
+	for vez in [1, 2]:
+		var fila := nomes.duplicate()
+		await _passo("Sons, um por quadro", vez, func() -> void: _por_quadro = func() -> void:
+			if not fila.is_empty():
+				Som.tocar(fila.pop_front(), -20.0), 2.5)
+
+
+# --- medir ---
+
+func _duas(nome: String, faz: Callable, por := 1.0, volta := Callable()) -> void:
+	for vez in [1, 2]:
+		await _passo(nome, vez, faz, por)
+		if volta.is_valid():
+			volta.call()
+		await _esperar(0.6)
+
+
+func _passo(nome: String, vez: int, faz: Callable, por: float) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	if _na_web:
+		JavaScriptBridge.eval(JS_ZERAR)
+	_pior = 0.0
+	_quadros = 0
+	_antes = Time.get_ticks_usec()
+	faz.call()
+	await _esperar(por)
+	_por_quadro = Callable()
+	var m := {"o_que": nome, "vez": vez, "pior_ms": snappedf(_pior, 0.1), "quadros": _quadros}
+	if _na_web:
+		m["js"] = JSON.parse_string(str(JavaScriptBridge.eval(JS_LER)))
+	print("MEDIDA %s" % JSON.stringify(m))
+
+
+func _esperar(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _ate(condicao: Callable, limite := 8.0) -> void:
+	while not condicao.call() and limite > 0.0:
+		limite -= get_process_delta_time()
+		await get_tree().process_frame
+
+
+func _por(tipo: String, longe: float) -> Campones:
+	var c := Campones.novo(_p, tipo, _f.position + Vector3(0.0, 0, longe))
+	_p.receber_campones(c)
+	c.olhar_para(_f.position)
+	c.parado = true
+	return c
+
+
+func _limpar() -> void:
+	for c in _p.camponeses.duplicate():
+		_p.camponeses.erase(c)
+		c.queue_free()
+	for c in _p.corpos.duplicate():
+		c.afundar(0.05)
+	_f.recargas.clear()
+	_f.vida = _f.vida_maxima
+	await _esperar(0.4)
+
+
+func _botao(texto: String) -> Button:
+	if get_tree().current_scene == null:
+		return null
+	for b: Button in get_tree().current_scene.find_children("*", "Button", true, false):
+		if b.text == texto and b.is_visible_in_tree():
+			return b
+	return null
+
+
+func _escolher(texto: String) -> void:
+	_jogo.call("_escolher", texto)

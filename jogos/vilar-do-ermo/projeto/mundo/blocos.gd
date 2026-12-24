@@ -220,6 +220,24 @@ func _pendurar(pai: Node3D, malha: Mesh, tinta: String, sombra: bool) -> void:
 	pai.add_child(m)
 
 
+## Os materiais do mundo, e um retalho de cada para a tela de carregamento.
+func tintas() -> Array:
+	return _tinta.keys()
+
+
+func amostra(tinta: String, onde: Vector3) -> Node3D:
+	var m := PedreiroMundo.Massa.new()
+	for v: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+		m.pontos.append(onde + Vector3(v.x, 0.5, v.y))
+		m.normais.append(Vector3.UP)
+		m.cores.append(Color.WHITE)
+		m.uv.append(v)
+		m.uv2.append(Vector2.ZERO)
+	var no := Node3D.new()
+	_pendurar(no, m.malha(), tinta, tinta == "casario")
+	return no
+
+
 # --- rio ---
 
 func _agua(x: float) -> ArrayMesh:

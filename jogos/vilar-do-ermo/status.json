@@ -13,9 +13,9 @@
       "fim": "2026-12-24T02:51:42+00:00"
     },
     "programador": {
-      "inicio": "2026-12-24T01:49:38+00:00",
+      "inicio": "2026-12-24T04:02:10+00:00",
       "estado": "em_andamento",
-      "nota": "Tirar os engasgos da primeira vez"
+      "nota": "Construindo as defesas das cidades"
     },
     "combate": {
       "inicio": "2026-12-23T22:05:36+00:00",
@@ -30,5 +30,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T02:51:42+00:00"
+  "atualizado": "2026-12-24T04:02:10+00:00"
 }

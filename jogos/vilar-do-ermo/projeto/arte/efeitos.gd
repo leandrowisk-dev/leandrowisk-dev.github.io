@@ -21,6 +21,7 @@ var _avisos: Array[AvisoNoChao] = []
 var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
+var _tweens: Array[Tween] = []
 
 
 func _ready() -> void:
@@ -76,6 +77,42 @@ func _ready() -> void:
 	Eventos.calor_colhido.connect(_calor)
 
 
+## Mostra de uma vez tudo o que este arquivo sabe desenhar, em volta de `quem` (tela de carregamento).
+## Efeito novo entra aqui, pela mesma função que o jogo usa.
+func ensaiar(quem: Campones) -> void:
+	var onde := quem.position
+	for nome: String in _nuvens:
+		for i in (_nuvens[nome] as Array).size():
+			_soltar(nome, onde + Vector3(0, 0.6, 0))
+	for a in _avisos:
+		a.anunciar(quem, 1.4, 0.6, 1.0)
+	for g in _gritos.size():
+		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
+	_abrir_onda(onde, 1.5, 1.0)
+	_mostrar_ordem(onde, 1.5, 1.0)
+	mostrar_praca(onde, 1.5)
+	_voar_calor(onde, 1)
+	quem.ator.malhas[0].material_overlay = _clarao
+
+
+## Fim do ensaio: nada em cena e nada pela metade.
+func descansar() -> void:
+	for t in _tweens:
+		t.kill()
+	_tweens.clear()
+	for no: Node3D in get_children():
+		no.hide()
+		if no.has_meta("passageiro"):
+			no.queue_free()
+
+
+func _novo_tween() -> Tween:
+	_tweens = _tweens.filter(func(q: Tween) -> bool: return q.is_valid())
+	var t := create_tween()
+	_tweens.append(t)
+	return t
+
+
 func vestir_quem_chega(no: Node) -> void:
 	if no is Lutador:
 		SombraSimples.vestir.call_deferred(no)
@@ -97,11 +134,16 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
 	if ferido.ator.malhas.size() == 1:
-		var malha := ferido.ator.malhas[0]
-		malha.material_overlay = _clarao
-		get_tree().create_timer(0.09).timeout.connect(func() -> void:
-			if is_instance_valid(malha):
-				malha.material_overlay = null)
+		_clarear(ferido)
+
+
+func _clarear(ferido: Lutador) -> void:
+	var malha := ferido.ator.malhas[0]
+	malha.material_overlay = _clarao
+	var quem: WeakRef = weakref(malha)  # pode sair de cena antes: a função não segura quem já foi solto
+	get_tree().create_timer(0.09).timeout.connect(func() -> void:
+		if quem.get_ref():
+			(quem.get_ref() as MeshInstance3D).material_overlay = null)
 
 
 func _calor(de: Vector3, _quanto: int) -> void:
@@ -123,10 +165,11 @@ func _voar_calor(de: Vector3, quantas: int) -> void:
 		bola.scale = Vector3.ONE * 0.34
 		bola.position = de  # senão aparece um quadro na origem do mundo
 		bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bola.set_meta("passageiro", true)
 		add_child(bola)
 		var a := de + Vector3(0, 0.35, 0)
 		var meio := a.lerp(frade.global_position, 0.4) + Vector3(randf_range(-0.7, 0.7), 1.5 + 0.3 * i, randf_range(-0.7, 0.7))
-		var t := create_tween()
+		var t := _novo_tween()
 		t.tween_method(func(f: float) -> void:
 			var fim := frade.global_position + Vector3(0, 1.1, 0) if is_instance_valid(frade) else a
 			bola.position = a.lerp(meio, f).lerp(meio.lerp(fim, f), f)
@@ -188,12 +231,14 @@ func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: i
 	_gritos.append(g)
 	g.show()
 	var m := g.material_override as StandardMaterial3D
-	var t := create_tween()
+	var ref: WeakRef = weakref(quem)  # quem grita pode sair de cena no meio
+	var t := _novo_tween()
 	t.tween_method(func(f: float) -> void:
-		var vale: bool = is_instance_valid(quem) and (quem as Campones).estado == enquanto
+		var dono: Campones = ref.get_ref()
+		var vale := dono != null and dono.estado == enquanto
 		g.visible = vale
 		if vale:
-			g.position = quem.global_position + Vector3(0, 0.06, 0)
+			g.position = dono.global_position + Vector3(0, 0.06, 0)
 			g.scale = Vector3.ONE * lerpf(0.3, raio, f)
 			m.albedo_color = Color(cor, 0.5 + 0.4 * f), 0.0, 1.0, segundos)
 	t.tween_callback(g.hide)
@@ -204,7 +249,7 @@ func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 	_alvo_da_ordem.position = Vector3(onde.x, 0.07, onde.z)
 	_alvo_da_ordem.visible = true
 	var m := _alvo_da_ordem.material_override as StandardMaterial3D
-	var t := create_tween()
+	var t := _novo_tween()
 	t.tween_method(func(f: float) -> void:
 		_alvo_da_ordem.scale = Vector3.ONE * lerpf(raio * 1.5, raio * 0.7, f)
 		m.albedo_color = Color(0.35, 0.68, 1.0, lerpf(0.2, 0.9, f)), 0.0, 1.0, 0.25)
@@ -219,7 +264,7 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float) -> void:
 	_onda.position = Vector3(onde.x, 0.06, onde.z)
 	_onda.visible = true
 	var m := _onda.material_override as StandardMaterial3D
-	var t := create_tween()
+	var t := _novo_tween()
 	_tween_onda = t
 	t.tween_method(func(f: float) -> void:
 		_onda.scale = Vector3(1, 1, 1) * lerpf(0.4, raio, f)

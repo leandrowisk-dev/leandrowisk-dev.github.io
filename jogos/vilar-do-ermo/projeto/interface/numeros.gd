@@ -32,6 +32,17 @@ func _ready() -> void:
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _soltos.clear())
 
 
+## Todos os algarismos de uma vez, para a folha de letras já nascer pronta.
+func ensaiar() -> void:
+	_por(Vector3.ZERO, 1234567890, Color.WHITE, 25, null, "+-")
+	queue_redraw()
+
+
+func descansar() -> void:
+	_soltos.clear()
+	queue_redraw()
+
+
 func _golpe(quem: Node3D, alvo: Node3D, dano: int) -> void:
 	var onde := alvo.global_position + Vector3(0, 1.75, 0)
 	if alvo is Frade:

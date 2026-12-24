@@ -38,10 +38,7 @@ func largar(item: Dictionary, onde: Vector3) -> void:
 	if no_chao.size() >= int(_r["no_chao_maximo"]):
 		_tirar(_o_menos_querido())
 	var lado := Vector3(0.9, 0, 0).rotated(Vector3.UP, luta.sorte.randf_range(0, TAU))
-	var no := MeshInstance3D.new()
-	no.mesh = _forma()
-	no.material_override = _tinta(item["raridade"])
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var no := desenhar(item["raridade"])
 	no.position = luta.terreno.limitar(onde, onde + lado, 0.4) + Vector3(0, 0.45, 0)
 	add_child(no)
 	no_chao.append({"item": item, "onde": Vector3(no.position.x, 0, no.position.z), "resta": float(_r["no_chao_dura_s"]), "no": no})
@@ -130,6 +127,14 @@ func premiar_local(local: Dictionary) -> String:
 
 
 # --- desenho ---
+
+func desenhar(raridade: String) -> MeshInstance3D:
+	var no := MeshInstance3D.new()
+	no.mesh = _forma()
+	no.material_override = _tinta(raridade)
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return no
+
 
 func _forma() -> Mesh:
 	if _malha == null:

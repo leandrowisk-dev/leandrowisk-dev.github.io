@@ -1,0 +1,10 @@
+[
+  {"t": 0.3, "carregando": true, "conferir": "estado", "igual": "aquecendo"},
+  {"t": 0.35, "foto": "1-carregando"},
+  {"quando": "estado", "igual": "abertura", "ate": 40},
+  {"espera": 0.4, "foto": "2-abertura"},
+  {"espera": 0.2, "tocar": "Começar"},
+  {"espera": 0.5, "conferir": "estado", "igual": "jogando"},
+  {"espera": 0.1, "foto": "3-jogo"},
+  {"espera": 0.1, "fim": true}
+]

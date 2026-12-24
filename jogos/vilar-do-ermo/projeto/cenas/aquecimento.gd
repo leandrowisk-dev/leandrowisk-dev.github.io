@@ -1,0 +1,290 @@
+class_name Aquecimento
+extends CanvasLayer
+## Tela de carregamento: usa uma vez, por baixo de um pano, tudo o que o jogo ainda vai mostrar ou tocar.
+##
+## Por que desenhar: na web o sombreador só é montado quando o material é desenhado pela primeira vez, e isso
+## segura o quadro de 50 ms a mais de 1 s. Aqui cada material é desenhado de verdade, na câmera e na luz do jogo.
+## A lista sai dos dados (`lista()`): inimigo, peça, raridade ou som novo entra sozinho. Efeito novo entra em
+## `Efeitos.ensaiar()`; se alguém esquecer, `sem_aquecer()` acusa nos roteiros do robô.
+
+signal acabou
+
+## Quanto trabalho junta num quadro só, em microssegundos.
+const FATIA_US := 12000
+## O relógio quase para no ensaio: um quadro demorado não pode apagar o efeito antes de ele ser desenhado.
+const DEVAGAR := 0.01
+const COM_SOMBRA := " com sombra"
+
+## Sem esperar os quadros (robô e testes de regra: lá não se desenha enquanto carrega).
+static var depressa := false
+
+var partida: Jornada
+var efeitos: Efeitos
+var hud: Hud
+var mapa: Mapa
+## O que já foi desenhado: {assinatura: material}. Guardar o material é o que segura o sombreador montado.
+var vistos: Dictionary = {}
+## Nomes dos passos feitos.
+var feitos: Array[String] = []
+var _palco: Palco
+var _barra := ColorRect.new()
+var _trilho := ColorRect.new()
+var _fundo := ColorRect.new()
+
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_fundo.color = Color(0.07, 0.08, 0.12)  # a mesma cor da página que baixa o jogo
+	_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_fundo)
+	var titulo := Estilo.rotulo("Vilar do Ermo", 58)
+	var texto := Estilo.rotulo("Acordando os mortos…", 28, Estilo.TEXTO_FRACO)
+	for par: Array in [[titulo, -120.0], [texto, 40.0]]:
+		var l: Label = par[0]
+		_fundo.add_child(l)
+		l.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+		l.anchor_top = 0.5
+		l.anchor_bottom = 0.5
+		l.offset_top = par[1]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_trilho.color = Estilo.FUNDO_CLARO
+	_barra.color = Estilo.VERDE
+	_fundo.add_child(_trilho)
+	_trilho.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_trilho.offset_left = -180.0
+	_trilho.offset_right = 180.0
+	_trilho.offset_top = -10.0
+	_trilho.offset_bottom = 0.0
+	_trilho.add_child(_barra)
+	_barra.size = Vector2(0, 10)
+
+
+## Tudo o que tem de passar por aqui: [{nome, faz, quadros}]. `quadros` = quantos o passo quer só para ele; 0 = divide um com os vizinhos.
+func lista() -> Array[Dictionary]:
+	var l: Array[Dictionary] = []
+	for som in Som.nomes():
+		l.append({"nome": "som:" + som, "faz": Som.aquecer.bind(som), "quadros": 0})
+	for tinta: String in partida.blocos.tintas():
+		l.append({"nome": "mundo:" + tinta, "faz": func() -> void: _palco.add_child(partida.blocos.amostra(tinta, _lugar(0, 1))), "quadros": 0})
+	l.append({"nome": "mundo:tranqueira", "faz": _tranqueira, "quadros": 0})
+	for tipo in inimigos():
+		l.append({"nome": "inimigo:" + tipo, "faz": _inimigo.bind(tipo), "quadros": 0})
+	for elite: bool in [false, true]:
+		l.append({"nome": "lacaio:" + ("elite" if elite else "comum"), "faz": _lacaio.bind(elite), "quadros": 0})
+	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+		l.append({"nome": "raridade:" + r, "faz": func() -> void: _palco.add_child(_no_lugar(partida.despojos.desenhar(r), 1, 0)), "quadros": 0})
+	for k in kits():
+		l.append({"nome": "peca:%s:%d" % k, "faz": _peca.bind(k[0], k[1]), "quadros": 0})
+	l.append({"nome": "seta", "faz": func() -> void: _palco.add_child(_no_lugar(SetaDoCaminho.new(), 0, 1)), "quadros": 0})
+	l.append({"nome": "efeitos", "faz": _efeitos, "quadros": 4})
+	for tela: String in hud.telas():
+		l.append({"nome": "tela:" + tela, "faz": hud.ensaiar.bind(tela), "quadros": 1})
+	l.append({"nome": "tela:mapa", "faz": func() -> void: mapa.abrir(partida.frade.position, Vector3.FORWARD, ""), "quadros": 1})
+	return l
+
+
+static func inimigos() -> Array[String]:
+	var saida: Array[String] = []
+	for tabela: String in ["regras", "rpg"]:
+		for tipo: String in Dados.tabela(tabela)["inimigos"]:
+			if not tipo.begins_with("_") and tipo not in saida:
+				saida.append(tipo)
+	return saida
+
+
+## [encaixe, nível] de toda peça que tem modelo.
+static func kits() -> Array[Array]:
+	var saida: Array[Array] = []
+	var todos: Dictionary = Dados.ficha(Dados.tabela("regras")["venancio"]["slug"])["kits"]
+	for encaixe: String in todos:
+		for n: String in todos[encaixe]:
+			saida.append([encaixe, int(n)])
+	return saida
+
+
+func rodar() -> void:
+	var comeco := Time.get_ticks_msec()
+	_avisar_pagina(true)
+	var todos := lista()
+	var modo := efeitos.process_mode
+	efeitos.process_mode = Node.PROCESS_MODE_ALWAYS
+	_montar_palco()
+	var desde := Time.get_ticks_usec()
+	for i in todos.size():
+		var passo := todos[i]
+		if passo["quadros"] > 0 and Engine.time_scale != DEVAGAR:
+			Engine.time_scale = DEVAGAR
+			if not depressa:
+				await get_tree().process_frame  # o relógio novo só vale no quadro seguinte
+		(passo["faz"] as Callable).call()
+		feitos.append(passo["nome"])
+		_barra.size.x = _trilho.size.x * (i + 1) / todos.size()
+		var quadros: int = passo["quadros"]
+		if quadros == 0 and i < todos.size() - 1 and Time.get_ticks_usec() - desde < FATIA_US:
+			continue  # ainda cabe mais coisa neste quadro
+		if not depressa:
+			for q in maxi(quadros, 1):
+				await get_tree().process_frame
+		# só depois da espera: o que sumiu antes de ser desenhado não conta
+		_anotar(_palco)
+		_anotar(efeitos)
+		_limpar()
+		desde = Time.get_ticks_usec()
+	Engine.time_scale = 1.0
+	_anotar(partida)
+	efeitos.process_mode = modo
+	_palco.queue_free()
+	_palco = null
+	mapa.hide()
+	if not depressa:
+		await get_tree().process_frame
+		print("AQUECEU %d coisas em %d ms" % [todos.size(), Time.get_ticks_msec() - comeco])
+	hide()
+	_avisar_pagina(false)
+	acabou.emit()
+
+
+## Marca na página, para quem confere a exportação saber quando já dá para jogar (estudio-jogos/web/conferir.js).
+func _avisar_pagina(carregando: bool) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("document.body.dataset.carregando = '1'" if carregando else "delete document.body.dataset.carregando")
+
+
+# --- o ensaio ---
+
+## Um palco à parte, parado: gente de ensaio não entra na partida nem gasta o sorteio dela.
+func _montar_palco() -> void:
+	_palco = Palco.new()
+	_palco.name = "Ensaio"
+	_palco.process_mode = Node.PROCESS_MODE_DISABLED
+	get_parent().add_child(_palco)
+
+
+func _limpar() -> void:
+	efeitos.descansar()
+	hud.descansar()
+	mapa.hide()
+	for no in _palco.get_children():
+		_palco.remove_child(no)
+		no.queue_free()
+
+
+## Perto do Venâncio, dentro do quadro.
+func _lugar(x: float, z: float) -> Vector3:
+	return partida.frade.position + Vector3(x, 0, z)
+
+
+func _no_lugar(no: Node3D, x: float, z: float) -> Node3D:
+	no.position = _lugar(x, z) + Vector3(0, 0.4, 0)
+	no.ready.connect(no.show)
+	return no
+
+
+func _inimigo(tipo: String) -> void:
+	var c := Campones.novo(_palco, tipo, _lugar(1.0, 1.0))
+	_palco.add_child(c)
+	SombraSimples.vestir(c)
+	var corpo := Corpo.de(c, tipo, 0)
+	corpo.elite = c.de_elite()
+	_palco.add_child(corpo)
+
+
+func _lacaio(elite: bool) -> void:
+	var l := Lacaio.novo(_palco, _lugar(-1.0, 1.0), elite)
+	_palco.add_child(l)
+	SombraSimples.vestir(l)
+	l.ator.levantar()  # senão ficaria debaixo da terra
+
+
+func _peca(encaixe: String, nivel: int) -> void:
+	var a := Ator.new()
+	a.position = _lugar(1.0, 0.0)
+	_palco.add_child(a)
+	a.vestir_so(partida.frade.ator.slug, encaixe, nivel)
+
+
+func _tranqueira() -> void:
+	var t := Tranqueira.new()
+	t.position = _lugar(0.0, 1.5)
+	_palco.add_child(t)
+	t.remove_from_group("tranqueiras")
+
+
+func _efeitos() -> void:
+	var c := Campones.novo(_palco, inimigos()[0], _lugar(1.0, 1.0))
+	_palco.add_child(c)
+	SombraSimples.vestir(c)
+	efeitos.ensaiar(c)
+
+
+# --- conferir ---
+
+## Guarda o material de tudo o que está à mostra debaixo de `raiz`.
+func _anotar(raiz: Node) -> void:
+	for par: Array in _a_mostra(raiz):
+		vistos[par[0]] = par[1]
+		vistos[(par[0] as String).replace(COM_SOMBRA, "")] = par[1]  # quem faz sombra também foi desenhado sem ela
+
+
+## O que está à mostra na partida sem ter passado pelo aquecimento. Vazio = nada vai travar por isso.
+func sem_aquecer() -> Array[String]:
+	var faltam: Array[String] = []
+	for raiz: Node in [partida, efeitos]:
+		for par: Array in _a_mostra(raiz):
+			if not vistos.has(par[0]) and par[0] not in faltam:
+				faltam.append(par[0])
+	for nome in Som.atrasados + Dados.atrasados:
+		faltam.append("lido no meio do jogo: " + nome)
+	return faltam
+
+
+static func _a_mostra(raiz: Node) -> Array[Array]:
+	var saida: Array[Array] = []
+	for no: GeometryInstance3D in raiz.find_children("*", "GeometryInstance3D", true, false):
+		if not no.is_visible_in_tree():
+			continue
+		for m: Material in materiais_de(no):
+			saida.append([assinatura(no, m), m])
+	return saida
+
+
+static func materiais_de(no: GeometryInstance3D) -> Array[Material]:
+	var saida: Array[Material] = []
+	var malha: Mesh = no.get("mesh")
+	if no.material_override:
+		saida.append(no.material_override)
+	elif malha:
+		for i in malha.get_surface_count():
+			saida.append((no as MeshInstance3D).get_active_material(i) if no is MeshInstance3D else malha.surface_get_material(i))
+	if no.material_overlay:
+		saida.append(no.material_overlay)
+	return saida
+
+
+static var _campos: PackedStringArray
+
+
+## O que decide qual sombreador a placa precisa montar: o tipo de nó e as opções do material, não as cores.
+static func assinatura(no: GeometryInstance3D, m: Material) -> String:
+	var tipo := no.get_class()
+	if no is MeshInstance3D and (no as MeshInstance3D).skin != null:
+		tipo += " com ossos"
+	if no.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		tipo += COM_SOMBRA
+	if m == null:
+		return tipo + ": sem material"
+	if m is ShaderMaterial:
+		return "%s: %s %d" % [tipo, (m as ShaderMaterial).shader.resource_path, (m as ShaderMaterial).shader.code.hash()]
+	if _campos.is_empty():
+		for p in StandardMaterial3D.new().get_property_list():
+			if p["usage"] & PROPERTY_USAGE_STORAGE and p["type"] in [TYPE_BOOL, TYPE_INT, TYPE_OBJECT] and p["name"] not in ["render_priority", "resource_local_to_scene", "script", "next_pass"]:
+				_campos.append(p["name"])
+	var opcoes := PackedStringArray()
+	for campo in _campos:
+		var v: Variant = m.get(campo)
+		if v is Object:
+			opcoes.append(campo)
+		elif v:
+			opcoes.append("%s=%d" % [campo, int(v)])
+	return "%s: %s" % [tipo, ", ".join(opcoes)]

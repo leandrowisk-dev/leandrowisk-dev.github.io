@@ -128,6 +128,55 @@ func anunciar(texto: String, cor := Estilo.TEXTO) -> void:
 	_anda = _aparecer(_anuncio, 1.9)
 
 
+## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
+func telas() -> Array[String]:
+	return ["letras", "ferida", "bolsa", "nivel", "premio", "destino", "pausa"]
+
+
+func ensaiar(tela: String) -> void:
+	match tela:
+		"letras":
+			jogando(true)
+			var letras := {}
+			for t: Array in Conselhos.TEXTOS.values():
+				for frase: String in t:
+					for i in frase.length():
+						letras[frase[i]] = true
+			for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
+				l.text = "".join(letras.keys()) + "0123456789"
+				l.modulate.a = 1.0
+			_uso.show()
+			_numeros.ensaiar()
+		"ferida":
+			_dor = 1.0
+		"bolsa":
+			ficha.abrir(heroi, "Bolsa")
+		"nivel":
+			ficha.abrir(heroi, "Nível")
+		"premio":
+			var peca := {"encaixe": "peito", "nivel": 1, "raridade": "simples", "extras": {}}
+			escolha.abrir_pecas("", [peca, peca, peca], heroi)
+		"destino":
+			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
+		"pausa":
+			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
+
+
+## Fim do ensaio de uma tela.
+func descansar() -> void:
+	jogando(false)
+	_dor = 0.0
+	_uso.hide()
+	for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
+		l.text = ""
+	for l: Label in [_anuncio, _conselho]:
+		l.modulate.a = 0.0
+	_numeros.descansar()
+	ficha.hide()
+	escolha.hide()
+	painel.fechar()
+
+
 func _aconselhar(texto: String, segundos: float) -> void:
 	_conselho.text = texto
 	if _anda_conselho:

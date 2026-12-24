@@ -23,6 +23,8 @@ const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await pg.goto(`http://127.0.0.1:${srv.address().port}/`);
     await pg.waitForFunction(() => document.body.dataset.pronto || /Não abriu/.test(document.getElementById('aviso').textContent), null, { timeout: 80000 });
     if (!(await pg.evaluate(() => document.body.dataset.pronto))) erros.push(await pg.textContent('#aviso'));
+    // jogo com tela de carregamento própria marca data-carregando na página: espera ela sair
+    await pg.waitForFunction(() => !document.body.dataset.carregando, null, { timeout: 60000 });
     await pg.waitForTimeout(3000);
     await pg.touchscreen.tap(150, 200);
     await pg.waitForTimeout(1500);

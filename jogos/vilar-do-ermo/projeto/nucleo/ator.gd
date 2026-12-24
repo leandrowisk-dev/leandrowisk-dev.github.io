@@ -163,6 +163,15 @@ func equipar(encaixe: String, nivel: int) -> void:
 	_pecas[encaixe] = malha
 
 
+## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
+func vestir_so(novo_slug: String, encaixe: String, nivel: int) -> void:
+	carregar(novo_slug)
+	for malha in malhas:
+		malha.hide()
+		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	equipar(encaixe, nivel)
+
+
 func _physics_process(delta: float) -> void:
 	if not ocupado() or tempo >= duracao:
 		return

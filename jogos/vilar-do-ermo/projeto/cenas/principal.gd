@@ -2,7 +2,7 @@ extends Node3D
 ## O jogo: junta a jornada, câmera, tela e som, e cuida de abrir, pausar, escolher, salvar e continuar.
 ## Métodos sem "_" podem ser chamados pelo robô de testes.
 
-enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA }
+enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO }
 
 const TITULO := "Vilar do Ermo"
 
@@ -15,7 +15,8 @@ var sons := SonsDoJogo.new()
 var seta := SetaDoMundo.new()
 var conselhos := Conselhos.new()
 var mapa: Mapa
-var fase := Fase.ABERTURA
+var aquecimento := Aquecimento.new()
+var fase := Fase.AQUECENDO
 var _salvo_ha := 0.0
 var _espera_escolha := 0.0
 var _lugar := ""
@@ -26,8 +27,7 @@ var _venceu := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for slug: String in Dados.tabela("elenco"):  # nada de travar no primeiro chamado
-		Dados.cena(Dados.ficha(slug)["cena"])
+	add_child(aquecimento)
 	for acao: Array in [["mapa", KEY_M], ["bolsa", KEY_I]]:
 		if not InputMap.has_action(acao[0]):
 			InputMap.add_action(acao[0])
@@ -50,7 +50,22 @@ func _ready() -> void:
 	var tinha := Guardar.existe()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
+	await _aquecer()
 	_abertura(not salvo.is_empty(), tinha and salvo.is_empty())
+
+
+## Tudo o que ainda vai aparecer passa uma vez por baixo do pano: nada trava na primeira vez, no meio da luta.
+func _aquecer() -> void:
+	get_tree().paused = true
+	hud.jogando(false)
+	aquecimento.partida = partida
+	aquecimento.efeitos = efeitos
+	aquecimento.hud = hud
+	aquecimento.mapa = mapa
+	if not Aquecimento.depressa:
+		await get_tree().process_frame  # o pano aparece antes do trabalho
+	await aquecimento.rodar()
+	Dados.aqueceu = true
 
 
 func _escutar() -> void:
@@ -263,7 +278,7 @@ func _vencer() -> void:
 # --- salvar ---
 
 func _guardar() -> void:
-	if fase == Fase.ABERTURA:
+	if fase in [Fase.ABERTURA, Fase.AQUECENDO]:
 		return
 	var d := partida.to_dict()
 	d["conselhos"] = conselhos.vistos.duplicate()
@@ -356,8 +371,7 @@ func _nome_de(id: String) -> String:
 func _notification(aviso: int) -> void:
 	# app fora da tela: salva e o jogo espera
 	if aviso in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
-		if fase != Fase.ABERTURA:
-			_guardar()
+		_guardar()
 		_pausar()
 
 
@@ -365,6 +379,11 @@ func _notification(aviso: int) -> void:
 
 func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
+
+
+## O que apareceu na tela ou foi lido do disco sem ter passado pela tela de carregamento.
+func sem_aquecer() -> Array[String]:
+	return aquecimento.sem_aquecer() if fase != Fase.AQUECENDO else ([] as Array[String])
 
 
 func calor() -> int:
