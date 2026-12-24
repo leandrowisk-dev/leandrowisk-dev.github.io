@@ -74,6 +74,7 @@ Dedos, da falange do meio para a ponta: na pega de -1,4 a 0,2 (a ponta do mínim
 - Quadro 20: a face da tampa olha para (0,42, -0,76, 0,50). Deitada de todo, o antebraço esquerdo passava à frente dela.
 
 ## Limites conhecidos
+- `acerto.py` (chamado no fim de `modelo.gerar`) fecha a boca: move 16 vértices na cheia e 8 na leve, no máximo 2,3 mm. UV, pesos e triângulos não mudam. As fotos (`preview`, `vistas`, `materiais.png`) são de antes.
 - Em T-pose a mão esquerda está aberta e a ponta dos dedos atravessa a tampa: a pose de descanso não se vê no jogo.
 - Cabeça a 40°: o alto da queda gira com a cabeça e, de um lado, a beira do véu entra no ombro. Vire menos a cabeça ou abra o `sec_veu`.
 - De cima, por dentro da gola, do lado esquerdo, vê-se uma nesga do verso do pano: some com material de duas faces.

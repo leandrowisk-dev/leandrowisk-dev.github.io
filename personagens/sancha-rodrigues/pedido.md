@@ -20,3 +20,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Roteiro separado do grupo.
 - 2026-12-23 — Designer entregou; Diretor aprovou.
 - 2026-12-23 — Props entregou arco, flecha, aljava e pena; Diretor aprovou.
+- 2026-12-24 — Modelador entregou; Diretor aprovou corpo e roupa.
