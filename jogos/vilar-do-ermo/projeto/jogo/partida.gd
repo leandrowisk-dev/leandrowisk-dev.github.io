@@ -5,7 +5,6 @@ extends Luta
 
 var bairro_id := "ponte"
 var bairro: Dictionary = {}
-var kit := 0
 var tempo := 0.0
 var grupos: Array[Grupo] = []
 var _venancio: Frade
@@ -14,12 +13,11 @@ var _tocou := false
 var _cortejo := false
 
 
-## `com`: kit, semente, vazia (sem grupos, para testes de regra).
+## `com`: semente, contas, vazia (sem grupos, para testes de regra).
 static func nova(com: Dictionary = {}) -> Partida:
 	var p := Partida.new()
 	p.name = "Partida"
 	p.bairro = p.regras["bairros"][p.bairro_id]
-	p.kit = int(com.get("kit", 0))
 	p.contas_maximas = int(com.get("contas", p.bairro["contas"]))
 	p.sorte.seed = int(com.get("semente", 0)) if com.has("semente") else randi()
 	p.terreno = Terreno.new(p.bairro)
@@ -31,10 +29,9 @@ static func nova(com: Dictionary = {}) -> Partida:
 
 func _ready() -> void:
 	var inicio: Dictionary = bairro["inicio"]
-	_venancio = Frade.novo(self, Terreno.ponto(float(inicio["x"]), float(inicio["avanco"])), kit)
+	_venancio = Frade.novo(self, Terreno.ponto(float(inicio["x"]), float(inicio["avanco"])))
 	frade = _venancio
 	add_child(frade)
-	_venancio.vestir(kit)
 	frade.olhar_para(frade.position + Vector3.FORWARD)
 	Eventos.partida_comecou.emit(frade.vida, frade.vida_maxima)
 	definir_contas(contas_maximas)
@@ -125,7 +122,7 @@ func _physics_process(delta: float) -> void:
 				_venancio.celebrar()
 			if _fim >= float(regras["fim"]["vitoria_painel_s"]) and _cortejo:
 				estado = Estado.VENCIDA
-				Eventos.venceu.emit({"bairro": bairro_id, "tempo": tempo, "kit": int(bairro["premio_kit"])})
+				Eventos.venceu.emit({"bairro": bairro_id, "tempo": tempo})
 		Estado.PERDENDO:
 			_fim += delta
 			if _fim >= float(regras["fim"]["derrota_painel_s"]):

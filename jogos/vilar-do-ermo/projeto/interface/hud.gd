@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Tela do jogo: calor, contas, botões, pausa e painéis. Só escuta `Eventos` e devolve escolhas.
+## Tela do jogo: calor, nível, contas, botões, mapa, bolsa, avisos e painéis. Só escuta `Eventos` e devolve escolhas.
 
 signal pediu(o_que: String)
 
@@ -12,16 +12,27 @@ const HABILIDADE := 114.0
 const ARCO := {"corpo": 176.0, "avancar": 210.0, "estalar": 243.0, "cortejo": 276.0}
 const RAIO_DO_ARCO := 208.0
 
+var painel := Painel.new()
+var ficha := FichaDoHeroi.new()
+var escolha := Escolha.new()
+var heroi: Heroi
 var _jogo := Control.new()
 var _medidor := Medidor.new()
-var painel := Painel.new()
 var _botoes: Dictionary = {}
-var _pausa: BotaoToque
+var _cantos: Dictionary = {}
+var _uso: BotaoToque
 var _ferida := ColorRect.new()
 var _dor := 0.0
-var _zona := Estilo.rotulo("", 44)
+var _anuncio := Estilo.rotulo("", 44)
+var _conselho := Estilo.rotulo("", 31)
+var _onde := Estilo.rotulo("", 25)
+var _objetivo := Estilo.rotulo("", 24, Estilo.CALOR.lightened(0.35))
 var _numeros := Numeros.new()
 var _chefe := BarraDoChefe.new()
+var _preto := ColorRect.new()
+var _anda: Tween
+var _anda_conselho: Tween
+var _anda_preto: Tween
 
 
 func _ready() -> void:
@@ -38,35 +49,70 @@ func _ready() -> void:
 	_jogo.add_child(polegar)
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
-	_botoes["atacar"] = BotaoAcao.criar("atacar", ATACAR)
-	_botoes["corpo"] = BotaoAcao.criar("corpo", CORPO)
-	_botoes["avancar"] = BotaoAcao.criar("avancar", HABILIDADE)
-	_botoes["estalar"] = BotaoAcao.criar("estalar", HABILIDADE)
-	_botoes["cortejo"] = BotaoAcao.criar("cortejo", HABILIDADE)
-	for b: BotaoAcao in _botoes.values():
-		_jogo.add_child(b)
-	_pausa = BotaoToque.new("II")
-	_pausa.name = "Pausa"
-	_pausa.size = Vector2(104, 84)
-	_pausa.add_theme_font_size_override("font_size", 34)
-	for estado: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		_pausa.add_theme_stylebox_override(estado, Estilo.caixa(Estilo.FUNDO, Estilo.BORDA, 14, 3))
-	_pausa.tocado.connect(func() -> void: pediu.emit("pausar"))
-	_jogo.add_child(_pausa)
-	_zona.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_zona.modulate.a = 0.0
-	_jogo.add_child(_zona)
+	for nome: String in ["atacar", "corpo", "avancar", "estalar", "cortejo"]:
+		_botoes[nome] = BotaoAcao.criar(nome, {"atacar": ATACAR, "corpo": CORPO}.get(nome, HABILIDADE))
+		_jogo.add_child(_botoes[nome])
+	for par: Array in [["Pausa", "II", "pausar"], ["Mapa", "Mapa", "mapa"], ["Bolsa", "Bolsa", "bolsa"]]:
+		var b := _canto(par[1], Estilo.BORDA)
+		b.name = par[0]
+		b.tocado.connect(func() -> void: pediu.emit(par[2]))
+		_cantos[par[0]] = b
+	_uso = _canto("Usar", Estilo.VERDE)
+	_uso.name = "Uso"
+	_uso.add_theme_font_size_override("font_size", 34)
+	_uso.tocado.connect(func() -> void: Eventos.botao_apertado.emit("usar"))
+	_uso.hide()
+	for l: Label in [_anuncio, _conselho]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.modulate.a = 0.0
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for l: Label in [_onde, _objetivo, _anuncio, _conselho]:
+		_jogo.add_child(l)
+	_preto.color = Color(0.02, 0.02, 0.03)
+	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preto.modulate.a = 0.0
+	_preto.hide()
+	add_child(_preto)
+	add_child(ficha)
+	add_child(escolha)
 	add_child(painel)
 	painel.escolheu.connect(func(botao: String) -> void: pediu.emit(botao))
-	Eventos.opcoes_mudaram.connect(_acender)
+	_escutar()
+	get_viewport().size_changed.connect(_arrumar)
+	_arrumar()
+
+
+func _escutar() -> void:
+	Eventos.opcoes_mudaram.connect(func(erguer: bool, colher: bool) -> void: (_botoes["corpo"] as BotaoAcao).usos(erguer, colher))
 	Eventos.habilidade_pode.connect(func(nome: String, sim: bool) -> void: (_botoes[nome] as BotaoAcao).acender(sim))
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void:
+		_uso.hide()
 		for nome: String in _botoes:
 			if nome != "atacar":
 				(_botoes[nome] as BotaoAcao).acender(false))
 	Eventos.venancio_ferido.connect(func(_quanto: int) -> void: _dor = 1.0)
-	get_viewport().size_changed.connect(_arrumar)
-	_arrumar()
+	Eventos.heroi_mudou.connect(_atualizar_heroi)
+	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _atualizar_heroi())
+	Eventos.uso_mudou.connect(func(texto: String) -> void:
+		_uso.visible = texto != ""
+		_uso.text = texto)
+	Eventos.aviso.connect(_aconselhar)
+	Eventos.escureceu.connect(_escurecer)
+
+
+func _atualizar_heroi() -> void:
+	if heroi == null:
+		return
+	_medidor.nivel = heroi.nivel
+	_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
+	for h: String in ["avancar", "estalar", "cortejo"]:
+		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(Dados.tabela("rpg")["habilidades"][h]["nivel"]))
+	var melhores := heroi.bolsa.filter(func(i: Dictionary) -> bool: return heroi.ganho_ao_vestir(i) > 0.0).size()
+	var novas := melhores + heroi.pontos
+	var b: BotaoToque = _cantos["Bolsa"]
+	b.text = "Bolsa" if novas == 0 else "Bolsa +%d" % novas
+	b.add_theme_color_override("font_color", Estilo.VERDE if novas > 0 else Estilo.TEXTO)
 
 
 ## Mostra ou esconde o que só serve jogando.
@@ -74,16 +120,59 @@ func jogando(sim: bool) -> void:
 	_jogo.visible = sim
 
 
-func anunciar(texto: String) -> void:
-	_zona.text = texto
+func anunciar(texto: String, cor := Estilo.TEXTO) -> void:
+	_anuncio.text = texto
+	_anuncio.add_theme_color_override("font_color", cor)
+	if _anda:
+		_anda.kill()
+	_anda = _aparecer(_anuncio, 1.9)
+
+
+func _aconselhar(texto: String, segundos: float) -> void:
+	_conselho.text = texto
+	if _anda_conselho:
+		_anda_conselho.kill()
+	_anda_conselho = _aparecer(_conselho, segundos)
+
+
+func _aparecer(quem: Label, segundos: float) -> Tween:
 	var t := create_tween()
-	t.tween_property(_zona, "modulate:a", 1.0, 0.35)
-	t.tween_interval(1.6)
-	t.tween_property(_zona, "modulate:a", 0.0, 0.6)
+	t.tween_property(quem, "modulate:a", 1.0, 0.25)
+	t.tween_interval(segundos)
+	t.tween_property(quem, "modulate:a", 0.0, 0.5)
+	return t
 
 
-func _acender(erguer: bool, colher: bool) -> void:
-	(_botoes["corpo"] as BotaoAcao).usos(erguer, colher)
+func dizer_onde(texto: String) -> void:
+	if _onde.text != texto:
+		_onde.text = texto
+
+
+func dizer_objetivo(texto: String) -> void:
+	if _objetivo.text != texto:
+		_objetivo.text = texto
+
+
+## Fecha a tela em `segundos` depois de `daqui_a`, e abre de novo.
+func _escurecer(segundos: float, daqui_a: float) -> void:
+	if _anda_preto:
+		_anda_preto.kill()
+	_preto.show()
+	_anda_preto = create_tween()
+	_anda_preto.tween_interval(maxf(daqui_a - segundos, 0.0))
+	_anda_preto.tween_property(_preto, "modulate:a", 1.0, segundos)
+	_anda_preto.tween_interval(0.25)
+	_anda_preto.tween_property(_preto, "modulate:a", 0.0, 0.4)
+	_anda_preto.tween_callback(_preto.hide)
+
+
+func _canto(texto: String, borda: Color) -> BotaoToque:
+	var b := BotaoToque.new(texto)
+	b.add_theme_font_size_override("font_size", 25)
+	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(e, Estilo.caixa(Estilo.FUNDO, borda, 12, 3))
+	_jogo.add_child(b)
+	return b
 
 
 func _arrumar() -> void:
@@ -98,10 +187,28 @@ func _arrumar() -> void:
 	for nome: String in ARCO:
 		var b: BotaoAcao = _botoes[nome]
 		b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(ARCO[nome])) * RAIO_DO_ARCO - b.size / 2.0
-	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 456.0), 26.0 if not em_pe else 170.0)
-	_pausa.position = Vector2(tela.x - MARGEM - _pausa.size.x, 22)
-	_zona.size = Vector2(tela.x, 60)
-	_zona.position = Vector2(0, tela.y * 0.2)
+	_uso.size = Vector2(170, 104)
+	_uso.position = (_botoes["corpo"] as Control).position + (Vector2(-190, 14) if not em_pe else Vector2(-60, 150))
+	# canto de cima: em linha deitado, em coluna em pé
+	var x := tela.x - MARGEM
+	var y := 22.0
+	for nome: String in ["Pausa", "Mapa", "Bolsa"]:
+		var b: BotaoToque = _cantos[nome]
+		b.size = Vector2(80 if nome == "Pausa" and not em_pe else 118, 80)
+		b.position = Vector2(x - b.size.x, y)
+		if em_pe:
+			y += b.size.y + 10.0
+		else:
+			x -= b.size.x + 10.0
+	_chefe.size.x = 430.0 if em_pe or tela.x > 1400.0 else 396.0
+	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 508.0), 26.0 if not em_pe else 330.0)
+	_onde.position = Vector2(MARGEM + 2, 142)
+	_objetivo.position = Vector2(MARGEM + 2, 175)
+	_anuncio.size = Vector2(tela.x, 60)
+	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
+	var larg := minf(tela.x - (60.0 if em_pe else 740.0), 760.0)
+	_conselho.size = Vector2(larg, 40)
+	_conselho.position = Vector2((tela.x - larg) / 2.0, 104.0 if not em_pe else 420.0)
 
 
 ## Borda fria que pisca quando ele apanha.
@@ -118,6 +225,7 @@ func _montar_ferida() -> void:
 
 
 func _process(delta: float) -> void:
+	_chefe.passo(delta)
 	_dor = move_toward(_dor, 0.0, delta * 2.2)
 	_ferida.visible = _dor > 0.01
 	if _ferida.visible:

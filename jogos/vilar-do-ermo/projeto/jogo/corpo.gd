@@ -6,6 +6,8 @@ signal sumiu(corpo: Corpo)
 
 var tipo := ""
 var calor := 0
+## Capataz ou chefe: erguido, vira lacaio de elite.
+var elite := false
 var resta := 0.0
 var em_uso := false
 ## Já foi erguido, colhido ou afundou: não serve mais.
@@ -28,7 +30,7 @@ static func de(dono: Lutador, o_tipo: String, o_calor: int) -> Corpo:
 
 func _ready() -> void:
 	resta = float(_regra["dura_s"])
-	_anel = AnelDoCorpo.criar(tipo == "cepo")
+	_anel = AnelDoCorpo.criar(elite or tipo == "cepo")
 	add_child(_anel)
 
 

@@ -8,7 +8,7 @@ const CELULA := 200.0
 const COLUNAS := 6
 const PECAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00",
 	"avancar-1", "avancar-0", "estalar-1", "estalar-0", "cortejo-1", "cortejo-0",
-	"conta-1", "conta-0", "chama-1", "chama-0"]
+	"conta-1", "conta-0", "chama-1", "chama-0", "avancar-t", "estalar-t", "cortejo-t"]
 const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "avancar": "Avançar", "estalar": "Estalar", "cortejo": "Cortejo"}
 const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE, "avancar": Color(0.62, 0.8, 1.0),
 	"estalar": Color(0.62, 0.8, 1.0), "cortejo": Color(0.62, 0.8, 1.0)}
@@ -72,6 +72,11 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var meio := canto + Vector2(CELULA, CELULA) / 2.0
 	em.draw_circle(meio, 97.0, Color(Estilo.FUNDO_CLARO, 0.9) if aceso else Color(0.1, 0.1, 0.11, 0.62), true, -1.0, true)
 	em.draw_arc(meio, 95.0, 0, TAU, 72, CORES[acao] if aceso else Color(0.4, 0.39, 0.38, 0.6), 7.0 if aceso else 4.0, true)
+	if estado == "t":  # ainda não aprendeu: só o nível em que abre
+		var letras := ThemeDB.fallback_font
+		em.draw_string(letras, canto + Vector2(0, CELULA * 0.52), "Nv %d" % int(Dados.tabela("rpg")["habilidades"][acao]["nivel"]), HORIZONTAL_ALIGNMENT_CENTER, CELULA, 52, Estilo.TEXTO_FRACO)
+		em.draw_string(letras, canto + Vector2(0, CELULA * 0.74), NOMES[acao], HORIZONTAL_ALIGNMENT_CENTER, CELULA, 32, Estilo.APAGADO)
+		return
 	var u := CELULA / 100.0
 	var c := canto + Vector2(CELULA / 2.0, CELULA * 0.38)
 	match acao:

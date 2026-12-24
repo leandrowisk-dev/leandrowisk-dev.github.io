@@ -3,8 +3,8 @@ extends Node
 ## Liga o jogador ao Venâncio: teclado, controle e polegar viram direção; botões viram pedidos.
 ## Atacar vale enquanto estiver apertado; os outros valem no toque.
 
-const ACOES: Array[String] = ["atacar", "erguer", "colher", "avancar", "estalar", "cortejo"]
-const TECLAS := {"avancar": KEY_1, "estalar": KEY_2, "cortejo": KEY_3}
+const ACOES: Array[String] = ["atacar", "erguer", "colher", "avancar", "estalar", "cortejo", "usar"]
+const TECLAS := {"avancar": KEY_1, "estalar": KEY_2, "cortejo": KEY_3, "usar": KEY_F}
 
 var frade: Frade
 var camera: CameraJogo

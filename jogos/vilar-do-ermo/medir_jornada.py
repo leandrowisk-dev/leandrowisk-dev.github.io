@@ -1,0 +1,82 @@
+"""
+Mede as conquistas no mundo aberto com o piloto (sem desenho): tentativas por quarteirão, tempo e nível por cidade.
+
+Uso:
+    python3 jogos/vilar-do-ermo/medir_jornada.py [--jornadas 8] [--ordens CVP,CPV,VCP] [--estrategia misturar]
+        [--esquiva 0.65] [--vagar 1] [--ossario 1] [--limite 2400] [--ajuste lacaio/dano:6]
+
+Ordens: C = Casal do Souto, V = Vilar do Ermo, P = Pedralva. Uma tentativa acaba quando o quarteirão cai (venceu) ou ele morre.
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import statistics as st
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+AQUI = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI.parents[1] / "estudio-jogos"))
+from comum import SAIDA, erros_de, rodar_godot  # noqa: E402
+
+NOMES = {"C": "casal_do_souto", "V": "vilar_do_ermo", "P": "pedralva"}
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("--jornadas", type=int, default=8)
+p.add_argument("--ordens", default="CVP,CPV,VCP")
+p.add_argument("--estrategia", default="misturar")
+p.add_argument("--esquiva", default="0.65")
+p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
+p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
+p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
+p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:exercito/dizimo_calor:3,mundo:dificuldade/dano_por_forca:0.1")
+p.add_argument("--lote", type=int, default=2)
+p.add_argument("--detalhe", action="store_true")
+a = p.parse_args()
+saida = SAIDA / AQUI.name / "jornada"
+
+
+def lote(tarefa):
+    ordem, ini, fim = tarefa
+    nome = f"{ordem}-{a.estrategia}-{ini}"
+    codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
+                                 f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
+                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--limite={a.limite}", f"--ajuste={a.ajuste}"], saida / f"{nome}.log", 170, usuario=saida / nome)
+    for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
+        print("ERRO", erro)
+    return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
+
+
+ordens = a.ordens.split(",")
+tarefas = [(o, i, min(i + a.lote, a.jornadas) - 1) for i in range(0, a.jornadas, a.lote) for o in ordens]
+with ThreadPoolExecutor(4) as fila:
+    todas = [j for js in fila.map(lote, tarefas) for j in js]
+print(f"{a.estrategia}, esquiva {a.esquiva}, vagar {a.vagar}, ossário {a.ossario} {a.ajuste}")
+for o in ordens:
+    js = [j for j in todas if j["o"] == o]
+    if not js:
+        continue
+    print(f"\n{o}: {len(js)} jornadas, {st.mean(j['tomadas'] for j in js):.1f} lugares, {st.mean(j['mortes'] for j in js):.1f} mortes, "
+          f"{st.mean(j['t'] for j in js) / 60:.1f} min, nível {st.mean(j['nivel'] for j in js):.1f}, travou {sum(bool(j['travou']) for j in js)}")
+    contas, tempos, niveis, calor = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
+    piores = collections.defaultdict(list)
+    for j in js:
+        antes = 0
+        if a.detalhe:
+            print("  ", j["s"], j["t"], j["travou"], " ".join(f"{e['o'].split('_')[0][:3]}{e['o'].split()[-1]}{'+' if e['v'] else '-' + e['quem']}@{e['t']:.0f}" for e in j["etapas"]))
+        for e in j["etapas"]:
+            contas[e["o"]].append(e["v"])
+            piores[e["o"]].append(e["min"])
+            if e["v"]:
+                calor[e["o"].split()[0]].append(e["calor"])
+            if e["o"].endswith("dobre") and e["v"]:
+                tempos[e["o"].split()[0]].append(e["t"] - antes)
+                niveis[e["o"].split()[0]].append(e["nv"])
+                antes = e["t"]
+    for c in o:
+        n = NOMES[c]
+        partes = [f"{k.split()[1]} {100 * sum(v) / len(v):.0f}% ({len(v)}) mín {st.mean(piores[k]):.0f}" for k, v in sorted(contas.items(), key=lambda x: (x[0].split()[1] == "dobre", not x[0].split()[1].startswith("q"), x[0])) if k.startswith(n)]
+        t = f"{st.mean(tempos[n]) / 60:.1f} min, nível {st.mean(niveis[n]):.1f}, calor {st.mean(calor[n]):.0f}%" if tempos[n] else "não tomou"
+        print(f"  {n:15} {t:36} {'  '.join(partes)}")
+    if contas["campo"]:
+        print(f"  mortes no campo: {len(contas['campo'])}")

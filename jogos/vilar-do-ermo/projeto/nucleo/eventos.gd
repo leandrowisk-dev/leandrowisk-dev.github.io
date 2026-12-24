@@ -51,3 +51,35 @@ signal grupo_percebeu(id: String)
 signal lamina_presa(onde: Vector3)
 signal golpe_na_lamina_presa(onde: Vector3)
 signal tranqueira_abriu(id: String)
+## O Venâncio bateu na lenha: não adianta.
+signal tranqueira_resistiu(onde: Vector3)
+signal tranqueira_ferida(id: String, onde: Vector3, parte: float)
+signal ordem_anunciada(quem: Node3D, raio: float, segundos: float)
+signal ordem_dada(onde: Vector3, raio: float)
+signal nome_anunciado(quem: Node3D, raio: float, segundos: float)
+signal nome_soltou(onde: Vector3)
+
+# mundo
+signal sino_tocou(onde: Vector3)
+signal grupo_vencido(id: String)
+## `parte` de 0 a 1; `lacaios` dentro do círculo e quantos faltam para andar no passo certo.
+signal dobre_andou(parte: float, lacaios: int, precisa: int)
+signal dobre_acabou(completo: bool)
+signal quarteirao_caiu(lugar: String, quarteirao: int)
+signal lugar_caiu(lugar: String)
+signal vale_tomado
+signal item_caiu(item: Dictionary, onde: Vector3)
+signal item_pego(item: Dictionary, cabe: bool)
+signal xp_ganha(quanto: int, onde: Vector3)
+signal nivel_subiu(nivel: int)
+signal heroi_mudou
+signal viajou(para: String)
+## Escurece em `segundos`, com o preto cheio daqui a `daqui_a`, e clareia sozinho.
+signal escureceu(segundos: float, daqui_a: float)
+signal voltou
+signal primeiro_erguido
+signal osso_do_marco(onde: Vector3)
+## Botão de contexto: "Dobre", "Usar" ou "".
+signal uso_mudou(texto: String)
+signal lugar_usado(nome: String, premio: String)
+signal aviso(texto: String, segundos: float)

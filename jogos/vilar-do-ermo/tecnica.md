@@ -3,84 +3,78 @@
 ## Mapa (`projeto/`)
 | Pasta | O que há |
 |---|---|
-| `cenas/principal.gd` | Junta tudo; fases da tela (abertura, jogando, pausa, vitória, derrota); salva o progresso |
-| `jogo/` | Só regra. `palco.gd` (o que todos enxergam) ← `frade`, `lacaio`, `campones` ← `grupo` ← `luta.gd` (regras de luta, sem saber de fase) ← `partida.gd` (ponte, vitória, derrota). `terreno.gd` (onde se pisa), `vez.gd` (quem pode atacar), `corpo.gd`, `controle.gd` |
-| `arte/` | Só desenho. `cenario_ponte`, `tranqueira`, `efeitos`, `anel`, `seta`, `sombra_simples`; `pedreiro.gd` junta peças numa malha por material |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `painel`, `estilo` (cores), `sons_do_jogo` (qual aviso toca qual som) |
+| `cenas/principal.gd` | O jogo: abertura, pausa, mapa, bolsa, escolhas, vitória do vale, salvar. Cria a `Jornada` e entrega a tela, câmera e som |
+| `jogo/` | Só regra (abaixo) |
+| `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
+| `arte/` | Só desenho: `efeitos`, `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
-| `nucleo/` | Cópia alterada do projeto-base (abaixo) |
 
-Arte e Interface escutam `nucleo/eventos.gd`: dá para trocar as duas sem tocar em `jogo/`.
-`arte.py` refaz as texturas, `sons.py` os sons, `medir.py` mede o equilíbrio.
+Quem depende de quem em `jogo/`:
+`Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Conquista` ← `Jornada` ← `Passeio` e `principal`.
+| Arquivo | Faz |
+|---|---|
+| `jornada.gd` | O jogo no mundo aberto: marcos, ossário, morte, viagem, tributo, encontros, seta |
+| `conquista.gd` | Uma por cidade: tranqueiras, quarteirões, sino, chefe, dobre com ondas |
+| `bando.gd` | Um grupo: longe (só lista), dormindo, acordado, vencido |
+| `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
+| `despojos.gd` | Peças no chão, baús, prêmio de três, prêmio dos lugares |
+| `guardar.gd` | O save único `user://mundo.json`: grava ao lado e troca; o ilegível vira cópia |
+| `partida.gd` | A luta sem mundo: só campo de prova dos testes |
+
+`arte.py` refaz as texturas, `sons.py` os sons.
 
 ## Dados
-`dados/regras.json` manda; a chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`.
-Progresso (`user://progresso.json`): `kit`, `bairros` (lista), `melhor_tempo` (por bairro).
+`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `locais.json`.
+A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_dict()` de `Jornada`, mais `conselhos` e `venceu`.
 
-Campos novos: `controle.zona_morta`, `medo.desistir_s` (larga a perseguição e passa a vez),
-`medo.entra_de_longe` (de onde o reforço vem andando) e `separacao`, que absorveu `medo.separacao_minima`.
-**Números do GDD alterados:** `dano` do Cepo (25 → 18) e da Restolha (10 → 7), pelo Diretor.
-
-**Luta fora da ponte:** estenda `Luta`, chame `passo_da_luta(delta)` e `definir_contas(n)`, e sobrescreva `queda_na_vila`,
-`virar_corpo` e `chamar_reforco` como a `Partida` faz. Os números e o porquê de cada um estão em `combate.md`.
-Os botões e contas saem de uma folha só (`interface/caras.gd`): desenho novo de botão entra ali, para não gastar desenhos.
+- Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
+- Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
+- Botão novo: desenho em `interface/caras.gd`, para não gastar desenhos.
 
 ## O que mudou em `nucleo/`
-- `ator.gd`: o tempo da ação é contado na física, não no AnimationPlayer; `agir(nome, ritmo, marcos)`
-  avisa momentos no sinal `marco`; `soltar()` cancela com mistura; `congelar()` segura só o desenho.
-- `lutador.gd`: sem corpo de física; tem equipe e `livre_em`; `_medir` e `_deve_tropecar` são trocáveis.
-- `robo.gd`: o dedo entra por `Input`, como no aparelho; passos `espera`, `quando` e `piloto`.
-- `dados.gd` guarda os modelos lidos; `camera_jogo.gd` tem `desvio`; `direcional.gd` solta ao esconder.
+- `ator.gd`: tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
+- `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
+- `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
-Servem para todo jogo: `ator.gd`, `robo.gd` e o toque com qualquer dedo (`interface/toque.gd`). O `Button`
-da Godot só ouve o primeiro dedo: com o polegar no direcional, nenhum botão funcionaria.
+Servem para todo jogo: `ator.gd`, `robo.gd`, `enquadrar_pelas_regras()` e `interface/toque.gd` (o `Button` só ouve o primeiro dedo).
 
-## Armadilha
-A Godot 4.7.2 acusa "resources still in use" ao sair quando scripts se citam em círculo, ou quando uma classe
-e a filha dela são usadas em certa ordem. Por isso existe `Palco`, e `BotaoAcao` não herda de `BotaoToque`.
+## Armadilhas
+- Scripts que se citam em círculo vazam ao sair ("resources still in use"). Respeite a ordem acima.
+- Mudou `encolher.gd`? Apague `projeto/.godot/exported`: a Godot reaproveita a cena velha.
+- Vão entre casas em que se cabe mas não se chega: `TerrenoMundo.fechar_bolsoes` tira do caminho. Sem isso um inimigo empurrado
+  para lá travava o quarteirão para sempre.
 
 ## Robô: o que ele pode chamar na cena principal
-`estado zona calor lacaios inimigos corpos kit andou pode_andar golpeando chamando chamado_no_auge
-corpo_ao_alcance luta_cheia` (conferir) e `zerar_progresso montar_pior_quadro` (chamar).
+- **Conferir:** `estado` (abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `calor`, `calor_maximo`, `lacaios`, `contas`, `inimigos`, `corpos`,
+  `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
+  `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
+  `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
+  `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
+- Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
 
-## Piloto (`testes/piloto.gd`)
-Pensa a cada 0,1 s. Reage aos golpes 0,25 s depois do início e desvia de uma parte deles (`esquiva`). Bate no
-mais perto, preferindo o Cepo com a lâmina presa. Usa corpo quando ninguém tem a vez contra ele por perto.
-`vagar` é a demora humana: entre golpes, diante do corpo e antes de seguir.
-- Misturar: ergue se sobrarem 55 de calor (35 se for Restolha); senão colhe.
-- Melhor que gente: sabe a distância exata, nunca erra o botão e não se perde.
-- Pior que gente: não usa lacaio de isca, não protege o exército e não separa o grupo.
+## Piloto (`testes/piloto_mundo.gd`) e medida
+`python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--ajuste mundo:dificuldade/dano_por_forca:0.2]`
+Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
+Joga melhor que gente: sabe a distância exata e nunca se perde.
 
-## Equilíbrio medido com os números originais (`dano` 25 e 10)
-| Piloto | Misturar | Só colher | Só erguer | Duração |
-|---|---|---|---|---|
-| Mediano (esquiva 0,65, vagar 1), 120 partidas | 78% | 66% | 28% | 87 s (74 a 101) |
-| Lento (0,5 e 1,5), 40 partidas | 50% | 25% | 0% | 95 s |
-| Aprendendo (0,35 e 2), 40 partidas | 12% | 8% | 2% | 105 s |
+Mediano misturando, 16 jornadas por ordem, 48 ao todo, nenhuma travada (C = Casal, V = Vilar, P = Pedralva):
+| Ordem | Pior quarteirão | Pior chefe | Minutos | Nível ao fim | Calor médio ao fim de cada parte |
+|---|---|---|---|---|---|
+| C, V, P | 100% | 100% | 2,2 + 4,7 + 7,7 | 8 | 92, 80 e 71% |
+| C, P, V | 100% | 100% | 2,2 + 7,3 + 4,8 | 8 | 93, 67 e 66% |
+| V, C, P | 89% (Vilar) | 100% | 5,4 + 2,7 + 7,4 | 8 | 77, 78 e 68% |
 
-Duração de misturar, só nas vitórias. Calor final do mediano: 67, 66 e 11.
+| Outro piloto | Resultado |
+|---|---|
+| Só colhe, sem os lacaios de graça do ossário (8) | Nenhum lugar: sem lacaio não há dobre |
+| Só colhe, mas usa os do ossário (8) | Casal e Vilar sim (Vilar em 8,3 min, contra 4,7), Pedralva nunca em 20 min |
+| Aprendendo, esquiva 0,35 e vagar 2, só o Casal (12) | 100% tomam, em 2,6 min |
 
-Tentado, na ordem do GDD, com 40 partidas cada, e desfeito:
-| Mudança | Misturar | Colher | Erguer | Duração |
-|---|---|---|---|---|
-| `dano` 30 e 12 | 62% | 38% | 30% | 86 s |
-| `dano` 22 e 8 | 90% | 90% | 35% | 86 s |
-| `dano` 20 e 8, `calor_do_corpo` 25 e 12 | 72% | 80% | 35% | 87 s |
-
-**A partida fica abaixo dos 2 a 3 min.** `dano` e `calor_do_corpo` não mexem na duração; `custo_calor` 12 (junto de
-`dano` 30 e 12 e reforços espaçados) também não. O que alonga é mais camponeses ou mais vida, e isso muda as seções 6 e 9
-e o critério 8 do GDD: decisão do Game designer.
-
-**Valores em uso (`dano` 18 e 7), decididos pelo Diretor:**
-| Piloto | Misturar | Só colher | Só erguer | Duração |
-|---|---|---|---|---|
-| Mediano, 40 partidas | 95% | 98% | 50% | 87 s |
-| Aprendendo, 20 partidas | 50% | 25% | 0% | 103 s |
-
-Aberto: para quem já joga bem, só colher rende tanto quanto misturar. Falta motivo para ter lacaios.
+Tentado: `dano_por_forca` 0,28 com 4 pessoas de casa em Pedralva derruba um quarteirão para 53%; 0,14 deixa tudo em 100% e folgado.
 
 ## Peso
-- Pior quadro permitido (roteiro `peso`: kit 1, 3 lacaios, 5 camponeses, 4 corpos): 125 desenhos e 189 mil triângulos.
-- Página: 40 MB. Sem `addons/pagina_leve` seriam 76: ele encolhe as texturas do Venâncio para 256 pixels, só no pacote
-  exportado. As fotos do robô usam as de 512. Com a versão leve do Venâncio, apague a pasta.
+- Pior quadro permitido (roteiro `peso`): 120 desenhos e 204 mil triângulos.
+- Página: 45,3 MB. `addons/pagina_leve` encolhe as texturas do Venâncio para 256 pixels (brilho e metal, 128), só no pacote exportado.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.

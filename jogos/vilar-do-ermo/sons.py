@@ -127,8 +127,33 @@ def derrota():
     return somar(2.7, (0, sino(146.8, 2.5, 0.8)), (0.7, 0.8 * sino(138.6, 1.9, 0.7)), (0, 0.35 * ruido(2.6, 60, 300) * np.sin(np.pi * t / 2.6)))
 
 
+def sino_rebate():
+    """O sino da vila, depressa e desafinado."""
+    return somar(2.2, *[(0.32 * i, (1 - 0.08 * i) * sino(392 if i % 2 else 370, 0.9, 0.3)) for i in range(5)])
+
+
+def reza():
+    """Voz baixa que chama por um nome."""
+    t = tempo(1.4)
+    voz = sum(tom(f + 4 * np.sin(2 * np.pi * 5 * t), 1.4) / n for n, f in ((1, 233), (2, 466), (3.5, 700)))
+    return 0.6 * voz * np.sin(np.pi * t / 1.4) ** 1.2 + 0.15 * ruido(1.4, 600, 2500) * np.sin(np.pi * t / 1.4) ** 2
+
+
+def nivel():
+    return somar(1.5, *[(0.11 * i, 0.6 * sino(f, 1.1, 0.3)) for i, f in enumerate((330, 440, 554, 660))])
+
+
+def peca():
+    return somar(0.35, (0, 0.6 * tom(1320, 0.2) * queda(0.2, 0.04)), (0.06, 0.5 * tom(1760, 0.25) * queda(0.25, 0.05)))
+
+
+def vestir():
+    """Couro e fivela."""
+    return somar(0.35, (0, 0.8 * ruido(0.12, 300, 1800) * queda(0.12, 0.03)), (0.11, 0.5 * tom(1480, 0.18) * queda(0.18, 0.03)), (0.11, 0.4 * ruido(0.08, 1500, 5000) * queda(0.08, 0.01)))
+
+
 SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta]
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir]
 
 if __name__ == "__main__":
     for f in SONS:

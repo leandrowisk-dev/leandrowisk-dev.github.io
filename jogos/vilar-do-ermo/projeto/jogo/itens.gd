@@ -1,0 +1,104 @@
+class_name Itens
+extends RefCounted
+## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, nivel, raridade, extras}.
+
+const ENCAIXES: Array[String] = ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]
+const NOMES := {"arma": "Báculo", "cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}
+const NOMES_DE_FERRO := {"cabeca": "Elmo", "peito": "Couraça", "bracos": "Manoplas"}
+const TEXTOS := {"dano_pct": "+%d%% de dano", "calor_maximo": "+%d de calor", "lacaio_dano_pct": "+%d%% dano dos lacaios", "lacaio_vida_pct": "+%d%% vida dos lacaios",
+	"reducao_dano_pct": "%d%% menos dano", "recarga_pct": "%d%% menos recarga", "dizimo_calor": "+%d de dízimo", "calor_colhido_pct": "+%d%% ao colher", "xp_pct": "+%d%% de experiência"}
+## Quanto cada campo pesa na comparação grosseira.
+const PESO := {"dano_pct": 1.0, "calor_maximo": 1.0, "lacaio_dano_pct": 1.0, "lacaio_vida_pct": 1.0, "reducao_dano_pct": 2.5, "recarga_pct": 1.6, "dizimo_calor": 5.0,
+	"calor_colhido_pct": 0.4, "xp_pct": 0.6}
+
+
+## Nível de item que cai com `n` conquistas feitas.
+static func nivel_da_queda(n: int) -> int:
+	var t: Array = _r()["quedas"]["nivel_do_item_por_conquistas"]
+	return mini(int(t[mini(n, t.size() - 1)]), int(_r()["itens"]["nivel_maximo_fatia_2"]))
+
+
+static func sortear(sorte: RandomNumberGenerator, nivel: int, minima := "simples", encaixe := "") -> Dictionary:
+	var item := {"encaixe": encaixe if encaixe != "" else ENCAIXES[sorte.randi() % ENCAIXES.size()], "nivel": nivel, "raridade": _raridade(sorte, minima), "extras": {}}
+	var todos: Array = (_r()["itens"]["extras"] as Dictionary).keys().filter(func(k: String) -> bool: return not k.begins_with("_"))
+	for i in int(_r()["itens"]["raridades"][item["raridade"]]["extras"]):
+		var qual: String = todos.pop_at(sorte.randi() % todos.size())
+		var faixa: Array = _r()["itens"]["extras"][qual]
+		item["extras"][qual] = maxi(roundi(sorte.randf_range(faixa[0], faixa[1]) * (0.6 + 0.2 * nivel)), 1)
+	return item
+
+
+## Três peças de encaixes diferentes, para o prêmio da conquista número `n` (0 = a primeira).
+static func premio(sorte: RandomNumberGenerator, n: int) -> Array[Dictionary]:
+	var regra: Dictionary = _r()["quedas"]["premio_de_conquista"]
+	var niveis: Array = regra["nivel_por_ordem"]
+	var nivel := mini(int(niveis[mini(n, niveis.size() - 1)]), int(_r()["itens"]["nivel_maximo_fatia_2"]))
+	var encaixes := ENCAIXES.duplicate()
+	var saida: Array[Dictionary] = []
+	for i in int(regra["escolhe_1_de"]):
+		saida.append(sortear(sorte, nivel, regra["raridade_minima"], encaixes.pop_at(sorte.randi() % encaixes.size())))
+	return saida
+
+
+static func _raridade(sorte: RandomNumberGenerator, minima: String) -> String:
+	var todas: Dictionary = _r()["itens"]["raridades"]
+	var nomes := todas.keys()
+	var x := sorte.randf()
+	for i in nomes.size():
+		x -= float(todas[nomes[i]]["chance"])
+		if x <= 0.0:
+			return nomes[maxi(i, nomes.find(minima))]
+	return minima
+
+
+## Quanto a peça dá num campo, contando o atributo fixo do encaixe.
+static func valor(item: Dictionary, campo: String) -> float:
+	var fixo: Dictionary = _r()["itens"]["encaixes"][item["encaixe"]]
+	var v := float(fixo["por_nivel"]) * int(item["nivel"]) if fixo["base"] == campo else 0.0
+	return v + float((item["extras"] as Dictionary).get(campo, 0.0))
+
+
+static func nota(item: Dictionary) -> float:
+	var n := 0.0
+	for campo: String in PESO:
+		n += valor(item, campo) * float(PESO[campo])
+	return n
+
+
+static func vale_em_xp(item: Dictionary) -> int:
+	var b: Dictionary = _r()["bolsa"]
+	return int(b["desfazer_xp_por_nivel_do_item"]) * int(item["nivel"]) * int(b["desfazer_vezes_por_raridade"][item["raridade"]])
+
+
+static func nome(item: Dictionary) -> String:
+	var n := int(item["nivel"])
+	var base: String = NOMES_DE_FERRO.get(item["encaixe"], NOMES[item["encaixe"]]) if n >= 2 else NOMES[item["encaixe"]]
+	return "%s %s" % [base, _r()["itens"]["niveis_visuais"][str(n)]]
+
+
+static func raridade(item: Dictionary) -> String:
+	return _r()["itens"]["raridades"][item["raridade"]]["nome"]
+
+
+static func cor(item: Dictionary) -> Color:
+	return Color(String(_r()["itens"]["raridades"][item["raridade"]]["cor"]))
+
+
+## Uma linha por atributo, o fixo primeiro.
+static func linhas(item: Dictionary) -> Array[String]:
+	var fixo: String = _r()["itens"]["encaixes"][item["encaixe"]]["base"]
+	var saida: Array[String] = [TEXTOS[fixo] % roundi(valor(item, fixo))]
+	for campo: String in item["extras"]:
+		if campo != fixo:
+			saida.append(TEXTOS[campo] % roundi(float(item["extras"][campo])))
+	return saida
+
+
+## O que veio do arquivo salvo é mesmo uma peça?
+static func serve(item: Variant) -> bool:
+	return item is Dictionary and item.get("encaixe") in ENCAIXES and _r()["itens"]["raridades"].has(item.get("raridade", "")) \
+		and int(item.get("nivel", 0)) >= 1 and item.get("extras") is Dictionary
+
+
+static func _r() -> Dictionary:
+	return Dados.tabela("rpg")

@@ -34,7 +34,7 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 
 ## Fatias
 1. Entrada da ponte: feita.
-2. **Mundo aberto pequeno (a próxima):** uma região para andar livremente, com três povoados de tamanhos e densidades diferentes, conquista, corrupção visível, dificuldade que sobe, nível, habilidades e itens.
+2. **Mundo aberto pequeno (jogável; falta equilíbrio e atividades dos lugares):** uma região para andar livremente, com três povoados de tamanhos e densidades diferentes, conquista, corrupção visível, dificuldade que sobe, nível, habilidades e itens.
 3. Mais regiões, tipos de cidade e inimigos, conforme o elenco crescer.
 
 ## Encomendas ao Estúdio de Personagens
@@ -51,3 +51,4 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 - 2026-12-23: Usuário pediu mundo de verdade, com lugares e animais, e fixou: criatura só no Estúdio de Personagens. Game designer entregou `mundo-vivo.md` (9 paisagens, 17 tipos de lugar, eventos, animais) e `encomendas.md`. Diretor aprovou.
 - 2026-12-23: Combate: luta refeita ao estilo do gênero (golpe em arco, segurar repete, 7 lacaios, 3 habilidades, Domingos chefe). Diretor conferiu e aceitou 98% de vitórias do piloto mediano na ponte, por ser o primeiro lugar; o aperto vem das cidades.
 - 2026-12-23: Programador: Vale do Ermo andável (3 povoados, 5 paisagens, 7 lugares, mapa, corrupção). Diretor conferiu, juntou com a luta nova e abriu a etapa B: conquistar dentro do mundo.
+- 2026-12-24: Programador: etapa B, conquista dentro do mundo aberto (chefes, dobre, níveis, itens no corpo, save, vitória do vale). Diretor rodou os testes, conferiu as fotos e aprovou para o usuário jogar. Pendente: retomada, atividades dos 7 lugares, equilíbrio (folgado para o mediano; só colher ainda toma dois lugares) e teste em celular.

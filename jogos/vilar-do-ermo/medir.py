@@ -2,7 +2,7 @@
 Mede o equilíbrio e o ritmo da luta com o piloto automático (sem desenho, acelerado).
 
 Uso:
-    python3 jogos/vilar-do-ermo/medir.py [--partidas 40] [--esquiva 0.65] [--kit 0] [--vagar 1]
+    python3 jogos/vilar-do-ermo/medir.py [--partidas 40] [--esquiva 0.65] [--vagar 1]
     python3 jogos/vilar-do-ermo/medir.py --bancada        # só o golpe, em bonecos parados
 
 Joga cada estratégia (misturar, colher, erguer) com as mesmas sementes e resume.
@@ -22,7 +22,6 @@ from comum import SAIDA, erros_de, rodar_godot  # noqa: E402
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--partidas", type=int, default=40)
 p.add_argument("--esquiva", default="0.65")
-p.add_argument("--kit", default="0")
 p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
 p.add_argument("--ajuste", default="", help="experimento: inimigos/cepo/dano:30,rpg:habilidades/estalar/recarga_s:6")
 p.add_argument("--so", default="misturar,colher,erguer")
@@ -43,7 +42,7 @@ def rodar(nome, *extra):
 
 def lote(tarefa):
     e, ini, fim = tarefa
-    linhas = rodar(f"{e}-{ini}", f"--estrategia={e}", f"--sementes={ini}-{fim}", f"--esquiva={a.esquiva}", f"--kit={a.kit}", f"--vagar={a.vagar}")
+    linhas = rodar(f"{e}-{ini}", f"--estrategia={e}", f"--sementes={ini}-{fim}", f"--esquiva={a.esquiva}", f"--vagar={a.vagar}")
     return [json.loads(l[8:]) for l in linhas if l.startswith("PARTIDA ")]
 
 
@@ -55,7 +54,7 @@ estrategias = a.so.split(",")
 tarefas = [(e, i, min(i + 9, a.partidas - 1)) for e in estrategias for i in range(0, a.partidas, 10)]
 with ThreadPoolExecutor(a.processos) as fila:
     tudo = sum(fila.map(lote, tarefas), [])
-print(f"{a.ajuste} esquiva {a.esquiva}, vagar {a.vagar}, kit {a.kit}")
+print(f"{a.ajuste} esquiva {a.esquiva}, vagar {a.vagar}")
 print("estratégia  partidas  vence  duração (vitórias)  calor final  dano  erguidos  colhidos  habilid.  onde perde")
 for e in estrategias:
     r = [x for x in tudo if x["e"] == e]

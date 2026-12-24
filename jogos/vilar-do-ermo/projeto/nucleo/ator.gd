@@ -116,6 +116,17 @@ func soltar() -> void:
 		locomover(0.0)
 
 
+## Volta da morte (no marco): de pé, sem mistura.
+func levantar() -> void:
+	acao = "idle"
+	_vez += 1
+	_marcos.clear()
+	tocador.speed_scale = 1.0
+	tocador.stop(true)
+	tocador.play("idle", 0.0)
+	tocador.advance(0.0)
+
+
 ## Segura o desenho por um instante no golpe (o tempo das regras não para; o desenho alcança depois).
 func congelar(segundos: float) -> void:
 	if ocupado():

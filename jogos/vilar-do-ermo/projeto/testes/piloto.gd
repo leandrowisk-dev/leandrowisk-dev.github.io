@@ -19,7 +19,7 @@ const VAGAR_GOLPE: Array[float] = [0.1, 0.5]
 const VAGAR_CORPO: Array[float] = [0.3, 0.8]
 const VAGAR_CAMINHO: Array[float] = [0.6, 1.6]
 
-var partida: Partida
+var partida: Luta
 var estrategia := "misturar"  # misturar | colher | erguer | parado
 var esquiva := 0.65
 ## 1 = vagar de pessoa mediana; 0 = máquina; 2 = quem está aprendendo.
@@ -41,7 +41,7 @@ var _pensa_golpe := 0.0
 var _batendo := false
 
 
-func preparar(qual: Partida, como: String, semente: int, habilidade := 0.65, demora := 1.0) -> void:
+func preparar(qual: Luta, como: String, semente: int, habilidade := 0.65, demora := 1.0) -> void:
 	partida = qual
 	estrategia = como
 	esquiva = habilidade
@@ -221,7 +221,7 @@ func _querer_corpo() -> Array:
 	var f := partida.frade as Frade
 	var falta := f.vida_maxima - f.vida
 	var cabe := partida.contas() < partida.contas_maximas
-	var custo := int(partida.regras["erguer"]["custo_calor"])
+	var custo := partida.custo_de_erguer()
 	var melhor: Corpo = null
 	for c in partida.corpos:
 		if c.usavel() and f.position.distance_to(c.position) < 7.0 and (melhor == null \

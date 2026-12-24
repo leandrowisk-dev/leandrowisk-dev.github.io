@@ -169,9 +169,3 @@ func teste_os_dois_ao_mesmo_tempo_vale_a_derrota() -> void:
 	await passos(2)
 	igual(p.estado, Partida.Estado.PERDENDO, "estado")
 	await fechar()
-
-
-func teste_kit_aumenta_o_calor_maximo() -> void:
-	await abrir({"kit": 1})
-	igual(p.frade.vida, 120, "calor inicial com o Kit de Couro")
-	await fechar()

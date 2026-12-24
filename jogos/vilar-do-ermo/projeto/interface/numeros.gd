@@ -10,6 +10,8 @@ const LETRA := 40
 const SOMA := 0.35
 
 var _soltos: Array[Dictionary] = []
+## Tranqueira apanhando: {onde, parte, t}
+var _lenha: Dictionary = {}
 
 
 func _ready() -> void:
@@ -23,6 +25,10 @@ func _ready() -> void:
 			_soltos[-1]["tamanho"] = 52)
 	Eventos.dizimo_pago.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.CALOR.lightened(0.2), 26, null, "+"))
 	Eventos.calor_colhido.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.CALOR.lightened(0.2), 38, null, "+"))
+	Eventos.xp_ganha.connect(func(quanto: int, de: Vector3) -> void:
+		if quanto > 0:
+			_por(de + Vector3(0, 1.0, 0), quanto, Color(0.72, 0.78, 0.95), 25, null, "+"))
+	Eventos.tranqueira_ferida.connect(func(_id: String, onde: Vector3, parte: float) -> void: _lenha = {"onde": onde + Vector3(0, 1.9, 0), "parte": parte, "t": 2.5})
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _soltos.clear())
 
 
@@ -48,6 +54,11 @@ func _por(onde: Vector3, valor: int, cor: Color, tamanho: int, alvo: Variant, si
 
 
 func _process(delta: float) -> void:
+	if not _lenha.is_empty():
+		_lenha["t"] -= delta
+		if _lenha["t"] <= 0.0 or _lenha["parte"] <= 0.0:
+			_lenha = {}
+		queue_redraw()
 	if _soltos.is_empty():
 		return
 	for n in _soltos:
@@ -61,6 +72,10 @@ func _draw() -> void:
 	if camera == null:
 		return
 	var fonte := get_theme_default_font()
+	if not _lenha.is_empty():
+		var c := camera.unproject_position(_lenha["onde"])
+		draw_rect(Rect2(c - Vector2(74, 9), Vector2(148, 18)), Color(0.075, 0.07, 0.085, 0.9))
+		draw_rect(Rect2(c - Vector2(70, 5), Vector2(140.0 * float(_lenha["parte"]), 10)), Color(0.85, 0.62, 0.32))
 	# uma letra só, esticada: tamanhos diferentes criariam uma folha de letras cada um. Contornos antes, para saírem juntos
 	for contorno: bool in [true, false]:
 		for n in _soltos:

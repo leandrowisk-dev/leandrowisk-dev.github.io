@@ -25,7 +25,7 @@
     "lacaio_de_elite": {"vem_de": ["capataz", "chefe"], "vida_vezes": 1.6, "dano_vezes": 1.4, "escala": 1.08, "maximo": 2},
     "sem_lacaio": {"atacantes_no_venancio": 4, "inimigo_hesita_vezes": 0.0, "inimigo_recua": false},
     "formacao": {"por_fila": 3, "distancia_lado": 1.1, "distancia_fila": 1.2},
-    "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0}
+    "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0, "apos_morte_um_a_cada_s": 1.0, "calor_por_s": 12}
   },
   "habilidades": {
     "avancar": {
@@ -119,7 +119,7 @@
     "quarteirao_incompleto_repovoa": true
   },
   "salvar": {
-    "arquivo": "user://mundo.json", "versao": 2, "a_cada_s": 20.0, "so_fora_de_combate": true,
+    "arquivo": "user://mundo.json", "versao": 2, "copia_do_ilegivel": "user://mundo-ilegivel.json", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "campos": ["versao", "semente", "nivel", "xp", "pontos", "graus", "treinos", "equipado", "bolsa", "habilidades_equipadas", "ultimo_marco", "lacaios", "quarteiroes", "lugares", "retomada", "tempo_jogado_s"],
     "progresso_antigo": {"arquivo": "user://progresso.json", "se_kit_1": {"encaixe": "peito", "nivel": 1, "raridade": "simples"}}
@@ -134,7 +134,7 @@
     "miliciano": {
       "base": "cepo", "nome": "o Miliciano", "fatia": 2, "xp": 14, "desde_forca": 2, "elite": false,
       "vida_vezes": 1.25, "dano_vezes": 1.1, "ritmo_ataque": 0.95, "escala": 1.03, "tom": "#9DA6B4",
-      "recua": false, "hesita_vezes": 0.0, "alvo_preferido": "lacaio"
+      "recua": false, "hesita_vezes": 0.0, "alvo_preferido": "lacaio", "procura_lacaio_a": 7.0
     },
     "corredeira": {
       "base": "restolha", "nome": "a Corredeira", "fatia": 2, "xp": 8, "desde_forca": 2, "elite": false,
@@ -160,21 +160,31 @@
     "estevao": {
       "base": "cepo", "nome": "Estêvão Gil", "fatia": 2, "xp": 100, "elite": true, "chefe": true,
       "vida_vezes": 4.5, "dano_vezes": 1.25, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
-      "junto": {"tipo": "restolha", "nome": "Constança Gil", "vida_vezes": 3.0, "dano_vezes": 1.3, "escala": 1.0, "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.5}},
+      "junto": {"tipo": "constanca", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.5}},
       "chama_grupo_com_vida": [0.5]
+    },
+    "constanca": {
+      "base": "restolha", "nome": "Constança Gil", "fatia": 2, "xp": 40, "elite": true,
+      "vida_vezes": 3.0, "dano_vezes": 1.3, "escala": 1.0, "recua": false
+    },
+    "cravo": {
+      "base": "domingos", "nome": "Domingos, o Cravo", "fatia": 2, "xp": 60, "elite": true, "chefe": false,
+      "vida_vezes": 0.4, "dano_vezes": 0.85, "chama_grupo_com_vida": []
     },
     "almotace": {
       "base": "cepo", "nome": "o Almotacé", "fatia": 2, "xp": 160, "elite": true, "chefe": true,
-      "vida_vezes": 6.5, "dano_vezes": 1.25, "ritmo_ataque": 0.9, "escala": 1.08, "tom": "#A8606A", "recua": false, "imunidade_tropeco_s": 4.0,
+      "vida_vezes": 5.5, "dano_vezes": 1.1, "ritmo_ataque": 0.9, "escala": 1.08, "tom": "#A8606A", "recua": false, "imunidade_tropeco_s": 4.0,
+      "junto": {"tipo": "cravo", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.6}},
       "ordem": {"animacao": "alert", "dura_anim_s": 1.97, "raio": 10.0, "vale_s": 8.0, "pausa_vezes": 0.6, "tira_hesitacao": true, "tira_recuo": true, "recarga_s": 16.0, "interrompe": "tropeco"},
       "chama_grupo_com_vida": [0.66, 0.33]
     }
   },
   "composicao_por_forca": {
     "_conta": "pesos do sorteio; usar a ultima linha cuja forca nao passe da F do lugar",
-    "0": {"restolha": 60, "cepo": 40},
-    "2": {"restolha": 42, "cepo": 34, "miliciano": 10, "corredeira": 14},
-    "4": {"restolha": 30, "cepo": 28, "miliciano": 18, "corredeira": 14, "rezadeira": 10},
-    "7": {"restolha": 22, "cepo": 22, "miliciano": 28, "corredeira": 16, "rezadeira": 12}
+    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira"]},
+    "0": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16},
+    "2": {"vizinha": 20, "ajudante": 26, "restolha": 20, "cepo": 16, "miliciano": 8, "corredeira": 10},
+    "4": {"vizinha": 12, "ajudante": 22, "restolha": 18, "cepo": 14, "miliciano": 14, "corredeira": 12, "rezadeira": 8},
+    "7": {"vizinha": 6, "ajudante": 18, "restolha": 18, "cepo": 14, "miliciano": 20, "corredeira": 14, "rezadeira": 10}
   }
 }

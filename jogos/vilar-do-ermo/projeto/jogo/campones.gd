@@ -6,8 +6,9 @@ extends Lutador
 signal percebeu
 signal terminou_o_aviso
 signal chegou_ao_posto
+signal caiu(quem: Lutador)
 
-enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA }
+enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE }
 
 var partida: Palco
 ## Do grupo dele: quem dá o aviso, e se só sobrou este.
@@ -33,9 +34,21 @@ var _alvo_golpe: Lutador
 var _agarrado: Lutador
 var _chamados := 0
 var _vai_chamar := false
+## Força do lugar com que esta pessoa nasceu.
+var forca := 0
+## Ronda: para onde anda enquanto não percebeu ninguém. INF = fica parado.
+var passeio := Vector3.INF
+## O outro da dupla caiu: descansa menos entre os golpes.
+var pausa_vezes := 1.0
+## Ordem do Capataz: por quanto tempo ainda vale e quanto encurta a pausa.
+var _mandado := 0.0
+var _mandado_pausa := 1.0
+var _especial := 0.0
+var _volta := 0.0
+var _volta_ponto := Vector3.ZERO
 
 
-static func novo(da_partida: Palco, o_tipo: String, onde: Vector3) -> Campones:
+static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Campones:
 	var c := Campones.new()
 	c.name = o_tipo.capitalize()
 	c.partida = da_partida
@@ -43,20 +56,42 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3) -> Campones:
 	c.position = onde
 	c.equipe = "vila"
 	c.tipo = o_tipo
-	c.ficha = ficha_de(o_tipo)
+	c.forca = f
+	c.ficha = com_forca(ficha_de(o_tipo), f)
 	c.ritmo_queda = float(Dados.tabela("regras")["corpo"]["ritmo_queda"])
 	c.ator.slug = c.ficha["slug"]
 	c.nome = c.ficha["nome"]
-	c.vida_maxima = int(c.ficha["vida"])
+	c.vida_maxima = roundi(float(c.ficha["vida"]))
 	c.velocidade = float(c.ficha["velocidade"])
-	c.dano = int(c.ficha["dano"])
+	c.dano = roundi(float(c.ficha["dano"]))
 	c.alcance = float(c.ficha["alcance"])
 	c.cone = float(c.ficha["cone"])
 	c.ritmo_ataque = float(c.ficha["ritmo_ataque"])
 	c._cerco = c.ficha.get("cerco_distancia", c._medo["cerco_distancia"])
+	if c.ficha.has("fica_a"):
+		c._cerco = [float(c.ficha["fica_a"]) - 0.5, float(c.ficha["fica_a"]) + 0.5]
 	c._distancia_cerco = da_partida.sorte.randf_range(c._cerco[0], c._cerco[1])
 	c._olhar = c._sortear("olhar_vizinho_cada_s")
+	c._especial = da_partida.sorte.randf_range(1.0, 4.0)
 	return c
+
+
+## F do lugar: vida, dano no Venâncio e dano em lacaio crescem cada um pela sua conta.
+static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
+	var d: Dictionary = Dados.tabela("mundo")["dificuldade"]
+	for par: Array in [["vida", "vida_por_forca"], ["dano", "dano_por_forca"], ["dano_segundo", "dano_por_forca"], ["dano_em_lacaio", "dano_em_lacaio_por_forca"]]:
+		if f.has(par[0]):
+			f[par[0]] = float(f[par[0]]) * (1.0 + float(d[par[1]]) * quanto)
+	return f
+
+
+## Experiência que ele vale na queda.
+func xp() -> float:
+	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca)
+
+
+func de_elite() -> bool:
+	return ficha.get("elite", false) or ficha.get("chefe", false)
 
 
 ## Ficha completa: a de regras.json, por cima da base dela, e as variantes de rpg.json (campos _vezes multiplicam).
@@ -93,7 +128,7 @@ func acordado() -> bool:
 
 
 func na_luta() -> bool:
-	return vivo() and estado not in [Estado.DORME, Estado.ENTRA]
+	return vivo() and estado not in [Estado.DORME, Estado.ENTRA, Estado.FOGE]
 
 
 ## Entra em cena andando de fora do bairro (de trás das árvores, pela porta) até o posto.
@@ -135,7 +170,7 @@ func golpeando() -> bool:
 ## Um vizinho caiu por perto.
 func ver_queda(onde: Vector3) -> void:
 	# sem exército em pé, ninguém tem medo dele; e há quem nunca recue
-	if partida.sem_exercito() or not ficha.get("recua", true):
+	if partida.sem_exercito() or not ficha.get("recua", true) or _mandado > 0.0:
 		return
 	if parado or not vivo() or _sem_recuo > 0.0 or estado == Estado.ENTRA or global_position.distance_to(onde) > float(_medo["recuar_raio"]):
 		return
@@ -150,12 +185,28 @@ func ver_queda(onde: Vector3) -> void:
 
 ## Um vizinho foi erguido por perto. Golpe já começado continua.
 func espantar(onde: Vector3, segundos: float, intervalo: float) -> void:
-	if ficha.get("chefe", false) or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA]:
+	if ficha.get("chefe", false) or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA]:
 		return
 	_sem_susto = intervalo
 	ator.soltar()
 	olhar_para(onde)
 	estado = Estado.ESPANTO
+	_t = segundos
+
+
+## O Capataz mandou: por uns segundos bate mais seguido e não tem medo.
+func receber_ordem(segundos: float, pausa: float) -> void:
+	_mandado = segundos
+	_mandado_pausa = pausa
+	_pausa *= pausa
+
+
+## O lugar caiu: larga tudo, corre para longe e some.
+func fugir(segundos: float) -> void:
+	partida.vez.soltar(self)
+	remove_from_group(GRUPO)
+	ator.soltar()
+	estado = Estado.FOGE
 	_t = segundos
 
 
@@ -169,6 +220,7 @@ func parar() -> void:
 func morrer() -> void:
 	partida.vez.soltar(self)
 	super()
+	caiu.emit(self)
 	partida.queda_na_vila(self)
 
 
@@ -183,6 +235,8 @@ func apanhar(quanto: int, de: Lutador) -> bool:
 		while _chamados < partes.size() and vida <= vida_maxima * float(partes[_chamados]):
 			_chamados += 1
 			_vai_chamar = true
+	if vivo() and estado == Estado.NOMEIA:  # qualquer dano cala quem chama pelo nome
+		tropecar()
 	if vivo() and not parado:
 		percebeu.emit()
 		if estado in [Estado.DORME, Estado.AVISA, Estado.OUVE]:
@@ -218,7 +272,18 @@ func _pensar(delta: float) -> void:
 	_pausa -= delta
 	_sem_susto -= delta
 	_sem_recuo -= delta
+	_mandado -= delta
+	_especial -= delta
 	match estado:
+		Estado.DORME:
+			if passeio != Vector3.INF and position.distance_to(passeio) > 0.4:
+				_andar_ate(passeio)
+				direcao *= float(Dados.tabela("mundo")["conquista"]["bando"]["passeio_vezes"])
+		Estado.FOGE:
+			_andar_ate(position + _para_longe(partida.frade.global_position) * 4.0)
+			if _t <= 0.0:
+				partida.camponeses.erase(self)
+				queue_free()
 		Estado.ENTRA:
 			_entrar(delta)
 		Estado.OUVE:
@@ -271,11 +336,16 @@ func _esperar_a_vez(delta: float) -> void:
 	if _vai_chamar:
 		_chamar()
 		return
+	if _usar_o_seu():
+		return
 	var alvo := _escolher_alvo()
 	if alvo == null:
 		return
-	if _pausa <= 0.0 and partida.vez.pedir(self, alvo):
+	# quem chama pelo nome fica atrás enquanto houver morto para soltar
+	var de_longe := ficha.has("fica_a") and not partida.lacaios.is_empty()
+	if not de_longe and _pausa <= 0.0 and partida.vez.pedir(self, alvo):
 		estado = Estado.CHEGA
+		_comecar_volta(alvo)
 		_t = float(_medo["desistir_s"])
 		return
 	var d := distancia(alvo)
@@ -300,6 +370,44 @@ func _esperar_a_vez(delta: float) -> void:
 		olhar_para(alvo.global_position)
 
 
+## Ordem do Capataz e chamado da Rezadeira: animação longa, com hora para interromper.
+func _usar_o_seu() -> bool:
+	if _especial > 0.0:
+		return false
+	if ficha.has("ordem"):
+		var o: Dictionary = ficha["ordem"]
+		var ouvem := partida.camponeses.filter(func(c: Campones) -> bool: return c != self and c.na_luta() and distancia(c) <= float(o["raio"]))
+		if ouvem.size() < 2 or distancia(partida.frade) > float(o["raio"]) + 2.0:
+			return false
+		_especial = float(o["recarga_s"])
+		estado = Estado.ORDENA
+		olhar_para(partida.frade.global_position)
+		agir("alert")
+		Eventos.ordem_anunciada.emit(self, float(o["raio"]), ator.duracao)
+		return true
+	if ficha.has("chamar_pelo_nome"):
+		var n: Dictionary = ficha["chamar_pelo_nome"]
+		for l in partida.lacaios:
+			if _alvejavel(l) and distancia(l) <= float(n["raio"]):
+				_especial = float(n["recarga_s"])
+				estado = Estado.NOMEIA
+				olhar_para(l.global_position)
+				agir("alert")
+				Eventos.nome_anunciado.emit(self, float(n["raio"]), ator.duracao)
+				return true
+	return false
+
+
+## A Corredeira não vem de frente: rodeia o exército e chega por trás do Venâncio.
+func _comecar_volta(alvo: Lutador) -> void:
+	_volta = 0.0
+	if ficha.has("da_a_volta") and alvo == partida.frade:
+		var lado := 2.2 if partida.sorte.randf() < 0.5 else -2.2
+		_volta = 2.5
+		_volta_ponto = alvo.position + _para_longe(alvo.position).rotated(Vector3.UP, lado) * float(ficha["da_a_volta"])
+		_volta_ponto = terreno.limitar(alvo.position, _volta_ponto, raio) if terreno else _volta_ponto
+
+
 func _investir() -> void:
 	var alvo := partida.vez.alvo_de(self)
 	if not _alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA:
@@ -311,7 +419,10 @@ func _investir() -> void:
 	var parada := minf(float(_medo["hesitar_distancia"]), float(_cerco[0]))
 	match estado:
 		Estado.CHEGA:
-			if d <= parada:
+			_volta -= get_physics_process_delta_time()
+			if _volta > 0.0 and position.distance_to(_volta_ponto) > 1.0:
+				_andar_ate(_volta_ponto)
+			elif d <= parada:
 				estado = Estado.HESITA
 				_t = _hesitacao()
 			else:
@@ -329,6 +440,8 @@ func _investir() -> void:
 
 
 func _hesitacao() -> float:
+	if _mandado > 0.0:
+		return 0.0
 	if partida.sem_exercito():
 		return float(Dados.tabela("rpg")["exercito"]["sem_lacaio"]["inimigo_hesita_vezes"])
 	return _sortear_de(ficha["hesitar_s"]) * float(ficha.get("hesita_vezes", 1.0)) \
@@ -340,7 +453,7 @@ func _trocar_pela_isca(alvo: Lutador) -> Lutador:
 	if ficha["alvo_preferido"] != "venancio" or alvo != partida.frade:
 		return alvo
 	for l in partida.lacaios:
-		if _alvejavel(l) and distancia(l) <= float(ficha["desvia_para_lacaio_a"]) and partida.vez.livre(l, self):
+		if _alvejavel(l) and distancia(l) <= float(ficha.get("desvia_para_lacaio_a", 0.0)) and partida.vez.livre(l, self):
 			partida.vez.pedir(self, l)
 			return l
 	return alvo
@@ -372,9 +485,9 @@ func _ao_marco(nome_do_marco: String) -> void:
 	elif nome_do_marco == "segundo" and _alvejavel(_agarrado):
 		if _agarrado == partida.frade:
 			partida.frade.call("ferir_de_novo")
-			_agarrado.apanhar(int(ficha["dano_segundo"]), self)
+			_agarrado.apanhar(roundi(float(ficha["dano_segundo"])), self)
 		else:
-			_agarrado.apanhar(int(ficha["dano_em_lacaio"]), self)
+			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])), self)
 
 
 func _alcanca(l: Variant) -> bool:
@@ -384,7 +497,7 @@ func _alcanca(l: Variant) -> bool:
 func _golpe_no_ponto() -> void:
 	if ficha.has("morde_anim_s"):
 		if _alvejavel(_agarrado):
-			_agarrado.apanhar(int(ficha["dano_em_lacaio"]) if _agarrado != partida.frade else dano, self)
+			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])) if _agarrado != partida.frade else dano, self)
 		return
 	var alvo := _alvo_golpe
 	if not _alcanca(alvo):
@@ -393,7 +506,7 @@ func _golpe_no_ponto() -> void:
 		if alvo == partida.frade and _alvo_golpe != partida.frade:
 			alvo = null
 	if alvo:
-		alvo.apanhar(int(ficha["dano_em_lacaio"]) if alvo != partida.frade else dano, self)
+		alvo.apanhar(roundi(float(ficha["dano_em_lacaio"])) if alvo != partida.frade else dano, self)
 	if not (ficha["descoberto_anim_s"] as Array).is_empty():
 		Eventos.lamina_presa.emit(global_position + global_basis.z * 1.16)
 
@@ -401,14 +514,18 @@ func _golpe_no_ponto() -> void:
 func _ao_terminar(acao: String) -> void:
 	if acao == "attack":
 		partida.vez.soltar(self)
-		_pausa = _sortear_de(ficha["pausa_entre_golpes_s"])
+		_pausa = _sortear_de(ficha["pausa_entre_golpes_s"]) * pausa_vezes * (_mandado_pausa if _mandado > 0.0 else 1.0)
 	elif acao == "death":
 		partida.virar_corpo(self)
 		return
 	elif acao == "alert":
 		if estado == Estado.AVISA:
 			terminou_o_aviso.emit()
-		if estado not in [Estado.AVISA, Estado.CHAMA]:
+		if estado == Estado.ORDENA:
+			partida.ordenar(self, ficha["ordem"])
+		elif estado == Estado.NOMEIA:
+			partida.chamar_pelo_nome(self, ficha["chamar_pelo_nome"])
+		if estado not in [Estado.AVISA, Estado.CHAMA, Estado.ORDENA, Estado.NOMEIA]:
 			return
 		_cercar()
 		return
@@ -433,7 +550,7 @@ func _recuar() -> void:
 func _escolher_alvo() -> Lutador:
 	var frade := partida.frade
 	var isca: Lutador = null
-	var ate := float(ficha.get("procura_lacaio_a", ficha.get("desvia_para_lacaio_a", 0.0)))
+	var ate := float(ficha.get("procura_lacaio_a", 0.0) if ficha["alvo_preferido"] == "lacaio" else ficha.get("desvia_para_lacaio_a", 0.0))
 	for l in partida.lacaios:
 		if _alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \
 				and (isca == null or distancia(l) < distancia(isca)):

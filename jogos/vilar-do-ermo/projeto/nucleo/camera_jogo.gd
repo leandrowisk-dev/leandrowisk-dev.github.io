@@ -21,6 +21,14 @@ func _ready() -> void:
 		_foco = alvo.global_position
 
 
+## Distância e ângulos de regras.json.
+func enquadrar_pelas_regras() -> void:
+	var c: Dictionary = Dados.tabela("regras")["camera"]
+	distancia = float(c["distancia"])
+	inclinacao = float(c["inclinacao"])
+	volta = float(c["volta"])
+
+
 ## Corta direto para o alvo (começo de partida).
 func saltar() -> void:
 	if alvo:

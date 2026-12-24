@@ -171,7 +171,8 @@ func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
 	if passo["piloto"] == "":
 		_andar(Vector3.ZERO)
 		return
-	_piloto = (load("res://testes/piloto.gd") as GDScript).new()
+	_piloto = (load("res://testes/piloto_mundo.gd") as GDScript).new()
+	_piloto.set("cuida_de_si", false)
 	_piloto.set("mover", _andar)
 	# o piloto fala em ações; a tela tem botões (o Corpo vale por dois)
 	_piloto.set("apertar", func(acao: String) -> void:
@@ -180,7 +181,7 @@ func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
 		elif acao == "colher":
 			_tocar_botao("Corpo", 0.45)
 		else:
-			_tocar_botao({"avancar": "Avançar"}.get(acao, acao.capitalize())))
+			_tocar_botao({"avancar": "Avançar", "usar": "Uso"}.get(acao, acao.capitalize())))
 	_piloto.set("segurar", _segurar_ataque)
 	add_child(_piloto)
 	_piloto.call("preparar", cena.get("partida"), passo["piloto"], int(passo.get("semente", 7)), float(passo.get("esquiva", 0.8)), float(passo.get("vagar", 1.0)))

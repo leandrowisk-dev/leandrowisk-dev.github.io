@@ -8,6 +8,8 @@ var pronto := false
 ## Só aparece (cortejo da vitória ou volta de quem se perdeu); não ocupa conta nova.
 var figurante := false
 var alvo: Lutador
+## Feito do corpo de um capataz ou chefe: maior e mais forte.
+var elite := false
 ## Segundos que ainda fica de pé; INF = até cair. Só quem veio a mais no cortejo tem prazo.
 var dura := INF
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
@@ -16,28 +18,59 @@ var _pausa := 0.0
 var _longe := 0.0
 var _risco: BaseMaterial3D
 var _forca_risco := 1.0
+var _lenha: Dictionary = {}
+var _sobra_de_cura := 0.0
+## Com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo.
+var _dano_exato := 0.0
 
 
-static func novo(da_partida: Palco, onde: Vector3) -> Lacaio:
+static func novo(da_partida: Palco, onde: Vector3, de_elite := false) -> Lacaio:
 	var l := Lacaio.new()
-	l.name = "Lacaio"
-	l.partida = da_partida
-	l.terreno = da_partida.terreno
-	l.position = onde
-	l.equipe = "frade"
-	l.max_atacantes = int(da_partida.regras["medo"]["atacantes_por_lacaio"])
-	l.ator.slug = l._r["slug"]
-	l.vida_maxima = int(l._r["vida"])
-	l.velocidade = float(l._r["velocidade"])
-	l.dano = int(l._r["dano"])
-	l.alcance = float(l._r["alcance"])
-	l.cone = float(l._r["cone"])
-	l.ritmo_ataque = float(l._r["ritmo_ataque"])
+	l.preparar(da_partida, onde, de_elite)
 	return l
+
+
+func preparar(da_partida: Palco, onde: Vector3, de_elite: bool) -> void:
+	name = "Lacaio"
+	elite = de_elite
+	partida = da_partida
+	terreno = da_partida.terreno
+	position = onde
+	equipe = "frade"
+	max_atacantes = int(da_partida.regras["medo"]["atacantes_por_lacaio"])
+	ator.slug = _r["slug"]
+	velocidade = float(_r["velocidade"])
+	aplicar_heroi()
+	alcance = float(_r["alcance"])
+	cone = float(_r["cone"])
+	ritmo_ataque = float(_r["ritmo_ataque"])
+
+
+## Os números vêm do nível, dos treinos e das peças do Venâncio. Quem está de pé guarda a parte da vida que tinha.
+func aplicar_heroi() -> void:
+	var e: Dictionary = Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]
+	var h := partida.heroi
+	var parte := float(vida) / vida_maxima
+	vida_maxima = roundi(float(_r["vida"]) * h.vezes("lacaio_vida_pct") * (float(e["vida_vezes"]) if elite else 1.0))
+	_dano_exato = float(_r["dano"]) * partida.bonus_de_dano_do_lacaio() * h.vezes("lacaio_dano_pct") * (float(e["dano_vezes"]) if elite else 1.0)
+	dano = roundi(_dano_exato)
+	if vida > 0:
+		vida = maxi(roundi(vida_maxima * parte), 1)
+
+
+## Chão frio: a terra dele fecha os ossos.
+func curar(quanto: float) -> void:
+	_sobra_de_cura += quanto
+	var inteiro := floori(_sobra_de_cura)
+	_sobra_de_cura -= inteiro
+	if vivo() and inteiro > 0:
+		vida = mini(vida + inteiro, vida_maxima)
 
 
 func _ready() -> void:
 	super()
+	if elite:
+		ator.scale = Vector3.ONE * float(Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]["escala"])
 	remove_from_group(GRUPO)  # debaixo do chão ninguém o acerta
 	_risco = ator.malhas[0].get_active_material(0).duplicate()
 	_forca_risco = _risco.emission_energy_multiplier
@@ -98,14 +131,20 @@ func _pensar(delta: float) -> void:
 		morrer()
 		return
 	velocidade = float(_r["velocidade"]) * (float(partida.ordem["velocidade"]) if partida.avancando() else 1.0)
+	if not is_instance_valid(alvo):  # voltou para casa: some de cena sem morrer
+		alvo = null
 	if _reve <= 0.0 or not _serve(alvo):
 		_reve = float(_r["trocar_alvo_s"])
 		alvo = _escolher()
+		_lenha = partida.tranqueira_perto(position, float(Dados.tabela("mundo")["conquista"]["tranqueira"]["lacaio_ataca_a"]))
 	if preso():
 		return
 	if _perdido(delta):
 		return
-	if alvo:
+	# lenha à mão vem antes de quem está do outro lado dela
+	if not _lenha.is_empty() and (alvo == null or distancia(alvo) > alcance and _ate_a_lenha() < 1.6):
+		_arrombar()
+	elif alvo:
 		_brigar()
 	elif partida.avancando():
 		if position.distance_to(_ponto_da_ordem()) > 1.2:
@@ -120,10 +159,34 @@ func _brigar() -> void:
 		_andar_ate(alvo.global_position)
 		return
 	olhar_para(alvo.global_position)
+	_golpear()
+
+
+func _golpear() -> void:
 	if _pausa <= 0.0:
 		agir("attack", ritmo_ataque)
 		var p: Array = _r["pausa_entre_golpes_s"]
 		_pausa = ator.duracao / ritmo_ataque + partida.sorte.randf_range(p[0], p[1])
+
+
+## O ponto da frente da pilha mais perto dele.
+func _na_lenha() -> Vector3:
+	var g: float = _lenha["giro"]
+	var ao_longo := Vector3(cos(g), 0, -sin(g))
+	var c := Vector3(_lenha["c"].x, 0, _lenha["c"].y)
+	return c + ao_longo * clampf((position - c).dot(ao_longo), -float(_lenha["larg"]) / 2.0, float(_lenha["larg"]) / 2.0)
+
+
+func _ate_a_lenha() -> float:
+	return _na_lenha().distance_to(position)
+
+
+func _arrombar() -> void:
+	if _ate_a_lenha() > alcance * 0.85:
+		_andar_ate(_na_lenha())
+		return
+	olhar_para(_na_lenha())
+	_golpear()
 
 
 func _seguir() -> void:
@@ -152,8 +215,11 @@ func _ponto_da_ordem() -> Vector3:
 
 func _golpe_no_ponto() -> void:
 	var a := alvo_a_frente(alcance, cone)
+	var quanto := floori(_dano_exato * (float(partida.ordem["dano"]) if partida.avancando() else 1.0) + partida.sorte.randf())
 	if a:
-		a.apanhar(roundi(dano * (float(partida.ordem["dano"]) if partida.avancando() else 1.0)), self)
+		a.apanhar(quanto, self)
+	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
+		partida.ferir_tranqueira(_lenha["id"], quanto)
 
 
 func _serve(c: Lutador) -> bool:

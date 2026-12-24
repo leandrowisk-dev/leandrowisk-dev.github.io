@@ -7,22 +7,10 @@ var _c: Dictionary = Dados.tabela("mundo")["cortejo"]
 var _passo: float = Dados.tabela("mundo")["andar"]["lacaio_velocidade_estrada"]
 
 
-static func novo_no_mundo(da_partida: Palco, onde: Vector3, o_cortejo: Cortejo) -> LacaioDoMundo:
+static func novo_no_mundo(da_partida: Palco, onde: Vector3, o_cortejo: Cortejo, de_elite := false) -> LacaioDoMundo:
 	var l := LacaioDoMundo.new()
-	l.name = "Lacaio"
-	l.partida = da_partida
-	l.terreno = da_partida.terreno
 	l.cortejo = o_cortejo
-	l.position = onde
-	l.equipe = "frade"
-	l.max_atacantes = int(da_partida.regras["medo"]["atacantes_por_lacaio"])
-	l.ator.slug = l._r["slug"]
-	l.vida_maxima = int(l._r["vida"])
-	l.velocidade = l._passo
-	l.dano = int(l._r["dano"])
-	l.alcance = float(l._r["alcance"])
-	l.cone = float(l._r["cone"])
-	l.ritmo_ataque = float(l._r["ritmo_ataque"])
+	l.preparar(da_partida, onde, de_elite)
 	return l
 
 

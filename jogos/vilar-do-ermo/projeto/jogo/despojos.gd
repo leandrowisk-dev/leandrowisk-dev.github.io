@@ -1,0 +1,154 @@
+class_name Despojos
+extends Node3D
+## O que a luta deixa: experiência, peças no chão, baús, prêmio da conquista e dos lugares do campo.
+
+var luta: Luta
+## Peças no chão: [{item, onde, resta, no}]
+var no_chao: Array[Dictionary] = []
+## Prêmio à espera de escolha: {lugar, itens} ou {lugar} (só falta o destino da cidade). Vazio = nada.
+var pendente: Dictionary = {}
+var _r: Dictionary = Dados.tabela("rpg")["quedas"]
+var _malha: Mesh
+var _tintas: Dictionary = {}
+var _cheia := 0.0
+
+
+func _init(da_luta: Luta) -> void:
+	name = "Despojos"
+	luta = da_luta
+
+
+func nivel() -> int:
+	return Itens.nivel_da_queda(luta.heroi.conquistas)
+
+
+## Alguém da vila caiu.
+func queda(c: Campones) -> void:
+	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
+	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]):
+		largar(Itens.sortear(luta.sorte, nivel()), c.position)
+
+
+func bau(tipo: String, onde: Vector3) -> void:
+	for i in int(_r[tipo]["itens"]):
+		largar(Itens.sortear(luta.sorte, nivel(), _r[tipo]["raridade_minima"]), onde)
+
+
+func largar(item: Dictionary, onde: Vector3) -> void:
+	if no_chao.size() >= int(_r["no_chao_maximo"]):
+		_tirar(_o_menos_querido())
+	var lado := Vector3(0.9, 0, 0).rotated(Vector3.UP, luta.sorte.randf_range(0, TAU))
+	var no := MeshInstance3D.new()
+	no.mesh = _forma()
+	no.material_override = _tinta(item["raridade"])
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	no.position = luta.terreno.limitar(onde, onde + lado, 0.4) + Vector3(0, 0.45, 0)
+	add_child(no)
+	no_chao.append({"item": item, "onde": Vector3(no.position.x, 0, no.position.z), "resta": float(_r["no_chao_dura_s"]), "no": no})
+	Eventos.item_caiu.emit(item, no.position)
+
+
+## O mais antigo entre os de menor raridade.
+func _o_menos_querido() -> int:
+	var ordem: Array = (Dados.tabela("rpg")["itens"]["raridades"] as Dictionary).keys()
+	var qual := 0
+	for i in no_chao.size():
+		if ordem.find(no_chao[i]["item"]["raridade"]) < ordem.find(no_chao[qual]["item"]["raridade"]):
+			qual = i
+	return qual
+
+
+func _tirar(i: int) -> void:
+	(no_chao[i]["no"] as Node).queue_free()
+	no_chao.remove_at(i)
+
+
+func _physics_process(delta: float) -> void:
+	_cheia -= delta
+	for i in range(no_chao.size() - 1, -1, -1):
+		var n := no_chao[i]
+		n["resta"] -= delta
+		(n["no"] as Node3D).rotation.y += delta * 2.0
+		if luta.frade.vivo() and luta.frade.position.distance_to(n["onde"]) <= float(_r["pega_a"]):
+			if luta.heroi.cabe_na_bolsa():
+				var item: Dictionary = n["item"]
+				_tirar(i)
+				luta.heroi.guardar(item)
+				Eventos.item_pego.emit(item, true)
+				continue
+			if _cheia <= 0.0:
+				_cheia = 6.0
+				Eventos.item_pego.emit(n["item"], false)
+		if n["resta"] <= 0.0:
+			_tirar(i)
+
+
+# --- prêmio da conquista ---
+
+## `ordem` = quantas conquistas já havia antes desta.
+func premiar(lugar: String, ordem: int) -> void:
+	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem)}
+
+
+## Escolheu uma das três. Bolsa cheia: a peça fica no chão, aos pés dele.
+func ficar_com(i: int) -> void:
+	if not pendente.has("itens"):
+		return
+	var item: Dictionary = pendente["itens"][clampi(i, 0, 2)]
+	pendente.erase("itens")
+	if luta.heroi.guardar(item):
+		Eventos.item_pego.emit(item, true)
+	else:
+		largar(item, luta.frade.position)
+
+
+# --- lugares do campo ---
+
+## Um prêmio simples, uma vez por lugar. Devolve o que dizer na tela.
+func premiar_local(local: Dictionary) -> String:
+	var regra: Dictionary = local["regra"]["premio"]
+	luta.heroi.ganhar_xp(float(Dados.tabela("locais")["uso"]["xp_do_lugar"]))
+	if regra.has("lacaio_de_elite"):
+		if (luta as Luta).pode_ter_elite() and luta.contas() < luta.contas_maximas:
+			var l := luta.nascer_lacaio(luta.frade.position + luta.frade.global_basis.z * 1.4, luta.frade.position, true)
+			luta.lacaios.append(l)
+			Eventos.contas_mudaram.emit(luta.contas())
+			return "um lacaio de elite se ergue"
+		regra = regra["se_ja_ha_dois"]
+	if regra.has("se_esgotar"):
+		regra = regra["se_esgotar"]
+	if regra.has("gume"):
+		luta.dar_gume(float(regra["gume"]["lacaio_dano_pct"]), float(regra["gume"]["dura_s"]))
+		return "lacaios com +%d%% de dano por 3 minutos" % int(regra["gume"]["lacaio_dano_pct"])
+	if regra.has("calor_maximo"):
+		luta.heroi.calor_fixo += int(regra["calor_maximo"])
+		luta.heroi.mudou.emit()
+		return "+%d de calor máximo" % int(regra["calor_maximo"])
+	var item := Itens.sortear(luta.sorte, nivel(), regra["raridade_minima"], regra.get("encaixe", ""))
+	largar(item, luta.frade.position)
+	return Itens.nome(item)
+
+
+# --- desenho ---
+
+func _forma() -> Mesh:
+	if _malha == null:
+		var s := SphereMesh.new()  # losango: esfera de quatro lados e um anel
+		s.radial_segments = 4
+		s.rings = 1
+		s.radius = 0.2
+		s.height = 0.62
+		_malha = s
+	return _malha
+
+
+func _tinta(raridade: String) -> StandardMaterial3D:
+	if not _tintas.has(raridade):
+		var m := StandardMaterial3D.new()
+		var cor := Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"]))
+		m.albedo_color = cor
+		m.emission_enabled = true
+		m.emission = cor
+		m.emission_energy_multiplier = 0.7
+		_tintas[raridade] = m
+	return _tintas[raridade]

@@ -13,6 +13,8 @@ var _colheu := false
 var _recarga := 0.0
 var _recarga_toda := 1.0
 var _brilho := 0.0
+## Nível em que a habilidade abre; 0 = já é dele.
+var _abre_em := 0
 ## Corpo: quais dos dois usos valem agora.
 var _usos := [false, false]
 var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
@@ -41,6 +43,7 @@ func _ready() -> void:
 			_recarga = segundos
 			_recarga_toda = segundos)
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _recarga = 0.0)
+	Eventos.voltou.connect(func() -> void: _recarga = 0.0)
 	# a tela sumiu por baixo do dedo (pausa, fim): solta
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
@@ -71,6 +74,17 @@ func _soltar(valendo: bool) -> void:
 		Eventos.botao_apertado.emit("erguer")
 	_colheu = false
 	Eventos.botao_solto.emit(acao)
+	queue_redraw()
+
+
+func trancar(nivel: int) -> void:
+	if nivel == _abre_em:
+		return
+	_abre_em = nivel
+	if nivel > 0:
+		acender(false)
+	else:
+		_brilho = 1.0
 	queue_redraw()
 
 
@@ -114,6 +128,8 @@ func _draw() -> void:
 	var estado := "1" if aceso else "0"
 	if acao == "corpo":
 		estado = ("1" if _usos[0] else "0") + ("1" if _usos[1] else "0")
+	if _abre_em > 0:
+		estado = "t"
 	Caras.por(self, "%s-%s" % [acao, estado], Rect2(Vector2.ZERO, size))
 	var meio := size / 2.0
 	if _recarga > 0.0:  # fatia escura que se abre como relógio, e os segundos

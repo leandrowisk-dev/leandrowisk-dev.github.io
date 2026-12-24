@@ -1,6 +1,6 @@
 extends Node
 ## Mede o equilíbrio e o ritmo da luta: joga N partidas por estratégia, sem desenho, o mais rápido que der.
-## godot --headless --path projeto --fixed-fps 60 res://testes/medir.tscn -- --estrategia=misturar --sementes=0-19 [--esquiva=0.65] [--kit=0] [--vagar=1]
+## godot --headless --path projeto --fixed-fps 60 res://testes/medir.tscn -- --estrategia=misturar --sementes=0-19 [--esquiva=0.65] [--vagar=1]
 ## --estrategia=bancada mede só o golpe, em bonecos parados: atraso do toque ao acerto e dano em 5 s.
 
 ## Inimigo acordado a até isto do Venâncio conta como luta.
@@ -12,7 +12,7 @@ var _primeiro: Dictionary = {}
 
 
 func _ready() -> void:
-	var op := {"estrategia": "misturar", "sementes": "0-9", "esquiva": "0.65", "kit": "0", "vagar": "1"}
+	var op := {"estrategia": "misturar", "sementes": "0-9", "esquiva": "0.65", "vagar": "1"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -39,16 +39,16 @@ func _ready() -> void:
 	Eventos.calor_colhido.connect(func(_o: Vector3, _q: int) -> void: _soma["colhidos"] += 1)
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for s in range(int(faixa[0]), int(faixa[1]) + 1):
-		await _jogar(op["estrategia"], s, float(op["esquiva"]), int(op["kit"]), float(op["vagar"]))
+		await _jogar(op["estrategia"], s, float(op["esquiva"]), float(op["vagar"]))
 	get_tree().quit()
 
 
-func _jogar(estrategia: String, semente: int, esquiva: float, kit: int, vagar: float) -> void:
+func _jogar(estrategia: String, semente: int, esquiva: float, vagar: float) -> void:
 	seed(semente)
 	_primeiro.clear()
 	_soma = {"dano": 0, "erguidos": 0, "colhidos": 0, "luta": 0.0, "quedas": 0, "golpes": 0, "acertos": 0, "dano_dele": 0,
 		"dano_dos_lacaios": 0, "dano_das_ordens": 0, "lacaios_x_s": 0.0, "lacaios_caidos": 0, "derrubar": {}, "faz": {}, "habilidades": 0}
-	_p = Partida.nova({"semente": semente, "kit": kit})
+	_p = Partida.nova({"semente": semente})
 	add_child(_p)
 	var piloto: Node = load("res://testes/piloto.gd").new()
 	add_child(piloto)

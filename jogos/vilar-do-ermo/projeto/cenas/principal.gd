@@ -1,44 +1,364 @@
 extends Node3D
-## Cena principal: junta cenário, partida, câmera, tela e som, e troca de partida sem recarregar.
+## O jogo: junta a jornada, câmera, tela e som, e cuida de abrir, pausar, escolher, salvar e continuar.
 ## Métodos sem "_" podem ser chamados pelo robô de testes.
 
-enum Fase { ABERTURA, JOGANDO, PAUSA, VITORIA, DERROTA }
+enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA }
 
 const TITULO := "Vilar do Ermo"
 
-var partida: Partida
+var partida: Jornada
 var camera := CameraJogo.new()
 var hud := Hud.new()
 var controle := Controle.new()
 var efeitos := Efeitos.new()
 var sons := SonsDoJogo.new()
-var seta := SetaDoCaminho.new()
+var seta := SetaDoMundo.new()
+var conselhos := Conselhos.new()
+var mapa: Mapa
 var fase := Fase.ABERTURA
-var _zona := ""
+var _salvo_ha := 0.0
+var _espera_escolha := 0.0
+var _lugar := ""
+var _regra_salvar: Dictionary = Dados.tabela("rpg")["salvar"]
+var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
+var _venceu := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for slug: String in Dados.tabela("elenco"):  # nada de travar no primeiro chamado
 		Dados.cena(Dados.ficha(slug)["cena"])
-	add_child(CenarioPonte.new())
-	var c: Dictionary = Dados.tabela("regras")["camera"]
-	camera.distancia = float(c["distancia"])
-	camera.inclinacao = float(c["inclinacao"])
-	camera.volta = float(c["volta"])
+	for acao: Array in [["mapa", KEY_M], ["bolsa", KEY_I]]:
+		if not InputMap.has_action(acao[0]):
+			InputMap.add_action(acao[0])
+			var tecla := InputEventKey.new()
+			tecla.physical_keycode = acao[1]
+			InputMap.action_add_event(acao[0], tecla)
+	camera.enquadrar_pelas_regras()
 	efeitos.camera = camera
 	controle.camera = camera
 	add_child(camera)  # segue mesmo na pausa, para a abertura já nascer enquadrada
-	for no: Node in [controle, efeitos, sons, seta]:
+	for no: Node in [controle, efeitos, sons, seta, conselhos]:
 		no.process_mode = Node.PROCESS_MODE_PAUSABLE
 		add_child(no)
 	camera.make_current()
 	add_child(hud)
 	hud.pediu.connect(_escolher)
-	Eventos.venceu.connect(_venceu)
-	Eventos.perdeu.connect(_perdeu)
-	_nova_partida()
-	_abertura()
+	hud.ficha.fechou.connect(_fechar_ficha)
+	hud.escolha.escolheu.connect(_escolheu_cartao)
+	_escutar()
+	var tinha := Guardar.existe()
+	var salvo := Guardar.ler()
+	_nova_jornada(salvo)
+	_abertura(not salvo.is_empty(), tinha and salvo.is_empty())
+
+
+func _escutar() -> void:
+	Eventos.quarteirao_caiu.connect(func(l: String, _q: int) -> void:
+		hud.anunciar("Quarteirão tomado" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
+		_guardar())
+	Eventos.lugar_caiu.connect(func(l: String) -> void:
+		hud.anunciar("Você tomou %s" % partida.regiao.lugar(l).nome, Estilo.VERDE)
+		_espera_escolha = 2.4
+		_guardar())
+	Eventos.vale_tomado.connect(_vencer)
+	Eventos.nivel_subiu.connect(func(n: int) -> void: hud.anunciar("Nível %d" % n, Estilo.VERDE))
+	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome))
+	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % (quem.left(1).to_upper() + quem.substr(1)), Estilo.CALOR_BAIXO.lightened(0.25)))
+	Eventos.voltou.connect(func() -> void:
+		camera.saltar()
+		_guardar())
+	Eventos.viajou.connect(func(_p: String) -> void:
+		camera.saltar()
+		_guardar())
+	Eventos.heroi_mudou.connect(func() -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))  # peça ou ponto: salva logo que der
+	Eventos.item_pego.connect(func(i: Dictionary, cabe: bool) -> void: Eventos.aviso.emit(Itens.nome(i) if cabe else "Bolsa cheia", 2.0))
+	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void: Eventos.aviso.emit("%s: %s" % [nome, premio], 4.0))
+	Eventos.jogo_salvo.connect(func() -> void: _salvo_ha = 0.0)
+
+
+# --- jornada ---
+
+func _nova_jornada(salvo: Dictionary) -> void:
+	if partida:
+		remove_child(partida)
+		partida.queue_free()
+	if mapa:
+		hud.remove_child(mapa)
+		mapa.queue_free()
+	partida = Jornada.nova({"salvo": salvo})
+	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
+	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
+	hud.heroi = partida.heroi
+	add_child(partida)
+	for quem: Node in [controle, efeitos, sons]:
+		quem.set("frade", partida.frade)
+	seta.jornada = partida
+	conselhos.jornada = partida
+	conselhos.vistos = salvo.get("conselhos", [])
+	camera.alvo = partida.frade
+	camera.saltar()
+	mapa = Mapa.new(partida.mundo)
+	mapa.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud.add_child(mapa)
+	mapa.fechou.connect(_fechar_mapa)
+	mapa.marcou.connect(_marcar)
+	mapa.viajou.connect(_viajar)
+	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"]))
+	_lugar = ""
+	_venceu = salvo.get("venceu", false)
+
+
+## Jogando, ele fica um pouco à esquerda, longe dos botões; com painel aberto, sai de trás dele.
+func _enquadrar(com_painel: bool) -> void:
+	var em_pe := get_window().size.y > get_window().size.x
+	if com_painel:
+		camera.desvio = Vector2(0, 3.2) if em_pe else Vector2(3.6, 0.0)
+	else:
+		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7, 0.0)
+
+
+func _parar(nova_fase: Fase, com_painel := true) -> void:
+	fase = nova_fase
+	get_tree().paused = true
+	hud.jogando(false)
+	seta.hide()
+	_enquadrar(com_painel)
+
+
+func _comecar() -> void:
+	_enquadrar(false)
+	camera.distancia = float(Dados.tabela("regras")["camera"]["distancia"])
+	partida.frade.ator.process_mode = Node.PROCESS_MODE_INHERIT
+	hud.painel.fechar()
+	hud.jogando(true)
+	fase = Fase.JOGANDO
+	get_tree().paused = false
+
+
+func _abertura(tem_salvo: bool, estragado: bool) -> void:
+	_parar(Fase.ABERTURA)
+	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS  # parado, mas respirando
+	camera.saltar()
+	var linhas: Array[String] = ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."]
+	if tem_salvo:
+		var n := partida.mundo.conquistas()
+		linhas = ["Nível %d, %s, %s de jogo." % [partida.heroi.nivel, "nenhuma terra tomada" if n == 0 else ("1 terra tomada" if n == 1 else "%d terras tomadas" % n), _relogio(partida.tempo)]]
+	elif estragado:
+		linhas.append("O jogo salvo não abriu. Guardei uma cópia e comecei outro.")
+	if get_window().size.y > get_window().size.x:
+		linhas.append("Fica melhor com o celular deitado.")
+	var botoes: Array[String] = ["Começar"]
+	if tem_salvo:
+		botoes = ["Continuar", "Jogo novo"]
+	hud.painel.abrir(TITULO, Estilo.TEXTO, linhas, botoes)
+
+
+func _pausar() -> void:
+	if fase != Fase.JOGANDO or partida.acabou():
+		return
+	_parar(Fase.PAUSA)
+	hud.painel.abrir("Pausa", Estilo.TEXTO, ["Nível %d   %s de jogo   %d mortes" % [partida.heroi.nivel, _relogio(partida.tempo), partida.mortes],
+		"O jogo se salva sozinho."] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
+
+
+func _escolher(o_que: String) -> void:
+	match o_que:
+		"pausar":
+			_pausar()
+		"mapa":
+			_abrir_mapa()
+		"bolsa":
+			_abrir_ficha()
+		"Começar", "Continuar", "Voltar":
+			_comecar()
+		"Jogo novo":
+			hud.painel.abrir("Jogo novo", Estilo.TEXTO, ["O jogo salvo se perde."] as Array[String], ["Voltar", "Apagar e começar"] as Array[String])
+		"Apagar e começar":
+			Guardar.apagar()
+			_nova_jornada({})
+			_comecar()
+
+
+static func _relogio(s: float) -> String:
+	return "%d min" % ceili(s / 60.0)
+
+
+# --- mapa, bolsa e escolhas ---
+
+func _abrir_mapa() -> void:
+	if fase != Fase.JOGANDO or partida.acabou():
+		return
+	_parar(Fase.MAPA, false)
+	get_viewport().disable_3d = true  # o mapa cobre tudo: não paga o mundo por baixo
+	mapa.contas_ganhas = partida.heroi.contas_ganhas()
+	mapa.sem_viagem = partida.sem_viagem()
+	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
+
+
+func _fechar_mapa() -> void:
+	mapa.hide()
+	get_viewport().disable_3d = false
+	_comecar()
+
+
+func _marcar(id: String) -> void:
+	partida.destino = "" if partida.destino == id else id
+	_fechar_mapa()
+
+
+func _viajar(id: String) -> void:
+	_fechar_mapa()
+	if not partida.viajar(id):
+		Eventos.recusou.emit("viajar")
+
+
+func _abrir_ficha() -> void:
+	if fase != Fase.JOGANDO or partida.acabou():
+		return
+	_parar(Fase.FICHA)
+	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS
+	partida.frade.ator.rotation.y = deg_to_rad(camera.volta - 12.0) - partida.frade.rotation.y  # de frente para quem olha
+	var em_pe := get_window().size.y > get_window().size.x
+	camera.distancia *= 0.62 if em_pe else 0.55
+	camera.desvio = Vector2(0, 2.7) if em_pe else Vector2(2.35 if get_window().size.x > get_window().size.y * 2 else 3.2, 0.0)
+	hud.ficha.abrir(partida.heroi, "Nível" if partida.heroi.pontos > 0 and partida.heroi.bolsa.all(func(i: Dictionary) -> bool: return partida.heroi.ganho_ao_vestir(i) <= 0.0) else "Bolsa")
+
+
+func _fechar_ficha() -> void:
+	hud.ficha.hide()
+	_comecar()
+
+
+func _abrir_escolha() -> void:
+	var p := partida.despojos.pendente
+	var nome := partida.regiao.lugar(p["lugar"]).nome
+	_parar(Fase.ESCOLHA, false)
+	if p.has("itens"):
+		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi)
+	else:
+		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"])
+
+
+func _escolheu_cartao(i: int) -> void:
+	if partida.despojos.pendente.has("itens"):
+		partida.despojos.ficar_com(i)
+		_abrir_escolha()
+		return
+	_comecar()
+	partida.decidir(i == 1)
+	_guardar()
+
+
+func _vencer() -> void:
+	if _venceu:
+		return
+	_venceu = true
+	_parar(Fase.VITORIA)
+	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
+		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
+	_guardar()
+
+
+# --- salvar ---
+
+func _guardar() -> void:
+	if fase == Fase.ABERTURA:
+		return
+	var d := partida.to_dict()
+	d["conselhos"] = conselhos.vistos.duplicate()
+	d["venceu"] = _venceu
+	Guardar.gravar(d)
+
+
+# --- a cada quadro ---
+
+func _process(delta: float) -> void:
+	for par: Array in [["pausar", Fase.PAUSA, _pausar, _comecar], ["mapa", Fase.MAPA, _abrir_mapa, _fechar_mapa], ["bolsa", Fase.FICHA, _abrir_ficha, _fechar_ficha]]:
+		if Input.is_action_just_pressed(par[0]):
+			if fase == Fase.JOGANDO:
+				(par[2] as Callable).call()
+			elif fase == par[1]:
+				(par[3] as Callable).call()
+	if fase != Fase.JOGANDO:
+		return
+	_salvo_ha += delta
+	if _salvo_ha >= float(_regra_salvar["a_cada_s"]) and partida.pode_guardar():
+		_guardar()
+	_espera_escolha -= delta
+	if not partida.despojos.pendente.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
+		_abrir_escolha()
+		return
+	if Engine.get_process_frames() % 6 == 0:
+		_dizer_onde()
+
+
+func _dizer_onde() -> void:
+	var c := Vector2(partida.frade.position.x, partida.frade.position.z)
+	var l := partida.regiao.lugar_em(c)
+	var texto: String = _biomas[partida.regiao.paisagem_em(c)]["nome"]
+	if l:
+		texto = l.nome
+	elif not partida.mundo.local_atual.is_empty():
+		texto = partida.mundo.local_atual["nome"]
+	elif c.distance_to(partida.regiao.inicio) < 20.0:
+		texto = "São Romão do Ermo"
+	hud.dizer_onde(texto)
+	hud.dizer_objetivo(_objetivo(l))
+	var agora := l.id if l else ""
+	if agora != _lugar:
+		_lugar = agora
+		if l and partida.tempo > 1.0:
+			hud.anunciar(l.nome, Estilo.VERDE if partida.mundo.tomado(l.id) else Estilo.TEXTO)
+	var conquista := partida.conquista_aqui()
+	if conquista and conquista.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
+		efeitos.mostrar_praca(conquista.praca(), float(conquista.planta.regra["dobre"]["raio"]))
+	else:
+		efeitos.mostrar_praca(Vector3.INF, 1.0)
+
+
+## Uma linha com o que falta fazer.
+func _objetivo(l: Planta) -> String:
+	if not partida.comecou:
+		return ""
+	if l and partida.conquistas.has(l.id) and not partida.mundo.tomado(l.id):
+		var c: Conquista = partida.conquistas[l.id]
+		match c.etapa:
+			Conquista.Etapa.QUARTEIROES:
+				var q := l.quarteirao_em(Vector2(partida.frade.position.x, partida.frade.position.z))
+				var restam := 0
+				for b: Bando in c.quarteiroes[q]:
+					restam += b.restam()
+				return ("Quarteirão %d de %d: restam %d" % [q + 1, l.quarteiroes.size(), restam]) if restam > 0 else "Este quarteirão é seu. Siga a seta"
+			Conquista.Etapa.CHEFE:
+				return "Derrube quem manda aqui"
+			Conquista.Etapa.DOBRE:
+				return "Toque o dobre no meio da praça"
+		return "Segure a praça"
+	var id := partida.destino if partida.destino != "" else partida.mais_facil()
+	if id == "":
+		return "O vale é seu"
+	return "%s: %d m" % [_nome_de(id), roundi(partida.onde_fica(id).distance_to(partida.frade.position))]
+
+
+func _nome_de(id: String) -> String:
+	if id == Jornada.MOSTEIRO:
+		return "São Romão do Ermo"
+	var l := partida.regiao.lugar(id)
+	if l:
+		return l.nome
+	for q in partida.regiao.locais.lista:
+		if q["id"] == id:
+			return q["nome"]
+	return ""
+
+
+func _notification(aviso: int) -> void:
+	# app fora da tela: salva e o jogo espera
+	if aviso in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
+		if fase != Fase.ABERTURA:
+			_guardar()
+		_pausar()
 
 
 # --- o que o robô pode chamar ou conferir ---
@@ -47,12 +367,12 @@ func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
 
 
-func zona() -> String:
-	return partida.zona()
-
-
 func calor() -> int:
 	return partida.frade.vida
+
+
+func calor_maximo() -> int:
+	return partida.frade.vida_maxima
 
 
 func lacaios() -> int:
@@ -67,6 +387,22 @@ func corpos() -> int:
 	return partida.corpos.size()
 
 
+func nivel() -> int:
+	return partida.heroi.nivel
+
+
+func pecas_no_corpo() -> int:
+	return partida.heroi.equipado.size()
+
+
+func pecas_na_bolsa() -> int:
+	return partida.heroi.bolsa.size()
+
+
+func pontos() -> int:
+	return partida.heroi.pontos
+
+
 func chamando() -> bool:
 	return partida.frade.ator.acao == "summon"
 
@@ -75,36 +411,28 @@ func golpeando() -> bool:
 	return partida.frade.ator.acao == "attack"
 
 
-## Chamado na parte que se vê: o lacaio já rompendo a terra.
-func chamado_no_auge() -> bool:
-	return chamando() and partida.frade.ator.tempo > 1.3
-
-
 func corpo_ao_alcance() -> bool:
 	return pode_andar() and (partida.frade as Frade).pode_erguer()
 
 
-## O quadro mais pesado que as regras permitem, no largo: kit 1, 7 lacaios, 8 da vila (com o chefe) e 3 corpos.
-func montar_pior_quadro() -> void:
-	Dados.progresso["kit"] = 1
-	_nova_partida()
-	partida.grupos.clear()
-	partida.frade.position = Terreno.ponto(0, 32)
-	camera.saltar()
-	for i in 3:
-		var c := partida.criar_campones("restolha", Terreno.ponto(-3.0 + 2.6 * i, 29.5), true)
-		c.apanhar(999, partida.frade)
-	for i in 7:
-		var l := partida.nascer_lacaio(Terreno.ponto(-3.6 + 1.2 * i, 30.8 + 0.7 * (i % 2)), Terreno.ponto(0, 36)) as Lacaio
-		partida.lacaios.append(l)
-	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "domingos", "restolha", "ajudante", "vizinha", "cepo"]
-	for i in quem.size():
-		partida.criar_campones(quem[i], Terreno.ponto(-3.8 + 1.1 * i, 34.2 + 0.9 * (i % 2)), true).olhar_para(partida.frade.position)
-	Eventos.contas_mudaram.emit(7)
+func pode_andar() -> bool:
+	return fase == Fase.JOGANDO and not partida.frade.preso()
+
+
+func andou() -> bool:
+	return partida.frade.position.distance_to(Regiao.em3(partida.regiao.inicio)) > 0.8
+
+
+func comecou() -> bool:
+	return partida.comecou
+
+
+func inimigo_perto() -> bool:
+	return partida.inimigo_perto(5.0)
 
 
 func luta_cheia() -> bool:
-	return partida.camponeses.size() >= 5 and partida.contas() >= 4
+	return partida.camponeses.size() >= 5 and partida.contas() >= 3 and partida.sem_luta < 0.5
 
 
 func avancando() -> bool:
@@ -115,169 +443,172 @@ func estourou() -> bool:
 	return float((partida.frade as Frade).recargas.get("estalar", 0.0)) > 7.7
 
 
-func chefe_golpeando() -> bool:
-	return partida.camponeses.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.golpeando() and c.ator.tempo > 0.2 and c.ator.tempo < 0.36)
+func conquistas() -> int:
+	return partida.mundo.conquistas()
+
+
+func etapa(lugar: String) -> int:
+	return (partida.conquistas[lugar] as Conquista).etapa
+
+
+func etapa_do_casal() -> int:
+	return etapa("casal_do_souto")
+
+
+func contas() -> int:
+	return partida.contas_maximas
+
+
+func faltam(lugar: String) -> int:
+	return partida.mundo.faltam(lugar)
+
+
+func onde_estou() -> String:
+	return _lugar
+
+
+func destino_marcado() -> String:
+	return partida.destino
+
+
+func marco() -> String:
+	return partida.ultimo_marco
+
+
+func mortes() -> int:
+	return partida.mortes
+
+
+func uso() -> String:
+	return partida.uso_aqui()
+
+
+func ler_salvo(campo: String) -> bool:
+	return Guardar.ler().has(campo)
 
 
 func perder_calor(quanto: int) -> void:
 	(partida.frade as Frade).mudar_calor(-quanto)
 
 
-## Põe gente parada em volta, para foto e para conferir os botões sem depender da sorte.
-func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
-	partida.grupos.clear()
+## O último golpe: a morte pelo caminho normal.
+func matar() -> void:
+	partida.frade.apanhar(9999, null)
+
+
+func dar_niveis(quantos: int) -> void:
 	for i in quantos:
+		partida.heroi.ganhar_xp(partida.heroi.xp_para_subir() - partida.heroi.xp)
+
+
+func dar_peca(encaixe: String, nivel_dela: int, raridade: String) -> void:
+	partida.heroi.guardar(Itens.sortear(partida.sorte, int(nivel_dela), raridade, encaixe))
+
+
+## Exército de pé, sem passar pelo começo.
+func dar_exercito(quantos: int) -> void:
+	partida.comecou = true
+	if partida._primeiro:
+		partida._primeiro.dormir_de_novo()
+		partida._primeiro = null
+	partida.definir_contas(maxi(int(quantos), partida.contas_maximas))
+	for i in int(quantos):
+		partida.nascer_do_marco(partida.cortejo.lugar(i))
+
+
+## Leva o Venâncio e o exército para um ponto (x, avanço).
+func por_em(x: float, avanco: float) -> void:
+	partida.levar_para(Vector3(x, 0, -avanco))
+	camera.saltar()
+
+
+func ir_para_lugar(id: String) -> void:
+	var c := partida.onde_fica(id)
+	por_em(c.x, -c.z)
+
+
+func ir_para_quarteirao(id: String, i: int) -> void:
+	var c: Vector2 = partida.regiao.lugar(id).quarteiroes[int(i)]["c"]
+	por_em(c.x + 2.0, -c.y)
+
+
+## Dá o quarteirão, o chefe ou o lugar por vencido, pelo caminho das regras.
+func vencer_quarteiroes(id: String) -> void:
+	var c: Conquista = partida.conquistas[id]
+	for q: Array in c.quarteiroes:
+		for b: Bando in q:
+			if b.fase != Bando.Fase.VENCIDO:
+				b.dar_por_vencido()
+				b.vencido.emit(b)
+
+
+func vencer_chefe(id: String) -> void:
+	var c: Conquista = partida.conquistas[id]
+	c.chefes.dar_por_vencido()
+	c.chefes.vencido.emit(c.chefes)
+
+
+func tomar(id: String) -> void:
+	vencer_quarteiroes(id)
+	vencer_chefe(id)
+	var c: Conquista = partida.conquistas[id]
+	c.etapa = Conquista.Etapa.TOMADA
+	c.dobre_completo.emit(c)
+
+
+func encher_dobre() -> void:
+	var c := partida.conquista_aqui()
+	if c:
+		c.dobre = 0.97
+
+
+## Gente parada em volta, para foto e para conferir os botões sem depender da sorte.
+func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
+	for i in int(quantos):
 		var a := deg_to_rad(-60.0 + 120.0 * i / maxf(quantos - 1, 1))
-		partida.criar_campones("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(sin(a), 0, -cos(a)) * 1.5, true)
-	for i in lacaios_de_pe:
-		var l := partida.nascer_lacaio(partida.frade.position + Vector3(-1.0 + 2.0 * i, 0, 0.6), Vector3(0, 0, -20)) as Lacaio
-		partida.lacaios.append(l)
-	Eventos.contas_mudaram.emit(partida.contas())
+		_boneco("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(sin(a), 0, -cos(a)) * 1.5)
+	if lacaios_de_pe > 0:
+		dar_exercito(lacaios_de_pe)
 
 
-func pode_andar() -> bool:
-	return fase == Fase.JOGANDO and not partida.frade.preso()
+func _boneco(tipo: String, onde: Vector3) -> Campones:
+	var c := Campones.novo(partida, tipo, onde)
+	partida.receber_campones(c)
+	c.lutar()
+	c.parado = true
+	return c
 
 
-func kit() -> int:
-	return partida.kit
+## O quadro mais pesado que as regras permitem: praça de Pedralva, peças misturadas, 7 lacaios, 8 da vila e 3 corpos.
+func montar_pior_quadro() -> void:
+	partida.em_paz = true
+	partida.conquistas.clear()
+	partida._primeiro.dormir_de_novo()
+	partida._primeiro = null
+	partida.encontros.clear()
+	ir_para_lugar("pedralva")
+	partida.heroi.nivel = 5
+	for e: String in ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]:
+		partida.heroi.equipado[e] = {"encaixe": e, "nivel": 3, "raridade": "simples", "extras": {}}
+	partida.aplicar_heroi()
+	dar_exercito(7)
+	var o := partida.frade.position
+	for i in 3:
+		_boneco("restolha", o + Vector3(-2.6 + 2.6 * i, 0, 2.5)).apanhar(999, partida.frade)
+	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
+	for i in quem.size():
+		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * i, 0, -3.0 - 0.9 * (i % 2))).olhar_para(o)
 
 
-func andou() -> bool:
-	return partida.frade.position.distance_to(Terreno.ponto(0, 3)) > 0.8
-
-
-## Apaga o progresso, para o roteiro começar como na primeira vez.
-func zerar_progresso() -> void:
-	Dados.progresso = {"versao": Dados.VERSAO}
-	Dados.salvar_progresso()
-
-
-# --- partida ---
-
-func _nova_partida() -> void:
-	if partida:
-		partida.queue_free()
-		remove_child(partida)
-	get_tree().call_group("tranqueiras", "fechar")
-	partida = Partida.nova({"kit": int(Dados.progresso.get("kit", 0))})
-	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
-	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
-	add_child(partida)
-	for quem: Node in [controle, efeitos, sons]:
-		quem.set("frade", partida.frade)
-	seta.partida = partida
-	camera.alvo = partida.frade
-	camera.saltar()
-	_zona = ""
-
-
-## Jogando, ele fica um pouco à esquerda, longe dos botões; com painel aberto, sai de trás dele.
-func _enquadrar(com_painel: bool) -> void:
-	var em_pe := get_window().size.y > get_window().size.x
-	if com_painel:
-		camera.desvio = Vector2(0, 3.2) if em_pe else Vector2(3.6, 0.0)
-	else:
-		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7, 0.0)
-
-
-func _comecar() -> void:
-	_enquadrar(false)
-	partida.frade.ator.process_mode = Node.PROCESS_MODE_INHERIT
-	hud.painel.fechar()
-	hud.jogando(true)
-	fase = Fase.JOGANDO
+## Fecha e abre o jogo, como quem sai do app: salva pelo mesmo caminho e recomeça a cena do disco.
+func fechar_e_abrir() -> void:
+	notification(NOTIFICATION_APPLICATION_PAUSED)
 	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
 
 
-func _abertura() -> void:
-	fase = Fase.ABERTURA
-	get_tree().paused = true
-	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS  # parado, mas respirando
-	hud.jogando(false)
-	var linhas: Array[String] = ["Você é Venâncio Cardo. Tome a vila.",
-		"Junte um exército: toque em Corpo para erguer quem caiu; segure para colher o calor.",
-		"Dedo na esquerda anda. Segure Atacar para bater sem parar."]
-	if get_window().size.y > get_window().size.x:
-		linhas.append("Fica melhor com o celular deitado.")
-	elif not DisplayServer.is_touchscreen_available():
-		linhas[2] = "Setas andam. Espaço ataca, E ergue, Q colhe, 1, 2 e 3 comandam."
-	_enquadrar(true)
-	camera.saltar()
-	hud.painel.abrir(TITULO, Estilo.TEXTO, linhas, ["Começar"])
-
-
-func _pausar() -> void:
-	if fase != Fase.JOGANDO or partida.acabou():
-		return
-	fase = Fase.PAUSA
-	get_tree().paused = true
-	hud.jogando(false)
-	_enquadrar(true)
-	hud.painel.abrir("Pausa", Estilo.TEXTO, [partida.bairro["nome"]] as Array[String], ["Continuar", "Recomeçar"])
-
-
-func _escolher(o_que: String) -> void:
-	match o_que:
-		"pausar":
-			_pausar()
-		"Começar", "Continuar":
-			_comecar()
-		"Recomeçar", "De novo", "Jogar de novo":
-			_nova_partida()
-			_comecar()
-
-
-func _venceu(resumo: Dictionary) -> void:
-	fase = Fase.VITORIA
-	var tempo: float = resumo["tempo"]
-	var melhores: Dictionary = Dados.progresso.get("melhor_tempo", {})
-	var antes: float = melhores.get(resumo["bairro"], INF)
-	melhores[resumo["bairro"]] = minf(tempo, antes)
-	Dados.progresso["melhor_tempo"] = melhores
-	var tomados: Array = Dados.progresso.get("bairros", [])
-	if resumo["bairro"] not in tomados:
-		tomados.append(resumo["bairro"])
-	Dados.progresso["bairros"] = tomados
-	var novo := int(resumo["kit"])
-	var ganhou := novo > int(Dados.progresso.get("kit", 0))
-	Dados.progresso["kit"] = maxi(novo, int(Dados.progresso.get("kit", 0)))
-	Dados.salvar_progresso()
-	(partida.frade as Frade).vestir(int(Dados.progresso["kit"]))
-	var regra: Dictionary = Dados.tabela("regras")["kits"][str(novo)]
-	var linhas: Array[String] = ["%s agora é sua." % partida.bairro["nome"]]
-	linhas.append("Tempo %s   Melhor %s%s" % [_relogio(tempo), _relogio(minf(tempo, antes)), "  (novo recorde)" if tempo < antes and antes != INF else ""])
-	linhas.append("%s: calor máximo %d%s" % [regra["nome"], Frade.maximo_com(novo), "" if ganhou else " (já é seu)"])
-	hud.jogando(false)
-	_enquadrar(true)
-	hud.painel.abrir("Bairro tomado", Estilo.VERDE, linhas, ["Jogar de novo"])
-
-
-func _perdeu(quem: String) -> void:
-	fase = Fase.DERROTA
-	hud.jogando(false)
-	var linhas: Array[String] = ["%s apagou o seu calor." % (quem.left(1).to_upper() + quem.substr(1)) if quem != "" else "Seu calor acabou.",
-		"Você aguentou %s." % _relogio(partida.tempo)]
-	_enquadrar(true)
-	hud.painel.abrir("A vila resistiu", Estilo.CALOR_BAIXO.lightened(0.25), linhas, ["De novo"])
-
-
-static func _relogio(s: float) -> String:
-	return "%d:%02d" % [floori(s / 60.0), int(s) % 60]
-
-
-func _process(_delta: float) -> void:
-	if fase == Fase.JOGANDO and partida.zona() != _zona:
-		_zona = partida.zona()
-		hud.anunciar({"estrada": "A estrada", "ponte": "A ponte", "largo": "O largo"}.get(_zona, ""))
-	if Input.is_action_just_pressed("pausar"):
-		if fase == Fase.JOGANDO:
-			_pausar()
-		elif fase == Fase.PAUSA:
-			_comecar()
-
-
-func _notification(aviso: int) -> void:
-	# app fora da tela: o jogo espera
-	if aviso in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and is_node_ready():
-		_pausar()
+## Apaga o salvo, para o roteiro começar como na primeira vez.
+func zerar_progresso() -> void:
+	Guardar.apagar()
+	_nova_jornada({})
+	_abertura(false, false)

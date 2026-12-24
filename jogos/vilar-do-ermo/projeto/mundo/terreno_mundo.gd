@@ -109,6 +109,21 @@ func pronto() -> void:
 		_pesar_tranqueira(id, PESO_FECHADA)
 
 
+## Vãos entre casas em que se cabe mas aos quais não se chega: saem do mapa de caminho. Quem for empurrado para
+## dentro de um acha a saída, e quem o persegue vai até a boca do vão e entra em reta.
+func fechar_bolsoes(de: Vector3) -> int:
+	var marcas := alcance(de)
+	var fechou := 0
+	for i in marcas.size():
+		if marcas[i] == 0 and folgas[i] >= FOLGA_ANDAR:
+			folgas[i] = FOLGA_ANDAR * 0.5
+			_grade.set_point_solid(Vector2i(i % largura, i / largura))
+			fechou += 1
+	_lembrados.clear()
+	_grossa = null
+	return fechou
+
+
 func _marcar(i: int) -> void:
 	var fora := _caixa_em_volta(i).grow(FOLGA_MAXIMA)
 	for y in range(maxi(floori(-fora.end.y / CELULA), 0), mini(floori(-fora.position.y / CELULA), altura - 1) + 1):
@@ -188,7 +203,7 @@ func rumo(de: Vector3, ate: Vector3) -> Vector3:
 	if guardado == null:
 		if _lembrados.size() > LEMBRANCAS:
 			_lembrados.clear()
-		guardado = ate if em_reta(de, ate) else _esquina(de, a, b)
+		guardado = ate if em_reta(de, ate) else _esquina(de, a, b, ate)
 		_lembrados[chave] = guardado
 	var p: Vector3 = guardado
 	return ate if p.distance_squared_to(ate) < CELULA * CELULA else p
@@ -334,10 +349,11 @@ func _empurrar(i: int, p: Vector2, raio: float) -> Vector2:
 	return _centros[i] + Vector2(l.x * e.x + l.y * e.y, -l.x * e.y + l.y * e.x)
 
 
-func _esquina(de: Vector3, a: Vector2i, b: Vector2i) -> Vector3:
+func _esquina(de: Vector3, a: Vector2i, b: Vector2i, ate: Vector3) -> Vector3:
 	var pontos := _grade.get_point_path(_solta(_grade, a), _solta(_grade, b), false)
 	if pontos.size() < 2:
-		return _em3(pontos[0]) if pontos.size() == 1 else Vector3(de.x, 0, de.z)
+		# já na célula livre mais perto do fim: o resto é em linha reta
+		return ate if pontos.size() == 1 and _em3(pontos[0]).distance_to(de) < CELULA else (_em3(pontos[0]) if pontos.size() == 1 else ate)
 	var melhor := 1 if _em3(pontos[0]).distance_to(de) < CELULA else 0
 	for i in range(melhor + 1, mini(pontos.size(), 30)):
 		if not em_reta(de, _em3(pontos[i])):

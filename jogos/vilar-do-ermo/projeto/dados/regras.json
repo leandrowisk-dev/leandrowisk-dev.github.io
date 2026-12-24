@@ -364,13 +364,8 @@
           ],
           "alerta": 0
         }
-      ],
-      "premio_kit": 1
+      ]
     }
-  },
-  "kits": {
-    "0": {"nome": "visual base", "calor_maximo_extra": 0},
-    "1": {"nome": "Kit de Couro", "calor_maximo_extra": 20}
   },
   "fim": {
     "vitoria_espera_s": 1.0,

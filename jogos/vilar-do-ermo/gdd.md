@@ -41,7 +41,7 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 e dano a todos os lacaios. Com a versão leve do Venâncio, o teto sobe para 14.
 
 - **Lacaio de elite:** corpo de capataz ou chefe vira um lacaio 8% maior, com 1,6 vez a vida e 1,4 vez o dano. No máximo 2.
-- **Ossário:** em qualquer marco, a até 4 m e 3 s sem luta, nasce um lacaio de graça a cada 4 s, até ter 3.
+- **Ossário:** em qualquer marco, a até 4 m e 3 s sem luta, nasce um lacaio de graça a cada 4 s, até ter 3; ele também se aquece, 12 de calor por segundo (Etapa B).
   Por isso ninguém fica preso sem exército.
 - **Formação:** 3 por fila atrás dele; lacaio nunca bloqueia o Venâncio.
 
@@ -105,18 +105,18 @@ praça, grupos). Regras: a praça primeiro, depois ruas das entradas até ela, c
 Toda porta de casa, praça e entrada tem caminho de 2,4 m ou mais; se não tiver, sorteia de novo com semente + 1.
 Mesma semente, mesmo lugar.
 
-**Casa na frente da câmera** baixa para 1 m de altura em 0,2 s. Sem isso, beco esconde o jogador.
+**Casa na frente da câmera** baixa para 0,6 m (Etapa B) de altura em 0,2 s. Sem isso, beco esconde o jogador.
 
 ### Tomar uma cidade
 | Etapa | Gatilho | Efeito | Bordas |
 |---|---|---|---|
-| **1. Entrar** | Chegar à tranqueira | Lacaios a até 8 m batem nela sozinhos; cai em 0,6 s | 3 lacaios iniciais levam 8 a 13 s nas vilas da fatia. Sem lacaio: voltar ao marco |
-| **2. Quarteirões** | Vencer todos os grupos dali | Vira **marco** (volta da morte, ossário), as casas apagam, abre um baú | Morrer no meio repovoa só o quarteirão incompleto |
+| **1. Entrar** | Chegar à tranqueira | Lacaios a até 8 m batem nela sozinhos, com o dobro do dano (Etapa B); cai em 0,6 s | 3 lacaios iniciais levam 8 a 13 s nas vilas da fatia. Sem lacaio: voltar ao marco |
+| **2. Quarteirões** | Vencer todos os grupos dali | Vira **marco** (volta da morte, ossário), as casas apagam, abre um baú, devolve 40% do calor (Etapa B) | Morrer no meio repovoa só o quarteirão incompleto |
 | **3. Sino de rebate** | 6 s depois de um grupo acordar | Acorda mais um grupo do mesmo quarteirão, uma vez só | Vencer antes dos 6 s evita. Casal e aldeia não têm |
 | **4. Chefe** | Último quarteirão tomado | Sai na praça com 3 de guarda; chama um grupo ao perder parte da vida | Morrer aqui repõe o chefe inteiro |
 | **5. Dobre** | Chefe caído, Venâncio a 3 m do centro, botão Corpo | Ele toca a campainha; a barra enche com lacaios dentro do círculo, enquanto vêm 1 a 3 ondas | Abaixo |
 
-- **Defensores são finitos.** Os de fora do quadro esperam em casa e saem por porta a 9 m ou mais, quando resta 1 do grupo.
+- **Defensores são finitos.** Os de fora do quadro esperam em casa e saem por porta a 9 m ou mais, quando restam 2 do grupo; por grupo, até 3 pessoas saem de casa nas vilas grandes (Etapa B).
   As ondas do dobre são os últimos.
 - **Dobre:** com o mínimo de lacaios no círculo (2 no casal, 3 nas vilas) enche em 14, 20 ou 26 s na fatia; mais lacaios
   aceleram até 1,5 vez. Sem nenhum, cai meio segundo por segundo, nunca abaixo de zero. O Venâncio pode sair do círculo e lutar.
@@ -158,8 +158,8 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | O que cresce | Conta | Por que não vira esponja |
 |---|---|---|
 | Vida | × (1 + 0,17 F) | Acompanha o dano esperado: 4 ou 5 golpes no Cepo, sempre |
-| Dano no Venâncio | × (1 + 0,14 F) | Ele cai em cerca de 6 golpes do Cepo, sempre |
-| Dano em lacaio | × (1 + 0,13 F) | Lacaio aguenta 3 |
+| Dano no Venâncio | × (1 + 0,24 F) (Etapa B) | Ele cai em cerca de 6 golpes do Cepo, sempre |
+| Dano em lacaio | × (1 + 0,21 F) (Etapa B) | Lacaio aguenta 3 |
 | Defensores | × (1 + 0,04 n) | |
 | Grupo | +1 a cada 5 de F, até 8 | |
 
@@ -260,7 +260,7 @@ Vida e dano na F 0.
 | **Capataz** (elite) | Estêvão | 120 | 21 | 6%, couro | **Ordem** (`alert`, 1,97 s): por 6 s, aliados em 8 m batem mais seguido e não têm medo | Fazê-lo tropeçar durante a ordem |
 | **A Caseira** (chefe, casal) | Constança | 150 | 11 | 5%, palha | Não tropeça ao atacar; chama um grupo com metade da vida | Sozinha contra 3 lacaios |
 | **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 270 e 90 | 23 e 9 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
-| **O Almotacé** (Pedralva) | Estêvão | 390 | 23 | 8%, vinho | Ordem com 10 m e dois chamados de grupo | Estalar o cerco dele |
+| **O Almotacé** com **Domingos** (Pedralva) (Etapa B) | Estêvão e Domingos | 330 e 132 | 20 e 9 | 8%, vinho | Ordem com 10 m e dois chamados de grupo; Domingos é o par de elite | Estalar o cerco dele |
 
 O chamado pelo nome vem da história: um nome certo solta um lacaio. É o único efeito à distância até Sancha e Afonso chegarem.
 Mécia, Lopo e os outros da vila não aparecem: não têm modelo.
@@ -280,7 +280,7 @@ O início é o mosteiro, ao sul, com marco e ossário. O rio corta o vale de les
 - **Ponte antiga:** o trecho de 42 m da fatia 1 entra inteiro em Vilar (posição = antiga + 270 em x, + 81 em avanço), com estrada, ponte, as
   duas lenhas (agora tranqueiras de 120 de vida) e o largo como primeiro quarteirão. Os grupos antigos saem; valem os sorteados.
   A terceira tranqueira fecha o lado do poente, por onde chega a estrada de Pedralva.
-- **Começo que ensina:** a ronda da estrada do casal tem 1 Restolha na frente no primeiro jogo; o ossário já dá 3 lacaios na saída.
+- **Começo que ensina:** a ronda da estrada do casal tem 1 Restolha a 12,5 m no primeiro jogo; ao erguê-la, o ossário dá mais 2 (Etapa B).
   Um aviso curto por ação nova, na primeira vez, sem parar o jogo.
 
 ### Qualquer ordem funciona (simulado, misturar, pior quarteirão)

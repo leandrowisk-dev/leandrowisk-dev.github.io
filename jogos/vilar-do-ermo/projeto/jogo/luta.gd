@@ -7,6 +7,8 @@ extends Palco
 var _exercito: Dictionary = Dados.tabela("rpg")["exercito"]
 var _do_exercito: Dictionary = Dados.tabela("regras")["exercito"]
 var _foco_s := 0.0
+## Quanto dois lacaios se afastam um do outro: no mundo é menos, para caber em beco.
+var entre_lacaios: float = Dados.tabela("regras")["separacao"]["mesma_equipe"]
 
 
 func passo_da_luta(delta: float) -> void:
@@ -36,7 +38,7 @@ func queda_na_vila(c: Lutador) -> void:
 	quedas += 1
 	camponeses.erase(c)
 	if c.ultimo_golpe_de is Lacaio and frade.vivo():
-		var quanto := int(_exercito["dizimo_calor"])
+		var quanto := heroi.dizimo()
 		(frade as Frade).mudar_calor(quanto)
 		Eventos.dizimo_pago.emit(c.global_position, quanto)
 	for outro: Campones in camponeses:
@@ -51,17 +53,26 @@ func virar_corpo(l: Lutador) -> void:
 	for i in mini(corpos.size() - cabem + 1, no_chao.size()):
 		(no_chao[i] as Corpo).afundar()
 	var corpo := Corpo.de(c, c.tipo, int(c.ficha["calor_do_corpo"]))
+	corpo.elite = c.de_elite()
 	corpo.sumiu.connect(func(qual: Corpo) -> void: corpos.erase(qual))
 	corpos.append(corpo)
 	add_child(corpo)
 
 
 ## Começa a sair da terra; só vira lacaio de verdade em `confirmar_lacaio`.
-func nascer_lacaio(onde: Vector3, olhando: Vector3) -> Lutador:
-	var l := Lacaio.novo(self, onde)
+func nascer_lacaio(onde: Vector3, olhando: Vector3, elite := false) -> Lutador:
+	var l := _novo_lacaio(onde, elite and pode_ter_elite())
 	add_child(l)
 	l.olhar_para(olhando)
 	return l
+
+
+func _novo_lacaio(onde: Vector3, elite: bool) -> Lacaio:
+	return Lacaio.novo(self, onde, elite)
+
+
+func pode_ter_elite() -> bool:
+	return lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size() < int(_exercito["lacaio_de_elite"]["maximo"])
 
 
 func confirmar_lacaio(l: Lutador, corpo: Corpo) -> void:
@@ -142,11 +153,29 @@ func erguer_cortejo(regra: Dictionary) -> void:
 			continue
 		if contas() >= contas_maximas + int(regra["extras_maximos"]):
 			break
-		var l := nascer_lacaio(corpo.position, frade.global_position) as Lacaio
+		var l := nascer_lacaio(corpo.position, frade.global_position, corpo.elite) as Lacaio
 		if contas() >= contas_maximas:
 			l.dura = float(regra["extra_dura_s"])
 		confirmar_lacaio(l, corpo)
 	Eventos.cortejo_erguido.emit(frade.global_position, float(regra["raio"]))
+
+
+# --- a vila manda e chama ---
+
+func ordenar(quem: Lutador, regra: Dictionary) -> void:
+	for c: Campones in camponeses:
+		if c != quem and c.na_luta() and c.distancia(quem) <= float(regra["raio"]):
+			c.receber_ordem(float(regra["vale_s"]), float(regra["pausa_vezes"]))
+	Eventos.ordem_dada.emit(quem.global_position, float(regra["raio"]))
+
+
+## Um nome certo solta um morto: ele larga a arma e cai.
+func chamar_pelo_nome(quem: Lutador, regra: Dictionary) -> void:
+	var perto: Array[Lutador] = lacaios.filter(func(l: Lacaio) -> bool: return l.pronto and l.vivo() and l.distancia(quem) <= float(regra["raio"]))
+	perto.sort_custom(func(a: Lutador, b: Lutador) -> bool: return a.distancia(quem) < b.distancia(quem))
+	for l in perto.slice(0, int(regra["solta_lacaios"])):
+		Eventos.nome_soltou.emit(l.global_position)
+		l.morrer()
 
 
 # --- espaço ---
@@ -160,13 +189,13 @@ func _separar(delta: float) -> void:
 		if l.pronto:
 			todos.append(l)
 	for c: Campones in camponeses:
-		if c.estado != Campones.Estado.ENTRA:
+		if c.estado not in [Campones.Estado.ENTRA, Campones.Estado.FOGE]:
 			todos.append(c)
 	for i in todos.size():
 		for j in range(i + 1, todos.size()):
 			var a := todos[i]
 			var b := todos[j]
-			var minimo := float(s["mesma_equipe"] if a.equipe == b.equipe else s["equipes_diferentes"])
+			var minimo := entre_lacaios if a is Lacaio and b is Lacaio else float(s["mesma_equipe"] if a.equipe == b.equipe else s["equipes_diferentes"])
 			if a == frade:
 				minimo = float(s["frade_e_lacaio"] if b is Lacaio else s["frade_e_campones"])
 			var d := b.position - a.position

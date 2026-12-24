@@ -15,6 +15,8 @@ var lacaios: Array[Lutador] = []
 var camponeses: Array[Lutador] = []
 var corpos: Array[Corpo] = []
 var terreno: Terreno
+## Nível, peças e treinos: de onde saem os números do Venâncio e do exército.
+var heroi := Heroi.new()
 var vez := Vez.new()
 ## Quantos lacaios de pé o Venâncio pode ter agora.
 var contas_maximas := 7
@@ -82,9 +84,62 @@ func receber_campones(c: Lutador) -> void:
 	add_child(c)
 
 
+# --- o que muda com o lugar (a Jornada responde diferente) ---
+
+func custo_de_erguer() -> int:
+	return int(regras["erguer"]["custo_calor"])
+
+
+func calor_de(corpo: Corpo) -> int:
+	return roundi(corpo.calor * heroi.vezes("calor_colhido_pct"))
+
+
+## Metros por segundo com o direcional todo para a frente.
+func passada() -> float:
+	return float(regras["venancio"]["velocidade_correr"])
+
+
+## O botão Corpo sem corpo nenhum ao alcance: outra coisa para fazer aqui? Devolve se fez.
+func usar_aqui() -> bool:
+	return false
+
+
+## O gesto pedido em `usar_aqui` chegou ao fim.
+func valer_uso() -> void:
+	pass
+
+
+## Próximo ponto do caminho, para a seta e o piloto; `Vector3.INF` quando não há para onde ir.
+func proximo_destino() -> Vector3:
+	return Vector3.INF
+
+
+## Bênção passageira nas lâminas (moinho).
+func bonus_de_dano_do_lacaio() -> float:
+	return 1.0
+
+
+func dar_gume(_pct: float, _segundos: float) -> void:
+	pass
+
+
+## Tranqueira fechada que os lacaios podem bater: {id, c, ...}, ou vazio.
+func tranqueira_perto(_de: Vector3, _ate: float) -> Dictionary:
+	return {}
+
+
+## O báculo não achou ninguém (pode ter batido em lenha).
+func golpe_no_vazio(_onde: Vector3) -> void:
+	pass
+
+
+func ferir_tranqueira(_id: String, _dano: int) -> void:
+	pass
+
+
 # --- o que a Partida faz quando alguém em cena avisa ---
 
-func nascer_lacaio(_onde: Vector3, _olhando: Vector3) -> Lutador:
+func nascer_lacaio(_onde: Vector3, _olhando: Vector3, _elite := false) -> Lutador:
 	return null
 
 
@@ -121,6 +176,16 @@ func estalar_lacaio(_regra: Dictionary, _dano: int) -> void:
 
 
 func erguer_cortejo(_regra: Dictionary) -> void:
+	pass
+
+
+## Alguém mandou: quem está em volta dele bate mais seguido e perde o medo.
+func ordenar(_quem: Lutador, _regra: Dictionary) -> void:
+	pass
+
+
+## Alguém chamou um morto pelo nome certo: o mais perto se solta.
+func chamar_pelo_nome(_quem: Lutador, _regra: Dictionary) -> void:
 	pass
 
 

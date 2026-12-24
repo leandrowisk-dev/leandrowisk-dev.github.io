@@ -1,0 +1,18 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "dar_exercito", "com": [3]},
+  {"chamar": "dar_peca", "com": ["arma", 1, "simples"]},
+  {"chamar": "ir_para_quarteirao", "com": ["pedralva", 0]},
+  {"t": 1.0, "piloto": "parado"},
+  {"quando": "mortes", "igual": 1, "ate": 120},
+  {"piloto": ""},
+  {"espera": 0.35, "foto": "1-caiu"},
+  {"espera": 1.6, "conferir": "pode_andar", "igual": true},
+  {"conferir": "marco", "igual": "mosteiro"},
+  {"conferir": "calor", "igual": 100},
+  {"conferir": "pecas_na_bolsa", "igual": 1},
+  {"espera": 0.6, "foto": "2-voltou"},
+  {"quando": "lacaios", "igual": 3, "ate": 8},
+  {"foto": "3-ossario"},
+  {"espera": 0.1, "fim": true}
+]

@@ -19,6 +19,8 @@ var _tex: GradientTexture2D
 var _calor_voando: StandardMaterial3D
 var _avisos: Array[AvisoNoChao] = []
 var _alvo_da_ordem := MeshInstance3D.new()
+var _praca := MeshInstance3D.new()
+var _gritos: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -39,6 +41,19 @@ func _ready() -> void:
 		_avisos.append(a)
 		add_child(a)
 	_montar_ordem()
+	_montar_praca()
+	Eventos.ordem_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(1.0, 0.6, 0.25), Campones.Estado.ORDENA))
+	Eventos.nome_anunciado.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(0.95, 0.82, 0.6), Campones.Estado.NOMEIA))
+	Eventos.nome_soltou.connect(func(onde: Vector3) -> void: _soltar("alma", onde + Vector3(0, 1.0, 0)))
+	Eventos.osso_do_marco.connect(func(onde: Vector3) -> void: _soltar("cova", onde + Vector3(0, 0.1, 0)))
+	Eventos.quarteirao_caiu.connect(func(_l: String, _q: int) -> void: _abrir_onda(frade.position, 11.0, 1.2))
+	Eventos.lugar_caiu.connect(func(_l: String) -> void:
+		_abrir_onda(frade.position, 13.0, 1.5)
+		camera.tremer(float(_r["tremor_estalo"])))
+	Eventos.nivel_subiu.connect(func(_n: int) -> void:
+		_soltar("alma", frade.position + Vector3(0, 0.6, 0))
+		_abrir_onda(frade.position, 3.0, 0.6))
+	Eventos.tranqueira_ferida.connect(func(_i: String, onde: Vector3, _p: float) -> void: _soltar("terra", onde + Vector3(randf_range(-1.2, 1.2), 0.8, randf_range(-0.4, 0.4))))
 	Eventos.golpe_anunciado.connect(_avisar_golpe)
 	Eventos.exercito_avancou.connect(_mostrar_ordem)
 	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
@@ -140,6 +155,48 @@ func _montar_ordem() -> void:
 	_alvo_da_ordem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_alvo_da_ordem.visible = false
 	add_child(_alvo_da_ordem)
+
+
+## O círculo da praça durante o dobre. A `Conquista` diz o raio; quem chama diz onde.
+func _montar_praca() -> void:
+	_praca.mesh = AnelDoCorpo._malha(1.0, 0.012)
+	_praca.material_override = _brilho(VERDE, false)
+	_praca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_praca.hide()
+	add_child(_praca)
+	for i in 2:
+		var g := MeshInstance3D.new()
+		g.mesh = AnelDoCorpo._malha(1.0, 0.03)
+		g.material_override = _brilho(BRASA, false)
+		(g.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.hide()
+		_gritos.append(g)
+		add_child(g)
+
+
+func mostrar_praca(onde: Vector3, raio: float) -> void:
+	_praca.visible = onde != Vector3.INF
+	if _praca.visible:
+		_praca.position = Vector3(onde.x, 0.08, onde.z)
+		_praca.scale = Vector3.ONE * raio
+
+
+## Ordem ou chamado: o anel cresce até o alcance; fecha antes se alguém o fizer calar.
+func _gritar(quem: Node3D, raio: float, segundos: float, cor: Color, enquanto: int) -> void:
+	var g: MeshInstance3D = _gritos.pop_front()
+	_gritos.append(g)
+	g.show()
+	var m := g.material_override as StandardMaterial3D
+	var t := create_tween()
+	t.tween_method(func(f: float) -> void:
+		var vale: bool = is_instance_valid(quem) and (quem as Campones).estado == enquanto
+		g.visible = vale
+		if vale:
+			g.position = quem.global_position + Vector3(0, 0.06, 0)
+			g.scale = Vector3.ONE * lerpf(0.3, raio, f)
+			m.albedo_color = Color(cor, 0.5 + 0.4 * f), 0.0, 1.0, segundos)
+	t.tween_callback(g.hide)
 
 
 ## Para onde o exército foi mandado: o anel fecha sobre o ponto e fica fraco enquanto a ordem vale.

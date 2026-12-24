@@ -1,0 +1,361 @@
+class_name Bando
+extends RefCounted
+## Um grupo da vila no mundo aberto. Longe, é só uma lista; perto, dorme no posto; ao perceber o Venâncio, luta.
+## Quem foi deixado para trás some e volta a esperar. Só fica vencido quando todos caíram, os do posto e os das casas.
+
+signal acordou(bando: Bando)
+signal vencido(bando: Bando)
+
+enum Fase { LONGE, DORMINDO, ACORDADO, VENCIDO }
+
+const PESADOS: Array[String] = ["cepo", "miliciano"]
+
+var id := ""
+var luta: Luta
+var posto := Vector3.ZERO
+## [{c: Vector2, capataz, tipo, caiu}]
+var membros: Array[Dictionary] = []
+var portas: Array = []
+var forca := 0
+var fase := Fase.LONGE
+var vivos: Array[Campones] = []
+## Trecho de estrada por onde o grupo anda dormindo (ronda).
+var rota := PackedVector2Array()
+var acorda_a := 9.0
+var voz: Campones
+var _r: Dictionary = Dados.tabela("mundo")["conquista"]["bando"]
+var _porta: Dictionary = Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
+## Quem ainda vai entrar por uma porta (índice em `membros`).
+var _faltam: Array[int] = []
+var _proximo := 0.0
+var _avisando := 0.0
+var _voz_acabou := false
+var _longe: Dictionary = {}
+var _passo_da_ronda := 0
+var _ida := 1
+
+
+static func novo(da_luta: Luta, o_id: String, onde: Vector2, a_forca: int) -> Bando:
+	var b := Bando.new()
+	b.luta = da_luta
+	b.id = o_id
+	b.posto = Vector3(onde.x, 0, onde.y)
+	b.forca = a_forca
+	return b
+
+
+func por(tipo: String, c: Vector2, de_casa := false) -> void:
+	membros.append({"tipo": tipo, "c": c, "de_casa": de_casa, "caiu": false})
+
+
+## Tipos sorteados para um grupo na força dada. Um pesado a cada quatro, no máximo um de cada tipo raro.
+static func compor(sorte: RandomNumberGenerator, quantos: int, f: int, capataz: bool, so_tipos: Array = []) -> Array[String]:
+	var tabela: Dictionary = Dados.tabela("rpg")["composicao_por_forca"]
+	var regra: Dictionary = tabela["_por_grupo"]
+	var linha := "0"
+	for k: String in tabela:
+		if k.is_valid_int() and int(k) <= f and int(k) >= int(linha):
+			linha = k
+	var saida: Array[String] = []
+	if capataz and f >= int(Dados.tabela("rpg")["inimigos"]["capataz"]["desde_forca"]):
+		saida.append("capataz")
+	while saida.size() < quantos:
+		var pesos: Dictionary = (tabela[linha] as Dictionary).duplicate()
+		var pesados := saida.filter(func(t: String) -> bool: return t in PESADOS).size()
+		for t: String in pesos.keys():
+			var cheio: bool = t in PESADOS and pesados >= ceili(quantos / float(regra["um_pesado_a_cada"])) or t in regra["no_maximo_um"] and t in saida
+			if cheio or not so_tipos.is_empty() and t not in so_tipos:
+				pesos.erase(t)
+		saida.append(sortear_de(sorte, pesos))
+	return saida
+
+
+static func sortear_de(sorte: RandomNumberGenerator, pesos: Dictionary) -> String:
+	var total := 0.0
+	for t: String in pesos:
+		total += float(pesos[t])
+	var x := sorte.randf() * total
+	for t: String in pesos:
+		x -= float(pesos[t])
+		if x <= 0.0:
+			return t
+	return pesos.keys()[-1]
+
+
+func restam() -> int:
+	return membros.filter(func(m: Dictionary) -> bool: return not m["caiu"]).size()
+
+
+func passo(delta: float, sem_luta: float) -> void:
+	match fase:
+		Fase.LONGE:
+			_talvez_entrar(sem_luta)
+		Fase.DORMINDO:
+			_dormir()
+		Fase.ACORDADO:
+			_lutar(delta)
+
+
+# --- entrar e sair de cena ---
+
+func _do_posto() -> Array[int]:
+	var saida: Array[int] = []
+	for i in membros.size():
+		if not membros[i]["caiu"] and not membros[i]["de_casa"]:
+			saida.append(i)
+	return saida
+
+
+func _de_casa() -> Array[int]:
+	var saida: Array[int] = []
+	for i in membros.size():
+		if not membros[i]["caiu"] and membros[i]["de_casa"]:
+			saida.append(i)
+	return saida
+
+
+func _talvez_entrar(sem_luta: float) -> void:
+	var d := luta.frade.position.distance_to(posto)
+	if d > float(_r["monta_a"]):
+		return
+	var quem := _do_posto()
+	if luta.camponeses.size() + quem.size() > int(luta.regras["limites"]["inimigos_vivos"]):
+		return
+	if quem.is_empty():  # do posto não sobrou ninguém: os de casa saem quando ele chega
+		if d < acorda_a:
+			despertar()
+	elif d > float(_r["a_vista"]):
+		for i in quem:
+			_por_em_cena(i, Vector3(membros[i]["c"].x, 0, membros[i]["c"].y))
+		fase = Fase.DORMINDO
+	elif sem_luta >= float(_r["respiro_s"]):
+		despertar()  # já à vista: não aparece do nada, sai de casa
+
+
+## Já no posto, sem esperar a distância (o primeiro encontro do jogo e os testes).
+func montar() -> void:
+	for i in _do_posto():
+		_por_em_cena(i, Vector3(membros[i]["c"].x, 0, membros[i]["c"].y))
+	fase = Fase.DORMINDO
+
+
+## Acorda onde estiver. Quem não está em cena vem do posto, se ninguém o vê nascer, ou de uma porta.
+func despertar() -> void:
+	if fase in [Fase.ACORDADO, Fase.VENCIDO]:
+		return
+	if fase == Fase.DORMINDO:
+		perceber()
+		return
+	_faltam = _do_posto()
+	_faltam.append_array(_de_casa())
+	fase = Fase.ACORDADO
+	_voz_acabou = true
+	acordou.emit(self)
+
+
+func _por_em_cena(i: int, onde: Vector3) -> Campones:
+	var m := membros[i]
+	var c := Campones.novo(luta, m["tipo"], onde, forca)
+	c.set_meta("lugar_no_bando", i)
+	c.caiu.connect(_caiu)
+	c.percebeu.connect(perceber)
+	c.terminou_o_aviso.connect(_todos_lutam)
+	if voz == null or m["tipo"] == "capataz" or c.ficha.get("chefe", false):
+		voz = c
+	vivos.append(c)
+	luta.receber_campones(c)
+	if m.has("pausa_vezes"):
+		_enfurecer(c, m)
+	c.olhar_para(onde + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) if fase == Fase.LONGE else luta.frade.position)
+	return c
+
+
+func _tirar_de_cena(c: Campones) -> void:
+	vivos.erase(c)
+	luta.vez.soltar(c)
+	luta.camponeses.erase(c)
+	c.queue_free()
+
+
+## Todos somem; quem já caiu continua caído.
+func dormir_de_novo() -> void:
+	for c in vivos.duplicate():
+		_tirar_de_cena(c)
+	voz = null
+	_faltam.clear()
+	_longe.clear()
+	_voz_acabou = false
+	_avisando = 0.0
+	if fase != Fase.VENCIDO:
+		fase = Fase.LONGE
+
+
+## Morte do Venâncio: o quarteirão inteiro volta.
+func repovoar() -> void:
+	fase = Fase.LONGE
+	dormir_de_novo()
+	for m in membros:
+		m["caiu"] = false
+		m.erase("pausa_vezes")
+
+
+func dar_por_vencido() -> void:
+	dormir_de_novo()
+	for m in membros:
+		m["caiu"] = true
+	fase = Fase.VENCIDO
+
+
+# --- dormindo ---
+
+func _dormir() -> void:
+	var perto := INF
+	for c in vivos:
+		c.voz = voz
+		perto = minf(perto, c.distancia(luta.frade))
+	if perto > float(_r["some_a"]):
+		dormir_de_novo()
+	elif perto < acorda_a and not luta.acabou():
+		perceber()
+	elif not rota.is_empty():
+		_rondar()
+
+
+func _rondar() -> void:
+	var alvo := Vector3(rota[_passo_da_ronda].x, 0, rota[_passo_da_ronda].y)
+	for i in vivos.size():
+		vivos[i].passeio = luta.terreno.limitar(alvo, alvo + Vector3(0.9 * (i % 2), 0, 1.0 * i), 0.3)
+	if voz and voz.position.distance_to(voz.passeio) < 0.6:
+		if _passo_da_ronda + _ida < 0 or _passo_da_ronda + _ida >= rota.size():
+			_ida = -_ida
+		_passo_da_ronda += _ida
+
+
+# --- acordado ---
+
+## Um avisa, os outros viram para o Venâncio e já vão.
+func perceber() -> void:
+	if fase != Fase.DORMINDO:
+		return
+	fase = Fase.ACORDADO
+	Eventos.grupo_percebeu.emit(id)
+	_faltam.append_array(_de_casa())
+	for c in vivos:
+		c.ouvir()
+	if voz and voz.vivo() and voz.estado == Campones.Estado.OUVE:
+		voz.avisar()
+	else:
+		_todos_lutam()
+	acordou.emit(self)
+
+
+func _todos_lutam() -> void:
+	_voz_acabou = true
+	for c in vivos:
+		c.lutar()
+
+
+func _lutar(delta: float) -> void:
+	var so_um := vivos.size() == 1 and _faltam.is_empty()
+	for c in vivos:
+		c.sozinho = so_um
+		c.voz = voz if is_instance_valid(voz) else null
+	if not _voz_acabou:
+		_avisando += delta
+		if voz == null or not is_instance_valid(voz) or voz.estado not in [Campones.Estado.OUVE, Campones.Estado.AVISA]:
+			_todos_lutam()
+		elif _avisando >= float(luta.regras["medo"]["aviso_basta_s"]):
+			_voz_acabou = true
+			for c in vivos:
+				if c != voz:
+					c.lutar()
+	_ver_quem_ficou_longe(delta)
+	_proximo -= delta
+	if _faltam.is_empty() or _proximo > 0.0 or not luta.ha_vaga() or luta.acabou():
+		return
+	# os do posto que ainda não vieram entram logo; os de casa, quando o grupo afina
+	if membros[_faltam[0]]["de_casa"] and vivos.size() > int(_porta["entra_quando_restam"]):
+		return
+	var onde := _por_onde_entra(_faltam[0])
+	if onde != Vector3.INF:
+		_proximo = float(_porta["intervalo_s"])
+		_por_em_cena(_faltam.pop_front(), onde).lutar()
+
+
+## Do posto, se ele não é visto; senão, da porta que não se vê mais perto. No campo, atrás do posto.
+func _por_onde_entra(i: int) -> Vector3:
+	var de := luta.frade.position
+	var fora := float(_r["a_vista"])
+	var c := Vector3(membros[i]["c"].x, 0, membros[i]["c"].y)
+	if c.distance_to(de) > fora and c.distance_to(de) < float(_r["perdido_a"]):
+		return c
+	var melhor := Vector3.INF
+	var nota := INF
+	for p: Vector2 in portas:
+		var q := Vector3(p.x, 0, p.y)
+		var d := q.distance_to(de)
+		if d < float(_porta["porta_a_pelo_menos"]) * 0.7 or d > float(_r["perdido_a"]) - 1.0:
+			continue
+		var n := d + (30.0 if d < fora else 0.0)
+		if n < nota:
+			nota = n
+			melhor = q
+	if melhor != Vector3.INF:
+		return melhor
+	for k in 12:  # sem porta que sirva: chega andando de fora da vista
+		var q := de + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) * (fora + 1.5)
+		if (luta.terreno as TerrenoMundo).livre(q, 0.45) and (luta.terreno as TerrenoMundo).folga(q) > 0.45 and luta.terreno.rumo(q, de) != q:
+			return q
+	return Vector3.INF
+
+
+## Quem se perdeu (casa no meio, corrida do Venâncio) volta a esperar em casa e entra por outra porta.
+func _ver_quem_ficou_longe(delta: float) -> void:
+	for c in vivos.duplicate():
+		var longe: float = _longe.get(c.get_instance_id(), 0.0) + delta if c.distancia(luta.frade) > float(_r["perdido_a"]) else 0.0
+		_longe[c.get_instance_id()] = longe
+		if longe >= float(_r["perdido_s"]):
+			var i: int = c.get_meta("lugar_no_bando")
+			_tirar_de_cena(c)
+			_faltam.push_front(i)
+	if vivos.is_empty() and luta.frade.position.distance_to(posto) > float(_r["some_a"]):
+		dormir_de_novo()
+
+
+func _caiu(quem: Lutador) -> void:
+	var c := quem as Campones
+	if c not in vivos:
+		return
+	vivos.erase(c)
+	var i: int = c.get_meta("lugar_no_bando")
+	membros[i]["caiu"] = true
+	if c == voz:
+		voz = null
+	_vingar(i)
+	if restam() == 0:
+		fase = Fase.VENCIDO
+		vencido.emit(self)
+
+
+## Dupla de chefes: quando um cai, o outro bate mais seguido.
+func _vingar(i: int) -> void:
+	var par: int = membros[i].get("par", -1)
+	if par < 0 or membros[par]["caiu"]:
+		return
+	membros[par].merge(membros[i]["ao_cair_um"])
+	for c in vivos:
+		if c.get_meta("lugar_no_bando") == par:
+			_enfurecer(c, membros[par])
+
+
+func _enfurecer(c: Campones, m: Dictionary) -> void:
+	c.pausa_vezes = float(m["pausa_vezes"])
+	c.ritmo_ataque *= float(m["o_outro_ritmo_vezes"])
+
+
+## O chefe chamou: mais gente, das casas. Contam como do grupo.
+func reforcar(tipos: Array[String]) -> void:
+	for t in tipos:
+		por(t, Vector2(posto.x, posto.z), true)
+		_faltam.append(membros.size() - 1)
+		membros[-1]["de_casa"] = false  # não espera o grupo afinar

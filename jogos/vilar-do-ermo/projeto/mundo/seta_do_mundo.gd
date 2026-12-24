@@ -1,30 +1,31 @@
 class_name SetaDoMundo
 extends SetaDoCaminho
-## A mesma seta do chão, mas por um caminho de verdade até o destino marcado no mapa.
+## Mostra o caminho de verdade até onde a jornada aponta. Some com inimigo por perto.
 
 const REFAZ_S := 1.0
+const VISTA := 9.0
 
-var frade: Node3D
-var terreno: TerrenoMundo
-var destino := Vector3.INF
+var jornada: Jornada
+var _destino := Vector3.INF
 var _caminho := PackedVector3Array()
 var _refaz := 0.0
-
-
-func marcar(onde: Vector3) -> void:
-	destino = onde
-	_refaz = 0.0
 
 
 func _process(delta: float) -> void:
 	_relogio += delta
 	_refaz -= delta
-	if destino != Vector3.INF and _refaz <= 0.0:
+	if not is_instance_valid(jornada):
+		return
+	var frade := jornada.frade
+	if _refaz <= 0.0:
 		_refaz = REFAZ_S
-		_caminho = terreno.caminho(frade.position, destino)
-	_forca = move_toward(_forca, 0.0 if destino == Vector3.INF else 1.0, delta * 3.0)
+		_destino = Vector3.INF if jornada.acabou() or jornada.inimigo_perto(VISTA) else jornada.proximo_destino()
+		if _destino != Vector3.INF:
+			_caminho = (jornada.terreno as TerrenoMundo).caminho(frade.position, _destino)
+	var aponta := _destino != Vector3.INF and _destino.distance_to(frade.position) > 2.5
+	_forca = move_toward(_forca, 1.0 if aponta else 0.0, delta * 3.0)
 	visible = _forca > 0.01
-	if destino != Vector3.INF:
+	if aponta:
 		var d := _proximo() - frade.position
 		d.y = 0.0
 		if d.length() > 0.3:
@@ -35,15 +36,12 @@ func _process(delta: float) -> void:
 
 ## Um ponto do caminho uns 5 m adiante.
 func _proximo() -> Vector3:
-	for i in range(_mais_perto(), _caminho.size()):
-		if _caminho[i].distance_to(frade.position) > 5.0:
-			return _caminho[i]
-	return destino
-
-
-func _mais_perto() -> int:
-	var melhor := 0
+	var de := jornada.frade.position
+	var perto := 0
 	for i in _caminho.size():
-		if _caminho[i].distance_squared_to(frade.position) < _caminho[melhor].distance_squared_to(frade.position):
-			melhor = i
-	return melhor
+		if _caminho[i].distance_squared_to(de) < _caminho[perto].distance_squared_to(de):
+			perto = i
+	for i in range(perto, _caminho.size()):
+		if _caminho[i].distance_to(de) > 5.0:
+			return _caminho[i]
+	return _destino

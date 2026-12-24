@@ -1,11 +1,13 @@
 @tool
 extends EditorExportPlugin
 ## O Venâncio cheio tem dezenas de texturas e sozinho estoura o teto de 50 MB da página.
-## Aqui elas saem com 256 pixels, só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
+## Aqui elas saem com 256 pixels (brilho, metal e sombra, 128: na tela não se nota), só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
 ## Quando chegar a versão leve dele, apague esta pasta e a linha [editor_plugins] do project.godot.
 
 const PASTA := "res://elenco/venancio-cardo/"
 const LADO := 256
+const LADO_DO_BRILHO := 128
+const DE_COR: Array[StringName] = [&"albedo_texture", &"normal_texture", &"emission_texture"]
 const MAPAS: Array[StringName] = [&"albedo_texture", &"normal_texture", &"orm_texture", &"metallic_texture", &"roughness_texture",
 	&"ao_texture", &"emission_texture"]
 
@@ -17,7 +19,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO, 2])
+	return hash([LADO, LADO_DO_BRILHO, 3])
 
 
 func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
@@ -36,14 +38,14 @@ func _customize_scene(cena: Node, caminho: String) -> Node:
 			for mapa in MAPAS:
 				var t := m.get(mapa) as Texture2D
 				if t:
-					m.set(mapa, _menor(t, mapa == &"normal_texture"))
+					m.set(mapa, _menor(t, mapa == &"normal_texture", LADO if mapa in DE_COR else LADO_DO_BRILHO))
 	return cena
 
 
-func _menor(t: Texture2D, normal: bool) -> Texture2D:
+func _menor(t: Texture2D, normal: bool, lado: int) -> Texture2D:
 	if _feitas.has(t):
 		return _feitas[t]
-	if t in _feitas.values() or maxi(t.get_width(), t.get_height()) <= LADO:
+	if t in _feitas.values() or maxi(t.get_width(), t.get_height()) <= lado:
 		return t
 	var img := t.get_image()
 	if img == null or img.is_empty():
@@ -52,7 +54,7 @@ func _menor(t: Texture2D, normal: bool) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.clear_mipmaps()
-	var f := float(LADO) / maxi(img.get_width(), img.get_height())
+	var f := float(lado) / maxi(img.get_width(), img.get_height())
 	img.resize(maxi(4, roundi(img.get_width() * f)), maxi(4, roundi(img.get_height() * f)), Image.INTERPOLATE_LANCZOS)
 	if normal:
 		_refazer_azul(img)

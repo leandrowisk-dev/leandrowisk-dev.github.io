@@ -1,64 +1,35 @@
 class_name Passeio
-extends Palco
-## O mundo para andar: Venâncio, 7 lacaios, mapa e a mancha crescendo por ordem de quem chama.
-## Sem luta. É a cena `cenas/mundo.tscn`; os métodos sem "_" são do robô e dos testes.
+extends Jornada
+## O mundo só para andar: a mesma `Jornada`, sem gente da vila, com 7 lacaios, mapa e a mancha crescendo por
+## ordem de quem chama. É a cena `cenas/mundo.tscn`, dos testes de cenário; o jogo é `cenas/principal.tscn`.
 
-@export var com_lacaios := 7
-
-var regiao: Regiao
-var estado_mundo: EstadoDoMundo
-var corrupcao: Corrupcao
-var blocos: Blocos
-var ceu := Ceu.new()
+var estado_mundo: EstadoDoMundo:
+	get:
+		return mundo
 var camera := CameraJogo.new()
 var controle := Controle.new()
-var ritmo := RitmoDeAnimacao.new()
 var seta := SetaDoMundo.new()
-var cortejo: Cortejo
 var mapa: Mapa
 var tela: TelaDoMundo
-var destino := ""
 ## O robô e os testes andam sozinhos por aqui.
 var guia := PackedVector3Array()
 ## Quem põe o dedo na tela (o robô). Sem ele, o passeio empurra o Venâncio direto.
 var mover_dedo := _empurrar
 ## O que se vê quadro a quadro: o pior atraso de bloco, para o teste.
 var buracos := 0
-var _na_estrada := true
 var _lugar := ""
-var _andar: Dictionary = Dados.tabela("mundo")["andar"]
-var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
+
+
+func _init() -> void:
+	em_paz = true
+	com_lacaios = 7
 
 
 func _ready() -> void:
-	_montar(Regiao.criar())
-
-
-func _montar(r: Regiao) -> void:
-	regiao = r
-	terreno = regiao.terreno
-	corrupcao = Corrupcao.new(regiao)
-	estado_mundo = EstadoDoMundo.new(regiao, corrupcao, ceu)
-	blocos = Blocos.new(regiao, corrupcao)
-	add_child(ceu)
-	add_child(blocos)
-	add_child(estado_mundo)
-	cortejo = Cortejo.new(regiao.terreno)
-	add_child(ritmo)
-	frade = Frade.novo(self, Regiao.em3(regiao.inicio), int(Dados.progresso.get("kit", 0)))
-	add_child(frade)
-	SombraSimples.vestir(frade)
-	ritmo.foco = frade
-	ritmo.sempre = [frade.ator] as Array[Ator]
-	blocos.foco = frade
-	cortejo.recomecar(frade.position, Vector3.FORWARD)
-	for i in com_lacaios:
-		_novo_lacaio(cortejo.lugar(i))
-	_observar()
-	var c: Dictionary = Dados.tabela("regras")["camera"]
-	camera.distancia = float(c["distancia"])
-	camera.inclinacao = float(c["inclinacao"])
-	camera.volta = float(c["volta"])
+	super()
+	for l: Lutador in [frade] + lacaios:
+		SombraSimples.vestir(l)
+	camera.enquadrar_pelas_regras()
 	camera.alvo = frade
 	add_child(camera)
 	camera.make_current()
@@ -66,50 +37,30 @@ func _montar(r: Regiao) -> void:
 	controle.frade = frade
 	controle.camera = camera
 	add_child(controle)
-	seta.frade = frade
-	seta.terreno = regiao.terreno
+	seta.jornada = self
 	add_child(seta)
-	mapa = Mapa.new(estado_mundo)
+	mapa = Mapa.new(mundo)
 	tela = TelaDoMundo.new(mapa)
 	add_child(tela)
 	tela.pediu_mapa.connect(abrir_mapa)
-	tela.pediu_usar.connect(func() -> void: estado_mundo.usar(frade.position))
+	tela.pediu_usar.connect(func() -> void: mundo.usar(frade.position))
 	mapa.fechou.connect(fechar_mapa)
 	mapa.marcou.connect(_marcar)
-	mapa.viajou.connect(viajar)
-	estado_mundo.local_descoberto.connect(func(l: Dictionary) -> void: tela.anunciar("Ao longe: %s" % l["nome"]))
-	estado_mundo.entrou_no_local.connect(func(l: Dictionary) -> void: tela.anunciar(l["nome"]))
-	estado_mundo.lugar_tomado.connect(func(id: String) -> void: tela.anunciar("%s é sua" % regiao.lugar(id).nome, Estilo.VERDE))
-	blocos.preparar(frade.position)
+	mapa.viajou.connect(_viajar_ja)
+	mundo.local_descoberto.connect(func(l: Dictionary) -> void: tela.anunciar("Ao longe: %s" % l["nome"]))
+	mundo.entrou_no_local.connect(func(l: Dictionary) -> void: tela.anunciar(l["nome"]))
+	mundo.lugar_tomado.connect(func(id: String) -> void: tela.anunciar("%s é sua" % regiao.lugar(id).nome, Estilo.VERDE))
 
 
-func _novo_lacaio(onde: Vector3) -> LacaioDoMundo:
-	var l := LacaioDoMundo.novo_no_mundo(self, onde, cortejo)
-	lacaios.append(l)
-	add_child(l)
-	SombraSimples.vestir(l)
-	return l
-
-
-func _observar() -> void:
-	blocos.observados = [frade] as Array[Node3D]
-	for l in lacaios:
-		blocos.observados.append(l)
-
-
-func perder_lacaio(l: Lutador) -> void:
-	lacaios.erase(l)
-	_observar()
+## Aqui a seta só aponta o que foi marcado no mapa.
+func proximo_destino() -> Vector3:
+	return onde_fica(destino) if destino != "" else Vector3.INF
 
 
 func _physics_process(delta: float) -> void:
-	var c := Vector2(frade.position.x, frade.position.z)
-	_velocidade(c)
 	_seguir_guia()
-	cortejo.andar(frade.position)
-	_separar(delta)
-	estado_mundo.andar(frade.position)
-	corrupcao.passo(delta)
+	super(delta)
+	var c := Vector2(frade.position.x, frade.position.z)
 	for l in regiao.lugares:  # no passeio não há quem arrombe: a lenha cai quando ele chega perto
 		for t in l.tranqueiras:
 			if terreno.fechadas.has(t["id"]) and (t["c"] as Vector2).distance_to(c) < 3.2:
@@ -117,35 +68,6 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % 6 == 0:
 		buracos += int(blocos.atrasado(frade.position))
 		_contar(c)
-
-
-func _velocidade(c: Vector2) -> void:
-	var uso := regiao.uso_em(c)
-	_na_estrada = uso in [Regiao.Uso.ESTRADA, Regiao.Uso.LUGAR, Regiao.Uso.RIO]
-	var vezes := 1.0 if _na_estrada else float((_biomas[regiao.paisagem_em(c)] as Dictionary).get("fora_da_estrada_vezes", _andar["fora_da_estrada_vezes"]))
-	frade.velocidade = float(_andar["velocidade_estrada"]) * vezes
-
-
-func _separar(delta: float) -> void:
-	var r: Dictionary = Dados.tabela("mundo")["cortejo"]
-	var passo := float(r["empurra_ms"]) * delta
-	for i in lacaios.size():
-		var a := lacaios[i]
-		for j in range(i + 1, lacaios.size()):
-			_afastar(a, lacaios[j], float(r["entre_lacaios_m"]), passo, 0.5)
-		_afastar(a, frade, float(r["do_venancio_m"]), passo * 1.6, 1.0)
-
-
-func _afastar(a: Lutador, b: Lutador, minimo: float, passo: float, parte: float) -> void:
-	var d := a.position - b.position
-	d.y = 0.0
-	var falta := minimo - d.length()
-	if falta <= 0.0:
-		return
-	var lado := d.normalized() if d.length() > 0.01 else Vector3.RIGHT.rotated(Vector3.UP, a.get_index())
-	a.mover(lado * minf(falta * parte, passo))
-	if parte < 1.0:
-		b.mover(-lado * minf(falta * (1.0 - parte), passo))
 
 
 func _contar(c: Vector2) -> void:
@@ -198,13 +120,12 @@ func fechar_mapa() -> void:
 ## Marca (ou desmarca) o destino da seta e volta ao jogo.
 func _marcar(id: String) -> void:
 	destino = "" if destino == id else id
-	seta.marcar(Regiao.em3(mapa.folha.onde_fica(destino)) if destino != "" else Vector3.INF)
 	tela.dizer_destino("")
 	if mapa.visible:
 		fechar_mapa()
 
 
-func viajar(id: String) -> void:
+func _viajar_ja(id: String) -> void:
 	var onde := estado_mundo.destino_de_viagem(id)
 	if onde == Vector3.INF:
 		return
@@ -222,13 +143,8 @@ func mostrar_gente(sim: bool) -> void:
 
 ## Leva o Venâncio e o exército para um ponto (x, avanço).
 func por_em(x: float, avanco_m: float) -> void:
-	var c := regiao.terreno.limitar(frade.position, Vector3(x, 0, -avanco_m), 0.4)
-	frade.position = c
-	cortejo.recomecar(c, frade.global_basis.z)
-	for i in lacaios.size():
-		lacaios[i].position = terreno.limitar(c, cortejo.lugar(i), 0.3)
+	levar_para(Vector3(x, 0, -avanco_m))
 	camera.saltar()
-	blocos.preparar(c)
 
 
 func ir_para_lugar(id: String) -> void:

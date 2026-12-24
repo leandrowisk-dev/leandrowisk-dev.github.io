@@ -1,6 +1,6 @@
 # O mundo aberto: como está feito
 
-Cena para andar: `projeto/cenas/mundo.tscn` (script `mundo/passeio.gd`). O jogo de luta (`cenas/principal.tscn`) não mudou.
+O jogo inteiro usa este mundo pela `Jornada` (`tecnica.md`). `cenas/mundo.tscn` (`mundo/passeio.gd`) anda por ele em paz, para testes e fotos.
 Números em `dados/mundo.json` e `dados/locais.json`. Coordenadas: `Vector2(x, z)` com `z = -avanço`; `Regiao.em3(c)` vira `Vector3`.
 
 ## Arquivos em `projeto/mundo/`
@@ -9,8 +9,8 @@ Números em `dados/mundo.json` e `dados/locais.json`. Coordenadas: `Vector2(x, z
 | `gerador.gd`, `planta.gd` | Sorteia um lugar (6 traçados) e guarda casas, ruas, quarteirões, grupos, portas, chefe |
 | `regiao.gd` | Junta lugares, rio, estradas, paisagens, lavouras, locais e encontros da região |
 | `locais.gd` | Os 7 locais. Tipo novo = uma função registrada em `tipos` |
-| `terreno_mundo.gd` | Onde se pisa e por onde se vai. Mesma interface de `Terreno` |
-| `blocos.gd`, `chao.gd` | Põe em cena só os blocos de 20 m por perto; baixa a casa que tapa alguém |
+| `terreno_mundo.gd` | Onde se pisa e por onde se vai. Mesma interface de `Terreno`. `fechar_bolsoes` tira do caminho os vãos sem saída |
+| `blocos.gd`, `chao.gd` | Põe em cena só os blocos de 20 m por perto; baixa para 0,6 m a casa que tapa alguém |
 | `casario.gd`, `casario_do_campo.gd`, `pedreiro_mundo.gd` | Desenho de cada peça (função `_nome` = campo `oque`) |
 | `corrupcao.gd`, `ceu.gd` | A mancha (textura que todo sombreador lê) e a luz em 4 passos |
 | `estado_do_mundo.gd` | O que foi tomado e descoberto, força, aviso, viagem, guardar |
@@ -18,14 +18,7 @@ Números em `dados/mundo.json` e `dados/locais.json`. Coordenadas: `Vector2(x, z
 | `mapa.gd`, `folha_do_mapa.gd`, `seta_do_mundo.gd`, `tela_do_mundo.gd` | Mapa, seta e tela do passeio |
 | `ritmo_de_animacao.gd` | Anima quem está longe em quadros alternados |
 
-## Ligar a luta
-```gdscript
-var regiao := Regiao.criar()
-var mancha := Corrupcao.new(regiao)          # chame mancha.passo(delta) a cada passo
-var estado := EstadoDoMundo.new(regiao, mancha, ceu)
-var blocos := Blocos.new(regiao, mancha)     # blocos.foco e blocos.observados
-partida.terreno = regiao.terreno             # serve a Frade, Lacaio e Campones
-```
+## O que a luta usa daqui
 - **Grupos:** `lugar.quarteiroes[i]["grupos"]` = `{id, posto, membros: [{c, capataz}], portas}`. `portas` é por onde sai o reforço.
 - **Outros pontos:** `quarteiroes[i]` tem `c` (marco), `sino` (`Vector2.INF` se não há) e `bau`. O lugar tem `chefe` `{tipo, c, guarda}`,
   `praca` `{c, r}` e `tranqueiras` `{id, c, giro, larg, vida}`. Na estrada: `regiao.encontros`.
@@ -35,6 +28,7 @@ partida.terreno = regiao.terreno             # serve a Frade, Lacaio e Campones
 - **Guardar:** `estado.to_dict()` e `estado.from_dict(d)`.
 
 ## Ligar as atividades dos locais
+Hoje o botão Usar dá um prêmio simples, uma vez por lugar (`Despojos.premiar_local`). Para as atividades de verdade:
 - `estado.andar(posicao)` a cada passo descobre a 30 m e dá os sinais `local_descoberto`, `entrou_no_local` e `saiu_do_local`.
 - `estado.usar(posicao)` dá `usou_no_local(local, ponto, onde)`; `ponto` é `cova`, `laje`, `vela`, `forno`, `comporta`, `bau` ou `usar`.
 - `local["pontos"]` tem todas as posições; `local["regra"]` é a linha do tipo em `locais.json`.

@@ -21,17 +21,17 @@
     "fora_da_estrada_vezes": 0.9
   },
   "cortejo": {"por_fila": 3, "comeca_m": 1.3, "entre_filas_m": 1.05, "entre_colunas_m": 1.05, "fila_unica_m": 0.72, "entre_lacaios_m": 0.62, "do_venancio_m": 0.75, "empurra_ms": 2.6, "apressa_alem_de_m": 2.0, "apressa_vezes": 1.35},
-  "camera": {"casa_na_frente_baixa_para_m": 1.0, "casa_na_frente_s": 0.2},
+  "camera": {"casa_na_frente_baixa_para_m": 0.6, "casa_na_frente_s": 0.2},
   "dificuldade": {
     "forca": "maior entre (n + forca_do_tipo + arrancados) e (maior F ja tomada + 1)",
     "vida_por_forca": 0.17,
-    "dano_por_forca": 0.14,
-    "dano_em_lacaio_por_forca": 0.13,
+    "dano_por_forca": 0.24,
+    "dano_em_lacaio_por_forca": 0.21,
     "xp_por_forca": 0.15,
     "defensores_por_conquista": 0.04,
     "grupo_mais_1_a_cada_forca": 5,
     "grupo_maximo": 8,
-    "atacantes_no_venancio": {"base": 2, "mais_1_na_forca": 7},
+    "atacantes_no_venancio": {"_conta": "a base vale a de regras.json, medo", "mais_1_na_forca": 7},
     "comportamento_na_forca": {
       "1": "capataz", "2": "miliciano e corredeira", "4": "rezadeira",
       "5": "ronda dupla: dois grupos vizinhos acordam juntos",
@@ -97,11 +97,20 @@
     }
   },
   "conquista": {
-    "tranqueira": {"quem_fere": "lacaio", "cai_s": 0.6, "lacaio_ataca_a": 8.0},
+    "tranqueira": {"quem_fere": "lacaio", "cai_s": 0.6, "lacaio_ataca_a": 8.0, "dano_do_lacaio_vezes": 2.0},
     "sino_de_rebate": {"raio_do_sino": 14.0, "atraso_s": 6.0, "acorda_grupos": 1, "uma_vez_por_quarteirao": true, "silencia_ao_tomar_quarteirao": true},
-    "reforco_de_porta": {"entra_quando_restam": 1, "entra_no_maximo": 3, "intervalo_s": 0.6, "porta_a_pelo_menos": 9.0},
-    "quarteirao": {"tomado_quando_restam": 0, "vira_marco": true, "bau": true},
-    "chefe": {"aparece_com_quarteiroes_faltando": 0, "guarda": 3},
+    "reforco_de_porta": {
+      "_leia": "gente_de_casa = quantos, fora os defensores do posto, saem das casas em cada grupo; so os tipos daqui",
+      "entra_quando_restam": 2, "entra_no_maximo": 3, "intervalo_s": 0.6, "porta_a_pelo_menos": 9.0,
+      "gente_de_casa": {"casal": 1, "aldeia": 2, "vila_de_ponte": 3, "vila_de_mercado": 3, "vila_murada": 3, "cidade": 3},
+      "tipos": {"vizinha": 55, "ajudante": 45}
+    },
+    "quarteirao": {"tomado_quando_restam": 0, "vira_marco": true, "bau": true, "devolve_calor_pct": 40},
+    "bando": {
+      "_leia": "monta_a = distancia do posto em que o grupo entra em cena, dormindo; some_a = em que sai; perdido_a = quem luta e ficou mais longe que isso volta a esperar em casa; respiro_s = folga depois de uma luta antes de um grupo a vista sair das casas",
+      "monta_a": 18.0, "some_a": 24.0, "perdido_a": 21.0, "perdido_s": 2.0, "a_vista": 13.5, "respiro_s": 4.0, "passeio_vezes": 0.4
+    },
+    "chefe": {"aparece_com_quarteiroes_faltando": 0, "guarda": 3, "espera_s": 5.0, "chama": "dobre.onda"},
     "dobre": {
       "animacao": "summon", "ritmo": 1.25, "comeca_a": 3.0,
       "ganho_por_s": "lacaios_no_circulo / dobre.lacaios", "ganho_maximo": 1.5,
@@ -160,13 +169,14 @@
     "tipos": {
       "ronda": {"grupo": [3, 4], "peso": 50, "anda_na_estrada": true, "bau": false},
       "carroca": {"grupo": [4, 5], "peso": 30, "anda_na_estrada": false, "bau": true, "capataz": true},
-      "ceifa": {"grupo": [3, 5], "peso": 20, "anda_na_estrada": false, "bau": false, "so_tipos": ["restolha", "corredeira"]}
+      "ceifa": {"grupo": [3, 5], "peso": 20, "anda_na_estrada": false, "bau": false, "so_tipos": ["restolha", "corredeira", "vizinha"]}
     }
   },
   "regioes": [
     {
       "id": "vale_do_ermo", "nome": "Vale do Ermo", "fatia": 2, "tamanho": [380, 240],
       "inicio": {"x": 180, "avanco": 25},
+      "primeiro_encontro": {"no_caminho_de": "casal_do_souto", "a_m": 12.5, "tipo": "restolha", "acorda_a_m": 6.0, "ossario_ao_erguer": 2},
       "marcos": [{"id": "mosteiro", "nome": "São Romão do Ermo", "x": 180, "avanco": 25, "ossario": true}],
       "lugares": [
         {"id": "casal_do_souto", "nome": "Casal do Souto", "tipo": "casal", "ordem": 1, "centro": {"x": 80, "avanco": 55}, "entradas": [[108, 55], [80, 83], [60, 27]]},
