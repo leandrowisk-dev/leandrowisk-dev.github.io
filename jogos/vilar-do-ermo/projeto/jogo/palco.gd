@@ -189,6 +189,21 @@ func chamar_pelo_nome(_quem: Lutador, _regra: Dictionary) -> void:
 	pass
 
 
+## O estouro pegou estes todos de uma vez (a linha da ponte se abre).
+func estouro_pegou(_quem: Array[Lutador]) -> void:
+	pass
+
+
+## Para onde vai a ordem de avançar: {alvo, ponto}. O lugar pode saber de um alvo melhor que o mais perto.
+func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
+	return {"alvo": alvo, "ponto": ponto}
+
+
+## Há um lacaio emprestado que um erguido pode substituir?
+func tem_emprestado() -> bool:
+	return false
+
+
 ## Um chefe ferido chama gente.
 func chamar_reforco(_quem: Lutador) -> void:
 	pass

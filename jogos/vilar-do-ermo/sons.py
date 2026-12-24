@@ -152,8 +152,40 @@ def vestir():
     return somar(0.35, (0, 0.8 * ruido(0.12, 300, 1800) * queda(0.12, 0.03)), (0.11, 0.5 * tom(1480, 0.18) * queda(0.18, 0.03)), (0.11, 0.4 * ruido(0.08, 1500, 5000) * queda(0.08, 0.01)))
 
 
+def voz(seg, f0, f1, formas, sopro=0.2):
+    """Grito sem palavra: serra grave filtrada em duas ressonâncias."""
+    t = tempo(seg)
+    f = f0 + (f1 - f0) * np.sin(np.pi * np.clip(t / seg, 0, 1)) ** 0.7
+    fase = 2 * np.pi * np.cumsum(f) / base.TAXA
+    s = sum(np.sin(fase * n) * sum(np.exp(-((n * (f0 + f1) / 2 - c) / 170.0) ** 2) for c in formas) for n in range(1, 14))
+    return (s + sopro * ruido(seg, 800, 3000)) * np.sin(np.pi * np.clip(t / seg, 0, 1)) ** 0.5
+
+
+def grito():
+    """A mulher que corre para avisar: dois chamados altos."""
+    return somar(1.0, (0, voz(0.36, 420, 560, (800, 1300))), (0.42, 1.1 * voz(0.5, 460, 660, (900, 1500))))
+
+
+def grito_da_linha():
+    """O Capataz: um berro curto que arranca o golpe de todos."""
+    return somar(0.7, (0, voz(0.24, 170, 210, (500, 900), 0.3)), (0.28, 1.2 * voz(0.36, 190, 280, (600, 1000), 0.3)))
+
+
+def ferro():
+    """Ferro de arado pendurado, batido três vezes."""
+    um = sum(a * tom(f, 0.9) * queda(0.9, m) for f, a, m in ((587, 1, 0.22), (1571, 0.7, 0.15), (2890, 0.45, 0.09), (4410, 0.25, 0.05)))
+    return somar(1.9, (0, um), (0.33, 0.9 * um), (0.66, 1.1 * um))
+
+
+def trincos():
+    """Todas as portas da rua destravam: estalos secos e madeira que range."""
+    estalo = tom(240, 0.1) * queda(0.1, 0.02) + 0.9 * ruido(0.1, 700, 4200) * queda(0.1, 0.008)
+    ranger = ruido(0.5, 250, 800) * (0.5 + 0.5 * np.sin(2 * np.pi * 31 * tempo(0.5))) * np.sin(np.pi * tempo(0.5) / 0.5)
+    return somar(0.95, *[(d, g * estalo) for d, g in ((0, 1), (0.07, 0.8), (0.17, 1), (0.22, 0.7), (0.34, 0.9))], (0.3, 0.6 * ranger))
+
+
 SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir]
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos]
 
 if __name__ == "__main__":
     for f in SONS:

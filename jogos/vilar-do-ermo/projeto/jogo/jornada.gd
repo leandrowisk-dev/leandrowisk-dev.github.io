@@ -43,6 +43,10 @@ var _uso := ""
 var _resposta_da_lenha := 0.0
 var _primeiro: Bando
 var _exercito_salvo := 0
+## Quantos dos salvos eram emprestados do ossário.
+var _emprestados_salvos := 0
+var noticias: Noticias
+var sinais: SinaisDaDefesa
 var _m: Dictionary = Dados.tabela("mundo")
 var _rpg: Dictionary = Dados.tabela("rpg")
 var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
@@ -66,11 +70,14 @@ func preparar(com: Dictionary) -> void:
 	for l in regiao.lugares:  # região reaproveitada: a lenha volta
 		for t in l.tranqueiras:
 			(terreno as TerrenoMundo).fechar(t["id"])
+		for t in l.carros:
+			terreno.abrir(t["id"])
 	entre_lacaios = float(_m["cortejo"]["entre_lacaios_m"])
 	corrupcao = Corrupcao.new(regiao)
 	mundo = EstadoDoMundo.new(regiao, corrupcao, ceu)
 	cortejo = Cortejo.new(terreno as TerrenoMundo)
 	despojos = Despojos.new(self)
+	noticias = Noticias.new(conquistas, mundo)
 	if com.has("salvo") and not (com["salvo"] as Dictionary).is_empty():
 		_repor(com["salvo"])
 	else:
@@ -88,6 +95,8 @@ func _ready() -> void:
 	if com_cenario:
 		blocos = Blocos.new(regiao, corrupcao)
 		add_child(blocos)
+		sinais = SinaisDaDefesa.new(blocos)
+		add_child(sinais)
 		ritmo = RitmoDeAnimacao.new()
 		add_child(ritmo)
 	var onde := lugar_do_marco(ultimo_marco) if comecou else Regiao.em3(regiao.inicio)
@@ -107,9 +116,10 @@ func _ready() -> void:
 	Eventos.partida_comecou.emit(frade.vida, frade.vida_maxima)
 	aplicar_heroi()
 	for i in maxi(com_lacaios, _exercito_salvo):
-		nascer_do_marco(cortejo.lugar(i))
+		nascer_do_marco(cortejo.lugar(i), false, i >= maxi(com_lacaios, _exercito_salvo) - _emprestados_salvos)
 	if not em_paz:
 		_povoar()
+	_mostrar_sinais()
 	_observar()
 
 
@@ -131,7 +141,19 @@ func _povoar() -> void:
 		_primeiro = Bando.novo(self, "primeiro", Vector2(onde.x, onde.z), 0)
 		_primeiro.por(p["tipo"], Vector2(onde.x, onde.z))
 		_primeiro.acorda_a = float(p["acorda_a_m"])
+		_primeiro.vencido.connect(func(b: Bando) -> void: _contar_noticia(b.id, b.posto))
 		_primeiro.montar()
+
+
+func _mostrar_sinais() -> void:
+	if sinais:
+		sinais.refazer(conquistas.values().map(func(c: Conquista) -> Defesa: return c.defesa))
+
+
+func _contar_noticia(de: String, onde: Vector3) -> void:
+	var texto := noticias.contar(de, onde)
+	if texto != "":
+		Eventos.noticia.emit(texto)
 
 
 func _nova_conquista(l: Planta) -> Conquista:
@@ -203,6 +225,10 @@ func _physics_process(delta: float) -> void:
 			_vestir_lacaios()
 	if Engine.get_physics_frames() % 6 == 0:
 		_sentir_o_chao(c)
+	if Engine.get_physics_frames() % 30 == 0 and sem_luta > 2.0 and comecou:
+		var ao_longe := noticias.avistar(frade.position)
+		if ao_longe != "":
+			Eventos.noticia.emit(ao_longe)
 	if no_chao_frio:
 		for l: Lacaio in lacaios:
 			l.curar(delta * float(_m["corrupcao"]["chao_frio"]["lacaio_cura_por_s"]))
@@ -283,13 +309,15 @@ func _comecar(presentes: int) -> void:
 	_primeiro = null
 	for i in presentes:
 		if contas() < contas_maximas:
-			nascer_do_marco(terreno.limitar(frade.position, frade.position + Vector3(1.6, 0, 0).rotated(Vector3.UP, 1.2 + 2.4 * i), 0.3))
+			nascer_do_marco(terreno.limitar(frade.position, frade.position + Vector3(1.6, 0, 0).rotated(Vector3.UP, 1.2 + 2.4 * i), 0.3), false, true)
 	Eventos.primeiro_erguido.emit()
 
 
-## Um lacaio de graça, saído da terra.
-func nascer_do_marco(onde: Vector3, elite := false) -> void:
-	var l := nascer_lacaio(onde, frade.position + frade.global_basis.z * 5.0, elite)
+## Um lacaio de graça, saído da terra. Do ossário é emprestado; do tributo é dele.
+func nascer_do_marco(onde: Vector3, elite := false, emprestado := false) -> void:
+	var l := nascer_lacaio(onde, frade.position + frade.global_basis.z * 5.0, elite) as Lacaio
+	if emprestado:
+		l.emprestar()
 	lacaios.append(l)
 	Eventos.contas_mudaram.emit(contas())
 	Eventos.osso_do_marco.emit(onde)
@@ -383,7 +411,7 @@ func _marcos(delta: float) -> void:
 		_nasce += delta
 		if _nasce >= float(o["apos_morte_um_a_cada_s" if _apos_morte else "um_a_cada_s"]):
 			_nasce = 0.0
-			nascer_do_marco(terreno.limitar(frade.position, cortejo.lugar(lacaios.size()), 0.3))
+			nascer_do_marco(terreno.limitar(frade.position, cortejo.lugar(lacaios.size()), 0.3), false, true)
 	_recolher_tributo(m)
 
 
@@ -432,9 +460,21 @@ func _encontro_vencido(b: Bando) -> void:
 			if e["tipo"]["bau"]:
 				despojos.bau("bau_de_campo", b.posto)
 	Eventos.grupo_vencido.emit(b.id)
+	_contar_noticia(b.id, b.posto)
 
 
 # --- conquista ---
+
+func estouro_pegou(quem: Array[Lutador]) -> void:
+	var c := conquista_aqui()
+	if c:
+		c.defesa.estouro(quem)
+
+
+func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
+	var c := conquista_aqui()
+	return c.defesa.mira(alvo, ponto) if c else super(alvo, ponto)
+
 
 func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
 	for id: String in conquistas:
@@ -489,6 +529,7 @@ func _o_mundo_mudou() -> void:
 	for id: String in conquistas:
 		(conquistas[id] as Conquista).refazer()
 	_refazer_encontros()
+	_mostrar_sinais()
 
 
 ## Tributo ou arrancar os nomes; uma vez por lugar.
@@ -530,6 +571,9 @@ func proximo_destino() -> Vector3:
 		return _primeiro.posto
 	if not comecou:
 		return Vector3.INF
+	var aqui := conquista_aqui()
+	if aqui and aqui.defesa is DefesaDoCasal and is_instance_valid((aqui.defesa as DefesaDoCasal).mensageira):
+		return (aqui.defesa as DefesaDoCasal).mensageira.position  # quem corre é o que importa agora
 	var id := destino if destino != "" else mais_facil()
 	if id == "":
 		return Vector3.INF
@@ -555,6 +599,9 @@ func falta_em(id: String) -> Vector3:
 	var c: Conquista = conquistas[id]
 	if c.etapa != Conquista.Etapa.QUARTEIROES:
 		return c.praca()
+	var frente := c.defesa.porta_da_frente()
+	if frente and conquista_aqui() != c and frente.fase != Bando.Fase.VENCIDO and not c.quarteiroes.any(func(q: Array) -> bool: return _comecado(q)):
+		return frente.posto
 	var melhor := Vector3.INF
 	var nota := INF
 	for i in c.quarteiroes.size():
@@ -731,7 +778,7 @@ func to_dict() -> Dictionary:
 		c[id] = (conquistas[id] as Conquista).to_dict()
 	return {"semente": regiao.semente, "heroi": heroi.to_dict(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
 		"tempo": tempo, "mortes": mortes, "usados": usados.duplicate(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
-		"lacaios": lacaios.size(), "pendente": despojos.pendente.duplicate(true)}
+		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "pendente": despojos.pendente.duplicate(true)}
 
 
 func _repor(d: Dictionary) -> void:
@@ -749,6 +796,8 @@ func _repor(d: Dictionary) -> void:
 	comecou = d.get("comecou", false)
 	quedas = int(d.get("quedas", 0))
 	_exercito_salvo = clampi(int(d.get("lacaios", 0)), 0, heroi.contas())
+	_emprestados_salvos = clampi(int(d.get("emprestados", 0)), 0, _exercito_salvo)
+	noticias.from_dict(d.get("noticias", {}))
 	despojos.pendente = d.get("pendente", {})
 	for l in regiao.lugares:
 		_nova_conquista(l).from_dict(d.get("conquistas", {}).get(l.id, {}))

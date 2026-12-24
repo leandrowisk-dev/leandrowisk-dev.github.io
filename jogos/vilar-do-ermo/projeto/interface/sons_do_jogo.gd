@@ -47,6 +47,15 @@ func _ready() -> void:
 	Eventos.nivel_subiu.connect(func(_n: int) -> void: Som.tocar("nivel", -3.0, 0.0))
 	Eventos.item_caiu.connect(func(_i: Dictionary, _o: Vector3) -> void: Som.tocar("peca", -8.0))
 	Eventos.item_pego.connect(func(_i: Dictionary, cabe: bool) -> void: Som.tocar("vestir" if cabe else "recusa", -7.0))
+	Eventos.mensageira_correu.connect(func(_q: Node3D) -> void: Som.tocar("grito", -1.0))
+	Eventos.ferro_batendo.connect(func(_q: Node3D, _s: float) -> void: Som.tocar("ferro", -7.0))
+	Eventos.ferro_tocou.connect(func(_o: Vector3) -> void: Som.tocar("ferro", 1.0, 0.0))
+	Eventos.faixa_acesa.connect(func(_f: Dictionary, _s: float) -> void: Som.tocar("grito_da_linha", -1.0, 0.03))
+	Eventos.laminas_presas.connect(func(_n: int, _o: Vector3) -> void: Som.tocar("machado_preso", 1.0))
+	Eventos.linha_abriu.connect(func(_p: String, _o: Vector3) -> void: Som.tocar("espanto", 0.0))
+	Eventos.trincos_bateram.connect(func(_o: Vector3) -> void: Som.tocar("trincos", 1.0, 0.0))
+	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: Som.tocar("lenha", 1.0))
+	Eventos.noticia.connect(func(_t: String) -> void: Som.tocar("colher", -12.0))
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 
 

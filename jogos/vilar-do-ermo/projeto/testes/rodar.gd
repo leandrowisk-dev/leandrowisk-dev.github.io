@@ -1,10 +1,15 @@
 extends Node
 ## Roda todo método teste_* de res://testes/teste_*.gd. Uma linha por falha; sai com 1 se houver.
+## Um só, enquanto se conserta: `-- --so=defesas` (parte do nome do arquivo ou do método).
 
 
 func _ready() -> void:
 	var total := 0
 	var falhas := 0
+	var so := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--so="):
+			so = arg.trim_prefix("--so=")
 	for arquivo in DirAccess.get_files_at("res://testes"):
 		if not (arquivo.begins_with("teste_") and arquivo.ends_with(".gd")):
 			continue
@@ -15,7 +20,7 @@ func _ready() -> void:
 			continue
 		for metodo in roteiro.get_script_method_list():
 			var nome: String = metodo["name"]
-			if not nome.begins_with("teste_"):
+			if not nome.begins_with("teste_") or so != "" and not (arquivo + nome).contains(so):
 				continue
 			var caso: CasoDeTeste = roteiro.new()
 			add_child(caso)

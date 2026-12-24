@@ -34,7 +34,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo"]:
+		for t: String in ["rpg", "mundo", "defesas"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t
 				ajuste = ajuste.trim_prefix(t + ":")
@@ -93,7 +93,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		trava = 999.0
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
-		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas}))
+		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas,
+		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))
 	_p.queue_free()
 	_j.queue_free()
 	await get_tree().process_frame

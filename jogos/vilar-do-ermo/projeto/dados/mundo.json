@@ -25,10 +25,10 @@
   "dificuldade": {
     "forca": "maior entre (n + forca_do_tipo + arrancados) e (maior F ja tomada + 1)",
     "vida_por_forca": 0.17,
-    "dano_por_forca": 0.24,
+    "dano_por_forca": 0.36,
     "dano_em_lacaio_por_forca": 0.21,
     "xp_por_forca": 0.15,
-    "defensores_por_conquista": 0.04,
+    "defensores_por_conquista": 0.16,
     "grupo_mais_1_a_cada_forca": 5,
     "grupo_maximo": 8,
     "atacantes_no_venancio": {"_conta": "a base vale a de regras.json, medo", "mais_1_na_forca": 7},
@@ -115,7 +115,7 @@
       "animacao": "summon", "ritmo": 1.25, "comeca_a": 3.0,
       "ganho_por_s": "lacaios_no_circulo / dobre.lacaios", "ganho_maximo": 1.5,
       "sem_lacaio_perde_por_s": 0.5,
-      "ondas_em": {"1": [0.1], "2": [0.1, 0.5], "3": [0.1, 0.4, 0.7]}
+      "ondas_em": {"1": [0.0], "2": [0.0, 0.5], "3": [0.0, 0.4, 0.7]}
     },
     "sobreviventes_fogem_s": 3.0,
     "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 40},

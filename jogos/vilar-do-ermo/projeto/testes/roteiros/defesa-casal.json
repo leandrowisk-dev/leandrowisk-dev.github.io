@@ -1,0 +1,23 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.5, "chamar": "dar_exercito", "com": [2]},
+  {"t": 0.6, "chamar": "prova", "com": ["ver_ferro"]},
+  {"espera": 0.8, "foto": "1-ferro-da-eira"},
+  {"espera": 0.1, "chamar": "prova", "com": ["corrida"]},
+  {"quando": "ela_corre", "igual": true, "ate": 6},
+  {"espera": 0.7, "foto": "2-ela-corre"},
+  {"espera": 1.6, "foto": "2b-ela-fora-da-vista"},
+  {"espera": 0.1, "chamar": "prova", "com": ["alcancar", -1.0]},
+  {"espera": 0.1, "segurar": "Atacar", "por": 1.0},
+  {"quando": "ela_corre", "igual": false, "ate": 3},
+  {"espera": 0.5, "foto": "3-acerto-ela-caiu"},
+  {"conferir": "ferro_tocou", "igual": false},
+  {"espera": 1.0, "chamar": "prova", "com": ["corrida"]},
+  {"quando": "ela_corre", "igual": true, "ate": 6},
+  {"quando": "ela_bate", "igual": true, "ate": 20},
+  {"espera": 0.1, "chamar": "prova", "com": ["alcancar", 8.0]},
+  {"espera": 0.6, "foto": "4-erro-ela-bate"},
+  {"quando": "ferro_tocou", "igual": true, "ate": 5},
+  {"espera": 0.4, "foto": "5-erro-o-ferro-tocou"},
+  {"espera": 0.1, "fim": true}
+]

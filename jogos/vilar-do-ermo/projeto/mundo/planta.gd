@@ -22,6 +22,10 @@ var praca: Dictionary = {}
 var entradas: Array[Dictionary] = []
 ## {id, c, giro, larg, vida}
 var tranqueiras: Array[Dictionary] = []
+## Passagens que nascem abertas e a defesa pode fechar: {id, c, giro, larg, vida}
+var carros: Array[Dictionary] = []
+## Os pontos da defesa própria deste lugar (quem marca é o `Preparo`).
+var defesa: Dictionary = {}
 ## {id, nome, c (marco), sino (Vector2 ou INF), bau, grupos: [{id, posto, membros: [{c, capataz}], portas: [Vector2]}]}
 var quarteiroes: Array[Dictionary] = []
 ## {c, guarda: [Vector2]}

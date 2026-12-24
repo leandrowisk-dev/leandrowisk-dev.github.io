@@ -106,6 +106,7 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
 	add_child(partida)
+	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
 	seta.jornada = partida
@@ -206,6 +207,9 @@ func _abrir_mapa() -> void:
 		return
 	_parar(Fase.MAPA, false)
 	get_viewport().disable_3d = true  # o mapa cobre tudo: não paga o mundo por baixo
+	mapa.sabido = {}
+	for id: String in partida.conquistas:
+		mapa.sabido[id] = partida.noticias.no_mapa(id)
 	mapa.contas_ganhas = partida.heroi.contas_ganhas()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
@@ -250,7 +254,7 @@ func _abrir_escolha() -> void:
 	var nome := partida.regiao.lugar(p["lugar"]).nome
 	_parar(Fase.ESCOLHA, false)
 	if p.has("itens"):
-		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi)
+		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao)
 	else:
 		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"])
 
@@ -617,6 +621,60 @@ func montar_pior_quadro() -> void:
 	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
 	for i in quem.size():
 		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * i, 0, -3.0 - 0.9 * (i % 2))).olhar_para(o)
+
+
+## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
+func prova(qual: String, a: Variant = null, b: Variant = null) -> void:
+	Provas.new(self, partida).callv(qual, [a, b].filter(func(v: Variant) -> bool: return v != null))
+
+
+func noticia_na_tela() -> bool:
+	return hud.conselho().begins_with("O morto contou")
+
+
+func ela_corre() -> bool:
+	return Provas.new(self, partida).estado()["corre"]
+
+
+func ela_bate() -> bool:
+	return Provas.new(self, partida).estado()["bate"]
+
+
+func ferro_tocou() -> bool:
+	return Provas.new(self, partida).estado()["tocou"]
+
+
+func linha_por() -> String:
+	return Provas.new(self, partida).linha().abriu_por
+
+
+func linha_de_pe() -> bool:
+	var l := Provas.new(self, partida).linha()
+	return l.de_pe() == 5 and l.guardas.values().all(func(c: Campones) -> bool: return c.na_vaga())
+
+
+func chao_aceso() -> bool:
+	return efeitos.faixa_visivel()
+
+
+func laminas_presas() -> int:
+	return partida.camponeses.filter(func(c: Campones) -> bool: return c.descoberto()).size()
+
+
+func linha_recuou() -> bool:
+	return Provas.new(self, partida).linha().fase == Linha.Fase.DESFEITA
+
+
+func portas_batendo() -> bool:
+	return Provas.new(self, partida).feira().trechos.any(func(e: Dictionary) -> bool: return e["passo"] == DefesaDaFeira.Passo.AVISO)
+
+
+func carros_caidos() -> int:
+	return Provas.new(self, partida).feira().carros.size()
+
+
+func de_costas() -> int:
+	return partida.camponeses.filter(func(c: Campones) -> bool: return c.de_costas()).size()
 
 
 ## Fecha e abre o jogo, como quem sai do app: salva pelo mesmo caminho e recomeça a cena do disco.

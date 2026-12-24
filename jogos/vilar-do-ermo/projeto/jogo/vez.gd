@@ -16,8 +16,10 @@ func pedir(quem: Lutador, alvo: Lutador) -> bool:
 
 func livre(alvo: Lutador, sem_contar: Lutador = null) -> bool:
 	var n := 0
-	for c: Lutador in _donos:
-		if c != sem_contar and _donos[c] == alvo:
+	for c: Variant in _donos.keys():  # sem tipo: quem saiu da cena com a vez na mão ainda está aqui
+		if not is_instance_valid(c):
+			_donos.erase(c)
+		elif c != sem_contar and _donos[c] == alvo:
 			n += 1
 	return n < alvo.max_atacantes
 

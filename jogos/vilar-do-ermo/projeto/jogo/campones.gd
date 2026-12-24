@@ -7,8 +7,9 @@ signal percebeu
 signal terminou_o_aviso
 signal chegou_ao_posto
 signal caiu(quem: Lutador)
+signal bateu_no_ferro
 
-enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE }
+enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS }
 
 var partida: Palco
 ## Do grupo dele: quem dá o aviso, e se só sobrou este.
@@ -33,6 +34,8 @@ var _destino := Vector3.ZERO
 var _alvo_golpe: Lutador
 var _agarrado: Lutador
 var _chamados := 0
+## Veio só para o dobre não travar: não dá experiência nem peça.
+var sem_premio := false
 var _vai_chamar := false
 ## Força do lugar com que esta pessoa nasceu.
 var forca := 0
@@ -46,6 +49,18 @@ var _mandado_pausa := 1.0
 var _especial := 0.0
 var _volta := 0.0
 var _volta_ponto := Vector3.ZERO
+## Lugar na linha: enquanto tem, volta para ele, não persegue nem recua. Quem manda golpear é a `Linha`.
+var vaga := Vector3.INF
+var vaga_n := -1
+var vaga_olha := Vector3.INF
+## Da linha, mas fora do golpe junto: defende-se de quem chega perto (o Capataz).
+var vaga_se_defende := false
+## No golpe junto, quem apanha dele: Callable(Campones) -> Array de Lutador. Vazio = golpe comum.
+var _quem_pega := Callable()
+## Saiu de casa de costas para o Venâncio: por este tempo não reage e apanha em dobro.
+var _de_costas := 0.0
+var _de_costas_vezes := 1.0
+var _de_costas_olha := Vector3.ZERO
 
 
 static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Campones:
@@ -87,6 +102,8 @@ static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 
 ## Experiência que ele vale na queda.
 func xp() -> float:
+	if sem_premio:
+		return 0.0
 	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca)
 
 
@@ -157,6 +174,101 @@ func lutar() -> void:
 		_cercar()
 
 
+# --- a linha da ponte ---
+
+## Toma um lugar na linha e fica virado para `olhando`.
+func guardar(onde: Vector3, n: int, olhando: Vector3, se_defende := false) -> void:
+	vaga = onde
+	vaga_n = n
+	vaga_olha = olhando
+	vaga_se_defende = se_defende
+	if estado in [Estado.CERCA, Estado.CHEGA, Estado.HESITA, Estado.AVANCA, Estado.RECUA, Estado.OLHA]:
+		partida.vez.soltar(self)
+		estado = Estado.GUARDA
+
+
+func deixar_a_vaga() -> void:
+	vaga = Vector3.INF
+	vaga_n = -1
+	if estado == Estado.GUARDA:
+		_cercar()
+
+
+func na_vaga() -> bool:
+	return vaga != Vector3.INF and position.distance_to(vaga) < 0.7
+
+
+## Todos de uma vez, no chão aceso. Devolve se ele entrou no golpe.
+func golpear_junto(quem_pega: Callable, ritmo: float) -> bool:
+	if estado != Estado.GUARDA or not na_vaga():
+		return false
+	estado = Estado.GOLPE
+	_alvo_golpe = null
+	_agarrado = null
+	_quem_pega = quem_pega
+	olhar_para(vaga_olha)
+	return agir("attack", ritmo)
+
+
+func _guardar(_delta: float) -> void:
+	var d := vaga - position
+	d.y = 0.0
+	if d.length() > 0.12:
+		_andar_ate(vaga)
+		# de perto volta macio, no tempo pedido; de longe vai no passo dele
+		direcao *= clampf(d.length() * 2.2 / float(Dados.tabela("defesas")["vila_de_ponte"]["volta_a_vaga_s"]) / velocidade, 0.3, 1.0)
+		return
+	olhar_para(vaga_olha)
+	if vaga_se_defende and _pausa <= 0.0:
+		var alvo := _escolher_alvo()
+		if alvo and distancia(alvo) <= float(ficha["distancia_para_golpear"]) + 0.2 and partida.vez.pedir(self, alvo):
+			_golpear(alvo)
+
+
+# --- a mensageira ---
+
+## Larga a luta e corre até um ponto. Qualquer golpe a derruba.
+func correr_ate(ponto: Vector3, passo: float) -> void:
+	partida.vez.soltar(self)
+	ator.soltar()
+	vida = 1
+	velocidade = passo
+	_destino = ponto
+	estado = Estado.CORRE
+
+
+func bater_no_ferro(olhando: Vector3) -> void:
+	olhar_para(olhando)
+	estado = Estado.BATE
+	agir("alert")
+
+
+func correndo() -> bool:
+	return estado in [Estado.CORRE, Estado.BATE]
+
+
+func voltar_a_luta() -> void:
+	velocidade = float(ficha["velocidade"])
+	if correndo():
+		ator.soltar()
+		_cercar()
+
+
+# --- a emboscada ---
+
+func sair_de_costas(segundos: float, dano_vezes: float, olhando: Vector3) -> void:
+	_de_costas = segundos
+	_de_costas_vezes = dano_vezes
+	_de_costas_olha = olhando
+	partida.vez.soltar(self)
+	estado = Estado.DE_COSTAS
+	olhar_para(olhando)
+
+
+func de_costas() -> bool:
+	return _de_costas > 0.0
+
+
 ## A lâmina do machado está presa: o golpe do Venâncio dobra.
 func descoberto() -> bool:
 	var janela: Array = ficha["descoberto_anim_s"]
@@ -172,6 +284,8 @@ func ver_queda(onde: Vector3) -> void:
 	# sem exército em pé, ninguém tem medo dele; e há quem nunca recue
 	if partida.sem_exercito() or not ficha.get("recua", true) or _mandado > 0.0:
 		return
+	if vaga != Vector3.INF or correndo() or de_costas():
+		return
 	if parado or not vivo() or _sem_recuo > 0.0 or estado == Estado.ENTRA or global_position.distance_to(onde) > float(_medo["recuar_raio"]):
 		return
 	_sem_recuo = float(_medo["recuar_intervalo_s"])
@@ -185,7 +299,7 @@ func ver_queda(onde: Vector3) -> void:
 
 ## Um vizinho foi erguido por perto. Golpe já começado continua.
 func espantar(onde: Vector3, segundos: float, intervalo: float) -> void:
-	if ficha.get("chefe", false) or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA]:
+	if ficha.get("chefe", false) or correndo() or de_costas() or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA]:
 		return
 	_sem_susto = intervalo
 	ator.soltar()
@@ -225,7 +339,7 @@ func morrer() -> void:
 
 
 func apanhar(quanto: int, de: Lutador) -> bool:
-	var na_lamina := descoberto()
+	var na_lamina := descoberto() or de_costas()
 	if not super(quanto, de):
 		return false
 	if na_lamina:
@@ -245,7 +359,9 @@ func apanhar(quanto: int, de: Lutador) -> bool:
 
 
 func _medir(quanto: int, _de: Lutador) -> int:
-	return roundi(quanto * float(ficha["dano_descoberto_vezes"])) if descoberto() else quanto
+	if descoberto():
+		return roundi(quanto * float(ficha["dano_descoberto_vezes"]))
+	return roundi(quanto * _de_costas_vezes) if de_costas() else quanto
 
 
 func _deve_tropecar() -> bool:
@@ -274,7 +390,16 @@ func _pensar(delta: float) -> void:
 	_sem_recuo -= delta
 	_mandado -= delta
 	_especial -= delta
+	_de_costas -= delta
 	match estado:
+		Estado.GUARDA:
+			_guardar(delta)
+		Estado.CORRE:
+			_andar_ate(_destino)
+		Estado.DE_COSTAS:
+			olhar_para(_de_costas_olha)
+			if not de_costas():
+				_cercar()
 		Estado.DORME:
 			if passeio != Vector3.INF and position.distance_to(passeio) > 0.4:
 				_andar_ate(passeio)
@@ -318,7 +443,10 @@ func _entrar(delta: float) -> void:
 
 
 func _cercar() -> void:
-	estado = Estado.CERCA
+	if de_costas():
+		estado = Estado.DE_COSTAS
+	else:
+		estado = Estado.GUARDA if vaga != Vector3.INF else Estado.CERCA
 
 
 ## Chefe ferido: bate as ferramentas uma na outra e chama gente. Não golpeia enquanto chama.
@@ -462,6 +590,7 @@ func _trocar_pela_isca(alvo: Lutador) -> Lutador:
 func _golpear(alvo: Lutador) -> void:
 	estado = Estado.GOLPE
 	_alvo_golpe = alvo
+	_quem_pega = Callable()
 	olhar_para(alvo.global_position)
 	_agarrado = null
 	var marcos := {}
@@ -495,6 +624,11 @@ func _alcanca(l: Variant) -> bool:
 
 
 func _golpe_no_ponto() -> void:
+	if _quem_pega.is_valid():
+		for l: Lutador in _quem_pega.call(self):
+			l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
+		_quem_pega = Callable()
+		return  # quem fala da lâmina presa é a linha, uma vez por todos
 	if ficha.has("morde_anim_s"):
 		if _alvejavel(_agarrado):
 			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])) if _agarrado != partida.frade else dano, self)
@@ -525,7 +659,9 @@ func _ao_terminar(acao: String) -> void:
 			partida.ordenar(self, ficha["ordem"])
 		elif estado == Estado.NOMEIA:
 			partida.chamar_pelo_nome(self, ficha["chamar_pelo_nome"])
-		if estado not in [Estado.AVISA, Estado.CHAMA, Estado.ORDENA, Estado.NOMEIA]:
+		elif estado == Estado.BATE:
+			bateu_no_ferro.emit()
+		if estado not in [Estado.AVISA, Estado.CHAMA, Estado.ORDENA, Estado.NOMEIA, Estado.BATE]:
 			return
 		_cercar()
 		return

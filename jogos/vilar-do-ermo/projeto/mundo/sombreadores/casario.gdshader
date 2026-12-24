@@ -8,12 +8,15 @@ uniform float altura_baixa = 1.0;
 varying flat float camada;
 varying flat float teto;
 varying float cortada;
+varying flat float apagada;
 varying vec3 cor;
 varying vec3 onde;
 
 void vertex() {
 	int q = int(UV2.y + 0.5);
-	cortada = q > 0 ? texelFetch(baixas, ivec2(q % 64, q / 64), 0).r : 0.0;
+	vec2 casa = q > 0 ? texelFetch(baixas, ivec2(q % 64, q / 64), 0).rg : vec2(0.0);
+	cortada = casa.r;
+	apagada = casa.g;
 	camada = UV2.x;
 	teto = step(0.3, NORMAL.y) * step(altura_baixa + 0.05, VERTEX.y);
 	if (VERTEX.y > altura_baixa) {
@@ -28,7 +31,7 @@ void fragment() {
 	float grao = texture(camadas, vec3(onde.xz * 0.13 + onde.y * 0.09, 0.0)).r;
 	float t = tomado(m.r, grao);
 	if (camada > 9.5) {
-		vec3 viva = cor;
+		vec3 viva = mix(cor, vec3(0.012, 0.014, 0.02), apagada);
 		// tomada, uma parte das janelas volta a acender, com o verde dele
 		vec3 fria = vec3(0.2, 0.86, 0.66) * step(1.33, dot(cor, vec3(1.0)));
 		ALBEDO = vec3(0.01);

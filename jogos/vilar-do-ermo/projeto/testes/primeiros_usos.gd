@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _cidades, _paisagens, _avisos, _sons]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _cidades, _paisagens, _avisos, _sons]:
 		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -209,6 +209,32 @@ func _telas() -> void:
 				_:
 					_jogo.call("_comecar")
 			await _esperar(0.4)
+
+
+## Cada defesa duas vezes, com `Provas`: a corrida, a linha e a emboscada.
+func _defesas() -> void:
+	var prova := func(qual: String, a: Variant = null, b: Variant = null) -> void: _jogo.call("prova", qual, a, b)
+	_jogo.call("dar_exercito", 3)
+	for vez in [1, 2]:
+		_f.protegido = true
+		await _passo("Defesa: vê o ferro da eira", vez, func() -> void: prova.call("ver_ferro"), 1.0)
+		await _passo("Defesa: ela corre", vez, func() -> void: prova.call("corrida"), 3.5)
+		await _passo("Defesa: ela bate no ferro", vez, func() -> void:
+			var d := (_p.conquistas["casal_do_souto"] as Conquista).defesa as DefesaDoCasal
+			if d.mensageira:
+				d.mensageira.position = d.ferro + Vector3(0.9, 0, 0), 4.0)
+	await _passo("Defesa: linha na ponte", 1, func() -> void: prova.call("ponte", 0.0), 1.5)
+	for vez in [1, 2]:
+		await _passo("Defesa: chão aceso e golpe junto", vez, func() -> void: prova.call("na_faixa"), 5.0)
+	await _passo("Defesa: segunda linha", 1, func() -> void: prova.call("sobram_dois"), 2.0)
+	for vez in [1, 2]:
+		await _passo("Defesa: rua apagada", vez, func() -> void:
+			prova.call("esvaziar")
+			prova.call("trecho", 0.0, -8.0), 1.5)
+		await _passo("Defesa: emboscada e carro", vez, func() -> void: prova.call("trecho", 0.0, -0.3), 3.0)
+		prova.call("rearmar")
+		await _esperar(0.5)
+	prova.call("esvaziar")
 
 
 func _cidades() -> void:

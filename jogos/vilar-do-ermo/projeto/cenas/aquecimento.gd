@@ -68,6 +68,7 @@ func lista() -> Array[Dictionary]:
 	for tinta: String in partida.blocos.tintas():
 		l.append({"nome": "mundo:" + tinta, "faz": func() -> void: _palco.add_child(partida.blocos.amostra(tinta, _lugar(0, 1))), "quadros": 0})
 	l.append({"nome": "mundo:tranqueira", "faz": _tranqueira, "quadros": 0})
+	l.append({"nome": "mundo:sinais_da_defesa", "faz": _sinais, "quadros": 0})
 	for tipo in inimigos():
 		l.append({"nome": "inimigo:" + tipo, "faz": _inimigo.bind(tipo), "quadros": 0})
 	for elite: bool in [false, true]:
@@ -209,6 +210,11 @@ func _tranqueira() -> void:
 	t.position = _lugar(0.0, 1.5)
 	_palco.add_child(t)
 	t.remove_from_group("tranqueiras")
+
+
+func _sinais() -> void:
+	_palco.add_child(_no_lugar(CarroDeMao.new(), 0.0, 1.5))
+	_palco.add_child(SinaisDaDefesa.luzes([{"c": Vector2(_lugar(1, 1).x, _lugar(1, 1).z), "giro": 0.6}], true))
 
 
 func _efeitos() -> void:

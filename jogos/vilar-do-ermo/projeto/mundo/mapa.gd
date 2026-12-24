@@ -14,6 +14,8 @@ var folha := FolhaDoMapa.new()
 var contas_ganhas := 0
 ## Por que não dá para viajar agora ("" = dá).
 var sem_viagem := ""
+## Lugar -> o que os mortos contaram dele, linha por linha. Quem abre preenche.
+var sabido: Dictionary = {}
 var _quadro := PanelContainer.new()
 var _nome := Estilo.rotulo("", 34)
 var _texto := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
@@ -65,6 +67,8 @@ func _ready() -> void:
 	for b: BotaoToque in [_marcar, _viajar, _fechar]:
 		_caixa.add_child(b)
 	resized.connect(_arrumar)
+	# antes de ter largura o texto quebra letra por letra e a caixa cresce; quando ele se acerta, ela tem de voltar
+	_caixa.minimum_size_changed.connect(_arrumar, CONNECT_DEFERRED)
 	hide()
 
 
@@ -104,6 +108,7 @@ func escolher(id: String) -> void:
 			var n := estado.faltam(id)
 			linhas.append(("Falta 1 quarteirão." if n == 1 else "Faltam %d quarteirões." % n) if n > 0 else "Falta o dobre na praça.")
 			linhas.append("Força %d: %s." % [estado.forca(id), estado.aviso(id, contas_ganhas)])
+		linhas.append_array(sabido.get(id, []) as Array)
 	elif id == "mosteiro":
 		_nome.text = "São Romão do Ermo"
 		linhas.append("Mosteiro em ruína, com marco e ossário.")

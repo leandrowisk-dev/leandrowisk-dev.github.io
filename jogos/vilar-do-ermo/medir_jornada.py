@@ -12,6 +12,7 @@ import argparse
 import collections
 import json
 import pathlib
+import re
 import statistics as st
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -29,7 +30,7 @@ p.add_argument("--esquiva", default="0.65")
 p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
 p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
-p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:exercito/dizimo_calor:3,mundo:dificuldade/dano_por_forca:0.1")
+p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:exercito/dizimo_calor:3,mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--lote", type=int, default=2)
 p.add_argument("--detalhe", action="store_true")
 a = p.parse_args()
@@ -73,9 +74,13 @@ for o in ordens:
                 tempos[e["o"].split()[0]].append(e["t"] - antes)
                 niveis[e["o"].split()[0]].append(e["nv"])
                 antes = e["t"]
+    finais = collections.Counter(re.sub(r"^\d+ de \d+ emb", "emb", d.split(". ")[-1]) for j in js for d in j["defesas"] if d.count(". ") > 2)
+    costas = [re.search(r"(\d+) de (\d+) emb", d) for j in js for d in j["defesas"]]
+    de, tudo = sum(int(m[1]) for m in costas if m), sum(int(m[2]) for m in costas if m)
+    print("  defesas:", ", ".join(f"{k} {v}" for k, v in finais.items() if not k.startswith("emb")), f"; emboscadas de costas {de} de {tudo}")
     for c in o:
         n = NOMES[c]
-        partes = [f"{k.split()[1]} {100 * sum(v) / len(v):.0f}% ({len(v)}) mín {st.mean(piores[k]):.0f}" for k, v in sorted(contas.items(), key=lambda x: (x[0].split()[1] == "dobre", not x[0].split()[1].startswith("q"), x[0])) if k.startswith(n)]
+        partes = [f"{k.split()[1]} {100 * sum(v) / len(v):.0f}% ({len(v)}) mín {st.mean(piores[k]):.0f}" for k, v in sorted(((k, v) for k, v in contas.items() if k.startswith(n)), key=lambda x: (x[0].endswith("dobre"), " q" not in x[0], x[0]))]
         t = f"{st.mean(tempos[n]) / 60:.1f} min, nível {st.mean(niveis[n]):.1f}, calor {st.mean(calor[n]):.0f}%" if tempos[n] else "não tomou"
         print(f"  {n:15} {t:36} {'  '.join(partes)}")
     if contas["campo"]:

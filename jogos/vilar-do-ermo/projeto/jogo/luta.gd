@@ -11,6 +11,10 @@ var _foco_s := 0.0
 var entre_lacaios: float = Dados.tabela("regras")["separacao"]["mesma_equipe"]
 
 
+## Lugares guardados para quem vai sair de uma emboscada: quem dorme não os toma.
+var vagas_reservadas := 0
+
+
 func passo_da_luta(delta: float) -> void:
 	ordem["resta"] = maxf(float(ordem["resta"]) - delta, 0.0)
 	_foco_s -= delta
@@ -75,7 +79,27 @@ func pode_ter_elite() -> bool:
 	return lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size() < int(_exercito["lacaio_de_elite"]["maximo"])
 
 
+## Contas cheias: o emprestado de menos vida dá o lugar e afunda. Devolve se havia um.
+func dispensar_emprestado() -> bool:
+	var fora: Lacaio = null
+	for l: Lacaio in lacaios:
+		if l.emprestado and l.pronto and (fora == null or l.vida < fora.vida):
+			fora = l
+	if fora == null:
+		return false
+	perder_lacaio(fora)
+	fora.remove_from_group(Lutador.GRUPO)
+	fora.desistir(0.6)
+	return true
+
+
+func tem_emprestado() -> bool:
+	return lacaios.any(func(l: Lacaio) -> bool: return l.emprestado and l.pronto)
+
+
 func confirmar_lacaio(l: Lutador, corpo: Corpo) -> void:
+	if contas() >= contas_maximas and (l as Lacaio).dura == INF:
+		dispensar_emprestado()
 	lacaios.append(l)
 	corpo.afundar()
 	Eventos.contas_mudaram.emit(contas())
@@ -118,12 +142,15 @@ func estalar_lacaio(regra: Dictionary, dano: int) -> void:
 	var raio := float(regra["raio"])
 	(l as Lacaio).estourar()
 	Eventos.lacaio_estourou.emit(onde, raio)
+	var pegos: Array[Lutador] = []
 	for c: Campones in camponeses.duplicate():
 		if c.na_luta() and c.global_position.distance_to(onde) <= raio:
 			var fora := c.global_position - onde
 			fora.y = 0.0
 			c.empurrar(fora.normalized() * float(regra["empurra_m"]) * float(c.ficha["empurrao"]))
+			pegos.append(c)
 			c.apanhar(dano, l)
+	estouro_pegou(pegos)
 
 
 ## Entre os prontos, o que pega mais gente; empate, o de menos vida.
@@ -151,10 +178,10 @@ func erguer_cortejo(regra: Dictionary) -> void:
 	for corpo: Corpo in corpos.duplicate():
 		if not corpo.usavel() or corpo.global_position.distance_to(frade.global_position) > float(regra["raio"]):
 			continue
-		if contas() >= contas_maximas + int(regra["extras_maximos"]):
+		if contas() >= contas_maximas + int(regra["extras_maximos"]) and not tem_emprestado():
 			break
 		var l := nascer_lacaio(corpo.position, frade.global_position, corpo.elite) as Lacaio
-		if contas() >= contas_maximas:
+		if contas() >= contas_maximas and not tem_emprestado():
 			l.dura = float(regra["extra_dura_s"])
 		confirmar_lacaio(l, corpo)
 	Eventos.cortejo_erguido.emit(frade.global_position, float(regra["raio"]))

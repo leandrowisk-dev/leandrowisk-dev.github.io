@@ -59,6 +59,25 @@ signal ordem_dada(onde: Vector3, raio: float)
 signal nome_anunciado(quem: Node3D, raio: float, segundos: float)
 signal nome_soltou(onde: Vector3)
 
+# a defesa de cada cidade
+## Ela largou a luta e corre até o ferro da eira; parou de correr (caiu, desistiu ou chegou).
+signal mensageira_correu(quem: Node3D)
+signal mensageira_parou(caiu: bool)
+signal ferro_batendo(quem: Node3D, segundos: float)
+signal ferro_tocou(onde: Vector3)
+## A faixa do golpe junto: quem golpeia (ângulos), e quanto falta para acertar.
+signal faixa_acesa(faixa: Dictionary, segundos: float)
+signal faixa_apagou
+signal laminas_presas(quantas: int, onde: Vector3)
+## `por`: "estalar", "capataz" ou "costas".
+signal linha_abriu(por: String, onde: Vector3)
+signal linha_recuou(onde: Vector3)
+signal trincos_bateram(onde: Vector3)
+signal emboscada_saiu(de_costas: bool, onde: Vector3)
+signal carro_caiu(onde: Vector3)
+## Um morto contou: uma linha na tela, e o mapa guarda.
+signal noticia(texto: String)
+
 # mundo
 signal sino_tocou(onde: Vector3)
 signal grupo_vencido(id: String)

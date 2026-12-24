@@ -1,0 +1,50 @@
+{
+  "_leia": "Defesa propria de cada tipo de lugar. Metros, segundos, m/s. Listas por_n = valor com 0, 1 e 2 ou mais conquistas. Pontos em (x, avanco). ligada = falso tira a defesa inteira, para medir uma de cada vez. Desenho em defesas.md; aqui so esta o que o jogo usa.",
+  "casal": {
+    "ligada": true,
+    "mensageira": {"tipo": "vizinha", "velocidade": 2.3, "sai_apos_s": 0.9, "desiste_s": 20.0, "guarda_do_ferro_m": 6.0, "grupo_da_eira_m": 8.0, "sem_avancar_s": 5.0},
+    "ferro": {"acorda_grupos_por_n": [1, 2, 2]},
+    "eira_por_n": [[], ["capataz"], ["capataz", "rezadeira"]],
+    "carro_no_nascente": {"desde_n": 1, "vida": 80}
+  },
+  "vila_de_ponte": {
+    "ligada": true,
+    "linha_1": {"centro": [270.0, 105.9], "raio": 2.6, "meio_angulo_graus": 70, "vagas": ["ajudante", "cepo", "ajudante", "cepo", "ajudante"], "capataz_atras_m": 2.0, "substitui_grupo": 3},
+    "linha_2": {"centro": [270.0, 122.4], "raio": 2.6, "meio_angulo_graus": 70, "usa_grupo": 1, "vagas": 5, "capataz_atras_m": 2.0},
+    "golpe_junto_a_cada_s": 3.6,
+    "faixa_acesa_s": 0.5,
+    "ritmo_ataque": 0.85,
+    "alcance_da_faixa_m": 1.9,
+    "sobra_da_faixa_m": 0.3,
+    "volta_a_vaga_s": 1.0,
+    "ninguem_passa_m": 0.95,
+    "estalar_abre": {"pega": 3, "por_s": 4.0},
+    "sem_capataz_desfaz_s": 4.0,
+    "pelas_costas": {"atras_m": 3.0, "por_s": 0.5, "ate_m": 14.0, "espanto_s": 1.2},
+    "recua_com": 2,
+    "recua_a_m_s": 2.8,
+    "recuo_desiste_s": 6.0,
+    "milicianos_por_n": [0, 1, 2],
+    "ronda_do_poente": {"por_n": [0, 4, 4], "rota": [[214.5, 145.0], [223.0, 143.5], [229.0, 142.5]]},
+    "lenha_do_poente": {"id": "vilar_do_ermo_t2", "por_n": [120, 120, 200]}
+  },
+  "vila_de_mercado": {
+    "ligada": true,
+    "emboscadas_por_n": [2, 3, 4],
+    "quarto_quarteirao_desde_n": 2,
+    "refugiado_no_quarto_desde_n": 2,
+    "trechos_falsos_por_n": [0, 0, 1],
+    "trecho": {"comprido_m": 10.0, "rua_ate_m": 4.0, "portas": 4, "porta_ate_m": 7.0, "longe_da_praca_m": 10.0, "longe_da_entrada_m": 9.0, "dispara_a_m_do_meio": 1.3},
+    "vagas_minimas": 4,
+    "aviso_s": 0.8,
+    "sai_um_a_cada_s": 0.15,
+    "carro": {"vida": 60, "livre_m": 1.0, "desiste_s": 3.0, "cai_s": 0.45},
+    "de_costas": {"venancio_fora_m": 3.0, "por_s": 1.5, "dano_vezes": 2.0},
+    "avancar": {"ate_m": 12.0, "passa_do_meio_m": 1.5, "cone": 0.5}
+  },
+  "noticia": {
+    "fatos": ["quantos", "como", "quem"], "faixa_pct": 25, "arredonda_a": 5, "linha_s": 4.0, "avista_da_borda_m": 20.0,
+    "encontro_fala_de": {"primeiro": "casal_do_souto", "encontro_1": "casal_do_souto", "encontro_2": "vilar_do_ermo", "encontro_3": "pedralva", "encontro_4": "casal_do_souto", "encontro_5": "pedralva", "encontro_6": "vilar_do_ermo"}
+  },
+  "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}
+}

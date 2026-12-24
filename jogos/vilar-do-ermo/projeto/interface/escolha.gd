@@ -28,6 +28,7 @@ func _ready() -> void:
 	_coluna.add_theme_constant_override("separation", 12)
 	for l: Label in [_titulo, _sub]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_coluna.add_child(l)
 	_fila.add_theme_constant_override("h_separation", 20)
 	_fila.add_theme_constant_override("v_separation", 14)
@@ -36,8 +37,8 @@ func _ready() -> void:
 	hide()
 
 
-func abrir_pecas(lugar: String, itens: Array, heroi: Heroi) -> void:
-	_abrir("Você tomou %s" % lugar, "Fique com uma peça")
+func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> void:
+	_abrir("Você tomou %s" % lugar, "Fique com uma peça" if cartao == "" else "%s.\nFique com uma peça" % cartao)
 	for i in itens.size():
 		var item: Dictionary = itens[i]
 		var g := heroi.ganho_ao_vestir(item)

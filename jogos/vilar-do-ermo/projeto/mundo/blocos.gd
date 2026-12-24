@@ -29,7 +29,7 @@ var _obra: Dictionary = {}
 var _tinta: Dictionary = {}
 var _tranqueiras: Dictionary = {}
 # casas baixadas
-var _baixas := Image.create(FOTO.x, FOTO.y, false, Image.FORMAT_R8)
+var _baixas := Image.create(FOTO.x, FOTO.y, false, Image.FORMAT_RG8)  # vermelho: quanto está baixada; verde: janelas apagadas
 var _foto_baixas: ImageTexture
 var _altas_por_bloco: Dictionary = {}
 var _cobrindo: Dictionary = {}  # peça -> tempo até soltar
@@ -293,6 +293,14 @@ func abrir_tranqueira(id: String) -> void:
 	_tranqueiras.erase(id)
 
 
+## Só estas casas ficam com as janelas apagadas (trechos de emboscada).
+func apagar_janelas(quais: Array[int]) -> void:
+	for y in FOTO.y:
+		for x in FOTO.x:
+			_baixas.set_pixel(x, y, Color(_baixas.get_pixel(x, y).r, 1.0 if y * FOTO.x + x in quais else 0.0, 0))
+	_foto_baixas.update(_baixas)
+
+
 # --- a casa da frente baixa ---
 
 func baixada(q: Dictionary) -> float:
@@ -360,7 +368,7 @@ func _mover_casas(delta: float) -> void:
 		var agora := move_toward(antes, 1.0 if tapa else 0.0, delta / _baixa_s)
 		if agora != antes:
 			_quanto[i] = agora
-			_baixas.set_pixel(i % FOTO.x, i / FOTO.x, Color(smoothstep(0.0, 1.0, agora), 0, 0))
+			_baixas.set_pixel(i % FOTO.x, i / FOTO.x, Color(smoothstep(0.0, 1.0, agora), _baixas.get_pixel(i % FOTO.x, i / FOTO.x).g, 0))
 			mudou = true
 		elif agora == 0.0:
 			_quanto.erase(i)

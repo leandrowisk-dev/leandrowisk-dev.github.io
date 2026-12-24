@@ -10,6 +10,8 @@ var figurante := false
 var alvo: Lutador
 ## Feito do corpo de um capataz ou chefe: maior e mais forte.
 var elite := false
+## Veio do ossário: luta igual, mas o dobre não o ouve, e um erguido toma o lugar dele.
+var emprestado := false
 ## Segundos que ainda fica de pé; INF = até cair. Só quem veio a mais no cortejo tem prazo.
 var dura := INF
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
@@ -76,6 +78,13 @@ func _ready() -> void:
 	_forca_risco = _risco.emission_energy_multiplier
 	ator.malhas[0].set_surface_override_material(0, _risco)
 	_nascer()
+
+
+## Veio do ossário: o risco do crânio fica quase apagado.
+func emprestar() -> void:
+	emprestado = true
+	_forca_risco *= float(Dados.tabela("defesas")["dobre"]["risco_do_emprestado"])
+	_risco.emission_energy_multiplier = _forca_risco
 
 
 func _nascer() -> void:

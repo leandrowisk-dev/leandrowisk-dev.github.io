@@ -111,6 +111,9 @@ func _pensar() -> Vector3:
 		return lado
 	if frade.preso():
 		return Vector3.ZERO
+	var do_plano := _responder()
+	if do_plano != Vector3.INF:
+		return do_plano
 	var qual := _querer_habilidade()
 	if qual != "":
 		_pensa_habilidade = vagar * _sorte.randf_range(VAGAR_HABILIDADE[0], VAGAR_HABILIDADE[1])
@@ -142,6 +145,11 @@ func _pensar() -> Vector3:
 	else:
 		_pensa_golpe = vagar * _sorte.randf_range(VAGAR_GOLPE[0], VAGAR_GOLPE[1])
 	return _ate(alvo.position)
+
+
+## Resposta à defesa do lugar, antes de tudo o mais. INF = segue o costume.
+func _responder() -> Vector3:
+	return Vector3.INF
 
 
 func _querer_habilidade() -> String:
@@ -196,7 +204,7 @@ func _melhor_alvo() -> Campones:
 	var melhor: Campones = null
 	var nota := INF
 	for c: Campones in partida.camponeses:
-		if c.estado == Campones.Estado.ENTRA:
+		if c.estado == Campones.Estado.ENTRA or not _serve(c):
 			continue
 		var n := partida.frade.distancia(c) - (2.0 if c.descoberto() else 0.0) - (0.8 if c.vida < c.vida_maxima else 0.0)
 		# machado no alto vindo para cá: não entra na frente
@@ -208,6 +216,10 @@ func _melhor_alvo() -> Campones:
 	return melhor
 
 
+func _serve(_c: Campones) -> bool:
+	return true
+
+
 func _mais_perto() -> Campones:
 	var melhor: Campones = null
 	for c: Campones in partida.camponeses:
@@ -216,11 +228,15 @@ func _mais_perto() -> Campones:
 	return melhor
 
 
+func _cabe() -> bool:
+	return partida.contas() < partida.contas_maximas
+
+
 ## [corpo, "erguer"|"colher"] ou [null, ""].
 func _querer_corpo() -> Array:
 	var f := partida.frade as Frade
 	var falta := f.vida_maxima - f.vida
-	var cabe := partida.contas() < partida.contas_maximas
+	var cabe := _cabe()
 	var custo := partida.custo_de_erguer()
 	var melhor: Corpo = null
 	for c in partida.corpos:

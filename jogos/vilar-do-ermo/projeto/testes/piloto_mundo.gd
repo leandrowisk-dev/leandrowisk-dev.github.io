@@ -13,6 +13,24 @@ var _buscando := false
 var _parado_s := 0.0
 var _onde := Vector3.ZERO
 var _desvio_s := 0.0
+## Chão aceso da linha: {centro, de, ate}, há quanto tempo, e se vai sair dele.
+var _faixa: Dictionary = {}
+var _faixa_s := 0.0
+var _faixa_dura := 0.0
+var _sai := false
+## Trecho -> decidiu mandar os mortos na frente? Uma decisão por visita, metade das vezes; quem aprende nunca.
+var _na_frente: Dictionary = {}
+var _espera_trecho := 0.0
+
+
+func _ready() -> void:
+	Eventos.faixa_acesa.connect(func(f: Dictionary, s: float) -> void:
+		_faixa = f
+		_faixa_s = 0.0
+		_faixa_dura = s
+		_sai = _sorte.randf() < esquiva)
+	Eventos.faixa_apagou.connect(func() -> void: _faixa = {})
+	Eventos.voltou.connect(func() -> void: _na_frente.clear())
 
 
 func preparar(qual: Luta, como: String, semente: int, habilidade := 0.65, demora := 1.0) -> void:
@@ -29,6 +47,10 @@ func _physics_process(delta: float) -> void:
 			l.queue_free()
 	if cuida_de_si:
 		_cuidar()
+	_faixa_s += delta
+	_espera_trecho -= delta
+	if _faixa_s > _faixa_dura:
+		_faixa = {}
 	super(delta)
 	# encalhou andando: tenta por outro lado um instante
 	if _direcao != Vector3.ZERO and not j.frade.preso() and j.frade.position.distance_to(_onde) < 0.6:
@@ -113,10 +135,64 @@ func _marco_mais_perto() -> Vector3:
 	return melhor
 
 
+## Os emprestados dão lugar enquanto faltam mortos dele para o dobre.
+func _cabe() -> bool:
+	return super() or j.tem_emprestado() and j.lacaios.filter(func(l: Lacaio) -> bool: return not l.emprestado).size() < 3
+
+
+## Sai do chão aceso (se viu a tempo), corre atrás da mensageira, manda os mortos no trecho apagado.
+func _responder() -> Vector3:
+	var f := j.frade as Frade
+	if not _faixa.is_empty() and _sai and _faixa_s >= REACAO:
+		var d := (_faixa["centro"] as Vector3) - f.position
+		d.y = 0.0
+		if d.length() > float(_faixa["de"]) - 0.2 and d.length() < float(_faixa["ate"]) + 0.5:
+			contagem["desvios"] += 1
+			return d.normalized()
+		return Vector3.ZERO
+	var c := j.conquista_aqui()
+	if c == null:
+		return Vector3.INF
+	if c.defesa is DefesaDoCasal:
+		var m := (c.defesa as DefesaDoCasal).mensageira
+		if is_instance_valid(m) and m.vivo():
+			if f.pode_usar("avancar") and j.contas() >= 1 and _pensa_habilidade <= 0.0:
+				_pensa_habilidade = 1.0
+				apertar.call("avancar")
+				return Vector3.ZERO
+			if f.distancia(m) <= 1.5 and f.no_cone(m, -0.2):
+				_batendo = true
+				return Vector3.ZERO
+			return _ate(m.position)
+	if c.defesa is DefesaDaFeira and c.etapa == Conquista.Etapa.QUARTEIROES and j.sem_luta > 0.5:
+		return _ver_trecho(c.defesa as DefesaDaFeira)
+	return Vector3.INF
+
+
+func _ver_trecho(d: DefesaDaFeira) -> Vector3:
+	var f := j.frade as Frade
+	for s in d.sinais():
+		var t: Dictionary = s["t"]
+		var c := Regiao.em3(t["c"])
+		var longe := d.fora_do_trecho(t, f.position)
+		if not s["armado"] or f.position.distance_to(c) > 11.0 or longe < 3.1:
+			continue
+		if not _na_frente.has(t["id"]):
+			_na_frente[t["id"]] = vagar < 1.5 and j.contas() >= 2 and _sorte.randf() < 0.5
+			_espera_trecho = 9.0
+		if not _na_frente[t["id"]] or _espera_trecho <= 0.0:
+			continue
+		if j.mira_da_ordem(null, Vector3.INF)["ponto"] == Vector3.INF:  # ainda não está de frente
+			return (c - f.position).normalized() * 0.3
+		if f.pode_usar("avancar") and not j.avancando():
+			apertar.call("avancar")
+		return Vector3.ZERO
+	return Vector3.INF
+
+
 ## Quem dorme longe fica para quando ele chegar lá: não corre atrás de quem ainda não o viu.
-func _melhor_alvo() -> Campones:
-	var c := super()
-	return c if c and (c.acordado() or j.frade.distancia(c) < 11.0) else null
+func _serve(c: Campones) -> bool:
+	return c.acordado() or j.frade.distancia(c) < 11.0
 
 
 func _ate(ponto: Vector3) -> Vector3:

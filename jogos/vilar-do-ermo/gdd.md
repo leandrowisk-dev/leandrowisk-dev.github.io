@@ -8,7 +8,7 @@ machado preso. O que muda nela está na seção 12.
 **F** = força do lugar. **n** = conquistas feitas.
 
 **Como cada cidade se defende, o que se descobre antes, a retomada e as metas de dificuldade estão em `defesas.md`**, que manda
-nesses assuntos (2026-12-24). É desenho, ainda não construído.
+nesses assuntos (2026-12-24). Construído até o passo 7 de lá; faltam a coluna (8) e o hábito (9).
 
 ## 1. Em uma frase
 O jogador é o Venâncio, anda livre pelo mundo e **junta um exército de mortos para tomar cidade por cidade**,
@@ -159,9 +159,9 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | O que cresce | Conta | Por que não vira esponja |
 |---|---|---|
 | Vida | × (1 + 0,17 F) | Acompanha o dano esperado: 4 ou 5 golpes no Cepo, sempre |
-| Dano no Venâncio | × (1 + 0,24 F) (Etapa B); vai a 0,28 com as defesas | Ele cai em cerca de 6 golpes do Cepo, sempre |
+| Dano no Venâncio | × (1 + 0,36 F), medido com as defesas | Ele cai em cerca de 6 golpes do Cepo, sempre |
 | Dano em lacaio | × (1 + 0,21 F) (Etapa B) | Lacaio aguenta 3 |
-| Defensores | × (1 + 0,04 n); vai a 0,16 com as defesas | São os refugiados das cidades tomadas |
+| Defensores | × (1 + 0,16 n) | São os refugiados das cidades tomadas |
 | Grupo | +1 a cada 5 de F, até 8 | |
 
 **O que aperta de verdade é o comportamento:** a defesa de cada cidade (`defesas.md`) e, em qualquer lugar:

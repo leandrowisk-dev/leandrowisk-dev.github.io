@@ -22,6 +22,14 @@ var ondas: Array[Bando] = []
 var dobre := 0.0
 var tranqueiras: Dictionary = {}
 var no_circulo := 0
+## O plano próprio do lugar.
+var defesa: Defesa
+## Tempo dele aqui dentro, da primeira luta até agora.
+var tempo := 0.0
+## O que o livro guarda depois da conquista.
+var cartao := ""
+var _socorro := 0.0
+var _socorros := 0
 var _sinos: Dictionary = {}
 var _sino_tocado: Dictionary = {}
 var _ondas_dadas := 0
@@ -39,7 +47,21 @@ func _init(da_luta: Luta, a_planta: Planta, o_mundo: EstadoDoMundo) -> void:
 	_regra_dobre = planta.regra["dobre"]
 	for t in planta.tranqueiras:
 		tranqueiras[t["id"]] = float(t["vida"])
+	defesa = _plano()
 	refazer()
+
+
+## Lugar sem os pontos marcados (outra semente), ou com a defesa desligada, luta como grupo comum.
+func _plano() -> Defesa:
+	var d := Dados.tabela("defesas")
+	if d.has(planta.tipo) and d[planta.tipo]["ligada"]:
+		if planta.tipo == "casal" and planta.defesa.has("ferro"):
+			return DefesaDoCasal.new(luta, planta)
+		if planta.tipo == "vila_de_ponte" and planta.defesa.has("linhas"):
+			return DefesaDaPonte.new(luta, planta)
+		if planta.tipo == "vila_de_mercado" and planta.defesa.has("trechos"):
+			return DefesaDaFeira.new(luta, planta)
+	return Defesa.new(luta, planta)
 
 
 ## Gente e força de novo, conforme o mundo está agora. Só com o Venâncio longe daqui.
@@ -64,12 +86,18 @@ func refazer() -> void:
 			var tipos := Bando.compor(_sorte, membros.size(), forca, capataz)
 			for i in membros.size():
 				b.por(tipos[i], membros[i]["c"])
-			var casa := de_casa + a_mais + int(extras > 0)
-			extras -= 1
-			for i in mini(casa, int(_dif["grupo_maximo"]) - membros.size()):
+			for i in mini(de_casa + a_mais, int(_dif["grupo_maximo"]) - membros.size()):
 				b.por(Bando.sortear_de(_sorte, _r["reforco_de_porta"]["tipos"]), g["posto"], true)
 			grupos.append(b)
 		quarteiroes.append(grupos)
+	var antes := {}
+	for t in planta.tranqueiras:
+		antes[t["id"]] = defesa.vida_da_lenha(t)
+	defesa.compor(quarteiroes, mundo.conquistas(), forca, _sorte, _bando)
+	for t in planta.tranqueiras:  # lenha reforçada: só a que está inteira
+		if tranqueiras[t["id"]] >= float(antes[t["id"]]):
+			tranqueiras[t["id"]] = defesa.vida_da_lenha(t)
+	_abrigar(extras)
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
@@ -78,6 +106,34 @@ func refazer() -> void:
 		etapa = Etapa.CHEFE
 	if etapa == Etapa.CHEFE:
 		_chamar_chefe()
+
+
+## Refugiados das cidades tomadas: um por grupo, e outra volta enquanto couber.
+func _abrigar(quantos: int) -> void:
+	var cabia := true
+	while quantos > 0 and cabia:
+		cabia = false
+		for q: Array in quarteiroes:
+			for b: Bando in q:
+				if quantos > 0 and b.membros.size() < int(_dif["grupo_maximo"]) and defesa.aceita_refugiado(b):
+					b.por(Bando.sortear_de(_sorte, _r["reforco_de_porta"]["tipos"]), Vector2(b.posto.x, b.posto.z), true)
+					quantos -= 1
+					cabia = true
+
+
+## Quantos defendem o lugar: {total, casas}. Antes da conquista, a conta de chefe e ondas é a da regra.
+func contar() -> Dictionary:
+	var total := 0
+	var casas := 0
+	for q: Array in quarteiroes:
+		for b: Bando in q:
+			total += b.membros.size()
+			casas += b.membros.size() if b.escondido else b.membros.filter(func(m: Dictionary) -> bool: return m["de_casa"]).size()
+	total += chefes.membros.size() if chefes else 1 + int(_r["chefe"]["guarda"])
+	var das_ondas := int(_regra_dobre["ondas"]) * int(_regra_dobre["onda"])
+	if etapa == Etapa.TOMADA:
+		das_ondas = ondas.reduce(func(s: int, b: Bando) -> int: return s + b.membros.size(), 0)
+	return {"total": total + das_ondas, "casas": casas + das_ondas}
 
 
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
@@ -109,13 +165,34 @@ func praca() -> Vector3:
 func passo(delta: float, sem_luta: float) -> void:
 	if etapa == Etapa.TOMADA:
 		return
+	if em_luta() or tempo > 0.0 and planta.retangulo().has_point(Vector2(luta.frade.position.x, luta.frade.position.z)):
+		tempo += delta
+	defesa.passo(delta)
 	for b in todos():
 		b.passo(delta, sem_luta)
+	_dar_lugar_a_quem_acordou()
 	_passo_do_sino(delta)
 	if _espera > 0.0:
 		_espera -= delta
 	if etapa == Etapa.DOBRANDO:
 		_dobrar(delta)
+
+
+## Acordados que não cabem porque a cena está cheia de gente dormindo: o grupo parado mais longe volta para casa.
+## Sem isto, dois grupos à espera seguravam as 8 vagas e o terceiro nunca saía: ninguém para bater, e a seta ali.
+func _dar_lugar_a_quem_acordou() -> void:
+	if luta.ha_vaga():
+		return
+	for b in todos():
+		if b.fase == Bando.Fase.ACORDADO and b.vivos.is_empty() and b.restam() > 0:
+			var longe: Bando = null
+			for o in todos():
+				if o.fase == Bando.Fase.DORMINDO and (longe == null or o.posto.distance_to(luta.frade.position) > longe.posto.distance_to(luta.frade.position)):
+					longe = o
+			if longe:
+				longe.dormir_de_novo()
+				b.passo(0.0, 0.0)
+			return
 
 
 # --- tranqueira ---
@@ -129,16 +206,17 @@ func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
 			if d <= ate:
 				ate = d
 				melhor = t
-	return melhor
+	var carro := defesa.carro_perto(de, ate)
+	return melhor if carro.is_empty() else carro
 
 
 func ferir_tranqueira(id: String, quanto: int) -> void:
-	if float(tranqueiras.get(id, 0.0)) <= 0.0:
+	if defesa.ferir_carro(id, quanto * float(_r["tranqueira"]["dano_do_lacaio_vezes"])) or float(tranqueiras.get(id, 0.0)) <= 0.0:
 		return
 	tranqueiras[id] = maxf(float(tranqueiras[id]) - quanto * float(_r["tranqueira"]["dano_do_lacaio_vezes"]), 0.0)
 	for t in planta.tranqueiras:
 		if t["id"] == id:
-			Eventos.tranqueira_ferida.emit(id, Regiao.em3(t["c"]), float(tranqueiras[id]) / float(t["vida"]))
+			Eventos.tranqueira_ferida.emit(id, Regiao.em3(t["c"]), float(tranqueiras[id]) / defesa.vida_da_lenha(t))
 	if tranqueiras[id] <= 0.0:
 		tranqueira_caiu.emit(id)
 
@@ -156,11 +234,14 @@ func _acordou(b: Bando) -> void:
 	var q := _quarteirao_de(b)
 	if q < 0:
 		return
+	defesa.acordou(b)
+	if defesa.fora_do_sino(b):
+		return
 	if forca >= 5 and not b.has_meta("chamado"):  # ronda dupla: o vizinho acorda junto
 		var par := _dormindo_perto(b, q)
 		if par:
 			par.set_meta("chamado", true)
-			par.despertar()
+			par.despertar(true)
 	if planta.quarteiroes[q]["sino"] != Vector2.INF and not _sino_tocado.has(q) and not _sinos.has(q):
 		_sinos[q] = [float(_r["sino_de_rebate"]["atraso_s"]), b]
 
@@ -168,7 +249,7 @@ func _acordou(b: Bando) -> void:
 func _dormindo_perto(de: Bando, q: int) -> Bando:
 	var melhor: Bando = null
 	for b: Bando in quarteiroes[q]:
-		if b != de and b.fase in [Bando.Fase.LONGE, Bando.Fase.DORMINDO] and b.restam() > 0 \
+		if b != de and b.fase in [Bando.Fase.LONGE, Bando.Fase.DORMINDO] and b.restam() > 0 and not b.escondido and not defesa.fora_do_sino(b) \
 				and (melhor == null or b.posto.distance_to(de.posto) < melhor.posto.distance_to(de.posto)):
 			melhor = b
 	return melhor
@@ -256,13 +337,14 @@ func comecar_dobre() -> void:
 	etapa = Etapa.DOBRANDO
 	dobre = 0.0
 	_ondas_dadas = 0
+	_socorro = 0.0
 	ondas.clear()
 
 
 func _dobrar(delta: float) -> void:
 	var c := praca()
 	var raio := float(_regra_dobre["raio"])
-	no_circulo = luta.lacaios.filter(func(l: Lacaio) -> bool: return l.pronto and l.vivo() and l.position.distance_to(c) <= raio).size()
+	no_circulo = luta.lacaios.filter(func(l: Lacaio) -> bool: return l.pronto and l.vivo() and _ouve(l) and l.position.distance_to(c) <= raio).size()
 	var precisa := int(_regra_dobre["lacaios"])
 	if no_circulo > 0:
 		dobre += delta / float(_regra_dobre["segundos"]) * minf(float(no_circulo) / precisa, float(_r["dobre"]["ganho_maximo"]))
@@ -277,13 +359,45 @@ func _dobrar(delta: float) -> void:
 			b.por(t, planta.praca["c"])
 		ondas.append(b)
 		b.despertar()
+	_socorrer(delta)
 	if dobre >= 1.0:
 		etapa = Etapa.TOMADA
+		_fechar_a_conta()
 		_soltar_tudo(true)
 		Eventos.dobre_acabou.emit(true)
 		dobre_completo.emit(self)
 	elif luta.frade.position.distance_to(c) > 40.0:
 		parar_dobre()
+
+
+## O sino só ouve quem ele ergueu: os emprestados do ossário não contam.
+func _ouve(l: Lacaio) -> bool:
+	return not l.emprestado or bool(Dados.tabela("defesas")["dobre"]["emprestado_conta"])
+
+
+## Sem inimigo, sem corpo e sem lacaio dele na praça, ninguém terminaria: vem uma pessoa, que não dá prêmio.
+func _socorrer(delta: float) -> void:
+	var s: Dictionary = Dados.tabela("defesas")["dobre"]["socorro"]
+	if no_circulo > 0 or not luta.corpos.is_empty() or em_luta():
+		_socorro = 0.0
+		return
+	_socorro += delta
+	if _socorro >= float(s["a_cada_s"]):
+		_socorro = 0.0
+		_socorros += 1
+		var b := _bando("%s_socorro_%d" % [planta.id, _socorros], planta.praca["c"], _portas_da_praca())
+		b.por(s["tipo"], planta.praca["c"])
+		b.membros[0]["sem_premio"] = true
+		ondas.append(b)
+		b.despertar()
+
+
+func _fechar_a_conta() -> void:
+	var c := contar()
+	var partes: Array[String] = ["Eram %d" % c["total"], "%d estavam nas casas" % c["casas"], "%d min %d s" % [int(tempo) / 60, int(tempo) % 60]]
+	if defesa.frase_do_fim() != "":
+		partes.append(defesa.frase_do_fim())
+	cartao = ". ".join(partes)
 
 
 func parar_dobre() -> void:
@@ -309,6 +423,8 @@ func _soltar_tudo(correndo := false) -> void:
 
 ## O Venâncio caiu: o que estava pela metade se refaz.
 func repovoar() -> void:
+	if etapa == Etapa.TOMADA:
+		return
 	_sinos.clear()
 	parar_dobre()
 	for i in quarteiroes.size():
@@ -317,6 +433,7 @@ func repovoar() -> void:
 			for b: Bando in quarteiroes[i]:
 				b.repovoar()
 				b.remove_meta("chamado")
+	defesa.repovoar()
 	if etapa == Etapa.CHEFE:
 		chefes.dormir_de_novo()
 		_chamar_chefe()
@@ -325,11 +442,16 @@ func repovoar() -> void:
 # --- guardar ---
 
 func to_dict() -> Dictionary:
-	return {"etapa": etapa if etapa != Etapa.DOBRANDO else Etapa.DOBRE, "tranqueiras": tranqueiras.duplicate()}
+	return {"etapa": etapa if etapa != Etapa.DOBRANDO else Etapa.DOBRE, "tranqueiras": tranqueiras.duplicate(),
+		"tempo": tempo, "cartao": cartao, "surpreendeu": defesa.surpreendeu, "defesa": defesa.to_dict()}
 
 
 func from_dict(d: Dictionary) -> void:
 	etapa = int(d.get("etapa", 0)) as Etapa
+	tempo = float(d.get("tempo", 0.0))
+	cartao = d.get("cartao", "")
+	defesa.surpreendeu = d.get("surpreendeu", false)
+	defesa.from_dict(d.get("defesa", {}))
 	for id: String in d.get("tranqueiras", {}):
 		if tranqueiras.has(id):
 			tranqueiras[id] = float(d["tranqueiras"][id])

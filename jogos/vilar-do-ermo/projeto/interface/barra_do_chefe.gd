@@ -47,7 +47,7 @@ func passo(delta: float) -> void:
 
 func _draw() -> void:
 	if _dobre >= 0.0:
-		var texto := "Nenhum lacaio na praça" if _no_circulo == 0 else ("Dobre: %d %s na praça" % [_no_circulo, "lacaio" if _no_circulo == 1 else "lacaios"])
+		var texto := "Seus na praça: %d de %d" % [_no_circulo, _precisa]
 		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.CALOR_BAIXO))
 	elif is_instance_valid(_chefe):
 		_barra(_chefe.nome, _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)

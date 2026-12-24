@@ -22,6 +22,8 @@ var vivos: Array[Campones] = []
 ## Trecho de estrada por onde o grupo anda dormindo (ronda).
 var rota := PackedVector2Array()
 var acorda_a := 9.0
+## Dentro das casas de um trecho de emboscada: não entra em cena, não conta e não ouve o sino.
+var escondido := false
 var voz: Campones
 var _r: Dictionary = Dados.tabela("mundo")["conquista"]["bando"]
 var _porta: Dictionary = Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
@@ -33,6 +35,10 @@ var _voz_acabou := false
 var _longe: Dictionary = {}
 var _passo_da_ronda := 0
 var _ida := 1
+## Foi chamado de longe: vem até ele, mesmo que o posto fique longe.
+var _vem := false
+## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
+var _saida: Dictionary = {}
 
 
 static func novo(da_luta: Luta, o_id: String, onde: Vector2, a_forca: int) -> Bando:
@@ -116,20 +122,20 @@ func _de_casa() -> Array[int]:
 
 func _talvez_entrar(sem_luta: float) -> void:
 	var d := luta.frade.position.distance_to(posto)
-	if d > float(_r["monta_a"]):
+	if escondido or d > float(_r["monta_a"]):
 		return
 	var quem := _do_posto()
-	if luta.camponeses.size() + quem.size() > int(luta.regras["limites"]["inimigos_vivos"]):
-		return
 	if quem.is_empty():  # do posto não sobrou ninguém: os de casa saem quando ele chega
 		if d < acorda_a:
 			despertar()
 	elif d > float(_r["a_vista"]):
+		if luta.camponeses.size() + luta.vagas_reservadas + quem.size() > int(luta.regras["limites"]["inimigos_vivos"]):
+			return  # sem lugar para todos parados: ficam em casa
 		for i in quem:
 			_por_em_cena(i, Vector3(membros[i]["c"].x, 0, membros[i]["c"].y))
 		fase = Fase.DORMINDO
 	elif sem_luta >= float(_r["respiro_s"]):
-		despertar()  # já à vista: não aparece do nada, sai de casa
+		despertar()  # já à vista: não aparece do nada, sai de casa, um a um conforme há vaga
 
 
 ## Já no posto, sem esperar a distância (o primeiro encontro do jogo e os testes).
@@ -140,9 +146,10 @@ func montar() -> void:
 
 
 ## Acorda onde estiver. Quem não está em cena vem do posto, se ninguém o vê nascer, ou de uma porta.
-func despertar() -> void:
-	if fase in [Fase.ACORDADO, Fase.VENCIDO]:
+func despertar(vem := false) -> void:
+	if fase in [Fase.ACORDADO, Fase.VENCIDO] or escondido:
 		return
+	_vem = vem
 	if fase == Fase.DORMINDO:
 		perceber()
 		return
@@ -153,10 +160,46 @@ func despertar() -> void:
 	acordou.emit(self)
 
 
+## Todos os que restam saem pelas portas dadas, um a cada `intervalo`. `costas` = {por_s, vezes}: saem sem ver o Venâncio.
+func emboscar(por_onde: Array[Vector3], intervalo: float, costas: Dictionary) -> void:
+	_faltam = _do_posto()
+	_faltam.append_array(_de_casa())
+	_saida = {"portas": por_onde, "i": 0, "intervalo": intervalo, "costas": costas}
+	_proximo = 0.0
+	fase = Fase.ACORDADO
+	_voz_acabou = true
+	acordou.emit(self)
+
+
+func terminou_de_sair() -> bool:
+	return _saida.is_empty()
+
+
+## Alguém deste tipo entra já por uma porta: um dos de casa, se houver. `null` = não há por onde.
+func chamar_da_porta(tipo: String) -> Campones:
+	var i := -1
+	for k in _faltam:
+		if membros[k]["de_casa"] and (i < 0 or membros[k]["tipo"] == tipo):
+			i = k
+	if i < 0:
+		por(tipo, Vector2(posto.x, posto.z), true)
+		i = membros.size() - 1
+		_faltam.append(i)
+	var onde := _por_onde_entra(i)
+	if onde == Vector3.INF:
+		return null
+	membros[i]["tipo"] = tipo
+	_faltam.erase(i)
+	var c := _por_em_cena(i, onde)
+	c.lutar()
+	return c
+
+
 func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	var m := membros[i]
 	var c := Campones.novo(luta, m["tipo"], onde, forca)
 	c.set_meta("lugar_no_bando", i)
+	c.sem_premio = m.get("sem_premio", false)
 	c.caiu.connect(_caiu)
 	c.percebeu.connect(perceber)
 	c.terminou_o_aviso.connect(_todos_lutam)
@@ -166,6 +209,9 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	luta.receber_campones(c)
 	if m.has("pausa_vezes"):
 		_enfurecer(c, m)
+	if m.has("olha"):
+		c.olhar_para(Vector3(m["olha"].x, 0, m["olha"].y))
+		return c
 	c.olhar_para(onde + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) if fase == Fase.LONGE else luta.frade.position)
 	return c
 
@@ -186,6 +232,8 @@ func dormir_de_novo() -> void:
 	_longe.clear()
 	_voz_acabou = false
 	_avisando = 0.0
+	_vem = false
+	_saida = {}
 	if fase != Fase.VENCIDO:
 		fase = Fase.LONGE
 
@@ -271,6 +319,9 @@ func _lutar(delta: float) -> void:
 					c.lutar()
 	_ver_quem_ficou_longe(delta)
 	_proximo -= delta
+	if not _saida.is_empty():
+		_sair_das_casas()
+		return
 	if _faltam.is_empty() or _proximo > 0.0 or not luta.ha_vaga() or luta.acabou():
 		return
 	# os do posto que ainda não vieram entram logo; os de casa, quando o grupo afina
@@ -280,6 +331,24 @@ func _lutar(delta: float) -> void:
 	if onde != Vector3.INF:
 		_proximo = float(_porta["intervalo_s"])
 		_por_em_cena(_faltam.pop_front(), onde).lutar()
+
+
+func _sair_das_casas() -> void:
+	if _faltam.is_empty():
+		_saida = {}
+		return
+	if _proximo > 0.0 or not luta.ha_vaga() or luta.acabou():
+		return
+	_proximo = float(_saida["intervalo"])
+	var portas_da_rua: Array = _saida["portas"]
+	var onde: Vector3 = portas_da_rua[int(_saida["i"]) % portas_da_rua.size()]
+	_saida["i"] = int(_saida["i"]) + 1
+	var c := _por_em_cena(_faltam.pop_front(), onde)
+	c.lutar()
+	var costas: Dictionary = _saida["costas"]
+	if not costas.is_empty():
+		var frade := luta.frade.position
+		c.sair_de_costas(float(costas["por_s"]), float(costas["vezes"]), onde + (onde - frade).normalized() * 4.0)
 
 
 ## Do posto, se ele não é visto; senão, da porta que não se vê mais perto. No campo, atrás do posto.
@@ -312,12 +381,14 @@ func _por_onde_entra(i: int) -> Vector3:
 ## Quem se perdeu (casa no meio, corrida do Venâncio) volta a esperar em casa e entra por outra porta.
 func _ver_quem_ficou_longe(delta: float) -> void:
 	for c in vivos.duplicate():
-		var longe: float = _longe.get(c.get_instance_id(), 0.0) + delta if c.distancia(luta.frade) > float(_r["perdido_a"]) else 0.0
+		var longe: float = _longe.get(c.get_instance_id(), 0.0) + delta if c.distancia(luta.frade) > float(_r["perdido_a"]) and not c.correndo() else 0.0
 		_longe[c.get_instance_id()] = longe
 		if longe >= float(_r["perdido_s"]):
 			var i: int = c.get_meta("lugar_no_bando")
 			_tirar_de_cena(c)
 			_faltam.push_front(i)
+	if _vem and not _faltam.is_empty() and luta.frade.position.distance_to(posto) < float(_r["some_a"]) * 2.0:
+		return
 	if vivos.is_empty() and luta.frade.position.distance_to(posto) > float(_r["some_a"]):
 		dormir_de_novo()
 

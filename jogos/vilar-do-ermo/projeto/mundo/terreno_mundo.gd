@@ -32,6 +32,8 @@ var _raios := PackedFloat32Array()
 var _baldes: Array[PackedInt32Array] = []
 var _baldes_x := 0
 var _tranqueiras: Dictionary = {}
+## O contrário: número do obstáculo -> id da passagem.
+var _da_passagem: Dictionary = {}
 var _grade := AStarGrid2D.new()
 var _grossa: AStarGrid2D
 var _lembrados: Dictionary = {}
@@ -75,8 +77,14 @@ func _por(centro: Vector2, meia: Vector2, giro: float, raio: float) -> int:
 
 ## Fecha uma passagem com uma tranqueira, até `abrir(id)`.
 func por_tranqueira(id: String, centro: Vector2, meia: Vector2, giro: float) -> void:
-	_tranqueiras[id] = por_caixa(centro, meia, giro)
+	por_passagem(id, centro, meia, giro)
 	fechadas[id] = -centro.y
+
+
+## Uma passagem que nasce aberta e pode ser fechada no meio do jogo com `fechar(id)` (carro de mão). Vale depois de `pronto()`.
+func por_passagem(id: String, centro: Vector2, meia: Vector2, giro: float) -> void:
+	_tranqueiras[id] = por_caixa(centro, meia, giro)
+	_da_passagem[_tranqueiras[id]] = id
 
 
 ## Depois de pôr tudo: calcula as folgas e a grade de caminho.
@@ -290,6 +298,29 @@ func alcancado(marcas: PackedByteArray, onde: Vector3) -> bool:
 	return false
 
 
+## Dá para ir de um ponto ao outro a pé sem sair de `caixa`, se estas passagens estiverem fechadas?
+func chega(de: Vector3, ate: Vector3, com_fechadas: Array, caixa: Rect2) -> bool:
+	var a := _solta(_grade, _celula(de))
+	var b := _solta(_grade, _celula(ate))
+	var visto := {a: true}
+	var fila: Array[Vector2i] = [a]
+	var i := 0
+	while i < fila.size():
+		var c := fila[i]
+		i += 1
+		if c == b:
+			return true
+		for v: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + v
+			if visto.has(n) or not _grade.is_in_boundsv(n) or _grade.is_point_solid(n):
+				continue
+			var p := Vector2((n.x + 0.5) * CELULA, -(n.y + 0.5) * CELULA)
+			if caixa.has_point(p) and com_fechadas.all(func(id: String) -> bool: return _distancia(_tranqueiras[id], p) >= FOLGA_ANDAR):
+				visto[n] = true
+				fila.append(n)
+	return false
+
+
 # --- por dentro ---
 
 func _celula(p: Vector3) -> Vector2i:
@@ -326,10 +357,7 @@ func _mais_fundo(p: Vector2, raio: float) -> int:
 
 
 func _aberta(i: int) -> bool:
-	if _tranqueiras.is_empty() or fechadas.size() == _tranqueiras.size():
-		return false
-	var id: Variant = _tranqueiras.find_key(i)
-	return id != null and not fechadas.has(id)
+	return _da_passagem.has(i) and not fechadas.has(_da_passagem[i])
 
 
 func _empurrar(i: int, p: Vector2, raio: float) -> Vector2:

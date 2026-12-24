@@ -17,6 +17,13 @@ var _some := 0.0
 
 
 func _ready() -> void:
+	material_override = tinta()
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hide()
+
+
+## Tinta nova, com o sombreador de todos.
+static func tinta() -> ShaderMaterial:
 	var s: Shader = _sombreador.get_ref() if _sombreador else null
 	if s == null:
 		s = Shader.new()
@@ -25,9 +32,7 @@ func _ready() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = s
 	m.set_shader_parameter("cor", COR)
-	material_override = m
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	hide()
+	return m
 
 
 func anunciar(dono: Lutador, alcance: float, cone: float, segundos: float) -> void:

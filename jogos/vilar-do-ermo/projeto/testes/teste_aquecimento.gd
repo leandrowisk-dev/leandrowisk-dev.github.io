@@ -147,3 +147,19 @@ func teste_grito_de_quem_saiu_de_cena() -> void:
 	palco.queue_free()
 	e.queue_free()
 	await get_tree().process_frame
+
+
+## Defeito achado nas fotos: na primeira abertura a caixa do mapa crescia e "Fechar" ficava fora da tela.
+func teste_mapa_aberto_pela_primeira_vez_mostra_os_botoes() -> void:
+	await abrir()
+	_jogo.call("_escolher", "Começar")
+	for i in 6:
+		await get_tree().process_frame
+	_jogo.call("_escolher", "mapa")
+	for i in 6:
+		await get_tree().process_frame
+	var mapa: Mapa = _jogo.get("mapa")
+	var fim := mapa._fechar.get_global_rect().end.y
+	confere(fim > mapa.size.y * 0.7 and fim <= mapa.size.y, "Fechar acaba em %.0f, a tela em %.0f" % [fim, mapa.size.y])
+	get_tree().paused = false
+	await fechar()

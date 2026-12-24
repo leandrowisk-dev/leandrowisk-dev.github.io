@@ -184,12 +184,14 @@ func _montar(d: Dictionary, a_semente: int) -> void:
 	_lavouras()
 	_vegetacao()
 	_borda()
+	Preparo.pecas(self)
 	_separar_em_blocos()
 	for p in lugares:
 		for t in p.tranqueiras:
 			terreno.por_tranqueira(t["id"], t["c"], Vector2(float(t["larg"]) / 2.0 + 0.1, 0.5), t["giro"])
 	terreno.pronto()
 	terreno.fechar_bolsoes(em3(inicio))
+	Preparo.passagens(self)
 	_encontros()
 
 

@@ -82,7 +82,7 @@ func pedir(acao: String) -> void:
 
 
 func pode_erguer() -> bool:
-	return corpo_mirado != null and partida.contas() < partida.contas_maximas \
+	return corpo_mirado != null and (partida.contas() < partida.contas_maximas or partida.tem_emprestado()) \
 		and vida - partida.custo_de_erguer() >= int(_erguer["calor_restante_minimo"])
 
 
@@ -243,7 +243,8 @@ func _valer_habilidade() -> void:
 		"avancar":
 			var alvo := _mirar_golpe(float(h["alcance"]))
 			var ponto := alvo.global_position if alvo else global_position + global_basis.z * float(h["sem_alvo_a_frente"])
-			partida.mandar_avancar(ponto, alvo, h)
+			var mira := partida.mira_da_ordem(alvo, ponto)
+			partida.mandar_avancar(mira["ponto"], mira["alvo"], h)
 		"estalar":
 			partida.estalar_lacaio(h, roundi(float(h["dano"]) * dano / float(_r["ataque"]["dano"])))
 		"cortejo":

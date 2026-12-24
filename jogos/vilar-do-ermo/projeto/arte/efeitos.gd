@@ -21,6 +21,10 @@ var _avisos: Array[AvisoNoChao] = []
 var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
+var _faixa := FaixaNoChao.new()
+## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.
+var _marca := MeshInstance3D.new()
+var _marcada: WeakRef
 var _tweens: Array[Tween] = []
 
 
@@ -41,6 +45,8 @@ func _ready() -> void:
 		var a := AvisoNoChao.new()
 		_avisos.append(a)
 		add_child(a)
+	add_child(_faixa)
+	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
 	Eventos.ordem_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(1.0, 0.6, 0.25), Campones.Estado.ORDENA))
@@ -55,6 +61,7 @@ func _ready() -> void:
 		_soltar("alma", frade.position + Vector3(0, 0.6, 0))
 		_abrir_onda(frade.position, 3.0, 0.6))
 	Eventos.tranqueira_ferida.connect(func(_i: String, onde: Vector3, _p: float) -> void: _soltar("terra", onde + Vector3(randf_range(-1.2, 1.2), 0.8, randf_range(-0.4, 0.4))))
+	_escutar_defesas()
 	Eventos.golpe_anunciado.connect(_avisar_golpe)
 	Eventos.exercito_avancou.connect(_mostrar_ordem)
 	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
@@ -86,6 +93,8 @@ func ensaiar(quem: Campones) -> void:
 			_soltar(nome, onde + Vector3(0, 0.6, 0))
 	for a in _avisos:
 		a.anunciar(quem, 1.4, 0.6, 1.0)
+	_faixa.acender({"centro": onde, "de": 0.5, "ate": 1.5, "pedacos": [Vector2(0, 1)]}, 1.0)
+	marcar(quem)
 	for g in _gritos.size():
 		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
 	_abrir_onda(onde, 1.5, 1.0)
@@ -97,6 +106,7 @@ func ensaiar(quem: Campones) -> void:
 
 ## Fim do ensaio: nada em cena e nada pela metade.
 func descansar() -> void:
+	marcar(null)
 	for t in _tweens:
 		t.kill()
 	_tweens.clear()
@@ -218,11 +228,74 @@ func _montar_praca() -> void:
 		add_child(g)
 
 
+func faixa_visivel() -> bool:
+	return _faixa.visible
+
+
 func mostrar_praca(onde: Vector3, raio: float) -> void:
 	_praca.visible = onde != Vector3.INF
 	if _praca.visible:
 		_praca.position = Vector3(onde.x, 0.08, onde.z)
 		_praca.scale = Vector3.ONE * raio
+
+
+func _escutar_defesas() -> void:
+	Eventos.mensageira_correu.connect(marcar)
+	Eventos.mensageira_parou.connect(func(_c: bool) -> void: marcar(null))
+	Eventos.ferro_batendo.connect(func(quem: Node3D, s: float) -> void: _gritar(quem, 7.0, s, BRASA, Campones.Estado.BATE))
+	Eventos.ferro_tocou.connect(func(onde: Vector3) -> void:
+		_soltar("clarao", onde + Vector3(0, 1.3, 0))
+		_abrir_onda(onde, 14.0, 1.1))
+	Eventos.faixa_acesa.connect(_faixa.acender)
+	Eventos.faixa_apagou.connect(_faixa.apagar)
+	Eventos.laminas_presas.connect(func(_n: int, onde: Vector3) -> void:
+		for i in 2:
+			_soltar("terra", onde + Vector3(-1.1 + 2.2 * i, 0.1, -1.2))
+		camera.tremer(float(_r["tremor_golpe"])))
+	Eventos.linha_abriu.connect(func(_por: String, onde: Vector3) -> void: _abrir_onda(onde, 4.5, 0.6))
+	Eventos.carro_caiu.connect(func(onde: Vector3) -> void:
+		_soltar("terra", onde + Vector3(0, 0.3, 0))
+		camera.tremer(float(_r["tremor_estalo"])))
+
+
+func _montar_marca() -> void:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for borda: Array in [[1.0, Color(0.05, 0.03, 0.02)], [0.72, Color(1.0, 0.66, 0.16)]]:
+		var k: float = borda[0]
+		for v: Vector2 in [Vector2(-0.42, 0.3), Vector2(0.42, 0.3), Vector2(0, -0.42), Vector2(-0.16, 0.75), Vector2(0.16, 0.75), Vector2(-0.16, 0.25), Vector2(0.16, 0.75), Vector2(0.16, 0.25), Vector2(-0.16, 0.25)]:
+			s.set_color(borda[1])
+			s.add_vertex(Vector3(v.x * k, (v.y - 0.1) * k + 0.1, 0.0 if k == 1.0 else 0.01))
+	_marca.mesh = s.commit()
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.no_depth_test = true
+	m.render_priority = 10
+	_marca.material_override = m
+	_marca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_marca.hide()
+	add_child(_marca)
+
+
+func marcar(quem: Node3D) -> void:
+	_marcada = weakref(quem) if quem else null
+	_marca.visible = quem != null
+	if quem:
+		_marca.position = quem.global_position + Vector3(0, 2.5, 0)
+
+
+func _process(_delta: float) -> void:
+	if _marcada == null:
+		return
+	var quem: Node3D = _marcada.get_ref()
+	if quem == null or not quem.is_inside_tree():
+		marcar(null)
+		return
+	_marca.position = quem.global_position + Vector3(0, 2.5 + 0.16 * sin(Time.get_ticks_msec() * 0.011), 0)
 
 
 ## Ordem ou chamado: o anel cresce até o alcance; fecha antes se alguém o fizer calar.

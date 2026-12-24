@@ -371,6 +371,27 @@ func _sineta(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	_sino(p, _em(t, 0, 2.42, 0), 0.26)
 
 
+## Um ferro de arado pendurado entre dois paus: quem bate nele chama a vizinhança.
+func _ferro_da_eira(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	for s: float in [-0.75, 0.75]:
+		p.tronco("madeira", t * Vector3(s, 0, 0), t * Vector3(s * 0.9, 2.3, 0), 0.1, 0.08, MADEIRA * 1.3, 6)
+	p.tronco("madeira", t * Vector3(-0.95, 2.25, 0), t * Vector3(0.95, 2.25, 0), 0.08, 0.08, MADEIRA * 1.4, 6)
+	p.tronco("palha", t * Vector3(0, 2.22, 0), t * Vector3(0, 1.75, 0), 0.03, 0.03, COLMO * 1.3, 4)
+	p.caixa("cantaria", _em(t, 0, 1.3, 0, 0.35), Vector3(0.56, 0.95, 0.1), Color(0.5, 0.52, 0.56))
+	p.caixa("cantaria", _em(t, 0, 0.82, 0, 0.35), Vector3(0.24, 0.3, 0.1), Color(0.42, 0.44, 0.48))
+
+
+## Lanterna no chão, ao pé de quem guarda a ponte.
+func _lanterna(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	p.caixa("madeira", _em(t, 0, 0.05, 0), Vector3(0.3, 0.1, 0.3), MADEIRA)
+	p.caixa("luz", _em(t, 0, 0.26, 0), Vector3(0.2, 0.3, 0.2), JANELA * 1.05)
+	p.caixa("madeira", _em(t, 0, 0.46, 0), Vector3(0.32, 0.09, 0.32), MADEIRA * 0.8)
+
+
+func _pegada(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	p.face("terra", t * Vector3(-0.09, 0.035, 0.17), t * Vector3(0.09, 0.035, 0.17), t * Vector3(0.09, 0.035, -0.17), t * Vector3(-0.09, 0.035, -0.17), Vector3.UP, Color(0.09, 0.075, 0.06))
+
+
 func _pelourinho(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	for k in 3:
 		p.caixa("cantaria", _em(t, 0, 0.1 + 0.2 * k, 0), Vector3(1.9 - 0.5 * k, 0.2, 1.9 - 0.5 * k), GRANITO * (0.9 + 0.06 * k))

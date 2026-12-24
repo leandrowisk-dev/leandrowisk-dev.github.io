@@ -29,6 +29,8 @@ var _onde := Estilo.rotulo("", 25)
 var _objetivo := Estilo.rotulo("", 24, Estilo.CALOR.lightened(0.35))
 var _numeros := Numeros.new()
 var _chefe := BarraDoChefe.new()
+## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
+var de_fora := AlvoDeFora.new()
 var _preto := ColorRect.new()
 var _anda: Tween
 var _anda_conselho: Tween
@@ -44,6 +46,7 @@ func _ready() -> void:
 	add_child(_jogo)
 	_jogo.add_child(_numeros)  # por baixo dos botões
 	_jogo.add_child(_chefe)
+	_jogo.add_child(de_fora)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(polegar)
@@ -138,10 +141,9 @@ func ensaiar(tela: String) -> void:
 		"letras":
 			jogando(true)
 			var letras := {}
-			for t: Array in Conselhos.TEXTOS.values():
-				for frase: String in t:
-					for i in frase.length():
-						letras[frase[i]] = true
+			for frase in Conselhos.frases():
+				for i in frase.length():
+					letras[frase[i]] = true
 			for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
 				l.text = "".join(letras.keys()) + "0123456789"
 				l.modulate.a = 1.0
@@ -155,7 +157,7 @@ func ensaiar(tela: String) -> void:
 			ficha.abrir(heroi, "Nível")
 		"premio":
 			var peca := {"encaixe": "peito", "nivel": 1, "raridade": "simples", "extras": {}}
-			escolha.abrir_pecas("", [peca, peca, peca], heroi)
+			escolha.abrir_pecas("", [peca, peca, peca], heroi, "Eram 26. 8 estavam nas casas")
 		"destino":
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
 		"pausa":
@@ -182,6 +184,11 @@ func _aconselhar(texto: String, segundos: float) -> void:
 	if _anda_conselho:
 		_anda_conselho.kill()
 	_anda_conselho = _aparecer(_conselho, segundos)
+
+
+## O aviso que está na tela agora.
+func conselho() -> String:
+	return _conselho.text if _conselho.modulate.a > 0.5 else ""
 
 
 func _aparecer(quem: Label, segundos: float) -> Tween:

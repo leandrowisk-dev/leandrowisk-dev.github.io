@@ -4,6 +4,8 @@ Responde ao usuário: zerou "tranquilamente" e quer descobrir "quantos e como os
 Completa as seções 6 e 8 do `gdd.md`; onde houver diferença, vale este arquivo. **n** = conquistas feitas, **F** = força.
 Números novos: bloco da seção 8, para virar `projeto/dados/defesas.json`.
 
+**Construído: passos 1 a 7 da seção 7.** Onde o jogo difere do desenho está na seção 11, e vale o que está lá. Fora: coluna e hábito.
+
 **A ideia em uma frase:** cada cidade tem um plano; o jogador descobre parte dele antes, é surpreendido pelo resto e vence
 quando acha a resposta, não quando tem mais números.
 
@@ -330,3 +332,22 @@ Nada trava: tudo acima funciona com o elenco de hoje.
 10. Cada um da coluna que cai na estrada falta na última cidade, e nenhuma conquista, conta ou marco se perde se ela chega.
 11. O piloto que só colhe, usando o ossário, não toma nenhum lugar; o que mistura cumpre as metas da seção 6 nas três ordens.
 12. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com linha, emboscada ou coluna em cena.
+
+## 11. O que foi construído diferente
+| Onde | Desenho | Construído | Por quê |
+|---|---|---|---|
+| 1.1 carro no nascente | Fecha a entrada | Só atrapalha: 3,6 m, 80 de vida | O casal é aberto por todos os lados |
+| 1.1 leitura | Seta em cima dela | Também uma ponta âmbar em volta do frade quando ela sai da tela | Em 1 s ela já não aparecia no celular |
+| 1.2 linha | | Ninguém passa entre dois guardas de pé; a faixa pintada é exatamente a que acerta | Passar por dentro anulava os quatro jeitos |
+| 1.2 linha 2 | 5 e o Capataz | Os de casa entram nas vagas que abrem; a Linha 1 não tem de casa | Conta de defensores igual à do mapa |
+| 1.2 recuo | Correm | A 2,8 m/s | Menos que os 3,4 dele: dá para pegar de costas |
+| 1.2 seta | | Quem ainda não começou é levado à ponte; a volta pelo poente é descoberta | A seta mandava para trás da linha |
+| 1.3 gatilho | Passa do meio | A 1,3 m do meio | Lacaio que para ao lado do meio também dispara |
+| 1.3 carro | | Volta a abrir quando o grupo da emboscada cai | Senão a rua ficava fechada à toa |
+| 2 no caminho | A 40 m | A 20 m da borda, em uma linha de texto e nos sinais | A câmera enxerga 18 m |
+| 3 refugiados | Em todo grupo | Pedralva com n = 1: nenhum no 4º quarteirão (`refugiado_no_quarto_desde_n`) | Medido: iniciante caía 4 em 5 vezes ali |
+| 5 save antigo | | Os lacaios do save contam como dele | Não havia como saber |
+| 6 dano | 0,28 | **0,36** | Passo 1 da ordem de ajuste; com 0,40 a segunda cidade caía a 67% |
+| 6 golpe junto | 3,6 para 3,0 se fácil | Fica 3,6 | Medido: 3,0 não mudou nada |
+
+**Medidas finais** estão em `tecnica.md`, em "Piloto e medida".

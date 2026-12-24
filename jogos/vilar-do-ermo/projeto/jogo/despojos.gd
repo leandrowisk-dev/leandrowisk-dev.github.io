@@ -24,6 +24,8 @@ func nivel() -> int:
 
 ## Alguém da vila caiu.
 func queda(c: Campones) -> void:
+	if c.sem_premio:
+		return
 	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
 	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]):
 		largar(Itens.sortear(luta.sorte, nivel()), c.position)
