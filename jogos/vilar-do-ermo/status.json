@@ -12,9 +12,9 @@
       "fim": "2026-12-24T22:44:48+00:00"
     },
     "programador": {
-      "inicio": "2026-12-24T21:16:34+00:00",
+      "inicio": "2026-12-24T23:35:27+00:00",
       "estado": "em_andamento",
-      "nota": "Base nova: progresso salvo, classes e Venâncio leve"
+      "nota": "Guerra viva: camponeses retomam cidades"
     },
     "combate": {
       "inicio": "2026-12-24T16:02:57+00:00",
@@ -29,5 +29,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T22:44:48+00:00"
+  "atualizado": "2026-12-24T23:35:27+00:00"
 }
