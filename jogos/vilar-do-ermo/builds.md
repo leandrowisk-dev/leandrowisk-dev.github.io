@@ -143,7 +143,7 @@ Cada uma se aprende com 1 ponto. Os 3 espaços se trocam na Página, fora de lut
 | Pernas | **Grevas:** 2% menos dano recebido | **Barra pesada:** +8 de calor |
 | Pés | **Botas:** 3% menos recarga | **Sandálias:** +3% de duração |
 
-A família nova usa o mesmo modelo da antiga, com outro nome.
+A família nova terá modelo próprio no nível 1 (`<encaixe>_t1b.glb`, a caminho do Estúdio de Personagens). Até chegar, usa o modelo da antiga, com outro nome.
 
 | Raridade | Extras | Glosa | Chance no vale | Tinta ao raspar (× nível) |
 |---|---|---|---|---|

@@ -38,3 +38,7 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 - **Tempos aceitos:** Rezadeira, chamado completo em 2,47 s; Almotacé, `order` 1,9 s e `call_group` 1,5 s.
 - **Lacaio (lote 4):** um arquivo só, com quatro malhas (comum, rala, remendada, elite) no mesmo esqueleto, cerca de 2,1 MB; o jogo mostra uma por lacaio. O arquivo de hoje continua valendo até lá.
   Metas: elite em escala 1,06; `attack_wide` com arco de 200° e lâmina de 1,2 a 1,5 m, contando quem está colado; `carry-loop` com a laje a 1,30 m; altura 0,94 a 1,02, três tons no junco e quadro inicial do parado sorteado.
+- **Resistência (fim da fila, depois do lote 6):** `yield` e `yield-loop` (Maria, Sancha e Guiomar primeiro), `block-loop` da Guiomar e a Mécia. O que contrariar a história virá em `personagens/camponeses/resistencia.md`, no branch de lá: ler antes de construir a R1.
+- **Desenhos aprovados, sem modelo ainda:** oito inimigos e cinco animais (`design.md` de cada um), lacaios (`lacaio-do-ermo/design-variantes.md`) e segunda família de peças (`venancio-cardo/kits/design-familia-2.md`).
+- **Lacaio de elite na história:** o corpo do capataz some na terra e o elite sobe ao lado; um não vira o outro.
+- **Estêvão atualizado e aprovado** (acerto em 0,37 a 0,40 s, `alert` novo): trazer na próxima leva. Faltam Catarina e Constança.
