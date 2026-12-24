@@ -33,3 +33,6 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 - Kits 4 a 6 saem assim que os 1 a 3 forem aprovados.
 - Ações novas são feitas uma vez só: a versão leve tem os mesmos 91 ossos, com os mesmos nomes.
 - Venâncio leve: `personagens/venancio-cardo/kits/glb_leve/`, com os mesmos nomes de `kits/glb/`.
+- **Nomes para usar no jogo:** Capataz = Soeiro Nogueira, "o Arreda" (`soeiro-nogueira`); Rezadeira = Dórdia Salgueiro, "a Ladainha" (`dordia-salgueiro`); Almotacé = Egas Lamoso, "o Fiel" (`egas-lamoso`); Caseira = Senhorinha Fagundes, "a Três-Vidas" (`senhorinha-fagundes`). Ajudante `bras-carvalhal`, Vizinha `elvira-moreiras`, Miliciano `garcia-barreiro`, Corredeira `marinha-carreira`.
+- **Armas trocadas:** Caseira com aguilhada comprida, sem chaves; Almotacé com balança romana, e a pedra na corrente é o `attack_2`.
+- **Tempos aceitos:** Rezadeira, chamado completo em 2,47 s; Almotacé, `order` 1,9 s e `call_group` 1,5 s.
