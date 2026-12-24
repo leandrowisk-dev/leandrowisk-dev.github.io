@@ -165,12 +165,13 @@ Ocupa **0,80 m** de lado e 0,75 de fundo. Se a direita não alcançar, aproxime 
 | `idle-loop` | 96 | balança de um pé ao outro, 14 para cada lado, como quem está em corrente; no ~55 olha para baixo, para o cordel, e volta | a pá sobe e desce 15, dois quadros atrás |
 | `walk-loop` | 28 | bamboleio curto, pés chatos, pontas para fora; passo de **340**; a barra pesada bate e volta | mesma pega, 20 mais alta |
 | `run-loop` | 18 | corre baixa, passo de **620**, cotovelos abertos; a esquerda larga o cabo e balança | só na direita: palma (-290, -150, 800), pá para a frente e para baixo |
-| `attack` | 56 | ver abaixo | |
+| `attack` | 40 | ver [animacao.md](animacao.md) | |
 | `hit` | 18 | os pés não saem do lugar: o tronco vai para trás e volta, como pedra que leva água; as pontas do manto chegam 3 quadros depois | sobe de chapa e apara, face para fora |
-| `alert` | 80 | a esquerda larga o cabo, faz concha na boca e ela **grita para o rio** (14–34), cabeça para a direita; escuta (35–43); os dedos acham o cordel e apertam o nó de 20 (46–62); volta ao cabo | a pá pousa na coxa direita |
-| `death` | 74 | ver abaixo | |
+| `alert` | 36 | susto até o 5; **pose forte no 13**: palma esquerda aberta para o inimigo e a pá erguida acima do ombro direito; segura até o 23; volta | a esquerda larga o cabo |
+| `death` | 68 | ver [animacao.md](animacao.md) | |
 
 ### `attack`: bate roupa na pedra, duas vezes
+> Primeira ideia, trocada em 2026-12-24 por um golpe só, de combate, e uma queda nova. Vale o que está no [animacao.md](animacao.md).
 | Quadros | O que acontece | Onde |
 |---|---|---|
 | 1–9 | torce o corpo 40° para a direita, peso no pé direito; a pá recua, baixa, atrás da anca | esquerda (-190, -60, 880); direita (-284, 15, 845); ponta (-588, 258, 732) |
@@ -186,6 +187,7 @@ Dano de 13 a 15 e de 25 a 27. Cancelável do 44. A ponta da pá anda ~2,3 m na v
 O golpe de cima do Estêvão é uma linha; o dela é um círculo que acaba em estalo. A pá nunca passa na frente do rosto.
 
 ### `death`: boia
+> Primeira ideia, trocada em 2026-12-24 por um golpe só, de combate, e uma queda nova. Vale o que está no [animacao.md](animacao.md).
 | Quadros | O que acontece |
 |---|---|
 | 1–7 | leva o golpe nas pernas, onde ela costuma bater; os braços abrem para se equilibrar |

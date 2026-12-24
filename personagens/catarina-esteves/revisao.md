@@ -78,3 +78,47 @@ Closes de saia, ombros, mãos, cordel e pose final; o tamanho do jogo; a régua 
 
 ### Para fechar a rodada 2
 A `death` do 26 ao 68, cheia e leve, e o remendo da leve nas sete ações. O resto está aprovado e não precisa voltar, se não mudar.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+As duas correções da rodada 1 estão resolvidas na cheia e na leve: a saia encharcada agora cai entre as pernas e pousa no chão, e o remendo da leve não tem mais placa.
+Ficam quatro observações menores, só de perto.
+
+### Inspeção do modelo
+Cheia: 17 931 triângulos, 1,547 m. Leve: 4 949 triângulos, 1,548 m. Nenhum problema no inspetor. `.glb` e `.fbx` iguais nas sete ações, até 0,02 mm.
+Cabeça a 6 e 5 mm do chão, cotovelo, mão esquerda e pés pousados; a mão direita fica sobre o ventre.
+
+### O que mudou desde o commit `690eb98`
+| | Resultado |
+|---|---|
+| Ossos de `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `alert` | idênticos (0,000 mm), nos quatro arquivos |
+| Malha nessas seis ações | só o remendo e seus pontos (até 9 mm, na cheia) e o linho de baixo da barra (até 27 mm, por dentro da saia) |
+| `death` | saia e cordel mudam a partir do 17; pernas, do 27; o antebraço esquerdo, até 4 mm, do 34. Tronco, cabeça e braço direito iguais |
+
+### Correções da rodada 1
+| Item | Status | Observação |
+|---|---|---|
+| 1. Saia armada em arco, `death` 30–68 | ✅ | A barra de trás pousa no 34 e fica no chão em toda a largura: no 68, de 6 a 34 mm (o 34 é um ponto só; eram 126 a 158 no meio). A da frente cai em V: no meio, 88 a 128 mm do chão; sobre as canelas, 138 a 194. Visto a 8°, 25° e 52° |
+| 1. Perna fora do pano, 57–68 | ✅ | Nenhuma perna fura a saia, na cheia nem na leve |
+| 2. Placa do remendo da leve | ✅ | Não existe mais. Resta um remendo só, pintado, colado à saia nas sete ações |
+| Menor 1: argola do cordel | ✅ | Deitada na faixa. A mudança não deixou o cordel no ar |
+| Menor 2: lasca clara na barra da leve, 40–68 | ✅ | Sumiu. Ver a observação 1 |
+| Menor 4: remendo da cheia engolido pela prega | ✅ | Fica por cima da lã, 5 mm em média, até 13 nas bordas. O risco parecido com rasgo sumiu nas sete ações |
+| Menor 5: texto do remendo no `animacao.md` | ✅ | Corrigido |
+
+### Os pontos do Diretor
+1. **`death`, 24 a 29, perna por baixo da saia.** Passa. Fica entre o corpo e o chão: com o chão no lugar não se vê, nem de frente a 10°, nem a 52°.
+2. **`death`, 24 a 26, mão direita.** Passa. Só a base da mão afunda na lã, quando a coxa sobe; os dedos ficam todos à vista e lê-se como mão apoiada na coxa.
+3. **`death`, 26 a 68, movimento.** As pernas esticam devagar até o 55, com o calcanhar arrastando no máximo 1,5 cm por quadro, e param. Nada treme depois.
+   Joelhos a 159° e 150°: pose de gente.
+
+**O que olhei.** `death` do 20 ao 68, de perto, de frente, a 45° e a 52°: a cada 3 quadros na cheia, a cada 4 na leve. Pose final por oito lados nas duas versões, a queda com chão e o tamanho do
+jogo. Closes de mão, barra e cordel, e do remendo da cheia nas sete ações. As outras seis ações não revi quadro a quadro: os ossos não mudaram.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Leve, `death` 34 a 40:** a canela direita fura a lã num risco claro de 1 cm, junto à linha da água. Só de perto.
+2. **[Animador] `death` 30 a 33:** de frente e rente ao chão, a barra de trás ainda está no ar enquanto ela se deita. É passagem, quatro quadros; a 52° não se nota.
+3. **[Animador] Linho da barra de trás, por dentro:** pontas escuras de 1 cm, na leve mais que na cheia. Só se vê olhando para dentro da saia.
+4. **[Animador] Remendo da cheia:** de lado, na `death`, a borda de cima fica um pouco afastada da saia e faz sombra. Lê-se como remendo mal cosido.

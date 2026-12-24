@@ -26,3 +26,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Saia e manto corrigidos; Diretor aprovou. Segue para o Revisor.
 - 2026-12-24 — Rodada 1 do Revisor: duas correções (saia armada em arco no fim da queda; remendo da leve é uma placa solta). O Diretor tinha deixado passar a saia. Modelador faz o remendo agora, Animador faz a saia depois do Estêvão.
 - 2026-12-24 — Remendo da leve: placa retirada, ficou o pintado; Diretor conferiu. Falta a saia no fim da queda.
+- 2026-12-24 — Queda da saia e remendo corrigidos; 2ª rodada de revisão: APROVADA.

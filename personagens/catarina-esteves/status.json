@@ -38,15 +38,23 @@
     },
     "animador": {
       "inicio": "2026-12-24T14:59:16+00:00",
-      "estado": "em_andamento",
-      "nota": "saia no fim da queda"
+      "estado": "aprovado",
+      "nota": "Todas as animações",
+      "fim": "2026-12-24T16:46:33+00:00"
     },
     "revisor": {
       "inicio": "2026-12-24T16:16:45+00:00",
-      "estado": "em_andamento",
-      "nota": "2ª rodada"
+      "estado": "aprovado",
+      "nota": "2ª rodada: aprovado",
+      "fim": "2026-12-24T16:46:33+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-24T16:46:33+00:00",
+      "fim": "2026-12-24T16:46:33+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovada pelo Diretor"
     }
   },
-  "atualizado": "2026-12-24T16:16:45+00:00",
+  "atualizado": "2026-12-24T16:46:33+00:00",
   "rodada": 7
 }

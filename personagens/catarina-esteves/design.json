@@ -269,21 +269,10 @@
     "idle-loop": {"quadros": 96, "loop": true, "corpo": "balança de um pé ao outro, 14 mm para cada lado; no ~55 olha para baixo, para o cordel, e volta; a pá sobe e desce 15 mm, 2 quadros atrás"},
     "walk-loop": {"quadros": 28, "loop": true, "largura_max_m": 1.1, "corpo": "bamboleio curto, pés chatos, passo de 340 mm; mesma pega da parada, 20 mm mais alta; a barra pesada atrasa 3 quadros e balança uma vez; largura ~0,85 m"},
     "run-loop": {"quadros": 18, "loop": true, "largura_max_m": 1.1, "corpo": "corre baixa, passo de 620 mm, cotovelos abertos; a esquerda larga o cabo e balança; palma direita em (-290,-150,800), pá para a frente e para baixo; barra nunca acima de z 300; largura ~0,85 m"},
-    "attack": {"quadros": 56, "loop": false, "acerto": 26, "acertos": [14, 26], "janelas_de_dano": [[13, 15], [25, 27]], "cancelavel_a_partir_de": 44, "corpo": "1-9 torce 40 graus para a direita e recua a pá baixa; 10-11 segura; 12-14 passo de 300 mm com o pé esquerdo e varrida por baixo, da direita para a esquerda, na altura do joelho; 15-18 sai pela esquerda; 19-23 sobe pela esquerda e passa por cima; 24-26 bate de chapa para baixo; 27-30 salta 50 mm e pousa; 31-56 arrasta a pá de volta pela direita e destorce até a parada, desacelerando"},
+    "attack": {"quadros": 40, "loop": false, "acerto": 12, "janela_de_dano": [11, 13], "cancelavel_a_partir_de": 23, "corpo": "1-8 puxa a pá para trás do ombro direito; 10-14 investe com o pé esquerdo e varre da direita para a esquerda, de chapa, na altura do ombro e da cabeça; acerta no 12 (0,37 s); a pá para na linha dos olhos, à esquerda; recua o pé 22-28 e volta à guarda"},
     "hit": {"quadros": 18, "loop": false, "corpo": "os pés não saem do lugar; o tronco vai para trás e volta; o batedor sobe de chapa e apara; as pontas do manto chegam 3 quadros depois"},
-    "death": {"quadros": 74, "loop": false, "parado_a_partir_de": 66, "altura_maxima_em_repouso_mm": 330, "corpo": "1-7 leva o golpe nas pernas, braços abrem; 5-15 o batedor escapa para a direita, cai de chapa no 15 e para no 21; 8-23 dois passos curtos para trás; 24-33 o pé esquerdo escorrega, senta no 30, costas no chão no 33 a 36; 37-38 a cabeça pousa e rola 20 graus para a esquerda; 38-48 os braços abrem, palma para cima, o cordel deita junto da mão esquerda; 46-60 os joelhos caem para fora e as pernas alongam; 61-74 a saia afunda entre as pernas até o 64, tudo parado do 66 em diante. Sem sangue; termina de costas, braços e pernas abertos, como quem boia, em 1,55 × 1,35 m; com o batedor, até 1,55 × 1,7 m"},
-    "alert": {"quadros": 80, "loop": false, "corpo": "14-34 a esquerda faz concha na boca e ela grita, cabeça para a direita; 35-43 escuta; 46-62 os dedos apertam o nó grande do cordel; volta ao cabo; a pá fica pousada na coxa direita"}
-  },
-  "acoes_alvos_mm": {
-    "attack": {
-      "quadro_9": {"palma_esquerda": [-190, -60, 880], "palma_direita": [-284, 15, 845], "ponta_da_pa": [-588, 258, 732]},
-      "quadro_14": {"palma_esquerda": [-70, -520, 700], "palma_direita": [-101, -632, 655], "centro_da_pa": [-161, -848, 569], "ponta_da_pa": [-202, -997, 509]},
-      "quadro_17": {"palma_esquerda": [60, -470, 760], "palma_direita": [166, -532, 779], "ponta_da_pa": [510, -735, 840]},
-      "quadro_22": {"palma_esquerda": [90, -470, 1290], "palma_direita": [134, -414, 1392], "ponta_da_pa": [275, -231, 1725]},
-      "quadro_26": {"palma_esquerda": [-20, -545, 725], "palma_direita": [-26, -666, 695], "centro_da_pa": [-38, -899, 637], "ponta_da_pa": [-46, -1059, 598]}
-    },
-    "folga_batedor_a_cabeca_min": 50,
-    "notas": "Calculados com o alcance estimado de 510 mm e com o ombro já adiantado pelo passo, pelo giro e pela dobra do tronco (ombros em y -375 e z ~1020 no 14; y -400 e z ~1030 no 26). Se faltar alcance, dobre mais o quadril; não estique o cotovelo além de 10 graus de dobra."
+    "death": {"quadros": 68, "loop": false, "parado_a_partir_de": 67, "corpo": "o golpe dobra-a na barriga 2-6; larga a pá, que bate no chão no 16; passos para trás até o 13; o pé esquerdo foge no 17; senta no 25; costas no 30; a nuca pousa no 34, com a barra de trás da saia; a frente cai entre as canelas até o 38; pano parado no 67. Sem sangue"},
+    "alert": {"quadros": 36, "loop": false, "corpo": "susto até o 5; pose forte no 13 (0,40 s): palma esquerda aberta para o inimigo, para-aí, e a pá erguida acima do ombro direito; segura até o 23; volta à guarda"}
   },
   "pose_apresentacao": {
     "mixamorig:Hips": [0, 0, 0],

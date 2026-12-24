@@ -3,7 +3,7 @@
 Ordem de trabalho do Diretor. Primeiro terminam os dez camponeses; os setores que ficam livres já adiantam a encomenda do jogo.
 
 ## Em andamento
-- **Camponeses:** faltam Catarina e Constança.
+- **Camponeses:** falta Constança.
 
 ## Encomenda do jogo Vilar do Ermo (2026-12-24, liberada pelo usuário)
 Medidas e nomes de animação: `jogos/vilar-do-ermo/encomendas.md`, no branch do Estúdio de Jogos.
