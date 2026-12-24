@@ -30,3 +30,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.
 - 2026-12-24 — Ataque, alerta e demais ações refeitos e vistos de perto pelo Diretor. Falta apoiar a cabeça no chão no fim da `death`.
 - 2026-12-24 — Queda refeita: cabeça no chão e mão encostada no peito. Diretor aprovou; segue para o Revisor.
+- 2026-12-24 — Rodada 4 do Revisor: aprovado. Ficha atualizada.

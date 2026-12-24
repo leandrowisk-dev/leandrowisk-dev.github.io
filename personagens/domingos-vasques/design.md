@@ -169,10 +169,10 @@ Frente do avental estimada em y -270 a z 1000. Dedos ao couro: 15 ou mais. Os al
 | `idle-loop` | 96 | a barriga respira e empurra o couro 6; o peso vai aos calcanhares e volta; a tenaz abre e fecha 2°, de cisma |
 | `walk-loop` | 30 | passo curto, bamboleio de 25 para cada lado, tronco para trás; ferramentas baixas, apontadas para a frente; cada aba do avental bate no joelho do seu lado e cai um quadro depois |
 | `run-loop` | 20 | corre ereto, pernas curtas e rápidas, barriga atrasada 2 quadros; martelo junto ao peito, tenaz fechada ao lado da coxa; a fenda abre e fecha |
-| `attack` | 54 | ver abaixo |
+| `attack` | 40 | uma martelada em diagonal, de cima do ombro direito, com acerto no 13; vale o `animacao.md` (a versão de agarrar e bater duas vezes, abaixo, não foi usada) |
 | `hit` | 14 | a barriga absorve: o couro treme, o tronco vai 10° para trás, tenaz e martelo cruzam na frente; não tira os pés do chão e devolve o peso com um bufo |
 | `death` | 76 | ver abaixo |
-| `alert` | 64 | estica o pescoço e **aperta os olhos, para reconhecer o corte** (1–20); uma batida seca do martelo na haste da tenaz (24); olha para a esquerda, balança a cabeça para o vizinho (30–46); volta |
+| `alert` | 36 | avistou o inimigo: susto no 5, pose forte no 13 com o martelo apontado e a tenaz aberta; segura até o 23 e volta |
 
 ### `attack`: agarra, puxa, bate, bate
 | Quadros | O que acontece | Onde |

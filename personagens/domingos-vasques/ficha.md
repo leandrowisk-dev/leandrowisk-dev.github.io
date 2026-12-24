@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** APROVADO (2026-12-23, 2 rodadas de revisão)
+**Status:** APROVADO (2026-12-24, 4 rodadas de revisão)
 **Conceito:** o ferrador que afiou, sem perguntar para quem, as lâminas dos mortos do necromante, e agora segura a porta com martelo e tenaz.
 
 ## Identidade
@@ -28,9 +28,9 @@ Altura 1,68 m, 60 ossos (52 Mixamo e 8 extras), uma malha e um material.
 | Cheia | 17 987 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 989 | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
-**Ataque:** A tenaz agarra o alvo (quadro 12) e puxa; o martelo bate duas vezes (quadros 21 e 27).
+**Ataque:** Uma martelada em diagonal, de cima do ombro direito, enquanto a tenaz afasta a guarda do outro. Acerta no quadro 13 (0,40 s).
 
 | Uso | Arquivo |
 |---|---|
@@ -53,7 +53,8 @@ Altura 1,68 m, 60 ossos (52 Mixamo e 8 extras), uma malha e um material.
 
 ## Ressalvas
 Não se notam na câmera do jogo; de perto:
-- Na queda, a camisa e o avental se atravessam por um ou dois quadros.
-- As versões leves têm rosto facetado; são para a câmera do jogo.
+- Na queda, a camisa e o avental se atravessam por alguns quadros.
+- Na animação de trabalho, o ombro direito torce demais ao armar o martelo (quadros 13 a 17); ainda vai ser refeita.
+- A versão leve tem rosto facetado; é para a câmera do jogo.
 
 As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verdade.

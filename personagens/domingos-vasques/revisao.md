@@ -157,3 +157,61 @@ não foi julgado: vai ser refeito.
    beirada junto da alça, onde parece dobra da camisa. Na cheia não se vê. O `animacao.md`, linha 54, diz que na leve a camisa ficou em 0: não vale para o `attack`.
    Como a ação vai ser resolvida de novo, vale baixar esses vértices.
 2. **[Animador] `death`, 12 a 26:** o punho do martelo cai de lado até 63° (limite 45). Parece mão que afrouxa; pode ficar.
+
+## Rodada 4 — 2026-12-24: as oito ações refeitas
+
+**Veredito:** APROVADO
+
+Os itens em aberto da rodada 3 estão resolvidos, e a cabeça pousa no chão. Nada do que sobra se nota na câmera do jogo.
+
+### Inspeção do modelo
+| | Triângulos | Altura | Ossos | Influências | Atlas | `.glb` | Problemas |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Cheia | 17 987 | 1,686 m | 60 | 4 | 2048 | 4 011 KB | nenhum |
+| Leve | 4 989 | 1,687 m | 60 | 4 | 512 | 1 051 KB | nenhum |
+
+Triângulos e UV iguais aos da rodada 3; só mudaram vértices de camisa e correias, até 18 mm. `.glb` e `.fbx` iguais nas oito ações, até 0,01 mm. Ciclos com emenda
+de até 0,04 mm; `attack`, `hit` e `alert` voltam ao parado (0,01 mm).
+
+### Itens que ficaram em aberto na rodada 3
+| Item | Status | Observação |
+|---|---|---|
+| Correção 1: antebraço esquerdo gira ao contrário da mão | ✅ | gira para o mesmo lado em todos os quadros em pé. Resta um resíduo de 6° no fim da `death` (63 a 75), que não se vê |
+| Do Diretor: coxa sobre o couro no `attack` 9 | ✅ | até 5 cm² na cheia, visto de baixo; 1 a 52°; zero na leve |
+| Do Diretor: punho direito no `attack` | ✅ | de 84° para 48° de lado, só no 14; ver ponto 5 |
+| `alert`, que ia ser refeito | ✅ | susto no 5, pose forte no 13, segura até o 23, 1,17 s. Olha para a frente, ergue o martelo ao inimigo, muda bem de cima |
+| Menor 1: camisa pelo couro na leve | ✅ | zero em todas as ações |
+| Menor 2: punho do martelo na `death` | ✅ | de 63° para 55°; ver ponto 2 |
+
+### Queda
+| Item | Status | Observação |
+|---|---|---|
+| Cabeça | ✅ | nuca a 8 mm do chão na cheia e 5 na leve. Com chão e sombra, a 8°, 25° e 52°, está deitado de verdade |
+| Braços | ✅ | cotovelos a 1 e 8 mm, mão direita a 2; a esquerda pousa no peito, junto da ferradura |
+| Ferramentas | ✅ | caem e param; não atravessam corpo nem roupa em nenhuma ação |
+
+### Os cinco pontos do Diretor
+1. **`death` 54–57, avesso do avental:** é só de trás da cabeça, até 127 cm² no 57 na cheia e 120 no 54 na leve; de frente, a 52°, até 1. É couro sobre couro, da mesma cor, e
+   parece a dobra da cintura. A barra da camisa cruza a calça de lado, como pano torto. Não bloqueia.
+2. **`death` 25–33 e 41–47, punho a 55°:** natural. No primeiro trecho o martelo pesa e a mão cede; no segundo, a mão está pousada no cabo com a cabeça do martelo no chão.
+3. **`death` 27, coxa no couro:** a medida de 81 mm é por dentro. À vista não passam de 14 cm² do 24 ao 30 na cheia (20 na leve), só de lado ou de trás; de frente, a 52°, zero. Vi o 27 de quatro lados: o couro cobre a coxa.
+4. **Correia das costas:** encosta. Fica a 4 mm do pano no ombro direito em todos os quadros medidos (8 na leve). O que parece folga é o verso escuro da
+   correia, visto de topo quando o tronco vira. Atenção: num render que esconda o verso das faces, abre-se ali uma fresta falsa. O `.glb` é de duas faces.
+5. **`attack` 13–18, braço direito:** parece de gente. O ombro vai à frente, o cotovelo fica abaixo dele e o punho dobra como quem freia um martelo pesado.
+
+**O que olhei.** Folhas de perto, a 400 px, de frente, a 45° e a 52°, a cada 3 quadros: `attack`, `alert`, `hit` e `death` na cheia; `walk-loop` e `run-loop` na leve; `idle-loop` na leve,
+a cada 6. Mais closes de ombros, punhos e queda nas duas versões, costas e 18 quadros no tamanho do jogo. A régua `bracos.py`, lida nos `.glb`, dá os avisos do `animacao.md`.
+O `work-loop` foi só medido, não olhado de perto.
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `attack` 2, cheia:** por um quadro, 14 cm² de calça passam pelo couro a 52° (21 vistos de baixo). No tamanho do jogo não se nota. Falta no `animacao.md`.
+2. **[Modelador] Leve, pontas das correias no peito:** ficam a uns 2 cm do avental e fazem sombra por baixo. Só de perto. Já era assim nas rodadas anteriores, e eu não tinha apontado.
+3. **[Animador] Leve, ombro direito, `attack` 15:** um ponto de pele de uns 5 mm fura a correia. No `run-loop` 6, uma lasca de camisa fura o couro junto ao quadril.
+4. **[Animador] `death` 31 a 46, visto a 45° pela esquerda e rente ao chão:** a barra da camisa aparece recortada em dentes contra a calça, no quadril. A 52° o avental tapa.
+5. **[Animador] `death` 22 a 31:** os dois pés saem do chão até 4 cm enquanto ele cai sentado. Lê-se como queda livre.
+6. **[Animador] `work-loop` (prioridade baixa):** ombro direito a 106° do 13 ao 17, punho a 56° no 20 e salto do braço no 20 e 21, já escritos.
+7. **Textos atrasados:** `ficha.md`, linha 33, descreve como ataque o gesto da forja; `design.json`, linhas 244 e 247, e `design.md`, linhas 172 e 175, trazem o `attack` de 54 quadros e o
+   `alert` de 64, que olha para a esquerda.

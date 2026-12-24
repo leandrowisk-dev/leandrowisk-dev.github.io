@@ -67,6 +67,6 @@ for d in json.load(open(sys.argv[1])):
     (R / d["s"] / "ficha.md").write_text(MOLDE.format(**d))
     linha = f'| [{d["n"]}]({d["s"]}/ficha.md) | {d["cat"]} | [ficha]({d["s"]}/ficha.md) | [{d["s"]}.glb]({d["s"]}/{d["s"]}.glb) |\n'
     t = cat.read_text()
-    if f'({d["s"]}/ficha.md) |' not in t:
-        cat.write_text(t.rstrip("\n") + "\n" + linha)
+    velha = next((l for l in t.splitlines(True) if l.startswith("|") and f']({d["s"]}/ficha.md) |' in l), None)
+    cat.write_text(t.replace(velha, linha) if velha else t.rstrip("\n") + "\n" + linha)
     print("ficha:", d["s"])
