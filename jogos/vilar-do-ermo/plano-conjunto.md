@@ -45,6 +45,8 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 - **Regra de texto para o jogo todo:** inimigo que não deu o nome aparece só pela alcunha ("o Cepo", "a Fornada"). O nome inteiro só quando é dado.
 - **Catarina aprovada** (acerto em 0,37 s, alvo de 0,6 a 1,0 m). Falta só a Constança.
 
+> **2026-12-24, regra do usuário:** animações de trabalho ficam por último. Luta e habilidade vêm antes.
+
 ## Entregas à espera de entrar no jogo
 | O quê | Onde (branch de Personagens) | Notas |
 |---|---|---|
