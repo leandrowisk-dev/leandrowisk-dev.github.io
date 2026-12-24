@@ -32,6 +32,19 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 6. Gigante do Ossário (até 25 mil triângulos).
 7. Capitão sem Paga, a segunda classe. As outras vêm depois, uma por vez.
 
+**Ações próprias do Necromante** (segundo do efeito; leva em que entram no jogo). Todas têm reserva, nenhuma trava o jogo:
+
+| Leva | Ações |
+|---|---|
+| 1 | `shovel_smash` (0,45): pancada da pá, de cima |
+| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas |
+| 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca |
+| 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
+| 7 | `ult_ossuary` (0,90): ergue o gigante |
+| 8 | `sink` (0,40): afunda e reaparece; `ult_wrath` (0,60): Dia de ira |
+
+As linhas Do Claustro e Da Cova têm 5 peças cada, um modelo por peça; os seis níveis saem por cor e material.
+
 O Roteirista confere as classes novas e as peças únicas em `personagens/classes.md`.
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
