@@ -6,10 +6,9 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-24T17:31:07+00:00",
-      "estado": "concluido",
-      "nota": "Guerra sem fim e 11 eventos desenhados",
-      "fim": "2026-12-24T17:36:56+00:00"
+      "inicio": "2026-12-24T17:39:55+00:00",
+      "estado": "em_andamento",
+      "nota": "Atributos, conjuntos e amuletos"
     },
     "programador": {
       "inicio": "2026-12-24T14:07:34+00:00",
@@ -29,5 +28,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T17:36:56+00:00"
+  "atualizado": "2026-12-24T17:39:55+00:00"
 }
