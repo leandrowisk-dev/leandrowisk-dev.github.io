@@ -287,7 +287,13 @@ def base(slug, versao):
     if e > 2e-5:
         raise SystemExit("a UV do modelo não é a do .glb aprovado; nada foi pintado")
     n = LADO[versao] * SOBRE[versao]
-    dono, B, T, of, oc, _ = A._raster(J, J.UV01, n)
+    dono, B, T, of, oc, dup = A._raster(J, J.UV01, n)
+    if dup > 200:                                             # UV repetida de propósito (remendo que espelha a face vizinha): manda a face original, a primeira
+        class Avesso:
+            tris = staticmethod(lambda: tuple(x[::-1] for x in (T, of, oc)))
+        d2, B, *_ = A._raster(Avesso, J.UV01, n)
+        dono = np.where(d2 >= 0, len(T) - 1 - d2, -1)
+        diz(f"{slug} {versao}: {dup} pontos de UV repetida")
     iy, ix = np.where(dono >= 0)
     k, b = dono[iy, ix], B[iy, ix]
     fk = of[k]
@@ -368,6 +374,21 @@ def base(slug, versao):
     corpo, ar_ = so(arma, False), so(arma)
     na = min(n, 2048)
     ao = {k_: _ao([corpo], na, dist, am) for k_, dist, am in (("perto", .022, 48), ("longe", .16, 48))}
+    # poses que abrem a axila (materiais.py do personagem): de cada ponto fica a vez em que ele esteve mais aberto
+    for f in _do_personagem(slug).__dict__.get("poses_de_oclusao", lambda *_: ())(PZ, c):
+        f.aplicar()
+        bpy.context.view_layer.update()
+        m_ = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        V_ = np.empty(len(m_.vertices) * 3, np.float32)
+        m_.vertices.foreach_get("co", V_)
+        bpy.data.objects.remove(corpo, do_unlink=True)
+        corpo = _parte(ob, [i for nm in fx for i in range(*fx[nm]) if nm not in arma], V_)
+        for k_, dist in (("perto", .022), ("longe", .16)):
+            ao[k_] = np.maximum(ao[k_], _ao([corpo], na, dist, 48))
+        for b_ in c.arm.pose.bones:
+            b_.matrix_basis.identity()
+        bpy.context.view_layer.update()
+        diz(f"{slug} {versao}: oclusão em mais uma pose")
     if arma:
         ao["arma"] = _ao([ar_], na, .030, 48)
     np.savez(out / "ao.npz", **{k_: v.astype(np.float16) for k_, v in ao.items()})
@@ -394,13 +415,24 @@ def base(slug, versao):
     diz(f"{slug} {versao}: base pronta")
 
 
-def _parte(ob, faces):
-    """Cópia da malha só com `faces` (para assar a oclusão sem a arma fazer sombra no corpo)."""
+def _do_personagem(slug):
+    """O materiais.py da pasta do personagem."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("mat_" + slug.replace("-", "_"), PERS / slug / "materiais.py")
+    X = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(X)
+    return X
+
+
+def _parte(ob, faces, V=None):
+    """Cópia da malha só com `faces` (para assar a oclusão sem a arma fazer sombra no corpo). V: vértices noutra pose."""
     import bmesh
     import bpy
     o = ob.copy()
     o.data = ob.data.copy()
     bpy.context.scene.collection.objects.link(o)
+    if V is not None:
+        o.data.vertices.foreach_set("co", V)
     o.modifiers.clear()
     o.parent = None
     ob.hide_render = True
@@ -473,16 +505,13 @@ def pintar(slug, versao, rapido=""):
     """Grava os cinco arquivos de imagem em mapas(slug, versao). `rapido`: sem superamostra e em TRABALHO/rapido."""
     from PIL import Image
     from scipy.ndimage import distance_transform_edt, gaussian_filter
-    import importlib.util
 
     import texturas as T
     from comum import pintura as PT
     t0 = time.time()
     d = _pasta_base(slug, versao)
     sys.path.insert(0, str(PERS / slug))
-    sp = importlib.util.spec_from_file_location("mat_" + slug.replace("-", "_"), PERS / slug / "materiais.py")
-    X = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(X)
+    X = _do_personagem(slug)
     info = json.loads((d / "info.json").read_text(encoding="utf-8"))
     Z = {k: v for k, v in np.load(d / "pontos.npz").items()}
     pr, ao, bo = np.load(d / "props.npz"), np.load(d / "ao.npz"), dict(np.load(d / "bordas.npz"))

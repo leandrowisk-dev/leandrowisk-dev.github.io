@@ -31,7 +31,6 @@ Densidade na cheia, em pontos por mm: rosto 1,7, mãos 1,2, cabelo 1,1, túnica 
 - Verde mais baixo e mais pardo que #7A7340 no meio do pano; o desbotado e a crista é que chegam a ele. O render puxava para o verde-limão.
 - Cobre menos laranja (#8E6334 em vez de #A8743A), longe do ruivo dos Gil. Pele 3 graus mais amarela.
 - **Madeira do arco:** olmo, como no `design.md` e no `props.md`. Pintei cerne e alburno.
-  O nome fica para a direção decidir.
 - Pena em cinza morno: o neutro azulava na luz da cena.
 
 ## A leve não é a cheia reduzida

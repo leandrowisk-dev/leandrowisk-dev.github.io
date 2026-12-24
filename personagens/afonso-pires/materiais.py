@@ -29,6 +29,11 @@ def preparar(info, versao):
     I.update(info, versao=versao, p=info["paleta"])
 
 
+def poses_de_oclusao(PZ, c):
+    """Além da T-pose: braço esquerdo abaixado e acima da cabeça, e o direito na volta da funda. Só a de T-pose cinzava a camisa na axila."""
+    return [PZ.BRACO["baixo"](c)[0], PZ.BRACO["alto"](c)[0], PZ.POSES["erguido"](c)[0]]
+
+
 def _cores(k, pre=""):
     d = I["p"][k]
     s = pre + "_" if pre else ""
@@ -83,7 +88,10 @@ def capa(F, nm):
     G.cv = F.cv0
     G.cores = _cores("burel")
     f = PT.dobra(G, *G.cores)
+    dr = liso(85, 130, x) * liso(1165, 1215, z) * (nm == "capa") * F.leve      # na leve a pala do ombro esquerdo é malha nova, sem dobra na cor
+    f = f * (1 - .6 * dr) + dr * (.62 * PT.ruido(np.c_[y + .25 * x, x], 30, 823, 2, (1, 4)) - .06)
     q = burel(F, np.clip(f * 1.15, -1.3, 1.3))
+    q["cor"] = q["cor"] * (1 + dr * (.13 * PT.ruido(np.c_[F.u, F.v], 17, 824, 2, (3, 1)) + .05 * PT.ruido(F.P, 42, 825, 3)))[:, None]
     r, r2, g_ = PT.ruido(F.P, 60, 813, 3, texel=F.passo), PT.ruido(F.P, 17, 814, 3, texel=F.passo), PT.ruido(F.P, 130, 815, 2)
     cz = q["cor"].mean(1, keepdims=True)
     des = np.clip(cz * lin(CAPA["desbotado"]) / lin(CAPA["base"]).mean(), 0, 1)
@@ -102,7 +110,7 @@ def capa(F, nm):
     # chuva e sol: ombros e alto das costas lavados, em escorrido para baixo; a crista da dobra clareia, o fundo guarda a cor
     es = PT.ruido(np.c_[np.arctan2(x, -(y - CY)) * 260, z], 26, 816, 2, (1, 6), F.passo)
     k = .82 * liso(1195, 1275, z + 26 * r) + .26 * liso(900, 1190, z + 60 * es) * (.6 + .5 * np.clip(f, -1, 1))
-    q["cor"] = PT.mix(q["cor"], des, np.clip(k, 0, .85))
+    q["cor"] = PT.mix(q["cor"], des, np.clip(k * (1 - .42 * dr), 0, .85))
     # a barra: varre mato e terra molhada. Escurece de baixo para cima em línguas; por cima, a crosta clara que secou
     a = np.arctan2(x, -(y - CY))
     zb = CA.barra(np.degrees(a)) * 1000
@@ -178,10 +186,6 @@ def camisa(F, nm):
         b, v, c = b * .55, v * .55, c * .55
     q = PT.linho(F, b, v, c, np.clip(f * 1.1, -1.3, 1.3), .92, 1.5, .18)
     r, r2 = PT.ruido(F.P, 40, 831, 3, texel=F.passo), PT.ruido(F.P, 14, 832, 3, texel=F.passo)
-    if nm in ("camisa_corpo", "manga_E"):                     # debaixo da pala da capa: na pose, o ombro esquerdo fura-a; em burel, não se vê
-        k = liso(105, 125, x) * liso(268, 248, x) * liso(.15, .40, F.N[:, 2]) * liso(1190, 1215, z)
-        m = burel(F, f * .3)
-        q["cor"] = PT.mix(q["cor"], np.clip(m["cor"] * lin(CAPA["desbotado"]) / lin(CAPA["base"]), 0, 1), .92 * k)
     if nm == "camisa_corpo":
         fr = y < CY
         # suor no peito e debaixo da correia: beira de sal, sem buraco escuro

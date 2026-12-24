@@ -32,10 +32,11 @@
     },
     "materiais": {
       "inicio": "2026-12-24T04:22:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Repintando na malha nova"
+      "estado": "aprovado",
+      "nota": "Texturas na malha nova",
+      "fim": "2026-12-24T05:09:26+00:00"
     }
   },
-  "atualizado": "2026-12-24T04:22:30+00:00",
+  "atualizado": "2026-12-24T05:09:26+00:00",
   "rodada": 2
 }
