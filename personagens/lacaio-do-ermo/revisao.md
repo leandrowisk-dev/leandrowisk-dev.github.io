@@ -96,3 +96,47 @@ Pior vão da patela nas outras ações: `attack` 2,3; `hit` 3,1; `walk-loop` 4,0
 3. **[Diretor] `ficha.md`, Visual:** "roceiros de chuva" está trocado; seria "capa de chuva dos roceiros". E os objetos de `props/` saem sem
    textura: vale avisar na tabela.
 4. **[Animador] `animacao.md`:** o pior vão da patela no `walk-loop` é 4,0 mm (quadro 25, perna direita), não 3,3.
+
+## Variantes — 2026-12-24
+
+**Veredito:** APROVADO
+
+As quatro malhas e a `death_elite` cumprem o `design-variantes.md`. Nenhuma correção obrigatória.
+
+### Arquivos
+| Item | Status | Observação |
+|---|---|---|
+| Triângulos | ✅ | Leve: 3 968, 3 995, 3 991 e 3 995. Cheia: 11 884, 11 934, 11 944 e 11 892 |
+| Estrutura | ✅ | 4 malhas, 1 material, 58 ossos, 11 ações, nenhum caminho de máquina |
+| `comum` igual à aprovada | ✅ | Pontos, triângulos, UV e pesos idênticos nas duas versões. O atlas ganhou três ladrilhos num bloco que ela não usa. Ações antigas: até 0,16 mm |
+| `.fbx` igual ao `.glb` | ✅ | Mesmos nomes, ossos e ações, mesma pose (ver observação 3) |
+
+### As quatro
+| Item | Status | Observação |
+|---|---|---|
+| `rala` | ✅ | Os vãos são vãos: atrás deles vê-se escuro ou osso inteiro. O úmero cortado aparece tanto quanto na `comum` (na leve, média de 0,09 cm² contra 0,07; pico de 9 nas duas) |
+| `remendada`, por trás | ✅ | O remendo das costas e o do ombro assentam na palha e dobram com ela em `attack`, `attack_2`, `attack_wide` e `spawn`. Não esticam nem furam. Costura legível de perto |
+| `elite` | ✅ | A asa lê-se dos oito lados a 64 px, também de perfil. Lâmina maior evidente |
+| Ações pedidas | ✅ | Nas quatro, a arma não toca a capa em nenhum quadro medido, e a capa não toca braço nem crânio fora da `death`, `death_elite` e `spawn`, como na `comum` |
+
+**A `rala` a 64 px serve como variação de grupo.** Ninguém vai dizer "aquele é o ralo", mas a beira roída e o contorno torto bastam para a fila não parecer carimbada. Funciona pior de
+frente, onde o crânio tapa a capa. O sorteio de tom do junco do `design-variantes.md` ajuda; não vale gastar mais malha nela.
+
+### `death_elite`
+| Item | Status | Observação |
+|---|---|---|
+| Capa assenta | ✅ | A asa esquerda desce ao chão no 36–38 e fica. A direita dobra no 47 sobre os ossos. Do 66 ao fim nada se mexe mais de 3 mm |
+| Lâmina | ✅ | 0 mm no fim; no pior quadro, 1,7 para dentro (o 8) na leve e 0 na cheia. Com a `death` comum, a lâmina grande entraria 20 |
+| Crânio e franja no fim | ✅ | O crânio espreita debaixo da asa, de frente. As franjas cruzam-lhe a testa: só se nota rente ao chão e de perto. A 52° a capa tapa |
+| Leitura a 64 px | ✅ | Monte de palha tombado, ossos à frente, lâmina ao lado. Distingue-se da queda do comum |
+
+**O que olhei.** Leve: as quatro paradas de oito lados a 45°, 52° e rente, a 64 px de oito direções; sete ações em doze quadros, de frente e de costas; closes das capas `rala`, `remendada` e `elite`
+em quatro a sete quadros, de seis ângulos; `death_elite` em dez quadros de quatro lados e o fim de doze. Cheia: o fim da `death_elite` e as medidas; não vi as outras ações da cheia em imagem.
+Os cruzamentos foram medidos nas 11 ações, a cada 2 quadros, na leve.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `death_elite`, fim, visto de trás à direita e rente ao chão:** a beira da asa fica a uns 33 cm do piso, com vazio por baixo. Lê-se como palha dura pousada nos ossos; a 45° e 52° não se nota.
+2. **[Materiais] Sombra preta entre as camadas da capa na leve**, com sombra ligada: é a sugestão 1 da rodada 1, vale para as quatro malhas. `light.shadow.bias = -0.002` no jogo.
+3. **[Animador] Quem abrir o `.fbx` no Blender** verá pernas e mãos fora do lugar na `death` e na `death_elite`: o importador liga ossos em cadeia e ignora o deslocamento deles. Desligando `Connected`, fica igual ao
+   `.glb`. O arquivo está certo, e o aprovado faz o mesmo. Vale uma linha no `animacao.md`.
+4. **[Estúdio de Jogos] A malha `elite` precisa da `death_elite`:** com a `death`, a lâmina entra 20 mm no chão e a capa paira.
