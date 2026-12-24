@@ -134,3 +134,12 @@ O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra con
 
 **Venâncio leve completo, níveis 0 a 6 (2026-12-24):** `kits/glb_leve/`, com o castiçal de sete velas. Pior mistura: 29 916 triângulos, 7 desenhos. O `corpo.glb` mudou: trocar junto com as peças. Falta o Revisor deles. Começou a linha Do Claustro (`<encaixe>_t1b.glb`); os seis níveis sairão por troca de textura, com proposta de carga quando o primeiro ficar pronto.
 - **Revisor deles:** níveis 4 a 6 e castiçal aprovados; as sete velas batem com a tabela do `LEIA.md`. Vem um retoque em `arma_t4.glb` e `arma_t5.glb` (dente no aro da caveira), só visível de perto: reimportar antes de mostrar a arma de perto no inventário. O conjunto 0 a 6 já está no jogo (fatia 0).
+
+**Três ações pequenas entregues (2026-12-24), nos `.glb` de cada um; falta o Revisor deles. Entram depois da G1:**
+| Quem | Ação | Dura | Aviso | Acerto | Cancela | Cuidar |
+|---|---|---|---|---|---|---|
+| Maria | `attack_2` | 2,03 s | 0,37 a 0,70 s | 0,83 s | 1,10 s | Giro largo, 2,3 m; a menos de 1,6 m pega o cabo. Segurar o aviso em 0,53 s |
+| Domingos | `attack_2` | 1,90 s | 0,33 a 0,67 s | 0,87 s | 1,10 s | Alcance de 1 m; a tenaz morde em 0,27 s. Segurar o aviso em 0,50 s |
+| Sancha | `walk_back-loop` | 0,93 s | – | – | – | 0,90 m/s para trás. Tiro ao recuar: entrar no `attack` em 0,47 s, mistura 0,10 s; sai 0,23 s depois |
+
+Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 1,2 MB, com o mesmo nome.
