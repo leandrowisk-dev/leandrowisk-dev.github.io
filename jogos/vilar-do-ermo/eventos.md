@@ -70,6 +70,23 @@ Só saem no evento, 35% por vitória e certa na 3ª. Usam o leitor de `builds.md
 | **Água parada** | gume | Golpe | Quem ele acerta fica 15 a 25% mais lento por 2 s | Cheia |
 | **Corda cortada** | pano | Avançar | Quem a ordem alcança demora mais 1 a 1,5 s a bater | Sinos |
 
+**Rubricas** (glosas que mudam o elemento de uma habilidade; `builds.md`, 2.8): certas na 1ª vitória. Nevão, Frio; Queimada, Fogo; Cheia, Raio; Transbordo, Podridão.
+
+### 2.4 O que cada um faz aos elementos
+Vale para os dois lados, na zona e enquanto o evento dura. O rasto não muda elemento.
+| Evento ou tempo | Elemento | O que muda |
+|---|---|---|
+| **Transbordo** | Podridão | Ao cair, o Mofo passa a 4 m, e não a 2 |
+| **Queimada** | Fogo | Quem cai Em chamas acende 1 vizinho a até 2 m. A frente de fogo é Fogo: acende quem toca |
+| **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Em chamas dura metade |
+| **Nevão** | Frio | Gelado dura **o dobro** e pega já no 1º golpe. O gelo que derrete não molha: volta a gelar |
+| **Romaria, Sinos** | Luz | Lume e anel são Luz: atrasam lacaio. Apagar e calar é a resposta |
+| **Carro do Sino** | Raio | É de ferro: fraco a raio. O carro continua a pedir lacaio nas rodas |
+| **Chuva** (tempo) | Raio | Todos Molhados, a céu aberto. Em chamas dura metade |
+| **Trovoada** (tempo) | Raio | Molhados, e um risco no chão avisa 1,2 s antes de cada raio (`builds.md`, 2.8) |
+
+Muro, Nevoeiro, Nomes e Lumes à janela não mexem em elemento. O aviso do evento mostra o ícone do elemento em alta: dá tempo de trocar a Rubrica no marco.
+
 ## 3. Depois de zerar: a guerra sem fim
 | Antes de zerar | Depois |
 |---|---|
@@ -204,8 +221,8 @@ Entram em `builds.md`, 6.1. **E** = eventos.
 |---|---|---|---|
 | Com a **G1** | – | Trégua, levas e nomes que valem por duas levas: a guerra já nasce sem fim | Critérios 1 e 2 |
 | **Logo depois da G1, antes da 1** | **E1. A terra transborda** | A imagem de 4 canais, paletas, Regente, saco. **O Transbordo**, o Nevoeiro, os Lumes à janela | Critérios 3 a 7 |
-| Depois da G2 | **E2. O tempo fecha** | Nevão, Queimada, Nomes; dia e noite | Critérios 3 a 6 com eles |
-| Depois da R1 | **E3. Eles respondem** | Romaria, Cheia, Sinos; as quatro glosas | Critério 8 |
+| Depois da G2 | **E2. O tempo fecha** | Nevão com Frio, Queimada com Fogo, Nomes; dia e noite | Critérios 3 a 6 com eles |
+| Depois da R1 | **E3. Eles respondem** | Romaria, Cheia, Sinos; as quatro glosas; **Raio, Molhado e Luz** | Critérios 8 e 11 |
 | Depois da 3 | **E4. Obra grande** | Muro, Carro do Sino, Cadernos, peso sem teto | Critérios 9 e 10 |
 
 **Dentro da E1:** (a) quatro canais, com a foto de hoje igual ponto a ponto; (b) paleta de evento e céu; (c) Regente com as tramas da G1; (d) Transbordo; (e) os dois pequenos; (f) piloto e peso.
@@ -224,15 +241,15 @@ Entram em `builds.md`, 6.1. **E** = eventos.
     "nevao": {"chao": "#DDE4EA", "tinge": 0.85, "brilho": "#000000", "pulso_s": 0, "luz": "#DCE8F5", "luz_vezes": 0.95, "neblina": "#AEBBC8", "nevoa": [15, 36]}
   },
   "eventos": {
-    "transbordo": {"lado": "ele", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "fome": 40, "covas": [20, 40, 60], "quantas_covas": 5, "espanto": {"onda_em": [0.33, 0.66], "cheio": 60, "cacada_vale": 30}, "morte_larga": 0.5, "deixa_s": 600, "deixa_raio_m": 30},
+    "transbordo": {"lado": "ele", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "elementos": {"podridao": {"ao_cair_passa_m": 4.0}}, "fome": 40, "covas": [20, 40, 60], "quantas_covas": 5, "espanto": {"onda_em": [0.33, 0.66], "cheio": 60, "cacada_vale": 30}, "morte_larga": 0.5, "deixa_s": 600, "deixa_raio_m": 30},
     "nevoeiro": {"lado": "ele", "tamanho": "pequeno", "dura_s": 90, "raio_m": 30, "toques": 3, "toque_s": 20, "noite_vezes": 2},
     "lumes": {"lado": "gente", "tamanho": "pequeno", "dura_s": 90, "janelas": 5, "gente": 4, "pede": "cidade_com_tributo"},
-    "queimada": {"lado": "gente", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "frente_m": 24, "passo_m_s": 1.0, "falha_m": 4, "dano_s": {"dele": 8, "inimigo": 12}, "ateiam": 3, "nao_com": ["chuva"], "deixa_s": 600},
-    "nevao": {"lado": "inverno", "tamanho": "grande", "dura_s": 300, "aviso_s": 60, "rastos": 3, "elites": 3, "elite_s": 60, "deixa_s": 600}
+    "queimada": {"lado": "gente", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "frente_m": 24, "passo_m_s": 1.0, "falha_m": 4, "dano_s": {"dele": 8, "inimigo": 12}, "ateiam": 3, "nao_com": ["chuva"], "elementos": {"fogo": {"ao_cair_acende": 1, "raio_m": 2.0}}, "deixa_s": 600},
+    "nevao": {"lado": "inverno", "tamanho": "grande", "dura_s": 300, "aviso_s": 60, "rastos": 3, "elites": 3, "elite_s": 60, "elementos": {"frio": {"dura_vezes": 2.0, "acertos_do_golpe": 1, "derrete_molha": false}}, "deixa_s": 600}
   }
 }
 ```
-Os outros seis entram com a fatia deles, com os números da seção 2. `cadernos.json`: uma linha por caderno, com `regra`, `pesa`, `glosas`, `tarefas`, `marca`.
+A Cheia traz `"elementos": {"raio": {"alvos": 3, "raio_m": 6.0}}, "molha": true`; antes da fatia de um elemento, a linha dele é ignorada. Os outros seis entram com a fatia deles, com os números da seção 2. `cadernos.json`: uma linha por caderno, com `regra`, `pesa`, `glosas`, `tarefas`, `marca`.
 **Save.** Mundo: `leva` (número, origem, localidade, cidade forte, resolvidas), `tregua_ate`, `evento` (id, tempo, lugar, feito), `rasto`, `saco`, `muro`, `nomes_ate_leva`. Herói: `fome`, `recordes`, `caderno`, `pontos_do_caderno`, `marcas`. Evento a meio, ao reabrir: segue com 60 s no mínimo.
 
 ## 9. Riscos
@@ -254,3 +271,4 @@ Os outros seis entram com a fatia deles, com os números da seção 2. `cadernos
 8. Com a Cheia no máximo, de qualquer ponto se chega andando às três cidades e ao mosteiro.
 9. O Muro que ficou de pé continua lá depois de fechar e abrir, e sempre tem uma passagem.
 10. Virados dois cadernos sem internet, a regra e o evento do mundo mudaram, e as marcas ganhas ficaram.
+11. Na Cheia, o mesmo raio na mesma gente salta para mais pessoas do que em terreno seco; no Nevão, o gelo dura o dobro; acabado o evento, tudo volta ao normal.

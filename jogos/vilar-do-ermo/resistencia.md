@@ -57,14 +57,16 @@ Sobe 1 a cada 300 s, até 3. Apagar um fogo tira 1; cortar uma **carroça** (enc
 | 2 | Entram Miliciano e Arqueira | +4 |
 | 3 | Um Capataz a mais, e F +1 | +6 |
 
+Com Ferro 2 ou mais há mais gente **fraca a raio**. No Inverno, a Padeira acende quem acerta: colher apaga (`builds.md`, 2.8).
+
 ### 2.3 Gente comum: o padrão
 Toda trama é de camponeses **sem nome próprio**, com um Capataz à frente. Cada uma tem um feitio sorteado, para não parecer a mesma:
-| Feitio | Quem predomina | Como luta |
-|---|---|---|
-| **Ceifeiros** | Ceifeira, Vizinha | Muitos e rápidos, caçam lacaio |
-| **Lenhadores** | Lenhador, Ajudante | Poucos golpes, pesados; lâmina prende |
-| **Do forno** | Padeira, Vizinha | Varrem a rua e abrem a formação |
-| **Caçadores** | Arqueira, Forcado | De longe, atrás de dois da frente |
+| Feitio | Quem predomina | Como luta | Fraco a (`builds.md`, 2.8) |
+|---|---|---|---|
+| **Ceifeiros** | Ceifeira, Vizinha | Muitos e rápidos, caçam lacaio | Fogo |
+| **Lenhadores** | Lenhador, Ajudante | Poucos golpes, pesados; lâmina prende | Podridão |
+| **Do forno** | Padeira, Vizinha | Varrem a rua e abrem a formação | Frio |
+| **Caçadores** | Arqueira, Forcado | De longe, atrás de dois da frente | Podridão e Fogo |
 
 F da trama e das casas = maior F já tomada, com o multiplicador do Inverno. Nunca dá o "+1" das cidades.
 

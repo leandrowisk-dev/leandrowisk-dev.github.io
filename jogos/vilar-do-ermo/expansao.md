@@ -223,3 +223,9 @@ da Godot não abre nesta sessão; li o texto-fonte oficial da versão 4.7, nos l
 [ded]: https://github.com/godotengine/godot-docs/blob/4.7/tutorials/export/exporting_for_dedicated_servers.rst
 [pck]: https://github.com/godotengine/godot-docs/blob/4.7/tutorials/export/exporting_pcks.rst
 [csp]: https://github.com/anthropics/claude-code/issues/49182
+
+## Acréscimos à fatia 0 (2026-12-24)
+Vêm de `builds.md`; tudo invisível, com os mesmos números de hoje.
+- A conta única de atributos já nasce em **sete grupos** (soma dentro, multiplica fora) e com os quatro atributos parados em 10.
+- Todo golpe carrega um campo **`elemento`** (vazio = osso), que ainda não muda nada.
+- O save 3 reserva lugar para atributos, joias e elementos, e separa **contas ganhas**, **já tomou** e **é dele agora** (`resistencia.md`).

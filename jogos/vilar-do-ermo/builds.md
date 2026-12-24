@@ -16,6 +16,7 @@ O que não está aqui não muda. Os números do vale em `defesas.json` e `mundo.
 8. **Quatro atributos, quatro números:** cada atributo sobe um dos quatro números que a tela já mostra. Tudo o que é deles, das joias e dos conjuntos começa no **nível 10**: o vale de hoje não muda.
 9. **Do nível 1 ao 30, nenhum ponto é só enchimento:** os nós que só somam número têm 2 graus, quase todos de 8% ou mais, e a cada 5 níveis há uma escolha grande (1.6).
 10. **Sem sorteio de crítico:** o golpe forte se conta e se vê chegar (5.2).
+11. **Cinco elementos dele e um deles:** osso, frio, fogo, raio e podridão; a luz é da gente. Cada um tem um estado que muda a luta. Troca-se com uma glosa, a **Rubrica**, sem segunda árvore (2.8).
 
 ## 0. O que vem do gênero
 **Aviso:** a rede daqui bloqueia os sites. Os fatos vêm de **resumos de busca**; nenhuma página foi aberta inteira. Onde as fontes discordam, está dito.
@@ -38,6 +39,7 @@ O que não está aqui não muda. Os números do vale em `defesas.json` e `mundo.
 | Talismã: um selo abre espaços de amuleto, com bônus de conjunto | [Icy Veins](https://www.icy-veins.com/d4/guides/talisman-system-overview/), [Blizzard Watch](https://blizzardwatch.com/2026/04/29/use-seals-charms-diablo-4s-new-talisman-system/) | **2 anéis, 1 amuleto e 1 selo** (2.6), conjuntos de 2 e de 4 (2.7) |
 | Cubo: três peças viram uma | [Grindout](https://grindout.com/diablo-4/guides/talismans), só para selos | **Juntar**, no Scriptorium, sem sorte ruim (2.3) |
 | Crítica: depois do nível 30 a 40 sobram pontos sem escolha interessante | Forbes, lida pelo Diretor; não a achei na minha busca. Queixa parecida: [Den of Geek](https://www.denofgeek.com/games/diablo-4-skil-tree-update-patch-notes/) | Tabela do nível 1 ao 30 (1.6) |
+| Dano físico de um lado; fogo, raio, frio, veneno do outro, com uma resistência para cada um | [Sportskeeda](https://www.sportskeeda.com/mmo/what-physical-non-physical-damage-diablo-4), [resistências](https://sportskeeda.com/mmo/how-elemental-resistance-work-diablo-4) | **Elementos** com estado próprio (2.8). Resistência é uma só, dentro do Fôlego |
 | Grupo: cada um vê vida e dano na própria medida; saque individual; quem está mais atrás na história deve convidar | [Windows Central](https://www.windowscentral.com/gaming/diablo-4-dev-sheds-light-on-campaign-co-op-progression-party-scaling), [GamesRadar](https://www.gamesradar.com/diablo-4-lead-clarifies-how-campaign-co-op-progress-will-work), [Maxroll](https://maxroll.gg/d4/resources/multiplayer) | Seção 7.4 |
 
 ## 1. Árvore: "a Página"
@@ -127,9 +129,9 @@ Preço: 1 ponto por grau. *grátis* = o grau 1 vem com o nível. F = fatia em qu
 |---|---|---|---|
 | **Procissão** | A cada 4 s, um corpo a até 8 m dele se ergue **sozinho**, sem gesto, por metade do calor. Lacaios batem 15% mais; dízimo +1 | Golpe dele −35%. **Não pode colher** | Conta cheia: espera. O erguido conta no dobre. Segurar o botão: recusa, som seco |
 | **Abade** | Só **3** lacaios, enormes: 1,5 vez vida e dano, +0,2 por conta além de 3 (2,3 com 7). O golpe pega 3. Cada um vale 2 no dobre | Perder um é perder um terço | Limite de 2 elites não vale. Fazer o voto com mais de 3: os de menos vida afundam. Escala 1,12 |
-| **Pira** | Estalar gasta **um corpo** a até 8 m, e não um lacaio. Recarga 3 s, 6 de calor | Lacaios batem 30% menos | Sem corpo: gasta lacaio, com a recarga de 10 s. Escolhe o corpo que pega mais gente. Linha da ponte: aberta pelo estouro, não abre por estouro de novo por 8 s |
-| **Cova Rasa** | Corpo no chão **queima** quem está a 2,5 m: 2,5 por segundo, crescendo com o dano dele e das habilidades. O corpo dura 6 s a mais | Erguer custa o dobro | Conta a cada 0,5 s, não faz tropeçar. No máximo 2 queimas na mesma pessoa. Até 3 corpos, como hoje |
-| **Mão Fria** | O golpe vira **lâmina que anda 6 m** a 14 m/s e atravessa 3 | Dano 75%; 2 de calor por golpe que acerta; lacaios −10% | Com 10 de calor ou menos, volta ao golpe comum. Na linha fechada, para no primeiro e vale 25%. Casa e muro param a lâmina. Não fere tranqueira |
+| **Pira** | Estalar gasta **um corpo** a até 8 m, e não um lacaio. Recarga 3 s, 6 de calor. O estouro é de **Fogo** (2.8) | Lacaios batem 30% menos | Sem corpo: gasta lacaio, com a recarga de 10 s. Escolhe o corpo que pega mais gente. Linha da ponte: aberta pelo estouro, não abre por estouro de novo por 8 s |
+| **Cova Rasa** | Corpo no chão **queima** quem está a 2,5 m: 2,5 por segundo, crescendo com o dano dele e das habilidades; é **Podridão** (2.8). O corpo dura 6 s a mais | Erguer custa o dobro | Conta a cada 0,5 s, não faz tropeçar. No máximo 2 queimas na mesma pessoa. Até 3 corpos, como hoje |
+| **Mão Fria** | O golpe vira **lâmina que anda 6 m** a 14 m/s e atravessa 3. É de **Frio** (2.8) | Dano 75%; 2 de calor por golpe que acerta; lacaios −10% | Com 10 de calor ou menos, volta ao golpe comum. Na linha fechada, para no primeiro e vale 25%. Casa e muro param a lâmina. Não fere tranqueira |
 | **Silêncio** | Os lacaios ficam **no livro**. Cada nome guardado: +4% de dano e 4% menos dano recebido. Quem ele derruba devolve 2 de calor | Ninguém o protege: 4 atacam por vez. Cada tropeço dele apaga 1 nome | Ver abaixo |
 
 **Silêncio, regras:** erguer um corpo guarda um nome; os emprestados do ossário também entram, mas não contam no dobre. Os nomes **saem do chão para trabalhar** e voltam depois:
@@ -204,7 +206,7 @@ A família nova terá modelo próprio no nível 1 (`<encaixe>_t1b.glb`, a caminh
 Os 8 antigos: dano e dano de lacaio em arma, cabeça e braços; calor e vida de lacaio em peito, pernas e braços; dízimo e colheita em cabeça, peito e pernas; recarga e experiência em pés e pernas.
 
 ### 2.2 Glosas (18)
-**Gume**: arma, cabeça, braços. **Pano**: peito, pernas, pés. Até 6 vestidas; a mesma duas vezes não soma, vale a maior. Faixa = pior e melhor sorteio. **•** = serve a qualquer classe.
+**Gume**: arma, cabeça, braços. **Pano**: peito, pernas, pés. Até 6 vestidas; a mesma duas vezes não soma, vale a maior. Faixa = pior e melhor sorteio. As quatro **Rubricas** de elemento estão à parte, em 2.8. **•** = serve a qualquer classe.
 
 | Glosa | Vai em | Muda o quê | Efeito | F |
 |---|---|---|---|---|
@@ -260,7 +262,7 @@ Quatro, de toda classe. Cada um manda num dos quatro números da ficha: quem lê
 | **Punho** | Golpe | +0,6% de dano do golpe | **Golpe cheio** a cada 8 pessoas acertadas | A cada 5 |
 | **Saber** | Poder | +0,6% de habilidades e queimas | **Palavra cheia** a cada 4ª habilidade | A cada 3ª |
 | **Voz** | Exército | +0,4% de dano e de vida dos lacaios | O 1º golpe de cada lacaio depois de se erguer ou de uma ordem sai **cheio** | E o seguinte também |
-| **Fôlego** | Aguenta | +0,6% de calor máximo | O 1º golpe que leva, a cada 20 s, vale metade | A cada 12 s |
+| **Fôlego** | Aguenta | +0,6% de calor máximo e 0,3% menos dano de elemento (2.8) | O 1º golpe que leva, a cada 20 s, vale metade | A cada 12 s |
 
 - **Cheio** = +50% de dano, com brilho na mão antes de sair: ele escolhe em quem o gasta. Não gasta se não acerta ninguém.
 - **Principal da classe:** cada ponto dá mais 0,15% a **todo** o dano, dele e dos mortos. O do necromante é o **Saber**. Classe nova só diz qual é o dela.
@@ -290,6 +292,99 @@ Conta quem tem a marca, nos 4 espaços. **2 e 2** também vale: meio conjunto de
 | **Da colheita** | Pira com Silêncio, ou sem Voto | Colher rende 12% mais | Colher dá +6% de dano a ele e aos lacaios por 8 s, até 3 vezes |
 
 **Não é obrigatório porque:** vale de 5 a 12% contra a avulsa do mesmo nível, dentro do teto do grupo 6 (5.2); a avulsa tem mais um extra em cada joia e uma glosa no amuleto. O piloto mede os dois lados: conjunto de 4 entre 95 e 110% de quatro avulsas. Acima, baixar o bônus de 4.
+
+### 2.8 Elementos
+Todo dano tem **um** elemento. Sem Voto nem Rubrica é osso, e nada muda no jogo de hoje.
+
+| Elemento | De onde vem, na história | Estado que põe | Muda a luta porque |
+|---|---|---|---|
+| **Osso** | As relíquias dos irmãos e os mortos que ele ergue | Nenhum | Ninguém resiste a ele. É o que **quebra o gelo** |
+| **Frio** | A mão direita sem calor; quem ele escreve acorda gelado | **Gelado:** 25% mais lento por 2 s. Conta como lento: abre o **Descoberto** | Abre a janela para bater mais forte |
+| **Fogo** | A tinta é cinza das velas de finados; o castiçal do ofício de trevas é arma dele | **Em chamas:** mais 30% do golpe, ao longo de 3 s | Acender e sair de perto |
+| **Raio** | A trovoada da serra procura ferro: a campainha, a ponteira de pá, a corrente do livro | Nenhum: **salta** para mais 1 pessoa a até 3 m, com 30% do dano | Procurar gente junta e água |
+| **Podridão** | A terra das covas da peste. Apodrece cabo, corda e pano, **nunca a pessoa** | **Mofo:** bate 15% mais fraco por 4 s. Se cai, passa a quem está a 2 m, uma vez | Aguentar mais, e preparar o fogo |
+| **Luz**, só deles | O sino, o lume, a reza | Lacaio 25% mais lento por 3 s. Nele, só o dano | Obriga a calar o sino primeiro |
+
+O roteiro do Venâncio sustenta osso, frio, vela e cova. **Raio não está lá:** é proposta daqui, e pede uma linha ao Roteirista.
+
+**Regras curtas**
+- **Preço:** golpe ou habilidade de elemento bate 10% menos na hora; o estado devolve. Vale para Voto e Rubrica. O Sopro já nasce Frio, com o número que tem.
+- **Quando pega:** habilidade, na hora. Golpe dele ou de lacaio, no 2º acerto na mesma pessoa em 4 s. Chão que queima ou apodrece, depois de 1 s dentro.
+- **Um estado por pessoa.** O novo toma o lugar do velho, ou combina com ele. Nunca soma consigo: renova o tempo. Em chefe dura metade.
+- "**Queima**", neste documento, é dano por segundo de qualquer elemento. Em chamas conta como uma das 2 permitidas por pessoa.
+
+**Quatro combinações**
+| Junta | Dá | Limite |
+|---|---|---|
+| **Molhado + raio** | Salta para 2 pessoas a até 4 m, e não 1 a 3 m | Molhado: dentro de água ou à chuva, e 4 s depois |
+| **Gelado + golpe pesado** (Estalar, Carga, golpe cheio) | **O gelo quebra:** 40% do golpe a 2 m em volta. O gelo acaba | Uma vez a cada 6 s por pessoa. O golpe que gelou não quebra |
+| **Mofo + fogo** | **Fogo-fátuo:** estoura em 2,5 m com 50% do golpe. O mofo acaba | Conta nos 4 estouros por segundo |
+| **Gelado + fogo**, qualquer ordem | O gelo derrete: nem lento, nem em chamas. Fica Molhado, pronto para o raio | Estalar de fogo derrete, não quebra |
+
+Combinação não põe estado nem acende outra. Molhado também corta Em chamas a metade. O que cada evento faz aos elementos está em `eventos.md`, 2.4.
+
+**Como se muda de elemento: a Rubrica.** É uma glosa, em qualquer gume ou pano: ocupa o lugar de outra, e esse é o custo. Ao inscrever, ele escolhe **uma** habilidade, e ela passa a ser daquele elemento.
+| Rubrica | Também dá (faixa) | Certa em |
+|---|---|---|
+| **Mão morta** (Frio) | Gelado dura mais 0,5 a 1 s | 1ª vitória no Nevão |
+| **Vela de finados** (Fogo) | Em chamas tira mais 5 a 10% do golpe | 1ª vitória na Queimada |
+| **Ferro de sino** (Raio) | O salto leva mais 5 a 10% do dano | 1ª vitória na Cheia |
+| **Terra de peste** (Podridão) | Mofo enfraquece mais 3 a 5% | 1ª vitória no Transbordo |
+
+- Serve em: Golpe, Erguer, Avançar, Estalar, Cortejo, Sopro, Vala, Mortalha. A Mortalha põe o estado em quem bate nele. Uma por habilidade; a mesma Rubrica pode ir em duas habilidades.
+- **Lacaio com elemento:** em Erguer, todos os que ele erguer; em Cortejo, os do Cortejo; em Avançar, todos enquanto dura a ordem. A mais recente manda.
+- **Rubrica vale mais que Voto.** Pira com Ferro de sino no Estalar é uma **Pira de raio**: mesmo Voto, mesmos nós, outra luta. Trocar de habilidade é de graça no marco. Quem venceu o evento antes de a Rubrica existir recebe-a ao abrir.
+
+| Build de elemento | Como se monta | O que nasce |
+|---|---|---|
+| **Trovoada** | Pira; Ferro de sino em Estalar e Golpe | Corpo estoura, o raio salta. Procura o rio e a chuva |
+| **Lascas** | Mão Fria; Estouro seco sem Rubrica | A lâmina gela, o Estalar de osso quebra |
+| **Fogo-fátuo** | Cova Rasa; Vela de finados no Estalar | O chão apodrece todos, um estouro acende |
+| **Fila gelada** | Procissão; Mão morta em Erguer; Carga | O exército deixa todos Descobertos |
+
+**Fraqueza e resistência: vê-se no que a pessoa traz.** Fraco: +25%. Resiste: −20%. Nunca imune, e **o estado pega sempre**.
+| Traz | Quem | Fraco a | Resiste a |
+|---|---|---|---|
+| **Palha e lã solta** | Ceifeira, Forcado, Corredeira; a Caseira, Constança Gil | Fogo | Raio |
+| **Madeira e corda** | Lenhador, Ajudante, Arqueira, Capataz; Estêvão Gil | Podridão | Frio |
+| **Calor de casa** (avental, forno) | Vizinha, Padeira; a Fornada | Frio | Fogo |
+| **Ferro** | Miliciano, o Cravo, o Almotacé | Raio | Podridão |
+| **Reza** | Rezadeira | – | – |
+
+**Mistura de gente, pelas chances de hoje em `rpg.json`:** quanto cada elemento ganha ou perde, em média, no que foi convertido.
+| Força da cidade | 0 | 1 | 2 | 4 | 7 |
+|---|---|---|---|---|---|
+| Frio | −1% | 0 | −2% | −3% | −4% |
+| Fogo | −1% | 0 | +4% | +4% | +6% |
+| Raio | −4% | −5% | −5% | −3% | −3% |
+| Podridão | +12% | +11% | +8% | +7% | +5% |
+
+- **Cidade não tem tabela própria:** quem está nela e o chão decidem. Os chefes orientam: a Caseira teme fogo, Estêvão podridão, o Almotacé e o Cravo raio. Em Vilar há o rio, para molhar.
+- **Do Inverno 2 em diante a cidade se prepara:** se 45% do dano na conquista anterior foi de um elemento (osso não conta), um terço das pessoas troca a sua resistência por esse, com o ícone à vista. Um recado avisa antes.
+
+**Neles contra ele**, só no Inverno e em eventos; o vale de hoje fica igual.
+| Quem | Elemento | O que faz | Como se livra |
+|---|---|---|---|
+| Padeira, Fornada, o Cravo, a frente da Queimada | Fogo | Mais 20% do golpe em 3 s, nele ou no lacaio | **Colher apaga**; água corta a metade |
+| Trovoada na serra | Raio | Risco no chão por 1,2 s, dos dois lados. Procura o Ferro mais perto | Sair do risco, ou levar um Miliciano até lá |
+| Rezadeira, Sinos, Carro do Sino | Luz | Atrasa lacaio | Interromper, cortar a corda |
+
+**Resistência dele:** um número só, contra todos. Fôlego (até 14% com 58 pontos) e o extra de joia "Menos dano de elemento" (2 a 4%, conta igual). Entra nos 35% de redução; não há quatro barras para encher.
+**Extra de joia "Dano de um elemento"**, 5 a 9%, no grupo 1. Metade das vezes sai de um elemento que ele usa.
+
+**Como se lê:** forma e som primeiro, cor depois. O vermelho-alaranjado e o âmbar em área fechada no chão são **só** aviso inimigo; o anel azul é a ordem dele; o verde-água é a luz dos mortos.
+| Elemento | Forma no corpo | Cor | Ícone | Som |
+|---|---|---|---|---|
+| Osso | Lascas que caem | Marfim | Osso | Estalo seco |
+| Frio | Cristais de ponta nos pés, parados | Branco, borda azul | Estrela de 6 pontas | Vidro fino |
+| Fogo | Línguas que **sobem** e fumo escuro | Centro creme, ponta vermelho-escura | Chama | Sopro e crepitar |
+| Raio | Risco quebrado entre duas pessoas, 0,15 s | Branco, borda lilás | Ziguezague | Chicote curto |
+| Podridão | Tufos redondos, baixos. **O único que não brilha** | Oliva fosco | Três bolas | Madeira que cede |
+| Luz | Anéis finos que abrem | Creme | Sino | Sineta |
+
+- Nenhum elemento dele desenha área fechada no chão: fogo no chão é cinza preta com brasas soltas, sem contorno. Fogo não escorre nem pinga: não pode parecer sangue.
+- Sobre a barra de vida, 1 ícone de 28: o estado. Ao apontar para alguém, ao lado, a fraqueza com seta para cima e a resistência com seta para baixo. Acertar na fraqueza soa mais grave.
+- O ícone do elemento aparece também no canto do botão da habilidade.
 
 ## 3. Builds
 Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só com nós: **nenhuma peça é exigida**. As glosas estão em ordem de ajuda, e qualquer uma pode sair do livro. "+1" = um grau além do grátis. Do nível 10 em diante, some-se:
@@ -512,6 +607,17 @@ Modelo tirado das medidas de `combate.md`, 4 (0,5 golpe por segundo em 1,29 alvo
 | Mão Fria | 13,0 | 7,7 | 9,2 | | 29,9 | 109% |
 | Silêncio (7 nomes) | 23,8 | 0 | 7,0 | | 30,8 | 113%, e apanha mais |
 
+**Com elementos** (2.8), pela mesma conta, contra alvo comum. A coluna Total de cima ainda não os tem. Supõe metade do fogo aproveitada, porque a pessoa cai antes; 60% de saltos com alguém perto; Gelado em 40% dos golpes.
+| | Conta | Total | Contra a referência |
+|---|---|---|---|
+| Pira, Fogo | 15,7 × (0,9 + 0,3 × 0,5) | 29,6 | 108% |
+| Mão Fria, Frio | 13,0 × 0,9 × (1 + 24% × 0,4) | 29,7 | 108% |
+| Cova Rasa, Podridão | 9,4 × 0,9 | 29,8 | 109%, e apanha menos |
+| Sem Voto, Raio em Golpe e Estalar | 18,9 × (0,9 + 0,3 × 0,6) | 28,9 | 106% |
+| O mesmo, tudo Molhado | 18,9 × (0,9 + 0,3 × 1,2) | 32,3 | 118% |
+
+Fraqueza só no que se converteu: a Pira só contra palha vai a 123%; só contra calor de casa, a 96%. É o prêmio de escolher o lugar. A meta de 120% mede-se na mistura de gente, não no melhor caso (2.8). A tabela do nível 30, abaixo, ainda não tem elementos: refazê-la com o piloto.
+
 **Poder ao longo do tempo** (previsto, contra o de Pedralva hoje: nível 6, peça 2; 60% dos pontos de atributo em dano e 40% em Fôlego; sem conjunto). Os níveis do Inverno saíram daqui e **foram refeitos** por causa dos atributos.
 | Nível | Peça | Pontos de atributo | Dano dele | Aguenta | Vida do lacaio |
 |---|---|---|---|---|---|
@@ -541,12 +647,13 @@ Repartir contra concentrar: 1,22 contra 1,22 na referência e na Procissão, 1,2
 | 3 | **Atributo** | Pontos acima de 10; o principal da classe | 60 pontos |
 | 4 | **Descoberto** | Só contra preso, lento ou lâmina presa: Mão certa, extras, Da geada | +60% |
 | 5 | **Cheio** | O golpe forte que se conta | +50% |
-| 6 | **Regra** | Voto × Letra × Glosa × conjunto (aqui dentro também multiplicam) | 2,5 vezes |
+| 6 | **Regra** | Voto × Letra × Glosa × conjunto × elemento contra a pessoa (aqui dentro também multiplicam) | 2,5 vezes |
 | 7 | **Necrológio** | As duas páginas | +32% |
 
 **Descoberto** é o nosso "vulnerável": já existe, vê-se no corpo do inimigo, e quem o abre é o jogador.
 **Por que não há crítico por sorte:** ele dá meio golpe por segundo e derruba em 3 ou 4. Com tão poucos golpes, sorte é ruído. Contado e à vista, o Cheio vira escolha: gastar já, ou guardar para o chefe Descoberto.
 Vida e redução não têm grupos: somam, com os tetos abaixo.
+**Elemento não é grupo novo:** Gelado abre o 4; o extra de joia soma no 1; preço, fraqueza e resistência entram no 6. O que o estado tira (chamas, salto, gelo quebrado, fogo-fátuo) é parte de um golpe já calculado: não passa outra vez pelos grupos.
 
 | Campo | Teto | Campo | Teto |
 |---|---|---|---|
@@ -555,6 +662,7 @@ Vida e redução não têm grupos: somam, com os tetos abaixo.
 | Dízimo | 8 | Estouros por segundo | 4 |
 | Voto × Letra × Glosa × conjunto sobre o mesmo dano | 2,5 vezes | Queimas na mesma pessoa | 2 |
 | Atributo, cada um | 60 pontos | Golpe cheio | +50% |
+| Mofo e Terra pesada, somados | 25% mais fraco | Saltos do raio | 3, só na Cheia |
 | Calor fixo de nomes, velas e similares | +60 | Lacaios, corpos, inimigos | 7, 3, 8 |
 
 "Lâmina presa" (2 vezes) fica fora do 2,5 e não soma com Vala funda: vale o maior. O tamanho dos lacaios do Abade também fica fora. Silêncio entra nos 35%; só o Linho repartido multiplica por 0,6 depois.
@@ -583,6 +691,7 @@ Vida e redução não têm grupos: somam, com os tetos abaixo.
 | Tempo de cada cidade | Entrar até o dobre | 85 a 115% da referência; nenhuma build primeira nas três |
 | Mortes por vale, mediano | 24 jornadas por build, ordem CVP | 0,3 a 1,2 |
 | Pior etapa, iniciante, CVP | Idem | 50% ou mais |
+| Elemento | Mesma build com cada Rubrica, na bancada | Melhor ÷ pior: 1,15 ou menos |
 | Uso | Parte do dano que vem do que o Voto muda | 30% ou mais |
 | Espalhamento | Pior ÷ melhor build em tempo de vale | 1,25 ou menos |
 | **Sem Voto, sem glosa** | Linha de base, antes e depois de cada fatia no mesmo dia | Calor perdido dentro de 3 pontos do que está em `combate.md`, 5 |
@@ -596,27 +705,27 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publica sozinha. **G** e **R** são a guerra viva e a Resistência (`resistencia.md`, 9); **E**, os eventos do mundo (`eventos.md`, 7). "Passo" = passo de `expansao.md`, 5.
 | # | Entra | Passos | Joga-se | Pronto quando |
 |---|---|---|---|---|
-| **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única em **sete grupos** (5.2), com os quatro atributos parados em 10, invisíveis | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
+| **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única em **sete grupos** (5.2), com os quatro atributos parados em 10, e o campo `elemento` em todo dano, sempre `osso`; tudo invisível | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
 | **G1** | **A guerra viva:** tramas, guarda, cidade que cai e se reconquista; trégua e levas sem fim | | O vale contra-ataca desde a 1ª conquista | Critérios 1 a 9 de lá |
 | **E1** | **A terra transborda:** o Transbordo, o Nevoeiro, os Lumes à janela; o Regente | | O mapa muda de cara, e ele pode provocar | `eventos.md`, 3 a 7 |
-| **1** | A Página com 29 nós, casa única das Letras, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
+| **1** | A Página com 29 nós, casa única das Letras, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, os elementos **Frio** e **Fogo** com estado, ícone e fraqueza, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
 | **G2** | Quatro feitios de trama, carroça de ferro, tramas pequenas, prisioneiro | | Tramas diferentes umas das outras | Critério 10 de lá |
 | **E2** | Nevão, Queimada, Nomes à flor da terra; dia e noite | | Neve e fogo no campo | `eventos.md`, 3 a 6 |
-| **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, **juntar 3 em 1**, a 3ª Letra de Avançar, Estalar e Cortejo, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
+| **2** | Famílias, faixas, 6 extras, 11 glosas, **Rubricas de Frio e Fogo**, gelo que quebra e que derrete, Livro das Margens, tinta, inscrever, **juntar 3 em 1**, a 3ª Letra de Avançar, Estalar e Cortejo, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
 | **R1** | Casa grande: acampamento em 4 localidades, a Fornada | | O fim do vale com chefe | Critérios 11 a 13 de lá |
-| **E3** | Romaria dos lumes, Cheia, Sinos; 4 glosas de evento | | A humanidade muda o mapa | `eventos.md`, 8 |
-| **3** | Níveis 1 a 3 do Inverno, nível 30, Rol; **atributos, Cheio, anéis e amuleto**, escolhas grandes dos níveis 10 a 30 | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11, 12, 18 a 20 |
+| **E3** | Romaria dos lumes, Cheia, Sinos; 4 glosas de evento; **Raio**, a Rubrica dele e Molhado; **Luz** | | A humanidade muda o mapa | `eventos.md`, 8 |
+| **3** | Níveis 1 a 3 do Inverno, nível 30, Rol; **atributos, Cheio, anéis e amuleto**, elementos deles contra ele, trovoada, cidade que se prepara, escolhas grandes dos níveis 10 a 30 | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11, 12, 18 a 20 |
 | **E4** | Muro, Carro do Sino, Cadernos, peso das levas sem teto | | Chefe do mundo e temporada sem servidor | `eventos.md`, 9 e 10 |
 | **R2** | O que fazer com quem perdeu; mudam-se; lugares ocupados | | Cada casa muda a seguinte | Critério 14 de lá |
-| **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas, a 3ª Letra das outras três: 48 nós; **selo e 5 conjuntos** | | 6 builds | Todas nas metas da 5.4; critérios 21 e 22 |
+| **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas, a 3ª Letra das outras três: 48 nós; **selo e 5 conjuntos**; **Podridão**, a Rubrica dela e fogo-fátuo | | 6 builds | Todas nas metas da 5.4; critérios 21 e 22 |
 | **R3** | A Lapa: primeira dungeon e o motor de salas | 7, como porta | Descer a uma gruta | Critério 15 de lá |
 | **5** | Vigílias, regras, segundo truque dos chefes, degraus | 7, como porta | Sessão de 4 min | Critérios 13 e 14 |
 | **R4** | Serra de Casal de Cima; Pedreira e Ermida ocupadas. **R5**, as adegas, quando houver Venâncio leve e Guiomar | | Subir sob pedras | `resistencia.md`, 9 |
 | **6, com R6** | A assembleia (R6), níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
 
-**Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira; (e) Procissão; (f) Mão Fria; (g) piloto e metas.
+**Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira, com Fogo; (e) Procissão; (f) Mão Fria, com Frio; (g) piloto e metas.
 **Dentro da fatia 3:** (a) refazer o vale no Inverno e o nível 30; (b) atributos e cartões, com a linha de base do vale igual; (c) Cheio; (d) anéis e amuleto; (e) Emenda, Letra dobrada, Grau 4; (f) piloto. Se pesar, (d) e (e) saem numa publicação à parte.
-**Se apertar, corte:** Grau 4, 2ª Letra dobrada, dois dos cinco conjuntos, Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, E1, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
+**Se apertar, corte:** cidade que se prepara, Podridão nos lacaios, Grau 4, 2ª Letra dobrada, dois dos cinco conjuntos, Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, E1, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
 
 ### 6.2 Animações e peso
 Só ações que já existem, nos modelos que já existem. Mira, interrupção e recusa são as de hoje.
@@ -628,13 +737,15 @@ Só ações que já existem, nos modelos que já existem. Mira, interrupção e 
 | Mão Fria, Terceira badalada | `attack` ritmo 1,25 | 0,27 s | 1: até 6 lâminas numa malha múltipla, 40 triângulos cada |
 | Procissão, Osso que volta, Ossos teimosos | Lacaio: `spawn` | ao fim do `spawn` | 0: o corpo dá lugar ao lacaio |
 | Cheio, Letras novas | As de hoje | igual | 0 a 1: brilho na mão, efeitos que já existem |
+| Elementos | nenhuma | igual | Até 3: estados no corpo numa malha múltipla, ícones noutra, risco do raio |
 | Abade | As do lacaio | 0,53 s | 8 a menos (4 figuras a menos) |
 | Cova Rasa, Brasa funda | nenhuma | a cada 0,5 s | 1: todos os discos numa malha múltipla |
 | Silêncio | Sair: `spawn` em ritmo 2. Voltar: o afundar de hoje | 1,5 s | Até 14 a menos em luta |
 
-- O pior quadro medido tem 120 desenhos e 204 mil triângulos; tudo isto junto soma 5 desenhos e uns 2 mil triângulos. Cabe em 150 e 250 mil.
+- O pior quadro medido tem 120 desenhos e 204 mil triângulos; tudo isto junto soma 8 desenhos e uns 3 mil triângulos, e um evento até 6 e 6 mil: 134 e 213 mil. Cabe no medido; na conta do `gdd.md` (144 e 247 mil), não: medir a cada fatia e, se passar, 7 inimigos.
 - **Página:** efeito, ícone e tela são desenhados por código; som novo sai de `sons.py`. Até +0,3 MB na fatia 1 e +1 MB no total: de 45,6 para 46,6 de 50. Kits 4 a 6 só depois do Venâncio leve.
 - Efeito novo entra em `Efeitos.ensaiar()` e tela nova em `Hud.telas()`, senão volta o engasgo.
+- **Elementos:** forma e cor saem de `elementos.json`, sobre as nuvens e brilhos de `arte/efeitos.gd`. Um material só para todos os estados, com a forma num atlas desenhado por código. Até 8 pessoas com estado e 4 riscos de raio. Cinco sons curtos de `sons.py`, dentro dos +0,3 MB.
 - Vigília: usa `pedreiro` e os blocos de hoje, até 45 desenhos e 45 mil triângulos. Uma região viva por vez.
 
 ### 6.3 Dados
@@ -647,6 +758,7 @@ O Programador copia os blocos abaixo. Quem é de todas as classes fica fora de `
 | `pecas.json` | Famílias, extras, raridades, glosas, scriptorium | 2 e 6 |
 | `atributos.json` | Atributos, limiares, cartões, principal da classe | 0 (parado), 3 |
 | `joias.json` | Espaços, quedas, conjuntos | 3 e 4 |
+| `elementos.json` | Elementos, estados, combinações, Rubricas, quem é fraco a quê | 0 (só `osso`), 1, 2, E3, 4 |
 | `invernos.json` | Dificuldade, Rol, Necrológio | 3 e 6 |
 | `vigilias.json` | Salas, regras, chefes | 5 |
 | `eventos.json`, `cadernos.json` | Regente, levas, paletas, eventos; temporadas (`eventos.md`, 8) | E1 e E4 |
@@ -900,6 +1012,59 @@ A chave `atributos` vai para um arquivo e `joias` para o outro.
 }
 ```
 
+#### `elementos.json`
+```json
+{
+  "_leia": "Metros, segundos. Partes do golpe ja calculado. materia = o que a pessoa traz. f = fatia.",
+  "padrao": "osso",
+  "preco": 0.9,
+  "acertos_do_golpe": 2,
+  "acertos_em_s": 4.0,
+  "no_chao_s": 1.0,
+  "chefe_dura": 0.5,
+  "fraco": 1.25,
+  "resiste": 0.8,
+  "elementos": {
+    "osso": {"f": "0", "cor": "#DBD1B3", "forma": "lascas"},
+    "frio": {"f": "1", "estado": "gelado", "cor": "#F2F8FF", "borda": "#8FC1FF", "forma": "cristais"},
+    "fogo": {"f": "1", "estado": "chamas", "cor": "#FFF1C0", "borda": "#A8321E", "forma": "linguas"},
+    "raio": {"f": "E3", "salta": {"alvos": 1, "raio_m": 3.0, "parte": 0.3}, "cor": "#FFFFFF", "borda": "#CDB8FF", "forma": "risco"},
+    "podridao": {"f": "4", "estado": "mofo", "cor": "#7C7A38", "brilha": false, "forma": "tufos"},
+    "luz": {"f": "E3", "so_deles": true, "lacaio_lento": 0.25, "lacaio_s": 3.0, "cor": "#FFF3D0", "forma": "aneis"}
+  },
+  "estados": {
+    "gelado": {"lento": 0.25, "dura_s": 2.0, "descoberto": true},
+    "chamas": {"parte": 0.3, "dura_s": 3.0, "no_heroi": 0.2, "no_heroi_apaga": ["colher"]},
+    "mofo": {"bate_menos": 0.15, "dura_s": 4.0, "ao_cair_passa_m": 2.0, "saltos": 1},
+    "molhado": {"dura_s": 4.0, "por_cima": true, "chamas_dura": 0.5}
+  },
+  "combinacoes": [
+    {"id": "raio_na_agua", "tem": "molhado", "chega": "raio", "alvos": 2, "raio_m": 4.0},
+    {"id": "gelo_quebra", "tem": "gelado", "chega_com": ["estalar", "carga", "cheio"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0, "gasta": true},
+    {"id": "fogo_fatuo", "tem": "mofo", "chega": "fogo", "parte": 0.5, "raio_m": 2.5, "gasta": true},
+    {"id": "derrete", "entre": ["gelado", "fogo"], "vira": "molhado", "gasta": true, "antes_de": ["gelo_quebra"]}
+  ],
+  "rubricas": {
+    "mao_morta": {"elemento": "frio", "campo": "dura_s", "soma": [0.5, 1.0], "certa_em": "nevao"},
+    "vela_de_finados": {"elemento": "fogo", "campo": "parte", "soma": [0.05, 0.1], "certa_em": "queimada"},
+    "ferro_de_sino": {"elemento": "raio", "campo": "parte", "soma": [0.05, 0.1], "certa_em": "cheia"},
+    "terra_de_peste": {"elemento": "podridao", "campo": "bate_menos", "soma": [0.03, 0.05], "certa_em": "transbordo"}
+  },
+  "materia": {
+    "palha": {"fraco": "fogo", "resiste": "raio", "quem": ["restolha", "corredeira", "vara", "caseira", "constanca"]},
+    "cabo": {"fraco": "podridao", "resiste": "frio", "quem": ["cepo", "ajudante", "garca", "capataz", "estevao"]},
+    "casa": {"fraco": "frio", "resiste": "fogo", "quem": ["vizinha", "fornada"]},
+    "ferro": {"fraco": "raio", "resiste": "podridao", "quem": ["miliciano", "cravo", "almotace"]}
+  },
+  "nasce": {"pira": ["estalar", "fogo"], "mao_fria": ["golpe", "frio"], "cova_rasa": ["queima", "podridao"], "sopro": ["sopro", "frio"], "brasa_funda": ["queima", "fogo"]},
+  "sem_preco": ["sopro"],
+  "cidade_se_prepara": {"desde_inverno": 2, "parte_do_dano": 0.45, "parte_das_pessoas": 0.33},
+  "deles": {"desde_inverno": 1, "fornada": "fogo", "cravo": "fogo", "rezadeira": "luz"},
+  "heroi": {"menos_por_folego": 0.003},
+  "extras_de_joia": {"dano_de_elemento": [5, 9], "menos_dano_de_elemento": [2, 4]}
+}
+```
+
 ### 6.4 Save
 **Fatia 0:** versão 3, como em `expansao.md`, 4: herói de um lado, mundo do outro. Depois dela:
 1. **3 para 4, na fatia 1:** `pontos += soma(graus − 1) + soma(treinos)`; `graus` e `treinos` saem; `nos = {}` e `espacos` = as três de hoje. A primeira abertura mostra "A página está em branco: N pontos" e leva à árvore. Quem fechar sem gastar joga normalmente.
@@ -907,7 +1072,7 @@ A chave `atributos` vai para um arquivo e `joias` para o outro.
 
 | Fica no herói | Fica no mundo |
 |---|---|
-| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas`; `cartoes` (atributo escolhido em cada nível), `joias`, `bolsa_de_joias`, `emenda`, `letras_dobradas`, `grau_4` | `dificuldade` = Inverno; `rol`; guerra e eventos (`resistencia.md`, 10; `eventos.md`, 8) |
+| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas`; `rubricas` (habilidade de cada uma), `cartoes` (atributo escolhido em cada nível), `joias`, `bolsa_de_joias`, `emenda`, `letras_dobradas`, `grau_4` | `dificuldade` = Inverno; `rol`; guerra e eventos (`resistencia.md`, 10; `eventos.md`, 8) |
 
 3. Peça antiga sem os campos novos: família de hoje, `sorte` 1,0, sem glosa, `iluminada` 0. Nenhum número dela muda.
 4. Vale já tomado: `inverno_aberto` 1, `contas_ganhas` = conquistas, e na fatia 2 uma escolha de glosa por cidade.
@@ -917,6 +1082,7 @@ Teste: `salvo_v2_vale_zerado.json` (nível 7, 6 pontos, 3 peças, vale tomado) p
 
 ### 6.5 No código
 - Nó, glosa e Necrológio são **fontes** da conta única (passo 4). A conta tem os **sete grupos** da 5.2 desde a fatia 0: cada fonte diz em que grupo soma, grupo vazio vale 1. Na 0 só o primeiro tem número, com os treinos de hoje dentro, e o resultado sai igual ao de `Heroi` agora, inteiro a inteiro. Os tetos se conferem no fim de cada grupo.
+- **Elemento** viaja com o golpe: `apanhar(dano, quem)` ganha um terceiro campo, `osso` se ninguém disser. A pessoa guarda um estado, o tempo que falta e se está molhada; Gelado usa o mesmo "lento" das Letras.
 - Letra, nó de regra, Voto, glosa e regra de Vigília passam pelo mesmo leitor de efeitos (seção 7.2). O jogo de hoje é o caso sem nenhum ligado.
 - `Conquista` usa n (cidades já tomadas alguma vez **neste** nível do Inverno, mesmo que tenham caído); o herói usa `contas_ganhas`. Quem é dono da cidade agora é um terceiro campo. Hoje são um só: separar no primeiro passo da G1.
 - Trocar Voto, raspar e mudar de Inverno: recusado em luta, dobre, atividade ou com uma marcha a 45 m.
@@ -930,6 +1096,7 @@ O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
 | Página | A tela, as regras de ponto, Letras e Voto como ideia; 9 nós (•); escolhas grandes | Ramos, 6 habilidades, 6 Votos, 39 nós |
 | Peças | Encaixes, raridade, sorte, tinta, scriptorium; 10 extras | Famílias; os 4 extras de lacaio, dízimo e colheita |
 | Glosas | 2 (•) | 16 |
+| Elementos | Os seis, estados, combinações, Rubricas, quem é fraco a quê | Só qual Voto nasce com qual |
 | Atributos e joias | Os 4, o Cheio, os espaços. Cada classe só diz o principal | Os 5 conjuntos de hoje: classe nova traz os dela |
 | Mundo | Cidades, Inverno, Vigílias, Rol, chefes; Necrológio: Capítulo e Enfermaria | Necrológio: Coro e Cinzas |
 
@@ -949,8 +1116,8 @@ Um poder é uma linha: `quando` (gatilho), `se` (condição), `faz` (efeitos), `
 | Tipo | Fatias 1 e 2 | Fatias 4 e 5 |
 |---|---|---|
 | **Quando** | `sempre`, `golpe_acertou`, `golpe_saiu`, `habilidade_valeu`, `inimigo_caiu`, `lacaio_caiu`, `ergueu`, `colheu` | `habilidade_acabou`, `morreria`, `corpo_gasto`, `sala_comecou`, `a_cada_s` |
-| **Se** | `com` (o que causou), `habilidade`, `durante`, `alvo` (preso, lento, lâmina presa), `n_seguidos` e `entre_eles_s`, `pegou` (quantos) | `minimo_lacaios`, `maximo_lacaios`, `n_somados`, `longe_da_luz_m`, `calor_acima_pct`, `sala` |
-| **Faz** | `muda` (campo: `pct`, `vezes`, `soma` ou `valor`, e `por_s`), `estouro`, `calor`, `recarga`, `erguer`, `marca`, `alvos_mais`, `gira` | `queima`, `puxa`, `lento`, `prende`, `proxima_gratis`, `lacaios_batem_ja`, `prolonga`, `salva`, `chama_gente`, `corpos` |
+| **Se** | `com` (o que causou), `habilidade`, `durante`, `alvo` (preso, lento, lâmina presa, ou um estado de elemento), `n_seguidos` e `entre_eles_s`, `pegou` (quantos) | `minimo_lacaios`, `maximo_lacaios`, `n_somados`, `longe_da_luz_m`, `calor_acima_pct`, `sala` |
+| **Faz** | `muda` (campo: `pct`, `vezes`, `soma` ou `valor`, e `por_s`), `estouro`, `calor`, `recarga`, `erguer`, `marca`, `alvos_mais`, `gira`, `elemento` | `queima`, `puxa`, `lento`, `prende`, `proxima_gratis`, `lacaios_batem_ja`, `prolonga`, `salva`, `chama_gente`, `corpos` |
 | **Limite** | `a_cada_s`, `vezes`, `saltos` | `pilha`, `por` |
 
 - **Votos** guardam os números em `votos`. Três pedem função própria: Pira (`gasta_corpo`), Mão Fria (`lamina`) e Silêncio (`guarda_no_livro`). Depois de feitas, valem para qualquer glosa.
@@ -965,6 +1132,7 @@ Um poder é uma linha: `quando` (gatilho), `se` (condição), `faz` (efeitos), `
 | Chefe | `vigilias.json`, `chefes` | Uma linha: tipo que existe em `rpg.json`, `desde_degrau`, `truque`, `glosas` |
 | Sala e tema | `vigilias.json`, `moldes`, `temas` | Molde de sala e cor; o sorteio pega sozinho |
 | Calabouço de outro tipo (mina, gruta, cripta) | `expansao.md`, 4 | Uma região pequena com `regras_extras` da mesma lista |
+| Elemento, combinação | `elementos.json` | Uma linha; forma nova pede um desenho no atlas |
 | Inverno | `invernos.json` | Um valor a mais em cada lista |
 | Região, cidade, lugar, inimigo | Como em `expansao.md`, 1 e 4 | |
 
@@ -1015,10 +1183,17 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 20. A ficha mostra os sete grupos, e multiplicá-los à mão dá o dano que aparece. O golpe cheio brilha antes de sair, e nunca sai por sorte.
 21. Quatro joias de conjunto ficam entre 95 e 110% de quatro avulsas do mesmo nível, e 2 e 2 funciona.
 22. Juntar 3 peças nunca apaga uma glosa que não esteja no livro, e nunca aceita peça vestida ou travada.
+23. Sem Voto nem Rubrica, todo dano é osso e a linha de base do vale sai igual à de antes dos elementos.
+24. Trocar a Rubrica do Estalar muda o que se vê acontecer aos inimigos, sem trocar Voto nem nó.
+25. Numa foto em cinza, sem cor, distinguem-se os elementos pela forma, e nenhum se confunde com aviso inimigo.
+26. Ninguém é imune: com qualquer elemento, qualquer inimigo leva pelo menos 80% do dano comum e recebe o estado.
+27. Gelar e depois Estalar quebra o gelo; molhado leva dois saltos de raio; nenhuma combinação acende outra.
 
 ## 9. Riscos
 - **Coisa demais na ficha.** Atributos, grupos, joias e conjuntos chegam em duas fatias, nunca juntos, e nada disso existe antes do nível 10. Se o usuário não souber dizer para que serve um atributo, ele sai da tela e fica só o limiar.
 - **Duas curvas ao mesmo tempo:** os atributos e o Inverno nascem na mesma fatia. Medir primeiro sem atributos, depois com, e só então fixar a tabela do Inverno.
+- **Elemento que só muda a cor.** Se numa partida o usuário não notar diferença entre dois, um deles sai. Podridão é o mais fácil de cortar.
+- **Tela cheia.** Um estado por pessoa é o que segura; se ainda pesar no celular, some o efeito no corpo e fica o ícone.
 - **As contas da seção 5 são modelo.** Silêncio e Cova Rasa são as menos certas; por isso ficam na fatia 4, depois de o piloto saber medir builds.
 - **O mediano já cai menos do que a meta** (0,3 a 0,4 por vale). Build boa alivia mais: se o vale virar passeio, o aperto vai para o Inverno, não para as cidades de hoje, por causa do iniciante.
 - **Mão Fria contra a linha:** se o piloto a vencer de longe sem risco, a linha avança 2 m contra quem a acerta três vezes de fora.
