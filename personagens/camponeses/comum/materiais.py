@@ -368,7 +368,7 @@ def base(slug, versao):
         b_.matrix_basis.identity()
     for o in [o for o in bpy.data.objects if o not in (ob, c.arm)]:
         bpy.data.objects.remove(o, do_unlink=True)
-    arma = [x for x in ARMAS if x in fx]
+    arma = [x for x in _armas(_do_personagem(slug)) if x in fx]
     me = ob.data
     so = lambda nomes_, dentro=True: _parte(ob, [i for nm in fx for i in range(*fx[nm]) if (nm in nomes_) == dentro])  # noqa: E731
     corpo, ar_ = so(arma, False), so(arma)
@@ -422,6 +422,12 @@ def _do_personagem(slug):
     X = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(X)
     return X
+
+
+def _armas(X):
+    """Peças que se afastam do corpo. O materiais.py do personagem pode ter a sua lista em ARMAS (no Soeiro, `corda` é a de puxar,
+    vestida, e não a do arco)."""
+    return getattr(X, "ARMAS", ARMAS)
 
 
 def _parte(ob, faces, V=None):
@@ -521,7 +527,7 @@ def pintar(slug, versao, rapido=""):
     mask[lin_, col] = True
     perto, longe = (_oclusao(ao, k, lin_, col, n, mask) for k in ("perto", "longe"))
     if "arma" in ao:
-        q = np.isin(Z["peca"], [info["pecas"].index(x) for x in ARMAS if x in info["pecas"]])
+        q = np.isin(Z["peca"], [info["pecas"].index(x) for x in _armas(X) if x in info["pecas"]])
         perto[q] = longe[q] = _oclusao(ao, "arma", lin_, col, n, mask)[q]
     fica = (lin_ % passo == 0) & (col % passo == 0)
     ns = n // passo
@@ -587,7 +593,7 @@ def pintar(slug, versao, rapido=""):
     out = (TRABALHO / "rapido" / slug / versao) if rapido else mapas(slug, versao)
     out.mkdir(parents=True, exist_ok=True)
     b = out / nome(slug, versao)
-    Q = QUALI[versao]
+    Q = {**QUALI[versao], **getattr(X, "QUALI", {}).get(versao, {})}
     Image.fromarray(u8(T.srgb(cor))).save(f"{b}_cor.jpg", quality=Q["cor"], subsampling=0, optimize=True)
     Image.fromarray(u8(nr * .5 + .5)).save(f"{b}_normal.jpg", quality=Q["normal"], subsampling=0, optimize=True)
     Image.fromarray(u8(orm)).save(f"{b}_orm.jpg", quality=Q["orm"], subsampling=0, optimize=True)

@@ -32,9 +32,15 @@
     },
     "materiais": {
       "inicio": "2026-12-24T19:52:05+00:00",
+      "estado": "aprovado",
+      "nota": "Couro cru, cal, corda e chapéu refeitos",
+      "fim": "2026-12-24T21:53:10+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-24T21:53:10+00:00",
       "estado": "em_andamento",
-      "nota": "Pintando couro, lã, corda e cal"
+      "nota": "Andar de joelho duro, golpe de vara, ordem e queda"
     }
   },
-  "atualizado": "2026-12-24T19:52:05+00:00"
+  "atualizado": "2026-12-24T21:53:10+00:00"
 }
