@@ -1,7 +1,8 @@
 // Prévias das ações novas num Chrome sem janela (three.js), vestindo as peças de kits/glb e tocando o .glb de ações por cima.
 //   THREE_DIR=<pasta do pacote three> node previa.js folha <acoes.glb> <saida.png> <ação> [opções]
 //   THREE_DIR=<...>                   node previa.js gif   <acoes.glb> <pasta>     <ação> [opções]     (frente a 45 graus e _alto a 52)
-// opções: nivel=0  pasta=glb|glb_leve  az=45  el=10  quadros=1,3,5..  lado=420x420  col=6  alvo=x,y,z (ou osso)  alt=2.4
+// opções: nivel=0  pasta=glb|glb_leve  az=45  el=10  quadros=1,3,5.. (na folha, ação, nivel, az e el aceitam listas; q_<ação>=1,2.. troca os quadros de uma)
+//           lado=420x420  col=6  alvo=x,y,z (ou osso)  alt=2.4
 // Precisa do playwright (NODE_PATH) e do Pillow. A ação também pode ser uma das 10 do corpo.glb, para comparar.
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -27,15 +28,19 @@ const srv = http.createServer((q, r) => {
   const grava = (u, f) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64'));
   if (modo === 'folha') {
     const vs = [];
-    for (const n of (o.nivel || '0').split(',')) for (const az of (o.az || '45').split(',')) for (const q of o.quadros.split(','))
-      vs.push({ pecas: vest(n), acao, t: (q - 1) / 30, az: +az, el: +(o.el || 10), alvo, alt: +(o.alt || 2.4), nota: `${acao} q${q} n${n} az${az}` });
+    const L = (x, p) => String(x || p).split(',');
+    for (const n of L(o.nivel, '0')) for (const ac of acao.split(',')) for (const el of L(o.el, 10)) for (const az of L(o.az, 45)) for (const q of L(o['q_' + ac], o.quadros))
+      vs.push({ pecas: vest(n), acao: ac, t: (q - 1) / 30, az: +az, el: +el, alvo, alt: +(o.alt || 2.4), nota: `${ac} q${q} n${n} az${az}` });
     grava(await p.evaluate(a => window.folha(...a), [vs, +(o.col || 6), W, H]), saida);
   } else {
-    const ult = +(o.fim || 30);
+    // seq=attack_1:12,attack_2:12,attack_3:36 encadeia: cada ação até ao quadro de emenda e a seguinte do começo dela; <ação> é só o nome do arquivo
+    const seq = String(o.seq || `${acao}:${+(o.fim || 30) + 1}`).split(',').map(x => x.split(':')), qs = [];
+    seq.forEach(([a, n], i) => { for (let q = 1; q <= +n - (i < seq.length - 1 ? 1 : 0); q++) qs.push({ acao: a, t: (q - 1) / 30 }); });
+    for (let q = 1; q <= 11; q++) qs.push({ acao: 'idle-loop', t: q / 30 });
     for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04], 2.55], ['_alto', 52, [-0.15, -0.55, 0.75], 2.75]]) {
       const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'previa-')), fs_ = [];
-      for (let q = 1; q <= ult + 12; q += 1) {                       // a ação inteira e o parado depois, para ver a emenda
-        const v = q <= ult + 1 ? { acao, t: (q - 1) / 30 } : { acao: 'idle-loop', t: (q - 1 - ult) / 30 };
+      for (let q = 1; q <= qs.length; q++) {                       // a ação inteira e o parado depois, para ver a emenda
+        const v = qs[q - 1];
         const u = await p.evaluate(a => window.folha(...a), [[{ ...v, pecas: vest(o.nivel || '0'), az: 45, el, alvo: alv, alt }], 1, 520, 460]);
         const f = path.join(tmp, String(q).padStart(3, '0') + '.png'); grava(u, f); fs_.push(f);
       }

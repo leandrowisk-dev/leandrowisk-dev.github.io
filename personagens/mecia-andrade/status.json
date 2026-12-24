@@ -14,9 +14,10 @@
     },
     "props": {
       "inicio": "2026-12-24T16:51:29+00:00",
-      "estado": "pendente",
-      "nota": "Fim da fila"
+      "estado": "concluido",
+      "nota": "Colheres e ervas prontas; falta o corpo",
+      "fim": "2026-12-24T19:39:52+00:00"
     }
   },
-  "atualizado": "2026-12-24T16:51:29+00:00"
+  "atualizado": "2026-12-24T19:39:52+00:00"
 }

@@ -1,3 +1,10 @@
+attack_1
+attack_2
+attack_3
 attack_blade
+breath
+pit
+shroud
+harvest
 burst
 order

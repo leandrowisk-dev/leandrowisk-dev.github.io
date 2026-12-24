@@ -6,7 +6,7 @@ Regravar os avulsos: `python3 personagens/elvira-moreiras/props.py`. Folha: `...
 | Função | Osso | Triângulos cheia / leve | Teto do design | Materiais |
 |---|---|---|---|---|
 | `rodilha` | `sec_rodilha` | **680** / **172** | 700 / 190 | `linho`, `lenco__fundo` |
-| `vassoura` | `sec_arma` | **1468** / **151** | 1600 / 400 | `giesta`, `madeira` |
+| `vassoura` | `sec_arma` | **1576** / **151** | 1600 / 400 | `giesta`, `madeira` |
 
 Avulsos: `props/rodilha.glb`, `props/vassoura.glb` e os `_leve`.
 
@@ -37,7 +37,7 @@ PR.matriz_na_pose(), PR.matriz_na_tpose(palma)             # vassoura -> mundo
 | Rodilha | Ø 250, buraco 122, rolo 64, cinco voltas | 254 × 247, rolo 63; cinco voltas de dois gomos; ponta de 30 atrás, à esquerda dela |
 | Cabo | Ø 30, curva de 12 | iguais; nós aparados, restos de casca, pegas claras e lisas |
 | Atado | três voltas de vime de 14 em s 980 a 1060 | três voltas de 22, em malha |
-| Molho | 90 a 380 de largo, 120 de grosso, 14 tufos, três tortos | 90 a 396, 126 de grosso; 14 tufos de seis bicos e 26 hastes soltas |
+| Molho | 90 a 380 de largo, 120 de grosso, 14 tufos, três tortos | 90 a 396, 126 de grosso; 16 tufos de seis bicos (dois a mais, à frente, no vão que os tortos das beiras deixavam) e 26 hastes soltas |
 
 **O molho está gasto a direito pelo chão da pose parada.** Do lado -Y (o de fora, à direita dela) acaba até 70 antes; do outro chega a 1500. Com `matriz_na_pose()`, o ponto mais
 baixo fica a z 4 e o lado gasto assenta todo; o outro fica no ar. Se a pose mudar de inclinação, ajuste `_gasto`.

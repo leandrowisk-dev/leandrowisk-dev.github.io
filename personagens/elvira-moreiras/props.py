@@ -135,7 +135,7 @@ def _gasto(y, x=0.0):
 
 
 def vassoura(versao="cheia", m=None):
-    """Cabo descascado Ø 30, atado de três voltas de vime, molho rígido em leque de 14 tufos até 380 de largo. `giesta` e `madeira`."""
+    """Cabo descascado Ø 30, atado de três voltas de vime, molho rígido em leque de 16 tufos até 380 de largo. `giesta` e `madeira`."""
     cheia = _cheia(versao)
     G, W, o = "giesta", "madeira", ORIGEM_S
     M = B.Malha()
@@ -180,14 +180,16 @@ def vassoura(versao="cheia", m=None):
                 M.f("leve", (x, z, pt), [(x[0], 0), (z[0], 0), (0, 70)], "miolo", f"f{q}{x[0] > 0}", f"f{q}{x[0] > 0}", G)
         return B.montar(M, "vassoura", _mats(m, G, W), ZONAS, ordem=(G, W))
     # miolo escuro: tapa as frestas entre os tufos
-    A = [[(g * math.cos(a), w * math.sin(a), s - o) for a in (2 * math.pi * q / 8 for q in range(8))] for s, w, g in ((s0, 40, 34), (1200, 88, 26), (1400, 142, 22))]
+    A = [[(g * math.cos(a), w * math.sin(a) * (1 if math.sin(a) > 0 else .84), min(s, _gasto(w * math.sin(a)) - 135) - o) for a in (2 * math.pi * q / 8 for q in range(8))]          # por cima acaba abaixo dos bicos, também do lado gasto
+         for s, w, g in ((s0, 40, 34), (1200, 88, 26), (1400, 138, 22))]
     B.loft(M, "miolo", A, "miolo", "miolo", "miolo", G, de=4)
     B.tampa(M, "miolo", A[-1], "miolo", "mt", "mt", G, (0, 1, 0), (1, 0, 0))
     rng = np.random.default_rng(8)
     tortos = {0: (-16, 10), 8: (10, 15), 13: (20, -6)}       # três fogem do leque (desvio em y, em x)
-    for t in range(14):
-        frente = t % 2
-        y1 = -meio + 26 + (LEQUE[1] - 52) * t / 13
+    cheios = {14: 150.0, 15: -146.0}                         # dois a mais, à frente, no vão que os tortos das beiras deixam
+    for t in range(16):
+        frente = 1 if t in cheios else t % 2
+        y1 = cheios[t] if t in cheios else -meio + 26 + (LEQUE[1] - 52) * t / 13
         x1 = (1 if frente else -1) * (34 - 14 * abs(y1 / meio) ** 2)
         dy, dx = tortos.get(t, (0, 0))
         y1, x1 = y1 + dy, x1 + dx * (1 if frente else -1)

@@ -1,7 +1,8 @@
 """
 Ações novas do Venâncio, em lote, sem tocar nas 10 aprovadas nem nos .glb/.fbx atuais.
 
-    VENANCIO_BLEND=/caminho/cena.blend python3 modelo.py          # uma vez: a cena pronta (~10 min)
+    VENANCIO_GLB=/caminho/rascunho.glb VENANCIO_BLEND=/caminho/cena.blend python3 modelo.py   # uma vez: a cena pronta (~14 min)
+        (com VENANCIO_GLB nada do personagem é regravado; sem ele o modelo.py refaz os .glb/.fbx aprovados)
     python3 acoes_novas.py <cena.blend> [ação ...] [--medir] [--saida acoes/venancio_acoes.glb]
     python3 acoes_novas.py anexar <base.glb> <acoes.glb> <saida.glb> [ação ...]   # sem Blender: cola as ações num .glb
     python3 acoes_novas.py medir-kits <acoes.glb> [ação ...] [--niveis 0,1,3,6] [--passo 1]
@@ -15,10 +16,14 @@ ESCREVER UMA AÇÃO
      punho   0..1  mão esquerda fechada de verdade (dE sozinho só segura o terço)
      segue   0..1  mão esquerda presa ao tronco: acompanha o peito em vez de ficar parada no mundo
      manga   0..1  antebraço esquerdo girado por dentro da manga para a boca dela cair para baixo quando a palma vira para cima
+     haste   0..1  mão esquerda fechada no cajado, 17 cm abaixo da direita
+     giro, anda    o corpo inteiro (menos os pés) gira em graus e se desloca (dx, dy); para a volta do attack_3
      fio     0..1  o fio do terço fica no pulso mesmo com a mão fechada (o punho erguido não o segura por dentro)
    A mão direita não pede pulso nem cotovelo: `braco_do_cajado` escolhe, para a ação inteira, como a mão gira em volta da
    haste e para onde o cotovelo aponta, de modo que o punho dobre o mínimo.
-2. Uma linha em NOVAS: função, segundo do efeito, de onde ele sai, segundo em que dá para cancelar, emenda e pano.
+2. Uma linha em NOVAS: função, segundo do efeito, de onde ele sai, segundo em que dá para cancelar, emenda e pano. Opcionais:
+   `vem` (ação, quadro) começa na pose de outra, para encadear; `cabeca` alivia o giro da cabeça; `giro` é a parte da volta do
+   corpo que a saia sente; `terco` muda a mola do fio.
 """
 from __future__ import annotations
 
@@ -225,11 +230,43 @@ def amaciar_capa(basis_q, passadas=3):
     return basis_q
 
 
-def montar(ator, N, punho=None, segue=None, manga=None, fio=None, **canais):
+FEITAS, CURVAS, PRONTAS = {}, {}, {}      # nome -> quadros resolvidos, curvas de cada canal e poses finais (para emendar golpes)
+EXTRAS = {"haste": 0.0, "punho": 0.0, "segue": 0.0, "manga": 0.0, "fio": 0.0, "giro": 0.0, "anda": (0.0, 0.0)}
+
+
+def bola(x, y, yaw):
+    """Ponto do chão sob a bola do pé, para o tornozelo em (x, y) com a ponta virada `yaw` graus."""
+    a = math.radians(yaw)
+    return x + 0.144 * math.sin(a), y - 0.144 * math.cos(a)
+
+
+def na_bola(b, yaw, lift=0.0, pitch=0.0):
+    """Canal E/D de um pé que gira (pivô) sobre a bola `b`, sem ela sair do lugar."""
+    a = math.radians(yaw)
+    return b[0] - 0.144 * math.sin(a), b[1] + 0.144 * math.cos(a), lift, pitch, yaw
+
+
+def montar(ator, N, nome=None, **canais):
+    """Quadros de uma ação. `nome` com `vem` em NOVAS: o quadro 1 é a pose da ação anterior no quadro de emenda, em todos os
+    canais. `giro` roda o corpo inteiro (tronco, braços e cajado; os pés não) em volta do eixo do corpo e `anda` o leva (dx, dy)."""
     from mathutils import Matrix, Vector
-    quadros = anim.canais(ator, N, **canais)
     C = anim.Curva
-    f_punho, f_segue, f_manga, f_fio = (C(x or [(1, 0.0)]) for x in (punho, segue, manga, fio))
+    fim = dict(anim.estado_guarda(ator), **EXTRAS)
+    vem = NOVAS.get(nome, {}).get("vem")
+    ini = {k: c(vem[1]) for k, c in curvas_de(ator, vem[0]).items()} if vem else fim
+    chaves, alivio = {}, NOVAS.get(nome, {}).get("cabeca", 1.0)
+    for k, v1 in fim.items():
+        ks = list(canais.pop(k, None) or [])
+        if k in ("Neck", "Head"):        # `cabeca` < 1: giro grande da cabeça faz a gola do escapulário furar a mozeta na nuca
+            ks = [(q, tuple(b + (a - b) * alivio for a, b in zip(v, v1))) for q, v in ks]
+        if not ks or ks[0][0] > 1:
+            ks = [(1, ini[k])] + ks
+        if ks[-1][0] < N + 1:
+            ks.append((N + 1, v1))
+        chaves[k] = [(q, tuple(v) if isinstance(v, (tuple, list, Vector)) else v) for q, v in ks]
+    assert not canais or set(canais) <= {"alt"}, canais
+    CURVAS[nome] = f = {k: C(ks) for k, ks in chaves.items()}
+    quadros = anim.canais(ator, N, **{k: v for k, v in chaves.items() if k not in EXTRAS}, **canais)
     peito = P + "Spine1"
 
     def do_peito(c):
@@ -238,15 +275,16 @@ def montar(ator, N, punho=None, segue=None, manga=None, fio=None, **canais):
         return ator.esq.mundo(ator.resolver(d), so=None)[peito]
     g0 = anim.quadro_guarda(ator)
     base = do_peito(g0).inverted()
+    eixo = Vector((anim.QUADRIL_G.x, anim.QUADRIL_G.y, 0))
     for i, c in enumerate(quadros):
         q = i + 1
-        k = f_punho(q)
+        k = f["punho"](q)
         if k > 0:
             for d, graus in PUNHO.items():
                 for n, alvo in enumerate(graus, 1):
                     o = P + f"LeftHand{d}{n}"
                     c.fk[o] = tuple(A_ + (B_ - A_) * k for A_, B_ in zip(c.fk.get(o, (0, 0, 0)), alvo))
-        k = f_segue(q)
+        k = f["segue"](q)
         if k > 0:
             D = do_peito(c) @ base
             R = Matrix.Identity(3).to_quaternion().slerp(D.to_quaternion(), k).to_matrix()
@@ -254,9 +292,34 @@ def montar(ator, N, punho=None, segue=None, manga=None, fio=None, **canais):
             M.translation = c.mao_e.translation.lerp(D @ c.mao_e.translation, k)
             c.mao_e = M
             c.polo_e = Vector(c.polo_e).lerp(R @ Vector(c.polo_e), k)
-        c.terco = (c.terco[0] * (1 - f_fio(q)), c.terco[1])
-        braco_do_livro(ator, c, f_manga(q))
-    return braco_do_cajado(ator, quadros)
+        k = f["haste"](q)
+        if k > 0:
+            _, pega, topo = ator.cajado_pontas(c.mao_d)
+            M = anim.mao_na_haste(pega, topo - pega, -0.17, (-0.60, -0.80, 0.0))
+            R = c.mao_e.to_quaternion().slerp(M.to_quaternion(), k).to_matrix().to_4x4()
+            R.translation = c.mao_e.translation.lerp(M.translation, k)
+            c.mao_e = R
+        g, (dx, dy) = f["giro"](q), f["anda"](q)
+        if g or dx or dy:
+            R = Matrix.Rotation(math.radians(g), 3, "Z")
+            M = Matrix.Translation(eixo + Vector((dx, dy, 0))) @ R.to_4x4() @ Matrix.Translation(-eixo)
+            c.quadril = (M @ c.quadril[0], R @ c.quadril[1])
+            c.mao_d, c.mao_e, c.polo_e = M @ c.mao_d, M @ c.mao_e, R @ Vector(c.polo_e)
+        c.terco = (c.terco[0] * (1 - f["fio"](q)), c.terco[1])
+        braco_do_livro(ator, c, f["manga"](q))
+    comeca = feita(ator, vem[0])[vem[1] - 1].volta if vem else (0.0, 0.0)
+    return braco_do_cajado(ator, quadros, comeca=comeca)
+
+
+def feita(ator, nome):
+    if nome not in FEITAS:
+        FEITAS[nome] = NOVAS[nome]["fn"](ator)
+    return FEITAS[nome]
+
+
+def curvas_de(ator, nome):
+    feita(ator, nome)
+    return CURVAS[nome]
 
 
 def punho_graus(esq, W, lado):
@@ -271,10 +334,11 @@ def punho_graus(esq, W, lado):
     return math.degrees(math.atan2(y.z, y.y)), math.degrees(math.atan2(y.x, math.hypot(y.y, y.z))), (t + 180) % 360 - 180
 
 
-def braco_do_cajado(ator, quadros, giros=range(-120, 121, 10), polos=range(-60, 61, 12)):
+def braco_do_cajado(ator, quadros, giros=range(-120, 121, 10), polos=range(-60, 61, 12), comeca=(0.0, 0.0)):
     """Escolhe, para a ação inteira, o giro da mão em volta da haste e o do cotovelo em volta do eixo ombro-punho. A pega é um
     cilindro: girar a mão nela não mexe na mira do cajado. Programação dinâmica: custo do punho dobrado, do cotovelo alto ou
-    colado no corpo, e da mudança brusca de um quadro ao outro. No primeiro e no último quadro, zero (a guarda)."""
+    colado no corpo, e da mudança brusca de um quadro ao outro. Acaba em zero (a guarda) e parte de `comeca`: zero, ou o giro em
+    que o golpe anterior estava."""
     import numpy as np
     from mathutils import Matrix, Vector
     esq = ator.esq
@@ -305,14 +369,15 @@ def braco_do_cajado(ator, quadros, giros=range(-120, 121, 10), polos=range(-60, 
                 perto = min((K - (a + (b_ - a) * max(0.0, min(1.0, (K - a).dot(b_ - a) / (b_ - a).length_squared)))).length
                             for a, b_ in zip(coluna, coluna[1:]))
                 custo[i, g, s] = ((max(0.0, abs(dv) - 15) / 14) ** 2 + (max(0.0, abs(fl) - 15) / 32) ** 2 + (max(0.0, abs(tr) - 22) / 15) ** 2
-                                  + (max(0.0, K.z - ombro.z + 0.06) / 0.05) ** 2 + (max(0.0, 0.24 - perto) / 0.04) ** 2 + (longe / 0.03) ** 2
+                                  + (max(0.0, abs(fl) - 52) / 5) ** 2 + (max(0.0, K.z - ombro.z + 0.06) / 0.05) ** 2 + (max(0.0, 0.24 - perto) / 0.04) ** 2 + (longe / 0.03) ** 2
                                   + (gr / 200) ** 2 + (sw / 110) ** 2)
     gi, po = np.array(giros, float), np.array(polos, float)
     passa = ((gi[:, None] - gi[None]) / 16) ** 2
     passo = ((po[:, None] - po[None]) / 13) ** 2
     zero = np.full((G, S), 1e9)
     zero[giros.index(0), polos.index(0)] = 0
-    acum, volta = zero.copy(), []
+    acum, volta = np.full((G, S), 1e9), []
+    acum[int(abs(np.array(giros) - comeca[0]).argmin()), int(abs(np.array(polos) - comeca[1]).argmin())] = 0
     for i in range(1, n):
         t = acum[:, None, :, None] + passa[:, :, None, None] + passo[None, None]          # (g', g, s', s)
         t = t.transpose(1, 3, 0, 2).reshape(G, S, -1)
@@ -328,6 +393,7 @@ def braco_do_cajado(ator, quadros, giros=range(-120, 121, 10), polos=range(-60, 
         trilha.append((g, s))
     trilha.reverse()
     x = np.array([(gi[g], po[s]) for g, s in trilha])
+    x[0] = comeca
     for _ in range(3):                                          # tira os degraus da grade
         y = x.copy()
         y[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
@@ -335,6 +401,7 @@ def braco_do_cajado(ator, quadros, giros=range(-120, 121, 10), polos=range(-60, 
     for (gr, sw), c, (pega, eixo, ombro, polo0) in zip(x, quadros, guardas):
         c.mao_d = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
         c.polo_d = Matrix.Rotation(math.radians(sw), 3, (c.mao_d.translation - ombro).normalized()) @ polo0
+        c.volta = (float(gr), float(sw))
     return quadros
 
 
@@ -456,10 +523,290 @@ def ordem(ator, N=34):
     )
 
 
+def rampa(q, a, b):
+    t = min(1.0, max(0.0, (q - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def golpe_1(ator, N=27):
+    """attack_1 (0,20 s): da direita para a esquerda, de cima do ombro direito em diagonal até a altura do peito. O quadril sai
+    primeiro, depois o tronco, o braço e por fim o cajado, com um passo curto do pé esquerdo. Para com a cabeça do cajado toda
+    à esquerda: é daí que sai o attack_2."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.20)
+    bD, frente = bola(*D0[:2], D0[4]), (0.160, -0.165)
+    return montar(
+        ator, N, nome="attack_1",
+        q=[(2.6, d(-0.022, 0.026, -0.020)), (4.0, d(-0.034, 0.042, -0.030)), (ef, d(0.012, -0.082, -0.058)), (9, d(0.026, -0.112, -0.078)), (11, d(0.026, -0.110, -0.074)),
+           (15, d(0.025, -0.106, -0.070)), (20, d(0.006, -0.046, -0.026)), (24, d(0.0, -0.008, -0.008)), (N, d(0, 0, 0))],
+        qr=[(3.6, (-2, 1, -20)), (4.2, (-2, 1, -20)), (6, (2, 0, 6)), (ef, (3, 0, 15)), (9, (3, -1, 23)), (15, (3, -1, 22)), (21, (1, 0, 5)), (26, (0, 0, 0))],
+        Spine=[(4.2, (-3, -10, 0)), (ef, (6, 5, 0)), (9.2, (7, 11, 0)), (15, (7, 10, 0)), (22, (2, 2, 0)), (26, (0, 0, 0))],
+        Spine1=[(4.6, (-3, -12, 0)), (ef + 0.3, (5, 5, 0)), (9.7, (7, 12, 0)), (15.5, (6, 11, 0)), (23, (2, 2, 0)), (N, (0, 0, 0))],
+        Spine2=[(4.9, (-2, -9, 0)), (ef + 0.6, (3, 4, 0)), (10.2, (4, 9, 0)), (16, (3, 8, 0)), (23.5, (1, 1, 0)), (N, (0, 0, 0))],
+        Neck=[(4.4, (0, 8, 0)), (ef, (-3, -3, 0)), (10, (-3, -9, 0)), (16, (-3, -8, 0)), (24, (0, 0, 0))],
+        Head=[(4.4, (0, 20, 0)), (ef, (-9, -7, 0)), (10.3, (-10, -19, 0)), (16, (-10, -17, 0)), (24, (-1, -1, 0)), (N, (0, 0, 0))],
+        RightShoulder=[(4.4, (-8, 0, -12)), (ef, (7, 0, 0)), (10, (8, 0, 0)), (16, (7, 0, 0)), (23, (0, 0, 0))],
+        LeftShoulder=[(4.2, (10, 0, 3)), (8, (-3, 0, 0)), (11, (-4, 0, 0)), (16, (-4, 0, 0)), (24, (0, 0, 0))],
+        E=[(2.8, E0), (5.0, (0.166, -0.110, 0.038, -8, 8)), (6.6, (*frente, 0.0, -5, 8)), (7.4, (*frente, 0.0, 0, 8)), (15.5, (*frente, 0.0, 0, 8)),
+           (18, (0.160, -0.110, 0.034, 6, 8)), (20.5, E0)],
+        D=[(3.6, D0), (ef, na_bola(bD, 6, 0, 16)), (9.5, na_bola(bD, 14, 0, 18)), (15.5, na_bola(bD, 13, 0, 17)), (22, D0)],
+        modo=[(1, 1.0), (N + 1, 1.0)],
+        G=[(1, G0), (3.0, (-0.505, -0.060, 1.360)), (4.1, (-0.500, 0.010, 1.430)), (5.2, (-0.530, -0.220, 1.410)), (6.1, (-0.460, -0.510, 1.230)), (ef, (-0.310, -0.630, 1.050)),
+           (8, (-0.200, -0.710, 1.020)), (9.6, (-0.145, -0.735, 1.005)), (11, (-0.140, -0.735, 1.010)), (15, (-0.142, -0.730, 1.018)), (19, (-0.350, -0.560, 1.170)),
+           (22, g(-0.01, -0.05, 0.050)), (25, G0), (N + 1, G0)],
+        a=[(1, a0), (2.6, (-0.20, 0.25, 0.95)), (4.1, (-0.36, 0.50, 0.79)), (5.2, (-0.14, -0.12, 0.98)), (6.1, (-0.03, -0.84, 0.54)), (ef, (0.22, -0.96, 0.18)),
+           (8, (0.68, -0.73, 0.04)), (9.6, (0.92, -0.37, 0.00)), (11, (0.95, -0.31, 0.01)), (15, (0.95, -0.31, 0.03)), (18.4, (0.60, -0.50, 0.62)), (21.5, (0.10, -0.20, 0.97)),
+           (25, a0), (N + 1, a0)],
+        mE=[(4, (0.250, -0.470, 1.240)), (ef, (0.400, -0.230, 1.110)), (9.6, (0.455, -0.030, 1.080)), (15, (0.450, -0.035, 1.080)), (21, (0.310, -0.280, 1.090)), (25.5, anim.MAO_E_G[0])],
+        mEy=[(4, (0.05, -0.95, 0.30)), (ef, (0.55, -0.60, -0.55)), (9.6, (0.72, 0.25, -0.62)), (15, (0.72, 0.22, -0.63)), (21, (-0.10, -0.85, -0.25)), (25.5, anim.MAO_E_G[1])],
+        mEx=[(4, (-0.35, -0.25, -0.90)), (ef, (-0.10, 0.60, -0.75)), (9.6, (-0.30, 0.75, -0.55)), (15, (-0.30, 0.75, -0.55)), (21, (-0.60, 0.50, -0.30)), (25.5, anim.MAO_E_G[2])],
+        dE=[(4, (0.30, 0.6, 0, 0)), (ef, (0.45, 0.4, 0, 0)), (10, (0.55, 0.3, 0, 0)), (15, (0.60, 0.2, 0, 0)), (24, (anim.DEDOS_G, 0, 0, 0))],
+        pE=[(4, (0.85, 0.30, -0.45)), (9.6, (0.45, 0.85, -0.25)), (15, (0.45, 0.85, -0.25)), (24, anim.POLO_E_G)],
+    )
+
+
+def golpe_2(ator, N=29):
+    """attack_2 (0,20 s): o revés, da esquerda para a direita, quase na horizontal e subindo um pouco. O corpo acaba de enrolar
+    para a esquerda, o pé direito entra e o quadril abre para a direita; o pé esquerdo se recolhe para baixo do corpo. Para com
+    o cajado aberto à direita e o peso já a caminho da volta do attack_3."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.20)
+    frente, eixo_e = (-0.168, -0.185), (0.075, -0.185)
+    return montar(
+        ator, N, nome="attack_2",
+        q=[(3.2, d(0.034, -0.082, -0.090)), (ef, d(-0.004, -0.108, -0.062)), (9.5, d(-0.026, -0.124, -0.070)), (15, d(-0.024, -0.120, -0.066)), (21, d(-0.010, -0.050, -0.026)),
+           (26, d(0.0, -0.006, -0.008)), (N, d(0, 0, 0))],
+        qr=[(3.2, (3, -1, 31)), (3.8, (3, -1, 31)), (ef, (3, 1, -8)), (9.5, (3, 2, -34)), (15, (3, 2, -33)), (22, (1, 0, -8)), (28, (0, 0, 0))],
+        Spine=[(3.8, (6, 14, 0)), (ef + 0.1, (6, -3, 0)), (9.7, (4, -11, 0)), (15, (4, -10, 0)), (23, (2, -2, 0)), (28, (0, 0, 0))],
+        Spine1=[(4.2, (6, 15, 0)), (ef + 0.4, (5, -2, 0)), (10.2, (3, -12, 0)), (15.5, (3, -11, 0)), (24, (1, -2, 0)), (N, (0, 0, 0))],
+        Spine2=[(4.5, (3, 11, 0)), (ef + 0.7, (3, -1, 0)), (10.7, (1, -9, 0)), (16, (1, -8, 0)), (24.5, (1, -1, 0)), (N, (0, 0, 0))],
+        Neck=[(4, (-3, -11, 0)), (ef, (-3, 0, 0)), (10.2, (-3, 9, 0)), (16, (-3, 8, 0)), (25, (0, 0, 0))],
+        Head=[(4, (-10, -24, 0)), (ef, (-11, 3, 0)), (10.5, (-9, 24, 0)), (16, (-9, 22, 0)), (25, (-1, 2, 0)), (N, (0, 0, 0))],
+        RightShoulder=[(3.8, (9, 0, 0)), (ef, (8, 0, 0)), (10, (4, 0, 3)), (16, (4, 0, 3)), (24, (0, 0, 0))],
+        LeftShoulder=[(3.8, (-5, 0, 0)), (ef, (0, 0, 0)), (10, (8, 0, 3)), (16, (7, 0, 3)), (24, (0, 0, 0))],
+        D=[(2.4, na_bola(bola(*D0[:2], D0[4]), 14, 0, 19)), (4.6, (-0.172, -0.080, 0.045, 6, 0)), (6.4, (*frente, 0.0, -6, -10)), (7.2, (*frente, 0.0, 0, -12)), (15, (*frente, 0.0, 0, -12)),
+           (18.4, (-0.158, -0.085, 0.022, 2, -9)), (22, D0)],
+        E=[(5.8, (0.160, -0.165, 0.0, 0, 8)), (8.2, (*na_bola((0.120, -0.250), -4)[:2], 0.022, 14, -4)), (10.4, na_bola(eixo_e, -14, 0, 12)), (15.5, na_bola(eixo_e, -14, 0, 12)),
+           (21, na_bola(eixo_e, -10, 0, 8)), (23.2, (0.125, -0.040, 0.020, 2, 2)), (25.6, E0)],
+        modo=[(1, 1.0), (N + 1, 1.0)],
+        G=[(3.6, (-0.105, -0.705, 1.030)), (5.0, (-0.165, -0.722, 1.050)), (6.0, (-0.300, -0.695, 1.080)), (ef, (-0.445, -0.585, 1.110)), (8.2, (-0.575, -0.390, 1.140)),
+           (9.8, (-0.600, -0.305, 1.165)), (11, (-0.603, -0.292, 1.170)), (15, (-0.601, -0.297, 1.168)), (19, (-0.580, -0.300, 1.200)), (21, (-0.540, -0.270, 1.205)), (23.4, g(-0.02, -0.03, 0.040)), (26.5, G0), (N + 1, G0)],
+        a=[(3.6, (0.985, -0.12, 0.10)), (5.0, (0.91, -0.40, 0.08)), (6.0, (0.64, -0.765, 0.07)), (ef, (0.30, -0.95, 0.09)), (8.2, (-0.30, -0.94, 0.13)), (9.8, (-0.62, -0.765, 0.17)),
+           (11, (-0.65, -0.74, 0.18)), (15, (-0.64, -0.745, 0.20)), (18.4, (-0.24, -0.80, 0.55)), (20.6, (0.04, -0.52, 0.85)), (23.2, (0.03, -0.15, 0.99)), (26.5, a0), (N + 1, a0)],
+        mE=[(3.6, (0.445, 0.020, 1.075)), (ef, (0.440, -0.270, 1.120)), (10, (0.350, -0.500, 1.110)), (15, (0.347, -0.495, 1.105)), (22, (0.270, -0.380, 1.095)), (27, anim.MAO_E_G[0])],
+        mEy=[(3.6, (0.70, 0.30, -0.62)), (ef, (0.80, -0.30, -0.50)), (10, (0.80, -0.50, -0.30)), (15, (0.80, -0.50, -0.32)), (22, (-0.20, -0.85, -0.20)), (27, anim.MAO_E_G[1])],
+        mEx=[(3.6, (-0.30, 0.75, -0.55)), (ef, (-0.20, 0.55, -0.80)), (10, (-0.25, 0.10, -0.95)), (15, (-0.25, 0.10, -0.95)), (22, (-0.60, 0.50, -0.30)), (27, anim.MAO_E_G[2])],
+        dE=[(5, (0.55, 0.3, 0, 0)), (10, (0.25, 0.7, 0, 0)), (15, (0.35, 0.5, 0, 0)), (25, (anim.DEDOS_G, 0, 0, 0))],
+        pE=[(3.6, (0.45, 0.85, -0.25)), (10, (0.70, 0.45, -0.55)), (15, (0.70, 0.45, -0.55)), (25, anim.POLO_E_G)],
+    )
+
+
+def golpe_3(ator, N=36):
+    """attack_3 (0,35 s), o mais forte: o embalo do attack_2 leva o corpo numa volta inteira para a direita, sobre a bola do pé
+    esquerdo; a cabeça do cajado fica para trás na saída, sobe pelas costas e desce varrendo a frente da esquerda para a direita
+    quando o pé direito crava adiante. A pose segura até o pano acabar de dar a volta."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.35)
+    C = anim.Curva
+    giro = [(1, 0.0), (3, -24.0), (5, -84.0), (8, -206.0), (ef, -332.0), (14, -360.0), (N + 1, -360.0)]
+    anda = [(1, (0.0, 0.0)), (3.6, (0.045, -0.135)), (8.5, (0.045, -0.140)), (ef, (0.018, -0.190)), (13.5, (0.010, -0.215)), (19, (0.010, -0.205)), (26, (0.0, -0.030)), (31, (0.0, 0.0))]
+    fg, fa = C(giro), C(anda)
+    eixo_e, crava = (0.075, -0.185), (-0.180, -0.275)
+    pe_e = [(1, na_bola(eixo_e, -14, 0, 12))]
+    pe_d = [(1, (-0.168, -0.185, 0.0, 0, -12)), (2.6, (-0.168, -0.185, 0.0, 14, -14))]
+    for i in range(6, 29):                                   # meio em meio quadro: o pivô e a volta do pé livre
+        q = i / 2
+        y, (cx, cy) = fg(q), fa(q)
+        if q >= 3:
+            pe_e.append((q, na_bola(eixo_e, -14 - 338 * y / -360, 0, 12 + 5 * min(1.0, (q - 3) / 2))))
+        if 4 <= q <= 10.5:
+            a = math.radians(y)
+            k = min(1.0, (q - 3) / 2)
+            x0, y0 = -0.200, 0.030
+            pe_d.append((q, (cx + x0 * math.cos(a) - y0 * math.sin(a), cy + x0 * math.sin(a) + y0 * math.cos(a), 0.055 * k, 12 * k, -12 + 356 * y / 360)))
+    pe_e += [(19, na_bola(eixo_e, -352, 0, 17)), (24.5, na_bola(eixo_e, -352, 0, 12)), (27, (0.120, -0.045, 0.026, 4, -352)), (29.5, (*E0[:4], -352)), (N + 1, (*E0[:4], -352))]
+    pe_d += [(11.6, (*crava, 0.0, -4, -372)), (12.4, (*crava, 0.0, 0, -372)), (20, (*crava, 0.0, 0, -372)), (22.8, (-0.165, -0.150, 0.036, 6, -369)), (25.5, (*D0[:4], -368)), (N + 1, (*D0[:4], -368))]
+    return montar(
+        ator, N, nome="attack_3", giro=giro, anda=anda, E=pe_e, D=pe_d,
+        q=[(3.4, d(0.0, -0.004, -0.082)), (7.5, d(0.0, 0.0, -0.040)), (ef, d(0.0, -0.010, -0.092)), (13.5, d(0.0, -0.014, -0.118)), (19, d(0.0, -0.012, -0.108)), (26, d(0, 0, -0.030)), (34, d(0, 0, 0))],
+        qr=[(4, (4, 0, -16)), (8, (2, 0, -10)), (ef, (5, 1, -8)), (14, (6, 2, -22)), (19.5, (6, 2, -21)), (27, (2, 0, -5)), (34, (0, 0, 0))],
+        Spine=[(4, (7, -2, 0)), (8, (4, 5, 0)), (ef + 0.2, (9, -4, 0)), (14, (9, -11, 0)), (19.5, (9, -10, 0)), (28, (3, -2, 0)), (35, (0, 0, 0))],
+        Spine1=[(4.4, (6, 0, 0)), (8.4, (3, 6, 0)), (ef + 0.5, (8, -3, 0)), (14.4, (8, -11, 0)), (20, (8, -10, 0)), (29, (3, -2, 0)), (35, (0, 0, 0))],
+        Spine2=[(4.8, (3, 2, 0)), (8.8, (1, 6, 0)), (ef + 0.8, (4, -2, 0)), (14.8, (4, -8, 0)), (20.5, (4, -7, 0)), (30, (1, -1, 0)), (36, (0, 0, 0))],
+        Neck=[(4, (-2, -8, 0)), (8, (-2, -14, 0)), (ef, (-4, 2, 0)), (15, (-4, 9, 0)), (20.5, (-4, 8, 0)), (30, (0, 0, 0))],
+        Head=[(4, (-6, -22, 0)), (8, (-6, -34, 0)), (ef, (-13, 6, 0)), (15, (-14, 22, 0)), (20.5, (-14, 20, 0)), (30, (-2, 2, 0)), (36, (0, 0, 0))],
+        RightShoulder=[(4, (4, 0, 0)), (8, (2, 0, -8)), (ef, (8, 0, 0)), (14.5, (4, 0, 2)), (20, (4, 0, 2)), (29, (0, 0, 0))],
+        LeftShoulder=[(5, (6, 0, 2)), (10, (6, 0, 2)), (14, (-8, 0, 3)), (20, (-8, 0, 3)), (29, (0, 0, 0))],
+        modo=[(1, 1.0), (N + 1, 1.0)],
+        G=[(3.6, (-0.545, -0.205, 1.135)), (6, (-0.490, -0.270, 1.210)), (8.4, (-0.500, -0.270, 1.290)), (10.2, (-0.530, -0.230, 1.230)), (ef, (-0.535, -0.225, 1.120)),
+           (13.2, (-0.575, -0.165, 1.050)), (15, (-0.580, -0.150, 1.045)), (19.5, (-0.575, -0.160, 1.055)), (23.5, (-0.580, -0.260, 1.140)), (26, (-0.540, -0.240, 1.190)), (28.8, g(-0.02, -0.02, 0.035)), (32, G0), (N + 1, G0)],
+        a=[(3.6, (-0.48, -0.87, 0.05)), (6, (-0.22, -0.97, 0.08)), (8.4, (-0.24, -0.93, 0.28)), (10.2, (-0.36, -0.91, 0.20)), (ef, (-0.47, -0.88, 0.02)),
+           (13.2, (-0.68, -0.73, -0.07)), (15, (-0.71, -0.70, -0.07)), (19.5, (-0.70, -0.71, -0.03)), (23, (-0.26, -0.82, 0.50)), (25.4, (0.05, -0.54, 0.84)), (28.4, (0.03, -0.15, 0.99)), (32, a0), (N + 1, a0)],
+        mE=[(4, (0.300, -0.330, 1.130)), (7, (0.225, -0.340, 1.150)), (9.5, (0.230, -0.340, 1.150)), (ef + 0.5, (0.420, -0.200, 1.170)), (14, (0.450, -0.180, 1.180)), (19.5, (0.445, -0.185, 1.170)),
+            (27, (0.280, -0.330, 1.095)), (33, anim.MAO_E_G[0])],
+        mEy=[(4, (0.10, -0.90, -0.10)), (7, (-0.60, -0.75, 0.05)), (9.5, (-0.60, -0.75, 0.05)), (ef + 0.5, (0.75, -0.40, -0.35)), (14, (0.85, 0.05, -0.40)), (19.5, (0.84, 0.03, -0.44)),
+             (27, (-0.30, -0.85, -0.15)), (33, anim.MAO_E_G[1])],
+        mEx=[(4, (-0.70, 0.30, -0.60)), (7, (-0.55, 0.65, -0.10)), (9.5, (-0.55, 0.65, -0.10)), (ef + 0.5, (-0.20, 0.35, -0.90)), (14, (-0.10, 0.35, -0.92)), (19.5, (-0.10, 0.35, -0.92)),
+             (27, (-0.55, 0.60, -0.20)), (33, anim.MAO_E_G[2])],
+        dE=[(5, (1.0, 0.1, 0, 0)), (9, (1.2, 0.0, 0, 0)), (ef + 0.5, (0.25, 0.7, 0, 0)), (19.5, (0.35, 0.5, 0, 0)), (30, (anim.DEDOS_G, 0, 0, 0))],
+        pE=[(7, (0.85, 0.30, -0.35)), (14, (0.65, 0.60, -0.40)), (19.5, (0.65, 0.60, -0.40)), (30, anim.POLO_E_G)],
+    )
+
+
+def sopro(ator, N=36):
+    """breath (0,45 s): enche o peito, recuando, com a palma aberta sob a boca, e dobra o corpo inteiro para a frente soprando por
+    cima dela, como quem limpa a poeira de uma página. O sopro dura de 0,45 a 0,80 s e varre um pouco, da direita para a
+    esquerda. O cajado fica plantado atrás dele."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.45)
+    return montar(
+        ator, N, nome="breath",
+        q=[(9, d(-0.006, 0.036, 0.006)), (11, d(-0.006, 0.038, 0.007)), (ef, d(0.0, -0.090, -0.036)), (17, d(0.0, -0.112, -0.048)), (24.5, d(0.004, -0.112, -0.046)),
+           (31, d(0.0, -0.020, -0.012)), (35, d(0, 0, 0))],
+        qr=[(9, (-3, 0, 5)), (11, (-3, 0, 5)), (ef, (5, 0, -7)), (24.5, (5, 0, 5)), (32, (0, 0, 1)), (35, (0, 0, 0))],
+        Spine=[(8.6, (-8, 2, 0)), (11, (-8, 2, 0)), (ef, (10, -3, 0)), (17, (12, -3, 0)), (24.5, (12, 3, 0)), (31, (3, 0, 0)), (35, (0, 0, 0))],
+        Spine1=[(9.2, (-9, 2, 0)), (11.4, (-9, 2, 0)), (ef + 0.3, (10, -3, 0)), (17.4, (12, -3, 0)), (25, (11, 3, 0)), (31.6, (3, 0, 0)), (36, (0, 0, 0))],
+        Spine2=[(9.8, (-6, 1, 0)), (11.8, (-6, 1, 0)), (ef + 0.6, (5, -1, 0)), (17.8, (7, -2, 0)), (25.5, (6, 2, 0)), (32, (1, 0, 0)), (36, (0, 0, 0))],
+        Neck=[(10, (-5, 0, 0)), (12, (-5, 0, 0)), (ef, (-6, 0, 0)), (25, (-7, 0, 0)), (33, (0, 0, 0))],
+        Head=[(10, (-4, -2, 0)), (12, (-5, -2, 0)), (ef, (-20, 1, 0)), (17, (-24, -2, 0)), (25, (-23, 5, 0)), (32, (-3, 1, 0)), (36, (0, 0, 0))],
+        LeftShoulder=[(9.5, (0, 0, 8)), (11.5, (0, 0, 8)), (ef + 0.4, (9, 0, 0)), (25, (9, 0, 0)), (33, (0, 0, 0))],
+        RightShoulder=[(9.5, (0, 0, -8)), (11.5, (0, 0, -8)), (ef + 0.4, (0, 0, 2)), (25, (0, 0, 2)), (33, (0, 0, 0))],
+        E=[(4, E0), (9, (*E0[:3], 0, E0[4])), (N, E0)],
+        D=[(11, D0), (15.5, (*D0[:3], 13, D0[4])), (24.5, (*D0[:3], 13, D0[4])), (31, D0)],
+        G=[(2, G0), (9.5, g(0.0, 0.030, 0)), (12, g(0.0, 0.030, 0)), (16, g(-0.020, -0.060, 0)), (25, g(-0.020, -0.055, 0)), (33, G0)],
+        mE=[(4.5, (0.160, -0.405, 1.225)), (9, (0.120, -0.400, 1.350)), (11.4, (0.120, -0.398, 1.355)), (ef, (0.130, -0.740, 1.235)), (17, (0.130, -0.785, 1.205)),
+            (24.5, (0.200, -0.770, 1.195)), (30, (0.215, -0.480, 1.100)), (35, anim.MAO_E_G[0])],
+        mEy=[(4.5, (-0.80, -0.55, 0.20)), (9, (-0.80, -0.40, 0.42)), (11.4, (-0.78, -0.45, 0.40)), (ef, (-0.45, -0.86, 0.24)), (17, (-0.40, -0.89, 0.18)), (24.5, (-0.25, -0.95, 0.16)),
+             (30, (-0.55, -0.80, 0.05)), (35, anim.MAO_E_G[1])],
+        mEx=[(4.5, (-0.45, 0.80, 0.30)), (9, (-0.20, 0.85, 0.50)), (11.4, (-0.20, 0.82, 0.55)), (ef, (-0.30, 0.42, 0.85)), (24.5, (-0.35, 0.38, 0.85)), (30, (-0.45, 0.75, 0.40)),
+             (35, anim.MAO_E_G[2])],
+        dE=[(4.5, (0.8, 0.2, 0, 0)), (8.5, (0.12, 0.3, 0, 0)), (12, (0.12, 0.3, 0, 0)), (ef, (0.02, 0.7, 0, 0)), (24.5, (0.05, 0.6, 0, 0)), (33, (anim.DEDOS_G, 0, 0, 0))],
+        manga=[(2, 0.0), (8, 0.55), (11.5, 0.55), (15, 0.9), (26, 0.9), (33, 0.0)],
+        fio=[(3, 0.0), (7, 1.0), (28, 1.0), (32, 0.0)],
+        pE=[(5, (0.90, -0.20, -0.35)), (11.5, (0.90, -0.25, -0.35)), (ef, (0.80, 0.10, -0.60)), (25, (0.80, 0.15, -0.60)), (34, anim.POLO_E_G)],
+    )
+
+
+def vala(ator, N=42):
+    """pit (0,70 s): pega o cajado com as duas mãos, estica-se inteiro com ele no alto e crava-o a prumo no chão, à sua frente,
+    caindo de joelhos dobrados em cima dele. A ponteira toca o chão exatamente no 0,70 s; depois ele se apoia e olha a vala
+    abrir. É a única ação de duas mãos (o summon bate de lado, com uma)."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.70)
+    T, eixo = (-0.145, -0.635, 0.0), (-0.010, -0.085, 0.996)
+    pega = tuple(T[i] + ator.Lg * eixo[i] for i in range(3))
+    alto = lambda x, y, z: (pega[0] + x, pega[1] + y, pega[2] + z)
+    return montar(
+        ator, N, nome="pit",
+        q=[(4, d(0.004, -0.010, -0.034)), (12, d(0.0, 0.010, 0.012)), (17.5, d(0.0, 0.014, 0.016)), (ef, d(-0.004, -0.050, -0.118)), (24.5, d(-0.004, -0.058, -0.140)), (30, d(-0.004, -0.054, -0.128)),
+           (36, d(-0.002, -0.014, -0.030)), (41, d(0, 0, 0))],
+        qr=[(5, (3, 0, -8)), (13, (-4, 0, -9)), (17.8, (-5, 0, -9)), (ef, (7, 0, -8)), (24.5, (8, 0, -8)), (30, (8, 0, -7)), (38, (0, 0, 0))],
+        Spine=[(4.5, (6, -4, 0)), (13, (-7, -5, 0)), (17.8, (-8, -5, 0)), (ef + 0.2, (9, -3, 0)), (24.8, (11, -3, 0)), (30, (10, -3, 0)), (37, (2, 0, 0)), (41, (0, 0, 0))],
+        Spine1=[(5, (6, -4, 0)), (13.5, (-8, -5, 0)), (18.2, (-9, -5, 0)), (ef + 0.4, (8, -3, 0)), (25.2, (10, -3, 0)), (30.5, (9, -3, 0)), (37.6, (2, 0, 0)), (42, (0, 0, 0))],
+        Spine2=[(5.5, (3, -2, 0)), (14, (-5, -3, 0)), (18.6, (-6, -3, 0)), (ef + 0.7, (4, -1, 0)), (25.6, (5, -1, 0)), (31, (5, -1, 0)), (38, (1, 0, 0)), (42, (0, 0, 0))],
+        Neck=[(6, (0, 3, 0)), (14, (-3, 5, 0)), (18.5, (-3, 5, 0)), (ef + 0.8, (0, 3, 0)), (31, (0, 3, 0)), (39, (0, 0, 0))],
+        Head=[(6, (-2, 8, 0)), (14, (2, 12, 0)), (18.5, (3, 12, 0)), (ef + 0.6, (-16, 14, 4)), (25.5, (-8, 13, 5)), (31, (-7, 5, 3)), (38, (-1, 0, 0)), (42, (0, 0, 0))],
+        LeftShoulder=[(6, (8, 0, 0)), (14, (8, 0, 8)), (18.5, (8, 0, 9)), (ef, (10, 0, -2)), (31, (10, 0, -2)), (38, (0, 0, 0))],
+        RightShoulder=[(6, (4, 0, 0)), (14, (4, 0, -10)), (18.5, (4, 0, -11)), (ef, (8, 0, 2)), (31, (8, 0, 2)), (38, (0, 0, 0))],
+        E=[(9, E0), (15, (*E0[:3], 13, E0[4])), (18.4, (*E0[:3], 13, E0[4])), (21, E0)],
+        D=[(9, D0), (15, (*D0[:3], 13, D0[4])), (18.4, (*D0[:3], 13, D0[4])), (21, D0), (24, (*D0[:3], 8, D0[4])), (31, (*D0[:3], 8, D0[4])), (36, D0)],
+        modo=[(1, 1.0), (21.2, 1.0), (ef - 0.02, 0.0), (32.4, 0.0), (33.2, 1.0), (N + 1, 1.0)],
+        T=[(1, T), (N + 1, T)],
+        G=[(1, G0), (3, g(0.020, -0.040, 0.030)), (6.5, alto(-0.055, 0.180, 0.110)), (13, alto(-0.010, 0.255, 0.250)), (17.8, alto(-0.010, 0.258, 0.268)), (ef - 1, alto(0.0, 0.040, 0.100)),
+           (ef, pega), (32.8, pega), (35, alto(-0.110, 0.140, 0.050)), (37.6, g(0.0, -0.030, 0.030)), (40, G0), (N + 1, G0)],
+        a=[(1, a0), (6.5, (-0.02, 0.0, 1.0)), (17.8, (-0.01, -0.03, 1.0)), (ef, eixo), (32.8, eixo), (36, (-0.03, -0.05, 1.0)), (40, a0), (N + 1, a0)],
+        haste=[(4.5, 0.0), (8.5, 1.0), (31.5, 1.0), (36, 0.0)],
+        mE=[(5, (0.110, -0.430, 1.120)), (9, (0.030, -0.480, 1.200)), (31, (0.030, -0.560, 1.020)), (36, (0.150, -0.440, 1.080)), (41, anim.MAO_E_G[0])],
+        mEy=[(5, (-0.75, -0.65, 0.05)), (31, (-0.60, -0.80, 0.0)), (41, anim.MAO_E_G[1])],
+        dE=[(4, (0.6, 0.3, 0, 0)), (6.5, (0.4, 0.4, 0, 0)), (8.8, (1.7, 0, 0, 0)), (31, (1.7, 0, 0, 0)), (33.5, (0.7, 0.2, 0, 0)), (39, (anim.DEDOS_G, 0, 0, 0))],
+        fio=[(3, 0.0), (6, 1.0), (34, 1.0), (38, 0.0)],
+        pE=[(8, (0.88, -0.32, -0.36)), (32, (0.88, -0.32, -0.36)), (40, anim.POLO_E_G)],
+    )
+
+
+def manto(ator, N=34):
+    """shroud (0,40 s): abre o braço esquerdo, apanha o ar com a manga e fecha-a diante do rosto como uma cortina, enquanto se
+    encolhe, recua o pé direito e traz o cajado para junto do corpo. É a única ação que o faz menor."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.40)
+    T = (-0.385, -0.450, 0.0)
+    return montar(
+        ator, N, nome="shroud",
+        q=[(5, d(0.010, -0.014, 0.0)), (ef, d(-0.012, 0.045, -0.072)), (15, d(-0.014, 0.052, -0.085)), (22, d(-0.014, 0.050, -0.080)), (28, d(-0.004, 0.010, -0.024)), (33, d(0, 0, 0))],
+        qr=[(5, (-1, 0, 14)), (6, (-1, 0, 14)), (ef, (2, 0, -20)), (15, (2, 0, -23)), (22, (2, 0, -22)), (29, (0, 0, -2)), (33, (0, 0, 0))],
+        Spine=[(5.4, (-3, 7, 0)), (ef, (3, -5, 0)), (15.2, (4, -6, 0)), (22, (4, -6, 0)), (29, (2, 0, 0)), (33, (0, 0, 0))],
+        Spine1=[(5.8, (-3, 7, 0)), (ef + 0.3, (3, -6, 0)), (15.6, (4, -7, 0)), (22.6, (4, -6, 0)), (29.6, (2, 0, 0)), (34, (0, 0, 0))],
+        Spine2=[(6.2, (-2, 5, 0)), (ef + 0.6, (2, -4, 0)), (16, (3, -4, 0)), (23, (2, -4, 0)), (30, (1, 0, 0)), (34, (0, 0, 0))],
+        Neck=[(6, (0, -6, 0)), (ef + 0.6, (4, 8, 0)), (23, (4, 8, 0)), (31, (0, 0, 0))],
+        Head=[(6, (-3, -12, 0)), (ef + 0.8, (-2, 20, 0)), (16.5, (0, 22, 0)), (23, (-1, 21, 0)), (31, (0, 1, 0)), (34, (0, 0, 0))],
+        LeftShoulder=[(5.5, (-8, 0, 4)), (ef, (6, 0, 0)), (23, (6, 0, 0)), (30, (0, 0, 0))],
+        RightShoulder=[(5.5, (0, 0, 0)), (ef, (8, 0, 0)), (23, (8, 0, 0)), (30, (0, 0, 0))],
+        D=[(6, D0), (8.6, (-0.147, 0.070, 0.036, 4, -12)), (11.6, (-0.150, 0.105, 0.0, 0, -16)), (23, (-0.150, 0.105, 0.0, 0, -16)), (25.4, (-0.147, 0.070, 0.032, 4, -11)), (28, D0)],
+        modo=[(1, 1.0), (ef - 0.6, 1.0), (ef, 0.0), (23, 0.0), (23.8, 1.0), (N + 1, 1.0)],
+        T=[(1, T), (N + 1, T)],
+        G=[(1, G0), (4, g(-0.015, 0.010, 0.050)), (8, (-0.415, -0.270, 1.245)), (ef, (-0.375, -0.385, ator.Lg)), (23.4, (-0.375, -0.385, ator.Lg)), (26.5, (-0.400, -0.260, 1.215)), (30, G0), (N + 1, G0)],
+        a=[(1, a0), (5, (-0.10, 0.04, 0.99)), (ef, (0.013, 0.06, 0.998)), (23.4, (0.013, 0.06, 0.998)), (30, a0), (N + 1, a0)],
+        mE=[(5.4, (0.580, -0.130, 1.190)), (6.4, (0.585, -0.190, 1.215)), (9.6, (0.325, -0.480, 1.300)), (ef, (-0.055, -0.500, 1.285)), (15, (-0.090, -0.475, 1.265)), (22.4, (-0.085, -0.478, 1.262)),
+            (27.5, (0.120, -0.430, 1.160)), (33, anim.MAO_E_G[0])],
+        mEy=[(5.4, (0.88, -0.35, -0.30)), (6.4, (0.84, -0.50, -0.20)), (9.6, (-0.20, -0.96, 0.15)), (ef, (-0.93, -0.08, 0.30)), (22.4, (-0.93, -0.04, 0.32)), (27.5, (-0.90, -0.30, 0.10)), (33, anim.MAO_E_G[1])],
+        mEx=[(5.4, (-0.40, -0.90, 0.10)), (6.4, (-0.55, -0.80, 0.10)), (9.6, (-0.85, 0.35, 0.20)), (ef, (0.10, 0.98, 0.0)), (22.4, (0.16, 0.97, 0.0)), (27.5, (-0.20, 0.95, 0.10)), (33, anim.MAO_E_G[2])],
+        dE=[(5, (0.20, 0.7, 0, 0)), (9, (0.30, 0.4, 0, 0)), (ef, (1.0, 0.0, 0, 0)), (22, (1.0, 0.0, 0, 0)), (31, (anim.DEDOS_G, 0, 0, 0))],
+        fio=[(3, 0.0), (6, 1.0), (24, 1.0), (29, 0.0)],
+        manga=[(6, 0.0), (11, 0.8), (22, 0.8), (29, 0.0)],
+        pE=[(5.4, (0.45, 0.60, -0.65)), (9.6, (0.85, -0.10, -0.55)), (ef, (0.80, -0.25, -0.65)), (22.4, (0.80, -0.25, -0.65)), (32, anim.POLO_E_G)],
+    )
+
+
+def colheita(ator, N=42):
+    """harvest (0,40 s): entra com o pé esquerdo e estende a mão baixa e aberta, palma para o chão; no 0,40 s o calor começa a vir,
+    e ele o puxa devagar, sem fechar o punho, até ao meio do peito, recuando o peso para a perna de trás e baixando a cabeça para
+    ver o que apanhou. O burst arranca com um tranco para o ombro; aqui nada estala."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.40)
+    passo = (0.160, -0.255)
+    return montar(
+        ator, N, nome="harvest",
+        q=[(3, d(-0.006, 0.014, -0.008)), (10.5, d(0.036, -0.138, -0.076)), (ef + 1, d(0.036, -0.145, -0.082)), (21, d(0.004, -0.070, -0.048)), (29, d(-0.014, 0.034, -0.020)),
+           (33, d(-0.014, 0.036, -0.018)), (41, d(0, 0, 0))],
+        qr=[(3, (0, 0, 3)), (10.5, (5, 0, -13)), (ef + 1, (5, 0, -14)), (21, (2, 0, -3)), (29, (-2, 0, 6)), (33, (-2, 0, 6)), (41, (0, 0, 0))],
+        Spine=[(3, (-1, 1, 0)), (10.6, (9, -5, 0)), (ef + 1, (10, -5, 0)), (21.5, (4, -1, 0)), (29.5, (-3, 2, 0)), (33.5, (-3, 2, 0)), (41, (0, 0, 0))],
+        Spine1=[(3.4, (-1, 1, 0)), (11, (9, -5, 0)), (ef + 1.4, (10, -6, 0)), (22, (4, -1, 0)), (30, (-3, 3, 0)), (34, (-3, 3, 0)), (42, (0, 0, 0))],
+        Spine2=[(3.8, (0, 0, 0)), (11.4, (5, -4, 0)), (ef + 1.8, (6, -4, 0)), (22.5, (3, -1, 0)), (30.5, (0, 2, 0)), (34.5, (0, 2, 0)), (42, (0, 0, 0))],
+        Neck=[(10.5, (-4, 5, 0)), (15, (-4, 5, 0)), (24, (3, 0, 0)), (31, (6, -3, 0)), (35, (6, -3, 0)), (42, (0, 0, 0))],
+        Head=[(10.5, (-19, 8, 0)), (15, (-19, 9, 0)), (24, (-2, 2, 0)), (31, (11, -6, 0)), (35, (11, -6, 0)), (42, (0, 0, 0))],
+        LeftShoulder=[(10.5, (7, 0, -2)), (15, (8, 0, -2)), (24, (4, 0, 2)), (31, (0, 0, 3)), (39, (0, 0, 0))],
+        E=[(3.4, E0), (6, (0.156, -0.160, 0.038, -8, 8)), (8.6, (*passo, 0.0, -7, 7)), (9.8, (*passo, 0.0, 0, 7)), (24, (*passo, 0.0, 0, 7)), (30, (*passo, 0.0, -9, 7)),
+           (32, (0.156, -0.200, 0.026, -6, 7)), (35.5, E0)],
+        D=[(5, D0), (10.5, (*D0[:3], 15, D0[4])), (15, (*D0[:3], 15, D0[4])), (24, D0)],
+        G=[(3, G0), (10.5, g(0.010, -0.050, 0)), (15, g(0.010, -0.050, 0)), (29, g(-0.010, 0.040, 0)), (34, g(-0.010, 0.040, 0)), (41, G0)],
+        mE=[(3.5, (0.200, -0.350, 1.060)), (7, (0.300, -0.560, 1.010)), (10.5, (0.330, -0.785, 1.025)), (ef + 1, (0.332, -0.792, 1.030)), (17, (0.318, -0.745, 1.060)), (22.5, (0.250, -0.560, 1.155)),
+            (28.5, (0.125, -0.395, 1.235)), (30, (0.118, -0.385, 1.238)), (34, (0.120, -0.380, 1.230)), (41, anim.MAO_E_G[0])],
+        mEy=[(3.5, (-0.45, -0.85, 0.0)), (7, (0.05, -0.98, -0.10)), (10.5, (0.05, -0.98, 0.14)), (17, (0.02, -0.98, 0.10)), (22.5, (-0.35, -0.90, 0.22)), (28.5, (-0.80, -0.48, 0.32)), (34, (-0.80, -0.48, 0.32)),
+             (41, anim.MAO_E_G[1])],
+        mEx=[(3.5, (-0.45, 0.35, -0.75)), (7, (-0.15, 0.10, -0.98)), (10.5, (-0.10, -0.14, -0.98)), (17, (-0.25, -0.10, -0.95)), (22.5, (-0.75, 0.40, -0.45)), (28.5, (-0.48, 0.85, 0.15)), (34, (-0.48, 0.85, 0.15)),
+             (41, anim.MAO_E_G[2])],
+        dE=[(4, (0.8, 0.2, 0, 0)), (9, (0.03, 1.0, 0, 0)), (ef, (0.03, 1.0, 0, 0)), (18, (0.35, 0.7, 0, 0)), (24, (0.70, 0.3, 0, 0)), (30, (0.95, 0.0, 0.1, 0)), (34, (1.0, 0.0, 0.1, 0)), (41, (anim.DEDOS_G, 0, 0, 0))],
+        trem=[(ef, 0.0), (17, 2.5), (24, 2.0), (29, 0.0)],
+        fio=[(4, 0.0), (8, 1.0), (33, 1.0), (38, 0.0)],
+        pE=[(10.5, (0.85, 0.20, -0.50)), (17, (0.85, 0.20, -0.50)), (28.5, (0.90, 0.10, -0.40)), (40, anim.POLO_E_G)],
+    )
+
+
 # nome: função, segundo do efeito, de onde ele sai, a partir de que segundo cancela, emenda (quadros para sair e para
 # voltar ao idle-loop) e ajuste do pano (soma ao PANO_PADRAO do animacao.py)
+# `giro` = fração da volta do corpo que a saia sente na simulação
+# `vem` = (golpe anterior, quadro em que ele é cortado): o quadro 1 é essa pose, com o pano e as correntes no estado em que estavam
 NOVAS = {
+    "attack_1": dict(fn=golpe_1, cabeca=0.6, efeito=0.20, ponto="cabeca_do_cajado", cancela=11 / 30, emenda=(2, 9), pano=dict(coxa=(0.90, 0.80))),
+    "attack_2": dict(fn=golpe_2, cabeca=0.6, efeito=0.20, ponto="cabeca_do_cajado", cancela=11 / 30, emenda=(0, 9), pano=dict(coxa=(0.90, 0.80)), vem=("attack_1", 12)),
+    "attack_3": dict(fn=golpe_3, cabeca=0.6, efeito=0.35, ponto="cabeca_do_cajado", cancela=0.60, emenda=(0, 10), vem=("attack_2", 12), giro=0.35,
+                     pano=dict(coxa=(0.90, 0.80), vmax=9.0, arrasto=lambda q: 5.0 - 2.5 * rampa(q, 3, 6) + 2.5 * rampa(q, 13, 18),
+                               gravidade=lambda q: -30.0 * rampa(q, 3, 7) + 30.0 * rampa(q, 12, 18))),    # negativa: a roda da saia abrindo no giro
     "attack_blade": dict(fn=lamina, efeito=0.30, ponto="cabeca_do_cajado", cancela=0.50, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80))),
+    "breath": dict(fn=sopro, cabeca=0.7, efeito=0.45, ponto="boca", cancela=0.80, emenda=(3, 9), pano={}),
+    "pit": dict(fn=vala, cabeca=0.6, efeito=0.70, ponto="ponteira", cancela=0.93, emenda=(3, 8), pano=dict(coxa=(0.90, 0.80))),
+    "shroud": dict(fn=manto, cabeca=0.8, efeito=0.40, ponto="peito", cancela=0.67, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
+    "harvest": dict(fn=colheita, cabeca=0.6, efeito=0.40, ponto="mao_esquerda", cancela=0.93, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80))),
     "burst": dict(fn=estouro, efeito=0.45, ponto="mao_esquerda", cancela=0.67, emenda=(3, 9), pano={}),
     "order": dict(fn=ordem, efeito=0.35, ponto="cabeca_do_cajado", cancela=0.60, emenda=(3, 9), pano={}),
 }
@@ -559,12 +906,14 @@ def medir_kits(acoes, nomes=None, niveis=(0, 1, 3, 6), passo=1.0, pasta=None):
     from mathutils.bvhtree import BVHTree
     v = Vestido(pasta)
     corpo = v.malha("corpo")
-    mao = [i for i, n in enumerate(corpo["nomes"]) if n.startswith((P + "RightHand", "sec_campainha"))]
-    na_mao = (np.where(np.isin(corpo["j"], mao), corpo["w"], 0).sum(1) > 0.02)
-    fora_mao = ~na_mao[corpo["t"]].any(1)
+    def sem_maos(*prefixos):         # triângulos do corpo que não são da mão (ou mãos) que segura a haste
+        mao = [i for i, n in enumerate(corpo["nomes"]) if n.startswith((P + "RightHand", "sec_campainha") + prefixos)]
+        return ~(np.where(np.isin(corpo["j"], mao), corpo["w"], 0).sum(1) > 0.02)[corpo["t"]].any(1)
+    uma_mao, duas_maos = sem_maos(), sem_maos(P + "LeftHand")
     PECAS = ("cabeca", "peito", "bracos", "pernas", "pes")
 
-    def quadro(W, n, folga=True):
+    def quadro(W, n, folga=True, duas=False):
+        fora_mao = duas_maos if duas else uma_mao
         pc = v.pose("corpo", W)
         t_corpo = BVHTree.FromPolygons(pc.tolist(), corpo["t"][fora_mao].tolist())
         arma = v.malha(f"arma_t{n}")
@@ -585,6 +934,8 @@ def medir_kits(acoes, nomes=None, niveis=(0, 1, 3, 6), passo=1.0, pasta=None):
             cot = W[P + "RightHand"][:3, 3]
             Q = np.concatenate(pk)[::3]
             Q = Q[np.linalg.norm(Q - cot, axis=1) > 0.20]
+            if duas:
+                Q = Q[np.linalg.norm(Q - W[P + "LeftHand"][:3, 3], axis=1) > 0.20]
             r["folga_arma_mm"] = round(min(t_arma.find_nearest(x.tolist())[3] for x in Q[::2]) * 1000)
         return r
     todas = [a["name"] for a in ler_glb(acoes)[0]["animations"]]
@@ -596,7 +947,7 @@ def medir_kits(acoes, nomes=None, niveis=(0, 1, 3, 6), passo=1.0, pasta=None):
             f, dur = poses_do_glb(acoes, nome)
             pior = {}
             for q in np.arange(1, dur * FPS + 1.01, passo):
-                for k, x in quadro(f((q - 1) / FPS), n).items():
+                for k, x in quadro(f((q - 1) / FPS), n, duas=nome == "pit").items():
                     x = x - ref[k] if k.endswith("/corpo") and not k.startswith("arma") else x
                     menor = k in ("arma_min_y_mm", "folga_arma_mm")
                     if k not in pior or (x < pior[k][0] if menor else x > pior[k][0]):
@@ -618,15 +969,83 @@ def abrir(cena):
     import refazer_acoes
     anim, arm, ator = refazer_acoes.abrir(cena)
     for n, v in NOVAS.items():                       # o animacao.py resolve pelo nome: entram só na memória
-        anim.ACOES[n] = (v["fn"], False, 0.0)
+        anim.ACOES[n] = (lambda at, n=n: antecedentes(at, n)[0] + feita(at, n), False, 0.0)
         anim.COSTURA[n] = (*v["emenda"], 0)
         anim.PANO_ACAO[n] = dict(anim.PANO_PADRAO, **v["pano"])
+        antes_ = antes_do(n)                         # com `vem`, a simulação começa no golpe anterior: as curvas do pano atrasam
+        for k, fq in v["pano"].items():
+            if callable(fq) and antes_:
+                anim.PANO_ACAO[n][k] = lambda q, fq=fq, a=antes_: fq(q - a)
     resolver_com_manga(ator)
     fio = anim.terco_pendente                        # gesto rápido: fio mais pesado e amortecido, senão gira em cone no ar
-    anim.terco_pendente = lambda at, b, ciclo, **kw: fio(at, b, ciclo, **(kw if ciclo else dict(TERCO, **kw)))
+    anim.terco_pendente = lambda at, b, ciclo, **kw: fio(at, b, ciclo, **(kw if ciclo else dict(TERCO, **NOVAS.get(AGORA[0], {}).get("terco", {}), **kw)))
     antes = anim.resolver_acao
-    anim.resolver_acao = lambda at, nome: amaciar_capa(antes(at, nome)) if nome in NOVAS else antes(at, nome)
+
+    simular = anim.PanoSaia.simular
+    anim.PanoSaia.simular = lambda self, W_q, **kw: simular(self, desgirar(W_q), **kw)
+
+    def resolver_acao(at, nome):
+        if nome not in NOVAS:
+            return antes(at, nome)
+        AGORA[0], DESGIRA[:] = nome, []
+        if "giro" in NOVAS[nome]:
+            f, n0 = curvas_de(at, nome)["giro"], antes_do(nome)
+            DESGIRA[:] = [(NOVAS[nome]["giro"] - 1) * f(i - n0 + 1) for i in range(n0 + len(feita(at, nome)))]
+        b = amaciar_capa(antes(at, nome))[len(antecedentes(at, nome)[0]):]
+        vem = NOVAS[nome].get("vem")
+        if vem:                                      # os primeiros quadros saem dos do golpe anterior, já gravados
+            ant = pronta(at, vem[0])
+            for i, k in enumerate((1.0, 0.75, 0.35)):
+                misturar(b[i], ant[vem[1] - 1 + i], k)
+        PRONTAS[nome] = b                            # costurar() acaba esta mesma lista
+        return b
+    anim.resolver_acao = resolver_acao
     return ator
+
+
+DESGIRA, AGORA = [], [None]
+
+
+def desgirar(W_q):
+    """Numa volta inteira o pano torce até estreitar e a perna sai por ele. Aqui a saia sente só a fração `giro` da volta: ainda
+    atrasa e abre, e as pernas continuam iguais em relação ao quadril (a saída da simulação é relativa a ele)."""
+    from mathutils import Matrix
+    if not DESGIRA:
+        return W_q
+    out = []
+    for W, g in zip(W_q, DESGIRA):
+        h = W[P + "Hips"].translation
+        M = Matrix.Translation(h) @ Matrix.Rotation(math.radians(g), 4, "Z") @ Matrix.Translation(-h)
+        out.append({o: M @ m for o, m in W.items()})
+    return out
+
+
+def antes_do(nome):
+    vem = NOVAS[nome].get("vem")
+    return antes_do(vem[0]) + vem[1] - 1 if vem else 0
+
+
+def antecedentes(ator, nome):
+    """Quadros dos golpes anteriores até à emenda: entram só na simulação, para o pano chegar com o embalo que trazia."""
+    vem = NOVAS[nome].get("vem")
+    return ((antecedentes(ator, vem[0])[0] + feita(ator, vem[0])[:vem[1] - 1]),) if vem else ([],)
+
+
+def pronta(ator, nome):
+    if nome not in PRONTAS:
+        b = anim.resolver_acao(ator, nome)
+        anim.costurar(ator, b, anim.idle_pronto(ator), *anim.COSTURA[nome])
+    return PRONTAS[nome]
+
+
+def misturar(b, alvo, k):
+    from mathutils import Matrix
+    I = Matrix.Identity(4)
+    for o in set(b) | set(alvo):
+        A_, B_ = b.get(o, I), alvo.get(o, I)
+        R = A_.to_quaternion().slerp(B_.to_quaternion(), k).to_matrix().to_4x4()
+        R.translation = A_.translation.lerp(B_.translation, k)
+        b[o] = R
 
 
 def gerar(ator, nomes):

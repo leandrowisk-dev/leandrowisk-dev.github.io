@@ -94,16 +94,23 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
 As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas estão num arquivo só de esqueleto (os 91 ossos do
-`kits/glb/corpo.glb`, sem malha, 0,6 MB) e servem no corpo cheio, no leve e com qualquer kit.
+`kits/glb/corpo.glb`, sem malha, 1,9 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
 | `attack_blade` | 30 | 1,00 s | **0,30 s** (q 10) | cabeça do cajado | 0,50 s (q 16) | risca um nome no ar: recolhe o cajado atravessado no peito e abre de uma vez para a frente e a direita, na horizontal; passo curto do pé D (0,22 m, e volta) |
+| `attack_1` | 27 | 0,90 s | **0,20 s** (q 7) | cabeça do cajado | 0,37 s (q 12, **emenda**) | golpe de cima à direita para baixo à esquerda; entra o pé E, o quadril roda antes dos ombros |
+| `attack_2` | 29 | 0,97 s | **0,20 s** (q 7) | cabeça do cajado | 0,37 s (q 12, **emenda**) | revés quase horizontal, da esquerda para a direita; entra o pé D |
+| `attack_3` | 36 | 1,20 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | o mais forte: volta inteira para a direita sobre a bola do pé E, o pé D crava à frente no golpe; a saia abre e chega depois |
+| `breath` | 36 | 1,20 s | **0,45 s** (entre q 14 e 15) | boca | 0,80 s (q 25) | enche o peito para trás e curva-se a soprar por cima da palma E, que fica sob o queixo |
+| `pit` | 42 | 1,40 s | **0,70 s** (q 22) | ponta de baixo do cajado, no chão | 0,93 s (q 29) | as duas mãos erguem o cajado a prumo e cravam-no à frente, com os joelhos a dobrar; olha para baixo |
+| `shroud` | 34 | 1,13 s | **0,40 s** (q 13) | peito | 0,67 s (q 21) | abre o braço E e fecha a manga diante do rosto; recua o pé D, encolhe-se e planta o cajado junto do corpo |
+| `harvest` | 42 | 1,40 s | **0,40 s** (q 13) | mão esquerda | 0,93 s (q 29) | estende a mão E baixa, palma para o chão, e puxa devagar até ao peito; nunca fecha o punho |
 | `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
 | `order` | 34 | 1,13 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | endireita as costas, deita o cajado para a frente de braço estendido e acena com a cabeça; pés parados, a mão E nem larga o terço |
 
-Todas a 30 fps, no lugar (root 0). Começam e terminam no quadro 1 do `idle-loop` em todos os ossos (0,0 mm; 0,07°): toque o
-`idle-loop` do começo ao acabar. Cancelando no meio, *blend* de 0,12 a 0,20 s. Use o segundo do efeito, não o quadro.
+Todas a 30 fps, no lugar (root 0). Começam e terminam no quadro 1 do `idle-loop` em todos os ossos (0,0 mm; 0,07°), menos o começo
+do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle-loop` do começo ao acabar. Cancelando no meio, *blend* de 0,12 a 0,20 s. Use o segundo do efeito, não o quadro.
 
 **Ponto de onde sai o efeito** (metros; vale para as armas dos níveis 0 a 6, com até 4 cm de diferença):
 
@@ -112,6 +119,32 @@ Todas a 30 fps, no lugar (root 0). Começam e terminam no quadro 1 do `idle-loop
 | `attack_blade` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,30; 1,25; 1,34); a cabeça vai da esquerda para a direita dele, então a lâmina sai reta para +z |
 | `burst` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,46; 1,47; 0,28) |
 | `order` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,34; 1,60; 1,31) |
+| `attack_1` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,13; 1,20; 1,41) |
+| `attack_2` | o mesmo | (−0,20; 1,18; 1,36) |
+| `attack_3` | o mesmo | (−0,34; 1,15; 1,46) |
+| `breath` | `mixamorig:Head` (0; 0; 0,13) | (−0,09; 1,29; 0,50); sopre para +z, uns 15° para baixo. A cabeça inclina 23°, então não use o eixo dela |
+| `pit` | `mixamorig:RightHand` (−0,03; 0,10; −1,145) | (−0,14; 0; 0,63), igual em todos os níveis |
+| `shroud` | `mixamorig:Spine2` (0; 0,05; 0,15) | (−0,10; 1,13; 0,08) |
+| `harvest` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,31; 1,02; 0,88), e a mão chega ao peito em 0,93 s: (0,05; 1,29; 0,42). O fio de calor acaba na mão, siga o osso |
+
+**A sequência `attack_1` → `attack_2` → `attack_3`**
+
+| | `attack_1` | `attack_2` | `attack_3` |
+|---|---|---|---|
+| Sentido da cabeça do cajado | direita dele → esquerda | esquerda → direita | volta inteira, acaba na direita |
+| Janela de dano | 0,17 a 0,25 s | 0,15 a 0,24 s | 0,30 a 0,38 s à frente; 0,10 a 0,38 s se ferir em volta |
+| Arco varrido (0° = frente, + = esquerda dele) | −118° a +33° (151°) | +40° a −52° (92°) | 360° |
+| Arco dentro da janela | −24° a +20° | +19° a −35° | +34° a −36° |
+| Alcance: centro da cabeça do cajado / ponta dela (níveis 0 a 6) | 1,42 m / 1,55 a 1,63 m | 1,37 m / 1,52 a 1,58 m | 1,50 m / 1,65 a 1,70 m |
+| Altura da cabeça do cajado no efeito | 1,20 m | 1,18 m | 1,15 m |
+
+- **Emendar:** o quadro 1 do seguinte é a pose do anterior no q 12 (0,367 s): 0,0 mm e 0,2° em todos os ossos. Corte aí e entre
+  no seguinte pelo começo. Se o jogador aperta antes, guarde o toque e espere o q 12.
+- **Se aperta depois do q 12:** até ao q 16 (0,50 s) entre com *blend* de 0,08 s; o corpo está parado na pose, só a barra e a campainha
+  diferem (até 18 cm). Depois do q 16 recomece no `attack_1` com 0,12 s.
+- **Sem novo toque**, cada um volta sozinho ao `idle-loop` (0,0 mm; 0,07°).
+- Alvo a 1,2 m (centro): a cabeça do cajado passa pela metade de trás do corpo dele e a haste pela da frente. Em cheio, 1,35 a 1,50 m.
+- O corpo não sai do lugar: entra com o pé e volta. No `attack_3` o giro está nos ossos (Hips), não na raiz.
 
 **Usar**
 - Godot: importe `venancio_acoes.glb` como *Animation Library* e some a biblioteca ao `AnimationPlayer` do corpo. Use as mesmas
@@ -125,11 +158,19 @@ Todas a 30 fps, no lugar (root 0). Começam e terminam no quadro 1 do `idle-loop
 `animacao.py` (IK, pano, molas, emenda) e acrescenta:
 - `braco_do_cajado`: escolhe, na ação inteira, o giro da mão em volta da haste e o do cotovelo que menos dobram o punho;
 - `braco_do_livro`: limita o punho esquerdo a 28° e gira o antebraço para a manga cair para baixo;
-- punho fechado de verdade (`punho`), mão presa ao tronco (`segue`) a mozeta sem tremor de um quadro e o
+- punho fechado de verdade (`punho`), mão presa ao tronco (`segue`), a mozeta sem tremor de um quadro e o
   fio do terço mais pesado (`TERCO`);
-- `medir-kits`: arma e peças de cada nível contra o corpo, na malha dos `.glb`.
+- `medir-kits`: arma e peças de cada nível contra o corpo, na malha dos `.glb`;
+- `vem=("attack_1", 12)`: a ação começa na pose e no pano de outra, para encadear; `giro`, `anda` e `haste` (as duas mãos no cajado);
+- `cabeca=0.6`: alivia o giro da cabeça, que fazia a gola do escapulário furar a mozeta na nuca.
 
-Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`.
+**A cena de que o script precisa** (`cena.blend`, que não vai para o repositório) refaz-se em uns 14 min:
+`VENANCIO_GLB=/caminho/rascunho.glb VENANCIO_BLEND=/caminho/cena.blend python3 modelo.py`. O `VENANCIO_GLB` é obrigatório aqui: com
+ele nada do personagem é regravado; sem ele o `modelo.py` refaz os `.glb`/`.fbx` aprovados. Provado: a `harvest` gerada da cena nova
+é igual à da antiga (0,0 mm) e os arquivos aprovados ficaram com o mesmo md5.
+
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`. `attack_123.gif` e
+`attack_123_alto.gif` mostram a sequência encadeada nos quadros de emenda (`seq=attack_1:12,attack_2:12,attack_3:37`).
 
 **Medido em todos os quadros**
 
@@ -143,8 +184,24 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | Ponta da arma no chão | encosta | até 2 mm abaixo (q 3) | encosta |
 | Perna na saia, cajado na saia, mão no pano | nada | nada | nada |
 
+| | `attack_1` | `attack_2` | `attack_3` | `breath` | `pit` | `shroud` | `harvest` |
+|---|---|---|---|---|---|---|---|
+| Punho direito: lado / flexão / torção | 48° / 49° / 46° | 35° / 54° / 72° | 29° / 52° / 72° | 15° / 20° / 36° | 41° / 22° / 32° | 34° / 27° / 26° | 12° / 14° / 32° |
+| Punho esquerdo: lado / flexão | 28° / 26° | 27° / 26° | 24° / 27° | 28° / 14° | 24° / 28° | 24° / 21° | 28° / 28° |
+| Cotovelo mais alto que o ombro | 1 mm (q 6) | nunca | nunca | nunca | nunca | nunca | nunca |
+| Cajado até o tronco (menor folga) | 130 mm | 73 mm | 74 mm | 182 mm | 85 mm | 84 mm | 171 mm |
+| Arma dos níveis 0 a 6 contra corpo e peças | 37 mm | 41 mm | 32 mm | 45 mm | 10 mm | 16 mm | 10 mm |
+| Perna para fora da saia | nada | 2 mm (1 vértice) | 3 mm (1) | nada | 2 mm (1) | 3 mm (1) | nada |
+| Cajado na saia, mão no pano | nada | nada | nada | nada | nada | nada | nada |
+
 **Simplificações**
 - `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.
+- Mozeta: nos gestos largos a camada de baixo aparece em riscos de milímetros na nuca e atrás do ombro direito (até 2 cm² no
+  `attack_2`, q 12). O `attack`, o `burst` e o `attack_blade` aprovados têm o mesmo; vem dos pesos da gola do escapulário e do ombro do
+  hábito. Aliviar mais só no modelo (esconder o que fica debaixo da mozeta).
+- `breath`: a palma vira para cima dentro da manga (128° no pulso, coberto pela manga). No `breath` (q 8 a 12) e no `pit` (q 13 a 18) a dobra
+  da axila encosta 2 a 3 cm no escapulário, debaixo do braço; não se vê.
+- `shroud`: fecha a manga, não um manto inteiro (ele não tem capa). A proteção à volta é do jogo.
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
 - `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).
 - As peças dos kits tocam a roupa nos gestos largos, como já fazem no `attack` e no `cast`.
