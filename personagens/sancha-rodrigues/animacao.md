@@ -1,12 +1,13 @@
 # Sancha Rodrigues: animação
 
-Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
+Oito ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
 |---|---|---|---|---|---|
 | `idle-loop` | 1–97 | 3,20 | sim | 0 | ave parada no raso: quase só respira, dois dedos correm as penas das flechas; a cabeça deita para ouvir no 30 e só depois olha, 47–62 |
 | `walk-loop` | 1–31 | 1,00 | sim | **1,40 m/s** | pé D apoia no 1, pé E no 16; tronco quieto, arco na diagonal |
+| `walk_back-loop` | 1–29 | 0,93 | sim | **−0,90 m/s** (para trás) | recua de frente para o inimigo, de perfil, flecha na corda a meia puxada; pé D apoia no 1, pé E no 15, a ponta primeiro e depois o calcanhar; olhos e flecha não largam o alvo |
 | `run-loop` | 1–19 | 0,60 | sim | **3,30 m/s** | pé D apoia no 1, pé E no 10; arco deitado ao longo da corrida, a direita tapa a boca da aljava |
 | `attack` | 1–50 | 1,63 | não | 0 (pé D recua e volta) | a flecha aparece na mão no 4; sai da aljava 5–10; encaixa no 14; puxa 15–20; **dispara no 22 (0,70 s)**; a corda para no 26; baixa o arco 28–38; volta 39–50; cancelável do 28 |
 | `hit` | 1–16 | 0,50 | não | 0 | encolhe o pescoço, vira o ombro E à pancada e recolhe o arco ao peito no 5; um passo curto para trás |
@@ -25,7 +26,19 @@ No quadro 22 (0,70 s) a flecha da mão some, em degrau (escala 0,001), e é aí 
 
 A flecha é romba e derruba sem furar. Velocidade sugerida: 35 m/s. Com alvo, aponte do entalhe para ele. A corda acompanha os dedos do 14 ao 21, com 500 mm
 de puxada no 20 e no 21: cotovelo direito na linha da flecha (8° de lado, 14° acima), ombro baixo, mão junto ao rosto. Fora do 4 ao 21 a flecha está
-escondida em todas as ações, com a escala gravada: não filtre os canais de escala.
+escondida, com a escala gravada, em todas as ações menos no `walk_back-loop`, em que está sempre na corda: não filtre os canais de escala.
+
+## `walk_back-loop`: recuar com o arco pronto
+Ela fica virada para o alvo e a raiz anda **para trás** a 0,90 m/s (em +Y no Blender, −Z no `.glb`, com o personagem a olhar para +Z). Noutra velocidade, mude o `speed_scale` na mesma razão. As misturas abaixo são valores de partida, não testados na engine.
+Os pés não se cruzam: o esquerdo fica sempre do lado do inimigo. O tronco quase não mexe, só respira com o passo; a flecha vai nivelada, a 1,32 m do chão, em frente (3° para a direita dela), com 230 mm de puxada.
+- **Entrar**, vindo de `idle-loop`, `walk-loop` ou `alert`: mistura de 0,20 s. Durante a mistura a flecha cresce do nada, porque está escondida pela escala; se isso se vir, comece por `attack` 1–14, que
+  tira a flecha da aljava, e do 14 (0,43 s) passe para aqui com 0,12 s.
+- **Atirar**: entre em `attack` no **15 (0,47 s)**, com mistura de 0,10 s: a flecha já está na corda e o tiro sai no 22, 0,23 s depois.
+- **Parar**: `idle-loop`, com mistura de 0,20 s.
+
+## Flecha solta
+`props/flecha.glb` (138 triângulos, 102 KB) e `props/flecha_leve.glb` (47, 20 KB) já têm a pintura final: a malha é a mesma e os texels são os do atlas dela, recortados sem reamostrar, num material só. Origem, eixo
+e tamanho não mudaram. Refaça-as com `python3 personagens/sancha-rodrigues/flecha_solta.py` sempre que o atlas mudar. Os outros avulsos de `props/` continuam com a pintura de rascunho.
 
 ## Medidas (pior quadro, mm, cheia / leve)
 
@@ -33,6 +46,7 @@ escondida em todas as ações, com a escala gravada: não filtre os canais de es
 |---|---|---|---|---|---|
 | `idle-loop` | 0,0 / 0,0 | 0,0 / 1,0 | 0 / 0 | não | 0,0 |
 | `walk-loop` | 0,0 / 0,0 | 0,0 / 0,1 | 0 / 0 | não | 0,0 |
+| `walk_back-loop` | 0,0 / 0,0 | 0,1 / 0,3 | 1,3 / 0 | não | 0,0 (ciclo) |
 | `run-loop` | 0,0 / 0,0 | 0,1 / 0,5 | **13 no 4** / 0 | não | 0,0 |
 | `attack` | 0,1 / 0,1 | 0,3 / 1,1 | 1,3 / 0 | a corda atravessa o punho e a manga E em 10, 11, 14, 22 e 34 | 0,1 |
 | `hit` | 0,0 / 0,0 | 0,1 / 1,0 | 0 / 0 | flechas da aljava na manga D, até 43 mm (4–9); o braço tapa a 52° | 0,1 |
@@ -53,6 +67,7 @@ O que pende, no pior quadro:
 |---|---|---|---|
 | `idle-loop` | −82 | −62 | passo de até 8 mm |
 | `walk-loop` | −72 | −55 | |
+| `walk_back-loop` | −58 | −58 | corre 9 mm mais longe das costas, para não entrar nelas na leve |
 | `run-loop` | −27 | −52 | voa para trás, sem passar do horizonte |
 | `attack`, `hit`, `alert` | −51, −60, −37 | −54 | a trança encosta nas costas; no tiro, até 3 mm dentro delas |
 | `death` | acima do horizonte só do 30 ao 35, a dar a volta por cima do ombro E | −20 | do 36 em diante deitada no peito; parada do 67 |

@@ -1,4 +1,4 @@
-"""Animações do Domingos (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações do Domingos (setor Animador): nove ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/domingos-vasques/animacao.py base TRAB                 # malha do modelo.py, sem exportar
@@ -276,6 +276,43 @@ def martelar(c):
             (23.5, (-20, -700, 1045), (90, -165, 130), (.35, -.45, -.82)), (29, (-160, -480, 1040), (95, -165, 130), (.1, -.5, -.86)), (36, None), (40, None))
     M, rel = c.acao(C, entra=3, sai=5, sai_panos=7, entra_panos=3, saia=ANDA, humano=4, liso=6)
     couro_com_a_perna(c, M, 5, 38)
+    return M, rel
+
+
+def prender(c):
+    """`attack_2`, o golpe de quem já segura: a tenaz entra aberta, morde e prende, com o martelo armado atrás do ombro (a armada, 11-21, aguenta parada: o outro puxa e ele não larga);
+    depois o puxão para o quadril vira o tronco inteiro e o martelo cai no mesmo giro."""
+    T = 58
+    C = nova(c, T)
+    C.chaves("quadril", (1, None), (3.5, (-.018, .004, -.030)), (6, (-.006, -.070, -.064)), (8.6, (.008, -.172, -.098)), (11, (.004, -.166, -.104)), (14, (.008, -.180, -.100)), (17, (.002, -.164, -.108)), (21, (.004, -.176, -.112)), (23.6, (-.034, -.070, -.086)), (25.4, (-.030, -.078, -.080)), (27.4, (-.006, -.150, -.134)),
+             (29, (-.006, -.146, -.131)), (32, (-.006, -.144, -.126)), (39, (-.014, -.080, -.060)), (47, (-.004, -.046, -.018)), (52, None), (58, None))
+    C.chaves("quadril_r", (1, None), (3.5, (-1, 0, -9)), (8.6, (4, 0, -19)), (11, (3, 0, -20)), (14, (4, 0, -19)), (17, (3, 0, -21)), (21, (4, 0, -23)), (23.6, (-4, 0, 6)), (25.4, (-2, 0, 14)), (27.4, (6, 0, 22)), (32, (5, 0, 21)), (39, (2, 0, 10)), (48, (0, 0, 0)), (53, None), (58, None))
+    for n, g, a in (("sp0", 1.0, 0.), ("sp1", 1.1, .3), ("sp2", 1.0, .5)):
+        C.chaves(n, (1, None), (3.5, (-3, 0, -5 * g)), (8.6 + a, (5 * g, 0, -9 * g)), (11 + a, (4 * g, 0, -10 * g)), (14 + a, (5 * g, 0, -9.5 * g)), (17 + a, (3.6 * g, 0, -10.5 * g)), (21 + a, (4.5 * g, 0, -12 * g)), (23.6 + a, (-6 * g, 0, 1 * g)), (25.2 + a, (-4 * g, 0, 6 * g)), (27.4 + a, (8 * g, 0, 10 * g)),
+                 (32, (7 * g, 0, 10 * g)), (39, (2, 0, 4 * g)), (48, (-2.5, 0, 0)), (53, None), (58, None))
+    # olhos no inimigo: pescoço e cabeça desfazem o giro do corpo
+    C.chaves("pesc", (1, None), (3.5, (8, 0, 9)), (8.6, (1, 0, 22)), (14, (1, 0, 22)), (21, (1, 0, 26)), (23.8, (8, 0, -3)), (25.6, (5, 0, -14)), (27.6, (0, 0, -23)), (32, (1, 0, -23)), (39, (7, 0, -9)), (50, None), (58, None))
+    C.chaves("cabeca", (1, None), (3.5, (5, 0, 9)), (8.6, (-7, 0, 23)), (14, (-7, 0, 23)), (21, (-7, 0, 28)), (23.8, (6, 0, -4)), (25.6, (0, 0, -15)), (27.6, (-6, 0, -24)), (32, (-5, 0, -24)), (39, (2, 0, -9)), (50, None), (58, None))
+    C.chaves("ombL", (1, None), (3.5, (0, 2, 0)), (8.6, (0, 3, -28)), (14, (0, 3, -26)), (17, (0, 4, -28)), (21, (0, 3, -28)), (23.8, (0, 7, 2)), (27.4, (0, 6, 4)), (32, (0, 6, 3)), (41, (0, 5, -6)), (53, None), (58, None))
+    C.chaves("ombR", (1, None), (4, (0, -9, 4)), (8.6, (0, -12, 2)), (21, (0, -12, 1)), (23.8, (0, -12, 5)), (25.6, (0, -9, 12)), (27.4, (0, -3, 24)), (32, (0, -3, 23)), (41, (0, -5, 13)), (53, None), (58, None))
+    # o esquerdo entra com a tenaz e fica; no puxão o calcanhar dele crava; volta no fim
+    x, y = PARADO["peL"]
+    C.chaves("peL", (1, None), (4, None), (8, (x - .010, y - .270)), (38, (x - .010, y - .270)), (46, None), (58, None))
+    C.chaves("altL", (1, 0), (4, 0), (6, .055), (8, 0), (38, 0), (42, .046), (46, 0), (58, 0))
+    C.chaves("incL", (1, 0), (3.6, 0), (5.2, -14), (7.8, 14), (9.4, 0), (21.5, 0), (23.6, 10), (25.2, 7), (27, 0), (37, 0), (39.5, 10), (44.6, -9), (47, 0), (58, 0))
+    C.chaves("girL", (1, None), (4, None), (8, 14), (38, 14), (46, None), (58, None))
+    C.chaves("incR", (1, 0), (5, 0), (8.6, -18), (11, -16), (14, -18), (17, -15), (21, -18), (23.6, 0), (25, 0), (27.4, -16), (32, -13), (39, 0), (58, 0))
+    C["segue"] = C.curva((1, 1), (4, 0), (T, 0))[:, None]
+    # tenaz: abre, entra reta à altura do peito, morde no 9 e prende: a boca treme com a força do outro; no puxão vem até o quadril; larga no 33
+    tenaz(c, C, (1, None), (3.5, (290, -270, 1070), (-30, -384, 60)), (6, (255, -520, 1120), (-60, -374, 90)), (8.6, (180, -790, 1140), (-80, -368, 95)), (11, (184, -764, 1134), (-80, -369, 90)), (14, (178, -792, 1142), (-76, -368, 98)), (17, (186, -758, 1129), (-84, -369, 86)), (21, (180, -776, 1135), (-80, -368, 92)),
+          (23.8, (242, -400, 1010), (-140, -360, 30)), (25.4, (246, -346, 982), (-180, -343, 5)), (27.4, (238, -400, 962), (-180, -343, -8)), (32, (238, -396, 965), (-175, -346, -2)), (36, (262, -400, 1005), (-140, -360, 30)), (43, (245, -385, 1000), (-150, -355, 45)), (51, None), (58, None))
+    abrir(c, C, (1, 5), (2, 5), (5, ABRE), (7.6, ABRE), (9, 5.4), (31.5, 5.4), (34, ABRE), (38, ABRE), (45, 5), (58, 5))
+    # martelo: sobe atrás do ombro e espera; cai reto por cima, curto, com o tronco atrás dele
+    martelo(C, (1, None), (3.5, (-352, -115, 1235), (-4, -30, 227), (.1, -1, -.1)), (6.5, (-430, -20, 1430), (-30, 60, 218), (.2, -.92, .30)), (9, (-440, -80, 1490), (-34, 92, 206), (.2, -.90, .37)), (14, (-438, -96, 1486), (-34, 92, 206), (.2, -.90, .37)), (17, (-442, -78, 1494), (-34, 95, 204), (.2, -.89, .38)), (21, (-446, -66, 1506), (-34, 108, 198), (.2, -.88, .42)),
+            (23.4, (-415, -150, 1540), (-40, 60, 215), (.25, -.92, .28)), (25, (-300, -450, 1515), (-22, -55, 225), (.15, -.97, -.15)), (26, (-225, -690, 1365), (12, -140, 180), (.12, -.75, -.65)), (27, (-185, -795, 1175), (30, -190, 126), (.1, -.55, -.83)), (28.4, (-182, -792, 1155), (32, -194, 118), (.1, -.52, -.85)), (32, (-184, -772, 1160), (34, -192, 122), (.1, -.53, -.84)),
+            (38, (-195, -530, 1080), (78, -178, 128), (0, -.6, -.8)), (46, (-240, -370, 1040), (106, -160, 131), (0, -.7, -.7)), (53, None), (58, None))
+    M, rel = c.acao(C, entra=3, sai=5, sai_panos=8, entra_panos=3, saia=ANDA, humano=4, liso=6)
+    couro_com_a_perna(c, M, 4, 54)
     return M, rel
 
 
@@ -635,7 +672,7 @@ def couro_com_a_perna(c, M, de, ate, folga=.006):
 FICHA = A.Ficha(
     slug="domingos-vasques", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_MARTELO, minimo=PZ.MIN_D, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", "sec_tenaz", "sec_tenaz_b"), montado=montado, base_extra=base_extra,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": martelar, "hit": apanhar, "alert": avistar, "death": morrer, "work-loop": ferrar},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": martelar, "hit": apanhar, "alert": avistar, "death": morrer, "work-loop": ferrar, "attack_2": prender},
     saia=dict(cima=["sec_avental_E1", "sec_avental_D1", "sec_camisa_T"], baixo=["sec_avental_E2", "sec_avental_D2"], pano=["avental", "camisa_barra"], pernas=["calca_E", "calca_D", "sapato_E", "sapato_D"], coxa=.085, joelho=.065, quadril=.10, folga=.010),
     obst={"Head": ("cabeca", "touca"), "Spine2": ("camisa_corpo", "avental"), "Spine1": ("camisa_corpo", "avental"), "Hips": ("avental", "camisa_barra", "correia_cintura")}, obst_alto={"Spine2": ("camisa_corpo",), "Spine1": ("camisa_corpo",)},
     r_alto=.062, r_ante=.050, r_mao=.045, polegares={"Right": "abraca"},
@@ -646,7 +683,7 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_camisa_T", (0, 1), 45, w=8.5, z=.42, lado=6)], ["camisa_barra"], ["calca_E", "calca_D"], .013)],
     brisa=lambda T: np.c_[onda(T, (1, .15, .1)), onda(T, (2, .35, -.2)), np.zeros(T)],
     sem_mao=_livre, acerto_idle=couro_no_joelho, acerto_depois=roupa_junta,
-    quadro={"attack": (2.5, (-.03, -.35, .98)), "work-loop": (2.5, (-.03, -.32, .86)), "death": (2.4, (0, .10, .70))},
+    quadro={"attack": (2.5, (-.03, -.35, .98)), "attack_2": (2.5, (-.03, -.35, .98)), "work-loop": (2.5, (-.03, -.32, .86)), "death": (2.4, (0, .10, .70))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 8), ("attack", 13), ("attack", 16), ("alert", 13), ("work-loop", 21), ("death", 76)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 13, 20), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 18, 20), assento=(["calca_E", "calca_D"], ["Hips", "LeftUpLeg", "RightUpLeg"], 31, 46)),
                arma=["martelo", "tenaz", "tenaz_b"], pano=["avental", "avental_beirada", "avental_avesso", "reforco", "camisa_barra", "camisa_avesso", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]},

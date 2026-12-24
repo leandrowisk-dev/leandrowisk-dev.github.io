@@ -42,13 +42,14 @@ _sp.loader.exec_module(AB)
 
 P, FPS = "mixamorig:", 30
 LADOS = {"Left": 1, "Right": -1}
-LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop")
+LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop", "walk_back-loop")
 ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert")
 
 
 def ordem(ficha):
-    """As ações do personagem: as sete e, se ele a declara, `work-loop` (o gesto do ofício)."""
-    return ORDEM + tuple(n for n in ("work-loop",) if n in ficha.acoes)
+    """As ações do personagem: as sete e, se ele as declara, `order` (a ordem do chefe), `work-loop` (o gesto do ofício), `attack_2` (o outro golpe) e
+    `walk_back-loop` (recuar de frente). Ação nova entra no fim: a ordem das antigas nos arquivos não muda."""
+    return ORDEM + tuple(n for n in ("order", "work-loop", "attack_2", "walk_back-loop") if n in ficha.acoes)
 
 
 VERSOES = ("cheia", "leve")
@@ -2250,7 +2251,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
 
 
-GIFS = [(n, "34") for n in (*ORDEM, "work-loop")] + [(n, "alto") for n in ("attack", "death", "alert")]
+GIFS = [(n, "34") for n in (*ORDEM, "order", "work-loop", "attack_2", "walk_back-loop")] + [(n, "alto") for n in ("attack", "death", "alert", "order", "attack_2", "walk_back-loop")]
 
 
 def imagens(ficha, pasta, tmp, am=36):

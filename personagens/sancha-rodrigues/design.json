@@ -243,10 +243,11 @@
     {"regiao": "mao_esquerda", "osso": "sec_arco", "sai": ["arco"], "fica": [], "corte": "nenhum", "notas": "a mais: arco novo de até 1300 mm usa os mesmos quatro ossos; refaça a tabela dobra_do_arco"}
   ],
   "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido. Cada peça que sai é malha própria na versão de trabalho.",
-  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "walk_back-loop"],
   "acoes": {
     "idle-loop": {"quadros": 96, "loop": true, "corpo": "quase nada: respira; no ~30 a cabeça deita para ouvir e no ~44 os olhos vão; volta no 70; dois dedos da direita correm as penas das flechas"},
     "walk-loop": {"quadros": 30, "loop": true, "largura_max_m": 1.1, "corpo": "passada comprida de 680 mm, tronco parado; arco na diagonal, a balançar 30 mm; trança atrasa 4 quadros; ~1,4 m/s; largura ~0,85 m"},
+    "walk_back-loop": {"quadros": 28, "loop": true, "velocidade_m_s": -0.9, "corpo": "recua de frente para o inimigo, de perfil, flecha na corda a meia puxada; pousa a ponta do pé e depois o calcanhar; os pés não se cruzam"},
     "run-loop": {"quadros": 18, "loop": true, "largura_max_m": 1.1, "corpo": "passo de 1000 mm, tronco 14 graus à frente; arco deitado ao longo da corrida, à esquerda; a direita segura a boca da aljava; panos da túnica abrem, trança voa; ~3,3 m/s; largura ~0,70 m"},
     "attack": {"quadros": 50, "loop": false, "acerto": 22, "saida_do_projetil": 22, "cancelavel_a_partir_de": 28, "emenda_no_walk_a_partir_de": 30, "corpo": "1-4 a direita sobe às penas e fecha, pé direito começa a recuar; 5-10 tira a flecha ao longo da aljava, corpo vira 30 graus; 11-14 a flecha cai para a frente por fora do ombro e o arco sobe, encaixa no 14; 15-20 empurra e puxa num gesto só, corpo a 60 graus, puxada cheia no 20; solta no 22; 23-27 a corda volta em 1 quadro, passa 12 mm e para no 26, a mão direita voa para trás; 28-38 baixa o arco; 39-50 volta ao peso na perna esquerda e a mão acha a aljava"},
     "hit": {"quadros": 16, "loop": false, "corpo": "encolhe o pescoço, ombro esquerdo à frente, arco recolhe ao peito com a corda para fora; passo curto para trás e volta"},

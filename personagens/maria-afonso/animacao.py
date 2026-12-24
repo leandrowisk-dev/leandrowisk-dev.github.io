@@ -1,4 +1,4 @@
-"""Animações da Maria (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações da Maria (setor Animador): nove ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/maria-afonso/animacao.py base TRAB                    # malha do modelo.py, sem exportar
@@ -365,6 +365,48 @@ def varrer(c):
     return r
 
 
+def rodar(c):
+    """`attack_2`, o giro largo: vira a pá por cima, agarra o pé do cabo com as duas mãos, arma com o disco deitado atrás à direita, segura, e varre na horizontal, à altura da
+    cintura, da direita para a esquerda dela. O pé esquerdo entra, o corpo inteiro roda. A armada (12-22) aguenta parada."""
+    T = 62
+    C = Canais(T, c.f.parado)
+    (xL, yL), (xR, yR) = PARADO["peL"], PARADO["peR"]
+    C.chaves("quadril", (1, None), (5, (-.010, .010, -.030)), (12, (-.052, .062, -.090)), (17, (-.056, .066, -.094)), (22, (-.060, .072, -.102)), (24, (-.020, .000, -.104)), (26, (.022, -.075, -.098)), (29, (.050, -.120, -.098)), (33, (.050, -.116, -.092)), (41, (.028, -.066, -.056)), (49, (.004, -.006, -.026)), (56, None), (T, None))
+    C.chaves("quadril_r", (1, None), (5, (1, 0, -6)), (12, (4, 0, -24)), (17, (4, 0, -25)), (22, (4, 0, -28)), (24, (6, 0, -8)), (26, (7, 0, 16)), (29, (6, 0, 34)), (33, (6, 0, 33)), (42, (3, 0, 12)), (50, (0, 0, 1)), (56, None), (T, None))
+    for n, w in (("sp0", .8), ("sp1", 1.0), ("sp2", 1.1)):
+        C.chaves(n, (1, None), (5, (1, 0, -4 * w)), (12, (7, 0, -11 * w)), (17, (6.4, 0, -11.4 * w)), (22, (7, 0, -13 * w)), (24.2, (7, 0, -6 * w)), (26.2, (6, 0, 5 * w)), (29.4, (5, 0, 13 * w)), (33, (5, 0, 12.5 * w)), (42, (2, 0, 4 * w)), (51, None), (T, None))
+    # os olhos não saem do inimigo: pescoço e cabeça desfazem o giro do corpo
+    C.chaves("pesc", (1, None), (5, (-3, 0, 8)), (12, (-7, 0, 25)), (17, (-7, 0, 26)), (22, (-7, 0, 28)), (24.4, (-7, 0, 9)), (26.4, (-7, 0, -12)), (29.5, (-6, 0, -30)), (33, (-6, 0, -29)), (43, (-3, 0, -10)), (53, None), (T, None))
+    C.chaves("cabeca", (1, None), (5, (-4, 0, 9)), (12, (-9, 0, 29)), (17, (-9, 0, 30)), (22, (-10, 0, 34)), (24.4, (-11, 0, 12)), (26.4, (-11, 0, -12)), (29.5, (-10, 0, -32)), (33, (-9, 0, -31)), (43, (-6, 0, -11)), (53, None), (T, None))
+    C.chaves("ombL", (1, None), (12, (0, 2, -22)), (22, (0, 2, -24)), (26, (0, 2, -14)), (30, (0, 4, -10)), (41, (0, 5, -15)), (54, None), (T, None))
+    C.chaves("ombR", (1, None), (12, (0, -4, -10)), (22, (0, -4, -12)), (26, (0, -2, 16)), (30, (0, -3, 20)), (41, (0, -3, 6)), (54, None), (T, None))
+    # o direito recua para armar; o esquerdo entra com o golpe; voltam um de cada vez
+    C.chaves("peR", (1, None), (4, None), (10, (xR - .040, yR + .200)), (44, (xR - .040, yR + .200)), (51, None), (T, None))
+    C.chaves("altR", (1, 0), (4, 0), (7, .040), (10, 0), (44, 0), (47.5, .038), (51, 0), (T, 0))
+    C.chaves("incR", (1, 0), (4, 0), (6, -12), (10, 0), (22, 0), (26, -20), (30, -32), (34, -28), (43, -10), (46, -12), (50.5, 6), (52, 0), (T, 0))
+    C.chaves("girR", (1, None), (4, None), (10, 34), (44, 34), (51, None), (T, None))
+    C.chaves("peL", (1, None), (21.6, None), (25, (xL + .010, yL - .280)), (36, (xL + .010, yL - .280)), (43, None), (T, None))
+    C.chaves("altL", (1, 0), (21.6, 0), (23.4, .034), (25, 0), (36, 0), (39.5, .038), (43, 0), (T, 0))
+    C.chaves("incL", (1, 0), (21.4, 0), (22.8, -10), (24.8, 12), (26, 0), (35.5, 0), (38, 8), (42.4, -8), (44, 0), (T, 0))
+    C.chaves("segue", (1, 1), (4, 0), (52, 0), (T, 1))
+    # as mãos: a esquerda larga, desce por fora e agarra no pé do cabo. Na volta, o contrário
+    C.chaves("pegaR", (1, None), (3, 500), (11, 405), (38, 405), (46, 500), (T, None))
+    C.chaves("pegaL", (1, None), (3, 900), (8, 105), (40, 105), (47, 900), (T, None))
+    C["soltaR"] = C.curva((1, 0), (3, 0), (5, 6), (9, 6), (11, 0), (38, 0), (40, 6), (45, 6), (47, 0), (T, 0))[:, None]
+    C["soltaL"] = C.curva((1, 0), (2, 0), (3.5, 30), (9, 30), (11.5, 0), (33, 0), (35, 30), (46.5, 30), (49.5, 0), (T, 0))[:, None]
+    C["livreL"] = C.curva((1, 0), (2, 0), (6.2, 1), (7.5, 1), (10.8, 0), (33.5, 0), (39.5, 1), (43, 1), (48.5, 0), (T, 0))[:, None]
+    C.chaves("maoL", (1, (140, -420, 1000)), (5, (150, -470, 960)), (8, (30, -440, 940)), (34, (330, -300, 1000)), (40, (270, -430, 980)), (T, (140, -420, 1000)))
+    C["maoL"] = C["maoL"] / 1000
+    C.chaves("dedL", (1, (-.55, -.75, .1)), (T, (-.55, -.75, .1))), C.chaves("palL", (1, (-.75, .45, .3)), (T, (-.75, .45, .3)))
+    pa(C, (1, None), (4, (-240, -340, 1040), (.72, -.50, .48)), (7, (-262, -405, 1090), (.05, -.18, .98)), (9.5, (-330, -310, 1085), (-.62, -.04, .78)), (12, (-392, -148, 1060), (-.90, .26, .34)), (17, (-405, -138, 1050), (-.915, .32, .25)), (22, (-423, -110, 1035), (-.915, .37, .16)),
+       (23.4, (-410, -280, 1030), (-.995, -.05, .08)), (24.6, (-240, -510, 1000), (-.80, -.60, .06)), (25.4, (-75, -628, 965), (-.45, -.89, .06)), (26, (50, -668, 962), (-.12, -.99, .06)), (27, (228, -680, 975), (.22, -.975, .07)), (29, (415, -610, 990), (.52, -.85, .08)), (33, (420, -592, 980), (.53, -.845, .06)), (37, (275, -640, 1000), (.655, -.755, .03)),
+       (40, (120, -570, 1010), (.78, -.62, .0)), (47, (-200, -300, 1015), (.88, -.46, -.10)), (55, None), (T, None))
+    M, rel = c.acao(C, humano=9, torce=50, entra=2, sai=5, sai_panos=6, entra_panos=3, tetos=dict(sec_carimbo=26), saia=ANDA)
+    r = fecha(c, M, rel, sai=6, entra=3)
+    avental_fora(c, M, (2, 7), (48, 58), custo=2.)
+    return r
+
+
 def fornear(c):
     """`work-loop`, o ofício. Mete o pão: recua com a mão direita no pé do cabo, investe reta, vira a pá de quina e empurra para a esquerda; o disco cai pelo peso e as pernas o levantam."""
     T = 54
@@ -593,7 +635,7 @@ def avesso_na_dobra(ob, versao, fx):
 FICHA = A.Ficha(
     montado=montado,
     slug="maria-afonso", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_CABO, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": varrer, "hit": apanhar, "alert": avistar, "death": morrer, "work-loop": fornear},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": varrer, "hit": apanhar, "alert": avistar, "death": morrer, "work-loop": fornear, "attack_2": rodar},
     saia=dict(cima=[f"sec_saia_{k}1" for k in "FTED"], baixo=[f"sec_saia_{k}2" for k in "FTED"], pano=["vestido_saia", "avental_saia"], toca=["vestido_saia", "avental_saia"], junto={"sec_avental": "sec_saia_F1"},
               pernas=["meia_E", "meia_D", "sapato_E", "sapato_D"], coxa=.095, joelho=.066, quadril=.115, folga=.012),
     obst={"Head": ("cabeca", "lenco"), "Spine2": ("vestido_corpo", "avental_peito", "carimbo"), "Spine1": ("vestido_corpo", "avental_peito"), "Hips": ("vestido_corpo", "avental_saia", "avental_tira")}, obst_alto={"Spine2": ("vestido_corpo",), "Spine1": ("vestido_corpo",)},
@@ -607,7 +649,7 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_carimbo", (0, -1), 40, w=7.5, z=.45, lado=9)], ["carimbo"], ["avental_peito", "vestido_corpo"], .004, alav=.08, minimo_w=.5)],
     brisa=lambda T: np.c_[onda(T, (1, .4, .1), (3, .25, .4)), onda(T, (1, .35, 0), (2, .25, .2)), np.zeros(T)],
     sem_mao=lambda n, T: _livre(n, T), casca_teto=.006, acerto_malha=avesso_na_dobra,
-    quadro={"attack": (3.2, (.15, -.55, 1.02)), "work-loop": (3.2, (.25, -.75, .80)), "death": (3.3, (-.25, -.75, .75)), "idle-loop": (2.6, (.2, -.2, .87)), "hit": (2.6, (.2, -.2, .87)), "alert": (3.2, (.0, -.55, .90))},
+    quadro={"attack": (3.2, (.15, -.55, 1.02)), "attack_2": (4.3, (-.10, -.60, 1.00)), "work-loop": (3.2, (.25, -.75, .80)), "death": (3.3, (-.25, -.75, .75)), "idle-loop": (2.6, (.2, -.2, .87)), "hit": (2.6, (.2, -.2, .87)), "alert": (3.2, (.0, -.55, .90))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 10), ("attack", 13), ("attack", 17), ("alert", 12), ("death", 74)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 1, 10), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 1, 16)),
                arma=["pa"], pano=["vestido_saia", "saia_avesso", "saia_de_baixo", "avental_saia", "avental_avesso", "lenco_pontas", "carimbo", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},

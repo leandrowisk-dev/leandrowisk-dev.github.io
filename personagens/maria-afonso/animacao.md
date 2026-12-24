@@ -1,6 +1,6 @@
 # Maria Afonso: animação
 
-Oito ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
+Nove ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
@@ -9,6 +9,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `walk-loop` | 1–35 | 1,13 | sim | **0,95 m/s** | pé D apoia no 1, pé E no 18; pá em pé, disco no alto |
 | `run-loop` | 1–23 | 0,73 | sim | **2,15 m/s** | pé D apoia no 1, pé E no 12; mesma pega, pá mais alta |
 | `attack` | 1–42 | 1,37 | não | 0 (pé D avança 35 cm e volta) | a pá sobe para trás do ombro esquerdo 1–8; segura 8–10; investe com o pé direito e **varre 11–15**, de cima para baixo, da esquerda para a direita dela; **acerta no 14 (0,43 s)**; segura 16–20; recua o pé 24–30 e volta à guarda; cancelável do 24 |
+| `attack_2` | 1–62 | 2,03 | não | 0 (pé E avança 28 cm e volta) | vira a pá por cima, da esquerda para trás à direita 1–12, e as duas mãos correm para o pé do cabo; **antecipação 12–22 (0,37 a 0,70 s): agachada e torcida, disco deitado à direita, na altura do ombro**; o quadril solta no 22, o pé E entra e a pá **varre 23–28 na horizontal, da direita para a esquerda dela; acerta no 26 (0,83 s)**; segura 29–33; larga a mão E 33–47 e volta à guarda; cancelável do 34 |
 | `hit` | 1–17 | 0,53 | não | 0 | dobra sobre a pá e o cabo sobe para aparar 2–6; olha por cima do ombro D, para o forno, no 9; endireita |
 | `alert` | 1–34 | 1,13 | não | 0 (pé D recua e volta) | **viu o inimigo:** a cabeça fica de frente e o corpo leva o susto 1–5; o pé D recua 4–10 e a pá desce como lança; **pose forte no 12 (0,37 s)**, o disco apontado para o inimigo; segura até o 22; volta à guarda até o 34 |
 | `death` | 1–74 | 2,43 | não, segure o fim | 0 | o pé do cabo bate no chão no 9 (som) e ela se apoia nele, disco no alto; as mãos escorregam; joelho D no 17, joelho E no 23; larga a pá no 27, que tomba para a frente e bate no 36 (som), para no 42; mão D no chão no 44; deita de frente até o 54, a cabeça no chão, os braços dobrados aos lados, pousados no 61; o pano assenta até o 62 e para no 70 |
@@ -17,8 +18,13 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 - **Golpe do `attack`:** um só. Janela de dano nos quadros **12 a 15**; o disco vem de quina e cruza a frente dela entre o 13 e o 14, a 1,48 m do chão
   no 13 (de 1,61 no 12 a 1,35 no 14): peito e ombro de um alvo de 1,80 m. Alcance: o centro do disco passa a 1,2–1,4 m à frente do ponto de partida, e a borda chega a 1,56, e o arco cobre de 45° à
   esquerda a 30° à direita dela. Alvo a menos de 1,0 m leva o cabo, não o disco. O disco corre a 20 m/s. Ela não tira os olhos da frente.
+- **Golpe do `attack_2`:** giro largo, em pé. Para segurar o aviso, pare no **17 (0,53 s)** ou toque o 12–22 mais devagar: nesse trecho ela ainda desce 1 cm, torce mais 5° e a pá baixa,
+  e a pose aguenta parada. Do 22 ao acerto são 0,13 s. Janela de dano nos quadros **24 a 27**; o disco cruza a frente dela no 26, a 1,06 m do chão (1,13 no 24, 1,09 no 27): cintura e
+  costela de um alvo de 1,80 m. Alcance: o disco passa a 2,3 m do ponto de partida, contra 1,56 no `attack`, porque ela segura pelo pé do cabo; o arco cobre de 64° à direita a 26° à
+  esquerda. Alvo a menos de 1,6 m leva o cabo. O disco corre a 27 a 35 m/s. Os olhos não saem da frente.
+  Distingue-se do `attack` no aviso: lá a pá sobe atrás do ombro **esquerdo**; aqui fica deitada do lado **direito** e o corpo está agachado.
 - **`work-loop`** é o gesto do forno, sem dano: estocada, varrida e o disco que cai pelo peso até 0,34 m. Começa e acaba no quadro 1 do `idle-loop`: repete sem salto.
-- Pegas, em mm do pé do cabo: parada, andar e correr D 500 / E 900; no `attack` D 850 / E 1240; no `alert` D 330 / E 740; no `work-loop` D 180 e E de 620 a 350.
+- Pegas, em mm do pé do cabo: parada, andar e correr D 500 / E 900; no `attack` D 850 / E 1240; no `attack_2` D 405 / E 105; no `alert` D 330 / E 740; no `work-loop` D 180 e E de 620 a 350.
 - Largura com a pá em pé: 0,94 m no andar e 0,88 m no correr (pedido: até 1,1). Parada, com a pá atravessada, 1,8 m.
 - Na `death` ela termina de bruços, rosto para a direita dela, com o carimbo no chão entre o rosto e a mão esquerda. Com a pá, 1,5 × 2,5 m
   (o design pedia 2,2 × 1,2). Sem sangue.
@@ -31,6 +37,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `walk-loop` | 0,1 / 1,1 | 0,1 / 0,8 | 0 / 0,8 | não | 0,0 |
 | `run-loop` | 0,1 / 0,8 | 0,1 / 0,8 | 5,2 / 6,2 | não | 0,0 |
 | `attack` | 0,1 / 1,8 | 0,2 / 2,0 | 8,3 no 13 / 1,8 | não | 0,0 |
+| `attack_2` | 0,1 / 1,2 | 0,2 / 1,1 | 2,1 / 2,6 | só na leve, até 14 no 26: a ponta do cabo roça o avental | 0,0 |
 | `work-loop` | 0,2 / 1,5 | 0,6 / 1,6 | 5,7 / 9,3 no 16 | não | 0,0 |
 | `hit` | 0,0 / 0,1 | 0,1 / 0,7 | 7,1 / 6,4 no 4 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,3 / 1,8 | 0 / 1,3 | não | 0,0 |
@@ -50,10 +57,10 @@ Os joelhos ficam debaixo da saia. As pontas do lenço caem ao lado do pescoço e
 
 Avesso à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve; `medir` imprime isto em todas as ações):
 
-| | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `hit` | `alert` | `death` | `work-loop` |
-|---|---|---|---|---|---|---|---|---|
-| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 1,5 / 0,5 | 1,0 / 18 no 11 | 39 / 40, no 21 | 8,8 / 2,9 |
-| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 3,4 / 11 | 5,4 / 9,3 | 34 / 34 | 4,9 / 9,3 |
+| | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `attack_2` | `hit` | `alert` | `death` | `work-loop` |
+|---|---|---|---|---|---|---|---|---|---|
+| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 18 no 33 / 6,4 | 1,5 / 0,5 | 1,0 / 18 no 11 | 39 / 40, no 21 | 8,8 / 2,9 |
+| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 6,4 / 12 | 3,4 / 11 | 5,4 / 9,3 | 34 / 34 | 4,9 / 9,3 |
 
 Vestido furando o avental (cm², pior de dez vistas, de 50° a 50°, a 10° e a 52°): 0 em `idle-loop`, `walk-loop`, `run-loop`, `attack` e `work-loop`; 2,6 / 0 no `hit`;
 4,7 / 0 no `alert`, no canto esquerdo da barra; 36 / 66 na `death`, ao ajoelhar (14–20) e ao deitar (35 e 53–74).
@@ -68,7 +75,12 @@ Braços (`bracos`, limites em `comum/bracos.py`): `idle-loop` todo dentro. Fora 
 - `death`: com a palma no chão ao lado da cabeça, ombros até −105° (52–74; limite −80); punho direito dobrado até 87° (49–52; limite 75), ao apoiar a mão; antebraço esquerdo 91° no 3; mão direita que gira 32° (47);
 - passagem rápida da guarda para a pega nova: até 51° num quadro (limite 30) no 2–4 do `attack` e da `death`, e 42° no 12 do `attack`, que é o golpe.
 
+- `attack_2`: antebraço direito girado até 101° (limite 85) na antecipação, do 12 ao 23; punho esquerdo de lado, 51°, na volta (48–53).
+
 Fraco ou simplificado:
+- `attack_2`, 24 e 25: o joelho esquerdo levanta a barra do avental e, visto de baixo (15° ou menos), aparece uma nesga do avesso; do 24 ao 40, um vinco de poucos centímetros no canto
+  direito da barra. A 52° não se vê.
+- `attack_2`, 4 a 5: a mão esquerda larga o cabo depressa (37° num quadro).
 - `work-loop`, 24–35: o carimbo, pendurado do peito dobrado, encosta no antebraço esquerdo.
 - `work-loop`, 31–33: por baixo da barra levantada do avental aparece uma fresta de até 2 cm, na leve. Por isso ela agacha 12 cm, e não 17.
 - `attack`, 8–11: na preparação, o carimbo encosta no antebraço esquerdo.
@@ -108,16 +120,16 @@ Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. Não
 reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,02 mm, no `.glb` e no `.fbx`.
 
 Os `sec_saia_*` e o `sec_avental` trazem chaves de **escala e de posição**. Não filtre esses canais na importação, senão a saia sai do lugar.
-Todo `sec_*` tem giro, posição e escala gravados nas oito ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
+Todo `sec_*` tem giro, posição e escala gravados nas nove ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
   Na importação, desligue *Remove Immutable Tracks* (vem ligado): ele apaga os canais parados dos `sec_*`, e o pano volta a herdar a escala da ação anterior.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
 - **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `maria-afonso.001|attack`; marque *Loop Time* nos quatro `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e a `death` perde a pá caindo e a saia no chão.
-- **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
+- **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `attack_2`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
-- **Emendas**: `attack`, `hit`, `alert` e `work-loop` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
+- **Emendas**: `attack`, `attack_2`, `hit`, `alert` e `work-loop` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
   cancelar no meio ou entrar em `walk-loop` e `run-loop`, misture 0,12 a 0,20 s.
 - **Andar**: os ciclos ficam no lugar. Mova a raiz na velocidade da tabela; em outra velocidade, mude o `speed_scale` na mesma razão.
 

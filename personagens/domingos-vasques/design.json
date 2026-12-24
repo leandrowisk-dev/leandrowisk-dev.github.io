@@ -236,12 +236,13 @@
     {"regiao": "arma", "osso": "sec_arma", "sai": ["martelo", "tenaz"], "fica": [], "corte": "nenhum", "notas": "martelo: origem no centro da palma direita, +Z para a cabeça, face redonda em -Y local. Tenaz, em sec_tenaz: origem no centro da palma esquerda, +Z para a boca, eixo do rebite em X local. Arma nova de duas mãos substitui as duas"}
   ],
   "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido. Cada peça que sai é malha própria na versão de trabalho.",
-  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "attack_2"],
   "acoes": {
     "idle-loop": {"quadros": 96, "loop": true, "corpo": "a barriga respira e empurra o couro 6 mm; o peso vai aos calcanhares e volta; a tenaz abre e fecha 2 graus"},
     "walk-loop": {"quadros": 30, "loop": true, "corpo": "passo curto, bamboleio de 25 mm para cada lado, tronco para trás; ferramentas baixas, apontadas para a frente; cada aba do avental bate no joelho do seu lado e cai um quadro depois"},
     "run-loop": {"quadros": 20, "loop": true, "corpo": "corre ereto, pernas curtas e rápidas, barriga 2 quadros atrasada; martelo junto ao peito, tenaz fechada ao lado da coxa; a fenda abre e fecha"},
     "attack": {"quadros": 40, "loop": false, "acertos": [13], "acerto": 13, "janelas_de_dano": [[12, 14]], "cancelavel_a_partir_de": 24, "corpo": "1-8 o martelo sobe atrás do ombro direito, tronco girado; 4-14 a tenaz fechada afasta a guarda do outro; 7-12 investe com o pé esquerdo; 10-15 martelada em diagonal, acerta no 13; 16-19 freia e segura; 23-40 recua o pé e volta à guarda"},
+    "attack_2": {"quadros": 58, "loop": false, "antecipacao": [11, 21], "acertos": [27], "acerto": 27, "janelas_de_dano": [[26, 27]], "cancelavel_a_partir_de": 34, "corpo": "4-9 a tenaz entra aberta e morde; 11-21 segura o outro de braço esticado, martelo armado atrás do ombro; 21-25 puxa para o quadril; 25-27 o martelo cai por cima, acerta no 27; 28-32 segura; a tenaz larga e ele volta à guarda"},
     "hit": {"quadros": 14, "loop": false, "corpo": "a barriga absorve, o couro treme; tronco 10 graus para trás; tenaz e martelo cruzam na frente; os pés não saem do chão"},
     "death": {"quadros": 76, "loop": false, "corpo": "1-8 golpe na barriga, a tenaz cai, bate no 12 e para no 18; 9-18 passo atrás, mão esquerda na ferradura; 19-31 senta de uma vez, impacto no 30; 32-46 sentado, cada aba escorre sobre a sua coxa, o martelo bate no chão uma vez no 40; 47-62 deita de costas, um pouco para a direita, pernas escorregam; 63-76 o couro assenta até o 70, últimos quadros imóveis. Sem sangue; termina em até 1,8 × 1,2 m com as ferramentas"},
     "alert": {"quadros": 36, "loop": false, "corpo": "avistou o inimigo: susto no 5; pose forte no 13, martelo apontado e tenaz aberta; segura até o 23; volta"}

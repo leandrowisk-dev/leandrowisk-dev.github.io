@@ -49,9 +49,9 @@ As linhas Do Claustro e Da Cova têm 5 peças cada, um modelo por peça; os seis
 O Roteirista confere as classes novas e as peças únicas em `personagens/classes.md`.
 
 **Faltas pequenas pedidas pelo jogo (2026-12-24),** quando houver máquina livre, sem passar na frente do Venâncio leve, dos chefes e do lacaio:
-- Sancha: `walk_back-loop` (recuar de frente para o vilão) e a textura final da flecha.
-- Domingos: segundo golpe, de quem já segura e bate.
-- Maria: `attack_2`, giro largo com a pá.
+- Sancha: `walk_back-loop` (0,90 m/s) e a flecha com textura final. **Prontos.**
+- Domingos: `attack_2`, agarra e bate: aviso de 0,33 a 0,67 s, acerto em 0,87 s. **Pronto.**
+- Maria: `attack_2`, giro largo com a pá: aviso de 0,37 a 0,70 s, acerto em 0,83 s. **Pronto;** falta a leve voltar a 1,2 MB.
 
 **Regra para todo golpe novo de inimigo:** uma pose de antecipação que aguente parada de 0,3 a 0,5 s (o jogo segura ali durante o aviso), e no `animacao.md` o tempo dessa pose e o do acerto, sempre em segundos.
 

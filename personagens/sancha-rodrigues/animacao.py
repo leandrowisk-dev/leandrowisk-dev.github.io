@@ -1,4 +1,4 @@
-"""Animações da Sancha (setor Animador): sete ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações da Sancha (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/sancha-rodrigues/animacao.py base TRAB                 # malha do modelo.py, sem exportar
@@ -55,7 +55,7 @@ SOLTA = dedos({"Index": (14, 22, 12), "Middle": (18, 24, 12), "Ring": (22, 26, 1
 PARADO = dict(quadril=(.030, 0, -.010), quadril_r=(0, -3, 0), sp0=(-.35, 3, 0), sp1=(-.35, 0, 0), sp2=(-.30, 0, 0), pesc=(.4, 0, 8), cabeca=(.6, 5, 12),
               peL=(.125, .020), peR=(-.135, -.130), girL=10, girR=16, incR=-22, pegaL=0, pegaR=0, livreR=1, mao_pesoR=1, mao_deR=POUSO,
               puxa=0, fle=0, fle_d=(0, -1, 0), al_r=(0, 0), tr_s=(0, 0, 0, 0, 0, 0))
-VEL = {"walk-loop": 1.40, "run-loop": 3.30}
+VEL = {"walk-loop": 1.40, "run-loop": 3.30, "walk_back-loop": -.90}                       # negativa: anda para trás
 _M0 = np.array(PR.matriz_arco_na_pose())
 PARADO["arma_p"], PARADO["arma_q"] = _M0[:3, 3].copy(), quat(_M0[None, :3, :3])[0]
 NOCK = (.022, .052)                                                              # onde a flecha encosta na corda, no referencial do arco: x (ao lado da pega), z (por cima do indicador)
@@ -484,6 +484,55 @@ def andar(c):
     return fecha(c, *r, ciclo=True, vento=C.vento)
 
 
+def recuar(c):
+    """`walk_back-loop`: recua de frente para o inimigo, de perfil como no tiro, flecha na corda a meia puxada. Pousa a ponta do pé e só depois o calcanhar; o arco e os olhos não largam o alvo:
+    as pernas e a cintura engolem o passo. Os pés não se cruzam, o esquerdo fica sempre do lado do inimigo."""
+    T = 29
+    C, v = Canais(T, c.f.parado), VEL["walk_back-loop"]
+    C.fecha = True
+    passada(C, "R", 0, v, .62, .085, -.105, .055, -24, 12, -10, fora=42, abre=.012)
+    passada(C, "L", .5, v, .62, -.085, .062, .055, -24, 12, -10, fora=6, abre=.012)
+    f, z = np.arange(T) / (T - 1), np.zeros(T)
+    k = lambda n, p: np.cos(2 * np.pi * (n * f - p))  # noqa: E731               1 = um lado, 2 = cada passo
+    C["quadril"] = np.c_[.004 - .014 * k(1, .30), .012 + .006 * k(2, .1), -.082 - .011 * k(2, .13)]
+    C["quadril_r"] = np.c_[3 + .8 * k(2, .16), 1.6 * k(1, .27), -34 - 4.5 * k(1, .03)]
+    C["sp0"] = np.c_[2.2 + .7 * k(2, .20), .8 - .9 * k(1, .28), -4.5 + 1.8 * k(1, .06)]
+    C["sp1"] = np.c_[2.4 + .8 * k(2, .25), .6 - .7 * k(1, .31), -5.0 + 1.6 * k(1, .09)]
+    C["sp2"] = np.c_[2.0 + .6 * k(2, .30), .4 - .4 * k(1, .34), -5.0 + 1.1 * k(1, .12)]
+    C["pesc"] = np.c_[-2.0 - .8 * k(2, .30), .4 * k(1, .34), 20 + .6 * k(1, .10)]
+    C["cabeca"] = np.c_[-3.0 - 1.0 * k(2, .34), 2 + .5 * k(1, .38), 27 + .8 * k(1, .12)]
+    C["ombL"] = np.c_[z, z + .6 * k(2, .32), z - 8]
+    C["ombR"] = np.c_[z, z - .6 * k(2, .32), z + 2]
+    C["segue"][:] = 0.
+    # arco e corda parados no mundo, a respirar com o passo; a flecha fica na linha do inimigo
+    C["puxa"], C["fle"] = np.ones((T, 1)), np.ones((T, 1))
+    _arco_c(C, (-50, -520, 1270), (-.60, .02, .89), (-.02, .975, .07), np.c_[4 * k(1, .32), 5 * k(2, .15), -7 * k(2, .17)], np.c_[.7 * k(2, .24), .6 * k(1, .30), z])
+    Ra = A.de_quat(C["arma_q"])
+    pux = (232 + 5 * k(2, .30)) / 1000
+    nock = vez(Ra, np.c_[np.full(T, NOCK[0]), pux, np.full(T, NOCK[1])]) + C["arma_p"]
+    D = -Ra[:, :, 1]
+    fd = vez(A.eixo_ang((0, 0, 1), np.full(T, 9.8)), D)
+    nd = vez(A.eixo_ang(fd, np.full(T, -ROLA)), np.cross(Ra[:, :, 2], fd))
+    C["fle_d"], C["maoR"], C["dedR"], C["palR"] = D, palma_do_gancho(c, nock, fd, nd), fd, nd
+    C["mao_deR"] = np.tile(np.array(GANCHO, float), (T, 1))
+    C.vento = np.tile([0, -.8, 0.], (T, 1))
+    M, rel = c.ciclo(C, vento=C.vento, tetos=TETO)
+    por_fora(c, M)
+    return fecha(c, M, rel, ciclo=True, vento=C.vento, r=R_TRANCA + .009)
+
+
+def por_fora(c, M):
+    """No ciclo de recuar o joelho sobe contra a túnica e a outra perna estica-se para trás: a frente e a cauda andam com as coxas. Resolve três voltas e fica com a do meio, para a emenda fechar."""
+    n = len(M[P + "Hips"]) - 1
+    tres = lambda x: np.concatenate([x[:n], x[:n], x])  # noqa: E731
+    for pano, ossos in ((["tunica_frente"], ["sec_saia_FE1", "sec_saia_FD1"]), (["tunica_tras"], ["sec_saia_T1"])):
+        N = {o: tres(x) for o, x in M.items()}
+        print("   túnica por fora da coxa (mm, graus):", c.desencosta(N, pano, PERNAS, ossos, folga=.005, custo=.3, liso=8.))
+        for o in ossos:
+            M[o] = N[o][n:2 * n + 1].copy()
+            M[o][-1] = M[o][0]
+
+
 def correr(c):
     """Corre como quem fura o mato: tronco 14° à frente, arco deitado ao longo da corrida, a direita tapa a boca da aljava para as flechas não baterem; a trança voa."""
     T = 19
@@ -721,7 +770,7 @@ PERNAS = ["calca_E", "calca_D"]
 FICHA = A.Ficha(
     slug="sancha-rodrigues", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_PEGA, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", *ARCO, "sec_aljava", *TRANCA), montado=montado,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": disparar, "hit": apanhar, "alert": alertar, "death": morrer},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": disparar, "hit": apanhar, "alert": alertar, "death": morrer, "walk_back-loop": recuar},
     obst={"Head": ("cabeca",), "Spine2": ("tunica_corpo",), "Spine1": ("tunica_corpo",), "Hips": ("tunica_corpo", "tunica_frente", "tunica_tras", "cinto", "aljava")}, obst_alto={"Spine2": ("tunica_corpo",), "Spine1": ("tunica_corpo",)},
     polegares={"Left": "fecha"},
     r_alto=.050, r_ante=.042, r_mao=.030,

@@ -11,8 +11,8 @@ Regravar os avulsos: `python3 personagens/sancha-rodrigues/props.py` (~2 min). F
 | `aljava` (com flechas) | `sec_aljava` | **844** / **298** (800 + 660 / 200 + 180) | `couro`, `madeira`, `pena` |
 | `pena` | `sec_tranca3` | **198** / **48** (200 / 50) | `pena`, `linho` |
 
-Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, sem a textura final. **Projétil: `props/flecha.glb`**, 138
-triângulos, atlas de 128, origem no entalhe. Nenhum prop dela tem metal.
+Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, sem a textura final, menos a flecha. **Projétil: `props/flecha.glb`**, 138
+triângulos, com a textura final recortada do atlas (`flecha_solta.py`; rode-o de novo se regravar os avulsos), origem no entalhe. Nenhum prop dela tem metal.
 
 ## Uso
 ```python
