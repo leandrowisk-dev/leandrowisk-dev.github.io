@@ -15,7 +15,10 @@ static func novo_no_mundo(da_partida: Palco, onde: Vector3, o_cortejo: Cortejo, 
 
 
 func _seguir() -> void:
-	var onde := cortejo.lugar(partida.lacaios.find(self))
+	var i := partida.lacaios.find(self)
+	var onde := partida.na_borda(i) if partida.dentro_da_cerca(partida.frade.position) else cortejo.lugar(i)
+	if partida.dentro_da_cerca(onde):  # o rasto passa por dentro
+		onde = partida.na_borda(i)
 	var d := Vector2(onde.x - position.x, onde.z - position.z).length()
 	velocidade = _passo * (float(_c["apressa_vezes"]) if d > float(_c["apressa_alem_de_m"]) else 1.0)
 	if d < 0.3:

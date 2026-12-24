@@ -111,4 +111,12 @@ signal osso_do_marco(onde: Vector3)
 ## Botão de contexto: "Dobre", "Usar" ou "".
 signal uso_mudou(texto: String)
 signal lugar_usado(nome: String, premio: String)
+## As atividades dos lugares do campo.
+signal atividade_comecou(id: String)
+## `como`: "feita", "saiu" ou "errou".
+signal atividade_parou(id: String, como: String)
+## Algo aconteceu num lugar ("cova_acende", "pedra_cai", "porta_abre"...): som e efeito escutam.
+signal no_lugar(que: String, onde: Vector3)
+## Uma barra em cima de um ponto, enquanto alguém emitir: 0 a 1.
+signal andamento(onde: Vector3, parte: float, cor: Color)
 signal aviso(texto: String, segundos: float)

@@ -181,6 +181,104 @@ func coluna_chega() -> void:
 	j.coluna.andou = j.coluna.total
 
 
+# --- lugares do campo ---
+
+## A `m` metros do meio do lugar, pelo lado de quem chega, sem encontros de estrada por perto.
+func lugar_de_fora(id: String, m: float) -> void:
+	j.encontros.clear()
+	var a := j.atividades.de(id)
+	var lado := (a.ponto("usar") - a.centro).normalized()
+	if lado == Vector3.ZERO:
+		lado = Vector3.BACK
+	for k in 24:
+		var p := a.centro + lado.rotated(Vector3.UP, 0.26 * (k / 2 + k % 2) * (1 if k % 2 else -1)) * m
+		if (j.terreno as TerrenoMundo).livre(p, 0.6):
+			_por(p, a.centro)
+			return
+
+
+## Em cima de um ponto do lugar: "laje/1", "vela/0", "bau/0"... Só ele: o exército fica onde está.
+func no_ponto(id: String, qual: String) -> void:
+	var a := j.atividades.de(id)
+	var partes := qual.split("/")
+	var alvo := a.ponto(partes[0], int(partes[1]))
+	j.frade.position = j.terreno.limitar(alvo.lerp(a.centro, 0.12), alvo, 0.3)
+	j.frade.olhar_para(alvo if alvo.distance_to(j.frade.position) > 0.2 else a.centro)
+	(jogo.get("camera") as Node).call("saltar")
+
+
+func proxima_cova() -> void:
+	var a := j.atividades.de("covas_dos_rocadores") as AtividadeCovas
+	if a.passo_de == AtividadeCovas.Passo.PISA:
+		j.frade.position = a.ponto("cova", a.ordem[a.certas])
+
+
+func cova_errada() -> void:
+	var a := j.atividades.de("covas_dos_rocadores") as AtividadeCovas
+	for k in 7:
+		if k not in a.ordem:
+			j.frade.position = a.ponto("cova", k)
+			return
+
+
+## Fica ao pé de um veio que ainda aguenta.
+func ao_pe_do_veio() -> void:
+	var a := j.atividades.de("pedreira_da_ponte") as AtividadePedreira
+	for i in a.restam.size():
+		if a.restam[i] > 0:
+			var v := a.ponto("veio", i)
+			j.frade.position = j.terreno.limitar(a.centro, v + (a.centro - v).normalized() * 1.5, 0.3)
+			return
+
+
+func no_meio(id: String) -> void:
+	j.frade.position = j.terreno.limitar(j.frade.position, j.atividades.de(id).centro, 0.3)
+
+
+## Falta uma pedra só.
+func quase_tudo_quebrado() -> void:
+	(j.atividades.de("pedreira_da_ponte") as AtividadePedreira).restam.assign([0, 0, 1])
+
+
+func comporta_quase() -> void:
+	var a := j.atividades.de("moinho_do_passadico")
+	j.frade.position = j.terreno.limitar(a.centro, a.ponto("comporta") + Vector3(-1.5, 0, 1.0), 0.3)
+	j.atividades.ferir("moinho_do_passadico", 58)
+
+
+func forno_quase() -> void:
+	(j.atividades.de("carvoaria_do_cepo") as AtividadeCarvoaria).tempo = 18.5
+
+
+func sem_guarda() -> void:
+	for b in j.atividades.bandos():
+		if b.fase == Bando.Fase.ACORDADO or b.fase == Bando.Fase.DORMINDO:
+			b.dar_por_vencido()
+
+
+## O vale já andado: três feitos, um fechado, dois por fazer e um só visto de longe.
+func mapa_andado() -> void:
+	for a in j.atividades.todas:
+		j.mundo.visitas[a.id] = EstadoDoMundo.Visita.VISITADO
+	for id: String in ["covas_dos_rocadores", "ermida_da_charneca", "moinho_do_passadico"]:
+		if id not in j.usados:
+			j.usados.append(id)
+		j.atividades.de(id).estado = Atividade.Estado.FEITA
+	j.mundo.visitas["arraial_da_vigia"] = EstadoDoMundo.Visita.DESCOBERTO
+	j.atividades.de("moinho_do_passadico").zerar(270.0)
+
+
+func no_mapa(id: String) -> void:
+	(jogo.get("mapa") as Mapa).escolher(id)
+
+
+## Virado para a ronda, dentro do que ela enxerga.
+func na_vista_da_ronda() -> void:
+	var q := (j.atividades.de("arraial_da_vigia") as AtividadeArraial).olho()
+	if q:
+		j.frade.position = j.terreno.limitar(q.position, q.position + q.global_basis.z * 3.4, 0.3)
+
+
 ## O que os roteiros perguntam.
 func estado() -> Dictionary:
 	var corre := _casal().mensageira

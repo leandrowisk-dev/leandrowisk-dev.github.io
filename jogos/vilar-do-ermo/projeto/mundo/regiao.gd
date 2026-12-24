@@ -189,6 +189,9 @@ func _montar(d: Dictionary, a_semente: int) -> void:
 	for p in lugares:
 		for t in p.tranqueiras:
 			terreno.por_tranqueira(t["id"], t["c"], Vector2(float(t["larg"]) / 2.0 + 0.1, 0.5), t["giro"])
+	for l in locais.lista:
+		for t: Dictionary in l["passagens"]:
+			terreno.por_passagem(t["id"], t["c"], t["meia"], t["giro"])
 	terreno.pronto()
 	terreno.fechar_bolsoes(em3(inicio))
 	Preparo.passagens(self)

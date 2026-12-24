@@ -27,7 +27,6 @@ const TEXTOS := {
 	"emprestado": ["O sino só ouve quem você ergueu"],
 	"faixa": ["Chão aceso: saia. Depois as lâminas prendem: bata"],
 	"guarda": ["Linha fechada aguenta. Bata na lâmina presa, estale, ou derrube quem grita"],
-	"usar": ["Há algo aqui: toque em Usar", "Há algo aqui: aperte F"],
 }
 
 ## Ditos toda vez que acontecem: é o que mudou na luta agora.
@@ -45,6 +44,8 @@ const COLUNA := {
 	"caiu": ["Nenhum deles chegou", "{de} tem {n} defensores a menos"],
 	"praca": ["{para} está livre", "Os que vieram caíram na praça"],
 }
+## Prefixo do conselho de cada tipo de lugar do campo.
+const LUGAR := "lugar_"
 const DEBANDOU := "Os que marchavam fugiram: não têm mais para onde voltar"
 const RECADO_S := 7.0
 
@@ -63,6 +64,7 @@ var _pedido_em: Dictionary = {}
 
 
 func _ready() -> void:
+	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void: _livre = maxf(_livre, 4.5))  # o prêmio primeiro
 	Eventos.opcoes_mudaram.connect(func(erguer: bool, _c: bool) -> void:
 		if erguer:
 			dizer("erguer"))
@@ -109,9 +111,6 @@ func _ready() -> void:
 				dizer(h)
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
-	Eventos.uso_mudou.connect(func(t: String) -> void:
-		if t == "Usar":
-			dizer("usar"))
 
 
 func dizer(o_que: String) -> void:
@@ -152,6 +151,7 @@ static func frases() -> Array[String]:
 	for t: Array in COLUNA.values():
 		saida.append_array(t)
 	saida.append(DEBANDOU)
+	saida.append_array(TextosDosLugares.frases())
 	saida.append("Acharam que você acabou: foram para casa")
 	saida.append("Gente de armados: Chega em Tributo parado")
 	saida.append("O morto contou: Quem manda em é")
@@ -181,11 +181,11 @@ func _physics_process(delta: float) -> void:
 		var c := jornada.conquista_aqui()
 		if qual == "dobre" and (c == null or c.etapa != Conquista.Etapa.DOBRE):
 			return
-		if qual in DA_HORA and jornada.tempo - float(_pedido_em[qual]) > VENCE_S:
+		if (qual in DA_HORA or qual.begins_with(LUGAR)) and jornada.tempo - float(_pedido_em[qual]) > VENCE_S:
 			vistos.erase(qual)
 			return
 		_livre = DURA + 0.3
-		var t: Array = TEXTOS[qual]
+		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
 		Eventos.aviso.emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
 
 
@@ -199,10 +199,14 @@ func _reparar() -> void:
 		dizer("colher")
 	if jornada.comecou and jornada.lacaios.is_empty() and jornada.tempo > 40.0:
 		dizer("sozinho")
-	if not jornada.tranqueira_perto(f.position, 7.0).is_empty():
+	var lenha := jornada.tranqueira_perto(f.position, 7.0)
+	if not lenha.is_empty() and jornada.atividades.de(String(lenha["id"])) == null:  # a comporta do moinho tem a frase dela
 		dizer("tranqueira")
 	if jornada.sem_luta > 2.0 and jornada.ultimo_marco != Jornada.MOSTEIRO and jornada.marco_perto(f.position, 6.0) != "":
 		dizer("marco")
 	var c := jornada.conquista_aqui()
 	if c and c.etapa == Conquista.Etapa.DOBRE:
 		dizer("dobre")
+	var a := jornada.atividades.aqui()
+	if a and jornada.comecou and a.estado in [Atividade.Estado.LIVRE, Atividade.Estado.ANDANDO]:
+		dizer(LUGAR + String(a.local["tipo"]))

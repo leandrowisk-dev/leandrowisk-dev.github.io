@@ -14,7 +14,12 @@ var _soltos: Array[Dictionary] = []
 var _lenha: Dictionary = {}
 
 
+## Quanto falta de uma atividade: {onde, parte, cor, t}
+var _feito: Dictionary = {}
+
+
 func _ready() -> void:
+	Eventos.andamento.connect(func(onde: Vector3, parte: float, cor: Color) -> void: _feito = {"onde": onde, "parte": clampf(parte, 0.0, 1.0), "cor": cor, "t": 0.25})
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -70,6 +75,11 @@ func _process(delta: float) -> void:
 		if _lenha["t"] <= 0.0 or _lenha["parte"] <= 0.0:
 			_lenha = {}
 		queue_redraw()
+	if not _feito.is_empty():
+		_feito["t"] -= delta
+		if _feito["t"] <= 0.0:
+			_feito = {}
+		queue_redraw()
 	if _soltos.is_empty():
 		return
 	for n in _soltos:
@@ -78,15 +88,21 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _barra(camera: Camera3D, onde: Vector3, parte: float, cor: Color) -> void:
+	var c := camera.unproject_position(onde)
+	draw_rect(Rect2(c - Vector2(74, 9), Vector2(148, 18)), Color(0.075, 0.07, 0.085, 0.9))
+	draw_rect(Rect2(c - Vector2(70, 5), Vector2(140.0 * parte, 10)), cor)
+
+
 func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
 	var fonte := get_theme_default_font()
 	if not _lenha.is_empty():
-		var c := camera.unproject_position(_lenha["onde"])
-		draw_rect(Rect2(c - Vector2(74, 9), Vector2(148, 18)), Color(0.075, 0.07, 0.085, 0.9))
-		draw_rect(Rect2(c - Vector2(70, 5), Vector2(140.0 * float(_lenha["parte"]), 10)), Color(0.85, 0.62, 0.32))
+		_barra(camera, _lenha["onde"], _lenha["parte"], Color(0.85, 0.62, 0.32))
+	if not _feito.is_empty():
+		_barra(camera, _feito["onde"], _feito["parte"], _feito["cor"])
 	# uma letra só, esticada: tamanhos diferentes criariam uma folha de letras cada um. Contornos antes, para saírem juntos
 	for contorno: bool in [true, false]:
 		for n in _soltos:

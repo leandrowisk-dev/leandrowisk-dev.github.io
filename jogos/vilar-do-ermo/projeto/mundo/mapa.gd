@@ -18,6 +18,8 @@ var sem_viagem := ""
 var sabido: Dictionary = {}
 ## O que dizer da coluna: {nome, linhas}. Vazio = não há. O desenho dela vai em `folha.coluna`.
 var coluna: Dictionary = {}
+## Lugar do campo -> o que falta e o que se ganha, linha por linha.
+var do_campo: Dictionary = {}
 var _quadro := PanelContainer.new()
 var _nome := Estilo.rotulo("", 34)
 var _texto := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
@@ -128,7 +130,10 @@ func escolher(id: String) -> void:
 			if q["id"] == id:
 				_nome.text = q["nome"]
 				linhas.append(TIPOS_DE_LOCAL.get(q["tipo"], q["tipo"]))
-				linhas.append("Já esteve lá." if estado.visitas[id] == EstadoDoMundo.Visita.VISITADO else "Visto de longe.")
+				if do_campo.has(id):
+					linhas.append_array(do_campo[id] as Array)
+				else:
+					linhas.append("Já esteve lá." if estado.visitas[id] == EstadoDoMundo.Visita.VISITADO else "Visto de longe.")
 	if viaja and sem_viagem != "":
 		linhas.append(sem_viagem)
 	_texto.text = "\n".join(linhas)

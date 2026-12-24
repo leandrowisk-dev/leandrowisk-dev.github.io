@@ -63,6 +63,8 @@ var vaga_olha := Vector3.INF
 var cobertura := 1.0
 ## Da linha, mas fora do golpe junto: defende-se de quem chega perto (o Capataz).
 var vaga_se_defende := false
+## Vai primeiro em quem está nesta lista (os lacaios das lajes).
+var prefere: Array[Lutador] = []
 ## No golpe junto, quem apanha dele: Callable(Campones) -> Array de Lutador. Vazio = golpe comum.
 var _quem_pega := Callable()
 ## Saiu de casa de costas para o Venâncio: por este tempo não reage e apanha em dobro.
@@ -730,6 +732,11 @@ func _recuar() -> void:
 func _escolher_alvo() -> Lutador:
 	var frade := partida.frade
 	var isca: Lutador = null
+	for l: Variant in prefere:
+		if _alvejavel(l) and partida.vez.livre(l, self) and (isca == null or distancia(l) < distancia(isca)):
+			isca = l
+	if isca:
+		return isca
 	var ate := float(ficha.get("procura_lacaio_a", 0.0) if ficha["alvo_preferido"] == "lacaio" else ficha.get("desvia_para_lacaio_a", 0.0))
 	for l in partida.lacaios:
 		if _alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \

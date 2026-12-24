@@ -240,7 +240,34 @@ func mostrar_praca(onde: Vector3, raio: float) -> void:
 		_praca.scale = Vector3.ONE * raio
 
 
+## Lugares do campo: o que cada acontecimento levanta. Sempre com as nuvens que já existem.
+func _no_lugar(que: String, onde: Vector3) -> void:
+	match que:
+		"cova_certa", "laje", "veio_racha", "compasso_certo":
+			_soltar("alma" if que != "veio_racha" else "terra", onde + Vector3(0, 0.4, 0))
+		"vela_apaga":
+			_soltar("alma", onde)
+		"cova_errada", "compasso_errado":
+			_soltar("faisca", onde + Vector3(0, 0.8, 0))
+			camera.tremer(float(_r["tremor_golpe"]))
+		"porta_abre", "porta_fecha", "comporta":
+			_soltar("terra", onde + Vector3(0, 0.2, 0))
+			_soltar("cova", onde + Vector3(0, 0.1, 0))
+			camera.tremer(float(_r["tremor_queda"]))
+		"pedra_cai":
+			_soltar("terra", onde + Vector3(0, 0.3, 0))
+			_soltar("ossos", onde + Vector3(0, 0.3, 0))
+			camera.tremer(float(_r["tremor_estalo"]))
+		"veio_quebra":
+			_soltar("clarao", onde + Vector3(0, 0.6, 0))
+			_soltar("ossos", onde + Vector3(0, 0.6, 0))
+
+
 func _escutar_defesas() -> void:
+	Eventos.no_lugar.connect(_no_lugar)
+	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void:
+		_soltar("alma", frade.position + Vector3(0, 0.6, 0))
+		_abrir_onda(frade.position, 7.0, 0.9))
 	Eventos.mensageira_correu.connect(marcar)
 	Eventos.mensageira_parou.connect(func(_c: bool) -> void: marcar(null))
 	Eventos.ferro_batendo.connect(func(quem: Node3D, s: float) -> void: _gritar(quem, 7.0, s, BRASA, Campones.Estado.BATE))

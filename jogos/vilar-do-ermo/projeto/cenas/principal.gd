@@ -92,7 +92,10 @@ func _escutar() -> void:
 		_guardar())
 	Eventos.heroi_mudou.connect(func() -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))  # peça ou ponto: salva logo que der
 	Eventos.item_pego.connect(func(i: Dictionary, cabe: bool) -> void: Eventos.aviso.emit(Itens.nome(i) if cabe else "Bolsa cheia", 2.0))
-	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void: Eventos.aviso.emit("%s: %s" % [nome, premio], 4.0))
+	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void:
+		hud.anunciar(premio.left(1).to_upper() + premio.substr(1), Estilo.VERDE, 3.2)
+		Eventos.aviso.emit("%s: feito" % nome, 4.0)
+		_guardar())
 	Eventos.jogo_salvo.connect(func() -> void: _salvo_ha = 0.0)
 
 
@@ -114,6 +117,8 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_coluna.frade = partida.frade
 	hud.da_coluna.jornada = partida
+	hud.convite.frade = partida.frade
+	hud.convite.jornada = partida
 	hud.faixa.jornada = partida
 	hud.faixa.calar()
 	for quem: Node in [controle, efeitos, sons]:
@@ -227,6 +232,9 @@ func _abrir_mapa() -> void:
 	for id: String in partida.conquistas:
 		mapa.sabido[id] = partida.noticias.no_mapa(id)
 	_contar_da_coluna()
+	mapa.folha.feitos = partida.usados
+	for a in partida.atividades.todas:
+		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
 	mapa.contas_ganhas = partida.heroi.contas_ganhas()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
@@ -360,6 +368,8 @@ func _dizer_onde() -> void:
 		texto = partida.mundo.local_atual["nome"]
 	elif c.distance_to(partida.regiao.inicio) < 20.0:
 		texto = "São Romão do Ermo"
+	if partida.gume_s > 0.0:
+		texto += "   Fio novo +%d%%: %s" % [roundi(partida.gume_pct), _conta_regressiva(partida.gume_s)]
 	hud.dizer_onde(texto)
 	hud.dizer_objetivo(_objetivo(l))
 	hud.dizer_marcha(_da_coluna())
@@ -379,6 +389,9 @@ func _dizer_onde() -> void:
 func _objetivo(l: Planta) -> String:
 	if not partida.comecou:
 		return ""
+	var a := partida.atividades.aqui()
+	if a and a.estado != Atividade.Estado.FEITA:
+		return a.frase()
 	if l and partida.conquistas.has(l.id) and not partida.mundo.tomado(l.id):
 		var c: Conquista = partida.conquistas[l.id]
 		match c.etapa:
@@ -706,6 +719,46 @@ func recado_na_tela() -> String:
 
 func noticia_na_tela() -> bool:
 	return hud.conselho().begins_with("O morto contou")
+
+
+## Em que ponto está o lugar do campo em que ele está: "livre", "andando", "fechada", "feita" ou "".
+func lugar_aqui() -> String:
+	var a := partida.atividades.aqui()
+	return ["livre", "andando", "fechada", "feita"][a.estado] if a else ""
+
+
+func lugares_feitos() -> int:
+	return partida.usados.size()
+
+
+## As covas já mostraram a ordem e esperam os pés dele?
+func covas_esperam() -> bool:
+	return (partida.atividades.de("covas_dos_rocadores") as AtividadeCovas).passo_de == AtividadeCovas.Passo.PISA
+
+
+func cova_brilha() -> bool:
+	return (partida.atividades.de("covas_dos_rocadores") as AtividadeCovas).brilha >= 0
+
+
+func anta_aberta() -> bool:
+	return (partida.atividades.de("anta_da_moura") as AtividadeAnta).aberta
+
+
+func pedra_vem() -> bool:
+	return not (partida.atividades.de("pedreira_da_ponte") as AtividadePedreira).pedra.is_empty()
+
+
+func mo_gira() -> bool:
+	return (partida.atividades.de("moinho_do_passadico") as AtividadeMoinho).girando()
+
+
+func mo_na_marca() -> bool:
+	var m := partida.atividades.de("moinho_do_passadico") as AtividadeMoinho
+	return m.girando() and (m.volta > 0.93 or m.volta < 0.02) and not partida.frade.preso()
+
+
+func brasa_alta() -> bool:
+	return (partida.frade as Frade).brasa() >= 10
 
 
 func ela_corre() -> bool:

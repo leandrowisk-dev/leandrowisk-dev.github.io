@@ -1,7 +1,7 @@
 extends Node
 ## Mede a conquista: o piloto joga o vale numa ordem e cada tentativa de quarteirão, chefe e dobre é contada.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_jornada.tscn -- --ordem=casal_do_souto,vilar_do_ermo,pedralva
-##   --sementes=0-3 [--estrategia=misturar] [--esquiva=0.65] [--vagar=1] [--limite=2400] [--ossario=1] [--ajuste=lacaio/dano:6]
+##   --sementes=0-3 [--estrategia=misturar] [--esquiva=0.65] [--vagar=1] [--limite=2400] [--ossario=1] [--ajuste=lacaio/dano:6] [--lugares=1 (todos) ou ids]
 
 var _j: Jornada
 var _p: Node
@@ -11,7 +11,7 @@ var _nome := ""
 
 
 func _ready() -> void:
-	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5"}
+	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -52,7 +52,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t
 				ajuste = ajuste.trim_prefix(t + ":")
@@ -130,7 +130,9 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_habitos = []
 	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
 	add_child(_j)
-	_p = (load("res://testes/piloto_mundo.gd") as GDScript).new()
+	_p = (load("res://testes/piloto_mundo.gd" if op["lugares"] == "0" else "res://testes/piloto_lugares.gd") as GDScript).new()
+	if op["lugares"] not in ["0", "1"]:
+		_p.set("quais", Array(String(op["lugares"]).split(",")))
 	_p.set("ordem", Array(String(op["ordem"]).split(",")))
 	_p.set("corta", float(op["corta"]))
 	_p.set("sem_ossario", op["ossario"] == "0")
@@ -151,11 +153,14 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 			break
 	if _j.tempo >= limite:
 		trava = 999.0
+	var a := _j.atividades.aqui()
+	if trava >= 150.0 and a:
+		print("TRAVOU NO LUGAR %s: %s, '%s', botão '%s', lacaios %s" % [a.id, Atividade.Estado.keys()[a.estado], a.frase(), _j.uso_aqui(), _j.lacaios.map(func(l: Lacaio) -> String: return "%s posto %s pronto %s" % [l.position.snappedf(0.1), l.posto.snappedf(0.1) if l.posto != Vector3.INF else "-", l.pronto])])
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
-		"lutas": _lutas,
+		"lutas": _lutas, "lugares": _p.get("diario"),
 		"habitos": _habitos,
 		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))
 	_p.queue_free()

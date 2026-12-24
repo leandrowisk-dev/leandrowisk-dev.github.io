@@ -224,12 +224,11 @@ func _mo(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	p.tronco("cantaria", o * Vector3(0, 0.25, 0), o * Vector3(0, 0.275, 0), 0.14, 0.14, GRANITO, 6, ESCURO)
 
 
-## A mó que marca o compasso: deitada num pé de pedra, com um risco claro na borda.
+## A mó que marca o compasso: deitada num pé de pedra. O risco que roda é de `SinaisDosLugares`.
 func _mo_do_compasso(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	p.tronco("muro", t.origin, t * Vector3(0, 0.5, 0), 1.0, 0.95, GRANITO * 0.85, 12)
 	p.tronco("cantaria", t * Vector3(0, 0.48, 0), t * Vector3(0, 0.74, 0), 1.1, 1.1, GRANITO, 14, GRANITO * 1.12)
 	p.tronco("madeira", t * Vector3(0, 0.7, 0), t * Vector3(0, 1.15, 0), 0.12, 0.1, MADEIRA, 6, MADEIRA)
-	p.caixa("cal", _em(t, 0, 0.745, 0.72), Vector3(0.14, 0.03, 0.7), Color(0.75, 0.68, 0.5))
 
 
 # --- carvoaria ---
@@ -331,16 +330,13 @@ func _vigia(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 
 # --- ermida ---
 
-## Vela grossa num pé de pedra.
+## Velas grossas num pé de pedra. A chama, que apaga, é de `SinaisDosLugares`.
 func _vela(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
 	p.caixa("cantaria", _em(t, 0, 0.3, 0), Vector3(0.42, 0.6, 0.42), GRANITO * 0.95)
 	for k in 3:
 		var o := t * Vector3([0.0, -0.11, 0.1][k], 0.6, [0.05, -0.06, -0.09][k])
 		var h: float = [0.34, 0.22, 0.27][k]
 		p.tronco("cal", o, o + Vector3(0, h, 0), 0.055, 0.05, Color(0.72, 0.66, 0.5), 6, Color(0.8, 0.72, 0.52))
-		var v := Vector3(0.7, 0, 0.7)
-		var u := Vector3(0.7, 0, -0.7) * 0.04
-		p.quadro("luz", [o + Vector3(0, h, 0) - u, o + Vector3(0, h, 0) + u, o + Vector3(0, h + 0.17, 0), o + Vector3(0, h + 0.17, 0)], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], v, [Color(1.0, 0.75, 0.35)])
 
 
 # --- travessias ---

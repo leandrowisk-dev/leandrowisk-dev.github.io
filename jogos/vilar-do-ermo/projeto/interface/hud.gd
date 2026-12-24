@@ -34,6 +34,8 @@ var de_fora := AlvoDeFora.new()
 var da_coluna := PontaDaColuna.new()
 ## O recado grande dela, e a linha que fica enquanto ela marcha.
 var faixa := FaixaDaColuna.new()
+## Lugar do campo por fazer, fora da vista.
+var convite := ConviteDoLugar.new()
 var _marcha := Estilo.rotulo("", 24, PontaDaColuna.VERMELHO.lightened(0.3))
 ## Texto que chegou com a faixa na tela: {rótulo: Callable}. Só o último de cada.
 var _depois: Dictionary = {}
@@ -54,6 +56,7 @@ func _ready() -> void:
 	_jogo.add_child(_chefe)
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_coluna)
+	_jogo.add_child(convite)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(polegar)
@@ -80,6 +83,7 @@ func _ready() -> void:
 		_jogo.add_child(l)
 	_jogo.add_child(faixa)
 	da_coluna.faixa = faixa
+	convite.faixa = faixa
 	_preto.color = Color(0.02, 0.02, 0.03)
 	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -132,15 +136,15 @@ func jogando(sim: bool) -> void:
 	_jogo.visible = sim
 
 
-func anunciar(texto: String, cor := Estilo.TEXTO) -> void:
+func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9) -> void:
 	if faixa.na_tela():
-		_depois["anuncio"] = anunciar.bind(texto, cor)
+		_depois["anuncio"] = anunciar.bind(texto, cor, segundos)
 		return
 	_anuncio.text = texto
 	_anuncio.add_theme_color_override("font_color", cor)
 	if _anda:
 		_anda.kill()
-	_anda = _aparecer(_anuncio, 1.9)
+	_anda = _aparecer(_anuncio, segundos)
 
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
@@ -160,6 +164,7 @@ func ensaiar(tela: String) -> void:
 				l.text = "".join(letras.keys()) + "0123456789"
 				l.modulate.a = 1.0
 			_uso.show()
+			convite.ensaio = true
 			_numeros.ensaiar()
 		"coluna":
 			jogando(true)
@@ -188,6 +193,7 @@ func descansar() -> void:
 	jogando(false)
 	_dor = 0.0
 	da_coluna.ensaio = false
+	convite.ensaio = false
 	faixa.ensaio = false
 	faixa.calar()
 	dizer_marcha("")
@@ -309,7 +315,7 @@ func _arrumar() -> void:
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
 	# deitado, começa depois da barra e das contas: por cima delas não se lia
-	var comeca := 30.0 if em_pe else 470.0
+	var comeca := 30.0 if em_pe else 512.0
 	var larg := minf(tela.x - comeca - 30.0, 760.0)
 	_conselho.size = Vector2(larg, 40)
 	faixa.size = Vector2(larg, FaixaDaColuna.ALTO)

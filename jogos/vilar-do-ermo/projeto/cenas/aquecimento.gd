@@ -69,6 +69,7 @@ func lista() -> Array[Dictionary]:
 		l.append({"nome": "mundo:" + tinta, "faz": func() -> void: _palco.add_child(partida.blocos.amostra(tinta, _lugar(0, 1))), "quadros": 0})
 	l.append({"nome": "mundo:tranqueira", "faz": _tranqueira, "quadros": 0})
 	l.append({"nome": "mundo:sinais_da_defesa", "faz": _sinais, "quadros": 0})
+	l.append({"nome": "mundo:sinais_dos_lugares", "faz": func() -> void: _palco.add_child(SinaisDosLugares.amostra(_lugar(-1, 1))), "quadros": 0})
 	for tipo in inimigos():
 		l.append({"nome": "inimigo:" + tipo, "faz": _inimigo.bind(tipo), "quadros": 0})
 	for elite: bool in [false, true]:

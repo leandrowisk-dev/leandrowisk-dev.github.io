@@ -197,8 +197,46 @@ def corno():
                  *[(d, 1.5 * couro) for d in (0.0, 0.8, 1.2, 1.6, 2.4, 2.8, 3.0)])
 
 
+def cova():
+    """Uma cova acende: sino de barro, curto e baixo."""
+    return sino(494, 0.7, 0.16)
+
+
+def sopro():
+    """Vela apagada de um sopro."""
+    t = tempo(0.45)
+    return ruido(0.45, 700, 4200) * np.sin(np.pi * np.clip(t / 0.45, 0, 1)) ** 1.6 * queda(0.45, 0.14)
+
+
+def pedra_arrasta():
+    """Laje de pedra que raspa e assenta."""
+    t = tempo(1.0)
+    raspa = ruido(1.0, 70, 650) * (0.65 + 0.35 * np.sin(2 * np.pi * 17 * t)) * np.sin(np.pi * np.clip(t / 0.95, 0, 1)) ** 0.6
+    return somar(1.25, (0, 0.8 * raspa), (0.85, tom(58, 0.4) * queda(0.4, 0.08) + 0.5 * ruido(0.4, 60, 500) * queda(0.4, 0.05)))
+
+
+def pedrisco():
+    """Pedra miúda que rola antes da grande."""
+    return somar(0.7, *[(0.05 * i + 0.013 * (i % 4), (0.9 - 0.05 * i) * ruido(0.05, 900, 4800) * queda(0.05, 0.007)) for i in range(11)])
+
+
+def pedra_cai():
+    return tom(80 * np.exp(-tempo(0.8) * 5) + 34, 0.8) * queda(0.8, 0.13) + 0.8 * ruido(0.8, 60, 1500) * queda(0.8, 0.07)
+
+
+def mo_passa():
+    """A marca da mó passa no batente: um toque seco de madeira."""
+    return tom(520, 0.12) * queda(0.12, 0.018) + 0.5 * ruido(0.12, 600, 2600) * queda(0.12, 0.008)
+
+
+def achado():
+    """O prêmio de um lugar: três sinos que sobem."""
+    return somar(1.7, *[(0.14 * i, 0.6 * sino(f, 1.2, 0.34)) for i, f in enumerate((392, 523, 784))])
+
+
 SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno]
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
+        cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado]
 
 if __name__ == "__main__":
     for f in SONS:

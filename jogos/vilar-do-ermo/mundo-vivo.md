@@ -250,3 +250,15 @@ Tocha na serra, sino no nevoeiro, chuva, gente que avisa, moinho, pedreira. **N�
 8. Pessoa em rotina que chega à cidade deixa 2 defensores na entrada, sem aumentar o total.
 9. Ler 4 nomes dá +3 de calor máximo, e isso continua depois de fechar e abrir.
 10. Nevoeiro à noite não deixa inimigo ilegível, e ninguém acorda a menos de 6 m nem a mais de 12 m.
+
+## 8. O que ficou diferente do desenho (as sete atividades, construídas)
+- **Começo:** covas e carvoaria começam pelo botão. Pedreira e arraial começam ao entrar. Na ermida, o botão apaga a vela.
+- **Covas:** com gente lutando, o relógio para e o passo errado não conta. Tocar a campainha de novo repete a ordem, sem devolver o tempo.
+- **Carvoaria:** sair do pé do forno depois de 1 s fecha por 300 s. O calor que passou do máximo é a parte clara da barra e cai 0,5 por segundo.
+- **Anta:** o que se mexe é uma pedra na entrada do corredor, não o chapéu. O botão "Deixar" põe o lacaio na laje; ele não sai para lutar.
+- **Arraial:** só a ronda enxerga (o chão mostra até onde); os parados só ouvem. Correr lá dentro chama os lacaios junto.
+- **Pedreira:** lacaio fora de luta sai de baixo da pedra sozinho; em luta, não.
+- **Moinho:** quem vem no terceiro erro é um Cepo comum: não há modelo de moleiro. Vale a hora em que o golpe começa, não a do impacto.
+- **Elites:** agora continuam no exército depois de fechar e abrir. Com as contas cheias, o prêmio das covas toma o lugar de um comum.
+- **Sinal:** a câmera só vê uns 9 m, então o feixe de luz não basta. Até 48 m, um disco na beira da tela dá o nome e os metros, só com sossego e só até o prêmio sair uma vez.
+- **Não feitos nesta leva:** pessoas em rotina, nomes, segredos, dia e tempo, animais (critérios 8, 9 e 10).

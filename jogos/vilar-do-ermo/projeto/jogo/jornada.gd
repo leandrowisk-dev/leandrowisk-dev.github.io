@@ -26,7 +26,9 @@ var destino := ""
 var sem_luta := 99.0
 var tempo := 0.0
 var mortes := 0
+## Lugares do campo que já deram o prêmio.
 var usados: Array = []
+var atividades: Atividades
 var tributos: Dictionary = {}
 var gume_pct := 0.0
 var gume_s := 0.0
@@ -38,6 +40,7 @@ var _nasce := 0.0
 var _apos_morte := false
 var destino_da_viagem := ""
 var _gesto := ""
+var _brasa_salva := 0
 var _fim := 0.0
 var _uso := ""
 var _resposta_da_lenha := 0.0
@@ -45,9 +48,11 @@ var _primeiro: Bando
 var _exercito_salvo := 0
 ## Quantos dos salvos eram emprestados do ossário.
 var _emprestados_salvos := 0
+var _elites_salvos := 0
 var noticias: Noticias
 var coluna: Coluna
 var sinais: SinaisDaDefesa
+var luzes: SinaisDosLugares
 var _m: Dictionary = Dados.tabela("mundo")
 var _rpg: Dictionary = Dados.tabela("rpg")
 var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
@@ -78,6 +83,11 @@ func preparar(com: Dictionary) -> void:
 	mundo = EstadoDoMundo.new(regiao, corrupcao, ceu)
 	cortejo = Cortejo.new(terreno as TerrenoMundo)
 	despojos = Despojos.new(self)
+	atividades = Atividades.new(self, mundo)
+	atividades.feita.connect(_lugar_feito)
+	for l in regiao.locais.lista:
+		for t: Dictionary in l["passagens"]:
+			terreno.fechar(t["id"])
 	noticias = Noticias.new(conquistas, mundo)
 	coluna = Coluna.new(self, regiao, mundo, conquistas)
 	coluna.acabou.connect(_coluna_acabou)
@@ -100,6 +110,8 @@ func _ready() -> void:
 		add_child(blocos)
 		sinais = SinaisDaDefesa.new(blocos)
 		add_child(sinais)
+		luzes = SinaisDosLugares.new(atividades)
+		add_child(luzes)
 		var pendao := Estandarte.new()
 		pendao.coluna = coluna
 		add_child(pendao)
@@ -117,12 +129,13 @@ func _ready() -> void:
 		ritmo.foco = frade
 		ritmo.sempre = [frade.ator] as Array[Ator]
 		blocos.foco = frade
+		luzes.frade = frade if not em_paz else null
 		blocos.preparar(onde)
-	mundo.usou_no_local.connect(_usou_no_local)
 	Eventos.partida_comecou.emit(frade.vida, frade.vida_maxima)
 	aplicar_heroi()
+	(frade as Frade).aquecer(_brasa_salva, _brasa_salva)
 	for i in maxi(com_lacaios, _exercito_salvo):
-		nascer_do_marco(cortejo.lugar(i), false, i >= maxi(com_lacaios, _exercito_salvo) - _emprestados_salvos)
+		nascer_do_marco(cortejo.lugar(i), i < _elites_salvos, i >= maxi(com_lacaios, _exercito_salvo) - _emprestados_salvos)
 	if not em_paz:
 		_povoar()
 		_por_a_coluna_a_vista()
@@ -224,6 +237,9 @@ func _physics_process(delta: float) -> void:
 	for e in encontros:
 		_passo_do_encontro(e, delta)
 	_passo_da_coluna(delta)
+	if not em_paz:
+		atividades.passo(delta, sem_luta)
+		cerca = atividades.cerca()
 	if _primeiro:
 		_primeiro.passo(delta, sem_luta)
 		# o primeiro corpo foi colhido ou afundou: os mortos vêm do mesmo jeito
@@ -542,10 +558,11 @@ func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
 		var t := (conquistas[id] as Conquista).tranqueira_perto(de, ate)
 		if not t.is_empty():
 			return t
-	return {}
+	return atividades.tranqueira_perto(de, ate)
 
 
 func ferir_tranqueira(id: String, quanto: int) -> void:
+	atividades.ferir(id, quanto)
 	for l: String in conquistas:
 		(conquistas[l] as Conquista).ferir_tranqueira(id, quanto)
 
@@ -699,12 +716,12 @@ func inimigo_perto(raio_m: float) -> bool:
 
 # --- o botão que muda com o lugar ---
 
-## O que há para fazer aqui: "Dobre", "Usar" ou nada.
+## O que há para fazer aqui: "Dobre", o que o lugar do campo pede ("Tocar", "Apagar"...) ou nada.
 func uso_aqui() -> String:
 	var c := conquista_aqui()
 	if c and c.pode_dobrar(frade.position) and sem_luta > 1.0:
 		return "Dobre"
-	return "Usar" if not mundo.ponto_de_uso(frade.position).is_empty() and mundo.local_atual["id"] not in usados and sem_luta > 1.0 else ""
+	return atividades.rotulo() if comecou and not em_paz else ""
 
 
 func usar_aqui() -> bool:
@@ -713,11 +730,13 @@ func usar_aqui() -> bool:
 		"Dobre":
 			_gesto = "dobre"
 			(frade as Frade).gesto("summon", float(d["ritmo"]), float(regras["erguer"]["efeito_anim_s"]))
-		"Usar":
-			_gesto = "usar"
-			(frade as Frade).gesto("summon", float(d["ritmo"]), float(regras["erguer"]["efeito_anim_s"]))
-		_:
+		"":
 			return false
+		_:
+			var g := atividades.usar()
+			if not g.is_empty():
+				_gesto = "usar"
+				(frade as Frade).gesto(g["anim"], float(g["ritmo"]), float(g["efeito"]))
 	return true
 
 
@@ -728,17 +747,18 @@ func valer_uso() -> void:
 			if c:
 				c.comecar_dobre()
 		"usar":
-			mundo.usar(frade.position)
+			atividades.valer()
 		"viagem":
 			_chegar(destino_da_viagem)
 	_gesto = ""
 
 
-func _usou_no_local(local: Dictionary, _ponto: String, _onde: Vector2) -> void:
-	if local["id"] in usados or em_paz:
-		return
-	usados.append(local["id"])
-	Eventos.lugar_usado.emit(local["nome"], despojos.premiar_local(local))
+func _lugar_feito(a: Atividade) -> void:
+	Eventos.xp_ganha.emit(heroi.ganhar_xp(float(Dados.tabela("locais")["uso"]["xp_do_lugar"])) if not a.ja_deu else 0, frade.position)
+	var premio := despojos.dar(a.regra()["premio"], not a.ja_deu)
+	if a.id not in usados:
+		usados.append(a.id)
+	Eventos.lugar_usado.emit(a.local["nome"], premio)
 
 
 # --- viagem ---
@@ -774,8 +794,9 @@ func levar_para(onde: Vector3) -> void:
 			b.dormir_de_novo()
 	frade.position = terreno.limitar(onde, onde, 0.4)
 	cortejo.recomecar(frade.position, frade.global_basis.z)
+	cerca = atividades.cerca() if not em_paz else {}
 	for i in lacaios.size():
-		lacaios[i].position = terreno.limitar(frade.position, cortejo.lugar(i), 0.3)
+		lacaios[i].position = terreno.limitar(frade.position, cortejo.lugar(i), 0.3) if not dentro_da_cerca(frade.position) else na_borda(i)
 	if blocos:
 		blocos.preparar(frade.position)
 	sem_luta = 99.0
@@ -797,6 +818,7 @@ func _todos_os_bandos() -> Array[Bando]:
 		saida.append(e["bando"])
 	if coluna.ativa():
 		saida.append(coluna.bando)
+	saida.append_array(atividades.bandos())
 	return saida
 
 
@@ -841,6 +863,8 @@ func _voltar() -> void:
 	if _primeiro and _primeiro.fase != Bando.Fase.VENCIDO:
 		_primeiro.repovoar()
 	coluna.largar_a_luta()
+	atividades.largar()
+	perigo = {}
 	for c in camponeses.duplicate():  # quem fugia
 		c.queue_free()
 	camponeses.clear()
@@ -872,7 +896,8 @@ func to_dict() -> Dictionary:
 	for id: String in conquistas:
 		c[id] = (conquistas[id] as Conquista).to_dict()
 	return {"semente": regiao.semente, "heroi": heroi.to_dict(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
-		"tempo": tempo, "mortes": mortes, "usados": usados.duplicate(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
+		"tempo": tempo, "mortes": mortes, "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "brasa": (frade as Frade).brasa(),
+		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
 		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "coluna": coluna.to_dict(), "pendente": despojos.pendente.duplicate(true)}
 
 
@@ -887,11 +912,20 @@ func _repor(d: Dictionary) -> void:
 	tempo = float(d.get("tempo", 0.0))
 	mortes = int(d.get("mortes", 0))
 	usados = d.get("usados", [])
+	atividades.from_dict(d.get("lugares", {}), usados)
+	for a in atividades.todas:
+		if a is AtividadeAnta and (a as AtividadeAnta).aberta:
+			terreno.abrir((a as AtividadeAnta).porta())
+	var gume: Array = d.get("gume", [0.0, 0.0])
+	gume_pct = float(gume[0])
+	gume_s = float(gume[1])
+	_brasa_salva = int(d.get("brasa", 0))
 	tributos = d.get("tributos", {})
 	comecou = d.get("comecou", false)
 	quedas = int(d.get("quedas", 0))
 	_exercito_salvo = clampi(int(d.get("lacaios", 0)), 0, heroi.contas())
 	_emprestados_salvos = clampi(int(d.get("emprestados", 0)), 0, _exercito_salvo)
+	_elites_salvos = clampi(int(d.get("elites", 0)), 0, _exercito_salvo - _emprestados_salvos)
 	noticias.from_dict(d.get("noticias", {}))
 	despojos.pendente = d.get("pendente", {})
 	for l in regiao.lugares:

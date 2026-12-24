@@ -30,6 +30,7 @@ var _opcoes: Array = []
 var _habilidade := ""
 var _entre_golpes := 0.0
 var _vestido: Dictionary = {}
+var _esfria := 0.0
 
 
 static func novo(da_partida: Palco, onde: Vector3) -> Frade:
@@ -63,7 +64,7 @@ func aplicar_heroi() -> void:
 	vida_maxima = h.calor_maximo()
 	dano = h.dano()
 	if vivo():
-		vida = clampi(vida + maxi(vida_maxima - antes, 0), 1, vida_maxima)
+		vida = clampi(vida + maxi(vida_maxima - antes, 0), 1, maxi(vida_maxima, vida))
 	for encaixe in Itens.ENCAIXES:
 		var n := h.nivel_vestido(encaixe)
 		if n != int(_vestido.get(encaixe, 0)):
@@ -326,16 +327,36 @@ func _ao_impacto(acao: String) -> void:
 		_golpe_no_ponto()
 	elif acao == "cast" and _corpo:
 		_valeu = true
-		var ganho := mini(partida.calor_de(_corpo), vida_maxima - vida)
+		var ganho := mini(partida.calor_de(_corpo), maxi(vida_maxima - vida, 0))
 		mudar_calor(ganho)
 		_corpo.afundar(float(_colher["corpo_afunda_s"]))
 		Eventos.calor_colhido.emit(_corpo.global_position, ganho)
 
 
+## O que passou do máximo (brasa da carvoaria) não se perde quando ele ganha calor: só não sobe mais.
 func mudar_calor(quanto: int) -> void:
-	vida = clampi(vida + quanto, 0, vida_maxima)
+	vida = clampi(vida + quanto, 0, maxi(vida_maxima, vida))
 	vida_mudou.emit(vida, vida_maxima)
 	Eventos.calor_mudou.emit(vida, vida_maxima)
+
+
+## Calor que pode passar do máximo, até `a_mais` por cima. Esfria sozinho. Devolve quanto entrou.
+func aquecer(quanto: int, a_mais: int) -> int:
+	var antes := vida
+	vida = maxi(mini(vida + quanto, vida_maxima + a_mais), vida)
+	mudar_calor(0)
+	return vida - antes
+
+
+func brasa() -> int:
+	return maxi(vida - vida_maxima, 0)
+
+
+func _esfriar(delta: float) -> void:
+	_esfria = _esfria + delta * float(Dados.tabela("locais")["tipos"]["carvoaria"]["brasa_cai_por_s"]) if brasa() > 0 else 0.0
+	if _esfria >= 1.0:
+		_esfria -= 1.0
+		mudar_calor(-1)
 
 
 func _medir(quanto: int, de: Lutador) -> int:
@@ -370,6 +391,7 @@ func tropecar() -> void:
 
 func _pensar(delta: float) -> void:
 	_imune = maxf(_imune - delta, 0.0)
+	_esfriar(delta)
 	_entre_golpes -= delta
 	for qual: String in recargas:
 		recargas[qual] = maxf(float(recargas[qual]) - delta, 0.0)

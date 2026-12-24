@@ -34,7 +34,7 @@ func _construir(bruto: Dictionary, regra: Dictionary, semente: int) -> void:
 	_s.seed = semente + String(bruto["id"]).hash()
 	_local = {"id": bruto["id"], "nome": bruto["nome"], "tipo": bruto["tipo"], "c": Vector2(float(bruto["x"]), -float(bruto["avanco"])),
 		"raio": float(bruto.get("raio", regra.get("raio", 8))), "giro": deg_to_rad(float(bruto.get("giro", 0.0))), "dono": bruto.get("dono", ""),
-		"piso": "terra", "pontos": {}, "regra": regra}
+		"piso": "terra", "pontos": {}, "passagens": [], "regra": regra}
 	lista.append(_local)
 	if tipos.has(bruto["tipo"]):
 		(tipos[bruto["tipo"]] as Callable).call()
@@ -202,3 +202,4 @@ func _anta() -> void:
 		_por("pedra", Vector2.from_angle(a) * _s.randf_range(7.9, 8.6), Vector2(0.42, 0.34) * _s.randf_range(0.8, 1.35), a, _s.randf_range(0.7, 1.6))
 	_ponto("usar", Vector2(0, 4.2))
 	_ponto("dentro", Vector2(0, 0.4))
+	(_local["passagens"] as Array).append({"id": String(_local["id"]) + "_porta", "c": Planta.para_fora(_local, Vector2(0, 3.3)), "meia": Vector2(0.85, 0.18), "giro": _local["giro"]})

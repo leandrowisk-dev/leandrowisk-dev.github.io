@@ -327,17 +327,21 @@ func teste_escolha_da_cidade_so_uma_vez() -> void:
 	await _fechar()
 
 
+## As regras de cada lugar estão em `teste_lugares.gd`; aqui, só que o prêmio não se repete.
 func teste_usar_um_lugar_da_premio_uma_vez_so() -> void:
 	await _abrir()
 	_sem_gente()
-	var l: Dictionary = j.regiao.locais.lista[0]
-	j.levar_para(Regiao.em3(l["pontos"]["usar"][0]))
-	await _ate(func() -> bool: return j.uso_aqui() == "Usar", 3.0)
-	igual(j.uso_aqui(), "Usar", "botão no lugar")
+	_exercito(1)
+	var a := j.atividades.de("covas_dos_rocadores")
+	j.levar_para(a.ponto("usar"))
+	await _ate(func() -> bool: return j.uso_aqui() == "Tocar", 3.0)
+	igual(j.uso_aqui(), "Tocar", "botão no lugar")
 	(j.frade as Frade).pedir("usar")
-	confere(await _ate(func() -> bool: return l["id"] in j.usados, 4.0), "usar não valeu")
+	confere(await _ate(func() -> bool: return a.andando(), 4.0), "usar não valeu")
+	a.acabar()
+	igual(j.usados, ["covas_dos_rocadores"] as Array, "feito")
 	await _passos(120)
-	igual(j.uso_aqui(), "", "botão depois de usado")
+	igual(j.uso_aqui(), "", "botão depois de feito")
 	await _fechar()
 
 

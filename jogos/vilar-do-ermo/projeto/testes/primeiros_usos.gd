@@ -48,7 +48,7 @@ func _rodar() -> void:
 	_escolher("Começar")
 	_p = _jogo.get("partida")
 	_f = _p.frade
-	if _so == "jogando":
+	if _so in ["jogando", "nos_lugares"]:
 		await _jogando()
 		print("FIM")
 		return
@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _cidades, _paisagens, _avisos, _sons]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _cidades, _paisagens, _lugares, _avisos, _sons]:
 		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -71,13 +71,15 @@ func _rodar() -> void:
 
 ## Uma partida de verdade, do começo, com o piloto dos testes: nada montado à mão.
 func _jogando() -> void:
-	var piloto: Node = (load("res://testes/piloto_mundo.gd") as GDScript).new()
+	var piloto: Node = (load("res://testes/piloto_lugares.gd" if _so == "nos_lugares" else "res://testes/piloto_mundo.gd") as GDScript).new()
+	if _so == "nos_lugares":  # sem a ordem das cidades ele não sabe que lugares ficam no caminho
+		piloto.set("ordem", ["casal_do_souto", "vilar_do_ermo", "pedralva"])
 	add_child(piloto)
 	piloto.call("preparar", _p, "misturar", 7)
 	(_jogo.get("controle") as Node).process_mode = Node.PROCESS_MODE_DISABLED  # senão o direcional parado manda ficar
 	for i in 60:
 		await _passo("Jogando: trecho %d" % (i + 1), 1, func() -> void: pass, 3.0)
-		print("GRUPO trecho %d: %.0f s, %d quedas, %d lacaios, %s" % [i + 1, _p.tempo, _p.quedas, _p.lacaios.size(), _jogo.call("onde_estou")])
+		print("GRUPO trecho %d: %.0f s, %d quedas, %d lacaios, %s" % [i + 1, _p.tempo, _p.quedas, _p.lacaios.size(), _jogo.call("onde_estou")] + " feitos: %s" % [_p.usados])
 	piloto.queue_free()
 
 
@@ -306,8 +308,31 @@ func _paisagens() -> void:
 		await _duas("Paisagem: %s" % b, func() -> void: _jogo.call("por_em", onde.x, -onde.y), 1.0, func() -> void: _jogo.call("por_em", _p.regiao.inicio.x, -_p.regiao.inicio.y))
 
 
+## Cada atividade do campo: chegar, começar, tudo o que pode acontecer nela e o prêmio.
+func _lugares() -> void:
+	_jogo.call("dar_exercito", 7)
+	var nomes := {"cemiterio": ["cova_acende", "cova_certa", "cova_errada"], "carvoaria": ["vem_gente"], "anta": ["laje", "laje_solta", "porta_abre", "porta_fecha"],
+		"ermida": ["vela_apaga", "vela_acende"], "arraial": ["acordou"], "pedreira": ["pedra_avisa", "pedra_cai", "veio_racha", "veio_quebra"], "moinho": ["comporta", "marca_passa", "compasso_certo", "compasso_errado"]}
+	for a in _p.atividades.todas:
+		_f.protegido = true
+		var nome: String = a.local["nome"]
+		await _passo("%s: ao longe" % nome, 1, func() -> void: _jogo.call("prova", "lugar_de_fora", a.id, 30.0), 3.0)
+		await _passo("%s: chega" % nome, 1, func() -> void: _jogo.call("prova", "lugar_de_fora", a.id, 9.0), 2.0)
+		await _passo("%s: no meio" % nome, 1, func() -> void:
+			_jogo.call("prova", "no_ponto", a.id, "usar/0")
+			if a is AtividadeCovas or a is AtividadeCarvoaria:
+				a.valer()
+			elif a is AtividadeMoinho:
+				a.ferir(a.id, 999), 7.0)
+		for que: String in nomes[a.local["tipo"]]:
+			await _passo("%s: %s" % [nome, que], 1, func() -> void: Eventos.no_lugar.emit(que, a.ponto("usar")), 0.8)
+		await _passo("%s: prêmio" % nome, 1, func() -> void: a.acabar(), 3.0)
+		_jogo.call("prova", "sem_guarda")  # pelo grupo: apagar a figura (`_limpar`) deixa o grupo com quem não existe, e a página cai
+		await _esperar(1.0)
+
+
 func _avisos() -> void:
-	var textos: Array[String] = []
+	var textos: Array[String] = TextosDosLugares.frases()
 	for k: String in Conselhos.TEXTOS:
 		textos.append_array(Conselhos.TEXTOS[k])
 	for vez in [1, 2]:

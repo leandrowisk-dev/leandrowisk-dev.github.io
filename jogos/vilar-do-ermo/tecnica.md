@@ -8,11 +8,12 @@
 | `cenas/principal.gd` | O jogo: abertura, pausa, mapa, bolsa, escolhas, vitória do vale, salvar. Cria a `Jornada` e entrega a tela, câmera e som |
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
-| `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` herda dela), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
+| `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
 
 Quem depende de quem em `jogo/`:
+`Atividade` e filhas conhecem até `Bando`, mais o mundo; só `Jornada` e quem está acima dela as conhece.
 `Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
 | Arquivo | Faz |
 |---|---|
@@ -28,6 +29,9 @@ Quem depende de quem em `jogo/`:
 | `mundo/caminho_de_estrada.gd` | Rota entre duas cidades pelos pontos da estrada, e pelo terreno até a praça |
 | `noticias.gd` | O que os mortos contam, o que o mapa mostra, a frase da surpresa |
 | `mundo/preparo.gd` | Depois do gerador, acha ferro, vagas das linhas, trechos e carros. Não gasta o sorteio dele: o vale é o mesmo |
+| `lugares/atividade.gd` | Base das atividades do campo: chegar, usar, sair, esperar, chamar gente, dar por feito. Estados: livre, andando, fechada, feita |
+| `lugares/atividade_*.gd` | Uma por tipo: covas, carvoaria, anta, ermida, arraial, pedreira, moinho |
+| `lugares/atividades.gd` | Todas as da região: passo, botão, cerca, comporta, guardar |
 | `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
 | `despojos.gd` | Peças no chão, baús, prêmio de três, prêmio dos lugares |
 | `guardar.gd` | O save único `user://mundo.json`: grava ao lado e troca; o ilegível vira cópia |
@@ -50,12 +54,19 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
 - Botão novo: desenho em `interface/caras.gd`, para não gastar desenhos.
 
+- Lugares do campo: `locais.json`, em `tipos`. `frio` é juntado por cima quando a cidade dona é dele. `repete_s` 0 = uma vez só. Acrescentados: `uso.chegando_m`,
+  `uso.convite_m`, `respiro_s`, `folga_fora_s`, `veio_a_m`, `acorda_a_m`.
+- Save, lugares: `usados` (feitos), `lugares` (id -> segundos até abrir), `gume`, `brasa`, `elites`. O que estava no meio recomeça. Save antigo: `usados` vale como feito.
+- Para a cena, `Atividade.marcas()` diz o que acende no chão, `frase()` o que falta, `rotulo()` o que o botão diz, `cerca()` onde os lacaios não entram.
+- Atividade nova: uma classe em `jogo/lugares/`, uma linha em `Atividades._init`, textos em `TextosDosLugares`, pontos em `mundo/locais.gd`.
+
 ## O que mudou em `nucleo/`
 - `ator.gd`: tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
 - `eventos.gd`: sinais das defesas (`mensageira_correu`, `faixa_acesa`, `linha_abriu`, `trincos_bateram`, `emboscada_saiu`, `carro_caiu`, `noticia`, `coluna_*`...). Só deste jogo.
+- `eventos.gd`, lugares: `atividade_comecou`, `atividade_parou`, `no_lugar(que, onde)` (som e nuvem), `andamento(onde, parte, cor)` (barra). Só deste jogo.
 - `camera_jogo.gd`: `olhar_tambem(ponto, segundos, parte, recua)` divide o quadro com outro ponto.
 - `robo.gd`: `por_foto` no `robo.json` (desenhos em cada foto); na saída o jogo para antes de calar os sons. Sem isso, um golpe no último quadro dava "resources still in use".
 
@@ -81,6 +92,8 @@ O que vale em qualquer aparelho é a conta de programas montados durante o jogo,
 | A mesma partida: quadros acima de 200 ms, e o pior | 5, 661 ms | 0, 175 ms |
 | Cada defesa pela primeira vez: programas montados | | 0 |
 | A coluna (aviso, mapa, estrada, luta, queda): programas montados; pior quadro | | 0; 116 ms |
+| Os sete lugares do campo (chegar, começar, cada acontecimento, prêmio): programas montados; pior quadro | | 0; 173 ms |
+| 180 s de partida com o piloto nas covas e na carvoaria (`--so nos_lugares`): programas montados; pior quadro | | 0; 206 ms |
 | 128 primeiras vezes: programas montados | 111 | 0 |
 | Pior quadro: erguer; quarteirão cai; golpe pesado do Cepo | 2150; 2450; 752 ms | 110; 83; 128 ms |
 | Página aberta até poder tocar em Começar | 9,3 s | 15,5 s |
@@ -101,6 +114,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - Atrás da câmera `unproject_position` devolve o lado contrário. Direção na tela: `AlvoDeFora.na_tela`.
 - `conquista_aqui()` é nula em cima da ponte. Golpe, estouro e ordem usam `conquista_em_luta()`, com 12 m de folga.
 - "Jogo novo" troca a `Jornada`: quem guarda referência a ela (aquecimento) tem de receber a nova.
+- Porta que fecha sozinha: tire antes quem está no vão. A pedra da anta assentou com o lacaio da laje no corredor e nunca mais abria (1 em 12 jornadas do iniciante).
 - Peça guardada abaixo do chão (`y = -50`): para saber se está perto, meça sem a altura.
 
 ## Robô: o que ele pode chamar na cena principal
@@ -108,11 +122,12 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou, feita), `coluna_restam`,
-  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `de_costas_na_tela`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega),
+  lugares do campo: lugar_de_fora(id, m), no_ponto(id, "laje/1"), proxima_cova, cova_errada, ao_pe_do_veio, no_meio, quase_tudo_quebrado, comporta_quase, forno_quase, sem_guarda, na_vista_da_ronda, mapa_andado, no_mapa(id);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
 - Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
 
@@ -165,6 +180,17 @@ corte tira 8 da última cidade. O hábito depois da primeira cidade é quase sem
 Cada defesa desligada, iniciante, C V P (contra 1,8 mortes com todas): Casal 1,4, Ponte 2,3, Feira 0,7 mortes. Sem a Feira, o primeiro
 quarteirão de lá vai de 62 para 94%. A linha da ponte não deixa Vilar mais difícil que os grupos soltos de antes: muda o jeito, não a dureza.
 Mediano: `dano_por_forca` 0,40 derruba o 4º quarteirão de Pedralva em segundo a 67%; `golpe_junto_a_cada_s` 3,0 não muda nada.
+
+### Com e sem as atividades do campo (`--lugares 1`, `testes/piloto_lugares.gd`)
+O piloto faz os sete lugares no caminho de cada cidade, com enganos de gente (esquece uma cova em 6%, erra o compasso em 0,1 s). Mediano: 16 jornadas por linha; iniciante: 12 sem, 20 com.
+| Quem | Mortes, sem → com | Minutos, sem → com | Nível ao fim | O que mudou |
+|---|---|---|---|---|
+| Mediano, C V P | 0,3 → 0,2 | 16,0 → 23,2 | 8,2 → 8,9 | Vence o chefe do Casal na primeira: 89% → 100% |
+| Mediano, C P V | 0,5 → 0,4 | 14,5 → 23,3 | 8,2 → 8,9 | Chefe de Vilar 94% → 84% |
+| Iniciante, C V P | 2,5 → 1,4 | 20,1 → 27,1 | 8,8 → 9,0 | Chefe do Casal 63% → 95%; de Vilar 75% → 91% |
+
+Diferenças de uma ou duas mortes em 16 jornadas são acaso; só a do iniciante é grande. Nenhum prêmio foi mexido. Ermida: o iniciante morre 9 vezes em 20 (o Cepo da porta, sozinho); o mediano, 1 em 32.
+Covas: o iniciante acerta em 8 de 20.
 
 ## Peso
 - Pior quadro permitido (roteiro `peso`): 120 desenhos e 204 mil triângulos.

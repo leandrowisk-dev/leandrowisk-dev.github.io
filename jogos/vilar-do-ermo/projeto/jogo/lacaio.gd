@@ -14,6 +14,8 @@ var elite := false
 var emprestado := false
 ## Segundos que ainda fica de pé; INF = até cair. Só quem veio a mais no cortejo tem prazo.
 var dura := INF
+## Mandado ficar num ponto (laje da anta): não segue nem persegue, só bate em quem encosta. INF = livre.
+var posto := Vector3.INF
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
 var _reve := 0.0
 var _pausa := 0.0
@@ -148,7 +150,13 @@ func _pensar(delta: float) -> void:
 		_lenha = partida.tranqueira_perto(position, float(Dados.tabela("mundo")["conquista"]["tranqueira"]["lacaio_ataca_a"]))
 	if preso():
 		return
+	if posto != Vector3.INF:
+		_guardar_posto()
+		return
 	if _perdido(delta):
+		return
+	if alvo == null and not partida.perigo.is_empty() and position.distance_to(partida.perigo["c"]) < float(partida.perigo["raio"]) + 0.3:
+		direcao = (position - (partida.perigo["c"] as Vector3)).normalized()
 		return
 	# lenha à mão vem antes de quem está do outro lado dela
 	if not _lenha.is_empty() and (alvo == null or distancia(alvo) > alcance and _ate_a_lenha() < 1.6):
@@ -160,6 +168,21 @@ func _pensar(delta: float) -> void:
 			_andar_ate(_ponto_da_ordem())
 	else:
 		_seguir()
+
+
+func _guardar_posto() -> void:
+	if alvo and distancia(alvo) <= alcance:
+		olhar_para(alvo.global_position)
+		_golpear()
+	elif position.distance_to(posto) > 0.25:
+		_andar_ate(posto)
+		direcao *= clampf(position.distance_to(posto) / 0.8, 0.3, 1.0)
+
+
+func mover(passo: Vector3) -> void:
+	var antes := position
+	super(passo)
+	position = partida.segurar_fora(antes, position)
 
 
 func _brigar() -> void:
@@ -232,6 +255,8 @@ func _golpe_no_ponto() -> void:
 
 
 func _serve(c: Lutador) -> bool:
+	if is_instance_valid(c) and partida.dentro_da_cerca(c.position):
+		return false
 	if partida.avancando():  # mandado avançar, só interessa quem está onde ele apontou
 		return is_instance_valid(c) and c.vivo() and c.na_luta() and c.position.distance_to(_ponto_da_ordem()) <= float(partida.ordem["raio"])
 	return is_instance_valid(c) and c.vivo() and c.na_luta() \
@@ -261,7 +286,7 @@ func _escolher() -> Lutador:
 
 ## Ficou para trás: ressurge ao lado do Venâncio com a mesma vida.
 func _perdido(delta: float) -> bool:
-	_longe = _longe + delta if distancia(partida.frade) > float(_r["perdido_distancia"]) else 0.0
+	_longe = _longe + delta if distancia(partida.frade) > float(_r["perdido_distancia"]) and not partida.dentro_da_cerca(partida.frade.position) else 0.0
 	if _longe < float(_r["perdido_s"]):
 		return false
 	_longe = 0.0

@@ -100,6 +100,12 @@ Ordem: 21, 22, 28, 27, 25, 26, 23, 24. Até chegarem, os provisórios continuam.
 |---|---|---|---|---|---|
 | 29 | **Aldeão e aldeã sem arma**, 2 modelos | Lavram, carregam, andam no enterro e na feira; ficam cinzentos na cidade tomada | Roupa simples, mãos livres; 3 cores feitas por nós | `idle-loop`, `walk-loop`, `run-loop`, `alert`, `work-loop` (enxada), `carry_walk-loop`, `hollow-loop` (parado, vazio) | 3.500 |
 
+### E2. Lugares do campo (o jogo já funciona sem eles)
+| Quem | Por que o jogo precisa | Aparência essencial | Animações |
+|---|---|---|---|
+| **Moleiro** | Vem quando se erra três vezes o compasso no moinho; hoje é um Cepo comum | Grande, avental branco de farinha, pau de moinho | as do Cepo |
+| **Vigia cochilando** (animação a mais no Ajudante e no Cepo) | No arraial eles "dormem" de pé | Sentado, cabeça caída | `sleep-loop`, `sleep_to_alert` |
+
 ### F. Animais, segunda parte
 | Nº | Quem | Por que o jogo precisa | Aparência essencial | Animações | Tamanho |
 |---|---|---|---|---|---|

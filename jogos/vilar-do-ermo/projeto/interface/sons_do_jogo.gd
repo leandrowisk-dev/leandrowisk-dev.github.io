@@ -60,8 +60,21 @@ func _ready() -> void:
 	Eventos.coluna_perto.connect(func(_n: int) -> void: Som.tocar("corno", -5.0, 0.0))
 	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: Som.tocar("corno", -3.0, 0.0))
 	Eventos.coluna_acabou.connect(func(_c: String, _l: String) -> void: Som.tocar("cortejo", -3.0, 0.0))
+	Eventos.no_lugar.connect(_no_lugar)
+	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void: Som.tocar("achado", -2.0, 0.0))
 	Eventos.noticia.connect(func(_t: String) -> void: Som.tocar("colher", -12.0))
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
+
+
+const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
+	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["pronta", -8.0],
+	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "comporta": ["lenha", -2.0], "marca_passa": ["mo_passa", -5.0],
+	"compasso_certo": ["cova", 0.0], "compasso_errado": ["recusa", -2.0]}
+
+
+func _no_lugar(que: String, _onde: Vector3) -> void:
+	if NO_LUGAR.has(que):
+		Som.tocar(NO_LUGAR[que][0], NO_LUGAR[que][1], 0.0)
 
 
 func _acerto(quem: Node3D, alvo: Node3D, _d: int) -> void:

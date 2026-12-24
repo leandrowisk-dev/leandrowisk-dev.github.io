@@ -103,29 +103,49 @@ func ficar_com(i: int) -> void:
 
 # --- lugares do campo ---
 
-## Um prêmio simples, uma vez por lugar. Devolve o que dizer na tela.
-func premiar_local(local: Dictionary) -> String:
-	var regra: Dictionary = local["regra"]["premio"]
-	luta.heroi.ganhar_xp(float(Dados.tabela("locais")["uso"]["xp_do_lugar"]))
+## `regra`: o campo `premio` do lugar. `uma_vez` = o que só sai na primeira vez ainda vale. Devolve o que dizer na tela.
+const NO_FEMININO := {"simples": "simples", "marcado": "marcada", "lavrado": "lavrada", "reliquia": "relíquia"}
+
+
+func dar(regra: Dictionary, uma_vez: bool) -> String:
 	if regra.has("lacaio_de_elite"):
-		if (luta as Luta).pode_ter_elite() and luta.contas() < luta.contas_maximas:
+		if luta.pode_ter_elite():
+			if luta.contas() >= luta.contas_maximas:
+				_dar_lugar()
 			var l := luta.nascer_lacaio(luta.frade.position + luta.frade.global_basis.z * 1.4, luta.frade.position, true)
 			luta.lacaios.append(l)
 			Eventos.contas_mudaram.emit(luta.contas())
-			return "um lacaio de elite se ergue"
+			Eventos.lacaio_erguido.emit(l.position)
+			return "um lacaio de elite, maior e mais forte, é seu"
 		regra = regra["se_ja_ha_dois"]
+	if regra.has("se_esgotar") and not uma_vez:
+		return "você sai com mais calor que o máximo"
 	if regra.has("se_esgotar"):
 		regra = regra["se_esgotar"]
 	if regra.has("gume"):
 		luta.dar_gume(float(regra["gume"]["lacaio_dano_pct"]), float(regra["gume"]["dura_s"]))
-		return "lacaios com +%d%% de dano por 3 minutos" % int(regra["gume"]["lacaio_dano_pct"])
+		return "lacaios com +%d%% de dano por %d minutos" % [int(regra["gume"]["lacaio_dano_pct"]), roundi(float(regra["gume"]["dura_s"]) / 60.0)]
 	if regra.has("calor_maximo"):
 		luta.heroi.calor_fixo += int(regra["calor_maximo"])
 		luta.heroi.mudou.emit()
-		return "+%d de calor máximo" % int(regra["calor_maximo"])
+		return "+%d de calor máximo para sempre" % int(regra["calor_maximo"])
 	var item := Itens.sortear(luta.sorte, nivel(), regra["raridade_minima"], regra.get("encaixe", ""))
 	largar(item, luta.frade.position)
-	return Itens.nome(item)
+	return "peça %s: %s" % [NO_FEMININO[item["raridade"]], Itens.nome(item)]
+
+
+## Contas cheias: o emprestado sai; sem emprestado, o comum de menos vida.
+func _dar_lugar() -> void:
+	if luta.dispensar_emprestado():
+		return
+	var fora: Lacaio = null
+	for l: Lacaio in luta.lacaios:
+		if not l.elite and (fora == null or l.vida < fora.vida):
+			fora = l
+	if fora:
+		luta.perder_lacaio(fora)
+		fora.remove_from_group(Lutador.GRUPO)
+		fora.desistir(0.6)
 
 
 # --- desenho ---

@@ -62,6 +62,8 @@ func _draw() -> void:
 	draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * clampf(_visto / maximo, 0, 1), dentro.size.y)), Color(1, 0.93, 0.8, 0.75))
 	draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * clampf(calor / maximo, 0, 1), dentro.size.y)), cor)
 	draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * clampf(calor / maximo, 0, 1), dentro.size.y * 0.35)), Color(1, 1, 1, 0.16))
+	if calor > maximo:  # brasa: o que passou do máximo, por cima da barra cheia
+		draw_rect(Rect2(dentro.position, Vector2(dentro.size.x * clampf((calor - maximo) / float(Dados.tabela("locais")["tipos"]["carvoaria"]["brasa_maxima"]), 0.0, 1.0), dentro.size.y)), Color(1.0, 0.84, 0.36))
 	var fio := Rect2(66, 58, 330, 8)
 	draw_rect(fio.grow(2), Color(0.075, 0.07, 0.085, 0.9))
 	draw_rect(Rect2(fio.position, Vector2(fio.size.x * _xp_visto, fio.size.y)), Color(0.72, 0.78, 0.95))

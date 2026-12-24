@@ -17,6 +17,8 @@ var escolhido := ""
 var destino := ""
 ## A retomada em marcha ou parada numa praça: {c, resta (o caminho que falta)}. Vazio = não há.
 var coluna: Dictionary = {}
+## Lugares do campo que já deram o prêmio.
+var feitos: Array = []
 var _fundo: ImageTexture
 var _base: PackedColorArray
 
@@ -131,9 +133,14 @@ func _draw() -> void:
 		if v == EstadoDoMundo.Visita.OCULTO:
 			continue
 		var c := na_folha(l["c"])
-		draw_circle(c, 13.0, TINTA)
-		draw_circle(c, 11.0, Color(0.86, 0.77, 0.58) if v == EstadoDoMundo.Visita.VISITADO else Color(0.56, 0.49, 0.39))
-		_sinal(l["tipo"], c)
+		var feito: bool = l["id"] in feitos
+		draw_circle(c, 14.0, TINTA)
+		draw_circle(c, 12.0, Estilo.VERDE.darkened(0.2) if feito else (Color(1.0, 0.82, 0.46) if v == EstadoDoMundo.Visita.VISITADO else Color(0.72, 0.62, 0.44)))
+		sinal(self, l["tipo"], c)
+		if feito:
+			_visto(c + Vector2(13, -11))
+		else:  # ponto de brasa: aqui ainda há o que fazer
+			draw_circle(c + Vector2(12, -11), 6.0, Estilo.CALOR)
 		_nome(l["nome"], c + Vector2(0, 27), 15, Color(0.95, 0.89, 0.76))
 	var m := na_folha(r.inicio)
 	draw_circle(m, 14.0, TINTA)
@@ -185,6 +192,12 @@ func _linha(pontos: PackedVector2Array, cor: Color, larg: float) -> void:
 	draw_polyline(p, cor, larg)
 
 
+## Feito: um visto verde.
+func _visto(c: Vector2) -> void:
+	draw_circle(c, 9.0, TINTA)
+	draw_polyline(PackedVector2Array([c + Vector2(-5, 0), c + Vector2(-1.5, 4), c + Vector2(5, -4.5)]), Estilo.VERDE, 3.0)
+
+
 func _losango(c: Vector2, r: float, cor: Color) -> void:
 	for k: Array in [[r + 2.5, TINTA], [r, cor]]:
 		var t: float = k[0]
@@ -200,26 +213,26 @@ func _nome(texto: String, onde: Vector2, tam: int, cor: Color) -> void:
 
 
 ## Um risco para cada tipo de local, que se lê num dedo de tamanho.
-func _sinal(tipo: String, c: Vector2) -> void:
+static func sinal(em: CanvasItem, tipo: String, c: Vector2) -> void:
 	match tipo:
 		"cemiterio", "ermida":
-			draw_line(c + Vector2(0, -7), c + Vector2(0, 7), TINTA, 3.0)
-			draw_line(c + Vector2(-4.5, -2.5), c + Vector2(4.5, -2.5), TINTA, 3.0)
+			em.draw_line(c + Vector2(0, -7), c + Vector2(0, 7), TINTA, 3.0)
+			em.draw_line(c + Vector2(-4.5, -2.5), c + Vector2(4.5, -2.5), TINTA, 3.0)
 			if tipo == "ermida":
-				draw_arc(c + Vector2(0, 1), 7.0, PI, TAU, 12, TINTA, 2.0)
+				em.draw_arc(c + Vector2(0, 1), 7.0, PI, TAU, 12, TINTA, 2.0)
 		"moinho":
 			for i in 3:
 				var v := Vector2.from_angle(i * PI / 3.0) * 7.0
-				draw_line(c - v, c + v, TINTA, 2.5)
+				em.draw_line(c - v, c + v, TINTA, 2.5)
 		"carvoaria":
-			draw_colored_polygon(Estilo.chama(c + Vector2(0, 1), 7.5), Color(0.6, 0.22, 0.08))
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 1), 7.5), Color(0.6, 0.22, 0.08))
 		"pedreira":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-8, 6), c + Vector2(-2, -6), c + Vector2(2, 1), c + Vector2(4, -3), c + Vector2(8, 6)]), TINTA)
+			em.draw_colored_polygon(PackedVector2Array([c + Vector2(-8, 6), c + Vector2(-2, -6), c + Vector2(2, 1), c + Vector2(4, -3), c + Vector2(8, 6)]), TINTA)
 		"arraial":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-7, 6), c + Vector2(0, -7), c + Vector2(7, 6)]), TINTA)
+			em.draw_colored_polygon(PackedVector2Array([c + Vector2(-7, 6), c + Vector2(0, -7), c + Vector2(7, 6)]), TINTA)
 		"anta":
-			draw_line(c + Vector2(-7.5, -4), c + Vector2(7.5, -4), TINTA, 4.0)
-			draw_line(c + Vector2(-4, -4), c + Vector2(-4, 7), TINTA, 3.0)
-			draw_line(c + Vector2(4, -4), c + Vector2(4, 7), TINTA, 3.0)
+			em.draw_line(c + Vector2(-7.5, -4), c + Vector2(7.5, -4), TINTA, 4.0)
+			em.draw_line(c + Vector2(-4, -4), c + Vector2(-4, 7), TINTA, 3.0)
+			em.draw_line(c + Vector2(4, -4), c + Vector2(4, 7), TINTA, 3.0)
 		_:
-			draw_circle(c, 4.0, TINTA)
+			em.draw_circle(c, 4.0, TINTA)

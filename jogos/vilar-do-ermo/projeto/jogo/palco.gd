@@ -27,6 +27,10 @@ var foco: Lutador
 ## Quantos da vila já caíram nesta partida.
 var quedas := 0
 var _tons: Dictionary = {}
+## Onde os lacaios não entram agora: {c, raio, entrada (de que lado esperam)}. Vazio = entram em tudo.
+var cerca: Dictionary = {}
+## Onde vai cair pedra: {c, raio}. Lacaio que não luta sai de baixo.
+var perigo: Dictionary = {}
 ## Sorteio só das regras, para a mesma semente dar a mesma partida.
 var sorte := RandomNumberGenerator.new()
 
@@ -55,6 +59,29 @@ func sem_exercito() -> bool:
 
 func avancando() -> bool:
 	return float(ordem["resta"]) > 0.0
+
+
+func dentro_da_cerca(p: Vector3) -> bool:
+	return not cerca.is_empty() and p.distance_to(cerca["c"]) < float(cerca["raio"])
+
+
+## Quem está fora não passa da borda; quem ficou dentro só anda para fora.
+func segurar_fora(de: Vector3, ate: Vector3) -> Vector3:
+	if cerca.is_empty():
+		return ate
+	var c: Vector3 = cerca["c"]
+	var menor := minf(float(cerca["raio"]), de.distance_to(c))
+	if ate.distance_to(c) >= menor or menor < 0.01:
+		return ate
+	return c + (ate - c).normalized() * menor if ate.distance_to(c) > 0.01 else de
+
+
+## Lugar do lacaio número `i` na borda, em meia-lua do lado por onde o Venâncio entrou.
+func na_borda(i: int) -> Vector3:
+	var c: Vector3 = cerca["c"]
+	var r := float(cerca["raio"]) + 0.8 + floorf(i / 4.0) * 1.0
+	var p := c + (cerca["entrada"] as Vector3).rotated(Vector3.UP, (i % 4 - 1.5) * 0.12) * r
+	return terreno.limitar(p, p, 0.35)
 
 
 func ha_vaga() -> bool:
