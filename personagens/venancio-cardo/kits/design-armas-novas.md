@@ -369,7 +369,7 @@ variante para estas, ou o jogo troca para o báculo durante o gesto.
 - **Gadanha:** o rasto leva o golpe até 2,6 m. Topo e raio acima do limite são exceção desta arma, se a prova com a lâmina de caixa passar em todas as ações.
 - **`sec_matraca_1`:** entra no corpo cheio e no leve quando a Matraca for modelada.
 - **Campainha com a Raspadeira:** ouve-se e não se vê.
-- **Armas curtas:** têm parado, andar e correr próprios. Nos gestos que pedem o cajado no chão, o báculo aparece na mão em luz fria e some no fim, se o jogo aceitar.
+- **Armas curtas:** têm parado, andar e correr próprios. Nos gestos que pedem o cajado no chão, o báculo aparece na mão em luz fria (0 a 0,10 s) e some no fim (últimos 0,15 s ou saída). Combinado com o jogo, que usa a malha de `glb_leve/arma_t0.glb`.
 - **Joelheiras** por fora da saia. O nome é **Relicário**. As histórias marcadas (novo) estão aprovadas.
 
 ## 9. Fontes
