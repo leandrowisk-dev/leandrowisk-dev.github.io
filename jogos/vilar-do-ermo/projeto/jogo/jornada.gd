@@ -100,6 +100,9 @@ func _ready() -> void:
 		add_child(blocos)
 		sinais = SinaisDaDefesa.new(blocos)
 		add_child(sinais)
+		var pendao := Estandarte.new()
+		pendao.coluna = coluna
+		add_child(pendao)
 		ritmo = RitmoDeAnimacao.new()
 		add_child(ritmo)
 	var onde := lugar_do_marco(ultimo_marco) if comecou else Regiao.em3(regiao.inicio)
@@ -180,11 +183,17 @@ func _refazer_encontros() -> void:
 
 func _novo_encontro(e: Dictionary) -> Bando:
 	var d: Dictionary = e["dados"]
-	var b := Bando.novo(self, d["id"], d["c"], mundo.conquistas())
+	var n := mundo.conquistas()
+	var aperto := Defesa.aperto("campo")
+	var b := Bando.novo(self, d["id"], d["c"], n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)))
 	var membros: Array = d["membros"]
 	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []))
 	for i in membros.size():
 		b.por(tipos[i], membros[i]["c"])
+	# a ronda não anda só: os de trás ouvem a luta e chegam enquanto ela dura
+	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", [])):
+		b.por(t, d["c"], true)
+	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
 	b.acorda_a = float(_m["encontros"]["acorda_a_m"])
 	b.vencido.connect(_encontro_vencido)
@@ -485,7 +494,7 @@ func _passo_da_coluna(delta: float) -> void:
 		for b in _todos_os_bandos():
 			if b != coluna.bando and b.fase == Bando.Fase.DORMINDO and b.posto.distance_to(frade.position) > 9.0:
 				b.dormir_de_novo()
-	coluna.passo(delta, sem_luta, calmo, tributos)
+	coluna.passo(delta, sem_luta, calmo)
 
 
 func _coluna_acabou(como: String, onde: Vector3) -> void:
@@ -633,6 +642,9 @@ func proximo_destino() -> Vector3:
 	var aqui := conquista_aqui()
 	if aqui and aqui.defesa is DefesaDoCasal and is_instance_valid((aqui.defesa as DefesaDoCasal).mensageira):
 		return (aqui.defesa as DefesaDoCasal).mensageira.position  # quem corre é o que importa agora
+	# sem destino marcado e fora de uma cidade por tomar, o que importa agora é quem marcha atrás dele
+	if destino == "" and coluna.marcha() and (aqui == null or aqui.etapa == Conquista.Etapa.TOMADA):
+		return onde_fica(Coluna.ID)
 	var id := destino if destino != "" else mais_facil()
 	if id == "":
 		return Vector3.INF
@@ -818,9 +830,12 @@ func _voltar() -> void:
 	for filho in get_children():
 		if filho is Lacaio:
 			filho.queue_free()
+	var foram := _venceram_dele()
 	for id: String in conquistas:
 		(conquistas[id] as Conquista).repovoar()
 	for e in encontros:
+		if (e["bando"] as Bando).fase == Bando.Fase.ACORDADO:
+			(e["bando"] as Bando).relaxar(99)  # os de trás já não vêm
 		if (e["bando"] as Bando).fase != Bando.Fase.VENCIDO:
 			(e["bando"] as Bando).repovoar()
 	if _primeiro and _primeiro.fase != Bando.Fase.VENCIDO:
@@ -836,6 +851,14 @@ func _voltar() -> void:
 	levar_para(lugar_do_marco(ultimo_marco))
 	_apos_morte = comecou
 	Eventos.voltou.emit()
+	if foram > 0:
+		Eventos.noticia.emit("Acharam que você acabou: %d %s para casa" % [foram, "foram" if foram > 1 else "foi"])
+
+
+## Quantos se dão por vencedores e vão para casa no quarteirão em que ele caiu.
+func _venceram_dele() -> int:
+	var c := conquista_em_luta()
+	return c.venceram(c.planta.quarteirao_em(Vector2(frade.position.x, frade.position.z))) if c else 0
 
 
 # --- guardar ---

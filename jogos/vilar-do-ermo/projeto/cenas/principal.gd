@@ -43,6 +43,7 @@ func _ready() -> void:
 		add_child(no)
 	camera.make_current()
 	add_child(hud)
+	conselhos.hud = hud
 	hud.pediu.connect(_escolher)
 	hud.ficha.fechou.connect(_fechar_ficha)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
@@ -113,6 +114,8 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_coluna.frade = partida.frade
 	hud.da_coluna.jornada = partida
+	hud.faixa.jornada = partida
+	hud.faixa.calar()
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
 	seta.jornada = partida
@@ -241,9 +244,9 @@ func _contar_da_coluna() -> void:
 	var de := _nome_de(c.origem)
 	var para := _nome_de(c.destino)
 	var quantos := "%d pessoas" % c.restam() if c.restam() > 1 else "1 pessoa"
-	mapa.coluna = {"nome": "Coluna", "linhas": ["%s de %s, a caminho de %s." % [quantos, de, para], "Chega em %s." % _conta_regressiva(c.falta_s()),
-		"Cada um que cair na estrada é um a menos lá. Derrube todos e ganhe uma peça.", "Se chegar, o tributo para até você vencê-los. A cidade continua sua."] if c.marcha()
-		else ["%s de %s, na praça de %s." % [quantos, de, para], "O tributo de lá parou. Vença-os e ele volta."]}
+	mapa.coluna = {"nome": "Gente armada", "linhas": ["%s de %s, a caminho de %s." % [quantos, de, para], "Chega em %s." % _conta_regressiva(c.falta_s()),
+		"Cada um que cair na estrada é um a menos lá. Derrube todos e ganhe uma peça.", "Se chegarem, o tributo para até você vencê-los. A cidade continua sua." if partida.tributos.has(c.destino) else "Se chegarem, esperam você na praça. A cidade continua sua."] if c.marcha()
+		else ["%s de %s, na praça de %s." % [quantos, de, para], "O tributo de lá parou. Vença-os e ele volta." if partida.tributos.has(c.destino) else "Esperam por você."]}
 
 
 static func _conta_regressiva(s: float) -> String:
@@ -358,7 +361,8 @@ func _dizer_onde() -> void:
 	elif c.distance_to(partida.regiao.inicio) < 20.0:
 		texto = "São Romão do Ermo"
 	hud.dizer_onde(texto)
-	hud.dizer_objetivo("\n".join([_objetivo(l), _da_coluna()].filter(func(t: String) -> bool: return t != "")))
+	hud.dizer_objetivo(_objetivo(l))
+	hud.dizer_marcha(_da_coluna())
 	var agora := l.id if l else ""
 	if agora != _lugar:
 		_lugar = agora
@@ -389,7 +393,7 @@ func _objetivo(l: Planta) -> String:
 			Conquista.Etapa.DOBRE:
 				return "Toque o dobre no meio da praça"
 		return "Segure a praça"
-	var id := partida.destino if partida.destino != "" else partida.mais_facil()
+	var id := partida.destino if partida.destino != "" else (Coluna.ID if partida.coluna.marcha() else partida.mais_facil())
 	if id == "":
 		return "O vale é seu"
 	return "%s: %d m" % [_nome_de(id), roundi(partida.onde_fica(id).distance_to(partida.frade.position))]
@@ -398,13 +402,13 @@ func _objetivo(l: Planta) -> String:
 func _da_coluna() -> String:
 	var c := partida.coluna
 	if c.marcha():
-		return "Coluna: chega em %s" % _conta_regressiva(c.falta_s())
-	return "Tributo parado: %d em %s" % [c.restam(), _nome_de(c.destino)] if c.ativa() else ""
+		return "%d armados: chegam em %s" % [c.restam(), _conta_regressiva(c.falta_s())]
+	return ("Tributo parado: %d em %s" if partida.tributos.has(c.destino) else "%d na praça de %s") % [c.restam(), _nome_de(c.destino)] if c.ativa() else ""
 
 
 func _nome_de(id: String) -> String:
 	if id == Coluna.ID:
-		return "Coluna"
+		return "Gente armada"
 	if id == Jornada.MOSTEIRO:
 		return "São Romão do Ermo"
 	var l := partida.regiao.lugar(id)
@@ -696,6 +700,10 @@ func prova(qual: String, a: Variant = null, b: Variant = null) -> void:
 	Provas.new(self, partida).callv(qual, [a, b].filter(func(v: Variant) -> bool: return v != null))
 
 
+func recado_na_tela() -> String:
+	return hud.faixa.texto()
+
+
 func noticia_na_tela() -> bool:
 	return hud.conselho().begins_with("O morto contou")
 
@@ -723,6 +731,11 @@ func linha_de_pe() -> bool:
 
 func chao_aceso() -> bool:
 	return efeitos.faixa_visivel()
+
+
+## O chefe está no meio de um golpe avisado no chão.
+func chefe_golpeia() -> bool:
+	return partida.camponeses.any(func(c: Campones) -> bool: return c.ficha.get("varre", false) and c.ator.acao == "attack")
 
 
 func laminas_presas() -> int:

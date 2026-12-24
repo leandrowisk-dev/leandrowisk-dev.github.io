@@ -216,13 +216,14 @@ func _tranqueira() -> void:
 
 func _sinais() -> void:
 	_palco.add_child(_no_lugar(CarroDeMao.new(), 0.0, 1.5))
+	_palco.add_child(_no_lugar(Estandarte.new(), -1.0, 1.0))
 	_palco.add_child(SinaisDaDefesa.luzes([{"c": Vector2(_lugar(1, 1).x, _lugar(1, 1).z), "giro": 0.6}], true))
 
 
 ## Com uma coluna de ensaio, que só existe no fim do vale.
 func _mapa() -> void:
 	var c := partida.regiao.inicio
-	mapa.coluna = {"nome": "Coluna", "linhas": ["0123456789"]}
+	mapa.coluna = {"nome": "Gente armada", "linhas": ["0123456789"]}
 	mapa.folha.coluna = {"c": c, "resta": [c, c + Vector2(30, 0)]}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 

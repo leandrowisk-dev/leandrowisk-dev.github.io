@@ -20,6 +20,8 @@ var capatazes: Array[Campones] = []
 var correndo: Dictionary = {}
 ## Por onde a linha se abriu: "", "estalar", "capataz" ou "costas".
 var abriu_por := ""
+## Quanto o estouro a mantém aberta: quem já ouviu falar dele se junta mais depressa.
+var abre_por_s := 4.0
 var _regra: Dictionary
 var _d: Dictionary = Dados.tabela("defesas")["vila_de_ponte"]
 var _vagas: Array[Vector3] = []
@@ -91,6 +93,8 @@ func passo(delta: float) -> void:
 		_recuar()
 		return
 	if _teve_voz and capatazes.is_empty():
+		for c: Campones in guardas.values():
+			c.cobertura = 1.0
 		if _sem_voz == 0.0:
 			_apagar()
 			abriu_por = "capataz"
@@ -152,6 +156,7 @@ func _receber(c: Campones, n: int) -> void:
 
 func _por_na_vaga(c: Campones, n: int) -> void:
 	if fase != Fase.ABERTA:
+		c.cobertura = float(_d["coberto_vezes"])
 		c.guardar(_vagas[n], n, _vagas[n] + (centro - _vagas[n]) * 3.0 + Vector3(0, 0, 1.5))
 
 
@@ -183,7 +188,7 @@ func estouro(quem: Array[Lutador]) -> void:
 		return
 	_apagar()
 	fase = Fase.ABERTA
-	_aberta = float(_d["estalar_abre"]["por_s"])
+	_aberta = abre_por_s
 	abriu_por = "estalar"
 	for c: Campones in guardas.values() + capatazes:
 		if _vale(c):
@@ -220,6 +225,7 @@ func _recuar() -> void:
 	fase = Fase.DESFEITA
 	for c: Campones in vao:
 		c.vaga = Vector3.INF
+		c.cobertura = 1.0
 		proxima.acolher(c)
 	proxima.bando.despertar(true)
 	Eventos.linha_recuou.emit(centro)

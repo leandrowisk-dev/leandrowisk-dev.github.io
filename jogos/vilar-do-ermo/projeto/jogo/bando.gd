@@ -22,6 +22,8 @@ var vivos: Array[Campones] = []
 ## Trecho de estrada por onde o grupo anda dormindo (ronda).
 var rota := PackedVector2Array()
 var acorda_a := 9.0
+## Com quantos ainda de pé os das casas (ou os de trás, na estrada) começam a entrar.
+var entram_com: int = int(Dados.tabela("mundo")["conquista"]["reforco_de_porta"]["entra_quando_restam"])
 ## Dentro das casas de um trecho de emboscada: não entra em cena, não conta e não ouve o sino.
 var escondido := false
 ## (quanto mais longe cercam, quanto ficam um do outro), de quem já conhece o Estalar.
@@ -248,8 +250,22 @@ func repovoar() -> void:
 	fase = Fase.LONGE
 	dormir_de_novo()
 	for m in membros:
-		m["caiu"] = m.has("na_estrada")
+		m["caiu"] = m.has("na_estrada") or m.has("foi_para_casa")
 		m.erase("pausa_vezes")
+
+
+## Venceram o Venâncio aqui: até `quantos` dos das casas não vêm da próxima vez. Quem guarda o posto fica. Devolve quantos foram.
+func relaxar(quantos: int) -> int:
+	var foram := 0
+	for i in range(membros.size() - 1, -1, -1):
+		var m := membros[i]
+		if foram >= quantos or fase == Fase.VENCIDO or restam() <= 1:
+			break
+		if m["de_casa"] and not m["caiu"]:
+			m["caiu"] = true
+			m["foi_para_casa"] = true
+			foram += 1
+	return foram
 
 
 ## Um deste grupo foi na coluna e não volta. Sai quem está em casa, nunca o último. Devolve se havia um.
@@ -347,7 +363,7 @@ func _lutar(delta: float) -> void:
 	if _faltam.is_empty() or _proximo > 0.0 or not luta.ha_vaga() or luta.acabou():
 		return
 	# os do posto que ainda não vieram entram logo; os de casa, quando o grupo afina
-	if membros[_faltam[0]]["de_casa"] and vivos.size() > int(_porta["entra_quando_restam"]):
+	if membros[_faltam[0]]["de_casa"] and vivos.size() > entram_com:
 		return
 	var onde := _por_onde_entra(_faltam[0])
 	if onde != Vector3.INF:

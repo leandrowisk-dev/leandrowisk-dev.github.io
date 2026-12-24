@@ -32,6 +32,11 @@ var _chefe := BarraDoChefe.new()
 ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
 var de_fora := AlvoDeFora.new()
 var da_coluna := PontaDaColuna.new()
+## O recado grande dela, e a linha que fica enquanto ela marcha.
+var faixa := FaixaDaColuna.new()
+var _marcha := Estilo.rotulo("", 24, PontaDaColuna.VERMELHO.lightened(0.3))
+## Texto que chegou com a faixa na tela: {rótulo: Callable}. Só o último de cada.
+var _depois: Dictionary = {}
 var _preto := ColorRect.new()
 var _anda: Tween
 var _anda_conselho: Tween
@@ -71,8 +76,10 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.modulate.a = 0.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [_onde, _objetivo, _anuncio, _conselho]:
+	for l: Label in [_onde, _objetivo, _marcha, _anuncio, _conselho]:
 		_jogo.add_child(l)
+	_jogo.add_child(faixa)
+	da_coluna.faixa = faixa
 	_preto.color = Color(0.02, 0.02, 0.03)
 	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -126,6 +133,9 @@ func jogando(sim: bool) -> void:
 
 
 func anunciar(texto: String, cor := Estilo.TEXTO) -> void:
+	if faixa.na_tela():
+		_depois["anuncio"] = anunciar.bind(texto, cor)
+		return
 	_anuncio.text = texto
 	_anuncio.add_theme_color_override("font_color", cor)
 	if _anda:
@@ -154,6 +164,10 @@ func ensaiar(tela: String) -> void:
 		"coluna":
 			jogando(true)
 			da_coluna.ensaio = true
+			faixa.ensaio = true
+			faixa._a = 1.0
+			faixa.mostrar("0123456789", "0123456789", PontaDaColuna.VERMELHO, 9.0)
+			dizer_marcha("0123456789")
 		"ferida":
 			_dor = 1.0
 		"bolsa":
@@ -174,6 +188,9 @@ func descansar() -> void:
 	jogando(false)
 	_dor = 0.0
 	da_coluna.ensaio = false
+	faixa.ensaio = false
+	faixa.calar()
+	dizer_marcha("")
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
 		l.text = ""
@@ -186,6 +203,9 @@ func descansar() -> void:
 
 
 func _aconselhar(texto: String, segundos: float) -> void:
+	if faixa.na_tela():
+		_depois["conselho"] = _aconselhar.bind(texto, segundos)
+		return
 	_conselho.text = texto
 	if _anda_conselho:
 		_anda_conselho.kill()
@@ -213,6 +233,25 @@ func dizer_onde(texto: String) -> void:
 func dizer_objetivo(texto: String) -> void:
 	if _objetivo.text != texto:
 		_objetivo.text = texto
+
+
+## A coluna, enquanto existe: uma linha vermelha debaixo do objetivo, e o Mapa a chamar por ele. "" = não há.
+func dizer_marcha(texto: String) -> void:
+	if _marcha.text == texto:
+		return
+	_marcha.text = texto
+	var b: BotaoToque = _cantos["Mapa"]
+	b.text = "Mapa !" if texto != "" else "Mapa"
+	b.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.2) if texto != "" else Estilo.TEXTO)
+
+
+## Um recado grande por cima dos outros textos, que esperam ele sair.
+func recado(titulo: String, linha: String, cor: Color, segundos: float) -> void:
+	for par: Array in [[_anuncio, _anda], [_conselho, _anda_conselho]]:
+		if par[1] and (par[1] as Tween).is_valid():
+			(par[1] as Tween).kill()
+		(par[0] as Label).modulate.a = 0.0
+	faixa.mostrar(titulo, linha, cor, segundos)
 
 
 ## Fecha a tela em `segundos` depois de `daqui_a`, e abre de novo.
@@ -266,12 +305,15 @@ func _arrumar() -> void:
 	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 508.0), 26.0 if not em_pe else 330.0)
 	_onde.position = Vector2(MARGEM + 2, 142)
 	_objetivo.position = Vector2(MARGEM + 2, 175)
+	_marcha.position = Vector2(MARGEM + 2, 207)
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
 	# deitado, começa depois da barra e das contas: por cima delas não se lia
 	var comeca := 30.0 if em_pe else 470.0
 	var larg := minf(tela.x - comeca - 30.0, 760.0)
 	_conselho.size = Vector2(larg, 40)
+	faixa.size = Vector2(larg, FaixaDaColuna.ALTO)
+	faixa.position = Vector2(maxf((tela.x - larg) / 2.0, comeca), 112.0 if not em_pe else 420.0)
 	_conselho.position = Vector2(maxf((tela.x - larg) / 2.0, comeca), 104.0 if not em_pe else 420.0)
 
 
@@ -290,6 +332,13 @@ func _montar_ferida() -> void:
 
 func _process(delta: float) -> void:
 	_chefe.passo(delta)
+	if not get_tree().paused or faixa.ensaio:
+		faixa.passo(delta)
+	if not faixa.na_tela() and not _depois.is_empty():
+		var fila := _depois.values()
+		_depois = {}
+		for f: Callable in fila:
+			f.call()
 	_dor = move_toward(_dor, 0.0, delta * 2.2)
 	_ferida.visible = _dor > 0.01
 	if _ferida.visible:

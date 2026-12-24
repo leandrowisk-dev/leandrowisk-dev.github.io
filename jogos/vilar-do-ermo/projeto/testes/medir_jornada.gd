@@ -26,7 +26,10 @@ func _ready() -> void:
 			_marcar("coluna", false)
 		else:
 			_marcar(_onde(), false))
-	Eventos.coluna_saiu.connect(func(_d: String, _p2: String, _n: int) -> void: _coluna = "saiu")
+	Eventos.coluna_saiu.connect(func(d: String, para: String, n: int) -> void:
+		_coluna = "saiu"
+		_saiu = {"t": snappedf(_j.tempo, 1.0), "de": d, "para": para, "n": n, "onde": _onde(), "luta_em": -1.0, "viu_em": -1.0, "lutou_em": -1.0})
+	Eventos.venancio_ferido.connect(func(quanto: int) -> void: _da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
 	Eventos.coluna_chegou.connect(func(_p2: String, _n: int) -> void: _coluna = "chegou")
 	Eventos.coluna_acabou.connect(func(como: String, _l: String) -> void:
 		_coluna = _coluna + " " + como
@@ -78,6 +81,35 @@ func _marcar(o_que: String, venceu: bool) -> void:
 	_pior = 100.0
 
 
+## A luta de agora: {onde, t, dano, min, lacaios (perdidos), quedas, coluna}. Uma luta acaba com 3 s de sossego ou na morte.
+var _da_luta := {}
+var _lutas: Array = []
+var _de_pe := 0
+## Quando a coluna saiu, e quando ele voltou a lutar, a viu (15 m) e lutou com ela.
+var _saiu := {}
+
+
+func _contar_luta() -> void:
+	var dela: bool = _j.coluna.ativa() and _j.coluna.bando.fase == Bando.Fase.ACORDADO
+	if not _saiu.is_empty() and _j.coluna.ativa():
+		if _saiu["luta_em"] < 0.0 and _j.sem_luta < 0.1:
+			_saiu["luta_em"] = snappedf(_j.tempo, 1.0)
+		if _saiu["viu_em"] < 0.0 and _j.coluna.bando.vivos.any(func(c: Campones) -> bool: return c.distancia(_j.frade) < 15.0):
+			_saiu["viu_em"] = snappedf(_j.tempo, 1.0)
+		if _saiu["lutou_em"] < 0.0 and dela:
+			_saiu["lutou_em"] = snappedf(_j.tempo, 1.0)
+	if _j.sem_luta < 0.1 and not _da_luta.has("t"):
+		_da_luta = {"t": _j.tempo, "onde": _onde(), "dano": _da_luta.get("dano", 0.0), "min": 100.0, "perdeu": 0, "quedas": _j.quedas, "coluna": false}
+	if _da_luta.has("t"):
+		_da_luta["min"] = minf(_da_luta["min"], 100.0 * _j.frade.vida / _j.frade.vida_maxima)
+		_da_luta["perdeu"] += maxi(_de_pe - _j.lacaios.size(), 0)
+		_da_luta["coluna"] = _da_luta["coluna"] or dela
+		if _j.sem_luta > 3.0 or not _j.frade.vivo():
+			_lutas.append([_da_luta["onde"] if not _da_luta["coluna"] else "coluna", roundi(_da_luta["dano"]), roundi(_da_luta["min"]), _da_luta["perdeu"], _j.quedas - int(_da_luta["quedas"]), snappedf(_j.tempo - float(_da_luta["t"]), 0.1), not _j.frade.vivo()])
+			_da_luta = {}
+	_de_pe = _j.lacaios.size()
+
+
 ## Como a coluna acabou, mortes contra ela e o hábito depois de cada conquista.
 var _coluna := ""
 var _na_coluna := 0
@@ -90,6 +122,10 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	seed(semente)
 	_etapas = []
 	_coluna = ""
+	_lutas = []
+	_da_luta = {}
+	_de_pe = 0
+	_saiu = {}
 	_na_coluna = 0
 	_habitos = []
 	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
@@ -108,6 +144,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		_calor_antes = _j.frade.vida
 		_pior = minf(_pior, 100.0 * _j.frade.vida / _j.frade.vida_maxima)
 		await get_tree().physics_frame
+		_contar_luta()
 		trava = trava + 1.0 / 60.0 if _j.quedas == antes and _j.sem_luta > 1.0 else 0.0
 		antes = _j.quedas
 		if trava > 150.0:
@@ -117,7 +154,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas,
-		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna},
+		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
+		"lutas": _lutas,
 		"habitos": _habitos,
 		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))
 	_p.queue_free()

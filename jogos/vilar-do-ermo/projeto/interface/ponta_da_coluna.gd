@@ -9,12 +9,19 @@ const LETRA := 27
 var jornada: Jornada
 ## Só no ensaio da tela de carregamento: aponta sem haver coluna.
 var ensaio := false
+## Com o recado grande na tela ela espera: os dois ocupam o mesmo pedaço, e ela entra pulsando quando ele sai.
+var faixa: FaixaDaColuna
 var _m := 0
+var _quantos := 0
+## Cresce e encolhe por uns segundos depois do aviso: o olho vai a ela.
+var _nova := 0.0
 
 
 func _escutar() -> void:
 	cor = VERMELHO
-	tamanho = 24.0
+	tamanho = 28.0
+	Eventos.coluna_saiu.connect(func(_d: String, _p: String, _n: int) -> void: _nova = 14.0)
+	Eventos.coluna_perto.connect(func(_n: int) -> void: _nova = 6.0)
 
 
 ## Mais larga que alta: em cima ficam os avisos.
@@ -39,7 +46,14 @@ func _alvo() -> Vector3:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if faixa and faixa.na_tela() and not ensaio:
+		hide()
 	var alvo := _alvo()
+	if visible:
+		_nova = maxf(_nova - delta, 0.0)
+		tamanho = 28.0 + (9.0 * absf(sin(_nova * 4.5)) if _nova > 0.0 else 0.0)
+	if is_instance_valid(jornada):
+		_quantos = jornada.coluna.restam()
 	if visible and alvo != Vector3.INF:
 		_m = roundi(alvo.distance_to(frade.global_position))
 
@@ -48,7 +62,7 @@ func _draw() -> void:
 	var c := _centro()
 	_ponta(c)
 	var fonte := get_theme_default_font()
-	var texto := "Coluna %d m" % _m
+	var texto := "%d armados: %d m" % [_quantos, _m]
 	var t := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA)
 	# para dentro da ponta, e nunca fora da tela
 	var o := c - _aonde * (tamanho + t.y * 0.5 + absf(_aonde.x) * t.x * 0.5) - Vector2(t.x / 2.0, -t.y * 0.3)

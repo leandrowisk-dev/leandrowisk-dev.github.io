@@ -155,11 +155,12 @@
     "caseira": {
       "base": "restolha", "nome": "a Caseira", "fatia": 2, "xp": 60, "elite": true, "chefe": true,
       "vida_vezes": 5.0, "dano_vezes": 1.5, "escala": 1.05, "tom": "#E0C27A", "recua": false, "tropeca_no_ataque": false, "imunidade_tropeco_s": 3.0,
+      "varre": true, "aviso": true, "alcance": 1.9, "cone": 0.4, "ritmo_ataque": 0.8,
       "chama_grupo_com_vida": [0.5]
     },
     "estevao": {
       "base": "cepo", "nome": "Estêvão Gil", "fatia": 2, "xp": 100, "elite": true, "chefe": true,
-      "vida_vezes": 4.5, "dano_vezes": 1.25, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
+      "vida_vezes": 4.5, "dano_vezes": 1.0, "varre": true, "alcance": 1.8, "cone": 0.5, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "constanca", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.5}},
       "chama_grupo_com_vida": [0.5]
     },

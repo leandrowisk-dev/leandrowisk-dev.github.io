@@ -27,13 +27,13 @@ Na eira pende um ferro de arado. Quem bate nele chama a vizinhança.
 1. **Gatilho:** o primeiro grupo acorda. Depois do aviso (0,9 s), uma Vizinha dele larga a luta e corre até a eira. Se o grupo não
    tem Vizinha, uma entra por uma porta e corre.
 2. **Leitura:** seta âmbar em cima dela, grito e a frase "Ela vai chamar os outros".
-3. **Conta:** ela anda a 2,3 m/s e ele a 3,4. Do nascente até a eira são 26 m, 11 s. Ele começa uns 9 m atrás e ganha 1,1 m por
-   segundo: alcança em 8 s, se for logo. O exército em Avançar (4,2 m/s) alcança em 5. Qualquer golpe a derruba.
+3. **Conta:** ela anda a 2,6 m/s e ele a 3,4. Do nascente até a eira são 26 m, 10 s. Ele começa uns 9 m atrás e ganha 0,8 m por
+   segundo: sozinho alcança em 11 s, tarde demais se ela sair do nascente. O exército em Avançar (4,2 m/s) alcança em 5. Qualquer golpe a derruba.
 4. **Se chega:** bate no ferro por 2,47 s (`alert`, interrompe com dano). No fim, acorda **1** grupo, o mais perto, que vem direto ao
    Venâncio. Com n = 1 ou mais, acorda 2.
 5. **Posição que ajuda:** a entrada do sul fica a 19 m da eira. Quem está a menos de 6 m do ferro a faz desistir e voltar à luta.
 
-**Bordas:** uma corrida por tentativa; morrer refaz. Se o primeiro grupo acordado já é o da eira, quem corre é do segundo. Sem caminho ou mais de 20 s
+**Bordas:** duas corridas por tentativa: caiu a primeira, outra sai do próximo grupo que acordar; morrer refaz. Se o primeiro grupo acordado já é o da eira, quem corre é do segundo. Sem caminho ou mais de 20 s
 correndo, ela volta à luta. Ela conta como inimiga: o casal não cai com ela viva. Não ocupa vez de ataque.
 
 ### 1.2 Vilar do Ermo: "a linha da ponte"
@@ -45,6 +45,7 @@ Um Capataz 2 m atrás. Substitui o grupo 3 do primeiro quarteirão. **Linha 2** 
 1. **Guarda:** cada um fica na sua vaga, virado para a ponte. Não persegue, não recua, não hesita. Vaga vazia fica vazia.
 2. **Golpe junto:** a cada 3,6 s, se alguém dele está a até 1,9 m do arco. O Capataz grita, o chão acende em faixa por 0,5 s, e todos
    golpeiam. O acerto vem 0,67 s depois (0,57 s da animação, em ritmo 0,85). **Total para reagir: 1,17 s.**
+   **Guarda fechada:** na vaga um cobre o outro, e o golpe vale metade. Some quando a linha abre ou a lâmina prende.
 3. **Janela:** as cinco lâminas prendem juntas, por 0,74 s, e o dano dobra. Um golpe do Venâncio pega até 5.
    Conta com F 2 e nível 3 (18 de dano, 36 dobrado): Ajudante de 40 cai em 2 janelas, Cepo de 80 em 3. São uns 11 s, sem contar os lacaios.
 4. **Contra o Venâncio**, só um golpe da faixa vale (os outros caem na invulnerabilidade de 0,5 s). Cada lacaio leva no máximo um.
@@ -53,7 +54,7 @@ Um Capataz 2 m atrás. Substitui o grupo 3 do primeiro quarteirão. **Linha 2** 
 | Jeito | Efeito |
 |---|---|
 | Esperar o golpe e bater na janela | O caminho simples; não gasta nada |
-| **Estalar** que pega 3 ou mais da linha | Abre por 4 s: ninguém guarda vaga nem golpeia junto |
+| **Estalar** que pega 3 ou mais da linha | Abre por 4 s (3 e 2,5 com 1 e 2 conquistas): ninguém guarda vaga nem golpeia junto |
 | Derrubar o **Capataz** | Sem grito não há golpe junto; em 4 s a linha vira grupo comum |
 | **Dar a volta** e aparecer 3 m atrás dela por 0,5 s | Espanto de 1,2 s em todos e a linha se desfaz |
 
@@ -136,8 +137,9 @@ Cada cidade tomada muda as que faltam. O jogador vê a mudança nos sinais e na 
 ## 4. A retomada: entra agora, na versão simples
 Construída como **uma coluna na estrada**, uma vez por vale. É a "saída em grupo" da última cidade.
 
-1. **Gatilho:** 60 s depois da segunda conquista, se há um lugar em tributo e um livre. Espera chefe, dobre ou luta acabar.
-2. **Efeito:** 8 pessoas (1 Capataz) saem da cidade livre e andam pela estrada até a dele, em 90 s. Aviso de uma linha, seta e um ponto andando no mapa.
+1. **Gatilho:** 5 s de calma depois da segunda conquista, se resta um lugar livre, com ou sem tributo. Espera chefe, dobre ou luta acabar.
+2. **Efeito:** 8 pessoas (1 Capataz) saem da cidade livre e andam pela estrada até a última que ele tomou, em 90 s ou pouco mais.
+   Se ele está perto e fora da cidade, saem da estrada para cruzar com ele. Recado grande com corno, que segura os outros textos e some em luta; outro a 45 m; ponta na tela, "Mapa !" e estandarte.
    Longe, é só um ponto na estrada; perto, é um grupo com `rota`, que já existe. F da cidade de origem menos 1.
 3. **A escolha:**
 
@@ -148,7 +150,7 @@ Construída como **uma coluna na estrada**, uma vez por vale. É a "saída em gr
 
 4. **Se chegam:** ficam na praça de lá, e o tributo para. Conquista, conta, marco, viagem e exército **nunca** se perdem. Vencê-los faz o tributo voltar.
 5. **Bordas:** tomou a última cidade com a coluna viva: ela foge e o tributo volta. Sobraram alguns: seguem viagem. Morrer: a coluna continua de onde
-   estava, com quem sobrou. Todos os nomes arrancados: não há coluna. Um que cai tira um de casa da cidade de origem, no quarteirão com mais gente.
+   estava, com quem sobrou. Todos os nomes arrancados: ela sai igual, só não há tributo para parar. Um que cai tira um de casa da cidade de origem, no quarteirão com mais gente.
    Salvar: origem, destino, tempo andado, vivos.
 
 **Fica de fora:** repetição a cada 240 a 330 s, guarnição, perder o lugar (`estado.perder` não é chamado).
@@ -258,7 +260,7 @@ O save conta lacaios só pelo número: precisa guardar quantos são emprestados.
   "_leia": "Defesa propria de cada tipo de lugar. Metros, segundos, m/s. Listas por_n = valor com 0, 1 e 2 ou mais conquistas. Desenho em defesas.md.",
   "casal": {
     "ligada": true,
-    "mensageira": {"tipo": "vizinha", "velocidade": 2.3, "sai_apos_s": 0.9, "desiste_s": 20.0, "guarda_do_ferro_m": 6.0, "bate_animacao": "alert"},
+    "mensageira": {"tipo": "vizinha", "corridas_por_n": [2, 2, 2], "velocidade": 2.6, "sai_apos_s": 0.7, "desiste_s": 20.0, "guarda_do_ferro_m": 6.0, "bate_animacao": "alert"},
     "ferro": {"acorda_grupos_por_n": [1, 2, 2]},
     "eira_por_n": [[], ["capataz"], ["capataz", "rezadeira"]],
     "carro_no_nascente": {"desde_n": 1, "vida": 80}
@@ -272,7 +274,7 @@ O save conta lacaios só pelo número: precisa guardar quantos são emprestados.
     "ritmo_ataque": 0.85,
     "alcance_da_faixa_m": 1.9,
     "volta_a_vaga_s": 1.0,
-    "estalar_abre": {"pega": 3, "por_s": 4.0},
+    "coberto_vezes": 0.5, "estalar_abre": {"pega": 3, "por_s_por_n": [4.0, 3.0, 2.5]},
     "sem_capataz_desfaz_s": 4.0,
     "pelas_costas": {"atras_m": 3.0, "por_s": 0.5, "espanto_s": 1.2},
     "recua_com": 2,
@@ -302,7 +304,7 @@ O save conta lacaios só pelo número: precisa guardar quantos são emprestados.
     "lacaios": {"parte_minima": 0.45, "troca_por": "miliciano", "por_quarteirao": 1},
     "golpe": {"parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
   },
-  "coluna": {"ligada": true, "com_conquistas": 2, "espera_s": 60, "chega_em_s": 90, "pessoas": 8, "capatazes": 1, "forca_menos": 1, "xp_vezes": 1.5, "itens": 1, "vezes_por_vale": 1},
+  "coluna": {"ligada": true, "com_conquistas": 2, "espera_s": 5, "avisa_perto_m": 45, "entre_avisos_s": 11, "chega_em_s": 90, "pessoas": 8, "capatazes": 1, "forca_menos": 1, "xp_vezes": 1.5, "itens": 1, "vezes_por_vale": 1},
   "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0, "xp": 0, "item": false}}
 }
 ```
@@ -353,7 +355,12 @@ Nada trava: tudo acima funciona com o elenco de hoje.
 | 3 hábito | "A maior parte acima do seu limite" | Vale a fonte que mais **passa do próprio limite**, e não a de maior dano | 38% de estouro diz mais do jeito dele que 47% de golpe |
 | 3 hábito | | Cada conquista reescreve o hábito; a troca só entra em cidade ainda livre, sem mudar o total de gente | Uma resposta por cidade, sem somar |
 | 4 tempo | 90 s | 90 s em duas rotas; 129 s de Vilar ao Casal | São 283 m: em 90 s correriam a 3,1 m/s, quase o passo dele |
-| 4 destino | Uma cidade dele | A mais perto pela estrada, entre as que pagam tributo | A luta fica no caminho de quem vai à última |
+| 4 destino | Uma cidade dele | A última que ele tomou, com ou sem tributo; e ela desvia para cruzar com ele | Medido: marchando para a mais perto, 25 de 48 jornadas acabavam sem vê-la |
+| 4 gatilho | 60 s | 5 s de calma | Com 60 s ele já estava lutando na última cidade |
+| 1.1 corrida | Uma | Duas | O ferro quase nunca tocava |
+| Todas | | `aperto`: os das casas entram mais cedo e vêm mais; na estrada chega gente atrás da ronda | Só Pedralva apertava |
+| Todas | | `folga`: cada queda num quarteirão manda gente para casa, e a força baixa da 2ª em diante; no chefe, desde a 1ª. O save guarda | O iniciante não fica preso |
+| Chefes | Caseira e Estêvão acertam um | Varrem o que o aviso mostra | Eram o trecho mais fácil; medidas em `combate.md`, 5 |
 | 4 gatilho | | Só sai enquanto a cidade de origem ainda tem quarteirão de pé | Depois disso não sobra casa de onde tirar gente |
 | 4 praça | | Param do lado oposto ao marco, a mais de 9 m | Quem viaja para lá não nasce no meio deles |
 | 4 baixas | Um a menos por queda | Só quem cai **na estrada**; nunca o último de um grupo. Na praça não há item nem experiência a mais | Grupo vazio nunca cairia, e o quarteirão ficaria preso |

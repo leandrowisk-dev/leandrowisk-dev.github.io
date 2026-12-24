@@ -9,6 +9,8 @@ var tocou := false
 var _r: Dictionary = Dados.tabela("defesas")["casal"]
 var _m: Dictionary = Dados.tabela("defesas")["casal"]["mensageira"]
 var _correu := false
+## Quantas já saíram correndo nesta tentativa.
+var _corridas := 0
 var _de: Bando
 var _espera := 0.0
 var _correndo_ha := 0.0
@@ -33,6 +35,7 @@ func compor(os_quarteiroes: Array, conquistas: int, _forca: int, _sorte: RandomN
 
 func _esquecer() -> void:
 	_correu = false
+	_corridas = 0
 	_de = null
 	mensageira = null
 	tocou = false
@@ -83,6 +86,7 @@ func _mandar(delta: float) -> void:
 	if quem == null:
 		return
 	mensageira = quem
+	_corridas += 1
 	_correndo_ha = 0.0
 	_parada = 0.0
 	_falta = INF
@@ -117,6 +121,8 @@ func _acompanhar(delta: float) -> void:
 func _parar(caiu: bool) -> void:
 	mensageira = null
 	_de = null
+	# derrubada antes do ferro, o próximo grupo que acordar tenta outra vez
+	_correu = tocou or _corridas >= int(por_n(_m["corridas_por_n"], n))
 	Eventos.mensageira_parou.emit(caiu)
 
 

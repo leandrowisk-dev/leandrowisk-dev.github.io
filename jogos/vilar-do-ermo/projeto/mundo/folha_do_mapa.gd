@@ -175,7 +175,7 @@ func _desenhar_coluna() -> void:
 		var y := -1.0 if x == 0.0 else 1.0
 		draw_circle(c + Vector2(x, y - 4.5), 2.9, TINTA)
 		draw_rect(Rect2(c + Vector2(x - 2.7, y - 1.2), Vector2(5.4, 8.0)), TINTA)
-	_nome("Coluna", c + Vector2(0, 40), 22, Color(1.0, 0.75, 0.65))
+	_nome("Gente armada", c + Vector2(0, 40), 22, Color(1.0, 0.75, 0.65))
 
 
 func _linha(pontos: PackedVector2Array, cor: Color, larg: float) -> void:

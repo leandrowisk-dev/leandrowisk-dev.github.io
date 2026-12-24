@@ -1,0 +1,21 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.5, "chamar": "dar_niveis", "com": [4]},
+  {"espera": 0.1, "chamar": "vencer_quarteiroes", "com": ["casal_do_souto"]},
+  {"espera": 0.1, "chamar": "ir_para_lugar", "com": ["casal_do_souto"]},
+  {"espera": 0.1, "chamar": "dar_exercito", "com": [3]},
+  {"espera": 0.1, "piloto": "misturar", "esquiva": 0.9, "semente": 3},
+  {"quando": "chefe_golpeia", "igual": true, "ate": 40},
+  {"espera": 0.35, "foto": "1-caseira-aviso"},
+  {"espera": 0.4, "foto": "1-caseira-golpe"},
+  {"espera": 0.1, "piloto": ""},
+  {"espera": 0.1, "chamar": "vencer_quarteiroes", "com": ["vilar_do_ermo"]},
+  {"espera": 0.1, "chamar": "ir_para_lugar", "com": ["vilar_do_ermo"]},
+  {"espera": 0.1, "chamar": "dar_exercito", "com": [3]},
+  {"espera": 0.1, "piloto": "misturar", "esquiva": 0.9, "semente": 3},
+  {"quando": "chefe_golpeia", "igual": true, "ate": 40},
+  {"espera": 0.35, "foto": "2-estevao-aviso"},
+  {"espera": 0.4, "foto": "2-estevao-golpe"},
+  {"espera": 0.1, "piloto": ""},
+  {"espera": 0.1, "fim": true}
+]

@@ -33,6 +33,7 @@ p.add_argument("--corta", default="0.5", help="chance de o piloto ir cortar a co
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
 p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:exercito/dizimo_calor:3,mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--lote", type=int, default=2)
+p.add_argument("--guarda", default="", help="arquivo para guardar as jornadas cruas")
 p.add_argument("--detalhe", action="store_true")
 a = p.parse_args()
 saida = SAIDA / AQUI.name / "jornada"
@@ -43,7 +44,7 @@ def lote(tarefa):
     nome = f"{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--ajuste={a.ajuste}"], saida / f"{nome}.log", 170, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--ajuste={a.ajuste}"], saida / f"{nome}.log", 500, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -53,6 +54,8 @@ ordens = a.ordens.split(",")
 tarefas = [(o, i, min(i + a.lote, a.jornadas) - 1) for i in range(0, a.jornadas, a.lote) for o in ordens]
 with ThreadPoolExecutor(4) as fila:
     todas = [j for js in fila.map(lote, tarefas) for j in js]
+if a.guarda:
+    pathlib.Path(a.guarda).write_text(json.dumps(todas))
 print(f"{a.estrategia}, esquiva {a.esquiva}, vagar {a.vagar}, ossário {a.ossario} {a.ajuste}")
 for o in ordens:
     js = [j for j in todas if j["o"] == o]
@@ -91,5 +94,17 @@ for o in ordens:
         hs = [j["habitos"][i] for j in js if len(j["habitos"]) > i]
         if hs:
             print(f"  hábito depois da {i + 1}ª:", dict(collections.Counter(h[1] or "nenhum" for h in hs)), "dano por estalar/lacaios/golpe:", [round(st.mean(h[k] for h in hs)) for k in (2, 3, 4)])
+    lutas = collections.defaultdict(list)
+    for j in js:
+        for onde, dano, minimo, perdeu, quedas, seg, morreu in j["lutas"]:
+            if quedas:
+                lutas[onde.split()[0]].append((dano, minimo, perdeu, morreu))
+    for onde in [*(NOMES[c] for c in o), "campo", "coluna"]:
+        if l := lutas[onde]:
+            print(f"  lutas {onde:15} {len(l) / len(js):4.1f} por jornada: perde {st.mean(x[0] for x in l):3.0f}% do calor (1 em 4 passa de {sorted(x[0] for x in l)[len(l) * 3 // 4]}%), "
+                  f"lacaios {st.mean(x[2] for x in l):.1f}, fica abaixo de 35% em {100 * sum(x[1] < 35 for x in l) / len(l):.0f}%, mortes {sum(x[3] for x in l) / len(js):.2f} por jornada")
+    saidas = [j["coluna"]["saiu"] for j in js if j["coluna"]["saiu"]]
+    print(f"  coluna: saiu em {len(saidas)} de {len(js)}; viu em {sum(s['viu_em'] >= 0 for s in saidas)}, lutou em {sum(s['lutou_em'] >= 0 for s in saidas)}; "
+          f"segundos até outra luta começar: {sorted(round(s['luta_em'] - s['t']) if s['luta_em'] >= 0 else -1 for s in saidas)}; onde ele estava:", dict(collections.Counter(s["onde"] for s in saidas)))
     if contas["campo"]:
         print(f"  mortes no campo: {len(contas['campo'])}")

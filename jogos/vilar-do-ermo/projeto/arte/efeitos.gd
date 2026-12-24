@@ -76,6 +76,7 @@ func _ready() -> void:
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.1, 0))
 		camera.tremer(float(_r["tremor_golpe"])))
+	Eventos.golpe_na_guarda.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 1.0, 0)))
 	Eventos.golpe_na_lamina_presa.connect(func(onde: Vector3) -> void: _soltar("clarao", onde + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_erguido.connect(func(onde: Vector3) -> void:
 		_soltar("cova", onde + Vector3(0, 0.1, 0))

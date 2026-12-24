@@ -50,6 +50,8 @@ signal pediu_ajuda(quem: Node3D)
 signal grupo_percebeu(id: String)
 signal lamina_presa(onde: Vector3)
 signal golpe_na_lamina_presa(onde: Vector3)
+## O golpe dele pegou alguém coberto pelos vizinhos, na linha fechada: vale menos.
+signal golpe_na_guarda(onde: Vector3)
 signal tranqueira_abriu(id: String)
 ## O Venâncio bateu na lenha: não adianta.
 signal tranqueira_resistiu(onde: Vector3)
@@ -78,6 +80,8 @@ signal carro_caiu(onde: Vector3)
 ## A retomada: gente da cidade livre na estrada, a caminho de uma dele.
 signal coluna_saiu(de: String, para: String, quantos: int)
 signal coluna_encolheu(restam: int)
+## Está logo adiante, e ele ainda não luta com ela.
+signal coluna_perto(quantos: int)
 signal coluna_chegou(para: String, quantos: int)
 ## `como`: "caiu" (na estrada), "praca" (vencida depois de chegar) ou "debandou". `lugar`: de onde saiu; em "praca", onde estava.
 signal coluna_acabou(como: String, lugar: String)

@@ -78,6 +78,11 @@ func frase_do_fim() -> String:
 	return ""
 
 
+## O que aperta os grupos comuns deste tipo de lugar ("campo" = os encontros da estrada).
+static func aperto(tipo: String) -> Dictionary:
+	return (Dados.tabela("defesas")["aperto"] as Dictionary).get(tipo, {})
+
+
 static func por_n(lista: Array, quantas: int) -> Variant:
 	return lista[clampi(quantas, 0, lista.size() - 1)]
 

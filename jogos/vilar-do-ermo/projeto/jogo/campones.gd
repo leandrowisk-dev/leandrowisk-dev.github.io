@@ -59,6 +59,8 @@ var _volta_ponto := Vector3.ZERO
 var vaga := Vector3.INF
 var vaga_n := -1
 var vaga_olha := Vector3.INF
+## Na linha fechada um cobre o outro: o golpe que o pega na vaga vale esta parte. 1 = não está coberto.
+var cobertura := 1.0
 ## Da linha, mas fora do golpe junto: defende-se de quem chega perto (o Capataz).
 var vaga_se_defende := false
 ## No golpe junto, quem apanha dele: Callable(Campones) -> Array de Lutador. Vazio = golpe comum.
@@ -205,10 +207,16 @@ func guardar(onde: Vector3, n: int, olhando: Vector3, se_defende := false) -> vo
 
 
 func deixar_a_vaga() -> void:
+	cobertura = 1.0
 	vaga = Vector3.INF
 	vaga_n = -1
 	if estado == Estado.GUARDA:
 		_cercar()
+
+
+## Só na vaga e à espera: golpeando, tropeçando ou empurrado para fora ele fica aberto.
+func coberto() -> bool:
+	return cobertura < 1.0 and estado == Estado.GUARDA and na_vaga()
 
 
 func na_vaga() -> bool:
@@ -357,10 +365,13 @@ func morrer() -> void:
 
 func apanhar(quanto: int, de: Lutador) -> bool:
 	var na_lamina := descoberto() or de_costas()
+	var na_guarda := coberto()
 	var antes := vida
 	if not super(quanto, de):
 		return false
 	partida.dano_na_vila(antes - vida, de)
+	if na_guarda and de == partida.frade:
+		Eventos.golpe_na_guarda.emit(global_position)
 	if na_lamina:
 		Eventos.golpe_na_lamina_presa.emit(global_position)
 	if ficha.has("chama_grupo_com_vida") and vivo():
@@ -380,7 +391,9 @@ func apanhar(quanto: int, de: Lutador) -> bool:
 func _medir(quanto: int, _de: Lutador) -> int:
 	if descoberto():
 		return roundi(quanto * float(ficha["dano_descoberto_vezes"]))
-	return roundi(quanto * _de_costas_vezes) if de_costas() else quanto
+	if de_costas():
+		return roundi(quanto * _de_costas_vezes)
+	return maxi(roundi(quanto * cobertura), 1) if coberto() else quanto
 
 
 func _deve_tropecar() -> bool:
@@ -656,6 +669,13 @@ func _golpe_no_ponto() -> void:
 	if ficha.has("morde_anim_s"):
 		if _alvejavel(_agarrado):
 			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])) if _agarrado != partida.frade else dano, self)
+		return
+	if ficha.get("varre", false):  # chefe: a volta inteira do que o chão mostrou, ele e os mortos dele
+		for l: Lutador in get_tree().get_nodes_in_group(GRUPO):
+			if rival(l) and _alcanca(l):
+				l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
+		if not (ficha["descoberto_anim_s"] as Array).is_empty():
+			Eventos.lamina_presa.emit(global_position + global_basis.z * 1.16)
 		return
 	var alvo := _alvo_golpe
 	if not _alcanca(alvo):

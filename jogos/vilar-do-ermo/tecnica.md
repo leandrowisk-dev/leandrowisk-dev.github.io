@@ -9,7 +9,7 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` herda dela), `painel`, `sons_do_jogo` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` herda dela), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
 
 Quem depende de quem em `jogo/`:
@@ -42,8 +42,9 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - `defesas.json`: um bloco por tipo de lugar; `ligada: false` tira a defesa inteira. Lista `..._por_n` = com 0, 1 e 2 ou mais conquistas.
 - Save, campos novos: `emprestados`, `noticias` e, por cidade, `defesa`, `cartao`, `tempo`. Save antigo abre sem eles: `testes/salvo_v2_vale_zerado.json` é um de verdade.
 - `coluna` e `habito`: cada um com `ligada`; em `habito`, também cada fonte. Tempos, passo, gente e prêmio estão lá.
-- Save, passos 8 e 9: `coluna` (fase, origem, destino, andou, forca, gente, espera), `mundo.habito` e, por cidade, `baixas` e `golpes`. Sem eles a espera de 60 s começa do zero;
+- Save, passos 8 e 9: `coluna` (fase, origem, destino, andou, forca, gente, espera), `mundo.habito` e, por cidade, `baixas` e `golpes`. A `rota` também é salva. A espera sempre recomeça;
   coluna salva saindo de cidade já tomada é jogada fora.
+- `defesas.json`, `aperto` (gente a mais, por lugar e na estrada) e `folga` (quem cai encontra menos gente; save: `derrotas`, `derrotas_no_chefe`). Chefe que varre: `varre` em `rpg.json`.
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
 - Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
@@ -107,7 +108,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou, feita), `coluna_restam`,
-  `caidos_na_estrada(lugar)`, `habito`, `de_costas_na_tela`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `de_costas_na_tela`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
@@ -122,6 +123,9 @@ Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
 Corta a coluna metade das vezes (`--corta 0` a `1`); marca-a como destino, como o jogador.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
+
+`--guarda arquivo.json` grava cada jornada; a saída traz calor perdido por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
+**Medida atual em `combate.md`, 5.** As tabelas abaixo são anteriores ao aperto, à folga e à coluna de 5 s.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
 Cada célula é a pior etapa da cidade, por tentativa. Com 16 jornadas, uma morte muda uns 6 pontos.

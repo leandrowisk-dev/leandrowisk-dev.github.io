@@ -60,6 +60,7 @@ func _formar(b: Bando, regra: Dictionary, tipos: Array, com_miliciano: bool) -> 
 	for m: Dictionary in de_casa:  # na segunda linha, os de casa tomam as vagas que abrem
 		b.por(m["tipo"], Vector2(b.posto.x, b.posto.z), true)
 	var l := Linha.nova(luta, b, regra, vagas)
+	l.abre_por_s = float(por_n(_r["estalar_abre"]["por_s_por_n"], n))
 	linhas.append(l)
 	return l
 

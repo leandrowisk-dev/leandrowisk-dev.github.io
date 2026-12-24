@@ -184,8 +184,21 @@ def trincos():
     return somar(0.95, *[(d, g * estalo) for d, g in ((0, 1), (0.07, 0.8), (0.17, 1), (0.22, 0.7), (0.34, 0.9))], (0.3, 0.6 * ranger))
 
 
+def corno():
+    """Corno de guerra ao longe, dois toques, e tambor de marcha por baixo: ninguém confunde com o sino da vila."""
+    def toque(seg, f):
+        t = tempo(seg)
+        sobe = f * (0.94 + 0.06 * np.clip(t / 0.14, 0, 1)) * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * t))
+        fase = 2 * np.pi * np.cumsum(sobe) / base.TAXA
+        corpo = sum(np.sin(fase * n) * a for n, a in ((1, 1.0), (2, 0.75), (3, 0.6), (4, 0.34), (5, 0.2), (6, 0.1)))
+        return corpo * np.clip(t / 0.09, 0, 1) * np.clip((seg - t) / 0.22, 0, 1)
+    couro = tom(84, 0.3) * queda(0.3, 0.07) + 0.4 * ruido(0.3, 90, 700) * queda(0.3, 0.03)
+    return somar(3.4, (0, 0.5 * toque(0.7, 174.6)), (0.8, 0.62 * toque(1.7, 233.1)),
+                 *[(d, 1.5 * couro) for d in (0.0, 0.8, 1.2, 1.6, 2.4, 2.8, 3.0)])
+
+
 SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos]
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno]
 
 if __name__ == "__main__":
     for f in SONS:

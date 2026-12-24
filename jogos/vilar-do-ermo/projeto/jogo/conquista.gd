@@ -30,6 +30,10 @@ var tempo := 0.0
 var cartao := ""
 ## Quantos de cada quarteirão caíram na estrada, na coluna. Não voltam nem com a morte dele.
 var baixas: Array[int] = []
+## Quantas vezes ele já caiu em cada quarteirão: a vila se dá por salva e parte da gente volta para casa.
+var derrotas: Array[int] = []
+## O mesmo com o chefe: cada queda tira 1 de força dele e da guarda, até `chefe_ate`.
+var derrotas_no_chefe := 0
 ## Dano feito aqui por fonte (`Habito.FONTES`).
 var golpes: Dictionary = {}
 var _socorro := 0.0
@@ -40,6 +44,7 @@ var _ondas_dadas := 0
 var _espera := 0.0
 var _r: Dictionary = Dados.tabela("mundo")["conquista"]
 var _regra_dobre: Dictionary = {}
+var _folga: Dictionary = Dados.tabela("defesas")["folga"]
 var _dif: Dictionary = Dados.tabela("mundo")["dificuldade"]
 var _sorte := RandomNumberGenerator.new()
 
@@ -52,6 +57,7 @@ func _init(da_luta: Luta, a_planta: Planta, o_mundo: EstadoDoMundo) -> void:
 	for t in planta.tranqueiras:
 		tranqueiras[t["id"]] = float(t["vida"])
 	baixas.resize(planta.quarteiroes.size())
+	derrotas.resize(planta.quarteiroes.size())
 	defesa = _plano()
 	refazer()
 
@@ -82,6 +88,8 @@ func refazer() -> void:
 	var extras := roundi(planta.defensores() * float(_dif["defensores_por_conquista"]) * mundo.conquistas())
 	var a_mais := forca / int(_dif["grupo_mais_1_a_cada_forca"])
 	var de_casa := int(_r["reforco_de_porta"]["gente_de_casa"][planta.tipo])
+	var aperto := Defesa.aperto(planta.tipo)
+	de_casa += int(Defesa.por_n(aperto.get("de_casa_mais_por_n", [0]), mundo.conquistas()))
 	for q in planta.quarteiroes:
 		var grupos: Array[Bando] = []
 		for g: Dictionary in q["grupos"]:
@@ -107,6 +115,8 @@ func refazer() -> void:
 	for i in quarteiroes.size():
 		for k in baixas[i]:
 			_tirar_um(i)
+	for i in quarteiroes.size():
+		_relaxar(i, derrotas[i])
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
@@ -157,13 +167,35 @@ func na_estrada() -> int:
 	return baixas.reduce(func(s: int, n: int) -> int: return s + n, 0)
 
 
+## Ele caiu aqui, contra a gente daqui. Devolve quantos não estarão lá na próxima vez.
+func venceram(q: int) -> int:
+	if etapa == Etapa.CHEFE:
+		derrotas_no_chefe = mini(derrotas_no_chefe + 1, int(_folga["chefe_ate"]))
+		return 0
+	if etapa != Etapa.QUARTEIROES or q < 0 or (mundo.quarteiroes[planta.id] as Array[bool])[q] or derrotas[q] >= int(_folga["ate_derrotas"]):
+		return 0
+	derrotas[q] += 1
+	return _relaxar(q, 1)
+
+
+func _relaxar(q: int, vezes: int) -> int:
+	var foram := 0
+	for b: Bando in quarteiroes[q]:
+		foram += b.relaxar(vezes * int(_folga["vao_por_grupo"]))
+		if vezes > 0:
+			b.entram_com = mini(b.entram_com, int(_folga["entram_com"]))
+			if derrotas[q] >= int(_folga["forca_menos_com"]):
+				b.forca = maxi(forca - (derrotas[q] - int(_folga["forca_menos_com"]) + 1), 0)
+	return foram
+
+
 ## Quantos defendem o lugar: {total, casas}. Antes da conquista, a conta de chefe e ondas é a da regra.
 func contar() -> Dictionary:
 	var total := 0
 	var casas := 0
 	for q: Array in quarteiroes:
 		for b: Bando in q:
-			var aqui := b.membros.filter(func(m: Dictionary) -> bool: return not m.has("na_estrada"))
+			var aqui := b.membros.filter(func(m: Dictionary) -> bool: return not m.has("na_estrada") and not m.has("foi_para_casa"))
 			total += aqui.size()
 			casas += aqui.size() if b.escondido else aqui.filter(func(m: Dictionary) -> bool: return m["de_casa"]).size()
 	total += chefes.membros.size() if chefes else 1 + int(_r["chefe"]["guarda"])
@@ -176,6 +208,7 @@ func contar() -> Dictionary:
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
 	var b := Bando.novo(luta, id, onde, forca)
 	b.portas = portas
+	b.entram_com = int(Defesa.por_n(Defesa.aperto(planta.tipo).get("entram_com_por_n", [b.entram_com]), mundo.conquistas()))
 	if mundo.habito == "estalar":
 		var h := Habito.regra("estalar")
 		b.espalha = Vector2(float(h["cerco_mais_m"]), float(h["entre_eles_m"]))
@@ -334,6 +367,7 @@ func _vencido(b: Bando) -> void:
 
 func _chamar_chefe() -> void:
 	chefes = _bando("%s_chefe" % planta.id, planta.chefe["c"], _portas_da_praca())
+	chefes.forca = maxi(forca - derrotas_no_chefe, 0)
 	var tipo: String = planta.regra["chefe"]
 	chefes.por(tipo, planta.chefe["c"])
 	var ficha: Dictionary = Dados.tabela("rpg")["inimigos"][tipo]
@@ -485,7 +519,7 @@ func repovoar() -> void:
 
 func to_dict() -> Dictionary:
 	return {"etapa": etapa if etapa != Etapa.DOBRANDO else Etapa.DOBRE, "tranqueiras": tranqueiras.duplicate(),
-		"tempo": tempo, "cartao": cartao, "surpreendeu": defesa.surpreendeu, "baixas": baixas.duplicate(), "golpes": golpes.duplicate(), "defesa": defesa.to_dict()}
+		"tempo": tempo, "cartao": cartao, "surpreendeu": defesa.surpreendeu, "baixas": baixas.duplicate(), "derrotas": derrotas.duplicate(), "derrotas_no_chefe": derrotas_no_chefe, "golpes": golpes.duplicate(), "defesa": defesa.to_dict()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -496,6 +530,10 @@ func from_dict(d: Dictionary) -> void:
 	var salvas: Array = d.get("baixas", [])
 	for i in mini(salvas.size(), baixas.size()):
 		baixas[i] = int(salvas[i])
+	derrotas_no_chefe = int(d.get("derrotas_no_chefe", 0))
+	var caiu_aqui: Array = d.get("derrotas", [])
+	for i in mini(caiu_aqui.size(), derrotas.size()):
+		derrotas[i] = int(caiu_aqui[i])
 	defesa.surpreendeu = d.get("surpreendeu", false)
 	defesa.from_dict(d.get("defesa", {}))
 	for id: String in d.get("tranqueiras", {}):

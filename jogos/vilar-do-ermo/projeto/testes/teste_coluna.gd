@@ -71,8 +71,8 @@ func _imortal() -> void:
 
 ## Casal e Vilar são dele e a coluna acabou de sair de Pedralva.
 func _em_marcha() -> Coluna:
-	_tomar(CASAL)
 	_tomar(VILAR)
+	_tomar(CASAL)
 	j.coluna.espera = 60.0
 	await _passos(2)
 	return j.coluna
@@ -93,16 +93,16 @@ func _gente(id: String) -> int:
 
 # --- quando sai ---
 
-func teste_sai_60_s_depois_da_segunda_conquista_uma_vez_so() -> void:
+func teste_sai_logo_depois_da_segunda_conquista_uma_vez_so() -> void:
 	await _abrir()
 	_tomar(CASAL)
-	await _passos(roundi(62.0 * 60.0))
+	await _passos(roundi(20.0 * 60.0))
 	igual(j.coluna.espera, 0.0, "espera com uma conquista")
 	_tomar(VILAR)
-	await _passos(roundi(58.0 * 60.0))
-	igual(_saidas.size(), 0, "colunas antes dos 60 s")
+	await _passos(roundi(4.0 * 60.0))
+	igual(_saidas.size(), 0, "colunas em cima da conquista")
 	confere(await _ate(func() -> bool: return _saidas.size() == 1, 3.0), "a coluna não saiu")
-	igual(_saidas, [[FEIRA, CASAL, 8]], "de onde, para onde e quantos")
+	igual(_saidas, [[FEIRA, VILAR, 8]], "de onde, para a última que ele tomou, e quantos")
 	igual(j.coluna.bando.forca, j.mundo.forca(FEIRA) - 1, "força da coluna")
 	igual(j.coluna.bando.membros.filter(func(m: Dictionary) -> bool: return m["tipo"] == "capataz").size(), 1, "capatazes")
 	j.coluna.andou = j.coluna.total
@@ -141,20 +141,16 @@ func teste_espera_a_luta_o_dobre_o_chefe_e_a_escolha() -> void:
 	await _fechar()
 
 
-func teste_sem_tributo_ou_sem_lugar_livre_nao_ha_coluna() -> void:
+func teste_sai_com_ou_sem_tributo_mas_nao_num_vale_vencido() -> void:
 	await _abrir()
 	_tomar(CASAL, true)
 	_tomar(VILAR, true)
 	j.coluna.espera = 99.0
 	await _passos(30)
-	igual(j.coluna.fase, Coluna.Fase.ESPERA, "todos os nomes arrancados")
-	await _fechar()
-	await _abrir()
-	_tomar(CASAL, true)
-	_tomar(VILAR)
-	j.coluna.espera = 99.0
+	igual([j.coluna.fase, j.coluna.destino], [Coluna.Fase.MARCHA, VILAR], "todos os nomes arrancados")
+	j.coluna.andou = j.coluna.total
 	await _passos(3)
-	igual(j.coluna.destino, VILAR, "só vai a quem paga tributo")
+	igual([j.coluna.fase, j.mundo.conquistas()], [Coluna.Fase.CHEGOU, 2], "chegaram onde não há tributo")
 	await _fechar()
 	await _abrir()
 	for id: String in [CASAL, VILAR, FEIRA]:
@@ -238,7 +234,9 @@ func teste_o_destino_marcado_leva_ao_encontro_dela() -> void:
 	await _abrir()
 	var c: Coluna = await _em_marcha()
 	j.levar_para(j.lugar_do_marco("vilar_do_ermo/0"))
-	igual(j.proximo_destino() == j.onde_fica(Coluna.ID), false, "a seta sozinha não vai atrás dela")
+	igual(j.proximo_destino(), j.onde_fica(Coluna.ID), "a seta sem destino marcado")
+	j.destino = FEIRA
+	igual(j.proximo_destino() == j.onde_fica(Coluna.ID), false, "destino marcado por ele manda na seta")
 	j.destino = Coluna.ID
 	var p := j.proximo_destino()
 	confere(p != Vector3.INF and p.distance_to(c.onde()) > 5.0, "a seta aponta onde ela está, não onde estará")
@@ -469,7 +467,7 @@ func teste_vale_vencido_em_versao_antiga_nunca_ve_coluna() -> void:
 
 
 ## Quem parou com duas cidades na versão anterior: a espera começa do zero, e a coluna vem.
-func teste_save_antigo_com_duas_conquistas_espera_os_60_s() -> void:
+func teste_save_antigo_com_duas_conquistas_ve_a_coluna() -> void:
 	await _abrir()
 	_tomar(CASAL)
 	_tomar(VILAR)
@@ -481,9 +479,64 @@ func teste_save_antigo_com_duas_conquistas_espera_os_60_s() -> void:
 		(d["conquistas"][id] as Dictionary).erase("golpes")
 	await _fechar()
 	await _abrir({"salvo": d})
-	await _passos(roundi(50.0 * 60.0))
+	await _passos(roundi(3.0 * 60.0))
 	igual(_saidas.size(), 0, "colunas antes da hora")
-	confere(await _ate(func() -> bool: return _saidas.size() == 1, 15.0), "a coluna não veio")
+	confere(await _ate(func() -> bool: return _saidas.size() == 1, 5.0), "a coluna não veio")
+	await _fechar()
+
+
+## Os dois andam um para o outro: quem vai à última cidade pela seta dá com ela, em qualquer ordem.
+func teste_quem_vai_a_ultima_cidade_cruza_com_ela() -> void:
+	for ordem: Array in [[CASAL, VILAR, FEIRA], [VILAR, CASAL, FEIRA], [FEIRA, CASAL, VILAR], [CASAL, FEIRA, VILAR], [VILAR, FEIRA, CASAL], [FEIRA, VILAR, CASAL]]:
+		await _abrir()
+		_tomar(ordem[0])
+		_tomar(ordem[1])
+		j.levar_para(_conquista(ordem[1]).praca())
+		j.destino = ordem[2]
+		var perto := [0]
+		var ouvir := func(_n: int) -> void: perto[0] += 1
+		Eventos.coluna_perto.connect(ouvir)
+		_imortal()
+		var viu := await _ate(func() -> bool:
+			var d := (j.terreno as TerrenoMundo).rumo(j.frade.position, j.proximo_destino()) - j.frade.position
+			j.frade.direcao = d.normalized() if j.coluna.marcha() else Vector3.ZERO
+			return j.coluna.ativa() and j.coluna.bando.vivos.any(func(c: Campones) -> bool: return c.distancia(j.frade) < 13.0), 110.0)
+		confere(viu, "%s: chegou lá sem ver ninguém: ele %s, coluna %s, fase %d" % [ordem, j.frade.position, j.coluna.onde(), j.coluna.fase])
+		igual(perto[0], 1, "%s: avisos de que estão perto" % [ordem])
+		Eventos.coluna_perto.disconnect(ouvir)
+		await _fechar()
+
+
+## O recado grande fica sozinho: o que chega com ele na tela espera, e ele sai da frente se começa uma luta.
+func teste_o_recado_da_coluna_nao_disputa_com_outro_texto() -> void:
+	await _abrir()
+	var hud := Hud.new()
+	var falas := Conselhos.new()
+	add_child(hud)
+	add_child(falas)
+	falas.jornada = j
+	falas.hud = hud
+	hud.faixa.jornada = j
+	hud.anunciar("Você tomou")
+	await _em_marcha()
+	await get_tree().create_timer(0.8).timeout
+	confere(hud.faixa.texto().contains("8 armados vêm atrás de você") and hud.faixa.texto().contains("São de Pedralva"), "na tela: '%s'" % hud.faixa.texto())
+	Eventos.aviso.emit("conselho qualquer", 4.0)
+	hud.anunciar("lugar qualquer")
+	await get_tree().create_timer(0.5).timeout
+	igual([hud._conselho.modulate.a, hud._anuncio.modulate.a], [0.0, 0.0], "outro texto por cima dele")
+	hud.faixa._resta = 6.0
+	j.em_paz = true
+	for i in 90:
+		j.sem_luta = 0.0
+		await get_tree().process_frame
+	confere(not hud.faixa.na_tela() and hud.faixa.ocupada(), "ficou na frente da luta")
+	confere(hud._conselho.modulate.a > 0.5, "o conselho que esperava não veio")
+	j.sem_luta = 5.0
+	await get_tree().create_timer(0.6).timeout
+	confere(hud.faixa.na_tela(), "não voltou depois da luta")
+	falas.queue_free()
+	hud.queue_free()
 	await _fechar()
 
 
