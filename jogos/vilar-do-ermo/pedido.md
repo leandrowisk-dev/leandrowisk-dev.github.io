@@ -27,7 +27,7 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 ## Premissas
 - É o mesmo jogo crescendo: luta, lacaios, erguer e colher continuam. Vilar do Ermo é a primeira vila; o nome do jogo segue provisório.
 - "Ao estilo de Diablo": vista isométrica, muitos inimigos, níveis, habilidades, itens que caem e se equipam. Nada copiado da marca: nomes, visual e textos são nossos.
-- Um jogador, sem internet. Celular deitado e computador, no navegador.
+- Um jogador por enquanto, com a base pronta para vários (pedido de 2026-12-24). Celular deitado e computador, no navegador.
 - Corrupção se vê: terra, céu, casas e gente mudam onde ele conquistou.
 - O necromante é o vilão de verdade. Sem sangue.
 - Enquanto só há Estêvão e Constança animados, os defensores se repetem com força, tamanho de grupo e comportamento diferentes.
@@ -48,6 +48,10 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 3. Jogo depois de zerar: níveis de dificuldade do mundo, calabouços que se repetem com regras diferentes, chefes, progressão longa.
 4. Eventos, segredos, dia e noite, animais (quando o Estúdio de Personagens entregar).
 5. Mais regiões, com novos tipos de cidade e inimigos.
+
+> O jogo tem que ser completo com espaços para futuras expansões, multiplayer, classes, inimigos, habilidades, itens, régioes, inimigos, dungeons e muito mais.
+
+**Base para crescer:** classe, inimigo, habilidade, item, região e calabouço entram como dados, sem reescrever o jogo; nada novo pode supor um só jogador ou uma só classe. Estudo e ordem em `expansao.md`. Multiplayer vem depois de o jogo para um estar completo, e precisa de um servidor fora do painel.
 
 Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas pelo Diretor.
 
@@ -74,3 +78,4 @@ Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas
 - 2026-12-24: Usuário jogou a versão da coluna: "Não engasgou, não sei bem se encontrei esse grupo, morri uma vez na cidade grande, só lá que eu encontrei dificuldade o resto tava fácil." Diretor decidiu: Casal, Vilar e a estrada mais apertados, Pedralva como está; a coluna tem de ser impossível de não notar. Depois, atividades dos 7 lugares.
 - 2026-12-24: Combate: Casal, Vilar e estrada mais apertados, folga para quem cai (Diretor aprovou a regra nova) e coluna com recado grande, corno e desvio para cruzar com ele. Diretor rodou os testes (167, sem falha) e a exportação e conferiu as fotos do celular. Aceito por ora: mediano com 0,3 a 0,4 morte por vale (a meta era 1), Casal em primeiro leve de propósito, iniciante com 32 a 36% no 4º quarteirão se começar por Pedralva. Próximo: atividades dos 7 lugares.
 - 2026-12-24: Usuário: não quer que o estúdio dependa dele para seguir, e quer o jogo ao estilo de Diablo 4 (árvore, itens com estatísticas, builds, jogo depois de zerar). Diretor escreveu o Plano e abriu o desenho das builds e do pós-jogo.
+- 2026-12-24: Usuário: jogo completo, com espaço para expansões, multiplayer, classes, inimigos, habilidades, itens, regiões e dungeons. Diretor pôs no Plano e abriu o estudo da base (`expansao.md`).
