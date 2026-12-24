@@ -6,20 +6,23 @@ O que não está aqui não muda. Os números do vale em `defesas.json` e `mundo.
 **Em uma frase:** a cada nível ele escreve uma linha no livro, a cada peça escolhe uma margem, e as duas juntas mudam **como** se luta, não só quanto se bate.
 
 **Decisões tomadas** (o usuário pediu para não ser consultado)
-1. A árvore é uma tela só, com 3 ramos e 42 nós. O coração dela é o **Voto**: uma regra que muda o jogo, uma por vez, ao alcance no **nível 5**.
+1. A árvore é uma tela só, com 3 ramos e 48 nós, 36 casas na tela. O coração dela é o **Voto**: uma regra que muda o jogo, uma por vez, ao alcance no **nível 5**.
 2. Poder que muda habilidade se chama **Glosa** (nota de margem). Achou uma vez, fica no livro e pode ser copiada para outra peça. Sorte acelera, não tranca.
 3. Seis builds. A referência é o jogo de hoje sem Voto; todas ficam entre 85 e 120% dela.
 4. Depois de zerar: **o Inverno** (dificuldade do mundo, em 6 níveis) e **Vigílias** (calabouço de 4 min com regras sorteadas, sem fundo).
 5. Trocar a árvore é de graça. Morrer nunca tira nó, peça nem glosa.
 6. Tudo cresce por lista: classe, nó, glosa, regra, chefe e sala entram com dados, montados de **gatilho, condição e efeito** (seção 7).
 7. **Nenhum modelo novo** em nenhuma fatia: a página tem 45,6 MB de 50.
+8. **Quatro atributos, quatro números:** cada atributo sobe um dos quatro números que a tela já mostra. Tudo o que é deles, das joias e dos conjuntos começa no **nível 10**: o vale de hoje não muda.
+9. **Do nível 1 ao 30, nenhum ponto é só enchimento:** os nós que só somam número têm 2 graus, quase todos de 8% ou mais, e a cada 5 níveis há uma escolha grande (1.6).
+10. **Sem sorteio de crítico:** o golpe forte se conta e se vê chegar (5.2).
 
 ## 0. O que vem do gênero
 **Aviso:** a rede daqui bloqueia os sites. Os fatos vêm de **resumos de busca**; nenhuma página foi aberta inteira. Onde as fontes discordam, está dito.
 
 | Diablo IV hoje | Fonte | O que virou aqui (escolha nossa) |
 |---|---|---|
-| Árvore refeita em abril de 2026: passivos saíram dela, e cada habilidade tem ramos próprios | [Xbox](https://news.xbox.com/en-us/2026/04/22/diablo-4-skill-tree-overhaul/), [Icy Veins](https://www.icy-veins.com/d4/news/diablo-4-skill-tree-rework-deepens-buildcraft-like-never-before/) | Cada habilidade tem 2 **Letras** que se excluem. Mantivemos passivos, porque aqui são só 6 habilidades |
+| Árvore refeita em abril de 2026: passivos saíram dela, e cada habilidade tem ramos próprios | [Xbox](https://news.xbox.com/en-us/2026/04/22/diablo-4-skill-tree-overhaul/), [Icy Veins](https://www.icy-veins.com/d4/news/diablo-4-skill-tree-rework-deepens-buildcraft-like-never-before/) | Cada habilidade tem 3 **Letras** que se excluem. Mantivemos passivos, porque aqui são só 6 habilidades |
 | Passiva-chave no fim da árvore, só uma (modelo anterior; [uma fonte](https://www.diablobytes.com/diablo-iv/guides/skill-tree-rework/) diz que saíram) | [Sportskeeda](https://www.sportskeeda.com/mmo/all-diablo-4-necromancer-key-passives-explained) | **Voto**, no meio da árvore e não no fim, para a build nascer cedo |
 | Livro dos Mortos: escolher o tipo de lacaio ou **sacrificá-lo** por um bônus permanente | [Maxroll](https://maxroll.gg/d4/resources/necromancer-book-of-the-dead), [Ginx](https://www.ginx.tv/en/necromancer-book-of-the-dead) | Votos do Abade (poucos e grandes) e do Silêncio (nenhum em campo) |
 | Lacaios passam para dentro da árvore em 2026 | [PC Gamer](https://www.pcgamer.com/games/rpg/diablo-4-lord-of-hatred-has-a-special-gift-for-necromancers-who-want-to-be-surrounded-by-28-skeletons-and-druids-who-hate-being-bears/) | Um livro só, sem segunda tela |
@@ -30,21 +33,28 @@ O que não está aqui não muda. Os números do vale em `defesas.json` e `mundo.
 | Planos de Guerra: o jogador monta a própria lista de atividades | [Icy Veins](https://www.icy-veins.com/d4/guides/war-plans-overview/) | O **Rol** do Inverno, 5 tarefas em qualquer ordem |
 | Tabuleiro de paragon: nós comuns, raros e um lendário por tabuleiro | [Maxroll](https://maxroll.gg/d4/resources/paragon-boards) | **Necrológio:** 2 páginas de 5 × 5 |
 
+| Quatro atributos comuns, um principal por classe; as fontes discordam do que cada um dá em cada classe | [Sportskeeda](https://www.sportskeeda.com/esports/diablo-4-primary-stats-effects-every-class-explained), [Blizzard Watch](https://blizzardwatch.com/2023/06/06/core-stats-diablo-4/) | **Punho, Saber, Voz e Fôlego**, com o mesmo efeito em toda classe (2.5) |
+| Dano soma dentro de um grupo e multiplica entre grupos | Resumo do Diretor, sem página para citar | Sete grupos à vista, com teto (5.2) |
+| Talismã: um selo abre espaços de amuleto, com bônus de conjunto | [Icy Veins](https://www.icy-veins.com/d4/guides/talisman-system-overview/), [Blizzard Watch](https://blizzardwatch.com/2026/04/29/use-seals-charms-diablo-4s-new-talisman-system/) | **2 anéis, 1 amuleto e 1 selo** (2.6), conjuntos de 2 e de 4 (2.7) |
+| Cubo: três peças viram uma | [Grindout](https://grindout.com/diablo-4/guides/talismans), só para selos | **Juntar**, no Scriptorium, sem sorte ruim (2.3) |
+| Crítica: depois do nível 30 a 40 sobram pontos sem escolha interessante | Forbes, lida pelo Diretor; não a achei na minha busca. Queixa parecida: [Den of Geek](https://www.denofgeek.com/games/diablo-4-skil-tree-update-patch-notes/) | Tabela do nível 1 ao 30 (1.6) |
+| Grupo: cada um vê vida e dano na própria medida; saque individual; quem está mais atrás na história deve convidar | [Windows Central](https://www.windowscentral.com/gaming/diablo-4-dev-sheds-light-on-campaign-co-op-progression-party-scaling), [GamesRadar](https://www.gamesradar.com/diablo-4-lead-clarifies-how-campaign-co-op-progress-will-work), [Maxroll](https://maxroll.gg/d4/resources/multiplayer) | Seção 7.4 |
+
 ## 1. Árvore: "a Página"
 ### 1.1 Tela (celular deitado, base 1280 × 720)
 - **Árvore à esquerda, 900 × 600.** Três faixas deitadas, uma por ramo: **Ossos** (exército), **Cinza** (corpo e estouro), **Frio** (ele mesmo).
 - 7 colunas a cada 126, 2 linhas por ramo a cada 96. Nó de 84 × 84. Tudo cabe sem rolar nem aproximar.
 - **Painel à direita, 340:** nome, efeito agora e no próximo grau, o que falta, botão **Escrever** (300 × 80). Tocar num nó só mostra; quem gasta é o botão.
-- Quadrado = passivo, redondo = habilidade, losango = Letra, selo grande = Voto. Escrito: verde-água. Possível: âmbar. Fechado: cinza, com o que falta no painel.
+- Quadrado = passivo, redondo = habilidade, selo grande = Voto. **As três Letras de uma habilidade são uma casa só**, um losango alto (84 × 180) que ocupa as duas linhas; tocar nele mostra as três no painel, em botões de 300 × 80. Escrito: verde-água. Possível: âmbar. Fechado: cinza, com o que falta no painel.
 - Um `_draw` único desenha os nós e as ligações. Em pé: um ramo por vez, com abas, e o painel embaixo. Nó de fatia não construída não aparece.
 
 ### 1.2 Pontos
-- 1 por nível, mais 1 por cidade com os nomes arrancados (só na primeira vez de cada). Vale: 8 pontos, até 11. Nível 30: **29, até 32**. A árvore pede 88: dá para um terço.
+- 1 por nível, mais 1 por cidade com os nomes arrancados (só na primeira vez de cada). Vale: 8 pontos, até 11. Nível 30: **29, até 32**. Os nós que podem estar escritos juntos pedem 66: dá para menos da metade.
 - **Requisito:** o nó indicado em "Pede" e um total de pontos já gastos em qualquer ramo: 2 na coluna 3, 3 nos Votos, 4 na 5b, 6 na 6, 9 na 7.
 - Habilidade aberta de graça no nível conta como grau 1 para o requisito, mas não como ponto gasto.
-- **Excluem-se:** as duas Letras da mesma habilidade; os seis Votos entre si. No lugar de "Escrever" aparece "Trocar", que devolve 1 e gasta 1.
+- **Excluem-se:** as três Letras da mesma habilidade (salvo a Letra dobrada, 1.6); os seis Votos entre si. No lugar de "Escrever" aparece "Trocar", que devolve 1 e gasta 1.
 - **Redistribuir:** "Raspar a página", em qualquer marco, fora de luta, **sem custo e sem limite**. Dentro da tela, "Voltar" desfaz o que se pôs desde que ela abriu, em qualquer lugar.
-- **Conta:** `(1 + nível e peças) × (1 + árvore)`. Os treinos caem de 8 para 6% porque agora multiplicam. Efeito no vale: até uns 5% a mais que hoje. Sem isso, no nível 30 um ponto valeria 1%.
+- **Conta:** `(1 + nível e peças) × (1 + árvore)`. Os treinos passam de 5 graus de 8% somados para 2 de 9% que multiplicam. Previsto no vale: dano perto do de hoje, com um pouco mais de vida. Quem confere é a linha de base (5.4).
 
 ### 1.3 Nós
 Preço: 1 ponto por grau. *grátis* = o grau 1 vem com o nível. F = fatia em que entra. **•** = nó comum a qualquer classe (seção 7).
@@ -53,18 +63,20 @@ Preço: 1 ponto por grau. *grátis* = o grau 1 vem com o nível. F = fatia em qu
 
 | Col. | Nó | Graus | Pede | Efeito por grau | F |
 |---|---|---|---|---|---|
-| 1a | **Ossos fortes** | 5 | – | +6% de vida dos lacaios | 1 |
-| 1b | **Fio novo** | 5 | – | +6% de dano dos lacaios | 1 |
+| 1a | **Ossos fortes** | 2 | – | +9% de vida dos lacaios. **2º:** recém-erguido leva metade do dano por 3 s | 1 |
+| 1b | **Fio novo** | 2 | – | +9% de dano dos lacaios. **2º:** lacaio que derruba alguém bate outra vez, sem pausa | 1 |
 | 2a | **Toque de avançar** | 3, o 1º *grátis* | – | Habilidade; grau 1 de graça no nível 2 | 1 |
 | 2b | **Passo junto** | 3 | Ossos fortes | Lacaio a até 4 m dele leva 8% menos dano | 1 |
 | 3a | **Letra: Cerco** | 1 | Toque de avançar; 2 gastos | Quem está a 4 m do ponto só ataca lacaio por 3 s; o bônus de dano da ordem cai à metade | 1 |
 | 3b | **Letra: Carga** | 1 | Toque de avançar; 2 gastos | O 1º golpe de cada lacaio vale 2 vezes e faz tropeçar; a ordem dura 40% menos | 1 |
+| 3c | **Letra: Roda** | 1 | Toque de avançar; 2 gastos | Em vez de ir, os lacaios **voltam** e o cercam por 3 s, com metade do dano recebido; quem entra na roda fica lento | 2 |
 | 4a | **Voto da Procissão** | 1 | Fio novo; 3 gastos | Regra própria, seção 1.4 | 1 |
 | 4b | **Voto do Abade** | 1 | Ossos fortes; 3 gastos | Regra própria, seção 1.4 | 4 |
 | 5a | **Cortejo** | 3, o 1º *grátis* | – | Habilidade; grau 1 de graça no nível 5 | 1 |
 | 5b | **Dízimo maior** | 3 | Fio novo; 4 gastos | +1 de calor por queda feita por lacaio | 1 |
 | 6a | **Letra: Cortejo curto** | 1 | Cortejo; 6 gastos | Recarga 30 vira 16,5 s, mas ergue no máximo 2 | 1 |
 | 6b | **Letra: Cortejo de guerra** | 1 | Cortejo; 6 gastos | Todo o exército bate 40% mais por 8 s; custa mais 10 de calor | 1 |
+| 6c | **Letra: Despedida** | 1 | Cortejo; 6 gastos | Os que passam do teto não somem: no fim do tempo correm e estouram, com 60% do dano do Estalar | 2 |
 | 7a | **Livro cheio** | 3 | Cortejo; 9 gastos | Cada lacaio de pé dá a ele +1,5% de dano | 1 |
 | 7b | **Ossos teimosos** | 3 | Dízimo maior; 9 gastos | A cada 14, 11 ou 8 s, o lacaio que cai volta em 2 s com 40% da vida | 1 |
 
@@ -72,39 +84,43 @@ Preço: 1 ponto por grau. *grátis* = o grau 1 vem com o nível. F = fatia em qu
 
 | Col. | Nó | Graus | Pede | Efeito por grau | F |
 |---|---|---|---|---|---|
-| 1a | **Cinza fina** • | 5 | – | +6% de dano das habilidades e queimas | 1 |
-| 1b | **Brasa guardada** • | 5 | – | +6 de calor máximo | 1 |
+| 1a | **Cinza fina** • | 2 | – | +9% de dano das habilidades e queimas. **2º:** habilidade que pega 3 ou mais devolve 10% da recarga | 1 |
+| 1b | **Brasa guardada** • | 2 | – | +9 de calor máximo. **2º:** o que ele ganha passa do máximo em até 20, como na Carvoaria | 1 |
 | 2a | **Estalar ossos** | 3, o 1º *grátis* | – | Habilidade; grau 1 de graça no nível 3 | 1 |
 | 2b | **Osso limpo** | 3 | Brasa guardada | Colher rende 10% mais; o corpo dura 2 s a mais | 1 |
 | 3a | **Letra: Estouro largo** | 1 | Estalar ossos; 2 gastos | Raio 40% maior, dano 25% menor | 1 |
 | 3b | **Letra: Estouro seco** | 1 | Estalar ossos; 2 gastos | Raio 30% menor, dano 60% maior | 1 |
+| 3c | **Letra: Estouro que prende** | 1 | Estalar ossos; 2 gastos | Metade do dano, e prende por 1,5 s | 2 |
 | 4a | **Voto da Pira** | 1 | Cinza fina; 3 gastos | Regra própria, seção 1.4 | 1 |
 | 4b | **Voto da Cova Rasa** | 1 | Cinza fina; 3 gastos | Regra própria, seção 1.4 | 4 |
 | 5a | **Vala aberta** | 3 | – | Habilidade; aprende-se com 1 ponto a partir do nível 4 | 4 |
 | 5b | **Terra pesada** | 3 | Cinza fina; 4 gastos | Quem queima, está preso ou lento bate 5% mais fraco | 4 |
 | 6a | **Letra: Vala larga** | 1 | Vala aberta; 6 gastos | Raio 40% maior, prende 30% menos tempo | 4 |
 | 6b | **Letra: Vala funda** | 1 | Vala aberta; 6 gastos | Quem está preso leva 50% mais dano (não soma com lâmina presa: vale o maior) | 4 |
+| 6c | **Letra: Vala que segue** | 1 | Vala aberta; 6 gastos | Abre-se debaixo dele e anda com ele; deixa lento em vez de prender | 4 |
 | 7a | **Cova que paga** | 3 | Osso limpo; 9 gastos | Todo corpo gasto, de qualquer jeito, devolve 1 de calor | 1 |
-| 7b | **Mão aberta** • | 3 | Cinza fina; 9 gastos | +5% de raio em estouro, vala, queima e sopro | 1 |
+| 7b | **Mão aberta** • | 2 | Cinza fina; 9 gastos | +8% de raio em estouro, vala, queima e sopro | 1 |
 
 **Frio (ele mesmo)**
 
 | Col. | Nó | Graus | Pede | Efeito por grau | F |
 |---|---|---|---|---|---|
-| 1a | **Mão pesada** • | 5 | – | +6% de dano dele | 1 |
-| 1b | **Pano grosso** • | 5 | – | 2% menos dano recebido | 1 |
+| 1a | **Mão pesada** • | 2 | – | +9% de dano dele. **2º:** depois de derrubar alguém, o golpe seguinte sai 30% mais cedo | 1 |
+| 1b | **Pano grosso** • | 2 | – | 3% menos dano recebido. **2º:** o primeiro golpe de cada luta não o faz tropeçar | 1 |
 | 2a | **Sopro frio** | 3 | – | Habilidade; aprende-se com 1 ponto a partir do nível 3 | 4 |
-| 2b | **Mão certa** • | 3 | Mão pesada | +8% de dano em quem está preso, lento ou de lâmina presa | 1 |
+| 2b | **Mão certa** • | 2 | Mão pesada | +12% de dano em quem está preso, lento ou de lâmina presa | 1 |
 | 3a | **Letra: Geada** | 1 | Sopro frio; 2 gastos | Prende por 1,2 s em vez de deixar lento | 4 |
 | 3b | **Letra: Sopro longo** | 1 | Sopro frio; 2 gastos | Vira faixa de 8 m, com 30% mais dano | 4 |
+| 3c | **Letra: Sopro que colhe** | 1 | Sopro frio; 2 gastos | Colhe os corpos do cone, cada um por 60% do calor. Com a Procissão, que não colhe, fica fechada | 4 |
 | 4a | **Voto da Mão Fria** | 1 | Mão pesada; 3 gastos | Regra própria, seção 1.4 | 1 |
 | 4b | **Voto do Silêncio** | 1 | Pano grosso; 3 gastos | Regra própria, seção 1.4 | 4 |
 | 5a | **Mortalha** | 3 | – | Habilidade; aprende-se com 1 ponto a partir do nível 6 | 4 |
-| 5b | **Passo leve** • | 3 | Mão pesada; 4 gastos | 3% menos recarga | 1 |
+| 5b | **Passo leve** • | 2 | Mão pesada; 4 gastos | 5% menos recarga | 1 |
 | 6a | **Letra: Linho repartido** | 1 | Mortalha; 6 gastos | Ele e os lacaios levam 40% menos; nada passa para o lacaio | 4 |
 | 6b | **Letra: Linho curto** | 1 | Mortalha; 6 gastos | Recarga 40% menor, dura metade | 4 |
+| 6c | **Letra: Linho que gela** | 1 | Mortalha; 6 gastos | Quem bate nele fica lento por 2 s | 4 |
 | 7a | **Vigília longa** • | 3 | Mão certa; 9 gastos | Cada queda feita por ele: +2% de dano por 6 s, até 5 vezes | 1 |
-| 7b | **Último calor** • | 3 | Pano grosso; 9 gastos | Com menos de 35% do calor, 6% menos dano recebido | 1 |
+| 7b | **Último calor** • | 2 | Pano grosso; 9 gastos | Com menos de 35% do calor, 9% menos dano recebido | 1 |
 
 ### 1.4 Os seis Votos
 | Voto | O que muda | O que custa | Bordas |
@@ -123,6 +139,29 @@ Estalar gasta um nome, em volta dele. A Rezadeira apaga um nome a até 7 m. Sem 
 ### 1.5 Habilidades: leva 3 de 6
 As três novas já têm números em `rpg.json`. Muda só: **Vala** com ritmo 1,6 (efeito em 0,79 s, não 1,01), livre aos 1,5 da animação, e nível 4; **Sopro** nível 3 e **Mortalha** nível 6, as duas com ritmo 1,4.
 Cada uma se aprende com 1 ponto. Os 3 espaços se trocam na Página, fora de luta. Com Silêncio, a Mortalha gasta 1 nome por golpe desviado.
+
+### 1.6 Do nível 1 ao 30: o que se sente em cada um
+Todo nível dá 1 ponto, que escreve regra, Letra, habilidade ou um passo visível num dos quatro números (9% nos nós de base). E mais:
+| Nível | Vem | Nível | Vem |
+|---|---|---|---|
+| 2, 3 e 5 | Avançar, Estalar, Cortejo, de graça | 12 | **2º anel**, e uma conta do exército |
+| 3, 4 e 6 | Sopro, Vala e Mortalha podem ser aprendidos | **15** | Atributo, **amuleto** e **Emenda do Voto** |
+| 4 | Conta, e a primeira Letra | 18 | Conta |
+| 5 | O Voto | **20** | Atributo, **selo** e **Letra dobrada** |
+| 8 | Letras do Cortejo, da Vala e da Mortalha | 24 | Conta |
+| **10** | Atributo e **1º anel** | **25** | Atributo e **Grau 4** |
+| 11 | A última coluna da Página | **30** | Atributo, **2ª Letra dobrada**, Necrológio |
+
+Ponto de nome arrancado adianta a Letra, o Voto e as colunas em um nível cada.
+
+| Escolha grande | O que é |
+|---|---|
+| **Atributo** (10, 15, 20, 25, 30) | Um cartão: **+5 num dos quatro** (2.5). São cinco ao todo |
+| **Emenda do Voto** (15) | Ou o que ele **dá** sobe um quarto, ou o que ele **custa** cai à metade. Custo de regra (não colher, ninguém o protege) não cai |
+| **Letra dobrada** (20 e 30) | Numa habilidade à escolha, valem duas das três Letras |
+| **Grau 4** (25) | Uma habilidade à escolha dá mais um passo, igual ao último |
+
+Tudo se troca de graça ao raspar a página. Adiar a escolha não perde nada: ela espera no marco.
 
 ## 2. Peças
 ### 2.1 O que uma peça tem
@@ -198,29 +237,79 @@ Primeira oferta: sempre Estouro em cadeia, Mão que marca e Dois de uma vez, uma
 | **Raspar** (na bolsa, em qualquer lugar; hoje é "Desfazer") | Dá tinta, a **mesma experiência de hoje**, e a glosa vai para o Livro das Margens se for nova ou melhor | | 2 |
 | **Raspar o que sobra** | De uma vez, as Simples e Marcadas que não melhoram nenhum dos quatro números da seção 2.4 | | 2 |
 | **Inscrever** | Copia uma glosa do livro numa peça Marcada ou melhor. O livro não gasta. A glosa anterior sai da peça; se não está no livro, a tela avisa | 8 × nível | 2 |
+| **Juntar** | 3 peças da **mesma raridade** viram 1 da seguinte: 3 Simples, 1 Marcado; 3 Marcados, 1 Lavrado; 3 Lavrados, 1 Relíquia. 3 Relíquias viram 1 Relíquia de encaixe e família à escolha. Nível = o menor das três; encaixe = o delas, se for igual, ou um dos três. As glosas vão antes para o livro. Joia só com joia | 1, 3, 20 e 20 × nível | 2 |
 | **Emendar** | Escolhe 1 linha extra e troca por 1 de 3 sorteadas; pode ficar com a antiga. Depois, sempre a mesma linha da peça | 4 × nível, +50% a cada vez (até 4 vezes o preço) | 6 |
 | **Iluminar** | Até 4 graus: +5% em todas as linhas por grau | 6, 12, 20 e 30 × nível | 6 |
 | **Passar a limpo** | A peça sobe 1 nível, até o do nível do Inverno aberto; mantém tudo | 25 × nível novo | 6 |
 
 Conta do vale: raspar 20 peças dá uns 70 de tinta, ou 3 a 4 inscrições. Peça boa nunca fica presa ao nível em que caiu.
+**Juntar não rende tinta:** 3 Marcados raspados dão 6 por nível; juntos custam 3, e o Lavrado raspado dá 5. Uma Relíquia custa 3 Lavrados, ou umas 3 Vigílias. Peça travada ou vestida não entra.
 
 ### 2.4 Comparar no celular
-- Quatro números, os mesmos na ficha e na peça: **Golpe** (dano dele), **Exército** (contas × raiz de vida × dano do lacaio; 100 = nível 1 sem nada),
+- Quatro números, os mesmos na ficha e na peça, cada um com o seu atributo ao lado (2.5): **Golpe** (dano dele), **Exército** (contas × raiz de vida × dano do lacaio; 100 = nível 1 sem nada),
   **Poder** (dano do Estalar) e **Aguenta** (calor ÷ (1 − redução)).
 - Ao tocar na peça: à esquerda a vestida, à direita a nova, e embaixo a **diferença** dos quatro, com seta e cor. Letra 27 ou mais. A diferença sai de vestir de mentira num `Heroi` copiado, não de pesos.
 - A linha da glosa aparece inteira. Se ela mexe em habilidade que ele não leva ou não serve ao Voto (Colheita larga com Procissão), fica cinza com o motivo.
 - Seta na bolsa: verde se sobe o número principal do Voto (Procissão e Abade: Exército; Pira e Cova: Poder; Mão Fria e Silêncio: Golpe; sem Voto: a média), vermelha se desce.
 - **Trava** (cadeado): peça travada ou vestida não é raspada. Bolsa de 12; **arca** de 24 no mosteiro (fatia 6).
 
+### 2.5 Atributos
+Quatro, de toda classe. Cada um manda num dos quatro números da ficha: quem lê a ficha já entende o atributo.
+| Atributo | Número | Cada ponto acima de 10 | Com 25 | Com 45 |
+|---|---|---|---|---|
+| **Punho** | Golpe | +0,6% de dano do golpe | **Golpe cheio** a cada 8 pessoas acertadas | A cada 5 |
+| **Saber** | Poder | +0,6% de habilidades e queimas | **Palavra cheia** a cada 4ª habilidade | A cada 3ª |
+| **Voz** | Exército | +0,4% de dano e de vida dos lacaios | O 1º golpe de cada lacaio depois de se erguer ou de uma ordem sai **cheio** | E o seguinte também |
+| **Fôlego** | Aguenta | +0,6% de calor máximo | O 1º golpe que leva, a cada 20 s, vale metade | A cada 12 s |
+
+- **Cheio** = +50% de dano, com brilho na mão antes de sair: ele escolhe em quem o gasta. Não gasta se não acerta ninguém.
+- **Principal da classe:** cada ponto dá mais 0,15% a **todo** o dano, dele e dos mortos. O do necromante é o **Saber**. Classe nova só diz qual é o dela.
+- **De onde vêm:** todos começam em 10. Cartões, até +25. Anéis e amuleto, +1 por nível da joia: até +18. O Voto dá +5 ao dele, do nível 10 em diante: Voz (Procissão, Abade), Saber (Pira, Cova Rasa), Punho (Mão Fria, Silêncio). Máximo 58; teto 60.
+- **Os 6 encaixes não ganham linha de atributo.** Peça já diz "+12% de dano"; atributo nela seria outra forma de escrever o mesmo. Atributo mora na joia.
+- **Um só ou vários?** No nível 30, tudo num rende o limiar de 45; repartir em três rende três limiares de 25. As duas contas empatam para quem luta misturado (5.1).
+
+### 2.6 Joias e selo
+Só ícone, desenhado por código: nada no corpo, nada na página. Caem do Inverno em diante, no lugar de 1 peça em 5; têm raridade, nível (4 a 6), sorte e tinta como as outras.
+| Espaço | Abre no nível | Linha fixa | Extras |
+|---|---|---|---|
+| **Anel**, 2 | 10 e 12 | +1 por nível num atributo sorteado | Como a peça, de qualquer linha da seção 2.1 |
+| **Amuleto** | 15 | +1 por nível num atributo sorteado | Igual. Lavrado ou Relíquia **leva uma glosa**, gume ou pano |
+| **Selo** | 20 | Nenhuma | 1 extra, pelo valor do nível, e a marca de um conjunto |
+
+Metade das joias Marcadas ou melhores é **de conjunto**: traz a marca, e em troca **um extra a menos**, e o amuleto fica sem glosa. A avulsa é sempre a alternativa.
+**Fontes certas:** a casa grande e a Vigília de degrau 6 ou mais oferecem 1 joia entre 3. Na bolsa, aba própria com 12 lugares.
+
+### 2.7 Conjuntos
+Conta quem tem a marca, nos 4 espaços. **2 e 2** também vale: meio conjunto de cada. Cada um junta dois jeitos de lutar e serve a mais de um Voto.
+| Conjunto | Puxa | Com 2 | Com 4 |
+|---|---|---|---|
+| **Do sineiro** | Procissão com Pira | Corpo dura 4 s a mais | A cada 6 corpos gastos, de qualquer jeito, o próximo Estalar sai sem gastar nada e sem recarga |
+| **Da geada** | Mão Fria com Cova Rasa | +8% de dano em Descoberto | Golpe em quem queima prende por 0,8 s, uma vez a cada 6 s por pessoa |
+| **Do cárcere** | Abade com Silêncio | 4% menos dano recebido | Com 3 lacaios ou menos em campo, cada conta vazia ou nome no livro dá +2% de dano a todos os dele, até 14% |
+| **Do escrivão** | Mão Fria com Procissão | Lacaios batem 8% mais em quem ele acertou há até 3 s | Golpe dele que derruba faz todos os lacaios baterem já, uma vez a cada 4 s |
+| **Da colheita** | Pira com Silêncio, ou sem Voto | Colher rende 12% mais | Colher dá +6% de dano a ele e aos lacaios por 8 s, até 3 vezes |
+
+**Não é obrigatório porque:** vale de 5 a 12% contra a avulsa do mesmo nível, dentro do teto do grupo 6 (5.2); a avulsa tem mais um extra em cada joia e uma glosa no amuleto. O piloto mede os dois lados: conjunto de 4 entre 95 e 110% de quatro avulsas. Acima, baixar o bônus de 4.
+
 ## 3. Builds
-Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só com nós: **nenhuma peça é exigida**. As glosas estão em ordem de ajuda, e qualquer uma pode sair do livro. "+1" = um grau além do grátis.
+Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só com nós: **nenhuma peça é exigida**. As glosas estão em ordem de ajuda, e qualquer uma pode sair do livro. "+1" = um grau além do grátis. Do nível 10 em diante, some-se:
+
+| Voto | Atributo | Conjunto que ajuda | Letra dobrada que rende |
+|---|---|---|---|
+| **Procissão** | Voz, depois Saber | Do sineiro, do escrivão | Cortejo: de guerra e Despedida |
+| **Abade** | Voz e Fôlego | Do cárcere | Avançar: Cerco e Roda |
+| **Pira** | Saber | Do sineiro, da colheita | Estalar: largo e seco |
+| **Cova Rasa** | Saber e Fôlego | Da geada | Vala: larga e funda |
+| **Mão Fria** | Punho e Saber | Da geada, do escrivão | Sopro: Geada e longo |
+| **Silêncio** | Punho e Fôlego | Do cárcere, da colheita | Mortalha: repartido e gela |
+
 
 **Procissão: a fila que não para**
 
 | | |
 |---|---|
-| 8 pontos (fatia 1) | Fio novo 3, Ossos fortes 1, Carga, **Voto da Procissão**, Dízimo maior 1, Cortejo +1 |
-| 29 pontos | Fio novo 5, Ossos fortes 5, Passo junto 2, Toque de avançar +2, Carga, **Voto da Procissão**, Dízimo maior 3, Cortejo +2, Cortejo de guerra, Ossos teimosos 3, Livro cheio 3, Brasa guardada 1 |
+| 8 pontos (fatia 1) | Fio novo 2, Carga, **Voto da Procissão**, Ossos fortes 1, Dízimo maior 1, Cortejo +1, Cortejo de guerra |
+| 29 pontos | Fio novo 2, Carga, **Voto da Procissão**, Ossos fortes 2, Dízimo maior 3, Cortejo +2, Cortejo de guerra, Passo junto 3, Toque de avançar +2, Ossos teimosos 3, Livro cheio 3, Brasa guardada 2, Osso limpo 3, Pano grosso 1 |
 | Glosas | Dois de uma vez, Lâmina larga, Fila sem fim, Mão que marca |
 | Peças | Capuz, Cilício, Braçais; dano e vida de lacaio, dízimo |
 | Como se joga | Anda atrás da fila e aponta com Avançar. Nunca para para erguer. Cortejo quando a fila encolhe |
@@ -230,8 +319,8 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 
 | | |
 |---|---|
-| 8 pontos (fatia 4) | Ossos fortes 3, Cerco, **Voto do Abade**, Passo junto 2, Toque de avançar +1 |
-| 29 pontos | Ossos fortes 5, Fio novo 5, Passo junto 3, Toque de avançar +2, Cerco, **Voto do Abade**, Mortalha 3, Linho repartido, Pano grosso 5, Último calor 3 |
+| 8 pontos (fatia 4) | Ossos fortes 2, Cerco, **Voto do Abade**, Passo junto 3, Toque de avançar +1 |
+| 29 pontos | Ossos fortes 2, Cerco, **Voto do Abade**, Passo junto 3, Toque de avançar +2, Fio novo 2, Mortalha 3, Linho repartido, Pano grosso 2, Último calor 2, Dízimo maior 1, Ossos teimosos 3, Sopro frio 3, Geada, Brasa guardada 2 |
 | Glosas | Lâmina larga, À frente deles, Última vela, Ordem que rende |
 | Peças | Cilício, Braçais, Grevas; vida de lacaio, redução |
 | Como se joga | Cerco puxa todos para os três; ele bate por trás e cuida para nenhum cair |
@@ -241,8 +330,8 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 
 | | |
 |---|---|
-| 8 pontos (fatia 1) | Cinza fina 3, Estalar ossos +1, Estouro largo, **Voto da Pira**, Brasa guardada 1, Osso limpo 1 |
-| 29 pontos | Cinza fina 5, Brasa guardada 5, Osso limpo 3, Estalar ossos +2, Estouro largo, **Voto da Pira**, Cova que paga 3, Mão aberta 3, Mão pesada 1, Passo leve 3, Cortejo +1, Cortejo curto |
+| 8 pontos (fatia 1) | Cinza fina 2, Estouro largo, **Voto da Pira**, Estalar ossos +1, Brasa guardada 1, Osso limpo 1, Cortejo curto |
+| 29 pontos | Cinza fina 2, Estouro largo, **Voto da Pira**, Estalar ossos +2, Brasa guardada 2, Osso limpo 3, Cortejo curto, Cova que paga 3, Mão aberta 2, Mão pesada 2, Passo leve 2, Cortejo +2, Vala aberta 3, Vala larga, Pano grosso 2 |
 | Glosas | Estouro em cadeia, Colheita larga, Ferro preso, Brasa funda |
 | Peças | Vara de cinza, Mangas, Hábito; habilidade, raio, calor |
 | Como se joga | Derruba o primeiro com golpe, estoura o corpo no meio dos outros, repete. Guarda um corpo para o grupo seguinte |
@@ -252,8 +341,8 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 
 | | |
 |---|---|
-| 8 pontos (fatia 4) | Cinza fina 3, Vala aberta 1, Brasa guardada 1, **Voto da Cova Rasa**, Terra pesada 1, Vala larga |
-| 29 pontos | Cinza fina 5, Brasa guardada 4, Vala aberta 3, Vala larga, **Voto da Cova Rasa**, Terra pesada 3, Mão aberta 3, Sopro frio 3, Geada, Mão pesada 1, Passo leve 3, Estalar ossos +1 |
+| 8 pontos (fatia 4) | Cinza fina 2, Vala aberta 1, **Voto da Cova Rasa**, Brasa guardada 1, Terra pesada 2, Vala larga |
+| 29 pontos | Cinza fina 2, Vala aberta 3, **Voto da Cova Rasa**, Brasa guardada 2, Terra pesada 3, Vala larga, Mão aberta 2, Sopro frio 3, Geada, Mão pesada 1, Passo leve 2, Estouro que prende, Estalar ossos +2, Osso limpo 3, Pano grosso 2 |
 | Glosas | Vala faminta, Vento de volta, Geada que passa, Brasa funda |
 | Peças | Vara de cinza, Mangas, Sandálias; habilidade, duração, raio |
 | Como se joga | Deixa os corpos onde caem, recua para o meio deles e prende o grupo ali |
@@ -263,8 +352,8 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 
 | | |
 |---|---|
-| 8 pontos (fatia 1) | Mão pesada 3, Mão certa 1, **Voto da Mão Fria**, Cerco, Passo leve 1, Pano grosso 1 |
-| 29 pontos | Mão pesada 5, Mão certa 3, Pano grosso 3, Sopro frio 3, Sopro longo, **Voto da Mão Fria**, Passo leve 3, Vigília longa 3, Cerco, Ossos fortes 3, Passo junto 3 |
+| 8 pontos (fatia 1) | Mão pesada 2, Cerco, **Voto da Mão Fria**, Mão certa 2, Passo leve 2 |
+| 29 pontos | Mão pesada 2, Cerco, **Voto da Mão Fria**, Mão certa 2, Passo leve 2, Sopro frio 3, Sopro longo, Vigília longa 3, Ossos fortes 2, Passo junto 3, Toque de avançar +2, Pano grosso 2, Último calor 2, Fio novo 2, Brasa guardada 1 |
 | Glosas | Terceira badalada, Mão que marca, Ferro preso, Vento de volta |
 | Peças | Báculo, Coifa, Botas; dano, dano em presos, calor por queda |
 | Como se joga | Os lacaios seguram; ele mantém 5 m e alinha três numa lâmina só |
@@ -275,7 +364,7 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 | | |
 |---|---|
 | 8 pontos (fatia 4) | Pano grosso 2, Mão pesada 2, Sopro frio 1, **Voto do Silêncio**, Geada, Mão certa 1 |
-| 29 pontos | Mão pesada 5, Pano grosso 5, Mão certa 3, Sopro frio 3, Geada, **Voto do Silêncio**, Vigília longa 3, Último calor 3, Mortalha 1, Linho curto, Brasa guardada 3 |
+| 29 pontos | Pano grosso 2, Mão pesada 2, Sopro frio 3, **Voto do Silêncio**, Geada, Mão certa 2, Vigília longa 3, Último calor 2, Mortalha 3, Linho que gela, Brasa guardada 2, Vala aberta 3, Vala que segue, Osso limpo 3 |
 | Glosas | Terceira badalada, Ferro preso, Última vela, Linho pesado |
 | Peças | Báculo, Coifa, Grevas; dano, redução, calor por queda |
 | Como se joga | Enche o livro de nomes, entra sozinho, sai do aviso e bate na lâmina presa |
@@ -304,6 +393,8 @@ Voto só há um, mas nós e glosas atravessam os ramos.
 | **Gigantes de gelo** | Abade, Sopro com Geada, Lâmina larga | Presos em volta de três que batem em arco |
 | **Brasa do frade** | Pira, Terceira badalada, Colheita larga | De perto, alternando golpe, estouro e colheita |
 | **Livro que cobra** | Silêncio, Linho pesado, Última vela | Aguenta, devolve tudo e escapa uma vez |
+| **Vala no peito** | Silêncio, Vala que segue, Da geada 2 e do cárcere 2 | Entra no meio, e todos à volta ficam lentos e Descobertos |
+| **Fila que se despede** | Procissão, Cortejo dobrado, Do sineiro 4 | A fila passa do teto, bate forte e estoura no fim |
 
 ## 4. Depois de zerar
 **Por que voltar:** build nova para provar, glosa que falta, Inverno mais fundo, degrau mais fundo, e um mundo que não para: **levas** de gente nova, **eventos** que mudam a cara do mapa e **Cadernos**, a nossa temporada (`eventos.md`). A campanha acaba; a guerra, não. **Na história:** é sempre o **mesmo Inverno, que não acaba**. Ele torna a abrir o livro na primeira folha e relê: as casas estão outra vez de pé,
@@ -335,12 +426,12 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 | Nível do Inverno | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Nível da peça | Lavrado / Relíquia | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
 | Vale (hoje) | 1 a 9 | 1 | 1 | 1 | 1 a 3 | 10 / 2% | 1 | |
-| 1 | 9 a 15 | 1,9 | 1,7 | 1,6 | 4 | 14 / 3% | 1,3 | O preparo de n = 1 já na primeira cidade |
-| 2 | 15 a 19 | 2,4 | 2,0 | 1,9 | 4 | 16 / 4% | 1,6 | Rezadeira em qualquer cidade |
-| 3 | 19 a 23 | 3,0 | 2,4 | 2,2 | 5 | 18 / 5% | 1,9 | Chefes com o segundo truque |
-| 4 | 23 a 26 | 3,5 | 2,7 | 2,6 | 5 | 20 / 6% | 2,2 | Dois grupos vizinhos acordam juntos |
-| 5 | 26 a 30 | 4,2 | 3,2 | 2,9 | 6 | 22 / 8% | 2,6 | Duas tramas ao mesmo tempo, a segunda pequena |
-| 6 | 30 | 4,8 | 3,4 | 3,1 | 6 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
+| 1 | 9 a 15 | 1,9 | 1,9 | 1,5 | 4 | 14 / 3% | 1,3 | O preparo de n = 1 já na primeira cidade |
+| 2 | 15 a 19 | 2,6 | 2,2 | 1,8 | 4 | 16 / 4% | 1,6 | Rezadeira em qualquer cidade |
+| 3 | 19 a 23 | 3,3 | 2,7 | 2,1 | 5 | 18 / 5% | 1,9 | Chefes com o segundo truque |
+| 4 | 23 a 26 | 3,8 | 3,0 | 2,5 | 5 | 20 / 6% | 2,2 | Dois grupos vizinhos acordam juntos |
+| 5 | 26 a 30 | 4,8 | 3,5 | 2,8 | 6 | 22 / 8% | 2,6 | Duas tramas ao mesmo tempo, a segunda pequena |
+| 6 | 30 | 5,5 | 3,8 | 3,0 | 6 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
 
 - **Conta:** multiplicador do Inverno sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
 - **Mudar de nível do Inverno** (pergunta antes): cidades, corrupção, lugares, guerra e hábito recomeçam. **Ficam:** a memória da Resistência, nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
@@ -421,24 +512,49 @@ Modelo tirado das medidas de `combate.md`, 4 (0,5 golpe por segundo em 1,29 alvo
 | Mão Fria | 13,0 | 7,7 | 9,2 | | 29,9 | 109% |
 | Silêncio (7 nomes) | 23,8 | 0 | 7,0 | | 30,8 | 113%, e apanha mais |
 
-**Poder ao longo do tempo** (previsto, contra o de Pedralva hoje: nível 6, peça 2). Os níveis do Inverno saíram daqui.
-| Nível | Peça | Dano dele | Aguenta | Vida do lacaio |
-|---|---|---|---|---|
-| 9 | 3 | 1,5 | 1,2 | 1,3 |
-| 12 | 4 | 2,1 | 1,8 | 1,7 |
-| 16 | 4 | 2,6 | 2,1 | 1,9 |
-| 20 | 5 | 3,2 | 2,5 | 2,3 |
-| 24 | 5 | 3,7 | 2,7 | 2,6 |
-| 28 | 6 | 4,4 | 3,3 | 3,0 |
-| 30 | 6 | 4,9 | 3,4 | 3,1 |
+**Poder ao longo do tempo** (previsto, contra o de Pedralva hoje: nível 6, peça 2; 60% dos pontos de atributo em dano e 40% em Fôlego; sem conjunto). Os níveis do Inverno saíram daqui e **foram refeitos** por causa dos atributos.
+| Nível | Peça | Pontos de atributo | Dano dele | Aguenta | Vida do lacaio |
+|---|---|---|---|---|---|
+| 9 | 3 | 0 | 1,4 | 1,2 | 1,3 |
+| 12 | 4 | 18 | 2,0 | 2,1 | 1,6 |
+| 16 | 4 | 27 | 2,8 | 2,3 | 1,8 |
+| 20 | 5 | 35 | 3,6 | 2,8 | 2,1 |
+| 24 | 5 | 35 | 4,0 | 3,0 | 2,5 |
+| 28 | 6 | 43 | 5,0 | 3,6 | 2,8 |
+| 30 | 6 | 48 | 5,6 | 3,8 | 3,0 |
 
-### 5.2 Tetos
+**Builds no nível 30**, com a melhor repartição de atributos de cada uma, contra a referência também na melhor dela (os números de cima vezes atributo e Cheio; sem Letras novas nem conjuntos):
+| | Procissão | Abade | Pira | Cova Rasa | Mão Fria | Silêncio |
+|---|---|---|---|---|---|---|
+| Um terço em Fôlego | 104% | 97% | 109% | 115% | 109% | 118% |
+| Tudo em dano | 104% | 100% | 112% | 118% | 109% | **124%** |
+
+Silêncio com tudo no Punho passa da meta, mas sem Fôlego e com 4 em cima. Se o piloto confirmar, o Voto baixa de 4 para 3% por nome.
+Repartir contra concentrar: 1,22 contra 1,22 na referência e na Procissão, 1,21 contra 1,30 no Abade. **O misto não perde; o especialista ganha até 11%.**
+
+### 5.2 Grupos de dano e tetos
+**Dentro do grupo soma; entre grupos multiplica.** A ficha mostra os sete, em linhas. Pôr tudo num só rende cada vez menos.
+| # | Grupo | O que soma nele | Teto |
+|---|---|---|---|
+| 1 | **Base** | Nível, peças, extras de dano | |
+| 2 | **Página** | Nós da árvore | |
+| 3 | **Atributo** | Pontos acima de 10; o principal da classe | 60 pontos |
+| 4 | **Descoberto** | Só contra preso, lento ou lâmina presa: Mão certa, extras, Da geada | +60% |
+| 5 | **Cheio** | O golpe forte que se conta | +50% |
+| 6 | **Regra** | Voto × Letra × Glosa × conjunto (aqui dentro também multiplicam) | 2,5 vezes |
+| 7 | **Necrológio** | As duas páginas | +32% |
+
+**Descoberto** é o nosso "vulnerável": já existe, vê-se no corpo do inimigo, e quem o abre é o jogador.
+**Por que não há crítico por sorte:** ele dá meio golpe por segundo e derruba em 3 ou 4. Com tão poucos golpes, sorte é ruído. Contado e à vista, o Cheio vira escolha: gastar já, ou guardar para o chefe Descoberto.
+Vida e redução não têm grupos: somam, com os tetos abaixo.
+
 | Campo | Teto | Campo | Teto |
 |---|---|---|---|
 | Menos dano recebido, tudo somado | 35% | Raio | +40% (3 m vira 4,2) |
 | Recarga | 40%, e nunca abaixo de 2,5 s | Duração | +40% |
 | Dízimo | 8 | Estouros por segundo | 4 |
-| Voto × Letra × Glosa sobre o mesmo dano | 2,5 vezes | Queimas na mesma pessoa | 2 |
+| Voto × Letra × Glosa × conjunto sobre o mesmo dano | 2,5 vezes | Queimas na mesma pessoa | 2 |
+| Atributo, cada um | 60 pontos | Golpe cheio | +50% |
 | Calor fixo de nomes, velas e similares | +60 | Lacaios, corpos, inimigos | 7, 3, 8 |
 
 "Lâmina presa" (2 vezes) fica fora do 2,5 e não soma com Vala funda: vale o maior. O tamanho dos lacaios do Abade também fica fora. Silêncio entra nos 35%; só o Linho repartido multiplica por 0,6 depois.
@@ -471,7 +587,7 @@ Modelo tirado das medidas de `combate.md`, 4 (0,5 golpe por segundo em 1,29 alvo
 | Espalhamento | Pior ÷ melhor build em tempo de vale | 1,25 ou menos |
 | **Sem Voto, sem glosa** | Linha de base, antes e depois de cada fatia no mesmo dia | Calor perdido dentro de 3 pontos do que está em `combate.md`, 5 |
 
-Linha de base fora disso na fatia 1: treinos de 6 para 5%. Builds com glosa acima de 120% na fatia 2: baixar as faixas em 20%, sem mexer nas cidades.
+Linha de base fora disso na fatia 1: nós de número de 9 para 7%. Fatia 3: a base do vale, até o nível 9, tem de sair **igual**: atributo, joia e Cheio não existem lá. Builds com glosa acima de 120% na fatia 2: baixar as faixas em 20%, sem mexer nas cidades.
 **Meta do Inverno** (fatia 3): mediano no nível esperado, 0,5 a 1,5 morte por vale; 15 a 25 min; nenhuma etapa abaixo de 50%. Fora disso, mexer só na linha daquele nível.
 Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 
@@ -480,26 +596,27 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publica sozinha. **G** e **R** são a guerra viva e a Resistência (`resistencia.md`, 9); **E**, os eventos do mundo (`eventos.md`, 7). "Passo" = passo de `expansao.md`, 5.
 | # | Entra | Passos | Joga-se | Pronto quando |
 |---|---|---|---|---|
-| **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única de atributos | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
+| **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única em **sete grupos** (5.2), com os quatro atributos parados em 10, invisíveis | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
 | **G1** | **A guerra viva:** tramas, guarda, cidade que cai e se reconquista; trégua e levas sem fim | | O vale contra-ataca desde a 1ª conquista | Critérios 1 a 9 de lá |
 | **E1** | **A terra transborda:** o Transbordo, o Nevoeiro, os Lumes à janela; o Regente | | O mapa muda de cara, e ele pode provocar | `eventos.md`, 3 a 7 |
-| **1** | A Página com 29 nós, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
+| **1** | A Página com 29 nós, casa única das Letras, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
 | **G2** | Quatro feitios de trama, carroça de ferro, tramas pequenas, prisioneiro | | Tramas diferentes umas das outras | Critério 10 de lá |
 | **E2** | Nevão, Queimada, Nomes à flor da terra; dia e noite | | Neve e fogo no campo | `eventos.md`, 3 a 6 |
-| **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
+| **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, **juntar 3 em 1**, a 3ª Letra de Avançar, Estalar e Cortejo, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
 | **R1** | Casa grande: acampamento em 4 localidades, a Fornada | | O fim do vale com chefe | Critérios 11 a 13 de lá |
 | **E3** | Romaria dos lumes, Cheia, Sinos; 4 glosas de evento | | A humanidade muda o mapa | `eventos.md`, 8 |
-| **3** | Níveis 1 a 3 do Inverno, nível 30, Rol | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11 e 12 |
+| **3** | Níveis 1 a 3 do Inverno, nível 30, Rol; **atributos, Cheio, anéis e amuleto**, escolhas grandes dos níveis 10 a 30 | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11, 12, 18 a 20 |
 | **E4** | Muro, Carro do Sino, Cadernos, peso das levas sem teto | | Chefe do mundo e temporada sem servidor | `eventos.md`, 9 e 10 |
 | **R2** | O que fazer com quem perdeu; mudam-se; lugares ocupados | | Cada casa muda a seguinte | Critério 14 de lá |
-| **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas: 42 nós | | 6 builds | Todas nas metas da 5.4 |
+| **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas, a 3ª Letra das outras três: 48 nós; **selo e 5 conjuntos** | | 6 builds | Todas nas metas da 5.4; critérios 21 e 22 |
 | **R3** | A Lapa: primeira dungeon e o motor de salas | 7, como porta | Descer a uma gruta | Critério 15 de lá |
 | **5** | Vigílias, regras, segundo truque dos chefes, degraus | 7, como porta | Sessão de 4 min | Critérios 13 e 14 |
 | **R4** | Serra de Casal de Cima; Pedreira e Ermida ocupadas. **R5**, as adegas, quando houver Venâncio leve e Guiomar | | Subir sob pedras | `resistencia.md`, 9 |
 | **6, com R6** | A assembleia (R6), níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
 
 **Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira; (e) Procissão; (f) Mão Fria; (g) piloto e metas.
-**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, E1, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
+**Dentro da fatia 3:** (a) refazer o vale no Inverno e o nível 30; (b) atributos e cartões, com a linha de base do vale igual; (c) Cheio; (d) anéis e amuleto; (e) Emenda, Letra dobrada, Grau 4; (f) piloto. Se pesar, (d) e (e) saem numa publicação à parte.
+**Se apertar, corte:** Grau 4, 2ª Letra dobrada, dois dos cinco conjuntos, Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, E1, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
 
 ### 6.2 Animações e peso
 Só ações que já existem, nos modelos que já existem. Mira, interrupção e recusa são as de hoje.
@@ -510,6 +627,7 @@ Só ações que já existem, nos modelos que já existem. Mira, interrupção e 
 | Cortejo, Vala | `summon` ritmo 1,6 | 0,79 s | Vala: 1 (disco e fendas numa malha, 600 triângulos) |
 | Mão Fria, Terceira badalada | `attack` ritmo 1,25 | 0,27 s | 1: até 6 lâminas numa malha múltipla, 40 triângulos cada |
 | Procissão, Osso que volta, Ossos teimosos | Lacaio: `spawn` | ao fim do `spawn` | 0: o corpo dá lugar ao lacaio |
+| Cheio, Letras novas | As de hoje | igual | 0 a 1: brilho na mão, efeitos que já existem |
 | Abade | As do lacaio | 0,53 s | 8 a menos (4 figuras a menos) |
 | Cova Rasa, Brasa funda | nenhuma | a cada 0,5 s | 1: todos os discos numa malha múltipla |
 | Silêncio | Sair: `spawn` em ritmo 2. Voltar: o afundar de hoje | 1,5 s | Até 14 a menos em luta |
@@ -527,6 +645,8 @@ O Programador copia os blocos abaixo. Quem é de todas as classes fica fora de `
 | `arvore.json` | Regras da Página, tela, tetos e nós comuns | 1 |
 | `arvores/necromante.json` | Habilidades, Votos, a Página dele, ordem de compra dos pilotos | 1 e 4 |
 | `pecas.json` | Famílias, extras, raridades, glosas, scriptorium | 2 e 6 |
+| `atributos.json` | Atributos, limiares, cartões, principal da classe | 0 (parado), 3 |
+| `joias.json` | Espaços, quedas, conjuntos | 3 e 4 |
 | `invernos.json` | Dificuldade, Rol, Necrológio | 3 e 6 |
 | `vigilias.json` | Salas, regras, chefes | 5 |
 | `eventos.json`, `cadernos.json` | Regente, levas, paletas, eventos; temporadas (`eventos.md`, 8) | E1 e E4 |
@@ -544,24 +664,24 @@ O Programador copia os blocos abaixo. Quem é de todas as classes fica fora de `
 ```json
 {
 "_leia": "arvore = pontos percentuais por grau, somados entre si e multiplicados uma vez; soma = entra junto com nivel e pecas. entra_na = fatia do builds.md, 6.",
-"regras": {"ponto_por_nivel": 1, "raspar_em": "marco", "raspar_custa": 0, "votos_por_vez": 1},
+"regras": {"ponto_por_nivel": 1, "raspar_em": "marco", "raspar_custa": 0, "votos_por_vez": 1, "letras_por_habilidade": 1, "letra_dobrada_no_nivel": [20, 30], "emenda_do_voto": {"no_nivel": 15, "da_vezes": 1.25, "custa_vezes": 0.5}, "grau_4_no_nivel": 25},
 "tela": {"no": 84, "coluna": 126, "linha": 96, "painel": 340},
 "tetos": {"reducao_dano_pct": 35, "recarga_pct": 40, "recarga_minima_s": 2.5, "raio_pct": 40, "duracao_pct": 40, "dizimo_calor": 8, "voto_letra_glosa_vezes": 2.5, "estouros_por_s": 4, "calor_fixo": 60},
 "nos_comuns": {
-  "cinza_fina": {"nome": "Cinza fina", "graus": 5, "entra_na": 1, "arvore": {"habilidade_pct": 6}, "texto": "+6% de dano das habilidades e queimas"},
-  "brasa_guardada": {"nome": "Brasa guardada", "graus": 5, "entra_na": 1, "soma": {"calor_maximo": 6}, "texto": "+6 de calor máximo"},
-  "mao_aberta": {"nome": "Mão aberta", "graus": 3, "entra_na": 1, "soma": {"raio_pct": 5}, "texto": "+5% de raio em estouro, vala, queima e sopro"},
-  "mao_pesada": {"nome": "Mão pesada", "graus": 5, "entra_na": 1, "arvore": {"dano_pct": 6}, "texto": "+6% de dano dele"},
-  "pano_grosso": {"nome": "Pano grosso", "graus": 5, "entra_na": 1, "soma": {"reducao_dano_pct": 2}, "texto": "2% menos dano recebido"},
-  "mao_certa": {"nome": "Mão certa", "graus": 3, "entra_na": 1, "em_presos_pct": 8, "texto": "+8% de dano em quem está preso, lento ou de lâmina presa"},
-  "passo_leve": {"nome": "Passo leve", "graus": 3, "entra_na": 1, "soma": {"recarga_pct": 3}, "texto": "3% menos recarga"},
+  "cinza_fina": {"nome": "Cinza fina", "graus": 2, "entra_na": 1, "arvore": {"habilidade_pct": 9}, "no_ultimo": {"quando": "habilidade_valeu", "se": {"pegou": 3}, "faz": [{"recarga": {"de": "ela", "volta_pct": 10}}]}, "texto": "+9% de dano das habilidades e queimas"},
+  "brasa_guardada": {"nome": "Brasa guardada", "graus": 2, "entra_na": 1, "soma": {"calor_maximo": 9}, "no_ultimo": {"quando": "sempre", "faz": [{"muda": {"campo": "brasa_maxima", "valor": 20}}]}, "texto": "+9 de calor máximo"},
+  "mao_aberta": {"nome": "Mão aberta", "graus": 2, "entra_na": 1, "soma": {"raio_pct": 8}, "texto": "+8% de raio em estouro, vala, queima e sopro"},
+  "mao_pesada": {"nome": "Mão pesada", "graus": 2, "entra_na": 1, "arvore": {"dano_pct": 9}, "no_ultimo": {"quando": "inimigo_caiu", "se": {"com": "golpe"}, "faz": [{"muda": {"campo": "proximo_golpe_ritmo", "pct": 30}}]}, "texto": "+9% de dano dele"},
+  "pano_grosso": {"nome": "Pano grosso", "graus": 2, "entra_na": 1, "soma": {"reducao_dano_pct": 3}, "no_ultimo": {"quando": "sempre", "faz": [{"muda": {"campo": "tropeca_no_primeiro", "valor": false}}]}, "texto": "3% menos dano recebido"},
+  "mao_certa": {"nome": "Mão certa", "graus": 2, "entra_na": 1, "em_presos_pct": 12, "texto": "+12% de dano em quem está preso, lento ou de lâmina presa"},
+  "passo_leve": {"nome": "Passo leve", "graus": 2, "entra_na": 1, "soma": {"recarga_pct": 5}, "texto": "5% menos recarga"},
   "vigilia_longa": {"nome": "Vigília longa", "graus": 3, "entra_na": 1, "por_queda_dele": {"dano_pct": 2}, "por_s": 6.0, "pilha": 5, "texto": "Cada queda feita por ele: +2% de dano por 6 s, até 5 vezes"},
-  "ultimo_calor": {"nome": "Último calor", "graus": 3, "entra_na": 1, "abaixo_de_pct": 35, "reducao_dano_pct": 6, "texto": "Com menos de 35% do calor, 6% menos dano recebido"}
+  "ultimo_calor": {"nome": "Último calor", "graus": 2, "entra_na": 1, "abaixo_de_pct": 35, "reducao_dano_pct": 9, "texto": "Com menos de 35% do calor, 9% menos dano recebido"}
 }
 }
 ```
 
-`arvores/necromante.json` (nó com `comum` busca o resto em `nos_comuns`; `pede` = grau mínimo de outro nó; `gastos` = pontos já postos):
+`arvores/necromante.json` (nó com `comum` busca o resto em `nos_comuns`; Letras com o mesmo `letra_de` se excluem e são uma casa na tela; `no_ultimo` vale no 2º grau; `pede` = grau mínimo de outro nó; `gastos` = pontos já postos):
 ```json
 {
 "classe": "necromante",
@@ -576,56 +696,62 @@ O Programador copia os blocos abaixo. Quem é de todas as classes fica fora de `
   "voto_silencio": {"por_nome": {"dano_pct": 4, "reducao_dano_pct": 4}, "calor_por_queda_dele": 2, "tropeco_apaga": 1, "trabalha_a_m": 8.0, "atacantes": 4, "sai_ritmo": 2.0, "numero": "golpe"}
 },
 "nos": {
-  "ossos_fortes": {"nome": "Ossos fortes", "graus": 5, "entra_na": 1, "arvore": {"lacaio_vida_pct": 6}, "texto": "+6% de vida dos lacaios", "ramo": "ossos", "col": 1, "faixa": "a", "pede": {}, "gastos": 0},
-  "fio_novo": {"nome": "Fio novo", "graus": 5, "entra_na": 1, "arvore": {"lacaio_dano_pct": 6}, "texto": "+6% de dano dos lacaios", "ramo": "ossos", "col": 1, "faixa": "b", "pede": {}, "gastos": 0},
+  "ossos_fortes": {"nome": "Ossos fortes", "graus": 2, "entra_na": 1, "arvore": {"lacaio_vida_pct": 9}, "no_ultimo": {"quando": "ergueu", "faz": [{"muda": {"campo": "lacaio_reducao", "pct": 50, "por_s": 3.0}}]}, "texto": "+9% de vida dos lacaios", "ramo": "ossos", "col": 1, "faixa": "a", "pede": {}, "gastos": 0},
+  "fio_novo": {"nome": "Fio novo", "graus": 2, "entra_na": 1, "arvore": {"lacaio_dano_pct": 9}, "no_ultimo": {"quando": "inimigo_caiu", "se": {"com": "lacaio"}, "faz": [{"muda": {"campo": "pausa_do_lacaio_s", "valor": 0}}]}, "texto": "+9% de dano dos lacaios", "ramo": "ossos", "col": 1, "faixa": "b", "pede": {}, "gastos": 0},
   "avancar": {"nome": "Toque de avançar", "graus": 3, "entra_na": 1, "habilidade": "avancar", "texto": "Habilidade; grau 1 de graça no nível 2", "ramo": "ossos", "col": 2, "faixa": "a", "pede": {}, "gastos": 0},
   "passo_junto": {"nome": "Passo junto", "graus": 3, "entra_na": 1, "perto_m": 4.0, "lacaio_reducao_pct": 8, "texto": "Lacaio a até 4 m dele leva 8% menos dano", "ramo": "ossos", "col": 2, "faixa": "b", "pede": {"ossos_fortes": 1}, "gastos": 0},
-  "cerco": {"nome": "Letra: Cerco", "graus": 1, "entra_na": 1, "exclui": "carga", "provoca_raio_m": 4.0, "provoca_s": 3.0, "dano_pct_vezes": 0.5, "texto": "Quem está a 4 m do ponto só ataca lacaio por 3 s; o bônus de dano da ordem cai à metade", "ramo": "ossos", "col": 3, "faixa": "a", "pede": {"avancar": 1}, "gastos": 2},
-  "carga": {"nome": "Letra: Carga", "graus": 1, "entra_na": 1, "exclui": "cerco", "primeiro_golpe_vezes": 2.0, "tropeca": true, "dura_vezes": 0.6, "texto": "O 1º golpe de cada lacaio vale 2 vezes e faz tropeçar; a ordem dura 40% menos", "ramo": "ossos", "col": 3, "faixa": "b", "pede": {"avancar": 1}, "gastos": 2},
+  "cerco": {"nome": "Letra: Cerco", "graus": 1, "entra_na": 1, "letra_de": "avancar", "provoca_raio_m": 4.0, "provoca_s": 3.0, "dano_pct_vezes": 0.5, "texto": "Quem está a 4 m do ponto só ataca lacaio por 3 s; o bônus de dano da ordem cai à metade", "ramo": "ossos", "col": 3, "faixa": "a", "pede": {"avancar": 1}, "gastos": 2},
+  "carga": {"nome": "Letra: Carga", "graus": 1, "entra_na": 1, "letra_de": "avancar", "primeiro_golpe_vezes": 2.0, "tropeca": true, "dura_vezes": 0.6, "texto": "O 1º golpe de cada lacaio vale 2 vezes e faz tropeçar; a ordem dura 40% menos", "ramo": "ossos", "col": 3, "faixa": "b", "pede": {"avancar": 1}, "gastos": 2},
+  "roda": {"nome": "Letra: Roda", "graus": 1, "entra_na": 2, "letra_de": "avancar", "volta": true, "dura_s": 3.0, "lacaio_reducao_pct": 50, "lento_no_raio": 3.0, "texto": "Os lacaios voltam e o cercam por 3 s, com metade do dano recebido; quem entra na roda fica lento", "ramo": "ossos", "col": 3, "faixa": "c", "pede": {"avancar": 1}, "gastos": 2},
   "voto_procissao": {"nome": "Voto da Procissão", "graus": 1, "entra_na": 1, "voto": true, "ramo": "ossos", "col": 4, "faixa": "a", "pede": {"fio_novo": 1}, "gastos": 3},
   "voto_abade": {"nome": "Voto do Abade", "graus": 1, "entra_na": 4, "voto": true, "ramo": "ossos", "col": 4, "faixa": "b", "pede": {"ossos_fortes": 1}, "gastos": 3},
   "cortejo": {"nome": "Cortejo", "graus": 3, "entra_na": 1, "habilidade": "cortejo", "texto": "Habilidade; grau 1 de graça no nível 5", "ramo": "ossos", "col": 5, "faixa": "a", "pede": {}, "gastos": 0},
   "dizimo_maior": {"nome": "Dízimo maior", "graus": 3, "entra_na": 1, "soma": {"dizimo_calor": 1}, "texto": "+1 de calor por queda feita por lacaio", "ramo": "ossos", "col": 5, "faixa": "b", "pede": {"fio_novo": 1}, "gastos": 4},
-  "cortejo_curto": {"nome": "Letra: Cortejo curto", "graus": 1, "entra_na": 1, "exclui": "cortejo_de_guerra", "recarga_vezes": 0.55, "corpos_maximos": 2, "texto": "Recarga 30 vira 16,5 s, mas ergue no máximo 2", "ramo": "ossos", "col": 6, "faixa": "a", "pede": {"cortejo": 1}, "gastos": 6},
-  "cortejo_de_guerra": {"nome": "Letra: Cortejo de guerra", "graus": 1, "entra_na": 1, "exclui": "cortejo_curto", "lacaio_dano_pct": 40, "por_s": 8.0, "calor_mais": 10, "texto": "Todo o exército bate 40% mais por 8 s; custa mais 10 de calor", "ramo": "ossos", "col": 6, "faixa": "b", "pede": {"cortejo": 1}, "gastos": 6},
+  "cortejo_curto": {"nome": "Letra: Cortejo curto", "graus": 1, "entra_na": 1, "letra_de": "cortejo", "recarga_vezes": 0.55, "corpos_maximos": 2, "texto": "Recarga 30 vira 16,5 s, mas ergue no máximo 2", "ramo": "ossos", "col": 6, "faixa": "a", "pede": {"cortejo": 1}, "gastos": 6},
+  "cortejo_de_guerra": {"nome": "Letra: Cortejo de guerra", "graus": 1, "entra_na": 1, "letra_de": "cortejo", "lacaio_dano_pct": 40, "por_s": 8.0, "calor_mais": 10, "texto": "Todo o exército bate 40% mais por 8 s; custa mais 10 de calor", "ramo": "ossos", "col": 6, "faixa": "b", "pede": {"cortejo": 1}, "gastos": 6},
+  "despedida": {"nome": "Letra: Despedida", "graus": 1, "entra_na": 2, "letra_de": "cortejo", "no_fim_estoura": {"dano_parte": 0.6}, "texto": "Os que passam do teto correm e estouram no fim do tempo", "ramo": "ossos", "col": 6, "faixa": "c", "pede": {"cortejo": 1}, "gastos": 6},
   "livro_cheio": {"nome": "Livro cheio", "graus": 3, "entra_na": 1, "por_lacaio": {"dano_pct": 1.5}, "texto": "Cada lacaio de pé dá a ele +1,5% de dano", "ramo": "ossos", "col": 7, "faixa": "a", "pede": {"cortejo": 1}, "gastos": 9},
   "ossos_teimosos": {"nome": "Ossos teimosos", "graus": 3, "entra_na": 1, "a_cada_s": [14.0, 11.0, 8.0], "volta_vida_pct": 40, "volta_s": 2.0, "texto": "A cada 14, 11 ou 8 s, o lacaio que cai volta em 2 s com 40% da vida", "ramo": "ossos", "col": 7, "faixa": "b", "pede": {"dizimo_maior": 1}, "gastos": 9},
   "cinza_fina": {"comum": true, "ramo": "cinza", "col": 1, "faixa": "a", "pede": {}, "gastos": 0},
   "brasa_guardada": {"comum": true, "ramo": "cinza", "col": 1, "faixa": "b", "pede": {}, "gastos": 0},
   "estalar": {"nome": "Estalar ossos", "graus": 3, "entra_na": 1, "habilidade": "estalar", "texto": "Habilidade; grau 1 de graça no nível 3", "ramo": "cinza", "col": 2, "faixa": "a", "pede": {}, "gastos": 0},
   "osso_limpo": {"nome": "Osso limpo", "graus": 3, "entra_na": 1, "soma": {"calor_colhido_pct": 10}, "corpo_dura_mais_s": 2.0, "texto": "Colher rende 10% mais; o corpo dura 2 s a mais", "ramo": "cinza", "col": 2, "faixa": "b", "pede": {"brasa_guardada": 1}, "gastos": 0},
-  "estouro_largo": {"nome": "Letra: Estouro largo", "graus": 1, "entra_na": 1, "exclui": "estouro_seco", "raio_vezes": 1.4, "dano_vezes": 0.75, "texto": "Raio 40% maior, dano 25% menor", "ramo": "cinza", "col": 3, "faixa": "a", "pede": {"estalar": 1}, "gastos": 2},
-  "estouro_seco": {"nome": "Letra: Estouro seco", "graus": 1, "entra_na": 1, "exclui": "estouro_largo", "raio_vezes": 0.7, "dano_vezes": 1.6, "texto": "Raio 30% menor, dano 60% maior", "ramo": "cinza", "col": 3, "faixa": "b", "pede": {"estalar": 1}, "gastos": 2},
+  "estouro_largo": {"nome": "Letra: Estouro largo", "graus": 1, "entra_na": 1, "letra_de": "estalar", "raio_vezes": 1.4, "dano_vezes": 0.75, "texto": "Raio 40% maior, dano 25% menor", "ramo": "cinza", "col": 3, "faixa": "a", "pede": {"estalar": 1}, "gastos": 2},
+  "estouro_seco": {"nome": "Letra: Estouro seco", "graus": 1, "entra_na": 1, "letra_de": "estalar", "raio_vezes": 0.7, "dano_vezes": 1.6, "texto": "Raio 30% menor, dano 60% maior", "ramo": "cinza", "col": 3, "faixa": "b", "pede": {"estalar": 1}, "gastos": 2},
+  "estouro_que_prende": {"nome": "Letra: Estouro que prende", "graus": 1, "entra_na": 2, "letra_de": "estalar", "dano_vezes": 0.5, "prende_s": 1.5, "texto": "Metade do dano, e prende por 1,5 s", "ramo": "cinza", "col": 3, "faixa": "c", "pede": {"estalar": 1}, "gastos": 2},
   "voto_pira": {"nome": "Voto da Pira", "graus": 1, "entra_na": 1, "voto": true, "ramo": "cinza", "col": 4, "faixa": "a", "pede": {"cinza_fina": 1}, "gastos": 3},
   "voto_cova_rasa": {"nome": "Voto da Cova Rasa", "graus": 1, "entra_na": 4, "voto": true, "ramo": "cinza", "col": 4, "faixa": "b", "pede": {"cinza_fina": 1}, "gastos": 3},
   "vala": {"nome": "Vala aberta", "graus": 3, "entra_na": 4, "habilidade": "vala", "texto": "Habilidade; aprende-se com 1 ponto a partir do nível 4", "ramo": "cinza", "col": 5, "faixa": "a", "pede": {}, "gastos": 0},
   "terra_pesada": {"nome": "Terra pesada", "graus": 3, "entra_na": 4, "dano_menos_pct": 5, "texto": "Quem queima, está preso ou lento bate 5% mais fraco", "ramo": "cinza", "col": 5, "faixa": "b", "pede": {"cinza_fina": 1}, "gastos": 4},
-  "vala_larga": {"nome": "Letra: Vala larga", "graus": 1, "entra_na": 4, "exclui": "vala_funda", "raio_vezes": 1.4, "prende_vezes": 0.7, "texto": "Raio 40% maior, prende 30% menos tempo", "ramo": "cinza", "col": 6, "faixa": "a", "pede": {"vala": 1}, "gastos": 6},
-  "vala_funda": {"nome": "Letra: Vala funda", "graus": 1, "entra_na": 4, "exclui": "vala_larga", "descoberto_vezes": 1.5, "texto": "Quem está preso leva 50% mais dano (não soma com lâmina presa: vale o maior)", "ramo": "cinza", "col": 6, "faixa": "b", "pede": {"vala": 1}, "gastos": 6},
+  "vala_larga": {"nome": "Letra: Vala larga", "graus": 1, "entra_na": 4, "letra_de": "vala", "raio_vezes": 1.4, "prende_vezes": 0.7, "texto": "Raio 40% maior, prende 30% menos tempo", "ramo": "cinza", "col": 6, "faixa": "a", "pede": {"vala": 1}, "gastos": 6},
+  "vala_funda": {"nome": "Letra: Vala funda", "graus": 1, "entra_na": 4, "letra_de": "vala", "descoberto_vezes": 1.5, "texto": "Quem está preso leva 50% mais dano (não soma com lâmina presa: vale o maior)", "ramo": "cinza", "col": 6, "faixa": "b", "pede": {"vala": 1}, "gastos": 6},
+  "vala_que_segue": {"nome": "Letra: Vala que segue", "graus": 1, "entra_na": 4, "letra_de": "vala", "segue": true, "prende_vezes": 0.0, "lento": true, "texto": "Abre-se debaixo dele e anda com ele; deixa lento em vez de prender", "ramo": "cinza", "col": 6, "faixa": "c", "pede": {"vala": 1}, "gastos": 6},
   "cova_que_paga": {"nome": "Cova que paga", "graus": 3, "entra_na": 1, "calor_por_corpo": 1, "texto": "Todo corpo gasto, de qualquer jeito, devolve 1 de calor", "ramo": "cinza", "col": 7, "faixa": "a", "pede": {"osso_limpo": 1}, "gastos": 9},
   "mao_aberta": {"comum": true, "ramo": "cinza", "col": 7, "faixa": "b", "pede": {"cinza_fina": 1}, "gastos": 9},
   "mao_pesada": {"comum": true, "ramo": "frio", "col": 1, "faixa": "a", "pede": {}, "gastos": 0},
   "pano_grosso": {"comum": true, "ramo": "frio", "col": 1, "faixa": "b", "pede": {}, "gastos": 0},
   "sopro": {"nome": "Sopro frio", "graus": 3, "entra_na": 4, "habilidade": "sopro", "texto": "Habilidade; aprende-se com 1 ponto a partir do nível 3", "ramo": "frio", "col": 2, "faixa": "a", "pede": {}, "gastos": 0},
   "mao_certa": {"comum": true, "ramo": "frio", "col": 2, "faixa": "b", "pede": {"mao_pesada": 1}, "gastos": 0},
-  "geada": {"nome": "Letra: Geada", "graus": 1, "entra_na": 4, "exclui": "sopro_longo", "prende_s": 1.2, "lentidao_vezes": 0.0, "texto": "Prende por 1,2 s em vez de deixar lento", "ramo": "frio", "col": 3, "faixa": "a", "pede": {"sopro": 1}, "gastos": 2},
-  "sopro_longo": {"nome": "Letra: Sopro longo", "graus": 1, "entra_na": 4, "exclui": "geada", "alcance": 8.0, "cone": 0.9, "dano_vezes": 1.3, "texto": "Vira faixa de 8 m, com 30% mais dano", "ramo": "frio", "col": 3, "faixa": "b", "pede": {"sopro": 1}, "gastos": 2},
+  "geada": {"nome": "Letra: Geada", "graus": 1, "entra_na": 4, "letra_de": "sopro", "prende_s": 1.2, "lentidao_vezes": 0.0, "texto": "Prende por 1,2 s em vez de deixar lento", "ramo": "frio", "col": 3, "faixa": "a", "pede": {"sopro": 1}, "gastos": 2},
+  "sopro_longo": {"nome": "Letra: Sopro longo", "graus": 1, "entra_na": 4, "letra_de": "sopro", "alcance": 8.0, "cone": 0.9, "dano_vezes": 1.3, "texto": "Vira faixa de 8 m, com 30% mais dano", "ramo": "frio", "col": 3, "faixa": "b", "pede": {"sopro": 1}, "gastos": 2},
+  "sopro_que_colhe": {"nome": "Letra: Sopro que colhe", "graus": 1, "entra_na": 4, "letra_de": "sopro", "colhe_parte": 0.6, "fecha_com": ["voto_procissao"], "texto": "Colhe os corpos do cone, cada um por 60% do calor", "ramo": "frio", "col": 3, "faixa": "c", "pede": {"sopro": 1}, "gastos": 2},
   "voto_mao_fria": {"nome": "Voto da Mão Fria", "graus": 1, "entra_na": 1, "voto": true, "ramo": "frio", "col": 4, "faixa": "a", "pede": {"mao_pesada": 1}, "gastos": 3},
   "voto_silencio": {"nome": "Voto do Silêncio", "graus": 1, "entra_na": 4, "voto": true, "ramo": "frio", "col": 4, "faixa": "b", "pede": {"pano_grosso": 1}, "gastos": 3},
   "mortalha": {"nome": "Mortalha", "graus": 3, "entra_na": 4, "habilidade": "mortalha", "texto": "Habilidade; aprende-se com 1 ponto a partir do nível 6", "ramo": "frio", "col": 5, "faixa": "a", "pede": {}, "gastos": 0},
   "passo_leve": {"comum": true, "ramo": "frio", "col": 5, "faixa": "b", "pede": {"mao_pesada": 1}, "gastos": 4},
-  "linho_repartido": {"nome": "Letra: Linho repartido", "graus": 1, "entra_na": 4, "exclui": "linho_curto", "todos_reducao_pct": 40, "nao_passa": true, "texto": "Ele e os lacaios levam 40% menos; nada passa para o lacaio", "ramo": "frio", "col": 6, "faixa": "a", "pede": {"mortalha": 1}, "gastos": 6},
-  "linho_curto": {"nome": "Letra: Linho curto", "graus": 1, "entra_na": 4, "exclui": "linho_repartido", "recarga_vezes": 0.6, "dura_vezes": 0.5, "texto": "Recarga 40% menor, dura metade", "ramo": "frio", "col": 6, "faixa": "b", "pede": {"mortalha": 1}, "gastos": 6},
+  "linho_repartido": {"nome": "Letra: Linho repartido", "graus": 1, "entra_na": 4, "letra_de": "mortalha", "todos_reducao_pct": 40, "nao_passa": true, "texto": "Ele e os lacaios levam 40% menos; nada passa para o lacaio", "ramo": "frio", "col": 6, "faixa": "a", "pede": {"mortalha": 1}, "gastos": 6},
+  "linho_curto": {"nome": "Letra: Linho curto", "graus": 1, "entra_na": 4, "letra_de": "mortalha", "recarga_vezes": 0.6, "dura_vezes": 0.5, "texto": "Recarga 40% menor, dura metade", "ramo": "frio", "col": 6, "faixa": "b", "pede": {"mortalha": 1}, "gastos": 6},
+  "linho_que_gela": {"nome": "Letra: Linho que gela", "graus": 1, "entra_na": 4, "letra_de": "mortalha", "quem_bate_fica_lento_s": 2.0, "texto": "Quem bate nele fica lento por 2 s", "ramo": "frio", "col": 6, "faixa": "c", "pede": {"mortalha": 1}, "gastos": 6},
   "vigilia_longa": {"comum": true, "ramo": "frio", "col": 7, "faixa": "a", "pede": {"mao_certa": 1}, "gastos": 9},
   "ultimo_calor": {"comum": true, "ramo": "frio", "col": 7, "faixa": "b", "pede": {"pano_grosso": 1}, "gastos": 9}
 },
 "pilotos": {
-  "procissao": ["fio_novo", "fio_novo", "carga", "voto_procissao", "fio_novo", "ossos_fortes", "dizimo_maior", "cortejo", "cortejo_de_guerra", "fio_novo", "fio_novo", "ossos_fortes", "ossos_fortes", "ossos_fortes", "ossos_fortes", "passo_junto", "passo_junto", "avancar", "avancar", "dizimo_maior", "dizimo_maior", "cortejo", "ossos_teimosos", "ossos_teimosos", "ossos_teimosos", "livro_cheio", "livro_cheio", "livro_cheio", "brasa_guardada"],
-  "abade": ["ossos_fortes", "ossos_fortes", "cerco", "voto_abade", "ossos_fortes", "passo_junto", "passo_junto", "avancar", "ossos_fortes", "ossos_fortes", "fio_novo", "fio_novo", "fio_novo", "fio_novo", "fio_novo", "passo_junto", "avancar", "mortalha", "linho_repartido", "mortalha", "mortalha", "pano_grosso", "pano_grosso", "pano_grosso", "pano_grosso", "pano_grosso", "ultimo_calor", "ultimo_calor", "ultimo_calor"],
-  "pira": ["cinza_fina", "cinza_fina", "estouro_largo", "voto_pira", "cinza_fina", "estalar", "brasa_guardada", "osso_limpo", "cortejo_curto", "cinza_fina", "cinza_fina", "brasa_guardada", "brasa_guardada", "brasa_guardada", "brasa_guardada", "osso_limpo", "osso_limpo", "estalar", "cova_que_paga", "cova_que_paga", "cova_que_paga", "mao_aberta", "mao_aberta", "mao_aberta", "mao_pesada", "passo_leve", "passo_leve", "passo_leve", "cortejo"],
-  "cova_rasa": ["cinza_fina", "cinza_fina", "cinza_fina", "voto_cova_rasa", "vala", "brasa_guardada", "vala_larga", "terra_pesada", "cinza_fina", "cinza_fina", "brasa_guardada", "brasa_guardada", "brasa_guardada", "vala", "vala", "terra_pesada", "terra_pesada", "mao_aberta", "mao_aberta", "mao_aberta", "sopro", "geada", "sopro", "sopro", "mao_pesada", "passo_leve", "passo_leve", "passo_leve", "estalar"],
-  "mao_fria": ["mao_pesada", "mao_pesada", "cerco", "voto_mao_fria", "mao_pesada", "mao_certa", "passo_leve", "pano_grosso", "mao_pesada", "mao_pesada", "mao_certa", "mao_certa", "pano_grosso", "pano_grosso", "sopro", "sopro_longo", "sopro", "sopro", "passo_leve", "passo_leve", "vigilia_longa", "vigilia_longa", "vigilia_longa", "ossos_fortes", "ossos_fortes", "ossos_fortes", "passo_junto", "passo_junto", "passo_junto"],
-  "silencio": ["pano_grosso", "pano_grosso", "mao_pesada", "voto_silencio", "mao_pesada", "sopro", "geada", "mao_certa", "mao_pesada", "mao_pesada", "mao_pesada", "pano_grosso", "pano_grosso", "pano_grosso", "mao_certa", "mao_certa", "sopro", "sopro", "vigilia_longa", "vigilia_longa", "vigilia_longa", "ultimo_calor", "ultimo_calor", "ultimo_calor", "mortalha", "linho_curto", "brasa_guardada", "brasa_guardada", "brasa_guardada"]
+  "procissao": ["fio_novo", "fio_novo", "carga", "voto_procissao", "ossos_fortes", "dizimo_maior", "cortejo", "cortejo_de_guerra", "passo_junto", "passo_junto", "passo_junto", "avancar", "avancar", "dizimo_maior", "dizimo_maior", "cortejo", "ossos_teimosos", "ossos_teimosos", "ossos_teimosos", "livro_cheio", "livro_cheio", "livro_cheio", "ossos_fortes", "brasa_guardada", "brasa_guardada", "osso_limpo", "osso_limpo", "osso_limpo", "pano_grosso"],
+  "abade": ["ossos_fortes", "ossos_fortes", "cerco", "voto_abade", "passo_junto", "passo_junto", "avancar", "passo_junto", "avancar", "fio_novo", "fio_novo", "mortalha", "linho_repartido", "mortalha", "mortalha", "pano_grosso", "pano_grosso", "ultimo_calor", "ultimo_calor", "dizimo_maior", "ossos_teimosos", "ossos_teimosos", "ossos_teimosos", "sopro", "geada", "sopro", "sopro", "brasa_guardada", "brasa_guardada"],
+  "pira": ["cinza_fina", "cinza_fina", "estouro_largo", "voto_pira", "estalar", "brasa_guardada", "osso_limpo", "cortejo_curto", "brasa_guardada", "osso_limpo", "osso_limpo", "estalar", "cova_que_paga", "cova_que_paga", "cova_que_paga", "mao_aberta", "mao_aberta", "mao_pesada", "passo_leve", "passo_leve", "cortejo", "cortejo", "vala", "vala_larga", "vala", "vala", "mao_pesada", "pano_grosso", "pano_grosso"],
+  "cova_rasa": ["cinza_fina", "cinza_fina", "vala", "voto_cova_rasa", "brasa_guardada", "terra_pesada", "vala_larga", "terra_pesada", "vala", "vala", "terra_pesada", "brasa_guardada", "mao_aberta", "mao_aberta", "sopro", "geada", "sopro", "sopro", "mao_pesada", "passo_leve", "passo_leve", "estouro_que_prende", "estalar", "estalar", "osso_limpo", "osso_limpo", "osso_limpo", "pano_grosso", "pano_grosso"],
+  "mao_fria": ["mao_pesada", "mao_pesada", "cerco", "voto_mao_fria", "mao_certa", "passo_leve", "mao_certa", "passo_leve", "sopro", "sopro_longo", "sopro", "sopro", "vigilia_longa", "vigilia_longa", "vigilia_longa", "ossos_fortes", "ossos_fortes", "passo_junto", "passo_junto", "passo_junto", "avancar", "avancar", "pano_grosso", "pano_grosso", "ultimo_calor", "ultimo_calor", "fio_novo", "fio_novo", "brasa_guardada"],
+  "silencio": ["pano_grosso", "mao_pesada", "sopro", "voto_silencio", "geada", "mao_pesada", "mao_certa", "pano_grosso", "mao_certa", "sopro", "sopro", "vigilia_longa", "vigilia_longa", "vigilia_longa", "ultimo_calor", "ultimo_calor", "mortalha", "linho_que_gela", "mortalha", "mortalha", "brasa_guardada", "brasa_guardada", "vala", "vala_que_segue", "vala", "vala", "osso_limpo", "osso_limpo", "osso_limpo"]
 }
 }
 ```
@@ -683,17 +809,47 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
     "ultima_vela": {"classe": "necromante", "vai_em": "pano", "entra_na": 4, "muda": "morte", "quando": "morreria", "se": {"minimo_lacaios": 2}, "faz": [{"salva": {"calor": 1, "sem_dano_s": 2.0, "exercito_parte": 0.5}}], "limite": {"a_cada_s": [150.0, 110.0]}}
   },
   "glosa_da_conquista": {"escolhe_1_de": 3, "primeira_oferta": {"necromante": ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"]}, "so_na_primeira_vez": true},
-  "scriptorium": {"inscrever_por_nivel": 8, "emendar_por_nivel": 4, "emendar_sobe_pct": 50, "emendar_teto_vezes": 4, "iluminar_por_nivel": [6, 12, 20, 30], "iluminar_pct": 5, "passar_a_limpo_por_nivel": 25, "arca": 24}
+  "scriptorium": {"inscrever_por_nivel": 8, "emendar_por_nivel": 4, "emendar_sobe_pct": 50, "emendar_teto_vezes": 4, "iluminar_por_nivel": [6, 12, 20, 30], "iluminar_pct": 5, "passar_a_limpo_por_nivel": 25, "juntar": {"quantas": 3, "tinta_por_nivel": {"simples": 1, "marcado": 3, "lavrado": 20, "reliquia": 20}}, "arca": 24}
 }
 ```
+
+`atributos.json` e `joias.json` (as joias usam `extras` e `raridades` de `pecas.json`):
+```json
+{
+  "atributos": {
+    "_leia": "ponto = por cento por ponto acima de comeca_em. limiar = [valor, regra]. Fatia 0: todos em comeca_em, e a conta sai igual a de hoje.",
+    "comeca_em": 10, "teto": 60, "cartao": {"nos_niveis": [10, 15, 20, 25, 30], "soma": 5}, "voto_soma": 5, "voto_desde_nivel": 10, "cheio_pct": 50, "principal_pct": 0.15,
+    "lista": {
+      "punho": {"numero": "golpe", "ponto": {"dano": 0.6}, "limiar": [[25, {"cheio": {"de": "golpe", "a_cada_acertos": 8}}], [45, {"cheio": {"de": "golpe", "a_cada_acertos": 5}}]]},
+      "saber": {"numero": "poder", "ponto": {"habilidade": 0.6}, "limiar": [[25, {"cheio": {"de": "habilidade", "a_cada": 4}}], [45, {"cheio": {"de": "habilidade", "a_cada": 3}}]]},
+      "voz": {"numero": "exercito", "ponto": {"lacaio_dano": 0.4, "lacaio_vida": 0.4}, "limiar": [[25, {"cheio": {"de": "lacaio", "primeiros": 1}}], [45, {"cheio": {"de": "lacaio", "primeiros": 2}}]]},
+      "folego": {"numero": "aguenta", "ponto": {"calor_maximo": 0.6}, "limiar": [[25, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 20.0}], [45, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 12.0}]]}
+    },
+    "principal": {"necromante": "saber"},
+    "do_voto": {"voto_procissao": "voz", "voto_abade": "voz", "voto_pira": "saber", "voto_cova_rasa": "saber", "voto_mao_fria": "punho", "voto_silencio": "punho"}
+  },
+  "joias": {
+    "espacos": {"anel_1": {"tipo": "anel", "nivel": 10}, "anel_2": {"tipo": "anel", "nivel": 12}, "amuleto": {"tipo": "amuleto", "nivel": 15}, "selo": {"tipo": "selo", "nivel": 20, "entra_na": 4}},
+    "atributo_por_nivel": 1, "parte_das_quedas": 0.2, "parte_de_conjunto": 0.5, "conjunto_extras_a_menos": 1, "glosa_no": ["amuleto"], "bolsa": 12,
+    "conjuntos": {
+      "do_sineiro": {"2": {"quando": "sempre", "faz": [{"muda": {"campo": "corpo_dura_s", "soma": 4}}]}, "4": {"quando": "corpo_gasto", "se": {"n_somados": 6}, "faz": [{"proxima_gratis": {"habilidade": "estalar"}}]}},
+      "da_geada": {"2": {"quando": "sempre", "faz": [{"muda": {"campo": "em_presos", "pct": 8}}]}, "4": {"quando": "golpe_acertou", "se": {"alvo": ["queima"]}, "faz": [{"prende": {"por_s": 0.8}}], "limite": {"a_cada_s": 6.0, "por": "pessoa"}}},
+      "do_carcere": {"2": {"quando": "sempre", "faz": [{"muda": {"campo": "reducao_dano", "soma": 4}}]}, "4": {"quando": "sempre", "se": {"maximo_lacaios": 3}, "faz": [{"muda": {"campo": "todo_dano", "pct": 2, "por_conta_vazia": true, "teto_pct": 14}}]}},
+      "do_escrivao": {"2": {"quando": "golpe_acertou", "faz": [{"marca": {"leva_mais_de": "lacaio", "pct": 8, "por_s": 3.0}}]}, "4": {"quando": "inimigo_caiu", "se": {"com": "golpe"}, "faz": [{"lacaios_batem_ja": {}}], "limite": {"a_cada_s": 4.0}}},
+      "da_colheita": {"2": {"quando": "sempre", "faz": [{"muda": {"campo": "calor_colhido", "pct": 12}}]}, "4": {"quando": "colheu", "faz": [{"muda": {"campo": "todo_dano", "pct": 6, "por_s": 8.0}}], "limite": {"pilha": 3}}}
+    }
+  }
+}
+```
+A chave `atributos` vai para um arquivo e `joias` para o outro.
 
 `invernos.json`:
 ```json
 {
   "_leia": "Listas por nivel do mesmo Inverno: o primeiro valor e o vale de hoje. Multiplicam a conta da F, que nao muda.",
-  "vida_vezes": [1.0, 1.9, 2.4, 3.0, 3.5, 4.2, 4.8],
-  "dano_vezes": [1.0, 1.7, 2.0, 2.4, 2.7, 3.2, 3.4],
-  "dano_em_lacaio_vezes": [1.0, 1.6, 1.9, 2.2, 2.6, 2.9, 3.1],
+  "vida_vezes": [1.0, 1.9, 2.6, 3.3, 3.8, 4.8, 5.5],
+  "dano_vezes": [1.0, 1.9, 2.2, 2.7, 3.0, 3.5, 3.8],
+  "dano_em_lacaio_vezes": [1.0, 1.5, 1.8, 2.1, 2.5, 2.8, 3.0],
   "xp_vezes": [1.0, 1.3, 1.6, 1.9, 2.2, 2.6, 3.0],
   "nomes": ["", "Geada", "Neve na serra", "Fumo raro", "Lenha contada", "Noite comprida", "Sem manhã"],
   "nivel_da_peca": [3, 4, 4, 5, 5, 6, 6],
@@ -751,7 +907,7 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
 
 | Fica no herói | Fica no mundo |
 |---|---|
-| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas` | `dificuldade` = Inverno; `rol`; guerra e eventos (`resistencia.md`, 10; `eventos.md`, 8) |
+| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas`; `cartoes` (atributo escolhido em cada nível), `joias`, `bolsa_de_joias`, `emenda`, `letras_dobradas`, `grau_4` | `dificuldade` = Inverno; `rol`; guerra e eventos (`resistencia.md`, 10; `eventos.md`, 8) |
 
 3. Peça antiga sem os campos novos: família de hoje, `sorte` 1,0, sem glosa, `iluminada` 0. Nenhum número dela muda.
 4. Vale já tomado: `inverno_aberto` 1, `contas_ganhas` = conquistas, e na fatia 2 uma escolha de glosa por cidade.
@@ -760,7 +916,7 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
 Teste: `salvo_v2_vale_zerado.json` (nível 7, 6 pontos, 3 peças, vale tomado) passa por 3 e 4 e abre com 6 pontos, as 3 peças e as 3 cidades.
 
 ### 6.5 No código
-- Nó, glosa e Necrológio são **fontes** da conta única (passo 4). A conta soma nível e peças, multiplica por `1 + arvore` e, na fatia 6, por `1 + necrologio`; os tetos se conferem no fim.
+- Nó, glosa e Necrológio são **fontes** da conta única (passo 4). A conta tem os **sete grupos** da 5.2 desde a fatia 0: cada fonte diz em que grupo soma, grupo vazio vale 1. Na 0 só o primeiro tem número, com os treinos de hoje dentro, e o resultado sai igual ao de `Heroi` agora, inteiro a inteiro. Os tetos se conferem no fim de cada grupo.
 - Letra, nó de regra, Voto, glosa e regra de Vigília passam pelo mesmo leitor de efeitos (seção 7.2). O jogo de hoje é o caso sem nenhum ligado.
 - `Conquista` usa n (cidades já tomadas alguma vez **neste** nível do Inverno, mesmo que tenham caído); o herói usa `contas_ganhas`. Quem é dono da cidade agora é um terceiro campo. Hoje são um só: separar no primeiro passo da G1.
 - Trocar Voto, raspar e mudar de Inverno: recusado em luta, dobre, atividade ou com uma marcha a 45 m.
@@ -771,9 +927,10 @@ O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
 ### 7.1 O que é de todos e o que é do necromante
 | Sistema | De todas as classes | Só do necromante |
 |---|---|---|
-| Página | A tela, as regras de ponto, Letras e Voto como ideia; 9 nós (•) | Ramos, 6 habilidades, 6 Votos, 33 nós |
+| Página | A tela, as regras de ponto, Letras e Voto como ideia; 9 nós (•); escolhas grandes | Ramos, 6 habilidades, 6 Votos, 39 nós |
 | Peças | Encaixes, raridade, sorte, tinta, scriptorium; 10 extras | Famílias; os 4 extras de lacaio, dízimo e colheita |
 | Glosas | 2 (•) | 16 |
+| Atributos e joias | Os 4, o Cheio, os espaços. Cada classe só diz o principal | Os 5 conjuntos de hoje: classe nova traz os dela |
 | Mundo | Cidades, Inverno, Vigílias, Rol, chefes; Necrológio: Capítulo e Enfermaria | Necrológio: Coro e Cinzas |
 
 **Regra (Diretor): toda classe comanda os mortos, cada uma do seu jeito**, porque tomar cidade exige lacaio. Lenha, dobre, anta e ossário valem para todas sem exceção escrita.
@@ -791,9 +948,9 @@ Um poder é uma linha: `quando` (gatilho), `se` (condição), `faz` (efeitos), `
 
 | Tipo | Fatias 1 e 2 | Fatias 4 e 5 |
 |---|---|---|
-| **Quando** | `sempre`, `golpe_acertou`, `golpe_saiu`, `habilidade_valeu`, `inimigo_caiu`, `lacaio_caiu`, `ergueu`, `colheu` | `habilidade_acabou`, `morreria`, `sala_comecou`, `a_cada_s` |
-| **Se** | `com` (o que causou), `habilidade`, `durante`, `alvo` (preso, lento, lâmina presa), `n_seguidos` e `entre_eles_s` | `minimo_lacaios`, `longe_da_luz_m`, `calor_acima_pct`, `sala` |
-| **Faz** | `muda` (campo: `pct`, `vezes`, `soma` ou `valor`, e `por_s`), `estouro`, `calor`, `recarga`, `erguer`, `marca`, `alvos_mais`, `gira` | `queima`, `puxa`, `lento`, `prolonga`, `salva`, `chama_gente`, `corpos` |
+| **Quando** | `sempre`, `golpe_acertou`, `golpe_saiu`, `habilidade_valeu`, `inimigo_caiu`, `lacaio_caiu`, `ergueu`, `colheu` | `habilidade_acabou`, `morreria`, `corpo_gasto`, `sala_comecou`, `a_cada_s` |
+| **Se** | `com` (o que causou), `habilidade`, `durante`, `alvo` (preso, lento, lâmina presa), `n_seguidos` e `entre_eles_s`, `pegou` (quantos) | `minimo_lacaios`, `maximo_lacaios`, `n_somados`, `longe_da_luz_m`, `calor_acima_pct`, `sala` |
+| **Faz** | `muda` (campo: `pct`, `vezes`, `soma` ou `valor`, e `por_s`), `estouro`, `calor`, `recarga`, `erguer`, `marca`, `alvos_mais`, `gira` | `queima`, `puxa`, `lento`, `prende`, `proxima_gratis`, `lacaios_batem_ja`, `prolonga`, `salva`, `chama_gente`, `corpos` |
 | **Limite** | `a_cada_s`, `vezes`, `saltos` | `pilha`, `por` |
 
 - **Votos** guardam os números em `votos`. Três pedem função própria: Pira (`gasta_corpo`), Mão Fria (`lamina`) e Silêncio (`guarda_no_livro`). Depois de feitas, valem para qualquer glosa.
@@ -817,24 +974,28 @@ O sorteio guarda sempre o `id`, nunca a posição: acrescentar não muda save ne
 `expansao.md` propõe 2 primeiro, e 3 ou 4 só depois de medir. Os números são ponto de partida.
 | Regra | Sozinho | Em grupo |
 |---|---|---|
-| **Prêmio** | Cai no chão, dele | **Por pessoa:** cada um vê e pega só o seu; tinta e experiência inteiras para todos a até 30 m |
-| **Vida dos inimigos** | × 1 | × 1,7, 2,3 e 2,8 com 2, 3 e 4. Mesmo dano e mesma quantidade de gente, por causa do teto de 8 |
-| **Quem conquista a cidade** | Ele | O mundo é de **quem convidou**; os outros levam peça, experiência e tarefa do Rol, não a cidade nem a conta |
-| **Exército** | Até 7 | O teto de figuras é do quadro e se reparte; conta que sobra vira +8% por lacaio, como hoje |
+| **Medida de cada um** | A vida é um número | A vida do inimigo é uma **barra só, de 0 a 100%**. O golpe de cada um tira a parte que tiraria no jogo **dele**, com a F e o Inverno dele; o golpe que leva também vem na medida dele. Nível 5 e nível 30 jogam juntos, e ninguém carrega ninguém |
+| **Tamanho do grupo** | × 1 | A barra vale × 1,7, 2,3 e 2,8 com 2, 3 e 4. Mesma quantidade de gente, por causa do teto de 8 |
+| **Prêmio** | Cai no chão, dele | **Por pessoa**, no nível de cada um: cada um vê e pega só o seu; tinta e experiência inteiras para todos a até 30 m |
+| **Bônus de grupo** | | +10% de experiência no grupo; a até 30 m de um companheiro, 15%. Só experiência: peça a mais obrigaria a jogar junto |
+| **De quem é o mundo** | Dele | De **quem convidou**. O jogo propõe o de **quem está mais atrás na história**, e diz por quê |
+| **Quem conquista a cidade** | Ele | O dono do mundo. Quem ajudou e ainda não a tem leva peça, experiência, tarefa do Rol e um **caminho aberto**: no mundo dele, essa cidade começa com metade dos quarteirões tomados. Conta, ponto e escolha, só na dele |
+| **O que é do mundo** | | Cidades, preparo, chefes, tramas, levas e eventos: os do dono. Só vida e dano são de cada um |
+| **Exército** | Até 7 | O teto de figuras é do quadro e se reparte; conta que sobra vira +8% por lacaio, como hoje. A Voz de cada um só vale para os seus |
 | **Corpo** | Dele | De quem usar primeiro; o que alguém está usando fica reservado |
+| **Descoberto** | Aberto por ele | Aberto por um, serve a todos: é o que faz builds diferentes se ajudarem. Cheio é de cada um |
 | **Dobre** | Lacaios dele | Somam os de todos |
 | **Quem eles atacam** | Até 3, ou 4 sem lacaio | O limite é por jogador, dentro dos 8 |
 | **Morte** | Volta ao marco | Um companheiro levanta em 3 s; caem todos, voltam ao marco |
 | **Mapa, bolsa, Página** | Param o jogo | Não param |
-| **Vigília** | 3 quedas; degrau dele | 3 do grupo; degrau até o menor entre eles |
-| **Dificuldade** | A F e o Inverno dele | As do mundo de quem convidou |
+| **Vigília** | 3 quedas; degrau dele | 3 do grupo; cada um no **seu** degrau, até o maior que tem aberto |
 
-Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e nenhum efeito pergunta "o jogador", pergunta "o dono".
+Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e nenhum efeito pergunta "o jogador", pergunta "o dono". E o golpe chega ao inimigo como **parte da vida**, calculada na conta do dono: sozinho, dá o mesmo número de hoje.
 
 ## 8. Critérios (sim ou não)
 1. A árvore inteira aparece deitada em 1280 × 720 sem rolar, e todo nó tem 84 de lado ou mais.
 2. Tocar num nó não gasta ponto; só o botão Escrever gasta, e nó sem requisito diz o que falta.
-3. Só um Voto e só uma Letra por habilidade ficam escritos ao mesmo tempo.
+3. Só um Voto e só uma Letra por habilidade ficam escritos ao mesmo tempo; duas Letras, só na habilidade escolhida no nível 20 ou 30.
 4. Raspar a página num marco devolve todos os pontos, sem custo, quantas vezes se queira.
 5. No nível 5, com 4 pontos e nenhuma peça, os Votos Procissão, Pira e Mão Fria podem ser escritos, e cada um muda o que um botão faz ou deixa de fazer.
 6. O save de versão 2 do teste abre com nível, peças, cidades e pontos certos, e a cópia dele existe.
@@ -849,8 +1010,15 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 15. Com qualquer build, nunca há mais de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos; nenhum sombreador é montado durante a luta; a página fica em até 50 MB.
 16. Uma glosa de teste, escrita só em dados com peças existentes, funciona e aparece na tela sem mudar código.
 17. Uma classe de teste, só em dados, com o corpo do Venâncio, 1 ramo e 1 Voto, abre a Página dela e não recebe peça de outra classe.
+18. Com tudo em 10 e sem joia, `Heroi` dá os mesmos números de hoje, inteiro a inteiro, do nível 1 ao 9.
+19. Do nível 1 ao 30, todo ponto escreve regra, Letra, habilidade ou um passo que muda um dos quatro números, e a cada 5 níveis, do 10 em diante, há um cartão de escolha.
+20. A ficha mostra os sete grupos, e multiplicá-los à mão dá o dano que aparece. O golpe cheio brilha antes de sair, e nunca sai por sorte.
+21. Quatro joias de conjunto ficam entre 95 e 110% de quatro avulsas do mesmo nível, e 2 e 2 funciona.
+22. Juntar 3 peças nunca apaga uma glosa que não esteja no livro, e nunca aceita peça vestida ou travada.
 
 ## 9. Riscos
+- **Coisa demais na ficha.** Atributos, grupos, joias e conjuntos chegam em duas fatias, nunca juntos, e nada disso existe antes do nível 10. Se o usuário não souber dizer para que serve um atributo, ele sai da tela e fica só o limiar.
+- **Duas curvas ao mesmo tempo:** os atributos e o Inverno nascem na mesma fatia. Medir primeiro sem atributos, depois com, e só então fixar a tabela do Inverno.
 - **As contas da seção 5 são modelo.** Silêncio e Cova Rasa são as menos certas; por isso ficam na fatia 4, depois de o piloto saber medir builds.
 - **O mediano já cai menos do que a meta** (0,3 a 0,4 por vale). Build boa alivia mais: se o vale virar passeio, o aperto vai para o Inverno, não para as cidades de hoje, por causa do iniciante.
 - **Mão Fria contra a linha:** se o piloto a vencer de longe sem risco, a linha avança 2 m contra quem a acerta três vezes de fora.
