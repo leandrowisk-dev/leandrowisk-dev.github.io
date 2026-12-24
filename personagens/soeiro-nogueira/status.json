@@ -14,9 +14,15 @@
     },
     "designer": {
       "inicio": "2026-12-24T15:22:12+00:00",
+      "estado": "aprovado",
+      "nota": "Desenho aprovado",
+      "fim": "2026-12-24T15:36:45+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-24T15:36:45+00:00",
       "estado": "em_andamento",
-      "nota": "Desenho do personagem"
+      "nota": "Objetos e armas"
     }
   },
-  "atualizado": "2026-12-24T15:22:12+00:00"
+  "atualizado": "2026-12-24T15:36:45+00:00"
 }
