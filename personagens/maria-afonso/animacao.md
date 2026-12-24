@@ -133,6 +133,11 @@ Todo `sec_*` tem giro, posição e escala gravados nas nove ações, mesmo quand
   cancelar no meio ou entrar em `walk-loop` e `run-loop`, misture 0,12 a 0,20 s.
 - **Andar**: os ciclos ficam no lugar. Mova a raiz na velocidade da tabela; em outra velocidade, mude o `speed_scale` na mesma razão.
 
+**Peso da leve:** no `maria-afonso_leve.glb` os giros das ações estão em 16 bits (padrão do glTF): 1,14 MB em vez de 1,35. Nas nove ações, em todos os quadros e em três instantes entre eles, nenhum vértice se
+afasta mais de 0,3 mm da versão em 32 bits. Malha, pesos, imagens, tempos, posições e escalas são os mesmos bytes. Os outros três arquivos continuam em 32 bits.
+
+**Ao comparar com o `TRAB`:** as malhas de trabalho têm 2 vértices soltos na cabeça, sem triângulo, que o `.glb` não grava (o `.fbx` grava). Um conferidor que procure o ponto mais próximo acusa ali 1,8 mm constantes; nada disso se vê.
+
 ## O que se perde no Mixamo
 O `maria-afonso_mixamo.fbx` tem só os 52 ossos padrão e nenhuma ação. Lá, saia e avental vão presos ao quadril e às coxas, lenço à cabeça, carimbo
 ao peito e pá à mão: sem balanço, sem a mão correr no cabo e sem a pá cair na morte. Ao andar, correr e bater, a perna pode aparecer através da saia, e a saia através do avental.
@@ -163,7 +168,26 @@ python3 $ANIM base $TRAB
 python3 $ANIM resolver $TRAB
 python3 $ANIM medir $TRAB
 python3 $ANIM exportar $TRAB $MAPAS $DESTINO
-# 5. prévias e conferência
+# 5. só na leve: giros em 16 bits, para caber em 1,2 MB (o passo 4 volta a gravá-los em 32)
+python3 - $DESTINO/maria-afonso_leve.glb <<'FIM'
+import json, struct, sys
+import numpy as np
+d = open(sys.argv[1], "rb").read(); n = struct.unpack("<I", d[12:16])[0]
+g, b, out = json.loads(d[20:20 + n]), d[28 + n:], bytearray()
+giros = {a["samplers"][c["sampler"]]["output"] for a in g["animations"] for c in a["channels"] if c["target"]["path"] == "rotation"}
+quem = {x["bufferView"]: x for i, x in enumerate(g["accessors"]) if i in giros and x["componentType"] == 5126}
+for i, v in enumerate(g["bufferViews"]):
+    x = b[v.get("byteOffset", 0):][:v["byteLength"]]
+    if i in quem:
+        x = np.round(np.frombuffer(x, "<f4").clip(-1, 1) * 32767).astype("<i2").tobytes()
+        quem[i].update(componentType=5122, normalized=True)
+    out += b"\0" * (-len(out) % 4)
+    v.update(byteOffset=len(out), byteLength=len(x)); out += x
+out += b"\0" * (-len(out) % 4); g["buffers"][0]["byteLength"] = len(out)
+j = json.dumps(g, separators=(",", ":"), ensure_ascii=False).encode(); j += b" " * (-len(j) % 4)
+open(sys.argv[1], "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(j) + len(out)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(out), b"BIN\0") + out)
+FIM
+# 6. prévias e conferência
 python3 $ANIM gifs $DESTINO $TMP_IMG
 python3 $ANIM imagens $DESTINO $TMP_IMG
 python3 estudio/inspecionar_glb.py personagens/maria-afonso
@@ -171,9 +195,9 @@ python3 estudio/inspecionar_glb.py personagens/maria-afonso leve
 ```
 Atalhos:
 - só a textura mudou: `pintar` e `aplicar` (com ações no arquivo, `aplicar` troca só as imagens);
-- só uma ação mudou: passo 4, com o nome dela no fim de `resolver` e de `medir`, no mesmo `TRAB`; depois o 5.
+- só uma ação mudou: passo 4, com o nome dela no fim de `resolver` e de `medir`, no mesmo `TRAB`; depois o 5 e o 6.
   Se foi o `idle-loop`, resolva todas: as outras saem dele;
 - só a malha da leve ou só a da cheia: o passo 3 vale igual, porque a tabela é uma para as duas.
 
-Estes comandos foram executados do começo ao fim no Domingos, que usa o mesmo código. Na Maria rodei os passos 3, 4 e 5, sem refazer `modelo.py` nem as texturas.
+Estes comandos foram executados do começo ao fim no Domingos, que usa o mesmo código. Na Maria rodei os passos 3 a 6, sem refazer `modelo.py` nem as texturas.
 As prévias com `_alto` são vistas a 52°; as poses-chave das duas versões estão em `rig_teste.png`.

@@ -51,7 +51,7 @@ O Roteirista confere as classes novas e as peças únicas em `personagens/classe
 **Faltas pequenas pedidas pelo jogo (2026-12-24),** quando houver máquina livre, sem passar na frente do Venâncio leve, dos chefes e do lacaio:
 - Sancha: `walk_back-loop` (0,90 m/s) e a flecha com textura final. **Prontos.**
 - Domingos: `attack_2`, agarra e bate: aviso de 0,33 a 0,67 s, acerto em 0,87 s. **Pronto.**
-- Maria: `attack_2`, giro largo com a pá: aviso de 0,37 a 0,70 s, acerto em 0,83 s. **Pronto;** falta a leve voltar a 1,2 MB.
+- Maria: `attack_2`, giro largo com a pá: aviso de 0,37 a 0,70 s, acerto em 0,83 s. **Pronto**, leve de 1,14 MB.
 
 **Regra para todo golpe novo de inimigo:** uma pose de antecipação que aguente parada de 0,3 a 0,5 s (o jogo segura ali durante o aviso), e no `animacao.md` o tempo dessa pose e o do acerto, sempre em segundos.
 
