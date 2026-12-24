@@ -55,13 +55,13 @@
     "forma_base": "cunha torta: ombros largos e quadril estreito, com o lado direito quase o dobro do esquerdo",
     "elemento_marcante": "meia-lua clara de couro sobre o ombro direito, disco escuro ao lado e vara de 2,35 m ao ombro com duas tiras cor de tijolo na ponta",
     "assimetria": "capa e vara à direita; mão esquerda na corda; corda do ombro direito ao flanco esquerdo; corte do chapéu 12 graus à esquerda; perna esquerda esticada",
-    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): capa ~27 × 30 px, lado direito 23 px e esquerdo 13 px a partir do eixo, chapéu ~22 × 18 px, pano ~10 × 20 px e ~34 px acima do chapéu"
+    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): capa ~27 × 30 px, lado direito 23 px e esquerdo 13 px a partir do eixo, chapéu ~22 × 18 px, pano ~10 × 20 px; o nó fica ~47 px acima do chapéu visto de frente, e ao lado dele, a ~27 px, visto de costas"
   },
   "leitura_do_quarteto": {
-    "soeiro-nogueira": {"de_cima": "meia-lua de um lado só e disco escuro", "cor": "couro cru claro sobre cinza de pedra", "arma": "vara lisa clara de 2,35 m deitada no ombro, com pano tijolo na ponta"},
+    "soeiro-nogueira": {"de_cima": "meia-lua de um lado só e disco escuro", "cor": "couro cru claro sobre cinza de pedra", "arma": "vara lisa clara de 2,35 m encostada no ombro, com pano tijolo na ponta"},
     "dordia-salgueiro": {"de_cima": "sino claro fechado com fenda escura; asas ao chamar", "cor": "linho cru", "arma": "nenhuma: mãos abertas e um ponto amarelo"},
-    "egas-lamoso": {"de_cima": "retângulo largo até o chão com arco de estanho", "cor": "vinho", "arma": "haste grossa riscada com peso pendurado e ponta de ferro", "estado": "por desenhar"},
-    "senhorinha-fagundes": {"de_cima": "triângulo claro com ponto branco no meio", "cor": "palha sobre vestido escuro", "arma": "vara curta, escura e nodosa, a prumo, sem pano", "estado": "por desenhar"}
+    "egas-lamoso": {"de_cima": "retângulo largo até o chão com arco de estanho", "cor": "vinho", "arma": "haste grossa de 2,05 m riscada de claro, em pé, com pedra redonda pendurada no alto e ponta de ferro no chão"},
+    "senhorinha-fagundes": {"de_cima": "triângulo claro com ponto branco no meio", "cor": "palha sobre vestido azul gasto", "arma": "vara de 1,85 m, escura e nodosa, a prumo à frente do corpo, sem pano"}
   },
   "paleta": {
     "couro_cru": "#B39272",
@@ -119,7 +119,7 @@
     "pedra__avesso": {"rugosidade": 0.95, "metalico": 0, "relevo": "igual ao direito", "desgaste": "nenhum", "fonte": "comum/pintura.pano"},
     "pedra__gola": {"rugosidade": 0.92, "metalico": 0, "relevo": "lã fina, fio de 1,1 mm", "desgaste": "suor na dobra", "fonte": "comum/pintura.linho, fio menor"},
     "tijolo": {"rugosidade": 0.9, "metalico": 0, "relevo": "trama fina de 1,2 mm; bainha com pesponto cru", "desgaste": "metade de baixo desbotada; nenhum rasgo", "fonte": "comum/pintura.pano, fio menor"},
-    "madeira": {"rugosidade": 0.72, "metalico": 0, "relevo": "veio levantado de 0,5 mm", "desgaste": "pega de s 1000 a 1350: 0,40", "fonte": "código: texturas.madeira"},
+    "madeira": {"rugosidade": 0.72, "metalico": 0, "relevo": "veio levantado de 0,5 mm", "desgaste": "pega de s 600 a 1350: 0,40", "fonte": "código: texturas.madeira"},
     "madeira__molhada": {"rugosidade": 0.64, "metalico": 0, "relevo": "veio achatado", "desgaste": "risco de cal no limite, em s 1300; crosta de cal nos 60 mm do pé", "fonte": "código: texturas.madeira com a máscara de água da Catarina"},
     "corda": {"rugosidade": 0.88, "metalico": 0, "relevo": "três pernas torcidas, passo de 46 mm, fundo de 5; pelo curto", "desgaste": "0,62 onde roça a capa; pó de cal nos sulcos", "fonte": "comum/pintura.la_aberta com torção, novo"},
     "feltro": {"rugosidade": 0.97, "metalico": 0, "relevo": "pelo curto sem trama", "desgaste": "aresta da aba e corte mais claros", "fonte": "por código, novo"},
@@ -192,7 +192,7 @@
       "parte_solta_comeca_abaixo_da_corda": 40,
       "peso_estimado_kg": 1.6
     },
-    "almofada": {"tamanho": [230, 170], "altura": 28, "calha_da_vara": {"largura": 40, "fundo": 10, "x": -290}, "peso_estimado_kg": 0.3},
+    "almofada": {"tamanho": [230, 170], "altura": 28, "calha_da_vara": {"largura": 40, "fundo": 10, "x": -215, "onde": "quina da frente do ombro"}, "peso_estimado_kg": 0.3},
     "corda": {"diametro": 34, "voltas": 2, "faixa": 72, "do_ombro_x": -140, "ao_flanco_esquerdo_z": 1130, "acima_do_cinto": 40, "passo_da_torcao": 46, "vao_ate_o_pano_max": 4, "peso_estimado_kg": 2.9},
     "chapeu": {"copa_altura": 110, "aba": 88, "total": 380, "espessura": 5, "aba_cai_graus_max": 2, "onda": 3, "corte": {"boca": 46, "fundo": 30, "graus_para_a_esquerda": 12}, "tombo_para_tras_graus": 3, "peso_estimado_kg": 0.2},
     "vara": {
@@ -200,17 +200,17 @@
       "diametros": {"pe": 44, "mao": 38, "ponta": 28},
       "curva": 16,
       "linha_da_agua": 1300,
-      "pega": [1000, 1350],
+      "pega": [600, 1350],
       "no_do_pano": 2250,
       "peso_estimado_kg": 1.7,
       "maos_a_partir_do_pe": {
-        "parada_andar_correr": {"direita": 1100},
+        "parada_andar_correr": {"direita": 680},
         "ataque": {"direita": 1250, "esquerda": 770},
         "alert": {"direita": 1100, "esquerda": 1500},
         "order": {"direita": 1100}
       }
     },
-    "pano_de_sinal": {"tiras": [[560, 85], [500, 85]], "espessura": 2, "peso_estimado_kg_cada": 0.04, "periodo_do_balanco_quadros": 37, "atraso_quadros": 4, "folga_as_costas_min": 260},
+    "pano_de_sinal": {"tiras": [[560, 85], [500, 85]], "espessura": 2, "peso_estimado_kg_cada": 0.04, "periodo_do_balanco_quadros": 37, "atraso_quadros": 4, "folga_a_aba_min": 260},
     "folga_minima_entre_camadas": 2
   },
   "pecas": [
@@ -244,8 +244,8 @@
     "metas_death_mm": {"perna_fora_em_repouso": 0, "perna_fora_em_transito": 25, "pano_no_chao": 10, "barra_acima_do_chao_max": 30, "corda_dentro_do_corpo_max": 15}
   },
   "ossos_secundarios": [
-    {"nome": "sec_arma", "pai": "mixamorig:RightHand", "pivo_mm": "centro da palma direita (s 1100)", "tipo": "animado", "porque": "a vara deita na almofada, corre na mão no golpe e cai sozinha na morte"},
-    {"nome": "sec_pano_1", "pai": "sec_arma", "pivo_mm": "no nó, z local 1150", "tipo": "pendurado, gravado; no order, animado", "limite_graus": 150, "porque": "o alto das duas tiras: cai a prumo em qualquer ângulo da vara"},
+    {"nome": "sec_arma", "pai": "mixamorig:RightHand", "pivo_mm": "centro da palma direita (s 680)", "tipo": "animado", "canais": ["giro", "posicao"], "porque": "a vara encosta na almofada, corre na mão no golpe, no alert e no order, e cai sozinha na morte"},
+    {"nome": "sec_pano_1", "pai": "sec_arma", "pivo_mm": "no nó, z local 1570", "tipo": "pendurado, gravado; no order, animado", "limite_graus": 150, "porque": "o alto das duas tiras: cai a prumo em qualquer ângulo da vara"},
     {"nome": "sec_pano_A", "pai": "sec_pano_1", "pivo_mm": "150 abaixo do nó, tira de 560", "tipo": "mola", "limite_graus": 80, "porque": "o pano abre: cada tira vai para um lado"},
     {"nome": "sec_pano_B", "pai": "sec_pano_1", "pivo_mm": "150 abaixo do nó, tira de 500", "tipo": "mola", "limite_graus": 80, "porque": "igual, para o outro lado"},
     {"nome": "sec_chapeu", "pai": "mixamorig:Head", "pivo_mm": "centro da copa, no plano da aba (z ~1775)", "tipo": "mola curta; na morte, animado", "limite_graus": 6, "porque": "aba reta não pode ficar entre a cabeça e o chão"},
@@ -264,7 +264,7 @@
     {"regiao": "bracos", "osso": "mixamorig:LeftForeArm / mixamorig:RightForeArm", "sai": [], "fica": ["tunica"], "corte": "nenhum", "notas": "braçadeira de 30 mm acima do punho a 40 mm abaixo do cotovelo, por cima da manga"},
     {"regiao": "pernas", "osso": "mixamorig:LeftLeg / mixamorig:RightLeg", "sai": [], "fica": ["calca"], "corte": "calça inteira na versão de trabalho", "notas": "volume livre: 20 mm fora da bota"},
     {"regiao": "pes", "osso": "mixamorig:LeftFoot / mixamorig:RightFoot", "sai": ["botas"], "fica": ["calca"], "corte": "anel horizontal em z 420", "notas": "bota nova até z 400"},
-    {"regiao": "arma", "osso": "sec_arma", "sai": ["vara", "pano_de_sinal"], "fica": [], "corte": "nenhum", "notas": "origem no centro da palma direita (s 1100), +Z ao longo da vara para a ponta do pano"}
+    {"regiao": "arma", "osso": "sec_arma", "sai": ["vara", "pano_de_sinal"], "fica": [], "corte": "nenhum", "notas": "origem no centro da palma direita (s 680), +Z ao longo da vara para a ponta do pano"}
   ],
   "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido. Cada peça que sai é malha própria na versão de trabalho.",
   "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "order"],
@@ -273,10 +273,10 @@
     "idle-loop": {"quadros": 100, "segundos": 3.3, "loop": true, "corpo": "vara ao ombro, mão esquerda na corda; do 40 ao 70 a cabeça corre da esquerda para a direita, contando os seus", "pano": "balança até 4 graus"},
     "walk-loop": {"quadros": 36, "segundos": 1.17, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 1.15, "corpo": "perna esquerda quase reta, dá a volta 40 mm por fora; ombro direito mais baixo; largura ~0,85 m", "pano": "atrasa 4 quadros, até 14 graus"},
     "run-loop": {"quadros": 22, "segundos": 0.7, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 2.5, "corpo": "trote a coxear; a esquerda larga a corda e balança; vara presa na almofada", "pano": "para trás, até 50 graus"},
-    "attack": {"quadros": 43, "segundos": 1.4, "loop": false, "acerto": 19, "acerto_s": 0.6, "janela_de_dano": [17, 20], "cancelavel_a_partir_de": 25, "alvo": "ombro, a 1,0 m à frente e 1,45 m de altura", "corpo": "1-5 a esquerda agarra a vara; 4-12 arma no alto, à direita, e o pé bom adianta 200 mm; 13-14 segura; 15-19 desce em diagonal; 20-22 trava, o pano passa por cima do alvo; 23-43 volta ao ombro"},
+    "attack": {"quadros": 43, "segundos": 1.4, "loop": false, "acerto": 19, "acerto_s": 0.6, "janela_de_dano": [17, 20], "cancelavel_a_partir_de": 25, "alvo": "ombro, a 1,0 m à frente e 1,45 m de altura", "corpo": "1-5 a esquerda larga a corda e a vara salta da almofada; 4-12 a vara corre na direita de s 680 a 1250, a esquerda agarra em 770 no 10, arma no alto, à direita, e o pé bom adianta 200 mm; 13-14 segura; 15-19 desce em diagonal; 20-22 trava, o pano passa por cima do alvo; 23-43 volta ao ombro"},
     "hit": {"quadros": 16, "segundos": 0.5, "loop": false, "corpo": "vira o ombro de couro para o golpe em 3 quadros, recua 60 mm no pé bom; a vara salta 40 mm na almofada"},
     "alert": {"quadros": 36, "segundos": 1.17, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 13, "pose_forte_s": 0.4, "segura_ate": 23, "corpo": "a cabeça vira de uma vez; a vara sai do ombro e a esquerda apanha-a em s 1500, apontada à garganta do inimigo, com o pano pendurado entre os dois; volta ao ombro"},
-    "order": {"quadros": 58, "segundos": 1.9, "loop": false, "pancadas_no_chao": [8, 13], "pano_abre": [22, 29], "efeito": 36, "efeito_s": 1.17, "interrompivel": [14, 46], "corpo": "1-7 a vara fica a prumo; bate no chão no 8 e no 13; 14-23 ergue-a, ponta a z 3200, peito aberto; 30-36 cai para a frente e aponta o alvo; 36-46 segura com o joelho esquerdo travado; 47-58 volta ao ombro"},
+    "order": {"quadros": 58, "segundos": 1.9, "loop": false, "pancadas_no_chao": [8, 13], "pano_abre": [22, 29], "efeito": 36, "efeito_s": 1.17, "interrompivel": [14, 46], "corpo": "1-7 a vara fica a prumo e escorrega na mão até s 1100; bate no chão no 8 e no 13; 14-23 ergue-a, ponta a z 3200, peito aberto; 30-36 cai para a frente e aponta o alvo; 36-46 segura com o joelho esquerdo travado; 47-58 volta ao ombro"},
     "death": {"quadros": 78, "segundos": 2.57, "loop": false, "parado_a_partir_de": 70, "altura_maxima_em_repouso_mm": 430, "corpo": "1-8 crava o pé da vara no chão; 9-24 joelho direito no chão, perna esquerda reta para a frente; 25-40 desce pela vara, contando; 38-54 tomba para a esquerda, cotovelo no 47, ombro no 50, cabeça no 54; vara no chão no 52, para no 58; chapéu bate no 56, para no 64; 50-66 a capa cai por cima dele e as abas tocam o chão. Sem sangue; termina sobre o lado esquerdo, meio de bruços, coberto pela capa, em 1,9 × 0,95 m; com a vara, até 2,6 × 1,8 m"}
   },
   "acoes_alvos_mm": {
@@ -303,8 +303,8 @@
     "mixamorig:Head": [0, 0, 0],
     "mixamorig:LeftArm": [22, 0, -56],
     "mixamorig:LeftForeArm": [62, 0, 0],
-    "mixamorig:RightArm": [20, 0, 52],
-    "mixamorig:RightForeArm": [108, 0, 0],
+    "mixamorig:RightArm": [18, 0, 52],
+    "mixamorig:RightForeArm": [106, 0, 0],
     "mixamorig:LeftHandIndex1": [0, 0, -30],
     "mixamorig:LeftHandIndex2": [0, 0, -40],
     "mixamorig:LeftHandIndex3": [0, 0, -26],
@@ -337,18 +337,19 @@
     "mixamorig:RightFoot": [-4, 0, 0]
   },
   "pose_alvos_mm": {
-    "apoio_na_almofada": [-290, 30, 1540],
-    "apoio_s": 1550,
-    "direcao_da_vara": [-0.259, 0.689, 0.677],
-    "palma_direita": [-173, -280, 1235],
-    "pe_da_vara": [112, -1038, 491],
-    "ponta_da_vara": [-497, 581, 2082],
-    "no_do_pano": [-472, 512, 2014],
+    "apoio_na_almofada": [-215, -82, 1532],
+    "apoio_s": 1050,
+    "direcao_da_vara": [-0.2, 0.49, 0.848],
+    "palma_direita": [-141, -263, 1218],
+    "pe_da_vara": [-5, -597, 642],
+    "ponta_da_vara": [-475, 555, 2634],
+    "no_do_pano": [-455, 506, 2550],
+    "frente_maxima_em_idle_walk_run": 600,
     "palma_esquerda": [170, -190, 1130],
     "pe_esquerdo_a_frente": 180,
     "ponta_do_pe_esquerdo_para_fora_graus": 20,
-    "folga_vara_ao_peito_min": 100,
-    "folga_vara_a_aba_min": 90
+    "folga_vara_ao_peito_min": 15,
+    "folga_vara_a_aba_min": 60
   },
   "pose_notas": "Os ângulos são ponto de partida, não conferidos em render: acerte os braços por IK até as palmas baterem em pose_alvos_mm e feche os dedos da direita na vara (Ø 38 mm) e os da esquerda na corda (duas voltas de 34 mm). A vara tem de tocar a calha da almofada, sem entrar mais de 5 mm. O pano de sinal pende a prumo no mundo, não na direção da vara."
 }

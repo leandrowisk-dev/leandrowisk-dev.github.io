@@ -17,7 +17,7 @@ Realistic historical bust portrait, 85mm, slightly high angle, dark blue-grey ba
 ## 2. Corpo inteiro, pose parada, fundo liso
 *Model sheet: a vara ao ombro, o pano atrás e no alto.*
 ```
-Full-body character concept art, front three-quarter view, plain light grey background, soft studio light, AAA game character sheet, realistic 3D render. [DNA]. Weight on the right leg, left leg almost straight and slightly forward. The pole rests on the padded right shoulder, steadied by the right hand, its foot low in front of him and its tip high behind, the two brick strips hanging plumb. Left thumb hooked in the rope at the flank.
+Full-body character concept art, front three-quarter view, plain light grey background, soft studio light, AAA game character sheet, realistic 3D render. [DNA]. Weight on the right leg, left leg almost straight and slightly forward. The pole leans steeply on the padded right shoulder, steadied by the right hand at belly height, its foot close in front of him and its tip high behind, well above the hat, the two brick strips hanging plumb. Left thumb hooked in the rope at the flank.
 ```
 
 ## 3. Turnaround

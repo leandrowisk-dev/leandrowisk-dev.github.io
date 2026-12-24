@@ -31,14 +31,12 @@ chama e duas palmas. Quando chama, o sino abre as asas, e aí é preciso correr.
 **Pano claro grande vira massa de gesso.** O que o salva: fundo das pregas a 0,20 **na cor**, lista escura na borda, sombra pintada sob o queixo e atrás dos braços.
 
 ### Os quatro novos, lado a lado
-Egas e Senhorinha ainda não estão desenhados: as linhas deles são o que este design lhes reserva.
-
 | | Forma vista de cima | Cor dominante | Linha da arma |
 |---|---|---|---|
-| **Soeiro**, 1,85 m | **meia-lua de um lado só** e disco escuro de Ø 380 | couro cru claro #B39272, sobre túnica cinza de pedra | vara lisa de 2,35 m **deitada no ombro**, em diagonal para trás, com pano tijolo na ponta alta |
+| **Soeiro**, 1,85 m | **meia-lua de um lado só** e disco escuro de Ø 380 | couro cru claro #B39272, sobre túnica cinza de pedra | vara lisa e clara de 2,35 m **encostada no ombro**, inclinada para trás, com pano tijolo na ponta alta |
 | **Dórdia**, 1,60 m | **sino claro fechado**, com uma fenda escura na frente; vira asas de 1,25 m quando chama | linho cru #C4B797 | **nenhuma**: duas mãos abertas e um ponto amarelo |
-| **Egas**, 1,88 m | **retângulo largo até o chão**, o maior do mapa, com um arco de estanho de ombro a ombro | vinho | haste grossa e riscada de ~2 m, **com um peso redondo pendurado** e ponta de ferro |
-| **Senhorinha**, 1,70 m | **triângulo claro** com um ponto branco no meio, saia escura embaixo | palha, sobre vestido escuro | vara curta (~1,85 m), escura, grossa e nodosa, **em pé à frente do corpo**, sem pano |
+| **Egas**, 1,88 m | **retângulo até o chão**, 48 × 71 px, o maior do mapa, com um arco de estanho | vinho #93455A, com fita clara | haste grossa de 2,05 m, riscada de claro, **em pé ao lado, com pedra redonda pendurada** e ferro no chão |
+| **Senhorinha**, 1,70 m | **triângulo claro**, 35 × 29 px, com um ponto branco no meio | palha #CDB27A, sobre azul gasto #5D6A7C | vara de 1,85 m, escura, grossa e nodosa, **a prumo à frente do corpo**, duas mãos em cima, sem pano |
 
 ### Por que não se confunde com os outros, nem em cinza
 | | Dórdia | Quem poderia confundir | O que separa |

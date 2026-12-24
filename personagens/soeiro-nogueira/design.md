@@ -20,8 +20,8 @@ cor de tijolo: quando ela se levanta, trinta homens olham. O jogador também.
 | Capa de couro cru | 27 × 30 px | 42 × 47 px | clarear a crista; nunca aumentar o outro lado |
 | Do meio do corpo ao limite do ombro | direito 23 px, esquerdo 13 px | 36 e 20 px | alargar a almofada 20 |
 | Chapéu | 22 × 18 px | 34 × 28 px | aresta da aba mais clara |
-| Pano de sinal | 10 × 20 px, ~34 px acima do chapéu | 16 × 31 px | alargar as tiras até 100 |
-| Vara | até 138 px de frente, ~40 de costas; 2 px de espessura | 215 e 62 px | clarear a crista; Ø até 42 |
+| Pano de sinal | 10 × 20 px; de frente, o nó ~47 px acima do chapéu; de costas, ao lado dele, a ~27 px | 16 × 31 px | alargar as tiras até 100 |
+| Vara | ~129 px de frente, ~34 de costas; 2 px de espessura | 201 e 53 px | clarear a crista; Ø até 42 |
 | Corda | risco escuro de 4 px | 6 px | escurecer o vale, não engrossar |
 | Corte do chapéu | 2 px | 4 px | é detalhe de perto |
 
@@ -29,14 +29,12 @@ cor de tijolo: quando ela se levanta, trinta homens olham. O jogador também.
 0,05. O chapéu tem o valor do chão, mas fica sempre **sobre** o couro e a túnica: lê-se como um buraco redondo ao lado da meia-lua.
 
 ### Os quatro novos, lado a lado
-Egas e Senhorinha ainda não estão desenhados: as linhas deles são o que este design lhes reserva.
-
 | | Forma vista de cima | Cor dominante | Linha da arma |
 |---|---|---|---|
-| **Soeiro**, 1,85 m | **meia-lua de um lado só** e disco escuro de Ø 380 | couro cru claro #B39272, sobre túnica cinza de pedra | vara lisa de 2,35 m **deitada no ombro**, em diagonal para trás, com pano tijolo na ponta alta |
+| **Soeiro**, 1,85 m | **meia-lua de um lado só** e disco escuro de Ø 380 | couro cru claro #B39272, sobre túnica cinza de pedra | vara lisa e clara de 2,35 m **encostada no ombro**, inclinada para trás, com pano tijolo na ponta alta |
 | **Dórdia**, 1,60 m | **sino claro fechado**, com uma fenda escura na frente; vira asas de 1,25 m quando chama | linho cru #C4B797 | **nenhuma**: duas mãos abertas e um ponto amarelo |
-| **Egas**, 1,88 m | **retângulo largo até o chão**, o maior do mapa, com um arco de estanho de ombro a ombro | vinho | haste grossa e riscada de ~2 m, **com um peso redondo pendurado** e ponta de ferro |
-| **Senhorinha**, 1,70 m | **triângulo claro** com um ponto branco no meio, saia escura embaixo | palha, sobre vestido escuro | vara curta (~1,85 m), escura, grossa e nodosa, **em pé à frente do corpo**, sem pano |
+| **Egas**, 1,88 m | **retângulo até o chão**, 48 × 71 px, o maior do mapa, com um arco de estanho | vinho #93455A, com fita clara | haste grossa de 2,05 m, riscada de claro, **em pé ao lado, com pedra redonda pendurada** e ferro no chão |
+| **Senhorinha**, 1,70 m | **triângulo claro**, 35 × 29 px, com um ponto branco no meio | palha #CDB27A, sobre azul gasto #5D6A7C | vara de 1,85 m, escura, grossa e nodosa, **a prumo à frente do corpo**, duas mãos em cima, sem pano |
 
 **As duas varas compridas:** a dele é clara, lisa, inclinada para trás e tem pano no alto; a dela é escura, torta, a prumo e tem ferro nas duas pontas. Nem a cor, nem o ângulo, nem a
 ponta coincidem.
@@ -46,7 +44,7 @@ ponta coincidem.
 |---|---|---|---|
 | Chapéu | escuro, Ø 380, reto | Martim: palha clara, Ø 460, mole | valor oposto; ombro cheio contra ombro caído |
 | Massa clara no ombro | **um lado só** | Estêvão: bloco de velo dos dois lados; Afonso: capa inteira com capuz | a metade esquerda dele é cinza e estreita |
-| Vara | deitada no ombro, com pano | Venâncio: cajado a prumo, crânio aceso; Maria: disco na ponta; Pero: pau pendurado | pano solto e nenhuma luz |
+| Vara | encostada no ombro, inclinada, com pano | Venâncio: cajado a prumo, crânio aceso; Maria: disco na ponta; Pero: pau pendurado | pano solto e nenhuma luz |
 | Diagonal nas costas | corda grossa, uma só | Domingos: Y fino escuro; Catarina: X mostarda | uma linha que começa no ombro grande |
 | Lacaio | homem alto, duas botas grossas | disco claro com risco aceso | disco escuro, na cabeça |
 | Tijolo | duas tiras no alto | ruivo dos Gil: roupa inteira | mais vivo, pequeno, sempre no ar |
@@ -75,7 +73,7 @@ ponta coincidem.
 - Na frente chega 30 além do meio do peito; nas costas, até a coluna. Do eixo do corpo à borda, **400**.
 - **Corte de 140 na barra, por fora do braço.** Separa uma aba da frente e outra de trás: o braço sobe pelo corte, sem levantar a pele inteira.
 - Borda irregular de couro cru, com 6 de beirada virada para cima e a aresta mais clara. Três dobras largas e duras que nascem na almofada. **Couro não faz prega fina.**
-- **Almofada:** oval acolchoada, com uma calha de 40 × 10 polida onde pousa a vara (x -290), e outra junto ao pescoço, de 76 × 8, onde passa a corda (x -140).
+- **Almofada:** oval acolchoada, com uma calha de 40 × 10 polida onde encosta a vara (x -215, na quina da frente do ombro), e outra junto ao pescoço, de 76 × 8, onde passa a corda (x -140).
 
 ### A corda, sem cortar o pano
 - Cânhamo escurecido de rio, três pernas torcidas, **~2,9 kg (calculado)**. Duas voltas **lado a lado, nunca empilhadas**: faixa de 72.
@@ -104,16 +102,17 @@ Freixo lavado de rio. ~1,7 kg (calculado). `s` = distância a partir do pé.
 | **Diâmetro** | 44 no pé, 38 na mão, 28 na ponta |
 | **Pé** | arredondado, felpudo de bater em pedra; crosta de cal nos 60 finais |
 | **Linha da água** | até s 1300 a madeira é mais escura; a passagem ocupa 50 e tem um risco de cal |
-| **Pegas** | s 1000 a 1350, polida |
+| **Pegas** | s 600 a 1350, polida |
 | **Pano** | atado em s 2250, numa ranhura, com três voltas de fio cru |
 
 - **Duas tiras de lã fina,** 560 × 85 e 500 × 85, espessura 2, barra cosida nas quatro bordas, uma prega ao comprido. **~40 g cada (calculado).** Pontas direitas: nada rasgado, para
   nunca parecer sangue.
-- **Prumo:** paradas, pendem a prumo, a 260 ou mais das costas. Balanço de ~1,2 s, ou 37 quadros (calculado); atrasam 4 quadros e param em duas idas.
+- **Prumo:** paradas, pendem a prumo, atrás do chapéu e acima do ombro, a 260 ou mais da aba. Balanço de ~1,2 s, ou 37 quadros (calculado); atrasam 4 quadros e param em duas idas.
 - **Sem ferro, sem riscas de medir, sem nós de galho:** ferro e graduação são do Egas; ponteira e nós, da Senhorinha.
 
-**Mãos** (centro da palma): parado, andar, correr, `alert` e `order`, direita em **s 1100**. No `attack` a vara corre na direita até 1250 e a esquerda agarra em **770**.
-**Eixos:** `sec_arma` com origem na palma direita, +Z para a ponta do pano.
+**Mãos** (centro da palma): parado, a andar e a correr, direita em **s 680**. No `alert` e no `order` a vara corre na mão até **1100**; no `attack`, até **1250**, e a esquerda agarra em
+**770**, só depois de a direita passar de 900.
+**Eixos:** `sec_arma` com origem na palma direita da pose parada (s 680), +Z para a ponta do pano. Correr na mão é mover `sec_arma` ao longo desse eixo.
 
 ## 5. Paleta e materiais
 | Chave | Hex | Uso | Significado |
@@ -156,15 +155,16 @@ polegar esquerdo enganchado na corda**, na frente do flanco. Ele não ameaça ni
 | Ponto | Posição | Conta |
 |---|---|---|
 | Ombros | (±200, 0, 1490) | estimado |
-| Apoio na almofada (s 1550) | (-290, 30, 1540) | contato até 5 |
-| Direção da vara | (-0,259; 0,689; 0,677) | sobe para trás e um pouco para fora |
-| Palma direita (s 1100) | (-173, -280, 1235) | a ~380 do ombro: 59% do alcance de 645 |
-| Pé da vara | (112, -1038, 491) | à frente, longe do chão |
-| Ponta | (-497, 581, 2082) | |
-| Nó do pano (s 2250) | (-472, 512, 2014) | tiras até z ~1450 |
+| Apoio na almofada (s 1050) | (-215, -82, 1532) | eixo da vara; encosta na quina da frente do ombro, contato até 5 |
+| Direção da vara | (-0,20; 0,49; 0,848) | sobe para trás a 58°, e um pouco para fora |
+| Palma direita (s 680) | (-141, -263, 1218) | a ~383 do ombro: 59% do alcance de 645 |
+| Pé da vara | (-5, -597, 642) | **o ponto mais à frente** |
+| Ponta | (-475, 555, 2634) | |
+| Nó do pano (s 2250) | (-455, 506, 2550) | tiras até z ~1990 |
 | Palma esquerda | (170, -190, 1130) | a ~408 do ombro |
 
-A vara passa a 110 do peito e a 90 ou mais da aba. Ocupa **0,85 m** de lado e 1,65 de fundo.
+**No `idle-loop`, no `walk-loop` e no `run-loop` nada passa de 600 à frente dele**, para a vara não furar o vizinho no grupo. O apoio fica perto do meio do peso, por isso a mão só a guia.
+A vara passa a 60 ou mais da aba. Ocupa **0,85 m** de lado e 1,15 de fundo. Se o ombro medido for outro, desloque a vara inteira e mantenha a direção.
 
 ## 7. Ações
 30 quadros por segundo; tempo do quadro q = (q - 1) / 30.
@@ -184,23 +184,23 @@ Velocidade no jogo (calculada pelo passo): **1,15 m/s** a andar, **2,5 m/s** a c
 ### `attack`: de cima, em diagonal, no ombro (acerto no 19 = 0,60 s)
 | Quadros | O que acontece | Onde |
 |---|---|---|
-| 1–5 | a esquerda larga a corda e agarra a vara em s 770; os olhos já estão no alvo | |
-| 4–12 | o tronco abre 30° para a direita; a vara sobe da almofada e corre na direita até s 1250; o pé bom adianta 200 | no 12: direita (-330, 40, 1700); esquerda (-210, -224, 1316); ponta (-605, 645, 2580) |
+| 1–5 | a esquerda larga a corda; a vara salta da almofada e começa a correr na direita; os olhos já estão no alvo | |
+| 4–12 | o tronco abre 30° para a direita; a vara chega a s 1250 no 10 e a esquerda agarra-a em 770; o pé bom adianta 200 | no 12: direita (-330, 40, 1700); esquerda (-210, -224, 1316); ponta (-605, 645, 2580) |
 | 13–14 | segura: é o aviso, com o pano a dar a volta | |
 | 15–19 | planta o pé bom e gira; **a vara desce do alto-direita para o ombro do outro** | no 19: direita (124, -430, 1275); esquerda (286, 2, 1142); pé (545, 695, 929); **contato em s 1884: (-90, -1000, 1450)** |
 | 20–22 | trava no golpe: a vara verga 20 e o pano **chicoteia por cima do ombro do alvo** | ponta não desce de z 1250 |
-| 23–43 | recolhe por onde veio; a esquerda larga no 34; a vara pousa na almofada no 38 | volta à pose do 1 |
+| 23–43 | recolhe por onde veio; a esquerda larga no 30; a vara desce na direita até s 680 e encosta na almofada no 38 | volta à pose do 1 |
 
 Janela de dano 17 a 20; cancelável do 25. A vara fica a 60 ou mais da aba em todo o arco. O pé esquerdo não sai do lugar.
 
 ### `alert`: vi-te (pose forte no 13 = 0,40 s)
-1–5: a cabeça vira de uma vez, os ombros sobem, a vara salta do ombro. 5–13: a vara cai para a frente e a esquerda apanha-a em s 1500: **apontada à garganta do inimigo, com o
+1–5: a cabeça vira de uma vez, os ombros sobem, a vara salta do ombro. 5–13: a vara cai para a frente, corre na direita até s 1100 e a esquerda apanha-a em s 1500: **apontada à garganta do inimigo, com o
 pano pendurado entre os dois**. No 13: direita (-250, -100, 1130), esquerda (-150, -448, 1298), ponta (62, -1188, 1655). Segura até o 23; volta ao ombro até o 36.
 
 ### `order`: bate, ergue, aponta
 | Quadros | O que acontece |
 |---|---|
-| 1–7 | a vara sai do ombro e fica a prumo, à direita: palma (-330, -180, 1100) |
+| 1–7 | a vara sai do ombro e **escorrega na mão até s 1100**, a prumo, à direita: palma (-330, -180, 1100) |
 | **8 e 13** | **bate o pé da vara no chão, duas vezes** (som). Salto de 60 entre as duas |
 | 14–23 | ergue-a a prumo com a direita: palma (-260, -140, 1950), **ponta a z 3200**. O braço esquerdo abre, o peito também |
 | 22–29 | **o pano abre:** as duas tiras enchem e separam-se 40° para lados opostos |
@@ -286,3 +286,9 @@ Cheia: **17 550** de 18 000. Leve: **4 580** de 5 000. Por peça no `design.json
 **Não incluir:** ferro na vara, riscas de medida, bolsa, faca, maço, insígnia, cinto por cima da corda, pano rasgado, tijolo na roupa.
 **Corpo:** os prontos saíram magros. Quero 470 de ombro a ombro **antes** de vestir.
 **T-pose:** a vara fica deitada ao longo de Y, à altura da mão, com o pano a prumo; a aba da capa sobe com o braço pelo corte. Chapéu e sola somam ~2,6%, dentro dos 5%.
+
+## Histórico de correções
+- 2026-12-24 — A vara escorregou para trás: antes o pé ia a 1038 à frente, agora a **597** (teto 600) no parado, a andar e a correr. A mão direita passa de s 1100 para **680**; no `attack`,
+  no `alert` e no `order` a vara corre na mão até onde já estava, e os alvos desses golpes não mudaram.
+- 2026-12-24 — O apoio passou de x -290 para **-215**: a -290 ficava fora do osso do ombro e a vara atravessava a carne. Calculado, não visto em render.
+- 2026-12-24 — Tabela dos quatro novos atualizada com Egas e Senhorinha desenhados.

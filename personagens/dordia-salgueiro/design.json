@@ -66,10 +66,10 @@
     "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): sino ~41 × 56 px, aberto ~74 px de largura, fenda 14 a 19 px, mãos ~5 × 4 px, prato ~8 × 6 px. Em cinza, a fenda tem de partir o sino ao meio"
   },
   "leitura_do_quarteto": {
-    "soeiro-nogueira": {"de_cima": "meia-lua de um lado só e disco escuro", "cor": "couro cru claro sobre cinza de pedra", "arma": "vara lisa clara de 2,35 m deitada no ombro, com pano tijolo na ponta"},
+    "soeiro-nogueira": {"de_cima": "meia-lua de um lado só e disco escuro", "cor": "couro cru claro sobre cinza de pedra", "arma": "vara lisa clara de 2,35 m encostada no ombro, com pano tijolo na ponta"},
     "dordia-salgueiro": {"de_cima": "sino claro fechado com fenda escura; asas ao chamar", "cor": "linho cru", "arma": "nenhuma: mãos abertas e um ponto amarelo"},
-    "egas-lamoso": {"de_cima": "retângulo largo até o chão com arco de estanho", "cor": "vinho", "arma": "haste grossa riscada com peso pendurado e ponta de ferro", "estado": "por desenhar"},
-    "senhorinha-fagundes": {"de_cima": "triângulo claro com ponto branco no meio", "cor": "palha sobre vestido escuro", "arma": "vara curta, escura e nodosa, a prumo, sem pano", "estado": "por desenhar"}
+    "egas-lamoso": {"de_cima": "retângulo largo até o chão com arco de estanho", "cor": "vinho", "arma": "haste grossa de 2,05 m riscada de claro, em pé, com pedra redonda pendurada no alto e ponta de ferro no chão"},
+    "senhorinha-fagundes": {"de_cima": "triângulo claro com ponto branco no meio", "cor": "palha sobre vestido azul gasto", "arma": "vara de 1,85 m, escura e nodosa, a prumo à frente do corpo, sem pano"}
   },
   "paleta": {
     "linho": "#C4B797",
