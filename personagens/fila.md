@@ -36,8 +36,8 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 | Leva | Ações |
 |---|---|
-| 1 | `shovel_smash` (0,45): pancada da pá, de cima |
-| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas |
+| 1 | `shovel_smash` (0,45): pancada da pá, de cima. **Aprovada** |
+| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal tem 5 velas: faltam mais duas (Props, depois da versão leve) |
 | 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca |
 | 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
 | 7 | `ult_ossuary` (0,90): ergue o gigante |

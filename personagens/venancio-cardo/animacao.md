@@ -94,7 +94,7 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
 As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas estão num arquivo só de esqueleto (os 91 ossos do
-`kits/glb/corpo.glb`, sem malha, 1,9 MB) e servem no corpo cheio, no leve e com qualquer kit.
+`kits/glb/corpo.glb`, sem malha, 2,4 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -106,6 +106,9 @@ As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas est�
 | `pit` | 42 | 1,40 s | **0,70 s** (q 22) | ponta de baixo do cajado, no chão | 0,93 s (q 29) | as duas mãos erguem o cajado a prumo e cravam-no à frente, com os joelhos a dobrar; olha para baixo |
 | `shroud` | 34 | 1,13 s | **0,40 s** (q 13) | peito | 0,67 s (q 21) | abre o braço E e fecha a manga diante do rosto; recua o pé D, encolhe-se e planta o cajado junto do corpo |
 | `harvest` | 42 | 1,40 s | **0,40 s** (q 13) | mão esquerda | 0,93 s (q 29) | estende a mão E baixa, palma para o chão, e puxa devagar até ao peito; nunca fecha o punho |
+| `shovel_smash` | 38 | 1,27 s | **0,45 s** (entre q 14 e 15) | lâmina da pá (`arma_t1`) | 0,85 s (repete) | ergue a pá por trás do ombro a duas mãos, segura, e desce-a de chapa com o passo do pé E |
+| `snuff` | 32 | 1,07 s | **0,35 s** (entre q 11 e 12) | em volta dele, 3 m | 0,60 s (q 19) | inclina o castiçal (`arma_t2`) para a frente do rosto, varre as velas com a manga E e fica curvado, de braços abertos |
+| `ult_tenebrae` | 44 | 1,47 s | **0,60 s** (q 19) | em volta dele | 0,83 s (q 26) | recolhe-se curvado e ergue-se em cruz: cajado levantado do chão de um lado, palma para cima do outro, rosto ao alto |
 | `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
 | `order` | 34 | 1,13 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | endireita as costas, deita o cajado para a frente de braço estendido e acena com a cabeça; pés parados, a mão E nem larga o terço |
 
@@ -126,6 +129,9 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 | `pit` | `mixamorig:RightHand` (−0,03; 0,10; −1,145) | (−0,14; 0; 0,63), igual em todos os níveis |
 | `shroud` | `mixamorig:Spine2` (0; 0,05; 0,15) | (−0,10; 1,13; 0,08) |
 | `harvest` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,31; 1,02; 0,88), e a mão chega ao peito em 0,93 s: (0,05; 1,29; 0,42). O fio de calor acaba na mão, siga o osso |
+| `shovel_smash` | `mixamorig:RightHand` (−0,045; 0,10; 0,80) | centro da lâmina (−0,25; 1,22; 1,54); ponta a z = 1,70 |
+| `snuff` | centro do corpo; as chamas em `mixamorig:RightHand` (−0,09; 0,12; 0,80) | anel a partir de (0; 1,0; 0). A manga passa pelas velas de 0,28 a 0,35 s |
+| `ult_tenebrae` | centro do corpo | círculo em volta de (0; 0; 0). Mão E (0,52; 1,66; 0,24), cabeça do cajado (−0,73; 2,35; 0,20) |
 
 **A sequência `attack_1` → `attack_2` → `attack_3`**
 
@@ -146,6 +152,13 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 - Alvo a 1,2 m (centro): a cabeça do cajado passa pela metade de trás do corpo dele e a haste pela da frente. Em cheio, 1,35 a 1,50 m.
 - O corpo não sai do lugar: entra com o pé e volta. No `attack_3` o giro está nos ossos (Hips), não na raiz.
 
+**`shovel_smash`, `snuff` e `ult_tenebrae`**
+- **Pá, janela de dano:** 0,42 a 0,48 s. A lâmina desce de 1,56 m para 0,86 m de altura, a 1,4 a 1,6 m dele; a ponta chega a 1,70 m. Apanha
+  de frente quem tem o centro a 1,8 m. A face está a 9° do sentido da pancada: bate de chapa.
+- **Pá, repetir a cada 0,85 s:** corte aos 0,85 s e recomece no quadro 1 com *blend* de 0,10 s. Nesse instante a pá já vem a subir (a 0,30 m
+  do lugar dela no `idle-loop`) e o começo da ação continua a subida. Para andar, cancele a partir de 0,85 s com 0,15 s.
+- **`ult_tenebrae`:** para voltar a andar, corte aos 0,83 s com *blend* de 0,20 a 0,25 s. As velas à volta são do jogo.
+
 **Usar**
 - Godot: importe `venancio_acoes.glb` como *Animation Library* e some a biblioteca ao `AnimationPlayer` do corpo. Use as mesmas
   opções de importação do corpo (se ele tem BoneMap ou *Overwrite Axis*, aqui também). Não testado: não há Godot aqui.
@@ -162,6 +175,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
   fio do terço mais pesado (`TERCO`);
 - `medir-kits`: arma e peças de cada nível contra o corpo, na malha dos `.glb`;
 - `vem=("attack_1", 12)`: a ação começa na pose e no pano de outra, para encadear; `giro`, `anda` e `haste` (as duas mãos no cajado);
+- `chapa`: a mão gira a haste até a lâmina larga olhar para onde bate; `vao`: a distância entre as duas mãos, que pode deslizar;
 - `cabeca=0.6`: alivia o giro da cabeça, que fazia a gola do escapulário furar a mozeta na nuca.
 
 **A cena de que o script precisa** (`cena.blend`, que não vai para o repositório) refaz-se em uns 14 min:
@@ -194,6 +208,15 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | Perna para fora da saia | nada | 2 mm (1 vértice) | 3 mm (1) | nada | 2 mm (1) | 3 mm (1) | nada |
 | Cajado na saia, mão no pano | nada | nada | nada | nada | nada | nada | nada |
 
+| | `shovel_smash` | `snuff` | `ult_tenebrae` |
+|---|---|---|---|
+| Punho direito: lado / flexão / torção | 55° / 58° / 60° | 19° / 22° / 29° | 30° / 48° / 41° |
+| Punho esquerdo: lado / flexão | 24° / 28° | 28° / 21° | 26° / 18° |
+| Cotovelo mais alto que o ombro | nunca | o esquerdo, 96 mm: a mão está à altura do rosto | o esquerdo, 106 mm: o braço está erguido |
+| Cajado até o tronco (menor folga) | 161 mm | 181 mm | 128 mm |
+| Arma dos níveis 0 a 6 contra corpo e peças | 27 mm | 13 mm | 18 mm |
+| Perna para fora da saia | 4 mm (3 vértices) | nada | nada |
+
 **Simplificações**
 - `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.
 - Mozeta: nos gestos largos a camada de baixo aparece em riscos de milímetros na nuca e atrás do ombro direito (até 2 cm² no
@@ -201,6 +224,8 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
   hábito. Aliviar mais só no modelo (esconder o que fica debaixo da mozeta).
 - `breath`: a palma vira para cima dentro da manga (128° no pulso, coberto pela manga). No `breath` (q 8 a 12) e no `pit` (q 13 a 18) a dobra
   da axila encosta 2 a 3 cm no escapulário, debaixo do braço; não se vê.
+- `shovel_smash`: o braço esquerdo cruza o peito, e o alto da manga entra até 5 cm no escapulário, debaixo da mozeta; não se vê.
+- `ult_tenebrae`: a palma vira para cima dentro da manga (120° no pulso, coberto).
 - `shroud`: fecha a manga, não um manto inteiro (ele não tem capa). A proteção à volta é do jogo.
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
 - `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).

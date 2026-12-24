@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => {
     const seq = String(o.seq || `${acao}:${+(o.fim || 30) + 1}`).split(',').map(x => x.split(':')), qs = [];
     seq.forEach(([a, n], i) => { for (let q = 1; q <= +n - (i < seq.length - 1 ? 1 : 0); q++) qs.push({ acao: a, t: (q - 1) / 30 }); });
     for (let q = 1; q <= 11; q++) qs.push({ acao: 'idle-loop', t: q / 30 });
-    for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04], 2.55], ['_alto', 52, [-0.15, -0.55, 0.75], 2.75]]) {
+    for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04 + (o.alt ? (o.alt - 2.55) / 2 : 0)], +(o.alt || 2.55)], ['_alto', 52, [-0.15, -0.55, 0.75], +(o.alt || 2.55) + 0.2]]) {
       const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'previa-')), fs_ = [];
       for (let q = 1; q <= qs.length; q++) {                       // a ação inteira e o parado depois, para ver a emenda
         const v = qs[q - 1];

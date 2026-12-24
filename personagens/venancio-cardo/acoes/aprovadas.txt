@@ -2,9 +2,12 @@ attack_1
 attack_2
 attack_3
 attack_blade
+shovel_smash
+snuff
 breath
 pit
 shroud
 harvest
 burst
 order
+ult_tenebrae
