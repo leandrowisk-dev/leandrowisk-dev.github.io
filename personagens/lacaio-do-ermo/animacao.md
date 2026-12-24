@@ -93,3 +93,78 @@ python3 animacao.py imagens . TMP                # preview.png e rig_teste.png, 
 ```
 Depois de `materiais.py trocar`, rode `imagens` e `gifs`: os dois leem o `.glb` já trocado. Não é preciso exportar de novo.
 O `modelo.py` regrava os modelos sem textura e sem ações.
+
+## Ações novas (em separado)
+`attack_2`, `attack_wide` e `carry-loop` estão em `acoes/lacaio_acoes.glb` (200 KB): o mesmo esqueleto de 58 ossos, sem malha. Os `.glb` e `.fbx`
+prontos continuam só com as sete ações de antes. 30 qps, no lugar; tempo do quadro q = (q - 1) / 30. Coordenadas em mm, com o lacaio de frente para
+-Y e a esquerda dele em +X; no glTF (Godot, three.js), a frente é +Z e a altura é Y.
+
+| Ação | Quadros | Segundos | Loop | Acerto | Janela de dano | Cancelável |
+|---|---|---|---|---|---|---|
+| `attack_2` | 37 | 1,20 | não | 13 (0,40 s) | 12–15 | do 20 |
+| `attack_wide` | 43 | 1,40 | não | 17–18 (0,55 s) | 13–23 | do 28 |
+| `carry-loop` | 91 | 3,00 | sim | | | |
+
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°). Os dois golpes começam e acabam no quadro 1 do `idle-loop`.
+
+### Onde a lâmina passa
+Meio do fio / ponta da ferramenta: distância à frente da origem e altura.
+
+| | Comum | Elite (1810) |
+|---|---|---|
+| `attack_2` 13, acerto | 1530 × 1225 / 1680 × 1210 | 1645 × 1260 / 1860 × 1225 |
+| `attack_2` 16–17, fim do corte | 1510 × 850 / 1650 × 800 | 1630 × 860 / 1825 × 770 |
+| `attack_wide` 17–18, em frente | 1335 × 1465 / 1450 × 1545 | 1420 × 1520 / 1590 × 1640 |
+
+- **`attack_2`**: corte de cima, alvo a 1,2–1,6 m. A pose forte é no 7–8, com a lâmina atrás e acima do ombro direito (fio a ~2000 de altura). Passa na
+  altura do pescoço no 12 (1485), no peito de quem tem 1,80 m no 13 e para na cintura no 16, 225 à esquerda dele. O pé esquerdo avança 200 e planta com o
+  golpe. No acerto a lâmina começa a 1,3 m da origem: num alvo a 1,0 m quem encosta é o cabo, então conte cabo e lâmina no dano.
+- **`attack_wide`**: alvo a 1,2–1,5 m, da esquerda para a direita dele. O cabo gira 209°. Contado da origem, o fio vai de 65° à esquerda (quadro 13) a 75°
+  à direita (23), a mais de 6 m/s; por isso a janela é 13–23.
+  Passa pela frente na linha do ombro (1465 a 1545) e sobe a 1650–1735 nas pontas, acima do crânio de outro lacaio parado (~1550).
+
+### `carry-loop`: onde pôr a pedra
+| Na origem do lacaio, escala 1,00 | Valor |
+|---|---|
+| Plano de baixo da pedra | altura **1300**, horizontal, parado em todos os quadros (o apoio varia até 0,8 mm) |
+| Borda da frente | y **-170** (170 à frente da origem); a pedra segue para trás |
+| Contato | y -133 a -53, atrás da gola; a capa afunda até 8 na cheia e 5 na leve |
+| Crânio | y -394 a -227, topo a 1415: fica à frente da borda, com o risco à vista |
+
+A bacia passa 24 mm de um lado para o outro por baixo da pedra. A roçadoura fica deitada no chão, entre os pés, com a lâmina para a frente.
+Entre no loop com mistura de 0,35 s. A ferramenta vai das mãos ao chão nesse tempo: esconda a troca com a poeira da pedra.
+
+### Medidas (todos os quadros, mm, cheia / leve)
+| | `attack_2` | `attack_wide` | `carry-loop` |
+|---|---|---|---|
+| Pé de apoio escorrega | 0,1 / 0,1 | 0,1 / 0,1 | 0 / 0 |
+| Mão ao cabo | 1,2 / 1,3 | 0,9 / 0,9 | não segura |
+| Vão entre ossos | 1,3 / 2,7 | 1,4 / 2,8 | 1,1 / 1,1 |
+| Braço à capa | 14 / 20 | 13 / 36 | 23 / 79 |
+| Ferramenta à capa | 16 / 14 | 14 / 11 | |
+| Ferramenta à capa, roçadoura do elite | 8 / 7 | 8 / 1,6 | |
+| Ferramenta às pernas | 18 / 18 | 48 / 45 | 190 / 193 |
+| Antebraço às costelas; à bacia | 11; 7 | 6; 8 | 36; 39 |
+| Abaixo do chão | 0 / 1,5 | 0 / 1,5 | 0 / 0 |
+
+- Juntas, no máximo: cotovelo 101°, punho 40° (a pose do parado), torção do antebraço 37°, joelho 67° nos golpes e 48° no `carry-loop`.
+- Com a roçadoura do elite (`props/rocadoura_elite*.glb`), os 7 a 8 são do quadro 1, a pose do parado; o 1,6 é só no quadro 2 do `attack_wide`, na leve.
+- No `carry-loop` da leve, a ponta do dedo médio direito entra 2,9 no fêmur em que se apoia; não se vê na câmera do jogo.
+- **Falta medir com as malhas novas** (rala, remendada e a capa do elite, com asa): aqui só há a capa comum.
+
+### O que difere do desenho
+- `attack_2`: no acerto o cabo está a 24° acima da horizontal e acaba a 11°. A mão de trás corre até 130 da ponta do cabo, o que afasta o cabo das pernas.
+  Na armação, a mão direita passa do ombro (1490 contra 1265) e a esquerda fica na altura dele.
+- `attack_wide`: as mãos correm até 130 e 470 da ponta do cabo, para dar alcance sem esticar o braço (cotovelos a 41° e 68° no acerto).
+
+### Juntar e refazer
+```
+python3 acoes_novas.py anexar BASE.glb SAIDA.glb   # cola as três ações num .glb com este esqueleto; o resto não muda
+python3 acoes_novas.py resolver TRAB [ação ...]    # calcula as poses
+python3 acoes_novas.py medir TRAB [ação ...]       # régua: cheia e leve, com a roçadoura comum e a do elite
+python3 acoes_novas.py tabela TRAB ação [elite]    # posição da lâmina quadro a quadro
+python3 acoes_novas.py exportar TRAB               # acoes/lacaio_acoes.glb
+node acoes/previa.js gif acoes/lacaio_acoes.glb animacoes attack_2 fim=37 com=alvo dist=1.3 alt=3.7   # GIFs; opções no topo do arquivo
+```
+`TRAB` é uma pasta vazia qualquer: tudo parte dos `.glb` prontos, sem Blender. Para o `.fbx`, importe o `.glb` já juntado no Blender e exporte.
+Na web e no Godot, as ações também tocam direto deste arquivo sobre qualquer malha com este esqueleto, pelos nomes dos ossos.

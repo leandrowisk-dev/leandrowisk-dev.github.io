@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Página do previa.js: um lacaio aprovado tocando as ações que vêm em OUTRO .glb, como o jogo faz.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+document.body.appendChild(r.domElement);
+r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x3b3f4c);
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .6;
+s.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 1.0));
+const sol = new THREE.DirectionalLight(0xfff1dd, 2.4); sol.position.set(-2, 4, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, {left: -2.4, right: 2.4, top: 2.4, bottom: -2.4}); sol.shadow.bias = -.002; s.add(sol);
+const contra = new THREE.DirectionalLight(0xdfe6ff, 1.6); contra.position.set(2.5, 2.5, -3); s.add(contra);
+const xadrez = document.createElement('canvas'); xadrez.width = xadrez.height = 64; const g2 = xadrez.getContext('2d');
+g2.fillStyle = '#5a5f6e'; g2.fillRect(0, 0, 64, 64); g2.fillStyle = '#50555f'; g2.fillRect(0, 0, 32, 32); g2.fillRect(32, 32, 32, 32);
+const tx = new THREE.CanvasTexture(xadrez); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(24, 24); tx.colorSpace = THREE.SRGBColorSpace;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({map: tx, roughness: 1}));
+chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; s.add(chao);
+const L = new GLTFLoader(), osso = {}, clips = {}, X = {}; let cena, mx;
+// alvo de 1,80 m a 1,0 m (cilindro com cabeça) e laje a 1,30 m, só para conferir
+const vidro = new THREE.MeshStandardMaterial({color: 0xc06a4a, transparent: true, opacity: .45, roughness: 1});
+X.alvo = new THREE.Group();
+for (const [g, y] of [[new THREE.CylinderGeometry(.21, .15, 1.48, 20), .74], [new THREE.SphereGeometry(.125, 20, 14), 1.675]]) { const k = new THREE.Mesh(g, vidro); k.position.y = y; X.alvo.add(k); }
+X.laje = new THREE.Mesh(new THREE.BoxGeometry(1.4, .28, 1.0), new THREE.MeshStandardMaterial({color: 0x77736a, roughness: 1})); X.laje.castShadow = X.laje.receiveShadow = true;
+for (const k in X) { X[k].visible = false; s.add(X[k]); }
+// lâmina provisória do elite: a mesma conta de estica_lamina, em acoes_novas.py
+function elite(x) {
+  const p = x.geometry.attributes.position, j = x.geometry.attributes.skinIndex, i = x.skeleton.bones.findIndex(b => b.name === 'sec_arma'), M = x.skeleton.boneInverses[i], I = M.clone().invert(), v = new THREE.Vector3();
+  const w = d => { const t = Math.min(Math.max(d / 110, 0), 1); return t * t * t * (t * (6 * t - 15) + 10); };
+  for (let k = 0; k < p.count; k++) { if (j.getX(k) !== i) continue; v.fromBufferAttribute(p, k).applyMatrix4(M); const d = v.z * 1000 + 1160 - 1300; if (d <= 0) continue;
+    const u = -v.y * 1000, f = u > 37 ? 37 * 1.4 + (u - 37) * 1.64 : u * 1.4; v.y = -(u * 1.06 * (1 - w(d)) + f * w(d)) / 1000; v.z = (1300 + d * 1.5 - 1160) / 1000; v.applyMatrix4(I); p.setXYZ(k, v.x, v.y, v.z); }
+  p.needsUpdate = true; x.geometry.computeVertexNormals();
+}
+window.abre = async (modelo, acoes, lam) => {
+  const g = await L.loadAsync(modelo); cena = g.scene; s.add(cena);
+  cena.traverse(x => { if (x.isBone) osso[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (lam === 'elite') elite(x); } });
+  for (const a of g.animations) clips[a.name] = a;
+  for (const a of (await L.loadAsync(acoes)).animations) clips[a.name] = a;
+  mx = new THREE.AnimationMixer(cena); return Object.keys(clips);
+};
+const V = new THREE.Vector3();
+window.foto = async v => {
+  mx.stopAllAction(); const a = mx.clipAction(clips[v.acao]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(v.t);
+  cena.updateMatrixWorld(true);
+  for (const k in X) X[k].visible = false;
+  if (v.com === 'alvo') { X.alvo.visible = true; X.alvo.position.set(v.ax || 0, 0, v.dist || 1); }
+  if (v.com === 'laje') { X.laje.visible = true; X.laje.position.set(0, 1.30 + .14, .17 - .5); }
+  const c = typeof v.alvo === 'string' ? osso[v.alvo].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]);
+  const A = v.az * Math.PI / 180, B = v.el * Math.PI / 180;
+  V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
+  const cam = new THREE.OrthographicCamera(-v.alt * v.W / v.H / 2, v.alt * v.W / v.H / 2, v.alt / 2, -v.alt / 2, .05, 30);
+  cam.position.copy(c).addScaledVector(V, 8); cam.lookAt(c); chao.visible = v.el >= 0;
+  r.setSize(v.W, v.H); r.render(s, cam);
+};
+window.folha = async (vs, col, W, H) => {
+  const f = document.createElement('canvas'); f.width = W * col; f.height = H * Math.ceil(vs.length / col); const g = f.getContext('2d'); g.font = '13px sans-serif';
+  for (let i = 0; i < vs.length; i++) { await foto({...vs[i], W, H}); const x = i % col * W, y = Math.floor(i / col) * H; g.drawImage(r.domElement, x, y); g.fillStyle = '#ffa'; g.fillText(vs[i].nota || '', x + 5, y + 15); }
+  return f.toDataURL('image/png');
+};
+document.title = 'ok';
+</script>
