@@ -187,3 +187,5 @@ Só li resumos de busca (24/12/2026); as páginas não abrem daqui.
 **Sem fonte, invenção minha:** manga de copista como resguardo, peso de chumbo em barra de hábito, a coifa por cima do capuz, os 41 nós, a carta no peito. Os selos
 do design são do **bispo**; as medidas que achei são de selos do papa.
 **Decidido pelo Diretor:** ele não foi expulso; ficou sozinho no mosteiro, como no `../roteiro.md`. A carta do peito é a do bispo.
+Em 2026-12-24: a carta sai do Cilício comum. Vira peça solta (`carta.glb`, mesmas medidas) e só aparece na peça única Carta sem Resposta.
+Cilício, coifa e arma seguem os nomes de `../../classes.md`.

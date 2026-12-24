@@ -109,5 +109,5 @@
     {"nivel": 2, "nome": "Pautado", "leitura": "pergaminho com linhas de pauta", "metal": "pregos e fechos de ferro", "preto_no_claro": "linhas"},
     {"nivel": 3, "nome": "Encadernado", "leitura": "velino branco com margem preta", "metal": "fechos de latao", "preto_no_claro": "margem cheia"}
   ],
-  "a_combinar": ["decidido: ele nao foi expulso; a carta do peito e a do bispo, que o manda explicar-se", "builds.md 2.1 diz que a familia nova usa o modelo da antiga"]
+  "a_combinar": ["decidido: ele nao foi expulso; a carta do bispo sai do Cilicio comum: vira peca solta (carta.glb), so na peca unica Carta sem Resposta", "builds.md 2.1 diz que a familia nova usa o modelo da antiga"]
 }
