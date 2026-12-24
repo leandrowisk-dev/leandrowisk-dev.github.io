@@ -306,17 +306,18 @@ Voto só há um, mas nós e glosas atravessam os ramos.
 | **Livro que cobra** | Silêncio, Linho pesado, Última vela | Aguenta, devolve tudo e escapa uma vez |
 
 ## 4. Depois de zerar
-**Por que voltar:** build nova para provar, glosa que falta, Inverno mais fundo, degrau mais fundo. **Na história:** é sempre o **mesmo Inverno, que não acaba**. Ele torna a abrir o livro na primeira folha e relê: as casas estão outra vez de pé,
+**Por que voltar:** build nova para provar, glosa que falta, Inverno mais fundo, degrau mais fundo, e um mundo que não para: **levas** de gente nova, **eventos** que mudam a cara do mapa e **Cadernos**, a nossa temporada (`eventos.md`). A campanha acaba; a guerra, não. **Na história:** é sempre o **mesmo Inverno, que não acaba**. Ele torna a abrir o livro na primeira folha e relê: as casas estão outra vez de pé,
 com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca chega a primavera, e ninguém envelhece. **O que a pena já escreveu fica:** o que ele ganhou, e o nome de quem o deu.
 
 ### 4.1 Ciclo
 | Tempo | O que se faz |
 |---|---|
-| 4 min | Uma **Vigília**, ou 1 a 2 quarteirões |
+| 4 min | Uma **Vigília**, um evento grande, ou 1 a 2 quarteirões |
 | 20 min | O vale num nível do **Inverno**, com o Rol |
 | 1 h | Um nível do Inverno vencido: 2 vales e 5 Vigílias, 3 a 6 níveis |
 | 5 a 6 h | Nível 30, com a build inteira (previsão) |
-| Depois | Necrológio e Vigília sem fundo |
+| 2 a 3 h | Um **Caderno** vira: outra regra do mundo, outro evento em alta |
+| Depois | Necrológio, Vigília sem fundo e levas que pesam sempre mais |
 
 ### 4.2 O Inverno, em seis níveis
 **"Inverno 3", neste documento e em `resistencia.md`, é o nível 3 do mesmo Inverno, nunca o terceiro ano.** Na tela aparece só o nome, sem número de ano nem data. O nome não muda mapa nem tempo.
@@ -329,7 +330,7 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 | 5 | **Noite comprida** | "As vésperas emendam nas matinas." |
 | 6 | **Sem manhã** | "O galo calou-se. Ninguém pergunta o dia." |
 
-**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** ter as três cidades ao mesmo tempo, uma vez; ou vencer a Vigília de degrau 3 × (número do nível); ou calar o vale (`resistencia.md`, 3.5). Cidade que cai depois não fecha nada. Pode voltar a um mais baixo quando quiser.
+**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** ter as três cidades ao mesmo tempo, uma vez; ou vencer a Vigília de degrau 3 × (número do nível); ou calar o vale uma vez (`resistencia.md`, 3.5). Ninguém é obrigado a subir: em cada nível as levas continuam. Cidade que cai depois não fecha nada. Pode voltar a um mais baixo quando quiser.
 
 | Nível do Inverno | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Nível da peça | Lavrado / Relíquia | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
@@ -344,7 +345,7 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 - **Conta:** multiplicador do Inverno sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
 - **Mudar de nível do Inverno** (pergunta antes): cidades, corrupção, lugares, guerra e hábito recomeçam. **Ficam:** a memória da Resistência, nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
 - **Contas do exército** ficam no herói: as 3 do vale são para sempre, mesmo que a cidade caia, e a reconquista não dá outra. Mais uma no nível 12, 18 e 24, além do teto de 7 (+8% cada, como hoje).
-- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**: nome escrito não se escreve de novo. No Inverno, arrancar dá 30 × nível de tinta e a F +1; tributo dá peças e guarda. Cidade de nomes arrancados nunca é retomada. Senão o calor cresceria sem fim.
+- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**: nome escrito não se escreve de novo. No Inverno, arrancar dá 30 × nível de tinta e a F +1; tributo dá peças e guarda. Cidade de nomes arrancados não é retomada: na campanha, nunca; depois de zerar, por duas levas, e a F +1 dura o mesmo. Senão o calor cresceria sem fim.
 - **Rol do Inverno**, 5 tarefas, uma peça Lavrada cada e, com as 5, uma glosa à escolha entre 3: tomar uma cidade sem cair; cortar ou apagar uma trama; 3 lugares do campo; um chefe em 60 s ou menos; uma Vigília com 2 regras ruins (até a fatia 5: tomar as três cidades).
 
 ### 4.3 Vigílias
@@ -476,16 +477,20 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 
 ## 6. Construção
 ### 6.1 Fatias
-A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publica sozinha. **G** e **R** são a guerra viva e a Resistência: o que entra em cada uma está em `resistencia.md`, 9. "Passo" = passo de `expansao.md`, 5.
+A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publica sozinha. **G** e **R** são a guerra viva e a Resistência (`resistencia.md`, 9); **E**, os eventos do mundo (`eventos.md`, 7). "Passo" = passo de `expansao.md`, 5.
 | # | Entra | Passos | Joga-se | Pronto quando |
 |---|---|---|---|---|
 | **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única de atributos | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
-| **G1** | **A guerra viva:** tramas, guarda, cidade que cai e se reconquista, vale calado | | O vale contra-ataca desde a 1ª conquista | Critérios 1 a 9 de lá |
+| **G1** | **A guerra viva:** tramas, guarda, cidade que cai e se reconquista; trégua e levas sem fim | | O vale contra-ataca desde a 1ª conquista | Critérios 1 a 9 de lá |
+| **E1** | **A terra transborda:** o Transbordo, o Nevoeiro, os Lumes à janela; o Regente | | O mapa muda de cara, e ele pode provocar | `eventos.md`, 3 a 7 |
 | **1** | A Página com 29 nós, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
 | **G2** | Quatro feitios de trama, carroça de ferro, tramas pequenas, prisioneiro | | Tramas diferentes umas das outras | Critério 10 de lá |
+| **E2** | Nevão, Queimada, Nomes à flor da terra; dia e noite | | Neve e fogo no campo | `eventos.md`, 3 a 6 |
 | **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
 | **R1** | Casa grande: acampamento em 4 localidades, a Fornada | | O fim do vale com chefe | Critérios 11 a 13 de lá |
+| **E3** | Romaria dos lumes, Cheia, Sinos; 4 glosas de evento | | A humanidade muda o mapa | `eventos.md`, 8 |
 | **3** | Níveis 1 a 3 do Inverno, nível 30, Rol | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11 e 12 |
+| **E4** | Muro, Carro do Sino, Cadernos, peso das levas sem teto | | Chefe do mundo e temporada sem servidor | `eventos.md`, 9 e 10 |
 | **R2** | O que fazer com quem perdeu; mudam-se; lugares ocupados | | Cada casa muda a seguinte | Critério 14 de lá |
 | **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas: 42 nós | | 6 builds | Todas nas metas da 5.4 |
 | **R3** | A Lapa: primeira dungeon e o motor de salas | 7, como porta | Descer a uma gruta | Critério 15 de lá |
@@ -494,7 +499,7 @@ A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publ
 | **6, com R6** | A assembleia (R6), níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
 
 **Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira; (e) Procissão; (f) Mão Fria; (g) piloto e metas.
-**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
+**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, E1, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
 
 ### 6.2 Animações e peso
 Só ações que já existem, nos modelos que já existem. Mira, interrupção e recusa são as de hoje.
@@ -524,6 +529,7 @@ O Programador copia os blocos abaixo. Quem é de todas as classes fica fora de `
 | `pecas.json` | Famílias, extras, raridades, glosas, scriptorium | 2 e 6 |
 | `invernos.json` | Dificuldade, Rol, Necrológio | 3 e 6 |
 | `vigilias.json` | Salas, regras, chefes | 5 |
+| `eventos.json`, `cadernos.json` | Regente, levas, paletas, eventos; temporadas (`eventos.md`, 8) | E1 e E4 |
 
 | Muda em `rpg.json` | Para | F |
 |---|---|---|
@@ -745,7 +751,7 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
 
 | Fica no herói | Fica no mundo |
 |---|---|
-| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas` | `dificuldade` = Inverno; `rol` |
+| `nos`, `espacos`; `livro`, `tinta`; `contas_ganhas`; `nomes_de` (cidades que já deram calor e ponto); `inverno_aberto`; `degrau`, `recordes`; `necrologio`; `paginas_guardadas`; `escolhas_devidas` | `dificuldade` = Inverno; `rol`; guerra e eventos (`resistencia.md`, 10; `eventos.md`, 8) |
 
 3. Peça antiga sem os campos novos: família de hoje, `sorte` 1,0, sem glosa, `iluminada` 0. Nenhum número dela muda.
 4. Vale já tomado: `inverno_aberto` 1, `contas_ganhas` = conquistas, e na fatia 2 uma escolha de glosa por cidade.

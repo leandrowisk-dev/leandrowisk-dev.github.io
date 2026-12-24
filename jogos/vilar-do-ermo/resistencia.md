@@ -1,10 +1,10 @@
 # Vilar do Ermo: a guerra viva e a Resistência
 
-Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (árvore e Inverno). O que muda neles está na seção 13.
+Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (árvore e Inverno). O que muda neles está na seção 13. O que muda a cara do mapa, as levas e as tréguas: `eventos.md`.
 **F** = força do lugar, como sempre. **Gente** e **Ferro** = o tamanho e as armas da humanidade que resta. **Trama** = um grupo que se junta para retomar uma cidade. **Casa grande** = o esconderijo com líder.
 **Inverno 1 a 6** = os seis níveis do **mesmo Inverno, que não acaba** (`builds.md`, 4.2), nunca anos. História conferida em `personagens/camponeses/resistencia.md` e `personagens/mecia-andrade/roteiro.md`, no ramo do Estúdio de Personagens.
 
-**Em uma frase:** o jogador toma cidades, e gente comum junta-se, arma-se e marcha para as tomar de volta; ele impede, defende ou deixa cair, até apagar o último fogo.
+**Em uma frase:** o jogador toma cidades, e gente comum junta-se, arma-se e marcha para as tomar de volta; ele impede, defende ou deixa cair. Apagar o último fogo fecha a campanha; depois vem gente de fora, e a guerra não acaba.
 
 **A decisão central:** ir ou não ir. Impedir custa tempo; não impedir custa a cidade, que volta reforçada. E quem marcha deixa o fogo quase sem guarda: dá para salvar a cidade **ou** acabar com a trama na raiz.
 
@@ -28,12 +28,12 @@ Começa na **primeira conquista** e corre no vale inteiro. No mapa, cada cidade 
 
 | Etapa | O que acontece | O que ele pode fazer |
 |---|---|---|
-| **Toma** | Uma parte da gente foge para o mato | Tributo (rende, e pode ser retomada) ou nomes (nunca se retoma) |
+| **Toma** | Uma parte da gente foge para o mato | Tributo (rende, e pode ser retomada) ou nomes (fica fora da guerra: 3.5) |
 | **Tramam** | Um grupo sem nome junta-se num ponto do campo | Apagar o fogo |
 | **Marcham** | Vão pela estrada | Cortar a marcha, ou ir ao fogo quase vazio |
 | **Tomam** | Lutam na praça contra a guarda | Defender com ela, ou deixar |
 | **Cai** | A cidade é deles; reforçam-na e preparam a próxima | Reconquistar cedo (fácil) ou tarde (duro) |
-| **Última reunião** | As três são dele: juntam-se todos num fogo só | Apagá-lo: **vale calado** |
+| **Última reunião** | As três são dele: juntam-se todos num fogo só | Apagá-lo: **vale calado**. Da primeira vez, o fim da campanha; sempre, uma trégua |
 
 ## 2. A humanidade que resta
 ### 2.1 Gente (quantos são)
@@ -160,28 +160,37 @@ Volta a ser cidade livre, com quarteirões, defesa própria, chefe e dobre. O te
 | **"O vale é seu"** e abertura do Inverno | Ficam para sempre | Pedem as três ao mesmo tempo, **uma vez** |
 | **Rol** | Tarefa cumprida fica | "Cidade sem cair" aceita reconquista |
 
-### 3.5 Como acaba
+### 3.5 Como acaba a campanha, e o que vem depois
 | Caminho | Para quem | Preço |
 |---|---|---|
 | **Apagar o último fogo.** Com as três dele, juntam-se todos num ponto; 6 em cada 10 marcham e os outros ficam. Apagá-lo cala o vale. A partir da R1, é a casa grande | Quem quer a guerra e o melhor prêmio: 2 peças, 1 Lavrada | Uma luta maior |
-| **Arrancar os nomes.** "Já ninguém ali se lembra de que a casa era sua." Essa cidade nunca se retoma. Com as três assim, os últimos vão-se embora | Quem não gosta de correr atrás | F +1 em tudo o que falta, por cidade: Pedralva passa de F 4 a F 6. Sem tributo, sem guarda, sem o prêmio do fogo |
+| **Arrancar os nomes.** "Já ninguém ali se lembra de que a casa era sua." Na campanha, essa cidade nunca se retoma; com as três assim, os últimos vão-se embora. **Depois de zerar, vale por duas levas** | Quem não gosta de correr atrás | F +1 em tudo o que falta, por cidade: Pedralva passa de F 4 a F 6. Sem tributo, sem guarda, sem o prêmio do fogo |
 | **Deixar.** A última cidade dele nunca é atacada enquanto houver outra perdida | Quem quer explorar | O vale fica dividido |
 
-**Vale calado:** não há mais tramas até o próximo nível do Inverno. Cartão: "Eram 36. 21 caíram na estrada, 9 no fogo, 6 foram-se embora."
+**Vale calado** é o fim da campanha e o começo da primeira **trégua: 10 min de jogo**, com relógio no mapa. Cartão: "Eram 36. 21 caíram na estrada, 9 no fogo, 6 foram-se embora. Dez minutos de silêncio."
+
+**Depois de zerar** ("O vale é seu", com o último fogo como capítulo final), a guerra não tem fim, em nenhum nível do Inverno:
+| | Regra (`eventos.md`, 3) |
+|---|---|
+| **Leva** | Acabada a trégua, chega gente de fora: outra origem, outro feitio, outra localidade, outra cidade forte. 24 + 4 × leva pessoas, Ferro 1 |
+| **Casa grande** | Acende depois de duas tramas resolvidas, com as três cidades dele. Vencê-la dá nova trégua, o prêmio e o tributo em dobro enquanto ela dura |
+| **Nomes arrancados** | A cidade fica fora da guerra nesta leva e na próxima; depois, gente nova entra nas casas vazias. Com as três assim, a leva salta as tramas e acende logo a casa grande |
+| **Peso** | Da 4ª leva no mesmo nível em diante: vida × 1,03 e dano × 1,02 cada, sem teto |
+| **Quem ainda não calou o vale** | A guerra segue como está. Nada o obriga |
 
 ### 3.6 Travas
 | Trava | Regra |
 |---|---|
 | Jogo fechado, pausa, mapa, bolsa, Vigília | O tempo deles para. Ao reabrir, sobram pelo menos 60 s de prazo |
 | Chefe de pé, dobre ou atividade de lugar | A trama anda, mas espera à porta: nada cai nesse momento |
-| Uma trama por vez | Duas só a partir do nível 5 |
+| Uma trama por vez | Duas só a partir do nível 5. Quem dá a vez a tramas e eventos é o Regente (`eventos.md`, 4) |
 | **Sem bola de neve** | Quanto menos cidades ele tem, mais devagar: o sossego depois de uma queda vai de 300 s para 480 s. A última não cai |
 | **Até "o vale é seu"** | No máximo **uma** cidade perdida; com uma perdida, nenhuma trama nova |
 | **Primeira trama do jogo** | 240 s depois da 1ª conquista, só 6 pessoas: com a guarda no lugar, o Casal aguenta sozinho. É a lição |
 | **Quem está caindo** | Duas mortes em 10 min: a trama espera 3 min e leva 2 a menos. A `folga` das cidades vale também na reconquista |
 | Mosteiro | Intocável, com o ossário dele: ali estão também os irmãos, presos ao livro, e a voz da Rezadeira só solta lacaio |
 | Morrer | A trama segue com quem sobrou. Ele volta no seu marco mais perto, ou no mosteiro |
-| Quem já zerou o vale (save de hoje) | Abre com as três cidades, a guarda cheia e raiz 2. A última reunião começa 5 min depois |
+| Quem já zerou o vale (save de hoje) | Abre com as três cidades, a guarda cheia e raiz 2. A última reunião começa 5 min depois; vencida, trégua e levas |
 
 ### 3.7 Tramas pequenas (G2)
 Quando nenhuma cidade cairia, 4 a 6 pessoas fazem outra coisa. Acaba vencendo-as, ou quando a trama seguinte começa.
@@ -192,7 +201,7 @@ Quando nenhuma cidade cairia, 4 a 6 pessoas fazem outra coisa. Acaba vencendo-as
 | **Sabotar um lugar** | Perde a vantagem do frio |
 
 ## 4. As casas grandes e onde ficam
-Quando as cidades são todas dele, quem sobrou junta-se numa **casa grande**, com líder. É o fim da guerra naquela região, e a parte mais funda dela.
+Quando as cidades são todas dele, quem sobrou junta-se numa **casa grande**, com líder. É o fim da campanha, e depois o fim de cada leva: a parte mais funda da guerra.
 Antes do alarme a casa **vive**: ele observa da borda. Todas usam o andar devagar do Arraial, a força da seção 2 e o teto de 8. Morrer volta à porta e mantém os postos vencidos.
 O **tipo** diz a atividade e o prêmio. A **localidade** diz a planta, uma mudança na luta e o sinal que a denuncia.
 
@@ -340,7 +349,7 @@ O líder larga a ferramenta. Três respostas, uma vez por casa. A tela mostra o 
 Na última casa, o custo passa para a primeira do próximo nível. No vale, até o Inverno existir, a escolha ainda não aparece: eles se dispersam.
 
 ## 6. O Inverno e o fim de jogo
-Cada nível é uma guerra nova: as cidades recomeçam livres. A cada casa grande caída, se ainda há outra na lista, em 300 s juntam-se noutra localidade. Caída a última, com as três cidades dele, o vale cala-se.
+Cada nível é uma guerra nova: as cidades recomeçam livres. Cada casa grande vencida, com as três cidades dele, dá uma trégua de 10 min; a leva seguinte acende a próxima da lista. Acabada a lista, sorteia-se outra vez, para sempre.
 | Nível | Casas grandes | Muda na guerra |
 |---|---|---|
 | Vale | Acampamento | |
@@ -355,22 +364,23 @@ Cada nível é uma guerra nova: as cidades recomeçam livres. A cada casa grande
 - **Rol:** "cortar a coluna" aceita qualquer trama cortada ou apagada.
 - **Vigília e subterrâneo são o mesmo motor.** O subterrâneo é a noite vivida, com lugar no mundo, atividade e regras escondidas. A Vigília é a **lembrança** dela: repete-se, com página à escolha, degrau e recorde. Vencer uma casa põe o tema e o líder dela no sorteio.
 - **A assembleia (fim da história, uma vez só):** três salas, com quem manda em cada fila. Depois o adro, de noite, e Mécia, que não luta (`alert`, `refuse`). A cena é a de `mecia-andrade/roteiro.md`: ele pede o nome dela; ela diz que os sete foram culpa dela também, e que oitavo não há. Ele oferece a voz das filhas; ela pergunta como se chamavam, e ele não sabe. "Não." Ela desce a estrada com quem ainda tem nome. Ele ganha a serra inteira e uma linha em branco no livro.
-- **Depois do 6:** cada nível repetido sorteia as casas e a ordem, com a memória da seção 2.5.
+- **Depois do 6:** as levas continuam, cada uma mais pesada, com casa sorteada e a memória da seção 2.5. A assembleia fecha a história, não o jogo.
 
 ## 7. Equilíbrio
-**Quem tem o quê** (C = Casal, V = Vilar, P = Pedralva; tributo sempre, menos na última linha). Simulação simples em Python com tempos previstos: conquistar 3, 5,5 e 7,5 min, reconquistar 2 a 5. Sem mortes, lugares nem encontros; guarda de até 3; quem ignora só começa a reconquistar 10 min depois de ter tido as três. **Não é medida do jogo.**
+**A campanha: quem tem o quê** (C = Casal, V = Vilar, P = Pedralva; tributo sempre, menos na última linha). Simulação simples em Python com tempos previstos: conquistar 3, 5,5 e 7,5 min, reconquistar 2 a 5. Sem mortes, lugares nem encontros; guarda de até 3; quem ignora só começa a reconquistar 10 min depois de ter tido as três. **Não é medida do jogo.**
 | Jogador | 10 min | 20 | 30 | 40 | 50 | 60 | Quedas | Min. na guerra | Fim |
 |---|---|---|---|---|---|---|---|---|---|
-| **Impede tudo** (corta marchas) | CV | CVP | CVP | CVP | CVP | CVP | 0 | 12,5 | Não acaba: o fogo fica |
-| **Ignora e reconquista** | CV | CVP | CV | CVP | CV | CVP | 4 | 17,9 | Não acaba |
+| **Impede tudo** (corta marchas) | CV | CVP | CVP | CVP | CVP | CVP | 0 | 12,5 | Sem trégua: o fogo fica |
+| **Ignora e reconquista** | CV | CVP | CV | CVP | CV | CVP | 4 | 17,9 | Sem trégua |
 | **Ignora e deixa** | CV | CVP | CV | C | C | C | 2 | 0 | Vale dividido |
-| **Só defende a maior** | CV | CVP | CVP | CVP | CVP | CVP | 2, Vilar | 10,8 | Não acaba |
+| **Só defende a maior** | CV | CVP | CVP | CVP | CVP | CVP | 2, Vilar | 10,8 | Sem trégua |
 | **Derruba a trama** (apaga fogos) | C | CV | **CVP** | CVP | CVP | CVP | 0 | 7,0 | **Calado aos 27 min** |
 | **Arranca os nomes** | CV | CVP | **CVP** | CVP | CVP | CVP | 0 | 0 | **Calado aos 24 min** |
 
 - Em "só defende a maior", Vilar cai aos 34 e aos 55 min e volta 3 min depois: por isso não aparece nos marcos de 10 min.
 - Apagar fogos atrasa a primeira volta (Vilar aos 11 min, e não aos 8,5) e é o único que ganha a guerra com prêmio. Cortar marchas segura; não resolve.
 - Uma trama a cada 8 a 10 min. Quem ignora tudo **nunca fica sem nada**: a última cidade e o mosteiro ficam.
+- **Calado** abre a primeira trégua. Nas duas linhas de baixo, os minutos seguintes já são de trégua e levas: a hora depois de zerar está simulada em `eventos.md`, 4.
 - A simulação não cobra a F +1 de quem arranca nomes: na prática as conquistas dele demoram mais.
 
 | Medida (piloto) | Meta |
@@ -408,10 +418,10 @@ Cada nível é uma guerra nova: as cidades recomeçam livres. A cada casa grande
 | Glosas das casas | Leitor de efeitos da fatia 2, nomes de `builds.md`, 7.2 |
 
 ## 9. Ordem de construção
-Entra em `builds.md`, 6.1. Cada uma se joga e se publica sozinha.
+Entra em `builds.md`, 6.1. Cada uma se joga e se publica sozinha. As fatias **E**, dos eventos, estão em `eventos.md`, 7: a E1 vem logo depois da G1.
 | Quando | Fatia | Entra | Elenco | Pronto quando |
 |---|---|---|---|---|
-| **Depois da 0, antes da 1** | **G1. A guerra viva** | Trama em 4 fases com 2 feitios, 4 pontos de reunião, guarda no marco, queda, reforço, reconquista com cabo, última reunião e vale calado. Ferro só no tamanho | **O de hoje** | Critérios 1 a 9 |
+| **Depois da 0, antes da 1** | **G1. A guerra viva** | Trama em 4 fases com 2 feitios, 4 pontos de reunião, guarda no marco, queda, reforço, reconquista com cabo, última reunião, **trégua e levas sem fim**. Ferro só no tamanho | **O de hoje** | Critérios 1 a 9; em `eventos.md`, 1 e 2 |
 | Depois da 1 | **G2. Aprendem** | Os 4 feitios, Ferro nos tipos e carroça, tramas pequenas, prisioneiro e rastro, memória da entrada | O de hoje | Critério 10 |
 | Depois da 2 | **R1. A brasa** | Casa grande no lugar da última reunião: acampamento em 4 localidades, Maria, pistas, Pão repartido | O de hoje | Critérios 11 a 13 |
 | Depois da 3 | **R2. Mudam-se** | Escolha da seção 5, filas de líder, Martim, Arraial e Carvoaria ocupados. Enquanto só há acampamento, a 2ª casa é outro, com o segundo da fila | O de hoje | Critério 14 |
@@ -420,8 +430,8 @@ Entra em `builds.md`, 6.1. Cada uma se joga e se publica sozinha.
 | Quando houver Venâncio leve e Guiomar | **R5. As adegas** | O caso da vila; depois, Pero | Guiomar, Pero | Critério 16 |
 | Com a 6 | **R6. A assembleia** | Duas tramas juntas, Catarina, Afonso, Mécia | Os três | A cena igual ao roteiro |
 
-**Dentro da G1, nesta ordem, cada passo medido:** (a) separar contas ganhas, "já tomou" e "é dele agora", sem mudar nada na tela; (b) guarda que fica, com o botão; (c) `Coluna` vira trama, com as 4 fases e o recado; (d) a cidade cai e se reconquista, só com metade dos quarteirões; (e) reforço com o tempo e cabo; (f) fogo de reunião; (g) última reunião e cartão; (h) piloto com os seis perfis.
-**Se apertar na G1, corte:** o segundo feitio, a tranqueira na entrada usada, deixar lacaio próprio de guarda. **Não corte:** a conta visível no mapa, a queda de verdade, a trava de uma perdida, a última reunião.
+**Dentro da G1, nesta ordem, cada passo medido:** (a) separar contas ganhas, "já tomou" e "é dele agora", sem mudar nada na tela; (b) guarda que fica, com o botão; (c) `Coluna` vira trama, com as 4 fases e o recado; (d) a cidade cai e se reconquista, só com metade dos quarteirões; (e) reforço com o tempo e cabo; (f) fogo de reunião; (g) última reunião, cartão, trégua e leva seguinte; (h) piloto com os seis perfis.
+**Se apertar na G1, corte:** o segundo feitio, a tranqueira na entrada usada, deixar lacaio próprio de guarda. **Não corte:** a conta visível no mapa, a queda de verdade, a trava de uma perdida, a última reunião, a trégua com relógio.
 **Depois da G1, corte primeiro:** tramas pequenas, despensa, Pero, Carvoaria ocupada, as adegas inteiras.
 
 ## 10. Dados (`projeto/dados/resistencia.json`)
@@ -469,7 +479,7 @@ Feitio, casa, localidade e líder crescem por linha. `atividade` aponta para fun
 ```
 Glosa, em `pecas.json`: `"pao_repartido": {"classe": "necromante", "vai_em": "pano", "muda": "colher", "quando": "colheu", "faz": [{"muda": {"campo": "lacaio_dano", "pct": [15, 25], "por_s": 6.0}}]}`.
 
-**Save** (campos novos com valor padrão). No mundo, por cidade: `dona` (livre, dele, retomada), `desde`, `guarda`, `raiz`, `vezes_retomada`; e `gente`, `ferro`, `trama` (alvo, fase, tempo, vivos, ponto), `calado`, `casa`, `pistas`. No herói: `ja_tomou` (cidades que já deram conta, ponto e prêmio), `vale_tomado`, memória, líderes vencidos e **dobrados**, temas abertos.
+**Save** (campos novos com valor padrão). No mundo, por cidade: `dona` (livre, dele, retomada), `desde`, `guarda`, `raiz`, `vezes_retomada`; e `gente`, `ferro`, `trama` (alvo, fase, tempo, vivos, ponto), `calado`, `casa`, `pistas`; leva e trégua, em `eventos.md`, 8. No herói: `ja_tomou` (cidades que já deram conta, ponto e prêmio), `vale_tomado`, memória, líderes vencidos e **dobrados**, temas abertos.
 
 ## 11. Pedidos ao Estúdio de Personagens
 Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
@@ -499,13 +509,13 @@ Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 | `defesas.md`, 4 | Uma coluna por vale, depois da 2ª conquista | É uma trama entre outras, desde a 1ª. Os números de aviso e desvio continuam |
 | `gdd.md`, 6, tributo | Lacaios guardados entram no exército ao chegar | Ficam de guarda até ele os levar |
 | `gdd.md`, 8, F | n = conquistas feitas | n = cidades já tomadas alguma vez no nível. Cidade retomada tem F própria (3.3) |
-| `gdd.md`, 5 | Encontro só volta se há lugar livre | Volta até o vale se calar |
+| `gdd.md`, 5 | Encontro só volta se há lugar livre | Volta sempre, menos na trégua |
 | `mundo-vivo.md`, 2 | Lugar frio fica frio; Arraial, Carvoaria, Pedreira e Ermida sempre abertos | O frio acompanha a dona. Um deles pode estar ocupado por uma casa grande |
 | `mundo-vivo.md`, 2 | Mina, gruta, cripta e castro soltos; o Pombal adia a retomada em 4 min | Servem de casa à Resistência; o Pombal adia a próxima trama |
 | Nomes na tela | "A Garça", "a Fornada" e "o Vara" repetem-se | Já na G1, os repetidos viram "Arqueira", "Padeira" e "Forcado" |
 
 ## 14. Riscos
-- **Correr atrás cansa.** Freios: uma trama por vez, 4 a 7 min de prazo, guarda que segura sozinha, três jeitos de acabar. Se passar de 30% do tempo, aumentar o sossego antes de tudo.
+- **Correr atrás cansa.** Freios: uma trama por vez, 4 a 7 min de prazo, guarda que segura sozinha, trégua de 10 min a cada leva vencida, nomes que tiram uma cidade da guerra por duas levas. Se passar de 30% do tempo, aumentar o sossego antes de tudo.
 - **Perder cidade irrita quem não percebeu.** O recado diz a conta e o que não se perde: "Os seus mortos ficam. O que aprendeu, também." Se o piloto ou o usuário perder uma sem ter visto o aviso, é defeito.
 - **Reconquista repetida.** Metade dos quarteirões, outro chefe e outra entrada; se as fotos parecerem a mesma luta, trocar truques entre cidades na G2.
 - **Arrancar os nomes pode virar a única escolha.** Se o piloto acabar o vale mais depressa assim, F +2 por cidade em vez de +1.
@@ -523,7 +533,7 @@ Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 6. Reconquistar nunca dá outra vez conta, ponto, calor nem a peça à escolha, por mais vezes que se repita.
 7. Até "o vale é seu", nunca há duas cidades perdidas; depois, a última dele nunca é atacada.
 8. Fechar o jogo por um dia, pausar ou abrir o mapa não avança nenhuma trama.
-9. Com as três dele, apagar o último fogo cala o vale, e o cartão soma certo; com os nomes das três arrancados, cala-se sozinho.
+9. Na campanha, com as três dele, apagar o último fogo cala o vale, o cartão soma certo e começa a trégua; com os nomes das três arrancados, cala-se sozinho.
 10. Quatro tramas seguidas mostram pelo menos três feitios, e nenhuma pessoa delas tem nome próprio na tela.
 11. No acampamento sossegado há 8 pessoas, com 4 ocupações ou mais, e quem está sem arma nunca pode ser atingido.
 12. Apagar o fogo, quebrar a bancada e calar o vigia mudam a luta, cada um do seu jeito, em qualquer ordem.
