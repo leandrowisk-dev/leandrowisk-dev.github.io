@@ -35,7 +35,12 @@
       "estado": "aprovado",
       "nota": "Tecidos, pele e armas aprovados",
       "fim": "2026-12-23T22:25:07+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-24T00:49:37+00:00",
+      "estado": "em_andamento",
+      "nota": "Animando"
     }
   },
-  "atualizado": "2026-12-23T22:25:07+00:00"
+  "atualizado": "2026-12-24T00:49:37+00:00"
 }

@@ -1,4 +1,4 @@
-"""Animações do Domingos (setor Animador): sete ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações do Domingos (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/domingos-vasques/animacao.py base TRAB                 # malha do modelo.py, sem exportar
@@ -245,8 +245,40 @@ def correr(c):
     return c.ciclo(C, vento=np.tile([0, 3.5, 0.], (T, 1)), saia=ANDA)
 
 
+def martelar(c):
+    """O golpe: a tenaz entra pelo meio e varre a guarda do outro para fora; ele investe com o pé esquerdo e o martelo vem de lado, aberto, na altura da cabeça; o corpo gira com o ferro, freia e volta."""
+    T = 40
+    C = nova(c, T)
+    C.chaves("quadril", (1, None), (4, (-.030, -.004, -.036)), (6.5, (-.052, .012, -.046)), (8.5, (-.050, .006, -.050)), (10.5, (-.022, -.100, -.072)), (13, (.014, -.225, -.096)), (15.5, (.034, -.255, -.112)), (18.5, (.034, -.250, -.108)), (25, (.010, -.150, -.066)), (32, (-.006, -.056, -.026)), (37, None), (40, None))
+    C.chaves("quadril_r", (1, None), (4, (-1, 0, -10)), (6.5, (-3, 0, -21)), (8.5, (-2, 0, -22)), (10.5, (3, 0, -10)), (13, (7, 0, 13)), (15.5, (9, 0, 28)), (18.5, (8, 0, 28)), (25, (3, 0, 12)), (33, (0, 0, 0)), (38, None), (40, None))
+    for n, g, w in (("sp0", 1.0, .8), ("sp1", 1.1, 1.0), ("sp2", 1.0, 1.1)):
+        C.chaves(n, (1, None), (4, (-3, 0, -6 * w)), (6.7, (-6 * g, 0, -12 * w)), (8.7, (-6 * g, 0, -13 * w)), (10.7, (1 * g, 0, -6 * w)), (13.2, (5 * g, 0, 6 * w)), (15.8, (7 * g, 0, 13 * w)), (18.8, (6 * g, 0, 13 * w)), (25, (2 * g, 0, 5 * w)), (33, (-2, 0, 0)), (38, None), (40, None))
+    # os olhos não saem do inimigo: pescoço e cabeça desfazem o giro do corpo
+    C.chaves("pesc", (1, None), (4, (9, 0, 11)), (6.5, (9, 0, 23)), (8.5, (9, 0, 25)), (10.7, (4, 0, 11)), (13.2, (0, 0, -12)), (15.8, (-1, 0, -27)), (18.8, (0, 0, -27)), (25, (6, 0, -11)), (35, None), (40, None))
+    C.chaves("cabeca", (1, None), (4, (7, 0, 12)), (6.5, (7, 0, 25)), (8.5, (6, 0, 27)), (10.7, (-4, 0, 12)), (13.2, (-10, 0, -13)), (15.8, (-13, 0, -28)), (18.8, (-12, 0, -28)), (25, (-2, 0, -11)), (35, None), (40, None))
+    C.chaves("ombL", (1, None), (4, (0, 0, -12)), (6.5, (0, -2, -20)), (9.5, (0, -2, -22)), (12, (0, 0, -4)), (15, (0, 3, 6)), (19, (0, 3, 5)), (28, (0, 5, -6)), (37, None), (40, None))
+    C.chaves("ombR", (1, None), (4, (0, -10, 0)), (6.5, (0, -15, -12)), (8.5, (0, -15, -12)), (10.5, (0, -14, 4)), (13, (0, -8, 18)), (15.5, (0, -4, 21)), (18.5, (0, -4, 21)), (27, (0, -5, 10)), (37, None), (40, None))
+    # o pé esquerdo entra com o golpe e volta depois dele; o direito gira na ponta e empurra
+    x, y = PARADO["peL"]
+    C.chaves("peL", (1, None), (7, None), (11.6, (x - .015, y - .340)), (23, (x - .015, y - .340)), (30, None), (40, None))
+    C.chaves("altL", (1, 0), (7, 0), (9.3, .062), (11.6, 0), (23, 0), (26.5, .046), (30, 0), (40, 0))
+    C.chaves("incL", (1, 0), (6.6, 0), (8.4, -14), (11.3, 15), (12.8, 0), (22.5, 0), (25, 10), (28.8, -9), (31, 0), (40, 0))
+    C.chaves("girL", (1, None), (7, None), (11.6, 14), (23, 14), (30, None), (40, None))
+    C.chaves("incR", (1, 0), (8, 0), (12, -20), (15.5, -30), (19, -27), (26, 0), (40, 0))
+    C["segue"] = C.curva((1, 1), (4, 0), (T, 0))[:, None]
+    # tenaz: sobe fechada pelo meio, cruza e varre para fora, para a esquerda dele; fica alta e aberta do corpo enquanto o martelo passa
+    tenaz(c, C, (1, None), (4, (185, -430, 1110), (-200, -315, 110)), (6.8, (120, -470, 1210), (-210, -290, 150)), (8.6, (120, -545, 1245), (-170, -310, 160)), (10.4, (215, -640, 1245), (0, -360, 150)), (12, (360, -580, 1205), (170, -330, 110)), (14, (455, -400, 1110), (270, -280, 40)), (18, (465, -360, 1085), (285, -265, 30)),
+          (24, (330, -430, 1050), (20, -385, 50)), (30, (255, -395, 1000), (-130, -363, 45)), (36, None), (40, None))
+    abrir(c, C, (1, 5), (40, 5))
+    # martelo: abre para trás e para fora, na altura da orelha; vem de lado e acerta com a face; passa e freia à frente do ombro esquerdo
+    martelo(C, (1, None), (3.5, (-350, -110, 1230), (0, -40, 226), (.1, -1, -.1)), (6.3, (-465, 90, 1450), (-50, 105, 198), (.25, -.85, .4)), (8.6, (-470, 100, 1475), (-56, 112, 193), (.25, -.85, .42)), (10.4, (-545, -240, 1450), (-150, -40, 170), (.45, -.89, .1)),
+            (11.8, (-400, -690, 1440), (-155, -110, 125), (.70, -.70, -.05)), (13, (-60, -925, 1420), (-20, -200, 108), (.95, -.25, -.15)), (14, (95, -985, 1325), (60, -208, 55), (.90, .12, -.42)), (15.6, (195, -975, 1200), (140, -180, 5), (.70, .45, -.55)), (18.6, (195, -966, 1186), (140, -180, 3), (.70, .45, -.55)),
+            (23.5, (30, -770, 1110), (90, -198, 55), (.50, -.05, -.86)), (29, (-150, -480, 1060), (90, -178, 105), (.1, -.5, -.86)), (36, None), (40, None))
+    return c.acao(C, entra=3, sai=5, sai_panos=7, entra_panos=3, saia=ANDA)
+
+
 def ferrar(c):
-    """Agarra, puxa, bate, bate: a tenaz entra de fora e morde; o corpo todo puxa; duas marteladas curtas, como em cravo de ferradura."""
+    """`work-loop`, o ofício. Agarra, puxa, bate, bate: a tenaz entra de fora e morde; o corpo todo puxa; duas marteladas curtas, como em cravo de ferradura."""
     T = 54
     C = nova(c, T)
     C.chaves("quadril", (1, None), (4, (-.030, .000, -.030)), (7, (-.050, .015, -.032)), (9, (-.020, -.070, -.060)), (12, (.012, -.180, -.100)), (13, (.012, -.180, -.102)), (16, (-.030, -.085, -.085)), (18, (-.045, -.050, -.070)), (19, (-.040, -.058, -.066)), (21, (-.010, -.118, -.112)), (22.5, (-.010, -.116, -.111)), (24.5, (-.016, -.100, -.088)),
@@ -495,7 +527,7 @@ def couro_no_joelho(c, M):
 FICHA = A.Ficha(
     slug="domingos-vasques", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_MARTELO, minimo=PZ.MIN_D, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", "sec_tenaz", "sec_tenaz_b"), montado=montado, base_extra=base_extra,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": ferrar, "hit": apanhar, "alert": conferir, "death": morrer},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": martelar, "hit": apanhar, "alert": conferir, "death": morrer, "work-loop": ferrar},
     saia=dict(cima=["sec_avental_E1", "sec_avental_D1", "sec_camisa_T"], baixo=["sec_avental_E2", "sec_avental_D2"], pano=["avental", "camisa_barra"], pernas=["calca_E", "calca_D", "sapato_E", "sapato_D"], coxa=.085, joelho=.065, quadril=.10, folga=.010),
     obst={"Head": ("cabeca", "touca"), "Spine2": ("camisa_corpo", "avental"), "Spine1": ("camisa_corpo", "avental"), "Hips": ("avental", "camisa_barra", "correia_cintura")}, obst_alto={"Spine2": ("camisa_corpo",), "Spine1": ("camisa_corpo",)},
     r_alto=.062, r_ante=.050, r_mao=.045,
@@ -506,8 +538,8 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_camisa_T", (0, 1), 45, w=8.5, z=.42, lado=6)], ["camisa_barra"], ["calca_E", "calca_D"], .013)],
     brisa=lambda T: np.c_[onda(T, (1, .15, .1)), onda(T, (2, .35, -.2)), np.zeros(T)],
     sem_mao=_livre, acerto_idle=couro_no_joelho, acerto_malha=camisa_sob_a_correia,
-    quadro={"attack": (2.5, (-.03, -.32, .86)), "death": (2.4, (0, .10, .70))},
-    poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 7), ("attack", 12), ("attack", 21), ("death", 36), ("death", 76)],
+    quadro={"attack": (2.5, (-.03, -.35, .98)), "work-loop": (2.5, (-.03, -.32, .86)), "death": (2.4, (0, .10, .70))},
+    poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 8), ("attack", 13), ("attack", 16), ("work-loop", 21), ("death", 76)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 13, 20), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 18, 20), assento=(["calca_E", "calca_D"], ["Hips", "LeftUpLeg", "RightUpLeg"], 31, 46)),
                arma=["martelo", "tenaz", "tenaz_b"], pano=["avental", "avental_beirada", "avental_avesso", "reforco", "camisa_barra", "camisa_avesso", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]},
                sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},

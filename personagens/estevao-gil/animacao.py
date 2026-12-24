@@ -1,4 +1,4 @@
-"""Animações do Estêvão (setor Animador): sete ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações do Estêvão (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/estevao-gil/animacao.py base TRAB                      # malha do modelo.py, sem exportar
@@ -124,8 +124,37 @@ def correr(c):
     return c.ciclo(C, vento=np.tile([0, 5.0, 0.], (T, 1)), r_alto=.060)
 
 
+def golpear(c):
+    """O golpe: machado por cima do ombro direito, investida com o pé esquerdo e machadada em diagonal no peito de quem está na frente; o corpo segue o ferro, ele freia embaixo e volta à guarda."""
+    T = 42
+    C = Canais(T, c.f.parado)
+    C.chaves("quadril", (1, None), (4, (-.016, .034, -.040)), (7, (-.040, .056, -.044)), (9, (-.042, .054, -.046)), (11, (-.012, -.062, -.062)), (13, (.018, -.150, -.092)), (15.5, (.034, -.180, -.122)), (18.5, (.034, -.176, -.118)), (25, (.018, -.090, -.070)), (32, (.004, .004, -.034)), (38, None), (42, None))
+    C.chaves("quadril_r", (1, None), (4, (1, 0, -9)), (7, (-3, 0, -20)), (9, (-3, 0, -21)), (11, (4, 0, -7)), (13, (10, 0, 7)), (15.5, (14, 0, 17)), (18.5, (13, 0, 17)), (26, (5, 0, 7)), (34, (1, 0, 0)), (39, None), (42, None))
+    for n, g, w in (("sp0", 1.0, .8), ("sp1", 1.1, 1.0), ("sp2", 1.1, 1.1)):
+        C.chaves(n, (1, None), (4, (0, 0, -5 * w)), (7.2, (-5 * g, 0, -10 * w)), (9.2, (-6 * g, 0, -10.5 * w)), (11.2, (2 * g, 0, -4 * w)), (13.2, (8 * g, 0, 4 * w)), (15.8, (12 * g, 0, 9 * w)), (18.8, (11 * g, 0, 9 * w)), (26, (5 * g, 0, 3 * w)), (34, (2.5 * g, 0, 0)), (39, None), (42, None))
+    # os olhos não saem do inimigo: pescoço e cabeça desfazem o giro do corpo
+    C.chaves("pesc", (1, None), (4, (6, 0, 10)), (7, (8, 0, 22)), (9, (8, 0, 23)), (11.5, (2, 0, 8)), (13.5, (-6, 0, -8)), (16, (-9, 0, -18)), (19, (-9, 0, -18)), (26, (0, 0, -7)), (36, None), (42, None))
+    C.chaves("cabeca", (1, None), (4, (-2, 0, 11)), (7, (4, 0, 25)), (9, (4, 0, 26)), (11.5, (-4, 0, 8)), (13.5, (-19, 0, -8)), (16, (-31, 0, -19)), (19, (-30, 0, -19)), (26, (-9, 0, -7)), (36, None), (42, None))
+    C.chaves("ombL", (1, None), (8, (0, -9, -16)), (10.5, (0, -9, -18)), (13, (0, 1, -16)), (16, (0, 4, -6)), (19, (0, 4, -6)), (28, (0, 5, -10)), (38, None), (42, None))
+    C.chaves("ombR", (1, None), (7.5, (0, 14, -8)), (9.2, (0, 14, -8)), (11, (0, 10, 8)), (13.5, (0, -3, 20)), (16, (0, -4, 24)), (19, (0, -4, 24)), (28, (0, -6, 10)), (38, None), (42, None))
+    # o pé esquerdo entra com o golpe e volta depois dele; o direito gira na ponta e empurra
+    x, y = PARADO["peL"]
+    C.chaves("peL", (1, None), (8, None), (12.2, (x - .040, y - .360)), (24, (x - .040, y - .360)), (30.5, None), (42, None))
+    C.chaves("altL", (1, 0), (8, 0), (10.2, .060), (12.2, 0), (24, 0), (27.2, .042), (30.5, 0), (42, 0))
+    C.chaves("incL", (1, 0), (7.6, 0), (9.6, -12), (12, 14), (13.3, 0), (23.5, 0), (26, 10), (29.6, -8), (31.5, 0), (42, 0))
+    C.chaves("incR", (1, 0), (8.5, 0), (12.5, -16), (16, -26), (19.5, -24), (27, 0), (42, 0))
+    machado(C, 110, (1, None), (3, (.045, -.425, .930), (-.90, -.02, .44), (-.09, -.94, -.3)), (5.4, (.010, -.400, 1.17), (-.76, .34, .55), (-.30, -.86, .30)), (7.8, (-.055, -.320, 1.460), (-.46, .82, .36), (.05, -.30, .95)),
+            (9.3, (-.055, -.325, 1.480), (-.45, .85, .30), (.05, -.20, .98)), (10.8, (-.025, -.440, 1.420), (-.56, .10, .82), (.10, -.98, .15)), (12, (.035, -.540, 1.270), (-.46, -.68, .58), (.40, -.66, -.64)),
+            (13, (.095, -.560, 1.120), (-.18, -.95, .25), (.52, -.28, -.80)), (14.2, (.185, -.560, 1.000), (.20, -.95, -.20), (.70, .02, -.70)), (15.8, (.262, -.525, .915), (.56, -.72, -.40), (.66, .12, -.74)), (18.8, (.264, -.520, .908), (.57, -.71, -.41), (.66, .12, -.74)),
+            (24, (.165, -.510, .950), (.02, -.99, -.05), (.20, -.10, -.97)), (30, (.070, -.430, .950), (-.70, -.60, .38), (-.05, -.70, -.70)), (37, None), (42, None))
+    C.chaves("segue", (1, 1), (5, 0), (34, 0), (42, 1))
+    C.chaves("pegaR", (1, None), (3, 595), (6, 490), (8, 430), (9.5, 425), (11, 340), (12.6, 262), (19, 255), (31, 600), (38, None), (42, None))
+    C["soltaR"] = C.curva((1, 0), (9, 0), (10.6, 9), (12.6, 0), (20, 0), (23, 14), (29, 14), (32, 0), (42, 0))[:, None]
+    return c.acao(C, entra=3, sai=5, sai_panos=6, entra_panos=3, r_alto=.064)
+
+
 def atacar(c):
-    """Sobe por cima do ombro direito e racha reto; a lâmina prende, ele alavanca o cabo e não solta; solta com o pé."""
+    """`work-loop`, o ofício. Sobe por cima do ombro direito e racha reto; a lâmina prende, ele alavanca o cabo e não solta; solta com o pé."""
     T = 50
     C = Canais(T, c.f.parado)
     C.chaves("quadril", (1, None), (4, (0, .018, -.052)), (9, (-.026, .034, -.034)), (13.5, (-.042, .046, -.010)), (15, (-.040, .040, -.008)), (16, (-.024, .004, -.040)), (18, (.004, -.062, -.186)), (20, (.004, -.058, -.198)), (23, (0, -.018, -.146)),
@@ -282,7 +311,7 @@ def _solta(n, T):
 CORPO = ["cabeca", "cabelo", "barba", "velo", "tunica_tronco", "calca_E", "calca_D", "cinto"]
 FICHA = A.Ficha(
     slug="estevao-gil", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=.0165, minimo=(24, 36, 18), pega=pega, prona=.56, parado=PARADO, vel=VEL,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": atacar, "hit": apanhar, "alert": alertar, "death": morrer},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": golpear, "hit": apanhar, "alert": alertar, "death": morrer, "work-loop": atacar},
     obst={"Head": ("cabeca", "cabelo", "barba"), "Spine2": ("velo", "mechas", "tunica_tronco"), "Spine1": ("velo", "mechas"), "Hips": ("velo", "mechas", "tunica_saia")}, obst_alto={"Spine2": ("velo",), "Spine1": ("velo",)}, r_alto=.062, r_ante=.050, r_mao=.052,
     op={"Right": dict(torce=60, dobra=34, lat=(12, 66)), "Left": dict(torce=48, dobra=36, lat=(4, 60))},
     grupos=lambda: [
@@ -290,8 +319,8 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_cunha", (-.64, -.77), 40, w=7.2, z=.10, lado=22, prumo=1.0)], ["cunha"], ["velo", "tunica_saia", "calca_E", "calca_D"], .002, alav=.05, minimo_w=.5)],
     brisa=lambda T: np.c_[onda(T, (1, .5, .1), (3, .3, .4)), onda(T, (1, .4, 0), (2, .3, .2)), np.zeros(T)],
     sem_mao=lambda n, T: _solta(n, T),
-    poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 15), ("attack", 18), ("attack", 35), ("hit", 6), ("death", 70)],
-    quadro={"attack": (2.7, (-.02, -.45, .92)), "death": (2.3, (-.1, -.2, .75))},
+    poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 9), ("attack", 13), ("attack", 16), ("work-loop", 18), ("death", 70)],
+    quadro={"attack": (2.9, (-.02, -.40, 1.05)), "work-loop": (2.7, (-.02, -.45, .92)), "death": (2.3, (-.1, -.2, .75))},
     saia=dict(cima=[f"sec_tunica_{k}" for k in "FTED"], baixo=[], pano=["tunica_saia"], pernas=["calca_E", "calca_D"], coxa=.05, joelho=.04, quadril=.08, folga=.018),
     medir=dict(apoios=dict(pe_D=(["bota_D"], ["RightFoot", "RightToeBase"], 1, 17), pe_E=(["bota_E"], ["LeftFoot", "LeftToeBase"], 1, 17), joelho_D=(["calca_D"], ["RightLeg"], 25, 31), quadril_D=(["calca_D"], ["RightUpLeg"], 40, 43), joelho_E=(["calca_E"], ["LeftLeg"], 25, 31)),
                arma=["machado"], pano=["tunica_saia", "tunica_avesso", "velo", "mechas", "cunha"], mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["bota_E"], "Right": ["bota_D"]},

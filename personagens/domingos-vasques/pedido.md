@@ -25,3 +25,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Revisor, rodada 1: três correções (perna no avental no `idle-loop`, camisa na correia da leve, ordem de regeração). Todas com o Animador.
 - 2026-12-23 — Animador fechou as três correções; Diretor conferiu. Revisor, rodada 2.
 - 2026-12-23 — Revisor aprovou na rodada 2; Diretor aprovou. Pronto.
+- 2026-12-24 — `attack` de combate entregue; o antigo virou `work-loop`. Diretor aprovou; Revisor confere.

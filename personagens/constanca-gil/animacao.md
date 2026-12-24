@@ -1,6 +1,6 @@
 # Constança Gil: animação
 
-Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (62 ossos). Descanso em T-pose; só os `sec_saia_*2` usam escala, em `walk-loop`, `run-loop`, `attack` e `death`.
+Oito ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (62 ossos). Descanso em T-pose; só os `sec_saia_*2` usam escala, em `walk-loop`, `run-loop`, `attack`, `work-loop` e `death`.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
@@ -8,13 +8,17 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 1–101 | 3,33 | sim | 0 | balança 8 mm em quatro tempos; a esquerda abre e fecha; a cabeça vai de um lado ao outro |
 | `walk-loop` | 1–31 | 1,00 | sim | **0,90 m/s** | pé D apoia no 1, pé E no 16 |
 | `run-loop` | 1–21 | 0,67 | sim | **2,45 m/s** | pé D apoia no 1, pé E no 11; a esquerda na altura da saia |
-| `attack` | 1–36 | 1,17 | não | 0 (pé E avança 35 cm e volta) | a foice abre para fora e para trás 1–7, na altura do rosto, peso no pé D; o pé E investe 5–9; arco de fora para dentro 9–12; a esquerda **agarra 10–12**; **acerto 13–14 = 0,43 s**; puxa até o quadril 15–17 com giro de bacia; segura até o 23; cancelável do 28 |
+| `attack` | 1–38 | 1,23 | não | 0 (pé E avança 35 cm e volta) | a foice sobe atrás do ombro direito 1–8, tronco aberto, a esquerda se estende para o inimigo; investe com o pé esquerdo e **corta em diagonal 9–15**, do ombro direito dela para baixo e para a esquerda; **acerta no 12 (0,37 s)**; freia e segura 16–19, com a esquerda aberta protegendo o rosto; recua o pé e volta à guarda; cancelável do 23 |
 | `hit` | 1–15 | 0,47 | não | 0 (pé D recua 8,5 cm e volta) | mão no rosto no 4; corpo todo girado no 6; a saia chega ~3 quadros depois |
 | `alert` | 1–75 | 2,47 | não | 0 | cabeça inclina e palma sobe 14–20; cabo bate na coxa no 27, 34, 41 e 48; espera 49–58; volta |
 | `death` | 1–65 | 2,13 | não, segure o fim | 0 | larga a foice 3–5, ela bate no chão no 17 e para no 22; joelho D no 14, joelho E no 20; mão E no chão no 32; senta 32–38; deita 40–52; pernas estendem até o 57; a saia murcha, freia do 57 em diante e para no 65 |
+| `work-loop` | 1–36 | 1,17 | sim | 0 (pé E avança 35 cm e volta) | a foice abre para fora e para trás 1–7, na altura do rosto, peso no pé D; o pé E investe 5–9; arco de fora para dentro 9–12; a esquerda **agarra 10–12**; corta 13–14; puxa até o quadril 15–17 com giro de bacia; segura até o 23 |
 
-- No `attack`, a esquerda agarra a 0,70 m à frente dela, 0,96 m do chão, e puxa até 0,52 m. A foice vai de 1,60 m de altura, atrás do ombro, a 1,16 m à frente e
-  0,86 m do chão. Dano só em 13–14. A lâmina nunca passa a menos de 178 mm da mão esquerda (mínimo pedido: 60).
+- **Golpe do `attack`:** um só. Janela de dano nos quadros **11 a 13**. A lâmina vem de trás do ombro direito, a 1,84 m do chão no 9; passa a 1,52 m no 11, entra na
+  frente dela a 1,31–1,18 m no 12 e sai a 1,0 m no 13: do ombro ao peito de um homem de 1,80 m. Alcance da ponta: de 1,00 a 1,17 m à frente do ponto de partida, de 16° à
+  direita a 15° à esquerda. Corre a 12 a 17 m/s. A lâmina nunca passa a menos de 149 mm da mão esquerda (mínimo pedido: 60). Ela não tira os olhos da frente.
+- **`work-loop`** é a ceifa, sem dano: a esquerda agarra a 0,70 m à frente dela, 0,96 m do chão, e puxa até 0,52 m; a foice corta em 13–14, a 0,86 m do chão, e nunca
+  passa a menos de 178 mm da mão esquerda. Começa e acaba no quadro 1 do `idle-loop`: repete sem salto.
 - Na `death`, corpo de 1,48 × 0,72 m; com a foice caída ao lado, 1,56 × 0,90 m. O chapéu fica atado. Sem sangue.
 
 ## Medidas (pior quadro de todos, mm, cheia / leve)
@@ -24,10 +28,11 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 0,0 / 0,0 | 0,1 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `walk-loop` | 0,1 / 0,2 | 0,1 / 0,2 | 2,3 / 0,1 | 0 / 0 | não | 0,0 |
 | `run-loop` | 0,1 / 0,2 | 0,1 / 0,3 | 3,8 / 2,8 | 0 / 0,4 | não | 0,0 |
-| `attack` | 0,1 / 0,4 | 0,1 / 0,5 | 2,4 / 3,8 | 0 / 0 | não | 0,0 |
+| `attack` | 0,0 / 0,0 | 0,2 / 0,6 | 2,8 / 2,1 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,2 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,1 / 0,2 | 0 / 0 | 0 / 0 | não | 0,0 |
 | `death` | ver abaixo | 0,1 / 0,2 até largar | 0 / 0 em repouso; 26 / 22 em trânsito, no 55 (até 25) | 0 / 0 | não | 0,0 no começo |
+| `work-loop` | 0,1 / 0,4 | 0,1 / 0,5 | 2,4 / 3,8 | 0 / 0 | não | 0,0 |
 
 `death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés), 4,2 (joelho D, 15–29), 10,6 (joelho E, 21–39, quando já rola de lado)
 e 1,9 (mão E, 32–40). Chão: o corpo entra 0,5; a foice 0,9; o pano 8,7 / 9,1 no 54 (limite 10) e 0 em repouso.
@@ -39,8 +44,9 @@ Fraco ou simplificado:
 - `alert`: o cabo para a poucos milímetros da saia, sem afundar o pano.
 - `death`, furos da saia vistos de trás e do lado direito (onde o material tem uma face só). Quadros 19–28, 36–45 e 52–55:
   abrem furos escuros pequenos na barra e na lateral, nas duas versões. Os `.glb` saem com material de duas faces, que os fecha; no `.fbx`, ligar duas faces na engine. Somando seis vistas, a pior soma é 27 cm² na cheia (41; antes, 54 no 39) e 20 na leve (45).
-- A saia de baixo cruza a saia presa, na leve, até 21 mm na `death`, 26 no `attack` e 22 no `run-loop`. São duas camadas de pano: não aparece perna.
+- A saia de baixo cruza a saia presa, na leve, até 21 mm na `death`, 26 no `work-loop`, 19 no `attack` e 22 no `run-loop`. São duas camadas de pano: não aparece perna.
 - A saia é dobrada só por oito ossos: cai e assenta como pano pesado, sem as dobras miúdas de uma simulação de malha.
+- `attack`: a lâmina é fina e, vista de cima, fica de fio no 13; o corte se lê pelo braço, pelo passo e pela foice já do outro lado, do 14 em diante. O chapéu cobre parte do rosto a 52°.
 - Não há osso de olho: o olhar é a cabeça.
 
 ## Ossos extras
@@ -52,11 +58,11 @@ Fraco ou simplificado:
 | `sec_lenco` | `mixamorig:Neck` | ponta do lenço nas costas |
 | `sec_arma` | `mixamorig:RightHand` | foice: parada na mão, solta na `death` |
 
-Em `walk-loop`, `run-loop`, `attack` e `death`, a saia é simulada (`comum/saia.py`) direto nesses oito ossos, com inércia, peso, contato com as
+Em `walk-loop`, `run-loop`, `attack`, `work-loop` e `death`, a saia é simulada (`comum/saia.py`) direto nesses oito ossos, com inércia, peso, contato com as
 pernas e chão. Eles giram, se deslocam até 123 mm, e os `2` usam escala de 0,37 a 1,32.
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue em
-`attack`, `hit` e `death` (a queda do pano já vem simulada), e nunca ponha mola em `sec_arma`.
+`attack`, `work-loop`, `hit` e `death` (a queda do pano já vem simulada), e nunca ponha mola em `sec_arma`.
 
 | Ossos | Godot `SpringBoneSimulator3D` (rigidez / arrasto / gravidade / raio) | Unity Dynamic Bone (damping / elasticity / stiffness / inert) |
 |---|---|---|
@@ -71,26 +77,26 @@ Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. Não
 reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,05 mm, no `.glb` e no `.fbx`,
 fora os vértices da gola, que `comum/gola.py` acerta na exportação para fechar frestas.
 
-Em `walk-loop`, `run-loop`, `attack` e `death`, os `sec_saia_*` trazem chaves de **escala e de posição**. Não filtre esses canais na importação,
+Em `walk-loop`, `run-loop`, `attack`, `work-loop` e `death`, os `sec_saia_*` trazem chaves de **escala e de posição**. Não filtre esses canais na importação,
 senão a saia sai do lugar e as pernas aparecem.
-Todo `sec_*` tem giro, posição e escala gravados nas sete ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
+Todo `sec_*` tem giro, posição e escala gravados nas oito ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
   Na importação, desligue *Remove Immutable Tracks* (vem ligado): ele apaga os canais parados dos `sec_*`, e o pano volta a herdar a escala da ação anterior.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
-- **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `constanca-gil.001|attack`; marque *Loop Time* nos três `-loop`.
+- **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `constanca-gil.001|attack`; marque *Loop Time* nos quatro `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e a `death` perde a foice caindo e a saia no chão.
 - **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`,
   `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
 - **Blender**: o importador de FBX liga `sec_saia_E2` e `sec_saia_D2` ao osso-pai (*Connected*) e ignora a posição deles: desligue
   *Connected* nos dois, ou use o `.glb`.
-- **Emendas**: `attack`, `hit` e `alert` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
+- **Emendas**: `attack`, `hit`, `alert` e `work-loop` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
   cancelar no meio ou entrar em `walk-loop` e `run-loop`, misture 0,12 a 0,20 s.
 - **Andar**: os ciclos ficam no lugar. Mova a raiz na velocidade da tabela; em outra velocidade, mude o `speed_scale` na mesma razão.
 
 ## O que se perde no Mixamo
 O `constanca-gil_mixamo.fbx` tem só os 52 ossos padrão e nenhuma ação. Lá, saia, lenço e foice vão presos ao osso-pai:
-sem balanço de pano, sem foice caindo na morte. As sete ações daqui não passam pelo Mixamo.
+sem balanço de pano, sem foice caindo na morte. As oito ações daqui não passam pelo Mixamo.
 
 ## Regerar
 `python3 personagens/constanca-gil/animacao.py base|resolver|medir|exportar|gifs|imagens` (uso no topo do arquivo). As prévias estão em

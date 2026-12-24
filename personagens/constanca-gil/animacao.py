@@ -1,4 +1,4 @@
-"""Animações da Constança (setor Animador): sete ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações da Constança (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/constanca-gil/animacao.py base TRAB                    # malha do modelo.py, sem exportar
@@ -153,8 +153,41 @@ def _lamina(c, giro=33.0, n=(0, 0, 1)):
     return tuple(c * 365), tuple((c * np.cos(g) + np.cross(n, c) * np.sin(g)) * 338)
 
 
+def cortar(c):
+    """O golpe: foice erguida por cima do ombro direito, investida com o pé esquerdo e corte em diagonal, do ombro à cintura de quem está na frente; a mão esquerda aberta protege o rosto; ela freia o braço e volta à guarda."""
+    T = 38
+    C = Canais(T, c.f.parado)
+    C.chaves("quadril", (1, None), (4, (-.020, .066, -.046)), (6.5, (-.032, .088, -.056)), (8.3, (-.032, .084, -.058)), (10, (-.006, -.050, -.082)), (12, (.020, -.200, -.118)), (14.5, (.036, -.245, -.152)), (17.5, (.036, -.240, -.148)), (23, (.014, -.120, -.092)), (30, (0, .024, -.044)), (35, None), (38, None))
+    C.chaves("quadril_r", (1, None), (4, (0, 0, -9)), (6.5, (-3, 0, -19)), (8.3, (-3, 0, -20)), (10, (4, 0, -7)), (12, (9, 0, 9)), (14.5, (12, 0, 19)), (17.5, (11, 0, 19)), (24, (5, 0, 7)), (31, (0, 0, 0)), (36, None), (38, None))
+    for n, g, w in (("sp0", 1.0, .8), ("sp1", 1.0, 1.0), ("sp2", .9, 1.1)):
+        C.chaves(n, (1, None), (4, (2 * g, 0, -6 * w)), (6.7, (-3 * g, 0, -11 * w)), (8.5, (-3 * g, 0, -11.5 * w)), (10.2, (4 * g, 0, -4 * w)), (12.2, (10 * g, 0, 6 * w)), (14.8, (12 * g, 0, 11 * w)), (17.8, (11 * g, 0, 11 * w)), (24, (8 * g, 0, 4 * w)), (31, (5 * g, 0, 0)), (36, None), (38, None))
+    # os olhos não saem do inimigo: pescoço e cabeça desfazem o giro do corpo
+    C.chaves("pesc", (1, None), (4, (4, 0, 9)), (6.5, (6, 0, 21)), (8.3, (6, 0, 22)), (10.4, (0, 0, 8)), (12.4, (-5, 0, -9)), (15, (-6, 0, -20)), (18, (-6, 0, -20)), (24, (2, 0, -8)), (33, None), (38, None))
+    C.chaves("cabeca", (1, None), (4, (-9, 0, 10)), (6.5, (-4, 0, 24)), (8.3, (-4, 0, 25)), (10.4, (-12, 0, 8)), (12.4, (-20, 0, -9)), (15, (-24, 0, -21)), (18, (-23, 0, -21)), (24, (-15, 0, -8)), (33, None), (38, None))
+    C.chaves("ombL", (1, None), (4, (0, -3, -14)), (8, (0, -5, -20)), (12, (0, -4, -8)), (15, (0, -2, 0)), (19, (0, -2, -2)), (28, (0, 3, -10)), (36, None), (38, None))
+    C.chaves("ombR", (1, None), (4, (0, -2, -6)), (6.5, (0, 10, -10)), (8.3, (0, 11, -10)), (10, (0, 8, 6)), (12, (0, 0, 22)), (14.5, (0, -4, 26)), (18, (0, -4, 25)), (27, (0, -5, 10)), (36, None), (38, None))
+    # o pé esquerdo entra com o golpe e volta depois dele; o direito empurra na ponta
+    C.chaves("peL", (1, None), (6.8, None), (11.2, (.158, -.470)), (22, (.158, -.470)), (28.5, None), (38, None))
+    C.chaves("altL", (1, 0), (6.8, 0), (8.9, .058), (11.2, 0), (22, 0), (25.2, .042), (28.5, 0), (38, 0))
+    C.chaves("incL", (1, 0), (6.4, 0), (8.2, -14), (10.9, 14), (12.4, 0), (21.5, 0), (24, 12), (27.4, -10), (29.5, 0), (38, 0))
+    C.chaves("incR", (1, 0), (7.5, 0), (11, -16), (14.5, -27), (18, -25), (25, 0), (38, 0))
+    # esquerda (mundo): aberta entre o rosto dela e o inimigo, fora do caminho da lâmina
+    C["segue"] = C.curva((1, 1), (3, 0), (32, 0), (T, 1))[:, None]
+    C.chaves("maoL", (1, None), (4, (.180, -.390, 1.170)), (6.5, (.150, -.400, 1.270)), (8.5, (.150, -.420, 1.280)), (12, (.280, -.660, 1.210)), (14.5, (.335, -.720, 1.165)), (18, (.335, -.715, 1.165)), (24, (.240, -.460, 1.090)), (33, None), (38, None))
+    C.chaves("dedL", (1, None), (4, (-.15, -.70, .70)), (6.5, (-.12, -.40, .90)), (12, (-.08, -.55, .83)), (18, (-.08, -.60, .80)), (25, (-.15, -.80, .55)), (33, None), (38, None))
+    C.chaves("palL", (1, None), (4, (-.60, -.55, -.55)), (6.5, (-.45, -.85, -.35)), (12, (-.45, -.85, -.35)), (18, (-.45, -.85, -.35)), (25, (-.60, -.55, -.55)), (33, None), (38, None))
+    g = C.curva((1, 0), (4, -.2), (8, -.3), (13, -.2), (20, -.1), (30, 0), (38, 0))[:, None]
+    C["mao_deL"] = np.array(ABERTA) * (1 - g) + np.array(AGARRA) * g
+    # direita: sobe para trás do ombro, corta do alto direito ao baixo esquerdo e freia à frente do quadril esquerdo
+    L = _lamina
+    foice(C, (1, None), (3.5, (-370, -110, 1120), *L((-.45, -.60, .66), n=(.60, .20, .75))), (5.4, (-425, 30, 1370), *L((-.45, .05, .88), n=(.80, .25, .45))), (6.8, (-445, 110, 1470), *L((-.36, .46, .81), n=(.85, .25, .25))), (8.4, (-448, 108, 1482), *L((-.36, .47, .80), n=(.85, .25, .25))),
+          (10, (-330, -330, 1490), *L((-.32, -.34, .88), n=(.76, .20, .35))), (11, (-240, -600, 1410), *L((-.26, -.80, .54), n=(.80, .10, .45))), (12, (-95, -790, 1280), *L((-.08, -.98, .14), n=(.80, .03, .55))), (13, (85, -770, 1120), *L((.34, -.93, -.10), n=(.64, .10, .68))),
+          (14, (220, -690, 1000), *L((.68, -.70, -.20), n=(.54, .24, .68))), (15.4, (285, -600, 940), *L((.84, -.48, -.24), n=(.50, .25, .70))), (18, (288, -594, 936), *L((.84, -.47, -.25), n=(.50, .25, .70))), (23, (-10, -500, 900), *L((.12, -.96, -.22), n=(.15, -.10, .98))), (28, (-190, -370, 890), *L((-.10, -.96, -.24), n=(-.05, -.15, 1))), (34, None), (38, None))
+    return c.acao(C, entra=3, sai=5, sai_panos=6, entra_panos=3, saia=ANDA)
+
+
 def ceifar(c):
-    """Abre o braço para fora e para trás com o peso no pé direito; investe com o esquerdo, a mão esquerda agarra à frente, a foice desce num arco
+    """`work-loop`, o ofício. Abre o braço para fora e para trás com o peso no pé direito; investe com o esquerdo, a mão esquerda agarra à frente, a foice desce num arco
     grande de fora para dentro e volta puxada até o quadril, com a bacia e o tronco girando juntos; segura o peso, repara, solta e recua."""
     T = 36
     C = Canais(T, c.f.parado)
@@ -294,7 +327,7 @@ def morrer(c):
 SAIA1 = ["saia_de_baixo"]
 FICHA = A.Ficha(
     slug="constanca-gil", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=.0148, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": ceifar, "hit": apanhar, "alert": escutar, "death": morrer},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": cortar, "hit": apanhar, "alert": escutar, "death": morrer, "work-loop": ceifar},
     saia=dict(cima=[f"sec_saia_{k}1" for k in "FTED"], baixo=[f"sec_saia_{k}2" for k in "FTED"], pano=["saia_de_baixo", "saia_presa"], pernas=["meia_E", "meia_D", "sapato_E", "sapato_D"], coxa=.080, joelho=.058, quadril=.10, folga=.014),
     obst={"Head": ("cabeca", "lenco", "chapeu"), "Spine2": ("vestido_corpo", "vestido_gola"), "Spine1": ("vestido_corpo",), "Hips": ("vestido_corpo", "saia_presa", "cinto")}, obst_alto={"Spine2": ("vestido_corpo",), "Spine1": ("vestido_corpo",)},
     r_alto=.056, r_ante=.044, r_mao=.040,
@@ -305,8 +338,8 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_lenco", (0, 1), 60, w=9.0, z=.28, lado=20)], ["lenco_queda"], ["vestido_corpo", "vestido_gola"], .003, alav=.03, minimo_w=.5)],
     brisa=lambda T: np.c_[onda(T, (1, .5, .1), (3, .3, .4)), onda(T, (1, .4, 0), (2, .3, .2)), np.zeros(T)],
     sem_mao=lambda n, T: {"Left": np.ones(T), "Right": (np.arange(T) >= 2) * 1.0 if n == "death" else np.zeros(T)},
-    quadro={"attack": (2.4, (0, -.30, .82)), "death": (2.2, (0, -.2, .62))},
-    poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 4), ("attack", 9), ("attack", 14), ("attack", 20), ("hit", 5), ("death", 65)],
+    quadro={"attack": (2.5, (0, -.35, .92)), "work-loop": (2.4, (0, -.30, .82)), "death": (2.2, (0, -.2, .62))},
+    poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 4), ("attack", 8), ("attack", 12), ("attack", 16), ("work-loop", 14), ("death", 65)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 1, 9), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 1, 15), joelho_D=(["meia_D"], ["RightLeg"], 15, 29), joelho_E=(["meia_E"], ["LeftLeg"], 21, 39), mao_E=(["mao_E"], ["LeftHand"], 32, 40)),
                arma=["foice"], pano=["saia_de_baixo", "saia_avesso", "saia_presa", "presa_avesso", "saia_aba", "remendo", "lenco_queda", "cinto", "forro"], mao={"Left": ["mao_E", "dedais"], "Right": ["mao_D"]},
                sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},

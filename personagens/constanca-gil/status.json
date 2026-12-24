@@ -35,14 +35,14 @@
     },
     "animador": {
       "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "correcao",
-      "nota": "Ataque de combate e animação de trabalho"
+      "estado": "aprovado",
+      "nota": "Ataque de combate aprovado",
+      "fim": "2026-12-24T00:49:37+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-23T13:49:24+00:00",
-      "estado": "aprovado",
-      "nota": "Aprovado na rodada 2",
-      "fim": "2026-12-23T14:19:27+00:00"
+      "inicio": "2026-12-24T00:49:37+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo o ataque novo"
     },
     "aprovacao": {
       "inicio": "2026-12-23T14:19:27+00:00",
@@ -50,6 +50,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-23T23:24:27+00:00",
+  "atualizado": "2026-12-24T00:49:37+00:00",
   "rodada": 5
 }
