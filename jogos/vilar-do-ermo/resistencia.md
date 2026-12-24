@@ -17,6 +17,7 @@ Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), 
 - **Catarina** não recusa: "O meu já lá está. Não se escreve duas vezes."
 - **Afonso:** o motivo é ter visto os ossos do Vicente passarem de noite, não ter visto o irmão esfriar.
 - **Pero:** guarda a vila de cabeça. Se ele esquece, esquecem todos.
+- **Motivo de cada lugar:** seção "Onde se escondem" de `personagens/camponeses/resistencia.md`, no branch de Personagens. Na Lapa, o Afonso luta na sala larga: a funda não cabe na passagem de 2,4 m. Na cripta, as cinco velas são da vigília deles pelos mortos. No Lameiro, cortam os juncos para não haver com que trançar capas.
 
 ## 1. O ciclo
 | Etapa | Gatilho | O que acontece | O que o jogador vê | O que ele pode fazer |
@@ -75,7 +76,7 @@ Domingos, Estêvão, Constança e os chefes das cidades não lideram: já têm o
 | Casa | Fila | O último não dá o nome porque |
 |---|---|---|
 | Acampamento | Maria, Martim, **Catarina** | O dela já está no livro: é uma dos sete |
-| Serra | Sancha, **Afonso** | O irmão, Vicente, deu o dele, e Afonso viu o que custou |
+| Serra | Sancha, **Afonso** | O irmão, Vicente, deu o dele, e Afonso viu passar os ossos do Vicente |
 | Subterrâneo **fora da vila** (gruta, galeria, cripta de ermida) | Martim, **Afonso** | O mesmo |
 | Subterrâneo **na vila** | Guiomar (adegas da rua da ponte), **Pero** (cripta do adro) | Dorme de queixo atado para não o dizer |
 
@@ -91,7 +92,7 @@ Fica no herói, passa de um nível a outro e guarda **três fatos**, sempre o ma
 |---|---|---|
 | Por onde ele entrou | 4 pessoas esperam nessa entrada; a outra fica com 2 | "Já sabem por onde você entra" |
 | Com o que ele mais feriu | A resposta do hábito (`defesas.md`, 3), igual | As de hoje |
-| O que fez com o último líder | Seção 5 | "Souberam da Maria" |
+| O que fez com o último líder | Seção 5 | "Souberam da Fornada" |
 
 ## 3. O que eles fazem
 Uma ação por vez. Começam na primeira linha e sobem **uma por ação tentada**; no Inverno começam na segunda. Falta de Gente faz descer.
