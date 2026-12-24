@@ -6,12 +6,22 @@ Uso:
         [--cheia]            versão cheia (o padrão é a leve, quando existe)
         [--lado 1024]        tamanho máximo das texturas
         [--kits 0,1,6]       níveis de equipamento (só quem tem kits/)
+        [--de origin/ramo]   lê do git, e não da pasta personagens/ (ver "De outro ramo")
+        [--soltos flecha]    objetos de props/ que o jogo desenha à parte (versão leve, se houver)
+        [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
+        [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
     python3 estudio-jogos/importar_personagem.py <jogo>      # sincroniza o elenco inteiro
 
 A lista fica em projeto/dados/elenco.json, que vai para o git junto com velocidades e
 tempo dos golpes, lidos do animacao.md. Os modelos em projeto/elenco/ são cópias: ficam
 fora do git e são refeitos daqui sempre que o personagem mudar.
 O jogo `sala-de-teste` é o projeto-base do estúdio.
+
+De outro ramo: o Estúdio de Personagens trabalha no ramo dele, e a pasta personagens/ daqui pode
+estar velha. Com `--de <ref>` os arquivos saem do git (`git show`), sem mexer em nenhuma pasta nem
+trocar de ramo. A ref vira um commit fixo em elenco.json (`opcoes.commit`, por personagem): quem
+sincronizar depois recebe exatamente os mesmos arquivos. Para pegar uma versão mais nova, rode de
+novo com `--de`. Sem `--de`, tudo continua vindo da pasta local.
 """
 
 from __future__ import annotations
@@ -23,9 +33,10 @@ import json
 import pathlib
 import re
 import struct
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
-from comum import PERSONAGENS, projeto
+from comum import PERSONAGENS, RAIZ, projeto
 
 VERSAO_RECEITA = "2"  # mude quando a preparação do .glb mudar, para refazer as cópias
 ENCAIXES = ["cabeca", "peito", "bracos", "pernas", "pes", "arma"]
@@ -46,6 +57,49 @@ animation/remove_immutable_tracks=false
 meshes/generate_lods=true
 gltf/embedded_image_handling=2
 """
+# Malhas a mais que a Godot gera para ver de longe e para a sombra: pesam na página e, com câmera fixa e sombra simples, nunca aparecem.
+IMPORT_ENXUTO = IMPORT.replace("generate_lods=true", "generate_lods=false\nmeshes/create_shadow_meshes=false")
+
+
+class Fonte:
+    """De onde se lê um personagem: a pasta local ou, com `commit`, o git. Nunca escreve em nenhum dos dois."""
+
+    def __init__(self, slug: str, opcoes: dict):
+        self.slug, self.commit = slug, opcoes.get("commit", "")
+        if not self.commit:
+            self.nomes = {str(p.relative_to(PERSONAGENS / slug)) for p in (PERSONAGENS / slug).rglob("*") if p.is_file()}
+            return
+        if _git("cat-file", "-e", f"{self.commit}^{{commit}}") is None:  # clone novo: ainda não tem o ramo de lá
+            _git("fetch", "origin", self.commit)
+        lista = _git("ls-tree", "-r", "-z", "--name-only", f"{self.commit}:personagens/{slug}")
+        if lista is None and _git("cat-file", "-e", f"{self.commit}^{{commit}}") is None:
+            raise SystemExit(f"{slug}: o commit {self.commit[:9]} não está aqui nem no servidor. Baixe o ramo "
+                             f"({opcoes.get('ramo', '?')}) com git fetch, ou escolha outra versão com --de")
+        self.nomes = set((lista or b"").decode().split("\0")) - {""}
+
+    def __contains__(self, nome: str) -> bool:
+        return nome in self.nomes
+
+    def ler(self, nome: str) -> bytes:
+        if not self.commit:
+            return (PERSONAGENS / self.slug / nome).read_bytes()
+        dados = _git("show", f"{self.commit}:personagens/{self.slug}/{nome}")
+        if dados is None:
+            raise SystemExit(f"{self.slug}: não consegui ler {nome} no commit {self.commit[:9]}")
+        return dados
+
+
+def _git(*args: str) -> bytes | None:
+    r = subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def fixar(ref: str) -> dict:
+    """A ref de agora vira um commit: o ramo de lá pode andar que a cópia daqui não muda sozinha."""
+    commit = _git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}")
+    if commit is None:
+        raise SystemExit(f"não achei {ref} no git: rode git fetch antes")
+    return {"ramo": ref, "commit": commit.decode().strip()}
 
 
 def _num(t: str) -> float:
@@ -63,10 +117,51 @@ def ler_animacao(md: str) -> dict:
         v = re.search(r"\*\*(\d+[.,]\d+) m/s\*\*", linha)
         if v and acao in ("walk-loop", "run-loop"):
             dados.setdefault("andar_ms" if acao == "walk-loop" else "correr_ms", _num(v.group(1)))
-        i = re.search(r"\*\*(?:acerto|impacto|liberação)[^*]*?=\s*(\d+[.,]\d+) s\*\*", linha)
+        i = re.search(r"\*\*[^*]*?(?:acerto|impacto|liberação|acerta|dispara)[^*]*?(\d+[.,]\d+) s\)?\*\*", linha)
         if i:
             dados["impactos"].setdefault(acao, _num(i.group(1)))
     return dados
+
+
+def tirar_acoes(glb: bytes, fora: list[str]) -> bytes:
+    """O mesmo .glb sem estas ações. Os dados que só elas usavam saem junto; o resto fica igual, byte por byte."""
+    tam = struct.unpack_from("<I", glb, 12)[0]
+    gltf, bruto = json.loads(glb[20:20 + tam]), glb[28 + tam:]
+    if not any(a["name"] in fora for a in gltf.get("animations", [])):
+        return glb
+
+    def usados() -> set[int]:
+        s = {i for a in gltf.get("animations", []) for q in a["samplers"] for i in (q["input"], q["output"])}
+        for m in gltf.get("meshes", []):
+            for p in m["primitives"]:
+                s |= {p[k] for k in ("indices",) if k in p} | set(p["attributes"].values())
+                s |= {i for alvo in p.get("targets", []) for i in alvo.values()}
+        return s | {p["inverseBindMatrices"] for p in gltf.get("skins", []) if "inverseBindMatrices" in p}
+
+    antes = usados()
+    gltf["animations"] = [a for a in gltf["animations"] if a["name"] not in fora]
+    for i in antes - usados():  # o número de cada peça não pode mudar: ela fica, vazia
+        gltf["accessors"][i].pop("bufferView", None)
+        gltf["accessors"][i].pop("sparse", None)
+        gltf["accessors"][i]["count"] = 1
+    ficam = {a["bufferView"] for a in gltf["accessors"] if "bufferView" in a} | {im["bufferView"] for im in gltf.get("images", []) if "bufferView" in im}
+    partes, pos = [], 0
+    for i, v in enumerate(gltf["bufferViews"]):
+        ini = v.get("byteOffset", 0)
+        bloco = bruto[ini:ini + v["byteLength"]] if i in ficam else b"\0" * 4
+        v["byteOffset"], v["byteLength"] = pos, len(bloco)
+        bloco += b"\0" * (-len(bloco) % 4)
+        partes.append(bloco)
+        pos += len(bloco)
+    return _fechar(gltf, partes, pos)
+
+
+def _fechar(gltf: dict, partes: list[bytes], pos: int) -> bytes:
+    gltf["buffers"][0]["byteLength"] = pos
+    cab = json.dumps(gltf, separators=(",", ":")).encode()
+    cab += b" " * (-len(cab) % 4)
+    return (struct.pack("<4sII", b"glTF", 2, 28 + len(cab) + pos) + struct.pack("<I4s", len(cab), b"JSON")
+            + cab + struct.pack("<I4s", pos, b"BIN\0") + b"".join(partes))
 
 
 def encolher(glb: bytes, lado: int) -> bytes:
@@ -97,45 +192,46 @@ def encolher(glb: bytes, lado: int) -> bytes:
         bloco += b"\0" * (-len(bloco) % 4)
         partes.append(bloco)
         pos += len(bloco)
-    gltf["buffers"][0]["byteLength"] = pos
-    cab = json.dumps(gltf, separators=(",", ":")).encode()
-    cab += b" " * (-len(cab) % 4)
-    return (struct.pack("<4sII", b"glTF", 2, 28 + len(cab) + pos) + struct.pack("<I4s", len(cab), b"JSON")
-            + cab + struct.pack("<I4s", pos, b"BIN\0") + b"".join(partes))
+    return _fechar(gltf, partes, pos)
 
 
-def _copiar(tarefa: tuple[pathlib.Path, pathlib.Path, int]) -> bool:
-    origem, destino, lado = tarefa
-    dados = origem.read_bytes()
-    marca = hashlib.sha1(dados + f"{lado}|{VERSAO_RECEITA}|{IMPORT}".encode()).hexdigest()
+def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
+    fonte, nome, destino, opcoes = tarefa
+    lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
+    receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
+    dados = fonte.ler(nome)
+    marca = hashlib.sha1(dados + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}".encode()).hexdigest()
     selo = destino.with_suffix(".origem")
     if destino.exists() and selo.exists() and selo.read_text() == marca:
         return False
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_bytes(encolher(dados, lado))
-    destino.with_suffix(".glb.import").write_text(IMPORT, encoding="utf-8")
+    destino.write_bytes(encolher(tirar_acoes(dados, fora), lado))
+    destino.with_suffix(".glb.import").write_text(receita, encoding="utf-8")
     selo.write_text(marca)
     return True
 
 
 def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
-    pasta = PERSONAGENS / slug
-    if not pasta.is_dir():
-        raise SystemExit(f"personagem não existe: {slug}")
-    leve, cheia = pasta / f"{slug}_leve.glb", pasta / f"{slug}.glb"
+    pasta = Fonte(slug, opcoes)
+    if not pasta.nomes:
+        raise SystemExit(f"personagem não existe: {slug}" + (f" no commit {pasta.commit[:9]}" if pasta.commit else ""))
+    leve, cheia = f"{slug}_leve.glb", f"{slug}.glb"
     niveis = opcoes.get("niveis_kit", [])
-    corpo_kit = pasta / "kits/glb/corpo.glb"
-    origem = (corpo_kit if niveis and corpo_kit.exists()
-              else leve if leve.exists() and not opcoes.get("cheia") else cheia)
-    if not origem.exists():
-        raise SystemExit(f"{slug} ainda não tem modelo 3D ({cheia.name}): espere o Estúdio de Personagens entregar")
-    if not (pasta / "animacao.md").exists():
+    corpo_kit = "kits/glb/corpo.glb"
+    origem = (corpo_kit if niveis and corpo_kit in pasta
+              else leve if leve in pasta and not opcoes.get("cheia") else cheia)
+    if origem not in pasta:
+        raise SystemExit(f"{slug} ainda não tem modelo 3D ({cheia}): espere o Estúdio de Personagens entregar")
+    if "animacao.md" not in pasta:
         raise SystemExit(f"{slug} ainda não tem animações (animacao.md): espere o Estúdio de Personagens entregar")
-    lado = opcoes.get("lado", 1024)
-    desenho = json.loads((pasta / "design.json").read_text(encoding="utf-8")) if (pasta / "design.json").exists() else {}
-    ficha = {"nome": desenho.get("nome_exibicao", slug), "cena": f"res://elenco/{slug}/{origem.name}",
-             **ler_animacao((pasta / "animacao.md").read_text(encoding="utf-8")), "opcoes": opcoes}
-    tarefas = [(origem, pathlib.Path(slug) / origem.name, lado)]
+    desenho = json.loads(pasta.ler("design.json")) if "design.json" in pasta else {}
+
+    def no_jogo(nome: str) -> str:
+        return f"{slug}/{pathlib.PurePosixPath(nome).name}"
+
+    ficha = {"nome": desenho.get("nome_exibicao", slug), "cena": f"res://elenco/{no_jogo(origem)}",
+             **ler_animacao(pasta.ler("animacao.md").decode("utf-8")), "opcoes": opcoes}
+    copias = [origem]
     if niveis:
         if origem != corpo_kit:
             raise SystemExit(f"{slug} não tem kits de equipamento")
@@ -143,15 +239,21 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         for encaixe in ENCAIXES:
             pecas = ficha["kits"][encaixe] = {}
             for n in niveis:
-                peca = pasta / f"kits/glb/{encaixe}_t{n}.glb"
-                if peca.exists():
-                    pecas[str(n)] = f"res://elenco/{slug}/{peca.name}"
-                    tarefas.append((peca, pathlib.Path(slug) / peca.name, lado))
+                peca = f"kits/glb/{encaixe}_t{n}.glb"
+                if peca in pasta:
+                    pecas[str(n)] = f"res://elenco/{no_jogo(peca)}"
+                    copias.append(peca)
+    for solto in opcoes.get("soltos", []):
+        achado = next((n for n in (f"props/{solto}_leve.glb", f"props/{solto}.glb") if n in pasta), None)
+        if achado is None:
+            raise SystemExit(f"{slug} não tem o objeto solto {solto} (props/{solto}.glb)")
+        ficha.setdefault("soltos", {})[solto] = f"res://elenco/{no_jogo(achado)}"
+        copias.append(achado)
     faltou = [r for r, k in [("velocidade de andar", "andar_ms"), ("velocidade de correr", "correr_ms")] if k not in ficha]
     faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
     for f in faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
-    return ficha, tarefas
+    return ficha, [(pasta, nome, no_jogo(nome), opcoes) for nome in copias]
 
 
 def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
@@ -169,10 +271,10 @@ def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
             if k in antiga:
                 ficha[k] = antiga[k]
         elenco[slug] = ficha
-        tarefas += [(o, raiz / "elenco" / d, lado) for o, d, lado in t]
+        tarefas += [(fonte, nome, raiz / "elenco" / d, o) for fonte, nome, d, o in t]
     with ThreadPoolExecutor(4) as fila:
         mudou = sum(fila.map(_copiar, tarefas))
-    usados = {d.with_suffix("") for _, d, _ in tarefas}
+    usados = {t[2].with_suffix("") for t in tarefas}
     for selo in (raiz / "elenco").glob("*/*.origem"):
         if selo.with_suffix("") not in usados:
             for sobra in (selo, selo.with_suffix(".glb"), selo.with_suffix(".glb.import")):
@@ -192,8 +294,20 @@ if __name__ == "__main__":
     p.add_argument("--cheia", action="store_true")
     p.add_argument("--lado", type=int, default=1024)
     p.add_argument("--kits", default="")
+    p.add_argument("--de", default="", metavar="REF")
+    p.add_argument("--soltos", default="")
+    p.add_argument("--sem", default="")
+    p.add_argument("--enxuto", action="store_true")
     a = p.parse_args()
     op: dict = {"lado": a.lado}
+    if a.de:
+        op |= fixar(a.de)
+    if a.soltos:
+        op["soltos"] = a.soltos.split(",")
+    if a.enxuto:
+        op["enxuto"] = True
+    if a.sem:
+        op["sem"] = a.sem.split(",")
     if a.cheia:
         op["cheia"] = True
     if a.kits:

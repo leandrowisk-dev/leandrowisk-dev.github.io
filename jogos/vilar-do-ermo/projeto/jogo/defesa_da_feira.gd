@@ -30,6 +30,11 @@ func compor(os_quarteiroes: Array, conquistas: int, forca: int, sorte: RandomNum
 			b.posto = Regiao.em3(t["c"])
 			b.portas = (t["portas"] as Array).map(func(p: Dictionary) -> Vector2: return p["c"])
 			trechos.append({"t": t, "bando": b, "passo": Passo.ARMADA, "conta": 0.0, "entrou": -1.0, "carro": {}, "costas": false})
+	# a Fornada fecha a rua com o corpo; no quarteirão de quem vem direto do Casal, só gente comum até n = 2
+	if n < int(_r["quarto_quarteirao_desde_n"]) and quarteiroes.size() > 3:
+		for b: Bando in quarteiroes[3]:
+			b.so_comuns()
+	_trazer_especiais(0, func(_b: Bando) -> bool: return true)
 	var falsos := int(por_n(_r["trechos_falsos_por_n"], n))
 	for t: Dictionary in todos:
 		if t["falso"] and falsos > 0:

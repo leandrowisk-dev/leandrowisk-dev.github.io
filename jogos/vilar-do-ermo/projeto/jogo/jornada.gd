@@ -200,11 +200,11 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	var aperto := Defesa.aperto("campo")
 	var b := Bando.novo(self, d["id"], d["c"], n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)))
 	var membros: Array = d["membros"]
-	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []))
+	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []), quer_especiais())
 	for i in membros.size():
 		b.por(tipos[i], membros[i]["c"])
 	# a ronda não anda só: os de trás ouvem a luta e chegam enquanto ela dura
-	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", [])):
+	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", []), quer_especiais()):
 		b.por(t, d["c"], true)
 	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
@@ -550,7 +550,8 @@ func estouro_pegou(quem: Array[Lutador]) -> void:
 
 func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
 	var c := conquista_em_luta()
-	return c.defesa.mira(alvo, ponto) if c else super(alvo, ponto)
+	var m := super(alvo, ponto)
+	return c.defesa.mira(m["alvo"], m["ponto"]) if c else m
 
 
 func tranqueira_perto(de: Vector3, ate: float) -> Dictionary:
@@ -823,6 +824,17 @@ func _todos_os_bandos() -> Array[Bando]:
 
 
 # --- morte ---
+
+## Quem já caiu algumas vezes no vale encontra a gente de antes, na estrada e nas cidades.
+func quer_especiais() -> bool:
+	return mortes < int(Dados.tabela("defesas")["folga"]["sem_especiais_no_vale_com"])
+
+
+## O contrário da folga: quem toma cidade sem cair nenhuma vez os encontra mais duros. A primeira morte desfaz.
+func dureza_dos_especiais() -> float:
+	var a: Dictionary = Dados.tabela("defesas")["aperto"]["sem_cair"]
+	return float(a["especiais_vezes"]) if mortes == 0 and mundo != null and mundo.conquistas() >= int(a["desde_n"]) else 1.0
+
 
 func _morreu() -> void:
 	estado = Estado.PERDENDO

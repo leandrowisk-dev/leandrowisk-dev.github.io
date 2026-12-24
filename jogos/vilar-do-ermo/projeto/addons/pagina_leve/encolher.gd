@@ -2,9 +2,11 @@
 extends EditorExportPlugin
 ## O Venâncio cheio tem dezenas de texturas e sozinho estoura o teto de 50 MB da página.
 ## Aqui elas saem com 256 pixels (brilho, metal e sombra, 128: na tela não se nota), só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
+## Nos outros a cor fica inteira e só relevo e brilho saem com 256: a 14 m de câmera não se nota.
 ## Quando chegar a versão leve dele, apague esta pasta e a linha [editor_plugins] do project.godot.
 
 const PASTA := "res://elenco/venancio-cardo/"
+const DOS_OUTROS := "res://elenco/"
 const LADO := 256
 const LADO_DO_BRILHO := 128
 const DE_COR: Array[StringName] = [&"albedo_texture", &"normal_texture", &"emission_texture"]
@@ -19,7 +21,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO, LADO_DO_BRILHO, 3])
+	return hash([LADO, LADO_DO_BRILHO, 4])
 
 
 func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
@@ -27,9 +29,10 @@ func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: Packe
 
 
 func _customize_scene(cena: Node, caminho: String) -> Node:
-	if not caminho.begins_with(PASTA):
+	if not caminho.begins_with(DOS_OUTROS):
 		return null
 	_feitas.clear()
+	var dele := caminho.begins_with(PASTA)
 	for malha: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		for i in malha.mesh.get_surface_count():
 			var m := malha.mesh.surface_get_material(i) as BaseMaterial3D
@@ -37,7 +40,10 @@ func _customize_scene(cena: Node, caminho: String) -> Node:
 				continue
 			for mapa in MAPAS:
 				var t := m.get(mapa) as Texture2D
-				if t:
+				if t and not dele:
+					if mapa not in [&"albedo_texture", &"emission_texture"]:
+						m.set(mapa, _menor(t, mapa == &"normal_texture", LADO))
+				elif t:
 					m.set(mapa, _menor(t, mapa == &"normal_texture", LADO if mapa in DE_COR else LADO_DO_BRILHO))
 	return cena
 

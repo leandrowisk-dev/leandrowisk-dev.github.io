@@ -47,6 +47,19 @@ func zona() -> String:
 	return terreno.zona(avanco())
 
 
+## Quanto a mais aguentam e batem os que lutam do próprio jeito. A Jornada aperta quem ainda não caiu.
+func dureza_dos_especiais() -> float:
+	return 1.0
+
+
+## Dá para ver este ponto na tela, com o Venâncio no meio? Quem atira de longe só mira daí. É a conta da tela deitada, a mesma
+## em todo aparelho: a regra não pode mudar com a janela.
+func no_quadro(p: Vector3) -> bool:
+	var q: Dictionary = regras["camera"]["quadro"]
+	var v := (p - frade.position).rotated(Vector3.UP, -deg_to_rad(float(regras["camera"]["volta"])))
+	return absf(v.x) <= float(q["lado"]) and v.z <= float(q["perto"]) and v.z >= -float(q["longe"])
+
+
 ## Contas do terço ocupadas: cada lacaio de pé, ou nascendo de um chamado já pago, ocupa uma.
 func contas() -> int:
 	return lacaios.size()

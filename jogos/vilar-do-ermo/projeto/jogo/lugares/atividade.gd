@@ -136,7 +136,7 @@ func chamar(quantos: int, de_m: float, capataz := false, tipos: Array = []) -> B
 	var f := mundo.conquistas()
 	var b := Bando.novo(luta, id, Vector2(centro.x, centro.z), f)
 	b.entram_com = quantos
-	for t in Bando.compor(luta.sorte, quantos, f, capataz, tipos):
+	for t in Bando.compor(luta.sorte, quantos, f, capataz, tipos, luta.quer_especiais()):
 		var onde := centro
 		for k in 14:
 			onde = centro + Vector3(de_m, 0, 0).rotated(Vector3.UP, luta.sorte.randf_range(0, TAU))

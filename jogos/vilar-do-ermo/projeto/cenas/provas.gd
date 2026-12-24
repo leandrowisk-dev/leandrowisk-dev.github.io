@@ -279,6 +279,46 @@ func na_vista_da_ronda() -> void:
 		j.frade.position = j.terreno.limitar(q.position, q.position + q.global_basis.z * 3.4, 0.3)
 
 
+## Só um deles em cena, a `m` metros, já na luta; o Venâncio fica parado e inteiro.
+static var _em_prova_ref: WeakRef
+
+var _em_prova: Campones:
+	get:
+		return _em_prova_ref.get_ref() if _em_prova_ref else null
+	set(c):
+		_em_prova_ref = weakref(c)
+
+
+func inimigo_novo(tipo: String, m: float) -> void:
+	if _em_prova:
+		j.camponeses.erase(_em_prova)
+		_em_prova.queue_free()
+	esvaziar()
+	_so([])
+	j.frade.vida = j.frade.vida_maxima
+	na_estrada_de("pedralva", 14.0)
+	_em_prova = Campones.novo(j, tipo, j.frade.position + Vector3(-0.85, 0, 0.5) * m)
+	j.receber_campones(_em_prova)
+	_em_prova.lutar()
+
+
+func derrubar_o_novo() -> void:
+	_em_prova.apanhar(9999, j.frade)
+
+
+## Em que ponto do golpe está quem se prova: "", "aviso" (na pose), "golpe" (já acertou), "queda".
+func ponto_do_golpe() -> String:
+	if _em_prova == null:
+		return ""
+	if not _em_prova.vivo():
+		return "queda"
+	if not _em_prova.golpeando():
+		return ""
+	if _em_prova.ator.tempo >= float(_em_prova.ator.ficha["impactos"]["attack"]):
+		return "golpe"
+	return "aviso" if _em_prova.ator.segurando() else "comeca"
+
+
 ## O que os roteiros perguntam.
 func estado() -> Dictionary:
 	var corre := _casal().mensageira

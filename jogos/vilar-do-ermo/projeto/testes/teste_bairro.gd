@@ -151,7 +151,7 @@ func teste_derrota_avisa_quem_derrubou() -> void:
 	await jogar(0.6)
 	igual(quem.size(), 0, "painel cedo demais")
 	await jogar(0.3)
-	igual(quem, ["a Restolha"], "quem derrubou")
+	igual(quem, ["Ceifeira"], "quem derrubou")
 	Eventos.perdeu.disconnect(ouvir)
 	await fechar()
 

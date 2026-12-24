@@ -130,8 +130,11 @@ func sair(de: String, para: String) -> void:
 	_perto_dita = false
 	_ha = 0.0
 	var forca := maxi(mundo.forca(de) - int(_r["forca_menos"]), 0)
-	var tipos := Bando.compor(luta.sorte, int(_r["pessoas"]), forca, int(_r["capatazes"]) > 0)
+	var tipos := Bando.compor(luta.sorte, int(_r["pessoas"]), forca, int(_r["capatazes"]) > 0, [], false)
 	_formar(tipos, forca)
+	if luta.quer_especiais():
+		for t: String in _r["especiais"]:
+			bando.trazer(t, _r["especiais"])
 	fase = Fase.MARCHA
 	Eventos.coluna_saiu.emit(origem, destino, tipos.size())
 

@@ -174,28 +174,35 @@ func teste_apanhar_no_meio_da_habilidade_nao_gasta_nada() -> void:
 	await fechar()
 
 
-func teste_tenaz_prende_e_bate_duas_vezes() -> void:
+func teste_martelo_prende_e_bate_de_novo() -> void:
 	await abrir()
 	var f: Dictionary = r["inimigos"]["domingos"]
 	var d := p.criar_campones("domingos", p.frade.position + Vector3(0, 0, -1.4), true)
 	d.olhar_para(p.frade.position)
-	d._golpear(p.frade)
-	await jogar(0.55)
-	confere(p.frade.agarrado > 0.0, "a tenaz devia prender aos 0,49 s")
-	igual(p.frade.vida, p.frade.vida_maxima, "prender não fere")
-	await jogar(0.7)
-	igual(p.frade.vida_maxima - p.frade.vida, int(f["dano"]) + int(f["dano_segundo"]), "as duas batidas valem")
+	d.golpear(p.frade)
+	var acerta := d.ate_acertar()
+	confere(acerta >= 0.65, "o aviso dura %.2f s" % acerta)
+	await jogar(acerta - 0.1)
+	igual(p.frade.vida, p.frade.vida_maxima, "a pausa no alto adia o acerto")
 	await jogar(0.2)
+	igual(p.frade.vida_maxima - p.frade.vida, int(f["dano"]), "a primeira batida")
+	confere(p.frade.agarrado > 0.0, "pegou: ele não larga")
+	await jogar(0.9)
+	igual(p.frade.vida_maxima - p.frade.vida, int(f["dano"]) + int(f["dano_segundo"]), "a segunda")
+	await jogar(0.3)
 	igual(p.frade.agarrado, 0.0, "solta")
-	await jogar(2.0)
-	# quem sai antes da mordida escapa das duas
-	var antes := p.frade.vida
+	await fechar()
+
+
+func teste_quem_sai_do_martelo_escapa_das_duas_batidas() -> void:
+	await abrir()
+	var d := p.criar_campones("domingos", p.frade.position + Vector3(0, 0, -1.4), true)
 	d.olhar_para(p.frade.position)
-	d._golpear(p.frade)
+	d.golpear(p.frade)
 	await jogar(0.3)
 	p.frade.position.x += 3.0
-	await jogar(1.2)
-	igual(p.frade.vida, antes, "escapou")
+	await jogar(1.0)
+	igual(p.frade.vida, p.frade.vida_maxima, "escapou")
 	await fechar()
 
 

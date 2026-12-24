@@ -234,9 +234,28 @@ def achado():
     return somar(1.7, *[(0.14 * i, 0.6 * sino(f, 1.2, 0.34)) for i, f in enumerate((392, 523, 784))])
 
 
+def arco():
+    """A corda estica: madeira que range e sobe."""
+    t = tempo(0.7)
+    return (0.6 * ruido(0.7, 300, 1400) * (np.sin(2 * np.pi * (14 + 16 * t) * t) > 0.55) + 0.25 * tom(150 + 130 * t, 0.7)) * np.sin(np.pi * np.clip(t / 0.75, 0, 1)) ** 0.8
+
+
+def flecha():
+    """A corda estala e o ar abre."""
+    t = tempo(0.45)
+    return somar(0.5, (0, tom(190 * np.exp(-t * 7) + 80, 0.45) * queda(0.45, 0.05)), (0, 0.6 * ruido(0.05, 900, 5000) * queda(0.05, 0.008)),
+                 (0.02, 0.55 * ruido(0.4, 1400, 5200) * queda(0.4, 0.09, 0.03)))
+
+
+def pa():
+    """Ferro largo que varre o ar e raspa a terra."""
+    t = tempo(0.55)
+    return 0.9 * ruido(0.55, 120, 900) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) ** 2 + 0.35 * ruido(0.55, 1200, 4200) * queda(0.55, 0.12, 0.12)
+
+
 SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
         estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
-        cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado]
+        cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 
 if __name__ == "__main__":
     for f in SONS:

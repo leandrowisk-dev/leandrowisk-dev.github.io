@@ -20,6 +20,11 @@ Conferido na nuvem com o projeto-base; o que não foi conferido está dito.
   `importar_personagem.py` cuida disso: não importe `.glb` à mão.
 - As animações são no lugar. O `Ator` ajusta o ritmo para o pé acompanhar a velocidade, entre
   0,5× e 2×: velocidade muito acima do dobro da corrida faz o pé patinar.
+- Personagem que ainda está no ramo do outro estúdio: `importar_personagem.py <jogo> <personagem> --de origin/<ramo>`. Lê pelo git,
+  sem trocar de ramo nem tocar em `personagens/`, e fixa o commit em `elenco.json`; quem sincroniza depois recebe os mesmos arquivos.
+  `--soltos flecha` traz um objeto de `props/` (em `ficha["soltos"]`), `--sem work-loop` deixa de fora ação que o jogo não usa,
+  `--enxuto` tira as malhas de longe e de sombra (só com câmera fixa e sombra simples).
+- Golpe ligeiro demais para se ler: `Ator.segurar(pose, segundos)` para o corpo na antecipação e solta no ritmo de sempre. É melhor que câmera lenta.
 - Kits: toda peça usa o esqueleto do corpo. O nível 0 é o visual de origem.
 - `projeto/elenco/` é cópia e não vai para o git. Texturas viram Basis Universal, que ocupam
   pouco na memória de vídeo.

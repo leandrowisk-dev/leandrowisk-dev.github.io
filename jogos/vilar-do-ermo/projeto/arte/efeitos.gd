@@ -41,7 +41,7 @@ func _ready() -> void:
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_clarao.albedo_color = Color(1.0, 0.9, 0.75, 0.45)
 	_montar_onda()
-	for i in 4:
+	for i in 6:  # três em volta dele, a vara, a flecha e um de folga
 		var a := AvisoNoChao.new()
 		_avisos.append(a)
 		add_child(a)
@@ -63,6 +63,11 @@ func _ready() -> void:
 	Eventos.tranqueira_ferida.connect(func(_i: String, onde: Vector3, _p: float) -> void: _soltar("terra", onde + Vector3(randf_range(-1.2, 1.2), 0.8, randf_range(-0.4, 0.4))))
 	_escutar_defesas()
 	Eventos.golpe_anunciado.connect(_avisar_golpe)
+	Eventos.risco_anunciado.connect(func(quem: Node3D, de: float, ate: float, meia: float, trava: float, s: float) -> void:
+		_aviso_livre().riscar(quem as Lutador, de, ate, meia, trava, s))
+	Eventos.pa_varreu.connect(func(onde: Vector3) -> void:
+		_soltar("terra", onde + Vector3(0, 0.15, 0))
+		camera.tremer(float(_r["tremor_golpe"])))
 	Eventos.exercito_avancou.connect(_mostrar_ordem)
 	Eventos.lacaio_estourou.connect(func(onde: Vector3, raio: float) -> void:
 		_soltar("ossos", onde + Vector3(0, 0.9, 0))
@@ -197,9 +202,13 @@ func _montar_onda() -> void:
 
 
 func _avisar_golpe(quem: Node3D, alcance: float, cone: float, segundos: float) -> void:
+	_aviso_livre().anunciar(quem as Lutador, alcance, cone, segundos)
+
+
+func _aviso_livre() -> AvisoNoChao:
 	var livre: AvisoNoChao = _avisos.pop_front()
 	_avisos.append(livre)
-	livre.anunciar(quem as Lutador, alcance, cone, segundos)
+	return livre
 
 
 func _montar_ordem() -> void:

@@ -30,17 +30,29 @@ A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; 
 - **Sem sangue, ferida nem carne exposta.** Verde-água só em quem é do Venâncio. Só adultos.
 - **Animal de camponês não tem `death`:** ele foge, com `run-loop`.
 
+## O que já chegou (24/12) e está em jogo
+Do ramo do Estúdio de Personagens, commit `0ffcd33`, fixo em `projeto/dados/elenco.json`.
+| Quem | Acerto real (desejado) | Como ficou no jogo | Ainda falta |
+|---|---|---|---|
+| **Sancha, a Garça** | flecha sai em 0,70 s (0,90) | Segura a mira por 0,5 s | `walk_back-loop`: ela recua correndo de costas viradas. Textura final da flecha |
+| **Martim, o Vara** | 0,40 s (0,60) | Segura o forcado atrás por 0,4 s | |
+| **Maria, a Fornada** | 0,43 s (0,65 e 0,85) | Segura a pá no alto por 0,45 s | `attack_2`, o giro largo: hoje a varrida é o único golpe |
+| **Domingos, o Cravo**, corrigido | 0,40 s | Segura 0,25 s; se pega, emenda outro golpe igual | A tenaz já não prende na animação: um `attack_2` de quem segura e bate seria melhor |
+
+Para todos os próximos: o tempo do acerto pode ser curto, mas **peçam uma pose de antecipação que aguente ficar parada 0,3 a 0,5 s** (arma no alto
+ou atrás, peso assentado, pano calmo). O jogo para ali para avisar. E escrevam o acerto sempre do mesmo jeito no `animacao.md`: `acerto em 0,40 s`.
+
 ## Primeira leva (até 6): o que mais muda o jogo pelo menor trabalho
 | # | O quê | Por que agora | O que falta |
 |---|---|---|---|
-| 1 | **Martim, o Vara** | Corpo e materiais já aprovados; alcance longo | Animar e revisar |
-| 2 | **Maria, a Fornada** | Já está sendo animada; fecha rua | Terminar e revisar |
+| 1 | **Martim, o Vara** | Alcance longo | **Chegou** |
+| 2 | **Maria, a Fornada** | Fecha rua | **Chegou**, sem `attack_2` |
 | 3 | **Lobo** | Primeiro animal que luta; cria o esqueleto canino | Tudo |
 | 4 | **Cão de guarda** | Mesmo esqueleto e movimentos do lobo; dá alarme a casais e ao arraial | Malha, `alert` latindo |
 | 5 | **Gralha** | 150 triângulos, sem esqueleto; faz o mundo parecer vivo e marca a terra tomada | Tudo, mas é pequeno |
 | 6 | **Venâncio leve com os kits** | Dobra o exército, de 7 para 14, e abre espaço para animais | Reduzir o que já existe |
 
-Fora da leva, mas em andamento lá: terminar a correção do **Domingos** (parado, a perna fura o avental). Ele já está no jogo.
+Fora da leva, também chegaram **Sancha, a Garça** e a correção do **Domingos**.
 
 ## Lista completa
 
@@ -49,11 +61,11 @@ Mesmas 7 animações para todos: `idle-loop`, `walk-loop`, `run-loop`, `attack`,
 
 | Nº | Quem | Por que o jogo precisa | Em que pé está (23/12) | Acerto desejado | Tamanho | Além das 7 |
 |---|---|---|---|---|---|---|
-| 1 | **Martim Peres, o Vara**, lavrador de forcado | Alcance de 2,4 m, passa por cima da primeira fila | Falta animar | 0,60 s | 1,84 m | |
-| 2 | **Maria Afonso, a Fornada**, padeira de pá | Ocupa a rua inteira; chefe de beco | Animando | 0,65 s a estocada | 1,76 m | `attack_2`: giro largo, 0,85 s |
+| 1 | **Martim Peres, o Vara**, lavrador de forcado | Alcance de 2,4 m, passa por cima da primeira fila | **Chegou** | 0,60 s | 1,84 m | |
+| 2 | **Maria Afonso, a Fornada**, padeira de pá | Ocupa a rua inteira; chefe de beco | **Chegou**, falta `attack_2` | 0,65 s a estocada | 1,76 m | `attack_2`: giro largo, 0,85 s |
 | 3 | **Venâncio leve**, o jogador | Hoje usa até 107,7 mil triângulos e 43 desenhos de uma cena de 250 mil e 150 | A versão cheia está aprovada | os de hoje: 0,33 s, `cast` 0,70 s, `summon` 1,27 s | o de hoje | Mantém as 10 ações. **Até 30 mil triângulos e 8 desenhos, com kit vestido**; kits 1 a 3 primeiro |
-| 4 | **Domingos Vasques, o Cravo**, ferrador | Já é o chefe da ponte | Correção do parado | já pronto: 0,67 e 0,87 s | 1,68 m | |
-| 5 | **Sancha Rodrigues, a Garça**, caçadora de arco | Primeira que ataca de longe: obriga a mandar o exército. O que mais muda a luta | No modelo | flecha sai em 0,90 s | 1,75 m | `walk_back-loop`; flecha solta, até 60 triângulos |
+| 4 | **Domingos Vasques, o Cravo**, ferrador | Já é o chefe da ponte | **Chegou corrigido** | um golpe só, 0,40 s | 1,68 m | |
+| 5 | **Sancha Rodrigues, a Garça**, caçadora de arco | Primeira que ataca de longe: obriga a mandar o exército. O que mais muda a luta | **Chegou**, falta `walk_back-loop` | flecha sai em 0,90 s | 1,75 m | `walk_back-loop`; flecha solta, até 60 triângulos |
 | 6 | **Pero Anes, o Moinha**, velho do mangual | Golpe em área, lento | Falta animar | 0,80 s | 1,60 m | |
 | 7 | **Afonso Pires, o Pedrisco**, pastor de funda | Atira e foge; anda com ovelhas | No modelo | pedra sai em 0,75 s | 1,58 m | pedra solta, até 20 triângulos |
 | 8 | **Catarina Esteves, a Rã**, lavadeira de batedor | Defende o vau; bate duas vezes, no lacaio | Nos materiais | 0,50 e 0,80 s | 1,50 m | |
@@ -125,7 +137,7 @@ Ordem: 21, 22, 28, 27, 25, 26, 23, 24. Até chegarem, os provisórios continuam.
 | 39 | **Estêvão:** `attack_miss`, golpe que erra e não prende. **Estêvão e Constança:** `walk_back-loop` | Hoje o jogo disfarça os dois |
 
 ### H. Pedidos do Combate (animações a mais em quem já existe)
-Detalhes e porquês em `combate.md`, seção 6.
+Detalhes e porquês em `combate.md`, seção 8.
 - **Venâncio:** sequência de 3 golpes em arco (0,20, 0,20 e 0,35 s) e gesto de ordem com o braço (0,35 s). Vale fazer junto da versão leve.
 - **Lacaio:** segundo golpe, diferente do primeiro (0,40 s).
 - **Domingos:** golpe que erra (0,50 s) e chamado, batendo o martelo na tenaz (0,80 s).

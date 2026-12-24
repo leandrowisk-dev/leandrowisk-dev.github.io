@@ -1,13 +1,14 @@
 {
   "_leia": "Defesa propria de cada tipo de lugar. Metros, segundos, m/s. Listas por_n = valor com 0, 1 e 2 ou mais conquistas. Pontos em (x, avanco). ligada = falso tira a defesa inteira, para medir uma de cada vez. Desenho em defesas.md; aqui so esta o que o jogo usa.",
   "folga": {
-    "_leia": "Ele caiu num quarteirao: a vila se da por salva. Por derrota ali (ate ate_derrotas), vao_por_grupo dos das casas nao voltam e os outros so entram com entram_com de pe. A partir da derrota forca_menos_com, cada uma tira 1 de F de quem ficou. No chefe, cada queda tira 1 de F dele e da guarda, ate chefe_ate.",
-    "ate_derrotas": 4, "vao_por_grupo": 1, "entram_com": 2, "forca_menos_com": 2, "chefe_ate": 3
+    "_leia": "Ele caiu num quarteirao: a vila se da por salva. Por derrota ali (ate ate_derrotas), vao_por_grupo dos das casas nao voltam e os outros so entram com entram_com de pe. A partir da derrota forca_menos_com, cada uma tira 1 de F de quem ficou. No chefe, cada queda tira 1 de F dele e da guarda, ate chefe_ate. sem_especiais_com = da derrota numero tanto em diante, vara, garca e fornada nao aparecem mais nesta cidade; vem quem viria sem eles. sem_especiais_no_vale_com = o mesmo, contando as mortes no vale inteiro.",
+    "ate_derrotas": 4, "vao_por_grupo": 1, "entram_com": 2, "forca_menos_com": 2, "chefe_ate": 3, "sem_especiais_com": 1, "sem_especiais_no_vale_com": 2
   },
   "aperto": {
-    "_leia": "Quanto apertam os grupos comuns de cada lugar, por n. de_casa_mais = gente a mais nas casas, por grupo. entram_com = com quantos de pe os das casas comecam a entrar (quanto maior, mais gente ao mesmo tempo). campo: chegam_depois = os que vem atras da ronda; forca_mais = F alem de n.",
+    "_leia": "Quanto apertam os grupos comuns de cada lugar, por n. de_casa_mais = gente a mais nas casas, por grupo. entram_com = com quantos de pe os das casas comecam a entrar (quanto maior, mais gente ao mesmo tempo). campo: chegam_depois = os que vem atras da ronda; forca_mais = F alem de n. sem_cair = quem ainda nao morreu no vale: vida e dano de vara, garca e fornada vezes isto, a partir de n cidades.",
     "casal": {"de_casa_mais_por_n": [0, 1, 1], "entram_com_por_n": [3, 3, 4]},
     "vila_de_ponte": {"de_casa_mais_por_n": [1, 2, 2], "entram_com_por_n": [3, 4, 4]},
+    "sem_cair": {"desde_n": 1, "especiais_vezes": 1.5},
     "campo": {"chegam_depois_por_n": [2, 3, 4], "entram_com": 3, "forca_mais_por_n": [0, 1, 1]}
   },
   "casal": {
@@ -15,12 +16,16 @@
     "mensageira": {"tipo": "vizinha", "corridas_por_n": [2, 2, 2], "velocidade": 2.6, "sai_apos_s": 0.7, "desiste_s": 20.0, "guarda_do_ferro_m": 6.0, "grupo_da_eira_m": 8.0, "sem_avancar_s": 5.0},
     "ferro": {"acorda_grupos_por_n": [1, 2, 2]},
     "eira_por_n": [[], ["capataz"], ["capataz", "rezadeira"]],
+    "especiais_por_n": [[], ["vara"], ["garca", "vara"]],
     "carro_no_nascente": {"desde_n": 1, "vida": 80}
   },
   "vila_de_ponte": {
     "ligada": true,
     "linha_1": {"centro": [270.0, 105.9], "raio": 2.6, "meio_angulo_graus": 70, "vagas": ["ajudante", "cepo", "ajudante", "cepo", "ajudante"], "capataz_atras_m": 2.0, "substitui_grupo": 3},
     "linha_2": {"centro": [270.0, 122.4], "raio": 2.6, "meio_angulo_graus": 70, "usa_grupo": 1, "vagas": 5, "capataz_atras_m": 2.0},
+    "segunda_fila_por_n": [[0, 0], [1, 0], [1, 1]],
+    "segunda_fila_atras_m": 1.0,
+    "especiais_por_n": [[], ["garca", "fornada"], ["garca", "fornada"]],
     "coberto_vezes": 0.5,
     "golpe_junto_a_cada_s": 3.6,
     "faixa_acesa_s": 0.5,
@@ -46,6 +51,7 @@
     "refugiado_no_quarto_desde_n": 2,
     "trechos_falsos_por_n": [0, 0, 1],
     "trecho": {"comprido_m": 10.0, "rua_ate_m": 4.0, "portas": 4, "porta_ate_m": 7.0, "longe_da_praca_m": 10.0, "longe_da_entrada_m": 9.0, "dispara_a_m_do_meio": 1.3},
+    "especiais_por_n": [["fornada"], ["fornada", "garca"], ["fornada", "garca"]],
     "vagas_minimas": 4,
     "aviso_s": 0.8,
     "sai_um_a_cada_s": 0.15,
@@ -64,7 +70,7 @@
     "golpe": {"ligada": true, "parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
   },
   "coluna": {
-    "ligada": true, "com_conquistas": 2, "espera_s": 5, "avisa_perto_m": 45.0, "entre_avisos_s": 11.0, "atras_dele": {"a_cada_s": 3.0, "de_m": 135.0, "ate_m": 19.0, "ja_passa_a_m": 7.0}, "chega_em_s": 90, "passo_maximo_m_s": 2.2, "pessoas": 8, "capatazes": 1,
+    "ligada": true, "com_conquistas": 2, "espera_s": 5, "avisa_perto_m": 45.0, "entre_avisos_s": 11.0, "atras_dele": {"a_cada_s": 3.0, "de_m": 135.0, "ate_m": 19.0, "ja_passa_a_m": 7.0}, "chega_em_s": 90, "passo_maximo_m_s": 2.2, "pessoas": 8, "capatazes": 1, "especiais": ["garca", "vara"],
     "forca_menos": 1, "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 1, "raridade_minima": "marcado"
   },
   "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}

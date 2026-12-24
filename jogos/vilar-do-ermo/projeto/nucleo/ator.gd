@@ -36,6 +36,9 @@ var _marcos: Array = []
 var _vez := 0
 var _gelo := 0.0
 var _recupera := 0.0
+## Pausa pedida em `segurar`: em que ponto da animação e quanto ainda falta.
+var _segura_em := -1.0
+var _segura := 0.0
 
 
 func carregar(novo_slug: String) -> bool:
@@ -92,6 +95,7 @@ func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA) -> 
 	duracao = tocador.get_animation(nome).length
 	_gelo = 0.0
 	_recupera = 0.0
+	_segura_em = -1.0
 	_marcos.clear()
 	var batida: float = ficha.get("impactos", {}).get(nome, -1.0)
 	if batida >= 0.0:
@@ -105,6 +109,17 @@ func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA) -> 
 	if mistura == 0.0:
 		tocador.advance(0.0)
 	return true
+
+
+## O corpo para nesta pose por um tempo e depois segue no ritmo de sempre: a mira antes da flecha, a arma no alto antes de descer.
+## Dá tempo de ler o golpe sem deixar o golpe lento. Chame logo depois de `agir`.
+func segurar(em: float, segundos: float) -> void:
+	_segura_em = em
+	_segura = segundos
+
+
+func segurando() -> bool:
+	return ocupado() and _segura_em >= 0.0 and tempo >= _segura_em
 
 
 ## Larga a ação no meio e volta ao parado, com mistura. A morte não se larga.
@@ -129,7 +144,7 @@ func levantar() -> void:
 
 ## Segura o desenho por um instante no golpe (o tempo das regras não para; o desenho alcança depois).
 func congelar(segundos: float) -> void:
-	if ocupado():
+	if ocupado() and not segurando():
 		_gelo = segundos
 		_recupera = segundos
 		tocador.speed_scale = 0.0
@@ -175,6 +190,15 @@ func vestir_so(novo_slug: String, encaixe: String, nivel: int) -> void:
 func _physics_process(delta: float) -> void:
 	if not ocupado() or tempo >= duracao:
 		return
+	if segurando():
+		_segura -= delta
+		if _segura > 0.0:
+			tocador.speed_scale = 0.0
+			return
+		_segura_em = -1.0
+		_gelo = 0.0
+		_recupera = 0.0
+		tocador.speed_scale = 1.0
 	tempo += delta * ritmo
 	_degelar(delta)
 	var minha := _vez

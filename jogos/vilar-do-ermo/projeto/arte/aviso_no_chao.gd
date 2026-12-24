@@ -14,6 +14,8 @@ var _dono: Lutador
 var _t := 0.0
 var _dura := 1.0
 var _some := 0.0
+## Golpe em linha: até aqui a mira ainda segue o alvo, e o risco não enche.
+var _trava := 0.0
 
 
 func _ready() -> void:
@@ -40,9 +42,17 @@ func anunciar(dono: Lutador, alcance: float, cone: float, segundos: float) -> vo
 	_t = 0.0
 	_dura = segundos
 	_some = 0.0
+	_trava = 0.0
 	mesh = _fatia(alcance, acos(cone))
 	_seguir()
 	show()
+
+
+## Risco reto, de `de` a `ate` metros à frente. Fraco enquanto a mira segue; travou, começa a encher e não se mexe mais.
+func riscar(dono: Lutador, de: float, ate: float, meia: float, trava: float, segundos: float) -> void:
+	anunciar(dono, ate, 0.5, segundos)
+	_trava = trava
+	mesh = _tira(de, ate, meia)
 
 
 func _seguir() -> void:
@@ -63,8 +73,17 @@ func _process(delta: float) -> void:
 			hide()
 			return
 	var m := material_override as ShaderMaterial
-	m.set_shader_parameter("cheio", clampf(_t / _dura, 0.0, 1.0))
-	m.set_shader_parameter("forca", (1.0 - _some) * minf(_t * 10.0, 1.0))
+	m.set_shader_parameter("cheio", clampf((_t - _trava) / maxf(_dura - _trava, 0.01), 0.0, 1.0))
+	m.set_shader_parameter("forca", (1.0 - _some) * minf(_t * 10.0, 1.0) * (0.6 if _t < _trava else 1.0))
+
+
+static func _tira(de: float, ate: float, meia: float) -> Mesh:
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Vector2 in [Vector2(0, -1), Vector2(1, -1), Vector2(1, 1), Vector2(0, -1), Vector2(1, 1), Vector2(0, 1)]:
+		s.set_uv(Vector2(0.1 + 0.9 * v.x, v.y))
+		s.add_vertex(Vector3(meia * v.y, 0, lerpf(de, ate, v.x)))
+	return s.commit()
 
 
 static func _fatia(raio: float, meia: float) -> Mesh:

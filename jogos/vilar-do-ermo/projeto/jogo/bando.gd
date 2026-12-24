@@ -59,7 +59,7 @@ func por(tipo: String, c: Vector2, de_casa := false) -> void:
 
 
 ## Tipos sorteados para um grupo na força dada. Um pesado a cada quatro, no máximo um de cada tipo raro.
-static func compor(sorte: RandomNumberGenerator, quantos: int, f: int, capataz: bool, so_tipos: Array = []) -> Array[String]:
+static func compor(sorte: RandomNumberGenerator, quantos: int, f: int, capataz: bool, so_tipos: Array = [], com_especiais := true) -> Array[String]:
 	var tabela: Dictionary = Dados.tabela("rpg")["composicao_por_forca"]
 	var regra: Dictionary = tabela["_por_grupo"]
 	var linha := "0"
@@ -74,10 +74,100 @@ static func compor(sorte: RandomNumberGenerator, quantos: int, f: int, capataz: 
 		var pesados := saida.filter(func(t: String) -> bool: return t in PESADOS).size()
 		for t: String in pesos.keys():
 			var cheio: bool = t in PESADOS and pesados >= ceili(quantos / float(regra["um_pesado_a_cada"])) or t in regra["no_maximo_um"] and t in saida
-			if cheio or not so_tipos.is_empty() and t not in so_tipos:
+			if cheio or t in regra["especiais"] or not so_tipos.is_empty() and t not in so_tipos:
 				pesos.erase(t)
 		saida.append(sortear_de(sorte, pesos))
+	return misturar(saida, f, so_tipos) if com_especiais else saida
+
+
+## Os que mudam o jeito da luta: vara, garça, fornada. Poucos por grupo.
+static func especiais() -> Array:
+	return Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["especiais"]
+
+
+## Os especiais entram por cima do grupo já sorteado, com sorteio próprio: tirá-los devolve exatamente a gente de antes.
+static func misturar(tipos: Array[String], f: int, so_tipos: Array = []) -> Array[String]:
+	var tabela: Dictionary = Dados.tabela("rpg")["composicao_por_forca"]
+	var regra: Dictionary = tabela["_por_grupo"]
+	var linha := "0"
+	for k: String in tabela:
+		if k.is_valid_int() and int(k) <= f and int(k) >= int(linha):
+			linha = k
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash([tipos, f])
+	var saida := tipos.duplicate()
+	var cabem := ceili(tipos.size() / float(regra["um_especial_a_cada"])) - tipos.filter(func(t: String) -> bool: return t in regra["especiais"]).size()
+	for i in saida.size():
+		if cabem <= 0:
+			break
+		if saida[i] not in regra["dao_lugar"]:
+			continue
+		var pesos: Dictionary = (tabela[linha] as Dictionary).duplicate()
+		for t: String in pesos.keys():
+			if t in regra["especiais"] and (t in saida or not so_tipos.is_empty() and t not in so_tipos):
+				pesos.erase(t)
+		var t := sortear_de(sorte, pesos)
+		if t in regra["especiais"]:
+			saida[i] = t
+			cabem -= 1
 	return saida
+
+
+## Neste grupo não entra ninguém que mude o jeito da luta.
+var so_gente_comum := false
+
+
+## O mesmo, num grupo já montado: só entre quem guarda o posto solto, sem lugar marcado numa linha.
+func misturar_membros() -> void:
+	var soltos := membros.filter(func(m: Dictionary) -> bool: return not m["de_casa"] and not m.has("vaga") and not m["caiu"])
+	if so_gente_comum or soltos.is_empty() or membros.any(func(m: Dictionary) -> bool: return m.get("fundo", false)):
+		return
+	var tipos: Array[String] = []
+	tipos.assign(soltos.map(func(m: Dictionary) -> String: return m["tipo"]))
+	var novos := misturar(tipos, forca)
+	for i in soltos.size():
+		if novos[i] != tipos[i]:
+			_trocar(soltos[i], novos[i])
+
+
+func _trocar(m: Dictionary, tipo: String) -> void:
+	if not m.has("era"):
+		m["era"] = m["tipo"]
+	m["tipo"] = tipo
+
+
+## Garante um deste tipo entre os que guardam o posto, no lugar de um comum; cheio de especiais, no lugar de um que não
+## esteja em `ficam`. Devolve se coube.
+func trazer(tipo: String, ficam: Array = []) -> bool:
+	if so_gente_comum or membros.any(func(m: Dictionary) -> bool: return m["tipo"] == tipo):
+		return not so_gente_comum
+	var regra: Dictionary = Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]
+	var outros := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] in especiais())
+	if outros.size() >= ceili(membros.size() / float(regra["um_especial_a_cada"])):
+		for m: Dictionary in outros:
+			if m["tipo"] not in ficam and not m["de_casa"]:
+				_trocar(m, tipo)
+				return true
+		return false
+	for m in membros:
+		if not m["de_casa"] and not m.has("vaga") and m["tipo"] in regra["dao_lugar"]:
+			_trocar(m, tipo)
+			return true
+	return false
+
+
+## Sem ninguém que mude o jeito da luta: volta quem estaria ali se eles não existissem. A segunda fila da linha vai embora.
+func so_comuns() -> void:
+	so_gente_comum = true
+	for m in membros:
+		if m["caiu"]:
+			continue
+		if m.get("fundo", false):
+			m["caiu"] = true
+			m["foi_para_casa"] = true
+		elif m.has("era"):
+			m["tipo"] = m["era"]
+			m.erase("era")
 
 
 static func sortear_de(sorte: RandomNumberGenerator, pesos: Dictionary) -> String:

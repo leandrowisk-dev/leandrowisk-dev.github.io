@@ -110,7 +110,7 @@ func _vila() -> void:
 					_quem.agir("alert")
 					Eventos.nome_anunciado.emit(_quem, 7.0, 1.0)
 					Eventos.nome_soltou.emit(_f.position), 1.0)
-			await _passo("%s: golpeia" % nome, vez, func() -> void: _quem._golpear(_f), 1.4)
+			await _passo("%s: golpeia" % nome, vez, func() -> void: _quem.golpear(_f), 1.4)
 			await _passo("%s: apanha" % nome, vez, func() -> void: _quem.apanhar(1, _f), 0.6)
 			await _passo("%s: cai" % nome, vez, func() -> void: _quem.apanhar(99999, _f), 1.6)
 			await _limpar()

@@ -16,6 +16,8 @@ var fase := Fase.FORMADA
 ## Vaga -> quem está nela.
 var guardas: Dictionary = {}
 var capatazes: Array[Campones] = []
+## Segunda fila: estoca por cima dos da frente, no tempo dela. Não dá grito nem cobre ninguém.
+var fundo: Array[Campones] = []
 ## Quem veio da outra linha e ainda corre para cá: Campones -> {falta, parado}.
 var correndo: Dictionary = {}
 ## Por onde a linha se abriu: "", "estalar", "capataz" ou "costas".
@@ -66,6 +68,7 @@ func recomecar() -> void:
 	_apagar()
 	guardas.clear()
 	capatazes.clear()
+	fundo.clear()
 	correndo.clear()
 	_conhecidos.clear()
 	fase = Fase.FORMADA
@@ -111,6 +114,8 @@ func passo(delta: float) -> void:
 				_por_na_vaga(guardas[n], n)
 			for c in capatazes:
 				_por_atras(c)
+			for c in fundo:
+				_por_no_fundo(c)
 		return
 	_barrar()
 	_golpe_junto(delta)
@@ -123,6 +128,7 @@ func _contar_gente() -> void:
 		if not _vale(guardas[n]):
 			guardas.erase(n)
 	capatazes = capatazes.filter(_vale)
+	fundo = fundo.filter(_vale)
 	for c: Variant in correndo.keys():
 		if not _vale(c):
 			correndo.erase(c)
@@ -143,6 +149,10 @@ func _receber(c: Campones, n: int) -> void:
 		capatazes.append(c)
 		_teve_voz = true
 		_por_atras(c)
+		return
+	if c.ficha.has("estocada"):
+		fundo.append(c)
+		_por_no_fundo(c)
 		return
 	if n < 0 or guardas.has(n):
 		n = -1
@@ -167,30 +177,37 @@ func _por_atras(c: Campones) -> void:
 		c.guardar(onde, -1, centro, true)
 
 
+func _por_no_fundo(c: Campones) -> void:
+	if fase != Fase.ABERTA:
+		var lado := 0.8 if fundo.find(c) == 0 else -0.8  # no vão entre dois da frente
+		c.guardar(centro + Vector3(sin(lado * _meia), 0, -cos(lado * _meia)) * (_raio + float(_d["segunda_fila_atras_m"])), -1, centro, true)
+
+
 # --- os quatro jeitos de abrir ---
 
 func desfazer() -> void:
 	_apagar()
 	fase = Fase.DESFEITA
-	for c: Campones in guardas.values() + capatazes:
+	for c: Campones in guardas.values() + capatazes + fundo:
 		if _vale(c):
 			c.deixar_a_vaga()
 	guardas.clear()
 	capatazes.clear()
+	fundo.clear()
 	correndo.clear()
 
 
 func estouro(quem: Array[Lutador]) -> void:
 	if fase != Fase.FORMADA or bando.fase != Bando.Fase.ACORDADO:
 		return
-	var pegos := quem.filter(func(c: Lutador) -> bool: return c in guardas.values() or c in capatazes).size()
+	var pegos := quem.filter(func(c: Lutador) -> bool: return c in guardas.values() or c in capatazes or c in fundo).size()
 	if pegos < int(_d["estalar_abre"]["pega"]):
 		return
 	_apagar()
 	fase = Fase.ABERTA
 	_aberta = abre_por_s
 	abriu_por = "estalar"
-	for c: Campones in guardas.values() + capatazes:
+	for c: Campones in guardas.values() + capatazes + fundo:
 		if _vale(c):
 			c.deixar_a_vaga()
 	Eventos.linha_abriu.emit("estalar", centro)
@@ -207,7 +224,7 @@ func _ver_costas(delta: float) -> bool:
 		return false
 	abriu_por = "costas"
 	bando.perceber()
-	var todos: Array = guardas.values() + capatazes
+	var todos: Array = guardas.values() + capatazes + fundo
 	desfazer()
 	for c: Campones in todos:
 		c.espantar(luta.frade.position, float(r["espanto_s"]), 0.0)
@@ -218,10 +235,11 @@ func _ver_costas(delta: float) -> bool:
 # --- a segunda linha ---
 
 func _recuar() -> void:
-	var vao: Array = guardas.values() + capatazes
+	var vao: Array = guardas.values() + capatazes + fundo
 	_apagar()
 	guardas.clear()
 	capatazes.clear()
+	fundo.clear()
 	fase = Fase.DESFEITA
 	for c: Campones in vao:
 		c.vaga = Vector3.INF
@@ -256,6 +274,7 @@ func _ver_quem_corre(delta: float) -> void:
 					if guardas[n] == c:
 						guardas.erase(n)
 				capatazes.erase(c)
+				fundo.erase(c)
 				c.deixar_a_vaga()
 
 

@@ -66,6 +66,11 @@ func limitar(de: Vector3, ate: Vector3, raio: float) -> Vector3:
 	return Vector3(clampf(x, -meia, meia), ate.y, -avanco)
 
 
+## Nada no meio do caminho? Aqui não há parede; o mundo aberto responde de verdade.
+func em_reta(_de: Vector3, _ate: Vector3) -> bool:
+	return true
+
+
 ## Para onde andar agora para chegar em `ate`: o próprio ponto ou a passagem no caminho.
 func rumo(de: Vector3, ate: Vector3) -> Vector3:
 	if zonas.is_empty():

@@ -32,7 +32,8 @@ var _cerco: Array = []
 var _fugindo := false
 var _destino := Vector3.ZERO
 var _alvo_golpe: Lutador
-var _agarrado: Lutador
+## O que este tipo faz do próprio jeito. Nulo = luta como todos.
+var jeito: Jeito
 var _chamados := 0
 ## Veio só para o dobre não travar: não dá experiência nem peça.
 var sem_premio := false
@@ -83,6 +84,9 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c.tipo = o_tipo
 	c.forca = f
 	c.ficha = com_forca(ficha_de(o_tipo), f)
+	if o_tipo in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["especiais"]:
+		for campo: String in ["vida", "dano", "dano_em_lacaio"]:
+			c.ficha[campo] = float(c.ficha[campo]) * da_partida.dureza_dos_especiais()
 	c.ritmo_queda = float(Dados.tabela("regras")["corpo"]["ritmo_queda"])
 	c.ator.slug = c.ficha["slug"]
 	c.nome = c.ficha["nome"]
@@ -98,6 +102,7 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c._distancia_cerco = da_partida.sorte.randf_range(c._cerco[0], c._cerco[1])
 	c._olhar = c._sortear("olhar_vizinho_cada_s")
 	c._especial = da_partida.sorte.randf_range(1.0, 4.0)
+	c.jeito = Jeito.de(c.ficha)
 	return c
 
 
@@ -231,7 +236,6 @@ func golpear_junto(quem_pega: Callable, ritmo: float) -> bool:
 		return false
 	estado = Estado.GOLPE
 	_alvo_golpe = null
-	_agarrado = null
 	_quem_pega = quem_pega
 	olhar_para(vaga_olha)
 	return agir("attack", ritmo)
@@ -241,15 +245,17 @@ func _guardar(_delta: float) -> void:
 	var d := vaga - position
 	d.y = 0.0
 	if d.length() > 0.12:
-		_andar_ate(vaga)
+		andar_ate(vaga)
 		# de perto volta macio, no tempo pedido; de longe vai no passo dele
 		direcao *= clampf(d.length() * 2.2 / float(Dados.tabela("defesas")["vila_de_ponte"]["volta_a_vaga_s"]) / velocidade, 0.3, 1.0)
 		return
 	olhar_para(vaga_olha)
-	if vaga_se_defende and _pausa <= 0.0:
+	if jeito and jeito.na_vaga(self):
+		return
+	if jeito == null and vaga_se_defende and _pausa <= 0.0:
 		var alvo := _escolher_alvo()
 		if alvo and distancia(alvo) <= float(ficha["distancia_para_golpear"]) + 0.2 and partida.vez.pedir(self, alvo):
-			_golpear(alvo)
+			golpear(alvo)
 
 
 # --- a mensageira ---
@@ -429,7 +435,7 @@ func _pensar(delta: float) -> void:
 		Estado.GUARDA:
 			_guardar(delta)
 		Estado.CORRE:
-			_andar_ate(_destino)
+			andar_ate(_destino)
 		Estado.DE_COSTAS:
 			olhar_para(_de_costas_olha)
 			if not de_costas():
@@ -438,13 +444,13 @@ func _pensar(delta: float) -> void:
 			if passeio != Vector3.INF and passeio_m_s > 0.0:
 				var falta := position.distance_to(passeio)
 				if falta > 0.12:
-					_andar_ate(passeio)
+					andar_ate(passeio)
 					direcao *= clampf(minf(falta / 0.5, 1.6) * passeio_m_s / velocidade, 0.0, 1.0)
 			elif passeio != Vector3.INF and position.distance_to(passeio) > 0.4:
-				_andar_ate(passeio)
+				andar_ate(passeio)
 				direcao *= float(Dados.tabela("mundo")["conquista"]["bando"]["passeio_vezes"])
 		Estado.FOGE:
-			_andar_ate(position + _para_longe(partida.frade.global_position) * 4.0)
+			andar_ate(position + para_longe(partida.frade.global_position) * 4.0)
 			if _t <= 0.0:
 				partida.camponeses.erase(self)
 				queue_free()
@@ -460,7 +466,7 @@ func _pensar(delta: float) -> void:
 			if _alvo_golpe and is_instance_valid(_alvo_golpe) and ator.tempo < float(ficha["trava_mira_anim_s"]):
 				olhar_para(_alvo_golpe.global_position)
 		Estado.RECUA:
-			_andar_ate(_destino)
+			andar_ate(_destino)
 			if _t <= 0.0 or global_position.distance_to(_destino) < 0.3:
 				estado = Estado.OLHA
 				_t = float(_medo["olhar_vizinho_s"])
@@ -505,6 +511,8 @@ func _esperar_a_vez(delta: float) -> void:
 		return
 	if _usar_o_seu():
 		return
+	if jeito and jeito.pensar(self, delta):
+		return
 	var alvo := _escolher_alvo()
 	if alvo == null:
 		return
@@ -521,10 +529,10 @@ func _esperar_a_vez(delta: float) -> void:
 	elif d < float(_cerco[0]) - 0.3:
 		_fugindo = true
 	if _fugindo:
-		_andar_ate(position + _para_longe(alvo.global_position))
+		andar_ate(position + para_longe(alvo.global_position))
 		return
 	if d > float(_cerco[1]) + 0.2:
-		_andar_ate(alvo.global_position)
+		andar_ate(alvo.global_position)
 		if d < 6.0:
 			direcao *= 0.6
 		return
@@ -555,7 +563,7 @@ func _usar_o_seu() -> bool:
 	if ficha.has("chamar_pelo_nome"):
 		var n: Dictionary = ficha["chamar_pelo_nome"]
 		for l in partida.lacaios:
-			if _alvejavel(l) and distancia(l) <= float(n["raio"]):
+			if alvejavel(l) and distancia(l) <= float(n["raio"]):
 				_especial = float(n["recarga_s"])
 				estado = Estado.NOMEIA
 				olhar_para(l.global_position)
@@ -571,13 +579,13 @@ func _comecar_volta(alvo: Lutador) -> void:
 	if ficha.has("da_a_volta") and alvo == partida.frade:
 		var lado := 2.2 if partida.sorte.randf() < 0.5 else -2.2
 		_volta = 2.5
-		_volta_ponto = alvo.position + _para_longe(alvo.position).rotated(Vector3.UP, lado) * float(ficha["da_a_volta"])
+		_volta_ponto = alvo.position + para_longe(alvo.position).rotated(Vector3.UP, lado) * float(ficha["da_a_volta"])
 		_volta_ponto = terreno.limitar(alvo.position, _volta_ponto, raio) if terreno else _volta_ponto
 
 
 func _investir() -> void:
 	var alvo := partida.vez.alvo_de(self)
-	if not _alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA:
+	if not alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA:
 		partida.vez.soltar(self)
 		_cercar()
 		return
@@ -588,12 +596,12 @@ func _investir() -> void:
 		Estado.CHEGA:
 			_volta -= get_physics_process_delta_time()
 			if _volta > 0.0 and position.distance_to(_volta_ponto) > 1.0:
-				_andar_ate(_volta_ponto)
+				andar_ate(_volta_ponto)
 			elif d <= parada:
 				estado = Estado.HESITA
 				_t = _hesitacao()
 			else:
-				_andar_ate(alvo.global_position)
+				andar_ate(alvo.global_position)
 		Estado.HESITA:
 			olhar_para(alvo.global_position)
 			if _t <= 0.0:
@@ -601,9 +609,9 @@ func _investir() -> void:
 				_t = float(_medo["desistir_s"])
 		Estado.AVANCA:
 			if d <= float(ficha["distancia_para_golpear"]):
-				_golpear(alvo)
+				golpear(alvo)
 			else:
-				_andar_ate(alvo.global_position)
+				andar_ate(alvo.global_position)
 
 
 func _hesitacao() -> float:
@@ -620,74 +628,108 @@ func _trocar_pela_isca(alvo: Lutador) -> Lutador:
 	if ficha["alvo_preferido"] != "venancio" or alvo != partida.frade:
 		return alvo
 	for l in partida.lacaios:
-		if _alvejavel(l) and distancia(l) <= float(ficha.get("desvia_para_lacaio_a", 0.0)) and partida.vez.livre(l, self):
+		if alvejavel(l) and distancia(l) <= float(ficha.get("desvia_para_lacaio_a", 0.0)) and partida.vez.livre(l, self):
 			partida.vez.pedir(self, l)
 			return l
 	return alvo
 
 
-func _golpear(alvo: Lutador) -> void:
+func golpear(alvo: Lutador) -> void:
 	estado = Estado.GOLPE
 	_alvo_golpe = alvo
 	_quem_pega = Callable()
 	olhar_para(alvo.global_position)
-	_agarrado = null
-	var marcos := {}
-	var acerta: float = ator.ficha["impactos"]["attack"]
-	if ficha.has("morde_anim_s"):
-		marcos = {"morde": ficha["morde_anim_s"], "segundo": ficha["segundo_golpe_anim_s"]}
-		acerta = float(ficha["morde_anim_s"])
-	agir("attack", ritmo_ataque, INF, marcos)
+	if jeito and jeito.golpear(self, alvo):
+		return
+	agir("attack", ritmo_ataque)
+	segurar_pose()
 	if ficha.get("aviso", false) and (alvo == partida.frade or ficha.get("chefe", false)):
-		Eventos.golpe_anunciado.emit(self, alcance, cone, acerta / ritmo_ataque)
+		Eventos.golpe_anunciado.emit(self, alcance, cone, ate_acertar())
 
 
-## Quem prende primeiro e bate depois: escapou da tenaz, escapou das duas batidas.
 func _ao_marco(nome_do_marco: String) -> void:
-	if nome_do_marco == "morde":
-		var alvo := _alvo_golpe if _alcanca(_alvo_golpe) else alvo_a_frente(alcance, cone)
-		if alvo:
-			_agarrado = alvo
-			alvo.agarrar((float(ficha["solta_anim_s"]) - ator.tempo) / ritmo_ataque)
-			Eventos.agarrou.emit(alvo)
-	elif nome_do_marco == "segundo" and _alvejavel(_agarrado):
-		if _agarrado == partida.frade:
-			partida.frade.call("ferir_de_novo")
-			_agarrado.apanhar(roundi(float(ficha["dano_segundo"])), self)
-		else:
-			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])), self)
+	if jeito:
+		jeito.marco(self, nome_do_marco)
+
+
+# --- o que os jeitos usam ---
+
+## Para na pose de `segura_anim_s` por `segura_s`: o aviso que cabe num golpe ligeiro.
+func segurar_pose() -> void:
+	if ficha.has("segura_s"):
+		ator.segurar(float(ficha["segura_anim_s"]), float(ficha["segura_s"]))
+
+
+## Segundos do começo do golpe até o acerto.
+func ate_acertar() -> float:
+	return _ate(float(ator.ficha["impactos"]["attack"]))
+
+
+## Segundos até a mira parar de seguir o alvo.
+func ate_travar() -> float:
+	return _ate(float(ficha["trava_mira_anim_s"]))
+
+
+func _ate(na_animacao: float) -> float:
+	var pausa_da_pose := float(ficha["segura_s"]) if ficha.has("segura_s") and na_animacao > float(ficha["segura_anim_s"]) else 0.0
+	return na_animacao / ritmo_ataque + pausa_da_pose
+
+
+## Descanso que falta até poder golpear de novo.
+func pausa() -> float:
+	return _pausa
+
+
+func ferir(l: Lutador) -> bool:
+	return l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
+
+
+func alvejavel(l: Variant) -> bool:
+	return is_instance_valid(l) and (l as Lutador).vivo() and l.is_in_group(GRUPO)
+
+
+func para_longe(de_onde: Vector3) -> Vector3:
+	var d := position - de_onde
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.05 else -global_basis.z
+
+
+func andar_ate(ponto: Vector3) -> void:
+	var d := terreno.rumo(position, ponto) - position
+	d.y = 0.0
+	direcao = d.normalized()
 
 
 func _alcanca(l: Variant) -> bool:
-	return _alvejavel(l) and distancia(l) <= alcance and no_cone(l, cone)
+	return alvejavel(l) and distancia(l) <= alcance and no_cone(l, cone)
+
+
+## Quem leva um golpe de um alvo só: o escolhido, se ainda está ao alcance; senão, quem estiver na frente.
+func quem_leva() -> Lutador:
+	if _alcanca(_alvo_golpe):
+		return _alvo_golpe
+	var outro := alvo_a_frente(alcance, cone)
+	# quem veio no lacaio não acerta o frade por tabela: contra ele são sempre dois, no máximo
+	return null if outro == partida.frade and _alvo_golpe != partida.frade else outro
 
 
 func _golpe_no_ponto() -> void:
 	if _quem_pega.is_valid():
 		for l: Lutador in _quem_pega.call(self):
-			l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
+			ferir(l)
 		_quem_pega = Callable()
 		return  # quem fala da lâmina presa é a linha, uma vez por todos
-	if ficha.has("morde_anim_s"):
-		if _alvejavel(_agarrado):
-			_agarrado.apanhar(roundi(float(ficha["dano_em_lacaio"])) if _agarrado != partida.frade else dano, self)
+	if jeito and jeito.acertar(self):
 		return
-	if ficha.get("varre", false):  # chefe: a volta inteira do que o chão mostrou, ele e os mortos dele
+	if ficha.get("varre", false):  # a volta inteira do que o chão mostrou, ele e os mortos dele
 		for l: Lutador in get_tree().get_nodes_in_group(GRUPO):
-			if rival(l) and _alcanca(l):
-				l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
-		if not (ficha["descoberto_anim_s"] as Array).is_empty():
-			Eventos.lamina_presa.emit(global_position + global_basis.z * 1.16)
-		return
-	var alvo := _alvo_golpe
-	if not _alcanca(alvo):
-		alvo = alvo_a_frente(alcance, cone)
-		# quem veio no lacaio não acerta o frade por tabela: contra ele são sempre dois, no máximo
-		if alvo == partida.frade and _alvo_golpe != partida.frade:
-			alvo = null
-	if alvo:
-		alvo.apanhar(roundi(float(ficha["dano_em_lacaio"])) if alvo != partida.frade else dano, self)
-	if not (ficha["descoberto_anim_s"] as Array).is_empty():
+			if rival(l) and _alcanca(l) and ferir(l) and jeito:
+				jeito.pegou(self, l)
+	else:
+		var alvo := quem_leva()
+		if alvo:
+			ferir(alvo)
+	if ficha.get("prende", true) and not (ficha["descoberto_anim_s"] as Array).is_empty():
 		Eventos.lamina_presa.emit(global_position + global_basis.z * 1.16)
 
 
@@ -724,7 +766,7 @@ func _recuar() -> void:
 	partida.vez.soltar(self)
 	ator.soltar()
 	var d := float(_medo["recuar_distancia"])
-	_destino = position + _para_longe(partida.frade.global_position) * d
+	_destino = position + para_longe(partida.frade.global_position) * d
 	estado = Estado.RECUA
 	_t = d / velocidade + 0.15
 
@@ -733,32 +775,16 @@ func _escolher_alvo() -> Lutador:
 	var frade := partida.frade
 	var isca: Lutador = null
 	for l: Variant in prefere:
-		if _alvejavel(l) and partida.vez.livre(l, self) and (isca == null or distancia(l) < distancia(isca)):
+		if alvejavel(l) and partida.vez.livre(l, self) and (isca == null or distancia(l) < distancia(isca)):
 			isca = l
 	if isca:
 		return isca
 	var ate := float(ficha.get("procura_lacaio_a", 0.0) if ficha["alvo_preferido"] == "lacaio" else ficha.get("desvia_para_lacaio_a", 0.0))
 	for l in partida.lacaios:
-		if _alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \
+		if alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \
 				and (isca == null or distancia(l) < distancia(isca)):
 			isca = l
 	return isca if isca else frade
-
-
-func _alvejavel(l: Variant) -> bool:
-	return is_instance_valid(l) and (l as Lutador).vivo() and l.is_in_group(GRUPO)
-
-
-func _para_longe(de_onde: Vector3) -> Vector3:
-	var d := position - de_onde
-	d.y = 0.0
-	return d.normalized() if d.length() > 0.05 else -global_basis.z
-
-
-func _andar_ate(ponto: Vector3) -> void:
-	var d := terreno.rumo(position, ponto) - position
-	d.y = 0.0
-	direcao = d.normalized()
 
 
 func _olhar_vizinho() -> void:

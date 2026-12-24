@@ -336,6 +336,8 @@ Nada trava: tudo acima funciona com o elenco de hoje.
 12. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com linha, emboscada ou coluna em cena.
 
 ## 11. O que foi construído diferente
+Quem entra em cada cidade além dos sorteados (Vara, Garça, Fornada) está em `combate.md`, seção 6.
+
 | Onde | Desenho | Construído | Por quê |
 |---|---|---|---|
 | 1.1 carro no nascente | Fecha a entrada | Só atrapalha: 3,6 m, 80 de vida | O casal é aberto por todos os lados |

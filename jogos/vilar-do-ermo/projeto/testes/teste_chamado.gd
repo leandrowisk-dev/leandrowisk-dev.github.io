@@ -150,7 +150,7 @@ func teste_cair_durante_o_chamado_e_derrota() -> void:
 	await passos(2)
 	igual(p.estado, Partida.Estado.PERDENDO, "estado")
 	igual(p.contas(), 0, "contas")
-	igual(p.frade.ultimo_agressor, "o Cepo", "quem derrubou")
+	igual(p.frade.ultimo_agressor, "Lenhador", "quem derrubou")
 	await fechar()
 
 

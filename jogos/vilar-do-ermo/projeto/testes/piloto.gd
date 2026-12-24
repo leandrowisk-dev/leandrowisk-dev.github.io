@@ -86,7 +86,8 @@ func _observar(delta: float) -> void:
 			if not _vistos.has(c):
 				# só desvia do que dói: machado e tenaz
 				_vistos[c] = [0.0, c.dano >= 10 and _sorte.randf() < esquiva]
-			_vistos[c][0] += delta
+			if not _em_linha(c) or c.ator.tempo >= float(c.ficha["trava_mira_anim_s"]):
+				_vistos[c][0] += delta  # sair do risco antes de a mira travar não adianta: ele espera travar
 		else:
 			_vistos.erase(c)
 	for c: Variant in _vistos.keys():
@@ -105,6 +106,8 @@ func _pensar() -> Vector3:
 		# sai do cone pelo lado e para trás
 		var d := frade.position - perigo.position
 		d.y = 0.0
+		if _em_linha(perigo):
+			return perigo.global_basis.x * (1.0 if d.dot(perigo.global_basis.x) >= 0.0 else -1.0)
 		var lado := d.normalized().rotated(Vector3.UP, 0.9)
 		if absf(frade.position.x + lado.x) > 2.0 and partida.zona() == "ponte":
 			lado = d.normalized().rotated(Vector3.UP, -0.9)
@@ -163,7 +166,7 @@ func _querer_habilidade() -> String:
 	if f.pode_usar("cortejo") and f.vida > 45 and not _aperto() \
 			and partida.corpos.filter(func(c: Corpo) -> bool: return c.usavel() and c.position.distance_to(f.position) < 7.0).size() >= 2:
 		return "cortejo"
-	if f.pode_usar("avancar") and partida.contas() >= 2 and (perto.size() >= 3 or chefe):
+	if f.pode_usar("avancar") and partida.contas() >= 2 and (perto.size() >= 3 or chefe or partida.camponeses.any(_atira)):
 		return "avancar"
 	if f.pode_usar("estalar") and partida.contas() >= 2:
 		for l in partida.lacaios:
@@ -185,10 +188,31 @@ func _apertar(acao: String) -> void:
 func _perigo() -> Campones:
 	for c: Campones in _vistos:
 		var visto: Array = _vistos[c]
+		if _em_linha(c):
+			if visto[1] and visto[0] >= REACAO and c.vivo() and _no_risco(c):
+				return c
+			continue
 		if visto[1] and visto[0] >= REACAO and c.vivo() and partida.frade.distancia(c) < c.alcance + 0.4 \
-				and c.ator.tempo < float(c.ficha.get("morde_anim_s", c.ator.ficha["impactos"]["attack"])) and c.no_cone(partida.frade, 0.3):
+				and c.ator.tempo < float(c.ator.ficha["impactos"]["attack"]) and c.no_cone(partida.frade, 0.3):
 			return c
 	return null
+
+
+func _em_linha(c: Campones) -> bool:
+	return c.ficha.has("tiro") or c.ficha.has("estocada")
+
+
+func _no_risco(c: Campones) -> bool:
+	var r: Dictionary = c.ficha.get("tiro", c.ficha.get("estocada"))
+	var v := partida.frade.position - c.position
+	var voa := 0.4 if c.ficha.has("tiro") else 0.0  # a flecha ainda está no ar
+	return c.ator.tempo < float(c.ator.ficha["impactos"]["attack"]) + voa and v.dot(c.global_basis.z) > 0.0 \
+			and v.dot(c.global_basis.z) < float(r.get("ate", c.alcance)) + 0.4 and absf(v.dot(c.global_basis.x)) < float(r["meia_largura"]) + 0.5
+
+
+## Quem já aprendeu procura quem atira.
+func _atira(c: Campones) -> bool:
+	return vagar < 1.5 and c.ficha.has("tiro") and c.na_luta() and partida.frade.distancia(c) < 9.0
 
 
 ## Alguém pode atingi-lo durante uma ação longa?
@@ -210,6 +234,8 @@ func _melhor_alvo() -> Campones:
 		# machado no alto vindo para cá: não entra na frente
 		if c.dano >= 10 and c.golpeando() and not c.descoberto() and c.ator.tempo < 0.6:
 			n += 2.0
+		if _atira(c):
+			n -= 3.0
 		if n < nota:
 			nota = n
 			melhor = c

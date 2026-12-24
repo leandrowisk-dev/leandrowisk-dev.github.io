@@ -29,6 +29,7 @@ func compor(os_quarteiroes: Array, conquistas: int, _forca: int, _sorte: RandomN
 			eira = b
 	for tipo: String in por_n(_r["eira_por_n"], n):
 		eira.por(tipo, Vector2(eira.posto.x + 0.8 * eira.membros.size() - 2.4, eira.posto.z + 0.9))
+	_trazer_especiais(0, func(b: Bando) -> bool: return b != eira)
 	if n >= int(_r["carro_no_nascente"]["desde_n"]) and _carro_vida > 0.0:
 		_fechar_carro(planta.carros[0], minf(_carro_vida, float(planta.carros[0]["vida"])))
 

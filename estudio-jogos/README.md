@@ -23,6 +23,7 @@ Aqui se faz todo o resto. O que falta vai para `jogos/<slug>/encomendas.md`.
 | `setup.py` | instala a Godot (as outras chamam sozinhas) |
 | `novo_jogo.py <slug> "Nome" [--em-pe]` | abre `jogos/<slug>/` a partir de `base/` |
 | `importar_personagem.py <jogo> <personagem>... [--kits 0,3,6]` | traz personagens, velocidades e tempo dos golpes |
+| `importar_personagem.py <jogo> <personagem> --de <ramo> [--soltos flecha] [--sem work-loop] [--enxuto]` | o mesmo, lendo do git um personagem que ainda está no ramo do outro estúdio; o commit fica fixo em `elenco.json` |
 | `sons.py <jogo>` | gera os efeitos sonoros básicos |
 | `testar.py <jogo>` | importa, roda os testes e põe o robô para jogar em 3 telas, com fotos |
 | `exportar.py <jogo>` | gera a versão de navegador e a confere num Chromium |

@@ -96,7 +96,7 @@ func refazer() -> void:
 			var b := _bando(g["id"], g["posto"], g["portas"])
 			var membros: Array = g["membros"]
 			var capataz := membros.any(func(m: Dictionary) -> bool: return m["capataz"])
-			var tipos := Bando.compor(_sorte, membros.size(), forca, capataz)
+			var tipos := Bando.compor(_sorte, membros.size(), forca, capataz, [], false)
 			for i in membros.size():
 				b.por(tipos[i], membros[i]["c"])
 			for i in mini(de_casa + a_mais, int(_dif["grupo_maximo"]) - membros.size()):
@@ -112,11 +112,15 @@ func refazer() -> void:
 			tranqueiras[t["id"]] = defesa.vida_da_lenha(t)
 	_abrigar(extras)
 	Habito.trocar(mundo.habito, quarteiroes)
+	for q: Array in quarteiroes:
+		for b: Bando in q:
+			b.misturar_membros()
 	for i in quarteiroes.size():
 		for k in baixas[i]:
 			_tirar_um(i)
 	for i in quarteiroes.size():
 		_relaxar(i, derrotas[i])
+	_dispensar_especiais()
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
@@ -171,11 +175,29 @@ func na_estrada() -> int:
 func venceram(q: int) -> int:
 	if etapa == Etapa.CHEFE:
 		derrotas_no_chefe = mini(derrotas_no_chefe + 1, int(_folga["chefe_ate"]))
+		_dispensar_especiais()
 		return 0
 	if etapa != Etapa.QUARTEIROES or q < 0 or (mundo.quarteiroes[planta.id] as Array[bool])[q] or derrotas[q] >= int(_folga["ate_derrotas"]):
 		return 0
 	derrotas[q] += 1
+	_dispensar_especiais()
 	return _relaxar(q, 1)
+
+
+## Quem já caiu nesta cidade, ou algumas vezes no vale, enfrenta só gente comum: vara, garça e fornada são o aperto de quem está de pé.
+func _sem_especiais() -> bool:
+	return not luta.quer_especiais() or derrotas.reduce(func(s: int, k: int) -> int: return s + k, 0) + derrotas_no_chefe >= int(_folga["sem_especiais_com"])
+
+
+func _dispensar_especiais() -> void:
+	if _sem_especiais():
+		for b in todos():
+			b.so_comuns()
+
+
+## Gente sorteada para o chefe e para o dobre.
+func _gente(quantos: int) -> Array[String]:
+	return Bando.compor(_sorte, quantos, forca, false, [], not _sem_especiais())
 
 
 func _relaxar(q: int, vezes: int) -> int:
@@ -379,8 +401,9 @@ func _chamar_chefe() -> void:
 		chefes.membros[0].merge({"par": 1, "ao_cair_um": junto["ao_cair_um"]})
 		chefes.membros[1].merge({"par": 0, "ao_cair_um": junto["ao_cair_um"]})
 		i = 1
-	for t in Bando.compor(_sorte, int(_r["chefe"]["guarda"]) - i, forca, false):
-		chefes.por(t, guarda[i % guarda.size()])
+	for t in _gente(int(_r["chefe"]["guarda"]) - i):
+		# a pá e o golpe do chefe varrem os dois: juntos, não sobra exército
+		chefes.por("ajudante" if t in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["fora_da_guarda_do_chefe"] else t, guarda[i % guarda.size()])
 		i += 1
 
 
@@ -394,7 +417,7 @@ func _portas_da_praca() -> Array:
 ## O chefe ferido pediu ajuda: vem gente das casas.
 func reforcar(quem: Lutador) -> bool:
 	if chefes and quem in chefes.vivos:
-		chefes.reforcar(Bando.compor(_sorte, int(_regra_dobre["onda"]), forca, false))
+		chefes.reforcar(_gente(int(_regra_dobre["onda"])))
 		return true
 	return false
 
@@ -429,7 +452,7 @@ func _dobrar(delta: float) -> void:
 	if _ondas_dadas < quando.size() and dobre >= float(quando[_ondas_dadas]):
 		_ondas_dadas += 1
 		var b := _bando("%s_onda_%d" % [planta.id, _ondas_dadas], planta.praca["c"], _portas_da_praca())
-		for t in Bando.compor(_sorte, int(_regra_dobre["onda"]), forca, false):
+		for t in _gente(int(_regra_dobre["onda"])):
 			b.por(t, planta.praca["c"])
 		ondas.append(b)
 		b.despertar()

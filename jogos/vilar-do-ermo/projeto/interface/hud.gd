@@ -32,6 +32,7 @@ var _chefe := BarraDoChefe.new()
 ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
 var de_fora := AlvoDeFora.new()
 var da_coluna := PontaDaColuna.new()
+var da_flecha := PontaDaFlecha.new()
 ## O recado grande dela, e a linha que fica enquanto ela marcha.
 var faixa := FaixaDaColuna.new()
 ## Lugar do campo por fazer, fora da vista.
@@ -56,6 +57,7 @@ func _ready() -> void:
 	_jogo.add_child(_chefe)
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_coluna)
+	_jogo.add_child(da_flecha)
 	_jogo.add_child(convite)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE

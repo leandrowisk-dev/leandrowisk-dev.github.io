@@ -44,6 +44,12 @@ signal cortejo_erguido(onde: Vector3, raio: float)
 # vila
 ## Golpe perigoso a caminho: a área no chão, quanto falta para acertar.
 signal golpe_anunciado(quem: Node3D, alcance: float, cone: float, segundos: float)
+## Golpe em linha reta a caminho (vara, flecha): de quantos a quantos metros dele, meia largura, quando a mira trava e quando acerta.
+signal risco_anunciado(quem: Node3D, de: float, ate: float, meia: float, trava: float, segundos: float)
+## A flecha saiu do arco.
+signal flecha_saiu(flecha: Node3D)
+## A pá varreu e jogou gente para trás.
+signal pa_varreu(onde: Vector3)
 signal agarrou(alvo: Node3D)
 signal chefe_chegou(quem: Node3D)
 signal pediu_ajuda(quem: Node3D)

@@ -9,14 +9,16 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
-| `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
+| `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio, e o relevo e o brilho dos outros |
 
 Quem depende de quem em `jogo/`:
 `Atividade` e filhas conhecem até `Bando`, mais o mundo; só `Jornada` e quem está acima dela as conhece.
 `Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
 | Arquivo | Faz |
 |---|---|
+| `jeitos/jeito.gd` e `jeito_*.gd` | O jeito próprio de lutar de um tipo, um arquivo por jeito: `arqueira` (Garça), `vara`, `pa` (Fornada), `ferrador` (Domingos) |
+| `flecha.gd` | A flecha no ar: reta, para no primeiro do lado do Venâncio, na parede ou no fim |
 | `jornada.gd` | O jogo no mundo aberto: marcos, ossário, morte, viagem, tributo, encontros, seta |
 | `conquista.gd` | Uma por cidade: tranqueiras, quarteirões, sino, chefe, dobre com ondas |
 | `bando.gd` | Um grupo: longe (só lista), dormindo, acordado, vencido |
@@ -51,6 +53,20 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - `defesas.json`, `aperto` (gente a mais, por lugar e na estrada) e `folga` (quem cai encontra menos gente; save: `derrotas`, `derrotas_no_chefe`). Chefe que varre: `varre` em `rpg.json`.
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
+- **Inimigo que luta diferente** (Capataz, Rezadeira, Almotacé, Caseira, animais entram assim):
+  1. Ficha em `regras.json` com `"jeito": "nome"`. O jogo abre `jogo/jeitos/jeito_nome.gd` (`extends Jeito`). Sem o campo, luta como todos.
+  2. No arquivo, só as perguntas que mudam: `pensar` (solto na luta), `na_vaga` (com lugar numa linha), `golpear`, `acertar`, `pegou`, `marco`.
+     Do `Campones` servem `segurar_pose`, `ate_acertar`, `ate_travar`, `pausa`, `ferir`, `quem_leva`, `andar_ate`, `para_longe`.
+  3. Aviso: `segura_anim_s` (em que pose para) e `segura_s` (quanto). `golpe_anunciado` pinta a fatia; `risco_anunciado`, a faixa reta.
+  4. Quem não ocupa lugar em volta do alvo usa fila à parte: `partida.vez.pedir_fila("nome", quem)`.
+  5. Linha em `rpg.json` (`inimigos`, com `desde_forca`) e peso em `composicao_por_forca`; `especiais` lista os que são poucos por grupo.
+  A base `Jeito` não cita o `Campones`, e o `Campones` abre o jeito pelo caminho: senão os scripts fazem círculo e vazam.
+- `nome` na ficha é o que a tela mostra: gente repetida pelo ofício, sem artigo ("Forcado"); quem é um só pela alcunha, com artigo ("o Cepo"). Nome de batismo, nunca.
+  A derrota põe o artigo (`_quem_foi`, em `principal.gd`).
+- **Os especiais entram por cima:** `Bando.compor` sorteia os comuns como sempre, `misturar` troca alguns com sorteio próprio, e `era` guarda quem saiu.
+  Por isso a folga (`so_comuns`) devolve exatamente o grupo de antes, e um especial novo não muda o sorteio dos comuns.
+- Quem ataca de longe só mira de dentro de `camera.quadro` (metros em volta do Venâncio, na conta da tela deitada; `Palco.no_quadro`).
+- `defesas.json`: `especiais_por_n` (quem é garantido em cada cidade), `segunda_fila_por_n` (Vara atrás da linha da ponte), `folga.sem_especiais_com` (mortes na cidade) e `sem_especiais_no_vale_com` (mortes no vale; `Luta.quer_especiais`).
 - Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
 - Botão novo: desenho em `interface/caras.gd`, para não gastar desenhos.
 
@@ -61,7 +77,7 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - Atividade nova: uma classe em `jogo/lugares/`, uma linha em `Atividades._init`, textos em `TextosDosLugares`, pontos em `mundo/locais.gd`.
 
 ## O que mudou em `nucleo/`
-- `ator.gd`: tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
+- `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
@@ -77,7 +93,7 @@ Na web, a placa só monta o sombreador (programa) quando o material é desenhado
 abertura, tudo é desenhado uma vez por baixo do pano, na câmera e na luz do jogo, e os materiais ficam guardados (solto o último, o programa se perde).
 
 - **Entra sozinho:** inimigo (`regras.json`, `rpg.json`), raridade, peça com modelo (`elenco.json`), som da pasta `sons/`, material de `Blocos`.
-- **Entra à mão:** efeito novo em `Efeitos.ensaiar()`, pela função que o jogo usa; tela nova em `Hud.telas()` e `Hud.ensaiar()`; malha solta nova em `Aquecimento.lista()`.
+- **Entra à mão:** efeito novo em `Efeitos.ensaiar()`, pela função que o jogo usa; tela nova em `Hud.telas()` e `Hud.ensaiar()`; malha solta nova em `Aquecimento.lista()` (objetos de `soltos`, como a flecha, já entram sozinhos).
 - **Se alguém esquecer:** todo roteiro do robô falha com "fora do aquecimento: ..." (`principal.sem_aquecer()`), e `teste_aquecimento.gd` confere as listas.
 - O relógio quase para no ensaio (`DEVAGAR`): com um quadro demorado, efeito curto sumiria sem ter sido desenhado.
 - `Shader.new()` por objeto monta um programa por objeto. Divida um só, como `aviso_no_chao.gd`.
@@ -122,11 +138,11 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou, feita), `coluna_restam`,
-  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
-  trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega),
+  trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega, inimigo_novo(tipo, m), derrubar_o_novo),
   lugares do campo: lugar_de_fora(id, m), no_ponto(id, "laje/1"), proxima_cova, cova_errada, ao_pe_do_veio, no_meio, quase_tudo_quebrado, comporta_quase, forno_quase, sem_guarda, na_vista_da_ronda, mapa_andado, no_mapa(id);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
 - Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
@@ -197,5 +213,6 @@ Covas: o iniciante acerta em 8 de 20.
 - Coluna em cena, com 8 deles e 5 lacaios: 122 desenhos, 166 mil triângulos.
 - Aviso conhecido: em `coluna-chega`, o primeiro quadro depois de fechar e abrir o jogo no Casal conta uns 360 desenhos; o seguinte já tem 92.
   Acontece também sem coluna (345). Causa não achada; veja `por_foto` no `robo.json`.
-- Página: 45,6 MB. `addons/pagina_leve` encolhe as texturas do Venâncio para 256 pixels (brilho e metal, 128), só no pacote exportado.
+- Página: **45,0 MB**, com quatro modelos novos. Sem emagrecer daria 51,4. O que devolveu espaço: `--enxuto` (malhas de longe e de sombra, que o jogo não usa), 1,2 MB;
+  `addons/pagina_leve`, que encolhe para 256 pixels as texturas do Venâncio (brilho e metal, 128) e, nos outros, só relevo e brilho, 5 MB. Só no pacote exportado.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.

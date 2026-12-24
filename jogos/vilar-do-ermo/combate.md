@@ -96,7 +96,84 @@ no lugar dos outros textos e com o sino das cidades, e ela marchava longe dele. 
 **Agora:** sai 5 s depois da segunda conquista, com ele em paz; vem atrás dele; recado grande que segura os outros textos, corno próprio, ponta na tela, estandarte.
 **Medida:** vista em 48 de 48 e enfrentada em 44, mediano. Indo direto à última cidade, nas 6 ordens: vista em 36 de 36, enfrentada em 35.
 
-## 6. Aberto
+## 6. Terceira rodada: três que lutam diferente
+### Referências
+| | |
+|---|---|
+| **Fato** | Diablo IV monta famílias em que [cada um tem um papel](https://blizzardwatch.com/2020/02/26/diablo-4-monster-families/): o grande, o de longe, o de perto, o enxame. Os de perto ficam na frente dos que atiram. Lido em resumo de busca |
+| **Fato** | Na temporada 11 os ataques foram refeitos para [cada monstro ter papel próprio](https://www.icy-veins.com/d4/news/diablo-4-season-11-brings-major-monster-reworks/), porque estavam previsíveis. Idem |
+| **Não achei** | Fonte com o tempo de aviso, em segundos, de golpe de longe |
+| **Lembrança** | Aviso no chão que enche até o acerto; mira que trava um pouco antes do tiro |
+| **Escolha** | Aviso de 0,7 a 1,2 s, e nunca menos de 0,55 s depois que a mira trava |
+
+### Como cada um luta
+Os golpes dos modelos acertam em 0,40 a 0,70 s, cedo demais para se ler. **O corpo para na pose de antecipação e depois solta no ritmo de sempre**
+(`Ator.segurar`): nada de câmera lenta, e o pé não desliza.
+
+| | Garça ("Arqueira") | Vara ("Forcado") | Fornada ("Padeira") | Domingos ("o Cravo") |
+|---|---|---|---|---|
+| Vida; dano em você; no lacaio | 20; 9; 10 | 32; 10; 10 | 50; 11; 12 | 330; 10 e 14; 28 |
+| Alcance | 9 m de mira, flecha a 14 m/s | 1,0 a 2,45 m, faixa de 1 m | 2,1 m, em arco | 1,9 m |
+| Aviso até o acerto | 1,20 s, mais o voo | 0,80 s | 0,88 s | 0,69 s (era 0,49) |
+| Depois que a mira trava | 0,57 s | 0,60 s | 0,68 s | 0,56 s |
+| O que faz | Procura lugar à vista, mira, atira, muda de lugar. Foge de quem chega a 2,6 m, uma vez a cada 5 s | Estoca por cima da primeira fila. Afasta-se uma vez a cada 4 s | Varre você e os mortos e joga a 1,7 m | Pegou, prende e bate de novo; errou, fica aberto |
+| Resposta | Sair da risca; um lacaio na frente leva a flecha; Avançar vai nela sozinho; qualquer golpe a cala | Colar nele: a menos de 1 m o golpe passa | Sair do arco e bater enquanto a pá volta (dano em dobro) | Sair do primeiro golpe livra dos dois |
+
+- **A Garça nunca atira do que não se vê:** só mira dentro do quadro da tela deitada. Em pé, uma ponta vermelha diz de que lado vem.
+- **Não se somam:** uma mira e uma estocada por vez, e as duas contam nos 3 que podem atacar você. No máximo um dos novos a cada 4 pessoas, nunca dois iguais.
+
+### Onde aparecem (n = cidades já tomadas; F = força)
+| | n = 0 | n = 1 | n = 2 |
+|---|---|---|---|
+| Casal | Ninguém | Vara | Garça e Vara |
+| Vilar | Só pelo sorteio | Garça e Fornada soltas; Vara atrás da 1ª linha | O mesmo, e Vara atrás das duas |
+| Pedralva | Fornada | Fornada e Garça, menos no 4º quarteirão | Os dois, em todos |
+
+Estrada, dobre e guarda do chefe: Vara e Fornada desde F 1, Garça desde F 2, por sorteio. Coluna: sempre uma Garça e um Vara. Fornada nunca na guarda do
+chefe: os dois varrem, e não sobra exército.
+
+**Aperto e folga:** quem ainda não morreu no vale os encontra, da segunda cidade em diante, com vida e dano vezes 1,5 (`aperto.sem_cair`). A primeira morte desfaz;
+quem cai numa cidade não os vê mais nela; com 2 mortes no vale, em lugar nenhum. Volta exatamente o grupo de antes.
+
+### Medida (16 jornadas por ordem e piloto, 48 por linha; nenhuma travou)
+| Mortes por vale | C V P | C P V | V C P | Média |
+|---|---|---|---|---|
+| Mediano, antes → depois | 0,4 → 1,0 | 0,4 → 0,6 | 0,4 → 0,8 | **0,40 → 0,79** |
+| Hábil | 0,1 → 0,1 | 0,2 → 0,1 | 0,1 → 0,2 | 0,15 → 0,17 |
+| Iniciante | 2,4 → 3,1 | 3,3 → 4,0 | 3,4 → 3,9 | 3,04 → 3,65 |
+
+Calor perdido por luta, antes → depois:
+| | Mediano | Hábil | Iniciante |
+|---|---|---|---|
+| Casal (C V P; C P V; V C P) | 15 → 18; 16 → 17; 20 → 24% | 8 → 7; 8 → 7; 13 → 14% | 33 → 29; 32 → 32; 36 → 33% |
+| Vilar | 18 → 20; 23 → 22; 28 → 29% | 12 → 15; 14 → 18; 15 → 13% | 33 → 36; 36 → 34; 45 → 48% |
+| Pedralva | 18 → 21; 21 → 26; 19 → 22% | 11 → 13; 11 → 16; 12 → 13% | 30 → 31; 38 → 41; 28 → 33% |
+| Estrada | 15 → 19; 14 → 14; 3 → 2% | 8 → 11; 10 → 12; 1 → 2% | 21 → 33; 19 → 14; 10 → 12% |
+
+- **4º quarteirão de Pedralva em segundo, iniciante:** 53% (30 tentativas) → 46% (35). Lá não há nenhum dos três nessa ordem.
+- O piloto aprendeu a sair da risca de lado, a preferir a Garça (menos o iniciante) e a mandar Avançar nela.
+
+### Tentado e corrigido, iniciante
+| Passo | Mortes por vale |
+|---|---|
+| Antes | 3,0 |
+| Vida e dano cheios (Fornada 75 e 15), vara e flecha por cima dos 3 atacantes | 7,6 (48 jornadas) |
+| Vara e flecha dentro dos 3 | 9,0 (16): não era isso, mas fica, por justiça |
+| Vida, dano e dano no lacaio mais baixos | 5,1 (16) |
+| Folga na cidade inteira, e depois no vale | 4,3 (32) e 3,9 (32) |
+| Comuns sorteados como antes, novos por cima | 3,8 (48) |
+| Corpo dos novos rende mais calor (22, 22 e 28) (**ficou**) | 3,6 (48); mediano 0,54, hábil 0,04 |
+| Mais duros para quem não caiu (**ficou**) | 3,65 (48); mediano 0,79, hábil 0,17 |
+
+Causa provável (leitura dos números, não medida à parte): o exército. Cada varrida ou flecha tirava lacaios, e sem eles quem matava eram os comuns.
+
+## 7. Aberto
+- **O iniciante ficou um pouco pior: 3,0 para 3,65 mortes por vale.** A diferença está no limite do acaso (erro de uns 0,4). Os novos quase não o matam; ele cai uma vez a mais antes de a folga agir.
+  Se o usuário achar demais, `folga.sem_especiais_no_vale_com` 1 os tira na primeira morte.
+- **O hábil segue sem morrer** (0,17). Perde um pouco mais de calor em Vilar e Pedralva, e só. Apertá-lo mais pede outra ideia, não número.
+- **Save antigo com 2 mortes ou mais não encontra os três nas cidades.** Só um jogo novo os mostra.
+- **Só o usuário responde:** se dá para ver a risca com a tela cheia; se colar no Vara é descoberta ou acaso; se a pá que empurra irrita; se o som do arco avisa.
+- **Palpite, sem medida:** pausa na pose, sons, tremor da pá, tamanho da flecha (1,7 vez o real, para se ver).
 - **Meta não cumprida: uma morte por vale para o mediano. Deu 0,3 a 0,4.** Subir mais derruba o iniciante abaixo de 50%. Fiquei com ele, e olhei o calor perdido por luta.
 - **Só o usuário responde:** se Casal e Vilar deixaram de ser passeio; se a volta dos chefes parece justa; se o corno e o recado bastam; se a linha que apara metade se entende.
 - **Estrada em V C P quase não mudou:** nessa ordem ele cruza só as duas primeiras rondas.
@@ -118,7 +195,7 @@ no lugar dos outros textos e com o sino das cidades, e ela marchava longe dele. 
 - **Não feito:** lacaio de elite, ordem do Capataz, Rezadeira, Corredeira pelo flanco, itens que caem, força (F) na luta.
 - **Não testado:** celular de verdade, mão de gente, itens e níveis na luta, outra fase além da ponte.
 
-## 7. Encomendas
+## 8. Encomendas
 Ao Estúdio de Personagens. Hoje o jogo disfarça cada uma com cor, escala ou ritmo.
 
 | Quem | O quê | Acerto desejado | Por quê |
@@ -129,6 +206,9 @@ Ao Estúdio de Personagens. Hoje o jogo disfarça cada uma com cor, escala ou ri
 | **Lacaio** | Segundo golpe, diferente | 0,40 s | Sete iguais batendo do mesmo jeito |
 | **Ajudante** | Camponês comum, com ferramenta leve | 0,45 s | Hoje é o Estêvão com outra cor; confunde com o Cepo |
 | **Vizinha** | Camponesa comum | 0,40 s | Hoje é a Constança com outra cor |
+| **Sancha** | `walk_back-loop` | – | Recua correndo, de costas para você |
+| **Maria** | `attack_2`, giro largo | 0,85 s | A varrida é o único golpe |
+| **Domingos** | Golpe de quem segura e bate | 0,40 s | A segunda batida repete a primeira |
 | **Domingos** | Golpe que erra, com a tenaz fechando no vazio | 0,50 s | Quem escapa não vê que escapou |
 | **Domingos** | Chamado, batendo o martelo na tenaz | 0,80 s | O reforço usa o `alert`, que é de susto |
 | **Todos da vila** | Andar de costas | – | Recuar com medo usa o andar de frente |

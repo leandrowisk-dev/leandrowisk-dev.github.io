@@ -15,7 +15,8 @@
         1,
         2,
         3
-      ]
+      ],
+      "enxuto": true
     },
     "kits": {
       "cabeca": {
@@ -63,7 +64,8 @@
     "andar_ms": 0.78,
     "correr_ms": 2.4,
     "opcoes": {
-      "lado": 512
+      "lado": 512,
+      "enxuto": true
     }
   },
   "estevao-gil": {
@@ -75,7 +77,8 @@
     "andar_ms": 0.92,
     "correr_ms": 2.15,
     "opcoes": {
-      "lado": 512
+      "lado": 512,
+      "enxuto": true
     }
   },
   "constanca-gil": {
@@ -87,19 +90,83 @@
     "andar_ms": 0.9,
     "correr_ms": 2.45,
     "opcoes": {
-      "lado": 512
+      "lado": 512,
+      "enxuto": true
     }
   },
   "domingos-vasques": {
     "nome": "Domingos Vasques, o Cravo",
     "cena": "res://elenco/domingos-vasques/domingos-vasques_leve.glb",
     "impactos": {
-      "attack": 0.67
+      "attack": 0.4
     },
     "andar_ms": 0.8,
     "correr_ms": 1.9,
     "opcoes": {
-      "lado": 512
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "sem": [
+        "work-loop"
+      ],
+      "enxuto": true
+    }
+  },
+  "sancha-rodrigues": {
+    "nome": "Sancha Rodrigues, a Garça",
+    "cena": "res://elenco/sancha-rodrigues/sancha-rodrigues_leve.glb",
+    "impactos": {
+      "attack": 0.7
+    },
+    "andar_ms": 1.4,
+    "correr_ms": 3.3,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "soltos": [
+        "flecha"
+      ],
+      "enxuto": true
+    },
+    "soltos": {
+      "flecha": "res://elenco/sancha-rodrigues/flecha_leve.glb"
+    }
+  },
+  "martim-peres": {
+    "nome": "Martim Peres, o Vara",
+    "cena": "res://elenco/martim-peres/martim-peres_leve.glb",
+    "impactos": {
+      "attack": 0.4
+    },
+    "andar_ms": 0.98,
+    "correr_ms": 2.35,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "sem": [
+        "work-loop"
+      ],
+      "enxuto": true
+    }
+  },
+  "maria-afonso": {
+    "nome": "Maria Afonso, a Fornada",
+    "cena": "res://elenco/maria-afonso/maria-afonso_leve.glb",
+    "impactos": {
+      "attack": 0.43
+    },
+    "andar_ms": 0.95,
+    "correr_ms": 2.15,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "sem": [
+        "work-loop"
+      ],
+      "enxuto": true
     }
   }
 }

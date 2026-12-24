@@ -83,7 +83,7 @@ func _escutar() -> void:
 		s.connect(func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void: _guardar())
 	Eventos.nivel_subiu.connect(func(n: int) -> void: hud.anunciar("Nível %d" % n, Estilo.VERDE))
 	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome))
-	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % (quem.left(1).to_upper() + quem.substr(1)), Estilo.CALOR_BAIXO.lightened(0.25)))
+	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % _quem_foi(quem), Estilo.CALOR_BAIXO.lightened(0.25)))
 	Eventos.voltou.connect(func() -> void:
 		camera.saltar()
 		_guardar())
@@ -116,6 +116,7 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	add_child(partida)
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_coluna.frade = partida.frade
+	hud.da_flecha.frade = partida.frade
 	hud.da_coluna.jornada = partida
 	hud.convite.frade = partida.frade
 	hud.convite.jornada = partida
@@ -679,9 +680,20 @@ func montar_pior_quadro() -> void:
 	var o := partida.frade.position
 	for i in 3:
 		_boneco("restolha", o + Vector3(-2.6 + 2.6 * i, 0, 2.5)).apanhar(999, partida.frade)
-	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
+	var quem: Array[String] = ["garca", "vara", "fornada", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
 	for i in quem.size():
 		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * i, 0, -3.0 - 0.9 * (i % 2))).olhar_para(o)
+
+
+## "o Cepo" é um só: "O Cepo". Gente repetida tem só o ofício: "Um forcado", "Uma arqueira".
+static func _quem_foi(nome: String) -> String:
+	if nome == "" or nome.begins_with("o ") or nome.begins_with("a "):
+		return nome.left(1).to_upper() + nome.substr(1)
+	return ("Uma " if nome.ends_with("a") else "Um ") + nome.to_lower()
+
+
+func ponto_do_golpe() -> String:
+	return Provas.new(self, partida).ponto_do_golpe()
 
 
 func coluna_fase() -> String:
@@ -788,7 +800,7 @@ func chao_aceso() -> bool:
 
 ## O chefe está no meio de um golpe avisado no chão.
 func chefe_golpeia() -> bool:
-	return partida.camponeses.any(func(c: Campones) -> bool: return c.ficha.get("varre", false) and c.ator.acao == "attack")
+	return partida.camponeses.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.ator.acao == "attack")
 
 
 func laminas_presas() -> int:

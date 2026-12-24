@@ -129,6 +129,22 @@ func mirar_em(alvo: Lutador) -> void:
 	_foco_s = float(_do_exercito["foco_s"])
 
 
+## Vara, garça e fornada aparecem para ele agora? A Jornada responde pela folga de quem já caiu.
+func quer_especiais() -> bool:
+	return true
+
+
+## Quem atira de longe é o alvo que importa: a ordem vai nele, sem pedir mira fina. Direcional para outro lado, vale o direcional.
+func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
+	var melhor: Campones = null
+	for c: Campones in camponeses:
+		if c.ficha.has("tiro") and c.na_luta() and c.distancia(frade) <= float(_do_exercito["ordem_na_flecha_ate"]) \
+				and (frade.direcao == Vector3.ZERO or frade.direcao.dot(c.position - frade.position) > 0.0) \
+				and (melhor == null or c.distancia(frade) < melhor.distancia(frade)):
+			melhor = c
+	return {"alvo": melhor, "ponto": melhor.position} if melhor else super(alvo, ponto)
+
+
 func mandar_avancar(ponto: Vector3, alvo: Lutador, regra: Dictionary) -> void:
 	ordem = {"resta": regra["dura_s"], "ponto": ponto, "alvo": alvo, "raio": regra["raio"],
 		"dano": 1.0 + float(regra["dano_pct"]) / 100.0, "velocidade": regra["velocidade_vezes"]}

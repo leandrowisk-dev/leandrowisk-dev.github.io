@@ -14,6 +14,9 @@ const TEXTOS := {
 	"sino": ["O sino chamou mais gente"],
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
 	"rezadeira": ["Ela chama seus mortos pelo nome. Bata nela"],
+	"garca": ["A arqueira atira de longe. Saia da risca e toque em Avançar", "A arqueira atira de longe. Saia da risca e mande avançar"],
+	"vara": ["O forcado alcança longe, mas não perto. Cole nele"],
+	"fornada": ["A padeira joga longe. Saia, e bata enquanto ela volta"],
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
 	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
 	"marco": ["Este marco é seu: aqui os mortos voltam, e você também"],
@@ -58,7 +61,7 @@ var hud: Hud
 ## Notícias à espera de lugar na tela.
 var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
-const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda"]
+const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda"]
 const VENCE_S := 5.0
 var _pedido_em: Dictionary = {}
 
@@ -75,6 +78,8 @@ func _ready() -> void:
 	Eventos.sino_tocou.connect(func(_o: Vector3) -> void: dizer("sino"))
 	Eventos.ordem_anunciada.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("capataz"))
 	Eventos.nome_anunciado.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("rezadeira"))
+	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void: _do_tipo(q))
+	Eventos.golpe_anunciado.connect(func(q: Node3D, _a: float, _c: float, _s: float) -> void: _do_tipo(q))
 	Eventos.dobre_andou.connect(func(_p: float, _l: int, _q: int) -> void: dizer("dobrando"))
 	Eventos.dobre_andou.connect(func(_p: float, l: int, _q: int) -> void:
 		if l == 0 and jornada != null and not jornada.lacaios.is_empty():
@@ -111,6 +116,12 @@ func _ready() -> void:
 				dizer(h)
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
+
+
+## O primeiro golpe de cada um que luta diferente.
+func _do_tipo(quem: Node3D) -> void:
+	if TEXTOS.has(quem.get("tipo")):
+		dizer(quem.get("tipo"))
 
 
 func dizer(o_que: String) -> void:

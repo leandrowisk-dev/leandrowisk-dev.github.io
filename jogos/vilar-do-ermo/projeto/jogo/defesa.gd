@@ -87,6 +87,16 @@ static func por_n(lista: Array, quantas: int) -> Variant:
 	return lista[clampi(quantas, 0, lista.size() - 1)]
 
 
+## Quem muda o jeito da luta aqui, conforme n: um de cada por quarteirão, a partir do `de_qual`, no grupo que `serve`.
+func _trazer_especiais(de_qual: int, serve: Callable) -> void:
+	var tipos: Array = por_n((Dados.tabela("defesas")[planta.tipo] as Dictionary)["especiais_por_n"], n)
+	for q in range(de_qual, quarteiroes.size()):
+		for i in tipos.size():
+			var grupos: Array = (quarteiroes[q] as Array).filter(serve)
+			if not grupos.is_empty():
+				(grupos[(i + q) % grupos.size()] as Bando).trazer(tipos[i], tipos)
+
+
 # --- carros de mão ---
 
 func _fechar_carro(c: Dictionary, vida: float) -> void:
