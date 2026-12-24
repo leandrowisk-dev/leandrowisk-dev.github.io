@@ -1,0 +1,43 @@
+{
+ "nome": "Defumadora",
+ "quem": "A mulher paga para defumar as casas da peste. Fechou portas com gente viva dentro",
+ "frase": "Os mortos só andam dentro do fumo dela",
+ "recurso": {
+  "nome": "Fumo",
+  "ganha": "Queimar ervas e corpos",
+  "gasta": "Cada nuvem gasta; sem nuvem, não há mortos"
+ },
+ "conquista": "O fumo entra pelas frestas: os defensores saem a tossir, e os mortos dela apodrecem a barricada por dentro",
+ "como_ergue": "Todos os corpos dentro da nuvem levantam-se; fora dela, caem",
+ "atributo": "vigor",
+ "elementos": [
+  "podridao",
+  "fogo",
+  "osso"
+ ],
+ "escolas": {
+  "zimbro": "Zimbro",
+  "vento": "Vento",
+  "lume": "Lume"
+ },
+ "coop": "O terreno: decide onde se luta",
+ "corpo": "feminino",
+ "saia_comprida": true,
+ "silhueta": "Saia presa à cinta, máscara de pano, turíbulo",
+ "profundidade": "uma página",
+ "estado": "ideia",
+ "caminhos": [],
+ "esboco": {
+  "companheiros": 7.5,
+  "habilidades": {
+   "def_pegar_fogo": [
+    34,
+    2.8
+   ],
+   "def_nuvem": [
+    18,
+    2.6
+   ]
+  }
+ }
+}

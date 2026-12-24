@@ -1,60 +1,58 @@
 #!/usr/bin/env python3
-"""Confere builds.json contra as regras de builds.md (2.1, 2.2, 2.5, 2.8, 2.9) e monta a página do esquema.
+"""Monta a página do esquema a partir do livro (livro/dados). Nada se escreve aqui: mude o catálogo.
 Uso: python3 jogos/vilar-do-ermo/esquema/montar.py"""
-import base64, io, json, sys
+import base64, io, json, subprocess, sys
 from collections import deque
 from pathlib import Path
 from PIL import Image
-AQUI = Path(__file__).parent
+AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[2]
-b = json.loads((AQUI / "builds.json").read_text())
-ATR = {"arma": "Punho Saber", "cabeca": "Saber Voz", "peito": "Voz Fôlego", "bracos": "Punho Voz", "pernas": "Fôlego Punho", "pes": "Saber Fôlego"}
-FAM = {"arma": ["Báculo", "Vara"], "cabeca": ["Capuz", "Coifa"], "peito": ["Hábito", "Cilício"], "bracos": ["Braçais", "Mangas"], "pernas": ["Grevas", "Barra pesada"], "pes": ["Botas", "Sandálias"]}
-GUME = "Estouro em cadeia|Brasa funda|Lâmina larga|À frente deles|Primeiro da fila|Terceira badalada|Mão que marca|Geada que passa|Vala faminta|Linho pesado".split("|")
-PANO = "Osso que volta|Ordem que rende|Fila sem fim|Ferro preso|Vento de volta|Dois de uma vez|Colheita larga|Última vela".split("|")
-RUB = {"Mão morta": "frio", "Vela de finados": "fogo", "Ferro de trovoada": "raio", "Terra de peste": "podridao"}
-LINHAS = {
- "arma": ["dano", "dano de lacaio", "habilidades", "alcance", "dano em preso"],
- "cabeca": ["dano", "dano de lacaio", "habilidades", "dízimo", "calor por queda", "duração"],
- "peito": ["calor", "vida de lacaio", "dízimo", "colheita", "calor por queda", "menos dano"],
- "bracos": ["dano", "dano de lacaio", "vida de lacaio", "habilidades", "alcance", "dano em preso"],
- "pernas": ["calor", "vida de lacaio", "colheita", "recarga", "menos dano"],
- "pes": ["recarga", "experiência", "duração", "dano em preso"]}
-LETRAS = {"Avançar": ["Cerco", "Carga", "Roda"], "Cortejo": ["Cortejo curto", "Cortejo de guerra", "Despedida"], "Estalar": ["Estouro largo", "Estouro seco", "Estouro que prende"],
- "Vala": ["Vala larga", "Vala funda", "Vala que segue"], "Sopro": ["Geada", "Sopro longo", "Sopro que colhe"], "Mortalha": ["Linho repartido", "Linho curto", "Linho que gela"]}
-DONO = {"Estouro em cadeia": "Estalar", "Brasa funda": "Estalar", "Osso que volta": "Estalar", "Lâmina larga": "Avançar", "À frente deles": "Avançar", "Ordem que rende": "Avançar",
- "Fila sem fim": "Cortejo", "Primeiro da fila": "Cortejo", "Vento de volta": "Sopro", "Geada que passa": "Sopro", "Vala faminta": "Vala", "Linho pesado": "Mortalha"}
-CONJ = ["Do sineiro", "Da geada", "Do cárcere", "Do escrivão", "Da colheita"]
-erros = []
-def ver(ok, *m):
-    if not ok: erros.append(" ".join(map(str, m)))
-for x in b:
-    n = x["nome"]; hab = {h["nome"]: h for h in x["habilidades"]}
-    ver(len(hab) == 3, n, "precisa de 3 habilidades")
-    for h in hab.values(): ver(h["letra"] in LETRAS[h["nome"]], n, "letra", h)
-    usadas = []; elem = []
-    ver(set(x["pecas"]) == set(ATR), n, "peças")
-    for e, p in x["pecas"].items():
-        ver(any(p["nome"].startswith(f) for f in FAM[e]), n, e, p["nome"])
-        ver(p["atributo"] in ATR[e].split(), n, e, p["atributo"])
-        l = p["linha"]
-        if l.startswith("dano de ") and l != "dano de lacaio":
-            ver(e in ("arma", "cabeca", "bracos"), n, e, l)
-        elif l.startswith("resistência a "):
-            ver(e in ("peito", "pernas", "pes") and l.split()[-1] in ("fogo", "luz", "raio"), n, e, l)
-        else: ver(l in LINHAS[e], n, e, l)
-        g = p["poder"]; base = g.split(" (")[0]; usadas.append(g)
-        if base in RUB:
-            alvo = g.split("(")[1][:-1]
-            ver(alvo in hab or alvo in ("Golpe", "Erguer"), n, g)
-        else:
-            ver(base in (GUME if e in ("arma", "cabeca", "bracos") else PANO), n, e, base)
-            ver(DONO.get(base) is None or DONO[base] in hab, n, base, "sem a habilidade")
-        if x["voto"] == "Procissão": ver(base != "Colheita larga" and l != "colheita", n, "Procissão não colhe")
-    ver(len(set(usadas)) == 6, n, "poder repetido")
-    ver(all(c in " ".join(x["conjunto"]) or True for c in CONJ) and any(c in x["conjunto"] for c in CONJ), n, "conjunto")
-if erros: sys.exit("\n".join(erros))
-print(len(b), "builds conferidas, sem erro. Elementos:", sorted({e for x in b for e in x["elementos"]}), "Votos:", sorted({x["voto"] for x in b}))
+LIVRO = AQUI.parent / "livro"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(LIVRO))
+if subprocess.run([sys.executable, "-B", str(LIVRO / "conferir.py")], capture_output=True).returncode: sys.exit("O livro tem erro: rode livro/conferir.py")
+import ler
+N = "necromante"
+HAB, ARV, ARMA, PECA, POD, CONJ, UNI, BUI = (ler.catalogo(N, n) for n in ler.CATALOGOS)
+ATR = {"forca": "Força", "saber": "Saber", "comando": "Comando", "vigor": "Vigor"}
+DE = {"frio": "de geada", "fogo": "de brasa", "raio": "de trovoada", "podridao": "de cova"}
+LINHA = {"dano_pct": "Mais dano", "lacaio_dano_pct": "Mais dano de lacaio", "lacaio_vida_pct": "Mais vida de lacaio", "habilidade_pct": "Habilidades mais fortes", "calor_maximo": "Mais calor", "calor_por_queda_dele": "Calor quando ele derruba", "dizimo_calor": "Mais dízimo", "recarga_pct": "Recarga menor", "duracao_pct": "Efeitos duram mais", "area_pct": "Área maior", "critico_chance_pct": "Mais chance de crítico", "critico_dano_pct": "Crítico mais forte", "em_vulneravel_pct": "Mais dano em quem está vulnerável", "reducao_dano_pct": "Menos dano recebido", "estado_menos_pct": "Estados duram menos nele"}
+falta = set()
+def linha(l):
+    for a, b in (("dano_de_", "Dano de "), ("resiste_a_", "Resistência a ")):
+        if l.startswith(a): return b + {"podridao": "podridão"}.get(l[len(a):], l[len(a):])
+    if l not in LINHA: falta.add(l)
+    return LINHA.get(l, l)
+def ponto(s): return s if s.endswith(".") else s + "."
+def peca(e, p):
+    u = UNI.get(p.get("unico")); fam = p.get("familia") or u["familia"]; f = (ARMA if e == "arma" else PECA)[fam]
+    el = [x for x in [p.get("elemento")] if x and x != "osso"]
+    q = u or POD[p["poder"]]
+    if q.get("elemento"): el.append(q["elemento"])
+    l = p["linha"]
+    if l.startswith("dano_de_"): el.append(l[8:])
+    n = u["nome"] if u else f["nome"] + (" " + DE[p["elemento"]] if p.get("elemento") in DE else "")
+    onde = p.get("na_habilidade")
+    return dict(nome=n, el=list(dict.fromkeys(el)), atributo=ATR[p["atributo"]], linha=linha(l), poder="Peça única" if u else q["nome"] + (f" ({HAB[onde]['nome'] if onde in HAB else 'nos que ele ergue'})" if onde else ""), faz=ponto(q["texto"]))
+def build(b):
+    pecas = {e: peca(e, p) for e, p in b["pecas"].items() if e != "mao_esquerda"}
+    if "mao_esquerda" in b["pecas"]:
+        q = b["pecas"]["mao_esquerda"]; m = UNI.get(q.get("unico")) or ARMA[q["familia"]]; ef = m["texto"] if "texto" in m else ARMA[m["tipo"]]["efeito"]; pecas["arma"]["nome"] += " e " + m["nome"]; pecas["arma"]["faz"] += f" {m['nome']}, na mão esquerda: " + ponto(ef[0].lower() + ef[1:])
+    def el(h):
+        for p in b["pecas"].values():
+            if p.get("na_habilidade") == h: return POD[p["poder"]]["elemento"]
+        return "fogo" if h == "estalar" and b["caminho"] == "voto_pira" else HAB[h]["elemento"]
+    def hab(h, v): return dict(nome=HAB[h]["nome"], elemento=el(h), faz=ponto(HAB[h]["texto"]), letra=HAB[h]["letras"][v]["nome"], letra_faz=ponto(HAB[h]["letras"][v]["texto"]))
+    (u, v), = b["ultimate"].items(); habs = [hab(h, x) for h, x in b["habilidades"].items()]
+    conta = {}
+    for p in pecas.values():
+        for x in p["el"]: conta[x] = conta.get(x, 0) + 1
+    for h in habs: conta[h["elemento"]] = conta.get(h["elemento"], 0) + 1
+    els = sorted([x for x in conta if x != "osso"], key=lambda x: -conta[x])[:2] or ["osso"]
+    return dict(nome=b["nome"], leva=b["leva"], elementos=els, resumo=b["resumo"], voto=ARV[b["caminho"]]["nome"], voto_da=ponto(ARV[b["caminho"]]["texto"]), habilidades=habs, ultimate={**hab(u, v), "ve": ponto(HAB[u]["ve_e_ouve"])}, pecas=pecas,
+        conjuntos=[dict(nome=CONJ[c]["nome"], n=n, da=" ".join(ponto(CONJ[c][f"com_{i}"]) for i in (2, 4) if i <= n)) for c, n in b["conjunto"].items()], passos=[ponto(p) for p in b["passos"]], forte=b["forte"], fraco=b["fraco"], chega=ponto(b["chega"]))
+B = [build(b) for b in sorted(BUI.values(), key=lambda b: b["leva"])]
+if falta: sys.exit("linha sem nome: " + ", ".join(sorted(falta)))
 
 im = Image.open(RAIZ / "personagens/venancio-cardo/preview.png").convert("RGB")
 W, H = im.size; px = im.load(); fundo = px[2, 2]
@@ -67,5 +65,5 @@ while fila:
 alfa = Image.frombytes("L", (W, H), bytes(0 if f else 255 for f in fora))
 im.putalpha(alfa); im = im.crop((270, 66, 620, 832))
 s = io.BytesIO(); im.save(s, "WEBP", quality=88)
-pag = (AQUI / "modelo.html").read_text().replace("__BUILDS__", json.dumps(b, ensure_ascii=False)).replace("__FIGURA__", "data:image/webp;base64," + base64.b64encode(s.getvalue()).decode())
-(AQUI / "index.html").write_text(pag); print("index.html", len(pag) // 1024, "KB")
+pag = (AQUI / "modelo.html").read_text().replace("__BUILDS__", json.dumps(B, ensure_ascii=False)).replace("__FIGURA__", "data:image/webp;base64," + base64.b64encode(s.getvalue()).decode())
+(AQUI / "index.html").write_text(pag); print(len(B), "builds. index.html", len(pag) // 1024, "KB")

@@ -1,0 +1,7 @@
+{
+"_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
+"itens": {
+  "beca": {"o_que": "linha", "nome": "Beca", "peso": "pano", "leva": "C3", "estado": "ideia", "com_3": "Quem lhe deve bate 10% mais fraco", "na_mao": "Endividar antes de brigar", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "sobrepeliz": {"o_que": "linha", "nome": "Sobrepeliz de chapa", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Cada dívida cobrada dá um escudo", "na_mao": "Cobrar para se defender", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
+}
+}

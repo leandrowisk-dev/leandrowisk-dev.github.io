@@ -1,0 +1,43 @@
+{
+ "nome": "Barqueira",
+ "quem": "Fazia a travessia do rio. No tempo da peste, cobrou para levar, e não chegou à outra margem",
+ "frase": "Manda na maré: enche, e os afogados vêm; vaza, e ela puxa todos",
+ "recurso": {
+  "nome": "Maré, que sobe e desce sozinha a cada 20 s",
+  "ganha": "O tempo",
+  "gasta": "Nada: cada habilidade muda conforme a maré está cheia ou vazia"
+ },
+ "conquista": "A onda leva a tranqueira na cheia; na vazante, a corda do sino é puxada do rio",
+ "como_ergue": "Na cheia os afogados saem da água; na vazante voltam a ela",
+ "atributo": "forca",
+ "elementos": [
+  "frio",
+  "raio",
+  "osso"
+ ],
+ "escolas": {
+  "cheia": "Cheia",
+  "vazante": "Vazante",
+  "barca": "Barca"
+ },
+ "coop": "O ritmo: junta o grupo para os outros baterem",
+ "corpo": "feminino",
+ "saia_comprida": false,
+ "silhueta": "Calças arregaçadas, capa de oleado, vara às costas",
+ "profundidade": "uma página",
+ "estado": "ideia",
+ "caminhos": [],
+ "esboco": {
+  "companheiros": 7.5,
+  "habilidades": {
+   "bar_onda": [
+    24,
+    3.2
+   ],
+   "bar_linha_de_ferro": [
+    20,
+    2.0
+   ]
+  }
+ }
+}

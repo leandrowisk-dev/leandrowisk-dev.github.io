@@ -1,0 +1,24 @@
+{
+ "_leia": "Arma que nasce com elemento. nome = como se diz no nome da arma.",
+ "chance": 0.33,
+ "um_de": [
+  "fogo",
+  "frio",
+  "raio",
+  "podridao"
+ ],
+ "nome": {
+  "fogo": "de brasa",
+  "frio": "de geada",
+  "raio": "de trovoada",
+  "podridao": "de cova"
+ },
+ "oferta": {
+  "em": "primeira_cidade",
+  "entre": [
+   "fogo",
+   "frio"
+  ],
+  "raridade": "marcado"
+ }
+}

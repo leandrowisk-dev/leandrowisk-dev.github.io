@@ -1,0 +1,56 @@
+{
+ "_leia": "O que toda classe completa tem. alvo = o do necromante; minimo = conferir.py acusa abaixo disto.",
+ "alvo": {
+  "habilidades": 24,
+  "escolas": 6,
+  "ultimates": 6,
+  "nos": 158,
+  "tipos_de_arma": 6,
+  "linhas_de_armadura": 3,
+  "familias_de_peca": 15,
+  "poderes": 49,
+  "conjuntos": 9,
+  "unicos": 17,
+  "builds": 17
+ },
+ "minimo": {
+  "habilidades": 20,
+  "escolas": 5,
+  "ultimates": 4,
+  "nos": 110,
+  "tipos_de_arma": 5,
+  "linhas_de_armadura": 3,
+  "familias_de_peca": 12,
+  "poderes": 40,
+  "conjuntos": 8,
+  "unicos": 12,
+  "builds": 12
+ },
+ "geral": {
+  "ultimates_da_segunda": 3,
+  "ultimates_das_outras": 2,
+  "habilidades_da_segunda": 10,
+  "habilidades_das_outras": 5,
+  "tipos_de_arma_das_outras": 4
+ },
+ "visual": {
+  "niveis_do_kit": [
+   "de Couro",
+   "de Ferro",
+   "de Aço",
+   "Gravado",
+   "Encantado",
+   "do Abismo"
+  ],
+  "encaixes_com_modelo": 6,
+  "triangulos_vestido": 30000
+ },
+ "peso_mb": {
+  "corpo": 8.4,
+  "arma": 1.1,
+  "peca": 1.0,
+  "golpe": 0.02,
+  "som": 0.04,
+  "de_onde": "corpo e arma: medidos no jogo de hoje; peça: média da versão cheia; golpe: pacote de ações do Venâncio dividido pelo número delas; som: estimado"
+ }
+}

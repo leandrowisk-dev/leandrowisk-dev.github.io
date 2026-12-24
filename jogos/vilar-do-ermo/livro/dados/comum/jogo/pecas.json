@@ -1,0 +1,59 @@
+{
+  "_leia": "Regras de sorteio. As famílias estão em ../armas.json e ../armaduras.json; os poderes em ../poderes.json. extras: faixa * (0.6 + 0.2 * nivel da peca).",
+  "sorte_da_linha_fixa": [0.9, 1.1],
+  "encaixes": ["arma", "mao_esquerda", "cabeca", "peito", "bracos", "pernas", "pes"],
+  "mao_esquerda": {
+    "so_com_arma_de_maos": 1,
+    "poder": false,
+    "atributo": false,
+    "extras_maximo": 2
+  },
+  "unicos_vestidos": 1,
+  "extras": {
+    "dano_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+    "calor_maximo": {"classe": "todas", "faixa": [6, 10], "sai_em": ["peito", "pernas"]},
+    "recarga_pct": {"classe": "todas", "faixa": [3, 6], "sai_em": ["pes", "pernas"]},
+    "xp_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["pes"]},
+    "lacaio_dano_pct": {"classe": "necromante", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+    "lacaio_vida_pct": {"classe": "necromante", "faixa": [5, 10], "sai_em": ["peito", "pernas", "bracos"]},
+    "dizimo_calor": {"classe": "necromante", "faixa": [1, 2], "sai_em": ["cabeca", "peito"]},
+    "calor_colhido_pct": {"classe": "necromante", "faixa": [8, 15], "sai_em": ["peito", "pernas"]},
+    "habilidade_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+    "area_pct": {"classe": "todas", "faixa": [3, 5], "sai_em": ["arma", "bracos"]},
+    "calor_por_queda_dele": {"classe": "todas", "sai_em": ["cabeca", "peito"], "por_nivel": [[1, 1], [1, 1], [1, 1], [1, 2], [1, 2], [1, 2]]},
+    "duracao_pct": {"classe": "todas", "faixa": [4, 7], "sai_em": ["cabeca", "pes"]},
+    "reducao_dano_pct": {"classe": "todas", "faixa": [1, 2], "sai_em": ["peito", "pernas"]},
+    "dano_de_elemento_pct": {"classe": "todas", "faixa": [6, 11], "sai_em": ["arma", "cabeca", "bracos", "anel"], "um_de": ["fogo", "frio", "raio", "podridao"], "de_um_que_usa": 0.5},
+    "em_vulneravel_pct": {"classe": "todas", "faixa": [5, 9], "sai_em": ["arma", "bracos", "pes"]},
+    "critico_chance_pct": {"classe": "todas", "faixa": [1.2, 2.2], "sai_em": ["arma", "bracos", "cabeca", "anel"]},
+    "critico_dano_pct": {"classe": "todas", "faixa": [5, 9], "sai_em": ["arma", "bracos", "anel", "amuleto"]},
+    "resiste_a_pct": {"classe": "todas", "faixa": [6, 10], "sai_em": ["peito", "pernas", "pes", "anel"], "um_de": ["fogo", "luz", "raio"]},
+    "resiste_a_todos_pct": {"classe": "todas", "faixa": [2, 4], "sai_em": ["anel", "amuleto"]},
+    "estado_menos_pct": {"classe": "todas", "faixa": [4, 7], "sai_em": ["peito", "pernas", "pes"]}
+  },
+  "raridades": {
+    "sorte_minima_da_reliquia": 0.5,
+    "tinta": {"simples": 1, "marcado": 2, "lavrado": 5, "reliquia": 12},
+    "poder_em": ["lavrado", "reliquia"]
+  },
+  "vai_em": {
+    "gume": ["arma", "cabeca", "bracos"],
+    "pano": ["peito", "pernas", "pes"]
+  },
+  "poder_da_conquista": {
+    "escolhe_1_de": 3,
+    "primeira_oferta": {"necromante": ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"]},
+    "so_na_primeira_vez": true
+  },
+  "scriptorium": {
+    "inscrever_por_nivel": 8,
+    "emendar_por_nivel": 4,
+    "emendar_sobe_pct": 50,
+    "emendar_teto_vezes": 4,
+    "iluminar_por_nivel": [6, 12, 20, 30],
+    "iluminar_pct": 5,
+    "passar_a_limpo_por_nivel": 25,
+    "juntar": {"quantas": 3, "tinta_por_nivel": {"simples": 1, "marcado": 3, "lavrado": 20, "reliquia": 20}},
+    "arca": 24
+  }
+}

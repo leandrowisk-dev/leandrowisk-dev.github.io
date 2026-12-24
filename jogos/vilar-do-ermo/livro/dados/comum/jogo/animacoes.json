@@ -1,0 +1,16 @@
+{
+  "attack": {"situacao": "no_jogo"},
+  "cast": {"situacao": "no_jogo"},
+  "summon": {"situacao": "no_jogo"},
+  "attack_blade": {"situacao": "entregue", "reserva": "attack", "efeito_s": 0.3},
+  "burst": {"situacao": "entregue", "reserva": "cast", "efeito_s": 0.45},
+  "order": {"situacao": "entregue", "reserva": "cast", "efeito_s": 0.35},
+  "attack_1 a attack_3": {"situacao": "pedida", "reserva": "attack"},
+  "breath": {"situacao": "pedida", "reserva": "cast"},
+  "pit": {"situacao": "pedida", "reserva": "summon"},
+  "shroud": {"situacao": "pedida", "reserva": "cast"},
+  "harvest": {"situacao": "pedida", "reserva": "cast"},
+  "dash": {"situacao": "nova", "reserva": "run-loop em ritmo 3", "efeito_s": 0.1},
+  "attack_light_1 a 3": {"situacao": "nova", "reserva": "attack em ritmo 1,5"},
+  "sink": {"situacao": "nova", "reserva": "summon e escurecer"}
+}

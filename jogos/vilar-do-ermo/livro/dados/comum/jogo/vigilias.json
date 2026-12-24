@@ -1,0 +1,56 @@
+{
+  "_leia": "Listas por id, nunca por posicao. truque vale do degrau truque_desde em diante. Salas usam o calabouco de locais.json.",
+  "salas": 4,
+  "gente_por_sala": [6, 8],
+  "quedas_maximas": 3,
+  "emprestados_ao_voltar": 3,
+  "rapida_s": 240,
+  "degrau_rapida": 2,
+  "degraus_por_inverno": 3,
+  "alem_do_ultimo_inverno": {
+    "vida_vezes": 1.06,
+    "dano_vezes": 1.04
+  },
+  "truque_desde": 9,
+  "paginas": 3,
+  "trocar_paginas_tinta": 5,
+  "boas": 1,
+  "ruins_desde_degrau": [[1, 1], [6, 2], [12, 3]],
+  "premio": {
+    "pecas": 3,
+    "lavradas": 1,
+    "tinta": 10,
+    "tinta_por_degrau": 3,
+    "glosa_do_chefe": 0.35,
+    "glosa_certa_na_seguida": 3
+  },
+  "moldes": ["corredor", "largo", "colunas", "duas_naves"],
+  "temas": {
+    "cripta": {},
+    "gruta": {"abre_com": "a_lapa"},
+    "adega": {"abre_com": "adegas"}
+  },
+  "regras": {
+    "duas_portas": {"lado": "ruim", "desde_degrau": 1, "nunca_com": ["casa_cheia"], "quando": "sala_comecou", "faz": [{"chama_gente": {"grupos": 2}}]},
+    "linha_fechada": {"lado": "ruim", "desde_degrau": 1, "quando": "sala_comecou", "se": {"sala": 2}, "faz": [{"chama_gente": {"linha": 5}}]},
+    "boca_que_chama": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_procissao", "voto_abade"], "quando": "sala_comecou", "faz": [{"chama_gente": {"tipo": "rezadeira", "quantos": 1}}]},
+    "terra_dura": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_pira", "voto_cova_rasa"], "nunca_com": ["covas_abertas"], "quando": "sempre", "faz": [{"muda": {"campo": "corpo_dura_s", "valor": 8.0}}]},
+    "noite_curta": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_mao_fria"], "quando": "a_cada_s", "se": {"longe_da_luz_m": 5.0, "calor_acima_pct": 20}, "faz": [{"calor": {"perde": 1}}], "limite": {"a_cada_s": 1.0}},
+    "pe_firme": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_silencio"], "quando": "sempre", "faz": [{"muda": {"campo": "inimigo_tropeca", "valor": false}}, {"muda": {"campo": "inimigo_empurrao", "vezes": 0}}]},
+    "vizinho_em_pranto": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_silencio"], "quando": "inimigo_caiu", "faz": [{"muda": {"campo": "inimigo_dano", "pct": 6, "por_s": 6.0}}], "limite": {"pilha": 5}},
+    "osso_leve": {"lado": "ruim", "desde_degrau": 1, "fere": ["voto_procissao", "voto_abade"], "quando": "sempre", "faz": [{"muda": {"campo": "lacaio_vida", "pct": -25}}, {"muda": {"campo": "lacaio_velocidade", "pct": 20}}]},
+    "casa_cheia": {"lado": "ruim", "desde_degrau": 1, "nunca_com": ["duas_portas"], "quando": "sala_comecou", "faz": [{"chama_gente": {"quantos": 2}}]},
+    "covas_abertas": {"lado": "boa", "desde_degrau": 1, "nunca_com": ["terra_dura"], "quando": "sala_comecou", "faz": [{"corpos": {"quantos": 2}}]},
+    "mao_quente": {"lado": "boa", "desde_degrau": 1, "quando": "sempre", "faz": [{"muda": {"campo": "dizimo_calor", "vezes": 2}}]},
+    "sino_mudo": {"lado": "boa", "desde_degrau": 1, "quando": "sempre", "faz": [{"muda": {"campo": "reforcos", "valor": 0}}]},
+    "osso_velho": {"lado": "boa", "desde_degrau": 1, "quando": "ergueu", "faz": [{"muda": {"campo": "elite", "valor": true}}], "limite": {"vezes": 1, "por": "sala"}},
+    "pagina_rica": {"lado": "boa", "desde_degrau": 1, "quando": "sempre", "faz": [{"muda": {"campo": "pecas_do_premio", "soma": 1}}]},
+    "tinta_fresca": {"lado": "boa", "desde_degrau": 1, "quando": "sempre", "faz": [{"muda": {"campo": "tinta_do_premio", "vezes": 2}}]}
+  },
+  "chefes": {
+    "caseira": {"desde_degrau": 1, "truque": "mensageira", "a_cada_s": 20.0, "glosas": ["erguer", "colher", "cortejo"]},
+    "estevao": {"desde_degrau": 1, "truque": "forma_linha", "com_vida": 0.5, "quantos": 4, "por_s": 12.0, "glosas": ["golpe", "sopro"]},
+    "almotace": {"desde_degrau": 1, "truque": "portas_atras", "quantos": 4, "ordem_raio": 14.0, "glosas": ["avancar", "mortalha"]},
+    "domingos": {"desde_degrau": 1, "truque": "tenaz_no_lacaio", "estouro_solta_m": 3.0, "glosas": ["estalar", "vala", "morte"]}
+  }
+}

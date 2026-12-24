@@ -1,0 +1,52 @@
+{
+ "nome": "Capitão sem Paga",
+ "quem": "Um mercenário a quem o rei não pagou. Os homens dele morreram de febre à espera, e ele não os dispensou",
+ "frase": "Quatro soldados mortos, em formação, que batem ao toque do tambor",
+ "recurso": {
+  "nome": "Compasso, de 0 a 8",
+  "ganha": "1 por golpe que acerta no tempo do tambor",
+  "gasta": "Ordens de formação. Parado, desce 1 por segundo"
+ },
+ "conquista": "Os quatro em cunha são o aríete: a tranqueira cai a pancada, e o sino é tomado de assalto",
+ "como_ergue": "Não ergue ninguém: só os quatro dele. Um corpo devolve um soldado caído, com a arma desse corpo",
+ "atributo": "forca",
+ "elementos": [
+  "osso",
+  "frio",
+  "raio"
+ ],
+ "escolas": {
+  "formacao": "Formação",
+  "tambor": "Tambor",
+  "ferro": "Ferro",
+  "soldo": "Soldo"
+ },
+ "coop": "A linha: para quem vem e abre a guarda do chefe",
+ "corpo": "masculino",
+ "saia_comprida": false,
+ "silhueta": "Gibão, chapa num ombro só, tambor às costas",
+ "profundidade": "bem definida",
+ "estado": "desenhado",
+ "caminhos": [
+  "Primeira linha: os quatro à frente, ele atrás com o chuço",
+  "Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe",
+  "Tambor: bate pouco, e cada toque é uma ordem"
+ ],
+ "esboco": {
+  "companheiros": 7.0,
+  "habilidades": {
+   "cap_varrida": [
+    18,
+    2.6
+   ],
+   "cap_escudada": [
+    10,
+    1.4
+   ],
+   "cap_cunha": [
+    18,
+    2.4
+   ]
+  }
+ }
+}

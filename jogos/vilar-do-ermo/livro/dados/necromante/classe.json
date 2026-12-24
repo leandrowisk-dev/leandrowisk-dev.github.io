@@ -1,0 +1,43 @@
+{
+ "nome": "Necromante",
+ "quem": "Venâncio Cardo, o último dos quarenta e um",
+ "frase": "Escreve o nome dos que caem, e eles levantam-se para trabalhar",
+ "recurso": {
+  "nome": "Calor",
+  "ganha": "Dízimo dos lacaios, colher corpos",
+  "gasta": "Habilidades, erguer. É também a vida dele"
+ },
+ "conquista": "Os lacaios carregam a tranqueira e puxam a corda do sino",
+ "como_ergue": "Um gesto por corpo; até 7 ficam para sempre",
+ "atributo": "saber",
+ "elementos": [
+  "frio",
+  "fogo",
+  "raio",
+  "podridao",
+  "osso"
+ ],
+ "escolas": {
+  "mortos": "Mortos que servem",
+  "osso": "Osso",
+  "cova": "Cova",
+  "brasa": "Brasa de finados",
+  "frio": "Mão fria",
+  "ladainha": "Ladainha"
+ },
+ "coop": "O exército: enche o campo e segura a frente",
+ "corpo": "masculino (o atual, 1,98 m)",
+ "saia_comprida": true,
+ "silhueta": "Capuz, saia, ombros de osso",
+ "profundidade": "completa",
+ "estado": "desenhado",
+ "caminhos": [
+  "voto_procissao",
+  "voto_abade",
+  "voto_pira",
+  "voto_cova_rasa",
+  "voto_mao_fria",
+  "voto_silencio"
+ ],
+ "esboco": {}
+}

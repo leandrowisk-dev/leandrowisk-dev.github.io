@@ -1,0 +1,14 @@
+{
+"_leia": "As seis pegas: a base é uma só, e cada classe que a usa muda a postura e ganha um golpe próprio. base = o que já existe.",
+"classe_sempre_propria": ["parado", "andar", "correr", "dano", "morte"],
+"corpos": {"masculino": "um só, altura fixa; o Venâncio fica como está", "feminino": "um só, altura fixa"},
+"saia_comprida_maximo": 2,
+"itens": {
+  "comprida_uma": {"nome": "Comprida numa mão", "base": "existe (cajado, mão direita)", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
+  "comprida_duas": {"nome": "Comprida em duas mãos", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
+  "curta": {"nome": "Curta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
+  "curta_escudo": {"nome": "Curta com escudo", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
+  "arco": {"nome": "Arco e besta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
+  "livro_foco": {"nome": "Livro ou foco", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]}
+}
+}

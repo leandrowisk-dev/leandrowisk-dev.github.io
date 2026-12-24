@@ -1,0 +1,71 @@
+{
+  "_leia": "Metros, segundos. Os estados estão em ../estados.json. materia = o que a pessoa traz. leva = LEIA.md.",
+  "padrao": "osso",
+  "preco": 0.9,
+  "acertos_do_golpe": 2,
+  "acertos_em_s": 4.0,
+  "no_chao_s": 1.0,
+  "fraco": 1.25,
+  "resiste": 0.8,
+  "elementos": {
+    "osso": {"cor": "#DBD1B3", "forma": "lascas", "leva": 0, "poe": "sangramento", "quando": "critico"},
+    "frio": {"cor": "#F2F8FF", "borda": "#8FC1FF", "forma": "cristais", "leva": 1, "poe": "lentidao", "em_lento_ou_molhado": "congelamento"},
+    "fogo": {"cor": "#FFF1C0", "borda": "#A8321E", "forma": "linguas", "leva": 1, "poe": "queimadura"},
+    "raio": {"salta": {"alvos": 1, "raio_m": 3.0, "parte": 0.3}, "cor": "#FFFFFF", "borda": "#FFF0B0", "forma": "risco", "leva": 3, "poe": "paralisia"},
+    "podridao": {"cor": "#7C7A38", "brilha": false, "forma": "tufos", "leva": 5, "poe": "veneno"},
+    "luz": {"so_deles": true, "lacaio_lento": 0.25, "lacaio_s": 3.0, "cor": "#FFF3D0", "forma": "aneis", "leva": 3}
+  },
+  "materia": {
+    "palha": {"fraco": "fogo", "resiste": "raio", "quem": ["restolha", "corredeira", "vara", "caseira", "constanca"]},
+    "cabo": {"fraco": "podridao", "resiste": "frio", "quem": ["cepo", "ajudante", "garca", "capataz", "estevao"]},
+    "casa": {"fraco": "frio", "resiste": "fogo", "quem": ["vizinha", "fornada"]},
+    "ferro": {"fraco": "raio", "resiste": "podridao", "quem": ["miliciano", "cravo", "almotace"]}
+  },
+  "nasce": {
+    "voto_pira": ["estalar", "fogo"],
+    "voto_mao_fria": ["golpe", "frio"],
+    "voto_cova_rasa": ["chao", "podridao"]
+  },
+  "sem_preco": ["sopro"],
+  "cidade_se_prepara": {
+    "desde_inverno": 2,
+    "parte_do_dano": 0.45,
+    "parte_das_pessoas": 0.33
+  },
+  "deles": {
+    "desde_inverno": 1,
+    "fornada": "fogo",
+    "cravo": "fogo",
+    "rezadeira": "luz"
+  },
+  "manda": {
+    "golpe": ["arma", "caminho", "osso"],
+    "habilidade": ["rubrica", "caminho", "nascenca"]
+  },
+  "cidades": {
+    "desde_inverno": 1,
+    "casal": {"icones": ["fogo"], "peso": {"fornada": 2.0}},
+    "vilar": {"icones": ["luz"], "anel_a_cada_s": 30.0},
+    "pedralva": {"icones": ["fogo", "luz"], "rezadeira_a_cada_emboscadas": 2}
+  },
+  "risco_do_raio": {
+    "aviso_s": 1.2,
+    "dano": 20
+  },
+  "resistencia": {
+    "existe": ["fogo", "luz", "raio"],
+    "teto": 0.5,
+    "geral_teto": 0.2,
+    "soma_teto": 0.6,
+    "por_folego": 0.003,
+    "luz_corta_atraso_do_lacaio": true,
+    "estado_menos_teto": 0.5
+  },
+  "molhado": {
+    "nome": "Molhado",
+    "dura_s": 4.0,
+    "de": ["rio", "chuva", "cheia", "gelo derretido"],
+    "queimadura_vezes": 0.5
+  },
+  "reacoes": [{"id": "raio_na_agua", "nome": "Descarga", "tem": "molhado", "chega": "raio", "saltos_mais": 1, "raio_m": 4.0}, {"id": "frio_na_agua", "nome": "Gelo na hora", "tem": "molhado", "chega": "frio", "da": "congelamento"}, {"id": "gelo_quebra", "nome": "Gelo partido", "tem": "congelamento", "chega_com": ["estalar", "carga", "critico", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0, "gasta": true}, {"id": "fogo_fatuo", "nome": "Fogo-fátuo", "tem": "veneno", "chega": "fogo", "parte": 0.5, "raio_m": 2.5, "gasta": true}, {"id": "derrete", "nome": "Degelo", "entre": [["lentidao", "congelamento"], "fogo"], "vira": "molhado", "gasta": true, "antes_de": ["gelo_quebra"]}]
+}

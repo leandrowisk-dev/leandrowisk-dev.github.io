@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Esquema de builds</title>
-<meta name="claude:search" content="Esquema das builds do jogo Vilar do Ermo. Escolha uma de oito builds e veja no necromante como o tipo de dano liga a arma, a armadura e as habilidades, com o passo a passo da luta. Inclui um mapa dos cinco tipos de dano por peça e as combinações entre eles. Planejador de builds, árvore de equipamentos, estilo Diablo.">
+<meta name="claude:search" content="Esquema das builds do jogo Vilar do Ermo. Escolha uma de dezessete builds e veja no necromante como o tipo de dano liga a arma, a armadura e as habilidades, com o passo a passo da luta. Inclui um mapa dos cinco tipos de dano por peça e as reações entre eles. Planejador de builds, árvore de equipamentos, estilo Diablo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141216);--ink:light-dark(#1d1a22,#f1edf4);--sub:light-dark(#57515f,#b5adbd);--line:light-dark(#d9d4de,#3a3441);--card:light-dark(#f4f1f6,#201c25);
@@ -28,9 +28,9 @@ svg.i{width:20px;height:20px;flex:none}
 .vaga b{display:block}.vaga span{font-size:13.5px;color:#57515f}.vaga em{font-style:normal;font-weight:700;font-size:13.5px;display:flex;gap:4px;align-items:center;margin-top:3px}.vaga svg.i{width:16px;height:16px}
 #fios{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
 #joia{max-width:none;margin-top:14px;background:#0002;border:1px solid #fff5;border-radius:8px;padding:10px 12px}
-.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 34px}
+.tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 34px}
 .hab{background:var(--card);border-radius:10px;padding:14px}.tag{display:inline-flex;gap:6px;align-items:center;font-weight:700}
-.sub{color:var(--sub)}
+.sub{color:var(--sub)}.ult{grid-column:1/-1;border:2px solid var(--forte)}.ult h3{font-size:28px}
 ol{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:n}
 ol li{counter-increment:n;border-top:4px solid var(--forte);padding-top:10px;font-weight:500}ol li::before{content:counter(n);font:700 30px/1 Grenze,serif;display:block;color:var(--forte)}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
@@ -50,12 +50,12 @@ table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;
 <div id="palco"><svg id="fios" aria-hidden="true"></svg><div class="lado" id="esq"></div><img id="fig" src="__FIGURA__" width="350" height="766" alt="Venâncio, o necromante, com cajado, capuz e hábito"><div class="lado" id="dir"></div></div>
 <p id="joia"></p></div></header>
 <main>
-<section class="band"><div class="in"><h2>As três habilidades</h2><p class="sub" id="voto"></p><div class="tres" id="habs"></div>
+<section class="band"><div class="in"><h2>As habilidades e a Ultimate</h2><p class="sub" id="voto"></p><div class="tres" id="habs"></div>
 <h2>Como se luta</h2><ol id="passos"></ol><div class="dois"><div><h3>Forte contra</h3><p id="forte"></p></div><div><h3>Cuidado com</h3><p id="fraco"></p></div></div>
 <p class="sub" id="chega" style="margin-top:22px"></p>
 <h2 style="margin-top:44px">O que cada peça faz nesta build</h2><table class="stack"><thead><tr><th>Peça</th><th>Atributo</th><th>Bônus</th><th>Poder especial</th></tr></thead><tbody id="pecas"></tbody></table></div></section>
 <section class="band mapa"><div class="in"><h2>Os tipos de dano e as peças</h2><p class="sub">Vale para qualquer build que você inventar.</p>
-<table class="stack"><thead><tr><th>Dano</th><th>O que faz</th><th>Arma</th><th>Troca a habilidade</th><th>Forte contra</th><th>Resiste</th></tr></thead><tbody id="mapa"></tbody></table>
+<table class="stack"><thead><tr><th>Dano</th><th>O que faz</th><th>Arma</th><th>Poder que troca</th><th>Forte contra</th><th>Resiste</th></tr></thead><tbody id="mapa"></tbody></table>
 <p style="margin-top:18px"><b>Aumentam o dano de um elemento:</b> arma, cabeça, braços e anéis.</p><p><b>Protegem você:</b> peito, pernas, pés e anéis, contra fogo, luz ou raio. O amuleto protege de todos.</p></div></section>
 <section class="band"><div class="in"><h2>Misturas que dão reação</h2><div class="soma" id="soma"></div></div></section>
 </main>
@@ -65,12 +65,11 @@ const EL={osso:['Osso','M6 5a3 3 0 0 1 5 2l6 6a3 3 0 1 1 1 5 3 3 0 1 1-5-1l-6-6a
 const ic=e=>`<svg class="i ${e}" viewBox="0 0 24 24" aria-hidden="true"><path d="${EL[e][1]}" ${e=='frio'?'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"':'fill="currentColor"'}/></svg>`;
 const tag=e=>`<span class="tag ${e}">${ic(e)}${EL[e][0]}</span>`;
 const P=[['arma','Arma',.13,.09],['bracos','Braços',.3,.47],['pernas','Pernas',.5,.8],['cabeca','Cabeça',.5,.27],['peito','Peito',.56,.44],['pes','Pés',.6,.985]];
-const RUB={'Mão morta':'frio','Vela de finados':'fogo','Ferro de trovoada':'raio','Terra de peste':'podridao'};
-const elem=p=>{const s=new Set();if(p.el&&p.el!='osso')s.add(p.el);const r=RUB[p.poder.split(' (')[0]];if(r)s.add(r);const l=p.linha.replace('podridão','podridao').match(/^dano de (frio|fogo|raio|podridao)$/);if(l)s.add(l[1]);return[...s]};
+const elem=p=>p.el;
 const maiu=s=>s[0].toUpperCase()+s.slice(1);
 let atual=0;
 $('lista').innerHTML=B.map((b,i)=>`<button id="b${i}" data-i="${i}">${b.elementos.map(ic).join('')}<span>${b.nome}</span></button>`).join('');
-function vaga([k,n]){const p=B[atual].pecas[k],e=elem(p),r=p.linha.match(/^resistência a (.+)$/);return`<div class="vaga" data-k="${k}"><span>${n}</span><b>${p.nome}</b><span>${p.atributo}</span>${e.map(x=>`<em class="${x}">${ic(x)}${EL[x][0]}</em>`).join('')}${r?`<em>Protege de ${r[1]}</em>`:''}</div>`}
+function vaga([k,n]){const p=B[atual].pecas[k],e=elem(p),r=p.linha.match(/^Resistência a (.+)$/);return`<div class="vaga" data-k="${k}"><span>${n}</span><b>${p.nome}</b><span>${p.atributo}</span>${e.map(x=>`<em class="${x}">${ic(x)}${EL[x][0]}</em>`).join('')}${r?`<em>Protege de ${r[1]}</em>`:''}</div>`}
 function fios(){const s=$('palco').getBoundingClientRect(),f=$('fig').getBoundingClientRect();$('fios').setAttribute('viewBox',`0 0 ${s.width} ${s.height}`);
 $('fios').innerHTML=P.map(([k,,x,y],i)=>{const c=document.querySelector(`[data-k=${k}]`).getBoundingClientRect(),a=(i<3?c.right:c.left)-s.left,b=Math.min(Math.max(f.top+f.height*y,c.top+14),c.bottom-14)-s.top,u=f.left+f.width*x-s.left,v=f.top+f.height*y-s.top,forte=elem(B[atual].pecas[k]).length;return`<path d="M${a} ${b}C${(a+u)/2} ${b} ${(a+u)/2} ${v} ${u} ${v}" fill="none" stroke="#fff" stroke-width="${forte?3:1.5}" ${forte?'':'stroke-dasharray="3 5" opacity=".75"'}/><circle cx="${u}" cy="${v}" r="${forte?6:4}" fill="#fff" stroke="#1d1a22"/>`}).join('')}
 function ver(i,rolar){atual=i;const b=B[i],e=b.elementos[0];
@@ -78,15 +77,16 @@ document.documentElement.style.setProperty('--campo',EL[e][2]);document.document
 B.forEach((_,j)=>$('b'+j).setAttribute('aria-pressed',j==i));
 $('nome').textContent=b.nome;$('resumo').textContent=b.resumo;
 $('esq').innerHTML=P.slice(0,3).map(vaga).join('');$('dir').innerHTML=P.slice(3).map(vaga).join('');
-$('joia').innerHTML=`<b>Anéis, amuleto e selo: conjunto ${b.conjunto}.</b> ${b.conjunto_da}`;
-$('voto').innerHTML=`Caminho da árvore: <b>${b.voto}</b>. Atributo principal: <b>${b.atributo}</b>.`;
-$('habs').innerHTML=b.habilidades.map(h=>`<div class="hab"><h3>${h.nome}</h3>${tag(h.elemento)}<p>${h.faz}.</p><p class="sub">Variação: ${h.letra}</p></div>`).join('');
+$('joia').innerHTML='<b>Anéis, amuleto e selo.</b> '+b.conjuntos.map(c=>`<b>${c.nome} ${c.n}:</b> ${c.da}`).join(' ');
+$('voto').innerHTML=`Caminho da árvore: <b>${b.voto}</b>. ${b.voto_da}`;
+const cx=(h,u)=>`<div class="hab${u?' ult':''}"><h3>${u?'Ultimate: ':''}${h.nome}</h3>${tag(h.elemento)}<p>${h.faz}</p>${u?`<p><b>O que se vê:</b> ${h.ve}</p>`:''}<p class="sub">Variação <b>${h.letra}</b>: ${h.letra_faz}</p></div>`;
+$('habs').innerHTML=b.habilidades.map(h=>cx(h)).join('')+cx(b.ultimate,1);
 $('passos').innerHTML=b.passos.map(p=>`<li>${p}</li>`).join('');
-$('forte').textContent=b.forte;$('fraco').textContent=b.fraco;$('chega').textContent='Quando chega: '+b.chega[0].toLowerCase()+b.chega.slice(1)+'.';
+$('forte').textContent=b.forte;$('fraco').textContent=b.fraco;$('chega').textContent='Quando chega: '+b.chega;
 $('pecas').innerHTML=P.map(([k,n])=>{const p=b.pecas[k];return`<tr><td><b>${n}:</b> ${p.nome}</td><td data-l="Atributo">${p.atributo}</td><td data-l="Bônus">${maiu(p.linha)}</td><td data-l="Poder"><b>${p.poder}.</b> ${p.faz}</td></tr>`}).join('');
 fios()}
 $('lista').onclick=e=>{const b=e.target.closest('button');if(b)ver(+b.dataset.i)};
-$('mapa').innerHTML=[['osso','Golpe comum. Quebra o gelo','Qualquer uma sem elemento','É o normal','Ninguém é fraco','Ninguém'],['frio','Deixa lento e abre a defesa','De geada','Mão morta','Gente do forno','Madeira e corda'],['fogo','Continua queimando','De brasa','Vela de finados','Palha e lã','Gente do forno'],['raio','Salta para outra pessoa','De trovoada','Ferro de trovoada','Ferro','Palha e lã'],['podridao','Enfraquece e passa adiante','De cova','Terra de peste','Madeira e corda','Ferro']].map(([e,...c])=>`<tr><td>${tag(e)}</td>${c.map((x,i)=>`<td data-l="${['O que faz','Arma','Poder que troca','Forte contra','Resiste'][i]}">${x}</td>`).join('')}</tr>`).join('');
-$('soma').innerHTML=[['frio','osso','Gelo quebrado','Um golpe pesado estilhaça o gelo e fere em volta.'],['frio','fogo','Derretimento','O gelo derrete e deixa molhado. Com uma peça de cada, solta vapor que fere.'],['frio','raio','Descarga','Com uma peça de cada, gelado conta como molhado, e o raio salta para dois.'],['podridao','fogo','Fogo-fátuo','O mofo pega fogo e explode.']].map(([a,b,n,t])=>`<div><p class="par">${ic(a)}+${ic(b)}</p><h3>${n}</h3><p>${t}</p></div>`).join('');
+$('mapa').innerHTML=[['osso','O crítico faz sangrar','Qualquer uma sem elemento','É o normal','Ninguém é fraco','Ninguém'],['frio','Deixa lento; em quem já está lento, congela','De geada','Rubrica de frio','Gente do forno','Madeira e corda'],['fogo','Queima por alguns segundos','De brasa','Rubrica de fogo','Palha e lã','Gente do forno'],['raio','Paralisa e salta para o vizinho','De trovoada','Rubrica de raio','Ferro','Palha e lã'],['podridao','Envenena','De cova','Rubrica de podridão','Madeira e corda','Ferro']].map(([e,...c])=>`<tr><td>${tag(e)}</td>${c.map((x,i)=>`<td data-l="${['O que faz','Arma','Poder que troca','Forte contra','Resiste'][i]}">${x}</td>`).join('')}</tr>`).join('');
+$('soma').innerHTML=[['frio','osso','Gelo partido','Estalar ou um golpe pesado em quem está congelado fere em volta.'],['frio','fogo','Degelo','O gelo acaba, e a pessoa fica molhada.'],['frio','raio','Descarga','Quem está molhado leva o raio e passa para dois.'],['podridao','fogo','Fogo-fátuo','O veneno pega fogo e explode.']].map(([a,b,n,t])=>`<div><p class="par">${ic(a)}+${ic(b)}</p><h3>${n}</h3><p>${t}</p></div>`).join('');
 ver(0);const ro=new ResizeObserver(fios);ro.observe($('palco'));document.fonts&&document.fonts.ready.then(fios);
 }</script></body></html>
