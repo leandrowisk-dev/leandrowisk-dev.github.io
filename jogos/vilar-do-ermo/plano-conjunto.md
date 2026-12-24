@@ -67,3 +67,17 @@ Fonte: `livro/` (armas, pegas, molde de classe em `livro/classes.md`). Luta prim
 | Fatia 6 | Gigante do Ossário, até 25 mil triângulos |
 | Depois | Capitão sem Paga: corpo, 12 golpes de pega, 23 animações próprias, 5 armas, 36 peças de kit e 5 da linha nova |
 A segunda família `t1b` (vara de cinza e outras) volta para a fila depois dos kits 4 a 6.
+
+## Venâncio: as dez ações novas, aprovadas (2026-12-24)
+Arquivo `personagens/venancio-cardo/acoes/venancio_acoes.glb` (1,9 MB, só esqueleto), no branch deles. Não testadas no jogo. Janelas, arcos e pontos de saída: `animacao.md`, "Ações novas". Além de `attack_blade`, `burst` e `order`:
+| Ação | Dura | Efeito | Sai de | Cancela ou emenda | Serve a |
+|---|---|---|---|---|---|
+| `attack_1` | 0,90 s | 0,20 s | cabeça do cajado | 0,37 s, emenda | Golpe comum |
+| `attack_2` | 0,97 s | 0,20 s | cabeça do cajado | 0,37 s, emenda | Golpe comum |
+| `attack_3` | 1,20 s | 0,35 s | cabeça do cajado | 0,60 s | Golpe comum, volta inteira |
+| `breath` | 1,20 s | 0,45 s | boca | 0,80 s | Sopro |
+| `pit` | 1,40 s | 0,70 s | pé do cajado | 0,93 s | Vala |
+| `shroud` | 1,13 s | 0,40 s | peito | 0,67 s | Mortalha (a proteção em volta é nossa) |
+| `harvest` | 1,40 s | 0,40 s | mão esquerda | 0,93 s | Colher |
+- **Emenda:** `attack_2` e `attack_3` começam na pose do golpe anterior aos 0,37 s. Guardar o toque até lá e trocar sem mistura.
+- **Cuidar ao pôr:** o alcance pleno é 1,35 a 1,50 m (1,70 no terceiro), e o golpe do jogo pega a 2,0 m. Um rastro ou onda curta tem de cobrir a diferença, sem encurtar o golpe do vale. O ritmo medido não pode cair.
