@@ -3,8 +3,8 @@
     "diretor": {
       "inicio": "2026-12-23T20:14:00+00:00",
       "estado": "concluido",
-      "nota": "Esperando você jogar a versão nova",
-      "fim": "2026-12-24T08:18:31+00:00"
+      "nota": "Você jogou: só a cidade grande apertou",
+      "fim": "2026-12-24T11:47:33+00:00"
     },
     "designer": {
       "inicio": "2026-12-24T01:49:38+00:00",
@@ -19,10 +19,9 @@
       "fim": "2026-12-24T08:18:31+00:00"
     },
     "combate": {
-      "inicio": "2026-12-23T22:05:36+00:00",
-      "estado": "concluido",
-      "nota": "Luta com horda, exército e habilidades",
-      "fim": "2026-12-23T22:55:22+00:00"
+      "inicio": "2026-12-24T11:47:33+00:00",
+      "estado": "em_andamento",
+      "nota": "Apertar o resto do vale"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -31,5 +30,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T08:18:31+00:00"
+  "atualizado": "2026-12-24T11:47:33+00:00"
 }
