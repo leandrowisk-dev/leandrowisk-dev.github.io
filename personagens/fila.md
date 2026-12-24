@@ -12,11 +12,11 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 | Lote | O quê | Estado |
 |---|---|---|
-| 1 | Venâncio leve com kits 1 a 3 (até 30 mil triângulos e 8 desenhos, kit vestido), com as 10 ações de hoje | prontos (`kits/glb_leve/`: 29 850 triângulos e 7 desenhos no pior caso); em revisão. Kits 4 a 6 modelando |
+| 1 | Venâncio leve com kits 1 a 3 (até 30 mil triângulos e 8 desenhos, kit vestido), com as 10 ações de hoje | prontos (`kits/glb_leve/`: 29 916 triângulos e 7 desenhos no pior caso); aprovados na revisão. Kits 4 a 6 prontos, em revisão |
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | aprovadas (`acoes/venancio_acoes.glb`) |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` (golpes em arco, efeito em 0,20 / 0,20 / 0,35 s; o terceiro gira) | aprovadas |
 | 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; as três ações aprovadas (`acoes/lacaio_acoes.glb`); capas e elite prontos (`lacaio-do-ermo_variantes_leve.glb`), com a queda própria do elite, `death_elite`. **Aprovado pelo Revisor** |
-| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro nos materiais, Dórdia modelando |
+| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro animando, Dórdia modelando |
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | Mécia desenhada, objetos prontos |
@@ -25,7 +25,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 **Depois da tabela, o livro de classes do jogo (2026-12-24).** O livro está em `jogos/vilar-do-ermo/livro/`, no branch do Estúdio de Jogos. Ordem:
 
 1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
-2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
+2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza. **Modelando.**
 3. Gadanha (arma comprida, usa os golpes que já existem).
 4. Pega curta (3 golpes em sequência e 1 forte), Matraca e linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário.
@@ -38,7 +38,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | Leva | Ações |
 |---|---|
 | 1 | `shovel_smash` (0,45): pancada da pá, de cima. **Aprovada** |
-| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal já tem as sete velas na versão cheia; falta a leve |
+| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal já tem as sete velas, na cheia e na leve |
 | 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca. **Aprovadas**. Com a gadanha na mão, a lâmina entra no chão no `attack`, no `shovel_smash` e na `death` |
 | 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
 | 7 | `ult_ossuary` (0,90): ergue o gigante |
