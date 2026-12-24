@@ -27,3 +27,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Sete ações entregues; Diretor olhou de perto, com chão e sombra na queda, e aprovou. Segue para a rodada 1 do Revisor.
 - 2026-12-24 — Rodada 1 do Revisor: duas correções de pano (barra da túnica na corrida, capuz em pé na queda). O Diretor tinha deixado passar as duas. Volta ao Animador.
 - 2026-12-24 — Correções da rodada 1 prontas (túnica, capuz, correia, funda); Diretor aprovou. Rodada 2 do Revisor.
+- 2026-12-24 — Rodada 2 do Revisor: aprovado. Ficha escrita. Fica para o fim: na leve, a capa corta a correia por trás no `attack` e no `hit`.

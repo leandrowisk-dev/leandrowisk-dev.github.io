@@ -78,3 +78,47 @@ corpo inteiro com costas e perfil, 36 fotos no tamanho do jogo e o `ver_queda.py
 ### Para fechar a rodada 2
 Só a `run-loop` e a `death`, nas duas versões: as duas medidas acima, folhas de perto dos quadros citados, `ver_queda.py` e as emendas. Se a correia for mexida, uma passada rápida pelas outras ações.
 Nada mais precisa ser refeito.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+As duas correções da rodada 1 estão feitas, nas duas versões: a coxa já não fura a túnica e o capuz cai e deita. A correia das costas ficou encostada à capa. Sobra um defeito da leve que me
+escapou na rodada 1 (menor 1): não bloqueia, mas é o primeiro que eu corrigiria.
+
+### Inspeção do modelo
+| | Triângulos | Altura | Ossos | Influências | Atlas | `.glb` | Problemas |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Cheia | 17 980 | 1,612 m | 64 | 4 | 2048 | 2 999 KB | nenhum |
+| Leve | 4 983 | 1,606 m | 64 | 4 | 512 | 988 KB | nenhum |
+
+`.glb` e `.fbx` iguais nas sete ações, até 0,05 mm; emendas dos ciclos 0,0 mm.
+
+**O corpo não mudou desde o `e2e2b33`.** Comparei os 52 ossos Mixamo quadro a quadro, nas sete ações, `.glb` e `.fbx`, cheia e leve: nenhum saiu do lugar nem girou. Mudaram só os ossos da funda
+(`attack` e `death`) e o `sec_capuz` (`death`). Na malha, mudaram a calça sob a túnica, a túnica, a correia e, na leve, o remendo da capa.
+
+### Correções da rodada 1
+| Correção | Status | Medida |
+|---|---|---|
+| 1. `run-loop`: a coxa atravessa a túnica | ✅ resolvida | calça à frente da túnica: até 3 cm² em todos os quadros, nas duas versões (eram 52 e 35). Barra inteira no 11, 14, 15 e 16 |
+| 2. `death`: capuz em pé | ✅ resolvida | ponto mais alto do capuz: 247 mm do chão na cheia e 245 na leve (eram 411 e 412). Deita do 31 ao 46 e para |
+| Menor 1: correia longe das costas | ✅ | folga mediana de 35 para 15 mm na cheia e de 31 para 23 na leve. Já não se vê ar entre ela e a capa |
+| Menor 2: funda em segmentos retos | ✅ | a quina abriu; no `attack` 28 a 35 lê-se como corda. No chão as duas cruzam-se |
+| Menor 3: coxa na `death` 20 a 26 | ✅ | até 3 cm² (eram 54) |
+| Menor 4: canto do remendo da leve | ✅ | assentado |
+
+### Os pontos do Diretor
+1. **Ponta da correia, uns 5 cm fora, na cheia:** passa. É a sobra de uma correia para lá da fivela, e a 52° lê-se assim. De perto e de lado é direita demais: menor 2.
+2. **Capuz deitado na leve, 88 mm:** passa. A meta de 80 era um guia. O capuz da leve acaba tão baixo como o da cheia, abaixo do alto das costas, e parece pano caído. A boca fica entreaberta, sem funil.
+3. **Túnica no `run-loop` 11 a 13:** passa. A coxa sobe quase na horizontal e o pano junta-se na dobra da anca, que é onde devia. De frente e baixo a túnica parece curta nesses quadros; a 52°, não.
+
+**O que olhei.** Folhas de perto, de 400 px, de frente, a 45° e a 52°: `death` na cheia, a cada 3 quadros, e `run-loop` na leve, a cada 2. Closes da corrida nas duas, da pose final de oito lados nas duas,
+do capuz a cair, da funda e da correia por trás em todas as ações; tamanho do jogo e queda com chão. Cabeça a 2 e 6 mm do chão, mãos e cotovelos a 10 ou menos.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Leve, correia cortada pela capa, vista de costas:** no `attack` do 19 ao 27 e no `hit` do 5 ao 9, uma prega da capa passa por cima da correia, que aparece em dois ou três pedaços
+   (até 40 cm² no 25 do `attack` e 23 no 7 do `hit`; na corrida, 7). A cheia não tem isto. **Já existia na versão da rodada 1**, com os mesmos números: não vi a leve por trás nessas ações.
+   Não bloqueia porque dura até 0,3 s, só na leve e só de costas, e no tamanho do jogo não se percebe. De perto, a 52°, vê-se. → Afastar da capa só o troço do meio da correia da leve, 15 a 20 mm, em
+   `acerto_panos.py`; ou mais um corte ali, se o orçamento deixar (sobram 17 triângulos). Conferir por trás o 23 e o 25 do `attack` e o 7 do `hit`.
+2. **[Modelador] Cheia, ponta da correia na `death`:** direita como lâmina. Dobrar a ponta para baixo ou encurtá-la.
+3. **`death` 34 a 40 e pose final:** a aba da capa sobre a perna esquerda vira para cima, com o canto a uns 20 cm do chão. Rente ao chão parece uma barbatana; a 52° parece dobra do pano.
