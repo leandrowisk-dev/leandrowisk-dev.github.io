@@ -1,0 +1,54 @@
+// Prévias das ações novas num Chrome sem janela (three.js), vestindo as peças de kits/glb e tocando o .glb de ações por cima.
+//   THREE_DIR=<pasta do pacote three> node previa.js folha <acoes.glb> <saida.png> <ação> [opções]
+//   THREE_DIR=<...>                   node previa.js gif   <acoes.glb> <pasta>     <ação> [opções]     (frente a 45 graus e _alto a 52)
+// opções: nivel=0  pasta=glb|glb_leve  az=45  el=10  quadros=1,3,5..  lado=420x420  col=6  alvo=x,y,z (ou osso)  alt=2.4
+// Precisa do playwright (NODE_PATH) e do Pillow. A ação também pode ser uma das 10 do corpo.glb, para comparar.
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+const [,, modo, acoes, saida, acao, ...resto] = process.argv;
+const o = Object.fromEntries(resto.map(x => x.split('=')));
+const PEC = ['cabeca', 'peito', 'bracos', 'pernas', 'pes', 'arma'];
+const raiz = { '/three/': process.env.THREE_DIR + '/', '/kits/': path.join(__dirname, '..', 'kits') + '/' };
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]); let f = u === '/' ? path.join(__dirname, 'previa.html') : u === '/acoes.glb' ? path.resolve(acoes) : null;
+  for (const k in raiz) if (u.startsWith(k)) f = raiz[k] + u.slice(k.length);
+  if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+});
+(async () => {
+  await new Promise(k => srv.listen(0, '127.0.0.1', k));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const p = await b.newPage(); p.on('pageerror', e => console.log('ERRO', e.message));
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 });
+  await p.evaluate(a => window.abre(...a), ['/kits/' + (o.pasta || 'glb'), '/acoes.glb']);
+  const vest = n => ['corpo', ...PEC.map(x => `${x}_t${n}`)];
+  const alvo = !o.alvo ? [0, -0.25, 0.95] : /[a-z]/i.test(o.alvo) ? o.alvo : o.alvo.split(',').map(Number);
+  const [W, H] = (o.lado || '420x420').split('x').map(Number);
+  const grava = (u, f) => fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64'));
+  if (modo === 'folha') {
+    const vs = [];
+    for (const n of (o.nivel || '0').split(',')) for (const az of (o.az || '45').split(',')) for (const q of o.quadros.split(','))
+      vs.push({ pecas: vest(n), acao, t: (q - 1) / 30, az: +az, el: +(o.el || 10), alvo, alt: +(o.alt || 2.4), nota: `${acao} q${q} n${n} az${az}` });
+    grava(await p.evaluate(a => window.folha(...a), [vs, +(o.col || 6), W, H]), saida);
+  } else {
+    const ult = +(o.fim || 30);
+    for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04], 2.55], ['_alto', 52, [-0.15, -0.55, 0.75], 2.75]]) {
+      const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'previa-')), fs_ = [];
+      for (let q = 1; q <= ult + 12; q += 1) {                       // a ação inteira e o parado depois, para ver a emenda
+        const v = q <= ult + 1 ? { acao, t: (q - 1) / 30 } : { acao: 'idle-loop', t: (q - 1 - ult) / 30 };
+        const u = await p.evaluate(a => window.folha(...a), [[{ ...v, pecas: vest(o.nivel || '0'), az: 45, el, alvo: alv, alt }], 1, 520, 460]);
+        const f = path.join(tmp, String(q).padStart(3, '0') + '.png'); grava(u, f); fs_.push(f);
+      }
+      execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+q=[Image.open(f).convert('RGB') for f in sys.argv[2:]]
+base=q[len(q)//2].quantize(128,method=Image.Quantize.MEDIANCUT)
+q=[f.quantize(palette=base,dither=Image.Dither.NONE) for f in q]
+q[0].save(sys.argv[1],save_all=True,append_images=q[1:],duration=[[30,30,40][i%3] for i in range(len(q)-1)]+[500],loop=0,optimize=True)
+`, path.join(saida, acao + suf + '.gif'), ...fs_]);
+      fs.rmSync(tmp, { recursive: true });
+    }
+  }
+  await b.close(); srv.close();
+})().catch(e => { console.error(e); process.exit(1); });

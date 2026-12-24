@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Página do previa.js: veste o corpo com as peças pedidas e toca as ações que vêm em OUTRO .glb (como o jogo faz).
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+document.body.appendChild(r.domElement);
+r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x3b3f4c);
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .6;
+s.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 1.0));
+const sol = new THREE.DirectionalLight(0xfff1dd, 2.4); sol.position.set(-2, 4, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, {left: -2.2, right: 2.2, top: 2.2, bottom: -2.2}); sol.shadow.bias = -.0006; sol.shadow.normalBias = .006; s.add(sol);
+const contra = new THREE.DirectionalLight(0xdfe6ff, 1.6); contra.position.set(2.5, 2.5, -3); s.add(contra);
+const xadrez = document.createElement('canvas'); xadrez.width = xadrez.height = 64; const g2 = xadrez.getContext('2d');
+g2.fillStyle = '#5a5f6e'; g2.fillRect(0, 0, 64, 64); g2.fillStyle = '#50555f'; g2.fillRect(0, 0, 32, 32); g2.fillRect(32, 32, 32, 32);
+const tx = new THREE.CanvasTexture(xadrez); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(12, 12); tx.colorSpace = THREE.SRGBColorSpace;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({map: tx, roughness: 1}));
+chao.rotation.x = -Math.PI / 2; chao.position.y = -.002; chao.receiveShadow = true; s.add(chao);
+const L = new GLTFLoader(), pecas = {}, osso = {}; let cena, mx, clips = {};
+const arruma = x => { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; };
+window.abre = async (pasta, acoes) => {
+  const g = await L.loadAsync(pasta + '/corpo.glb'); cena = g.scene; s.add(cena); pecas.corpo = [];
+  cena.traverse(x => { if (x.isBone) osso[x.name] = x; if (x.isMesh) { arruma(x); pecas.corpo.push(x); } });
+  for (const a of g.animations) clips[a.name] = a;
+  if (acoes) for (const a of (await L.loadAsync(acoes)).animations) clips[a.name] = a;
+  mx = new THREE.AnimationMixer(cena); window.pasta = pasta; return Object.keys(clips);
+};
+async function peca(n) {
+  if (n in pecas) return; pecas[n] = []; let g;
+  try { g = await L.loadAsync(window.pasta + '/' + n + '.glb'); } catch (e) { return; }
+  const ms = []; g.scene.traverse(x => { if (x.isSkinnedMesh) ms.push(x); });
+  for (const x of ms) { const k = x.skeleton; cena.add(x); x.bind(new THREE.Skeleton(k.bones.map(b => osso[b.name]), k.boneInverses), new THREE.Matrix4()); arruma(x); pecas[n].push(x); }
+}
+const V = new THREE.Vector3();
+// uma imagem: v = {W, H, pecas, acao, t, az, el, alvo:[x,y,z no mundo do Blender] ou nome de osso, alt, desliza}
+window.foto = async v => {
+  for (const n of v.pecas) await peca(n);
+  for (const n in pecas) for (const x of pecas[n]) x.visible = v.pecas.includes(n);
+  mx.stopAllAction(); const a = mx.clipAction(clips[v.acao]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(v.t);
+  cena.updateMatrixWorld(true);
+  let c; if (typeof v.alvo === 'string') { c = osso[v.alvo].getWorldPosition(new THREE.Vector3()); } else c = new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]);
+  const A = v.az * Math.PI / 180, B = v.el * Math.PI / 180;
+  V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
+  const cam = new THREE.OrthographicCamera(-v.alt * v.W / v.H / 2, v.alt * v.W / v.H / 2, v.alt / 2, -v.alt / 2, .05, 30);
+  cam.position.copy(c).addScaledVector(V, 8); cam.lookAt(c); chao.visible = v.el > 0;
+  r.setSize(v.W, v.H); r.render(s, cam);
+};
+window.folha = async (vs, col, W, H) => {
+  const f = document.createElement('canvas'); f.width = W * col; f.height = H * Math.ceil(vs.length / col); const g = f.getContext('2d'); g.font = '13px sans-serif';
+  for (let i = 0; i < vs.length; i++) { await foto({...vs[i], W, H}); const x = i % col * W, y = Math.floor(i / col) * H; g.drawImage(r.domElement, x, y); g.fillStyle = '#ffa'; g.fillText(vs[i].nota || '', x + 5, y + 15); }
+  return f.toDataURL('image/png');
+};
+document.title = 'ok';
+</script>

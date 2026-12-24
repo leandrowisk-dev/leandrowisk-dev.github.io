@@ -91,6 +91,64 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
     da mozeta e o cinto; no `idle-loop` o polegar passa as contas, devagar;
   - o livro balança a cada passo.
 
+## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
+
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas estão num arquivo só de esqueleto (os 91 ossos do
+`kits/glb/corpo.glb`, sem malha, 0,6 MB) e servem no corpo cheio, no leve e com qualquer kit.
+
+| Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
+|---|---|---|---|---|---|---|
+| `attack_blade` | 30 | 1,00 s | **0,30 s** (q 10) | cabeça do cajado | 0,50 s (q 16) | risca um nome no ar: recolhe o cajado atravessado no peito e abre de uma vez para a frente e a direita, na horizontal; passo curto do pé D (0,22 m, e volta) |
+| `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
+| `order` | 34 | 1,13 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | endireita as costas, deita o cajado para a frente de braço estendido e acena com a cabeça; pés parados, a mão E nem larga o terço |
+
+Todas a 30 fps, no lugar (root 0). Começam e terminam no quadro 1 do `idle-loop` em todos os ossos (0,0 mm; 0,07°): toque o
+`idle-loop` do começo ao acabar. Cancelando no meio, *blend* de 0,12 a 0,20 s. Use o segundo do efeito, não o quadro.
+
+**Ponto de onde sai o efeito** (metros; vale para as armas dos níveis 0 a 6, com até 4 cm de diferença):
+
+| Ação | Osso e posição local nele (glTF) | No instante do efeito, no espaço do modelo (x, y, z; a frente é +z) |
+|---|---|---|
+| `attack_blade` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,30; 1,25; 1,34); a cabeça vai da esquerda para a direita dele, então a lâmina sai reta para +z |
+| `burst` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,46; 1,47; 0,28) |
+| `order` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,34; 1,60; 1,31) |
+
+**Usar**
+- Godot: importe `venancio_acoes.glb` como *Animation Library* e some a biblioteca ao `AnimationPlayer` do corpo. Use as mesmas
+  opções de importação do corpo (se ele tem BoneMap ou *Overwrite Axis*, aqui também). Não testado: não há Godot aqui.
+- Num `.glb` só, sem Blender: `python3 acoes_novas.py anexar kits/glb_leve/corpo.glb acoes/venancio_acoes.glb saida.glb`. Casa
+  pelos nomes dos ossos; malha, texturas e ações que já existem passam iguais.
+- three.js: some `gltfAcoes.animations` às do corpo; os clipes tocam no mesmo `AnimationMixer`.
+
+**Refazer e criar as próximas** (`acoes_novas.py`; o cabeçalho explica os canais):
+`python3 acoes_novas.py <cena.blend> [ação ...] --medir`. Pedir uma ação troca só essa no arquivo. O script reusa o
+`animacao.py` (IK, pano, molas, emenda) e acrescenta:
+- `braco_do_cajado`: escolhe, na ação inteira, o giro da mão em volta da haste e o do cotovelo que menos dobram o punho;
+- `braco_do_livro`: limita o punho esquerdo a 28° e gira o antebraço para a manga cair para baixo;
+- punho fechado de verdade (`punho`), mão presa ao tronco (`segue`) a mozeta sem tremor de um quadro e o
+  fio do terço mais pesado (`TERCO`);
+- `medir-kits`: arma e peças de cada nível contra o corpo, na malha dos `.glb`.
+
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`.
+
+**Medido em todos os quadros**
+
+| | `attack_blade` | `burst` | `order` |
+|---|---|---|---|
+| Punho direito: lado / flexão / torção | 37° / 44° / 52° | 15° / 12° / 29° | 27° / 50° / 43° |
+| Punho esquerdo: lado / flexão | 28° / 26° | 25° / 27° | 26° / 8° |
+| Cotovelo mais alto que o ombro | nunca | nunca | nunca |
+| Cajado até o tronco (menor folga) | 101 mm | 171 mm | 214 mm |
+| Arma dos níveis 0 a 6 contra corpo e peças (menor folga) | 25 mm | 67 mm | 46 mm |
+| Ponta da arma no chão | encosta | até 2 mm abaixo (q 3) | encosta |
+| Perna na saia, cajado na saia, mão no pano | nada | nada | nada |
+
+**Simplificações**
+- `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.
+- O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
+- `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).
+- As peças dos kits tocam a roupa nos gestos largos, como já fazem no `attack` e no `cast`.
+
 ## Ossos secundários (39)
 
 São 91 ossos no total: 52 Mixamo, 35 `sec_*` do `animacao.py` e 4 `sec_ombro_*` das ombreiras (`armadura.py`). Cada cadeia é reta, sem galho, e começa num osso Mixamo. Todos os `sec_*` deformam
