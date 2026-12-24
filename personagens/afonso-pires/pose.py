@@ -229,3 +229,26 @@ def deitado(c):
 
 
 POSES = {"parada": parada, "passo": passo, "erguidos": erguidos, "agachado": agachado, "golpe": golpe, "erguido": erguido, "alerta": alerta, "ajoelhado": ajoelhado, "deitado": deitado}
+
+
+def _esquerdo(ombro, braco, antebraco):
+    """Pés da parada, tronco quase reto e o braço esquerdo numa altura dada: a prova da capa em volta dele."""
+    def f(c):
+        ps = base(c)
+        ps.mover("Hips", np.array([0, -.010, -.024]))
+        r = _pes(ps, (.110, -.150, .031), (-.110, .110, .031), (10, 20), (10, 10))
+        _tronco(ps, 10, -4)
+        ps.girar("RightArm", (0, 1, 0), -60)
+        for o, L in (("LeftShoulder", ombro), ("LeftArm", braco), ("LeftForeArm", antebraco)):
+            for e, g in L:
+                ps.girar(o, e, g)
+        _pendura(c, ps, r)
+        pano(c, ps, r)
+        return ps, r
+    return f
+
+
+# braço esquerdo, de baixo até acima da cabeça (ele gira a funda): o conserto da capa é provado nestas
+_X, _Y, _Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+BRACO = {"baixo": _esquerdo([], [(_Y, 76)], [(_X, -12)]), "lado": _esquerdo([(_Y, -6)], [(_Y, 0)], [(_Z, -15)]), "frente": _esquerdo([(_Z, -10)], [(_Z, -75)], []),
+         "alto": _esquerdo([(_Y, -24)], [(_Y, -62)], [(_Y, -8)]), "gira": _esquerdo([(_Y, -22)], [(_Y, -50), (_Z, 15)], [(_Y, -70)])}

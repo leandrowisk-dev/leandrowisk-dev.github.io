@@ -26,16 +26,16 @@
     },
     "modelador": {
       "inicio": "2026-12-23T21:08:40+00:00",
-      "estado": "correcao",
-      "nota": "Camisa fura a capa no ombro"
+      "estado": "aprovado",
+      "nota": "Capa e faixas consertadas",
+      "fim": "2026-12-24T04:22:30+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-24T00:25:48+00:00",
-      "estado": "concluido",
-      "nota": "Texturas prontas",
-      "fim": "2026-12-24T01:52:52+00:00"
+      "inicio": "2026-12-24T04:22:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Repintando na malha nova"
     }
   },
-  "atualizado": "2026-12-24T01:52:52+00:00",
+  "atualizado": "2026-12-24T04:22:30+00:00",
   "rodada": 2
 }

@@ -1,4 +1,4 @@
-"""Afonso Pires, "o Pedrisco": pastor de Vilar do Ermo. Peças em pecas.py e capa.py, módulos em ../camponeses/comum.
+"""Afonso Pires, "o Pedrisco": pastor de Vilar do Ermo. Peças em pecas.py e capa.py, conserto final em conserto.py, módulos em ../camponeses/comum.
 
     python3 personagens/afonso-pires/modelo.py                  cheia, leve, imagens e medidas
     ... modelo.py cheia|leve                                    só uma versão
@@ -14,6 +14,7 @@ import numpy as np  # noqa: E402
 
 import blender_lib as bl  # noqa: E402  (traz o bpy, que traz o mathutils)
 from mathutils import Matrix  # noqa: E402
+import conserto as K  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
@@ -150,6 +151,7 @@ def gerar(versao, exporta=True, c=None):
     ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, S.tabela(c.paleta))
     p.update(medida)
     c.pecas = p
+    ob, J, inf = K.aplicar(c, ob, J, inf, p, versao, [PZ.POSES[k](c)[0] for k in PROVA[:4]] + [f(c)[0] for f in PZ.BRACO.values()])
     if exporta:
         MO.exportar(ob, c, AQUI, SLUG, versao, PE.VOLTA)
     print(f"[{SLUG}] {versao}:", {k: v for k, v in inf.items() if k != "sup"}, flush=True)
