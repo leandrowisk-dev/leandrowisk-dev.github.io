@@ -9,7 +9,7 @@ O que não está aqui não muda. Os números do vale em `defesas.json` e `mundo.
 1. A árvore é uma tela só, com 3 ramos e 42 nós. O coração dela é o **Voto**: uma regra que muda o jogo, uma por vez, ao alcance no **nível 5**.
 2. Poder que muda habilidade se chama **Glosa** (nota de margem). Achou uma vez, fica no livro e pode ser copiada para outra peça. Sorte acelera, não tranca.
 3. Seis builds. A referência é o jogo de hoje sem Voto; todas ficam entre 85 e 120% dela.
-4. Depois de zerar: **Invernos** (dificuldade do mundo, 6) e **Vigílias** (calabouço de 4 min com regras sorteadas, sem fundo).
+4. Depois de zerar: **o Inverno** (dificuldade do mundo, em 6 níveis) e **Vigílias** (calabouço de 4 min com regras sorteadas, sem fundo).
 5. Trocar a árvore é de graça. Morrer nunca tira nó, peça nem glosa.
 6. Tudo cresce por lista: classe, nó, glosa, regra, chefe e sala entram com dados, montados de **gatilho, condição e efeito** (seção 7).
 7. **Nenhum modelo novo** em nenhuma fatia: a página tem 45,6 MB de 50.
@@ -132,7 +132,7 @@ Cada uma se aprende com 1 ponto. Os 3 espaços se trocam na Página, fora de lut
 | **Linha fixa** | Valor da tabela × nível × sorte de **0,90 a 1,10**. Peça antiga = 1,0 |
 | **Linhas extras** | 0 a 3, entre as que aquele encaixe aceita, sem repetir. A tela mostra a faixa: "+9% (6 a 11)" |
 | **Glosa** | 0 ou 1. Só Lavrado e Relíquia nascem com ela |
-| **Nível 1 a 6** | No vale até 3. Do 4 ao 6 vem dos Invernos, com o visual do kit 3 em outro tom de metal, até chegar o Venâncio leve |
+| **Nível 1 a 6** | No vale até 3. Do 4 ao 6 vem do Inverno, com o visual do kit 3 em outro tom de metal, até chegar o Venâncio leve |
 
 | Encaixe | Família de hoje (por nível) | Família nova (por nível) |
 |---|---|---|
@@ -200,7 +200,7 @@ Primeira oferta: sempre Estouro em cadeia, Mão que marca e Dois de uma vez, uma
 | **Inscrever** | Copia uma glosa do livro numa peça Marcada ou melhor. O livro não gasta. A glosa anterior sai da peça; se não está no livro, a tela avisa | 8 × nível | 2 |
 | **Emendar** | Escolhe 1 linha extra e troca por 1 de 3 sorteadas; pode ficar com a antiga. Depois, sempre a mesma linha da peça | 4 × nível, +50% a cada vez (até 4 vezes o preço) | 6 |
 | **Iluminar** | Até 4 graus: +5% em todas as linhas por grau | 6, 12, 20 e 30 × nível | 6 |
-| **Passar a limpo** | A peça sobe 1 nível, até o do Inverno aberto; mantém tudo | 25 × nível novo | 6 |
+| **Passar a limpo** | A peça sobe 1 nível, até o do nível do Inverno aberto; mantém tudo | 25 × nível novo | 6 |
 
 Conta do vale: raspar 20 peças dá uns 70 de tinta, ou 3 a 4 inscrições. Peça boa nunca fica presa ao nível em que caiu.
 
@@ -291,7 +291,7 @@ Seis Votos, seis jeitos de lutar. A linha "8 pontos" já funciona no vale, só c
 | **Mão Fria** | **Brilha:** pega a mensageira de longe | Sofre: a linha fechada quebra a lâmina; dê a volta | Comum: rua reta ajuda, cerco atrapalha |
 | **Silêncio** | **Brilha:** rápido, ninguém para erguer | Comum: a janela é dele | Sofre: sem isca, a não ser com Avançar |
 
-O Voto só vem no nível 5: no Casal em primeiro ninguém o tem. A coluna do Casal vale para quem vai lá depois, e nos Invernos.
+O Voto só vem no nível 5: no Casal em primeiro ninguém o tem. A coluna do Casal vale para quem vai lá depois, e no Inverno.
 **Hábito** (`defesas.md`, 3): lâmina fria conta como `golpe`; queima, Vala, Sopro e estouro de corpo contam como `estalar`. As respostas de hoje servem.
 
 ### Combinações entre elas
@@ -306,22 +306,32 @@ Voto só há um, mas nós e glosas atravessam os ramos.
 | **Livro que cobra** | Silêncio, Linho pesado, Última vela | Aguenta, devolve tudo e escapa uma vez |
 
 ## 4. Depois de zerar
-**Por que voltar:** build nova para provar, glosa que falta, próximo Inverno, degrau mais fundo. **Na história:** ele reabre o livro, e quem foi escrito lembra de novo do próprio inverno,
-cada vez com mais medo e mais preparo. São lembranças dos mortos: por isso as mesmas cidades e os mesmos chefes voltam, e a conquista de verdade não se desfaz.
+**Por que voltar:** build nova para provar, glosa que falta, Inverno mais fundo, degrau mais fundo. **Na história:** é sempre o **mesmo Inverno, que não acaba**. Ele torna a abrir o livro na primeira folha e relê: as casas estão outra vez de pé,
+com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca chega a primavera, e ninguém envelhece. **O que a pena já escreveu fica:** o que ele ganhou, e o nome de quem o deu.
 
 ### 4.1 Ciclo
 | Tempo | O que se faz |
 |---|---|
 | 4 min | Uma **Vigília**, ou 1 a 2 quarteirões |
-| 20 min | O vale num **Inverno**, com o Rol |
-| 1 h | Um Inverno vencido: 2 vales e 5 Vigílias, 3 a 6 níveis |
+| 20 min | O vale num nível do **Inverno**, com o Rol |
+| 1 h | Um nível do Inverno vencido: 2 vales e 5 Vigílias, 3 a 6 níveis |
 | 5 a 6 h | Nível 30, com a build inteira (previsão) |
 | Depois | Necrológio e Vigília sem fundo |
 
-### 4.2 Invernos
-**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** tomar as três cidades nele, ou vencer a Vigília de degrau 3 × (número dele). Pode voltar a um mais baixo quando quiser.
+### 4.2 O Inverno, em seis níveis
+**"Inverno 3", neste documento e em `resistencia.md`, é o nível 3 do mesmo Inverno, nunca o terceiro ano.** Na tela aparece só o nome, sem número de ano nem data. O nome não muda mapa nem tempo.
+| Nível | Nome | O livro diz |
+|---|---|---|
+| 1 | **Geada** | "A água da pia amanheceu dura. A vila ainda tem lenha." |
+| 2 | **Neve na serra** | "Já não se passa para o outro lado." |
+| 3 | **Fumo raro** | "Contei as chaminés acesas. São menos." |
+| 4 | **Lenha contada** | "Queimam as portas das casas vazias." |
+| 5 | **Noite comprida** | "As vésperas emendam nas matinas." |
+| 6 | **Sem manhã** | "O galo calou-se. Ninguém pergunta o dia." |
 
-| Inverno | Nível esperado | Vida deles | Dano nele | Dano no lacaio | Nível da peça | Lavrado / Relíquia | Experiência | Entra |
+**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** tomar as três cidades no nível, ou vencer a Vigília de degrau 3 × (número do nível). Pode voltar a um mais baixo quando quiser.
+
+| Nível do Inverno | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Nível da peça | Lavrado / Relíquia | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
 | Vale (hoje) | 1 a 9 | 1 | 1 | 1 | 1 a 3 | 10 / 2% | 1 | |
 | 1 | 9 a 15 | 1,9 | 1,7 | 1,6 | 4 | 14 / 3% | 1,3 | O preparo de n = 1 já na primeira cidade |
@@ -332,9 +342,9 @@ cada vez com mais medo e mais preparo. São lembranças dos mortos: por isso as 
 | 6 | 30 | 4,8 | 3,4 | 3,1 | 6 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
 
 - **Conta:** multiplicador do Inverno sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
-- **Mudar de Inverno** (pergunta antes): cidades, corrupção, lugares, coluna e hábito recomeçam. **Ficam:** nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
+- **Mudar de nível do Inverno** (pergunta antes): cidades, corrupção, lugares, coluna e hábito recomeçam. **Ficam:** nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
 - **Contas do exército** ficam no herói: as 3 do vale são para sempre. Mais uma no nível 12, 18 e 24, além do teto de 7 (+8% cada, como hoje).
-- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**. Nos Invernos, arrancar dá 30 × Inverno de tinta e a F +1; tributo dá peças. Senão o calor cresceria sem fim.
+- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**: nome escrito não se escreve de novo. No Inverno, arrancar dá 30 × nível de tinta e a F +1; tributo dá peças. Senão o calor cresceria sem fim.
 - **Rol do Inverno**, 5 tarefas, uma peça Lavrada cada e, com as 5, uma glosa à escolha entre 3: tomar uma cidade sem cair; cortar a coluna; 3 lugares do campo; um chefe em 60 s ou menos; uma Vigília com 2 regras ruins (até a fatia 5: tomar as três cidades).
 
 ### 4.3 Vigílias
@@ -390,11 +400,11 @@ Página cheia: 32% repartidos em dois campos, em conta própria `(1 + necrológi
 |---|---|---|
 | **[ESTÚDIO DE PERSONAGENS]** Venâncio leve, com kits 1 a 6 | Libera uns 15 MB da página; peças 4 a 6 com aparência própria; 14 lacaios; é também a porta do multiplayer | Kit 3 com outro tom de metal |
 | **[ESTÚDIO DE PERSONAGENS]** Lacaio de elite (já é o nº 18) | Os três do Abade | Lacaio comum, escala 1,12 e risco mais forte |
-| **[ESTÚDIO DE PERSONAGENS]** Alcaide e Corregedor (nº 38) | Chefes novos dos Invernos 4 a 6 | Os quatro de hoje |
+| **[ESTÚDIO DE PERSONAGENS]** Alcaide e Corregedor (nº 38) | Chefes novos dos níveis 4 a 6 do Inverno | Os quatro de hoje |
 | **[ESTÚDIO DE PERSONAGENS]** Martim, Maria, Sancha (nº 1, 2 e 5) | Gente nova nas salas; quem ataca de longe aperta a Mão Fria | Elenco de hoje |
 | **[ESTÚDIO DE PERSONAGENS]** Venâncio: gesto de lâmina, 0,30 s | Mão Fria | `attack` |
 
-O Roteirista confere a ideia de Inverno como lembrança. A Vala se desenha com **fendas de luz e raiz**: mão de osso seria criatura.
+História do Inverno conferida pelo Estúdio de Personagens em 2026-12-24: é um só e não acaba. Os nomes e textos dos seis níveis são daqui; o Roteirista pode trocá-los. A Vala se desenha com **fendas de luz e raiz**: mão de osso seria criatura.
 
 ## 5. Equilíbrio
 ### 5.1 A conta
@@ -409,7 +419,7 @@ Modelo tirado das medidas de `combate.md`, 4 (0,5 golpe por segundo em 1,29 alvo
 | Mão Fria | 13,0 | 7,7 | 9,2 | | 29,9 | 109% |
 | Silêncio (7 nomes) | 23,8 | 0 | 7,0 | | 30,8 | 113%, e apanha mais |
 
-**Poder ao longo do tempo** (previsto, contra o de Pedralva hoje: nível 6, peça 2). Os Invernos saíram daqui.
+**Poder ao longo do tempo** (previsto, contra o de Pedralva hoje: nível 6, peça 2). Os níveis do Inverno saíram daqui.
 | Nível | Peça | Dano dele | Aguenta | Vida do lacaio |
 |---|---|---|---|---|
 | 9 | 3 | 1,5 | 1,2 | 1,3 |
@@ -460,7 +470,7 @@ Modelo tirado das medidas de `combate.md`, 4 (0,5 golpe por segundo em 1,29 alvo
 | **Sem Voto, sem glosa** | Linha de base, antes e depois de cada fatia no mesmo dia | Calor perdido dentro de 3 pontos do que está em `combate.md`, 5 |
 
 Linha de base fora disso na fatia 1: treinos de 6 para 5%. Builds com glosa acima de 120% na fatia 2: baixar as faixas em 20%, sem mexer nas cidades.
-**Meta dos Invernos** (fatia 3): mediano no nível esperado, 0,5 a 1,5 morte por vale; 15 a 25 min; nenhuma etapa abaixo de 50%. Fora disso, mexer só na linha daquele Inverno.
+**Meta do Inverno** (fatia 3): mediano no nível esperado, 0,5 a 1,5 morte por vale; 15 a 25 min; nenhuma etapa abaixo de 50%. Fora disso, mexer só na linha daquele nível.
 Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 
 ## 6. Construção
@@ -471,13 +481,13 @@ A **0** não aparece para o jogador. Da 1 em diante, cada uma se joga e se publi
 | **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única de atributos | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
 | **1** | A Página com 29 nós, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
 | **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
-| **3** | Invernos 1 a 3, nível 30, Rol | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11 e 12 |
+| **3** | Níveis 1 a 3 do Inverno, nível 30, Rol | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11 e 12 |
 | **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas: 42 nós | | 6 builds | Todas nas metas da 5.4 |
 | **5** | Vigílias, regras, segundo truque dos chefes, degraus | 7, como porta | Sessão de 4 min | Critérios 13 e 14 |
-| **6** | Invernos 4 a 6, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
+| **6** | Níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
 
 **Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira; (e) Procissão; (f) Mão Fria; (g) piloto e metas.
-**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, colunas duplas. **Não corte:** fatia 0, Votos, livro que guarda glosa, raspar grátis, Invernos 1 a 3, três páginas à escolha.
+**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, colunas duplas. **Não corte:** fatia 0, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
 
 ### 6.2 Animações e peso
 Só ações que já existem, nos modelos que já existem. Mira, interrupção e recusa são as de hoje.
@@ -667,11 +677,12 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
 `invernos.json`:
 ```json
 {
-  "_leia": "Listas por Inverno: o primeiro valor e o vale de hoje. Multiplicam a conta da F, que nao muda.",
+  "_leia": "Listas por nivel do mesmo Inverno: o primeiro valor e o vale de hoje. Multiplicam a conta da F, que nao muda.",
   "vida_vezes": [1.0, 1.9, 2.4, 3.0, 3.5, 4.2, 4.8],
   "dano_vezes": [1.0, 1.7, 2.0, 2.4, 2.7, 3.2, 3.4],
   "dano_em_lacaio_vezes": [1.0, 1.6, 1.9, 2.2, 2.6, 2.9, 3.1],
   "xp_vezes": [1.0, 1.3, 1.6, 1.9, 2.2, 2.6, 3.0],
+  "nomes": ["", "Geada", "Neve na serra", "Fumo raro", "Lenha contada", "Noite comprida", "Sem manhã"],
   "nivel_da_peca": [3, 4, 4, 5, 5, 6, 6],
   "chance_lavrado": [0.10, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24],
   "chance_reliquia": [0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10],
@@ -738,7 +749,7 @@ Teste: `salvo_v2_vale_zerado.json` (nível 7, 6 pontos, 3 peças, vale tomado) p
 ### 6.5 No código
 - Nó, glosa e Necrológio são **fontes** da conta única (passo 4). A conta soma nível e peças, multiplica por `1 + arvore` e, na fatia 6, por `1 + necrologio`; os tetos se conferem no fim.
 - Letra, nó de regra, Voto, glosa e regra de Vigília passam pelo mesmo leitor de efeitos (seção 7.2). O jogo de hoje é o caso sem nenhum ligado.
-- `Conquista` usa n (cidades tomadas **neste** Inverno); o herói usa `contas_ganhas`. Hoje são o mesmo campo: separar antes da fatia 3.
+- `Conquista` usa n (cidades tomadas **neste** nível do Inverno); o herói usa `contas_ganhas`. Hoje são o mesmo campo: separar antes da fatia 3.
 - Trocar Voto, raspar e mudar de Inverno: recusado em luta, dobre, atividade ou com a coluna a 45 m.
 
 ## 7. Espaço para crescer
@@ -750,7 +761,7 @@ O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
 | Página | A tela, as regras de ponto, Letras e Voto como ideia; 9 nós (•) | Ramos, 6 habilidades, 6 Votos, 33 nós |
 | Peças | Encaixes, raridade, sorte, tinta, scriptorium; 10 extras | Famílias; os 4 extras de lacaio, dízimo e colheita |
 | Glosas | 2 (•) | 16 |
-| Mundo | Cidades, Invernos, Vigílias, Rol, chefes; Necrológio: Capítulo e Enfermaria | Necrológio: Coro e Cinzas |
+| Mundo | Cidades, Inverno, Vigílias, Rol, chefes; Necrológio: Capítulo e Enfermaria | Necrológio: Coro e Cinzas |
 
 **Regra (Diretor): toda classe comanda os mortos, cada uma do seu jeito**, porque tomar cidade exige lacaio. Lenha, dobre, anta e ossário valem para todas sem exceção escrita.
 **Classe nova** = `classes/<id>.json` e `arvores/<id>.json`, mais famílias e glosas com o `id` dela. Ela responde a três perguntas: como o morto se levanta, quem manda nele, e o que ela paga (`recurso`).
@@ -818,8 +829,8 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 8. Raspar uma peça com glosa a põe no livro, e ela pode ser inscrita em outra peça do tipo certo sem sumir do livro.
 9. A comparação mostra Golpe, Exército, Poder e Aguenta, e vestir a peça muda a ficha exatamente nesses valores.
 10. O piloto fecha o vale com cada build disponível, dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
-11. Zerado o vale, abre-se o Inverno 1; as cidades voltam a ser livres e nível, peças, livro, tinta e contas ficam.
-12. Repetir a conquista num Inverno não dá de novo ponto, calor permanente nem conta.
+11. Zerado o vale, abre-se o Inverno no nível 1, Geada; as cidades voltam a ser livres e nível, peças, livro, tinta e contas ficam.
+12. Repetir a conquista noutro nível do Inverno não dá de novo ponto, calor permanente nem conta.
 13. Uma Vigília vai da porta ao prêmio em 3 a 5 min com o piloto mediano, e valem as regras mostradas na escolha.
 14. Das três páginas oferecidas, pelo menos uma não tem regra que fere o Voto atual.
 15. Com qualquer build, nunca há mais de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos; nenhum sombreador é montado durante a luta; a página fica em até 50 MB.
@@ -828,7 +839,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 
 ## 9. Riscos
 - **As contas da seção 5 são modelo.** Silêncio e Cova Rasa são as menos certas; por isso ficam na fatia 4, depois de o piloto saber medir builds.
-- **O mediano já cai menos do que a meta** (0,3 a 0,4 por vale). Build boa alivia mais: se o vale virar passeio, o aperto vai para os Invernos, não para as cidades de hoje, por causa do iniciante.
+- **O mediano já cai menos do que a meta** (0,3 a 0,4 por vale). Build boa alivia mais: se o vale virar passeio, o aperto vai para o Inverno, não para as cidades de hoje, por causa do iniciante.
 - **Mão Fria contra a linha:** se o piloto a vencer de longe sem risco, a linha avança 2 m contra quem a acerta três vezes de fora.
-- **Conteúdo repetido:** com três corpos na vila, os Invernos vivem das regras e das builds. A primeira leva do Estúdio de Personagens rende mais aqui do que em qualquer outro lugar.
+- **Conteúdo repetido:** com três corpos na vila, o Inverno vive das regras e das builds. A primeira leva do Estúdio de Personagens rende mais aqui do que em qualquer outro lugar.
 - **Leitor de efeitos grande cedo demais:** na fatia 1 ele faz só o que as três builds pedem.
