@@ -36,20 +36,22 @@
     "animador": {
       "inicio": "2026-12-24T12:27:51+00:00",
       "estado": "aprovado",
-      "nota": "Ações aprovadas pelo Diretor",
-      "fim": "2026-12-24T14:59:15+00:00"
+      "nota": "Todas as animações",
+      "fim": "2026-12-24T16:16:45+00:00"
     },
     "revisor": {
       "inicio": "2026-12-24T14:59:15+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo as ações novas"
+      "estado": "aprovado",
+      "nota": "4ª rodada: aprovado",
+      "fim": "2026-12-24T16:16:45+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-23T14:19:27+00:00",
-      "estado": "pendente",
-      "nota": "Espera o ataque novo"
+      "estado": "aprovado",
+      "nota": "Aprovado pelo Diretor",
+      "fim": "2026-12-24T16:16:45+00:00"
     }
   },
-  "atualizado": "2026-12-24T14:59:15+00:00",
+  "atualizado": "2026-12-24T16:16:45+00:00",
   "rodada": 7
 }

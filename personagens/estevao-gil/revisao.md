@@ -161,3 +161,58 @@ não foi julgado: vai ser refeito.
 
 ### Observação menor (não bloqueia)
 - **[Animador] Leve, `attack` 11 a 24 e `work-loop`:** entre o velo e a túnica, abaixo do cinto e à esquerda dele, abre uma fresta escura de uns 2 × 3 cm. Só de perto.
+
+## Rodada 4 — 2026-12-24
+
+**Veredito:** APROVADO
+
+As três correções da rodada 3 estão resolvidas, o `alert` novo cumpre o pedido e a `death` termina com o corpo e o pano no chão. Ficam cinco
+observações menores, nenhuma visível no tamanho do jogo.
+
+### Inspeção do modelo
+Cheia: 1,771 m, 17.985 triângulos, sem problemas. Leve: 1,766 m, 4.980 triângulos, sem problemas. `.glb` igual ao `.fbx` nas oito ações, até 0,01 mm.
+`idle-loop`, `walk-loop` e `run-loop` fecham sem emenda; `attack`, `hit` e `alert` começam e acabam no parado (até 0,02 mm). Pé apoiado desliza no
+máximo 3,8 mm por quadro.
+
+### Correções da rodada 3
+| Item | Status | Observação |
+|---|---|---|
+| 1. Antebraço esquerdo girando ao contrário | ✅ | Medido em todos os quadros das oito ações, nos dois braços: nenhum trocado. A mão fica com 0,44 do giro |
+| 2. `attack` 10–26, mãos carregando o machado | ✅ | As palmas ficam de lado, uma de frente para a outra, com o polegar por cima e os dedos fechados até o fim. Antes as duas iam para cima |
+| 3. `death` 6–13 e `work-loop` 15–40 | ✅ | `death`: a mão abre só na troca de pega (6–9) e fecha. `work-loop`, visto de passagem: mesma pega do `attack` |
+| Menor: fresta da leve abaixo do cinto | ⚠️ | Quase fechada: sobra um canto escuro de uns 2 cm, atrás, à esquerda dele (`attack` 13 e 23) |
+| Menores da rodada 2: textos e avesso da túnica | ✅ | Tiras do colete fora dos textos; `props.md` corrigido; a túnica não abre mais na queda |
+
+### `alert`, contra o `pedido.md` dos camponeses
+| Item | Status | Observação |
+|---|---|---|
+| Tempo | ✅ | 1,2 s: susto até o 5, pose forte no 13 (0,4 s), segura até o 25, volta ao parado sem tranco |
+| Leitura | ✅ | Machado atravessado no peito, pés abertos, rosto virado para o inimigo. A silhueta muda a 52°, no tamanho do jogo |
+| Braços | ✅ | Nada fora do limite; o cabo passa a 17 cm do rosto |
+
+### Os pontos do Diretor
+| Ponto | Status | O que achei |
+|---|---|---|
+| `death` 26–38, cabo e barba | ✅ | Não encosta nem atravessa, na cheia e na leve. Mais perto: 14 mm no 27; no 35, 40 mm. A 52°, a cabeça só passa na frente do cabo |
+| `death` 5–8, troca de pega | ✅ | Lê-se como mão que solta e volta a pegar. O punho direito chega a 49° de lado no 8, por poucos quadros, e parece de gente |
+| Pose final, ombro e mão direita | ✅ | Os 118° leem como braço caído para trás, dobrado. A mão de palma para cima parece largada. Cotovelo e mão no chão (3 e 1 mm) |
+| Pose final, túnica | ✅ | Está assentada. O vão entre as coxas é estreito, e no meio dele o pano fica no máximo 1,2 cm mais alto que sobre as coxas; não forma arco nem casca |
+| Vão atrás da cava, ombro esquerdo | ✅ | Lê-se como cava: há manga e tampa escura no fundo, sem ver através. Igual à versão anterior na cheia e na leve |
+| Punhos no `attack` 12–15 | ✅ | 50° e 48° de lado, no estalo do golpe. De frente e a 45° parece machadada, não punho quebrado |
+| Velo e gola no parado | ✅ | Sem mudança que se note, de frente, a −60° e de costas; gola sem furo |
+
+**O que olhei.** Cheia, do quadril para cima, 400 px, de frente, a 45° e a 52°: `attack`, `alert`, `hit` e `death` a cada 3 quadros. Leve, no mesmo formato:
+`walk-loop` a cada 4, `run-loop` a cada 3, `idle-loop` a cada 20; nas outras quatro ações, quadros escolhidos, com as costas de todas as sete. Closes de mãos, cabo, cavas, gola
+e pose final (oito vistas na cheia, quatro na leve). A distância do cabo à cabeça e ao corpo foi medida em todos os quadros (`idle-loop`, 1 em cada 10): não atravessa nada.
+Na cheia, também `run-loop` a cada 3 e `walk-loop` a cada 5. Nos dois, em relação à versão aprovada, mudaram ombros, braços, mãos, uns poucos pontos da
+túnica e, na corrida, a cunha; a coxa não fura a túnica em nenhum quadro medido (até 3 cm²).
+
+### Observações menores (não bloqueiam)
+- **[Animador] `attack` 28–34, ombro direito:** o alto da manga fura o velo por uns 0,2 s. No 31 é uma mancha de uns 4 cm junto da beirada (na leve, uma ponta de uns
+  6 cm); no 34, um risco. Na versão anterior já havia, menor.
+- **[Animador] Manga direita, cheia:** dobra escura e fina, de 3 a 4 cm, no alto da manga, no `attack` 12–15 e na `death` 5–34. Só de perto.
+- **[Animador] `death` 22–40, de joelhos:** vista de frente rente ao chão e de costas, a túnica abre dos lados como saia rodada (sobra até 5 cm da coxa; 6 no 40). A 52° lê-se como
+  pano sobre as coxas. Se mexer, deixe cair mais os lados.
+- **[Animador] Leve:** o canto escuro de 2 cm abaixo do cinto, citado acima.
+- **[Designer] `design.md`, tabela de ações (l. 122–125):** ainda descreve as versões antigas: `attack` de 50 quadros (hoje é o `work-loop`), `death` de 70, tombando de lado, e
+  `alert` de 60, batendo o cabo na palma. Trocar pelo que foi entregue: 42, 64 e 37 quadros.

@@ -119,10 +119,10 @@ Cotovelos fora do tronco. Folga do cabo ao velo: 45; dos dedos ao velo: 10 ou ma
 | `idle-loop` | 100 | respira pela barriga; passa o peso de um pé para o outro; no meio, reajusta a mão direita no cabo |
 | `walk-loop` | 34 | passo pesado e aberto, pés que não se cruzam; machado baixo, atravessado; ombros balançam contra o quadril |
 | `run-loop` | 22 | corre mal: tronco à frente, passo curto e batido, velo sacudindo 2 quadros atrás |
-| `attack` | 50 | **planta (1–4)**; sobe por cima do ombro direito (5–15); racha reto para baixo (16–18, acerto no 18, fio a ~350 do chão e ~1000 à frente); **presa (19–28)**: puxa e não solta; dá meio passo e a sola do pé direito empurra logo abaixo da cabeça do machado (29–38); solta e recompõe (39–50). Descoberto de 19 a 38 |
+| `attack` | 42 | 1-7 leva o machado para o alto, atrás do ombro direito; 7-9 segura; 10-15 investe com o pé esquerdo e desce reto; acerta no 12-13, do peito à barriga de um homem de 1,80 m, a 1,25-1,35 m; freia na altura da cintura e segura 16-20; volta à guarda 24-37. Não prende nem solta com o pé: isso é só do work-loop |
 | `hit` | 16 | não recua: gira o ombro, bufa, um pé meio passo atrás; olha a mão no cabo, como quem confere se ainda segura |
-| `death` | 70 | crava o machado de pé e se apoia; os joelhos cedem; escorrega pelo cabo até sentar e tomba de lado, devagar. Sem sangue |
-| `alert` | 60 | prende o ar, abre mais os pés, bate o cabo duas vezes na palma e **olha para a esquerda**, para ver se o vizinho está lá; volta |
+| `death` | 64 | crava o machado no 9 e se apoia; joelhos no chão no 25; as mãos largam o cabo; tomba de bruços 40-50; o machado cai à esquerda e para no 56; pano parado no 58. Sem sangue |
+| `alert` | 37 | susto até o 5: cabeça e ombros sobem; os pés abrem; pose forte no 13-14 (0,42 s): machado atravessado no peito, queixo para a frente, olhos no inimigo; segura até o 24; volta à guarda |
 
 ## 8. Ossos extras e encaixes
 Seis ossos além dos 52: `sec_arma` (a mão direita corre no cabo), `sec_cunha` (pêndulo), e quatro da barra da túnica, `sec_tunica_F/T/E/D`,

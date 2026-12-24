@@ -232,10 +232,10 @@
     "idle-loop": {"quadros": 100, "loop": true, "corpo": "respira pela barriga (velo sobe 6 mm); passa o peso de um pé para o outro; no quadro ~55 abre e fecha a mão direita no cabo. Nunca bate continência nem exibe o machado"},
     "walk-loop": {"quadros": 34, "loop": true, "corpo": "passo pesado e aberto; o quadril desce 30 mm; ombros contra o quadril; machado baixo e atravessado"},
     "run-loop": {"quadros": 22, "loop": true, "corpo": "não é corredor: tronco a 14°, passo curto e batido, cotovelos abertos, velo e barra 2 a 3 quadros atrasados"},
-    "attack": {"quadros": 50, "loop": false, "acerto": 18, "descoberto": [19, 38], "cancelavel_a_partir_de": 42, "corpo": "1-4 planta os pés; 5-15 sobe por cima do ombro direito, tronco 8° para trás; 16-18 racha reto para baixo com a mão direita correndo de 610 a 230 mm; no 18 o fio está a ~350 mm do chão e ~1000 mm à frente, joelhos a 35°; 19-28 PRESA: dois puxões que não soltam, ombros sobem; 29-38 meio passo e sola do pé direito logo abaixo da cabeça do machado, empurra; 39-50 solta de repente, meio passo atrás, recompõe"},
+    "attack": {"quadros": 42, "loop": false, "acerto": 13, "janela_de_dano": [12, 13], "cancelavel_a_partir_de": 24, "corpo": "1-7 leva o machado para o alto, atrás do ombro direito; 7-9 segura; 10-15 investe com o pé esquerdo e desce reto; acerta no 12-13, do peito à barriga de um homem de 1,80 m, a 1,25-1,35 m; freia na altura da cintura e segura 16-20; volta à guarda 24-37. Não prende nem solta com o pé: isso é só do work-loop"},
     "hit": {"quadros": 16, "loop": false, "corpo": "não recua: ombro gira 20°, ar sai, um pé meio passo atrás; olha a própria mão no cabo"},
-    "death": {"quadros": 70, "loop": false, "corpo": "crava o machado de pé à frente e se apoia; joelhos cedem; as mãos escorregam pelo cabo; senta e tomba para o lado direito, devagar. O machado cai por último, ao lado. Sem sangue; termina em até 1,8 × 0,9 m"},
-    "alert": {"quadros": 60, "loop": false, "corpo": "levanta a cabeça e prende o ar (8 quadros parado); abre os pés; bate o cabo duas vezes na palma esquerda; olha para a esquerda, onde estaria o vizinho; volta à pose"}
+    "death": {"quadros": 64, "loop": false, "corpo": "crava o machado no 9 e se apoia; joelhos no chão no 25; as mãos largam o cabo; tomba de bruços 40-50; o machado cai à esquerda e para no 56; pano parado no 58. Sem sangue"},
+    "alert": {"quadros": 37, "loop": false, "corpo": "susto até o 5: cabeça e ombros sobem; os pés abrem; pose forte no 13-14 (0,42 s): machado atravessado no peito, queixo para a frente, olhos no inimigo; segura até o 24; volta à guarda"}
   },
   "pose_apresentacao": {
     "mixamorig:Spine": [2, 0, 0],

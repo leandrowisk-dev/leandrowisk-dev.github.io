@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** APROVADO (2026-12-23, 2 rodadas de revisão)
+**Status:** APROVADO (2026-12-24, 4 rodadas de revisão)
 **Conceito:** o lenhador que vendeu ao mosteiro a lenha e o atalho, e agora fecha com o machado o caminho que ensinou.
 
 ## Identidade
@@ -28,9 +28,9 @@ Altura 1,77 m, 58 ossos (52 Mixamo e 6 extras), uma malha e um material.
 | Cheia | 17 985 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 980 | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
-**Ataque:** Um golpe de cima para baixo; a lâmina prende e ele a solta com o pé (acerto no quadro 18).
+**Ataque:** Ergue o machado atrás do ombro e racha de cima para baixo no peito do inimigo (acerto nos quadros 12 e 13, 0,37 a 0,40 s).
 
 | Uso | Arquivo |
 |---|---|
@@ -53,7 +53,8 @@ Altura 1,77 m, 58 ossos (52 Mixamo e 6 extras), uma malha e um material.
 
 ## Ressalvas
 Não se notam na câmera do jogo; de perto:
-- Na queda, a túnica fica embolada no colo quando ele senta.
+- No fim do ataque, a manga direita aparece por cima da pele de ovelha por uns 0,2 s.
+- De joelhos, na queda, a túnica abre um pouco dos lados.
 - As versões leves têm rosto facetado; são para a câmera do jogo.
 
 As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verdade.

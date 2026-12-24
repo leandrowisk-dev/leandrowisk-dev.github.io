@@ -347,7 +347,52 @@ def _deita_saia(c, M):
         S[:, 1, 0] = -.50 * s * meio * (n[-3] == "F")
         S[:, :3, 3] = np.array([x0, y0, z0]) - vez(S[:, :3, :3], np.array([x0, y0, z0]))
         r[n] = M[P + PERNA[n[-2]] + ("Leg" if b else "UpLeg")] @ S
+    # deitada: o pano de trás estende-se no chão; o da frente passa por cima da canela e desce para o meio
+    w = suave(27, 36, q)[:, None, None]
+    H = M[P + "Hips"]
+    for n in SP.NOMES:
+        s, b, F = (1 if n[-2] == "E" else -1), n[-1] == "2", n[-3] == "F"
+        N = np.tile(np.eye(4), (T, 1, 1))
+        N[:, 0, 0] = 1.0 if F else 1.12
+        # altura = a + k * (fundo em repouso) + r * (afastamento do meio)
+        a, k, r_ = ((-.005, -.04, .75) if b else (.05, -.28, .45)) if F else (.010, -.01, 0.)
+        N[:, 1, :] = 0
+        L = H @ N
+        L[:, 1, :] = H[:, 1, :]
+        L[:, 1, 3] += (.08 if b else .03) * F                                      # o caminho por cima da perna é mais comprido
+        L[:, 2, :] = np.array([r_ * s, k, 0., a])
+        r[n] = r[n] * (1 - w) + L * w
     return r
+
+
+def saia_da_queda(T):
+    """death: as contas do pano. Sentada, ele é levado pelas pernas; deitada (28 a 40), a parte de trás estende-se no chão e o meio da frente cai entre as canelas."""
+    n = np.arange(T)
+    return dict(mole=suave(23, 33, n), freia=55, ar=.93, lado=28, k=dict(toca=120000., chao=160000., lim_d=.16, lim_e=(-1., .3), desl=60., escala_armado=.8, amassa=45., murcho=8.),
+                depois=(suave(28, 36, n), dict(lim_e=(-1.8, .3))),
+                alvos=_deita_saia, veste=1.0 * suave(8, 13, n) + (26 + 320 * (1 - suave(23.5, 29, n))) * suave(13, 18, n) + 120 * suave(28, 36, n))
+
+
+def saia_assenta(c, M):
+    """death, deitada: as pregas da barra de trás achatam no chão; onde a canela ainda fura a frente da saia, o pano cede o mínimo e passa por cima."""
+    n = np.arange(len(M[P + "Hips"]))
+    w = suave(30, 36, n)
+    for l in "ED":
+        o = f"sec_saia_T{l}2"
+        Q = c.m.rest[o][:3, :3]
+        B = M[o][:, :3, :3] @ Q
+        f = np.ones((len(n), 3))
+        f[:, np.abs(Q[1]).argmax()] = 1 - .35 * w                                   # o eixo do osso que era o fundo da prega
+        V = []
+        for m in (c.m, c.leve):
+            v = m.verts(*SAIA)
+            V.append((m, v[m.W[v][:, m.ossos.index(o)] > .9]))
+        M[o][:, :3, :3] = B * f[:, None] @ tr(Q)
+        for _ in range(3):
+            z = np.min([m.pele_lote(M, v)[..., 2].min(1) for m, v in V], 0)
+            M[o][:, 2, 3] += (.003 - z) * w
+    print("   saia por cima das canelas (mm, graus):", c.desencosta(M, ["vestido_saia"], ["meia_E", "meia_D"], ["sec_saia_FE1", "sec_saia_FE2", "sec_saia_FD1", "sec_saia_FD2"],
+                                                                    folga=.010, custo=.02, liso=8., liga=.3, voltas=10, peso=suave(29, 34, n)))
 
 
 def senta_na_saia(c, M, q0=24, q1=31, chao=.006):
@@ -419,8 +464,8 @@ def boiar(c):
     C.chaves("incL", (1, 0), (9, 0), (10.4, 9), (13, -10), (15, 0), (T, 0))
     yr, yl, z0 = yr + .185, yl + .200, c.m.cab[P + "LeftFoot"][2]
     C["pernaL"], C["pernaR"] = C.curva((1, 0), (15, 0), (17, 1), (T, 1))[:, None], C.curva((1, 0), (17, 0), (20, 1), (T, 1))[:, None]
-    C.chaves("torL", (1, (xl, yl, z0)), (15, (xl, yl, z0)), (17, (xl, yl - .030, z0)), (20, (.236, -.040, z0 + .035)), (23, (.240, -.240, z0 + .050)), (25.5, (.242, -.285, z0 - .004)), (33, (.244, -.262, z0 - .008)), (39, (.248, -.255, z0 - .010)), (51, (.330, -.215, z0 - .014)), (59, (.338, -.212, z0 - .014)), (T, (.338, -.212, z0 - .014)))
-    C.chaves("torR", (1, (xr, yr, z0)), (17, (xr, yr, z0)), (20, (-.234, yr - .030, z0)), (23, (-.244, yr - .150, z0 + .004)), (27, (-.258, -.040, z0 + .014)), (31, (-.262, -.075, z0 - .004)), (39, (-.266, -.080, z0 - .006)), (51, (-.350, -.170, z0 - .014)), (59, (-.360, -.176, z0 - .014)), (T, (-.360, -.176, z0 - .014)))
+    C.chaves("torL", (1, (xl, yl, z0)), (15, (xl, yl, z0)), (17, (xl, yl - .030, z0)), (20, (.236, -.040, z0 + .035)), (23, (.240, -.240, z0 + .050)), (25.5, (.242, -.285, z0 - .004)), (33, (.244, -.262, z0 - .008)), (39, (.240, -.275, z0 - .010)), (51, (.224, -.311, z0 - .014)), (57, (.222, -.315, z0 - .014)), (T, (.222, -.315, z0 - .014)))
+    C.chaves("torR", (1, (xr, yr, z0)), (17, (xr, yr, z0)), (20, (-.234, yr - .030, z0)), (23, (-.244, yr - .150, z0 + .004)), (27, (-.258, -.040, z0 + .014)), (31, (-.262, -.075, z0 - .004)), (39, (-.262, -.140, z0 - .008)), (51, (-.256, -.286, z0 - .014)), (57, (-.254, -.297, z0 - .014)), (T, (-.254, -.297, z0 - .014)))
     C.chaves("rpeL", (1, (0, 0, 25)), (15, (0, 0, 25)), (18, (-14, 0, 24)), (23, (-36, 0, 22)), (26, (-30, 0, 24)), (39, (-32, 0, 28)), (51, (-44, 0, 48)), (59, (-45, 0, 52)), (T, (-45, 0, 52)))
     C.chaves("rpeR", (1, (0, 0, -25)), (17, (0, 0, -25)), (23, (0, 0, -25)), (27, (-14, 0, -26)), (31, (-6, 0, -28)), (39, (-8, 0, -30)), (51, (-42, 0, -48)), (59, (-45, 0, -54)), (T, (-45, 0, -54)))
     C.chaves("jdL", (1, (.42, -.90, 0)), (15, (.42, -.90, 0)), (23, (.42, -.40, .82)), (37, (.50, -.20, .84)), (45, (.72, -.10, .66)), (53, (.86, 0, .46)), (T, (.87, 0, .45)))
@@ -462,15 +507,17 @@ def boiar(c):
         C[n + "R"] = C[n + "R"] * (1 - k) + val * k
     C["maoR"] = C["maoR"] + np.c_[-.05 * np.sin(np.pi * suave(2, 9, q)), -.03 * np.sin(np.pi * suave(2, 9, q)), np.zeros(T)]
     n = np.arange(T)
-    M, rel = c.acao(C, entra=5, sai=-1, entra_panos=2, chao=.040, chao_pano=14, quieto=46, lat=(-60, 95), dobra=62, largo="LR", solto=np.array([110., 14, 80]), liso=6, saia=dict(
-        mole=suave(23, 33, n), freia=55, ar=.93, lado=28, k=dict(toca=120000., chao=160000., lim_d=.16, lim_e=(-1., .3), desl=60., escala_armado=.8, amassa=45.),
-        alvos=_deita_saia, veste=1.0 * suave(8, 13, n) + (26 + 320 * (1 - suave(23.5, 29, n))) * suave(13, 18, n)))
+    M, rel = c.acao(C, entra=5, sai=-1, entra_panos=2, chao=.040, chao_pano=14, quieto=46, lat=(-60, 95), dobra=62, largo="LR", solto=np.array([110., 14, 80]), liso=6, saia=saia_da_queda(T))
     if "SEM_PANO" not in os.environ:
         senta_na_saia(c, M)
+        saia_assenta(c, M)
     with A.com_a_malha_final(c):
         pouso.braco(c, M, "Right", de=27, toca=36, mao=("manto_E", "manto_D", "vestido_corpo"), corpo=("vestido_corpo", "manto_E", "manto_D"), pesa=.7, giros=(54.53, -57.29, 1.99, 28.99, 12.84, 8.34, 1.82))
     pouso.braco(c, M, "Left", de=31, toca=39)
     fecha(c, M, rel, entra=2, rolha=1 - suave(29, 37, n))
+    # a laçada pende 5 cm à frente da faixa: com ela deitada, o cordel desce até encostar e não fica em pé no ar
+    M["sec_cordel"] = M["sec_cordel"].copy()
+    M["sec_cordel"][:, :3, 3] += vez(M[P + "Hips"][:, :3, :3], np.array([0, .046, 0]) * suave(23, 34, n)[:, None])
     print("   cordel escorre (graus acima da horizontal, mm dentro):", c.escorre(M, "sec_cordel", "cordel", ["vestido_saia", "faixa", "vestido_corpo", "manto_E", "manto_D", "meia_E", "meia_D"], de=6, quieto=55))
     manto_embaixo(c, M, de=17)
     return M, rel
@@ -653,7 +700,7 @@ def ombro_afinado(ob, fx, eixo=(-.028, 1.180)):
     print(f"   ombro direito afinado: {int((d > 1e-4).sum())} vértices, até {d.max() * 1000:.0f} mm")
 
 
-def saia_de_baixo_recolhe(ob, fx, quanto=.006):
+def saia_de_baixo_recolhe(ob, fx, quanto=.014):
     """death 25-30: o linho furava a lã acima da barra. O que fica coberto pela saia leva os pesos dela e recua."""
     from mathutils.bvhtree import BVHTree
     me = ob.data
@@ -666,10 +713,34 @@ def saia_de_baixo_recolhe(ob, fx, quanto=.006):
         nor = arv.find_nearest(co)[1]
         d = nor.copy()
         d.z = 0
-        nov[i] = co - d.normalized() * quanto * float(suave(.135, .160, co.z))
+        # no meio a barra dobra em V na `death`, e o linho tem menos colunas que a lã: ali recua mais
+        nov[i] = co - d.normalized() * (quanto + .016 * float(suave(.070, .035, abs(co.x)))) * float(suave(.100, .160, co.z))
     for i, c in nov.items():
         me.vertices[i].co = c
     verso()
+
+
+def remendo_por_cima(ob, fx):
+    """Cheia: a lã furava o remendo em riscos (um quarto dele, já no `idle-loop`). Ele fica por cima dela em toda a área, e os pontos por cima dele."""
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    arv = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(me.polygons[i].vertices) for i in range(*map(int, fx["vestido_saia"]))])
+    for p, folga in (("remendo", .0045), ("remendo_ponto", .0062)):
+        if p not in fx:
+            continue
+        for _ in range(8):
+            nov = {}
+            for f in [tuple(me.polygons[i].vertices) for i in range(*map(int, fx[p]))]:
+                P = [me.vertices[v].co for v in f]
+                for vs, co in [((v,), me.vertices[v].co) for v in f] + [((f[k - 1], f[k]), (P[k - 1] + P[k]) / 2) for k in range(len(f))] + [(f, sum(P, P[0] * 0) / len(P))]:
+                    q, nor, _, d = arv.find_nearest(co)
+                    s = (co - q).dot(nor)
+                    if s < folga - .0002:
+                        for v in vs:
+                            if v not in nov or nov[v].length < folga - s:
+                                nov[v] = nor * (folga - s)
+            for v, x in nov.items():
+                me.vertices[v].co += x * .7
 
 
 def boca_por_dentro(ob, fx, folga=.008):
@@ -715,6 +786,7 @@ def manto_com_a_manga(ob, versao, fx):
     boca_por_dentro(ob, fx)
     verso()
     saia_de_baixo_recolhe(ob, fx)
+    remendo_por_cima(ob, fx)
     print(f"[catarina-esteves] {versao}: {n} vértices do manto andam com a túnica e a manga")
 
 
