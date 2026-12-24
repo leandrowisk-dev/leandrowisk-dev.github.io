@@ -19,7 +19,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados; armas em produção |
 | 6 | Venâncio: `breath`, `pit`, `shroud`, `harvest`. Lacaio: `carry-loop` | na fila |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado |
-| 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | roteiro |
+| 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | Mécia desenhada |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada |
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.

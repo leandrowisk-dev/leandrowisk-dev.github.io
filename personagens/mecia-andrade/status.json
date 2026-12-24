@@ -8,9 +8,15 @@
     },
     "designer": {
       "inicio": "2026-12-24T16:44:27+00:00",
-      "estado": "em_andamento",
-      "nota": "Desenho"
+      "estado": "aprovado",
+      "nota": "Desenho aprovado",
+      "fim": "2026-12-24T16:51:29+00:00"
+    },
+    "props": {
+      "inicio": "2026-12-24T16:51:29+00:00",
+      "estado": "pendente",
+      "nota": "Fim da fila"
     }
   },
-  "atualizado": "2026-12-24T16:44:27+00:00"
+  "atualizado": "2026-12-24T16:51:29+00:00"
 }

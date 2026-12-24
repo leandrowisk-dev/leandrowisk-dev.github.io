@@ -16,3 +16,4 @@ Só adulta, sem sangue, sem sexualização, sem arma nem nada que pareça uma, n
 ## Log
 - 2026-12-24 — Roteiro escrito, com a cena da assembleia como proposta. Espera o Diretor.
 - 2026-12-24 — Roteiro aprovado pelo Diretor, com as partes novas. Designer em andamento.
+- 2026-12-24 — Design aprovado pelo Diretor: `alert` sem passo e as quatro ervas propostas.
