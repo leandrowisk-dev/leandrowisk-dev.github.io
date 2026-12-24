@@ -329,7 +329,7 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 | 5 | **Noite comprida** | "As vésperas emendam nas matinas." |
 | 6 | **Sem manhã** | "O galo calou-se. Ninguém pergunta o dia." |
 
-**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** tomar as três cidades no nível, ou vencer a Vigília de degrau 3 × (número do nível). Pode voltar a um mais baixo quando quiser.
+**Onde:** na estante do mosteiro, com o vale tomado. **Abre o seguinte:** ter as três cidades ao mesmo tempo, uma vez; ou vencer a Vigília de degrau 3 × (número do nível); ou calar o vale (`resistencia.md`, 3.5). Cidade que cai depois não fecha nada. Pode voltar a um mais baixo quando quiser.
 
 | Nível do Inverno | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Nível da peça | Lavrado / Relíquia | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
@@ -338,17 +338,18 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 | 2 | 15 a 19 | 2,4 | 2,0 | 1,9 | 4 | 16 / 4% | 1,6 | Rezadeira em qualquer cidade |
 | 3 | 19 a 23 | 3,0 | 2,4 | 2,2 | 5 | 18 / 5% | 1,9 | Chefes com o segundo truque |
 | 4 | 23 a 26 | 3,5 | 2,7 | 2,6 | 5 | 20 / 6% | 2,2 | Dois grupos vizinhos acordam juntos |
-| 5 | 26 a 30 | 4,2 | 3,2 | 2,9 | 6 | 22 / 8% | 2,6 | Duas colunas na estrada, uma de cada vez |
+| 5 | 26 a 30 | 4,2 | 3,2 | 2,9 | 6 | 22 / 8% | 2,6 | Duas tramas ao mesmo tempo, a segunda pequena |
 | 6 | 30 | 4,8 | 3,4 | 3,1 | 6 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
 
 - **Conta:** multiplicador do Inverno sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
-- **Mudar de nível do Inverno** (pergunta antes): cidades, corrupção, lugares, coluna e hábito recomeçam. **Ficam:** nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
-- **Contas do exército** ficam no herói: as 3 do vale são para sempre. Mais uma no nível 12, 18 e 24, além do teto de 7 (+8% cada, como hoje).
-- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**: nome escrito não se escreve de novo. No Inverno, arrancar dá 30 × nível de tinta e a F +1; tributo dá peças. Senão o calor cresceria sem fim.
-- **Rol do Inverno**, 5 tarefas, uma peça Lavrada cada e, com as 5, uma glosa à escolha entre 3: tomar uma cidade sem cair; cortar a coluna; 3 lugares do campo; um chefe em 60 s ou menos; uma Vigília com 2 regras ruins (até a fatia 5: tomar as três cidades).
+- **Mudar de nível do Inverno** (pergunta antes): cidades, corrupção, lugares, guerra e hábito recomeçam. **Ficam:** a memória da Resistência, nível, Página, peças, livro, tinta, notícias, contas e marco do mosteiro, para onde ele vai com o exército.
+- **Contas do exército** ficam no herói: as 3 do vale são para sempre, mesmo que a cidade caia, e a reconquista não dá outra. Mais uma no nível 12, 18 e 24, além do teto de 7 (+8% cada, como hoje).
+- **Nomes arrancados** e velas da ermida dão calor e ponto **só na primeira vez**: nome escrito não se escreve de novo. No Inverno, arrancar dá 30 × nível de tinta e a F +1; tributo dá peças e guarda. Cidade de nomes arrancados nunca é retomada. Senão o calor cresceria sem fim.
+- **Rol do Inverno**, 5 tarefas, uma peça Lavrada cada e, com as 5, uma glosa à escolha entre 3: tomar uma cidade sem cair; cortar ou apagar uma trama; 3 lugares do campo; um chefe em 60 s ou menos; uma Vigília com 2 regras ruins (até a fatia 5: tomar as três cidades).
 
 ### 4.3 Vigílias
 **Onde:** na estante, **três páginas** à escolha, cada uma com chefe, regra boa e regras ruins à vista. Trocar as três: 5 de tinta. Sem chave para entrar.
+**Motor:** o mesmo dos subterrâneos da Resistência, que nasce na Lapa (R3). Tema **cripta** desde o início; **gruta** e **adega** entram depois de vencida a casa.
 **Como é:** uma região pequena (`expansao.md`, 4), 4 salas de 12 a 18 m e a do chefe. 6 a 8 pessoas por sala, 30 a 40 no total, 3 a 5 min. O exército entra.
 **Morrer:** volta à porta da sala em 2 s, com 3 emprestados; na 3ª queda a página se fecha, sem perder nada. **Relógio:** nenhum; quem fecha em menos de 4 min sobe 2 degraus em vez de 1.
 **Prêmio:** 3 peças (1 Lavrada), tinta 10 + 3 × degrau, 1 glosa da lista do chefe em 35% das vezes, certa na 3ª vitória seguida.
@@ -371,7 +372,7 @@ Nunca saem juntas: Duas portas e Casa cheia; Terra dura e Covas abertas. Nenhuma
 Terra dura fere Pira e Cova Rasa; Osso leve e Boca que chama, Procissão e Abade; Noite curta, Mão Fria; Pé firme e Vizinho em pranto, Silêncio.
 
 ### 4.4 Chefes
-Os quatro que existem. Cada um entrega mais um tipo de glosa: é o motivo de procurar aquele.
+Os quatro que existem; os líderes das casas da Resistência entram na lista depois de vencidos. Cada um entrega mais um tipo de glosa: é o motivo de procurar aquele.
 | Chefe | Segundo truque, do Inverno 3 (ou degrau 9) em diante | Glosas dele |
 |---|---|---|
 | **A Caseira** | Uma Vizinha corre para o ferro a cada 20 s; se chega, entra gente | Erguer, Colher, Cortejo |
@@ -475,19 +476,25 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 
 ## 6. Construção
 ### 6.1 Fatias
-A **0** não aparece para o jogador. Da 1 em diante, cada uma se joga e se publica sozinha. "Passo" = passo de `expansao.md`, 5.
+A **0** não aparece para o jogador. Da G1 em diante, cada uma se joga e se publica sozinha. **G** e **R** são a guerra viva e a Resistência: o que entra em cada uma está em `resistencia.md`, 9. "Passo" = passo de `expansao.md`, 5.
 | # | Entra | Passos | Joga-se | Pronto quando |
 |---|---|---|---|---|
 | **0** | A base: save 3 com migração, dono, habilidade por espaço, conta única de atributos | 1 a 4 | Igual a hoje | Os testes de hoje e os novos de lá passam; linha de base parada |
+| **G1** | **A guerra viva:** tramas, guarda, cidade que cai e se reconquista, vale calado | | O vale contra-ataca desde a 1ª conquista | Critérios 1 a 9 de lá |
 | **1** | A Página com 29 nós, Letras das 3 habilidades, Votos **Procissão, Pira e Mão Fria**, raspar, save 4, piloto com `--build` | 5, e do 6 só o que ela usa | 3 builds e a de hoje, no vale | Critérios 1 a 6 |
+| **G2** | Quatro feitios de trama, carroça de ferro, tramas pequenas, prisioneiro | | Tramas diferentes umas das outras | Critério 10 de lá |
 | **2** | Famílias, faixas, 6 extras, 11 glosas, Livro das Margens, tinta, inscrever, comparação de 4 números | 6 | A build muda com o que cai | Critérios 7 a 10 e 16 |
+| **R1** | Casa grande: acampamento em 4 localidades, a Fornada | | O fim do vale com chefe | Critérios 11 a 13 de lá |
 | **3** | Níveis 1 a 3 do Inverno, nível 30, Rol | 7, para refazer o vale sem perder o herói | O jogo não acaba | Critérios 11 e 12 |
+| **R2** | O que fazer com quem perdeu; mudam-se; lugares ocupados | | Cada casa muda a seguinte | Critério 14 de lá |
 | **4** | Sopro, Vala, Mortalha, escolher 3 de 6, Votos **Abade, Cova Rasa e Silêncio**, 7 glosas: 42 nós | | 6 builds | Todas nas metas da 5.4 |
+| **R3** | A Lapa: primeira dungeon e o motor de salas | 7, como porta | Descer a uma gruta | Critério 15 de lá |
 | **5** | Vigílias, regras, segundo truque dos chefes, degraus | 7, como porta | Sessão de 4 min | Critérios 13 e 14 |
-| **6** | Níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
+| **R4** | Serra de Casal de Cima; Pedreira e Ermida ocupadas. **R5**, as adegas, quando houver Venâncio leve e Guiomar | | Subir sob pedras | `resistencia.md`, 9 |
+| **6, com R6** | A assembleia (R6), níveis 4 a 6 do Inverno, emendar, iluminar, passar a limpo, arca, Necrológio, 3 páginas guardadas (árvore, habilidades e peças) | | Progressão longa | Critérios 15 a 17 com tudo |
 
 **Dentro da fatia 1, nesta ordem:** (a) save 4 e árvore equivalente aos treinos, e medir; (b) tela; (c) Letras; (d) Pira; (e) Procissão; (f) Mão Fria; (g) piloto e metas.
-**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, colunas duplas. **Não corte:** fatia 0, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
+**Se apertar, corte:** Necrológio, Rol, arca, famílias novas, duas tramas ao mesmo tempo. **Não corte:** fatia 0, Votos, livro que guarda glosa, raspar grátis, níveis 1 a 3 do Inverno, três páginas à escolha.
 
 ### 6.2 Animações e peso
 Só ações que já existem, nos modelos que já existem. Mira, interrupção e recusa são as de hoje.
@@ -687,9 +694,9 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
   "chance_lavrado": [0.10, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24],
   "chance_reliquia": [0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10],
   "_chances": "Marcado fica em 0.28; Simples e o resto. No vale, o nivel segue quedas.nivel_do_item_por_conquistas, ate 3.",
-  "entra": [[], ["preparo_minimo_n1"], ["rezadeira_em_todas"], ["segundo_truque"], ["ronda_dupla"], ["duas_colunas"], ["capataz_em_todo_grupo_de_5"]],
+  "entra": [[], ["preparo_minimo_n1"], ["rezadeira_em_todas"], ["segundo_truque"], ["ronda_dupla"], ["duas_tramas"], ["capataz_em_todo_grupo_de_5"]],
   "arrancar_tinta_por_inverno": 30,
-  "rol": {"tarefas": ["cidade_sem_cair", "cortar_coluna", "tres_lugares", "chefe_em_60_s", "vigilia_com_2_ruins"], "antes_das_vigilias": {"vigilia_com_2_ruins": "tres_cidades"}, "cada": "lavrado", "todas": "glosa_1_de_3"},
+  "rol": {"tarefas": ["cidade_sem_cair", "cortar_trama", "tres_lugares", "chefe_em_60_s", "vigilia_com_2_ruins"], "antes_das_vigilias": {"vigilia_com_2_ruins": "tres_cidades"}, "cada": "lavrado", "todas": "glosa_1_de_3"},
   "necrologio": {"xp_por_linha": 4000, "sobe_pct": 3, "maximo": 50, "paginas_abertas": 2, "grade": 5, "comum_pct": 1, "canto_pct": 3,
     "paginas": {"coro": {"classe": "necromante", "campos": ["lacaio_dano", "lacaio_vida"]}, "cinzas": {"classe": "necromante", "campos": ["habilidade", "calor_maximo"]}, "capitulo": {"classe": "todas", "campos": ["dano", "em_presos"]}, "enfermaria": {"classe": "todas", "campos": ["reducao_dano", "calor_maximo"], "reducao_vale_parte": 0.5}}}
 }
@@ -704,7 +711,7 @@ Na linha fechada, o 0,25 da Mão Fria **substitui** `coberto_vezes`; o 0,75 do V
   "paginas": 3, "trocar_paginas_tinta": 5, "boas": 1, "ruins_desde_degrau": [[1, 1], [6, 2], [12, 3]],
   "premio": {"pecas": 3, "lavradas": 1, "tinta": 10, "tinta_por_degrau": 3, "glosa_do_chefe": 0.35, "glosa_certa_na_seguida": 3},
   "moldes": ["corredor", "largo", "colunas", "duas_naves"],
-  "temas": {"adega": {}, "cripta": {}},
+  "temas": {"cripta": {}, "gruta": {"abre_com": "a_lapa"}, "adega": {"abre_com": "adegas"}},
   "regras": {
     "duas_portas": {"lado": "ruim", "desde_degrau": 1, "nunca_com": ["casa_cheia"], "quando": "sala_comecou", "faz": [{"chama_gente": {"grupos": 2}}]},
     "linha_fechada": {"lado": "ruim", "desde_degrau": 1, "quando": "sala_comecou", "se": {"sala": 2}, "faz": [{"chama_gente": {"linha": 5}}]},
@@ -749,8 +756,8 @@ Teste: `salvo_v2_vale_zerado.json` (nível 7, 6 pontos, 3 peças, vale tomado) p
 ### 6.5 No código
 - Nó, glosa e Necrológio são **fontes** da conta única (passo 4). A conta soma nível e peças, multiplica por `1 + arvore` e, na fatia 6, por `1 + necrologio`; os tetos se conferem no fim.
 - Letra, nó de regra, Voto, glosa e regra de Vigília passam pelo mesmo leitor de efeitos (seção 7.2). O jogo de hoje é o caso sem nenhum ligado.
-- `Conquista` usa n (cidades tomadas **neste** nível do Inverno); o herói usa `contas_ganhas`. Hoje são o mesmo campo: separar antes da fatia 3.
-- Trocar Voto, raspar e mudar de Inverno: recusado em luta, dobre, atividade ou com a coluna a 45 m.
+- `Conquista` usa n (cidades já tomadas alguma vez **neste** nível do Inverno, mesmo que tenham caído); o herói usa `contas_ganhas`. Quem é dono da cidade agora é um terceiro campo. Hoje são um só: separar no primeiro passo da G1.
+- Trocar Voto, raspar e mudar de Inverno: recusado em luta, dobre, atividade ou com uma marcha a 45 m.
 
 ## 7. Espaço para crescer
 O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
@@ -829,8 +836,8 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 8. Raspar uma peça com glosa a põe no livro, e ela pode ser inscrita em outra peça do tipo certo sem sumir do livro.
 9. A comparação mostra Golpe, Exército, Poder e Aguenta, e vestir a peça muda a ficha exatamente nesses valores.
 10. O piloto fecha o vale com cada build disponível, dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
-11. Zerado o vale, abre-se o Inverno no nível 1, Geada; as cidades voltam a ser livres e nível, peças, livro, tinta e contas ficam.
-12. Repetir a conquista noutro nível do Inverno não dá de novo ponto, calor permanente nem conta.
+11. Tomadas as três cidades do vale ao mesmo tempo, uma vez, abre-se o Inverno no nível 1, Geada; as cidades voltam a ser livres e nível, peças, livro, tinta e contas ficam.
+12. Repetir a conquista noutro nível do Inverno, ou reconquistar uma cidade que caiu, não dá de novo ponto, calor permanente nem conta.
 13. Uma Vigília vai da porta ao prêmio em 3 a 5 min com o piloto mediano, e valem as regras mostradas na escolha.
 14. Das três páginas oferecidas, pelo menos uma não tem regra que fere o Voto atual.
 15. Com qualquer build, nunca há mais de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos; nenhum sombreador é montado durante a luta; a página fica em até 50 MB.

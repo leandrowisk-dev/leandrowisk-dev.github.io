@@ -44,7 +44,8 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 > qual é o seu plano pro jogo? Vai ter gameplay depois de "zerar" terá árvore de habilidades, o itens terão suas próprias estatísticas? Vai dar pra fazer builds combinadas? Quero um jogo ao estilos diablo 4, não se esqueça.
 
 1. Lugares do vale com atividade própria (em construção).
-2. Árvore de habilidades, itens com estatísticas e poderes próprios, builds que combinam (desenho em `builds.md`).
+2. **Guerra viva** (`resistencia.md`): a humanidade trama, retoma cidades, reforça e contra-ataca; o jogador impede ou não.
+   Depois: árvore de habilidades, itens com estatísticas e poderes próprios, builds que combinam (desenho em `builds.md`).
 3. Jogo depois de zerar: níveis de dificuldade do mundo, calabouços que se repetem com regras diferentes, chefes, progressão longa.
 4. Eventos, segredos, dia e noite, animais (quando o Estúdio de Personagens entregar).
 5. Mais regiões, com novos tipos de cidade e inimigos.
@@ -90,3 +91,4 @@ Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas
 - 2026-12-24: Game designer: `resistencia.md` (gente que foge, retomada de quarteirão com aviso, três esconderijos com chefe, escolha final). Diretor aprovou, inclusive a troca da regra "marco nunca se perde". Entra em fatias: R1 (acampamento) depois das peças com poderes; o resto junto dos Invernos e Vigílias. Vigiar: ignorar custa pouco na simulação; medir na R1.
 - 2026-12-24: Usuário: "Mas a resistência, não precisa necessariamente se reorganizar dentro da cidade, pode ser também em outras localidades fora das cidades". Diretor: o normal passa a ser fora da cidade, com várias localidades; as adegas viram caso especial.
 - 2026-12-24: Usuário: "Mas não precisa ser os mesmo, exemplo eu tomei uma cidade, um tempos depois um grupo de camponeses vão se organizar e tramando retomar a cidade, fica a meu criterio ir ou não impedir se eu não impedir a cidade e retomada pelos camponeses, eles reforçam a cidade e se prepaeam pra se defender e ou retomar outra cidade, a humanidade tenta sobreviver e contra atacar". Diretor: guerra viva desde a primeira conquista, com cidade que cai de verdade; entra depois da base (fatia 0) e antes da árvore.
+- 2026-12-24: Game designer: `resistencia.md` refeito como guerra viva. Diretor aprovou. Ordem nova: base (0), guerra (G1), árvore (1), G2, peças (2), acampamento (R1), Invernos (3) e o resto conforme `builds.md` 6.1. Vigiar na G1: cansaço de correr atrás e "arrancar os nomes" virar a melhor escolha sempre.

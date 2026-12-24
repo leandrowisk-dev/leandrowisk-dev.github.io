@@ -1,14 +1,12 @@
-# Vilar do Ermo: a Resistência
+# Vilar do Ermo: a guerra viva e a Resistência
 
-Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (depois de zerar). O que muda neles está na seção 13.
-**F** = força do lugar, como sempre. **Gente** e **Ferro** = o tamanho e as armas da Resistência. **Ato** = um esconderijo, do nascimento à queda.
+Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (árvore e Inverno). O que muda neles está na seção 13.
+**F** = força do lugar, como sempre. **Gente** e **Ferro** = o tamanho e as armas da humanidade que resta. **Trama** = um grupo que se junta para retomar uma cidade. **Casa grande** = o esconderijo com líder.
 **Inverno 1 a 6** = os seis níveis do **mesmo Inverno, que não acaba** (`builds.md`, 4.2), nunca anos. História conferida em `personagens/camponeses/resistencia.md` e `personagens/mecia-andrade/roteiro.md`, no ramo do Estúdio de Personagens.
 
-**Em uma frase:** quem fugiu das cidades vive escondido, junta gente e ferro e sai para retomar o que era seu, enquanto o jogador decide se corta quem marcha na estrada ou se acha e derruba a casa deles.
+**Em uma frase:** o jogador toma cidades, e gente comum junta-se, arma-se e marcha para as tomar de volta; ele impede, defende ou deixa cair, até apagar o último fogo.
 
-**Onde:** quase sempre **fora das cidades**, em mata, serra, gruta, ruína ou margem de rio, e cada vez num lugar diferente (4.0). Viver debaixo de uma cidade tomada é a exceção.
-
-**A decisão central:** cada um que marcha é **um a menos guardando o esconderijo**. Com a coluna na rua, ele pode salvar o quarteirão ou atacar a casa meio vazia, e perder o quarteirão por um tempo.
+**A decisão central:** ir ou não ir. Impedir custa tempo; não impedir custa a cidade, que volta reforçada. E quem marcha deixa o fogo quase sem guarda: dá para salvar a cidade **ou** acabar com a trama na raiz.
 
 **Quem são:** gente com razão. Sabem o que ele fez aos sete, não dizem o próprio nome e só querem a casa de volta. Venâncio não os odeia: pergunta, agradece e escreve. Sem sangue; só adultos; quem está sem arma foge e nunca pode ser atingido.
 
@@ -19,52 +17,65 @@ Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), 
 - **Pero:** guarda a vila de cabeça. Se ele esquece, esquecem todos.
 - **Motivo de cada lugar:** seção "Onde se escondem" de `personagens/camponeses/resistencia.md`, no branch de Personagens. Na Lapa, o Afonso luta na sala larga: a funda não cabe na passagem de 2,4 m. Na cripta, as cinco velas são da vigília deles pelos mortos. No Lameiro, cortam os juncos para não haver com que trançar capas.
 
-## 1. O ciclo
-| Etapa | Gatilho | O que acontece | O que o jogador vê | O que ele pode fazer |
-|---|---|---|---|---|
-| **Nasce** | Vale: as 3 cidades tomadas. Inverno: a 1ª cidade tomada no nível | O líder leva os que fugiram para um esconderijo | Carta: "36 saíram e não chegaram a lugar nenhum" | Procurar já, ou seguir a vida |
-| **Cresce** | Tempo de jogo | Entra gente das cidades com tributo; a forja faz Ferro | Fumaça, carroça de ferro na estrada | Cortar a carroça; arrancar os nomes |
-| **Age** | 150 s de sossego | Uma ação por vez, da mais leve para a mais grave (seção 3) | Corno, recado, marca no mapa, prazo | Cortar, ignorar ou ir à casa deles |
-| **É descoberta** | 1 pista "onde" (seção 4.5) | O esconderijo entra no mapa | Lugar, quantos, quem manda | Atacar agora ou enfraquecer antes |
-| **É atacada** | Ele entra no esconderijo | A ação em curso segue sem reforço. Quem marcha não volta a tempo | Cartão no fim: "Eram 36. 22 lutavam. 8 estavam na estrada" | A atividade do lugar e o chefe |
-| **Volta diferente** | Próximo ato ou nível do Inverno | **Mudaram-se**: outro lugar, outro líder, resposta ao que ele fez | "Já sabem por onde você entra" | Escolha da seção 5 decide como voltam |
+## 1. A guerra
+Começa na **primeira conquista** e corre no vale inteiro. No mapa, cada cidade tem dono:
+| No mapa | O que é |
+|---|---|
+| **Livre**, âmbar | Nunca foi dele. Defesa de `defesas.md` |
+| **Dele**, verde-água | Marco, viagem, chão frio, tributo ou nomes arrancados. Ao lado, a guarda: "aguenta até 10" |
+| **Retomada**, âmbar com muro | Voltou a ser livre, com defesa reforçada (3.3) |
+| **Trama**, fogueira com relógio | "14 vão a Vilar. A guarda aguenta até 10: **cai**. Faltam 3:20" |
 
-**Tem fim.** O vale tem 1 ato e cada nível do Inverno tem de 2 a 4. Caído o último, a região fica calada até o nível seguinte. Não há retomada infinita.
+| Etapa | O que acontece | O que ele pode fazer |
+|---|---|---|
+| **Toma** | Uma parte da gente foge para o mato | Tributo (rende, e pode ser retomada) ou nomes (nunca se retoma) |
+| **Tramam** | Um grupo sem nome junta-se num ponto do campo | Apagar o fogo |
+| **Marcham** | Vão pela estrada | Cortar a marcha, ou ir ao fogo quase vazio |
+| **Tomam** | Lutam na praça contra a guarda | Defender com ela, ou deixar |
+| **Cai** | A cidade é deles; reforçam-na e preparam a próxima | Reconquistar cedo (fácil) ou tarde (duro) |
+| **Última reunião** | As três são dele: juntam-se todos num fogo só | Apagá-lo: **vale calado** |
 
-## 2. Tamanho, armas e líderes
+## 2. A humanidade que resta
 ### 2.1 Gente (quantos são)
 | Regra | Número |
 |---|---|
-| Começa no vale | 36: 6 do Casal, 12 de Vilar, 18 de Pedralva. Cidade de nomes arrancados manda metade |
-| Começa num nível do Inverno | 16 + 2 × Inverno. Enquanto há cidade livre, os refugiados vão para ela, como hoje |
-| Cresce | +1 a cada 240 s por cidade com tributo. Arrancar os nomes zera essa fonte |
-| Ação que dá certo | Os que foram voltam, e chegam mais 3 (5 num quarteirão, 8 numa cidade) |
-| Cai | −1 por pessoa derrubada, em qualquer lugar fora das cidades livres |
-| No campo | Enquanto há ato, os encontros da estrada voltam a cada 240 s mesmo sem cidade livre, e **saem desta conta** |
-| Teto | 40 no vale; 40 + 6 × Inverno (76 no 6) |
-| Quantos lutam na casa | 60% dos que estão lá, de 10 a 36. Os outros fogem |
+| Entra na 1ª conquista de cada cidade | 6 do Casal, 12 de Vilar, 18 de Pedralva: 36 no vale. Metade se ele arranca os nomes |
+| Cresce | +1 a cada 240 s por cidade com tributo; +1 a cada 180 s por cidade retomada |
+| Cai | −1 por pessoa derrubada fora das cidades livres. Quem retoma uma cidade fica a morar nela |
+| Reconquista | 4 fogem de volta para o mato |
+| No Inverno | Começa com mais 10 + 2 × nível |
+| Teto | 40 no vale; 40 + 6 × nível no Inverno |
 
-Gente é a conta de verdade, nunca enfeite: é o número que o jogador descobre e o que o cartão confirma.
+É conta de verdade: gente derrubada falta na próxima trama. Se o mato não chega para uma, saem até 6 da cidade livre mais perto e faltam lá, como na coluna de hoje; nunca o último de um grupo.
 
 ### 2.2 Ferro (como se armam)
-Sobe 1 a cada 300 s, até 3. Uma **carroça** cortada (encontro que já existe) tira 1 e para a forja por 300 s. Vale para a casa e para quem marcha.
-| Ferro | Quem aparece |
-|---|---|
-| 0 | Ajudante e Vizinha |
-| 1 | Entram Cepo e Restolha |
-| 2 | Entram Miliciano, Vara e Garça (um de cada por grupo) |
-| 3 | Um Capataz por grupo, e F +1 |
+Sobe 1 a cada 300 s, até 3. Apagar um fogo tira 1; cortar uma **carroça** (encontro que já existe) tira 1 e para a subida por 300 s.
+| Ferro | Quem aparece | Trama |
+|---|---|---|
+| 0 | Ajudante, Vizinha, Cepo, Restolha | tamanho base |
+| 1 | Entram Vara e Fornada | +2 |
+| 2 | Entram Miliciano e Garça | +4 |
+| 3 | Um Capataz a mais, e F +1 | +6 |
 
-**F da casa e das ações** = maior F já tomada, com o multiplicador do Inverno. Nunca dá o "+1" das cidades.
+### 2.3 Gente comum: o padrão
+Toda trama é de camponeses **sem nome próprio**, com um Capataz à frente. Cada uma tem um feitio sorteado, para não parecer a mesma:
+| Feitio | Quem predomina | Como luta |
+|---|---|---|
+| **Ceifeiros** | Restolha, Vizinha | Muitos e rápidos, caçam lacaio |
+| **Lenhadores** | Cepo, Ajudante | Poucos golpes, pesados; lâmina prende |
+| **Do forno** | Padeira, Vizinha | Varrem a rua e abrem a formação |
+| **Caçadores** | Arqueira, Forcado | De longe, atrás de dois da frente |
 
-### 2.3 Líderes
+F da trama e das casas = maior F já tomada, com o multiplicador do Inverno. Nunca dá o "+1" das cidades.
+
+### 2.4 Líderes, só das casas grandes
 Uma linha cada em `lideres`.
 | Líder | Casa | Por que manda | Tática | Reação do jogador | Truque a mais no reencontro |
 |---|---|---|---|---|---|
 | **Maria Afonso, a Fornada** | Acampamento | Levou a brasa do forno num tacho, e foram atrás do fumo. Reparte o pão e sabe quem ainda não comeu. "O forno não apagou. Mudou de casa." | O fogo dá **fôlego** a quem está cansado; varre com a pá | 0,88 s (0,43 da animação e 0,45 parada) | Duas fogueiras |
 | **Sancha Rodrigues, a Garça** | Serra | Só ela conhece o caminho e as pedras de cima. Não voltou só: leva os que ainda sabem quem ela é | Atira de três poleiros e troca de lugar | 1,20 s (0,70 e 0,50) | Um vigia em cada poleiro |
 | **Guiomar Nunes, a Tranca** | Subterrâneo na vila | Tem a chave de toda casa vazia e decide quem entra. Emprestou uma chave a cada um | Tranca a porta entre ele e o exército | 0,83 s (0,43 e 0,40) | Duas portas |
-| **Martim Peres, o Vara** | **Cabo** das colunas; subterrâneo fora da vila; depois, acampamento | Na noite da queda segurava a ponte e ficou do lado de fora. Aldonça, uma dos sete, ficou lá dentro: cada coluna é ele a tentar voltar para acender o lume. Nunca deu uma ordem; seguem as costas dele | Vai na frente e segura a distância | 0,80 s (0,40 e 0,40) | |
+| **Martim Peres, o Vara** | Subterrâneo fora da vila; depois, acampamento | Na noite da queda segurava a ponte e ficou do lado de fora. Aldonça, uma dos sete, ficou lá dentro: cada marcha é ele a tentar voltar para acender o lume. Nunca deu uma ordem; seguem as costas dele | Vai na frente e segura a distância | 0,80 s (0,40 e 0,40) | |
 | **Pero Anes, o Moinha** (depois) | Subterrâneo na vila: a cripta do adro | É ali que estão os seus. Quem se esquece de alguma coisa vai perguntar-lhe | Diz os **nove nomes de roçadores** que a Dórdia achou e ele guarda de cabeça: um certo solta um lacaio. Os da vila não servem para isso | 0,93 s (0,53 e 0,40) | |
 | **Catarina Esteves, a Rã** (depois) | Acampamento | Vigiava o vau e não sente o frio: fica de pé quando os outros dormem | Entra por baixo e bate no lacaio. O fogo **não** lhe dá fôlego: ela deu o nome; só aos dela | 0,82 s (0,37 e 0,45) | |
 | **Afonso Pires, o Pedrisco** (depois) | Serra; subterrâneo fora da vila | Conhece cada pedra do vale | Atira de poleiro em poleiro e foge | 1,13 s (0,63 e 0,50) | |
@@ -84,75 +95,110 @@ Domingos, Estêvão, Constança e os chefes das cidades não lideram: já têm o
 - Vale o último **que já está no jogo**: até Catarina chegar é Martim ("Nem à Aldonça o digo"); até Afonso, Sancha na serra e Martim na gruta; até Pero, Guiomar. **Quem é o último de alguma fila não se dobra em nenhuma.**
 - Quem já mandou neste nível só manda outra vez se a fila não tiver outro. Se os outros ficam a trabalhar para ele (seção 5), o último da fila foge na primeira noite.
 - **A glosa é da casa, não do líder:** cai igual com quem estiver no lugar. A lembrança do dobrado continua na Vigília, que é uma noite já vivida.
-- Martim a mandar numa casa ou dobrado: o cabo das colunas passa a ser um Capataz.
 
-### 2.4 Memória
+### 2.5 Memória
 Fica no herói, passa de um nível a outro e guarda **três fatos**, sempre o mais recente. Cada um muda uma coisa só, com frase.
-| Lembra | Muda na próxima casa | A frase |
+| Lembra | Muda na próxima casa e na cidade retomada | A frase |
 |---|---|---|
-| Por onde ele entrou | 4 pessoas esperam nessa entrada; a outra fica com 2 | "Já sabem por onde você entra" |
+| Por onde ele entrou | Essa entrada espera por ele: 4 pessoas na casa, tranqueira de 120 na cidade | "Já sabem por onde você entra" |
 | Com o que ele mais feriu | A resposta do hábito (`defesas.md`, 3), igual | As de hoje |
 | O que fez com o último líder | Seção 5 | "Souberam da Fornada" |
 
-## 3. O que eles fazem
-Uma ação por vez. Começam na primeira linha e sobem **uma por ação tentada**; no Inverno começam na segunda. Falta de Gente faz descer.
-| # | Ação | Pede | Vão | Se dá certo | Acaba |
-|---|---|---|---|---|---|
-| 1 | **Sabotar um lugar** frio | 12 de Gente | 4 | O lugar perde a vantagem do frio | Vencer os 4 que ficaram, ou 10 min |
-| 2 | **Cortar o tributo** de uma cidade | 12 | 4 | O tributo dela para. O que estava guardado fica | Idem |
-| 3 | **Libertar lacaios** | 16, Ferro 1 | 5, com 1 Rezadeira | O ossário de um **quarteirão tomado** se cala: a Rezadeira enche com um nome o silêncio com que ele chama, e enquanto ela está lá nenhum lacaio sobe. O calor do marco e a viagem continuam. **Nunca** tocam no exército dele longe da luta | Idem |
-| 4 | **Emboscar** | 16, Ferro 1 | 6 | Armam na estrada mais usada, com os três sinais de Pedralva | Lutar, contornar, ou 10 min |
-| 5 | **Retomar um quarteirão** | 24 | 8, com o cabo | Abaixo | Abaixo |
-| 6 | **Retomar uma cidade** | 40, Ferro 2, Inverno 2 | 12, com o cabo | Todos os quarteirões dela | Abaixo |
+## 3. Tramar, cair, reconquistar
+### 3.1 As fases
+| Fase | Tempo | Na tela | Se ele vai lá |
+|---|---|---|---|
+| **Juntam-se** | 90 s | Recado grande: que cidade, quantos, quanto falta. Círculo de 40 m no mapa e fumo | Só Ajudante e Vizinha, sem ferro. A luta mais leve |
+| **Armam-se** | 60 s | A fogueira do mapa cresce | Todos, já armados |
+| **Marcham** | 40 a 190 s, a 2,2 m/s | Corno, ponta na beira da tela com os metros | Na estrada, todos. No fogo, só 4 |
+| **Tomam** | 60 s | Sino; a barra enche | Na praça a barra para. A guarda entra quando cai um lacaio dele |
 
-### Aviso, prazo e resposta
-| Fase | Tempo | Na tela |
-|---|---|---|
-| Juntam-se | 60 s | Corno e recado grande: **o quê, onde, quantos, quanto falta**. Marca no mapa |
-| Marcham | 40 a 190 s, conforme o caminho, a 2,2 m/s | Ponta na beira da tela com os metros, como a coluna |
-| Tocam o sino deles na praça | 45 s | Barra que enche; entrar na praça faz parar |
+São **250 a 400 s**, e a viagem rápida o põe lá em segundos.
 
-Escolhem primeiro o alvo mais perto da casa. São **145 a 295 s** para reagir, e a viagem rápida o põe lá em segundos. Entre ações: 150 s de sossego; **300 s se ele derrubou todos**. Responder compra paz.
+**Quantos vão:** 8 ao Casal, 10 a Vilar, 14 a Pedralva, mais o Ferro; teto de 16 no vale e 24 no Inverno, sempre 8 em cena. A primeira do jogo leva 2 a menos.
+**A quem vão:** à cidade que mais lhes sobra gente para tomar, sem repetir a última se houver outra. Deixar guarda desvia a trama.
 
-### O que se perde de verdade, e como volta
-Muda a regra atual "conquista, conta e marco nunca se perdem".
-| Enquanto eles seguram | Nunca |
+### 3.2 A resposta
+| | Apagar o fogo | Cortar a marcha | Defender | Não ir |
+|---|---|---|---|---|
+| **Leva** | 1,5 a 2,5 min | 1 a 1,5 min | 1 a 1,5 min | Nada |
+| **Ganha** | 1 peça, Ferro −1, a trama acaba | 1 peça Marcada, experiência × 1,5 | Corpos em chão frio | Tempo |
+| **Sossego depois** | 300 s | 240 s | 240 s | 300 s se a cidade cai; 240 s se aguenta |
+| **Custa** | Achar o ponto; se já marcham, a cidade decide-se sem ele | O fogo fica, e juntam-se outros | Perde quem cair | A cidade, se a guarda não chega |
+
+**Guarda: um botão, nenhuma tela.** O tributo já junta 1 lacaio a cada 60 s, até 3. Hoje entram no exército quando ele chega; passam a **ficar de guarda**. No marco, o botão Corpo: tocar **leva** a guarda; segurar 0,3 s **deixa** um lacaio que ele ergueu, até 5 no total. Os do ossário não servem.
+| Segura, sem ele lá | Pessoas |
 |---|---|
-| Marco e viagem daquele quarteirão; chão frio dele; luz e cor voltam a ser de gente viva; o tributo da cidade para | Contas do exército, nível, pontos, calor, nomes, peças, tinta, elites, tributo já guardado, Rol cumprido, Inverno aberto |
+| Cada lacaio de guarda | 2 |
+| Raiz: a cada 180 s com a cidade dele, sozinha | 1, até 2 |
 
-- **A conquista continua valendo** para n, F, contas e vitória. No mapa, a cidade aparece "retomada", não "livre".
-- **Recuperar é uma luta só**, de 45 a 90 s: 8 na praça (12 se for a cidade), com o cabo. Vencidos, **volta tudo**, sem tranqueira, sem chefe e sem dobre. Dá 1 peça Marcada ou melhor e 1 pista.
-- **Não quer ir?** Em **10 min de jogo** o frio os vence e eles saem sozinhos. Volta tudo, sem prêmio. Ninguém é obrigado.
-- **No máximo uma perda por vez.** Com um quarteirão na mão deles, não há outra ação. O efeito das ações 1 a 4 acaba quando a seguinte começa: aqueles voltam para casa.
-- **Nomes arrancados não se retomam:** "Já ninguém ali se lembra de que a casa era sua." Quem deu o nome continua vivo, sem saber o que perdeu. É a resposta dura do vilão, ao preço de F +1 e sem tributo.
+**Sem sorte:** a cidade cai se sobram **3 ou mais** da trama. O mapa mostra o que a guarda aguenta, já com essa folga de 2, desde o primeiro segundo. Se aguenta, perde metade da guarda.
+Com 3 de guarda e raiz 2, aguenta até 10: o Casal (8) e Vilar (10) ficam de pé enquanto o Ferro é 0; Vilar com 12 e Pedralva com 14 caem. Com 5 de guarda, aguenta até 14: Pedralva só com Ferro 0.
 
-### Travas
+### 3.3 A cidade que cai
+Volta a ser cidade livre, com quarteirões, defesa própria, chefe e dobre. O tempo joga por eles:
+| Há quanto tempo é deles | Quarteirões guardados | O que muda |
+|---|---|---|
+| Menos de 4 min | Metade, para cima: 1, 2 e 2 | O preparo (`por_n`) um passo acima da vez anterior. A entrada que ele usou tem tranqueira de 120 |
+| 4 a 8 min | Mais 1 | Tranqueiras com +50% de vida, um Capataz em cada quarteirão |
+| Mais de 8 min | Todos | Preparo no máximo. É dali que sai a próxima trama |
+
+- Quarteirão sem guarda conta como dele ao entrar. A resposta ao hábito dele (`defesas.md`, 3) vale também aqui.
+- **O chefe não é o da primeira vez:** é um cabo da retomada, sorteado entre três pares (Capataz com Padeira, com Arqueira, ou dois Milicianos com Rezadeira). O dobre leva 10 s e uma onda.
+- **F** = a da primeira vez + 1, ou + 2 depois de 8 min; nunca menos que a maior F já tomada − 1. Não entra na conta da próxima cidade.
+- **Reconquistar leva 2 a 5 min.** Dá 1 peça Marcada (Lavrada depois de 8 min), **a posição do fogo deles**, e de novo a escolha entre tributo e nomes.
+
+### 3.4 O que cada coisa vale
+| Coisa | Quando a cidade cai | Quando volta a ser dele |
+|---|---|---|
+| **Marco, viagem, chão frio, luz** | Perde | Volta |
+| **Tributo e guarda** | Param; a guarda perde-se. Peça já guardada espera no mosteiro | Recomeçam do zero |
+| **Lugar frio daquela cidade** | Deixa de ser frio | Volta |
+| **Contas do exército, ponto, calor, peça à escolha, glosa** | **Ficam** | Só na 1ª conquista de cada cidade. Nunca de novo |
+| **Experiência da conquista** | Fica | Não dá. A dos inimigos conta inteira; da 3ª reconquista da mesma cidade no nível em diante, metade |
+| **n** (preparo e refugiados) e **maior F** | Não descem | Não sobem |
+| **"O vale é seu"** e abertura do Inverno | Ficam para sempre | Pedem as três ao mesmo tempo, **uma vez** |
+| **Rol** | Tarefa cumprida fica | "Cidade sem cair" aceita reconquista |
+
+### 3.5 Como acaba
+| Caminho | Para quem | Preço |
+|---|---|---|
+| **Apagar o último fogo.** Com as três dele, juntam-se todos num ponto; 6 em cada 10 marcham e os outros ficam. Apagá-lo cala o vale. A partir da R1, é a casa grande | Quem quer a guerra e o melhor prêmio: 2 peças, 1 Lavrada | Uma luta maior |
+| **Arrancar os nomes.** "Já ninguém ali se lembra de que a casa era sua." Essa cidade nunca se retoma. Com as três assim, os últimos vão-se embora | Quem não gosta de correr atrás | F +1 em tudo o que falta, por cidade: Pedralva passa de F 4 a F 6. Sem tributo, sem guarda, sem o prêmio do fogo |
+| **Deixar.** A última cidade dele nunca é atacada enquanto houver outra perdida | Quem quer explorar | O vale fica dividido |
+
+**Vale calado:** não há mais tramas até o próximo nível do Inverno. Cartão: "Eram 36. 21 caíram na estrada, 9 no fogo, 6 foram-se embora."
+
+### 3.6 Travas
 | Trava | Regra |
 |---|---|
-| Jogo fechado, pausa, mapa, Vigília, dobre, chefe, atividade | O tempo deles para. Ao reabrir, sobram pelo menos 60 s de prazo |
-| Onde ele está | Nunca começam uma ação a menos de 45 m dele |
+| Jogo fechado, pausa, mapa, bolsa, Vigília | O tempo deles para. Ao reabrir, sobram pelo menos 60 s de prazo |
+| Chefe de pé, dobre ou atividade de lugar | A trama anda, mas espera à porta: nada cai nesse momento |
+| Uma trama por vez | Duas só a partir do nível 5 |
+| **Sem bola de neve** | Quanto menos cidades ele tem, mais devagar: o sossego depois de uma queda vai de 300 s para 480 s. A última não cai |
+| **Até "o vale é seu"** | No máximo **uma** cidade perdida; com uma perdida, nenhuma trama nova |
+| **Primeira trama do jogo** | 240 s depois da 1ª conquista, só 6 pessoas: com a guarda no lugar, o Casal aguenta sozinho. É a lição |
+| **Quem está caindo** | Duas mortes em 10 min: a trama espera 3 min e leva 2 a menos. A `folga` das cidades vale também na reconquista |
 | Mosteiro | Intocável, com o ossário dele: ali estão também os irmãos, presos ao livro, e a voz da Rezadeira só solta lacaio |
-| Quais ossários se calam | Os dos quarteirões tomados e o do esconderijo que ele usa (seção 5): os ossos são de roçadores. Marco novo diz em dados de quem são os ossos |
-| **Iniciante, vale** | Nada antes das 3 cidades. Só as ações 1, 2 e 5, nessa ordem; a 5, uma vez só |
-| **Quem está caindo** | Duas mortes em 10 min: a próxima ação espera 5 min e desce uma linha |
-| Morrer cortando a coluna | Ela segue de onde estava, com quem sobrou. Marco retomado: ele volta no seu marco mais perto |
+| Morrer | A trama segue com quem sobrou. Ele volta no seu marco mais perto, ou no mosteiro |
+| Quem já zerou o vale (save de hoje) | Abre com as três cidades, a guarda cheia e raiz 2. A última reunião começa 5 min depois |
 
-**A conta** (simulação simples de 30 min no vale, tributo nas três, sem contar os encontros da estrada; não é medida do jogo):
-| Quem | Ações | Quarteirão perdido | Tempo gasto com eles | Gente no fim |
-|---|---|---|---|---|
-| Ignora tudo | 4 | 10 min, a partir dos 17 min | 0 | 33 |
-| Corta todas | 4 | 0 | 5 min | 33 |
-| Acha e ataca aos 5 min | 1 | 0 | 3,1 min, e acabou | 35, lutam 21 |
-| Ataca aos 15 min, com 8 marchando | 3 | Um, em seguida | 3,1 min, e acabou | 33, lutam 20 |
+### 3.7 Tramas pequenas (G2)
+Quando nenhuma cidade cairia, 4 a 6 pessoas fazem outra coisa. Acaba vencendo-as, ou quando a trama seguinte começa.
+| Trama | Efeito |
+|---|---|
+| **Emboscar** | Armam na estrada mais usada, com os três sinais de Pedralva |
+| **Calar um ossário** | Uma Rezadeira enche com um nome o silêncio com que ele chama: enquanto ela lá está, nenhum lacaio sobe naquele quarteirão. Calor e viagem continuam. Só onde os ossos são de roçadores: quarteirões tomados e casa que ele usa |
+| **Sabotar um lugar** | Perde a vantagem do frio |
 
-Responder **segura** o número deles; só derrubar a casa **resolve**. Arrancando todos os nomes, eles começam com 18, não crescem e não têm o que retomar.
-
-## 4. Os três tipos de casa e onde ficam
+## 4. As casas grandes e onde ficam
+Quando as cidades são todas dele, quem sobrou junta-se numa **casa grande**, com líder. É o fim da guerra naquela região, e a parte mais funda dela.
 Antes do alarme a casa **vive**: ele observa da borda. Todas usam o andar devagar do Arraial, a força da seção 2 e o teto de 8. Morrer volta à porta e mantém os postos vencidos.
 O **tipo** diz a atividade e o prêmio. A **localidade** diz a planta, uma mudança na luta e o sinal que a denuncia.
 
 ### 4.0 Localidades
 **No vale.** Posições conferidas por script: nenhuma livre toca cidade, rio, estrada, encontro ou lugar.
+As quatro primeiras servem também de **ponto de reunião** das tramas desde a G1, com fogueira e duas tendas, sem a mudança na luta.
 | Localidade (x, avanço) | Tipo | Planta e luta | O que a denuncia | Reaproveita | Fatia |
 |---|---|---|---|---|---|
 | **Souto fechado** (252, 16), mata do castanhal | Acampamento | Troncos cortam a visão: acordam 20% mais tarde, e a Garça quase não tem tiro | Machado ao longe, tocos frescos | Castanhal | R1 |
@@ -256,12 +302,12 @@ O que muda em relação à Lapa:
 Três pistas, na ordem **onde, quantos, quem**. A surpresa (reencontro, regra, segunda fogueira) nenhuma conta.
 | Fonte | Como | Dá |
 |---|---|---|
-| **Notícia dos mortos** | O último a cair num encontro do campo, com as três cidades já conhecidas | 1 pista |
-| **Prisioneiro que fala** | O último de uma ação cortada larga a ferramenta e espera 6 s (gestos abaixo). **Corpo** (1,5 s): Venâncio pede licença e pergunta, e ele responde e vai embora. Bater dá o corpo | 1 pista, ou 1 corpo |
+| **Notícia dos mortos** | O último a cair num encontro do campo, desde a R1 | 1 pista |
+| **Prisioneiro que fala** | O último de uma trama cortada larga a ferramenta e espera 6 s (gestos abaixo). **Corpo** (1,5 s): Venâncio pede licença e pergunta, e ele responde e vai embora. Bater dá o corpo | 1 pista, ou 1 corpo |
 | **Rastro** | Se ninguém toca no que se rendeu, ele corre para casa. Segui-lo a mais de 8 m leva até lá | "Onde", na hora |
 | **O sinal do lugar** | O da tabela 4.0, visto ou ouvido a 30 m por quem passa | "Onde" |
 | **A conta do escrivão** (só na vila) | Na cidade tomada, o mapa mostra "faltam 3 à conta". À noite uma pessoa cinzenta anda: não é cinzenta | "Onde" |
-| **Fumaça** | Depois da 3ª ação, aparece de longe; na gruta, é o bafo da boca | "Onde", de graça: ninguém fica preso |
+| **Fumaça** | Depois da 2ª trama saída dali, aparece de longe; na gruta, é o bafo da boca | "Onde", de graça: ninguém fica preso |
 
 **Como se rendem** (`yield`, depois `yield-loop`, que aguenta 6 s ou mais; na escolha da seção 5, dura até ele decidir). Todos: ferramenta largada para o lado, com som; mãos abertas e à vista; de pé, sem ajoelhar nem implorar; olham para ele e não dizem o nome.
 | Quem | Larga | No laço |
@@ -276,113 +322,128 @@ Três pistas, na ordem **onde, quantos, quem**. A surpresa (reencontro, regra, s
 O prisioneiro é sempre alguém com esse gesto. Ajudante e Vizinha usam o do Estêvão e o da Constança enquanto usarem os corpos deles.
 
 ### 4.6 Prêmio
-- **1 peça a cada 12 de Gente** que havia no ato, de 1 a 4, uma delas Lavrada; tinta e experiência de uma Vigília de degrau 3 × Inverno (no vale, 100 de experiência). Casa cheia é mais dura e paga mais: por isso esperar também é escolha.
+- **1 peça a cada 12 de Gente** que havia na casa, de 1 a 4, uma delas Lavrada; tinta e experiência de uma Vigília de degrau 3 × Inverno (no vale, 100 de experiência). Casa cheia é mais dura e paga mais: por isso esperar também é escolha.
 - **A glosa da casa** sai certa na primeira vitória naquele tipo de casa, seja quem for o líder. Depois, 35%.
-- Gente derrubada por ação não conta para o prêmio, e cada coluna dá no máximo 1 peça: segurar o ato para colher colunas rende menos que uma Vigília.
+- Gente derrubada na estrada não conta para o prêmio da casa, e cada marcha dá 1 peça: esperar para colher marchas rende menos que uma Vigília.
 
 ## 5. O que fazer com quem perdeu
-O líder larga a ferramenta. Três respostas, uma vez por ato. A tela mostra o que cada uma muda.
+O líder larga a ferramenta. Três respostas, uma vez por casa. A tela mostra o que cada uma muda.
 | | **Dispersar** | **Dobrar o líder** | **Usá-los** |
 |---|---|---|---|
 | **Na história** | "Podem ir. Eu sei onde moram." | O líder dá o nome para os outros saírem. Venâncio cumpre, e escreve | Ficam onde estão, trabalhando para o mosteiro |
-| **Ganha já** | 2 peças Lavradas | A próxima casa aparece no mapa com **onde e quem** | O esconderijo vira marco com ossário |
+| **Ganha já** | 2 peças Lavradas | A próxima casa aparece no mapa com **onde e quem** | A casa vira marco com ossário |
 | **Para onde vão** | Outra localidade | Outra localidade | Os que fugiram, outra localidade |
 | **Ganha depois** | O reencontro: a glosa da casa no melhor sorteio | A próxima casa começa com metade da Gente | 1 peça ou 10 de tinta a cada 240 s, guarda 2 |
-| **Custa** | O líder volta na próxima casa, ao lado do outro, com o truque a mais; metade dos que sobraram vai junto | **Aquele líder não manda nunca mais;** entra o próximo da fila (2.3), e a tela diz isso antes. **Ninguém mais fala:** sem prisioneiro nem notícia no próximo ato. As surpresas ficam no escuro | A primeira ação do próximo ato é **libertá-los**, com 8 pessoas; se conseguem, +12 de Gente |
+| **Custa** | O líder volta na próxima casa, ao lado do outro, com o truque a mais; metade dos que sobraram vai junto | **Aquele líder não manda nunca mais;** entra o próximo da fila (2.4), e a tela diz isso antes. **Ninguém mais fala:** sem prisioneiro nem notícia na próxima casa. As surpresas ficam no escuro | A primeira trama seguinte é **libertá-los**, com 8 pessoas; se conseguem, +12 de Gente |
 | **Para quem** | Quer luta e peça | Quer chegar logo | Quer base e renda |
 
-No último ato, o custo passa para o primeiro do próximo nível. No vale, sem próximo ato até o Inverno existir, a escolha ainda não aparece: eles se dispersam.
+Na última casa, o custo passa para a primeira do próximo nível. No vale, até o Inverno existir, a escolha ainda não aparece: eles se dispersam.
 
 ## 6. O Inverno e o fim de jogo
-| Nível | Atos | Muda na Resistência |
+Cada nível é uma guerra nova: as cidades recomeçam livres. A cada casa grande caída, se ainda há outra na lista, em 300 s juntam-se noutra localidade. Caída a última, com as três cidades dele, o vale cala-se.
+| Nível | Casas grandes | Muda na guerra |
 |---|---|---|
-| Vale | Acampamento | Ações 1, 2 e 5 |
-| 1, Geada | Acampamento, serra | Todas menos retomar cidade |
-| 2, Neve na serra | Acampamento, subterrâneo | Retomar cidade |
+| Vale | Acampamento | |
+| 1, Geada | Acampamento, serra | Já há 12 pessoas no mato antes da 1ª conquista |
+| 2, Neve na serra | Acampamento, subterrâneo | Começam com Ferro 1 |
 | 3, Fumo raro, e 4, Lenha contada | Os três | Líder já com o truque a mais |
-| 5, Noite comprida | Os três | **Duas ações ao mesmo tempo**, a segunda sempre da 1 à 4 |
+| 5, Noite comprida | Os três | **Duas tramas ao mesmo tempo**, a segunda sempre pequena |
 | 6, Sem manhã | Os três e a **assembleia** | Mécia |
 
-- **Terceiro jeito de abrir o nível seguinte:** vencer todos os atos. Os outros dois ficam.
-- **Rol:** "cortar a coluna" passa a aceitar qualquer ação cortada.
-- **Vigília e subterrâneo são o mesmo motor.** O subterrâneo é a noite vivida: tem lugar no mundo, quase sempre fora da vila, atividade própria, regras escondidas e vence-se uma vez por nível. A Vigília é a **lembrança** dela: repete-se, com página à escolha, degrau e recorde. Vencer uma casa põe o tema e o líder dela no sorteio.
+- **Abrir o nível seguinte:** ter as três cidades ao mesmo tempo uma vez, ou a Vigília do degrau, ou **calar o vale**. Uma cidade que caia depois não fecha nada.
+- **Casa grande e tramas:** as marchas passam a sair dela, com a mesma conta: quem marcha não guarda.
+- **Rol:** "cortar a coluna" aceita qualquer trama cortada ou apagada.
+- **Vigília e subterrâneo são o mesmo motor.** O subterrâneo é a noite vivida, com lugar no mundo, atividade e regras escondidas. A Vigília é a **lembrança** dela: repete-se, com página à escolha, degrau e recorde. Vencer uma casa põe o tema e o líder dela no sorteio.
 - **A assembleia (fim da história, uma vez só):** três salas, com quem manda em cada fila. Depois o adro, de noite, e Mécia, que não luta (`alert`, `refuse`). A cena é a de `mecia-andrade/roteiro.md`: ele pede o nome dela; ela diz que os sete foram culpa dela também, e que oitavo não há. Ele oferece a voz das filhas; ela pergunta como se chamavam, e ele não sabe. "Não." Ela desce a estrada com quem ainda tem nome. Ele ganha a serra inteira e uma linha em branco no livro.
-- **Depois do 6:** cada nível repetido sorteia os atos e a ordem, com a memória da seção 2.4.
+- **Depois do 6:** cada nível repetido sorteia as casas e a ordem, com a memória da seção 2.5.
 
 ## 7. Equilíbrio
+**Quem tem o quê** (C = Casal, V = Vilar, P = Pedralva; tributo sempre, menos na última linha). Simulação simples em Python com tempos previstos: conquistar 3, 5,5 e 7,5 min, reconquistar 2 a 5. Sem mortes, lugares nem encontros; guarda de até 3; quem ignora só começa a reconquistar 10 min depois de ter tido as três. **Não é medida do jogo.**
+| Jogador | 10 min | 20 | 30 | 40 | 50 | 60 | Quedas | Min. na guerra | Fim |
+|---|---|---|---|---|---|---|---|---|---|
+| **Impede tudo** (corta marchas) | CV | CVP | CVP | CVP | CVP | CVP | 0 | 12,5 | Não acaba: o fogo fica |
+| **Ignora e reconquista** | CV | CVP | CV | CVP | CV | CVP | 4 | 17,9 | Não acaba |
+| **Ignora e deixa** | CV | CVP | CV | C | C | C | 2 | 0 | Vale dividido |
+| **Só defende a maior** | CV | CVP | CVP | CVP | CVP | CVP | 2, Vilar | 10,8 | Não acaba |
+| **Derruba a trama** (apaga fogos) | C | CV | **CVP** | CVP | CVP | CVP | 0 | 7,0 | **Calado aos 27 min** |
+| **Arranca os nomes** | CV | CVP | **CVP** | CVP | CVP | CVP | 0 | 0 | **Calado aos 24 min** |
+
+- Em "só defende a maior", Vilar cai aos 34 e aos 55 min e volta 3 min depois: por isso não aparece nos marcos de 10 min.
+- Apagar fogos atrasa a primeira volta (Vilar aos 11 min, e não aos 8,5) e é o único que ganha a guerra com prêmio. Cortar marchas segura; não resolve.
+- Uma trama a cada 8 a 10 min. Quem ignora tudo **nunca fica sem nada**: a última cidade e o mosteiro ficam.
+- A simulação não cobra a F +1 de quem arranca nomes: na prática as conquistas dele demoram mais.
+
 | Medida (piloto) | Meta |
 |---|---|
-| Tempo gasto com eles | 15 a 30% do tempo de jogo depois que nascem |
-| Ações por 20 min | 2 a 4 |
-| Quarteirão retomado, mediano | 0 a 1 por ato; iniciante, no máximo 1 |
-| Recuperar | Vencido na 1ª tentativa: mediano 90%, iniciante 70% ou mais |
-| Do nascimento até achar a casa | 4 a 10 min, sempre com a fumaça como fundo |
-| Casa, por tentativa | Mediano 75 a 92%; iniciante 50% ou mais; 3 a 5 min |
-| Casa com 20 e com 36 de Gente | A cheia demora 30 a 60% mais e paga 1 ou 2 peças a mais |
-| As três escolhas da seção 5, no valor do ato seguinte | Pior ÷ melhor em peça por minuto: 0,8 ou mais |
-| Localidades do mesmo tipo, tempo e vitória | Pior ÷ melhor: 0,8 ou mais. Fora disso, mexer só na linha dela |
-| Linha de base do vale, antes das 3 cidades | Igual à de hoje: nada muda ali |
+| Tempo na guerra, quem responde | 15 a 30% depois da 1ª conquista |
+| Tramas por 20 min | 2 a 3 |
+| Primeira trama, iniciante que deixa a guarda | O Casal aguenta em 100% |
+| "O vale é seu" | Mediano 18 a 26 min; iniciante, em 95% das jornadas, até 45 min |
+| Reconquista cedo e tarde, por tentativa | Mediano 90 e 75%; iniciante 75 e 50% ou mais |
+| Apagar o fogo | Mediano 90%; iniciante 70% |
+| Peças por minuto: reconquistar em círculo ÷ apagar fogos | 0,8 ou menos: perder de propósito não compensa |
+| Casa grande | Mediano 75 a 92%; iniciante 50% ou mais; 3 a 5 min |
+| As três escolhas da seção 5; localidades do mesmo tipo | Pior ÷ melhor: 0,8 ou mais |
 
-**O piloto precisa aprender:** ler o recado e escolher entre cortar, ignorar e atacar (três perfis fixos); os três postos; as candeias; perguntar ao prisioneiro. Um interruptor por ação, por casa e por localidade.
-**Se fugir da meta, nesta ordem:** vira trabalho repetido, sossego de 150 para 210 s; passa em branco, juntam-se em 45 s e começam uma linha acima; casa dura, 60% que lutam vira 50%; casa fácil, Ferro sobe em 240 s. Não mexer nas cidades.
+**O piloto joga os seis perfis da tabela.** Um interruptor para a guerra inteira e um por feitio, casa e localidade.
+**Se fugir da meta, nesta ordem:** cansa, sossego de 240 para 330 s; não se nota, juntam-se em 60 s; cidades caem demais, cada lacaio de guarda segura 3; reconquista vira rotina, metade dos quarteirões por 6 min em vez de 4. Não mexer na primeira defesa das cidades.
 
 ## 8. Peso e o que se reaproveita
 **Teto de sempre: 8 inimigos, 7 lacaios, 3 corpos, 150 desenhos, 250 mil triângulos.**
-- **A vida do acampamento são os próprios 8 inimigos**, em rotina até o alarme. Nenhuma figura a mais. Os demais estão nas tendas e entram por elas quando abre vaga.
-- **No alarme**, quem está sem arma foge e some em 2 s, e a vaga passa a quem luta. Treino, cozinha e lenha param.
-- **Cenário:** cada casa cabe nos 6 desenhos e 6 mil triângulos de um lugar. A que ocupa um lugar **divide** os dele, não soma. Só a localidade da vez é montada. Fumaça e fogo: 2 desenhos dos 20 de efeitos.
-- **Coluna longe é só um ponto**; perto, um grupo. Uma por vez, menos do nível 5 em diante.
-- **Página:** +0,2 MB no acampamento e +0,2 na Lapa. Localidade é desenho por código e quase não pesa. **Nenhuma usa personagem novo até a R4.** A de hoje tem perto de 46 MB **antes** de Sancha, Martim e Maria, e com eles deve encostar em 50 (estimado). **Guiomar (cerca de 1,4 MB), só das adegas, entra depois do Venâncio leve.**
+- **Longe, tudo é conta**: a trama é um ponto no mapa e a queda se resolve sem figura nenhuma. Perto, 8 em cena; o resto entra por ondas.
+- **A guarda não soma figuras:** espera na praça e entra quando cai um lacaio dele.
+- **A vida das casas são os próprios 8 inimigos**, em rotina até o alarme. Quem está sem arma foge e some em 2 s, e dá a vaga.
+- **Cenário:** fogo de reunião, 2 desenhos; casa grande, os 6 desenhos e 6 mil triângulos de um lugar. A que ocupa um lugar divide os dele.
+- **Página:** a G1 soma menos de 0,1 MB; acampamento e Lapa, +0,2 cada. **Nenhum personagem novo até a R4.** A página tem perto de 46 MB **antes** de Sancha, Martim e Maria e deve encostar em 50 com eles (estimado). Guiomar, só das adegas, espera o Venâncio leve.
 
-| Peça nova | Vem de |
+| Peça | Vem de |
 |---|---|
-| Ação que marcha, avisa, chega e ocupa | `Coluna`: hoje sai uma vez, de uma cidade; passa a receber origem, destino e o que fazer ao chegar |
-| Acampamento | `Atividade` (como o Arraial), com pontos, relógio e chamada de gente |
-| Quem trabalha | `work-loop` do Estêvão (racha lenha) e da Constança (ata palha) já estão no jogo. O da **Maria** (mete pão) existe e foi tirado na importação: trazer de volta. Treino é o `attack` no poste |
-| Emboscada, linha, mensageira | `defesa_da_feira`, `linha`, `defesa_do_casal` |
-| Localidades | Paisagens, muro de campo, `casario_do_campo` e os lugares que já existem |
-| Candeias | O apagar das velas da Ermida e a visão da ronda do Arraial |
-| Pedra que rola | A pedra e o dano da Pedreira, com faixa de chão |
+| Trama que marcha | `Coluna`: passa a ter origem, destino e a sair mais de uma vez |
+| Fogo de reunião | `Bando` parado e `chamar` das atividades |
+| Cidade que cai e volta | `Conquista.refazer` com outro preparo; `defesas.json`, `por_n`; `folga`; `habito` |
+| Guarda | Lacaios do tributo, que já se contam |
+| Quem trabalha nas casas | `work-loop` do Estêvão e da Constança, já no jogo. O da **Maria** foi tirado na importação: trazer de volta. Treino é o `attack` no poste |
+| Emboscada, pedra que rola, candeias | `defesa_da_feira`; a Pedreira; as velas da Ermida e a visão da ronda do Arraial |
 | Subterrâneo e serra | Região pequena de `expansao.md`, passo 7 |
-| Pistas, hábito, folga | `noticias`, `habito`, `folga` |
-| Glosas dos líderes | Leitor de efeitos da fatia 2, só com nomes que já estão em `builds.md`, 7.2 |
+| Glosas das casas | Leitor de efeitos da fatia 2, nomes de `builds.md`, 7.2 |
 
 ## 9. Ordem de construção
-Entra em `builds.md`, 6.1, entre as fatias. Cada uma se joga e se publica sozinha.
+Entra em `builds.md`, 6.1. Cada uma se joga e se publica sozinha.
 | Quando | Fatia | Entra | Elenco | Pronto quando |
 |---|---|---|---|---|
-| **Depois da 2, antes da 3** | **R1. A brasa** | No vale já tomado: Gente, uma casa (acampamento, **4 localidades** sorteadas), Maria, ações 1 e 5, retomar e recuperar um quarteirão, notícia, prisioneiro e fumaça, Pão repartido. Ferro fixo em 1, um Capataz como cabo, sem escolha final | **Só o de hoje** | Critérios 1 a 7 |
-| Depois da 3 | **R2. Eles voltam** | Ferro e carroça, ações 2, 3, 4 e 6, a escolha da seção 5, memória, Martim cabo, rastro. Enquanto só há acampamento, o 2º ato é outro acampamento, noutra localidade, com Martim. Arraial e Carvoaria ocupados | O de hoje | Critérios 8 a 10 |
-| **Dentro da 5, antes das Vigílias** | **R3. A Lapa** | A primeira dungeon, **fora da vila**. O motor de salas nasce aqui: candeias, regras, Martim na passagem. Logo depois, as Vigílias o repetem | **O de hoje** | Critério 11 |
-| Depois da 5 | **R4. Casal de Cima** | Serra, pedra que rola, Sancha nos poleiros. Pedreira e Ermida ocupadas | O de hoje | Subir sem usar o calço é possível, e com ele é mais rápido |
-| Quando houver Venâncio leve e Guiomar | **R5. As adegas** | O caso da vila: chaves, portas, conta do escrivão, Guiomar; depois, Pero | Guiomar, Pero | Critério 14 |
-| Com a 6 | **R6. A assembleia** | Duas ações juntas, Catarina, Afonso, Mécia | Os três | A cena igual ao roteiro da Mécia |
+| **Depois da 0, antes da 1** | **G1. A guerra viva** | Trama em 4 fases com 2 feitios, 4 pontos de reunião, guarda no marco, queda, reforço, reconquista com cabo, última reunião e vale calado. Ferro só no tamanho | **O de hoje** | Critérios 1 a 9 |
+| Depois da 1 | **G2. Aprendem** | Os 4 feitios, Ferro nos tipos e carroça, tramas pequenas, prisioneiro e rastro, memória da entrada | O de hoje | Critério 10 |
+| Depois da 2 | **R1. A brasa** | Casa grande no lugar da última reunião: acampamento em 4 localidades, Maria, pistas, Pão repartido | O de hoje | Critérios 11 a 13 |
+| Depois da 3 | **R2. Mudam-se** | Escolha da seção 5, filas de líder, Martim, Arraial e Carvoaria ocupados. Enquanto só há acampamento, a 2ª casa é outro, com o segundo da fila | O de hoje | Critério 14 |
+| **Dentro da 5, antes das Vigílias** | **R3. A Lapa** | Primeira dungeon, fora da vila. O motor de salas nasce aqui e as Vigílias o repetem | O de hoje | Critério 15 |
+| Depois da 5 | **R4. Casal de Cima** | Serra, Sancha nos poleiros; Pedreira e Ermida ocupadas | O de hoje | Com o calço, subir é mais rápido |
+| Quando houver Venâncio leve e Guiomar | **R5. As adegas** | O caso da vila; depois, Pero | Guiomar, Pero | Critério 16 |
+| Com a 6 | **R6. A assembleia** | Duas tramas juntas, Catarina, Afonso, Mécia | Os três | A cena igual ao roteiro |
 
-**Por que a R1 vem cedo:** hoje, tomada Pedralva, o vale fica vazio. A R1 dá motivo para continuar antes de o Inverno existir, e não depende dele. Depende da fatia 0 (save) e da 2 (glosa).
-**Por que a Lapa é a primeira dungeon:** fica fora da vila, usa quem já está no jogo e não espera o Venâncio leve. As adegas podem atrasar sem segurar nada.
-**Dentro da R1:** (a) `Coluna` com origem e destino; (b) quarteirão que se perde e volta; (c) o acampamento vivo, sem luta, no Souto; depois as outras três localidades; (d) três postos; (e) Maria; (f) pistas; (g) piloto.
-**Se apertar, corte:** ação 3, ação 2, memória da entrada, despensa, Pero, Carvoaria ocupada, as adegas inteiras. **Não corte:** pelo menos 3 localidades na R1, a mudança de lugar, o aviso, a volta em 10 min, os três postos, "quem marcha não guarda", o cartão.
+**Dentro da G1, nesta ordem, cada passo medido:** (a) separar contas ganhas, "já tomou" e "é dele agora", sem mudar nada na tela; (b) guarda que fica, com o botão; (c) `Coluna` vira trama, com as 4 fases e o recado; (d) a cidade cai e se reconquista, só com metade dos quarteirões; (e) reforço com o tempo e cabo; (f) fogo de reunião; (g) última reunião e cartão; (h) piloto com os seis perfis.
+**Se apertar na G1, corte:** o segundo feitio, a tranqueira na entrada usada, deixar lacaio próprio de guarda. **Não corte:** a conta visível no mapa, a queda de verdade, a trava de uma perdida, a última reunião.
+**Depois da G1, corte primeiro:** tramas pequenas, despensa, Pero, Carvoaria ocupada, as adegas inteiras.
 
 ## 10. Dados (`projeto/dados/resistencia.json`)
-Casa, localidade, líder e ação crescem por linha. `faz` e `atividade` apontam para função registrada; função nova, só quando a fatia a usa. Aqui, o que a R1 e a R2 leem.
+Feitio, casa, localidade e líder crescem por linha. `atividade` aponta para função registrada; função nova, só quando a fatia a usa. A G1 lê até `ultima_reuniao`; o resto é da R1 e da R2.
 ```json
 {
-  "_leia": "Metros, segundos. Listas por_inverno: o primeiro valor e o vale. O sorteio guarda o id, nunca a posicao.",
-  "gente": {"por_tipo": {"casal": 6, "vila_de_ponte": 12, "vila_de_mercado": 18}, "arrancada_vezes": 0.5, "base_inverno": 16, "por_inverno": 2, "mais_1_a_cada_s_por_tributo": 240, "teto": 40, "teto_por_inverno": 6, "lutam_parte": 0.6, "lutam": [10, 36]},
-  "ferro": {"mais_1_a_cada_s": 300, "teto": 3, "carroca_tira": 1, "carroca_para_s": 300, "tipos": [["ajudante", "vizinha"], ["cepo", "restolha"], ["miliciano", "vara", "garca"], ["capataz"]], "forca_mais_com_3": 1},
-  "ritmo": {"sossego_s": 150, "sossego_se_cortada_s": 300, "junta_s": 60, "passo_m_s": 2.2, "toca_o_sino_s": 45, "segura_no_maximo_s": 600, "longe_dele_m": 45, "prazo_minimo_ao_reabrir_s": 60, "mortes": 2, "mortes_em_s": 600, "alivio_s": 300, "acoes_juntas_por_inverno": [1, 1, 1, 1, 1, 2, 2]},
-  "acoes": {
-    "sabotar": {"degrau": 1, "gente": 12, "vao": 4, "traz": 3, "faz": "esquentar_lugar"},
-    "cortar_tributo": {"degrau": 2, "gente": 12, "vao": 4, "traz": 3, "faz": "parar_tributo"},
-    "libertar": {"degrau": 3, "gente": 16, "ferro": 1, "vao": 5, "com": ["rezadeira"], "traz": 3, "desde_inverno": 1, "so_ossos_de": "lacaio", "faz": "calar_ossario"},
-    "emboscar": {"degrau": 4, "gente": 16, "ferro": 1, "vao": 6, "traz": 3, "desde_inverno": 1, "faz": "armar_emboscada"},
-    "retomar_quarteirao": {"degrau": 5, "gente": 24, "vao": 8, "com": ["martim"], "traz": 5, "vezes_no_vale": 1, "faz": "ocupar"},
-    "retomar_cidade": {"degrau": 6, "gente": 40, "ferro": 2, "vao": 12, "com": ["martim"], "traz": 8, "desde_inverno": 2, "faz": "ocupar"}
+  "_leia": "Metros, segundos. Listas por_nivel: o primeiro valor e o vale. O sorteio guarda o id, nunca a posicao.",
+  "gente": {"por_tipo": {"casal": 6, "vila_de_ponte": 12, "vila_de_mercado": 18}, "arrancada_vezes": 0.5, "base_inverno": 10, "por_nivel": 2, "mais_1_s_por_tributo": 240, "mais_1_s_por_retomada": 180, "volta_na_reconquista": 4, "emprestam_da_livre": 6, "teto": 40, "teto_por_nivel": 6},
+  "ferro": {"mais_1_a_cada_s": 300, "teto": 3, "fogo_apagado_tira": 1, "carroca_tira": 1, "carroca_para_s": 300, "trama_mais": 2, "forca_mais_com_3": 1, "entram": [["ajudante", "vizinha", "cepo", "restolha"], ["vara", "fornada"], ["miliciano", "garca"], ["capataz"]]},
+  "trama": {"primeira_s": 240, "primeira_menos": 2, "junta_s": 90, "arma_s": 60, "passo_m_s": 2.2, "toma_s": 60, "vao": {"casal": 8, "vila_de_ponte": 10, "vila_de_mercado": 14}, "teto": 16, "teto_inverno": 24, "minimo": 6, "ficam_no_fogo": 4, "sossego_s": {"fogo": 300, "marcha": 240, "defendida": 240, "aguentou": 240, "caiu": 300}, "caiu_vezes_com": {"2": 1.0, "1": 1.6}, "juntas_por_nivel": [1, 1, 1, 1, 1, 2, 2], "perdidas_ate_o_vale": 1, "ultima_cidade_cai": false, "prazo_ao_reabrir_s": 60, "alivio": {"mortes": 2, "em_s": 600, "espera_s": 180, "menos": 2}},
+  "feitios": {
+    "lenhadores": {"tipos": {"cepo": 2, "ajudante": 3}},
+    "ceifeiros": {"tipos": {"restolha": 3, "vizinha": 2}},
+    "do_forno": {"ferro": 1, "tipos": {"fornada": 1, "vizinha": 4}},
+    "cacadores": {"ferro": 2, "tipos": {"garca": 1, "vara": 2, "ajudante": 2}}
   },
-  "atos_por_inverno": [["acampamento"], ["acampamento", "serra"], ["acampamento", "subterraneo"], ["acampamento", "serra", "subterraneo"]],
+  "guarda": {"tributo_ate": 3, "maximo": 5, "segura_cada": 2, "raiz_a_cada_s": 180, "raiz_ate": 2, "cai_se_sobram": 3, "se_aguenta_perde": 0.5},
+  "retomada": {"quarteiroes_parte": 0.5, "reforca_a_cada_s": 240, "tranqueira_vezes": 1.5, "entrada_usada_vida": 120, "forca_mais": [1, 1, 2], "cabos": [["capataz", "fornada"], ["capataz", "garca"], ["miliciano", "miliciano", "rezadeira"]], "dobre_s": 10, "ondas": 1, "raridade_minima": ["marcado", "marcado", "lavrado"], "xp_metade_desde_a": 3},
+  "ultima_reuniao": {"depois_de_s": 150, "marcham_parte": 0.6, "pecas": 2, "lavradas": 1, "save_zerado_s": 300},
+  "casas_por_nivel": [["acampamento"], ["acampamento", "serra"], ["acampamento", "subterraneo"], ["acampamento", "serra", "subterraneo"]],
   "casas": {
-    "acampamento": {"atividade": "tres_postos", "raio": 14, "_lideres": "manda o primeiro nao dobrado; o ultimo que existe no elenco nunca se dobra", "lideres": ["maria", "martim", "catarina"], "glosa": "pao_repartido",
-      "fogo": {"apaga_s": 1.2, "raio": 6, "pausa_vezes": 0.7, "tira_hesitacao": true, "tira_recuo": true, "apagou_param_s": 1.5}, "bancada": {"vida": 150}, "chefe_com": {"postos": 2, "de_pe": 6}}
+    "acampamento": {"atividade": "tres_postos", "raio": 14, "_lideres": "manda o primeiro nao dobrado; o ultimo que existe no elenco nunca se dobra", "lideres": ["maria", "martim", "catarina"], "glosa": "pao_repartido", "fogo": {"apaga_s": 1.2, "raio": 6, "pausa_vezes": 0.7, "tira_hesitacao": true, "tira_recuo": true, "apagou_param_s": 1.5}, "bancada": {"vida": 150}, "chefe_com": {"postos": 2, "de_pe": 6}, "lutam_parte": 0.6, "lutam": [10, 36]}
   },
   "sorteio": {"longe_dele_m": 60, "repete_depois_de": 2, "na_vila_por_nivel": 1, "na_vila_chance": 0.25, "sinal_a_m": 30},
   "localidades": {
@@ -394,12 +455,11 @@ Casa, localidade, líder e ação crescem por linha. `faz` e `atividade` apontam
     "carvoaria": {"regiao": "vale_do_ermo", "casa": "acampamento", "ocupa": "carvoaria_do_cepo", "muda": {"apaga_s": 2.4, "apagar_da_calor": 20}}
   },
   "lideres": {
-    "maria": {"base": "fornada", "nome": "Maria Afonso, a Fornada", "vida": 300, "dano_vezes": 1.1, "a_mais": {"fogos": 2}},
-    "martim": {"base": "vara", "nome": "Martim Peres, o Vara", "vida": 170, "vida_a_mandar": 260, "dano_vezes": 1.1}
+    "maria": {"base": "fornada", "nome": "a Fornada", "vida": 300, "dano_vezes": 1.1, "a_mais": {"fogos": 2}},
+    "martim": {"base": "vara", "nome": "o Vara", "dano_vezes": 1.1, "vida": 260}
   },
-  "pistas": {"ordem": ["onde", "quantos", "quem"], "rende_se_s": 6, "pergunta_s": 1.5, "fumaca_na_acao": 3, "rastro_m": 8},
+  "pistas": {"ordem": ["onde", "quantos", "quem"], "rende_se_s": 6, "pergunta_s": 1.5, "fumaca_na_trama": 2, "rastro_m": 8},
   "premio": {"gente_por_peca": 12, "pecas": [1, 4], "lavradas": 1, "xp_no_vale": 100, "glosa_depois_da_primeira": 0.35},
-  "recuperar": {"na_praca": 8, "cidade": 12, "peca_minima": "marcado", "pistas": 1},
   "escolhas": {
     "dispersar": {"lavradas": 2, "gente_que_volta": 0.5, "lider_volta": true},
     "dobrar": {"nunca_mais_manda": true, "revela": ["onde", "quem"], "gente_vezes": 0.5, "sem_noticia": true},
@@ -409,10 +469,10 @@ Casa, localidade, líder e ação crescem por linha. `faz` e `atividade` apontam
 ```
 Glosa, em `pecas.json`: `"pao_repartido": {"classe": "necromante", "vai_em": "pano", "muda": "colher", "quando": "colheu", "faz": [{"muda": {"campo": "lacaio_dano", "pct": [15, 25], "por_s": 6.0}}]}`.
 
-**Save** (campos novos com valor padrão, sem nova versão). No mundo: `gente`, `ferro`, `ato`, `casa`, `lider`, `acao` com tempo e vivos, `retomado` com tempo, `pistas`, `escolha`. No herói: memória, líderes vencidos, **líderes dobrados**, temas abertos.
+**Save** (campos novos com valor padrão). No mundo, por cidade: `dona` (livre, dele, retomada), `desde`, `guarda`, `raiz`, `vezes_retomada`; e `gente`, `ferro`, `trama` (alvo, fase, tempo, vivos, ponto), `calado`, `casa`, `pistas`. No herói: `ja_tomou` (cidades que já deram conta, ponto e prêmio), `vale_tomado`, memória, líderes vencidos e **dobrados**, temas abertos.
 
 ## 11. Pedidos ao Estúdio de Personagens
-Nada trava R1, R2 nem R4. Nenhuma criatura é feita no jogo.
+Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 | # | Pedido | Para quê | Até lá |
 |---|---|---|---|
 | 1 | **Venâncio leve** (já é o primeiro da fila) | Sem ele não cabe a Guiomar | Só as adegas (R5) esperam |
@@ -424,56 +484,52 @@ Nada trava R1, R2 nem R4. Nenhuma criatura é feita no jogo.
 | 7 | **Pero:** já aprovado. Uma ação de recitar, de pé, 2,5 s | Segundo líder na vila | Não entra |
 | 8 | **Mécia Andrade**, 50 anos, 1,64 m, mãos vazias, roteiro pronto: `idle-loop`, `walk-loop`, `alert`, `refuse` | A assembleia | Só voz e bilhete |
 | 9 | **Catarina e Afonso:** `_leve.glb` já existe lá | Últimos das filas do acampamento, da serra e do subterrâneo fora da vila. **Afonso primeiro:** serve a duas | Vale o último que já está no jogo |
-| 10 | **Roteirista:** conferir as filas da seção 2.3 e por que Catarina, Afonso, Pero e Martim não dão o nome | Falta conferir: Martim, e depois Afonso, a mandar na Lapa com os que ficaram fora da ponte; e a Resistência na cripta da ermida | Seguimos com elas |
+| 10 | **Roteirista:** conferir o que é novo aqui | Quem tomou a cidade de volta volta a morar nela; os quatro feitios; os últimos que se vão embora quando ninguém ali se lembra da casa | Seguimos com o texto |
 
 ## 12. Com 2 a 4 jogadores
-- A Resistência é do **mundo de quem convidou**: uma Gente, um Ferro, uma ação, para todos. Prêmio por pessoa.
-- Os de fora não perdem nada no mundo deles, nem levam a escolha da seção 5: quem convidou escolhe.
-- É onde jogar junto rende mais: **um corta a coluna, o outro ataca a casa**. A ação e a casa precisam poder estar em luta ao mesmo tempo, dividindo os 8 inimigos: 4 e 4. Medir antes.
-- O tempo não para com mapa aberto. Aviso e prazo iguais para todos. "Longe dele" vale para o mais perto.
-- Vida dos inimigos pela tabela de `builds.md`, 7.4. Gente não aumenta.
+- A guerra é do **mundo de quem convidou**: uma Gente, uma trama, para todos. Prêmio por pessoa; os outros não perdem nada no mundo deles.
+- É onde jogar junto rende mais: **um corta a marcha, o outro apaga o fogo**. Os 8 inimigos dividem-se em 4 e 4. Medir antes.
+- O tempo não para com mapa aberto. Vida dos inimigos pela tabela de `builds.md`, 7.4. Gente não aumenta.
 
 ## 13. O que muda nos outros documentos
+`builds.md` já está ajustado. Falta passar para os outros, quando a G1 for construída:
 | Documento | Hoje | Passa a ser |
 |---|---|---|
-| `gdd.md`, 6, e `defesas.md`, 4 | Conquista, conta e marco nunca se perdem | Conta e conquista, nunca. **Marco, chão frio e tributo** de um quarteirão podem sair por até 10 min, e só depois das 3 cidades (no Inverno, da 1ª) |
-| `defesas.md`, 4 | A coluna sai uma vez por vale | Fica igual até a última cidade cair. Depois, quem marcha sai da casa da Resistência. No Inverno, com a R2, a coluna da cidade continua e conta como a primeira ação |
-| `builds.md`, 4.2 | Inverno 5: duas colunas | Duas ações da Resistência. O hábito recomeça; a **memória dos líderes** fica |
-| `builds.md`, 4.2 | Dois jeitos de abrir o nível seguinte | Três: mais "vencer todos os atos" |
-| `builds.md`, 4.3 | Temas adega e cripta desde o início | Cripta desde o início; **gruta** (tema novo) depois da Lapa; adega depois das adegas da Tranca. Líderes vencidos entram em `chefes`. Regras, degraus e prêmio não mudam |
-| `builds.md`, 6.1 | Fatias 0 a 6 | R1 depois da 2; R2 depois da 3; R3, a Lapa, abre a 5; R4 depois dela; R5, as adegas, quando houver Venâncio leve e Guiomar; R6 com a 6 |
-| `gdd.md`, 5 | Encontro só volta se há lugar livre na região | Volta também enquanto há ato da Resistência |
-| `mundo-vivo.md`, 2 | Lugar frio fica frio | Pode ser sabotado por até 10 min |
-| `mundo-vivo.md`, 2 | Arraial, Carvoaria, Pedreira e Ermida estão sempre abertos | Um deles pode estar ocupado durante um ato. Prêmio guardado, atividade fria depois |
-| `mundo-vivo.md`, 2 | Mina, gruta, cripta e castro são calabouços soltos | Continuam, e servem de casa à Resistência na região deles |
-| `mundo-vivo.md`, 2, Pombal | Adia a próxima retomada em 4 min | Igual: adia a próxima ação |
-| Nomes na tela | "A Garça", "a Fornada" e "o Vara" são inimigos que se repetem | A partir da R1, os repetidos viram "Arqueira", "Padeira" e "Forcado"; o nome fica só para o líder |
+| `gdd.md`, 6 e `defesas.md`, 4 | Conquista, conta e marco nunca se perdem | **Conta** nunca se perde. A cidade e o marco, sim, até reconquistar |
+| `defesas.md`, 4 | Uma coluna por vale, depois da 2ª conquista | É uma trama entre outras, desde a 1ª. Os números de aviso e desvio continuam |
+| `gdd.md`, 6, tributo | Lacaios guardados entram no exército ao chegar | Ficam de guarda até ele os levar |
+| `gdd.md`, 8, F | n = conquistas feitas | n = cidades já tomadas alguma vez no nível. Cidade retomada tem F própria (3.3) |
+| `gdd.md`, 5 | Encontro só volta se há lugar livre | Volta até o vale se calar |
+| `mundo-vivo.md`, 2 | Lugar frio fica frio; Arraial, Carvoaria, Pedreira e Ermida sempre abertos | O frio acompanha a dona. Um deles pode estar ocupado por uma casa grande |
+| `mundo-vivo.md`, 2 | Mina, gruta, cripta e castro soltos; o Pombal adia a retomada em 4 min | Servem de casa à Resistência; o Pombal adia a próxima trama |
+| Nomes na tela | "A Garça", "a Fornada" e "o Vara" repetem-se | Já na G1, os repetidos viram "Arqueira", "Padeira" e "Forcado" |
 
 ## 14. Riscos
-- **Virar trabalho repetido** é o maior. Freios: ato com fim, uma ação por vez, volta sozinha em 10 min, resposta que compra paz. Se o piloto passar de 30% do tempo, aumentar o sossego antes de tudo.
-- **Perder algo irrita.** O usuário pediu, mas o recado precisa dizer sempre o que não se perde: "O marco volta. Os seus mortos ficam."
-- **O acampamento pode parecer o Arraial grande.** O que o separa são os três postos e a vida: se a foto não mostrar gente vivendo, não publicar.
-- **Página no limite** antes do Venâncio leve. Medir depois que Sancha, Martim e Maria fecharem.
-- **Dez minutos sem marco** podem ser pouco para importar. Ajuste: subir para 15, nunca tirar mais coisas.
-- **Localidades iguais com outra cor.** Cada uma precisa mudar a entrada ou a visão, e não só o chão. A que o piloto e as fotos não distinguirem sai da lista.
-- **Gruta escura no celular ao sol.** O piso de 45% de luz vale para gente; se a foto não se ler, subir a luz do chão, não tirar a escolha.
-- **A subida da serra é plana.** Se a ilusão falhar nas fotos, ela vira desfiladeiro, com a mesma atividade.
-- **Números daqui são previsão:** nada foi construído nem medido.
+- **Correr atrás cansa.** Freios: uma trama por vez, 4 a 7 min de prazo, guarda que segura sozinha, três jeitos de acabar. Se passar de 30% do tempo, aumentar o sossego antes de tudo.
+- **Perder cidade irrita quem não percebeu.** O recado diz a conta e o que não se perde: "Os seus mortos ficam. O que aprendeu, também." Se o piloto ou o usuário perder uma sem ter visto o aviso, é defeito.
+- **Reconquista repetida.** Metade dos quarteirões, outro chefe e outra entrada; se as fotos parecerem a mesma luta, trocar truques entre cidades na G2.
+- **Arrancar os nomes pode virar a única escolha.** Se o piloto acabar o vale mais depressa assim, F +2 por cidade em vez de +1.
+- **A medida de hoje muda desde a 1ª conquista.** Guardar a linha de base com a guerra desligada.
+- **O save separa "já tomou" de "é dele".** Feito errado, apaga contas: é o passo (a), com teste sobre o save real.
+- **Página no limite; localidades iguais com outra cor; gruta escura ao sol; serra plana.** O que fotos e piloto não aprovarem sai ou muda: a serra vira desfiladeiro, a gruta ganha luz no chão.
+- **Os números daqui são previsão:** nada foi construído nem medido.
 
 ## 15. Critérios (sim ou não)
-1. Antes de tomar as três cidades do vale, nenhuma ação da Resistência acontece, e a medida do vale não muda.
-2. Toda ação avisa o quê, onde, quantos e quanto falta, com 145 s ou mais até valer.
-3. Um quarteirão retomado perde marco, chão frio e tributo; contas, nível, peças, calor e pontos ficam iguais.
-4. Vencer os da praça devolve tudo numa luta só, sem chefe nem dobre; não ir lá devolve tudo em 10 min de jogo.
-5. Fechar o jogo por um dia e reabrir não avança nenhuma ação.
-6. No acampamento sossegado há 8 pessoas, com pelo menos 4 ocupações diferentes, e quem está sem arma nunca pode ser atingido.
-7. Apagar o fogo, quebrar a bancada e calar o vigia mudam a luta, cada um do seu jeito, em qualquer ordem.
-8. Atacar a casa com 8 marchando põe menos gente nela, e o cartão final soma certo: na casa, na estrada e total.
-9. Cada escolha muda o ato seguinte do modo que a tela disse; líder dobrado nunca volta a mandar, e a casa dele tem outro líder e a mesma glosa.
-10. Nunca há mais de uma perda ao mesmo tempo (duas no Inverno 5, a segunda pequena), e nomes arrancados nunca são retomados.
-11. A Lapa fica fora da vila; ela e uma Vigília usam o mesmo sorteio de salas e a mesma lista de regras, e o tema dela só aparece na estante depois de vencida. Apagar uma candeia muda a que distância eles acordam.
-12. Um líder, uma localidade e uma ação de teste, escritos só em dados com peças existentes, funcionam sem mudar código.
-13. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com a casa viva, em alarme ou com coluna em cena.
-14. Nas adegas, uma porta por visita cede em 4 s, e nunca há mais de uma casa na vila por nível.
-15. Em 20 jogos novos, as quatro localidades da R1 aparecem, e duas casas seguidas nunca ficam no mesmo lugar.
-16. Com um dos sete lugares ocupado, a atividade dele fecha e o prêmio ainda não ganho continua lá depois de vencida a casa.
+1. 240 s depois da primeira conquista, começa uma trama de 6 pessoas, com cidade, número e prazo no recado e no mapa.
+2. O que o mapa diz ("aguenta" ou "cai") é sempre o que acontece se ele não for.
+3. Apagar o fogo, cortar a marcha e defender na praça acabam com a trama, cada um com o seu prêmio e sossego.
+4. Sem resposta e sem guarda, a cidade cai: some o marco, param viagem, chão frio e tributo; contas, nível, pontos, calor e peças ficam iguais.
+5. Reconquistada em menos de 4 min, tem metade dos quarteirões; depois de 8, todos, com outro chefe e a entrada usada fechada.
+6. Reconquistar nunca dá outra vez conta, ponto, calor nem a peça à escolha, por mais vezes que se repita.
+7. Até "o vale é seu", nunca há duas cidades perdidas; depois, a última dele nunca é atacada.
+8. Fechar o jogo por um dia, pausar ou abrir o mapa não avança nenhuma trama.
+9. Com as três dele, apagar o último fogo cala o vale, e o cartão soma certo; com os nomes das três arrancados, cala-se sozinho.
+10. Quatro tramas seguidas mostram pelo menos três feitios, e nenhuma pessoa delas tem nome próprio na tela.
+11. No acampamento sossegado há 8 pessoas, com 4 ocupações ou mais, e quem está sem arma nunca pode ser atingido.
+12. Apagar o fogo, quebrar a bancada e calar o vigia mudam a luta, cada um do seu jeito, em qualquer ordem.
+13. Em 20 jogos novos aparecem as quatro localidades da R1, duas casas seguidas nunca ficam no mesmo lugar, e atacar uma com gente marchando encontra menos gente nela.
+14. Líder dobrado nunca volta a mandar, e a casa dele tem outro líder e a mesma glosa; lugar ocupado fecha a atividade e guarda o prêmio.
+15. A Lapa e uma Vigília usam as mesmas salas e regras; apagar uma candeia muda a distância a que acordam.
+16. Nas adegas, uma porta por visita cede em 4 s, e nunca há mais de uma casa na vila por nível.
+17. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com trama, guarda ou casa em cena.
+18. Um feitio, uma localidade e um líder de teste, escritos só em dados, funcionam sem mudar código.
