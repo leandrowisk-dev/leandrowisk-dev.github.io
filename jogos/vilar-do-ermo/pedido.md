@@ -99,3 +99,4 @@ Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas
 - 2026-12-24: Usuário: "Pode pocolar elementos também, fogo, raio etc coisas que fazem sentido". Diretor: elementos entram no desenho (cada um muda como se luta, combinam entre si e com os eventos do mapa).
 - 2026-12-24: Game designer: elementos em `builds.md` 2.8 e `eventos.md` 2.4 (Osso, Frio, Fogo, Raio, Podridão; Luz só deles). Diretor aprovou. Frio e Fogo na fatia 1, Raio com a Cheia (E3), Podridão na 4.
 - 2026-12-24: Usuário: "As peças dos equipamentos terão atributos também neh?". Diretor: sim; as 6 peças ganham linha de atributo do nível 4 de peça em diante, além das joias.
+- 2026-12-24: Usuário: "Terão combinações de elemento também? Tipo cajado de foto, bota que dá resistência a fogo essas coisas sabe, da uma olhada nos atributos dos equipamentos do diablo 4". Diretor: sim; arma de elemento, dano e resistência por elemento nas peças, bônus por combinar peças.
