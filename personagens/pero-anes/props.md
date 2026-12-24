@@ -83,4 +83,4 @@ entram 0,6 no pano; prenda-o com os pesos da camisa num ponto só (z -4): rígid
 - **Tira da alça redonda e fina (5,2), não fita larga:** uma fita de 15 furava o elo logo a 20°.
 - **Lado de fora do capuz:** a costura fica em -X (por baixo na pose parada) e o nó da amarra em cima.
 - **Arestas abertas:** capuzes por dentro da madeira, pontas da amarra e agulhas de duas faces.
-- **Não conferido:** dedos fechados no cabo; costura do alecrim na camisa. Dependem do Modelador.
+- Pegas e encaixes no corpo: conferidos no modelo e nas animações (`revisao.md`).

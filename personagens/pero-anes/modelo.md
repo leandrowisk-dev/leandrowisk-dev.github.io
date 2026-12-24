@@ -39,7 +39,7 @@ e trazida de volta ao descanso: é na pose dele que ela cai a prumo, sobra na fr
 | `cabo`, `elo`, `pirtigo` | os mesmos | Props | `sec_arma`, `sec_elo`, `sec_pirtigo` | 1 682 |
 | (sem peça) | `forro` | versos que alguma pose mostra (`comum/avesso.py`) | os da peça de fora | 612 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: ver `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × camisa | Cabo à camisa | Mão direita / esquerda à camisa | Touca à gola | Costas à camisa | Sola |
@@ -65,7 +65,7 @@ Dedos no cabo, da falange do meio para a ponta: de -1,4 a 0,8 na parada; no golp
 - Os oito aceitam giro, posição e escala.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado com o forro, ou material de duas faces.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Material de duas faces (`doubleSided`).
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap "SkeletonProfileHumanoid" só conhece os 52).
 - **Mixamo:** enviar `pero-anes_mixamo.fbx`. As ações voltam **com o tronco reto** e sem pano nem mangual animados: some a `MEIA` e complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `pero-anes.glb` ou `_leve.glb` (longe, muitos em cena).

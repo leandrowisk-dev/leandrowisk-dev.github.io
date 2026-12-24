@@ -37,10 +37,13 @@ posição. Do 10 ao 25 do `attack`, do 10 ao 17 do `work-loop`, do 3 ao 27 do `a
 | `work-loop` | 0,1 / 0,7 | 0,7 / 1,5 | 0 / 0 | o cabo raspa a barra da frente no 14 e no 15 | 0,0 |
 
 O que sobra:
-- `death`: sentado, a coxa entra na barra da camisa, por baixo dela (31, até 109 mm; não se vê por fora); escorregando de lado, o corpo afunda até 31 mm
+- `death`: ao agachar, a frente da camisa sobe com as coxas e pousa nelas (17–31); vista a 52°, a calça à frente do pano não passa de 21 cm² do 17 ao 37 (chegava a 130). De frente e à altura dele, do 20 ao 25, a parte alta da camisa dobra-se por cima da barra, entre as pernas, e a barra não se vê inteira. Escorregando de lado, o corpo afunda até 31 mm
   no chão (59) e a barra 45 (34), sempre do lado de baixo.
 - O avesso da camisa aparece em manchas de até 17 cm² ao sentar, na `death`; nas outras ações, até 5 cm².
 - A base do pescoço passa por dentro da gola da camisa já na T-pose (17 a 34 mm, coberta). O queixo não encosta nela em nenhuma ação.
+- Pontas da touca (`sec_touca`): pendem do queixo com uma ida e volta e assentam; nunca acima do horizonte, e paradas do 75 ao 80 da `death`. Entram na manga
+  esquerda com o braço colado ao queixo (`attack` 17–19, até 26 mm; `death` 22–32 e 71–80, até 30) e na mão que tapa a boca (40 e 57–65, até 15); no
+  queixo, até 16 mm no `attack` (9–19), 6 na `death` e menos de 1 no parado.
 - Não há osso de olho: o olhar é a cabeça.
 
 ## Braços dentro do alcance humano
@@ -66,7 +69,7 @@ também a junta que salta: mais de 30° de mudança de passo num quadro, ou mão
 |---|---|---|
 | `sec_camisa_FE`, `sec_camisa_FD` | `mixamorig:Hips` | frente da camisa: pende adiante das coxas e abre com elas |
 | `sec_camisa_TE`, `sec_camisa_TD` | `mixamorig:Hips` | costas da camisa |
-| `sec_touca` | `mixamorig:Head` | pontas da touca: pêndulo |
+| `sec_touca` | `mixamorig:Head` | pontas da touca: pêndulo de pano leve, que assenta depressa |
 | `sec_arma` | `mixamorig:RightHand` | cabo do mangual; solto na `death` |
 | `sec_elo` | `sec_arma` | argola de couro |
 | `sec_pirtigo` | `sec_elo` | o pau que bate |

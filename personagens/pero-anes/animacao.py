@@ -121,15 +121,28 @@ def montado(c, M, C):
         E, Q = (np.array(x) for x in PR.elos(g / 2, g / 2, r))
         M["sec_elo"][t] = Ma[t] @ E @ np.linalg.inv(B0)
         M["sec_pirtigo"][t] = Ma[t] @ E @ Q @ np.linalg.inv(B0 @ P0)
-    # touca
-    o, H = "sec_touca", M[P + "Head"]
-    piv = A.apl(H, c.m.cab[o])[:, 0]
-    peito = (A.apl(M[P + "Spine2"], np.array([0, -.075, 1.20]))[:, 0], A.apl(M[P + "Spine2"], np.array([0, -.045, 1.31]))[:, 0], .055)
-    d = PD.pendular(piv, .06, fecha, amort=3.5, corpo=[peito], raio=.006, comp=.085, chao=0., raio_chao=.008, ini=ini("touca"), vento=getattr(C, "vento", None), salto=0)
-    guarda["touca"] = (d, PD.pendular.vel.copy())
-    M[o] = PD.apontar(H, c.m.cab[o], c.m.cauda[o] - c.m.cab[o], fim("touca", d))
     if e_idle:
         c.pend_idle = guarda
+    M["sec_touca"] = pontas_da_touca(c, M, C)
+
+
+def pontas_da_touca(c, M, C):
+    """As pontas da touca pendem do queixo: pano leve, que o ar trava logo; uma ida e volta e assenta."""
+    o, H, T, I = "sec_touca", M[P + "Head"], C.T, getattr(c, "touca_idle", None)
+    fecha, volta = getattr(C, "fecha", False), getattr(C, "volta", 0)
+    piv = A.apl(H, c.m.cab[o])[:, 0]
+    peito = (A.apl(M[P + "Spine2"], np.array([0, -.075, 1.20]))[:, 0], A.apl(M[P + "Spine2"], np.array([0, -.045, 1.31]))[:, 0], .055)
+    co = [peito, (*(A.apl(H, np.array(p))[:, 0] for p in ((0, -.010, 1.400), (0, -.055, 1.500))), .066)]                    # peito, queixo e cara
+    for l in A.LADOS:                                                            # braço que passa à frente do queixo
+        E, W = A.apl(M[P + l + "ForeArm"], c.m.cab[P + l + "ForeArm"])[:, 0], A.apl(M[P + l + "Hand"], c.m.cab[P + l + "Hand"])[:, 0]
+        co += [(E, W, .046), (W, A.apl(M[P + l + "Hand"], c.m.cauda[P + l + "Hand"])[:, 0], .040)]
+    d = PD.pendular(piv, .06, fecha, amort=15., corpo=co, raio=.006, comp=.085, chao=0., raio_chao=.008, ini=None if fecha or I is None else (I[0][0], I[1][0]), vento=getattr(C, "vento", None), salto=0)
+    if getattr(C, "e_idle", False):
+        c.touca_idle = (d, PD.pendular.vel.copy())
+    elif not fecha and volta:
+        w = suave(T - 1 - volta, T - 1, np.arange(T))[:, None]
+        d = A.nrm(d * (1 - w) + I[0][(np.arange(T) - (T - 1)) % (len(I[0]) - 1)] * w)
+    return PD.apontar(H, c.m.cab[o], c.m.cauda[o] - c.m.cab[o], d)
 
 
 def tronco(C, *ks, atraso=.4):
@@ -424,7 +437,15 @@ def morrer(c):
         w = suave(54, 62, q)                                                    # deitado de lado, a aba da frente cai sobre a coxa em vez de ficar em pé
         PD.com_a_perna(M, c.m.rest, c.m.cab, {"sec_camisa_FE": P + "LeftUpLeg", "sec_camisa_FD": P + "RightUpLeg"}, w)
         PD.com_a_perna(M, c.m.rest, c.m.cab, {"sec_camisa_TD": P + "RightUpLeg"}, .4 * w)
+        camisa_nas_coxas(c, M, q)
     return M, rel
+
+
+def camisa_nas_coxas(c, M, q):
+    """Ao agachar, as abas da frente sobem só o que falta para pousar nas coxas, em vez de as deixar furar o pano. Levá-las com a perna vira-as do avesso."""
+    r = c.desencosta(M, ["camisa_frente", "camisa_beira_frente"], ["calca_E", "calca_D", "remendo_joelho"], ["sec_camisa_FE", "sec_camisa_FD"], folga=.004, custo=.4, liso=10., alcance=.09, fundo=.06,
+                     peso=suave(13, 17, q) * (1 - suave(32, 38, q)))
+    print("   camisa por cima das coxas (mm, graus):", r)
 
 
 def assenta(c, M, q, de):

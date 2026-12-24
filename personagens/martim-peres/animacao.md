@@ -38,6 +38,21 @@ O que sobra:
 - O avesso da túnica aparece em até 3 cm² nos ciclos e 10 na `death`. Os 10 a 12 cm² que a régua ainda dá ao `forro` são a boca dos sapatos, que é aberta.
 - Não há osso de olho: o olhar é a cabeça.
 
+Pontas da fita (`sec_fita`), cheia e leve:
+
+| Ação | Direção das pontas, a mais alta (° do horizonte) | Quadros no braço ou na manga | No cabo | Maior passo num quadro (mm) |
+|---|---|---|---|---|
+| `idle-loop` | −47 | 0 / 0 | 0 | 16 |
+| `walk-loop` | −43 | 0 / 0 | 0 | 13 |
+| `run-loop` | −46 | 0 / 0 | 0 | 31 |
+| `attack` | −46 | 0 / 0 | 0 | 232, com a mão na estocada |
+| `hit` | −46 | 0 / 0 | 0 | 69 |
+| `alert` | −46 | 0 / 0 | 0 | 105 |
+| `death` | +2 no 56 e 57, com o braço a rolar | 0 / 1 (no 2) | 0 | 157; parada do 71 ao 80 |
+| `work-loop` | −47 | 0 / 0 | 23 a 28 | 192 |
+
+Na `death`, com a mão na barriga, as pontas roçam a túnica do 8 ao 10 (na leve, também do 19 ao 23), e entram até 6 mm no chão no 53.
+
 ## Braços dentro do alcance humano
 Mão presa ao cabo e nada atravessado não provam que a pose é possível. `python3 $ANIM bracos $TRAB` mede cada quadro no referencial do peito
 (`comum/bracos.py`): braço cruzado até 45° além da frente; cotovelo até 75° acima do ombro e sempre abaixo dele com a mão baixa; giro do úmero de −80° a
@@ -53,7 +68,7 @@ também a junta que salta: mais de 30° de mudança de passo num quadro, ou mão
 | `death` | tranco ao largar o cabo (E 2–4, D 3); punho D 51° no 26; a mão D gira 36° ao largar (28); no tombo, ombro E 145° e antebraço E 92° (54–58), com o corpo a rolar por cima do braço |
 | `work-loop` | punho de lado: E 52° (14 e 15), D 49° (13) |
 
-A mão esquerda segura o cabo por baixo, com os dedos de um lado e o polegar fechado por cima (`polegares`, na ficha): com o braço da frente
+A mão esquerda segura o cabo por baixo, com os dedos de um lado e o polegar fechado por cima (`polegares`, na ficha; no `attack` e no `alert`, a até 2 mm do cabo): com o braço da frente
 quase esticado e o cabo a apontar para o inimigo, o antebraço não alcança a pega por cima.
 
 ## O que mudou em relação ao design
@@ -70,17 +85,16 @@ quase esticado e o cabo a apontar para o inimigo, o antebraço não alcança a p
 |---|---|---|
 | `sec_tunica_FE`, `sec_tunica_FD` | `mixamorig:Hips` | frente da barra: abre com a coxa, cai no colo na `death` |
 | `sec_tunica_TE`, `sec_tunica_TD` | `mixamorig:Hips` | costas da barra: balança com atraso |
-| `sec_fita` | `mixamorig:LeftForeArm` | pontas da fita do pulso: pêndulo |
+| `sec_fita` | `mixamorig:LeftForeArm` | pontas da fita: na pose o nó fica na face de cima do pulso; as pontas dão a volta por fora dele (o osso roda em torno do antebraço, com posição gravada) e pendem, com um balanço curto |
 | `sec_chapeu` | `mixamorig:Head` | na cabeça, com um pouco de atraso; solto na `death` |
 | `sec_arma` | `mixamorig:RightHand` | forcado: as duas mãos correm no cabo; solto na `death` |
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida para lã, não testados numa engine.
-Desligue nas outras ações, e nunca ponha mola em `sec_arma` nem em `sec_chapeu`.
+Desligue nas outras ações, e nunca ponha mola em `sec_arma`, `sec_chapeu` nem `sec_fita`: a mola não sabe dar a volta ao pulso e poria as pontas dentro do braço.
 
 | Ossos | Godot `SpringBoneSimulator3D` (rigidez / arrasto / gravidade / raio) | Unity Dynamic Bone (damping / elasticity / stiffness / inert) |
 |---|---|---|
 | `sec_tunica_*` | 2,4 / 0,6 / 0,6 / 0,05 | 0,4 / 0,1 / 0,6 / 0,3 |
-| `sec_fita` | 0,6 / 0,3 / 1,0 / 0,01 | 0,2 / 0,05 / 0,1 / 0,2 |
 
 No Unity com Magica Cloth 2: *BoneCloth* com os quatro `sec_tunica_*` como raízes, coxas como *Capsule Collider*, *Gravity* 0,6 e *Damping* 0,5.
 

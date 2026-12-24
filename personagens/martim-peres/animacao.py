@@ -98,23 +98,71 @@ def montado(c, M, C):
         p0 = A.apl(N, q)[:, 0]
         R, p = A.slerp(N[:, :3, :3], A.de_quat(C["cha_q"]), w), p0 * (1 - w[:, None]) + C["cha_p"] * w[:, None]
         M["sec_chapeu"] = A.afim(R, p - vez(R, q))
-    # fita
-    o, F = "sec_fita", M[P + "LeftForeArm"]
-    piv = A.apl(F, cab[o])[:, 0]
-    a, b = A.apl(F, cab[P + "LeftForeArm"])[:, 0], A.apl(F, cab[P + "LeftHand"])[:, 0]
-    mao = A.apl(M[P + "LeftHand"], cab[P + "LeftHand"] + [.09, -.01, -.005])[:, 0]
-    solidos = [(a, b, .030), (b, mao, .028)]
+    M["sec_fita"] = fita(c, M, C)
+
+
+def fita(c, M, C, passos=10, freq=13.0, freio=.62, encosta=math.sin(math.radians(17)), alcance=.088):
+    """Pontas da fita: caem a prumo, mas o nó fica na face de cima do pulso; elas escorrem pelo lado dele, sem quique, e nunca apontam para dentro do braço."""
+    o, F, cab, T = "sec_fita", M[P + "LeftForeArm"], c.m.cab, C.T
+    R, k = F[:, :3, :3], cab[o]
     fecha = getattr(C, "fecha", False)
+    n, e = vez(R, np.array([0, 0, -1.])), vez(R, np.array([1., 0, 0]))                                # para fora do pulso, no nó; para a mão
+    ex = A.apl(F, cab[P + "LeftForeArm"] + [k[0] - cab[P + "LeftForeArm"][0], 0, 0])[:, 0]              # eixo do pulso à altura do nó
+    sobe = A.deg(np.arcsin(np.clip(n[:, 2] / np.maximum(np.sqrt(1 - e[:, 2] ** 2), .2), -1, 1)))
+    lado = np.sign(np.cross(e, n)[:, 2])                                                            # o lado para onde o nó já descai
+    S = A.eixo_ang(e, A.gauss(-lado * np.clip(sobe + 8, 0, 75), 1.2, fecha))                         # as pontas dão a volta ao pulso até onde podem cair
+    piv = ex + vez(S, (A.apl(F, k)[:, 0] - ex) * 1.32) + e * .010
+    n = vez(S, n)
+    x = np.concatenate([piv[-3:-1], piv, piv[1:3]]) if fecha else np.concatenate([[piv[0]] * 2, piv, [piv[-1]] * 2])
+    ac = A.gauss((x[2:] - 2 * x[1:-1] + x[:-2]) * 900, .8)[1:-1]
+    ac *= np.minimum(1, 5.0 / np.maximum(np.linalg.norm(ac, axis=1, keepdims=True), 1e-9))           # o tecido leve não dá chicotada
+    g = np.array([0, 0, -9.8]) - .6 * ac + (C.vento if hasattr(C, "vento") else 0)
+    ca = A.apl(M["sec_arma"] @ c.m.rest["sec_arma"], pega([500., 1500.]))                                  # o cabo, que passa ao lado do pulso
+    solta = C["livreL"][:, 0]                                                                           # com a mão no cabo as pontas não passam para o lado dela
     I = getattr(c, "fita_idle", None)
-    ini = None if fecha or I is None else (I[0][0], I[1][0])
-    d = PD.pendular(piv, .055, fecha, amort=3.2, corpo=solidos, raio=.004, comp=.080, chao=0., raio_chao=.006, ini=ini, vento=getattr(C, "vento", None), salto=0)
+    d, v = (A.nrm(np.array([0, 0, -1.]) + n[0]), np.zeros(3)) if fecha or I is None else (I[0][0], I[1][0])
+
+    def encaixa(d, a, b, f):
+        N, X = A.nrm(n[a] * (1 - f) + n[b] * f), A.nrm(e[a] * (1 - f) + e[b] * f)
+        p0 = piv[a] * (1 - f) + piv[b] * f
+        Z, lim = piv[a][2] * (1 - f) + piv[b][2] * f, .10 + .50 * (solta[a] * (1 - f) + solta[b] * f)
+        for _ in range(4):
+            y = d @ N
+            if y < encosta:
+                d = A.nrm(d + N * (encosta - y))
+            y = d @ X
+            d = A.nrm(d - X * (y - min(max(y, .05), lim)))                     # nem para dentro da boca da manga
+            _, P0, Q0 = PD._perto(p0, p0 + d * alcance, ca[a][0] * (1 - f) + ca[b][0] * f, ca[a][1] * (1 - f) + ca[b][1] * f)
+            y = np.linalg.norm(P0 - Q0)
+            if .001 < y < .042:
+                d = A.nrm(d + (P0 - Q0) / y * (.042 - y) / alcance)
+            y = .004 + .012 * min(max((.10 - Z) / .04, 0), 1)                   # chão; as duas pontas abrem 20 mm para cada lado
+            if Z + d[2] * alcance < y:
+                d = A.nrm(d * [1, 1, 0] + [0, 0, np.clip((y - Z) / alcance, -1, 1)])
+        return d
+
+    out, vel, h = np.zeros((T, 3)), np.zeros((T, 3)), 1 / A.FPS / passos
+    d = encaixa(d, 0, 0, 0.) if fecha or I is None else d
+    out[0], vel[0] = d, v
+    for a in list(range(T - 1)) * (4 if fecha else 1):
+        for p in range(1, passos + 1):
+            f = p / passos
+            G = (g[a] * (1 - f) + g[a + 1] * f) / 9.8 * freq ** 2
+            v = v + (G - d * (G @ d) - 2 * freio * freq * v) * h
+            x = encaixa(A.nrm(d + v * h), a, a + 1, f)
+            v = (x - d) / h
+            v *= min(1, 9 / max(np.linalg.norm(v), 1e-9))
+            d = x
+        out[a + 1], vel[a + 1] = d, v
+        if fecha and a == T - 2:
+            out[0], vel[0] = d, v
     if getattr(C, "e_idle", False):
-        c.fita_idle = (d, PD.pendular.vel.copy())
+        c.fita_idle = (out.copy(), vel.copy())
     elif not fecha and I is not None and getattr(C, "volta", 0):
-        T, n = C.T, len(I[0]) - 1
         w = suave(T - 1 - C.volta, T - 1, np.arange(T))[:, None]
-        d = A.nrm(d * (1 - w) + I[0][(np.arange(T) - (T - 1)) % n] * w)
-    M[o] = PD.apontar(F, cab[o], c.m.cauda[o] - cab[o], d)
+        out = A.nrm(out * (1 - w) + I[0][(np.arange(T) - (T - 1)) % (len(I[0]) - 1)] * w)
+    W = PD.giro_minimo(vez(S @ R, A.nrm(c.m.cauda[o] - k)), out) @ S @ R
+    return A.afim(W, piv - vez(W, k))
 
 
 def tronco(C, *ks, atraso=.4):
@@ -475,7 +523,7 @@ FICHA = A.Ficha(
     obst={"Head": ("cabeca",), "Spine2": ("tunica_corpo", "tunica_papo"), "Spine1": ("tunica_corpo", "tunica_papo"), "Hips": ("tunica_papo", *BARRA, "cinto")}, obst_alto={"Spine2": ("tunica_corpo",), "Spine1": ("tunica_corpo",)},
     r_alto=.050, r_ante=.044, r_mao=.040,
     op={"Right": dict(torce=60, dobra=40, lat=(4, 66), humano=4, liso=12), "Left": dict(torce=60, dobra=38, lat=(0, 60), humano=4, liso=12, solto=np.array([25., 10, 50]))},
-    polegares={"Left": {-8: (-50, 10, 40), 0: (-46, 17, 37), 8: (-32, 11, 22), 16: (-40, 20, 30)}},      # fecha por cima do cabo: a mão segura, não carrega
+    polegares={"Left": {-8: (-50, 10, 40), 0: (-46, 17, 37), 8: (-32, 11, 22), 20: (-40, 20, 30), 25: (-40, 20, 50)}},      # fecha por cima do cabo: a mão segura, não carrega
     grupos=lambda: [A.Grupo([Aba("sec_tunica_FE", PZ.EIXOS["sec_tunica_FE"], 80, w=9.5, z=.42, lado=5, fecha=-7.), Aba("sec_tunica_FD", PZ.EIXOS["sec_tunica_FD"], 80, w=9.5, z=.42, lado=5, fecha=7.),
                              A.Painel("sec_tunica_TE", PZ.EIXOS["sec_tunica_TE"], 50, w=9.0, z=.40, lado=5), A.Painel("sec_tunica_TD", PZ.EIXOS["sec_tunica_TD"], 50, w=9.0, z=.40, lado=5)], BARRA, ["calca_E", "calca_D"], .004, alav=.06)],
     brisa=lambda T: np.c_[onda(T, (1, .5, .1), (3, .3, .4)), onda(T, (1, .4, 0), (2, .3, .2)), np.zeros(T)],

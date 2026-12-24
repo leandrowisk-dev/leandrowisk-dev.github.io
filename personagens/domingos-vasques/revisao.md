@@ -122,6 +122,11 @@ até 0,01 mm. Texturas idênticas às da rodada 1.
 
 **Veredito:** CORREÇÕES NECESSÁRIAS, pelos dois itens que o Diretor já devolveu e pela correção 1.
 
+> **Aviso sobre os números de quadro desta rodada** (acrescentado em 24/12). Os quadros citados para **braços, punhos e mãos** saíram deslocados, por erro das
+> minhas ferramentas. O defeito e a correção continuam valendo; o quadro, não. Os tirados das folhas de perto estão um a menos (o 12 é o 13). Os da régua
+> foram lidos a 24 quadros por segundo em vez de 30: o real é (número − 1) × 1,25 + 1 (o 9 é o 11). Para achar o lugar certo, vale a tabela
+> de braços do `animacao.md`. Os quadros de pano (menor 1) estão certos: vieram de outra ferramenta.
+
 ### O que mudou nos arquivos
 Comparado com a versão aprovada, antes do commit `10917e2`, nos `.glb` da cheia e da leve: malha, UV, pesos, imagens, material e esqueleto **idênticos**; as outras
 seis ações, diferença 0,0; o `attack` antigo é o `work-loop`, diferença 0,0. `.fbx` igual ao `.glb` nas oito ações, até 0,01 mm. Inspetor sem problemas

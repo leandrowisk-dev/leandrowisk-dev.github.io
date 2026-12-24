@@ -22,3 +22,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Props entregou arco, flecha, aljava e pena; Diretor aprovou.
 - 2026-12-24 — Modelador entregou; Diretor aprovou corpo e roupa.
 - 2026-12-24 — Materiais aprovados pelo Diretor. O arco é de olmo, como no `design.md`. Próximo: Animador.
+- 2026-12-24 — Sete ações entregues; Diretor olhou de perto e aprovou. Segue para a rodada 1 do Revisor.

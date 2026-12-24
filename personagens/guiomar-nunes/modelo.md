@@ -36,7 +36,7 @@ Na parada ocupa 0,90 × 0,88 m. `_mixamo.fbx`: só os 52 ossos.
 | `tampa` | `tampa` | Props | `sec_tampa` | 1 104 |
 | (sem peça) | `forro` | versos que alguma pose mostra (`comum/avesso.py`) | os da peça de fora | 327 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: ver `materiais.md`.
 
 ## Poses testadas (mm; negativo = atravessa)
 | Pose | Perna × saia | Tampa ao vestido | Cutelo à saia | Dedos da direita às chaves | Barra ao chão | Sola |
@@ -63,7 +63,7 @@ Dedos, da falange do meio para a ponta: na pega de -1,4 a 0,2 (a ponta do mínim
 - Os doze aceitam giro, posição e escala.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado com o forro, ou material de duas faces.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Material de duas faces (`doubleSided`).
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap "SkeletonProfileHumanoid" só conhece os 52).
 - **Mixamo:** enviar `guiomar-nunes_mixamo.fbx`. As ações voltam sem pano, chaves nem tampa animados: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `guiomar-nunes.glb` ou `_leve.glb` (longe, muitos em cena).

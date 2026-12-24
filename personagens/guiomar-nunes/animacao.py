@@ -417,7 +417,15 @@ def fechar_porta(c):
     fecha(c, M, rel, entra=2, veu_lado=14 * suave(52, 64, n))
     if "SEM_PANO" not in os.environ:
         chaves_deitam(c, M, 45)
+        veu_nas_costas(c, M)
     return M, rel
+
+
+def veu_nas_costas(c, M):
+    """Caída, com o tronco a rolar por baixo dele, o véu anda e gira o mínimo para ficar inteiro por cima das costas."""
+    r = c.desencosta(M, ["veu_queda", "veu_barra"], ["vestido_corpo"], ["sec_veu"], folga=.004, peso=suave(50, 58, np.arange(1, len(M["sec_veu"]) + 1)), custo=.05, liso=10., alcance=.08, fundo=.07)
+    print("   véu por cima das costas (mm, graus):", r)
+    return r
 
 
 def chao_da_tampa(c, C, de):

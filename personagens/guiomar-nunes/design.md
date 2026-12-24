@@ -176,6 +176,8 @@ Ocupa **0,88 m** de lado (tampa e cotovelo) e 0,86 de fundo.
 | `death` | 80 | ver abaixo | |
 
 ### `attack`: empurra com a porta, corta por cima dela
+
+> **O que vale agora:** `attack` e `alert` são de combate e foram refeitos. Tempos e quadros finais em `animacao.md`; os abaixo são o plano inicial.
 | Quadros | O que acontece | Onde |
 |---|---|---|
 | 1–8 | peso no pé de trás, tronco abre 25° para a direita; a tampa recolhe ao peito; o cutelo sobe por fora até atrás do ombro | esquerda (120, -230, 1030); direita **(-400, 300, 1400)**; ponta (-496, 424, 1625) |

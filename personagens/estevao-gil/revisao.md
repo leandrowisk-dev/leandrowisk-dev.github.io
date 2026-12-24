@@ -120,6 +120,11 @@ Inspetor sem problemas nas duas versões: 17 985 e 4 980 triângulos, 1,771 e 1,
 
 **Veredito:** CORREÇÕES NECESSÁRIAS. O golpe está bom; os braços, não.
 
+> **Aviso sobre os números de quadro desta rodada** (acrescentado em 24/12). Os quadros citados para **braços, punhos e mãos** saíram deslocados, por erro das
+> minhas ferramentas. O defeito e a correção continuam valendo; o quadro, não. Os tirados das folhas de perto estão um a menos (o 12 é o 13). Os da régua
+> foram lidos a 24 quadros por segundo em vez de 30: o real é (número − 1) × 1,25 + 1 (o 9 é o 11). Para achar o lugar certo, vale a tabela
+> de braços do `animacao.md`. O quadro da menor, na leve, está certo.
+
 ### O que mudou nos arquivos
 Comparado com a versão aprovada, antes do commit `10917e2`, nos `.glb` da cheia e da leve: malha, UV, pesos, imagens, material e esqueleto **idênticos**; as outras
 seis ações, diferença 0,0; o `attack` antigo é o `work-loop`, diferença 0,0. `.fbx` igual ao `.glb` nas oito ações, até 0,01 mm. Inspetor sem problemas

@@ -192,6 +192,8 @@ Largura de **0,78 m**, fundo de 1,3. O pau fica 0,9 m à frente dos pés: é a c
 | `death` | 80 | ver abaixo | |
 
 ### `attack`: deixa cair e recua um passo
+
+> **O que vale agora:** `attack` e `alert` são de combate e foram refeitos. Tempos e quadros finais em `animacao.md`; os abaixo são o plano inicial.
 | Quadros | O que acontece | Onde |
 |---|---|---|
 | 1–8 | **avança** meio passo (220, pé esquerdo) e leva a ponta do cabo para a direita; o tronco gira 25°; o pau atrasa e abre para fora | direita (-260, -130, 830); esquerda (-245, -417, 859), s 620; ponta do cabo (-200, -1290, 947) |

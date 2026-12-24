@@ -35,7 +35,7 @@ O que sobra:
 - A barra da saia roça o chão: o pano entra até 11 mm e o avesso, que não se vê, até 36. Em piso que desce, isso não abre vão.
 - `death`: ao ajoelhar, debaixo da saia, os joelhos escorregam até 32 mm e as canelas entram 40 no chão (23–24); a tampa entra 16 no 24, ao pousar.
   Deitada, o avesso da saia aparece em até 15 cm².
-- `alert`: a mão roça o vestido 7 mm no 28, ao voltar. O véu assenta nas costas e entra nelas de 13 a 45 mm conforme a ação; por fora vê-se só a queda.
+- `alert`: a mão roça o vestido 7 mm no 28, ao voltar. O véu assenta nas costas; de pé, a raiz dele entra nelas de 13 a 45 mm conforme a ação, por baixo da queda. Caída (`death`, do 58 em diante), ele fica inteiro por cima do vestido.
 - Não há osso de olho: o olhar é a cabeça.
 
 ## Braços dentro do alcance humano

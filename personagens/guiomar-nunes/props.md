@@ -67,4 +67,4 @@ PR.chaves("cheia", quais=[4])                                        # só a cha
   da argola; não brilham como pontos claros.
 - **Chaves encostadas:** há pares de até 8 triângulos que se tocam na cheia (12 na leve), entre olhais vizinhos e argola.
 - **Arestas abertas** (cutelo 44, tampa 230, chaves ~110): dentro das frestas, das travessas, do cabo e dos olhais.
-- **Não conferido:** dedos na pega e no cabo, folga da tampa ao vestido, chaves sobre a saia (faltam o corpo e a roupa dela).
+- Pegas e encaixes no corpo: conferidos no modelo e nas animações (`revisao.md`).

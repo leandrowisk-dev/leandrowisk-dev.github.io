@@ -24,3 +24,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.
 - 2026-12-24 — Animador entregou as ações refeitas (antebraço e `alert` novos). Diretor olhou de perto e aprovou as sete principais; segue para o Revisor.
 - 2026-12-24 — Revisor, rodada 1: aprovado menos a fita do pulso, que sobe e atravessa o braço. Voltou ao Animador.
+- 2026-12-24 — Fita do pulso refeita; Diretor olhou de perto e aprovou. Segue para a rodada 2 do Revisor.
