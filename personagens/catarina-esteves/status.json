@@ -38,10 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T09:14:56+00:00",
-      "estado": "correcao",
-      "nota": "saia e manto: dois acertos de pano"
+      "estado": "aprovado",
+      "nota": "7 ações aprovadas pelo Diretor",
+      "fim": "2026-12-24T12:27:51+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-24T12:27:51+00:00",
+      "estado": "em_andamento",
+      "nota": "Na fila do Revisor"
     }
   },
-  "atualizado": "2026-12-24T11:23:15+00:00",
+  "atualizado": "2026-12-24T12:27:51+00:00",
   "rodada": 4
 }

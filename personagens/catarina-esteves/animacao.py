@@ -10,6 +10,7 @@
     ... animacao.py prova TRAB ação 1,8,18 35/12,90/8 saida.png [versao]       # folha de revisão
 """
 import json
+import os
 import pathlib
 import sys
 
@@ -349,6 +350,51 @@ def _deita_saia(c, M):
     return r
 
 
+def senta_na_saia(c, M, q0=24, q1=31, chao=.006):
+    """death, ao sentar: os dois panos de trás iam sendo espremidos entre a coxa e o chão e viravam do avesso (26 a 28). Entre `q0` e `q1` (quadros, de 1) eles vão direto da
+    pose de um à do outro, no mundo, e o de baixo sobe o que for preciso para a barra não entrar no chão. No fim a frente cede onde a perna a furava."""
+    T = len(M[P + "Hips"])
+    n, i, j = np.arange(T), q0 - 1, q1 - 1
+    ombro = suave(i - 3, i, n) * (1 - suave(j, j + 3, n))                          # onde as emendas são alisadas
+    w = suave(i, j, n)
+    apo = lambda o, F: A.apl(F[o], c.m.cab[o])[:, 0]  # noqa: E731
+    F0 = {o: M[o].copy() for o in SP.NOMES}
+    for l in "ED":
+        for nivel in "12":
+            o = f"sec_saia_T{l}{nivel}"
+            pai, Q = c.m.pai[o], c.m.rest[o][:3, :3]
+            B = F0[o][:, :3, :3] @ Q
+            S = np.linalg.norm(B, axis=1)
+            U = np.linalg.svd(B / S[:, None])
+            R, S, d = U[0] @ U[2], np.log(S), apo(o, F0) - A.apl((F0 if pai in F0 else M)[pai], c.m.cab[o])[:, 0]
+            k = (n > i) & (n < j)
+            mis = lambda x: np.where(k.reshape(-1, *[1] * (x.ndim - 1)), x[i] + (x[j] - x[i]) * w[:, None], x)  # noqa: E731
+            R = np.where(k[:, None, None], A.slerp(np.broadcast_to(R[i], R.shape), np.broadcast_to(R[j], R.shape), w), R)
+            S, d = mis(S), mis(d)
+            R = A.slerp(R, A.de_quat(A.gauss(A.quat(R), 1.0)), ombro)
+            S, d = (x + (A.gauss(x, 1.0) - x) * ombro[:, None] for x in (S, d))
+            G = R * np.exp(S)[:, None] @ tr(Q)
+            M[o] = A.afim(G, A.apl(M[pai], c.m.cab[o])[:, 0] + d - vez(G, c.m.cab[o]))
+        # a barra de trás não afunda
+        o, sobe = f"sec_saia_T{l}2", np.zeros(T)
+        piv = apo(o, M)
+        eixo = A.nrm(np.cross(A.apl(M[o], c.m.cab[o] - [0, 0, .27])[:, 0] - piv, [0, 0, 1.]))
+        vs = []
+        for m in (c.m, c.leve):
+            v = m.verts(*SAIA)
+            v = v[m.W[v][:, m.ossos.index(o)] > .6]
+            vs.append(v[::max(1, len(v) // 150)])
+        for t in range(i - 2, j + 3):
+            V = np.concatenate([m.pele(M, t, v) for m, v in zip((c.m, c.leve), vs)]) - piv[t]
+            for g in range(61):
+                sobe[t] = g
+                if (V @ A.eixo_ang(eixo[t][None], np.array([float(g)]))[0].T)[:, 2].min() + piv[t, 2] >= chao:
+                    break
+        M[o] = A.em_volta(A.eixo_ang(eixo, A.gauss(A.envelope(sobe, 2, 1.2), 1.2)), piv) @ M[o]
+    print("   saia por fora da perna ao sentar (mm, graus):", c.desencosta(M, ["vestido_saia"], ["meia_E", "meia_D"], ["sec_saia_FE1", "sec_saia_FE2", "sec_saia_FD1", "sec_saia_FD2"],
+                                                                         folga=.004, custo=.05, liso=8., peso=suave(i - 6, i - 2, n) * (1 - suave(j + 2, j + 7, n))))
+
+
 def boiar(c):
     """death: o golpe entra na barriga e dobra ela; a direita larga o batedor e aperta o lugar; um passo para trás, outro para segurar, com a esquerda varrendo o ar atrás;
     o pé esquerdo foge como em pedra com limo, a mão esquerda chega ao chão antes dela, senta, o braço cede e ela deita com a direita ainda na barriga."""
@@ -419,8 +465,10 @@ def boiar(c):
     M, rel = c.acao(C, entra=5, sai=-1, entra_panos=2, chao=.040, chao_pano=14, quieto=46, lat=(-60, 95), dobra=62, largo="LR", solto=np.array([110., 14, 80]), liso=6, saia=dict(
         mole=suave(23, 33, n), freia=55, ar=.93, lado=28, k=dict(toca=120000., chao=160000., lim_d=.16, lim_e=(-1., .3), desl=60., escala_armado=.8, amassa=45.),
         alvos=_deita_saia, veste=1.0 * suave(8, 13, n) + (26 + 320 * (1 - suave(23.5, 29, n))) * suave(13, 18, n)))
+    if "SEM_PANO" not in os.environ:
+        senta_na_saia(c, M)
     with A.com_a_malha_final(c):
-        pouso.braco(c, M, "Right", de=27, toca=36, mao=("manto_E", "manto_D", "vestido_corpo"), corpo=("vestido_corpo", "manto_E", "manto_D"), pesa=.7)
+        pouso.braco(c, M, "Right", de=27, toca=36, mao=("manto_E", "manto_D", "vestido_corpo"), corpo=("vestido_corpo", "manto_E", "manto_D"), pesa=.7, giros=(54.53, -57.29, 1.99, 28.99, 12.84, 8.34, 1.82))
     pouso.braco(c, M, "Left", de=31, toca=39)
     fecha(c, M, rel, entra=2, rolha=1 - suave(29, 37, n))
     print("   cordel escorre (graus acima da horizontal, mm dentro):", c.escorre(M, "sec_cordel", "cordel", ["vestido_saia", "faixa", "vestido_corpo", "manto_E", "manto_D", "meia_E", "meia_D"], de=6, quieto=55))
@@ -533,6 +581,125 @@ def _verso(ob, fx, pecas, perto=.010, alto=1.05):
     return volta
 
 
+def _faixa(a, b, c, d, x):
+    """Sobe de a até b, fica em 1, desce de c até d."""
+    return suave(a, b, x) * (1 - suave(c, d, x))
+
+
+def ombro_afinado(ob, fx, eixo=(-.028, 1.180)):
+    """attack 10-15: com o braço cruzado à frente, a frente da cava direita subia por cima do manto e a borda saía em dentes. A manga e a túnica se afinam ali, onde o manto
+    sempre cobre (até 45 mm, liso em volta do braço, as duas camadas juntas), e a barra do manto dobra com menos quina. O que aparece passa a ser a barra dele."""
+    me = ob.data
+    V = np.array([v.co for v in me.vertices])
+    nomes = [g.name for g in ob.vertex_groups]
+    ids = lambda *ps: np.array(sorted({v for p in ps for i in range(*map(int, fx[p])) for v in me.polygons[i].vertices}))  # noqa: E731
+    N, bd = V.copy(), nomes.index(P + "RightArm")
+    # a manga: raio em volta do osso do braço
+    g = ids("vestido_corpo", "manga_D", "manga_boca_D")
+    g = g[V[g, 0] < 0]
+    wa = suave(.35, .70, np.array([sum(k.weight for k in me.vertices[i].groups if k.group == bd) for i in g]))
+    x, r = -V[g, 0], V[g, 1:] - eixo
+    R, t = np.linalg.norm(r, axis=1), np.arctan2(-r[:, 0], r[:, 1])                # t: 0 em cima, 90 graus na frente
+    gr = np.degrees(t)
+    baixo = 1 - suave(150, 180, gr)
+    R2 = R - np.minimum(.8 * R, .045) * _faixa(.165, .205, .235, .300, x) * suave(-10, 35, gr) * baixo * wa
+    fora = ~np.isin(g, ids("manga_boca_D"))
+    k = (x > .17) & (x < .40) & (wa > .05) & fora
+    dt = np.angle(np.exp(1j * (t[:, None] - t[None, k]))) * .075
+    q = np.exp(-(dt ** 2 + (x[:, None] - x[None, k]) ** 2) / (2 * .030 ** 2))
+    w = _faixa(.19, .23, .30, .34, x) * suave(-20, 30, gr) * baixo * wa
+    R3 = R2 * (1 - w) + (q * R2[None, k]).sum(1) / (q.sum(1) + 1e-12) * w
+    dt = np.angle(np.exp(1j * (t[:, None] - t[None, fora]))) * .075                 # o avesso da boca vai com o lado de fora, um pouco mais fundo
+    j = (dt ** 2 + (x[:, None] - x[None, fora]) ** 2).argmin(1)
+    R3 = np.where(fora, R3, R + (R3 - R)[fora][j] - .003 * w)
+    N[g, 1:] = eixo + r * (R3 / R)[:, None]
+    # a barra do manto: pesos e forma alisados pela malha, na frente do ombro
+    fs = [tuple(me.polygons[i].vertices) for p in ("manto_E", "manto_D") for i in range(*map(int, fx[p]))]
+    gm = np.unique(np.concatenate([np.array(f) for f in fs]))
+    _, inv = np.unique(np.round(V[gm], 5), axis=0, return_inverse=True)
+    inv = inv.ravel()
+    onde, n = dict(zip(gm.tolist(), inv.tolist())), inv.max() + 1
+    L = np.zeros((n, n))
+    for f in fs:
+        for a, b in zip(f, f[1:] + f[:1]):
+            if onde[a] != onde[b]:
+                L[onde[a], onde[b]] = L[onde[b], onde[a]] = 1
+    L /= np.maximum(L.sum(1, keepdims=True), 1)
+    c = np.zeros((n, 3))
+    c[inv] = V[gm]
+    W = np.zeros((n, len(nomes)))
+    for i, j in zip(gm, inv):
+        W[j] = 0
+        for h in me.vertices[i].groups:
+            W[j, h.group] = h.weight
+    p = (_faixa(.12, .16, .24, .27, -c[:, 0]) * _faixa(1.09, 1.13, 1.20, 1.24, c[:, 2]) * suave(.04, .08, -c[:, 1]))[:, None]
+    for _ in range(4):
+        W += .5 * p * (L @ W - W)
+    pf = (suave(.10, .14, -c[:, 0]) * suave(1.05, 1.10, c[:, 2]) * suave(0, .04, -c[:, 1]))[:, None]
+    for _ in range(6):
+        for l in (.5, -.52):
+            c = c + l * pf * (L @ c - c)
+    N[gm] = c[inv]
+    for i, j in zip(gm.tolist(), inv.tolist()):
+        if p[j, 0] > 0:
+            for h in [h.group for h in me.vertices[i].groups]:
+                ob.vertex_groups[h].remove([i])
+            m4 = np.argsort(-W[j])[:4]
+            for h in m4[W[j, m4] > 1e-4]:
+                ob.vertex_groups[int(h)].add([i], float(W[j, h] / W[j, m4].sum()), "REPLACE")
+    d = np.linalg.norm(N - V, axis=1)
+    for i in np.nonzero(d > 1e-6)[0]:
+        me.vertices[int(i)].co = N[i]
+    print(f"   ombro direito afinado: {int((d > 1e-4).sum())} vértices, até {d.max() * 1000:.0f} mm")
+
+
+def saia_de_baixo_recolhe(ob, fx, quanto=.006):
+    """death 25-30: o linho furava a lã acima da barra. O que fica coberto pela saia leva os pesos dela e recua."""
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    verso = _verso(ob, fx, ["saia_de_baixo"], perto=.002, alto=0)
+    A.pesos_de(ob, fx, ["saia_de_baixo"], ["vestido_saia"], .03, .05)
+    arv = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(me.polygons[i].vertices) for i in range(*map(int, fx["vestido_saia"]))])
+    nov = {}
+    for i in {v for k in range(*map(int, fx["saia_de_baixo"])) for v in me.polygons[k].vertices}:
+        co = me.vertices[i].co
+        nor = arv.find_nearest(co)[1]
+        d = nor.copy()
+        d.z = 0
+        nov[i] = co - d.normalized() * quanto * float(suave(.135, .160, co.z))
+    for i, c in nov.items():
+        me.vertices[i].co = c
+    verso()
+
+
+def boca_por_dentro(ob, fx, folga=.008):
+    """O avesso da boca da manga (escuro) sobe por dentro dela: onde a manga recuou, ele aparecia em riscos. Volta para `folga` abaixo."""
+    from mathutils.bvhtree import BVHTree
+    me, n = ob.data, 0
+    for l in "ED":
+        for _ in range(5):                                                         # vértices e meios de aresta, dos dois lados
+            arv = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(me.polygons[i].vertices) for i in range(*map(int, fx["manga_" + l]))])
+            boca = [tuple(me.polygons[i].vertices) for i in range(*map(int, fx["manga_boca_" + l]))]
+            punho = max(abs(me.vertices[v].co.x) for f in boca for v in f) - .012   # a beirada da boca fica onde está
+            nov = {}
+            for f in boca:
+                for a, b in zip(f, f[1:] + f[:1]):
+                    for k in (0, .5):
+                        co = me.vertices[a].co.lerp(me.vertices[b].co, k)
+                        q, nor, _, d = arv.find_nearest(co, .03)
+                        if q is None or abs(co.x) > punho:
+                            continue
+                        s = (co - q).dot(nor)
+                        if abs(s) > .8 * d and s > -folga:
+                            for v in {a, b} if k else {a}:
+                                if abs(me.vertices[v].co.x) < punho and (v not in nov or nov[v].length < s + folga):
+                                    nov[v] = nor * (s + folga)
+            for v, x in nov.items():
+                me.vertices[v].co -= x
+            n = max(n, len(nov))
+    print("   avesso da boca recuou:", n, "vértices")
+
+
 def manto_com_a_manga(ob, versao, fx):
     """O manto passa por cima do ombro: leva os pesos da túnica e da manga que estão debaixo dele, e a manga não o fura quando o braço sobe ou cruza.
     Na frente do ombro a passagem do peito para o braço é mais larga, para o manto não se amarrotar na dobra."""
@@ -544,7 +711,10 @@ def manto_com_a_manga(ob, versao, fx):
     A.pesos_de(ob, fx, ["manga_E", "manga_D", "vestido_corpo"], manto, .03, .05, onde=lambda c: suave(1.15, 1.22, c[2]))
     manga_por_baixo(ob, fx)
     manto_por_cima(ob, versao)
+    ombro_afinado(ob, fx)
+    boca_por_dentro(ob, fx)
     verso()
+    saia_de_baixo_recolhe(ob, fx)
     print(f"[catarina-esteves] {versao}: {n} vértices do manto andam com a túnica e a manga")
 
 

@@ -32,10 +32,10 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 0,2 / 1,0 | 0,4 / 1,1 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,3 / 0,9 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,3 / 0,8 | 0 / 0 | não | 0,0 |
-| `death` | 0,0 / 0,0 | 0,1 / 0,3 até largar | **41 / 22** no 27, ao sentar | não | 0,0 no começo |
+| `death` | 0,0 / 0,0 | 0,1 / 0,3 até largar | **20 / 14** no 26 e 24, ao sentar | não | 0,0 no começo |
 
 Avesso da saia à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve): `idle-loop` 1 / 0,5; `walk-loop` 2,5 / 2; `run-loop` **22 / 59**;
-`attack` 1 / 2; `hit` 0,5 / 1; `alert` 0,5 / 1; `death` 5,4 / 4,4.
+`attack` 1 / 2; `hit` 0,5 / 1; `alert` 0,5 / 1; `death` 6,4 / 4,9.
 
 **Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py catarina-esteves [leve]`, mm entre o chão e o ponto mais baixo de cada parte, no `.glb`):
 
@@ -50,7 +50,7 @@ O que pende (cheia / leve): cordel, pontas do manto e pontas do lenço, medidos 
 
 | | Acima do horizonte | Dentro do corpo ou da saia | Na pá |
 |---|---|---|---|
-| Cordel | nunca | `death` 20–28: até 36 / 24 mm na dobra da saia, 3 ou 4 quadros; 5 no `walk-loop`; 0 nas outras | não |
+| Cordel | nunca | `death` 20–28: até 38 / 22 mm na dobra da saia, 4 ou 2 quadros; 5 no `walk-loop`; 0 nas outras | não |
 | Pontas do manto | só na `death`, deitada, com o corpo em cima delas | 0; na `death`, presas debaixo das costas | não |
 | Pontas do lenço | sempre: são duas orelhas curtas de nó, tesas, que só tremem com a cabeça | até 2 mm | não |
 
@@ -66,14 +66,24 @@ O `base` ajusta a cópia de trabalho (`manto_com_a_manga`, em `animacao.py`), se
 - o manto leva os pesos da túnica e da manga que estão debaixo dele, com passagem mais larga na frente do ombro, para não se amarrotar na dobra;
 - cada vértice do manto sai para fora o que faltava para a manga nunca o furar, até 12 mm na cheia e 20 na leve (na leve a manga também recua até 14). Os valores saíram de 72 poses das sete ações e estão em
   `acerto_manto.json`; se a malha mudar, o comando para e pede tabela nova;
+- `ombro_afinado` (só o direito): com o braço cruzado à frente, a frente da cava subia por cima do manto e a borda saía em dentes (`attack` 10–15). A túnica e a manga se afinam ali, onde o manto sempre
+  cobre (até 47 mm, liso em volta do braço), e a barra do manto dobra com menos quina. O que se vê agora é a barra do manto;
+- `boca_por_dentro`: o avesso da boca das mangas recua até 8 mm. Ele furava a manga esquerda da cheia em dois riscos escuros, já no `idle-loop`;
 - o verso escuro (`forro`) segue a face de fora.
+
+`saia_de_baixo_recolhe` faz o mesmo na barra: o linho coberto pela lã leva os pesos dela e recua 6 mm. Saíram os pontos brancos da `death`, 23–31.
+
+`senta_na_saia` (`death`, 24–31): os dois panos de trás eram espremidos entre a coxa e o chão e viravam do avesso (aba escura do 26 ao 28). Agora vão direto da pose do 24 à do 31 e a barra de trás fica fora do chão:
+nesse trecho giravam até 65° num quadro; agora, no máximo 16°.
+
 Os braços são resolvidos contra a roupa de antes do ajuste (`guarda_antes`): por isso `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit` e `alert` têm exatamente os movimentos já aprovados.
 O `_mixamo.fbx` não passa por isso e continua como estava.
 
 Fraco ou simplificado:
 - `run-loop`: o avesso da barra aparece por um ou dois quadros, mais na leve.
-- `death`, 24–29: a saia sob o corpo passa por baixo do chão (até 150 mm, no 26) e a coxa a atravessa, no lado em que ela se senta; no 26 e no 28 vê-se uma prega funda no quadril esquerdo.
-- `attack`, 11–14: na dobra da frente do ombro direito, a beira do manto ainda faz um bico de uns 2 cm. O mesmo no ombro esquerdo na `death`, 15–17, e no direito no `hit`, 5. Não há mais serrilha nem buraco.
+- `death`, 24–29: a saia sob o corpo passa por baixo do chão (até 150 mm, no 26) e a perna a atravessa até 20 mm por baixo, no lado em que ela se senta. Só se vê sem o chão.
+- `attack`, 11–13: na frente do ombro direito a barra do manto faz uma dobra em V de 1 a 2 cm, lisa. No ombro esquerdo, na `death`, 15–17, ainda há um bico de uns 2 cm.
+- `death`, leve: olhando de frente para dentro da saia aberta, vê-se um remendo claro do `forro` no avesso de trás.
 - `death`, do 44 em diante: o remendo da saia fica meio engolido pela prega.
 - `death`, 19–26: o cordel tem um osso só e fica reto; enquanto ela senta, ele aponta para o lado, por cima da saia, 10° abaixo da horizontal no pior quadro.
 - O alto do braço corre por dentro do manto (até 50 mm), como já é no descanso: não se vê.

@@ -34,9 +34,9 @@
       "fim": "2026-12-23T13:49:24+00:00"
     },
     "animador": {
-      "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "correcao",
-      "nota": "Corrigindo braços e alerta"
+      "inicio": "2026-12-24T12:27:51+00:00",
+      "estado": "em_andamento",
+      "nota": "Refazendo ataque, alerta e queda"
     },
     "revisor": {
       "inicio": "2026-12-24T00:49:37+00:00",
@@ -50,6 +50,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T02:28:54+00:00",
+  "atualizado": "2026-12-24T12:27:51+00:00",
   "rodada": 7
 }
