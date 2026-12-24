@@ -97,3 +97,12 @@ Arquivo `personagens/venancio-cardo/acoes/venancio_acoes.glb` (1,9 MB, só esque
 | `harvest` | 1,40 s | 0,40 s | mão esquerda | 0,93 s | Colher |
 - **Emenda:** `attack_2` e `attack_3` começam na pose do golpe anterior aos 0,37 s. Guardar o toque até lá e trocar sem mistura.
 - **Cuidar ao pôr:** o alcance pleno é 1,35 a 1,50 m (1,70 no terceiro), e o golpe do jogo pega a 2,0 m. Um rastro ou onda curta tem de cobrir a diferença, sem encurtar o golpe do vale. O ritmo medido não pode cair.
+
+**Chegaram três das onze (2026-12-24), no mesmo `venancio_acoes.glb` (13 ações, 2,4 MB), não testadas no jogo:**
+| Ação | Dura | Efeito | Cancela | Cuidar |
+|---|---|---|---|---|
+| `shovel_smash` | 1,27 s | 0,45 s | 0,85 s | Dano de 0,42 a 0,48 s, ponta a 1,70 m. Repetir: cortar em 0,85 s, mistura 0,10 s |
+| `snuff` | 1,07 s | 0,35 s | 0,60 s | Velas apagam de 0,28 a 0,35 s; o fogo sai do centro do corpo |
+| `ult_tenebrae` | 1,47 s | 0,60 s | 0,83 s | Voltar a andar: mistura 0,20 a 0,25 s |
+
+O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra conta 7. A seguir: `dash`, `scythe_spin`, `ult_white_night`.
