@@ -25,11 +25,12 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 **Depois da tabela, o livro de classes do jogo (2026-12-24).** O livro está em `jogos/vilar-do-ermo/livro/`, no branch do Estúdio de Jogos. Ordem:
 
 1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
-2. Linha Do Claustro (as armas e peças dos itens 3 a 6 já vão sendo desenhadas) (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
+2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
 3. Gadanha (arma comprida, usa os golpes que já existem).
 4. Pega curta (3 golpes em sequência e 1 forte), Matraca e linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário.
 6. Gigante do Ossário (até 25 mil triângulos).
+   Os itens 3 a 6 já estão desenhados: `venancio-cardo/kits/design-armas-novas.md` e `gigante-do-ossario/design.md`.
 7. Capitão sem Paga, a segunda classe. As outras vêm depois, uma por vez.
 
 **Ações próprias do Necromante** (segundo do efeito; leva em que entram no jogo). Todas têm reserva, nenhuma trava o jogo:

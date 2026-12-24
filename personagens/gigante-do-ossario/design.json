@@ -1,0 +1,105 @@
+{
+  "nome": "gigante-do-ossario",
+  "nome_exibicao": "Gigante do Ossário",
+  "tipo": "criatura",
+  "estado": "papel; nada modelado",
+  "estilo": "3D realista, riggado (esqueleto proprio)",
+  "altura_m": 3.5,
+  "duracao_em_jogo_s": 12,
+  "substitui": "tres lacaios",
+  "silhueta": {
+    "forma_base": "portal torto: dois pilares, verga pesada e pes redondos",
+    "elemento_marcante": "o vao livre de 1,06 x 2,50 m, por onde se ve o chao"
+  },
+  "paleta": {
+    "osso_claro": "#CBBE9C",
+    "osso_velho": "#9C8F72",
+    "terra": "#4A4034",
+    "miolo": "#2B2723",
+    "luz_dos_mortos": "#3DFFC4"
+  },
+  "paleta_uso": {
+    "osso_claro": "cobertura da verga, cranios, batentes, beira dos raios dos pes",
+    "osso_velho": "pilares e costas da verga",
+    "terra": "pes, canelas ate z 0,70 e cavidades",
+    "miolo": "entre os ossos, orbitas, dentro do nicho e faces de junta",
+    "luz_dos_mortos": "fundo do nicho e aneis das ancas e joelhos; so ai"
+  },
+  "materiais": {
+    "osso_claro": {"metalico": 0, "rugosidade": 0.7},
+    "osso_velho": {"metalico": 0, "rugosidade": 0.8},
+    "terra": {"metalico": 0, "rugosidade": 0.95},
+    "miolo": {"metalico": 0, "rugosidade": 0.9},
+    "luz_dos_mortos": {"metalico": 0, "rugosidade": 0.4, "emissao": 3.0, "emissao_ao_pisar": 5.0}
+  },
+  "medidas_m": {
+    "largura_no_chao": 2.97,
+    "verga": {"largura": 2.5, "fundo": 0.9, "z": [2.5, 3.5], "z_nas_pontas": 3.3, "canto_direito_mais_baixo": 0.25, "pende_para_a_frente": 0.2, "oca_por_baixo": 0.2},
+    "vao": {"largura": 1.06, "altura": 2.5, "raio_dos_cantos": 0.3},
+    "pilar": {"diametro": 0.64, "x": 0.93, "gargalo_do_joelho": 0.34, "joelho_z": 1.05},
+    "pe": {"diametro": 0.95, "altura": 0.36, "x": 1.01},
+    "nicho": [0.24, 0.26, 0.16],
+    "cranio": {"largura": 0.145, "fundo": 0.185, "centro_z": 2.95},
+    "batente": {"folha": 0.54, "folhas": 2, "ossos_z": [1.15, 1.45, 1.75], "rebaixo": 0.06},
+    "fresta": {"parado": 0.02, "aberta": 0.06}
+  },
+  "pecas": [
+    {"nome": "miolo_da_verga", "cor": "miolo", "obrigatoria": true, "osso": "pelvis; verga_E; verga_D", "triangulos": {"cheia": 1400, "leve": 500}},
+    {"nome": "cranios", "cor": "osso_claro", "obrigatoria": true, "quantidade": 16, "onde": "10 na frente, 5 de cada lado do nicho; 3 em cada topo lateral", "osso": "pelvis; verga_E; verga_D", "triangulos": {"cheia": 4480, "leve": 1440}, "notas": "adultos, todos do mesmo tamanho; 2 modelos e 3 giros"},
+    {"nome": "cobertura", "cor": "osso_claro", "obrigatoria": true, "quantidade": 36, "onde": "ossos compridos da frente para tras, 2 camadas", "osso": "pelvis; verga_E; verga_D", "triangulos": {"cheia": 2160, "leve": 650}},
+    {"nome": "ossos_soltos", "cor": "osso_claro", "obrigatoria": false, "quantidade": 4, "osso": "solto_1 a solto_4", "triangulos": {"cheia": 1000, "leve": 240}},
+    {"nome": "costas_da_verga", "cor": "osso_velho", "obrigatoria": false, "quantidade": 16, "osso": "pelvis; verga_E; verga_D", "triangulos": {"cheia": 960, "leve": 0}, "notas": "topos de femur; pintados na leve"},
+    {"nome": "coxas", "cor": "osso_velho", "obrigatoria": true, "osso": "coxa_*; fiada_*", "triangulos": {"cheia": 4360, "leve": 1700}},
+    {"nome": "canelas", "cor": "osso_velho", "obrigatoria": true, "osso": "canela_*", "triangulos": {"cheia": 2400, "leve": 900}},
+    {"nome": "pes", "cor": "terra", "obrigatoria": true, "onde": "9 ossos em raio e 4 omoplatas", "osso": "pe_*", "triangulos": {"cheia": 3000, "leve": 1200}},
+    {"nome": "batentes", "cor": "osso_claro", "obrigatoria": true, "osso": "batente_*", "triangulos": {"cheia": 2400, "leve": 900}},
+    {"nome": "frestas_e_nicho", "cor": "luz_dos_mortos", "obrigatoria": true, "osso": "pelvis; coxa_*; canela_*", "triangulos": {"cheia": 600, "leve": 200}}
+  ],
+  "limite_triangulos": 25000,
+  "triangulos_previstos": {"cheia": 22760, "leve": 7730},
+  "limite_triangulos_leve": 10900,
+  "textura": {"cheia": 2048, "leve": 1024, "materiais": 1, "desenhos": 1},
+  "esqueleto": {
+    "tipo": "proprio",
+    "motivo": "sem coluna, cabeca, bracos nem maos; pernas nas pontas de uma viga",
+    "regra": "um osso por vertice; giro sem escala; so root, pelvis e, ao desfazer, os blocos se movem",
+    "ossos": [
+      {"nome": "root", "pai": null, "cabeca_m": [0, 0, 0]},
+      {"nome": "pelvis", "pai": "root", "cabeca_m": [0, 0, 2.95]},
+      {"nome": "verga_E", "pai": "pelvis", "cabeca_m": [0.42, 0, 2.95], "limite": 6},
+      {"nome": "verga_D", "pai": "pelvis", "cabeca_m": [-0.42, 0, 2.95], "limite": 6},
+      {"nome": "coxa_E", "pai": "pelvis", "cabeca_m": [0.93, 0, 2.62], "limite": {"X": [-30, 30], "Y": [-10, 10]}},
+      {"nome": "coxa_D", "pai": "pelvis", "cabeca_m": [-0.93, 0, 2.62], "limite": {"X": [-30, 30], "Y": [-10, 10]}},
+      {"nome": "fiada_E", "pai": "coxa_E", "cabeca_m": [0.93, 0, 1.85], "limite": 4},
+      {"nome": "fiada_D", "pai": "coxa_D", "cabeca_m": [-0.93, 0, 1.85], "limite": 4},
+      {"nome": "canela_E", "pai": "fiada_E", "cabeca_m": [0.93, 0, 1.05], "limite": {"X": [0, 40]}},
+      {"nome": "canela_D", "pai": "fiada_D", "cabeca_m": [-0.93, 0, 1.05], "limite": {"X": [0, 40]}},
+      {"nome": "pe_E", "pai": "canela_E", "cabeca_m": [0.98, 0, 0.36], "limite": 30},
+      {"nome": "pe_D", "pai": "canela_D", "cabeca_m": [-0.98, 0, 0.36], "limite": 30},
+      {"nome": "batente_E1", "pai": "fiada_E", "cabeca_m": [0.6, -0.26, 1.45], "limite": {"Z": [0, 90]}},
+      {"nome": "batente_E2", "pai": "batente_E1", "cabeca_m": [0.6, 0.28, 1.45], "limite": {"Z": [0, 180]}},
+      {"nome": "batente_D1", "pai": "fiada_D", "cabeca_m": [-0.6, 0.26, 1.45], "limite": {"Z": [0, 90]}},
+      {"nome": "batente_D2", "pai": "batente_D1", "cabeca_m": [-0.6, -0.28, 1.45], "limite": {"Z": [0, 180]}},
+      {"nome": "solto_1", "pai": "pelvis", "cabeca_m": [0.8, 0.1, 3.3], "mola": 8},
+      {"nome": "solto_2", "pai": "pelvis", "cabeca_m": [0.25, -0.15, 3.42], "mola": 8},
+      {"nome": "solto_3", "pai": "pelvis", "cabeca_m": [-0.35, 0.15, 3.4], "mola": 8},
+      {"nome": "solto_4", "pai": "pelvis", "cabeca_m": [-1.05, 0, 3.05], "mola": 8}
+    ],
+    "colisao": {"capsulas": 2, "diametro_m": 0.95, "vao_livre": true}
+  },
+  "acoes": [
+    {"nome": "spawn", "quadros": 49, "dura_s": 1.6, "loop": false, "efeito_s": [1.4], "obrigatoria": true},
+    {"nome": "idle-loop", "quadros": 121, "dura_s": 4.0, "loop": true, "efeito_s": [], "obrigatoria": true},
+    {"nome": "walk-loop", "quadros": 91, "dura_s": 3.0, "loop": true, "efeito_s": [0.7, 2.2], "velocidade_m_s": 0.7, "passo_m": 1.05, "obrigatoria": true},
+    {"nome": "stomp-loop", "quadros": 91, "dura_s": 3.0, "loop": true, "efeito_s": [0.7, 2.2], "pe_no_alto_m": 0.4, "aviso_s": [0.35, 0.62], "obrigatoria": true},
+    {"nome": "hit", "quadros": 16, "dura_s": 0.5, "loop": false, "efeito_s": [], "somada": true, "obrigatoria": true},
+    {"nome": "death", "quadros": 76, "dura_s": 2.5, "loop": false, "efeito_s": [0.95], "parado_s": 1.6, "obrigatoria": true},
+    {"nome": "embrace", "quadros": 151, "dura_s": 5.0, "loop": false, "efeito_s": [0.55], "segura_ate_s": 4.55, "obrigatoria": false},
+    {"nome": "collapse", "quadros": 55, "dura_s": 1.8, "loop": false, "efeito_s": [1.05], "obrigatoria": false},
+    {"nome": "gate_close", "quadros": 25, "dura_s": 0.8, "loop": false, "efeito_s": [0.6], "obrigatoria": false},
+    {"nome": "gate-loop", "quadros": 121, "dura_s": 4.0, "loop": true, "efeito_s": [], "obrigatoria": false}
+  ],
+  "compasso": {"pisada_s": 1.5, "raio_do_dano_m": 3.0, "depois_do_spawn_entrar_em_s": 0.9, "pisadas_em_12_s": 8, "ultima_s": 11.9},
+  "nao_incluir": ["cabeca", "maos", "costelas em volta do vao", "sangue", "pano", "corda", "armas", "cranios pequenos"],
+  "a_combinar": ["de lado perde o vao: sobra de 25 graus ao pisar", "variacoes agora ou depois", "colapso de 6 m completado pelo jogo", "nicho vazio (novo)"]
+}

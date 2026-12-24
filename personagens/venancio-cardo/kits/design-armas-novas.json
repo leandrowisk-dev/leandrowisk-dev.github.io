@@ -1,0 +1,232 @@
+{
+  "nome": "venancio-cardo",
+  "documento": "kits, armas novas, mao esquerda e linha Da Cova",
+  "estado": "papel; nada modelado",
+  "convencoes": "as do ../kits.json: frente -Y, esquerda dele +X, mm, campos _m em metros; arma comprida com z a partir da ponteira; arma curta com z 0 no meio da pega (z 1156 da comprida); angulo na cintura 0 = frente, + = esquerda dele",
+  "arquivos": {"armas": "arma_<gadanha|matraca|raspadeira>_t<n>.glb", "esquerda": "esquerda_<rolo|candeia|relicario>_t<n>.glb", "da_cova": "<encaixe>_t<n>c.glb"},
+  "nao_muda": ["corpo", "habito", "livro", "tinteiro", "terco", "bota de pano", "coluna das costas", "acoes aprovadas", "os 91 ossos"],
+  "osso_novo": {"nome": "sec_matraca_1", "pai": "mixamorig:RightHand", "origem_na_arma_mm": [0, 9, 95], "eixo": "X", "graus": {"descanso": 0, "aberta": 58, "limite": 62}, "animado": "quadro a quadro; sem mola"},
+  "um_modelo_por_peca": true,
+  "paleta": {
+    "couro_cru": {"hex": "#B58E5E", "metalico": 0, "rugosidade": 0.82},
+    "corda_clara": {"hex": "#B7A57C", "metalico": 0, "rugosidade": 0.92},
+    "castanho_cru": {"hex": "#9A7A50", "metalico": 0, "rugosidade": 0.8},
+    "madeira_batida": {"hex": "#B99A6C", "metalico": 0, "rugosidade": 0.45},
+    "ferro_velho": {"hex": "#6F6A64", "metalico": 1, "rugosidade": 0.62},
+    "ferro_limpo": {"hex": "#A8A29A", "metalico": 1, "rugosidade": 0.34},
+    "lama": {"hex": "#3A2F25", "metalico": 0, "rugosidade": 0.55},
+    "pano_saco": {"hex": "#4A3D30", "metalico": 0, "rugosidade": 0.95},
+    "madeira": {"hex": "#584A3C", "metalico": 0, "rugosidade": 0.85},
+    "bronze": {"hex": "#7D6238", "metalico": 1, "rugosidade": 0.6},
+    "osso_cru": {"hex": "#B8A983", "metalico": 0, "rugosidade": 0.8},
+    "pergaminho": {"hex": "#C2AE84", "metalico": 0, "rugosidade": 0.82},
+    "tinta": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.6},
+    "luz_dos_mortos": {"hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.35, "emissao": 1.6}
+  },
+  "tons_pintados": {
+    "couro_cru": {"crista": "#CDA878", "vale": "#6B4E30"},
+    "lama": {"seca": "#6A5844"},
+    "ferro_velho": {"ferrugem": "#6B4630"},
+    "luz_dos_mortos": {"veio_do_chifre": "#2C6B5C"}
+  },
+  "pecas": [
+    {
+      "id": "arma_gadanha", "nome": "Gadanha de feno", "encaixe": "arma", "maos": 2,
+      "distingue": "um 7 enorme e vazio: cabo a prumo e lamina deitada de 0,9 m por cima da cabeca; duas pegas no cabo",
+      "triangulos": {"cheia": 8200, "leve": 2300}, "textura": {"cheia": 1024, "leve": 512},
+      "ponto_do_efeito": [361, -251, 2190],
+      "alcance_m": {"livro": 2.6, "corpo_calculado": 1.7, "resto": "rasto da lamina, desenhado pelo jogo"},
+      "excecoes": {"topo": 2258, "raio": 900},
+      "partes": [
+        {"nome": "cabo", "forma": "haste torta da familia ate 1795, sem talhos; dai reto", "material": "madeira", "medidas_mm": {"ponteira_z": 0, "topo_z": 2130, "diametro_em_cima": 38}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 2900, "leve": 700}},
+        {"nome": "pega", "forma": "couro enrolado", "material": "couro_cru", "medidas_mm": {"diametro": 37, "z": [1066, 1246]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 500, "leve": 140}},
+        {"nome": "manipulos", "forma": "2 tocos torneados com cunha no pe", "material": "madeira", "medidas_mm": {"z": [510, 1010], "diametro": 28, "comprimento": 105, "cabeca_diametro": 34, "direcao_xy": [-0.57, -0.82]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 700, "leve": 160}},
+        {"nome": "encaixe", "forma": "espigao, argola, cunha e 6 voltas de corda", "material": "ferro_velho; corda_clara", "medidas_mm": {"espigao": [90, 20, 8], "espigao_z": [2020, 2110], "argola_altura": 34, "argola_diametro": 50, "argola_z": 2070, "cunha": 40}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 900, "leve": 260}},
+        {"nome": "lamina", "forma": "comprida, quase direita, a 100 graus do cabo; fio para baixo, com 3 dentes rasos", "material": "ferro_velho; fio em ferro_limpo", "medidas_mm": {"plano": "x = 0,82 u; y = -0,57 u", "costas_u_z": [[0, 2094], [120, 2138], [260, 2184], [420, 2224], [580, 2249], [720, 2258], [820, 2254], [880, 2240]], "largura_por_u": [[0, 95], [260, 84], [580, 62], [820, 30], [880, 6]], "chapa": 3, "nervo": [12, 8]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 1500, "leve": 560}},
+        {"nome": "sino", "forma": "o de hoje", "material": "bronze", "medidas_mm": {"suspensao": [0, -72, 1790]}, "osso": "sec_campainha_1", "triangulos": {"cheia": 1700, "leve": 480}}
+      ],
+      "acoes": {"scythe_spin": {"efeito_s": 0.45, "repete_s": 0.95, "ponto_de_montagem": "o da ../animacao.md"}},
+      "folgas_mm": {"capuz_parado": 250, "capuz_correndo": 40, "mao_esquerda_dos_manipulos": 30}
+    },
+    {
+      "id": "arma_matraca", "nome": "Matraca", "encaixe": "arma", "maos": 1,
+      "distingue": "duas tabuas que se abrem em V; as faces de dentro, claras, piscam a cada estalo",
+      "triangulos": {"cheia": 4200, "leve": 1500}, "textura": {"cheia": 1024, "leve": 512},
+      "ponto_do_efeito": [0, -10, 245],
+      "partes": [
+        {"nome": "cabo", "forma": "pega de couro e pomo", "material": "couro_cru; castanho_cru", "medidas_mm": {"diametro": 37, "z": [-80, 80], "pomo": 46}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 800, "leve": 300}},
+        {"nome": "tabua_fixa", "forma": "cantos de cima boleados, 2 nervos por fora", "material": "castanho_cru; madeira_batida", "medidas_mm": {"tamanho": [130, 15, 300], "z": [95, 395]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 1100, "leve": 420}},
+        {"nome": "tabua_que_bate", "forma": "igual, por tras", "material": "castanho_cru; madeira_batida", "medidas_mm": {"tamanho": [130, 15, 300], "vao_em_descanso": 2}, "osso": "sec_matraca_1", "triangulos": {"cheia": 1100, "leve": 420}},
+        {"nome": "dobradica", "forma": "3 elos e um pino", "material": "bronze", "medidas_mm": {"pino": [9, 138], "z": 95}, "osso": "mixamorig:RightHand; elo do meio sec_matraca_1", "triangulos": {"cheia": 600, "leve": 160}},
+        {"nome": "dentes", "forma": "5 botoes e 5 covas", "material": "madeira_batida", "medidas_mm": {"diametro": 22, "altura": 8}, "osso": "sec_matraca_1", "triangulos": {"cheia": 600, "leve": 200}}
+      ],
+      "movimento": {"segundo_grau": [[0, 0], [0.08, 0], [0.27, 58], [0.33, 20], [0.35, 0], [0.38, 9], [0.43, 0]], "efeito_s": 0.35, "repete_s": 0.6, "quinto_estalo": {"abre": 62, "efeito_s": 0.45, "ressaltos": 2}, "summon": "um estalo a 0,40 s", "order": "um estalo a 0,35 s"},
+      "sem_campainha": true,
+      "folgas_mm": {"antebraco": 60, "capuz": 80, "pena_do_tinteiro": 30}
+    },
+    {
+      "id": "arma_raspadeira", "nome": "Raspadeira de copista", "encaixe": "arma", "maos": 1,
+      "distingue": "cabo claro e comprido, lamina limpa em folha, gasta de um lado so; le-se pelo risco do golpe",
+      "triangulos": {"cheia": 2600, "leve": 900}, "textura": {"cheia": 512, "leve": 256},
+      "ponto_do_efeito": [0, 0, 190],
+      "partes": [
+        {"nome": "cabo", "forma": "osso com 4 facetas gastas do polegar", "material": "osso_cru", "medidas_mm": {"z": [-92, 86], "diametro_na_pega": 37, "diametro_no_fim": 30}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 1000, "leve": 340}},
+        {"nome": "virola", "forma": "anel; manchas de tinta pintadas", "material": "bronze", "medidas_mm": {"altura": 16, "diametro": 34}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 300, "leve": 100}},
+        {"nome": "lamina", "forma": "folha de ponta redonda; cova do gasto do lado do polegar (+x), direita do outro", "material": "ferro_limpo", "medidas_mm": {"z": [98, 248], "largura": 56, "mais_larga_a": 60, "costas": 5, "cova": [80, 8], "raio_da_ponta": 9}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 1000, "leve": 380}},
+        {"nome": "tira", "forma": "linho, 2 voltas no fim do cabo", "material": "corda_clara", "medidas_mm": {"largura": 20}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 300, "leve": 80}}
+      ],
+      "leitura": {"exagero_da_lamina": 3.5, "parado_mao_m": {"do_eixo": 0.45, "a_frente": 0.35}, "risco_do_golpe": "branco frio, 3 curtos e o 4o comprido, a raspar para si", "faisca_quadros": 2}
+    },
+    {
+      "id": "esquerda_rolo", "nome": "Rolo dos mortos", "encaixe": "esquerda",
+      "distingue": "rolo claro a prumo na anca esquerda, com duas linhas acesas: as duas cargas",
+      "triangulos": {"cheia": 1900, "leve": 620}, "textura": {"cheia": 512, "leve": 256},
+      "partes": [
+        {"nome": "rolo", "forma": "cilindro de pergaminho, ponta solta colada", "material": "pergaminho", "medidas_mm": {"diametro": 84, "altura": 270, "ponta": [84, 110]}, "z_m": [0.545, 0.875], "osso": "peso de um ponto da saia", "triangulos": {"cheia": 900, "leve": 280}},
+        {"nome": "botoes_e_cordao", "forma": "2 botoes torneados e um cordao", "material": "castanho_cru; corda_clara", "medidas_mm": {"botao": [50, 30]}, "osso": "peso de um ponto da saia", "triangulos": {"cheia": 600, "leve": 200}},
+        {"nome": "linhas", "forma": "2 linhas de letra em volta; uma por carga", "material": "luz_dos_mortos", "medidas_mm": {"altura": 9, "do_alto": [80, 190]}, "osso": "peso de um ponto da saia", "triangulos": {"cheia": 200, "leve": 80}},
+        {"nome": "argola_e_lacadas", "forma": "argola em D e 2 lacadas", "material": "bronze; couro_cru", "medidas_mm": {"lacada": [5, 40]}, "osso": "mixamorig:Hips; lacadas para o ponto da saia", "triangulos": {"cheia": 200, "leve": 60}}
+      ]
+    },
+    {
+      "id": "esquerda_candeia", "nome": "Candeia de finados", "encaixe": "esquerda",
+      "distingue": "caixa pequena de luz fria na anca esquerda; dentro, uma folha com nomes, nunca chama",
+      "triangulos": {"cheia": 2400, "leve": 780}, "textura": {"cheia": 512, "leve": 256},
+      "partes": [
+        {"nome": "caixa", "forma": "4 colunas, fundo, telhado de 4 aguas, argola", "material": "castanho_cru; bronze", "medidas_mm": {"caixa": [104, 104, 130], "telhado": 50, "coluna": 12, "total": 190}, "z_m": [0.68, 0.87], "osso": "peso de um ponto da saia", "triangulos": {"cheia": 1700, "leve": 560}},
+        {"nome": "vidros", "forma": "4 placas de chifre abauladas, opacas, luz pintada, folha a escuro", "material": "luz_dos_mortos", "medidas_mm": {"placa": [74, 104], "abaulado": 5}, "osso": "peso de um ponto da saia", "triangulos": {"cheia": 500, "leve": 160}},
+        {"nome": "argola_e_lacadas", "forma": "argola em D e 2 lacadas", "material": "bronze; couro_cru", "medidas_mm": {"lacada": [5, 40]}, "osso": "mixamorig:Hips; lacadas para o ponto da saia", "triangulos": {"cheia": 200, "leve": 60}}
+      ],
+      "luz": {"respira": 0.15, "periodo_s": 5, "amarelo": false}
+    },
+    {
+      "id": "esquerda_relicario", "nome": "Relicário", "encaixe": "esquerda",
+      "distingue": "tubo de cristal com um osso; apagado ate disparar",
+      "triangulos": {"cheia": 1800, "leve": 560}, "textura": {"cheia": 512, "leve": 256},
+      "partes": [
+        {"nome": "tampas_e_hastes", "forma": "2 tampas torneadas, 4 hastes, botao em cima", "material": "bronze", "medidas_mm": {"tampa": [60, 28], "haste": 6, "total": 150}, "z_m": [0.72, 0.87], "osso": "peso de um ponto da saia", "triangulos": {"cheia": 1000, "leve": 320}},
+        {"nome": "tubo_e_osso", "forma": "tubo opaco com reflexo pintado; falange em linho", "material": "osso_cru; luz_dos_mortos ao disparar", "medidas_mm": {"tubo": [44, 86], "falange": 52}, "osso": "peso de um ponto da saia", "triangulos": {"cheia": 600, "leve": 180}},
+        {"nome": "argola_e_lacadas", "forma": "argola em D e 2 lacadas", "material": "bronze; couro_cru", "medidas_mm": {"lacada": [5, 40]}, "osso": "mixamorig:Hips; lacadas para o ponto da saia", "triangulos": {"cheia": 200, "leve": 60}}
+      ],
+      "luz": {"ao_disparar_s": 1.2, "emissao_max": 4.0}
+    },
+    {
+      "id": "cabeca_c", "nome": "Carapuço", "encaixe": "cabeca", "linha": "Da Cova",
+      "distingue": "alto do capuz ocre, com uma so costura de corda e beira enrolada escura",
+      "triangulos": {"cheia": 3000, "leve": 1150}, "textura": {"cheia": 1024, "leve": 512},
+      "partes": [
+        {"nome": "panos", "forma": "2 panos sobre o alto do capuz, beira enrolada", "material": "couro_cru; lama", "medidas_mm": {"por_fora_do_capuz": 6, "espessura": 4, "beira": 24}, "z_min_m": {"lados": 1.675, "nuca": 1.64}, "osso": "mixamorig:Head", "triangulos": {"cheia": 1700, "leve": 650}},
+        {"nome": "costura", "forma": "corda da testa a nuca, 2 pontas coladas", "material": "corda_clara", "medidas_mm": {"diametro": 10, "ponta": 50}, "osso": "mixamorig:Head", "triangulos": {"cheia": 850, "leve": 280}},
+        {"nome": "boca", "forma": "pano de saco dentro do capuz", "material": "pano_saco", "medidas_mm": {"abaixo_dos_olhos_min": 14, "folga_da_pele": 5}, "osso": "mixamorig:Head", "triangulos": {"cheia": 450, "leve": 220}}
+      ]
+    },
+    {
+      "id": "peito_c", "nome": "Arreio de cova", "encaixe": "peito", "linha": "Da Cova",
+      "distingue": "X ocre a frente e atras; ombros baixos e desiguais",
+      "triangulos": {"cheia": 11800, "leve": 3900}, "textura": {"cheia": 1024, "leve": 512},
+      "partes": [
+        {"nome": "coluna", "forma": "14 vertebras e sacro, terra nas cavidades, sem trilho", "material": "osso_cru", "medidas_mm": {}, "osso": "coluna", "triangulos": {"cheia": 3600, "leve": 1450}},
+        {"nome": "tiras", "forma": "2 tiras cruzadas a frente e atras, pelo caminho das correias", "material": "couro_cru; lama", "medidas_mm": {"largura": 58, "espessura": 6, "beira_de_lama": 8}, "osso": "pesos da mozeta, sem Arm", "triangulos": {"cheia": 2400, "leve": 800}},
+        {"nome": "meada", "forma": "5 cordas lado a lado no ombro esquerdo", "material": "corda_clara", "medidas_mm": {"diametro": 20, "x": [165, 265], "altura_max": 22}, "osso": "pesos da mozeta, sem Arm", "triangulos": {"cheia": 2600, "leve": 800}},
+        {"nome": "coxim", "forma": "couro gasto da vara, ombro direito", "material": "couro_cru", "medidas_mm": {"tamanho": [130, 150], "altura_max": 12}, "osso": "pesos da mozeta, sem Arm", "triangulos": {"cheia": 900, "leve": 250}},
+        {"nome": "argola_e_fivelas", "forma": "argola onde as tiras cruzam; 2 fivelas", "material": "bronze", "medidas_mm": {"argola": 64, "fivela": [50, 36]}, "z_m": 1.325, "osso": "mixamorig:Spine2", "triangulos": {"cheia": 1300, "leve": 300}},
+        {"nome": "no", "forma": "no de corda nas costas, no lugar da vertebra-mestra", "material": "corda_clara", "medidas_mm": {"tamanho": [90, 70, 18]}, "osso": "peso de um ponto da mozeta", "triangulos": {"cheia": 1000, "leve": 300}}
+      ]
+    },
+    {
+      "id": "bracos_c", "nome": "Luvas de corda", "encaixe": "bracos", "linha": "Da Cova",
+      "distingue": "maos e punhos quase do dobro, de corda clara",
+      "triangulos": {"cheia": 3300, "leve": 1100}, "textura": {"cheia": 512, "leve": 512},
+      "partes": [
+        {"nome": "voltas", "forma": "8 voltas irregulares por braco; na direita abrem na janela da veia", "material": "corda_clara; couro_cru", "medidas_mm": {"diametro": 14, "do_punho": [22, 134], "altura": 13, "janela": [24, 84]}, "osso": "ForeArm", "triangulos": {"cheia": 2300, "leve": 760}},
+        {"nome": "meia_luva", "forma": "dorso, dos nos dos dedos ao punho; dedos nus", "material": "couro_cru", "medidas_mm": {"dorso": 6, "palma_max": 1.5, "vao_no_punho": 25, "do_terco": 12}, "osso": "Hand", "triangulos": {"cheia": 1000, "leve": 340}}
+      ]
+    },
+    {
+      "id": "pernas_c", "nome": "Joelheiras", "encaixe": "pernas", "linha": "Da Cova",
+      "distingue": "duas linguas de couro por fora da saia, com joelho almofadado",
+      "triangulos": {"cheia": 2600, "leve": 900}, "textura": {"cheia": 1024, "leve": 512},
+      "excecao": "cobrem a saia; couro mole com os pesos do ponto da saia por baixo; na leve nascem do corpo.glb leve",
+      "partes": [
+        {"nome": "linguas", "forma": "uma por lado, na crista das pregas", "material": "couro_cru; lama", "medidas_mm": {"largura_em_cima": 100, "largura_no_joelho": 150, "espessura": 5, "beiras": 3}, "graus": 46, "z_m": [0.4, 0.78], "osso": "pesos da saia", "triangulos": {"cheia": 1300, "leve": 460}},
+        {"nome": "joelhos", "forma": "almofada com 3 costuras de corda", "material": "couro_cru; corda_clara", "medidas_mm": {"tamanho": [150, 170], "saliencia_max": 22}, "z_m": [0.43, 0.6], "osso": "pesos da saia", "triangulos": {"cheia": 900, "leve": 320}},
+        {"nome": "cordas", "forma": "2 por lingua, do cinto ao couro", "material": "corda_clara", "medidas_mm": {"diametro": 8}, "z_m": [0.78, 0.95], "osso": "Hips para os pesos da saia", "triangulos": {"cheia": 400, "leve": 120}}
+      ]
+    },
+    {
+      "id": "pes_c", "nome": "Tamancos", "encaixe": "pes", "linha": "Da Cova",
+      "distingue": "sola de pau alta por fora da bota; o pe nao sobe",
+      "triangulos": {"cheia": 1600, "leve": 620}, "textura": {"cheia": 512, "leve": 256},
+      "partes": [
+        {"nome": "sola", "forma": "parede de pau, bico levantado, dividida na dobra do pe", "material": "madeira; lama", "medidas_mm": {"altura_a_vista": 34, "por_fora_da_bota": 12, "bico": 20}, "osso": "Foot; ToeBase", "triangulos": {"cheia": 1000, "leve": 400}},
+        {"nome": "peito_do_pe", "forma": "couro cru com pregos", "material": "couro_cru; bronze", "medidas_mm": {"espessura": 4}, "osso": "Foot; ToeBase", "triangulos": {"cheia": 600, "leve": 220}}
+      ]
+    }
+  ],
+  "prender_na_esquerda": {
+    "motivo": "a mao esquerda conjura e conta o terco; fica livre",
+    "argola": {"graus": 125, "fundo_z_m": 0.912, "osso": "mixamorig:Hips"},
+    "peso": {"tecnica": "prender_ponto", "ponto": {"graus": 125, "z_m": 0.8}, "da": "saia"},
+    "centro_m": [0.24, 0.17, 0.73],
+    "meia_largura_max_mm": 60,
+    "folga_da_saia_mm": 12,
+    "folga_da_manga_no_dash_mm": 40
+  },
+  "orcamento": {
+    "arma_mais_esquerda": {"teto": {"cheia": 14000, "leve": 3950}, "pior": {"cheia": 6600, "leve": 2280}},
+    "da_cova_soma": {"cheia": 22300, "leve": 7670},
+    "cena_leve": {"corpo": 16210, "com_gadanha": 26180, "com_matraca_e_candeia": 26160, "teto": 30000, "desenhos": {"com_gadanha": 7, "com_curta_e_esquerda": 8, "teto": 8}}
+  },
+  "niveis": {
+    "regra": "so cor, material e luz mudam; mesma malha e mesmo recorte. Cores: ../kits.json",
+    "gadanha": {
+      "1": "ferro_velho com fio ferro_limpo; madeira; bronze fosco",
+      "2": "ferro #4C5056, fio #8A8E93; cera na argola",
+      "3": "aco #D0D6DD, sulco #3E4550, nervo de latao",
+      "4": "aco escurecido #343942, trepadeira de ouro #D2A24C",
+      "5": "prata #DDE5EA, esmalte #12363A com runas #3DFFC4 em 3,0",
+      "6": "metal preto #1E1A24, quina #7A6E8C, rachaduras #9A4DFF em 3,5"
+    },
+    "matraca": {
+      "1": "castanho_cru, dentro madeira_batida",
+      "2": "madeira #40382F, cinta de ferro, cera; dentro clara",
+      "3": "madeira #2A2624, cantos de aco, latao; dentro clara",
+      "4": "couro preto, trepadeira e cantos de ouro; dentro clara",
+      "5": "madeira #2B3038, prata; dentro esmalte com runas em 3,0",
+      "6": "osso negro #342E3B; dentro #9A4DFF em 3,5"
+    },
+    "raspadeira": {
+      "1": "ferro_limpo; osso_cru; bronze",
+      "2": "ferro #4C5056 com fio #8A8E93; osso #CBBE9C",
+      "3": "aco #D0D6DD; osso #E0D6BC; latao",
+      "4": "aco escurecido com ouro; osso #DACDA8",
+      "5": "prata com runas em 3,0; osso #C9D2D4",
+      "6": "metal preto com fio #9A4DFF em 3,5; osso negro #342E3B"
+    },
+    "esquerda": {
+      "1": "castanho_cru, bronze, corda",
+      "2": "ferro rebitado, cera",
+      "3": "aco e latao, pergaminho #D8CDAE",
+      "4": "aco escurecido e ouro",
+      "5": "prata, esmalte, runas em 3,0",
+      "6": "metal preto rachado de #9A4DFF; a luz de dentro continua #3DFFC4"
+    },
+    "da_cova": {
+      "1": "couro_cru, corda_clara, bronze, lama",
+      "2": "couro #5A3B27 com beira #B7A57C, corda #40382F, ferro, cera",
+      "3": "couro #3A281D encerado, corda com latao, debrum de aco de 7 mm",
+      "4": "couro #17181C, trepadeira e cordao de ouro",
+      "5": "esmalte #12363A com runas em 3,0; corda prateada",
+      "6": "metal preto rachado, raiz #342E3B, #9A4DFF em 3,5"
+    }
+  },
+  "a_combinar": [
+    "alcance da gadanha: rasto ate 2,6 m ou numero menor no livro",
+    "excecao de topo e raio da gadanha no ../kits.json",
+    "osso sec_matraca_1 no corpo cheio e no leve",
+    "campainha com a raspadeira: ouve-se e nao se ve, ou uma pequena no cinto",
+    "acoes que supoem cajado ate o chao, com arma curta",
+    "nome da familia Relicario de prata",
+    "historias marcadas (novo) no .md"
+  ]
+}
