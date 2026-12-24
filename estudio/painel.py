@@ -17,12 +17,14 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib.util
 import io
 import json
 import pathlib
 import re
 import shutil
 import struct
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
@@ -151,6 +153,22 @@ def _glb_em_json(glb: pathlib.Path, destino: pathlib.Path) -> str:
     return f"{destino.relative_to(DIST).as_posix()}?v={hashlib.sha1(texto.encode()).hexdigest()[:10]}"
 
 
+def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
+    """Ações entregues em arquivo separado (acoes/*_acoes.glb) entram na prévia da página; o .glb do repositório não muda."""
+    extras = sorted((pasta / "acoes").glob("*_acoes.glb"))
+    cola = RAIZ / "personagens" / "venancio-cardo" / "acoes_novas.py"
+    if not extras or not cola.exists():
+        return glb
+    spec = importlib.util.spec_from_file_location("acoes_novas", cola)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    saida = pathlib.Path(tempfile.mkdtemp()) / glb.name
+    for extra in extras:
+        mod.anexar(glb, extra, saida)
+        glb = saida
+    return glb
+
+
 def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
     """Corpo + peças trocáveis (kits/glb/, nomes em kits.json) para o seletor de equipamento."""
     glb, desc = pasta / "kits" / "glb", json.loads(_ler(pasta / "kits.json") or "{}")
@@ -171,7 +189,7 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
                 tarefas.append((opcoes[-1], arq, destino / "kits" / f"{ident}.json"))
         encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
-        corpo = fila.submit(_glb_em_json, glb / "corpo.glb", destino / "kits" / "corpo.json")
+        corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
             opcao["arq"] = url
         return {"corpo": corpo.result(), "niveis": niveis, "encaixes": encaixes}
@@ -234,6 +252,7 @@ def _personagem(pasta: pathlib.Path) -> dict:
     glb = pasta / f"{slug}.glb"
     if glb.exists():
         kits = _kits(pasta, destino)
+        glb = _com_acoes(pasta, glb)
         # com kits, o corpo faz as vezes do modelo e as peças entram por cima
         modelo = {"glb": kits["corpo"] if kits else _glb_em_json(glb, destino / "modelo.json"),
                   "kits": kits, **_info_glb(glb)}
