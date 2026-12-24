@@ -4,7 +4,7 @@
 
 ## Decidido
 1. **O tipo muda o golpe;** a família, o nível e o elemento, não.
-2. Arma de duas mãos: linha fixa de 12% por nível. De uma mão: 8%, e a mão esquerda leva um objeto.
+2. Arma de duas mãos: linha fixa de 12% por nível. De uma mão: 8% (a Matraca, 6% de lacaio), e a mão esquerda leva um objeto.
 3. **Mão esquerda** tem uma linha fixa e até 2 extras. Sem atributo e sem poder.
 4. **Arma de elemento:** uma em cada três. O golpe comum passa a ser daquele elemento; as habilidades, não. Chama-se *de brasa* (fogo), *de geada* (frio), *de trovoada* (raio), *de cova* (podridão).
 5. **Caminho da Mão Fria:** cada tipo tem o seu jeito de lançar o frio. Com arma de outro elemento, lança esse elemento.
@@ -21,7 +21,7 @@
 | **Pá** | Pancada numa pessoa, 40% nas 2 ao lado. A segunda na mesma pessoa dá Atordoamento. A cada 6 acertos, desenterra um corpo | Lento e certeiro: escolher um, derrubá-lo, e a pá traz o corpo | 1,8 m, 3, 0,85 s | Atordoamento, Corpo no chão | Congelamento, Fraqueza | Uma fenda de gelo de 5 m, em linha, que para no primeiro | Comprida numa mão | 1 |
 | **Tenebrário** | Fagulhas em leque curto, sempre de fogo se a arma não tem outro elemento. Cada golpe que acerta acende uma das 7 velas; com as 7, o golpe seguinte apaga-as: 2,2 vezes a 3 m | Contar até sete e escolher onde soltar | 3,5 m, 4, 0,55 s | Queimadura | Veneno | As sete velas apagam-se num sopro gelado em frente, de 6 m | Comprida numa mão | 2 |
 | **Gadanha** | Giro quase todo em volta. Quem está na ponta, além de 2 m, leva 50% mais e fica com Sangramento; quem está colado leva 30% menos | Manter a distância da ponta e deixar que o cerquem | 2,6 m, 8, 0,95 s | Sangramento | Lentidão | Meia-lua de gelo que abre até 4 m | Comprida numa mão | 4 |
-| **Matraca** | Um estalo de madeira que chega a 5 m. Quem o ouve leva já um golpe do lacaio mais perto. O 5º estalo dá Medo | Bater pouco e mandar muito: a mão dele são os lacaios | 5 m, 3, 0,6 s | Medo | Lacaio de pé | Anel de geada de 3 m | Curta | 5 |
+| **Matraca** | Um estalo de madeira que chega a 5 m. Quem o ouve leva já um golpe do lacaio mais perto, com metade da força. O 5º estalo dá Medo | Bater pouco e mandar muito: a mão dele são os lacaios | 5 m, 3, 0,6 s | Medo | Lacaio de pé | Anel de geada de 3 m | Curta | 5 |
 | **Raspadeira** | Quatro cortes rápidos numa pessoa só; o 4º deixa-a Vulnerável. +10% de chance de crítico | Colar em alguém importante e não largar | 1,4 m, 1, 0,3 s | Vulnerável | Sangramento | Três riscos curtos de 4 m | Curta | 6 |
 <!-- FIM TIPOS -->
 

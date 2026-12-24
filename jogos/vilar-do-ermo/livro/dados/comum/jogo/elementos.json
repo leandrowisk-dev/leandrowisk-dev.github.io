@@ -67,5 +67,6 @@
     "de": ["rio", "chuva", "cheia", "gelo derretido"],
     "queimadura_vezes": 0.5
   },
+  "uma_reacao_por_pessoa_e_conjuro": true,
   "reacoes": [{"id": "raio_na_agua", "nome": "Descarga", "tem": "molhado", "chega": "raio", "saltos_mais": 1, "raio_m": 4.0}, {"id": "frio_na_agua", "nome": "Gelo na hora", "tem": "molhado", "chega": "frio", "da": "congelamento"}, {"id": "gelo_quebra", "nome": "Gelo partido", "tem": "congelamento", "chega_com": ["estalar", "carga", "critico", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0, "gasta": true}, {"id": "fogo_fatuo", "nome": "Fogo-fátuo", "tem": "veneno", "chega": "fogo", "parte": 0.5, "raio_m": 2.5, "gasta": true}, {"id": "derrete", "nome": "Degelo", "entre": [["lentidao", "congelamento"], "fogo"], "vira": "molhado", "gasta": true, "antes_de": ["gelo_quebra"]}]
 }

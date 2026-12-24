@@ -20,6 +20,7 @@
 
 ### Os dez estados
 5. **Cada pessoa tem no máximo três:** um que **fere** (Sangramento, Queimadura, Veneno), um que **trava** (Lentidão, Congelamento, Paralisia, Atordoamento, Medo) e um que **enfraquece** (Fraqueza, Vulnerável). O novo toma o lugar do velho do mesmo grupo.
+   Quem acabou de parar não para logo outra vez: a regra do descanso está em [combate](combate.md).
 6. **O que o estado tira é parte de um golpe já calculado.** Não passa outra vez pela conta. A exceção é o crítico: o Sangramento de um crítico é maior.
 7. **Sem sangue na tela:** corte claro, lasca e pó.
 
@@ -47,7 +48,7 @@
 | Veneno | fogo | **Fogo-fátuo:** estoura em 2,5 m com metade do golpe |
 | Lentidão ou Congelamento | fogo | **Degelo:** acaba o gelo, e a pessoa fica Molhada por 4 s |
 
-8. Reação gasta o estado e não acende outra reação. Molhado vem do rio, da chuva, da Cheia e do degelo; e corta a Queimadura a metade.
+8. Reação gasta o estado e não acende outra reação. Cada pessoa solta no máximo uma por conjuro. Molhado vem do rio, da chuva, da Cheia e do degelo; e corta a Queimadura a metade.
 
 ### Chefe e gente forte
 9. **O que trava não os trava: enche a barra de atordoar.** Cada segundo que o estado duraria enche um segundo. Com 6 s, ficam 3 s com Atordoamento, e a barra seguinte pede metade a mais.
