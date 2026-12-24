@@ -121,10 +121,10 @@ A 52° e a 64 px, no meio de seis comuns, girado para os quatro lados: tem de se
 
 No elite, costelas e coluna perdem só o que a asa esconde. Se não couber, corte o dedo do pé, nunca a beira da asa.
 
-## 7. Um arquivo só (proposta)
+## 7. Um arquivo só (aprovado)
 As quatro malhas têm o mesmo esqueleto, o mesmo atlas e as mesmas ações. Num único `_leve.glb`, com quatro malhas inteiras de um material cada, o jogo mostra uma por lacaio.
 Conta: hoje 1,42 MB; cada malha a mais soma ~0,24 (calculado). **Quatro num arquivo: ~2,1 MB. Quatro arquivos: ~5,7 MB.** As ações novas somam-se uma vez só, e não quatro.
-Isto passa o limite de 1,5 MB por lacaio, mas é o total dos quatro. **Quem decide é o Diretor**, com o Estúdio de Jogos.
+Isto passa o limite de 1,5 MB por lacaio, mas é o total dos quatro. Aprovado pelo Diretor: **arquivo novo**, sem mexer nos aprovados. Ele combina o tamanho com o Estúdio de Jogos.
 No atlas, a lâmina maior usa o espaço livre do bloco da roçadoura; a asa usa as tiras de cima. Nada que já existe muda de lugar.
 
 ## 8. Ações novas
@@ -187,7 +187,7 @@ A pedra assenta **na capa, atrás do pescoço**, e a cabeça fica do lado de for
 - **A pedra não se mexe:** o ponto de apoio varia no máximo 3 em todo o ciclo. Ele não treme nem arfa; nunca foi fraco.
 - **O que se mexe:** do 1 ao 45 o peso passa para o pé direito (bacia 12 para o lado), do 46 ao 90 volta; os painéis abrem 2°; as pontas do linho balançam 5°.
 - Entrada e saída com mistura de 0,35 s. O jogo só baixa a pedra depois dela. **Uma pedra visível precisa de quatro ou mais**, um a cada 700 de borda.
-- Sem ação de entrar: se quiserem o gesto de pousar a ferramenta, é outra encomenda.
+- Sem ação de entrar nem de pousar a ferramenta: a mistura basta (decidido pelo Diretor).
 - Escala entre 0,94 e 1,06 muda a altura do apoio de 1222 a 1378: **quem carrega usa escala 1,00**, elite incluído.
 
 ### Medidas a cumprir
@@ -201,9 +201,9 @@ de 1,5. **Meça as dez ações nas quatro malhas:** a asa e a lâmina grande pas
 | Props | `props.rocadoura` com a lâmina em parâmetro: 340 ou 510 |
 | Materiais | sombra debaixo da asa; costura nos remendos; lâmina maior no mesmo bloco. Nenhuma cor nova |
 | Animador | três ações, nas quatro malhas |
-| Roteirista | confirmar o mandador da malta |
+| Roteirista | nada: o mandador da malta está aprovado |
 
-**Não mexer:** `lacaio-do-ermo.glb`, `.fbx`, `_leve` e `design.json`, até o Diretor decidir a seção 7.
+**Não mexer:** `lacaio-do-ermo.glb`, `.fbx`, `_leve` e `design.json`. As variantes saem em arquivo novo.
 
 ## 10. Em dúvida
 1. Os números da capa rala supõem que os cinco vãos não deixam ver o úmero cortado da leve. Só o render confirma.

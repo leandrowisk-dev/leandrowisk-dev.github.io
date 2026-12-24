@@ -33,7 +33,7 @@
   },
   "elite": {
     "nome_de_trabalho": "o mandador",
-    "origem": "mandador da malta de roçadores, um dos vinte e três; sem ligação com pessoa viva ou com nome. A confirmar pelo Roteirista",
+    "origem": "mandador da malta de roçadores, um dos vinte e três; sem ligação com pessoa viva ou com nome. Aprovado",
     "marca_de_silhueta": "ombros de asa: segunda capa curta e larga, 920 × 560 mm vista de cima, contra 660 × 510 da comum",
     "contorno": "asa, 54 × 28 px",
     "triangulos": {"cheia": 11972, "leve": 3970},
@@ -95,7 +95,7 @@
     "nao_varia": ["risco", "roçadoura", "mão da arma"],
     "elite": "sem variação de tom, altura ou inclinação"
   },
-  "arquivo_unico_proposto": {"malhas": 4, "materiais": 1, "atlas_px": 512, "tamanho_estimado_mb": 2.1, "em_quatro_arquivos_mb": 5.7, "decide": "Diretor"},
+  "arquivo_unico": {"estado": "aprovado pelo Diretor: arquivo novo, sem mexer nos aprovados", "malhas": 4, "materiais": 1, "atlas_px": 512, "tamanho_estimado_mb": 2.1, "em_quatro_arquivos_mb": 5.7},
   "acoes_fps": 30,
   "canais": "az: 0 frente, -90 direita dele, 90 esquerda; el: subida; p600: ponto a 600 mm da ponta do cabo; os de animacao.py",
   "animacoes_novas": ["attack_2", "attack_wide", "carry-loop"],
