@@ -181,8 +181,8 @@ Ocupa 0,75 m de lado e 0,85 de fundo. O limite de 20° de joelho do grupo sobe p
 | `run-loop` | 18 | **corre agachado:** ver abaixo | esquerda ao peito com o malhete; cordas recolhidas numa volta na mão direita |
 | `attack` | 54 | ver abaixo | |
 | `hit` | 16 | encolhe-se dentro da capa, ombro direito à frente; salta 120 para trás e cai na ponta dos pés | o malhete não sai da mão |
-| `alert` | 72 | leva a mão direita ao chocalho e **aperta-o** (8–22), mesmo mudo; deita a cabeça; ergue-se 60 para ver longe (28–44); assobia sem som e aponta com o queixo para a esquerda, onde está a Sancha (48–58) | esquerda segura o malhete |
-| `death` | 72 | ver abaixo | |
+| `alert` | 37 | avistou o inimigo: cabeça e susto no 4–5; pose forte no 13, agachado, a esquerda a apontar e a direita com a funda erguida; segura até o 22 e volta | aponta o inimigo |
+| `death` | 76 | ver abaixo; tempos finais no `animacao.md` | |
 
 ### `attack`: uma volta só, por cima da cabeça
 | Quadros | O que acontece | Onde |

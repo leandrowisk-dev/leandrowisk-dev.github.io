@@ -39,7 +39,7 @@ O atlas ocupa pouco porque a capa e o avesso dela são duas ilhas grandes.
 | `funda`, `pedra_da_funda` | `funda`, `pedra` | Props | `sec_arma`, `sec_funda_*`, `sec_pedra` | 1 424 |
 | (sem peça) | `forro` | versos que alguma pose mostra | os da peça de fora | 64 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: `materiais.md`.
 
 ## Poses testadas (cheia, mm; negativo = atravessa)
 | Pose | Perna × capa | Perna × fralda | Funda às pernas | Bolsa às pernas | Barra da capa | Sola |
@@ -66,7 +66,7 @@ Capa, avesso × frente: igual ou atrás em 99,5% dos pontos; o resto fica no alt
 - `sec_bolsa`: a prumo. `sec_pedra` some com escala 0,001: conferido, os 12 ossos e a chave de escala voltam iguais do `.glb` e do `.fbx`.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). O material é de duas faces: ligue duas faces também na engine.
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap "SkeletonProfileHumanoid" só conhece os 52).
 - **Mixamo:** enviar `afonso-pires_mixamo.fbx`. As ações voltam sem pano animado: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `afonso-pires.glb` ou `_leve.glb` (longe, muitos em cena).

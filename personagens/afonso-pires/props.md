@@ -11,7 +11,7 @@ Regravar os avulsos: `python3 personagens/afonso-pires/props.py` (~2 min). Folha
 | `chocalho` | `Hips` | **342** / **80** (350 / 80) | `ferro`, `la`, `couro` |
 | `faca` | `Hips` | **268** / **56** (300 / 70) | `couro`, `ferro` |
 
-Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, com pintura provisória. **Projétil: `props/pedra.glb`**, 120
+Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, sem a textura final. **Projétil: `props/pedra.glb`**, 120
 triângulos, atlas de 128, origem no centro.
 
 **A correia de 38 não está aqui**: segue a capa e tem os pesos dela, é do Modelador. Sobram 344 / 70 triângulos do teto. Passa nas duas
@@ -86,5 +86,5 @@ No descanso está esticada e dobrada: a corda de largar volta à mão, ao lado d
 - **Leitura a 52°** (leve, ~18 mm por pixel): a funda lê como um V claro e o malhete como ponta mais clara; não foi preciso clarear a lã. As
   duas pedras leem na bolsa. O chocalho é um ponto escuro; a lã na boca só se vê de frente e de baixo.
 - **Aberto de propósito:** pontas das cordas (dentro dos nós), presilhas e voltas de couro.
-- **Não conferido:** dedos na dedeira e no nó, volta por cima da cabeça sem tocar no capuz, bolsa contra a capa, assento no cinto (faltam o
+- **Não conferido nesta etapa** (visto depois, em `animacao.md` e `revisao.md`): dedos na dedeira e no nó, volta por cima da cabeça sem tocar no capuz, bolsa contra a capa, assento no cinto (faltam o
   corpo e a roupa dele).
