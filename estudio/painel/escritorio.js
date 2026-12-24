@@ -380,6 +380,13 @@ function escritorio(dados, raiz) {
 
   // ---------- rótulos (HTML sobre o canvas) ----------
   const pct = v => (v * 100).toFixed(2) + '%';
+  // balão que passaria da borda desliza para dentro; a ponta continua em cima do agente
+  function encaixa(b) {
+    const larg = b.offsetWidth, x = parseFloat(b.style.left) / 100 * cam.clientWidth, m = 4;
+    if (!larg) return;
+    const dx = Math.max(m - (x - larg / 2), 0) - Math.max(x + larg / 2 - (cam.clientWidth - m), 0);
+    b.style.setProperty('--dx', dx.toFixed(1) + 'px');
+  }
   function rotulos() {
     cam.innerHTML = AGENTES.map((a, i) => {
       const st = estadoDe(foco, a.id), e = EST[i];
@@ -389,6 +396,7 @@ function escritorio(dados, raiz) {
       return `<div class="of-balao of-${tom}" data-i="${i}" style="left:${pct(bx / W)};top:${pct(by / HT)};max-width:${pct(52 / W)}">${esc(frase)}</div>
         <div class="of-nome" data-i="${i}" style="left:${pct(nx / W)};top:${pct(ny / HT)}"><b>${esc(a.nome)}</b><span>${esc(a.faz)}</span></div>`;
     }).join('');
+    cam.querySelectorAll('.of-balao').forEach(encaixa);
     rotDir = { balao: cam.querySelector('.of-balao[data-i="0"]'), nome: cam.querySelector('.of-nome[data-i="0"]'), texto: null };
   }
   function moveRotuloDiretor(d) {
@@ -407,6 +415,7 @@ function escritorio(dados, raiz) {
     Object.assign(rotDir.balao.style, { left: pct(bx / W), top: pct(by / HT) });
     Object.assign(rotDir.nome.style, { left: pct(nx / W), top: pct(ny / HT) });
     if (rotDir.texto !== texto) { rotDir.balao.textContent = texto; rotDir.balao.className = `of-balao of-${tom}`; rotDir.texto = texto; }
+    encaixa(rotDir.balao);
   }
 
   // ---------- quadro ----------

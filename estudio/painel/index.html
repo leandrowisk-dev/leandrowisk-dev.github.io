@@ -99,8 +99,8 @@ ul.log time{display:block;font-size:13px;color:var(--mute)}
 .of-cena{position:relative;width:100%;margin:0 auto;border-radius:12px;overflow:hidden;background:#2a3044}
 .of-cena canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .of-cam{position:absolute;inset:0;pointer-events:none}
-.of-balao{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;color:#12141c;font-size:12.5px;line-height:1.3;padding:5px 8px;border-radius:8px;border:2px solid #12141c;box-shadow:2px 2px 0 #12141c;text-align:center}
-.of-balao::after{content:"";position:absolute;left:50%;bottom:-7px;width:8px;height:8px;margin-left:-4px;background:#fff;border-right:2px solid #12141c;border-bottom:2px solid #12141c;transform:rotate(45deg)}
+.of-balao{position:absolute;transform:translate(calc(-50% + var(--dx,0px)),-100%);width:max-content;background:#fff;color:#12141c;font-size:12.5px;line-height:1.3;padding:5px 8px;border-radius:8px;border:2px solid #12141c;box-shadow:2px 2px 0 #12141c;text-align:center}
+.of-balao::after{content:"";position:absolute;left:calc(50% - var(--dx,0px));bottom:-7px;width:8px;height:8px;margin-left:-4px;background:#fff;border-right:2px solid #12141c;border-bottom:2px solid #12141c;transform:rotate(45deg)}
 .of-balao.of-on{background:#fff3b0}.of-balao.of-on::after{background:#fff3b0}
 .of-balao.of-fix{background:#ffd6d1}.of-balao.of-fix::after{background:#ffd6d1}
 .of-balao.of-idle{opacity:.8}
