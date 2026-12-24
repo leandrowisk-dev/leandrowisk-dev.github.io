@@ -38,10 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-24T06:05:14+00:00",
-      "estado": "em_andamento",
-      "nota": "Mão no golpe e alerta"
+      "estado": "correcao",
+      "nota": "Queda e manto no ombro"
     }
   },
-  "atualizado": "2026-12-24T06:05:14+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-24T07:12:28+00:00",
+  "rodada": 3
 }

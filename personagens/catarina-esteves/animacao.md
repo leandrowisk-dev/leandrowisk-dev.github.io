@@ -8,13 +8,13 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 1–97 | 3,20 | sim | 0 | balança de um pé ao outro; baixa os olhos para o cordel 54–68 |
 | `walk-loop` | 1–29 | 0,93 | sim | **0,73 m/s** | pé D apoia no 1, pé E no 15; bamboleia para o lado do pé que apoia |
 | `run-loop` | 1–19 | 0,60 | sim | **2,07 m/s** | pé D apoia no 1, pé E no 10; pá só na direita, a esquerda rema |
-| `attack` | 1–40 | 1,30 | não | 0 (pé E avança 35 cm e volta) | puxa a pá para trás do ombro D 1–8; investe com o pé E e **varre 10–14**, da direita para a esquerda dela; **acerta no 12 (0,37 s)**; a esquerda larga o cabo e abre para o lado 14–24; recua o pé 22–28; cancelável do 23 |
+| `attack` | 1–40 | 1,30 | não | 0 (pé E avança 35 cm e volta) | puxa a pá para trás do ombro D 1–8; investe com o pé E e **varre 10–14**, da direita para a esquerda dela; **acerta no 12 (0,37 s)**; a pá para na linha dos olhos, à esquerda, e a mão E larga o cabo e abre 14–24; recua o pé 22–28; cancelável do 23 |
 | `hit` | 1–19 | 0,60 | não | 0 | leva para trás 3–6 e apara com a pá; o corpo volta à frente no 10 |
-| `alert` | 1–36 | 1,17 | não | 0 | susto: ombros sobem e o peso vai para trás até o 5 (0,13 s); **pose forte no 13 (0,40 s)**, mão E em concha na boca, grito para a frente e pá erguida na direita; segura até o 23; volta à guarda |
+| `alert` | 1–36 | 1,17 | não | 0 | susto: ombros sobem e o peso vai para trás até o 5 (0,13 s); **pose forte no 13 (0,40 s)**, "para aí!": braço E esticado, palma aberta para o inimigo, e a pá erguida acima do ombro D; segura até o 23; volta à guarda |
 | `death` | 1–74 | 2,43 | não, segure o fim | 0 | dobra no 4 e larga a pá, que bate no chão no 16 (som); passos para trás 8–13 e 14–19; o pé E foge no 23; senta no 31 (som); costas no chão no 36; mãos no chão no 42; as pernas abrem até o 66 |
 
-- **Golpe do `attack`:** um só, de chapa, na altura do ombro e da cabeça de um alvo de 1,80 m. Janela de dano nos quadros **11 a 13**. No 12 a ponta da pá está
-  a 1,53 m do chão (a face vai de 1,43 a 1,59) e 0,89 m à frente do ponto de partida; no 13 chega a 0,95 m. A ponta corre a 11 m/s. Ela não tira os olhos da frente.
+- **Golpe do `attack`:** um só, de chapa, na altura do ombro e da cabeça de um alvo de 1,80 m. Janela de dano nos quadros **11 a 13**. No 12 o centro da ponta da pá está
+  a 1,49 m do chão (a face vai de 1,37 a 1,57) e 0,84 m à frente do ponto de partida; no 13 chega a 0,90, com a borda a 0,98. A ponta corre a 11 m/s. Ela não tira os olhos da frente.
   Começa a bater alvo entre 0,6 e 1,0 m; passo de aproximação antes disso fica com o jogo.
 - **`alert`:** é o aviso de que ela viu o jogador, olhando para a frente do começo ao fim. Do quadro 13 em diante o jogo pode emendar em `run-loop` ou `attack`, com mistura de 0,12 a 0,20 s.
 - **Guarda diferente do design:** o design pede a pá pendurada, baixa, ao lado da perna. Com as duas mãos na pega dele, isso torce o ombro direito a −117° (o limite humano é perto de −80°).
@@ -28,25 +28,35 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 |---|---|---|---|---|---|
 | `idle-loop` | 0,0 / 0,0 | 0,2 / 0,4 | 0 / 0 | não | 0,0 |
 | `walk-loop` | 0,7 / 1,0 | 0,2 / 0,3 | 0 / 0 | não | 0,0 |
-| `run-loop` | 0,1 / 0,5 | 0,2 / 0,4 | **7,7 / 8,6**, 3 quadros | não | 0,0 |
-| `attack` | 0,2 / 1,0 | 0,4 / 0,7 | 0 / 0 | não / **11** no 8, um quadro | 0,0 |
-| `hit` | 0,0 / 0,0 | 0,2 / 0,9 | 0 / 0 | não | 0,0 |
-| `alert` | 0,0 / 0,0 | 0,1 / 0,6 | 0 / 0 | não | 0,0 |
+| `run-loop` | 0,1 / 0,5 | 0,1 / 0,4 | **7,7 / 8,6**, 3 quadros | não | 0,0 |
+| `attack` | 0,2 / 1,0 | 0,4 / 1,1 | 0 / 0 | não | 0,0 |
+| `hit` | 0,0 / 0,0 | 0,3 / 0,9 | 0 / 0 | não | 0,0 |
+| `alert` | 0,0 / 0,0 | 0,3 / 0,8 | 0 / 0 | não | 0,0 |
 | `death` | 0,0 / 0,0 | 0,2 / 0,4 até largar | **56 / 20** no 31, ao sentar | não | 0,0 no começo |
 
 Avesso da saia à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve): `idle-loop` 1 / 0,5; `walk-loop` 2,5 / 2; `run-loop` **22 / 59**;
 `attack` 1 / 2; `hit` 0,5 / 1; `alert` 0,5 / 1; `death` 4,9 / 4,4.
 
-Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-loop` e `hit` ficam dentro do alcance humano. A mão nunca passa de 42° de giro sobre o antebraço.
-Fora dele, por pouco: `attack`, punhos dobrados de lado 55° (esquerdo, 10–13) e 51° (direito, 14–18), para um limite de 45°; `alert`, ombro esquerdo a 101° no 2–4, para 90°.
+O que pende (cheia / leve): cordel, pontas do manto e pontas do lenço, medidos em todos os quadros:
+
+| | Acima do horizonte | Dentro do corpo ou da saia | Na pá |
+|---|---|---|---|
+| Cordel | nunca | até 6 mm (`death` 31); 5 no `walk-loop`; 0 nas outras | não |
+| Pontas do manto | só na `death`, deitada, com o corpo em cima delas | 0; na `death`, presas debaixo das costas | não |
+| Pontas do lenço | sempre: são duas orelhas curtas de nó, tesas, que só tremem com a cabeça | até 2 mm | não |
+
+Na `death` o cordel escorre pela saia, cai para o lado esquerdo dela, toca o chão e não se mexe mais do 62 em diante (antes ficava em pé no meio da queda).
+
+Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-loop`, `hit` e `alert` ficam dentro do alcance humano. Os polegares fecham em volta do cabo
+em todas as ações. Fora do limite: `attack`, punho esquerdo de lado a 55° (limite 45°) no 10, 11 e 13, no tranco do golpe.
 As juntas mudam de velocidade de repente quando ela larga a pá na `death` (2–6) e quando bate no chão (30–31).
 
 Fraco ou simplificado:
-- `run-loop`, 2–3: o cordel entra até 21 mm na saia, na cheia; e o avesso da barra aparece por um ou dois quadros, mais na leve.
-- `death`, em volta do 31: a saia sob o corpo passa por baixo do chão (até 158 mm) e a coxa a atravessa, no lado em que ela se senta. Deitada, cordel e pontas do manto ficam debaixo dela.
-- `alert`: vista pelo lado esquerdo dela, também a 52°, a concha cobre a boca e o queixo; de frente, fica ao lado do rosto.
+- `run-loop`: o avesso da barra aparece por um ou dois quadros, mais na leve.
+- `death`, em volta do 31: a saia sob o corpo passa por baixo do chão (até 158 mm) e a coxa a atravessa, no lado em que ela se senta. Deitada, as pontas do manto ficam debaixo dela.
+- `death`, 26–33: o cordel tem um osso só e fica reto; enquanto ela senta, ele aponta para o lado, por cima da saia, 17° abaixo da horizontal no pior quadro.
 - O alto do braço corre por dentro do manto (até 50 mm), como já é no descanso: não se vê.
-- A saia dobra por oito ossos: cai em panos largos, sem amassado miúdo. Não há osso de olho nem de queixo: o olhar é a cabeça, e o grito é de boca fechada.
+- A saia dobra por oito ossos: cai em panos largos, sem amassado miúdo. Não há osso de olho nem de queixo: o olhar é a cabeça.
 
 ## Ossos extras
 

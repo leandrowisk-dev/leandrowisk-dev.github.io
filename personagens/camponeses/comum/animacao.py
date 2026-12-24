@@ -930,15 +930,17 @@ class Cena:
             t[:, :12] = gauss(t[:, :12], 1.0)
             if l in (getattr(self.f, "polegares", None) or {}):                   # opcional: polegar em volta do cabo quando a busca o deixa esticado: (x, z, dobra) ou {obliquidade: (x, z, dobra)}
                 pol = self.f.polegares[l]
-                if isinstance(pol, str):                                      # "fecha": procura, para cada obliquidade, o polegar que abraça o cabo ou os dedos
-                    t[:, 12:] = self.polegar_fecha(l, t[:, :12])
+                if isinstance(pol, str):                                      # "fecha": procura, para cada obliquidade, o polegar que abraça o cabo ou os dedos; "abraca": o mesmo, com a ponta mais dobrada, para mão pequena
+                    t[:, 12:] = self.polegar_fecha(l, t[:, :12], rente=pol == "abraca")
                     continue
                 t[:, 12:] = pol if not isinstance(pol, dict) else np.stack([np.interp(self.PSI, sorted(pol), [pol[g][i] for g in sorted(pol)]) for i in range(3)], -1)
 
-    def polegar_fecha(self, l, dedos):
+    def polegar_fecha(self, l, dedos, rente=False):
         """(n, 3): o polegar (x, z, dobra) que dá a volta no cabo pelo lado de lá dos dedos e pousa nele, ou em cima deles, sem furar; liso de uma obliquidade para a outra."""
         m, K, s, raio = self.m, self.K, LADOS[l], self.f.raio
         g = np.array([(a, b, d) for a in range(-70, 41, 10) for b in range(-60, 61, 10) for d in range(0, 76, 15)], float)
+        if rente:
+            g = np.array([(a, b, d) for a in range(-90, 1, 10) for b in range(-90, 91, 10) for d in range(15, 91, 15)], float)
         n = len(g)
         M = {k: np.tile(np.eye(4), (n, 1, 1)) for k in m.ossos}
         W = lambda ds, js: m.W[:, [m.ossos.index(f"{P}{l}Hand{d}{j}") for d in ds for j in js]].sum(1)  # noqa: E731
@@ -972,6 +974,9 @@ class Cena:
             fura = np.maximum(-.0015 - np.minimum(dt.min(1), db.min(1)), 0) + 1.5 * np.maximum(-.001 - np.minimum(ft.min(1), fb.min(1)), 0)
             pousa = np.minimum(np.abs(dt.min(1)), np.abs(ft.min(1)))
             u = nrm(pt.mean(1) - pb.mean(1))
+            if rente:                                                         # a polpa inteira perto do cabo, e não só um ponto dela
+                custo.append((np.maximum(fura - .001, 0) / .0012) ** 2 + (np.maximum(cabo(pt)[0].mean(1) - .009, 0) / .0035) ** 2 + 2 * (1 + volta) ** 2 + 3 * (u @ e) ** 2)
+                continue
             custo.append((fura / .0012) ** 2 + (pousa / .003) ** 2 + 8 * (1 + volta) ** 2 + 11 * (u @ e) ** 2 + (((g - (0, 0, 45)) / (45, 45, 25)) ** 2).sum(1) * .8)
         custo, pulo = np.array(custo), (((g[:, None] - g[None]) / 14) ** 2).sum(2)
         tot, de = custo[0], []
@@ -990,7 +995,8 @@ class Cena:
     def op(self, l, **kw):
         o = dict(torce=58, dobra=38, lat=(6, 62), solto=np.array([45., 14, 60]), r_alto=self.r_alto[l], r_ante=self.f.r_ante, r_mao=self.f.r_mao, obst=self.f.obst, obst_alto=self.f.obst_alto)
         o.update(self.f.op.get(l, {}))
-        o.update(kw)
+        o.update({k: v for k, v in kw.items() if not (isinstance(v, dict) and set(v) <= set(LADOS))})
+        o.update({k: v[l] for k, v in kw.items() if isinstance(v, dict) and set(v) <= set(LADOS) and l in v})   # opcional: um valor para cada lado
         o["largo"] = l[0] in str(o.get("largo", ""))                            # lados em que a mão pode dar a volta no cabo
         return o
 
@@ -1419,6 +1425,97 @@ class Cena:
         for j, o in enumerate(ossos):
             M[o] = afim(Rx[:, j], Pv[:, j] + x[:, j, :3] - vez(Rx[:, j], Pv[:, j])) @ M[o]
         return round(float(np.linalg.norm(x[..., :3], axis=-1).max() * 1000), 1), round(float(deg(np.linalg.norm(x[..., 3:], axis=-1).max() / br)), 1)
+
+    def escorre(self, M, osso, peca, corpo, de=1, ate=None, folga=.004, chao=.004, passo=14.0, peso=1.0, alcance=.12, junto=.05, lisa=1.0, prende=0.0, quieto=None):
+        """O que pende de um ponto só (cordel, fita, chaves, pontas do lenço) cai com o peso, encosta no `corpo` e no chão e para quando o corpo para.
+        Do quadro `de` ao `ate`, escolhe para a peça a sequência de direções que fica mais baixa, sem entrar em nada nas duas versões, girando até perto de
+        `passo` graus por quadro. `junto`: metros a partir do osso em que o contato não conta; `prende`: apego à direção que o osso já tinha; `quieto`: daí em diante não se
+        mexe mais em relação ao osso-pai.
+        Não há mola: a peça nunca ganha energia. Devolve a maior altura da ponta sobre a horizontal (graus) e o pior contato que sobrou (mm)."""
+        m0, T = self.m, len(M[osso])
+        cab, ate = m0.cab[osso], T if ate is None else ate
+        v0 = m0.verts(peca)
+        v0 = v0[m0.W[v0, m0.ossos.index(osso)] > .5]
+        d = np.linalg.norm(m0.V[v0] - cab, axis=1)
+        e = nrm(m0.V[v0][d > np.quantile(d, .8)].mean(0) - cab)
+        k = np.arange(480) + .5                                               # direções bem espalhadas na esfera
+        f, z = np.pi * (1 + 5 ** .5) * k, 1 - 2 * k / 480
+        G = np.c_[np.cos(f) * np.sqrt(1 - z * z), np.sin(f) * np.sqrt(1 - z * z), z]
+        G = G[G[:, 2] < .75]
+        fr = np.arange(de - 1, ate)
+        piv = apl(M[osso], cab)[:, 0]
+        d0 = nrm(vez(M[osso][:, :3, :3], np.broadcast_to(e, (T, 3))))
+        base = M[osso][:, :3, :3].copy()
+
+        def rot(R, a, b):                                                     # menor giro que leva a até b, por cima de R
+            return de_quat(np.concatenate([1 + (a * b).sum(-1, keepdims=True), np.cross(a, b)], -1) + 1e-12) @ R
+        dados = []
+        for m in (self.m, self.leve):
+            v = m.verts(peca)
+            v = v[(m.W[v, m.ossos.index(osso)] > .5) & (np.linalg.norm(m.V[v] - cab, axis=1) > junto)]
+            v = v[::max(1, len(v) // 28)]
+            t = m.tris(*[p for p in corpo if p in m.peca])
+            u = np.unique(t)
+            mapa = np.zeros(len(m.V), int)
+            mapa[u] = np.arange(len(u))
+            dados.append((m.V[v] - cab, m.pele_lote({k: x[fr] for k, x in M.items()}, u), mapa[t].tolist()))
+
+        def fundo(i, D):
+            """(n,) quanto a peça entra (m) em cada direção D no quadro fr[i]."""
+            t, ruim = fr[i], np.zeros(len(D))
+            R = rot(np.broadcast_to(base[t], (len(D), 3, 3)), np.broadcast_to(d0[t], (len(D), 3)), D)
+            for X, U, tri in dados:
+                arv = BVHTree.FromPolygons(U[i].tolist(), tri)
+                Q = np.einsum("nij,vj->nvi", R, X) + piv[t]
+                ruim = np.maximum(ruim, (chao - Q[..., 2]).max(1))
+                for n in range(len(D)):
+                    for q in Q[n].tolist():
+                        h = arv.find_nearest(q, alcance)
+                        if h[0] is not None:
+                            s = (q[0] - h[0][0]) * h[1][0] + (q[1] - h[0][1]) * h[1][1] + (q[2] - h[0][2]) * h[1][2]
+                            if abs(s) > .35 * h[3] and folga - s > ruim[n]:
+                                ruim[n] = folga - s
+            return ruim
+        F = np.array([fundo(i, G) for i in range(len(fr))])
+        ang = deg(np.arccos(np.clip(G @ G.T, -1, 1)))
+        pulo = lisa * (ang / passo) ** 2 + 4 * (np.maximum(ang - 2.2 * passo, 0) / passo) ** 2
+        custo = 6 * peso * (1 + G[None, :, 2]) + np.minimum(F / .004, 6) ** 2 * 1.5 + prende * (deg(np.arccos(np.clip(d0[fr] @ G.T, -1, 1))) / 30) ** 2
+        tot = custo[0] + 3 * (deg(np.arccos(np.clip(G @ d0[fr[0]], -1, 1))) / passo) ** 2
+        volta = []
+        for c in custo[1:]:
+            x = tot[:, None] + pulo
+            j = x.argmin(0)
+            volta.append(j)
+            tot = x[j, np.arange(len(G))] + c
+        cam = [int(tot.argmin())]
+        for j in volta[::-1]:
+            cam.append(int(j[cam[-1]]))
+        D = G[cam[::-1]].copy()
+        entra = suave(0, 3, np.arange(len(fr)))[:, None]
+        if ate < T:
+            entra = entra * (1 - suave(len(fr) - 4, len(fr) - 1, np.arange(len(fr))))[:, None]
+        D = nrm(d0[fr] * (1 - entra) + D * entra)
+        rng = np.random.default_rng(1)
+        for volta_ in range(4):                                               # alisa e afina fora da grade: desce o que puder e sai do que ainda toca
+            S = nrm(gauss(D, 1.1))
+            for i in range(len(fr)):
+                if entra[i, 0] < .99:
+                    D[i] = nrm(d0[fr[i]] * (1 - entra[i]) + S[i] * entra[i])
+                    continue
+                C_ = nrm(np.concatenate([S[i][None], S[i] + rng.normal(0, .07 / (1 + volta_), (22, 3))]))
+                viz = nrm(D[max(i - 1, 0)] + S[min(i + 1, len(fr) - 1)])
+                q = 6 * peso * (1 + C_[:, 2]) + np.minimum(fundo(i, C_) / .003, 9) ** 2 * 1.5 + 6 * lisa * (deg(np.arccos(np.clip(C_ @ viz, -1, 1))) / passo) ** 2
+                D[i] = C_[q.argmin()]
+        D = nrm(gauss(D, .6))
+        if quieto:
+            Rp, w = M[self.m.pai[osso]][fr][:, :3, :3], suave(quieto - 6, quieto, fr + 1)[:, None]
+            i = int(np.argmax(fr >= quieto - 1))
+            D = nrm(D * (1 - w) + w * vez(Rp, np.broadcast_to(Rp[i].T @ D[i], D.shape)))
+        D[entra[:, 0] <= 0] = d0[fr][entra[:, 0] <= 0]
+        R = rot(base[fr], d0[fr], D)
+        M[osso][fr] = afim(R, piv[fr] - vez(R, np.broadcast_to(cab, (len(fr), 3))))
+        sobra = max(float(fundo(i, D[i][None])[0]) - folga for i in range(len(fr)))
+        return round(float(deg(np.arcsin(D[:, 2])).max()), 0), round(max(sobra, 0) * 1000, 1)
 
     # ---- receitas prontas -----------------------------------------------------------
     def idle(self):

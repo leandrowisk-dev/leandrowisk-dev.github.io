@@ -21,3 +21,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Materiais entregou; Diretor aprovou.
 - 2026-12-24 — Animador entregou as sete ações; Diretor aceitou a guarda com a pá na altura da cintura, no lugar da do design.
 - 2026-12-24 — Animador entregou sete ações; Diretor aprovou cinco. Voltam `attack` (polegar e punho direitos, 13 a 20) e `alert` (nova pose: "para aí!"). Guarda com a pá na altura da cintura, aceita no lugar do design.
+- 2026-12-24 — Golpe e alerta aprovados pelo Diretor. Voltam ao Animador: queda (braços erguidos e parados) e manga que fura o manto no ombro direito durante o golpe.
