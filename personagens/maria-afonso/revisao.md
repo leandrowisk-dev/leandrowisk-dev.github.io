@@ -79,3 +79,61 @@ não foi julgado: vai ser refeito.
 
 ### Para fechar a rodada 2
 Correções 1 a 4 nos quatro arquivos com ações, GIFs refeitos, e o `alert` novo.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+As quatro correções da rodada 1 estão resolvidas, e o `alert` novo cumpre a regra do pedido. Ombros, cotovelos, punhos e dedos parecem de gente nas sete ações
+principais. Os três pontos levantados pelo Diretor existem de perto, mas somem a 52° no tamanho do jogo.
+
+### Inspeção do modelo
+| | Triângulos | Altura | Ossos | Influências | Atlas | `.glb` | Problemas |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Cheia | 17 952 | 1,769 m | 64 | 4 | 2048 | 4 217 KB | nenhum |
+| Leve | 4 996 | 1,769 m | 64 | 4 | 512 | 1 215 KB | nenhum |
+
+`.glb` e `.fbx` iguais nas oito ações (até 0,01 mm). Emenda dos ciclos em 0,00 mm; volta ao parado em 0,01 mm. Abaixo do chão, só o avental por baixo dela na `death` (43 / 45 mm),
+sem se ver.
+
+### Correções da rodada 1
+| | Estado | Como conferi |
+|---|---|---|
+| 1. Antebraço esquerdo girava ao contrário | ✅ resolvida | corrigido no código comum; antebraço e mão giram para o mesmo lado |
+| 2. Mão esquerda no `attack` | ✅ resolvida | dedos em volta do cabo em todos os quadros (0 a 9 mm; o mínimo, até 14); 16 fotos de mãos a 600 px |
+| 3. Braços cruzados na `death` | ✅ resolvida | pá em pé, mão esquerda em cima e direita embaixo; antebraços separados de frente, a 45° e a 52° |
+| 4. Avental da leve ao correr | ✅ resolvida | de 14 para até 3 cm², num pontinho do 16 ao 22 |
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Pedido, roteiro, design e modelo | ✅ | como na rodada 1; `design.md` e `design.json` já em dia |
+| Ombro, cotovelo, punho e dedos | ✅ | naturais nas sete ações. O punho esquerdo passa do limite da régua (−52° no `alert` e na volta do `attack`): é a mão a guiar o cabo, e lê-se bem |
+| `attack` | ✅ | varrida de combate: pá atrás do ombro, passo, disco à frente, volta à guarda |
+| `alert` | ✅ | recolhe, baixa a pá e aponta-a ao inimigo do 12 ao 22, com o olhar nele; a silhueta muda muito a 52° |
+| `hit` | ✅ | dobra-se sobre a pancada e volta |
+| `death` | ✅ | apoia-se na pá, larga, mão no chão, bruços, para. Ver a menor 1 |
+| `idle-loop`, `walk-loop`, `run-loop` | ✅ | sem emenda; nenhuma pose estranha |
+| Pá contra corpo e roupa | ✅ | nenhum encontro nas sete ações, nas duas versões |
+| Sinete pendurado | ✅ | sempre a prumo e nunca acima do horizonte; para quando ela para. Roça o antebraço esquerdo no `attack` 8–10 e 25–27 (10 a 20 mm) |
+| Pontas do lenço | ✅ | saltam no `hit` e na queda, caem e param |
+
+**O que olhei.** Folhas de perto, do quadril para cima, de frente, a 45° e a 52°, a cada 3 quadros: `attack`, `alert`, `hit` e `death` na cheia; `idle-loop`, `walk-loop` e `run-loop`
+na leve; quadros piores na outra versão. Closes da saia, do avental e do sinete, e 12 fotos a 52° no tamanho do jogo.
+
+### Os três pontos do Diretor
+| Ponto | De perto | A 52°, no tamanho do jogo |
+|---|---|---|
+| Vestido na barra do avental, cheia, `alert` 12–20 e `death` 24 | bico de uns 2 cm no canto da barra; na `death`, duas manchas escuras, 5 × 3 cm juntas | não se nota |
+| Canto escuro do avental, leve, `walk-loop` 31 e `run-loop` 19 | é o vão entre o peitoral e o avental, no lado da cintura, em sombra: roupa, não furo. No 19 há também o pontinho da correção 4 | não se nota |
+| Sinete com ela deitada | na leve, assenta (0 a 1 mm); na cheia, fica 15 mm acima do chão. Só se vê com a câmera rente | não se nota: parece pousado |
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Pose final da `death`:** de cima, lê-se como caída. Rente ao chão, não: ela fica nas pontas dos dedos, com os cotovelos no ar (34 cm o esquerdo, 25 o direito)
+   e a cabeça a 16 cm do chão, como quem vai levantar-se. A rodada 1 deixou passar. Se a queda for reaberta, ou se o jogo tiver câmera baixa: antebraços e rosto no chão.
+   A cabeça suspensa repete-se noutros camponeses; convém acertar no código comum.
+2. **[Animador] Sinete da cheia:** baixar 15 mm na pose final.
+3. **[Animador] Saia por cima do avental ao ajoelhar:** na leve, até 59 cm² no 34, uma ponta marrom no canto da barra; na cheia, 12 no 33 e 32 deitada, por baixo. Em trânsito.
+4. **[Materiais] Manga da leve:** o degrau de tom em volta do braço continua. Só de perto.
+5. **[Props] `props.md`, linha 11:** "pintura provisória" refere-se aos avulsos; vale dizer.
+6. `work-loop` (sem prioridade): antebraço esquerdo a −95° e punho a −51°.

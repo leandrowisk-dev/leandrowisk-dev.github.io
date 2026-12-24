@@ -79,3 +79,40 @@ por cima. Quando os dedos abrem (`idle-loop` 15–27 e 91–105), a mão está a
 ### Para fechar a rodada 2
 Basta a correção 1. Vou medir a direção das pontas, o encontro com o braço e com o cabo nas oito ações, e ver de perto `idle-loop`, `walk-loop`, `hit` e o fim da `death`. As outras
 juntas só são vistas de novo se os números delas mudarem.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+A fita agora pende e para. Comparei os quatro arquivos com os da rodada 1, vértice a vértice e osso a osso: só mudaram `sec_fita`, em todas as ações, e o polegar esquerdo, no `attack`, `alert`
+e `hit`. Tudo o mais é o que já estava aprovado.
+
+### Inspeção do modelo
+Sem problemas nas duas versões: 17 973 / 4 983 triângulos, 1,875 m, 59 ossos, 4 influências; `.glb` 3 996 / 1 118 KB. `.glb` e `.fbx` iguais em todas as ações (0,00 mm); emendas e volta ao
+parado em 0,00 mm. A régua `bracos.py` dá os mesmos avisos da rodada 1.
+
+### Correção da rodada 1
+| Ação | Pontas acima do horizonte, antes → agora | Dentro do braço ou da mão, antes → agora (cheia) |
+|---|---:|---:|
+| `idle-loop` | 31 → 0 | 37 → 0 |
+| `walk-loop` | 12 → 0 | 24 → 0 |
+| `run-loop` | 9 → 0 | 15 → 0 |
+| `attack` | 25 → 0 | 29 → 0 |
+| `alert` | 13 → 0 | 18 → 0 |
+| `hit` | 9 → 0 | 8 → 0 |
+| `death` | 30 → 5, até 4°, com o braço a rolar | 45 → 0 |
+
+Na leve, igual. No fim da `death` anda até 0,5 mm por quadro (eram 31 a 60). O cabo já não corta a fita. De perto, as pontas saem do nó, dão a volta ao pulso e caem, como fita. ✅
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Pontas da fita | ✅ | acima; 24 closes a 600 px, nas duas versões |
+| Polegar esquerdo | ✅ | fechado sobre o cabo no `attack` 13, `alert` 8–18 e `hit` 5–7; parece mão que segura |
+| Fita roçando a túnica, `death` 8–10 (na leve, também 19–23) | ✅ | **não se nota.** A 52° a mão está debaixo da aba do chapéu; de frente e de perto, as pontas pousam no pano da barriga |
+| O resto | ✅ | sem mudança desde a rodada 1 |
+
+### Observações menores (não bloqueiam)
+- **`death`, pose final:** a cabeça fica a uns 16 cm do chão, sem apoio. Só rente ao chão se vê. É comum a vários camponeses: convém acertar no código comum, uma vez.
+- `work-loop` (sem prioridade): cabo na fita do 23 ao 28 e na barra da túnica do 33 ao 35, já escritos.
+- `pedido.md`, linha 8, ainda diz "sete ações".

@@ -90,6 +90,9 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
   perto (do quadril para cima, 400 px ou mais por quadro, a cada 3 quadros, de
   frente e a 45°) de toda ação com arma. Ombro, cotovelo, punho e dedos parecem
   de gente? Pose impossível ou objeto atravessando o corpo bloqueia a aprovação.
+- Queda (setor **Animador**): rode `python3 estudio/ver_queda.py <saida.png>
+  <slug>`, que tem chão e sombra. Cabeça ou braço pairando na pose final da
+  `death` bloqueia a aprovação.
 - Defeitos visíveis: peças flutuando, atravessando o corpo, assimetria não
   intencional, partes fora da câmera?
 

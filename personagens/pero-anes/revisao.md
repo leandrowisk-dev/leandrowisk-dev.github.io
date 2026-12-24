@@ -66,3 +66,37 @@ pendurado no cabo com as duas mãos, e lê-se assim.
 
 ### Para fechar a rodada 2
 Correção 1 nos quatro arquivos com ações, `death` nos GIFs, e a frase do `animacao.md`.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+A coxa já não abre buraco na camisa. Comparei os quatro arquivos com os da rodada 1, vértice a vértice: só mudaram `sec_camisa_FE` e `sec_camisa_FD`, na `death`, do 14 ao 37.
+
+### Inspeção do modelo
+Sem problemas nas duas versões: 17 913 / 4 983 triângulos, 1,606 m, 60 ossos, 4 influências; `.glb` 4 065 / 1 129 KB. `.glb` e `.fbx` iguais em todas as ações (até 0,01 mm); emendas em 0,00 mm.
+
+### Correção da rodada 1
+| Calça à frente da camisa a 52°, cm² (pior vista) | 18 | 19 | 20 | 21 | 23 | 25 | 28 | 31 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cheia, antes | 39 | 93 | 131 | 130 | 53 | 39 a 51 | 39 a 51 | — |
+| Cheia, agora | 3 | 2 | 5 | 3 | 10 | 12 | 21 | 14 |
+| Leve, agora | 3 | 1 | 1 | 1 | 9 | 10 | 11 | 10 |
+
+**Furo ou sobreposição, a 10°?** Sobreposição. Medi até 51 cm² no 22 (o Animador, 63 no 21), e o número só cresce visto de baixo: de cima, onde o pano pousa na coxa, é quase zero nos mesmos quadros.
+Nas imagens de frente e a 45°, a barra assenta sobre as duas coxas, e o que se vê atrás delas é o pano que cai entre as pernas. É o que faz uma camisa larga em quem se agacha. A meta de 20 cm² não
+se aplica a essa vista. ✅
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Camisa na `death`, 14–37 | ✅ | sobe com as coxas e pousa nelas, nas duas versões |
+| Movimento do pano | ✅ | acompanha a descida; até 94 mm num quadro no 26, com o quadril a cair. Não salta |
+| Frase do `animacao.md` | ✅ | corrigida |
+| O resto | ✅ | sem mudança desde a rodada 1 |
+
+### Observações menores (não bloqueiam)
+1. **`death`, 20 a 23, de frente e à altura dele:** o pano da barriga desce abaixo da barra, entre as pernas, e a barra some por trás. O `animacao.md` diz isso. A 52° não se vê.
+2. **`death`, 56:** calça à frente da camisa, 49 cm² a 52° e 78 a 10°, a escorregar de lado: igual à rodada 1, em trânsito.
+3. **`death`, pose final:** a cabeça fica a uns 10 cm do chão. Comum a vários camponeses.
+4. `pedido.md`, linha 8, ainda diz "sete ações".

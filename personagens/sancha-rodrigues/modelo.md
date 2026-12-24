@@ -40,7 +40,7 @@ Uma malha, um material opaco, escala 1. UV: 194 texels repetidos. `_mixamo.fbx`:
 | `flecha_da_mao` | `flecha` | Props | `sec_arma` | 138 |
 | (sem peça) | `forro` | versos que alguma pose mostra | os da peça de fora | 752 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. Cor e relevo finais: `materiais.md`.
 
 ## Poses testadas (cheia, mm; negativo = atravessa)
 | Pose | Perna × túnica | Corda ao antebraço | Corda ao rosto | Arco ao corpo | Mão direita ao pano | Sola |
@@ -63,7 +63,7 @@ um ponto do joelho esquerdo junto à barra. Túnica, avesso × frente: até -1,6
 - Flecha escondida com escala 0,001 em `sec_arma`: conferido, os 12 ossos e a chave voltam iguais do `.glb` e do `.fbx`.
 
 ## Uso
-- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). Backface culling ligado.
+- **Unity:** Rig **Generic** (Humanoid descarta os `sec_*`). O material é de duas faces: ligue duas faces também na engine.
 - **Godot:** importar o `.glb` **sem redirecionar** o esqueleto (o BoneMap "SkeletonProfileHumanoid" só conhece os 52).
 - **Mixamo:** enviar `sancha-rodrigues_mixamo.fbx`. As ações voltam sem pano, trança nem arco animados: complete os `sec_*`.
 - **Web:** three.js `GLTFLoader`, `sancha-rodrigues.glb` ou `_leve.glb` (longe, muitos em cena).

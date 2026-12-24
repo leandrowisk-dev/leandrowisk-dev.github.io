@@ -107,6 +107,8 @@ Antes de tudo, leia `estudio/guias/metodo-estudio.md`: ele vale para todos os se
    - olha cada animação em quadros grandes (400 px ou mais, de perto, de frente e
      a 45°), não em miniatura: braços, mãos, arma e pano. Só aprova o que olhou
      assim;
+   - olha a pose final da `death` com chão e sombra (`estudio/ver_queda.py`):
+     cabeça e braços apoiados;
    - confere que todos os arquivos da tabela existem.
 
 12. **Fechamento.**

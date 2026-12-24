@@ -11,7 +11,7 @@ Regravar os avulsos: `python3 personagens/sancha-rodrigues/props.py` (~2 min). F
 | `aljava` (com flechas) | `sec_aljava` | **844** / **298** (800 + 660 / 200 + 180) | `couro`, `madeira`, `pena` |
 | `pena` | `sec_tranca3` | **198** / **48** (200 / 50) | `pena`, `linho` |
 
-Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, com pintura provisória. **Projétil: `props/flecha.glb`**, 138
+Avulsos: `props/<nome>.glb` e `props/<nome>_leve.glb`, sem esqueleto, sem a textura final. **Projétil: `props/flecha.glb`**, 138
 triângulos, atlas de 128, origem no entalhe. Nenhum prop dela tem metal.
 
 ## Uso
@@ -83,5 +83,5 @@ p["pena"]   = MO.de_prop(PR.pena(versao), c, "sec_tranca3", np.array(PR.matriz_p
 - **Leitura a 52°** (leve, ~18 mm por pixel): o arco lê inteiro como uma curva clara. A corda quase some, como o design prevê. Penas da
   flecha e da aljava leem como pontos claros. A pena de garça fica atrás e não se vê de frente.
 - **Aberto de propósito:** entalhes, laços e base das penas.
-- **Não conferido:** dedos na pega e na corda, corda contra a tira do antebraço e o peito, ponta de baixo do arco contra a saia ao andar,
+- **Não conferido nesta etapa** (visto depois, em `animacao.md` e `revisao.md`): dedos na pega e na corda, corda contra a tira do antebraço e o peito, ponta de baixo do arco contra a saia ao andar,
   pena na ponta da trança (faltam o corpo, o cabelo e a roupa dela).

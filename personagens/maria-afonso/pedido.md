@@ -25,3 +25,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — `attack`: fechar a mão esquerda no cabo, quadros 12 a 16.
 - 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.
 - 2026-12-24 — Ações refeitas (braços, `alert`, `death`). Diretor olhou de perto as sete principais e aprovou; segue para a rodada 2 do Revisor.
+- 2026-12-24 — Revisor aprovou. O Diretor segurou o fechamento: no fim da `death` a cabeça fica no ar, visível com chão e sombra. Volta ao Animador.

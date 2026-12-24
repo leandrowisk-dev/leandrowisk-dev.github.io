@@ -1,0 +1,61 @@
+# Sancha Rodrigues, "a Garça": revisão
+
+## Rodada 1 — 2026-12-24
+
+**Veredito:** APROVADO
+
+Modelo, texturas e as sete ações aprovados, nas duas versões. O tiro é o melhor uso de um objeto no grupo: tira, encaixa, puxa até o queixo e solta, com mãos que
+parecem de gente. Há dois encontros que o `animacao.md` não declara; nenhum se nota na câmera do jogo.
+
+### Inspeção do modelo
+| | Triângulos | Altura | Ossos | Influências | Atlas | `.glb` | Problemas |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Cheia | 17 707 | 1,756 m | 64 | 4 | 2048 | 4 651 KB | nenhum |
+| Leve | 4 985 | 1,757 m | 64 | 4 | 512 | 1 058 KB | nenhum |
+
+Uma malha e um material de duas faces. `.glb` e `.fbx` iguais em repouso e nas sete ações, até 0,01 mm.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Pedido e roteiro | ✅ | caçadora magra e comprida, de arco curto; gente da vila, não soldada |
+| Âncoras no corpo | ✅ | trança nas costas com a pena de garça, aljava à direita, tira gasta no antebraço E, remendos |
+| Silhueta e leitura a 52° | ✅ | arco na diagonal e aljava: lê-se como arqueira em todas as ações |
+| Costas e perfil | ✅ | trança a prumo, túnica em pregas, rachas laterais limpas |
+| Materiais | ✅ | lã, linho, couro, madeira, cabelo e pele distinguem-se; sem emenda nem estiramento à vista |
+| Ombro, cotovelo, punho e dedos | ✅ | parecem de gente nas sete ações; nenhuma pose impossível |
+| `attack` | ✅ | a corda acompanha os dedos, as lâminas vergam, a mão solta junto ao rosto |
+| `alert` | ✅ | susto no 4 e 5, pose forte no 13, segura até o 22, 1,2 s; aponta com dois dedos e ergue o arco; olhar no inimigo; muda bem de cima |
+| `hit` | ✅ | lê-se logo; flechas na manga direita: menor 1 |
+| `idle-loop`, `walk-loop`, `run-loop` | ✅ | emendas de 0,0 mm, pés firmes; braço direito do `walk-loop`: menor 2 |
+| `death` | ✅ | perde a perna, larga o arco, rola por cima da mão, acha a trança. A cabeça pousa no chão (15 mm) |
+| Trança, aljava e arco | ✅ | pesam, atrasam e param: trança a 0,4 mm por quadro no fim, aljava e arco a zero |
+| Túnica e calça | ✅ | ver "A calça na corrida" |
+| Regerar | ✅ | sequência escrita |
+
+**O que olhei.** Folhas de perto, do quadril para cima, a 400 px, de frente, a 45° e a 52°, a cada 3 quadros: `attack`, `alert`, `hit` e `death` na cheia;
+`idle-loop`, `walk-loop` e `run-loop` na leve; quadros piores do `attack`, `alert`, `hit` e `death` na leve. Mais 16 fotos das mãos a 600 px, corpo inteiro com costas e perfil, e 24
+quadros no tamanho do jogo. A régua `bracos.py`, lida nos `.glb` entregues, dá os mesmos avisos do `animacao.md`.
+
+**As três dúvidas do Diretor.**
+- **Braço direito no `walk-loop`:** vê-se, mas não parece defeito. De frente é um braço aberto que quase não balança; a 52° lê-se como quem contorna a aljava. Fica como menor 2.
+- **Corda no punho, `attack` 10 a 14 e 22:** não se vê. Entra até 12 mm no 10 e até 3 nos outros. A 52°, mesmo a 600 px, parece passar à frente da manga; de perto e de
+  45° nota-se no 10, por um quadro.
+- **Flecha pela lâmina, `attack` 13 e 14:** não se vê. Nos quadros inteiros não há encontro: num está de um lado, no outro já está do outro. A 52° parece passar à frente.
+
+**A calça na corrida.** Na cheia, a 52°, a medida acusa 8 a 13 cm² de calça à frente da túnica em 8 dos 18 quadros (3 a 6 e 12 a 15). Fui ver os oito de perto: é o joelho a
+aparecer por baixo da barra, sem recorte nem mancha no pano. Não é furo. A leve fica em 3 cm² ou menos.
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `hit` 4 a 9:** as flechas da aljava entram na manga e no antebraço direitos, até 43 mm na cheia (7) e 37 na leve. De perto, pela direita, as penas somem
+   dentro da manga; a 52° o braço tapa. O `animacao.md` diz "não" nessa coluna. Se reabrir, abrir o cotovelo direito ou inclinar `sec_aljava` para trás nesses quadros.
+2. **[Animador] `walk-loop`:** se reabrir, dar ao braço direito um balanço pequeno, de 5 a 8°, a partir do ombro. Na `run-loop`, os dois cotovelos abertos lembram asas; é possível e até combina com a alcunha.
+3. **[Animador] `attack` 34:** a corda volta a entrar no antebraço esquerdo (11 mm na cheia, 6 na leve), ao baixar o arco. Falta no `animacao.md`.
+4. **[Animador] `death`:** no 24, em plena queda, uma mancha de calça fura a túnica junto ao cinto (até 80 cm²; 26 no quadro 26). No tamanho do jogo não se nota.
+   Os 60 cm² do 35 e os 17 a 19 da pose final são a perna que sai pela barra e passa por cima do pano: sem furo à vista. No fim, as costas ficam a uns 4 cm do chão; só rente ao chão se vê.
+5. **Textos atrasados:** `design.json`, linha 254, e `design.md`, linha 178 (`alert` de 84 quadros, que ouve primeiro; vale o novo, de 37); flecha que desliza da aljava na `death` do
+   design; `modelo.md`, linhas 43 (cor e relevo "provisórios") e 66 ("Backface culling ligado"; o material é de duas faces); `props.md`, linhas 14 e 86 ("pintura
+   provisória", "Não conferido").

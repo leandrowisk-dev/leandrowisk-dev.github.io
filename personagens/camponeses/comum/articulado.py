@@ -8,7 +8,8 @@ delas (None = a pose anterior). Entre as poses quem se interpola são as juntas:
     def montado(c, M, C):  aplicar(c, M, C)                                      # antes do que está preso às mãos
 
 `U`: para onde vai o úmero, no referencial do peito (+X esquerda dela, -Y frente, +Z cabeça). `mao`, `ded`, `pal`: palma, dedos e
-normal da palma no mundo; com `peito=True`, presos ao tronco, em medidas da T-pose. `cot`: altura mínima do cotovelo.
+normal da palma no mundo; com `peito=True`, presos ao tronco, em medidas da T-pose. `cot`: altura mínima do cotovelo;
+`cot_em`: onde o cotovelo pousa no mundo (opcional), para o braço caído descansar no chão em vez de pairar.
 """
 import numpy as np
 from scipy.optimize import least_squares
@@ -107,6 +108,8 @@ def _resolve(c, M, l, q, al):
         e.append([np.maximum(np.degrees(np.arcsin(np.clip(-s * U[0], -1, 1))) - 40, 0) / 8, np.maximum(np.degrees(np.arcsin(np.clip(U[2], -1, 1))) - 72, 0) / 8])
         if "mao" in alvo:
             e.append((r["G"][0] - alvo["mao"]) / .012)
+        if "cot_em" in al:
+            e.append((r["E"][0] - np.array(al["cot_em"], float)) / .012)
         if "ded" in alvo:
             e.append((r["Rh"][0] @ [s, 0, 0] - A.nrm(alvo["ded"])) * al.get("vira", 1.5))
         if "pal" in alvo:

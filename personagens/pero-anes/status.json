@@ -38,16 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-23T22:25:08+00:00",
-      "estado": "concluido",
-      "nota": "Sete ações aprovadas pelo Diretor",
-      "fim": "2026-12-24T07:24:27+00:00"
+      "estado": "correcao",
+      "nota": "apoiar a cabeça e os braços no chão no fim da queda"
     },
     "revisor": {
       "inicio": "2026-12-24T07:24:27+00:00",
-      "estado": "em_andamento",
-      "nota": "Na fila do Revisor"
+      "estado": "aprovado",
+      "nota": "aprovado pelo Revisor",
+      "fim": "2026-12-24T08:36:11+00:00"
     }
   },
-  "atualizado": "2026-12-24T07:24:27+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-24T08:36:11+00:00",
+  "rodada": 3
 }

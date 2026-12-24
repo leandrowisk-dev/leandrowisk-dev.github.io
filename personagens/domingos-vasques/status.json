@@ -38,8 +38,8 @@
     },
     "animador": {
       "inicio": "2026-12-24T07:12:28+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo golpe, alerta e queda"
+      "estado": "correcao",
+      "nota": "apoiar a cabeça no chão no fim da queda"
     },
     "revisor": {
       "inicio": "2026-12-24T00:49:37+00:00",
@@ -53,6 +53,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T07:12:28+00:00",
-  "rodada": 6
+  "atualizado": "2026-12-24T08:36:11+00:00",
+  "rodada": 7
 }

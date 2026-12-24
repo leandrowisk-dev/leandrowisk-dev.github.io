@@ -10,7 +10,7 @@ MOLDE = """# {n} — Ficha do personagem
 
 ![preview](preview.png)
 
-**Status:** APROVADO ({dia}, {rod} rodadas de revisão)
+**Status:** APROVADO ({dia}, {rod} rodada{pl} de revisão)
 **Conceito:** {c}
 
 ## Identidade
@@ -30,7 +30,7 @@ Altura {a}, uma malha e um material.
 | Cheia | {t0} | 2048 | poucos na tela ou câmera perto |
 | Leve | {t1} | 512 | vários na tela, celular |
 
-**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
+**Animações ({na}), iguais nas duas:** parado, andar, correr, ataque, dano, morte{trab}. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
 **Ataque:** {g}
 
@@ -61,7 +61,9 @@ As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verd
 """
 cat = R / "README.md"
 for d in json.load(open(sys.argv[1])):
-    d |= dict(dia=datetime.date.today().isoformat(), t0=d["t"][0], t1=d["t"][1])
+    trab = (R / d["s"] / "animacoes" / "work-loop.gif").exists()
+    d |= dict(na=8 if trab else 7, trab=", alerta e trabalho" if trab else " e alerta", pl="" if d["rod"] == 1 else "s",
+              dia=datetime.date.today().isoformat(), t0=d["t"][0], t1=d["t"][1])
     (R / d["s"] / "ficha.md").write_text(MOLDE.format(**d))
     linha = f'| [{d["n"]}]({d["s"]}/ficha.md) | {d["cat"]} | [ficha]({d["s"]}/ficha.md) | [{d["s"]}.glb]({d["s"]}/{d["s"]}.glb) |\n'
     t = cat.read_text()

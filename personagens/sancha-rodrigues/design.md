@@ -175,7 +175,7 @@ Ocupa **0,85 m** de lado e 0,75 de fundo. A diagonal inclina-se para trás em ci
 | `run-loop` | 18 | passo de 1000, tronco 14° à frente; os dois panos da túnica abrem; ~3,3 m/s | arco deitado ao longo da corrida, à esquerda; a direita segura a boca da aljava; trança a voar |
 | `attack` | 50 | ver abaixo | |
 | `hit` | 16 | encolhe o pescoço, ombro esquerdo à frente; passo curto para trás e volta à perna esquerda | arco recolhe ao peito, corda para fora |
-| `alert` | 84 | ouve primeiro: cabeça deitada para a direita, olhos parados (1–18). Levanta a **mão direita aberta**, à altura do ombro: silêncio (20–44). Só então olha (46) e aponta com dois dedos (52–62) | arco sobe 80 |
+| `alert` | 37 | avistou o inimigo: a cabeça vira de estalo (4–5), pose forte no 13 com o arco erguido e dois dedos a apontar; segura até o 22 e volta | arco sobe |
 | `death` | 76 | ver abaixo | |
 
 ### `attack`: tira, encaixa, puxa, solta
@@ -213,7 +213,7 @@ Puxada **curta, até a frente do queixo**, não até a orelha: um arco de 1250 n
 | 15–24 | o joelho esquerdo cede; ela desce a girar para a esquerda; o arco bate no 20, salta 60 e para no 27 |
 | 24–34 | anca esquerda no 24, mão esquerda no 26, costas no 32; a cabeça pousa no 34 |
 | 30–46 | o braço direito, que ia à aljava, acaba **estendido no chão acima da cabeça**; os joelhos ficam dobrados para a esquerda, um sobre o outro |
-| 36–48 | a aljava escorrega para o chão, do lado direito; **uma** flecha desliza 300 para fora e para |
+| 36–48 | (plano antigo, não feito; vale o `animacao.md`) a aljava escorrega para o chão, do lado direito; **uma** flecha desliza 300 para fora e para |
 | 44–60 | a trança veio por cima do ombro esquerdo; a mão esquerda procura-a e fecha-se na pena (60) |
 | 61–76 | a cabeça cai para a esquerda, para esse lado (64); **tudo parado** do 66 em diante |
 

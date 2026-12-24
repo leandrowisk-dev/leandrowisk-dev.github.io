@@ -34,8 +34,8 @@ escondida em todas as ações, com a escala gravada: não filtre os canais de es
 | `idle-loop` | 0,0 / 0,0 | 0,0 / 1,0 | 0 / 0 | não | 0,0 |
 | `walk-loop` | 0,0 / 0,0 | 0,0 / 0,1 | 0 / 0 | não | 0,0 |
 | `run-loop` | 0,0 / 0,0 | 0,1 / 0,5 | **13 no 4** / 0 | não | 0,0 |
-| `attack` | 0,1 / 0,1 | 0,3 / 1,1 | 1,3 / 0 | a corda atravessa o punho e a manga E em 10, 11, 14 e 22 | 0,1 |
-| `hit` | 0,0 / 0,0 | 0,1 / 1,0 | 0 / 0 | não | 0,1 |
+| `attack` | 0,1 / 0,1 | 0,3 / 1,1 | 1,3 / 0 | a corda atravessa o punho e a manga E em 10, 11, 14, 22 e 34 | 0,1 |
+| `hit` | 0,0 / 0,0 | 0,1 / 1,0 | 0 / 0 | flechas da aljava na manga D, até 43 mm (4–9); o braço tapa a 52° | 0,1 |
 | `alert` | 0,0 / 0,1 | 0,4 / 1,2 | 0 / 0 | não | 0,1 |
 | `death` | 0,0 até cair | 0,0 / 1,5 até largar | ver abaixo | não | 0,1 no começo |
 

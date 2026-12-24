@@ -59,3 +59,32 @@ nota. No `alert`, os 48° com o braço esticado leem-se como quem aponta.
 
 ### Para fechar a rodada 2
 Correção 1 na cheia (`.glb` e `.fbx`), `death` nos GIFs, e a frase do `animacao.md`.
+
+## Rodada 2 — 2026-12-24
+
+**Veredito:** APROVADO
+
+O véu fica inteiro por cima das costas e o retalho solto desapareceu. Comparei os quatro arquivos com os da rodada 1, vértice a vértice: só mudou `sec_veu`, na `death`, do 51 ao 80.
+
+### Inspeção do modelo
+Sem problemas nas duas versões: 17 863 / 4 992 triângulos, 1,631 m, 64 ossos, 4 influências; `.glb` 4 565 / 1 064 KB. `.glb` e `.fbx` iguais em todas as ações (até 0,01 mm).
+
+### Correção da rodada 1
+| `death`, véu dentro do vestido | Antes | Agora |
+|---|---:|---:|
+| Cheia, 64 a 80 | 107 a 119 de 489 pontos, até 46 mm | 2 de 489, debaixo da nuca |
+| Leve, 60 a 80 | 16 a 32 de 176, até 40 mm | 0 |
+
+A 52°, de frente, de lado e de trás, nas duas versões: uma peça só, com as pregas a descer da nuca. ✅
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Véu na `death` | ✅ | inteiro do 56 ao 80 e parado no fim |
+| O resto | ✅ | sem mudança desde a rodada 1 |
+
+### Observações menores (não bloqueiam)
+1. **[Animador] O véu ficou um pouco alto.** Para não furar, afastou-se das costas: metade dele a cerca de 50 mm (eram 13), e a barra até 94 na cheia e 118 na leve. A 52° lê-se como pano grosso; de lado e
+   rente ao chão, a barra parece uma tábua em balanço. Se for mexer de novo, baixar a barra até uns 30 mm.
+2. **`death`, pose final:** a cabeça apoia-se no braço e na tampa: está certa.
+3. As menores da rodada 1 continuam valendo; `pedido.md`, linha 8, ainda diz "sete ações".

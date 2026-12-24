@@ -1636,6 +1636,75 @@ class Ficha(SimpleNamespace):
 # ==========================================================================
 # 7. Base de trabalho: malha igual à do .glb, palmas, dedos e pose parada
 # ==========================================================================
+def pesos_de(ob, fx, pecas, fontes, perto=.03, longe=.06, onde=None, so_por_baixo=False):
+    """Para usar em `acerto_malha`: roupa sobre roupa anda junto. Cada vértice de `pecas` recebe os pesos do ponto mais próximo das `fontes`, no descanso:
+    inteiros até `perto` (m), nada além de `longe`. `onde(co)` -> 0 a 1 limita a região; `so_por_baixo`: só vale para quem está do lado de dentro da fonte.
+    Não mexe em vértice, UV nem faces; no máximo 4 ossos por vértice. Devolve quantos vértices mudaram."""
+    me = ob.data
+    F = lambda p: [tuple(me.polygons[i].vertices) for i in range(*map(int, fx[p]))] if p in fx else []  # noqa: E731
+    tris = [(f[0], f[i], f[i + 1]) for p in fontes for f in F(p) for i in range(1, len(f) - 1)]
+    arv = BVHTree.FromPolygons([v.co for v in me.vertices], tris)
+    W = np.zeros((len(me.vertices), len(ob.vertex_groups)))
+    for v in me.vertices:
+        for g in v.groups:
+            W[v.index, g.group] = g.weight
+    N, n = W.copy(), 0
+    for i in sorted({i for p in pecas for f in F(p) for i in f}):
+        co = me.vertices[i].co
+        q, nor, t, d = arv.find_nearest(co)
+        k = 1 - float(suave(perto, longe, d))
+        if so_por_baixo and (co - q).dot(nor) > .25 * d + .001:
+            k = 0
+        if onde is not None:
+            k *= float(onde(co))
+        if k < .01:
+            continue
+        a, b, c = (np.array(me.vertices[j].co) for j in tris[t])
+        x = np.linalg.lstsq(np.c_[a, b, c], np.array(q), rcond=None)[0].clip(0, 1) if abs(np.linalg.det(np.c_[a, b, c])) > 1e-9 else np.ones(3) / 3
+        w = W[i] * (1 - k) + k * (x / x.sum()) @ W[list(tris[t])]
+        w[np.argsort(w)[:-4]] = 0
+        w[w < .004] = 0
+        N[i], n = w / w.sum(), n + 1
+    for i in np.flatnonzero(np.abs(N - W).max(1) > 1e-6):
+        for g in np.flatnonzero((N[i] > 0) | (W[i] > 0)):
+            if N[i, g] > 0:
+                ob.vertex_groups[int(g)].add([int(i)], float(N[i, g]), "REPLACE")
+            else:
+                ob.vertex_groups[int(g)].remove([int(i)])
+    return n
+
+
+def alisa_pesos(ob, fx, pecas, raio=.03, voltas=1, onde=None):
+    """Para usar depois de `pesos_de`: cada vértice de `pecas` recebe a média dos pesos dos vizinhos das mesmas peças até uns 2 `raio` (gaussiana, no descanso).
+    Tira o rasgo onde o ponto mais próximo pula do tronco para a manga. `onde(co)` -> 0 a 1 limita a região. Devolve quantos vértices passaram por ela."""
+    me = ob.data
+    idx = np.array(sorted({v for p in pecas if p in fx for i in range(*map(int, fx[p])) for v in me.polygons[i].vertices}))
+    X = np.array([me.vertices[int(i)].co for i in idx])
+    W = np.zeros((len(idx), len(ob.vertex_groups)))
+    for k, i in enumerate(idx):
+        for g in me.vertices[int(i)].groups:
+            W[k, g.group] = g.weight
+    D = ((X[:, None] - X[None]) ** 2).sum(-1)
+    G = np.exp(-D / (2 * raio ** 2)) * (D < (2.5 * raio) ** 2)
+    f = np.ones(len(idx)) if onde is None else np.array([float(onde(c)) for c in X])
+    N = W.copy()
+    for _ in range(voltas):
+        N = N * (1 - f[:, None]) + f[:, None] * (G @ N) / G.sum(1, keepdims=True)
+    for k, i in enumerate(idx):
+        if f[k] < .01:
+            continue
+        w = N[k].copy()
+        w[np.argsort(w)[:-4]] = 0
+        w[w < .004] = 0
+        w /= w.sum()
+        for g in np.flatnonzero((w > 0) | (W[k] > 0)):
+            if w[g] > 0:
+                ob.vertex_groups[int(g)].add([int(i)], float(w[g]), "REPLACE")
+            else:
+                ob.vertex_groups[int(g)].remove([int(i)])
+    return int((f >= .01).sum())
+
+
 def preparar(ficha, trab, versao):
     """Refaz a malha do modelo.py sem exportar e guarda .blend, faces por peça e, na cheia, mãos e parada."""
     from . import pose as PO
@@ -1666,6 +1735,8 @@ def preparar(ficha, trab, versao):
     n = casca.aplicar(ob, versao, ficha.arquivo.parent / casca.ARQUIVO)
     if n:
         print(f"[{ficha.slug}] casca {versao}: {n} vértices do avesso recuados")
+    if hasattr(ficha, "acerto_depois"):                                          # igual ao acerto_malha, mas depois da tabela do avesso
+        ficha.acerto_depois(ob, versao, inf["fx"])
     for i in bpy.data.images:
         if not i.packed_file and i.has_data:
             i.pack()
