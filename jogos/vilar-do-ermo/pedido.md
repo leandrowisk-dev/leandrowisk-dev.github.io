@@ -51,6 +51,10 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 
 > O jogo tem que ser completo com espaços para futuras expansões, multiplayer, classes, inimigos, habilidades, itens, régioes, inimigos, dungeons e muito mais.
 
+> O que vc acha de uma "resistência" onde os cidadãos se organizao, se armam, vivem e se organizam para retomar os pontos perdidos, fazer dungeons subterrâneas, montanhas, acampamentos com essa resistência
+
+**Resistência:** a força contrária do mundo. Quem foge das cidades se junta, se arma, vive em esconderijos (acampamentos, serra, subterrâneos) e age para retomar o que perdeu. Liga cidades, estrada, lugares e calabouços. Desenho em `resistencia.md`; entra junto do jogo depois de zerar.
+
 **Base para crescer:** classe, inimigo, habilidade, item, região e calabouço entram como dados, sem reescrever o jogo; nada novo pode supor um só jogador ou uma só classe. Estudo e ordem em `expansao.md`. Multiplayer vem depois de o jogo para um estar completo, e precisa de um servidor fora do painel.
 
 Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas pelo Diretor.
@@ -82,3 +86,4 @@ Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas
 - 2026-12-24: Game designer: `builds.md` (árvore de 42 nós, 6 Votos, 18 glosas, Invernos e Vigílias). Diretor aprovou; construção começa pela fatia 0 de `expansao.md`, quando os lugares fecharem.
 - 2026-12-24: Usuário liberou pedir itens, lacaios, inimigos, chefes, animais e animações de golpe e habilidade direto ao outro estúdio. Diretor enviou a primeira encomenda: Venâncio leve com 8 gestos novos, lacaios, chefes e inimigos próprios, animais e segunda família de peças. Martim, Maria, Pero, Afonso, Guiomar e Sancha já estão aprovados lá, em versão leve: trazer para o jogo.
 - 2026-12-24: Programador: os 7 lugares do vale têm atividade e prêmio próprios. Diretor rodou os testes (207, sem falha) e a exportação (45,8 MB), conferiu as fotos do celular e pôs no painel. Aceito por ora: não muda a dificuldade do mediano; ermida e covas ainda duras para o iniciante. Próximo: Sancha, Martim e Maria na luta, depois a base e a árvore.
+- 2026-12-24: Usuário propôs a Resistência (cidadãos que se organizam, vivem em esconderijos e retomam pontos). Diretor adotou como fio do jogo depois de zerar e abriu o desenho.
