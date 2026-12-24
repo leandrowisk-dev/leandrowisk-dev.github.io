@@ -37,6 +37,20 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 2. **Mundo aberto pequeno (jogável; falta equilíbrio e atividades dos lugares):** uma região para andar livremente, com três povoados de tamanhos e densidades diferentes, conquista, corrupção visível, dificuldade que sobe, nível, habilidades e itens.
 3. Mais regiões, tipos de cidade e inimigos, conforme o elenco crescer.
 
+## Plano (Diretor, 2026-12-24)
+**Regra do usuário:** o estúdio testa sozinho e segue sozinho; não espera opinião dele entre etapas. Ele joga quando uma versão jogável fica pronta.
+**Alvo:** RPG de ação ao estilo de Diablo 4, do lado do vilão. Mecânica do gênero, sem copiar nomes, textos nem visual.
+
+> qual é o seu plano pro jogo? Vai ter gameplay depois de "zerar" terá árvore de habilidades, o itens terão suas próprias estatísticas? Vai dar pra fazer builds combinadas? Quero um jogo ao estilos diablo 4, não se esqueça.
+
+1. Lugares do vale com atividade própria (em construção).
+2. Árvore de habilidades, itens com estatísticas e poderes próprios, builds que combinam (desenho em `builds.md`).
+3. Jogo depois de zerar: níveis de dificuldade do mundo, calabouços que se repetem com regras diferentes, chefes, progressão longa.
+4. Eventos, segredos, dia e noite, animais (quando o Estúdio de Personagens entregar).
+5. Mais regiões, com novos tipos de cidade e inimigos.
+
+Cada etapa só vai ao painel depois de testes, robô, medidas e fotos conferidas pelo Diretor.
+
 ## Encomendas ao Estúdio de Personagens
 - Versão leve do Venâncio, com kits.
 - Animações dos oito camponeses restantes (já estão na fila de lá).
@@ -59,3 +73,4 @@ RPG de ação em mundo aberto, ao estilo de Diablo, do lado do vilão. Você é 
 - 2026-12-24: Programador: coluna que marcha pela estrada depois da segunda conquista e cidades que aprendem o jeito dele; emboscada melhor enquadrada na tela em pé. Diretor rodou os testes (160, sem falha) e a exportação e conferiu as fotos do celular. Dificuldade quase igual nas medidas; segue o ponto fraco do iniciante no 4º quarteirão de Pedralva (47%). Decidir com a opinião do usuário. Sem causa achada: um quadro pesado (cerca de 360 desenhos) ao reabrir o jogo no Casal.
 - 2026-12-24: Usuário jogou a versão da coluna: "Não engasgou, não sei bem se encontrei esse grupo, morri uma vez na cidade grande, só lá que eu encontrei dificuldade o resto tava fácil." Diretor decidiu: Casal, Vilar e a estrada mais apertados, Pedralva como está; a coluna tem de ser impossível de não notar. Depois, atividades dos 7 lugares.
 - 2026-12-24: Combate: Casal, Vilar e estrada mais apertados, folga para quem cai (Diretor aprovou a regra nova) e coluna com recado grande, corno e desvio para cruzar com ele. Diretor rodou os testes (167, sem falha) e a exportação e conferiu as fotos do celular. Aceito por ora: mediano com 0,3 a 0,4 morte por vale (a meta era 1), Casal em primeiro leve de propósito, iniciante com 32 a 36% no 4º quarteirão se começar por Pedralva. Próximo: atividades dos 7 lugares.
+- 2026-12-24: Usuário: não quer que o estúdio dependa dele para seguir, e quer o jogo ao estilo de Diablo 4 (árvore, itens com estatísticas, builds, jogo depois de zerar). Diretor escreveu o Plano e abriu o desenho das builds e do pós-jogo.
