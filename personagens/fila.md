@@ -22,6 +22,8 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | Mécia desenhada |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada |
 
+**Em espera (2026-12-24):** o usuário quer classes com muito mais armas, armaduras e habilidades, e o Estúdio de Jogos está juntando tudo num livro. Até ele chegar não começam os kits 4 a 6 da versão leve nem a segunda família de peças.
+
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
 Regras: sem sangue, só adultos, verde-água só no que é do Venâncio; na ficha, o segundo exato do acerto e a velocidade em m/s.
 Por último, depois de tudo: toda animação de trabalho que ainda não existe (camponeses, lacaio e chefes) e os retoques anotados nas fichas. O usuário repetiu em 2026-12-24 que trabalho não é prioridade; o que já está feito fica guardado.
