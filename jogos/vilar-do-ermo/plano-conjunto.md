@@ -143,3 +143,5 @@ O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra con
 | Sancha | `walk_back-loop` | 0,93 s | – | – | – | 0,90 m/s para trás. Tiro ao recuar: entrar no `attack` em 0,47 s, mistura 0,10 s; sai 0,23 s depois |
 
 Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 1,2 MB, com o mesmo nome.
+
+**Níveis por textura, linhas Do Claustro e Da Cova (combinado em 2026-12-24):** um `<encaixe>_t1b.glb` por peça, que é o nível 1; os níveis 2 a 6 trocam só `<encaixe>_t<nível>b_cor` (sRGB) e `_orm` (linear; verde rugosidade, azul metal, a confirmar) em `kits/glb_leve/niveis/`, 512 px, 68 a 125 KB por peça e nível, carregados quando a peça aparece. Pedimos cor e força da emissão dos níveis 5 e 6 em tabela, e um material por peça. Barra, cilício e coifa aprovados lá na versão cheia; faltam as leves, a vara, as mangas e as sandálias.
