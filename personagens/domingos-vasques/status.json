@@ -38,9 +38,8 @@
     },
     "animador": {
       "inicio": "2026-12-23T15:38:30+00:00",
-      "estado": "aprovado",
-      "nota": "Ataque de combate aprovado",
-      "fim": "2026-12-24T00:49:37+00:00"
+      "estado": "correcao",
+      "nota": "Perna sobre o avental no ataque"
     },
     "revisor": {
       "inicio": "2026-12-24T00:49:37+00:00",
@@ -53,6 +52,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T00:49:37+00:00",
-  "rodada": 4
+  "atualizado": "2026-12-24T01:24:37+00:00",
+  "rodada": 5
 }

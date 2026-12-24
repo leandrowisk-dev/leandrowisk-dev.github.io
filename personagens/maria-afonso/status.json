@@ -38,9 +38,8 @@
     },
     "animador": {
       "inicio": "2026-12-23T20:42:39+00:00",
-      "estado": "aprovado",
-      "nota": "Oito animações aprovadas",
-      "fim": "2026-12-23T23:56:16+00:00"
+      "estado": "correcao",
+      "nota": "Mão esquerda na pá"
     },
     "revisor": {
       "inicio": "2026-12-23T23:56:17+00:00",
@@ -48,6 +47,6 @@
       "nota": "Revisão"
     }
   },
-  "atualizado": "2026-12-23T23:56:17+00:00",
-  "rodada": 3
+  "atualizado": "2026-12-24T01:24:37+00:00",
+  "rodada": 4
 }

@@ -22,3 +22,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Materiais entregou; Diretor aprovou. Falta fechar um vão pequeno na malha do cabelo, atrás da orelha.
 - 2026-12-23 — Vão do cabelo fechado (`acerto.py`). Vai para o Animador.
 - 2026-12-23 — Animador entregou as oito ações; Diretor aprovou. `attack` é uma varrida de combate; `work-loop` é o gesto do forno.
+- 2026-12-24 — `attack`: fechar a mão esquerda no cabo, quadros 12 a 16.

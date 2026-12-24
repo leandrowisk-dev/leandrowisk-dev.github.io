@@ -86,6 +86,10 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
 - Animação (setor **Animador**): abra os GIFs de `animacoes/`. Pés sem escorregar
   no contato, peso (antecipação, impacto, recuperação), arcos, nada atravessando
   o corpo, ciclos sem emenda, secundários balançando com atraso, ações no `.glb`.
+- Pose humana (setor **Animador**): renderize você mesmo folhas de quadros de
+  perto (do quadril para cima, 400 px ou mais por quadro, a cada 3 quadros, de
+  frente e a 45°) de toda ação com arma. Ombro, cotovelo, punho e dedos parecem
+  de gente? Pose impossível ou objeto atravessando o corpo bloqueia a aprovação.
 - Defeitos visíveis: peças flutuando, atravessando o corpo, assimetria não
   intencional, partes fora da câmera?
 

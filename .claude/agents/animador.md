@@ -85,6 +85,14 @@ de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
   linear em tudo. Segure (hold) as poses fortes por alguns quadros.
 - **Nada atravessa.** Mão no cajado, cajado fora do corpo e saia fora das
   pernas em todos os quadros. Confira nos GIFs.
+- **Pose humana.** Mão no cabo e penetração zero não provam que o braço está
+  certo. Em toda ação, faça folhas de quadros de perto (do quadril para cima,
+  400 px ou mais por quadro, a cada 3 quadros, de frente e a 45°) e olhe:
+  cotovelo para baixo e para fora nas pegadas baixas, nunca alto cruzando o
+  peito; ombro sem torção; punho até ~60°; dedos fechados na arma. O golpe se
+  arma com o quadril e os ombros, não torcendo o braço.
+- **Diga o que sabe.** Defeito visível conhecido se corrige antes de entregar;
+  não entra na lista de "pontos fracos" de um personagem dito pronto.
 - **Ataques legíveis.** Pose de antecipação clara, golpe rápido (3 a 6
   quadros), pose de contato forte e volta para a guarda.
 
