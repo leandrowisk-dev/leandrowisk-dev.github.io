@@ -106,3 +106,5 @@ Arquivo `personagens/venancio-cardo/acoes/venancio_acoes.glb` (1,9 MB, só esque
 | `ult_tenebrae` | 1,47 s | 0,60 s | 0,83 s | Voltar a andar: mistura 0,20 a 0,25 s |
 
 O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra conta 7. A seguir: `dash`, `scythe_spin`, `ult_white_night`.
+
+**Venâncio leve, kits 0 a 3 (2026-12-24):** `personagens/venancio-cardo/kits/glb_leve/`, 23 arquivos, no branch deles. Vestido, até 29 850 triângulos e 7 desenhos; `corpo.glb` 2,4 MB, peças de 0,1 a 0,5 MB. Mesmos 91 ossos e nomes. As 13 ações novas colam de `acoes/venancio_acoes.glb`. Não ligar o descarte de faces de trás. Falta a conferência do Revisor deles. **Entra na fatia 0**, com as ações novas.
