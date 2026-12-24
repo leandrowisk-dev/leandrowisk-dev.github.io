@@ -273,6 +273,26 @@ func _cidades() -> void:
 		await _esperar(1.0)
 		if _jogo.call("estado") != "jogando":
 			_jogo.call("_comecar")
+		if vez == 2:
+			await _coluna()
+
+
+## Só há coluna com duas cidades dele e uma livre: é a hora entre a segunda e a terceira.
+func _coluna() -> void:
+	await _passo("Coluna: aviso, ponta e som", 1, func() -> void: _jogo.call("prova", "coluna_sai"), 2.0)
+	await _ate(func() -> bool: return _p.coluna.marcha(), 8.0)
+	if not _p.coluna.marcha():
+		print("GRUPO a coluna não saiu: %d conquistas, sem luta há %.1f s, escolha %s, etapas %s, fase %d, estado %s" % [_p.mundo.conquistas(), _p.sem_luta, _p.despojos.pendente,
+			_p.conquistas.values().map(func(c: Conquista) -> int: return c.etapa), _p.coluna.fase, _jogo.call("estado")])
+		return
+	await _passo("Coluna: ponto no mapa", 1, func() -> void: _jogo.call("_escolher", "mapa"), 0.7)
+	_jogo.call("_fechar_mapa")
+	await _esperar(0.4)
+	_f.protegido = true
+	await _passo("Coluna: vista na estrada", 1, func() -> void: _jogo.call("prova", "cortar", 13.0), 2.0)
+	await _passo("Coluna: luta", 1, func() -> void: _jogo.call("prova", "cortar", 6.0), 3.0)
+	await _passo("Coluna: cai", 1, func() -> void: _jogo.call("prova", "derrubar_da_coluna", 8.0), 2.0)
+	await _limpar()
 
 
 func _paisagens() -> void:

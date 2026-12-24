@@ -29,6 +29,7 @@ p.add_argument("--estrategia", default="misturar")
 p.add_argument("--esquiva", default="0.65")
 p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
 p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
+p.add_argument("--corta", default="0.5", help="chance de o piloto ir cortar a coluna")
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
 p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:exercito/dizimo_calor:3,mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--lote", type=int, default=2)
@@ -42,7 +43,7 @@ def lote(tarefa):
     nome = f"{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--limite={a.limite}", f"--ajuste={a.ajuste}"], saida / f"{nome}.log", 170, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--ajuste={a.ajuste}"], saida / f"{nome}.log", 170, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -83,5 +84,12 @@ for o in ordens:
         partes = [f"{k.split()[1]} {100 * sum(v) / len(v):.0f}% ({len(v)}) mín {st.mean(piores[k]):.0f}" for k, v in sorted(((k, v) for k, v in contas.items() if k.startswith(n)), key=lambda x: (x[0].endswith("dobre"), " q" not in x[0], x[0]))]
         t = f"{st.mean(tempos[n]) / 60:.1f} min, nível {st.mean(niveis[n]):.1f}, calor {st.mean(calor[n]):.0f}%" if tempos[n] else "não tomou"
         print(f"  {n:15} {t:36} {'  '.join(partes)}")
+    if contas["coluna"]:
+        print(f"  coluna: cortada {100 * sum(contas['coluna']) / len(contas['coluna']):.0f}% ({len(contas['coluna'])}) mín {st.mean(piores['coluna']):.0f}")
+    print("  coluna acabou:", dict(collections.Counter(j["coluna"]["como"] or "não saiu" for j in js)), f"baixas {st.mean(j['coluna']['baixas'] for j in js):.1f}")
+    for i in range(len(o)):
+        hs = [j["habitos"][i] for j in js if len(j["habitos"]) > i]
+        if hs:
+            print(f"  hábito depois da {i + 1}ª:", dict(collections.Counter(h[1] or "nenhum" for h in hs)), "dano por estalar/lacaios/golpe:", [round(st.mean(h[k] for h in hs)) for k in (2, 3, 4)])
     if contas["campo"]:
         print(f"  mortes no campo: {len(contas['campo'])}")

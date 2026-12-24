@@ -75,6 +75,12 @@ signal linha_recuou(onde: Vector3)
 signal trincos_bateram(onde: Vector3)
 signal emboscada_saiu(de_costas: bool, onde: Vector3)
 signal carro_caiu(onde: Vector3)
+## A retomada: gente da cidade livre na estrada, a caminho de uma dele.
+signal coluna_saiu(de: String, para: String, quantos: int)
+signal coluna_encolheu(restam: int)
+signal coluna_chegou(para: String, quantos: int)
+## `como`: "caiu" (na estrada), "praca" (vencida depois de chegar) ou "debandou". `lugar`: de onde saiu; em "praca", onde estava.
+signal coluna_acabou(como: String, lugar: String)
 ## Um morto contou: uma linha na tela, e o mapa guarda.
 signal noticia(texto: String)
 

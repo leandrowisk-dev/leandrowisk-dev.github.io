@@ -31,6 +31,7 @@ var _numeros := Numeros.new()
 var _chefe := BarraDoChefe.new()
 ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
 var de_fora := AlvoDeFora.new()
+var da_coluna := PontaDaColuna.new()
 var _preto := ColorRect.new()
 var _anda: Tween
 var _anda_conselho: Tween
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_jogo.add_child(_numeros)  # por baixo dos botões
 	_jogo.add_child(_chefe)
 	_jogo.add_child(de_fora)
+	_jogo.add_child(da_coluna)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(polegar)
@@ -133,7 +135,7 @@ func anunciar(texto: String, cor := Estilo.TEXTO) -> void:
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "ferida", "bolsa", "nivel", "premio", "destino", "pausa"]
+	return ["letras", "coluna", "ferida", "bolsa", "nivel", "premio", "destino", "pausa"]
 
 
 func ensaiar(tela: String) -> void:
@@ -149,6 +151,9 @@ func ensaiar(tela: String) -> void:
 				l.modulate.a = 1.0
 			_uso.show()
 			_numeros.ensaiar()
+		"coluna":
+			jogando(true)
+			da_coluna.ensaio = true
 		"ferida":
 			_dor = 1.0
 		"bolsa":
@@ -168,6 +173,7 @@ func ensaiar(tela: String) -> void:
 func descansar() -> void:
 	jogando(false)
 	_dor = 0.0
+	da_coluna.ensaio = false
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
 		l.text = ""
@@ -262,9 +268,11 @@ func _arrumar() -> void:
 	_objetivo.position = Vector2(MARGEM + 2, 175)
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
-	var larg := minf(tela.x - (60.0 if em_pe else 740.0), 760.0)
+	# deitado, começa depois da barra e das contas: por cima delas não se lia
+	var comeca := 30.0 if em_pe else 470.0
+	var larg := minf(tela.x - comeca - 30.0, 760.0)
 	_conselho.size = Vector2(larg, 40)
-	_conselho.position = Vector2((tela.x - larg) / 2.0, 104.0 if not em_pe else 420.0)
+	_conselho.position = Vector2(maxf((tela.x - larg) / 2.0, comeca), 104.0 if not em_pe else 420.0)
 
 
 ## Borda fria que pisca quando ele apanha.

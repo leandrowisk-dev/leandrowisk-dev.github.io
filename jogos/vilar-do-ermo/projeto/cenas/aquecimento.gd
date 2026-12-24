@@ -81,7 +81,7 @@ func lista() -> Array[Dictionary]:
 	l.append({"nome": "efeitos", "faz": _efeitos, "quadros": 4})
 	for tela: String in hud.telas():
 		l.append({"nome": "tela:" + tela, "faz": hud.ensaiar.bind(tela), "quadros": 1})
-	l.append({"nome": "tela:mapa", "faz": func() -> void: mapa.abrir(partida.frade.position, Vector3.FORWARD, ""), "quadros": 1})
+	l.append({"nome": "tela:mapa", "faz": _mapa, "quadros": 1})
 	return l
 
 
@@ -138,6 +138,8 @@ func rodar() -> void:
 	_palco.queue_free()
 	_palco = null
 	mapa.hide()
+	mapa.coluna = {}
+	mapa.folha.coluna = {}
 	if not depressa:
 		await get_tree().process_frame
 		print("AQUECEU %d coisas em %d ms" % [todos.size(), Time.get_ticks_msec() - comeco])
@@ -215,6 +217,14 @@ func _tranqueira() -> void:
 func _sinais() -> void:
 	_palco.add_child(_no_lugar(CarroDeMao.new(), 0.0, 1.5))
 	_palco.add_child(SinaisDaDefesa.luzes([{"c": Vector2(_lugar(1, 1).x, _lugar(1, 1).z), "giro": 0.6}], true))
+
+
+## Com uma coluna de ensaio, que só existe no fim do vale.
+func _mapa() -> void:
+	var c := partida.regiao.inicio
+	mapa.coluna = {"nome": "Coluna", "linhas": ["0123456789"]}
+	mapa.folha.coluna = {"c": c, "resta": [c, c + Vector2(30, 0)]}
+	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 
 
 func _efeitos() -> void:

@@ -15,6 +15,8 @@ var jogador := Vector3.ZERO
 var frente := Vector3.BACK
 var escolhido := ""
 var destino := ""
+## A retomada em marcha ou parada numa praça: {c, resta (o caminho que falta)}. Vazio = não há.
+var coluna: Dictionary = {}
 var _fundo: ImageTexture
 var _base: PackedColorArray
 
@@ -60,6 +62,8 @@ func na_folha(c: Vector2) -> Vector2:
 func onde_fica(id: String) -> Vector2:
 	if id == "mosteiro":
 		return estado.regiao.inicio
+	if id == Coluna.ID:
+		return coluna.get("c", Vector2.INF)
 	var l := estado.regiao.lugar(id)
 	if l:
 		return l.praca["c"]
@@ -79,6 +83,8 @@ func _gui_input(evento: InputEvent) -> void:
 	for l in estado.regiao.locais.lista:
 		if estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
 			ids.append(l["id"])
+	if not coluna.is_empty():
+		ids.append(Coluna.ID)
 	for id: String in ids:
 		var d := na_folha(onde_fica(id)).distance_to(toque.position)
 		if d < menor:
@@ -138,6 +144,8 @@ func _draw() -> void:
 	for l in r.lugares:
 		var topo := na_folha(Vector2(l.centro.x, l.retangulo().position.y)) - Vector2(0, 6)
 		_nome(l.nome, topo.max(Vector2(80, 26)), 22, Estilo.VERDE if estado.tomado(l.id) else Estilo.TEXTO)
+	if not coluna.is_empty():
+		_desenhar_coluna()
 	for par: Array in [[escolhido, Estilo.TEXTO], [destino, Estilo.CALOR]]:
 		if par[0] != "":
 			draw_arc(na_folha(onde_fica(par[0])), 23.0 if par[1] == Estilo.CALOR else 19.0, 0, TAU, 32, par[1], 3.5, true)
@@ -147,6 +155,27 @@ func _draw() -> void:
 	draw_colored_polygon(seta, Color(0.98, 0.42, 0.14))
 	seta.append(seta[0])
 	draw_polyline(seta, TINTA, 2.5, true)
+
+
+## Risco vermelho pelo caminho que falta, e um disco com gente onde ela está.
+func _desenhar_coluna() -> void:
+	var p := PackedVector2Array()
+	for c: Vector2 in coluna["resta"]:
+		p.append(na_folha(c))
+	if p.size() > 1:
+		draw_polyline(p, TINTA, 8.0)
+		draw_polyline(p, PontaDaColuna.VERMELHO, 4.5)
+		var fim := p[-1]
+		draw_circle(fim, 6.0, TINTA)
+		draw_circle(fim, 4.0, PontaDaColuna.VERMELHO)
+	var c := na_folha(coluna["c"])
+	draw_circle(c, 18.0, TINTA)
+	draw_circle(c, 15.0, PontaDaColuna.VERMELHO)
+	for x: float in [-6.5, 0.0, 6.5]:
+		var y := -1.0 if x == 0.0 else 1.0
+		draw_circle(c + Vector2(x, y - 4.5), 2.9, TINTA)
+		draw_rect(Rect2(c + Vector2(x - 2.7, y - 1.2), Vector2(5.4, 8.0)), TINTA)
+	_nome("Coluna", c + Vector2(0, 40), 22, Color(1.0, 0.75, 0.65))
 
 
 func _linha(pontos: PackedVector2Array, cor: Color, larg: float) -> void:

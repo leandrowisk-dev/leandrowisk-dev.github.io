@@ -120,6 +120,67 @@ func rearmar() -> void:
 	Eventos.voltou.emit()
 
 
+## Uma linha aberta no meio: um lacaio estoura no peito dos três da frente, pelo botão de verdade.
+func estouro_na_linha() -> void:
+	var l := j.lacaios[0]
+	l.position = linha(0).centro + Vector3(0, 0, -1.6)
+	j.frade.position = linha(0).centro + Vector3(0.6, 0, 1.2)
+	j.frade.olhar_para(linha(0).centro + Vector3(0, 0, -3))
+
+
+## No começo do rasto de quem deu a volta, com a ponte atrás.
+func pegadas() -> void:
+	var p := j.regiao.pecas.filter(func(q: Dictionary) -> bool: return q["oque"] == "pegada")
+	_por(Regiao.em3(p[6]["c"] + Vector2(0.4, 1.6)), Regiao.em3(p[-1]["c"]))
+
+
+## Diante do trecho apagado em que não mora ninguém.
+func trecho_falso(s: float) -> void:
+	for e in feira().trechos:
+		if e["bando"] == null:
+			_so([])
+			var c: Vector2 = e["t"]["c"]
+			_por(Regiao.em3(c + (e["t"]["eixo"] as Vector2) * s), Regiao.em3(c))
+
+
+func na_estrada_de(id: String, m: float) -> void:
+	var r := j.regiao.lugar(id).retangulo()
+	_por(Vector3(r.get_center().x, 0, r.end.y + m), Regiao.em3(r.get_center()))
+
+
+## Casal e Vilar tomadas pelo caminho das regras, sem parar nas telas de escolha.
+func duas_tomadas() -> void:
+	for id: String in ["casal_do_souto", "vilar_do_ermo"]:
+		var c: Conquista = j.conquistas[id]
+		c.etapa = Conquista.Etapa.TOMADA
+		c.golpes = {"estalar": 40, "lacaios": 30, "golpe": 30}
+		c.dobre_completo.emit(c)
+		j.despojos.pendente = {}
+		j.decidir(false)
+
+
+func coluna_sai() -> void:
+	j.encontros.clear()
+	j.sem_luta = 99.0
+	j.coluna.espera = 999.0
+
+
+## `m` metros à frente da coluna, no caminho dela.
+func cortar(m: float) -> void:
+	j.coluna.andou = maxf(j.coluna.andou, 30.0)
+	var p := j.coluna.ponto(j.coluna.andou + m)
+	_por(p, j.coluna.ponto(j.coluna.andou))
+
+
+func derrubar_da_coluna(quantos: float) -> void:
+	for c in j.coluna.bando.vivos.slice(0, int(quantos)):
+		c.apanhar(99999, j.frade)
+
+
+func coluna_chega() -> void:
+	j.coluna.andou = j.coluna.total
+
+
 ## O que os roteiros perguntam.
 func estado() -> Dictionary:
 	var corre := _casal().mensageira

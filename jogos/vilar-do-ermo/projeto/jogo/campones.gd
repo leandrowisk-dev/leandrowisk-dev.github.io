@@ -41,6 +41,12 @@ var _vai_chamar := false
 var forca := 0
 ## Ronda: para onde anda enquanto não percebeu ninguém. INF = fica parado.
 var passeio := Vector3.INF
+## Passo certo de quem marcha até `passeio` (m/s); 0 = o vagar da ronda.
+var passeio_m_s := 0.0
+## Quanto vale a queda dele (na estrada, mais).
+var xp_vezes := 1.0
+## Já conhecem o estouro: quem espera a vez fica a isto do vizinho.
+var _espalhado := 0.0
 ## O outro da dupla caiu: descansa menos entre os golpes.
 var pausa_vezes := 1.0
 ## Ordem do Capataz: por quanto tempo ainda vale e quanto encurta a pausa.
@@ -104,7 +110,18 @@ static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 func xp() -> float:
 	if sem_premio:
 		return 0.0
-	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca)
+	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes
+
+
+## Aprenderam com o Estalar: cercam mais longe e mais afastados uns dos outros.
+func espalhar(mais_longe: float, entre_eles: float) -> void:
+	_cerco = [float(_cerco[0]) + mais_longe, float(_cerco[1]) + mais_longe]
+	_distancia_cerco += mais_longe
+	_espalhado = entre_eles
+
+
+func espaco() -> float:
+	return _espalhado if estado == Estado.CERCA else 0.0
 
 
 func de_elite() -> bool:
@@ -340,8 +357,10 @@ func morrer() -> void:
 
 func apanhar(quanto: int, de: Lutador) -> bool:
 	var na_lamina := descoberto() or de_costas()
+	var antes := vida
 	if not super(quanto, de):
 		return false
+	partida.dano_na_vila(antes - vida, de)
 	if na_lamina:
 		Eventos.golpe_na_lamina_presa.emit(global_position)
 	if ficha.has("chama_grupo_com_vida") and vivo():
@@ -401,7 +420,12 @@ func _pensar(delta: float) -> void:
 			if not de_costas():
 				_cercar()
 		Estado.DORME:
-			if passeio != Vector3.INF and position.distance_to(passeio) > 0.4:
+			if passeio != Vector3.INF and passeio_m_s > 0.0:
+				var falta := position.distance_to(passeio)
+				if falta > 0.12:
+					_andar_ate(passeio)
+					direcao *= clampf(minf(falta / 0.5, 1.6) * passeio_m_s / velocidade, 0.0, 1.0)
+			elif passeio != Vector3.INF and position.distance_to(passeio) > 0.4:
 				_andar_ate(passeio)
 				direcao *= float(Dados.tabela("mundo")["conquista"]["bando"]["passeio_vezes"])
 		Estado.FOGE:

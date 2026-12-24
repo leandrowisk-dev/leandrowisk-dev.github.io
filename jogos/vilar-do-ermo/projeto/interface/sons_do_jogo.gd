@@ -55,6 +55,9 @@ func _ready() -> void:
 	Eventos.linha_abriu.connect(func(_p: String, _o: Vector3) -> void: Som.tocar("espanto", 0.0))
 	Eventos.trincos_bateram.connect(func(_o: Vector3) -> void: Som.tocar("trincos", 1.0, 0.0))
 	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: Som.tocar("lenha", 1.0))
+	Eventos.coluna_saiu.connect(func(_d: String, _p: String, _n: int) -> void: Som.tocar("sino_rebate", -6.0, 0.0))
+	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: Som.tocar("sino_rebate", -8.0, 0.0))
+	Eventos.coluna_acabou.connect(func(_c: String, _l: String) -> void: Som.tocar("cortejo", -3.0, 0.0))
 	Eventos.noticia.connect(func(_t: String) -> void: Som.tocar("colher", -12.0))
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 

@@ -24,6 +24,8 @@ var rota := PackedVector2Array()
 var acorda_a := 9.0
 ## Dentro das casas de um trecho de emboscada: não entra em cena, não conta e não ouve o sino.
 var escondido := false
+## (quanto mais longe cercam, quanto ficam um do outro), de quem já conhece o Estalar.
+var espalha := Vector2.ZERO
 var voz: Campones
 var _r: Dictionary = Dados.tabela("mundo")["conquista"]["bando"]
 var _porta: Dictionary = Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
@@ -200,6 +202,9 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	var c := Campones.novo(luta, m["tipo"], onde, forca)
 	c.set_meta("lugar_no_bando", i)
 	c.sem_premio = m.get("sem_premio", false)
+	c.xp_vezes = m.get("xp_vezes", 1.0)
+	if espalha != Vector2.ZERO:
+		c.espalhar(espalha.x, espalha.y)
 	c.caiu.connect(_caiu)
 	c.percebeu.connect(perceber)
 	c.terminou_o_aviso.connect(_todos_lutam)
@@ -243,8 +248,25 @@ func repovoar() -> void:
 	fase = Fase.LONGE
 	dormir_de_novo()
 	for m in membros:
-		m["caiu"] = false
+		m["caiu"] = m.has("na_estrada")
 		m.erase("pausa_vezes")
+
+
+## Um deste grupo foi na coluna e não volta. Sai quem está em casa, nunca o último. Devolve se havia um.
+func perder_na_estrada(so_de_casa: bool) -> bool:
+	if fase == Fase.VENCIDO or restam() <= 1:
+		return false
+	for i in range(membros.size() - 1, -1, -1):
+		var m := membros[i]
+		if m["caiu"] or m["de_casa"] != so_de_casa or not so_de_casa and (fase != Fase.LONGE or m.has("vaga") or m["tipo"] == "capataz"):
+			continue
+		if fase == Fase.ACORDADO and i not in _faltam:
+			continue  # já está na luta
+		m["caiu"] = true
+		m["na_estrada"] = true
+		_faltam.erase(i)
+		return true
+	return false
 
 
 func dar_por_vencido() -> void:

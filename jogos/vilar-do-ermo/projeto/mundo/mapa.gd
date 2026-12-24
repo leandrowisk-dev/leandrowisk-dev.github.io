@@ -16,6 +16,8 @@ var contas_ganhas := 0
 var sem_viagem := ""
 ## Lugar -> o que os mortos contaram dele, linha por linha. Quem abre preenche.
 var sabido: Dictionary = {}
+## O que dizer da coluna: {nome, linhas}. Vazio = não há. O desenho dela vai em `folha.coluna`.
+var coluna: Dictionary = {}
 var _quadro := PanelContainer.new()
 var _nome := Estilo.rotulo("", 34)
 var _texto := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
@@ -64,8 +66,14 @@ func _ready() -> void:
 	_viajar.tocado.connect(func() -> void: viajou.emit(folha.escolhido))
 	_fechar = _botao("Fechar", 28)
 	_fechar.tocado.connect(func() -> void: fechou.emit())
-	for b: BotaoToque in [_marcar, _viajar, _fechar]:
-		_caixa.add_child(b)
+	_caixa.add_child(_viajar)
+	var par_de_baixo := HBoxContainer.new()
+	par_de_baixo.add_theme_constant_override("separation", 10)
+	for b: BotaoToque in [_marcar, _fechar]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 25)
+		par_de_baixo.add_child(b)
+	_caixa.add_child(par_de_baixo)
 	resized.connect(_arrumar)
 	# antes de ter largura o texto quebra letra por letra e a caixa cresce; quando ele se acerta, ela tem de voltar
 	_caixa.minimum_size_changed.connect(_arrumar, CONNECT_DEFERRED)
@@ -79,7 +87,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	show()
 	_arrumar()
 	folha.atualizar()
-	escolher(destino if destino != "" else _sugestao())
+	escolher(destino if destino != "" else (Coluna.ID if not coluna.is_empty() else _sugestao()))
 
 
 ## O primeiro lugar da ordem que ainda não é dele.
@@ -100,15 +108,18 @@ func escolher(id: String) -> void:
 	var viaja := id == "mosteiro"
 	if l:
 		_nome.text = l.nome
-		linhas.append(l.regra["nome"])
 		if estado.tomado(id):
 			viaja = true
+			linhas.append(l.regra["nome"])
 			linhas.append("É sua, desde a força %d." % estado.forca(id))
 		else:
+			linhas.append("%s, força %d: %s." % [l.regra["nome"], estado.forca(id), estado.aviso(id, contas_ganhas)])
 			var n := estado.faltam(id)
 			linhas.append(("Falta 1 quarteirão." if n == 1 else "Faltam %d quarteirões." % n) if n > 0 else "Falta o dobre na praça.")
-			linhas.append("Força %d: %s." % [estado.forca(id), estado.aviso(id, contas_ganhas)])
 		linhas.append_array(sabido.get(id, []) as Array)
+	elif id == Coluna.ID:
+		_nome.text = coluna["nome"]
+		linhas.append_array(coluna["linhas"] as Array)
 	elif id == "mosteiro":
 		_nome.text = "São Romão do Ermo"
 		linhas.append("Mosteiro em ruína, com marco e ossário.")
@@ -121,12 +132,24 @@ func escolher(id: String) -> void:
 	if viaja and sem_viagem != "":
 		linhas.append(sem_viagem)
 	_texto.text = "\n".join(linhas)
+	_caber()
 	_nome.add_theme_color_override("font_color", Estilo.VERDE if l and estado.tomado(id) else Estilo.TEXTO)
 	_viajar.visible = viaja
 	_viajar.disabled = sem_viagem != ""
 	_marcar.text = "Tirar destino" if folha.destino == id else "Marcar destino"
 	for outro: String in _dos_lugares:
 		_vestir(_dos_lugares[outro], outro == id)
+
+
+## O livro cresce com o que ele aprende: a letra diminui antes que os botões saiam da tela.
+func _caber() -> void:
+	var fonte := _texto.get_theme_font("font")
+	var livre := _caixa.size.y - (164.0 if _viajar.visible else 80.0) - _lista.get_combined_minimum_size().y - _nome.get_combined_minimum_size().y - 40.0
+	for letra: int in [25, 23, 21, 19]:
+		_texto.add_theme_font_size_override("font_size", letra)
+		var alto := fonte.get_multiline_string_size(_texto.text, HORIZONTAL_ALIGNMENT_LEFT, _caixa.size.x, letra).y + _texto.get_theme_constant("line_spacing") * _texto.text.count("\n")
+		if alto * 1.06 <= livre:
+			return
 
 
 func _botao(texto: String, letra: int) -> BotaoToque:

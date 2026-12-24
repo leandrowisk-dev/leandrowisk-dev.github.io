@@ -77,6 +77,9 @@ func _escutar() -> void:
 		_espera_escolha = 2.4
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
+	Eventos.trincos_bateram.connect(_mostrar_trecho)
+	for s: Signal in [Eventos.coluna_saiu, Eventos.coluna_chegou, Eventos.coluna_acabou]:
+		s.connect(func(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void: _guardar())
 	Eventos.nivel_subiu.connect(func(n: int) -> void: hud.anunciar("Nível %d" % n, Estilo.VERDE))
 	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome))
 	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % (quem.left(1).to_upper() + quem.substr(1)), Estilo.CALOR_BAIXO.lightened(0.25)))
@@ -102,11 +105,14 @@ func _nova_jornada(salvo: Dictionary) -> void:
 		hud.remove_child(mapa)
 		mapa.queue_free()
 	partida = Jornada.nova({"salvo": salvo})
+	aquecimento.partida = partida  # "Jogo novo" troca a partida
 	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
 	add_child(partida)
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
+	hud.da_coluna.frade = partida.frade
+	hud.da_coluna.jornada = partida
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
 	seta.jornada = partida
@@ -132,6 +138,13 @@ func _enquadrar(com_painel: bool) -> void:
 		camera.desvio = Vector2(0, 3.2) if em_pe else Vector2(3.6, 0.0)
 	else:
 		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7, 0.0)
+
+
+## Em pé a tela é estreita: com os mortos na frente, as portas abriam na beirada. A câmera divide o quadro entre ele e a rua.
+func _mostrar_trecho(onde: Vector3) -> void:
+	var longe := onde.distance_to(partida.frade.position)
+	if get_window().size.y > get_window().size.x and longe > 5.0 and longe < 14.0:
+		camera.olhar_tambem(onde, 4.0, 0.5, 1.45)
 
 
 func _parar(nova_fase: Fase, com_painel := true) -> void:
@@ -210,9 +223,31 @@ func _abrir_mapa() -> void:
 	mapa.sabido = {}
 	for id: String in partida.conquistas:
 		mapa.sabido[id] = partida.noticias.no_mapa(id)
+	_contar_da_coluna()
 	mapa.contas_ganhas = partida.heroi.contas_ganhas()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
+
+
+## A folha desenha a coluna; ao lado, quem são, para onde vão e o que se ganha.
+func _contar_da_coluna() -> void:
+	var c := partida.coluna
+	mapa.coluna = {}
+	mapa.folha.coluna = {}
+	if not c.ativa():
+		return
+	var resta := Array(c.resta()).map(func(p: Vector3) -> Vector2: return Vector2(p.x, p.z))
+	mapa.folha.coluna = {"c": resta[0], "resta": resta}
+	var de := _nome_de(c.origem)
+	var para := _nome_de(c.destino)
+	var quantos := "%d pessoas" % c.restam() if c.restam() > 1 else "1 pessoa"
+	mapa.coluna = {"nome": "Coluna", "linhas": ["%s de %s, a caminho de %s." % [quantos, de, para], "Chega em %s." % _conta_regressiva(c.falta_s()),
+		"Cada um que cair na estrada é um a menos lá. Derrube todos e ganhe uma peça.", "Se chegar, o tributo para até você vencê-los. A cidade continua sua."] if c.marcha()
+		else ["%s de %s, na praça de %s." % [quantos, de, para], "O tributo de lá parou. Vença-os e ele volta."]}
+
+
+static func _conta_regressiva(s: float) -> String:
+	return "%d:%02d" % [ceili(s) / 60, ceili(s) % 60]
 
 
 func _fechar_mapa() -> void:
@@ -323,7 +358,7 @@ func _dizer_onde() -> void:
 	elif c.distance_to(partida.regiao.inicio) < 20.0:
 		texto = "São Romão do Ermo"
 	hud.dizer_onde(texto)
-	hud.dizer_objetivo(_objetivo(l))
+	hud.dizer_objetivo("\n".join([_objetivo(l), _da_coluna()].filter(func(t: String) -> bool: return t != "")))
 	var agora := l.id if l else ""
 	if agora != _lugar:
 		_lugar = agora
@@ -360,7 +395,16 @@ func _objetivo(l: Planta) -> String:
 	return "%s: %d m" % [_nome_de(id), roundi(partida.onde_fica(id).distance_to(partida.frade.position))]
 
 
+func _da_coluna() -> String:
+	var c := partida.coluna
+	if c.marcha():
+		return "Coluna: chega em %s" % _conta_regressiva(c.falta_s())
+	return "Tributo parado: %d em %s" % [c.restam(), _nome_de(c.destino)] if c.ativa() else ""
+
+
 func _nome_de(id: String) -> String:
+	if id == Coluna.ID:
+		return "Coluna"
 	if id == Jornada.MOSTEIRO:
 		return "São Romão do Ermo"
 	var l := partida.regiao.lugar(id)
@@ -621,6 +665,30 @@ func montar_pior_quadro() -> void:
 	var quem: Array[String] = ["vizinha", "ajudante", "cepo", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
 	for i in quem.size():
 		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * i, 0, -3.0 - 0.9 * (i % 2))).olhar_para(o)
+
+
+func coluna_fase() -> String:
+	return (Coluna.Fase.keys()[partida.coluna.fase] as String).to_lower()
+
+
+func coluna_restam() -> int:
+	return partida.coluna.restam()
+
+
+func caidos_na_estrada(lugar: String) -> int:
+	return (partida.conquistas[lugar] as Conquista).na_estrada()
+
+
+func habito() -> String:
+	return partida.mundo.habito
+
+
+## Quem saiu de costas ao alcance de poucos passos (8 m) está dentro da tela, com folga da beirada?
+func de_costas_na_tela() -> bool:
+	var tela := get_viewport().get_visible_rect().size
+	var perto := partida.camponeses.filter(func(c: Campones) -> bool: return c.de_costas() and c.distancia(partida.frade) < 8.0)
+	return not perto.is_empty() and perto.all(func(c: Campones) -> bool:
+		return Rect2(tela * 0.06, tela * 0.88).has_point(camera.unproject_position(c.position + Vector3(0, 0.9, 0))))
 
 
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).

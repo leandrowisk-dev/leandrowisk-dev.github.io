@@ -25,6 +25,8 @@ var terreno: TerrenoMundo
 var quarteiroes: Dictionary = {}
 var escolha: Dictionary = {}
 var arrancados := 0
+## O jeito dele que as cidades livres já conhecem (`Habito`); "" = nenhum.
+var habito := ""
 ## Força com que cada lugar caiu, na ordem.
 var forcas_tomadas: Dictionary = {}
 var visitas: Dictionary = {}
@@ -209,7 +211,7 @@ func destino_de_viagem(para: String) -> Vector3:
 # --- guardar ---
 
 func to_dict() -> Dictionary:
-	return {"regiao": regiao.id, "semente": regiao.semente, "quarteiroes": quarteiroes.duplicate(true), "escolha": escolha.duplicate(), "arrancados": arrancados,
+	return {"regiao": regiao.id, "semente": regiao.semente, "quarteiroes": quarteiroes.duplicate(true), "escolha": escolha.duplicate(), "arrancados": arrancados, "habito": habito,
 		"forcas": forcas_tomadas.duplicate(), "visitas": visitas.duplicate(), "nevoa": Marshalls.raw_to_base64(_nevoa), "abertas": regiao.lugares.reduce(_abertas_de, [])}
 
 
@@ -223,6 +225,7 @@ func _abertas_de(ate_aqui: Array, l: Planta) -> Array:
 ## Repõe o que foi salvo (aceita o que voltou do JSON, com os números em float).
 func from_dict(d: Dictionary) -> void:
 	arrancados = int(d.get("arrancados", 0))
+	habito = d.get("habito", "")
 	for id: String in d.get("abertas", []):
 		terreno.abrir(id)
 	for id: String in d.get("visitas", {}):

@@ -325,6 +325,22 @@ func teste_estalar_em_tres_abre_por_quatro_segundos() -> void:
 	await _fechar()
 
 
+## Defeito achado nas fotos: em cima da ponte ele ainda está fora da vila, e o estouro na linha não contava.
+func teste_estalar_da_ponte_tambem_abre() -> void:
+	await _abrir()
+	var d := _linha()
+	_diante(d)
+	var l := d.linhas[0]
+	await _ate(func() -> bool: return l.guardas.values().size() == 5 and l.guardas.values().all(func(c: Campones) -> bool: return c.estado == Campones.Estado.GUARDA), 6.0)
+	j.frade.position = l.centro + Vector3(0.6, 0, 1.4)
+	igual(j.conquista_aqui(), null, "cidade em que ele pisa, em cima da ponte")
+	j.estouro_pegou([l.guardas[1], l.guardas[2], l.guardas[3]] as Array[Lutador])
+	igual(l.fase, Linha.Fase.ABERTA, "linha depois do estouro em três")
+	(l.guardas[2] as Campones).apanhar(4, j.frade)
+	igual(int(_conquista(VILAR).golpes.get("golpe", 0)) >= 4, true, "o golpe dado da ponte conta")
+	await _fechar()
+
+
 func teste_sem_capataz_a_linha_vira_grupo_comum() -> void:
 	await _abrir()
 	var d := _linha()

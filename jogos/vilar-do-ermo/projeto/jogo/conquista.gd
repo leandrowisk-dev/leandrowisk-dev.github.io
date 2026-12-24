@@ -28,6 +28,10 @@ var defesa: Defesa
 var tempo := 0.0
 ## O que o livro guarda depois da conquista.
 var cartao := ""
+## Quantos de cada quarteirão caíram na estrada, na coluna. Não voltam nem com a morte dele.
+var baixas: Array[int] = []
+## Dano feito aqui por fonte (`Habito.FONTES`).
+var golpes: Dictionary = {}
 var _socorro := 0.0
 var _socorros := 0
 var _sinos: Dictionary = {}
@@ -47,6 +51,7 @@ func _init(da_luta: Luta, a_planta: Planta, o_mundo: EstadoDoMundo) -> void:
 	_regra_dobre = planta.regra["dobre"]
 	for t in planta.tranqueiras:
 		tranqueiras[t["id"]] = float(t["vida"])
+	baixas.resize(planta.quarteiroes.size())
 	defesa = _plano()
 	refazer()
 
@@ -98,6 +103,10 @@ func refazer() -> void:
 		if tranqueiras[t["id"]] >= float(antes[t["id"]]):
 			tranqueiras[t["id"]] = defesa.vida_da_lenha(t)
 	_abrigar(extras)
+	Habito.trocar(mundo.habito, quarteiroes)
+	for i in quarteiroes.size():
+		for k in baixas[i]:
+			_tirar_um(i)
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
@@ -121,14 +130,42 @@ func _abrigar(quantos: int) -> void:
 					cabia = true
 
 
+## Alguém daqui caiu na estrada: falta no quarteirão com mais gente. Devolve se havia quem faltar.
+func perder_um_na_estrada() -> bool:
+	var ordem := range(quarteiroes.size())
+	var gente := ordem.map(func(q: int) -> int: return (quarteiroes[q] as Array).reduce(func(s: int, b: Bando) -> int: return s + b.restam(), 0))
+	ordem.sort_custom(func(a: int, b: int) -> bool: return gente[a] > gente[b] or gente[a] == gente[b] and a < b)
+	for q: int in ordem:
+		if _tirar_um(q):
+			baixas[q] += 1
+			return true
+	return false
+
+
+## Primeiro quem está nas casas, no grupo mais cheio; depois quem guarda o posto.
+func _tirar_um(q: int) -> bool:
+	var grupos := (quarteiroes[q] as Array).duplicate()
+	grupos.sort_custom(func(a: Bando, b: Bando) -> bool: return a.restam() > b.restam() or a.restam() == b.restam() and a.id < b.id)
+	for de_casa: bool in [true, false]:
+		for b: Bando in grupos:
+			if b.perder_na_estrada(de_casa):
+				return true
+	return false
+
+
+func na_estrada() -> int:
+	return baixas.reduce(func(s: int, n: int) -> int: return s + n, 0)
+
+
 ## Quantos defendem o lugar: {total, casas}. Antes da conquista, a conta de chefe e ondas é a da regra.
 func contar() -> Dictionary:
 	var total := 0
 	var casas := 0
 	for q: Array in quarteiroes:
 		for b: Bando in q:
-			total += b.membros.size()
-			casas += b.membros.size() if b.escondido else b.membros.filter(func(m: Dictionary) -> bool: return m["de_casa"]).size()
+			var aqui := b.membros.filter(func(m: Dictionary) -> bool: return not m.has("na_estrada"))
+			total += aqui.size()
+			casas += aqui.size() if b.escondido else aqui.filter(func(m: Dictionary) -> bool: return m["de_casa"]).size()
 	total += chefes.membros.size() if chefes else 1 + int(_r["chefe"]["guarda"])
 	var das_ondas := int(_regra_dobre["ondas"]) * int(_regra_dobre["onda"])
 	if etapa == Etapa.TOMADA:
@@ -139,6 +176,9 @@ func contar() -> Dictionary:
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
 	var b := Bando.novo(luta, id, onde, forca)
 	b.portas = portas
+	if mundo.habito == "estalar":
+		var h := Habito.regra("estalar")
+		b.espalha = Vector2(float(h["cerco_mais_m"]), float(h["entre_eles_m"]))
 	b.acordou.connect(_acordou)
 	b.vencido.connect(_vencido)
 	return b
@@ -395,6 +435,8 @@ func _socorrer(delta: float) -> void:
 func _fechar_a_conta() -> void:
 	var c := contar()
 	var partes: Array[String] = ["Eram %d" % c["total"], "%d estavam nas casas" % c["casas"], "%d min %d s" % [int(tempo) / 60, int(tempo) % 60]]
+	if na_estrada() > 0:
+		partes.insert(1, "%d já tinham caído na estrada" % na_estrada() if na_estrada() > 1 else "1 já tinha caído na estrada")
 	if defesa.frase_do_fim() != "":
 		partes.append(defesa.frase_do_fim())
 	cartao = ". ".join(partes)
@@ -443,13 +485,17 @@ func repovoar() -> void:
 
 func to_dict() -> Dictionary:
 	return {"etapa": etapa if etapa != Etapa.DOBRANDO else Etapa.DOBRE, "tranqueiras": tranqueiras.duplicate(),
-		"tempo": tempo, "cartao": cartao, "surpreendeu": defesa.surpreendeu, "defesa": defesa.to_dict()}
+		"tempo": tempo, "cartao": cartao, "surpreendeu": defesa.surpreendeu, "baixas": baixas.duplicate(), "golpes": golpes.duplicate(), "defesa": defesa.to_dict()}
 
 
 func from_dict(d: Dictionary) -> void:
 	etapa = int(d.get("etapa", 0)) as Etapa
 	tempo = float(d.get("tempo", 0.0))
 	cartao = d.get("cartao", "")
+	golpes = d.get("golpes", {})
+	var salvas: Array = d.get("baixas", [])
+	for i in mini(salvas.size(), baixas.size()):
+		baixas[i] = int(salvas[i])
 	defesa.surpreendeu = d.get("surpreendeu", false)
 	defesa.from_dict(d.get("defesa", {}))
 	for id: String in d.get("tranqueiras", {}):

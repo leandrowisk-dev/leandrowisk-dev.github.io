@@ -88,6 +88,15 @@ func avistar(onde: Vector3) -> String:
 	return ""
 
 
+## Entrou numa cidade livre que já conhece o jeito dele: a frase, uma vez por cidade e por hábito. "" = nada a dizer.
+func como_respondem(id: String) -> String:
+	var chave := "%s:%s" % [id, mundo.habito]
+	if mundo.habito == "" or not conquistas.has(id) or mundo.tomado(id) or chave in vistos:
+		return ""
+	vistos.append(chave)
+	return Habito.FRASES[mundo.habito]
+
+
 ## Linhas do mapa para um lugar: o que sabe, "?" no que não sabe, a surpresa em que já caiu e o cartão da conquista.
 func no_mapa(id: String) -> Array[String]:
 	var linhas: Array[String] = []
@@ -109,7 +118,11 @@ func no_mapa(id: String) -> Array[String]:
 	if c.defesa.surpreendeu:
 		linhas.append(SURPRESAS.get(c.planta.tipo, ""))
 	if mundo.conquistas() > 0:
-		linhas.append("Já sabem de você. Chegou gente de %s." % mundo.regiao.lugar(mundo.forcas_tomadas.keys()[-1]).nome)
+		linhas.append("Chegou gente de %s." % mundo.regiao.lugar(mundo.forcas_tomadas.keys()[-1]).nome)
+	if mundo.habito != "":
+		linhas.append("%s." % Habito.FRASES[mundo.habito])
+	if c.na_estrada() > 0:
+		linhas.append("%d caíram na estrada." % c.na_estrada() if c.na_estrada() > 1 else "1 caiu na estrada.")
 	return linhas
 
 

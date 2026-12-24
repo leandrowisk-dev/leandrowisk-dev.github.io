@@ -9,11 +9,11 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela), `painel`, `sons_do_jogo` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna` herda dela), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio |
 
 Quem depende de quem em `jogo/`:
-`Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
+`Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
 | Arquivo | Faz |
 |---|---|
 | `jornada.gd` | O jogo no mundo aberto: marcos, ossário, morte, viagem, tributo, encontros, seta |
@@ -23,6 +23,9 @@ Quem depende de quem em `jogo/`:
 | `defesa_do_casal.gd` | A mensageira e o ferro da eira |
 | `defesa_da_ponte.gd`, `linha.gd` | As duas linhas; `Linha` é uma: vagas, golpe junto, jeitos de abrir, recuo |
 | `defesa_da_feira.gd` | Emboscadas, trecho falso e carros |
+| `coluna.gd` | A coluna na estrada: espera, marcha, chegou, feita. Longe é uma conta de metros; perto monta o `Bando`. `Coluna.ID` serve de destino no mapa |
+| `habito.gd` | Do dano da última conquista tira o hábito, troca gente nos quarteirões livres e dá a frase |
+| `mundo/caminho_de_estrada.gd` | Rota entre duas cidades pelos pontos da estrada, e pelo terreno até a praça |
 | `noticias.gd` | O que os mortos contam, o que o mapa mostra, a frase da surpresa |
 | `mundo/preparo.gd` | Depois do gerador, acha ferro, vagas das linhas, trechos e carros. Não gasta o sorteio dele: o vale é o mesmo |
 | `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
@@ -38,6 +41,9 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 
 - `defesas.json`: um bloco por tipo de lugar; `ligada: false` tira a defesa inteira. Lista `..._por_n` = com 0, 1 e 2 ou mais conquistas.
 - Save, campos novos: `emprestados`, `noticias` e, por cidade, `defesa`, `cartao`, `tempo`. Save antigo abre sem eles: `testes/salvo_v2_vale_zerado.json` é um de verdade.
+- `coluna` e `habito`: cada um com `ligada`; em `habito`, também cada fonte. Tempos, passo, gente e prêmio estão lá.
+- Save, passos 8 e 9: `coluna` (fase, origem, destino, andou, forca, gente, espera), `mundo.habito` e, por cidade, `baixas` e `golpes`. Sem eles a espera de 60 s começa do zero;
+  coluna salva saindo de cidade já tomada é jogada fora.
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
 - Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
@@ -48,7 +54,9 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
-- `eventos.gd`: sinais das defesas (`mensageira_correu`, `faixa_acesa`, `linha_abriu`, `trincos_bateram`, `emboscada_saiu`, `carro_caiu`, `noticia`...). Só deste jogo.
+- `eventos.gd`: sinais das defesas (`mensageira_correu`, `faixa_acesa`, `linha_abriu`, `trincos_bateram`, `emboscada_saiu`, `carro_caiu`, `noticia`, `coluna_*`...). Só deste jogo.
+- `camera_jogo.gd`: `olhar_tambem(ponto, segundos, parte, recua)` divide o quadro com outro ponto.
+- `robo.gd`: `por_foto` no `robo.json` (desenhos em cada foto); na saída o jogo para antes de calar os sons. Sem isso, um golpe no último quadro dava "resources still in use".
 
 Servem para todo jogo: `ator.gd`, `robo.gd`, `enquadrar_pelas_regras()` e `interface/toque.gd` (o `Button` só ouve o primeiro dedo).
 
@@ -71,6 +79,7 @@ O que vale em qualquer aparelho é a conta de programas montados durante o jogo,
 | 200 s de partida de verdade, com o piloto: programas montados | 46 | 0 |
 | A mesma partida: quadros acima de 200 ms, e o pior | 5, 661 ms | 0, 175 ms |
 | Cada defesa pela primeira vez: programas montados | | 0 |
+| A coluna (aviso, mapa, estrada, luta, queda): programas montados; pior quadro | | 0; 116 ms |
 | 128 primeiras vezes: programas montados | 111 | 0 |
 | Pior quadro: erguer; quarteirão cai; golpe pesado do Cepo | 2150; 2450; 752 ms | 110; 83; 128 ms |
 | Página aberta até poder tocar em Começar | 9,3 s | 15,5 s |
@@ -88,16 +97,21 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - Grupo dormindo ocupa vaga entre os 8. Dois à espera podiam segurar todas, e um terceiro, com ele em cima do posto, nunca saía: a jornada parava.
   `Conquista._dar_lugar_a_quem_acordou` manda o parado mais longe para casa. Aparecia em 1 de 24 jornadas do iniciante.
 - Texto com quebra de linha dentro de `VBoxContainer`: antes de ter largura ele quebra letra por letra, a caixa cresce e não volta. `mapa.gd` refaz o arranjo quando o mínimo muda.
+- Atrás da câmera `unproject_position` devolve o lado contrário. Direção na tela: `AlvoDeFora.na_tela`.
+- `conquista_aqui()` é nula em cima da ponte. Golpe, estouro e ordem usam `conquista_em_luta()`, com 12 m de folga.
+- "Jogo novo" troca a `Jornada`: quem guarda referência a ela (aquecimento) tem de receber a nova.
 - Peça guardada abaixo do chão (`y = -50`): para saber se está perto, meça sem a altura.
 
 ## Robô: o que ele pode chamar na cena principal
 - **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `calor`, `calor_maximo`, `lacaios`, `contas`, `inimigos`, `corpos`,
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
-  `carros_caidos`, `de_costas`, `noticia_na_tela`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+  `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou, feita), `coluna_restam`,
+  `caidos_na_estrada(lugar)`, `habito`, `de_costas_na_tela`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
-  `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar),
+  `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
+  trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega),
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
 - Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
 
@@ -106,6 +120,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
+Corta a coluna metade das vezes (`--corta 0` a `1`); marca-a como destino, como o jogador.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
@@ -130,11 +145,27 @@ O ponto fraco é o 4º quarteirão de Pedralva para quem vai lá direto do Casal
 | Mais: sino dele calado até n = 2 | 50%: igual |
 | 2 emboscadas com n = 1; nenhuma | 21%; 20%: não é a emboscada |
 
+Com a coluna e o hábito (passos 8 e 9), 16 jornadas por linha, nenhuma travada. Pior etapa de cada cidade, por tentativa; "sem" = os dois desligados, medido no mesmo dia:
+| Piloto, ordem | 1ª | 2ª | 3ª | Mortes, com e sem | Minutos, com e sem | Colunas cortadas |
+|---|---|---|---|---|---|---|
+| Mediano, C V P | 100% | 100% | 94% | 0,1 e 0,1 | 15,4 e 15,2 | 6 de 16 |
+| Mediano, C P V | 100% | 94% | 94% | 0,2 e 0,4 | 14,9 e 15,3 | 5 |
+| Mediano, V C P | 94% | 100% | 94% | 0,1 e 0,1 | 15,4 e 15,5 | 7 |
+| Iniciante, C V P | 100% | 89% | 67% | 1,2 e 1,8 | 18,8 e 19,3 | 5 |
+| Iniciante, C P V | 100% | **47%** | 89% | 2,6 e 2,4 | 20,3 e 19,6 | 13 |
+| Iniciante, V C P | 70% | 94% | 73% | 1,8 e 1,9 | 18,7 e 18,3 | 7 |
+
+As diferenças cabem no sorteio: as duas peças mudam a história, não a dureza. Quem corta vence a coluna em 93 a 100% das tentativas (mediano, 83 a 100%), e cada
+corte tira 8 da última cidade. O hábito depois da primeira cidade é quase sempre "golpe" (54 a 74% do dano), porque ainda há poucos lacaios; depois da segunda varia.
+
 Cada defesa desligada, iniciante, C V P (contra 1,8 mortes com todas): Casal 1,4, Ponte 2,3, Feira 0,7 mortes. Sem a Feira, o primeiro
 quarteirão de lá vai de 62 para 94%. A linha da ponte não deixa Vilar mais difícil que os grupos soltos de antes: muda o jeito, não a dureza.
 Mediano: `dano_por_forca` 0,40 derruba o 4º quarteirão de Pedralva em segundo a 67%; `golpe_junto_a_cada_s` 3,0 não muda nada.
 
 ## Peso
 - Pior quadro permitido (roteiro `peso`): 120 desenhos e 204 mil triângulos.
-- Página: 45,5 MB. `addons/pagina_leve` encolhe as texturas do Venâncio para 256 pixels (brilho e metal, 128), só no pacote exportado.
+- Coluna em cena, com 8 deles e 5 lacaios: 122 desenhos, 166 mil triângulos.
+- Aviso conhecido: em `coluna-chega`, o primeiro quadro depois de fechar e abrir o jogo no Casal conta uns 360 desenhos; o seguinte já tem 92.
+  Acontece também sem coluna (345). Causa não achada; veja `por_foto` no `robo.json`.
+- Página: 45,6 MB. `addons/pagina_leve` encolhe as texturas do Venâncio para 256 pixels (brilho e metal, 128), só no pacote exportado.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.

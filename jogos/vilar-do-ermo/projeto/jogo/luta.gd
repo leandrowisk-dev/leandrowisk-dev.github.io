@@ -7,6 +7,8 @@ extends Palco
 var _exercito: Dictionary = Dados.tabela("rpg")["exercito"]
 var _do_exercito: Dictionary = Dados.tabela("regras")["exercito"]
 var _foco_s := 0.0
+## O dano de agora vem do estouro, e não da lâmina de um lacaio.
+var estourando := false
 ## Quanto dois lacaios se afastam um do outro: no mundo é menos, para caber em beco.
 var entre_lacaios: float = Dados.tabela("regras")["separacao"]["mesma_equipe"]
 
@@ -143,6 +145,7 @@ func estalar_lacaio(regra: Dictionary, dano: int) -> void:
 	(l as Lacaio).estourar()
 	Eventos.lacaio_estourou.emit(onde, raio)
 	var pegos: Array[Lutador] = []
+	estourando = true
 	for c: Campones in camponeses.duplicate():
 		if c.na_luta() and c.global_position.distance_to(onde) <= raio:
 			var fora := c.global_position - onde
@@ -150,6 +153,7 @@ func estalar_lacaio(regra: Dictionary, dano: int) -> void:
 			c.empurrar(fora.normalized() * float(regra["empurra_m"]) * float(c.ficha["empurrao"]))
 			pegos.append(c)
 			c.apanhar(dano, l)
+	estourando = false
 	estouro_pegou(pegos)
 
 
@@ -223,6 +227,8 @@ func _separar(delta: float) -> void:
 			var a := todos[i]
 			var b := todos[j]
 			var minimo := entre_lacaios if a is Lacaio and b is Lacaio else float(s["mesma_equipe"] if a.equipe == b.equipe else s["equipes_diferentes"])
+			if a is Campones and b is Campones:
+				minimo = maxf(minimo, minf((a as Campones).espaco(), (b as Campones).espaco()))
 			if a == frade:
 				minimo = float(s["frade_e_lacaio"] if b is Lacaio else s["frade_e_campones"])
 			var d := b.position - a.position

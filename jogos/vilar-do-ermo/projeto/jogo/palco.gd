@@ -133,6 +133,11 @@ func golpe_no_vazio(_onde: Vector3) -> void:
 	pass
 
 
+## Uma passagem fechada se abre sem ninguém bater nela.
+func abrir_passagem(id: String) -> void:
+	terreno.abrir(id)
+
+
 func ferir_tranqueira(_id: String, _dano: int) -> void:
 	pass
 
@@ -156,6 +161,11 @@ func erguer_todos() -> void:
 
 
 func queda_na_vila(_c: Lutador) -> void:
+	pass
+
+
+## Quanto de vida alguém da vila perdeu agora, e pela mão de quem.
+func dano_na_vila(_quanto: int, _de: Lutador) -> void:
 	pass
 
 

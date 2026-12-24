@@ -27,7 +27,7 @@ var _dedo_andar := Vector2.INF
 var _piloto: Node
 var _ataque := Vector2.INF
 var _toques := 0
-var _relatorio := {"fotos": [], "falhas": [], "pico": {"desenhos": 0, "triangulos": 0, "nos": 0}}
+var _relatorio := {"fotos": [], "por_foto": {}, "falhas": [], "pico": {"desenhos": 0, "triangulos": 0, "nos": 0}}
 
 
 func _ready() -> void:
@@ -240,12 +240,15 @@ func _fotografar(nome: String) -> void:
 	pico["desenhos"] = maxi(pico["desenhos"], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	pico["triangulos"] = maxi(pico["triangulos"], int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
 	pico["nos"] = maxi(pico["nos"], int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
+	_relatorio["por_foto"][nome] = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_viewport().get_texture().get_image().save_png(_saida.path_join(nome + ".png"))
 	_relatorio["fotos"].append(nome + ".png")
 
 
 func _encerrar() -> void:
 	set_process(false)
+	# parado: um golpe dado nestes quadros começaria outro som, e som tocando na saída vira falso alarme
+	get_tree().paused = true
 	Som.calar()
 	await get_tree().process_frame
 	await get_tree().process_frame

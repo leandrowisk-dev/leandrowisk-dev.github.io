@@ -18,7 +18,8 @@
   {"quando": "portas_batendo", "igual": true, "ate": 5},
   {"espera": 0.4, "foto": "4-mortos-na-frente"},
   {"quando": "de_costas", "igual": 3, "ate": 5},
-  {"espera": 0.1, "foto": "5-acerto-de-costas"},
+  {"espera": 0.3, "foto": "5-acerto-de-costas"},
+  {"conferir": "de_costas_na_tela", "igual": true},
   {"conferir": "carros_caidos", "igual": 0},
   {"espera": 0.1, "fim": true}
 ]

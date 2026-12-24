@@ -417,6 +417,9 @@ func teste_na_estrada_sem_luta_ele_anda_mais_depressa() -> void:
 	j.sem_luta = 0.0
 	var luta := j.passada()
 	j.sem_luta = 99.0
+	# o chão é sentido a cada tantos quadros: sem isto o teste dependia do quadro em que começava
+	var rota := CaminhoDeEstrada.entre(j.regiao, j.regiao.lugar("pedralva"), j.regiao.lugar("casal_do_souto"), Regiao.em3(j.regiao.lugar("casal_do_souto").retangulo().get_center()))
+	j._sentir_o_chao(Vector2(rota[rota.size() / 2].x, rota[rota.size() / 2].z))
 	igual(j.passada(), float(andar["velocidade_estrada"]), "passo na estrada")
 	confere(j.passada() > luta, "a estrada não é mais rápida")
 	await _fechar()

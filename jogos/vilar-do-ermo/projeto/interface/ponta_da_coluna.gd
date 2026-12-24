@@ -1,0 +1,57 @@
+class_name PontaDaColuna
+extends AlvoDeFora
+## Para que lado está a coluna e a quantos metros. Some na luta com outros; na luta com ela
+## aponta o mais próximo enquanto ele não entra na tela (no celular em pé eles se achegam de fora).
+
+const VERMELHO := Color(1.0, 0.36, 0.24)
+const LETRA := 27
+
+var jornada: Jornada
+## Só no ensaio da tela de carregamento: aponta sem haver coluna.
+var ensaio := false
+var _m := 0
+
+
+func _escutar() -> void:
+	cor = VERMELHO
+	tamanho = 24.0
+
+
+## Mais larga que alta: em cima ficam os avisos.
+func _centro() -> Vector2:
+	var meio := get_viewport().get_camera_3d().unproject_position(frade.global_position + Vector3(0, 0.9, 0))
+	return meio + _aonde * Vector2(0.42, 0.27) * minf(size.x, size.y)
+
+
+func _alvo() -> Vector3:
+	if ensaio:
+		return frade.global_position + Vector3(200, 0, 0)
+	if not is_instance_valid(jornada) or not jornada.coluna.marcha():
+		return Vector3.INF
+	if jornada.coluna.bando.fase == Bando.Fase.ACORDADO:
+		var perto := Vector3.INF
+		for c in jornada.coluna.bando.vivos:
+			if perto == Vector3.INF or c.position.distance_to(frade.global_position) < perto.distance_to(frade.global_position):
+				perto = c.position
+		return perto
+	return jornada.coluna.onde() if jornada.sem_luta >= 1.0 else Vector3.INF
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	var alvo := _alvo()
+	if visible and alvo != Vector3.INF:
+		_m = roundi(alvo.distance_to(frade.global_position))
+
+
+func _draw() -> void:
+	var c := _centro()
+	_ponta(c)
+	var fonte := get_theme_default_font()
+	var texto := "Coluna %d m" % _m
+	var t := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA)
+	# para dentro da ponta, e nunca fora da tela
+	var o := c - _aonde * (tamanho + t.y * 0.5 + absf(_aonde.x) * t.x * 0.5) - Vector2(t.x / 2.0, -t.y * 0.3)
+	o = o.clamp(Vector2(12, 40), size - Vector2(t.x + 12.0, 12))
+	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, 9, BORDA)
+	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, Color(1.0, 0.8, 0.7))

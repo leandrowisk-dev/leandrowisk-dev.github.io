@@ -46,5 +46,15 @@
     "fatos": ["quantos", "como", "quem"], "faixa_pct": 25, "arredonda_a": 5, "linha_s": 4.0, "avista_da_borda_m": 20.0,
     "encontro_fala_de": {"primeiro": "casal_do_souto", "encontro_1": "casal_do_souto", "encontro_2": "vilar_do_ermo", "encontro_3": "pedralva", "encontro_4": "casal_do_souto", "encontro_5": "pedralva", "encontro_6": "vilar_do_ermo"}
   },
+  "habito": {
+    "ligada": true,
+    "estalar": {"ligada": true, "parte_minima": 0.30, "cerco_mais_m": 0.8, "entre_eles_m": 1.5},
+    "lacaios": {"ligada": true, "parte_minima": 0.45, "troca_por": "miliciano", "por_quarteirao": 1},
+    "golpe": {"ligada": true, "parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
+  },
+  "coluna": {
+    "ligada": true, "com_conquistas": 2, "espera_s": 60, "chega_em_s": 90, "passo_maximo_m_s": 2.2, "pessoas": 8, "capatazes": 1,
+    "forca_menos": 1, "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 1, "raridade_minima": "marcado"
+  },
   "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}
 }

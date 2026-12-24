@@ -4,7 +4,7 @@ Responde ao usuário: zerou "tranquilamente" e quer descobrir "quantos e como os
 Completa as seções 6 e 8 do `gdd.md`; onde houver diferença, vale este arquivo. **n** = conquistas feitas, **F** = força.
 Números novos: bloco da seção 8, para virar `projeto/dados/defesas.json`.
 
-**Construído: passos 1 a 7 da seção 7.** Onde o jogo difere do desenho está na seção 11, e vale o que está lá. Fora: coluna e hábito.
+**Construído: os passos 1 a 9 da seção 7.** Onde o jogo difere do desenho está na seção 11, e vale o que está lá.
 
 **A ideia em uma frase:** cada cidade tem um plano; o jogador descobre parte dele antes, é surpreendido pelo resto e vence
 quando acha a resposta, não quando tem mais números.
@@ -349,5 +349,15 @@ Nada trava: tudo acima funciona com o elenco de hoje.
 | 5 save antigo | | Os lacaios do save contam como dele | Não havia como saber |
 | 6 dano | 0,28 | **0,36** | Passo 1 da ordem de ajuste; com 0,40 a segunda cidade caía a 67% |
 | 6 golpe junto | 3,6 para 3,0 se fácil | Fica 3,6 | Medido: 3,0 não mudou nada |
+
+| 3 hábito | "A maior parte acima do seu limite" | Vale a fonte que mais **passa do próprio limite**, e não a de maior dano | 38% de estouro diz mais do jeito dele que 47% de golpe |
+| 3 hábito | | Cada conquista reescreve o hábito; a troca só entra em cidade ainda livre, sem mudar o total de gente | Uma resposta por cidade, sem somar |
+| 4 tempo | 90 s | 90 s em duas rotas; 129 s de Vilar ao Casal | São 283 m: em 90 s correriam a 3,1 m/s, quase o passo dele |
+| 4 destino | Uma cidade dele | A mais perto pela estrada, entre as que pagam tributo | A luta fica no caminho de quem vai à última |
+| 4 gatilho | | Só sai enquanto a cidade de origem ainda tem quarteirão de pé | Depois disso não sobra casa de onde tirar gente |
+| 4 praça | | Param do lado oposto ao marco, a mais de 9 m | Quem viaja para lá não nasce no meio deles |
+| 4 baixas | Um a menos por queda | Só quem cai **na estrada**; nunca o último de um grupo. Na praça não há item nem experiência a mais | Grupo vazio nunca cairia, e o quarteirão ficaria preso |
+| 4 seta | Seta | Ponta vermelha com os metros, sempre; a seta do chão só vai a ela se for marcada no mapa | A seta do chão já serve ao destino dele |
+| 1.3 celular em pé | | A câmera recua e divide o quadro com a porta | Quem saía de costas ficava na beirada |
 
 **Medidas finais** estão em `tecnica.md`, em "Piloto e medida".

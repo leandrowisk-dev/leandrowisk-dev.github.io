@@ -35,12 +35,19 @@ const NA_HORA := {
 	"estalar": "A linha abriu!", "capataz": "Sem o Capataz, ninguém dá o grito", "costas": "Pegos de costas: a linha se desfez", "recuou": "Correm para a segunda linha",
 	"cercado": "Saíram das casas. A frente está livre", "de_costas": "Saíram de costas para você: bata!", "carro": "Fecharam a rua atrás de você",
 }
+## A coluna: {de}, {para} e {n} entram na hora.
+const COLUNA := {
+	"saiu": "Saem {n} de {de} para {para}", "falta": "Quem cair na estrada falta lá. Marque a coluna no Mapa", "chegou": "Chegaram a {para}: o tributo parou",
+	"caiu": "A coluna caiu: faltam {n} em {de}", "praca": "{para} está livre: o tributo voltou", "debandou": "A coluna debandou: não têm mais para onde voltar",
+}
 
 var jornada: Jornada
 var vistos: Array = []
 var _fila: Array[String] = []
 var _livre := 0.0
 ## Notícias à espera de lugar na tela.
+## O que cortar a coluna rende: passa na frente das lições, porque ela já está andando.
+var _o_que_se_ganha := ""
 var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
 const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "dobre", "dobrando", "sozinho", "colher", "emprestado"]
@@ -77,6 +84,15 @@ func _ready() -> void:
 	Eventos.linha_recuou.connect(func(_o: Vector3) -> void: _ja("recuou"))
 	Eventos.emboscada_saiu.connect(func(costas: bool, _o: Vector3) -> void: _ja("de_costas" if costas else "cercado"))
 	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: _ja("carro"))
+	Eventos.coluna_saiu.connect(func(de: String, para: String, n: int) -> void:
+		_da_coluna("saiu", de, para, n)
+		_o_que_se_ganha = _com_nomes("falta", de, para, n))
+	Eventos.coluna_chegou.connect(func(para: String, n: int) -> void:
+		_o_que_se_ganha = ""
+		_da_coluna("chegou", "", para, n))
+	Eventos.coluna_acabou.connect(func(como: String, lugar: String) -> void:
+		_o_que_se_ganha = ""
+		_da_coluna(como, lugar, lugar, (jornada.conquistas[lugar] as Conquista).na_estrada() if jornada else 0))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h: String in ["avancar", "estalar", "cortejo"]:
@@ -103,13 +119,23 @@ func _ja(qual: String, texto := "") -> void:
 	Eventos.aviso.emit(NA_HORA[qual] if texto == "" else texto, 2.4 if texto == "" else DURA)
 
 
+func _com_nomes(qual: String, de: String, para: String, n: int) -> String:
+	var nome := func(id: String) -> String: return jornada.regiao.lugar(id).nome if jornada and jornada.regiao.lugar(id) else ""
+	return (COLUNA[qual] as String).format({"de": nome.call(de), "para": nome.call(para), "n": n})
+
+
+func _da_coluna(qual: String, de: String, para: String, n: int) -> void:
+	_livre = maxf(_livre, DURA + 0.3)
+	Eventos.aviso.emit(_com_nomes(qual, de, para, n), DURA)
+
+
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
 static func frases() -> Array[String]:
 	var saida: Array[String] = []
 	for t: Array in TEXTOS.values():
 		for f: String in t:
 			saida.append(f)
-	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS]:
+	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS, Habito.FRASES, COLUNA]:
 		for f: String in tabela.values():
 			saida.append(f)
 	saida.append("O morto contou: Quem manda em é")
@@ -128,6 +154,10 @@ func _physics_process(delta: float) -> void:
 	_livre -= delta
 	if Engine.get_physics_frames() % 12 == 0:
 		_reparar()
+	if _livre <= 0.0 and _o_que_se_ganha != "" and jornada.sem_luta > 0.8:
+		_livre = DURA + 0.3
+		Eventos.aviso.emit(_o_que_se_ganha, DURA)
+		_o_que_se_ganha = ""
 	if _livre <= 0.0 and _fila.is_empty() and not _recados.is_empty() and jornada.sem_luta > 0.8:
 		var dura := float(Dados.tabela("defesas")["noticia"]["linha_s"])
 		_livre = dura + 0.3

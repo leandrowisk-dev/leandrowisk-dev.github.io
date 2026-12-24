@@ -9,6 +9,9 @@ var cuida_de_si := true
 ## Só colhe e também não usa os mortos de graça do ossário.
 var sem_ossario := false
 var j: Jornada
+## Chance de ir cortar a coluna. Uma decisão por coluna.
+var corta := 0.5
+var _vai_cortar := false
 var _buscando := false
 var _parado_s := 0.0
 var _onde := Vector3.ZERO
@@ -29,6 +32,8 @@ func _ready() -> void:
 		_faixa_s = 0.0
 		_faixa_dura = s
 		_sai = _sorte.randf() < esquiva)
+	Eventos.coluna_saiu.connect(func(_d: String, _p: String, _n: int) -> void: _vai_cortar = _sorte.randf() < corta)
+	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: _vai_cortar = false)
 	Eventos.faixa_apagou.connect(func() -> void: _faixa = {})
 	Eventos.voltou.connect(func() -> void: _na_frente.clear())
 
@@ -115,6 +120,10 @@ func _seguir() -> Vector3:
 			return _ate(n["onde"])
 	j.destino = _alvo_da_ordem()
 	var c := j.conquista_aqui()
+	if _vai_cortar and j.coluna.marcha() and (c == null or c.etapa not in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]):
+		j.destino = Coluna.ID
+		var la := j.proximo_destino()
+		return _ate(la) if la.distance_to(f.position) > 1.0 else Vector3.ZERO
 	if c and c.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
 		if j.uso_aqui() == "Dobre" and _apertou <= 0.0:
 			_apertou = 1.5
