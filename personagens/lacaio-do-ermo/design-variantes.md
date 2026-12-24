@@ -61,7 +61,7 @@ Três capas × três tons × três alturas dão 27 figuras, sem contar cabeça e
 ### De onde ele vem
 Toda malta de roçadores tinha um mandador: ia à frente, marcava a linha do corte e levava a ferramenta maior. O desta morreu no abrigo com os outros. É **um dos vinte e três**; a conta não muda. Venâncio
 nem o nome dele perguntou, e pôs-lhe duas capas porque é a peça melhor. Não é ninguém vivo nem com nome no jogo, e não tem ligação com o Capataz.
-Se aparecer mais de um, os outros vêm de outras maltas. **O Roteirista confirma este parágrafo.**
+Se aparecerem dois, o segundo é o homem que fechava a linha, da mesma malta e com a mesma capa (`roteiro.md`).
 
 ### A marca de silhueta: ombros de asa
 Uma segunda capa, curta e larga, por cima da comum. **O disco vira asa: 920 de lado por 560 de fundo**, contra 660 × 510. De cima, ele não é um comum maior: é outra forma.

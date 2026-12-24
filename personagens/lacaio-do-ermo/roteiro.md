@@ -40,6 +40,18 @@ campainha uma vez, escuta, diz *famule* e, onde entraria o nome, **cala-se**. É
 Se um dia alguém disser o nome certo de um deles, ele deixa de ser lacaio: volta a ser uma pessoa,
 o silêncio já não o puxa, e ele descansa. Venâncio sabe disso, e por isso não procura saber.
 
+## O mandador (lacaio de elite)
+Um dos vinte e três. Ia um passo à frente, marcava a linha do corte com a roçadoura maior e dizia onde
+parar. Venâncio conheceu-o pela ferramenta e trançou-lhe uma segunda capa, porque é a peça melhor.
+- **Por que os outros o seguem:** não se lembram dele. É o pé que ainda sabe andar atrás daquela lâmina.
+- **Por que só vem quando cai um chefe:** chamado como os outros, não veio: quem ia à frente só responde
+  a um lugar vazio. Quando cai quem mandava, os seus ainda esperam a próxima ordem, e Venâncio toca a
+  campainha nesse silêncio. **Quem se ergue não é o caído:** a terra fecha-se sobre ele e, ao lado, sobem
+  os ossos do mandador, que vem ocupar o posto.
+- **Se há dois:** o segundo é o que fechava a linha, atrás, também dos vinte e três e com a mesma capa.
+- **Se a Dórdia acerta o nome dele:** só ele descansa; os outros precisam cada um do seu. Mas param um
+  instante, à espera de quem dizia onde cortar, e depois seguem, sem ninguém à frente.
+
 ## Personalidade
 Não tem vontade própria; tem ofício. O que parece caráter é hábito de trabalho.
 - **Dever:** põe-se sempre entre o dono e o que vem, como quem vai à frente roçando.
@@ -129,3 +141,4 @@ de boca fechada e com a ferramenta baixa**. Alguém cuidou dele.
   do dono lê como posse (Resumo, papel, História, nome, Motivações, falas, Relações). Âncoras e
   gestos não mudaram.
 - 2026-12-24 — Relações: Dórdia Salgueiro, que já achou nove dos vinte e três nomes.
+- 2026-12-24 — Nova seção "O mandador", o lacaio de elite. A regra do chamado não mudou.
