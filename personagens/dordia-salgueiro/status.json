@@ -20,9 +20,15 @@
     },
     "props": {
       "inicio": "2026-12-24T15:36:45+00:00",
-      "estado": "em_andamento",
-      "nota": "Objetos e armas"
+      "estado": "aprovado",
+      "nota": "Objetos aprovados",
+      "fim": "2026-12-24T17:08:36+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-24T17:08:36+00:00",
+      "estado": "pendente",
+      "nota": "Depois do Soeiro"
     }
   },
-  "atualizado": "2026-12-24T15:36:45+00:00"
+  "atualizado": "2026-12-24T17:08:36+00:00"
 }
