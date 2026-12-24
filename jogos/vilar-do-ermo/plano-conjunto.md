@@ -36,3 +36,5 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 - **Nomes para usar no jogo:** Capataz = Soeiro Nogueira, "o Arreda" (`soeiro-nogueira`); Rezadeira = Dórdia Salgueiro, "a Ladainha" (`dordia-salgueiro`); Almotacé = Egas Lamoso, "o Fiel" (`egas-lamoso`); Caseira = Senhorinha Fagundes, "a Três-Vidas" (`senhorinha-fagundes`). Ajudante `bras-carvalhal`, Vizinha `elvira-moreiras`, Miliciano `garcia-barreiro`, Corredeira `marinha-carreira`.
 - **Armas trocadas:** Caseira com aguilhada comprida, sem chaves; Almotacé com balança romana, e a pedra na corrente é o `attack_2`.
 - **Tempos aceitos:** Rezadeira, chamado completo em 2,47 s; Almotacé, `order` 1,9 s e `call_group` 1,5 s.
+- **Lacaio (lote 4):** um arquivo só, com quatro malhas (comum, rala, remendada, elite) no mesmo esqueleto, cerca de 2,1 MB; o jogo mostra uma por lacaio. O arquivo de hoje continua valendo até lá.
+  Metas: elite em escala 1,06; `attack_wide` com arco de 200° e lâmina de 1,2 a 1,5 m, contando quem está colado; `carry-loop` com a laje a 1,30 m; altura 0,94 a 1,02, três tons no junco e quadro inicial do parado sorteado.
