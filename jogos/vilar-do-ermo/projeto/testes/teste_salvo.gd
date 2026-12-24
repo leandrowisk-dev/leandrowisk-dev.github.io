@@ -1,0 +1,210 @@
+extends CasoDeJornada
+## O save 3: progresso antigo nunca recomeça do zero, e nada que o jogo não entende some.
+
+const NO_MEIO := "res://testes/salvo_v2_no_meio.json"
+const ZERADO := "res://testes/salvo_v2_vale_zerado.json"
+
+var _r: Dictionary = Dados.tabela("rpg")["salvar"]
+
+
+func _limpar() -> void:
+	Guardar.apagar()
+	for c: String in [_r["copia_do_ilegivel"], String(_r["copia_da_versao"]) % 2]:
+		if FileAccess.file_exists(c):
+			DirAccess.remove_absolute(c)
+
+
+func _por(texto: String, em := "arquivo") -> void:
+	var a := FileAccess.open(_r[em], FileAccess.WRITE)
+	a.store_string(texto)
+	a.close()
+
+
+func _json(caminho: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(caminho))
+
+
+func _numeros(h: Heroi) -> Array:
+	return [h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.calor_maximo(), h.graus, h.treinos, h.equipado.size(), h.bolsa.size()]
+
+
+func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
+	for caminho: String in [NO_MEIO, ZERADO]:
+		_limpar()
+		var texto := FileAccess.get_file_as_string(caminho)
+		var antes := _json(caminho)
+		_por(texto)
+		var lido := Guardar.ler()
+		igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
+		igual(FileAccess.get_file_as_string(String(_r["copia_da_versao"]) % 2), texto, "cópia do save antigo")
+		await _abrir({"salvo": lido, "semente": 3})
+		var h := j.heroi
+		igual([h.nivel, h.xp, h.pontos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), int(antes["heroi"]["pontos"])], "nível, experiência e pontos")
+		igual([h.bolsa.size(), h.equipado.size()], [antes["heroi"]["bolsa"].size(), antes["heroi"]["equipado"].size()], "peças")
+		igual([h.contas_ganhas, h.ja_tomou.size(), j.mundo.conquistas(), j.mundo.quantos_dele()], [int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"]),
+			int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo, dele agora")
+		igual([j.lacaios.size(), j.ultimo_marco, roundi(j.tempo), j.mortes], [int(antes["lacaios"]), antes["marco"], roundi(antes["tempo"]), int(antes["mortes"])], "exército, marco, tempo, mortes")
+		igual([lido["venceu"], lido["conselhos"]], [antes["venceu"], antes["conselhos"]], "vitória e conselhos")
+		var numeros := _numeros(h)
+		var d := j.to_dict()
+		d.merge({"conselhos": lido["conselhos"], "venceu": lido["venceu"]})
+		await _fechar()
+		Guardar.gravar(d)
+		var cru := _json(_r["arquivo"])
+		igual(int(cru["versao"]), 3, "versão gravada")
+		await _abrir({"salvo": Guardar.ler()})
+		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
+		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
+		await _fechar()
+	_limpar()
+
+
+## O jogo da ponte gravava em outro arquivo: quem tomou a ponte leva o hábito de couro, e o arquivo dele fica.
+func teste_salvo_versao_1_leva_a_peca_ganha() -> void:
+	_limpar()
+	var antes := Dados.progresso.duplicate(true)
+	Dados.progresso = _json("res://testes/progresso_v1_ponte_tomada.json")
+	igual(Guardar.ler(), {}, "não há save do mundo")
+	igual(Guardar.situacao, Guardar.Situacao.VAZIO, "situação")
+	await _abrir({"cenario": true, "salvo": {}})
+	igual([j.heroi.nivel_vestido("peito"), j.heroi.nivel_vestido("arma")], [1, 0], "peito de couro, e só ele")
+	Guardar.gravar(j.to_dict())
+	await _fechar()
+	Dados.progresso = {"versao": 1}
+	await _abrir({"salvo": Guardar.ler()})
+	igual(j.heroi.nivel_vestido("peito"), 1, "continua depois de salvo no formato novo")
+	await _fechar()
+	Dados.progresso = antes
+	_limpar()
+
+
+func teste_salvo_heroi_e_mundo_ficam_separados_e_ha_lugar_para_o_que_vem() -> void:
+	var d := Guardar.migrar(_json(NO_MEIO))
+	var h: Dictionary = d["herois"][d["heroi"]]
+	var m: Dictionary = d["mundos"][d["heroi"]]
+	igual([h.get("classe", "necromante"), m["regiao"], int(m["dificuldade"])], ["necromante", "vale_do_ermo", 0], "classe, região, dificuldade")
+	for campo: String in _r["reservado"]["heroi"]:
+		confere(h.has(campo), "herói sem lugar para %s" % campo)
+	for campo: String in _r["reservado"]["mundo"]:
+		confere(m.has(campo), "mundo sem lugar para %s" % campo)
+	for campo: String in ["nivel", "bolsa", "contas_ganhas", "ja_tomou", "exercito", "vale_tomado"]:
+		confere(h.has(campo), "%s devia andar com o herói" % campo)
+	for campo: String in ["mundo", "conquistas", "tributos", "coluna", "guerra", "semente"]:
+		confere(m["regioes"]["vale_do_ermo"].has(campo), "%s devia ficar na região" % campo)
+	confere(not JSON.stringify(m).contains("\"bolsa\""), "peça guardada no mundo")
+
+
+func teste_salvo_estragado_volta_ao_de_instantes_antes() -> void:
+	_limpar()
+	var bom := Guardar.entender(_json(NO_MEIO))
+	Guardar.gravar(bom)
+	bom["tempo"] = 5000.0
+	Guardar.gravar(bom)
+	_por("{cortado no mei")
+	var d := Guardar.ler()
+	igual(Guardar.situacao, Guardar.Situacao.RECUPERADO, "situação")
+	igual(int(d["heroi"]["nivel"]), int(_json(NO_MEIO)["heroi"]["nivel"]), "nível do anterior")
+	igual(FileAccess.get_file_as_string(_r["copia_do_ilegivel"]), "{cortado no mei", "o estragado virou cópia")
+	Guardar.gravar(d)
+	Guardar.ler()
+	igual(Guardar.situacao, Guardar.Situacao.ABERTO, "depois de gravar, tudo normal")
+	_limpar()
+
+
+func teste_salvo_de_jogo_mais_novo_nao_e_apagado_nem_coberto() -> void:
+	_limpar()
+	var texto := "{\"versao\": 99, \"heroi\": \"h1\", \"coisa\": 1}"
+	_por(texto)
+	igual(Guardar.ler(), {}, "não abre")
+	igual(Guardar.situacao, Guardar.Situacao.MAIS_NOVO, "situação")
+	Guardar.gravar(Guardar.entender(_json(NO_MEIO)))
+	igual(FileAccess.get_file_as_string(_r["arquivo"]), texto, "arquivo intocado")
+	Guardar.apagar()
+	Guardar.gravar(Guardar.entender(_json(NO_MEIO)))
+	confere(not Guardar.ler().is_empty(), "depois de Jogo novo volta a gravar")
+	_limpar()
+
+
+func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
+	_limpar()
+	var d := Guardar.migrar(_json(NO_MEIO))
+	d["novidade"] = {"a": 1}
+	d["herois"]["h2"] = {"classe": "capitao", "nivel": 4}
+	d["mundos"]["h2"] = {"regiao": "charneca", "regioes": {}}
+	d["herois"]["h1"]["montaria"] = "mula"
+	d["herois"]["h1"]["nos"] = {"osso_1": 2}
+	d["mundos"]["h1"]["regioes"]["charneca"] = {"mundo": {}}
+	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["mundo"]["poco"] = 7
+	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["conquistas"]["pedralva"]["rancor"] = 3
+	_por(JSON.stringify(d))
+	await _abrir({"salvo": Guardar.ler()})
+	Guardar.gravar(j.to_dict())
+	await _fechar()
+	var e := _json(_r["arquivo"])
+	igual([e.get("novidade"), e["herois"].get("h2"), e["mundos"].get("h2"), e["herois"]["h1"].get("montaria"), e["herois"]["h1"]["nos"]],
+		[{"a": 1.0}, {"classe": "capitao", "nivel": 4.0}, {"regiao": "charneca", "regioes": {}}, "mula", {"osso_1": 2.0}], "no topo e no herói")
+	var r: Dictionary = e["mundos"]["h1"]["regioes"]
+	igual([r.has("charneca"), r["vale_do_ermo"]["mundo"].get("poco"), r["vale_do_ermo"]["conquistas"]["pedralva"].get("rancor")], [true, 7.0, 3.0], "no mundo")
+	_limpar()
+
+
+func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
+	var h := Heroi.new()
+	var de := {"nivel": 6, "pontos": 1, "graus": {"avancar": 3, "danca": 3}, "treinos": {"ossos_fortes": 99, "sumiu": 2},
+		"equipado": {"arma": {"encaixe": "arma", "nivel": 9, "raridade": "simples", "extras": {}}, "anel": {"encaixe": "anel", "nivel": 2, "raridade": "simples", "extras": {}}},
+		"bolsa": [{"encaixe": "pes", "nivel": 1, "raridade": "mitica", "extras": {}}, "lixo", {"encaixe": "pes", "nivel": 1, "raridade": "simples", "extras": {"brilho": 4}}]}
+	h.from_dict(de)
+	var maximo := int(Dados.tabela("rpg")["treinos"]["ossos_fortes"]["graus"])
+	igual([h.graus, h.treinos, h.pontos], [{"avancar": 3}, {"ossos_fortes": maximo}, 1 + 2 + 2 + 99 - maximo], "graus, treinos e pontos devolvidos")
+	igual([h.equipado.size(), h.bolsa.size(), h.guardadas.size()], [0, 1, 4], "vestidas, na bolsa, guardadas")
+	confere(not Itens.linhas(h.bolsa[0]).is_empty(), "peça com atributo desconhecido se lê")
+	var outro := Heroi.new()
+	outro.from_dict(JSON.parse_string(JSON.stringify(h.to_dict())))
+	igual([outro.guardadas.size(), outro.pontos], [4, h.pontos], "continuam guardadas, e o ponto não volta duas vezes")
+	outro.guardadas[0]["nivel"] = 3
+	var terceiro := Heroi.new()
+	terceiro.from_dict(outro.to_dict())
+	igual([terceiro.bolsa.size(), terceiro.guardadas.size()], [2, 3], "a que o jogo passou a conhecer volta para a bolsa")
+
+
+## Todo campo conhecido trocado por lixo de outro tipo: o jogo abre, com o padrão no lugar.
+func teste_salvo_com_campo_de_tipo_errado_abre() -> void:
+	var regiao := Regiao.criar()
+	var bom := Guardar.migrar(_json(NO_MEIO))
+	for onde: Array in [["herois", "h1"], ["mundos", "h1", "regioes", "vale_do_ermo"], ["mundos", "h1", "regioes", "vale_do_ermo", "mundo"]]:
+		var alvo: Variant = bom
+		for passo: String in onde:
+			alvo = alvo[passo]
+		var ruim := bom.duplicate(true)
+		var estraga: Variant = ruim
+		for passo: String in onde:
+			estraga = estraga[passo]
+		for campo: String in alvo:
+			if campo != "mundo":
+				estraga[campo] = "lixo" if not alvo[campo] is String else 5
+		var d := Guardar.entender(ruim)
+		confere(not d.is_empty(), "%s: recusou o save inteiro" % [onde])
+		await _abrir({"salvo": d, "regiao": regiao})
+		confere(j.frade.vivo(), "%s: não abriu" % [onde])
+		await _fechar()
+
+
+# contas ganhas / já tomou / é dele agora
+
+func teste_salvo_cidade_perdida_nao_leva_a_conta_nem_paga_duas_vezes() -> void:
+	await _abrir()
+	_tomar("casal_do_souto")
+	var contas := j.heroi.contas()
+	var n := j.mundo.conquistas()
+	j.mundo.perder("casal_do_souto")
+	igual([j.mundo.tomado("casal_do_souto"), j.mundo.dono_de("casal_do_souto"), j.mundo.dono_de("pedralva")], [false, "retomada", "livre"], "de quem é")
+	igual([j.heroi.contas(), j.mundo.conquistas(), j.mundo.quantos_dele()], [contas, n, 0], "a conta e o que já caiu ficam")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
+	await _fechar()
+	await _abrir({"salvo": d})
+	igual([j.mundo.tomado("casal_do_souto"), j.mundo.conquistas(), j.heroi.contas()], [false, n, contas], "depois de salvar")
+	j.heroi.ganhar_conta_de("casal_do_souto")
+	igual(j.heroi.contas(), contas, "tomar de novo a mesma não paga outra conta")
+	j.heroi.ganhar_conta_de("pedralva")
+	igual(j.heroi.contas(), contas + 1, "cidade nova paga")
+	await _fechar()

@@ -9,7 +9,9 @@ const ATACAR := 176.0
 const CORPO := 132.0
 const HABILIDADE := 114.0
 ## Os outros botões ficam em arco em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima)].
-const ARCO := {"corpo": 176.0, "avancar": 210.0, "estalar": 243.0, "cortejo": 276.0}
+const ARCO_DO_CORPO := 176.0
+## Um ângulo por espaço da barra. O quarto e a Ultimate só aparecem quando a classe os abrir.
+const ARCO := [210.0, 243.0, 276.0, 309.0]
 const RAIO_DO_ARCO := 208.0
 
 var painel := Painel.new()
@@ -19,6 +21,7 @@ var heroi: Heroi
 var _jogo := Control.new()
 var _medidor := Medidor.new()
 var _botoes: Dictionary = {}
+var _habilidades := Classe.a_mostra(Classe.atual())
 var _cantos: Dictionary = {}
 var _uso: BotaoToque
 var _ferida := ColorRect.new()
@@ -64,7 +67,7 @@ func _ready() -> void:
 	_jogo.add_child(polegar)
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
-	for nome: String in ["atacar", "corpo", "avancar", "estalar", "cortejo"]:
+	for nome: String in ["atacar", "corpo"] + _habilidades:
 		_botoes[nome] = BotaoAcao.criar(nome, {"atacar": ATACAR, "corpo": CORPO}.get(nome, HABILIDADE))
 		_jogo.add_child(_botoes[nome])
 	for par: Array in [["Pausa", "II", "pausar"], ["Mapa", "Mapa", "mapa"], ["Bolsa", "Bolsa", "bolsa"]]:
@@ -124,8 +127,8 @@ func _atualizar_heroi() -> void:
 		return
 	_medidor.nivel = heroi.nivel
 	_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
-	for h: String in ["avancar", "estalar", "cortejo"]:
-		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(Dados.tabela("rpg")["habilidades"][h]["nivel"]))
+	for h in _habilidades:
+		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 	var melhores := heroi.bolsa.filter(func(i: Dictionary) -> bool: return heroi.ganho_ao_vestir(i) > 0.0).size()
 	var novas := melhores + heroi.pontos
 	var b: BotaoToque = _cantos["Bolsa"]
@@ -284,6 +287,11 @@ func _canto(texto: String, borda: Color) -> BotaoToque:
 	return b
 
 
+func _no_arco(nome: String, centro: Vector2, graus: float) -> void:
+	var b: BotaoAcao = _botoes[nome]
+	b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(graus)) * RAIO_DO_ARCO - b.size / 2.0
+
+
 func _arrumar() -> void:
 	# em pé a tela é estreita: aumenta tudo, senão o botão fica menor que o dedo
 	var janela := get_window()
@@ -293,9 +301,9 @@ func _arrumar() -> void:
 	var canto := tela - Vector2(MARGEM, MARGEM + (90.0 if em_pe else 0.0))
 	var centro := canto - Vector2(ATACAR, ATACAR) / 2.0
 	(_botoes["atacar"] as Control).position = centro - Vector2(ATACAR, ATACAR) / 2.0
-	for nome: String in ARCO:
-		var b: BotaoAcao = _botoes[nome]
-		b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(ARCO[nome])) * RAIO_DO_ARCO - b.size / 2.0
+	_no_arco("corpo", centro, ARCO_DO_CORPO)
+	for i in _habilidades.size():
+		_no_arco(_habilidades[i], centro, ARCO[i])
 	_uso.size = Vector2(170, 104)
 	_uso.position = (_botoes["corpo"] as Control).position + (Vector2(-190, 14) if not em_pe else Vector2(-60, 150))
 	# canto de cima: em linha deitado, em coluna em pé

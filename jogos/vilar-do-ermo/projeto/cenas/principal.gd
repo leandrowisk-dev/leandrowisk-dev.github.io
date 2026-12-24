@@ -48,11 +48,10 @@ func _ready() -> void:
 	hud.ficha.fechou.connect(_fechar_ficha)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
 	_escutar()
-	var tinha := Guardar.existe()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
 	await _aquecer()
-	_abertura(not salvo.is_empty(), tinha and salvo.is_empty())
+	_abertura(not salvo.is_empty())
 
 
 ## Tudo o que ainda vai aparecer passa uma vez por baixo do pano: nada trava na primeira vez, no meio da luta.
@@ -174,16 +173,20 @@ func _comecar() -> void:
 	get_tree().paused = false
 
 
-func _abertura(tem_salvo: bool, estragado: bool) -> void:
+func _abertura(tem_salvo: bool) -> void:
 	_parar(Fase.ABERTURA)
 	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS  # parado, mas respirando
 	camera.saltar()
 	var linhas: Array[String] = ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."]
 	if tem_salvo:
-		var n := partida.mundo.conquistas()
+		var n := partida.mundo.quantos_dele()
 		linhas = ["Nível %d, %s, %s de jogo." % [partida.heroi.nivel, "nenhuma terra tomada" if n == 0 else ("1 terra tomada" if n == 1 else "%d terras tomadas" % n), _relogio(partida.tempo)]]
-	elif estragado:
+		if Guardar.situacao == Guardar.Situacao.RECUPERADO:
+			linhas.append("O último salvo não abriu; voltei ao de instantes antes.")
+	elif Guardar.situacao == Guardar.Situacao.ESTRAGADO:
 		linhas.append("O jogo salvo não abriu. Guardei uma cópia e comecei outro.")
+	elif Guardar.situacao == Guardar.Situacao.MAIS_NOVO:
+		linhas = ["O seu jogo salvo é de uma versão mais nova que esta.", "Ele está guardado. Feche e abra o jogo de novo para atualizar.", "Se jogar agora, nada será salvo."]
 	if get_window().size.y > get_window().size.x:
 		linhas.append("Fica melhor com o celular deitado.")
 	var botoes: Array[String] = ["Começar"]
@@ -236,7 +239,7 @@ func _abrir_mapa() -> void:
 	mapa.folha.feitos = partida.usados
 	for a in partida.atividades.todas:
 		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
-	mapa.contas_ganhas = partida.heroi.contas_ganhas()
+	mapa.contas_ganhas = partida.heroi.contas_a_mais()
 	mapa.sem_viagem = partida.sem_viagem()
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
 
@@ -496,6 +499,23 @@ func golpeando() -> bool:
 	return partida.frade.ator.acao == "attack"
 
 
+## O gesto que se vê, só no instante em que ele faz efeito ("" no resto do tempo): para fotografar o golpe no alto.
+func gesto_valendo() -> String:
+	var a := partida.frade.ator
+	var falta := a.falta_para_o_impacto() if a.acao == "attack" else (0.5 - a.tempo / a.ritmo)
+	return a.gesto if a.ocupado() and a.gesto != "" and falta <= 0.03 and falta > -0.12 else ""
+
+
+## Algum lacaio com a lâmina no meio do golpe.
+func lacaio_golpeia() -> bool:
+	return partida.lacaios.any(func(l: Lacaio) -> bool: return l.ator.acao == "attack" and absf(l.ator.falta_para_o_impacto()) < 0.03)
+
+
+## Um corpo à frente dele, para erguer ou colher.
+func por_corpo_a_frente() -> void:
+	_boneco("restolha", partida.frade.position + partida.frade.global_basis.z * 0.9).apanhar(999, partida.frade)
+
+
 func corpo_ao_alcance() -> bool:
 	return pode_andar() and (partida.frade as Frade).pode_erguer()
 
@@ -588,6 +608,18 @@ func dar_niveis(quantos: int) -> void:
 
 func dar_peca(encaixe: String, nivel_dela: int, raridade: String) -> void:
 	partida.heroi.guardar(Itens.sortear(partida.sorte, int(nivel_dela), raridade, encaixe))
+
+
+## As peças de um nível só, no corpo (não muda a ficha).
+func vestir_kit(nivel_delas: int) -> void:
+	(partida.frade as Frade).vestir(nivel_delas)
+
+
+## Um nível para cada encaixe, na ordem arma, cabeça, peito, braços, pernas, pés.
+func vestir_mistura(arma: int, cabeca: int, peito: int, bracos: int, pernas: int, pes: int) -> void:
+	var niveis := {"arma": arma, "cabeca": cabeca, "peito": peito, "bracos": bracos, "pernas": pernas, "pes": pes}
+	for encaixe: String in niveis:
+		partida.frade.ator.equipar(encaixe, niveis[encaixe])
 
 
 ## Exército de pé, sem passar pelo começo.
@@ -834,4 +866,4 @@ func fechar_e_abrir() -> void:
 func zerar_progresso() -> void:
 	Guardar.apagar()
 	_nova_jornada({})
-	_abertura(false, false)
+	_abertura(false)

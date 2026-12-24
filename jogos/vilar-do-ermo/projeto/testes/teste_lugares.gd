@@ -608,13 +608,13 @@ func teste_moinho_so_lacaio_abre_a_comporta() -> void:
 func teste_moinho_tres_no_compasso_dao_o_gume() -> void:
 	var a := await _abrir("moinho_do_passadico", 1) as AtividadeMoinho
 	_girar(a)
-	var antes: float = j.lacaios[0]._dano_exato
+	var antes: float = (j.lacaios[0] as Lacaio).dano_exato()
 	for i in 3:
 		igual(a.seguidas, i, "seguidas")
 		await _bater_em(a, 0.0)
 	igual(a.estado, Atividade.Estado.FECHADA, "repete depois")
 	confere(a.espera > 299.0, "em %.0f s" % a.espera)
-	confere(absf(j.lacaios[0]._dano_exato - antes * 1.2) < 0.01 and j.gume_s > 179.0, "gume %.1f por %.0f s" % [j.gume_pct, j.gume_s])
+	confere(absf((j.lacaios[0] as Lacaio).dano_exato() - antes * 1.2) < 0.01 and j.gume_s > 179.0, "gume %.1f por %.0f s" % [j.gume_pct, j.gume_s])
 	await _fechar()
 
 

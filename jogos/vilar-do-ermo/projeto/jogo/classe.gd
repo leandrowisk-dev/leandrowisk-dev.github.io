@@ -1,0 +1,39 @@
+class_name Classe
+extends RefCounted
+## O que é de uma classe, lido de dados/classes/<id>.json: modelo, corpo, recurso, arma, espaços e habilidades.
+## Quem tem um `Heroi` à mão pergunta a ele; aqui é para quem ainda não tem (tela, aquecimento).
+
+
+static func de(id: String) -> Dictionary:
+	return Dados.tabela("classes/" + id)
+
+
+static func existe(id: String) -> bool:
+	return id.is_valid_filename() and FileAccess.file_exists("res://dados/classes/%s.json" % id)
+
+
+static func inicial() -> String:
+	return Dados.tabela("rpg")["classe_inicial"]
+
+
+## A classe de quem joga neste aparelho. Hoje há uma só.
+static func atual() -> Dictionary:
+	return de(inicial())
+
+
+## As habilidades nos espaços à mostra, na ordem.
+static func a_mostra(classe: Dictionary) -> Array[String]:
+	var saida: Array[String] = []
+	for e: Dictionary in classe["espacos"] + [classe["ultimate"]]:
+		if not e.get("escondido", false) and e["habilidade"] != "":
+			saida.append(e["habilidade"])
+	return saida
+
+
+## O texto da habilidade com os números do grau `g` (0 a 2).
+static func diz(habilidade: Dictionary, g: int) -> String:
+	var texto: String = habilidade["diz"]
+	for campo: String in habilidade["por_grau"]:
+		var v := float(habilidade["por_grau"][campo][g])
+		texto = texto.replace("{%s}" % campo, str(int(v))).replace("{%s.1}" % campo, "%.1f" % v)
+	return texto

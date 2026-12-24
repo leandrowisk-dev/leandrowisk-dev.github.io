@@ -1,0 +1,53 @@
+{
+  "_leia": "Tudo o que é desta classe e deste herói: modelo, corpo, recurso, arma de começo e habilidades. O código só conhece o verbo de cada uma (`faz`), nunca o nome. _anim_s como em regras.json. gesto = a animação que se vê no lugar de `animacao`, que continua a dar o tempo; sai_de = o ponto do corpo (`pontos`: osso e distância dele) de onde o efeito sai. elemento vazio = osso. fatia = a primeira em que entra. espaco com escondido = lugar guardado: a tela não mostra. {campo} em diz = o valor do grau; {campo.1} = com uma casa.",
+  "nome": "Necromante",
+  "quem": "Venâncio Cardo",
+  "slug": "venancio-cardo",
+  "arma": "cajado",
+  "dano_base": 15,
+  "recurso": {"id": "calor", "nome": "Calor", "maximo": 100, "baixo": 30, "e_a_vida": true},
+  "corpo": {"velocidade_andar": 1.0, "velocidade_correr": 3.4, "invulneravel_apos_dano_s": 0.5, "imunidade_tropeco_s": 2.5, "tropeca_com_parte_do_calor": 0.0833},
+  "pontos": {
+    "mao": {"osso": "mixamorig_LeftHand", "em": [0.02, 0.09, 0.02]},
+    "cajado": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}
+  },
+  "espacos": [
+    {"tecla": "1", "habilidade": "avancar"},
+    {"tecla": "2", "habilidade": "estalar"},
+    {"tecla": "3", "habilidade": "cortejo"},
+    {"tecla": "4", "habilidade": "", "escondido": true}
+  ],
+  "ultimate": {"tecla": "R", "habilidade": "", "escondido": true},
+  "habilidades": {
+    "avancar": {
+      "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "diz": "O exército corre e bate +{dano_pct}% por {dura_s} s", "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
+      "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "calor": 0, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
+      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}
+    },
+    "estalar": {
+      "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_lacaio", "mira": true, "diz": "Um lacaio estoura: {dano} de dano em {raio.1} m", "dica": "Estalar: um lacaio estoura no meio deles", "elemento": "",
+      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 10.0, "calor": 0, "minimo_lacaios": 1, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 1.2, "deixa_corpo": false,
+      "por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}
+    },
+    "cortejo": {
+      "nome": "Cortejo", "curto": "Cortejo", "faz": "erguer_cortejo", "mira": false, "diz": "Ergue todos os corpos; os a mais duram {extra_dura_s} s", "dica": "Cortejo: ergue de uma vez todos os corpos em volta", "elemento": "",
+      "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 30.0, "calor": 20, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
+      "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
+    },
+    "vala": {
+      "nome": "Vala aberta", "elemento": "",
+      "fatia": 3, "nivel": 7, "animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267, "livre_anim_s": 2.233, "recarga_s": 18.0, "calor": 10, "alcance": 5.0,
+      "por_grau": {"raio": [3.0, 3.5, 4.0], "prende_s": [2.0, 2.5, 3.0]}
+    },
+    "mortalha": {
+      "nome": "Mortalha", "elemento": "",
+      "fatia": 3, "nivel": 9, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967, "recarga_s": 22.0, "calor": 0, "minimo_lacaios": 1, "dano_passa_para": "lacaio_mais_perto",
+      "por_grau": {"dura_s": [3.0, 4.0, 5.0]}
+    },
+    "sopro": {
+      "nome": "Sopro frio", "elemento": "",
+      "fatia": 3, "nivel": 11, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967, "recarga_s": 10.0, "calor": 12, "alcance": 5.0, "cone": 0.7,
+      "por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}
+    }
+  }
+}

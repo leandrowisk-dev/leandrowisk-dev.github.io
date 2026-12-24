@@ -215,7 +215,7 @@ func _de_casa() -> Array[int]:
 
 
 func _talvez_entrar(sem_luta: float) -> void:
-	var d := luta.frade.position.distance_to(posto)
+	var d := luta.heroi_perto(posto).position.distance_to(posto)
 	if escondido or d > float(_r["monta_a"]):
 		return
 	var quem := _do_posto()
@@ -309,7 +309,7 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	if m.has("olha"):
 		c.olhar_para(Vector3(m["olha"].x, 0, m["olha"].y))
 		return c
-	c.olhar_para(onde + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) if fase == Fase.LONGE else luta.frade.position)
+	c.olhar_para(onde + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) if fase == Fase.LONGE else luta.heroi_perto(posto).position)
 	return c
 
 
@@ -388,7 +388,7 @@ func _dormir() -> void:
 	var perto := INF
 	for c in vivos:
 		c.voz = voz
-		perto = minf(perto, c.distancia(luta.frade))
+		perto = minf(perto, c.distancia(luta.heroi_perto(posto)))
 	if perto > float(_r["some_a"]):
 		dormir_de_novo()
 	elif perto < acorda_a and not luta.acabou():
@@ -475,13 +475,13 @@ func _sair_das_casas() -> void:
 	c.lutar()
 	var costas: Dictionary = _saida["costas"]
 	if not costas.is_empty():
-		var frade := luta.frade.position
+		var frade := luta.heroi_perto(posto).position
 		c.sair_de_costas(float(costas["por_s"]), float(costas["vezes"]), onde + (onde - frade).normalized() * 4.0)
 
 
 ## Do posto, se ele não é visto; senão, da porta que não se vê mais perto. No campo, atrás do posto.
 func _por_onde_entra(i: int) -> Vector3:
-	var de := luta.frade.position
+	var de := luta.heroi_perto(posto).position
 	var fora := float(_r["a_vista"])
 	var c := Vector3(membros[i]["c"].x, 0, membros[i]["c"].y)
 	if c.distance_to(de) > fora and c.distance_to(de) < float(_r["perdido_a"]):
@@ -509,15 +509,15 @@ func _por_onde_entra(i: int) -> Vector3:
 ## Quem se perdeu (casa no meio, corrida do Venâncio) volta a esperar em casa e entra por outra porta.
 func _ver_quem_ficou_longe(delta: float) -> void:
 	for c in vivos.duplicate():
-		var longe: float = _longe.get(c.get_instance_id(), 0.0) + delta if c.distancia(luta.frade) > float(_r["perdido_a"]) and not c.correndo() else 0.0
+		var longe: float = _longe.get(c.get_instance_id(), 0.0) + delta if c.distancia(luta.heroi_perto(posto)) > float(_r["perdido_a"]) and not c.correndo() else 0.0
 		_longe[c.get_instance_id()] = longe
 		if longe >= float(_r["perdido_s"]):
 			var i: int = c.get_meta("lugar_no_bando")
 			_tirar_de_cena(c)
 			_faltam.push_front(i)
-	if _vem and not _faltam.is_empty() and luta.frade.position.distance_to(posto) < float(_r["some_a"]) * 2.0:
+	if _vem and not _faltam.is_empty() and luta.heroi_perto(posto).position.distance_to(posto) < float(_r["some_a"]) * 2.0:
 		return
-	if vivos.is_empty() and luta.frade.position.distance_to(posto) > float(_r["some_a"]):
+	if vivos.is_empty() and luta.heroi_perto(posto).position.distance_to(posto) > float(_r["some_a"]):
 		dormir_de_novo()
 
 

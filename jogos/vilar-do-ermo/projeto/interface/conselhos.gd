@@ -23,9 +23,6 @@ const TEXTOS := {
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
 	"ponto": ["Você tem um ponto: abra a Bolsa, aba Nível"],
-	"avancar": ["Avançar: o exército corre e bate mais forte"],
-	"estalar": ["Estalar: um lacaio estoura no meio deles"],
-	"cortejo": ["Cortejo: ergue de uma vez todos os corpos em volta"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um marco"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
 	"faixa": ["Chão aceso: saia. Depois as lâminas prendem: bata"],
@@ -111,8 +108,8 @@ func _ready() -> void:
 		_da_coluna(como, lugar, lugar, (jornada.conquistas[lugar] as Conquista).na_estrada() if jornada else 0))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
-		for h: String in ["avancar", "estalar", "cortejo"]:
-			if int(Dados.tabela("rpg")["habilidades"][h]["nivel"]) == n:
+		for h in Classe.a_mostra(Classe.atual()):
+			if int(_habilidades()[h]["nivel"]) == n:
 				dizer(h)
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
@@ -122,6 +119,10 @@ func _ready() -> void:
 func _do_tipo(quem: Node3D) -> void:
 	if TEXTOS.has(quem.get("tipo")):
 		dizer(quem.get("tipo"))
+
+
+static func _habilidades() -> Dictionary:
+	return Classe.atual()["habilidades"]
 
 
 func dizer(o_que: String) -> void:
@@ -153,6 +154,8 @@ func _da_coluna(qual: String, de: String, para: String, n: int, segundos := RECA
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
 static func frases() -> Array[String]:
 	var saida: Array[String] = []
+	for h in Classe.a_mostra(Classe.atual()):
+		saida.append(_habilidades()[h]["dica"])
 	for t: Array in TEXTOS.values():
 		for f: String in t:
 			saida.append(f)
@@ -196,7 +199,7 @@ func _physics_process(delta: float) -> void:
 			vistos.erase(qual)
 			return
 		_livre = DURA + 0.3
-		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
+		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
 		Eventos.aviso.emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
 
 

@@ -71,7 +71,10 @@ func preparar(com: Dictionary) -> void:
 	em_paz = com.get("paz", em_paz)
 	com_lacaios = int(com.get("lacaios", com_lacaios))
 	sorte.seed = int(com["semente"]) if com.has("semente") else randi()
-	regiao = com["regiao"] if com.has("regiao") else Regiao.criar()
+	var salvo: Dictionary = com.get("salvo", {})
+	if salvo.has("versao"):  # o arquivo cru, de qualquer versão
+		salvo = Guardar.entender(salvo)
+	regiao = com["regiao"] if com.has("regiao") else Regiao.criar("vale_do_ermo", int(salvo.get("semente", -1)))
 	terreno = regiao.terreno
 	for l in regiao.lugares:  # região reaproveitada: a lenha volta
 		for t in l.tranqueiras:
@@ -91,8 +94,8 @@ func preparar(com: Dictionary) -> void:
 	noticias = Noticias.new(conquistas, mundo)
 	coluna = Coluna.new(self, regiao, mundo, conquistas)
 	coluna.acabou.connect(_coluna_acabou)
-	if com.has("salvo") and not (com["salvo"] as Dictionary).is_empty():
-		_repor(com["salvo"])
+	if not salvo.is_empty():
+		_repor(salvo)
 	else:
 		var antiga := Guardar.heranca()
 		if not antiga.is_empty() and not em_paz and com_cenario:
@@ -308,8 +311,8 @@ func custo_de_erguer() -> int:
 	return roundi(super() * (1.0 - float(_m["corrupcao"]["mundo"]["erguer_custo_perde_no_maximo"]) * mundo.corrupcao_do_mundo()))
 
 
-func calor_de(corpo: Corpo) -> int:
-	var v := corpo.calor * heroi.vezes("calor_colhido_pct") * (1.0 - float(_m["corrupcao"]["mundo"]["calor_colhido_perde_no_maximo"]) * mundo.corrupcao_do_mundo())
+func calor_de(corpo: Corpo, para: Lutador = null) -> int:
+	var v := corpo.calor * comando_de(para).heroi.vezes("calor_colhido_pct") * (1.0 - float(_m["corrupcao"]["mundo"]["calor_colhido_perde_no_maximo"]) * mundo.corrupcao_do_mundo())
 	return maxi(roundi(v * (float(_m["corrupcao"]["chao_frio"]["colher_vezes"]) if no_chao_frio else 1.0)), 1)
 
 
@@ -326,8 +329,8 @@ func chamar_reforco(quem: Lutador) -> void:
 
 # --- exército ---
 
-func _novo_lacaio(onde: Vector3, elite: bool) -> Lacaio:
-	return LacaioDoMundo.novo_no_mundo(self, onde, cortejo, elite)
+func _novo_lacaio(onde: Vector3, elite: bool, de: Comando) -> Lacaio:
+	return LacaioDoMundo.novo_no_mundo(self, onde, cortejo, elite, de)
 
 
 func confirmar_lacaio(l: Lutador, corpo: Corpo) -> void:
@@ -392,8 +395,8 @@ func dar_gume(pct: float, segundos: float) -> void:
 	_vestir_lacaios()
 
 
-func bonus_de_dano_do_lacaio() -> float:
-	return 1.0 + gume_pct / 100.0
+func bencao_do_lacaio() -> float:
+	return gume_pct
 
 
 func _subiu(n: int) -> void:
@@ -483,7 +486,7 @@ func _passo_do_encontro(e: Dictionary, delta: float) -> void:
 	if e["volta"] > 0.0:
 		e["volta"] -= delta
 		if e["volta"] <= 0.0:
-			if frade.position.distance_to(b.posto) < float(_m["encontros"]["volta_longe_m"]) or mundo.conquistas() == regiao.lugares.size():
+			if frade.position.distance_to(b.posto) < float(_m["encontros"]["volta_longe_m"]) or mundo.vale_inteiro():
 				e["volta"] = 5.0
 			else:
 				e["bando"] = _novo_encontro(e)
@@ -548,9 +551,9 @@ func estouro_pegou(quem: Array[Lutador]) -> void:
 		c.defesa.estouro(quem)
 
 
-func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
+func mira_da_ordem(alvo: Lutador, ponto: Vector3, de: Lutador = null) -> Dictionary:
 	var c := conquista_em_luta()
-	var m := super(alvo, ponto)
+	var m := super(alvo, ponto, de)
 	return c.defesa.mira(m["alvo"], m["ponto"]) if c else m
 
 
@@ -602,7 +605,7 @@ func _tomar(c: Conquista) -> void:
 	if coluna.origem == id:
 		coluna.debandar(float(_m["conquista"]["sobreviventes_fogem_s"]))
 	tributos[id] = {"lacaios": 0, "lacaios_t": 0.0, "itens": 0, "itens_t": 0.0}
-	heroi.conquistas = mundo.conquistas()
+	heroi.ganhar_conta_de(id)
 	heroi.mudou.emit()
 	ultimo_marco = "%s/0" % id
 	if destino == id:
@@ -633,7 +636,7 @@ func decidir(arrancar: bool) -> void:
 		heroi.pontos += int(r["pontos"])
 		heroi.mudou.emit()
 		_o_mundo_mudou()
-	if mundo.conquistas() == regiao.lugares.size():
+	if mundo.vale_inteiro():
 		Eventos.vale_tomado.emit()
 
 

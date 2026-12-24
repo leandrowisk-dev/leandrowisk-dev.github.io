@@ -10,12 +10,17 @@ Uso:
         [--soltos flecha]    objetos de props/ que o jogo desenha à parte (versão leve, se houver)
         [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
         [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
+        [--acoes attack_1,order]   ações entregues à parte, em acoes/*.glb: entram no corpo, casadas pelo nome do osso
+        [--modelo nome_leve]       outro .glb da pasta dele no lugar do padrão (ex.: um com várias malhas)
     python3 estudio-jogos/importar_personagem.py <jogo>      # sincroniza o elenco inteiro
 
 A lista fica em projeto/dados/elenco.json, que vai para o git junto com velocidades e
 tempo dos golpes, lidos do animacao.md. Os modelos em projeto/elenco/ são cópias: ficam
 fora do git e são refeitos daqui sempre que o personagem mudar.
 O jogo `sala-de-teste` é o projeto-base do estúdio.
+
+Kits: usa kits/glb_leve/ quando existe (`--cheia` força kits/glb/). Nível pedido que a leve não tem fica de fora do
+elenco, e o jogo veste no lugar o maior nível abaixo dele (`Ator.equipar`).
 
 De outro ramo: o Estúdio de Personagens trabalha no ramo dele, e a pasta personagens/ daqui pode
 estar velha. Com `--de <ref>` os arquivos saem do git (`git show`), sem mexer em nenhuma pasta nem
@@ -107,13 +112,23 @@ def _num(t: str) -> float:
 
 
 def ler_animacao(md: str) -> dict:
-    """Velocidade dos ciclos e segundo do golpe, da tabela de ações do animacao.md."""
+    """Velocidade dos ciclos e segundo do golpe, das tabelas de ações do animacao.md: por extenso ("**acerto ... 0,63 s**")
+    ou numa coluna chamada Efeito ou Acerto."""
     dados: dict = {"impactos": {}}
+    coluna = -1
     for linha in md.splitlines():
+        celas = [c.strip() for c in linha.split("|")]
+        if not linha.startswith("|"):
+            coluna = -1
+        elif len(celas) > 2 and celas[1] == "Ação":
+            coluna = next((i for i, c in enumerate(celas) if c in ("Efeito", "Acerto")), -1)
         m = re.match(r"\|\s*`([\w-]+)`\s*\|", linha)
         if not m:
             continue
         acao = m.group(1)
+        t = re.search(r"(\d+[.,]\d+) s", celas[coluna]) if 0 <= coluna < len(celas) else None
+        if t:
+            dados["impactos"].setdefault(acao, _num(t.group(1)))
         v = re.search(r"\*\*(\d+[.,]\d+) m/s\*\*", linha)
         if v and acao in ("walk-loop", "run-loop"):
             dados.setdefault("andar_ms" if acao == "walk-loop" else "correr_ms", _num(v.group(1)))
@@ -154,6 +169,52 @@ def tirar_acoes(glb: bytes, fora: list[str]) -> bytes:
         partes.append(bloco)
         pos += len(bloco)
     return _fechar(gltf, partes, pos)
+
+
+def colar_acoes(glb: bytes, de: list[bytes], nomes: list[str]) -> bytes:
+    """O mesmo .glb com mais ações, tiradas de outros .glb do mesmo esqueleto. Casa por nome de osso; malha, textura e as
+    outras ações passam iguais."""
+    tam = struct.unpack_from("<I", glb, 12)[0]
+    gltf, bruto = json.loads(glb[20:20 + tam]), bytearray(glb[28 + tam:])
+    osso = {n["name"]: i for i, n in enumerate(gltf["nodes"]) if "name" in n}
+    faltam = set(nomes)
+    for outro in de:
+        t2 = struct.unpack_from("<I", outro, 12)[0]
+        o, ob = json.loads(outro[20:20 + t2]), outro[28 + t2:]
+        levadas: dict[int, int] = {}
+
+        def levar(i: int) -> int:
+            if i not in levadas:
+                a = dict(o["accessors"][i])
+                if "sparse" in a or "bufferView" not in a:
+                    raise SystemExit("ação com dados esparsos: ainda não sei colar")
+                v = dict(o["bufferViews"][a["bufferView"]])
+                ini = v.get("byteOffset", 0)
+                bruto.extend(b"\0" * (-len(bruto) % 4))
+                pedaco = ob[ini:ini + v["byteLength"]]
+                v["buffer"], v["byteOffset"] = 0, len(bruto)
+                bruto.extend(pedaco)
+                gltf["bufferViews"].append(v)
+                a["bufferView"] = len(gltf["bufferViews"]) - 1
+                gltf["accessors"].append(a)
+                levadas[i] = len(gltf["accessors"]) - 1
+            return levadas[i]
+
+        for a in o["animations"]:
+            if a["name"] not in faltam:
+                continue
+            nova = {"name": a["name"], "samplers": [{**s, "input": levar(s["input"]), "output": levar(s["output"])} for s in a["samplers"]], "channels": []}
+            for c in a["channels"]:
+                nome = o["nodes"][c["target"]["node"]]["name"]
+                if nome not in osso:
+                    raise SystemExit(f"ação {a['name']}: o corpo não tem o osso {nome}")
+                nova["channels"].append({**c, "target": {**c["target"], "node": osso[nome]}})
+            gltf["animations"] = [x for x in gltf["animations"] if x["name"] != a["name"]] + [nova]
+            faltam.discard(a["name"])
+    if faltam:
+        raise SystemExit(f"não achei em acoes/: {', '.join(sorted(faltam))}")
+    bruto.extend(b"\0" * (-len(bruto) % 4))
+    return _fechar(gltf, [bytes(bruto)], len(bruto))
 
 
 def _fechar(gltf: dict, partes: list[bytes], pos: int) -> bytes:
@@ -200,11 +261,15 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
     receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
     dados = fonte.ler(nome)
-    marca = hashlib.sha1(dados + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}".encode()).hexdigest()
+    acoes = opcoes.get("acoes", []) if nome == opcoes.get("_corpo") else []
+    juntas = [fonte.ler(n) for n in sorted(fonte.nomes) if re.fullmatch(r"acoes/[^/]+\.glb", n)] if acoes else []
+    marca = hashlib.sha1(dados + b"".join(juntas) + "|".join(acoes).encode() + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}".encode()).hexdigest()
     selo = destino.with_suffix(".origem")
     if destino.exists() and selo.exists() and selo.read_text() == marca:
         return False
     destino.parent.mkdir(parents=True, exist_ok=True)
+    if acoes:
+        dados = colar_acoes(dados, juntas, acoes)
     destino.write_bytes(encolher(tirar_acoes(dados, fora), lado))
     destino.with_suffix(".glb.import").write_text(receita, encoding="utf-8")
     selo.write_text(marca)
@@ -217,8 +282,9 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         raise SystemExit(f"personagem não existe: {slug}" + (f" no commit {pasta.commit[:9]}" if pasta.commit else ""))
     leve, cheia = f"{slug}_leve.glb", f"{slug}.glb"
     niveis = opcoes.get("niveis_kit", [])
-    corpo_kit = "kits/glb/corpo.glb"
-    origem = (corpo_kit if niveis and corpo_kit in pasta
+    dos_kits = "kits/glb" if opcoes.get("cheia") or "kits/glb_leve/corpo.glb" not in pasta else "kits/glb_leve"
+    corpo_kit = f"{dos_kits}/corpo.glb"
+    origem = (f"{opcoes['modelo']}.glb" if opcoes.get("modelo") else corpo_kit if niveis and corpo_kit in pasta
               else leve if leve in pasta and not opcoes.get("cheia") else cheia)
     if origem not in pasta:
         raise SystemExit(f"{slug} ainda não tem modelo 3D ({cheia}): espere o Estúdio de Personagens entregar")
@@ -239,7 +305,7 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         for encaixe in ENCAIXES:
             pecas = ficha["kits"][encaixe] = {}
             for n in niveis:
-                peca = f"kits/glb/{encaixe}_t{n}.glb"
+                peca = f"{dos_kits}/{encaixe}_t{n}.glb"
                 if peca in pasta:
                     pecas[str(n)] = f"res://elenco/{no_jogo(peca)}"
                     copias.append(peca)
@@ -253,7 +319,7 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
     faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
     for f in faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
-    return ficha, [(pasta, nome, no_jogo(nome), opcoes) for nome in copias]
+    return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem}) for nome in copias]
 
 
 def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
@@ -298,6 +364,8 @@ if __name__ == "__main__":
     p.add_argument("--soltos", default="")
     p.add_argument("--sem", default="")
     p.add_argument("--enxuto", action="store_true")
+    p.add_argument("--acoes", default="")
+    p.add_argument("--modelo", default="")
     a = p.parse_args()
     op: dict = {"lado": a.lado}
     if a.de:
@@ -308,6 +376,10 @@ if __name__ == "__main__":
         op["enxuto"] = True
     if a.sem:
         op["sem"] = a.sem.split(",")
+    if a.acoes:
+        op["acoes"] = a.acoes.split(",")
+    if a.modelo:
+        op["modelo"] = a.modelo
     if a.cheia:
         op["cheia"] = True
     if a.kits:

@@ -136,7 +136,7 @@ func _montar_nivel() -> void:
 	_nivel.add_child(_grade_nivel)
 	_grade_nivel.add_theme_constant_override("h_separation", 12)
 	_grade_nivel.add_theme_constant_override("v_separation", 8)
-	for id: String in ["avancar", "ossos_fortes", "estalar", "fio_novo", "cortejo", "mao_pesada"]:
+	for id in _na_ordem():
 		var caixa := PanelContainer.new()
 		caixa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		caixa.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.12, 0.11, 0.115, 0.95), Color(0.36, 0.32, 0.27), 8, 2, 8))
@@ -160,8 +160,21 @@ func _montar_nivel() -> void:
 		_grade_nivel.add_child(caixa)
 
 
+## Uma habilidade, um treino, uma habilidade...: duas colunas, cada qual com a sua.
+func _na_ordem() -> Array[String]:
+	var saida: Array[String] = []
+	var de_um := Classe.a_mostra(Classe.atual())
+	var de_outro: Array = _r["treinos"].keys()
+	for i in maxi(de_um.size(), de_outro.size()):
+		if i < de_um.size():
+			saida.append(de_um[i])
+		if i < de_outro.size():
+			saida.append(de_outro[i])
+	return saida
+
+
 func _nome_de(id: String) -> String:
-	return _r["treinos"][id]["nome"] if _r["treinos"].has(id) else _r["habilidades"][id]["nome"]
+	return _r["treinos"][id]["nome"] if _r["treinos"].has(id) else Classe.atual()["habilidades"][id]["nome"]
 
 
 func abrir(quem: Heroi, aba := "") -> void:
@@ -295,20 +308,10 @@ func _dizer_o_nivel() -> void:
 			diz.text = TREINOS[id] % roundi(float(_r["treinos"][id][campo]) * g)
 		elif not heroi.aberta(id):
 			nome.text = _nome_de(id)
-			diz.text = "Abre no nível %d" % int(_r["habilidades"][id]["nivel"])
+			diz.text = "Abre no nível %d" % int(heroi.habilidades()[id]["nivel"])
 		else:
 			nome.text = "%s  grau %d de 3" % [_nome_de(id), heroi.grau(id)]
-			diz.text = _efeito(id, heroi.grau(id) - 1)
-
-
-func _efeito(id: String, g: int) -> String:
-	var p: Dictionary = _r["habilidades"][id]["por_grau"]
-	match id:
-		"avancar":
-			return "O exército corre e bate +%d%% por %d s" % [int(p["dano_pct"][g]), int(p["dura_s"][g])]
-		"estalar":
-			return "Um lacaio estoura: %d de dano em %.1f m" % [int(p["dano"][g]), float(p["raio"][g])]
-	return "Ergue todos os corpos; os a mais duram %d s" % int(p["extra_dura_s"][g])
+			diz.text = Classe.diz(heroi.habilidades()[id], heroi.grau(id) - 1)
 
 
 func _arrumar() -> void:

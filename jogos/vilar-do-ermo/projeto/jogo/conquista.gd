@@ -260,7 +260,7 @@ func praca() -> Vector3:
 func passo(delta: float, sem_luta: float) -> void:
 	if etapa == Etapa.TOMADA:
 		return
-	if em_luta() or tempo > 0.0 and planta.retangulo().has_point(Vector2(luta.frade.position.x, luta.frade.position.z)):
+	if em_luta() or tempo > 0.0 and planta.retangulo().has_point(Vector2(_heroi().position.x, _heroi().position.z)):
 		tempo += delta
 	defesa.passo(delta)
 	for b in todos():
@@ -282,7 +282,7 @@ func _dar_lugar_a_quem_acordou() -> void:
 		if b.fase == Bando.Fase.ACORDADO and b.vivos.is_empty() and b.restam() > 0:
 			var longe: Bando = null
 			for o in todos():
-				if o.fase == Bando.Fase.DORMINDO and (longe == null or o.posto.distance_to(luta.frade.position) > longe.posto.distance_to(luta.frade.position)):
+				if o.fase == Bando.Fase.DORMINDO and (longe == null or o.posto.distance_to(_heroi().position) > longe.posto.distance_to(_heroi().position)):
 					longe = o
 			if longe:
 				longe.dormir_de_novo()
@@ -463,7 +463,7 @@ func _dobrar(delta: float) -> void:
 		_soltar_tudo(true)
 		Eventos.dobre_acabou.emit(true)
 		dobre_completo.emit(self)
-	elif luta.frade.position.distance_to(c) > 40.0:
+	elif _heroi().position.distance_to(c) > 40.0:
 		parar_dobre()
 
 
@@ -566,3 +566,8 @@ func from_dict(d: Dictionary) -> void:
 		etapa = Etapa.TOMADA
 		_soltar_tudo()
 	refazer()
+
+
+## O herói que interessa a esta cidade: o mais perto da praça.
+func _heroi() -> Lutador:
+	return luta.heroi_perto(praca())

@@ -27,6 +27,8 @@ signal dizimo_pago(de: Vector3, quanto: int)
 signal opcoes_mudaram(erguer: bool, colher: bool)
 signal recusou(acao: String)
 signal golpe_no_ar(quem: Node3D)
+signal lacaio_golpeou(quem: Node3D)
+signal habilidade_saiu(nome: String, onde: Vector3)
 signal tocou_campainha(onde: Vector3)
 signal lacaio_erguido(onde: Vector3)
 signal chamado_falhou(onde: Vector3)
@@ -35,6 +37,8 @@ signal calor_colhido(de: Vector3, quanto: int)
 # habilidades
 signal habilidade_pode(nome: String, sim: bool)
 signal recarga_comecou(nome: String, segundos: float)
+## Um efeito devolveu recarga: quanto ainda falta.
+signal recarga_mudou(nome: String, falta: float)
 ## A recarga acabou na tela.
 signal habilidade_pronta(nome: String)
 signal exercito_avancou(onde: Vector3, raio: float, segundos: float)

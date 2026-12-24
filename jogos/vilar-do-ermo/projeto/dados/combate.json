@@ -1,0 +1,44 @@
+{
+  "_leia": "A conta única. resultado = base x (1 + soma da parte 1) x (1 + soma da parte 2)..., na ordem de `partes`; dentro da parte, soma. Cada fonte de bônus diz em que parte entra e de que tipo é: do mesmo tipo (tipo não vazio) vale só a maior. _pct = pontos percentuais.",
+  "partes": [
+    {"id": "bencao", "_o_que": "bênção passageira nas lâminas (moinho)"},
+    {"id": "veste", "_o_que": "nível, treinos, contas além do teto e linhas das peças"},
+    {"id": "joga", "_o_que": "árvore, atributo, Vulnerável e poder"},
+    {"id": "feitio", "_o_que": "lacaio de elite"},
+    {"id": "ordem", "_o_que": "Toque de avançar: à parte até a árvore entrar; aí passa a poder"},
+    {"id": "critico"},
+    {"id": "elemento"}
+  ],
+  "fontes": {
+    "bencao": {"parte": "bencao", "tipo": "bencao"},
+    "nivel": {"parte": "veste", "tipo": ""},
+    "treino": {"parte": "veste", "tipo": ""},
+    "conta_alem": {"parte": "veste", "tipo": ""},
+    "peca": {"parte": "veste", "tipo": ""},
+    "arvore": {"parte": "joga", "tipo": ""},
+    "atributo": {"parte": "joga", "tipo": ""},
+    "vulneravel": {"parte": "joga", "tipo": "vulneravel"},
+    "poder": {"parte": "joga", "tipo": ""},
+    "elite": {"parte": "feitio", "tipo": "elite"},
+    "ordem": {"parte": "ordem", "tipo": "ordem"},
+    "critico": {"parte": "critico", "tipo": "critico"},
+    "elemento": {"parte": "elemento", "tipo": "elemento"}
+  },
+  "tetos": {
+    "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo.",
+    "campos": {"reducao_dano_pct": 35, "recarga_pct": 40, "dizimo_calor": 8},
+    "tipos": {"vulneravel": 50}
+  },
+  "recebido": {"minimo": 1},
+  "elemento": {"padrao": "osso", "fraco_pct": 25, "resiste_pct": -20},
+  "atributos": {
+    "_leia": "Parados em comeca_em, não mudam número nenhum. ponto = o que cada ponto acima disso soma.",
+    "comeca_em": 10, "teto": 50,
+    "lista": {
+      "forca": {"nome": "Força", "ponto": {"dano_pct": 0.6}},
+      "saber": {"nome": "Saber", "ponto": {"habilidade_pct": 0.6}},
+      "comando": {"nome": "Comando", "ponto": {"lacaio_dano_pct": 0.4, "lacaio_vida_pct": 0.4}},
+      "vigor": {"nome": "Vigor", "ponto": {"calor_maximo_pct": 0.6}}
+    }
+  }
+}

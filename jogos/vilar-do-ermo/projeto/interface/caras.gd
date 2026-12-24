@@ -6,25 +6,36 @@ extends SubViewport
 
 const CELULA := 200.0
 const COLUNAS := 6
-const PECAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00",
-	"avancar-1", "avancar-0", "estalar-1", "estalar-0", "cortejo-1", "cortejo-0",
-	"conta-1", "conta-0", "chama-1", "chama-0", "avancar-t", "estalar-t", "cortejo-t"]
-const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "avancar": "Avançar", "estalar": "Estalar", "cortejo": "Cortejo"}
-const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE, "avancar": Color(0.62, 0.8, 1.0),
-	"estalar": Color(0.62, 0.8, 1.0), "cortejo": Color(0.62, 0.8, 1.0)}
+const FIXAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00", "conta-1", "conta-0", "chama-1", "chama-0"]
+const NOMES := {"atacar": "Atacar", "corpo": "Corpo"}
+const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE}
+const COR_DE_HABILIDADE := Color(0.62, 0.8, 1.0)
 const FURO := Color(0.12, 0.11, 0.12)
 
 static var atual: Caras
+## As fixas e, de cada habilidade da classe, a acesa, a apagada e a trancada.
+static var pecas: Array[String] = []
 
 
 func _init() -> void:
-	size = Vector2i(roundi(CELULA) * COLUNAS, roundi(CELULA) * ceili(PECAS.size() / float(COLUNAS)))
+	pecas = FIXAS.duplicate()
+	for h in Classe.a_mostra(Classe.atual()):
+		pecas.append_array(["%s-1" % h, "%s-0" % h, "%s-t" % h])
+	size = Vector2i(roundi(CELULA) * COLUNAS, roundi(CELULA) * ceili(pecas.size() / float(COLUNAS)))
 	transparent_bg = true
 	disable_3d = true
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	var mesa := Node2D.new()
 	mesa.draw.connect(_desenhar.bind(mesa))
 	add_child(mesa)
+
+
+static func nome(acao: String) -> String:
+	return NOMES[acao] if NOMES.has(acao) else Classe.atual()["habilidades"][acao]["curto"]
+
+
+static func cor(acao: String) -> Color:
+	return CORES.get(acao, COR_DE_HABILIDADE)
 
 
 func _enter_tree() -> void:
@@ -40,14 +51,14 @@ func _exit_tree() -> void:
 static func por(em: CanvasItem, peca: String, onde: Rect2, cor := Color.WHITE) -> void:
 	if atual == null:
 		return
-	var i := PECAS.find(peca)
+	var i := pecas.find(peca)
 	em.draw_texture_rect_region(atual.get_texture(), onde, Rect2(Vector2(i % COLUNAS, floori(float(i) / COLUNAS)) * CELULA, Vector2(CELULA, CELULA)), cor)
 
 
 func _desenhar(em: Node2D) -> void:
-	for i in PECAS.size():
+	for i in pecas.size():
 		var canto := Vector2(i % COLUNAS, floori(float(i) / COLUNAS)) * CELULA
-		var partes := PECAS[i].split("-")
+		var partes := pecas[i].split("-")
 		var meio := canto + Vector2(CELULA, CELULA) / 2.0
 		match partes[0]:
 			"conta":
@@ -68,14 +79,14 @@ func _desenhar(em: Node2D) -> void:
 
 func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var aceso := "1" in estado
-	var tom: Color = CORES[acao] if aceso else Estilo.APAGADO
+	var tom: Color = cor(acao) if aceso else Estilo.APAGADO
 	var meio := canto + Vector2(CELULA, CELULA) / 2.0
 	em.draw_circle(meio, 97.0, Color(Estilo.FUNDO_CLARO, 0.9) if aceso else Color(0.1, 0.1, 0.11, 0.62), true, -1.0, true)
-	em.draw_arc(meio, 95.0, 0, TAU, 72, CORES[acao] if aceso else Color(0.4, 0.39, 0.38, 0.6), 7.0 if aceso else 4.0, true)
+	em.draw_arc(meio, 95.0, 0, TAU, 72, cor(acao) if aceso else Color(0.4, 0.39, 0.38, 0.6), 7.0 if aceso else 4.0, true)
 	if estado == "t":  # ainda não aprendeu: só o nível em que abre
 		var letras := ThemeDB.fallback_font
-		em.draw_string(letras, canto + Vector2(0, CELULA * 0.52), "Nv %d" % int(Dados.tabela("rpg")["habilidades"][acao]["nivel"]), HORIZONTAL_ALIGNMENT_CENTER, CELULA, 52, Estilo.TEXTO_FRACO)
-		em.draw_string(letras, canto + Vector2(0, CELULA * 0.74), NOMES[acao], HORIZONTAL_ALIGNMENT_CENTER, CELULA, 32, Estilo.APAGADO)
+		em.draw_string(letras, canto + Vector2(0, CELULA * 0.52), "Nv %d" % int(Classe.atual()["habilidades"][acao]["nivel"]), HORIZONTAL_ALIGNMENT_CENTER, CELULA, 52, Estilo.TEXTO_FRACO)
+		em.draw_string(letras, canto + Vector2(0, CELULA * 0.74), nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, 32, Estilo.APAGADO)
 		return
 	var u := CELULA / 100.0
 	var c := canto + Vector2(CELULA / 2.0, CELULA * 0.38)
@@ -103,8 +114,8 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var fonte := ThemeDB.fallback_font
 	var letra := 36 if acao in ["atacar", "corpo"] else 38
 	var onde := canto + Vector2(0, CELULA * 0.78)
-	em.draw_string_outline(fonte, onde, NOMES[acao], HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, 10, Color(0.03, 0.03, 0.04, 0.8))
-	em.draw_string(fonte, onde, NOMES[acao], HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, Estilo.TEXTO if aceso else Estilo.APAGADO)
+	em.draw_string_outline(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, 10, Color(0.03, 0.03, 0.04, 0.8))
+	em.draw_string(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, Estilo.TEXTO if aceso else Estilo.APAGADO)
 
 
 func _caveira(em: Node2D, c: Vector2, u: float, tom: Color) -> void:

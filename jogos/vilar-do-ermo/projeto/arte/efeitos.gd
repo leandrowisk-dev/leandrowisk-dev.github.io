@@ -22,6 +22,8 @@ var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
 var _faixa := FaixaNoChao.new()
+## Um para o Venâncio e os outros em rodízio para os lacaios: cada um à mostra é um desenho a mais.
+var _rastros: Array[Rastro] = []
 ## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.
 var _marca := MeshInstance3D.new()
 var _marcada: WeakRef
@@ -46,6 +48,16 @@ func _ready() -> void:
 		_avisos.append(a)
 		add_child(a)
 	add_child(_faixa)
+	for i in 5:
+		var r := Rastro.new()
+		_rastros.append(r)
+		add_child(r)
+	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void: _rastros[0].seguir(quem as Lutador, (quem as Frade).comando.heroi.arma()["golpe"]["rastro"]))
+	Eventos.lacaio_golpeou.connect(func(quem: Node3D) -> void:
+		var livre: Rastro = _rastros.pop_at(1)
+		_rastros.append(livre)
+		livre.seguir(quem as Lutador, Dados.tabela("regras")["lacaio"]["rastro"]))
+	Eventos.habilidade_saiu.connect(func(_n: String, onde: Vector3) -> void: _soltar("alma", onde))
 	_montar_marca()
 	_montar_ordem()
 	_montar_praca()
@@ -101,6 +113,8 @@ func ensaiar(quem: Campones) -> void:
 		a.anunciar(quem, 1.4, 0.6, 1.0)
 	_faixa.acender({"centro": onde, "de": 0.5, "ate": 1.5, "pedacos": [Vector2(0, 1)]}, 1.0)
 	marcar(quem)
+	for r in _rastros:
+		r.ensaiar(onde + Vector3(0, 0.8, 0))
 	for g in _gritos.size():
 		_gritar(quem, 1.5, 1.0, Color.WHITE, quem.estado)
 	_abrir_onda(onde, 1.5, 1.0)
@@ -116,6 +130,8 @@ func descansar() -> void:
 	for t in _tweens:
 		t.kill()
 	_tweens.clear()
+	for r in _rastros:
+		r.parar()
 	for no: Node3D in get_children():
 		no.hide()
 		if no.has_meta("passageiro"):
@@ -187,10 +203,15 @@ func _voar_calor(de: Vector3, quantas: int) -> void:
 		var meio := a.lerp(frade.global_position, 0.4) + Vector3(randf_range(-0.7, 0.7), 1.5 + 0.3 * i, randf_range(-0.7, 0.7))
 		var t := _novo_tween()
 		t.tween_method(func(f: float) -> void:
-			var fim := frade.global_position + Vector3(0, 1.1, 0) if is_instance_valid(frade) else a
+			var fim := _mao() if is_instance_valid(frade) else a
 			bola.position = a.lerp(meio, f).lerp(meio.lerp(fim, f), f)
 			bola.scale = Vector3.ONE * lerpf(0.34, 0.12, f), 0.0, 1.0, 0.36 + i * 0.09).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 		t.tween_callback(bola.queue_free)
+
+
+## Onde o calor acaba: na palma, que se mexe durante o gesto.
+func _mao() -> Vector3:
+	return (frade as Frade).ponto("mao") if frade is Frade else frade.global_position + Vector3(0, 1.1, 0)
 
 
 func _montar_onda() -> void:

@@ -3,6 +3,8 @@ extends Lutador
 ## Morto erguido: segue o Venâncio e briga sozinho com quem chega perto.
 
 var partida: Palco
+## De quem o ergueu: a ficha que dá os números, a ordem que ele cumpre e o alvo que prefere.
+var comando: Comando
 ## Já saiu da terra: luta e pode ser atingido.
 var pronto := false
 ## Só aparece (cortejo da vitória ou volta de quem se perdeu); não ocupa conta nova.
@@ -24,20 +26,26 @@ var _risco: BaseMaterial3D
 var _forca_risco := 1.0
 var _lenha: Dictionary = {}
 var _sobra_de_cura := 0.0
-## Com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo.
-var _dano_exato := 0.0
+## Sorteios que só mudam a aparência: nunca os da partida, senão a luta mudaria.
+static var _aparencia := RandomNumberGenerator.new()
+## Qual das malhas ele é.
+var malha := ""
+## O que entra na conta do golpe dele, fora a ordem do momento.
+var _fontes: Array[Dictionary] = []
 
 
-static func novo(da_partida: Palco, onde: Vector3, de_elite := false) -> Lacaio:
+static func novo(da_partida: Palco, onde: Vector3, de_elite := false, de: Comando = null) -> Lacaio:
 	var l := Lacaio.new()
-	l.preparar(da_partida, onde, de_elite)
+	l.preparar(da_partida, onde, de_elite, de)
 	return l
 
 
-func preparar(da_partida: Palco, onde: Vector3, de_elite: bool) -> void:
+func preparar(da_partida: Palco, onde: Vector3, de_elite: bool, de: Comando = null) -> void:
 	name = "Lacaio"
 	elite = de_elite
 	partida = da_partida
+	comando = de if de else da_partida.meu
+	dono = comando.quem
 	terreno = da_partida.terreno
 	position = onde
 	equipe = "frade"
@@ -53,13 +61,29 @@ func preparar(da_partida: Palco, onde: Vector3, de_elite: bool) -> void:
 ## Os números vêm do nível, dos treinos e das peças do Venâncio. Quem está de pé guarda a parte da vida que tinha.
 func aplicar_heroi() -> void:
 	var e: Dictionary = Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]
-	var h := partida.heroi
+	var h := comando.heroi
 	var parte := float(vida) / vida_maxima
-	vida_maxima = roundi(float(_r["vida"]) * h.vezes("lacaio_vida_pct") * (float(e["vida_vezes"]) if elite else 1.0))
-	_dano_exato = float(_r["dano"]) * partida.bonus_de_dano_do_lacaio() * h.vezes("lacaio_dano_pct") * (float(e["dano_vezes"]) if elite else 1.0)
-	dano = roundi(_dano_exato)
+	var vidas := h.fontes("lacaio_vida_pct")
+	_fontes = h.fontes("lacaio_dano_pct")
+	_fontes.append(Conta.fonte("bencao", partida.bencao_do_lacaio()))
+	if elite:
+		vidas.append(Conta.fonte("elite", float(e["vida_pct"])))
+		_fontes.append(Conta.fonte("elite", float(e["dano_pct"])))
+	vida_maxima = roundi(Conta.fechar(float(_r["vida"]), vidas))
+	dano = roundi(Conta.fechar(float(_r["dano"]), _fontes))
 	if vida > 0:
 		vida = maxi(roundi(vida_maxima * parte), 1)
+
+
+## O golpe de agora, antes do sorteio que o arredonda.
+func dano_exato() -> float:
+	return Conta.fechar(float(_r["dano"]), fontes_do_golpe())
+
+
+func fontes_do_golpe() -> Array[Dictionary]:
+	var f := _fontes.duplicate()
+	comando.por_a_ordem(f)
+	return f
 
 
 ## Chão frio: a terra dele fecha os ossos.
@@ -73,6 +97,8 @@ func curar(quanto: float) -> void:
 
 func _ready() -> void:
 	super()
+	malha = _um_de(_r["malhas"])
+	ator.so_malha(malha)
 	if elite:
 		ator.scale = Vector3.ONE * float(Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]["escala"])
 	remove_from_group(GRUPO)  # debaixo do chão ninguém o acerta
@@ -141,7 +167,7 @@ func _pensar(delta: float) -> void:
 	if dura <= 0.0:
 		morrer()
 		return
-	velocidade = float(_r["velocidade"]) * (float(partida.ordem["velocidade"]) if partida.avancando() else 1.0)
+	velocidade = float(_r["velocidade"]) * (float(comando.ordem["velocidade"]) if comando.avancando() else 1.0)
 	if not is_instance_valid(alvo):  # voltou para casa: some de cena sem morrer
 		alvo = null
 	if _reve <= 0.0 or not _serve(alvo):
@@ -163,7 +189,7 @@ func _pensar(delta: float) -> void:
 		_arrombar()
 	elif alvo:
 		_brigar()
-	elif partida.avancando():
+	elif comando.avancando():
 		if position.distance_to(_ponto_da_ordem()) > 1.2:
 			_andar_ate(_ponto_da_ordem())
 	else:
@@ -196,9 +222,15 @@ func _brigar() -> void:
 
 func _golpear() -> void:
 	if _pausa <= 0.0:
-		agir("attack", ritmo_ataque)
+		var gesto := _um_de(_r["golpes"]["anims"])
+		agir("attack", ritmo_ataque, INF, {}, {} if gesto == "attack" else {"anim": gesto, "mistura": float(_r["golpes"]["mistura_s"])})
+		Eventos.lacaio_golpeou.emit(self)
 		var p: Array = _r["pausa_entre_golpes_s"]
 		_pausa = ator.duracao / ritmo_ataque + partida.sorte.randf_range(p[0], p[1])
+
+
+func _um_de(nomes: Array) -> String:
+	return nomes[_aparencia.randi() % nomes.size()]
 
 
 ## O ponto da frente da pilha mais perto dele.
@@ -222,10 +254,9 @@ func _arrombar() -> void:
 
 
 func _seguir() -> void:
-	var dono := partida.frade
 	# cada um tem seu lugar atrás do Venâncio, para não andarem empilhados
 	var f: Dictionary = Dados.tabela("rpg")["exercito"]["formacao"]
-	var n := partida.lacaios.find(self)
+	var n := partida.lacaios_de(dono).find(self)
 	var por_fila := int(f["por_fila"])
 	var lado := (n % por_fila - (por_fila - 1) / 2.0) * float(f["distancia_lado"])
 	var fila := 0.9 + floorf(float(n) / por_fila) * float(f["distancia_fila"])
@@ -241,15 +272,16 @@ func _andar_ate(ponto: Vector3) -> void:
 
 
 func _ponto_da_ordem() -> Vector3:
-	var quem: Variant = partida.ordem["alvo"]
-	return (quem as Lutador).position if is_instance_valid(quem) and (quem as Lutador).vivo() else partida.ordem["ponto"]
+	var quem: Variant = comando.ordem["alvo"]
+	return (quem as Lutador).position if is_instance_valid(quem) and (quem as Lutador).vivo() else comando.ordem["ponto"]
 
 
 func _golpe_no_ponto() -> void:
 	var a := alvo_a_frente(alcance, cone)
-	var quanto := floori(_dano_exato * (float(partida.ordem["dano"]) if partida.avancando() else 1.0) + partida.sorte.randf())
+	# com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo
+	var quanto := floori(dano_exato() + partida.sorte.randf())
 	if a:
-		a.apanhar(quanto, self)
+		a.apanhar(quanto, self, "", "lacaio")
 	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
 
@@ -257,11 +289,11 @@ func _golpe_no_ponto() -> void:
 func _serve(c: Lutador) -> bool:
 	if is_instance_valid(c) and partida.dentro_da_cerca(c.position):
 		return false
-	if partida.avancando():  # mandado avançar, só interessa quem está onde ele apontou
-		return is_instance_valid(c) and c.vivo() and c.na_luta() and c.position.distance_to(_ponto_da_ordem()) <= float(partida.ordem["raio"])
+	if comando.avancando():  # mandado avançar, só interessa quem está onde ele apontou
+		return is_instance_valid(c) and c.vivo() and c.na_luta() and c.position.distance_to(_ponto_da_ordem()) <= float(comando.ordem["raio"])
 	return is_instance_valid(c) and c.vivo() and c.na_luta() \
 		and distancia(c) <= float(_r["raio_de_busca"]) \
-		and partida.frade.distancia(c) <= float(_r["coleira"])
+		and dono.distancia(c) <= float(_r["coleira"])
 
 
 func _escolher() -> Lutador:
@@ -272,7 +304,7 @@ func _escolher() -> Lutador:
 		if not _serve(c):
 			continue
 		var n := distancia(c)
-		if c == partida.foco:
+		if c == comando.foco:
 			n -= float(e["foco_vale_m"])
 		# não vão sete em cima de um só
 		for l: Lacaio in partida.lacaios:
@@ -286,12 +318,12 @@ func _escolher() -> Lutador:
 
 ## Ficou para trás: ressurge ao lado do Venâncio com a mesma vida.
 func _perdido(delta: float) -> bool:
-	_longe = _longe + delta if distancia(partida.frade) > float(_r["perdido_distancia"]) and not partida.dentro_da_cerca(partida.frade.position) else 0.0
+	_longe = _longe + delta if distancia(dono) > float(_r["perdido_distancia"]) and not partida.dentro_da_cerca(dono.position) else 0.0
 	if _longe < float(_r["perdido_s"]):
 		return false
 	_longe = 0.0
-	var perto := partida.frade.position
-	position = terreno.limitar(perto, perto - partida.frade.global_basis.z * 1.2, raio)
+	var perto := dono.position
+	position = terreno.limitar(perto, perto - dono.global_basis.z * 1.2, raio)
 	remove_from_group(GRUPO)
 	_nascer()
 	return true

@@ -1,9 +1,11 @@
 class_name Frade
 extends Lutador
-## Venâncio: anda, golpeia, ergue, colhe e comanda. A vida dele é o calor, que também paga os chamados.
+## O herói: anda, golpeia, ergue, colhe e comanda. O que é da classe vem de `comando.heroi`. A vida dele é o calor, que também paga os chamados.
 ## Quem comanda (toque, teclado ou piloto) preenche `direcao` e `segurando` e chama `pedir()`.
 
 var partida: Palco
+## A ficha, as contas e a ordem dele.
+var comando: Comando
 ## Quem deu o último golpe: aparece no painel de derrota.
 var ultimo_agressor := ""
 var corpo_mirado: Corpo
@@ -11,10 +13,13 @@ var protegido := false
 ## Atacar está apertado: repete o golpe e vai até quem está perto.
 var segurando := false
 ## Habilidades que ele leva, o grau de cada uma (1 a 3) e quanto falta para poder de novo.
-var habilidades: Array[String] = ["avancar", "estalar", "cortejo"]
+var habilidades: Array[String] = []
 var graus: Dictionary = {}
 var recargas: Dictionary = {}
-var _r: Dictionary = Dados.tabela("regras")["venancio"]
+## A ficha da classe e, nela, os números do corpo. O golpe é da arma, e muda com ela.
+var _c: Dictionary = {}
+var _r: Dictionary = {}
+var _golpe: Dictionary = {}
 var _erguer: Dictionary = Dados.tabela("regras")["erguer"]
 var _colher: Dictionary = Dados.tabela("regras")["colher"]
 var _controle: Dictionary = Dados.tabela("regras")["controle"]
@@ -31,24 +36,37 @@ var _habilidade := ""
 var _entre_golpes := 0.0
 var _vestido: Dictionary = {}
 var _esfria := 0.0
+## Quantos golpes emendados e há quanto tempo saiu o último: só escolhe o gesto que se vê.
+var _emendado := 0
+var _desde_golpe := INF
 
 
-static func novo(da_partida: Palco, onde: Vector3) -> Frade:
+static func novo(da_partida: Palco, onde: Vector3, com: Comando = null) -> Frade:
 	var f := Frade.new()
 	f.name = "Venancio"
 	f.partida = da_partida
+	f.comando = com if com else da_partida.meu
 	f.terreno = da_partida.terreno
 	f.position = onde
 	f.equipe = "frade"
 	f.ritmo_queda = 1.0
 	f.max_atacantes = int(da_partida.regras["medo"]["atacantes_no_venancio"])
-	f.ator.slug = f._r["slug"]
-	f.vida_maxima = da_partida.heroi.calor_maximo()
-	f.dano = da_partida.heroi.dano()
-	f.alcance = float(f._r["ataque"]["alcance"])
-	f.cone = float(f._r["ataque"]["cone"])
-	f.ritmo_ataque = float(f._r["ataque"]["ritmo"])
+	f._c = f.comando.heroi.da_classe()
+	f._r = f._c["corpo"]
+	f.habilidades = Classe.a_mostra(f._c)
+	f.ator.slug = f._c["slug"]
+	f.vida_maxima = f.comando.heroi.calor_maximo()
+	f.dano = f.comando.heroi.dano()
+	f._empunhar()
 	return f
+
+
+## A arma diz como se bate.
+func _empunhar() -> void:
+	_golpe = comando.heroi.arma()["golpe"]
+	alcance = float(_golpe["alcance"])
+	cone = float(_golpe["cone"])
+	ritmo_ataque = float(_golpe["ritmo"])
 
 
 ## Todas as peças do mesmo nível (fotos e medidas de peso).
@@ -59,10 +77,11 @@ func vestir(kit: int) -> void:
 
 ## Nível, peça ou treino mudou: números e corpo acompanham. O calor sobe junto com o máximo.
 func aplicar_heroi() -> void:
-	var h := partida.heroi
+	var h := comando.heroi
 	var antes := vida_maxima
 	vida_maxima = h.calor_maximo()
 	dano = h.dano()
+	_empunhar()
 	if vivo():
 		vida = clampi(vida + maxi(vida_maxima - antes, 0), 1, maxi(vida_maxima, vida))
 	for encaixe in Itens.ENCAIXES:
@@ -82,8 +101,13 @@ func pedir(acao: String) -> void:
 		_guardado_s = float(_controle["botao_guardado_s"])
 
 
+## A tela só ouve o herói deste aparelho.
+func _neste_aparelho() -> bool:
+	return partida.meu == comando
+
+
 func pode_erguer() -> bool:
-	return corpo_mirado != null and (partida.contas() < partida.contas_maximas or partida.tem_emprestado()) \
+	return corpo_mirado != null and (partida.contas(self) < comando.contas_maximas or partida.tem_emprestado(self)) \
 		and vida - partida.custo_de_erguer() >= int(_erguer["calor_restante_minimo"])
 
 
@@ -97,21 +121,31 @@ func chamando() -> bool:
 
 ## Números da habilidade no grau que ele tem.
 func regra_de(nome_dela: String) -> Dictionary:
-	var h: Dictionary = Dados.tabela("rpg")["habilidades"][nome_dela]
+	var h: Dictionary = comando.heroi.habilidades()[nome_dela]
 	var r := h.duplicate()
 	for campo: String in h["por_grau"]:
 		r[campo] = h["por_grau"][campo][clampi(int(graus.get(nome_dela, 1)) - 1, 0, 2)]
-	r["recarga_s"] = float(h["recarga_s"]) * (1.0 - partida.heroi.soma("recarga_pct") / 100.0)
+	r["id"] = nome_dela
+	r["recarga_s"] = float(h["recarga_s"]) * (1.0 - comando.heroi.soma("recarga_pct") / 100.0)
 	return r
+
+
+## Um efeito devolve parte da recarga que falta contar, sobre a recarga inteira.
+func devolver_recarga(nome_dela: String, volta_pct: float) -> void:
+	if float(recargas.get(nome_dela, 0.0)) <= 0.0:
+		return
+	recargas[nome_dela] = maxf(float(recargas[nome_dela]) - float(regra_de(nome_dela)["recarga_s"]) * volta_pct / 100.0, 0.0)
+	if _neste_aparelho():
+		Eventos.recarga_mudou.emit(nome_dela, recargas[nome_dela])
 
 
 func pode_usar(nome_dela: String) -> bool:
 	if nome_dela not in habilidades or float(recargas.get(nome_dela, 0.0)) > 0.0:
 		return false
-	var h: Dictionary = Dados.tabela("rpg")["habilidades"][nome_dela]
+	var h: Dictionary = comando.heroi.habilidades()[nome_dela]
 	if vida - int(h["calor"]) < int(_erguer["calor_restante_minimo"]):
 		return false
-	if h.has("minimo_lacaios") and partida.lacaios.filter(func(l: Lacaio) -> bool: return l.pronto).size() < int(h["minimo_lacaios"]):
+	if h.has("minimo_lacaios") and partida.lacaios_de(self).filter(func(l: Lacaio) -> bool: return l.pronto).size() < int(h["minimo_lacaios"]):
 		return false
 	return not h.has("minimo_corpos") or partida.corpo_perto(global_position, float(h["raio"])) != null
 
@@ -163,7 +197,8 @@ func _tentar(acao: String) -> bool:
 	elif float(recargas.get(acao, 0.0)) > 0.0 and float(recargas[acao]) < float(_controle["botao_guardado_s"]):
 		return false  # falta um nada: o botão fica guardado
 	else:
-		Eventos.recusou.emit(acao)
+		if _neste_aparelho():
+			Eventos.recusou.emit(acao)
 	return true
 
 
@@ -178,7 +213,7 @@ func _mirar_golpe(ate: float) -> Lutador:
 		d.y = 0.0
 		var n := d.length()
 		if direcao != Vector3.ZERO:
-			n -= float(_r["ataque"]["mira_pelo_direcional"]) * d.normalized().dot(direcao)
+			n -= float(_golpe["mira_pelo_direcional"]) * d.normalized().dot(direcao)
 		if n < nota:
 			nota = n
 			melhor = c
@@ -186,30 +221,58 @@ func _mirar_golpe(ate: float) -> Lutador:
 
 
 func _golpear() -> void:
-	var regra: Dictionary = _r["ataque"]
+	var regra := _golpe
 	var alvo := _mirar_golpe(float(regra["alcance_mira"]))
 	if alvo:
 		olhar_para(alvo.global_position)
 	elif direcao != Vector3.ZERO:
 		olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
-	agir("attack", ritmo_ataque, float(regra["anda_anim_s"]))
+	agir("attack", ritmo_ataque, float(regra["anda_anim_s"]), {}, _gesto_do_golpe())
 	_entre_golpes = float(regra["livre_anim_s"]) / ritmo_ataque
 	Eventos.golpe_no_ar.emit(self)
 
 
+## Três gestos seguidos, um emendado no outro. Demorou, recomeça no primeiro. Dano e tempo são os mesmos nos três.
+func _gesto_do_golpe() -> Dictionary:
+	var g: Dictionary = _golpe["gestos"]
+	var nomes: Array = g["anims"]
+	var emenda := _desde_golpe <= float(g["emenda_ate_s"])
+	_emendado = (_emendado + 1) % nomes.size() if emenda else 0
+	var seco := emenda and ator.gesto != "" and ator.gesto_em() <= float(g["corte_seco_ate_anim_s"])
+	_desde_golpe = 0.0
+	return {"anim": nomes[_emendado], "depois": float(g["depois"]),
+		"mistura": 0.0 if seco else float(g["mistura_emenda_s"] if emenda else g["mistura_s"])}
+
+
+## O gesto da habilidade, quando a classe tem um só dela.
+static func _como(regra: Dictionary) -> Dictionary:
+	if not regra.has("gesto"):
+		return {}
+	var como := {"anim": regra["gesto"], "depois": 1.0}
+	if regra.has("efeito_anim_s"):
+		como["efeito"] = float(regra["efeito_anim_s"])
+	return como
+
+
+## Um ponto do corpo dado pela classe ("mao", "cajado"), onde o efeito nasce ou acaba.
+func ponto(nome_dele: String) -> Vector3:
+	return ator.ponto(_c["pontos"][nome_dele])
+
+
 ## O báculo varre: pega todos no arco e joga para trás.
 func _golpe_no_ponto() -> void:
-	var regra: Dictionary = _r["ataque"]
+	var regra := _golpe
 	var pegos := alvos_a_frente(alcance, cone).slice(0, int(regra["alvos"]))
 	if pegos.is_empty():
 		partida.golpe_no_vazio(global_position + global_basis.z * alcance * 0.8)
 	else:
-		partida.mirar_em(pegos[0])
+		partida.mirar_em(pegos[0], self)
 	for c: Campones in pegos:
 		var fora := c.global_position - global_position
 		fora.y = 0.0
-		c.apanhar(dano, self)
+		c.apanhar(dano, self, comando.heroi.elemento_da_arma(), "golpe")
+		comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe", "alvo": c, "onde": c.global_position})
 		var quanto := float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"])
 		c.empurrar(fora.normalized() * quanto * float(c.ficha["empurrao"]))
 
@@ -220,12 +283,12 @@ func _comecar_habilidade(nome_dela: String) -> void:
 	_habilidade = nome_dela
 	var h := regra_de(nome_dela)
 	var alvo := _mirar_golpe(float(h.get("alcance", 10.0)))
-	if alvo and nome_dela != "cortejo":
+	if alvo and h["mira"]:
 		olhar_para(alvo.global_position)
 	var marcos := {"habilidade": h["efeito_anim_s"]}
 	if h["animacao"] == "summon":
 		marcos["campainha"] = _erguer["campainha_anim_s"]
-	agir(h["animacao"], float(h["ritmo"]), float(h["livre_anim_s"]), marcos)
+	agir(h["animacao"], float(h["ritmo"]), float(h["livre_anim_s"]), marcos, _como(h))
 
 
 func _valer_habilidade() -> void:
@@ -233,23 +296,28 @@ func _valer_habilidade() -> void:
 	if qual == "" or not pode_usar(qual):  # o lacaio caiu ou o corpo sumiu no meio do gesto
 		_habilidade = ""
 		ator.soltar()
-		Eventos.recusou.emit(qual)
+		if _neste_aparelho():
+			Eventos.recusou.emit(qual)
 		return
 	_valeu = true
 	var h := regra_de(qual)
 	recargas[qual] = float(h["recarga_s"])
-	Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
+	if _neste_aparelho():
+		Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
 	mudar_calor(-int(h["calor"]))
-	match qual:
-		"avancar":
+	comando.heroi.registro.aconteceu("habilidade_valeu", {"com": qual, "habilidade": qual, "onde": global_position})
+	if h.has("sai_de"):
+		Eventos.habilidade_saiu.emit(qual, ponto(h["sai_de"]))
+	match h["faz"]:
+		"mandar_avancar":
 			var alvo := _mirar_golpe(float(h["alcance"]))
 			var ponto := alvo.global_position if alvo else global_position + global_basis.z * float(h["sem_alvo_a_frente"])
-			var mira := partida.mira_da_ordem(alvo, ponto)
-			partida.mandar_avancar(mira["ponto"], mira["alvo"], h)
-		"estalar":
-			partida.estalar_lacaio(h, roundi(float(h["dano"]) * dano / float(_r["ataque"]["dano"])))
-		"cortejo":
-			partida.erguer_cortejo(h)
+			var mira := partida.mira_da_ordem(alvo, ponto, self)
+			partida.mandar_avancar(mira["ponto"], mira["alvo"], h, self)
+		"estalar_lacaio":
+			partida.estalar_lacaio(h, roundi(float(h["dano"]) * dano / float(_c["dano_base"])), self)
+		"erguer_cortejo":
+			partida.erguer_cortejo(h, self)
 
 
 ## Um gesto que vale em `efeito_s` (dobre, viagem, usar um lugar): aí o Palco faz o que foi pedido.
@@ -267,19 +335,19 @@ func _comecar_a_erguer() -> void:
 	_pegar_corpo()
 	agir("summon", float(_erguer["ritmo"]), float(_erguer["livre_anim_s"]),
 		{"campainha": _erguer["campainha_anim_s"], "efeito": _erguer["efeito_anim_s"]})
-	_nascendo = partida.nascer_lacaio(_corpo.position, global_position, _corpo.elite) as Lacaio
+	_nascendo = partida.nascer_lacaio(_corpo.position, global_position, _corpo.elite, self) as Lacaio
 
 
 func _comecar_a_colher() -> void:
 	_pegar_corpo()
-	agir("cast", float(_colher["ritmo"]), float(_colher["livre_anim_s"]))
+	agir("cast", float(_colher["ritmo"]), float(_colher["livre_anim_s"]), {}, _como(_colher))
 
 
 func _pegar_corpo() -> void:
 	_largar_corpo()
 	_valeu = false
 	_corpo = corpo_mirado
-	_corpo.usar()
+	_corpo.usar(self)
 	olhar_para(_corpo.global_position)
 
 
@@ -315,7 +383,8 @@ func _ao_marco(nome: String) -> void:
 		if vida - custo < int(_erguer["calor_restante_minimo"]):
 			_largar_corpo()
 			ator.soltar()
-			Eventos.recusou.emit("erguer")
+			if _neste_aparelho():
+				Eventos.recusou.emit("erguer")
 			return
 		_valeu = true
 		mudar_calor(-custo)
@@ -327,9 +396,10 @@ func _ao_impacto(acao: String) -> void:
 		_golpe_no_ponto()
 	elif acao == "cast" and _corpo:
 		_valeu = true
-		var ganho := mini(partida.calor_de(_corpo), maxi(vida_maxima - vida, 0))
+		var ganho := mini(partida.calor_de(_corpo, self), maxi(vida_maxima - vida, 0))
 		mudar_calor(ganho)
 		_corpo.afundar(float(_colher["corpo_afunda_s"]))
+		comando.heroi.registro.aconteceu("colheu", {"onde": _corpo.global_position})
 		Eventos.calor_colhido.emit(_corpo.global_position, ganho)
 
 
@@ -337,7 +407,8 @@ func _ao_impacto(acao: String) -> void:
 func mudar_calor(quanto: int) -> void:
 	vida = clampi(vida + quanto, 0, maxi(vida_maxima, vida))
 	vida_mudou.emit(vida, vida_maxima)
-	Eventos.calor_mudou.emit(vida, vida_maxima)
+	if _neste_aparelho():
+		Eventos.calor_mudou.emit(vida, vida_maxima)
 
 
 ## Calor que pode passar do máximo, até `a_mais` por cima. Esfria sozinho. Devolve quanto entrou.
@@ -363,16 +434,16 @@ func _medir(quanto: int, de: Lutador) -> int:
 	if _imune > 0.0 or protegido:
 		return 0
 	_imune = float(_r["invulneravel_apos_dano_s"])
-	quanto = maxi(roundi(quanto * (1.0 - partida.heroi.soma("reducao_dano_pct") / 100.0)), 1)
+	quanto = Conta.receber(quanto, comando.heroi.soma("reducao_dano_pct"))
 	_ultimo_dano = quanto
 	if de:
 		ultimo_agressor = de.nome
 	return quanto
 
 
-func apanhar(quanto: int, de: Lutador) -> bool:
-	var valeu := super(quanto, de)
-	if valeu:
+func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
+	var valeu := super(quanto, de, elemento, com)
+	if valeu and _neste_aparelho():
 		Eventos.venancio_ferido.emit(quanto)
 		Eventos.calor_mudou.emit(vida, vida_maxima)
 	return valeu
@@ -393,6 +464,7 @@ func _pensar(delta: float) -> void:
 	_imune = maxf(_imune - delta, 0.0)
 	_esfriar(delta)
 	_entre_golpes -= delta
+	_desde_golpe += delta
 	for qual: String in recargas:
 		recargas[qual] = maxf(float(recargas[qual]) - delta, 0.0)
 	velocidade = partida.passada() if direcao.length() > float(_controle["limiar_correr"]) \
@@ -411,7 +483,7 @@ func _pensar(delta: float) -> void:
 
 ## Atacar apertado: golpeia quem está ao alcance; com o polegar solto, vai até quem está perto.
 func _insistir() -> void:
-	var regra: Dictionary = _r["ataque"]
+	var regra := _golpe
 	if direcao == Vector3.ZERO:
 		var alvo := _mirar_golpe(float(regra["avanca_segurando_ate"]))
 		if alvo and distancia(alvo) > alcance * 0.9:
@@ -437,6 +509,8 @@ func _mirar_corpo() -> void:
 		agora.append(pode_usar(qual))
 	if agora != _opcoes:
 		_opcoes = agora
-		Eventos.opcoes_mudaram.emit(agora[0], agora[1])
+		if _neste_aparelho():
+			Eventos.opcoes_mudaram.emit(agora[0], agora[1])
 		for i in habilidades.size():
-			Eventos.habilidade_pode.emit(habilidades[i], agora[2 + i])
+			if _neste_aparelho():
+				Eventos.habilidade_pode.emit(habilidades[i], agora[2 + i])

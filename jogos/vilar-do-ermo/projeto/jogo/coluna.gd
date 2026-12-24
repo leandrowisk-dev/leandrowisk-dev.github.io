@@ -99,7 +99,7 @@ func passo(delta: float, sem_luta: float, calmo: bool) -> void:
 func _esperar(delta: float) -> void:
 	if not _r["ligada"] or mundo.conquistas() < int(_r["com_conquistas"]):
 		return
-	if mundo.conquistas() >= regiao.lugares.size():  # não há mais de onde sair
+	if mundo.vale_inteiro():  # não há mais de onde sair
 		fase = Fase.FEITA
 		return
 	espera += delta
@@ -166,7 +166,7 @@ func _andar(delta: float, sem_luta: float) -> void:
 		_por_no_caminho()
 	if not bando.vivos.is_empty():
 		_onde = bando.vivos[0].position
-	if fase == Fase.MARCHA and not _perto_dita and _ha > float(_r["entre_avisos_s"]) and sem_luta > 1.0 and onde().distance_to(luta.frade.position) < float(_r["avisa_perto_m"]):
+	if fase == Fase.MARCHA and not _perto_dita and _ha > float(_r["entre_avisos_s"]) and sem_luta > 1.0 and onde().distance_to(luta.heroi_perto(onde()).position) < float(_r["avisa_perto_m"]):
 		_perto_dita = true
 		Eventos.coluna_perto.emit(bando.restam())
 	bando.passo(delta, sem_luta)
@@ -179,13 +179,13 @@ func _andar(delta: float, sem_luta: float) -> void:
 ## Ele é quase duas vezes mais rápido: quem não quer a luta sai da frente.
 func _ir_atras_dele() -> void:
 	var r: Dictionary = _r["atras_dele"]
-	var ele := luta.frade.position
+	var ele := luta.heroi_perto(onde()).position
 	var d := ele.distance_to(onde())
 	if d > float(r["de_m"]) or d < float(r["ate_m"]) or regiao.lugar(origem).retangulo().grow(4.0).has_point(Vector2(ele.x, ele.z)):
 		return
 	var t := luta.terreno as TerrenoMundo
 	# vão aonde ele estará quando se cruzarem, e não onde ele já não está
-	var passo_dele := luta.frade.direcao * float(Dados.tabela("mundo")["andar"]["velocidade_estrada"])
+	var passo_dele := luta.heroi_perto(onde()).direcao * float(Dados.tabela("mundo")["andar"]["velocidade_estrada"])
 	var adiante := ele + passo_dele * d / (passo_dele.length() + passada())
 	if t.livre(adiante, 0.45):
 		ele = adiante
@@ -257,7 +257,7 @@ func largar_a_luta() -> void:
 
 ## Quer entrar em cena e a cena está cheia de gente dormindo: quantos lugares faltam.
 func falta_lugar() -> int:
-	if not ativa() or bando.fase != Bando.Fase.LONGE or bando.posto.distance_to(luta.frade.position) > float(Dados.tabela("mundo")["conquista"]["bando"]["monta_a"]):
+	if not ativa() or bando.fase != Bando.Fase.LONGE or bando.posto.distance_to(luta.heroi_perto(onde()).position) > float(Dados.tabela("mundo")["conquista"]["bando"]["monta_a"]):
 		return 0
 	return maxi(luta.camponeses.size() + bando.restam() - int(luta.regras["limites"]["inimigos_vivos"]), 0)
 

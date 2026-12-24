@@ -60,7 +60,7 @@ func regra() -> Dictionary:
 
 
 func distancia() -> float:
-	return luta.frade.position.distance_to(centro)
+	return luta.heroi_perto(centro).position.distance_to(centro)
 
 
 func perto() -> bool:
@@ -83,7 +83,7 @@ func passo(delta: float, sem_luta: float) -> void:
 			estado = Estado.LIVRE
 	var d := distancia()
 	if d > raio and d < raio + 4.0:
-		entrada = (luta.frade.position - centro).normalized()
+		entrada = (luta.heroi_perto(centro).position - centro).normalized()
 	if estado == Estado.ANDANDO:
 		if d > float(_uso["sair_do_lugar_zera_apos_m"]) and d > raio + 1.0:
 			zerar()
@@ -151,7 +151,7 @@ func chamar(quantos: int, de_m: float, capataz := false, tipos: Array = []) -> B
 
 ## O ponto deste nome mais perto dele, ou -1.
 func ponto_perto(nome: String, ate: float = -1.0) -> int:
-	var c := Vector2(luta.frade.position.x, luta.frade.position.z)
+	var c := Vector2(luta.heroi_perto(centro).position.x, luta.heroi_perto(centro).position.z)
 	var melhor := -1
 	var menor := ate if ate > 0.0 else float(_uso["alcance"])
 	var pontos: Array[Vector2] = local["pontos"][nome]

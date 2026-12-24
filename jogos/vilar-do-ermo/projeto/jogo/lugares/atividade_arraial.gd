@@ -29,7 +29,7 @@ func rotulo() -> String:
 
 
 func gesto() -> Dictionary:
-	var c := float(Dados.ficha(Dados.tabela("regras")["venancio"]["slug"])["impactos"]["cast"])
+	var c := float(luta.heroi_perto(centro).ator.ficha["impactos"]["cast"])
 	return {"anim": "cast", "ritmo": c / float(regra()["bau_segurar_s"]), "efeito": c}
 
 
@@ -50,8 +50,8 @@ func regra() -> Dictionary:
 
 ## Vai no passo de quem não quer ser ouvido? Parado também vale.
 func devagar() -> bool:
-	var f := luta.frade
-	return f.direcao == Vector3.ZERO or f.velocidade <= float(Dados.tabela("regras")["venancio"]["velocidade_andar"]) + 0.01
+	var f := luta.heroi_perto(centro)
+	return f.direcao == Vector3.ZERO or f.velocidade <= float(luta.comando_de(f).heroi.da_classe()["corpo"]["velocidade_andar"]) + 0.01
 
 
 func passo(delta: float, sem_luta: float) -> void:
@@ -126,7 +126,7 @@ func _andar(delta: float, _sem_luta: float) -> void:
 		ruido += float(r["visao"]["ruido_por_s"]) * delta
 	if ruido == antes:
 		ruido = maxf(ruido - float(r["ruido_cai_por_s"]) * delta, 0.0)
-	Eventos.andamento.emit(luta.frade.position + Vector3(0, 2.3, 0), ruido / float(r["ruido_maximo"]), ERRADO if ruido > 0.6 * float(r["ruido_maximo"]) else CONVITE)
+	Eventos.andamento.emit(luta.heroi_perto(centro).position + Vector3(0, 2.3, 0), ruido / float(r["ruido_maximo"]), ERRADO if ruido > 0.6 * float(r["ruido_maximo"]) else CONVITE)
 	if ruido >= float(r["ruido_maximo"]):
 		_acordar()
 
@@ -142,7 +142,7 @@ func visto() -> bool:
 	if q == null:
 		return false
 	var v: Dictionary = regra()["visao"]
-	return q.distancia(luta.frade) <= float(v["alcance"]) and q.no_cone(luta.frade, cos(deg_to_rad(float(v["graus"]) / 2.0)))
+	return q.distancia(luta.heroi_perto(centro)) <= float(v["alcance"]) and q.no_cone(luta.heroi_perto(centro), cos(deg_to_rad(float(v["graus"]) / 2.0)))
 
 
 func zerar(segundos: float = -1.0, como := "saiu") -> void:

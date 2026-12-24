@@ -44,7 +44,7 @@ func ferir(qual: String, quanto: int) -> void:
 func _andar(delta: float, sem_luta: float) -> void:
 	_certo_s -= delta
 	_errado_s -= delta
-	var a := luta.frade.ator
+	var a := luta.heroi_perto(centro).ator
 	var bateu := a.acao == "attack" and (_antes < 0.0 or a.tempo < _antes)
 	_antes = a.tempo if a.acao == "attack" else -1.0
 	if comporta > 0.0:

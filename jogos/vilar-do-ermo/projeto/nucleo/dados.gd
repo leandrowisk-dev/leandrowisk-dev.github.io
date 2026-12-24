@@ -8,6 +8,8 @@ const VERSAO := 1
 var progresso: Dictionary = {}
 var _tabelas: Dictionary = {}
 var _cenas: Dictionary = {}
+## Quem precisa de quais modelos agora: {quem: [ids]}. O que ninguém mais pede é solto.
+var _pedidos: Dictionary = {}
 ## Modelos lidos do disco no meio do jogo, depois do aquecimento (deveria ficar vazio).
 var atrasados: Array[String] = []
 var aqueceu := false
@@ -29,7 +31,58 @@ func ficha(slug: String) -> Dictionary:
 	return tabela("elenco").get(slug, {})
 
 
-## Modelo de personagem. Fica guardado: recomeçar a partida e erguer um lacaio não leem disco.
+## Onde mora o modelo de um id: "slug" (o corpo), "slug/encaixe/nivel" (uma peça) ou "slug/objeto" (uma flecha).
+## Quem joga pede por id: o dia em que o arquivo mudar de pacote, só isto muda.
+func caminho_de(id: String) -> String:
+	var partes := id.split("/")
+	var f := ficha(partes[0])
+	var onde: String
+	match partes.size():
+		1: onde = f.get("cena", "")
+		2: onde = f.get("soltos", {}).get(partes[1], "")
+		3: onde = f.get("kits", {}).get(partes[1], {}).get(partes[2], "")
+	if onde == "":
+		push_error("Modelo fora do elenco: %s" % id)
+	return onde
+
+
+func modelo(id: String) -> PackedScene:
+	return cena(caminho_de(id))
+
+
+## `quem` (uma região, uma sala) passa a precisar destes modelos, e só destes: lê os que faltam e solta os que ninguém mais pede.
+## O que foi lido sem pedido de ninguém (`modelo` direto) fica até o fim, como sempre.
+func precisar(quem: String, ids: Array[String]) -> void:
+	var antes: Array[String] = _pedidos.get(quem, [] as Array[String])
+	_pedidos[quem] = ids.duplicate()
+	for id in ids:
+		var caminho := caminho_de(id)
+		if caminho != "" and not _cenas.has(caminho):
+			_cenas[caminho] = load(caminho)
+	for id in antes:
+		if not _pedidos.values().any(func(l: Array[String]) -> bool: return id in l):
+			_cenas.erase(caminho_de(id))
+
+
+## `quem` saiu de cena.
+func dispensar(quem: String) -> void:
+	precisar(quem, [] as Array[String])
+	_pedidos.erase(quem)
+
+
+## Todos os ids de um personagem: corpo, objetos e peças.
+func modelos_de(slug: String) -> Array[String]:
+	var f := ficha(slug)
+	var ids: Array[String] = [slug]
+	for nome: String in f.get("soltos", {}):
+		ids.append("%s/%s" % [slug, nome])
+	for encaixe: String in f.get("kits", {}):
+		for n: String in f["kits"][encaixe]:
+			ids.append("%s/%s/%s" % [slug, encaixe, n])
+	return ids
+
+
+## Modelo pelo arquivo. Fica guardado: recomeçar a partida e erguer um lacaio não leem disco.
 func cena(caminho: String) -> PackedScene:
 	if not _cenas.has(caminho):
 		if aqueceu:

@@ -5,25 +5,39 @@ extends Node3D
 ## Existe para as dependências irem num sentido só: Lutador <- Palco <- Frade, Lacaio, Campones
 ## <- Grupo <- Partida. Scripts que se citam em círculo ficam presos na memória ao sair, e o
 ## testar.py acusa. Frade, Lacaio e Campones conhecem o Palco, nunca a Partida nem um ao outro.
+##
+## Heróis: cada um tem um `Comando`. `meu` é o deste aparelho, e `frade`, `heroi`, `ordem`, `foco` e `contas_maximas` são
+## atalhos para ele: o único ponto que sabe quem está jogando aqui. Regra de inimigo, lacaio ou lugar pergunta por
+## `heroi_perto`, `e_heroi`, `comando_de` ou pelo `dono`, nunca pelo `frade`.
 
 enum Estado { JOGANDO, VENCENDO, VENCIDA, PERDENDO, PERDIDA }
 
 var regras: Dictionary = Dados.tabela("regras")
 var estado := Estado.JOGANDO
-var frade: Lutador
+var meu := Comando.new()
+var comandos: Array[Comando] = [meu]
+var frade: Lutador:
+	get: return meu.quem
+	set(v): meu.quem = v
 var lacaios: Array[Lutador] = []
 var camponeses: Array[Lutador] = []
 var corpos: Array[Corpo] = []
 var terreno: Terreno
 ## Nível, peças e treinos: de onde saem os números do Venâncio e do exército.
-var heroi := Heroi.new()
+var heroi: Heroi:
+	get: return meu.heroi
+	set(v): meu.heroi = v
 var vez := Vez.new()
 ## Quantos lacaios de pé o Venâncio pode ter agora.
-var contas_maximas := 7
-## Ordem de avançar: enquanto `resta` > 0, os lacaios vão para cima de `alvo` (ou para `ponto`).
-var ordem := {"resta": 0.0, "ponto": Vector3.ZERO, "alvo": null, "raio": 0.0, "dano": 1.0, "velocidade": 1.0}
-## Quem o Venâncio acertou por último: os lacaios preferem bater nele também.
-var foco: Lutador
+var contas_maximas: int:
+	get: return meu.contas_maximas
+	set(v): meu.contas_maximas = v
+var ordem: Dictionary:
+	get: return meu.ordem
+	set(v): meu.ordem = v
+var foco: Lutador:
+	get: return meu.foco
+	set(v): meu.foco = v
 ## Quantos da vila já caíram nesta partida.
 var quedas := 0
 var _tons: Dictionary = {}
@@ -33,6 +47,50 @@ var cerca: Dictionary = {}
 var perigo: Dictionary = {}
 ## Sorteio só das regras, para a mesma semente dar a mesma partida.
 var sorte := RandomNumberGenerator.new()
+
+
+# --- de quem é ---
+
+## O comando de um herói ou de qualquer coisa dele. Vazio, ou de ninguém: o deste aparelho.
+func comando_de(quem: Lutador) -> Comando:
+	if comandos.size() > 1 and quem != null:
+		for c in comandos:
+			if c.quem == quem or quem.dono != null and c.quem == quem.dono:
+				return c
+	return meu
+
+
+func e_heroi(quem: Variant) -> bool:
+	for c in comandos:
+		if c.quem == quem:
+			return true
+	return false
+
+
+func herois() -> Array[Lutador]:
+	var saida: Array[Lutador] = []
+	for c in comandos:
+		if c.quem:
+			saida.append(c.quem)
+	return saida
+
+
+## O herói de pé mais perto daqui. Com todos caídos, o deste aparelho.
+func heroi_perto(p: Vector3) -> Lutador:
+	if comandos.size() == 1:
+		return meu.quem
+	var melhor: Lutador = null
+	for h in herois():
+		if h.vivo() and (melhor == null or h.position.distance_to(p) < melhor.position.distance_to(p)):
+			melhor = h
+	return melhor if melhor else meu.quem
+
+
+## Os lacaios de um herói. A lista `lacaios` tem os de todos.
+func lacaios_de(quem: Lutador) -> Array[Lutador]:
+	if comandos.size() == 1:
+		return lacaios
+	return lacaios.filter(func(l: Lutador) -> bool: return comando_de(l).quem == quem)
 
 
 func acabou() -> bool:
@@ -61,8 +119,8 @@ func no_quadro(p: Vector3) -> bool:
 
 
 ## Contas do terço ocupadas: cada lacaio de pé, ou nascendo de um chamado já pago, ocupa uma.
-func contas() -> int:
-	return lacaios.size()
+func contas(de: Lutador = null) -> int:
+	return lacaios_de(comando_de(de).quem).size()
 
 
 ## Sem nenhum lacaio de pé, a vila perde o medo. Antes das primeiras quedas ela ainda não sabe quem ele é.
@@ -71,7 +129,7 @@ func sem_exercito() -> bool:
 
 
 func avancando() -> bool:
-	return float(ordem["resta"]) > 0.0
+	return meu.avancando()
 
 
 func dentro_da_cerca(p: Vector3) -> bool:
@@ -130,13 +188,13 @@ func custo_de_erguer() -> int:
 	return int(regras["erguer"]["custo_calor"])
 
 
-func calor_de(corpo: Corpo) -> int:
-	return roundi(corpo.calor * heroi.vezes("calor_colhido_pct"))
+func calor_de(corpo: Corpo, para: Lutador = null) -> int:
+	return roundi(corpo.calor * comando_de(para).heroi.vezes("calor_colhido_pct"))
 
 
 ## Metros por segundo com o direcional todo para a frente.
 func passada() -> float:
-	return float(regras["venancio"]["velocidade_correr"])
+	return float(heroi.da_classe()["corpo"]["velocidade_correr"])
 
 
 ## O botão Corpo sem corpo nenhum ao alcance: outra coisa para fazer aqui? Devolve se fez.
@@ -154,9 +212,9 @@ func proximo_destino() -> Vector3:
 	return Vector3.INF
 
 
-## Bênção passageira nas lâminas (moinho).
-func bonus_de_dano_do_lacaio() -> float:
-	return 1.0
+## Bênção passageira nas lâminas (moinho), em pontos percentuais.
+func bencao_do_lacaio() -> float:
+	return 0.0
 
 
 func dar_gume(_pct: float, _segundos: float) -> void:
@@ -184,7 +242,7 @@ func ferir_tranqueira(_id: String, _dano: int) -> void:
 
 # --- o que a Partida faz quando alguém em cena avisa ---
 
-func nascer_lacaio(_onde: Vector3, _olhando: Vector3, _elite := false) -> Lutador:
+func nascer_lacaio(_onde: Vector3, _olhando: Vector3, _elite := false, _de: Lutador = null) -> Lutador:
 	return null
 
 
@@ -213,19 +271,19 @@ func virar_corpo(_c: Lutador) -> void:
 	pass
 
 
-func mirar_em(_alvo: Lutador) -> void:
+func mirar_em(_alvo: Lutador, _de: Lutador = null) -> void:
 	pass
 
 
-func mandar_avancar(_ponto: Vector3, _alvo: Lutador, _regra: Dictionary) -> void:
+func mandar_avancar(_ponto: Vector3, _alvo: Lutador, _regra: Dictionary, _de: Lutador = null) -> void:
 	pass
 
 
-func estalar_lacaio(_regra: Dictionary, _dano: int) -> void:
+func estalar_lacaio(_regra: Dictionary, _dano: int, _de: Lutador = null) -> void:
 	pass
 
 
-func erguer_cortejo(_regra: Dictionary) -> void:
+func erguer_cortejo(_regra: Dictionary, _de: Lutador = null) -> void:
 	pass
 
 
@@ -245,12 +303,12 @@ func estouro_pegou(_quem: Array[Lutador]) -> void:
 
 
 ## Para onde vai a ordem de avançar: {alvo, ponto}. O lugar pode saber de um alvo melhor que o mais perto.
-func mira_da_ordem(alvo: Lutador, ponto: Vector3) -> Dictionary:
+func mira_da_ordem(alvo: Lutador, ponto: Vector3, _de: Lutador = null) -> Dictionary:
 	return {"alvo": alvo, "ponto": ponto}
 
 
 ## Há um lacaio emprestado que um erguido pode substituir?
-func tem_emprestado() -> bool:
+func tem_emprestado(_de: Lutador = null) -> bool:
 	return false
 
 

@@ -33,31 +33,6 @@
     "cheio_custa_m": 1.2,
     "sem_lacaio_vale_apos_quedas": 3
   },
-  "venancio": {
-    "slug": "venancio-cardo",
-    "calor_maximo": 100,
-    "calor_baixo": 30,
-    "velocidade_andar": 1.0,
-    "velocidade_correr": 3.4,
-    "invulneravel_apos_dano_s": 0.5,
-    "imunidade_tropeco_s": 2.5,
-    "tropeca_com_parte_do_calor": 0.0833,
-    "ataque": {
-      "animacao": "attack",
-      "ritmo": 1.25,
-      "dano": 15,
-      "alcance": 2.0,
-      "cone": 0.1,
-      "alvos": 5,
-      "alcance_mira": 3.0,
-      "mira_pelo_direcional": 1.5,
-      "avanca_segurando_ate": 5.0,
-      "livre_anim_s": 0.6,
-      "anda_anim_s": 0.42,
-      "empurra_m": 0.55,
-      "empurra_na_queda_m": 0.75
-    }
-  },
   "erguer": {
     "animacao": "summon",
     "animacao_lacaio": "spawn",
@@ -75,6 +50,7 @@
   },
   "colher": {
     "animacao": "cast",
+    "gesto": "harvest",
     "ritmo": 1.25,
     "livre_anim_s": 0.8,
     "alcance_corpo": 3.0,
@@ -89,6 +65,10 @@
   },
   "lacaio": {
     "slug": "lacaio-do-ermo",
+    "malhas": ["comum", "rala", "remendada"],
+    "malhas_guardadas": {"elite": {"escala": 1.06, "queda": "death_elite"}},
+    "golpes": {"anims": ["attack", "attack_2", "attack_wide"], "mistura_s": 0.12},
+    "rastro": {"ponta": {"osso": "sec_arma", "em": [0.0, -0.05, 0.47]}, "ate_alcance": false, "largura_m": 0.3, "antes_s": 0.14, "depois_s": 0.12, "some_s": 0.12, "cor": "#8fb8a8"},
     "vida": 65,
     "velocidade": 3.0,
     "dano": 5,

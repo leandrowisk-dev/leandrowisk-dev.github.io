@@ -13,18 +13,20 @@ var em_uso := false
 ## Já foi erguido, colhido ou afundou: não serve mais.
 var gasto := false
 var mirado := false
-var _dono: Lutador
+## De quem é: vazio = de quem chegar primeiro. O herói que o está usando fica com ele até largar.
+var dono: Lutador
+var _caido: Lutador
 var _regra: Dictionary = Dados.tabela("regras")["corpo"]
 var _anel: AnelDoCorpo
 
 
-static func de(dono: Lutador, o_tipo: String, o_calor: int) -> Corpo:
+static func de(caido: Lutador, o_tipo: String, o_calor: int) -> Corpo:
 	var c := Corpo.new()
 	c.name = "Corpo"
-	c._dono = dono
+	c._caido = caido
 	c.tipo = o_tipo
 	c.calor = o_calor
-	c.position = dono.position
+	c.position = caido.position
 	return c
 
 
@@ -42,12 +44,14 @@ func piscando() -> bool:
 	return not em_uso and resta <= float(_regra["aviso_final_s"])
 
 
-func usar() -> void:
+func usar(por: Lutador = null) -> void:
 	em_uso = true
+	dono = por
 
 
 func devolver() -> void:
 	em_uso = false
+	dono = null
 	resta = maxf(resta, float(_regra["minimo_apos_interrupcao_s"]))
 
 
@@ -60,8 +64,8 @@ func afundar(segundos := -1.0) -> void:
 	sumiu.emit(self)
 	var dura := float(_regra["afunda_s"]) if segundos < 0.0 else segundos
 	var queda := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	queda.tween_property(_dono, "position:y", -0.9, dura).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	queda.tween_callback(_dono.queue_free)
+	queda.tween_property(_caido, "position:y", -0.9, dura).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	queda.tween_callback(_caido.queue_free)
 	queda.tween_callback(queue_free)
 
 

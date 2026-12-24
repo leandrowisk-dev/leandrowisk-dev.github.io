@@ -40,7 +40,7 @@ func _andar(delta: float, _sem_luta: float) -> void:
 	_sobra += float(regra()["calor_por_s"]) * delta
 	if _sobra >= 1.0:
 		_sobra -= 1.0
-		ganho += (luta.frade as Frade).aquecer(1, int(regra()["brasa_maxima"]))
+		ganho += (luta.heroi_perto(centro) as Frade).aquecer(1, int(regra()["brasa_maxima"]))
 	var ondas: Array = regra()["ondas"]
 	if _onda < ondas.size() and tempo >= float(ondas[_onda]["aos_s"]):
 		if not regra().get("ondas_desligadas", false):

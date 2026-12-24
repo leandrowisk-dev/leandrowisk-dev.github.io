@@ -110,7 +110,7 @@ func _acompanhar(delta: float) -> void:
 		_falta = d
 		_parada = 0.0
 	_parada += delta
-	if luta.frade.position.distance_to(ferro) < float(_m["guarda_do_ferro_m"]) or _correndo_ha > float(_m["desiste_s"]) or _parada > float(_m["sem_avancar_s"]):
+	if luta.heroi_perto(ferro).position.distance_to(ferro) < float(_m["guarda_do_ferro_m"]) or _correndo_ha > float(_m["desiste_s"]) or _parada > float(_m["sem_avancar_s"]):
 		mensageira.voltar_a_luta()
 		_parar(false)
 	elif d <= 1.1:

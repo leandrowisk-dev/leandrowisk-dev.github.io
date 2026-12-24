@@ -184,7 +184,7 @@ func entrar_por(fora: Vector3) -> void:
 
 func avisar() -> void:
 	estado = Estado.AVISA
-	olhar_para(partida.frade.global_position)
+	olhar_para(partida.heroi_perto(position).global_position)
 	agir("alert")
 
 
@@ -371,14 +371,14 @@ func morrer() -> void:
 	partida.queda_na_vila(self)
 
 
-func apanhar(quanto: int, de: Lutador) -> bool:
+func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	var na_lamina := descoberto() or de_costas()
 	var na_guarda := coberto()
 	var antes := vida
-	if not super(quanto, de):
+	if not super(quanto, de, elemento, com):
 		return false
 	partida.dano_na_vila(antes - vida, de)
-	if na_guarda and de == partida.frade:
+	if na_guarda and partida.e_heroi(de):
 		Eventos.golpe_na_guarda.emit(global_position)
 	if na_lamina:
 		Eventos.golpe_na_lamina_presa.emit(global_position)
@@ -408,9 +408,9 @@ func _deve_tropecar() -> bool:
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false
 	# golpe do Venâncio sempre interrompe gente comum; sete lacaios batendo não podem travar ninguém para sempre
-	if ultimo_golpe_de == partida.frade and ficha["tropeca_no_ataque"]:
+	if partida.e_heroi(ultimo_golpe_de) and ficha["tropeca_no_ataque"]:
 		return true
-	return _imune_tropeco <= 0.0 and (ultimo_golpe_de == partida.frade or ficha["tropeca_com_lacaio"])
+	return _imune_tropeco <= 0.0 and (partida.e_heroi(ultimo_golpe_de) or ficha["tropeca_com_lacaio"])
 
 
 func tropecar() -> void:
@@ -450,14 +450,14 @@ func _pensar(delta: float) -> void:
 				andar_ate(passeio)
 				direcao *= float(Dados.tabela("mundo")["conquista"]["bando"]["passeio_vezes"])
 		Estado.FOGE:
-			andar_ate(position + para_longe(partida.frade.global_position) * 4.0)
+			andar_ate(position + para_longe(partida.heroi_perto(position).global_position) * 4.0)
 			if _t <= 0.0:
 				partida.camponeses.erase(self)
 				queue_free()
 		Estado.ENTRA:
 			_entrar(delta)
 		Estado.OUVE:
-			olhar_para(voz.global_position if voz != null and is_instance_valid(voz) and voz != self else partida.frade.global_position)
+			olhar_para(voz.global_position if voz != null and is_instance_valid(voz) and voz != self else partida.heroi_perto(position).global_position)
 		Estado.CERCA:
 			_esperar_a_vez(delta)
 		Estado.CHEGA, Estado.HESITA, Estado.AVANCA:
@@ -499,7 +499,7 @@ func _chamar() -> void:
 	_vai_chamar = false
 	estado = Estado.CHAMA
 	partida.vez.soltar(self)
-	olhar_para(partida.frade.global_position)
+	olhar_para(partida.heroi_perto(position).global_position)
 	agir("alert")
 	Eventos.pediu_ajuda.emit(self)
 	partida.chamar_reforco(self)
@@ -552,11 +552,11 @@ func _usar_o_seu() -> bool:
 	if ficha.has("ordem"):
 		var o: Dictionary = ficha["ordem"]
 		var ouvem := partida.camponeses.filter(func(c: Campones) -> bool: return c != self and c.na_luta() and distancia(c) <= float(o["raio"]))
-		if ouvem.size() < 2 or distancia(partida.frade) > float(o["raio"]) + 2.0:
+		if ouvem.size() < 2 or distancia(partida.heroi_perto(position)) > float(o["raio"]) + 2.0:
 			return false
 		_especial = float(o["recarga_s"])
 		estado = Estado.ORDENA
-		olhar_para(partida.frade.global_position)
+		olhar_para(partida.heroi_perto(position).global_position)
 		agir("alert")
 		Eventos.ordem_anunciada.emit(self, float(o["raio"]), ator.duracao)
 		return true
@@ -576,7 +576,7 @@ func _usar_o_seu() -> bool:
 ## A Corredeira não vem de frente: rodeia o exército e chega por trás do Venâncio.
 func _comecar_volta(alvo: Lutador) -> void:
 	_volta = 0.0
-	if ficha.has("da_a_volta") and alvo == partida.frade:
+	if ficha.has("da_a_volta") and partida.e_heroi(alvo):
 		var lado := 2.2 if partida.sorte.randf() < 0.5 else -2.2
 		_volta = 2.5
 		_volta_ponto = alvo.position + para_longe(alvo.position).rotated(Vector3.UP, lado) * float(ficha["da_a_volta"])
@@ -625,7 +625,7 @@ func _hesitacao() -> float:
 
 ## O Cepo quer o frade, mas bate no lacaio que estiver no caminho dele.
 func _trocar_pela_isca(alvo: Lutador) -> Lutador:
-	if ficha["alvo_preferido"] != "venancio" or alvo != partida.frade:
+	if ficha["alvo_preferido"] != "venancio" or not partida.e_heroi(alvo):
 		return alvo
 	for l in partida.lacaios:
 		if alvejavel(l) and distancia(l) <= float(ficha.get("desvia_para_lacaio_a", 0.0)) and partida.vez.livre(l, self):
@@ -643,7 +643,7 @@ func golpear(alvo: Lutador) -> void:
 		return
 	agir("attack", ritmo_ataque)
 	segurar_pose()
-	if ficha.get("aviso", false) and (alvo == partida.frade or ficha.get("chefe", false)):
+	if ficha.get("aviso", false) and (partida.e_heroi(alvo) or ficha.get("chefe", false)):
 		Eventos.golpe_anunciado.emit(self, alcance, cone, ate_acertar())
 
 
@@ -681,7 +681,7 @@ func pausa() -> float:
 
 
 func ferir(l: Lutador) -> bool:
-	return l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if l != partida.frade else dano, self)
+	return l.apanhar(roundi(float(ficha["dano_em_lacaio"])) if not partida.e_heroi(l) else dano, self)
 
 
 func alvejavel(l: Variant) -> bool:
@@ -710,7 +710,7 @@ func quem_leva() -> Lutador:
 		return _alvo_golpe
 	var outro := alvo_a_frente(alcance, cone)
 	# quem veio no lacaio não acerta o frade por tabela: contra ele são sempre dois, no máximo
-	return null if outro == partida.frade and _alvo_golpe != partida.frade else outro
+	return null if partida.e_heroi(outro) and not partida.e_heroi(_alvo_golpe) else outro
 
 
 func _golpe_no_ponto() -> void:
@@ -766,13 +766,13 @@ func _recuar() -> void:
 	partida.vez.soltar(self)
 	ator.soltar()
 	var d := float(_medo["recuar_distancia"])
-	_destino = position + para_longe(partida.frade.global_position) * d
+	_destino = position + para_longe(partida.heroi_perto(position).global_position) * d
 	estado = Estado.RECUA
 	_t = d / velocidade + 0.15
 
 
 func _escolher_alvo() -> Lutador:
-	var frade := partida.frade
+	var frade := partida.heroi_perto(position)
 	var isca: Lutador = null
 	for l: Variant in prefere:
 		if alvejavel(l) and partida.vez.livre(l, self) and (isca == null or distancia(l) < distancia(isca)):

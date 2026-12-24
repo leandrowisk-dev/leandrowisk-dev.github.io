@@ -1,23 +1,22 @@
 class_name Controle
 extends Node
 ## Liga o jogador ao Venâncio: teclado, controle e polegar viram direção; botões viram pedidos.
+## Cada espaço da barra tem a tecla que a classe diz; a ação leva o nome da habilidade que está nele.
 ## Atacar vale enquanto estiver apertado; os outros valem no toque.
 
-const ACOES: Array[String] = ["atacar", "erguer", "colher", "avancar", "estalar", "cortejo", "usar"]
-const TECLAS := {"avancar": KEY_1, "estalar": KEY_2, "cortejo": KEY_3, "usar": KEY_F}
+const FIXAS: Array[String] = ["atacar", "erguer", "colher", "usar"]
 
 var frade: Frade
 var camera: CameraJogo
 var _dedo_no_ataque := false
+var _acoes := FIXAS + Classe.a_mostra(Classe.atual())
 
 
 func _ready() -> void:
-	for acao: String in TECLAS:
-		if not InputMap.has_action(acao):
-			InputMap.add_action(acao)
-			var tecla := InputEventKey.new()
-			tecla.physical_keycode = TECLAS[acao]
-			InputMap.action_add_event(acao, tecla)
+	_ligar("usar", KEY_F)
+	for e: Dictionary in Classe.atual()["espacos"]:
+		if e["habilidade"] in _acoes:
+			_ligar(e["habilidade"], OS.find_keycode_from_string(e["tecla"]))
 	Eventos.botao_apertado.connect(func(acao: String) -> void:
 		if acao == "atacar":
 			_dedo_no_ataque = true
@@ -32,11 +31,20 @@ func _physics_process(_delta: float) -> void:
 		return
 	frade.direcao = camera.no_chao(Input.get_vector("esquerda", "direita", "cima", "baixo", 0.0))
 	frade.segurando = _dedo_no_ataque or Input.is_action_pressed("atacar")
-	for acao in ACOES:
+	for acao in _acoes:
 		if Input.is_action_just_pressed(acao):
 			_pedir(acao)
 
 
 func _pedir(acao: String) -> void:
-	if frade and is_instance_valid(frade) and acao in ACOES and is_inside_tree() and not get_tree().paused:
+	if frade and is_instance_valid(frade) and acao in _acoes and is_inside_tree() and not get_tree().paused:
 		frade.pedir(acao)
+
+
+func _ligar(acao: String, codigo: Key) -> void:
+	if InputMap.has_action(acao):
+		return
+	InputMap.add_action(acao)
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = codigo
+	InputMap.action_add_event(acao, tecla)

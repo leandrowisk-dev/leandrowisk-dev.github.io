@@ -27,8 +27,10 @@ var escolha: Dictionary = {}
 var arrancados := 0
 ## O jeito dele que as cidades livres já conhecem (`Habito`); "" = nenhum.
 var habito := ""
-## Força com que cada lugar caiu, na ordem.
+## Os lugares que são dele agora: {id: força com que caiu}, na ordem.
 var forcas_tomadas: Dictionary = {}
+## Os que ele já tomou alguma vez neste mundo, mesmo que tenham caído depois: é o que a dificuldade conta.
+var ja_tomou: Dictionary = {}
 var visitas: Dictionary = {}
 var local_atual: Dictionary = {}
 var _nevoa := PackedByteArray()
@@ -57,12 +59,27 @@ func faltam(lugar: String) -> int:
 	return (quarteiroes[lugar] as Array[bool]).count(false)
 
 
+## É dele agora?
 func tomado(lugar: String) -> bool:
 	return forcas_tomadas.has(lugar)
 
 
-func conquistas() -> int:
+## "dele", "retomada" (já foi, a vila tomou de volta) ou "livre".
+func dono_de(lugar: String) -> String:
+	return "dele" if tomado(lugar) else ("retomada" if ja_tomou.has(lugar) else "livre")
+
+
+func quantos_dele() -> int:
 	return forcas_tomadas.size()
+
+
+func vale_inteiro() -> bool:
+	return quantos_dele() == regiao.lugares.size()
+
+
+## Quantos já caíram alguma vez (o `n` das tabelas). Cidade perdida continua contando: a vila não fica mais fraca por ter vencido uma.
+func conquistas() -> int:
+	return ja_tomou.size()
 
 
 ## O quarteirão caiu: marco, chão e janelas mudam. Devolve falso se já era dele.
@@ -81,6 +98,7 @@ func tomar(lugar: String, qual_escolha := "tributo", na_hora := false) -> void:
 	if tomado(lugar):
 		return
 	forcas_tomadas[lugar] = forca(lugar)
+	ja_tomou[lugar] = forcas_tomadas[lugar]
 	escolha[lugar] = qual_escolha
 	(quarteiroes[lugar] as Array[bool]).fill(true)
 	corrupcao.tomar_lugar(regiao.lugar(lugar), na_hora)
@@ -116,8 +134,9 @@ func forca(lugar: String) -> int:
 	if tomado(lugar):
 		return forcas_tomadas[lugar]
 	var f := conquistas() + int(regiao.lugar(lugar).regra["forca"]) + arrancados
-	for antes: int in forcas_tomadas.values():
-		f = maxi(f, antes + 1)
+	for outro: String in ja_tomou:
+		if outro != lugar:
+			f = maxi(f, int(ja_tomou[outro]) + 1)
 	return f
 
 
@@ -212,7 +231,7 @@ func destino_de_viagem(para: String) -> Vector3:
 
 func to_dict() -> Dictionary:
 	return {"regiao": regiao.id, "semente": regiao.semente, "quarteiroes": quarteiroes.duplicate(true), "escolha": escolha.duplicate(), "arrancados": arrancados, "habito": habito,
-		"forcas": forcas_tomadas.duplicate(), "visitas": visitas.duplicate(), "nevoa": Marshalls.raw_to_base64(_nevoa), "abertas": regiao.lugares.reduce(_abertas_de, [])}
+		"forcas": forcas_tomadas.duplicate(), "ja_tomou": ja_tomou.duplicate(), "visitas": visitas.duplicate(), "nevoa": Marshalls.raw_to_base64(_nevoa), "abertas": regiao.lugares.reduce(_abertas_de, [])}
 
 
 func _abertas_de(ate_aqui: Array, l: Planta) -> Array:
@@ -245,3 +264,7 @@ func from_dict(d: Dictionary) -> void:
 		if quarteiroes.has(id):
 			tomar(id, d.get("escolha", {}).get(id, "tributo"), true)
 			forcas_tomadas[id] = int(d["forcas"][id])
+			ja_tomou[id] = forcas_tomadas[id]
+	for id: String in d.get("ja_tomou", {}):
+		if quarteiroes.has(id) and not tomado(id):
+			ja_tomou[id] = int(d["ja_tomou"][id])

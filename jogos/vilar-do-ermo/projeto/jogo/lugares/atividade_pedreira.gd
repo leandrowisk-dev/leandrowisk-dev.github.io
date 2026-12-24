@@ -32,7 +32,7 @@ func _andar(delta: float, _sem_luta: float) -> void:
 	_falta -= delta
 	if _falta <= 0.0:
 		_falta = float(regra()["pedra_a_cada_s"]) - float(regra()["aviso_s"])
-		pedra = {"c": luta.frade.position, "t": 0.0}
+		pedra = {"c": luta.heroi_perto(centro).position, "t": 0.0}
 		luta.perigo = {"c": pedra["c"], "raio": float(regra()["raio_da_pedra"])}
 		Eventos.no_lugar.emit("pedra_avisa", pedra["c"])
 
@@ -50,7 +50,7 @@ func _cair() -> void:
 	for l: Lacaio in luta.lacaios.duplicate():
 		if l.pronto and l.position.distance_to(onde) <= ate:
 			l.apanhar(roundi(float(regra()["dano_em_lacaio"])), null)
-	var f := luta.frade as Frade
+	var f := luta.heroi_perto(centro) as Frade
 	if f.vivo() and f.position.distance_to(onde) <= ate:
 		f.ultimo_agressor = "a pedra"
 		f.apanhar(roundi(float(regra()["dano"]) * forte), null)

@@ -8,13 +8,13 @@
 | `cenas/principal.gd` | O jogo: abertura, pausa, mapa, bolsa, escolhas, vitória do vale, salvar. Cria a `Jornada` e entrega a tela, câmera e som |
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
-| `arte/` | Só desenho: `efeitos`, `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
+| `arte/` | Só desenho: `efeitos`, `rastro` (a luz da ponta da arma), `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
 | `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
-| `addons/pagina_leve/` | Só na exportação: encolhe as texturas do Venâncio, e o relevo e o brilho dos outros |
+| `addons/pagina_leve/` | Só na exportação: encolhe as texturas dos personagens (ver Peso) |
 
 Quem depende de quem em `jogo/`:
 `Atividade` e filhas conhecem até `Bando`, mais o mundo; só `Jornada` e quem está acima dela as conhece.
-`Lutador` ← `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
+`Lutador` ← `Comando`, `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna` ← `Noticias` ← `Jornada` ← `Passeio` e `principal`.
 | Arquivo | Faz |
 |---|---|
 | `jeitos/jeito.gd` e `jeito_*.gd` | O jeito próprio de lutar de um tipo, um arquivo por jeito: `arqueira` (Garça), `vara`, `pa` (Fornada), `ferrador` (Domingos) |
@@ -35,15 +35,62 @@ Quem depende de quem em `jogo/`:
 | `lugares/atividade_*.gd` | Uma por tipo: covas, carvoaria, anta, ermida, arraial, pedreira, moinho |
 | `lugares/atividades.gd` | Todas as da região: passo, botão, cerca, comporta, guardar |
 | `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
+| `comando.gd` | O que é de um jogador: herói, corpo, contas, ordem de Avançar, alvo preferido. `Lutador.dono` liga o lacaio ao corpo |
+| `classe.gd` | Lê `dados/classes/<classe>.json` |
+| `conta.gd` | A conta única dos números (ver Conta) |
+| `registro.gd` | Os efeitos ligados num herói: `quando / se / faz / limite` (ver Efeitos) |
 | `despojos.gd` | Peças no chão, baús, prêmio de três, prêmio dos lugares |
-| `guardar.gd` | O save único `user://mundo.json`: grava ao lado e troca; o ilegível vira cópia |
+| `guardar.gd` | O save único `user://mundo.json` (ver Save) |
 | `partida.gd` | A luta sem mundo: só campo de prova dos testes |
 
 `arte.py` refaz as texturas, `sons.py` os sons.
 
 ## Dados
+`classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
 `regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`.
-A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_dict()` de `Jornada`, mais `conselhos` e `venceu`.
+A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`.
+
+### Dono
+Nada em `jogo/` procura "o" herói. `Palco.meu` é o comando deste aparelho, e só `palco`, `partida`, `jornada`, `controle` e `despojos` o citam
+(`teste_dono.gd` lê os arquivos e acusa quem fugir). Os outros perguntam `comando_de(quem)`, `heroi_perto(ponto)`, `lacaios_de(quem)`, `e_heroi(quem)`.
+Corpo em uso tem `dono`. Sinal que é da tela só sai do herói deste aparelho (`Frade._neste_aparelho`).
+
+### Classe, arma e gesto
+- Classe nova = um arquivo em `dados/classes/`. `espacos`: quatro, na ordem das teclas; `escondido` = lugar guardado que a tela não mostra; `ultimate` à parte.
+- Habilidade: `faz` é o verbo que o código conhece (`mandar_avancar`, `estalar_lacaio`, `erguer_cortejo`); `por_grau` são os números; `elemento` vazio = osso.
+- **Regra e desenho andam separados.** `animacao`, `ritmo` e `_anim_s` dão o tempo, e são os de sempre. `gesto` é o que se vê no lugar dela:
+  `Ator.agir(..., como)` toca o gesto na velocidade que faz o efeito dele cair no mesmo instante. `ator.acao` continua `attack` ou `cast`; o gesto está em `ator.gesto`.
+  Gesto novo nunca muda dano, alcance nem ritmo. Precisa do segundo do efeito em `elenco.json` (o importador lê do `animacao.md`).
+- `sai_de` = ponto do corpo em `pontos` (`osso` e distância dele). `Frade.ponto("mao")` dá o lugar no mundo.
+- `armas.json`, `gestos`: os três golpes emendados. Até 0,38 s do gesto, corte seco; depois, mistura; passou de `emenda_ate_s`, recomeça.
+- `rastro`: fita presa à ponta. No cajado, `ate_alcance` leva a fita até os 2,0 m em que o golpe fere (a ponta só chega a 1,35 a 1,70 m).
+- Lacaio (`regras.json`): `malhas` sorteadas, `golpes.anims` alternados, com sorteio próprio (`Lacaio._aparencia`): nunca use `partida.sorte` para aparência.
+  `malhas_guardadas.elite`: carregada, aquecida e testada, fora do jogo; a queda dela é `death_elite`. O lacaio de elite de hoje usa as três malhas, na escala de `rpg.json`.
+
+### Conta
+`combate.json` diz as partes, a ordem e os tetos. Dentro de uma parte as fontes somam; entre partes multiplicam; do mesmo `tipo` vale só a maior.
+Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avançar multiplica à parte até a árvore entrar.
+Atributos existem, parados em 10: em 10 não mudam nada. `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
+
+### Efeitos
+`efeitos.json` tem a lista fechada de nomes; nome fora dela é erro. `Registro.ligar(id, efeito)`, `aconteceu(quando, dados)`, `durante(nome)`.
+O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: `Registro.ensinar(nome, chamada)`. O exemplo `ordem_que_rende` está provado em teste e fora do jogo.
+
+### Modelos por id
+`Dados.modelo("venancio-cardo/peito/2")`; `slug` = corpo, `slug/encaixe/nivel` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
+`Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. Hoje há um pedido só, `"vale"`, com tudo (`Aquecimento.modelos`):
+nada muda. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
+Os níveis 0 a 6 têm modelo. Se faltar o de um nível, `Ator.nivel_com_modelo` mostra a melhor peça abaixo; a ficha não muda.
+
+### Save (`user://mundo.json`, versão 3)
+`{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; na cidade, `ja_tomou` (não volta atrás) e `dono` (de quem é agora) são separados,
+e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
+- v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: `_de_3_para_4`, na fila de `Guardar.migrar`.
+- `mundo-anterior.json` é o de instantes antes: estragou o principal, abre esse. O ilegível vira cópia.
+- Save de versão mais nova que o jogo: abre sem gravar por cima. Campo desconhecido volta para o arquivo como veio.
+- Testes com saves de verdade: `salvo_v2_no_meio.json`, `salvo_v2_vale_zerado.json`, `progresso_v1_ponte_tomada.json`.
+
+### Notas por arquivo
 
 - `defesas.json`: um bloco por tipo de lugar; `ligada: false` tira a defesa inteira. Lista `..._por_n` = com 0, 1 e 2 ou mais conquistas.
 - Save, campos novos: `emprestados`, `noticias` e, por cidade, `defesa`, `cartao`, `tempo`. Save antigo abre sem eles: `testes/salvo_v2_vale_zerado.json` é um de verdade.
@@ -86,14 +133,17 @@ A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`. Save: `to_di
 - `camera_jogo.gd`: `olhar_tambem(ponto, segundos, parte, recua)` divide o quadro com outro ponto.
 - `robo.gd`: `por_foto` no `robo.json` (desenhos em cada foto); na saída o jogo para antes de calar os sons. Sem isso, um golpe no último quadro dava "resources still in use".
 
-Servem para todo jogo: `ator.gd`, `robo.gd`, `enquadrar_pelas_regras()` e `interface/toque.gd` (o `Button` só ouve o primeiro dedo).
+- `ator.gd`: `agir(..., como)`, `ponto(osso)`, `so_malha(nome)`, `falta_para_o_impacto()`. `dados.gd`: `modelo`, `precisar`, `dispensar`.
+- `eventos.gd`: `lacaio_golpeou`, `habilidade_saiu(nome, onde)`, `recarga_mudou`.
+
+Servem para todo jogo: `ator.gd`, `dados.gd`, `robo.gd`, `enquadrar_pelas_regras()` e `interface/toque.gd` (o `Button` só ouve o primeiro dedo).
 
 ## Aquecimento (`cenas/aquecimento.gd`)
 Na web, a placa só monta o sombreador (programa) quando o material é desenhado pela primeira vez, e o quadro espera. Por isso, antes da
 abertura, tudo é desenhado uma vez por baixo do pano, na câmera e na luz do jogo, e os materiais ficam guardados (solto o último, o programa se perde).
 
 - **Entra sozinho:** inimigo (`regras.json`, `rpg.json`), raridade, peça com modelo (`elenco.json`), som da pasta `sons/`, material de `Blocos`.
-- **Entra à mão:** efeito novo em `Efeitos.ensaiar()`, pela função que o jogo usa; tela nova em `Hud.telas()` e `Hud.ensaiar()`; malha solta nova em `Aquecimento.lista()` (objetos de `soltos`, como a flecha, já entram sozinhos).
+- **Entra à mão:** efeito novo em `Efeitos.ensaiar()`, pela função que o jogo usa; tela nova em `Hud.telas()` e `Hud.ensaiar()`; malha de personagem com várias em `regras.json` (as do lacaio já entram); malha solta nova em `Aquecimento.lista()` (objetos de `soltos`, como a flecha, já entram sozinhos).
 - **Se alguém esquecer:** todo roteiro do robô falha com "fora do aquecimento: ..." (`principal.sem_aquecer()`), e `teste_aquecimento.gd` confere as listas.
 - O relógio quase para no ensaio (`DEVAGAR`): com um quadro demorado, efeito curto sumiria sem ter sido desenhado.
 - `Shader.new()` por objeto monta um programa por objeto. Divida um só, como `aviso_no_chao.gd`.
@@ -136,10 +186,10 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 ## Robô: o que ele pode chamar na cena principal
 - **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `calor`, `calor_maximo`, `lacaios`, `contas`, `inimigos`, `corpos`,
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
-  `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
+  `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `gesto_valendo` (o gesto no instante do efeito), `lacaio_golpeia`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou, feita), `coluna_restam`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
-- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
+- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega, inimigo_novo(tipo, m), derrubar_o_novo),
@@ -209,10 +259,11 @@ Diferenças de uma ou duas mortes em 16 jornadas são acaso; só a do iniciante 
 Covas: o iniciante acerta em 8 de 20.
 
 ## Peso
-- Pior quadro permitido (roteiro `peso`): 120 desenhos e 204 mil triângulos.
+- Pior quadro permitido (roteiro `peso`, 7 lacaios de malhas misturadas e 8 inimigos): **96 desenhos, 129 mil triângulos, 125 MB de vídeo**. Com o Venâncio cheio: 120, 204 mil e 155.
 - Coluna em cena, com 8 deles e 5 lacaios: 122 desenhos, 166 mil triângulos.
 - Aviso conhecido: em `coluna-chega`, o primeiro quadro depois de fechar e abrir o jogo no Casal conta uns 360 desenhos; o seguinte já tem 92.
   Acontece também sem coluna (345). Causa não achada; veja `por_foto` no `robo.json`.
-- Página: **45,0 MB**, com quatro modelos novos. Sem emagrecer daria 51,4. O que devolveu espaço: `--enxuto` (malhas de longe e de sombra, que o jogo não usa), 1,2 MB;
-  `addons/pagina_leve`, que encolhe para 256 pixels as texturas do Venâncio (brilho e metal, 128) e, nos outros, só relevo e brilho, 5 MB. Só no pacote exportado.
+- Página: **41,3 MB com os níveis 0 a 6** (era 45,0 só com 0 a 3). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e
+  `addons/pagina_leve`, só no pacote exportado: relevo e brilho com 256 pixels; nas peças de kit, cor 256, brilho 128, e relevo 128 em bota, luva e calça.
+  Cada textura pesa pelo tamanho, não pelo desenho. Os níveis 4 a 6 custam perto de 6 MB e ainda não caem no jogo: primeiros candidatos a pacote separado.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.

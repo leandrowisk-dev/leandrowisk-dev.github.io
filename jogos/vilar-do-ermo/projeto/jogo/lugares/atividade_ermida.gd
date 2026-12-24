@@ -35,7 +35,7 @@ func rotulo() -> String:
 
 
 func gesto() -> Dictionary:
-	var c := float(Dados.ficha(Dados.tabela("regras")["venancio"]["slug"])["impactos"]["cast"])
+	var c := float(luta.heroi_perto(centro).ator.ficha["impactos"]["cast"])
 	return {"anim": "cast", "ritmo": c / float(regra()["apagar_s"]), "efeito": c}
 
 
@@ -72,8 +72,8 @@ func _esfriar(delta: float) -> void:
 	_frio_s += delta * -float(regra()["calor_por_s"])
 	if _frio_s >= 1.0:
 		_frio_s -= 1.0
-		if luta.frade.vida > int(regra()["calor_minimo"]):
-			(luta.frade as Frade).mudar_calor(-1)
+		if luta.heroi_perto(centro).vida > int(regra()["calor_minimo"]):
+			(luta.heroi_perto(centro) as Frade).mudar_calor(-1)
 
 
 func _por_guarda() -> void:

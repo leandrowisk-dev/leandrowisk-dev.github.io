@@ -33,8 +33,13 @@ var nome := ""
 var max_atacantes := 1
 ## Segundos que ainda fica preso no lugar por um golpe (pode bater, não anda).
 var agarrado := 0.0
+## De quem ele é: o lacaio é de quem o ergueu. Vazio = de ninguém (os heróis e a vila).
+var dono: Lutador
 ## Quem deu o último golpe que valeu.
 var ultimo_golpe_de: Lutador
+## O que trazia o último golpe: o elemento (vazio = osso) e de onde veio ("golpe", o nome da habilidade, "lacaio"...).
+var ultimo_elemento := ""
+var ultimo_com := ""
 var _imune_tropeco := 0.0
 var _empurrao := Vector3.ZERO
 
@@ -73,8 +78,8 @@ func preso() -> bool:
 	return ator.ocupado() and ator.tempo < livre_em
 
 
-func agir(acao: String, ritmo := 1.0, livre := INF, marcos := {}) -> bool:
-	if not ator.agir(acao, ritmo, marcos):
+func agir(acao: String, ritmo := 1.0, livre := INF, marcos := {}, como := {}) -> bool:
+	if not ator.agir(acao, ritmo, marcos, Ator.MISTURA, como):
 		return false
 	livre_em = livre
 	return true
@@ -87,9 +92,11 @@ func atacar() -> bool:
 
 
 ## Tira vida. Devolve se o golpe valeu. Quem tem regra própria muda `_medir` e `_deve_tropecar`.
-func apanhar(quanto: int, de: Lutador) -> bool:
+func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	if not vivo():
 		return false
+	ultimo_elemento = elemento
+	ultimo_com = com
 	var valor := _medir(quanto, de)
 	if valor <= 0:
 		return false

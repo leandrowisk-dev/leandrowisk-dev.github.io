@@ -75,9 +75,12 @@ func lista() -> Array[Dictionary]:
 	for slug: String in Dados.tabela("elenco"):
 		var soltos: Dictionary = Dados.ficha(slug).get("soltos", {})
 		for nome: String in soltos:
-			l.append({"nome": "solto:" + nome, "faz": func() -> void: _palco.add_child(_no_lugar(Flecha.desenho(soltos[nome]), 0, 1)), "quadros": 0})
+			l.append({"nome": "solto:" + nome, "faz": func() -> void: _palco.add_child(_no_lugar(Flecha.desenho("%s/%s" % [slug, nome]), 0, 1)), "quadros": 0})
 	for elite: bool in [false, true]:
 		l.append({"nome": "lacaio:" + ("elite" if elite else "comum"), "faz": _lacaio.bind(elite), "quadros": 0})
+	var dele: Dictionary = Dados.tabela("regras")["lacaio"]
+	for malha: String in (dele["malhas"] as Array) + (dele["malhas_guardadas"] as Dictionary).keys():
+		l.append({"nome": "malha:" + malha, "faz": _malha.bind(dele["slug"], malha), "quadros": 0})
 	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
 		l.append({"nome": "raridade:" + r, "faz": func() -> void: _palco.add_child(_no_lugar(partida.despojos.desenhar(r), 1, 0)), "quadros": 0})
 	for k in kits():
@@ -88,6 +91,14 @@ func lista() -> Array[Dictionary]:
 		l.append({"nome": "tela:" + tela, "faz": hud.ensaiar.bind(tela), "quadros": 1})
 	l.append({"nome": "tela:mapa", "faz": _mapa, "quadros": 1})
 	return l
+
+
+## Os modelos que o vale usa, por id. Outra região há de ter a sua lista, e a troca solta o que só esta pedia.
+static func modelos() -> Array[String]:
+	var ids: Array[String] = []
+	for slug: String in Dados.tabela("elenco"):
+		ids.append_array(Dados.modelos_de(slug))
+	return ids
 
 
 static func inimigos() -> Array[String]:
@@ -102,7 +113,7 @@ static func inimigos() -> Array[String]:
 ## [encaixe, nível] de toda peça que tem modelo.
 static func kits() -> Array[Array]:
 	var saida: Array[Array] = []
-	var todos: Dictionary = Dados.ficha(Dados.tabela("regras")["venancio"]["slug"])["kits"]
+	var todos: Dictionary = Dados.ficha(Classe.atual()["slug"])["kits"]
 	for encaixe: String in todos:
 		for n: String in todos[encaixe]:
 			saida.append([encaixe, int(n)])
@@ -112,6 +123,7 @@ static func kits() -> Array[Array]:
 func rodar() -> void:
 	var comeco := Time.get_ticks_msec()
 	_avisar_pagina(true)
+	Dados.precisar("vale", modelos())
 	var todos := lista()
 	var modo := efeitos.process_mode
 	efeitos.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -203,6 +215,16 @@ func _lacaio(elite: bool) -> void:
 	_palco.add_child(l)
 	SombraSimples.vestir(l)
 	l.ator.levantar()  # senão ficaria debaixo da terra
+
+
+func _malha(slug: String, malha: String) -> void:
+	var a := Ator.new()
+	a.position = _lugar(-1.0, 0.0)
+	_palco.add_child(a)
+	a.carregar(slug)
+	a.so_malha(malha)
+	for m in a.malhas:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _peca(encaixe: String, nivel: int) -> void:

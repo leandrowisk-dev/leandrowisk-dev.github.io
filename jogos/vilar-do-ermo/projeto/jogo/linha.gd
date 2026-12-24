@@ -215,10 +215,10 @@ func estouro(quem: Array[Lutador]) -> void:
 
 func _ver_costas(delta: float) -> bool:
 	var r: Dictionary = _d["pelas_costas"]
-	var v := luta.frade.position - centro
+	var v := luta.heroi_perto(centro).position - centro
 	v.y = 0.0
 	var atras := v.length() > _raio + float(r["atras_m"]) and v.length() < float(r["ate_m"]) and v.z < 0.0 and absf(atan2(v.x, -v.z)) < 1.35 \
-			and not luta.acabou() and (luta.terreno as TerrenoMundo).em_reta(luta.frade.position, centro + Vector3(0, 0, -_raio - 0.6))
+			and not luta.acabou() and (luta.terreno as TerrenoMundo).em_reta(luta.heroi_perto(centro).position, centro + Vector3(0, 0, -_raio - 0.6))
 	_costas = _costas + delta if atras else 0.0
 	if _costas < float(r["por_s"]):
 		return false
@@ -227,7 +227,7 @@ func _ver_costas(delta: float) -> bool:
 	var todos: Array = guardas.values() + capatazes + fundo
 	desfazer()
 	for c: Campones in todos:
-		c.espantar(luta.frade.position, float(r["espanto_s"]), 0.0)
+		c.espantar(luta.heroi_perto(centro).position, float(r["espanto_s"]), 0.0)
 	Eventos.linha_abriu.emit("costas", centro + Vector3(0, 0, -_raio))
 	return true
 
@@ -298,7 +298,7 @@ func _na_faixa(l: Lutador, n: int) -> bool:
 
 
 func _dele() -> Array[Lutador]:
-	var saida: Array[Lutador] = [luta.frade]
+	var saida := luta.herois()
 	for l: Lacaio in luta.lacaios:
 		if l.pronto and l.vivo():
 			saida.append(l)
@@ -368,12 +368,12 @@ func _apagar() -> void:
 ## De frente ninguém passa entre dois que estão nas vagas.
 func _barrar() -> void:
 	var folga := float(_d["ninguem_passa_m"])
-	var a := _no_arco(luta.frade.position)
+	var a := _no_arco(luta.heroi_perto(centro).position)
 	if absf(a.y - _raio) >= folga:
 		return
 	for n: int in guardas:
 		var p := _pedaco(n)
 		if a.x >= p.x and a.x < p.y and (guardas[n] as Campones).na_vaga():
 			var r := _raio + (folga if a.y > _raio else -folga)
-			luta.frade.position = luta.terreno.limitar(luta.frade.position, centro + Vector3(sin(a.x), 0, -cos(a.x)) * r, 0.35)
+			luta.heroi_perto(centro).position = luta.terreno.limitar(luta.heroi_perto(centro).position, centro + Vector3(sin(a.x), 0, -cos(a.x)) * r, 0.35)
 			return

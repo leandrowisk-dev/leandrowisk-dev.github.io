@@ -118,7 +118,7 @@ func _pisar(qual: int, calmo: bool) -> void:
 func _errar() -> void:
 	erros += 1
 	_erro_s = 0.8
-	Eventos.no_lugar.emit("cova_errada", luta.frade.position)
+	Eventos.no_lugar.emit("cova_errada", luta.heroi_perto(centro).position)
 	var e: Dictionary = regra()["erro"]
 	if erros >= int(regra()["erros_maximo"]):
 		zerar(float(regra()["fecha_s"]), "errou")

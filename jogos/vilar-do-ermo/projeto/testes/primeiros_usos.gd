@@ -161,7 +161,7 @@ func _exercito() -> void:
 	await _duas("Lacaio de elite", func() -> void: _p.nascer_do_marco(_f.position + Vector3(-1, 0, 1), true), 1.8)
 	await _duas("Sobe de nível", func() -> void: _jogo.call("dar_niveis", 2), 1.2)
 	_jogo.call("dar_niveis", 2)
-	for h: String in Dados.tabela("rpg")["habilidades"]:
+	for h: String in Classe.atual()["habilidades"]:
 		if h.begins_with("_") or not _f.habilidades.has(h):
 			continue
 		for vez in [1, 2]:

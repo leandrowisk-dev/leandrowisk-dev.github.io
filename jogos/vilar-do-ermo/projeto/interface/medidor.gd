@@ -26,7 +26,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	baixo = float(Dados.tabela("regras")["venancio"]["calor_baixo"])
+	baixo = float(Classe.atual()["recurso"]["baixo"])
 	total = int(Dados.tabela("regras")["limites"]["lacaios_vivos"])
 	Eventos.contas_maximas.connect(func(n: int) -> void: total = n)
 	Eventos.partida_comecou.connect(func(c: int, m: int) -> void:

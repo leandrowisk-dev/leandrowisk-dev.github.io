@@ -24,6 +24,9 @@ Conferido na nuvem com o projeto-base; o que não foi conferido está dito.
   sem trocar de ramo nem tocar em `personagens/`, e fixa o commit em `elenco.json`; quem sincroniza depois recebe os mesmos arquivos.
   `--soltos flecha` traz um objeto de `props/` (em `ficha["soltos"]`), `--sem work-loop` deixa de fora ação que o jogo não usa,
   `--enxuto` tira as malhas de longe e de sombra (só com câmera fixa e sombra simples).
+  `--acoes attack_1,order` cola no corpo ações entregues em `acoes/*.glb`; `--modelo nome` escolhe outro `.glb` da pasta (ex.: o de várias malhas).
+  Kits: `kits/glb_leve/` tem preferência sobre `kits/glb/` (`--cheia` inverte).
+- Trocar a animação sem mexer na luta: `Ator.agir(nome, ritmo, marcos, mistura, {"anim": gesto})` (em `vilar-do-ermo`). A regra segue o tempo de `nome`; só o desenho muda.
 - Golpe ligeiro demais para se ler: `Ator.segurar(pose, segundos)` para o corpo na antecipação e solta no ritmo de sempre. É melhor que câmera lenta.
 - Kits: toda peça usa o esqueleto do corpo. O nível 0 é o visual de origem.
 - `projeto/elenco/` é cópia e não vai para o git. Texturas viram Basis Universal, que ocupam
@@ -33,7 +36,7 @@ Conferido na nuvem com o projeto-base; o que não foi conferido está dito.
 | Item | Medido |
 |---|---|
 | Personagem leve (textura 512) | 5 mil triângulos, 1 material, 1,5 MB |
-| Venâncio com kits (cheio, sem versão leve) | dezenas de materiais; sozinho usa a maior parte do teto de desenhos |
+| Venâncio leve com kits | até 29.850 triângulos, 7 desenhos |
 | Godot na web | 13 MB de download antes do jogo |
 
 Teto: 150 desenhos e 250 mil triângulos por quadro; página até 50 MB. Sombra dobra a conta.
@@ -49,6 +52,15 @@ Fps em celular real não foi medido: aqui o desenho é feito pelo processador.
 
 - O `Button` da Godot só ouve o primeiro dedo: com o polegar no direcional, os outros botões não
   respondem. Copie `interface/toque.gd` e `nucleo/robo.gd` de `jogos/vilar-do-ermo/projeto/`.
+
+## Pacote separado na web, sem threads (provado no Chromium)
+Um `.pck` pode ser baixado e aberto com o jogo rodando, e os modelos dele entram em cena:
+1. Segunda predefinição em `export_presets.cfg` com `export_filter="resources"` e só os arquivos do pacote; a principal os exclui. `godot --export-pack Nome saida.pck`.
+2. `HTTPRequest` baixa sem prender o jogo; grave em `user://` e chame `ProjectSettings.load_resource_pack(caminho, true)`. Com `false`, abre mas enche o registro de avisos de UID.
+3. A página do Claude não serve `.pck`: vai como `.json` (base64 de gzip), e o jogo desfaz com `Marshalls.base64_to_raw(...).decompress(tamanho, FileAccess.COMPRESSION_GZIP)`.
+
+Medido aqui com um modelo (pacote de 2,4 MB, 3,2 em `.json`): desfazer prende 0,32 s, abrir 0, ler o modelo 0,13 s. Parta em pedaços pequenos, atrás de uma tela.
+O pacote tem de sair da mesma exportação que o jogo: guarde a versão no nome dele.
 
 ## Android
 Ainda não montado: precisa do Android SDK, e o site dele (`dl.google.com`) está fora da rede

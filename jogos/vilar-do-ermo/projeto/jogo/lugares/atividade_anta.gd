@@ -30,13 +30,13 @@ func rotulo() -> String:
 
 
 func _ate_ele(p: Vector3) -> float:
-	return luta.frade.position.distance_to(p)
+	return luta.heroi_perto(centro).position.distance_to(p)
 
 
 func gesto() -> Dictionary:
 	if rotulo() != "Pegar":
 		return {}
-	var c: Dictionary = Dados.ficha(Dados.tabela("regras")["venancio"]["slug"])["impactos"]
+	var c: Dictionary = luta.heroi_perto(centro).ator.ficha["impactos"]
 	return {"anim": "cast", "ritmo": float(c["cast"]) / float(regra()["pegar_s"]), "efeito": float(c["cast"])}
 
 
@@ -124,7 +124,7 @@ func _boca() -> Vector3:
 
 ## No corredor ou debaixo da pedra grande.
 func _la_dentro() -> bool:
-	return luta.frade.position.distance_to(ponto("dentro")) < 3.4
+	return luta.heroi_perto(centro).position.distance_to(ponto("dentro")) < 3.4
 
 
 ## Dentro do corredor ou da câmara, atrás de onde a pedra assenta?

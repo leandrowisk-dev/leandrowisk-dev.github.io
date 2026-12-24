@@ -60,7 +60,8 @@ func teste_vestir_troca_com_a_do_corpo() -> void:
 
 func teste_salvo_estragado_vira_copia() -> void:
 	var r: Dictionary = Dados.tabela("rpg")["salvar"]
-	for texto: String in ["{quebrado", "[1]", "{\"versao\": 99}"]:
+	Guardar.apagar()
+	for texto: String in ["{quebrado", "[1]", "{\"versao\": 2}", "{\"versao\": 3, \"heroi\": \"h1\"}"]:
 		var a := FileAccess.open(r["arquivo"], FileAccess.WRITE)
 		a.store_string(texto)
 		a.close()

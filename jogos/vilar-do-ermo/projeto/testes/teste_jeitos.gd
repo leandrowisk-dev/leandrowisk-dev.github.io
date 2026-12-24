@@ -203,7 +203,7 @@ func teste_o_aperto_de_quem_nao_caiu_some_com_a_primeira_morte() -> void:
 	add_child(j)
 	await passos(2)
 	igual(j.dureza_dos_especiais(), 1.0, "sem cidade tomada, normal")
-	j.mundo.forcas_tomadas["casal_do_souto"] = 0
+	j.mundo.ja_tomou["casal_do_souto"] = 0
 	confere(j.mundo.conquistas() == 1, "uma cidade")
 	confere(j.dureza_dos_especiais() > 1.0, "sem cair, aperta")
 	j.mortes = 1

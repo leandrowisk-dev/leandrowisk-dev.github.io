@@ -1,14 +1,42 @@
 class_name Guardar
 extends RefCounted
-## O save único do mundo (user://mundo.json). Grava ao lado e troca; o ilegível vira cópia, nunca some.
+## O save (user://mundo.json, versão 3): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
+## migra os antigos em fila e nunca apaga o que não entende.
+##
+## O resto do jogo só conhece a partida: o dicionário de `Jornada.to_dict()`, mais `conselhos` e `venceu`.
+## `arrumar` põe a partida no formato do arquivo; `da_partida` faz o caminho de volta.
+
+enum Situacao { VAZIO, ABERTO, MIGRADO, RECUPERADO, ESTRAGADO, MAIS_NOVO }
+
+const H1 := "h1"
+## O que anda com o herói de um mundo para outro.
+const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
+## O que é do mundo inteiro, e não de uma região.
+const DO_MUNDO: Array[String] = ["tempo", "mortes"]
+## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
+const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "brasa": 0, "elites": 0,
+	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "pendente": {}, "conquistas": {},
+	"conselhos": [], "venceu": false}
+const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "graus": {}, "treinos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
+	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": []}
+const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
+
+## Como foi a última leitura: a abertura conta para o jogador.
+static var situacao := Situacao.VAZIO
+## O arquivo é de um jogo mais novo que este: nada é gravado por cima.
+static var trancado := false
+## O arquivo como foi lido: campo que este jogo não conhece volta para ele ao gravar.
+static var _lido: Dictionary = {}
 
 
 static func existe() -> bool:
-	return FileAccess.file_exists(_r()["arquivo"])
+	return FileAccess.file_exists(_r()["arquivo"]) or FileAccess.file_exists(_r()["anterior"])
 
 
-static func gravar(d: Dictionary) -> void:
-	d["versao"] = int(_r()["versao"])
+static func gravar(partida: Dictionary) -> void:
+	if trancado:
+		return
+	var d := arrumar(partida, _lido)
 	var arquivo: String = _r()["arquivo"]
 	var arq := FileAccess.open(arquivo + ".novo", FileAccess.WRITE)
 	if arq == null:
@@ -16,30 +44,173 @@ static func gravar(d: Dictionary) -> void:
 		return
 	arq.store_string(JSON.stringify(d))
 	arq.close()
+	if FileAccess.file_exists(arquivo):
+		DirAccess.rename_absolute(arquivo, _r()["anterior"])
 	DirAccess.rename_absolute(arquivo + ".novo", arquivo)
+	_lido = d
 	Eventos.jogo_salvo.emit()
 
 
-## O que estava salvo, ou vazio. Arquivo estragado ou de outra versão é posto de lado.
+## A partida salva, já no formato de hoje, ou vazio. Se o arquivo não abre, vale o anterior, de instantes antes.
 static func ler() -> Dictionary:
-	if not existe():
-		return {}
-	var j := JSON.new()
-	if j.parse(FileAccess.get_file_as_string(_r()["arquivo"])) == OK and j.data is Dictionary \
-			and int(j.data.get("versao", 0)) == int(_r()["versao"]) and j.data.get("mundo") is Dictionary and j.data.get("heroi") is Dictionary:
-		return j.data
-	DirAccess.rename_absolute(_r()["arquivo"], _r()["copia_do_ilegivel"])
+	situacao = Situacao.VAZIO
+	trancado = false
+	_lido = {}
+	for caminho: String in [_r()["arquivo"], _r()["anterior"]]:
+		if not FileAccess.file_exists(caminho):
+			continue
+		var j := JSON.new()
+		var cru: Dictionary = j.data if j.parse(FileAccess.get_file_as_string(caminho)) == OK and j.data is Dictionary else {}
+		var versao := _inteiro(cru.get("versao"), 0)
+		if versao > int(_r()["versao"]):
+			situacao = Situacao.MAIS_NOVO
+			trancado = true
+			return {}
+		var d := migrar(cru)
+		if not d.is_empty():
+			if versao < int(_r()["versao"]):
+				DirAccess.copy_absolute(caminho, String(_r()["copia_da_versao"]) % versao)
+			situacao = Situacao.RECUPERADO if situacao == Situacao.ESTRAGADO else (Situacao.MIGRADO if versao < int(_r()["versao"]) else Situacao.ABERTO)
+			_lido = d
+			return da_partida(d)
+		if caminho == _r()["arquivo"]:
+			DirAccess.rename_absolute(caminho, _r()["copia_do_ilegivel"])
+		situacao = Situacao.ESTRAGADO
 	return {}
 
 
 static func apagar() -> void:
-	if existe():
-		DirAccess.remove_absolute(_r()["arquivo"])
+	for caminho: String in [_r()["arquivo"], _r()["anterior"]]:
+		if FileAccess.file_exists(caminho):
+			DirAccess.remove_absolute(caminho)
+	trancado = false
+	_lido = {}
 
 
-## Quem tomou o largo na versão da ponte leva a peça de couro que ganhou.
+# --- migração: uma função por salto, em fila ---
+
+## O save de qualquer versão no formato de hoje, ou vazio se não dá para entender.
+static func migrar(cru: Dictionary) -> Dictionary:
+	var d := cru.duplicate(true)
+	if _inteiro(d.get("versao"), 0) < 3:
+		d = _de_2_para_3(d)
+	return d if _serve(d) else {}
+
+
+## O conteúdo de um save de qualquer versão, já como partida (testes e ferramentas; o jogo usa `ler`).
+static func entender(cru: Dictionary) -> Dictionary:
+	var d := migrar(cru)
+	return {} if d.is_empty() else da_partida(d)
+
+
+## Tudo num monte só vira herói de um lado e mundo do outro.
+static func _de_2_para_3(d: Dictionary) -> Dictionary:
+	if not d.get("heroi") is Dictionary or not d.get("mundo") is Dictionary:
+		return {}
+	var heroi: Dictionary = d["heroi"]
+	var mundo: Dictionary = d["mundo"]
+	var forcas: Dictionary = mundo["forcas"] if mundo.get("forcas") is Dictionary else {}
+	# até aqui, "conquistas" queria dizer três coisas: contas ganhas, cidades que já pagaram e cidades dele
+	heroi["contas_ganhas"] = maxi(_inteiro(heroi.get("conquistas"), 0), forcas.size())
+	heroi["ja_tomou"] = forcas.keys()
+	heroi.erase("conquistas")
+	mundo["ja_tomou"] = forcas.duplicate()
+	d.erase("versao")
+	return arrumar(d, {})
+
+
+static func _serve(d: Dictionary) -> bool:
+	if not (d.get("heroi") is String and d.get("herois") is Dictionary and d.get("mundos") is Dictionary):
+		return false
+	var m: Variant = d["mundos"].get(d["heroi"])
+	return d["herois"].get(d["heroi"]) is Dictionary and m is Dictionary and m.get("regioes") is Dictionary \
+		and m["regioes"].get(m.get("regiao")) is Dictionary and m["regioes"][m["regiao"]].get("mundo") is Dictionary
+
+
+# --- os dois formatos ---
+
+## Da partida para o arquivo. `velho`: o que estava no arquivo; campo dele que este jogo não conhece fica.
+static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
+	var p := partida.duplicate(true)
+	var quem: String = velho.get("heroi", H1)
+	var heroi: Dictionary = p["heroi"]
+	heroi["vale_tomado"] = p.get("venceu", false)
+	heroi["brasa"] = p.get("brasa", 0)
+	heroi["exercito"] = {}
+	for campo in DO_EXERCITO:
+		heroi["exercito"][campo] = p.get(campo, 0)
+	var regiao: String = p["mundo"].get("regiao", _r()["regiao_padrao"])
+	var mundo := {"regiao": regiao, "regioes": {}}
+	for campo in DO_MUNDO:
+		mundo[campo] = p.get(campo, 0)
+	var conselhos: Variant = p.get("conselhos", [])
+	for campo: String in ["heroi", "venceu", "brasa", "conselhos"] + DO_EXERCITO + DO_MUNDO:
+		p.erase(campo)
+	mundo["regioes"][regiao] = p
+	var d := {"versao": int(_r()["versao"]), "heroi": quem, "herois": {quem: heroi}, "mundos": {quem: mundo}, "conselhos": conselhos}
+	_devolver(d, velho, quem, regiao)
+	for par: Array in [["heroi", heroi], ["mundo", mundo], ["regiao", p]]:
+		(par[1] as Dictionary).merge((_r()["reservado"][par[0]] as Dictionary).duplicate(true))
+	return d
+
+
+## Do arquivo para a partida.
+static func da_partida(d: Dictionary) -> Dictionary:
+	var heroi: Dictionary = d["herois"][d["heroi"]].duplicate(true)
+	var mundo: Dictionary = d["mundos"][d["heroi"]]
+	var p: Dictionary = mundo["regioes"][mundo["regiao"]].duplicate(true)
+	var exercito: Dictionary = heroi["exercito"] if heroi.get("exercito") is Dictionary else {}
+	for campo in DO_EXERCITO:
+		p[campo] = exercito.get(campo, 0)
+	for campo in DO_MUNDO:
+		p[campo] = mundo.get(campo, 0)
+	p["venceu"] = heroi.get("vale_tomado", false)
+	p["brasa"] = heroi.get("brasa", 0)
+	p["conselhos"] = d.get("conselhos", [])
+	p["heroi"] = _so(heroi, TIPOS_DO_HEROI)
+	p["mundo"] = _so(p["mundo"], TIPOS_DO_MUNDO)
+	p = _so(p, TIPOS)
+	for id: String in (p.get("conquistas", {}) as Dictionary).keys():
+		if not p["conquistas"][id] is Dictionary:
+			p["conquistas"].erase(id)
+	return p
+
+
+## Campo que este jogo não conhece volta para o arquivo, no mesmo lugar. Outros heróis, mundos e regiões também.
+static func _devolver(novo: Dictionary, velho: Dictionary, quem: String, regiao: String) -> void:
+	var caminhos: Array[Array] = [[], ["herois"], ["herois", quem], ["mundos"], ["mundos", quem], ["mundos", quem, "regioes"], ["mundos", quem, "regioes", regiao],
+		["mundos", quem, "regioes", regiao, "mundo"], ["mundos", quem, "regioes", regiao, "conquistas"]]
+	for id: String in novo["mundos"][quem]["regioes"][regiao].get("conquistas", {}):
+		caminhos.append(["mundos", quem, "regioes", regiao, "conquistas", id])
+	for caminho in caminhos:
+		var a: Variant = novo
+		var b: Variant = velho
+		for passo: String in caminho:
+			a = a.get(passo) if a is Dictionary else null
+			b = b.get(passo) if b is Dictionary else null
+		if a is Dictionary and b is Dictionary:
+			(a as Dictionary).merge(b)
+
+
+## O mesmo dicionário, sem os valores de tipo errado nos campos conhecidos.
+static func _so(d: Dictionary, tipos: Dictionary) -> Dictionary:
+	for campo: String in tipos:
+		if d.has(campo) and not _do_tipo(d[campo], tipos[campo]):
+			d.erase(campo)
+	return d
+
+
+static func _do_tipo(v: Variant, modelo: Variant) -> bool:
+	return v is int or v is float if modelo is int else typeof(v) == typeof(modelo)
+
+
+static func _inteiro(v: Variant, se_nao: int) -> int:
+	return int(v) if v is int or v is float else se_nao
+
+
+## Quem tomou o largo na versão da ponte (a primeira, em `user://progresso.json`) leva a peça de couro que ganhou.
 static func heranca() -> Dictionary:
-	if int(Dados.progresso.get("kit", 0)) < 1:
+	if _inteiro(Dados.progresso.get("kit"), 0) < 1:
 		return {}
 	var antiga: Dictionary = _r()["progresso_antigo"]["se_kit_1"]
 	return {"encaixe": antiga["encaixe"], "nivel": int(antiga["nivel"]), "raridade": antiga["raridade"], "extras": {}}

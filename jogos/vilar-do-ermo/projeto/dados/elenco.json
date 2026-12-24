@@ -4,68 +4,127 @@
     "cena": "res://elenco/venancio-cardo/corpo.glb",
     "impactos": {
       "attack": 0.33,
-      "cast": 0.7
+      "cast": 0.7,
+      "attack_blade": 0.3,
+      "attack_1": 0.2,
+      "attack_2": 0.2,
+      "attack_3": 0.35,
+      "breath": 0.45,
+      "pit": 0.7,
+      "shroud": 0.4,
+      "harvest": 0.4,
+      "shovel_smash": 0.45,
+      "snuff": 0.35,
+      "ult_tenebrae": 0.6,
+      "dash": 0.1,
+      "scythe_spin": 0.45,
+      "ult_white_night": 0.45,
+      "burst": 0.45,
+      "order": 0.35
     },
     "andar_ms": 0.6,
     "correr_ms": 2.4,
     "opcoes": {
       "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "5250af09e806cf8c252d99ddc8bf29e30d871cd5",
+      "enxuto": true,
+      "sem": [
+        "turn_l",
+        "turn_r"
+      ],
+      "acoes": [
+        "attack_1",
+        "attack_2",
+        "attack_3",
+        "order",
+        "burst",
+        "harvest"
+      ],
       "niveis_kit": [
         0,
         1,
         2,
-        3
-      ],
-      "enxuto": true
+        3,
+        4,
+        5,
+        6
+      ]
     },
     "kits": {
       "cabeca": {
         "1": "res://elenco/venancio-cardo/cabeca_t1.glb",
         "2": "res://elenco/venancio-cardo/cabeca_t2.glb",
-        "3": "res://elenco/venancio-cardo/cabeca_t3.glb"
+        "3": "res://elenco/venancio-cardo/cabeca_t3.glb",
+        "4": "res://elenco/venancio-cardo/cabeca_t4.glb",
+        "5": "res://elenco/venancio-cardo/cabeca_t5.glb",
+        "6": "res://elenco/venancio-cardo/cabeca_t6.glb"
       },
       "peito": {
         "0": "res://elenco/venancio-cardo/peito_t0.glb",
         "1": "res://elenco/venancio-cardo/peito_t1.glb",
         "2": "res://elenco/venancio-cardo/peito_t2.glb",
-        "3": "res://elenco/venancio-cardo/peito_t3.glb"
+        "3": "res://elenco/venancio-cardo/peito_t3.glb",
+        "4": "res://elenco/venancio-cardo/peito_t4.glb",
+        "5": "res://elenco/venancio-cardo/peito_t5.glb",
+        "6": "res://elenco/venancio-cardo/peito_t6.glb"
       },
       "bracos": {
         "0": "res://elenco/venancio-cardo/bracos_t0.glb",
         "1": "res://elenco/venancio-cardo/bracos_t1.glb",
         "2": "res://elenco/venancio-cardo/bracos_t2.glb",
-        "3": "res://elenco/venancio-cardo/bracos_t3.glb"
+        "3": "res://elenco/venancio-cardo/bracos_t3.glb",
+        "4": "res://elenco/venancio-cardo/bracos_t4.glb",
+        "5": "res://elenco/venancio-cardo/bracos_t5.glb",
+        "6": "res://elenco/venancio-cardo/bracos_t6.glb"
       },
       "pernas": {
         "1": "res://elenco/venancio-cardo/pernas_t1.glb",
         "2": "res://elenco/venancio-cardo/pernas_t2.glb",
-        "3": "res://elenco/venancio-cardo/pernas_t3.glb"
+        "3": "res://elenco/venancio-cardo/pernas_t3.glb",
+        "4": "res://elenco/venancio-cardo/pernas_t4.glb",
+        "5": "res://elenco/venancio-cardo/pernas_t5.glb",
+        "6": "res://elenco/venancio-cardo/pernas_t6.glb"
       },
       "pes": {
         "0": "res://elenco/venancio-cardo/pes_t0.glb",
         "1": "res://elenco/venancio-cardo/pes_t1.glb",
         "2": "res://elenco/venancio-cardo/pes_t2.glb",
-        "3": "res://elenco/venancio-cardo/pes_t3.glb"
+        "3": "res://elenco/venancio-cardo/pes_t3.glb",
+        "4": "res://elenco/venancio-cardo/pes_t4.glb",
+        "5": "res://elenco/venancio-cardo/pes_t5.glb",
+        "6": "res://elenco/venancio-cardo/pes_t6.glb"
       },
       "arma": {
         "0": "res://elenco/venancio-cardo/arma_t0.glb",
         "1": "res://elenco/venancio-cardo/arma_t1.glb",
         "2": "res://elenco/venancio-cardo/arma_t2.glb",
-        "3": "res://elenco/venancio-cardo/arma_t3.glb"
+        "3": "res://elenco/venancio-cardo/arma_t3.glb",
+        "4": "res://elenco/venancio-cardo/arma_t4.glb",
+        "5": "res://elenco/venancio-cardo/arma_t5.glb",
+        "6": "res://elenco/venancio-cardo/arma_t6.glb"
       }
     }
   },
   "lacaio-do-ermo": {
     "nome": "Lacaio do Ermo",
-    "cena": "res://elenco/lacaio-do-ermo/lacaio-do-ermo_leve.glb",
+    "cena": "res://elenco/lacaio-do-ermo/lacaio-do-ermo_variantes_leve.glb",
     "impactos": {
-      "attack": 0.63
+      "attack": 0.63,
+      "attack_2": 0.4,
+      "attack_wide": 0.55
     },
     "andar_ms": 0.78,
     "correr_ms": 2.4,
     "opcoes": {
       "lado": 512,
-      "enxuto": true
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "f6faa4c80e197bb1bd6561e9a7907a9fe396430b",
+      "enxuto": true,
+      "sem": [
+        "carry-loop"
+      ],
+      "modelo": "lacaio-do-ermo_variantes_leve"
     }
   },
   "estevao-gil": {

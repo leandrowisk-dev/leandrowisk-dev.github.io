@@ -19,7 +19,7 @@ func _init(da_luta: Luta) -> void:
 
 
 func nivel() -> int:
-	return Itens.nivel_da_queda(luta.heroi.conquistas)
+	return Itens.nivel_da_queda(luta.heroi.ja_tomou.size())
 
 
 ## Alguém da vila caiu.
@@ -68,11 +68,13 @@ func _physics_process(delta: float) -> void:
 		var n := no_chao[i]
 		n["resta"] -= delta
 		(n["no"] as Node3D).rotation.y += delta * 2.0
-		if luta.frade.vivo() and luta.frade.position.distance_to(n["onde"]) <= float(_r["pega_a"]):
-			if luta.heroi.cabe_na_bolsa():
+		var ele := luta.heroi_perto(n["onde"])
+		var ficha := luta.comando_de(ele).heroi
+		if ele.vivo() and ele.position.distance_to(n["onde"]) <= float(_r["pega_a"]):
+			if ficha.cabe_na_bolsa():
 				var item: Dictionary = n["item"]
 				_tirar(i)
-				luta.heroi.guardar(item)
+				ficha.guardar(item)
 				Eventos.item_pego.emit(item, true)
 				continue
 			if _cheia <= 0.0:

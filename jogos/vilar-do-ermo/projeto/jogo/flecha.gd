@@ -30,13 +30,13 @@ static func nova(palco: Palco, quem: Lutador, regra: Dictionary) -> Flecha:
 	f.meia = float(regra["meia_largura"])
 	f.position = quem.position + f.rumo * float(regra["sai_a_m"]) + Vector3(0, ALTURA, 0)
 	f.rotation.y = quem.rotation.y
-	f.add_child(desenho(quem.ator.ficha["soltos"]["flecha"]))
+	f.add_child(desenho(quem.ator.slug + "/flecha"))
 	return f
 
 
 ## O modelo aponta para cima (+Y); a flecha voa para a frente (+Z). Um pouco maior que a de verdade: a câmera está a 14 m.
-static func desenho(caminho: String) -> Node3D:
-	var no := Dados.cena(caminho).instantiate() as Node3D
+static func desenho(id: String) -> Node3D:
+	var no := Dados.modelo(id).instantiate() as Node3D
 	no.rotation.x = PI / 2.0
 	no.scale = Vector3.ONE * 1.7
 	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
@@ -51,9 +51,9 @@ func _physics_process(delta: float) -> void:
 	var quem := _no_caminho(daqui, passo)
 	if quem:
 		var dono: Lutador = de if is_instance_valid(de) else null
-		if quem == _palco.frade:
+		if _palco.e_heroi(quem):
 			(quem as Frade).ultimo_agressor = de_quem
-		quem.apanhar(dano if quem == _palco.frade else dano_em_lacaio, dono)
+		quem.apanhar(dano if _palco.e_heroi(quem) else dano_em_lacaio, dono)
 		queue_free()
 		return
 	resta -= passo
@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 func _no_caminho(daqui: Vector3, passo: float) -> Lutador:
 	var melhor: Lutador = null
 	var menor := passo + CORPO
-	for l: Lutador in _palco.lacaios + ([_palco.frade] as Array[Lutador]):
+	for l: Lutador in _palco.lacaios + _palco.herois():
 		if not l.vivo() or not l.is_in_group(Lutador.GRUPO):
 			continue
 		var v := l.position - daqui

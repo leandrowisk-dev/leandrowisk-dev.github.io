@@ -39,6 +39,11 @@ var _recupera := 0.0
 ## Pausa pedida em `segurar`: em que ponto da animação e quanto ainda falta.
 var _segura_em := -1.0
 var _segura := 0.0
+## O gesto que se vê no lugar da ação (`agir(..., como)`), a velocidade dele e a que passa a valer depois do efeito.
+var gesto := ""
+var _passo := 1.0
+var _passo_depois := 1.0
+var _gesto_ate := -1.0
 
 
 func carregar(novo_slug: String) -> bool:
@@ -50,7 +55,7 @@ func carregar(novo_slug: String) -> bool:
 	for filho in get_children():
 		filho.queue_free()
 	_pecas.clear()
-	var corpo := Dados.cena(ficha["cena"]).instantiate()
+	var corpo := Dados.modelo(slug).instantiate()
 	add_child(corpo)
 	tocador = corpo.find_children("*", "AnimationPlayer", true, false)[0]
 	esqueleto = corpo.find_children("*", "Skeleton3D", true, false)[0]
@@ -85,7 +90,10 @@ func locomover(velocidade: float) -> void:
 
 ## Ação única (attack, hit, cast, death...). Volta ao parado sozinha, menos a morte.
 ## `marcos` = {nome: posição na animação}; cada um sai no sinal `marco`.
-func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA) -> bool:
+## `como` = {anim, mistura, efeito, depois}: o que se VÊ no lugar da ação. A regra não sabe: tempo, `acao` e sinais continuam os de `nome`.
+## `efeito` = posição, na animação da regra, em que os dois se encontram (sem ela, o impacto). `depois` = velocidade daí em diante
+## (sem ela, a que faz os dois acabarem juntos).
+func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA, como := {}) -> bool:
 	if not tem(nome) or acao == "death":
 		return false
 	acao = nome
@@ -97,18 +105,81 @@ func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA) -> 
 	_recupera = 0.0
 	_segura_em = -1.0
 	_marcos.clear()
+	gesto = ""
+	_passo = 1.0
+	_gesto_ate = -1.0
 	var batida: float = ficha.get("impactos", {}).get(nome, -1.0)
 	if batida >= 0.0:
 		_marcos.append([batida, IMPACTO])
 	for m: String in marcos:
 		_marcos.append([float(marcos[m]), m])
 	_marcos.sort()
+	if not como.is_empty() and _desenhar_como(como):
+		return true
 	tocador.speed_scale = 1.0  # a corrida mexe nisto; o golpe tem o próprio tempo
 	tocador.stop(true)
 	tocador.play(nome, mistura, novo_ritmo)
 	if mistura == 0.0:
 		tocador.advance(0.0)
 	return true
+
+
+## Mostra outro gesto no lugar da ação que acabou de começar. O gesto anda no passo que faz o efeito dele cair junto com o da regra.
+func _desenhar_como(g: Dictionary) -> bool:
+	var nome: String = g["anim"]
+	var batidas: Dictionary = ficha.get("impactos", {})
+	var quando := float(g.get("efeito", batidas.get(acao, -1.0)))
+	if not tem(nome) or not batidas.has(nome) or quando <= 0.0:
+		push_error("%s: não sei mostrar %s no lugar de %s" % [slug, nome, acao])
+		return false
+	var batida: float = batidas[nome]
+	var de_novo := tocador.assigned_animation == nome
+	gesto = nome
+	_gesto_ate = quando
+	_passo = batida / (quando / ritmo)
+	_passo_depois = float(g.get("depois", 0.0))
+	if _passo_depois <= 0.0:
+		_passo_depois = (tocador.get_animation(nome).length - batida) / maxf((duracao - quando) / ritmo, 0.01)
+	if de_novo:
+		tocador.stop(true)
+	var mistura := float(g.get("mistura", MISTURA))
+	tocador.play(nome, mistura)
+	tocador.seek(0.0, mistura == 0.0)
+	tocador.speed_scale = _passo
+	return true
+
+
+## Em que segundo do gesto o desenho está.
+func gesto_em() -> float:
+	return tocador.current_animation_position if gesto != "" and tocador.current_animation == gesto else 0.0
+
+
+## Segundos de jogo que faltam para o impacto da ação de agora (negativo = já foi; INF = não tem).
+func falta_para_o_impacto() -> float:
+	var batida: float = ficha.get("impactos", {}).get(acao, -1.0)
+	return (batida - tempo) / ritmo if batida >= 0.0 else INF
+
+
+## Onde está, no mundo, um ponto preso a um osso ({osso, em}): a cabeça do cajado, a palma, a ponta da lâmina.
+func ponto(onde: Dictionary) -> Vector3:
+	var i := esqueleto.find_bone(onde["osso"])
+	if i < 0:
+		push_error("%s não tem o osso %s" % [slug, onde["osso"]])
+		return global_position
+	var em: Array = onde["em"]
+	return esqueleto.global_transform * (esqueleto.get_bone_global_pose(i) * Vector3(em[0], em[1], em[2]))
+
+
+## Num modelo com várias malhas (os lacaios), fica só esta. As outras saem deste corpo; o arquivo continua guardado inteiro.
+func so_malha(nome: String) -> void:
+	var fica := malhas.filter(func(m: MeshInstance3D) -> bool: return m.name == nome)
+	if fica.is_empty():
+		push_error("%s não tem a malha %s" % [slug, nome])
+		return
+	for m in malhas:
+		if m not in fica:
+			m.free()
+	malhas.assign(fica)
 
 
 ## O corpo para nesta pose por um tempo e depois segue no ritmo de sempre: a mira antes da flecha, a arma no alto antes de descer.
@@ -161,11 +232,10 @@ func equipar(encaixe: String, nivel: int) -> void:
 		malhas.erase(_pecas[encaixe])
 		_pecas[encaixe].queue_free()
 		_pecas.erase(encaixe)
-	var niveis: Dictionary = ficha.get("kits", {}).get(encaixe, {})
-	var caminho: String = niveis.get(str(nivel), niveis.get("0", ""))
-	if caminho == "":
+	var tem_ate := nivel_com_modelo(encaixe, nivel)
+	if tem_ate < 0:
 		return
-	var origem := Dados.cena(caminho).instantiate()
+	var origem := Dados.modelo("%s/%s/%d" % [slug, encaixe, tem_ate]).instantiate()
 	var malha: MeshInstance3D = origem.find_children("*", "MeshInstance3D", true, false)[0]
 	malha.owner = null
 	malha.get_parent().remove_child(malha)
@@ -176,6 +246,15 @@ func equipar(encaixe: String, nivel: int) -> void:
 	malha.lod_bias = malhas[0].lod_bias
 	malhas.append(malha)
 	_pecas[encaixe] = malha
+
+
+## A peça que se vê: a do nível ou, se ainda não tem modelo, a melhor abaixo dele. -1 = nada a vestir.
+func nivel_com_modelo(encaixe: String, nivel: int) -> int:
+	var melhor := -1
+	for n: String in ficha.get("kits", {}).get(encaixe, {}):
+		if int(n) <= nivel:
+			melhor = maxi(melhor, int(n))
+	return melhor
 
 
 ## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
@@ -198,8 +277,13 @@ func _physics_process(delta: float) -> void:
 		_segura_em = -1.0
 		_gelo = 0.0
 		_recupera = 0.0
-		tocador.speed_scale = 1.0
+		tocador.speed_scale = _passo
 	tempo += delta * ritmo
+	if _gesto_ate >= 0.0 and tempo >= _gesto_ate:
+		_gesto_ate = -1.0
+		if _gelo <= 0.0 and _recupera <= 0.0:
+			tocador.speed_scale = _passo_depois
+		_passo = _passo_depois
 	_degelar(delta)
 	var minha := _vez
 	while not _marcos.is_empty() and tempo >= float(_marcos[0][0]):
@@ -222,11 +306,11 @@ func _degelar(delta: float) -> void:
 	if _gelo > 0.0:
 		_gelo -= delta
 		if _gelo <= 0.0:
-			tocador.speed_scale = 2.0
+			tocador.speed_scale = 2.0 * _passo
 	elif _recupera > 0.0:
 		_recupera -= delta
 		if _recupera <= 0.0:
-			tocador.speed_scale = 1.0
+			tocador.speed_scale = _passo
 
 
 func _trocar(nome: String, novo_ritmo: float) -> void:

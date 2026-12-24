@@ -113,12 +113,12 @@ func passo(delta: float) -> void:
 
 func _vigiar(e: Dictionary) -> void:
 	var t: Dictionary = e["t"]
-	var v := no_trecho(t, luta.frade.position)
+	var v := no_trecho(t, _ele(t).position)
 	if absf(v.x) > float(_r["trecho"]["dispara_a_m_do_meio"]):
 		e["entrou"] = signf(v.x)
-	if luta.acabou() or luta.frade.position.distance_to(Regiao.em3(t["c"])) > 24.0 or _alguem_saindo():
+	if luta.acabou() or _ele(t).position.distance_to(Regiao.em3(t["c"])) > 24.0 or _alguem_saindo():
 		return
-	var quem: Lutador = luta.frade if _no_meio(t, luta.frade) else null
+	var quem: Lutador = _ele(t) if _no_meio(t, _ele(t)) else null
 	for l: Lacaio in luta.lacaios:
 		if quem == null and l.pronto and l.vivo() and _no_meio(t, l):
 			quem = l
@@ -126,7 +126,7 @@ func _vigiar(e: Dictionary) -> void:
 		return
 	e["passo"] = Passo.AVISO
 	e["conta"] = 0.0
-	e["costas"] = quem != luta.frade and fora_do_trecho(t, luta.frade.position) >= float(_r["de_costas"]["venancio_fora_m"])
+	e["costas"] = not luta.e_heroi(quem) and fora_do_trecho(t, _ele(t).position) >= float(_r["de_costas"]["venancio_fora_m"])
 	luta.vagas_reservadas = int(luta.regras["limites"]["inimigos_vivos"])
 	Eventos.trincos_bateram.emit(Regiao.em3(t["c"]))
 
@@ -142,7 +142,7 @@ func _ha_vagas() -> bool:
 	if livres.call() < int(_r["vagas_minimas"]):
 		for q: Array in quarteiroes:
 			for b: Bando in q:
-				if b.fase == Bando.Fase.DORMINDO and b.posto.distance_to(luta.frade.position) > 9.0:
+				if b.fase == Bando.Fase.DORMINDO and b.posto.distance_to(luta.heroi_perto(b.posto).position) > 9.0:
 					b.dormir_de_novo()
 	return livres.call() >= int(_r["vagas_minimas"])
 
@@ -168,7 +168,7 @@ func _sair(e: Dictionary) -> void:
 	else:
 		cercado += 1
 		surpreendeu = true
-		if fora_do_trecho(t, luta.frade.position) <= 0.0:
+		if fora_do_trecho(t, _ele(t).position) <= 0.0:
 			for ponta: Dictionary in t["pontas"]:
 				if signf(ponta["lado"]) == e["entrou"] and ponta["pode_fechar"]:
 					e["carro"] = ponta
@@ -184,7 +184,7 @@ func _talvez_cair(e: Dictionary) -> void:
 		e["carro"] = {}
 		return
 	var folga := float(_r["carro"]["livre_m"])
-	var gente: Array[Lutador] = [luta.frade]
+	var gente := luta.herois()
 	gente.append_array(luta.lacaios)
 	gente.append_array(luta.camponeses)
 	for l in gente:
@@ -202,8 +202,8 @@ func mira(alvo: Lutador, ponto: Vector3) -> Dictionary:
 	if alvo != null and is_instance_valid(alvo):
 		return super(alvo, ponto)
 	var r: Dictionary = _r["avancar"]
-	var f := luta.frade
 	for e in trechos:
+		var f := _ele(e["t"])
 		var c := Regiao.em3(e["t"]["c"])
 		if e["passo"] not in [Passo.ARMADA, Passo.FEITA] or e["bando"] and (e["bando"] as Bando).fase == Bando.Fase.VENCIDO or f.position.distance_to(c) > float(r["ate_m"]):
 			continue
@@ -226,3 +226,8 @@ func frase_do_fim() -> String:
 	if de_costas + cercado == 0:
 		return ""
 	return "%d de %d emboscadas saíram de costas" % [de_costas, de_costas + cercado]
+
+
+## O herói que interessa a este trecho: o mais perto dele.
+func _ele(t: Dictionary) -> Lutador:
+	return luta.heroi_perto(Regiao.em3(t["c"]))

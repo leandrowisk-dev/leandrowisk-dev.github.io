@@ -89,7 +89,7 @@ static func linhas(item: Dictionary) -> Array[String]:
 	var fixo: String = _r()["itens"]["encaixes"][item["encaixe"]]["base"]
 	var saida: Array[String] = [TEXTOS[fixo] % roundi(valor(item, fixo))]
 	for campo: String in item["extras"]:
-		if campo != fixo:
+		if campo != fixo and TEXTOS.has(campo):
 			saida.append(TEXTOS[campo] % roundi(float(item["extras"][campo])))
 	return saida
 
@@ -97,7 +97,7 @@ static func linhas(item: Dictionary) -> Array[String]:
 ## O que veio do arquivo salvo é mesmo uma peça?
 static func serve(item: Variant) -> bool:
 	return item is Dictionary and item.get("encaixe") in ENCAIXES and _r()["itens"]["raridades"].has(item.get("raridade", "")) \
-		and int(item.get("nivel", 0)) >= 1 and item.get("extras") is Dictionary
+		and (item.get("nivel") is float or item.get("nivel") is int) and _r()["itens"]["niveis_visuais"].has(str(int(item["nivel"]))) and int(item["nivel"]) >= 1 and item.get("extras") is Dictionary
 
 
 static func _r() -> Dictionary:

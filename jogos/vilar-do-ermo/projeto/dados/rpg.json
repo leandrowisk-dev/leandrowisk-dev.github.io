@@ -6,6 +6,7 @@
     "habilidades_equipadas": 3,
     "teclas": {"atacar": "espaco", "erguer": "E", "colher": "Q", "habilidade_1": "1", "habilidade_2": "2", "habilidade_3": "3", "mapa": "M", "bolsa": "I"}
   },
+  "classe_inicial": "necromante",
   "nivel": {
     "inicial": 1,
     "maximo_fatia_2": 9,
@@ -22,42 +23,19 @@
     "teto_contas_com_venancio_leve": 14,
     "conta_alem_do_teto": {"lacaio_vida_pct": 8, "lacaio_dano_pct": 8},
     "dizimo_calor": 2,
-    "lacaio_de_elite": {"vem_de": ["capataz", "chefe"], "vida_vezes": 1.6, "dano_vezes": 1.4, "escala": 1.08, "maximo": 2},
+    "lacaio_de_elite": {"vem_de": ["capataz", "chefe"], "vida_pct": 60, "dano_pct": 40, "escala": 1.08, "maximo": 2},
     "sem_lacaio": {"atacantes_no_venancio": 4, "inimigo_hesita_vezes": 0.0, "inimigo_recua": false},
     "formacao": {"por_fila": 3, "distancia_lado": 1.1, "distancia_fila": 1.2},
     "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0, "apos_morte_um_a_cada_s": 1.0, "calor_por_s": 12}
   },
   "habilidades": {
-    "avancar": {
-      "nome": "Toque de avançar", "fatia": 2, "nivel": 2, "animacao": "cast", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8,
-      "recarga_s": 12.0, "calor": 0, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
-      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}
-    },
-    "estalar": {
-      "nome": "Estalar ossos", "fatia": 2, "nivel": 3, "animacao": "cast", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8,
-      "recarga_s": 10.0, "calor": 0, "minimo_lacaios": 1, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 1.2, "deixa_corpo": false,
-      "por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}
-    },
-    "cortejo": {
-      "nome": "Cortejo", "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5,
-      "recarga_s": 30.0, "calor": 20, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
-      "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
-    },
-    "vala": {
-      "nome": "Vala aberta", "fatia": 3, "nivel": 7, "animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267, "livre_anim_s": 2.233,
-      "recarga_s": 18.0, "calor": 10, "alcance": 5.0,
-      "por_grau": {"raio": [3.0, 3.5, 4.0], "prende_s": [2.0, 2.5, 3.0]}
-    },
-    "mortalha": {
-      "nome": "Mortalha", "fatia": 3, "nivel": 9, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967,
-      "recarga_s": 22.0, "calor": 0, "minimo_lacaios": 1, "dano_passa_para": "lacaio_mais_perto",
-      "por_grau": {"dura_s": [3.0, 4.0, 5.0]}
-    },
-    "sopro": {
-      "nome": "Sopro frio", "fatia": 3, "nivel": 11, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967,
-      "recarga_s": 10.0, "calor": 12, "alcance": 5.0, "cone": 0.7,
-      "por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}
-    }
+    "_leia": "Cópia para livro/simular.py, até ele ler classes/necromante.json. O jogo não lê daqui; teste_classe.gd confere que são iguais.",
+    "avancar": {"por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}},
+    "estalar": {"por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}},
+    "cortejo": {"por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}},
+    "vala": {"por_grau": {"raio": [3.0, 3.5, 4.0], "prende_s": [2.0, 2.5, 3.0]}},
+    "mortalha": {"por_grau": {"dura_s": [3.0, 4.0, 5.0]}},
+    "sopro": {"por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}}
   },
   "treinos": {
     "ossos_fortes": {"nome": "Ossos fortes", "fatia": 2, "graus": 5, "lacaio_vida_pct": 8},
@@ -91,8 +69,7 @@
       "calor_colhido_pct": [8, 15],
       "recarga_pct": [3, 6],
       "xp_pct": [4, 8]
-    },
-    "tetos": {"reducao_dano_pct": 35, "recarga_pct": 40, "dizimo_calor": 8}
+    }
   },
   "quedas": {
     "nivel_do_item_por_conquistas": [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
@@ -119,9 +96,15 @@
     "quarteirao_incompleto_repovoa": true
   },
   "salvar": {
-    "arquivo": "user://mundo.json", "versao": 2, "copia_do_ilegivel": "user://mundo-ilegivel.json", "a_cada_s": 20.0, "so_fora_de_combate": true,
+    "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 3, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
-    "campos": ["versao", "semente", "nivel", "xp", "pontos", "graus", "treinos", "equipado", "bolsa", "habilidades_equipadas", "ultimo_marco", "lacaios", "quarteiroes", "lugares", "retomada", "tempo_jogado_s"],
+    "reservado": {
+      "heroi": {"nos": {}, "joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "tinta": 0, "ultimate": "", "barra": 0, "inverno_aberto": 0, "recordes": {}, "fome": 0},
+      "mundo": {"dificuldade": 0, "leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
+      "regiao": {"guerra": {}}
+    },
     "progresso_antigo": {"arquivo": "user://progresso.json", "se_kit_1": {"encaixe": "peito", "nivel": 1, "raridade": "simples"}}
   },
   "inimigos": {

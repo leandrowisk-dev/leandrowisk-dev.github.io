@@ -42,7 +42,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 	if _ponto != Vector3.INF and c.position.distance_to(_ponto) > 0.4:
 		_andar(c, _ponto)
 	else:
-		c.olhar_para(c.partida.frade.global_position)
+		c.olhar_para(c.partida.heroi_perto(c.position).global_position)
 	return true
 
 
@@ -70,8 +70,8 @@ func acertar(quem: Lutador) -> bool:
 func _alvo(c: Campones, r: Dictionary) -> Lutador:
 	if not c.partida.no_quadro(c.position):
 		return null
-	if _ve(c, c.partida.frade, r):
-		return c.partida.frade
+	if _ve(c, c.partida.heroi_perto(c.position), r):
+		return c.partida.heroi_perto(c.position)
 	var melhor: Lutador = null
 	for l in c.partida.lacaios:
 		if c.alvejavel(l) and _ve(c, l, r) and (melhor == null or c.distancia(l) < c.distancia(melhor)):
@@ -85,7 +85,7 @@ func _ve(c: Campones, l: Lutador, r: Dictionary) -> bool:
 
 ## De onde atirar: à distância dela, à vista dele, com o caminho da flecha livre. O mais perto de onde está, mas não o mesmo.
 func _posto(c: Campones, r: Dictionary) -> Vector3:
-	var f := c.partida.frade.position
+	var f := c.partida.heroi_perto(c.position).position
 	var melhor := Vector3.INF
 	var nota := INF
 	var gira := c.partida.sorte.randf_range(0.0, TAU / 10.0)
@@ -120,7 +120,7 @@ func _fuga(c: Campones, de: Lutador) -> Vector3:
 
 
 func _mais_perto(c: Campones) -> Lutador:
-	var melhor: Lutador = c.partida.frade if c.partida.frade.vivo() else null
+	var melhor: Lutador = c.partida.heroi_perto(c.position) if c.partida.heroi_perto(c.position).vivo() else null
 	for l in c.partida.lacaios:
 		if c.alvejavel(l) and (melhor == null or c.distancia(l) < c.distancia(melhor)):
 			melhor = l

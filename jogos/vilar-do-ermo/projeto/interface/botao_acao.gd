@@ -23,9 +23,9 @@ var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
 static func criar(a_acao: String, tamanho: float) -> BotaoAcao:
 	var b := BotaoAcao.new()
 	Toque.preparar(b)
-	b.name = Caras.NOMES[a_acao]
+	b.name = Caras.nome(a_acao)
 	b.acao = a_acao
-	b.cor = Caras.CORES[a_acao]
+	b.cor = Caras.cor(a_acao)
 	b.custom_minimum_size = Vector2(tamanho, tamanho)
 	b.size = b.custom_minimum_size
 	b.pivot_offset = b.size / 2.0
@@ -42,6 +42,9 @@ func _ready() -> void:
 		if qual == acao:
 			_recarga = segundos
 			_recarga_toda = segundos)
+	Eventos.recarga_mudou.connect(func(qual: String, falta: float) -> void:
+		if qual == acao:
+			_recarga = maxf(falta, 0.01))
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _recarga = 0.0)
 	Eventos.voltou.connect(func() -> void: _recarga = 0.0)
 	# a tela sumiu por baixo do dedo (pausa, fim): solta
