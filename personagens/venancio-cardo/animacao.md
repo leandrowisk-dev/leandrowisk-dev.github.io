@@ -94,7 +94,7 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
 As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas estão num arquivo só de esqueleto (os 91 ossos do
-`kits/glb/corpo.glb`, sem malha, 2,4 MB) e servem no corpo cheio, no leve e com qualquer kit.
+`kits/glb/corpo.glb`, sem malha, 3,0 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -109,6 +109,9 @@ As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas est�
 | `shovel_smash` | 38 | 1,27 s | **0,45 s** (entre q 14 e 15) | lâmina da pá (`arma_t1`) | 0,85 s (repete) | ergue a pá por trás do ombro a duas mãos, segura, e desce-a de chapa com o passo do pé E |
 | `snuff` | 32 | 1,07 s | **0,35 s** (entre q 11 e 12) | em volta dele, 3 m | 0,60 s (q 19) | inclina o castiçal (`arma_t2`) para a frente do rosto, varre as velas com a manga E e fica curvado, de braços abertos |
 | `ult_tenebrae` | 44 | 1,47 s | **0,60 s** (q 19) | em volta dele | 0,83 s (q 26) | recolhe-se curvado e ergue-se em cruz: cajado levantado do chão de um lado, palma para cima do outro, rosto ao alto |
+| `dash` | 26 | 0,87 s | **0,10 s** (q 4); desliza até 0,45 s | corpo | 0,45 s (**emendas**) | cai para a frente baixo e comprido, cajado deitado ao longo do corpo, braço E e manga largados para trás; trava no pé E |
+| `scythe_spin` | 34 | 1,13 s | **0,45 s** (entre q 14 e 15) | lâmina da gadanha (`arma_t3`) | 0,95 s (repete) | abre as pernas, torce-se para a direita e ceifa rente às coxas, da direita para a esquerda, até atrás do lado E |
+| `ult_white_night` | 42 | 1,40 s | **0,45 s** (entre q 14 e 15) | em volta dele, 8 m | 0,87 s (q 27) | deita o cajado de través diante de si, nas duas mãos, baixa-o um palmo como quem fecha uma tampa e não se mexe mais |
 | `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
 | `order` | 34 | 1,13 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | endireita as costas, deita o cajado para a frente de braço estendido e acena com a cabeça; pés parados, a mão E nem larga o terço |
 
@@ -131,7 +134,10 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 | `harvest` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,31; 1,02; 0,88), e a mão chega ao peito em 0,93 s: (0,05; 1,29; 0,42). O fio de calor acaba na mão, siga o osso |
 | `shovel_smash` | `mixamorig:RightHand` (−0,045; 0,10; 0,80) | centro da lâmina (−0,25; 1,22; 1,54); ponta a z = 1,70 |
 | `snuff` | centro do corpo; as chamas em `mixamorig:RightHand` (−0,09; 0,12; 0,80) | anel a partir de (0; 1,0; 0). A manga passa pelas velas de 0,28 a 0,35 s |
-| `ult_tenebrae` | centro do corpo | círculo em volta de (0; 0; 0). Mão E (0,52; 1,66; 0,24), cabeça do cajado (−0,73; 2,35; 0,20) |
+| `dash` | os pés | pegadas em (0,12; 0; 0,39) e (−0,14; 0; −0,10); o corpo ocupa de z = −0,9 (ponta do cajado) a +0,75 |
+| `scythe_spin` | `mixamorig:RightHand` (−0,017; 0,093; 0,95) = onde a lâmina prende | (−0,01; 0,76; 1,53) |
+| `ult_white_night` | centro do corpo | (0; 0; 0). A barra vai de (−1,12; 1,20; 0,48) a (0,84; 1,20; 0,48) |
+| `ult_tenebrae` | centro do corpo | círculo em volta de (0; 0; 0). Mão E (0,55; 1,65; 0,19), cabeça do cajado (−0,73; 2,35; 0,20) |
 
 **A sequência `attack_1` → `attack_2` → `attack_3`**
 
@@ -155,9 +161,36 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 **`shovel_smash`, `snuff` e `ult_tenebrae`**
 - **Pá, janela de dano:** 0,42 a 0,48 s. A lâmina desce de 1,56 m para 0,86 m de altura, a 1,4 a 1,6 m dele; a ponta chega a 1,70 m. Apanha
   de frente quem tem o centro a 1,8 m. A face está a 9° do sentido da pancada: bate de chapa.
-- **Pá, repetir a cada 0,85 s:** corte aos 0,85 s e recomece no quadro 1 com *blend* de 0,10 s. Nesse instante a pá já vem a subir (a 0,30 m
-  do lugar dela no `idle-loop`) e o começo da ação continua a subida. Para andar, cancele a partir de 0,85 s com 0,15 s.
+- **Pá, repetir a cada 0,85 s:** corte aos 0,85 s e recomece no quadro 1 com *blend* de 0,10 s. Visto em movimento, três pancadas
+  seguidas a 52°: não salta. A pá já vem a subir e continua a subir, sem parar (a cabeça nunca anda menos de 0,10 m por quadro).
+- **Castiçal de sete velas (`arma_t2`, 407 mm):** medido nas 26 ações, não toca em nada. Menor folga ao capuz: 37 mm no `dash` (q 6), 40 mm no
+  `run-loop` (q 12), 75 mm no `attack_blade` (q 5) e 130 mm ou mais nas outras. À manga e à mão E: 50 mm no `snuff` (q 6), 153 mm no `run-loop`
+  (q 12), 335 mm ou mais nas outras. À saia: 266 mm no `attack` (q 15), 324 mm ou mais nas outras.
 - **`ult_tenebrae`:** para voltar a andar, corte aos 0,83 s com *blend* de 0,20 a 0,25 s. As velas à volta são do jogo.
+
+**`dash`, `scythe_spin` e `ult_white_night`**
+- **`dash`, o que o jogo faz:** leva o corpo 5 m para a frente entre 0,10 e 0,45 s (uns 14 m/s). Os pés não dão passos: deslizam em pose,
+  um à frente e outro de rasto; a ideia é essa. O pano já foi simulado a sentir o avanço, não some vento.
+- **`dash`, as emendas, todas aos 0,45 s:** `walk-loop` entrando nos 0,97 s dele, com 0,15 s (o pé E já está à frente, os pés quase não
+  escorregam); `run-loop` entrando nos 0,57 s dele, com 0,12 s; `attack_1` do começo, com 0,10 s; `idle-loop`: deixe a ação acabar, ou
+  0,20 s. Entrar no `walk-loop` pelo começo faz o pé E escorregar o dobro.
+- **`scythe_spin`, arco:** a cabeça da haste vai de −94° a +91° (0° = frente, + = esquerda dele) e a ponta de uma lâmina que siga à frente
+  dela chega a +122°: 216° no total. Janela de dano 0,37 a 0,55 s (a ponta da lâmina passa de −25° a +100°).
+- **`scythe_spin`, alcance:** 1,55 m na cabeça da haste. Com lâmina de prova de 0,9 m, a ponta chega a 1,59 m se ela sair a 90° da haste,
+  1,93 m a 115° e 2,10 m a 130°. **Os 2,6 m não cabem no corpo**: ou o rasto da lâmina os desenha, ou baixe o alcance.
+- **`scythe_spin`, altura da lâmina:** 0,75 a 0,93 m no corte à frente (cintura e coxa); no fim, atrás do lado esquerdo, a ponta desce a
+  0,28 m. Nunca toca o chão nem o corpo.
+- **`scythe_spin`, como montar a lâmina (para os Props):** com ele parado, a lâmina tem de sair da haste para a frente e para a esquerda
+  dele, a 55° da frente; no osso `mixamorig:RightHand`, a direção é (−0,98; −0,20; 0) a 90° da haste, ou (−0,89; −0,18; 0,42) a
+  115°. Assim corta deitada e com a ponta à frente. Noutro lado, chega de pé ou de costas (`gume` na `NOVAS` muda isto).
+- **Lâmina de prova nas outras ações** (0,9 m, nesse lado, a 115°): fica a 30 cm ou mais do corpo em todas as 26 (a mais perto é o `run-loop`,
+  307 mm no q 12; no `dash`, 318 mm no q 7). No chão entra em três: `attack` (0,44 m, q 14), `shovel_smash` (0,20 m, q 19) e `death`
+  (0,51 m, q 78). Com a gadanha na mão, não use as duas primeiras; na `death`, a lâmina tem de se soltar ou sumir.
+- **`scythe_spin`, repetir a cada 0,95 s:** corte aos 0,95 s e recomece com 0,10 s. Ele passa um instante parado na guarda entre as duas.
+- **`ult_white_night` vinda do `hit`:** comece-a em qualquer ponto do `hit` com 0,10 s. O primeiro gesto é encolher-se, que é como o `hit` o
+  deixa; medido aos 0,03, 0,13 e 0,30 s. Do 0,45 ao 0,85 s nenhum osso do corpo mexe (0,4 mm); só o pano assenta.
+- **Silhuetas a 52°:** a `ult_white_night` é a única com uma barra a toda a largura diante do corpo, a `ult_tenebrae` a única em cruz e de
+  braços ao alto. Vistas exatamente de perfil, as duas perdem quase tudo: a barra fica apontada à câmara. Aí manda o efeito.
 
 **Usar**
 - Godot: importe `venancio_acoes.glb` como *Animation Library* e some a biblioteca ao `AnimationPlayer` do corpo. Use as mesmas
@@ -175,6 +208,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
   fio do terço mais pesado (`TERCO`);
 - `medir-kits`: arma e peças de cada nível contra o corpo, na malha dos `.glb`;
 - `vem=("attack_1", 12)`: a ação começa na pose e no pano de outra, para encadear; `giro`, `anda` e `haste` (as duas mãos no cajado);
+- `desliza` e `vento`: o pano e os pendentes sentem um avanço que a ação não faz (`dash`); `gume`: para onde a lâmina da gadanha se estende;
 - `chapa`: a mão gira a haste até a lâmina larga olhar para onde bate; `vao`: a distância entre as duas mãos, que pode deslizar;
 - `cabeca=0.6`: alivia o giro da cabeça, que fazia a gola do escapulário furar a mozeta na nuca.
 
@@ -185,6 +219,7 @@ ele nada do personagem é regravado; sem ele o `modelo.py` refaz os `.glb`/`.fbx
 
 Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`. `attack_123.gif` e
 `attack_123_alto.gif` mostram a sequência encadeada nos quadros de emenda (`seq=attack_1:12,attack_2:12,attack_3:37`).
+`shovel_smash_repete*.gif` e `scythe_spin_repete*.gif`: três golpes seguidos com a mistura do jogo (`mistura=0.10`). O `scythe_spin` está com o `arma_t3` atual, ainda sem lâmina.
 
 **Medido em todos os quadros**
 
@@ -212,12 +247,26 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 |---|---|---|---|
 | Punho direito: lado / flexão / torção | 55° / 58° / 60° | 19° / 22° / 29° | 30° / 48° / 41° |
 | Punho esquerdo: lado / flexão | 24° / 28° | 28° / 21° | 26° / 18° |
-| Cotovelo mais alto que o ombro | nunca | o esquerdo, 96 mm: a mão está à altura do rosto | o esquerdo, 106 mm: o braço está erguido |
+| Cotovelo mais alto que o ombro | nunca | o esquerdo, 96 mm: a mão está à altura do rosto | o esquerdo, 95 mm: o braço está erguido |
 | Cajado até o tronco (menor folga) | 161 mm | 181 mm | 128 mm |
 | Arma dos níveis 0 a 6 contra corpo e peças | 27 mm | 13 mm | 18 mm |
 | Perna para fora da saia | 4 mm (3 vértices) | nada | nada |
 
+| | `dash` | `scythe_spin` | `ult_white_night` |
+|---|---|---|---|
+| Punho direito: lado / flexão / torção | 34° / 14° / 20° | 56° / 58° / 36° | 26° / 33° / 45° |
+| Punho esquerdo: lado / flexão | 27° / 27° | 24° / 28° | 26° / 27° |
+| Cotovelo mais alto que o ombro | nunca | nunca | nunca |
+| Cajado até o tronco (menor folga) | 169 mm | 133 mm | 173 mm |
+| Arma dos níveis 0 a 6 contra corpo e peças | 25 mm | 16 mm | 27 mm |
+| Perna para fora da saia | nada | 4 mm (5 vértices) | nada |
+
 **Simplificações**
+- `ult_white_night`: a palma esquerda vira para baixo com a boca da manga pendurada; o giro (119°) fica no pulso, coberto. No q 10 e meio a
+  boca da manga roça a haste que sobe.
+- `dash`: ao passar para trás, o terço entra 2 cm no livro (q 4) e a manga 3 cm (q 15), um quadro cada.
+- `scythe_spin`: no q 12 a mozeta abre uma fenda atrás do ombro esquerdo, um quadro. O braço esquerdo faz contrapeso, não segura a haste:
+  com 1,14 m de cabo atrás da mão, as duas mãos obrigariam o cabo a atravessar o corpo.
 - `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.
 - Mozeta: nos gestos largos a camada de baixo aparece em riscos de milímetros na nuca e atrás do ombro direito (até 2 cm² no
   `attack_2`, q 12). O `attack`, o `burst` e o `attack_blade` aprovados têm o mesmo; vem dos pesos da gola do escapulário e do ombro do
@@ -225,7 +274,7 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 - `breath`: a palma vira para cima dentro da manga (128° no pulso, coberto pela manga). No `breath` (q 8 a 12) e no `pit` (q 13 a 18) a dobra
   da axila encosta 2 a 3 cm no escapulário, debaixo do braço; não se vê.
 - `shovel_smash`: o braço esquerdo cruza o peito, e o alto da manga entra até 5 cm no escapulário, debaixo da mozeta; não se vê.
-- `ult_tenebrae`: a palma vira para cima dentro da manga (120° no pulso, coberto).
+- `ult_tenebrae`: a palma vira para cima dentro da manga (122° no pulso, coberto).
 - `shroud`: fecha a manga, não um manto inteiro (ele não tem capa). A proteção à volta é do jogo.
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
 - `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).

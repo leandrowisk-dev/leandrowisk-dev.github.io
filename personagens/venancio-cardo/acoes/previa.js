@@ -3,6 +3,7 @@
 //   THREE_DIR=<...>                   node previa.js gif   <acoes.glb> <pasta>     <ação> [opções]     (frente a 45 graus e _alto a 52)
 // opções: nivel=0  pasta=glb|glb_leve  az=45  el=10  quadros=1,3,5.. (na folha, ação, nivel, az e el aceitam listas; q_<ação>=1,2.. troca os quadros de uma)
 //           lado=420x420  col=6  alvo=x,y,z (ou osso)  alt=2.4
+//           seq=a:12,b:30:0.97  mistura=0.10 (encadeia no gif: ação, quadro do corte e, se não for do começo, o segundo em que entra)
 // Precisa do playwright (NODE_PATH) e do Pillow. A ação também pode ser uma das 10 do corpo.glb, para comparar.
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
@@ -35,8 +36,12 @@ const srv = http.createServer((q, r) => {
   } else {
     // seq=attack_1:12,attack_2:12,attack_3:36 encadeia: cada ação até ao quadro de emenda e a seguinte do começo dela; <ação> é só o nome do arquivo
     const seq = String(o.seq || `${acao}:${+(o.fim || 30) + 1}`).split(',').map(x => x.split(':')), qs = [];
-    seq.forEach(([a, n], i) => { for (let q = 1; q <= +n - (i < seq.length - 1 ? 1 : 0); q++) qs.push({ acao: a, t: (q - 1) / 30 }); });
-    for (let q = 1; q <= 11; q++) qs.push({ acao: 'idle-loop', t: q / 30 });
+    // mistura=0.10: a ação que sai continua por baixo e a seguinte entra em 0,10 s, como no AnimationPlayer; idle-loop, walk-loop e run-loop dão a volta
+    const mis = +(o.mistura || 0), volta = { 'idle-loop': 3.2, 'walk-loop': 1.2, 'run-loop': 20 / 30 }, em = (a, t) => volta[a] ? t % volta[a] : t;
+    seq.forEach(([a, n, de = 0], i) => { for (let q = 1; q <= +n - (i < seq.length - 1 ? 1 : 0); q++) {
+      const t = (q - 1) / 30, k = i && mis ? Math.min(1, t / mis) : 1, [x, m, d0 = 0] = seq[i - 1] || [], te = em(a, t + +de);
+      qs.push({ acao: a, t: te, camadas: k < 1 ? [{ acao: x, t: em(x, (m - 1) / 30 + t + +d0), peso: 1 - k }, { acao: a, t: te, peso: k }] : null }); } });
+    if (!mis) for (let q = 1; q <= 11; q++) qs.push({ acao: 'idle-loop', t: q / 30 });
     for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04 + (o.alt ? (o.alt - 2.55) / 2 : 0)], +(o.alt || 2.55)], ['_alto', 52, [-0.15, -0.55, 0.75], +(o.alt || 2.55) + 0.2]]) {
       const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'previa-')), fs_ = [];
       for (let q = 1; q <= qs.length; q++) {                       // a ação inteira e o parado depois, para ver a emenda

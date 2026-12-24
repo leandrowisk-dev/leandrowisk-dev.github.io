@@ -39,7 +39,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 |---|---|
 | 1 | `shovel_smash` (0,45): pancada da pá, de cima. **Aprovada** |
 | 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal já tem as sete velas na versão cheia; falta a leve |
-| 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca |
+| 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca. **Aprovadas**. Com a gadanha na mão, a lâmina entra no chão no `attack`, no `shovel_smash` e na `death` |
 | 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
 | 7 | `ult_ossuary` (0,90): ergue o gigante |
 | 8 | `sink` (0,40): afunda e reaparece; `ult_wrath` (0,60): Dia de ira |

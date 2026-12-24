@@ -4,6 +4,8 @@ attack_3
 attack_blade
 shovel_smash
 snuff
+scythe_spin
+dash
 breath
 pit
 shroud
@@ -11,3 +13,4 @@ harvest
 burst
 order
 ult_tenebrae
+ult_white_night
