@@ -116,3 +116,4 @@ O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra con
 - **Matraca:** osso novo `sec_matraca_1` (92 ossos). Eles avisam no dia.
 - **Gigante do Ossário:** arco de ossos que anda, com vão por onde se passa; 7 730 triângulos na leve, esqueleto próprio, uma pisada a cada 1,5 s.
 - **Nome:** "Relicário", sem "de prata".
+- **Regra do báculo de luz:** surge de 0 a 0,10 s da ação, de baixo para cima, enquanto a arma curta some; some nos últimos 0,15 s, ou nos 0,15 s da mistura de saída se o gesto for cancelado. Malha: `kits/glb_leve/arma_t0.glb` (3 890 triângulos, 1 desenho), com material de luz fria.
