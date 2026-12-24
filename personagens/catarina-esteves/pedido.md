@@ -10,6 +10,7 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
 - `death` termina com o corpo no chão e se lê a 52°.
+- Guarda (`idle-loop`, `walk-loop` e volta de todas as ações): a pá fica na altura da cintura, junto à anca direita, com a ponta um pouco para cima. Vale no lugar do `design.md`, que a queria pendurada e baixa: com as duas mãos no cabo, aquela pose torcia o ombro direito além do alcance humano.
 - Ombro do batedor 27 mm mais comprido: aprovado. O cordel só se lê de perto: aceito, é detalhe da história.
 
 ## Log
@@ -18,3 +19,5 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Props entregou batedor e cordel; Diretor aprovou.
 - 2026-12-23 — Modelador entregou; Diretor aprovou corpo e roupa. Aceito por ora: na leve, a manga esquerda passa à frente da beira do manto; Materiais usa duas faces na beira.
 - 2026-12-23 — Materiais entregou; Diretor aprovou.
+- 2026-12-24 — Animador entregou as sete ações; Diretor aceitou a guarda com a pá na altura da cintura, no lugar da do design.
+- 2026-12-24 — Animador entregou sete ações; Diretor aprovou cinco. Voltam `attack` (polegar e punho direitos, 13 a 20) e `alert` (nova pose: "para aí!"). Guarda com a pá na altura da cintura, aceita no lugar do design.

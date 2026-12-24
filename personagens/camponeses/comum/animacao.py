@@ -928,8 +928,9 @@ class Cena:
             t = self.tab[l]                                                   # polegar: um só para todas as obliquidades; dedos: sem os degraus da busca
             t[:, 12:] = t[int(np.abs(self.PSI - self.ref[l][1]).argmin()), 12:]
             t[:, :12] = gauss(t[:, :12], 1.0)
-            if l in (getattr(self.f, "polegares", None) or {}):                   # opcional: polegar em volta do cabo quando a busca o deixa esticado (x, z, dobra)
-                t[:, 12:] = self.f.polegares[l]
+            if l in (getattr(self.f, "polegares", None) or {}):                   # opcional: polegar em volta do cabo quando a busca o deixa esticado: (x, z, dobra) ou {obliquidade: (x, z, dobra)}
+                pol = self.f.polegares[l]
+                t[:, 12:] = pol if not isinstance(pol, dict) else np.stack([np.interp(self.PSI, sorted(pol), [pol[g][i] for g in sorted(pol)]) for i in range(3)], -1)
 
     def op(self, l, **kw):
         o = dict(torce=58, dobra=38, lat=(6, 62), solto=np.array([45., 14, 60]), r_alto=self.r_alto[l], r_ante=self.f.r_ante, r_mao=self.f.r_mao, obst=self.f.obst, obst_alto=self.f.obst_alto)

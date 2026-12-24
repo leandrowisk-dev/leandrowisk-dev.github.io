@@ -62,7 +62,7 @@ tocar no alecrim, ajeitar o chapéu, olhar para o vizinho) não dizem isso e dur
 | Maria | recua um pé e abaixa a pá como lança, com o disco no inimigo |
 | Martim | leva um susto de corpo inteiro (o chapéu pula) e baixa o forcado para o inimigo |
 | Pero | ergue o mangual e abre o braço esquerdo de lado, barrando a passagem |
-| Catarina | mão esquerda em concha na boca, grita para a frente; a pá sobe na direita |
+| Catarina | braço esquerdo esticado, palma aberta para o inimigo ("para aí!"); a pá sobe na direita, acima do ombro |
 | Guiomar | aponta o cutelo; a esquerda agarra o molho de chaves contra o corpo |
 | Afonso | agacha um pouco, aponta com a esquerda; a direita já ergue a funda |
 | Sancha | aponta com dois dedos da direita; o arco sobe na esquerda, na direção do inimigo |
