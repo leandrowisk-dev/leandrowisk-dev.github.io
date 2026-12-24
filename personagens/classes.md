@@ -68,6 +68,7 @@ Só Venâncio usa nome e livro. Os outros nunca escrevem nem pedem nome. O verde
 - **Por que ele não desce:** falta-lhe uma vila cercada e tempo para perguntar. Se outro a cerca por ele, melhor. O canto dos irmãos já está pago por este ano.
 - **O que se vê:** a luz no campanário, a porta fechada e os de junco parados na estrada de cima. Eles não lutam. Quando a vila cai, a campainha toca uma vez, lá no alto. Os outros três vilões estão na sua terra e não aparecem.
 - **No grupo:** fizeram um trato até a primeira neve. Dá para repartir porque cada um quer outra coisa: os nomes, o celeiro, a ponte, as portas, o dízimo. Nenhum confia nos outros.
+- **Classe repetida no grupo:** quem conta a queda da vila são os que fugiram. Um jura que viu o vilão na ponte, outro que o viu no adro, à mesma hora, e nenhum mente. O vilão é um só; nas falas e na cena final, aparece uma vez (novo).
 - **O que se reescreve por classe:** só as falas ditas na cara do vilão, e a cena final com a Mécia. Ela diz não a todos, mas a oferta das vozes é só de Venâncio.
 
 ## 3. Os dois cuidados
@@ -144,7 +145,7 @@ Do Claustro, Do Ossário, Da Cova, Matraca, Raspadeira, Rolo dos mortos e Relic�
 | Arreio de caixão | Não houve caixões. O arreio era o de carregar os mortos | **Arreio de cova** |
 | Candeia de adro | O adro é da vila, e o lume também | **Candeia de finados**, acesa na luz fria do livro, nunca em chama amarela |
 | Conjunto "Do sineiro" | Ele não é sineiro | **Da campainha** |
-| Estado "Veneno", que salta de quem cai para o vizinho | O roteiro diz que a podridão não é doença e que ele não a espalha | Voltar ao nome antigo, **Mofo**. Salta por pano e cabo, e o texto deve dizê-lo |
+| Estado "Veneno", que salta de quem cai para o vizinho | O roteiro diz que a podridão não é doença e que ele não a espalha. O texto tem de o dizer | O nome **Veneno** fica. Texto do estado: "Terra de cova, no pano e no cabo. Tira vida devagar, e quem cai suja o vizinho. Não é doença." |
 | Ultimate Cabido: "Quarenta e uma vozes" | O nome do Abade ele nunca leu em voz alta, até o nível 6 | "Quarenta vozes, sem corpo, começam a ladainha. Falta uma." |
 
 ## O que não tem fonte certa
