@@ -38,15 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T13:49:11+00:00",
-      "estado": "em_andamento",
-      "nota": "último acerto da pose final"
+      "estado": "aprovado",
+      "nota": "Queda aprovada pelo Diretor",
+      "fim": "2026-12-24T14:22:04+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-24T11:40:51+00:00",
-      "estado": "correcao",
-      "nota": "1 correção na camisa, no fim da queda"
+      "inicio": "2026-12-24T14:22:04+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada 4"
     }
   },
-  "atualizado": "2026-12-24T13:49:11+00:00",
+  "atualizado": "2026-12-24T14:22:04+00:00",
   "rodada": 5
 }

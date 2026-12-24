@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–47 | 1,53 | não | 0 (pé E avança 30 cm, pé D 20, e voltam) | recolhe à direita 1–8; meio passo 9–13; o pau passa por cima da cabeça 13–16; **acerta no 17 (0,53 s)**; o peso o puxa um passo adiante 18–23; recompõe-se 24–47; cancelável do 30 |
 | `hit` | 1–22 | 0,70 | não | 0 | a curva aumenta, o joelho E cede, o pé D recua 12 cm no 6; a cabeça baixa e volta a erguer-se |
 | `alert` | 1–39 | 1,27 | não | 0 | avistou-o: o susto endireita-lhe as costas 4–5; a mão E larga o cabo no 3, o pé E abre 11 cm de lado; **pose forte no 13**: mangual erguido na direita, braço E aberto, barrando a passagem; segura até o 23; a mão volta ao cabo no 35 |
-| `death` | 1–80 | 2,63 | não, segure o fim | 0 | tenta o passo atrás e o pé só arrasta 4–8; o cabo vira bengala no 13; desce agarrado e senta no 32; larga; o pau bate no chão no 45 e o cabo no 46; a mão E no alecrim 42–49, o queixo desce; escorrega para a esquerda 51–62; a nuca pousa no 67 e o braço D, que vem atrasado, no 68; a camisa arregaça até a cintura e para no 69; o corpo, no 73 |
+| `death` | 1–80 | 2,63 | não, segure o fim | 0 | tenta o passo atrás e o pé só arrasta 4–8; o cabo vira bengala no 13; desce agarrado e senta no 32; larga; o pau bate no chão no 45 e o cabo no 46; a mão E no alecrim 42–49, o queixo desce; escorrega para a esquerda 51–62; a nuca pousa no 67 e o braço D, que vem atrasado, no 68; a camisa arregaça até a cintura e para no 69; a perna D, no 70, e o corpo, no 73 |
 | `work-loop` | 1–62 | 2,03 | sim | 0 | gesto do ofício: malha o cereal no chão, com o pau na horizontal no 17 e a ponta no chão no 19; recua um passo no compasso |
 
 ## `attack`: o pau na cabeça ou no ombro
@@ -38,12 +38,12 @@ posição. Do 10 ao 25 do `attack`, do 10 ao 17 do `work-loop`, do 3 ao 27 do `a
 
 O que sobra:
 - `death`: ao agachar, a frente da camisa sobe com as coxas e pousa nelas (17–31); vista a 52°, de frente e até 50° para cada lado, a calça à frente do pano não passa de 27 cm² do 17 ao 37 (chegava a 130); vista de lado, a 90°, chega a 48 no 34. De frente e à altura dele, do 20 ao 25, a parte alta da camisa dobra-se por cima da barra, entre as pernas, e a barra não se vê inteira. Escorregando de lado, o corpo afunda até 31 mm
-  no chão (59) e a barra 45 (34), sempre do lado de baixo.
-- `death`, ao tombar (`camisa_na_cintura`): a barra pousa inteira nas duas coxas no 60, sobe para a cintura até o 66 e fica assim, como camisa que arregaçou na queda. Na pose
-  final a barra é contínua, sem pedaço solto na coxa nem talho perto da barra. A coxa direita, dobrada, fica à frente da barriga e esconde parte do pano: a 52°, de −50° a 50°,
-  são 14 a 38 cm² na cheia (era 47 a 70) e 9 a 31 na leve (36 a 56). Na passagem, do 56 ao 66, vai a 70 na cheia e 66 na leve (64). Só baixa mais descendo o joelho direito; o pano já saiu da frente.
-- O avesso da camisa aparece em manchas de até 17 cm² ao sentar, na `death`, e de até 40 (o lado de dentro das costas) ao rolar de lado (63); nas outras ações, até 5 cm².
-- No fim da `death` a camisa entra até 17 mm no chão e as mangas até 11, sempre por baixo dele.
+  no chão (59) e a barra 47 (62), sempre do lado de baixo.
+- `death`, ao tombar (`camisa_na_cintura` e `PERNA_D`): a barra pousa inteira nas duas coxas no 60, sobe para a cintura até o 66 e fica assim, como camisa que arregaçou na queda;
+  o joelho direito desce para os pés do 56 ao 70 e sai da frente dela. Na pose final a barra é contínua, sem pedaço solto na coxa, e a calça à frente do pano, a 52° e de −50° a
+  50°, fica em até 5 cm² na cheia e 4 na leve (chegava a 70 e 56). Na passagem, do 56 ao 59, vai a 62 na cheia e 48 na leve; no 62, a 38 e 48; do 66 em diante, até 12 e 7.
+- O avesso da camisa aparece em manchas de até 17 cm² ao sentar, na `death`, e de até 18 (o lado de dentro das costas) ao rolar de lado (63); nas outras ações, até 5 cm².
+- No fim da `death` a camisa entra até 9 mm no chão e as mangas até 11, sempre por baixo dele.
 - A base do pescoço passa por dentro da gola da camisa já na T-pose (17 a 34 mm, coberta). O queixo não encosta nela em nenhuma ação.
 - Pontas da touca (`sec_touca`): pendem do queixo com uma ida e volta e assentam; nunca acima do horizonte, e a partir do 72 da `death` andam menos de 4 mm por quadro. Entram na manga
   esquerda com o braço colado ao queixo (`attack` 17–19, até 26 mm; `death` 22–32 e 71–80, até 30) e na mão que tapa a boca (40 e 57–65, até 15); no
@@ -54,8 +54,8 @@ O que sobra:
 
 | | cabeça | costas | bacia | ombro E / D | cotovelo E / D | mão E / D | joelho E / D | pé E / D |
 |---|---|---|---|---|---|---|---|---|
-| cheia | **4** (era 100) | 8 | 5 | 17 / 79 | 1 / 4 | 1 / 6 | 1 / 1 | 4 / 2 |
-| leve | **5** | 8 | 2 | 17 / 83 | 3 / 15 | 1 / 6 | 6 / 2 | 4 / 4 |
+| cheia | **4** (era 100) | 8 | 4 | 17 / 79 | 1 / 4 | 1 / 6 | 1 / 3 | 4 / 2 |
+| leve | **5** | 8 | 1 | 17 / 83 | 3 / 15 | 1 / 6 | 6 / 6 | 4 / 4 |
 
 O ombro direito fica alto porque ele cai de lado, com o peito aberto para cima.
 

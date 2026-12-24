@@ -373,6 +373,8 @@ CORPO = ["cabeca", "touca", "touca_barra", "camisa_corpo", "calca_E", "calca_D",
 # pose final da `death`, já apoiada: as pernas caídas para a esquerda, o peito aberto para cima, os dois ombros, a nuca e os braços no chão
 FIM = dict(quadril=(0.3291, 0.3198, -0.705), quadril_r=(92.51, 118.1, 70.21), sp0=(-5.098, 3.006, -12.59), sp1=(-5.664, 3.34, -13.99), sp2=(-6.231, 3.674, -15.39), pesc=(4.058, -1.537, 7.968), cabeca=(2.372, -2.39, 24), ombL=(0, 0, -8), ombR=(0, 0, 8),
            torL=(-0.318, 0.5537, 0.07004), torR=(-0.1609, 0.2717, 0.09854), rpeL=(-10.34, 85.18, -75.49), rpeR=(129.5, 55.74, 73.47), jdL=(-0.4083, -0.9116, 0.04808), jdR=(0.3759, -0.8077, -0.4543))
+# a perna direita na pose final: o joelho desce para os pés, a coxa sai da frente da barriga e a barra da camisa vê-se inteira
+PERNA_D = dict(torR=(-.246, .305, .09854), jdR=(.2825, -.831, -.479))
 
 
 def morrer(c):
@@ -402,6 +404,9 @@ def morrer(c):
     pouso.deita(C, 53, 66, FIM, cabeca=3, pernas=2)
     c.assentar(C, CORPO, 24, colar=33)
     C["quadril"] = C["quadril"] - np.c_[np.zeros((T, 2)), .012 * suave(60, 68, np.arange(1, T + 1))]    # a camisa e a carne cedem: sem isto ele fica 1 cm no ar
+    u = suave(56, 70, q)[:, None]                                            # depois de assentar: o resto do corpo não se mexe
+    for n, x in PERNA_D.items():
+        C[n] = C[n] * (1 - u) + np.array(x) * u
     # cabo: vira bengala à direita dele; depois cai para a frente, ao lado da perna
     b, b2, L, back = (-255, -350, 14), (-350, -360, 14), pelo_ponto, (0, 1, 0)          # ao cair, o pé do cabo salta para fora
     C["segue"] = C.curva((1, 1), (5, 0), (T, 0))[:, None]
@@ -467,10 +472,10 @@ AO_TOMBAR = dict(sec_camisa_FE=((-50.14, -24.56, -8.12), (1.034, 1.034, 1.029), 
                  sec_camisa_FD=((-33.5, 15.51, 25.29), (1.044, 1.039, 1.03), (-0.0596, -0.2576, 0.9267)),
                  sec_camisa_TE=((-100.48, -21.08, -30.35), (0.939, 1.14, 0.531), (0.1202, 0.2331, 0.7147)),
                  sec_camisa_TD=((-108.06, -27.09, 2.07), (0.985, 0.872, 0.926), (-0.151, 0.1173, 0.7009)))
-NA_CINTURA = dict(sec_camisa_FE=((18.71, 40.17, 110.47), (1.0, 1.0, 1.0), (0.258, 0.2934, 1.0518)),
-                  sec_camisa_FD=((51.38, -43.34, 26.96), (1.0, 1.0, 1.0), (-0.0172, -0.2727, 0.9227)),
-                  sec_camisa_TE=((2.3, 12.92, -41.93), (1.162, 0.966, 1.034), (0.1249, 0.0403, 0.8847)),
-                  sec_camisa_TD=((-111.49, -114.52, -32.69), (0.835, 0.577, 1.433), (0.022, 0.0226, 0.6685)))
+NA_CINTURA = dict(sec_camisa_FE=((49.48, -28.43, 94.09), (1.0, 1.0, 1.0), (0.0521, 0.2014, 1.109)),
+                  sec_camisa_FD=((49.82, -24.09, -1.93), (1.0, 1.0, 1.0), (-0.0237, -0.2633, 0.9109)),
+                  sec_camisa_TE=((-20.56, -3.11, -36.6), (1.162, 0.966, 1.034), (0.0839, 0.138, 0.895)),
+                  sec_camisa_TD=((-85.75, -73.03, -32.72), (0.835, 0.577, 1.433), (-0.0826, 0.1318, 0.6933)))
 
 
 def leva_a_barra(c, M, w, pose):

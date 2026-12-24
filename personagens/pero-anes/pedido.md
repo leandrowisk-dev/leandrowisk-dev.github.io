@@ -25,3 +25,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Queda refeita, corpo apoiado no chão. Diretor olhou com chão e sombra e quadro a quadro e aprovou. Volta ao Revisor.
 - 2026-12-24 — Rodada 3 do Revisor: uma correção (quadril atravessa a camisa no fim da queda). Volta ao Animador.
 - 2026-12-24 — Barra da camisa inteira e sem pedaço solto; o joelho direito desce ~8 cm para fechar a meta.
+- 2026-12-24 — Perna direita mais baixa e barra ajustada; calça à vista até 6 cm². Diretor aprovou. Rodada 4 do Revisor.
