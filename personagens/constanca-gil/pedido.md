@@ -28,3 +28,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — `attack` de combate entregue; o antigo virou `work-loop`. Diretor aprovou; Revisor confere.
 - 2026-12-24 — Revisor achou erro no código comum: o antebraço esquerdo girava ao contrário e torcia o punho. Linha corrigida; todas as ações serão resolvidas de novo.
 - 2026-12-24 — Animador começa: punho do `attack`, `alert` novo, `death` apoiada, tudo resolvido de novo.
+- 2026-12-24 — Ataque de combate, alerta e queda refeitos; 4ª rodada de revisão: APROVADA. Diretor conferiu as costas no golpe e aprovou. É a décima: os dez camponeses estão prontos.

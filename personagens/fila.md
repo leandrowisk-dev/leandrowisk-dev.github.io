@@ -1,9 +1,9 @@
 # Fila do Estúdio de Personagens
 
-Ordem de trabalho do Diretor. Primeiro terminam os dez camponeses; os setores que ficam livres já adiantam a encomenda do jogo.
+Ordem de trabalho do Diretor. Os dez camponeses terminaram em 2026-12-24; agora vem a encomenda do jogo.
 
 ## Em andamento
-- **Camponeses:** falta Constança.
+- **Camponeses:** os dez estão aprovados. No fim da fila: retoques pequenos e as ações de trabalho que faltam.
 
 ## Encomenda do jogo Vilar do Ermo (2026-12-24, liberada pelo usuário)
 Medidas e nomes de animação: `jogos/vilar-do-ermo/encomendas.md`, no branch do Estúdio de Jogos.

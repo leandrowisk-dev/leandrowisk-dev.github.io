@@ -2,7 +2,7 @@
 
 ![preview](preview.png)
 
-**Status:** APROVADO (2026-12-23, 2 rodadas de revisão)
+**Status:** APROVADO (2026-12-24, 4 rodadas de revisão)
 **Conceito:** a ceifeira que defende a vila com a foice e procura, entre os mortos do necromante, um homem com quem dançou.
 
 ## Identidade
@@ -28,9 +28,9 @@ Altura 1,63 m sem o chapéu, 62 ossos (52 Mixamo e 10 extras), uma malha e um ma
 | Cheia | 17 957 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 965 | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
-**Ataque:** Ergue a foice atrás do ombro, avança, agarra com a esquerda e puxa a lâmina para si (acerto no quadro 14).
+**Ataque:** Ergue a foice atrás do ombro, dá um passo e corta na altura do peito do inimigo (acerto no quadro 12, 0,37 s).
 
 | Uso | Arquivo |
 |---|---|
@@ -53,7 +53,8 @@ Altura 1,63 m sem o chapéu, 62 ossos (52 Mixamo e 10 extras), uma malha e um ma
 
 ## Ressalvas
 Não se notam na câmera do jogo; de perto:
-- Na versão leve, um triângulo escuro pequeno entre o pescoço e a gola, visto de costas e de perto.
+- No golpe e no alerta, visto por trás, um pontinho do vestido aparece no lenço.
+- No golpe, a lâmina quase não se vê de cima entre os quadros 12 e 14: um rastro no jogo resolve.
 - As versões leves têm rosto facetado; são para a câmera do jogo.
 
 As animações ainda não foram abertas no Godot, na Unity nem no Mixamo de verdade.

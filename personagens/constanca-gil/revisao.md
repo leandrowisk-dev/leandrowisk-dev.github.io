@@ -167,3 +167,61 @@ não foi julgado: vai ser refeito.
    o outro lado; no 12, o quadro do acerto, ainda são 107°. Vê-se de frente.
    → Levar a foice com o cotovelo e o antebraço, com a mão na linha do antebraço. Conferir com `bracos.py`: até 75° para o dorso e 45° de lado, do 7 ao 13,
    sem mudar a altura nem o quadro do acerto.
+
+## Rodada 4 — 2026-12-24
+
+**Veredito:** APROVADO
+
+As duas correções da rodada 3 estão resolvidas, o `alert` novo cumpre o pedido e a queda lê-se como um corpo caído, com peso. Ficam
+observações menores; a primeira (o vestido fura a ponta do lenço, visto por trás) é a que mais vale consertar se o Animador voltar a mexer nela.
+
+### Inspeção do modelo
+1,657 m; 17 957 triângulos na cheia e 4 965 na leve; sem problemas nas duas. `.fbx` igual ao `.glb` até 0,01 mm nas oito ações. Ciclos fecham sem
+emenda; `attack`, `hit` e `alert` começam e acabam no parado (até 0,02 mm).
+
+### Correções da rodada 3
+| Item | Status | Observação |
+|---|---|---|
+| Antebraço esquerdo girava ao contrário da mão | ✅ | Zero quadros contrários, nos dois braços, nas oito ações |
+| `attack` 7–13, punho direito | ✅ | Dobra de −15 a 6° e desvia de −42 a 10° na ação inteira. De perto, a mão segue o antebraço. O acerto continua no 12 |
+| Furos na barra de trás da saia, na `death` | ✅ | Por trás e de lado, a 52°: nada que se note do 20 ao 65 |
+| Triângulo escuro na nuca | ✅ | Não aparece mais por trás |
+| `design.json` e `props.md` | ✅ | Ações e nota dos dedos atualizadas. Falta o `design.md` (menor 5) |
+
+### `alert`
+| Critério | Status | Observação |
+|---|---|---|
+| Tempos | ✅ | 1,10 s; susto até o 5; pose forte no 12 (0,37 s); segura até o 22; volta sem tranco |
+| Olhar e gesto | ✅ | Rosto no inimigo, braço esquerdo esticado a apontar, foice erguida atrás do ombro direito |
+| Silhueta a 52° | ✅ | Muda bastante pelo braço da foice, que sobe acima do chapéu. O braço que aponta fica sobre o corpo quando ela está de frente e vê-se bem de lado e por trás |
+| Braços e mãos | ✅ | Nada fora da régua; dedos fechados no cabo |
+
+### Os pontos do Diretor
+- **`idle-loop` e `walk-loop`:** bons. Mudaram os polegares e a pele do antebraço esquerdo (até 35 mm); o corpo é o mesmo. A mão direita segura a foice baixa, os
+  dedos envolvem o cabo e a lâmina fica a 27 mm ou mais da roupa. Mão esquerda à frente, palma para cima, pulso natural.
+- **`hit`:** bom. O corpo encolhe, a mão cobre o rosto, a saia chega atrasada. Nos quadros 6 e 7 a ponta de um dedal entra na aba do chapéu, 3 mm para o outro lado.
+  São 0,07 s, já estava na versão anterior e não se nota a 52°.
+- **`death` 65:** lê-se como corpo caído, com peso, dos oito lados e nas duas versões. A cabeça descansa: a aba está no chão, o crânio a 31 mm (35 na leve). Costas,
+  bacia, cotovelos, mãos e pés pousam. O ombro direito a 104 mm e o joelho direito a 129 mm **não pairam**: o tronco está três quartos de costas e o joelho
+  assenta na outra perna. As pernas sob a barra leem-se como pernas dentro de uma saia. O pano desce até o chão na frente dela, sem ficar armado, e as costas
+  da saia estão inteiras, com o remendo no lugar.
+- **`death` 42–49:** a virada é natural, não gira no ar. Gira até 12° por quadro, a crescer e a morrer, sempre com apoio: mão esquerda e pés até o 45; antebraço
+  e bacia chegam ao chão no 46 e recebem o peso.
+- **`attack` 12–13:** o golpe lê-se a 52° em tamanho pequeno, mas **pelo corpo**: o braço sai do alto, cruza e ela baixa. A lâmina quase não se vê do 12 ao 14,
+  e reaparece no 16. Não bloqueia. Um rastro de golpe na engine, do 10 ao 14, resolve sem tocar na animação.
+- **Mãos:** pega da foice boa em parado, andar, corrida, golpe, alerta e início da queda. O polegar fecha sobre o cabo. Dedais nos três dedos certos, sem
+  soltar. A foice não toca corpo, roupa nem mão esquerda em nenhum quadro das sete ações principais, medido nas duas versões.
+
+**O que olhei.** Folhas de 400 px, de frente, a 45° e a 52°. Cheia: `walk-loop`, `run-loop`, `attack`, `alert` e `death` a cada 3 quadros; `hit` a cada 2;
+`idle-loop` a cada 10. Leve: todas menos o `work-loop`, com passo maior. Closes das mãos, da aba, da nuca, dos ombros, da virada da queda (36–51), da pose
+final em volta e das costas. O `work-loop` foi só medido, não vi imagens dele.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] O vestido fura a ponta do lenço, visto por trás.** No `alert`, do 12 ao 22, são manchas pequenas (até 2 cm² na leve, 0,3 na cheia). No `attack`,
+   por volta do 13 ao 20, a gola passa por cima do lenço (10 a 11 cm² no 15), igual à versão anterior. Só se nota de perto. Conserto: afastar `sec_lenco` das costas
+   nesses quadros.
+2. **[Animador] `alert` 10–22:** a manga direita faz uma quina na costura do ombro, vista de frente e de perto. A 52° o chapéu tapa.
+3. **[Animador] `death` 46–50:** a mão esquerda sai do chão, sobe 17 cm e volta a cair. Passa por ricochete do braço.
+4. **[Modelador] Leve, `attack` 15–17:** metade do cinto some no pano, nas costas.
+5. **[Designer] `design.md`, tabela de ações:** `attack` (36 quadros, "agarra") e `alert` (75 quadros, "escuta") ainda descrevem as versões antigas; o `design.json` já está certo.
+6. Limites passados com pose natural: `run-loop` ombro direito 102° e punho 49°; `death` cotovelo esquerdo 31° no 30.

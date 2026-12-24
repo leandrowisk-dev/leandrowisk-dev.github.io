@@ -35,20 +35,23 @@
     },
     "animador": {
       "inicio": "2026-12-24T14:22:05+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo alerta, queda e punho do ataque"
+      "estado": "concluido",
+      "nota": "Ataque, alerta e queda refeitos",
+      "fim": "2026-12-24T18:11:11+00:00"
     },
     "revisor": {
       "inicio": "2026-12-24T16:55:47+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferência final"
+      "estado": "aprovado",
+      "nota": "4ª rodada: aprovada",
+      "fim": "2026-12-24T18:11:11+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-23T14:19:27+00:00",
-      "estado": "pendente",
-      "nota": "Espera o ataque novo"
+      "estado": "aprovado",
+      "nota": "Pronta",
+      "fim": "2026-12-24T18:11:11+00:00"
     }
   },
-  "atualizado": "2026-12-24T16:55:47+00:00",
+  "atualizado": "2026-12-24T18:11:11+00:00",
   "rodada": 7
 }

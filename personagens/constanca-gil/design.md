@@ -119,10 +119,10 @@ Plano da lâmina a ~35° do chão, para a câmera ver o arco. Folga da mão ao g
 | `idle-loop` | 100 | balança muito pouco, no compasso de uma cantiga; a esquerda abre e fecha devagar; os olhos vão de um lado ao outro |
 | `walk-loop` | 30 | passo curto e firme, quadril baixo; foice com a ponta para trás e para baixo; a esquerda continua à frente |
 | `run-loop` | 20 | **a esquerda segura a saia de baixo**, 80 acima, para livrar o joelho; foice colada à coxa, fio para trás |
-| `attack` | 36 | a foice abre para fora e para trás (1–7) enquanto a esquerda avança; a esquerda **agarra** (10–12); a foice entra por fora e **puxa para si, rente** (13–17, acerto no 14), a 60 ou mais da mão esquerda; segura e **repara**, cabeça de lado (18–23); solta e recua meio passo (24–36) |
+| `attack` | 38 | ver [animacao.md](animacao.md): ação refeita em 2026-12-24 |
 | `hit` | 15 | protege o rosto com o antebraço e os dedais; o corpo gira de lado, a saia dá a volta 3 quadros depois |
-| `death` | 65 | joelhos, mão esquerda no chão, senta sobre as pernas e deita de lado, como quem cansou. Solta a foice antes. Sem sangue |
-| `alert` | 75 | para e **escuta**: cabeça inclina, a mão esquerda pede silêncio com a palma aberta; quatro batidas leves do cabo na coxa, no ritmo da cantiga; espera resposta; volta |
+| `death` | 65 | ver [animacao.md](animacao.md): ação refeita em 2026-12-24 |
+| `alert` | 34 | ver [animacao.md](animacao.md): ação refeita em 2026-12-24 |
 
 ## 9. Ossos extras e encaixes
 Dez ossos além dos 52: `sec_arma`; `sec_lenco` (a queda na nuca chicoteia no golpe); e oito da saia, `sec_saia_F/E/D/T1..2`, porque a saia
