@@ -11,7 +11,7 @@ Confere o desenho do Estúdio de Jogos com `roteiro.md` e as pastas de cada um. 
 | **Martim, cabo** | Vai na frente por causa da Aldonça | Ela não "ficou cinzenta" com a queda: é uma dos sete, esfria desde o verão. E ele ficou na vila por ela | Na noite da queda ele segurava a ponte e ficou do lado de fora (novo). Cada coluna é ele a tentar voltar |
 | **Pero, os nomes** | Sabe a vila de cor | Os lacaios eram de fora: esses nomes ele não sabe | Quem lhe passa os nove achados é a Dórdia; ele guarda-os de cabeça |
 | **Mécia, o fim** | Ensinou a calar; a oferta e o não já estão escritos | Foi também ela quem levou os sete nomes; e ele não sabe como se chamavam as filhas | A cena diz as duas coisas: `../mecia-andrade/roteiro.md` |
-| **Dobrar o líder** | Dar o nome pelos outros segue a regra | Quem dá o nome esquece e morre em menos de um ano; não pode voltar a mandar noutro Inverno | Não volta mais como líder. Outro ocupa o lugar |
+| **Dobrar o líder** | Dar o nome pelos outros segue a regra | Quem dá o nome esquece e morre em menos de um ano; não pode voltar a mandar noutro nível | Não volta mais como líder. Outro ocupa o lugar |
 | **Nomes arrancados** | Cidade que não se retoma | "Não sobrou ninguém": quem deu o nome continua vivo | "Já ninguém ali se lembra de que a casa era sua" |
 | **Calar um ossário** | Pede uma Rezadeira | Ela só solta lacaios | Vale se os ossos do marco forem de lacaios |
 | **Invernos 1 a 6** | | Se forem anos, Aldonça, Catarina e os outros dos sete não chegam ao segundo | É sempre o mesmo Inverno, que não acaba |
@@ -26,6 +26,31 @@ Confere o desenho do Estúdio de Jogos com `roteiro.md` e as pastas de cada um. 
 - **Martim:** nunca deu uma ordem. Vai na frente porque quer chegar a casa a tempo de acender o lume, e os outros seguem as costas dele.
 - **Pero (depois):** fica na cripta porque é ali que estão os seus. Quem se esquece de alguma coisa vai perguntar-lhe.
 
+## Quem assume quando um líder dá o nome
+| Fila | Veredito |
+|---|---|
+| Acampamento: **Maria** | Vale. Dá o nome para os outros saírem; é quem reparte, até isso |
+| Acampamento: **Martim** | Vale. "Nem à Aldonça o digo" está certo: apresenta-se a ela só pela alcunha. A frase serve enquanto ele for o último; depois, só o diz pelos outros |
+| Acampamento, última: **Catarina** | Vale, com ajuste: ela **já deu o nome**, no verão, com febre, para que ele rezasse. Não recusa: não tem o que dar. "O meu já lá está. Não se escreve duas vezes." Também esquece, mas ainda não: manda com os sete nós do cordel e com quem está ao lado a lembrar por ela. O dobrado não manda porque se entregou diante dos seus; ela nunca se entregou |
+| Serra: **Sancha** | Vale, e é a quem mais custa: ser esquecida é o medo dela. Enquanto for a última: "Se o escreve, quem sobra para saber quem eu sou?" |
+| Serra, último: **Afonso** | Vale, trocando o motivo: ele não viu o irmão esfriar, estava no monte. Viu os ossos do Vicente passarem, de noite. Manda porque passa meses na serra e vigiava o alto com a Sancha |
+| Subterrâneo: **Guiomar** | Vale. Enquanto for a última: "Fechado. O nome também." |
+| Subterrâneo, último: **Pero** | Vale, com motivo mais forte: o queixo atado é para quando dorme. Acordado, não o dá porque guarda a vila de cabeça; se ele esquece, esquecem todos |
+
+## Os seis níveis do Inverno
+O vale é o outono de 1350; o Inverno vem a seguir e não acaba. Ordem e nomes valem.
+
+| Nível | Veredito |
+|---|---|
+| 1, **Geada** | Vale. A primeira manhã branca no centeio; ainda se passa a serra |
+| 2, **Neve na serra** | Vale, e explica por que neste nível não há ato na serra: o caminho fechou. No 3 volta a haver, aberto à pá |
+| 3, **Fumo raro** | Vale. A vila conta-se por casas com fumo, e o medo da Maria é uma manhã sem ele |
+| 4, **Lenha contada** | Vale. Venâncio manda lenha às casas que esfriaram, porque um nome que dura mais paga mais. Quem conta é ele |
+| 5, **Noite comprida** | Vale. Há tempo para duas ações na mesma noite |
+| 6, **Sem manhã** | Vale. É o fim que a Maria temia. Clareia cinzento, mas ninguém lhe chama manhã |
+
+**Frases do jogo:** valem, menos uma. "Souberam da Maria" passa a **"Souberam da Fornada"**: quem não deu o nome só se conhece pela alcunha. Pela mesma razão, o letreiro do líder deve dizer só "a Fornada", "o Vara"; o nome inteiro aparece quando é dado, e escrito.
+
 ## Como se rendem (`yield` e `yield-loop`)
 Para todos: largam a ferramenta para o lado, com som; mãos abertas e à vista; de pé, sem ajoelhar nem implorar; olham para ele. Ninguém diz o nome. O laço aguenta 6 s ou mais e respira pouco. O que segue é o que só cada um faz.
 
@@ -37,3 +62,6 @@ Para todos: largam a ferramenta para o lado, com som; mãos abertas e à vista; 
 | **Martim** | Deita o forcado atravessado à frente dos pés, dobrando muito os joelhos. Endireita-se devagar, de palmas para a frente | A direita vai à fita da Aldonça no pulso esquerdo, o polegar passa uma vez, e volta a abrir |
 | **Estêvão** | Solta o machado de cabeça para baixo; o cabo tomba para o lado. Fica com os braços caídos e as palmas viradas para fora | A direita toca na cunha do pai, no cinto, e larga-a. Ombros pesados; é o único que custa a levantar os olhos |
 | **Constança** | Atira a foice para o lado, sem força. A esquerda sobe com os dedais à vista, depois a direita | Balança de leve, no compasso da cantiga, de boca fechada. Repara nos de junco, um por um, à procura do dela |
+| **Catarina** | Baixa o batedor de lado, como quem o pousa na pedra do rio, e larga-o. Abre as duas mãos à altura da cintura, pés chatos no chão | A esquerda acha o cordel, o polegar para num nó, e volta a abrir. Olha para ele um pouco a mais, como quem tenta lembrar-se de onde o conhece |
+| **Afonso** | Abre a esquerda: a pedra cai do malhete e rola. Depois a direita larga a funda. As duas mãos sobem abertas, a direita bem longe da faca | Joelhos meio dobrados, peso na ponta dos pés: ainda pode correr. A esquerda pousa no chocalho mudo, como a calá-lo, e volta a abrir |
+| **Pero** | Pousa primeiro o pau do mangual, depois deita o cabo, sem pressa. Sem o apoio, balança um pouco e firma-se. Palmas para cima | A esquerda toca no alecrim e volta a abrir. Boca fechada, queixo apertado; a cabeça erguida para o ver, as costas curvas |
