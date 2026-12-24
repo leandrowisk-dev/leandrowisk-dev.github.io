@@ -44,3 +44,9 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 - **Estêvão atualizado e aprovado** (acerto em 0,37 a 0,40 s, `alert` novo): trazer na próxima leva. Faltam Catarina e Constança.
 - **Regra de texto para o jogo todo:** inimigo que não deu o nome aparece só pela alcunha ("o Cepo", "a Fornada"). O nome inteiro só quando é dado.
 - **Catarina aprovada** (acerto em 0,37 s, alvo de 0,6 a 1,0 m). Falta só a Constança.
+
+## Entregas à espera de entrar no jogo
+| O quê | Onde (branch de Personagens) | Notas |
+|---|---|---|
+| Venâncio: `attack_blade` (efeito 0,30 s, cancela 0,50, dura 1,00), `burst` (0,45 / 0,67 / 1,07, mão esquerda), `order` (0,35 / 0,60 / 1,13) | `personagens/venancio-cardo/acoes/venancio_acoes.glb` | Só esqueleto e ações; casam pelo nome dos 91 ossos. Não testado na Godot. `order` e `burst` já servem a Avançar e Estalar de hoje |
+| Estêvão atualizado; Catarina | `personagens/estevao-gil/`, `personagens/catarina-esteves/` | Acertos em 0,37 a 0,40 s |
