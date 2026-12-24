@@ -37,9 +37,9 @@
       "fim": "2026-12-23T19:03:48+00:00"
     },
     "animador": {
-      "inicio": "2026-12-23T22:25:08+00:00",
-      "estado": "correcao",
-      "nota": "apoiar a cabeça e os braços no chão no fim da queda"
+      "inicio": "2026-12-24T09:29:14+00:00",
+      "estado": "em_andamento",
+      "nota": "apoiando o corpo no chão no fim da queda"
     },
     "revisor": {
       "inicio": "2026-12-24T07:24:27+00:00",
@@ -48,6 +48,6 @@
       "fim": "2026-12-24T08:36:11+00:00"
     }
   },
-  "atualizado": "2026-12-24T08:36:11+00:00",
+  "atualizado": "2026-12-24T09:29:14+00:00",
   "rodada": 3
 }

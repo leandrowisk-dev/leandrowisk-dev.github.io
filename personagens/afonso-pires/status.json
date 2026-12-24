@@ -38,10 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T07:24:28+00:00",
+      "estado": "aprovado",
+      "nota": "7 ações aprovadas pelo Diretor",
+      "fim": "2026-12-24T09:29:14+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-24T09:29:14+00:00",
       "estado": "em_andamento",
-      "nota": "Golpe de funda e alerta"
+      "nota": "Na fila do Revisor"
     }
   },
-  "atualizado": "2026-12-24T07:24:28+00:00",
+  "atualizado": "2026-12-24T09:29:14+00:00",
   "rodada": 2
 }

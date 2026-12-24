@@ -24,3 +24,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Materiais entregues. Diretor devolveu a malha ao Modelador: a camisa fura a capa no ombro esquerdo; faixas do joelho e da canela.
 - 2026-12-24 — Malha corrigida (ombro esquerdo, faixas, pálpebra da leve). Diretor testou o braço em três alturas, cheia e leve, e aprovou. Volta a Materiais para repintar.
 - 2026-12-24 — Materiais refeitos na malha nova; Diretor aprovou, cheia e leve. Próximo: Animador, depois da Sancha.
+- 2026-12-24 — Sete ações entregues; Diretor olhou de perto, com chão e sombra na queda, e aprovou. Segue para a rodada 1 do Revisor.
