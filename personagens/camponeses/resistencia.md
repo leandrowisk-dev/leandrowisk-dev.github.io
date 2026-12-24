@@ -34,8 +34,28 @@ Confere o desenho do Estúdio de Jogos com `roteiro.md` e as pastas de cada um. 
 | Acampamento, última: **Catarina** | Vale, com ajuste: ela **já deu o nome**, no verão, com febre, para que ele rezasse. Não recusa: não tem o que dar. "O meu já lá está. Não se escreve duas vezes." Também esquece, mas ainda não: manda com os sete nós do cordel e com quem está ao lado a lembrar por ela. O dobrado não manda porque se entregou diante dos seus; ela nunca se entregou |
 | Serra: **Sancha** | Vale, e é a quem mais custa: ser esquecida é o medo dela. Enquanto for a última: "Se o escreve, quem sobra para saber quem eu sou?" |
 | Serra, último: **Afonso** | Vale, trocando o motivo: ele não viu o irmão esfriar, estava no monte. Viu os ossos do Vicente passarem, de noite. Manda porque passa meses na serra e vigiava o alto com a Sancha |
-| Subterrâneo: **Guiomar** | Vale. Enquanto for a última: "Fechado. O nome também." |
-| Subterrâneo, último: **Pero** | Vale, com motivo mais forte: o queixo atado é para quando dorme. Acordado, não o dá porque guarda a vila de cabeça; se ele esquece, esquecem todos |
+| Subterrâneo fora da vila: **Martim**, depois **Afonso** | Vale, pelos mesmos motivos de cima. O Afonso pode estar nas duas filas: é pastor, não tem casa certa, e leva os que sobram de um abrigo para o outro |
+| Subterrâneo na vila: **Guiomar** | Vale. Enquanto for a última: "Fechado. O nome também." |
+| Subterrâneo na vila, último: **Pero** | Vale, com motivo mais forte: o queixo atado é para quando dorme. Acordado, não o dá porque guarda a vila de cabeça; se ele esquece, esquecem todos |
+
+## Onde se escondem
+Viver fora das cidades vale: quem fugiu não dorme debaixo de quem o procura. O que está marcado (novo) foi aprovado pelo Diretor em 2026-12-24.
+
+| Lugar | Quem manda | Veredito |
+|---|---|---|
+| **A Lapa**, gruta | Martim, depois Afonso | Vale. O Martim ficou do lado de fora da ponte com aquela gente e não a deixa de fora outra vez; e passou a vida a abaixar-se em portas. Quem lhe mostrou a gruta foi o Afonso, que ali abrigava as ovelhas (novo). O Afonso luta na sala larga: a funda gira por cima da cabeça e não cabe na passagem |
+| **Cripta da Ermida**, charneca | Martim, depois Afonso | Vale, com um motivo: não se escondem entre os mortos, **velam-nos**, como o Pero faz no adro, para ninguém os levantar. As cinco velas são dessa vigília; por isso o exército só desce com elas apagadas (novo) |
+| **Galeria da Pedreira** | Martim, depois Afonso | Vale. Nenhum dos dois sabe escorar pedra: quem sabe são os homens do Soeiro, que estão com eles (novo) |
+| **Souto fechado**, mata | Maria e a fila dela | Vale. O machado que se ouve ao longe é a lenha da brasa |
+| **Penedos**, charneca | Maria e a fila dela | Vale. Ela sabe que o fumo se vê e não o esconde: é por ele que chega quem tem fome |
+| **Lameiro**, margem alagada | Maria e a fila dela | Vale, e é o lugar da Catarina, que já não sente a água. Os juncos cortados têm razão melhor: cortam-nos para o Venâncio não ter com que trançar capas (novo) |
+| **Curral caído**, ruína | Maria e a fila dela | Vale. Era de ovelhas; o Afonso conhece as falhas do muro |
+| **Arraial da Vigia** | Maria e a fila dela | Vale. Já é gente armada; chegam a brasa e o pão |
+| **Carvoaria do Cepo** | Maria e a fila dela | Vale. O Estêvão é lenhador: o forno de carvão é dele (novo), mas ele não manda. Acesa, a brasa da Maria está em casa |
+| **Casal de Cima**, aldeia vazia | Sancha, depois Afonso | Vale, como acima |
+| **Adegas e cripta do adro**, na vila | Guiomar, depois Pero | Vale como exceção: ela não larga as casas que guarda, e ele não larga os seus mortos |
+| **Covas**, que não ocupam | Ninguém | Vale. São as covas dos roçadores, à beira da estrada: é dali que os de junco se levantam |
+| **Próximas regiões** | Por decidir | Nada contraria a nossa história. Falta dizer quem manda em cada lugar quando a região existir |
 
 ## Os seis níveis do Inverno
 O vale é o outono de 1350; o Inverno vem a seguir e não acaba. Ordem e nomes valem.
