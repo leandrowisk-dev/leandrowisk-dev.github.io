@@ -50,3 +50,5 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 |---|---|---|
 | Venâncio: `attack_blade` (efeito 0,30 s, cancela 0,50, dura 1,00), `burst` (0,45 / 0,67 / 1,07, mão esquerda), `order` (0,35 / 0,60 / 1,13) | `personagens/venancio-cardo/acoes/venancio_acoes.glb` | Só esqueleto e ações; casam pelo nome dos 91 ossos. Não testado na Godot. `order` e `burst` já servem a Avançar e Estalar de hoje |
 | Estêvão atualizado; Catarina | `personagens/estevao-gil/`, `personagens/catarina-esteves/` | Acertos em 0,37 a 0,40 s |
+| Constança Gil aprovada: os dez camponeses prontos, cheios e leves | `personagens/constanca-gil/` (conferir o nome da pasta) | `attack`: 0,37 s, dano nos quadros 11 a 13, rastro do 10 ao 14; `alert` 1,10 s, pose em 0,37 s |
+| Lacaio: `attack_wide` (1,40 s; acerto 0,55; dano 13 a 23; cancela 0,90; 65° à esquerda a 75° à direita; 1,3 a 1,45 m) e `carry-loop` (3,00 s; pedra a 1,30 m) | **Ainda sem arquivo:** aviso quando chegar | `attack_2` voltou ao Animador |
