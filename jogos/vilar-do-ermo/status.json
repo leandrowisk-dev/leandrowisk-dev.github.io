@@ -6,10 +6,9 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-24T16:35:22+00:00",
-      "estado": "concluido",
-      "nota": "Árvore, itens, builds e Resistência desenhados",
-      "fim": "2026-12-24T17:02:20+00:00"
+      "inicio": "2026-12-24T17:21:41+00:00",
+      "estado": "em_andamento",
+      "nota": "Guerra viva: cidades que mudam de mão"
     },
     "programador": {
       "inicio": "2026-12-24T14:07:34+00:00",
@@ -29,5 +28,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T17:02:20+00:00"
+  "atualizado": "2026-12-24T17:21:41+00:00"
 }
