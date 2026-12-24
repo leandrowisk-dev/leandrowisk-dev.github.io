@@ -1,0 +1,152 @@
+{
+  "nome": "lacaio-do-ermo",
+  "documento": "variantes, elite e ações novas; complementa design.json, que não muda",
+  "base": {"ossos": 58, "atlas": "o mesmo da versão aprovada", "paleta": "a de design.json, sem cor nova", "medidas": "partem de modelo.md e capa.py, não do primeiro desenho"},
+  "estado": "calculado; nada renderizado",
+  "limite_triangulos": {"cheia": 12000, "leve": 4000},
+  "variantes": {
+    "comum": {"muda": false, "contorno": "disco redondo, 40 × 25 px", "triangulos": {"cheia": 11884, "leve": 3968}},
+    "rala": {
+      "contorno": "estrela: disco com falhas de 3 a 4 px",
+      "triangulos": {"cheia": 11596, "leve": 3880, "capa": {"cheia": 3250, "leve": 1098}},
+      "camada_de_cima": {"inteira_ate_s": 215, "feixe_curto_a_cada": 4, "feixe_curto_acaba_em_s": 235},
+      "camada_de_baixo": {"feixes_em_falta": {"esquerda": 2, "direita": 1, "costas": 2}, "vao_largura_mm": [45, 70], "vao_comeca_em_s_min": 330, "distancia_minima_das_bordas_do_painel": 25},
+      "beirada_varia_mm": 45,
+      "feixe_afina_na_ponta": 0.7,
+      "amarracao": "terceira corda inteira por cima dos vãos; uma ponta solta de 60 nas costas",
+      "tiras": "tira_cima_2 e tira_baixo_2 em metade dos feixes",
+      "motivo_do_limite": "o corpo não tem ombros, omoplatas nem costelas 1 a 5; na leve o úmero só existe da metade para baixo"
+    },
+    "remendada": {
+      "contorno": "disco redondo com um quarto escuro no ombro direito",
+      "triangulos": {"cheia": 11946, "leve": 3980, "capa": {"cheia": 3600, "leve": 1198}},
+      "remendos": [
+        {"nome": "ombro_direito", "graus_da_frente": [40, 105], "lado": "direito", "s": [120, 335], "tamanho_mm": [270, 215], "osso": "sec_capa_D", "se_esticar_parar_em_graus": 98},
+        {"nome": "costas", "graus_da_frente": [140, 170], "lado": "esquerdo", "s": [230, 400], "tamanho_mm": [150, 170], "osso": "sec_capa_T"},
+        {"nome": "debruado_do_v", "lado": "esquerdo", "s": [120, 400], "tamanho_mm": [45, 280], "osso": "sec_capa_E"}
+      ],
+      "pano": {"cor": "cinza_mortalha", "espessura": 3, "acima_da_crista": 5, "borda_virada": 10, "segue_o_relevo_dos_feixes": 4},
+      "costura": {"cor": "tinta_preta", "ponto": 16, "passo": 22, "fundo": 3, "leve": "só na cor"},
+      "pesos": "copiados do junco por baixo",
+      "uv": "repete um pedaço liso do bloco do linho; junco escondido sai da malha"
+    }
+  },
+  "elite": {
+    "nome_de_trabalho": "o mandador",
+    "origem": "mandador da malta de roçadores, um dos vinte e três; sem ligação com pessoa viva ou com nome. A confirmar pelo Roteirista",
+    "marca_de_silhueta": "ombros de asa: segunda capa curta e larga, 920 × 560 mm vista de cima, contra 660 × 510 da comum",
+    "contorno": "asa, 54 × 28 px",
+    "triangulos": {"cheia": 11972, "leve": 3970},
+    "orcamento_triangulos": {
+      "capa_com_asa": {"cheia": 3950, "leve": 1380},
+      "rocadoura": {"cheia": 840, "leve": 300},
+      "linho": {"cheia": 464, "leve": 150},
+      "costelas": {"cheia": 560, "leve": 170},
+      "coluna": {"cheia": 400, "leve": 150},
+      "maos": {"cheia": 1000, "leve": 300},
+      "pes": {"cheia": 800, "leve": 180},
+      "demais": {"cheia": 3958, "leve": 1340}
+    },
+    "capa": {
+      "baixo": {"s": [205, 432], "raio": [330, 240, 270], "beirada_z_lado": 1080, "muda": false},
+      "meio": {"s": [150, 315], "raio": [285, 205, 235], "beirada_z_lado": 1185, "muda": "só sai a parte escondida acima de s 150"},
+      "asa": {
+        "s": [0, 415],
+        "raio": [460, 200, 250],
+        "beirada_z_lado": 1235,
+        "queda_graus_ate_x_380": 10,
+        "feixes": {"cheia": 18, "leve": 14},
+        "beirada_varia_mm": 12,
+        "amarracoes_s": [130, 270],
+        "flutua_sobre_a_camada_do_meio_na_beirada": 40,
+        "linha_clara_da_beira": {"largura": 14, "cor": "ponta_cortada do junco"},
+        "pesos": "sec_capa até s 110; dali à ponta sec_capa_E e sec_capa_D; frente e costas como a camada de cima"
+      },
+      "eixos_do_raio": "lado / frente / costas"
+    },
+    "linho": {"no_mais_largo": 15, "terceira_ponta": 220, "osso": "sec_linho"},
+    "rocadoura": {
+      "total": 1810,
+      "cabo_e_encaixe": "iguais até s 1300",
+      "lamina": [1300, 1810],
+      "lamina_larguras": [66, 98, 60],
+      "bico_para_a_frente": 128,
+      "raio_da_curva": 140,
+      "gancho": {"comprimento": 66, "saliencia": 42},
+      "fio_claro": 14
+    },
+    "escala_no_jogo": 1.06,
+    "quantidade": "até um por cada sete, à frente",
+    "nao_incluir": ["ombreira", "elmo", "chapéu", "cinto", "corrente", "segundo risco", "brilho maior", "junco apontado para cima"]
+  },
+  "variacao_por_instancia": {
+    "quem_faz": "o jogo, sorteado uma vez ao nascer",
+    "capas_em_14": {"comum": 6, "rala": 4, "remendada": 4},
+    "escala": [0.94, 1.02],
+    "escala_nota": "multiplicar a velocidade do passo pela mesma escala",
+    "tom_do_junco_linear": {"neutro": [1, 1, 1], "chuva": [0.84, 0.87, 0.9], "palha_seca": [1.1, 1.02, 0.86]},
+    "mascara_do_tom_uv_px_1024": {"x": [4, 460], "y": [4, 788], "origem": "embaixo à esquerda"},
+    "giro_da_cabeca_graus": 12,
+    "giro_da_cabeca_em": ["idle-loop", "walk-loop", "run-loop"],
+    "abrir_para_fora_graus": {"sec_capa_E": [0, 5], "sec_capa_D": [0, 2], "sec_capa_T": [0, 8]},
+    "abrir_desligado_em": ["attack", "attack_2", "attack_wide", "hit", "carry-loop", "death", "spawn"],
+    "ritmo_do_idle": [0.93, 1.07],
+    "direcao_na_formacao_graus": 7,
+    "nao_varia": ["risco", "roçadoura", "mão da arma"],
+    "elite": "sem variação de tom, altura ou inclinação"
+  },
+  "arquivo_unico_proposto": {"malhas": 4, "materiais": 1, "atlas_px": 512, "tamanho_estimado_mb": 2.1, "em_quatro_arquivos_mb": 5.7, "decide": "Diretor"},
+  "acoes_fps": 30,
+  "canais": "az: 0 frente, -90 direita dele, 90 esquerda; el: subida; p600: ponto a 600 mm da ponta do cabo; os de animacao.py",
+  "animacoes_novas": ["attack_2", "attack_wide", "carry-loop"],
+  "acoes": {
+    "attack_2": {
+      "quadros": 37, "segundos": 1.2, "loop": false,
+      "acerto": 13, "acerto_s": 0.4, "janela_de_dano": [12, 14], "cancelavel_a_partir_de": 20,
+      "alvo": "ombro, a 1,0 m à frente e 1,43 m de altura",
+      "corpo": "pancada de cima: 1-4 o cabo sai do chão; 8 no alto, atrás do ombro direito; 9 segura; 10-13 passo de 160 mm com o pé esquerdo e a lâmina desce, bico primeiro; 14-16 trava; 17-37 recolhe, cabo no chão no 33"
+    },
+    "attack_wide": {
+      "quadros": 43, "segundos": 1.4, "loop": false,
+      "acerto": 17, "acerto_ate": 18, "acerto_s": 0.55, "janela_de_dano": [15, 20], "cancelavel_a_partir_de": 28,
+      "alvo": "tudo na frente, de 1,2 a 1,5 m (até 1,6 no elite), entre 1,41 e 1,61 m de altura; a 1,0 m quem bate é o encaixe",
+      "arco_graus": 200,
+      "corpo": "arco alto: 1-8 a vara sobe a prumo e tomba para a esquerda; 9-11 segura; 12-23 varre da esquerda para a direita, à frente no 17-18; 24-27 o peso leva-o mais 15 graus; 28-43 volta, cabo no chão no 39. Os pés não saem do lugar"
+    },
+    "carry-loop": {
+      "quadros": 91, "segundos": 3.0, "loop": true, "mistura_de_entrada_s": 0.35, "escala_no_jogo": 1.0,
+      "corpo": "laje nas costas, cabeça fora da pedra, mãos abertas nas coxas, roçadoura deitada entre os pés; o peso passa de um pé para o outro sem a pedra se mexer"
+    }
+  },
+  "acoes_alvos_mm": {
+    "attack_2": {
+      "quadro_8": {"az": -130, "el": 60, "palma_direita": [-260, -340, 1120], "pega": {"esquerda": 620, "direita": 900}, "ponta_z": 1760, "tronco_para_a_direita_graus": 35},
+      "quadro_13": {"az": 10, "el": 30, "p600": [-205, -244, 1010], "palma_direita": [-160, -500, 1160], "palma_esquerda": [-202, -261, 1020], "contato_s": 1500, "contato": [-80, -970, 1435], "tronco_para_a_direita_graus": 20},
+      "quadro_16": {"az": 10, "el": 12, "lamina_z": 1150},
+      "folga_do_cabo_a_bacia": 95
+    },
+    "attack_wide": {
+      "quadro_5": {"el": 85, "p600": [0, -420, 1000]},
+      "quadro_10": {"az": 95, "el": 44, "p600": [360, -420, 1020], "pega": {"esquerda": 120, "direita": 480}},
+      "quadros_17_18": {"az": 0, "el": 36, "p600": [0, -630, 1000], "palma_esquerda": [0, -240, 720], "palma_direita": [0, -530, 930], "lamina_y": [-1190, -1470], "lamina_z": [1410, 1610]},
+      "quadro_24": {"az": -105, "el": 44, "p600": [-340, -420, 1000]},
+      "joelho_max_graus": 30,
+      "bacia_gira_graus": 60
+    },
+    "carry-loop": {
+      "plano_de_baixo_da_pedra_z": 1300,
+      "borda_da_frente_da_pedra_y": -170,
+      "apoio": {"largura": 360, "y": [-170, 20], "afunda_no_junco_max": {"comum": 8, "elite": 28}, "varia_no_ciclo_max": 3},
+      "tronco_a_frente_graus": 35,
+      "bacia": {"desce": 30, "para_tras": 50, "vai_para_o_lado": 12},
+      "joelho_max_graus": 45,
+      "distancia_entre_os_pes": 460,
+      "palmas": [[190, -70, 710], [-190, -70, 710]],
+      "rocadoura": {"onde": "no chão, entre os pés, ao comprido de Y", "ponta_y": -800, "ferro": "de chapa"},
+      "minimo_por_pedra": 4,
+      "um_a_cada_mm_de_borda": 700
+    }
+  },
+  "medidas_a_cumprir_mm": {"pe_patina": 1, "mao_ao_cabo": 1.5, "vao_de_junta": {"cheia": 1.5, "leve": 2.8}, "braco_a_capa_min": 8, "ferramenta_a_capa_min": 12, "dentro_do_chao_max": 1.5},
+  "medir": "as dez ações nas quatro malhas, com a asa e a lâmina grande"
+}

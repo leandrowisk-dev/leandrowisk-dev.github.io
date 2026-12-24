@@ -133,7 +133,7 @@ do meio do peso. `death`: direita em **1250**.
 | Pele | #BE947B | #CFA991 | #966653 | 0,62 | 0 | ruga na testa e na boca; mancha #A27A62; veia na mão | `pele_base`, `mao`, `rosto` |
 | Cabelo | #B7B0A4 | #CFC9BE | #7A746A | 0,70 | 0 | penteado para trás, para dentro da touca | `cabelo` |
 
-**O lenço é a maior área clara:** se parecer plástico, faltam o fundo da dobra até #8A733F na cor e o pelo na beira. **O azul não pode ir para o verde:** matiz de 208° a 220° no render.
+**O lenço é a maior área clara:** se parecer plástico, faltam o fundo da dobra até #8A733F na cor e o pelo na beira. **O azul puxa ao cinza** (aprovado assim) **e não pode ir para o verde:** matiz de 208° a 220° no render, saturação até 30%.
 
 ## 6. Pose parada: o esteio
 Pés afastados 300, peso igual nos dois, tronco a prumo, queixo nivelado. **A vara cravada à frente, as duas mãos em cima dela, uma sobre a outra.** Ninguém mais no grupo segura a arma assim.
