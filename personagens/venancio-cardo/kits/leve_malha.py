@@ -405,9 +405,10 @@ def baricentro(p, a, b, c):
     return r / r.sum(-1, keepdims=True)
 
 
-def reduzir(alta, alvo, poses, peso=None, minimo=8):
+def reduzir(alta, alvo, poses, peso=None, minimo=8, guarda=None):
     """Reduz a peça (as faces dadas) até ~`alvo` triângulos, ilha por ilha na mesma proporção, olhando a peça nas `poses`.
-    `peso` por face: quanto a forma ali importa (visto de perto, na sombra...)."""
+    `peso` por face: quanto a forma ali importa (visto de perto, na sombra...). `guarda` por face: fração dos triângulos que a
+    ilha não pode perder (cristal, anel e letreiro de luz; 0 = livre); as outras pagam a diferença."""
     G = alta.solda()
     ini = np.unique(G, return_index=True)[1]
     V, W = alta.V[ini], limitar(alta.W[ini])
@@ -428,6 +429,11 @@ def reduzir(alta, alvo, poses, peso=None, minimo=8):
                      for i, n in zip(ids, t)])
     alvos = np.maximum(np.round(t * k), piso)
     grandes = t * k > 3 * minimo                                             # as miúdas têm piso; as grandes pagam a diferença
+    if guarda is not None:
+        fica = np.array([guarda[il == i].max() for i in ids])
+        g = fica > 0
+        alvos[g] = np.maximum(alvos[g], np.ceil(t[g] * fica[g]))
+        grandes &= ~g
     if grandes.any():
         alvos[grandes] = np.maximum(alvos[grandes] + (alvo - alvos.sum()) * t[grandes] / t[grandes].sum(), piso[grandes])
     out = []
@@ -543,6 +549,26 @@ def lados(m, poses, so, raios=16, folga=5e-4, semente=3):
                 if abs(x) > 0.12:
                     r[i, int(x < 0)] += arv.ray_cast(Vector(ci + ni * (3e-4 if x > 0 else -folga)), Vector(d))[0] is None
     return r[:, 0], r[:, 1]
+
+
+def tapadas(m, faixa, rente=0.0025):
+    """Faces que ficam inteiras a menos de `rente` atrás das faces `faixa` (o aro atrás do letreiro). Não se veem, e reduzidas
+    atravessariam a faixa."""
+    r = np.zeros(len(m.F), bool)
+    if not faixa.any():
+        return r
+    arv, N = bvh(m.V, m.F[faixa]), m.normais()
+    nl = N[faixa]
+    w = np.array([[1, 1, 1], [14, 1, 1], [1, 14, 1], [1, 1, 14], [7, 7, 1], [7, 1, 7], [1, 7, 7]], float)
+    w /= w.sum(1, keepdims=True)
+    for i in np.flatnonzero(~faixa):
+        for p in w @ m.V[m.F[i]]:
+            h = arv.ray_cast(Vector(p - N[i] * 1e-4), Vector(N[i]), rente)
+            if h[2] is None or abs(nl[h[2]] @ N[i]) < 0.7:
+                break
+        else:
+            r[i] = True
+    return r
 
 
 def coladas(m, valor, B=None, perto=4e-4):

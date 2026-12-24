@@ -94,16 +94,16 @@ material e um atlas** (cor, ORM, normal, emissão): 1024 em peito, arma e cabeç
 A versão para jogo no celular, com os mesmos nomes de arquivo, o mesmo esqueleto (91 ossos, mesma amarração e T-pose) e, no
 `corpo.glb`, as mesmas 10 ações, copiadas sem reamostrar. Troca de peça igual à da cheia. Sai da cheia (`glb/`), que não é tocada:
 ```
-python3 kits/leve.py --corpo --nivel 0,1,2,3        # tudo que está em glb_leve (uns 10 min)
+python3 kits/leve.py --corpo --nivel 0,1,2,3,4,5,6  # tudo que está em glb_leve (uns 20 min)
 python3 kits/leve.py --nivel 2 --encaixes peito     # uma peça; --saida manda para outra pasta
 ```
 Mudou `glb/`? Rodar de novo só o que mudou. Mudou a animação? `--corpo`. As ações de `acoes/venancio_acoes.glb` ficam fora do
 `corpo.glb` e colam nele com `acoes_novas.py anexar`. O forro do pano é medido também nas que estão em `acoes/aprovadas.txt`:
-ação nova aprovada, rodar `--corpo` de novo (2 min). Níveis prontos: 0 a 3.
+ação nova aprovada, rodar `--corpo` de novo (2 min). Níveis prontos: 0 a 6.
 
 | | Triângulos | Textura | Draws |
 |---|---|---|---|
-| `corpo` | 16 210 | 1024 (ORM 512) | 1 |
+| `corpo` | 16 250 | 1024 (ORM 512) | 1 |
 | `peito` | 4 950 | 512 | 1 |
 | `arma` | 3 950 | 512 | 1 |
 | `cabeca` | 1 850 | 512 | 1 |
@@ -112,7 +112,7 @@ ação nova aprovada, rodar `--corpo` de novo (2 min). Níveis prontos: 0 a 3.
 | `pes` | 850 | 256 | 1 |
 
 Os números são o teto de cada encaixe (`PECA` e `CORPO` em `leve.py`; a peça pronta fica um pouco abaixo). A pior mistura dos
-níveis 0 a 3 tem 29 850 triângulos, em 7 draws. Peça nova (níveis 4 a 6) só precisa respeitar o seu.
+níveis 0 a 6 tem 29 916 triângulos, em 7 draws: sobram 84. Peça nova precisa ficar no tamanho das atuais.
 
 - **Um material por arquivo**, com cor, normal, ORM e, onde há luz, emissão (JPEG). Extensões: `KHR_materials_specular` e
   `KHR_materials_emissive_strength`; sem elas a peça aparece igual, só com o brilho padrão.
@@ -120,6 +120,8 @@ níveis 0 a 3 tem 29 850 triângulos, em 7 draws. Peça nova (níveis 4 a 6) só
   ligar o descarte de faces de trás: na pena, na túnica e onde nenhuma câmera vê o forro há folha única.
 - **Roupa debaixo da mozeta** que só apareceria furando o pano sai da malha: os riscos escuros no ombro, que a cheia mostra nos
   gestos largos, quase somem. As normais do pano são as da cheia, então a luz não muda de uma pose para a outra.
+- **Luz dos níveis 5 e 6:** cristal, anel e letreiro aceso guardam de 2/3 a todos os triângulos (`letreiros`), e a chapa escondida logo
+  atrás da faixa sai da malha, para não a furar. A emissão a 52° fica com a mesma soma da cheia (até 5% de diferença nos kits inteiros).
 - Rebite, runa, veia, linha de página e trama são pintura e relevo na textura, não malha.
 
 | Arquivo | O que faz |

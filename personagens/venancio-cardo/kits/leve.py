@@ -213,7 +213,7 @@ def fazer_corpo(a):
     b.g[t] = [casa.get(tuple(p), NOMES.index("tinteiro")) for p in np.round(b.V[b.F[t]].mean(1), 6).tolist()]
     alta.g[q] = h.g
     return terminar(g, alta, b, dens, colados, a.saida / "corpo.glb", "corpo", 1024, setor=setor, lados={"orm": 512},
-                    em_pose={NOMES.index(k): guarda for k in ("capuz", "manga")}, engorda={NOMES.index("mao_d"): 0.0004},
+                    em_pose={NOMES.index(k): guarda for k in ("capuz", "manga")},
                     pano=np.isin(b.g, [NOMES.index(k) for k in PANO]) & ~dentro)
 
 
@@ -281,21 +281,46 @@ def terminar(g, alta, b, dens, colados, caminho, nome, px, setor=None, em_pose=N
 PECA = {"peito": (4950, 512), "arma": (3950, 512), "cabeca": (1850, 512), "bracos": (1150, 512), "pernas": (1050, 512), "pes": (850, 256)}
 
 
-def miudezas(m, maior=0.026, altura=0.0042):
-    """Rebite, cravo e afins: ilhas pequenas e rasas pousadas noutra peça (dente, que faz contorno, fica em malha). Viram relevo pintado em vez de malha."""
+def miudezas(m, luz, maior=0.026, altura=0.0042):
+    """Rebite, cravo e afins: ilhas pequenas e rasas pousadas noutra peça (dente, que faz contorno, fica em malha). Viram relevo pintado em vez de malha.
+    A chapinha acesa (`luz`) fica: ela pode estar no fundo de uma fresta."""
     il = m.ilhas()
     n = il.max() + 1
     cola = np.zeros(len(m.F), bool)
     diag = np.array([np.linalg.norm(np.ptp(m.V[np.unique(m.F[il == i])], axis=0)) for i in range(n)])
+    pequena = (diag < maior) & (np.bincount(il, luz, n) == 0)
     grande = ~np.isin(il, np.flatnonzero(diag < maior))
     if not grande.any():
         return cola
     arv = M.bvh(m.V, m.F[grande])
-    for i in np.flatnonzero(diag < maior):
+    for i in np.flatnonzero(pequena):
         v = m.V[np.unique(m.F[il == i])]
         if max((arv.find_nearest(M.Vector(p))[3] or 9) for p in v) < altura:
             cola |= il == i
     return cola
+
+
+def letreiros(m, luz, menor=0.03, rente=0.0025):
+    """Por face, quanto a ilha dela deve guardar dos triângulos: ilha quase só de luz e grande o bastante para se ver de cima
+    (cristal, anel, faixa de letras; o olho não) guarda 2/3. Rente a outra peça guarda tudo, senão afunda nela; a tira de até 40
+    triângulos e a fita fina que corre junto da faixa (debrum da correia), também."""
+    il, A, r = m.ilhas(), m.areas(), np.zeros(len(m.F))
+    parte = np.bincount(il, A * luz) / np.bincount(il, A)
+    for i in np.flatnonzero(parte > 0.5):
+        q = il == i
+        v = m.V[np.unique(m.F[q])]
+        if np.linalg.norm(np.ptp(v, axis=0)) > menor and not q.all():
+            arv = M.bvh(m.V, m.F[~q])
+            r[q] = 1.0 if q.sum() <= 40 or np.mean([(arv.find_nearest(M.Vector(p))[3] or 9) < rente for p in v]) > 0.6 else 0.67
+    if (r == 1).any():
+        arv = M.bvh(m.V, m.F[r == 1])
+        for i in np.unique(il[r == 0]):
+            q = il == i
+            v = m.V[np.unique(m.F[q])]
+            if q.sum() <= 100 and np.linalg.norm(np.ptp(v, axis=0)) > 0.1 and \
+                    np.mean([(arv.find_nearest(M.Vector(p))[3] or 9) < 0.022 for p in v]) > 0.8:
+                r[q] = 1.0
+    return r
 
 
 def fazer_peca(a, encaixe, nivel):
@@ -306,14 +331,21 @@ def fazer_peca(a, encaixe, nivel):
     m, corpo = g.malha(), gc.malha()
     assert g.ossos == gc.ossos
     vis = M.crescer(m, faces_vistas(g, m, nome, outra=corpo, passo=0.8))
-    cola = miudezas(m)
+    cola = miudezas(m, X.acesas(g, m))
     alta = m.faces(~cola)
     vis = sem_retalhos(alta, vis[~cola])
     pr = chave_poses(gc)
     nt = guardado(f"nota_{nome}", alta, lambda: M.nota(alta, pr[::2], outra=corpo))
     n, px = PECA[encaixe]
     luz = X.acesas(g, alta)
-    b = M.reduzir(alta.faces(vis), n, pr[:4], peso=np.clip(nt[vis] * 4, 0.12, 1) * np.where(luz[vis], 5, 1))
+    guarda = letreiros(alta, luz)
+    tapa, il = M.tapadas(alta, (guarda == 1) & luz), alta.ilhas()
+    vis &= ~tapa
+    leva = np.isin(il, il[tapa]) & (guarda == 0)                             # a garra que leva a tira acesa guarda a curva, senão a cobre
+    if (guarda[vis].sum() + 0.45 * (leva & vis).sum()) < 0.4 * n:              # sem tirar demais do resto da peça
+        guarda[leva] = 0.45
+    aviso(f"  guardadas para a luz: {(guarda == 1).sum()} inteiras, {((guarda > 0) & (guarda < 1)).sum()} em parte")
+    b = M.reduzir(alta.faces(vis), n, pr[:4], guarda=guarda[vis], peso=np.clip(nt[vis] * 4, 0.12, 1) * np.where(luz[vis], 5, 1))
     nb = M.nota(b, pr[::2], outra=corpo)
     fora = M.coladas(b, nb)
     b, nb = b.faces(~fora), nb[~fora]
