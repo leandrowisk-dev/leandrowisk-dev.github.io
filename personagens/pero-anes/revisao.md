@@ -143,3 +143,37 @@ O que dá ar de saco é a aresta reta, sem uma prega a ceder. Melhora sozinha se
 
 ### Para fechar a rodada 4
 Só a `death`, do 50 ao 80, nas duas versões.
+
+## Rodada 4 — 2026-12-24
+
+**Veredito:** APROVADO
+
+O quadril já não sai pela camisa. Ela arregaça inteira até a cintura, com a barra contínua, e a perna direita desceu e estendeu-se de modo natural. Nada mais mudou no Pero.
+
+### Inspeção do modelo
+Sem problemas: 17 913 e 4 983 triângulos, 1,606 m, como antes. `.glb` e `.fbx` iguais entre si, até 0,01 mm. Contra o commit `de42498`, vértice a vértice, `.glb` e `.fbx`, cheia e leve: as outras sete ações são
+idênticas; na `death`, nada muda até o 54, e no 55 são 0,6 mm. Do 56 em diante mudam só a perna direita (do joelho ao pé) e os quatro ossos da camisa.
+`pouso.py`: cabeça a 4 mm do chão (5 na leve), joelho e pé direitos a 3 e 2 (6 e 4), cotovelos 1 e 4 (3 e 15).
+
+### Correção da rodada 3
+| Calça à frente da camisa a 52°, de −50° a 50°, cm² | 56 | 58 | 62 | 66 | 80 |
+|---|---:|---:|---:|---:|---:|
+| Cheia | 65 | 40 | 17 | 8 | **6** (era 57) |
+| Leve | 39 | 28 | 22 | 3 | **1** (era 34) |
+
+✅ Resolvida; a meta era 10. O que resta do 56 ao 62 é a virada, em um quinto de segundo: vê-se a coxa a subir, não um rasgo. Os dois talhos escuros perto da barra (menor 2) também saíram.
+
+### Os pontos do Diretor
+| Ponto | Status | Observação |
+|---|---|---|
+| Perna direita apoiada | ✅ | a 3 mm do chão desde o 67, sobre a esquerda, com os pés separados. Na pose final não é bem uma descida: o joelho e o pé andaram uns 10 cm para os pés e a altura quase não mudou |
+| Joelho sem estalo | ✅ | dobra de 56 a 89° e abre até 81°, no máximo 6° por quadro, sem inverter a dobra; para no 69. Antes travava de repente no 68; agora abranda |
+| Barra contínua | ✅ | vista de oito lados, nas duas versões, sem pedaço solto na coxa. À frente e atrás há a racha lateral da camisa, que é do modelo |
+| Barra 47 mm no chão, no 62 | ✅ | medi 45 e 47. É o pano debaixo do corpo, do 60 ao 63; com chão, de frente e dos dois lados, não se vê. No fim são 8 e 9 |
+| Pano na pose final | ✅ | a camisa ainda faz tenda, até uns 11 cm acima da anca, mas pousa na coxa e fecha: lê-se como camisa larga, não como casca |
+
+**O que olhei.** `death` do 50 ao 80 na cheia, a 52° e de frente; joelho direito a 45° e a camisa pelos dois lados na virada; pose final de sete ou oito lados, cheia e leve; o 62 da leve; tamanho do jogo e
+`ver_queda.py`. O resto da leve, só por medida.
+
+### Observações menores (não bloqueiam)
+1. **Pose final:** o alto da camisa continua numa aresta reta e lisa, sem prega. Só se nota rente ao chão.

@@ -16,3 +16,4 @@ revisão. Comece pela `ficha.md` de cada um.
 | [Guiomar Nunes, "a Tranca"](guiomar-nunes/ficha.md) | Taberneira viúva de 55 anos que luta com cutelo e tampa de barril; versão cheia e leve, 7 animações | [ficha](guiomar-nunes/ficha.md) | [guiomar-nunes.glb](guiomar-nunes/guiomar-nunes.glb) |
 | [Maria Afonso, "a Fornada"](maria-afonso/ficha.md) | Padeira de 45 anos que defende a vila com a pá de forno; versão cheia e leve, 8 animações | [ficha](maria-afonso/ficha.md) | [maria-afonso.glb](maria-afonso/maria-afonso.glb) |
 | [Afonso Pires, "o Pedrisco"](afonso-pires/ficha.md) | Pastor de 25 anos que luta com funda e pedras; versão cheia e leve, 7 animações | [ficha](afonso-pires/ficha.md) | [afonso-pires.glb](afonso-pires/afonso-pires.glb) |
+| [Pero Anes, "o Moinha"](pero-anes/ficha.md) | Debulhador de 65 anos, o mais velho da vila, que luta com mangual; versão cheia e leve, 8 animações | [ficha](pero-anes/ficha.md) | [pero-anes.glb](pero-anes/pero-anes.glb) |

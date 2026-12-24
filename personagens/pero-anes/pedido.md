@@ -5,7 +5,7 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - **Quem:** Debulhador de 65 anos, o mais velho da vila, que guarda os nomes de cabeça e faz vigília no adro com o mangual.
 - **Papel:** gente comum de Vilar do Ermo que defende a casa do necromante, o vilão.
 - **Dupla:** terceira (Martim e Pero, filho e pai). Segue o estilo das duas primeiras.
-- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve (até 5 mil), sete ações principais e `work-loop`.
 
 ## Decisões do Diretor
 - As mesmas das outras duplas (ver `../estevao-gil/pedido.md` e `../maria-afonso/pedido.md`).
@@ -26,3 +26,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Rodada 3 do Revisor: uma correção (quadril atravessa a camisa no fim da queda). Volta ao Animador.
 - 2026-12-24 — Barra da camisa inteira e sem pedaço solto; o joelho direito desce ~8 cm para fechar a meta.
 - 2026-12-24 — Perna direita mais baixa e barra ajustada; calça à vista até 6 cm². Diretor aprovou. Rodada 4 do Revisor.
+- 2026-12-24 — Rodada 4 do Revisor: aprovado. Ficha escrita.
