@@ -38,10 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-23T22:25:07+00:00",
-      "estado": "em_andamento",
-      "nota": "Animando"
+      "estado": "correcao",
+      "nota": "Forcado atravessa o ombro na queda"
     }
   },
-  "atualizado": "2026-12-23T22:25:07+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-24T01:03:15+00:00",
+  "rodada": 3
 }
