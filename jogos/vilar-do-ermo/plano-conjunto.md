@@ -1,0 +1,29 @@
+# Plano conjunto: Estúdio de Jogos e Estúdio de Personagens
+
+Pedido do usuário (2026-12-24): "Quero que trabalhem e conjunto definindo juntos a prioridade dos trabalhos para nenhum atrapalhar ou atrasar o outro".
+Estado: **proposta do Estúdio de Jogos**, à espera do acerto do outro estúdio.
+
+## Regras
+1. **Ninguém espera.** Cada etapa do jogo sai com o que já existe; o que chega de lá melhora a etapa ou entra na seguinte.
+2. **Cada um no seu canto.** Jogos: `jogos/`, `estudio-jogos/`. Personagens: `personagens/`, `estudio/`. Cada um no seu branch, sem juntar branches; o jogo busca só os arquivos prontos.
+3. **Só o aprovado viaja.** Item aprovado não muda de nome, ossos nem ações sem aviso. Correção depois de entregue: avisar o que mudou.
+4. **Quem decide o quê:** o jogo decide o que faz falta e quando; Personagens decide aparência, história e prazo. Troca de ordem se combina por mensagem.
+5. **Pouca conversa:** mensagem só em lote aprovado, troca de ordem ou bloqueio. A fila de lá é `personagens/fila.md`; a de cá é este arquivo.
+
+## Etapas lado a lado
+| | Jogo constrói | O que mais ajuda, vindo de Personagens | Se não chegar a tempo |
+|---|---|---|---|
+| A | Atividades dos 7 lugares (em andamento) | Nada | |
+| B | Elenco novo na luta: Sancha, Martim e Maria; os outros quatro quando houver espaço | **Já entregue** | |
+| C | Base do código e árvore com 3 builds (Procissão, Pira, Mão Fria) | **1. Venâncio leve, kits 1 a 3.** 2. `attack_blade`, `burst`, `order` | Venâncio e gestos de hoje |
+| D | Peças com poderes | 3. `attack_1` a `attack_3`. 4. Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 | Ações de hoje |
+| E | Invernos 1 a 3 | 5. Capataz, Rezadeira, Almotacé, Caseira | Provisórios |
+| F | Três habilidades e builds que faltam | 6. `breath`, `pit`, `shroud`, `harvest` | `cast` e `summon` |
+| G | Vigílias (calabouços) e mundo vivo | 7. Lobo, cão, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | Sem animais |
+| H | Novas regiões e classes | A combinar | |
+
+A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atuais até lá.
+
+## O que segura cada lado
+- **Página do jogo:** 45,6 MB de 50. Só cabem uns 3 personagens novos antes do Venâncio leve. Por isso ele é o primeiro de todos.
+- **Personagens:** a fila de animação é o gargalo; por isso as animações vão em três lotes pequenos, na ordem em que o jogo as usa.
