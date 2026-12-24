@@ -38,10 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-24T09:14:56+00:00",
-      "estado": "em_andamento",
-      "nota": "Queda e manto no ombro"
+      "estado": "correcao",
+      "nota": "saia e manto: dois acertos de pano"
     }
   },
-  "atualizado": "2026-12-24T09:14:56+00:00",
-  "rodada": 3
+  "atualizado": "2026-12-24T11:23:15+00:00",
+  "rodada": 4
 }

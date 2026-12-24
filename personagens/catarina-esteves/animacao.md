@@ -11,7 +11,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 1–40 | 1,30 | não | 0 (pé E avança 35 cm e volta) | puxa a pá para trás do ombro D 1–8; investe com o pé E e **varre 10–14**, da direita para a esquerda dela; **acerta no 12 (0,37 s)**; a pá para na linha dos olhos, à esquerda, e a mão E larga o cabo e abre 14–24; recua o pé 22–28; cancelável do 23 |
 | `hit` | 1–19 | 0,60 | não | 0 | leva para trás 3–6 e apara com a pá; o corpo volta à frente no 10 |
 | `alert` | 1–36 | 1,17 | não | 0 | susto: ombros sobem e o peso vai para trás até o 5 (0,13 s); **pose forte no 13 (0,40 s)**, "para aí!": braço E esticado, palma aberta para o inimigo, e a pá erguida acima do ombro D; segura até o 23; volta à guarda |
-| `death` | 1–74 | 2,43 | não, segure o fim | 0 | dobra no 4 e larga a pá, que bate no chão no 16 (som); passos para trás 8–13 e 14–19; o pé E foge no 23; senta no 31 (som); costas no chão no 36; mãos no chão no 42; as pernas abrem até o 66 |
+| `death` | 1–68 | 2,23 | não, segure o fim | 0 | o golpe dobra ela na barriga 2–6; larga a pá, que bate no chão no 16 (som); a mão D aperta a barriga do 8 em diante e a E varre o ar atrás a cada passo; passos para trás 5–8 e 10–13; o pé E foge no 17; a mão E chega ao chão no 24 e ela senta no 25 (som); costas no 30; **a nuca é a última, no 34**, com um quique de 1 cm; as pernas abrem até o 57 e a saia para no 63 |
 
 - **Golpe do `attack`:** um só, de chapa, na altura do ombro e da cabeça de um alvo de 1,80 m. Janela de dano nos quadros **11 a 13**. No 12 o centro da ponta da pá está
   a 1,49 m do chão (a face vai de 1,37 a 1,57) e 0,84 m à frente do ponto de partida; no 13 chega a 0,90, com a borda a 0,98. A ponta corre a 11 m/s. Ela não tira os olhos da frente.
@@ -20,7 +20,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 - **Guarda diferente do design:** o design pede a pá pendurada, baixa, ao lado da perna. Com as duas mãos na pega dele, isso torce o ombro direito a −117° (o limite humano é perto de −80°).
   Ela segura a pá à altura da cintura, junto à anca direita, com a ponta um pouco para cima.
 - Pegas, em mm do pé do cabo: direita 195, esquerda 70. A pá só sai da mão direita na `death`.
-- Na `death` ela termina de costas, braços e pernas abertos, com a pá ao lado do pé direito. Sem sangue.
+- Na `death` ela termina de costas, com a mão direita no flanco, o braço esquerdo estendido e a pá ao lado do pé direito. Sem sangue.
 
 ## Medidas (pior quadro, mm, cheia / leve)
 
@@ -32,29 +32,50 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `attack` | 0,2 / 1,0 | 0,4 / 1,1 | 0 / 0 | não | 0,0 |
 | `hit` | 0,0 / 0,0 | 0,3 / 0,9 | 0 / 0 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,3 / 0,8 | 0 / 0 | não | 0,0 |
-| `death` | 0,0 / 0,0 | 0,2 / 0,4 até largar | **56 / 20** no 31, ao sentar | não | 0,0 no começo |
+| `death` | 0,0 / 0,0 | 0,1 / 0,3 até largar | **41 / 22** no 27, ao sentar | não | 0,0 no começo |
 
 Avesso da saia à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve): `idle-loop` 1 / 0,5; `walk-loop` 2,5 / 2; `run-loop` **22 / 59**;
-`attack` 1 / 2; `hit` 0,5 / 1; `alert` 0,5 / 1; `death` 4,9 / 4,4.
+`attack` 1 / 2; `hit` 0,5 / 1; `alert` 0,5 / 1; `death` 5,4 / 4,4.
+
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py catarina-esteves [leve]`, mm entre o chão e o ponto mais baixo de cada parte, no `.glb`):
+
+| | cabeça com o lenço | cotovelo E / D | mão E | ombro E / D | pés |
+|---|---|---|---|---|---|
+| cheia | **6** (era 171) | 1 / 28 | 2 | 68 / 88 | 1 / 1 |
+| leve | **5** | 7 / 31 | 0 | 70 / 88 | 1 / 1 |
+
+As costas largas e o manto a apoiam: por isso os ombros ficam a 7–9 cm. A mão direita encosta no manto, no flanco. O nó e as pontas do manto ficam presos debaixo dela e entram no chão, 35 mm na cheia e 6 na leve: não se vê.
 
 O que pende (cheia / leve): cordel, pontas do manto e pontas do lenço, medidos em todos os quadros:
 
 | | Acima do horizonte | Dentro do corpo ou da saia | Na pá |
 |---|---|---|---|
-| Cordel | nunca | até 6 mm (`death` 31); 5 no `walk-loop`; 0 nas outras | não |
+| Cordel | nunca | `death` 20–28: até 36 / 24 mm na dobra da saia, 3 ou 4 quadros; 5 no `walk-loop`; 0 nas outras | não |
 | Pontas do manto | só na `death`, deitada, com o corpo em cima delas | 0; na `death`, presas debaixo das costas | não |
 | Pontas do lenço | sempre: são duas orelhas curtas de nó, tesas, que só tremem com a cabeça | até 2 mm | não |
 
-Na `death` o cordel escorre pela saia, cai para o lado esquerdo dela, toca o chão e não se mexe mais do 62 em diante (antes ficava em pé no meio da queda).
+Na `death` o cordel escorre pela saia, cai para o lado esquerdo dela, toca o chão no 26 e não se mexe mais do 60 em diante.
 
 Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-loop`, `hit` e `alert` ficam dentro do alcance humano. Os polegares fecham em volta do cabo
 em todas as ações. Fora do limite: `attack`, punho esquerdo de lado a 55° (limite 45°) no 10, 11 e 13, no tranco do golpe.
-As juntas mudam de velocidade de repente quando ela larga a pá na `death` (2–6) e quando bate no chão (30–31).
+Na `death`, o punho esquerdo vai a 57° de lado no 4 e 5 e no 28 e 29, e o antebraço direito gira 93° no 4 (limite 85°), quando ela larga a pá. Os trancos dos braços nos quadros 2, 4 e 23 saíram:
+nenhuma junta passa de 30° de um quadro para o outro. No `attack`, o braço esquerdo dá 36° no 12, que é o do acerto.
+
+### O manto no ombro
+O `base` ajusta a cópia de trabalho (`manto_com_a_manga`, em `animacao.py`), sem mudar triângulos, UV nem textura, nas duas versões e nos dois ombros:
+- o manto leva os pesos da túnica e da manga que estão debaixo dele, com passagem mais larga na frente do ombro, para não se amarrotar na dobra;
+- cada vértice do manto sai para fora o que faltava para a manga nunca o furar, até 12 mm na cheia e 20 na leve (na leve a manga também recua até 14). Os valores saíram de 72 poses das sete ações e estão em
+  `acerto_manto.json`; se a malha mudar, o comando para e pede tabela nova;
+- o verso escuro (`forro`) segue a face de fora.
+Os braços são resolvidos contra a roupa de antes do ajuste (`guarda_antes`): por isso `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit` e `alert` têm exatamente os movimentos já aprovados.
+O `_mixamo.fbx` não passa por isso e continua como estava.
 
 Fraco ou simplificado:
 - `run-loop`: o avesso da barra aparece por um ou dois quadros, mais na leve.
-- `death`, em volta do 31: a saia sob o corpo passa por baixo do chão (até 158 mm) e a coxa a atravessa, no lado em que ela se senta. Deitada, as pontas do manto ficam debaixo dela.
-- `death`, 26–33: o cordel tem um osso só e fica reto; enquanto ela senta, ele aponta para o lado, por cima da saia, 17° abaixo da horizontal no pior quadro.
+- `death`, 24–29: a saia sob o corpo passa por baixo do chão (até 150 mm, no 26) e a coxa a atravessa, no lado em que ela se senta; no 26 e no 28 vê-se uma prega funda no quadril esquerdo.
+- `attack`, 11–14: na dobra da frente do ombro direito, a beira do manto ainda faz um bico de uns 2 cm. O mesmo no ombro esquerdo na `death`, 15–17, e no direito no `hit`, 5. Não há mais serrilha nem buraco.
+- `death`, do 44 em diante: o remendo da saia fica meio engolido pela prega.
+- `death`, 19–26: o cordel tem um osso só e fica reto; enquanto ela senta, ele aponta para o lado, por cima da saia, 10° abaixo da horizontal no pior quadro.
 - O alto do braço corre por dentro do manto (até 50 mm), como já é no descanso: não se vê.
 - A saia dobra por oito ossos: cai em panos largos, sem amassado miúdo. Não há osso de olho nem de queixo: o olhar é a cabeça.
 

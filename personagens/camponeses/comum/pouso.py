@@ -10,6 +10,8 @@ USAR na `death` (nada aqui muda `animacao.py`; `from comum import pouso` ou como
     3. confira a linha de comando acima e olhe a 8°, 25° e 52°, com chão e sombra. `toca` da cabeça: 2 a 5 quadros depois das costas. Nada de chave que ainda ande depois do quique;
     4. joelho alto: afaste o tornozelo (`torL/R`) até a perna ficar a uns 99% do comprimento. Esticada demais, a panturrilha toca antes e levanta as costas;
        não gire o joelho muito para fora (`jdL/R`): a coxa leva a barra da roupa junto e abre buraco no quadril;
+    4b. quem termina de lado ou de bruços: `pouso.deita(C, de, ate, FIM)` antes de `c.assentar(...)` leva os canais do corpo até uma pose final inteira, já achada apoiada;
+       braços por `C.solto` (`articulado.py`), com `cot_em` para o cotovelo pousar;
     5. quem já calcula a mão no peito com `c.corpo(C)` faz isso depois de `pouso.cabeca`, porque o tronco muda.
 """
 from __future__ import annotations
@@ -162,13 +164,41 @@ def cabeca(c, C, toca, corpo, de, colar, cai=9, folga=.005, quique=.010, volta=5
     return C
 
 
+GIROS = ("quadril_r", "sp0", "sp1", "sp2", "pesc", "cabeca", "ombL", "ombR", "rpeL", "rpeR")
+
+
+def deita(C, de, ate, fim, cabeca=2, pernas=0, forca=1.6):
+    """Leva os canais do corpo, do quadro `de` ao `ate`, até a pose `fim` {canal: valor} e fica nela: a queda animada vai morrendo e o corpo cede cada vez mais depressa,
+    como peso (`forca`: expoente da entrada). Giros vão pelo caminho mais curto (quaternion), sem dar a volta nos graus. Pescoço e cabeça chegam `cabeca` quadros
+    depois; as pernas, `pernas`. Use antes de `c.assentar(...)`, que cuida do chão no caminho. Devolve C."""
+    from mathutils import Euler
+    from . import animacao as A
+    q = np.arange(1, C.T + 1)
+    for k, v in fim.items():
+        d = cabeca if k in ("pesc", "cabeca") else pernas if k[:-1] in ("tor", "rpe", "jd") else 0
+        u = np.clip((q - de - d * .5) / (ate + d - de - d * .5), 0, 1)
+        w = np.where(u < 1, u ** forca * (1 + forca * (1 - u) * .55), 1.)                 # acelera e encosta sem parar antes
+        w = np.clip(w, 0, 1)
+        v = np.array(v, float)
+        if k not in GIROS:
+            C[k] = C[k] * (1 - w[:, None]) + v * w[:, None]
+            continue
+        R = A.slerp(A.rot(C[k]), np.broadcast_to(A.rot(v[None]), (C.T, 3, 3)), w)
+        g = C[k].copy()
+        for t in np.nonzero(w > 0)[0]:
+            g[t] = np.degrees(A.Matrix(R[t].tolist()).to_euler("XYZ", Euler(np.radians(g[t - 1] if t else g[0]), "XYZ")))
+        C[k] = g
+    return C
+
+
 # ==========================================================================
 # Braços
 # ==========================================================================
-def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.002, junto=.03, pesa=1.0):
+def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.002, junto=.03, pesa=1.0, fica=1.0):
     """O braço que ficou no ar pousa: use depois de `c.acao(...)`, um por lado ("Left"/"Right"). Muda só ombro, cotovelo e punho desse lado em `M`.
     `mao="chao"`: a mão vai ao chão; `mao=("avental", ...)`: a palma encosta nessas peças (a direita que aperta o peito, a barriga); `mao=None`: fica como está.
     `cotovelo="chao"`: o cotovelo desce até o chão se der; `None`: solto. `corpo`: peças que o braço não pode atravessar (padrão: as de `mao` e o tronco).
+    `pesa`: quanto vale o cotovelo no chão; `fica`: quanto vale a mão não sair de onde foi animada (mão na barriga que escorrega para o lado: desça `pesa` a .7 ou .5 antes de subir `fica`).
     O ajuste entra do quadro `de` ao `toca` e fica até o fim; quem já está no lugar não se mexe. Confira com `pouso.alturas(c.m, M)` e de perto.
     Só vale com o corpo quieto depois de `toca`: ponha `toca` onde o tronco já parou. Devolve {medida: mm}."""
     from mathutils.bvhtree import BVHTree
@@ -247,7 +277,7 @@ def braco(c, M, lado, de, toca, mao="chao", cotovelo="chao", corpo=(), folga=.00
     def f(x):
         r = partes_do_custo(x)
         g = np.asarray(x) / [45, 45, 45, 40, 45, 25, 16]
-        return (r["chao"] / .002) ** 2 + (r["cotovelo"] / .010) ** 2 * pesa + (r.get("mao", 0) / .003) ** 2 + (r.get("chata", 0) / .01) ** 2 + (r.get("entra", 0) / .003) ** 2 + (r.get("longe", 0) / .02) ** 2 + .6 * (g @ g)
+        return (r["chao"] / .002) ** 2 + (r["cotovelo"] / .010) ** 2 * pesa + (r.get("mao", 0) / .003) ** 2 + (r.get("chata", 0) / .01) ** 2 + (r.get("entra", 0) / .003) ** 2 + fica * (r.get("longe", 0) / .02) ** 2 + .6 * (g @ g)
     melhor = None
     if f(np.zeros(7)) > 1:                                                     # já pousado: não procura outro lugar
         for x0 in ([0] * 7, [0, 25 * s, 0, 0, 0, 0, 0], [0, 0, 20 * s, 15, 0, 0, 0], [30, 20 * s, 0, 10, 0, 0, 0], [30, 20 * s, 0, 0, 20, 10, 0], [30, 30 * s, 0, 15, -20, -10, 0]):

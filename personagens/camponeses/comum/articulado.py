@@ -9,7 +9,8 @@ delas (None = a pose anterior). Entre as poses quem se interpola são as juntas:
 
 `U`: para onde vai o úmero, no referencial do peito (+X esquerda dela, -Y frente, +Z cabeça). `mao`, `ded`, `pal`: palma, dedos e
 normal da palma no mundo; com `peito=True`, presos ao tronco, em medidas da T-pose. `cot`: altura mínima do cotovelo;
-`cot_em`: onde o cotovelo pousa no mundo (opcional), para o braço caído descansar no chão em vez de pairar.
+`cot_em`: onde o cotovelo pousa no mundo (opcional), para o braço caído descansar no chão em vez de pairar;
+`segue=True`: a procura parte da pose anterior (`U` e os ângulos dela), para duas chaves seguidas não caírem em soluções opostas.
 """
 import numpy as np
 from scipy.optimize import least_squares
@@ -141,12 +142,22 @@ def _da_pele(c, M, l, q):
     return umero(U[None], ro, s)[0], np.array([r[k][0] for k in PAPEIS[1:]])
 
 
+def _partida(l, Ru, an):
+    """Da rotação do úmero de volta a `U` e `roda`, com os outros ângulos: o ponto de partida da chave seguinte."""
+    s = A.LADOS[l]
+    U, a = Ru[:, 0] * s, -Ru[:, 1]
+    n = _curto(np.array([[0, 0, -1.]]), U[None])[0] @ np.array([0, -1., 0])
+    return dict(U=U, roda=float(np.degrees(np.arctan2(s * (a @ np.cross(U, n)), a @ n))), **{k: float(v) for k, v in zip(PAPEIS[1:], an)})
+
+
 def aplicar(c, M, C):
     """Põe os braços de `C.solto` em M, dedos atrás da mão."""
     for l, so in getattr(C, "solto", {}).items():
         T, q0 = C.T, max(so.entra[0], 1)
         ks = [(q0, *_da_pele(c, M, l, q0))]
         for q, al in so.poses:                                                    # None = fica na pose anterior
+            if al is not None and al.get("segue"):
+                al = dict(al, **_partida(l, *ks[-1][1:]))
             ks.append((q, *(ks[-1][1:] if al is None else _resolve(c, M, l, q, al))))
         qs = [A.quat(k[1][None])[0] for k in ks]
         for i in range(1, len(qs)):

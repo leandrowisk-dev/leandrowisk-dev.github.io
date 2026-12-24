@@ -9,6 +9,7 @@
     ... animacao.py imagens DESTINO TMP                                        # rig_teste.png, do .glb final
     ... animacao.py prova TRAB ação 1,8,18 35/12,90/8 saida.png [versao]       # folha de revisão
 """
+import json
 import pathlib
 import sys
 
@@ -20,7 +21,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A, saia_perna as SP  # noqa: E402
+from comum import animacao as A, pouso, saia_perna as SP  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, tr, vez  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -38,6 +39,8 @@ def dedos(d, polegar=(0, 0, 0)):
 
 SOLTA = dedos({"Index": (16, 24, 12), "Middle": (22, 26, 10), "Ring": (26, 28, 12), "Pinky": (28, 26, 12)}, (4, -4, 6))
 ABERTA = dedos({"Index": (-10, 8, 4), "Middle": (-4, 9, 4), "Ring": (-3, 11, 5), "Pinky": (-8, 12, 5)})
+APERTA = dedos({"Index": (22, 26, 12), "Middle": (25, 28, 13), "Ring": (28, 30, 14), "Pinky": (30, 30, 14)}, (4, -4, 8))
+BARRIGA = 1.06                                                                 # altura (m, em T) de onde a mão aperta na death
 LADO = -4.0                                                                    # graus por vértebra: o peso dela mora no pé direito
 PARADO = dict(quadril=(0, .010, -.022), sp0=(3.33, LADO, 0), sp1=(3.33, LADO, 0), sp2=(3.33, LADO, 0), pesc=(-3, 5, 0), cabeca=(-8, 7, 0),
               peL=(.230, -.015), peR=(-.230, .010), girL=25, girR=25, ombR=(0, 0, 5), pegaL=70, pegaR=195, mao_deL=SOLTA, mao_deR=SOLTA)
@@ -334,7 +337,7 @@ def _deita_saia(c, M):
     """death: para onde cada painel da saia é puxado: a perna do seu lado, com o pano encostado nela e o meio caindo entre as duas."""
     T, r = len(M[P + "Hips"]), {}
     q = np.arange(T)
-    cai, meio = suave(20, 28, q), suave(26, 36, q)
+    cai, meio = suave(14, 21, q), suave(19, 29, q)
     for n in SP.NOMES:
         s, b = (1 if n[-2] == "E" else -1), n[-1] == "2"
         x0, y0, z0 = (s * .155, -.036, .27) if b else (s * .128, -.034, .60)
@@ -347,62 +350,81 @@ def _deita_saia(c, M):
 
 
 def boiar(c):
-    """death: leva nas pernas, abre os braços, o batedor escapa e estala no chão; dois passos para trás como em pedra com limo; o pé esquerdo foge, ela senta, deita e fica aberta como quem boia."""
-    T = 74
+    """death: o golpe entra na barriga e dobra ela; a direita larga o batedor e aperta o lugar; um passo para trás, outro para segurar, com a esquerda varrendo o ar atrás;
+    o pé esquerdo foge como em pedra com limo, a mão esquerda chega ao chão antes dela, senta, o braço cede e ela deita com a direita ainda na barriga."""
+    T = 68
     C = Canais(T, c.f.parado)
     q = np.arange(1, T + 1)
-    C.chaves("quadril", (1, None), (3.5, (.006, -.010, -.070)), (6.5, (0, .020, -.094)), (9, (-.010, .060, -.070)), (13, (-.034, .130, -.066)), (18, (.030, .190, -.074)), (22, (.020, .235, -.086)), (25, (.004, .275, -.190)), (28, (0, .325, -.460)), (30, (0, .352, -.640)), (33, (0, .356, -.650)), (36, (0, .366, -.655)), (46, (0, .372, -.655)), (60, (0, .376, -.655)), (74, (0, .376, -.655)))
-    C.chaves("quadril_r", (1, None), (3.5, (9, 0, 2)), (6.5, (7, 0, 4)), (10, (-3, 0, -3)), (14, (-3, 3, -5)), (19, (-1, -3, 3)), (23, (2, 0, 2)), (27, (-14, 0, 4)), (30, (-34, 0, 4)), (32, (-46, 0, 3)), (35, (-79, 0, 1)), (36.5, (-83, 0, 0)), (39, (-81, 0, 0)), (74, (-82, 0, 0)))
+    C.chaves("quadril", (1, None), (4.4, (.004, .026, -.050)), (6.2, (-.010, .072, -.088)), (8, (-.034, .122, -.092)), (10, (-.040, .162, -.078)), (12.5, (.010, .212, -.092)), (15, (.036, .262, -.120)), (17, (.030, .300, -.190)), (20, (.024, .342, -.390)), (22, (.022, .358, -.540)), (24, (.014, .366, -.690)), (25.4, (.008, .370, -.770)), (27, (.004, .371, -.768)), (28.5, (.002, .372, -.720)), (29, (0, .374, -.655)), (68, (0, .378, -.655)))
+    C.chaves("quadril_r", (1, None), (4.4, (10, 0, 3)), (6.6, (9, -2, 5)), (9.2, (3, -5, 2)), (12, (2, 3, -4)), (15, (0, 7, -9)), (18, (-10, 12, -12)), (20.5, (-26, 20, -14)), (23, (-38, 24, -14)), (25.5, (-43, 14, -10)), (27.5, (-54, 3, -4)), (30.5, (-79, 0, 0)), (32, (-83, 0, 0)), (34.5, (-81, 0, 0)), (68, (-82, 0, 0)))
     for n, g, a in (("sp0", 1.0, 0.), ("sp1", 1.1, .3), ("sp2", 1.0, .6)):
-        C.chaves(n, (1, None), (3.5 + a, (12 * g, -2, 0)), (7 + a, (8 * g, 0, 0)), (11 + a, (0, 2, -2)), (17 + a, (3 * g, -2, 2)), (22 + a, (7 * g, 0, 0)), (27 + a, (13 * g, 0, 0)), (30.5 + a, (15 * g, 0, 0)), (33 + a, (9 * g, 0, 0)), (36 + a, (0, 0, 0)), (39, (1, 0, 0)), (74, (.5, 0, 0)))
-    C.chaves("pesc", (1, None), (4, (10, 2, 0)), (8, (2, 0, 0)), (12, (-4, 0, 0)), (18, (2, 0, 0)), (25, (10, 0, 0)), (31, (18, 0, 0)), (35, (14, 0, 0)), (37.5, (2, 0, 0)), (41, (2, 0, 8)), (74, (2, 0, 9)))
-    C.chaves("cabeca", (1, None), (4, (8, 3, 0)), (8, (-4, 0, 0)), (12, (-10, 0, 0)), (18, (-2, 0, 0)), (25, (8, 0, 0)), (31, (14, 0, 0)), (35.4, (12, 0, 0)), (38, (-7, 0, 2)), (42, (-5, 0, 13)), (45, (-5, 0, 12)), (74, (-5, 0, 13)))
-    C.chaves("ombL", (1, None), (6, (0, -6, 4)), (22, (0, -8, 2)), (30, (0, -2, -6)), (38, (0, -2, 12)), (74, (0, -2, 12)))
-    C.chaves("ombR", (1, None), (6, (0, 6, -4)), (22, (0, 8, -2)), (30, (0, 2, 6)), (38, (0, 6, -12)), (50, (0, 8, -12)), (74, (0, 8, -12)))
+        C.chaves(n, (1, None), (4.6 + a, (12 * g, -1, 1)), (7 + a, (14 * g, -3, 3)), (9.5 + a, (8 * g, -5, 2)), (12.5 + a, (9 * g, 2, -3)), (15.5 + a, (5 * g, 5, -5)), (19 + a, (8 * g, 6, -5)), (23 + a, (12 * g, 4, -4)), (26 + a, (13 * g, 2, -2)), (30 + a, (2 * g, 0, 0)), (34, (1, 0, 0)), (68, (.5, 0, 0)))
+    C.chaves("pesc", (1, None), (5.2, (10, 2, 0)), (7.8, (12, -2, 0)), (10.5, (0, -4, 0)), (14, (4, 3, 0)), (18, (8, 4, 0)), (24, (16, 2, 0)), (28.5, (16, 0, 0)), (31.5, (2, 0, 0)), (35, (2, 0, 8)), (68, (2, 0, 9)))
+    C.chaves("cabeca", (1, None), (4.6, (10, 3, 0)), (8, (10, -3, 2)), (11.4, (-9, -6, 3)), (15, (-2, 5, 5)), (18, (4, 6, 8)), (24.6, (14, 2, 6)), (29, (14, 0, 0)), (32, (-7, 0, 2)), (36, (-5, 0, 13)), (39, (-5, 0, 12)), (68, (-5, 0, 13)))
+    C.chaves("ombL", (1, None), (6, (0, -4, 2)), (12, (0, -8, -6)), (18, (0, -4, -10)), (23, (0, -12, -8)), (28, (0, -8, -2)), (33, (0, -2, 10)), (68, (0, -2, 10)))
+    C.chaves("ombR", (1, None), (6, (0, 4, 8)), (18, (0, 3, 8)), (28, (0, 2, 6)), (68, (0, 2, 4)))
     # dois passos curtos para trás; depois o pé esquerdo foge para a frente
     (xl, yl), (xr, yr) = PARADO["peL"], PARADO["peR"]
-    C.chaves("peR", (1, None), (8, None), (12.5, (xr, yr + .170)), (74, (xr, yr + .170)))
-    C.chaves("altR", (1, 0), (8, 0), (10.2, .038), (12.5, 0), (74, 0))
-    C.chaves("incR", (1, 0), (7.5, 0), (9, 9), (12, -11), (14, 0), (74, 0))
-    C.chaves("peL", (1, None), (14, None), (18.5, (xl, yl + .165)), (74, (xl, yl + .165)))
-    C.chaves("altL", (1, 0), (14, 0), (16.2, .036), (18.5, 0), (74, 0))
-    C.chaves("incL", (1, 0), (13.5, 0), (15, 9), (18, -10), (20, 0), (74, 0))
-    yr, yl, z0 = yr + .170, yl + .165, c.m.cab[P + "LeftFoot"][2]
-    C["pernaL"], C["pernaR"] = C.curva((1, 0), (22, 0), (24, 1), (74, 1))[:, None], C.curva((1, 0), (24, 0), (27, 1), (74, 1))[:, None]
-    C.chaves("torL", (1, (xl, yl, z0)), (22, (xl, yl, z0)), (24, (xl, yl - .020, z0)), (27, (.236, -.060, z0 + .030)), (30, (.240, -.250, z0 + .050)), (32.5, (.242, -.285, z0 - .004)), (40, (.244, -.262, z0 - .008)), (46, (.248, -.255, z0 - .010)), (58, (.330, -.215, z0 - .014)), (66, (.338, -.212, z0 - .014)), (74, (.338, -.212, z0 - .014)))
-    C.chaves("torR", (1, (xr, yr, z0)), (24, (xr, yr, z0)), (27, (-.234, yr - .030, z0)), (30, (-.244, yr - .150, z0 + .004)), (34, (-.258, -.040, z0 + .014)), (38, (-.262, -.075, z0 - .004)), (46, (-.266, -.080, z0 - .006)), (58, (-.350, -.170, z0 - .014)), (66, (-.360, -.176, z0 - .014)), (74, (-.360, -.176, z0 - .014)))
-    C.chaves("rpeL", (1, (0, 0, 25)), (22, (0, 0, 25)), (25, (-14, 0, 24)), (30, (-36, 0, 22)), (33, (-30, 0, 24)), (46, (-32, 0, 28)), (58, (-44, 0, 48)), (66, (-45, 0, 52)), (74, (-45, 0, 52)))
-    C.chaves("rpeR", (1, (0, 0, -25)), (24, (0, 0, -25)), (30, (0, 0, -25)), (34, (-14, 0, -26)), (38, (-6, 0, -28)), (46, (-8, 0, -30)), (58, (-42, 0, -48)), (66, (-45, 0, -54)), (74, (-45, 0, -54)))
-    C.chaves("jdL", (1, (.42, -.90, 0)), (22, (.42, -.90, 0)), (30, (.42, -.40, .82)), (44, (.50, -.20, .84)), (52, (.72, -.10, .66)), (60, (.86, 0, .46)), (74, (.87, 0, .45)))
-    C.chaves("jdR", (1, (-.42, -.90, 0)), (24, (-.42, -.90, 0)), (31, (-.44, -.70, .60)), (38, (-.40, -.40, .82)), (45, (-.48, -.20, .84)), (53, (-.72, -.10, .66)), (61, (-.87, 0, .46)), (74, (-.88, 0, .45)))
-    c.assentar(C, CORPO, 27, colar=31)
+    C.chaves("peR", (1, None), (4.5, None), (8.5, (xr, yr + .185)), (T, (xr, yr + .185)))
+    C.chaves("altR", (1, 0), (4.5, 0), (6.4, .040), (8.5, 0), (T, 0))
+    C.chaves("incR", (1, 0), (4, 0), (5.4, 9), (8, -11), (10, 0), (T, 0))
+    C.chaves("peL", (1, None), (9.5, None), (13.5, (xl, yl + .200)), (T, (xl, yl + .200)))
+    C.chaves("altL", (1, 0), (9.5, 0), (11.4, .038), (13.5, 0), (T, 0))
+    C.chaves("incL", (1, 0), (9, 0), (10.4, 9), (13, -10), (15, 0), (T, 0))
+    yr, yl, z0 = yr + .185, yl + .200, c.m.cab[P + "LeftFoot"][2]
+    C["pernaL"], C["pernaR"] = C.curva((1, 0), (15, 0), (17, 1), (T, 1))[:, None], C.curva((1, 0), (17, 0), (20, 1), (T, 1))[:, None]
+    C.chaves("torL", (1, (xl, yl, z0)), (15, (xl, yl, z0)), (17, (xl, yl - .030, z0)), (20, (.236, -.040, z0 + .035)), (23, (.240, -.240, z0 + .050)), (25.5, (.242, -.285, z0 - .004)), (33, (.244, -.262, z0 - .008)), (39, (.248, -.255, z0 - .010)), (51, (.330, -.215, z0 - .014)), (59, (.338, -.212, z0 - .014)), (T, (.338, -.212, z0 - .014)))
+    C.chaves("torR", (1, (xr, yr, z0)), (17, (xr, yr, z0)), (20, (-.234, yr - .030, z0)), (23, (-.244, yr - .150, z0 + .004)), (27, (-.258, -.040, z0 + .014)), (31, (-.262, -.075, z0 - .004)), (39, (-.266, -.080, z0 - .006)), (51, (-.350, -.170, z0 - .014)), (59, (-.360, -.176, z0 - .014)), (T, (-.360, -.176, z0 - .014)))
+    C.chaves("rpeL", (1, (0, 0, 25)), (15, (0, 0, 25)), (18, (-14, 0, 24)), (23, (-36, 0, 22)), (26, (-30, 0, 24)), (39, (-32, 0, 28)), (51, (-44, 0, 48)), (59, (-45, 0, 52)), (T, (-45, 0, 52)))
+    C.chaves("rpeR", (1, (0, 0, -25)), (17, (0, 0, -25)), (23, (0, 0, -25)), (27, (-14, 0, -26)), (31, (-6, 0, -28)), (39, (-8, 0, -30)), (51, (-42, 0, -48)), (59, (-45, 0, -54)), (T, (-45, 0, -54)))
+    C.chaves("jdL", (1, (.42, -.90, 0)), (15, (.42, -.90, 0)), (23, (.42, -.40, .82)), (37, (.50, -.20, .84)), (45, (.72, -.10, .66)), (53, (.86, 0, .46)), (T, (.87, 0, .45)))
+    C.chaves("jdR", (1, (-.42, -.90, 0)), (17, (-.42, -.90, 0)), (24, (-.44, -.70, .60)), (31, (-.40, -.40, .82)), (38, (-.48, -.20, .84)), (46, (-.72, -.10, .66)), (54, (-.87, 0, .46)), (T, (-.88, 0, .45)))
+    pouso.cabeca(c, C, toca=34, corpo=CORPO, de=21, colar=26)
     C["segue"] = C.curva((1, 1), (4, 0), (T, 0))[:, None]
     # o batedor escapa para a direita e cai de chapa no 16
     def cai(q_):
         t = (q_ - 4) / 30
         return 950 - 330 * t - 4905 * t * t
-    bate(C, (1, None), (2.5, (-215, -412, 945), *rumo(78, 13, 74)), (4, (-300, -430, cai(4)), *rumo(70, 12, 58)), (7, (-400, -402, cai(7)), *rumo(46, 15, 22)), (10, (-485, -365, cai(10)), (-.52, -.82, .22), (0, .1, -1)), (13, (-566, -315, cai(13)), (-.42, -.90, .10), (0, 0, -1)), (16, (-640, -300, 25), (-.35, -.94, .0), (0, 0, -1)),
-         (18.6, (-656, -294, 60), (-.31, -.95, .045), (0, 0, -1)), (21, (-669, -290, 26), (-.29, -.957, 0), (0, 0, -1)), (23, (-670, -290, 25), (-.29, -.957, 0), (0, 0, -1)), (74, (-670, -290, 25), (-.29, -.957, 0), (0, 0, -1)))
+    bate(C, (1, None), (3.4, (-215, -412, 940), *rumo(78, 13, 74)), (4.8, (-290, -428, cai(4.8)), *rumo(68, 12, 54)), (7, (-400, -402, cai(7)), *rumo(46, 15, 22)), (10, (-485, -365, cai(10)), (-.52, -.82, .22), (0, .1, -1)), (13, (-566, -315, cai(13)), (-.42, -.90, .10), (0, 0, -1)), (16, (-640, -300, 25), (-.35, -.94, .0), (0, 0, -1)),
+         (18.6, (-656, -294, 60), (-.31, -.95, .045), (0, 0, -1)), (21, (-669, -290, 26), (-.29, -.957, 0), (0, 0, -1)), (23, (-670, -290, 25), (-.29, -.957, 0), (0, 0, -1)), (T, (-670, -290, 25), (-.29, -.957, 0), (0, 0, -1)))
     c.arma_no_chao(C, 22, "batedor")
-    # braços: abrem para o equilíbrio, remam, caem abertos com a palma para cima
-    C["livreL"], C["livreR"] = C.curva((1, 0), (1.5, 0), (5, 1), (74, 1))[:, None], C.curva((1, 0), (2.5, 0), (6, 1), (74, 1))[:, None]
-    C["soltaL"], C["soltaR"] = (C.curva((1, 0), (1.2, 0), (4, 46), (9, 40), (74, 40))[:, None] for _ in "LR")
-    C["mao_pesoL"] = C["mao_pesoR"] = C.curva((1, 0), (3, 0), (8, 1), (74, 1))[:, None]
-    h = C.curva((1, 1), (33, 1), (46, 0), (74, 0))[:, None]
-    C["mao_deL"] = C["mao_deR"] = np.array(ABERTA) * h + np.array(SOLTA) * (1 - h)
-    C.chaves("maoL", (1, (-.041, -.355, .924)), (2.5, (.060, -.470, .930)), (4.5, (.270, -.610, .985)), (7, (.420, -.420, 1.080)), (12, (.500, -.100, 1.230)), (16, (.520, .020, 1.140)), (20, (.500, .000, 1.200)), (24, (.500, -.050, 1.130)), (28, (.470, .080, .900)), (31, (.480, .270, .560)), (35, (.520, .580, .330)), (38, (.560, .700, .200)), (44, (.590, .690, .045)), (47, (.592, .690, .040)), (74, (.592, .690, .040)))
-    C.chaves("maoR", (1, (-.160, -.385, .950)), (2.5, (-.250, -.430, .945)), (4.5, (-.360, -.460, .975)), (7, (-.450, -.250, 1.080)), (12, (-.500, -.040, 1.210)), (16, (-.490, .040, 1.280)), (20, (-.500, .040, 1.170)), (24, (-.500, .020, 1.180)), (28, (-.470, .130, .960)), (31, (-.480, .330, .640)), (35, (-.510, .640, .360)), (38, (-.555, .740, .210)), (43, (-.590, .775, .048)), (46, (-.594, .778, .040)), (74, (-.594, .778, .040)))
-    C.chaves("dedL", (1, (-.40, -.46, -.79)), (4, (-.10, -.90, -.10)), (7, (.35, -.85, .35)), (12, (.45, -.55, .70)), (16, (.55, -.65, .50)), (24, (.45, -.45, .75)), (31, (.60, -.05, .75)), (35, (.85, .10, .50)), (38, (.95, .25, .15)), (46, (.98, .05, 0)), (74, (.98, .05, 0)))
-    C.chaves("dedR", (1, (.56, -.73, .39)), (4, (-.10, -.90, .35)), (7, (-.35, -.85, .40)), (12, (-.35, -.65, .68)), (16, (-.35, -.40, .85)), (24, (-.45, -.50, .75)), (31, (-.40, .05, .90)), (35, (-.65, .25, .65)), (38, (-.88, .35, .25)), (46, (-.98, .15, 0)), (74, (-.98, .15, 0)))
-    C.chaves("palL", (1, (-.30, .88, -.35)), (4, (-.50, .10, -.85)), (7, (0, -.40, -.90)), (16, (.1, -.65, -.75)), (24, (.1, -.85, -.55)), (31, (0, -1, -.10)), (38, (0, -.80, .50)), (45, (0, -.05, 1)), (74, (0, -.05, 1)))
-    C.chaves("palR", (1, (.02, .49, .87)), (4, (.80, -.30, .30)), (7, (.35, -.40, -.80)), (16, (0, -.85, -.45)), (24, (-.1, -.85, -.55)), (31, (0, -1, -.10)), (38, (0, -.80, .50)), (45, (0, -.05, 1)), (74, (0, -.05, 1)))
+    # esquerda: larga o cabo, varre o ar para trás a cada passo, procura o chão e apoia; quando o tronco vai, escorrega para fora
+    C["livreL"], C["livreR"] = C.curva((1, 0), (4.5, 1), (T, 1))[:, None], C.curva((1, 0), (1.5, 0), (5.5, 1), (T, 1))[:, None]
+    C["soltaL"], C["soltaR"] = C.curva((1, 0), (1.2, 0), (4, 40), (9, 30), (T, 30))[:, None], C.curva((1, 0), (1.5, 0), (4, 34), (8, 20), (T, 20))[:, None]
+    C["mao_pesoL"], C["mao_pesoR"] = C.curva((1, 0), (3, 0), (8, 1), (T, 1))[:, None], C.curva((1, 0), (3, 0), (8, 1), (T, 1))[:, None]
+    h = C.curva((1, 1), (26, 1), (39, 0), (T, 0))[:, None]
+    C["mao_deL"] = np.array(ABERTA) * h + np.array(SOLTA) * (1 - h)
+    h = C.curva((1, 1), (6, 1), (10, 0), (T, 0))[:, None]
+    C["mao_deR"] = np.array(ABERTA) * h + np.array(APERTA) * (1 - h)
+    C.chaves("maoL", (1, (-.041, -.355, .924)), (3.2, (-.020, -.385, .905)), (5.6, (.130, -.390, .850)), (7.6, (.340, -.240, .850)), (9.8, (.480, .040, .925)), (11.8, (.565, .110, 1.010)), (14.2, (.590, .220, .950)), (17, (.500, .400, .800)), (20, (.475, .560, .410)), (22, (.490, .600, .235)), (23.6, (.502, .645, .085)), (24.8, (.510, .678, .036)), (27, (.515, .695, .036)), (31, (.550, .695, .070)), (35, (.585, .695, .046)), (38, (.592, .690, .040)), (T, (.592, .690, .040)))
+    C.chaves("dedL", (1, (-.40, -.46, -.79)), (2.6, (-.33, -.62, -.71)), (5.4, (-.38, -.72, -.58)), (7.6, (.12, -.62, -.78)), (9.8, (.72, -.02, -.65)), (12.2, (.90, .10, .06)), (14.4, (.85, .30, -.30)), (18, (.60, .60, -.50)), (22, (.75, .64, .10)), (27, (.78, .62, 0)), (33, (.96, .20, 0)), (38, (.98, .05, 0)), (T, (.98, .05, 0)))
+    C.chaves("palL", (1, (-.30, .88, -.35)), (2.6, (-.32, .84, -.40)), (5.8, (-.45, .62, -.60)), (9, (-.30, .34, -.88)), (11.5, (-.05, .20, -.98)), (18, (0, .20, -.97)), (22, (0, 0, -1)), (26.5, (0, 0, -1)), (31, (0, -1, -.15)), (35, (0, -.75, .65)), (39, (0, -.05, 1)), (T, (0, -.05, 1)))
+    # direita: vai à barriga e fica nela, levada pela roupa
+    M, _, _ = c.corpo(C)
+    v = c.m.verts("vestido_corpo", "manto_E", "manto_D", "faixa")
+    V = c.m.V[v]
+    v = v[(np.abs(V[:, 0] + .035) < .075) & (np.abs(V[:, 2] - BARRIGA) < .055) & (V[:, 1] < 0)]
+    w = c.m.pele_lote(M, v)
+    y = c.m.V[v][:, 1]
+    v_ = np.argsort(y)[:max(8, len(v) // 3)]
+    f0 = w[v_].mean(0) if w.shape[0] == len(v) else w[:, v_].mean(1)
+    S = M[P + "Spine"]
+    fora = vez(S[:, :3, :3], np.tile([-.12, -.98, .10], (T, 1)))
+    dd = vez(S[:, :3, :3], np.tile([.93, -.12, -.10], (T, 1)))
+    dd = A.nrm(dd - fora * (dd * fora).sum(1, keepdims=True))
+    for n, val, k in (("mao", f0 + fora * (.040 + .026 * C.curva((1, 0), (19, 0), (22, 1), (27, 1), (31, 0), (T, 0))[:, None]) - dd * .035, suave(2.5, 9, q)[:, None]), ("ded", dd, suave(2, 8, q)[:, None]), ("pal", -fora, suave(1.5, 8, q)[:, None])):
+        C[n + "R"] = C[n + "R"] * (1 - k) + val * k
+    C["maoR"] = C["maoR"] + np.c_[-.05 * np.sin(np.pi * suave(2, 9, q)), -.03 * np.sin(np.pi * suave(2, 9, q)), np.zeros(T)]
     n = np.arange(T)
-    M, rel = c.acao(C, entra=2, sai=-1, entra_panos=2, chao=.040, chao_pano=20, quieto=52, lat=(-60, 95), dobra=62, largo="LR", solto=np.array([110., 14, 80]), saia=dict(
-        mole=suave(30, 40, n), freia=62, ar=.93, lado=28, k=dict(toca=120000., chao=160000., lim_d=.16, lim_e=(-1., .3), desl=60., escala_armado=.8, amassa=45.),
-        alvos=_deita_saia, veste=1.0 * suave(14, 22, n) + 26 * suave(22, 27, n)))
-    fecha(c, M, rel, entra=2, rolha=1 - suave(36, 44, n))
-    print("   cordel escorre (graus acima da horizontal, mm dentro):", c.escorre(M, "sec_cordel", "cordel", ["vestido_saia", "faixa", "vestido_corpo", "manto_E", "manto_D", "meia_E", "meia_D"], de=12, quieto=62))
-    manto_embaixo(c, M)
+    M, rel = c.acao(C, entra=5, sai=-1, entra_panos=2, chao=.040, chao_pano=14, quieto=46, lat=(-60, 95), dobra=62, largo="LR", solto=np.array([110., 14, 80]), liso=6, saia=dict(
+        mole=suave(23, 33, n), freia=55, ar=.93, lado=28, k=dict(toca=120000., chao=160000., lim_d=.16, lim_e=(-1., .3), desl=60., escala_armado=.8, amassa=45.),
+        alvos=_deita_saia, veste=1.0 * suave(8, 13, n) + (26 + 320 * (1 - suave(23.5, 29, n))) * suave(13, 18, n)))
+    with A.com_a_malha_final(c):
+        pouso.braco(c, M, "Right", de=27, toca=36, mao=("manto_E", "manto_D", "vestido_corpo"), corpo=("vestido_corpo", "manto_E", "manto_D"), pesa=.7)
+    pouso.braco(c, M, "Left", de=31, toca=39)
+    fecha(c, M, rel, entra=2, rolha=1 - suave(29, 37, n))
+    print("   cordel escorre (graus acima da horizontal, mm dentro):", c.escorre(M, "sec_cordel", "cordel", ["vestido_saia", "faixa", "vestido_corpo", "manto_E", "manto_D", "meia_E", "meia_D"], de=6, quieto=55))
+    manto_embaixo(c, M, de=17)
     return M, rel
 
 
@@ -436,6 +458,96 @@ def _guarda(palma, *g):
 
 # a pá mais alta que a do Modelador (centro da pá na altura da cintura, junto à anca direita): só assim o ombro e o antebraço direitos ficam no alcance humano
 PARADO.update(_guarda((-160, -385, 950), 76, 12, 80))
+def manga_por_baixo(ob, fx, folga=.010, longe=.06):
+    """A manga e a túnica cobertas pelo manto recuam até `folga` abaixo da face de dentro dele: na dobra do ombro as duas malhas não dobram nas mesmas arestas."""
+    from mathutils.bvhtree import BVHTree
+    me, n = ob.data, 0
+    F = lambda p: [tuple(me.polygons[i].vertices) for i in range(*map(int, fx[p]))]  # noqa: E731
+    arv = BVHTree.FromPolygons([v.co for v in me.vertices], F("manto_E") + F("manto_D"))
+    nov, h_ = {}, []
+    for p in ("manga_E", "manga_D", "vestido_corpo"):
+        nor = {}
+        for f in F(p):
+            a = me.vertices[f[0]].co
+            k = (me.vertices[f[1]].co - a).cross(me.vertices[f[2]].co - a)
+            for i in f:
+                nor[i] = nor.get(i, k * 0) + k
+        for i, d in nor.items():
+            v = me.vertices[i].co
+            if v.z < 1.15 or d.length < 1e-12:
+                continue
+            d = d.normalized()
+            h = arv.ray_cast(v - d * .03, d)[3]                                  # começa 3 cm para dentro: acha também o manto que já ficou por baixo da manga
+            if h is None or h - .03 > longe:
+                continue
+            h -= .03
+            h_.append(h)
+            if h < folga:
+                nov[i] = v - d * (folga - h)
+    for i, c in nov.items():
+        me.vertices[i].co = c
+    print("   folga manga-manto no descanso (mm), 0/10/50/90%:", np.percentile(np.array(h_) * 1000, [0, 10, 50, 90]).round(1), "recuaram", len(nov))
+    return len(nov)
+
+
+def manto_por_cima(ob, versao):
+    """`acerto_manto.json`: quanto (mm, no descanso) cada vértice do manto e do verso dele sai para fora, para a manga e a túnica ficarem por baixo em todas as ações.
+    Medido nas poses, vértice por vértice. Se a malha mudar, para e pede tabela nova."""
+    t = json.loads((pathlib.Path(__file__).resolve().parent / "acerto_manto.json").read_text())[versao]
+    if t["vertices"] != len(ob.data.vertices):
+        raise SystemExit(f"acerto_manto.json ({versao}) é de uma malha de {t['vertices']} vértices; esta tem {len(ob.data.vertices)}")
+    for i, d in t["desloca"].items():
+        v = ob.data.vertices[int(i)]
+        v.co = [a + b / 1000 for a, b in zip(v.co, d)]
+
+
+def _verso(ob, fx, pecas, perto=.010, alto=1.05):
+    """O verso escuro (`forro`) é cópia de faces dessas peças: guarda em que ponto delas cada vértice está agora e devolve a função que o põe de volta, com os pesos novos."""
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    fs = [tuple(me.polygons[i].vertices) for p in pecas for i in range(*map(int, fx[p]))]
+    tris = [(f[0], f[i], f[i + 1]) for f in fs for i in range(1, len(f) - 1)]
+    arv, onde = BVHTree.FromPolygons([v.co for v in me.vertices], tris), {}
+    for i in sorted({v for k in range(*map(int, fx["forro"])) for v in me.polygons[k].vertices}):
+        co = me.vertices[i].co
+        q, _, t, d = arv.find_nearest(co)
+        if co.z < alto or d > perto:
+            continue
+        a = np.array([me.vertices[j].co for j in tris[t]]).T
+        x = np.linalg.lstsq(np.r_[a, [[1, 1, 1]]], np.r_[np.array(q), 1], rcond=None)[0].clip(0, 1)
+        onde[i] = (tris[t], x / x.sum(), np.array(co - q))
+
+    def volta():
+        for i, (t, x, d) in onde.items():
+            me.vertices[i].co = sum(k * np.array(me.vertices[j].co) for j, k in zip(t, x)) + d
+            w = {}
+            for j, k in zip(t, x):
+                for g in me.vertices[j].groups:
+                    w[g.group] = w.get(g.group, 0) + k * g.weight
+            w = dict(sorted(w.items(), key=lambda z: -z[1])[:4])
+            for g in [g.group for g in me.vertices[i].groups]:
+                ob.vertex_groups[g].remove([i])
+            for g, k in w.items():
+                ob.vertex_groups[g].add([i], k / sum(w.values()), "REPLACE")
+        return len(onde)
+    return volta
+
+
+def manto_com_a_manga(ob, versao, fx):
+    """O manto passa por cima do ombro: leva os pesos da túnica e da manga que estão debaixo dele, e a manga não o fura quando o braço sobe ou cruza.
+    Na frente do ombro a passagem do peito para o braço é mais larga, para o manto não se amarrotar na dobra."""
+    manto = ["manto_E", "manto_D"]
+    verso = _verso(ob, fx, manto + ["manga_E", "manga_D", "vestido_corpo"])
+    n = A.pesos_de(ob, fx, manto, ["vestido_corpo", "manga_E", "manga_D"], .06, .10)
+    A.alisa_pesos(ob, fx, manto, .025, onde=lambda c: suave(1.12, 1.20, c[2]))
+    A.alisa_pesos(ob, fx, manto, .055, onde=lambda c: suave(1.10, 1.15, c[2]) * suave(.02, -.05, c[1]) * suave(.10, .14, abs(c[0])))
+    A.pesos_de(ob, fx, ["manga_E", "manga_D", "vestido_corpo"], manto, .03, .05, onde=lambda c: suave(1.15, 1.22, c[2]))
+    manga_por_baixo(ob, fx)
+    manto_por_cima(ob, versao)
+    verso()
+    print(f"[catarina-esteves] {versao}: {n} vértices do manto andam com a túnica e a manga")
+
+
 FICHA = A.Ficha(
     slug="catarina-esteves", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_CABO, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": bater, "hit": apanhar, "alert": gritar, "death": boiar},
@@ -448,11 +560,12 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel(n, SP.EIXOS[n], PZ.TETO[n], w=9.0, lado=5, coxa=PERNA[n[-2]], copia=.5) for n in SP.NOMES if n[-1] == "1"], SAIA, ["meia_E", "meia_D"], .003),
         A.Grupo([A.Painel(n, SP.EIXOS[n], PZ.TETO[n], w=8.0, lado=6, volta=True) for n in SP.NOMES if n[-1] == "2"], SAIA, ["meia_E", "meia_D"], .008, alav=.06)],
     brisa=lambda T: np.c_[onda(T, (1, .4, .1), (3, .25, .4)), onda(T, (1, .35, 0), (2, .25, .2)), np.zeros(T)],
+    acerto_depois=manto_com_a_manga, guarda_antes=True,
     acerto_idle=lambda c, M: fecha(c, M, ciclo=True, vento=c.f.brisa(len(M[P + "Hips"]))),
     sem_mao=lambda n, T: _livre(n, T),
     quadro={"attack": (2.4, (0, -.35, .90)), "death": (2.3, (0, .15, .55)), "idle-loop": (2.0, (0, -.15, .76)), "walk-loop": (2.0, (0, -.15, .76)), "run-loop": (2.0, (0, -.15, .76)), "hit": (2.0, (0, -.15, .76)), "alert": (2.0, (0, -.15, .76))},
-    poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 4), ("attack", 8), ("attack", 12), ("attack", 16), ("alert", 14), ("death", 74)],
-    medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 1, 8), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 1, 14)),
+    poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 4), ("attack", 8), ("attack", 12), ("attack", 16), ("alert", 14), ("death", 68)],
+    medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 1, 4), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 1, 9), pe_D_passo=(["sapato_D"], ["RightFoot", "RightToeBase"], 9, 17)),
                arma=["batedor"], pano=["vestido_saia", "saia_avesso", "saia_de_baixo", "remendo", "remendo_ponto", "manto_pontas", "manto_no", "cordel", "lenco_pontas", "lenco_no", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},
                corpo_todo=["cabeca", "lenco", "lenco_pontas", "lenco_no", "mao_E", "mao_D", "manga_E", "manga_D", "manga_boca_E", "manga_boca_D", "vestido_corpo", "vestido_gola", "vestido_saia", "saia_de_baixo", "faixa", "manto_E", "manto_D", "manto_no", "manto_pontas", "cordel", "meia_E", "meia_D", "sapato_E", "sapato_D"],
                pares={"braco_manto": (["mao_E", "mao_D", "manga_boca_E", "manga_boca_D"], ["manto_E", "manto_D"]), "braco_saia": (["mao_E", "mao_D"], ["vestido_saia"]), "cordel_saia": (["cordel"], ["vestido_saia"]), "manto_saia": (["manto_pontas"], ["vestido_saia"])},

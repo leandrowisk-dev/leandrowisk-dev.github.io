@@ -15,6 +15,7 @@ descanso à pose."""
 from __future__ import annotations
 
 import json
+import contextlib
 import math
 import os
 import pathlib
@@ -890,6 +891,9 @@ class Cena:
         self.f, self.trab = ficha, pathlib.Path(trab)
         self.leve = Modelo(trab, "leve")
         self.m = Modelo(trab, "cheia")
+        if getattr(ficha, "guarda_antes", False):
+            malha_de_antes(self.leve, trab)
+            malha_de_antes(self.m, trab)
         z = np.load(self.trab / "base.npz", allow_pickle=True)
         self.K = Corpo(self.m, {l: z["palma_" + l] for l in LADOS}, ficha.pega)
         self.K.PRONA = ficha.prona
@@ -1705,6 +1709,39 @@ def alisa_pesos(ob, fx, pecas, raio=.03, voltas=1, onde=None):
     return int((f >= .01).sum())
 
 
+def guardar_antes(ob, arq):
+    """Vértices e pesos da malha como estão agora, com os nomes dos ossos."""
+    W = np.zeros((len(ob.data.vertices), len(ob.vertex_groups)))
+    for v in ob.data.vertices:
+        for g in v.groups:
+            W[v.index, g.group] = g.weight
+    np.savez_compressed(arq, V=np.array([v.co for v in ob.data.vertices], float), W=W, ossos=np.array([g.name for g in ob.vertex_groups]))
+
+
+def malha_de_antes(m, trab):
+    """Com `guarda_antes=True` na ficha, as ações se resolvem contra a malha de antes do `acerto_depois`: acertar a roupa não muda os braços já aprovados, que desviam dela.
+    A malha final continua guardada, para `com_a_malha_final`."""
+    z = np.load(pathlib.Path(trab) / f"{m.versao}_antes.npz")
+    W = np.zeros_like(m.W)
+    for k, n in enumerate(z["ossos"]):
+        W[:, m.ossos.index(str(n))] = z["W"][:, k]
+    m.final = (m.V, m.W)
+    m.V, m.W = z["V"], W / W.sum(1, keepdims=True)
+
+
+@contextlib.contextmanager
+def com_a_malha_final(c):
+    """Para quem encosta mão em roupa (`pouso.braco`) numa ficha com `guarda_antes`: dentro do `with`, `c.m` e `c.leve` são a malha entregue."""
+    antes = [(m, m.V, m.W) for m in (c.m, c.leve)]
+    for m, _, _ in antes:
+        m.V, m.W = getattr(m, "final", (m.V, m.W))
+    try:
+        yield
+    finally:
+        for m, V, W in antes:
+            m.V, m.W = V, W
+
+
 def preparar(ficha, trab, versao):
     """Refaz a malha do modelo.py sem exportar e guarda .blend, faces por peça e, na cheia, mãos e parada."""
     from . import pose as PO
@@ -1735,6 +1772,8 @@ def preparar(ficha, trab, versao):
     n = casca.aplicar(ob, versao, ficha.arquivo.parent / casca.ARQUIVO)
     if n:
         print(f"[{ficha.slug}] casca {versao}: {n} vértices do avesso recuados")
+    if getattr(ficha, "guarda_antes", False):                                    # opcional: a malha de antes do `acerto_depois`, para `malha_de_antes`
+        guardar_antes(ob, trab / f"{versao}_antes.npz")
     if hasattr(ficha, "acerto_depois"):                                          # igual ao acerto_malha, mas depois da tabela do avesso
         ficha.acerto_depois(ob, versao, inf["fx"])
     for i in bpy.data.images:
