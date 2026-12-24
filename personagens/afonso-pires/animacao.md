@@ -25,7 +25,9 @@ A pedra sai 87 cm à direita do centro dele, porque a funda está esticada: apon
 A pedra volta a aparecer no 35, dentro da bolsa. Não filtre os canais de escala.
 
 ## `death`: o que cai e para
-A funda bate no chão no 20 e para no 40; a pedra sai do malhete no 20, rola uns 30 cm e para no 31. A bolsa escorrega para o lado e para no 55. O capuz para no 47 e a capa no 43.
+A funda bate no chão no 20 e para no 40; a pedra sai do malhete no 20, rola uns 30 cm e para no 31. A bolsa escorrega para o lado e para no 55. A capa para no 43.
+O capuz, já fora da cabeça, perde a altura e deita-se nas costas entre o 31 e o 46 (giro e escala de `sec_capuz`): no fim, a borda fica no máximo a 76 mm do pano por baixo na cheia e 88 na leve, sem entrar na capa.
+No chão, as duas cordas cruzam-se: a de largar cai por cima da outra.
 O corpo descansa de verdade no chão. Ponto mais baixo de cada parte no último quadro, medido no `.glb` com `comum/pouso.py` (mm):
 
 | Versão | Cabeça | Cotovelo E / D | Mão E / D | Pé E / D | Bacia |
@@ -41,15 +43,27 @@ Está de bruços: os 114 mm que a ferramenta dá para as costas são a espessura
 |---|---|---|---|---|---|
 | `idle-loop` | 0,1 / 0,1 | 0,4 / 0,7 | 0 / 0 | não | 0,0 |
 | `walk-loop` | 0,2 / 0,2 | 0,2 / 0,9 | 0 / 0 | não | 0,0 |
-| `run-loop` | 0,2 / 0,2 | 0,3 / 0,3 | 70 / 64 no 5 | não | 0,0 |
+| `run-loop` | 0,2 / 0,2 | 0,3 / 0,3 | 64 / 63 no 5 | não | 0,0 |
 | `attack` | 1,2 / 1,2 | 1,1 / 1,9 | 0 / 0 | não | 0,1 |
-| `hit` | 0,1 / 0,1 | 0,2 / 0,9 | 1,7 / 0 | não | 0,0 |
+| `hit` | 0,1 / 0,1 | 0,2 / 0,9 | 2,3 / 0 | não | 0,0 |
 | `alert` | 0,5 / 0,5 | 0,4 / 1,4 | 43 / 39 no 19 | não | 0,0 |
 | `death` | — (tropeça) | 0,3 / 1,0 até largar | ver abaixo | não | 0,0 no começo |
 
+Calça à frente da túnica (pior quadro, cm² vistos de −50° a 50°, a 10° e a 52°; a meta é 5):
+
+| Versão | `run-loop` | `death` 15–34 | Demais ações |
+|---|---|---|---|
+| cheia | 2,9 no 13 (eram 52) | 0 (eram 64) | 0 |
+| leve | 0,8 no 5 (eram 26) | 1,1 no 24 (eram 25) | 0,2 |
+
+A correia, nas costas, fica a 5 mm da prega mais alta da capa e até uns 30 mm do fundo das pregas (iam a 53), em todas as ações.
+
 O que sobra:
+- Funda solta (`attack` 22–38, `death` 6 em diante): cada corda tem dois ossos, e por isso uma dobra só, no meio. A dobra fica abaixo de 26°, encurtando a corda até 20% por escala
+  igual nos seus ossos. Para ser curva de verdade, a passagem de pesos no meio da corda (80 mm) tinha de ser mais larga: é do modelo.
+- `death`, cheia: a ponta da correia sobra uns 5 cm para fora da presilha da bolsa tombada. É dos pesos da última secção (89% bolsa, 11% bacia), que são do modelo.
 - `run-loop` e `alert`: "perna fora da capa" é o joelho esquerdo a empurrar a aba da frente. Na corrida ele sai pela aba de lado; não há osso de pano na frente que o acompanhe.
-- `attack`: na leve, a mão esquerda roça a capa em um quadro (8). A funda solta passa a 18 do chão no 34, sem tocar.
+- `attack`: na leve, a mão esquerda roça a capa em um quadro (8). A funda solta passa a 20 do chão no 34, sem tocar.
 - `death`: a mão direita entra 15 no chão ao bater (32) e as pontas dos dedos esquerdos quase nada; a capa e a correia ficam 14 a 27 dentro do chão por baixo do peito,
   onde não se vê. Quando a aba abre para o lado (34–38), vê-se o avesso da capa, que é pintado.
 - Chocalho e faca não têm osso próprio: vão com o cinto e não balançam nem caem sozinhos.
@@ -71,6 +85,8 @@ Mão presa à funda e nada atravessado não provam que a pose é possível. `pyt
 - `death`: 76 quadros, e não 72, para a capa pousar depois do corpo. O pé prende na barra só na atuação: a barra não fica presa ao sapato.
 - `acerto_casca.json` recua no descanso o avesso da capa e da camisa, até 32 mm; e `camisa_sob_a_capa`, em `animacao.py`, recolhe até 21 mm da camisa no ombro
   esquerdo, para ela não furar a capa quando o braço sobe. Só posição de vértice: triângulos, UV e pesos não mudam.
+- `acerto_panos.py` e a sua tabela `acerto_panos.json`, também só posição: a calça recolhe-se até 60 mm onde a túnica a tapa e a túnica sai até 18 mm, para a coxa erguida não a atravessar;
+  a correia chega-se à capa nas costas; na leve, o canto levantado do remendo desce até à capa. As ações continuam resolvidas contra a malha de antes (`guarda_antes`): nenhum braço mudou.
 
 ## Ossos extras
 
@@ -82,7 +98,7 @@ Mão presa à funda e nada atravessado não provam que a pose é possível. `pyt
 | `sec_funda_solta1`, `2` | `sec_funda_malha`, em cadeia | a corda de largar: presa à mão direita até o 19 do `attack`, depois voa |
 | `sec_pedra` | `sec_funda_malha` | a pedra: some pela escala do 20 ao 34 do `attack`; rola na `death` |
 | `sec_bolsa` | `mixamorig:Hips` | pêndulo com peso |
-| `sec_capuz` | `mixamorig:Neck` | segue a cabeça; cai para trás na `death` |
+| `sec_capuz` | `mixamorig:Neck` | segue a cabeça; cai para trás e achata-se nas costas na `death`, com escala desigual nos três eixos |
 | `sec_capa_T1`, `T2` | `mixamorig:Spine2`, em cadeia | pano das costas: balança com atraso |
 | `sec_capa_E1`, `E2` | `mixamorig:Spine2`, em cadeia | aba esquerda: abre com a coxa |
 
@@ -134,12 +150,13 @@ MAT=personagens/camponeses/comum/materiais.py   ANIM=personagens/afonso-pires/an
 python3 personagens/afonso-pires/modelo.py
 # 2. texturas, também no _mixamo.fbx
 for v in cheia leve; do for c in base pintar aplicar; do python3 $MAT $c afonso-pires $v; done; done
-# 3. só se a malha mudou: tabela nova do avesso do pano
-rm personagens/afonso-pires/acerto_casca.json      # antes de tudo: com a tabela velha, o `base` para
+# 3. só se a malha mudou: tabelas novas do avesso e do acerto dos panos
+rm personagens/afonso-pires/acerto_casca.json personagens/afonso-pires/acerto_panos.json      # antes de tudo: com as tabelas velhas, o `base` para
 python3 $ANIM base $TRAB
 python3 $ANIM resolver $TRAB
 python3 $ANIM casca $TRAB                               # grava acerto_casca.json; pede mais de 6 GB de memória livre
-# 4. ações, já com a tabela
+python3 personagens/afonso-pires/acerto_panos.py $TRAB  # grava acerto_panos.json: túnica, correia e remendo
+# 4. ações, já com as tabelas
 python3 $ANIM base $TRAB
 python3 $ANIM resolver $TRAB
 python3 $ANIM medir $TRAB

@@ -38,15 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T07:24:28+00:00",
-      "estado": "correcao",
-      "nota": "túnica na corrida e capuz na queda"
+      "estado": "aprovado",
+      "nota": "Correções aprovadas pelo Diretor",
+      "fim": "2026-12-24T13:49:11+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-24T09:29:14+00:00",
-      "estado": "correcao",
-      "nota": "2 correções de pano"
+      "inicio": "2026-12-24T13:49:11+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada 2"
     }
   },
-  "atualizado": "2026-12-24T10:25:58+00:00",
+  "atualizado": "2026-12-24T13:49:11+00:00",
   "rodada": 4
 }

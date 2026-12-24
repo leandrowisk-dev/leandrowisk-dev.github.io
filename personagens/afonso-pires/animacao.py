@@ -23,6 +23,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "estudio"), str(AQUI.parent / "camponeses")]
 import numpy as np  # noqa: E402
 
+import acerto_panos as PN  # noqa: E402
 import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
@@ -108,15 +109,38 @@ def lacos(H, E, baixo=None, n0=(0, -1., 0)):
     return np.array(Q), np.array(N)
 
 
-def cadeia(Q, N):
-    """Pontos (T, 6, 3) e normais (T, 3) em metros -> {osso: (T, 4, 4) do descanso da funda ao mundo}."""
+def cadeia(Q, N, frouxa=None):
+    """Pontos (T, 6, 3) e normais (T, 3) em metros -> {osso: (T, 4, 4) do descanso da funda ao mundo}. `frouxa` (T,): onde é 1, cada elo encolhe por igual até caber entre os seus nós (ver `amolece`)."""
     out = {o: np.zeros((len(Q), 4, 4)) for o in FUNDA}
+    L = np.linalg.norm(np.diff(Q, axis=1), axis=2) / ELOS
+    elo = {"sec_arma": (0, 0), "sec_funda_2": (1, 1), "sec_funda_solta1": (3, 3), "sec_funda_solta2": (4, 4)}                       # osso: (elo, nó do pivô)
     for t in range(len(Q)):
         for o, m in PR.cadeia(*(Q[t] * 1000), N[t]).items():
             m = np.array(m, float)
             m[:3, 3] /= 1000
+            if frouxa is not None and o in elo:
+                i, p = elo[o]
+                e = 1 + (min(L[t, i], 1.0) - 1) * frouxa[t]
+                m[:3] = np.c_[m[:3, :3] * e, Q[t, p] * (1 - e) + m[:3, 3] * e]
             out[o][t] = m
     return out
+
+
+def amolece(Q, livre, teto=26.0):
+    """Cada corda tem uma dobra só (dois elos): quando ela fecha muito, são dois paus com uma quina. Onde `livre` é 1, o nó do meio chega-se à reta entre as pontas
+    até a dobra ficar abaixo de `teto` graus; as pontas não saem do lugar."""
+    Q = Q.copy()
+    for a, i, b in ((0, 1, 2), (3, 4, 5)):
+        r = Q[:, b] - Q[:, a]
+        f = ((Q[:, i] - Q[:, a]) * r).sum(1) / np.maximum((r * r).sum(1), 1e-9)
+        d = np.degrees(np.arccos(np.clip((A.nrm(Q[:, i] - Q[:, a]) * A.nrm(Q[:, b] - Q[:, i])).sum(1), -1, 1)))
+        n = teto * np.tanh(d / teto)
+        k = np.tan(np.radians(n / 2)) / np.maximum(np.tan(np.radians(d / 2)), 1e-6)
+        k = np.where(d < 1, 1, k) * livre + 1 - livre
+        reta = Q[:, a] + r * f[:, None]
+        meio = Q[:, a] + r * (f + (np.clip(f, .42, .58) - f) * (1 - k))[:, None]
+        Q[:, i] = meio + (Q[:, i] - reta) * k[:, None]
+    return Q
 
 
 def normais(Q, n0, w, Nf):
@@ -219,12 +243,12 @@ def montado(c, M, C):
     M["sec_capuz"], M["sec_bolsa"] = M[P + "Head"].copy(), M[P + "Hips"].copy()
     H, E = palmas(c, M, C)
     if hasattr(C, "funda"):
-        Q, N = C.funda(c, M, H, E)
+        Q, N, *frouxa = C.funda(c, M, H, E)
     else:
-        Q, N = lacos(H, E, getattr(C, "baixo", None))
+        (Q, N), frouxa = lacos(H, E, getattr(C, "baixo", None)), ()
     C.medida = dict(H=H, E=E, Q=Q, N=N)
     iR = np.linalg.inv(c.m.rest["sec_arma"])
-    for o, m in cadeia(Q, N).items():
+    for o, m in cadeia(Q, N, *frouxa).items():
         M[o] = m @ iR
     k = c.m.rest["sec_arma"] @ np.array([0, 0, CHEIO, 1.])
     e = np.where(C["pedra"][:, 0] > .5, 1.0, SUMIDA)
@@ -448,6 +472,7 @@ GIRA = {"Right": dict(humano=14, lat=(-30, 175), torce=80, dobra=56, solto=np.ar
 
 def acao(c, C, lados=None, **kw):
     """`Cena.acao` com limites de braço próprios desta ação, um conjunto por lado."""
+    c.idle()                                                                       # antes da troca: resolvida sozinha (`resolver TRAB attack`), a ação resolveria o idle com estes limites
     antes = c.f.op
     c.f.op = {l: {**antes[l], **(lados or {}).get(l, {})} for l in antes}
     try:
@@ -495,7 +520,8 @@ def funda_do_golpe(c, M, H, E):
     f = (w > .999) & ((q < 3) | (q >= 42))
     Q[f] = P0[f]
     N = normais(Q, N0[0], np.where(q < 3, preso, junta), N0)
-    return Q, N
+    frouxa = suave(20, 23, q) * (1 - suave(36.5, 41, q))                           # largada: frouxa, em curva; volta a dobrar para a mão a apanhar
+    return amolece(Q, frouxa), N, frouxa
 
 
 def apanhar(c):
@@ -595,6 +621,7 @@ def morrer(c):
     M, rel = acao(c, C, dict(Right=dict(largo="R")), entra=2, entra_panos=1, sai=-1, chao=.045, chao_pano=22, quieto=64, tetos=TETO | {"sec_capa_T1": 55, "sec_capa_T2": 45}, pisos={"sec_capa_T1": -50, "sec_capa_E1": 0, "sec_capa_T2": -50, "sec_capa_E2": -40})
     fecha(c, M, rel, entra=2)
     pousa_capa(c, M)
+    deita_capuz(c, M)
     print("   bolsa escorre (graus acima da horizontal, mm dentro):", c.escorre(M, "sec_bolsa", "bolsa", ["camisa_fralda", "camisa_corpo", "calca_E", "calca_D", "cinto"], de=20, quieto=60, junto=.07, chao=.010))
     return M, rel
 
@@ -713,7 +740,16 @@ def funda_da_queda(c, M, H, E):
     Q[q < ABRE_E] = P0[q < ABRE_E]
     p = suave(34, 46, q)[:, None, None]                                            # no chão, a lã acama e para
     Q = Q * (1 - p) + Q[45:46] * p
-    return Q, normais(Q, N0[0], (q < ABRE_E) * 1.0, N0)
+    N = normais(Q, N0[0], (q < ABRE_E) * 1.0, N0)
+    frouxa = suave(ABRE_E, ABRE_E + 4, q)
+    Q = amolece(Q, frouxa)
+    Q[:, 4:] += suave(17, 23, q)[:, None, None] * NO_CHAO                          # as duas cordas não se espelham: a de largar cruza por cima da outra
+    return Q, N, frouxa
+
+
+NO_CHAO = np.array([(-.055, .012, .004), (-.140, .045, .005)])                    # quanto a dobra e a ponta da corda de largar caem para o lado da outra (m)
+
+
 
 
 def pedra_rola(M, k):
@@ -744,6 +780,28 @@ def capuz_cai(c, M):
     R = A.slerp(H[:, :3, :3], N[:, :3, :3], w) @ A.eixo_ang((1, 0, 0), -g) * e[:, None, None]
     p = A.apl(H, k)[:, 0] * (1 - w[:, None]) + p * w[:, None]
     M["sec_capuz"] = A.afim(R, p - vez(R, np.broadcast_to(k, (T, 3))))
+
+
+# o capuz vazio deitado nas costas, em relação a Spine2: giro (graus, vetor), escala nos eixos do osso (o terceiro é a altura do saco) e onde fica o pivô
+CAPUZ_GIRO, CAPUZ_ESCALA, CAPUZ_PIVO = (-144.17, -16.35, -8.09), (.761, .555, .140), (-.004, .025, 1.393)
+
+
+def deita_capuz(c, M, de=30.5, ate=46.5):
+    """Depois da capa pousada: vazio, o capuz perde a altura e deita nas costas, abaixo da correia. Do `ate` em diante só segue o peito, que já está parado."""
+    O, T = "sec_capuz", len(M["sec_capuz"])
+    q, k, L = np.arange(1, T + 1.0), c.m.cab[O], c.m.rest[O][:3, :3]
+    w = suave(de, ate, q)
+    w = w + .05 * np.sin(np.pi * np.clip(w, 0, 1)) * (w > .5)
+    S = M[P + "Spine2"]
+    a = np.radians(np.array(CAPUZ_GIRO))
+    G = S[:, :3, :3] @ A.eixo_ang(a / np.linalg.norm(a), np.degrees(np.linalg.norm(a)))
+    J = M[O][:, :3, :3] @ L
+    e0 = np.linalg.norm(J, axis=1)
+    R0 = J / e0[:, None, :] @ L.T
+    e = np.exp(np.log(e0) * (1 - w[:, None]) + np.log(np.array(CAPUZ_ESCALA)) * w[:, None])
+    p = A.apl(M[O], k)[:, 0] * (1 - w[:, None]) + A.apl(S, np.array(CAPUZ_PIVO))[:, 0] * w[:, None]
+    R = A.slerp(R0, G, w) @ (L * e[:, None, :]) @ L.T
+    M[O] = A.afim(R, p - vez(R, np.broadcast_to(k, (T, 3))))
 
 
 def alertar(c):
@@ -837,7 +895,7 @@ FICHA = A.Ficha(
     polegares={"Right": "fecha"},
     r_alto=.050, r_ante=.042, r_mao=.030,
     op={"Right": dict(torce=60, dobra=48, lat=(6, 80), humano=4, liso=12, solto=np.array([30., 14, 60])), "Left": dict(torce=60, dobra=48, lat=(4, 80), humano=4, liso=12, solto=np.array([18., 8, 60]))},
-    grupos=grupos, acerto_malha=camisa_sob_a_capa,
+    grupos=grupos, acerto_malha=camisa_sob_a_capa, acerto_depois=lambda ob, versao, fx: PN.aplicar(ob, versao), guarda_antes=True,
     brisa=lambda T: np.c_[onda(T, (1, .4, .1), (3, .3, .4)), onda(T, (1, .4, 0), (2, .3, .2)), np.zeros(T)],
     acerto_idle=lambda c, M: fecha(c, M, ciclo=True),
     sem_mao=_livre,

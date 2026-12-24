@@ -458,7 +458,39 @@ def morrer(c):
         PD.com_a_perna(M, c.m.rest, c.m.cab, {"sec_camisa_FE": P + "LeftUpLeg", "sec_camisa_FD": P + "RightUpLeg"}, w)
         PD.com_a_perna(M, c.m.rest, c.m.cab, {"sec_camisa_TD": P + "RightUpLeg"}, .4 * w)
         camisa_nas_coxas(c, M, q)
+        camisa_na_cintura(c, M, q)
     return M, rel
+
+
+# a barra em relação à bacia, ao tombar (60) e na pose final: giro (graus, vetor), escala nos eixos do osso e onde fica o pivô (m, no descanso da bacia)
+AO_TOMBAR = dict(sec_camisa_FE=((-50.14, -24.56, -8.12), (1.034, 1.034, 1.029), (0.0625, -0.1618, 0.9479)),
+                 sec_camisa_FD=((-33.5, 15.51, 25.29), (1.044, 1.039, 1.03), (-0.0596, -0.2576, 0.9267)),
+                 sec_camisa_TE=((-100.48, -21.08, -30.35), (0.939, 1.14, 0.531), (0.1202, 0.2331, 0.7147)),
+                 sec_camisa_TD=((-108.06, -27.09, 2.07), (0.985, 0.872, 0.926), (-0.151, 0.1173, 0.7009)))
+NA_CINTURA = dict(sec_camisa_FE=((18.71, 40.17, 110.47), (1.0, 1.0, 1.0), (0.258, 0.2934, 1.0518)),
+                  sec_camisa_FD=((51.38, -43.34, 26.96), (1.0, 1.0, 1.0), (-0.0172, -0.2727, 0.9227)),
+                  sec_camisa_TE=((2.3, 12.92, -41.93), (1.162, 0.966, 1.034), (0.1249, 0.0403, 0.8847)),
+                  sec_camisa_TD=((-111.49, -114.52, -32.69), (0.835, 0.577, 1.433), (0.022, 0.0226, 0.6685)))
+
+
+def leva_a_barra(c, M, w, pose):
+    """Leva os quatro ossos da barra, com o peso `w` de cada quadro, à `pose` dada em relação à bacia."""
+    H, T = M[P + "Hips"], len(w)
+    for o, (g, e, p) in pose.items():
+        L, k, g = c.m.rest[o][:3, :3], c.m.cab[o], np.array(g, float)
+        J = M[o][:, :3, :3] @ L
+        e0 = np.linalg.norm(J, axis=1)
+        R = A.slerp(J / e0[:, None] @ L.T, H[:, :3, :3] @ A.eixo_ang(g / np.linalg.norm(g), np.linalg.norm(g)), w)
+        R = R @ (L * (e0 * (1 - w[:, None]) + np.array(e, float) * w[:, None])[:, None]) @ L.T
+        t = A.apl(M[o], k)[:, 0] * (1 - w[:, None]) + A.apl(H, np.array(p))[:, 0] * w[:, None]
+        M[o] = A.afim(R, t - vez(R, np.broadcast_to(k, (T, 3))))
+
+
+def camisa_na_cintura(c, M, q):
+    """Ao tombar para o lado, a camisa arregaça: a barra pousa nas duas coxas (60) e sobe inteira para a cintura (66). Seguindo as pernas, uma dobrada e a outra
+    estendida, a frente atravessava a coxa direita e um pedaço da barra ficava solto ao pé do joelho."""
+    leva_a_barra(c, M, suave(56.5, 60, q), AO_TOMBAR)
+    leva_a_barra(c, M, suave(59.5, 66, q), NA_CINTURA)
 
 
 def camisa_nas_coxas(c, M, q):

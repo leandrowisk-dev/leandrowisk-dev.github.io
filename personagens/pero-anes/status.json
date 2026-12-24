@@ -37,9 +37,9 @@
       "fim": "2026-12-23T19:03:48+00:00"
     },
     "animador": {
-      "inicio": "2026-12-24T09:29:14+00:00",
-      "estado": "correcao",
-      "nota": "camisa no quadril, no fim da queda"
+      "inicio": "2026-12-24T13:49:11+00:00",
+      "estado": "em_andamento",
+      "nota": "último acerto da pose final"
     },
     "revisor": {
       "inicio": "2026-12-24T11:40:51+00:00",
@@ -47,6 +47,6 @@
       "nota": "1 correção na camisa, no fim da queda"
     }
   },
-  "atualizado": "2026-12-24T12:30:24+00:00",
+  "atualizado": "2026-12-24T13:49:11+00:00",
   "rodada": 5
 }
