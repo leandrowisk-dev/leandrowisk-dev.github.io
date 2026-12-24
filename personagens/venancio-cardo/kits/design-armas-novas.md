@@ -288,17 +288,37 @@ O joelho está debaixo da saia. Então elas **vestem-se por fora**, como safões
 - `Foot` e `ToeBase`, divididos na dobra. Lama até meia sola.
 - 5 × 4 px, ao andar. Fraco, como todos os pés: o que os dá é o **som** de madeira. Cheia 1 600, leve **620**.
 
-### Os seis níveis
-| Nível | Couro | Corda | Metal | Sujeira e luz |
-|---|---|---|---|---|
-| 1 de Couro | cru #B58E5E, 0,82 | clara #B7A57C, 0,92 | bronze fosco #7D6238 | lama úmida #3A2F25, 0,55, na beira |
-| 2 de Ferro | marrom #5A3B27, 0,60, **beira cosida clara** #B7A57C | alcatroada #40382F | ferro #4C5056 e rebites | cera pingada em vez de lama |
-| 3 de Aço | escuro #3A281D, 0,60, encerado | clara com fio de latão | aço #D0D6DD em **debrum de 7** nas tiras e línguas | limpo |
-| 4 Gravado | preto #17181C com trepadeira | cordão de ouro #D2A24C | ouro | nenhuma |
-| 5 Encantado | esmalte #12363A com runas | prateada, com luz entre os fios | prata | runas, 3,0 |
-| 6 do Abismo | metal preto #1E1A24, rachado | raiz negra #342E3B, violeta entre os fios | metal preto | violeta, 3,5 |
+### Os seis níveis: só duas imagens
+Mesma malha, UV e relevo; trocam a imagem de cor e a de rugosidade e metal, como na Do Claustro (`design-familia-2.md`, 7). Rebite, debrum, racha e costura nova são **pintados**; o relevo é o do nível 1.
+**A ideia: quem carrega é a corda.** Na Do Claustro muda o pano; aqui o couro escurece logo no 2 e **é a corda que sobe de nível**.
 
-**Do nível 2 ao 6 o X não pode sumir no cinza:** a beira ou a corda é sempre a parte clara. Medir em cinza a 64 px.
+| Nível | Couro | Beira, 10 (a de lama do 1) | Corda | Metal (argola, fivelas, pregos) | Sujidade |
+|---|---|---|---|---|---|
+| 1 de Couro | cru #B58E5E, 0,82 | lama #3A2F25, 0,55 | #B7A57C, 0,92 | bronze #7D6238, metal 1, 0,60 | lama |
+| 2 de Ferro | marrom **#5A3B27**, 0,60; crista #7E5638 | costura clara #B7A57C, ponto de 14 × 4 | #B7A57C, 0,92; pontas alcatroadas #40382F | ferro #4C5056, metal 1, 0,48; quina #8A8E93 | **escorridos de ferrugem** #6B4630 por baixo do metal, 8 × 30 |
+| 3 de Aço | #3A281D, **encerado**, 0,42 | **aço #D0D6DD, metal 1, 0,20** | branca #DCD3BE, 0,85, com um fio de latão #C8A050 em cada três | aço; argola de latão | nenhuma; riscos claros de uso |
+| 4 Gravado | #17181C, 0,50, com trepadeira de ouro de 8 em um terço | ouro #D2A24C, metal 1, 0,28 | **cordão de ouro** #D2A24C, metal 0,8, 0,42; vale #6B4A1E | ouro | nenhuma |
+| 5 Encantado | ardósia #2B3038, 0,50 | prata #DDE5EA, metal 1, 0,22 | prata #C9D2D4, 0,50; **vale entre os fios #3DFFC4** | prata | nenhuma |
+| 6 do Abismo | metal preto #1E1A24, metal 1, 0,38, com rachas #9A4DFF de 4 | quina #7A6E8C, metal 1, 0,30 | raiz #342E3B, 0,60; crista #7A6E8C; **vale #9A4DFF** | metal preto | nenhuma |
+
+| Nível | De cima | Do Claustro, mesmo nível | Do Ossário, mesmo nível |
+|---|---|---|---|
+| 2 | X marrom de contorno claro, corda clara | cinza com listras | placas de ferro |
+| 3 | **X preto com dois fios de aço**, corda branca | branco com anel preto | aço claro nos ombros |
+| 4 | **corda de ouro**, X preto | pano de ouro | chapa escura com fio de ouro |
+| 5 | X ardósia de contorno de prata, corda acesa por dentro | verde-negro com uma linha | prata com cristais |
+| 6 | X preto de contorno lilás, corda com veias violeta | cinza pálida com anel preto | preto com garras |
+
+| Peça | O que muda além das cores |
+|---|---|
+| **Carapuço** | beira enrolada de 24: no 3 a 5 leva a cor da **beira**; no 2 fica #40382F e no 6, #7A6E8C só na quina. A corda da testa à nuca é a do nível. Trepadeira no 4 e três rachas no 6, a sair da corda. Boca: a cor do couro a 60% |
+| **Arreio** | as duas bordas das tiras em 10; rebites pintados Ø 12 a cada 60, no eixo, nos níveis 2 e 3; trepadeira só nas tiras; **meada e nó** são a mancha do nível. Coxim: gasto claro no meio até o 3. Coluna: osso do nível (#CBBE9C, #E0D6BC, #DACDA8, #C9D2D4, #342E3B com quina #7A6E8C) |
+| **Luvas** | as oito voltas são a peça: corda do nível. Dorso em couro com beira. **Palma sempre fosca**, 0,80 ou mais |
+| **Joelheiras** | beira de 10 em volta da língua; as três costuras do joelho na corda do nível; o meio gasto, #7E5638 no 2 e #5A4030 no 3; trepadeira no joelho no 4; uma racha de 6, da almofada à ponta, no 6 |
+| **Tamancos** | sola #40382F, #2A2624, #2E211C, #2B3038, #342E3B; **filete de 8 no alto da sola** na cor da beira; pregos do metal; lama só no 1, terra seca #6A5844 no 2 |
+
+- **O X não pode sumir na mozeta:** do 2 ao 6 o couro é escuro e a beira clara faz o contorno. Medir em cinza a 64 px. A beira de 10 dá só 0,6 px: se falhar, alargar a 14 antes de clarear o couro.
+- **Luz:** sem emissão, o vale entre os fios é só cor. **Uma terceira imagem, só no Arreio:** o vale da meada e do nó, em cinza, 512 na cheia e 256 na leve, comum ao 5 (#3DFFC4, 2,0) e ao 6 (#9A4DFF, 2,5). Opcional.
 
 ---
 
@@ -388,3 +408,5 @@ Só li resumos de busca (24/12/2026). Não abri páginas nem vi imagens.
 | Socos com sola de pau | [Wikipedia, Patten](https://www.wikipedia.com/wiki/Pattens) | sola alta |
 
 **Sem fonte:** medidas de lâmina de gadanha do século XIV, matraca de duas tábuas, botões de madeira no rolo, candeia de folha, arreio de carregar mortos, luva de corda, safões curtos. São invenção plausível.
+
+**Decidido pelo Diretor (2026-12-24), níveis:** a imagem de luz do Arreio de cova entra (uma, em cinza, a mesma no 5 e no 6). Nas armas novas e na mão esquerda, rebites e cera do nível 2 são só pintados: a forma não muda de nível para nível.

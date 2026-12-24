@@ -1,7 +1,8 @@
-# Venâncio Cardo: segunda família de peças, nível 1
+# Venâncio Cardo: segunda família de peças (linha Do Claustro)
 
 Seis peças que trocam nos mesmos encaixes da primeira família (`../kits.md`) e se misturam com ela, uma a uma. Corpo, hábito, capuz,
 mozeta, saia, livro e ações não mudam. Para máquina: [`design-familia-2.json`](design-familia-2.json).
+As secções 1 a 6 descrevem o nível 1; a 7, os níveis 2 a 6, que só trocam duas imagens.
 Convenções do `../kits.md`: frente = -Y, esquerda dele = +X, medidas em mm, alturas em m; na arma, z a partir da ponteira.
 **Números de papel:** nada foi modelado nem renderizado. Tela a 52°, 17 mm por pixel.
 
@@ -154,25 +155,129 @@ furaria a outra.
 | `bronze` | #7D6238 | 0,60, metal 1 | igual ao do nível 1 | o de hoje |
 | `osso_cru` | #B8A983 | 0,80 | igual ao do nível 1 | o de hoje |
 
-## 7. Até o nível 3
-A **forma fica** (vara, touca, gola, manga, barra, sandália). Muda o acabamento, como um livro que se faz, e o metal pequeno passa a ser o do nível.
+## 7. Níveis 2 a 6: só duas imagens
+Malha, UV e relevo são os do nível 1. Trocam-se **a imagem de cor** e a de **rugosidade e metal**. O que está em relevo (trama, tufos, costuras, pontos, selos, nós) não muda
+de lugar: muda de cor, ou vira fio de metal. O nível 1 fica como está aprovado.
 
-| Nível | Leitura | Vara | Touca e gola | Manga, barra e pés |
+### A ideia, de 1 a 6
+| Nível | O livro | De cima, a 64 px | O mesmo nível na família 1 |
+|---|---|---|---|
+| **1. Rascunho** | pano cru | creme, gola preta | couro castanho |
+| **2. Pautado** | o pano toma banho de tinta de ferro e **fica cinza**; riscam-se as pautas | **cinza com listras pretas** | ferro escuro e couro |
+| **3. Encadernado** | velino e margem | **branco com um anel preto** e fio de latão | aço claro, sem preto |
+| **4. Iluminado** | folha de ouro | **ouro com um anel preto** | escuro com fio de ouro: **o contrário** |
+| **5. Encantado** | escreve-se sozinho | **verde-negro com beiras de prata e uma linha verde-água** | prata com faixa escura: **o contrário** |
+| **6. Do Abismo** | ardeu, e a letra ficou | **cinza de cinzas, anel de carvão e a mesma linha em violeta** | preto rachado: **o contrário** |
+
+**A regra que separa as duas famílias:** nos níveis 4 a 6 o que é fundo numa é traço na outra. Usam as mesmas cores e nunca se confundem.
+**Em cinza** (luminância do fundo): 0,56; 0,38 listrado; 0,75; 0,40 com brilho; 0,03 com beira clara; 0,36 com anel preto.
+
+### Quatro zonas, iguais em todas as peças
+| Zona | O que é |
+|---|---|
+| **Fundo** | o resto da peça |
+| **Margem** | a faixa preta junto da beira |
+| **Beira** | o relevo que já lá está: dobra da touca, boca da manga, ponto da barra |
+| **Linha** | uma linha de escrita, **no mesmo lugar no 5 e no 6** |
+
+| Nível | Fundo | Margem | Beira | Metal miúdo (selos, nós, alfinetes, tachas) | Risco |
+|---|---|---|---|---|---|
+| 2 | #A9A69C, rug. 0,90; encardido #7C7A72 | não há | #4C5056, **metal 1**, 0,48; quina #8A8E93 | #4C5056, metal 1, 0,48 | **pautas** #1F1E24, 0,70 |
+| 3 | #E6E0D0, 0,62; vinco #BFB59C | #1F1E24, 0,55 | latão #C8A050, metal 1, 0,28 | latão; aço #D0D6DD, 0,16, nos alfinetes | filete de latão |
+| 4 | ouro #D2A24C, metal 1, 0,42; vale #6B4A1E | #17181C, 0,50 | ouro, 0,28 | aço escurecido #343942, metal 1, 0,36, com aro de ouro | trepadeira #2E211C, 0,60, metal 0 |
+| 5 | esmalte #12363A, metal 0, 0,30; vale #0A2023 | a mesma cor do fundo | prata #DDE5EA, metal 1, 0,22 | prata | **escrita** #3DFFC4, 0,60; à volta, 5 de #1F6B58 |
+| 6 | cinza #A79FAE, 0,96; flocos #C9C3CE e #6E6776 | carvão #1E1A24, metal 0, 0,85 | metal preto #1E1A24, metal 1, 0,34; quina #7A6E8C | metal preto, com racha #9A4DFF | **escrita** #9A4DFF; miolo do traço #E0C4FF, 2 |
+
+- **Metal sobre pano é fio de metal tecido:** ouro e prata seguem a trama que já existe. Se a cena os escurecer, baixar o metal do **fundo** 4 para 0,6; não clarear a cor.
+- **Escrita:** traços de pena de 5, em grupos de 3 a 7, linha de 22 de altura. Lê-se como escrita e não é letra nenhuma. Não usar cruz nem ponto dentro de círculo.
+- **Trepadeira:** ramo de 8, folhas de 14 a 20, um terço do fundo coberto.
+- **Margem do 6:** a borda para a cinza é comida, com dentes de 4 a 15. As outras são direitas.
+- **Sujidade:** no 2, a do nível 1 a 60%; no 3, só nas dobras, a 25%; no 4 e no 5, nenhuma, só a sombra; no 6, a fuligem.
+
+### Por peça (larguras em mm)
+**Coifa.** Beira = a dobra de 12. Costuras = as três, com 10 de largo.
+| Nível | O que se pinta |
+|---|---|
+| 2 | **quatro pautas de 16**, de orelha a orelha, a cada 56; ponto das costuras #1F1E24. Boca e nó no cinza do fundo |
+| 3 | margem de **26** (dos 12 aos 38 da beira); filete de latão de 4 aos 44; costuras no branco, com ponto preto. Boca **preta** |
+| 4 | margem de 26; trepadeira nos quatro gomos, da nuca para a testa; nó e pontas de ouro. Boca #17181C |
+| 5 | **as três costuras em prata, 10**; escrita dos 16 aos 38 da beira, em toda a volta; nó e pontas em prata. Boca #12363A |
+| 6 | margem de carvão dos 12 aos 52, a escrita dentro dela no lugar da do 5; o alto em cinza; costuras #6E6776. Boca #1E1A24 |
+
+**Cilício, com mais do que os outros.** A gola tem três faixas: **de fora** (30 a partir da beira de baixo), **do meio**, e **de dentro** (14 junto do capuz). A crina passa a ser tecida com fio do nível.
+| Nível | Gola | Franja | Cordas e 41 nós | Coluna |
 |---|---|---|---|---|
-| **1. Rascunho** | linho cru, pelego, crina, cinza; alfinete de bronze | folha rachada | touca lisa; crina rasgada | manchadas; lã à vista |
-| **2. Pautado** | **pergaminho com linhas pretas de pauta**; pregos e fechos de ferro escuro | cintas de ferro fecham a racha em três janelas acesas; ponta de brasa | touca de pergaminho com pauta; gola com tábuas de capa nos ombros, baixas (até 14) | barra em folhas cosidas, com pauta larga; fecho de ferro; sola ferrada |
-| **3. Encadernado** | **velino branco, traço preto cheio e fecho de latão** | as duas metades viram bico de pena com fio de latão; risco inteiro e direito | touca branca com fita preta; gola de crina trançada em lombada, com cinco nervos | barra branca com margem preta em toda a volta; fechos de latão |
+| 1 | crina preta | preta | corda clara | osso cru |
+| 2 | meio em crina #2A2724; **dois anéis de arame de ferro de 20**, #8A8E93, metal 1, 0,48: um na beira de baixo, outro 28 mais para dentro | preta | corda #A79F8C; **nós de ferro** | #CBBE9C, vales com ferrugem #6B4630 |
+| 3 | **faixa de fora e franja em crina branca** #E6E0D0, 0,70; filete de latão de 6; meio preto #1F1E24 | branca | corda branca; **nós de latão** | #E0D6BC, 0,45 |
+| 4 | **meio em fio de ouro** com trepadeira escura; faixa de fora preta | preta, pontas de ouro de 6 | corda preta; **nós de ouro** | #DACDA8, quinas de ouro de 3 |
+| 5 | meio de esmalte; faixas de fora (16) e de dentro (14) em **prata**; **escrita acesa** de 22, centro a 34 da beira | prata #C9D2D4 | corda de prata; **nós #3DFFC4** | #C9D2D4, 0,40; vales #1F6B58 |
+| 6 | meio em **cinza**; carvão dos 0 aos 56 da beira, com a escrita violeta no lugar da do 5; cinco rachas de 4 a subir dali para o capuz | cinza, pontas #C9C3CE | corda de carvão; **nós #9A4DFF** | #342E3B, **quinas #7A6E8C de 4**, vales violeta |
 
-- De cima, o degrau é **a quantidade de preto escrito no claro**: manchas, depois linhas, depois uma margem cheia. As letras nunca se leem.
-- A luz não cresce: continua só na vara, até o nível 3. Os tetos de triângulos são os mesmos.
-- Os 41 nós das costas ficam nos três níveis.
+Assim muda de anel todas as vezes: preto; preto com dois riscos; preto com orla branca; ouro; prata com linha acesa; cinza com carvão. **Nas costas**, os nós são duas fiadas de 41
+contas da cor do nível. Atilhos e nó da frente: na cor das cordas.
+
+**Mangas.** Medidas a partir do punho. Beira = 12 em cada boca. A janela e a veia não mudam.
+| Nível | O que se pinta |
+|---|---|
+| 2 | **três pautas de 16** em volta, a 62, 110 e 158; a mancha de tinta da boca direita fica |
+| 3 | margem preta de 22 a 62, no lugar da mancha, de corte direito; filete de latão de 4 a 68 |
+| 4 | a mesma margem; trepadeira daí para cima |
+| 5 | escrita de 40 a 62; o resto esmalte; beiras de prata |
+| 6 | carvão de 22 a 78, com a mesma escrita; o resto cinza |
+
+Esquerda: igual. As três provas de pena passam a ser #1F1E24 até o 4 e a cor da escrita no 5 e no 6. Atilhos: preto, latão, ouro, prata, metal preto. O 2 fica com alfinete de ferro.
+
+**Barra pesada.** Medidas a partir da borda de cima. A lã é tingida: a cor de fundo vai nas pontas dos tufos, a do vale na raiz. Os 14 selos estão a 110, com 36.
+| Nível | O que se pinta | Selos | Ponto grande |
+|---|---|---|---|
+| 2 | **duas pautas de 20**, a 35 e a 140; terra só nos últimos 40 | ferro | #1F1E24 |
+| 3 | **faixa preta de 92 a 128**: branco, preto, branco | latão a brilhar no preto | latão |
+| 4 | a mesma faixa; lã dourada, metal 0,6 e 0,50 na ponta, raiz #6B4A1E | aço escuro com aro de ouro de 4 | ouro |
+| 5 | esmalte; **pontas de prata nos 25 de cima e nos 30 de baixo**; escrita entre selo e selo, de 99 a 121 | prata | prata |
+| 6 | cinza; carvão de 82 a 138, com a mesma escrita; os 25 de baixo queimados | metal preto, racha violeta de 3 | metal preto |
+
+O avesso acompanha o fundo a 40% de brilho. Cordões dos selos: na cor do ponto grande.
+
+**Sandálias.** Pequenas: três coisas e chega.
+| Nível | Sola | Beira da sola, 8 | Correias e tacha |
+|---|---|---|---|
+| 2 | #77736A, 0,85 | ferro | #1F1E24; ferro |
+| 3 | #D8D0BC, 0,70 | #1F1E24 | brancas; latão |
+| 4 | #2E211C, 0,60 | ouro | ouro, metal 0,6; ouro |
+| 5 | #2B3038, 0,70 | prata | #C9D2D4; prata |
+| 6 | #A79FAE, 0,96 | metal preto | carvão; metal preto |
+
+**Vara de cinza** (à espera; vale quando for retomada). O sino leva o metal do nível.
+| Nível | Madeira | Corda, linho e pano do sino | Risco |
+|---|---|---|---|
+| 1 | freixo de cinza | crus | #3DFFC4, 3,0 |
+| 2 | #8F8B82; **anéis de pauta de 16**, a cada 60, de z 200 a 1000 | corda preta; linho cinza | igual |
+| 3 | #DCD5C4, 0,55, polida; beiço da racha preto, 12 | corda preta; linho branco | igual |
+| 4 | #CBBE9C com **uma fita de ouro de 16 em espiral**, passo 120; a cabeça toda de ouro | corda de ouro; linho #CBBE9C | igual |
+| 5 | #2B3038; cabeça de prata | prata; linho esmalte | #3DFFC4, **4,0** |
+| 6 | cinza #A79FAE; carvão de 14 à volta da racha e no último palmo da cabeça | carvão; linho cinza | **#9A4DFF, 3,5** |
+
+### Luz
+- **Vara:** já tem imagem de luz. **Gravá-la em tons de cinza**, branca no miolo, e pôr a cor na emissão do material. A imagem verde multiplicada por violeta sairia rosa no miolo e fraca no resto.
+- **Coifa, mangas, barra e sandálias não acendem.** A escrita é só tinta muito clara e saturada. Dar emissão a estas peças sem uma imagem acenderia a peça toda.
+- **Uma terceira imagem, só no Cilício:** a escrita e os 41 nós, em cinza, a 512 na cheia e 256 na leve. **Serve aos dois níveis**, porque a linha está no mesmo lugar: 5 com #3DFFC4 a 2,0; 6 com #9A4DFF a 2,5.
+  Vale a pena por ser a peça mais escondida e estar no meio do boneco. Sem ela a peça continua a ler-se: é melhoria, não condição.
+- A emissão do 5 pode respirar em 4 s e a do 6 bater em 1,2 s, como na família 1.
+
+### Antes de gravar os seis
+1. **Primeiro o Cilício 3 e 4 e a Barra 3**, numa tira ao lado do nível 1 e da família 1, a 52° e 64 px, a cores e em cinza.
+2. Pautas de menos de 16, ou com passo menor que 48, **desfazem-se em cinza** a 64 px: não as fazer mais finas.
+3. A sombra das dobras que hoje vai pintada na cor continua em todos os níveis. Sem ela o ouro e o esmalte ficam chapados.
+4. Na leve, nenhum traço abaixo de 5, e os filetes de 4 sobem para 6.
+5. **Mais arriscado:** ouro sobre lã, que pode parecer palha. Saída: raiz mais escura e só as pontas em metal. Depois, a cinza do 6 contra a mozeta clara: é o anel de carvão que a separa.
 
 ## 8. Para quem constrói
 - **Nome do arquivo:** proponho `<encaixe>_t<nível>b.glb` (por exemplo `peito_t1b.glb`), como a variante `t4m`. O `b` é a família.
 - **`builds.md`, 2.1,** diz que a família nova "usa o mesmo modelo da antiga": esta entrega muda isso.
 - **Ordem:** Barra pesada, Cilício e Coifa primeiro (são o que se vê); depois Vara, Mangas e Sandálias.
 - **Conferir:** as duas famílias lado a lado, a 64 px, em cinza; e uma peça de cada vez sobre o kit 1 completo.
-- **Não incluir:** letra legível, cruz, sangue, bico ou espinho no cilício, franja longa, caveira, metal grande, brilho fora da vara.
+- **Não incluir:** letra legível, cruz, sangue, bico ou espinho no cilício, franja longa, caveira, metal grande, brilho fora da vara (no nível 1; os outros seguem a secção 7).
 
 ## 9. Fontes e dúvidas
 Só li resumos de busca (24/12/2026); as páginas não abrem daqui.
@@ -189,3 +294,10 @@ do design são do **bispo**; as medidas que achei são de selos do papa.
 **Decidido pelo Diretor:** ele não foi expulso; ficou sozinho no mosteiro, como no `../roteiro.md`. A carta do peito é a do bispo.
 Em 2026-12-24: a carta sai do Cilício comum. Vira peça solta (`carta.glb`, mesmas medidas) e só aparece na peça única Carta sem Resposta.
 Cilício, coifa e arma seguem os nomes de `../../classes.md`.
+
+**Sem fonte:** pano escurecido com tinta de ferro e velo dourado são invenção plausível.
+
+## Log
+- 2026-12-24 — Designer: seção 7 reescrita para os níveis 2 a 6. Saem as mudanças de forma dos níveis 2 e 3 (cintas de ferro, tábuas nos ombros, bico de pena, gola trançada): um modelo só
+  por peça, e cada nível troca duas imagens. Terceira imagem proposta só no Cilício, comum ao 5 e ao 6.
+- 2026-12-24: Diretor aprovou os níveis 2 a 6. A imagem de luz do Cilício entra (uma, em cinza, a mesma no 5 e no 6). Se o ouro da Barra parecer palha, raiz escura e metal só nas pontas.

@@ -105,9 +105,113 @@
     "textura_leve_px": {"arma": 512, "cabeca": 512, "peito": 512, "bracos": 512, "pernas": 512, "pes": 256}
   },
   "crescimento": [
-    {"nivel": 1, "nome": "Rascunho", "leitura": "linho cru, pelego, crina e cinza", "metal": "alfinete de bronze", "preto_no_claro": "manchas"},
-    {"nivel": 2, "nome": "Pautado", "leitura": "pergaminho com linhas de pauta", "metal": "pregos e fechos de ferro", "preto_no_claro": "linhas"},
-    {"nivel": 3, "nome": "Encadernado", "leitura": "velino branco com margem preta", "metal": "fechos de latao", "preto_no_claro": "margem cheia"}
+    {"nivel": 1, "nome": "Rascunho", "leitura": "linho cru, pelego, crina e cinza", "metal": "alfinete de bronze", "de_cima": "creme com gola preta"},
+    {"nivel": 2, "nome": "Pautado", "leitura": "pano cinza de tinta de ferro com pautas pretas", "metal": "ferro", "de_cima": "cinza listrado"},
+    {"nivel": 3, "nome": "Encadernado", "leitura": "velino branco com margem preta", "metal": "latao; aco nos alfinetes", "de_cima": "branco com anel preto"},
+    {"nivel": 4, "nome": "Iluminado", "leitura": "folha de ouro com trepadeira e margem pretas", "metal": "ouro; aco escurecido", "de_cima": "ouro com anel preto"},
+    {"nivel": 5, "nome": "Encantado", "leitura": "esmalte escuro, beiras de prata, uma linha de escrita verde-agua", "metal": "prata", "de_cima": "escuro com beira clara e linha acesa"},
+    {"nivel": 6, "nome": "Do Abismo", "leitura": "cinza com margem de carvao e a mesma linha em violeta", "metal": "metal preto", "de_cima": "cinza palido com anel preto e linha violeta"}
   ],
+  "pintura_dos_niveis": {
+    "regra": "mesma malha, UV e relevo; trocam a imagem de cor e a de rugosidade e metal; o nivel 1 e o aprovado",
+    "zonas": {"fundo": "o resto", "margem": "faixa junto da beira", "beira": "relevo que ja existe", "miudo": "selos, nos, alfinetes, tachas", "risco": "pauta, filete, trepadeira ou escrita"},
+    "por_nivel": {
+      "2": {
+        "fundo": {"hex": "#A9A69C", "metalico": 0, "rugosidade": 0.9, "vale": "#7C7A72"},
+        "margem": null,
+        "beira": {"hex": "#4C5056", "metalico": 1, "rugosidade": 0.48, "quina": "#8A8E93"},
+        "miudo": {"hex": "#4C5056", "metalico": 1, "rugosidade": 0.48},
+        "risco": {"tipo": "pauta", "hex": "#1F1E24", "metalico": 0, "rugosidade": 0.7},
+        "sujidade": 0.6
+      },
+      "3": {
+        "fundo": {"hex": "#E6E0D0", "metalico": 0, "rugosidade": 0.62, "vale": "#BFB59C"},
+        "margem": {"hex": "#1F1E24", "metalico": 0, "rugosidade": 0.55},
+        "beira": {"hex": "#C8A050", "metalico": 1, "rugosidade": 0.28},
+        "miudo": {"hex": "#C8A050", "metalico": 1, "rugosidade": 0.28, "alfinetes": {"hex": "#D0D6DD", "metalico": 1, "rugosidade": 0.16}},
+        "risco": {"tipo": "filete", "hex": "#C8A050", "metalico": 1, "rugosidade": 0.28},
+        "sujidade": 0.25
+      },
+      "4": {
+        "fundo": {"hex": "#D2A24C", "metalico": 1, "rugosidade": 0.42, "vale": "#6B4A1E", "se_escurecer": {"metalico": 0.6}},
+        "margem": {"hex": "#17181C", "metalico": 0, "rugosidade": 0.5},
+        "beira": {"hex": "#D2A24C", "metalico": 1, "rugosidade": 0.28},
+        "miudo": {"hex": "#343942", "metalico": 1, "rugosidade": 0.36, "aro": "#D2A24C"},
+        "risco": {"tipo": "trepadeira", "hex": "#2E211C", "metalico": 0, "rugosidade": 0.6, "ramo_mm": 8, "folha_mm": [14, 20], "cobre": 0.33},
+        "sujidade": 0
+      },
+      "5": {
+        "fundo": {"hex": "#12363A", "metalico": 0, "rugosidade": 0.3, "vale": "#0A2023"},
+        "margem": null,
+        "beira": {"hex": "#DDE5EA", "metalico": 1, "rugosidade": 0.22},
+        "miudo": {"hex": "#DDE5EA", "metalico": 1, "rugosidade": 0.22},
+        "risco": {"tipo": "escrita", "hex": "#3DFFC4", "metalico": 0, "rugosidade": 0.6, "altura_mm": 22, "traco_mm": 5, "halo": {"hex": "#1F6B58", "mm": 5}},
+        "sujidade": 0
+      },
+      "6": {
+        "fundo": {"hex": "#A79FAE", "metalico": 0, "rugosidade": 0.96, "flocos": ["#C9C3CE", "#6E6776"]},
+        "margem": {"hex": "#1E1A24", "metalico": 0, "rugosidade": 0.85, "dentes_mm": [4, 15]},
+        "beira": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.34, "quina": "#7A6E8C"},
+        "miudo": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.34, "racha": "#9A4DFF"},
+        "risco": {"tipo": "escrita", "hex": "#9A4DFF", "metalico": 0, "rugosidade": 0.6, "altura_mm": 22, "traco_mm": 5, "miolo": {"hex": "#E0C4FF", "mm": 2}, "lugar": "o do nivel 5"},
+        "sujidade": 0
+      }
+    },
+    "por_peca_mm": {
+      "cabeca": {
+        "medido": "da beira para dentro", "beira": 12, "costura": 10,
+        "2": {"pautas": 4, "largura": 16, "passo": 56, "sentido": "de orelha a orelha", "ponto": "#1F1E24", "boca": "#A9A69C"},
+        "3": {"margem": [12, 38], "filete": {"em": 44, "largura": 4}, "boca": "#1F1E24"},
+        "4": {"margem": [12, 38], "trepadeira": "nos 4 gomos", "no_e_pontas": "#D2A24C", "boca": "#17181C"},
+        "5": {"costuras": "#DDE5EA", "escrita": [16, 38], "no_e_pontas": "#DDE5EA", "boca": "#12363A"},
+        "6": {"margem": [12, 52], "escrita": [16, 38], "costuras": "#6E6776", "boca": "#1E1A24"}
+      },
+      "peito": {
+        "medido": "da beira de baixo da gola para o capuz", "faixa_de_fora": 30, "faixa_de_dentro": 14,
+        "2": {"meio": "#2A2724", "aneis": {"hex": "#8A8E93", "metalico": 1, "rugosidade": 0.48, "em": [[0, 20], [48, 68]]}, "franja": "#2A2724", "corda": "#A79F8C", "nos": "#4C5056", "coluna": {"hex": "#CBBE9C", "rugosidade": 0.7, "vale": "#6B4630"}},
+        "3": {"faixa_de_fora": "#E6E0D0", "filete": {"em": 33, "largura": 6}, "meio": "#1F1E24", "franja": "#E6E0D0", "corda": "#E6E0D0", "nos": "#C8A050", "coluna": {"hex": "#E0D6BC", "rugosidade": 0.45}},
+        "4": {"faixa_de_fora": "#17181C", "meio": "#D2A24C", "trepadeira": "no meio", "franja": {"hex": "#17181C", "ponta": "#D2A24C", "ponta_mm": 6}, "corda": "#17181C", "nos": "#D2A24C", "coluna": {"hex": "#DACDA8", "rugosidade": 0.6, "quina": "#D2A24C", "quina_mm": 3}},
+        "5": {"prata_de_fora": 16, "prata_de_dentro": 14, "meio": "#12363A", "escrita": [23, 45], "franja": "#C9D2D4", "corda": "#DDE5EA", "nos": "#3DFFC4", "coluna": {"hex": "#C9D2D4", "rugosidade": 0.4, "vale": "#1F6B58"}},
+        "6": {"margem": [0, 56], "meio": "#A79FAE", "escrita": [23, 45], "rachas": {"quantas": 5, "largura": 4, "hex": "#9A4DFF"}, "franja": {"hex": "#A79FAE", "ponta": "#C9C3CE"}, "corda": "#1E1A24", "nos": "#9A4DFF", "coluna": {"hex": "#342E3B", "rugosidade": 0.42, "quina": "#7A6E8C", "quina_mm": 4, "vale": "#9A4DFF"}}
+      },
+      "bracos": {
+        "medido": "do punho para o cotovelo", "beira": 12,
+        "2": {"pautas_em": [62, 110, 158], "largura": 16, "mancha_da_boca": true, "atilhos": "#1F1E24"},
+        "3": {"margem": [22, 62], "filete": {"em": 68, "largura": 4}, "atilhos": "#C8A050"},
+        "4": {"margem": [22, 62], "trepadeira": [62, 178], "atilhos": "#D2A24C"},
+        "5": {"escrita": [40, 62], "atilhos": "#DDE5EA"},
+        "6": {"margem": [22, 78], "escrita": [40, 62], "atilhos": "#1E1A24"}
+      },
+      "pernas": {
+        "medido": "da borda de cima para o chao", "selos_em": 110, "selo": 36,
+        "2": {"pautas": [[35, 55], [140, 160]], "terra_nos_ultimos": 40, "ponto": "#1F1E24"},
+        "3": {"faixa": [92, 128], "ponto": "#C8A050"},
+        "4": {"faixa": [92, 128], "la": {"metalico": 0.6, "rugosidade": 0.5, "raiz": "#6B4A1E"}, "selo_aro": 4, "ponto": "#D2A24C"},
+        "5": {"prata_em_cima": 25, "prata_embaixo": 30, "escrita": [99, 121], "ponto": "#DDE5EA"},
+        "6": {"faixa": [82, 138], "escrita": [99, 121], "queimado_nos_ultimos": 25, "racha_do_selo": 3, "ponto": "#1E1A24"}
+      },
+      "pes": {
+        "beira_da_sola": 8,
+        "2": {"sola": "#77736A", "beira": "#4C5056", "correias": "#1F1E24", "tacha": "#4C5056"},
+        "3": {"sola": "#D8D0BC", "beira": "#1F1E24", "correias": "#E6E0D0", "tacha": "#C8A050"},
+        "4": {"sola": "#2E211C", "beira": "#D2A24C", "correias": "#D2A24C", "tacha": "#D2A24C"},
+        "5": {"sola": "#2B3038", "beira": "#DDE5EA", "correias": "#C9D2D4", "tacha": "#DDE5EA"},
+        "6": {"sola": "#A79FAE", "beira": "#1E1A24", "correias": "#1E1A24", "tacha": "#1E1A24"}
+      },
+      "arma": {
+        "2": {"madeira": "#8F8B82", "aneis": {"largura": 16, "passo": 60, "z": [200, 1000]}, "corda": "#1F1E24", "linho": "#A9A69C"},
+        "3": {"madeira": "#DCD5C4", "rugosidade": 0.55, "beico_da_racha": 12, "corda": "#1F1E24", "linho": "#E6E0D0"},
+        "4": {"madeira": "#CBBE9C", "fita_em_espiral": {"largura": 16, "passo": 120, "hex": "#D2A24C"}, "cabeca": "#D2A24C", "corda": "#D2A24C", "linho": "#CBBE9C"},
+        "5": {"madeira": "#2B3038", "cabeca": "#DDE5EA", "corda": "#DDE5EA", "linho": "#12363A"},
+        "6": {"madeira": "#A79FAE", "carvao_na_racha": 14, "corda": "#1E1A24", "linho": "#A79FAE"}
+      }
+    },
+    "luz": {
+      "arma": {"imagem": "a de hoje, gravada em tons de cinza", "1": ["#3DFFC4", 3.0], "2": ["#3DFFC4", 3.0], "3": ["#3DFFC4", 3.0], "4": ["#3DFFC4", 3.0], "5": ["#3DFFC4", 4.0], "6": ["#9A4DFF", 3.5]},
+      "peito": {"imagem": "opcional: escrita e 41 nos, em cinza, a mesma para o 5 e o 6", "px": {"cheia": 512, "leve": 256}, "5": ["#3DFFC4", 2.0], "6": ["#9A4DFF", 2.5]},
+      "resto": "sem emissao; so cor"
+    },
+    "na_leve": {"traco_min_mm": 5, "filete_min_mm": 6}
+  },
   "a_combinar": ["decidido: ele nao foi expulso; a carta do bispo sai do Cilicio comum: vira peca solta (carta.glb), so na peca unica Carta sem Resposta", "builds.md 2.1 diz que a familia nova usa o modelo da antiga"]
 }

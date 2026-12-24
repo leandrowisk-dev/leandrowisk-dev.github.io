@@ -212,12 +212,47 @@
       "6": "metal preto rachado de #9A4DFF; a luz de dentro continua #3DFFC4"
     },
     "da_cova": {
+      "regra": "so a imagem de cor e a de rugosidade e metal; rebite, debrum, racha e costura nova sao pintados",
+      "beira_mm": 10,
       "1": "couro_cru, corda_clara, bronze, lama",
-      "2": "couro #5A3B27 com beira #B7A57C, corda #40382F, ferro, cera",
-      "3": "couro #3A281D encerado, corda com latao, debrum de aco de 7 mm",
-      "4": "couro #17181C, trepadeira e cordao de ouro",
-      "5": "esmalte #12363A com runas em 3,0; corda prateada",
-      "6": "metal preto rachado, raiz #342E3B, #9A4DFF em 3,5"
+      "2": {
+        "couro": {"hex": "#5A3B27", "metalico": 0, "rugosidade": 0.6, "crista": "#7E5638"},
+        "beira": {"hex": "#B7A57C", "metalico": 0, "rugosidade": 0.92, "ponto_mm": [14, 4]},
+        "corda": {"hex": "#B7A57C", "metalico": 0, "rugosidade": 0.92, "pontas": "#40382F"},
+        "metal": {"hex": "#4C5056", "metalico": 1, "rugosidade": 0.48, "quina": "#8A8E93"},
+        "osso": "#CBBE9C", "sola": "#40382F",
+        "sujidade": {"ferrugem": "#6B4630", "mm": [8, 30]}
+      },
+      "3": {
+        "couro": {"hex": "#3A281D", "metalico": 0, "rugosidade": 0.42},
+        "beira": {"hex": "#D0D6DD", "metalico": 1, "rugosidade": 0.2},
+        "corda": {"hex": "#DCD3BE", "metalico": 0, "rugosidade": 0.85, "um_fio_em_tres": "#C8A050"},
+        "metal": {"hex": "#D0D6DD", "metalico": 1, "rugosidade": 0.16, "argola": "#C8A050"},
+        "osso": "#E0D6BC", "sola": "#2A2624"
+      },
+      "4": {
+        "couro": {"hex": "#17181C", "metalico": 0, "rugosidade": 0.5, "trepadeira": {"hex": "#D2A24C", "ramo_mm": 8, "cobre": 0.33}},
+        "beira": {"hex": "#D2A24C", "metalico": 1, "rugosidade": 0.28},
+        "corda": {"hex": "#D2A24C", "metalico": 0.8, "rugosidade": 0.42, "vale": "#6B4A1E"},
+        "metal": {"hex": "#D2A24C", "metalico": 1, "rugosidade": 0.28},
+        "osso": "#DACDA8", "sola": "#2E211C"
+      },
+      "5": {
+        "couro": {"hex": "#2B3038", "metalico": 0, "rugosidade": 0.5},
+        "beira": {"hex": "#DDE5EA", "metalico": 1, "rugosidade": 0.22},
+        "corda": {"hex": "#C9D2D4", "metalico": 0, "rugosidade": 0.5, "vale": "#3DFFC4"},
+        "metal": {"hex": "#DDE5EA", "metalico": 1, "rugosidade": 0.2},
+        "osso": "#C9D2D4", "sola": "#2B3038"
+      },
+      "6": {
+        "couro": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.38, "rachas": {"hex": "#9A4DFF", "mm": 4}},
+        "beira": {"hex": "#7A6E8C", "metalico": 1, "rugosidade": 0.3},
+        "corda": {"hex": "#342E3B", "metalico": 0, "rugosidade": 0.6, "crista": "#7A6E8C", "vale": "#9A4DFF"},
+        "metal": {"hex": "#1E1A24", "metalico": 1, "rugosidade": 0.34},
+        "osso": "#342E3B", "sola": "#342E3B"
+      },
+      "luz": {"peito": {"imagem": "opcional: vale da meada e do no, em cinza, a mesma para o 5 e o 6", "px": {"cheia": 512, "leve": 256}, "5": ["#3DFFC4", 2.0], "6": ["#9A4DFF", 2.5]}, "resto": "sem emissao; so cor"},
+      "palma_da_luva": {"rugosidade_min": 0.8}
     }
   },
   "a_combinar": [
