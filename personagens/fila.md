@@ -20,9 +20,19 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | Mécia desenhada, objetos prontos |
-| sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada; parada, espera o livro de classes |
+| sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | desenhada; vara de cinza quase pronta; entra depois dos kits 4 a 6 |
 
-**Em espera (2026-12-24):** o usuário quer classes com muito mais armas, armaduras e habilidades, e o Estúdio de Jogos está juntando tudo num livro. Até ele chegar não começam os kits 4 a 6 da versão leve nem a segunda família de peças.
+**Depois da tabela, o livro de classes do jogo (2026-12-24).** O livro está em `jogos/vilar-do-ermo/livro/`, no branch do Estúdio de Jogos. Ordem:
+
+1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
+2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
+3. Gadanha (arma comprida, usa os golpes que já existem).
+4. Pega curta (3 golpes em sequência e 1 forte), Matraca e linha Da Cova.
+5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário.
+6. Gigante do Ossário (até 25 mil triângulos).
+7. Capitão sem Paga, a segunda classe. As outras vêm depois, uma por vez.
+
+O Roteirista confere as classes novas e as peças únicas em `personagens/classes.md`.
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
 Regras: sem sangue, só adultos, verde-água só no que é do Venâncio; na ficha, o segundo exato do acerto e a velocidade em m/s.
