@@ -335,38 +335,43 @@ def arma_1(m):
 # 2. Tenebrário de Finados
 # ==========================================================================
 
-# x, prato, topo, raio, tombo do topo (x, y)
-VELAS = ((-140, 1885, 1910, 16.5, 0, 0), (-72, 1930, 2022, 13.5, -4, 3), (0, 1975, 2140, 15.0, 0, 0), (72, 1930, 2048, 16.0, 3, -2), (140, 1885, 1958, 14.0, 5, 2))
+# sete velas em escada: a do meio inteira, as outras gastas, cada uma na sua altura (o jogo acende uma por golpe)
+# x, prato, topo, raio, tombo do topo (x, y), semente, raio do pé de cera, triângulos
+VELAS = ((-172, 1882, 1916, 16.5, 0, 0, 0, 4.0, 190), (-116, 1912, 1980, 13.5, -4, 3, 1, 5.0, 300), (-58, 1948, 2044, 14.5, 3, 2, 5, 4.5, 300),
+         (0, 1975, 2140, 15.0, 0, 0, 2, 4.0, 270),
+         (58, 1948, 2062, 16.0, 3, -2, 3, 7.0, 380), (116, 1912, 2004, 14.0, 5, 2, 4, 5.0, 300), (172, 1882, 1942, 15.5, -3, 1, 6, 4.5, 250))
 # escorridos de cada vela: (ângulo em graus, até onde desce em fração da vela, raio em cima, raio na gota)
-ESCORRE = (((-100, 0.9, 6, 7), (20, 0.5, 3.5, 4)), ((-70, 0.95, 4.5, 6), (-20, 0.45, 2.4, 3.4), (160, 0.7, 3, 4)), ((-55, 0.30, 2.2, 3.2),),
-           ((-120, 0.62, 5.5, 7), (-85, 0.28, 2.4, 3.2), (-35, 1.0, 3.2, 5.0), (90, 0.8, 5, 6)), ((-80, 0.55, 3, 4.4), (-150, 1.0, 5.5, 6.5), (40, 0.4, 2.6, 3.6)))
+ESCORRE = (((-100, 0.9, 6, 7), (20, 0.5, 3.5, 4)), ((-70, 0.95, 4.5, 6), (-20, 0.45, 2.4, 3.4), (160, 0.7, 3, 4)), ((-115, 0.50, 3.6, 5), (-50, 0.85, 3.0, 4.4), (70, 0.6, 3, 4)),
+           ((-55, 0.30, 2.2, 3.2),),
+           ((-120, 0.62, 5.5, 7), (-85, 0.28, 2.4, 3.2), (-35, 1.0, 3.2, 5.0), (90, 0.8, 5, 6)), ((-80, 0.55, 3, 4.4), (-150, 1.0, 5.5, 6.5), (40, 0.4, 2.6, 3.6)),
+           ((-60, 0.95, 4.6, 6), (-125, 0.45, 2.6, 3.6), (110, 0.6, 3, 4)))
 
 
 def _vela(m, k):
-    x, zb, zt, r0, tx, ty = VELAS[k]
+    x, zb, zt, r0, tx, ty, sem, pe, tris = VELAS[k]
     inteira = x == 0
     C = V.Caixa((x - 30, -30, zb - 1), (x + 30, 30, zt + 5), 1.1)
     s = np.clip((C.Z - zb) / (zt - zb), 0, 1) ** 2
     X, Y, Z = C.X - x - tx * s, C.Y - ty * s, C.Z
     rad, an = np.hypot(X, Y), np.arctan2(Y, X)
-    corpo = r0 * (1.0 - 0.10 * (Z - zb) / (zt - zb)) + 0.5 * np.sin(Z / 13 + k)
+    corpo = r0 * (1.0 - 0.10 * (Z - zb) / (zt - zb)) + 0.5 * np.sin(Z / 13 + sem)
     lado = math.radians(ESCORRE[k][0][0])                               # a beirada baixou do lado que escorreu mais
-    borda = zt - (1.0 if inteira else 1.5 + 5.5 * (0.5 + 0.5 * np.cos(an - lado)) ** 2 + 1.2 * np.sin(3 * an + k))
+    borda = zt - (1.0 if inteira else 1.5 + 5.5 * (0.5 + 0.5 * np.cos(an - lado)) ** 2 + 1.2 * np.sin(3 * an + sem))
     f = V.smax(rad - corpo, Z - borda, 2.0)
     if inteira:                                                       # ombro de vela nova
         f = V.smax(f, (rad + (Z - zt) * 0.9) * 0.74 - 4, 3)
     else:
         f = np.maximum(f, -np.maximum(rad - corpo + 3.6, borda - 7 - Z))                          # poço da cera
-    f = V.smin(f, np.hypot(np.maximum(rad - r0 + 1, 0) * 0.75, Z - zb - 1) - (4.0, 5.0, 4.0, 7.0, 5.0)[k], 5)
+    f = V.smin(f, np.hypot(np.maximum(rad - r0 + 1, 0) * 0.75, Z - zb - 1) - pe, 5)
     for i, (g, ate, a, b) in enumerate(ESCORRE[k]):
         c, q = math.cos(math.radians(g)), math.sin(math.radians(g))
         z0, z1 = zt - (8 if inteira else 5), max(zb + 3, zt - (zt - zb) * ate)
         meio = r0 + 1.0
-        torto = 3.0 * math.sin(1.7 * i + k)
+        torto = 3.0 * math.sin(1.7 * i + sem)
         f = V.smin(f, CJ._capsula((X, Y, Z), (meio * c, meio * q, z0), ((meio + 0.6) * c - torto * q, (meio + 0.6) * q + torto * c, z1), a * 0.55, a * 0.75), 2.5)
         f = V.smin(f, CJ._capsula((X, Y, Z), ((meio + 0.6) * c - torto * q, (meio + 0.6) * q + torto * c, z1 + 5), ((meio + 1) * c - torto * q, (meio + 1) * q + torto * c, z1), b * 0.7, b), 2.0)
     f = np.maximum(f, zb - 0.5 - Z)
-    ob = _campo("vela", f, C, (190, 330, 270, 400, 300)[k], m["cera"], 44)
+    ob = _campo("vela", f, C, tris, m["cera"], 44)
     pav = _tubo("pavio", [(x + tx, ty, zt - 10), (x + tx + 0.5, ty, zt), (x + tx + 2.5, ty - 1, zt), (x + tx + 5, ty - 1.5, zt + 5)], [2.6, 2.4, 2.6, 1.6], m["pavio"], 5)
     return ob, pav
 
@@ -381,9 +386,9 @@ def arma_2(m):
         mt = Matrix.Translation(Vector((float(tr.cx(z)) / 1000, float(tr.cy(z)) / 1000, 0))) @ Matrix.Rotation(0.8 * i, 4, "Z")
         cintas += [PR.transformar(o, mt) for o in obs]
     # armação: barra forjada quadrada, soquete no meio, orelhas nos cantos
-    C = V.Caixa((-178, -30, 1802), (178, 96, 1986), 1.6)
+    C = V.Caixa((-208, -30, 1802), (208, 96, 1986), 1.6)
     X, Y, Z = C.X, C.Y, C.Z
-    a, b, topo = np.array([-165.0, 1835]), np.array([165.0, 1835]), np.array([0.0, 1975])
+    a, b, topo = np.array([-190.0, 1835]), np.array([190.0, 1835]), np.array([0.0, 1975])
 
     def barra(p, q, meia=7.0, my=7.0):
         d = (q - p) / np.linalg.norm(q - p)
@@ -391,22 +396,22 @@ def arma_2(m):
         L = np.linalg.norm(q - p)
         return np.maximum(V.caixa2(n, Y, meia, my, 1.4), np.maximum(-s - 5, s - L - 5))
     f = np.minimum(barra(a, b), np.minimum(barra(a, topo), barra(b, topo)))
-    for x, z in ((-150, 1839), (150, 1839), (0, 1965)):               # chapa de canto rebitada
+    for x, z in ((-175, 1839), (175, 1839), (0, 1965)):               # chapa de canto rebitada
         f = np.minimum(f, np.maximum(np.maximum(np.abs(X - x) * 0.72 + np.abs(Z - z) - 21, np.abs(Y) - 9.2), 1829 - Z))
     f = np.minimum(f, V.smax(np.hypot(X, Y) - 25.5, np.maximum(1826 - Z, Z - 1850), 2.0))         # soquete
     f = np.minimum(f, np.maximum(np.hypot(X, Y) - np.interp(Z, [1848, 1868], [17, 6]), np.maximum(1845 - Z, Z - 1866)))
     # 2 pés curtos para trás: barra que sai da base, dobra e pousa em garra; escora até o lado do triângulo
     for q in (1, -1):
         for a, b, r0, r1 in (((104, 0, 1835), (100, 58, 1835), 7.0, 6.6), ((100, 58, 1835), (102, 82, 1812), 6.6, 5.6), ((102, 82, 1812), (103, 90, 1812), 7.6, 6.0),
-                             ((100, 54, 1838), (62, 2, 1921), 5.0, 5.0)):
+                             ((100, 54, 1838), (62, 2, 1928), 5.0, 5.0)):
             a, b = (np.array([v[0] * q, v[1], v[2]], np.float32) for v in (a, b))
             f = np.minimum(f, CJ._capsula((X, Y, Z), a, b, r0, r1))
     f = f + CJ._martelo(C, 11, 1.0, 21)
     arm = [_campo("armacao", f, C, 1900, m["ferro"], 34)]
     for x, zb in ((v[0], v[1]) for v in VELAS):                                            # espiga e prato
-        zl = 1835 + 140 * (1 - abs(x) / 165) if x else 1972
+        zl = 1835 + 140 * (1 - abs(x) / 190) if x else 1972
         arm.append(_torno("prato", [(5.5, zl - 2), (5.0, zb - 9), (9, zb - 5), (21.5, zb - 2.5), (24.0, zb + 5), (22.0, zb + 5), (19, zb), (0, zb)], m["ferro"], 12, (x, 0, 0)))
-    reb = _rebites("rebites", [((x, s * 9.0, z), (0, s, 0)) for x, z in ((-150, 1839), (150, 1839), (0, 1962), (-14, 1838), (14, 1838)) for s in (-1, 1)
+    reb = _rebites("rebites", [((x, s * 9.0, z), (0, s, 0)) for x, z in ((-175, 1839), (175, 1839), (0, 1962), (-14, 1838), (14, 1838)) for s in (-1, 1)
                                if abs(x) != 14] + [((x, -s * 22.5, 1838), (x / 40, -s, 0)) for x in (-12, 12) for s in (1, -1)], m["rebite"], 5.0, 3.4)
     velas, pavios = [], []
     for k in range(len(VELAS)):
@@ -414,16 +419,17 @@ def arma_2(m):
         velas.append(v)
         pavios.append(p)
     # cera que escorreu do prato e endureceu pendurada
-    C = V.Caixa((-172, -28, 1800), (172, 28, 1936), 1.5)
+    C = V.Caixa((-206, -28, 1800), (206, 28, 1956), 1.5)
     f = np.full(C.X.shape, 30.0, np.float32)
-    for x, zb, h, dy, a in ((-158, 1885, 66, -7, 5.0), (-139, 1885, 22, -18, 3.2), (-126, 1885, 38, 11, 4.0), (-89, 1930, 34, -9, 3.4), (-80, 1930, 14, -16, 2.6), (54, 1930, 20, -13, 3.0),
-                            (64, 1930, 72, -18, 5.4), (84, 1930, 40, 12, 4.0), (128, 1885, 16, -15, 2.8), (158, 1885, 50, -4, 4.4)):
+    for x, zb, h, dy, a in ((-190, 1882, 66, -7, 5.0), (-171, 1882, 22, -18, 3.2), (-158, 1882, 38, 11, 4.0), (-127, 1912, 28, -13, 3.2), (-106, 1912, 50, -15, 4.2),
+                            (-75, 1948, 34, -9, 3.4), (-66, 1948, 14, -16, 2.6), (40, 1948, 20, -13, 3.0), (50, 1948, 72, -18, 5.4), (70, 1948, 40, 12, 4.0),
+                            (105, 1912, 24, 12, 3.0), (125, 1912, 42, -14, 4.2), (160, 1882, 16, -15, 2.8), (190, 1882, 50, -4, 4.4)):
         cx = min(VELAS, key=lambda q: abs(q[0] - x))[0]
         P = (C.X, C.Y, C.Z)
         f = np.minimum(f, CJ._capsula(P, (x, dy, zb + 4), (x, dy, zb - h * 0.7), a * 1.15, a * 0.45))
         f = V.smin(f, CJ._capsula(P, (x, dy, zb - h * 0.7), (x, dy, zb - h), a * 0.45, a * 0.75), 2.0)
         f = V.smin(f, CJ._capsula(P, (x, dy, zb + 4), (cx + (x - cx) * 0.55, dy * 0.55, zb + 4), a, a), 3.0)
-    velas.append(_campo("escorrido", f, C, 700, m["cera"], 48))
+    velas.append(_campo("escorrido", f, C, 900, m["cera"], 48))
     ferro = CJ.ponteira(m) + CJ.virola(m) + CJ.gancho(m)
     return {"haste": pau, "pega": pega, "ferragem": ferro + cintas, "rebites": [reb], "armacao": arm, "velas": velas,
             "pavios": pavios, "sino": _sino(m, "ferro")}

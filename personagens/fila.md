@@ -25,7 +25,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 **Depois da tabela, o livro de classes do jogo (2026-12-24).** O livro está em `jogos/vilar-do-ermo/livro/`, no branch do Estúdio de Jogos. Ordem:
 
 1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
-2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
+2. Linha Do Claustro (as armas e peças dos itens 3 a 6 já vão sendo desenhadas) (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza.
 3. Gadanha (arma comprida, usa os golpes que já existem).
 4. Pega curta (3 golpes em sequência e 1 forte), Matraca e linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário.
@@ -37,7 +37,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | Leva | Ações |
 |---|---|
 | 1 | `shovel_smash` (0,45): pancada da pá, de cima. **Aprovada** |
-| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal tem 5 velas: faltam mais duas (Props, depois da versão leve) |
+| 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal já tem as sete velas na versão cheia; falta a leve |
 | 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca |
 | 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
 | 7 | `ult_ossuary` (0,90): ergue o gigante |

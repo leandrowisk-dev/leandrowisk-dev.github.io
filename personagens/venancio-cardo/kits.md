@@ -113,7 +113,7 @@ sobre retalhos de couro. Na mão, a pá de cova de canto quebrado. Fosco, pobre,
 martelo, cintas e rebites grandes sobre couro marrom. Em cada ombro, dois tocos de vela apagados, com a cera clara
 escorrida na chapa. No peito, um castiçal em triângulo. Meia-máscara com cinco fendas. **De costas:** aro rebitado
 com cera pingada na nuca, uma vela derretida entre os ombros e a coluna em placas de ferro rebitadas. Na mão, o
-castiçal grande com cinco velas em escada. Pesado e apagado.
+castiçal grande com sete velas em escada: a do meio, inteira, é a dele; as gastas são dos irmãos. Pesado e apagado.
 
 | Peça | O que entra na forma-base |
 |---|---|
@@ -122,7 +122,7 @@ castiçal grande com cinco velas em escada. Pesado e apagado.
 | **Braçadeiras de Ferro** | 3 cintas rebitadas sobre couro marrom; um escorrido de cera por fora |
 | **Bacia de Ferro** | ilíaco de osso com aro e 2 cintas de ferro; um toco derretido na borda |
 | **Botas de Ferro** | solado cravado, biqueira com uma cinta |
-| **Tenebrário de Finados** | triângulo de ferro vazio com 5 velas apagadas |
+| **Tenebrário de Finados** | triângulo de ferro vazio, de 407 de largo, com 7 velas apagadas em escada, cada uma na sua altura |
 
 ### 3. de Aço
 **Prancha.** Os mortos escritos em aço. Chapa clara, espelhada, lisa, de aresta viva, com um fio de latão na borda. A

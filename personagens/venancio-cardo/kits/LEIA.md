@@ -36,6 +36,22 @@ textura (com `--sem-pintura`, na cor por vértice `COLOR_0`).
 | `arma.py` | setor Props: `modelar(nivel, contexto)` devolve `{parte: [objetos]}` no referencial da pega |
 | `pintura.py` | pintores de textura, um por superfície, e a tabela `NIVEIS` (ver abaixo) |
 
+## Velas do castiçal (`arma_t2`)
+Ponta do pavio de cada vela, onde o jogo põe a chama. Metros, no espaço do osso `mixamorig:RightHand` do `.glb` (é a posição local de
+um nó preso ao osso). Ordem da esquerda para a direita de quem o vê de frente. O +Z do osso é o "para cima" da arma.
+
+| Vela | Osso (x, y, z) | Na arma, mm (x, y, z) |
+|---|---|---|
+| 1 | (0,079, 0,212, 0,777) | (-167, -2, 1921) |
+| 2 | (0,046, 0,172, 0,841) | (-115, 2, 1985) |
+| 3 | (0,001, 0,125, 0,905) | (-50, 1, 2049) |
+| **4, a dele** | (-0,038, 0,086, 1,001) | (5, -2, 2145) |
+| 5 | (-0,082, 0,043, 0,923) | (66, -4, 2067) |
+| 6 | (-0,120, -0,003, 0,865) | (126, 1, 2009) |
+| 7 | (-0,153, -0,037, 0,803) | (174, -1, 1947) |
+
+Mudou `VELAS` em `arma.py`? A tabela muda junto: ponta = (x + tombo x + 5, tombo y - 1,5, topo + 5).
+
 ## Escrever uma peça
 `modelar(nivel, ctx)` devolve a lista de malhas em T-pose, já pesadas.
 - `ctx.mat("ouro")`: material do nível, pelo nome na paleta do `kits.json`. Um material por malha.
