@@ -7,8 +7,9 @@
     },
     "designer": {
       "inicio": "2026-12-24T18:07:43+00:00",
-      "estado": "em_andamento",
-      "nota": "Peças com atributos e elementos"
+      "estado": "concluido",
+      "nota": "Peças com atributos e elementos desenhadas",
+      "fim": "2026-12-24T18:10:48+00:00"
     },
     "programador": {
       "inicio": "2026-12-24T14:07:34+00:00",
@@ -28,5 +29,5 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     }
   },
-  "atualizado": "2026-12-24T18:07:43+00:00"
+  "atualizado": "2026-12-24T18:10:48+00:00"
 }

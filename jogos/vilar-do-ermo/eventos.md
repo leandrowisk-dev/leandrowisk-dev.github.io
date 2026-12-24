@@ -78,14 +78,14 @@ Vale para os dois lados, na zona e enquanto o evento dura. O rasto não muda ele
 |---|---|---|
 | **Transbordo** | Podridão | Ao cair, o Mofo passa a 4 m, e não a 2 |
 | **Queimada** | Fogo | Quem cai Em chamas acende 1 vizinho a até 2 m. A frente de fogo é Fogo: acende quem toca |
-| **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Em chamas dura metade |
+| **Cheia** | Raio | Quem está na água fica Molhado, ele também. O raio salta para **3**, a até 6 m. Em chamas dura metade. Do Inverno 1 em diante, a cada 15 s um risco avisa 1,2 s e cai um raio na água |
 | **Nevão** | Frio | Gelado dura **o dobro** e pega já no 1º golpe. O gelo que derrete não molha: volta a gelar |
 | **Romaria, Sinos** | Luz | Lume e anel são Luz: atrasam lacaio. Apagar e calar é a resposta |
 | **Carro do Sino** | Raio | As ferragens do carro são de ferro (o sino é de bronze): fraco a raio. O carro continua a pedir lacaio nas rodas |
 | **Chuva** (tempo) | Raio | Todos Molhados, a céu aberto. Em chamas dura metade |
 | **Trovoada** (tempo) | Raio | Molhados, e um risco no chão avisa 1,2 s antes de cada raio (`builds.md`, 2.8) |
 
-Muro, Nevoeiro, Nomes e Lumes à janela não mexem em elemento. O aviso do evento mostra o ícone do elemento em alta: dá tempo de trocar a Rubrica no marco.
+Muro, Nevoeiro, Nomes e Lumes à janela não mexem em elemento. O aviso do evento mostra o ícone do elemento em alta: dá tempo de trocar a arma, a Rubrica ou a peça de resistência. **Que resistência levar:** Queimada, fogo; Romaria, Sinos e Carro, luz; Cheia e trovoada, raio (`builds.md`, 2.9).
 
 ## 3. Depois de zerar: a guerra sem fim
 | Antes de zerar | Depois |
@@ -249,7 +249,7 @@ Entram em `builds.md`, 6.1. **E** = eventos.
   }
 }
 ```
-A Cheia traz `"elementos": {"raio": {"alvos": 3, "raio_m": 6.0}}, "molha": true`; antes da fatia de um elemento, a linha dele é ignorada. Os outros seis entram com a fatia deles, com os números da seção 2. `cadernos.json`: uma linha por caderno, com `regra`, `pesa`, `glosas`, `tarefas`, `marca`.
+A Cheia traz `"elementos": {"raio": {"alvos": 3, "raio_m": 6.0}}, "molha": true, "risco_a_cada_s": 15`; antes da fatia de um elemento, a linha dele é ignorada. Os outros seis entram com a fatia deles, com os números da seção 2. `cadernos.json`: uma linha por caderno, com `regra`, `pesa`, `glosas`, `tarefas`, `marca`.
 **Save.** Mundo: `leva` (número, origem, localidade, cidade forte, resolvidas), `tregua_ate`, `evento` (id, tempo, lugar, feito), `rasto`, `saco`, `muro`, `nomes_ate_leva`. Herói: `fome`, `recordes`, `caderno`, `pontos_do_caderno`, `marcas`. Evento a meio, ao reabrir: segue com 60 s no mínimo.
 
 ## 9. Riscos
