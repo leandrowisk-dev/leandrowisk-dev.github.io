@@ -8,16 +8,24 @@ Tudo no referencial do peito (`Spine2`), em graus:
 - `prona`   torção do antebraço: 0 = polegar para cima com o cotovelo dobrado;
 - `flete`   punho para a palma (+) ou para o dorso (-); `desvia` para o polegar (+) ou para o mínimo (-);
 - `dobra`   cotovelo: 0 = esticado.
-E no tempo: `estalo`, quanto o giro de uma junta muda de um quadro para o outro (graus por quadro, por quadro). Um golpe chega a 25.
+- `torce`   torção entre o osso do antebraço e o da mão (0 = T-pose). É o que estraga a malha do punho: o antebraço tem de levar a outra metade.
+E no tempo: `estalo`, quanto o giro de uma junta muda de um quadro para o outro (graus por quadro, por quadro); um golpe chega a 25. `salto`,
+quanto a mão gira sobre o antebraço de um quadro para o outro.
+
+Como usar, com as poses já resolvidas (vale para qualquer ficha de `comum/animacao.py`):
+    python3 personagens/<slug>/animacao.py bracos $TRAB [ações]        # só imprime; o `medir` grava o mesmo em medida_*.json, chave "bracos"
+    bracos.conferir(modelo, M)                                          # de dentro do Python: [(lado, medida, quadros, pior, quadro)]
+Sai do alcance o que passa do limite em mais de 3 graus. Para o solucionador já fugir disso, ponha `humano=4, liso=12` no `op` da ficha (os dois
+braços): sem eles, nada muda. Medida boa não dispensa olhar de perto: mão virada para o lado errado do cabo pode estar dentro dos limites.
 """
 import numpy as np
 
 P = "mixamorig:"
 LADOS = {"Left": 1, "Right": -1}
 # ativo, sem esforço de contorcionista; (mínimo, máximo)
-LIMITES = dict(aducao=(-180, 45), alto=(-91, 75), alto_baixa=(-91, -5), roda=(-80, 90), prona=(-85, 85), flete=(-75, 80), desvia=(-45, 32), dobra=(-1, 145))
+LIMITES = dict(aducao=(-180, 45), alto=(-91, 75), alto_baixa=(-91, -5), roda=(-80, 90), prona=(-85, 85), flete=(-75, 80), desvia=(-45, 32), dobra=(-1, 145), torce=(-60, 60))
 BAIXA = .12                                                                      # pegada baixa: mão a mais de 12 cm abaixo do ombro, no referencial do peito
-NOMES = dict(aducao="braço cruza demais o peito", alto="cotovelo alto demais", alto_baixa="cotovelo na altura do ombro com a mão baixa", roda="ombro torcido", prona="antebraço torcido", flete="punho dobrado", desvia="punho de lado", dobra="cotovelo fechado demais", estalo="junta estala")
+NOMES = dict(aducao="braço cruza demais o peito", alto="cotovelo alto demais", alto_baixa="cotovelo na altura do ombro com a mão baixa", roda="ombro torcido", prona="antebraço torcido", flete="punho dobrado", desvia="punho de lado", dobra="cotovelo fechado demais", torce="mão torcida sobre o antebraço", salto="mão gira de um quadro para o outro", estalo="junta estala")
 
 
 def _n(v):
@@ -70,7 +78,7 @@ def medir(m, M, l):
     prona = _g(np.arctan2(-t[..., 2], -t[..., 1]))
     L = np.einsum("tji,tj->ti", Q, np.broadcast_to(x0, e.shape))                  # o antebraço visto da mão
     flete, desvia = _g(np.arctan2(L[..., 2], L[..., 0] * s)), _g(np.arcsin(np.clip(L[..., 1], -1, 1)))
-    return dict(aducao=adu, alto=alto, roda=np.where((dob < 14) | (alto > 60), 0, roda), prona=prona, flete=flete, desvia=desvia, dobra=dob, baixa=_vez(tr, O - W)[:, 2] > BAIXA)
+    return dict(aducao=adu, alto=alto, roda=np.where((dob < 14) | (alto > 60), 0, roda), prona=prona, flete=flete, desvia=desvia, dobra=dob, torce=punho(M, l)[0], baixa=_vez(tr, O - W)[:, 2] > BAIXA)
 
 
 def excesso(r):
@@ -83,7 +91,15 @@ def excesso(r):
     return f
 
 
-ESTALO = 30.0
+def punho(M, l):
+    """(torção da mão sobre o antebraço, giro dela de um quadro para o outro), (T,) em graus."""
+    R = np.swapaxes(M[P + l + "ForeArm"][:, :3, :3], 1, 2) @ M[P + l + "Hand"][:, :3, :3]
+    t = _g(2 * np.arctan2(R[:, 2, 1] - R[:, 1, 2], 1 + np.trace(R, axis1=1, axis2=2)))                     # parte do giro em volta do antebraço (X no descanso)
+    D = R[1:] @ np.swapaxes(R[:-1], 1, 2)
+    return (t + 180) % 360 - 180, np.r_[0, _g(np.arccos(np.clip((np.trace(D, axis1=1, axis2=2) - 1) / 2, -1, 1)))]
+
+
+ESTALO = SALTO = 30.0
 
 
 def estalos(M, l):
@@ -123,6 +139,10 @@ def conferir(m, M, tol=3.0):
         q = np.where(e > ESTALO)[0]
         if len(q):
             s.append((l, "estalo", faixas(q + 1), round(float(e.max())), int(e.argmax()) + 1))
+        e = punho(M, l)[1]
+        q = np.where(e > SALTO)[0]
+        if len(q):
+            s.append((l, "salto", faixas(q + 1), round(float(e.max())), int(e.argmax()) + 1))
     return s
 
 
@@ -138,5 +158,5 @@ def imprimir(m, M, nome, tol=3.0):
     r = conferir(m, M, tol)
     print(f"[{nome}]", "braços dentro do alcance" if not r else "")
     for l, k, q, v, p in r:
-        print(f"   {'esquerdo' if l == 'Left' else 'direito'}: {NOMES[k]} ({k} {v}° no {p}, limite {ESTALO if k == 'estalo' else LIMITES[k][1] if v > LIMITES[k][1] else LIMITES[k][0]}): {q}")
+        print(f"   {'esquerdo' if l == 'Left' else 'direito'}: {NOMES[k]} ({k} {v}° no {p}, limite {ESTALO if k in ('estalo', 'salto') else LIMITES[k][1] if v > LIMITES[k][1] else LIMITES[k][0]}): {q}")
     return r

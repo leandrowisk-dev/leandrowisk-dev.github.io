@@ -118,3 +118,20 @@ def apontar(Mpai, cabeca, eixo, d):
     M = np.tile(np.eye(4), (len(d), 1, 1))
     M[:, :3, :3], M[:, :3, 3] = R, p - np.einsum("tij,j->ti", R, cabeca)
     return M
+
+
+def com_a_perna(M, rest, cab, par, w):
+    """Aba curta que se deita na coxa quando o corpo dobra: leva cada osso de pano, com peso `w` (T,), até o movimento da perna dele (`par` =
+    {osso da aba: osso da coxa}), giro, posição da costura e escala. A ponta não sobra em pé nem entra no tronco dobrado."""
+    from .animacao import afim, apl, slerp, vez
+    w = np.asarray(w, float)
+    for o, p in par.items():
+        Q = rest[o][:3, :3]
+        B = M[o][:, :3, :3] @ Q
+        S = np.linalg.norm(B, axis=1)
+        U = np.linalg.svd(B / S[:, None])
+        R = slerp(U[0] @ U[2], M[p][:, :3, :3] @ Q, w[:, None])
+        A = (R * np.exp(np.log(S) * (1 - w[:, None]))[:, None]) @ Q.T
+        t = apl(M[o], cab[o])[:, 0] * (1 - w[:, None]) + apl(M[p], cab[o])[:, 0] * w[:, None]
+        M[o] = afim(A, t - vez(A, cab[o]))
+    return M

@@ -23,3 +23,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Materiais entregou; Diretor aprovou.
 - 2026-12-23 — Falta fechar a boca na cheia (vão preto): Modelador, só movendo vértices.
 - 2026-12-24 — Boca fechada; Diretor aprovou.
+- 2026-12-24 — Animador entregou as ações refeitas (antebraço e `alert` novos). Diretor olhou de perto e aprovou as sete principais; segue para o Revisor.

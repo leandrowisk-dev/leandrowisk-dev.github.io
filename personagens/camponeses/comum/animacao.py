@@ -930,7 +930,62 @@ class Cena:
             t[:, :12] = gauss(t[:, :12], 1.0)
             if l in (getattr(self.f, "polegares", None) or {}):                   # opcional: polegar em volta do cabo quando a busca o deixa esticado: (x, z, dobra) ou {obliquidade: (x, z, dobra)}
                 pol = self.f.polegares[l]
+                if isinstance(pol, str):                                      # "fecha": procura, para cada obliquidade, o polegar que abraça o cabo ou os dedos
+                    t[:, 12:] = self.polegar_fecha(l, t[:, :12])
+                    continue
                 t[:, 12:] = pol if not isinstance(pol, dict) else np.stack([np.interp(self.PSI, sorted(pol), [pol[g][i] for g in sorted(pol)]) for i in range(3)], -1)
+
+    def polegar_fecha(self, l, dedos):
+        """(n, 3): o polegar (x, z, dobra) que dá a volta no cabo pelo lado de lá dos dedos e pousa nele, ou em cima deles, sem furar; liso de uma obliquidade para a outra."""
+        m, K, s, raio = self.m, self.K, LADOS[l], self.f.raio
+        g = np.array([(a, b, d) for a in range(-70, 41, 10) for b in range(-60, 61, 10) for d in range(0, 76, 15)], float)
+        n = len(g)
+        M = {k: np.tile(np.eye(4), (n, 1, 1)) for k in m.ossos}
+        W = lambda ds, js: m.W[:, [m.ossos.index(f"{P}{l}Hand{d}{j}") for d in ds for j in js]].sum(1)  # noqa: E731
+        ip, ib = np.nonzero(W(["Thumb"], [3]) > .6)[0], np.nonzero((W(["Thumb"], [2]) > .5))[0]
+        io = np.nonzero(W(K.NOMES, [1, 2, 3]) > .6)[0]
+        tris = np.array([t for t in m.tris(*[p for p in ("mao_E", "mao_D") if p in m.peca]) if np.isin(t, io).all()])
+        custo = []
+        for i, psi in enumerate(self.PSI):
+            K.dedos(l, M, np.c_[np.tile(dedos[i], (n, 1)), g])
+            e = np.array([s * math.sin(rad(psi)), -math.cos(rad(psi)), 0.])
+            pt, pb = m.pele_lote(M, ip) - self.K.palma[l], m.pele_lote(M, ib) - self.K.palma[l]
+            V = m.pele(M, 0)
+            a, b, c = np.moveaxis(V[tris], 1, 0)
+            N, X = nrm(np.cross(b - a, c - a)), (a + b + c) / 3 - self.K.palma[l]
+            kd = cKDTree(X)
+
+            def cabo(p):
+                r = p - (p @ e)[..., None] * e
+                return np.linalg.norm(r, axis=-1) - raio, r
+
+            def dedo(p):
+                d, j = kd.query(p.reshape(-1, 3))
+                q = p.reshape(-1, 3)
+                return (np.sign(((q - X[j]) * N[j]).sum(1)) * d).reshape(p.shape[:2])
+            (dt, _), (db, _) = cabo(pt), cabo(pb)
+            ft, fb = dedo(pt), dedo(pb)
+            c0 = pt.mean(1)
+            _, r = cabo(c0)
+            r = nrm(r)
+            volta = r[:, 2]                                                   # -1 = do outro lado do cabo; a palma do descanso olha para -Z
+            fura = np.maximum(-.0015 - np.minimum(dt.min(1), db.min(1)), 0) + 1.5 * np.maximum(-.001 - np.minimum(ft.min(1), fb.min(1)), 0)
+            pousa = np.minimum(np.abs(dt.min(1)), np.abs(ft.min(1)))
+            u = nrm(pt.mean(1) - pb.mean(1))
+            custo.append((fura / .0012) ** 2 + (pousa / .003) ** 2 + 8 * (1 + volta) ** 2 + 11 * (u @ e) ** 2 + (((g - (0, 0, 45)) / (45, 45, 25)) ** 2).sum(1) * .8)
+        custo, pulo = np.array(custo), (((g[:, None] - g[None]) / 14) ** 2).sum(2)
+        tot, de = custo[0], []
+        for i in range(1, len(custo)):
+            x = tot[None] + pulo
+            j = x.argmin(1)
+            de.append(j)
+            tot = custo[i] + x[np.arange(n), j]
+        cam = [int(tot.argmin())]
+        for j in de[::-1]:
+            cam.append(int(j[cam[-1]]))
+        cam = cam[::-1]
+        self.custo_polegar = {**getattr(self, "custo_polegar", {}), l: [round(float(custo[i][j]), 1) for i, j in enumerate(cam)]}
+        return gauss(g[cam], .7)
 
     def op(self, l, **kw):
         o = dict(torce=58, dobra=38, lat=(6, 62), solto=np.array([45., 14, 60]), r_alto=self.r_alto[l], r_ante=self.f.r_ante, r_mao=self.f.r_mao, obst=self.f.obst, obst_alto=self.f.obst_alto)

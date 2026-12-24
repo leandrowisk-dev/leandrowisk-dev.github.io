@@ -19,3 +19,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-23 — Modelador entregou corpo e roupa (17.913 e 4.984 triângulos); Diretor aprovou. No golpe a palma direita vai em (-200, -430, 790), para o cabo não entrar na anca.
 - 2026-12-23 — Materiais entregou; Diretor aprovou. Acerto pequeno de malha antes da animação: fechar a dobra do cotovelo na leve.
 - 2026-12-23 — Acerto de malha entregue e aprovado (`acerto.py`). Próximo: animação, depois da Maria.
+- 2026-12-24 — Animador entregou as ações refeitas (antebraço e `alert` novos). Diretor olhou de perto e aprovou as sete principais; segue para o Revisor.
