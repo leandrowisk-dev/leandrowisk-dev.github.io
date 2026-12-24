@@ -127,3 +127,5 @@ O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra con
 
 - **Gadanha na mão:** só `attack_1` a `attack_3` e `scythe_spin`; em `attack`, `shovel_smash` e `death` a lâmina entra no chão. Na `death`, a arma some.
 - `shovel_smash` repete em 0,85 s sem saltar (visto em movimento). `ult_tenebrae` mudou só o braço esquerdo; tempos iguais.
+
+**Lacaio com variantes (2026-12-24):** `personagens/lacaio-do-ermo/lacaio-do-ermo_variantes_leve.glb` (2,1 MB), no branch deles: `comum`, `rala`, `remendada`, `elite`, até 3 995 triângulos cada, dez ações dentro. Mostrar uma e esconder as outras. Elite em escala 1,06 (1,00 no `carry-loop`). Ainda vem `death_elite`; até lá, a `death` comum. Falta o Revisor deles. Entra na fatia 0, se o peso deixar; a elite espera as habilidades que a pedem.
