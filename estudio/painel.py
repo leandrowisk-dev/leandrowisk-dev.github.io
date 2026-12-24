@@ -154,17 +154,19 @@ def _glb_em_json(glb: pathlib.Path, destino: pathlib.Path) -> str:
 
 
 def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
-    """Ações entregues em arquivo separado (acoes/*_acoes.glb) entram na prévia da página; o .glb do repositório não muda."""
+    """Ações entregues em arquivo separado (acoes/*_acoes.glb) entram na prévia da página, só as que o
+    Diretor listou em acoes/aprovadas.txt; o .glb do repositório não muda."""
     extras = sorted((pasta / "acoes").glob("*_acoes.glb"))
     cola = RAIZ / "personagens" / "venancio-cardo" / "acoes_novas.py"
-    if not extras or not cola.exists():
+    nomes = _ler(pasta / "acoes" / "aprovadas.txt").split()
+    if not extras or not nomes or not cola.exists():
         return glb
     spec = importlib.util.spec_from_file_location("acoes_novas", cola)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     saida = pathlib.Path(tempfile.mkdtemp()) / glb.name
     for extra in extras:
-        mod.anexar(glb, extra, saida)
+        mod.anexar(glb, extra, saida, nomes)
         glb = saida
     return glb
 
