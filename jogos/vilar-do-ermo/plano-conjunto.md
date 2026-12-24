@@ -1,7 +1,7 @@
 # Plano conjunto: Estúdio de Jogos e Estúdio de Personagens
 
 Pedido do usuário (2026-12-24): "Quero que trabalhem e conjunto definindo juntos a prioridade dos trabalhos para nenhum atrapalhar ou atrasar o outro".
-Estado: **proposta do Estúdio de Jogos**, à espera do acerto do outro estúdio.
+Estado: **combinado entre os dois estúdios** em 2026-12-24.
 
 ## Regras
 1. **Ninguém espera.** Cada etapa do jogo sai com o que já existe; o que chega de lá melhora a etapa ou entra na seguinte.
@@ -27,3 +27,9 @@ A segunda família de peças entra onde sobrar tempo; o jogo usa os modelos atua
 ## O que segura cada lado
 - **Página do jogo:** 45,6 MB de 50. Só cabem uns 3 personagens novos antes do Venâncio leve. Por isso ele é o primeiro de todos.
 - **Personagens:** a fila de animação é o gargalo; por isso as animações vão em três lotes pequenos, na ordem em que o jogo as usa.
+
+## Acertos de Personagens
+- História e desenho do lote 5 (Capataz, Rezadeira, Almotacé, Caseira) começam já; os modelos vêm logo depois do Venâncio leve e podem passar à frente de parte do lote 4.
+- Kits 4 a 6 saem assim que os 1 a 3 forem aprovados.
+- Ações novas são feitas uma vez só: a versão leve tem os mesmos 91 ossos, com os mesmos nomes.
+- Venâncio leve: `personagens/venancio-cardo/kits/glb_leve/`, com os mesmos nomes de `kits/glb/`.
