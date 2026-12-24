@@ -509,7 +509,7 @@ def rosto(F, M, homem=False):
     pinta(q, "#6E3E30", .42 * cb)
     # sulco da asa do nariz ao canto da boca
     zs = np.interp(ax, [16, 20, lb + 5], [M["nariz"] - 9, M["nariz"] - 17, zb + 1])
-    su = np.exp(-((z - zs) / 2.6) ** 2) * liso(14, 18, ax) * liso(lb + 8, lb + 3, ax) * fr * (0 if homem else 1)
+    su = np.exp(-((z - zs) / 2.6) ** 2) * liso(14, 18, ax) * liso(lb + 8, lb + 3, ax) * fr * (0 if homem else M.get("sulco", 1))
     q["cor"] = q["cor"] * (1 - .13 * su)[:, None]
     q["h"] = q["h"] - .35 * su
     # narina e sombra debaixo do nariz

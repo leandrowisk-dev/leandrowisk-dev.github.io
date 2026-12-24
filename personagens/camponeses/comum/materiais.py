@@ -33,7 +33,8 @@ TRABALHO = pathlib.Path(os.environ.get("MAT_TRABALHO", PERS.parent / "estudio/ve
 FIOS = int(os.environ.get("MAT_FIOS", "2"))
 LADO = {"cheia": 2048, "leve": 512}
 SOBRE = {"cheia": 2, "leve": 4}                  # superamostra da pintura
-ARMAS = ("machado", "foice", "cunha", "martelo", "tenaz", "tenaz_b", "pa", "forcado", "cabo", "elo", "pirtigo", "batedor", "cutelo", "tampa")      # peças que se afastam do corpo: a oclusão delas é só delas
+ARMAS = ("machado", "foice", "cunha", "martelo", "tenaz", "tenaz_b", "pa", "forcado", "cabo", "elo", "pirtigo", "batedor", "cutelo", "tampa",
+         "funda", "pedra", "arco", "corda", "flecha")      # peças que se afastam do corpo: a oclusão delas é só delas
 QUALI = {"cheia": dict(cor=93, normal=95, orm=90), "leve": dict(cor=93, normal=94, orm=92)}
 # final do nome de cada imagem (o começo é o slug, com _leve na leve)
 IMAGENS = dict(cor="cor.jpg", normal="normal.jpg", orm="orm.jpg", rugosidade="rugosidade.jpg", metal="metal.png")
