@@ -10,6 +10,12 @@ Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), 
 
 **Quem são:** gente com razão. Sabem o que ele fez aos sete, não dizem o próprio nome e só querem a casa de volta. Venâncio não os odeia: pergunta, agradece e escreve. Sem sangue; só adultos; quem está sem arma foge e nunca pode ser atingido.
 
+**Texto conferido pelo Roteirista (vale sobre o resto deste arquivo):**
+- **Alcunha:** quem não deu o nome só é conhecido por ela. Letreiro de chefe: "a Fornada", nunca "Maria Afonso, a Fornada"; notícia: "Souberam da Fornada". O nome inteiro só aparece quando é dado.
+- **Catarina** não recusa: "O meu já lá está. Não se escreve duas vezes."
+- **Afonso:** o motivo é ter visto os ossos do Vicente passarem de noite, não ter visto o irmão esfriar.
+- **Pero:** guarda a vila de cabeça. Se ele esquece, esquecem todos.
+
 ## 1. O ciclo
 | Etapa | Gatilho | O que acontece | O que o jogador vê | O que ele pode fazer |
 |---|---|---|---|---|
