@@ -347,6 +347,16 @@ Ajustes desta rodada:
 - Sulcos sob as correias da ombreira não foram feitos: dependem da posição das correias.
 - Faces que nenhuma câmera vê em 5 poses são apagadas (avesso da saia acima de 0,45 m etc.).
 
+## Leve
+`kits/glb_leve/` tem o corpo e as peças dos níveis 0 a 3 para o jogo: até 30 000 triângulos e 7 draws com qualquer kit, contra
+95 000 a 105 000 da cheia. Mesmo esqueleto de 91 ossos, mesmas 10 ações, mesma troca de peça. Como gerar, orçamento e
+arquivos: seção "Leve" de `kits/LEIA.md`.
+
+O que muda em relação à cheia, só visível de muito perto:
+- a trama do pano some (3,3 mm por texel no corpo; a cheia usa ladrilho de 0,6 a 1 mm); dobra, costura e barra ficam;
+- conta do terço tem 16 triângulos; rebite e linha de página viram relevo pintado;
+- veias da mão um pouco mais largas e macias; penas de aço sem espessura.
+
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
 `acessorios`, `armadura`) com um esqueleto só.
