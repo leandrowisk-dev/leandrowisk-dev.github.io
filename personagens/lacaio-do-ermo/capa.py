@@ -22,11 +22,14 @@ CIMA = dict(r=(285, 205, 235), z=(1185, 1175, 1165))
 # desvio do design: 1045 -> 1080 de lado. O úmero do rig tem 231 (e não 285): com 1045 a
 # beirada cobria o cotovelo e o antebraço furava o painel ao dobrar.
 BAIXO = dict(r=(330, 240, 270), z=(1080, 1075, 1065))
+# terceira camada, só no elite (capa_variantes.py): sai da gola quase plana e só dobra perto da ponta
+ASA = dict(quebra=((380, 158, 176), (1333, 1327, 1360)), ponta=((460, 200, 250), (1235, 1238, 1240)))
 L_CIMA, S_BAIXO, L_BAIXO = 315.0, 205.0, 432.0
 AMARRA = (110.0, 215.0, 354.0)                              # a de baixo sobe com a beirada
 V_MEIO = 90.0                                               # meia abertura do V na beirada
 V_S0 = 42.0
 CORTE = 115.0                                               # graus
+L_ASA, AMARRA_ASA, V_ASA = 415.0, (130.0, 270.0), 128.0     # comprimento, cordas e meia abertura do V na beirada
 
 
 def _perfil(chave, k):
@@ -40,6 +43,13 @@ def _perfil(chave, k):
         L = np.linalg.norm(b - a)
         ta, tb = np.array(ta, float) / np.linalg.norm(ta) * L, np.array(tb, float) / np.linalg.norm(tb) * L
         return (2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * ta + (-2 * t ** 3 + 3 * t ** 2) * b + (t ** 3 - t ** 2) * tb
+    if chave == "asa":
+        (rq, zq), (re, ze) = ASA["quebra"], ASA["ponta"]
+        q, e = np.array([rq[k], zq[k]], float), np.array([re[k], ze[k]], float)
+        c = np.vstack([herm(g, (1, -.03), q, (.93, -.36))[:-1], herm(q, (.93, -.36), e, (.50, -.87))])
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+        fim = c[-1] + (c[-1] - c[-6]) / np.linalg.norm(c[-1] - c[-6]) * 60
+        return np.append(s / s[-1] * L_ASA, L_ASA + 60), np.vstack([c, fim])
     tq = (.80, -.62)
     c = np.vstack([herm(g, (1, -.12), q, tq)[:-1], herm(q, tq, e, (.38, -.92))])
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
@@ -62,11 +72,13 @@ def _perfil(chave, k):
     return np.append(sb, sb[-1] + 60), np.vstack([b, x])
 
 
-_PERF = {c: [_perfil(c, k) for k in range(3)] for c in ("cima", "baixo")}
+_PERF = {c: [_perfil(c, k) for k in range(3)] for c in ("cima", "baixo", "asa")}
 
 
-def meio_v(s):
+def meio_v(s, cam="cima"):
     """Meia abertura do V (mm em x) na distância s."""
+    if cam == "asa":                                        # cintura: o V da asa abre mais e mais cedo
+        return V_ASA * np.clip((s - 20) / (L_ASA - 20), 0, 1.15) ** .8 + 1.0
     return V_MEIO * np.clip((s - V_S0) / (L_BAIXO - V_S0), 0, 1.15) + 1.0
 
 
@@ -81,9 +93,14 @@ def ponto(cam, th, s):
     # ondulação larga: a beirada não é um círculo perfeito
     k = liso(120, 420, s)
     on = k * (4.5 * np.sin(3 * th + .7) + 3.0 * np.sin(5 * th + 2.1) + 2.0 * np.sin(8 * th - .4))
+    if cam == "asa":                                        # planta de asa: cheia nos quartos, com cintura na frente e nas costas
+        on = on * .5
+        rf = rf * (1 + liso(60, 300, s) * np.where(fr, .20, .34) * np.sin(2 * th) ** 2 - liso(60, 300, s) * np.where(fr, .05, -.02) * co ** 8)
     x = (rl + on) * si
     y = -(rf + on) * co
     z = zl * si ** 2 + zf * co ** 2 + k * 3.0 * np.sin(4 * th + 1.3)
+    if cam == "asa":                                        # covinha para o queixo, quando ele abaixa a cabeça no golpe
+        z = z - (27.0 * liso(20, 85, s) * (1 - liso(190, 300, s)) + 20.0 * liso(90, 165, s) * (1 - liso(200, 300, s))) * np.clip(co * 1.15, 0, 1)
     # folga sobre a cabeça do úmero (rig: junta em x 166, z 1298), que sobe com o braço à frente
     if cam == "cima":
         o = 7.0 * si ** 4 * liso(70, 140, s) * (1 - liso(230, 320, s))
@@ -95,7 +112,7 @@ def theta_v(cam, s):
     """Ângulo da borda do V em cada s."""
     s = np.asarray(s, float)
     r = np.interp(s, _PERF[cam][0][0], _PERF[cam][0][1][:, 0])
-    return np.arcsin(np.clip(meio_v(s) / r, 0, .9))
+    return np.arcsin(np.clip(meio_v(s, cam) / r, 0, .9))
 
 
 def th_de(cam, u, s):
@@ -184,9 +201,11 @@ def feixes(versao="cheia", semente=11):
 
 
 _BOJO = {"cima": PchipInterpolator([0, 20, 62, 103, 110, 117, 163, 208, 215, 222, 262, 340], [0, 1, 3.5, -1.5, -2, -1.5, 5.5, -1.5, -2, -1.5, 3.5, 1.5]),
-         "baixo": PchipInterpolator([205, 250, 295, 347, 354, 361, 395, 470], [0, 2, 4.5, -1.5, -2, -1.5, 3, 1])}
+         "baixo": PchipInterpolator([205, 250, 295, 347, 354, 361, 395, 470], [0, 2, 4.5, -1.5, -2, -1.5, 3, 1]),
+         "asa": PchipInterpolator([0, 20, 75, 123, 130, 137, 200, 263, 270, 277, 345, 475], [0, 1, 3, -1.5, -2, -1.5, 5, -1.5, -2, -1.5, 5, 2])}
 _REL = {"cima": PchipInterpolator([0, 20, 62, 103, 117, 163, 208, 222, 262, 340], [4, 5, 7, 4.2, 4.2, 9, 5, 5, 9, 7.5]),
-        "baixo": PchipInterpolator([205, 250, 295, 347, 361, 395, 470], [5, 7, 9, 5, 5, 9, 7.5])}
+        "baixo": PchipInterpolator([205, 250, 295, 347, 361, 395, 470], [5, 7, 9, 5, 5, 9, 7.5]),
+        "asa": PchipInterpolator([0, 20, 75, 123, 137, 200, 263, 277, 345, 475], [4, 5, 8, 5, 5, 12, 7, 7, 14, 12])}
 
 
 def bojo(cam, s):
@@ -229,6 +248,8 @@ def fase_corda(n):
 
 
 def espessura(s, cam="cima"):
+    if cam == "asa":                                        # palha pesada: engrossa para a beira
+        return np.interp(s, [0, 60, 130, 300, 415], [16, 13, 13, 17, 23])
     if cam == "cima":
         return np.interp(s, [0, 60, 200, 315], [18, 13, 12, 8])
     return np.interp(s, [205, 260, 432], [7, 10, 8])

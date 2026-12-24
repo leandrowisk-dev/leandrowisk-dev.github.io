@@ -544,45 +544,62 @@ def capa_baixa(versao):
     """Lista de peças da capa: folha de cima, três folhas de baixo, amarrações, talos. UV local em
     (zona, u, v): zona "tira_<camada>_<k>", "corte", "avesso", "corda"."""
     todos = K.feixes(versao)
+    pecas = folhas(versao, todos)
+    for i, faixa in enumerate(K.FAIXAS if versao == "cheia" else ()):    # na leve a corda é pintada
+        pecas.append((f"capa_corda_{i + 1}", corda(todos, *faixa)))
+    m = talos(versao, todos)
+    if m.V:
+        pecas.append(("capa_talos", m))
+    return pecas
+
+
+def folhas(versao, todos):
     cfg = LINHAS[versao]
     pecas = []
     for nome, cam, painel in (("capa_cima", "cima", "cima"), ("capa_baixo_E", "baixo", "E"), ("capa_baixo_T", "baixo", "T"), ("capa_baixo_D", "baixo", "D")):
         fs = [f for f in todos[cam] if f.painel == painel]
         pecas.append((nome, _folha(fs, cam, cfg[cam], cfg["dentro_" + cam], versao == "leve")))
-    for i, (cam, painel, s) in enumerate(K.FAIXAS if versao == "cheia" else ()):    # na leve a corda é pintada
-        m = _Malha()
-        P, N = K.linha_amarra(cam, painel, s, todos, 1, 0)
-        fs = [f for f in todos[cam] if painel in (None, f.painel)]
-        us = [fs[0].a] + [(f.a + f.b) / 2 for f in fs] + [fs[-1].b]
-        T = np.gradient(P, axis=0)
-        T /= np.linalg.norm(T, axis=1, keepdims=True)
-        B = np.cross(N, T)
-        ida = []
-        a = K.fase_corda(len(P))                              # 2 passos de torção por feixe
-        for p, n, b, u in zip(P, N, B, us):
-            k0 = len(m.V)
-            ida.append([m.v(p + b * w + n * h, cam, u, s, painel or "cima", c) for w, h, c in ((-7.0, -3.0, .35), (0, 4.4, 1.0), (7.0, -3.0, .35))])
-            for q, w in enumerate((-.75, 0, .75)):
-                m.nv[k0 + q] = (n + b * w) / math.hypot(1, w)
-        for k in range(len(P) - 1):
-            x, y = ida[k], ida[k + 1]
-            u0, u1 = a[k], a[k + 1]
-            for q, (v0, v1) in enumerate(((0, .5), (.5, 1), (1, 1.0))):
-                w = (q + 1) % 3
-                if q == 2:
-                    continue                               # a face de baixo fica dentro da folha
-                m.f([x[q], y[q], y[w]], [(u0, v0), (u1, v0), (u1, v1)], "corda")
-                m.f([x[q], y[w], x[w]], [(u0, v0), (u1, v1), (u0, v1)], "corda")
-        m.f(ida[0], [(1.0, 0), (1.1, .5), (1.0, 1)], "corda")
-        m.f(ida[-1][::-1], [(a[-1], 1), (a[-1] - .1, .5), (a[-1], 0)], "corda")
-        # sentido
-        V = np.array(m.V)
-        F = np.array(m.F)
-        nf = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-        if (nf[:-2] * N[np.minimum(F[:-2, 0] // 3, len(N) - 1)]).sum() < 0:
-            m.F = [t[::-1] for t in m.F]
-            m.uv = [t[::-1] for t in m.uv]
-        pecas.append((f"capa_corda_{i + 1}", m))
+    return pecas
+
+
+def corda(todos, cam, painel, s):
+    """A amarração em relevo, por cima das cristas; aberta por baixo, onde entra na folha."""
+    m = _Malha()
+    P, N = K.linha_amarra(cam, painel, s, todos, 1, 0)
+    fs = [f for f in todos[cam] if painel in (None, f.painel)]
+    us = [fs[0].a] + [(f.a + f.b) / 2 for f in fs] + [fs[-1].b]
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    B = np.cross(N, T)
+    ida = []
+    a = K.fase_corda(len(P))                              # 2 passos de torção por feixe
+    for p, n, b, u in zip(P, N, B, us):
+        k0 = len(m.V)
+        ida.append([m.v(p + b * w + n * h, cam, u, s, painel or "cima", c) for w, h, c in ((-7.0, -3.0, .35), (0, 4.4, 1.0), (7.0, -3.0, .35))])
+        for q, w in enumerate((-.75, 0, .75)):
+            m.nv[k0 + q] = (n + b * w) / math.hypot(1, w)
+    for k in range(len(P) - 1):
+        x, y = ida[k], ida[k + 1]
+        u0, u1 = a[k], a[k + 1]
+        for q, (v0, v1) in enumerate(((0, .5), (.5, 1), (1, 1.0))):
+            w = (q + 1) % 3
+            if q == 2:
+                continue                               # a face de baixo fica dentro da folha
+            m.f([x[q], y[q], y[w]], [(u0, v0), (u1, v0), (u1, v1)], "corda")
+            m.f([x[q], y[w], x[w]], [(u0, v0), (u1, v1), (u0, v1)], "corda")
+    m.f(ida[0], [(1.0, 0), (1.1, .5), (1.0, 1)], "corda")
+    m.f(ida[-1][::-1], [(a[-1], 1), (a[-1] - .1, .5), (a[-1], 0)], "corda")
+    # sentido
+    V = np.array(m.V)
+    F = np.array(m.F)
+    nf = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    if (nf[:-2] * N[np.minimum(F[:-2, 0] // 3, len(N) - 1)]).sum() < 0:
+        m.F = [t[::-1] for t in m.F]
+        m.uv = [t[::-1] for t in m.uv]
+    return m
+
+
+def talos(versao, todos):
     m = _Malha()
     for V, F, _, (f, v, s0, s1) in K.talos(versao, todos):
         b = len(m.V)
@@ -590,9 +607,7 @@ def capa_baixa(versao):
             m.v(p, f.cam, f.a + (f.b - f.a) * v, [s0, (s0 + s1) / 2, s1][i // 3], f.painel, 1.15)
         for t in F:
             m.f([int(x) + b for x in t], [((int(x) % 3) / 2 * .16 + .42, (int(x) // 3) / 2) for x in t], "tira_cima_0")
-    if m.V:
-        pecas.append(("capa_talos", m))
-    return pecas
+    return m
 
 
 def _folha(fs, cam, linhas, dentro, fina=False):
