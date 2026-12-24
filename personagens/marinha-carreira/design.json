@@ -1,0 +1,309 @@
+{
+  "nome": "marinha-carreira",
+  "nome_exibicao": "Marinha Carreira, a Poeira",
+  "papel_no_jogo": "Corredeira (tipo repetido)",
+  "grupo": "vilar-do-ermo",
+  "altura_m": 1.58,
+  "altura_notas": "Do chão ao topo do crânio, ereta, em T-pose. Cabeça nua: o cabelo soma ~8 mm.",
+  "estilo": "3D realista, riggado (Mixamo), leve para vários na tela",
+  "rig": "mixamo",
+  "humano": {
+    "gender": 0.0,
+    "age": 0.5,
+    "muscle": 0.55,
+    "weight": 0.25,
+    "height": 0.42,
+    "proportions": 0.55,
+    "cupsize": 0.4,
+    "firmness": 0.5,
+    "race": {"caucasian": 0.85, "african": 0.1, "asian": 0.05},
+    "alvos": {
+      "torso/measure-bust-circ-decr": 0.3,
+      "head/head-fat-decr": 0.35,
+      "head/head-age-incr": 0.2,
+      "cheek/l-cheek-bones-incr": 0.35,
+      "cheek/r-cheek-bones-incr": 0.35,
+      "cheek/l-cheek-volume-decr": 0.3,
+      "cheek/r-cheek-volume-decr": 0.3,
+      "eyes/l-eye-bag-incr": 0.2,
+      "eyes/r-eye-bag-incr": 0.2,
+      "asym/asym-mouth-1-l": 0.25
+    },
+    "notas": "Mulher adulta de 25 anos, magra, de pernas rijas. Tem de ler como adulta: cabeça de até 216 mm, maçã do rosto e queixo definidos. Os alvos existem em estudio/vendor/mpfb-data/targets/. O sentido dos alvos asym não foi visto: conferir no render. Sem sexualizar."
+  },
+  "metas_do_corpo_mm": {"ombro_a_ombro_min": 370, "altura_da_cabeca_max": 216, "notas": "conferir em T-pose, antes de vestir"},
+  "proporcoes": {
+    "cabecas_de_altura": 7.3,
+    "z_estimado_mm": {"topo": 1580, "queixo": 1364, "ombro": 1260, "cotovelo": 985, "punho": 765, "cintura": 963, "quadril": 828, "joelho": 440, "tornozelo": 69},
+    "x_estimado_mm": {"ombro": 158, "quadril": 88},
+    "x_do_braco_em_tpose_mm": {"cotovelo": 377, "punho": 604, "palma": 681},
+    "alcance_ombro_a_palma_mm": 533,
+    "notas": "Estimado por proporção a partir dos modelos prontos, não medido. O Modelador mede o corpo pronto e desloca as peças mantendo folgas. Não desenhar pega acima de 90% do alcance."
+  },
+  "silhueta": {
+    "forma_base": "seta: bico à frente, ombros de 500, duas pontas compridas atrás",
+    "elemento_marcante": "canudo claro em diagonal entre as duas pontas da capinha",
+    "assimetria": "canudo do ombro esquerdo à anca direita; faca à direita; pé esquerdo adiantado",
+    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): capinha ~29 px, pontas a correr ~28 px para trás, canudo ~25 × 4 px, lâmina ~12 × 3 px. As duas pontas têm de se ver separadas"
+  },
+  "leitura_do_quarteto": {
+    "garcia-barreiro": {"de_cima": "bloco claro com cúpula de ferro e risca em diagonal", "cor": "linho cru", "arma": "haste reta de 1,78 m a prumo, ao lado direito"},
+    "marinha-carreira": {"de_cima": "seta: bico à frente e duas pontas atrás, com risco claro em diagonal", "cor": "ferrugem lavada", "arma": "lâmina curta e larga, baixa"},
+    "bras-carvalhal": {"de_cima": "quadrado atrás de uma cabeça descoberta, com varas a sair", "cor": "castanho e couro claro", "arma": "pau grosso de 1,30 m em diagonal à frente, a duas mãos"},
+    "elvira-moreiras": {"de_cima": "anel claro sobre painel claro listado", "cor": "avental de linho sobre castanho", "arma": "risco inclinado de 1,50 m com leque castanho no chão"}
+  },
+  "paleta": {
+    "capinha": "#B5795A",
+    "saia": "#6F5C49",
+    "linho": "#BFB295",
+    "calca": "#7A6E5C",
+    "cana": "#C4AC74",
+    "couro": "#5E4330",
+    "ferro": "#77746E",
+    "pele": "#AD7C5E",
+    "cabelo": "#6B4F3A",
+    "olhos": "#3E2F24"
+  },
+  "paleta_uso": {
+    "capinha": "DOMINANTE vista de cima, média-clara (luminância 0,24; vale 0,08): capinha; é tingida pelo jogo",
+    "saia": "SECUNDÁRIA, escura (0,12): saia com corpo; é tingida pelo jogo",
+    "linho": "ponto claro (0,45): camisa, gola; fio da trança em linho__fio, tingido pelo jogo",
+    "calca": "média (0,17), mais clara que a saia, para as pernas se lerem a correr",
+    "cana": "ACENTO, claro (0,43): canudo",
+    "couro": "escuro (0,07): tampas, correia, sapatos, cabo da faca",
+    "ferro": "metal (0,17): lâmina",
+    "pele": "corpo: rosto, pescoço, mãos",
+    "cabelo": "cabelo, trança, sobrancelhas; é tingido pelo jogo",
+    "olhos": "globos oculares"
+  },
+  "cores_pintadas": {
+    "capinha": {"base": "#B5795A", "crista": "#C98E6D", "vale": "#6E4532", "desbotado": "#BF8B6E", "po": "#A89272", "avesso": "#7D523C"},
+    "saia": {"base": "#6F5C49", "crista": "#857059", "vale": "#3D3126"},
+    "linho": {"base": "#BFB295", "crista": "#D0C4A8", "vale": "#82765B"},
+    "calca": {"base": "#7A6E5C", "crista": "#8E816D", "vale": "#473E32"},
+    "cana": {"base": "#C4AC74", "crista": "#D8C28C", "vale": "#8A7446"},
+    "couro": {"base": "#5E4330", "quina": "#82604A", "vinco": "#35241A", "lacre": "#4A2A22"},
+    "ferro": {"base": "#77746E", "fio": "#B8B5AD", "vale": "#393734"},
+    "pele": {"base": "#AD7C5E", "crista": "#C09073", "vale": "#825640"},
+    "cabelo": {"base": "#6B4F3A", "ponta": "#86654B", "raiz": "#3E2C20"},
+    "olhos": {"base": "#3E2F24"}
+  },
+  "materiais": {
+    "capinha": {"rugosidade": 0.95},
+    "saia": {"rugosidade": 0.94},
+    "linho": {"rugosidade": 0.9},
+    "calca": {"rugosidade": 0.95},
+    "cana": {"rugosidade": 0.42},
+    "couro": {"rugosidade": 0.58},
+    "ferro": {"rugosidade": 0.46, "metalico": 0.95},
+    "pele": {"rugosidade": 0.6},
+    "cabelo": {"rugosidade": 0.62},
+    "olhos": {"rugosidade": 0.16}
+  },
+  "superficies": {
+    "capinha": {"rugosidade": 0.95, "metalico": 0, "relevo": "sarja de 1,8 mm, batida", "desgaste": "ombros desbotados; pó nas duas pontas", "fonte": "comum/pintura.pano com Poly Haven caban (CC0)"},
+    "saia": {"rugosidade": 0.94, "metalico": 0, "relevo": "sarja de 1,6 mm", "desgaste": "pó nos 80 mm da barra; fio puxado", "fonte": "comum/pintura.pano e poeira"},
+    "linho": {"rugosidade": 0.9, "metalico": 0, "relevo": "fio de 1,2 mm", "desgaste": "punho encardido", "fonte": "comum/pintura.linho com Poly Haven hessian_230 (CC0)"},
+    "calca": {"rugosidade": 0.95, "metalico": 0, "relevo": "sarja de 2,0 mm", "desgaste": "joelho ralo e claro; pó até z 250", "fonte": "comum/pintura.pano"},
+    "cana": {"rugosidade": 0.42, "metalico": 0, "relevo": "fibra fina ao comprido; dois nós", "desgaste": "risco de unha; escura onde roça", "fonte": "código: texturas.madeira, parâmetros novos"},
+    "couro": {"rugosidade": 0.58, "metalico": 0, "relevo": "grão de 0,6 mm", "desgaste": "correia 0,44; lacre escuro na tampa de cima", "fonte": "comum/pintura.couro com Poly Haven fabric_leather_02 (CC0)"},
+    "ferro": {"rugosidade": 0.46, "metalico": 0.95, "relevo": "riscos de pedra de afiar", "desgaste": "fio 0,24, comido no meio; pinta de ferrugem", "fonte": "comum/pintura.metal(riscos)"},
+    "pele": {"rugosidade": 0.6, "metalico": 0, "relevo": "poro; vinco no canto do olho", "desgaste": "vermelho no nariz e na maçã do rosto", "fonte": "comum/pintura.pele_base, rosto, mao"},
+    "cabelo": {"rugosidade": 0.62, "metalico": 0, "relevo": "três madeixas", "desgaste": "fios soltos pintados", "fonte": "comum/pintura.cabelo"}
+  },
+  "superficies_notas": "Os ids do Poly Haven citados já estão em uso no estúdio. Capinha, saia, cabelo e fio ocupam, cada um, um retângulo só do atlas, sem nada de outra peça dentro: é por eles que o jogo muda o tom. A cana é a única peça lustrosa.",
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal"],
+    "tamanho_px": {"cheia": 2048, "leve": 512},
+    "area_do_atlas_pct": {"capinha": 20, "saia_e_corpo": 19, "camisa_gola": 11, "calca": 10, "cabeca": 12, "maos": 7, "cabelo_tranca": 6, "canudo_correia": 6, "sapatos": 3, "faca": 2, "margens": 4},
+    "notas": "A versão de TRABALHO fica separada por peça e por chave da paleta; a final junta tudo em 1 malha e 1 material."
+  },
+  "variacoes": {
+    "como": "o jogo sorteia uma vez por instância. Tom = multiplicação da cor em valor linear dentro de um retângulo de UV",
+    "tons": {
+      "tom_capinha": {"ferrugem": [1.0, 1.0, 1.0], "palha": [1.24, 2.13, 1.84], "castanho": [0.55, 0.82, 0.87], "cinza": [0.52, 1.27, 2.41]},
+      "tom_saia": {"castanho": [1.0, 1.0, 1.0], "cinza": [0.98, 1.35, 1.91], "ferrugem_escura": [1.36, 0.85, 0.75]},
+      "tom_cabelo": {"castanho": [1.0, 1.0, 1.0], "quase_preto": [0.33, 0.44, 0.62], "castanho_claro": [1.84, 1.96, 1.66]},
+      "tom_fio": {"cru": [1.0, 1.0, 1.0], "ferrugem": [0.6, 0.19, 0.13], "azul_gasto": [0.19, 0.28, 0.53]}
+    },
+    "tons_resultado_hex": {
+      "capinha": {"ferrugem": "#B5795A", "palha": "#C7AB78", "castanho": "#8A6E54", "cinza": "#868788"},
+      "saia": {"castanho": "#6F5C49", "cinza": "#6E6A64", "ferrugem_escura": "#80553F"},
+      "cabelo": {"castanho": "#6B4F3A", "quase_preto": "#3E342D", "castanho_claro": "#8E6D4B"}
+    },
+    "retangulos_uv": "a definir pelo Materiais; escrever na ficha em pixels do atlas de 512, com 4 de margem",
+    "pecas_liga_desliga": [],
+    "escala": [0.97, 1.03],
+    "giro_da_cabeca_graus": 12,
+    "giro_da_cabeca_so_em": ["idle-loop", "walk-loop", "run-loop"],
+    "proibido": ["capinha e saia da mesma cor", "cabelo ruivo"],
+    "capinha_cinza_max": "uma em cada cinco",
+    "nao_varia": ["trança", "pontas da capinha", "canudo", "faca", "comprimento da saia"],
+    "figuras": 81
+  },
+  "limite_triangulos": 18000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 18000, "alvo": 12250, "atlas_px": 2048},
+    "leve": {"limite_triangulos": 5000, "alvo": 3430, "atlas_px": 512, "limite_glb_mb": 1.2}
+  },
+  "orcamento_triangulos": {
+    "cabeca_pescoco": {"cheia": 2000, "leve": 560},
+    "maos": {"cheia": 1600, "leve": 340},
+    "sobrancelha": {"cheia": 100, "leve": 20},
+    "cabelo_tranca": {"cheia": 900, "leve": 260},
+    "gola": {"cheia": 250, "leve": 60},
+    "camisa_mangas": {"cheia": 900, "leve": 260},
+    "saia_corpo": {"cheia": 700, "leve": 240},
+    "saia": {"cheia": 1500, "leve": 420},
+    "capinha": {"cheia": 1600, "leve": 460},
+    "canudo_correia": {"cheia": 700, "leve": 200},
+    "calca": {"cheia": 800, "leve": 280},
+    "sapatos": {"cheia": 600, "leve": 160},
+    "faca": {"cheia": 350, "leve": 90},
+    "forro": {"cheia": 250, "leve": 80}
+  },
+  "medidas_mm": {
+    "sapatos": {"couro": 2.5, "folga": 4, "alto_z": 100},
+    "calca": {"espessura": 2.5, "folga": 4, "atadura_z": 120},
+    "camisa": {"espessura": 1.5, "folga_na_manga": 12, "punho": "atado"},
+    "saia": {"espessura": 2.5, "folga": 8, "z": {"cintura": 963, "barra": 430}, "largura": {"anca": 400, "barra": 470}, "fundo_na_barra": 420, "roda": 1600, "pregas": 10},
+    "capinha": {
+      "espessura": 3,
+      "folga": 8,
+      "largura_nos_ombros": 500,
+      "bico_da_frente_z": 1000,
+      "lados_z": 1080,
+      "v_das_costas_z": 1120,
+      "pontas": {"largura_na_raiz": 130, "largura_no_fim": 35, "z_final": 520, "no_diametro": 32, "raiz_x": 95},
+      "beirada_virada": 10,
+      "peso_estimado_kg": 0.45
+    },
+    "canudo": {"comprimento": 560, "diametro": 66, "tampa": 60, "centro": [20, 165, 1170], "graus_da_horizontal": 50, "ponta_de_baixo": [-160, 185, 956], "ponta_de_cima": [200, 185, 1384], "correia": 24, "correia_afunda": 5, "peso_estimado_kg": 0.5},
+    "tranca": {"comprimento": 460, "diametros": [42, 24], "z": [1350, 900], "fio": 30},
+    "gola": {"borda_de_dentro": {"desce": 45, "entra_ate": 30, "recuo_da_pele_escondida": 6}},
+    "faca": {"total": 340, "lamina": [210, 46, 4], "cabo": 130, "cabo_diametro": 28, "fio_claro": 5, "ponta_a_partir_da_palma": 270, "peso_estimado_kg": 0.35},
+    "folga_minima_entre_camadas": 2
+  },
+  "pecas": [
+    {"nome": "corpo", "tecnica": "criar_humano", "cor": "pele", "camada": 0, "obrigatoria": true, "notas": "na versão final ficam cabeça, pescoço e mãos. O corpo inteiro fica guardado na versão de trabalho"},
+    {"nome": "olhos", "tecnica": "criar_humano", "cor": "olhos", "camada": 0, "obrigatoria": true},
+    {"nome": "cabelo_e_tranca", "tecnica": "vestir", "cor": "cabelo", "camada": 1, "regiao": "cabeça; trança de z 1350 a z 900", "pesos": "Head; sec_tranca_1 e 2", "obrigatoria": true, "subpartes": {"fio": "linho__fio"}, "notas": "uma trança só; passa por cima do canudo"},
+    {"nome": "sapatos", "tecnica": "vestir", "cor": "couro", "camada": 2, "regiao": "pés até z 100", "obrigatoria": true},
+    {"nome": "calca", "tecnica": "casca", "cor": "calca", "camada": 2, "regiao": "da cintura ao tornozelo, fechada", "obrigatoria": true, "notas": "nunca aparece perna nua"},
+    {"nome": "camisa", "tecnica": "casca", "cor": "linho", "camada": 2, "regiao": "gola e braços até o punho", "obrigatoria": true, "subpartes": {"gola": "linho"}, "notas": "borda de dentro da gola com fundo de 45 mm"},
+    {"nome": "saia_com_corpo", "tecnica": "vestir", "cor": "saia", "camada": 3, "regiao": "tronco sem manga até z 430", "pesos": "tronco como a pele; abaixo de z 850, sec_saia_*", "obrigatoria": true, "notas": "abaixo do joelho"},
+    {"nome": "capinha", "tecnica": "vestir", "cor": "capinha", "camada": 4, "regiao": "ombros; bico à frente; duas pontas atrás", "pesos": "Spine2, Shoulder, até 50% de Arm; pontas em sec_ponta_*", "obrigatoria": true, "notas": "PEÇA PRINCIPAL"},
+    {"nome": "canudo", "tecnica": "prender", "osso": "mixamorig:Spine2", "cor": "cana", "camada": 5, "obrigatoria": true, "subpartes": {"tampas_e_correia": "couro"}, "notas": "OBJETO PESSOAL. Por cima da capinha"},
+    {"nome": "faca_de_mato", "tecnica": "prender", "osso": "sec_arma", "cor": "ferro", "camada": 6, "obrigatoria": true, "subpartes": {"cabo": "couro"}, "notas": "sem bainha"}
+  ],
+  "reaproveitamento": {
+    "de": "personagens/camponeses/comum",
+    "igual": ["corpo.Corpo", "corpo.cabeca", "corpo.mao_antebraco", "mechas.calota", "mechas.plantar", "mechas.sobrancelhas", "roupa.casca_pano", "roupa.manga", "roupa.costurar", "roupa.Saia", "roupa.malha_saia", "roupa.calca", "roupa.calcado", "roupa.beirada_virada", "saia_perna.pesos", "saia.Saia", "cabeca_pano.Gola", "avental.correia", "avental.no_pano", "pouso", "avesso", "atlas", "montar", "gerar", "pintura"],
+    "com_ajuste": {"trança da Sancha": "encurtada", "ombros do manto da Catarina e panos.queda": "a capinha", "painéis da capa do Afonso": "o cálculo das duas pontas", "faca do Afonso": "maior, lâmina larga"},
+    "novo": ["bico e duas pontas com nó", "canudo de cana com tampas"],
+    "nao_serve": ["avental", "chapéu", "lenço", "capuz"]
+  },
+  "pano": {
+    "pregas": "na saia nascem na cintura; na capinha, no alto do ombro",
+    "rigidez": "média na capinha, com nó pesado em cada ponta; média na saia",
+    "colisao": "a perna nunca atravessa a saia; as pontas nunca entram no canudo, nas costas ou na saia",
+    "avesso": "saia, capinha e pontas têm lado de dentro mais escuro e parede na beira",
+    "ordem_do_calculo": ["saia", "pontas", "tranca"],
+    "limites_do_passo": {
+      "walk-loop": {"passo_mm": 560, "coxa_a_frente_max_graus": 22, "joelho_atras_max_graus": 45},
+      "run-loop": {"passo_mm": 960, "contato_mm": 610, "contato_quadros": 5, "voo_quadros": 3, "coxa_a_frente_max_graus": 45, "joelho_atras_max_graus": 100}
+    },
+    "metas_ciclos_mm": {"perna_fora": 0, "barra_dentro_do_chao": 0},
+    "metas_death_mm": {"perna_fora_em_repouso": 0, "perna_fora_em_transito": 20, "pano_no_chao": 10, "pano_sem_corpo_por_baixo_max": 30}
+  },
+  "ossos_secundarios": [
+    {"nome": "sec_arma", "pai": "mixamorig:RightHand", "pivo_mm": "meio do cabo", "tipo": "animado", "canais": ["giro", "posicao"], "porque": "a faca roda na mão e cai na morte"},
+    {"nome": "sec_ponta_E1", "pai": "mixamorig:Spine2", "pivo_mm": [95, 150, 1100], "tipo": "mola", "limite_graus": 75, "canais": ["giro"], "porque": "ponta esquerda, metade de cima"},
+    {"nome": "sec_ponta_E2", "pai": "sec_ponta_E1", "pivo_mm": [95, 170, 800], "tipo": "mola", "limite_graus": 60, "canais": ["giro"], "porque": "ponta esquerda, metade de baixo, com o nó"},
+    {"nome": "sec_ponta_D1", "pai": "mixamorig:Spine2", "pivo_mm": [-95, 150, 1100], "tipo": "mola", "limite_graus": 75, "canais": ["giro"], "porque": "ponta direita, metade de cima"},
+    {"nome": "sec_ponta_D2", "pai": "sec_ponta_D1", "pivo_mm": [-95, 170, 800], "tipo": "mola", "limite_graus": 60, "canais": ["giro"], "porque": "ponta direita, metade de baixo, com o nó"},
+    {"nome": "sec_tranca_1", "pai": "mixamorig:Head", "pivo_mm": [0, 95, 1350], "tipo": "pendurado", "limite_graus": 60, "canais": ["giro"], "porque": "trança até ao canudo"},
+    {"nome": "sec_tranca_2", "pai": "sec_tranca_1", "pivo_mm": [0, 215, 1120], "tipo": "pendurado", "limite_graus": 60, "canais": ["giro"], "porque": "trança por fora do canudo"},
+    {"nome": "sec_saia_FE", "pai": "mixamorig:Hips", "pivo_mm": [92, -130, 850], "tipo": "segue a coxa esquerda", "limite_graus": 80, "canais": ["giro", "posicao", "escala"], "porque": "frente da saia sobre a perna esquerda"},
+    {"nome": "sec_saia_FD", "pai": "mixamorig:Hips", "pivo_mm": [-92, -130, 850], "tipo": "segue a coxa direita", "limite_graus": 80, "canais": ["giro", "posicao", "escala"], "porque": "igual, do lado direito"},
+    {"nome": "sec_saia_F", "pai": "mixamorig:Hips", "pivo_mm": [0, -145, 850], "tipo": "mola: só peso", "limite_graus": 70, "canais": ["giro", "posicao"], "porque": "MEIO DA FRENTE"},
+    {"nome": "sec_saia_T", "pai": "mixamorig:Hips", "pivo_mm": [0, 140, 850], "tipo": "mola", "limite_graus": 70, "canais": ["giro", "posicao"], "porque": "MEIO DAS COSTAS: cai entre as pernas na morte"}
+  ],
+  "ossos_secundarios_notas": "11 extras, 63 ossos com os 52 Mixamo, iguais nas duas versões: sobra uma vaga. Em comum/saia.py: cima = sec_saia_FE, FD, F, T; baixo vazio. Nome que acaba em F ou T conta metade para cada perna. As pontas prendem a Spine2 e não entram nesse cálculo: painéis como na capa do Afonso, depois da saia. Num arquivo só com os 52: saia a Hips e UpLeg, pontas a Spine2, trança a Head, faca a RightHand.",
+  "encaixes": [
+    {"regiao": "cabeca", "osso": "mixamorig:Head", "sai": [], "fica": ["cabelo_e_tranca"], "corte": "nenhum", "notas": "cabe peça justa por cima do cabelo"},
+    {"regiao": "peito", "osso": "mixamorig:Spine2", "sai": ["capinha", "canudo"], "fica": ["saia_com_corpo", "camisa"], "corte": "nenhum", "notas": "volume livre: 20 mm fora da saia com corpo"},
+    {"regiao": "bracos", "osso": "mixamorig:LeftForeArm / mixamorig:RightForeArm", "sai": [], "fica": ["camisa"], "corte": "nenhum", "notas": "braçadeira por cima da manga"},
+    {"regiao": "pernas", "osso": "mixamorig:LeftLeg / mixamorig:RightLeg", "sai": ["calca"], "fica": ["saia_com_corpo"], "corte": "perna guardada na versão de trabalho", "notas": "até 15 mm de volume, abaixo da saia"},
+    {"regiao": "pes", "osso": "mixamorig:LeftFoot / mixamorig:RightFoot", "sai": ["sapatos"], "fica": [], "corte": "anel horizontal em z 115", "notas": "cano novo até z 300"},
+    {"regiao": "arma", "osso": "sec_arma", "sai": ["faca_de_mato"], "fica": [], "corte": "nenhum", "notas": "origem no meio do cabo, +Z para a ponta"}
+  ],
+  "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido.",
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
+  "acoes_fps": 30,
+  "acoes": {
+    "idle-loop": {"quadros": 70, "segundos": 2.3, "loop": true, "corpo": "muda o peso de pé no 18 e no 52; no 34 olha 25 graus para a direita e volta; a faca dá uma volta curta na mão"},
+    "walk-loop": {"quadros": 27, "segundos": 0.867, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 1.29, "corpo": "passo de 560 mm, ligeiro, tronco 8 graus à frente; as pontas balançam 10 graus"},
+    "run-loop": {"quadros": 17, "segundos": 0.533, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 3.6, "corpo": "corrida com voo: 5 quadros de chão por pé, 610 mm de contato, 3 no ar; tronco 18 graus à frente; pontas da capinha erguidas 45 a 60 graus, alternadas; cotovelo direito a 270 mm ou mais do meio"},
+    "attack": {"quadros": 34, "segundos": 1.1, "loop": false, "acerto": 13, "acerto_s": 0.4, "janela_de_dano": [12, 14], "cancelavel_a_partir_de": 18, "alvo": "costelas, a 0,94 m à frente e 1,27 m de altura", "corpo": "1-6 agacha e recolhe a faca atrás da anca; 7-9 segura; 10-13 pé direito 280 mm à frente, a faca sobe da direita baixa para a esquerda; 14-17 segue; 18-24 salta para trás para o lugar; 25-34 volta"},
+    "hit": {"quadros": 11, "segundos": 0.33, "loop": false, "corpo": "dobra-se para o lado do golpe, salta 60 mm para trás com os dois pés e volta"},
+    "alert": {"quadros": 30, "segundos": 0.967, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 13, "pose_forte_s": 0.4, "segura_ate": 21, "corpo": "baixa-se para arrancar: pé direito 420 mm atrás, tronco 45 graus, mão esquerda quase no chão, faca recolhida atrás; as pontas saltam"},
+    "death": {"quadros": 56, "segundos": 1.83, "loop": false, "parado_a_partir_de": 48, "altura_maxima_em_repouso_mm": 350, "corpo": "1-6 roda 30 graus; 7-18 dois passos trocados, a faca escapa no 12; joelho direito no 21, mão esquerda no 25, peito no 30, cara no 34; 31-42 as ancas tombam para a direita, pernas juntas e dobradas para o lado; 36-48 pontas e trança assentam. Sem sangue; termina de peito no chão, em L, canudo por cima, em 1,35 × 0,95 m"}
+  },
+  "acoes_alvos_mm": {
+    "run-loop": {"pe_a_frente_no_contato": 300, "bico_do_pe_max": 465, "tronco_graus": 18},
+    "attack": {
+      "quadro_7": {"palma_direita": [-360, -40, 760]},
+      "quadro_13": {"palma_direita": [-130, -780, 1200], "contato": [-30, -940, 1266], "contato_a_partir_da_palma": 200, "direcao_da_lamina": [0.5, -0.8, 0.33], "bacia_a_frente": 120, "tronco_a_frente_graus": 20, "tronco_para_a_esquerda_graus": 25},
+      "quadro_17": {"palma_direita": [200, -560, 1330]}
+    },
+    "alert": {"quadro_13": {"palma_esquerda": [150, -430, 500], "palma_direita": [-350, 20, 700], "bacia_z": 640}},
+    "notas": "Calculados com o alcance estimado de 533 mm e com o ombro já girado e avançado com o tronco. Se faltar alcance, aumente o passo; não estique o cotovelo além de 10 graus de dobra."
+  },
+  "pose_apresentacao": {
+    "mixamorig:Hips": [0, 0, 0],
+    "mixamorig:Spine": [4, 0, 0],
+    "mixamorig:Spine1": [3, 0, 0],
+    "mixamorig:Spine2": [3, 0, 0],
+    "mixamorig:Neck": [-3, 0, 0],
+    "mixamorig:Head": [-5, 8, 0],
+    "mixamorig:LeftArm": [20, 0, -58],
+    "mixamorig:LeftForeArm": [112, 0, 0],
+    "mixamorig:RightArm": [10, 0, 62],
+    "mixamorig:RightForeArm": [30, 0, 0],
+    "mixamorig:RightHandIndex1": [0, 0, 48],
+    "mixamorig:RightHandIndex2": [0, 0, 58],
+    "mixamorig:RightHandMiddle1": [0, 0, 48],
+    "mixamorig:RightHandMiddle2": [0, 0, 58],
+    "mixamorig:RightHandRing1": [0, 0, 48],
+    "mixamorig:RightHandRing2": [0, 0, 58],
+    "mixamorig:RightHandPinky1": [0, 0, 45],
+    "mixamorig:RightHandPinky2": [0, 0, 52],
+    "mixamorig:LeftHandIndex1": [0, 0, -45],
+    "mixamorig:LeftHandIndex2": [0, 0, -50],
+    "mixamorig:LeftHandMiddle1": [0, 0, -45],
+    "mixamorig:LeftHandMiddle2": [0, 0, -50],
+    "mixamorig:LeftHandRing1": [0, 0, -45],
+    "mixamorig:LeftHandRing2": [0, 0, -50],
+    "mixamorig:LeftHandPinky1": [0, 0, -42],
+    "mixamorig:LeftHandPinky2": [0, 0, -46],
+    "mixamorig:LeftUpLeg": [-14, 0, 2],
+    "mixamorig:LeftLeg": [12, 0, 0],
+    "mixamorig:LeftFoot": [2, 0, 0],
+    "mixamorig:RightUpLeg": [-2, 0, -4],
+    "mixamorig:RightLeg": [14, 0, 0],
+    "mixamorig:RightFoot": [-10, 0, 0]
+  },
+  "pose_alvos_mm": {
+    "palma_direita": [-300, -180, 830],
+    "ponta_da_faca": [-273, -437, 749],
+    "palma_esquerda_na_correia": [60, -205, 1080],
+    "pe_esquerdo_adiantado": 120,
+    "distancia_entre_os_pes": 240,
+    "frente_maxima_em_idle_walk_run": 600
+  },
+  "pose_notas": "Os ângulos são ponto de partida, não conferidos em render: acerte os braços por IK até as palmas baterem em pose_alvos_mm. A mão esquerda fecha na correia, sem entrar no pano."
+}

@@ -17,3 +17,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 ## Log
 - 2026-12-24 — Roteiro escrito.
 - 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.
+- 2026-12-24 — Design aprovado pelo Diretor. Props depois dos quatro inimigos principais.

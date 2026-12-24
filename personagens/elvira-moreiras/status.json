@@ -1,0 +1,16 @@
+{
+  "etapas": {
+    "designer": {
+      "inicio": "2026-12-24T16:20:07+00:00",
+      "fim": "2026-12-24T16:20:07+00:00",
+      "estado": "aprovado",
+      "nota": "Desenho aprovado"
+    },
+    "props": {
+      "inicio": "2026-12-24T16:20:07+00:00",
+      "estado": "pendente",
+      "nota": "Espera os quatro inimigos principais"
+    }
+  },
+  "atualizado": "2026-12-24T16:20:07+00:00"
+}
