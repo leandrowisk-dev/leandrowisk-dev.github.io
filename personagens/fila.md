@@ -24,4 +24,4 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.
 Regras: sem sangue, só adultos, verde-água só no que é do Venâncio; na ficha, o segundo exato do acerto e a velocidade em m/s.
-Também entram na fila, no fim: `work-loop` dos camponeses que faltam e os retoques anotados nas fichas.
+Por último, depois de tudo: toda animação de trabalho que ainda não existe (camponeses, lacaio e chefes) e os retoques anotados nas fichas. O usuário repetiu em 2026-12-24 que trabalho não é prioridade; o que já está feito fica guardado.
