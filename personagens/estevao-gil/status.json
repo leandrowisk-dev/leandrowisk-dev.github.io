@@ -35,14 +35,14 @@
     },
     "animador": {
       "inicio": "2026-12-24T12:27:51+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo ataque, alerta e queda"
+      "estado": "aprovado",
+      "nota": "Ações aprovadas pelo Diretor",
+      "fim": "2026-12-24T14:59:15+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-24T00:49:37+00:00",
-      "estado": "concluido",
-      "nota": "Devolveu: braços e punhos",
-      "fim": "2026-12-24T02:28:54+00:00"
+      "inicio": "2026-12-24T14:59:15+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo as ações novas"
     },
     "aprovacao": {
       "inicio": "2026-12-23T14:19:27+00:00",
@@ -50,6 +50,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T12:27:51+00:00",
+  "atualizado": "2026-12-24T14:59:15+00:00",
   "rodada": 7
 }

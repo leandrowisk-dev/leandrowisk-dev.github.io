@@ -8,41 +8,62 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 1–101 | 3,33 | sim | 0 | respira fundo e troca o peso de lado |
 | `walk-loop` | 1–35 | 1,13 | sim | **0,92 m/s** | pé D apoia no 1, pé E no 18 |
 | `run-loop` | 1–23 | 0,73 | sim | **2,15 m/s** | pé D apoia no 1, pé E no 12 |
-| `attack` | 1–42 | 1,37 | não | 0 (pé E avança 36 cm e volta) | leva o machado para trás do ombro direito 1–8, tronco aberto; segura 8–9; investe com o pé esquerdo e **racha em diagonal 10–15**, do ombro direito dele para baixo e para a esquerda; **acerta no 12–13 (0,38 s)**; freia embaixo e segura 16–20; recua o pé 24–30 e volta à guarda; cancelável do 24 |
+| `attack` | 1–42 | 1,37 | não | 0 (pé E avança 22 cm e volta) | leva o machado para o alto, atrás do ombro direito, 1–7; segura 7–9; investe com o pé esquerdo e **desce reto 10–15**; **acerta no 12–13 (0,37 a 0,40 s)**; freia na altura da cintura e segura 16–20; recua o pé e volta à guarda 24–37; cancelável do 24 |
 | `hit` | 1–16 | 0,50 | não | 0 (pé D recua 13 cm e volta) | encolhe até o 6; pé planta no 5 |
-| `alert` | 1–60 | 1,97 | não | 0 | prende o ar 4–10; cabo bate na palma no 22 e no 28; olha para a esquerda 32–44 |
-| `death` | 1–70 | 2,30 | não, segure o fim | 0 | machado crava no 9; joelhos no chão ~23; senta de lado ~40; a mão D larga 41–47; ombro no chão ~52; machado deitado no 57, quica e para no 61; o corpo assenta até o 68 |
-| `work-loop` | 1–50 | 1,63 | sim | 0 | racha lenha: leva o machado para trás do ombro direito 4–13, tronco aberto; segura 13–15; desce 16–18 com o corpo caindo junto; a lâmina entra na lenha no 18; lâmina presa 19–38; pé na lenha 33–37; solta ~38 |
+| `alert` | 1–37 | 1,20 | não | 0 (os pés abrem e voltam) | susto até o 5 (0,13 s): cabeça e ombros sobem, o peso vai para trás; os pés abrem 5–13; **pose forte no 13–14 (0,42 s)**: machado atravessado no peito, queixo para a frente; segura até o 24; volta à guarda |
+| `death` | 1–64 | 2,10 | não, segure o fim | 0 | crava o machado no 9 (som) e se apoia nele; joelhos no chão no 25 (som); a mão D larga ~37 e a E ~42; tomba de bruços 40–50; o machado cai para a esquerda dele, pousa no 52 (som), quica e para no 56; cabeça e braços no chão no 55; pano parado no 58 |
+| `work-loop` | 1–50 | 1,63 | sim | 0 | racha lenha: sobe 4–13; segura 13–15; desce 16–18; a lâmina entra na lenha no 18 e fica presa 19–38; pé na lenha 33–37; solta ~38 |
 
-- **Golpe do `attack`:** um só. Janela de dano nos quadros **12 a 14**. A lâmina vem do alto (1,97 m no 11), entra na altura do ombro do alvo, a 1,64 m do chão
-  no 12, e cruza a frente dele no 13, a 1,26 m: do ombro ao peito de um homem de 1,80 m. Alcance do fio: de 0,95 a 1,30 m à frente do ponto de partida, de 15° à
-  direita a 14° à esquerda. Corre a 18 m/s. Termina baixa, à frente do joelho esquerdo dele. Ele não tira os olhos da frente.
+- **Golpe do `attack`:** um só, de cima para baixo. Janela de dano nos quadros **12 e 13**. O fio passa a 1,47 m do chão no 12, 1,25 m à frente do ponto de partida, e a 1,13 m no 13, a
+  1,35 m à frente: do peito à barriga de um homem de 1,80 m. Vem do alto (2,00 m no 11) a 22 m/s e para a 0,64 m do chão. Bate alvo entre 0,9 e 1,4 m. Ele não tira os olhos da frente.
+  Não prende nem solta a lâmina com o pé (isso ficou só no `work-loop`): no erro do golpe não é preciso saltar quadro nenhum.
+- **`alert`:** é o aviso de que ele viu o jogador, olhando para a frente do começo ao fim. Do quadro 13 em diante o jogo pode emendar em `run-loop` ou `attack`, com mistura de 0,12 a 0,20 s.
 - **`work-loop`** é o gesto da lenha, sem dano: no 18 a lâmina para a 1,16 m à frente e a 0,34 m do chão, fica presa até o 38 e ele a solta com o pé. Começa e
   acaba no quadro 1 do `idle-loop`: repete sem salto.
-- Na `death`, corpo de 1,49 × 0,63 m; com o machado, 1,49 × 0,86 m. Sem sangue.
+- Na `death`, ele termina de bruços, com o rosto virado para a esquerda dele, e ocupa 1,47 × 1,65 m; com o machado, 1,83 × 1,65 m. Sem sangue.
 
 ## Medidas (pior quadro de todos, mm, cheia / leve)
 
 | Ação | Pé patina (até 2) | Mão ao cabo (até 3) | Perna fora da túnica (até 5) | Braço no velo (até 5) | Machado no corpo | Emenda com o parado |
 |---|---|---|---|---|---|---|
-| `idle-loop` | 0,0 / 0,0 | 0,2 / 1,2 | 0 / 0 | 2,1 / 3,3 | não | 0,0 |
-| `walk-loop` | 0,1 / 0,1 | 0,2 / 1,2 | 0 / 0 | 4,3 / 5,0 | não | 0,0 |
-| `run-loop` | 0,1 / 0,1 | 0,2 / 1,0 | 0,5 / 0 | 0 / 0 | não | 0,0 |
-| `attack` | 0,1 / 0,2 | 0,7 / 2,9 | 0 / 0 | 3,1 / 3,5 no 15 | não | 0,0 |
-| `hit` | 0,0 / 0,0 | 0,3 / 1,2 | 0 / 0 | 0 / 0 | não | 0,0 |
-| `alert` | 0,0 / 0,0 | 0,2 / 1,2 | 0 / 0 | 0 / 0 | encosta no 19 (só na cheia) | 0,0 |
-| `death` | ver abaixo | 1,4 / 2,1 | ver abaixo | 0 / 0 | não | 0,0 no começo |
-| `work-loop` | 0,1 / 0,2 | 0,5 / 2,9 | 3,8 / 0 | 2,0 / 0,5 | não | 0,1 |
+| `idle-loop` | 0,0 / 0,0 | 0,3 / 1,1 | 0 / 0 | 0 / 0 | não | 0,0 |
+| `walk-loop` | 0,1 / 0,1 | 0,4 / 1,4 | 0 / 0 | 0 / 0 | não | 0,0 |
+| `run-loop` | 0,1 / 0,1 | 0,2 / 0,9 | 0,5 / 0 | 0 / 0 | não | 0,0 |
+| `attack` | 0,1 / 0,2 | 0,7 / 1,9 | 0 / 0 | 3,7 / 0 | não | 0,0 |
+| `hit` | 0,0 / 0,0 | 0,2 / 0,7 | 0 / 0 | 0 / 0 | não | 0,0 |
+| `alert` | 0,1 / 0,1 | 0,7 / 1,3 | 0 / 0 | 4,6 / 0 | não | 0,0 |
+| `death` | 0,0 (1–17) | 0,6 / 1,9 | **9,7 / 8,1** no 22 | **10,5 / 7,0** no 42, 6 quadros | não | 0,0 no começo |
+| `work-loop` | 0,1 / 0,2 | 0,7 / 1,7 | 3,8 / 0 | **35 / 26** no 15 e no 38 | não | 0,1 |
 
-`death`, apoios: o que recebe peso escorrega, enquanto recebe, no máximo 0,0 (pés, 1–17), 1,0 (joelhos, 25–31) e 10,0 (quadril, 40–43).
-Chão: o corpo e o machado não entram; o pano entra 3,7 / 7,2 no 52 (limite 10). A mão que larga o cabo de propósito não conta em "Mão ao cabo".
+A mão que larga o cabo de propósito não conta em "Mão ao cabo". Na `death` o corpo entra no chão até 6,6 / 9,0 (51–55, no baque), o pano até 10,3 / 9,8.
 
-Fora do limite ou fraco:
-- `death` 41–45: ao sentar, a coxa direita ainda aparece pela frente da túnica até 23 mm na cheia (44) e 6 na leve (45), dentro dos 25 de
-  trânsito. O pano sobe e fica embolado no colo: a túnica só tem quatro ossos para duas coxas que se abrem. Em repouso, nada aparece.
-- `death` 37–44: a frente da túnica mostra o avesso por 0,27 s. Os `.glb` saem com material de duas faces, que evita o furo; no `.fbx`, ligar duas faces na engine.
-- `death` 36–48: a cunha do cinto entra até 8,5 / 8,7 mm no velo.
-- `run-loop` quase não tem fase de voo: lê como trote pesado, de quem não sabe correr.
+**Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py estevao-gil [leve]`, mm entre o chão e o ponto mais baixo de cada parte, no `.glb`):
+
+| | cabeça | bacia | cotovelo E / D | mão E / D | joelho E / D | pé E / D |
+|---|---|---|---|---|---|---|
+| cheia | **1** (era ~190) | 16 | 2 / 3 | 1 / 1 | 14 / 5 | 1 / 1 |
+| leve | **7** | 10 | 2 / 2 | −1 / 4 | 19 / 9 | 4 / 4 |
+
+Os ombros ficam a 7–10 cm: quem encosta é o peito. A túnica cai sobre as coxas e os lados descem até perto do chão. Entre as pernas, o painel de trás passa de uma coxa à outra, em cima delas: é curto e só tem
+um osso no meio, não afunda até o chão.
+
+O que pende é só a cunha do cinto (`sec_cunha`), medida em todos os quadros: nunca passa do horizonte (o mais alto é −13° no `work-loop`; −52° no `walk-loop` e −72° no `idle-loop`), não encosta no machado e, na `death`, não anda mais
+de 1 mm por quadro do 56 em diante. Na `death` 8–40, no `run-loop` e no `work-loop`, ela gira até 27° para passar por cima da túnica que a coxa levanta (`cunha_por_fora`); antes sumia dentro do pano.
+Encosta na lã e na coxa: a quina de dentro ainda entra nelas, sem aparecer.
+
+Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-loop` e `alert` ficam dentro do alcance humano. No golpe as mãos abraçam o cabo pelos lados, com o polegar por cima e nenhuma palma virada para cima; os polegares fecham em volta do cabo em todas as ações. Fora do limite:
+- `attack`: punhos de lado a 50° e 48° no 12 e 14–15 (limite 45°), no tranco do golpe; antebraço direito a 93° no 5–6 (limite 85°), ao subir. Nenhuma mão salta mais de 30° de um quadro para o outro.
+- `hit`: ombro esquerdo a 94° no 3–4 (limite 90°).
+- `death`: troca de pega no 6–9, com a mão aberta (salto de 37° no 7); punho direito de lado até 49° no 8–20 (limite 32°); ombro direito a 118° no braço caído do fim.
+- `work-loop`: na descida, 16–17, os punhos giram 52° num quadro (eram 78°), e a mão direita mostra a palma por três quadros ao soltar a lâmina, 39–41.
+
+### Acertos na cópia de trabalho
+O `base` ajusta pesos e alguns vértices escondidos (`ombro_junto`, em `animacao.py`), sem mudar triângulos, UV nem textura:
+- ombros: túnica e manga têm os mesmos pesos na boca da manga, que saía por baixo do velo em dentes escuros com o braço à frente; na cheia, o toco da túnica fica por dentro da manga;
+- a tampa escura de dentro da túnica segue a túnica;
+- só na leve: a beirada de cima da túnica segue o velo (fechou a fresta escura abaixo do cinto), as faces escondidas do peito recuam 14 mm (furavam o velo no `run-loop`) e o joelho não fura mais o remendo.
+
+Fraco, mas não errado: o `run-loop` quase não tem fase de voo e lê como trote pesado, de quem não sabe correr.
 
 ## Ossos extras
 
@@ -53,7 +74,7 @@ Fora do limite ou fraco:
 | `sec_cunha` | `mixamorig:Hips` | cunha no cinto: balanço curto e rápido |
 | `sec_arma` | `mixamorig:RightHand` | machado: a mão corre pelo cabo; gira e anda sozinho enquanto está preso (`work-loop`) e quando cai |
 
-Na `death`, os quatro `sec_tunica_*` são simulados (`comum/saia.py`): giram, se deslocam até 320 mm e usam escala de 0,22 a 2,01, e o pano
+Na `death`, os quatro `sec_tunica_*` são simulados (`comum/saia.py`): giram, se deslocam até 58 mm e usam escala de 0,97 a 1,42, e o pano
 cai sobre as coxas e assenta. O velo não tem osso próprio: o atraso dele vem só do tronco.
 
 Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue em
