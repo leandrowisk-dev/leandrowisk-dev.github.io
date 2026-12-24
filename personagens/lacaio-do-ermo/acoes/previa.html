@@ -12,7 +12,7 @@ const s = new THREE.Scene(); s.background = new THREE.Color(0x3b3f4c);
 s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .6;
 s.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3530, 1.0));
 const sol = new THREE.DirectionalLight(0xfff1dd, 2.4); sol.position.set(-2, 4, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
-Object.assign(sol.shadow.camera, {left: -2.4, right: 2.4, top: 2.4, bottom: -2.4}); sol.shadow.bias = -.002; s.add(sol);
+Object.assign(sol.shadow.camera, {left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: .5, far: 12}); sol.shadow.bias = -.0004; sol.shadow.normalBias = .006; s.add(sol);
 const contra = new THREE.DirectionalLight(0xdfe6ff, 1.6); contra.position.set(2.5, 2.5, -3); s.add(contra);
 const xadrez = document.createElement('canvas'); xadrez.width = xadrez.height = 64; const g2 = xadrez.getContext('2d');
 g2.fillStyle = '#5a5f6e'; g2.fillRect(0, 0, 64, 64); g2.fillStyle = '#50555f'; g2.fillRect(0, 0, 32, 32); g2.fillRect(32, 32, 32, 32);
@@ -34,9 +34,9 @@ function elite(x) {
     const u = -v.y * 1000, f = u > 37 ? 37 * 1.4 + (u - 37) * 1.64 : u * 1.4; v.y = -(u * 1.06 * (1 - w(d)) + f * w(d)) / 1000; v.z = (1300 + d * 1.5 - 1160) / 1000; v.applyMatrix4(I); p.setXYZ(k, v.x, v.y, v.z); }
   p.needsUpdate = true; x.geometry.computeVertexNormals();
 }
-window.abre = async (modelo, acoes, lam) => {
+window.abre = async (modelo, acoes, lam, malha) => {
   const g = await L.loadAsync(modelo); cena = g.scene; s.add(cena);
-  cena.traverse(x => { if (x.isBone) osso[x.name] = x; if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (lam === 'elite') elite(x); } });
+  cena.traverse(x => { if (x.isBone) osso[x.name] = x; if (x.isMesh) { x.visible = !/_var/.test('_' + modelo.slice(1)) || x.name === malha; x.castShadow = x.receiveShadow = true; x.frustumCulled = false; if (lam === 'elite') elite(x); } });
   for (const a of g.animations) clips[a.name] = a;
   for (const a of (await L.loadAsync(acoes)).animations) clips[a.name] = a;
   mx = new THREE.AnimationMixer(cena); return Object.keys(clips);
@@ -45,6 +45,8 @@ const V = new THREE.Vector3();
 window.foto = async v => {
   mx.stopAllAction(); const a = mx.clipAction(clips[v.acao]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(v.t);
   cena.updateMatrixWorld(true);
+  const q = v.t * 30 + 1, w = /^death/.test(v.acao) ? Math.min(Math.max((72 - q) / 28, 0), 1) : 1;        // o risco apaga de 44 a 72
+  cena.traverse(x => { if (x.isMesh) { const m = x.material; m.userData.e ??= m.emissiveIntensity; m.emissiveIntensity = m.userData.e * w; } });
   for (const k in X) X[k].visible = false;
   if (v.com === 'alvo') { X.alvo.visible = true; X.alvo.position.set(v.ax || 0, 0, v.dist || 1); }
   if (v.com === 'laje') { X.laje.visible = true; X.laje.position.set(0, 1.30 + .14, .17 - .5); }

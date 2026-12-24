@@ -1,4 +1,4 @@
-"""Ações novas do Lacaio do Ermo: `attack_2`, `attack_wide` e `carry-loop`, sem tocar nas 7 aprovadas nem nos .glb/.fbx.
+"""Ações novas do Lacaio do Ermo: `attack_2`, `attack_wide`, `carry-loop` e `death_elite`, sem tocar nas 7 aprovadas nem nos .glb/.fbx.
 
     python3 acoes_novas.py resolver TRAB [ação ...]     # calcula as poses (TRAB/<ação>.npz)
     python3 acoes_novas.py medir TRAB [ação ...]        # régua em todos os quadros: cheia, leve e lâmina do elite
@@ -30,7 +30,7 @@ A.PLANTA += ("attack_2", "attack_wide", "carry-loop")
 A.LOOPS += ("carry-loop",)
 A.Regua.PARES = A.Regua.PARES + [("arma", "Head"), ("arma", "linho")]
 GLB = {"cheia": AQUI / "lacaio-do-ermo.glb", "leve": AQUI / "lacaio-do-ermo_leve.glb"}
-NOVAS = {"attack_2": "attack_2", "attack_wide": "attack_wide", "carry-loop": "carry_loop"}
+NOVAS = {"attack_2": "attack_2", "attack_wide": "attack_wide", "carry-loop": "carry_loop", "death_elite": "death_elite"}
 G2B = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]])              # mundo do glTF (Y para cima) -> Blender
 
 
@@ -555,6 +555,15 @@ class Acoes(A.Acoes):
             M[k][-1] = M[k][0]
         return M, rel
 
+    @staticmethod
+    def death_elite():
+        """Só para a malha `elite`: a `death` aprovada com a capa tombada para um lado e a lâmina larga deitada."""
+        e = QuedaDoElite()
+        e.arma()
+        e.capa()
+        e.relatorio()
+        return e.M, None
+
     def _mao_na_coxa(self, l, M, C, onde=.36, abre=-25, por_fora=88):
         """Palma aberta por cima da coxa: o centro dela fica no eixo do fêmur e os dedos descem para o joelho, por fora."""
         m, K, s = self.c.m, self.c.K, LADOS[l]
@@ -587,7 +596,215 @@ class Acoes(A.Acoes):
 
 
 # ==========================================================================
-# 3. Exportar: o esqueleto do .glb aprovado (mesmos nós, mesma pele) e as ações novas, sem malha
+# 3. A queda do elite: os ossos são os da `death` aprovada, quadro a quadro; só a capa, o linho e a ferramenta caem de outro jeito
+# ==========================================================================
+class QuedaDoElite:
+    """A asa e a camada de baixo obedecem aos mesmos ossos, com 27 graus entre as duas beiras. Deitar a capa por igual deixa a asa
+    no ar; por isso ela tomba para a esquerda dele: essa ponta bate no chão, a outra vem depois e dobra por cima do monte.
+    A palha de baixo, coberta pela asa, cede onde encosta (como na `comum`); a asa não entra em nada.
+
+    q (T, 13) = gola (3, m), giro (3), painel E (lado, frente), painel D (lado, frente), costas, linho (2), em graus."""
+    SOLTA, FIM = 23, 66                                      # a capa sai das costelas; tudo parado bem antes do 73
+    ESC = np.array([.03, .03, .02, 5, 5, 4, 9, 6, 9, 6, 7])  # quanto cada número cede ao contato
+
+    # repouso: beira esquerda no chão, atrás da perna caída; a direita dobrada, encostada no monte. Achada por busca com a régua de `encosta`
+    REPOUSO = np.array([0.1217, 0.0186, 0.3645, -12.1, 20.5, 5.7, -11.1, -3.0, -63.7, -5.7, 22.8])
+
+    def __init__(self):
+        import capa_variantes as CV
+        import variantes as VR
+        self.m = {v: VR.Modelo(v, "elite") for v in GLB}
+        self.M = poses_do_glb(GLB["cheia"], "death")
+        self.T = len(self.M["sec_arma"])
+        m = self.m["cheia"]
+        self.K = K = A.CapaSolta(m)
+        pc = CV.capa("elite", "cheia")
+        kd = cKDTree(np.concatenate([np.array(p[1]) / 1000 for p in pc]))
+        cam = np.concatenate([[c for c, _, _, _ in p[5]] for p in pc])
+        F = m.F[np.concatenate([m.peca["capa"], m.peca["pontas"]])]
+        d, i = kd.query(m.V[F[:, 0]])
+        c = np.where(d < 2e-4, cam[i], "gola")
+        self.camada = np.repeat(c, 10)[::3]                   # a mesma amostra de CapaSolta
+        self.peso = np.select([self.camada == "asa", self.camada == "cima", self.camada == "gola"], [9.0, .6, 3.0], .06)
+        self.peso[(self.camada == "baixo") & (K.V[:, 1] > .16)] = .15
+
+    # --- ferramenta -------------------------------------------------------------
+    def arma(self):
+        """A mesma queda; do 17 em diante o cabo rola um pouco e a lâmina, mais larga, deita em vez de entrar no chão."""
+        from scipy.optimize import minimize
+        m = self.m["cheia"]
+        L = np.concatenate([apl(np.linalg.inv(x.rest["sec_arma"])[None], x.V[np.unique(x.F[x.peca["sec_arma"]])])[0] for x in self.m.values()])
+        X = self.M["sec_arma"] @ m.rest["sec_arma"]
+        cm = np.array([0, -.005, .05])
+
+        def gira(R, rola, inclina):
+            e = nrm(R[:, 2] * (1, 1, 0))
+            return eixo_ang(e, rola) @ eixo_ang(np.array([e[1], -e[0], 0]), inclina) @ R
+        fundo = lambda R: (L @ R.T)[:, 2].min()  # noqa: E731
+        R0 = X[-1, :3, :3]
+        alt = lambda p: ((gira(R0, *p) @ cm)[2] - fundo(gira(R0, *p))) * 1000 + .002 * p[0] ** 2  # noqa: E731
+        fim = min((minimize(alt, (a, 0), method="Nelder-Mead") for a in (-10, 0, 10, 20)), key=lambda r: r.fun).x
+        q = np.arange(1, self.T + 1)
+        w = suave(16, 28, q)
+        # balança uma vez em volta do repouso
+        rola = fim[0] * w + 5 * np.exp(-np.maximum(q - 26, 0) / 5) * np.sin(np.maximum(q - 26, 0) * .75) * (q > 26) * suave(60, 48, q)
+        Y = X.copy()
+        cX = apl(X, cm)[:, 0]
+        for t in range(self.T):
+            Y[t, :3, :3] = gira(X[t, :3, :3], rola[t], fim[1] * w[t])
+            Y[t, :3, 3] = cX[t] - Y[t, :3, :3] @ cm
+        z = np.array([fundo(Y[t, :3, :3]) + Y[t, 2, 3] for t in range(self.T)])
+        antes = np.array([fundo(X[t, :3, :3]) + X[t, 2, 3] for t in range(self.T)])
+        falta = np.maximum(-z, 0) * (q > 8)
+        sobe = np.maximum(falta, gauss(falta[:, None], .8)[:, 0]) - np.maximum(z, 0) * suave(24, 34, q)
+        Y[:, 2, 3] += sobe
+        print(f"   ferramenta: rola {fim[0]:.1f}, inclina {fim[1]:.1f}; no chão antes {antes.min() * 1000:.1f}, agora {(z + sobe).min() * 1000:.1f} mm; parada a {(z + sobe)[-1] * 1000:.1f}")
+        self.M["sec_arma"] = np.concatenate([self.M["sec_arma"][:8], (Y @ np.linalg.inv(m.rest["sec_arma"]))[8:]])
+
+    # --- capa --------------------------------------------------------------------
+    def aprovada(self):
+        """Os 13 números da `death` aprovada, lidos das matrizes."""
+        from mathutils import Matrix
+        from scipy.optimize import least_squares
+        M, c, q = self.M, self.m["cheia"].cab, np.zeros((self.T, 13))
+        q[:, :3] = apl(M["sec_capa"], c["sec_capa"])[:, 0]
+        q[:, 3:6] = np.unwrap([np.array(Matrix(R[:3, :3].tolist()).to_euler("XYZ")) for R in M["sec_capa"]], axis=0) * 180 / np.pi
+        rel = {n: np.linalg.inv(M["sec_capa"]) @ M[n] for n in self.K.os}
+        painel = lambda a, s: eixo_ang((-1, 0, 0), np.array([a[1]]))[0] @ eixo_ang((0, -1, 0), np.array([s * a[0]]))[0]  # noqa: E731
+        lin = lambda a: eixo_ang((0, 1, 0), np.array([a[1]]))[0] @ eixo_ang((1, 0, 0), np.array([a[0]]))[0]  # noqa: E731
+        for i, n, f in ((6, "sec_capa_E", lambda a: painel(a, 1)), (8, "sec_capa_D", lambda a: painel(a, -1)), (11, "sec_linho", lin)):
+            x = np.zeros(2)
+            for t in range(self.T):
+                x = least_squares(lambda a: (f(a) - rel[n][t, :3, :3]).ravel(), x, diff_step=1e-4, x_scale=10).x
+                q[t, i:i + 2] = x
+        q[:, 10] = np.degrees(np.arctan2(rel["sec_capa_T"][:, 2, 1], rel["sec_capa_T"][:, 1, 1]))
+        return q
+
+    def tombo(self, a):
+        """A queda desenhada. a = os números da aprovada."""
+        T = self.T
+        k = lambda *p: Canais(T, dict(a=0.0)).chaves("a", [*p, (T, p[-1][1])])["a"][:, 0]  # noqa: E731
+        t, r = self.SOLTA - 1, self.REPOUSO
+        q = np.stack([
+            k((1, a[t, 0]), (31.5, .010), (37, .132), (43, .136), (50, r[0])),
+            k((1, a[t, 1]), (31, -.080), (37, .020), (44, r[1])),
+            k((1, a[t, 2]), (23, a[t, 2]), (30, .468), (38, .378), (41.5, .392), (47.5, r[2] - .004), (52, r[2] + .004), (57, r[2])),
+            k((1, 0), (28, 0), (37, -16), (43, -11), (49, -13.5), (55, r[3])),
+            k((1, 0), (27, 0), (34, 15), (38, 27), (42.5, 18.5), (47.5, 23.5), (53, 19.5), (59, r[4])),
+            k((1, 4), (30, 4), (40, 8), (50, r[5])),
+            k((1, 24), (30, 25), (35, 10), (38.5, -12), (42.5, -3), (47, r[6]), (53, r[6])),
+            k((1, 4), (30, 3), (36, -7), (44, -4), (50, r[7])),
+            k((1, 24), (30, 27), (37, 33), (42, 14), (47.5, r[8] - 1), (52, r[8] + 16), (57, r[8] - 2), (62, r[8])),
+            k((1, 4), (30, 5), (40, 0), (47, r[9]), (56, r[9])),
+            k((1, 22), (30, 26), (36, 33), (42, 15), (47, r[10] + 4), (53, r[10] - 2), (58, r[10])),
+        ], 1)
+        w = suave(self.SOLTA + 1, 33, np.arange(1, T + 1))[:, None]
+        return a[:, :11] * (1 - w) + q * w
+
+    def topo(self, t):
+        """Mapa de alturas do monte nas duas malhas."""
+        corpo = t < self.SOLTA + 8                             # no começo os braços ainda saem de baixo da capa
+        fora = lambda o: o in ("capa", "linho", "pontas", "sec_arma", "Head", "Neck") or "sec_" in o or (corpo and ("Arm" in o or "Hand" in o))  # noqa: E731
+        return np.maximum(*[A.mapa_topo(m, self.M, t, [o for o in m.peca if not fora(o)]) for m in self.m.values()])
+
+    def encosta(self, x0, topo, folga=.003):
+        """Menor desvio que tira a asa e a gola de dentro do chão e dos ossos, com a palha de baixo cedendo."""
+        x, cauda = x0.copy(), np.array([-58, 3.0])
+        res = lambda u: self.K.viola(np.r_[x0 + u * self.ESC, cauda], topo, False, folga) * self.peso * 1000  # noqa: E731
+        u = np.zeros(11)
+        for _ in range(9):
+            r = res(u)
+            on = r > 0
+            if not on.any():
+                break
+            J = np.stack([(res(u + .05 * e)[on] - r[on]) / .05 for e in np.eye(11)], 1)
+            g = .5 / max(len(r), 1)
+            du = np.linalg.solve(J.T @ J * g + np.eye(11) * 1.05, -(J.T @ r[on] * g + u))
+            u = u + np.clip(du, -.5, .5)
+        return x0 + u * self.ESC
+
+    def capa(self):
+        T, i0 = self.T, self.SOLTA - 1
+        a = self.aprovada()
+        q = self.tombo(a)
+        topos = [self.topo(t) if t > i0 else None for t in range(T)]
+        d = np.zeros_like(q)
+        for t in range(i0 + 1, T):
+            d[t] = self.encosta(q[t], topos[t]) - q[t]
+        d = gauss(d, 1.3) * suave(i0, i0 + 5, np.arange(T))[:, None]
+        q = q + d
+        w = suave(self.FIM - 14, self.FIM, np.arange(1, T + 1))[:, None]    # assenta e para de vez
+        q = q * (1 - w) + self.encosta(q[-1], topos[-1]) * w
+        q = np.c_[q, a[:, 11:]]
+        self.beira_no_chao(q)
+        self.linho(q)
+        self.q, self.topos = q, topos
+        X = self.K.matrizes(q)
+        w = suave(i0 - 3, i0 + 1, np.arange(T))                   # até o 20, as matrizes aprovadas, sem tocar
+        for n in self.K.os:
+            Y = X[n]
+            piv = apl(self.M[n], self.m["cheia"].cab[n])[:, 0] * (1 - w[:, None]) + apl(Y, self.m["cheia"].cab[n])[:, 0] * w[:, None]
+            R = A.slerp(self.M[n][:, :3, :3], Y[:, :3, :3], w)
+            self.M[n] = afim(R, piv - np.einsum("tij,j->ti", R, self.m["cheia"].cab[n]))
+
+    def beira_no_chao(self, q, bate=38):
+        """Do baque em diante o painel E gira o que faltar para a beira da asa encostar no chão (2 mm) e ficar."""
+        K, k = self.K, (self.camada == "asa") & (self.K.V[:, 0] > .33)
+        w = np.maximum(suave(bate - 4, bate, np.arange(1, self.T + 1)) * suave(bate + 5, bate, np.arange(1, self.T + 1)), suave(bate + 5, bate + 11, np.arange(1, self.T + 1)))
+        d = np.zeros(self.T)
+        for t in np.nonzero(w > 0)[0]:
+            lat = q[t, 6] + np.arange(-26, 14.1, 1.0)
+            z = [K.pontos(np.r_[q[t, :6], x, q[t, 7:]])[k, 2].min() for x in lat]
+            d[t] = np.interp(.002, z, lat) - q[t, 6]
+        q[:, 6] += gauss((d * w)[:, None], .8)[:, 0]
+        q[self.FIM - 1:, 6] = q[-1, 6]
+
+    def linho(self, q):
+        """As pontas pousam no que houver embaixo: chão, ossos ou o cabo caído."""
+        m = self.m["cheia"]
+        P0 = np.concatenate([m.V[np.unique(m.F[f])] for f in ([m.peca["pontas"]])])
+        e = m.rest["sec_arma"]
+        ld = np.zeros((self.T, 2))
+        for t in range(self.SOLTA, self.T):
+            topo = self.topo(t).copy()
+            cabo = apl(self.M["sec_arma"][t:t + 1] @ e, np.c_[np.zeros(200), np.zeros(200), np.linspace(-1.16, .2, 200)])[0]
+            i = np.clip(((cabo[:, :2] + 1) / A.CEL).astype(int), 1, topo.shape[0] - 2)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    np.maximum.at(topo, (i[:, 0] + dx, i[:, 1] + dy), cabo[:, 2] + .018)
+            melhor = None
+            lat0 = 3 - 1.35 * q[t, 4]                              # pende para o lado que desceu e deixa o crânio à vista
+            for fr in np.arange(-86, -9, 3.0):
+                for la in (lat0 - 14, lat0 - 7, lat0, lat0 + 7):
+                    qq = np.r_[q[t, :11], fr, la][None]
+                    G = self.K.matrizes(qq)["sec_linho"][0]
+                    p = P0 @ G[:3, :3].T + G[:3, 3]
+                    j = np.clip(((p[:, :2] + 1) / A.CEL).astype(int), 0, topo.shape[0] - 1)
+                    v = np.maximum(topo[j[:, 0], j[:, 1]] + .004 - p[:, 2], 0)
+                    n = (v.max() * 1000) ** 2 * .5 + p[:, 2].mean() * 1000 * .25 + .02 * (la - lat0) ** 2
+                    if melhor is None or n < melhor[0]:
+                        melhor = (n, fr, la)
+            ld[t] = melhor[1:]
+        ld[:self.SOLTA] = q[:self.SOLTA, 11:]
+        w = suave(self.SOLTA - 1, self.SOLTA + 9, np.arange(self.T))[:, None]
+        ld = gauss(ld, 2.2)
+        s = suave(self.FIM - 14, self.FIM, np.arange(1, self.T + 1))[:, None]
+        ld = ld * (1 - s) + ld[-1] * s
+        q[:, 11:] = q[:, 11:] * (1 - w) + ld * w
+
+    def relatorio(self):
+        K, q = self.K, self.q
+        lados = {l: (self.camada == "asa") & (K.V[:, 0] * s > .36) for l, s in (("E", 1), ("D", -1))}
+        print("   quadro | gola z | giro | painéis E D costas | beira da asa: E D (mm) | entra: asa cima baixo gola")
+        for t in range(self.SOLTA - 1, self.T):
+            p = K.pontos(q[t]) * 1000
+            v = K.viola(q[t], self.topos[t], False, 0) * 1000 if self.topos[t] is not None else np.zeros(len(p))
+            print(f"   {t + 1:3d} | {q[t, 2] * 1000:4.0f} | {q[t, 4]:5.1f} | {q[t, 6]:4.0f} {q[t, 8]:4.0f} {q[t, 10]:4.0f} | " + " ".join(f"{p[k, 2].min():4.0f}" for k in lados.values())
+                  + " | " + " ".join(f"{v[self.camada == c].max():4.0f}" for c in ("asa", "cima", "baixo", "gola")))
+
+
+# ==========================================================================
+# 4. Exportar: o esqueleto do .glb aprovado (mesmos nós, mesma pele) e as ações novas, sem malha
 # ==========================================================================
 class Balde:
     """Acessores de um .glb novo, sem repetir listas iguais."""
@@ -674,7 +891,7 @@ def anexar(base_, saida, acoes=SAIDA):
 
 
 # ==========================================================================
-# 4. Medidas
+# 5. Medidas
 # ==========================================================================
 def pontos_da_lamina(m, M):
     """Trajeto (T, 3) em mm: meio do ferro no fio, ponta do bico, extremo da lâmina e a ponta de baixo do cabo."""
@@ -740,7 +957,7 @@ def medir(trab, nomes=None, casos=(("cheia", "comum"), ("leve", "comum"), ("chei
 
 
 # ==========================================================================
-# 5. Comandos
+# 6. Comandos
 # ==========================================================================
 def resolver(trab, nomes=None):
     a = Acoes(trab)
@@ -748,6 +965,8 @@ def resolver(trab, nomes=None):
         print(f"[{n}]")
         M, rel = getattr(a, NOVAS[n])()
         np.savez(a.trab / f"{n}.npz", **M)
+        if rel is None:
+            continue
         for l in LADOS:
             r = rel[l]
             faixa = lambda k: f"{r[k].min():.0f}..{r[k].max():.0f}@{int(np.abs(r[k]).argmax()) + 1}"  # noqa: E731

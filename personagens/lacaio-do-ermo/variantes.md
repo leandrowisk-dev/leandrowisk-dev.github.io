@@ -6,10 +6,11 @@
 |---|---|---|
 | `lacaio-do-ermo_variantes_leve.glb` | 2,1 MB | o jogo |
 | `lacaio-do-ermo_variantes.glb` | 4,8 MB | perto da câmera |
-| `lacaio-do-ermo_variantes_leve.fbx` / `lacaio-do-ermo_variantes.fbx` | 7,0 / 9,9 MB | Unity e outros |
+| `lacaio-do-ermo_variantes_leve.fbx` / `lacaio-do-ermo_variantes.fbx` | 7,6 / 10,5 MB | Unity e outros |
 
 Um esqueleto (58 ossos, os mesmos nomes), um material, um atlas (512 na leve, 1024 na cheia) e as **dez ações**:
 `idle-loop`, `walk-loop`, `run-loop`, `attack`, `attack_2`, `attack_wide`, `hit`, `carry-loop`, `spawn`, `death`.
+Mais uma, só para o `elite`: **`death_elite`**, no lugar da `death` (`animacao.md`).
 
 ## As malhas
 Cada uma é um lacaio inteiro, com a arma. **Mostre uma e esconda as outras três**: todas nascem visíveis.
@@ -23,7 +24,7 @@ Cada uma é um lacaio inteiro, com a arma. **Mostre uma e esconda as outras trê
 
 - **three.js:** `gltf.scene.traverse(o => { if (o.isMesh) o.visible = o.name === "rala" })`. Para muitos lacaios, clone com `SkeletonUtils.clone` e apague do clone as três malhas que não usa.
 - **Godot:** `visible` de cada `MeshInstance3D`. **Unity:** ligue só um `SkinnedMeshRenderer`; Rig Humanoid.
-- As ações são do esqueleto, não da malha: servem às quatro, sem cópia.
+- As ações são do esqueleto, não da malha: servem às quatro, sem cópia. A exceção é a `death_elite`, desenhada para a asa.
 
 ## Regras
 - **Escala do `elite`: 1,06**, fixa. No `carry-loop`, todos em 1,00, ele incluído.
@@ -50,15 +51,13 @@ A menor folga de cada malha nas ações em pé (todas menos `spawn` e `death`), 
 - `spawn`: do quadro 47 ao 51 ele ainda sai da terra e a capa encosta no crânio e no braço, igual à `comum`. Na `elite` leve, a arma passa a 11,5 da capa no 74.
 
 ## O que ainda está aberto
-1. **`death` do `elite`: a asa não deita.** No fim, a beira dela fica a 260–330 do chão, apoiada no monte; na `comum`, a beira da camada de cima fica a 145–240. As outras três caem bem. Pede ajuste na ação, só para ele.
-2. **`death` do `elite`: a lâmina entra no chão** do quadro 19 ao fim: 20 no pior (quadro 23) e 9,5 parada. A ação foi feita para a lâmina comum.
-3. **`rala` a 64 px:** distingue-se pelo contorno roído e pela palha mais escura, mas é a mais discreta das três.
+1. **`rala` a 64 px:** distingue-se pelo contorno roído e pela palha mais escura, mas é a mais discreta das três.
 
 ## Como refazer
 ```bash
 python3 variantes.py glb       # os dois .glb
 python3 variantes.py fbx       # os dois .fbx, a partir dos .glb
-python3 variantes.py medir     # a tabela inteira: dez ações, quatro malhas, duas versões
+python3 variantes.py medir     # a tabela inteira: dez ações nas quatro malhas e a death_elite, duas versões
 python3 variantes.py imagem    # variantes.png
 ```
 `capa_variantes.py` faz as capas, `atlas_variantes.py` os três ladrilhos novos (pano com costura, miolo do pano e beira da asa) em blocos vazios do atlas; o resto da imagem não muda um pixel.

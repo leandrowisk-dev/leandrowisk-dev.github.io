@@ -95,7 +95,7 @@ Depois de `materiais.py trocar`, rode `imagens` e `gifs`: os dois leem o `.glb` 
 O `modelo.py` regrava os modelos sem textura e sem ações.
 
 ## Ações novas (em separado)
-`attack_2`, `attack_wide` e `carry-loop` estão em `acoes/lacaio_acoes.glb` (200 KB): o mesmo esqueleto de 58 ossos, sem malha. Os `.glb` e `.fbx`
+`attack_2`, `attack_wide`, `carry-loop` e `death_elite` estão em `acoes/lacaio_acoes.glb` (320 KB): o mesmo esqueleto de 58 ossos, sem malha. Os `.glb` e `.fbx`
 prontos continuam só com as sete ações de antes. 30 qps, no lugar; tempo do quadro q = (q - 1) / 30. Coordenadas em mm, com o lacaio de frente para
 -Y e a esquerda dele em +X; no glTF (Godot, three.js), a frente é +Z e a altura é Y.
 
@@ -104,6 +104,7 @@ prontos continuam só com as sete ações de antes. 30 qps, no lugar; tempo do q
 | `attack_2` | 37 | 1,20 | não | 13 (0,40 s) | 12–15 | do 20 |
 | `attack_wide` | 43 | 1,40 | não | 17–18 (0,55 s) | 13–23 | do 28 |
 | `carry-loop` | 91 | 3,00 | sim | | | |
+| `death_elite` (**só para o elite**) | 86 | 2,83 | não, segure o fim | | | |
 
 Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°). Os dois golpes começam e acabam no quadro 1 do `idle-loop`.
 
@@ -134,6 +135,26 @@ Meio do fio / ponta da ferramenta: distância à frente da origem e altura.
 A bacia passa 24 mm de um lado para o outro por baixo da pedra. A roçadoura fica deitada no chão, entre os pés, com a lâmina para a frente.
 Entre no loop com mistura de 0,35 s. A ferramenta vai das mãos ao chão nesse tempo: esconda a troca com a poeira da pedra.
 
+### `death_elite`: só para o elite
+É a `death` aprovada, osso por osso; só a capa, o linho e a ferramenta caem de outro jeito. Toque-a na malha `elite`; `comum`, `rala` e `remendada`
+continuam com a `death`. Está também nos arquivos `lacaio-do-ermo_variantes*`. Prova, ao lado da `comum`: `animacoes/death_elite_folha.png`.
+
+| Baque | Quadro | Segundo |
+|---|---|---|
+| Cabo e lâmina no chão | ~17 | 0,53 |
+| Bacia | 19 | 0,60 |
+| Crânio | 36 | 1,17 |
+| Ponta esquerda da asa no chão | 38 | 1,23 |
+| Ponta direita dobra sobre o monte | 47 | 1,53 |
+| A direita sobe um palmo e volta a encostar | 57 | 1,87 |
+| Capa parada / tudo parado | 66 / 73 | 2,17 / 2,40 |
+| **Apagar o risco** | 44 → 72 | 1,43 → 2,37 |
+
+- No fim, a beira esquerda da asa fica a 2 mm do chão (na `death`, a 177) e a direita encosta nos ossos, a 93 de altura (antes 210).
+- A lâmina deita rente ao chão: 0 no fim e 1,7 para dentro no pior quadro, o 8, que é o apoio da `death` (antes 20).
+- A palha de baixo cede, coberta pela asa: até 68 abaixo do piso no lado esquerdo e ~140 dentro do monte. Num piso transparente ou vazado, isso aparece.
+- No baque, só no 38, a asa raspa 25 no pé caído. Parada, as franjas de baixo cruzam a testa do crânio.
+
 ### Medidas (todos os quadros, mm, cheia / leve)
 | | `attack_2` | `attack_wide` | `carry-loop` |
 |---|---|---|---|
@@ -159,7 +180,7 @@ Entre no loop com mistura de 0,35 s. A ferramenta vai das mãos ao chão nesse t
 
 ### Juntar e refazer
 ```
-python3 acoes_novas.py anexar BASE.glb SAIDA.glb   # cola as três ações num .glb com este esqueleto; o resto não muda
+python3 acoes_novas.py anexar BASE.glb SAIDA.glb   # cola as quatro ações num .glb com este esqueleto; o resto não muda
 python3 acoes_novas.py resolver TRAB [ação ...]    # calcula as poses
 python3 acoes_novas.py medir TRAB [ação ...]       # régua: cheia e leve, com a roçadoura comum e a do elite
 python3 acoes_novas.py tabela TRAB ação [elite]    # posição da lâmina quadro a quadro

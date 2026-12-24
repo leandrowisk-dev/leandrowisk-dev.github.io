@@ -1,6 +1,6 @@
 """As variantes do Lacaio num arquivo só: `comum`, `rala`, `remendada` e `elite`. Ver variantes.md.
 
-    python3 variantes.py glb [cheia|leve]     # lacaio-do-ermo_variantes.glb e lacaio-do-ermo_variantes_leve.glb, com as dez ações
+    python3 variantes.py glb [cheia|leve]     # lacaio-do-ermo_variantes.glb e lacaio-do-ermo_variantes_leve.glb, com as dez ações e a death_elite
     python3 variantes.py fbx                  # os .fbx, a partir desses .glb
     python3 variantes.py medir [ação ...]     # régua: as dez ações nas quatro malhas (LACAIO_FIOS processos, LACAIO_TRAB pasta)
     python3 variantes.py imagem               # variantes.png
@@ -225,7 +225,7 @@ class Arquivo:
 
 
 def _acoes(pr):
-    """As sete aprovadas e as três novas: [(nome, [(osso, via, tempos, valores)])], valores como estão nos arquivos."""
+    """As sete aprovadas e as de acoes_novas.py: [(nome, [(osso, via, tempos, valores)])], valores como estão nos arquivos."""
     out = []
     for arq in (N.GLB[pr.versao], N.SAIDA):
         j, b = N.ler_glb(arq)
@@ -351,6 +351,7 @@ def fazer_glb(versoes=VERSOES):
 # ==========================================================================
 N.TIPO[5122] = np.int16                                       # as rotações deste arquivo vêm em 16 bits
 ACOES = ("idle-loop", "walk-loop", "run-loop", "attack", "attack_2", "attack_wide", "hit", "carry-loop", "spawn", "death")
+SO_DO = {"death_elite": "elite"}                             # ação feita para uma malha só
 
 
 class Modelo(N.Modelo):
@@ -381,10 +382,10 @@ def poses(versao, acao):
 
 
 def _medir_uma(versao, malha, acao, saida):
-    A = N.A
-    A.Modelo, A.ler = (lambda _, v: Modelo(v, malha)), (lambda _, n: poses(versao, n))
-    r = A.medir_uma(None, versao, acao) | {"malha": malha}
-    if acao == "death":                                       # deitada: altura da capa (e da asa) no último quadro
+    A, regua = N.A, "death" if acao.startswith("death") else acao
+    A.Modelo, A.ler = (lambda _, v: Modelo(v, malha)), (lambda _, n: poses(versao, acao if n == regua else n))
+    r = A.medir_uma(None, versao, regua) | {"malha": malha, "acao": acao}
+    if acao.startswith("death"):                                     # deitada: altura da capa (e da asa) no último quadro
         m = Modelo(versao, malha)
         M = poses(versao, acao)
         z = m.pele(M, len(M["sec_arma"]) - 1)[np.unique(m.F[m.peca["capa"]])][:, 2] * 1000
@@ -401,7 +402,7 @@ def medir(acoes=ACOES, pasta=None):
     import subprocess
     import tempfile
     pasta = pathlib.Path(pasta or os.environ.get("LACAIO_TRAB") or tempfile.mkdtemp())
-    casos = [(v, m, a) for a in acoes for v in VERSOES for m in MALHAS]
+    casos = [(v, m, a) for a in acoes for v in VERSOES for m in MALHAS if SO_DO.get(a, m) == m]
     fila, vivos = [c for c in casos if not (pasta / f"var_{'_'.join(c)}.json").exists()], []
     while fila or vivos:
         while fila and len(vivos) < int(os.environ.get("LACAIO_FIOS", 2)):
@@ -533,7 +534,7 @@ def principal(a):
         for v in a[1:] or VERSOES:
             fazer_fbx(v)
     if a[0] in ("medir", "tudo"):
-        medir(a[1:] or ACOES)
+        medir(a[1:] or ACOES + tuple(SO_DO))
     if a[0] in ("imagem", "tudo"):
         fazer_imagem()
 
