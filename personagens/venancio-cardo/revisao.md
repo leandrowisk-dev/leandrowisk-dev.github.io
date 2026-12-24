@@ -84,3 +84,42 @@ Conferidos na câmera do jogo (33° de cima, ~150 px) ou, quando indicado, de pe
 - **Rodada 3** (21/12): modelo aprovado; correção de documentação, resolvida.
 - **Rodada 4** (22/12): aprovado com ressalvas, com pano, capuz, capa, cajado, armadura e animações novos e a entrada dos 6 kits.
   Dez itens obrigatórios, todos resolvidos na rodada 5.
+
+## Versão leve, kits 0 a 3 — 2026-12-24
+
+**Veredito:** CORREÇÕES NECESSÁRIAS (uma peça: `arma_t2`)
+
+O corpo e as outras 21 peças são fiéis à cheia e servem ao jogo. A arma do nível 2 ficou para trás: durante esta revisão a cheia passou a ter sete velas
+(commit `97b5e3e`) e a leve continua com cinco. O `corpo.glb` da leve também foi trocado no meio (21:57); medi e olhei de novo, e está bom.
+
+### Limites
+| Item | Status | Observação |
+|---|---|---|
+| Triângulos | ✅ | Corpo 16 250. Kits inteiros: 26 966, 29 866, 29 847 e 29 711. Pior mistura: 29 916 |
+| Draws e materiais | ✅ | 1 malha e 1 material por arquivo; 7 draws com tudo vestido |
+| Esqueleto | ✅ | 91 ossos, mesma ordem, hierarquia, T-pose e amarração; pesos somam 1, até 4 por ponto |
+| Ações do `corpo.glb` | ✅ | As 10, com valores iguais aos da cheia |
+| Nomes | ✅ | Arquivos e malhas das peças iguais. No corpo a malha chama-se `corpo`; na cheia, `corpo.001` |
+| Caminhos de máquina | ✅ | Nenhum |
+
+### Fidelidade
+| Item | Status | Observação |
+|---|---|---|
+| Kits 0, 1 e 3 a 52°, 45°, de costas e de perto | ✅ | Mesma silhueta, cor, metal, luz da runa e dos olhos. Costura, barra e pesponto ficam |
+| Kit 2 | ❌ | Correção 1. Coroa, ombreiras, braços, pernas e pés estão bons |
+| Misturas (duas, com peças dos níveis 0 a 3) | ✅ | Nenhuma fresta nova entre peças de níveis diferentes, nada solto |
+| Ações pedidas, as nove | ✅ | Nenhum buraco nem peça a furar o pano que a cheia não tenha. Pano, manga e escapulário dobram igual |
+| Avesso | ✅ | Escuro no capuz, na manga e sob a saia, também na `death` vista rente ao chão. Nenhuma mancha clara |
+
+**Como olhei.** Cheia e leve lado a lado, mesma luz e câmera: 16 pares parados, 16 em ação, 16 de perto e 6 de confirmação com o corpo novo. Além disso, medi a
+diferença de profundidade, contorno e cor entre as duas nas nove ações e no `idle-loop`, de seis lados, a cada 4 a 7 quadros, nos quatro kits e numa mistura.
+Fora do castiçal, o maior afundamento é de 1 cm² e o contorno não muda em nenhuma mancha de mais de 1 cm. Não testei dentro da engine.
+
+### Correções
+1. **[Modelador] `arma_t2.glb` da leve tem 5 velas e a cheia tem 7.** A armação também é mais estreita, e a diferença vê-se a 52°. A tabela de velas do `LEIA.md` já é a de
+   sete: o jogo acenderia chamas no ar. → `python3 kits/leve.py --nivel 2 --encaixes arma`. Conferir: sete velas nas posições da tabela, até 3 950 triângulos.
+
+### Observações menores (não bloqueiam)
+- **[Modelador] `LEIA.md`, "Leve":** com o corpo novo, o teto do corpo e a pior mistura mudaram (16 210 → 16 250; 29 850 → 29 916). Sobram 84 triângulos.
+- De muito perto, a trama do pano some, como o `modelo.md` avisa. Em troca, a leve não mostra os riscos claros na manga nem a dobra escura na barra (`attack_2` 22)
+  que a cheia mostra.
