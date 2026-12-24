@@ -1,0 +1,19 @@
+# Elvira Moreiras, "a Espreita" (Vizinha) — Pedido
+
+- **Data:** 2026-12-24.
+- **Origem:** encomenda do Estúdio de Jogos para Vilar do Ermo, `jogos/vilar-do-ermo/encomendas.md` (branch do Estúdio de Jogos), seção D, nº 26. Hoje o jogo usa uma camponesa disfarçada no lugar dela.
+- **Quem:** tecedeira de linho, 42 anos, 1,58 m, que sai à rua com a vassoura. Prioridade 6 de 8.
+- **Papel:** inimiga do necromante Venâncio Cardo, o vilão. Fraca e numerosa, foge cedo, aparece repetida na tela.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve.
+- **Versão leve (a mais usada):** até 5.000 triângulos, uma malha, um material, textura 512, até 64 ossos, `_leve.glb` até 1,2 MB.
+- **Variações:** cor da saia, do lenço, das riscas do avental e do cabelo, sem mudar a silhueta (ver roteiro).
+- **Ações:** `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `alert`, `death`, sem extras. Todas no lugar, sem sair do ponto.
+- **Segundo do acerto desejado:** `attack` 0,45 s.
+- **Na ficha:** segundo exato do acerto e velocidade de andar e correr em m/s.
+
+## Regras
+Só adulta, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio).
+
+## Log
+- 2026-12-24 — Roteiro escrito.
+- 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.

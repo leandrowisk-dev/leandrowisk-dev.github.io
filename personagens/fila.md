@@ -16,9 +16,9 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | na fila |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` | na fila |
 | 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | na fila |
-| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | roteiro |
+| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenho |
 | 6 | Venâncio: `breath`, `pit`, `shroud`, `harvest`. Lacaio: `carry-loop` | na fila |
-| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha (roteiro já em andamento) | na fila |
+| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha (roteiro pronto) | na fila |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias | na fila |
 
 Item aprovado não muda nome de osso, ação ou arquivo sem aviso. Ação nova do Venâncio é feita uma vez no esqueleto e vale para a cheia e a leve.

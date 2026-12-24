@@ -1,0 +1,22 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-24T15:22:12+00:00",
+      "fim": "2026-12-24T15:22:12+00:00",
+      "estado": "concluido",
+      "nota": "Encomenda do jogo"
+    },
+    "roteirista": {
+      "inicio": "2026-12-24T15:22:12+00:00",
+      "fim": "2026-12-24T15:22:12+00:00",
+      "estado": "concluido",
+      "nota": "Roteiro aprovado"
+    },
+    "designer": {
+      "inicio": "2026-12-24T15:22:12+00:00",
+      "estado": "em_andamento",
+      "nota": "Desenho do personagem"
+    }
+  },
+  "atualizado": "2026-12-24T15:22:12+00:00"
+}

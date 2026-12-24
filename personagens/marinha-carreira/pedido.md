@@ -1,0 +1,19 @@
+# Marinha Carreira, "a Poeira" (Corredeira) — Pedido
+
+- **Data:** 2026-12-24.
+- **Origem:** encomenda do Estúdio de Jogos para Vilar do Ermo, `jogos/vilar-do-ermo/encomendas.md` (branch do Estúdio de Jogos), seção D, nº 24. Hoje o jogo usa uma camponesa disfarçada no lugar dela.
+- **Quem:** moça de recados adulta, 25 anos, 1,58 m, magra. Prioridade 8 de 8.
+- **Papel:** inimiga do necromante Venâncio Cardo, o vilão. Dá a volta e vai direto nele; aparece repetida na tela.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve.
+- **Versão leve (a mais usada):** até 5.000 triângulos, uma malha, um material, textura 512, até 64 ossos, `_leve.glb` até 1,2 MB.
+- **Variações:** cor da capinha, da saia, do cabelo e do fio da trança, sem mudar a silhueta (ver roteiro).
+- **Ações:** `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `alert`, `death`, sem extras. Todas no lugar, sem sair do ponto. A corrida é a mais importante dela.
+- **Segundo do acerto desejado:** `attack` 0,40 s.
+- **Na ficha:** segundo exato do acerto e velocidade de andar e correr em m/s.
+
+## Regras
+Só adulta, e tem de ler como adulta mesmo de longe; sem sangue, sem sexualização (saia pelo joelho, sempre sobre calça fechada), nenhum verde-água (cor do Venâncio).
+
+## Log
+- 2026-12-24 — Roteiro escrito.
+- 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.

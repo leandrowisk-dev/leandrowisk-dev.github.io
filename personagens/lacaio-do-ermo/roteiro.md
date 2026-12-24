@@ -91,6 +91,8 @@ Falas de Venâncio para ele:
 - **Os outros roçadores:** trabalham em linha, lado a lado, como na estrada. Nunca se atropelam.
 - **Mécia Andrade:** levou-lhes caldo naquele inverno e lembra que um deles cantava. Não o disse a
   Venâncio; na vila, pergunta se alguém guardou o nome.
+- **Dórdia Salgueiro, "a Ladainha":** anda pelas aldeias a perguntar quem saiu para roçar e não voltou. Já achou nove nomes dos
+  vinte e três, mas não sabe qual osso é de quem: diz um, espera, diz outro. Venâncio não sabe da conta dela.
 - **Os camponeses de Vilar do Ermo:** para ele são o que está no caminho, sem ódio. Se largam a
   ferramenta e saem da frente, não os toca.
 
@@ -126,3 +128,4 @@ de boca fechada e com a ferramenta baixa**. Alguém cuidou dele.
 - 2026-12-23 — Venâncio agora é o vilão: o caminho que o lacaio abre vai até a vila, e o cuidado
   do dono lê como posse (Resumo, papel, História, nome, Motivações, falas, Relações). Âncoras e
   gestos não mudaram.
+- 2026-12-24 — Relações: Dórdia Salgueiro, que já achou nove dos vinte e três nomes.

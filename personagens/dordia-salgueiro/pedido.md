@@ -1,0 +1,19 @@
+# Dórdia Salgueiro, "a Ladainha" (Rezadeira) — Pedido
+
+- **Data:** 2026-12-24.
+- **Origem:** encomenda do Estúdio de Jogos para Vilar do Ermo, `jogos/vilar-do-ermo/encomendas.md` (branch do Estúdio de Jogos), seção D, nº 22. Hoje o jogo usa a Constança disfarçada no lugar dela.
+- **Quem:** encomendadeira de almas, 48 anos, 1,60 m, que chama os mortos pelo nome. Prioridade 2 de 8.
+- **Papel:** inimiga do necromante Venâncio Cardo, o vilão. Alvo urgente: solta um lacaio se ninguém a interrompe.
+- **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve.
+- **Versão leve:** até 5.000 triângulos, uma malha, um material, textura 512, até 64 ossos, `_leve.glb` até 1,2 MB.
+- **Ações:** `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `alert`, `death`, mais `call-loop` (braços abertos) e `call_end`. Todas no lugar, sem sair do ponto. No jogo, o chamado inteiro dura hoje 2,47 s.
+- **Segundo do acerto desejado:** `attack` 0,50 s, fraco (empurrão com a palma direita).
+- **Na ficha:** segundo exato do acerto e velocidade de andar e correr em m/s.
+
+## Regras
+Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio). A chama da vela é amarela, de cera. O lacaio solto apaga e assenta no chão; não sai luz dela.
+
+## Log
+- 2026-12-24 — Roteiro escrito.
+- 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.
+- 2026-12-24 — Roteiro aprovado pelo Diretor. Vai ao Designer.
