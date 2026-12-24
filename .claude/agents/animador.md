@@ -93,6 +93,9 @@ de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
   arma com o quadril e os ombros, não torcendo o braço.
 - **Diga o que sabe.** Defeito visível conhecido se corrige antes de entregar;
   não entra na lista de "pontos fracos" de um personagem dito pronto.
+- **`alert` é "avistei você".** Em 0,15 s a cabeça vira para o inimigo, com
+  susto no corpo; até 0,45 s, pose forte com a arma; 0,9 a 1,3 s no total. Nada
+  de gesto de personalidade no lugar da reação.
 - **Ataques legíveis.** Pose de antecipação clara, golpe rápido (3 a 6
   quadros), pose de contato forte e volta para a guarda.
 

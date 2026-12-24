@@ -35,9 +35,8 @@
     },
     "animador": {
       "inicio": "2026-12-23T06:43:53+00:00",
-      "estado": "aprovado",
-      "nota": "Ataque de combate aprovado",
-      "fim": "2026-12-24T00:49:37+00:00"
+      "estado": "correcao",
+      "nota": "Refazendo o alerta"
     },
     "revisor": {
       "inicio": "2026-12-24T00:49:37+00:00",
@@ -50,6 +49,6 @@
       "nota": "Espera o ataque novo"
     }
   },
-  "atualizado": "2026-12-24T00:49:37+00:00",
-  "rodada": 5
+  "atualizado": "2026-12-24T02:12:42+00:00",
+  "rodada": 6
 }

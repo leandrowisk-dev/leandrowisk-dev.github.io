@@ -42,3 +42,27 @@ roupa e silhueta próprios. A arma é a ferramenta do ofício. Todos adultos.
 - 2026-12-23 — Lição para os outros oito: a borda de dentro da gola já deve nascer como fundo do vão (até 30 mm para dentro), nas duas versões, para não abrir fresta quando a cabeça vira.
 - 2026-12-23 — **Pedido do usuário:** o ataque parecia trabalho. Cada camponês passa a ter **oito ações**: o `attack` é de combate (alvo de pé, golpe no peito, ombro ou cabeça, investida e volta à guarda) e o gesto do ofício vira `work-loop`, que se repete. Vale mais que o `design.*` de cada um. Estêvão, Constança e Domingos: o `attack` antigo vira `work-loop`. Afonso e Sancha: o `attack` da funda e do arco já é de combate; falta o `work-loop` (Afonso chama as ovelhas com o chocalho; Sancha agacha e lê um rasto).
 - 2026-12-23 — **Prioridade do usuário:** primeiro as sete ações principais de todos. O `work-loop` não é prioridade: só entra já onde o gesto está pronto (Estêvão, Constança, Domingos, Maria); nos outros seis fica para o fim.
+
+## `alert` refeito (2026-12-24, pedido do usuário)
+O `alert` serve para mostrar ao jogador que **o camponês o avistou**. Os gestos do `design.md` de cada um (enxugar a mão,
+tocar no alecrim, ajeitar o chapéu, olhar para o vizinho) não dizem isso e duram demais. **Esta seção vale no lugar deles.**
+
+- **Duração:** 0,9 a 1,3 s. Até 0,15 s a cabeça vira de uma vez para a frente (o inimigo está à frente), com o susto no
+  corpo: ombros sobem, peso vai para trás. Até 0,45 s chega à pose forte, de arma apontada ou erguida. Segura cerca de
+  0,3 s e volta à pose 1 do `idle-loop`, sem tranco.
+- **Olhar** no inimigo do começo ao fim. Ninguém olha para o lado nem para o chão.
+- **Leitura:** a silhueta muda claramente a 52° e em tamanho pequeno. No `animacao.md`, diga o quadro da pose forte: dali o
+  jogo pode emendar direto na corrida ou no ataque.
+
+| Quem | Pose forte |
+|---|---|
+| Estêvão | abre os pés, o machado sobe atravessado no peito, queixo para a frente |
+| Constança | aponta o inimigo com o braço esquerdo esticado; a foice sobe atrás do ombro |
+| Domingos | aponta o martelo para o inimigo; a tenaz sobe à frente do peito |
+| Maria | recua um pé e abaixa a pá como lança, com o disco no inimigo |
+| Martim | leva um susto de corpo inteiro (o chapéu pula) e baixa o forcado para o inimigo |
+| Pero | ergue o mangual e abre o braço esquerdo de lado, barrando a passagem |
+| Catarina | mão esquerda em concha na boca, grita para a frente; a pá sobe na direita |
+| Guiomar | aponta o cutelo; a esquerda agarra o molho de chaves contra o corpo |
+| Afonso | agacha um pouco, aponta com a esquerda; a direita já ergue a funda |
+| Sancha | aponta com dois dedos da direita; o arco sobe na esquerda, na direção do inimigo |
