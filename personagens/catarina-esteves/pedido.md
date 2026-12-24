@@ -24,3 +24,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Golpe e alerta aprovados pelo Diretor. Voltam ao Animador: queda (braços erguidos e parados) e manga que fura o manto no ombro direito durante o golpe.
 - 2026-12-24 — Queda refeita: Diretor aprovou a atuação e o apoio no chão. Devolveu dois acertos de pano: saia do avesso na `death` 25–28 e borda do manto no `attack` 11–13.
 - 2026-12-24 — Saia e manto corrigidos; Diretor aprovou. Segue para o Revisor.
+- 2026-12-24 — Rodada 1 do Revisor: duas correções (saia armada em arco no fim da queda; remendo da leve é uma placa solta). O Diretor tinha deixado passar a saia. Modelador faz o remendo agora, Animador faz a saia depois do Estêvão.

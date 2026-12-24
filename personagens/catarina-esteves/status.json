@@ -26,9 +26,8 @@
     },
     "modelador": {
       "inicio": "2026-12-23T18:12:14+00:00",
-      "estado": "aprovado",
-      "nota": "Corpo e roupa aprovados",
-      "fim": "2026-12-23T21:08:40+00:00"
+      "estado": "correcao",
+      "nota": "remendo da saia na versão leve"
     },
     "materiais": {
       "inicio": "2026-12-23T21:08:40+00:00",
@@ -38,16 +37,15 @@
     },
     "animador": {
       "inicio": "2026-12-24T09:14:56+00:00",
-      "estado": "aprovado",
-      "nota": "7 ações aprovadas pelo Diretor",
-      "fim": "2026-12-24T12:27:51+00:00"
+      "estado": "correcao",
+      "nota": "saia no fim da queda"
     },
     "revisor": {
       "inicio": "2026-12-24T12:27:51+00:00",
-      "estado": "em_andamento",
-      "nota": "Na fila do Revisor"
+      "estado": "correcao",
+      "nota": "2 correções"
     }
   },
-  "atualizado": "2026-12-24T12:27:51+00:00",
-  "rodada": 4
+  "atualizado": "2026-12-24T13:05:19+00:00",
+  "rodada": 7
 }

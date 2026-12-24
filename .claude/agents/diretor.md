@@ -108,7 +108,8 @@ Antes de tudo, leia `estudio/guias/metodo-estudio.md`: ele vale para todos os se
      a 45°), não em miniatura: braços, mãos, arma e pano. Só aprova o que olhou
      assim;
    - olha a pose final da `death` com chão e sombra (`estudio/ver_queda.py`):
-     cabeça e braços apoiados;
+     cabeça e braços apoiados, pano caído (saia entre as pernas, capuz, barra da
+     camisa no quadril), nada armado no ar;
    - confere que todos os arquivos da tabela existem.
 
 12. **Fechamento.**
