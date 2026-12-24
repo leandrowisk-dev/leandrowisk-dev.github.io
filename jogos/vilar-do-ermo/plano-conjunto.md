@@ -108,3 +108,11 @@ Arquivo `personagens/venancio-cardo/acoes/venancio_acoes.glb` (1,9 MB, só esque
 O castiçal `arma_t2` tem 5 velas; as outras 2 vêm depois. Até lá a regra conta 7. A seguir: `dash`, `scythe_spin`, `ult_white_night`.
 
 **Venâncio leve, kits 0 a 3 (2026-12-24):** `personagens/venancio-cardo/kits/glb_leve/`, 23 arquivos, no branch deles. Vestido, até 29 850 triângulos e 7 desenhos; `corpo.glb` 2,4 MB, peças de 0,1 a 0,5 MB. Mesmos 91 ossos e nomes. As 13 ações novas colam de `acoes/venancio_acoes.glb`. Não ligar o descarte de faces de trás. Falta a conferência do Revisor deles. **Entra na fatia 0**, com as ações novas.
+
+**Desenhos das levas 4 a 7 prontos (2026-12-24), nada modelado:** `personagens/venancio-cardo/kits/design-armas-novas.md` e `personagens/gigante-do-ossario/design.md`, no branch deles. Decidido:
+- **Arma curta e gesto de cajado** (`cast`, `summon`, `order`, `pit`, `shroud`, `ult_white_night`): o báculo surge na mão dele em luz fria durante o gesto e some no fim, com a arma curta escondida. A luz é do jogo.
+- **Gadanha:** o corpo alcança 1,7 m; o rastro da lâmina leva o golpe a 2,6 m. Se não se ler, baixar o número.
+- **Mão esquerda:** Rolo, Candeia e Relicário pendem da anca. Arma e objeto: 8 desenhos no total.
+- **Matraca:** osso novo `sec_matraca_1` (92 ossos). Eles avisam no dia.
+- **Gigante do Ossário:** arco de ossos que anda, com vão por onde se passa; 7 730 triângulos na leve, esqueleto próprio, uma pisada a cada 1,5 s.
+- **Nome:** "Relicário", sem "de prata".
