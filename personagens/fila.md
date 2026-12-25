@@ -7,17 +7,18 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 
 | # | Essencial | Estado |
 |---|---|---|
-| 1 | `drink` e o frasco da poção de vida | animação em curso; frasco em conceito, para o usuário escolher |
+| 1 | `drink` e o frasco da poção de vida | animação em curso; o usuário escolheu o frasco A (de bojo), no modelo |
 | 2 | `staff_bolt`, o tiro do Cajado | a seguir à `drink` |
-| 3 | Uma pintura para a Do Claustro e uma para a Foice | mostradas ao usuário; recomendamos a 3 nas duas |
+| 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo e pintura prontos |
 | 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
-| 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história primeiro |
-| 7 | Armadura com pano próprio: manto comprido e capuz alto | desenho e conceito, para o usuário aprovar |
+| 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história e desenho prontos; modelo a seguir ao Livro proibido |
+| 7 | Armadura com pano próprio: manto comprido e capuz alto | duas ideias desenhadas (A recomendada); conceito em curso, para o usuário escolher |
 | 8 | Lobo | desenhado |
 | 9 | Gralha | desenhada |
+| 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |
 
-**Acabar e parar:** modelo do Livro proibido; `hit` do Egas; conceito do Couro da Cova; a ronda atual da Senhorinha.
+**Acabar e parar:** modelo do Livro proibido; `hit` do Egas; a ronda atual da Senhorinha.
 **Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, depois da ronda a Senhorinha; mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
 **Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
 

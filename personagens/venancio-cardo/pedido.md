@@ -75,3 +75,4 @@
 - 2026-12-25 — Pintura da Varinha aprovada pelo Diretor (segue a prancha). Vai ao Revisor junto com `wand_1` e `wand_2`.
 - 2026-12-25 — Desenhadas duas ideias para a armadura com pano próprio: A, Manto de Finados (sino e capuz em arco), e B, Manto do Cardo. O Designer recomenda a A. Vão a conceito, para o usuário escolher.
 - 2026-12-25 — Conceitos enviados ao usuário: frasco da poção (A, bojo, e B, ampola na garra) e linha Da Cova, com um visual só.
+- 2026-12-25 — **O usuário escolheu o frasco A (de bojo), aprovou a armadura Da Cova da prancha e aceitou a pintura 3 na linha Do Claustro e a 3 na Foice.** O frasco vai já ao modelo; a Da Cova, depois do essencial.
