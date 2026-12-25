@@ -189,3 +189,24 @@ toca nos quadros 15 a 17, 24 e 35.
 **Para o jogo:** o disco anda até 1,15 m por quadro entre o 24 e o 26. A colisão tem de varrer o arco de um quadro ao outro; testar só a posição do quadro falha o alvo.
 
 **Como olhei.** Renders próprios das duas versões, a 52° e 45°, de frente, de lado e de costas, mais closes. Pés, emenda, percurso da pá e contato com a roupa medidos em todos os quadros. Não testei na engine.
+
+## Rendição (2026-12-25)
+
+**Veredito:** APROVADO
+
+| Item | Status | Observação |
+|---|---|---|
+| Inspetor e peso | ✅ | Sem problemas nas duas versões; leve com 1,20 MB. Onze ações, iguais na cheia, na leve e nos `.fbx`. Nenhum osso, ação ou ficheiro mudou de nome |
+| Lê como rendição, a 52° e a 64 px | ✅ | Pá no chão à frente dela, em pé, palmas abertas à cintura. Não se confunde com `alert` nem `hit`, em que a pá está nas mãos. Sem humilhação: a dobra é para pousar a pá, e ela volta a endireitar-se |
+| Pá | ✅ | Disco no chão no 20, cabo no 41, parada no 46, a 0 mm do chão; no laço mexe até 0,5 mm (leve). A 27 cm do pé. Não cruza roupa, corpo nem pé em nenhum quadro |
+| Pés | ✅ | Apoiados o tempo todo; deslizam até 0,4 mm por quadro |
+| Emendas | ✅ | `hit`→`yield`, `yield`→`yield-loop` e o fecho do laço: 0,00 mm. Mistura de 0,15 s a partir de 13 pontos do `idle-loop`: pés até 0,5 mm por quadro, sem salto, pá fora da roupa |
+| Nesga na barra do avental, 28 a 36 | ✅ | Não se vê a 52°, de frente nem dos dois lados a 45°, nem de perto |
+| Ações antigas | ✅ | Malha, pintura e as nove ações iguais às do commit anterior (0,00 mm), nas duas versões |
+| Tempos do `animacao.md` | ✅ | Conferem com o ficheiro |
+
+**Observações menores (não bloqueiam)**
+1. **[Animador] `.fbx`, já era assim antes:** relido no Blender, a ponta da saia fica até 10 mm fora do `.glb` no `yield`, 16 no `attack_2` e 57 na `death` (`sec_saia_*2`, nos quadros em que a saia tem escala desigual).
+   O `animacao.md` diz 0,02 mm. Pode ser do leitor do Blender. Só interessa a quem usar o `.fbx`: conferir na engine ou corrigir a frase.
+
+**Como olhei.** Renders próprios da cheia a 52° e da leve a 25° e a 64 px, de quatro lados; pés, pá, emendas e contatos medidos em todos os quadros das duas versões. Não testei na engine.

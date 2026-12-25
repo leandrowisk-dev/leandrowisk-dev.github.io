@@ -135,7 +135,7 @@ como *Capsule Collider*, *Gravity* 0,5 e *Damping* 0,4. Deixe a `death`, o `yiel
 
 ## Tocar
 Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. Não testei os arquivos dentro de Godot, Unity ou three.js;
-reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,02 mm, no `.glb` e no `.fbx`.
+reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,02 mm, no `.glb` e no `.fbx`. Exceção, achada na revisão: no `.fbx` relido pelo Blender, a ponta da saia sai do lugar (10 mm no `yield`, 16 no `attack_2`, 57 na `death`). O `.glb` está certo.
 
 Os `sec_saia_*` e o `sec_avental` trazem chaves de **escala e de posição**. Não filtre esses canais na importação, senão a saia sai do lugar.
 Todo `sec_*` tem giro, posição e escala gravados nas onze ações, mesmo quando não muda (no `yield` e no `yield-loop` da `_leve.glb` faltam só os que nunca saem da posição de descanso, em ação nenhuma: não há nada a herdar): ao trocar de ação, o pano nunca herda a deformação da anterior.

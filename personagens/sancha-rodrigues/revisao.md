@@ -82,3 +82,27 @@ O ciclo não emenda direto com o `idle-loop`, por ser outra pose: depende das mi
 2. **[Modelador] Flecha da mão, nas duas versões:** o verso das três penas está 14 a 15 mm fora do lugar e aparece como três lâminas escuras soltas ao lado delas. Nas flechas da aljava o desvio é de 1,4 mm, e a
    flecha solta não tem o defeito. Já existia e escapou-me na rodada 1, porque renderizei o material com uma face só. A 52°, no tamanho do jogo, é um risco de um pixel. Agora a flecha fica sempre à vista no recuo: vale corrigir.
 3. **[Animador] `animacao.md`, `walk_back-loop`:** diz que o pé esquerdo fica sempre do lado do inimigo. Não fica: do 12 ao 22 passa até 23 cm para trás do direito, como numa marcha normal. O movimento está bom; corrigir o texto.
+
+## Rendição (2026-12-25)
+
+**Veredito:** APROVADO, com uma linha do `animacao.md` a corrigir antes de o jogo pôr o som (observação 1)
+
+| Item | Status | Observação |
+|---|---|---|
+| Inspetor e peso | ✅ | Sem problemas nas duas versões; leve com 1,03 MB. Dez ações, iguais na cheia, na leve e nos `.fbx`. Nenhum osso, ação ou ficheiro mudou de nome |
+| Lê como rendição, a 52° e a 64 px | ✅ | É a mais clara das três: braços abertos, arco no chão. Não se confunde com `alert` nem `hit`. Em pé, de cabeça erguida |
+| Arco pousado | ✅ | Bate no 37, para no 43 e fica a 3 mm do chão (1 na leve), a 13 cm do pé. Não cruza roupa, corpo nem pé em nenhum quadro |
+| Arco a cair, 27 a 36 | ⚠️ | A ponta de baixo não toca o chão: observação 1 |
+| Pés | ✅ | Deslizam até 0,3 mm por quadro |
+| Emendas | ✅ | `hit`→`yield`, `yield`→`yield-loop` e o fecho do laço: 0,00 mm. Mistura de 0,15 s a partir de 13 pontos do `idle-loop`: pés até 0,3 mm por quadro, sem salto |
+| Penas da flecha da mão | ✅ | O verso está agora a menos de 1 mm da face, nas duas versões (eram 9 a 15). As lâminas escuras sumiram. Fora esses vértices, a malha não mudou |
+| Texto da flecha solta | ✅ | `sec_arma` mais 90° em X local cai em cima da flecha da mão: 0,0 mm, no `attack` e no recuo |
+| Texto do `walk_back-loop` | ✅ | O pé esquerdo passa para trás do 12 ao 22, até 24 cm, como agora está escrito |
+| Ações antigas | ✅ | Cheia igual ao commit anterior; leve a menos de 0,16 mm, em todos os meios-quadros das oito ações |
+
+**Observações menores (não bloqueiam)**
+1. **[Animador] `yield`, a ponta do arco:** o `animacao.md` diz que ela toca o chão no 27 (0,87 s) e pede ali um som. No ficheiro, nesse quadro, está a **158 mm** do chão; trava no ar, roda, e só chega perto no 36 (29 mm). A 52° não se nota,
+   porque parece apoiada; de perfil, vê-se o vão e a sombra separada. → O mais simples: tirar do texto o toque e o som de 0,87 s, e deixar só o baque de 1,20 s, que está certo. Se reabrir a ação: ponta a 10 mm ou menos do chão do primeiro toque
+   (28, pela queda) até o 37.
+
+**Como olhei.** Renders próprios a 52°, a 12° e a 64 px, de quatro lados; closes das penas antes e depois; pés, arco, emendas e contatos medidos em todos os quadros das duas versões. Não testei na engine.

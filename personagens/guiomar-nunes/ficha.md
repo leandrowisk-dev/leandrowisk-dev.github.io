@@ -28,7 +28,7 @@ Altura 1,60 m, 64 ossos (52 Mixamo e 12 extras), uma malha e um material.
 | Cheia | 17 863 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 992 | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (9), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta, render-se e rendida. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
 **Ataque:** Empurra com a tampa (quadros 9 e 10), abre a guarda e desce o cutelo por cima. Acerta no quadro 14 (0,43 s).
 

@@ -29,3 +29,4 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Queda refeita, corpo apoiado no chão. Diretor olhou com chão e sombra e quadro a quadro e aprovou. Volta ao Revisor.
 - 2026-12-24 — Rodada 3 do Revisor: aprovado. Ficha escrita.
 - 2026-12-25: rendição (`yield` e `yield-loop`) aprovada pelo Diretor. Falta a revisão.
+- 2026-12-25: Revisor aprovou a rendição.

@@ -28,7 +28,7 @@ Altura 1,76 m, 64 ossos (52 Mixamo e 12 extras), uma malha e um material.
 | Cheia | 17 952 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 996 | 512 | vários na tela, celular |
 
-**Animações (8), iguais nas duas:** parado, andar, correr, ataque, dano, morte, alerta e trabalho. Prévias em
+**Animações (11), iguais nas duas:** parado, andar, correr, ataque, segundo golpe, dano, morte, alerta, trabalho, render-se e rendida. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
 **Ataque:** Varre com a pá de cima para baixo, da esquerda para a direita dela. Acerta no quadro 14 (0,43 s).
 

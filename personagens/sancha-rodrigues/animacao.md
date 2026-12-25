@@ -13,7 +13,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `hit` | 1–16 | 0,50 | não | 0 | encolhe o pescoço, vira o ombro E à pancada e recolhe o arco ao peito no 5; um passo curto para trás |
 | `alert` | 1–37 | 1,20 | não | 0 | avistou-o: a cabeça vira de estalo no 4–5, o corpo encolhe e o pé D recua 33 cm; **pose forte no 13**, arco erguido para o inimigo e dois dedos da direita a apontá-lo; segura até o 22; volta 23–37 |
 | `death` | 1–76 | 2,50 | não, segure o fim | 0 | recua um passo 2–8 e fica numa perna só, muito direita; a mão E abre no 10 e o arco cai, bate no 20 e para no 32; o joelho E cede 15–24; anca no chão no 24, mão E no 26, costas no 32, cabeça no 34; braço D estendido além da cabeça no 39; a mão E acha a trança 45–57; a cabeça cai para a esquerda no 64; tudo parado do 67 |
-| `yield` | 1–66 | 2,17 | não | 0 | rende-se: estende o arco para o lado esquerdo, abre os dedos e **solta-o no 18**; a ponta de baixo toca o chão no 27 (0,87 s), **o arco cai inteiro no 37 (1,20 s, som)** e para no 43; a direita afasta-se da aljava, bem aberta |
+| `yield` | 1–66 | 2,17 | não | 0 | rende-se: estende o arco para o lado esquerdo, abre os dedos e **solta-o no 18**; **o arco cai inteiro no 37 (1,20 s, som)** e para no 43; a direita afasta-se da aljava, bem aberta |
 | `yield-loop` | 1–181 | 6,00 | sim | 0 | rendida, com o peso numa perna só e o pescoço esticado: ainda escuta; a cabeça vai 24° para um lado e 30° para o outro, a medir a distância até a borda, e volta a ele; o arco fica no chão |
 
 ## `attack`: o tiro
@@ -41,7 +41,7 @@ O pé esquerdo vai à frente, do lado do inimigo, menos do 12 ao 22, em que pass
 - **Parar**: `idle-loop`, com mistura de 0,20 s.
 
 ## `yield` e `yield-loop`: a rendição
-A ferramenta é o arco (`sec_arco`, com `sec_arco_cima`, `sec_arco_baixo` e `sec_corda`). Sons: a ponta aos 0,87 s, baixo; **o baque aos 1,20 s**. A flecha da mão fica escondida nas duas ações, como no `idle-loop`.
+A ferramenta é o arco (`sec_arco`, com `sec_arco_cima`, `sec_arco_baixo` e `sec_corda`). Som: um só, **o baque aos 1,20 s**. A flecha da mão fica escondida nas duas ações, como no `idle-loop`.
 
 - **Entrar**: o `yield` parte de qualquer ponto do `idle-loop` (mistura de 0,15 a 0,20 s) e do fim do `hit` (sem mistura: é a mesma pose). De `walk-loop`, `run-loop` ou `attack`, passe
   primeiro pelo `idle-loop`. Toque-o uma vez só (`LoopOnce`, `clampWhenFinished`).

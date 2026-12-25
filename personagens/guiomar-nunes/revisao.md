@@ -120,3 +120,23 @@ Nenhuma.
 2. **[Modelador] Pontas do cinto nas costas:** ficam no ar, em V, em pé acima da saia. No tamanho do jogo não se nota.
 3. **[Animador] `death`, 56 a 60, de lado:** a barra da saia levanta-se do chão atrás e mostra as canelas, por poucos quadros.
 4. `animacao.md`, linha 32: trocar "cutelo" por "tampa" no 53. As menores da rodada 1 continuam valendo.
+
+## Rendição (2026-12-25)
+
+**Veredito:** APROVADO
+
+| Item | Status | Observação |
+|---|---|---|
+| Inspetor e peso | ✅ | Sem problemas nas duas versões; leve com 1,04 MB. Nove ações, iguais na cheia, na leve e nos `.fbx`. Nenhum osso, ação ou ficheiro mudou de nome |
+| Lê como rendição, a 52° e a 64 px | ✅ | Cutelo e tampa no chão, a direita aberta, a esquerda nas chaves. Não se confunde com `alert` nem `hit`, em que a tampa cobre o corpo. Direita e de queixo erguido: entrega tudo menos as chaves |
+| Cutelo e tampa | ✅ | O pé da tampa pousa no 46 e ela fica de chapa no 56; o cutelo para no 33. Os dois a menos de 1 mm do chão, a 44 e a 40 cm do pé. Não cruzam roupa, corpo nem pé em nenhum quadro |
+| Mão que afunda na saia, 47 a 55 | ✅ | Não se vê a 52°, de frente nem dos dois lados a 45°, mesmo de perto: lê-se como mão que aperta o cinto e as chaves |
+| Pés | ✅ | Deslizam até 0,3 mm por quadro |
+| Emendas | ✅ | `hit`→`yield`, `yield`→`yield-loop` e o fecho do laço: 0,00 mm. Mistura de 0,15 s a partir de 13 pontos do `idle-loop`: pés até 0,9 mm por quadro, sem salto, ferramentas fora da roupa |
+| Ações antigas | ✅ | Cheia igual ao commit anterior; leve a menos de 0,18 mm, em todos os meios-quadros das sete ações |
+| Tempos do `animacao.md` | ✅ | Conferem. No 26 o cutelo ainda está a 44 mm do chão e toca no 27: um quadro, não se ouve |
+
+**Observações menores (não bloqueiam)**
+1. **[Animador] `.fbx`, relido no Blender:** a ponta da saia fica até 8 mm fora do `.glb` no `yield`, nos quadros em que a saia tem escala desigual. Pode ser do leitor do Blender. Só interessa a quem usar o `.fbx`.
+
+**Como olhei.** Renders próprios da cheia a 52° e da leve a 25° e a 64 px, de quatro lados, com closes da mão; pés, ferramentas, emendas e contatos medidos em todos os quadros das duas versões. Não testei na engine.

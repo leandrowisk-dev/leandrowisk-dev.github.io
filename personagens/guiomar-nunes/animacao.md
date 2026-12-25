@@ -12,7 +12,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `hit` | 1–19 | 0,60 | não | 0 | a tampa sobe até a boca em três quadros; o tranco vem no 5 e dobra-lhe os joelhos |
 | `alert` | 1–37 | 1,20 | não | 0 | avistou-o: ombros e tampa sobem no susto 4–5; **pose forte no 13**: cutelo apontado, de braço esticado, a tampa fechada diante do corpo; segura até o 22; volta 23–37 |
 | `death` | 1–80 | 2,63 | não, segure o fim | 0 | joelho D no 17, joelho E no 20; a ponta do cutelo toca o chão no 22 e ele deita no 27; a tampa pousa de pé no 24 (som); as duas mãos na borda 31–45; o pé da tampa escorrega e ela cai de chapa no 50 (som); a madeira escorrega para a frente e para a esquerda dela, 50–63, e Guiomar estende-se de bruços no chão, rosto de lado, a mão E em cima da tampa e a D no chão; tudo parado do 72 |
-| `yield` | 1–86 | 2,83 | não | 0 | rende-se: estende o cutelo para o lado direito e abre os dedos no 13; **o cutelo bate no 26 (0,83 s, som)** e para no 33; a direita vai à borda da tampa 29, baixa-a e larga-a a um palmo do chão no 41; **o pé da tampa bate no 46 (1,50 s, som)** e ela tomba para a frente, **de chapa no 56 (1,83 s, som)**; a esquerda corre para as chaves 30–56; endireita-se com a direita aberta até o 70 |
+| `yield` | 1–86 | 2,83 | não | 0 | rende-se: estende o cutelo para o lado direito e abre os dedos no 13; **o cutelo bate no 27 (0,87 s, som)** e para no 33; a direita vai à borda da tampa 29, baixa-a e larga-a a um palmo do chão no 41; **o pé da tampa bate no 46 (1,50 s, som)** e ela tomba para a frente, **de chapa no 56 (1,83 s, som)**; a esquerda corre para as chaves 30–56; endireita-se com a direita aberta até o 70 |
 | `yield-loop` | 1–181 | 6,00 | sim | 0 | rendida, direita, a mão direita aberta ao lado; a esquerda não sai de cima das chaves e aperta-as mais do 70 ao 146, com o queixo a subir; cutelo e tampa ficam no chão |
 
 ## `attack`: a porta bate e a tranca cai
@@ -22,7 +22,7 @@ Alvo de pé, de 1,80 m, a cerca de 1 m. Dois acertos:
   É curto: aproxime-a a 1 m do alvo antes de tocar a ação.
 
 ## `yield` e `yield-loop`: a rendição
-As ferramentas são o cutelo (`sec_arma`) e a tampa (`sec_tampa`). **Sons: cutelo aos 0,83 s; pé da tampa aos 1,50 s; tampa de chapa aos 1,83 s, o mais forte.** As chaves (`sec_chaves`) não caem: ficam debaixo da mão.
+As ferramentas são o cutelo (`sec_arma`) e a tampa (`sec_tampa`). **Sons: cutelo aos 0,87 s; pé da tampa aos 1,50 s; tampa de chapa aos 1,83 s, o mais forte.** As chaves (`sec_chaves`) não caem: ficam debaixo da mão.
 
 - **Entrar**: o `yield` parte de qualquer ponto do `idle-loop` (mistura de 0,15 a 0,20 s) e do fim do `hit` (sem mistura: é a mesma pose). De `walk-loop`, `run-loop` ou `attack`, passe
   primeiro pelo `idle-loop`. Toque-o uma vez só (`LoopOnce`, `clampWhenFinished`).

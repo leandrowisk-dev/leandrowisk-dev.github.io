@@ -28,7 +28,7 @@ Altura 1,75 m, 64 ossos (52 Mixamo e 12 extras), uma malha e um material.
 | Cheia | 17 707 | 2048 | poucos na tela ou câmera perto |
 | Leve | 4 985 | 512 | vários na tela, celular |
 
-**Animações (7), iguais nas duas:** parado, andar, correr, ataque, dano, morte e alerta. Prévias em
+**Animações (10), iguais nas duas:** parado, andar, correr, ataque, recuo, dano, morte, alerta, render-se e rendida. Prévias em
 [animacoes/](animacoes/), quadros e valores em [animacao.md](animacao.md).
 **Ataque:** Tira a flecha da aljava, encaixa, puxa até o rosto e solta no quadro 22 (0,70 s). A flecha da mão some nesse quadro e o jogo cria `props/flecha.glb`; posição e direção em [animacao.md](animacao.md).
 
