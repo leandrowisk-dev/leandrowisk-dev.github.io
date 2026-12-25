@@ -16,9 +16,9 @@ LIVRO = DADOS.parents[1] / "livro/dados"
 # O livro descreve a build inteira; isto é o que ela já faz nesta leva (sem Vala, sem frio nos lacaios, sem Congelamento).
 AGORA = {
     "fogueira": {"passos": ["Derrube o primeiro", "Estale o corpo no meio dos outros", "Sem corpo? Abra uma Cova", "Colha o que sobrou e repita"]},
-    "fila_gelada": {"resumo": "O exército se ergue sozinho, e o seu cajado de geada atrasa quem ele cerca.",
-                    "passos": ["Ande atrás da fila: ela se ergue sozinha", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Quando a fila encolher, chame o Cortejo"],
-                    "fraco": "Não pode colher: sem lacaios, fica sem calor."},
+    "fila_gelada": {"resumo": "O exército volta depressa, e o frio atrasa quem ele cerca.",
+                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Quando a fila encolher, chame o Cortejo"],
+                    "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira."},
 }
 ABAS = ["tronco", "mortos", "osso", "cova"]
 

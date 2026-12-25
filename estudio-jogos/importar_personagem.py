@@ -12,6 +12,7 @@ Uso:
         [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
         [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
         [--acoes attack_1,order]   ações entregues à parte, em acoes/*.glb: entram no corpo, casadas pelo nome do osso
+        [--claro 0.7]        o branco do pano dele não passa disto (0 a 1): a luz do jogo o queimava; as armas ficam iguais
         [--modelo nome_leve]       outro .glb da pasta dele no lugar do padrão (ex.: um com várias malhas)
     python3 estudio-jogos/importar_personagem.py <jogo>      # sincroniza o elenco inteiro
 
@@ -247,7 +248,18 @@ def _fechar(gltf: dict, partes: list[bytes], pos: int) -> bytes:
             + cab + struct.pack("<I4s", pos, b"BIN\0") + b"".join(partes))
 
 
-def encolher(glb: bytes, lado: int) -> bytes:
+def apagar_o_branco(foto, claro: float):
+    """Só o que é claro desce: acima do joelho, o brilho é comprimido até `claro`. O escuro fica como estava, e a cor não muda."""
+    import numpy as np
+    from PIL import Image
+
+    px = np.asarray(foto.convert("RGB")).astype("float32") / 255.0
+    v, joelho = px.max(axis=2, keepdims=True), claro - 0.2
+    novo = np.where(v > joelho, joelho + (v - joelho) * (claro - joelho) / (1.0 - joelho), v)
+    return Image.fromarray((px * novo / np.maximum(v, 1e-4) * 255.0 + 0.5).astype("uint8"))
+
+
+def encolher(glb: bytes, lado: int, claro: float = 1.0) -> bytes:
     """O mesmo .glb com as texturas limitadas a `lado` pixels."""
     from PIL import Image
 
@@ -258,10 +270,13 @@ def encolher(glb: bytes, lado: int) -> bytes:
         v = gltf["bufferViews"][im["bufferView"]]
         ini = v.get("byteOffset", 0)
         with Image.open(io.BytesIO(bruto[ini:ini + v["byteLength"]])) as foto:
-            if max(foto.size) <= lado:
+            de_cor = claro < 1.0 and im.get("name", "").endswith("_cor")
+            if max(foto.size) <= lado and not de_cor:
                 continue
             formato = foto.format
             foto.thumbnail((lado, lado), Image.LANCZOS)
+            if de_cor:
+                foto = apagar_o_branco(foto, claro)
             novo = io.BytesIO()
             foto.save(novo, formato, **({"quality": 92} if formato == "JPEG" else {}))
             troca[im["bufferView"]] = novo.getvalue()
@@ -283,27 +298,35 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
     receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
     dados = fonte.ler(nome)
+    claro = 1.0 if "arma_" in nome or nome.startswith("props/") else float(opcoes.get("claro", 1.0))
+    selado = f"|claro {claro}" if claro < 1.0 else ""
     if destino.suffix != ".glb":
         receita = IMPORT_IMAGEM % (lado if "_cor." in nome else min(lado, LADO_DOS_DADOS))
-        marca = hashlib.sha1(dados + receita.encode()).hexdigest()
+        marca = hashlib.sha1(dados + (receita + (selado if "_cor." in nome else "")).encode()).hexdigest()
         selo = destino.with_suffix(".origem")
         if destino.exists() and selo.exists() and selo.read_text() == marca:
             return False
         destino.parent.mkdir(parents=True, exist_ok=True)
+        if selado and "_cor." in nome:
+            from PIL import Image
+
+            novo = io.BytesIO()
+            apagar_o_branco(Image.open(io.BytesIO(dados)), claro).save(novo, "JPEG", quality=92)
+            dados = novo.getvalue()
         destino.write_bytes(dados)
         destino.with_name(destino.name + ".import").write_text(receita, encoding="utf-8")
         selo.write_text(marca)
         return True
     acoes = opcoes.get("acoes", []) if nome == opcoes.get("_corpo") else []
     juntas = [fonte.ler(n) for n in sorted(fonte.nomes) if re.fullmatch(r"acoes/[^/]+\.glb", n)] if acoes else []
-    marca = hashlib.sha1(dados + b"".join(juntas) + "|".join(acoes).encode() + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}".encode()).hexdigest()
+    marca = hashlib.sha1(dados + b"".join(juntas) + "|".join(acoes).encode() + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}{selado}".encode()).hexdigest()
     selo = destino.with_suffix(".origem")
     if destino.exists() and selo.exists() and selo.read_text() == marca:
         return False
     destino.parent.mkdir(parents=True, exist_ok=True)
     if acoes:
         dados = colar_acoes(dados, juntas, acoes)
-    destino.write_bytes(encolher(tirar_acoes(dados, fora), lado))
+    destino.write_bytes(encolher(tirar_acoes(dados, fora), lado, claro))
     destino.with_suffix(".glb.import").write_text(receita, encoding="utf-8")
     selo.write_text(marca)
     return True
@@ -419,6 +442,7 @@ if __name__ == "__main__":
     p.add_argument("--enxuto", action="store_true")
     p.add_argument("--acoes", default="")
     p.add_argument("--modelo", default="")
+    p.add_argument("--claro", type=float, default=1.0)
     a = p.parse_args()
     op: dict = {"lado": a.lado}
     if a.de:
@@ -431,6 +455,8 @@ if __name__ == "__main__":
         op["sem"] = a.sem.split(",")
     if a.acoes:
         op["acoes"] = a.acoes.split(",")
+    if a.claro < 1.0:
+        op["claro"] = a.claro
     if a.modelo:
         op["modelo"] = a.modelo
     if a.cheia:

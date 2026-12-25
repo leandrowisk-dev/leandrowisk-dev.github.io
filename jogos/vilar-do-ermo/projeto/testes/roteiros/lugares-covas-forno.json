@@ -38,7 +38,7 @@
   {"espera": 1.2, "foto": "forno-1-convite"},
   {"quando": "uso", "igual": "Aquecer", "ate": 8},
   {"espera": 0.3, "tocar": "Uso"},
-  {"quando": "brasa_alta", "igual": true, "ate": 12},
+  {"quando": "escudo_alto", "igual": true, "ate": 12},
   {"espera": 0.2, "foto": "forno-2-meio"},
   {"espera": 0.1, "chamar": "prova", "com": ["forno_quase"]},
   {"quando": "lugares_feitos", "igual": 2, "ate": 20},

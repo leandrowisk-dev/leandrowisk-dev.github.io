@@ -220,7 +220,7 @@ func atualizar() -> void:
 		_pintar_cartao(b)
 	for t in _titulos.size():
 		_titulos[t].text = _nome_da_faixa(t)
-	_linha.text = "Nível %d   %s\nVida %d   Mana %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.vida_maxima(), heroi.mana_maxima(), heroi.dano(), heroi.contas()]
+	_linha.text = "Nível %d   %s\nVida %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.vida_maxima(), heroi.dano(), heroi.contas()]
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO)
 	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if no_marco else "Apagar tudo:\nsó num Santuário")
 	_raspar.add_theme_font_size_override("font_size", 23 if "\n" not in _raspar.text else 20)
@@ -353,6 +353,7 @@ func _arrumar() -> void:
 	if size.x < 10.0 or _nos.is_empty():
 		return
 	var em_pe := size.y > size.x
+	var empilha := em_pe  # os números por cima da barra, quando não cabem ao lado
 	var botoes: Array = _abas.values() + _outros
 	if em_pe:
 		var larg := (size.x - M * 2.0 - 24.0) / 4.0
@@ -368,17 +369,20 @@ func _arrumar() -> void:
 		var painel := clampf(size.x * 0.27, 330.0, 420.0)
 		_por(_painel, Rect2(size.x - painel - M, M, painel, size.y - M * 2.0))
 		_area = Rect2(M + 176, M, size.x - painel - 176 - M * 3.0, size.y - M * 2.0 - 108.0)
-		_por(_baixo, Rect2(_area.position.x, size.y - M - 96.0, _area.size.x, 96))
+		empilha = _area.size.x < 940.0
+		var baixo := 168.0 if empilha else 96.0
+		_area.size.y = size.y - M * 2.0 - baixo - 12.0
+		_por(_baixo, Rect2(_area.position.x, size.y - M - baixo, _area.size.x, baixo))
 	_por(_meio, _area)
 	_ligas.size = _area.size
 	_por_os_nos()
 	var n := _area.size.x
 	var barra := 3 if heroi == null else Arvore.espacos(heroi.nivel)
-	var y := 68.0 if em_pe else 0.0  # em pé, os números ficam por cima da barra
+	var y := 74.0 if empilha else 0.0
 	_por(_raspar, Rect2(n - 176, y + 8.0, 176, 80))
 	for i in 4:
 		_espacos[i].position = Vector2(n - 190 - (barra - i) * 94.0, y + 4.0)
-	_linha.position = Vector2(4, 2.0 if em_pe else 14.0)
+	_linha.position = Vector2(4, 2.0 if empilha else 14.0)
 
 
 func _por(c: Control, r: Rect2) -> void:

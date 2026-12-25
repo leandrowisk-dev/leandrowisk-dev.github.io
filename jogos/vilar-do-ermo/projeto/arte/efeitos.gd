@@ -29,6 +29,7 @@ var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
 var _faixa := FaixaNoChao.new()
+var _frasco := Frasco.new()
 ## Um para o Venâncio e os outros em rodízio para os lacaios: cada um à mostra é um desenho a mais.
 var _rastros: Array[Rastro] = []
 ## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.
@@ -63,6 +64,7 @@ func _ready() -> void:
 		_rastros.append(r)
 		add_child(r)
 	add_child(_elementos)
+	add_child(_frasco)
 	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void:
 		var h := (quem as Frade).comando.heroi
 		var luz: Dictionary = h.arma()["golpe"]["rastro"]
@@ -157,6 +159,8 @@ func ensaiar(quem: Campones) -> void:
 	_voar(onde, 1, MANA)
 	quem.ator.malhas[0].material_overlay = _clarao
 	_elementos.ensaiar(onde)
+	_frasco.position = onde + Vector3(0, 1.0, 0)
+	_frasco.show()
 	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca()]:
 		voa.position = onde + Vector3(0, 1.0, 0.5)
 		voa.set_meta("passageiro", true)

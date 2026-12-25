@@ -52,6 +52,17 @@ var _corre := false
 var _espera_em := -1.0
 
 
+## Gesto parcial: só alguns ossos, por cima do que o corpo já faz (beber a andar). [tipo da trilha, trilha, osso]
+var _por_cima: Array[Array] = []
+var _cima: Animation
+var _cima_s := -1.0
+var _cima_ate := 0.0
+var _cima_entra := 0.08
+var _cima_sai := 0.1
+## Nome do gesto e da máscara -> trilhas dele, para não as procurar de novo.
+var _mascaras: Dictionary = {}
+
+
 func carregar(novo_slug: String) -> bool:
 	slug = novo_slug
 	ficha = Dados.ficha(slug)
@@ -67,6 +78,9 @@ func carregar(novo_slug: String) -> bool:
 	esqueleto = corpo.find_children("*", "Skeleton3D", true, false)[0]
 	tocador.playback_default_blend_time = MISTURA
 	tocador.active = not so_regras
+	tocador.mixer_applied.connect(_misturar_por_cima)
+	_mascaras.clear()
+	_cima_s = -1.0
 	malhas.assign(corpo.find_children("*", "MeshInstance3D", true, false))
 	for encaixe: String in ficha.get("kits", {}):
 		equipar(encaixe, 0)
@@ -162,6 +176,61 @@ func _desenhar_como(g: Dictionary) -> bool:
 	tocador.seek(de, mistura == 0.0)
 	tocador.speed_scale = _passo
 	return true
+
+
+## Põe `nome` por cima do ciclo de agora, só nos ossos de `raizes` (com tudo o que pende deles) e nos `soltos`.
+## Não é ação: a regra não sabe, e golpe ou esquiva por cima dela a fazem sair depressa.
+func por_cima(nome: String, raizes: Array, soltos: Array, entra := 0.08, sai := 0.1) -> bool:
+	if so_regras or ocupado() or not tem(nome):
+		return false
+	_cima = tocador.get_animation(nome)
+	if not _mascaras.has(nome):
+		_mascaras[nome] = _trilhas_de(_cima, raizes, soltos)
+	_por_cima = _mascaras[nome]
+	_cima_s = 0.0
+	_cima_ate = _cima.length
+	_cima_entra = entra
+	_cima_sai = sai
+	return true
+
+
+## Em que segundo o gesto parcial está. -1 = nenhum.
+func por_cima_em() -> float:
+	return _cima_s
+
+
+func _trilhas_de(a: Animation, raizes: Array, soltos: Array) -> Array[Array]:
+	var entram: Array[int] = []
+	for i in esqueleto.get_bone_count():  # pai vem sempre antes do filho
+		if esqueleto.get_bone_name(i) in raizes or esqueleto.get_bone_name(i) in soltos or esqueleto.get_bone_parent(i) in entram and esqueleto.get_bone_name(esqueleto.get_bone_parent(i)) not in soltos:
+			entram.append(i)
+	var saida: Array[Array] = []
+	for t in a.get_track_count():
+		var osso := esqueleto.find_bone(a.track_get_path(t).get_concatenated_subnames())
+		if osso in entram and a.track_get_type(t) in [Animation.TYPE_ROTATION_3D, Animation.TYPE_POSITION_3D]:
+			saida.append([a.track_get_type(t), t, osso])
+	return saida
+
+
+func _process(delta: float) -> void:
+	if _cima_s < 0.0:
+		return
+	_cima_s += delta
+	if ocupado():  # bateu ou esquivou no meio: larga depressa
+		_cima_ate = minf(_cima_ate, _cima_s + 0.05)
+	if _cima_s >= _cima_ate:
+		_cima_s = -1.0
+
+
+func _misturar_por_cima() -> void:
+	if _cima_s < 0.0:
+		return
+	var peso := minf(_cima_s / _cima_entra, 1.0) * clampf((_cima_ate - _cima_s) / _cima_sai, 0.0, 1.0)
+	for p in _por_cima:
+		if p[0] == Animation.TYPE_ROTATION_3D:
+			esqueleto.set_bone_pose_rotation(p[2], esqueleto.get_bone_pose_rotation(p[2]).slerp(_cima.rotation_track_interpolate(p[1], _cima_s), peso))
+		else:
+			esqueleto.set_bone_pose_position(p[2], esqueleto.get_bone_pose_position(p[2]).lerp(_cima.position_track_interpolate(p[1], _cima_s), peso))
 
 
 ## Quanto dura uma animação, no ritmo dela.

@@ -45,3 +45,29 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 	Dados.tabela("regras")["erguer"]["modo"] = modo
 	janela.size = antes
 	janela.content_scale_factor = fator
+
+
+func teste_na_arvore_a_barra_nao_cobre_os_numeros_nem_os_nos() -> void:
+	var janela := get_window()
+	var antes := janela.size
+	for tela in TELAS:
+		janela.size = tela
+		var hud := Hud.new()
+		add_child(hud)
+		await get_tree().process_frame
+		var h := Heroi.new()
+		h.nivel = 8
+		h.pontos = 12
+		for aba: String in ["Tronco", "Mortos", "Osso", "Cova", "Builds"]:
+			hud.arvore.abrir(h, true, aba)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var a := hud.arvore
+			var texto := Rect2(a._linha.global_position, a._linha.get_minimum_size())
+			for b: Control in a._espacos:
+				confere(not b.is_visible_in_tree() or not b.get_global_rect().intersects(texto), "%s: %s cobre os números: %s em %s" % [tela, b.name, b.get_global_rect(), texto])
+			for n: Control in a._nos.values():
+				confere(not n.is_visible_in_tree() or n.get_global_rect().end.y <= a._baixo.global_position.y, "%s %s: %s entra na barra de baixo" % [tela, aba, n.name])
+		hud.queue_free()
+		await get_tree().process_frame
+	janela.size = antes

@@ -164,7 +164,7 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var fonte := ThemeDB.fallback_font
 	var letra := 36 if acao in ["atacar", "corpo"] else 38
 	var onde := canto + Vector2(0, CELULA * 0.78)
-	letra = mini(letra, floori(letra * CELULA * 0.8 / fonte.get_string_size(nome(acao), HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x))  # nome comprido não encosta no aro
+	letra = mini(letra, floori(letra * CELULA * 0.68 / fonte.get_string_size(nome(acao), HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x))  # nome comprido não encosta no aro
 	em.draw_string_outline(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, 10, Color(0.03, 0.03, 0.04, 0.8))
 	em.draw_string(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, Estilo.TEXTO if aceso else Estilo.APAGADO)
 

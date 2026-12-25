@@ -8,7 +8,10 @@
   "vida": 100,
   "recurso": {"id": "mana", "nome": "Mana", "maximo": 100, "volta_por_s": 3.0, "fora_da_luta_por_s": 20.0, "fora_da_luta_apos_s": 4.0, "devolvida_por_s": 10.0, "devolvida_media_s": 5.0, "do_corpo": 8},
   "corpo": {"velocidade_andar": 1.0, "velocidade_correr": 3.4, "invulneravel_apos_dano_s": 0.5, "imunidade_tropeco_s": 2.5, "tropeca_com_parte_da_vida": 0.0833},
-  "pontos": {
+  "beber": {"_leia": "gesto parcial: raizes = estes ossos e tudo o que pende deles; soltos = só eles. a_correr = com a haste nas duas mãos. frasco_s = quando o frasco se vê. Só imagem: a cura é no toque.", "entra_s": 0.08, "sai_s": 0.1, "frasco_s": [0.06, 0.51],
+  "gesto": {"anim": "drink", "raizes": ["mixamorig_LeftShoulder", "mixamorig_Neck"], "soltos": ["sec_ombro_E1", "sec_ombro_E2", "sec_rosario_1"]},
+  "a_correr": {"anim": "drink_run", "raizes": ["mixamorig_LeftShoulder", "mixamorig_Neck", "mixamorig_RightShoulder"], "soltos": ["sec_ombro_E1", "sec_ombro_E2", "sec_rosario_1", "sec_ombro_D1", "sec_ombro_D2", "sec_campainha_1", "sec_matraca_1"]}},
+ "pontos": {"frasco": {"osso": "mixamorig_LeftHand", "em": [0.066, 0.085, 0.0]}, 
     "mao": {"osso": "mixamorig_LeftHand", "em": [0.02, 0.09, 0.02]},
     "cajado": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}
   },

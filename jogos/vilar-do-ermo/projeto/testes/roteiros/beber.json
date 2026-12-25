@@ -1,0 +1,18 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "ver_de_perto", "com": [5.0, 18, -20]},
+  {"t": 0.7, "chamar": "perder_vida", "com": [90]},
+  {"t": 1.5, "tocar": "Poção"},
+  {"espera": 0.13, "foto": "1-parado-a"},
+  {"espera": 0.12, "foto": "2-parado-gole"},
+  {"espera": 0.8, "foto": "3-parado-depois"},
+  {"espera": 0.4, "arrastar": [0.2, 0.6, 0.2, 0.645], "por": 1.6},
+  {"espera": 0.7, "tocar": "Poção"},
+  {"espera": 0.27, "foto": "4-a-andar"},
+  {"espera": 2.0, "arrastar": [0.2, 0.5, 0.2, 0.9], "por": 2.2},
+  {"espera": 0.8, "tocar": "Poção"},
+  {"espera": 0.13, "foto": "5-a-correr-a"},
+  {"espera": 0.12, "foto": "6-a-correr-gole"},
+  {"espera": 0.12, "foto": "7-a-correr-fim"},
+  {"espera": 2.0, "fim": true}
+]

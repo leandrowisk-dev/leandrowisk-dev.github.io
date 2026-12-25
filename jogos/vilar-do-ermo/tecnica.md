@@ -101,6 +101,7 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `Ator.equipar(encaixe, nivel, "b")`: uma malha por peça, nível por imagem (`_cor`; `_orm` em oclusão, rugosidade e metal), num material só dela. Luz por nível em `luz`.
 - Imagens e malhas são lidas quando a peça aparece e largadas ao trocar (`Dados.precisar("corpo <id>", ...)`). O carregamento só desenha a malha de cada peça e o nível em que ela passa a acender.
 - Importar: `importar_personagem.py ... --linhas b`. `carta.glb` não entrou.
+- `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
 ### Árvore, Caminhos e builds (`arvore.json`, `jogo/arvore.gd`; a fonte é `livro/`)
 - `arvore.json` é **gerado**: `python3 projeto/testes/copiar_do_livro.py` copia do livro os nós desta fatia (34) e as três builds; `--conferir` acusa diferença. Não editar à mão. O que o jogo diz diferente do livro está no próprio script (`AGORA`).
@@ -109,9 +110,18 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Procissão: `luta.gd` ergue sozinha. Pira: `estalar_lacaio` gasta um corpo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
 - Passivas fixas entram na conta (`conta.gd`, parte da árvore); as que mudam com a luta passam por `Comando.do_momento`, todo quadro.
 
-### Calor: vida e recurso (para separar depois)
-- Hoje `Lutador.vida` do frade é o calor. Só `frade.gd` mexe nele. **Gastar:** `recurso()`, `cabe_o_custo(n)`, `pagar(n)`. **Curar:** `curar(n)`, `esquentar(n)` (colher), `aquecer(n, a_mais)` (brasa). `teste_dono.gd` acusa quem mexer por fora.
-- O custo de cada habilidade sai de `Frade.regra_de(id)["calor"]`; o de erguer, de `Luta.custo_de_erguer()`.
+### Vida, mana, poção e esquiva (`regras.json` → `vida`, `esquiva`, `erguer`; `classes/necromante.json` → `vida`, `recurso`)
+- **Vida:** só `frade.gd` mexe nela, por `mudar_vida`. Sobe por `beber()` ou `curar_por_item(n)` (atributo de peça, com teto por segundo), e por mais nada: nem Santuário, nem nível, nem corpo. `teste_dono.gd` acusa quem mexer por fora.
+- **Escudo:** `ganhar_escudo(quanto, teto, dura_s)`. Apanha antes da vida e some no fim do tempo.
+- **Beber:** a cura é no toque (`Frade.beber`). O gesto (`drink`, ou `drink_run` a correr) e a máscara de ossos estão em `classes/<classe>.json`, `beber`. A meio de um golpe só há luz e som. `arte/frasco.gd` é uma esfera vermelha no ponto `frasco`, até vir o modelo.
+- **Mana:** `cabe_o_custo(n)`, `pagar(n)`, `ganhar_mana(n)` (golpe) e `devolver_mana(n)` (efeito: corpo, queda, passiva; tem teto por segundo, em `torneira.gd`). O golpe enche uma vez por golpe, seja qual for o número de pessoas: `armas.json`, `mana`. Custo de cada habilidade: `Frade.regra_de(id)["mana"]`.
+- O Cajado de hoje varre a cada 0,48 s e por isso gera 4; o plano pede 9 com o tiro da B1b.
+- **Poção:** `ganhar_pocoes(n)`, `encher_pocoes()`. Sinais `pocoes_mudaram`, `bebeu`. `automatica` está pronta e desligada.
+- **Esquiva:** ação "esquivar". Corta qualquer gesto antes do efeito, sem cobrar. Passa por gente (`Luta._separar`), não por parede nem linha fechada.
+- **Erguer:** `erguer.modo` em `regras.json`. "sozinho" = os corpos se erguem por si (`Luta._passo_dos_corpos`) e não há botão Corpo. "botao" = toque ergue, segurar recolhe a mana. Trocar a palavra basta; conselhos, botão, tecla C e piloto acompanham. Os testes de `caso_de_partida.gd` abrem no modo "botao", para o corpo ficar no lugar; `teste_vida_e_mana.gd` prova o "sozinho".
+- **Santuário:** `Jornada.no_santuario()` lista o que se pode fazer (descanso, mare, levar, deixar); `fazer_no_santuario(id)` faz. Uma opção: o botão Usar já a diz. Duas ou mais: abre os cartões (`santuario_abriu`).
+- Estilhaço de osso: `estilhaco.gd`, filha de `lamina_fria.gd`.
+- Botões: tamanhos e arcos em `hud.gd` (`TAMANHO`, `LUGAR`, `ARCO`). `teste_botoes.gd` mede folgas em seis telas. Habilidade que o nível não abriu não aparece.
 
 ### Elementos e estados (`elementos.json`, `jogo/estados.gd`)
 - Elemento vazio = osso. `Estados.vezes(elemento, tipo)` dá o quanto cada matéria sofre.
@@ -134,11 +144,12 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo da primeira família (`Aquecimento.modelos`); cada corpo pede o que veste das outras. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 Os níveis 0 a 6 têm modelo. Se faltar o de um nível, `Ator.nivel_com_modelo` mostra a melhor peça abaixo; a ficha não muda.
 
-### Save (`user://mundo.json`, versão 4)
+### Save (`user://mundo.json`, versão 5)
+Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
 Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
 `{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; na cidade, `ja_tomou` (não volta atrás) e `dono` (de quem é agora) são separados,
 e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
-- v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: `_de_3_para_4`, na fila de `Guardar.migrar`.
+- v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: uma função por salto (`_de_4_para_5`), na fila de `Guardar.migrar`.
 - `mundo-anterior.json` é o de instantes antes: estragou o principal, abre esse. O ilegível vira cópia.
 - Save de versão mais nova que o jogo: abre sem gravar por cima. Campo desconhecido volta para o arquivo como veio.
 - Testes com saves de verdade: `salvo_v2_no_meio.json`, `salvo_v2_vale_zerado.json`, `progresso_v1_ponte_tomada.json`.
@@ -187,7 +198,7 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 - Com ele a menos de `refaz_longe_m` da cidade, ela não muda de dono: ninguém troca de lado à vista.
 - Prêmios: `fogo.itens`, `praca.itens` (defender a cidade lá presente), `coluna.itens` em `defesas.json` e `retomada.itens`.
 - Cortar a marcha da última reunião não cala o vale: recado próprio (`fica_o_fogo`), e o fogo fica revelado no mapa.
-- Guarda: tocar em "Levar" no marco traz um; segurar Corpo deixa um. No mosteiro, em trégua, segurar Corpo chama já a leva.
+- Guarda: no Santuário da cidade, Usar deixa ou leva um lacaio. No mosteiro, no descanso, Usar ("Chamar") traz já a leva.
 - Feitio ou localidade nova: uma linha em `feitios` ou `localidades`. `ligada: false` tira só aquele; a de cima tira a guerra inteira.
 - Save: tudo em `guerra` (sem subir a versão). Save antigo não a tem: `Guerra.herdar` faz da gente do tributo a guarda; a quem já tinha as três dá guarda e raiz cheias, e marca a última reunião para `save_zerado_s`.
 
@@ -203,6 +214,7 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 
 ## O que mudou em `nucleo/`
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
+- `ator.gd`: `por_cima(anim, raizes, soltos, entra, sai)` toca um gesto só em alguns ossos, por cima do ciclo; `por_cima_em()` diz o segundo (-1 = nenhum). Não é ação: golpe e esquiva cortam-no. Só imagem.
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
@@ -266,15 +278,15 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - Peça guardada abaixo do chão (`y = -50`): para saber se está perto, meça sem a altura.
 
 ## Robô: o que ele pode chamar na cena principal
-- **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `calor`, `calor_maximo`, `lacaios`, `contas`, `inimigos`, `corpos`,
+- **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `vida`, `mana`, `pocoes`, `escudo`, `esquivando`, `estilhaco_no_ar`, `estilhaco_pegou`, `lacaios`, `contas`, `inimigos`, `corpos`,
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `gesto_do_novo`, `desenhos_dele` (malhas do Venâncio), `gesto_valendo` (o gesto no instante do efeito), `lacaio_golpeia`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou), `coluna_restam`,
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
-  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+  `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `escudo_alto`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar (builds):** `dar_arma(tipo, elemento, nivel)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `vestir_da_linha(encaixe ou "todas", nivel, linha)`, `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
-  `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
+  `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega,
   da guerra: tomada(id), com_guarda(id, lacaios, raiz), apressar (a fase muda já), longe, no_mosteiro, ao_fogo(m), limpar_fogo(ficam), ao_marco(id), gente_no_mato(n), ha_tanto(id, s), inimigo_novo(tipo, m), derrubar_o_novo, garca_recua(m), marcham_ja),
@@ -282,7 +294,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   eventos: `comecar_evento(id)`, `faltam_ao_evento(s)`, `falta_ao_rasto(s)`, `dar_nomes(n)`, `encher_o_espanto`, `dar_fome(n)`, `ir_ao_alvo_do_evento`, `limpar_a_luta`, `sossegar_o_recado`, `sem_encontros`
   (e para conferir: `evento` ("transbordo corre"), `rasto`, `nomes`, `nomes_abaixo_de_60`, `cacada`, `aviso_no_chao`, `elites`, `janelas_acesas`);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
-- Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
+- Botões por nome: `Atacar Esquiva Poção Estilhaço Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build fogueira|fila_gelada|coveiro` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
@@ -291,9 +303,10 @@ Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e 
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
 Corta a coluna metade das vezes (`--corta 0` a `1`); marca-a como destino, como o jogador.
+Bebe com a vida em 45% (60% no sossego), esquiva com o botão em parte dos golpes que vê, e gasta a mana no Estilhaço guardando a das outras.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
-`--guarda arquivo.json` grava cada jornada; a saída traz calor perdido por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
+`--guarda arquivo.json` grava cada jornada; a saída traz vida perdida por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
 **Medida atual em `combate.md`, 5.** As tabelas abaixo são anteriores ao aperto, à folga e à coluna de 5 s.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
@@ -350,7 +363,7 @@ Perfis: `impede` (corta marchas), `reconquista` (ignora, e 10 min depois vai bus
 | Arranca os nomes | 0,7 / 0,7 | 0 / 0 | 2,1 / 6,7 | 5 / 7% | 20 / 13 | 35 a 41 / 36 a 48 | 0,90 / 0,82 |
 
 Medido com os eventos ligados e o piloto com juízo (2026-12-25). "Livre" = depois da 1ª cidade, sem guerra nem zona de evento; o mínimo do desenho é 20.
-**Juízo** (`piloto_mundo.gd`, `--juizo=0` desliga): com menos de 50% de calor, e um evento ou um fogo à espera, vai antes ao ossário do marco e só sai com 85%. Sem isto ficava no Transbordo até morrer: iniciante, `derruba` 5,1 e `nomes` 8,8 mortes por hora, contra 4,3 e 6,1 com os eventos desligados (as mesmas 8 sementes); depois do vale tomado, 1,3 e 2,1 contra 0 e 0,1, quase sempre a caçada ou a gente do fogo com 10 a 40% de calor 20 s antes.
+**Juízo** (`piloto_mundo.gd`, `--juizo=0` desliga): com menos de 50% de vida e nenhuma poção, e um evento, um fogo ou um chefe à espera, vai antes ao Santuário encher as poções. Sem isto ficava no Transbordo até morrer: iniciante, `derruba` 5,1 e `nomes` 8,8 mortes por hora, contra 4,3 e 6,1 com os eventos desligados (as mesmas 8 sementes); depois do vale tomado, 1,3 e 2,1 contra 0 e 0,1, quase sempre a caçada ou a gente do fogo com 10 a 40% de calor 20 s antes.
 **Ruído:** cada jogo varia muito (0 a 7 mortes). Com 6 sementes o erro passa de 0,6 por hora: não compare células com menos de 16. O "2,5" do iniciante que apaga fogos, antes dos eventos, era sorte: com 24 sementes, até aos 32 min, 2,7 naquele código e 3,1 depois, diferença dentro do erro. "Arranca os nomes", 16 sementes: 6,9 antes dos eventos e 6,7 hoje.
 **Perder de propósito:** reconquistar ÷ apagar fogos = 0,87 / 0,85 (meta era até 0,8; aceito pelo Diretor).
 Eventos por hora: Transbordo 2 a 4 (perto de metade solto por ele), Lumes 0 a 5, Nevoeiro 0 a 2.

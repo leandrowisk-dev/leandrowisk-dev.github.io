@@ -608,6 +608,9 @@ func beber() -> void:
 	if passa > 0 and guarda > 0.0:
 		ganhar_escudo(passa, guarda, float(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_dura_s"]))
 	contar_pocoes()
+	var como: Dictionary = _c["beber"]
+	var g: Dictionary = como["a_correr"] if ator.acao == "run" else como["gesto"]
+	ator.por_cima(g["anim"], g["raizes"], g["soltos"], float(como["entra_s"]), float(como["sai_s"]))
 	Eventos.bebeu.emit(self, cura)
 
 

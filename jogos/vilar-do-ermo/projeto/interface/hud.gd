@@ -92,7 +92,7 @@ func _ready() -> void:
 		_cantos[par[0]] = b
 	_uso = _canto("Usar", Estilo.VERDE)
 	_uso.name = "Uso"
-	_uso.add_theme_font_size_override("font_size", 34)
+	_uso.add_theme_font_size_override("font_size", 31)
 	_uso.tocado.connect(func() -> void: Eventos.botao_apertado.emit("usar"))
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho]:

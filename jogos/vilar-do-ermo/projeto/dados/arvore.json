@@ -848,9 +848,9 @@
   "fila_gelada": {
    "nome": "Fila gelada",
    "caminho": "voto_procissao",
-   "resumo": "O exército se ergue sozinho, e o seu cajado de geada atrasa quem ele cerca.",
+   "resumo": "O exército volta depressa, e o frio atrasa quem ele cerca.",
    "passos": [
-    "Ande atrás da fila: ela se ergue sozinha",
+    "Ande atrás da fila: ela se refaz depressa",
     "Bata com o frio para atrasar o grupo",
     "Mande avançar: a Carga bate em dobro",
     "Quando a fila encolher, chame o Cortejo"
