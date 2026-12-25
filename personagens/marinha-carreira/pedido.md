@@ -19,3 +19,4 @@ Só adulta, e tem de ler como adulta mesmo de longe; sem sangue, sem sexualizaç
 - 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.
 - 2026-12-24 — Design aprovado pelo Diretor. Props depois dos quatro inimigos principais.
 - 2026-12-25: passa à frente dos outros comuns (é a resposta a quem ataca de longe). Vai ao Modelador.
+- 2026-12-25: modelo aceite pelo Diretor. Decisões: na corrida, a faca fica com a ponta para a frente; o repouso da queda pode ter 411 mm de alto. Vai à pintura.

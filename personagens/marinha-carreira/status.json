@@ -14,9 +14,15 @@
     },
     "modelador": {
       "inicio": "2026-12-25T16:36:15+00:00",
+      "estado": "concluido",
+      "nota": "Corpo e roupa prontos",
+      "fim": "2026-12-25T21:27:05+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-25T21:27:05+00:00",
       "estado": "em_andamento",
-      "nota": "Modelo, cheia e leve"
+      "nota": "Pintura"
     }
   },
-  "atualizado": "2026-12-25T16:36:15+00:00"
+  "atualizado": "2026-12-25T21:27:05+00:00"
 }
