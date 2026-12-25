@@ -39,6 +39,25 @@ def cena(chao="#3A3E48", fundo="#4A4E5A"):
     A._reflexo()
 
 
+def _uma_face(m):
+    """O jogo só desenha a frente das faces (doubleSided falso). A mesma regra de `vitrine.uma_face` do lacaio: a câmara não vê as costas,
+    e só faz sombra a face virada para a luz (o raio de sombra parte de trás dela, por isso a conta inverte)."""
+    N, L = m.node_tree.nodes, m.node_tree.links
+    sai = next((x for x in N if x.type == "OUTPUT_MATERIAL"), None)
+    if sai is None or not sai.inputs["Surface"].links:
+        return
+    de = sai.inputs["Surface"].links[0].from_socket
+    g, c, e, t, x = (N.new("ShaderNode" + k) for k in ("NewGeometry", "LightPath", "Math", "BsdfTransparent", "MixShader"))
+    e.operation = "COMPARE"                                   # transparente quando "costas" é igual a "raio da câmara"
+    e.inputs[2].default_value = .5
+    L.new(g.outputs["Backfacing"], e.inputs[0])
+    L.new(c.outputs["Is Camera Ray"], e.inputs[1])
+    L.new(e.outputs[0], x.inputs[0])
+    L.new(de, x.inputs[1])
+    L.new(t.outputs[0], x.inputs[2])
+    L.new(x.outputs[0], sai.inputs["Surface"])
+
+
 def por(arq, M=None, x=0.0, y=0.0, gira=0.0, malha=None):
     """Importa um .glb e o põe na pose `M` (descanso -> pose). Devolve o esqueleto."""
     antes = set(bpy.data.objects)
@@ -48,6 +67,8 @@ def por(arq, M=None, x=0.0, y=0.0, gira=0.0, malha=None):
     for o in novos:
         if o.type == "MESH" and (not any(m.type == "ARMATURE" for m in o.modifiers) or malha and o.name.split(".")[0] != malha):
             o.hide_render = True
+    for m in {s.material for o in novos if o.type == "MESH" for s in o.material_slots if s.material}:
+        _uma_face(m)
     ad = arm.animation_data
     if ad:
         ad.action = None
@@ -85,6 +106,7 @@ def foto(az, el, alvo, larg, px, am, limpa=False):
     s.camera = o
     r.engine, r.threads_mode, r.threads = "CYCLES", "FIXED", 2
     s.cycles.device, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = "CPU", am, limpa, 4
+    s.cycles.transparent_max_bounces = 64
     r.resolution_x, r.resolution_y = px
     r.image_settings.file_format = "PNG"
     s.view_settings.view_transform, s.view_settings.look = "Standard", "None"

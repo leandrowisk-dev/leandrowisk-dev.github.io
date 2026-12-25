@@ -11,6 +11,7 @@ import math
 import pathlib
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 from PIL import Image
 
 import atlas_variantes as AV
@@ -246,16 +247,16 @@ def _aresta(cor, rug, alt, d, larg, ruido, ponto):
 
 def pinta_pala(F):
     p, (s, t) = _sim(F["pos"]), F["ab"].T
-    # gasto: o alto dos ombros, onde ele carregou o sino, e a quina inteira
-    ombro = np.exp(-((p[:, 0] - 215) / 75) ** 2 - ((p[:, 1] + 5) / 120) ** 2) * liso(.62, .5, s)
-    quina = np.exp(-((s - .55) / .055) ** 2) * (.55 + .45 * np.cos(t * math.pi * 2) ** 2)
-    cor, rug, alt = _couro(p, F, np.clip(1.0 * ombro + 1.0 * quina + .35 * liso(.5, 2.0, F["k"]), 0, 1))
+    # gasto: o alto dos ombros, onde ele carregou o sino
+    ombro = np.exp(-((p[:, 0] - 225) / 85) ** 2 - ((p[:, 1] + 5) / 130) ** 2)
+    cor, rug, alt = _couro(p, F, np.clip(1.15 * ombro + .25 * np.exp(-((s - .62) / .10) ** 2) + .35 * liso(.5, 2.0, F["k"]), 0, 1))
     cor = mist(cor, C["couro_vale"] * .8, .55 * liso(.10, .0, s))          # entra debaixo do linho
     # escorrido de chuva na queda
-    esc = r3(np.c_[p[:, 0] + p[:, 1], 0 * s, p[:, 2] / 9], 16, 47, 2) * liso(.60, .75, s)
-    cor = mist(cor, C["couro_vale"], .50 * liso(.55, .8, esc))
+    esc = r3(np.c_[p[:, 0] + p[:, 1], 0 * s, p[:, 2] / 9], 16, 47, 2) * liso(.65, .85, s)
+    cor = mist(cor, C["couro_vale"], .35 * liso(.55, .8, esc))
     cor = mist(cor, C["couro_vale"] * .7, .5 * liso(-.1, -1.6, F["k"]))
-    d = (1 - s) / .4 * 185
+    k = np.linspace(0, 1, 60)
+    d = (1 - s) * np.interp(t, k, PC.pala_mm(k))
     cor, rug, alt = _aresta(cor, rug, alt, d, 16, r3(p, 12, 48, 2), t * 1000)
     return cor, rug, 0, alt
 
@@ -264,14 +265,14 @@ def pinta_aba(F):
     p, (a, w) = _sim(F["pos"]), F["ab"].T
     z = PC.ABA_Z[0] - a * (PC.ABA_Z[0] - PC.ABA_Z[1])
     joelho = np.exp(-((p[:, 0] - 95) / 50) ** 2 - ((z - 640) / 130) ** 2)
-    cor, rug, alt = _couro(p, F, np.clip(.75 * joelho + .5 * np.exp(-((z - 950) / 40) ** 2) * liso(40, 90, p[:, 0]), 0, 1))
+    cor, rug, alt = _couro(p, F, np.clip(.75 * joelho + .5 * np.exp(-((z - 1230) / 60) ** 2) * liso(40, 90, p[:, 0]), 0, 1))
     # fuligem no meio, de limpar as mãos
     fu = np.exp(-(p[:, 0] / 70) ** 2 - ((z - 820) / 120) ** 2) * liso(.3, .7, r3(p, 40, 49, 3))
     cor = mist(cor, C["couro_vale"] * .55, .75 * fu)
-    cor = cor * (1 - .45 * liso(1010, 1130, z))[:, None]                    # sombra da pala
+    cor = mist(cor, C["couro_vale"] * .7, .55 * np.exp(-((z - PC.CINTA_Z) / 34) ** 2))      # sujo e apertado debaixo da cinta
     meia = np.interp(z, *PC.ABA_MEIA)
-    d = np.minimum((1 - np.abs(w)) * meia, z - PC.ABA_Z[1])
-    cor, rug, alt = _aresta(cor, rug, alt, d, 14, r3(p, 12, 50, 2), np.where(z - 380 < 40, p[:, 0], z))
+    d = np.minimum((1 - np.abs(w)) * meia, np.minimum(z - PC.ABA_Z[1], PC.ABA_Z[0] - 14 - z))
+    cor, rug, alt = _aresta(cor, rug, alt, d, 14, r3(p, 12, 50, 2), np.where((z - 380 < 40) | (z > 1270), p[:, 0], z))
     return cor, rug, 0, alt
 
 
@@ -279,8 +280,8 @@ def pinta_aba(F):
 # Ferro, madeira do cabo (3D) e pão
 # ==========================================================================
 def pinta_ferro(F, L):
-    """L = pontos no referencial da ferramenta, mm: y -135 é a face que batia no bronze."""
-    y, r = L[:, 1], np.hypot(L[:, 0], L[:, 2] + PC.MALHO["pega"])
+    """L = pontos no referencial da ferramenta, mm. As contas são em mm / 1,27: y -135 é a face plana que batia no bronze."""
+    y, r = L[:, 1] / 1.27, np.hypot(L[:, 0], L[:, 2] + PC.MALHO["pega"]) / 1.27
     d1, d2, vl = T.voronoi3((L / 1000).astype(np.float32), .017, 51)
     crista = liso(.20, .02, d2 - d1)
     m1, m2 = r3(L, 40, 52, 3), r3(L, 9, 53, 2)
@@ -294,10 +295,10 @@ def pinta_ferro(F, L):
     cor = mist(cor, C["ferrugem"] * .8, .7 * fe)
     rug, met = rug + .4 * fe, met * (1 - fe)
     # o disco polido: quarenta anos a bater no bronze
-    di = liso(24.5, 21.5, r + 1.5 * (m2 - .5)) * (y < -115)
-    cor = mist(cor, C["polido"] * 1.12, di)
-    rug, met = rug * (1 - di) + (.20 + .05 * (m2 - .5)) * di, np.maximum(met, .7 * di)
-    anel = gauss(r - 26.5, 1.6) * (y < -115)
+    di = liso(41.5, 38.5, r + 1.5 * (m2 - .5)) * (y < -128)
+    cor = mist(cor, C["polido"] * 1.35, di)
+    rug, met = rug * (1 - di) + (.34 + .10 * (m2 - .5)) * di, met * (1 - di) + .35 * di
+    anel = gauss(r - 43.5, 1.6) * (y < -125)
     cor = mist(cor, C["ferro_escuro"] * .5, .7 * anel)
     toco = liso(130, 135, y)                                    # o corte da argola: metal vivo
     cor = mist(cor, C["polido"], .8 * toco)
@@ -404,6 +405,21 @@ def rolo():
     return cor, .93 + 0 * X, 1.4 * dob - 1.6 * at + 2.0 * li + .3 * m2 + 1.4 * liso(1, 0, pt)
 
 
+def tira():
+    """Tira de couro cru, gasta: 54 px = 160 mm ao comprido, 24 px = 38 mm de largo. Beiras cortadas claras, pesponto por dentro."""
+    X, Y = _grelha("tira", 160, 38)
+    q = np.c_[X, Y, 0 * X]
+    m1, m2 = r3(np.c_[X / 3, Y, 0 * X], 16, 121, 3), r3(q, 4, 122, 2)
+    cor = mist(C["couro"] * 1.1, C["gasto"] * 1.12, .35 + .6 * liso(.35, .65, m1)) * (1 + .3 * (m2 - .5))[:, None]
+    d = np.minimum(Y, 38 - Y)
+    be = liso(5.5, 3.5, d)
+    cor = mist(cor, C["cortada"] * 1.1, .9 * be)
+    s = gauss(d - 8.5, 1.3)
+    cor = mist(cor, C["couro_vale"] * .5, .7 * s)
+    cor = mist(cor, C["cortada"], .8 * gauss(d - 8.5, 1.1) * (np.sin(X / 12 * 2 * math.pi) > -.1))
+    return cor, .55 + .15 * be, .5 * (m2 - .5) + .8 * be - .8 * s
+
+
 def rolo_ponta():
     X, Y = _grelha("rolo_ponta", 76, 76)
     r, a = np.hypot(X - 38, Y - 38), np.arctan2(Y - 38, X - 38)
@@ -469,10 +485,16 @@ def bloco(pecas, cenas, arma, ao=True):
     plano("topo", topo(), 40, 40)
     plano("rolo", rolo(), 230, 236)
     plano("rolo_ponta", rolo_ponta(), 76, 76)
+    plano("tira", tira(), 160, 38)
     for reg, base, s in (("forro_couro", C["couro_vale"], 101), ("forro_burel", C["burel_vale"], 104), ("forro_veu", C["prega"] * .8, 107), ("forro_feltro", C["feltro_vale"], 110)):
         plano(reg, forro(reg, base, s), 130, 120)
     k = 5 * SS
     cor, rug, met, oc, nrm = (T.dilatar(x, mask, k) for x in (cor, rug, met, oc, nrm))
+    # o que sobra longe das peças (os cantos em volta do disco do chapéu) leva a cor mais próxima: preto ali escurecia as beiras no mipmap
+    perto = distance_transform_edt(~mask, return_distances=True, return_indices=True)
+    falta, (li, co) = perto[0] > k, perto[1]
+    for x in (cor, rug, met, oc, nrm):
+        x[falta] = x[li[falta], co[falta]]
     return dict(cor=cor, rug=rug, met=met, oc=oc, nrm=nrm)
 
 

@@ -73,7 +73,7 @@ class Base(VR.Pronto):
 
 
 def franja(b):
-    """A palha que sobra por baixo do avental: a camada de baixo da capa de s 300 para fora, dos lados e atrás."""
+    """A palha que sobra por baixo do avental: a camada de baixo da capa de s 225 para fora, dos lados e atrás."""
     import baixa as B
     import capa as K
     import capa_variantes as CV
@@ -84,15 +84,14 @@ def franja(b):
         fs = [f for f in todos["baixo"] if f.painel == painel]
         g = [abs(np.degrees(np.remainder(float(K.th_de("baixo", (f.a + f.b) / 2, 420.0)) + np.pi, 2 * np.pi) - np.pi)) for f in fs]
         fs = [f for f, a in zip(fs, g) if a > 55]
-        m = B._folha(fs, "baixo", (300, 354), (300,), not cheia)
+        m = B._folha(fs, "baixo", (225, 300, 354), (225, 300, 354), not cheia)
         CV.reler(m, "baixo", lambda s: s)
         CV._sem_boca(m)
         V, F = np.array(m.V, float), np.array(m.F, int)
-        # nasce por dentro do couro e as pontas saem por baixo dele, abertas: é a beirada clara que recorta o quadrado
+        # nasce por dentro da pala e sai por baixo dela, um pouco mais aberta
         r = np.hypot(V[:, 0], V[:, 1])
         s = np.array([i[2] for i in m.inf])
-        V[:, :2] *= (1 + (-16 + 62 * PC.liso(372, 450, s)) / r)[:, None]
-        V[:, 2] -= 10 * PC.liso(372, 440, s)
+        V[:, :2] *= (1 + 24 * PC.liso(360, 450, s) / r)[:, None]
         uv = CV._uv(m)
         co = V[F]
         J, W = VR._pesos(b.ossos, PC.pesos("franja", co), F.shape)
@@ -174,7 +173,7 @@ def gravar(quem, b, c, imagens):
     nos[im] = {"name": quem, "mesh": 0, "skin": 0}
     raiz = pai[im]
     nos[raiz]["name"] = NOMES[quem]
-    mat = json.loads(json.dumps(o["materials"][0])) | {"name": "mosteiro", "doubleSided": True}
+    mat = json.loads(json.dumps(o["materials"][0])) | {"name": "mosteiro", "doubleSided": False}
     j = {"asset": {"version": "2.0", "generator": "mosteiro/modelo.py"}, "extensionsUsed": o["extensionsUsed"], "scene": 0, "scenes": o["scenes"], "nodes": nos, "meshes": [malha],
          "skins": [{**pele, "name": NOMES[quem], "inverseBindMatrices": a.acessor(N.vetor(o, b.b, pele["inverseBindMatrices"]).astype("<f4"), "MAT4")}],
          "materials": [mat], "textures": o["textures"], "images": imgs, "accessors": a.aces, "bufferViews": a.vistas}
@@ -233,7 +232,7 @@ def _ligar_fbx(mat, d, forca):
     b = novo("ShaderNodeBsdfPrincipled")
     liga(b.outputs[0], novo("ShaderNodeOutputMaterial").inputs["Surface"])
     b.inputs["Specular IOR Level"].default_value, b.inputs["Emission Strength"].default_value = .3, forca
-    mat.use_backface_culling = False
+    mat.use_backface_culling = True
 
     def img(arq, cor):
         i = novo("ShaderNodeTexImage")

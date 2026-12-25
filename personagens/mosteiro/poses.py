@@ -81,8 +81,8 @@ POSES = {
         "mao": dict(Left=((268, -318, 966), (0, 0, 1), (-.2, -1, 0)), Right=((-273, -318, 966), (0, 0, 1), (.2, -1, 0))), "dist": d_caixa, "objeto": "mundo",
     },
     "rui": {
-        "parado": dict(canais=dict(sp0=(5, 0, 0), sp1=(5, 0, 0), sp2=(4, 0, 0), pesc=(6, 0, -10), cabeca=(9, 0, -15), peL=(.24, -.0146), peR=(-.24, -.0146), girL=10, girR=-10), joelho=26, arma=_malho((-340, -340, 58), (-18, -294, 1003)), linho=-14),
-        "gesto": dict(canais=dict(sp0=(3, 0, 0), sp1=(3, 0, 0), sp2=(2, 0, 0), pesc=(6, 0, -10), cabeca=(9, 0, -15), peL=(.24, -.0146), peR=(-.24, -.0146), girL=10, girR=-10), joelho=18, arma=_malho((-340, -372, 58), (-18, -326, 1003), 140), linho=-8),
+        "parado": dict(canais=dict(sp0=(5, 0, 0), sp1=(5, 0, 0), sp2=(4, 0, 0), pesc=(6, 0, -10), cabeca=(9, 0, -15), peL=(.24, -.0146), peR=(-.24, -.0146), girL=10, girR=-10), joelho=26, arma=_malho((-340, -368, 73), (-18, -294, 1003)), linho=-14),
+        "gesto": dict(canais=dict(sp0=(3, 0, 0), sp1=(3, 0, 0), sp2=(2, 0, 0), pesc=(6, 0, -10), cabeca=(9, 0, -15), peL=(.24, -.0146), peR=(-.24, -.0146), girL=10, girR=-10), joelho=18, arma=_malho((-340, -396, 73), (-18, -326, 1003), 140), linho=-8),
         "mao": dict(Left=((0, 0, 121), (0, 0, 1), (0, -1, 0)), Right=((-3.5, 0, 0), (0, 0, 1), (0, -1, 0))), "dist": d_cabo, "objeto": "arma",
     },
     "telo": {

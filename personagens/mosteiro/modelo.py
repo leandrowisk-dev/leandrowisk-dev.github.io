@@ -8,7 +8,7 @@
     python3 modelo.py tudo
 
 São variantes do lacaio: malha, pesos, esqueleto e atlas saem dos .glb aprovados dele, que só são lidos. `montagem.py` corta e junta,
-`pecas.py` faz as sete peças novas, `tinta.py` pinta-as, `poses.py` põe na pose, `regua.py` mede e `fotos.py` fotografa.
+`pecas.py` faz as peças novas, `tinta.py` pinta-as, `poses.py` põe na pose, `regua.py` mede e `fotos.py` fotografa.
 """
 import pathlib
 import sys

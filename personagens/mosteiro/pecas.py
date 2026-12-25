@@ -19,7 +19,7 @@ REG = {
     "pala": (0, 0, 256, 124), "aba": (0, 126, 204, 50), "bojo": (206, 126, 50, 50),
     "capuz": (0, 178, 100, 92), "bico": (102, 178, 154, 44), "cabo": (102, 224, 154, 20), "haste": (102, 246, 154, 24),
     "veu": (0, 272, 112, 100), "chapeu": (114, 272, 142, 100),
-    "tabua": (0, 374, 256, 48), "pao": (0, 424, 66, 66), "rolo": (68, 424, 80, 40), "rolo_ponta": (68, 466, 24, 24),
+    "tabua": (0, 374, 256, 48), "pao": (0, 424, 66, 66), "rolo": (68, 424, 80, 40), "rolo_ponta": (68, 466, 24, 24), "tira": (94, 466, 54, 24),
     "forro_couro": (150, 424, 34, 32), "forro_burel": (186, 424, 34, 32), "forro_veu": (222, 424, 34, 32), "forro_feltro": (150, 458, 34, 32), "topo": (186, 458, 34, 32),
 }
 BLOCO = (768, 0)
@@ -326,13 +326,14 @@ def chapeu(versao, obst=None):
     rs = np.array([0, .25, .5, .74, .93, 1.0, 1.10, 1.5, 1.90, 2.0]) if cheia else np.array([0, .42, .80, 1.0, 1.90, 2.0])
     G = _chapeu_ponto(a[None], rs[:, None])
     G[0] = G[0].mean(0)
-    v = np.where(rs <= 1, rs * .52, .52 + (rs - 1) * .48)
-    T = px("chapeu", np.abs(a)[None] / math.pi, v[:, None])
+    # em disco, visto de cima: sem emenda na copa nem na aba. Dobrado ao meio, a frente caía na beira da região e o mipmap trazia o branco do véu
+    v = np.where(rs <= 1, rs * .56, .56 + (rs - 1) * .44)[:, None] / 2
+    T = px("chapeu", .5 + v * np.sin(a)[None], .5 - v * np.cos(a)[None])
     ab = np.stack(np.broadcast_arrays(rs[:, None], a[None]), -1)
     p = Peca(52)
     p.grade(G, T, "feltro", False, ab)
-    # avesso: só a aba e um palmo da copa (o resto o véu tampa)
-    ri = np.array([.74, 1.0, 1.5, 2.0]) if cheia else np.array([.80, 1.0, 1.90, 2.0])          # na leve, as mesmas linhas da frente: com menos, fura a aba
+    # avesso inteiro: com uma face só, a copa vista de baixo ficava furada
+    ri = np.array([0, .5, .74, 1.0, 1.5, 2.0]) if cheia else np.array([0, .42, .80, 1.0, 1.90, 2.0])          # na leve, as mesmas linhas da frente: com menos, fura a aba
     I = _chapeu_ponto(a[None], ri[:, None])
     I[..., 2] -= 5
     I[ri <= 1, :, :2] *= .95
@@ -433,14 +434,18 @@ def tabuleiro(versao, obst):
         if not cheia:
             va, vb = (.02, .64) if i == 0 else (.36, .98)
         p.quad(c, [px("tabua", .1 * f, va), px("tabua", .1 * f + .66, va), px("tabua", .1 * f + .66, vb), px("tabua", .1 * f, vb)], "madeira_clara")
-    c = [(-X + g, y0 + g, z0 + 1), (X - g, y0 + g, z0 + 1), (X - g, y1 - g, z0 + 1), (-X + g, y1 - g, z0 + 1)]
-    p.quad(c[::-1], [px("tabua", u, v) for u, v in ((0, .05), (0, .95), (.7, .95), (.7, .05))][::-1], "madeira_clara")
+    # por baixo, metido 3 mm nas bordas; na cheia, um fundo virado para cima fecha as frestas (o material tem uma face só)
+    c = [(sx * (X - g + 3), y, z0 + 1) for sx, y in ((-1, y0 + g - 3), (1, y0 + g - 3), (1, y1 - g + 3), (-1, y1 - g + 3))]
+    T = [px("tabua", u, v) for u, v in ((0, .05), (0, .95), (.7, .95), (.7, .05))]
+    p.quad(c[::-1], T[::-1], "madeira_clara")
+    if cheia:
+        p.quad([(x, y, z + 1) for x, y, z in c], T, "madeira_clara")
     p.fim()
     zf = z0 + 8
     # pão: à direita dela
     q = Peca(70)
     n, rs = (18, [0, .35, .65, .88, 1.0, .97]) if cheia else (11, [0, .6, 1.0])
-    zs = [80, 77, 64, 42, 20, 0] if cheia else [80, 66, 8]
+    zs = [80, 77, 64, 42, 20, 0] if cheia else [80, 66, 0]
     a = np.linspace(0, 2 * math.pi, n + 1)
     bo = 1 + .03 * np.sin(3 * a + .4) + .02 * np.sin(5 * a)
     bo[-1] = bo[0]
@@ -514,118 +519,190 @@ def tabuleiro(versao, obst):
 # ==========================================================================
 # Avental do Rui
 # ==========================================================================
-def _planta(t, X, F, T_, r):
-    """Retângulo de cantos curtos; t 0..1 da frente (meio) às costas (meio), pelo lado esquerdo."""
-    arco = math.pi * r / 2
-    ls = np.cumsum([X - r, arco, F + T_ - 2 * r, arco, X - r])
-    s = np.asarray(t, float) * ls[-1]
-    x, y = np.zeros_like(s), np.zeros_like(s)
-    for i in range(s.size):
-        q = s.flat[i]
-        if q <= ls[0]:
-            x.flat[i], y.flat[i] = q, -F
-        elif q <= ls[1]:
-            a = (q - ls[0]) / r
-            x.flat[i], y.flat[i] = X - r + r * math.sin(a), -F + r - r * math.cos(a)
-        elif q <= ls[2]:
-            x.flat[i], y.flat[i] = X, -F + r + q - ls[1]
-        elif q <= ls[3]:
-            a = (q - ls[2]) / r
-            x.flat[i], y.flat[i] = X - r + r * math.cos(a), T_ - r + r * math.sin(a)
-        else:
-            x.flat[i], y.flat[i] = X - r - (q - ls[3]), T_
-    return x, y
-
-
-PALA_S = 480.0                                                # comprimento nominal: tampo e queda
-ABA_Z = (1195.0, 380.0)
-ABA_MEIA = ([380, 620, 800, 975, 1080, 1135, 1195], [185, 172, 138, 90, 124, 150, 150])         # meia largura da aba, por altura
+# linhas da gola para a barra (s .30, .60, .80, 1) por colunas de ângulo: 0 = frente, 90 = ombro, 180 = costas. A linha s 0 é a gola.
+_PALA_G = np.array([0, 35, 65, 90, 120, 150, 180.0])
+_PALA = np.array([
+    [(0, -128, 1312), (80, -118, 1322), (138, -72, 1338), (160, -12, 1342), (142, 54, 1342), (80, 108, 1348), (0, 122, 1346)],
+    [(0, -168, 1272), (128, -160, 1272), (222, -98, 1289), (250, -12, 1295), (215, 92, 1290), (118, 160, 1297), (0, 180, 1299)],
+    [(0, -186, 1240), (148, -190, 1226), (268, -124, 1235), (308, -12, 1240), (262, 122, 1243), (142, 196, 1259), (0, 212, 1269)],
+    [(0, -198, 1205), (160, -212, 1172), (292, -142, 1160), (342, -10, 1164), (296, 142, 1181), (160, 222, 1222), (0, 236, 1238)]], float)
+ABA_Z = (1320.0, 380.0)
+ABA_MEIA = ([380, 620, 800, 900, 1000, 1080, 1170, 1240, 1320], [185, 170, 138, 108, 90, 112, 138, 134, 96])   # meia largura do avental, por altura
+ABA_S = .36                                                   # o peitilho começa aqui, por fora da pala
+CINTA_Z = 1010.0
 
 
 def _pala_ponto(t, s):
-    """Tampo de s 0 (gola) a 0,5 (começo da quina); quina até 0,6; queda até 1. É uma pele de couro posta nos ombros, não uma caixa: a
-    cumeeira vai de ombro a ombro, a frente e as costas descem, e as pontas do retângulo são as que caem mais."""
+    """Pala de couro grosso posta nos ombros: t 0 (frente) a 1 (costas), s 0 (gola) a 1 (barra). Cai uns 28 graus do pescoço ao ombro e
+    vira para baixo depois dele. Atrás é curta, em curva."""
     t, s = np.broadcast_arrays(np.asarray(t, float), np.asarray(s, float))
-    xq, yq = _planta(t, 304.0, 190.0, 254.0, 50.0)             # começo da quina
-    xf, yf = _planta(t, 330.0, 208.0, 274.0, 58.0)             # fim da quina
-    xb, yb = _planta(t, 345.0, 215.0, 285.0, 62.0)             # barra
-    ponta = np.exp(-((t - .262) / .060) ** 2) + np.exp(-((t - .738) / .055) ** 2)
-    a = np.arctan2(xq, -yq)
-    si, co = np.sin(a), np.cos(a)
-    f = np.clip(co, 0, 1)
-    xg, yg = 70 * si, -(70 + 12 * f) * co
-    zg = 1385 - 46 * f ** 1.5
+    g = np.clip(t, 0, 1) * 180
+    m = CubicSpline(_PALA_G, _PALA, axis=1, bc_type=((1, np.array([[1.9, 0, 0], [3.1, 0, 0], [4.0, 0, 0], [4.6, 0, 0]])), (1, np.array([[-2.6, 0, 0], [-4.0, 0, 0], [-5.0, 0, 0], [-5.6, 0, 0]]))))(g.ravel())
+    a = np.radians(g.ravel())
+    f = np.clip(np.cos(a), 0, 1)
+    gola = np.stack([70 * np.sin(a), -(70 + 12 * f) * np.cos(a), 1385 - 46 * f ** 1.5], -1)
+    C = np.concatenate([gola[None], m])                       # (5, n, 3)
+    ks = np.array([0, .30, .60, .80, 1.0])
+    P = np.empty((g.size, 3))
+    for k in range(3):                                        # em s, coluna a coluna
+        P[:, k] = _coluna(ks, C[..., k], s.ravel())
+    # pregas largas e baixas, que só abrem perto da barra; barra cortada à mão
+    c = liso(.45, 1, s.ravel())
+    onda = c * (5.0 * np.sin(np.radians(g.ravel()) * 6.2 + .7) + 2.5 * np.sin(np.radians(g.ravel()) * 11 + 2)) * liso(0, 14, g.ravel()) * liso(180, 166, g.ravel())
+    fora = np.stack([np.sin(a), -np.cos(a), 0 * a + .35], -1)
+    P = P + fora * onda[:, None]
+    P[:, 2] += liso(.85, 1, s.ravel()) * 2.5 * np.sin(np.radians(g.ravel()) * 23)
+    return P.reshape(*t.shape, 3)
 
-    def cai(y):
-        return 32.0 * np.abs((y + 15) / 230) ** 1.8
-    k = np.clip(s / .5, 0, 1)
-    x, y = xg + (xq - xg) * k, yg + (yq - yg) * k
-    zq = 1339.0 - cai(yq) - 6 * ponta
-    z = zg + (zq - zg) * (1 - (1 - k) ** 2.2) + (cai(yq) * k ** 2 - cai(y) * k ** .5) * .6
-    z = z + 6.0 * np.exp(-((np.abs(x) - 166) / 46) ** 2 - ((y + 15) / 60) ** 2) * (s < .55)       # a cabeça do úmero levanta o couro
-    raios = k ** 1.5 * (4.0 * np.sin(13 * t + .6) + 3.0 * np.sin(24 * t + 2.0))                   # pregas que saem da gola
-    z = z + raios * (s <= .5)
-    zq = zq + 4.0 * np.sin(13 * t + .6) + 3.0 * np.sin(24 * t + 2.0)
-    an = np.clip((s - .5) / .1, 0, 1) * math.pi / 2
-    x = np.where(s > .5, xq + (xf - xq) * np.sin(an), x)
-    y = np.where(s > .5, yq + (yf - yq) * np.sin(an), y)
-    z = np.where(s > .5, zq - 28 * (1 - np.cos(an)), z)
-    c = np.clip((s - .6) / .4, 0, 1)
-    onda = (4.5 + 6.0 * ponta) * np.sin(t * math.pi * 9 + .5) + 3.0 * np.sin(t * math.pi * 15 + 2) + 7.0 * ponta
-    # para fora da planta: a normal do retângulo
+
+def _coluna(ks, C, s):
+    """Hermite por colunas: C (5, n), s (n,)."""
+    d = np.empty_like(C)
+    h = np.diff(ks)[:, None]
+    m = np.diff(C, axis=0) / h
+    d[0], d[-1] = m[0], m[-1]
+    d[1:-1] = (m[:-1] * h[1:] + m[1:] * h[:-1]) / (h[1:] + h[:-1])
+    i = np.clip(np.searchsorted(ks, s, "right") - 1, 0, len(ks) - 2)
+    j = np.arange(len(s))
+    w = np.diff(ks)[i]
+    x = (s - ks[i]) / w
+    return ((1 + 2 * x) * (1 - x) ** 2 * C[i, j] + x * (1 - x) ** 2 * w * d[i, j] + x * x * (3 - 2 * x) * C[i + 1, j] + x * x * (x - 1) * w * d[i + 1, j])
+
+
+def pala_mm(t):
+    """mm de couro por unidade de s junto da barra: a pintura mede por aqui a distância à beira."""
+    return np.linalg.norm(_pala_ponto(t, np.full(np.shape(t), 1.0)) - _pala_ponto(t, np.full(np.shape(t), .9)), axis=-1) * 10
+
+
+def _pala_normal(t, s):
     e = 1e-3
-    x1, y1 = _planta(np.clip(t + e, 0, 1), 345.0, 215.0, 285.0, 62.0)
-    x0, y0 = _planta(np.clip(t - e, 0, 1), 345.0, 215.0, 285.0, 62.0)
-    L = np.maximum(np.hypot(x1 - x0, y1 - y0), 1e-9)
-    nx, ny = (y1 - y0) / L, -(x1 - x0) / L
-    x = np.where(s > .6, xf + (xb - xf) * c + nx * onda * c, x)
-    y = np.where(s > .6, yf + (yb - yf) * c + ny * onda * c, y)
-    zb = 1147 + 16 * liso(.70, .85, t) - 26 * ponta + 3 * np.sin(t * 23) + 3 * np.sin(t * 41 + 1)
-    z = np.where(s > .6, zq - 28 + (zb - (zq - 28)) * c, z)
-    return np.stack([x, y, z], -1)
+    n = np.cross(_pala_ponto(t, np.minimum(s + e, 1)) - _pala_ponto(t, s - e), _pala_ponto(t + e, s) - _pala_ponto(t - e, s))
+    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+    return n * np.sign(n[..., 2:3])
+
+
+def _fita(p, C, N, larg, esp, us, cor="couro", pontas=(True, True)):
+    """Tira de couro: linha C (n, 3), normal N, com o topo e os dois lados. O fundo fica encostado e não existe."""
+    t = np.gradient(C, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    l = np.cross(N, t)
+    l /= np.linalg.norm(l, axis=1, keepdims=True)
+    q = larg / 2
+    G = np.stack([C + l * q - N * 3, C + l * (q - .8) + N * esp, C - l * (q - .8) + N * esp, C - l * q - N * 3], 1)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))] / 160 + us
+    u = 1 - np.abs(s % 2 - 1)                                 # vai e volta na tira pintada
+    T = px("tira", u[:, None], np.array([0, .06, .94, 1.0])[None])
+    p.grade(G, T, cor, True)
+    for k, tem, v in ((0, pontas[0], True), (-1, pontas[1], False)):
+        if tem:
+            c, w = [G[k, i] for i in range(4)], [px("tira", .02, x) for x in (0, .06, .94, 1.0)]
+            p.quad(c[::-1] if v else c, w[::-1] if v else w, cor)
 
 
 def avental(versao, obst):
     cheia = versao == "cheia"
-    ts = (np.array([0, .06, .12, .18, .235, .26, .285, .33, .39, .45, .51, .57, .63, .69, .715, .74, .765, .80, .85, .90, .95, 1.0]) if cheia
-          else np.array([0, .09, .18, .235, .262, .29, .36, .44, .52, .60, .68, .715, .738, .765, .83, .91, 1.0]))
-    ss = np.array([0, .10, .22, .34, .44, .50, .54, .57, .60, .73, .86, 1.0]) if cheia else np.array([0, .14, .32, .5, .55, .60, .80, 1.0])
+    # ---- pala
+    ts = np.linspace(0, 1, 21) if cheia else np.linspace(0, 1, 15)
+    ss = np.array([0, .12, .26, .38, .50, .60, .70, .79, .87, .94, 1.0]) if cheia else np.array([0, .16, .32, .48, .64, .78, .90, 1.0])
     G = _pala_ponto(ts[None], ss[:, None])
-    # não encosta no peito nem na cabeça do úmero, e passa por baixo do nó do linho
-    G[1:] = obst.fora(G[1:], {"corpo": 9.0}, lambda q: np.array([0, 0, 1.0]) if q[2] > 1322 else np.array([np.sign(q[0]) * .7, np.sign(q[1]) * .7, 0]))
-    k = (G[..., 0] < 75) & (G[..., 1] < -60) & (np.arange(len(ss)) > 0)[:, None] & (ss < .5)[:, None]
-    G[k] = obst.fora(G[k], {"linho": 7.0}, lambda q: np.array([0, -.35, -.94]))          # o nó do linho pousa no couro
-    if cheia:                                                 # duas mordidas de fogo na barra de trás
-        for k, e in ((17, 13.0), (19, 16.0)):
-            G[-1, k, 2] += e
+    # livra as omoplatas; os braços da T-pose não contam: em jogo estão descidos
+    livre = obst.fora(G[1:], {"corpo": 7.0}, lambda q: np.array([0, .5 * np.sign(q[1]), .87]))
+    G[1:] = np.where(G[1:, :, :1] < 190, livre, G[1:])
+    k = (G[..., 0] < 75) & (G[..., 1] < -60) & (ss > 0)[:, None] & (ss < .45)[:, None]
+    G[k] = obst.fora(G[k], {"linho": 7.0 if cheia else 13.0}, lambda q: np.array([0, -.35, -.94]))          # o nó do linho pousa no couro
     G[:, 0, 0] = G[:, -1, 0] = 0
     T = px("pala", ts[None], ss[:, None])
     ab = np.stack(np.broadcast_arrays(ss[:, None], ts[None]), -1)
     G2, T2, A2 = espelha(G), np.concatenate([T[:, :0:-1], T], 1), np.concatenate([ab[:, :0:-1], ab], 1)
     m = len(ts)
-    if cheia:                                                 # as mordidas não são iguais dos dois lados
-        G2[-1, m - 1 - 19, 2] -= 16
-        G2[-1, m - 1 - 17, 2] -= 13
+    if cheia:                                                 # duas mordidas de fogo na barra, de um lado só
+        G2[-1, m - 1 + 14, 2] += 13
+        G2[-1, m - 1 - 15, 2] += 9
     G2[:, -1] = G2[:, 0]                                      # fecha atrás
-    p = Peca(50)
-    dl = range(4, 12) if cheia else [5, 6, 7]
-    folha(p, G2, T2, 4.0, "couro", "forro_couro", A2, (dl, range(2 * m - 1)), "s")
+    p = Peca(60)
+    folha(p, G2, T2, 5.0, "couro", "forro_couro", A2, None, "ns")
     p.fim()
-    # aba da frente: sai de trás da pala e desce até z 380, cavada na cintura
+    # ---- peitilho e avental: uma peça só, da gola ao joelho, por fora da pala
     q = Peca(50)
-    zs = np.array([1195, 1135, 1080, 1010, 950, 880, 800, 710, 620, 530, 450, 394, 380]) if cheia else np.array([1195, 1080, 950, 800, 620, 380.])
-    w = np.linspace(-1, 1, 11 if cheia else 5)
-    meia = PchipInterpolator(*ABA_MEIA)(zs)
-    x = meia[:, None] * w[None]
-    ab_ = np.stack(np.broadcast_arrays((ABA_Z[0] - zs)[:, None] / (ABA_Z[0] - ABA_Z[1]), w[None]), -1)
-    k = liso(1130, 700, zs)[:, None]
-    y = -160 - 4 * k + 26 * np.abs(w[None]) ** 2.2 * (1 - .35 * k) + 26 * np.abs(w[None]) ** 1.6 * np.exp(-((zs[:, None] - 985) / 75) ** 2) + 7 * k * np.sin(w[None] * 5.2 + .8 + zs[:, None] / 300)
+    sb = np.array([ABA_S, .50, .64, .78, .90, 1.0]) if cheia else np.array([ABA_S, .58, .80, 1.0])
+    zs = np.array([1150, 1100, 1045, 1000, 955, 890, 800, 710, 620, 530, 450, 394, 380.]) if cheia else np.array([1110, 1000, 900, 800, 620, 380.])
+    w = np.linspace(-1, 1, 13 if cheia else 7)
+    tf = np.linspace(0, .5, 200)
+    cima = []
+    for s in sb:
+        L = _pala_ponto(tf, np.full(200, s))
+        x = np.abs(w) * np.interp(L[0, 2], *ABA_MEIA)
+        t = np.interp(x, L[:, 0], tf)
+        c = _pala_ponto(t, np.full(len(w), s)) + _pala_normal(np.clip(t, 2e-3, 1), np.full(len(w), min(s, .998))) * ((10.5 + 4 * liso(.8, 1, s)) if cheia else 11.0)
+        c[:, 0] = np.sign(w) * x
+        cima.append(c)
+    cima = np.array(cima)
+    x = np.interp(zs, *ABA_MEIA)[:, None] * w[None]
+    aw = np.abs(w[None])
+    meio = PchipInterpolator([380, 620, 800, 900, 1000, 1080, 1150, 1205], [-172, -170, -163, -156, -150, -165, -202, -212])(zs)[:, None]
+    k = liso(960, 700, zs)[:, None]
+    y = meio + 22 * aw ** 2.2 * (1 - .3 * k) + 20 * aw ** 1.6 * np.exp(-((zs[:, None] - CINTA_Z) / 70) ** 2) + 8 * k * np.sin(w[None] * 5.2 + .8 + zs[:, None] / 300)
+    # pregas que nascem da cinta apertada
+    y = y - 7 * np.exp(-((zs[:, None] - CINTA_Z) / 95) ** 2) * (1 - np.exp(-((zs[:, None] - CINTA_Z) / 22) ** 2)) * np.cos(w[None] * 8.5)
     z = np.broadcast_to(zs[:, None], x.shape) + (zs[:, None] < 400) * 6 * np.sin(w[None] * 4 + 1)
-    A = np.stack([x, y, z], -1)
-    Ta = px("aba", np.broadcast_to((ABA_Z[0] - zs)[:, None] / (ABA_Z[0] - ABA_Z[1]), x.shape), np.broadcast_to(np.abs(w)[None], x.shape))
-    folha(q, A, Ta, 4.0, "couro", "forro_couro", ab_, None, "sol")
+    A = np.concatenate([cima, np.stack([x, y, z], -1)])
+    a = np.clip((ABA_Z[0] - A[..., 2]) / (ABA_Z[0] - ABA_Z[1]), 0, 1)
+    a = a.mean(1, keepdims=True) * np.ones_like(a)
+    folha(q, A, px("aba", a, np.broadcast_to(np.abs(w)[None], a.shape)), 5.0, "couro", "forro_couro", np.stack([a, np.broadcast_to(w[None], a.shape)], -1), None, "nsol")
     q.fim()
-    return {"avental_pala": p, "avental_aba": q}
+    # ---- tiras: dos cantos do peitilho, por cima dos ombros, cruzadas nas costas
+    r = Peca(50)
+    nt = 17 if cheia else 14
+    cam = curva([(38, .46, 0), (60, .35, 0), (95, .28, 0), (135, .28, 0), (165, .36, 0), (182, .46, 0), (198, .64, 0), (212, .97, 0)], nt)
+    # `curva` mede em graus e s misturados: serve, os pontos são quase iguais
+    for lado in (1, -1):
+        g, s = cam[:, 0] / 180, cam[:, 1]
+        t = np.where(g > 1, 2 - g, g)
+        x_ = np.where(g > 1, -1, 1)
+        C, N = _pala_ponto(t, s), _pala_normal(np.clip(t, 2e-3, 1 - 2e-3), np.minimum(s, .998))
+        C, N = C * np.stack([x_ * lado, 0 * x_ + 1, 0 * x_ + 1], -1), N * np.stack([x_ * lado, 0 * x_ + 1, 0 * x_ + 1], -1)
+        sobe = (2.0 if cheia else 7.0) + (5.0 * np.exp(-((g - 1) / .10) ** 2) if lado > 0 else 0)
+        _fita(r, C + N * np.broadcast_to(sobe, g.shape)[:, None], N, 34, 5.0, .3 if lado > 0 else 1.1)
+    r.fim()
+    # ---- cinta: aperta o avental, passa por fora das costelas e da bacia e ata atrás
+    c = Peca(50)
+    n = 28 if cheia else 14
+    volta = np.array([(0, -164), (50, -160), (92, -141), (126, -84), (137, -20), (123, 36), (72, 66), (0, 76)], float)
+    V = np.concatenate([volta, (volta * [-1, 1])[-2:0:-1], volta[:1]])
+    h = np.r_[0, np.cumsum(np.linalg.norm(np.diff(V, axis=0), axis=1))]
+    C = CubicSpline(h, V, bc_type="periodic")(np.linspace(0, h[-1], n + 1))
+    C = np.c_[C, CINTA_Z + 6 * liso(-60, 90, C[:, 1])]
+    tg = np.roll(C[:-1], -1, 0) - np.roll(C[:-1], 1, 0)
+    N = np.cross(tg, [0, 0, 1.0])
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    N = np.r_[N, N[:1]]
+    up = np.array([0, 0, 1.0])
+    anel = np.stack([C - up * 20, C - up * 19 + N * 5, C + up * 19 + N * 5, C + up * 20, C - up * 20], 1)
+    u = 1 - np.abs((np.linspace(0, h[-1], n + 1) / 160) % 2 - 1)
+    c.grade(anel, px("tira", u[:, None], np.array([0, .06, .94, 1.0, 1.0])[None]), "couro", False)
+    # atilho: nó e duas pontas caídas
+    nk = 8 if cheia else 5
+    tubo(c, [(-24, 82, CINTA_Z + 8), (0, 88, CINTA_Z + 8), (24, 82, CINTA_Z + 4)], [13, 19, 12], [9, 13, 9], nk, "tira", "couro", ref=(0, 0, 1), us=(.1, .5))
+    for s_, comp in ((-1, 150), (1, 118)):
+        v = np.array([0, .3, .65, 1.0]) if cheia else np.array([0, .5, 1.0])
+        D = np.stack([s_ * (10 + 34 * v ** .8), 88 + 10 * np.sin(v * 2.4), CINTA_Z - comp * v], -1)
+        _ponta(c, D, 27, 4.0)
+    c.fim()
+    return {"avental_pala": p, "avental_aba": q, "avental_tiras": r, "avental_cinta": c}
+
+
+def _ponta(p, D, larg, esp):
+    """Ponta solta de tira, com frente e verso."""
+    n = len(D)
+    N = np.tile([0, 1.0, 0], (n, 1))
+    t = np.gradient(D, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    l = np.cross(N, t)
+    q = larg / 2 * np.linspace(.75, 1.0, n)[:, None]
+    G = np.stack([D + l * q, D + l * (q - 1) + N * esp, D - l * (q - 1) + N * esp, D - l * q, D + l * q], 1)
+    T = px("tira", np.linspace(.1, .9, n)[:, None], np.array([0, .06, .94, 1.0, 0])[None])
+    p.grade(G, T, "couro", True)
+    p.quad([G[-1, i] for i in range(4)], [px("tira", .9, x) for x in (0, .06, .94, 1.0)], "couro")
 
 
 # ==========================================================================
@@ -639,19 +716,19 @@ def malho(versao, obst=None):
     z = lambda s: s - MALHO["pega"]  # noqa: E731
     p = Peca(50)
     n = 10 if cheia else 6
-    ss = [-52, 40, 200, 400, 640, 860, 985, 1000] if cheia else [20, 340, 680, 1000]
+    ss = [-68, 40, 200, 400, 640, 860, 985, 1000] if cheia else [20, 340, 680, 1000]
     C = np.array([(4 * math.sin(s / 210), 3 * math.sin(s / 330 + 1) - 3 * math.sin(1), z(s)) for s in ss])
-    r = np.interp(ss, [-52, 40, 500, 985, 1000], [17, 17.5, 16, 17.5, 13 if cheia else 17])
+    r = np.interp(ss, [-68, 40, 500, 985, 1000], [17, 17.5, 16, 17.5, 13 if cheia else 17])
     tubo(p, C, r, r * .92, n, "cabo", "madeira", ref=(0, 1, 0), us=(0, 1), tampas=(cheia, True), topo="topo")
     p.fim()
     # a cabeça: o badalo do sino, ao longo de Y
-    q = Peca(52)
+    q = Peca(52 if cheia else 70)                             # na leve a haste tem 6 lados: com quina dura, uma face inteira espelhava a luz em branco
     cz = z(0)
     n = 16 if cheia else 10
     a = np.linspace(0, 2 * math.pi, n + 1)
-    # bojo: esfera achatada de 110; perfil (y, raio) da face para o olho
-    per = ([(-135, 0), (-134, 22.5), (-127, 38), (-112, 50.5), (-90, 55), (-68, 51), (-50, 41), (-36, 33), (-24, 30.5)] if cheia
-           else [(-135, 0), (-133, 24), (-114, 49), (-90, 55), (-62, 48), (-38, 32)])
+    # bojo: Ø 140, com a face gasta até ficar plana (Ø 104); perfil (y, raio) da face para o olho
+    per = ([(-172, 0), (-172, 30), (-171.5, 51.5), (-167, 57), (-152, 66), (-126, 70), (-96, 67), (-68, 55), (-46, 42), (-30, 38.5)] if cheia
+           else [(-172, 0), (-171.5, 52), (-158, 64), (-122, 70), (-80, 60), (-44, 40)])
     prof = np.array(per)
     G = np.stack([prof[:, 1:2] * np.cos(a)[None], np.broadcast_to(prof[:, :1], (len(prof), n + 1)), cz + prof[:, 1:2] * np.sin(a)[None]], -1)
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(prof, axis=0).T))]
@@ -659,22 +736,25 @@ def malho(versao, obst=None):
     T = px("bojo", .5 + .5 * rr[:, None] * np.cos(a)[None], .5 + .5 * rr[:, None] * np.sin(a)[None])
     q.grade(G, T, "ferro", False)
     # olho e haste, que afina até o toco da argola
-    per = ([(-26, 31), (-22, 33), (22, 33), (27, 30), (60, 26), (104, 22), (120, 21)] if cheia else [(-40, 31), (24, 32), (120, 21)])
+    per = ([(-33, 39), (-28, 42), (28, 42), (34, 38), (76, 33), (132, 28), (152, 26.5)] if cheia else [(-48, 39), (30, 41), (152, 26.5)])
     prof = np.array(per, float)
     n2 = 12 if cheia else 6
     b = np.linspace(0, 2 * math.pi, n2 + 1) + math.pi / n2
     G = np.stack([prof[:, 1:2] * np.cos(b)[None], np.broadcast_to(prof[:, :1], (len(prof), n2 + 1)), cz + prof[:, 1:2] * np.sin(b)[None]], -1)
-    T = px("haste", ((prof[:, 0] + 40) / 175)[:, None], np.linspace(0, 1, n2 + 1)[None])
+    T = px("haste", ((prof[:, 0] + 51) / 222)[:, None], np.linspace(0, 1, n2 + 1)[None])
     q.grade(G, T, "ferro", False)
     for i in range(n2):
-        q.tri([G[-1, i + 1], G[-1, i], (0, 121, cz)], [T[-1, i + 1], T[-1, i], T[-1, i]], "ferro")
-    # a argola de pendurar, cortada: dois tocos
+        q.tri([G[-1, i + 1], G[-1, i], (0, 153, cz)], [T[-1, i + 1], T[-1, i], T[-1, i]], "ferro")
+    # a argola de pendurar, cortada: dois tocos (de 3 lados na leve: normais todas suaves, pela mesma razão)
+    g = q if cheia else Peca(130)
     for s_ in (-1, 1):
-        k = [(s_ * 12, 114, cz), (s_ * 15, 128, cz), (s_ * 14, 136, cz)] if cheia else [(s_ * 13, 112, cz), (s_ * 14, 136, cz)]
-        tubo(q, k, 6.5, 7.5, 6 if cheia else 3, "haste", "ferro", us=(.86, .98), tampas=(False, True))
+        k = [(s_ * 15, 145, cz), (s_ * 19, 162, cz), (s_ * 18, 173, cz)] if cheia else [(s_ * 16, 142, cz), (s_ * 18, 173, cz)]
+        tubo(g, k, 8.2, 9.5, 6 if cheia else 3, "haste", "ferro", us=(.86, .98), tampas=(False, True))
     q.fim()
+    if not cheia:
+        q = q + g.fim()
     if cheia:                                                 # cunha de madeira no olho
-        prancha(c := Peca(30), (0, 0, cz - 60), (0, 0, cz - 45), (0, 11, 0), (4, 0, 0), "madeira", us=(.1, .2))
+        prancha(c := Peca(30), (0, 0, cz - 76), (0, 0, cz - 60), (0, 13, 0), (5, 0, 0), "madeira", us=(.1, .2))
         q = q + c.fim()
     return {"cabo": p, "ferro": q}
 
@@ -750,7 +830,7 @@ def capuz(versao, obst):
     from mathutils.bvhtree import BVHTree
     arv = BVHTree.FromPolygons(p.co.reshape(-1, 3).tolist(), np.arange(len(p.co) * 3).reshape(-1, 3).tolist())
     c = np.array([0, -34, 1500.0])
-    for t, k in np.argwhere(q.ab[..., 0] < 1e-4):
+    for t, k in np.argwhere((q.ab[..., 0] < 1e-4) & (q.ab[..., 0].max(1) > 0)[:, None]):       # sem a tampa da ponta, que não tem parâmetro
         h = np.array(arv.find_nearest(q.co[t, k].tolist())[0])
         d = c - h
         q.co[t, k] = h + d / np.linalg.norm(d) * 4.0
@@ -857,11 +937,14 @@ def pesos(nome, P, painel_t=None):
     if nome == "bico":
         w, t = liso(1500, 1400, z), liso(1400, 1320, z)
         return {H: 1 - w, C_: w * (1 - t), "sec_capa_T": w * t}
-    if nome in ("avental_pala", "franja"):
+    if nome in ("avental_pala", "avental_tiras", "franja"):
         return queda(P)
     if nome == "avental_aba":
         w = liso(1180, 1080, z)
-        return {C_: 1 - w, "sec_linho": w}
+        return {o: q * (1 - w) for o, q in queda(P).items()} | {"sec_linho": w}
+    if nome == "avental_cinta":                               # à frente vai com o avental, atrás com a espinha
+        w = liso(-20, -125, P[..., 1])
+        return {"sec_linho": w, "mixamorig:Spine": 1 - w}
     raise KeyError(nome)
 
 

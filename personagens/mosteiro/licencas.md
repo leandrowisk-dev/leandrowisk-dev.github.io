@@ -8,4 +8,4 @@ ou texto. Licença: CC0 (gerada pelo estúdio), 2026-12-25.
 | osso, junco, corda, linho, linha encerada, órbitas | atlas aprovado do lacaio ([`licencas.md`](../lacaio-do-ermo/licencas.md)), copiado sem recomprimir | corpo, capa, novelo, remendo |
 | crânio sem o risco | o código de pintura do lacaio, só com o risco desligado | crânio |
 | linho branco, feltro, burel, couro, ferro, pão | geradas pelo estúdio, em 3D, sobre a malha | véu, chapéu, capuz, avental, badalo, pão |
-| tábuas, topo da madeira, pano azul, forros | geradas pelo estúdio, desenhadas em 2D | tabuleiro, correia, escada, rolo, avessos |
+| tábuas, topo da madeira, pano azul, tiras de couro, forros | geradas pelo estúdio, desenhadas em 2D | tabuleiro, correia, escada, rolo, tiras e cinta, avessos |
