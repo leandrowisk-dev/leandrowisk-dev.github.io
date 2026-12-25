@@ -23,3 +23,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: pintura aprovada pelo Diretor, com as riscas da vara um pouco mais claras. Próximo: Animador.
 - 2026-12-25: Revisor, rodada 1: nove ações aprovadas; o `hit` cresce (não se via a 42°) e sai um remendo escuro da manga esquerda, só na cheia.
 - 2026-12-25: `hit` refeito (contorno muda 42% de frente, 32% de lado, 36% de costas) e remendo da manga tirado; aceite pelo Diretor. Vai à rodada 2 da revisão.
+- 2026-12-25: **APROVADO** na rodada 2. Ficha escrita.

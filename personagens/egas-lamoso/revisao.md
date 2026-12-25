@@ -76,3 +76,46 @@ Medidos em todos os quadros das duas versões: chão, pés, emendas, passo por q
 
 ### Para fechar a rodada 2
 Correções 1 a 3. Vejo o `hit` inteiro a 42° nas duas versões, a manga esquerda de costas na cheia, e confiro que o resto não mudou.
+
+## Rodada 2 — 2026-12-25
+
+**Veredito:** APROVADO
+
+O `hit` já se lê a 42°, de todos os lados, e a mancha da manga desapareceu. O resto não mudou.
+
+### Inspeção do modelo
+Sem problemas. Cheia: 15 808 triângulos (menos os dois do remendo), `.glb` 4 972 KB. Leve: 4 808, `.glb` 1 214 KB, ou 1,19 de 1,20 MB.
+
+### O resto está igual?
+Sim, comparado com os arquivos da rodada 1 (824bd93), canal a canal, nos quatro `.glb` e `.fbx`: as outras nove ações têm as mesmas chaves, bit a bit. Texturas, material e esqueleto dos `.glb` também.
+A malha da leve é a mesma; a da cheia perdeu só os dois triângulos. `.glb` e `.fbx` conferem no `hit` novo (até 0,002 mm na cheia e 0,23 na leve, medido nos ossos).
+
+### Correções da rodada 1
+| Correção | Status | Conferido |
+|---|---|---|
+| 1. Números do `hit` no design | ✅ | `design.md` e `design.json` iguais entre si e ao entregue |
+| 2. `hit` refeito | ✅ | tabela abaixo |
+| 3. Triângulo escuro na manga | ✅ | `idle-loop` 1, `walk-loop` 13 e `order` 36 de costas, a 0,5 m de largura: lã inteira, sem mancha nem buraco |
+
+| `hit`, igual nas duas versões | Antes | Agora | Pedido |
+|---|---:|---:|---:|
+| Contorno que muda a 42°: frente / lado / costas | 12 / 20 / 15% | 42 / 32 / 36% | 25 / 30 / 25% |
+| Quadro do máximo | 6, 10, 7 | 4 e 5 | até o 6 |
+| Cabeça anda | 118 mm | 237 mm | 180 |
+| Pés escorregam / ferro no chão mexe | 0 | 0 / 4 mm | parados |
+| Ponto mais baixo, com meios-quadros | −3 mm | −0,9 mm | chão |
+| Volta ao `idle` | sim | 0,0 mm | sim |
+
+### O braço no `hit`
+A 42°, vi a pose forte (4 e 5) de nove lados e o 3 e o 7 de pelo menos quatro. **Não parece partido nem pendurado.** O braço esquerdo é atirado para fora, com o cotovelo dobrado a uns 60°, e o punho fecha-se à frente do corpo. Ombro, cotovelo e punho ficam dentro do alcance humano:
+o cotovelo fica sempre abaixo da linha do ombro (32° no ponto mais alto), a mão dobra no máximo 37° sobre o antebraço enquanto o braço se abre (45° no parado) e nenhum osso estica. O braço direito não larga a vara e não fura a folha.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `hit`, 3 a 5, bem de frente:** o antebraço aponta quase para a câmera e, encurtado, parece descer a direito do cotovelo; no 3 a mão ainda vira para dentro. São três quadros (0,10 s) e basta rodar 25° para se ler o punho.
+   Se um dia voltar a esta ação, subir o punho uns 10 cm.
+2. **[Modelador] `egas-lamoso_mixamo.fbx` ainda traz o remendo.** Não vale refazê-lo agora: não é o arquivo do jogo e não leva as dez ações. Refazer só se alguém for usar o Mixamo. Mas o remendo é tirado no `animacao.py`, não na origem:
+   convém tirá-lo no `modelo.py` quando se mexer nele, para não voltar.
+3. **[Modelador] `modelo.md`** ainda diz `hit` com 15° e `_leve.glb` com "~465 kB".
+4. **[Animador] A leve está no limite:** sobram uns 15 KB. Qualquer ação nova ou mais longa pede poda de chaves.
+
+Os GIFs `_alto` foram regerados e o do `hit` é novo; vi um quadro de cada e o `hit_alto` inteiro.
