@@ -30,6 +30,9 @@ ESCREVER UMA AÇÃO
 CICLO DE ARMA CURTA (os *_light-loop): a mão direita não segue o cajado. `guarda_curta` diz onde está a pega (`P`) e para onde a
 arma aponta (`A`); `_curto_do_ciclo` troca o tronco e os braços de um ciclo do animacao.py e deixa pés e quadril; `braco_curto`
 escolhe o giro da mão e o cotovelo. Na NOVAS: `curta`, `ciclo`, `vel` (m/s) e `como` (o ciclo de onde vem o ajuste do pano).
+
+AÇÃO PARCIAL (`mascara` na NOVAS = raízes dos ossos que entram): toca por cima de um ciclo. O que não é da máscara fica no parado, ou no
+ciclo `sobre`; `de` copia ossos de outra parcial. Tudo o que ela mexe tem de pender do Spine2, para valer em qualquer fase do passo.
 """
 from __future__ import annotations
 
@@ -312,7 +315,12 @@ def montar(ator, N, nome=None, **canais):
             c.quadril = (M @ c.quadril[0], R @ c.quadril[1])
             c.mao_d, c.mao_e, c.polo_e = M @ c.mao_d, M @ c.mao_e, R @ Vector(c.polo_e)
         c.terco = (c.terco[0] * (1 - f["fio"](q)), c.terco[1])
-        braco_do_livro(ator, c, f["manga"](q))
+        c.manga_k = f["manga"](q)
+        braco_do_livro(ator, c, c.manga_k)
+    if NOVAS[nome].get("mascara"):                         # parcial: o que não é da máscara vem do parado, e a arma com ele
+        for c in quadros:
+            c.volta = (0.0, 0.0)
+        return quadros
     if chaves["chapa"] != [(1, 0.0), (N + 1, 0.0)]:        # para onde a cabeça da arma vai, quadro a quadro
         topos = [ator.cajado_pontas(c.mao_d)[2] for c in quadros]
         for i, c in enumerate(quadros):
@@ -1183,6 +1191,85 @@ def correr_curto(ator, N=20):
     return braco_curto(ator, out)
 
 
+# --------------------------------------------------------------------------
+# Ações parciais: tocam por cima de outra, só nos ossos da máscara (os filhos vão com eles). O resto do arquivo é o parado, imóvel.
+# --------------------------------------------------------------------------
+BEBE = ("LeftShoulder", "Neck")
+FRASCO = (0.066, 0.085, 0.0)          # meio do bojo do frasco na mão esquerda (m); a boca dele aponta para +Z da mão, o lado do polegar
+FRASCO_BOCA = 0.077                   # do meio do bojo à boca (forma A de conceitos/frasco.py: bojo de 96 mm, vidro de 125 mm)
+
+
+def na_mascara(nome, raizes=None):
+    """Todos os ossos que a ação parcial `nome` mexe (ou só os que descendem de `raizes`)."""
+    return [b.name for b in arm.data.bones if any(P + r in [b.name] + [p.name for p in b.parent_recursive] for r in raizes or NOVAS[nome]["mascara"])]
+
+
+def frasco_na_boca(W, vira=0.0):
+    """Mão esquerda com a boca do frasco nos lábios, no referencial da cabeça: `vira` = graus que o fundo sobe."""
+    from mathutils import Vector
+    H = W[P + "Head"]
+    R = H.to_3x3()
+    t = math.radians(8 + vira)
+    fundo = Vector((0, math.sin(t), math.cos(t)))            # da boca do frasco para o fundo: para a frente do rosto e para cima
+    a = -fundo
+    y = Vector((-0.42, 0.90, 0.0))                          # dedos para cima e por cima do frasco; o antebraço vem de baixo e da esquerda
+    y = (y - a * y.dot(a)).normalized()
+    x = y.cross(a)
+    meio = Vector((0.0, 0.012, 0.142)) + fundo * FRASCO_BOCA
+    pulso = meio - x * FRASCO[0] - y * FRASCO[1]
+    return anim.mao_esq(H @ pulso, R @ y, R @ x)
+
+
+def beber(ator, N=18):
+    """drink (0,25 s): a esquerda sai do cinto com o frasco, sobe por fora, à frente do peito, e vira-o na boca enquanto a cabeça
+    cai para trás e o cotovelo abre para o lado; segura um instante e volta. O tronco não entra: a arma fica onde estava."""
+    d, G0, a0, E0, D0, g = _bases(ator)
+    ef = seg(0.25)
+    quadros = montar(
+        ator, N, nome="drink",
+        Neck=[(3, (3, 0, 0)), (ef, (-16, 0, 0)), (11, (-20, 0, 0)), (12.6, (-20, 0, 0)), (17, (1, 0, 0))],
+        Head=[(3.4, (6, 2, 0)), (ef, (-30, 0, 0)), (11, (-42, 0, 0)), (12.8, (-41, 0, 0)), (17.4, (2, 0, 0))],
+        LeftShoulder=[(3, (0, 0, -2)), (ef, (4, 0, 8)), (12.6, (4, 0, 9)), (17, (0, 0, 0))],
+        mE=[(2.4, (0.225, -0.400, 1.165)), (4.6, (0.255, -0.455, 1.262)), (ef, (0.090, -0.360, 1.480)), (13, (0.090, -0.360, 1.480)),
+            (15.6, (0.250, -0.450, 1.235)), (17.2, (0.215, -0.400, 1.165))],
+        mEy=[(3, (-0.62, -0.78, 0.05)), (5.4, (-0.55, -0.60, 0.58)), (ef, (-0.40, 0.0, 0.90)), (13, (-0.40, 0.0, 0.90)), (15.2, (-0.55, -0.60, 0.58)), (17, (-0.66, -0.74, -0.02))],
+        mEx=[(3, (-0.78, 0.62, 0.05)), (5.4, (-0.80, 0.55, -0.15)), (ef, (-0.90, 0.0, -0.40)), (13, (-0.90, 0.0, -0.40)), (15.2, (-0.80, 0.55, -0.15)), (17, (-0.70, 0.70, 0.05))],
+        dE=[(1.2, (2.0, 0, 0, 0)), (2.4, (0.7, 0.8, -1.2, 0)), (3.4, (1.05, 0.7, -0.6, 0)), (15.4, (1.05, 0.7, -0.6, 0)), (17, (1.4, 0, 0, 0))],
+        fio=[(1, 0.0), (3.5, 1.0), (15.5, 1.0), (18, 0.0)],
+        manga=[(2, 0.0), (6, 0.8), (14, 0.8), (17, 0.0)],
+        pE=[(2.0, (0.92, -0.20, 0.50)), (3.0, (0.92, -0.20, 0.50)), (5.4, (0.95, -0.05, 0.00)), (ef, (0.95, -0.15, -0.12)), (13, (0.95, -0.15, -0.12)), (17.2, (0.92, -0.20, 0.48))],
+    )
+    k = anim.Curva([(1, 0.0), (3.2, 0.0), (8.2, 1.0), (12.4, 1.0), (16.6, 0.0), (N + 1, 0.0)])
+    vira = anim.Curva([(1, 0.0), (7.5, 0.0), (11, 22.0), (12.6, 22.0), (15, 0.0), (N + 1, 0.0)])
+    for i, c in enumerate(quadros):
+        w = max(0.0, min(1.0, k(i + 1)))
+        if w > 0:
+            q = anim.Quadro()
+            q.fk, q.quadril = c.fk, c.quadril
+            M = frasco_na_boca(ator.esq.mundo(ator.resolver(q)), vira(i + 1))
+            R = c.mao_e.to_quaternion().slerp(M.to_quaternion(), w).to_matrix().to_4x4()
+            R.translation = c.mao_e.translation.lerp(M.translation, w)
+            c.mao_e = R
+            braco_do_livro(ator, c, max(0.0, c.manga_k))
+    return quadros
+
+
+def beber_a_correr(ator, N=18):
+    """drink_run: no run-loop as duas mãos levam o cajado atravessado à frente do peito, por onde o frasco tem de passar. Aqui a direita
+    baixa a cabeça do cajado para a frente, como uma lança, segura-o sozinha enquanto a esquerda bebe e volta a cruzá-lo."""
+    from mathutils import Vector
+    w = anim.Curva([(1, 0.0), (5.2, 1.0), (14.2, 1.0), (N + 0.6, 0.0), (N + 1, 0.0)])
+    lanca = ator.cajado_pega(Vector((-0.365, -0.330, 0.890)), Vector((0.15, -0.94, 0.30)))
+    out = []
+    for q in range(1, N + 2):
+        c, k = anim.correr(ator)[0], max(0.0, min(1.0, w(q)))      # sempre o mesmo quadro: o braço não pode depender da fase do passo
+        R = c.mao_d.to_quaternion().slerp(lanca.to_quaternion(), k).to_matrix().to_4x4()
+        R.translation = c.mao_d.translation.lerp(lanca.translation, k)
+        c.mao_d = R
+        out.append(c)
+    return braco_do_cajado(ator, out)
+
+
 # nome: função, segundo do efeito, de onde ele sai, a partir de que segundo cancela, emenda (quadros para sair e para
 # voltar ao idle-loop) e ajuste do pano (soma ao PANO_PADRAO do animacao.py)
 # `giro` = fração da volta do corpo que a saia sente na simulação
@@ -1213,6 +1300,10 @@ NOVAS = {
     "idle_light-loop": dict(fn=parado_curto, curta=True, ciclo=True, vel=0.0, como="idle-loop", pano={}),
     "walk_light-loop": dict(fn=andar_curto, curta=True, ciclo=True, vel=0.60, como="walk-loop", pano={}),
     "run_light-loop": dict(fn=correr_curto, curta=True, ciclo=True, vel=2.40, como="run-loop", pano={}),
+    # parciais: `mascara` = raízes dos ossos que entram
+    "drink": dict(fn=beber, mascara=BEBE, efeito=0.25, ponto="boca", cancela=0.40, emenda=(1, 3), pano={}, terco=dict(k=260.0, c=30.0)),
+    # `de` = (ação, raízes): estes ossos são os dela, iguais; `sobre` = o ciclo que vai nos ossos fora da máscara
+    "drink_run": dict(fn=beber_a_correr, mascara=BEBE + ("RightShoulder",), de=("drink", BEBE), sobre="run-loop", efeito=0.25, ponto="boca", cancela=0.40, pano={}),
 }
 
 
@@ -1403,6 +1494,25 @@ def abrir(cena):
         AGORA[0], DESGIRA[:], DESLIZA[:] = nome, [], []
         if nome not in NOVAS:
             return antes(at, nome)
+        if "mascara" in NOVAS[nome]:                 # sem pano: só a máscara se mexe, e o fio do terço
+            osso, sobre = set(na_mascara(nome)), NOVAS[nome].get("sobre")
+            parado = anim.idle_pronto(at)[0]
+            AGORA[0] = nome                          # idle_pronto pode ter resolvido o parado agora
+            if sobre:
+                ciclo = antes(at, sobre)[:-1]
+                de, copia = pronta(at, NOVAS[nome]["de"][0]), set(na_mascara(nome, NOVAS[nome]["de"][1]))
+                AGORA[0] = nome
+                b = [{o: (de[i] if o in copia else r_ if o in osso else ciclo[i % len(ciclo)]).get(o) for o in parado}
+                     for i, r_ in enumerate(at.resolver(c) for c in feita(at, nome))]
+                b = [{o: m for o, m in bq.items() if m is not None} for bq in b]
+                PRONTAS[nome] = b
+                return b
+            b = [dict(parado, **{o: m for o, m in at.resolver(c).items() if o in osso}) for c in feita(at, nome)]
+            anim.terco_pendente(at, b, False)
+            for bq in b:
+                bq.update({o: m for o, m in parado.items() if o not in osso})
+            PRONTAS[nome] = b
+            return b
         if "desliza" in NOVAS[nome]:
             DESLIZA[:] = [NOVAS[nome]["desliza"](i + 1) for i in range(len(feita(at, nome)))]
         if "giro" in NOVAS[nome]:

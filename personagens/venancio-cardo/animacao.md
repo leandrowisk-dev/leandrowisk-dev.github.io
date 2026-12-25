@@ -93,8 +93,8 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
-As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (16, mais 3 ciclos de arma curta) estão num arquivo só de
-esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 3,9 MB) e servem no corpo cheio, no leve e com qualquer kit.
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (16, mais 3 ciclos de arma curta e as parciais) estão num arquivo só de
+esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,1 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -326,6 +326,47 @@ Em *blends* de 0,15 s entre estes, os do cajado e o `attack_1`, o maior passo po
 
 Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (câmera do jogo, 42°), com uma arma cinzenta provisória, que não é peça do personagem.
 O chão dos GIFs não anda, por isso os pés parecem recuar: é o ciclo no lugar.
+
+### Beber: `drink` e `drink_run` (parciais, por cima de outra ação)
+
+| Ação | Quadros | Duração | Efeito | Cancela a partir de | Por cima de |
+|---|---|---|---|---|---|
+| `drink` | 18 | 0,60 s | **0,25 s** | 0,40 s | `idle-loop`, `walk-loop`, `idle_light-loop`, `walk_light-loop`, `run_light-loop` |
+| `drink_run` | 18 | 0,60 s | **0,25 s** | 0,40 s | só `run-loop` |
+
+A esquerda sai do cinto com o frasco, sobe à frente do peito, vira-o na boca com a cabeça para trás e o cotovelo aberto (0,25 a 0,40 s) e volta.
+
+**Máscara** (só estes ossos vêm da ação; tudo o resto, incluindo `Hips`, pernas, `Spine`, `Spine1`, `Spine2`, `sec_barra_*` e `sec_capa_*`, fica no ciclo)
+- `drink`: `LeftShoulder`, `LeftArm`, `LeftForeArm`, `LeftHand` e os dedos dela, `Neck`, `Head`, `sec_ombro_E1`, `sec_ombro_E2`, `sec_rosario_1`.
+- `drink_run`: os mesmos e mais `RightShoulder`, `RightArm`, `RightForeArm`, `RightHand` e os dedos dela, `sec_ombro_D1`, `sec_ombro_D2`,
+  `sec_campainha_1`, `sec_matraca_1`.
+- A coluna fica de fora de propósito: com ela, a mão direita andaria e o cajado escorregava no chão a cada passo.
+- *Blend* de 0,08 s a entrar e 0,10 s a sair (dentro dos 0,60 s). No Godot: `AnimationNodeOneShot` com o filtro ligado nestes ossos.
+
+**A mão direita**
+- **Cajado e Foice, parado e a andar; armas curtas, sempre:** não muda nada. A esquerda já vai livre nestes ciclos.
+- **Cajado e Foice a correr:** o `run-loop` leva a haste atravessada à frente do peito, nas duas mãos, por onde o frasco passa. A `drink_run`
+  baixa a cabeça da arma para a frente, como uma lança, só com a direita, e volta a cruzá-la. A `drink` por cima do `run-loop` **atravessa** a arma.
+- Durante um golpe a duas mãos não se bebe: a esquerda largaria a haste.
+
+**O frasco.** Osso `mixamorig:LeftHand`. Meio do bojo em (0,066; 0,085; 0); fundo do vidro em (0,066; 0,085; −0,048); a boca aponta para +Z do osso
+(um frasco modelado de pé em +Y gira +90° em X). **Vê-se de 0,06 a 0,51 s.** Sem rolha. No efeito, parado, o bojo está em (−0,03; 1,59; 0,37), no espaço do modelo.
+Feito para a forma A do conceito (bojo de 96 mm). A forma B, mais fina, pede outro fecho dos dedos e o meio em x ≈ 0,046.
+
+Provado em 12 fases do ciclo com a malha do braço, e em 4 com armas e peças (cajados 0, 3 e 6, Vara de Cinza, Foice, Varinha; kits 0 a 6 e 1b).
+Nada se atravessa; menor folga em mm:
+
+| Mão e manga à saia, cinto e livro | Frasco ao capuz | Mão e frasco às peças de cabeça | Frasco às peças do peito | Arma à saia, no `drink_run` |
+|---|---|---|---|---|
+| 1 (`run_light-loop`), 3 a 39 nos outros | 36 | 25 | 78 | 86 (Foice), 107 (cajados) |
+
+**O que fica**
+- `run_light-loop`: num quadro de uma das fases a barra da manga passa a 1 mm do livro.
+- A mão chega a andar 253 mm num quadro, a correr. É o preço de pôr o frasco na boca em 0,25 s.
+- De costas vê-se a manga subir e uma nesga do frasco por cima do capuz; o rosto só se vê de frente e de lado.
+- O arquivo traz o resto do corpo imóvel no parado (ou no `run-loop`): sozinha, sem máscara, serve só para ver.
+
+Prévias: `drink.gif` (parado, cajado), `drink_a_andar.gif` (`walk_light-loop`, Varinha), `drink_run.gif` (Foice), cada uma com a `_alto`. O frasco é de prova.
 
 ## Ossos secundários (39)
 

@@ -35,15 +35,22 @@ async function peca(n) {
   for (const x of ms) { const k = x.skeleton; cena.add(x); x.bind(new THREE.Skeleton(k.bones.map(b => osso[b.name]), k.boneInverses), new THREE.Matrix4()); arruma(x); pecas[n].push(x); }
 }
 const V = new THREE.Vector3();
+function pose(cam_) {
+  mx.stopAllAction();
+  cam_.forEach((c, i) => {                       // camadas: a ação que entra por cima da que sai (mistura, como no jogo)
+    const k = c.acao + '#' + i, a = mx.clipAction(i ? (clips[k] = clips[k] || Object.assign(clips[c.acao].clone(), {name: k})) : clips[c.acao]);
+    a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); a.setEffectiveWeight(c.peso); a.time = Math.max(0, Math.min(c.t, clips[c.acao].duration)); });
+  mx.update(0);
+}
 // uma imagem: v = {W, H, pecas, acao, t, az, el, alvo:[x,y,z no mundo do Blender] ou nome de osso, alt, desliza}
 window.foto = async v => {
   for (const n of v.pecas) await peca(n);
   for (const n in pecas) for (const x of pecas[n]) x.visible = v.pecas.includes(n);
-  mx.stopAllAction(); const cam_ = v.camadas || [{acao: v.acao, t: v.t, peso: 1}];
-  cam_.forEach((c, i) => {                       // camadas: a ação que entra por cima da que sai (mistura, como no jogo)
-    const k = c.acao + '#' + i, a = mx.clipAction(i ? (clips[k] = clips[k] || Object.assign(clips[c.acao].clone(), {name: k})) : clips[c.acao]);
-    a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); a.setEffectiveWeight(c.peso); a.time = Math.min(c.t, clips[c.acao].duration); });
-  mx.update(0);
+  if (v.base) {                                  // parcial: `acao` por cima de `base`, só nos ossos de `mascara` e filhos deles (o filtro do jogo)
+    const J = Object.values(osso), dentro = b => { for (; b; b = b.parent) if (v.mascara.some(m => b.name === m || b.name === 'mixamorig' + m)) return true; return false; };
+    pose(v.camadas || [{acao: v.acao, t: v.t, peso: 1}]); const cima = J.map(b => [b.position.clone(), b.quaternion.clone()]);
+    pose([v.base]); J.forEach((b, i) => { if (dentro(b)) { b.position.lerp(cima[i][0], v.peso); b.quaternion.slerp(cima[i][1], v.peso); } });
+  } else pose(v.camadas || [{acao: v.acao, t: v.t, peso: 1}]);
   cena.updateMatrixWorld(true);
   let c; if (typeof v.alvo === 'string') { c = osso[v.alvo].getWorldPosition(new THREE.Vector3()); } else c = new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]);
   const A = v.az * Math.PI / 180, B = v.el * Math.PI / 180;
