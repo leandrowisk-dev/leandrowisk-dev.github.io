@@ -409,7 +409,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Varinha 1','wand_2':'Varinha 2','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
 const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}};
 function animacoes(gltf, st, req){
@@ -420,6 +420,13 @@ function animacoes(gltf, st, req){
     const r = atual && regra[atual.getClip().name], k = r ? THREE.MathUtils.clamp((atual.time * 30 + 1 - r[0]) / (r[1] - r[0]), 0, 1) : 1;
     luzes.forEach((v, m) => { m.emissiveIntensity = v * (r ? r[2] + (r[3] - r[2]) * k : 1); });
   };
+  // o frasco da poção só está na mão enquanto ele bebe
+  let frasco = null, mao = null;
+  if (st.kits?.frasco) {
+    gltf.scene.traverse(o => { if (o.isBone && o.name.endsWith('LeftHand')) mao = o; });
+    if (mao) abrir(st.kits.frasco).then(g => { frasco = g.scene; frasco.position.set(0.066, 0.085, 0); frasco.rotation.set(Math.PI / 2, 0, 0); frasco.visible = false; mao.add(frasco); }).catch(() => {});
+  }
+  const segura = () => { if (frasco) frasco.visible = !!atual && atual.getClip().name.startsWith('drink') && atual.time > 0.06 && atual.time < 0.51; };
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const clock = new THREE.Clock();
   const inicial = [];
@@ -439,7 +446,7 @@ function animacoes(gltf, st, req){
   const marca = n => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.clip === n)));
   const toca = (n, passa) => {
     const nova = acao(n); marca(nova ? n : '');
-    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); req(); return; }
+    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); segura(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
     nova.reset(); nova.setLoop(ciclo ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); nova.clampWhenFinished = true;
@@ -450,10 +457,10 @@ function animacoes(gltf, st, req){
     atual = nova; req();
   };
   mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name === 'yield' && acao('yield-loop')) { toca('yield-loop', 0); return; } if (e.action === atual && e.action.getClip().name !== 'death' && acao('idle-loop')) toca('idle-loop', 0.2); });
-  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, 0.2); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, b.dataset.clip.startsWith('drink') ? 0.08 : 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   mixer.update(0);
-  return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); brilho(); return true; };
+  return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); brilho(); segura(); return true; };
 }
 window.estudio3d = mount;
 for (const st of document.querySelectorAll('.stage[data-want3d]')) {

@@ -14,3 +14,5 @@ burst
 order
 ult_tenebrae
 ult_white_night
+staff_bolt
+drink

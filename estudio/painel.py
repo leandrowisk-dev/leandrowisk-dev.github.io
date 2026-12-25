@@ -197,7 +197,14 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
             opcao["arq"] = url
-        return {"corpo": corpo.result(), "linhas": linhas, "encaixes": encaixes}
+        kit = {"corpo": corpo.result(), "linhas": linhas, "encaixes": encaixes}
+    frasco = pasta / "kits" / "glb_leve" / "frasco_vida_aberto.glb"   # aparece na mão enquanto ele bebe
+    if frasco.exists():
+        kit["frasco"] = _glb_em_json(frasco, destino / "kits" / "frasco.json")
+    return kit
+
+
+PINTURA = 3   # um visual só por peça: a pintura escolhida para a linha Do Claustro e para a Foice
 
 
 def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list) -> list:
@@ -205,8 +212,9 @@ def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, t
     Monta um .glb por nível, só para a página. Na página o número da peça é 10 + nível."""
     kits, desc = pasta / "kits", json.loads(_ler(pasta / "kits" / "design-familia-2.json") or "{}")
     nomes = {p["encaixe"]: p["nome"] for p in desc.get("pecas", []) if p.get("encaixe")}
-    niveis = [{"n": 10 + v["nivel"], "nome": v["nome"]}
-              for v in next((x for x in desc.values() if isinstance(x, list) and x and "leitura" in x[0]), [])]
+    niveis = [{"n": 10 + v["nivel"], "nome": "Do Claustro"}
+              for v in next((x for x in desc.values() if isinstance(x, list) and x and "leitura" in x[0]), [])
+              if v["nivel"] == PINTURA]
     if not niveis or not (kits / "glb_leve" / "niveis").is_dir():
         return []
     sys.path[:0] = [str(kits), str(pasta)]
@@ -221,7 +229,7 @@ def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, t
             k = v["n"] - 10
             arq = tmp / f"{e}_t{k}b.glb"
             nb.vestir(base, e, k, base.parent / "niveis", arq, nb.luz_de(e, k))
-            enc["pecas"].append({"n": v["n"], "nome": f"{nomes.get(e, e)} · {v['nome']}", "arq": None})
+            enc["pecas"].append({"n": v["n"], "nome": f"{nomes.get(e, e)} (Do Claustro)", "arq": None})
             tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"{e}_t{k}b.json"))
     return [{"nome": "Linha Do Claustro", "niveis": niveis}]
 
@@ -239,7 +247,7 @@ def _arma_nova(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, taref
     import glb_b as gb
     import niveis_b as nb
     tmp, dela = pathlib.Path(tempfile.mkdtemp()), []
-    for v in niveis:
+    for v in (x for x in niveis if x["n"] == PINTURA):
         k = v["n"]
         arq = base if k == 1 else tmp / f"arma_{id_}_t{k}.glb"
         if k > 1:                                    # o nível 1 é o que já vem no .glb
@@ -252,8 +260,8 @@ def _arma_nova(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, taref
             if gd.ORM[k] > 1:                        # 1 = fica a que vem no .glb
                 img["orm"] = leve / "niveis" / f"arma_{id_}_t{gd.ORM[k]}_orm.jpg"
             gb.gravar(arq, j, dados, {i: img[q].read_bytes() for q, (i, _) in nb.imagens_do_glb(base).items() if q in img})
-        dela.append({"n": soma + k, "nome": v["nome"]})
-        enc["pecas"].append({"n": soma + k, "nome": f"{rotulo} · {v['nome']}", "arq": None})
+        dela.append({"n": soma + k, "nome": rotulo})
+        enc["pecas"].append({"n": soma + k, "nome": rotulo, "arq": None})
         tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"arma_{id_}_t{k}.json"))
     return [{"nome": f"{rotulo} (só a arma)", "encaixe": "arma", "niveis": dela}]
 
