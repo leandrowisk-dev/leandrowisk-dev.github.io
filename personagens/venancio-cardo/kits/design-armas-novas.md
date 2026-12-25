@@ -11,7 +11,7 @@ da pega** (o ponto z 1156 das compridas). **Números de papel:** nada foi modela
 - **Verde-água** só na mão esquerda (luz dos mortos, igual nos seis níveis) e nas runas do nível 5. O nível 6 acende em violeta.
 - **Arma e mão esquerda somam-se.** Pelo livro, só a arma de uma mão leva objeto na esquerda. Assim a curta e o objeto **dividem o teto da arma** (leve 3 950, cheia 14 000), e o
   oitavo desenho fica para o objeto. O limite de 30 000 e 8 desenhos não se mexe.
-- **Osso novo: um só**, `sec_matraca_1`. Entra no esqueleto (92), sem tocar nos 91. Nas ações que não o conhecem fica no descanso, que é a matraca fechada.
+- **Osso novo: um só**, `sec_matraca_1`. Entrou no esqueleto (92), sem tocar nos 91. A Matraca saiu do jogo; o osso fica, parado.
 
 | Nome do arquivo | |
 |---|---|
@@ -21,74 +21,99 @@ da pega** (o ponto z 1156 das compridas). **Números de papel:** nada foi modela
 
 ---
 
-## 1. Gadanha de feno
-**Contorno: um "7" enorme, vazio.** Uma linha a prumo e uma linha deitada de 0,9 m por cima da cabeça dele. Nenhuma outra arma dele sai para um lado só.
+## 1. Foice
+**Contorno: uma meia-lua no alto de um cabo comprido.** É a foice clássica, a que toda a gente conhece. O ficheiro continua `arma_gadanha`.
 
-**Por que é dele.** É a do feno da cerca do mosteiro. Quem segava era um dos quarenta e um; no São João de 1349, o primeiro depois da peste, já não havia quem o fizesse, e a erva tapou as covas. Ele nunca segou:
-pegou nela para limpar a erva e poder ler onde estava cada um (novo). Um copista a abrir espaço entre as linhas. Pega-lhe como se pega um cajado, porque é o que sabe.
+**Por que é dele.** É a foice grande da cerca do mosteiro. No São João de 1349, o primeiro depois da peste, já não havia quem ceifasse, e a erva tapou as covas. Ele pegou nela para poder ler onde estava cada um.
 
-### Como não vira a foice da Morte
-| A dos filmes | Esta |
-|---|---|
-| lâmina em meia-lua, caída sobre a mão, em gancho | lâmina **comprida e quase direita**: 0,90 m com só 110 de flecha, a sair a **100°** do cabo |
-| cabo liso e reto | **duas pegas de madeira** a sair do cabo, a 500 uma da outra; cabo torto com nós |
-| lâmina presa por magia | espigão, **argola e cunha** à vista, atados com corda |
-| ponta para baixo, sobre a vítima | parada, a lâmina está deitada, acima da cabeça |
-| preta e brilhante, com caveira | ferro velho com um fio claro; sem caveira nenhuma |
+### Duas formas para escolher
+Contas de papel. Plano de sempre: x = 0,82·u; y = -0,57·u, a 55° da frente, para a esquerda dele. O fio é o lado de dentro da curva. O primeiro ponto fica no eixo do cabo; a chapa vê-se a partir de u 30.
 
-### Medidas
+| | **A. De ceifeiro** | **B. De guerra** (proposta) |
+|---|---|---|
+| Ideia | meia-lua fina e elegante | meia-lua larga, gancho fechado, esporão atrás |
+| **Costas (u, z)** | (0, 2094) (70, 2190) (165, 2282) (285, 2352) (410, 2390) (535, **2396**) (650, 2374) (750, 2328) (832, 2268) (**890, 2204**) | (0, 2094) (50, 2210) (130, 2328) (245, 2424) (385, 2476) (525, **2482**) (650, 2444) (748, 2370) (806, 2286) (**830, 2215**) |
+| **Fio (u, z)** | (91, 2028) (158, 2114) (230, 2196) (324, 2263) (425, 2306) (530, 2324) (632, 2319) (729, 2293) (815, 2249) (890, 2204) | (140, 2035) (195, 2130) (247, 2223) (315, 2303) (409, 2358) (513, 2384) (615, 2376) (712, 2335) (785, 2275) (830, 2215) |
+| Largura na raiz, no meio, a 100 da ponta | 118 · 85 · 28 | 168 · 121 · 34 |
+| Flecha sobre a corda | 242 em 897 | 318 em 839 |
+| A ponta desce, do alto da curva | 192, a apontar 48° para baixo | 267, a apontar 71° para baixo |
+| Chapa; nervo nas costas | 3; 14 × 9 | 4; 18 × 12, com quina viva |
+| Fio claro | 24 | 34 |
+| Esporão | não tem | para trás do cabo: costas (-20, 2122) (-75, 2128) (-130, 2108) (**-170, 2070**), 62 de alto na raiz, a acabar em bico, 10 de grosso |
+| Calcanhar | redondo | quina de 70°, a morder |
+
+Sem caveira, sem dentes, sem asa de morcego. O que mete medo é a curva.
+
+### Como se lê
+Contas para ele parado. Câmera de 42°, 11 mm por pixel; entre parênteses, a 64 px.
+| Vista | A | B |
+|---|---|---|
+| **De frente** | 66 px (43) para o lado; a ponta desce 31: inconfundível | 62 px (40); desce 34 |
+| **Do lado esquerdo dele** | 46 px (30); a ponta vem para a câmera e desce 41 | 43 px (28); desce 43 |
+| **De costas** | a ponta foge da câmera e só desce 3: **arco a subir** | desce 9 e fecha: **continua foice** |
+| **Do lado direito dele** | desce 1: arco a subir, só a curva a diz | desce 6: gancho curto |
+| Largura da chapa, raiz e meio | 8 e 6 px (4 e 3) | 11 e 8 px (6 e 4) |
+| **Nos golpes, lâmina deitada** | meia-lua inteira vista de cima | igual, mais cheia |
+
+**Proponho a B.** De costas e do lado direito a A perde o gancho, e a B não. A largura da B também aguenta os 64 px e dá campo ao ouro e à escrita. A A é mais bonita de perto e de frente.
+
+### O resto não muda
 | Parte | Medida |
 |---|---|
-| **Cabo** | a haste torta da família até z 1795 (`../cajado.md`, 3.1), sem talhos; daí reto, Ø 38, até **z 2130**. Ponteira de madeira gasta, base em z 0 |
+| **Cabo** | a haste torta até z 1795, sem talhos; daí reto até **z 2130**; ponteira de madeira em z 0 |
 | **Pega** | Ø 37, z 1066 a 1246, em couro |
-| **Manípulo 1** | toco torneado Ø 28 × 105, z **1010**, a sair para (-0,57; -0,82), para fora do corpo. Cabeça de Ø 34. Uma cunha no pé |
-| **Manípulo 2** | igual, z **510** |
-| **Encaixe** | espigão chato de 90 × 20 × 8 ao longo do cabo, z 2020 a 2110; argola de ferro de 34 de altura, Ø 50, em z 2070; cunha de 40; 6 voltas de corda por baixo |
-| **Lâmina, costas (u, z)** | (0, 2094) (120, 2138) (260, 2184) (420, 2224) (580, 2249) (720, 2258) (820, 2254) (880, **2240**), no plano x = 0,82·u; y = -0,57·u |
-| **Largura, para baixo das costas** | barba 95 na raiz, 84 em u 260, 62 em 580, 30 em 820, ponta de 6 |
-| **Grossura** | chapa de 3; **nervo de 12 × 8 nas costas**, que lhe dá a sombra; fio picado, com três dentes rasos |
+| **Manípulos** | dois tocos Ø 28 × 105, z **1010** e **510**, para (-0,57; -0,82), com cunha |
+| **Encaixe** | espigão encostado ao cabo, u 23, z 2012 a 2110; argola em z 2070; cunha; 6 voltas de corda. Na B a argola é 44 de altura e leva o esporão |
+| **Sino** | em (0, -72, 1790), `sec_campainha_1` |
+| **Osso** | `RightHand`, tudo rígido |
 
-- **O fio é o lado de baixo**, o que olha para ele. A lâmina e o cabo estão no mesmo plano: com o cabo deitado, corta deitada.
-- **O plano é o do báculo**, e é também o que a `scythe_spin` pede: 55° da frente, para a esquerda dele. No osso `RightHand`, a lâmina sai na direção (-0,97; -0,19; 0,17).
-- As duas pegas são verdadeiras: a da mão direita à altura da anca e a outra um antebraço acima. Com a lâmina ao alto, a mão dele cai mesmo junto da primeira.
-- **Sino:** o de sempre, em (0, -72, 1790), `sec_campainha_1`. ~2,6 kg.
-
-### O que se vê
-| Parte | A 64 px |
-|---|---|
-| Lâmina | risco de até 53 px (44 vista de frente), 3 a 4 de largo; quase o corpo inteiro dele |
-| Fio claro | 1 px |
-| Manípulos | dois dentes de 6 × 2 px no cabo |
-
-### Alcance: 2,6 m não cabem no corpo
-Medido no `animacao.md`: 1,59 m com lâmina a 90°, 1,93 a 115°. A 100° dá **~1,7 m** (calculado). Abrir mais o ângulo vira arma de guerra. Então: **o rasto da lâmina leva o golpe até
-2,6 m**, desenhado pelo jogo, da ponta para fora, cinzento, em 216°. Se a leitura falhar, baixe-se a zona "da ponta" para 1,6 m em vez de esticar a lâmina.
-Repete a cada 0,95 s; efeito a 0,45 s; ponto do efeito no meio da lâmina: (440, na mesma linha, 2190).
-
-**Topo a 2258: passa o limite de 2150 do `kits.json`.** É a exceção desta arma. O raio também (900 contra 178). Ver riscos.
-
-| Encontro | Folga pedida |
-|---|---|
-| Lâmina × capuz, parado e no `walk-loop` | 250 ou mais por cima |
-| Lâmina × capuz e ombro, no `run-loop` (cajado cruzado à frente) | 40 |
-| `ult_white_night`, cajado de través | a lâmina tem de ficar para a frente ou para cima, nunca para o rosto |
-| Mão esquerda na haste (`pit` a z ~796, `ult_white_night` a z ~656) | 30 dos manípulos |
-| Lâmina × chão na `death` | pode entrar até 5 |
-
-| Nível | Lâmina | Cabo e argola | Luz |
+### Golpes
+`attack_1` a `attack_3` e `scythe_spin`, como hoje. O que segue é calculado a partir das medidas da lâmina aprovada; **medir com `medir-kits` antes de pintar.**
+| | A | B | Pedido |
 |---|---|---|---|
-| 1 de Couro | `ferro_velho` #6F6A64 com ferrugem, metal, rug. 0,62; fio #A8A29A, 0,34 | madeira #584A3C, 0,85; argola de bronze fosco; corda; couro na pega | nenhuma |
-| 2 de Ferro | ferro martelado #4C5056, 0,48; fio #8A8E93 | rebites; um escorrido de cera na argola | nenhuma |
-| 3 de Aço | aço #D0D6DD, 0,16, com um sulco de pena #3E4550 no meio | nervo de aço claro (com latão confundia-se com o 4 de longe); argola e sino de latão | nenhuma |
-| 4 Gravado | aço escurecido #343942, 0,36, com trepadeira de ouro em 45% | nervo e argola de ouro | nenhuma |
-| 5 Encantado | prata #DDE5EA, 0,20 | faixa de esmalte junto ao nervo, com runas | runas, 3,0 |
-| 6 do Abismo | metal preto #1E1A24, 0,34, quina #7A6E8C, duas rachaduras | madeira preta; argola rachada | **violeta na escrita junto ao nervo**, 3,5; as rachaduras são pintadas, não acendem |
+| Ponta na `scythe_spin`, aos 0,45 s | ~1,59 m | ~1,58 m | 1,6 a 1,9 |
+| Costas da lâmina, no mesmo instante | ~1,72 m | ~1,77 m | |
+| Ponta nos `attack_1` a `3`, o mais longe | ~1,6; 1,85; 2,0 m | ~1,6; 1,85; 2,0 m | 1,6 a 1,9 **no acerto** |
+| Ponto mais longe da pega | 1 389 | 1 442 | a aprovada tinha 1 542 e passava a 142 do chão |
+| Capuz, parado | mais de 400 | mais de 400 | 250 |
 
-**Triângulos:** cheia 8 200 (cabo 2 900, manípulos 700, encaixe 900, lâmina 1 500, pega 500, sino 1 700). Leve **2 300** (700, 160, 260, 560, 140, 480).
+- Se a ponta ficar curta na `scythe_spin`, **rodar a lâmina inteira 3° para cima** em volta de (0, 2094): dá uns 40 mm. Não abrir a curva.
+- **Topo:** 2396 e 2482. O da aprovada era 2470. Raio: 890 e 830. Continua a ser a exceção desta arma. O esporão cabe nos 178 de sempre.
+- Ponto do efeito, meio da lâmina: A (394, -274, 2350); B (369, -257, 2420). O rasto até 2,6 m continua a ser do jogo.
+- **Vigiar:** `run-loop` e `dash`, com o cabo cruzado à frente. A aprovada passava a 271 do corpo; o gancho e o esporão vão para lados novos. Continua proibida em `attack`, `shovel_smash` e `death`.
+
+### Seis níveis
+Uma malha, só cor e brilho, com as cores já aprovadas. Medidas para a B; entre parênteses, a A.
+| Nível | Chapa | Nervo e esporão | Fio de 34 (24) | Desenho pintado | Argola e sino |
+|---|---|---|---|---|---|
+| 1 de Couro | ferro velho #6F6A64, 0,62, ferrugem #6B4630 | igual, mais escuro | #A8A29A, 0,34 | nenhum | bronze baço |
+| 2 de Ferro | #4C5056, 0,48, quase preto junto ao nervo | #33363B | #CDD1D6 | três rebites Ø 14 na raiz; carepa | ferro |
+| 3 de Aço | **aço claro** #C3CAD2, 0,22 | **aço** #D0D6DD, nunca latão | #F4F7FA | um sulco cinza #6A727D de 9 (7), a seguir a curva | latão, só aqui |
+| 4 Gravado | **preto** #343942, 0,36 | **ouro** #D2A24C | #D3DAE2 | trepadeira de ouro entre nervo e fio, folhas de 24 (16), em 45% da chapa | ouro |
+| 5 Encantado | prata #B4C0C8, 0,24 | #DDE5EA | #FBFDFF | faixa de esmalte #12363A de 38 (30) junto ao nervo; escrita de 30 (24) dentro | prata |
+| 6 do Abismo | metal preto #1E1A24, 0,34 | #2B2533, quina #7A6E8C | #B9ABD0 | a mesma escrita, sem esmalte; três rachas violeta de 6, do nervo ao fio | metal preto |
+
+- **Escrita:** da raiz até a chapa ter 70 (56) de largo, a uns três quartos da curva. Acende: 5 com #3DFFC4 a 3,0; 6 com #9A4DFF a 3,5. As rachas não acendem.
+- **3 e 4 continuam diferentes:** chapa clara com desenho cinza contra chapa preta com desenho de ouro. Só a argola é dourada nos dois. A B tem perto do dobro da chapa da aprovada (a A, mais um quinto), e a diferença, que era de 7 a 13, deve subir. Aceitar com **10 ou mais** nos quatro lados, a 64 px.
+- **5 e 3:** os dois são claros; a faixa escura do 5, de 38 mm, é que os separa quando a luz está apagada.
+
+**Triângulos:**
+| | Cabo | Manípulos | Encaixe | Lâmina | Pega | Sino | Soma |
+|---|---|---|---|---|---|---|---|
+| Cheia, A | 2 900 | 700 | 900 | 1 500 | 500 | 1 700 | **8 200** |
+| Cheia, B | 2 700 | 700 | 900 | 1 700, com esporão | 500 | 1 700 | **8 200** |
+| Leve, A | 700 | 160 | 260 | 660 | 140 | 480 | **2 400** |
+| Leve, B | 660 | 160 | 260 | 700, com esporão | 140 | 480 | **2 400** |
+
+**Para o Modelador:** é o `gadanha.py` com outra linha de costas e outra tabela de larguras. Largura ao longo da curva, em mm desde a raiz:
+A (0, 110) (80, 118) (250, 108) (450, 92) (650, 72) (820, 50) (960, 28) (1040, 10) (1061, 3); B (0, 150) (90, 168) (260, 158) (470, 134) (680, 104) (860, 72) (1000, 42) (1090, 16) (1139, 4).
+Saem os três dentes. **Na leve, a curva é que leva os triângulos:** 16 ou mais passos, senão a meia-lua fica em quinas. Mais arriscado: o calcanhar da B, largo numa curva apertada, onde as faces se podem cruzar.
 
 ---
 
 ## 2. Matraca
+**Fora do jogo desde 2026-12-25, por escolha do dono do projeto.**
+
 **Contorno: duas tábuas que se abrem em V, como a capa de um livro sem folhas.** Fechada, é uma tábua clara na mão; aberta, um V de 0,25 m de boca.
 
 A da Dórdia é uma tábua só, com um batente **atado para não soar**. Esta é o contrário: só serve para soar.
@@ -341,8 +366,8 @@ Mesma malha, UV e relevo; trocam a imagem de cor e a de rugosidade e metal, como
 ## 7. Orçamento
 | Encaixe | Peça | Cheia | Teto | Leve | Teto | Textura leve |
 |---|---|---|---|---|---|---|
-| arma | Gadanha | 8 200 | 14 000 | 2 300 | 3 950 | 512 |
-| arma | Matraca | 4 200 | | 1 500 | | 512 |
+| arma | Foice | 8 200 | 14 000 | 2 400 | 3 950 | 512 |
+| arma | Matraca (fora do jogo) | 4 200 | | 1 500 | | 512 |
 | arma | Raspadeira | 2 600 | | 900 | | 256 |
 | esquerda | Rolo / Candeia / Relicário | 1 900 / 2 400 / 1 800 | dentro da arma | 620 / 780 / 560 | dentro da arma | 256 |
 | cabeca | Carapuço | 3 000 | 4 500 | 1 150 | 1 850 | 512 |
@@ -351,8 +376,8 @@ Mesma malha, UV e relevo; trocam a imagem de cor e a de rugosidade e metal, como
 | pernas | Joelheiras | 2 600 | 3 500 | 900 | 1 050 | 512 |
 | pes | Tamancos | 1 600 | 4 500, com a bota | 620 | 850 | 256 |
 
-- **Curta mais objeto, pior caso:** 1 500 + 780 = 2 280 de 3 950 na leve; 6 600 de 14 000 na cheia.
-- **Da Cova inteira com Gadanha, leve:** 16 210 + 7 670 + 2 300 = **26 180**, em 7 desenhos. Com curta e objeto, 26 160, em **8**.
+- **Curta mais objeto, pior caso (Raspadeira e Candeia):** 900 + 780 = 1 680 de 3 950 na leve; 5 000 de 14 000 na cheia.
+- **Da Cova inteira com Foice, leve:** 16 210 + 7 670 + 2 400 = **26 280**, em 7 desenhos. Com curta e objeto, 25 560, em **8**.
 - **As luvas são a peça mais apertada** (50 de sobra). Se passar, cinco voltas de corda em vez de oito.
 
 ### Superfícies do nível 1
@@ -369,11 +394,11 @@ Mesma malha, UV e relevo; trocam a imagem de cor e a de rugosidade e metal, como
 
 ## 8. Riscos e o que decidir
 **Arriscado de modelar, do pior para o menor**
-1. **Gadanha nas ações que não são dela.** Tem 0,9 m para um lado. `run-loop`, `dash`, `attack_1` a `attack_3`, `ult_white_night` e a `death` foram medidas com cabeças de raio 178. Correr `medir-kits` com uma lâmina de caixa **antes** de modelar.
+1. **Foice com a lâmina nova.** A anterior passou em 11 ações (`LEIA.md`, "Gadanha"). A curva, o gancho e o esporão ocupam outro espaço: repetir as mesmas medidas antes de pintar, a começar por `run-loop`, `dash` e `attack_3`.
 2. **Joelheiras** sobre 14 pregas, ao correr: 5 de couro entre a saia e o livro.
 3. **Luvas:** corda e couro a dobrar no punho com até 72° de torção no `attack_2`. Deixar 25 livres na dobra.
 4. **Meada** no ombro esquerdo quando o braço sobe no `ult_tenebrae`.
-5. **Matraca:** depende do osso novo no `corpo.glb`, cheio e leve, e da pega curta, que ainda não existe.
+5. **Matraca:** fora do jogo; nada a fazer.
 
 **Ações que contam com um cajado até o chão** e ficam estranhas com arma curta: `cast` (a ponteira bate), `pit` (crava), `shroud`, `ult_white_night` (deita-o de través), `summon`, `order` e o `idle-loop`. As curtas precisam de parado e de
 variante para estas, ou o jogo troca para o báculo durante o gesto.
@@ -397,6 +422,8 @@ Só li resumos de busca (24/12/2026). Não abri páginas nem vi imagens.
 | O quê | Fonte | O que ficou no desenho |
 |---|---|---|
 | Partes da gadanha: ponta, costas, barba, espigão, argola, cabo, pegas; cabo de ~170 cm | [Wikipedia, Scythe](https://www.wikipedia.org/wiki/Scythe) | argola, cunha, barba, duas pegas |
+| Proporção de foices de jogo: um modelo de duas mãos com 154 cm de comprido e 76,7 de largo (metade) | [Fab](https://www.fab.com/listings/9a18dbb7-d71b-459d-9744-cedec8d2f55d), resumo de busca de 25/12/2026 | a nossa tem 0,89 (A) e 1,00 com esporão (B) para ~2,4 de comprido: 37 e 40%; dá para ser larga sem exagero |
+| Foice de jogo com lâmina mais alta que o boneco é criticada como fora de proporção | [fórum de Warframe](https://forums.warframe.com/topic/551687-we-need-a-long-handled-scythe/page/3), ligação aproximada | lâmina de meio corpo dele, não mais |
 | Pega da mão direita à altura da anca; a outra um antebraço mais 5 cm acima | [Scythe Cymru](https://www.scythecymru.co.uk/scythe-quick-set-up-guide), [sensenwerk](https://sensenwerk.de/en/scythe-knowledge/adjusting-the-scythe-correctly/) | 500 entre manípulos |
 | Gadanha e cabo em catálogo de alfaias portuguesas | [Etnográfica Press](https://books.openedition.org/etnograficapress/1040?dir=prev) | só que existem; sem medidas |
 | Matraca no lugar dos sinos no fim da Quaresma | [Wikipedia, Crotalus](https://www.wikipedia.org/wiki/Crotalus_(liturgy)), [Museu de Angra](https://museu-angra.cultura.azores.gov.pt/en/?p=19842) | sem campainha |
@@ -410,3 +437,9 @@ Só li resumos de busca (24/12/2026). Não abri páginas nem vi imagens.
 **Sem fonte:** medidas de lâmina de gadanha do século XIV, matraca de duas tábuas, botões de madeira no rolo, candeia de folha, arreio de carregar mortos, luva de corda, safões curtos. São invenção plausível.
 
 **Decidido pelo Diretor (2026-12-24), níveis:** a imagem de luz do Arreio de cova entra (uma, em cinza, a mesma no 5 e no 6). Nas armas novas e na mão esquerda, rebites e cera do nível 2 são só pintados: a forma não muda de nível para nível.
+
+**Decidido pelo dono do projeto (2026-12-25):** a Gadanha passa a **Foice** clássica, de meia-lua; a Matraca sai do jogo. **Regra para as próximas armas:** reconhecer à primeira vista, com cara de RPG de ação;
+objeto raro de igreja só se for bonito e claro.
+
+## Log
+- 2026-12-25 — Designer: secção 1 reescrita como Foice, com duas formas de lâmina (A e B) para escolher; sai a tabela "Como não vira a foice da Morte". Matraca marcada como fora do jogo.
