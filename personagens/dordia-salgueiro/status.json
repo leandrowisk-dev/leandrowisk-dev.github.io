@@ -26,9 +26,15 @@
     },
     "modelador": {
       "inicio": "2026-12-24T19:52:05+00:00",
+      "estado": "aprovado",
+      "nota": "Véu, saia e vela sem furos de pé",
+      "fim": "2026-12-25T00:00:52+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-25T00:00:52+00:00",
       "estado": "em_andamento",
-      "nota": "Modelando"
+      "nota": "Linho do véu, lã do vestido, listras"
     }
   },
-  "atualizado": "2026-12-24T19:52:05+00:00"
+  "atualizado": "2026-12-25T00:00:52+00:00"
 }

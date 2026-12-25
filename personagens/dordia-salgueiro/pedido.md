@@ -19,3 +19,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24 — Roteiro aprovado pelo Diretor. Vai ao Designer.
 - 2026-12-24 — Design aprovado pelo Diretor. Props começa.
 - 2026-12-24 — Props aprovados pelo Diretor, com as medidas do `props.md`. Falta provar no corpo.
+- 2026-12-25: modelo aprovado pelo Diretor (17 993 e 4 982 triângulos). Ficam aceitas a fenda do véu de 187/453/353, as asas de 1,20 m e, no `attack`, a vela à frente da anca em (215, -250, 1000). Para o Animador: regras do véu no `modelo.md`; a `death` tem de assentar véu e saia.
