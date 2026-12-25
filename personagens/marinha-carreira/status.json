@@ -11,7 +11,12 @@
       "estado": "concluido",
       "nota": "Prontas; falta o corpo",
       "fim": "2026-12-24T18:29:21+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-25T16:36:15+00:00",
+      "estado": "em_andamento",
+      "nota": "Modelo, cheia e leve"
     }
   },
-  "atualizado": "2026-12-24T18:29:21+00:00"
+  "atualizado": "2026-12-25T16:36:15+00:00"
 }

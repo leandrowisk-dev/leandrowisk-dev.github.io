@@ -38,9 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-25T11:07:06+00:00",
-      "estado": "em_andamento",
-      "nota": "Oito ações: golpe com a aguilhada e assobio para chamar o grupo"
+      "estado": "correcao",
+      "nota": "Sete ações aceites; o ataque é refeito para a vara disparar"
     }
   },
-  "atualizado": "2026-12-25T11:07:06+00:00"
+  "atualizado": "2026-12-25T16:07:09+00:00",
+  "rodada": 2
 }

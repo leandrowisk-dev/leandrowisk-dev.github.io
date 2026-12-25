@@ -2,6 +2,25 @@
 
 Ordem de trabalho do Diretor. Os dez camponeses terminaram em 2026-12-24; agora vem a encomenda do jogo.
 
+## Ordem em vigor (2026-12-25): só o essencial
+O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale sobre tudo o que está abaixo**, que fica como registo.
+
+| # | Essencial | Estado |
+|---|---|---|
+| 1 | `drink` e o frasco da poção de vida | animação em curso; frasco em conceito, para o usuário escolher |
+| 2 | `staff_bolt`, o tiro do Cajado | a seguir à `drink` |
+| 3 | Uma pintura para a Do Claustro e uma para a Foice | mostradas ao usuário; recomendamos a 3 nas duas |
+| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo e pintura prontos |
+| 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
+| 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história primeiro |
+| 7 | Armadura com pano próprio: manto comprido e capuz alto | desenho e conceito, para o usuário aprovar |
+| 8 | Lobo | desenhado |
+| 9 | Gralha | desenhada |
+
+**Acabar e parar:** modelo do Livro proibido; `hit` do Egas; conceito do Couro da Cova; a ronda atual da Senhorinha.
+**Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, depois da ronda a Senhorinha; mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
+**Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
+
 ## Em andamento
 - **Camponeses:** os dez estão aprovados. No fim da fila: retoques pequenos e as ações de trabalho que faltam.
 
