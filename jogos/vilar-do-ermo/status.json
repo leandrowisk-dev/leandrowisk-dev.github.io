@@ -7,8 +7,9 @@
     },
     "designer": {
       "inicio": "2026-12-25T16:22:55+00:00",
-      "estado": "em_andamento",
-      "nota": "Regras de vida, mana, poção e esquiva no livro"
+      "estado": "concluido",
+      "nota": "Regras novas no livro: vida, mana, poção e armas",
+      "fim": "2026-12-25T18:57:01+00:00"
     },
     "programador": {
       "inicio": "2026-12-25T16:22:55+00:00",
@@ -34,5 +35,5 @@
       "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T16:22:55+00:00"
+  "atualizado": "2026-12-25T18:57:01+00:00"
 }
