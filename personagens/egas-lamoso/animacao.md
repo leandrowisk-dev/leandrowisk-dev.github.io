@@ -10,7 +10,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `run-loop` | 1–24 | 0,77 | sim | **1,77 m/s** | pé D apoia no 1, pé E no ~12; não corre, apressa-se, e a esquerda ergue a garnacha |
 | `attack` | 1–44 | 1,43 | não | 0 (o pé D recua, o E entra, e voltam) | ergue o ferro e deita a vara 1–8; **mede, com a ponta no alvo, 8 a 17 (0,23 a 0,53 s)**; a bacia arranca no 15, os braços no 17; **acerta entre o 20 e o 21 (0,65 s)**; segura até o 24; recolhe |
 | `attack_2` | 1–66 | 2,17 | não | 0 (o pé D recua, entra e volta) | as mãos correm para perto da pedra e o corpo gira 1–16; **pesa, 16 a 27 (0,50 a 0,85 s)**; **a pedra acerta no 31 (1,00 s)**; vai atrás dela, tropeça e procura o prumo 34–55 |
-| `hit` | 1–18 | 0,57 | não | 0 | não recua: afunda nos joelhos no 3 e o peito vira para a direita; a corrente salta; o ferro não sai do chão |
+| `hit` | 1–18 | 0,57 | não | 0 | não recua: **o peito é atirado para trás e para a direita, contra a vara, com a pose forte no 4 e 5 (0,10 a 0,13 s)**; o punho esquerdo salta da medalha; no 8 o peso cai para a frente e para os joelhos; endireita-se do 10 em diante; os pés e o ferro não saem do sítio |
 | `alert` | 1–38 | 1,23 | não | 0 (o pé D entra e volta) | **a cabeça estala para o inimigo até o 4 (0,10 s)**, o corpo recua; **vara inclinada para ele, com a pedra à altura da cara, no 12 (0,37 s)**; segura até o 24 (0,77 s) |
 | `order` | 1–58 | 1,90 | não | 0 (o pé D entra e volta) | **bate o ferro uma vez no 10 (0,30 s)**; endireita a medalha 13–20; a vara deita-se sobre a mão e **a ordem vale no 34 (1,10 s)**, com o ferro no alvo; segura até o 45 (1,47 s) |
 | `call_group` | 1–46 | 1,50 | não | 0 | as duas mãos sobem a vara deitada; **o chamado vale no 20 (0,63 s)**, com ela parada acima da cabeça; a pedra puxa um lado no 24, ele endireita-a no 28 e segura até o 32 |
@@ -22,6 +22,8 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 - **Dano do `attack`:** quadros **20 a 22**. A estocada vai reta ao peito, a 1,31 m do chão, um palmo à direita dele. Alcance do ferro, à frente do ponto de partida: 1,21 m no 20, **1,33 m no 21** e 1,35 m no 22.
 - **Corpo do `attack_2`:** a pesar, o peito vira 60° para a direita e o tronco deita 10° para trás; no golpe a bacia avança 30 cm e o peito destorce até 51° para a esquerda no 34.
 - **Dano do `attack_2`:** quadros **28 a 34**, da direita dele para a esquerda, com a pedra entre 1,28 e 1,46 m do chão: ao lado dele no 28, a 1,19 m à frente no 30 e no **31** (à sua frente) e a 1,23 m no 34. O ferro varre atrás, a até 1,0 m dele. **Fica aberto do 36 ao 55** (0,63 s).
+- **Corpo do `hit`:** a cabeça anda 238 mm, a bacia 100 para trás e 68 para a direita; o peito vira 23° e deita 19° para trás no 4, depois 20° para a frente no 8; a vara inclina 14° do prumo (parada, 5°). Do 11 em diante pode ser cortado.
+  A 42°, contra o quadro 1, o contorno muda na leve 42% de frente (no 4), 32% de lado (no 5), 36% de costas (no 6) e 33% a 3/4; na cheia 41, 32, 36 e 33%. Passo por quadro: bacia até 52 mm, joelhos 38, cabeça 131, mão esquerda 126.
 - **`alert`** é o aviso de que ele viu o jogador, que está à frente. Do 12 em diante o jogo pode emendar em `walk-loop` ou `attack`, com mistura de 0,12 a 0,20 s.
 - **`order`:** no 34 o ferro fica a 1,65 m à frente e a 1,38 m de altura, na linha do alvo.
 - **`death`:** ocupa 2,70 × 1,79 m com a vara e a pedra. Sem sangue.
@@ -35,7 +37,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `run-loop` | 0,1 | 0,1 / 0,4 | não | 5 / 4 | 0,0 |
 | `attack` | 1,5 | 0,3 / 0,8 | 6 no 24; raspa a folha direita, 15 no 29 | 1 / 0 | 0,0 |
 | `attack_2` | a planta do pé E gira 11° do 27 ao 34, com o golpe; o centro dela anda 2 | 0,6 / 0,9 | não | 1 / −1 (17 a 26) | 0,0 |
-| `hit` | 0,0 | 0,2 / 0,2 | não | **−3 / −3**, no 2 a 4 | 0,0 |
+| `hit` | 0,0 | 0,2 / 0,2 | não | 0 / 0 | 0,0 |
 | `alert` | 0,1 | 0,1 / 0,6 | não | 5 / 5 | 0,0 |
 | `order` | 0,1 | 0,2 / 0,6 | não | 4 / 4 | 0,0 |
 | `call_group` | 0,0 | 0,2 / 0,8 | não | 6 / 5 | 0,0 |
@@ -57,7 +59,7 @@ Quando a mão dá meia-volta na haste para trocar de pega (`attack` 7–10 e 26�
 | Ação | Pedra: quanto sai do prumo | Folhas das mangas: idem (esquerda / direita) | Atravessam o corpo? |
 |---|---|---|---|
 | `idle-loop` / `walk-loop` / `run-loop` | 0° / 6° / 9° | 1 / 0; 7 / 22; 16 / 18 | não |
-| `hit` | 8° | 14 / 27 | não |
+| `hit` | 32° | 23 / 19 | não |
 | `attack` | 72° | 33 / 49, ao passar por trás da vara | não |
 | `attack_2` | 88°, no arco do golpe | 27 / 33 | não |
 | `alert` | 72° | 24 / 34 | não |
@@ -68,11 +70,12 @@ Quando a mão dá meia-volta na haste para trocar de pega (`attack` 7–10 e 26�
 Nada sobe acima do horizonte em ação nenhuma. A medalha pende a prumo e pousa no peito.
 
 ### Roupa sobre roupa
-O `base` ajusta a cópia de trabalho (`acerto_malha` e `acerto_depois`, em `animacao.py`), sem mudar triângulos, UV nem textura:
+O `base` ajusta a cópia de trabalho (`acerto_malha` e `acerto_depois`, em `animacao.py`), sem mudar UV nem textura, nem triângulos, fora os dois do remendo:
 - os dois elos de cada lado, debaixo da clavícula, andam em parte com a lã em que pousam e saem 9 mm: com os braços erguidos o pano tapava-os;
 - a borda do forro das folhas encosta à fita: havia uma fenda de 8 mm entre os dois, à vista com a folha deitada no chão;
 - o começo da mão, dentro do punho da cota, afina: com o pulso dobrado saía um bico de pele;
 - o forro vermelho que coincidia com o forro creme da manga recolhe 7 mm;
+- na cheia, um retalho solto do forro (dois triângulos), que aparecia de costas como um triângulo escuro na folha esquerda, sai (`REMENDO`);
 - o avesso dos panos recua (`acerto_casca.json`), para não sair pela face de fora nas dobras.
 
 O material tem de continuar com as duas faces (*double sided*), como vem no arquivo. O `_mixamo.fbx` não passa por isto e continua como estava.
@@ -145,4 +148,4 @@ python3 estudio/inspecionar_glb.py personagens/egas-lamoso
 - A malha mudou, ou alguma pose mudou muito: apague `acerto_casca.json`, faça `base`, `resolver`, `casca $TRAB`, `base` e `resolver` outra vez.
 - A folha direita é sensível: 1 mm na malha pode mudar o giro dela em 30°. Depois de mexer, veja de costas o `attack` do 32 ao 41 e o `attack_2` do 34 ao 44; `C.folha_puxa` segura o giro.
 
-As prévias com `_alto` são vistas a 52°; as poses-chave das duas versões estão em `rig_teste.png`.
+As prévias com `_alto` são vistas a 42°, como no jogo; as poses-chave das duas versões estão em `rig_teste.png`.

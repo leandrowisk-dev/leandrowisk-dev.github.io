@@ -43,6 +43,7 @@ def dedos(d, polegar=(0, 0, 0)):
 NA_CORRENTE = dedos(PZ.NA_CORRENTE, (6, -6, 14))
 NA_MEDALHA = dedos({"Index": (26, 40, 20), "Middle": (34, 42, 22), "Ring": (52, 54, 28), "Pinky": (56, 56, 30)}, (-8, -14, 22))    # endireita-a com dois dedos
 FECHADA = dedos({"Index": (36, 52, 28), "Middle": (42, 54, 30), "Ring": (46, 56, 30), "Pinky": (50, 58, 30)}, (6, -12, 24))
+PUNHO = dedos({"Index": (52, 74, 40), "Middle": (58, 76, 40), "Ring": (62, 78, 40), "Pinky": (64, 78, 40)}, (-32, 40, 18))
 SOLTA = dedos({"Index": (14, 24, 12), "Middle": (18, 28, 14), "Ring": (22, 30, 16), "Pinky": (26, 30, 16)}, (4, -6, 8))
 ABERTA = dedos({"Index": (2, 8, 4), "Middle": (4, 10, 6), "Ring": (8, 14, 8), "Pinky": (12, 18, 10)}, (0, -8, 4))
 SAIA_NA_MAO = dedos({k: tuple(1.5 * x for x in v) for k, v in PZ.NA_CORRENTE.items()}, (8, -10, 20))
@@ -56,6 +57,8 @@ SAIA, PERNAS = ["garnacha_saia"], ["meia_E", "meia_D", "sapato_E", "sapato_D"]
 LADO = {"E": "Left", "D": "Right"}
 LIVRE = {}
 RASCUNHO = "SEM_PANO" in os.environ
+A.VISTA = {**A.VISTA, "alto": (20, 42)}                                          # a câmera do jogo está a 42°
+A.GIFS = [*A.GIFS, ("hit", "alto")]
 
 
 # ==========================================================================
@@ -527,6 +530,7 @@ def fecha(c, M, rel=None, C=None, ciclo=False, sai=0, entra=4, deita=None):
         t = np.degrees(np.arctan2((d * tras).sum(1), -d[:, 2]))
         a = np.degrees(np.arctan2((d * lat).sum(1) * s, -d[:, 2]))
         t, a = np.clip(t, -10, 28), np.clip(a, -6, 18)
+        t, a = (x * getattr(C, "folha_pesa", {}).get(e, 1.) for x in (t, a))      # quanto do balanço a folha toma: menos onde o braço, para fora, a vincaria na cava
         if not ciclo:                                                            # quando o corpo estaca, o pêndulo inverte num quadro: o pano demora mais
             t, a = (A.gauss(x, 1.4) for x in (t, a))
         alvo, puxa = np.full(T, FOLHA_PARADA[e]), getattr(C, "folha_puxa", {}).get(e, .03)
@@ -756,21 +760,34 @@ def estocar(c):
 
 
 def apanhar(c):
-    """hit: não recua. Afunda nos joelhos, o peito vira para a direita e a corrente salta; o ferro não sai do chão."""
+    """hit: não recua. A pancada atira-lhe o peito para trás e para a direita, contra a vara, que se inclina com ele sobre o ferro cravado; o punho esquerdo salta da medalha.
+    Do 5 em diante o peso cai para a frente e para os joelhos (9), o punho volta ao peito e ele endireita-se. Os pés e o ferro não saem do sítio; a pedra chega atrasada."""
     T = 18
     C = Canais(T, c.f.parado)
-    C.chaves("quadril", (1, None), (3.4, (-.006, .034, -.022)), (6, (-.008, .042, -.030)), (9.5, (-.004, .024, -.020)), (15.5, None), (T, None))
-    C.chaves("quadril_r", (1, None), (3.4, (-3, 0, -5)), (6.5, (0, 0, -4)), (10, (1, 0, -1)), (16, None), (T, None))
+    C.chaves("quadril", (1, None), (2.2, (-.026, .046, -.007)), (3.8, (-.068, .100, -.025)), (4.8, (-.068, .100, -.046)), (8, (-.024, .040, -.062)), (10, (-.020, .032, -.058)), (14, (-.004, .008, -.016)), (16.4, None), (T, None))
+    C.chaves("quadril_r", (1, None), (3.8, (0, -2, -6)), (4.8, (-1, -2, -6)), (8, (6, -1, -3)), (10, (5, -1, -3)), (14, (1, 0, -1)), (16.4, None), (T, None))
     for n, w in (("sp0", .8), ("sp1", 1.0), ("sp2", 1.1)):
-        C.chaves(n, (1, None), (3.4, (-3.5 * w, -1.5 * w, -4.6 * w)), (6.4, (4 * w, -1.5 * w, -3.8 * w)), (10, (2 * w, 0, -1.2 * w)), (16, None), (T, None))
-    C.chaves("pesc", (1, None), (3.2, (9, 0, 2)), (6.5, (5, 0, 5)), (10, (0, 0, 2)), (16, None), (T, None))
-    C.chaves("cabeca", (1, None), (3.2, (10, 2, 1)), (6.5, (2, 0, 8)), (10, (-2, 0, 2)), (16, None), (T, None))
-    C.chaves("ombL", (1, None), (3.4, (0, -6, -8)), (8, (0, 0, -4)), (15, None), (T, None))
-    C.chaves("ombR", (1, None), (3.4, (0, 6, -6)), (8, (0, 1, -3)), (15, None), (T, None))
-    vara(C, (1, None), (3.6, *no_chao((-.080, .045, .996))), (6.5, *no_chao((-.082, .055, .995))), (11, *no_chao((-.080, .012, .997))), (15.5, None), (T, None))
-    C.chaves("maoL", (1, None), (4, PZ.PALMA_E + [.030, -.012, -.010]), (8, PZ.PALMA_E + [.014, -.008, -.006]), (15, None), (T, None))
-    C.chaves("mao_deL", (1, None), (4, FECHADA), (9, FECHADA), (15, None), (T, None))
-    return fim(c, C, "hit", entra=2, sai=4, sai_panos=5, entra_panos=1)
+        C.chaves(n, (1, None), (2.1, (-2.8 * w, -2.0 * w, -3 * w)), (3.7, (-6.0 * w, -1.8 * w, -5.0 * w)), (4.7, (-5.4 * w, -1.8 * w, -5.0 * w)), (8.3, (5.4 * w, -1.4 * w, -3.0 * w)), (10, (5.2 * w, -1.0 * w, -1.8 * w)), (14, (1.6 * w, 0, -.5 * w)), (16.4, None), (T, None))
+    C.chaves("pesc", (1, None), (2.2, (11, 0, 0)), (3.8, (11, -3, -4)), (5, (7, -4, -4)), (8.2, (6, 0, 2)), (10.5, (2, 0, 3)), (14, None), (T, None))
+    C.chaves("cabeca", (1, None), (2.2, (14, 0, -2)), (3.8, (11, -6, -9)), (5, (6, -6, -8)), (8.2, (4, 0, 3)), (10.5, (-4, 0, 5)), (14, (-1, 0, 1)), (16.4, None), (T, None))
+    C.chaves("ombL", (1, None), (3.8, (0, -17, 0)), (6, (0, -14, 0)), (10, (0, -5, -5)), (15, None), (T, None))
+    C.chaves("ombR", (1, None), (3.8, (0, 0, 12)), (6, (0, -1, 9)), (10, (0, -3, 0)), (15, None), (T, None))
+    f = FERRO + [0, 0, .003]
+    vara(C, (1, None), (2.3, *no_chao((-.128, .055, .985), f)), (3.9, *no_chao((-.212, .110, .965), f)), (4.9, *no_chao((-.208, .105, .965), f)), (7.8, *no_chao((-.120, .020, .990), f)), (10, *no_chao((-.112, .012, .990), f)), (14, *no_chao((-.080, -.002, .997))), (16, None), (T, None))
+    C.chaves("maoL", (1, None), (2.2, (.300, -.300, 1.230)), (3.8, (.560, -.180, 1.180)), (4.9, (.560, -.170, 1.160)), (8.4, PZ.PALMA_E + [.060, -.075, -.050]), (10, PZ.PALMA_E + [.020, -.030, -.020]), (15, None), (T, None))
+    C.chaves("dedL", (1, None), (2.4, (-.40, -.90, .10)), (4, (.25, -.85, -.45)), (4.6, (.25, -.85, -.45)), (7, (-.42, -.86, -.02)), (10.5, None), (T, None))
+    C.chaves("palL", (1, None), (2.4, (-.80, .55, .15)), (4, (-.92, .05, -.38)), (4.6, (-.92, .05, -.38)), (7, (-.78, .60, .06)), (10.5, None), (T, None))
+    C.chaves("mao_deL", (1, None), (3, PUNHO), (6.5, PUNHO), (10, FECHADA), (15.5, None), (T, None))
+    C.pedra = dict(amort=3.2, sai=11, teto=50.)
+    C.folha_pesa = {"D": .6 * suave(6, 10, np.arange(1, T + 1))}
+    C.folha_puxa = {"E": .12, "D": .05}
+    M, rel = fim(c, C, "hit", entra=2, sai=8, sai_panos=8, entra_panos=1)
+    n, q = len(c.M_idle[P + "Hips"]) - 1, np.arange(T)                           # a pedra segue a corrente com atraso: os últimos quadros levam-na à do parado
+    w, I = suave(T - 6, T - 1, q), c.M_idle["sec_pedra_2"][(q - (T - 1)) % n]
+    g, h = M["sec_pedra_2"], A.slerp(M["sec_pedra_2"][:, :3, :3], I[:, :3, :3], w)
+    o = c.base["pedra2"][:3, 3]
+    M["sec_pedra_2"] = A.afim(h, A.apl(g, o)[:, 0] - vez(h, o))
+    return M, rel
 
 
 def avistar(c):
@@ -1031,6 +1048,25 @@ def acerto_malha(ob, versao, fx):
     print(f"[egas-lamoso] {versao}: {n} vértices de elo presos à lã")
 
 
+REMENDO = {"cheia": (.437, .044, 1.390)}                                            # centro, na T-pose (m)
+
+
+def _tira_remendo(ob, versao, fx):
+    """Um retalho solto do forro (uma face de quatro lados), por fora da folha esquerda da cheia e virado para dentro, saía menos de 1 mm da lã: de costas via-se um triângulo escuro. Sai ele, e só ele."""
+    import bmesh
+    if versao not in REMENDO:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    f = min((bm.faces[i] for i in range(*map(int, fx["forro"]))), key=lambda f: (f.calc_center_median() - Vector(REMENDO[versao])).length)
+    assert (f.calc_center_median() - Vector(REMENDO[versao])).length < .004 and len(f.verts) == 4 and all(len(v.link_faces) == 1 for v in f.verts), "o remendo da folha esquerda mudou de sítio: veja de costas e acerte REMENDO"
+    bmesh.ops.delete(bm, geom=list(f.verts), context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+    print(f"[egas-lamoso] {versao}: remendo da folha esquerda tirado")
+
+
 def acerto_depois(ob, versao, fx):
     """O forro vermelho que coincide com o forro da manga recolhe 7 mm: um triângulo dele aparecia por cima do creme."""
     me, n = ob.data, 0
@@ -1063,6 +1099,7 @@ def acerto_depois(ob, versao, fx):
             if abs(v.x) < .765:
                 v.y, v.z, k = -.015 + (v.y + .015) * .74, 1.541 + (v.z - 1.541) * .74, k + 1
     print(f"[egas-lamoso] {versao}: {n} vértices de forro e {k} de punho recolhidos, {j} de forro encostados à fita")
+    _tira_remendo(ob, versao, fx)                                                # por último: o forro é a última peça e as faixas de `fx` das outras não mudam
 
 
 def grupos():

@@ -185,13 +185,25 @@ Ocupa **1,0 m** de lado e 0,80 de fundo. Nada passa de 420 à frente dele.
 | `run-loop` | 24 | 0,77 | **não corre: apressa-se.** Passo de 680, tronco a prumo, a esquerda ergue um palmo da saia | vara inclinada 15° para a frente; pedra até 30° |
 | `attack` | 44 | 1,43 | **mede:** ver abaixo | |
 | `attack_2` | 66 | 2,17 | **pesa:** ver abaixo | |
-| `hit` | 18 | 0,57 | não recua: afunda 20 nos joelhos e o peito vira 15°; a corrente salta 15 | o ferro fica no chão; a pedra balança |
+| `hit` | 18 | 0,57 | não recua, mas acusa a pancada: ver abaixo | o ferro fica no chão; a vara inclina; a pedra chega atrasada |
 | `alert` | 38 | 1,23 | ver abaixo | |
 | `order` | 58 | 1,90 | ver abaixo | |
 | `call_group` | 46 | 1,50 | ver abaixo | |
 | `death` | 84 | 2,77 | ver abaixo | |
 
 Velocidade no jogo (calculada pelo passo): **0,75 m/s** a andar, **1,77 m/s** a correr. É de propósito: os outros é que chegam.
+
+### `hit`: não recua, mas a pancada vê-se de cima (corpo no máximo no 4 e 5 = 0,10 a 0,13 s)
+Números de 25/12/2026, para a câmera do jogo (42°, 11 mm por píxel); os de antes (20 nos joelhos, 15° no peito) não se liam.
+| Quadros | O que acontece | Quanto |
+|---|---|---|
+| 1–4 | o peito é atirado para trás e para a direita dele, contra a vara; o punho esquerdo salta da medalha | cabeça **240**; bacia 100 para trás e 70 para a direita; peito vira 23° e deita 19°; mão esquerda 265 |
+| 1–4 | a vara inclina-se com ele, sobre o ferro cravado | 14° do prumo (parada, 5°); o alto da vara anda 360 |
+| 4–5 | **a pose forte** | o contorno muda 42% de frente, 32% de lado e 36% de costas |
+| 6–9 | o peso cai para a frente e para os joelhos; o punho volta ao peito | peito 20° para a frente; bacia 60 abaixo |
+| 10–18 | aguenta, endireita-se e volta à pose do quadro 1 do `idle-loop` | |
+
+Pés e ferro não saem do sítio. Por quadro: bacia até 55, joelhos até 40, cabeça até 135.
 
 ### `attack`: a estocada de quem mede (acerto no 20 = 0,63 s)
 O jogo pediu 0,65 s, que cai entre o 20 (0,633) e o 21 (0,667). O ferro toca no 20 e o dano vale do 20 ao 22.
