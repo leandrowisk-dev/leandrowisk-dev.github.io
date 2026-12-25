@@ -182,15 +182,16 @@ A regra aprovada é sobre **nomes**: os outros não os escrevem nem os pedem. Es
 | Quem o serve: "Um trilho levanta até 3 corpos. São os perdidos: correm em matilha..." | "Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa montaria: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se" |
 | Trilho dos perdidos: "até 3 corpos levantam-se e correm" | "até 3 perdidos levantam-se, um por corpo, e correm" |
 | **Soltar a matilha** | **A batida**. São gente, e não cães. O efeito fica |
-| **Flecha de cova**: "terra de cova: Veneno em 2 m" | **Flecha de erva**: "Uma flecha com suco de erva-besteira: Veneno em 2 m, por 6 s. Não passa de pessoa a pessoa." Terra de cova é do Venâncio |
+| **Flecha de cova**: "terra de cova: Veneno em 2 m" | **Flecha envenenada**: "Uma flecha com suco de erva venenosa: Veneno em 2 m, por 6 s. Não passa de pessoa a pessoa." Terra de cova é do Venâncio |
 | Linha "História: proposta do Estúdio de Jogos..." | Apagar, depois da aprovação do Diretor |
 | Regra 2: "é um livro de contas: assenta casas e dízimo..." | "O **Livro de maldições** do Clérigo é o rol do dízimo: assenta casas, nunca pessoas, e não pergunta nem lê o nome de ninguém. Não tem runa, corrente nem verde-água." |
 | Livro de maldições: "Lê a maldição de quem ele mira" | "Lê a maldição da casa de quem ele mira" |
-| **Livro acorrentado**: "Roda o livro pela corrente" | **Livro ferrado**: "Roda o livro pela correia". A capa de ferro e o efeito ficam |
+| **Livro acorrentado**: "Roda o livro pela corrente" | **Livro de ferro**: "Roda o livro pela correia". A capa de ferro e o efeito ficam |
 | Silhueta: "livro de maldições aberto nas mãos" | "livro de contas comprido e estreito, de capa clara, aberto nas mãos" |
 | **Orbe da maré**, da Bruxa das Águas | **Orbe da cheia**: o rio da serra não tem maré (seção 1) |
 
 - **Fica como está:** a frase de abertura, a da Rezadeira, a luz de luar, o grande cervo e os cuidados.
+- **Nomes para o jogador brasileiro:** "Livro ferrado" ficou Livro de ferro ("ferrado" é gíria) e "Flecha de erva" ficou Flecha envenenada.
 - **"Bruxa" nos nomes de classe:** é o que o vale lhes chama, como uma alcunha. Na história, uma é barqueira e a outra defumava casas.
 - **Plausível, por confirmar:** couteiro de um senhor nesta serra; armadilha de ferro com dentes em 1350; erva-besteira em flecha (o nome sugere, mas não achei fonte); censura lida contra quem falta ao dízimo.
 
