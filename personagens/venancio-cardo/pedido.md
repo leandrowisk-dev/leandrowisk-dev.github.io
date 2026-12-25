@@ -66,3 +66,4 @@
 - 2026-12-25 — **O usuário escolheu a Foice B (de guerra).** Vai ao Modelador, com a prancha como alvo.
 - 2026-12-25 — Varinha e Grimório desenhados, duas formas cada (`kits/design-varinha-grimorio.md`). Vão à prancha; a escolha é do usuário.
 - 2026-12-25 — Foice B modelada nos ficheiros `arma_gadanha` (cheia 8 185 e leve 2 379 triângulos, seis níveis); aceite pelo Diretor, vai ao Revisor com o ombro do Cilício e as três ações de arma curta.
+- 2026-12-25 — Prancha da Varinha mostrada ao usuário: A (osso torcido) ou B (garra). **Espera a escolha dele.**
