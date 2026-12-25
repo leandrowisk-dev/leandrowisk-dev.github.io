@@ -60,3 +60,4 @@
 - 2026-12-25 — Pega curta, seis ações: `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `clap_1` e `clap_2` (estalo a 0,35 s, ciclo 0,60), `clap_strong` (0,45 s). Os cortes `attack_light_1` a `4` ficam para a Raspadeira.
 - 2026-12-25 — O usuário viu as armas novas: "A gadanha deveria ser uma foice" e não gostou da Matraca. A Matraca sai do jogo, com os três estalos; a Gadanha passa a Foice, com lâmina em meia-lua. Ficam idle_light, walk_light e run_light, para qualquer arma curta.
 - 2026-12-25 — Designer: Foice em duas formas, A (de ceifeiro) e B (de guerra). Prancha de conceito em curso; o usuário escolhe.
+- 2026-12-25 — Arma curta: `idle_light-loop`, `walk_light-loop` e `run_light-loop` aceites pelo Diretor, provadas com uma arma neutra de 50 cm. Vão ao Revisor junto com os golpes da arma que o usuário escolher. Para esse dia: o braço da arma quase não balança na corrida; `hit`, viradas, `dash` e `death` começam na guarda do cajado.

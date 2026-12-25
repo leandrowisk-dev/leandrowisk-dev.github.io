@@ -7,7 +7,7 @@ Ações novas do Venâncio, em lote, sem tocar nas 10 aprovadas nem nos .glb/.fb
     python3 acoes_novas.py anexar <base.glb> <acoes.glb> <saida.glb> [ação ...]   # sem Blender: cola as ações num .glb
     python3 acoes_novas.py medir-kits <acoes.glb> [ação ...] [--niveis 0,1,3,6] [--passo 1]
 
-A saída tem o esqueleto de 91 ossos do kits/glb/corpo.glb (mesmos nós, mesma pele, mesmos números) e as ações, sem malha.
+A saída tem o esqueleto do kits/glb/corpo.glb (mesmos nós, mesma pele, mesmos números) e as ações, sem malha.
 Pedir só uma ação troca essa e conserva as outras que já estão no arquivo de saída.
 
 ESCREVER UMA AÇÃO
@@ -26,6 +26,10 @@ ESCREVER UMA AÇÃO
 2. Uma linha em NOVAS: função, segundo do efeito, de onde ele sai, segundo em que dá para cancelar, emenda e pano. Opcionais:
    `vem` (ação, quadro) começa na pose de outra, para encadear; `cabeca` alivia o giro da cabeça; `giro` é a parte da volta do
    corpo que a saia sente; `terco` muda a mola do fio.
+
+CICLO DE ARMA CURTA (os *_light-loop): a mão direita não segue o cajado. `guarda_curta` diz onde está a pega (`P`) e para onde a
+arma aponta (`A`); `_curto_do_ciclo` troca o tronco e os braços de um ciclo do animacao.py e deixa pés e quadril; `braco_curto`
+escolhe o giro da mão e o cotovelo. Na NOVAS: `curta`, `ciclo`, `vel` (m/s) e `como` (o ciclo de onde vem o ajuste do pano).
 """
 from __future__ import annotations
 
@@ -1012,6 +1016,173 @@ def noite(ator, N=42):
     )
 
 
+# --------------------------------------------------------------------------
+# Arma curta (espada, faca, maça): só parado, andar e correr. Sem haste até ao chão, a mão direita tem lugar e mira próprios:
+#     P     meio da pega, no mundo          A     para onde a arma aponta
+# --------------------------------------------------------------------------
+FK_SOMA = ("Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "RightShoulder")
+
+
+def guarda_curta(ator):
+    """Parado com arma curta: a pega à direita e à frente, a ponta para cima e pouco para a
+    frente (a câmera do jogo está a 42 graus: mais deitada, vista de frente vira um ponto); a esquerda solta por cima do livro,
+    sem peso num cajado."""
+    return dict(anim.estado_guarda(ator), **{
+        "Spine": (-1.0, 2.0, 0.0), "Spine1": (-1.0, 2.0, 0.0), "Spine2": (-1.0, 1.5, 0.0), "Neck": (0.0, -2.0, 0.0), "Head": (1.0, -3.0, 0.0),
+        "RightShoulder": (4.0, 0.0, 0.0), "mE": (0.350, -0.300, 1.050), "mEy": (0.10, -0.80, -0.59), "mEx": (-0.93, 0.10, -0.30), "pE": (0.92, 0.05, 0.05),
+        "dE": (1.75, 0.0, 0.0, 0.0), "P": (-0.400, -0.450, 1.090), "A": (-0.20, -0.24, 0.95)})
+
+
+def mao_curta(ator, P_, A_):
+    """Mão direita para a arma com o meio da pega em `P_` a apontar para `A_`."""
+    from mathutils import Vector
+    return ator.cajado_pega(Vector(P_), Vector(A_))
+
+
+def braco_curto(ator, quadros, fixo=False):
+    """O `braco_do_cajado` da arma curta: escolhe o giro da mão em volta da arma e o do cotovelo. O primeiro e o
+    último quadro do ciclo usam o mesmo par. `fixo`: o melhor par para a ação inteira, sem mudar."""
+    import numpy as np
+    from mathutils import Matrix, Vector
+    esq, giros, polos = ator.esq, list(range(-90, 121, 10)), list(range(-48, 73, 12))
+    gi, po = np.array(giros, float), np.array(polos, float)
+
+    def custos(c):
+        d = anim.Quadro()
+        d.fk, d.quadril = c.fk, c.quadril
+        W0 = esq.mundo(ator.resolver(d))
+        _, pega, tp = ator.cajado_pontas(c.mao_d)
+        eixo, ombro = (tp - pega).normalized(), W0[P + "RightArm"].translation
+        polo0 = Vector(W0[P + "Spine2"].to_3x3() @ ator.polo_d_local)
+        coluna = [W0[P + o].translation for o in ("Hips", "Spine1", "Spine2")]
+        r = np.zeros((len(giros), len(polos)))
+        for g, gr in enumerate(giros):
+            H = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
+            u = (H.translation - ombro).normalized()
+            longe = max(0.0, (H.translation - ombro).length / 0.492 - 0.985)
+            for s, sw in enumerate(polos):
+                W, b = dict(W0), {}
+                K, _ = esq.ik2(P + "RightArm", P + "RightForeArm", W, b, H.translation, Matrix.Rotation(math.radians(sw), 3, u) @ polo0,
+                               ponta_rot=H.to_3x3(), torcao_inf=0.5)
+                dv, fl, tr = punho_graus(esq, W, "Right")
+                perto = min((K - (a + (b_ - a) * max(0.0, min(1.0, (K - a).dot(b_ - a) / (b_ - a).length_squared)))).length
+                            for a, b_ in zip(coluna, coluna[1:]))
+                r[g, s] = ((max(0.0, abs(dv) - 12) / 12) ** 2 + (max(0.0, abs(fl) - 15) / 22) ** 2 + (max(0.0, abs(tr) - 22) / 15) ** 2
+                           + (max(0.0, abs(fl) - 48) / 5) ** 2 + (max(0.0, abs(dv) - 38) / 5) ** 2 + (max(0.0, K.z - ombro.z + 0.07) / 0.05) ** 2
+                           + (max(0.0, 0.22 - perto) / 0.04) ** 2 + (longe / 0.03) ** 2 + (sw / 110) ** 2)
+        return r, (pega, eixo, ombro, polo0)
+    n = len(quadros)
+    cs = [custos(c) for c in quadros[:-1]]
+    cs += cs[:1]
+    custo, geo = np.stack([c[0] for c in cs]), [c[1] for c in cs]
+    ini = np.unravel_index(int(custo.sum(0).argmin()), custo.shape[1:])
+    if fixo:
+        x = np.array([(gi[ini[0]], po[ini[1]])] * n)
+    else:
+        passa, passo = ((gi[:, None] - gi[None]) / 16) ** 2, ((po[:, None] - po[None]) / 13) ** 2
+        so = np.full(custo.shape[1:], 1e9)
+        so[tuple(ini)] = 0
+        acum, volta = so.copy(), []
+        for i in range(1, n):
+            t = (acum[:, None, :, None] + passa[:, :, None, None] + passo[None, None]).transpose(1, 3, 0, 2).reshape(*custo.shape[1:], -1)
+            k = t.argmin(2)
+            volta.append(k)
+            acum = np.take_along_axis(t, k[..., None], 2)[..., 0] + custo[i]
+        g, s = (int(v) for v in ini)
+        trilha = [(g, s)]
+        for k in reversed(volta):
+            g, s = np.unravel_index(int(k[g, s]), custo.shape[1:])
+            trilha.append((g, s))
+        trilha.reverse()
+        x = np.array([(gi[g], po[s]) for g, s in trilha])
+        for _ in range(4):                       # tira os degraus da grade
+            y = x.copy()
+            y[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
+            y[0] = y[-1] = (x[-2] + 2 * x[0] + x[1]) / 4
+            x = y
+    for (gr, sw), c, (pega, eixo, ombro, polo0) in zip(x, quadros, geo):
+        c.mao_d = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
+        c.polo_d = Matrix.Rotation(math.radians(sw), 3, (c.mao_d.translation - ombro).normalized()) @ polo0
+    return quadros
+
+
+def _curto_do_ciclo(ator, c, f, tronco, dP=(0, 0, 0), dA=(0, 0, 0), dE=(0, 0, 0), dEy=(0, 0, 0)):
+    """Troca o tronco e os braços de um quadro pelos da arma curta; quadril e pés ficam."""
+    from mathutils import Vector
+    g = guarda_curta(ator)
+    c.fk = anim._fk(anim.GUARDA, {k: tuple(a + b for a, b in zip(g[k], tronco.get(k, (0, 0, 0)))) for k in FK_SOMA}, ator)
+    c.fk.update(anim.dedos_esq(g["dE"][0], q=0))
+    c.terco = (anim.terco_na_mao(g["dE"][0]), 0.0)
+    c.mao_d = mao_curta(ator, Vector(g["P"]) + Vector(dP), Vector(g["A"]) + Vector(dA))
+    c.polo_d = None
+    c.mao_e = anim.mao_esq(Vector(g["mE"]) + Vector(dE), Vector(g["mEy"]) + Vector(dEy), g["mEx"])
+    c.polo_e = Vector(g["pE"])
+    return c
+
+
+def parado_curto(ator, N=96):
+    """idle_light-loop: o peso está todo nas pernas, passa devagar de uma para a outra; a arma vai atrás da respiração,
+    e a cabeça percorre quem está à frente, sem pressa."""
+    from mathutils import Vector
+    out, o = [], anim._onda
+    for q in range(N + 1):
+        f = q / N
+        resp, peso = o(f, (1.0, 1, 0.26), (0.18, 2, 0.20)), o(f, (1.0, 1, 0.55))
+        c = anim.quadro_guarda(ator, q)
+        c.quadril = (anim.QUADRIL_G + Vector((0.014 * peso, 0, 0.002 * resp)), anim.rot_mundo(0, 1.4 * peso, 0.8 * peso))
+        _curto_do_ciclo(ator, c, f, {
+            "Spine": (0.5 * resp, -0.7 * peso, -0.9 * peso), "Spine1": (-1.4 * resp, 0, -0.4 * peso), "Spine2": (-1.1 * resp, 0, 0),
+            "Neck": (0.7 * resp, 0, 0), "Head": (o(f, (1.6, 1, 0.42)), o(f, (3.4, 1, 0.74), (1.3, 2, 0.12)), 0),
+            "LeftShoulder": (0, 0, 1.1 * resp), "RightShoulder": (0, 0, -1.1 * resp)},
+            dP=(0.007 * peso, -0.003 * resp, 0.008 * o(f, (1.0, 1, 0.33))), dA=(0.022 * o(f, (1.0, 1, 0.62)), 0.018 * o(f, (1.0, 1, 0.38)), 0),
+            dE=(0.008 * peso, -0.003 * resp, 0.007 * o(f, (1.0, 1, 0.31))))
+        out.append(c)
+    return braco_curto(ator, anim.solas_no_chao(ator, out), fixo=True)
+
+
+def andar_curto(ator, N=36):
+    """walk_light-loop: os pés e o quadril são os do walk-loop. Sem cajado, o tronco não pende para a direita: vai direito e
+    trava o ombro da arma; o braço esquerdo, livre, é que balança."""
+    out, o = anim.andar(ator, N), anim._onda
+    for q, c in enumerate(out):
+        f = (q + 25) / N % 1.0
+        yaw_q, roll_q, omb = o(f, (5.0, 1, 0.0)), o(f, (3.6, 1, 0.22), (0.8, 2, 0.12)), o(f, (-5.0, 1, 0.05))
+        x, _, z = c.quadril[0]
+        tw, bob = omb - yaw_q, z - 0.957
+        frente = o(f, (1.0, 1, 0.56))            # o braço direito vai à frente com o pé esquerdo
+        _curto_do_ciclo(ator, c, f, {
+            "Spine": (2.6 + o(f, (1.2, 2, 0.12)), tw * 0.3, -roll_q * 0.38), "Spine1": (2.4 + o(f, (1.2, 2, 0.15)), tw * 0.35, -roll_q * 0.36),
+            "Spine2": (0.8 + o(f, (0.9, 2, 0.18)), tw * 0.35, -roll_q * 0.24), "Neck": (0.6 + o(f, (1.6, 2, 0.21)), -omb * 0.5, 0),
+            "Head": (-4.6 + o(f, (2.2, 2, 0.26), (0.8, 1, 0.25)), -omb * 0.5 + o(f, (1.2, 1, 0.40)), roll_q * 0.3),
+            "RightShoulder": (o(f, (2.0, 1, 0.58)), 0, -o(f, (1.5, 2, 0.12))), "LeftShoulder": (o(f, (3.0, 1, 0.08)), 0, o(f, (1.5, 2, 0.12)))},
+            dP=(x * 0.7 + 0.012 * frente, -0.030 - 0.042 * frente, bob * 1.0 - 0.020 + 0.014 * frente + o(f, (0.007, 2, 0.19))),
+            dA=(0.03 * frente, -0.02 + o(f, (0.05, 1, 0.64), (0.025, 2, 0.24)), 0),
+            dE=(x * 0.7 + 0.010 - 0.014 * o(f, (1.0, 1, 0.10)), -0.045 - 0.060 * o(f, (1.0, 1, 0.07)), bob + 0.022 * o(f, (1.0, 1, 0.07)) + o(f, (0.006, 2, 0.20))),
+            dEy=(0, -0.10 * o(f, (1.0, 1, 0.12)), 0.16 * o(f, (1.0, 1, 0.12))))
+    return braco_curto(ator, out)
+
+
+def correr_curto(ator, N=20):
+    """run_light-loop: os pés e o quadril são os do run-loop. A arma vai à frente do ombro direito e afastada dele; os dois
+    braços bombeiam curto, de cotovelo dobrado."""
+    out, o = anim.correr(ator, N), anim._onda
+    for q, c in enumerate(out):
+        f = (q + 13) / N % 1.0
+        yaw_q, roll_q, omb = o(f, (7.0, 1, 0.0)), o(f, (3.2, 1, 0.20)), o(f, (-8.0, 1, 0.05))
+        x, _, z = c.quadril[0]
+        tw, bob, frente, fe = omb - yaw_q, z - 0.957, o(f, (1.0, 1, 0.54)), o(f, (1.0, 1, 0.05))
+        _curto_do_ciclo(ator, c, f, {
+            "Spine": (4 + o(f, (2.0, 2, 0.18)), tw * 0.3, -roll_q * 0.35), "Spine1": (4 + o(f, (1.8, 2, 0.21)), tw * 0.35, -roll_q * 0.3),
+            "Spine2": (2 + o(f, (1.2, 2, 0.24)), tw * 0.35, -roll_q * 0.1), "Neck": (-4 + o(f, (1.5, 2, 0.27)), -omb * 0.5, 0),
+            "Head": (-12 + o(f, (2.5, 2, 0.32)), -omb * 0.45, roll_q * 0.3),
+            "RightShoulder": (o(f, (3.0, 1, 0.56)), 0, -2 - o(f, (2.0, 2, 0.18))), "LeftShoulder": (o(f, (3.0, 1, 0.07)), 0, 2 + o(f, (2.0, 2, 0.18)))},
+            dP=(-0.020 + x * 0.7 + 0.030 * frente, -0.105 - 0.075 * frente, bob * 1.0 + 0.010 + 0.035 * frente + o(f, (-0.014, 2, 0.20))),
+            dA=(0.05 * frente, -0.05 + o(f, (0.08, 1, 0.64), (0.04, 2, 0.28)), 0),
+            dE=(-0.030 + x * 0.7 - 0.030 * fe, -0.100 - 0.080 * fe, bob + 0.085 + 0.060 * fe + o(f, (-0.012, 2, 0.20))),
+            dEy=(-0.35 - 0.12 * fe, 0, 0.62 + 0.18 * fe))
+    return braco_curto(ator, out)
+
+
 # nome: função, segundo do efeito, de onde ele sai, a partir de que segundo cancela, emenda (quadros para sair e para
 # voltar ao idle-loop) e ajuste do pano (soma ao PANO_PADRAO do animacao.py)
 # `giro` = fração da volta do corpo que a saia sente na simulação
@@ -1038,6 +1209,10 @@ NOVAS = {
     "ult_white_night": dict(fn=noite, cabeca=0.8, efeito=0.45, ponto="em_volta", cancela=0.87, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
     "burst": dict(fn=estouro, efeito=0.45, ponto="mao_esquerda", cancela=0.67, emenda=(3, 9), pano={}),
     "order": dict(fn=ordem, efeito=0.35, ponto="cabeca_do_cajado", cancela=0.60, emenda=(3, 9), pano={}),
+    # ciclos de arma curta: `curta` = sem cajado a empurrar a saia; `como` = o ajuste de pano de um ciclo do animacao.py
+    "idle_light-loop": dict(fn=parado_curto, curta=True, ciclo=True, vel=0.0, como="idle-loop", pano={}),
+    "walk_light-loop": dict(fn=andar_curto, curta=True, ciclo=True, vel=0.60, como="walk-loop", pano={}),
+    "run_light-loop": dict(fn=correr_curto, curta=True, ciclo=True, vel=2.40, como="run-loop", pano={}),
 }
 
 
@@ -1198,9 +1373,10 @@ def abrir(cena):
     import refazer_acoes
     anim, arm, ator = refazer_acoes.abrir(cena)
     for n, v in NOVAS.items():                       # o animacao.py resolve pelo nome: entram só na memória
-        anim.ACOES[n] = (lambda at, n=n: antecedentes(at, n)[0] + feita(at, n), False, 0.0)
-        anim.COSTURA[n] = (*v["emenda"], 0)
-        anim.PANO_ACAO[n] = dict(anim.PANO_PADRAO, **v["pano"])
+        anim.ACOES[n] = (lambda at, n=n: antecedentes(at, n)[0] + feita(at, n), v.get("ciclo", False), v.get("vel", 0.0))
+        if "emenda" in v:                            # os ciclos não se emendam com o idle-loop
+            anim.COSTURA[n] = (*v["emenda"], 0)
+        anim.PANO_ACAO[n] = dict(anim.PANO_ACAO[v["como"]] if "como" in v else anim.PANO_PADRAO, **v["pano"])
         antes_ = antes_do(n)                         # com `vem`, a simulação começa no golpe anterior: as curvas do pano atrasam
         for k, fq in v["pano"].items():
             if callable(fq) and antes_:
@@ -1218,6 +1394,8 @@ def abrir(cena):
             return fn(*a, **dict(kw, **({"vento": lambda i: anim.Vector((0, v(i + 1), 0))} if v else {})))
         return f
     anim.A.simular_molas, anim.terco_pendente = com_vento(molas), com_vento(anim.terco_pendente)
+    vara = anim.cajado_no_pano
+    anim.cajado_no_pano = lambda at, caido=None: None if NOVAS.get(AGORA[0], {}).get("curta") else vara(at, caido)
     simular = anim.PanoSaia.simular
     anim.PanoSaia.simular = lambda self, W_q, **kw: simular(self, desgirar(W_q), **kw)
 
@@ -1230,7 +1408,11 @@ def abrir(cena):
         if "giro" in NOVAS[nome]:
             f, n0 = curvas_de(at, nome)["giro"], antes_do(nome)
             DESGIRA[:] = [(NOVAS[nome]["giro"] - 1) * f(i - n0 + 1) for i in range(n0 + len(feita(at, nome)))]
-        b = amaciar_capa(antes(at, nome))[len(antecedentes(at, nome)[0]):]
+        b = antes(at, nome)
+        b = b if NOVAS[nome].get("ciclo") else amaciar_capa(b)[len(antecedentes(at, nome)[0]):]
+        if NOVAS[nome].get("curta"):                 # não há sino nas armas curtas: o osso dele não balança
+            for bq in b:
+                bq["sec_campainha_1"] = b[0]["sec_campainha_1"].copy()
         vem = NOVAS[nome].get("vem")
         if vem:                                      # os primeiros quadros saem dos do golpe anterior, já gravados
             ant = pronta(at, vem[0])

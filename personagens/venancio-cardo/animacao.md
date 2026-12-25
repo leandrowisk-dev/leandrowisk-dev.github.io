@@ -93,8 +93,8 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
-As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas estão num arquivo só de esqueleto (os 91 ossos do
-`kits/glb/corpo.glb`, sem malha, 3,0 MB) e servem no corpo cheio, no leve e com qualquer kit.
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (16, mais 3 ciclos de arma curta) estão num arquivo só de
+esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 3,9 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -279,6 +279,53 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
 - `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).
 - As peças dos kits tocam a roupa nos gestos largos, como já fazem no `attack` e no `cast`.
+
+### Arma curta: `idle_light-loop`, `walk_light-loop`, `run_light-loop`
+
+Parado, andar e correr com espada curta, faca ou maça na mão direita. Substituem os três ciclos do cajado enquanto a arma for curta;
+servem no corpo cheio, no leve e com os kits.
+
+| Ação | Quadros | Duração | Velocidade | O que se vê |
+|---|---|---|---|---|
+| `idle_light-loop` | 96 | 3,20 s | 0 | peso nas pernas, não num cajado; arma à direita e à frente, quase a prumo; mão esquerda solta por cima do livro |
+| `walk_light-loop` | 36 | 1,20 s | 0,60 m/s | tronco direito, ombro da arma travado; é o braço esquerdo que balança |
+| `run_light-loop` | 20 | 0,67 s | 2,40 m/s | inclinado, arma à frente do ombro, os dois braços a bombear curto |
+
+- São ciclos: não têm efeito nem cancelamento. Entram e saem em qualquer ponto, com *blend* de 0,15 s.
+- Pés, joelhos e quadril são os do `walk-loop` e do `run-loop` (0,0 mm de diferença no ciclo inteiro). Dá para trocar de arma a andar,
+  mantendo o segundo do ciclo.
+- **Encaixe da arma:** osso `mixamorig:RightHand`, meio da pega em (−0,034; 0,089; 0,012), arma ao longo de +Z local, como as outras. Pega de
+  34 mm de grossura cabe na mão fechada.
+- **Porque a arma vai a prumo:** a câmera do jogo olha de 42°. Uma lâmina inclinada para a frente fica de topo para ela quando ele está de
+  frente, e vira um ponto. Assim, dos 40 cm acima da pega veem-se sempre pelo menos 16 (pior caso: a correr, virado 45° com a direita para a
+  câmera); de frente, 19 a 22; de costas, 35.
+
+Provado com um cilindro neutro (40 cm acima do meio da pega, 10 abaixo, Ø 60 mm), corpo cheio e leve, kits 0, 1, 3, 6 e linha Do Claustro (1b).
+Menor folga em mm, em qualquer kit; não toca em nada:
+
+| | `idle_light-loop` | `walk_light-loop` | `run_light-loop` |
+|---|---|---|---|
+| Capuz e peças de cabeça | 407 | 354 | 368 |
+| Peito e ombreiras | 287 | 259 | 269 |
+| Saia, cinto e livro | 230 | 238 | 291 |
+| Braçal direito | 120 | 119 | 123 |
+| Punho direito: lado / flexão / torção | 13° / 15° / 15° | 15° / 17° / 19° | 16° / 19° / 27° |
+| Emenda do ciclo | 0,0 mm | 0,0 mm | 0,0 mm |
+| Maior passo por quadro: pés / mãos / barra | 0 / 1 / 2 mm | 52 / 12 / 47 mm | 80 / 45 / 194 mm |
+
+Em *blends* de 0,15 s entre estes, os do cajado e o `attack_1`, o maior passo por quadro é de 142 mm nos pés e 87 mm nas mãos.
+
+**Defeitos que ficam**
+- Uma arma mais comprida que 40 cm ou com guarda larga não foi medida.
+- `run_light-loop`: a perna roça a saia por dentro 2 a 4 mm em três quadros, o fio do terço encosta 2 mm no livro em dois quadros e a barra
+  desce 4 mm abaixo do chão num quadro. O tinteiro toca a perna por baixo do pano a andar e a correr, como
+  no `walk-loop` e no `run-loop`.
+- Não há `hit`, `turn_*`, `dash` nem `death` de arma curta: os atuais começam na guarda do cajado e, na `death`, a mão fica erguida como se
+  ainda segurasse uma haste.
+- Não testado em engine; só em three.js.
+
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (câmera do jogo, 42°), com uma arma cinzenta provisória, que não é peça do personagem.
+O chão dos GIFs não anda, por isso os pés parecem recuar: é o ciclo no lugar.
 
 ## Ossos secundários (39)
 

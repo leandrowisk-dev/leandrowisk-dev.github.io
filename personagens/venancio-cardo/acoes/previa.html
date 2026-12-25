@@ -48,8 +48,11 @@ window.foto = async v => {
   let c; if (typeof v.alvo === 'string') { c = osso[v.alvo].getWorldPosition(new THREE.Vector3()); } else c = new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]);
   const A = v.az * Math.PI / 180, B = v.el * Math.PI / 180;
   V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
-  const cam = new THREE.OrthographicCamera(-v.alt * v.W / v.H / 2, v.alt * v.W / v.H / 2, v.alt / 2, -v.alt / 2, .05, 30);
-  cam.position.copy(c).addScaledVector(V, 8); cam.lookAt(c); chao.visible = v.el > 0;
+  let cam = new THREE.OrthographicCamera(-v.alt * v.W / v.H / 2, v.alt * v.W / v.H / 2, v.alt / 2, -v.alt / 2, .05, 30);
+  if (v.jogo) {                                  // a lente do jogo: 32 graus de campo, a 14 m; `alt` só corta o quadro
+    cam = new THREE.PerspectiveCamera(32, v.W / v.H, .5, 60); cam.zoom = 28 * Math.tan(Math.PI * 16 / 180) / v.alt; cam.updateProjectionMatrix();
+  }
+  cam.position.copy(c).addScaledVector(V, v.jogo ? 14 : 8); cam.lookAt(c); chao.visible = v.el > 0;
   r.setSize(v.W, v.H); r.render(s, cam);
 };
 window.folha = async (vs, col, W, H) => {

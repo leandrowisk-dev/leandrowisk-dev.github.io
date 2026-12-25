@@ -42,8 +42,9 @@
     },
     "animador": {
       "inicio": "2026-12-25T13:03:35+00:00",
-      "estado": "em_andamento",
-      "nota": "Arma curta: parado, andar e correr"
+      "estado": "concluido",
+      "nota": "Parado, andar e correr com arma curta",
+      "fim": "2026-12-25T13:25:11+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -51,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T13:07:59+00:00",
+  "atualizado": "2026-12-25T13:25:11+00:00",
   "rodada": 15
 }
