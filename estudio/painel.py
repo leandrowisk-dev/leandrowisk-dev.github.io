@@ -24,6 +24,7 @@ import pathlib
 import re
 import shutil
 import struct
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -190,11 +191,38 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
             if arq.exists():
                 tarefas.append((opcoes[-1], arq, destino / "kits" / f"{ident}.json"))
         encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
+    linhas = [{"nome": "Kit completo", "niveis": niveis}] + _segunda_linha(pasta, destino, encaixes, tarefas)
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
             opcao["arq"] = url
-        return {"corpo": corpo.result(), "niveis": niveis, "encaixes": encaixes}
+        return {"corpo": corpo.result(), "linhas": linhas, "encaixes": encaixes}
+
+
+def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list) -> list:
+    """Linha Do Claustro (kits/glb_leve/<encaixe>_t1b.glb + niveis/): uma malha por peça, seis pinturas.
+    Monta um .glb por nível, só para a página. Na página o número da peça é 10 + nível."""
+    kits, desc = pasta / "kits", json.loads(_ler(pasta / "kits" / "design-familia-2.json") or "{}")
+    nomes = {p["encaixe"]: p["nome"] for p in desc.get("pecas", []) if p.get("encaixe")}
+    niveis = [{"n": 10 + v["nivel"], "nome": v["nome"]}
+              for v in next((x for x in desc.values() if isinstance(x, list) and x and "leitura" in x[0]), [])]
+    if not niveis or not (kits / "glb_leve" / "niveis").is_dir():
+        return []
+    sys.path[:0] = [str(kits), str(pasta)]
+    import niveis_b as nb
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    for enc in encaixes:
+        e = enc["id"]
+        base = kits / "glb_leve" / f"{e}_t1b.glb"
+        if not base.exists():
+            continue
+        for v in niveis:
+            k = v["n"] - 10
+            arq = tmp / f"{e}_t{k}b.glb"
+            nb.vestir(base, e, k, base.parent / "niveis", arq, nb.luz_de(e, k))
+            enc["pecas"].append({"n": v["n"], "nome": f"{nomes.get(e, e)} · {v['nome']}", "arq": None})
+            tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"{e}_t{k}b.json"))
+    return [{"nome": "Linha Do Claustro", "niveis": niveis}]
 
 
 # rótulo de cada encaixe no seletor da página

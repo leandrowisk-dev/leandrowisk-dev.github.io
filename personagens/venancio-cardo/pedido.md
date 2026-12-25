@@ -49,3 +49,4 @@
 - 2026-12-22 — Diretor: personagem aprovado e fechado (ficha.md).
 - 2026-12-23 — Usuário definiu: o necromante é o vilão da história e quer tomar a vila dos camponeses. Roteiro volta ao Roteirista; modelo, kits e animações não mudam.
 - 2026-12-24 — Designer: níveis 2 a 6 das linhas Do Claustro e Da Cova redesenhados só com cor, rugosidade e metal (`kits/design-familia-2.md`, 7; `kits/design-armas-novas.md`, 5).
+- 2026-12-25 — Diretor: linha Do Claustro aprovada (seis peças, carta e níveis 1 a 6), agora com o Revisor; entrou no seletor do painel.

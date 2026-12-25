@@ -19,9 +19,9 @@
       "fim": "2026-12-22T16:06:49+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-25T01:32:23+00:00",
+      "inicio": "2026-12-25T01:32:42+00:00",
       "estado": "em_andamento",
-      "nota": "Furos do ombro e da nuca, depois a Gadanha"
+      "nota": "Linha Do Claustro pronta; agora a gadanha"
     },
     "revisor": {
       "inicio": "2026-12-25T01:32:23+00:00",
@@ -52,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T01:32:23+00:00",
+  "atualizado": "2026-12-25T01:32:42+00:00",
   "rodada": 14
 }
