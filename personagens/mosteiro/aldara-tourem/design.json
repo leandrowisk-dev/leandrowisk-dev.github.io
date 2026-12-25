@@ -1,0 +1,34 @@
+{
+  "_sobre": "Gerado por modelo.py a partir de personagens/mosteiro/design.json, para o inspetor. Não editar.",
+  "nome": "aldara-tourem",
+  "altura_m": 1.65,
+  "rig": "mixamo",
+  "material_unico": true,
+  "limite_triangulos": 14000,
+  "versoes": {
+    "cheia": {
+      "limite_triangulos": 14000,
+      "atlas_px": 1024
+    },
+    "leve": {
+      "limite_triangulos": 4999,
+      "atlas_px": 512
+    }
+  },
+  "paleta": {
+    "junco": "#928C78",
+    "osso": "#CBBE9C",
+    "cinza_mortalha": "#66635E",
+    "tinta_preta": "#1F1E24",
+    "olhos": "#3DFFC4",
+    "veu": "#CFC7B4",
+    "feltro": "#3A3536",
+    "madeira_clara": "#7D674B",
+    "pao": "#A8703F",
+    "pano_azul": "#5F6375",
+    "couro": "#62432E",
+    "madeira": "#6B5A47",
+    "ferro": "#8A8C90",
+    "burel": "#4F3A2A"
+  }
+}

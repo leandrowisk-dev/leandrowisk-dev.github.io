@@ -16,3 +16,4 @@ Mortos com dignidade e alguma graça, não palhaços. Homem e mulher diferentes 
 - 2026-12-25 — Roteiro escrito. O plano do jogo foi lido numa cópia local, não no branch do Estúdio de Jogos: falta conferir se é a versão atual. Espera o Diretor.
 - 2026-12-25: roteiro aprovado pelo Diretor. Vai ao Designer.
 - 2026-12-25: desenho aprovado pelo Diretor, com os três desvios do roteiro (escada em pé sem encostar, tabuleiro empurrado 130 mm, pontas do linho). Cheia até 14 000 triângulos. Vai ao Modelador assim que ele acabar o Livro proibido.
+- 2026-12-25: modelos de Aldara e Telo aceites pelo Diretor. Rui volta ao Modelador: a pala de couro parecia uma caixa nos ombros. Material de uma face, como o lacaio.
