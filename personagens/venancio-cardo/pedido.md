@@ -86,3 +86,4 @@
 - 2026-12-25 — Revisor: APROVADOS `drink`, `staff_bolt`, frasco e ícones, modelos da Varinha e do Livro proibido. `drink_run` volta ao Animador (cotovelo direito alto demais), junto com `wand_1` e `wand_2`.
 - 2026-12-25 — Tiros da varinha, segunda versão: ombro, cotovelo e manga esquerda resolvidos; falta o punho, que se corrige rodando a varinha na palma. `drink_run` corrigida.
 - 2026-12-25 — Armadura de manto: o usuário escolheu a A "do jeito que está" (azul, costas e barra como na prancha `conceitos/manto_1_formas.png`), sem os acertos que o Diretor sugeriu. Vai ao modelo.
+- 2026-12-25 — Tiros da varinha, terceira versão, aceite pelo Diretor: varinha rodada 42° na palma, punho a 30°, dedos à volta do cabo, mozeta sem bico. Ponto do tiro no osso: (−0,034; 0,403; 0,361). Vai ao Revisor.

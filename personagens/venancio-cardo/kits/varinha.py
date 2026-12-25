@@ -2,8 +2,10 @@
 
   python3 kits/varinha.py --base <base.blend> --campos <pasta>          kits/glb/arma_varinha_t1.glb, pintada
   python3 kits/varinha.py --leve --campos <pasta> --receitas <pasta>    kits/glb_leve/arma_varinha_t1.glb
+  python3 kits/varinha.py --rodar                                       só acerta o ângulo na palma dos dois .glb já feitos (NA_PALMA)
 
 Mesmo contrato da gadanha.py: metros no referencial da pega, +Z = ponta, tudo rígido na mão direita. Medidas em mm, z 0 no meio da pega.
+A peça modela-se atravessada na palma, como as outras armas; o último passo roda-a no osso (`na_palma`), sem mexer em malha, pintura nem pesos.
 O contorno é o da prancha aprovada, conceitos/varinha_grimorio.py (EIXO_A e ossos_A): dois ossos de asa em espiral, abertos em volta de uma conta acesa.
 """
 import argparse
@@ -37,6 +39,8 @@ FASE = 101.0                                                                 # g
 CONTA, CONTA_Z = 29.2, 335.0
 TIRO = (0.0, 0.0, 470.0)                                                     # de onde sai o tiro
 OSSOS = ("osso_claro", "osso_escuro")
+NA_PALMA = 42.0                                                              # graus que a varinha roda na palma, do polegar para os dedos; igual ao de acoes_novas.py
+MEIO_DA_PEGA = (-0.034, 0.089, 0.012)                                        # no osso da mão direita, em metros: o ponto em volta do qual roda
 
 
 # ==========================================================================
@@ -394,6 +398,64 @@ def por_luz(caminho, jpg, forca=FORCA):
 
 
 # ==========================================================================
+# Na palma: a varinha segue a diagonal da mão, do pulso ao indicador, para continuar o antebraço sem o punho cair
+# ==========================================================================
+def no_osso(p, graus=NA_PALMA):
+    """Um ponto da peça direita (no osso da mão, em metros) depois de a varinha rodar `graus` na palma."""
+    c, s = math.cos(math.radians(graus)), math.sin(math.radians(graus))
+    m = np.array(MEIO_DA_PEGA)
+    return m + np.array([[1, 0, 0], [0, c, s], [0, -s, c]]) @ (np.asarray(p, float) - m)
+
+
+def na_palma(caminho, graus=NA_PALMA, saida=None):
+    """Deixa a peça do .glb rodada `graus` na palma. O ângulo que já tem está em extras.na_palma: correr outra vez não a roda mais."""
+    import glb_b as G
+    j, dados = G.abrir(caminho)
+    malha, dados = j["meshes"][0], bytearray(dados)
+    falta = graus - malha.get("extras", {}).get("na_palma", 0.0)
+    a = j["accessors"]
+
+    def onde(k):
+        v = j["bufferViews"][a[k]["bufferView"]]
+        assert a[k]["componentType"] == 5126 and "byteStride" not in v
+        return v.get("byteOffset", 0) + a[k].get("byteOffset", 0)
+    pele = j["skins"][0]
+    i = [j["nodes"][n]["name"] for n in pele["joints"]].index("mixamorig:RightHand")
+    ao_osso = np.frombuffer(bytes(dados), "<f4", 16, onde(pele["inverseBindMatrices"]) + 64 * i).reshape(4, 4).T.astype(float)
+    R = np.eye(4)
+    R[:3, 3] = no_osso((0, 0, 0), falta)
+    R[:3, :3] = np.stack([no_osso(e, falta) for e in np.eye(3)], 1) - R[:3, 3:]
+    M = np.linalg.inv(ao_osso) @ R @ ao_osso
+    for p in malha["primitives"]:
+        assert "TANGENT" not in p["attributes"]
+        for nome, w in (("POSITION", 1.0), ("NORMAL", 0.0)):
+            k = p["attributes"][nome]
+            v = np.frombuffer(bytes(dados), "<f4", 3 * a[k]["count"], onde(k)).reshape(-1, 3) @ M[:3, :3].T + w * M[:3, 3]
+            v = v.astype("<f4")
+            dados[onde(k):onde(k) + v.nbytes] = v.tobytes()
+            if "min" in a[k]:
+                a[k]["min"], a[k]["max"] = v.min(0).tolist(), v.max(0).tolist()
+    malha.setdefault("extras", {})["na_palma"] = graus
+    G.gravar(saida or caminho, j, bytes(dados))
+
+
+@contextlib.contextmanager
+def cheia_direita():
+    """Pasta com a cheia outra vez atravessada na palma, como está nos campos da pintura; é dela que se faz a leve."""
+    import tempfile
+
+    import leve as L
+    antes = L.CHEIA
+    with tempfile.TemporaryDirectory() as d:
+        na_palma(antes / f"{NOME}.glb", 0.0, pathlib.Path(d) / f"{NOME}.glb")
+        L.CHEIA = pathlib.Path(d)
+        try:
+            yield
+        finally:
+            L.CHEIA = antes
+
+
+# ==========================================================================
 # Leve: os mesmos ossos com menos anéis, feitos de novo e não reduzidos, para a espiral não ganhar quinas
 # ==========================================================================
 def malha_leve(m, campos):
@@ -480,13 +542,24 @@ if __name__ == "__main__":
     ap.add_argument("--receitas", type=pathlib.Path)
     ap.add_argument("--leve", action="store_true")
     ap.add_argument("--trab", type=pathlib.Path)
+    ap.add_argument("--rodar", action="store_true")
     ap.add_argument("--cru", action="store_true", help="sem pintura, para ver a forma")
     a_ = ap.parse_args()
     if a_.base:
         gerar(a_.base, a_.saida, a_.campos, a_.cru)
+        cheia_ = (pathlib.Path(a_.saida) if a_.saida else AQUI / "glb") / f"{NOME}.glb"
         if a_.campos and not a_.cru:                                         # a imagem de luz da cheia sai dos mesmos campos
             t_ = tela(a_.campos)
-            por_luz((pathlib.Path(a_.saida) if a_.saida else AQUI / "glb") / f"{NOME}.glb", GA._jpg(t_.imagem(t_.luz) ** (1 / 2.2), 90))
+            por_luz(cheia_, GA._jpg(t_.imagem(t_.luz) ** (1 / 2.2), 90))
+        na_palma(cheia_)
     if a_.leve:
-        fazer_leve(a_)
-        luz_da_leve(a_)
+        with cheia_direita():
+            fazer_leve(a_)
+            luz_da_leve(a_)
+        na_palma((pathlib.Path(a_.saida) if a_.saida else AQUI / "glb_leve") / f"{NOME}.glb")
+    if a_.rodar:
+        for pasta_ in ("glb", "glb_leve"):
+            na_palma(AQUI / pasta_ / f"{NOME}.glb")
+    if a_.base or a_.leve or a_.rodar:
+        print("[varinha] na palma", NA_PALMA, "graus; tiro", no_osso((MEIO_DA_PEGA[0], MEIO_DA_PEGA[1], MEIO_DA_PEGA[2] + TIRO[2] / 1000)).round(3).tolist(),
+              "conta", no_osso((MEIO_DA_PEGA[0], MEIO_DA_PEGA[1], MEIO_DA_PEGA[2] + CONTA_Z / 1000)).round(3).tolist())

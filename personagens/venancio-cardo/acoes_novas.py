@@ -1035,13 +1035,13 @@ FK_SOMA = ("Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "RightSh
 
 
 def guarda_curta(ator):
-    """Parado com arma curta: cotovelo direito baixo e junto do corpo, antebraço a subir para a frente e a varinha a continuá-lo para
+    """Parado com arma curta: cotovelo direito em baixo e junto do corpo, antebraço a subir para a frente e a varinha a continuá-lo para
     cima (a câmera do jogo está a 42 graus: mais deitada, vista de frente vira um ponto). O braço esquerdo cai: cotovelo para baixo
     e para trás, para a manga pousar ao longo da anca."""
     return dict(anim.estado_guarda(ator), **{
         "Spine": (-1.0, 2.0, 0.0), "Spine1": (-1.0, 2.0, 0.0), "Spine2": (-1.0, 1.5, 0.0), "Neck": (0.0, -2.0, 0.0), "Head": (1.0, -3.0, 0.0),
         "RightShoulder": (2.0, 0.0, 0.0), "mE": (0.350, -0.335, 1.065), "mEy": (0.05, -0.86, -0.50), "mEx": (-0.93, 0.10, -0.30), "pE": (0.30, 0.55, -1.00),
-        "dE": (1.75, 0.0, 0.0, 0.0), "P": (-0.415, -0.370, 1.225), "vara": (28.0, 66.0), "sw": 38.0})
+        "dE": (1.75, 0.0, 0.0, 0.0), "P": (-0.410, -0.325, 1.345), "vara": (28.0, 66.0), "sw": 18.0})
 
 
 def rumo(az, el):
@@ -1083,6 +1083,8 @@ def mao_no_braco(ator, S, H, polo, v):
     pp = (polo - u * polo.dot(u)).normalized()
     K = S + u * a + pp * math.sqrt(max(L1 * L1 - a * a, 0.0))
     f, v = (S + u * n - K).normalized(), v.normalized()
+    if f.angle(v) > math.radians(DESVIO):
+        v = f.slerp(v, math.radians(DESVIO) / f.angle(v))
     n_ = (f - v * f.dot(v)).normalized()
     t = math.radians(NA_PALMA)
     y, z = n_ * math.cos(t) + v * math.sin(t), v * math.cos(t) - n_ * math.sin(t)
@@ -1092,7 +1094,15 @@ def mao_no_braco(ator, S, H, polo, v):
 
 
 PEGA = (-0.034, 0.089, 0.012)                    # meio da pega, no osso da mão direita
-NA_PALMA = 0.0                                   # graus que a varinha está rodada na palma, do polegar para os dedos (a peça de hoje: 0, atravessada)
+NA_PALMA = 42.0                                  # graus que a varinha está rodada na palma, do polegar para os dedos (igual ao de kits/varinha.py)
+DESVIO = 18.0                                    # o mais que a varinha se afasta do antebraço (graus); o punho dobra o resto: 90 - NA_PALMA - desvio
+
+
+# Dedos da direita em volta do cabo rodado na palma: o indicador estica ao longo da varinha, o anular e o mindinho fecham mais que no cajado.
+DEDOS_VARA = {P + "RightHand" + k: v for k, v in {
+    "Index1": (0, -2.0, 2.5), "Index2": (0, 0, 7.0), "Index3": (0, 0, 33.0), "Middle1": (0, 0, 27.0), "Middle2": (0, 0, 48.5), "Middle3": (0, 0, 33.5),
+    "Ring1": (0, 1.8, 56.0), "Ring2": (0, 0, 31.3), "Ring3": (0, 0, 23.6), "Pinky1": (0, 0, 72.0), "Pinky2": (0, 0, 10.0), "Pinky3": (0, 0, 10.0),
+    "Thumb1": (-28.3, -2.9, -20.6), "Thumb2": (0, 0, -14.3), "Thumb3": (0, 0, -8.0)}.items()}
 
 
 def braco_da_vara(ator, c, P_, v, sw):
@@ -1139,6 +1149,7 @@ def montar_curta(ator, N, nome=None, **canais):
         n = math.sqrt(L1 * L1 + L2 * L2 + 2 * L1 * L2 * math.cos(math.radians(max(dobra, 1.0))))
         c.mao_d = mao_no_braco(ator, S, S + u * n, c.polo_d, rumo(*f["vara"](i + 1)))
         braco_do_livro(ator, c, f["manga"](i + 1))
+        c.fk.update(DEDOS_VARA)
     return quadros
 
 
@@ -1151,6 +1162,7 @@ def _curto_do_ciclo(ator, c, f, tronco, dP=(0, 0, 0), dA=(0, 0, 0), dE=(0, 0, 0)
     g = guarda_curta(ator)
     c.fk = anim._fk(anim.GUARDA, {k: tuple(a + b for a, b in zip(g[k], tronco.get(k, (0, 0, 0)))) for k in FK_SOMA}, ator)
     c.fk.update(anim.dedos_esq(g["dE"][0], q=0))
+    c.fk.update(DEDOS_VARA)
     c.terco = (anim.terco_na_mao(g["dE"][0]), 0.0)
     braco_da_vara(ator, c, Vector(g["P"]) + Vector(dP), rumo(*g["vara"]) + Vector(dA), g["sw"])
     c.mao_e = anim.mao_esq(Vector(g["mE"]) + Vector(dE), Vector(g["mEy"]) + Vector(dEy), g["mEx"])
@@ -1304,10 +1316,10 @@ def varinha_1(ator, N=21):
         Spine2=[(2.8, (0, 2, 0)), (ef, (0, -1, 0)), (6.6, (0, -3, 0)), (9.4, (0, -3, 0)), (16, (0, -1, 0)), (21, (0, 0, 0))],
         Neck=[(3, (0, -3, 0)), (ef, (0, 1, 0)), (6.6, (0, 3, 0)), (10, (0, 3, 0)), (17, (0, 0, 0))],
         Head=[(3, (0, -4, 0)), (ef, (-2, 1, 0)), (6.8, (-2, 4, 0)), (10, (-2, 4, 0)), (17, (0, 0, 0))],
-        RightShoulder=[(2.7, (6, 0, 0)), (ef, (0, 0, -11)), (6.5, (-2, 0, -13)), (10, (-2, 0, -12)), (17, (0, 0, 0))],
-        braco=[(2.4, (-18, -20, 84, 46)), (ef, (32, -9, 30, 70)), (6.2, (54, -8, 24, 66)), (9, (54, -9, 28, 66)), (12, (48, -12, 48, 60))],
+        RightShoulder=[(2.7, (6, 0, 0)), (ef, (0, 0, -10)), (6.5, (-2, 0, -11.5)), (10, (-2, 0, -11)), (17, (0, 0, 0))],
+        braco=[(2.4, (-14, -20, 88, 20)), (ef, (32, -10, 32, 12)), (6.2, (54, -9, 26, 8)), (9, (54, -10, 30, 8)), (12, (48, -14, 48, 12))],
         mE=[(2.4, (0.340, -0.440, 1.160)), (6.5, (0.350, -0.430, 1.165)), (11, (0.350, -0.430, 1.165)), (18.5, (0.345, -0.405, 1.135))],
-        vara=[(2.6, (-32, 48)), (ef, (28, 21)), (6.2, (58, 19)), (9, (57, 21)), (12, (46, 28))],
+        vara=[(2.6, (-32, 48)), (ef, (28, 25)), (6.2, (58, 23)), (9, (57, 25)), (12, (46, 30))],
     )
 
 
@@ -1323,9 +1335,9 @@ def varinha_2(ator, N=23):
         Neck=[(3, (0, 5, 0)), (ef, (-1, -4, 0)), (6.6, (-1, -5, 0)), (10.5, (-1, -4, 0)), (18, (0, 0, 0))],
         Head=[(3, (0, 6, 0)), (ef, (-3, -5, 0)), (6.8, (-4, -6, 0)), (10.5, (-3, -5, 0)), (18, (0, 0, 0))],
         RightShoulder=[(2.7, (-4, 0, 0)), (ef, (4, 0, -10)), (7, (4, 0, -11)), (10, (3, 0, -10)), (18, (0, 0, 0))],
-        braco=[(2.4, (36, -38, 88, 48)), (ef, (16, -9, 30, 70)), (6.2, (13, -8, 24, 66)), (9.5, (13, -9, 28, 66)), (12.5, (18, -14, 48, 60))],
+        braco=[(2.4, (34, -38, 92, 20)), (ef, (20, -9, 32, 14)), (6.2, (18, -8, 26, 14)), (9.5, (18, -9, 30, 14)), (12.5, (22, -15, 48, 14))],
         mE=[(2.4, (0.335, -0.455, 1.165)), (6.5, (0.355, -0.420, 1.165)), (11.5, (0.355, -0.420, 1.165)), (20.5, (0.345, -0.405, 1.135))],
-        vara=[(2.6, (8, 38)), (ef, (4, 22)), (6.2, (4, 21)), (9.5, (4, 22)), (12.5, (8, 28))],
+        vara=[(2.6, (8, 38)), (ef, (8, 25)), (6.2, (8, 24)), (9.5, (8, 25)), (12.5, (12, 30))],
     )
 
 

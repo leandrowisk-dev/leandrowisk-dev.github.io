@@ -125,8 +125,8 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 |---|---|---|
 | `attack_blade` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,30; 1,25; 1,34); a cabeça vai da esquerda para a direita dele, então a lâmina sai reta para +z |
 | `staff_bolt` | o mesmo | (−0,27; 1,34; 1,55); a bola segue reta para +z, na horizontal. Não use o eixo da haste: ela sobe 9° |
-| `wand_1` | `mixamorig:RightHand` (−0,034; 0,089; 0,482) | (−0,60; 1,40; 0,96) por cima do parado; a andar e a correr muda com o passo |
-| `wand_2` | o mesmo | (−0,31; 1,38; 1,07) por cima do parado; a andar e a correr muda com o passo |
+| `wand_1` | `mixamorig:RightHand` (−0,034; 0,403; 0,361) | (−0,66; 1,44; 0,97) por cima do parado; a andar e a correr muda com o passo |
+| `wand_2` | o mesmo | (−0,43; 1,41; 1,10) por cima do parado; a andar e a correr muda com o passo |
 | `burst` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,46; 1,47; 0,28) |
 | `order` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,34; 1,60; 1,31) |
 | `attack_1` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,13; 1,20; 1,41) |
@@ -317,28 +317,29 @@ servem no corpo cheio, no leve e com os kits.
 
 | Ação | Quadros | Duração | Velocidade | O que se vê |
 |---|---|---|---|---|
-| `idle_light-loop` | 96 | 3,20 s | 0 | peso nas pernas, não num cajado; arma à direita e à frente, quase a prumo; cotovelo direito dobrado a 103° e mão 10 cm abaixo do ombro; esquerda junto ao corpo, manga a cair ao longo da anca |
+| `idle_light-loop` | 96 | 3,20 s | 0 | peso nas pernas, não num cajado; arma à direita e à frente, quase a prumo; cotovelo direito em baixo, dobrado a 120°, e mão quase à altura do ombro; esquerda junto ao corpo, manga a cair ao longo da anca |
 | `walk_light-loop` | 36 | 1,20 s | 0,60 m/s | tronco direito, ombro da arma travado; é o braço esquerdo que balança |
 | `run_light-loop` | 20 | 0,67 s | 2,40 m/s | inclinado, arma à frente do ombro, os dois braços a bombear curto |
 
 - São ciclos: não têm efeito nem cancelamento. Entram e saem em qualquer ponto, com *blend* de 0,15 s.
 - Pés, joelhos e quadril são os do `walk-loop` e do `run-loop` (0,0 mm de diferença no ciclo inteiro). Dá para trocar de arma a andar,
   mantendo o segundo do ciclo.
-- **Encaixe da arma:** osso `mixamorig:RightHand`, meio da pega em (−0,034; 0,089; 0,012), arma ao longo de +Z local, como as outras. Pega de
-  34 mm de grossura cabe na mão fechada.
+- **Encaixe da arma:** osso `mixamorig:RightHand`, meio da pega em (−0,034; 0,089; 0,012). A arma **não** vai ao longo de +Z como as do cajado: vai rodada
+  42° na palma, do polegar para os dedos, ao longo de (0; 0,669; 0,743). A Varinha já vem assim no `.glb`; outra arma curta tem de vir igual.
+  Os dedos da direita destes ciclos fecham à volta de um cabo de 34 mm nesse ângulo, com o indicador estendido ao longo dele.
 - **Porque a arma vai quase a prumo:** a câmera do jogo olha de 42°. Uma lâmina inclinada para a frente fica de topo para ela quando ele está de
-  frente, e vira um ponto. Assim, dos 40 cm acima da pega veem-se sempre pelo menos 14 (pior caso: a correr, virado 45° com a direita para a
-  câmera); de frente, 15 a 19; de costas, 37.
+  frente, e vira um ponto. Assim, dos 40 cm acima da pega veem-se sempre pelo menos 11 (pior caso: a andar, virado 45° com a direita para a
+  câmera); de frente, 15 a 18; de costas, 37.
 
-Provado com um cilindro neutro (40 cm acima do meio da pega, 10 abaixo, Ø 60 mm), corpo cheio e leve, kits 0, 1, 3, 6 e linha Do Claustro (1b).
-A arma fica a mais de 120 mm do capuz, das peças de cabeça e peito, da saia, do cinto e do livro, nos três ciclos.
+Provado com um cilindro neutro (40 cm acima do meio da pega, 10 abaixo, Ø 60 mm, rodado como a Varinha), corpo leve, kits 0, 1, 3, 6 e linha Do Claustro (1b).
+A arma fica a 109 mm ou mais do capuz, das peças de cabeça e peito, da saia, do cinto e do livro, nos três ciclos.
 
 | | `idle_light-loop` | `walk_light-loop` | `run_light-loop` |
 |---|---|---|---|
 | Menor folga da manga esquerda à saia | mais de 45 mm | 24 mm | 32 mm |
 | Menor folga do terço à saia e ao livro | mais de 45 mm | mais de 45 mm | 15 mm |
-| Dobra do cotovelo direito | 103° | 100 a 108° | 86 a 97° |
-| Punho direito, dobra | 46° | 43 a 49° | 51 a 56° |
+| Punho direito, dobra | 30° | 30° | 30° |
+| Desvio entre arma e antebraço | 18° | 18° | 18° |
 | Emenda do ciclo | 0,0 mm | 0,0 mm | 0,0 mm |
 | Maior passo por quadro: pés / mãos / barra | 0 / 1 / 2 mm | 52 / 12 / 47 mm | 80 / 45 / 194 mm |
 
@@ -374,32 +375,36 @@ Começam e acabam no quadro 1 do `idle_light-loop` (0,0 mm). Alternadas, 1-2-1-2
 - *Blend* de 0,08 s a entrar e entre um tiro e o outro, e 0,10 s a sair (dentro da duração). No Godot: `AnimationNodeOneShot` com o filtro nestes ossos.
 - O arquivo traz as pernas imóveis no parado: sem máscara, só serve parado.
 
-**De onde sai o tiro.** Leia o ponto do osso no instante do efeito: com o passo ele anda até 26 cm para os lados e desce até 28 cm.
-Mande a bola para o alvo, na horizontal, e **não** pelo eixo da varinha: no efeito ela aponta 12 a 23° para cima nas duas,
-e na `wand_1` ainda 18 a 32° para a direita dele, porque o arco continua.
+**De onde sai o tiro.** Leia o ponto do osso no instante do efeito: com o passo ele anda até 27 cm para os lados e desce até 28 cm.
+Mande a bola para o alvo, na horizontal, e **não** pelo eixo da varinha: no efeito ela aponta 12 a 25° para cima nas duas,
+e para a direita dele: 19 a 32° na `wand_1`, porque o arco continua, e 2 a 16° na `wand_2`.
 
 **O braço.** Medido por cima do parado; a andar e a correr os ângulos são os mesmos e a mão desce até mais 8 cm em relação ao ombro.
 
 | | Dobra do cotovelo | Desvio entre varinha e antebraço | Dobra do punho | Mão abaixo do ombro |
 |---|---|---|---|---|
-| Guarda | 103° | 44° | 46° | 104 mm |
-| `wand_1`, tiro (0,12 s) | 32° | 28° | 62° | 86 mm |
-| `wand_1`, braço aberto (0,20 s) | 24° | 27° | 63° | 77 mm |
-| `wand_1`, volta (0,35 s) | 45° | 32° | 58° | 98 mm |
-| `wand_2`, tiro (0,12 s) | 33° | 27° | 63° | 93 mm |
-| `wand_2`, braço esticado (0,20 s) | 24° | 24° | 66° | 70 mm |
-| `wand_2`, volta (0,35 s) | 41° | 29° | 61° | 102 mm |
+| Guarda | 120° | 18° | 30° | 42 mm |
+| `wand_1`, tiro (0,12 s) | 34° | 18° | 30° | 92 mm |
+| `wand_1`, braço aberto (0,20 s) | 26° | 18° | 30° | 84 mm |
+| `wand_1`, volta (0,35 s) | 45° | 18° | 30° | 115 mm |
+| `wand_2`, tiro (0,12 s) | 35° | 18° | 30° | 93 mm |
+| `wand_2`, braço esticado (0,20 s) | 26° | 18° | 30° | 70 mm |
+| `wand_2`, volta (0,35 s) | 41° | 18° | 30° | 111 mm |
 
-A clavícula fica até 16° do descanso. O alcance vem do braço e de uma volta curta do tronco (12° na `wand_1`, 18° na `wand_2`).
-A varinha está presa atravessada na palma, a 90° da mão: para seguir o antebraço, quem dobra é o punho. Com 63° de punho sobram 27° de desvio;
-20° pediam um punho a 70°. Com a peça rodada 30° na palma, os mesmos 28° saem com o punho a 32° (`NA_PALMA`, no `acoes_novas.py`).
+A clavícula fica até 15° do descanso. O alcance vem do braço e de uma volta curta do tronco (12° na `wand_1`, 18° na `wand_2`).
+A varinha vai rodada 42° na palma (`NA_PALMA`, igual no `acoes_novas.py` e no `kits/varinha.py`): os 48° que faltam até ao antebraço repartem-se
+entre o punho e o desvio (`DESVIO`). O cotovelo aponta para baixo, com 8 a 14° para fora: é o que segura o canto da mozeta.
+
+**Mão no cabo.** Os cinco dedos tocam-lhe, a 1 ou 2 mm, sem entrar. O fim do cabo passa a 21 mm ou mais do antebraço. Estes dedos só existem nos `*_light-loop`,
+na `wand_1` e na `wand_2`. Em `hit`, `turn_*`, `dash` e `death` a mão ainda fecha como no cajado: o indicador entra 11 mm no cabo e o mindinho fica a 12 mm dele.
+**Com a Varinha na mão, toque sempre por cima os ossos `mixamorig:RightHand{Index,Middle,Ring,Pinky,Thumb}1..3` do `idle_light-loop`** (são constantes: basta o quadro 1).
 
 **Folgas.** Medidas quadro a quadro com a Varinha, por cima dos três ciclos (4 fases do passo; 2 no parado) e com os kits 0 a 6 e 1b. Nada se atravessa. Menor folga em mm:
 
-| Ciclo | Antebraço direito à saia, cinto e livro | Manga esquerda à saia | Terço à saia | Varinha a tudo |
+| Ciclo | Antebraço direito a corpo e peças | Manga esquerda à saia | Terço à saia | Varinha a tudo |
 |---|---|---|---|---|
 | `idle_light-loop` | mais de 30 | mais de 30 | mais de 30 | mais de 30 |
-| `walk_light-loop` | mais de 30 | 22 (`wand_2`), 26 (`wand_1`) | mais de 30 | mais de 30 |
+| `walk_light-loop` | 29, ao peito do kit 3 (`wand_1`) | 22 (`wand_2`), 26 (`wand_1`) | mais de 30 | mais de 30 |
 | `run_light-loop` | mais de 30 | mais de 30 | 27 | mais de 30 |
 
 Na cadeia 1-2-1 a cada 0,35 s também nada se atravessa; o mais justo é o terço, a 15 mm, a correr.
@@ -408,10 +413,11 @@ Na cadeia 1-2-1 a cada 0,35 s também nada se atravessa; o mais justo é o terç
 (4 a andar, 4 a correr). A 180° veem-se o antebraço e a varinha ao lado do capuz. É de propósito: mostrar a mão a 135° torcia o braço.
 
 **O que fica**
-- **Punho:** de frente e a 45°, de perto, a mão ainda parece caída no punho, pela razão acima.
-- **Mozeta:** com o braço no ar, o canto direito dela abre em bico por cima do ombro. Vê-se também a 42°.
+- **Mozeta:** com o braço no ar, o canto direito dela ainda sai 43 a 62 mm do que tem com o braço em baixo (eram 116 a 126). O resto é do peso da malha: esse canto
+  segue o braço a 79%, e nem `sec_capa_*` nem `sec_ombro_*` lhe pegam.
+- **`death` com a Varinha:** ela pousa no chão, e um gancho da ponta entra 12 mm nele do q 85 ao fim.
 - **A 64 px** as duas distinguem-se melhor de frente e de costas. Dos outros lados o desenho do braço é parecido; aí o que as separa é o gesto e o rasto.
-- A mão anda até 257 mm num quadro, a correr: é o preço de atirar em 0,12 s. O rasto do efeito ajuda.
+- A mão anda até 256 mm num quadro, a correr: é o preço de atirar em 0,12 s. O rasto do efeito ajuda.
 
 Prévias: `wand_1.gif` e `wand_2.gif` (por cima do `walk_light-loop`), `wand_1_e_2.gif` (1-2-1-2 a 0,35 s, parado), cada uma com a `_alto`.
 

@@ -276,12 +276,14 @@ falha, por pouco, o lado direito sem ambiente, em que a lâmina está quase de p
 
 ## Varinha (`arma_varinha_t1`)
 Varinha "Osso torcido", no encaixe `arma`: dois ossos em espiral, um claro e um escuro, abertos em volta de uma conta acesa. **Uma arma, um visual só:** não há níveis nem
-imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. Contorno e cores: os de `conceitos/varinha_1_formas.png` (A), a prancha
+imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. **Vai rodada 42° na palma**, do polegar para os dedos, em volta do meio da pega:
+aponta para (0; 0,669; 0,743) no osso, e não para +Z como as outras armas. O ângulo fica em `extras.na_palma` da malha. Contorno e cores: os de `conceitos/varinha_1_formas.png` (A), a prancha
 aprovada. Osso marfim com veios, osso de ferro escuro polido, conta com redemoinho, punho de couro avermelhado.
 
 ```
 python3 kits/varinha.py --base <base.blend> --campos <campos>          # cheia
 python3 kits/varinha.py --leve --campos <campos> --receitas <receitas> # leve
+python3 kits/varinha.py --rodar                                        # só o ângulo na palma (NA_PALMA) dos dois .glb prontos
 ```
 
 | | Triângulos | Teto | Textura | Peso |
@@ -292,18 +294,21 @@ python3 kits/varinha.py --leve --campos <campos> --receitas <receitas> # leve
 A leve é feita de novo com menos anéis (33 por osso), não reduzida, para a espiral não ganhar quinas.
 
 **Vale com** `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `dash`, `hit` e `death`. Não toca no corpo nem em peça nenhuma, com a base, os kits 1 a 6 e a linha Do
-Claustro (cheia e leve quadro a quadro; na leve, `run_light-loop`, `dash`, `hit` e `death` também a cada quarto de quadro):
+Claustro (leve quadro a quadro, cheia de três em três):
 
 | Ação | Folga ao corpo e às peças | Folga ao antebraço e ao braço direitos (cheia / leve) | Ao chão |
 |---|---|---|---|
-| `idle_light-loop` | mais de 160 mm | 61 / 66 mm | 995 mm |
-| `walk_light-loop` | mais de 160 mm | 61 / 66 mm | 920 mm |
-| `run_light-loop` | mais de 160 mm | 62 / 67 mm | 896 mm |
-| `dash` | 42 mm | 60 / 66 mm | 832 mm |
-| `hit` | 115 mm | 59 / 65 mm | 1054 mm |
-| `death` | 55 mm | 54 / 64 mm | 77 mm |
+| `idle_light-loop` | 129 mm | 22 / 25 mm | 1243 mm |
+| `walk_light-loop` | 118 mm | 21 / 24 mm | 1173 mm |
+| `run_light-loop` | 142 mm | 21 / 23 mm | 1147 mm |
+| `dash` | 128 mm | 25 / 28 mm | 865 mm |
+| `hit` | 88 mm | 26 / 28 mm | 1071 mm |
+| `death` | 12 mm | 19 / 19 mm | pousa; um gancho entra 12 mm |
 
-**De onde sai o tiro:** no osso `mixamorig:RightHand`, em metros, (-0,034; 0,089; 0,482). O centro da conta fica em (-0,034; 0,089; 0,347).
+**Dedos.** Fecham no cabo em `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `wand_1` e `wand_2`. Em `hit`, `dash`, `death` e `turn_*` a mão fecha como no cajado: toque por
+cima os dedos da direita do `idle_light-loop` (`animacao.md`, "Varinha").
+
+**De onde sai o tiro:** no osso `mixamorig:RightHand`, em metros, (-0,034; 0,403; 0,361). O centro da conta fica em (-0,034; 0,313; 0,261).
 
 **Luz.** A imagem de luz já vem no `.glb`, **acesa e com a cor** (é ela que mostra o redemoinho): cor do material branca, força **1,0**. Não multiplicar pela `#3DFFC4` nem subir
 muito a força: a 1,0 o mais claro da conta fica verde-água; bem acima disso rebenta em branco. Acende também, muito pouco, o lado de dentro dos ossos.
