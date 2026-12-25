@@ -26,9 +26,15 @@
     },
     "modelador": {
       "inicio": "2026-12-25T06:08:23+00:00",
+      "estado": "aprovado",
+      "nota": "Cheia e leve, provadas com a aguilhada nas mãos",
+      "fim": "2026-12-25T09:15:09+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-25T09:15:09+00:00",
       "estado": "em_andamento",
-      "nota": "Corpo e roupa"
+      "nota": "Pintando: lenço açafrão, saia azul, couro, madeira e ferro"
     }
   },
-  "atualizado": "2026-12-25T06:08:23+00:00"
+  "atualizado": "2026-12-25T09:15:09+00:00"
 }
