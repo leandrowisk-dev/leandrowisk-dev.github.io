@@ -7,13 +7,13 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 
 | # | Essencial | Estado |
 |---|---|---|
-| 1 | `drink` e o frasco da poção de vida | `drink`, frasco A e ícone **aprovados**; `drink_run` a corrigir um cotovelo |
+| 1 | `drink` e o frasco da poção de vida | **prontos e aprovados**; `drink_run` corrigida, falta o Revisor |
 | 2 | `staff_bolt`, o tiro do Cajado | **pronta e aprovada** |
 | 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
-| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo pronto; os dois tiros em correção (o braço parecia partido) |
-| 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
+| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | braço refeito; falta o punho (varinha a rodar na palma) |
+| 5 | Marinha Carreira, a Corredeira | modelo em curso |
 | 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história e desenho prontos; modelo em curso |
-| 7 | Armadura com pano próprio: manto comprido e capuz alto | prancha com A e B enviada ao usuário; espera a escolha |
+| 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | **escolhida pelo usuário tal como está na prancha**; modelo em curso |
 | 8 | Lobo | desenhado |
 | 9 | Gralha | desenhada |
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |
@@ -40,13 +40,13 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 | Lote | O quê | Estado |
 |---|---|---|
-| 1 | Venâncio leve com kits 1 a 3 (até 30 mil triângulos e 8 desenhos, kit vestido), com as 10 ações de hoje | prontos (`kits/glb_leve/`: 29 916 triângulos e 7 desenhos no pior caso); aprovados na revisão. Kits 4 a 6 prontos e aprovados na revisão |
+| 1 | `drink` e o frasco da poção de vida | **prontos e aprovados**; `drink_run` corrigida, falta o Revisor |
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | aprovadas (`acoes/venancio_acoes.glb`) |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` (golpes em arco, efeito em 0,20 / 0,20 / 0,35 s; o terceiro gira) | aprovadas |
-| 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; as três ações aprovadas (`acoes/lacaio_acoes.glb`); capas e elite prontos (`lacaio-do-ermo_variantes_leve.glb`), com a queda própria do elite, `death_elite`. **Aprovado pelo Revisor** |
-| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro **pronto**; Dórdia **pronta**; Egas **pronto**; Senhorinha pintada, em animação |
+| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | braço refeito; falta o punho (varinha a rodar na palma) |
+| 5 | Marinha Carreira, a Corredeira | modelo em curso |
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
-| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas; **Brás (Ajudante) pintado, em animação**; Elvira (Vizinha) modelada, na pintura; depois Garcia e Marinha |
+| 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | **escolhida pelo usuário tal como está na prancha**; modelo em curso |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | rendição da Maria, Sancha e Guiomar **aprovada pelo Revisor**; Mécia desenhada, objetos prontos |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | pronta e **aprovada pelo Revisor** |
 
@@ -96,11 +96,11 @@ Ações: `drink`, `staff_bolt`, `wand_1`, `wand_2` em curso. As armaduras do ní
 
 | Leva | Ações |
 |---|---|
-| 1 | `shovel_smash` (0,45): pancada da pá, de cima. **Aprovada** |
+| 1 | `drink` e o frasco da poção de vida | **prontos e aprovados**; `drink_run` corrigida, falta o Revisor |
 | 2 | `snuff` (0,35): apaga as sete velas; `ult_tenebrae` (0,60): Ofício de trevas. **Aprovadas**. O castiçal já tem as sete velas, na cheia e na leve |
-| 4 | `dash` (0,10); `scythe_spin` (0,45); `ult_white_night` (0,45): Noite branca. **Aprovadas**. Com a gadanha na mão, a lâmina entra no chão no `attack`, no `shovel_smash` e na `death` |
-| 5 | `ult_chapter` (0,50): Cabido; `ult_grave` (0,80): Vala comum; a pega curta |
-| 7 | `ult_ossuary` (0,90): ergue o gigante |
+| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | braço refeito; falta o punho (varinha a rodar na palma) |
+| 5 | Marinha Carreira, a Corredeira | modelo em curso |
+| 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | **escolhida pelo usuário tal como está na prancha**; modelo em curso |
 | 8 | `sink` (0,40): afunda e reaparece; `ult_wrath` (0,60): Dia de ira |
 
 As linhas Do Claustro e Da Cova têm 5 peças cada, um modelo por peça; os seis níveis saem por cor e material.
