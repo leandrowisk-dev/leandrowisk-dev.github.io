@@ -7,9 +7,13 @@ const DURA := 4.5
 const TEXTOS := {
 	"andar": ["Arraste o dedo na esquerda para andar", "Setas ou WASD andam"],
 	"atacar": ["Segure Atacar", "Segure Espaço para atacar"],
-	"erguer": ["Toque em Corpo: ele se ergue por você", "E ergue quem caiu"],
+	"erguer": ["Quem cai se levanta do seu lado"],
 	"seta": ["Estes são seus. Siga a seta até a cidade mais fácil"],
-	"colher": ["Calor baixo? Segure Corpo para colher", "Calor baixo? Segure Q para colher"],
+	"colher": ["Exército cheio: passe por cima do corpo e ganhe mana"],
+	"estilhaco": ["Bater enche a mana, e o Estilhaço a gasta", "Bater enche a mana, e o Estilhaço (1) a gasta"],
+	"beber": ["Vida baixa: toque em Poção", "Vida baixa: Q bebe uma poção"],
+	"sem_pocao": ["Sem poção: volta uma a cada 30 s, ou todas num Santuário"],
+	"esquivar": ["Golpe no chão: toque em Esquiva para sair", "Golpe no chão: Shift esquiva"],
 	"tranqueira": ["Só os lacaios derrubam a lenha. Fique por perto"],
 	"sino": ["O sino chamou mais gente"],
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
@@ -19,13 +23,13 @@ const TEXTOS := {
 	"fornada": ["A padeira joga longe. Saia, e bata enquanto ela volta"],
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
 	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
-	"marco": ["Este marco é seu: aqui os mortos voltam, e você também"],
-	"da_guarda": ["Segure Corpo no marco: um lacaio fica de guarda. Levar o traz de volta", "Segure Q no marco: um lacaio fica de guarda. F o traz de volta"],
+	"marco": ["Este Santuário é seu: enche as poções e devolve os mortos"],
+	"da_guarda": ["No Santuário você deixa um lacaio de guarda, ou o leva de volta"],
 	"apagar": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
 	"ponto": ["Você tem um ponto: abra a Bolsa e toque em Árvore"],
-	"sozinho": ["Sem exército a vila perde o medo. Volte a um marco"],
+	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
 	"faixa": ["Chão aceso: saia. Depois as lâminas prendem: bata"],
 	"guarda": ["Linha fechada aguenta. Bata na lâmina presa, estale, ou derrube quem grita"],
@@ -40,8 +44,13 @@ const NA_HORA := {
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
 const RECADO_S := 7.0
-## Vai começar uma luta grande aqui perto e ele está com pouco calor.
-const FRIO := "Você tem pouco calor. Aqueça-se num marco antes de ir"
+## Vai começar uma luta grande aqui perto e ele está fraco.
+const FRACO := "Você tem pouca vida. Beba uma poção antes de ir"
+## Os que mudam quando o botão Corpo existe (regras.json, erguer.modo).
+const NO_BOTAO := {
+	"erguer": ["Toque em Corpo: ele se ergue por você", "E ergue quem caiu"],
+	"colher": ["Mana baixa? Segure Corpo para recolher", "Mana baixa? Segure C para recolher"],
+}
 
 var jornada: Jornada
 var vistos: Array = []
@@ -52,13 +61,13 @@ var hud: Hud
 ## Notícias à espera de lugar na tela.
 var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
-const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda"]
+const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda", "beber", "sem_pocao", "esquivar"]
 const VENCE_S := 5.0
 ## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
-const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobrando", "colher", "emprestado", "guarda", "faixa"]
+const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
 var _pedido_em: Dictionary = {}
-## O conselho do frio está à espera ou na tela.
-var _do_frio := false
+## O conselho da vida baixa está à espera ou na tela.
+var _da_vida := false
 
 
 func _ready() -> void:
@@ -66,6 +75,11 @@ func _ready() -> void:
 	Eventos.opcoes_mudaram.connect(func(erguer: bool, _c: bool) -> void:
 		if erguer:
 			dizer("erguer"))
+	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void: dizer("erguer"))
+	Eventos.golpe_anunciado.connect(func(_q: Node3D, _a: float, _c: float, _s: float) -> void: dizer("esquivar"))
+	Eventos.golpe_acertou.connect(func(q: Node3D, _a: Node3D, _d: int) -> void:
+		if jornada != null and q == jornada.frade:
+			dizer("estilhaco"))
 	Eventos.primeiro_erguido.connect(func() -> void:
 		_livre = minf(_livre, 0.3)
 		dizer("seta"))
@@ -136,27 +150,27 @@ func _escutar_eventos() -> void:
 			_linha_do_evento(TextosDosEventos.COMECOU)
 		dizer(id)
 		if jornada and jornada.regente.agora:
-			_ver_o_frio(jornada.regente.agora.centro().distance_to(jornada.frade.position)))
+			_ver_se_esta_fraco(jornada.regente.agora.centro().distance_to(jornada.frade.position)))
 	Eventos.trama_comecou.connect(func(_p: String, _n: int) -> void:
 		if jornada and jornada.guerra.fogo.aceso():
-			_ver_o_frio(jornada.guerra.fogo.centro.distance_to(jornada.frade.position)))
+			_ver_se_esta_fraco(jornada.guerra.fogo.centro.distance_to(jornada.frade.position)))
 	Eventos.evento_andou.connect(_o_evento_andou)
 	Eventos.evento_acabou.connect(_o_evento_acabou)
 	Eventos.evento_pedido.connect(func(_i: String) -> void: _linha_do_evento(TextosDosEventos.PEDIDO))
 	Eventos.fome_encheu.connect(func() -> void: _recados.append(TextosDosEventos.FOME))
 
 
-## Uma vez por evento ou fogo, quando começa: com pouco calor, melhor se aquecer antes de ir.
-func _ver_o_frio(a_m: float) -> void:
-	var r: Dictionary = Dados.tabela("eventos")["regente"]["aviso_do_frio"]
-	if hud == null or a_m > float(r["ate_m"]) or not _com_frio():
+## Uma vez por evento ou fogo, quando começa: com pouca vida, melhor beber antes de ir.
+func _ver_se_esta_fraco(a_m: float) -> void:
+	var r: Dictionary = Dados.tabela("eventos")["regente"]["aviso_de_fraco"]
+	if hud == null or a_m > float(r["ate_m"]) or not _esta_fraco():
 		return
-	_do_frio = true
-	hud.voz.pedir(Voz.Ordem.CONSELHO, FRIO, Estilo.CALOR.lightened(0.45), DURA, float(r["espera_s"]))
+	_da_vida = true
+	hud.voz.pedir(Voz.Ordem.CONSELHO, FRACO, Estilo.CALOR.lightened(0.45), DURA, float(r["espera_s"]))
 
 
-func _com_frio() -> bool:
-	return jornada.frade.vida < jornada.frade.vida_maxima * float(Dados.tabela("eventos")["regente"]["aviso_do_frio"]["calor_abaixo_de"])
+func _esta_fraco() -> bool:
+	return jornada.frade.vida < jornada.frade.vida_maxima * float(Dados.tabela("eventos")["regente"]["aviso_de_fraco"]["vida_abaixo_de"])
 
 
 func _o_evento_andou(id: String, que: String) -> void:
@@ -240,13 +254,14 @@ static func frases() -> Array[String]:
 	var saida: Array[String] = []
 	for h in Classe.do_jogo(Classe.atual()):
 		saida.append(_habilidades()[h]["dica"])
-	for t: Array in TEXTOS.values():
+	saida.append_array(TextosDoSantuario.frases())
+	for t: Array in TEXTOS.values() + NO_BOTAO.values():
 		for f: String in t:
 			saida.append(f)
 	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS, Habito.FRASES]:
 		for f: String in tabela.values():
 			saida.append(f)
-	saida.append(FRIO)
+	saida.append(FRACO)
 	saida.append_array(TextosDaGuerra.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
@@ -265,9 +280,9 @@ func _physics_process(delta: float) -> void:
 	if jornada == null or jornada.acabou():
 		return
 	_livre -= delta
-	if _do_frio and not _com_frio():  # já se aqueceu
-		_do_frio = false
-		hud.voz.esquecer(Voz.Ordem.CONSELHO, FRIO)
+	if _da_vida and not _esta_fraco():  # já bebeu
+		_da_vida = false
+		hud.voz.esquecer(Voz.Ordem.CONSELHO, FRACO)
 	var calma := jornada.sem_luta > 0.8 and (hud == null or hud.calado())
 	if Engine.get_physics_frames() % 12 == 0:
 		_reparar()
@@ -283,7 +298,7 @@ func _physics_process(delta: float) -> void:
 		if qual == "dobre" and (c == null or c.etapa != Conquista.Etapa.DOBRE):
 			return
 		_livre = DURA + 0.3
-		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
+		var t: Array = NO_BOTAO[qual] if Frade.corpo_no_botao() and NO_BOTAO.has(qual) else TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
 		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
 
 
@@ -305,8 +320,10 @@ func _reparar() -> void:
 		dizer("andar")
 	if jornada.inimigo_perto(6.0):
 		dizer("atacar")
-	if f.vida < f.vida_maxima * 0.5 and f.pode_colher():
+	if f.pode_colher() and f.mana < 25.0 or not Frade.corpo_no_botao() and jornada.contas() >= jornada.contas_maximas and not jornada.corpos.is_empty() and f.mana < f.mana_maxima * 0.6:
 		dizer("colher")
+	if f.vida < f.vida_maxima * 0.5:
+		dizer("beber" if f.pocoes > 0 else "sem_pocao")
 	if jornada.comecou and jornada.lacaios.is_empty() and jornada.tempo > 40.0:
 		dizer("sozinho")
 	var lenha := jornada.tranqueira_perto(f.position, 7.0)
@@ -317,7 +334,7 @@ func _reparar() -> void:
 	var c := jornada.conquista_aqui()
 	if c and c.etapa == Conquista.Etapa.DOBRE:
 		dizer("dobre")
-	if c and c.etapa == Conquista.Etapa.TOMADA and jornada.pode_segurar_aqui():
+	if c and c.etapa == Conquista.Etapa.TOMADA and "deixar" in jornada.no_santuario():
 		dizer("da_guarda")
 	if jornada.guerra.fogo.aceso() and jornada.guerra.fogo.restam() == 0 and jornada.guerra.fogo.distancia() < 14.0:
 		dizer("apagar")

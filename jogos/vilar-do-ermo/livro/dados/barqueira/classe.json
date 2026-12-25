@@ -8,9 +8,9 @@
  "vilania": "Largava os que fugiam doentes numa ilhota e dizia que era a outra margem. Quando a cheia veio, ouviu e não voltou",
  "rezadeira": "Já chegaste",
  "recurso": {
-  "nome": "Rio, que enche e vaza sozinho a cada 20 s",
-  "ganha": "O tempo",
-  "gasta": "Nada: cada habilidade muda conforme o rio está na cheia ou na vazante"
+  "nome": "Mana, de 0 a 100",
+  "ganha": "Na maré cheia volta sozinha, depressa; na vazante, quem a enche é o golpe. Vira a cada 20 s",
+  "gasta": "Todas as habilidades, e algumas mudam com a maré"
  },
  "conquista": "A onda leva a tranqueira na cheia; na vazante, a corda do sino é puxada do rio",
  "como_ergue": "Na cheia os afogados saem da água; na vazante voltam a ela",

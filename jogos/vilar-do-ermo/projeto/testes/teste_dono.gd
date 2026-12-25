@@ -47,15 +47,17 @@ func teste_ordem_vale_so_para_os_lacaios_de_quem_mandou() -> void:
 	await fechar()
 
 
-func teste_dizimo_e_estalo_vao_para_o_dono() -> void:
+func teste_vida_por_abate_e_estalo_vao_para_o_dono() -> void:
 	await _dois()
 	var dele := await _lacaio_de(outro)
 	await _lacaio_de(p.frade)
+	for c in p.comandos:
+		c.heroi.equipado["bracos"] = {"encaixe": "bracos", "nivel": 1, "raridade": "rara", "extras": {"vida_por_abate": 3}}
 	p.frade.vida = 50
 	outro.vida = 50
 	var c := p.criar_campones("restolha", dele.position + Vector3(0, 0, -1), true)
 	c.apanhar(999, dele)
-	igual([p.frade.vida, outro.vida > 50], [50, true], "o calor da queda")
+	igual([p.frade.vida, outro.vida > 50], [50, true], "a vida da queda")
 	p.estalar_lacaio((outro as Frade).regra_de("estalar"), outro)
 	igual([p.contas(outro), p.contas()], [0, 1], "estala o dele, não o meu")
 	await fechar()
@@ -100,6 +102,6 @@ func teste_custo_e_cura_passam_por_um_lugar_so() -> void:
 		for arq in DirAccess.get_files_at(pasta):
 			if not arq.ends_with(".gd") or arq in ["frade.gd", "atividade_ermida.gd"]:  # a ermida é frio que fere, não custo
 				continue
-			if FileAccess.get_file_as_string("%s/%s" % [pasta, arq]).contains(".mudar_calor("):
+			if FileAccess.get_file_as_string("%s/%s" % [pasta, arq]).contains(".mudar_vida("):
 				fora.append(arq)
-	igual(fora, [] as Array[String], "mexem no calor por conta própria")
+	igual(fora, [] as Array[String], "mexem na vida por conta própria")

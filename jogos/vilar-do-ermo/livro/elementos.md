@@ -7,14 +7,14 @@
 | Elemento | De onde vem | Põe | Fraco (+25%) | Resiste (−20%) |
 |---|---|---|---|---|
 | **Osso** | O báculo e os roçadores | Sangramento, no crítico | – | ninguém |
-| **Frio** | A mão direita sem calor | Lentidão; em quem já a tem, Congelamento | Calor de casa: Vizinha, Padeira, Fornada | Madeira e corda |
-| **Fogo** | A cinza das velas de finados | Queimadura | Palha e lã: Ceifeira, Forcado, Corredeira, Caseira | Calor de casa |
+| **Frio** | A mão direita gelada | Lentidão; em quem já a tem, Congelamento | Gente de forno: Vizinha, Padeira, Fornada | Madeira e corda |
+| **Fogo** | A cinza das velas de finados | Queimadura | Palha e lã: Ceifeira, Forcado, Corredeira, Caseira | Gente de forno |
 | **Raio** | A trovoada que procura ferro | Paralisia, e salta para 1 vizinho a até 3 m com 30% do dano | Ferro: Miliciano, Cravo, Almotacé | Palha e lã |
 | **Podridão** | A terra das covas. Come cabo e pano, e enfraquece | Veneno | Madeira e corda: Lenhador, Ajudante, Arqueira, Capataz | Ferro |
 | **Luz**, só deles | O sino, o lume, a reza | Lentidão nos lacaios | – | – |
 
 1. **Preço:** dano de elemento sai 10% menor; o estado devolve.
-2. **Quem manda:** no golpe, a arma; depois o Caminho; depois osso. Na habilidade, a Rubrica; depois o Caminho; depois o de nascença.
+2. **Quem manda:** no golpe, a arma; depois a especialização; depois osso. Na habilidade, a Essência; depois a especialização; depois o de nascença.
 3. **Quando pega:** habilidade, na hora. Golpe, no 2º acerto na mesma pessoa em 4 s. Chão, depois de 1 s.
 4. **Ninguém é imune:** o estado pega sempre, mesmo em quem resiste.
 
@@ -28,15 +28,15 @@
 <!-- ESTADOS -->
 | Estado | Faz | Dura | Junta | Quem põe | Como passa | Nele e nos lacaios | Ícone | Som |
 |---|---|---|---|---|---|---|---|---|
-| **Sangramento** | Perde 20% do golpe ao longo do tempo; o dobro enquanto corre ou ataca | 4 s | até 3 | Lâmina, lasca, e todo crítico de osso | Colher; chão frio | Nele é a tinta que escorre; no lacaio, pó de osso. Colher estanca | Gota clara com um corte | Risco seco |
-| **Queimadura** | Perde 30% do golpe, depressa | 3 s | renova | Fogo | Colher; água corta metade | Nele, 20% do golpe. O lacaio também arde | Chama | Sopro e crepitar |
+| **Sangramento** | Perde 20% do golpe ao longo do tempo; o dobro enquanto corre ou ataca | 4 s | até 3 | Lâmina, lasca, e todo crítico de osso | Poção; Terra dos mortos | Nele é a tinta que escorre; no lacaio, pó de osso. Um gole de poção estanca | Gota clara com um corte | Risco seco |
+| **Queimadura** | Perde 30% do golpe, depressa | 3 s | renova | Fogo | Poção; água corta metade | Nele, 20% do golpe. O lacaio também arde | Chama | Sopro e crepitar |
 | **Veneno** | Terra de cova, no pano e no cabo. Tira vida devagar (30% do golpe), e quem cai suja o vizinho: 1 pessoa a até 2 m, uma vez. Não é doença | 6 s | renova | Podridão | Nada: é preciso esperar | Ninguém o usa contra ele | Três bolas | Madeira que cede |
 | **Lentidão** | Anda e bate 25% mais devagar | 2 s | renova | Frio, no 1º acerto; luz, só nos lacaios | Passa sozinha; fogo derrete | O lacaio atrasa com sino e reza, 3 s | Floco de 6 pontas | Vidro fino |
 | **Congelamento** | Parado e Vulnerável. Estalar, crítico ou pancada parte o gelo | 1 s | renova | Frio em quem já está com Lentidão ou Molhado | Golpe pesado; fogo | Ninguém o usa contra ele | Floco dentro de um quadrado | Estalo de gelo |
 | **Paralisia** | Trava 0,4 s a cada 1,5 s: perde o golpe que ia dar | 3 s | renova | Raio | Passa sozinha | O raio da trovoada tropeça-o uma vez; não trava em série | Ziguezague | Chicote curto |
 | **Atordoamento** | Parado e Vulnerável. Golpe não o acorda | 1,5 s | renova | Pancada, queda, cova | Passa sozinho | Dura 0,6 s, uma vez a cada 10 s; no lacaio, 1 s | Espiral | Pancada surda |
 | **Medo** | Larga o alvo e foge | 2 s | renova | Grimório, Calar, a última vela | Passa sozinho | Ele e os lacaios não têm medo | Olho aberto | Sussurro |
-| **Fraqueza** | Bate 20% mais fraco | 4 s | renova | Tirar o calor, Bolor no cabo, armadura do Ossário | Passa sozinha | Ninguém a usa contra ele | Seta para baixo | Corda frouxa |
+| **Fraqueza** | Bate 20% mais fraco | 4 s | renova | Drenar, Bolor no cabo | Passa sozinha | Ninguém a usa contra ele | Seta para baixo | Corda frouxa |
 | **Vulnerável** | Leva 20% mais de tudo | 3 s | renova | Alcunha, Varinha; quem está com Congelamento ou Atordoamento | Passa sozinho | Ninguém o usa contra ele | Escudo partido | Nota grave no acerto |
 | **Fuligem (só da Bruxa do Fogo)** | Tira vida devagar (30% do golpe) enquanto está na nuvem e depois. Não passa de pessoa a pessoa. Arde com fogo | 6 s | renova | Só a nuvem dela | Passa sozinha, fora da nuvem | Ninguém o usa contra ela | Três flocos escuros | Fole baixo |
 <!-- FIM ESTADOS -->
@@ -57,10 +57,10 @@
 10. O que fere pega normal. O que enfraquece dura metade.
 
 ### Contra ele
-11. **Só do Inverno 1 em diante.** Queimadura: Fornada e Cravo. Sangramento: foice e chuço. Atordoamento: Almotacé e Capataz. Lentidão nos lacaios: sino e reza.
-12. **Limpar:** colher tira o que fere; água corta o fogo; o chão frio tira tudo.
-13. **Resistência** a fogo, luz e raio, em peito, pernas, pés e anéis: teto de 50% por elemento, 20% a geral. "Estados duram menos": teto de 50%.
-14. **Do Inverno 2 em diante a cidade se prepara:** se quase metade do dano da conquista anterior foi de um elemento, um terço das pessoas passa a resistir a ele, com o ícone à vista.
+11. **Só do Tormento 1 em diante.** Queimadura: Fornada e Cravo. Sangramento: foice e chuço. Atordoamento: Almotacé e Capataz. Lentidão nos lacaios: sino e reza.
+12. **Limpar:** um gole de poção tira o que fere; água corta o fogo; a Terra dos mortos tira tudo.
+13. **Resistência** a fogo, luz e raio, em peito, pernas, pés e anéis: teto de 50% por elemento, 20% a geral. Entra no teto de menos dano, com a armadura.
+14. **Do Tormento 2 em diante a cidade se prepara:** se quase metade do dano da conquista anterior foi de um elemento, um terço das pessoas passa a resistir a ele, com o ícone à vista.
 
 ### Como se lê
 15. Forma e som primeiro, cor depois. Frio: cristais parados. Fogo: línguas que sobem. Raio: risco quebrado. Podridão: tufos foscos. Osso: lascas. Luz: anéis finos.

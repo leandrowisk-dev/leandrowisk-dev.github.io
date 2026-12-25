@@ -5,7 +5,7 @@
   {"chamar": "dar_peca", "com": ["peito", 2, "lavrado"]},
   {"chamar": "dar_peca", "com": ["cabeca", 3, "reliquia"]},
   {"chamar": "dar_peca", "com": ["pes", 1, "marcado"]},
-  {"espera": 0.6, "conferir": "calor_maximo", "igual": 124},
+  {"espera": 0.6, "conferir": "vida_maxima", "igual": 124},
   {"foto": "0-novidades"},
   {"tocar": "Bolsa"},
   {"espera": 0.8, "conferir": "estado", "igual": "ficha"},

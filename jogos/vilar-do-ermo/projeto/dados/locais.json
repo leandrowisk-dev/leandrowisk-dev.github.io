@@ -44,19 +44,19 @@
     },
     "carvoaria": {
       "nome": "Carvoaria", "fatia": 2, "raio": 9, "atividade": "ganancia", "dura_s": 40, "repete_s": 300,
-      "fornos": 3, "alcance": 3.0, "folga_fora_s": 1.5, "calor_por_s": 5.0, "brasa_maxima": 60, "brasa_cai_por_s": 0.5, "dura_total_s": 20,
+      "fornos": 3, "alcance": 3.0, "folga_fora_s": 1.5, "escudo_por_s": 2.0, "escudo_maximo": 40, "escudo_dura_s": 60, "dura_total_s": 20,
       "ondas": [{"aos_s": 5, "inimigos": 2}, {"aos_s": 10, "inimigos": 3}, {"aos_s": 16, "inimigos": 3, "capataz": true}],
-      "vem_de_m": 16, "chuva_calor_vezes": 0.5,
-      "premio": {"brasa": true, "se_esgotar": {"item": 1, "raridade_minima": "marcado", "uma_vez": true}},
-      "frio": {"calor_por_s": 2.5, "ondas_desligadas": true}
+      "vem_de_m": 16,
+      "premio": {"escudo": true, "se_esgotar": {"item": 1, "raridade_minima": "marcado", "uma_vez": true}},
+      "frio": {"escudo_por_s": 1.0, "ondas_desligadas": true}
     },
     "ermida": {
       "nome": "Ermida", "fatia": 2, "raio": 9, "atividade": "sozinho", "dura_s": 45, "repete_s": 0,
-      "lacaio_entra": false, "calor_por_s": -2.0, "calor_minimo": 1,
+      "lacaio_entra": false, "vida_por_s": -2.0, "vida_minima": 1,
       "velas": 5, "raio_das_velas": 5.0, "alcance": 1.2, "apagar_s": 0.5, "reacende_s": 12,
       "guarda": {"tipos": ["cepo"], "grupo": [1, 1], "acorda_a_m": 4.5},
-      "premio": {"calor_maximo": 5},
-      "frio": {"lacaio_entra": true, "calor_por_s": 0.0}
+      "premio": {"vida_maxima": 5},
+      "frio": {"lacaio_entra": true, "vida_por_s": 0.0}
     },
     "pedreira": {
       "nome": "Pedreira", "fatia": 2, "raio": 11, "atividade": "isca", "dura_s": 45, "repete_s": 0,
@@ -76,7 +76,7 @@
     },
     "cruzeiro": {
       "nome": "Encruzilhada", "fatia": 3, "raio": 6, "atividade": "escolha", "dura_s": 15, "repete_s": 0,
-      "ofertas": 3, "leva": 1, "opcoes": {"dar_lacaios": {"custo_lacaios": 2, "item": 1, "raridade_minima": "marcado"}, "dar_calor_maximo": {"custo": 5, "pontos": 1}, "dar_item": {"custo_itens": 1, "troca_por_encaixe_escolhido": true}},
+      "ofertas": 3, "leva": 1, "opcoes": {"dar_lacaios": {"custo_lacaios": 2, "item": 1, "raridade_minima": "marcado"}, "dar_vida_maxima": {"custo": 5, "pontos": 1}, "dar_item": {"custo_itens": 1, "troca_por_encaixe_escolhido": true}},
       "frio": {"ofertas": 4}
     },
     "fojo": {
@@ -160,7 +160,7 @@
     "nao_da_corpo_nem_apanha": true,
     "cidade_avisada": {"dura_s": 120, "defensores_da_reserva_na_entrada": 2, "acumula": false}
   },
-  "nomes": {"_leia": "mortos da peste que ninguem anotou: ler e parar ao lado", "ler_s": 1.2, "alcance": 1.5, "a_cada": 4, "calor_maximo": 3, "xp": 5},
+  "nomes": {"_leia": "mortos da peste que ninguem anotou: ler e parar ao lado", "ler_s": 1.2, "alcance": 1.5, "a_cada": 4, "vida_maxima": 3, "xp": 5},
   "eventos": {
     "a_cada_s": [180, 300], "nasce_a_m": [30, 45], "some_a_m": 60, "nao_comeca_se": ["luta", "dobre", "retomada", "atividade"],
     "tipos": {

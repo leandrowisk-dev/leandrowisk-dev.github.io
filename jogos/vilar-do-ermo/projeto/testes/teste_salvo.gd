@@ -1,5 +1,5 @@
 extends CasoDeJornada
-## O save 4: progresso antigo nunca recomeça do zero, e nada que o jogo não entende some.
+## O save: progresso antigo nunca recomeça do zero, e nada que o jogo não entende some.
 
 const NO_MEIO := "res://testes/salvo_v2_no_meio.json"
 const ZERADO := "res://testes/salvo_v2_vale_zerado.json"
@@ -28,7 +28,7 @@ func _json(caminho: String) -> Dictionary:
 
 
 func _numeros(h: Heroi) -> Array:
-	return [h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.calor_maximo(), h.nos, h.espacos, h.equipado.size(), h.bolsa.size()]
+	return [h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.vida_maxima(), h.nos, h.espacos, h.equipado.size(), h.bolsa.size()]
 
 
 func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 4, "versão gravada")
+		igual(int(cru["versao"]), 5, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -231,4 +231,27 @@ func teste_salvo_versao_3_devolve_graus_e_treinos() -> void:
 	await _fechar()
 	if FileAccess.file_exists(String(_r["copia_da_versao"]) % 3):
 		DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 3)
+	_limpar()
+
+
+## Um save de verdade da entrega passada (calor, brasa, dízimo): abre com os mesmos números, sob os nomes novos.
+func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
+	_limpar()
+	var cru := FileAccess.get_file_as_string("res://testes/salvo_v4_nivel_8.json")
+	_por(cru)
+	var lido := Guardar.ler()
+	igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
+	igual(FileAccess.get_file_as_string(String(_r["copia_da_versao"]) % 4), cru, "cópia do save antigo")
+	await _abrir({"salvo": lido})
+	var h := j.heroi
+	igual([h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.vida_maxima()], [8, 516, 3, 7, 23, 203], "nível, experiência, pontos, limite de lacaios, dano e vida")
+	igual([h.gastos(), h.equipado.size(), h.bolsa.size(), h.vida_fixa], [6, 2, 4, 10], "árvore, peças e vida ganha na ermida")
+	igual([h.soma("vida_por_abate"), h.soma("mana_do_corpo_pct") >= 20.0], [2.0, true], "extras das peças")
+	igual(h.espacos, ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String], "a barra ganha o Estilhaço")
+	igual(roundi((j.frade as Frade).escudo), 40, "a brasa vira escudo, com o teto dele")
+	igual([(j.frade as Frade).pocoes, (j.frade as Frade).mana], [4, 100.0], "poções e mana cheias")
+	var d := j.to_dict()
+	await _fechar()
+	confere(not JSON.stringify(d).contains("calor") and not JSON.stringify(d).contains("dizimo_calor"), "sobrou nome antigo")
+	DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 4)
 	_limpar()

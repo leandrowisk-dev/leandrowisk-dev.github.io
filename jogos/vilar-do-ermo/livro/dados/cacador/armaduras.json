@@ -1,8 +1,8 @@
 {
-"_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
+"_leia": "o_que: armadura (um visual só; 3 peças da mesma armadura dão com_3) ou familia (a linha fixa da peça). conta = só para simular.py, nunca vai para o jogo.",
 "itens": {
-  "couro_do_mateiro": {"o_que": "linha", "nome": "Couro de caçador", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "Apanha ferros a 3 m, e não a 1,5 m", "na_mao": "Correr menos para encher a aljava", "produz": [], "aproveita": [], "conta": {}, "visual": "Couro escuro justo, bolsos e correias, capuz curto"},
-  "pele_de_lobo": {"o_que": "linha", "nome": "Pele de lobo", "peso": "pele", "leva": "C3", "estado": "ideia", "com_3": "Quem ele fere pelas costas não o vê durante 1 s", "na_mao": "Bater e já não estar lá", "produz": [], "aproveita": [], "conta": {}, "visual": "Pele num ombro só, dentes na bainha do capuz"},
-  "ferro_de_armadilha": {"o_que": "linha", "nome": "Ferro de armadilha", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Quem lhe bate de perto fica com Lentidão, uma vez a cada 6 s", "na_mao": "Deixar que cheguem, uma vez", "produz": [], "aproveita": [], "conta": {}, "visual": "Placas pequenas com dentes, nos ombros e canelas"}
+  "couro_do_mateiro": {"o_que": "armadura", "nome": "Couro de caçador", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "Apanha ferros a 3 m, e não a 1,5 m", "na_mao": "Correr menos para encher a aljava", "produz": [], "aproveita": [], "conta": {}, "visual": "Couro escuro justo, bolsos e correias, capuz curto"},
+  "pele_de_lobo": {"o_que": "armadura", "nome": "Pele de lobo", "peso": "pele", "leva": "C3", "estado": "ideia", "com_3": "Quem ele fere pelas costas não o vê durante 1 s", "na_mao": "Bater e já não estar lá", "produz": [], "aproveita": [], "conta": {}, "visual": "Pele num ombro só, dentes na bainha do capuz"},
+  "ferro_de_armadilha": {"o_que": "armadura", "nome": "Ferro de armadilha", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Quem lhe bate de perto fica com Lentidão, uma vez a cada 6 s", "na_mao": "Deixar que cheguem, uma vez", "produz": [], "aproveita": [], "conta": {}, "visual": "Placas pequenas com dentes, nos ombros e canelas"}
 }
 }

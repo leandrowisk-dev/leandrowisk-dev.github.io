@@ -103,12 +103,12 @@ func teste_cada_habilidade_com_o_seu_gesto_e_a_hora_de_sempre() -> void:
 func teste_colher_mostra_o_gesto_de_colher() -> void:
 	await abrir()
 	await por_corpo("restolha")
-	p.frade.vida = 50
+	(p.frade as Frade).mana = 0.0
 	await passos(2)
 	p.frade.pedir("colher")
 	igual([p.frade.ator.acao, p.frade.ator.gesto], ["cast", "harvest"], "a regra e o que se vê")
-	confere(await ate(func() -> bool: return p.frade.vida > 50, 1.0), "colheu")
-	confere(absf(p.frade.ator.gesto_em() - 0.40) < 0.05, "o calor sai com a mão no ponto (%.2f s)" % p.frade.ator.gesto_em())
+	confere(await ate(func() -> bool: return (p.frade as Frade).mana >= 8.0, 1.0), "colheu")
+	confere(absf(p.frade.ator.gesto_em() - 0.40) < 0.05, "a mana sai com a mão no ponto (%.2f s)" % p.frade.ator.gesto_em())
 	await fechar()
 
 
@@ -206,7 +206,7 @@ func teste_rastro_mostra_o_alcance_e_some() -> void:
 	await fechar()
 
 
-func teste_calor_colhido_acaba_na_mao() -> void:
+func teste_mana_colhida_acaba_na_mao() -> void:
 	await abrir()
 	var e := Efeitos.new()
 	e.frade = p.frade

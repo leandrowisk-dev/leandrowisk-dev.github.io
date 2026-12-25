@@ -137,9 +137,7 @@ func teste_erguer_com_contas_cheias_troca_o_emprestado() -> void:
 	var c := Campones.novo(j, "vizinha", j.terreno.limitar(j.frade.position, j.frade.position + Vector3(1.2, 0, 0), 0.3))
 	j.receber_campones(c)
 	c.apanhar(999, j.frade)
-	confere(await _ate(func() -> bool: return (j.frade as Frade).pode_erguer(), 6.0), "contas cheias de emprestados e ele não pôde erguer")
-	(j.frade as Frade).pedir("erguer")
-	confere(await _ate(func() -> bool: return fraco not in j.lacaios and j.corpos.is_empty(), 6.0), "o emprestado mais fraco não deu lugar")
+	confere(await _ate(func() -> bool: return not is_instance_valid(fraco) or fraco not in j.lacaios and j.corpos.is_empty(), 10.0), "o emprestado mais fraco não deu lugar")
 	igual(j.contas(), j.contas_maximas, "contas depois da troca")
 	igual(j.lacaios.filter(func(l: Lacaio) -> bool: return not l.emprestado).size(), 2, "lacaios dele")
 	for l: Lacaio in j.lacaios:

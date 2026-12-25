@@ -1,24 +1,23 @@
 class_name Hud
 extends CanvasLayer
-## Tela do jogo: calor, nível, contas, botões, mapa, bolsa, avisos e painéis. Só escuta `Eventos` e devolve escolhas.
+## Tela do jogo: vida, mana, nível, lacaios, botões, mapa, bolsa, avisos e painéis. Só escuta `Eventos` e devolve escolhas.
 
 signal pediu(o_que: String)
 
 const MARGEM := 30.0
-const ATACAR := 176.0
-const CORPO := 132.0
-const HABILIDADE := 114.0
+## Tamanho de cada botão. Quem não está aqui é habilidade.
+const TAMANHO := {"atacar": 168.0, "esquivar": 116.0, "beber": 108.0, "corpo": 108.0}
+const HABILIDADE := 100.0
 ## Quanto um texto pode esperar a vez, e quanto leva a surgir ou sumir.
 const ESPERA_S := 14.0
 const PERIGO_ESPERA_S := 2.0
 const GUERRA_ESPERA_S := 5.0
 const LUGAR_ESPERA_S := 8.0
 const SOME_S := 0.25
-## Os outros botões ficam em arco em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima)].
-const ARCO_DO_CORPO := 176.0
-## Um ângulo por espaço da barra. O quarto e a Ultimate só aparecem quando a classe os abrir.
-const ARCO := [210.0, 243.0, 276.0, 309.0]
-const RAIO_DO_ARCO := 208.0
+## Dois arcos em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima), distância do centro].
+## No de dentro, Esquiva e as três primeiras; no de fora, Poção, a quarta e o lugar da Ultimate.
+const LUGAR := {"esquivar": [175.0, 200.0], "beber": [189.0, 324.0], "corpo": [247.0, 330.0]}
+const ARCO := [[210.0, 200.0], [242.0, 200.0], [274.0, 200.0], [212.0, 318.0]]
 
 var painel := Painel.new()
 var ficha := FichaDoHeroi.new()
@@ -82,9 +81,10 @@ func _ready() -> void:
 	_jogo.add_child(polegar)
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
-	for nome: String in ["atacar", "corpo"] + _habilidades:
-		_botoes[nome] = BotaoAcao.criar(nome, {"atacar": ATACAR, "corpo": CORPO}.get(nome, HABILIDADE))
+	for nome: String in ["atacar", "esquivar", "beber", "corpo"] + _habilidades:
+		_botoes[nome] = BotaoAcao.criar(nome, float(TAMANHO.get(nome, HABILIDADE)))
 		_jogo.add_child(_botoes[nome])
+	(_botoes["corpo"] as Control).visible = Frade.corpo_no_botao()
 	for par: Array in [["Pausa", "II", "pausar"], ["Mapa", "Mapa", "mapa"], ["Bolsa", "Bolsa", "bolsa"]]:
 		var b := _canto(par[1], Estilo.BORDA)
 		b.name = par[0]
@@ -129,7 +129,7 @@ func _escutar() -> void:
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void:
 		_uso.hide()
 		for nome: String in _botoes:
-			if nome != "atacar":
+			if nome not in ["atacar", "esquivar", "beber"]:
 				(_botoes[nome] as BotaoAcao).acender(false))
 	Eventos.venancio_ferido.connect(func(_quanto: int) -> void: _dor = 1.0)
 	Eventos.heroi_mudou.connect(_atualizar_heroi)
@@ -147,9 +147,9 @@ func _atualizar_heroi() -> void:
 		return
 	_medidor.nivel = heroi.nivel
 	_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
-	_por_a_barra()
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
+	_por_a_barra()
 	var melhores := heroi.bolsa.filter(func(i: Dictionary) -> bool: return heroi.ganho_ao_vestir(i) > 0.0).size()
 	var novas := melhores + heroi.pontos
 	var b: BotaoToque = _cantos["Bolsa"]
@@ -157,15 +157,15 @@ func _atualizar_heroi() -> void:
 	b.add_theme_color_override("font_color", Estilo.VERDE if novas > 0 else Estilo.TEXTO)
 
 
-## Cada espaço da barra no seu lugar do arco, com o botão da habilidade que ele leva.
+## Cada espaço da barra no seu lugar do arco, com o botão da habilidade que ele leva. O que o nível ainda não abriu não aparece.
 func _por_a_barra() -> void:
 	var barra: Array = heroi.espacos.slice(0, Arvore.espacos(heroi.nivel)) if heroi else Classe.a_mostra(Classe.atual())
-	var centro := (_botoes["atacar"] as Control).position + Vector2(ATACAR, ATACAR) / 2.0
+	var centro := (_botoes["atacar"] as Control).position + (_botoes["atacar"] as Control).size / 2.0
 	for h in _habilidades:
 		var i := barra.find(h)
-		(_botoes[h] as Control).visible = i >= 0
+		(_botoes[h] as Control).visible = i >= 0 and (heroi == null or heroi.aberta(h))
 		if i >= 0:
-			_no_arco(h, centro, ARCO[i])
+			_no_arco(h, centro, ARCO[i][0], ARCO[i][1])
 
 
 ## Mostra ou esconde o que só serve jogando.
@@ -185,7 +185,7 @@ func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMEL
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "pausa"]
+	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "pausa"]
 
 
 func ensaiar(tela: String) -> void:
@@ -228,6 +228,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "lavrado")
+		"santuario":
+			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
 		"pausa":
 			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
 
@@ -358,9 +360,9 @@ func _canto(texto: String, borda: Color) -> BotaoToque:
 	return b
 
 
-func _no_arco(nome: String, centro: Vector2, graus: float) -> void:
+func _no_arco(nome: String, centro: Vector2, graus: float, longe: float) -> void:
 	var b: BotaoAcao = _botoes[nome]
-	b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(graus)) * RAIO_DO_ARCO - b.size / 2.0
+	b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(graus)) * longe - b.size / 2.0
 
 
 func _arrumar() -> void:
@@ -370,12 +372,13 @@ func _arrumar() -> void:
 	janela.content_scale_factor = 1.75 if em_pe else 1.0
 	var tela := get_viewport().get_visible_rect().size
 	var canto := tela - Vector2(MARGEM, MARGEM + (90.0 if em_pe else 0.0))
-	var centro := canto - Vector2(ATACAR, ATACAR) / 2.0
-	(_botoes["atacar"] as Control).position = centro - Vector2(ATACAR, ATACAR) / 2.0
-	_no_arco("corpo", centro, ARCO_DO_CORPO)
+	var meio := (_botoes["atacar"] as Control).size / 2.0
+	(_botoes["atacar"] as Control).position = canto - meio * 2.0
+	for nome: String in LUGAR:
+		_no_arco(nome, canto - meio, LUGAR[nome][0], LUGAR[nome][1])
 	_por_a_barra()
 	_uso.size = Vector2(170, 104)
-	_uso.position = (_botoes["corpo"] as Control).position + (Vector2(-190, 14) if not em_pe else Vector2(-60, 150))
+	_uso.position = Vector2((tela.x - _uso.size.x) / 2.0 - (60.0 if not em_pe else 190.0), tela.y - _uso.size.y - (24.0 if not em_pe else 40.0))
 	# canto de cima: em linha deitado, em coluna em pé
 	var x := tela.x - MARGEM
 	var y := 22.0
@@ -391,9 +394,9 @@ func _arrumar() -> void:
 	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 508.0), 26.0 if not em_pe else 330.0)
 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
 	_medidor_do_evento.position = _chefe.position
-	_onde.position = Vector2(MARGEM + 2, 142)
-	_objetivo.position = Vector2(MARGEM + 2, 175)
-	_marcha.position = Vector2(MARGEM + 2, 207)
+	_onde.position = Vector2(MARGEM + 2, 150)
+	_objetivo.position = Vector2(MARGEM + 2, 183)
+	_marcha.position = Vector2(MARGEM + 2, 215)
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
 	# deitado, começa depois da barra e das contas: por cima delas não se lia

@@ -1,7 +1,7 @@
 class_name Numeros
 extends Control
 ## Números que saltam dos golpes. Tudo num Control só: uma fonte, um ou dois desenhos, por mais gente que apanhe.
-## Branco: Venâncio. Dourado e grande: golpe com a lâmina presa. Cinza pequeno: lacaios (somados). Vermelho: nele. Laranja: calor que volta.
+## Branco: Venâncio. Dourado e grande: golpe com a lâmina presa. Cinza pequeno: lacaios (somados). Vermelho: nele. Rosa: vida que volta. Azul: mana.
 
 const VIDA := 0.7
 const MAXIMO := 22
@@ -35,8 +35,12 @@ func _ready() -> void:
 		if not _soltos.is_empty():
 			_soltos[-1]["cor"] = Color(1.0, 0.8, 0.25)
 			_soltos[-1]["tamanho"] = 52)
-	Eventos.dizimo_pago.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.CALOR.lightened(0.2), 26, null, "+"))
-	Eventos.calor_colhido.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.CALOR.lightened(0.2), 38, null, "+"))
+	Eventos.abate_curou.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.VIDA.lightened(0.35), 28, null, "+"))
+	Eventos.abate_deu_mana.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.MANA.lightened(0.3), 26, null, "+"))
+	Eventos.bebeu.connect(func(quem: Node3D, quanto: int) -> void: _por(quem.global_position + Vector3(0, 1.9, 0), quanto, Estilo.VIDA.lightened(0.35), 44, null, "+"))
+	Eventos.corpo_recolhido.connect(func(de: Vector3, quanto: int) -> void:
+		if quanto > 0:
+			_por(de + Vector3(0, 0.6, 0), quanto, Estilo.MANA.lightened(0.3), 36, null, "+"))
 	Eventos.xp_ganha.connect(func(quanto: int, de: Vector3) -> void:
 		if quanto > 0:
 			_por(de + Vector3(0, 1.0, 0), quanto, Color(0.72, 0.78, 0.95), 25, null, "+"))

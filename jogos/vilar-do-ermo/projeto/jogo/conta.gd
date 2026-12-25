@@ -30,7 +30,7 @@ static func soma(fontes: Array[Dictionary], parte := "") -> float:
 	return total
 
 
-## O que um campo soma, com o teto dele: recarga, dízimo, calor máximo...
+## O que um campo soma, com o teto dele: recarga, menos dano, vida máxima...
 static func campo(nome: String, fontes: Array[Dictionary]) -> float:
 	return minf(soma(fontes), float((_r()["tetos"]["campos"] as Dictionary).get(nome, INF)))
 

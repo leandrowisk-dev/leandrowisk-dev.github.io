@@ -1,36 +1,14 @@
 {
-  "_leia": "ponto = por cento por ponto acima de comeca_em. limiar = [valor, regra]. Fatia 0: todos em comeca_em, e a conta sai igual a de hoje.",
-  "comeca_em": 10,
-  "teto": 50,
-  "cartao": {
-    "nos_niveis": [10, 15, 20, 25, 30],
-    "soma": 3
-  },
-  "principal_pct": 0.15,
-  "lista": {
-    "forca": {"numero": "golpe", "ponto": {"dano": 0.6}, "limiar": [[25, {"critico_dano_golpe": 15}], [40, {"critico_dano_golpe": 30}]], "nome": "Força"},
-    "saber": {"numero": "poder", "ponto": {"habilidade": 0.6}, "limiar": [[25, {"critico_chance_habilidade": 12}], [40, {"critico_chance_habilidade": 20}]], "nome": "Saber"},
-    "comando": {"numero": "exercito", "ponto": {"lacaio_dano": 0.4, "lacaio_vida": 0.4}, "limiar": [[25, {"critico_certo": {"de": "lacaio", "primeiros": 1}}], [40, {"critico_certo": {"de": "lacaio", "primeiros": 2}}]], "nome": "Comando"},
-    "vigor": {"numero": "aguenta", "ponto": {"calor_maximo": 0.6}, "limiar": [[25, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 20.0}], [40, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 12.0}]], "nome": "Vigor"}
-  },
-  "nas_pecas": {
-    "desde_nivel_da_peca": 4,
-    "desde_nivel_do_heroi": 10,
-    "faixa": {"4": [2, 2], "5": [2, 3], "6": [3, 4]},
-    "passar_a_limpo_soma": 1,
-    "emendar_troca_sem_sorteio": true,
-    "ilumina": false,
-    "encaixes": {"arma": ["forca", "saber"], "cabeca": ["saber", "comando"], "peito": ["comando", "vigor"], "bracos": ["forca", "comando"], "pernas": ["vigor", "forca"], "pes": ["saber", "vigor"]}
-  },
-  "principal": {
-    "necromante": "saber",
-    "capitao": "forca",
-    "defumadora": "vigor",
-    "dizimeiro": "comando",
-    "barqueira": "forca",
-    "cacador": "forca"
-  },
-  "caminho_soma": 3,
-  "caminho_desde_nivel": 10,
-  "_caminho": "qual atributo cada Caminho soma: campo atributo em ../arvore.json"
+"_leia": "ponto = por cento por ponto acima de comeca_em. limiar = [valor, regra]. O principal da classe sobe sozinho; o resto vem das pecas. Os ids saber e vigor ficam; na tela sao Inteligencia e Vitalidade.",
+"comeca_em": 10,
+"teto": 50,
+"lista": {
+  "forca": {"numero": "golpe", "ponto": {"dano": 0.6}, "limiar": [[25, {"critico_dano_golpe": 15}], [40, {"critico_dano_golpe": 30}]], "nome": "Força"},
+  "saber": {"numero": "poder", "ponto": {"habilidade": 0.6}, "limiar": [[25, {"critico_chance_habilidade": 12}], [40, {"critico_chance_habilidade": 20}]], "nome": "Inteligência"},
+  "comando": {"numero": "exercito", "ponto": {"lacaio_dano": 0.4, "lacaio_vida": 0.4}, "limiar": [[25, {"critico_certo": {"de": "lacaio", "primeiros": 1}}], [40, {"critico_certo": {"de": "lacaio", "primeiros": 2}}]], "nome": "Comando"},
+  "vigor": {"numero": "aguenta", "ponto": {"vida_maxima": 0.6}, "limiar": [[25, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 20.0}], [40, {"primeiro_golpe_vezes": 0.5, "a_cada_s": 12.0}]], "nome": "Vitalidade"}
+},
+"nas_pecas": {"desde_nivel_da_peca": 4, "faixa": {"4": [3, 4], "5": [4, 5], "6": [5, 6]}, "encaixes": {"arma": ["forca", "saber"], "cabeca": ["saber", "comando"], "peito": ["comando", "vigor"], "bracos": ["forca", "comando"], "pernas": ["vigor", "forca"], "pes": ["saber", "vigor"]}, "_leia": "nivel da peca = Poder a dividir por 10"},
+"principal": {"necromante": "saber", "capitao": "forca", "defumadora": "vigor", "dizimeiro": "comando", "barqueira": "forca", "cacador": "forca"},
+"principal_sobe": {"soma": 1, "a_cada_niveis": 2}
 }

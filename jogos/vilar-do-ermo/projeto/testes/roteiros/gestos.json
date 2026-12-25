@@ -16,10 +16,12 @@
   {"espera": 0.4, "quando": "lacaio_golpeia", "igual": true, "ate": 3, "foto": "7-lacaios-golpeando"},
   {"espera": 0.8, "tocar": "Estalar"},
   {"quando": "gesto_valendo", "igual": "burst", "ate": 2, "foto": "8-estalar"},
-  {"espera": 1.2, "chamar": "por_corpo_a_frente"},
-  {"chamar": "perder_calor", "com": [40]},
-  {"espera": 3.0, "segurar": "Corpo", "por": 0.6},
-  {"quando": "gesto_valendo", "igual": "harvest", "ate": 2, "foto": "9-colher"},
-  {"espera": 0.25, "foto": "9b-calor-na-mao"},
+  {"espera": 1.2, "chamar": "por_mana", "com": [0]},
+  {"chamar": "por_corpo_a_frente"},
+  {"espera": 3.0, "chamar": "a_volta_do_corpo"},
+  {"espera": 0.12, "foto": "9-mana-na-mao"},
+  {"espera": 0.8, "tocar": "Esquiva"},
+  {"quando": "esquivando", "igual": true, "ate": 1},
+  {"espera": 0.15, "foto": "10-esquiva"},
   {"espera": 0.8, "fim": true}
 ]

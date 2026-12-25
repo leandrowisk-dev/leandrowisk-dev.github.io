@@ -21,21 +21,25 @@ static var _tinta: StandardMaterial3D
 
 static func nova(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, critico: bool) -> LaminaFria:
 	var l := LaminaFria.new()
-	l._palco = palco
-	l.de = quem
-	l.rumo = quem.global_basis.z
-	l._regra = regra
-	l._vezes = vezes
-	l._critico = critico
-	l._resta = float(regra["alcance"])
+	l._preparar(palco, quem, regra, vezes, critico)
 	# no golpe manda a arma; depois o Caminho
 	l._elemento = quem.comando.heroi.elemento_da_arma()
 	if l._elemento == "":
 		l._elemento = "frio"
-	l.position = quem.position + Vector3(0, ALTURA, 0)
-	l.rotation.y = quem.rotation.y
 	l.add_child(desenho())
 	return l
+
+
+func _preparar(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, critico: bool) -> void:
+	_palco = palco
+	de = quem
+	rumo = quem.global_basis.z
+	_regra = regra
+	_vezes = vezes
+	_critico = critico
+	_resta = float(regra["alcance"])
+	position = quem.position + Vector3(0, ALTURA, 0)
+	rotation.y = quem.rotation.y
 
 
 ## Três cristais deitados, de ponta para a frente: forma própria, que se lê sem cor. 24 triângulos.
@@ -101,7 +105,7 @@ func _no_caminho(daqui: Vector3, passo: float) -> Array[Lutador]:
 ## Fere um. Devolve se ela acaba aqui: já atravessou os que podia, ou bateu na linha fechada.
 func _pegar(c: Campones) -> bool:
 	if pegos.is_empty():
-		de.pagar(int(_regra["calor_se_acerta"]))
+		de.golpe_pegou()
 		_palco.mirar_em(c, de)
 	pegos.append(c)
 	var na_linha := c.coberto()

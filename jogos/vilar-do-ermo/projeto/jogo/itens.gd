@@ -6,13 +6,13 @@ extends RefCounted
 const ENCAIXES: Array[String] = ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]
 const NOMES := {"arma": "Báculo", "cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}
 const NOMES_DE_FERRO := {"cabeca": "Elmo", "peito": "Couraça", "bracos": "Manoplas"}
-const TEXTOS := {"dano_pct": "+%d%% de dano", "calor_maximo": "+%d de calor", "lacaio_dano_pct": "+%d%% dano dos lacaios", "lacaio_vida_pct": "+%d%% vida dos lacaios",
-	"reducao_dano_pct": "%d%% menos dano", "recarga_pct": "%d%% menos recarga", "dizimo_calor": "+%d de dízimo", "calor_colhido_pct": "+%d%% ao colher", "xp_pct": "+%d%% de experiência"}
+const TEXTOS := {"dano_pct": "+%d%% de dano", "vida_maxima": "+%d de vida", "lacaio_dano_pct": "+%d%% dano dos lacaios", "lacaio_vida_pct": "+%d%% vida dos lacaios",
+	"reducao_dano_pct": "%d%% menos dano", "recarga_pct": "%d%% menos recarga", "vida_por_abate": "+%d de vida por abate", "mana_do_corpo_pct": "+%d%% de mana do corpo", "xp_pct": "+%d%% de experiência"}
 const DO_ELEMENTO := {"fogo": "O 2º golpe queima", "frio": "O 2º golpe atrasa"}
 const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam"}
 ## Quanto cada campo pesa na comparação grosseira.
-const PESO := {"dano_pct": 1.0, "calor_maximo": 1.0, "lacaio_dano_pct": 1.0, "lacaio_vida_pct": 1.0, "reducao_dano_pct": 2.5, "recarga_pct": 1.6, "dizimo_calor": 5.0,
-	"calor_colhido_pct": 0.4, "xp_pct": 0.6}
+const PESO := {"dano_pct": 1.0, "vida_maxima": 1.0, "lacaio_dano_pct": 1.0, "lacaio_vida_pct": 1.0, "reducao_dano_pct": 2.5, "recarga_pct": 1.6, "vida_por_abate": 5.0,
+	"mana_do_corpo_pct": 0.4, "xp_pct": 0.6}
 
 
 ## Nível de item que cai com `n` conquistas feitas.

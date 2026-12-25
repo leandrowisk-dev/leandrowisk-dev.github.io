@@ -1,6 +1,6 @@
 class_name AtividadeCarvoaria
 extends Atividade
-## Carvoaria: junto do forno o calor sobe até passar do máximo, e a fumaça chama gente. Sair do pé do forno acaba tudo.
+## Carvoaria: junto do forno cresce um escudo, e a fumaça chama gente. Sair do pé do forno acaba tudo.
 
 ## Segundos já ganhos junto do forno.
 var tempo := 0.0
@@ -37,10 +37,11 @@ func _andar(delta: float, _sem_luta: float) -> void:
 		return
 	_fora_s = 0.0
 	tempo += delta
-	_sobra += float(regra()["calor_por_s"]) * delta
+	_sobra += float(regra()["escudo_por_s"]) * delta
 	if _sobra >= 1.0:
 		_sobra -= 1.0
-		ganho += (luta.heroi_perto(centro) as Frade).aquecer(1, int(regra()["brasa_maxima"]))
+		ganho += 1
+		(luta.heroi_perto(centro) as Frade).ganhar_escudo(1.0, float(regra()["escudo_maximo"]), float(regra()["escudo_dura_s"]))
 	var ondas: Array = regra()["ondas"]
 	if _onda < ondas.size() and tempo >= float(ondas[_onda]["aos_s"]):
 		if not regra().get("ondas_desligadas", false):
@@ -51,7 +52,7 @@ func _andar(delta: float, _sem_luta: float) -> void:
 		acabar()
 
 
-## Foi embora antes de esgotar: leva o calor que juntou e o forno descansa.
+## Foi embora antes de esgotar: leva o escudo que juntou e o forno descansa.
 func _sair() -> void:
 	if tempo < 1.0:
 		zerar(0.0)

@@ -39,7 +39,7 @@ func teste_um_caminho_e_uma_variacao_por_habilidade() -> void:
 	var antes := h.pontos
 	confere(h.escrever("voto_mao_fria") and h.escrever("estouro_seco"), "trocar num marco é de graça")
 	igual([h.caminho(), h.variacao("estalar"), h.pontos], ["voto_mao_fria", "estouro_seco", antes], "o novo no lugar do velho")
-	igual(h.falta_para("voto_pira", false), "Para trocar por este, vá a um marco", "longe do marco não troca")
+	igual(h.falta_para("voto_pira", false), "Para trocar por este, vá a um Santuário", "longe do marco não troca")
 	confere(not h.escrever("voto_pira", false), "trocou longe do marco")
 
 
@@ -68,6 +68,7 @@ func teste_provar_a_cova_so_vale_ate_acabar_e_nao_gasta() -> void:
 	igual(h.gastos(), 0, "gastou")
 	h.provar("")
 	confere(not h.aberta("cova_antiga") and "cova_antiga" not in h.espacos, "acabou a prova")
+	igual(h.espacos.slice(0, 3), ["estilhaco", "avancar", "estalar"], "quem saiu voltou ao seu lugar")
 	h.nivel = 3
 	h.provar("cova_antiga")
 	igual(h.provando, "", "provou antes do nível")
@@ -77,10 +78,12 @@ func teste_levar_uma_habilidade_noutro_espaco() -> void:
 	var h := _heroi(5, 4)
 	h.escrever("cova_antiga")
 	confere("cova_antiga" not in h.espacos, "barra cheia: quem escolhe é ele")
+	h.nivel = 4
+	confere(not h.levar("estalar", 3), "o quarto espaço só abre no nível 5")
+	h.nivel = 5
 	confere(h.levar("cova_antiga", 0), "não levou")
-	confere(not h.levar("avancar", 3), "o quarto espaço só abre no nível 10")
 	confere(h.levar("estalar", 0), "não trocou")
-	igual(h.espacos, ["estalar", "cova_antiga", "cortejo", ""] as Array[String], "trocam de lugar")
+	igual(h.espacos, ["estalar", "avancar", "cova_antiga", "cortejo"] as Array[String], "trocam de lugar")
 
 
 func teste_as_tres_builds_prontas_se_escrevem_do_nivel_2_ao_8() -> void:

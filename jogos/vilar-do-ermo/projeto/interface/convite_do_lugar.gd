@@ -61,6 +61,7 @@ func _draw() -> void:
 	var fonte := get_theme_default_font()
 	var texto := "%s: %d m" % [_qual.local["nome"], _m]
 	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x
-	var o := Vector2(clampf(c.x - larg / 2.0, 12.0, size.x - larg - 12.0), c.y + (58.0 if _aonde.y < 0.5 else -40.0))
+	var ate := size.x * 0.64 if size.x > size.y and c.y > size.y * 0.36 else size.x - 12.0
+	var o := Vector2(clampf(c.x - larg / 2.0, 12.0, ate - larg), c.y + (58.0 if _aonde.y < 0.5 else -40.0))
 	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, 8, BORDA)
 	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, Color(1.0, 0.92, 0.74))

@@ -1,19 +1,10 @@
 {
-  "espacos": {
-    "anel_1": {"tipo": "anel", "nivel": 10},
-    "anel_2": {"tipo": "anel", "nivel": 12},
-    "amuleto": {"tipo": "amuleto", "nivel": 15},
-    "selo": {"tipo": "selo", "nivel": 20, "entra_na": 4}
-  },
-  "atributo": {
-    "4": 2,
-    "5": 2,
-    "6": 3
-  },
-  "parte_das_quedas": 0.2,
-  "parte_de_conjunto": 0.5,
-  "conjunto_extras_a_menos": 1,
-  "bolsa": 12,
-  "poder_no": ["amuleto"],
-  "_leia": "Os conjuntos estão em ../conjuntos.json."
+"espacos": {
+  "anel_1": {"tipo": "anel", "nivel": 10},
+  "anel_2": {"tipo": "anel", "nivel": 12},
+  "amuleto": {"tipo": "amuleto", "nivel": 15}
+},
+"parte_das_quedas": 0.2,
+"poder_no": ["amuleto"],
+"_leia": "Etapa 3. Sem conjunto e sem selo: joia traz linhas que as peças não trazem todas. As linhas estão em pecas.json (anel, amuleto)."
 }

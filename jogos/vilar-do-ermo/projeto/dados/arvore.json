@@ -13,7 +13,7 @@
     "habilidades": 3
    },
    {
-    "nivel": 10,
+    "nivel": 5,
     "habilidades": 4
    }
   ]
@@ -21,7 +21,7 @@
  "abas": {
   "tronco": {
    "nome": "Tronco",
-   "o_que_e": "Os Caminhos e as passivas"
+   "o_que_e": "As Especializações e as passivas"
   },
   "mortos": {
    "nome": "Mortos que servem",
@@ -157,16 +157,35 @@
    },
    "gastos": 6,
    "nome": "Cortejo de guerra",
-   "texto": "Todo o exército bate 40% mais por 8 s; custa mais 10 de calor",
+   "texto": "Todo o exército bate 40% mais por 8 s; custa mais 20 de mana",
    "muda": {
     "lacaio_dano_pct": 40,
     "por_s": 8.0,
-    "calor_mais": 10
+    "mana_mais": 20
    },
    "papel": [
     "ergue"
    ],
    "produz": []
+  },
+  "estilhaco": {
+   "tipo": "habilidade",
+   "galho": "osso",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "gratis": true,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Estilhaço de osso",
+   "papel": [
+    "fere"
+   ],
+   "produz": [],
+   "aproveita": [
+    "congelamento"
+   ],
+   "na_mao": "O tiro dele: alinhar gente e disparar muitas vezes"
   },
   "estalar": {
    "tipo": "habilidade",
@@ -285,7 +304,7 @@
    },
    "gastos": 2,
    "nome": "Cova que ergue",
-   "texto": "O corpo levanta-se sozinho em 2 s, se houver conta livre",
+   "texto": "O corpo levanta-se sozinho em 2 s, se houver lugar no exército",
    "muda": {
     "ergue_em_s": 2.0
    },
@@ -329,17 +348,16 @@
     "fio_novo": 1
    },
    "gastos": 3,
-   "texto": "A cada 4 s, um corpo a até 8 m se ergue sozinho, sem gesto, por metade do calor. Lacaios batem 10% mais; +1 de calor por queda feita por eles",
-   "custa": "Golpe dele −35%. Não pode colher",
-   "como_se_joga": "Anda atrás da fila e aponta. Nunca para para erguer",
+   "texto": "Os mortos se erguem a cada 1 s, a até 8 m. Lacaios batem 10% mais, e cada queda feita por eles dá 5 de mana",
+   "custa": "Golpe dele −35%, e gera metade da mana",
+   "como_se_joga": "Anda atrás da fila e aponta",
    "regra": {
-    "ergue_a_cada_s": 4.0,
+    "ergue_a_cada_s": 1.0,
     "raio": 8.0,
-    "custo_vezes": 0.5,
     "lacaio_dano_vezes": 1.1,
-    "dizimo_calor": 1,
+    "mana_por_queda_deles": 5,
     "golpe_vezes": 0.65,
-    "colher": false
+    "golpe_gera_vezes": 0.5
    }
   },
   "voto_pira": {
@@ -353,13 +371,14 @@
     "cinza_fina": 1
    },
    "gastos": 3,
-   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 6 de calor, e o estouro é de fogo, com 20% menos dano",
-   "custa": "Lacaios batem 30% menos",
+   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 15 de mana, e o estouro é de fogo, com 20% menos dano",
+   "custa": "Lacaios batem 30% menos, e só 4 se erguem sozinhos: sobra corpo para estourar",
    "como_se_joga": "Derruba o primeiro, estoura o corpo no meio dos outros, repete",
    "regra": {
     "corpo_a_ate_m": 8.0,
     "recarga_s": 3.0,
-    "calor": 6,
+    "mana": 15,
+    "ergue_ate": 4,
     "estouro_dano_vezes": 0.8,
     "lacaio_dano_vezes": 0.7,
     "linha_nao_reabre_s": 8.0
@@ -377,7 +396,7 @@
    },
    "gastos": 3,
    "texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro",
-   "custa": "Dano 75%; 1 de calor por golpe que acerta; lacaios −10%. Com 10 de calor ou menos, volta ao golpe comum",
+   "custa": "Dano 75%; o golpe gera metade da mana; lacaios −10%",
    "como_se_joga": "Os lacaios seguram; ele mantém 5 m e alinha três",
    "regra": {
     "alcance": 6.0,
@@ -385,14 +404,12 @@
     "velocidade": 14.0,
     "atravessa": 3,
     "dano_vezes": 0.75,
-    "calor_se_acerta": 1,
-    "normal_com_calor_ate": 10,
     "linha_fechada": {
      "atravessa": 1,
      "dano_vezes": 0.25
     },
     "lacaio_dano_vezes": 0.9,
-    "_caminho": "golpe comum abaixo de 10 de calor"
+    "golpe_gera_vezes": 0.5
    }
   },
   "mao_pesada": {
@@ -464,17 +481,17 @@
    "graus": 2,
    "pede": {},
    "gastos": 0,
-   "texto": "+9 de calor máximo",
+   "texto": "+9 de vida máxima",
    "efeito": {
     "soma": {
-     "calor_maximo": 9
+     "vida_maxima": 9
     },
     "no_ultimo": {
      "quando": "sempre",
      "faz": [
       {
        "muda": {
-        "campo": "brasa_maxima",
+        "campo": "escudo_da_pocao",
         "valor": 20
        }
       }
@@ -584,7 +601,7 @@
   "ultimo_calor": {
    "tipo": "passiva",
    "galho": "tronco",
-   "nome": "Último calor",
+   "nome": "Último alento",
    "nivel": 1,
    "custo": 1,
    "graus": 2,
@@ -592,7 +609,7 @@
     "pano_grosso": 1
    },
    "gastos": 9,
-   "texto": "Com menos de 35% do calor, 9% menos dano recebido",
+   "texto": "Com menos de 35% da vida, 9% menos dano recebido",
    "efeito": {
     "abaixo_de_pct": 35,
     "reducao_dano_pct": 9
@@ -690,7 +707,7 @@
   "dizimo_maior": {
    "tipo": "passiva",
    "galho": "mortos",
-   "nome": "Dízimo maior",
+   "nome": "Paga dos mortos",
    "nivel": 1,
    "custo": 1,
    "graus": 3,
@@ -698,11 +715,9 @@
     "fio_novo": 1
    },
    "gastos": 4,
-   "texto": "+1 de calor por queda feita por lacaio",
+   "texto": "+2 de mana por queda feita por lacaio",
    "efeito": {
-    "soma": {
-     "dizimo_calor": 1
-    }
+    "mana_por_queda_deles": 2
    }
   },
   "livro_cheio": {
@@ -756,10 +771,10 @@
     "brasa_guardada": 1
    },
    "gastos": 0,
-   "texto": "Colher rende 10% mais; o corpo dura 2 s a mais",
+   "texto": "O corpo recolhido dá 20% mais mana e dura 2 s a mais",
    "efeito": {
     "soma": {
-     "calor_colhido_pct": 10
+     "mana_do_corpo_pct": 20
     },
     "corpo_dura_mais_s": 2.0
    }
@@ -775,9 +790,9 @@
     "osso_limpo": 1
    },
    "gastos": 9,
-   "texto": "Todo corpo gasto, de qualquer jeito, devolve 1 de calor",
+   "texto": "Todo corpo gasto, de qualquer jeito, dá 3 de mana",
    "efeito": {
-    "calor_por_corpo": 1
+    "mana_por_corpo": 3
    }
   }
  },
@@ -790,7 +805,7 @@
     "Derrube o primeiro",
     "Estale o corpo no meio dos outros",
     "Sem corpo? Abra uma Cova",
-    "Colha o que sobrou e repita"
+    "Bata para encher a mana e repita"
    ],
    "forte": "Palha e lã: Ceifeira e Forcado. Brilha em Vilar.",
    "fraco": "Gente do forno resiste a fogo. Chefe sozinho deixa você sem corpos.",
@@ -799,9 +814,10 @@
     "elemento": "fogo"
    },
    "barra": [
+    "estilhaco",
     "estalar",
-    "cortejo",
-    "cova_antiga"
+    "cova_antiga",
+    "cortejo"
    ],
    "arvore": [
     "cinza_fina",
@@ -840,15 +856,16 @@
     "Quando a fila encolher, chame o Cortejo"
    ],
    "forte": "Gente do forno. Brilha nas emboscadas de Pedralva.",
-   "fraco": "Não pode colher: sem lacaios, fica sem calor.",
+   "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira.",
    "arma": {
     "familia": "baculo",
     "elemento": "frio"
    },
    "barra": [
+    "estilhaco",
     "avancar",
-    "cortejo",
-    "estalar"
+    "estalar",
+    "cortejo"
    ],
    "arvore": [
     "fio_novo",
@@ -892,6 +909,7 @@
     "familia": "pa_de_cova"
    },
    "barra": [
+    "estilhaco",
     "cova_antiga",
     "estalar",
     "cortejo"

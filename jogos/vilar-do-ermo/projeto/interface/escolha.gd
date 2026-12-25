@@ -69,9 +69,18 @@ func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
 		"1 peça a cada %d min, guarda %d" % [int(t["item_a_cada_s"]) / 60, int(t["itens_guardados"])], "Podem tentar retomá-la"] as Array[String])
 	var dos_nomes: Array[String] = ["Já não há o que lhes tirar"]
 	if not de_novo:
-		dos_nomes = ["+%d de calor máximo" % int(a["calor_maximo"]), "+%d ponto agora" % int(a["pontos"])]
+		dos_nomes = ["+%d de vida máxima" % int(a["vida_maxima"]), "+%d ponto agora" % int(a["pontos"])]
 	dos_nomes.append_array(["Ninguém a retoma", "O resto do mundo fica mais forte"])
 	_cartao(1, "Arrancar os nomes", "O lugar fica vazio", Estilo.CALOR.lightened(0.2), dos_nomes)
+
+
+## O que fazer neste Santuário. A última carta fecha sem fazer nada.
+func abrir_santuario(opcoes: Array[String]) -> void:
+	_abrir("Santuário", "O que fazer aqui?")
+	for i in opcoes.size():
+		var c: Array = TextosDoSantuario.CARTAO[opcoes[i]]
+		_cartao(i, c[0], c[1], Estilo.VERDE, [] as Array[String], {}, true)
+	_cartao(opcoes.size(), "Nada", "Voltar ao jogo", Estilo.BORDA, [] as Array[String], {}, true)
 
 
 func _abrir(titulo: String, sub: String) -> void:

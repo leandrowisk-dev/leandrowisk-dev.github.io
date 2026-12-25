@@ -52,7 +52,7 @@ func _draw() -> void:
 	if absf(ganho) > 0.01:
 		var p := Vector2(size.x - 20, 20)
 		var s := -1.0 if ganho > 0.0 else 1.0
-		draw_colored_polygon([p + Vector2(0, 11 * s), p + Vector2(11, -7 * s), p + Vector2(-11, -7 * s)], Estilo.VERDE if ganho > 0.0 else Estilo.CALOR_BAIXO)
+		draw_colored_polygon([p + Vector2(0, 11 * s), p + Vector2(11, -7 * s), p + Vector2(-11, -7 * s)], Estilo.VERDE if ganho > 0.0 else Estilo.VIDA_BAIXA)
 
 
 ## Desenho de cada encaixe, em traço grosso. `u` = 1 num quadro de 100.

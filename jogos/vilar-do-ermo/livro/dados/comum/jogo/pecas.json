@@ -1,59 +1,51 @@
 {
-  "_leia": "Regras de sorteio. As famílias estão em ../armas.json e ../armaduras.json; os poderes em ../poderes.json. extras: faixa * (0.6 + 0.2 * nivel da peca).",
-  "sorte_da_linha_fixa": [0.9, 1.1],
-  "encaixes": ["arma", "mao_esquerda", "cabeca", "peito", "bracos", "pernas", "pes"],
-  "mao_esquerda": {
-    "so_com_arma_de_maos": 1,
-    "poder": false,
-    "atributo": false,
-    "extras_maximo": 2
-  },
-  "unicos_vestidos": 1,
-  "extras": {
-    "dano_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
-    "calor_maximo": {"classe": "todas", "faixa": [6, 10], "sai_em": ["peito", "pernas"]},
-    "recarga_pct": {"classe": "todas", "faixa": [3, 6], "sai_em": ["pes", "pernas"]},
-    "xp_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["pes"]},
-    "lacaio_dano_pct": {"classe": "necromante", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
-    "lacaio_vida_pct": {"classe": "necromante", "faixa": [5, 10], "sai_em": ["peito", "pernas", "bracos"]},
-    "dizimo_calor": {"classe": "necromante", "faixa": [1, 2], "sai_em": ["cabeca", "peito"]},
-    "calor_colhido_pct": {"classe": "necromante", "faixa": [8, 15], "sai_em": ["peito", "pernas"]},
-    "habilidade_pct": {"classe": "todas", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
-    "area_pct": {"classe": "todas", "faixa": [3, 5], "sai_em": ["arma", "bracos"]},
-    "calor_por_queda_dele": {"classe": "todas", "sai_em": ["cabeca", "peito"], "por_nivel": [[1, 1], [1, 1], [1, 1], [1, 2], [1, 2], [1, 2]]},
-    "duracao_pct": {"classe": "todas", "faixa": [4, 7], "sai_em": ["cabeca", "pes"]},
-    "reducao_dano_pct": {"classe": "todas", "faixa": [1, 2], "sai_em": ["peito", "pernas"]},
-    "dano_de_elemento_pct": {"classe": "todas", "faixa": [6, 11], "sai_em": ["arma", "cabeca", "bracos", "anel"], "um_de": ["fogo", "frio", "raio", "podridao"], "de_um_que_usa": 0.5},
-    "em_vulneravel_pct": {"classe": "todas", "faixa": [5, 9], "sai_em": ["arma", "bracos", "pes"]},
-    "critico_chance_pct": {"classe": "todas", "faixa": [1.2, 2.2], "sai_em": ["arma", "bracos", "cabeca", "anel"]},
-    "critico_dano_pct": {"classe": "todas", "faixa": [5, 9], "sai_em": ["arma", "bracos", "anel", "amuleto"]},
-    "resiste_a_pct": {"classe": "todas", "faixa": [6, 10], "sai_em": ["peito", "pernas", "pes", "anel"], "um_de": ["fogo", "luz", "raio"]},
-    "resiste_a_todos_pct": {"classe": "todas", "faixa": [2, 4], "sai_em": ["anel", "amuleto"]},
-    "estado_menos_pct": {"classe": "todas", "faixa": [4, 7], "sai_em": ["peito", "pernas", "pes"]}
-  },
-  "raridades": {
-    "sorte_minima_da_reliquia": 0.5,
-    "tinta": {"simples": 1, "marcado": 2, "lavrado": 5, "reliquia": 12},
-    "poder_em": ["lavrado", "reliquia"]
-  },
-  "vai_em": {
-    "gume": ["arma", "cabeca", "bracos"],
-    "pano": ["peito", "pernas", "pes"]
-  },
-  "poder_da_conquista": {
-    "escolhe_1_de": 3,
-    "primeira_oferta": {"necromante": ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"]},
-    "so_na_primeira_vez": true
-  },
-  "scriptorium": {
-    "inscrever_por_nivel": 8,
-    "emendar_por_nivel": 4,
-    "emendar_sobe_pct": 50,
-    "emendar_teto_vezes": 4,
-    "iluminar_por_nivel": [6, 12, 20, 30],
-    "iluminar_pct": 5,
-    "passar_a_limpo_por_nivel": 25,
-    "juntar": {"quantas": 3, "tinta_por_nivel": {"simples": 1, "marcado": 3, "lavrado": 20, "reliquia": 20}},
-    "arca": 24
-  }
+"_leia": "Regras de sorteio. As famílias estão em ../../<classe>/armas.json e armaduras.json; os poderes, em poderes.json. Poder 10 a 60. extras: faixa * (0.6 + 0.02 * Poder). familia = onde aparece na ficha. etapa = quando passa a cair, se não for já.",
+"sorte_da_linha_fixa": [0.9, 1.1],
+"encaixes": ["arma", "mao_esquerda", "cabeca", "peito", "bracos", "pernas", "pes"],
+"mao_esquerda": {"so_com_arma_de_maos": 1, "poder": false, "atributo": false, "linhas_maximo": 2},
+"unicos_vestidos": 1,
+"extras": {
+  "dano_pct": {"classe": "todas", "familia": "ataque", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+  "habilidade_pct": {"classe": "todas", "familia": "ataque", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+  "lacaio_dano_pct": {"classe": "necromante", "familia": "ataque", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"]},
+  "dano_de_elemento_pct": {"classe": "todas", "familia": "ataque", "faixa": [4, 8], "sai_em": ["arma", "cabeca", "bracos"], "um_de": ["fogo", "frio", "raio", "podridao"], "de_um_que_usa": 0.5},
+  "critico_chance_pct": {"classe": "todas", "familia": "ataque", "faixa": [1.2, 2.2], "sai_em": ["arma", "bracos", "anel"]},
+  "critico_dano_pct": {"classe": "todas", "familia": "ataque", "faixa": [6, 9], "sai_em": ["arma", "bracos", "amuleto"]},
+  "velocidade_ataque_pct": {"classe": "todas", "familia": "ataque", "faixa": [2.5, 3.4], "sai_em": ["arma", "bracos", "anel"]},
+  "em_vulneravel_pct": {"classe": "todas", "familia": "ataque", "faixa": [5, 9], "sai_em": ["arma", "bracos", "pes"], "etapa": "2"},
+  "area_pct": {"classe": "todas", "familia": "ataque", "faixa": [3, 5], "sai_em": ["arma", "bracos"], "etapa": "2"},
+  "vida_maxima": {"classe": "todas", "familia": "defesa", "faixa": [7, 10], "sai_em": ["peito", "pernas", "cabeca"]},
+  "armadura": {"classe": "todas", "familia": "defesa", "faixa": [5, 8], "sai_em": ["peito", "pernas", "pes"]},
+  "resiste_a_pct": {"classe": "todas", "familia": "defesa", "faixa": [7, 10], "sai_em": ["peito", "pernas", "pes", "anel"], "um_de": ["fogo", "luz", "raio"]},
+  "vida_por_golpe": {"classe": "todas", "familia": "defesa", "faixa": [1.2, 2.2], "sai_em": ["arma", "bracos", "anel"]},
+  "vida_por_abate": {"classe": "todas", "familia": "defesa", "faixa": [2.5, 4.5], "sai_em": ["arma", "cabeca", "amuleto"]},
+  "regeneracao": {"classe": "todas", "familia": "defesa", "faixa": [0.4, 1.1], "sai_em": ["peito", "pernas", "amuleto"]},
+  "roubo_de_vida_pct": {"classe": "todas", "familia": "defesa", "faixa": [0.9, 1.1], "sai_em": ["anel"], "so_em": ["lendario", "unico"]},
+  "lacaio_vida_pct": {"classe": "necromante", "familia": "defesa", "faixa": [5, 10], "sai_em": ["peito", "pernas", "bracos"]},
+  "mana_maxima": {"classe": "todas", "familia": "mana", "faixa": [6, 8.3], "sai_em": ["cabeca", "amuleto"]},
+  "geracao_de_mana_pct": {"classe": "todas", "familia": "mana", "faixa": [4.5, 5.6], "sai_em": ["bracos", "anel"]},
+  "custo_menor_pct": {"classe": "todas", "familia": "mana", "faixa": [2.8, 3.3], "sai_em": ["cabeca", "anel"]},
+  "mana_por_abate": {"classe": "todas", "familia": "mana", "faixa": [2, 2.8], "sai_em": ["arma", "amuleto"]},
+  "recarga_pct": {"classe": "todas", "familia": "utilidade", "faixa": [3.5, 4.5], "sai_em": ["pes", "amuleto"]},
+  "velocidade_ao_andar_pct": {"classe": "todas", "familia": "utilidade", "faixa": [3, 3.4], "sai_em": ["pes"]},
+  "cura_da_pocao_pct": {"classe": "todas", "familia": "utilidade", "faixa": [6, 6.7], "sai_em": ["pernas", "peito"]},
+  "xp_e_ouro_pct": {"classe": "todas", "familia": "utilidade", "faixa": [4.5, 5.6], "sai_em": ["pes"]},
+  "duracao_pct": {"classe": "todas", "familia": "utilidade", "faixa": [4, 7], "sai_em": ["cabeca", "pes"], "etapa": "2"}
+},
+"raridades": {
+  "comum": {"nome": "Comum", "cor": "branco", "linhas": 0, "poder_lendario": false},
+  "magico": {"nome": "Mágico", "cor": "azul", "linhas": 1, "poder_lendario": false},
+  "raro": {"nome": "Raro", "cor": "amarelo", "linhas": 2, "poder_lendario": false},
+  "lendario": {"nome": "Lendário", "cor": "laranja", "linhas": 3, "poder_lendario": true, "sorte_minima": 0.5},
+  "unico": {"nome": "Único", "cor": "dourado, com moldura própria", "linhas": 3, "linhas_fixas": true, "poder_lendario": true}
+},
+"vai_em": {
+  "gume": ["arma", "cabeca", "bracos"],
+  "pano": ["peito", "pernas", "pes"]
+},
+"poder_da_conquista": {"etapa": "2", "escolhe_1_de": 3, "primeira_oferta": {"necromante": ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"]}},
+"linhas_maximo": 6,
+"poder": {"_leia": "era nivel 1 a 6. O visual nunca muda com o Poder", "de": 10, "ate": 60, "teto": {"normal": 30, "tormento_1_2": 40, "tormento_3_4": 50, "tormento_5_6": 60}, "cai_ate_abaixo_do_teto": 10, "no_normal_sobe_com": "cada cidade tomada", "ferreiro_soma": 2, "ferreiro_vezes": 5},
+"ferreiro": {"_leia": "etapa B3; preços em ouro escrevem-se lá. ferro por nivel = a cada 10 de Poder. Partem dos preços velhos, por palpite", "desmanchar_da_ferro": {"comum": 1, "magico": 2, "raro": 5, "lendario": 12}, "melhorar": {"poder": 2, "vezes": 5, "ferro_por_nivel": [2, 3, 4, 5, 6]}, "trocar_linha": {"uma_por_peca": true, "ferro_por_nivel": 4, "sobe_pct": 50, "teto_vezes": 4}, "gravar": {"etapa": "2", "ferro_por_nivel": 8, "so_em": ["lendario"]}},
+"bolsa": {"espacos": 24, "bau_na_base": 40}
 }

@@ -227,7 +227,7 @@ func _inimigo(tipo: String) -> void:
 	var c := Campones.novo(_palco, tipo, _lugar(1.0, 1.0))
 	_palco.add_child(c)
 	SombraSimples.vestir(c)
-	var corpo := Corpo.de(c, tipo, 0)
+	var corpo := Corpo.de(c, tipo)
 	corpo.elite = c.de_elite()
 	_palco.add_child(corpo)
 
@@ -278,8 +278,8 @@ func _mapa() -> void:
 	mapa.folha.fogo = {"c": c, "certo": false, "raio_m": 20.0, "texto": "9 juntam-se ficaram", "grande": true}
 	mapa.folha.retomadas = [partida.regiao.lugares[0].id]
 	mapa.folha.selos = {partida.regiao.lugares[0].id: "aguenta até 0123456789 tomada há :"}
-	mapa.folha.alto = "Trégua: 0:00"
-	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "texto": "O Transbordo 0123456789:", "tinta": Color.WHITE}
+	mapa.folha.alto = "Descanso: 0:00"
+	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "texto": "A Maré dos mortos 0123456789:", "tinta": Color.WHITE}
 	mapa.folha.coluna = {"c": c, "resta": [c, c + Vector2(30, 0)]}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 

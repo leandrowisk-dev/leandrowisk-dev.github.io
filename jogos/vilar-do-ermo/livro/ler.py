@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 D = AQUI / "dados"
-CATALOGOS = ("habilidades", "arvore", "armas", "armaduras", "poderes", "conjuntos", "unicos", "builds")
+CATALOGOS = ("habilidades", "arvore", "armas", "armaduras", "poderes", "unicos", "builds")
 def le(p): return json.loads(p.read_text())
 def comum(n): return le(D / "comum" / (n + ".json"))
 def jogo(n): return le(D / "comum/jogo" / (n + ".json"))

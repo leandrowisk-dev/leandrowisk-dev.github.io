@@ -1,7 +1,7 @@
 # Classes
 Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos comandam mortos, cada um do seu jeito, porque sem eles nenhuma cidade cai. **Nenhum é cópia de outro jogo.**
 
-**Regras comuns, conteúdo próprio.** Fórmula, crítico, estados, atributos, raridade e o jeito de encher a Ultimate são de todos. Árvore, habilidades, armas, peças, conjuntos e builds são de cada um, na sua pasta de `dados/`. Meta final de toda classe: a do Necromante.
+**Regras comuns, conteúdo próprio.** Fórmula, crítico, estados, atributos, raridade, vida, poção, esquiva, Guarda e a recarga da Ultimate são de todos. Recurso, árvore, habilidades, armas, armaduras e builds são de cada um, na sua pasta de `dados/`. Meta final de toda classe: a do Necromante.
 
 **Armas (decisão do usuário, 2026-12-25):** cada classe tem quatro classes de arma, e só usa as suas. Quais são, e o golpe de cada uma, em [armas](armas.md).
 
@@ -12,6 +12,8 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 4. **Em grupo,** fizeram um trato até a primeira neve: cada um quer outra coisa. Classe repetida conta como um vilão só, nas falas e no fim.
 5. Muda por classe só o que se diz na cara do vilão, e a cena final com a Mécia.
 
+**Recurso (2026-12-25).** Vida e recurso são barras separadas em todas, e o recurso vai de 0 a 100: a mesma tela serve às seis. O que muda é como enche.
+
 ## O que cada uma já tem, e o mínimo para ficar completa
 <!-- QUADRO -->
 | Tem / mínimo | Necromante | Cavaleiro da Morte | Bruxa das Águas | Bruxa do Fogo | Clérigo Sombrio | Caçador Sombrio |
@@ -21,23 +23,22 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | **Nós da árvore** | 158 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 |
 | **Classes de arma** | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
 | **Tipos de arma** | 9 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
-| **Linhas de armadura** | 3 / 3 | 3 / 3 | 2 / 3 | 2 / 3 | 2 / 3 | 3 / 3 |
+| **Armaduras** | 7 / 6 | 3 / 6 | 2 / 6 | 2 / 6 | 2 / 6 | 3 / 6 |
 | **Famílias de peça** | 15 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
-| **Poderes (com os comuns)** | 63 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
-| **Conjuntos** | 9 / 8 | 0 / 8 | 0 / 8 | 0 / 8 | 0 / 8 | 0 / 8 |
+| **Poderes lendários (com os comuns)** | 63 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
 | **Peças únicas** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 | **Builds** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 <!-- FIM QUADRO -->
 
 ## Necromante
-**Cala-se onde entraria o nome, e os que ninguém nomeou se levantam para trabalhar.** Venâncio Cardo, o monge que enterrou os outros quarenta e um. Recurso: **Calor**, que é também a vida dele. Atributo: Saber. Toma a cidade com os lacaios, que carregam a tranqueira e puxam a corda. No grupo, é o exército. Tudo o mais está nos capítulos: [árvore](arvore.md), [armas](armas.md), [armaduras](armaduras.md).
+**Cala-se onde entraria o nome, e os que ninguém nomeou se levantam para trabalhar.** Venâncio Cardo, o monge que enterrou os outros quarenta e um. Recurso: **Mana**, que o golpe enche e as habilidades gastam. Atributo: Inteligência. Toma a cidade com os lacaios, que carregam a tranqueira e puxam a corda. No grupo, é o exército. Tudo o mais está nos capítulos: [árvore](arvore.md), [armas](armas.md), [armaduras](armaduras.md).
 
 <!-- FICHAS -->
 ## Cavaleiro da Morte
 **Quatro soldados mortos, em formação, que batem ao toque do tambor.** Mem Cerdeira, 46 anos. Um capitão português a soldo do rei de Castela. A febre levou o rei e a companhia no mesmo cerco. Ninguém pagou, e ele não dispensou os homens.
 |  |  |
 |---|---|
-| Recurso | **Compasso, de 0 a 8.** Ganha: 1 por golpe que acerta no tempo do tambor. Gasta: ordens de formação. parado, desce 1 por segundo |
+| Recurso | **Fúria, de 0 a 100.** Ganha: cada golpe que acerta, e o dobro no tempo do tambor. Gasta: ordens de formação. fora da luta, cai sozinha |
 | Quem o serve | Não ergue ninguém: só os da companhia dele, que chama pelo posto. A terra leva um corpo e devolve um soldado, com a arma desse corpo |
 | Como toma a cidade | Os quatro em cunha são o aríete: a tranqueira cai a pancada, e o sino é tomado de assalto |
 | Quer da vila | O celeiro, os telhados e o inverno: é o soldo que lhe devem, e decidiu que Vilar o paga |
@@ -46,11 +47,11 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Atributo e elementos | Força; osso, frio, raio |
 | No grupo | A linha: para quem vem e abre a guarda do chefe |
 | Corpo e silhueta | masculino; gibão, chapa num ombro só, tambor às costas |
-| Caminhos | Primeira linha: os quatro à frente, ele atrás com a lança; Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe; Tambor: bate pouco, e cada toque é uma ordem |
+| Especializações | Primeira linha: os quatro à frente, ele atrás com a lança; Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe; Tambor: bate pouco, e cada toque é uma ordem |
 | Formação | **Linha fechada**: Os 4 soldados fecham escudos à frente dele por 5 s: param golpe e flecha; quem bate nela fica com Fraqueza; **Cunha**: A formação vira ponta e corre 8 m: fura linha fechada e atira todos para os lados. Tranqueira perde 80 de vida; **Quadrado**: Os soldados cercam-no por 6 s; ele bate por cima dos ombros deles, com 1 m a mais de alcance; **Meia-volta**: Ele e a formação trocam de lado com a pessoa mirada, a até 6 m, e deixam-na Vulnerável |
 | Tambor | **Toque de carga**: Por 6 s, o golpe dele e o dos soldados caem juntos, no mesmo toque, e valem 40% mais; **Passo dobrado**: Todos andam 35% mais depressa por 5 s, e o primeiro golpe faz tropeçar; **Rufo**: O tambor rufa por 3 s: cada toque é uma onda de 4 m que salta para quem traz ferro, com Paralisia |
-| Ferro | **Escudada**: Um empurrão curto: recua 2 m, e contra parede ou gente fica com Atordoamento; **Varrida**: Um giro largo que ganha 15% de dano por pessoa acertada, e faz sangrar; **Ferro da neve**: Por 8 s o golpe dele dá Congelamento já no 1º acerto; cada gelo quebrado dá 1 de Compasso |
-| Soldo | **Rearmar**: Tira a arma de um corpo a até 6 m e dá-a a um soldado: foice varre, forcado alcança, machado derruba; **Última ração**: Gasta todo o Compasso: cada ponto cura 8% dele e dos soldados, e tira os estados |
+| Ferro | **Escudada**: Um empurrão curto: recua 2 m, e contra parede ou gente fica com Atordoamento; **Varrida**: Um giro largo que ganha 15% de dano por pessoa acertada, e faz sangrar; **Ferro da neve**: Por 8 s o golpe dele dá Congelamento já no 1º acerto; cada gelo quebrado dá 10 de Fúria |
+| Soldo | **Rearmar**: Tira a arma de um corpo a até 6 m e dá-a a um soldado: foice varre, forcado alcança, machado derruba; **Última ração**: Gasta toda a Fúria: cada 10 dá a ele e aos soldados um escudo de 4% da vida, e tira os estados |
 | Ultimates | **A companhia inteira** (vira a horda): Por 10 s os que faltavam respondem à chamada: mais 3 soldados, e as formações sem recarga. *Um rufo longo, e três sombras saem de trás dele já em passo certo*; **A bandeira do rei** (toma o chão): Finca a bandeira por 12 s: a até 7 m dela ninguém dos seus cai, param em 1 de vida. *O pano rasgado abre-se sem vento, e o tambor bate sozinho*; **O último a cair** (transforma-se): Os quatro soldados entram na armadura dele: por 10 s ele é um só, maior, e cada golpe bate cinco vezes. *Quatro batidas de chapa, uma por soldado, e a voz dele sai em coro* |
 | Arma: Espada e escudo | Bater e aguentar: o ritmo de três com a companhia. **Espada e escudo** (golpe-assinatura): Corte, corte, escudada: o terceiro abre a guarda, e os quatro soldados batem no mesmo instante; **Escudo de espinhos**: Bate com o próprio escudo e empurra 1 m; contra parede ou gente, dá Atordoamento |
 | Arma: Machado de guerra | Poucos golpes, muito pesados. **Machado de guerra**: Dois golpes pesados; o segundo sai mais depressa se o primeiro derrubou alguém; **Machado do carrasco**: Uma pancada só, de cima. Quem está com menos de metade da vida leva 30% mais |
@@ -62,7 +63,7 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 **Manda no rio: enche, e os afogados vêm; vaza, e ela puxa todos.** Ouroana Barbeita, 38 anos. Fazia a travessia do rio. Na peste, cobrou para levar e deixou a gente a meio caminho.
 |  |  |
 |---|---|
-| Recurso | **Rio, que enche e vaza sozinho a cada 20 s.** Ganha: o tempo. Gasta: nada: cada habilidade muda conforme o rio está na cheia ou na vazante |
+| Recurso | **Mana, de 0 a 100.** Ganha: na maré cheia volta sozinha, depressa; na vazante, quem a enche é o golpe. vira a cada 20 s. Gasta: todas as habilidades, e algumas mudam com a maré |
 | Quem o serve | Na cheia os afogados saem da água; na vazante voltam a ela |
 | Como toma a cidade | A onda leva a tranqueira na cheia; na vazante, a corda do sino é puxada do rio |
 | Quer da vila | A ponte no chão, para o vale voltar a passar na barca dela |
@@ -74,10 +75,10 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Cheia | **Onda de cheia**: Na cheia: uma onda de 8 m leva todos e deixa-os Molhados, com 3 mortos na crista; **Remanso**: Segura o rio como está por 6 s |
 | Vazante | **Rede**: Na vazante: lança a rede, pega até 4 e arrasta-os para junto dela |
 | Barca | **Passagem**: Atravessa 9 m de pé na barca, por cima de água ou de gente, e leva os mortos; **Linha de ferro**: Lança o gancho da barca, preso à corrente de amarrar; em água, o raio corre por toda a poça |
-| Ultimates | **A cheia grande** (toma o chão): Por 9 s o rio vem até ela: tudo é água, todos ficam Molhados, e o rio não vaza. *O ronco chega antes da água; depois só madeira a bater em madeira*; **A outra margem** (salva da derrota): Ela entra na barca e sai de cena por 3 s; volta onde quiser, com metade da vida que tinha perdido, e os mortos de pé. *A tela cobre-se de névoa, um remo bate três vezes* |
+| Ultimates | **A cheia grande** (toma o chão): Por 9 s o rio vem até ela: tudo é água, todos ficam Molhados, e a maré não vaza. *O ronco chega antes da água; depois só madeira a bater em madeira*; **A outra margem** (salva da derrota): Ela entra na barca e sai de cena por 3 s; volta onde quiser, com duas cargas de poção, e os mortos de pé. *A tela cobre-se de névoa, um remo bate três vezes* |
 | Arma: Tridente | Prender um e puxá-lo. **Tridente**: Crava e prende: o golpe seguinte puxa a pessoa; **Arpão**: Atira-o com uma corda: atravessa dois e traz o primeiro até ela |
 | Arma: Chicote | Apanhar de longe e em volta. **Chicote de água**: Estala de longe e deixa todos Molhados; o 3º golpe enrola um e atrasa-o; **Corrente da âncora**: Roda a âncora em volta; quem está Molhado é atirado ao chão, com Atordoamento |
-| Arma: Adagas | Golpes curtos em quem já está Molhado. **Adagas**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo; **Adagas de gelo**: Atira duas de cada vez. Dão Lentidão, e a água nelas volta a gelar na mão |
+| Arma: Adagas | Golpes curtos em quem já está Molhado. **Adagas**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo; **Adagas de gelo**: Atira duas de cada vez, a até 5 m. Dão Lentidão, e a água nelas volta a gelar na mão |
 | Arma: Orbe | Magia: a água anda com o rio. **Orbe da cheia** (golpe-assinatura): Uma onda curta: empurra 2 m na cheia, puxa 2 m na vazante; **Orbe da tempestade**: Um raio curto que salta para mais 2 pessoas; em quem está Molhado, dá Paralisia |
 | Armadura | **Pele de enguia**: Na vazante, anda 15% mais depressa; **Escama**: Na cheia, não tropeça |
 
@@ -85,13 +86,13 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 **Os mortos só andam dentro do fumo dela.** Brites Louredo, 52 anos. Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro.
 |  |  |
 |---|---|
-| Recurso | **Fumo.** Ganha: queimar ervas, palha e roupa velha. Gasta: cada nuvem gasta; sem nuvem, não há mortos |
+| Recurso | **Brasa, de 0 a 100.** Ganha: cada golpe que acerta. acima de 80, tudo o que é dela bate mais forte. Gasta: as habilidades. parar apaga: sem bater, a brasa desce. o fumo é um efeito no chão, e não um recurso |
 | Quem o serve | Todos os corpos dentro da nuvem levantam-se; fora dela, caem |
 | Como toma a cidade | O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro |
 | Quer da vila | Fechar a vila inteira, uma porta de cada vez: quem escapou de uma casa mora lá e pode contar |
 | A vilania | A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu |
 | O que a Rezadeira diz | "A porta está aberta." |
-| Atributo e elementos | Vigor; fogo, osso |
+| Atributo e elementos | Vitalidade; fogo, osso |
 | No grupo | O terreno: decide onde se luta |
 | Corpo e silhueta | feminino; saia presa à cinta, máscara de pano (nunca de bico), mangual em chamas na mão |
 | Zimbro | **Nuvem de zimbro**: Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair. Os vivos lá dentro ficam com Fuligem: perdem vida devagar, e não passa de pessoa a pessoa; **Cheiro de casa**: Quem respira julga que é o fumo do seu lume, e anda para dentro da nuvem por 4 s |
@@ -101,14 +102,14 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Arma: Mangual em chamas | Rodar a bola acesa em volta dela. **Mangual em chamas** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Mangual de duas bolas**: Duas bolas acesas batem à frente, uma a seguir à outra: a segunda acende quem a primeira feriu |
 | Arma: Tocha | Acender um a um e soprar o fumo. **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Tocha de duas pontas**: Gira a vara acesa dos dois lados; o 3º golpe deixa um círculo de lume no chão por 3 s |
 | Arma: Frascos explosivos | Atirar de longe e semear nuvens. **Frasco de fogo**: Atira um frasco que rebenta em 2 m e deixa lume no chão por 2 s; **Frasco de fumo**: Atira um frasco que parte sem lume e deixa uma nuvem pequena por 4 s |
-| Arma: Bastão de brasas | Lançar brasas e trazer gente para o fumo. **Bastão de brasas**: Sacode a grelha: três brasas voam em leque, a até 6 m; dentro da nuvem, cada uma acende o fumo; **Gancho em brasa**: Engancha e puxa a pessoa 1 m para dentro da nuvem |
+| Arma: Bastão de brasas | Lançar brasas e trazer gente para o fumo. **Bastão de brasas**: Sacode a grelha: três brasas voam em leque, a até 5 m; dentro da nuvem, cada uma acende o fumo; **Gancho em brasa**: Engancha e puxa a pessoa 1 m para dentro da nuvem |
 | Armadura | **Linho encerado**: Dentro da nuvem os estados duram metade; **Capa de ervas**: A nuvem anda com ela |
 
 ## Clérigo Sombrio
 **Quem ele não riscou do rol continua a trabalhar.** Paio Soutelo, 57 anos. O clérigo que recolhe o dízimo para a tulha do bispo. A peste levou metade do rol, e ele não riscou ninguém.
 |  |  |
 |---|---|
-| Recurso | **Assento, até 5 por pessoa.** Ganha: assentar. Gasta: recolher: o assento vira dano, ou vira trabalho |
+| Recurso | **Fé, de 0 a 100.** Ganha: cada golpe que acerta, e o dobro em quem está assentado. Gasta: as habilidades. o assento é uma marca na pessoa, e não um recurso |
 | Quem o serve | Só quem cai assentado se levanta, e por tempo contado |
 | Como toma a cidade | Os assentados carregam a própria tranqueira para fora: cada assento vale 4 s de jeira |
 | Quer da vila | O dízimo de sessenta casas, quando só trinta e poucas têm fumo |
@@ -130,7 +131,7 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 **Abre um trilho no escuro, e os que se perderam no mato cercam a presa por ele.** Nuno Teixedo, 44 anos. O guarda da mata de caça de um senhor que já morreu. No inverno passado, a gente do vale entrou no mato com fome. Ele foi atrás, virou as marcas das árvores, e ninguém achou a saída.
 |  |  |
 |---|---|
-| Recurso | **Ferros, 8 na aljava.** Ganha: passar por cima dos que ficaram no chão ou em quem caiu; um golpe pelas costas devolve 1; sem nenhum, volta 1 a cada 2 s. Gasta: cada habilidade gasta 1 a 3, e eles ficam onde acertaram |
+| Recurso | **Energia, de 0 a 100.** Ganha: volta sozinha, depressa; apanhar os ferros do chão devolve mais. Gasta: as habilidades. os ferros ficam onde acertaram |
 | Quem o serve | Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa caçada: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se |
 | Como toma a cidade | Entra sozinho de noite, por cima do muro, e deixa o trilho. Os perdidos seguem-no e desfazem a tranqueira por dentro; as armadilhas fecham as ruas, e um tiro corta a corda do sino |
 | Quer da vila | Que Vilar volte a ser mato: sem gente, a caça volta, e ninguém lhe lembra que a mata não é dele |
@@ -139,13 +140,13 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Atributo e elementos | Força; osso, podridão, frio |
 | No grupo | A ponta: entra por trás, derruba quem mais fere, e as armadilhas dele guardam o grupo |
 | Corpo e silhueta | masculino; agachado, capuz curto em bico, pele de lobo num ombro só, capa rasgada pela cintura, aljava baixa na anca e armadilhas penduradas no cinto; luz de luar, branca |
-| Caminhos | De longe: a mais de 6 m fere mais; a menos de 3 m, menos; Pelas costas: as costas ferem o dobro; de frente, metade; Armadilheiro: cada armadilha fecha duas vezes, e o golpe dele fere menos |
+| Especializações | De longe: a mais de 5 m fere mais; a menos de 3 m, menos; Pelas costas: as costas ferem o dobro; de frente, metade; Armadilheiro: cada armadilha fecha duas vezes, e o golpe dele fere menos |
 | Tiro | **Flecha que atravessa**: Uma flecha de 12 m que passa por todos e deixa um ferro atrás de cada um; **Chuva de flechas**: Atira para o alto: por 2 s caem flechas em 3 m, e os ferros ficam ali; **Flecha envenenada**: Uma flecha com suco de erva venenosa: Veneno em 2 m, por 6 s. Não passa de pessoa a pessoa |
 | Sombra | **Nas costas**: Some e aparece atrás da pessoa mirada, a até 7 m. O golpe seguinte é pelas costas, e ela fica Vulnerável; **Salto atrás**: Salta 5 m para trás e deixa uma armadilha onde estava; **Sumir**: Por 3 s ninguém o vê, e quem lhe batia bate no perdido mais perto. Atacar acaba com isto |
 | Trilho | **Trilho dos perdidos**: Risca um trilho de 10 m: até 3 perdidos levantam-se, um por corpo, e correm por ele até à presa; **A batida**: Por 5 s os perdidos largam tudo e vão à mesma presa, 40% mais fortes; ela fica com Fraqueza |
 | Armadilha | **Armadilha de urso**: Uma armadilha grande que ninguém vê: prende o primeiro que a pisa e quem está a 2 m; **Laço**: Atira um laço de corda: aperta e junta até 4 pessoas no mesmo ponto |
 | Ultimates | **Noite de caça** (apaga a luz): Por 9 s faz-se noite: ninguém o vê, e todo golpe dele conta como pelas costas. *A luz foge para as bordas da tela, um bicho cala-se, e só se veem os olhos deles*; **Mil flechas** (enche o céu): Por 6 s o céu inteiro dispara em 7 m, e no fim todos os ferros voltam para a aljava. *Um assobio só, muito comprido, e a sombra das flechas chega antes delas*; **O grande cervo** (invoca algo enorme): Um cervo de osso de 3 m atravessa o campo duas vezes, leva todos nos chifres e larga-os aos pés dele. *Um bramido longe, cascos que chegam, e os chifres passam por cima do capuz dele* |
-| Arma: Arco | Ferir de longe, a andar ou parado. **Arco**: Uma flecha a cada passo: atira a andar. A 3ª na mesma pessoa dá Sangramento; **Arco longo**: Para e puxa até ao fim: a flecha atravessa a fila toda. Quem está a mais de 8 m leva 25% mais |
+| Arma: Arco | Ferir de longe, a andar ou parado. **Arco**: Uma flecha a cada passo: atira a andar. A 3ª na mesma pessoa dá Sangramento; **Arco longo**: Para e puxa até ao fim: a flecha atravessa a fila toda. Quem está a mais de 5 m leva 25% mais |
 | Arma: Adagas duplas | Entrar pelas costas e sair. **Adagas duplas** (golpe-assinatura): Quatro cortes. Pelas costas ferem 50% mais, e o quarto devolve 1 ferro; **Facas de arremesso**: Três facas em leque, que ficam no chão. Passar por cima apanha-as, e elas ferem no caminho de volta |
 | Arma: Besta de mão | Atirar a correr, de perto. **Besta de mão**: Atira a correr, sem abrandar. Quem está a menos de 3 m leva 40% mais e recua; **Duas bestas de mão**: Uma em cada mão: dois tiros juntos, na mesma pessoa ou em duas; depois arma as duas, meio parado |
 | Arma: Armadilhas | Preparar o chão e levar a presa até lá. **Armadilha de dentes**: Atira uma armadilha de ferro ao chão: fecha-se em quem a pisa, com Atordoamento. Até 4 no chão; **Armadilha de espinhos**: Espalha espinhos de ferro em 2,5 m por 3 s: quem passa fica com Lentidão |
@@ -159,25 +160,25 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 |---|---|---|
 | 1 | `classe.json`: frase, recurso próprio, como ergue, **como toma a cidade**, atributo, elementos, escolas, silhueta, papel no grupo | Game designer, Roteirista |
 | 2 | 20 a 24 habilidades em 5 ou 6 escolas, com 3 variações; 4 a 6 Ultimates, cada uma um momento diferente | Game designer |
-| 3 | Árvore própria, com Caminhos; as 4 classes de arma aprovadas, com 8 ou mais tipos ao todo, um deles com o golpe-assinatura; 3 linhas e 15 famílias; 40 poderes; 8 conjuntos; 12 únicas; 12 builds dentro da faixa | Game designer |
+| 3 | Árvore própria, com especializações; as 4 classes de arma aprovadas, com 8 ou mais tipos ao todo, um deles com o golpe-assinatura; 6 armaduras; 40 poderes; 12 únicas; 12 builds dentro da faixa | Game designer |
 | 4 | **Corpo:** um dos dois corpos-base (masculino, feminino), de altura fixa. A diferença vem de roupa, silhueta e postura | Personagens |
 | 5 | **Sempre próprias:** parado, andar, correr, dano, morte, gestos de habilidade e um por Ultimate | Personagens |
 | 6 | **Da pega:** 3 golpes encadeados e 1 forte. Paga-se uma vez; quem reaproveita paga postura e golpe próprio | Personagens |
-| 7 | **Peças:** 6 encaixes × 6 níveis (os mesmos de todos os heróis, com a forma da classe) e uma linha a mais. Até 30 mil triângulos vestido | Personagens |
+| 7 | **Peças:** armas e armaduras com um visual cada; metade das armaduras com contorno próprio. Até 30 mil triângulos vestido | Personagens |
 | 8 | Efeito de cada habilidade por código; uns 12 sons | Efeitos, Som |
 
 **Saia ou capa comprida em no máximo duas classes:** Necromante e Bruxa do Fogo. O Clérigo Sombrio usa murça curta, e sobrepeliz só até o joelho, por isso.
 
 ### A conta, por classe
 <!-- PRODUCAO -->
-| Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças: níveis do kit e linhas | Peso, estimado |
+| Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças de armadura | Peso, estimado |
 |---|---|---|---|---|---|---|
-| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta o segundo, sem o livro à cintura, e o gigante do Ossário | 7 (4 armas e 3 de mão esquerda), e a Foice já em modelo | os 6 níveis já existem; 10 de linha nova | 9 MB |
-| **Cavaleiro da Morte** | 12 (comprida em duas mãos, curta, curta com escudo) | 22 | masculino | 8 | 36 e 5 | 14 MB |
-| **Bruxa das Águas** | 7 (uma em cada mão, atirar com a mão) | 24 | feminino | 8 | 36 e 5 | 13 MB |
-| **Bruxa do Fogo** | 0 (nenhuma nova) | 22 | feminino | 8 | 36 e 5 | 11 MB |
-| **Clérigo Sombrio** | 4 (arco e besta) | 22 | masculino | 8 | 36 e 5 | 12 MB |
-| **Caçador Sombrio** | 0 (nenhuma nova) | 21 | masculino | 8 | 36 e 5 | 11 MB |
+| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta o gigante do Ossário | 6 (3 armas e 3 de mão esquerda), e a Foice já em modelo | 5 armaduras já existem; faltam as da seção Quantas são, em armaduras.md | 8 MB |
+| **Cavaleiro da Morte** | 12 (comprida em duas mãos, curta, curta com escudo) | 22 | masculino | 8 | 41 | 14 MB |
+| **Bruxa das Águas** | 7 (uma em cada mão, atirar com a mão) | 24 | feminino | 8 | 41 | 13 MB |
+| **Bruxa do Fogo** | 0 (nenhuma nova) | 22 | feminino | 8 | 41 | 11 MB |
+| **Clérigo Sombrio** | 4 (arco e besta) | 22 | masculino | 8 | 41 | 12 MB |
+| **Caçador Sombrio** | 0 (nenhuma nova) | 21 | masculino | 8 | 41 | 11 MB |
 <!-- FIM PRODUCAO -->
 
 **Do Necromante já chegaram 16 ações,** 6 delas das 11 só dele; nenhuma foi testada no jogo. Tempos e reservas: [animacoes.json](dados/comum/jogo/animacoes.json). Também já chegaram parado, andar e correr de arma curta. Faltam cinco próprias, dois tiros da Varinha e três ações do Grimório.

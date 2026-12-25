@@ -202,7 +202,7 @@ func _dizer_a_peca() -> void:
 		item = heroi.equipado.get(_do_corpo, {})
 	_vestir.disabled = _escolha < 0
 	_desfazer.disabled = _escolha < 0
-	_desfazer.text = "Desfazer" if _escolha < 0 else "Desfazer: +%d de exp." % Itens.vale_em_xp(item)
+	_desfazer.text = "Desfazer" if _escolha < 0 or heroi.no_topo() else "Desfazer: +%d de exp." % Itens.vale_em_xp(item)
 	if item.is_empty():
 		_nome.text = "Toque numa peça" if not heroi.bolsa.is_empty() else "A bolsa está vazia"
 		_nome.add_theme_color_override("font_color", Estilo.TEXTO)

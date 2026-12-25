@@ -1,10 +1,12 @@
 class_name Efeitos
 extends Node3D
-## O que o mundo mostra quando algo acontece: terra, faísca, clarão, tremor e o calor colhido.
+## O que o mundo mostra quando algo acontece: terra, faísca, clarão, tremor, a poção e a mana que volta.
 ## Só escuta `Eventos`. Trocar a aparência aqui não mexe em regra nenhuma.
 
 const VERDE := Color(0.3, 1.0, 0.75)
 const BRASA := Color(1.0, 0.62, 0.25)
+const VIDA := Color(1.0, 0.25, 0.22)
+const MANA := Color(0.3, 0.6, 1.0)
 const TERRA := Color(0.33, 0.26, 0.2)
 
 var camera: CameraJogo
@@ -20,7 +22,8 @@ var _tween_onda: Tween
 var _clarao := StandardMaterial3D.new()
 var _mota := QuadMesh.new()
 var _tex: GradientTexture2D
-var _calor_voando: StandardMaterial3D
+## Uma tinta por cor de bola que voa até ele.
+var _voando: Dictionary = {}
 var _avisos: Array[AvisoNoChao] = []
 var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
@@ -44,6 +47,8 @@ func _ready() -> void:
 	_nuvem("alma", 16, 0.9, 0.13, 1.5, VERDE, true)
 	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
 	_nuvem("pira", 30, 0.6, 0.42, 5.0, Color(1.0, 0.55, 0.18), true)
+	_nuvem("vida", 20, 0.8, 0.15, 1.6, VIDA, true, 1)
+	_nuvem("lascas", 16, 0.45, 0.12, 5.0, Color(1.0, 0.97, 0.84), false, 3)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_clarao.albedo_color = Color(1.0, 0.9, 0.75, 0.45)
@@ -107,7 +112,16 @@ func _ready() -> void:
 		camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.7))
 	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("faisca", alvo.global_position + Vector3(0, 1.0, 0)))
-	Eventos.dizimo_pago.connect(func(de: Vector3, _q: int) -> void: _voar_calor(de, 1))
+	Eventos.abate_curou.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
+	Eventos.abate_deu_mana.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, MANA))
+	Eventos.bebeu.connect(func(quem: Node3D, _c: int) -> void:
+		_soltar("vida", quem.global_position + Vector3(0, 0.9, 0))
+		_abrir_onda(quem.global_position, 1.7, 0.45, VIDA))
+	Eventos.esquivou.connect(func(quem: Node3D) -> void:
+		_soltar("terra", quem.global_position + Vector3(0, 0.1, 0)))
+	Eventos.estilhaco_pegou.connect(func(onde: Vector3, _r: Vector3) -> void:
+		_soltar("lascas", onde)
+		_soltar("clarao", onde))
 	Eventos.golpe_acertou.connect(_golpe)
 	Eventos.lamina_presa.connect(func(onde: Vector3) -> void:
 		_soltar("terra", onde + Vector3(0, 0.1, 0))
@@ -118,7 +132,7 @@ func _ready() -> void:
 		_soltar("cova", onde + Vector3(0, 0.1, 0))
 		_abrir_onda(onde, float(Dados.tabela("regras")["erguer"]["espanto_raio"]), 0.55))
 	Eventos.chamado_falhou.connect(func(onde: Vector3) -> void: _soltar("terra", Vector3(onde.x, 0.1, onde.z)))
-	Eventos.calor_colhido.connect(_calor)
+	Eventos.corpo_recolhido.connect(_recolhido)
 
 
 ## Mostra de uma vez tudo o que este arquivo sabe desenhar, em volta de `quem` (tela de carregamento).
@@ -139,13 +153,14 @@ func ensaiar(quem: Campones) -> void:
 	_abrir_onda(onde, 1.5, 1.0)
 	_mostrar_ordem(onde, 1.5, 1.0)
 	mostrar_praca(onde, 1.5)
-	_voar_calor(onde, 1)
+	_voar(onde, 1, VIDA)
+	_voar(onde, 1, MANA)
 	quem.ator.malhas[0].material_overlay = _clarao
 	_elementos.ensaiar(onde)
-	var lamina := LaminaFria.desenho()
-	lamina.position = onde + Vector3(0, 1.0, 0.5)
-	lamina.set_meta("passageiro", true)
-	add_child(lamina)
+	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca()]:
+		voa.position = onde + Vector3(0, 1.0, 0.5)
+		voa.set_meta("passageiro", true)
+		add_child(voa)
 
 
 ## Fim do ensaio: nada em cena e nada pela metade.
@@ -203,22 +218,23 @@ func _clarear(ferido: Lutador) -> void:
 			(quem.get_ref() as MeshInstance3D).material_overlay = null)
 
 
-func _calor(de: Vector3, _quanto: int) -> void:
+func _recolhido(de: Vector3, _quanto: int) -> void:
 	_soltar("alma", de + Vector3(0, 0.3, 0))
-	_voar_calor(de, 3)
+	_voar(de, 3, MANA)
 
 
-## Bolas de calor voam do corpo para a mão dele.
-func _voar_calor(de: Vector3, quantas: int) -> void:
+## Bolas de luz voam do corpo para a mão dele: vermelhas de vida, azuis de mana.
+func _voar(de: Vector3, quantas: int, cor: Color) -> void:
 	if not is_instance_valid(frade):
 		return
-	if _calor_voando == null:
-		_calor_voando = _brilho(BRASA, true)
-		_calor_voando.albedo_color = BRASA
+	if not _voando.has(cor):
+		var tinta := _brilho(cor, true)
+		tinta.albedo_color = cor
+		_voando[cor] = tinta
 	for i in quantas:
 		var bola := MeshInstance3D.new()
 		bola.mesh = _mota
-		bola.material_override = _calor_voando
+		bola.material_override = _voando[cor]
 		bola.scale = Vector3.ONE * 0.34
 		bola.position = de  # senão aparece um quadro na origem do mundo
 		bola.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -234,7 +250,7 @@ func _voar_calor(de: Vector3, quantas: int) -> void:
 		t.tween_callback(bola.queue_free)
 
 
-## Onde o calor acaba: na palma, que se mexe durante o gesto.
+## Onde a luz acaba: na palma, que se mexe durante o gesto.
 func _mao() -> Vector3:
 	return (frade as Frade).ponto("mao") if frade is Frade else frade.global_position + Vector3(0, 1.1, 0)
 

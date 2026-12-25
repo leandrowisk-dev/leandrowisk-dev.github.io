@@ -7,10 +7,9 @@
   "nos": 158,
   "classes_de_arma": 4,
   "tipos_de_arma": 8,
-  "linhas_de_armadura": 3,
+  "armaduras": 9,
   "familias_de_peca": 15,
   "poderes": 49,
-  "conjuntos": 9,
   "unicos": 17,
   "builds": 17
  },
@@ -21,10 +20,9 @@
   "nos": 110,
   "classes_de_arma": 4,
   "tipos_de_arma": 8,
-  "linhas_de_armadura": 3,
+  "armaduras": 6,
   "familias_de_peca": 12,
   "poderes": 40,
-  "conjuntos": 8,
   "unicos": 12,
   "builds": 12
  },
@@ -45,14 +43,11 @@
   "cacador": ["Arco", "Adagas duplas", "Besta de mão", "Armadilhas"]
  },
  "visual": {
-  "niveis_do_kit": [
-   "de Couro",
-   "de Ferro",
-   "de Aço",
-   "Gravado",
-   "Encantado",
-   "do Abismo"
-  ],
+  "um_visual_por_peca": true,
+  "armas_meta": 17,
+  "armaduras_meta": 9,
+  "pecas_soltas_meta": 6,
+  "unicos_com_forma_propria": 6,
   "encaixes_com_modelo": 6,
   "triangulos_vestido": 30000
  },

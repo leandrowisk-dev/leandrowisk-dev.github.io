@@ -1,6 +1,6 @@
 class_name AtividadeErmida
 extends Atividade
-## Ermida: ele entra sozinho, o calor foge, e as cinco velas têm de ficar apagadas ao mesmo tempo. Cada uma reacende
+## Ermida: ele entra sozinho, a vida foge, e as cinco velas têm de ficar apagadas ao mesmo tempo. Cada uma reacende
 ## 12 s depois de apagada. Um homem guarda a porta.
 
 ## Quanto falta para cada vela reacender (0 = acesa).
@@ -67,13 +67,13 @@ func passo(delta: float, sem_luta: float) -> void:
 		_esfriar(delta)
 
 
-## O calor foge, mas nunca o mata: para em 1.
+## A vida foge, mas isso nunca o mata: para em 1.
 func _esfriar(delta: float) -> void:
-	_frio_s += delta * -float(regra()["calor_por_s"])
+	_frio_s += delta * -float(regra()["vida_por_s"])
 	if _frio_s >= 1.0:
 		_frio_s -= 1.0
-		if luta.heroi_perto(centro).vida > int(regra()["calor_minimo"]):
-			(luta.heroi_perto(centro) as Frade).mudar_calor(-1)
+		if luta.heroi_perto(centro).vida > int(regra()["vida_minima"]):
+			(luta.heroi_perto(centro) as Frade).mudar_vida(-1)
 
 
 func _por_guarda() -> void:

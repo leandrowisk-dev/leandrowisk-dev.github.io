@@ -19,7 +19,7 @@
   {"quando": "linha_recuou", "igual": true, "ate": 2},
   {"espera": 0.9, "foto": "5-segunda-linha"},
   {"espera": 0.1, "chamar": "matar"},
-  {"quando": "calor", "igual": 0, "ate": 1},
+  {"quando": "vida", "igual": 0, "ate": 1},
   {"espera": 3.0, "chamar": "dar_exercito", "com": [2]},
   {"espera": 0.1, "chamar": "prova", "com": ["pelas_costas"]},
   {"quando": "linha_por", "igual": "costas", "ate": 5},

@@ -8,9 +8,9 @@
  "vilania": "Para não confessar um rol falso, tira aos vivos a parte dos mortos. Quando não chega, põe os mortos a trabalhar",
  "rezadeira": "Estás riscado",
  "recurso": {
-  "nome": "Assento, até 5 por pessoa",
-  "ganha": "Assentar",
-  "gasta": "Recolher: o assento vira dano, ou vira trabalho"
+  "nome": "Fé, de 0 a 100",
+  "ganha": "Cada golpe que acerta, e o dobro em quem está assentado",
+  "gasta": "As habilidades. O assento é uma marca na pessoa, e não um recurso"
  },
  "conquista": "Os assentados carregam a própria tranqueira para fora: cada assento vale 4 s de jeira",
  "como_ergue": "Só quem cai assentado se levanta, e por tempo contado",

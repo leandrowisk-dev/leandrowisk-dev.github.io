@@ -9,6 +9,7 @@ extends Node
 ## Segura Atacar enquanto há alguém ao alcance; solta para desviar, usar corpo ou habilidade.
 ## Habilidades, com a demora dele: avançar com 2 lacaios ou mais e gente perto; estalar quando o estouro pega 3 ou
 ## um chefe; cortejo com 2 corpos em volta. "colher" e "erguer" ficam sem o que a estratégia delas proíbe.
+## Bebe com a vida em 45% ou menos, com a demora dele; esquiva de parte do que viu vir; gasta a mana no Estilhaço e guarda a das outras.
 ## Os comandos saem por `mover` (Vector3 no chão) e `apertar` (ação).
 
 const REACAO := 0.25
@@ -17,6 +18,14 @@ const VAGAR_HABILIDADE: Array[float] = [0.6, 2.5]
 ## Quem está aprendendo também demora a achar o botão de bater.
 const VAGAR_GOLPE: Array[float] = [0.1, 0.5]
 const VAGAR_CORPO: Array[float] = [0.3, 0.8]
+## Quanto demora a dar pela vida baixa e achar o botão da poção.
+const VAGAR_BEBER: Array[float] = [0.3, 1.0]
+const VAGAR_ESTILHACO: Array[float] = [0.3, 1.2]
+## De tanta vida para baixo, bebe: em luta, e no sossego (ali, se há poção de sobra).
+const BEBE_COM := 0.45
+const BEBE_NO_SOSSEGO := 0.6
+## Dos golpes de que ele decide sair, a parte em que se lembra do botão Esquiva.
+const NO_BOTAO := 0.6
 const VAGAR_CAMINHO: Array[float] = [0.6, 1.6]
 
 var partida: Luta
@@ -27,7 +36,7 @@ var vagar := 1.0
 var mover: Callable
 var apertar: Callable
 var segurar: Callable
-var contagem := {"ataques": 0, "erguidos": 0, "colhidos": 0, "desvios": 0, "habilidades": 0}
+var contagem := {"ataques": 0, "erguidos": 0, "colhidos": 0, "desvios": 0, "habilidades": 0, "estilhacos": 0, "goles": 0, "esquivas": 0}
 var _sorte := RandomNumberGenerator.new()
 var _t := 0.0
 var _direcao := Vector3.ZERO
@@ -39,6 +48,8 @@ var _pensa_caminho := 0.0
 var _pensa_habilidade := 0.0
 var _pensa_golpe := 0.0
 var _batendo := false
+var _pensa_beber := 1.0
+var _pensa_estilhaco := 0.0
 
 
 func preparar(qual: Luta, como: String, semente: int, habilidade := 0.65, demora := 1.0) -> void:
@@ -74,9 +85,11 @@ func _physics_process(delta: float) -> void:
 	if _t <= 0.0:
 		_t = PENSA
 		_batendo = false
+		_querer_beber()
 		_direcao = _pensar()
 		segurar.call(_batendo)
 	_pensa_habilidade -= delta
+	_pensa_estilhaco -= delta
 	mover.call(_direcao)
 
 
@@ -85,7 +98,7 @@ func _observar(delta: float) -> void:
 		if c.golpeando():
 			if not _vistos.has(c):
 				# só desvia do que dói: machado e tenaz
-				_vistos[c] = [0.0, c.dano >= 10 and _sorte.randf() < esquiva]
+				_vistos[c] = [0.0, c.dano >= 10 and _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO]
 			if not _em_linha(c) or c.ator.tempo >= float(c.ficha["trava_mira_anim_s"]):
 				_vistos[c][0] += delta  # sair do risco antes de a mira travar não adianta: ele espera travar
 		else:
@@ -107,10 +120,13 @@ func _pensar() -> Vector3:
 		var d := frade.position - perigo.position
 		d.y = 0.0
 		if _em_linha(perigo):
-			return perigo.global_basis.x * (1.0 if d.dot(perigo.global_basis.x) >= 0.0 else -1.0)
+			var para := perigo.global_basis.x * (1.0 if d.dot(perigo.global_basis.x) >= 0.0 else -1.0)
+			_esquivar_de(perigo, para)
+			return para
 		var lado := d.normalized().rotated(Vector3.UP, 0.9)
 		if absf(frade.position.x + lado.x) > 2.0 and partida.zona() == "ponte":
 			lado = d.normalized().rotated(Vector3.UP, -0.9)
+		_esquivar_de(perigo, lado)
 		return lado
 	if frade.preso():
 		return Vector3.ZERO
@@ -122,6 +138,11 @@ func _pensar() -> Vector3:
 		_pensa_habilidade = vagar * _sorte.randf_range(VAGAR_HABILIDADE[0], VAGAR_HABILIDADE[1])
 		contagem["habilidades"] += 1
 		apertar.call(qual)
+		return Vector3.ZERO
+	if _querer_estilhaco(frade):
+		_pensa_estilhaco = vagar * _sorte.randf_range(VAGAR_ESTILHACO[0], VAGAR_ESTILHACO[1])
+		contagem["estilhacos"] += 1
+		apertar.call("estilhaco")
 		return Vector3.ZERO
 	var uso := _querer_corpo()
 	if uso[0] != null and not _aperto():
@@ -153,6 +174,42 @@ func _pensar() -> Vector3:
 ## Resposta à defesa do lugar, antes de tudo o mais. INF = segue o costume.
 func _responder() -> Vector3:
 	return Vector3.INF
+
+
+func _querer_beber() -> void:
+	var f := partida.frade as Frade
+	var calmo := partida.sossego_s() > 2.0
+	if estrategia == "parado" or f.vida > f.vida_maxima * (BEBE_NO_SOSSEGO if calmo and f.pocoes > 1 else BEBE_COM):
+		_pensa_beber = vagar * _sorte.randf_range(VAGAR_BEBER[0], VAGAR_BEBER[1])
+		return
+	_pensa_beber -= PENSA
+	if _pensa_beber <= 0.0 and f.pode_beber():
+		_pensa_beber = 1.0
+		contagem["goles"] += 1
+		apertar.call("beber")
+
+
+func _esquivar_de(de: Campones, para: Vector3) -> void:
+	if _vistos[de][2] and (partida.frade as Frade).pode_esquivar():
+		_vistos[de][2] = false
+		contagem["esquivas"] += 1
+		mover.call(para)
+		apertar.call("esquivar")
+
+
+## O Estilhaço: em quem está fora do braço, ou com a mana cheia. Guarda a mana de outra habilidade que já podia sair.
+func _querer_estilhaco(f: Frade) -> bool:
+	if _pensa_estilhaco > 0.0 or f.preso() or estrategia == "colher" or not f.pode_usar("estilhaco"):
+		return false
+	var h := f.regra_de("estilhaco")
+	var alvo := _melhor_alvo()
+	if alvo == null or f.distancia(alvo) > float(h["alcance"]) - 0.5 or alvo.coberto():
+		return false
+	var guarda := 0.0
+	for nome in f.habilidades:
+		if nome != "estilhaco" and float(f.recargas.get(nome, 0.0)) <= 3.0 and partida.contas() >= 2:
+			guarda = maxf(guarda, float(f.regra_de(nome)["mana"]))
+	return f.mana >= float(h["mana"]) + minf(guarda, 40.0)
 
 
 func _querer_habilidade() -> String:
@@ -283,32 +340,30 @@ func _cabe() -> bool:
 ## [corpo, "erguer"|"colher"] ou [null, ""].
 func _querer_corpo() -> Array:
 	var f := partida.frade as Frade
-	var falta := f.vida_maxima - f.vida
 	var cabe := _cabe()
-	var custo := partida.custo_de_erguer()
 	var melhor: Corpo = null
 	for c in partida.corpos:
 		if c.usavel() and f.position.distance_to(c.position) < 7.0 and (melhor == null \
 				or f.position.distance_to(c.position) < f.position.distance_to(melhor.position)):
 			melhor = c
-	if melhor == null:
+	if melhor == null or not Frade.corpo_no_botao():  # eles erguem-se sozinhos; basta ficar perto
 		return [null, ""]
 	var regra := f.comando.heroi.regra_do_caminho()
 	if regra.has("ergue_a_cada_s"):  # Procissão: eles se erguem sozinhos; basta ficar perto
 		return [null, ""]
 	if regra.has("corpo_a_ate_m") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
-		# Pira: em luta, o corpo é para estourar, a não ser que o calor aperte; no sossego, ergue e colhe como os outros
-		return [melhor, "colher"] if falta >= mini(melhor.calor, 15) and f.vida < f.vida_maxima * 0.45 else [null, ""]
+		# Pira: em luta, o corpo é para estourar, a não ser que a mana falte; no sossego, ergue e colhe como os outros
+		return [melhor, "colher"] if f.mana < 20.0 else [null, ""]
 	match estrategia:
 		"erguer":
-			return [melhor, "erguer"] if cabe and f.vida > custo + 1 and (partida.contas() <= partida.contas_maximas - 3 or not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)) else [null, ""]
+			return [melhor, "erguer"] if cabe and (partida.contas() <= partida.contas_maximas - 3 or not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)) else [null, ""]
 		"colher":
-			return [melhor, "colher"] if falta >= mini(melhor.calor, 15) else [null, ""]
-	# misturar: com luta em volta, só repõe o exército quando ele encolheu e só colhe quando o calor aperta
+			return [melhor, "colher"] if f.mana < f.mana_maxima - 8.0 else [null, ""]
+	# misturar: com luta em volta, só repõe o exército quando ele encolheu e só recolhe quando a mana falta
 	var calmo := not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)
-	if cabe and f.vida - custo >= 30 and (calmo or partida.contas() <= partida.contas_maximas - 3):
+	if cabe and (calmo or partida.contas() <= partida.contas_maximas - 3):
 		return [melhor, "erguer"]
-	if falta >= mini(melhor.calor, 15) and f.vida < (90 if calmo else 50):
+	if f.mana < (80.0 if calmo else 25.0):
 		return [melhor, "colher"]
 	return [null, ""]
 

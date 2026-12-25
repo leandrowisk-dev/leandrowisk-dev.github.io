@@ -5,22 +5,29 @@ extends "res://testes/caso_de_partida.gd"
 func teste_o_que_e_do_heroi_vem_da_classe() -> void:
 	await abrir()
 	var c := Classe.de("necromante")
-	igual([p.frade.ator.slug, p.frade.vida_maxima, p.frade.dano], [c["slug"], int(c["recurso"]["maximo"]), int(c["dano_base"])], "modelo, calor e dano")
+	igual([p.frade.ator.slug, p.frade.vida_maxima, p.frade.dano], [c["slug"], int(c["vida"]), int(c["dano_base"])], "modelo, vida e dano")
 	igual([p.frade.alcance, p.frade.cone, p.frade.ritmo_ataque], [2.0, 0.1, 1.25], "o golpe de hoje, vindo do tipo de arma")
-	igual((p.frade as Frade).habilidades, ["avancar", "estalar", "cortejo"] as Array[String], "habilidades")
+	igual((p.frade as Frade).habilidades, ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String], "habilidades")
 	await fechar()
 
 
-func teste_quatro_espacos_e_ultimate_previstos_e_escondidos() -> void:
+func teste_quatro_espacos_e_a_ultimate_escondida() -> void:
 	var c := Classe.atual()
-	igual([(c["espacos"] as Array).size(), Classe.a_mostra(c).size()], [4, 3], "espaços e os que aparecem")
-	confere(c["espacos"][3]["escondido"] and c["ultimate"]["escondido"], "o quarto e a Ultimate deviam estar escondidos")
+	igual([(c["espacos"] as Array).size(), Classe.a_mostra(c).size()], [4, 4], "espaços e os que aparecem")
+	confere(c["ultimate"]["escondido"], "a Ultimate devia estar escondida")
 	var h := Heroi.new()
-	igual([h.no_espaco(0), h.no_espaco(3), h.no_espaco(9)], ["avancar", "", ""], "habilidade de cada espaço")
+	igual([h.no_espaco(0), h.no_espaco(3), h.no_espaco(9)], ["estilhaco", "cortejo", ""], "habilidade de cada espaço")
 	var hud := Hud.new()
 	add_child(hud)
 	await passos(1)
-	igual(hud.find_children("*", "BotaoAcao", true, false).filter(func(b: Control) -> bool: return b.visible).size(), 5, "botões na tela")
+	igual(hud.find_children("*", "BotaoAcao", true, false).filter(func(b: Control) -> bool: return b.visible).size(), 7, "botões na tela")
+	# chegam aos poucos: nível 1 tem só o Estilhaço; o quarto espaço vem no 5
+	for caso: Array in [[1, 4], [2, 5], [3, 6], [5, 7]]:
+		var novo := Heroi.new()
+		novo.nivel = caso[0]
+		hud.heroi = novo
+		hud._atualizar_heroi()
+		igual(hud.find_children("*", "BotaoAcao", true, false).filter(func(b: Control) -> bool: return b.visible).size(), caso[1], "botões no nível %d" % caso[0])
 	hud.queue_free()
 
 

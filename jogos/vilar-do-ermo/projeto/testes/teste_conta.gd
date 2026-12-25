@@ -1,7 +1,7 @@
 extends "res://testes/caso_de_partida.gd"
 ## A conta única dá, inteiro a inteiro, o que o jogo dava antes dela; e obedece às partes, aos tipos e aos tetos dos dados.
 
-const CAMPOS: Array[String] = ["dano_pct", "calor_maximo", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "dizimo_calor", "calor_colhido_pct", "xp_pct"]
+const CAMPOS: Array[String] = ["dano_pct", "vida_maxima", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "vida_por_abate", "mana_do_corpo_pct", "xp_pct"]
 
 var _eco: Registro
 var _ecos := 0
@@ -14,7 +14,7 @@ func _soma_de_antes(h: Heroi, campo: String) -> float:
 	total += float(g["exercito"]["conta_alem_do_teto"].get(campo, 0.0)) * h.contas_alem()
 	for e: String in h.equipado:
 		total += Itens.valor(h.equipado[e], campo)
-	return minf(total, float({"reducao_dano_pct": 25.0, "recarga_pct": 40.0, "dizimo_calor": 8.0}.get(campo, INF)))
+	return minf(total, float({"reducao_dano_pct": 25.0, "recarga_pct": 40.0, }.get(campo, INF)))
 
 
 func _heroi(sorte: RandomNumberGenerator) -> Heroi:
@@ -27,7 +27,7 @@ func _heroi(sorte: RandomNumberGenerator) -> Heroi:
 	return h
 
 
-func teste_dano_calor_recarga_e_dizimo_iguais_aos_de_antes() -> void:
+func teste_dano_vida_e_reducao_iguais_aos_de_antes() -> void:
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 4
 	for i in 400:
@@ -35,7 +35,7 @@ func teste_dano_calor_recarga_e_dizimo_iguais_aos_de_antes() -> void:
 		for campo in CAMPOS:
 			igual(h.soma(campo), _soma_de_antes(h, campo), "soma de %s" % campo)
 		igual(h.dano(), roundi(15.0 * (1.0 + _soma_de_antes(h, "dano_pct") / 100.0)), "dano do golpe")
-		igual(h.calor_maximo(), 100 + roundi(_soma_de_antes(h, "calor_maximo")), "calor")
+		igual(h.vida_maxima(), 100 + roundi(_soma_de_antes(h, "vida_maxima")), "vida")
 		var golpe := sorte.randi_range(1, 60)
 		igual(Conta.receber(golpe, h.soma("reducao_dano_pct")), maxi(roundi(golpe * (1.0 - _soma_de_antes(h, "reducao_dano_pct") / 100.0)), 1), "dano recebido")
 
@@ -150,14 +150,14 @@ func teste_efeito_de_sempre_entra_na_conta_e_o_nascido_de_efeito_nao_dispara_out
 	h.registro.desligar("a")
 	igual(h.dano(), roundi(15.0 * 1.2), "tirou a peça")
 	_eco = h.registro
-	h.registro.ensinar("calor", _ecoar)
-	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"calor": {"quanto": 1}}]})
+	h.registro.ensinar("mana", _ecoar)
+	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"mana": {"quanto": 1}}]})
 	h.registro.aconteceu("ergueu")
 	igual(_ecos, 1, "sem saltos, para no primeiro")
-	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"calor": {"quanto": 1}}], "limite": {"saltos": 2, "a_cada_s": 0.0}})
+	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"mana": {"quanto": 1}}], "limite": {"saltos": 2, "a_cada_s": 0.0}})
 	h.registro.aconteceu("ergueu")
 	igual(_ecos, 4, "com dois saltos, mais dois")
-	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"calor": {"quanto": 1}}], "limite": {"a_cada_s": 5.0}})
+	h.registro.ligar("eco", {"quando": "ergueu", "faz": [{"mana": {"quanto": 1}}], "limite": {"a_cada_s": 5.0}})
 	h.registro.aconteceu("ergueu")
 	h.registro.aconteceu("ergueu")
 	igual(_ecos, 5, "descansa entre uma vez e outra")

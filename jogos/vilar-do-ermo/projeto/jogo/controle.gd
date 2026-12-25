@@ -4,7 +4,7 @@ extends Node
 ## Cada espaço da barra tem a tecla que a classe diz; a ação leva o nome da habilidade que está nele.
 ## Atacar vale enquanto estiver apertado; os outros valem no toque.
 
-const FIXAS: Array[String] = ["atacar", "erguer", "colher", "usar"]
+const FIXAS: Array[String] = ["atacar", "erguer", "colher", "usar", "beber", "esquivar"]
 
 var frade: Frade
 var camera: CameraJogo
@@ -14,6 +14,8 @@ var _acoes := FIXAS + Classe.do_jogo(Classe.atual())
 
 func _ready() -> void:
 	_ligar("usar", KEY_F)
+	_ligar("beber", KEY_Q)
+	_ligar("esquivar", KEY_SHIFT)
 	var espacos: Array = Classe.atual()["espacos"]
 	for i in espacos.size():
 		_ligar("espaco_%d" % i, OS.find_keycode_from_string(espacos[i]["tecla"]))

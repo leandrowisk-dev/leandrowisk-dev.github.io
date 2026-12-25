@@ -50,7 +50,7 @@ func passo(delta: float) -> void:
 func _draw() -> void:
 	if _dobre >= 0.0:
 		var texto := TextosDaGuerra.lacaios_na_praca(_no_circulo, _precisa)
-		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.CALOR_BAIXO))
+		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.VIDA_BAIXA))
 	elif is_instance_valid(jornada) and jornada.guerra.fase == Guerra.Fase.TOMAM and not (is_instance_valid(_chefe) and _chefe.vivo()):
 		var g := jornada.guerra
 		_barra(("Você segura %s" if g.ele_defende() else "Tomam %s") % TextosDaGuerra.nome(g, g.alvo), g.barra(), g.barra(), Estilo.VERDE if g.ele_defende() else VERMELHO)

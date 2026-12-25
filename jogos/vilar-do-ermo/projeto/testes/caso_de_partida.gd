@@ -2,12 +2,16 @@ extends CasoDeTeste
 ## Apoio dos testes de regra: partida vazia, semente fixa, camponeses parados onde o teste quiser.
 
 const PASSO := 1.0 / 60.0
+## O que regras.json traz: o teste que o troca repõe-no ao fechar.
+static var MODO: String = Dados.tabela("regras")["erguer"]["modo"]
 
 var p: Partida
 var r: Dictionary = Dados.tabela("regras")
 
 
-func abrir(com := {}) -> void:
+## `modo` = "botao" (o de sempre aqui, para o corpo ficar onde o teste o pôs) ou "sozinho" (o do jogo).
+func abrir(com := {}, modo := "botao") -> void:
+	r["erguer"]["modo"] = modo
 	var opcoes := {"vazia": true, "semente": 11}
 	opcoes.merge(com, true)
 	p = Partida.nova(opcoes)
@@ -16,6 +20,7 @@ func abrir(com := {}) -> void:
 
 
 func fechar() -> void:
+	r["erguer"]["modo"] = MODO
 	p.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame

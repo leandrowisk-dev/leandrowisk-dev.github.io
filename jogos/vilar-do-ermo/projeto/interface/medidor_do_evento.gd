@@ -31,7 +31,7 @@ func passo(delta: float, ocupado: bool) -> void:
 func _draw() -> void:
 	var ev := jornada.regente.agora if is_instance_valid(jornada) else null
 	if ev == null:
-		_escrever("O Transbordo: 0123456789 nomes", 24, 28, VERDE)
+		_escrever("A Maré dos mortos: 0123456789 nomes", 24, 28, VERDE)
 		return
 	var t := ev as Transbordo
 	_escrever("%s  %s" % [ev.nome(), TextosDaGuerra.relogio(ev.falta)], 24, 28, Estilo.TEXTO)
@@ -40,7 +40,7 @@ func _draw() -> void:
 	var b := Rect2(0, 34, size.x * 0.56, 18)
 	draw_rect(b.grow(4), Estilo.BORDA)
 	draw_rect(b.grow(1), Color(0.075, 0.07, 0.085))
-	draw_rect(Rect2(b.position, Vector2(b.size.x * (1.0 if t.cacada_em_cena() else t.quanto_espanto()), b.size.y)), Estilo.CALOR_BAIXO if t.cacada_em_cena() else Estilo.CALOR)
+	draw_rect(Rect2(b.position, Vector2(b.size.x * (1.0 if t.cacada_em_cena() else t.quanto_espanto()), b.size.y)), Estilo.VIDA_BAIXA if t.cacada_em_cena() else Estilo.CALOR)
 	for em: float in ev.regra["espanto"]["onda_em"]:  # onde vem uma onda
 		draw_rect(Rect2(b.position.x + b.size.x * em - 1.5, b.position.y - 3, 3, b.size.y + 6), Estilo.TEXTO)
 	var fonte := get_theme_default_font()

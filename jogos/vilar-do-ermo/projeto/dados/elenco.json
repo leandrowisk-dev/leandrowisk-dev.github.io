@@ -28,6 +28,7 @@
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
       "commit": "bb01ce372b6c093f4c1117438566df5a1026d2f6",
+      "claro": 0.7,
       "enxuto": true,
       "sem": [
         "turn_l",
@@ -40,7 +41,9 @@
         "order",
         "burst",
         "harvest",
-        "shovel_smash"
+        "shovel_smash",
+        "dash",
+        "attack_blade"
       ],
       "niveis_kit": [
         0,

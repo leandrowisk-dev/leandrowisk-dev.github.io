@@ -102,16 +102,15 @@ func teste_a_forca_sobe_nas_seis_ordens() -> void:
 
 
 # 9
-func teste_no_chao_tomado_erguer_e_de_graca_e_o_osso_se_refaz() -> void:
+func teste_na_terra_dos_mortos_erguem_se_mais_depressa_e_o_osso_se_refaz() -> void:
 	await _abrir()
 	_tomar("casal_do_souto")
 	_sem_gente()
-	var antes := j.custo_de_erguer()
-	confere(antes > 0, "no mosteiro erguer já era de graça")
+	var antes := j.espera_vezes()
 	j.levar_para(j.conquistas["casal_do_souto"].praca())
 	_exercito(1)
 	await _ate(func() -> bool: return j.lacaios[0].pronto and j.no_chao_frio, 4.0)
-	igual(j.custo_de_erguer(), 0, "custo no chão tomado")
+	igual(snappedf(j.espera_vezes() / antes, 0.01), 0.5, "espera na Terra dos mortos")
 	var l: Lacaio = j.lacaios[0]
 	l.vida = 5
 	await _passos(180)
@@ -238,7 +237,7 @@ func teste_viagem_so_entre_o_que_e_dele_e_fora_da_luta() -> void:
 func teste_escolha_da_cidade_so_uma_vez() -> void:
 	await _abrir()
 	_tomar("casal_do_souto", true)
-	igual([j.mundo.arrancados, j.heroi.calor_fixo, j.tributos.has("casal_do_souto")], [1, 12, false], "arrancar os nomes")
+	igual([j.mundo.arrancados, j.heroi.vida_fixa, j.tributos.has("casal_do_souto")], [1, 12, false], "arrancar os nomes")
 	var pontos := j.heroi.pontos
 	j.decidir(true)
 	igual([j.mundo.arrancados, j.heroi.pontos], [1, pontos], "segunda escolha não vale")

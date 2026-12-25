@@ -8,7 +8,7 @@ func _escrever(ids: Array, nivel := 8) -> void:
 	for id: String in ids:
 		confere(p.heroi.escrever(id), "%s: %s" % [id, p.heroi.falta_para(id)])
 	(p.frade as Frade).aplicar_heroi()
-	(p.frade as Frade).habilidades.assign(p.heroi.habilidades().keys().slice(0, 4))
+	(p.frade as Frade).habilidades.assign(p.heroi.habilidades().keys().slice(1, 5))
 	p.frade.vida = p.frade.vida_maxima
 
 
@@ -50,20 +50,20 @@ func _lacaio(onde: Vector3) -> Lacaio:
 
 # --- Caminhos ---
 
-func teste_procissao_ergue_sozinha_por_meio_calor_e_nao_colhe() -> void:
+func teste_procissao_ergue_depressa_e_de_longe_e_nao_custa() -> void:
 	await abrir()
 	var corpo := await por_corpo("restolha", 6.0)
 	await _escrever(["fio_novo", "fio_novo", "pano_grosso", "voto_procissao"])
-	var calor := p.frade.vida
 	igual(p.meu.golpe_em(null, 1.0, false), roundi(15.0 * (1.0 + 0.06 * 7) * 0.65), "o golpe dele vale 65%")
-	confere(await ate(func() -> bool: return p.contas() == 1, 4.5), "não se ergueu sozinho")
-	confere(calor - p.frade.vida <= 4 and calor > p.frade.vida, "custou %d" % (calor - p.frade.vida))
+	confere(await ate(func() -> bool: return p.contas() == 1, 1.5), "não se ergueu sozinho")
+	igual([p.frade.vida, (p.frade as Frade).mana], [p.frade.vida_maxima, 100.0], "custou")
 	confere(corpo.gasto, "o corpo ficou")
+	# a queda deles dá 5 de mana, e vida nenhuma
 	p.frade.vida = 40
-	p.meu.esperas["procissao"] = 9.0
-	await por_corpo("restolha", 1.5)
-	confere(not (p.frade as Frade).pode_colher(), "colher devia estar fechado")
-	igual(p.heroi.dizimo(), int(Dados.tabela("rpg")["exercito"]["dizimo_calor"]) + 1, "dízimo maior")
+	(p.frade as Frade).mana = 0.0
+	var c := p.criar_campones("restolha", p.frade.position + Vector3(0, 0, -9), true)
+	c.apanhar(999, p.lacaios[0])
+	confere(absf((p.frade as Frade).mana - 5.0) < 0.2 and p.frade.vida == 40, "mana %.1f, vida %d" % [(p.frade as Frade).mana, p.frade.vida])
 	await fechar()
 
 
@@ -76,7 +76,7 @@ func teste_pira_estoura_um_corpo_com_fogo_e_poupa_os_lacaios() -> void:
 	var a := _gente("restolha", Vector3(0.8, 0, -4))
 	var b := _gente("vizinha", Vector3(-0.8, 0, -4))
 	var f := p.frade as Frade
-	igual([float(f.regra_de("estalar")["recarga_s"]), int(f.regra_de("estalar")["calor"])], [3.0, 6], "recarga e calor")
+	igual([float(f.regra_de("estalar")["recarga_s"]), int(f.regra_de("estalar")["mana"])], [3.0, 15], "recarga e mana")
 	f.pedir("estalar")
 	confere(await ate(func() -> bool: return a.vida < 5000, 3.0), "não estourou")
 	confere(l.vivo() and p.contas() == 1, "gastou um lacaio")
@@ -96,11 +96,14 @@ func teste_mao_fria_atravessa_tres_e_a_linha_fechada_a_para() -> void:
 	for i in 4:
 		todos.append(_gente("restolha", Vector3(0, 0, -2.4 - i * 1.0)))
 	p.frade.olhar_para(todos[0].position)
-	var calor := p.frade.vida
+	var f := p.frade as Frade
+	f.mana = 0.0
+	var vida := f.vida
 	await _bater()
 	await jogar(0.6)
 	igual(todos.map(func(c: Campones) -> bool: return c.vida < 5000), [true, true, true, false], "atravessa três")
-	igual(calor - p.frade.vida, 1, "um de calor por golpe que acerta")
+	igual(f.vida, vida, "a lâmina não tira vida")
+	confere(f.mana >= 2.0 and f.mana <= 2.0 + 3.0 * 1.6, "gera metade, uma vez por golpe: %.1f" % f.mana)
 	await _bater()
 	await jogar(0.5)
 	confere(todos[0].estados.esta("lentidao"), "o segundo acerto atrasa")
@@ -114,8 +117,8 @@ func teste_mao_fria_atravessa_tres_e_a_linha_fechada_a_para() -> void:
 		await _bater()
 		await jogar(0.5)
 		igual(todos.map(func(c: Campones) -> bool: return c.vida < 5000), [true, false, false, false], "quebra-se na linha")
-	p.frade.vida = 10
-	confere(not (p.frade as Frade).lanca(), "com dez de calor volta ao golpe comum")
+	f.vida = 10
+	confere(f.lanca(), "com pouca vida continua a lançar")
 	await fechar()
 
 
@@ -175,7 +178,7 @@ func teste_variacoes_mudam_os_numeros_que_o_texto_diz() -> void:
 	p.heroi.escrever("estouro_seco")
 	p.heroi.escrever("cortejo_de_guerra")
 	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), snappedf(float(f.regra_de("estalar")["dano"]), 0.01)], [2.1, 35.2], "estouro seco")
-	igual(int(f.regra_de("cortejo")["calor"]), 30, "cortejo de guerra custa mais dez")
+	igual(int(f.regra_de("cortejo")["mana"]), 70, "cortejo de guerra custa mais vinte")
 	await fechar()
 
 
@@ -187,7 +190,7 @@ func teste_cova_antiga_da_um_corpo_que_serve_para_tudo() -> void:
 	p.frade.pedir("cova_antiga")
 	confere(await ate(func() -> bool: return p.corpos.size() == 1, 3.0), "não abriu")
 	var c := p.corpos[0]
-	igual([c.tipo, c.calor], [Corpo.ANTIGO, 4], "ossada antiga, de pouco calor")
+	igual(c.tipo, Corpo.ANTIGO, "ossada antiga")
 	confere(p.frade.position.distance_to(c.position) <= 6.0, "longe demais")
 	await ate(func() -> bool: return not p.frade.preso())
 	p.frade.position = c.position + Vector3(0, 0, 1)
@@ -326,7 +329,7 @@ func teste_vulneravel_leva_vinte_por_cento_a_mais() -> void:
 
 # --- passivas que mudam a luta ---
 
-func teste_livro_cheio_vigilia_e_ultimo_calor_mudam_com_a_luta() -> void:
+func teste_livro_cheio_vigilia_e_ultimo_folego_mudam_com_a_luta() -> void:
 	await abrir()
 	p.heroi.nivel = 1
 	p.heroi.nos = {"livro_cheio": 2, "vigilia_longa": 3, "ultimo_calor": 2}
@@ -341,7 +344,7 @@ func teste_livro_cheio_vigilia_e_ultimo_calor_mudam_com_a_luta() -> void:
 	igual([p.heroi.soma("dano_pct"), p.heroi.soma("reducao_dano_pct")], [6.0, 0.0], "a queda passou")
 	p.frade.vida = 30
 	await passos(2)
-	igual(p.heroi.soma("reducao_dano_pct"), 18.0, "com pouco calor leva menos")
+	igual(p.heroi.soma("reducao_dano_pct"), 18.0, "com pouca vida leva menos")
 	await fechar()
 
 
@@ -356,8 +359,10 @@ func teste_osso_teimoso_volta_e_cova_que_paga_devolve() -> void:
 	p.lacaios[0].apanhar(9999, null)
 	await jogar(3.0)
 	igual(p.contas(), 0, "outra vez, só depois de 14 s")
-	p.frade.vida = 50
-	for i in 6:
-		p.corpo_gasto(p.frade)
-	igual(p.frade.vida, 58, "dois por corpo, até oito em dez segundos")
+	var f := p.frade as Frade
+	f.vida = 50
+	f.mana = 0.0
+	for i in 12:
+		p.corpo_gasto(f)
+	igual([f.vida, roundi(f.mana)], [50, 50], "seis de mana por corpo, até 50 em cinco segundos, e vida nenhuma")
 	await fechar()

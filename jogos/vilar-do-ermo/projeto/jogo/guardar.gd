@@ -1,6 +1,6 @@
 class_name Guardar
 extends RefCounted
-## O save (user://mundo.json, versão 4): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
+## O save (user://mundo.json, versão 5): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
 ## migra os antigos em fila e nunca apaga o que não entende.
 ##
 ## O resto do jogo só conhece a partida: o dicionário de `Jornada.to_dict()`, mais `conselhos` e `venceu`.
@@ -14,10 +14,10 @@ const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 ## O que é do mundo inteiro, e não de uma região.
 const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
-const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "brasa": 0, "elites": 0,
+const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "escudo": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}}
-const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
+const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
@@ -96,6 +96,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		d = _de_2_para_3(d)
 	if _inteiro(d.get("versao"), 0) == 3 and d.get("herois") is Dictionary:
 		_de_3_para_4(d)
+	if _inteiro(d.get("versao"), 0) == 4 and d.get("herois") is Dictionary:
+		_de_4_para_5(d)
 	return d if _serve(d) else {}
 
 
@@ -141,6 +143,54 @@ static func _de_3_para_4(d: Dictionary) -> void:
 	d["versao"] = 4
 
 
+const CAMPOS_DE_5 := {"calor_maximo": "vida_maxima", "dizimo_calor": "vida_por_abate", "calor_colhido_pct": "mana_do_corpo_pct"}
+
+
+## O calor virou vida e mana: os mesmos números, com os nomes novos. A barra ganha o Estilhaço no primeiro espaço.
+static func _de_4_para_5(d: Dictionary) -> void:
+	for id: String in d["herois"]:
+		var h: Variant = d["herois"][id]
+		if not h is Dictionary:
+			continue
+		for par: Array in [["calor_fixo", "vida_fixa"], ["brasa", "escudo"]]:
+			if h.has(par[0]):
+				h[par[1]] = h[par[0]]
+				h.erase(par[0])
+		h["escudo"] = mini(_inteiro(h.get("escudo"), 0), int(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_maximo"]))
+		var barra: Variant = h.get("espacos")
+		if barra is Array and not (barra as Array).is_empty() and "estilhaco" not in barra:
+			var cabem := (barra as Array).size()
+			(barra as Array).push_front("estilhaco")
+			(barra as Array).resize(cabem)
+		if h.get("equipado") is Dictionary:
+			for peca: Variant in (h["equipado"] as Dictionary).values():
+				_peca_de_5(peca)
+		for campo: String in ["bolsa", "guardadas"]:
+			if h.get(campo) is Array:
+				for peca: Variant in h[campo]:
+					_peca_de_5(peca)
+	if d.get("mundos") is Dictionary:
+		for m: Variant in (d["mundos"] as Dictionary).values():
+			if not m is Dictionary or not m.get("regioes") is Dictionary:
+				continue
+			for r: Variant in (m["regioes"] as Dictionary).values():
+				if r is Dictionary and r.get("pendente") is Dictionary:
+					for campo: String in ["itens", "armas"]:
+						if r["pendente"].get(campo) is Array:
+							for peca: Variant in r["pendente"][campo]:
+								_peca_de_5(peca)
+	d["versao"] = 5
+
+
+static func _peca_de_5(peca: Variant) -> void:
+	if not peca is Dictionary or not peca.get("extras") is Dictionary:
+		return
+	var novos := {}
+	for campo: Variant in peca["extras"]:
+		novos[CAMPOS_DE_5.get(campo, campo)] = peca["extras"][campo]
+	peca["extras"] = novos
+
+
 static func _serve(d: Dictionary) -> bool:
 	if not (d.get("heroi") is String and d.get("herois") is Dictionary and d.get("mundos") is Dictionary):
 		return false
@@ -157,7 +207,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	var quem: String = velho.get("heroi", H1)
 	var heroi: Dictionary = p["heroi"]
 	heroi["vale_tomado"] = p.get("venceu", false)
-	heroi["brasa"] = p.get("brasa", 0)
+	heroi["escudo"] = p.get("escudo", 0)
 	heroi["exercito"] = {}
 	for campo in DO_EXERCITO:
 		heroi["exercito"][campo] = p.get(campo, 0)
@@ -166,7 +216,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	for campo in DO_MUNDO:
 		mundo[campo] = p.get(campo, TIPOS[campo])
 	var conselhos: Variant = p.get("conselhos", [])
-	for campo: String in ["heroi", "venceu", "brasa", "conselhos"] + DO_EXERCITO + DO_MUNDO:
+	for campo: String in ["heroi", "venceu", "escudo", "conselhos"] + DO_EXERCITO + DO_MUNDO:
 		p.erase(campo)
 	mundo["regioes"][regiao] = p
 	var d := {"versao": int(_r()["versao"]), "heroi": quem, "herois": {quem: heroi}, "mundos": {quem: mundo}, "conselhos": conselhos}
@@ -187,7 +237,7 @@ static func da_partida(d: Dictionary) -> Dictionary:
 	for campo in DO_MUNDO:
 		p[campo] = mundo.get(campo, TIPOS[campo])
 	p["venceu"] = heroi.get("vale_tomado", false)
-	p["brasa"] = heroi.get("brasa", 0)
+	p["escudo"] = heroi.get("escudo", 0)
 	p["conselhos"] = d.get("conselhos", [])
 	p["heroi"] = _so(heroi, TIPOS_DO_HEROI)
 	p["mundo"] = _so(p["mundo"], TIPOS_DO_MUNDO)

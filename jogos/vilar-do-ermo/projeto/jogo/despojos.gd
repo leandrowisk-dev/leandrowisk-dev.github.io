@@ -138,16 +138,16 @@ func dar(regra: Dictionary, uma_vez: bool) -> String:
 			return "um lacaio de elite, maior e mais forte, é seu"
 		regra = regra["se_ja_ha_dois"]
 	if regra.has("se_esgotar") and not uma_vez:
-		return "você sai com mais calor que o máximo"
+		return "você sai com o escudo cheio"
 	if regra.has("se_esgotar"):
 		regra = regra["se_esgotar"]
 	if regra.has("gume"):
 		luta.dar_gume(float(regra["gume"]["lacaio_dano_pct"]), float(regra["gume"]["dura_s"]))
 		return "lacaios com +%d%% de dano por %d minutos" % [int(regra["gume"]["lacaio_dano_pct"]), roundi(float(regra["gume"]["dura_s"]) / 60.0)]
-	if regra.has("calor_maximo"):
-		luta.heroi.calor_fixo += int(regra["calor_maximo"])
+	if regra.has("vida_maxima"):
+		luta.heroi.vida_fixa += int(regra["vida_maxima"])
 		luta.heroi.mudou.emit()
-		return "+%d de calor máximo para sempre" % int(regra["calor_maximo"])
+		return "+%d de vida máxima para sempre" % int(regra["vida_maxima"])
 	var item := Itens.sortear(luta.sorte, nivel(), regra["raridade_minima"], regra.get("encaixe", ""))
 	largar(item, luta.frade.position)
 	return "peça %s: %s" % [NO_FEMININO[item["raridade"]], Itens.nome(item)]

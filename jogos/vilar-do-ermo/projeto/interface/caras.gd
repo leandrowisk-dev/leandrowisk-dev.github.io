@@ -6,9 +6,9 @@ extends SubViewport
 
 const CELULA := 200.0
 const COLUNAS := 6
-const FIXAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00", "conta-1", "conta-0", "chama-1", "chama-0"]
-const NOMES := {"atacar": "Atacar", "corpo": "Corpo"}
-const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE}
+const FIXAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00", "conta-1", "conta-0", "vida-1", "vida-0", "esquivar-1", "esquivar-0", "beber-1", "beber-0"]
+const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "esquivar": "Esquiva", "beber": "Poção"}
+const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
 const COR_DE_HABILIDADE := Color(0.62, 0.8, 1.0)
 const FURO := Color(0.12, 0.11, 0.12)
 
@@ -72,11 +72,11 @@ func _desenhar(em: Node2D) -> void:
 					em.draw_arc(meio, 66.0, 0, TAU, 48, Color(0.6, 0.55, 0.47), 17.0, true)
 			"estado":
 				_estado(em, meio, partes[1])
-			"chama":
+			"vida":
 				var viva := partes[1] == "1"
 				em.draw_circle(meio, 94.0, Estilo.FUNDO, true, -1.0, true)
-				em.draw_arc(meio, 90.0, 0, TAU, 64, Estilo.BORDA if viva else Estilo.CALOR_BAIXO, 9.0, true)
-				em.draw_colored_polygon(Estilo.chama(meio + Vector2(0, 3), 62.0), Estilo.CALOR if viva else Estilo.CALOR_BAIXO)
+				em.draw_arc(meio, 90.0, 0, TAU, 64, Estilo.BORDA if viva else Estilo.VIDA_BAIXA, 9.0, true)
+				_coracao(em, meio, 58.0, Estilo.VIDA.lightened(0.1) if viva else Estilo.VIDA_BAIXA)
 			_:
 				_botao(em, canto, partes[0], partes[1])
 
@@ -125,9 +125,24 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 			em.draw_line(c + Vector2(-17, 15) * u, c + Vector2(11, -11) * u, tom, 5.0 * u, true)
 			em.draw_circle(c + Vector2(14, -14) * u, 7.0 * u, tom, true, -1.0, true)
 			em.draw_arc(c + Vector2(-8, 8) * u, 31.0 * u, -0.35, 0.75, 14, tom, 3.5 * u, true)
-		"corpo":  # caveira subindo (toque) e chama (segurar): cada uma acende se servir
+		"esquivar":  # um vulto que sai de lado, e o rasto dele
+			em.draw_circle(c + Vector2(13, -17) * u, 7.5 * u, tom, true, -1.0, true)
+			em.draw_colored_polygon(PackedVector2Array([c + Vector2(8, -9) * u, c + Vector2(20, -7) * u, c + Vector2(12, 17) * u, c + Vector2(-9, 17) * u]), tom)
+			for i in 3:
+				em.draw_line(c + Vector2(-31, -10 + i * 11) * u, c + Vector2(-12 + i * -2, -10 + i * 11) * u, tom, 4.5 * u, true)
+		"beber":  # frasco com o que há dentro
+			em.draw_colored_polygon(Estilo.frasco(c, 27.0 * u), Color(0.92, 0.88, 0.8) if aceso else Estilo.APAGADO)
+			em.draw_circle(c + Vector2(0, 6) * u, 16.5 * u, Color(0.8, 0.1, 0.12) if aceso else Color(0.3, 0.27, 0.27), true, -1.0, true)
+			em.draw_circle(c + Vector2(-6, 0) * u, 4.0 * u, Color(1, 1, 1, 0.7 if aceso else 0.25), true, -1.0, true)
+			em.draw_line(c + Vector2(-11, -28) * u, c + Vector2(11, -28) * u, Color(0.6, 0.42, 0.25) if aceso else Estilo.APAGADO, 6.0 * u, true)
+		"estilhaco":  # lasca comprida, para cima e para a direita, com o rasto
+			em.draw_colored_polygon(PackedVector2Array([c + Vector2(27, -23) * u, c + Vector2(9, 5) * u, c + Vector2(-5, -9) * u]), tom)
+			em.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -9) * u, c + Vector2(9, 5) * u, c + Vector2(-12, 12) * u]), Color(tom, 0.75))
+			for d: Vector2 in [Vector2(-9, -2), Vector2(2, 9), Vector2(-4, 4)]:
+				em.draw_line(c + (d + Vector2(-6, 6)) * u, c + (d + Vector2(-20, 20)) * u, Color(tom, 0.7), 3.5 * u, true)
+		"corpo":  # caveira subindo (toque) e a mana (segurar): cada uma acende se servir
 			_caveira(em, c + Vector2(-13, 0) * u, u * 0.95, Estilo.VERDE if estado[0] == "1" else Estilo.APAGADO)
-			em.draw_colored_polygon(Estilo.chama(c + Vector2(20, 0) * u, 14.0 * u), Estilo.CALOR if estado[1] == "1" else Estilo.APAGADO)
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(20, 0) * u, 14.0 * u), Estilo.MANA.lightened(0.2) if estado[1] == "1" else Estilo.APAGADO)
 			em.draw_colored_polygon(Estilo.chama(c + Vector2(20, 5) * u, 6.5 * u), Color(FURO, 0.85))
 		"avancar":  # três pontas para a frente
 			for x: float in [-16.0, 0.0, 16.0]:
@@ -149,8 +164,15 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var fonte := ThemeDB.fallback_font
 	var letra := 36 if acao in ["atacar", "corpo"] else 38
 	var onde := canto + Vector2(0, CELULA * 0.78)
+	letra = mini(letra, floori(letra * CELULA * 0.8 / fonte.get_string_size(nome(acao), HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x))  # nome comprido não encosta no aro
 	em.draw_string_outline(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, 10, Color(0.03, 0.03, 0.04, 0.8))
 	em.draw_string(fonte, onde, nome(acao), HORIZONTAL_ALIGNMENT_CENTER, CELULA, letra, Estilo.TEXTO if aceso else Estilo.APAGADO)
+
+
+func _coracao(em: Node2D, c: Vector2, r: float, tom: Color) -> void:
+	for lado: float in [-1.0, 1.0]:
+		em.draw_circle(c + Vector2(0.42 * lado, -0.28) * r, 0.5 * r, tom, true, -1.0, true)
+	em.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.87, -0.06) * r, c + Vector2(0, -0.35) * r, c + Vector2(0.87, -0.06) * r, c + Vector2(0, 0.95) * r]), tom)
 
 
 func _caveira(em: Node2D, c: Vector2, u: float, tom: Color) -> void:

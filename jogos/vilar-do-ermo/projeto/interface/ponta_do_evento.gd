@@ -15,7 +15,7 @@ func _escutar() -> void:
 
 func _alvo() -> Vector3:
 	if ensaio:
-		_texto = "O Transbordo em 0123456789: m"
+		_texto = "A Maré dos mortos em 0123456789: m"
 		return frade.global_position + Vector3(-200, 0, 60)
 	if not is_instance_valid(jornada) or jornada.regente.agora == null or jornada.sem_luta < 1.0:
 		return Vector3.INF

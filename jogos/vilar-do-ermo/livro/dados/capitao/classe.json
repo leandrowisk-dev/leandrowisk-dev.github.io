@@ -8,9 +8,9 @@
  "vilania": "A vila não lhe deve nada, e ele sabe. Também sabe que bastava dispensar os homens",
  "rezadeira": "Estás dispensado",
  "recurso": {
-  "nome": "Compasso, de 0 a 8",
-  "ganha": "1 por golpe que acerta no tempo do tambor",
-  "gasta": "Ordens de formação. Parado, desce 1 por segundo"
+  "nome": "Fúria, de 0 a 100",
+  "ganha": "Cada golpe que acerta, e o dobro no tempo do tambor",
+  "gasta": "Ordens de formação. Fora da luta, cai sozinha"
  },
  "conquista": "Os quatro em cunha são o aríete: a tranqueira cai a pancada, e o sino é tomado de assalto",
  "como_ergue": "Não ergue ninguém: só os da companhia dele, que chama pelo posto. A terra leva um corpo e devolve um soldado, com a arma desse corpo",

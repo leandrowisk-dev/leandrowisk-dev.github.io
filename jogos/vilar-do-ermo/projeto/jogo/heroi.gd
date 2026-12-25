@@ -17,10 +17,12 @@ var pontos := 0
 var nos: Dictionary = {}
 ## Habilidade emprestada no marco, antes de gastar o ponto. "" = nenhuma.
 var provando := ""
+## [espaço, habilidade] que saiu da barra para dar lugar à que ele prova.
+var _emprestou: Array = []
 var equipado: Dictionary = {}
 var bolsa: Array[Dictionary] = []
-## Calor máximo que não vem de nível nem de peça: nomes arrancados, velas da ermida.
-var calor_fixo := 0
+## Vida máxima que não vem de nível nem de peça: vilas expulsas, velas da ermida.
+var vida_fixa := 0
 ## Contas que as cidades deram. Só sobe: cidade perdida não leva a conta embora.
 var contas_ganhas := 0
 ## Cidades que já pagaram a conta dele. Tomar de novo a mesma não paga outra vez.
@@ -113,8 +115,6 @@ func _do_caminho(em: Array[Dictionary], campo: String, regra: Dictionary) -> voi
 			_por(em, "caminho", (float(regra.get("lacaio_dano_vezes", 1.0)) - 1.0) * 100.0)
 		"dano_pct":
 			_por(em, "caminho", (float(regra.get("golpe_vezes", 1.0)) - 1.0) * 100.0)
-		"dizimo_calor":
-			_por(em, "caminho", float(regra.get("dizimo_calor", 0.0)))
 
 
 ## O que faz crescer as habilidades: nível e peças como no golpe; na árvore, só o que é delas.
@@ -161,8 +161,12 @@ func ganhar_conta_de(lugar: String) -> void:
 		contas_ganhas += int(_r["exercito"]["conta_por_conquista"])
 
 
-func calor_maximo() -> int:
-	return int(_c["recurso"]["maximo"]) + calor_fixo + roundi(soma("calor_maximo"))
+func vida_maxima() -> int:
+	return roundi((int(_c["vida"]) + vida_fixa + roundi(soma("vida_maxima"))) * vezes("vida_maxima_pct"))
+
+
+func mana_maxima() -> int:
+	return int(_c["recurso"]["maximo"]) + roundi(soma("mana_maxima"))
 
 
 func dano() -> int:
@@ -171,10 +175,6 @@ func dano() -> int:
 
 func chance_de_critico() -> float:
 	return float(Dados.tabela("combate")["critico"]["chance_base_pct"]) + soma("critico_chance_pct")
-
-
-func dizimo() -> int:
-	return int(_r["exercito"]["dizimo_calor"]) + roundi(soma("dizimo_calor"))
 
 
 # --- experiência ---
@@ -308,7 +308,7 @@ func falta_para(id: String, no_marco := true) -> String:
 		var n := int(i["gastos"]) - postos
 		return "Gaste antes mais %d %s na árvore" % [n, "pontos" if n > 1 else "ponto"]
 	if sai != "" and not no_marco:
-		return "Para trocar por este, vá a um marco"
+		return "Para trocar por este, vá a um Santuário"
 	if pontos + (custo(sai) if sai != "" else 0) < custo(id):
 		return "Você não tem ponto: suba de nível"
 	return ""
@@ -346,11 +346,18 @@ func raspar() -> int:
 func provar(habilidade: String) -> void:
 	if habilidade == provando or habilidade != "" and (grau(habilidade) > 0 or nivel < Arvore.nivel(habilidade)):
 		return
+	if not _emprestou.is_empty() and espacos[_emprestou[0]] == provando:  # devolve o lugar a quem estava nele
+		espacos[_emprestou[0]] = _emprestou[1]
+	_emprestou = []
 	provando = habilidade
 	if habilidade == "":
 		_barra_da_classe()
 	else:
 		_por_na_barra_se_couber(habilidade)
+		if habilidade not in espacos:  # barra cheia: o último espaço à mostra
+			var ultimo := Arvore.espacos(nivel) - 1
+			_emprestou = [ultimo, espacos[ultimo]]
+			espacos[ultimo] = habilidade
 	mudou.emit()
 
 
@@ -468,7 +475,7 @@ func ganho_ao_vestir(item: Dictionary) -> float:
 
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
-		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "calor_fixo": calor_fixo, "contas_ganhas": contas_ganhas,
+		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
 		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate()}
 
 
@@ -485,7 +492,7 @@ func from_dict(d: Dictionary) -> void:
 	nivel = clampi(int(d.get("nivel", 1)), 1, int(_r["nivel"]["maximo_fatia_2"]))
 	xp = maxi(int(d.get("xp", 0)), 0)
 	pontos = maxi(int(d.get("pontos", 0)), 0)
-	calor_fixo = int(d.get("calor_fixo", 0))
+	vida_fixa = int(d.get("vida_fixa", 0))
 	contas_ganhas = maxi(int(d.get("contas_ganhas", 0)), 0)
 	fome = clampi(int(d.get("fome", 0)), 0, int(Dados.tabela("eventos")["fome"]["cheia"]))
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()

@@ -28,22 +28,22 @@
   },
   "sem_preco": ["sopro"],
   "cidade_se_prepara": {
-    "desde_inverno": 2,
+    "desde_tormento": 2,
     "parte_do_dano": 0.45,
     "parte_das_pessoas": 0.33
   },
   "deles": {
-    "desde_inverno": 1,
+    "desde_tormento": 1,
     "fornada": "fogo",
     "cravo": "fogo",
     "rezadeira": "luz"
   },
   "manda": {
-    "golpe": ["arma", "caminho", "osso"],
-    "habilidade": ["rubrica", "caminho", "nascenca"]
+    "golpe": ["arma", "especializacao", "osso"],
+    "habilidade": ["essencia", "especializacao", "nascenca"]
   },
   "cidades": {
-    "desde_inverno": 1,
+    "desde_tormento": 1,
     "casal": {"icones": ["fogo"], "peso": {"fornada": 2.0}},
     "vilar": {"icones": ["luz"], "anel_a_cada_s": 30.0},
     "pedralva": {"icones": ["fogo", "luz"], "rezadeira_a_cada_emboscadas": 2}

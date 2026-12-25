@@ -237,7 +237,8 @@ func teste_forno_passa_do_maximo_e_sair_interrompe_as_ondas() -> void:
 	igual(j.uso_aqui(), "Aquecer", "botão")
 	await _usar()
 	await _ate(func() -> bool: return a.tempo >= 6.0, 8.0)
-	confere(j.frade.vida > j.frade.vida_maxima, "calor %d de %d" % [j.frade.vida, j.frade.vida_maxima])
+	confere(absf((j.frade as Frade).escudo - 12.0) <= 2.0, "escudo %.0f aos 6 s" % (j.frade as Frade).escudo)
+	igual(j.frade.vida, j.frade.vida_maxima, "o forno não cura")
 	igual(a._onda, 1, "ondas em 6 s")
 	j.levar_para(a.centro + Vector3(0, 0, 11))
 	await _passos(100)
@@ -250,31 +251,34 @@ func teste_forno_passa_do_maximo_e_sair_interrompe_as_ondas() -> void:
 	await _fechar()
 
 
-func teste_brasa_tem_teto_e_esfria() -> void:
+func teste_escudo_tem_teto_apanha_primeiro_e_acaba() -> void:
 	var a := await _abrir("carvoaria_do_cepo")
 	var f := j.frade as Frade
+	var teto := float(a.regra()["escudo_maximo"])
+	f.vida = 50
 	for i in 200:
-		f.aquecer(1, int(a.regra()["brasa_maxima"]))
-	igual(f.vida, f.vida_maxima + 60, "teto")
-	f.mudar_calor(10)
-	igual(f.vida, f.vida_maxima + 60, "calor comum não sobe acima, nem corta a brasa")
-	await _passos(60 * 4)
-	confere(absi(f.brasa() - 58) <= 1, "4 s depois: %d" % f.brasa())
+		f.ganhar_escudo(1.0, teto, 3.0)
+	igual([f.vida, f.escudo], [50, 40.0], "teto, e a vida não mexe")
 	f._imune = 0.0
 	f.apanhar(30, null)
-	confere(absi(f.brasa() - 28) <= 1, "o golpe tira da brasa: %d" % f.brasa())
+	igual([f.vida, f.escudo], [50, 10.0], "o golpe tira do escudo")
+	f._imune = 0.0
+	f.apanhar(30, null)
+	igual([f.vida, f.escudo], [30, 0.0], "e o que passa tira da vida")
+	f.ganhar_escudo(20.0, teto, 3.0)
+	await _passos(60 * 3 + 5)
+	igual(f.escudo, 0.0, "acabou o tempo")
 	await _fechar()
 
 
 func teste_forno_frio_da_metade_e_ninguem_vem() -> void:
 	var a := await _abrir("carvoaria_do_cepo") as AtividadeCarvoaria
 	_esfriar(a)
-	j.frade.vida = 1
 	j.levar_para(a.ponto("usar"))
 	await _usar()
 	await _ate(func() -> bool: return a.tempo >= 11.0, 14.0)
 	igual(a.chamados.size(), 0, "ondas no frio")
-	confere(absi(a.ganho - 27) <= 1, "ganhou %d em 11 s" % a.ganho)
+	confere(absi(a.ganho - 11) <= 1, "ganhou %d em 11 s" % a.ganho)
 	await _fechar()
 
 
@@ -397,7 +401,7 @@ func teste_anta_nao_prende_lacaio_no_corredor() -> void:
 
 # --- ermida ---
 
-func teste_ermida_lacaio_nao_entra_e_calor_para_em_um() -> void:
+func teste_ermida_lacaio_nao_entra_e_vida_para_em_um() -> void:
 	var a := await _abrir("ermida_da_charneca", 7) as AtividadeErmida
 	a.guarda = Bando.novo(j, "ninguem", Vector2.ZERO, 0)
 	a.guarda.fase = Bando.Fase.VENCIDO
@@ -409,34 +413,34 @@ func teste_ermida_lacaio_nao_entra_e_calor_para_em_um() -> void:
 		for l in j.lacaios:
 			menor = minf(menor, l.position.distance_to(a.centro))
 	confere(menor >= a.raio - 0.05, "um lacaio entrou: a %.2f m do meio" % menor)
-	igual(j.frade.vida, 1, "calor de quem fica lá")
+	igual(j.frade.vida, 1, "vida de quem fica lá")
 	confere(j.frade.vivo(), "o lugar o matou")
 	igual(j.lacaios.size(), 7, "os lacaios continuam lá fora")
 	await _fechar()
 
 
-func teste_ermida_fria_entra_com_todos_e_nao_perde_calor() -> void:
+func teste_ermida_fria_entra_com_todos_e_nao_perde_vida() -> void:
 	var a := await _abrir("ermida_da_charneca", 3)
 	_esfriar(a)
 	j.frade.vida = 50
 	await _andar(a.ponto("usar"))
 	await _passos(120)
-	igual(j.frade.vida, 50, "calor")
+	igual(j.frade.vida, 50, "vida")
 	confere(j.lacaios.any(func(l: Lacaio) -> bool: return l.position.distance_to(a.centro) < 7.0), "o exército ficou fora")
 	await _fechar()
 
 
-func teste_ermida_cinco_velas_a_tempo_dao_calor_maximo() -> void:
+func teste_ermida_cinco_velas_a_tempo_dao_vida_maxima() -> void:
 	var a := await _abrir("ermida_da_charneca") as AtividadeErmida
 	a.guarda = Bando.novo(j, "ninguem", Vector2.ZERO, 0)
 	a.guarda.fase = Bando.Fase.VENCIDO
-	var antes := j.heroi.calor_maximo()
+	var antes := j.heroi.vida_maxima()
 	for i in 5:
 		await _andar(a.ponto("vela", i), 1.0, 1.3)
 		igual(j.uso_aqui(), "Apagar", "vela %d" % i)
 		await _usar()
 	igual(a.estado, Atividade.Estado.FEITA, "andando de verdade dá tempo")
-	igual(j.heroi.calor_maximo(), antes + 5, "calor máximo")
+	igual(j.heroi.vida_maxima(), antes + 5, "vida máxima")
 	await _fechar()
 
 
@@ -644,7 +648,7 @@ func teste_cidade_tomada_muda_a_regra() -> void:
 	await _fechar()
 
 
-func teste_salva_feitos_espera_gume_brasa_e_elite() -> void:
+func teste_salva_feitos_espera_gume_escudo_e_elite() -> void:
 	var a := await _abrir("ermida_da_charneca", 1)
 	a.comecar()
 	a.acabar()
@@ -654,10 +658,10 @@ func teste_salva_feitos_espera_gume_brasa_e_elite() -> void:
 	f.zerar(300.0)
 	j.dar_gume(20.0, 100.0)
 	j.nascer_do_marco(j.frade.position, true)
-	(j.frade as Frade).mudar_calor(999)
-	(j.frade as Frade).aquecer(40, 60)
+	(j.frade as Frade).mudar_vida(999)
+	(j.frade as Frade).ganhar_escudo(30.0, 40.0, 60.0)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
-	var maximo := j.heroi.calor_maximo()
+	var maximo := j.heroi.vida_maxima()
 	await _fechar()
 	j = Jornada.nova({"regiao": _regiao, "cenario": false, "salvo": d})
 	add_child(j)
@@ -666,8 +670,8 @@ func teste_salva_feitos_espera_gume_brasa_e_elite() -> void:
 	confere(not j.terreno.fechadas.has("anta_da_moura_porta"), "a pedra da anta continua aberta")
 	confere(absf(j.atividades.de("carvoaria_do_cepo").espera - 300.0) < 1.0, "o forno ainda descansa")
 	confere(absf(j.gume_s - 100.0) < 1.0 and j.gume_pct == 20.0, "gume %.0f" % j.gume_s)
-	igual(j.heroi.calor_maximo(), maximo, "calor máximo")
-	confere(absi((j.frade as Frade).brasa() - 40) <= 1, "brasa %d" % (j.frade as Frade).brasa())
+	igual(j.heroi.vida_maxima(), maximo, "vida máxima")
+	igual(roundi((j.frade as Frade).escudo), 30, "escudo")
 	igual(j.lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size(), 1, "elite")
 	await _fechar()
 
@@ -761,7 +765,7 @@ func teste_a_comporta_nao_fala_de_lenha() -> void:
 func teste_o_mapa_diz_o_que_falta() -> void:
 	var a := await _abrir("ermida_da_charneca")
 	confere("Por fazer." in TextosDosLugares.no_mapa(a, false), "por fazer")
-	confere("\n".join(TextosDosLugares.no_mapa(a, false)).contains("Prêmio: +5 de calor máximo"), "prêmio")
+	confere("\n".join(TextosDosLugares.no_mapa(a, false)).contains("Prêmio: +5 de vida máxima"), "prêmio")
 	a.comecar()
 	a.zerar(65.0)
 	confere("Abre de novo em 1:05." in TextosDosLugares.no_mapa(a, false), "relógio")

@@ -1,18 +1,18 @@
 extends "res://testes/caso_de_partida.gd"
-## Critérios 2 a 6 do GDD: erguer e colher, com as bordas.
+## O modo "botao" (regras.json, erguer.modo): erguer e colher à mão, com as bordas.
 
 
-func teste_erguer_cobra_ocupa_conta_e_o_lacaio_luta_sozinho() -> void:
+func teste_erguer_ocupa_conta_nao_custa_nada_e_o_lacaio_luta_sozinho() -> void:
 	await abrir()
 	var corpo: Corpo = await por_corpo("restolha")
 	var antes := p.frade.vida
 	p.frade.pedir("erguer")
 	igual(p.frade.ator.acao, "summon", "ação")
 	await jogar(0.72)
-	igual(p.frade.vida, antes, "calor antes do efeito")
+	igual(p.frade.vida, antes, "vida antes do efeito")
 	igual(p.contas(), 0, "contas antes do efeito")
 	await jogar(0.14)
-	igual(p.frade.vida, antes - int(r["erguer"]["custo_calor"]), "calor depois do efeito")
+	igual([p.frade.vida, (p.frade as Frade).mana], [antes, 100.0], "vida e mana depois do efeito")
 	igual(p.contas(), 1, "contas depois do efeito")
 	confere(corpo.gasto, "o corpo devia afundar")
 	confere(not p.lacaios[0].pronto, "o lacaio ainda nasce")
@@ -52,7 +52,7 @@ func teste_apanhar_antes_do_efeito_desfaz_o_chamado() -> void:
 	igual(corpo.resta, 0.5, "relógio do corpo parado durante o chamado")
 	var antes := p.frade.vida
 	p.frade.apanhar(10, inimigo)
-	igual(p.frade.vida, antes - 10, "calor: só o golpe")
+	igual(p.frade.vida, antes - 10, "vida: só o golpe")
 	igual(p.frade.ator.acao, "hit", "ação")
 	igual(p.contas(), 0, "contas")
 	confere(corpo.usavel(), "o corpo devia continuar servindo")
@@ -71,7 +71,7 @@ func teste_apanhar_depois_do_efeito_nao_impede_o_lacaio() -> void:
 	await jogar(0.85)
 	var antes := p.frade.vida
 	p.frade.apanhar(10, inimigo)
-	igual(p.frade.vida, antes - 10, "calor")
+	igual(p.frade.vida, antes - 10, "vida")
 	igual(p.frade.ator.acao, "summon", "não tropeça")
 	await jogar(1.4)
 	confere(p.contas() == 1 and p.lacaios[0].pronto, "o lacaio devia nascer mesmo assim")
@@ -85,7 +85,7 @@ func teste_atacar_desiste_do_chamado_so_antes_do_efeito() -> void:
 	await jogar(0.5)
 	p.frade.pedir("atacar")
 	igual(p.frade.ator.acao, "attack", "ação ao desistir")
-	igual(p.frade.vida, p.frade.vida_maxima, "calor ao desistir")
+	igual(p.frade.vida, p.frade.vida_maxima, "vida ao desistir")
 	confere(corpo.usavel(), "o corpo fica")
 	await jogar(0.7)
 	p.frade.pedir("erguer")
@@ -109,7 +109,7 @@ func teste_contas_cheias_recusam() -> void:
 	p.frade.pedir("erguer")
 	igual(recusas[0], 1, "recusas")
 	confere(p.frade.ator.acao != "summon", "não devia chamar")
-	igual(p.frade.vida, antes, "calor")
+	igual(p.frade.vida, antes, "vida")
 	p.lacaios[0].apanhar(999, null)
 	igual(p.contas(), 2, "contas liberadas na hora")
 	igual(p.corpos.size(), 1, "lacaio não deixa corpo")
@@ -120,22 +120,10 @@ func teste_contas_cheias_recusam() -> void:
 	await fechar()
 
 
-func teste_sem_calor_ou_sem_corpo_recusa() -> void:
+func teste_sem_corpo_recusa() -> void:
 	await abrir()
 	p.frade.pedir("erguer")
 	confere(p.frade.ator.acao != "summon", "chamou sem corpo")
-	await por_corpo("restolha")
-	p.frade.vida = int(r["erguer"]["custo_calor"])
-	p.frade.pedir("erguer")
-	confere(p.frade.ator.acao != "summon", "chamou sem calor")
-	p.frade.vida += 1
-	p.frade.pedir("erguer")
-	igual(p.frade.ator.acao, "summon", "com 1 de sobra pode")
-	p.frade.vida -= 1  # o calor mudou no meio
-	await jogar(1.1)
-	igual(p.contas(), 0, "contas quando o calor falta na hora")
-	igual(p.frade.vida, int(r["erguer"]["custo_calor"]), "nada é gasto")
-	confere(p.corpos[0].usavel(), "o corpo fica")
 	await fechar()
 
 
@@ -154,48 +142,48 @@ func teste_cair_durante_o_chamado_e_derrota() -> void:
 	await fechar()
 
 
-func teste_colher_devolve_o_calor_de_cada_corpo_ate_o_maximo() -> void:
+func teste_colher_da_mana_e_nao_da_vida() -> void:
 	await abrir()
+	var f := p.frade as Frade
 	for tipo: String in ["cepo", "restolha"]:
-		var vale := int(r["inimigos"][tipo]["calor_do_corpo"])
 		var corpo: Corpo = await por_corpo(tipo)
-		p.frade.vida = 30
-		p.frade.pedir("colher")
+		f.vida = 30
+		f.mana = 20.0
+		f.pedir("colher")
 		await jogar(0.5)
-		igual(p.frade.vida, 30, "%s: calor antes da hora" % tipo)
+		confere(f.mana < 25.0, "%s: mana antes da hora" % tipo)
 		await jogar(0.2)
-		igual(p.frade.vida, 30 + vale, "%s: calor depois" % tipo)
+		confere(absf(f.mana - 30.0) < 1.5, "%s: mana depois: %.1f" % [tipo, f.mana])
+		igual(f.vida, 30, "%s: corpo não dá vida" % tipo)
 		confere(corpo.gasto, "%s: o corpo devia sumir" % tipo)
 		await jogar(0.8)
-		corpo = await por_corpo(tipo)
-		p.frade.vida = p.frade.vida_maxima - 5
-		p.frade.pedir("colher")
-		await jogar(0.8)
-		igual(p.frade.vida, p.frade.vida_maxima, "%s: não passa do máximo" % tipo)
-		await jogar(0.8)
 	await por_corpo("cepo")
-	p.frade.pedir("colher")
-	confere(p.frade.ator.acao != "cast", "de calor cheio, recusa")
+	f.mana = 100.0
+	f.pedir("colher")
+	confere(f.ator.acao != "cast", "de mana cheia, recusa")
 	await fechar()
 
 
 func teste_apanhar_interrompe_a_colheita_so_antes_da_hora() -> void:
 	await abrir()
+	var f := p.frade as Frade
 	var corpo: Corpo = await por_corpo("cepo")
 	var inimigo := p.criar_campones("restolha", Vector3(5, 0, -3), true)
-	p.frade.vida = 40
-	p.frade.pedir("colher")
+	f.vida = 40
+	f.mana = 0.0
+	f.pedir("colher")
 	await jogar(0.4)
-	p.frade.apanhar(10, inimigo)
+	f.apanhar(10, inimigo)
 	await jogar(0.5)
-	igual(p.frade.vida, 30, "calor interrompido")
-	confere(corpo.usavel(), "o corpo fica")
+	igual(f.vida, 30, "vida interrompida")
+	confere(f.mana < 4.0 and corpo.usavel(), "o corpo fica, e nada entra")
 	await jogar(2.2)
-	p.frade.pedir("colher")
+	f.pedir("colher")
 	await jogar(0.6)
-	p.frade.apanhar(10, inimigo)
-	igual(p.frade.ator.acao, "cast", "depois da hora não tropeça")
-	igual(p.frade.vida, 30 + int(r["inimigos"]["cepo"]["calor_do_corpo"]) - 10, "calor")
+	f.apanhar(10, inimigo)
+	igual(f.ator.acao, "cast", "depois da hora não tropeça")
+	igual(f.vida, 20, "vida")
+	confere(f.mana > 8.0 + 3.0 * 3.2, "mana %.1f" % f.mana)
 	await fechar()
 
 

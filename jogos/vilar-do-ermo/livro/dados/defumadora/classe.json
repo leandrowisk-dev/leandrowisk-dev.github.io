@@ -8,9 +8,9 @@
  "vilania": "A porta fechada pagava melhor. Diz que cumpria ordens. Ninguém lhas deu",
  "rezadeira": "A porta está aberta",
  "recurso": {
-  "nome": "Fumo",
-  "ganha": "Queimar ervas, palha e roupa velha",
-  "gasta": "Cada nuvem gasta; sem nuvem, não há mortos"
+  "nome": "Brasa, de 0 a 100",
+  "ganha": "Cada golpe que acerta. Acima de 80, tudo o que é dela bate mais forte",
+  "gasta": "As habilidades. Parar apaga: sem bater, a Brasa desce. O fumo é um efeito no chão, e não um recurso"
  },
  "conquista": "O fumo entra pelas frestas: os defensores saem porque já não veem, e os mortos dela desmancham a barricada por dentro",
  "como_ergue": "Todos os corpos dentro da nuvem levantam-se; fora dela, caem",

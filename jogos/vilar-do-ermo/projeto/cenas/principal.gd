@@ -21,6 +21,8 @@ var aquecimento := Aquecimento.new()
 var fase := Fase.AQUECENDO
 var _salvo_ha := 0.0
 var _espera_escolha := 0.0
+## As opções do Santuário que estão na tela.
+var _no_santuario: Array[String] = []
 var _lugar := ""
 var _regra_salvar: Dictionary = Dados.tabela("rpg")["salvar"]
 var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
@@ -56,6 +58,7 @@ func _ready() -> void:
 	hud.arvore.pediu_bolsa.connect(_mostrar_bolsa)
 	hud.ficha.pediu_arvore.connect(abrir_arvore)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
+	Eventos.santuario_abriu.connect(_abrir_santuario)
 	_escutar()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
@@ -97,7 +100,7 @@ func _escutar() -> void:
 		hud.voz.esquecer(Voz.Ordem.LUGAR, "Nível ")
 		hud.anunciar("Nível %d" % n, Estilo.VERDE))
 	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome, Estilo.TEXTO, 1.9, NOME_ESPERA_S))
-	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % _quem_foi(quem), Estilo.CALOR_BAIXO.lightened(0.25)))
+	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s derrubou você" % _quem_foi(quem), Estilo.VIDA_BAIXA.lightened(0.25)))
 	Eventos.voltou.connect(func() -> void:
 		camera.saltar()
 		_guardar())
@@ -280,8 +283,8 @@ func _contar_da_guerra() -> void:
 		elif partida.mundo.tomado(id):
 			f.selos[id] = "sem nomes"
 	if g.tregua():
-		f.alto = "Trégua: %s" % TextosDaGuerra.relogio(g.falta)
-		mapa.das_cidades[Jornada.MOSTEIRO] = [f.alto + ".", "No marco daqui, segure Corpo e ela acaba já."]
+		f.alto = "Descanso: %s" % TextosDaGuerra.relogio(g.falta)
+		mapa.das_cidades[Jornada.MOSTEIRO] = [f.alto + ".", "No Santuário daqui, chame-os e ele acaba já."]
 	f.evento = {}
 	var ev := partida.regente.agora
 	if ev:
@@ -375,7 +378,21 @@ func _abrir_escolha() -> void:
 		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"], p.get("de_novo", false))
 
 
+func _abrir_santuario(opcoes: Array[String]) -> void:
+	if fase != Fase.JOGANDO or partida.acabou():
+		return
+	_no_santuario = opcoes
+	_parar(Fase.ESCOLHA, false)
+	hud.escolha.abrir_santuario(opcoes)
+
+
 func _escolheu_cartao(i: int) -> void:
+	if not _no_santuario.is_empty():
+		var qual: String = _no_santuario[i] if i < _no_santuario.size() else ""
+		_no_santuario = []
+		_comecar()
+		partida.fazer_no_santuario(qual)
+		return
 	if partida.despojos.pendente.has("evento"):
 		partida.despojos.escolher_encaixe(Itens.ENCAIXES[i])
 		_comecar()
@@ -539,11 +556,37 @@ func sem_aquecer() -> Array[String]:
 	return aquecimento.sem_aquecer() if fase != Fase.AQUECENDO else ([] as Array[String])
 
 
-func calor() -> int:
+func vida() -> int:
 	return partida.frade.vida
 
 
-func calor_maximo() -> int:
+func mana() -> int:
+	return floori((partida.frade as Frade).mana)
+
+
+func pocoes() -> int:
+	return (partida.frade as Frade).pocoes
+
+
+func escudo() -> int:
+	return roundi((partida.frade as Frade).escudo)
+
+
+func esquivando() -> bool:
+	return (partida.frade as Frade).esquivando()
+
+
+func por_mana(quanto: int) -> void:
+	(partida.frade as Frade).mana = 0.0
+	(partida.frade as Frade).ganhar_mana(float(quanto))
+
+
+func gastar_pocoes() -> void:
+	(partida.frade as Frade).pocoes = 0
+	(partida.frade as Frade).contar_pocoes()
+
+
+func vida_maxima() -> int:
 	return partida.frade.vida_maxima
 
 
@@ -601,7 +644,7 @@ func por_corpo_a_frente() -> void:
 
 
 func corpo_ao_alcance() -> bool:
-	return pode_andar() and (partida.frade as Frade).pode_erguer()
+	return pode_andar() and partida.corpo_perto(partida.frade.position, float(Dados.tabela("regras")["erguer"]["sozinho"]["raio_m"])) != null
 
 
 func pode_andar() -> bool:
@@ -676,8 +719,8 @@ func ler_salvo(campo: String) -> bool:
 	return Guardar.ler().has(campo)
 
 
-func perder_calor(quanto: int) -> void:
-	(partida.frade as Frade).mudar_calor(-quanto)
+func perder_vida(quanto: int) -> void:
+	(partida.frade as Frade).mudar_vida(-quanto)
 
 
 ## O último golpe: a morte pelo caminho normal.
@@ -857,6 +900,36 @@ func encher_dobre() -> void:
 
 
 ## Gente parada em volta, para foto e para conferir os botões sem depender da sorte.
+## Bonecos em fila, longe do braço: para a lasca atravessar.
+func montar_alvos(quantos: int, a_m: float) -> void:
+	for i in int(quantos):
+		_boneco("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(0, 0, -float(a_m) - i * 1.1))
+
+
+func estilhaco_no_ar() -> bool:
+	return partida.get_children().any(func(n: Node) -> bool: return n is Estilhaco and not n.is_queued_for_deletion())
+
+
+## Quantas pessoas a lasca que está no ar já pegou.
+func estilhaco_pegou() -> int:
+	for n in partida.get_children():
+		if n is Estilhaco:
+			return (n as Estilhaco).pegos.size()
+	return 0
+
+
+func dar_escudo(quanto: int) -> void:
+	(partida.frade as Frade).ganhar_escudo(float(quanto), 40.0, 60.0)
+
+
+## Põe-no em cima do corpo que há no chão, para o recolher ao passar.
+func a_volta_do_corpo() -> void:
+	for c in partida.corpos:
+		if c.usavel():
+			partida.frade.position = c.position + Vector3(0.6, 0, 0)
+			return
+
+
 func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
 	for i in int(quantos):
 		var a := deg_to_rad(-60.0 + 120.0 * i / maxf(quantos - 1, 1))
@@ -1111,8 +1184,8 @@ func mo_na_marca() -> bool:
 	return m.girando() and (m.volta > 0.93 or m.volta < 0.02) and not partida.frade.preso()
 
 
-func brasa_alta() -> bool:
-	return (partida.frade as Frade).brasa() >= 10
+func escudo_alto() -> bool:
+	return (partida.frade as Frade).escudo >= 10.0
 
 
 func ela_corre() -> bool:

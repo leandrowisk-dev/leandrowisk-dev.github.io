@@ -105,7 +105,7 @@
       "gente_de_casa": {"casal": 1, "aldeia": 2, "vila_de_ponte": 3, "vila_de_mercado": 3, "vila_murada": 3, "cidade": 3},
       "tipos": {"vizinha": 55, "ajudante": 45}
     },
-    "quarteirao": {"tomado_quando_restam": 0, "vira_marco": true, "bau": true, "devolve_calor_pct": 40},
+    "quarteirao": {"tomado_quando_restam": 0, "vira_marco": true, "bau": true, "enche_pocoes": true},
     "bando": {
       "_leia": "monta_a = distancia do posto em que o grupo entra em cena, dormindo; some_a = em que sai; perdido_a = quem luta e ficou mais longe que isso volta a esperar em casa; respiro_s = folga depois de uma luta antes de um grupo a vista sair das casas",
       "monta_a": 18.0, "some_a": 24.0, "perdido_a": 21.0, "perdido_s": 2.0, "a_vista": 13.5, "respiro_s": 4.0, "passeio_vezes": 0.4
@@ -124,18 +124,18 @@
         "lacaio_a_cada_s": 60, "lacaios_guardados": 3, "item_a_cada_s": 240, "itens_guardados": 2,
         "pode_ser_retomado": true
       },
-      "arrancar_nomes": {"calor_maximo": 12, "pontos": 1, "arrancados": 1, "pode_ser_retomado": false}
+      "arrancar_nomes": {"vida_maxima": 12, "pontos": 1, "arrancados": 1, "pode_ser_retomado": false}
     }
   },
   "corrupcao": {
     "por_lugar": {"_conta": "80 * quarteiroes tomados / total; o resto vem do dobre", "ate_o_dobre": 80, "depois_do_dobre": 100, "espalha_s": 4.0, "passa_da_borda_m": 18},
     "chao_frio": {
-      "lacaio_cura_por_s": 2.0, "erguer_custo_vezes": 0.0, "colher_vezes": 0.5, "inimigo_velocidade_vezes": 1.0
+      "lacaio_cura_por_s": 2.0, "erguer_espera_vezes": 0.5, "colher_vezes": 0.5, "inimigo_velocidade_vezes": 1.0
     },
     "mundo": {
       "_conta": "soma do peso_corrupcao dos lugares tomados / soma de todos os da fatia",
-      "calor_colhido_perde_no_maximo": 0.3,
-      "erguer_custo_perde_no_maximo": 0.5,
+      "mana_do_corpo_perde_no_maximo": 0.3,
+      "erguer_espera_perde_no_maximo": 0.5,
       "ceu": [
         {"de": 0.0, "nome": "outono", "luz": "#FFE2B8", "neblina": "#B9C3C4", "forca_da_luz": 1.0},
         {"de": 0.1, "nome": "tarde sem sol", "luz": "#D9D3C4", "neblina": "#8E9A9B", "forca_da_luz": 0.85},

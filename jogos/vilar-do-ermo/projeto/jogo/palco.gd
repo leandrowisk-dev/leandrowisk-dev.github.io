@@ -184,12 +184,20 @@ func receber_campones(c: Lutador) -> void:
 
 # --- o que muda com o lugar (a Jornada responde diferente) ---
 
-func custo_de_erguer() -> int:
-	return int(regras["erguer"]["custo_calor"])
+## Quanto muda o tempo entre um corpo e o outro que se erguem sozinhos.
+func espera_vezes() -> float:
+	return 1.0
 
 
-func calor_de(corpo: Corpo, para: Lutador = null) -> int:
-	return roundi(corpo.calor * comando_de(para).heroi.vezes("calor_colhido_pct"))
+## A mana que um corpo rende a este herói.
+func mana_de(_corpo: Corpo, para: Lutador = null) -> int:
+	var h := comando_de(para).heroi
+	return roundi(float(h.da_classe()["recurso"]["do_corpo"]) * h.vezes("mana_do_corpo_pct"))
+
+
+## Há quantos segundos não há luta por perto.
+func sossego_s() -> float:
+	return 0.0
 
 
 ## Metros por segundo com o direcional todo para a frente.
@@ -199,15 +207,6 @@ func passada() -> float:
 
 ## O botão Corpo sem corpo nenhum ao alcance: outra coisa para fazer aqui? Devolve se fez.
 func usar_aqui() -> bool:
-	return false
-
-
-## Segurar o botão Corpo sem corpo nenhum ao alcance. Devolve se fez.
-func segurar_aqui() -> bool:
-	return false
-
-
-func pode_segurar_aqui() -> bool:
 	return false
 
 
@@ -301,6 +300,10 @@ func abrir_cova(_onde: Vector3, _regra: Dictionary, _de: Lutador = null) -> void
 ## A pá trouxe um corpo antigo. Devolve se veio.
 func desenterrar(_onde: Vector3, _de: Lutador) -> bool:
 	return false
+
+
+func lancar_estilhaco(_de: Lutador, _regra: Dictionary, _critico: bool) -> void:
+	pass
 
 
 func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bool) -> void:

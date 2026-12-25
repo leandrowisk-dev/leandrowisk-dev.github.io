@@ -36,7 +36,7 @@ func _ready() -> void:
 	Eventos.golpe_acertou.connect(_contar_golpe)
 	Eventos.personagem_morreu.connect(_contar_queda)
 	Eventos.lacaio_erguido.connect(func(_o: Vector3) -> void: _soma["erguidos"] += 1)
-	Eventos.calor_colhido.connect(func(_o: Vector3, _q: int) -> void: _soma["colhidos"] += 1)
+	Eventos.corpo_recolhido.connect(func(_o: Vector3, _q: int) -> void: _soma["colhidos"] += 1)
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for s in range(int(faixa[0]), int(faixa[1]) + 1):
 		await _jogar(op["estrategia"], s, float(op["esquiva"]), float(op["vagar"]))

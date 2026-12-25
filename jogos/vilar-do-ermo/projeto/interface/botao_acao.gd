@@ -15,6 +15,8 @@ var _recarga_toda := 1.0
 var _brilho := 0.0
 ## Nível em que a habilidade abre; 0 = já é dele.
 var _abre_em := 0
+## Poção: quantos goles há. -1 = este botão não conta nada.
+var _cargas := -1
 ## Corpo: quais dos dois usos valem agora.
 var _usos := [false, false]
 var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
@@ -45,6 +47,8 @@ func _ready() -> void:
 	Eventos.recarga_mudou.connect(func(qual: String, falta: float) -> void:
 		if qual == acao:
 			_recarga = maxf(falta, 0.01))
+	if acao == "beber":
+		Eventos.pocoes_mudaram.connect(_contar)
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _recarga = 0.0)
 	Eventos.voltou.connect(func() -> void: _recarga = 0.0)
 	# a tela sumiu por baixo do dedo (pausa, fim): solta
@@ -80,6 +84,16 @@ func _soltar(valendo: bool) -> void:
 	queue_redraw()
 
 
+## Quantos goles há; enquanto falta algum, a roda à volta mostra o próximo a encher. Só escurece quando não há nenhum.
+func _contar(quantas: int, cargas: int, falta: float) -> void:
+	if quantas > _cargas and _cargas >= 0:
+		_brilho = 1.0
+	_cargas = quantas
+	_recarga = falta if quantas < cargas else 0.0
+	_recarga_toda = float(Dados.tabela("regras")["vida"]["pocao"]["volta_s"])
+	queue_redraw()
+
+
 func trancar(nivel: int) -> void:
 	if nivel == _abre_em:
 		return
@@ -109,7 +123,7 @@ func _process(delta: float) -> void:
 	if _recarga > 0.0 and not get_tree().paused:
 		_recarga -= delta
 		queue_redraw()
-		if _recarga <= 0.0:
+		if _recarga <= 0.0 and _cargas < 0:
 			_brilho = 1.0
 			Eventos.habilidade_pronta.emit(acao)
 	if _brilho > 0.0:
@@ -135,7 +149,9 @@ func _draw() -> void:
 		estado = "t"
 	Caras.por(self, "%s-%s" % [acao, estado], Rect2(Vector2.ZERO, size))
 	var meio := size / 2.0
-	if _recarga > 0.0:  # fatia escura que se abre como relógio, e os segundos
+	if _cargas >= 0:
+		_desenhar_cargas(u)
+	elif _recarga > 0.0:  # fatia escura que se abre como relógio, e os segundos
 		var falta := _recarga / _recarga_toda
 		var fatia := PackedVector2Array([meio])
 		for i in 33:
@@ -149,4 +165,14 @@ func _draw() -> void:
 	if _brilho > 0.0:
 		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(cor, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:
-		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Estilo.CALOR, 9.0, true)
+		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Estilo.MANA.lightened(0.2), 9.0, true)
+
+
+func _desenhar_cargas(u: float) -> void:
+	var meio := size / 2.0
+	if _recarga > 0.0:
+		draw_arc(meio, size.x / 2.0 - 3.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Estilo.VIDA.lightened(0.45), 6.0, true)
+	var fonte := get_theme_default_font()
+	var onde := Vector2(size.x * 0.62, 34.0 * u)
+	draw_string_outline(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 10, Color(0.03, 0.03, 0.04, 0.95))
+	draw_string(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Estilo.TEXTO if _cargas > 0 else Estilo.VIDA_BAIXA)

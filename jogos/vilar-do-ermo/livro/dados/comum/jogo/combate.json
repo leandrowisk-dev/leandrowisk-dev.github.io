@@ -1,109 +1,19 @@
 {
-  "_leia": "A fórmula, em combate.md. Tetos valem no fim de cada grupo.",
-  "critico": {
-    "chance_base_pct": 5,
-    "dano_base_pct": 50,
-    "chance_teto_pct": 50,
-    "dano_teto_pct": 150,
-    "sorteio": {"jeito": "balde", "minimo_do_esperado": 0.5, "maximo_do_esperado": 1.5},
-    "um_sorteio_por": "golpe ou conjuro, e não por pessoa",
-    "lacaios": "usam a chance e o dano dele, com um balde só para todos"
-  },
-  "sinergia": {
-    "premio": "critico_certo",
-    "dano_pct": 50,
-    "a_cada_s": 4.0,
-    "por": "pessoa",
-    "gasta_o_balde": false
-  },
-  "tetos": {
-    "reducao_dano_pct": 25,
-    "recarga_pct": 40,
-    "recarga_minima_s": 2.5,
-    "dizimo_calor": 8,
-    "vulneravel_grupo_pct": 50,
-    "atributo": 50,
-    "calor_fixo": 60
-  },
-  "travas": {
-    "_leia": "Congelamento, Atordoamento, Paralisia, Medo e cinza nos olhos: quem acaba de sair de um nao para de novo antes deste tempo, contado do comeco do ultimo. Leva o dano na mesma",
-    "param": ["congelamento", "atordoamento", "paralisia", "medo", "cinza_nos_olhos"],
-    "parar_de_novo_s": 6.0
-  },
-  "efeito_descansa": {
-    "_leia": "habilidade destes papeis, que nao fere: a recarga, contada do gesto, nunca e menor que tantas vezes o que o efeito dura. Nem poder que devolve recarga passa disto",
-    "duracao_nao_vale_em": ["manda"],
-    "recarga_minima_em_duracoes": {"manda": 1.2, "enfraquece": 3.0, "protege": 2.6}
-  },
-  "segunda_variacao": {
-    "vale": 0.5,
-    "nao_se_juntam": [["mo_que_volta", "mo_em_volta"], ["mo_que_junta", "mo_em_volta"], ["estouro_largo", "estouro_seco"], ["roda", "carga"], ["roda", "cerco"], ["cinza_de_susto", "cinza_que_espalha"], ["cinza_de_susto", "cinza_acesa"]]
-  },
-  "vale_o_maior": {
-    "_leia": "Do mesmo tipo nao soma: vale o maior. Estado repetido (Lentidao, Fraqueza) ja e assim",
-    "marca": ["mao_que_marca", "pena_de_garca", "do_escrivao 2"],
-    "animo": ["cinza_quente", "pao_repartido", "cortejo_de_guerra", "mandador_que_ensina", "cilicio"],
-    "alvo_a_mais_de_lacaio": ["voto_abade", "rocadoura_larga", "lamina_larga", "mandador"],
-    "golpe_mandado": ["grimorio", "cilicio_do_avesso", "do_escrivao 4"],
-    "giro_a_mais": ["terceira_badalada", "meia_lua"],
-    "provoca": ["cerco", "mandador_que_chama", "deixa_a_cova", "cabido_em_roda"],
-    "corpo_vale_dois": ["a_quarenta_e_uma", "vala_comum"],
-    "segunda_chance_a_cada_s": 60,
-    "segunda_chance": ["noite_branca", "ultima_vela", "relicario"]
-  },
-  "por_segundo": {
-    "estouros": 4,
-    "saltos_de_raio": 6,
-    "quedas_que_pagam_calor": 4,
-    "calor_devolvido_em_10_s": 8,
-    "golpes_forcados_por_lacaio": 0.5,
-    "corpos_criados": 0.5
-  },
-  "ultimate": {
-    "pontos": 30,
-    "por_queda": 1,
-    "por_queda_de_forte": 5,
-    "chefe_a_cada_pct_de_vida": 3,
-    "guarda_entre_lutas": true,
-    "zera": "ao cair, metade",
-    "por_vez": 1,
-    "botao_px": 140,
-    "teto_por_uso_em_chefe_pct": 20,
-    "teto_por_uso_em_forte_pct": 60,
-    "na_janela": "a barra nao enche enquanto ela dura, nem por queda nem por poder"
-  },
-  "guarda_do_chefe": {
-    "media_s": 3.0,
-    "acima_de_pct_da_vida_por_s": 7,
-    "conta": 0.33,
-    "vale_para": ["chefe", "capataz"]
-  },
-  "muitas_de_proteger": {
-    "_leia": "igual a muitas_de_ferir, para quem tem um destes papeis ou esta em uma_protecao_de_cada_vez",
-    "papel": ["protege", "enfraquece", "cura"],
-    "recarga_vezes": [1, 1, 1, 1.3, 1.8]
-  },
-  "uma_protecao_de_cada_vez": {
-    "_leia": "usar uma tranca as outras ate ela acabar e mais estes segundos. O que ja prende no vale (Vala, Sopro, Estalar) fica de fora",
-    "habilidades": ["mortalha", "pegada_fria", "cova_a_cova", "cinza_nos_olhos", "calar", "costelas", "chao_de_vidro"],
-    "quem_chama": ["cerco", "mandador_que_chama", "deixa_a_cova", "cabido_em_roda"],
-    "espera_s": 6.0
-  },
-  "muitas_de_ferir": {
-    "_leia": "posicao = quantas habilidades de papel fere estao vestidas",
-    "recarga_vezes": [1.0, 1.0, 1.0, 1.3, 1.8]
-  },
-  "metas": {
-    "_leia": "so para simular.py. A pior combinacao mede-se contra a melhor das builds com as melhores pecas",
-    "build_do_meio_pct": [85, 120],
-    "pior_contra_a_melhor_vestida_pct": 150,
-    "chefe_minimo_pct_do_tempo": 60,
-    "calor_que_volta_pct": 60,
-    "pior_defesa_contra_a_melhor_vestida_pct": 150,
-    "pior_dano_e_defesa_contra_a_melhor_vestida_pct": 150,
-    "build_defesa_minima_pct": 70
-  },
-  "preco_do_elemento": 0.9,
-  "quem_e_fraco": 1.25,
-  "quem_resiste": 0.8
+"_leia": "A fórmula, em combate.md. Tetos valem no fim de cada grupo.",
+"critico": {"chance_base_pct": 5, "dano_base_pct": 50, "chance_teto_pct": 50, "dano_teto_pct": 150, "sorteio": {"jeito": "balde", "minimo_do_esperado": 0.5, "maximo_do_esperado": 1.5}, "um_sorteio_por": "golpe ou conjuro, e não por pessoa", "lacaios": "usam a chance e o dano dele, com um balde só para todos"},
+"sinergia": {"premio": "critico_certo", "dano_pct": 50, "a_cada_s": 4.0, "por": "pessoa", "gasta_o_balde": false},
+"tetos": {"reducao_dano_pct": 50, "recarga_pct": 40, "recarga_minima_s": 2.5, "vulneravel_grupo_pct": 50, "atributo": 50, "_leia": "reducao_dano_pct = armadura, resistência, passivas e Guarda juntas; multiplicam entre si. dano_em_lacaio nao entra", "passivas_reducao_pct": 15, "cura_por_atributo_pct_da_vida_por_s": 1, "vida_por_golpe_vezes_por_s": 2, "custo_menor_pct": 25, "geracao_de_mana_pct": 40, "velocidade_ataque_pct": 30, "velocidade_ao_andar_pct": 20, "cura_da_pocao_pct": 15},
+"travas": {"_leia": "Congelamento, Atordoamento, Paralisia, Medo e cinza nos olhos: quem acaba de sair de um nao para de novo antes deste tempo, contado do comeco do ultimo. Leva o dano na mesma", "param": ["congelamento", "atordoamento", "paralisia", "medo", "cinza_nos_olhos"], "parar_de_novo_s": 6.0},
+"efeito_descansa": {"_leia": "habilidade destes papeis, que nao fere: a recarga, contada do gesto, nunca e menor que tantas vezes o que o efeito dura. Nem poder que devolve recarga passa disto", "duracao_nao_vale_em": ["manda", "protege"], "recarga_minima_em_duracoes": {"manda": 1.2, "enfraquece": 3.0, "protege": 2.6}},
+"vale_o_maior": {"_leia": "Do mesmo tipo nao soma: vale o maior. Estado repetido (Lentidao, Fraqueza) ja e assim", "marca": ["mao_que_marca", "pena_de_garca"], "animo": ["cinza_quente", "pao_repartido", "cortejo_de_guerra", "mandador_que_ensina", "cilicio"], "alvo_a_mais_de_lacaio": ["voto_abade", "rocadoura_larga", "lamina_larga", "mandador"], "golpe_mandado": ["grimorio", "cilicio_do_avesso"], "giro_a_mais": ["terceira_badalada", "meia_lua"], "provoca": ["cerco", "mandador_que_chama", "deixa_a_cova", "cabido_em_roda"], "corpo_vale_dois": ["a_quarenta_e_uma", "vala_comum"], "segunda_chance_a_cada_s": 60, "segunda_chance": ["noite_branca", "ultima_vela"]},
+"por_segundo": {"estouros": 4, "saltos_de_raio": 6, "mana_devolvida_por_efeito": 5, "media_da_mana_s": 5.0, "golpes_forcados_por_lacaio": 0.5, "corpos_criados": 0.5},
+"ultimate": {"_leia": "recarga longa, e nao barra: 60 s e o ponto de partida, a acertar na etapa 2", "recarga_s": 60, "recarga_corre": "sempre, tambem entre lutas; nao corre enquanto ela dura", "recarga_pct_vale": false, "mana": 0, "ao_cair": "a recarga continua", "por_vez": 1, "botao_px": 124, "teto_por_uso_em_chefe_pct": 20, "teto_por_uso_em_forte_pct": 60},
+"guarda_do_chefe": {"media_s": 3.0, "acima_de_pct_da_vida_por_s": 7, "conta": 0.33, "vale_para": ["chefe", "capataz"]},
+"muitas_de_proteger": {"_leia": "igual a muitas_de_ferir, para quem tem um destes papeis ou esta em uma_protecao_de_cada_vez", "papel": ["protege", "enfraquece"], "recarga_vezes": [1, 1, 1, 1.3, 1.8]},
+"uma_protecao_de_cada_vez": {"_leia": "usar uma tranca as outras ate ela acabar e mais estes segundos. O que ja prende no vale (Vala, Sopro, Estalar) fica de fora", "habilidades": ["mortalha", "pegada_fria", "cova_a_cova", "cinza_nos_olhos", "calar", "costelas", "chao_de_vidro"], "quem_chama": ["cerco", "mandador_que_chama", "deixa_a_cova", "cabido_em_roda"], "espera_s": 6.0},
+"muitas_de_ferir": {"_leia": "posicao = quantas habilidades de papel fere estao vestidas. A principal conta, mas ela nao tem recarga que demore", "recarga_vezes": [1.0, 1.0, 1.0, 1.3, 1.8]},
+"metas": {"_leia": "so para simular.py. A pior combinacao mede-se contra a melhor das builds com as melhores pecas", "build_do_meio_pct": [85, 120], "pior_contra_a_melhor_vestida_pct": 150, "chefe_minimo_pct_do_tempo": 60, "pior_defesa_contra_a_melhor_vestida_pct": 150, "pior_dano_e_defesa_contra_a_melhor_vestida_pct": 150, "build_defesa_minima_pct": 70, "cura_sem_pocao_pct": 60, "cura_com_pocao_pct": 90, "_cura": "parte do que se perde, por segundo, no meio de cinco. Antes a cura principal (colher) ja ficava fora dos 60"},
+"preco_do_elemento": 0.9,
+"quem_e_fraco": 1.25,
+"quem_resiste": 0.8
 }

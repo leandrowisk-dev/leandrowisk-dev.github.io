@@ -5,12 +5,12 @@ extends RefCounted
 const NO_ULTIMO := {
 	"mao_pesada": "depois de derrubar alguém, o golpe seguinte sai 30% mais depressa.",
 	"cinza_fina": "habilidade que pega 3 ou mais devolve 10% da recarga dela.",
-	"brasa_guardada": "ao colher, o calor pode passar 20 do máximo.",
+	"brasa_guardada": "o gole que passa do máximo vira escudo, até 20.",
 	"pano_grosso": "o primeiro golpe de cada luta não o faz tropeçar.",
 	"ossos_fortes": "quem acaba de se erguer leva metade do dano por 3 s.",
 	"fio_novo": "lacaio que derruba alguém bate de novo sem pausa.",
 }
-const TIPOS := {"habilidade": "Habilidade", "variacao": "Variação", "passiva": "Passiva", "caminho": "Caminho: só um"}
+const TIPOS := {"habilidade": "Habilidade", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização: só uma"}
 
 
 ## [texto, forte] de cada parágrafo sobre um nó.
@@ -25,7 +25,8 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 			saida.append([Classe.diz(h, maxi(g, 1) - 1) + ".", true])
 			if g > 0 and g < int(i["graus"]):
 				saida.append(["Grau %d: %s." % [g + 1, Classe.diz(h, g)], false])
-			saida.append(["Recarga %d s. Custa %d de calor." % [roundi(float((h["por_grau"] as Dictionary).get("recarga_s", [h["recarga_s"]])[mini(maxi(g, 1) - 1, 2 if h["por_grau"].has("recarga_s") else 0)])), int(h["calor"])], false])
+			var recarga := roundi(float((h["por_grau"] as Dictionary).get("recarga_s", [h["recarga_s"]])[mini(maxi(g, 1) - 1, 2 if h["por_grau"].has("recarga_s") else 0)]))
+			saida.append([("Recarga %d s. " % recarga if recarga > 0 else "Sem recarga. ") + "Custa %d de mana." % int(h["mana"]), false])
 		"caminho":
 			saida.append([String(i["texto"]) + ".", true])
 			saida.append(["Você perde: %s." % i["custa"], false])

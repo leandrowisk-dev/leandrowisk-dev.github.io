@@ -13,7 +13,7 @@ PEC, ATR, VOC, ELE, COMB = (jogo(n) for n in "pecas atributos vocabulario elemen
 ESTADOS = set(EST["itens"]); RECURSOS = ESTADOS | set(EST["recursos_fora_dos_estados"]) | set(EST["so_de_uma_classe"])
 ANI = jogo("animacoes")["itens"]
 CORPO = ("arma", "cabeca", "peito", "bracos", "pernas", "pes")
-SOLTOS = {"golpe", "critico", "sangramento", "conjurar", "colher", "erguer", "ultimate", "morte_de_lacaio", "morte", "uma_habilidade"}
+SOLTOS = {"golpe", "critico", "sangramento", "conjurar", "corpo_vira_mana", "erguer", "ultimate", "morte_de_lacaio", "morte", "uma_habilidade"}
 SEM_GRUPO = {"dano_de_" + e: "dano_de_elemento_pct" for e in ELE["elementos"]} | {"resiste_a_" + e: "resiste_a_pct" for e in ("fogo", "luz", "raio")}
 def efeito(e, onde):
     if "quando" not in e: return e.get("funcao") is not None or [efeito(x, onde) for x in e.values() if isinstance(x, dict)]
@@ -35,21 +35,21 @@ def anda_na_arvore(b, ARV, nome):
         ver(tem(n, nv) < a["graus"], nome, f"ponto {i+1}: {n} já está no último grau")
         for p, q in a["pede"].items(): ver(tem(p, nv) >= q, nome, f"ponto {i+1}: {n} pede {p}")
         if a["tipo"] == "variacao": ver(not any(ARV[x].get("de") == a["de"] for x in g if x != n), nome, n, "é a segunda variação da mesma habilidade")
-        if a["tipo"] == "caminho": ver(not any(ARV[x]["tipo"] == "caminho" for x in g), nome, "dois Caminhos")
+        if a["tipo"] == "caminho": ver(not any(ARV[x]["tipo"] == "caminho" for x in g), nome, "duas especializações")
         g[n] = g.get(n, 0) + 1; gastos += a["custo"]
     ver(gastos == 29 + META_PTS, nome, "gasta", gastos, "pontos, e são", 29 + META_PTS)
     for x in [b["caminho"], *b["habilidades"], *b["habilidades"].values(), *b["ultimate"], *b["ultimate"].values()]: ver(tem(x, 30) >= 1, nome, "usa sem ponto:", x)
 META_PTS = 3
 def classe(c):
     f = ficha(c); K = {n: catalogo(c, n) for n in ler.CATALOGOS}
-    H, A, W, R, P, C, U, B = (K[n] for n in ler.CATALOGOS)
+    H, A, W, R, P, U, B = (K[n] for n in ler.CATALOGOS)
     comuns = set(comum("poderes")["itens"]); completa = f["profundidade"] == "completa"; m = META["minimo"]; g = META["geral"]
     tipos = {k: x for k, x in W.items() if x["o_que"] == "tipo"}; ults = {k for k, h in H.items() if h.get("ultimate")}; hs = set(H) - ults
     # --- quantidade
     minimo = lambda n, q, o: ver(n >= q, c, f"tem {n} {o}, e o mínimo é {q}")
     if completa:
-        for n, q, o in ((len(hs), m["habilidades"], "habilidades"), (len(ults), m["ultimates"], "Ultimates"), (len(A), m["nos"], "nós"), (len(tipos), m["tipos_de_arma"], "tipos de arma"), (len([1 for x in R.values() if x["o_que"] == "linha"]), m["linhas_de_armadura"], "linhas de armadura"),
-                        (len([1 for x in R.values() if x["o_que"] == "familia"]), m["familias_de_peca"], "famílias de peça"), (len(P), m["poderes"], "poderes"), (len(C), m["conjuntos"], "conjuntos"), (len(U), m["unicos"], "peças únicas"), (len(B), m["builds"], "builds"), (len({H[h]["escola"] for h in hs}), m["escolas"], "escolas")): minimo(n, q, o)
+        for n, q, o in ((len(hs), m["habilidades"], "habilidades"), (len(ults), m["ultimates"], "Ultimates"), (len(A), m["nos"], "nós"), (len(tipos), m["tipos_de_arma"], "tipos de arma"), (len([1 for x in R.values() if x["o_que"] == "armadura"]), m["armaduras"], "armaduras"),
+                        (len([1 for x in R.values() if x["o_que"] == "familia"]), m["familias_de_peca"], "famílias de peça"), (len(P), m["poderes"], "poderes"), (len(U), m["unicos"], "peças únicas"), (len(B), m["builds"], "builds"), (len({H[h]["escola"] for h in hs}), m["escolas"], "escolas")): minimo(n, q, o)
     else:
         seg = f["profundidade"] == "bem definida"
         minimo(len(hs), g["habilidades_da_segunda"] if seg else g["habilidades_das_outras"], "habilidades"); minimo(len(ults), g["ultimates_da_segunda"] if seg else g["ultimates_das_outras"], "Ultimates"); minimo(len(tipos), g["tipos_de_arma_das_outras"], "tipos de arma")
@@ -59,16 +59,18 @@ def classe(c):
         ver(h.get("elemento") in ELE["elementos"], o, "sem elemento"); ver(h.get("escola") in f["escolas"], o, "escola que não existe:", h.get("escola")); ver(h.get("papel"), o, "sem papel"); ver(h.get("na_mao"), o, "não diz o que muda na mão")
         for r in h["produz"] + h["aproveita"]: ver(r in RECURSOS, o, "estado que não existe:", r)
         if h.get("ultimate"): ver(h.get("ve_e_ouve"), o, "Ultimate sem o que se vê e se ouve"); ver(h.get("momento"), o, "Ultimate sem momento"); ver(h.get("custo"), o, "Ultimate sem custo")
+        if completa and not h.get("ultimate"): ver(isinstance(h.get("mana"), int) and 0 <= h["mana"] <= 60, o, "sem custo de mana"); ver(h.get("recarga_s") or "recarga_s" in h.get("por_grau", {}) or h.get("principal") or h["mana"] > 0, o, "sem recarga e sem custo: usa-se sem fim")
+        ver("calor" not in h, o, "custo em calor")
         if completa: ver(len(h.get("letras", {})) == 3, o, "não tem 3 variações"); ver(k in A, o, "não está na árvore")
     mo = Counter(H[u]["momento"] for u in ults); ver(max(mo.values(), default=0) == 1, c, "duas Ultimates com o mesmo momento:", [k for k, v in mo.items() if v > 1])
     # --- armas
     for k, t in tipos.items():
         o = f"{c}/{k}"; go = t.get("golpe", {})
-        ver(all(go.get(x) for x in ("alcance_m", "alvos", "ciclo_s", "acerto_s", "combo")), o, "arma sem golpe próprio"); ver(t["grupo_de_animacao"] in PEGA["itens"], o, "pega que não existe")
+        ver(all(go.get(x) for x in ("alcance_m", "alvos", "ciclo_s", "acerto_s", "combo")), o, "arma sem golpe próprio"); al = go["alcance_m"]; ver(go.get("faixa") == ("perto" if al <= 3 else "media" if al <= 5 else "longe") and (al <= 5 or al == 7), o, "alcance fora das três faixas:", al, go.get("faixa")); ver(not completa or go.get("mana"), o, "golpe que não gera mana"); ver(t["grupo_de_animacao"] in PEGA["itens"], o, "pega que não existe")
         for r in t["produz"] + t["aproveita"]: ver(r in RECURSOS, o, "estado que não existe:", r)
     CA = ler.classes_de_arma(c); quer = META["armas_aprovadas"].get(c)
     ver([x["nome"] for x in CA.values()] == quer, c, "as classes de arma não são as aprovadas:", [x["nome"] for x in CA.values()], quer)
-    for k, x in CA.items(): ver(x.get("para") and x.get("cresce"), c, k, "classe de arma sem para que serve ou sem como cresce"); ver(1 <= len(ler.tipos_da(c, k)) <= 3, c, k, "classe de arma sem 1 a 3 tipos")
+    for k, x in CA.items(): ver(x.get("para") and x.get("formas"), c, k, "classe de arma sem para que serve ou sem dizer as formas"); ver(1 <= len(ler.tipos_da(c, k)) <= 3, c, k, "classe de arma sem 1 a 3 tipos")
     for k, t in tipos.items(): ver(t.get("classe_de_arma") in CA, c, k, "tipo sem classe de arma")
     gol = Counter(json.dumps(t["golpe"]) for t in tipos.values()); ver(max(gol.values(), default=0) == 1, c, "duas armas com o mesmo golpe")
     ver(sum(t["assinatura"] for t in tipos.values()) == 1, c, "precisa de um golpe-assinatura, e só um")
@@ -76,12 +78,12 @@ def classe(c):
     mudas = set(H) | set(tipos) | SOLTOS
     for k, x in {**W, **R}.items():
         if x["o_que"] == "familia" and "tipo" in x: ver(x["tipo"] in W, c, k, "tipo que não existe:", x["tipo"])
-        if x["o_que"] == "familia" and "encaixe" in x: ver(x["linha"] in R and R[x["linha"]]["o_que"] == "linha", c, k, "linha que não existe:", x["linha"])
+        if x["o_que"] == "familia" and "encaixe" in x: ver(any(y["o_que"] == "armadura" and y["pecas"].get(x["encaixe"]) == k for y in R.values()), c, k, "peça de nenhuma armadura")
+        if x["o_que"] == "armadura" and "pecas" in x: ver(all(e in x["pecas"] and R.get(x["pecas"][e], {}).get("encaixe") == e for e in CORPO[1:]), c, k, "armadura sem as cinco peças")
     for k, x in P.items():
         o = f"{c}/{k}"; ver(x["vai_em"] in ("gume", "pano", "qualquer"), o, "não vai em peça nenhuma"); ver(x["texto"] and x["curto"], o, "sem texto"); efeito(x["efeito"], o)
         if k not in comuns: ver(x["muda"] in mudas, o, "ninguém consegue usar: muda", x["muda"])
         for r in x["produz"] + x["aproveita"]: ver(r in RECURSOS, o, "estado que não existe:", r)
-    for k, x in C.items(): efeito(x["efeito"], f"{c}/{k}")
     for k, x in U.items():
         ver(x["familia"] in W or x["familia"] in R, c, k, "família que não existe:", x["familia"]); ver(x["historia"], c, k, "sem história")
         if x["familia"] in R: ver(R[x["familia"]]["encaixe"] == x["encaixe"], c, k, "família de outro encaixe")
@@ -105,7 +107,7 @@ def classe(c):
             if not fam: ver(False, o, e, "família que não existe:", x["familia"]); continue
             if e == "mao_esquerda": usados.add(fam["tipo"])
             if e in CORPO:
-                if e != "arma": ver(fam["encaixe"] == e, o, e, "família de outro encaixe"); usados.add(fam["linha"])
+                if e != "arma": ver(fam["encaixe"] == e, o, e, "família de outro encaixe"); ver(R.get(x.get("armadura"), {}).get("pecas", {}).get(e) == x["familia"], o, e, "a armadura não tem esta peça:", x.get("armadura")); usados.add(x.get("armadura"))
                 ver(x["atributo"] in ATR["nas_pecas"]["encaixes"][e], o, e, "não dá", x["atributo"]); l = SEM_GRUPO.get(x["linha"], x["linha"])
                 ver(l in PEC["extras"] and e in PEC["extras"][l]["sai_em"], o, e, "extra que não sai ali:", x["linha"])
                 ver(("unico" in x) != ("poder" in x), o, e, "precisa de um poder ou de ser única")
@@ -115,13 +117,12 @@ def classe(c):
                 if not q: ver(False, o, e, "poder que não existe:", x["poder"]); continue
                 ver(q["vai_em"] == "qualquer" or e in PEC["vai_em"][q["vai_em"]], o, e, x["poder"], "não vai nesse encaixe")
                 ver(q["muda"] in SOLTOS or q["muda"] in {**b["habilidades"], **b["ultimate"]} or q["muda"] == W[p["arma"]["familia"]]["tipo"], o, x["poder"], "muda", q["muda"] + ", que a build não tem")
-                if q["muda"] == "uma_habilidade": ver(x.get("na_habilidade") in (*b["habilidades"], "erguer"), o, x["poder"], "Rubrica sem habilidade")
+                if q["muda"] == "uma_habilidade": ver(x.get("na_habilidade") in (*b["habilidades"], "erguer"), o, x["poder"], "Essência sem habilidade")
         ver(len(vist) == len(set(vist)), o, "poder repetido"); ver(sum("unico" in x for x in p.values()) <= PEC["unicos_vestidos"], o, "duas peças únicas")
-        for q, n in b["conjunto"].items(): ver(q in C, o, "conjunto que não existe:", q); usados.add(q)
-        ver(sum(b["conjunto"].values()) <= 4, o, "joias a mais")
-        if b["caminho"] == "voto_procissao": ver(not {"colheita_larga", "sopro_que_colhe", "da_colheita"} & usados_de(b), o, "Procissão não colhe")
+        ver("conjunto" not in b and "dobra" not in b and "cartao" not in b, o, "traz coisa que saiu do jogo"); ver((b["leva"] == 1) == ("barra_da_etapa_1" in b), o, "build da etapa 1 sem a barra dela, ou o contrário"); ver((b["leva"] > 1) == ("rever" in b), o, "sem dizer em que etapa se revê")
+        if "barra_da_etapa_1" in b: ver(len(b["barra_da_etapa_1"]) == 4 and all(A[h]["leva"] <= 1 for h in b["barra_da_etapa_1"]), o, "a barra da etapa 1 pede habilidade que ainda não existe")
         anda_na_arvore(b, A, o)
-        faz, quer = correntes(b, H, A, W, P, C, ELE); ver(len(faz & quer) >= 2, o, "fecha só", len(faz & quer), "corrente:", faz & quer)
+        faz, quer = correntes(b, H, A, W, P, ELE); ver(len(faz & quer) >= 2, o, "fecha só", len(faz & quer), "corrente:", faz & quer)
         nl = lambda n: next((D[n].get("leva") for D in (H, A, W, P, U) if n in D), None)
         for n in b["nucleo"]: ver(nl(n) is not None and nl(n) <= b["leva"], o, "núcleo antes da hora:", n, nl(n), ">", b["leva"])
         for u in b["ultimate"]: usa_nas[u] += 1
@@ -139,11 +140,10 @@ def classe(c):
         nunca = letras - usados
         if nunca: avisos.append(f"{c}: {len(nunca)} variações são alternativa, sem build que as traga: {', '.join(sorted(nunca))}")
     return K
-def usados_de(b): return {x.get("poder") for x in b["pecas"].values()} | set(b["habilidades"].values()) | set(b["conjunto"])
-def correntes(b, H, A, W, P, C, ELE):
+def correntes(b, H, A, W, P, ELE):
     "o que a build produz e o que ela aproveita"
     faz, quer = set(), set(); t = W[W[b["pecas"]["arma"]["familia"]]["tipo"]]; mao = b["pecas"].get("mao_esquerda")
-    fontes = [t] + [H[h] for h in (*b["habilidades"], *b["ultimate"])] + [P[x["poder"]] for x in b["pecas"].values() if x.get("poder")] + [C[c] for c in b["conjunto"]] + ([W[W[mao["familia"]]["tipo"]]] if mao else [])
+    fontes = [t] + [H[h] for h in (*b["habilidades"], *b["ultimate"])] + [P[x["poder"]] for x in b["pecas"].values() if x.get("poder")] + ([W[W[mao["familia"]]["tipo"]]] if mao else [])
     for x in fontes: faz |= set(x["produz"]); quer |= set(x["aproveita"])
     for e in [b["pecas"]["arma"].get("elemento"), *[P[x["poder"]].get("elemento") for x in b["pecas"].values() if x.get("poder")]]:
         if e: faz.add(ELE["elementos"][e]["poe"])
@@ -164,7 +164,7 @@ def entre():
                 ver(k not in dono or n == "builds" or dono[k][1] == "builds", "mesmo nome em dois lugares:", k, dono.get(k), (c, n)); dono[k] = (c, n)
     faz, quer = Counter(), Counter()
     for c in classes():
-        for n in ("habilidades", "armas", "poderes", "conjuntos"):
+        for n in ("habilidades", "armas", "poderes"):
             for x in catalogo(c, n).values(): faz.update(x.get("produz", [])); quer.update(x.get("aproveita", []))
     for e in RECURSOS: ver(faz[e] >= 2, "só", faz[e], "coisa produz", e); ver(quer[e] >= 2, "só", quer[e], "coisa aproveita", e)
     ver(sum(ficha(c)["saia_comprida"] for c in classes()) <= PEGA["saia_comprida_maximo"], "saia comprida em classes demais")
@@ -172,7 +172,7 @@ def entre():
 # ================= capítulos
 CAP = "LEIA classes equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
-VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|mana)\b"
+VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|[Cc]alor|[Cc]olher|[Cc]olhe|[Rr]ubricas?|Scriptorium|Transbordo|Tinta|Simples|Marcad[oa]|Lavrad[oa]|Relíquia|[Ii]nvernos?|Vigílias|Necrológio|Dobre|Chão frio|[Ee]mprestados?|[Ss]elos?|Saber|Vigor)\b"
 TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
 # nomes que o usuário tirou ou trocou em 2026-12-25; ficam só no glossário, no campo era, e no quem_poe velho dos estados
 SAIU = r"(?<!\w)(Matracas?|Raspadeiras?|Gadanhas?|Capitão sem Paga|Barqueira|Defumadora|Dizimeiro|Braseiro de corrente|Vara do cabido|Medidas de grão)(?!\w)"

@@ -37,7 +37,7 @@ static func relogio(s: float) -> String:
 
 
 static func frases() -> Array[String]:
-	var saida: Array[String] = [SEM_NOMES, CALADO, ARMARAM, DESISTIRAM, DEIXOU, "Tomam a praça. Você segura. Trégua: Um fogo só. Eram em. O vale calou-se", "só perde a guarda", "aguenta cai", "O fogo deles continua aceso", "Os seus seguram a praça. Traga lacaios à praça: de"]
+	var saida: Array[String] = [SEM_NOMES, CALADO, ARMARAM, DESISTIRAM, DEIXOU, "Tomam a praça. Você segura. Descanso: Um fogo só. Eram em. O vale calou-se", "só perde a guarda", "aguenta cai", "O fogo deles continua aceso", "Os seus seguram a praça. Traga lacaios à praça: de"]
 	saida.append_array(LEVA)
 	for t: Array in RECADOS.values():
 		saida.append_array(t)
@@ -71,7 +71,7 @@ static func no_fogo(g: Guerra) -> String:
 ## A linha vermelha debaixo do objetivo.
 static func linha(g: Guerra) -> String:
 	if g.tregua():
-		return "Trégua: %s" % relogio(g.falta)
+		return "Descanso: %s" % relogio(g.falta)
 	if not g.tramando():
 		return "O fogo deles continua aceso" if g.fogo.aceso() else ""
 	if g.alvo == "":

@@ -130,7 +130,7 @@ func escolher(id: String) -> void:
 		linhas.append_array(da_guerra[id]["linhas"] as Array)
 	elif id == "mosteiro":
 		_nome.text = "São Romão do Ermo"
-		linhas.append("Mosteiro em ruína, com marco e ossário.")
+		linhas.append("Mosteiro em ruína, com Santuário.")
 		linhas.append_array(das_cidades.get(id, []) as Array)
 	else:
 		for q in estado.regiao.locais.lista:

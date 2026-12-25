@@ -33,15 +33,23 @@
     "cheio_custa_m": 1.2,
     "sem_lacaio_vale_apos_quedas": 3
   },
+  "vida": {
+    "_leia": "pocao: um gole cura cura_pct da vida na hora; volta uma carga a cada volta_s; elite caido devolve uma, e o chefe uma em cada chefe_com_vida. automatica = bebe sozinho abaixo de automatica_abaixo_de. cura_por_item: o que os atributos das pecas devolvem, somado, nao passa de teto_pct_por_s da vida, na media de media_s.",
+    "pouca": 0.35,
+    "pocao": {"cargas": 4, "cura_pct": 35, "volta_s": 30.0, "entre_goles_s": 1.0, "por_elite": 1, "chefe_com_vida": [0.66, 0.33], "automatica": false, "automatica_abaixo_de": 0.35},
+    "cura_por_item": {"teto_pct_por_s": 2.0, "media_s": 5.0}
+  },
+  "esquiva": {"_leia": "sem direcao, para tras. invulneravel durante dura_s.", "animacao": "dash", "ritmo": 1.0, "recarga_s": 5.0, "distancia_m": 3.5, "dura_s": 0.35, "livre_anim_s": 0.4},
   "erguer": {
+    "modo": "sozinho",
+    "_modo": "sozinho = os corpos se erguem por si, e nao ha botao Corpo; botao = tocar em Corpo ergue, segurar recolhe a mana. Basta trocar esta palavra.",
+    "sozinho": {"_leia": "um corpo a ate raio_m, a cada a_cada_s, enquanto houver lugar; com o exercito cheio, passar a por_cima_m de um corpo recolhe a mana dele", "a_cada_s": 3.0, "raio_m": 6.0, "por_cima_m": 1.2},
     "animacao": "summon",
     "animacao_lacaio": "spawn",
     "ritmo": 1.6,
     "campainha_anim_s": 0.4,
     "efeito_anim_s": 1.267,
     "livre_anim_s": 1.5,
-    "custo_calor": 8,
-    "calor_restante_minimo": 1,
     "alcance_corpo": 3.0,
     "afundar_lacaio_interrompido_s": 0.2,
     "espanto_raio": 5.0,
@@ -111,8 +119,7 @@
       "pausa_entre_golpes_s": [1.2, 2.0],
       "hesitar_s": [0.3, 0.7],
       "alvo_preferido": "venancio",
-      "desvia_para_lacaio_a": 1.5,
-      "calor_do_corpo": 20
+      "desvia_para_lacaio_a": 1.5
     },
     "restolha": {
       "slug": "constanca-gil",
@@ -136,8 +143,7 @@
       "pausa_entre_golpes_s": [1.0, 1.6],
       "hesitar_s": [0.2, 0.5],
       "alvo_preferido": "lacaio",
-      "procura_lacaio_a": 7.0,
-      "calor_do_corpo": 12
+      "procura_lacaio_a": 7.0
     },
     "ajudante": {
       "base": "cepo",
@@ -154,7 +160,6 @@
       "aviso": false,
       "hesitar_s": [0.1, 0.4],
       "cerco_distancia": [2.2, 3.0],
-      "calor_do_corpo": 8,
       "escala": 0.95,
       "tom": "#C9B79A"
     },
@@ -168,7 +173,6 @@
       "hesitar_s": [0.1, 0.4],
       "cerco_distancia": [2.2, 3.0],
       "procura_lacaio_a": 5.0,
-      "calor_do_corpo": 6,
       "escala": 0.95,
       "tom": "#B7C4A2"
     },
@@ -203,8 +207,7 @@
       "hesitar_s": [0.2, 0.5],
       "alvo_preferido": "venancio",
       "desvia_para_lacaio_a": 1.7,
-      "chama_grupo_com_vida": [0.66, 0.33],
-      "calor_do_corpo": 20
+      "chama_grupo_com_vida": [0.66, 0.33]
     },
     "vara": {
       "base": "cepo",
@@ -230,8 +233,7 @@
       "dano_descoberto_vezes": 1,
       "empurrao": 0.8,
       "pausa_entre_golpes_s": [1.4, 2.2],
-      "desvia_para_lacaio_a": 4.0,
-      "calor_do_corpo": 22
+      "desvia_para_lacaio_a": 4.0
     },
     "garca": {
       "base": "restolha",
@@ -251,8 +253,7 @@
       "imunidade_tropeco_s": 0.6,
       "recua": false,
       "alvo_preferido": "venancio",
-      "pausa_entre_golpes_s": [2.0, 3.0],
-      "calor_do_corpo": 22
+      "pausa_entre_golpes_s": [2.0, 3.0]
     },
     "fornada": {
       "base": "cepo",
@@ -279,7 +280,6 @@
       "empurrao": 0.3,
       "pausa_entre_golpes_s": [1.8, 2.6],
       "desvia_para_lacaio_a": 2.0,
-      "calor_do_corpo": 28,
       "escala": 1.04
     }
   },

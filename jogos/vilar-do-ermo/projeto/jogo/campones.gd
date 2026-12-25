@@ -38,6 +38,8 @@ var jeito: Jeito
 var _chamados := 0
 ## Veio só para o dobre não travar: não dá experiência nem peça.
 var sem_premio := false
+## Chefe: quantos goles de poção as feridas dele já devolveram.
+var goles_dados := 0
 var _vai_chamar := false
 ## Força do lugar com que esta pessoa nasceu.
 var forca := 0
@@ -499,7 +501,7 @@ func _passar_os_estados(delta: float) -> void:
 
 
 func _medir(quanto: int, _de: Lutador) -> int:
-	if ultimo_com == "lamina_fria" and coberto():  # a lâmina já se quebrou na linha: o desconto é dela
+	if ultimo_com in ["lamina_fria", "estilhaco"] and coberto():  # a lâmina já se quebrou na linha: o desconto é dela
 		return quanto
 	if descoberto():
 		return roundi(quanto * float(ficha["dano_descoberto_vezes"]))

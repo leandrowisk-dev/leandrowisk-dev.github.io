@@ -1,6 +1,6 @@
 class_name Frade
 extends Lutador
-## O herói: anda, golpeia, ergue, colhe e comanda. O que é da classe vem de `comando.heroi`. A vida dele é o calor, que também paga os chamados.
+## O herói: anda, golpeia, ergue, colhe e comanda. O que é da classe vem de `comando.heroi`. A vida só volta por poção ou por atributo de item; a mana paga as habilidades e quem a enche é o golpe.
 ## Quem comanda (toque, teclado ou piloto) preenche `direcao` e `segurando` e chama `pedir()`.
 
 var partida: Palco
@@ -32,6 +32,20 @@ var _ligeiro := 0.0
 ## Pano grosso: o primeiro tropeço de cada luta não o pega.
 var _desde_dano := INF
 var _primeiro_dano := false
+## Vida a mais (escudo) e quanto ela ainda dura.
+var escudo := 0.0
+var _escudo_s := 0.0
+var mana := 0.0
+var mana_maxima := 100
+var _recurso: Dictionary = {}
+var pocoes := 0
+var _pocao_volta := 0.0
+var _entre_goles := 0.0
+var _sobra_de_cura := 0.0
+var _esquiva_s := 0.0
+var _rumo_da_esquiva := Vector3.ZERO
+var _vida: Dictionary = Dados.tabela("regras")["vida"]
+var _esquiva: Dictionary = Dados.tabela("regras")["esquiva"]
 var _erguer: Dictionary = Dados.tabela("regras")["erguer"]
 var _colher: Dictionary = Dados.tabela("regras")["colher"]
 var _controle: Dictionary = Dados.tabela("regras")["controle"]
@@ -44,10 +58,10 @@ var _nascendo: Lacaio
 ## O chamado ou a colheita já valeu: daí em diante não desiste nem falha.
 var _valeu := false
 var _opcoes: Array = []
+var _podia: Array = []
 var _habilidade := ""
 var _entre_golpes := 0.0
 var _vestido: Dictionary = {}
-var _esfria := 0.0
 ## Quantos golpes emendados e há quanto tempo saiu o último: só escolhe o gesto que se vê.
 var _emendado := 0
 var _desde_golpe := INF
@@ -67,7 +81,11 @@ static func novo(da_partida: Palco, onde: Vector3, com: Comando = null) -> Frade
 	f._r = f._c["corpo"]
 	f.habilidades = Classe.a_mostra(f._c)
 	f.ator.slug = f._c["slug"]
-	f.vida_maxima = f.comando.heroi.calor_maximo()
+	f._recurso = f._c["recurso"]
+	f.vida_maxima = f.comando.heroi.vida_maxima()
+	f.mana_maxima = f.comando.heroi.mana_maxima()
+	f.mana = f.mana_maxima
+	f.pocoes = int(f._vida["pocao"]["cargas"])
 	f.dano = f.comando.heroi.dano()
 	f._empunhar()
 	return f
@@ -90,15 +108,15 @@ func vestir(kit: int) -> void:
 		ator.equipar(encaixe, kit)
 
 
-## Nível, peça ou treino mudou: números e corpo acompanham. O calor sobe junto com o máximo.
+## Nível, peça ou árvore mudou: números e corpo acompanham. O máximo cresce; a vida que ele tem fica como está.
 func aplicar_heroi() -> void:
 	var h := comando.heroi
-	var antes := vida_maxima
-	vida_maxima = h.calor_maximo()
+	vida_maxima = h.vida_maxima()
+	mana_maxima = h.mana_maxima()
 	dano = h.dano()
 	_empunhar()
 	if vivo():
-		vida = clampi(vida + maxi(vida_maxima - antes, 0), 1, maxi(vida_maxima, vida))
+		vida = clampi(vida, 1, vida_maxima)
 	for encaixe in Itens.ENCAIXES:
 		var n := h.nivel_vestido(encaixe)
 		if encaixe == "arma":  # cada tipo tem o seu desenho
@@ -107,7 +125,9 @@ func aplicar_heroi() -> void:
 		if veste != _vestido.get(encaixe, [0, ""]):
 			_vestido[encaixe] = veste
 			ator.equipar(encaixe, n, veste[1])
-	mudar_calor(0)
+	mudar_vida(0)
+	_por_mana(0.0)
+	avisar_mana()
 
 
 ## O jogador apertou um botão. Se não der agora, fica guardado por um instante.
@@ -124,13 +144,17 @@ func _neste_aparelho() -> bool:
 	return partida.meu == comando
 
 
+## O botão Corpo só existe quando os corpos não se erguem sozinhos (regras.json, erguer.modo).
+static func corpo_no_botao() -> bool:
+	return Dados.tabela("regras")["erguer"]["modo"] == "botao"
+
+
 func pode_erguer() -> bool:
-	return corpo_mirado != null and (partida.contas(self) < comando.contas_maximas or partida.tem_emprestado(self)) \
-		and cabe_o_custo(partida.custo_de_erguer())
+	return corpo_no_botao() and corpo_mirado != null and (partida.contas(self) < comando.contas_maximas or partida.tem_emprestado(self))
 
 
 func pode_colher() -> bool:
-	return corpo_mirado != null and vida < vida_maxima + _brasa_da_arvore() and comando.heroi.regra_do_caminho().get("colher", true)
+	return corpo_no_botao() and corpo_mirado != null and mana < mana_maxima
 
 
 func chamando() -> bool:
@@ -153,13 +177,14 @@ func regra_de(nome_dela: String) -> Dictionary:
 		r.erase("minimo_lacaios")
 		r["corpo_a_ate_m"] = c["corpo_a_ate_m"]
 		r["recarga_s"] = c["recarga_s"]
-		r["calor"] = c["calor"]
+		r["mana"] = c["mana"]
 		r["dano"] = float(r["dano"]) * float(c["estouro_dano_vezes"])
 		r["elemento"] = "fogo"
 		r["linha_nao_reabre_s"] = c["linha_nao_reabre_s"]
 	if h.has("raio"):
 		r["raio"] = float(r["raio"]) * heroi.vezes("area_pct")
-	r["recarga_s"] = maxf(float(r["recarga_s"]) * (1.0 - heroi.soma("recarga_pct") / 100.0), float(Dados.tabela("combate")["recarga_minima_s"]))
+	if float(r["recarga_s"]) > 0.0:  # sem recarga continua sem recarga
+		r["recarga_s"] = maxf(float(r["recarga_s"]) * (1.0 - heroi.soma("recarga_pct") / 100.0), float(Dados.tabela("combate")["recarga_minima_s"]))
 	return r
 
 
@@ -190,7 +215,7 @@ func pode_usar(nome_dela: String) -> bool:
 	if nome_dela not in habilidades or float(recargas.get(nome_dela, 0.0)) > 0.0:
 		return false
 	var h := regra_de(nome_dela)
-	if not cabe_o_custo(int(h["calor"])):
+	if not cabe_o_custo(int(h["mana"])):
 		return false
 	if h.has("minimo_lacaios") and partida.lacaios_de(self).filter(func(l: Lacaio) -> bool: return l.pronto).size() < int(h["minimo_lacaios"]):
 		return false
@@ -199,7 +224,7 @@ func pode_usar(nome_dela: String) -> bool:
 	return not h.has("minimo_corpos") or partida.corpo_perto(global_position, float(h["raio"])) != null
 
 
-## Sem calor guardado: na vitória ele toca a campainha uma vez, e o bairro inteiro se ergue.
+## Na vitória ele toca a campainha uma vez, e o bairro inteiro se ergue.
 func celebrar() -> void:
 	direcao = Vector3.ZERO
 	agir("summon", float(_erguer["ritmo"]), INF, {"campainha": _erguer["campainha_anim_s"], "cortejo": _erguer["efeito_anim_s"]})
@@ -210,9 +235,14 @@ func morrer() -> void:
 	super()
 
 
-## De pé outra vez, com o calor cheio: a volta ao marco.
+## De pé outra vez, com a vida, a mana e as poções cheias: a volta ao Santuário.
 func reviver() -> void:
 	vida = vida_maxima
+	escudo = 0.0
+	mana = mana_maxima
+	_esquiva_s = 0.0
+	encher_pocoes()
+	avisar_mana()
 	_valeu = false
 	_corpo = null
 	_nascendo = null
@@ -223,10 +253,23 @@ func reviver() -> void:
 	recargas.clear()
 	add_to_group(GRUPO)
 	ator.levantar()
-	mudar_calor(0)
+	mudar_vida(0)
 
 
 func _tentar(acao: String) -> bool:
+	if acao == "beber":  # andando, batendo ou esquivando
+		if pode_beber():
+			beber()
+		elif pocoes > 0 and _entre_goles > 0.0:
+			return false
+		elif _neste_aparelho():
+			Eventos.recusou.emit(acao)
+		return true
+	if acao == "esquivar" and pode_esquivar():
+		_esquivar()
+		return true
+	if esquivando():
+		return false
 	if acao == "atacar":
 		if preso() and not _pode_desistir() or _entre_golpes > 0.0:
 			return false
@@ -235,12 +278,10 @@ func _tentar(acao: String) -> bool:
 		return true
 	if preso():
 		return false
-	if acao in ["erguer", "usar"] and (acao == "usar" or corpo_mirado == null) and partida.usar_aqui():
+	if acao == "usar" and partida.usar_aqui():
 		pass
 	elif acao == "erguer" and pode_erguer():
 		_comecar_a_erguer()
-	elif acao == "colher" and corpo_mirado == null and partida.segurar_aqui():
-		pass
 	elif acao == "colher" and pode_colher():
 		_comecar_a_colher()
 	elif acao in habilidades and pode_usar(acao):
@@ -313,9 +354,9 @@ func ponto(nome_dele: String) -> Vector3:
 	return ator.ponto(_c["pontos"][nome_dele])
 
 
-## A lâmina sai da mão agora? Com pouco calor, volta ao golpe comum.
+## Mão Fria: a lâmina sai da mão.
 func lanca() -> bool:
-	return not _mao_fria.is_empty() and recurso() > int(_mao_fria["normal_com_calor_ate"])
+	return not _mao_fria.is_empty()
 
 
 ## Quanto vale o golpe de agora, sobre a base: o passo do combo.
@@ -335,6 +376,7 @@ func _golpe_no_ponto() -> void:
 		partida.golpe_no_vazio(global_position + global_basis.z * alcance * 0.8)
 		return
 	partida.mirar_em(pegos[0], self)
+	golpe_pegou()
 	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
 	var elemento := comando.heroi.elemento_da_arma()
 	for i in pegos.size():
@@ -348,15 +390,17 @@ func _golpe_no_ponto() -> void:
 	_pesar(pegos[0] as Campones)
 
 
-## Um golpe dele em alguém, com o que os efeitos esperam.
+## Um golpe ou uma habilidade dele em alguém, com o que os efeitos esperam.
 func ferir_com(c: Campones, quanto: int, elemento: String, com: String, critico: bool) -> void:
+	var com_a_arma := com in ["golpe", "lamina_fria"]
 	if not c.apanhar(quanto, self, elemento, com):
 		return
 	if critico:
 		Eventos.critico.emit(c)
-	comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe", "alvo": c, "onde": c.global_position})
+	comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe" if com_a_arma else com, "alvo": c, "onde": c.global_position})
 	if not c.vivo():
 		comando.derrubou()
+	if not c.vivo() and com_a_arma:
 		_ligeiro = float(comando.heroi.do_ultimo_grau("mao_pesada").get("pct", 0.0))
 
 
@@ -375,7 +419,7 @@ func _pesar(em: Campones) -> void:
 			_acertos = 0
 
 
-## Mão Fria: uma lâmina de frio corre em linha reta. O calor só se gasta se ela pega alguém.
+## Mão Fria: uma lâmina de frio corre em linha reta. Se pega alguém, gera mana como o golpe.
 func _lancar() -> void:
 	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
 	partida.lancar_lamina(self, _mao_fria, _passo_do_combo() * float(_mao_fria["dano_vezes"]), critico)
@@ -406,9 +450,9 @@ func _valer_habilidade() -> void:
 	_valeu = true
 	var h := regra_de(qual)
 	recargas[qual] = float(h["recarga_s"])
-	if _neste_aparelho():
+	if _neste_aparelho() and float(h["recarga_s"]) > 0.0:
 		Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
-	pagar(int(h["calor"]))
+	pagar(int(h["mana"]))
 	if h.has("sai_de"):
 		Eventos.habilidade_saiu.emit(qual, ponto(h["sai_de"]))
 	var pegou := 0
@@ -418,6 +462,8 @@ func _valer_habilidade() -> void:
 			var ponto := alvo.global_position if alvo else global_position + global_basis.z * float(h["sem_alvo_a_frente"])
 			var mira := partida.mira_da_ordem(alvo, ponto, self)
 			partida.mandar_avancar(mira["ponto"], mira["alvo"], h, self)
+		"lancar_estilhaco":
+			partida.lancar_estilhaco(self, h, comando.critico.sai(comando.heroi.chance_de_critico()))
 		"estalar_lacaio":
 			pegou = partida.estalar_lacaio(h, self)
 		"erguer_cortejo":
@@ -489,15 +535,7 @@ func _ao_marco(nome: String) -> void:
 	elif nome == "habilidade":
 		_valer_habilidade()
 	elif nome == "efeito":
-		var custo := partida.custo_de_erguer()
-		if not cabe_o_custo(custo):
-			_largar_corpo()
-			ator.soltar()
-			if _neste_aparelho():
-				Eventos.recusou.emit("erguer")
-			return
 		_valeu = true
-		pagar(custo)
 		partida.confirmar_lacaio(_nascendo, _corpo)
 
 
@@ -506,77 +544,192 @@ func _ao_impacto(acao: String) -> void:
 		_golpe_no_ponto()
 	elif acao == "cast" and _corpo:
 		_valeu = true
-		var ganho := esquentar(partida.calor_de(_corpo, self))
+		var ganho := devolver_mana(partida.mana_de(_corpo, self))
 		_corpo.afundar(float(_colher["corpo_afunda_s"]))
 		partida.corpo_gasto(self)
 		comando.heroi.registro.aconteceu("colheu", {"onde": _corpo.global_position})
-		Eventos.calor_colhido.emit(_corpo.global_position, ganho)
+		Eventos.corpo_recolhido.emit(_corpo.global_position, ganho)
 
 
-# Hoje o calor é a vida e também o que paga as habilidades. Quem gasta passa por recurso, cabe_o_custo e pagar; quem cura, por
-# curar, esquentar ou aquecer. Para separar vida e mana, muda-se aqui, e não em quem chama.
+# --- vida ---
+# A vida só sobe por poção (`beber`) ou por atributo de item (`curar_por_item`). Quem mexer nela passa por aqui.
 
-## O que ele tem para gastar.
-func recurso() -> int:
-	return vida
+## Tira ou põe vida, entre 0 e o máximo.
+func mudar_vida(quanto: int) -> void:
+	vida = clampi(vida + quanto, 0, vida_maxima)
+	vida_mudou.emit(vida, vida_maxima)
+	if _neste_aparelho():
+		Eventos.vida_mudou.emit(vida, vida_maxima, roundi(escudo))
 
 
-## Pagar isto ainda o deixa com o mínimo?
+## O que os atributos das peças devolvem, com o teto da soma deles. Devolve quanto entrou.
+func curar_por_item(quanto: float) -> int:
+	if not vivo() or quanto <= 0.0:
+		return 0
+	_sobra_de_cura += comando.cura_de_item.deixar(quanto, vida_maxima * float(_vida["cura_por_item"]["teto_pct_por_s"]) / 100.0)
+	var entra := mini(floori(_sobra_de_cura), vida_maxima - vida)
+	_sobra_de_cura = fmod(_sobra_de_cura, 1.0)
+	if entra > 0:
+		mudar_vida(entra)
+	return entra
+
+
+## Vida a mais, por cima da barra: apanha primeiro e some sozinha.
+func ganhar_escudo(quanto: float, teto: float, dura_s: float) -> void:
+	escudo = maxf(minf(escudo + quanto, teto), escudo)
+	_escudo_s = maxf(_escudo_s, dura_s)
+	mudar_vida(0)
+
+
+func _gastar_escudo(delta: float) -> void:
+	if escudo <= 0.0:
+		return
+	_escudo_s -= delta
+	if _escudo_s <= 0.0:
+		escudo = 0.0
+		mudar_vida(0)
+
+
+# --- poção ---
+
+func pode_beber() -> bool:
+	return vivo() and pocoes > 0 and vida < vida_maxima and _entre_goles <= 0.0 and agarrado <= 0.0
+
+
+## Um gole, andando ou no meio do golpe: não corta nada.
+func beber() -> void:
+	var p: Dictionary = _vida["pocao"]
+	pocoes -= 1
+	_entre_goles = float(p["entre_goles_s"])
+	var cura := roundi(vida_maxima * float(p["cura_pct"]) / 100.0)
+	var passa := vida + cura - vida_maxima
+	var guarda: float = comando.heroi.do_ultimo_grau("brasa_guardada").get("valor", 0)
+	mudar_vida(cura)
+	if passa > 0 and guarda > 0.0:
+		ganhar_escudo(passa, guarda, float(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_dura_s"]))
+	contar_pocoes()
+	Eventos.bebeu.emit(self, cura)
+
+
+func ganhar_pocoes(quantas: int) -> void:
+	var antes := pocoes
+	pocoes = mini(pocoes + quantas, int(_vida["pocao"]["cargas"]))
+	if pocoes == int(_vida["pocao"]["cargas"]):
+		_pocao_volta = 0.0
+	if pocoes != antes:
+		contar_pocoes()
+
+
+## Santuário, nível novo, bairro tomado, volta da morte. A vida não muda.
+func encher_pocoes() -> void:
+	ganhar_pocoes(int(_vida["pocao"]["cargas"]))
+
+
+## Avisa a tela: quantas há e quanto falta para a próxima.
+func contar_pocoes() -> void:
+	if _neste_aparelho():
+		Eventos.pocoes_mudaram.emit(pocoes, int(_vida["pocao"]["cargas"]), float(_vida["pocao"]["volta_s"]) - _pocao_volta)
+
+
+func _passo_da_pocao(delta: float) -> void:
+	var p: Dictionary = _vida["pocao"]
+	_entre_goles = maxf(_entre_goles - delta, 0.0)
+	if pocoes < int(p["cargas"]):
+		_pocao_volta += delta
+		if _pocao_volta >= float(p["volta_s"]):
+			_pocao_volta = 0.0
+			ganhar_pocoes(1)
+			contar_pocoes()
+	if p["automatica"] and vida < vida_maxima * float(p["automatica_abaixo_de"]) and pode_beber():
+		beber()
+
+
+# --- mana ---
+
 func cabe_o_custo(custo: int) -> bool:
-	return recurso() - custo >= int(_erguer["calor_restante_minimo"])
+	return mana >= custo
 
 
 func pagar(custo: int) -> void:
-	mudar_calor(-custo)
+	_por_mana(-custo)
 
 
-## Cura até o máximo: dízimo, nível novo, marco, quarteirão, passivas.
-func curar(quanto: int) -> void:
-	mudar_calor(quanto)
+func ganhar_mana(quanto: float) -> void:
+	_por_mana(quanto)
 
 
-## O que passou do máximo (brasa da carvoaria) não se perde quando ele ganha calor: só não sobe mais.
-func mudar_calor(quanto: int) -> void:
-	vida = clampi(vida + quanto, 0, maxi(vida_maxima, vida))
-	vida_mudou.emit(vida, vida_maxima)
+## Mana que vem de um efeito (corpo, queda, passiva): há um teto por segundo. Devolve quanto entrou.
+func devolver_mana(quanto: float) -> int:
+	var cabe := comando.mana_devolvida.deixar(minf(quanto, mana_maxima - mana), float(_recurso["devolvida_por_s"]))
+	_por_mana(cabe)
+	return roundi(cabe)
+
+
+func _por_mana(quanto: float) -> void:
+	var antes := floori(mana)
+	mana = clampf(mana + quanto, 0.0, mana_maxima)
+	if floori(mana) != antes:
+		avisar_mana()
+
+
+func avisar_mana() -> void:
 	if _neste_aparelho():
-		Eventos.calor_mudou.emit(vida, vida_maxima)
+		Eventos.mana_mudou.emit(floori(mana), mana_maxima)
 
 
-## Brasa guardada, no último grau: o calor que colhe pode passar do máximo até este tanto.
-func _brasa_da_arvore() -> int:
-	return int(comando.heroi.do_ultimo_grau("brasa_guardada").get("valor", 0))
+func _passo_da_mana(delta: float) -> void:
+	var solta := partida.sossego_s() > float(_recurso["fora_da_luta_apos_s"])
+	_por_mana(delta * float(_recurso["fora_da_luta_por_s" if solta else "volta_por_s"]))
 
 
-## Ganha calor até o máximo (ou um pouco além, com a Brasa guardada). Devolve quanto entrou.
-func esquentar(quanto: int) -> int:
-	return aquecer(quanto, _brasa_da_arvore())
+## O golpe pegou alguém: enche a mana, uma vez por golpe.
+func golpe_pegou() -> void:
+	ganhar_mana(float(_arma["mana"]) * float(comando.heroi.regra_do_caminho().get("golpe_gera_vezes", 1.0)))
 
 
-## Calor que pode passar do máximo, até `a_mais` por cima. Esfria sozinho. Devolve quanto entrou.
-func aquecer(quanto: int, a_mais: int) -> int:
-	var antes := vida
-	vida = maxi(mini(vida + quanto, vida_maxima + a_mais), vida)
-	mudar_calor(0)
-	return vida - antes
+# --- esquiva ---
+
+func pode_esquivar() -> bool:
+	return vivo() and float(recargas.get("esquivar", 0.0)) <= 0.0 and agarrado <= 0.0 and not (ator.acao == "hit" and preso())
 
 
-func brasa() -> int:
-	return maxi(vida - vida_maxima, 0)
+func esquivando() -> bool:
+	return _esquiva_s > 0.0
 
 
-func _esfriar(delta: float) -> void:
-	_esfria = _esfria + delta * float(Dados.tabela("locais")["tipos"]["carvoaria"]["brasa_cai_por_s"]) if brasa() > 0 else 0.0
-	if _esfria >= 1.0:
-		_esfria -= 1.0
-		mudar_calor(-1)
+## Corta qualquer gesto; o que ainda não valeu não é pago.
+func _esquivar() -> void:
+	_largar_corpo()
+	_habilidade = ""
+	_valeu = false
+	_rumo_da_esquiva = direcao if direcao != Vector3.ZERO else -global_basis.z
+	olhar_para(global_position + _rumo_da_esquiva)
+	_esquiva_s = float(_esquiva["dura_s"])
+	_entre_golpes = 0.0
+	recargas["esquivar"] = float(_esquiva["recarga_s"])
+	ator.soltar()
+	agir(_esquiva["animacao"], float(_esquiva["ritmo"]), float(_esquiva["livre_anim_s"]))
+	if _neste_aparelho():
+		Eventos.recarga_comecou.emit("esquivar", float(_esquiva["recarga_s"]))
+	Eventos.esquivou.emit(self)
+
+
+func _passo_da_esquiva(delta: float) -> void:
+	if _esquiva_s <= 0.0:
+		return
+	var agora := minf(delta, _esquiva_s)
+	_esquiva_s -= agora
+	mover(_rumo_da_esquiva * float(_esquiva["distancia_m"]) / float(_esquiva["dura_s"]) * agora)
 
 
 func _medir(quanto: int, de: Lutador) -> int:
-	if _imune > 0.0 or protegido:
+	if _imune > 0.0 or protegido or esquivando():
 		return 0
 	_imune = float(_r["invulneravel_apos_dano_s"])
 	quanto = Conta.receber(quanto, comando.heroi.soma("reducao_dano_pct"))
+	var no_escudo := mini(quanto, ceili(escudo))
+	escudo = maxf(escudo - no_escudo, 0.0)
+	quanto -= no_escudo
 	_ultimo_dano = quanto
 	_primeiro_dano = _desde_dano > float(Dados.tabela("rpg")["exercito"]["ossario"]["sem_combate_s"])
 	_desde_dano = 0.0
@@ -589,15 +742,15 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	var valeu := super(quanto, de, elemento, com)
 	if valeu and _neste_aparelho():
 		Eventos.venancio_ferido.emit(quanto)
-		Eventos.calor_mudou.emit(vida, vida_maxima)
+		Eventos.vida_mudou.emit(vida, vida_maxima, roundi(escudo))
 	return valeu
 
 
 func _deve_tropecar() -> bool:
 	if _primeiro_dano and comando.heroi.do_ultimo_grau("pano_grosso").has("valor"):
 		return false
-	# golpe pequeno tira calor, mas não o controle: só tropeça com uma pancada de verdade
-	return _imune_tropeco <= 0.0 and _ultimo_dano >= vida_maxima * float(_r["tropeca_com_parte_do_calor"]) and not (ator.acao in ["summon", "cast"] and _valeu and preso())
+	# golpe pequeno tira vida, mas não o controle: só tropeça com uma pancada de verdade
+	return _imune_tropeco <= 0.0 and _ultimo_dano >= vida_maxima * float(_r["tropeca_com_parte_da_vida"]) and not (ator.acao in ["summon", "cast"] and _valeu and preso())
 
 
 func tropecar() -> void:
@@ -608,7 +761,9 @@ func tropecar() -> void:
 
 func _pensar(delta: float) -> void:
 	_imune = maxf(_imune - delta, 0.0)
-	_esfriar(delta)
+	_gastar_escudo(delta)
+	_passo_da_pocao(delta)
+	_passo_da_mana(delta)
 	_entre_golpes -= delta
 	_desde_golpe += delta
 	_desde_batida += delta
@@ -620,6 +775,7 @@ func _pensar(delta: float) -> void:
 	if direcao.length() < float(_controle["zona_morta"]) or partida.acabou():
 		direcao = Vector3.ZERO
 	direcao = direcao.normalized()
+	_passo_da_esquiva(delta)
 	_mirar_corpo()
 	if segurando and not preso() and not partida.acabou():
 		_insistir()
@@ -649,10 +805,10 @@ func ferir_de_novo() -> void:
 
 
 func _mirar_corpo() -> void:
-	corpo_mirado = partida.corpo_perto(global_position, float(_erguer["alcance_corpo"]))
+	corpo_mirado = partida.corpo_perto(global_position, float(_erguer["alcance_corpo"])) if corpo_no_botao() else null
 	for c: Corpo in partida.corpos:
 		c.mirado = c == corpo_mirado or c == _corpo
-	var agora := [pode_erguer(), pode_colher() or corpo_mirado == null and partida.pode_segurar_aqui()]
+	var agora := [pode_erguer(), pode_colher()]
 	for qual in habilidades:
 		agora.append(pode_usar(qual))
 	if agora != _opcoes:
@@ -662,3 +818,9 @@ func _mirar_corpo() -> void:
 		for i in habilidades.size():
 			if _neste_aparelho():
 				Eventos.habilidade_pode.emit(habilidades[i], agora[2 + i])
+	var pocao := pode_beber()
+	var passo := pode_esquivar()
+	if _neste_aparelho() and [pocao, passo] != _podia:
+		_podia = [pocao, passo]
+		Eventos.habilidade_pode.emit("beber", pocao)
+		Eventos.habilidade_pode.emit("esquivar", passo)

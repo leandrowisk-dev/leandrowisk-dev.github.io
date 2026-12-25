@@ -76,15 +76,21 @@ func teste_andar_cancela_a_recuperacao_mas_nao_o_golpe() -> void:
 	await fechar()
 
 
-func teste_dizimo_so_de_quem_o_lacaio_derruba() -> void:
+func teste_queda_so_devolve_vida_com_a_peca() -> void:
 	await abrir()
 	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
 	await _pronto(l)
 	p.frade.vida = 50
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
-	igual(p.frade.vida, 50 + int(Dados.tabela("rpg")["exercito"]["dizimo_calor"]), "calor com a queda do lacaio")
+	igual(p.frade.vida, 50, "sem o atributo, queda não cura")
+	p.heroi.equipado["bracos"] = {"encaixe": "bracos", "nivel": 1, "raridade": "rara", "extras": {"vida_por_abate": 3}}
+	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
+	igual(p.frade.vida, 53, "queda do lacaio")
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
-	igual(p.frade.vida, 50 + int(Dados.tabela("rpg")["exercito"]["dizimo_calor"]), "a dele não paga")
+	igual(p.frade.vida, 56, "a dele também")
+	for i in 5:
+		p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
+	igual(p.frade.vida, 60, "o teto: 2% por segundo, na média de cinco")
 	await fechar()
 
 
@@ -142,7 +148,7 @@ func teste_estalar_gasta_um_lacaio_e_fere_em_volta() -> void:
 	await jogar(0.55)
 	igual(p.lacaios, [longe] as Array[Lutador], "estoura o que está no meio deles")
 	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [false, 22, 0], "quem o estouro pega")
-	igual(p.frade.vida, p.frade.vida_maxima, "calor não paga")
+	igual(p.frade.vida, p.frade.vida_maxima, "vida não paga")
 	await fechar()
 
 
@@ -154,7 +160,8 @@ func teste_cortejo_ergue_todos_e_o_que_passa_das_contas_dura_pouco() -> void:
 	await jogar(0.9)
 	igual(p.contas(), 3, "lacaios")
 	igual(p.corpos.size(), 0, "corpos")
-	igual(p.frade.vida, p.frade.vida_maxima - 20, "calor")
+	igual(p.frade.vida, p.frade.vida_maxima, "vida")
+	confere((p.frade as Frade).mana < 60.0, "custa mana")
 	await jogar(14.2)
 	igual(p.contas(), 1, "só fica quem cabe nas contas")
 	await fechar()

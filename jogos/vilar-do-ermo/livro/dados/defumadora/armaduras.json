@@ -1,7 +1,7 @@
 {
-"_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
+"_leia": "o_que: armadura (um visual só; 3 peças da mesma armadura dão com_3) ou familia (a linha fixa da peça). conta = só para simular.py, nunca vai para o jogo.",
 "itens": {
-  "linho_encerado": {"o_que": "linha", "nome": "Linho encerado", "peso": "pano", "leva": "C3", "estado": "ideia", "com_3": "Dentro da nuvem os estados duram metade", "na_mao": "Morar na nuvem", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
-  "capa_de_ervas": {"o_que": "linha", "nome": "Capa de ervas", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "A nuvem anda com ela", "na_mao": "Levar a nuvem consigo", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
+  "linho_encerado": {"o_que": "armadura", "nome": "Linho encerado", "peso": "pano", "leva": "C3", "estado": "ideia", "com_3": "Dentro da nuvem os estados duram metade", "na_mao": "Morar na nuvem", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "capa_de_ervas": {"o_que": "armadura", "nome": "Capa de ervas", "peso": "couro", "leva": "C3", "estado": "ideia", "com_3": "A nuvem anda com ela", "na_mao": "Levar a nuvem consigo", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
 }
 }

@@ -9,9 +9,9 @@
  "vilania": "Seguiu-os três dias, sem se mostrar, e virava outra vez cada marca que eles endireitavam. Diz que guardava a caça",
  "rezadeira": "A tua casa é por ali",
  "recurso": {
-  "nome": "Ferros, 8 na aljava",
-  "ganha": "Passar por cima dos que ficaram no chão ou em quem caiu; um golpe pelas costas devolve 1; sem nenhum, volta 1 a cada 2 s",
-  "gasta": "Cada habilidade gasta 1 a 3, e eles ficam onde acertaram"
+  "nome": "Energia, de 0 a 100",
+  "ganha": "Volta sozinha, depressa; apanhar os ferros do chão devolve mais",
+  "gasta": "As habilidades. Os ferros ficam onde acertaram"
  },
  "conquista": "Entra sozinho de noite, por cima do muro, e deixa o trilho. Os perdidos seguem-no e desfazem a tranqueira por dentro; as armadilhas fecham as ruas, e um tiro corta a corda do sino",
  "como_ergue": "Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa caçada: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se",
@@ -34,7 +34,7 @@
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [
-  "De longe: a mais de 6 m fere mais; a menos de 3 m, menos",
+  "De longe: a mais de 5 m fere mais; a menos de 3 m, menos",
   "Pelas costas: as costas ferem o dobro; de frente, metade",
   "Armadilheiro: cada armadilha fecha duas vezes, e o golpe dele fere menos"
  ],

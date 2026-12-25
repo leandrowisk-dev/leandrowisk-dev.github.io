@@ -1,0 +1,47 @@
+extends CasoDeTeste
+## Critério 6: nas três telas do testar.py e nas mais compridas, nenhum botão encosta em outro nem sai da tela.
+
+const TELAS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1280, 592), Vector2i(1600, 720), Vector2i(592, 1280), Vector2i(720, 1280), Vector2i(1024, 768)]
+
+
+func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
+	var janela := get_window()
+	var antes := janela.size
+	var fator := janela.content_scale_factor
+	var modo: String = Dados.tabela("regras")["erguer"]["modo"]
+	for com: String in ["sozinho", "botao"]:
+		Dados.tabela("regras")["erguer"]["modo"] = com
+		for tela in TELAS:
+			janela.size = tela
+			var hud := Hud.new()
+			add_child(hud)
+			var h := Heroi.new()
+			h.nivel = 5
+			hud.heroi = h
+			hud._uso.show()
+			hud._arrumar()
+			hud._atualizar_heroi()
+			await get_tree().process_frame
+			hud._arrumar()
+			var vista := hud.get_viewport().get_visible_rect()
+			confere(absf(vista.size.aspect() - Vector2(tela).aspect()) < 0.02, "a tela não mudou: %s" % vista)
+			var todos: Array = hud.find_children("*", "BotaoAcao", true, false) + hud.find_children("*", "BotaoToque", true, false)
+			todos = todos.filter(func(b: Control) -> bool: return b.is_visible_in_tree())
+			confere(todos.size() >= 11, "%s: só %d botões à vista" % [tela, todos.size()])
+			for i in todos.size():
+				var a := (todos[i] as Control).get_global_rect()
+				confere(vista.encloses(a), "%s %s: %s sai da tela: %s em %s" % [tela, com, todos[i].name, a, vista])
+				for k in range(i + 1, todos.size()):
+					var b := (todos[k] as Control).get_global_rect()
+					var folga := 0.0
+					if todos[i] is BotaoAcao and todos[k] is BotaoAcao:  # redondos
+						folga = a.get_center().distance_to(b.get_center()) - (a.size.x + b.size.x) / 2.0
+					else:
+						folga = 1.0 if not a.intersects(b) else -1.0
+					confere(folga > 0.0, "%s %s: %s encosta em %s (%.1f)" % [tela, com, todos[i].name, todos[k].name, folga])
+				confere(not a.intersects(Rect2(hud._medidor.global_position, hud._medidor.size)), "%s: %s por cima das barras" % [tela, todos[i].name])
+			hud.queue_free()
+			await get_tree().process_frame
+	Dados.tabela("regras")["erguer"]["modo"] = modo
+	janela.size = antes
+	janela.content_scale_factor = fator

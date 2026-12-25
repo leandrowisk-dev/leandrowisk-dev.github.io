@@ -7,12 +7,12 @@
  "vilania": "Pergunta o nome, e quem o dá fica preso a ele",
  "rezadeira": "O nome certo",
  "recurso": {
-  "nome": "Calor",
-  "ganha": "Dízimo dos lacaios, colher corpos",
-  "gasta": "Habilidades, erguer. É também a vida dele"
+  "nome": "Mana, de 0 a 100",
+  "ganha": "O golpe que acerta; o corpo, quando o exército está cheio; e um pouco sozinha",
+  "gasta": "As habilidades. A vida é outra barra, e só volta com poção ou atributo de cura"
  },
  "conquista": "Os lacaios carregam a tranqueira e puxam a corda do sino",
- "como_ergue": "Um gesto por corpo; até 7 ficam para sempre",
+ "como_ergue": "Sozinhos: um corpo a cada 3 s, a até 6 m dele; até 7 ficam para sempre",
  "atributo": "saber",
  "elementos": [
   "frio",

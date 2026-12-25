@@ -25,8 +25,9 @@ var critico_dos_lacaios := Balde.new(13)
 var esperas := {}
 ## Quedas feitas por ele há pouco (Vigília longa): segundos que faltam a cada uma.
 var _quedas: Array[float] = []
-## Calor devolvido há pouco: [quanto, segundos que faltam para deixar de contar].
-var _devolvido: Array[Array] = []
+## O que os efeitos lhe devolvem de mana, e o que as peças lhe devolvem de vida: cada um com o seu teto.
+var mana_devolvida := Torneira.new(float(heroi.da_classe()["recurso"]["devolvida_media_s"]))
+var cura_de_item := Torneira.new(float(Dados.tabela("regras")["vida"]["cura_por_item"]["media_s"]))
 var _estouros: Array[float] = []
 var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
 
@@ -76,17 +77,6 @@ func pode(nome: String, espera: float) -> bool:
 	return true
 
 
-## Quanto do calor devolvido ainda cabe: há um limite a cada dez segundos.
-func devolver(quanto: int) -> int:
-	var ja := 0
-	for d in _devolvido:
-		ja += int(d[0])
-	var cabe := clampi(int(_limites["calor_devolvido_em_10_s"]) - ja, 0, quanto)
-	if cabe > 0:
-		_devolvido.append([cabe, 10.0])
-	return cabe
-
-
 func pode_estourar() -> bool:
 	if _estouros.size() >= int(_limites["estouros"]):
 		return false
@@ -114,14 +104,13 @@ func passo(delta: float) -> void:
 		foco = null
 	for nome: String in esperas:
 		esperas[nome] = maxf(float(esperas[nome]) - delta, 0.0)
-	for d in _devolvido:
-		d[1] = float(d[1]) - delta
-	_devolvido = _devolvido.filter(func(d: Array) -> bool: return float(d[1]) > 0.0)
+	mana_devolvida.passo(delta)
+	cura_de_item.passo(delta)
 	_quedas.assign(_quedas.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))
 	_estouros.assign(_estouros.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))
 
 
-## As passivas que mudam com a luta: quantos lacaios de pé, quantas quedas há pouco, quanto calor resta.
+## As passivas que mudam com a luta: quantos lacaios de pé, quantas quedas há pouco, quanta vida resta.
 func sentir(de_pe: int) -> void:
 	if heroi.nos.is_empty():
 		heroi.do_momento.clear()
@@ -129,8 +118,8 @@ func sentir(de_pe: int) -> void:
 	var pct := de_pe * _dano_de("livro_cheio", "por_lacaio") + _quedas.size() * _dano_de("vigilia_longa", "por_queda_dele")
 	heroi.do_momento["dano_pct"] = pct
 	heroi.do_momento["habilidade_pct"] = pct
-	var frio := heroi.nos.has("ultimo_calor") and quem and quem.vida < quem.vida_maxima * float(Arvore.item("ultimo_calor")["efeito"]["abaixo_de_pct"]) / 100.0
-	heroi.do_momento["reducao_dano_pct"] = heroi.da_passiva("ultimo_calor", "reducao_dano_pct") if frio else 0.0
+	var fraco := heroi.nos.has("ultimo_calor") and quem and quem.vida < quem.vida_maxima * float(Arvore.item("ultimo_calor")["efeito"]["abaixo_de_pct"]) / 100.0
+	heroi.do_momento["reducao_dano_pct"] = heroi.da_passiva("ultimo_calor", "reducao_dano_pct") if fraco else 0.0
 
 
 func _dano_de(passiva: String, campo: String) -> float:

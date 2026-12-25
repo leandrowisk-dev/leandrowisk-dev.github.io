@@ -1,8 +1,8 @@
 {
-"_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
+"_leia": "o_que: armadura (um visual só; 3 peças da mesma armadura dão com_3) ou familia (a linha fixa da peça). conta = só para simular.py, nunca vai para o jogo.",
 "itens": {
-  "gibao": {"o_que": "linha", "nome": "Gibão", "peso": "pano", "leva": "C2", "estado": "desenhado", "com_3": "Anda 8% mais depressa em formação", "na_mao": "Virar a companhia mais cedo", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
-  "cota": {"o_que": "linha", "nome": "Cota de malha", "peso": "malha", "leva": "C2", "estado": "desenhado", "com_3": "Quem o fere de perto leva 10% de volta", "na_mao": "Deixar que batam", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
-  "chapa": {"o_que": "linha", "nome": "Chapa", "peso": "ferro", "leva": "C2", "estado": "desenhado", "com_3": "Não é empurrado nem tropeça", "na_mao": "Não arredar pé", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
+  "gibao": {"o_que": "armadura", "nome": "Gibão", "peso": "pano", "leva": "C2", "estado": "desenhado", "com_3": "Anda 8% mais depressa em formação", "na_mao": "Virar a companhia mais cedo", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "cota": {"o_que": "armadura", "nome": "Cota de malha", "peso": "malha", "leva": "C2", "estado": "desenhado", "com_3": "Quem o fere de perto leva 10% de volta", "na_mao": "Deixar que batam", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "chapa": {"o_que": "armadura", "nome": "Chapa", "peso": "ferro", "leva": "C2", "estado": "desenhado", "com_3": "Não é empurrado nem tropeça", "na_mao": "Não arredar pé", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
 }
 }

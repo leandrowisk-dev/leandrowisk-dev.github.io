@@ -220,9 +220,9 @@ func atualizar() -> void:
 		_pintar_cartao(b)
 	for t in _titulos.size():
 		_titulos[t].text = _nome_da_faixa(t)
-	_linha.text = "Nível %d   %s\nCalor %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.calor_maximo(), heroi.dano(), heroi.contas()]
+	_linha.text = "Nível %d   %s\nVida %d   Mana %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.vida_maxima(), heroi.mana_maxima(), heroi.dano(), heroi.contas()]
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO)
-	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if no_marco else "Apagar tudo:\nsó num marco")
+	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if no_marco else "Apagar tudo:\nsó num Santuário")
 	_raspar.add_theme_font_size_override("font_size", 23 if "\n" not in _raspar.text else 20)
 	_raspar.modulate.a = 1.0 if no_marco and heroi.gastos() > 0 else 0.55
 	for i in _espacos.size():
@@ -234,7 +234,7 @@ func atualizar() -> void:
 
 func _nome_da_faixa(i: int) -> String:
 	if _aba == "tronco":
-		return ["Caminhos: escolha um", "Passivas", ""][i]
+		return ["Especializações: escolha uma", "Passivas", ""][i]
 	if _aba == "builds":
 		return ["Builds prontas: toque numa para ver", "", ""][i]
 	return ["Habilidades e variações", "Passivas" if _aba != "osso" else "", ""][i]
@@ -259,7 +259,7 @@ func _dizer() -> void:
 		_falar("Toque para ler. Só o botão Escrever gasta o ponto.", 24, Estilo.TEXTO_FRACO)
 		_falar("Verde: escrito.\nÂmbar com +: dá para escrever.\nCinza: ainda falta algo.", 23, Estilo.TEXTO_FRACO)
 		if not no_marco:
-			_falar("Num marco você apaga, troca e experimenta de graça.", 23, Estilo.TEXTO_FRACO)
+			_falar("Num Santuário você apaga, troca e experimenta de graça.", 23, Estilo.TEXTO_FRACO)
 
 
 func _dizer_o_no() -> void:
@@ -282,7 +282,7 @@ func _dizer_o_no() -> void:
 	_escrever.text = "Escrever (1 ponto)" if falta == "" else "Escrever"
 	_provar.visible = i["tipo"] == "habilidade" and g == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
 	_provar.disabled = not no_marco
-	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if no_marco else "Provar: só num marco")
+	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if no_marco else "Provar: num Santuário")
 
 
 func _dizer_a_build() -> void:
@@ -344,7 +344,7 @@ func _pintar_cartao(b: String) -> void:
 	for id: String in d["arvore"]:
 		quer[id] = int(quer.get(id, Arvore.de_graca(id))) + 1
 		tem += int(heroi.grau(id) >= int(quer[id]))
-	(ls[2] as Label).text = "Caminho: %s      escritos %d de %d" % [Arvore.item(d["caminho"])["nome"], tem, (d["arvore"] as Array).size()]
+	(ls[2] as Label).text = "Especialização: %s      escritos %d de %d" % [Arvore.item(d["caminho"])["nome"], tem, (d["arvore"] as Array).size()]
 
 
 # --- lugares na tela ---

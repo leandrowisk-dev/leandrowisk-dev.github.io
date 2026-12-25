@@ -12,17 +12,24 @@ signal botao_apertado(acao: String)
 signal botao_solto(acao: String)
 
 # partida
-signal partida_comecou(calor: int, maximo: int)
+signal partida_comecou(vida: int, maxima: int)
 signal venceu(resumo: Dictionary)
 signal perdeu(quem: String)
 
 # Venâncio
-signal calor_mudou(calor: int, maximo: int)
+signal vida_mudou(vida: int, maxima: int, escudo: int)
+signal mana_mudou(mana: int, maxima: int)
+## Quantos goles há e quanto falta para o próximo voltar.
+signal pocoes_mudaram(quantas: int, cargas: int, falta_s: float)
+signal bebeu(quem: Node3D, cura: int)
+signal esquivou(quem: Node3D)
 signal venancio_ferido(quanto: int)
 signal contas_mudaram(ocupadas: int)
 signal contas_maximas(total: int)
-## Um lacaio derrubou alguém: volta um pouco de calor.
-signal dizimo_pago(de: Vector3, quanto: int)
+## Uma queda devolveu vida, por atributo de peça.
+signal abate_curou(de: Vector3, quanto: int)
+## Uma queda deu mana.
+signal abate_deu_mana(de: Vector3, quanto: int)
 ## O que dá para fazer agora: a tela apaga os botões que não servem.
 signal opcoes_mudaram(erguer: bool, colher: bool)
 signal recusou(acao: String)
@@ -32,7 +39,8 @@ signal habilidade_saiu(nome: String, onde: Vector3)
 signal tocou_campainha(onde: Vector3)
 signal lacaio_erguido(onde: Vector3)
 signal chamado_falhou(onde: Vector3)
-signal calor_colhido(de: Vector3, quanto: int)
+## Um corpo virou mana.
+signal corpo_recolhido(de: Vector3, quanto: int)
 
 # habilidades
 signal habilidade_pode(nome: String, sim: bool)
@@ -48,6 +56,8 @@ signal queimou(alvo: Node3D, quanto: int)
 signal pira_acendeu(onde: Vector3, raio: float)
 signal cova_abriu(onde: Vector3)
 signal lamina_saiu(lamina: Node3D)
+signal estilhaco_saiu(lasca: Node3D)
+signal estilhaco_pegou(onde: Vector3, rumo: Vector3)
 signal lacaio_estourou(onde: Vector3, raio: float)
 signal cortejo_erguido(onde: Vector3, raio: float)
 
@@ -153,6 +163,8 @@ signal primeiro_erguido
 signal osso_do_marco(onde: Vector3)
 ## Botão de contexto: "Dobre", "Usar" ou "".
 signal uso_mudou(texto: String)
+## Há mais de uma coisa a fazer neste Santuário: a tela mostra as opções (`TextosDoSantuario`).
+signal santuario_abriu(opcoes: Array[String])
 signal lugar_usado(nome: String, premio: String)
 ## As atividades dos lugares do campo.
 signal atividade_comecou(id: String)

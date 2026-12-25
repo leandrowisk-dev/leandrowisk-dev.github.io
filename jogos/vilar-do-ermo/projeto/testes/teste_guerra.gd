@@ -100,18 +100,26 @@ func teste_o_tributo_junta_ate_tres_lacaios_e_eles_ficam() -> void:
 	await _sair()
 
 
-func teste_no_marco_toque_leva_e_segurar_deixa() -> void:
+func teste_no_santuario_leva_e_deixa_lacaio_da_guarda() -> void:
 	await _vale()
 	_tomar(CASAL)
 	_sem_gente()
 	j.definir_contas(4)
 	g.guarda(CASAL).lacaios = 2
 	j.nascer_do_marco(j.frade.position, false, true)
+	j.nascer_do_marco(j.frade.position, false, false)
 	j.levar_para(Regiao.em3(j.regiao.lugar(CASAL).quarteiroes[0]["c"]) + Vector3(0.8, 0, 1.6))
 	await _passos(100)
-	igual(j.uso_aqui(), "Levar", "o botão no marco")
+	confere(await _ate(func() -> bool: return j._quem_fica() != null and j.no_santuario().size() == 2, 6.0), "nem levar nem deixar")
+	igual(j.no_santuario(), ["levar", "deixar"] as Array[String], "o que se faz aqui")
+	igual(j.uso_aqui(), "Santuário", "duas coisas: o botão abre as opções")
+	var pediu := [[]]
+	var ouvir := func(o: Array[String]) -> void: pediu[0] = o
+	Eventos.santuario_abriu.connect(ouvir)
+	confere(j.usar_aqui() and pediu[0].size() == 2, "não abriu as opções")
+	Eventos.santuario_abriu.disconnect(ouvir)
 	var antes := g.guarda(CASAL).lacaios
-	confere(j.usar_aqui(), "não levou")
+	confere(j.fazer_no_santuario("levar"), "não levou")
 	igual(g.guarda(CASAL).lacaios, antes - 1, "um a menos na guarda")
 	confere(await _ate(func() -> bool: return j.lacaios.any(func(l: Lacaio) -> bool: return l.pronto and not l.emprestado), 6.0), "o que veio não se levantou")
 	for i in 3:  # cheio de emprestados: o próximo entra no lugar de um deles
@@ -119,19 +127,19 @@ func teste_no_marco_toque_leva_e_segurar_deixa() -> void:
 			j.nascer_do_marco(j.frade.position, false, true)
 	await _passos(200)
 	igual(j.contas(), 4, "contas cheias")
-	confere(j.usar_aqui(), "com emprestados, não trocou")
+	confere(j.fazer_no_santuario("levar"), "com emprestados, não trocou")
 	igual([j.contas(), g.guarda(CASAL).lacaios], [4, antes - 2], "entra um da guarda, sai um emprestado")
 	await _passos(200)
 	# deixar: só quem é dele
 	var dele := j.lacaios.filter(func(l: Lacaio) -> bool: return not l.emprestado).size()
-	confere((j.frade as Frade)._tentar("colher"), "segurar o Corpo não fez nada")
+	confere(j.fazer_no_santuario("deixar"), "deixar não fez nada")
 	igual(j.lacaios.filter(func(l: Lacaio) -> bool: return not l.emprestado).size(), dele - 1, "ficou um dos dele")
 	igual(g.guarda(CASAL).lacaios, antes - 1, "guarda depois de deixar")
 	for l in j.lacaios.duplicate():
 		if not (l as Lacaio).emprestado:
 			j.perder_lacaio(l)
 			l.queue_free()
-	confere(not j.segurar_aqui(), "deixou um emprestado de guarda")
+	confere(not j.fazer_no_santuario("deixar"), "deixou um emprestado de guarda")
 	g.guarda(CASAL).lacaios = 5
 	igual(g.guarda(CASAL).cabe_mais(), false, "o máximo é 5")
 	await _sair()
@@ -328,12 +336,12 @@ func teste_perder_a_cidade_so_tira_a_cidade() -> void:
 	_tomar(CASAL)
 	j.tributos[CASAL]["itens"] = 2
 	var h := j.heroi
-	var antes := [j.contas_maximas, h.pontos, h.calor_fixo, h.nivel, h.bolsa.size(), j.mundo.conquistas()]
+	var antes := [j.contas_maximas, h.pontos, h.vida_fixa, h.nivel, h.bolsa.size(), j.mundo.conquistas()]
 	var livre := j.mundo.forca(FEIRA)
 	j.ultimo_marco = "casal_do_souto/0"
 	j.destino = ""
 	_tomar_de(CASAL)
-	igual([j.contas_maximas, h.pontos, h.calor_fixo, h.nivel, h.bolsa.size(), j.mundo.conquistas()], antes, "o que ele ganhou fica")
+	igual([j.contas_maximas, h.pontos, h.vida_fixa, h.nivel, h.bolsa.size(), j.mundo.conquistas()], antes, "o que ele ganhou fica")
 	igual([j.mundo.dono_de(CASAL), j.mundo.destino_de_viagem(CASAL), j.tributos.has(CASAL), g.guarda(CASAL)], ["retomada", Vector3.INF, false, null], "o que a cidade dava acaba")
 	igual(int(j.tributos["mosteiro"]["itens"]), 2, "a peça guardada espera no mosteiro")
 	confere(j.ultimo_marco != "casal_do_souto/0", "o marco ainda é lá")
@@ -373,7 +381,7 @@ func teste_reconquistar_nao_paga_conta_ponto_nem_experiencia() -> void:
 	confere(await _ate(func() -> bool: return j.mundo.quarteiroes[VILAR][vazio], 2.0), "entrar no quarteirão vazio não o deu")
 	igual(baus[0], 0, "baú num quarteirão vazio")
 	var h := j.heroi
-	var antes := [j.contas_maximas, h.pontos, h.calor_fixo, h.nivel, h.xp, j.mundo.conquistas()]
+	var antes := [j.contas_maximas, h.pontos, h.vida_fixa, h.nivel, h.xp, j.mundo.conquistas()]
 	_sem_gente()
 	c.etapa = Conquista.Etapa.TOMADA
 	c.dobre_completo.emit(c)
@@ -381,7 +389,7 @@ func teste_reconquistar_nao_paga_conta_ponto_nem_experiencia() -> void:
 	Eventos.item_caiu.disconnect(conta_bau)
 	igual(j.despojos.pendente.get("lugar", ""), VILAR, "outra vez tributo ou nomes")
 	j.decidir(true)
-	igual([j.contas_maximas, h.pontos, h.calor_fixo, h.nivel, h.xp, j.mundo.conquistas()], antes, "pagou outra vez")
+	igual([j.contas_maximas, h.pontos, h.vida_fixa, h.nivel, h.xp, j.mundo.conquistas()], antes, "pagou outra vez")
 	igual([j.mundo.dono_de(VILAR), g.fora(VILAR), c.retomada.is_empty()], ["dele", true, true], "é dele, e sem nomes")
 	await _sair()
 
@@ -707,7 +715,7 @@ func teste_com_as_tres_sem_nomes_o_vale_cala_se_sozinho_por_duas_levas() -> void
 	await _sair()
 
 
-func teste_no_mosteiro_segurar_o_corpo_chama_a_leva() -> void:
+func teste_no_mosteiro_usar_chama_a_leva() -> void:
 	await _vale()
 	for id in LUGARES:
 		_tomar(id)
@@ -715,8 +723,8 @@ func teste_no_mosteiro_segurar_o_corpo_chama_a_leva() -> void:
 	g.calar("fogo")
 	j.levar_para(Regiao.em3(j.regiao.inicio) + Vector3(3.6, 0, -2.6))
 	await _passos(10)
-	confere(j.pode_segurar_aqui(), "não oferece")
-	confere((j.frade as Frade)._tentar("colher"), "não chamou")
+	igual(j.uso_aqui(), "Chamar", "não oferece")
+	confere((j.frade as Frade)._tentar("usar"), "não chamou")
 	igual([g.leva, g.tregua()], [1, false], "a leva veio já")
 	await _sair()
 

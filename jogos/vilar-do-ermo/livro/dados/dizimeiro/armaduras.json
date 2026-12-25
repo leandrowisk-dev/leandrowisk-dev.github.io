@@ -1,7 +1,7 @@
 {
-"_leia": "o_que: linha (3 peças da mesma linha dão com_3) ou familia (o que cai; texto_por_nivel vale por nível da peça). conta = só para simular.py, nunca vai para o jogo.",
+"_leia": "o_que: armadura (um visual só; 3 peças da mesma armadura dão com_3) ou familia (a linha fixa da peça). conta = só para simular.py, nunca vai para o jogo.",
 "itens": {
-  "sobrepeliz": {"o_que": "linha", "nome": "Sobrepeliz", "peso": "pano", "leva": "C3", "estado": "ideia", "com_3": "Quem está assentado bate 10% mais fraco", "na_mao": "Assentar antes de brigar", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
-  "murca_de_chapa": {"o_que": "linha", "nome": "Murça de chapa", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Cada assento recolhido dá um escudo", "na_mao": "Recolher para se defender", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
+  "sobrepeliz": {"o_que": "armadura", "nome": "Sobrepeliz", "peso": "pano", "leva": "C3", "estado": "ideia", "com_3": "Quem está assentado bate 10% mais fraco", "na_mao": "Assentar antes de brigar", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"},
+  "murca_de_chapa": {"o_que": "armadura", "nome": "Murça de chapa", "peso": "ferro", "leva": "C3", "estado": "ideia", "com_3": "Cada assento recolhido dá um escudo", "na_mao": "Recolher para se defender", "produz": [], "aproveita": [], "conta": {}, "visual": "A desenhar"}
 }
 }

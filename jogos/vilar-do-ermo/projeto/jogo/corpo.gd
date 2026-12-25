@@ -8,7 +8,6 @@ signal sumiu(corpo: Corpo)
 const ANTIGO := "ossada"
 
 var tipo := ""
-var calor := 0
 ## Capataz ou chefe: erguido, vira lacaio de elite.
 var elite := false
 var resta := 0.0
@@ -25,18 +24,17 @@ var _regra: Dictionary = Dados.tabela("regras")["corpo"]
 var _anel: AnelDoCorpo
 
 
-static func de(caido: Lutador, o_tipo: String, o_calor: int) -> Corpo:
+static func de(caido: Lutador, o_tipo: String) -> Corpo:
 	var c := Corpo.new()
 	c.name = "Corpo"
 	c._caido = caido
 	c.tipo = o_tipo
-	c.calor = o_calor
 	c.position = caido.position
 	return c
 
 
 ## Um corpo antigo, que ninguém derrubou: ossos que a terra devolve. Sobe do chão, já deitado.
-static func da_terra(palco: Node3D, onde: Vector3, o_calor: int) -> Corpo:
+static func da_terra(palco: Node3D, onde: Vector3) -> Corpo:
 	var a := Ator.new()
 	a.slug = Dados.tabela("regras")["lacaio"]["slug"]
 	palco.add_child(a)
@@ -49,7 +47,6 @@ static func da_terra(palco: Node3D, onde: Vector3, o_calor: int) -> Corpo:
 	c.name = "Corpo"
 	c._caido = a
 	c.tipo = ANTIGO
-	c.calor = o_calor
 	c.position = Vector3(onde.x, 0, onde.z)
 	a.position = c.position + Vector3(0, -0.5, 0)
 	a.rotation.y = onde.x * 7.0

@@ -3,8 +3,8 @@
   "botoes": {
     "segurar_atacar_repete": true,
     "corpo_segurar_s": 0.3,
-    "habilidades_equipadas": 3,
-    "teclas": {"atacar": "espaco", "erguer": "E", "colher": "Q", "habilidade_1": "1", "habilidade_2": "2", "habilidade_3": "3", "mapa": "M", "bolsa": "I"}
+    "habilidades_equipadas": 4,
+    "teclas": {"atacar": "espaco", "erguer": "E", "colher": "C", "beber": "Q", "esquivar": "Shift", "habilidade_1": "1", "habilidade_2": "2", "habilidade_3": "3", "mapa": "M", "bolsa": "I"}
   },
   "classe_inicial": "necromante",
   "nivel": {
@@ -12,8 +12,8 @@
     "maximo_fatia_2": 9,
     "maximo": 30,
     "xp_para_subir": {"_conta": "base * nivel_atual ^ expoente", "base": 45, "expoente": 1.5},
-    "por_nivel": {"calor_maximo": 6, "dano_pct": 6, "lacaio_vida_pct": 7, "lacaio_dano_pct": 6, "pontos": 1},
-    "ao_subir_cura_pct": 50
+    "por_nivel": {"vida_maxima": 6, "dano_pct": 6, "lacaio_vida_pct": 7, "lacaio_dano_pct": 6, "pontos": 1},
+    "ao_subir_enche_pocoes": true
   },
   "exercito": {
     "contas_iniciais": 3,
@@ -22,13 +22,13 @@
     "teto_contas": 7,
     "teto_contas_com_venancio_leve": 14,
     "conta_alem_do_teto": {"lacaio_vida_pct": 8, "lacaio_dano_pct": 8},
-    "dizimo_calor": 2,
     "lacaio_de_elite": {"vem_de": ["capataz", "chefe"], "vida_pct": 60, "dano_pct": 40, "escala": 1.08, "maximo": 2},
     "sem_lacaio": {"atacantes_no_venancio": 4, "inimigo_hesita_vezes": 0.0, "inimigo_recua": false},
     "formacao": {"por_fila": 3, "distancia_lado": 1.1, "distancia_fila": 1.2},
-    "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0, "apos_morte_um_a_cada_s": 1.0, "calor_por_s": 12}
+    "ossario": {"completa_ate": 3, "um_a_cada_s": 4.0, "sem_combate_s": 3.0, "alcance": 4.0, "apos_morte_um_a_cada_s": 1.0}
   },
   "habilidades": {
+    "estilhaco": {"nome": "Estilhaço de osso", "nivel": 1, "por_grau": {"dano_vezes": [1.8, 2.2, 2.6]}},
     "_leia": "Cópia para livro/simular.py, até ele ler classes/necromante.json. O jogo não lê daqui; teste_classe.gd confere que são iguais.",
     "avancar": {"por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [112, 146, 180], "velocidade_vezes": [1.4, 1.5, 1.6]}},
     "estalar": {"por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}},
@@ -41,7 +41,7 @@
   "itens": {
     "encaixes": {
       "arma": {"base": "dano_pct", "por_nivel": 12},
-      "peito": {"base": "calor_maximo", "por_nivel": 10},
+      "peito": {"base": "vida_maxima", "por_nivel": 10},
       "cabeca": {"base": "lacaio_dano_pct", "por_nivel": 6},
       "bracos": {"base": "lacaio_vida_pct", "por_nivel": 6},
       "pernas": {"base": "reducao_dano_pct", "por_nivel": 2},
@@ -57,12 +57,12 @@
     },
     "extras": {
       "_conta": "valor sorteado em faixa * (0.6 + 0.2 * nivel do item); nenhum extra se repete no mesmo item",
-      "calor_maximo": [6, 10],
+      "vida_maxima": [6, 10],
       "dano_pct": [4, 8],
       "lacaio_vida_pct": [5, 10],
       "lacaio_dano_pct": [4, 8],
-      "dizimo_calor": [1, 2],
-      "calor_colhido_pct": [8, 15],
+      "vida_por_abate": [1, 2],
+      "mana_do_corpo_pct": [8, 15],
       "recarga_pct": [3, 6],
       "xp_pct": [4, 8]
     }
@@ -87,13 +87,13 @@
     "perde_xp_do_nivel_atual_pct": 10,
     "nunca_desce_de_nivel": true,
     "volta_em": "ultimo_marco",
-    "calor_ao_voltar_pct": 100,
+    "vida_ao_voltar_pct": 100,
     "volta_maximo_s": 2.0,
     "quarteirao_incompleto_repovoa": true
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 4, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 5, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
