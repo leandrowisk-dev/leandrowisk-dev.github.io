@@ -191,7 +191,7 @@ def conta(b, nivel, cen):
         letras = HAB["avancar"]["letras"]; tira = lambda campo: math.prod(perde_v(l, x["muda"].get(campo, 1)) for l, x in letras.items())
         vale = min(1, grau(p["dura_s"], k) * tira("dura_vezes") / ritmo["avancar"]); av = vale * grau(HAB["avancar"]["por_grau"]["dano_pct"], k) * tira("dano_pct_vezes")
         S.d["mais_golpe"] = S.g("mais_golpe") + S.g("avanca_golpe") * vale
-    if S.g("avanca_mais") and not so: av = min(max(av, 50), av + S.g("avanca_mais") * 100)      # a ordem da matraca não passa de metade do tempo
+    if S.g("avanca_mais") and not so: av = min(max(av, 50), av + S.g("avanca_mais") * 100)      # a ordem do Grimório não passa de metade do tempo
     # ---- os tipos em que só vale o maior
     S.d["mais_lac"] = S.g("mais_lac") + S.g("um_marca") + S.g("um_animo")
     para_uma.append(0 if so else S.g("um_isca"))
@@ -269,7 +269,7 @@ def conta(b, nivel, cen):
     gp = tipo["golpe"]; media = st.mean(gp["combo"])
     if "velas" in tipo: media = (media * 7 + tipo["velas"]["golpe_vezes"]) / 8
     alvos = tipo["cobre_em_5"] if cen == "g" else 1
-    if fam["tipo"] == "gadanha": media *= 1.2
+    if "ponta" in tipo: media *= 1.2
     livre = LIVRE * (.75 + .25 * max(0, 1 - gesto * 1.2)) * (1.05 if cen == "g" else 1.25)
     golpe = GOLPE * media / gp["ciclo_s"] * livre * alvos * b_g * preco(arma.get("elemento") or tipo.get("elemento")) * vz(chg, dcg, .08 if nivel >= 10 else 0) * S.m("golpe")
     # ---- lacaios
@@ -486,6 +486,34 @@ def entre_classes():
             h = {"g": sum(d * n / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items()), "1": sum(d / (hs[k]["recarga_s"] + 2) for k, (d, n) in e["habilidades"].items())}
         o[c] = {cen: st.mean(g(x, cen) for x in t.values()) + h[cen] + comp for cen in "g1"}
     return o
+def armas_iguais(nivel=30):
+    """Cada arma nas mesmas builds: troca-se só ela, com um poder comum e sem peça única na mão. O que sobra é a arma."""
+    tabela(nivel); o = {}
+    for k, t in ARMA.items():
+        if t["o_que"] != "tipo": continue
+        v = []
+        for b in BUILD.values():
+            b = json.loads(json.dumps(b)); a = b["pecas"]["arma"]; a.pop("unico", 0); a.update(familia=next(f for f, x in ARMA.items() if x["o_que"] == "familia" and x["tipo"] == k), poder="terceira_badalada"); b["pecas"].pop("mao_esquerda", 0)
+            for p in b["pecas"].values():
+                if p.get("poder") and POD[p["poder"]]["muda"] in ARMA and p is not a: p["poder"] = "vespera"
+            if t["maos"] == 1: b["pecas"]["mao_esquerda"] = {"familia": "rolo_dos_mortos"}
+            v.append({c: conta(b, nivel, c) for c in "g1"})
+        o[k] = {(q, c): st.median(x[c][q] for x in v) for q in ("golpe", "total", "aguenta") for c in "g1"}
+    z = {c: st.median(x[c] for x in o.values()) for c in next(iter(o.values()))}
+    for x in o.values(): x["nota"] = (x["total", "1"] / z["total", "1"] + x["total", "g"] / z["total", "g"]) / 2; x["pct"] = {c: x[c] / z[c] for c in z}
+    return o
+def md_armas():
+    o = ["| Arma | Golpe dele, num só | Golpe dele, em cinco | A build inteira, num só | Em cinco | Média |", "|---|---|---|---|---|---|"]
+    for k, x in armas_iguais().items(): o.append(f"| {ARMA[k]['nome']} | {x['golpe', '1']:.0f} | {x['golpe', 'g']:.0f} | {x['pct']['total', '1']*100:.0f}% | {x['pct']['total', 'g']*100:.0f}% | **{x['nota']*100:.0f}%** |")
+    return "\n".join(o)
+def md_nuas():
+    "cada arma de cada classe, nua, contra o meio das armas da classe dela"
+    o = ["| Classe | Arma | Num só, por segundo | Em cinco | Contra o meio da classe | Alcance |", "|---|---|---|---|---|---|"]
+    for c in ler.classes():
+        t = [x for x in ler.catalogo(c, "armas").values() if x["o_que"] == "tipo"]; g = lambda x, cen: GOLPE * st.mean(x["golpe"]["combo"]) / x["golpe"]["ciclo_s"] * LIVRE * (x["cobre_em_5"] * 1.05 if cen == "g" else 1.25)
+        z = {cen: st.mean(g(x, cen) for x in t) for cen in "g1"}
+        for i, x in enumerate(t): o.append(f"| {'**' + ler.ficha(c)['nome'] + '**' if not i else ''} | {x['nome']} | {g(x, '1'):.1f} | {g(x, 'g'):.1f} | {(g(x, '1') / z['1'] + g(x, 'g') / z['g']) * 50:.0f}% | {x['golpe']['alcance_m']:g} m |")
+    return "\n".join(o)
 def md_classes():
     o = entre_classes(); b = o["necromante"]
     return "| Classe | Num só | Em cinco |\n|---|---|---|\n" + "\n".join(f"| {ler.ficha(c)['nome']} | {x['1']/b['1']*100:.0f}% | {x['g']/b['g']*100:.0f}% |" for c, x in o.items())
@@ -556,6 +584,9 @@ if __name__ == "__main__":
     if "--curto" not in sys.argv: print(T)
     ruim = [f"classe {c}: {cen} {v[cen]/entre_classes()['necromante'][cen]*100:.0f}%" for c, v in entre_classes().items() for cen in "g1" if not .85 <= v[cen] / entre_classes()["necromante"][cen] <= 1.2]
     print(md_classes()); print(md_ultimate())
+    if CLASSE == "necromante":
+        print(md_armas()); ruim += [f"arma {k}: média {x['nota']*100:.0f}%" for k, x in armas_iguais().items() if not .85 <= x["nota"] <= 1.2]
+    print(md_nuas())
     if "--curto" in sys.argv:
         R = {nv: tabela(nv) for nv in NIVEIS}
         for k in BUILD: print(f"{k:15}", "  ".join(f"{nota_geral(R[nv][0][k], R[nv][1])*100:4.0f}" for nv in NIVEIS), "| 30: um, cinco, aguenta", *(f"{v*100:4.0f}" for v in (R[30][0][k]["1"]["total"]/R[30][1]["1"], R[30][0][k]["g"]["total"]/R[30][1]["g"], R[30][0][k]["g"]["aguenta"]/R[30][2])))
@@ -569,7 +600,7 @@ if __name__ == "__main__":
         Q, p = md_quebra(); print(Q); print("metas:", "passou" if not p else f"QUEBRADO {p}"); ruim += p
         if "--grava" in sys.argv:
             c = AQUI / "combate.md"; s = c.read_text()
-            for a, x in (("TABELA", T), ("CLASSES", md_classes()), ("ULTIMATE", md_ultimate()), ("QUEBRA", Q), ("MEDIDO", "| Quem | Medido | Conta | Erro |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {m} s | {q:.1f} s | {e:+.0f}% |" for n, m, q, e in medidas()))):
+            for a, x in (("TABELA", T), ("CLASSES", md_classes()), ("ARMAS", md_armas()), ("NUAS", md_nuas()), ("ULTIMATE", md_ultimate()), ("QUEBRA", Q), ("MEDIDO", "| Quem | Medido | Conta | Erro |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {m} s | {q:.1f} s | {e:+.0f}% |" for n, m, q, e in medidas()))):
                 i, f = f"<!-- {a} -->", f"<!-- FIM {a} -->"; s = s[:s.index(i) + len(i)] + "\n" + x.strip() + "\n" + s[s.index(f):]
             c.write_text(s); print("combate.md escrito")
     sys.exit(1 if ruim else 0)

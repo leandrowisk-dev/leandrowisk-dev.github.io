@@ -1,10 +1,11 @@
 {
 "_leia": "Ações do Venâncio. Fonte: plano-conjunto.md. no_jogo = já se usa; entregue = chegou, ainda não testada no jogo; pedida = vale a reserva. propria = uma das 11 só do Necromante. Tempos em segundos, no ritmo 1.",
 "regras": {
-  "baculo_de_luz": {"quando": "arma curta na mão e gesto de cajado", "gestos": ["cast", "summon", "order", "pit", "shroud", "ult_white_night"], "surge_s": 0.1, "some_s": 0.15, "modelo": "kits/glb_leve/arma_t0.glb, com material de luz fria", "faz": "O báculo surge de baixo para cima, a arma curta some; no fim, ou ao cancelar, é o contrário"},
+  "baculo_de_luz": {"quando": "Varinha na mão e gesto de cajado", "gestos": ["cast", "summon", "order", "pit", "shroud", "ult_white_night"], "surge_s": 0.1, "some_s": 0.15, "modelo": "kits/glb_leve/arma_t0.glb, com material de luz fria", "faz": "O báculo surge de baixo para cima, a arma curta some; no fim, ou ao cancelar, é o contrário"},
   "gadanha": {"corpo_alcanca_m": 1.7, "rastro_ate_m": 2.6, "so_com": ["attack_1", "attack_2", "attack_3", "scythe_spin"], "na_morte": "a arma some"},
   "gigante_do_ossario": {"forma": "arco de ossos que anda, com vão por onde se passa", "triangulos_leve": 7730, "esqueleto": "próprio", "pisada_a_cada_s": 1.5},
-  "matraca": {"osso_novo": "sec_matraca_1"},
+  "arma_curta": {"anda_com": ["idle_light-loop", "walk_light-loop", "run_light-loop"], "mistura_s": 0.15, "para": "Varinha. O Grimório usa as mesmas três, com o braço esquerdo a segurar o livro"},
+  "grimorio": {"mao_esquerda": "o livro aberto", "mao_direita": "vazia, para o gesto", "corpo": "o segundo, sem o livro à cintura: troca-se ao equipar", "bate_com": {"pagina": "book_page", "manda": "book_command", "magia": "book_cast"}, "nunca": ["cast"], "sem_baculo_de_luz": true, "nota": "o livro é o foco. Magia que usa cast, burst, breath, pit, shroud ou harvest passa a book_cast; as Ultimates e o dash ficam com a ação delas, a provar com o livro na mão"},
   "alcance_do_corpo_m": {"attack_1 e attack_2": [1.35, 1.5], "attack_3": 1.7, "regra": "o golpe do jogo pega a 2,0 m: um rastro curto cobre a diferença"}
 },
 "itens": {
@@ -25,13 +26,20 @@
   "snuff": {"situacao": "entregue", "reserva": "attack_3", "efeito_s": 0.35, "dura_s": 1.07, "cancela_s": 0.6, "leva": 2, "para": "Tenebrário: apaga as sete velas", "propria": true},
   "ult_tenebrae": {"situacao": "entregue", "reserva": "burst", "efeito_s": 0.6, "dura_s": 1.47, "cancela_s": 0.83, "leva": 2, "para": "Ofício de trevas", "propria": true},
   "dash": {"situacao": "entregue", "reserva": "run-loop em ritmo 3", "efeito_s": 0.1, "dura_s": 0.87, "cancela_s": 0.45, "leva": 4, "para": "Pegada fria", "propria": true},
-  "scythe_spin": {"situacao": "entregue", "reserva": "attack_3", "efeito_s": 0.45, "dura_s": 1.13, "cancela_s": 0.95, "leva": 4, "para": "Gadanha: giro em volta", "repete_s": 0.95, "propria": true},
+  "scythe_spin": {"situacao": "entregue", "reserva": "attack_3", "efeito_s": 0.45, "dura_s": 1.13, "cancela_s": 0.95, "leva": 4, "para": "Foice: giro em volta", "repete_s": 0.95, "propria": true},
   "ult_white_night": {"situacao": "entregue", "reserva": "burst", "efeito_s": 0.45, "dura_s": 1.4, "cancela_s": 0.87, "leva": 4, "para": "Noite branca", "propria": true},
   "ult_chapter": {"situacao": "pedida", "reserva": "order", "efeito_s": 0.5, "leva": 5, "para": "Cabido", "propria": true},
   "ult_grave": {"situacao": "pedida", "reserva": "pit", "efeito_s": 0.8, "leva": 5, "para": "Vala comum", "propria": true},
   "ult_ossuary": {"situacao": "pedida", "reserva": "summon", "efeito_s": 0.9, "leva": 7, "para": "Ossário de pé: ergue o gigante", "propria": true},
   "sink": {"situacao": "pedida", "reserva": "summon e escurecer", "efeito_s": 0.4, "leva": 8, "para": "De cova a cova", "propria": true},
   "ult_wrath": {"situacao": "pedida", "reserva": "burst", "efeito_s": 0.6, "leva": 8, "para": "Dia de ira", "propria": true},
-  "attack_light_1 a 3": {"situacao": "pedida", "reserva": "attack em ritmo 1,5", "leva": 5, "para": "Pega curta, com um golpe forte a mais"}
+  "idle_light-loop": {"situacao": "entregue", "reserva": "idle-loop", "dura_s": 3.2, "leva": 5, "para": "Varinha: parado"},
+  "walk_light-loop": {"situacao": "entregue", "reserva": "walk-loop", "dura_s": 1.2, "anda_m_s": 0.6, "leva": 5, "para": "Varinha: andar"},
+  "run_light-loop": {"situacao": "entregue", "reserva": "run-loop", "dura_s": 0.67, "anda_m_s": 2.4, "leva": 5, "para": "Varinha: correr"},
+  "wand_1": {"situacao": "pedida", "reserva": "attack_blade em ritmo 2", "efeito_s": 0.12, "cancela_s": 0.35, "repete_s": 0.35, "leva": 5, "para": "Varinha: tiro curto, o pulso para fora"},
+  "wand_2": {"situacao": "pedida", "reserva": "attack_blade em ritmo 2", "efeito_s": 0.12, "cancela_s": 0.35, "repete_s": 0.35, "leva": 5, "para": "Varinha: tiro de volta; com mais 0,1 s no fim, serve ao 4º tiro"},
+  "book_page": {"situacao": "pedida", "reserva": "order", "efeito_s": 0.35, "dura_s": 0.9, "cancela_s": 0.6, "repete_s": 0.6, "leva": 5, "para": "Grimório: golpe fraco. A mão direita passa por cima da página e aponta"},
+  "book_command": {"situacao": "pedida", "reserva": "order", "efeito_s": 0.35, "dura_s": 1.1, "cancela_s": 0.6, "leva": 5, "para": "Grimório: 5ª página e ordens aos lacaios. O braço direito abre e varre para a frente"},
+  "book_cast": {"situacao": "pedida", "reserva": "burst", "efeito_s": 0.45, "dura_s": 1.1, "cancela_s": 0.7, "leva": 5, "para": "Grimório: toda a magia. A mão direita sobe da página e empurra"}
 }
 }

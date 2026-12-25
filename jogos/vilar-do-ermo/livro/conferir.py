@@ -66,6 +66,10 @@ def classe(c):
         o = f"{c}/{k}"; go = t.get("golpe", {})
         ver(all(go.get(x) for x in ("alcance_m", "alvos", "ciclo_s", "acerto_s", "combo")), o, "arma sem golpe próprio"); ver(t["grupo_de_animacao"] in PEGA["itens"], o, "pega que não existe")
         for r in t["produz"] + t["aproveita"]: ver(r in RECURSOS, o, "estado que não existe:", r)
+    CA = ler.classes_de_arma(c); quer = META["armas_aprovadas"].get(c)
+    ver([x["nome"] for x in CA.values()] == quer, c, "as classes de arma não são as aprovadas:", [x["nome"] for x in CA.values()], quer)
+    for k, x in CA.items(): ver(x.get("para") and x.get("cresce"), c, k, "classe de arma sem para que serve ou sem como cresce"); ver(1 <= len(ler.tipos_da(c, k)) <= 3, c, k, "classe de arma sem 1 a 3 tipos")
+    for k, t in tipos.items(): ver(t.get("classe_de_arma") in CA, c, k, "tipo sem classe de arma")
     gol = Counter(json.dumps(t["golpe"]) for t in tipos.values()); ver(max(gol.values(), default=0) == 1, c, "duas armas com o mesmo golpe")
     ver(sum(t["assinatura"] for t in tipos.values()) == 1, c, "precisa de um golpe-assinatura, e só um")
     # --- peças
@@ -157,7 +161,7 @@ def entre():
         for n in ler.CATALOGOS:
             for k in ler.bruto(c, n)["itens"]:
                 if n == "arvore" and (k in ler.bruto(c, "habilidades")["itens"] or any(k in h.get("letras", {}) for h in ler.bruto(c, "habilidades")["itens"].values())): continue
-                ver(k not in dono or dono[k][0] == c and k.startswith("matraca") or n == "builds" or dono[k][1] == "builds", "mesmo nome em dois lugares:", k, dono.get(k), (c, n)); dono[k] = (c, n)
+                ver(k not in dono or n == "builds" or dono[k][1] == "builds", "mesmo nome em dois lugares:", k, dono.get(k), (c, n)); dono[k] = (c, n)
     faz, quer = Counter(), Counter()
     for c in classes():
         for n in ("habilidades", "armas", "poderes", "conjuntos"):
@@ -170,9 +174,12 @@ CAP = "LEIA classes equipamentos armas armaduras joias atributos elementos arvor
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
 VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|mana)\b"
 TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
+# nomes que o usuário tirou ou trocou em 2026-12-25; ficam só no glossário, no campo era, e no quem_poe velho dos estados
+SAIU = r"(?<!\w)(Matracas?|Raspadeiras?|Gadanhas?|Capitão sem Paga|Barqueira|Defumadora|Dizimeiro|Braseiro de corrente|Vara do cabido|Medidas de grão)(?!\w)"
 # história conferida: o que estas duas classes nunca dizem, nem nos textos nem nos identificadores
 SEM = {"defumadora": r"casa toda|contag(?!em\b)|contamin|\btoss|podr|apodrec|veneno|envenen|\bpeste\b|queima\w* (?:\w+ ){0,3}corpo|\b(?:ervas|palha) e corpos|\bpoco\b|turibulo|forcado|cheiro doce|pancadas do lado",
-       "dizimeiro": r"divida|\bdev(?:e|em|er|ia|iam|edor\w*)\b|endivid|\bjuros?\b|penhor|fiador|moeda|balanca|\bbolsas?\b|cobra|cobro|\barcas?\b|\busur|\bouro\b|\brendas?\b|\bchaves?\b|\bpag(?:a|ar|am|ou)\b|riscar? um nome"}
+       "dizimeiro": r"divida|\bdev(?:e|em|er|ia|iam|edor\w*)\b|endivid|\bjuros?\b|penhor|fiador|moeda|balanca|\bbolsas?\b|cobra|cobro|\barcas?\b|\busur|\bouro\b|\brendas?\b|\bchaves?\b|\bpag(?:a|ar|am|ou)\b|riscar? um nome",
+       "cacador": r"doen|\bpeste\b|contag|contamin|lepr|trofeu|sangue\b|cao de guerra"}
 def limpa(s): return "".join(x for x in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(x)).replace("_", " ")
 def historia():
     cap = (AQUI / "classes.md").read_text() if (AQUI / "classes.md").exists() else ""
@@ -186,6 +193,9 @@ def historia():
             if c != EST["so_de_uma_classe"][x]["classe"]: ver(not any(x in y.get("produz", []) + y.get("aproveita", []) for n in ("habilidades", "armas", "poderes") for y in catalogo(c, n).values()), c, "usa um estado que é só de outra classe:", x)
     for p in [*ler.D.rglob("*.json"), *(AQUI / (n + ".md") for n in CAP if (AQUI / (n + ".md")).exists())]:
         for x in re.finditer(TROCADOS, p.read_text().split("<!-- GLOSSARIO -->")[0]): ver(False, p.name, "nome trocado pela conferência de história:", x.group(0))
+    for p in [*ler.D.rglob("*.json"), *(AQUI / (n + ".md") for n in (*CAP, "conceitos"))]:
+        t = re.sub(r'"(era|quem_poe)": "[^"]*"', "", p.read_text().split("## O que saiu")[0].split("<!-- GLOSSARIO -->")[0]); t = re.sub(r"`[^`]*`", "", t) if p.suffix == ".md" else t
+        for x in re.finditer(SAIU, t, flags=re.I if p.suffix == ".md" else 0): ver(False, p.name, "nome que saiu do jogo:", x.group(0), "|", t[max(0, x.start() - 30):x.end() + 20].replace("\n", " "))
     for c in classes(): ver(all(ficha(c).get(k) for k in ("pessoa", "quer", "vilania", "rezadeira")), c, "sem pessoa, o que quer, por que é vilão ou o que a Rezadeira diz")
     for h, x in catalogo("necromante", "habilidades").items(): ver(x["animacao"] in ANI, "necromante/" + h, "animação que não está em animacoes.json:", x["animacao"])
 def capitulos():

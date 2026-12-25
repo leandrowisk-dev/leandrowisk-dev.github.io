@@ -1,5 +1,5 @@
 {
- "nome": "Defumadora",
+ "nome": "Bruxa do Fogo",
  "pessoa": "Brites Louredo",
  "idade": 52,
  "quem": "Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro",
@@ -27,7 +27,7 @@
  "coop": "O terreno: decide onde se luta",
  "corpo": "feminino",
  "saia_comprida": true,
- "silhueta": "Saia presa à cinta, máscara de pano (nunca de bico), braseiro de corrente",
+ "silhueta": "Saia presa à cinta, máscara de pano (nunca de bico), mangual em chamas na mão",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],
@@ -43,5 +43,7 @@
     2.6
    ]
   }
- }
+ },
+ "ordem": 3,
+ "era": "Defumadora"
 }

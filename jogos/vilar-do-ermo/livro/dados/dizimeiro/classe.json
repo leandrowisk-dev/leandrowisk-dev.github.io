@@ -1,5 +1,5 @@
 {
- "nome": "Dizimeiro",
+ "nome": "Clérigo Sombrio",
  "pessoa": "Paio Soutelo",
  "idade": 57,
  "quem": "O clérigo que recolhe o dízimo para a tulha do bispo. A peste levou metade do rol, e ele não riscou ninguém",
@@ -27,7 +27,7 @@
  "coop": "O chefe: marca um, e todos os outros batem mais nele",
  "corpo": "masculino",
  "saia_comprida": false,
- "silhueta": "Tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, rol aberto nas duas mãos",
+ "silhueta": "Tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, livro de maldições aberto nas mãos",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],
@@ -43,5 +43,7 @@
     1.2
    ]
   }
- }
+ },
+ "ordem": 4,
+ "era": "Dizimeiro"
 }

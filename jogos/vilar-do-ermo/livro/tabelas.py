@@ -17,7 +17,7 @@ def nome(x):
     return x
 EN = {**{k: x["nome"] for k, x in EST["itens"].items()}, **EST["recursos_fora_dos_estados"]}
 def sg(l): return ", ".join(EN[x] for x in l) or "–"
-def estados(): return tab(["Estado", "Faz", "Dura", "Junta", "Quem põe", "Como passa", "Nele e nos lacaios", "Ícone", "Som"], [[f"**{x['nome']}**", x["faz"], f"{x['dura_s']:g} s".replace(".", ","), "até 3" if x["acumula"] > 1 else "renova", x["quem_poe"], x["cura"], x["nele_e_nos_lacaios"], x["icone"], x["som"]] for x in [*EST["itens"].values(), *({**x, "nome": f"{x['nome']} (só da {ficha(x['classe'])['nome']})"} for x in EST["so_de_uma_classe"].values())]])
+def estados(): return tab(["Estado", "Faz", "Dura", "Junta", "Quem põe", "Como passa", "Nele e nos lacaios", "Ícone", "Som"], [[f"**{x['nome']}**", x["faz"], f"{x['dura_s']:g} s".replace(".", ","), "até 3" if x["acumula"] > 1 else "renova", x.get("quem_poe_novo", x["quem_poe"]), x["cura"], x["nele_e_nos_lacaios"], x["icone"], x["som"]] for x in [*EST["itens"].values(), *({**x, "nome": f"{x['nome']} (só da {ficha(x['classe'])['nome']})"} for x in EST["so_de_uma_classe"].values())]])
 def liga():
     def junta(campo, e):
         o = []
@@ -26,7 +26,11 @@ def liga():
         return ", ".join(o) or "–"
     el = {x["poe"]: {"podridao": "podridão"}.get(k, k) for k, x in jogo("elementos")["elementos"].items() if x.get("poe")}
     return tab(["Coisa", "Quem produz", "Quem aproveita"], [[f"**{EN[e]}**", (f"arma e Rubrica de {el[e]}, " if e in el else "") + junta("produz", e), junta("aproveita", e)] for e in EN])
-def armas(): return tab(["Tipo", "Golpe", "Na mão", "Alcance, alvos, ciclo", "Produz", "Aproveita", "Com Mão Fria", "Pega", "Leva"], [[f"**{x['nome']}**", x["efeito"], x["na_mao"], f"{x['golpe']['alcance_m']:g} m, {x['golpe']['alvos']}, {x['golpe']['ciclo_s']:g} s".replace(".", ","), sg(x["produz"]), sg(x["aproveita"]), x["mao_fria"], PEGA[x["grupo_de_animacao"]]["nome"], x["leva"]] for x in W.values() if x["o_que"] == "tipo"])
+def _grupo(c): return ler.classes_de_arma(c)
+def classes_de_arma():
+    "as quatro de cada classe, com os tipos dentro"
+    return tab(["Classe", "Arma", "Para quê", "Tipos, cada um com o seu golpe", "O que cresce nos seis níveis"], [[f"**{ficha(c)['nome']}**" if i == 0 else "", f"**{x['nome']}**", x["para"], ", ".join(t["nome"] for t in ler.tipos_da(c, k)), x["cresce"]] for c in classes() for i, (k, x) in enumerate(_grupo(c).items())])
+def armas(): return tab(["Classe", "Tipo", "Golpe", "Na mão", "Alcance, alvos, ciclo", "Produz", "Aproveita", "Com Mão Fria", "Pega", "Leva"], [[_grupo(N)[x["classe_de_arma"]]["nome"], f"**{x['nome']}**", x["efeito"], x["na_mao"], f"{x['golpe']['alcance_m']:g} m, {x['golpe']['alvos']}, {x['golpe']['ciclo_s']:g} s".replace(".", ","), sg(x["produz"]), sg(x["aproveita"]), x["mao_fria"], PEGA[x["grupo_de_animacao"]]["nome"], x["leva"]] for x in W.values() if x["o_que"] == "tipo"])
 def maos(): return tab(["Mão esquerda", "Efeito", "Na mão", "Leva"], [[f"**{x['nome']}**", x["efeito"], x["na_mao"], x["leva"]] for x in W.values() if x["o_que"] == "mao_esquerda"])
 def pegas(): return tab(["Pega", "Base", "Quem usa"], [[f"**{x['nome']}**", x["base"], "; ".join(f"{ficha(c)['nome']}: " + ", ".join(t["nome"] for t in catalogo(c, "armas").values() if t.get("grupo_de_animacao") == k) for c in classes() if any(t.get("grupo_de_animacao") == k for t in catalogo(c, "armas").values()))] for k, x in PEGA.items()])
 def linhas(): return tab(["Linha", "3 peças dão", "Na mão", "Como se vê", "Leva"], [[f"**{x['nome']}** ({x['peso']})", x["com_3"], x["na_mao"], x["visual"], x["leva"]] for x in R.values() if x["o_que"] == "linha"])
@@ -44,8 +48,8 @@ def ultimates(): return tab(["Ultimate", "O momento", "O que faz", "O que se vê
 def builds(): return tab(["Build", "Caminho", "Arma", "Habilidades", "Ultimate", "Joias", "Leva"], [[f"**{b['nome']}**", A[b["caminho"]]["nome"], nome(b["pecas"]["arma"].get("unico") or b["pecas"]["arma"]["familia"]), ", ".join(H[h]["nome"] for h in b["habilidades"]), H[next(iter(b["ultimate"]))]["nome"], " + ".join(f"{C[c]['nome']} {n}" for c, n in b["conjunto"].items()), b["leva"]] for b in sorted(B.values(), key=lambda b: b["leva"])])
 def conta_classe(c):
     h, w, r = (catalogo(c, n) for n in ("habilidades", "armas", "armaduras")); u = [k for k, x in h.items() if x.get("ultimate")]
-    return dict(habilidades=len(h) - len(u), ultimates=len(u), nos=len(catalogo(c, "arvore")), tipos_de_arma=len([1 for x in w.values() if x["o_que"] == "tipo"]), linhas_de_armadura=len([1 for x in r.values() if x["o_que"] == "linha"]), familias_de_peca=len([1 for x in r.values() if x["o_que"] == "familia"]), poderes=len(catalogo(c, "poderes")), conjuntos=len(catalogo(c, "conjuntos")), unicos=len(catalogo(c, "unicos")), builds=len(catalogo(c, "builds")))
-ROT = dict(habilidades="Habilidades", ultimates="Ultimates", nos="Nós da árvore", tipos_de_arma="Tipos de arma", linhas_de_armadura="Linhas de armadura", familias_de_peca="Famílias de peça", poderes="Poderes (com os comuns)", conjuntos="Conjuntos", unicos="Peças únicas", builds="Builds")
+    return dict(habilidades=len(h) - len(u), ultimates=len(u), nos=len(catalogo(c, "arvore")), classes_de_arma=len(ler.classes_de_arma(c)), tipos_de_arma=len([1 for x in w.values() if x["o_que"] == "tipo"]), linhas_de_armadura=len([1 for x in r.values() if x["o_que"] == "linha"]), familias_de_peca=len([1 for x in r.values() if x["o_que"] == "familia"]), poderes=len(catalogo(c, "poderes")), conjuntos=len(catalogo(c, "conjuntos")), unicos=len(catalogo(c, "unicos")), builds=len(catalogo(c, "builds")))
+ROT = dict(habilidades="Habilidades", ultimates="Ultimates", nos="Nós da árvore", classes_de_arma="Classes de arma", tipos_de_arma="Tipos de arma", linhas_de_armadura="Linhas de armadura", familias_de_peca="Famílias de peça", poderes="Poderes (com os comuns)", conjuntos="Conjuntos", unicos="Peças únicas", builds="Builds")
 def quadro():
     q = {c: conta_classe(c) for c in classes()}
     return tab(["Tem / mínimo"] + [ficha(c)["nome"] for c in classes()], [[f"**{r}**"] + [f"{q[c][k]} / {META['minimo'][k]}" for c in classes()] for k, r in ROT.items()])
@@ -53,23 +57,23 @@ def producao():
     pago = {"comprida_uma"}; o = []; p = META["peso_mb"]
     for c in classes():
         t = [x for x in catalogo(c, "armas").values() if x["o_que"] == "tipo"]; g = {x["grupo_de_animacao"] for x in t}; novas = [k for k in PEGA if k in g and k not in pago]; pago |= set(novas)
-        base = 4 * len(novas); so = sum(1 for x in ANI.values() if x.get("propria")) if c == N else 5 + len(g) + 1 + 8 + META["minimo"]["ultimates"]
+        base = sum(PEGA[k]["golpes_novos"] for k in novas); so = sum(1 for x in ANI.values() if x.get("propria")) if c == N else 5 + len(g) + 1 + 8 + META["minimo"]["ultimates"]
         arm = len([x for x in catalogo(c, "armas").values() if x["o_que"] != "familia" and x["modelo"].startswith("novo")]); kit = 0 if c == N else 36; linhas_ = 2 if c == N else 1; pec = linhas_ * 5
         mb = (0 if c == N else p["corpo"]) + (base + so) * p["golpe"] + arm * p["arma"] + pec * p["peca"] + 12 * p["som"]
-        o.append([f"**{ficha(c)['nome']}**", f"{base} ({', '.join(PEGA[k]['nome'].lower() for k in novas) or 'nenhuma nova'})", f"{so}; {sum(1 for x in ANI.values() if x.get('propria') and x['situacao'] == 'entregue')} já chegaram" if c == N else so, "já existe; falta o gigante do Ossário" if c == N else ficha(c)["corpo"], f"{arm} (3 armas e 3 de mão esquerda)" if c == N else arm, f"{kit} e {pec}" if kit else f"os 6 níveis já existem; {pec} de linha nova", f"{mb:.0f} MB"])
+        o.append([f"**{ficha(c)['nome']}**", f"{base} ({', '.join(PEGA[k]['nome'].lower() for k in novas) or 'nenhuma nova'})", f"{so}; {sum(1 for x in ANI.values() if x.get('propria') and x['situacao'] == 'entregue')} já chegaram" if c == N else so, "já existe; falta o segundo, sem o livro à cintura, e o gigante do Ossário" if c == N else ficha(c)["corpo"], f"{arm} ({arm - 3} armas e 3 de mão esquerda), e a Foice já em modelo" if c == N else arm, f"{kit} e {pec}" if kit else f"os 6 níveis já existem; {pec} de linha nova", f"{mb:.0f} MB"])
     return tab(["Classe", "Golpes de pega nova", "Animações só dela", "Corpo", "Armas novas", "Peças: níveis do kit e linhas", "Peso, estimado"], o)
 def fichas():
     o = []
     for c in classes()[1:]:
         f = ficha(c); h, w, r = (catalogo(c, n) for n in ("habilidades", "armas", "armaduras"))
         o.append(f"## {f['nome']}\n**{f['frase']}.** {ler.quem(c)}.\n" + tab(["", ""], [
-            ["Recurso", f"**{f['recurso']['nome']}.** Ganha: {f['recurso']['ganha'].lower()}. Gasta: {f['recurso']['gasta'].lower()}"], ["Quem o serve", f["como_ergue"]], ["Como toma a cidade", f["conquista"]], ["Quer da vila", f["quer"]], ["A vilania", f["vilania"]], ["O que a Rezadeira diz", f"\"{f['rezadeira']}.\""], ["Atributo e elementos", f"{f['atributo'].capitalize().replace('Forca','Força')}; {', '.join({'podridao':'podridão'}.get(e, e) for e in f['elementos'])}"], ["No grupo", f["coop"]], ["Corpo e silhueta", f"{f['corpo']}; {f['silhueta'].lower()}"],
+            ["Recurso", f"**{f['recurso']['nome']}.** Ganha: {f['recurso']['ganha'].lower()}. Gasta: {f['recurso']['gasta'].lower()}"], *([["História", f["historia"]]] if f.get("historia") else []), ["Quem o serve", f["como_ergue"]], ["Como toma a cidade", f["conquista"]], ["Quer da vila", f["quer"]], ["A vilania", f["vilania"]], ["O que a Rezadeira diz", f"\"{f['rezadeira']}.\""], ["Atributo e elementos", f"{f['atributo'].capitalize().replace('Forca','Força')}; {', '.join({'podridao':'podridão'}.get(e, e) for e in f['elementos'])}"], ["No grupo", f["coop"]], ["Corpo e silhueta", f"{f['corpo']}; {f['silhueta'].lower()}"],
             *([["Caminhos", "; ".join(f["caminhos"])]] if f["caminhos"] else []),
             *[[e, "; ".join(f"**{x['nome']}**: {x['texto']}" for x in h.values() if x["escola"] == k and not x.get("ultimate"))] for k, e in f["escolas"].items()],
             ["Ultimates", "; ".join(f"**{x['nome']}** ({x['momento']}): {x['texto']}. *{x['ve_e_ouve']}*" for x in h.values() if x.get("ultimate"))],
-            ["Armas", "; ".join(f"**{x['nome']}**{' (golpe-assinatura)' if x['assinatura'] else ''}: {x['efeito']}" for x in w.values())], ["Armadura", "; ".join(f"**{x['nome']}**: {x['com_3']}" for x in r.values())]]))
+            *[["Arma: " + y["nome"], y["para"] + ". " + "; ".join(f"**{x['nome']}**{' (golpe-assinatura)' if x['assinatura'] else ''}: {x['efeito']}" for x in ler.tipos_da(c, k))] for k, y in _grupo(c).items()], ["Armadura", "; ".join(f"**{x['nome']}**: {x['com_3']}" for x in r.values())]]))
     return "\n\n".join(o)
-BLOCOS = {"elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"TIPOS": armas, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "joias": {"CONJUNTOS": conjuntos}, "arvore": {"GALHOS": galhos, "CAMINHOS": caminhos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
+BLOCOS = {"elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"CLASSES": classes_de_arma, "TIPOS": armas, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "joias": {"CONJUNTOS": conjuntos}, "arvore": {"GALHOS": galhos, "CAMINHOS": caminhos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
 def troca(s, b, x):
     i, f = f"<!-- {b} -->", f"<!-- FIM {b} -->"
     return s[:s.index(i) + len(i)] + "\n" + x.strip() + "\n" + s[s.index(f):]

@@ -1,5 +1,5 @@
 {
- "nome": "Capitão sem Paga",
+ "nome": "Cavaleiro da Morte",
  "pessoa": "Mem Cerdeira",
  "idade": 46,
  "quem": "Um capitão português a soldo do rei de Castela. A febre levou o rei e a companhia no mesmo cerco. Ninguém pagou, e ele não dispensou os homens",
@@ -33,7 +33,7 @@
  "profundidade": "bem definida",
  "estado": "desenhado",
  "caminhos": [
-  "Primeira linha: os quatro à frente, ele atrás com o chuço",
+  "Primeira linha: os quatro à frente, ele atrás com a lança",
   "Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe",
   "Tambor: bate pouco, e cada toque é uma ordem"
  ],
@@ -53,5 +53,7 @@
     2.4
    ]
   }
- }
+ },
+ "ordem": 1,
+ "era": "Capitão sem Paga"
 }

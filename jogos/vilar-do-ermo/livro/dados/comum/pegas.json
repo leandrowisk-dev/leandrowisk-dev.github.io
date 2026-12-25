@@ -1,14 +1,16 @@
 {
-"_leia": "As seis pegas: a base é uma só, e cada classe que a usa muda a postura e ganha um golpe próprio. base = o que já existe.",
+"_leia": "As oito pegas: a base é uma só, e cada classe que a usa muda a postura e ganha um golpe próprio. base = o que já existe. golpes_novos = quantas ações faltam pedir, pagas uma vez só.",
 "classe_sempre_propria": ["parado", "andar", "correr", "dano", "morte"],
 "corpos": {"masculino": "um só, altura fixa; o Venâncio fica como está", "feminino": "um só, altura fixa"},
 "saia_comprida_maximo": 2,
 "itens": {
-  "comprida_uma": {"nome": "Comprida numa mão", "base": "existe (cajado, mão direita)", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
-  "comprida_duas": {"nome": "Comprida em duas mãos", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
-  "curta": {"nome": "Curta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
-  "curta_escudo": {"nome": "Curta com escudo", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
-  "arco": {"nome": "Arco e besta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]},
-  "livro_foco": {"nome": "Livro ou foco", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"]}
+  "comprida_uma": {"nome": "Comprida numa mão", "base": "existe (cajado, mão direita)", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 0},
+  "comprida_duas": {"nome": "Comprida em duas mãos", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 4},
+  "curta": {"nome": "Curta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 4},
+  "curta_escudo": {"nome": "Curta com escudo", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 4},
+  "arco": {"nome": "Arco e besta", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 4},
+  "livro_foco": {"nome": "Livro, orbe ou varinha", "base": "parado, andar e correr já existem (idle_light, walk_light, run_light; com livro muda o braço esquerdo). Golpes: 2 da varinha e 3 do livro", "golpes": ["tiro 1", "tiro 2", "página", "ordem", "magia"], "golpes_novos": 5},
+  "duas_curtas": {"nome": "Uma em cada mão", "base": "nova", "golpes": ["encadeado 1", "encadeado 2", "encadeado 3", "forte"], "golpes_novos": 4},
+  "atirar": {"nome": "Atirar com a mão", "base": "nova", "golpes": ["atirar 1", "atirar 2", "forte"], "golpes_novos": 3}
 }
 }

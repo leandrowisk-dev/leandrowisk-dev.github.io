@@ -5,7 +5,8 @@
   "escolas": 6,
   "ultimates": 6,
   "nos": 158,
-  "tipos_de_arma": 6,
+  "classes_de_arma": 4,
+  "tipos_de_arma": 8,
   "linhas_de_armadura": 3,
   "familias_de_peca": 15,
   "poderes": 49,
@@ -18,7 +19,8 @@
   "escolas": 5,
   "ultimates": 4,
   "nos": 110,
-  "tipos_de_arma": 5,
+  "classes_de_arma": 4,
+  "tipos_de_arma": 8,
   "linhas_de_armadura": 3,
   "familias_de_peca": 12,
   "poderes": 40,
@@ -31,7 +33,16 @@
   "ultimates_das_outras": 2,
   "habilidades_da_segunda": 10,
   "habilidades_das_outras": 5,
-  "tipos_de_arma_das_outras": 4
+  "tipos_de_arma_das_outras": 8
+ },
+ "armas_aprovadas": {
+  "_leia": "Nomes fechados pelo usuário em 2026-12-25: cada classe usa estas quatro, e só estas. conferir.py acusa outra coisa",
+  "necromante": ["Cajado", "Varinha", "Foice", "Grimório"],
+  "capitao": ["Espada e escudo", "Machado de guerra", "Lança", "Maça"],
+  "barqueira": ["Tridente", "Chicote", "Adagas", "Orbe"],
+  "defumadora": ["Mangual em chamas", "Tocha", "Frascos explosivos", "Bastão de brasas"],
+  "dizimeiro": ["Cetro", "Livro de maldições", "Martelo", "Besta"],
+  "cacador": ["Arco", "Adagas duplas", "Besta de mão", "Armadilhas"]
  },
  "visual": {
   "niveis_do_kit": [

@@ -1,5 +1,5 @@
 {
- "nome": "Barqueira",
+ "nome": "Bruxa das Águas",
  "pessoa": "Ouroana Barbeita",
  "idade": 38,
  "quem": "Fazia a travessia do rio. Na peste, cobrou para levar e deixou a gente a meio caminho",
@@ -28,7 +28,7 @@
  "coop": "O ritmo: junta o grupo para os outros baterem",
  "corpo": "feminino",
  "saia_comprida": false,
- "silhueta": "Saia apanhada entre as pernas, como calça; capa curta de couro ensebado, vara às costas",
+ "silhueta": "Saia apanhada entre as pernas, como calça; capa curta de couro ensebado, tridente às costas",
  "profundidade": "uma página",
  "estado": "ideia",
  "caminhos": [],
@@ -44,5 +44,7 @@
     2.0
    ]
   }
- }
+ },
+ "ordem": 2,
+ "era": "Barqueira"
 }

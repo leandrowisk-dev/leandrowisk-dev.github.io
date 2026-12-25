@@ -14,10 +14,10 @@ def hab(h): return dict(n=h["nome"], e=h["elemento"], t=h["texto"], v=h.get("ve_
 C = []
 for c in ler.classes():
     f, H, A, P = ler.ficha(c), lista(c, "habilidades"), lista(c, "armas"), lista(c, "armaduras")
-    d = dict(id=c, nome=f["nome"], frase=f["frase"], quem=ler.quem(c), rec=[f["recurso"][k] for k in ("nome", "ganha", "gasta")], toma=f["conquista"], ergue=f["como_ergue"], atr=ATR[f["atributo"]], els=f["elementos"], coop=f["coop"], quer=f["quer"], prof=f["profundidade"],
+    d = dict(id=c, nome=f["nome"], frase=f["frase"], quem=ler.quem(c) + (". História por confirmar" if f.get("historia") else ""), rec=[f["recurso"][k] for k in ("nome", "ganha", "gasta")], toma=f["conquista"], ergue=f["como_ergue"], atr=ATR[f["atributo"]], els=f["elementos"], coop=f["coop"], quer=f["quer"], prof=f["profundidade"],
         escolas=[dict(nome=n, h=[hab(h) for h in H if h["escola"] == k and not h.get("ultimate")]) for k, n in f["escolas"].items()],
         ult=[hab(h) for h in H if h.get("ultimate")],
-        armas=[dict(n=a["nome"], t=a["efeito"], m=a["na_mao"], s=bool(a.get("assinatura"))) for a in A if a["o_que"] == "tipo"],
+        armas=[dict(n=y["nome"], p=y["para"], c=y["cresce"], a=[dict(n=a["nome"], t=a["efeito"], m=a["na_mao"], s=bool(a.get("assinatura"))) for a in ler.tipos_da(c, k)]) for k, y in ler.classes_de_arma(c).items()],
         mao=[dict(n=a["nome"], t=a["efeito"]) for a in A if a["o_que"] == "mao_esquerda"],
         linhas=[dict(n=a["nome"], p=a["peso"], t=a["com_3"], f=[[x["nome"], ENC[x["encaixe"]]] for x in P if x["o_que"] == "familia" and ler.catalogo(c, "armaduras").get(x["linha"], {}).get("nome") == a["nome"]]) for a in P if a["o_que"] == "linha"],
         caminhos=[[v["nome"], v["texto"].rstrip(".") + ". Custa: " + v["custa"][0].lower() + v["custa"][1:]] for k, v in ler.catalogo(c, "arvore").items() if k.startswith("voto_")] or [s.split(": ", 1) for s in f["caminhos"]],

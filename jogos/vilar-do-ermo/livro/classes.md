@@ -1,36 +1,39 @@
 # Classes
-Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos comandam mortos, cada um do seu jeito, porque sem eles nenhuma cidade cai. **Nenhum é cópia de outro jogo.**
+Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos comandam mortos, cada um do seu jeito, porque sem eles nenhuma cidade cai. **Nenhum é cópia de outro jogo.**
 
 **Regras comuns, conteúdo próprio.** Fórmula, crítico, estados, atributos, raridade e o jeito de encher a Ultimate são de todos. Árvore, habilidades, armas, peças, conjuntos e builds são de cada um, na sua pasta de `dados/`. Meta final de toda classe: a do Necromante.
 
-**História conferida e aprovada** (`personagens/classes.md`, no branch do Estúdio de Personagens).
-1. **Por que os mortos se levantam:** o morto fica preso a quem lhe negou alguma coisa, e se solta quando alguém lha dá. Venâncio negou o nome; o Capitão, a dispensa; a Barqueira, a outra margem; a Defumadora, a porta aberta; o Dizimeiro, o risco no rol. A Rezadeira serve contra os cinco, só com outra frase.
-2. **Nome, livro e luz verde-água são só do Venâncio.** Os outros não escrevem nem pedem nome, e cada um precisa de outra luz.
+**Armas (decisão do usuário, 2026-12-25):** cada classe tem quatro classes de arma, e só usa as suas. Quais são, e o golpe de cada uma, em [armas](armas.md).
+
+**História conferida e aprovada** (`personagens/classes.md`, no branch do Estúdio de Personagens, ainda com os nomes velhos das classes). **A do Caçador Sombrio é proposta nossa:** falta o Roteirista de lá.
+1. **Por que os mortos se levantam:** o morto fica preso a quem lhe negou alguma coisa, e se solta quando alguém lha dá. Venâncio negou o nome; o Cavaleiro da Morte, a dispensa; a Bruxa das Águas, a outra margem; a Bruxa do Fogo, a porta aberta; o Clérigo Sombrio, o risco no rol; o Caçador Sombrio, o caminho de casa. A Rezadeira serve contra os seis, só com outra frase.
+2. **Nome, livro e luz verde-água são só do Venâncio.** Os outros não escrevem nem pedem nome, e cada um precisa de outra luz. O **Livro de maldições** do Clérigo é um livro de contas: assenta casas e dízimo, nunca pergunta o nome a ninguém, e não brilha em verde-água.
 3. **Em cada jogo, só um desce sobre a vila.** Com outra classe, Venâncio fica no mosteiro: a luz no campanário, a porta fechada, e a campainha que toca uma vez quando a vila cai.
 4. **Em grupo,** fizeram um trato até a primeira neve: cada um quer outra coisa. Classe repetida conta como um vilão só, nas falas e no fim.
 5. Muda por classe só o que se diz na cara do vilão, e a cena final com a Mécia.
 
 ## O que cada uma já tem, e o mínimo para ficar completa
 <!-- QUADRO -->
-| Tem / mínimo | Necromante | Capitão sem Paga | Barqueira | Defumadora | Dizimeiro |
-|---|---|---|---|---|---|
-| **Habilidades** | 24 / 20 | 12 / 20 | 5 / 20 | 5 / 20 | 5 / 20 |
-| **Ultimates** | 6 / 4 | 3 / 4 | 2 / 4 | 2 / 4 | 2 / 4 |
-| **Nós da árvore** | 158 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 |
-| **Tipos de arma** | 6 / 5 | 5 / 5 | 4 / 5 | 4 / 5 | 4 / 5 |
-| **Linhas de armadura** | 3 / 3 | 3 / 3 | 2 / 3 | 2 / 3 | 2 / 3 |
-| **Famílias de peça** | 15 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
-| **Poderes (com os comuns)** | 60 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
-| **Conjuntos** | 9 / 8 | 0 / 8 | 0 / 8 | 0 / 8 | 0 / 8 |
-| **Peças únicas** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
-| **Builds** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
+| Tem / mínimo | Necromante | Cavaleiro da Morte | Bruxa das Águas | Bruxa do Fogo | Clérigo Sombrio | Caçador Sombrio |
+|---|---|---|---|---|---|---|
+| **Habilidades** | 24 / 20 | 12 / 20 | 5 / 20 | 5 / 20 | 5 / 20 | 10 / 20 |
+| **Ultimates** | 6 / 4 | 3 / 4 | 2 / 4 | 2 / 4 | 2 / 4 | 3 / 4 |
+| **Nós da árvore** | 158 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 |
+| **Classes de arma** | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
+| **Tipos de arma** | 9 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
+| **Linhas de armadura** | 3 / 3 | 3 / 3 | 2 / 3 | 2 / 3 | 2 / 3 | 3 / 3 |
+| **Famílias de peça** | 15 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
+| **Poderes (com os comuns)** | 63 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
+| **Conjuntos** | 9 / 8 | 0 / 8 | 0 / 8 | 0 / 8 | 0 / 8 | 0 / 8 |
+| **Peças únicas** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
+| **Builds** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 <!-- FIM QUADRO -->
 
 ## Necromante
 **Cala-se onde entraria o nome, e os que ninguém nomeou se levantam para trabalhar.** Venâncio Cardo, o monge que enterrou os outros quarenta e um. Recurso: **Calor**, que é também a vida dele. Atributo: Saber. Toma a cidade com os lacaios, que carregam a tranqueira e puxam a corda. No grupo, é o exército. Tudo o mais está nos capítulos: [árvore](arvore.md), [armas](armas.md), [armaduras](armaduras.md).
 
 <!-- FICHAS -->
-## Capitão sem Paga
+## Cavaleiro da Morte
 **Quatro soldados mortos, em formação, que batem ao toque do tambor.** Mem Cerdeira, 46 anos. Um capitão português a soldo do rei de Castela. A febre levou o rei e a companhia no mesmo cerco. Ninguém pagou, e ele não dispensou os homens.
 |  |  |
 |---|---|
@@ -43,16 +46,19 @@ Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos
 | Atributo e elementos | Força; osso, frio, raio |
 | No grupo | A linha: para quem vem e abre a guarda do chefe |
 | Corpo e silhueta | masculino; gibão, chapa num ombro só, tambor às costas |
-| Caminhos | Primeira linha: os quatro à frente, ele atrás com o chuço; Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe; Tambor: bate pouco, e cada toque é uma ordem |
+| Caminhos | Primeira linha: os quatro à frente, ele atrás com a lança; Mão de ferro: sem soldados à volta, eles entram só no terceiro golpe; Tambor: bate pouco, e cada toque é uma ordem |
 | Formação | **Linha fechada**: Os 4 soldados fecham escudos à frente dele por 5 s: param golpe e flecha; quem bate nela fica com Fraqueza; **Cunha**: A formação vira ponta e corre 8 m: fura linha fechada e atira todos para os lados. Tranqueira perde 80 de vida; **Quadrado**: Os soldados cercam-no por 6 s; ele bate por cima dos ombros deles, com 1 m a mais de alcance; **Meia-volta**: Ele e a formação trocam de lado com a pessoa mirada, a até 6 m, e deixam-na Vulnerável |
 | Tambor | **Toque de carga**: Por 6 s, o golpe dele e o dos soldados caem juntos, no mesmo toque, e valem 40% mais; **Passo dobrado**: Todos andam 35% mais depressa por 5 s, e o primeiro golpe faz tropeçar; **Rufo**: O tambor rufa por 3 s: cada toque é uma onda de 4 m que salta para quem traz ferro, com Paralisia |
 | Ferro | **Escudada**: Um empurrão curto: recua 2 m, e contra parede ou gente fica com Atordoamento; **Varrida**: Um giro largo que ganha 15% de dano por pessoa acertada, e faz sangrar; **Ferro da neve**: Por 8 s o golpe dele dá Congelamento já no 1º acerto; cada gelo quebrado dá 1 de Compasso |
 | Soldo | **Rearmar**: Tira a arma de um corpo a até 6 m e dá-a a um soldado: foice varre, forcado alcança, machado derruba; **Última ração**: Gasta todo o Compasso: cada ponto cura 8% dele e dos soldados, e tira os estados |
 | Ultimates | **A companhia inteira** (vira a horda): Por 10 s os que faltavam respondem à chamada: mais 3 soldados, e as formações sem recarga. *Um rufo longo, e três sombras saem de trás dele já em passo certo*; **A bandeira do rei** (toma o chão): Finca a bandeira por 12 s: a até 7 m dela ninguém dos seus cai, param em 1 de vida. *O pano rasgado abre-se sem vento, e o tambor bate sozinho*; **O último a cair** (transforma-se): Os quatro soldados entram na armadura dele: por 10 s ele é um só, maior, e cada golpe bate cinco vezes. *Quatro batidas de chapa, uma por soldado, e a voz dele sai em coro* |
-| Armas | **Chuço**: Estocada que atravessa dois; quem vem a correr para na ponta; **Acha**: Dois golpes pesados; o segundo sai mais depressa se o primeiro derrubou alguém; **Espada e escudo** (golpe-assinatura): Corte, corte, escudada: o terceiro abre a guarda, e os quatro soldados batem no mesmo instante; **Maça**: Pancada que tira a guarda de quem apara; **Besta**: Um virote que atravessa a fila; armar demora, e os soldados cobrem |
+| Arma: Espada e escudo | Bater e aguentar: o ritmo de três com a companhia. **Espada e escudo** (golpe-assinatura): Corte, corte, escudada: o terceiro abre a guarda, e os quatro soldados batem no mesmo instante; **Escudo de espinhos**: Bate com o próprio escudo e empurra 1 m; contra parede ou gente, dá Atordoamento |
+| Arma: Machado de guerra | Poucos golpes, muito pesados. **Machado de guerra**: Dois golpes pesados; o segundo sai mais depressa se o primeiro derrubou alguém; **Machado do carrasco**: Uma pancada só, de cima. Quem está com menos de metade da vida leva 30% mais |
+| Arma: Lança | Manter o perigo longe, na ponta. **Lança**: Estocada que atravessa dois; quem vem a correr para na ponta; **Alabarda**: Varre à frente e, na volta, puxa 1 m quem apanhou na ponta |
+| Arma: Maça | Partir a guarda de quem se fecha. **Maça**: Pancada que tira a guarda de quem apara; **Maça de espinhos**: Três pancadas curtas que deixam Sangramento, e o bico rasga a armadura |
 | Armadura | **Gibão**: Anda 8% mais depressa em formação; **Cota de malha**: Quem o fere de perto leva 10% de volta; **Chapa**: Não é empurrado nem tropeça |
 
-## Barqueira
+## Bruxa das Águas
 **Manda no rio: enche, e os afogados vêm; vaza, e ela puxa todos.** Ouroana Barbeita, 38 anos. Fazia a travessia do rio. Na peste, cobrou para levar e deixou a gente a meio caminho.
 |  |  |
 |---|---|
@@ -64,15 +70,18 @@ Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos
 | O que a Rezadeira diz | "Já chegaste." |
 | Atributo e elementos | Força; frio, raio, osso |
 | No grupo | O ritmo: junta o grupo para os outros baterem |
-| Corpo e silhueta | feminino; saia apanhada entre as pernas, como calça; capa curta de couro ensebado, vara às costas |
+| Corpo e silhueta | feminino; saia apanhada entre as pernas, como calça; capa curta de couro ensebado, tridente às costas |
 | Cheia | **Onda de cheia**: Na cheia: uma onda de 8 m leva todos e deixa-os Molhados, com 3 mortos na crista; **Remanso**: Segura o rio como está por 6 s |
 | Vazante | **Rede**: Na vazante: lança a rede, pega até 4 e arrasta-os para junto dela |
 | Barca | **Passagem**: Atravessa 9 m de pé na barca, por cima de água ou de gente, e leva os mortos; **Linha de ferro**: Lança o gancho da barca, preso à corrente de amarrar; em água, o raio corre por toda a poça |
 | Ultimates | **A cheia grande** (toma o chão): Por 9 s o rio vem até ela: tudo é água, todos ficam Molhados, e o rio não vaza. *O ronco chega antes da água; depois só madeira a bater em madeira*; **A outra margem** (salva da derrota): Ela entra na barca e sai de cena por 3 s; volta onde quiser, com metade da vida que tinha perdido, e os mortos de pé. *A tela cobre-se de névoa, um remo bate três vezes* |
-| Armas | **Vara de barca** (golpe-assinatura): Empurra 2 m na cheia, puxa 2 m na vazante; **Fisga**: Crava e prende: o golpe seguinte puxa a pessoa; **Rede de mão**: Cobre quem está à frente e deixa-o com Lentidão; fere pouco; **Faca de escama**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo |
+| Arma: Tridente | Prender um e puxá-lo. **Tridente**: Crava e prende: o golpe seguinte puxa a pessoa; **Arpão**: Atira-o com uma corda: atravessa dois e traz o primeiro até ela |
+| Arma: Chicote | Apanhar de longe e em volta. **Chicote de água**: Estala de longe e deixa todos Molhados; o 3º golpe enrola um e atrasa-o; **Corrente da âncora**: Roda a âncora em volta; quem está Molhado é atirado ao chão, com Atordoamento |
+| Arma: Adagas | Golpes curtos em quem já está Molhado. **Adagas**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo; **Adagas de gelo**: Atira duas de cada vez. Dão Lentidão, e a água nelas volta a gelar na mão |
+| Arma: Orbe | Magia: a água anda com o rio. **Orbe da maré** (golpe-assinatura): Uma onda curta: empurra 2 m na cheia, puxa 2 m na vazante; **Orbe da tempestade**: Um raio curto que salta para mais 2 pessoas; em quem está Molhado, dá Paralisia |
 | Armadura | **Pele de enguia**: Na vazante, anda 15% mais depressa; **Escama**: Na cheia, não tropeça |
 
-## Defumadora
+## Bruxa do Fogo
 **Os mortos só andam dentro do fumo dela.** Brites Louredo, 52 anos. Defumava as casas dos doentes e recebia por porta fechada. Fechou portas sabendo que havia gente viva dentro.
 |  |  |
 |---|---|
@@ -84,15 +93,18 @@ Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos
 | O que a Rezadeira diz | "A porta está aberta." |
 | Atributo e elementos | Vigor; fogo, osso |
 | No grupo | O terreno: decide onde se luta |
-| Corpo e silhueta | feminino; saia presa à cinta, máscara de pano (nunca de bico), braseiro de corrente |
+| Corpo e silhueta | feminino; saia presa à cinta, máscara de pano (nunca de bico), mangual em chamas na mão |
 | Zimbro | **Nuvem de zimbro**: Larga uma nuvem de 4 m por 12 s. Dentro dela todo corpo se levanta sozinho; fora, volta a cair. Os vivos lá dentro ficam com Fuligem: perdem vida devagar, e não passa de pessoa a pessoa; **Cheiro de casa**: Quem respira julga que é o fumo do seu lume, e anda para dentro da nuvem por 4 s |
 | Vento | **Fole**: Sopra todas as nuvens 6 m para onde aponta, com os mortos dentro; **Ar parado**: As nuvens param de se gastar enquanto ela não sair do lugar |
 | Lume | **Pegar fogo**: A nuvem mirada arde de uma vez, e acaba |
 | Ultimates | **Dia sem sol** (toma o chão): O fumo cobre a tela inteira por 8 s: todo corpo anda, e os vivos só veem a 2 m. *O céu amarela, e só se ouve o fole*; **O último fole** (contagem que explode): Fecha o grupo num círculo de fumo por 4 s; no quinto sopro, o fumo acende por cima. *Quatro sopros de fole, cada um mais fundo, e o clarão* |
-| Armas | **Braseiro de corrente** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Gancho de roupa**: Engancha e puxa a pessoa 1 m para dentro da nuvem; **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Molho de zimbro**: Atira um punhado que arde devagar no chão |
+| Arma: Mangual em chamas | Rodar a bola acesa em volta dela. **Mangual em chamas** (golpe-assinatura): Roda na corrente em volta dela; quanto mais tempo roda, mais longe chega e mais fumo deixa; **Mangual de duas bolas**: Duas bolas acesas batem à frente, uma a seguir à outra: a segunda acende quem a primeira feriu |
+| Arma: Tocha | Acender um a um e soprar o fumo. **Tocha**: Cada golpe acende; dentro da nuvem, acende o fumo num sopro; **Tocha de duas pontas**: Gira a vara acesa dos dois lados; o 3º golpe deixa um círculo de lume no chão por 3 s |
+| Arma: Frascos explosivos | Atirar de longe e semear nuvens. **Frasco de fogo**: Atira um frasco que rebenta em 2 m e deixa lume no chão por 2 s; **Frasco de fumo**: Atira um frasco que parte sem lume e deixa uma nuvem pequena por 4 s |
+| Arma: Bastão de brasas | Lançar brasas e trazer gente para o fumo. **Bastão de brasas**: Sacode a grelha: três brasas voam em leque, a até 6 m; dentro da nuvem, cada uma acende o fumo; **Gancho em brasa**: Engancha e puxa a pessoa 1 m para dentro da nuvem |
 | Armadura | **Linho encerado**: Dentro da nuvem os estados duram metade; **Capa de ervas**: A nuvem anda com ela |
 
-## Dizimeiro
+## Clérigo Sombrio
 **Quem ele não riscou do rol continua a trabalhar.** Paio Soutelo, 57 anos. O clérigo que recolhe o dízimo para a tulha do bispo. A peste levou metade do rol, e ele não riscou ninguém.
 |  |  |
 |---|---|
@@ -104,12 +116,41 @@ Cinco vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos
 | O que a Rezadeira diz | "Estás riscado." |
 | Atributo e elementos | Comando; frio, osso, raio |
 | No grupo | O chefe: marca um, e todos os outros batem mais nele |
-| Corpo e silhueta | masculino; tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, rol aberto nas duas mãos |
+| Corpo e silhueta | masculino; tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, livro de maldições aberto nas mãos |
 | Rol | **Assento**: Assenta quem está à frente, até 5. Quem cai assentado levanta-se e trabalha 4 s por ponto; **Recolha**: Recolhe todos os assentos à vista: 6 de frio por ponto, e o assento acaba; **Leitura do rol**: Lê o rol em voz alta por 8 s: todo assentado à vista ganha 1 ponto a cada 2 s |
 | Tulha | **Embargo**: Embarga a ferramenta de uma pessoa por 6 s: ela fica com Fraqueza, ele com um escudo; **Mesma casa**: Duas pessoas a até 8 m contam como uma casa só: metade do que fere uma fere a outra |
 | Ultimates | **Dia de São Miguel** (vira a horda): Por 8 s todos à vista ficam com 5 assentos, e quem cai assentado trabalha o dobro do tempo. *Grão a cair numa tulha, cada vez mais depressa, e o rol lido em voz alta*; **A tulha** (invoca algo enorme): Uma caixa de grão do tamanho de um carro, de madeira, com a cruz do cabido na tampa, cai no campo e engole quem encosta, até 3; abre-se ao fim de 6 s, e eles saem do lado dele. *Um baque que apaga o resto, e a tampa a bater* |
-| Armas | **Rol do dízimo** (golpe-assinatura): Assenta uma casa no ar: fere de longe quem ele mira, e cada golpe é 1 Assento; **Vara do cabido**: Vara de cerimônia, com remate de cruz: quem está assentado leva 1 golpe a mais; **Medidas de grão**: Dois alqueires de madeira ferrada numa corrente: o segundo golpe fere o que o primeiro não feriu; **Besta do cabido**: Um virote; se a pessoa tem 5 assentos, atravessa-a |
+| Arma: Cetro | Bater em quem já está assentado. **Cetro**: Quem está assentado leva 1 golpe a mais; **Cetro de raios**: Um raio curto que sai da cruz e corre por todos os assentados a até 5 m |
+| Arma: Livro de maldições | Marcar de longe, sem tocar. **Livro de maldições** (golpe-assinatura): Lê a maldição de quem ele mira: fere de longe, e cada golpe é 1 Assento; **Livro acorrentado**: Roda o livro pela corrente, com capa de ferro: quem apanha fica com 1 Assento |
+| Arma: Martelo | Pancada que passa de um para outro. **Martelo**: O segundo golpe fere o que o primeiro não feriu; **Martelo de guerra**: Bate no chão: uma onda de 2,4 m à frente, e quem tem 3 assentos cai |
+| Arma: Besta | Um tiro certo, ou três de uma vez. **Besta**: Um virote; se a pessoa tem 5 assentos, atravessa-a; **Besta de três virotes**: Três virotes em leque, cada um 1 Assento; armar demora |
 | Armadura | **Sobrepeliz**: Quem está assentado bate 10% mais fraco; **Murça de chapa**: Cada assento recolhido dá um escudo |
+
+## Caçador Sombrio
+**Abre um trilho no escuro, e os que se perderam no mato cercam a presa por ele.** Nuno Carvalhal, 44 anos. O guarda da mata de caça do senhor. No inverno da fome a gente entrou no mato para comer; ele virou as marcas das árvores, e ninguém achou a saída.
+|  |  |
+|---|---|
+| Recurso | **Ferros, 8 na aljava.** Ganha: passar por cima dos que ficaram no chão ou em quem caiu; um golpe pelas costas devolve 1; sem nenhum, volta 1 a cada 2 s. Gasta: cada habilidade gasta 1 a 3, e eles ficam onde acertaram |
+| História | Proposta do Estúdio de Jogos, a confirmar pelo Roteirista do Estúdio de Personagens |
+| Quem o serve | Um trilho levanta até 3 corpos. São os perdidos: correm em matilha, cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se |
+| Como toma a cidade | Entra sozinho de noite, por cima do muro, e deixa o trilho. Os perdidos seguem-no e desfazem a tranqueira por dentro; as armadilhas fecham as ruas, e um tiro corta a corda do sino |
+| Quer da vila | Que Vilar volte a ser mato: sem gente, a caça volta, e tudo é couto dele |
+| A vilania | Sabia o caminho de cor, e ouviu-os chamar três noites. Diz que guardava a caça |
+| O que a Rezadeira diz | "A tua casa é por ali." |
+| Atributo e elementos | Força; osso, podridão, frio |
+| No grupo | A ponta: entra por trás, derruba quem mais fere, e as armadilhas dele guardam o grupo |
+| Corpo e silhueta | masculino; agachado, capuz curto em bico, pele de lobo num ombro só, capa rasgada pela cintura, aljava baixa na anca e armadilhas penduradas no cinto; luz de luar, branca |
+| Caminhos | De longe: a mais de 6 m fere mais; a menos de 3 m, menos; Pelas costas: as costas ferem o dobro; de frente, metade; Armadilheiro: cada armadilha fecha duas vezes, e o golpe dele fere menos |
+| Tiro | **Flecha que atravessa**: Uma flecha de 12 m que passa por todos e deixa um ferro atrás de cada um; **Chuva de flechas**: Atira para o alto: por 2 s caem flechas em 3 m, e os ferros ficam ali; **Flecha de cova**: Uma flecha com terra de cova: Veneno em 2 m, por 6 s |
+| Sombra | **Nas costas**: Some e aparece atrás da pessoa mirada, a até 7 m. O golpe seguinte é pelas costas, e ela fica Vulnerável; **Salto atrás**: Salta 5 m para trás e deixa uma armadilha onde estava; **Sumir**: Por 3 s ninguém o vê, e quem lhe batia bate no perdido mais perto. Atacar acaba com isto |
+| Trilho | **Trilho dos perdidos**: Risca um trilho de 10 m: até 3 corpos levantam-se e correm por ele até à presa; **Soltar a matilha**: Por 5 s os perdidos largam tudo e vão à mesma presa, 40% mais fortes; ela fica com Fraqueza |
+| Armadilha | **Armadilha de urso**: Uma armadilha grande que ninguém vê: prende o primeiro que a pisa e quem está a 2 m; **Laço**: Atira um laço de corda: aperta e junta até 4 pessoas no mesmo ponto |
+| Ultimates | **Noite de caça** (apaga a luz): Por 9 s faz-se noite: ninguém o vê, e todo golpe dele conta como pelas costas. *A luz foge para as bordas da tela, um bicho cala-se, e só se veem os olhos deles*; **Mil flechas** (enche o céu): Por 6 s o céu inteiro dispara em 7 m, e no fim todos os ferros voltam para a aljava. *Um assobio só, muito comprido, e a sombra das flechas chega antes delas*; **O grande cervo** (invoca algo enorme): Um cervo de osso de 3 m atravessa o campo duas vezes, leva todos nos chifres e larga-os aos pés dele. *Um bramido longe, cascos que chegam, e os chifres passam por cima do capuz dele* |
+| Arma: Arco | Ferir de longe, a andar ou parado. **Arco**: Uma flecha a cada passo: atira a andar. A 3ª na mesma pessoa dá Sangramento; **Arco longo**: Para e puxa até ao fim: a flecha atravessa a fila toda. Quem está a mais de 8 m leva 25% mais |
+| Arma: Adagas duplas | Entrar pelas costas e sair. **Adagas duplas** (golpe-assinatura): Quatro cortes. Pelas costas ferem 50% mais, e o quarto devolve 1 ferro; **Facas de arremesso**: Três facas em leque, que ficam no chão. Passar por cima apanha-as, e elas ferem no caminho de volta |
+| Arma: Besta de mão | Atirar a correr, de perto. **Besta de mão**: Atira a correr, sem abrandar. Quem está a menos de 3 m leva 40% mais e recua; **Duas bestas de mão**: Uma em cada mão: dois tiros juntos, na mesma pessoa ou em duas; depois arma as duas, meio parado |
+| Arma: Armadilhas | Preparar o chão e levar a presa até lá. **Armadilha de dentes**: Atira uma armadilha de ferro ao chão: fecha-se em quem a pisa, com Atordoamento. Até 4 no chão; **Armadilha de espinhos**: Espalha espinhos de ferro em 2,5 m por 3 s: quem passa fica com Lentidão |
+| Armadura | **Couro de caçador**: Apanha ferros a 3 m, e não a 1,5 m; **Pele de lobo**: Quem ele fere pelas costas não o vê durante 1 s; **Ferro de armadilha**: Quem lhe bate de perto fica com Lentidão, uma vez a cada 6 s |
 <!-- FIM FICHAS -->
 
 ## Molde de classe
@@ -119,31 +160,33 @@ Uma classe só está pronta com tudo isto. `conferir.py <classe>` diz o que falt
 |---|---|---|
 | 1 | `classe.json`: frase, recurso próprio, como ergue, **como toma a cidade**, atributo, elementos, escolas, silhueta, papel no grupo | Game designer, Roteirista |
 | 2 | 20 a 24 habilidades em 5 ou 6 escolas, com 3 variações; 4 a 6 Ultimates, cada uma um momento diferente | Game designer |
-| 3 | Árvore própria, com Caminhos; 5 ou 6 tipos de arma, um deles com o golpe-assinatura; 3 linhas e 15 famílias; 40 poderes; 8 conjuntos; 12 únicas; 12 builds dentro da faixa | Game designer |
+| 3 | Árvore própria, com Caminhos; as 4 classes de arma aprovadas, com 8 ou mais tipos ao todo, um deles com o golpe-assinatura; 3 linhas e 15 famílias; 40 poderes; 8 conjuntos; 12 únicas; 12 builds dentro da faixa | Game designer |
 | 4 | **Corpo:** um dos dois corpos-base (masculino, feminino), de altura fixa. A diferença vem de roupa, silhueta e postura | Personagens |
 | 5 | **Sempre próprias:** parado, andar, correr, dano, morte, gestos de habilidade e um por Ultimate | Personagens |
 | 6 | **Da pega:** 3 golpes encadeados e 1 forte. Paga-se uma vez; quem reaproveita paga postura e golpe próprio | Personagens |
 | 7 | **Peças:** 6 encaixes × 6 níveis (os mesmos de todos os heróis, com a forma da classe) e uma linha a mais. Até 30 mil triângulos vestido | Personagens |
 | 8 | Efeito de cada habilidade por código; uns 12 sons | Efeitos, Som |
 
-**Saia ou capa comprida em no máximo duas classes:** Necromante e Defumadora. O Dizimeiro usa murça curta, e sobrepeliz só até o joelho, por isso.
+**Saia ou capa comprida em no máximo duas classes:** Necromante e Bruxa do Fogo. O Clérigo Sombrio usa murça curta, e sobrepeliz só até o joelho, por isso.
 
 ### A conta, por classe
 <!-- PRODUCAO -->
 | Classe | Golpes de pega nova | Animações só dela | Corpo | Armas novas | Peças: níveis do kit e linhas | Peso, estimado |
 |---|---|---|---|---|---|---|
-| **Necromante** | 4 (curta) | 11; 6 já chegaram | já existe; falta o gigante do Ossário | 6 (3 armas e 3 de mão esquerda) | os 6 níveis já existem; 10 de linha nova | 8 MB |
-| **Capitão sem Paga** | 12 (comprida em duas mãos, curta com escudo, arco e besta) | 23 | masculino | 5 | 36 e 5 | 13 MB |
-| **Barqueira** | 0 (nenhuma nova) | 21 | feminino | 4 | 36 e 5 | 10 MB |
-| **Defumadora** | 4 (livro ou foco) | 21 | feminino | 4 | 36 e 5 | 11 MB |
-| **Dizimeiro** | 0 (nenhuma nova) | 22 | masculino | 4 | 36 e 5 | 10 MB |
+| **Necromante** | 5 (livro, orbe ou varinha) | 11; 6 já chegaram | já existe; falta o segundo, sem o livro à cintura, e o gigante do Ossário | 7 (4 armas e 3 de mão esquerda), e a Foice já em modelo | os 6 níveis já existem; 10 de linha nova | 9 MB |
+| **Cavaleiro da Morte** | 12 (comprida em duas mãos, curta, curta com escudo) | 22 | masculino | 8 | 36 e 5 | 14 MB |
+| **Bruxa das Águas** | 7 (uma em cada mão, atirar com a mão) | 24 | feminino | 8 | 36 e 5 | 13 MB |
+| **Bruxa do Fogo** | 0 (nenhuma nova) | 22 | feminino | 8 | 36 e 5 | 11 MB |
+| **Clérigo Sombrio** | 4 (arco e besta) | 22 | masculino | 8 | 36 e 5 | 12 MB |
+| **Caçador Sombrio** | 0 (nenhuma nova) | 21 | masculino | 8 | 36 e 5 | 11 MB |
 <!-- FIM PRODUCAO -->
 
-**Do Necromante já chegaram 16 ações,** 6 delas das 11 só dele; nenhuma foi testada no jogo. Tempos e reservas: [animacoes.json](dados/comum/jogo/animacoes.json). Faltam cinco próprias e os golpes da pega curta.
+**Do Necromante já chegaram 16 ações,** 6 delas das 11 só dele; nenhuma foi testada no jogo. Tempos e reservas: [animacoes.json](dados/comum/jogo/animacoes.json). Também já chegaram parado, andar e correr de arma curta. Faltam cinco próprias, dois tiros da Varinha e três ações do Grimório.
 
 Só se carrega a classe escolhida e o que está vestido. O peso soma corpo, armas novas, uma linha de peças, animações e sons, pelos arquivos da **versão leve, antes de encolher para a página**: corpo 2,4 MB, medido; peça e arma 0,3 MB, meio da faixa; cada animação 0,2 MB, medido no pacote de 16. O que mais pesa numa classe nova são as animações.
 
-## Dois cuidados que não se negociam
-**Defumadora:** não envenena, não espalha doença, não queima gente. O estado dela é a **Fuligem**, que vem só da nuvem e não passa de pessoa a pessoa. Máscara de pano, nunca de bico. As portas fechadas contam-se, não se mostram.
-**Dizimeiro:** clérigo do cabido, com rol, dízimo, tulha e jeira. Homem direito, de feições comuns e cara barbeada, sem amarelo nem chapéu pontudo.
-Os dois evitam repetir calúnias da época contra os judeus. Nenhum boato do jogo culpa um povo ou um doente. `conferir.py` acusa as palavras proibidas nos textos e nos identificadores.
+## Cuidados que não se negociam
+**Bruxa do Fogo:** não envenena, não espalha doença, não queima gente. O estado dela é a **Fuligem**, que vem só da nuvem e não passa de pessoa a pessoa. Máscara de pano, nunca de bico. As portas fechadas contam-se, não se mostram. Os frascos levam lume ou fumo, e mais nada.
+**Clérigo Sombrio:** clérigo do cabido, com rol, dízimo, tulha e jeira. Homem direito, de feições comuns e cara barbeada, sem amarelo nem chapéu pontudo.
+Estes dois evitam repetir calúnias da época contra os judeus.
+**Caçador Sombrio:** quem se perdeu na mata era gente do vale com fome, e não gente de fora nem marcada. Ele não junta troféus de pessoas nem solta cães. As armadilhas prendem, sem ferida à vista. Nenhum boato do jogo culpa um povo ou um doente. `conferir.py` acusa as palavras proibidas nos textos e nos identificadores.

@@ -51,7 +51,7 @@ Desenho de 2026-12-24, ainda não construído. **O que é do jogador** (classes,
 | Cada arma tem o seu golpe de base, e troca-se de arma na luta | [PoE2 Wiki](https://www.poe2wiki.net/wiki/Default_attack), [Maxroll](https://maxroll.gg/poe2/resources/weapon-swap-mechanics) | Golpe por arma, sim; troca na luta, não: falta botão no polegar |
 | No celular: 1 golpe e 4 habilidades | [Blizzard](https://news.blizzard.com/en-us/article/23572633/character-and-skill-progression-in-diablo-immortal), [TecMundo](https://www.tecmundo.com.br/voxel/239873-diablo-immortal-veja-classes-skills.htm) | 3 habilidades no vale, 4 desde o nível 10, mais a Ultimate |
 | Ultimate que carrega batendo, em botão próprio | [Game8](https://game8.co/games/Diablo-Immortal/archives/377352) | A barra enche lutando |
-| 5 classes com 3 especializações cada | [Maxroll](https://maxroll.gg/last-epoch/resources/class-and-mastery-introductions) | 5 classes; o Caminho faz o papel da especialização |
+| 5 classes com 3 especializações cada | [Maxroll](https://maxroll.gg/last-epoch/resources/class-and-mastery-introductions) | 6 classes; o Caminho faz o papel da especialização |
 | Pacotes de conteúdo carregados à parte | [Godot](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_pcks.html), [fórum](https://forum.godotengine.org/t/lazy-loading-scenes-resources-from-a-server/47301) | Seção 6.6 |
 
 ## 4. Depois de zerar
@@ -200,19 +200,20 @@ Cada fatia se joga e se publica sozinha. **Leva** = o pedaço do livro que entra
 | **2** | Poderes, livro, tinta, extras; **Tenebrário**; Sopro, Vela posta, Apagar; Congelamento, Sangramento, Atordoamento; **a 1ª Ultimate: Ofício de trevas** | **2** | Ofício, Lâmina de gelo, Ossada | Critérios 7 a 10, 16 e 34 |
 | **R1** | Casa grande | – | | Lá |
 | **E3** | Romaria, Cheia, Sinos; Raio e Molhado; Corrente, Alcunha | **3** | Trovoada | `eventos.md`, 8 |
-| **3** | Inverno 1 a 3, nível 30; atributos, anéis, amuleto; 4ª habilidade; **Gadanha**; Caminho do Silêncio, Mortalha, Pegada fria; Noite branca; eles contra ele | **4** | Ceifeiro | Critérios 11, 12, 18 a 20, 28, 29, 31, 32 |
+| **3** | Inverno 1 a 3, nível 30; atributos, anéis, amuleto; 4ª habilidade; **Foice**; Caminho do Silêncio, Mortalha, Pegada fria; Noite branca; eles contra ele | **4** | Ceifeiro | Critérios 11, 12, 18 a 20, 28, 29, 31, 32 |
 | **E4, R2** | Muro, Cadernos; as casas mudam | – | | Lá |
-| **4a** | **Matraca** (1ª arma curta); Mandador, Ceifa, Cabido; Caminho do Abade; selo e conjuntos | **5** | Matraca, Três trovões, Vigília, Vapor | Critérios 21 e 22 |
-| **4b** | Podridão; Vala, Bolor, Vala comum; Caminho da Cova Rasa; linha Da Cova | **5** | Fogo-fátuo | |
-| **R3, 5** | A Lapa; Vigílias. **Raspadeira** e as três de mão esquerda; Estilhaço, Tirar o calor, Costelas | **6** | Rasura | Critérios 13 e 14 |
-| **R4, 6, R6** | Serra; Inverno 4 a 6, Necrológio, arca. Mó, Chão de vidro, Rasto; o gigante do Ossário | **7** | Vidro | Critérios 15 a 17 |
-| **7** | Cinza, De cova a cova, Calar; Dia de ira | **8** | Cego, Vala de peste | |
-| **C2** | O Capitão sem Paga, completo pelo molde | **C2** | As dele | `conferir.py capitao` diz que não falta nada |
-| **C3** | Defumadora, Dizimeiro, Barqueira, uma por vez | **C3** | | Igual |
+| **4a** | **Varinha** e **Grimório**, com o segundo corpo; Mandador, Ceifa, Cabido; Caminho do Abade; selo e conjuntos | **5** | Mestre dos mortos, Três trovões, Vigília, Vapor | Critérios 21 e 22 |
+| **4b** | **Grimório dos gritos** (outra capa); Podridão; Vala, Bolor, Vala comum; Caminho da Cova Rasa; linha Da Cova | **5** | Fogo-fátuo | |
+| **R3, 5** | A Lapa; Vigílias. As três de mão esquerda (**Rolo, Candeia, Relicário**), para usar com a Varinha; Estilhaço, Tirar o calor, Costelas | **6** | Atirador | Critérios 13 e 14 |
+| **R4, 6, R6** | **Foice de corrente**; Serra; Inverno 4 a 6, Necrológio, arca. Mó, Chão de vidro, Rasto; o gigante do Ossário | **7** | Vidro | Critérios 15 a 17 |
+| **7** | **Varinha de três pontas**; Cinza, De cova a cova, Calar; Dia de ira | **8** | Cego, Vala de peste | |
+| **C2** | O Cavaleiro da Morte, completo pelo molde | **C2** | As dele | `conferir.py capitao` diz que não falta nada |
+| **C3** | Bruxa do Fogo, Clérigo Sombrio, Bruxa das Águas, Caçador Sombrio, uma por vez | **C3** | | Igual |
 
 **A build joga-se na sua fatia com o núcleo dela** (campo `nucleo`: o Caminho e duas ou três habilidades), em 3 espaços. A Ultimate, os conjuntos e as peças únicas que ela traz no `builds.json` são a forma final, do nível 30, e chegam nas levas seguintes.
 **Segunda arma já na fatia 1:** sim, a Pá. O modelo está no jogo, usa a pega que existe, e só pede dados e o efeito do corpo desenterrado.
-**Porque a Gadanha vem antes da Matraca:** é comprida numa mão, a pega que já existe. As curtas pedem golpes novos.
+**Porque a Foice vem antes da Varinha e do Grimório:** já está em modelo e usa a pega que existe. Os outros dois pedem desenho aprovado, cinco ações novas e o segundo corpo. Se o desenho sair cedo, o Grimório pode adiantar-se: enquanto as ações dele não chegam, bate com a `order`.
+**Armas fechadas pelo usuário em 2026-12-25:** cada classe usa só as suas quatro. A lista está em [armas.md](livro/armas.md). A Matraca e a Raspadeira saíram.
 **Se apertar, corte:** a linha Da Cova, a variação dobrada, o Grau 4, dois conjuntos, a arca, as levas 7 e 8. **Não corte:** fatia 0, E1, Caminhos, o livro que guarda poder, trocar de graça, a primeira Ultimate, os Invernos 1 a 3.
 
 ### 6.2 Animações e peso
@@ -288,7 +289,7 @@ O caminho técnico está em `expansao.md`. Aqui, o que o desenho garante.
 **Classe nova** = uma pasta em `livro/dados/`. Nada do que é das outras muda.
 A peça só cai com linha que a classe usa.
 
-As cinco classes, com o que falta em cada uma e o molde de classe nova, estão em `livro/classes.md`.
+As seis classes, com as armas de cada uma, o que falta em cada uma e o molde de classe nova, estão em `livro/classes.md`.
 
 ### 7.2 Efeito é feito de peças
 Um poder é uma linha: `quando` (gatilho), `se` (condição), `faz` (efeitos), `limite`. São **nomes de uma lista fechada, com números**: sem conta, sem aninhar, sem linguagem dentro do JSON. Cada nome é uma função registrada.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Livro das classes</title>
-<meta name="claude:search" content="Livro das classes do jogo Vilar do Ermo. Escolha uma de cinco classes de vilão e leia como ela joga, suas Ultimates, habilidades com variações, armas, armaduras, peças únicas e conjuntos, e os efeitos de combate, como crítico, queimadura e sangramento. Guia de classes de RPG de ação, estilo Diablo.">
+<meta name="claude:search" content="Livro das classes do jogo Vilar do Ermo. Escolha uma de seis classes de vilão e leia como ela joga, suas Ultimates, habilidades com variações, armas, armaduras, peças únicas e conjuntos, e os efeitos de combate, como crítico, queimadura e sangramento. Guia de classes de RPG de ação, estilo Diablo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1c1a22,#f1ebe4);--fraco:light-dark(#5b5763,#b3aaa2);--caixa:light-dark(#f2f0f5,#26201b);--cor:#9e2b16;--tinta:light-dark(var(--cor),color-mix(in oklab,var(--cor) 45%,#fff))}
@@ -54,7 +54,7 @@ const P=[['ult','Ultimates',c.ult.length],['hab','Habilidades',nh],['armas','Arm
 $('nav').innerHTML=P.map(k=>`<a href="#${k[0]}">${k[1]}</a>`).join('');
 $('tudo').innerHTML=sec('ult',`${c.ult.length} Ultimates`,'<p>Uma equipada por vez, em botão próprio. A barra dela enche lutando.</p>'+g(c.ult,hab),'ult')
 +sec('hab',`${nh} habilidades`,c.escolas.map(e=>`<h3>${x(e.nome)}</h3>${g(e.h,hab)}`).join(''))
-+sec('armas',`${c.armas.length} tipos de arma`,'<p>Cada tipo muda o jeito de bater.</p>'+g(c.armas,a=>caixa(a.n,`${a.s?'<span class="sig">Golpe só desta classe</span>':''}<p>${p(a.t)}</p><p class="som">${p(a.m)}</p>`))+(c.mao.length?'<h3>Na mão esquerda</h3>'+g(c.mao,a=>caixa(a.n,`<p>${p(a.t)}</p>`)):''))
++sec('armas',`${c.armas.length} classes de arma`,'<p>Só esta classe as usa. Dentro de cada uma, cada arma bate do seu jeito.</p>'+c.armas.map(w=>`<h3>${x(w.n)}</h3><p>${p(w.p)}</p>`+g(w.a,a=>caixa(a.n,`${a.s?'<span class="sig">Golpe só desta classe</span>':''}<p>${p(a.t)}</p><p class="som">${p(a.m)}</p>`))+`<p class="som">Nos seis níveis: ${p(w.c)}</p>`).join('')+(c.mao.length?'<h3>Na mão esquerda</h3>'+g(c.mao,a=>caixa(a.n,`<p>${p(a.t)}</p>`)):''))
 +sec('armaduras',`${c.linhas.length} linhas de armadura`,'<p>Três peças da mesma linha dão o efeito abaixo.</p>'+g(c.linhas,a=>caixa(a.n,`<div class="el">${x(a.p[0].toUpperCase()+a.p.slice(1))}</div><p>${p(a.t)}</p>${a.f.length?`<p class="som">${a.f.map(f=>x(f[1])+': '+x(f[0])).join('; ')}.</p>`:''}`)))
 +sec('cam',`${c.caminhos.length} Caminhos`,c.caminhos.length?'<p>A escolha grande da árvore: decide o estilo da build. Um por vez, e trocar é grátis.</p>'+g(c.caminhos,k=>caixa(k[0],`<p>${p(k[1][0].toUpperCase()+k[1].slice(1))}</p>`)):'')
 +sec('uni',`${c.unicos.length} peças únicas`,g(c.unicos,u=>caixa(u.n,`<div class="el">${x(u.e)}</div><p>${p(u.t)}</p><p class="som">${p(u.h)}</p>`)))

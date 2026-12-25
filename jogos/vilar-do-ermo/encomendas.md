@@ -5,6 +5,18 @@
 Lista única. Substitui a seção 14 do `gdd.md`. Toda pessoa, animal e lacaio do jogo é feito lá; o jogo só usa o que chega pronto.
 A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; aqui está só o que o jogo precisa.
 
+## Armas novas do Necromante (2026-12-25): primeiro o desenho
+Os desenhos por fazer estão em [livro/conceitos.md](livro/conceitos.md), por ordem: Varinha, Grimório, Rolo dos mortos, Candeia, Relicário.
+| O quê | Pedido | Leva |
+|---|---|---|
+| **Varinha** | Concept art de duas ideias; depois modelo. Duas ações: `wand_1` e `wand_2`, efeito 0,12 s, repetem a cada 0,35 s | 5 |
+| **Grimório** | Concept art de duas ideias; a preferida é o livro da cintura, aberto na mão esquerda. Segundo corpo, sem o livro à cintura. Três ações, e só três: `book_page` (0,35 / 0,60 / 0,90 s), `book_command` (0,35 / 0,60 / 1,10 s), `book_cast` (0,45 / 0,70 / 1,10 s): efeito, cancela, dura. O braço esquerdo das três `*_light` a segurar o livro | 5 |
+| **Rolo, Candeia, Relicário** | Concept art; pendem da anca | 6 |
+| **Foice de corrente** e **Varinha de três pontas** | Variantes das aprovadas: pedir quando a leva chegar. Sem ação nova | 7 e 8 |
+
+**Parar:** `clap_1`, `clap_2`, `clap_strong` (Matraca) e `attack_light_1` a `attack_light_4` (Raspadeira). As duas armas saíram do jogo. São sete ações a menos e cinco a mais.
+**Ao Roteirista:** confirmar ou corrigir a história do **Caçador Sombrio** (Nuno Carvalhal, em [livro/classes.md](livro/classes.md)) e os nomes novos das outras quatro classes. **Mais tarde, com a classe dele:** o cervo de osso de 3 m, da Ultimate, e os perdidos, que podem ser o lacaio de hoje com outra roupa.
+
 ## Regras de entrega (valem para todos)
 | | Pessoa e lacaio | Animal que luta | Animal grande de ambiente | Animal miúdo |
 |---|---|---|---|---|

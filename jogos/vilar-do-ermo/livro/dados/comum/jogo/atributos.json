@@ -27,7 +27,8 @@
     "capitao": "forca",
     "defumadora": "vigor",
     "dizimeiro": "comando",
-    "barqueira": "forca"
+    "barqueira": "forca",
+    "cacador": "forca"
   },
   "caminho_soma": 3,
   "caminho_desde_nivel": 10,

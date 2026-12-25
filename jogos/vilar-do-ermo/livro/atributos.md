@@ -11,7 +11,7 @@
 | **Vigor** | Aguenta | +0,6% de calor e 0,3% menos dano de elemento | O 1º golpe que ele leva, a cada 20 s, vale metade | A cada 12 s |
 
 1. **Começam em 10 e só contam do nível 10 em diante.** O vale de hoje não muda.
-2. **Principal da classe:** cada ponto dá mais 0,15% a todo o dano, dele e dos que o servem. Necromante, Saber; Capitão e Barqueira, Força; Defumadora, Vigor; Dizimeiro, Comando.
+2. **Principal da classe:** cada ponto dá mais 0,15% a todo o dano, dele e dos que o servem. Necromante, Saber; Cavaleiro da Morte, Bruxa das Águas e Caçador Sombrio, Força; Bruxa do Fogo, Vigor; Clérigo Sombrio, Comando.
 3. **De onde vêm os 48 pontos do nível 30:** 21 das seis peças, 9 das joias, 15 dos cinco cartões, 3 do Caminho.
 4. **Cartão:** nos níveis 10, 15, 20, 25 e 30, ele põe +3 num dos quatro.
 5. Peça de nível 4 dá +2; de nível 5, +2 ou 3; de nível 6, +3 ou 4.
