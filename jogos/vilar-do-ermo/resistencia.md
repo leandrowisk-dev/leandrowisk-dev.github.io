@@ -504,7 +504,7 @@ Nada trava G1, G2, R1, R2, R3 nem R4. Nenhuma criatura é feita no jogo.
 - O tempo não para com mapa aberto. Vida dos inimigos pela tabela de `builds.md`, 7.4. Gente não aumenta.
 
 ## 13. O que muda nos outros documentos
-`builds.md` já está ajustado. Falta passar para os outros, quando a G1 for construída:
+Passado para os três documentos em 2026-12-25, com a G1 construída:
 | Documento | Hoje | Passa a ser |
 |---|---|---|
 | `gdd.md`, 6 e `defesas.md`, 4 | Conquista, conta e marco nunca se perdem | **Conta** nunca se perde. A cidade e o marco, sim, até reconquistar |

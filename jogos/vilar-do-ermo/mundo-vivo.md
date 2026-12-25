@@ -101,6 +101,9 @@ de 18 figuras. A última sala tem um atalho para a saída. Morrer devolve à por
 | **Queimada** | Uma linha de fogo atravessa a charneca | Usá-la contra quem persegue | 3 |
 | **Romaria** | 8 pessoas a caminho da ermida | Muitos corpos, muito risco | 4 |
 
+Com a guerra viva, encontros de estrada voltam sempre, **menos na trégua**, quando a estrada fica vazia. Lugar frio acompanha a dona:
+se a cidade cai, ele deixa de ser frio até a reconquista. Eventos que mudam o mapa: `eventos.md`.
+
 Evento não começa durante luta, dobre, retomada ou atividade, e some se ele se afasta 60 m.
 
 ### Dia e tempo

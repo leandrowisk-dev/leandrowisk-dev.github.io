@@ -134,7 +134,11 @@ Cada cidade tomada muda as que faltam. O jogador vê a mudança nos sinais e na 
 
   Uma resposta por cidade. Nenhuma passou do limite: nenhuma resposta. Vale a maior parte acima do seu limite. É incômodo, nunca proibição: o estilo dele continua funcionando.
 
-## 4. A retomada: entra agora, na versão simples
+## 4. A retomada: a primeira versão
+**Substituída pela guerra viva (`resistencia.md`), construída em 2026-12-25.** Já não é uma vez por vale: são tramas repetidas,
+desde a primeira conquista, e a cidade **cai de verdade** (menos a última dele). Daqui continuam a valer os avisos, a ponta na tela,
+o desvio para cruzar com ele e a falta que faz quem cai na estrada.
+
 Construída como **uma coluna na estrada**, uma vez por vale. É a "saída em grupo" da última cidade.
 
 1. **Gatilho:** 5 s de calma depois da segunda conquista, se resta um lugar livre, com ou sem tributo. Espera chefe, dobre ou luta acabar.
@@ -331,7 +335,7 @@ Nada trava: tudo acima funciona com o elenco de hoje.
 7. Fechado o carro, sempre há saída: pela frente ou quebrando-o.
 8. O mapa mostra "?" no que ele não sabe, e o número exato só aparece depois da conquista, igual ao de quem caiu e fugiu.
 9. Pedralva com 0, 1 e 2 conquistas tem 2, 3 e 4 emboscadas.
-10. Cada um da coluna que cai na estrada falta na última cidade, e nenhuma conquista, conta ou marco se perde se ela chega.
+10. Cada um da coluna que cai na estrada falta na cidade de origem; as contas do exército nunca se perdem, a cidade e o marco sim, até reconquistar.
 11. O piloto que só colhe, usando o ossário, não toma nenhum lugar; o que mistura cumpre as metas da seção 6 nas três ordens.
 12. Nunca passa de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos, com linha, emboscada ou coluna em cena.
 

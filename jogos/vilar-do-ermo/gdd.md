@@ -5,10 +5,10 @@ Números: `projeto/dados/mundo.json` (lugares, força, corrupção), `rpg.json` 
 (`gdd-fatia-1.md`, seções 4 e 5): ataque, corpo, tempos de erguer e colher, medo da vila, vez de atacar,
 machado preso. O que muda nela está na seção 12.
 
-**F** = força do lugar. **n** = conquistas feitas.
+**F** = força do lugar. **n** = cidades já tomadas alguma vez; perder uma não o baixa. Cidade retomada pela vila tem força própria.
 
 **Como cada cidade se defende, o que se descobre antes, a retomada e as metas de dificuldade estão em `defesas.md`**, que manda
-nesses assuntos (2026-12-24). Construído até o passo 7 de lá; faltam a coluna (8) e o hábito (9).
+nesses assuntos (2026-12-24). Tudo de lá está construído. **A retomada passou para `resistencia.md`** (guerra viva) e o que muda o mapa, para `eventos.md`.
 
 ## 1. Em uma frase
 O jogador é o Venâncio, anda livre pelo mundo e **junta um exército de mortos para tomar cidade por cidade**,
@@ -130,14 +130,18 @@ Mesma semente, mesmo lugar.
 ### A escolha da cidade (uma vez por lugar)
 | | Tributo | Arrancar os nomes |
 |---|---|---|
-| Ganha | 1 lacaio a cada 60 s (guarda 3) e 1 item a cada 240 s (guarda 2), para buscar lá | +12 de calor máximo e +1 ponto, já |
+| Ganha | 1 lacaio a cada 60 s (até 3, que ficam **de guarda** até ele os levar) e 1 item a cada 240 s (guarda 2) | +12 de calor máximo e +1 ponto, já |
 | Custa | Pode ser retomada | F de todo o mundo +1 para sempre; o lugar fica vazio |
 | Na tela | Gente cinzenta parada às portas, luz verde-água nas janelas | Portas abertas, nenhuma luz |
 
-### Retomada
-Na fatia 2 entra como **uma coluna na estrada**, uma vez por vale (`defesas.md`, 4): depois da segunda conquista, 8 pessoas saem da
-cidade livre para uma dele. Cada uma que cai no caminho falta depois na cidade. Se chegam, só o tributo para, até ele vencê-las.
-A conquista, a conta e o marco **nunca** se perdem. A versão repetida, com guarnição, fica para a fatia 3.
+### Retomada: a guerra viva (construída; manda `resistencia.md`)
+Quem foge das cidades junta-se no mato, arma-se e marcha. Ele decide se apaga o fogo da reunião, corta a marcha na estrada,
+defende a praça ou deixa cair.
+- **Perde-se:** a cidade, com marco, viagem, chão frio, tributo e guarda, até reconquistar. A **última** cidade dele nunca cai.
+- **Nunca se perde:** contas do exército, ponto, calor, peça escolhida, nem o "O vale é seu".
+- **Guarda:** os lacaios do tributo ficam a defender a praça até ele os levar; também pode deixar dos seus.
+- **Prêmio:** fogo apagado 3 peças; praça defendida, com ele lá, 1 marcada; última reunião 2, uma lavrada.
+- **Calar o vale:** com as três cidades, apagar o último fogo dá 10 min de trégua. Depois chega gente nova, sem fim.
 
 ## 7. Corrupção
 - **No lugar:** cada quarteirão espalha a sua parte, até 80%; o dobre leva a 100% e passa 18 m da borda. A mancha cresce em 4 s
@@ -244,8 +248,8 @@ Seis encaixes. **O nível do item é o visual do kit** (0 é o traje de hoje); a
   no meio da luta volta ao último marco. Save ilegível: guarda cópia e começa de novo, avisando. O save da fatia 1 com o kit 1 vira a peça de peito nível 1.
 
 ### Vitória da fatia e fim
-Conquistar os três lugares mostra "O Vale do Ermo é seu": tempo, nível, mortes, corrupção. Dá para continuar andando
-ou recomeçar com outra semente.
+Conquistar os três lugares mostra "O Vale do Ermo é seu": tempo, nível, mortes, corrupção. O jogo **continua**:
+a guerra segue com a última reunião, a trégua e as levas. Também dá para recomeçar com outra semente.
 
 ## 10. Elenco
 Todos saem de dois modelos. Muda o tom da roupa (multiplica a cor, sem verde-água), a escala (até 8%), os números e o comportamento.
