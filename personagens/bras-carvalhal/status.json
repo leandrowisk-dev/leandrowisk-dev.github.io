@@ -14,9 +14,15 @@
     },
     "modelador": {
       "inicio": "2026-12-25T11:09:03+00:00",
+      "estado": "aprovado",
+      "nota": "Corpo, roupa e cesto, cheia e leve",
+      "fim": "2026-12-25T13:41:17+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-25T13:41:17+00:00",
       "estado": "em_andamento",
-      "nota": "Corpo e roupa"
+      "nota": "Vime, couro, lã e madeira"
     }
   },
-  "atualizado": "2026-12-25T11:09:03+00:00"
+  "atualizado": "2026-12-25T13:41:17+00:00"
 }

@@ -18,3 +18,6 @@ Só adulto, e tem de ler como adulto mesmo de longe; sem sangue, sem sexualizaç
 - 2026-12-24 — Roteiro escrito.
 - 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.
 - 2026-12-24 — Design aprovado pelo Diretor. Props depois dos quatro inimigos principais.
+- 2026-12-25: modelo aprovado pelo Diretor, cheia e leve. Vai aos Materiais.
+- 2026-12-25: decisões do Diretor: na corrida, o pau a 790 mm à frente fica; por agora só a carga de raios, num ficheiro só (as outras cargas, se o jogo pedir, saem como `.glb` à parte).
+- Para o fim: antebraço esquerdo à frente da cara ao armar o golpe (Animador); escuro por dentro da túnica com ele deitado de lado; faces invertidas em `props._fita`.
