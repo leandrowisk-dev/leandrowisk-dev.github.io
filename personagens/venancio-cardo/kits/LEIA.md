@@ -312,6 +312,64 @@ muito a força: a 1,0 o mais claro da conta fica verde-água; bem acima disso re
 
 **Com a câmera atrás e à esquerda dele** (135°), o capuz tapa a mão e a cabeça da varinha aparece por cima dele. É da pose; só outra posição do braço o muda.
 
+## Grimório (`arma_grimorio_t1`)
+"Livro proibido", aberto, no encaixe `arma`, mas preso na mão **esquerda** (`mixamorig:LeftHand`); a direita vai vazia. **Uma arma, um visual só.** Rígido, sem osso novo.
+Contorno e cores: os de `conceitos/grimorio_1_formas.png` (B), a prancha aprovada. A palma segura a lombada por baixo e uma tira de couro passa-lhe pelas costas da mão.
+O texto são riscos sem sentido: não há escrita nem símbolo real. O livro da cintura fica.
+
+```
+python3 kits/grimorio.py --base <base.blend> --campos <campos>          # cheia
+python3 kits/grimorio.py --leve --campos <campos> --receitas <receitas> # leve
+```
+
+| | Triângulos | Teto | Textura | Peso |
+|---|---|---|---|---|
+| cheia, `glb/arma_grimorio_t1.glb` | 3 594 | 4 000 | 1024 | 919 KB |
+| leve, `glb_leve/arma_grimorio_t1.glb` | 1 064 | 1 200 | 512 | 244 KB |
+
+**Não usar com as ações atuais.** Em `idle_light-loop`, `walk_light-loop` e `run_light-loop` a palma esquerda olha para o lado e a mão vai fechada: o livro fica pendurado de
+lado. Corta o livro da cintura e a saia (parado e a andar), o capuz e a cara (a correr, um instante), e o peito em `dash`, `hit` e `death`. Precisa de ações próprias.
+
+**A pose que serve** (para o Animador; provada em três ciclos `*_light` com só os braços mudados; metros, no espaço das ações de `acoes_novas.py`):
+
+| Parado | Valor |
+|---|---|
+| punho esquerdo (`mE`) | (0,400; -0,352; 1,055) |
+| para onde apontam os dedos (`mEy`) | (-0,10; -0,97; 0,20) |
+| para onde olha a palma (`mEx`) | (0; 0,20; 0,98), para cima |
+| polo do cotovelo | (0,45; 0,50; -1) |
+| `braco_do_livro` | 0,55 |
+| terço | pendurado do punho, não enrolado na mão |
+| polegar | direito (0 em todas as falanges) |
+| indicador, graus x, y, z por falange | (0, -14, -23), (0, 0, -7), (0, 0, -9) |
+| médio | (0, -5, 2), (0, 0, -6), (0, 0, -7) |
+| anelar | (0, 6, 2), (0, 0, -7), (0, 0, -6) |
+| mínimo | (0, 13, -29), (0, 0, -7), (0, 0, -7) |
+| mão direita | aberta, sem a pega: dedos a 30% da curva de hoje |
+
+A andar o punho avança mais 3 cm e a correr mais 7,5 cm, para fugir do peito, e acompanha a anca. O antebraço torce cerca de 100° e a manga tapa-o.
+
+**Folgas com essa pose** (cheia e leve; base, kits 1 a 6 e linha Do Claustro). Não corta nada:
+
+| Ciclo | Manga esquerda | Peças do braço | Corpo e peito | Livro da cintura e saia | Ao chão |
+|---|---|---|---|---|---|
+| parado | 6 mm | 46 mm | 96 mm | mais de 160 mm | 909 mm |
+| a andar | 5 mm | 46 mm | 39 mm | mais de 160 mm | 894 mm |
+| a correr | 5 mm | 46 mm | 42 mm | mais de 160 mm | 984 mm |
+
+**`dash`, `hit` e `death`:** o braço esquerdo de parado posto por máscara (do `LeftShoulder` para baixo) chega para `hit`, sem cortes. Em `dash` o livro ainda corta o da cintura
+e a saia em cerca de um terço dos quadros: o braço tem de subir. Em `death` passa 72 cm abaixo do chão: o livro tem de cair, ou de se esconder.
+
+**Ponto da luz** (meio da dobra), no osso `mixamorig:LeftHand`, em metros: **(0,094; 0,212; 0,004)**. As páginas olham para +X do osso.
+
+**Luz pintada.** A imagem de luz já vem no `.glb`, acesa e com a cor: cor do material branca, força **1,0**. Não multiplicar pela `#3DFFC4` nem subir muito a força, senão a dobra
+rebenta em branco. O verde que cai nas páginas está na cor e na luz.
+
+**Virar a folha ou fechar o livro:** não tem osso e, para já, não vale a pena. A folha que vira custa um osso novo nos dois `corpo.glb` (como o `sec_matraca_1`) e cerca de 60
+triângulos; a 11 mm por pixel, um clarão na dobra diz o mesmo. Fechar custa dois ossos e um miolo que dobre, ou uma segunda malha trocada a meio de um efeito, que é mais barata.
+
+**De lado e de trás:** só com a câmera atrás e à direita dele (225°) é que o capuz tapa a maior parte do livro.
+
 ## Matraca (`arma_matraca_t1`)
 > **Fora do jogo desde 2026-12-25.** Os ficheiros ficam aqui, mas nada novo se faz para ela. O osso `sec_matraca_1` continua no `corpo.glb`, parado.
 

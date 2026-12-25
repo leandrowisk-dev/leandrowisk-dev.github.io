@@ -393,6 +393,15 @@ e as seis voltas de corda são uma manga lisa com o relevo na textura. A lâmina
 Forma A, "Osso torcido", com a linha de `conceitos/varinha_grimorio.py`. Um visual só. Números, folgas e ponto do tiro: `kits/LEIA.md`, "Varinha".
 Simplificações: poros, veios, fendas, o reflexo do ferro e a luz da conta nos ossos são pintados; o miolo da pega é aberto, porque o couro o tapa; na leve, a tira de couro é uma manga lisa.
 
+### Grimório (arma nova, `arma_grimorio_t1`)
+| Peça | Objeto | Técnica | Ossos |
+|---|---|---|---|
+| Grimório | `arma_grimorio_t1` | dois maços de folhas em perfil abaulado, tábuas, friso e cantoneiras chanfrados, lombada com nervos, fechos, corrente de elos e tira de couro à volta da mão; rígido | `LeftHand` |
+
+Forma B, "Livro proibido", com as medidas de `conceitos/varinha_grimorio.py`. Um visual só. Números, pose de que precisa, folgas e ponto da luz: `kits/LEIA.md`, "Grimório".
+Simplificações: gravura, texto, folhas do corte, ferrugem e o reflexo do ferro são pintados; a corrente não balança; a tira tem 28 mm em vez dos 40 do desenho, para caber entre o
+polegar e os dedos; o polegar fica ao longo da tábua, porque não chega à dobra; três contas do terço entram no couro da lombada, do lado que não se vê; na leve, os cravos são pintados.
+
 ### Matraca (arma nova, pega curta)
 | Peça | Objeto | Técnica | Ossos |
 |---|---|---|---|
