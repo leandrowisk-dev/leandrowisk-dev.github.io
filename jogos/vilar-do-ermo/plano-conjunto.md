@@ -168,3 +168,15 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 | Guiomar | 2,83 s | cutelo 0,87 s, pé da tampa 1,50 s, tampa 1,83 s (o mais forte) | 40 cm à frente |
 
   Entrar: do `idle-loop` com mistura de 0,15 a 0,20 s, ou do fim do `hit` sem mistura; do `yield` ao laço, sem mistura. **Sair (voltar ou morrer rendida): sem mistura**, senão a arma voa do chão para a mão. As saídas do `animacao.md` não foram provadas em motor: conferir na Godot.
+
+**Soeiro Nogueira, o Capataz, APROVADO lá (2026-12-25):** troca o Capataz provisório na fatia G2, junto da rendição. `soeiro-nogueira_leve.glb`: 4 987 triângulos, 64 ossos, 1,10 MB; não testado em motor.
+
+| Ação | Tempos |
+|---|---|
+| `walk-loop`, `run-loop` | 1,15 e 2,50 m/s |
+| `attack` | aviso parado de 0,23 a 0,53 s (para segurar mais, parar em 0,40 s); dano de 0,63 a 0,67 s; alcance 1,63 m à frente, na altura do peito |
+| `alert` | vara apontada em 0,37 s, segura até 0,73 s; daí emenda em `run-loop` ou `attack` com mistura de 0,12 a 0,20 s |
+| `order` (1,90 s) | vara no chão em 0,23 e 0,40 s (sons); a ordem vale em 1,17 s; segura até 1,50 s |
+| `death` (2,57 s) | vara no chão em 1,70 s, chapéu em 1,83 s; parado desde 2,13 s; ocupa 2,55 × 3,56 m com a vara |
+
+- **A caminho lá:** Gadanha feita (seis níveis, 687 KB), em revisão; depois a Matraca, que acrescenta o osso `sec_matraca_1` (filho da mão direita) no fim da lista do `corpo.glb`, sem mudar os atuais. Dórdia, Egas e Senhorinha continuam.
