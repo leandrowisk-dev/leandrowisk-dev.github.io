@@ -51,7 +51,7 @@ header .now{display:inline-flex;align-items:center;gap:8px;background:var(--yell
 .lista small{font-size:13px;opacity:.75}
 .ponto{flex:none;width:12px;height:12px;border-radius:50%;background:var(--vermelho)}
 .ponto.pronto{background:var(--verde)}.ponto.andamento{background:var(--laranja)}
-#quem[hidden]{display:none}
+[hidden]{display:none!important}
 .anims{margin-top:8px}
 .anims::before{content:'Animações';flex-basis:100%;font-size:13px;color:var(--mute)}
 .anims button{min-height:36px;padding:0 12px;font-size:14px}
@@ -373,7 +373,7 @@ async function kits(gltf, st, req, diz){
   st.parentElement.append(box);
 
   const mostra = () => {
-    st.arma = sel.arma; st.folga?.(sel.arma);
+    st.arma = sel.arma; st.folga?.(sel.arma); st.guarda?.();
     for (const s of grade.querySelectorAll('select')) s.value = sel[s.dataset.e];
     for (const b of linha.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.e ? [sel[b.dataset.e]] : Object.values(sel)).every(n => n === +b.dataset.n)));
     try { localStorage.setItem(chave, JSON.stringify(sel)); } catch (e) {}
@@ -409,7 +409,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Varinha 1','wand_2':'Varinha 2','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
 const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}};
 function animacoes(gltf, st, req){
@@ -437,15 +437,17 @@ function animacoes(gltf, st, req){
   const box = document.createElement('div');
   box.className = 'views anims'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Animações');
   const ordem = n => { const i = Object.keys(NOMES).indexOf(n); return i < 0 ? 99 : i; };
-  const itens = [['', 'Pose'], ...gltf.animations.map(c => [c.name, NOMES[c.name] || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
+  const itens = [['', 'Pose'], ...gltf.animations.filter(c => !/_light-loop$/.test(c.name)).map(c => [c.name, NOMES[c.name] || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
   box.innerHTML = itens.map(([n, l]) => `<button type="button" data-clip="${esc(n)}" aria-pressed="${n === ''}">${esc(l)}</button>`).join('');
   st.parentElement.querySelector('.anims')?.remove();
   st.parentElement.append(box);
   // passagem suave entre animações; as que não são ciclo tocam uma vez e voltam ao Parado (a Morte fica no fim)
   const acao = n => { const c = gltf.animations.find(c => c.name === n); return c ? mixer.clipAction(c) : null; };
   const marca = n => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.clip === n)));
+  const curta = () => st.arma > 30 && !!acao('idle_light-loop');
   const toca = (n, passa) => {
-    const nova = acao(n); marca(nova ? n : '');
+    if (curta()) n = n.replace(/^(idle|walk|run)-loop$/, '$1_light-loop');
+    const nova = acao(n); marca(nova ? n.replace('_light', '') : '');
     if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); segura(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
@@ -457,8 +459,15 @@ function animacoes(gltf, st, req){
     atual = nova; req();
   };
   mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name === 'yield' && acao('yield-loop')) { toca('yield-loop', 0); return; } if (e.action === atual && e.action.getClip().name !== 'death' && acao('idle-loop')) toca('idle-loop', 0.2); });
-  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, b.dataset.clip.startsWith('drink') ? 0.08 : 0.2); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, /^(drink|wand)/.test(b.dataset.clip) ? 0.08 : 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
+  const LONGAS = /^(attack|cast|summon|shovel_smash|snuff|scythe_spin|staff_bolt|breath|pit|shroud|harvest|burst|order|ult_)/;
+  st.guarda = () => {
+    const c = curta();
+    if (acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? !c : c && LONGAS.test(n); });
+    if (atual && atual.getClip().name.includes('_light') !== c) toca('idle-loop', 0.2);
+  };
+  st.guarda();
   mixer.update(0);
   return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); brilho(); segura(); return true; };
 }
