@@ -54,3 +54,4 @@
 - 2026-12-25 — Diretor: Gadanha aprovada, cheia (7 673 triângulos) e leve (2 335), seis níveis; vai ao Revisor. Entrou no seletor do painel. Segue a Matraca.
 - 2026-12-25 — Revisor: Gadanha, tudo certo menos a cor do nível 3, que de longe parece o 4. Diretor: dorso do 3 em aço, latão só na argola e no sino.
 - 2026-12-25 — Revisor, rodada 2: Gadanha APROVADA, seis níveis.
+- 2026-12-25 — Matraca modelada, cheia e leve, seis níveis. Vai ao Revisor. Os dois `corpo.glb` com o osso novo só entram depois da aprovação.

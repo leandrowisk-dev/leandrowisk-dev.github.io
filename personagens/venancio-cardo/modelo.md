@@ -384,6 +384,15 @@ Simplificações: na leve, selo com 16 triângulos, nó com 8 e fio de franja co
 Números, ações em que vale e níveis: `kits/LEIA.md`, "Gadanha". Diferenças do design: 115 graus em vez de 100, calcanhar com 106 mm em vez de 95,
 rachas do nível 6 pintadas. Na leve, as seis voltas de corda são uma manga lisa com o relevo na textura.
 
+### Matraca (arma nova, pega curta)
+| Peça | Objeto | Técnica | Ossos |
+|---|---|---|---|
+| Matraca | `arma_matraca_t1` | duas tábuas fechadas com covas e botões, dobradiça de três elos, pega de couro da família; rígida, em dois pedaços | `RightHand`; a tábua de trás, os botões e o elo do meio em `sec_matraca_1` |
+
+**Osso novo:** `sec_matraca_1`, filho de `RightHand`, só nos dois `corpo.glb` dos kits (92 ossos). Entrou no fim da lista; nada do que lá estava mudou.
+O `venancio-cardo.glb` e o `.fbx` não o têm. Números, folgas, níveis e notas para quem anima: `kits/LEIA.md`, "Matraca".
+Simplificações: cravos só na cheia (na leve são pintados); rebites, cera, racha e corda cosida são só cor.
+
 ### Acertos de `acerto_b.py` (cheia e leve)
 Só mudam o lugar e os pesos dos pontos (no `corpo.glb`, também cerca de 110 faces na cheia e 16 na leve, que só se viam a furar, encolhem para um ponto). UV, normais, imagens, ossos e ações
 ficam iguais; a folha de fora da mozeta e a saia não se mexem, por isso todas as peças assentam como antes.

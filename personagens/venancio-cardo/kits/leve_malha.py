@@ -46,6 +46,8 @@ class Glb:
         s.ossos = [nos[i]["name"].replace("mixamorig:", "") for i in s.juntas]
         s.pai = {f: i for i, x in enumerate(nos) for f in x.get("children", [])}
         s.inv = s.acc(s.j["skins"][0]["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
+        if s.ossos[-1] == "sec_matraca_1" and all(s.acc(p["attributes"]["JOINTS_0"]).max() < len(s.ossos) - 1 for m in s.j["meshes"] for p in m["primitives"]):
+            s.juntas, s.ossos, s.inv = s.juntas[:-1], s.ossos[:-1], s.inv[:-1]   # osso só da matraca: o corpo tem-no, as peças de antes não
 
     def pedaco(s, v):
         v = s.j["bufferViews"][v]

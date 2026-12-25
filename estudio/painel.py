@@ -192,7 +192,8 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
                 tarefas.append((opcoes[-1], arq, destino / "kits" / f"{ident}.json"))
         encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
     linhas = ([{"nome": "Kit completo", "niveis": niveis}] + _segunda_linha(pasta, destino, encaixes, tarefas)
-              + _gadanha(pasta, destino, encaixes, tarefas, niveis[1:]))
+              + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "gadanha", "Gadanha", 20)
+              + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "matraca", "Matraca", 30))
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
@@ -226,32 +227,36 @@ def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, t
     return [{"nome": "Linha Do Claustro", "niveis": niveis}]
 
 
-def _gadanha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list, niveis: list) -> list:
-    """Gadanha (kits/glb_leve/arma_gadanha_t1.glb + niveis/): só a arma troca. Na página o número da peça é 20 + nível."""
+def _arma_nova(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list, niveis: list,
+               id_: str, rotulo: str, soma: int) -> list:
+    """Armas do livro (kits/<id>.py, kits/glb_leve/arma_<id>_t1.glb + niveis/): só a arma troca.
+    Na página o número da peça é soma + nível: gadanha 21 a 26, matraca 31 a 36."""
     leve = pasta / "kits" / "glb_leve"
-    base, enc = leve / "arma_gadanha_t1.glb", next((x for x in encaixes if x["id"] == "arma"), None)
+    base, enc = leve / f"arma_{id_}_t1.glb", next((x for x in encaixes if x["id"] == "arma"), None)
     if not base.exists() or not enc:
         return []
     sys.path[:0] = [str(pasta / "kits"), str(pasta)]
-    import gadanha as gd
+    gd = importlib.import_module(id_)
     import glb_b as gb
     import niveis_b as nb
     tmp, dela = pathlib.Path(tempfile.mkdtemp()), []
     for v in niveis:
         k = v["n"]
-        arq = base if k == 1 else tmp / f"arma_gadanha_t{k}.glb"
+        arq = base if k == 1 else tmp / f"arma_{id_}_t{k}.glb"
         if k > 1:                                    # o nível 1 é o que já vem no .glb
             j, dados = gb.abrir(base)
             if k in gd.LUZ:
                 m = j["materials"][0]
                 m["emissiveFactor"] = gb.cor_de_luz(*gd.LUZ[k])["emissiveFactor"]
                 m["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"] = gd.LUZ[k][1]
-            img = {"cor": leve / "niveis" / f"arma_gadanha_t{k}_cor.jpg", "orm": leve / "niveis" / f"arma_gadanha_t{gd.ORM[k]}_orm.jpg"}
-            gb.gravar(arq, j, dados, {i: img[q].read_bytes() for q, (i, _) in nb.imagens_do_glb(base).items()})
-        dela.append({"n": 20 + k, "nome": v["nome"]})
-        enc["pecas"].append({"n": 20 + k, "nome": f"Gadanha · {v['nome']}", "arq": None})
-        tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"arma_gadanha_t{k}.json"))
-    return [{"nome": "Gadanha (só a arma)", "encaixe": "arma", "niveis": dela}]
+            img = {"cor": leve / "niveis" / f"arma_{id_}_t{k}_cor.jpg"}
+            if gd.ORM[k] > 1:                        # 1 = fica a que vem no .glb
+                img["orm"] = leve / "niveis" / f"arma_{id_}_t{gd.ORM[k]}_orm.jpg"
+            gb.gravar(arq, j, dados, {i: img[q].read_bytes() for q, (i, _) in nb.imagens_do_glb(base).items() if q in img})
+        dela.append({"n": soma + k, "nome": v["nome"]})
+        enc["pecas"].append({"n": soma + k, "nome": f"{rotulo} · {v['nome']}", "arq": None})
+        tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"arma_{id_}_t{k}.json"))
+    return [{"nome": f"{rotulo} (só a arma)", "encaixe": "arma", "niveis": dela}]
 
 
 # rótulo de cada encaixe no seletor da página

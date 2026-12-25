@@ -24,10 +24,9 @@
       "nota": "Matraca, a primeira arma de pega curta"
     },
     "revisor": {
-      "inicio": "2026-12-25T10:38:15+00:00",
-      "estado": "aprovado",
-      "nota": "Gadanha aprovada, seis níveis",
-      "fim": "2026-12-25T11:25:36+00:00"
+      "inicio": "2026-12-25T11:34:03+00:00",
+      "estado": "em_andamento",
+      "nota": "Matraca, seis níveis"
     },
     "props": {
       "inicio": "2026-12-22T11:51:06+00:00",
@@ -53,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T11:25:36+00:00",
+  "atualizado": "2026-12-25T11:34:03+00:00",
   "rodada": 15
 }

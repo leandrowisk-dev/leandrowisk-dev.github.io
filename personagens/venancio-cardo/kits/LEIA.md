@@ -258,3 +258,95 @@ Peso com os seis níveis: 687 KB (319 do `.glb` leve e 368 das sete imagens).
 | 6 | preto; acende a escrita, não as rachas, que são roxas pintadas | argola e sino pretos |
 
 O gume é metal só em parte (0,62): sem mapa de ambiente, metal inteiro ficaria preto e o fio sumia a 64 px.
+
+## Matraca (`arma_matraca_t1`)
+Arma curta, no encaixe `arma`: a mesma pega das outras (meio dela no mesmo ponto da mão), sem cabo comprido e sem sino. Desenho em
+`design-armas-novas.md`, secção 2. Uma malha para os seis níveis. **Traz um osso novo**, `sec_matraca_1`, que abre a tábua de trás.
+
+```
+python3 kits/matraca.py --base <base.blend> --campos <campos>          # cheia, pintada
+python3 kits/matraca.py --osso                                         # o osso nos dois corpo.glb (se já lá está, não faz nada)
+python3 kits/matraca.py --leve --campos <campos> --receitas <receitas> # leve e imagens dos níveis; --provas <pasta> monta um .glb por nível
+```
+
+| | Triângulos | Teto | Textura |
+|---|---|---|---|
+| cheia, `glb/arma_matraca_t1.glb` | 3 914 | 4 200 | 1024 |
+| leve, `glb_leve/arma_matraca_t1.glb` | 1 366 | 1 500 | 512 |
+
+**O osso.** `corpo.glb` (cheio e leve) passou de 91 para 92 ossos: `sec_matraca_1` está no **fim** da lista, com um nó e um bloco de matrizes também no fim do
+ficheiro. Malha, imagens, UV, ações e a ordem dos 91 de antes não mudaram um byte, e as outras peças continuam com os 91: a troca por nome não dá por
+ele. Quem casar ossos **por número** só tem de ignorar o último. Se o `corpo.glb` cheio for refeito com `kits.py --corpo`, correr `--osso` a seguir (e antes do `leve.py --corpo`).
+
+**Luz.** Como na Gadanha: imagem cinzenta dentro do `.glb`, com a **força a 0**. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. Só acendem as
+faces de dentro: fechada não se vê luz nenhuma. As rachas de fora do nível 6 são pintadas.
+
+**Que ficheiro usa cada nível** (`glb_leve/niveis/arma_matraca_…`; cor a 512, brilho e metal a 256). O jogo não deve pedir os que faltam.
+
+| Nível | Cor | Brilho e metal | Luz | Por fora | Dobradiça e pomo |
+|---|---|---|---|---|---|
+| 1 | a do `.glb` | a do `.glb` | força 0 | castanho cru, racha cosida a corda | bronze baço |
+| 2 | `t2_cor.jpg` | `t2_orm.jpg` | força 0 | madeira escura, cinta de ferro, cera pingada | ferro |
+| 3 | `t3_cor.jpg` | `t3_orm.jpg` | força 0 | madeira preta, cantos de aço | latão |
+| 4 | `t4_cor.jpg` | `t3_orm.jpg` | força 0 | couro preto, trepadeira e cantos de ouro | ouro |
+| 5 | `t5_cor.jpg` | `t5_orm.jpg` | `#3DFFC4`, 3,0 | madeira azulada, moldura de prata | prata |
+| 6 | `t6_cor.jpg` | a do `.glb` | `#9A4DFF`, 3,5 | osso negro rachado | metal preto |
+
+Por dentro é sempre madeira clara, menos no 5 (esmalte com escrita) e no 6 (roxo). Peso com os seis níveis: 461 KB (201 do `.glb` leve e 260 das oito imagens).
+
+### Para quem anima a Matraca
+**Medidas no osso `mixamorig:RightHand`** (metros, eixos do osso). A matraca aponta para +Z dele; a tábua fixa olha para (-0,73; +0,69; 0) e a de trás abre para o lado contrário.
+
+| Ponto | No `RightHand` |
+|---|---|
+| meio da pega (igual a `props.PEGA_NO_OSSO`) | -0,034; 0,089; 0,012 |
+| pino da dobradiça = origem do `sec_matraca_1` | -0,027; 0,083; 0,107 |
+| meio das tábuas (onde estala) | -0,028; 0,083; 0,257 |
+| ponto do efeito, na face da frente | -0,041; 0,096; 0,257 |
+| topo das tábuas | -0,028; 0,083; 0,407 |
+
+**Eixo:** só X local do `sec_matraca_1`. **Positivo abre**: 0 fechada (descanso), 58 aberta, **62 é o limite**. Nunca negativo: as tábuas entram uma na outra. É rotação
+somada ao descanso (em Blender, `pose.bones["sec_matraca_1"].rotation_euler.x`). A cena `.blend` não tem o osso: `matraca.osso_na_cena(arm)` cria-o no lugar certo.
+`acoes_novas.exportar` já grava o esqueleto com ele; o `acoes/venancio_acoes.glb` de hoje ainda tem 91 e nele a matraca fica fechada. O `medir-kits` só aceita a matraca com ações exportadas depois disto.
+
+**Folga menor, em mm, da matraca inteira (cheia; a leve fica a 12 destes números, no máximo, quase sempre com mais folga).** Medida quadro a quadro, de meio em meio nos golpes, com a linha Do Claustro vestida:
+
+| Ação | Ângulo | Antebraço (só a tábua que abre) | Capuz e mozeta | Colete de pelego | Saia | Tinteiro e pena | Livro | Chão |
+|---|---|---|---|---|---|---|---|---|
+| `idle-loop` | 0 / 58 / 62 | 94 / 86 / 85 | 152 / 126 / 125 | 152 / 122 / 122 | 185 / 171 / 171 | 175 | 608 | 1075 |
+| `walk-loop` | 0 / 58 / 62 | 89 / 73 / 72 | 88 / 73 / 72 | 83 / 69 / 69 | 111 / 109 / 109 | 165 | 573 | 1054 |
+| `attack_1` | 0 / 58 / 62 | 94 / 86 / 85 | 151 / 126 / 126 | 151 / 123 / 123 | 185 / 172 / 172 | 175 | 300 ou mais | 949 |
+| `attack_2` | 0 / 58 / 62 | 94 / 86 / 75 | 153 / 51 / 47 | 152 / 101 / 85 | 186 / 127 / 113 | 175 | 300 ou mais | 950 |
+| `attack_3` | 0 / 58 / 62 | 94 / 86 / 85 | 153 / 63 / 55 | 152 / 83 / 69 | 186 / 108 / 94 | 175 | 300 ou mais | 939 |
+
+A parte fixa fica sempre a 49 do antebraço. O desenho pede 80 ao capuz no golpe: `attack_2` (quadro 20) e `attack_3` (quadro 25) não chegam lá com ela aberta, mas são golpes de arma comprida e não são para usar.
+
+**Com os kits 1 a 6** manda a ombreira, sobretudo a do 6: parado 108 fechada e 69 aberta; a andar 26 (kit 6) e 25 (kit 3, aberta); `attack_1` 108 e 70. Aberta a 62, corta a ombreira num só
+quadro de cada: `attack_2`, 23 (kit 6); `attack_3`, 28 (kits 2 e 6). **Nos golpes novos, contar com mais 55 mm** do que pede a linha Do Claustro, do lado de dentro.
+
+**`run-loop` de hoje: não serve.** A mão esquerda vai no cabo comprido, exatamente onde agora está a tábua. A corrida tem 21 quadros:
+
+| Ângulo | O que corta | Quadros | Troço da matraca (mm acima do meio da pega) |
+|---|---|---|---|
+| 0 | mão e punho esquerdos; terço | todos | 327 a 395; 355 a 391 |
+| 0 | saia (só na cheia) | 5 | 355 a 361 |
+| 58 | mão esquerda; saia e escapulário | todos | 327 a 395; 293 a 395 |
+| 58 | capuz e mozeta; colete de pelego | todos | 232 a 355; 193 a 294 |
+| 58 | manga esquerda | 1 a 9 e 12 a 21 | 171 a 232 |
+| 58 | braço direito | 8 a 14 | 330 a 395 |
+| 62 | o mesmo, mais o braço direito | 7 a 16, 19 e 20 | 304 a 395 |
+
+Com a mão esquerda fora dali, fechada só toca na saia no quadro 5, e o colete fica a 52 e o capuz a 35. Aberta precisa de outro braço direito: corre-se com ela **fechada**.
+
+**Arco livre do braço direito,** a partir do quadro 1 do `idle-loop`, corpo parado, de 15 em 15 graus, com 40 mm ou mais de folga a tudo (linha Do Claustro). Graus nos eixos do mundo: sobe é para cima e para a frente; dentro é para o lado esquerdo dele.
+
+| Roda | Livre, fechada ou aberta a 62 |
+|---|---|
+| **ombro**, sobe -60 a +120 | de 75 para fora a 60 para dentro; com ele a -15 só vai até 45 para dentro |
+| **cotovelo**, sobe -60 a +30 | de 90 para fora a 30 para dentro |
+| **cotovelo**, sobe +45 a +75 | de 90 para fora a 45 para dentro |
+| **cotovelo**, sobe +90 / +105 / +120 | de 75 para fora a 60 / 75 / 90 para dentro |
+
+Quem limita é a mozeta e o colete, do lado de dentro, e a mozeta outra vez com o ombro todo para fora e a tábua aberta. A pena do tinteiro só conta com o antebraço
+para baixo (-60) e para dentro: 52 fechada e 9 aberta aos 45. O livro nunca é o mais próximo. A pose do golpe pedida no desenho (braço à frente, à altura do peito) cabe com folga de 100 a 140.
+O pano não foi simulado nestas poses: medir outra vez a ação feita.

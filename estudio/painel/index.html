@@ -322,7 +322,7 @@ async function mount(st){
     if (st.kits) {
       let longe = st.arma > 20 && box.max.y > 2.4;       // já entrou na conta do enquadramento
       st.folga = n => {
-        const quer = n > 20; if (quer === longe) return; longe = quer;
+        const quer = n > 20 && n < 30; if (quer === longe) return; longe = quer;
         const k = quer ? 1.25 : 0.8, d = cam.position.clone().sub(ctl.target).multiplyScalar(k);
         ctl.target.y += quer ? 0.25 : -0.25; cam.position.copy(ctl.target).add(d); req();
       };
