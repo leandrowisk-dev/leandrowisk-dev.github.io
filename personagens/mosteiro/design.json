@@ -1,0 +1,300 @@
+{
+  "nome": "mosteiro",
+  "nome_exibicao": "A gente do mosteiro",
+  "altura_m": 1.62,
+  "estilo": "3D realista, riggado (Mixamo), visto de cima",
+  "rig": "mixamo",
+  "estado": "calculado; nada renderizado",
+  "unidades": "mm, espaço do modelo pronto do lacaio em T-pose com os painéis baixos; frente -Y, esquerda deles +X, chão z 0",
+  "humano_notas": "Só osso: usa a malha comum do lacaio-do-ermo sem a roçadoura. Por isso não há 'humano' nem a cor 'pele'.",
+  "base": {
+    "de": "personagens/lacaio-do-ermo",
+    "malha": "comum",
+    "remover": ["rocadoura"],
+    "triangulos_sem_rocadoura": {"cheia": 11070, "leve": 3698},
+    "ossos": 58,
+    "ossos_novos": 0
+  },
+  "limite_triangulos": 14000,
+  "versoes": {
+    "cheia": {"limite_triangulos": 14000, "atlas_px": 1024},
+    "leve": {"limite_triangulos": 4999, "atlas_px": 512, "tamanho_estimado_mb": 1.1}
+  },
+  "material_unico": {
+    "malhas_por_pessoa": 1,
+    "materiais_por_pessoa": 1,
+    "atlas": "um desenho só, a mesma imagem nas três pessoas; peças novas no bloco livre da roçadoura",
+    "bloco_livre_px_1024": {"x": 768, "y": 0, "largura": 256, "altura": 492, "origem": "embaixo à esquerda"},
+    "densidade_px_por_mm_leve": 0.13,
+    "transparencia": "nenhuma",
+    "dupla_face": false
+  },
+  "cranio_sem_risco": {
+    "onde": "pintura.cranio(), opção risco=False",
+    "como": "pular o bloco do risco (de risco_sdf à cor tinta_verde), com tinta = 0 e luz = 0; manter as suturas e o bloco das órbitas",
+    "mapas_que_mudam": ["cor", "normal", "oclusao_rugosidade_metal", "emissao"],
+    "forca_da_emissao": 1.0,
+    "orbitas": {"diametro": 16, "fracao": 0.35},
+    "teste": "o mapa de emissão tem só dois pontos acesos"
+  },
+  "camera": {
+    "elevacao_graus": 42,
+    "A_mm_por_px": 11,
+    "B_mm_por_px": 19.5,
+    "B_nota": "escala em que o lacaio parado tem 64 px de altura"
+  },
+  "paleta": {
+    "junco": "#928C78",
+    "osso": "#CBBE9C",
+    "cinza_mortalha": "#66635E",
+    "tinta_preta": "#1F1E24",
+    "olhos": "#3DFFC4",
+    "veu": "#CFC7B4",
+    "feltro": "#3A3536",
+    "madeira_clara": "#7D674B",
+    "pao": "#A8703F",
+    "pano_azul": "#5F6375",
+    "couro": "#62432E",
+    "madeira": "#6B5A47",
+    "ferro": "#8A8C90",
+    "burel": "#4F3A2A"
+  },
+  "paleta_notas": "Soma das três pessoas. A regra de 4 a 10 cores vale para a paleta de cada uma, em pessoas.<nome>.paleta. 'espectral' (o risco) não existe aqui.",
+  "paleta_uso": {
+    "junco": "capa; novelo da Aldara; remendo da escada",
+    "osso": "esqueleto",
+    "cinza_mortalha": "linho do pescoço",
+    "tinta_preta": "linha do antebraço, fundo das órbitas",
+    "olhos": "luz das órbitas",
+    "veu": "véu",
+    "feltro": "chapéu",
+    "madeira_clara": "tabuleiro, correia, escada",
+    "pao": "pão",
+    "pano_azul": "rolo de pano",
+    "couro": "avental",
+    "madeira": "cabo do malho",
+    "ferro": "cabeça do malho",
+    "burel": "capuz de bico"
+  },
+  "cores_pintadas": {
+    "veu": {"base": "#CFC7B4", "prega": "#9E9684", "borda": "#DED7C6"},
+    "feltro": {"base": "#3A3536", "aresta": "#6A625A", "vale": "#242122"},
+    "madeira_clara": {"base": "#7D674B", "veio": "#54442F", "aresta": "#97805F"},
+    "pao": {"base": "#A8703F", "crosta_clara": "#C08B55"},
+    "pano_azul": {"base": "#5F6375"},
+    "couro": {"base": "#62432E", "gasto": "#85603F", "vale": "#3A271B", "aresta_cortada": "#A07E58"},
+    "madeira": {"base": "#6B5A47", "pega": "#7F6C55"},
+    "ferro": {"base": "#8A8C90", "polido": "#A9ABAE"},
+    "burel": {"base": "#4F3A2A", "crista": "#6E543E", "vale": "#2D2018"}
+  },
+  "materiais": {
+    "veu": {"rugosidade": 0.92},
+    "feltro": {"rugosidade": 0.96},
+    "madeira_clara": {"rugosidade": 0.78},
+    "pao": {"rugosidade": 0.85},
+    "pano_azul": {"rugosidade": 0.93},
+    "couro": {"rugosidade": 0.62, "rugosidade_gasto": 0.44},
+    "madeira": {"rugosidade": 0.82, "rugosidade_pega": 0.55},
+    "ferro": {"metalico": 1.0, "rugosidade": 0.38, "rugosidade_polido": 0.2},
+    "burel": {"rugosidade": 0.96},
+    "olhos": {"emissao": 0.35, "rugosidade": 0.5}
+  },
+  "pessoas": {
+    "aldara": {
+      "nome_exibicao": "Aldara Tourém, a Troca",
+      "papel": "compra e vende",
+      "silhueta": {
+        "forma_base": "círculo escuro sobre disco claro, com um retângulo à frente",
+        "elemento_marcante": "aba de feltro sobre véu branco e tabuleiro de feira",
+        "px_A": {
+          "frente": "aba 36 × 17, disco 60, tabuleiro 47 × 20",
+          "lado": "tabuleiro sai 27 à frente do disco",
+          "costas": "aba, faixa branca 20 × 9, dois cantos de madeira de 6 × 16 acima dos ombros",
+          "altura": 121
+        },
+        "px_B": {"frente": "aba 21, disco 34, tabuleiro 27 de largura", "lado": "tabuleiro sai 15", "altura": 68}
+      },
+      "paleta": ["junco", "osso", "cinza_mortalha", "tinta_preta", "olhos", "veu", "feltro", "madeira_clara", "pao", "pano_azul"],
+      "triangulos": {"cheia": 13430, "leve": 4288},
+      "sai_da_base": [{"peca": "crânio debaixo do véu", "cheia": 400, "leve": 140}],
+      "pecas": [
+        {
+          "nome": "veu", "tecnica": "vestir", "cor": "veu", "obrigatoria": true,
+          "regiao": "crânio e nuca; rosto à vista",
+          "triangulos": {"cheia": 900, "leve": 240},
+          "medidas": {"espessura": 2.5, "folga_ao_cranio": 5, "testa_z": 1552, "lados_x": 74, "queixo_z": 1398, "barra_z": 1335, "barra_raio": {"costas": 130, "lado": 110}, "folga_ao_linho": 12, "no": [30, 20], "pregas": 4},
+          "pesos": "Head até z 1420; na barra, metade Head e metade sec_capa"
+        },
+        {
+          "nome": "chapeu", "tecnica": "prender", "osso": "mixamorig:Head", "cor": "feltro", "obrigatoria": true,
+          "triangulos": {"cheia": 760, "leve": 220},
+          "medidas": {"lado": 400, "fundo": 380, "aba": {"frente": 75, "lado": 125, "costas": 115}, "copa_altura": 85, "base_z": 1560, "centro_y": -36, "tombo_para_tras_graus": 8, "espessura": 5, "aresta_clara": 10},
+          "notas": "sem fita, fivela nem corte na aba"
+        },
+        {
+          "nome": "tabuleiro", "tecnica": "prender", "osso": "sec_arma", "cor": "madeira_clara", "obrigatoria": true,
+          "subpartes": {"pao": "pao", "rolo": "pano_azul", "novelo": "junco", "correia": "madeira_clara"},
+          "triangulos": {"cheia": 1100, "leve": 270},
+          "medidas": {
+            "caixa": [520, 320, 45], "x": [-260, 260], "y": [-535, -215], "z": [945, 990], "borda_grossura": 12,
+            "correia": {"secao": [45, 4], "caminho_lado_esquerdo": [[200, -222, 990], [170, -186, 1150], [135, -150, 1302], [95, -45, 1388]], "folga_a_palha": 8, "fim": "escondido sob a barra do véu"},
+            "pao": {"diametro": 170, "altura": 80, "lado": "direito"},
+            "rolo": {"diametro": 75, "comprimento": 230, "lado": "meio"},
+            "novelo": {"diametro": 120, "altura": 90, "lado": "esquerdo"},
+            "mercadorias_y_max": -270
+          },
+          "pesos": "caixa e mercadorias em sec_arma; correia sec_arma até z 1050, sec_capa de z 1250 para cima",
+          "notas": "modelado na cintura, em T-pose; sem moeda, bolsa, balança, chave ou marca no pão"
+        }
+      ],
+      "pose_apresentacao": {"mixamorig:Spine": [1, 0, 0], "mixamorig:Spine1": [1, 0, 0], "mixamorig:Head": [-12, 0, 0], "mixamorig:LeftArm": [0, 0, -82], "mixamorig:RightArm": [0, 0, 82], "mixamorig:LeftForeArm": [75, 0, 0], "mixamorig:RightForeArm": [75, 0, 0]},
+      "pose_alvos": {"palma_esquerda": [262, -330, 985], "palma_direita": [-262, -330, 985], "distancia_entre_tornozelos": 160, "joelhos_graus": 5, "tronco_graus": 2, "cabeca_para_cima_graus": 10},
+      "animacoes": {
+        "idle-loop": {
+          "quadros": 121, "segundos": 4.0, "loop": true,
+          "chaves": {"cabeca_giro_graus": [[1, 0], [31, 5], [61, 0], [91, -5], [121, 0]], "tabuleiro_z": [[1, 0], [61, -4], [121, 0]], "painel_abre_graus": [1, 2]}
+        },
+        "talk": {
+          "quadros": 40, "segundos": 1.3, "loop": false,
+          "chaves": {
+            "tabuleiro_para_a_frente": [[1, 0], [4, 0], [14, 130], [20, 130], [36, 0], [40, 0]],
+            "tabuleiro_baixa_a_frente_graus": [[4, 0], [14, 6], [20, 6], [36, 0]],
+            "tronco_graus": [[4, 2], [14, 8], [20, 8], [36, 2]],
+            "cabeca_desce_graus": [[8, 0], [15, 14], [24, 0]]
+          },
+          "na_tela_px_A": {"tabuleiro_de_frente": 8, "tabuleiro_de_lado": 12, "aba_muda_de_altura": 7}
+        }
+      }
+    },
+    "rui": {
+      "nome_exibicao": "Rui Fragoso, o Bigorna",
+      "papel": "ferreiro",
+      "silhueta": {
+        "forma_base": "quadrado escuro com o crânio claro no meio",
+        "elemento_marcante": "ombros quadrados de couro e malho com a cabeça no chão",
+        "px_A": {
+          "frente": "pala 63 × 44, crânio 13, aba 34 × 51, bojo 10",
+          "lado": "bloco de 45 e cabeça do malho de 25 à frente",
+          "costas": "quadrado de 63 com franja clara de 4 a 6, sem aba",
+          "altura": 110
+        },
+        "px_B": {"frente": "pala 35 × 25, crânio 7, aba 19 × 29, bojo 6", "lado": "bloco 26, malho 14", "altura": 62}
+      },
+      "paleta": ["junco", "osso", "cinza_mortalha", "tinta_preta", "olhos", "couro", "madeira", "ferro"],
+      "triangulos": {"cheia": 11312, "leve": 3602},
+      "sai_da_base": [
+        {"peca": "capa: camada de cima inteira; camada de baixo acima de s 300 e na frente até 55 graus de cada lado", "cheia": 2638, "leve": 886},
+        {"peca": "pontas do linho", "cheia": 220, "leve": 70}
+      ],
+      "fica_da_base": ["gola da capa", "franja de palha dos lados e atrás", "volta, nó e forro do linho"],
+      "pecas": [
+        {
+          "nome": "avental", "tecnica": "vestir", "cor": "couro", "obrigatoria": true,
+          "regiao": "da gola até z 1135 em toda a volta; aba na frente até z 380",
+          "triangulos": {"cheia": 2200, "leve": 640},
+          "medidas": {
+            "espessura": 4, "aresta_clara": 14,
+            "pala": {"z_na_gola": 1385, "z_em_x_166": 1350, "quina": {"x": 322, "z": 1335, "raio": 25}, "raio_dos_cantos_em_planta": 45, "barra_z": 1135, "barra_largura": 690, "barra_frente": 215, "barra_costas": 285},
+            "aba": {"y": -160, "meia_largura_por_z": [[1135, 150], [950, 110], [380, 185]], "barra_z": 380},
+            "mordidas_de_fogo": {"quantas": 2, "tamanho": 15, "onde": "barra de trás"}
+          },
+          "pesos": "tampo sec_capa; queda 60% do painel E, D ou T e 40% sec_capa; aba sec_capa até z 1180 e só sec_linho abaixo de z 1080",
+          "notas": "sec_linho gira -14 graus no parado para a aba cair a prumo; sem fivela, cravo, ferradura nem tira nas costas"
+        },
+        {
+          "nome": "malho", "tecnica": "prender", "osso": "sec_arma", "cor": "ferro", "obrigatoria": true,
+          "subpartes": {"cabo": "madeira"},
+          "triangulos": {"cheia": 900, "leve": 220},
+          "medidas": {"cabo": 1000, "cabo_diametro": 34, "cabeca_comprimento": 270, "bojo_diametro": 110, "haste_diametro": [60, 42], "toco_da_argola": 20, "disco_polido": 45, "peso_kg": 7},
+          "notas": "a cabeça é o badalo do sino, atravessado no cabo; em T-pose, deitado ao longo de Y à altura da mão direita"
+        }
+      ],
+      "pose_apresentacao": {"mixamorig:Spine": [5, 0, 0], "mixamorig:Spine1": [5, 0, 0], "mixamorig:Spine2": [4, 0, 0], "mixamorig:Neck": [6, 0, -10], "mixamorig:Head": [9, 0, -15], "mixamorig:LeftArm": [15, 0, -70], "mixamorig:RightArm": [10, 0, 70], "mixamorig:LeftForeArm": [55, 0, 0], "mixamorig:RightForeArm": [40, 0, 0], "mixamorig:LeftUpLeg": [-14, 0, 0], "mixamorig:RightUpLeg": [-14, 0, 0], "mixamorig:LeftLeg": [26, 0, 0], "mixamorig:RightLeg": [26, 0, 0], "mixamorig:LeftFoot": [-12, 0, 0], "mixamorig:RightFoot": [-12, 0, 0]},
+      "pose_alvos": {"cabeca_do_malho": [-340, -340, 58], "eixo_da_cabeca": "ao longo de Y, bojo para a frente", "palma_direita": [-82, -303, 814], "palma_esquerda": [-49, -298, 914], "pegas_a_partir_da_cabeca": {"direita": 800, "esquerda": 905}, "ponta_do_cabo": [-18, -294, 1003], "distancia_entre_os_pes": 480, "cotovelos_para_fora_graus": [15, 20]},
+      "animacoes": {
+        "idle-loop": {
+          "quadros": 106, "segundos": 3.5, "loop": true,
+          "chaves": {"bacia_x": [[1, 0], [36, 5], [71, -5], [106, 0]], "cabeca_desce_graus": [[1, 0], [53, 3], [106, 0]], "aba_graus": 1, "malho": "parado no chão"}
+        },
+        "talk": {
+          "quadros": 43, "segundos": 1.4, "loop": false,
+          "chaves": {
+            "malho_z": [[1, 0], [13, 180], [15, 180], [20, 0], [22, 12], [23, 0], [43, 0]],
+            "tronco_graus": [[1, 14], [13, 8], [15, 8], [20, 14], [43, 14]],
+            "joelhos_graus": [[1, 26], [13, 18], [15, 18], [20, 26], [43, 26]],
+            "aba_balanco_graus": 5
+          },
+          "som": {"quadro": 20, "segundos": 0.63},
+          "imovel": [23, 36],
+          "na_tela_px_A": {"malho_sobe": 12}
+        }
+      }
+    },
+    "telo": {
+      "nome_exibicao": "Telo Alvão, o Escada",
+      "papel": "dá as missões",
+      "silhueta": {
+        "forma_base": "gota escura no disco claro, com uma linha alta ao lado",
+        "elemento_marcante": "capuz de bico comprido nas costas e escada em pé",
+        "px_A": {
+          "frente": "capuz 15, disco 60, escada de 22 de largura, 16 acima da cabeça",
+          "lado": "escada de 16 de largura à frente; bico em curva nas costas",
+          "costas": "bico de 39 de comprimento, de 12 a 3 de largura; escada 45 acima da cabeça",
+          "altura": 138
+        },
+        "px_B": {"frente": "capuz 8, escada 13, 9 acima da cabeça", "lado": "escada 9", "costas": "bico 22, escada 25 acima", "altura": 78}
+      },
+      "paleta": ["junco", "osso", "cinza_mortalha", "tinta_preta", "olhos", "burel", "madeira_clara"],
+      "triangulos": {"cheia": 13070, "leve": 4148},
+      "sai_da_base": [{"peca": "crânio debaixo do capuz", "cheia": 400, "leve": 140}],
+      "muda_na_base": "pontas do linho com metade do comprimento, encolhidas a partir do nó, até z ~1130; UV igual",
+      "pecas": [
+        {
+          "nome": "capuz_de_bico", "tecnica": "vestir", "cor": "burel", "obrigatoria": true,
+          "regiao": "crânio e pescoço; bico pelas costas até a cintura",
+          "triangulos": {"cheia": 1500, "leve": 420},
+          "medidas": {
+            "espessura": 5, "folga_ao_cranio": 8, "largura": 165, "topo_z": 1634, "testa_z": 1550, "rolo_da_borda": 10, "barra_z": 1375, "barra_raio": 110,
+            "bico_caminho": [[0, 58, 1560], [0, 112, 1455], [0, 185, 1345], [0, 262, 1175], [0, 293, 1060], [0, 305, 985]],
+            "bico_larguras": {"raiz": 130, "ombro": 85, "meio": 60, "ponta": 28}, "bico_fundo_sobre_largura": 0.6, "folga_a_palha": 18
+          },
+          "pesos": "Head até z 1455; sec_capa em volta de z 1385; sec_capa_T de z 1330 para baixo",
+          "notas": "sem bico na testa, sem costura no meio, sem ponta para cima, forro sem preto"
+        },
+        {
+          "nome": "escada", "tecnica": "prender", "osso": "sec_arma", "cor": "madeira_clara", "obrigatoria": true,
+          "subpartes": {"remendo": "junco"},
+          "triangulos": {"cheia": 900, "leve": 170},
+          "medidas": {"altura": 2050, "largura": 300, "montante": [42, 28], "degrau_diametro": 28, "degraus_z": [190, 500, 810, 1120, 1430, 1740], "remendo": {"degrau_z": 1430, "comprimento": 110, "diametro": 44}},
+          "notas": "vãos abertos; em T-pose, deitada ao longo de Y à altura da mão direita"
+        }
+      ],
+      "pose_apresentacao": {"mixamorig:Hips": [0, 0, -8], "mixamorig:Spine": [2, 0, -4], "mixamorig:Spine1": [2, 0, -4], "mixamorig:Spine2": [2, 0, -4], "mixamorig:Neck": [0, 0, 14], "mixamorig:Head": [-4, 0, 21], "mixamorig:LeftArm": [25, 0, -65], "mixamorig:RightArm": [20, 0, 75], "mixamorig:LeftForeArm": [55, 0, 0], "mixamorig:RightForeArm": [40, 0, 0], "mixamorig:LeftLeg": [8, 0, 0], "mixamorig:RightLeg": [8, 0, 0]},
+      "pose_alvos": {"montante_de_dentro": {"pe": [-170, -371, 0], "topo": [-170, -264, 2050]}, "montante_de_fora_xy": [-382, -173], "escada_girada_graus": 35, "escada_inclinada_graus": 3, "palma_direita": [-170, -320, 930], "palma_esquerda": [-170, -320, 1030], "distancia_entre_os_pes": 240, "tronco_para_a_direita_graus": 20, "cabeca_para_fora_em_relacao_ao_peito_graus": 35},
+      "animacoes": {
+        "idle-loop": {
+          "quadros": 91, "segundos": 3.0, "loop": true,
+          "chaves": {"cabeca_giro_graus": [[1, 0], [46, -6], [91, 0]], "bico_graus": 3, "bico_atraso_quadros": 6, "escada": "parada"},
+          "notas": "o parado está no limite de 35 graus; o ciclo só alivia esse giro"
+        },
+        "talk": {
+          "quadros": 45, "segundos": 1.47, "loop": false,
+          "chaves": {
+            "cabeca_no_mundo_para_fora_graus": [[1, 0], [12, 15], [27, 15], [41, 0], [45, 0]],
+            "queixo_sobe_graus": [[1, 0], [6, 8], [27, 8], [41, 0]],
+            "tronco_para_a_direita_graus": [[1, 20], [12, 5], [27, 5], [41, 20], [45, 20]],
+            "palma_esquerda": [[3, [-170, -320, 1030]], [8, [150, -430, 1060]], [14, [475, -405, 1215]], [27, [475, -405, 1215]], [34, [150, -430, 1060]], [41, [-170, -320, 1030]]]
+          },
+          "altura_da_mao": {"palma_z": 1215, "palma_z_max": 1260, "braco_da_vertical_max_graus": 50, "cotovelo_max_graus": 55, "a_testa": "não: o cotovelo pediria ~125 graus e o antebraço voltaria por dentro da capa"},
+          "na_tela_px_A": {"mao_anda": 60, "mao_alem_do_disco_de_frente": 13}
+        }
+      }
+    }
+  },
+  "acoes_fps": 30,
+  "acoes_tempo": "tempo do quadro q = (q - 1) / 30; o último quadro de cada ciclo repete o primeiro; talk começa e acaba no quadro 1 do idle-loop",
+  "pose_notas": "Os ângulos de pose_apresentacao são ponto de partida. O que vale são os pose_alvos, por IK, com os painéis da capa a copiar os braços.",
+  "alcance_da_palma_max_mm": 522,
+  "medidas_a_cumprir_mm": {"braco_a_capa_min": 8, "ferramenta_a_capa_min": 12, "mao_ao_objeto_max": 1.5, "pe_patina_max": 1, "veu_e_capuz_ao_linho_e_a_palha_min": 4, "antebracos_do_rui_a_aba_min": 15, "antebraco_do_telo_ao_linho_min": 10, "correia_a_palha_min": 4, "correia_ao_antebraco_min": 8},
+  "nao_incluir": ["risco no crânio", "saia na Aldara", "moeda", "balança", "bolsa", "chave", "símbolo religioso", "verde-água fora das órbitas", "roçadoura"]
+}
