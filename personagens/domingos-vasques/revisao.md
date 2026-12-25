@@ -215,3 +215,24 @@ Nenhuma.
 6. **[Animador] `work-loop` (prioridade baixa):** ombro direito a 106° do 13 ao 17, punho a 56° no 20 e salto do braço no 20 e 21, já escritos.
 7. **Textos atrasados:** `ficha.md`, linha 33, descreve como ataque o gesto da forja; `design.json`, linhas 244 e 247, e `design.md`, linhas 172 e 175, trazem o `attack` de 54 quadros e o
    `alert` de 64, que olha para a esquerda.
+
+## `attack_2`, a tenaz agarra e o martelo bate — 2026-12-25
+
+**Veredito:** APROVADO
+
+| Item | Status | Observação |
+|---|---|---|
+| Lê como luta, a 45° e a 52° | ✅ | Agarra, puxa e bate, em três tempos claros. De frente a 52° a tenaz encurta, mas o martelo no alto diz tudo |
+| Aviso | ✅ | Pose clara do 9 ao 21, quase parada (martelo a menos de 0,3 m/s): aguenta 0,3 a 0,5 s, parando no 16 ou tocando mais devagar |
+| Tempos do `animacao.md` | ✅ | Morde no 9 (0,27 s), puxa 21–25, acerta no 27 (0,87 s), 1 m à frente e a 1,30 m do chão; fim em 1,90 s |
+| Emenda e pés | ✅ | Começa e acaba no quadro 1 do `idle-loop` (0,05 mm). Nenhum pé patina mais de 1 mm por quadro nem entra no chão |
+| Armas e roupa | ✅ | Martelo e tenaz não tocam o corpo nem o couro em nenhum quadro. Na leve, ver observação 1 |
+| Ações antigas | ✅ | As oito, a malha e as texturas iguais às do commit anterior, nas duas versões |
+
+**Defeito declarado, na câmera do jogo:** o avesso da manga no aviso não se nota. É a boca da manga aberta, escura por dentro, e só se vê de perto e por trás.
+
+**Como olhei.** Renders próprios das duas versões, a 52° e 45°, de frente, de lado e de costas, mais closes. Pés, emenda, percurso do martelo e contato das armas medidos em todos os quadros. Não testei na engine.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] Leve, 8 a 21, não declarado:** no alto do ombro esquerdo a camisa fura a correia em duas manchas claras, de 2 a 3 cm² durante o aviso e até 6 no 21. Na cheia não há, e nas outras
+   ações da leve não passa de 1,6. Com o corpo inteiro na tela, a 52°, são um ou dois pixels e não se notam; de perto, sim. O `animacao.md` diz que a camisa já não sai pelo couro na leve: corrigir a malha ou o texto.

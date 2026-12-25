@@ -168,3 +168,24 @@ Nenhuma.
 1. **[Animador] Pose final, canto esquerdo da saia:** é o mais duro dos dois, dobrado como cartão, com o avesso escuro à vista. No tamanho do jogo é uma pontinha. Se reabrir, deitá-lo mais uns centímetros.
 2. **[Animador] Pose final, cheia:** 58 cm² de saia à frente do avental, vista rente ao chão; a 52°, 5.
 3. As menores 3 a 6 da rodada 2 continuam valendo. As menores 1 e 2 estão resolvidas.
+
+## `attack_2`, o giro largo — 2026-12-25
+
+**Veredito:** APROVADO
+
+| Item | Status | Observação |
+|---|---|---|
+| Lê como luta, a 45° e a 52° | ✅ | Giro de corpo inteiro com a pá deitada, de frente, de lado e de costas. Não se confunde com o `attack` nem com o `work-loop` |
+| Aviso | ✅ | Pose clara do 12 ao 22 (0,33 s), agachada, com a pá de lado. Quase não se mexe do 13 ao 17: parar no 17 aguenta até 0,5 s |
+| Tempos do `animacao.md` | ✅ | Acerto no 26 (0,83 s), disco à frente, a 1,06 m do chão e 2,3 m dela; dano do 24 ao 27; fim em 2,03 s |
+| Emenda e pés | ✅ | Começa e acaba no quadro 1 do `idle-loop` (0,01 mm). Os pés apoiados não patinam nem entram no chão |
+| Corpo, mãos e roupa | ✅ | Ombros, cotovelos e pega de gente, nas duas versões |
+| Ações antigas | ✅ | As oito, a malha e as texturas iguais às do commit anterior, nas duas versões |
+| Leve com giros em 16 bits | ✅ | `ebb0092`, 1,14 MB: as nove ações ficam a menos de 0,3 mm da anterior |
+
+**Defeitos declarados, na câmera do jogo:** nenhum se nota. A barra do avental só se vê levantada de perto e de baixo. O cabo a roçar a roupa, na leve, também não se vê a 25° nem a 52°; além do 26,
+toca nos quadros 15 a 17, 24 e 35.
+
+**Para o jogo:** o disco anda até 1,15 m por quadro entre o 24 e o 26. A colisão tem de varrer o arco de um quadro ao outro; testar só a posição do quadro falha o alvo.
+
+**Como olhei.** Renders próprios das duas versões, a 52° e 45°, de frente, de lado e de costas, mais closes. Pés, emenda, percurso da pá e contato com a roupa medidos em todos os quadros. Não testei na engine.

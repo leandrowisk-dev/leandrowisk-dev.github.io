@@ -59,3 +59,26 @@ Nenhuma.
 5. **Textos atrasados:** `design.json`, linha 254, e `design.md`, linha 178 (`alert` de 84 quadros, que ouve primeiro; vale o novo, de 37); flecha que desliza da aljava na `death` do
    design; `modelo.md`, linhas 43 (cor e relevo "provisórios") e 66 ("Backface culling ligado"; o material é de duas faces); `props.md`, linhas 14 e 86 ("pintura
    provisória", "Não conferido").
+
+## `walk_back-loop` e a flecha solta — 2026-12-25
+
+**Veredito:** APROVADO, com uma linha do `animacao.md` a corrigir antes de o jogo criar a flecha (observação 1)
+
+| Item | Status | Observação |
+|---|---|---|
+| Lê como luta, a 45° e a 52° | ✅ | Recua de arco armado, sem largar o alvo. Tronco e flecha quietos: a mira oscila menos de 1° para cada lado |
+| Ciclo e pés | ✅ | 29 quadros, 0,93 s, sem salto na emenda. Os pés apoiados andam 30 mm por quadro, os 0,90 m/s declarados, e não patinam |
+| Arco, flecha, corda e pernas | ✅ | Nada toca o corpo nem a roupa em nenhum quadro. As pernas não se tocam |
+| Flecha da mão | ✅ | Visível nos 29 quadros; no `attack` continua a sumir no 22 |
+| `flecha.glb` e `flecha_leve.glb` | ✅ | Mesma forma e mesma cor da que está na mão, triângulo a triângulo. 138 e 47 triângulos, um material, nenhum caminho de máquina |
+| Ações antigas | ✅ | As sete, a malha e as texturas iguais às do commit anterior, nas duas versões |
+
+**Como olhei.** Renders próprios das duas versões, a 52° e 45°, de frente, de lado e de costas, mais closes; a flecha solta ao lado da que está na mão. Pés, ciclo e contatos medidos em todos os quadros.
+O ciclo não emenda direto com o `idle-loop`, por ser outra pose: depende das misturas do `animacao.md`, que não testei, nem nada disto na engine.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `animacao.md`, "o tiro":** manda criar a flecha com "a posição e o giro de `sec_arma`". No `.glb`, o osso aponta para a ponta com **+Z** e o arquivo da flecha com **+Y**: seguido à
+   letra, ela nasce atravessada, a 90° do alvo. → Acrescentar: giro de `sec_arma` seguido de +90° em X local. Conferi essa conta: cai em cima da flecha da mão. A tabela de posição e direção está certa. O eixo já era assim antes.
+2. **[Modelador] Flecha da mão, nas duas versões:** o verso das três penas está 14 a 15 mm fora do lugar e aparece como três lâminas escuras soltas ao lado delas. Nas flechas da aljava o desvio é de 1,4 mm, e a
+   flecha solta não tem o defeito. Já existia e escapou-me na rodada 1, porque renderizei o material com uma face só. A 52°, no tamanho do jogo, é um risco de um pixel. Agora a flecha fica sempre à vista no recuo: vale corrigir.
+3. **[Animador] `animacao.md`, `walk_back-loop`:** diz que o pé esquerdo fica sempre do lado do inimigo. Não fica: do 12 ao 22 passa até 23 cm para trás do direito, como numa marcha normal. O movimento está bom; corrigir o texto.
