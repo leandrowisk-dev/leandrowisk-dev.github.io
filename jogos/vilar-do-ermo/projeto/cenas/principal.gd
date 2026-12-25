@@ -82,7 +82,7 @@ func _escutar() -> void:
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
 	Eventos.trincos_bateram.connect(_mostrar_trecho)
-	for s: Signal in [Eventos.trama_comecou, Eventos.coluna_saiu, Eventos.coluna_chegou, Eventos.trama_acabou, Eventos.guarda_mudou, Eventos.leva_chegou]:
+	for s: Signal in [Eventos.trama_comecou, Eventos.coluna_saiu, Eventos.coluna_chegou, Eventos.trama_acabou, Eventos.guarda_mudou, Eventos.leva_chegou, Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
 	Eventos.vale_calou.connect(func(cartao: String) -> void:
 		_cartao = cartao
@@ -126,6 +126,7 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	hud.da_coluna.frade = partida.frade
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
+	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
@@ -272,6 +273,18 @@ func _contar_da_guerra() -> void:
 	if g.tregua():
 		f.alto = "Trégua: %s" % TextosDaGuerra.relogio(g.falta)
 		mapa.das_cidades[Jornada.MOSTEIRO] = [f.alto + ".", "No marco daqui, segure Corpo e ela acaba já."]
+	f.evento = {}
+	var ev := partida.regente.agora
+	if ev:
+		var caixa := Rect2(ev.centro().x, ev.centro().z, 0, 0)
+		if ev is Transbordo:
+			caixa = partida.regiao.lugar((ev as Transbordo).cidade).retangulo()
+		f.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "texto": "%s %s" % [ev.nome(), TextosDaGuerra.relogio(ev.falta)]}
+		if ev.regra["lado"] == "ele":
+			f.evento["tinta"] = Color(0.12, 0.55, 0.42) if ev.grande() else Color(0.55, 0.62, 0.56)
+		mapa.da_guerra[EventoDoMapa.ID] = {"nome": ev.nome(), "linhas": TextosDosEventos.no_mapa(ev)}
+	if partida.regente.conheceu:
+		mapa.das_cidades[Jornada.MOSTEIRO] = (mapa.das_cidades.get(Jornada.MOSTEIRO, []) as Array) + TextosDosEventos.fome(partida.heroi.fome, int(Dados.tabela("eventos")["fome"]["cheia"]))
 	if g.coluna.ativa():
 		var resta := Array(g.coluna.resta()).map(func(p: Vector3) -> Vector2: return Vector2(p.x, p.z))
 		f.coluna = {"c": resta[0], "resta": resta}
@@ -322,8 +335,11 @@ func _fechar_ficha() -> void:
 
 func _abrir_escolha() -> void:
 	var p := partida.despojos.pendente
-	var nome := partida.regiao.lugar(p["lugar"]).nome
 	_parar(Fase.ESCOLHA, false)
+	if p.has("evento"):
+		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
+		return
+	var nome := partida.regiao.lugar(p["lugar"]).nome
 	if p.has("itens"):
 		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao)
 	else:
@@ -331,6 +347,11 @@ func _abrir_escolha() -> void:
 
 
 func _escolheu_cartao(i: int) -> void:
+	if partida.despojos.pendente.has("evento"):
+		partida.despojos.escolher_encaixe(Itens.ENCAIXES[i])
+		_comecar()
+		_guardar()
+		return
 	if partida.despojos.pendente.has("itens"):
 		partida.despojos.ficar_com(i)
 		_abrir_escolha()
@@ -430,6 +451,9 @@ func _objetivo(l: Planta) -> String:
 	var a := partida.atividades.aqui()
 	if a and a.estado != Atividade.Estado.FEITA:
 		return a.frase()
+	var ev := partida.regente.agora
+	if ev and ev.dentro(partida.frade.position) and TextosDosEventos.objetivo(ev) != "" and (l == null or partida.mundo.tomado(l.id)):
+		return TextosDosEventos.objetivo(ev)
 	if l and partida.conquistas.has(l.id) and not partida.mundo.tomado(l.id):
 		var c: Conquista = partida.conquistas[l.id]
 		match c.etapa:
@@ -455,6 +479,8 @@ func _nome_de(id: String) -> String:
 		return "Gente armada"
 	if id == FogoDeReuniao.ID:
 		return "Fogo de reunião"
+	if id == EventoDoMapa.ID:
+		return partida.regente.agora.nome()
 	if id == Jornada.MOSTEIRO:
 		return "São Romão do Ermo"
 	var l := partida.regiao.lugar(id)
@@ -734,6 +760,103 @@ func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
 		_boneco("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(sin(a), 0, -cos(a)) * 1.5)
 	if lacaios_de_pe > 0:
 		dar_exercito(lacaios_de_pe)
+
+
+# --- eventos ---
+
+## Começa este já, sem esperar a vez ("transbordo", "nevoeiro", "lumes").
+func comecar_evento(id: String) -> void:
+	if partida.regente._comecar(id) and not partida.regente.agora.grande():
+		partida.cores.saltar()
+
+
+## Adianta o relógio do evento de agora: faltam `s` segundos para a fase mudar.
+func faltam_ao_evento(s: float) -> void:
+	partida.regente.agora.falta = s
+	if partida.regente.agora is Transbordo:
+		(partida.regente.agora as Transbordo)._avisou_o_fim = s < 10.0
+
+
+## O rasto acaba daqui a `s` segundos.
+func falta_ao_rasto(s: float) -> void:
+	partida.regente.rasto["falta"] = s
+
+
+func evento() -> String:
+	var ev := partida.regente.agora
+	return "%s %s" % [ev.id, (EventoDoMapa.Fase.keys()[ev.fase] as String).to_lower()] if ev else ""
+
+
+func rasto() -> String:
+	return partida.regente.rasto.get("cidade", "")
+
+
+func nomes() -> int:
+	return (partida.regente.agora as Transbordo).nomes if partida.regente.agora is Transbordo else 0
+
+
+func dar_nomes(n: int) -> void:
+	(partida.regente.agora as Transbordo)._ganhar(int(n), partida.frade.position)
+
+
+func encher_o_espanto() -> void:
+	(partida.regente.agora as Transbordo).espanto = int(partida.regente.agora.regra["espanto"]["cheio"])
+
+
+func dar_fome(n: int) -> void:
+	partida.heroi.fome = int(n)
+	partida.regente.conheceu = true
+
+
+## A dois passos da cova que os nomes já pagam (ou da batida, ou da janela mais perto).
+func ir_ao_alvo_do_evento() -> void:
+	var c := partida.regente.agora.alvo()
+	por_em(c.x + 0.9, -c.z - 1.2)
+
+
+func pecas_do_encaixe(encaixe: String) -> int:
+	return partida.heroi.bolsa.filter(func(i: Dictionary) -> bool: return i["encaixe"] == encaixe).size()
+
+
+func elites() -> int:
+	return partida.lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
+
+
+func janelas_acesas() -> int:
+	return (partida.regente.agora as LumesAJanela).acesas() if partida.regente.agora is LumesAJanela else 0
+
+
+func nomes_abaixo_de_60() -> bool:
+	return nomes() < 60
+
+
+func cacada() -> bool:
+	return partida.regente.agora is Transbordo and (partida.regente.agora as Transbordo).cacada_em_cena()
+
+
+## Quem luta com ele agora cai, pelo caminho das regras.
+func limpar_a_luta() -> void:
+	var todos: Array = partida.camponeses.duplicate()
+	if partida.regente.agora:
+		for b in partida.regente.agora.chamados:
+			todos.append_array(b.vivos)
+	for c: Campones in todos:
+		if is_instance_valid(c) and c.vivo():
+			c.apanhar(9999, partida.frade)
+
+
+func aviso_no_chao() -> bool:
+	return efeitos._avisos.any(func(a: AvisoNoChao) -> bool: return a.visible)
+
+
+## O próximo recado da guerra ou de um evento já pode vir em cartaz.
+func sossegar_o_recado() -> void:
+	partida.guerra.recado.ha = INF
+
+
+## Nada por perto, para fotografar a terra.
+func sem_encontros() -> void:
+	partida.encontros.clear()
 
 
 func _boneco(tipo: String, onde: Vector3) -> Campones:

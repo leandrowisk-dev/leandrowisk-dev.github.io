@@ -58,14 +58,25 @@ func _process(delta: float) -> void:
 		_m = roundi(alvo.distance_to(frade.global_position))
 
 
+func tinta() -> Color:
+	return Color(1.0, 0.8, 0.7)
+
+
+func escrito() -> String:
+	return "%d armados: %d m" % [_quantos, _m]
+
+
+## Para dentro da ponta.
+func _onde_escreve(c: Vector2, t: Vector2) -> Vector2:
+	return c - _aonde * (tamanho + t.y * 0.5 + absf(_aonde.x) * t.x * 0.5) - Vector2(t.x / 2.0, -t.y * 0.3)
+
+
 func _draw() -> void:
 	var c := _centro()
 	_ponta(c)
 	var fonte := get_theme_default_font()
-	var texto := "%d armados: %d m" % [_quantos, _m]
+	var texto := escrito()
 	var t := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA)
-	# para dentro da ponta, e nunca fora da tela
-	var o := c - _aonde * (tamanho + t.y * 0.5 + absf(_aonde.x) * t.x * 0.5) - Vector2(t.x / 2.0, -t.y * 0.3)
-	o = o.clamp(Vector2(12, 40), size - Vector2(t.x + 12.0, 12))
+	var o := _onde_escreve(c, t).clamp(Vector2(12, 40), size - Vector2(t.x + 12.0, 12))
 	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, 9, BORDA)
-	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, Color(1.0, 0.8, 0.7))
+	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, tinta())

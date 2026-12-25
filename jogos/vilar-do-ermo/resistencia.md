@@ -124,7 +124,7 @@ São **250 a 400 s**, e a viagem rápida o põe lá em segundos.
 | | Apagar o fogo | Cortar a marcha | Defender | Não ir |
 |---|---|---|---|---|
 | **Leva** | 1,5 a 2,5 min | 1 a 1,5 min | 1 a 1,5 min | Nada |
-| **Ganha** | 1 peça, Ferro −1, a trama acaba | 1 peça Marcada, experiência × 1,5 | Corpos em chão frio | Tempo |
+| **Ganha** | 3 peças, Ferro −1, a trama acaba | 2 peças Marcadas, experiência × 1,5 | 1 peça, corpos em chão frio | Tempo |
 | **Sossego depois** | 300 s | 240 s | 240 s | 300 s se a cidade cai; 240 s se aguenta |
 | **Custa** | Achar o ponto; se já marcham, a cidade decide-se sem ele | O fogo fica, e juntam-se outros | Perde quem cair | A cidade, se a guarda não chega |
 
@@ -335,7 +335,7 @@ O prisioneiro é sempre alguém com esse gesto. Ajudante e Vizinha usam o do Est
 ### 4.6 Prêmio
 - **1 peça a cada 12 de Gente** que havia na casa, de 1 a 4, uma delas Lavrada; tinta e experiência de uma Vigília de degrau 3 × Inverno (no vale, 100 de experiência). Casa cheia é mais dura e paga mais: por isso esperar também é escolha.
 - **O poder da casa** sai certo na primeira vitória naquele tipo de casa, seja quem for o líder. Depois, 35%.
-- Gente derrubada na estrada não conta para o prêmio da casa, e cada marcha dá 1 peça: esperar para colher marchas rende menos que uma Vigília.
+- Gente derrubada na estrada não conta para o prêmio da casa, e cada marcha dá 2 peças: esperar para colher marchas rende menos que uma Vigília.
 
 ## 5. O que fazer com quem perdeu
 O líder larga a ferramenta. Três respostas, uma vez por casa. A tela mostra o que cada uma muda.

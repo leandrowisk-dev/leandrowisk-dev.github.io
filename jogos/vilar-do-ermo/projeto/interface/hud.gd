@@ -44,6 +44,8 @@ var da_coluna := PontaDaColuna.new()
 var da_flecha := PontaDaFlecha.new()
 ## O recado grande dela, e a linha que fica enquanto ela marcha.
 var faixa := FaixaDaColuna.new()
+var do_evento := PontaDoEvento.new()
+var _medidor_do_evento := MedidorDoEvento.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
 var _marcha := Estilo.rotulo("", 24, PontaDaColuna.VERMELHO.lightened(0.3))
@@ -65,9 +67,11 @@ func _ready() -> void:
 	add_child(_jogo)
 	_jogo.add_child(_numeros)  # por baixo dos botões
 	_jogo.add_child(_chefe)
+	_jogo.add_child(_medidor_do_evento)
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_coluna)
 	_jogo.add_child(da_flecha)
+	_jogo.add_child(do_evento)
 	_jogo.add_child(convite)
 	var polegar := Direcional.new()
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -96,6 +100,8 @@ func _ready() -> void:
 	_jogo.add_child(faixa)
 	da_coluna.faixa = faixa
 	convite.faixa = faixa
+	do_evento.faixa = faixa
+	process_priority = 10  # depois das pontas: é aqui que se decide quais ficam
 	_preto.color = Color(0.02, 0.02, 0.03)
 	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,13 +161,13 @@ func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9, espera := LUG
 
 
 ## Uma linha da guerra que não pede o cartaz.
-func dizer_da_guerra(texto: String, segundos: float) -> void:
-	voz.pedir(Voz.Ordem.GUERRA, texto, PontaDaColuna.VERMELHO.lightened(0.45), segundos, GUERRA_ESPERA_S)
+func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMELHO.lightened(0.45)) -> void:
+	voz.pedir(Voz.Ordem.GUERRA, texto, cor, segundos, GUERRA_ESPERA_S)
 
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "nivel", "premio", "destino", "pausa"]
+	return ["letras", "coluna", "ferida", "bolsa", "nivel", "premio", "destino", "encaixe", "pausa"]
 
 
 func ensaiar(tela: String) -> void:
@@ -182,6 +188,8 @@ func ensaiar(tela: String) -> void:
 		"coluna":
 			jogando(true)
 			da_coluna.ensaio = true
+			do_evento.ensaio = true
+			_medidor_do_evento.ensaio = true
 			faixa.ensaio = true
 			faixa._a = 1.0
 			faixa.mostrar("0123456789", "0123456789", PontaDaColuna.VERMELHO, 9.0)
@@ -197,6 +205,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_pecas("", [peca, peca, peca], heroi, "Eram 26. 8 estavam nas casas")
 		"destino":
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
+		"encaixe":
+			escolha.abrir_encaixe(heroi, "lavrado")
 		"pausa":
 			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
 
@@ -209,6 +219,8 @@ func descansar() -> void:
 	voz.calar()
 	_dor = 0.0
 	da_coluna.ensaio = false
+	do_evento.ensaio = false
+	_medidor_do_evento.ensaio = false
 	convite.ensaio = false
 	faixa.ensaio = false
 	faixa.calar()
@@ -288,6 +300,8 @@ func dizer_marcha(texto: String, alarme := true) -> void:
 func seguir(jornada: Jornada) -> void:
 	da_coluna.jornada = jornada
 	convite.jornada = jornada
+	do_evento.jornada = jornada
+	_medidor_do_evento.jornada = jornada
 	faixa.jornada = jornada
 	_chefe.jornada = jornada
 	faixa.calar()
@@ -354,6 +368,8 @@ func _arrumar() -> void:
 			x -= b.size.x + 10.0
 	_chefe.size.x = 430.0 if em_pe or tela.x > 1400.0 else 396.0
 	_chefe.position = Vector2(maxf((tela.x - _chefe.size.x) / 2.0, 0.0 if em_pe else 508.0), 26.0 if not em_pe else 330.0)
+	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
+	_medidor_do_evento.position = _chefe.position
 	_onde.position = Vector2(MARGEM + 2, 142)
 	_objetivo.position = Vector2(MARGEM + 2, 175)
 	_marcha.position = Vector2(MARGEM + 2, 207)
@@ -381,8 +397,19 @@ func _montar_ferida() -> void:
 	add_child(_ferida)
 
 
+## Na beira da tela, no máximo duas marcas: quem corre, a flecha, a coluna, o evento, o lugar por fazer. As outras esperam.
+func _so_as_urgentes() -> void:
+	var cabem := int(Dados.tabela("eventos")["regente"]["marcas_na_beira"])
+	for ponta: Control in [de_fora, da_flecha, da_coluna, do_evento, convite]:
+		if ponta.visible and not do_evento.ensaio:
+			cabem -= 1
+			ponta.visible = cabem >= 0
+
+
 func _process(delta: float) -> void:
 	_chefe.passo(delta)
+	_medidor_do_evento.passo(delta, _chefe.visible)
+	_so_as_urgentes()
 	if not get_tree().paused and not _ensaio:
 		_falar(delta)
 	if not get_tree().paused or faixa.ensaio:

@@ -33,6 +33,7 @@ func _ready() -> void:
 	Eventos.xp_ganha.connect(func(quanto: int, de: Vector3) -> void:
 		if quanto > 0:
 			_por(de + Vector3(0, 1.0, 0), quanto, Color(0.72, 0.78, 0.95), 25, null, "+"))
+	Eventos.nomes_soltos.connect(func(de: Vector3, quantos: int) -> void: _por(de + Vector3(0, 0.3, 0), quantos, Estilo.VERDE, 34, null, "+"))
 	Eventos.tranqueira_ferida.connect(func(_id: String, onde: Vector3, parte: float) -> void: _lenha = {"onde": onde + Vector3(0, 1.9, 0), "parte": parte, "t": 2.5})
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _soltos.clear())
 

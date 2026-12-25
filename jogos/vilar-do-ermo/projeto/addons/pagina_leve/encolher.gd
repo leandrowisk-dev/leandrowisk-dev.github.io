@@ -1,17 +1,18 @@
 @tool
 extends EditorExportPlugin
-## Página mais leve: nos personagens a cor sai inteira, e relevo, brilho e metal saem com 256 pixels. A 14 m de câmera não se nota.
-## Peça de kit (bota, luva, cajado) é pequena na tela: nela a cor também sai com 256,
-## e o brilho e o metal com 128; bota, luva e calça levam o relevo em 128.
-## Na Godot cada textura pesa pelo tamanho, não pelo desenho: 256 são 87 KB, 128 são 22.
+## Página mais leve: a cor sai inteira (512) e relevo, brilho e metal saem com 256 pixels. A 14 m de câmera não se nota.
+## As imagens vão como foto (webp com perda): 512 de cor pesam uns 40 KB, menos da metade do que 256 pesavam no formato
+## da placa de vídeo. Em troca ocupam mais memória de vídeo depois de abertas.
 ## Só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
 ## Mudou algo aqui, apague `.godot/exported`: a Godot guarda a cena já encolhida.
 
 const PASTA := "res://elenco/"
+const LADO_DA_COR := 512
 const LADO := 256
-const LADO_MIUDO := 128
-const MIUDAS: Array[String] = ["pes", "bracos", "pernas"]
-const FICAM_INTEIRAS: Array[StringName] = [&"albedo_texture", &"emission_texture"]
+## Quanto da foto fica, de 0 a 1. O relevo pede mais: a perda nele vira mancha de luz.
+const FICA := 0.8
+const FICA_DO_RELEVO := 0.9
+const SAO_COR: Array[StringName] = [&"albedo_texture", &"emission_texture"]
 const MAPAS: Array[StringName] = [&"albedo_texture", &"normal_texture", &"orm_texture", &"metallic_texture", &"roughness_texture",
 	&"ao_texture", &"emission_texture"]
 
@@ -23,7 +24,7 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO, LADO_MIUDO, 7])
+	return hash([LADO_DA_COR, LADO, FICA, FICA_DO_RELEVO, 8])
 
 
 func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
@@ -34,8 +35,6 @@ func _customize_scene(cena: Node, caminho: String) -> Node:
 	if not caminho.begins_with(PASTA):
 		return null
 	_feitas.clear()
-	var peca := caminho.get_file().contains("_t")
-	var miuda := peca and caminho.get_file().get_slice("_", 0) in MIUDAS
 	for malha: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
 		for i in malha.mesh.get_surface_count():
 			var m := malha.mesh.surface_get_material(i) as BaseMaterial3D
@@ -43,17 +42,15 @@ func _customize_scene(cena: Node, caminho: String) -> Node:
 				continue
 			for mapa in MAPAS:
 				var t := m.get(mapa) as Texture2D
-				if t and (peca or mapa not in FICAM_INTEIRAS):
-					var normal := mapa == &"normal_texture"
-					var pequeno := peca and mapa not in FICAM_INTEIRAS and (miuda or not normal)
-					m.set(mapa, _menor(t, normal, LADO_MIUDO if pequeno else LADO))
+				if t:
+					m.set(mapa, _menor(t, mapa == &"normal_texture", LADO_DA_COR if mapa in SAO_COR else LADO))
 	return cena
 
 
 func _menor(t: Texture2D, normal: bool, lado: int) -> Texture2D:
 	if _feitas.has(t):
 		return _feitas[t]
-	if t in _feitas.values() or maxi(t.get_width(), t.get_height()) <= lado:
+	if t in _feitas.values():
 		return t
 	var img := t.get_image()
 	if img == null or img.is_empty():
@@ -62,14 +59,14 @@ func _menor(t: Texture2D, normal: bool, lado: int) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.clear_mipmaps()
-	var f := float(lado) / maxi(img.get_width(), img.get_height())
+	var f := minf(1.0, float(lado) / maxi(img.get_width(), img.get_height()))
 	img.resize(maxi(4, roundi(img.get_width() * f)), maxi(4, roundi(img.get_height() * f)), Image.INTERPOLATE_LANCZOS)
 	if normal:
 		_refazer_azul(img)
 	img.generate_mipmaps(normal)
 	var nova := PortableCompressedTexture2D.new()
 	nova.keep_compressed_buffer = true
-	nova.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL, normal)
+	nova.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, normal, FICA_DO_RELEVO if normal else FICA)
 	_feitas[t] = nova
 	return nova
 

@@ -10,7 +10,6 @@ Claude não serve; aqui eles viram pedaços de .json comprimidos, remontados pel
 
 from __future__ import annotations
 
-import base64
 import gzip
 import json
 import pathlib
@@ -22,7 +21,19 @@ import sys
 from comum import ESTUDIO, SAIDA, erros_de, projeto, rodar_godot
 from testar import importar
 
-PEDACO = 6_000_000  # bytes por parte, antes do base64
+PEDACO = 6_500_000  # bytes por parte, antes de virar texto; múltiplo de 13
+SINAIS = [chr(c) for c in range(35, 127) if c != 92]  # os 91 que um .json guarda sem escapar
+PARES = [a + b for a in SINAIS for b in SINAIS][:8192]
+
+
+def em_texto(dados: bytes) -> str:
+    """13 bits em cada 2 letras: engorda 23%, contra 33% do base64. `web/index.html` desfaz."""
+    dados += bytes(-len(dados) % 13)
+    saida = []
+    for i in range(0, len(dados), 13):
+        n = int.from_bytes(dados[i:i + 13], "big")
+        saida += [PARES[n >> d & 8191] for d in range(91, -1, -13)]
+    return "".join(saida)
 
 
 def exportar(jogo: str) -> pathlib.Path:
@@ -45,7 +56,7 @@ def exportar(jogo: str) -> pathlib.Path:
         partes[nome] = []
         for i in range(0, len(dados), PEDACO):
             arq = f"{nome.split('.')[-1]}-{i // PEDACO:02d}.json"
-            (web / arq).write_text(json.dumps({"d": base64.b64encode(dados[i:i + PEDACO]).decode()}))
+            (web / arq).write_text(json.dumps({"n": len(dados[i:i + PEDACO]), "d": em_texto(dados[i:i + PEDACO])}))
             partes[nome].append(arq)
     for js in bruto.glob("*.js"):
         shutil.copyfile(js, web / js.name)

@@ -27,13 +27,22 @@ void fragment() {
 		float k = smoothstep(0.38, 0.62, peso + (cima - 0.62) * 0.55);
 		c = mix(c, tinta * cima * (0.4 + 0.42 * largo), k);
 	}
-	vec2 m = texture(mancha, na_mancha(onde)).rg;
+	vec4 m = texture(mancha, na_mancha(onde));
 	float fino = texture(camadas, vec3(onde * 0.13, 0.0)).r;
-	float t = tomado(m.r, fino);
+	float e = tomado(do_evento(m), fino);
+	float t = tomado(mancha_de(m, e), fino);
 	c = cinzas(c, vec3(0.29, 0.295, 0.315), t * 0.9);
+	c = cinzas(c, ra_chao.rgb, tomado(m.a, fino) * ra_chao.a);
+	c = cinzas(c, ev_chao.rgb, e * ev_chao.a);
 	ALBEDO = c;
 	// a frente da mancha brilha de leve: é ali que ela ainda está comendo
 	EMISSION = vec3(0.03, 0.42, 0.27) * t * (1.0 - t) * 1.1;
 	// e deixa um fio de verde nos veios mais fundos
 	EMISSION += vec3(0.02, 0.2, 0.14) * t * smoothstep(0.5, 0.36, largo) * smoothstep(0.62, 0.45, fino);
+	// evento: veios finos por cima de tudo, e o brilho corre por eles (0,78 é o meio da textura da terra)
+	if (ev_brilho.a > 0.0) {
+		float fundo = textureLod(camadas, vec3(onde * 0.03 + 0.3, 0.0), 2.0).r;
+		float veio = 1.0 - smoothstep(0.0, 0.15, abs(abs(fundo - 0.782) / 0.035 + (fino - 0.785) * 1.4));
+		EMISSION += ev_brilho.rgb * e * veio * (0.5 + 0.4 * sin(TIME * ev_brilho.a + largo * 24.0 + onde.x * 0.12));
+	}
 }

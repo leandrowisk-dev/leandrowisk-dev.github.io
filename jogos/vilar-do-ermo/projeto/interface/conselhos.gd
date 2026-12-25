@@ -108,10 +108,11 @@ func _ready() -> void:
 			_da_guerra(como, para, 0))
 	Eventos.leva_chegou.connect(func(_q: int) -> void:
 		if hud and jornada:
-			hud.recado(TextosDaGuerra.LEVA[0], String(TextosDaGuerra.LEVA[1]).format({"n": jornada.guerra.gente}), PontaDaColuna.VERMELHO, 8.0))
+			_alto(TextosDaGuerra.LEVA[0], String(TextosDaGuerra.LEVA[1]).format({"n": jornada.guerra.gente}), PontaDaColuna.VERMELHO, 8.0))
 	Eventos.guarda_mudou.connect(func(cidade: String, n: int) -> void:
 		if jornada and jornada.guerra.guarda(cidade):
 			_linha_da_guerra(TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
+	_escutar_eventos()
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
@@ -119,6 +120,60 @@ func _ready() -> void:
 				dizer(h)
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
+
+
+func _escutar_eventos() -> void:
+	Eventos.evento_avisou.connect(func(_i: String) -> void:
+		if hud and jornada and jornada.regente.agora:
+			var t := TextosDosEventos.aviso(jornada.regente.agora)
+			_alto(t[0], t[1], Estilo.VERDE, 7.0))
+	Eventos.evento_comecou.connect(func(id: String) -> void:
+		if id == "transbordo":
+			_linha_do_evento(TextosDosEventos.COMECOU)
+		dizer(id))
+	Eventos.evento_andou.connect(_o_evento_andou)
+	Eventos.evento_acabou.connect(_o_evento_acabou)
+	Eventos.evento_pedido.connect(func(_i: String) -> void: _linha_do_evento(TextosDosEventos.PEDIDO))
+	Eventos.fome_encheu.connect(func() -> void: _recados.append(TextosDosEventos.FOME))
+
+
+func _o_evento_andou(id: String, que: String) -> void:
+	match que:
+		"onda":
+			_ja("", TextosDosEventos.ONDA)
+		"cacada":
+			_ja("", TextosDosEventos.CACADA)
+		"cacada_caiu":
+			_linha_do_evento(TextosDosEventos.CACADA_CAIU % int(Dados.tabela("eventos")["eventos"][id]["espanto"]["cacada_vale"]))
+		"fim_perto":
+			_linha_do_evento(TextosDosEventos.FIM_PERTO)
+		"largou":
+			_recados.append(TextosDosEventos.LARGOU)
+
+
+func _o_evento_acabou(id: String, como: String) -> void:
+	if id == "transbordo":
+		_linha_do_evento(TextosDosEventos.ACABOU)
+	elif id == "nevoeiro" and como != "feito":
+		Eventos.aviso.emit(TextosDosEventos.CALOU, 3.0)
+	elif id == "lumes" and como != "feito":
+		Eventos.aviso.emit(TextosDosEventos.FICARAM, 4.0)
+	elif id == "lumes" and jornada:
+		var onde := jornada.guerra.pista()
+		_linha_do_evento(TextosDosEventos.PISTA % onde if onde != "" else TextosDosEventos.PISTA_JA)
+
+
+func _linha_do_evento(texto: String) -> void:
+	if hud:
+		hud.dizer_da_guerra(texto, DURA, Estilo.VERDE.lightened(0.3))
+
+
+## O cartaz, se já é hora de outro; senão, uma linha.
+func _alto(titulo: String, linha: String, cor: Color, segundos: float) -> void:
+	if jornada.guerra.recado.grande:
+		hud.recado(titulo, linha, cor, segundos)
+	else:
+		hud.dizer_da_guerra(titulo, DURA, cor.lightened(0.3))
 
 
 ## O primeiro golpe de cada um que luta diferente.
@@ -155,7 +210,7 @@ func _da_guerra(qual: String, para: String, n: int, segundos := RECADO_S) -> voi
 		return
 	var com := {"para": TextosDaGuerra.nome(jornada.guerra, para), "n": n, "conta": TextosDaGuerra.conta(jornada.guerra), "falta": TextosDaGuerra.relogio(jornada.guerra.prazo()) if jornada.guerra.prazo() != INF else ""}
 	var t: Array = TextosDaGuerra.RECADOS[qual]
-	hud.recado(String(t[0]).format(com), String(t[1]).format(com), Estilo.VERDE if qual in TextosDaGuerra.BONS else PontaDaColuna.VERMELHO, segundos)
+	_alto(String(t[0]).format(com), String(t[1]).format(com), Estilo.VERDE if qual in TextosDaGuerra.BONS else PontaDaColuna.VERMELHO, segundos)
 
 
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
@@ -170,6 +225,7 @@ static func frases() -> Array[String]:
 		for f: String in tabela.values():
 			saida.append(f)
 	saida.append_array(TextosDaGuerra.frases())
+	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
 	saida.append("Acharam que você acabou: foram para casa")
 	saida.append("O morto contou: Quem manda em é")
@@ -201,7 +257,7 @@ func _physics_process(delta: float) -> void:
 		if qual == "dobre" and (c == null or c.etapa != Conquista.Etapa.DOBRE):
 			return
 		_livre = DURA + 0.3
-		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
+		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
 		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
 
 

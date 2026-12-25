@@ -1,0 +1,13 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"espera": 0.1, "chamar": "prova", "com": ["tomada", "pedralva"]},
+  {"espera": 0.1, "chamar": "comecar_evento", "com": ["transbordo"]},
+  {"espera": 0.1, "chamar": "faltam_ao_evento", "com": [0.1]},
+  {"quando": "evento", "igual": "transbordo corre", "ate": 3},
+  {"espera": 0.1, "chamar": "dar_nomes", "com": [60]},
+  {"espera": 0.1, "chamar": "montar_pior_quadro"},
+  {"espera": 0.6, "conferir": "inimigos", "igual": 8},
+  {"espera": 0.1, "conferir": "lacaios", "igual": 7},
+  {"espera": 3.4, "foto": "pior-quadro"},
+  {"espera": 0.2, "fim": true}
+]

@@ -103,6 +103,18 @@ func ficar_com(i: int) -> void:
 		largar(item, luta.frade.position)
 
 
+## Os nomes que deu à cova pagam uma peça do encaixe que ele disser.
+func escolher_encaixe(encaixe: String) -> void:
+	if not pendente.has("evento") or encaixe not in Itens.ENCAIXES:
+		return
+	var item := Itens.sortear(luta.sorte, nivel(), pendente["raridade"], encaixe)
+	pendente = {}
+	if luta.heroi.guardar(item):
+		Eventos.item_pego.emit(item, true)
+	else:
+		largar(item, luta.frade.position)
+
+
 # --- lugares do campo ---
 
 ## `regra`: o campo `premio` do lugar. `uma_vez` = o que só sai na primeira vez ainda vale. Devolve o que dizer na tela.

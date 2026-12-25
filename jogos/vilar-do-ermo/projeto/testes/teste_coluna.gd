@@ -163,7 +163,7 @@ func teste_o_destino_marcado_leva_ao_encontro_dela() -> void:
 
 # --- cortar ---
 
-func teste_cortar_da_uma_peca_e_experiencia_e_meia() -> void:
+func teste_cortar_da_duas_pecas_e_experiencia_e_meia() -> void:
 	await _abrir()
 	var c: Coluna = await _em_marcha()
 	await _diante()
@@ -180,7 +180,7 @@ func teste_cortar_da_uma_peca_e_experiencia_e_meia() -> void:
 	for p in c.bando.vivos.duplicate():
 		p.apanhar(9999, j.frade)
 	await _passos(3)
-	igual(pecas[0], 1, "peças por cortar a coluna")
+	igual(pecas[0], 2, "peças por cortar a coluna")
 	Eventos.item_caiu.disconnect(conta)
 	Dados.tabela("rpg")["quedas"]["chance_inimigo"] = 0.06
 	Dados.tabela("rpg")["quedas"]["chance_elite"] = 0.35

@@ -62,7 +62,7 @@ static func amostra(onde: Vector3) -> Node3D:
 	var pai := Node3D.new()
 	pai.position = onde
 	var luz := MeshInstance3D.new()
-	luz.mesh = _malha([{"c": Vector3.ZERO, "raio": 0.6, "cor": Color.WHITE, "alto": 1.0}])
+	luz.mesh = malha([{"c": Vector3.ZERO, "raio": 0.6, "cor": Color.WHITE, "alto": 1.0}])
 	luz.material_override = tinta()
 	luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pai.add_child(luz)
@@ -129,7 +129,7 @@ static func chamas(onde: Array) -> Node3D:
 
 
 ## Cada marca: disco fraco, borda forte e, se tem `alto`, um feixe virado para a câmera (que nunca gira).
-static func _malha(marcas: Array) -> Mesh:
+static func malha(marcas: Array) -> Mesh:
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lado := Vector3(1, 0, 0).rotated(Vector3.UP, deg_to_rad(float(Dados.tabela("regras")["camera"]["volta"])))
@@ -204,7 +204,7 @@ func _por_marcas(marcas: Array[Dictionary]) -> void:
 	if agora == _ultimas:
 		return
 	_ultimas = agora
-	_marcas.mesh = _malha(marcas) if not marcas.is_empty() else null
+	_marcas.mesh = malha(marcas) if not marcas.is_empty() else null
 	_marcas.visible = _marcas.mesh != null
 
 

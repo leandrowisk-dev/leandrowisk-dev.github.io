@@ -175,7 +175,7 @@ func rodar() -> void:
 	mapa.hide()
 	mapa.da_guerra = {}
 	mapa.das_cidades = {}
-	for campo: String in ["coluna", "fogo", "selos"]:
+	for campo: String in ["coluna", "fogo", "selos", "evento"]:
 		mapa.folha.set(campo, {})
 	mapa.folha.retomadas = []
 	mapa.folha.alto = ""
@@ -267,6 +267,7 @@ func _sinais() -> void:
 	_palco.add_child(_no_lugar(CarroDeMao.new(), 0.0, 1.5))
 	_palco.add_child(_no_lugar(Estandarte.new(), -1.0, 1.0))
 	_palco.add_child(_no_lugar(Acampamento.new(), 0.0, 0.5))
+	_palco.add_child(_no_lugar(SinaisDoEvento.new(), 0.0, 0.5))
 	_palco.add_child(SinaisDaDefesa.luzes([{"c": Vector2(_lugar(1, 1).x, _lugar(1, 1).z), "giro": 0.6}], true))
 
 
@@ -278,6 +279,7 @@ func _mapa() -> void:
 	mapa.folha.retomadas = [partida.regiao.lugares[0].id]
 	mapa.folha.selos = {partida.regiao.lugares[0].id: "aguenta até 0123456789 tomada há :"}
 	mapa.folha.alto = "Trégua: 0:00"
+	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "texto": "O Transbordo 0123456789:", "tinta": Color.WHITE}
 	mapa.folha.coluna = {"c": c, "resta": [c, c + Vector2(30, 0)]}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 

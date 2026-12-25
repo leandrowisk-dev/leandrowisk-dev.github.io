@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2026-12-25T05:35:32+00:00",
-      "estado": "em_andamento",
-      "nota": "O rio transborda: o mapa muda"
+      "estado": "concluido",
+      "nota": "Transbordo pronto, em conferência",
+      "fim": "2026-12-25T07:56:38+00:00"
     },
     "combate": {
       "inicio": "2026-12-24T16:02:57+00:00",
@@ -29,11 +30,10 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     },
     "testador": {
-      "inicio": "2026-12-25T05:17:33+00:00",
-      "estado": "concluido",
-      "nota": "308 testes sem falha",
-      "fim": "2026-12-25T05:35:32+00:00"
+      "inicio": "2026-12-25T07:56:38+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo o Transbordo"
     }
   },
-  "atualizado": "2026-12-25T05:35:32+00:00"
+  "atualizado": "2026-12-25T07:56:38+00:00"
 }

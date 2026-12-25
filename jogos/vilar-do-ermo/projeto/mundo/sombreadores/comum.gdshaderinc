@@ -1,9 +1,26 @@
 // O que chão, casas e folhagem têm em comum: a mancha da corrupção.
-uniform sampler2D mancha : filter_linear, repeat_disable;  // r = quanto tomou, g = janelas apagadas
+uniform sampler2D mancha : filter_linear, repeat_disable;  // r = quanto tomou, g = janelas apagadas, b = evento de agora, a = rasto do último
 uniform vec4 mundo = vec4(0.0, 0.0, 400.0, 260.0);  // canto (x, avanço) e tamanho cobertos pela mancha
+
+// Paleta do evento e do rasto (eventos.json). Trocar de evento é trocar estes números; tudo a zero, o mundo é o de sempre.
+uniform vec4 ev_chao;    // cor do chão, e quanto tinge
+uniform vec4 ev_brilho;  // cor do brilho, e a pressa do pulso
+uniform vec4 ev_mais;    // devolve a cor à mancha, apaga as janelas livres, despe as copas, acende as janelas dele
+uniform vec4 ev_cresce;  // até onde já chegou (0 a 1), e quanto a borda é dura
+uniform vec4 ra_chao;    // cor do rasto, e quanto tinge
+uniform float ra_mancha; // o rasto conta como terra tomada
 
 vec2 na_mancha(vec2 xz) {
 	return vec2(xz.x - mundo.x, -xz.y - mundo.y) / mundo.zw;
+}
+
+// O evento sai do meio para fora: o canal guarda a distância, e a paleta diz até onde.
+float do_evento(vec4 m) {
+	return clamp((m.b - 1.0 + ev_cresce.x) * ev_cresce.y, 0.0, 1.0);
+}
+
+float mancha_de(vec4 m, float e) {
+	return max(m.r, m.a * ra_mancha) * (1.0 - e * ev_mais.x);
 }
 
 // Avança comendo pelos veios da terra, e não como um círculo liso.

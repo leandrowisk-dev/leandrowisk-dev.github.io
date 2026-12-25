@@ -20,6 +20,8 @@ var mundo: EstadoDoMundo
 var conquistas: Dictionary
 var coluna: Coluna
 var fogo: FogoDeReuniao
+## Um recado grande de cada vez: a trama e a leva pedem a vez a ele, e os eventos também.
+var recado := VezDoRecado.new()
 
 # quantos e como
 ## Quem está no mato, contando os que tramam agora.
@@ -80,6 +82,7 @@ func _init(da_luta: Luta, da_regiao: Regiao, o_mundo: EstadoDoMundo, as_conquist
 	conquistas = as_conquistas
 	_sorte.seed = hash(["guerra", luta.sorte.seed])  # sorteio próprio: não mexe no das lutas
 	coluna = Coluna.new(luta, regiao)
+	coluna.recado = recado
 	coluna.perderam.connect(_cairam)
 	coluna.acabou.connect(_coluna_acabou)
 	fogo = FogoDeReuniao.new(luta, regiao)
@@ -194,6 +197,7 @@ func onde_e_o_fogo(de: Vector3) -> Vector3:
 
 ## `preso` = chefe de pé, dobre, atividade ou escolha por fazer: o tempo deles anda, mas nada começa nem cai.
 func passo(delta: float, sem_luta: float, preso: bool) -> void:
+	recado.passo(delta)
 	for id: String in guardas:
 		if not (tramando() and alvo == id):  # com gente a caminho, só cresce o que ele lá deixar: a conta do mapa não muda sozinha
 			(guardas[id] as Guarnicao).passo(delta, mundo.escolha.get(id, "") == "tributo", tributo_vezes())
@@ -222,8 +226,8 @@ func passo(delta: float, sem_luta: float, preso: bool) -> void:
 		Fase.TOMAM:
 			_na_praca(delta, preso)
 		Fase.TREGUA:
-			falta -= delta
-			if falta <= 0.0:
+			falta = maxf(falta - delta, 0.0)
+			if falta <= 0.0 and recado.pode():
 				chegar_leva()
 
 
@@ -269,13 +273,13 @@ func _esperar(delta: float, calmo: bool) -> void:
 				calar("nomes")
 			else:  # nada têm para tomar: a última reunião espera por ele
 				falta = maxf(falta - delta, 0.0)
-				if falta <= 0.0:
+				if falta <= 0.0 and recado.pode():
 					_comecar(true)
 		return
 	if not _podem_tramar():
 		return
 	falta = maxf(falta - delta, 0.0)
-	if falta <= 0.0 and calmo:
+	if falta <= 0.0 and calmo and recado.pode():
 		_comecar(e_a_ultima_reuniao())
 
 
@@ -360,6 +364,7 @@ func _comecar(de_todos: bool) -> void:
 	pontos_anteriores.resize(mini(pontos_anteriores.size(), int(_r["sorteio"]["repete_depois_de"])))
 	fogo.acender(ponto, _gente_de(_r["fogo"]["desarmados"], no_fogo, 0), forca(), peso())
 	_marcha_s = coluna.tempo_ate(fogo.centro, alvo) if alvo != "" else 0.0
+	recado.falou()
 	Eventos.trama_comecou.emit(alvo, quantos if alvo != "" else no_fogo)
 
 
@@ -678,6 +683,29 @@ func ele_morreu(quando: float) -> void:
 		_menos = int(a["menos"])
 
 
+# --- o que os eventos lhe mudam ---
+
+## Alguém contou de onde sai a próxima trama; se já há uma, onde está o fogo.
+func dar_pista() -> void:
+	if fogo.aceso():
+		revelado = true
+	else:
+		proximo = _sortear_ponto()
+
+
+## Onde se vão juntar, se ele já o sabe. "" = não sabe.
+func pista() -> String:
+	return _r["localidades"][proximo]["nome"] if proximo != "" else ""
+
+
+## Voltaram a acender lume nas casas: a guarda dali perde o que ganhou com o tempo.
+func soltar_raiz(cidade: String) -> void:
+	var g := guarda(cidade)
+	if g:
+		g.raiz = 0
+		g.raiz_t = 0.0
+
+
 # --- como acaba ---
 
 func _resolver(como: String) -> void:
@@ -710,6 +738,8 @@ func _resolver(como: String) -> void:
 		coluna.debandar(fugir_s)
 	elif como == "caiu":
 		coluna.debandar(0.0)
+	if como != "desistiu":
+		recado.falou()
 	Eventos.trama_acabou.emit(como, cidade)
 
 
@@ -727,6 +757,7 @@ func calar(como: String) -> void:
 	var cartao := TextosDaGuerra.cartao(conta, gente, falta)
 	gente = 0
 	_mortes.clear()
+	recado.falou()
 	Eventos.vale_calou.emit(cartao if como == "fogo" else TextosDaGuerra.SEM_NOMES + " " + cartao)
 
 
@@ -752,6 +783,7 @@ func chegar_leva() -> void:
 	alvo_anterior = ""
 	fase = Fase.QUIETA
 	falta = float(l["primeira_trama_s"])
+	recado.falou()
 	Eventos.leva_chegou.emit(leva)
 
 

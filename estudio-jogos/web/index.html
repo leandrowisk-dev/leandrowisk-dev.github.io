@@ -20,7 +20,7 @@ canvas{display:block;outline:0;touch-action:none}
 <script src="index.js"></script>
 <script>
 {
-// O host de páginas não serve .wasm nem .pck: eles vêm em pedaços de texto (gzip + base64)
+// O host de páginas não serve .wasm nem .pck: eles vêm em pedaços de texto (gzip, e 13 bits em cada 2 letras)
 // e são remontados aqui. A Godot pede os arquivos com fetch(), então basta responder por ele.
 const PARTES = __PARTES__, CONFIG = __CONFIG__;
 const barra = document.getElementById('barra'), aviso = document.getElementById('aviso'), espera = document.getElementById('espera');
@@ -32,8 +32,13 @@ async function pedaco(url) {
     try {
       const r = await redeReal(url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
-      const texto = atob((await r.json()).d), bytes = new Uint8Array(texto.length);
-      for (let i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
+      const { n, d } = await r.json(), bytes = new Uint8Array(n);
+      const valor = i => { const c = d.charCodeAt(i); return c - (c > 92 ? 36 : 35); };
+      for (let i = 0, b = 0, resto = 0, tem = 0; b < n; i += 2) {
+        resto = resto << 13 | valor(i) * 91 + valor(i + 1);
+        for (tem += 13; tem >= 8 && b < n;) bytes[b++] = resto >> (tem -= 8);
+        resto &= (1 << tem) - 1;
+      }
       barra.style.width = `${++prontas / total * 100}%`;
       return bytes;
     } catch (e) { if (vez === 2) throw e; }

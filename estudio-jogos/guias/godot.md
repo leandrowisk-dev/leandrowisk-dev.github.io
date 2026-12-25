@@ -57,7 +57,7 @@ Fps em celular real não foi medido: aqui o desenho é feito pelo processador.
 Um `.pck` pode ser baixado e aberto com o jogo rodando, e os modelos dele entram em cena:
 1. Segunda predefinição em `export_presets.cfg` com `export_filter="resources"` e só os arquivos do pacote; a principal os exclui. `godot --export-pack Nome saida.pck`.
 2. `HTTPRequest` baixa sem prender o jogo; grave em `user://` e chame `ProjectSettings.load_resource_pack(caminho, true)`. Com `false`, abre mas enche o registro de avisos de UID.
-3. A página do Claude não serve `.pck`: vai como `.json` (base64 de gzip), e o jogo desfaz com `Marshalls.base64_to_raw(...).decompress(tamanho, FileAccess.COMPRESSION_GZIP)`.
+3. A página do Claude não serve `.pck`: vai como `.json` (base64 de gzip; `exportar.py` já usa um texto denso, 13 bits em 2 letras, 23% de sobra em vez de 33%), e o jogo desfaz com `Marshalls.base64_to_raw(...).decompress(tamanho, FileAccess.COMPRESSION_GZIP)`.
 
 Medido aqui com um modelo (pacote de 2,4 MB, 3,2 em `.json`): desfazer prende 0,32 s, abrir 0, ler o modelo 0,13 s. Parta em pedaços pequenos, atrás de uma tela.
 O pacote tem de sair da mesma exportação que o jogo: guarde a versão no nome dele.

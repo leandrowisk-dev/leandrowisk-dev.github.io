@@ -29,7 +29,8 @@ PASTA = comum.SAIDA / AQUI.name / "primeiro-uso"
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nome", default="agora")
 p.add_argument("--projeto", type=pathlib.Path, default=AQUI / "projeto")
-p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,pecas,telas,defesas,cidades,paisagens,lugares,avisos,guerra,sons; ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,pecas,telas,defesas,cidades,paisagens,lugares,avisos,guerra,eventos,sons; ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+p.add_argument("--uma-vez", action="store_true", help="mostra também o que só se mede uma vez (guerra, eventos)")
 p.add_argument("--limite", type=int, default=560)
 p.add_argument("--sem-exportar", action="store_true", help="usa a página já exportada com este nome")
 p.add_argument("--rodada", default="", help="-2, -3: guarda à parte, para medir as partes em vezes separadas")
@@ -80,7 +81,7 @@ def tabela(nome):
     for o_que, v in por_nome(r).items():
         if 1 in v and 2 in v:
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f} {v[2]['quadro']:>7.0f}  {v[1]['soma']['programas']:>4} {v[2]['soma']['programas']:>4}")
-        elif 1 in v and v[1]["soma"]["programas"]:
+        elif 1 in v and (v[1]["soma"]["programas"] or a.uma_vez):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f}       -  {v[1]['soma']['programas']:>4}")
     print(f"programas montados durante o jogo: {sum(m['js']['soma']['programas'] for m in r['medidas'])}")
 

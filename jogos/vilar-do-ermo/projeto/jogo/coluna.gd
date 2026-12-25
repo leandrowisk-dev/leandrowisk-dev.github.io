@@ -16,6 +16,8 @@ const ID := "coluna"
 
 var luta: Luta
 var regiao: Regiao
+## A quem pedir a vez de falar alto.
+var recado: VezDoRecado
 var fase := Fase.ESPERA
 var destino := ""
 var bando: Bando
@@ -100,7 +102,13 @@ func sair(de: Vector3, para: String, tipos: Array, forca: int, peso := Vector2.O
 		for t in l.tranqueiras:
 			if luta.terreno.fechadas.has(t["id"]) and Array(rota).any(func(p: Vector3) -> bool: return p.distance_to(Regiao.em3(t["c"])) < float(t["larg"])):
 				luta.abrir_passagem(t["id"])
+	_falar()
 	Eventos.coluna_saiu.emit(para, tipos.size())
+
+
+func _falar() -> void:
+	if recado:
+		recado.falou()
 
 
 func _formar(tipos: Array, forca: int, peso: Vector2) -> void:
@@ -132,6 +140,7 @@ func passo(delta: float, sem_luta: float) -> void:
 		_onde = bando.vivos[0].position
 	if fase == Fase.MARCHA and not _perto_dita and _ha > float(_r["entre_avisos_s"]) and sem_luta > 1.0 and onde().distance_to(luta.heroi_perto(onde()).position) < float(_r["avisa_perto_m"]):
 		_perto_dita = true
+		_falar()
 		Eventos.coluna_perto.emit(bando.restam())
 	bando.passo(delta, sem_luta)
 	_contar_quedas()
@@ -214,6 +223,7 @@ func _chegar() -> void:
 	fase = Fase.CHEGOU
 	_por_na_praca()
 	_sem_premio_maior()
+	_falar()
 	Eventos.coluna_chegou.emit(destino, bando.restam())
 
 

@@ -295,6 +295,16 @@ func _no_lugar(que: String, onde: Vector3) -> void:
 
 func _escutar_defesas() -> void:
 	Eventos.no_lugar.connect(_no_lugar)
+	Eventos.nomes_soltos.connect(func(onde: Vector3, _n: int) -> void: _soltar("alma", onde + Vector3(0, 0.3, 0)))
+	Eventos.evento_andou.connect(func(_i: String, que: String) -> void:
+		if que in ["cova", "achou", "apagou"]:
+			_soltar("alma", frade.position + frade.global_basis.z * 0.8 + Vector3(0, 0.5, 0))
+			_abrir_onda(frade.position, 3.5, 0.7)
+		elif que == "cacada_caiu":
+			_abrir_onda(frade.position, 9.0, 1.0))
+	Eventos.evento_comecou.connect(func(id: String) -> void:
+		if id == "transbordo":
+			camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void:
 		_soltar("alma", frade.position + Vector3(0, 0.6, 0))
 		_abrir_onda(frade.position, 7.0, 0.9))

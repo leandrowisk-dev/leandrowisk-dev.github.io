@@ -27,15 +27,18 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 m = texture(mancha, na_mancha(onde.xz)).rg;
+	vec4 m = texture(mancha, na_mancha(onde.xz));
+	float e = do_evento(m);
 	float grao = texture(camadas, vec3(onde.xz * 0.13 + onde.y * 0.09, 0.0)).r;
-	float t = tomado(m.r, grao);
+	float t = tomado(mancha_de(m, e), grao);
 	if (camada > 9.5) {
 		vec3 viva = mix(cor, vec3(0.012, 0.014, 0.02), apagada);
 		// tomada, uma parte das janelas volta a acender, com o verde dele
 		vec3 fria = vec3(0.2, 0.86, 0.66) * step(1.33, dot(cor, vec3(1.0)));
 		ALBEDO = vec3(0.01);
-		EMISSION = mix(viva * (1.0 - m.g), fria * 0.75, t);
+		// janela a que devolveram o lume arde mais do que as outras
+		viva *= (1.0 - m.g * (1.0 - e * ev_mais.x)) * (1.0 - e * ev_mais.y) * (1.0 + e * ev_mais.x);
+		EMISSION = mix(viva, fria * 0.75 * (1.0 + e * ev_mais.w), t);
 	} else {
 		vec2 uv = UV;
 		// casa baixada: a parede encolheu, mas a pedra não
@@ -43,6 +46,8 @@ void fragment() {
 		float g = texture(camadas, vec3(uv, camada)).r;
 		vec3 c = cor * g * 0.88;
 		c = mix(c, vec3(0.09, 0.08, 0.078) + 0.06 * texture(camadas, vec3(onde.xz * 0.5, 3.0)).r, teto * smoothstep(0.35, 0.9, cortada));
-		ALBEDO = cinzas(c, vec3(0.40, 0.42, 0.44), t * 0.7);
+		c = cinzas(c, vec3(0.40, 0.42, 0.44), t * 0.7);
+		c = cinzas(c, ra_chao.rgb, m.a * ra_chao.a * 0.5);
+		ALBEDO = cinzas(c, ev_chao.rgb, e * ev_chao.a * 0.6);
 	}
 }

@@ -84,7 +84,7 @@ func teste_corpo_fica_com_quem_o_usa_ate_largar() -> void:
 
 ## A regra escrita: fora do ponto único (Palco e quem monta a partida), ninguém cita o herói deste aparelho.
 func teste_ninguem_procura_o_heroi_por_fora() -> void:
-	for pasta: String in ["res://jogo", "res://jogo/jeitos", "res://jogo/lugares"]:
+	for pasta: String in ["res://jogo", "res://jogo/jeitos", "res://jogo/lugares", "res://jogo/eventos"]:
 		for arq in DirAccess.get_files_at(pasta):
 			if not arq.ends_with(".gd") or arq in ["palco.gd", "partida.gd", "jornada.gd", "controle.gd", "despojos.gd"]:
 				continue

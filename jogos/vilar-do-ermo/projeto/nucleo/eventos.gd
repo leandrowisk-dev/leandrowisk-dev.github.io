@@ -112,6 +112,19 @@ signal leva_chegou(qual: int)
 ## Um morto contou: uma linha na tela, e o mapa guarda.
 signal noticia(texto: String)
 
+# eventos do mundo (eventos.md)
+## Um grande vem aí: a terra já pulsa.
+signal evento_avisou(id: String)
+signal evento_comecou(id: String)
+## O que acontece a meio: "onda", "cacada", "cacada_caiu", "cova", "largou", "fim_perto", "bate", "achou", "acendeu", "apagou".
+signal evento_andou(id: String, que: String)
+## `como`: "feito" ou "passou".
+signal evento_acabou(id: String, como: String)
+signal nomes_soltos(onde: Vector3, quantos: int)
+signal fome_encheu
+## Ele soltou um: vem assim que o vale lhe der a vez.
+signal evento_pedido(id: String)
+
 # mundo
 signal sino_tocou(onde: Vector3)
 signal grupo_vencido(id: String)

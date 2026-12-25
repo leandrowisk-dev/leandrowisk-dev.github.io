@@ -1,0 +1,42 @@
+{
+  "_leia": "Os eventos do mundo (eventos.md). Metros, segundos. nevoa = onde comeca e acaba, da camera. deixa_s = quanto dura o rasto. raio_m conta da borda da cidade, nao do meio. Evento novo: uma linha em eventos, uma em paletas e uma classe em jogo/eventos.",
+  "ligados": true,
+  "muda_s": 4.0,
+  "ceu_some_em_m": 30.0,
+  "luz_minima": 0.45,
+  "regente": {
+    "recado_a_cada_s": 90, "grande_volta_s": 480, "pequeno_volta_s": 210, "sem_pequeno_antes_s": 60, "marcas_na_beira": 2, "premio_inteiro_a_cada_s": 1200,
+    "pequenos_com_cidades": 1, "reabre_com_s": 60, "tenta_de_novo_s": 5, "sem_luta_s": 1.0,
+    "antes_de_zerar": {"grande": "transbordo", "com_cidades": 2, "depois_de_s": 120},
+    "alivio": {"mortes": 2, "em_s": 600, "espera_s": 180}
+  },
+  "fome": {"cheia": 40, "por_queda": 1},
+  "paletas": {
+    "_leia": "brilha = quanto acendem os veios; tinge = quanto o chao toma a cor; borda_m = em quantos metros ela some; tira_mancha devolve a cor viva onde a corrupcao estava; copas_nuas = parte das folhas que cai; janelas_dele = quanto as dele ardem a mais.",
+    "transbordo": {"chao": "#2C3A38", "tinge": 0.92, "brilho": "#2FE0A8", "brilha": 0.3, "pulso_s": 2.4, "luz": "#7FA89C", "luz_vezes": 0.72, "neblina": "#1F3B36", "nevoa": [14, 34],
+      "borda_m": 9.0, "tira_mancha": 0.0, "apaga_janelas": 1.0, "copas_nuas": 0.8, "janelas_dele": 0.9},
+    "nevoeiro": {"chao": "#5C6B63", "tinge": 0.42, "brilho": "#000000", "pulso_s": 0, "luz": "#B4C8B8", "luz_vezes": 0.8, "neblina": "#74897A", "nevoa": [14, 26],
+      "borda_m": 12.0, "tira_mancha": 0.0, "apaga_janelas": 0.0, "copas_nuas": 0.0, "janelas_dele": 0.0},
+    "lumes": {"chao": "#000000", "tinge": 0.0, "brilho": "#000000", "pulso_s": 0,
+      "borda_m": 3.0, "tira_mancha": 1.0, "apaga_janelas": 0.0, "copas_nuas": 0.0, "janelas_dele": 0.0}
+  },
+  "eventos": {
+    "transbordo": {
+      "nome": "O Transbordo", "ligado": true, "lado": "ele", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "covas": [20, 20, 40, 40, 60],
+      "raridade_da_cova": {"20": "marcado", "40": "marcado", "60": "lavrado"}, "raridade_repetido": "simples",
+      "nomes_por_queda": 3, "espanto": {"por_queda": 3, "onda_em": [0.33, 0.66], "cheio": 60, "cacada_vale": 30},
+      "gente": [4, 5], "onda": 6, "cacada": ["capataz", "miliciano", "miliciano", "garca"], "vem_de_m": 15.0, "respiro_s": 5.0, "respiro_com_nomes_s": 14.0,
+      "cova_a_m": [16, 44], "entre_covas_m": 20.0, "alcance_m": 2.4, "gasta_s": 0.8, "morte_larga": 0.5, "avisa_o_fim_s": 60, "xp_repetido_vezes": 0.5,
+      "deixa_s": 600, "deixa_raio_m": 30
+    },
+    "nevoeiro": {
+      "nome": "Nevoeiro dos roçadores", "ligado": true, "lado": "ele", "tamanho": "pequeno", "dura_s": 90, "raio_m": 30, "toques": 3, "toque_s": 20, "toque_a_m": [14, 19], "chega_m": 2.6,
+      "bate_a_cada_s": 2.6, "perdidos": [0, 3], "vem_de_m": 9.0, "longe_de_cidade_m": 20, "xp": 25, "xp_repetido_vezes": 0.5,
+      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "marcado"}}, "premio_repetido": {"item": 1, "raridade_minima": "simples"}
+    },
+    "lumes": {
+      "nome": "Lumes à janela", "ligado": true, "lado": "gente", "tamanho": "pequeno", "dura_s": 90, "janelas": 5, "acende_a_cada_s": 0.7, "luz_m": 6.5, "gente": 4, "tipos": {"vizinha": 50, "ajudante": 50},
+      "ate_m": 90, "alcance_m": 2.6, "apaga_s": 0.7, "raio_m": 14, "xp": 25, "xp_repetido_vezes": 0.5
+    }
+  }
+}

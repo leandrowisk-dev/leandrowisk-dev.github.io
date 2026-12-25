@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _cidades, _paisagens, _lugares, _avisos, _sons]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons]:
 		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -359,6 +359,45 @@ func _guerra() -> void:
 	await _esperar(1.5)
 	await _passo("Guerra: outra leva", 1, func() -> void: _p.guerra.chegar_leva(), 2.0)
 	print("GRUPO leva %d, estado %s" % [_p.guerra.leva, _jogo.call("estado")])
+	await _limpar()
+
+
+## Do aviso ao fim do rasto, e os dois pequenos.
+func _eventos() -> void:
+	var chama := func(qual: String, a: Variant = null) -> void:
+		if a == null:
+			_jogo.call(qual)
+		else:
+			_jogo.call(qual, a)
+	_jogo.call("prova", "tomada", "casal_do_souto")
+	_p.sem_luta = 99.0
+	_p.levar_para(Regiao.em3(_p.regiao.lugar("casal_do_souto").quarteiroes[0]["c"]))
+	await _esperar(6.0)
+	await _passo("Evento: a praça, antes de tudo", 1, func() -> void: pass, 4.0)
+	await _duas("Evento: aviso, veios na terra", chama.bind("comecar_evento", "transbordo"), 4.0)
+	await _passo("Evento: a terra transborda", 1, chama.bind("faltam_ao_evento", 0.1), 6.0)
+	_f.protegido = true
+	await _passo("Evento: nomes", 1, chama.bind("dar_nomes", 60), 1.0)
+	await _passo("Evento: a cova", 1, chama.bind("ir_ao_alvo_do_evento"), 2.0)
+	await _passo("Evento: dá os nomes", 1, func() -> void: _p.regente.agora.valer(), 1.5)
+	await _passo("Evento: escolhe o encaixe", 1, func() -> void: _jogo.call("_escolheu_cartao", 2), 1.0)
+	chama.call("encher_o_espanto")
+	await _passo("Evento: vem gente", 1, func() -> void: pass, 14.0)
+	await _passo("Evento: no mapa", 1, func() -> void: _jogo.call("_escolher", "mapa"), 0.7)
+	_jogo.call("_fechar_mapa")
+	await _passo("Evento: assenta e fica o rasto", 1, chama.bind("faltam_ao_evento", 0.1), 8.0)
+	await _passo("Evento: o rasto some", 1, chama.bind("falta_ao_rasto", 0.1), 6.0)
+	await _limpar()
+	await _passo("Evento: lumes à janela", 1, chama.bind("comecar_evento", "lumes"), 5.0)
+	chama.call("ir_ao_alvo_do_evento")
+	await _passo("Evento: apaga uma janela", 1, func() -> void: _p.regente.agora.valer(), 1.5)
+	await _passo("Evento: lumes acabam", 1, chama.bind("faltam_ao_evento", 0.1), 2.0)
+	await _limpar()
+	_jogo.call("por_em", 90, 105)
+	await _esperar(3.0)
+	await _passo("Evento: nevoeiro", 1, chama.bind("comecar_evento", "nevoeiro"), 6.0)
+	await _passo("Evento: uma batida", 1, chama.bind("ir_ao_alvo_do_evento"), 3.0)
+	await _passo("Evento: nevoeiro acaba", 1, chama.bind("faltam_ao_evento", 0.1), 5.0)
 	await _limpar()
 
 

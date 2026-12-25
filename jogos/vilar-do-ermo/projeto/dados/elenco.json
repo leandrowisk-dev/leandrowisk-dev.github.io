@@ -342,11 +342,15 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "b7d86761f88c7272831ee2d1b15598d819467142",
+      "commit": "f290b5d1fded5d1f2d59e77efd84411cd25b4368",
       "soltos": [
         "flecha"
       ],
-      "enxuto": true
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop"
+      ]
     },
     "soltos": {
       "flecha": "res://elenco/sancha-rodrigues/flecha_leve.glb"

@@ -26,6 +26,15 @@ func _ready() -> void:
 	Eventos.coluna_chegou.connect(func(_c: String, _n: int) -> void: _conta["avisos"].append(roundi(_j.tempo)))
 	Eventos.trama_acabou.connect(func(como: String, c: String) -> void:
 		_conta["fins"].append([roundi(_j.tempo), como, c]))
+	Eventos.evento_avisou.connect(func(_i: String) -> void: _conta["avisos"].append(roundi(_j.tempo)))
+	Eventos.evento_comecou.connect(func(id: String) -> void: _conta["eventos"].append({"id": id, "t": roundi(_j.tempo), "inteiro": _j.regente.agora.inteiro, "soltou": _j.regente.agora.soltou, "como": "", "nomes": 0,}))
+	Eventos.evento_andou.connect(func(_i: String, que: String) -> void:
+		if que in ["cova", "cacada", "cacada_caiu"]:
+			_conta["eventos"][-1][que] = int(_conta["eventos"][-1].get(que, 0)) + 1)
+	Eventos.nomes_soltos.connect(func(_o: Vector3, n: int) -> void: _conta["eventos"][-1]["nomes"] += n)
+	Eventos.evento_acabou.connect(func(_i: String, como: String) -> void:
+		_conta["eventos"][-1]["como"] = como
+		_conta["eventos"][-1]["fim"] = roundi(_j.tempo))
 	Eventos.vale_tomado.connect(func() -> void: _conta["vale"] = roundi(_j.tempo))
 	Eventos.vale_calou.connect(func(cartao: String) -> void: _conta["calou"].append([roundi(_j.tempo), cartao]))
 	Eventos.leva_chegou.connect(func(n: int) -> void: _conta["levas"].append([roundi(_j.tempo), n]))
@@ -82,7 +91,7 @@ func _anotar_tentativas() -> void:
 
 func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	seed(semente)
-	_conta = {"tramas": [], "avisos": [], "fins": [], "calou": [], "levas": [], "tomou": [], "mortes": [], "fogo": [], "reconquista": [], "pecas": 0, "vale": -1, "donas": [], "guerra_s": 0.0, "pecas_na_guerra": 0}
+	_conta = {"tramas": [], "avisos": [], "fins": [], "calou": [], "levas": [], "tomou": [], "mortes": [], "fogo": [], "reconquista": [], "pecas": 0, "vale": -1, "donas": [], "guerra_s": 0.0, "evento_s": 0.0, "livre_s": 0.0, "eventos": [], "pecas_na_guerra": 0}
 	_tentativa = {}
 	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
 	add_child(_j)
@@ -102,6 +111,10 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 			if _na_guerra():
 				_guerra_em = Engine.get_physics_frames()  # o prêmio cai quando ela acaba
 				_conta["guerra_s"] += 0.1
+			elif _j.regente.agora and _j.regente.agora.correndo() and _j.regente.agora.dentro(_j.frade.position):
+				_conta["evento_s"] += 0.1
+			elif _j.mundo.conquistas() > 0:  # depois da primeira cidade: nem guerra nem evento a pedir por ele
+				_conta["livre_s"] += 0.1
 		if _j.tempo >= marca:
 			marca += 600.0
 			_conta["donas"].append("".join(["casal_do_souto", "vilar_do_ermo", "pedralva"].map(func(id: String) -> String: return id[0].to_upper() if _j.mundo.tomado(id) else "-")))

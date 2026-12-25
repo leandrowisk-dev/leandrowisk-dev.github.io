@@ -78,6 +78,17 @@ func _ready() -> void:
 		if como != "debandou":
 			Som.tocar("cortejo", -3.0, 0.0))
 	Eventos.no_lugar.connect(_no_lugar)
+	Eventos.evento_avisou.connect(func(_i: String) -> void: Som.tocar("pedra_arrasta", 1.0, 0.0))
+	Eventos.evento_comecou.connect(func(id: String) -> void: Som.tocar(NO_EVENTO[id][0], NO_EVENTO[id][1], 0.0))
+	Eventos.evento_andou.connect(func(_i: String, que: String) -> void:
+		if NO_EVENTO.has(que):
+			Som.tocar(NO_EVENTO[que][0], NO_EVENTO[que][1], 0.0))
+	Eventos.evento_acabou.connect(func(_i: String, como: String) -> void:
+		if como != "feito":
+			Som.tocar("sopro", -6.0, 0.0))
+	Eventos.nomes_soltos.connect(func(_o: Vector3, _n: int) -> void: _espacado("espanto", -11.0, 0.3))
+	Eventos.fome_encheu.connect(func() -> void: Som.tocar("erguer", -2.0, 0.0))
+	Eventos.evento_pedido.connect(func(_i: String) -> void: Som.tocar("campainha", 0.0, 0.0))
 	Eventos.lugar_usado.connect(func(_n: String, _p: String) -> void: Som.tocar("achado", -2.0, 0.0))
 	Eventos.noticia.connect(func(_t: String) -> void: Som.tocar("colher", -12.0))
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
@@ -87,6 +98,10 @@ const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], 
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["pronta", -8.0],
 	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "comporta": ["lenha", -2.0], "marca_passa": ["mo_passa", -5.0],
 	"compasso_certo": ["cova", 0.0], "compasso_errado": ["recusa", -2.0]}
+
+
+const NO_EVENTO := {"transbordo": ["cortejo", 2.0], "nevoeiro": ["mo_passa", 1.0], "lumes": ["pronta", -2.0], "onda": ["alerta", -1.0], "cacada": ["corno", 0.0], "cacada_caiu": ["cortejo", 0.0],
+	"cova": ["cova", 2.0], "bate": ["mo_passa", -1.0], "achou": ["cova", -1.0], "acendeu": ["pronta", -8.0], "apagou": ["sopro", 0.0]}
 
 
 func _no_lugar(que: String, _onde: Vector3) -> void:

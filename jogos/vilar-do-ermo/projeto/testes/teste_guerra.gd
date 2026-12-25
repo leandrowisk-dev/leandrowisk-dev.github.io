@@ -802,6 +802,11 @@ func teste_cortar_a_ultima_marcha_avisa_que_o_fogo_continua() -> void:
 		return not g.coluna.ativa(), 20.0), "não acabou")
 	igual([_fatos[-1][0], g.fogo.aceso(), g.revelado, g.ultima], ["marcha", true, true, true], "o fogo fica, à vista")
 	hud.voz.calar()
+	# há menos de 90 s do cartaz da marcha, diz-se numa linha; passados, em cartaz
+	igual(g.recado.grande, false, "cartaz logo a seguir a outro")
+	g.recado.ha = INF
+	g.recado.falou()
+	falas._da_guerra("fica_o_fogo", CASAL, 0)
 	confere(await _ate(func() -> bool:
 		j.sem_luta = 5.0
 		return hud.faixa.texto() != "", 6.0), "nenhum recado")

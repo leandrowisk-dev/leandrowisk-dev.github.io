@@ -225,6 +225,12 @@ func tintas() -> Array:
 	return _tinta.keys()
 
 
+## Um número da paleta do evento, em todos os materiais do mundo.
+func tingir(qual: String, valor: Variant) -> void:
+	for nome: String in ["casario", "chao", "folhagem"]:
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter(qual, valor)
+
+
 func amostra(tinta: String, onde: Vector3) -> Node3D:
 	var m := PedreiroMundo.Massa.new()
 	for v: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:

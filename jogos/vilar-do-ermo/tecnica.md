@@ -29,6 +29,14 @@ Quem depende de quem em `jogo/`:
 | `coluna.gd` | Quem marcha: `sair(de, para, tipos, forca, peso)`, estrada, praça. Longe é uma conta de metros; perto monta o `Bando`. `Coluna.ID` serve de destino no mapa |
 | `guerra.gd` | A vila que não se rende: quantos são, quando tramam, contra quem, o que acontece à cidade, trégua e levas (ver A guerra) |
 | `fogo_de_reuniao.gd` | O acampamento de quem se junta: um `Bando` parado e o gesto de apagar. `FogoDeReuniao.ID` serve de destino |
+| `regente.gd` | Dá a vez aos eventos: um de cada vez, saco sem repetir, prazos só com sossego, Fome, alívio, rasto (ver Eventos do mundo) |
+| `vez_do_recado.gd` | Um cartaz a cada 90 s, para a guerra, a coluna e os eventos: `pode()` antes de começar, `falou()` antes de avisar |
+| `eventos/evento_do_mapa.gd` | Base de um evento: aviso, relógio, gente que vem, fim, save. `EventoDoMapa.ID` serve de destino no mapa |
+| `eventos/transbordo.gd`, `nevoeiro_dos_rocadores.gd`, `lumes_a_janela.gd` | Um evento cada. Só regra |
+| `textos_dos_eventos.gd` | Todo texto dos eventos |
+| `mundo/cores_do_evento.gd` | Leva o evento à terra: pinta dois canais da mancha, anima a paleta e cobre o céu |
+| `arte/sinais_do_evento.gd` | As covas do Transbordo e as luzes no chão |
+| `interface/medidor_do_evento.gd`, `ponta_do_evento.gd` | Nome, relógio, nomes e Espanto no alto; a seta para quem está fora da zona |
 | `guarnicao.gd` | A guarda de uma cidade dele: lacaios, raiz, quantos aguenta |
 | `textos_da_guerra.gd` | Todo texto da guerra: recados, linha da tela, mapa, cartão |
 | `habito.gd` | Do dano da última conquista tira o hábito, troca gente nos quarteirões livres e dá a frase |
@@ -164,6 +172,16 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 - Feitio ou localidade nova: uma linha em `feitios` ou `localidades`. `ligada: false` tira só aquele; a de cima tira a guerra inteira.
 - Save: tudo em `guerra` (sem subir a versão). Save antigo não a tem: `Guerra.herdar` faz da gente do tributo a guarda; a quem já tinha as três dá guarda e raiz cheias, e marca a última reunião para `save_zerado_s`.
 
+### Eventos do mundo (`eventos.json`, `jogo/regente.gd`; o desenho está em `eventos.md`)
+- Evento novo: uma linha em `eventos`, uma em `paletas`, uma classe em `jogo/eventos` e o caso dela em `Regente._novo`. `ligado: false` tira só aquele; `ligados: false` tira todos.
+- **Mancha com quatro canais** (`mundo/corrupcao.gd`): r = tomado, g = janelas mortas, b = evento, a = rasto. O canal guarda a distância até à borda, e a paleta diz até onde vai (`ev_cresce`):
+  crescer e encolher é mudar um número, não repintar. r e g ninguém toca, por isso tudo volta como era. Com a paleta a zero, 15 vistas saíram iguais ponto a ponto às de antes.
+- `CoresDoEvento` traduz a paleta em quatro números de sombreador (`ev_chao`, `ev_brilho`, `ev_mais`, `ev_cresce`), por `Blocos.tingir`. O céu é uma camada: `Ceu.cobrir(paleta, quanto)`, com `luz_minima`.
+- Quem quer começar algo com cartaz pergunta a `guerra.recado.pode()`. O que acontece a meio e cai dentro dos 90 s sai numa linha (`Conselhos._alto`).
+- Na beira da tela, no máximo `marcas_na_beira` (2), por urgência: `Hud._so_as_urgentes`.
+- Transbordo: com nomes que já pagam uma cova, a gente demora `respiro_com_nomes_s` a vir, e à beira dela (8 m) não vem. Sem isso ninguém chegava lá: o piloto juntou 300 nomes e não gastou nenhum.
+- Save: `evento`, `rasto` e `saco` no mundo; `fome` e `recordes` no herói. Sem subir a versão: save antigo abre sem eles.
+
 ## O que mudou em `nucleo/`
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
@@ -190,7 +208,7 @@ abertura, tudo é desenhado uma vez por baixo do pano, na câmera e na luz do jo
 - `Shader.new()` por objeto monta um programa por objeto. Divida um só, como `aviso_no_chao.gd`.
 - O robô pula a espera (`Aquecimento.depressa`); o passo `{"carregando": true}` no roteiro a mostra no ritmo de verdade.
 
-Medir na página exportada, no Chromium: `python3 jogos/vilar-do-ermo/medir_primeiro_uso.py [--nome depois] [--so jogando]`; `--comparar antes,depois`.
+Medir na página exportada, no Chromium: `python3 jogos/vilar-do-ermo/medir_primeiro_uso.py [--nome depois] [--so jogando]`; `--comparar antes,depois`. Só os eventos: `--so eventos --uma-vez`.
 O que vale em qualquer aparelho é a conta de programas montados durante o jogo, que tem de ser 0. Os milissegundos são do desenho por processador.
 
 | Chromium daqui, desenho por processador | Antes | Depois |
@@ -238,6 +256,8 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega,
   da guerra: tomada(id), com_guarda(id, lacaios, raiz), apressar (a fase muda já), longe, no_mosteiro, ao_fogo(m), limpar_fogo(ficam), ao_marco(id), gente_no_mato(n), ha_tanto(id, s), inimigo_novo(tipo, m), derrubar_o_novo, garca_recua(m), marcham_ja),
   lugares do campo: lugar_de_fora(id, m), no_ponto(id, "laje/1"), proxima_cova, cova_errada, ao_pe_do_veio, no_meio, quase_tudo_quebrado, comporta_quase, forno_quase, sem_guarda, na_vista_da_ronda, mapa_andado, no_mapa(id);
+  eventos: `comecar_evento(id)`, `faltam_ao_evento(s)`, `falta_ao_rasto(s)`, `dar_nomes(n)`, `encher_o_espanto`, `dar_fome(n)`, `ir_ao_alvo_do_evento`, `limpar_a_luta`, `sossegar_o_recado`, `sem_encontros`
+  (e para conferir: `evento` ("transbordo corre"), `rasto`, `nomes`, `nomes_abaixo_de_60`, `cacada`, `aviso_no_chao`, `elites`, `janelas_acesas`);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
 - Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
 
@@ -296,20 +316,20 @@ Mediano: `dano_por_forca` 0,40 derruba o 4º quarteirão de Pedralva em segundo 
 Perfis: `impede` (corta marchas), `reconquista` (ignora, e 10 min depois vai buscar), `ignora`, `maior`, `derruba` (apaga fogos), `nomes`. Uma linha `GUERRA {json}` por jogo.
 
 6 jogos de 60 min por célula; mediano / iniciante. Tempo na guerra = depois da 1ª conquista. O piloto joga melhor que gente: nunca se perde e decide na hora.
-| Perfil | Tramas por 20 min | Quedas por hora | Mortes por hora | Tempo na guerra | "O vale é seu", min | Peças por min |
-|---|---|---|---|---|---|---|
-| Impede (corta marchas) | 2,7 / 2,4 | 0 / 0,2 | 0,8 / 3,3 | 11 / 12% | 16 a 19 / 20 a 24 | 0,98 / 0,96 |
-| Derruba (apaga fogos) | 2,5 / 2,2 | 0 / 0 | 1,0 / 2,5 | 18 / 17% | 19 a 29 / 21 a 27 | 1,13 / 1,12 |
-| Só defende a maior | 2,1 / 1,9 | 1,3 / 1,5 | 1,0 / 3,2 | 7 / 9% | 16 a 18 / 19 a 22 | 0,86 / 0,92 |
-| Ignora e reconquista | 2,1 / 1,9 | 1,7 / 2,2 | 1,3 / 3,5 | 12 / 12% | 16 a 18 / 19 a 22 | 0,91 / 0,87 |
-| Ignora tudo | 1,8 / 1,6 | 1,5 / 1,7 | 1,0 / 3,2 | 2 / 2% | 16 a 18 / 19 a 22 | 0,71 / 0,73 |
-| Arranca os nomes | 0,9 / 0,7 | 0 / 0 | 3,2 / 6,3 | 6 / 7% | 19 a 21 / 22 a 29 | 0,60 / 0,70 |
+| Perfil | Tramas por 20 min | Quedas por hora | Mortes por hora | Tempo na guerra | Minutos em evento por hora | Minutos livres por hora | Peças por min |
+|---|---|---|---|---|---|---|---|
+| Impede (corta marchas) | 2,5 / 2,3 | 0,2 / 0,2 | 0,7 / 4,3 | 14 / 11% | 6 / 6 | 40 a 51 / 39 a 54 | 1,18 / 1,10 |
+| Derruba (apaga fogos) | 2,4 / 2,0 | 0 / 0,2 | 1,5 / 5,3 | 22 / 23% | 13 / 10 | 31 a 38 / 32 a 40 | 1,33 / 1,20 |
+| Só defende a maior | 2,1 / 1,8 | 0,8 / 2,2 | 1,8 / 5,3 | 10 / 19% | 14 / 12 | 31 a 50 / 30 a 44 | 1,03 / 1,18 |
+| Ignora e reconquista | 1,7 / 1,6 | 1,8 / 2,2 | 1,7 / 5,5 | 14 / 15% | 18 / 15 | 27 a 39 / 32 a 43 | 1,15 / 1,05 |
+| Ignora tudo | 1,2 / 1,3 | 1,7 / 1,7 | 1,5 / 4,5 | 1 / 1% | 16 / 14 | 38 a 49 / 42 a 51 | 0,93 / 0,91 |
+| Arranca os nomes | 0,8 / 0,6 | 0 / 0 | 2,2 / 8,7 | 6 / 9% | 21 / 13 | 34 a 37 / 39 a 45 | 0,96 / 0,79 |
 
-Peças de "derruba", "ignora e reconquista" e "ignora tudo" medidas depois do acerto de 2026-12-25 (fogo dá 3, defender na praça dá 1); o resto da tabela é de antes, e "impede", "maior" e "nomes" também.
-**Perder de propósito:** reconquistar ÷ apagar fogos = 0,804 / 0,777 (era 0,93 / 0,84; meta até 0,8). Tirando o que ganha quem não faz nada: 0,47 / 0,36.
-A conta é a do total, e não só das peças da guerra: o que se perde com a cidade é tributo, que cai fora da guerra; só com as da guerra, quem perde e retoma pareceria ganhar mais.
+Medido com os eventos ligados, o fogo a 3 peças, a marcha a 2 e a praça a 1 (2026-12-25). "Livre" = depois da 1ª cidade, sem guerra nem zona de evento; o mínimo do desenho é 20.
+**Perder de propósito:** reconquistar ÷ apagar fogos = 0,865 / 0,875 (era 0,804 / 0,777; meta até 0,8). Tirando o que ganha quem não faz nada: 0,56 / 0,48 (era 0,47 / 0,36).
+Eventos por hora: Transbordo 2 a 4 (perto de metade solto por ele), Lumes 0 a 6, Nevoeiro 0 a 3. Por Transbordo, 165 a 232 nomes e 2 a 4 covas; uma a duas caçadas. O piloto vai a todos.
 
-Apagar o fogo: 39 de 39 e 35 de 35; a última reunião de quem arrancou os nomes, 12 de 12 e 12 de 13. Reconquista cedo (menos de 4 min): 8 de 8 e 10 de 10; tarde (mais de 8): 8 de 10 e 8 de 10.
+O que segue foi medido antes dos eventos. Apagar o fogo: 39 de 39 e 35 de 35; a última reunião de quem arrancou os nomes, 12 de 12 e 12 de 13. Reconquista cedo (menos de 4 min): 8 de 8 e 10 de 10; tarde (mais de 8): 8 de 10 e 8 de 10.
 Primeira trama, para quem não faz nada: o Casal aguentou em 24 de 24 (12 jogos de quem ignora, 12 de quem ignora e reconquista).
 Só quem apaga fogos ou arranca os nomes cala o vale: a primeira trégua vem aos 24 a 37 min (mediano) e 27 a 33 (iniciante).
 Até a primeira conquista nada mudou com a guerra: mediano, Casal 2,3 a 2,4 min antes e depois, nível 3; Vilar 5,8 e 6,0; iniciante, Casal 2,8 a 2,9 e 2,9 a 3,0.
@@ -330,7 +350,18 @@ Covas: o iniciante acerta em 8 de 20.
 - Coluna em cena, com 8 deles e 5 lacaios: 122 desenhos, 166 mil triângulos.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.
-- Página: **41,4 MB com os níveis 0 a 6 e a guerra** (era 45,0 só com 0 a 3). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e
-  `addons/pagina_leve`, só no pacote exportado: relevo e brilho com 256 pixels; nas peças de kit, cor 256, brilho 128, e relevo 128 em bota, luva e calça.
-  Cada textura pesa pelo tamanho, não pelo desenho. Os níveis 4 a 6 custam perto de 6 MB e ainda não caem no jogo: primeiros candidatos a pacote separado.
+- Com o Transbordo na praça de Pedralva (roteiro `peso-transbordo`): 102 desenhos, 131 mil triângulos, 8 inimigos e 7 lacaios.
+- Página: **38,2 MB** (era 46,7; teto 50, meta 42). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e `addons/pagina_leve`, só no pacote exportado:
+  as imagens do elenco viram webp com perda (cor e emissão até 512, relevo e brilho até 256). Pesam menos no pacote; na memória de vídeo contam como imagem sem compressão.
+- A página (`estudio-jogos/web/index.html`) guarda os pedaços em **texto denso**: 13 bits em cada 2 letras, 23% de sobra em vez dos 33% do base64. Vale para todo jogo exportado daqui em diante.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.
+
+### Crescer além de um pacote (plano, nada construído)
+**A página de hoje não permite:** baixa e junta todos os pedaços antes de abrir o jogo. Falta pouco, e a Godot já aceita `.pck` com o jogo a correr (provado: `estudio-jogos/guias/godot.md`, "Pacote separado na web").
+1. **Base** (abre já): motor, vale, Venâncio nos níveis 0 a 3, gente de hoje. **Por classe:** corpo, sete kits, lacaios dela (perto de 6 a 8 MB). **Por região:** texturas, casas e gente só dali (2 a 4 MB).
+2. **Exportar:** uma predefinição por pacote, com filtro de recursos; `exportar.py` parte cada `.pck` como já parte o principal, com a versão do jogo no nome.
+3. **Página:** `remontar(nome)` à vista do jogo. Ele pede por `JavaScriptBridge`, a página junta os pedaços e grava em `user://`; `ProjectSettings.load_resource_pack` abre. Pacote de outra versão é recusado.
+4. **Quando pedir:** a classe, ao escolher o herói; a região, a 150 m da saída do vale ou ao marcar a viagem, atrás do mapa. Sem rede, o jogo diz isso e fica onde está.
+5. **Cuidados:** o que chega passa pelo aquecimento na tela da viagem, senão engasga; save que pede pacote ausente abre no mosteiro com o corpo base.
+6. **Limite por conferir:** se o teto de 50 MB é da página inteira, os pacotes têm de morar noutra página ou ficheiro, e só aí se ganha espaço. Conferir antes de construir.
+Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.

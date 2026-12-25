@@ -30,6 +30,10 @@ var classe := Classe.inicial():
 var espacos: Array[String] = []
 ## Parados no valor inicial até a árvore entrar.
 var atributos: Dictionary = {}
+## Quedas longe de chão frio: cheia, ele pode soltar o Transbordo. Não se perde.
+var fome := 0
+## O melhor que já fez de cada coisa ("nomes" = num Transbordo só).
+var recordes: Dictionary = {}
 ## Efeitos das peças, da árvore e das joias.
 var registro := Registro.new()
 ## Peças que este jogo não sabe ler (nome mudou, versão mais nova): esperam aqui, nunca somem.
@@ -274,7 +278,7 @@ func ganho_ao_vestir(item: Dictionary) -> float:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "graus": graus.duplicate(), "treinos": treinos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "calor_fixo": calor_fixo, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true)}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -292,6 +296,8 @@ func from_dict(d: Dictionary) -> void:
 	pontos = maxi(int(d.get("pontos", 0)), 0)
 	calor_fixo = int(d.get("calor_fixo", 0))
 	contas_ganhas = maxi(int(d.get("contas_ganhas", 0)), 0)
+	fome = clampi(int(d.get("fome", 0)), 0, int(Dados.tabela("eventos")["fome"]["cheia"]))
+	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
 	ja_tomou.assign((d.get("ja_tomou", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	graus = {}
 	treinos = {}

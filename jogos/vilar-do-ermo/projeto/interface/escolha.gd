@@ -47,6 +47,17 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> voi
 		_cartao(i, Itens.nome(item), Itens.raridade(item), Itens.cor(item), linhas, item)
 
 
+## Os nomes que deu pagam uma peça: ele diz para onde. A do corpo aparece ao lado, para comparar.
+func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
+	var nome: String = Dados.tabela("rpg")["itens"]["raridades"][raridade]["nome"]
+	_abrir("Os nomes deram uma peça", "%s. Escolha para onde" % nome)
+	_fila.columns = 2 if size.y > size.x else 3
+	for i in Itens.ENCAIXES.size():
+		var e := Itens.ENCAIXES[i]
+		var tem: Variant = heroi.equipado.get(e)
+		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: %s" % Itens.nome(tem) if tem else "Nada no corpo", Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
+
+
 func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
 	_abrir("O que fazer com %s?" % lugar, "Só muda se a perder" if not de_novo else "É sua outra vez")
 	var t: Dictionary = regra["tributo"]
@@ -71,9 +82,11 @@ func _abrir(titulo: String, sub: String) -> void:
 	show()
 
 
-func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}) -> void:
+func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}, baixo := false) -> void:
 	var em_pe := size.y > size.x
 	var b := FichaDoHeroi.botao("", 20, Vector2(600, 340 if not item.is_empty() else 250) if em_pe else Vector2(350 if not item.is_empty() else 450, 360))
+	if baixo:
+		b.custom_minimum_size = Vector2(300 if em_pe else 350, 190)
 	b.name = "Opção %d" % (i + 1)
 	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(e, Estilo.caixa(Color(0.1, 0.09, 0.095, 0.97), cor, 14, 4, 6))

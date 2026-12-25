@@ -12,13 +12,13 @@ const H1 := "h1"
 ## O que anda com o herói de um mundo para outro.
 const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 ## O que é do mundo inteiro, e não de uma região.
-const DO_MUNDO: Array[String] = ["tempo", "mortes"]
+const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "brasa": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
-	"conselhos": [], "venceu": false}
+	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "graus": {}, "treinos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
-	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": []}
+	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -142,7 +142,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	var regiao: String = p["mundo"].get("regiao", _r()["regiao_padrao"])
 	var mundo := {"regiao": regiao, "regioes": {}}
 	for campo in DO_MUNDO:
-		mundo[campo] = p.get(campo, 0)
+		mundo[campo] = p.get(campo, TIPOS[campo])
 	var conselhos: Variant = p.get("conselhos", [])
 	for campo: String in ["heroi", "venceu", "brasa", "conselhos"] + DO_EXERCITO + DO_MUNDO:
 		p.erase(campo)
@@ -163,7 +163,7 @@ static func da_partida(d: Dictionary) -> Dictionary:
 	for campo in DO_EXERCITO:
 		p[campo] = exercito.get(campo, 0)
 	for campo in DO_MUNDO:
-		p[campo] = mundo.get(campo, 0)
+		p[campo] = mundo.get(campo, TIPOS[campo])
 	p["venceu"] = heroi.get("vale_tomado", false)
 	p["brasa"] = heroi.get("brasa", 0)
 	p["conselhos"] = d.get("conselhos", [])

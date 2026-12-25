@@ -183,6 +183,20 @@ func so_comuns() -> void:
 			m.erase("era")
 
 
+## Gente armada que vem de `de_m` metros à volta de `centro`. Quem chama acorda-os.
+static func vindo_de(da_luta: Luta, o_id: String, centro: Vector3, a_forca: int, tipos: Array[String], de_m: float, sorte: RandomNumberGenerator) -> Bando:
+	var b := Bando.novo(da_luta, o_id, Vector2(centro.x, centro.z), a_forca)
+	b.entram_com = tipos.size()
+	for t in tipos:
+		var onde := centro
+		for k in 14:
+			onde = centro + Vector3(de_m, 0, 0).rotated(Vector3.UP, sorte.randf_range(0, TAU))
+			if (da_luta.terreno as TerrenoMundo).livre(onde, 0.45) and (da_luta.terreno as TerrenoMundo).folga(onde) > 0.45:
+				break
+		b.por(t, Vector2(onde.x, onde.z))
+	return b
+
+
 static func sortear_de(sorte: RandomNumberGenerator, pesos: Dictionary) -> String:
 	var total := 0.0
 	for t: String in pesos:

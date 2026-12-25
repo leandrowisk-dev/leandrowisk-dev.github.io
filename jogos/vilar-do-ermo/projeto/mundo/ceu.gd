@@ -1,12 +1,20 @@
 class_name Ceu
 extends Node3D
 ## Sol, luz do ambiente e neblina. Escurece e esfria em quatro passos, conforme o mundo vai sendo tomado.
+## Por cima deles, uma camada: o céu do evento de agora (`cobrir`). Tirada a camada, volta exatamente o passo de baixo.
 
 const MUDA_S := 4.0
+const FORCA_DO_SOL := 1.12
+const NEVOA := Vector2(17.0, 46.0)
 
 var sol := DirectionalLight3D.new()
 var ar := Environment.new()
 var passo := -1
+## O céu do passo de agora, sem a camada: {propriedade: valor}.
+var _base: Dictionary = {}
+var _capa: Dictionary = {}
+var _quanto := 0.0
+var _anda: Tween
 var _passos: Array = Dados.tabela("mundo")["corrupcao"]["mundo"]["ceu"]
 
 
@@ -23,8 +31,6 @@ func _ready() -> void:
 	ar.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	ar.fog_enabled = true
 	ar.fog_mode = Environment.FOG_MODE_DEPTH
-	ar.fog_depth_begin = 17.0
-	ar.fog_depth_end = 46.0
 	ar.fog_density = 0.85
 	var mundo := WorldEnvironment.new()
 	mundo.environment = ar
@@ -47,12 +53,39 @@ func mudar(quanto: float, na_hora := false) -> void:
 	# a neblina do arquivo é a cor do ar claro; aqui ela é funda, para as figuras saltarem do cenário
 	var fundo := bruma * 0.27
 	fundo.a = 1.0
-	var alvos := [[sol, "light_color", luz], [sol, "light_energy", 1.12 * float(p["forca_da_luz"])], [ar, "background_color", fundo * 0.8], [ar, "fog_light_color", fundo],
-		[ar, "ambient_light_color", Color(0.6, 0.63, 0.75).lerp(bruma, 0.3)], [ar, "ambient_light_energy", 0.62 + 0.12 * float(p["forca_da_luz"])]]
+	var alvos := {"sol:light_color": luz, "sol:light_energy": FORCA_DO_SOL * float(p["forca_da_luz"]), "ar:background_color": fundo * 0.8, "ar:fog_light_color": fundo,
+		"ar:ambient_light_color": Color(0.6, 0.63, 0.75).lerp(bruma, 0.3), "ar:ambient_light_energy": 0.62 + 0.12 * float(p["forca_da_luz"]),
+		"ar:fog_depth_begin": NEVOA.x, "ar:fog_depth_end": NEVOA.y}
+	if _anda:
+		_anda.kill()
 	if na_hora or not is_inside_tree():
-		for a: Array in alvos:
-			(a[0] as Object).set(a[1], a[2])
+		_base = alvos
+		_aplicar()
 		return
-	var t := create_tween().set_parallel()
-	for a: Array in alvos:
-		t.tween_property(a[0], NodePath(a[1] as String), a[2], MUDA_S)
+	var antes := _base.duplicate()
+	_anda = create_tween()
+	_anda.tween_method(func(f: float) -> void:
+		for a: String in alvos:
+			_base[a] = alvos[a] if f >= 1.0 else lerp(antes[a], alvos[a], f)
+		_aplicar(), 0.0, 1.0, MUDA_S)
+
+
+## A camada do evento: `paleta` de eventos.json, `quanto` de 0 (nada) a 1.
+func cobrir(paleta: Dictionary, quanto: float) -> void:
+	if quanto <= 0.0 and _quanto <= 0.0:
+		return
+	_quanto = quanto
+	_capa = {}
+	if quanto > 0.0:
+		var luz := Color(paleta["luz"] as String)
+		var bruma := Color(paleta["neblina"] as String)
+		_capa = {"sol:light_color": luz, "ar:background_color": bruma * 0.7, "ar:fog_light_color": bruma, "ar:ambient_light_color": Color(0.6, 0.63, 0.75).lerp(luz, 0.6),
+			"sol:light_energy": maxf(float(_base["sol:light_energy"]) * float(paleta["luz_vezes"]), FORCA_DO_SOL * float(Dados.tabela("eventos")["luz_minima"])),
+			"ar:fog_depth_begin": float(paleta["nevoa"][0]), "ar:fog_depth_end": float(paleta["nevoa"][1])}
+	_aplicar()
+
+
+func _aplicar() -> void:
+	for a: String in _base:
+		var v: Variant = lerp(_base[a], _capa[a], _quanto) if _capa.has(a) else _base[a]
+		(sol if a.begins_with("sol:") else ar).set(a.get_slice(":", 1), v)

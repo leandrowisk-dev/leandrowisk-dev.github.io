@@ -16,6 +16,8 @@ var corta := 0.5
 var perfil := ""
 ## Só tenta reconquistar uma cidade perdida há tantos segundos.
 var reconquista_com := 0.0
+## Vai aos eventos que estão a menos de tantos metros e fica até ao fim. 0 = só apanha os que lhe calham.
+var eventos_a := 220.0
 var _vai_cortar := false
 var _buscando := false
 var _parado_s := 0.0
@@ -84,6 +86,12 @@ func _cuidar() -> void:
 			if h.ganho_ao_vestir(j.despojos.pendente["itens"][i]) > h.ganho_ao_vestir(j.despojos.pendente["itens"][melhor]):
 				melhor = i
 		j.despojos.ficar_com(melhor)
+	elif j.despojos.pendente.has("evento"):
+		var onde := Itens.ENCAIXES[0]
+		for e in Itens.ENCAIXES:  # o que falta, ou o mais fraco
+			if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["nivel"]) < int(h.equipado[onde]["nivel"])):
+				onde = e
+		j.despojos.escolher_encaixe(onde)
 	elif not j.despojos.pendente.is_empty():
 		j.decidir(perfil == "nomes")
 	for i in range(h.bolsa.size() - 1, -1, -1):
@@ -132,6 +140,9 @@ func _seguir() -> Vector3:
 	var da_guerra := _na_guerra(c)
 	if da_guerra != Vector3.INF:
 		return da_guerra
+	var do_evento := _no_evento(c)
+	if do_evento != Vector3.INF:
+		return do_evento
 	if j.destino == "" and not ordem.is_empty() and j.mundo.vale_inteiro() or not ordem.is_empty() and _alvo_da_ordem() == "":  # nada por tomar: espera num marco
 		var casa := _marco_mais_perto()
 		return _ate(casa) if f.position.distance_to(casa) > 3.0 else Vector3.ZERO
@@ -162,6 +173,28 @@ func _na_guerra(c: Conquista) -> Vector3:
 		var praca := j.lugar_do_marco("%s/0" % g.alvo) if g.fase == Guerra.Fase.MARCHAM else g.coluna.onde()
 		return _ate(praca) if f.position.distance_to(praca) > 3.0 else Vector3.ZERO
 	return Vector3.INF
+
+
+## Nomes para a cova, passos para a batida, mão na janela. Sem nomes que cheguem, espera na zona por quem venha. INF = nada.
+func _no_evento(c: Conquista) -> Vector3:
+	var ev := j.regente.agora
+	var f := j.frade
+	if j.regente.pode_soltar(f) and j.pode_segurar_aqui():
+		j.segurar_aqui()
+	if ev == null or not ev.correndo() or ev.distancia(f.position) > eventos_a or c and c.etapa in [Conquista.Etapa.CHEFE, Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
+		return Vector3.INF
+	if ev is Transbordo and (ev as Transbordo).faltam() < 0:
+		return Vector3.INF
+	if ev.rotulo() != "" and j.uso_aqui() == ev.rotulo():
+		if _apertou <= 0.0:
+			_apertou = 1.5
+			apertar.call("usar")
+		return Vector3.ZERO
+	j.destino = EventoDoMapa.ID
+	var la := ev.alvo()
+	if la != Vector3.INF:
+		return _ate(la) if f.position.distance_to(la) > 0.8 else Vector3.ZERO
+	return _ate(ev.centro()) if not ev.dentro(f.position) or ev.distancia(f.position) > 0.0 else Vector3.ZERO
 
 
 func _e_a_maior(id: String) -> bool:
