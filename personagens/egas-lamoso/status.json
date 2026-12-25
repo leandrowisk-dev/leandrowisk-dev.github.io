@@ -38,15 +38,15 @@
     },
     "animador": {
       "inicio": "2026-12-25T08:31:17+00:00",
-      "estado": "concluido",
-      "nota": "Dez ações, cheia e leve",
-      "fim": "2026-12-25T14:54:56+00:00"
+      "estado": "correcao",
+      "nota": "Reação ao golpe e remendo da manga"
     },
     "revisor": {
       "inicio": "2026-12-25T14:54:56+00:00",
-      "estado": "em_andamento",
-      "nota": "Rodada das ações"
+      "estado": "correcao",
+      "nota": "Nove ações aprovadas; reação ao golpe fraca"
     }
   },
-  "atualizado": "2026-12-25T14:54:56+00:00"
+  "atualizado": "2026-12-25T16:20:24+00:00",
+  "rodada": 3
 }
