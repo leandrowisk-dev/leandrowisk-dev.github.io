@@ -26,8 +26,9 @@
     },
     "revisor": {
       "inicio": "2026-12-25T14:57:17+00:00",
-      "estado": "em_andamento",
-      "nota": "Foice de guerra, ombro do Cilício e andar com arma curta"
+      "estado": "concluido",
+      "nota": "Foice de guerra, ombro e arma curta aprovados",
+      "fim": "2026-12-25T15:26:07+00:00"
     },
     "props": {
       "inicio": "2026-12-25T13:59:22+00:00",
@@ -52,6 +53,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T14:57:17+00:00",
+  "atualizado": "2026-12-25T15:26:07+00:00",
   "rodada": 15
 }

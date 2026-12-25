@@ -297,3 +297,47 @@ Desenho e `LEIA.md` acertados. Confirmei o roçar de 0,01 s do cabo na saia entr
 **Como olhei.** Leitura direta dos `.glb` e cruzamento de malhas por computador, com os kits 1 a 6 e a Do Claustro: `walk-loop` quadro a quadro na cheia e de 2 em 2 na leve; `idle-loop` de 6 em 6 e de 2 em 2. Renders próprios da leve nos seis níveis, no jogo de quatro lados, em ícone e de perto na mão; da
 cheia, só o nível 1.
 **Não verifiquei:** os golpes e a corrida próprios, que não existem; a tabela do arco do braço direito; a corrida e os `attack_1` a `attack_3`, que só medi por alto na leve; `osso_na_cena`; refazer a peça ou os níveis com o `matraca.py`; engine nenhuma.
+
+## Foice, ombro do Cilício e ações de arma curta — 2026-12-25
+
+Tudo visto a 42°, a câmera do jogo.
+
+| Item | Veredito | O que trava |
+|---|---|---|
+| 1. Foice de guerra (`arma_gadanha`) | **APROVADO** | nada |
+| 2. Ombro direito do Cilício (`peito_t1b`) | **APROVADO** | nada |
+| 3. `idle_light-loop`, `walk_light-loop`, `run_light-loop` | **APROVADO** | nada |
+
+### 1. Foice
+| Item | Status | Observação |
+|---|---|---|
+| É a B que o usuário escolheu? | ✅ | Sim. Meia-lua larga, gancho fechado, calcanhar em bico, esporão, argola e corda. Fio, ponta e esporão passam a 2 mm ou menos das medidas da B; as costas, até 8 mm para fora, que é o nervo. Cada nível é o da prancha |
+| Lê-se como foice | ✅ | De frente, de costas, dos dois lados e na diagonal, a 11 mm por ponto. O lado direito é o mais fraco: arco fino, com a ponta a dobrar |
+| Seis níveis | ✅ | Os pares mais parecidos diferem 13 (1 e 2, em 255); o 3 e o 4, 20 ou mais |
+| Ações permitidas | ✅ | Nas 11, nenhum cruzamento nos quadros que medi. Lâmina e esporão a 247 mm ou mais do corpo e das peças, e a 140 ou mais do chão. Bate com o `LEIA.md` |
+| Luz da cheia | ✅ | Direita: só a lâmina acende, nada no cabo nem na pega |
+
+### 2. Ombro direito do Cilício
+| Item | Status | Observação |
+|---|---|---|
+| `attack_2`, `attack_3` | ✅ | A faixa clara que rasgava a pele sumiu, comparada com a peça de antes |
+| `shovel_smash`, `death` | ✅ | Pele inteira, cheia e leve, da pose em pé até ao chão |
+| `ult_tenebrae` | ✅ | Agora vista em imagem, 12 quadros em cada versão: a pele acompanha o braço aberto e a bainha fica toda por fora |
+
+### 3. Arma curta
+| Item | Status | Observação |
+|---|---|---|
+| Postura | ✅ | Parado sem apoio, a andar curvado, a correr inclinado: é ele, e não parece segurar um cajado |
+| Pés | ✅ | Iguais aos do `walk-loop` e do `run-loop`. No contacto andam a 0,60 e perto de 2,40 m/s: não escorregam na velocidade escrita |
+| Mãos | ✅ | A direita fecha na pega, punho direito. A esquerda vai solta, sem dedos partidos |
+| Saia | ✅ | Segue as pernas, sem furos à vista. Entra 4 mm no chão num quadro da corrida |
+| Volta do ciclo | ✅ | O último quadro é o primeiro, 0,0 mm nas três |
+
+### Observações (não bloqueiam)
+1. **[Diretor] Morrer com a Foice:** a `death` está fora da lista dela, porque a lâmina entra 0,53 m no chão. O jogo precisa de uma regra para esse momento: sumir com a arma ou trocá-la pelo báculo.
+2. **[Designer] Varinha vista do lado esquerdo dele:** o capuz tapa a mão e a metade de baixo da arma, nas três ações. O que sobra parece sair da cabeça. Na Varinha, a ponta tem de se destacar do capuz; ver esta vista antes de aprovar o modelo.
+3. **[Animador]** O braço da arma quase não balança a correr. Lê-se como guarda; com a Varinha na mão, voltar a olhar.
+4. **[Modelador]** Na `attack_2` fica um risco azul de 2 a 3 cm na pele, em cima do ombro direito. Já lá estava e a 11 mm por ponto não se nota.
+
+**Como olhei.** Folhas grandes da leve em todos os itens e da cheia no ombro; a Foice também com luz de estúdio, parada, com o kit 3. Cruzamentos por computador, por amostra: leve nas 11 ações, com os kits 3 e 6 e a Do Claustro; cheia nos quatro golpes, na corrida e na `dash`.
+**Não verifiquei:** a Foice com os kits 1, 2, 4 e 5 por medida; o roçar do cabo na saia entre quadros, na `attack_1`, que o `LEIA.md` já descreve; passagens entre ações; a Varinha, que ainda não existe (usei um cilindro); engine nenhuma.
