@@ -19,15 +19,14 @@
       "fim": "2026-12-22T16:06:49+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-25T01:32:42+00:00",
-      "estado": "correcao",
-      "nota": "Barra e sandálias na queda; furos do ombro e da nuca"
+      "inicio": "2026-12-25T08:01:55+00:00",
+      "estado": "em_andamento",
+      "nota": "Gadanha: seis níveis e prova nos golpes"
     },
     "revisor": {
-      "inicio": "2026-12-25T01:32:23+00:00",
-      "estado": "concluido",
-      "nota": "Do Claustro: 4 peças e os níveis aprovados; 2 voltam",
-      "fim": "2026-12-25T02:24:23+00:00"
+      "inicio": "2026-12-25T08:01:55+00:00",
+      "estado": "em_andamento",
+      "nota": "Última conferência da linha Do Claustro: Barra, Sandálias e o corpo sem o buraco do ombro"
     },
     "props": {
       "inicio": "2026-12-22T11:51:06+00:00",
@@ -53,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T02:24:23+00:00",
+  "atualizado": "2026-12-25T08:01:55+00:00",
   "rodada": 15
 }
