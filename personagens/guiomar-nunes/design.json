@@ -269,7 +269,7 @@
     {"regiao": "arma", "osso": "sec_arma / sec_tampa", "sai": ["cutelo", "tampa"], "fica": [], "corte": "nenhum", "notas": "cutelo: origem na palma direita, +Z para a ponta, fio em -Y local. Tampa: origem na palma esquerda, +Z ao longo da pega, face de fora em -Y local, a 77 mm da palma. Os dois trocam separados"}
   ],
   "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido. Cada peça que sai é malha própria na versão de trabalho.",
-  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "yield", "yield-loop"],
   "acoes": {
     "idle-loop": {"quadros": 108, "loop": true, "corpo": "quase imóvel: respira fundo, a barra mexe 6 mm; no ~50 os olhos e depois a cabeça vão para a direita e voltam; a tampa sobe 8 mm com a respiração; o cutelo gira 10 graus no punho, uma vez"},
     "walk-loop": {"quadros": 26, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 0.7, "corpo": "desliza: passo de 300 mm, cabeça nivelada; pés rente ao chão; barra atrasa 3 quadros e fica entre z 5 e 25; as chaves batem a cada passo; ~0,7 m/s; largura ~0,90 m"},
@@ -277,7 +277,9 @@
     "attack": {"quadros": 44, "loop": false, "empurrao": [9, 10], "acerto": 14, "cancelavel_a_partir_de": 21, "corpo": "1-6 arma o cutelo ao alto; 9-10 empurra com a tampa; 11-13 abre a tampa e desce o cutelo; acerta no 14; 21-44 volta à guarda", "nota": "tempos finais no animacao.md"},
     "hit": {"quadros": 18, "loop": false, "corpo": "DEFESA: em 3 quadros a tampa sobe e fecha até a boca, borda em z 1420, olhos por cima; tranco no 5, afunda 30 mm nos joelhos e recua 40 mm sem dar passo; a saia dá a volta; baixa a tampa e o queixo volta a subir"},
     "death": {"quadros": 80, "loop": false, "parado_a_partir_de": 73, "altura_maxima_em_repouso_mm": 430, "tampa_a_vista_em_repouso": {"fracao_min_do_disco": 0.33, "borda_livre_min_mm": 90}, "corpo": "1-8 o golpe empurra a tampa; 9-20 dobra os joelhos a prumo, direito no 17 e esquerdo no 20, a saia abre em roda até o 26; 12-26 pousa o cutelo à direita, a ponta toca no 22; 21-34 põe a tampa de pé no chão à frente, no 24, mãos na borda; 35-40 segura; 41-53 o pé da tampa escorrega, ela cai de chapa no 50 e Guiomar desce com ela, peito no 53; 54-60 a face deita no antebraço sobre a tampa, o véu escorrega para a esquerda; 52-68 a anca desce e as pernas estendem para trás, chaves em leque no 64; 69-80 a saia murcha até o 71, tudo parado do 73 em diante. Sem sangue; termina deitada de frente sobre a tampa, em 1,85 × 1,0 m; com o cutelo, até 1,85 × 1,3 m"},
-    "alert": {"quadros": 37, "loop": false, "pose_forte": 13, "corpo": "avistou o inimigo: ombros e tampa sobem no susto 4-5; pose forte no 13, cutelo apontado e tampa fechada diante do corpo; segura até o 22; volta", "nota": "tempos finais no animacao.md"}
+    "alert": {"quadros": 37, "loop": false, "pose_forte": 13, "corpo": "avistou o inimigo: ombros e tampa sobem no susto 4-5; pose forte no 13, cutelo apontado e tampa fechada diante do corpo; segura até o 22; volta", "nota": "tempos finais no animacao.md"},
+    "yield": {"quadros": 86, "loop": false, "baque": [26, 46, 56], "corpo": "rende-se: solta o cutelo no 13; encosta a tampa no chão e deita-a para a frente; a direita abre-se, a esquerda tapa as chaves"},
+    "yield-loop": {"quadros": 180, "loop": true, "corpo": "rendida, direita; não tira a mão das chaves; o queixo não desce; cutelo e tampa parados no chão"}
   },
   "acoes_alvos_mm": {
     "attack": {

@@ -42,14 +42,14 @@ _sp.loader.exec_module(AB)
 
 P, FPS = "mixamorig:", 30
 LADOS = {"Left": 1, "Right": -1}
-LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop", "walk_back-loop")
+LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop", "walk_back-loop", "yield-loop")
 ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert")
 
 
 def ordem(ficha):
-    """As ações do personagem: as sete e, se ele as declara, `order` (a ordem do chefe), `work-loop` (o gesto do ofício), `attack_2` (o outro golpe) e
-    `walk_back-loop` (recuar de frente). Ação nova entra no fim: a ordem das antigas nos arquivos não muda."""
-    return ORDEM + tuple(n for n in ("order", "work-loop", "attack_2", "walk_back-loop") if n in ficha.acoes)
+    """As ações do personagem: as sete e, se ele as declara, `order` (a ordem do chefe), `work-loop` (o gesto do ofício), `attack_2` (o outro golpe),
+    `walk_back-loop` (recuar de frente), `yield` e `yield-loop` (a rendição). Ação nova entra no fim: a ordem das antigas nos arquivos não muda."""
+    return ORDEM + tuple(n for n in ("order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop") if n in ficha.acoes)
 
 
 VERSOES = ("cheia", "leve")
@@ -1014,8 +1014,9 @@ class Cena:
         M["sec_arma"] = Ma @ np.linalg.inv(self.m.rest["sec_arma"])
         return M, Ma, rel
 
-    def bracos(self, C, ciclo=False, sai=0, ref=None, liso=2.0, solta=None, **kw):
-        """{lado: (T, 3)}. Fora de ciclo, as pontas são as do idle-loop e os últimos `sai` quadros o seguem."""
+    def bracos(self, C, ciclo=False, sai=0, ref=None, liso=2.0, solta=None, firme=(), **kw):
+        """{lado: (T, 3)}. Fora de ciclo, as pontas são as do idle-loop e os últimos `sai` quadros o seguem.
+        `firme`: lados em que, num ciclo quase parado, o braço fica com um jeito só (a mão continua no lugar; o cotovelo não procura outro)."""
         M, Ma, _ = self.corpo(C)
         out, T = {}, C.T
         for l in LADOS:
@@ -1023,6 +1024,8 @@ class Cena:
             D = self.K.dados_braco(l, M, self.K.pega_de(l, M, Ma, C, self.ref[l]))
             if ciclo:
                 p = self.K.resolver_braco(D, M, r, self.op(l, **kw), ciclo=True, liso=liso)
+                if l in firme:
+                    p = np.tile(np.median(p, 0), (T, 1))
             else:
                 f = self.b_idle[l]
                 p = self.K.resolver_braco(D, M, r, self.op(l, **kw), f[0], None if sai < 0 else f[0], liso=liso)
@@ -1632,7 +1635,7 @@ class Ficha(SimpleNamespace):
     parado (canais), acoes {nome: f(cena)} (idle devolve os canais; as outras, (M, relatório)), grupos() -> [Grupo], brisa(T);
     obst {osso: peças} que os braços evitam, r_ante e r_mao (m), op {lado: limites do braço}, prona;
     vel {ação: m/s}, pares da régua (`medir`), eventos.
-    Opcionais: casca_teto (m), maior recuo do avesso; acerto_idle(cena, M), último acerto dos panos do idle-loop (não mexe no primeiro nem no último quadro, de onde saem as outras
+    Opcionais: casca_teto (m), maior recuo do avesso; casca_fora, ossos cujo avesso nunca recua (ferramenta rígida); acerto_idle(cena, M), último acerto dos panos do idle-loop (não mexe no primeiro nem no último quadro, de onde saem as outras
     ações); acerto_malha(ob, versao), vértices que a cópia de trabalho muda antes da tabela do avesso.
     Quem tem ferramenta também na outra mão declara `props` (ossos `sec_*` que não são pano), `montado(cena, M, C)` (escreve esses ossos
     depois dos braços) e `base_extra(c)` (dados que só a pose do Modelador dá, guardados em base.npz)."""
@@ -2214,7 +2217,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     arm = _abrir_glb(ficha, pasta)
     act = _acao(arm, nome)
     f0, f1 = (int(round(x)) for x in act.frame_range)
-    passo = passo or (4 if nome == "idle-loop" else 3 if nome == "alert" else 2)
+    passo = passo or (4 if nome == "idle-loop" else 5 if nome == "yield-loop" else 3 if nome == "alert" else 2)
     qs = list(range(f0, f1 + (0 if nome in LOOPS else 1), passo))
     larg, alvo = _enquadra(ficha, nome)
     if vista == "alto":
@@ -2251,7 +2254,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
 
 
-GIFS = [(n, "34") for n in (*ORDEM, "order", "work-loop", "attack_2", "walk_back-loop")] + [(n, "alto") for n in ("attack", "death", "alert", "order", "attack_2", "walk_back-loop")]
+GIFS = [(n, "34") for n in (*ORDEM, "order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop")] + [(n, "alto") for n in ("attack", "death", "alert", "order", "attack_2", "walk_back-loop", "yield", "yield-loop")]
 
 
 def imagens(ficha, pasta, tmp, am=36):
@@ -2299,7 +2302,7 @@ def principal(ficha, a):
         arq = ficha.arquivo.parent / casca.ARQUIVO
         if arq.exists():
             raise SystemExit(f"{arq} já existe, e a base já veio recuada por ela. Apague, refaça `base` e `resolver`, e rode `casca` de novo.")
-        r = casca.recuar({v: (Modelo(a[0], v), [ler(a[0], n) for n in ordem(ficha)]) for v in VERSOES}, arq, teto=getattr(ficha, "casca_teto", .032))
+        r = casca.recuar({v: (Modelo(a[0], v), [ler(a[0], n) for n in ordem(ficha)]) for v in VERSOES}, arq, teto=getattr(ficha, "casca_teto", .032), fora=getattr(ficha, "casca_fora", ()))
         print(f"[{ficha.slug}] {arq.name}: {r}\nAgora refaça `base` (é ela que aplica a tabela) e `resolver`.")
         return
     if cmd == "resolver":

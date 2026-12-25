@@ -1,6 +1,6 @@
 # Maria Afonso: animação
 
-Nove ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
+Onze ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (64 ossos). Descanso em T-pose.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
@@ -14,6 +14,8 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `alert` | 1–34 | 1,13 | não | 0 (pé D recua e volta) | **viu o inimigo:** a cabeça fica de frente e o corpo leva o susto 1–5; o pé D recua 4–10 e a pá desce como lança; **pose forte no 12 (0,37 s)**, o disco apontado para o inimigo; segura até o 22; volta à guarda até o 34 |
 | `death` | 1–74 | 2,43 | não, segure o fim | 0 | o pé do cabo bate no chão no 9 (som) e ela se apoia nele, disco no alto; as mãos escorregam; joelho D no 17, joelho E no 23; larga a pá no 27, que tomba para a frente e bate no 36 (som), para no 42; mão D no chão no 44; deita de frente até o 54, a cabeça no chão, os braços dobrados aos lados, pousados no 61; o pano assenta até o 62 e para no 70 |
 | `work-loop` | 1–54 | 1,77 | sim | 0 (pé E avança 36 cm e volta) | mete o pão: recua 1–9; segura 10–12; estocada 13–16, o pão chega ao fundo do forno no 16; vira a pá de quina 17–19; **varre para a esquerda 20–25**; o disco cai pelo peso e ela o levanta com as pernas 26–38 |
+| `yield` | 1–86 | 2,83 | não | 0 | rende-se: inclina a pá e pousa o disco primeiro, com cuidado, no 20 (0,63 s); acompanha o cabo e larga-o no 33; **o cabo bate no chão no 41 (1,33 s, som)** e para no 46; limpa as palmas no avental 46–61; abre as mãos, à altura da cintura, até o 75 |
+| `yield-loop` | 1–181 | 6,00 | sim | 0 | rendida, de pé, mãos abertas: respira; a cabeça vira 26° para a direita dela, para onde está o fogo, e volta a olhar para ele; o carimbo balança no peito; a pá fica no chão |
 
 - **Golpe do `attack`:** um só. Janela de dano nos quadros **12 a 15**; o disco vem de quina e cruza a frente dela entre o 13 e o 14, a 1,48 m do chão
   no 13 (de 1,61 no 12 a 1,35 no 14): peito e ombro de um alvo de 1,80 m. Alcance: o centro do disco passa a 1,2–1,4 m à frente do ponto de partida, e a borda chega a 1,56, e o arco cobre de 45° à
@@ -29,6 +31,18 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 - Na `death` ela termina de bruços, rosto para a direita dela, com o carimbo no chão entre o rosto e a mão esquerda. Com a pá, 1,5 × 2,5 m
   (o design pedia 2,2 × 1,2). Sem sangue.
 
+## `yield` e `yield-loop`: a rendição
+A ferramenta é a pá (`sec_arma`). Som do pouso do disco: 0,63 s, baixo. **Som do baque do cabo: 1,33 s.** De pé, sem ajoelhar; os olhos só saem dele quando ela pousa a pá e limpa as mãos.
+
+- **Entrar**: o `yield` parte de qualquer ponto do `idle-loop` (mistura de 0,15 a 0,20 s) e do fim do `hit` (sem mistura: é a mesma pose). De `walk-loop`, `run-loop` ou `attack`, passe
+  primeiro pelo `idle-loop`. Toque-o uma vez só (`LoopOnce`, `clampWhenFinished`).
+- **Ficar**: o último quadro do `yield` é o primeiro do `yield-loop`, em todos os ossos. Emende **sem mistura**. O laço tem 6,0 s, fecha sem salto e pode repetir quanto for preciso.
+- **A pá no chão**: parada no laço, a 27 cm do pé mais próximo, toda à frente dela, com 1,7 m para a esquerda. Quem passar por ali pisa-a: se incomodar, tire-lhe a colisão.
+- **Voltar ao `idle-loop`, se o jogo precisar**: não misture. A mistura traria a pá do chão a voar para as mãos.
+  Há três saídas: (1) tocar o `yield` ao contrário, de preferência com a câmera noutro lado; (2) cortar para o `idle-loop` num quadro em que ela não se veja; (3) esconder a ferramenta (escala 0 em `sec_arma`,
+  por cima da animação) e deixar no chão uma cópia solta, `props/`, na posição que o osso tem no laço; depois misturar 0,25 s, já de mãos vazias.
+- **Se ela morrer rendida**: a `death` começa com a ferramenta na mão, e o mesmo aviso vale.
+
 ## Medidas (pior quadro, mm, cheia / leve)
 
 | Ação | Pé patina (até 2) | Mão ao cabo (até 3) | Perna através da saia (até 5) | Pá no corpo ou na roupa | Emenda com o parado |
@@ -42,9 +56,11 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `hit` | 0,0 / 0,1 | 0,1 / 0,7 | 7,1 / 6,4 no 4 | não | 0,0 |
 | `alert` | 0,0 / 0,0 | 0,3 / 1,8 | 0 / 1,3 | não | 0,0 |
 | `death` | 0,0 / 0,0 | 0,7 / 1,2 até largar | **32** / 9 em trânsito, do 23 ao 29, por baixo da barra | não | 0,0 no começo |
+| `yield` | 0,3 / 0,3 | 0,2 / 1,4 até largar | 0 / 0 | não | 0,0 no começo e no fim |
+| `yield-loop` | 0,0 / 0,0 | sem pá | 0 / 0 | não | 0,0 (ciclo) |
 
 `idle-loop` conferido inteiro, de 50° à direita a 50° à esquerda, a 8° e a 52° de altura, nas duas versões: nenhuma perna na frente da saia e nenhuma saia na frente do avental.
-Na `death`, a pá entra no chão 1,0 / 0 e a mão 0. O avental, ajoelhada, amontoa no chão em vez de atravessá-lo; deitada, ficam até 66 / 74 dele abaixo do chão, debaixo dela, sem se ver.
+No `yield`, a pá entra no chão 0,0 / 0,6 e não passa pelo pé; no `yield-loop`, 0. Na `death`, a pá entra no chão 1,0 / 0 e a mão 0. O avental, ajoelhada, amontoa no chão em vez de atravessá-lo; deitada, ficam até 66 / 74 dele abaixo do chão, debaixo dela, sem se ver.
 
 **Pouso no fim da `death`** (`python3 personagens/camponeses/comum/pouso.py maria-afonso [leve]`: mm entre o chão e o ponto mais baixo de cada parte, no `.glb`; negativo é dentro do chão):
 
@@ -57,10 +73,10 @@ Os joelhos ficam debaixo da saia. As pontas do lenço caem ao lado do pescoço e
 
 Avesso à vista onde deveria estar a face de fora, na pior de 12 vistas (cm², cheia / leve; `medir` imprime isto em todas as ações):
 
-| | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `attack_2` | `hit` | `alert` | `death` | `work-loop` |
-|---|---|---|---|---|---|---|---|---|---|
-| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 18 no 33 / 6,4 | 1,5 / 0,5 | 1,0 / 18 no 11 | 39 / 40, no 21 | 8,8 / 2,9 |
-| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 6,4 / 12 | 3,4 / 11 | 5,4 / 9,3 | 34 / 34 | 4,9 / 9,3 |
+| | `idle-loop` | `walk-loop` | `run-loop` | `attack` | `attack_2` | `hit` | `alert` | `death` | `work-loop` | `yield` | `yield-loop` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| avental | 1,0 / 1,0 | 0,5 / 2,9 | 0,5 / 4,9 | 0,5 / 7,8 | 18 no 33 / 6,4 | 1,5 / 0,5 | 1,0 / 18 no 11 | 39 / 40, no 21 | 8,8 / 2,9 | 3,4 / 4,4 | 1,5 / 1,5 |
+| saia | 4,9 / 14 | 5,4 / 11 | 6,4 / 8,8 | 4,4 / 10 | 6,4 / 12 | 3,4 / 11 | 5,4 / 9,3 | 34 / 34 | 4,9 / 9,3 | 4,9 / 13 | 5,4 / 13 |
 
 Vestido furando o avental (cm², pior de dez vistas, de 50° a 50°, a 10° e a 52°): 0 em `idle-loop`, `walk-loop`, `run-loop`, `attack` e `work-loop`; 2,6 / 0 no `hit`;
 4,7 / 0 no `alert`, no canto esquerdo da barra; 36 / 66 na `death`, ao ajoelhar (14–20) e ao deitar (35 e 53–74).
@@ -75,9 +91,11 @@ Braços (`bracos`, limites em `comum/bracos.py`): `idle-loop` todo dentro. Fora 
 - `death`: com a palma no chão ao lado da cabeça, ombros até −105° (52–74; limite −80); punho direito dobrado até 87° (49–52; limite 75), ao apoiar a mão; antebraço esquerdo 91° no 3; mão direita que gira 32° (47);
 - passagem rápida da guarda para a pega nova: até 51° num quadro (limite 30) no 2–4 do `attack` e da `death`, e 42° no 12 do `attack`, que é o golpe.
 
+- `yield-loop`: nenhum. `yield`: nenhum além de 3 mm de braço esticado, ao pousar o disco;
 - `attack_2`: antebraço direito girado até 101° (limite 85) na antecipação, do 12 ao 23; punho esquerdo de lado, 51°, na volta (48–53).
 
 Fraco ou simplificado:
+- `yield`, 28–36: com ela dobrada, aparece uma nesga do avesso na barra do avental, menos de 5 cm². No começo o antebraço esquerdo roça o peitoral, como no `idle-loop`; no laço, encosta-lhe 7 mm (22 na leve).
 - `attack_2`, 24 e 25: o joelho esquerdo levanta a barra do avental e, visto de baixo (15° ou menos), aparece uma nesga do avesso; do 24 ao 40, um vinco de poucos centímetros no canto
   direito da barra. A 52° não se vê.
 - `attack_2`, 4 a 5: a mão esquerda larga o cabo depressa (37° num quadro).
@@ -98,7 +116,7 @@ Fraco ou simplificado:
 | `sec_avental` | `sec_saia_F1` | ponta do avental: abre o que a saia pede por baixo, e balança um pouco mais; na `death`, encurta até 0,45 para amontoar no chão |
 | `sec_lenco` | `mixamorig:Head` | as duas pontas do lenço; na `death` caem para a nuca, até encostar nas costas, e a escala em X as junta (0,62) |
 | `sec_carimbo` | `mixamorig:Spine2` | carimbo no cordão; na `death` sai de baixo do peito e para no chão |
-| `sec_arma` | `mixamorig:RightHand` | a pá: a mão corre no cabo, o cabo gira, e na `death` ela cai sozinha |
+| `sec_arma` | `mixamorig:RightHand` | a pá: a mão corre no cabo, o cabo gira, e na `death` ela cai sozinha; no `yield` pousa no chão e fica |
 
 A malha da saia tem 0,8 a 1,0 de peso nesses ossos na barra e passa às coxas e ao quadril na altura do colo. Os 52 ossos Mixamo não mudaram.
 
@@ -113,28 +131,29 @@ Se quiser física na engine em vez do balanço gravado (desligue os canais desse
 | `sec_carimbo` | 0,4 / 0,3 / 1,0 / 0,03 | 0,15 / 0,05 / 0,1 / 0,2 |
 
 São pontos de partida, sem teste em engine. No Unity com Magica Cloth 2: *BoneCloth* com os quatro `sec_saia_*1` como raízes, coxas e canelas
-como *Capsule Collider*, *Gravity* 0,5 e *Damping* 0,4. Deixe a `death` com o movimento gravado.
+como *Capsule Collider*, *Gravity* 0,5 e *Damping* 0,4. Deixe a `death`, o `yield` e o `yield-loop` com o movimento gravado.
 
 ## Tocar
 Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. Não testei os arquivos dentro de Godot, Unity ou three.js;
 reabri a cheia e a leve no Blender, e quatro quadros de cada ação batem com o cálculo até 0,02 mm, no `.glb` e no `.fbx`.
 
 Os `sec_saia_*` e o `sec_avental` trazem chaves de **escala e de posição**. Não filtre esses canais na importação, senão a saia sai do lugar.
-Todo `sec_*` tem giro, posição e escala gravados nas nove ações, mesmo quando não muda: ao trocar de ação, o pano nunca herda a deformação da anterior.
+Todo `sec_*` tem giro, posição e escala gravados nas onze ações, mesmo quando não muda (no `yield` e no `yield-loop` da `_leve.glb` faltam só os que nunca saem da posição de descanso, em ação nenhuma: não há nada a herdar): ao trocar de ação, o pano nunca herda a deformação da anterior.
 
 - **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos.
   Na importação, desligue *Remove Immutable Tracks* (vem ligado): ele apaga os canais parados dos `sec_*`, e o pano volta a herdar a escala da ação anterior.
   `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
-- **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `maria-afonso.001|attack`; marque *Loop Time* nos quatro `-loop`.
+- **Unity**: use o `.fbx` com *Rig = Generic*. As ações aparecem como `maria-afonso.001|attack`; marque *Loop Time* nos cinco `-loop`.
   Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*, e a `death` perde a pá caindo e a saia no chão.
-- **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `attack_2`, `hit`, `alert` e `death`,
-  `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
+- **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `attack_2`, `hit`, `alert`, `yield` e `death`,
+  `setLoop(THREE.LoopOnce)`; em `yield` e `death`, também `clampWhenFinished = true`.
 - **Emendas**: `attack`, `attack_2`, `hit`, `alert` e `work-loop` começam e acabam na pose do quadro 1 do `idle-loop`. Ao acabar, emende sem mistura. Para
   cancelar no meio ou entrar em `walk-loop` e `run-loop`, misture 0,12 a 0,20 s.
 - **Andar**: os ciclos ficam no lugar. Mova a raiz na velocidade da tabela; em outra velocidade, mude o `speed_scale` na mesma razão.
 
-**Peso da leve:** no `maria-afonso_leve.glb` os giros das ações estão em 16 bits (padrão do glTF): 1,14 MB em vez de 1,35. Nas nove ações, em todos os quadros e em três instantes entre eles, nenhum vértice se
-afasta mais de 0,3 mm da versão em 32 bits. Malha, pesos, imagens, tempos, posições e escalas são os mesmos bytes. Os outros três arquivos continuam em 32 bits.
+**Peso da leve:** `maria-afonso_leve.glb` tem 1,20 MB; em 32 bits teria 1,63. `comum/encolher.py` guarda os giros em 16 bits (padrão do glTF) e, só no `yield` e no `yield-loop`, tira as chaves que a
+interpolação refaz a menos de 0,1 mm e os canais que nunca saem do descanso, em nenhuma ação. Conferido em todos os quadros e em três instantes entre eles: nenhum vértice se afasta mais de 0,5 mm da versão em 32 bits
+(0,3 nas ações antigas). Malha, pesos e imagens são os mesmos bytes. Os outros três arquivos continuam em 32 bits.
 
 **Ao comparar com o `TRAB`:** as malhas de trabalho têm 2 vértices soltos na cabeça, sem triângulo, que o `.glb` não grava (o `.fbx` grava). Um conferidor que procure o ponto mais próximo acusa ali 1,8 mm constantes; nada disso se vê.
 
@@ -168,25 +187,8 @@ python3 $ANIM base $TRAB
 python3 $ANIM resolver $TRAB
 python3 $ANIM medir $TRAB
 python3 $ANIM exportar $TRAB $MAPAS $DESTINO
-# 5. só na leve: giros em 16 bits, para caber em 1,2 MB (o passo 4 volta a gravá-los em 32)
-python3 - $DESTINO/maria-afonso_leve.glb <<'FIM'
-import json, struct, sys
-import numpy as np
-d = open(sys.argv[1], "rb").read(); n = struct.unpack("<I", d[12:16])[0]
-g, b, out = json.loads(d[20:20 + n]), d[28 + n:], bytearray()
-giros = {a["samplers"][c["sampler"]]["output"] for a in g["animations"] for c in a["channels"] if c["target"]["path"] == "rotation"}
-quem = {x["bufferView"]: x for i, x in enumerate(g["accessors"]) if i in giros and x["componentType"] == 5126}
-for i, v in enumerate(g["bufferViews"]):
-    x = b[v.get("byteOffset", 0):][:v["byteLength"]]
-    if i in quem:
-        x = np.round(np.frombuffer(x, "<f4").clip(-1, 1) * 32767).astype("<i2").tobytes()
-        quem[i].update(componentType=5122, normalized=True)
-    out += b"\0" * (-len(out) % 4)
-    v.update(byteOffset=len(out), byteLength=len(x)); out += x
-out += b"\0" * (-len(out) % 4); g["buffers"][0]["byteLength"] = len(out)
-j = json.dumps(g, separators=(",", ":"), ensure_ascii=False).encode(); j += b" " * (-len(j) % 4)
-open(sys.argv[1], "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(j) + len(out)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(out), b"BIN\0") + out)
-FIM
+# 5. só na leve: giros em 16 bits e chaves ralas nas duas da rendição, para caber em 1,2 MB (o passo 4 volta a gravar tudo)
+python3 personagens/camponeses/comum/encolher.py $DESTINO/maria-afonso_leve.glb $DESTINO/maria-afonso_leve.glb yield=.1 yield-loop=.1
 # 6. prévias e conferência
 python3 $ANIM gifs $DESTINO $TMP_IMG
 python3 $ANIM imagens $DESTINO $TMP_IMG

@@ -1,4 +1,4 @@
-"""Animações da Sancha (setor Animador): oito ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações da Sancha (setor Animador): dez ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/sancha-rodrigues/animacao.py base TRAB                 # malha do modelo.py, sem exportar
@@ -27,7 +27,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A, articulado as AR, pendurado as PD  # noqa: E402
+from comum import animacao as A, articulado as AR, pendurado as PD, rendicao as RE  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, tr, vez  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -486,7 +486,7 @@ def andar(c):
 
 def recuar(c):
     """`walk_back-loop`: recua de frente para o inimigo, de perfil como no tiro, flecha na corda a meia puxada. Pousa a ponta do pé e só depois o calcanhar; o arco e os olhos não largam o alvo:
-    as pernas e a cintura engolem o passo. Os pés não se cruzam, o esquerdo fica sempre do lado do inimigo."""
+    as pernas e a cintura engolem o passo. O esquerdo vai à frente; do 12 ao 22 passa para trás do direito, como numa marcha normal."""
     T = 29
     C, v = Canais(T, c.f.parado), VEL["walk_back-loop"]
     C.fecha = True
@@ -741,6 +741,85 @@ def morrer(c):
 FECHA_PENA = dedos({"Index": (38, 62, 34), "Middle": (44, 66, 36), "Ring": (48, 66, 36), "Pinky": (52, 66, 34)}, (6, -22, 14))
 
 
+# ==========================================================================
+# A rendição
+# ==========================================================================
+CAIDO = (960, -300, 12), (1, .02, 0), (0, 1, 0)                                  # o arco no chão: pega (mm), lâmina de cima, lado da corda
+MAO_ABERTA = dedos({"Index": (-2, 4, 2), "Middle": (0, 6, 3), "Ring": (2, 9, 5), "Pinky": (4, 11, 6)}, (-10, 12, 2))
+RENDE = dict(quadril=(.036, 0, -.008), sp1=(-1.5, 0, 0), sp2=(-2, 0, 0), pesc=(-3, 0, -2), cabeca=(1, 1, 2), ombL=(0, 5, -4), ombR=(0, -5, 4), livreL=1, livreR=1, mao_pesoL=1, mao_pesoR=1, mao_deL=MAO_ABERTA, mao_deR=MAO_ABERTA,
+             maoL=(.480, -.300, 1.170), maoR=(-.480, -.280, 1.210), dedL=(.50, -.72, .48), dedR=(-.50, -.70, .50), palL=(-.12, -.48, .86), palR=(.12, -.48, .86))
+
+
+def rendida(c):
+    """`yield-loop`: em pé, o peso todo na perna esquerda, mãos abertas e afastadas do corpo, pescoço esticado. Ainda escuta: a cabeça deita um pouco, e só depois os olhos medem a distância até a borda, de um lado e do outro. 6 s."""
+    T = 181
+    c.idle()
+    C = Canais(T, c.f.parado | RENDE)
+    z, ar = np.zeros(T), onda(T, (2, 1, -.25))
+    C.soma("quadril", np.c_[onda(T, (1, .004, 0)), onda(T, (1, .003, .2)), -.001 + .0012 * ar])
+    C.soma("quadril_r", np.c_[-.2 * ar, onda(T, (1, -.4, 0)), onda(T, (1, .6, .1))])
+    C.soma("sp1", np.c_[-.6 * ar, onda(T, (1, .3, -.05)), z])
+    C.soma("sp2", np.c_[-.5 * onda(T, (2, 1, -.28)), z, onda(T, (1, -.3, .05))])
+    C.soma("ombL", np.c_[z, -.7 * onda(T, (2, 1, -.30)), z])
+    C.soma("ombR", np.c_[z, .7 * onda(T, (2, 1, -.30)), z])
+    deita = C.curva((1, 0), (30, 0), (40, 1), (74, 1), (88, 0), (T, 0))
+    mede = C.curva((1, 0), (52, 0), (58, -1), (78, -1), (86, 0), (118, 0), (124, .8), (138, .8), (147, 0), (T, 0))
+    C.soma("pesc", np.c_[-1 * abs(mede), 2.5 * deita, 9 * mede])
+    C.soma("cabeca", np.c_[1 * abs(mede), 6 * deita, 21 * mede])
+    for k, s, f in (("L", 1, .0), ("R", -1, .06)):
+        C.soma("mao" + k, np.c_[s * .003 * onda(T, (2, 1, -.2 + f)), z, .005 * onda(T, (2, 1, -.33 + f)) + .002 * onda(T, (3, 1, f))])
+    arco(C, (1, *CAIDO), (T, *CAIDO))
+    arco_no_chao(c, C, 1, 1)
+    RE.maos_no_peito(c, C)
+    M, rel = c.ciclo(C, vento=c.f.brisa(T), estica_livre=False)
+    fecha(c, M, rel, ciclo=True)
+    RE.guarda(c, C, M)
+    return M, rel
+
+
+def render(c):
+    """`yield`: estende o arco para o lado, abre os dedos da esquerda e deixa-o cair (a ponta bate no 27, o arco inteiro no 37). A direita larga as penas, afasta-se da aljava e abre-se bem. Os olhos já estão nele."""
+    T = 66
+    c.idle()
+    C = Canais(T, c.f.parado)
+    fim = {k: v[0] for k, v in RE.laco(c)[0].items()}
+    F = lambda k: tuple(fim[k])  # noqa: E731
+    C.chaves("quadril", (1, None), (6, (.034, .010, -.016)), (15, (.046, .006, -.020)), (22, (.046, .004, -.018)), (36, (.040, 0, -.012)), (50, F("quadril")), (T, F("quadril")))
+    C.chaves("quadril_r", (1, None), (6, (-1, -2, 2)), (15, (0, -4, 7)), (22, (0, -4, 7)), (38, (0, -3, 2)), (52, F("quadril_r")), (T, F("quadril_r")))
+    for n, g in (("sp0", .8), ("sp1", 1.0), ("sp2", 1.0)):
+        C.chaves(n, (1, None), (6, (-1.5 * g, 1, 1)), (15, (0, 3 * g, 4 * g)), (22, (.5 * g, 3 * g, 4 * g)), (38, (-.5 * g, 1 * g, 1 * g)), (54, F(n)), (T, F(n)))
+    # os olhos largam a escuta e ficam nele; só um relance ao arco que cai
+    C.chaves("pesc", (1, None), (7, (-2, -1, -6)), (18, (-2, -1, -9)), (24, (0, 0, -8)), (30, (2, 1, 0)), (37, (2, 1, 0)), (47, F("pesc")), (T, F("pesc")))
+    C.chaves("cabeca", (1, None), (7, (-1, -3, -9)), (18, (-1, -2, -11)), (24, (0, -1, -10)), (30, (7, 2, 6)), (37, (7, 2, 6)), (47, F("cabeca")), (T, F("cabeca")))
+    C.chaves("ombL", (1, None), (8, (0, -2, 0)), (16, (0, -5, 4)), (24, (0, -3, 3)), (46, F("ombL")), (T, F("ombL")))
+    C.chaves("ombR", (1, None), (10, (0, 4, 0)), (24, (0, 1, 2)), (46, F("ombR")), (T, F("ombR")))
+    C.chaves("segue", (1, 1), (4, 0), (T, 0))
+    # o arco: sai da frente do corpo para o lado, quase em pé; solto no 18, cai a prumo, bate de ponta no 27, tomba para fora, quica e para no 43
+    z = lambda q: 1205 - 4900 * ((q - 18) / 30) ** 2  # noqa: E731
+    (g, za, ya) = CAIDO
+    arco(C, (1, None), (6, (330, -270, 1090), (.36, .16, .92), (.76, .45, -.40)), (12, (560, -250, 1185), (.20, .06, .98), (.60, .79, -.10)), (15.5, (640, -232, 1207), (.11, .02, .99), (.45, .89, 0)), (18, (642, -230, 1205), (.10, .02, .99), (.45, .89, 0)), (22, (650, -235, z(22)), (.13, .01, .99), (.45, .89, 0)),
+         (26.4, (662, -242, z(26.4)), (.17, 0, .98), (.40, .91, 0)), (30, (720, -260, 660), (.48, .01, .88), (.10, .99, 0)), (33.5, (840, -285, 440), (.80, .02, .60), (-.02, 1, .02)), (37, (930, -297, 30), (1, .02, .0), (0, 1, 0)), (43, g, za, (0, 1, 0)), (T, g, za, (0, 1, 0)))
+    arco_no_chao(c, C, 22, 38)
+    C["arma_p"][:, 2] += C.curva((1, 0), (37, 0), (39, .042), (41.2, 0), (42.2, .008), (43.4, 0), (T, 0))
+    C["livreL"] = C.curva((1, 0), (18, 0), (21, 1), (T, 1))[:, None]
+    C["soltaL"] = C.curva((1, 0), (16, 0), (18.6, 40), (T, 40))[:, None]
+    C["mao_pesoL"] = C.curva((1, 0), (17, 0), (20, 1), (T, 1))[:, None]
+    C["mao_deL"] = np.tile(np.array(MAO_ABERTA, float), (T, 1))
+    C.chaves("maoL", (1, (.60, -.24, 1.20)), (18, (.640, -.235, 1.205)), (22, (.628, -.245, 1.235)), (29, (.605, -.255, 1.225)), (44, F("maoL")), (T, F("maoL")))
+    C.chaves("dedL", (1, (.80, -.55, 0)), (18, (.80, -.55, 0)), (23, (.86, -.48, .12)), (44, F("dedL")), (T, F("dedL")))
+    C.chaves("palL", (1, (.3, .4, .85)), (18, (.0, -.2, .95)), (44, F("palL")), (T, F("palL")))
+    direita(C, (1, None), (6, None), (12, (-345, -140, 1195), (.05, -.60, -.75), (.60, .75, -.10)), (19, (-455, -215, 1240), (-.25, -.90, .10), (.35, .10, -.6)), (30, (-520, -260, 1235), (-.55, -.70, .40), (.15, -.45, .85)))
+    for k in ("maoR", "dedR", "palR"):
+        w = suave(30, 46, np.arange(1, T + 1))[:, None]
+        C[k] = C[k] * (1 - w) + fim[k] * w
+    posturas(C, (1, None), (6, None), (13, SOLTA), (24, MAO_ABERTA), (T, MAO_ABERTA))
+    RE.chega(c, C)
+    M, rel = c.acao(C, entra=2, entra_panos=1, sai=-1, chao_pano=T, lat=(-10, 95))
+    fecha(c, M, rel, entra=2)
+    RE.funde(c, M, fixos=ARCO)
+    return M, rel
+
+
 def aljava_escorrega(c, M, w, passo=2.0):
     """Deitada, a aljava roda no cinto para as costas dela até pousar no chão; antes disso só fica fora do piso."""
     H, B, k = M[P + "Hips"], M["sec_aljava"].copy(), c.m.cab[P + "Hips"]
@@ -761,7 +840,7 @@ def aljava_escorrega(c, M, w, passo=2.0):
 def _livre(n, T):
     """1 nos quadros em que a mão está fora do arco: a régua não cobra contato."""
     q = np.arange(1, T + 1)
-    return {"Left": (q > 9) * 1.0 if n == "death" else np.zeros(T), "Right": np.ones(T)}
+    return {"Left": (q > {"death": 9, "yield": 18}.get(n, 0 if n == "yield-loop" else T)) * 1.0, "Right": np.ones(T)}
 
 
 PANOS = ["tunica_frente", "tunica_tras"]
@@ -770,7 +849,7 @@ PERNAS = ["calca_E", "calca_D"]
 FICHA = A.Ficha(
     slug="sancha-rodrigues", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_PEGA, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", *ARCO, "sec_aljava", *TRANCA), montado=montado,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": disparar, "hit": apanhar, "alert": alertar, "death": morrer, "walk_back-loop": recuar},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": disparar, "hit": apanhar, "alert": alertar, "death": morrer, "walk_back-loop": recuar, "yield": render, "yield-loop": rendida},
     obst={"Head": ("cabeca",), "Spine2": ("tunica_corpo",), "Spine1": ("tunica_corpo",), "Hips": ("tunica_corpo", "tunica_frente", "tunica_tras", "cinto", "aljava")}, obst_alto={"Spine2": ("tunica_corpo",), "Spine1": ("tunica_corpo",)},
     polegares={"Left": "fecha"},
     r_alto=.050, r_ante=.042, r_mao=.030,
@@ -779,8 +858,8 @@ FICHA = A.Ficha(
                              A.Painel("sec_saia_T1", PZ.EIXOS["sec_saia_T1"], 50, w=8.5, z=.40, lado=6)], PANOS, PERNAS, .004, alav=.06)],
     brisa=lambda T: np.c_[onda(T, (1, .4, .1), (3, .3, .4)), onda(T, (1, .4, 0), (2, .3, .2)), np.zeros(T)],
     acerto_idle=lambda c, M: fecha(c, M, ciclo=True),
-    sem_mao=_livre,
-    quadro={"attack": (2.4, (0, -.30, .92)), "alert": (2.3, (0, -.25, .92)), "death": (3.1, (.40, -.10, .55))},
+    sem_mao=_livre, casca_fora=("sec_arma",),
+    quadro={"attack": (2.4, (0, -.30, .92)), "alert": (2.3, (0, -.25, .92)), "death": (3.1, (.40, -.10, .55)), "yield": (2.7, (.35, -.20, .85)), "yield-loop": (2.7, (.35, -.20, .85))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 5), ("attack", 9), ("attack", 21), ("hit", 5), ("alert", 13), ("death", 76)],
     medir=dict(arma=["arco", "corda"], pano=[*PANOS, "tunica_frente_beira", "tunica_frente_avesso", "tunica_tras_beira", "tunica_tras_avesso", "tunica_fresta", "camisa_nesga", "forro", "cinto", "aljava", "tranca", "pena"],
                mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},

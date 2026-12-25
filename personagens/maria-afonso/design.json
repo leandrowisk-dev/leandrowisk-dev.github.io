@@ -228,7 +228,7 @@
     {"regiao": "arma", "osso": "sec_arma", "sai": ["pa"], "fica": [], "corte": "nenhum", "notas": "origem no centro da palma direita (s 500), +Z ao longo do cabo para o disco, +X = face de cima do disco. Cabo de 30 a 40 mm; pega da esquerda a 450 mm da direita"}
   ],
   "encaixes_notas": "Só a preparação para troca futura: nenhum kit foi pedido. Cada peça que sai é malha própria na versão de trabalho.",
-  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "work-loop", "attack_2"],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert", "work-loop", "attack_2", "yield", "yield-loop"],
   "acoes": {
     "idle-loop": {"quadros": 104, "loop": true, "corpo": "respira fundo; troca o peso devagar; no quadro ~60 olha de lado para o vizinho; a esquerda corre 25 mm no cabo e volta; o disco sobe e desce 15 mm, 2 quadros atrasado"},
     "walk-loop": {"quadros": 34, "loop": true, "corpo": "passo largo e pesado, tronco reto; pá girada 40 graus para a frente e colada na cintura, palmas em (-285,-70,965) e (18,-324,909); largura ~1,55 m; o disco nunca desce de z 650"},
@@ -238,6 +238,8 @@
     "hit": {"quadros": 16, "loop": false, "corpo": "dobra sobre a pá, pé direito meio passo atrás; o cabo sobe e apara; olha por cima do ombro direito, para o lado do forno; endireita"},
     "death": {"quadros": 74, "loop": false, "corpo": "1-10 o pé do cabo bate no chão no 9, disco no alto, e ela se apoia; 11-24 mãos escorregam, joelho direito no 17 e esquerdo no 23; 25-33 larga, a pá tomba para a frente dela, bate no 36 e para no 42; 34-54 senta nos calcanhares, mão direita no chão no 40, desce de frente, rosto para a direita; 55-74 o carimbo fica à vista junto do ombro esquerdo, a saia assenta até o 68, últimos quadros imóveis. Sem sangue; termina em 1,5 × 2,5 m com a pá"},
     "alert": {"quadros": 34, "loop": false, "pose_forte": 12, "corpo": "viu o inimigo: 1-5 susto, cabeça de frente; 4-10 recua o pé direito e a pá desce como lança; 12-22 segura com o disco apontado para o inimigo; volta à guarda até o 34"},
+    "yield": {"quadros": 86, "loop": false, "baque": 41, "corpo": "rende-se: pousa a pá, disco primeiro, no 20; larga o cabo no 33; limpa as palmas no avental 46-61; abre as mãos; de pé"},
+    "yield-loop": {"quadros": 180, "loop": true, "corpo": "rendida, mãos abertas; a cabeça vira para o fogo e volta; o carimbo balança; a pá parada no chão"},
     "work-loop": {"quadros": 54, "loop": true, "corpo": "gesto do forno, sem dano: recua, estocada reta, o cabo gira 95 graus, varre 45 graus para a esquerda dela e recolhe"}
   },
   "acoes_alvos_mm": {

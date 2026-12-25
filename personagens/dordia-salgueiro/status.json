@@ -35,7 +35,12 @@
       "estado": "aprovado",
       "nota": "Linho fiado do véu, listras, lã, vela e tabuinhas",
       "fim": "2026-12-25T02:31:55+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-25T05:13:03+00:00",
+      "estado": "em_andamento",
+      "nota": "Nove ações"
     }
   },
-  "atualizado": "2026-12-25T02:31:55+00:00"
+  "atualizado": "2026-12-25T05:13:03+00:00"
 }

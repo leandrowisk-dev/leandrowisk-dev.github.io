@@ -24,3 +24,5 @@ Parte do pedido dos dez camponeses: [../camponeses/pedido.md](../camponeses/pedi
 - 2026-12-24 — Materiais aprovados pelo Diretor. O arco é de olmo, como no `design.md`. Próximo: Animador.
 - 2026-12-24 — Sete ações entregues; Diretor olhou de perto e aprovou. Segue para a rodada 1 do Revisor.
 - 2026-12-24 — Rodada 1 do Revisor: aprovada. Diretor conferiu a queda com chão e sombra e fechou a ficha.
+- 2026-12-25: rendição (`yield` e `yield-loop`) aprovada pelo Diretor. Falta a revisão.
+- 2026-12-25: verso de três penas corrigido na cheia e na leve; o `_mixamo.fbx` ainda tem o defeito.

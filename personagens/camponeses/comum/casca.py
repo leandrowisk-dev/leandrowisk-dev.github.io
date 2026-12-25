@@ -127,14 +127,16 @@ class Casca:
         return o
 
 
-def recuar(dados, arquivo, folga=1.2, teto=.032, teto_forro=.014):
-    """Menor recuo de cada vértice do avesso que o deixa atrás da face de fora em todos os quadros. dados: {versao: (Modelo, [M de cada ação])}."""
+def recuar(dados, arquivo, folga=1.2, teto=.032, teto_forro=.014, fora=()):
+    """Menor recuo de cada vértice do avesso que o deixa atrás da face de fora em todos os quadros. dados: {versao: (Modelo, [M de cada ação])}.
+    `fora`: ossos cujo avesso nunca recua: ferramenta rígida não dobra, e escondida pela escala mede quase zero e iria ao teto."""
     from scipy.optimize import linprog
     from scipy.sparse import coo_matrix, hstack, identity
     sai, rel = {}, {}
     for versao, (m, Ms) in dados.items():
         c = Casca(m)
         so = np.setdiff1d(np.unique(c.v), m.verts(*[p for p in m.peca if p not in c.dentro]))        # só vértices que são do avesso e de mais ninguém
+        so = so[~np.isin(m.W[so].argmax(1), [m.ossos.index(o) for o in fora if o in m.ossos])]
         N = np.zeros_like(m.V)
         for p in c.dentro:
             f = m.tris(p)

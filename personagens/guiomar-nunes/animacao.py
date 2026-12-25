@@ -1,4 +1,4 @@
-"""Animações da Guiomar (setor Animador): sete ações a 30 fps, iguais nas duas versões. Código comum em
+"""Animações da Guiomar (setor Animador): nove ações a 30 fps, iguais nas duas versões. Código comum em
 ../camponeses/comum/animacao.py.
 
     python3 personagens/guiomar-nunes/animacao.py base TRAB                    # malha do modelo.py, sem exportar
@@ -24,7 +24,7 @@ import modelo as X  # noqa: E402
 import pecas as PE  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
-from comum import animacao as A, articulado as AR, pendurado as PD, pouso, saia_perna as SP  # noqa: E402
+from comum import animacao as A, articulado as AR, pendurado as PD, pouso, rendicao as RE, saia_perna as SP  # noqa: E402
 from comum.animacao import P, Canais, onda, passada, quat, suave, tr, vez  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -165,8 +165,8 @@ def _costas(c, M):
     return A.afim(R, p - vez(R, np.broadcast_to(k, p.shape)))
 
 
-def fecha(c, M, rel=None, ciclo=False, sai=0, entra=4, vento=None, puxa=None, veu_lado=None):
-    """Depois da saia: chaves e véu. Fora de ciclo, saem do idle-loop e voltam a ele. `puxa` (T, 2): graus somados às chaves (para fora, de lado)."""
+def fecha(c, M, rel=None, ciclo=False, sai=0, entra=4, vento=None, puxa=None, veu_lado=None, presas=None):
+    """Depois da saia: chaves e véu. Fora de ciclo, saem do idle-loop e voltam a ele. `puxa` (T, 2): graus somados às chaves (para fora, de lado). `presas` (T,): 1 = a mão espalmada segura as chaves."""
     T = len(M[P + "Hips"])
     if "SEM_PANO" in os.environ:
         M["sec_veu"] = _costas(c, M)
@@ -190,6 +190,8 @@ def fecha(c, M, rel=None, ciclo=False, sai=0, entra=4, vento=None, puxa=None, ve
         th, fi = np.maximum(A.gauss(th, .6, ciclo), piso), A.gauss(fi, .6, ciclo)
         if puxa is not None and p is CHAVES:
             th, fi = np.maximum(th + puxa[:, 0], piso), fi + puxa[:, 1]
+        if presas is not None and p is CHAVES:
+            th, fi = np.maximum(th * (1 - presas) + PRESAS[0] * presas, piso), fi * (1 - presas) + PRESAS[1] * presas
         if veu_lado is not None and p is VEU:
             fi = fi + veu_lado
         if not ciclo:
@@ -493,13 +495,13 @@ def veu_nas_costas(c, M):
     return r
 
 
-def chao_da_tampa(c, C, de):
-    """De `de` em diante a tampa fica apoiada no z = 0; antes, só não o atravessa."""
+def chao_da_tampa(c, C, de, pulo=None):
+    """De `de` em diante a tampa fica apoiada no z = 0; antes, só não o atravessa. `pulo` (T,): altura do quique; sem ele, o da `death`."""
     T1, z = A.afim(A.de_quat(C["tam_q"]), C["tam_p"]) @ np.linalg.inv(c.m.rest["sec_tampa"]), []
     for m in (c.m, c.leve):
         z.append(A.apl(T1, m.V[m.verts("tampa")])[..., 2].min(1))
     z, q = np.min(z, 0), np.arange(1, C.T + 1)
-    pulo = C.curva((1, 0), (24, 0), (25, .008), (26, 0), (50, 0), (51.2, 0), (C.T, 0))
+    pulo = pulo if pulo is not None else C.curva((1, 0), (24, 0), (25, .008), (26, 0), (50, 0), (51.2, 0), (C.T, 0))
     C["tam_p"] = C["tam_p"] - np.c_[np.zeros((C.T, 2)), np.where(q >= de, z - pulo, np.minimum(z, 0))]
 
 
@@ -525,6 +527,162 @@ def chaves_deitam(c, M, de=14):
     print("   chaves: para", d[-1].round(2), "ponta em", (piv[-1] + d[-1] * .224).round(3))
 
 
+# ==========================================================================
+# Rendição
+# ==========================================================================
+PRESAS = 6.0, 14.0                                                              # graus: as chaves contra a saia e puxadas para debaixo da palma
+ABERTA = dedos({"Index": (2, 8, 6), "Middle": (4, 10, 6), "Ring": (6, 12, 6), "Pinky": (8, 14, 6)}, (-6, 10, 4))
+ESPALMA = dedos({"Index": (6, 8, 4), "Middle": (6, 8, 4), "Ring": (6, 9, 4), "Pinky": (7, 10, 5)}, (-4, 6, 2))
+TAPA = (.022, -.322, .893), (-.80, -.08, -.58), (.03, .99, -.10)   # a esquerda sobre as chaves, na pose parada: palma, dedos, para onde olha a palma
+RENDE = dict(quadril=(0, 0, -.004), sp1=(-1.5, 0, 0), sp2=(-1.5, 0, 0), pesc=(-2, 0, 0), cabeca=(-4, 0, 0), ombL=(0, 7, -23), ombR=(0, -3, 4), livreR=1, mao_pesoR=1, mao_deR=ABERTA, mao_deL=ESPALMA,
+             maoR=(-.335, -.330, 1.035), dedR=(-.48, -.86, .10), palR=(.36, -.22, .90), tam_w=1)
+CUTELO_NO = (-660, -330, 20), (-.35, -.94, 0), (-1, .37, 0)                      # onde o cutelo para: fora da barra da saia
+CAI, PE_T, FACE = A.nrm(np.array([.60, -.80, 0])), np.array([.000, -.675, 0]), .077     # para onde a tampa tomba, onde o pé dela encosta, da pega à face de fora
+
+
+def _tampa_em(g):
+    """Tampa apoiada no pé e tombada g graus (T,) para `CAI`: centro, para cima dela, para fora dela."""
+    g = np.radians(np.atleast_1d(np.asarray(g, float)))[:, None]
+    z = np.array([0, 0, 1.])
+    up, fr = z * np.cos(g) + CAI * np.sin(g), CAI * np.cos(g) - z * np.sin(g)
+    return PE_T + up * RAIO_T - fr * FACE, up, fr
+
+
+def _pousadas(c):
+    """Cutelo e tampa no chão, como ficam do fim do `yield` em diante."""
+    C = nova(c, 2)
+    cutelo(C, (1, *CUTELO_NO), (2, *CUTELO_NO))
+    p, up, fr = _tampa_em([90, 90])
+    C["tam_p"], C["tam_q"], C["tam_w"] = p, quat(np.stack([np.cross(-fr, up), -fr, up], -1)), np.ones((2, 1))
+    c.arma_no_chao(C, 1, "cutelo")
+    chao_da_tampa(c, C, 1, np.zeros(2))
+    return {k: C[k][0] for k in ("arma_q", "arma_p", "tam_q", "tam_p")}
+
+
+def _tapa(c, C):
+    """Palma, dedos e palma-para-onde da esquerda sobre as chaves: vão com o quadril, como elas."""
+    D = c.corpo(C)[0][P + "Hips"] @ np.linalg.inv(c.parada[P + "Hips"])
+    return A.apl(D, np.array(TAPA[0]))[:, 0], *(vez(D[:, :3, :3], np.broadcast_to(np.array(v), (C.T, 3))) for v in TAPA[1:])
+
+
+def rendida(c):
+    """`yield-loop`: em pé e direita, a direita aberta ao lado; a esquerda não sai de cima das chaves e a meio aperta-as mais. O queixo não desce: sobe. 6 s."""
+    T = 181
+    c.idle()
+    C = Canais(T, c.f.parado | RENDE | _pousadas(c))
+    z, ar = np.zeros(T), onda(T, (2, 1, -.25))
+    C.soma("quadril", np.c_[onda(T, (1, .007, .1)), onda(T, (1, .003, .3)), -.002 + .0015 * ar])
+    C.soma("quadril_r", np.c_[-.2 * ar, onda(T, (1, -.5, .1)), onda(T, (1, .5, .2))])
+    C.soma("sp1", np.c_[-.8 * ar, onda(T, (1, .3, .05)), z])
+    C.soma("sp2", np.c_[-.7 * onda(T, (2, 1, -.28)), onda(T, (1, .2, .02)), z])
+    C.soma("ombL", np.c_[z, -.7 * onda(T, (2, 1, -.30)), z])
+    C.soma("ombR", np.c_[z, .8 * onda(T, (2, 1, -.30)), z])
+    firme = C.curva((1, 0), (70, 0), (84, 1), (122, 1), (146, 0), (T, 0))
+    C.soma("pesc", np.c_[-1.5 * firme, z, 3 * firme])
+    C.soma("cabeca", np.c_[-3.5 * firme, -1 * firme, 5 * firme])
+    C.soma("sp2", np.c_[-1.2 * firme, z, 1.5 * firme])
+    C.soma("maoR", np.c_[-.003 * onda(T, (2, 1, -.13)), z, .005 * onda(T, (2, 1, -.26)) + .003 * onda(T, (3, 1, .07))])
+    C["mao_deL"] = np.array(ESPALMA) + np.outer(firme, dedos({n: (3, 7, 5) for n in A.Corpo.NOMES}, (3, 3, 3)))
+    RE.maos_no_peito(c, C)
+    C["maoL"], C["dedL"], C["palL"] = _tapa(c, C)
+    ve = c.f.brisa(T)
+    M, rel = c.ciclo(C, vento=ve, saia=ANDA, firme=("Left", "Right"))
+    fecha(c, M, rel, ciclo=True, vento=ve, presas=np.ones(T))
+    RE.guarda(c, C, M)
+    return M, rel
+
+
+def render(c):
+    """`yield`: estende o cutelo para o lado e abre os dedos (bate no 26). A direita vai à borda da tampa e a esquerda, livre, corre a tapar as chaves; inclina-se de queixo erguido, deixa a tampa de pé no chão (bate no 46) e deita-a para a frente (56). Endireita-se com a direita aberta."""
+    T = 86
+    c.idle()
+    C = nova(c, T)
+    fim = {k: v[0] for k, v in RE.laco(c)[0].items()}
+    F = lambda k: tuple(fim[k])  # noqa: E731
+    q = np.arange(1, T + 1)
+    C.chaves("quadril", (1, None), (5, (.006, .008, -.012)), (12, (-.012, .004, -.016)), (20, (-.006, .004, -.018)), (29, (0, .012, -.026)), (36, (0, .020, -.038)), (42, (0, .024, -.048)), (47, (0, .022, -.044)), (56, (0, .010, -.020)), (66, F("quadril")), (T, F("quadril")))
+    C.chaves("quadril_r", (1, None), (5, (0, 0, 3)), (12, (0, 0, -5)), (20, (0, 0, -3)), (29, (0, 0, 4)), (36, (1, 0, 7)), (42, (2, 0, 9)), (47, (2, 0, 9)), (56, (1, 0, 4)), (67, F("quadril_r")), (T, F("quadril_r")))
+    for n, g in (("sp0", 1.0), ("sp1", 1.0), ("sp2", 1.0)):
+        C.chaves(n, (1, None), (5, (-1 * g, 0, 2)), (12, (-1 * g, 1, -4)), (20, (0, 0, -2)), (29, (2 * g, 0, 3)), (36, (8.5 * g, 0, 5)), (42, (13 * g, 0, 7)), (47, (12.5 * g, 0, 7)), (56, (4 * g, 0, 2)), (69, F(n)), (T, F(n)))
+    # os olhos ficam nele; o queixo não desce, nem dobrada
+    C.chaves("pesc", (1, None), (5, (-2, 0, -4)), (12, (-2, 0, 6)), (20, (-1, 0, 4)), (29, (-3, 0, -5)), (36, (-9, 0, -9)), (42, (-13, 0, -10)), (47, (-13, 0, -11)), (56, (-7, 0, -4)), (69, F("pesc")), (T, F("pesc")))
+    C.chaves("cabeca", (1, None), (5, (-4, 0, -5)), (12, (-3, 0, 9)), (20, (-2, 0, 5)), (29, (-6, 0, -8)), (36, (-14, 0, -13)), (42, (-20, 0, -15)), (47, (-20, 0, -16)), (56, (-12, 0, -6)), (71, F("cabeca")), (T, F("cabeca")))
+    C.chaves("ombL", (1, None), (14, (0, 0, -8)), (29, (0, 0, -10)), (42, (0, 4, -10)), (62, F("ombL")), (T, F("ombL")))
+    C.chaves("ombR", (1, None), (6, (0, 3, -2)), (12, (0, 4, -6)), (20, (0, 2, 4)), (29, (0, 4, 14)), (42, (0, -4, 20)), (47, (0, -4, 21)), (58, (0, 0, 10)), (70, F("ombR")), (T, F("ombR")))
+    C.chaves("segue", (1, 1), (4, 0), (T, 0))
+    # cutelo: braço para o lado, solto no 13; cai com a ponta a descer, bate no 26, tomba, quica e para no 33
+    z = lambda k: 1030 - 4900 * ((k - 13) / 30) ** 2  # noqa: E731
+    cutelo(C, (1, None), (6, (-440, -255, 1010), (-.32, -.92, .20), (-.45, -.1, -.88)), (11, (-570, -262, 1034), (-.42, -.90, .06), (-.35, .1, -.93)), (13, (-580, -262, 1030), (-.42, -.90, .02), (-.35, .1, -.93)), (18, (-592, -270, z(18)), (-.42, -.90, -.06), (-.45, .1, -.88)), (22.5, (-606, -285, z(22.5)), (-.40, -.90, -.18), (-.65, .15, -.72)),
+           (26, (-625, -305, 130), (-.37, -.90, -.24), (-.9, .25, -.35)), (28.5, (-642, -318, 32), (-.35, -.94, 0), (-1, .37, -.1)), (30.2, (-650, -324, 44), (-.35, -.94, -.03), (-1, .37, 0)), (32, (-658, -329, 20), (-.35, -.94, 0), (-1, .37, 0)), (33.5, *CUTELO_NO), (T, *CUTELO_NO))
+    c.arma_no_chao(C, 33, "cutelo")
+    # tampa: a esquerda trá-la para a frente do corpo; no 30 passa para a direita, que a baixa pela borda e a larga no 41, a um palmo do chão, com um empurrão para a frente que a livra da barra da saia; o pé bate no 46; tomba do 47 ao 56
+    R0 = (c.parada["sec_tampa"][0] @ c.m.rest["sec_tampa"])
+    k = R0[:3, :3].T @ (R0[:3, 3] - C.padrao["maoL"])                          # da palma ao centro, no referencial da tampa
+    de_pe, up0, _ = _tampa_em(0)
+    up_ini = R0[:3, 2]
+    n_ini = -R0[:3, 1]
+    ks = [(1, R0[:3, 3], n_ini, up_ini), (6, (.232, -.330, .955), (.46, -.82, .30), (-.10, .10, 1)), (14, (.180, -.390, .930), (.44, -.88, .14), (-.06, .06, 1)), (24, (.070, -.440, .885), (.42, -.90, .06), (0, .04, 1)), (30, (.035, -.470, .845), (.46, -.88, .04), (0, .03, 1)), (36, (-.015, -.520, .620), (.54, -.84, .02), (0, .02, 1)), (41, de_pe[0] + [0, .075, .190], CAI, (0, 0, 1)), (42.5, de_pe[0] + [0, .062, .165], CAI, (0, 0, 1)), (44.4, de_pe[0] + [0, .025, .080], CAI, (0, 0, 1)), (46, de_pe[0], CAI, (0, 0, 1)), (T, de_pe[0], CAI, (0, 0, 1))]
+    qs, ant = [], None
+    for kk in ks:
+        x = quat(_eixos(np.array(kk[3], float) - A.nrm(np.array(kk[2], float)) * (np.array(kk[3], float) @ A.nrm(np.array(kk[2], float))), kk[2])[None])[0]
+        ant = x if ant is None or x @ ant > 0 else -x
+        qs.append((kk[0], ant))
+    C.chaves("tam_p", *[(kk[0], kk[1]) for kk in ks]), C.chaves("tam_q", *qs)
+    g = C.curva((1, 0), (45, 0), (48, 9), (50.5, 24), (53, 48), (56, 90), (57.3, 86.5), (58.8, 90), (T, 90))
+    p, up, fr = _tampa_em(g)
+    d = q >= 46
+    C["tam_p"][d], C["tam_q"][d] = p[d], quat(np.stack([np.cross(-fr, up), -fr, up], -1))[d]
+    C["tam_w"] = suave(3, 8, q)[:, None]
+    chao_da_tampa(c, C, 46, np.zeros(T))
+    Rt = A.de_quat(C["tam_q"])
+    # esquerda: na pega até o 30; recua para o corpo e desce a tapar as chaves
+    H = Rt @ R0[:3, :3].T @ c.parada[P + "LeftHand"][0][:3, :3]
+    na = {"mao": C["tam_p"] - vez(Rt, np.broadcast_to(k, (T, 3))), "ded": H[:, :, 0], "pal": -H[:, :, 2]}
+    preso = {n: na[n].copy() for n in na}
+    for n in na:                                                               # depois de largar, a mão já não segue a tampa
+        preso[n][30:] = na[n][29]
+    v0, vai = suave(2, 7, q)[:, None], suave(30, 56, q)[:, None]
+    for n, alvo in zip(("mao", "ded", "pal"), _tapa(c, C)):
+        x = C[n + "L"] * (1 - v0) + preso[n] * v0
+        C[n + "L"] = x * (1 - vai) + alvo * vai
+    C["maoL"] += (np.sin(np.pi * suave(30, 48, q)))[:, None] * np.array([.030, .040, -.010])
+    s = suave(29, 32, q)[:, None]
+    C["mao_deL"] = c.base["tam_ded"] * (1 - s) + s * (np.array(SOLTA) * (1 - suave(34, 42, q)[:, None]) + np.array(ESPALMA) * suave(34, 42, q)[:, None])
+    # direita: larga o cutelo, vai à borda por cima, desce com ela, dá-lhe o empurrão e abre-se
+    C["livreR"] = C.curva((1, 0), (12.5, 0), (18, 1), (T, 1))[:, None]
+    C["soltaR"] = C.curva((1, 0), (11.5, 0), (13.6, 45), (T, 45))[:, None]
+    C["mao_pesoR"] = C.curva((1, 0), (12, 0), (21, 1), (T, 1))[:, None]
+    up, fr = Rt[:, :, 2], -Rt[:, :, 1]
+    lado, a = np.cross(up, fr), np.radians(14)
+    lado = lado * np.sign(-lado[:, :1])                                          # para a direita dela
+    borda = C["tam_p"] + (up * np.cos(a) + lado * np.sin(a)) * (RAIO_T + .012) + fr * (FACE - .030)
+    pega_ = {"mao": borda - fr * .012 - up * .002, "ded": A.nrm(fr * .75 - up * .60), "pal": A.nrm(-up * .85 - fr * .40)}
+    larga = 42
+    for n in pega_:
+        pega_[n][larga:] = pega_[n][larga - 1]
+    solto = {"mao": ((13, (-.585, -.270, 1.045)), (17, (-.560, -.290, 1.085)), (T, (-.560, -.290, 1.085))), "ded": ((13, (-.45, -.88, .10)), (18, (-.60, -.78, .15)), (T, (-.60, -.78, .15))), "pal": ((13, (.4, .1, -.9)), (18, (.55, -.30, -.75)), (T, (.55, -.30, -.75)))}
+    vem, abre = suave(16, 29, q)[:, None], suave(45, 66, q)[:, None]
+    for n in pega_:
+        C.chaves(n + "R", (1, solto[n][0][1]), *solto[n])
+        C[n + "R"] = C[n + "R"] * (1 - vem) + pega_[n] * vem
+        if n == "mao":
+            C[n + "R"] = C[n + "R"] * (1 - abre) + fim[n + "R"] * abre
+        else:                                                                  # a palma vira para cima passando pelo polegar, não pelo dorso
+            x, m = C[n + "R"][41], np.array({"ded": (-.25, -.85, -.45), "pal": (.96, -.22, .02)}[n])
+            C.padrao["vira"] = x
+            C.chaves("vira", (1, x), (42, x), (54, m), (67, fim[n + "R"]), (T, fim[n + "R"]))
+            C[n + "R"] = np.where(q[:, None] < 42, C[n + "R"], C.pop("vira"))
+    C["maoR"] += np.sin(np.pi * suave(16, 28, q))[:, None] * np.array([0, -.03, .10]) + np.sin(np.pi * suave(45, 64, q))[:, None] * np.array([-.06, .02, .03])
+    b = (C.curva((1, 0), (24, 0), (29, 1), (41, 1), (43.5, 0), (T, 0)))[:, None]
+    ab = suave(50, 62, q)[:, None]
+    C["mao_deR"] = np.array(BEIRA) * b + (1 - b) * (np.array(SOLTA) * (1 - ab) + np.array(ABERTA) * ab)
+    RE.chega(c, C)
+    M, rel = c.acao(C, entra=3, sai=-1, entra_panos=3, chao_pano=T, saia=ANDA, so_no_cabo=False)
+    fecha(c, M, rel, entra=3, presas=suave(48, 57, q))
+    RE.funde(c, M, fixos=("sec_arma", "sec_tampa"))
+    return M, rel
+
+
 SAIA = ["vestido_saia"]
 PERNA = {"E": "Left", "D": "Right"}
 PERNAS = ["meia_E", "meia_D", "sapato_E", "sapato_D"]
@@ -532,13 +690,14 @@ PERNAS = ["meia_E", "meia_D", "sapato_E", "sapato_D"]
 
 def _livre(n, T):
     q, z = np.arange(1, T + 1), np.zeros(T)
-    return {"Left": (q > 21) * 1.0, "Right": (q > 22) * 1.0} if n == "death" else {"Left": z, "Right": z}
+    de = {"death": (21, 22), "yield": (30, 12), "yield-loop": (0, 0)}.get(n)
+    return {"Left": (q > de[0]) * 1.0, "Right": (q > de[1]) * 1.0} if de else {"Left": z, "Right": z}
 
 
 FICHA = A.Ficha(
     slug="guiomar-nunes", arquivo=pathlib.Path(__file__).resolve(), X=X, PZ=PZ, raio=PE.RAIO_CABO, minimo=PZ.MINIMO, pega=pega, prona=.5, parado=PARADO, vel=VEL,
     props=("sec_arma", "sec_tampa"), montado=montado, base_extra=base_extra,
-    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": cortar, "hit": apanhar, "alert": avistou, "death": fechar_porta},
+    acoes={"idle-loop": idle, "walk-loop": andar, "run-loop": correr, "attack": cortar, "hit": apanhar, "alert": avistou, "death": fechar_porta, "yield": render, "yield-loop": rendida},
     saia=dict(cima=[n for n in SP.NOMES if n[-1] == "1"], baixo=[n for n in SP.NOMES if n[-1] == "2"], pano=SAIA, toca=SAIA, pernas=PERNAS, coxa=.095, joelho=.066, quadril=.125, folga=.012),
     obst={"Head": ("cabeca", "veu"), "Spine2": ("vestido_corpo",), "Spine1": ("vestido_corpo",), "Hips": ("vestido_corpo", "vestido_saia", "cinto")}, obst_alto={"Spine2": ("vestido_corpo",), "Spine1": ("vestido_corpo",)},
     r_alto=.060, r_ante=.046, r_mao=.040,
@@ -549,7 +708,7 @@ FICHA = A.Ficha(
     brisa=lambda T: np.c_[onda(T, (1, .3, .1), (3, .2, .4)), onda(T, (1, .3, 0), (2, .2, .2)), np.zeros(T)],
     acerto_idle=lambda c, M: fecha(c, M, ciclo=True, vento=c.f.brisa(len(M[P + "Hips"]))),
     sem_mao=_livre,
-    quadro={"attack": (2.4, (0, -.38, .92)), "death": (2.5, (0, -.22, .55))},
+    quadro={"yield": (2.3, (-.10, -.30, .85)), "yield-loop": (2.3, (-.10, -.30, .85)), "attack": (2.4, (0, -.38, .92)), "death": (2.5, (0, -.22, .55))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 5), ("run-loop", 4), ("attack", 9), ("attack", 14), ("attack", 18), ("alert", 13), ("death", 80)],
     medir=dict(apoios=dict(pe_D=(["sapato_D"], ["RightFoot", "RightToeBase"], 1, 8), pe_E=(["sapato_E"], ["LeftFoot", "LeftToeBase"], 1, 11), joelho_D=(["meia_D"], ["RightLeg"], 18, 50), joelho_E=(["meia_E"], ["LeftLeg"], 21, 53)),
                arma=["cutelo", "tampa"], pano=["vestido_saia", "saia_avesso", "veu_queda", "chaves", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},

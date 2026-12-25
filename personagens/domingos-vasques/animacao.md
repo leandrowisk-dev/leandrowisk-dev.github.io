@@ -62,7 +62,7 @@ Ombros, cotovelos e punhos (`comum/bracos.py`): `idle-loop`, `walk-loop`, `run-l
 
 ### Roupa sobre roupa no peito
 O `base` ajusta a cópia de trabalho depois da tabela do avesso (`roupa_junta`, em `animacao.py`), sem mudar triângulos, UV nem textura:
-- a camisa coberta pelo peito do avental leva os pesos do couro, e as correias levam os da camisa: a camisa não sai mais pelo couro na leve, e as correias não descolam quando o ombro sobe;
+- a camisa coberta pelo peito do avental leva os pesos do couro, e as correias levam os da camisa: a camisa não sai mais pelo couro na leve, salvo na correia esquerda durante o `attack_2` (ver abaixo), e as correias não descolam quando o ombro sobe;
 - entre o avental e o ombro, a correia passava até 32 mm acima da camisa e via-se o fundo por baixo dela no `attack`; agora assenta a 9 mm. No alto do ombro subiu 4 mm;
 - o verso escuro da correia tem faces maiores que as dela e, na curva do ombro direito, uma saía por cima do couro como um furo preto; agora fica 2,4 mm abaixo da face de fora, conferido no meio de cada face;
 - na leve, 13 vértices da camisa recuam até 18 mm por baixo do couro.
@@ -92,6 +92,8 @@ Fraco ou simplificado:
 - `idle-loop`: na troca de peso o joelho esquerdo saía pelo couro (até 60 cm² à vista no 49). Os quatro ossos do avental agora andam com ele, no máximo 6,5 mm e 2°; restam lascas de até 3 cm², de 0° a 50° para os dois lados. O primeiro e o último quadro não mudaram, porque as outras ações saem deles.
 - `hit`: o braço direito raspa a beirada do couro em um quadro (6 mm).
 - `attack`: o alto do braço direito, dentro da manga, entra na alça do couro (até 44 mm, por baixo do pano: não aparece).
+- `attack_2`, 8 a 21, só na leve: no ombro esquerdo a camisa aparece através da correia em manchas de 2 a 6 cm². A correia da leve tem poucas faces e corta caminho no ombro torcido;
+  dar mais giro ao quadril e menos ao tronco quase não muda nada, por isso a pose ficou como estava.
 - `attack_2`: o alto do braço esquerdo entra na alça do couro (até 36 mm, dentro da manga: não aparece), e pela boca da manga arregaçada vê-se o avesso dela na antecipação.
 - `work-loop`: o braço direito muda de velocidade de repente na primeira batida (20 e 21); o martelo bate no ar, acima da boca da tenaz.
 - O couro dobra só por quatro ossos: cai como placa pesada, sem vincos miúdos. Não há osso de olho: o olhar é a cabeça.
