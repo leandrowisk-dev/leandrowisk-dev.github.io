@@ -13,7 +13,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo pronto; os dois tiros em correção (o braço parecia partido) |
 | 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
 | 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história e desenho prontos; modelo em curso |
-| 7 | Armadura com pano próprio: manto comprido e capuz alto | duas ideias desenhadas (A recomendada); conceito em curso, para o usuário escolher |
+| 7 | Armadura com pano próprio: manto comprido e capuz alto | prancha com A e B enviada ao usuário; espera a escolha |
 | 8 | Lobo | desenhado |
 | 9 | Gralha | desenhada |
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |

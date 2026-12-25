@@ -82,3 +82,4 @@
 - 2026-12-25 — Frasco da poção de vida (forma A) modelado, com e sem rolha, e ícone do botão; aceite pelo Diretor.
 - 2026-12-25 — `wand_1` e `wand_2` prontas e aceites pelo Diretor. Vão ao Revisor com `drink`, `drink_run`, `staff_bolt`, a Varinha, o frasco e o Livro proibido.
 - 2026-12-25 — O usuário viu a folha da Varinha: "O braço dele quebrou?". O Diretor aprovara mal: `wand_1` e `wand_2` voltam ao Animador (ombro arrancado para a frente, mão à cintura, punho em V, manga esquerda solta). Saem da ronda do Revisor.
+- 2026-12-25 — Prancha da armadura de manto (A, Finados; B, Cardo) enviada ao usuário. O Diretor recomenda a A, mais escura e com as costas menos parecidas com um véu. **Espera a escolha dele.**
