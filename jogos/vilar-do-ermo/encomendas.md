@@ -1,5 +1,7 @@
 # Vilar do Ermo: encomendas ao Estúdio de Personagens
 
+**Regra do usuário:** arma, armadura e joia só vão a modelo depois de ele ver o concept art e aprovar.
+
 Lista única. Substitui a seção 14 do `gdd.md`. Toda pessoa, animal e lacaio do jogo é feito lá; o jogo só usa o que chega pronto.
 A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; aqui está só o que o jogo precisa.
 
