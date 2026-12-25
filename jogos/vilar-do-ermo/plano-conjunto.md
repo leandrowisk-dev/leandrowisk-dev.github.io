@@ -158,4 +158,12 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 **Já no jogo (2026-12-25):** segundos golpes, recuo da Sancha, flecha, linha Do Claustro (a Vara carrega, mas só cai na fatia 2), `arma_t4` e `arma_t5`.
 - **A caminho, tudo com os mesmos nomes de arquivo; trocar quando avisarem:** Barra, Sandálias, `corpo.glb` e níveis 3 e 6 Do Claustro uns 15% menos claros.
 - **Peso combinado:** Gadanha com 512 no máximo e a mesma imagem onde o nível não muda (o `LEIA.md` dirá qual). Soeiro, Dórdia e Egas leves até 1,2 MB cada; se pesar, dizer que ação dispensar.
-- **Rendição** (`yield`, `yield-loop` de Maria, Sancha e Guiomar): em revisão lá, não ligar antes do aviso. A volta ao `idle-loop` é **sem mistura**, senão a arma voa do chão para a mão; os três caminhos estão em cada `animacao.md`.
+- **Rendição APROVADA lá (2026-12-25), pode ligar na fatia G2:** `yield` e `yield-loop` (6,00 s) de Maria, Sancha e Guiomar, no `<slug>_leve.glb` (1,20 / 1,03 / 1,04 MB). A Sancha traz também o verso das penas corrigido: trocar já.
+
+| Quem | `yield` | Sons | Arma no chão, sem colisão |
+|---|---|---|---|
+| Maria | 2,83 s | disco 0,63 s (baixo), cabo 1,33 s | até 1,7 m à esquerda |
+| Sancha | 2,17 s | um só, 1,20 s | até 1,3 m ao lado |
+| Guiomar | 2,83 s | cutelo 0,87 s, pé da tampa 1,50 s, tampa 1,83 s (o mais forte) | 40 cm à frente |
+
+  Entrar: do `idle-loop` com mistura de 0,15 a 0,20 s, ou do fim do `hit` sem mistura; do `yield` ao laço, sem mistura. **Sair (voltar ou morrer rendida): sem mistura**, senão a arma voa do chão para a mão. As saídas do `animacao.md` não foram provadas em motor: conferir na Godot.
