@@ -79,10 +79,10 @@ Repete a cada 0,95 s; efeito a 0,45 s; ponto do efeito no meio da lâmina: (440,
 |---|---|---|---|
 | 1 de Couro | `ferro_velho` #6F6A64 com ferrugem, metal, rug. 0,62; fio #A8A29A, 0,34 | madeira #584A3C, 0,85; argola de bronze fosco; corda; couro na pega | nenhuma |
 | 2 de Ferro | ferro martelado #4C5056, 0,48; fio #8A8E93 | rebites; um escorrido de cera na argola | nenhuma |
-| 3 de Aço | aço #D0D6DD, 0,16, com um sulco de pena #3E4550 no meio | nervo e argola de latão | nenhuma |
+| 3 de Aço | aço #D0D6DD, 0,16, com um sulco de pena #3E4550 no meio | nervo de aço claro (com latão confundia-se com o 4 de longe); argola e sino de latão | nenhuma |
 | 4 Gravado | aço escurecido #343942, 0,36, com trepadeira de ouro em 45% | nervo e argola de ouro | nenhuma |
 | 5 Encantado | prata #DDE5EA, 0,20 | faixa de esmalte junto ao nervo, com runas | runas, 3,0 |
-| 6 do Abismo | metal preto #1E1A24, 0,34, quina #7A6E8C, duas rachaduras | madeira preta; argola rachada | violeta nas rachaduras, 3,5 |
+| 6 do Abismo | metal preto #1E1A24, 0,34, quina #7A6E8C, duas rachaduras | madeira preta; argola rachada | **violeta na escrita junto ao nervo**, 3,5; as rachaduras são pintadas, não acendem |
 
 **Triângulos:** cheia 8 200 (cabo 2 900, manípulos 700, encaixe 900, lâmina 1 500, pega 500, sino 1 700). Leve **2 300** (700, 160, 260, 560, 140, 480).
 

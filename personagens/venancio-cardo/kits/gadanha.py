@@ -420,7 +420,8 @@ def gerar(base, saida=None, campos=None, cru=False):
 NIVEL = {
     2: dict(ferro="#4C5056", rug=.48, dorso="#1B1D20", fio="#CDD1D6", nervo="#33363B", nervo_rug=.5, anel="#4C5056", sino="#4C5056", quina="#AEB6BF",
             madeira="#40382F", couro="#5A3B27", corda="#8F7F62"),
-    3: dict(ferro="#AEB5BE", rug=.22, dorso="#4A525E", fio="#F4F7FA", nervo="#C8A050", nervo_rug=.28, anel="#C8A050", sino="#C8A050", quina="#F3D596",
+    3: dict(ferro="#C3CAD2", rug=.22, dorso="#D0D6DD", fio="#F4F7FA", nervo="#D0D6DD", nervo_rug=.28, anel="#C8A050", sino="#C8A050", quina="#F3D596",
+            nervo_quina="#FBFDFF",                                           # dorso em aço claro: em latão confundia-se com o 4 a 64 px
             madeira="#2A2624", couro="#3A281D", corda="#A79F8C"),
     4: dict(ferro="#343942", rug=.36, dorso="#17181C", fio="#D3DAE2", nervo="#D2A24C", nervo_rug=.28, anel="#D2A24C", sino="#D2A24C", quina="#FBE3AC",
             madeira="#2E211C", couro="#3A281D", corda="#8F7F62"),
@@ -472,7 +473,7 @@ def nivel(t, n):
             t.por(lam * sd(5.6, 4.8, r), "#A4A9AF", .34, 1)
     if n == 3:
         meio = 16 + h * .55
-        t.por(lam * faixa(y, meio - 3.4, meio + 3.4) * sd(30, 40, x) * sd(700, 680, x), "#3E4550", .4, 1, forte=.1)
+        t.por(lam * faixa(y, meio - 3.4, meio + 3.4) * sd(30, 40, x) * sd(700, 680, x), "#6A727D", .4, 1, forte=.1)
     if n == 4:
         t.por(lam * NB.trepadeira(x, np.clip((y - 15) / h, -.2, 1.2) * 62, 62, None, 12, passo=25.0) * sd(20, 28, x) * sd(815, 800, x) * (y > 14), "#D2A24C", .28, 1, forte=.15)
     if n in LUZ:
@@ -492,7 +493,7 @@ def nivel(t, n):
         t.por(lam * .7 * sd(4.5, .5, d), {5: "#0F7F66", 6: "#3A1C66"}[n], .4, 0, forte=.05)
         t.por(lam * sd(.5, -.5, d), cor, .4, 0, forte=.05)
     t.por(fio, q["fio"], {3: .16, 5: .18}.get(n, .28), 1 - GUME_FOSCO, forte=.1)
-    t.por(ner, q["nervo"], q["nervo_rug"], 1, forte=.2, quina=q["quina"], quina_mm=1.6)
+    t.por(ner, q["nervo"], q["nervo_rug"], 1, forte=.2, quina=q.get("nervo_quina", q["quina"]), quina_mm=1.6)
     # ---- argola, gancho, sino
     arg = t.e("argola")
     t.por(ferro, q["anel"] if n != 5 else "#93A9B0", .34, 1, forte=.3, quina=q["quina"])

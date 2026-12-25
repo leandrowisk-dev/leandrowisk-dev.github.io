@@ -217,19 +217,20 @@ lâmina entra 0,2 a 0,45 m no chão.
 | Ação | Arma inteira, folga menor (cheia / leve) | Só a lâmina, folga ao corpo e às peças | Lâmina ao chão | Alcance da ponta |
 |---|---|---|---|---|
 | `idle-loop` | 80 / 79 mm | 463 mm | 2011 mm | 0,75 m |
-| `walk-loop` | 14 / 13 mm | 422 mm | 1969 mm | 0,91 m |
-| `run-loop` | 20 / 25 mm | 279 mm | 1136 mm | 1,58 m |
-| `dash` | 34 / 37 mm | 271 mm | 1040 mm | 1,54 m |
-| `hit` | 12 / 14 mm | 429 mm | 2011 mm | 0,75 m |
-| `turn_l` | 13 / 20 mm | 465 mm | 2010 mm | 0,78 m |
-| `turn_r` | 27 / 31 mm | 410 mm | 2011 mm | 0,75 m |
-| `attack_1` | 58 / 34 mm | 465 mm | 209 mm | 1,86 m |
-| `attack_2` | 60 / 63 mm | 465 mm | 211 mm | 2,11 m |
+| `walk-loop` | 12 / 13 mm | 422 mm | 1969 mm | 0,91 m |
+| `run-loop` | 18 / 20 mm | 279 mm | 1136 mm | 1,58 m |
+| `dash` | 32 / 37 mm | 271 mm | 1040 mm | 1,54 m |
+| `hit` | 8 / 10 mm | 429 mm | 2011 mm | 0,75 m |
+| `turn_l` | 11 / 10 mm | 465 mm | 2010 mm | 0,78 m |
+| `turn_r` | 26 / 25 mm | 410 mm | 2011 mm | 0,75 m |
+| `attack_1` | 14 / 14 mm | 465 mm | 209 mm | 1,86 m |
+| `attack_2` | 56 / 56 mm | 465 mm | 211 mm | 2,11 m |
 | `attack_3` | 38 / 38 mm | 465 mm | 142 mm | 2,23 m |
-| `scythe_spin` | 19 / 39 mm | 438 mm | 188 mm | 1,93 m |
+| `scythe_spin` | 18 / 22 mm | 438 mm | 188 mm | 1,93 m |
 
-Medido quadro a quadro: a arma inteira com os kits 1 a 6 e a linha Do Claustro, a lâmina com a Do Claustro (o livro conta). A folga menor é do cabo
-contra a saia. Na `scythe_spin`, aos 0,45 s, a ponta está a 1,83 m e a 0,79 m do chão. A ponteira do cabo entra até 2 mm no chão na `dash` e na `scythe_spin`.
+Medido quadro a quadro: a arma inteira com os kits 1 a 6 e a linha Do Claustro, a lâmina com a Do Claustro (o livro conta). A folga menor é quase
+sempre do cabo contra a saia ou a Barra; fora da conta ficam o braço direito e, na `run-loop`, a mão esquerda, que seguram o cabo. Na `attack_1` é no quadro 5,
+e **entre** o 5 e o 6 o cabo roça a saia (até 8 mm, durante 0,01 s): é da ação, o cajado faz o mesmo. Na `scythe_spin`, aos 0,45 s, a ponta está a 1,83 m e a 0,79 m do chão. A ponteira do cabo entra até 2 mm no chão na `dash` e na `scythe_spin`.
 
 **Luz.** A imagem de luz (cinza, uma para os níveis 5 e 6) já vem dentro do `.glb`, com a **força a 0**: nos níveis 1 a 4 não se
 mexe em nada. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. As rachas do nível 6 são pintadas, não acendem.
@@ -251,9 +252,9 @@ Peso com os seis níveis: 687 KB (319 do `.glb` leve e 368 das sete imagens).
 |---|---|---|
 | 1 | ferro velho picado, dorso ferrugento | argola e sino de bronze baço, corda |
 | 2 | ferro preto, três rebites pintados | argola de aço |
-| 3 | aço, sulco escuro, dorso dourado | argola e sino dourados |
+| 3 | aço claro, dorso também de aço, sulco cinzento | argola e sino de latão (o dourado é só aí: com dorso de latão confundia-se com o 4 a 64 px) |
 | 4 | esmalte preto com trepadeira de ouro | argola e sino de ouro |
 | 5 | prata, linha de escrita acesa | argola e sino de prata, corda clara |
-| 6 | preto, escrita acesa, rachas roxas | argola e sino pretos |
+| 6 | preto; acende a escrita, não as rachas, que são roxas pintadas | argola e sino pretos |
 
 O gume é metal só em parte (0,62): sem mapa de ambiente, metal inteiro ficaria preto e o fio sumia a 64 px.
