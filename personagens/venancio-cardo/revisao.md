@@ -1,5 +1,45 @@
 # Venâncio Cardo — Revisão
 
+## Beber, tiro do cajado, Varinha, Livro proibido e frasco — 2026-12-25
+
+**Veredito do lote:** CORREÇÕES NECESSÁRIAS, uma só: o braço direito da `drink_run`. O resto está aprovado. A `wand_1` e a `wand_2` saíram desta ronda e não têm veredito.
+
+| Item | Veredito | Porquê |
+|---|---|---|
+| `drink` | **APROVADO** | Lê-se dos 8 lados e a cerca de 50 px de altura: a cabeça vai atrás, a cara aparece e o vermelho sobe à boca. Ombro, cotovelo e punho naturais |
+| `drink_run` | **CORRIGIR** | O braço esquerdo está certo. O direito, visto de frente, parece pendurado (correção 1) |
+| `staff_bolt` | **APROVADO** | Tiro para a frente dos 8 lados: recua, o corpo entra atrás do cajado, estica e segura. De frente é onde se lê pior, mas a cabeça do cajado desce e o tronco avança. O cotovelo fica sempre abaixo do ombro |
+| Outras 19 ações do ficheiro | **IGUAIS** | Comparadas com os três commits anteriores: diferença 0 em todos os ossos. `corpo.glb` sem mudança |
+| Varinha, modelo (cheia e leve) | **APROVADO** | É a A da prancha: espiral, conta com redemoinho, espigão, pega e os dois nós em baixo. A conta e a ponta leem-se a 42° |
+| Livro proibido, modelo (cheia e leve) | **APROVADO** | É o B: costelas numa página, texto na outra, dobra acesa, cantoneiras, dois fechos, corrente e bossa. Visto na mão com as ações de rascunho, dos 8 lados. Continua fora do jogo até ter ações próprias |
+| Frasco (cheio, leve, aberto) e ícones | **APROVADO** | É o A. Na mão e no cinto vê-se bem a 42°; o ícone de 96 lê-se |
+
+### Correção
+1. **[Animador] `drink_run`, braço direito, q 4 a 15, vista de frente (0°) e até 20° para cada lado, a 42°.** O cotovelo abre até quase à altura do ombro e o antebraço cai a direito dele, como um braço de espantalho
+   preso ao cajado. Vê-se em todas as fases que olhei, com os kits 0 e 3. De lado e de trás está bem. Medido (1 = para baixo a prumo): o braço desce só 0,09 a 0,30, contra 0,65 a 0,76 no `run-loop` e 0,72 a 0,99 na `staff_bolt`.
+   → Cotovelo em baixo e junto do corpo, com a mão à frente dele, como na `staff_bolt` q 7 a 9. **Conferir:** o braço desce 0,6 ou mais do q 5 ao 14, em 4 fases do passo; a 0° e a ±20° vê-se o cotovelo abaixo da ombreira;
+   nada se atravessa com os cajados 0, 3 e 6 e a Foice. Ficheiro: `acoes/venancio_acoes.glb`, só esta ação.
+
+### Pontos que o Animador levantou
+| Ponto | Decisão |
+|---|---|
+| Fenda na axila, `staff_bolt` q 13 a 17 | **Fica.** De perto é um rasgo preto de uns 3 cm; a 11 mm por pixel são 1 a 2 pixels, a −90° e a −120° |
+| Dedos dentro do vidro, `drink` | **Fica.** Nem a cerca de 1 mm por pixel se nota: parecem pousados no bojo |
+| Tronco da `wand_2`, ombreira amarrotada, mão tapada a 135° e 180° | Sem decisão: as duas ações vão mudar. Voltar a olhar na nova versão |
+
+### Observações (não bloqueiam)
+1. **[Animador] Para refazer as `wand_*`:** o cotovelo passa de cerca de 104° (`wand_1`) e 86° (`wand_2`) de dobra para 17° em 0,06 s e fica quase direito até aos 0,30 s, com o punho quebrado 30 a 55°. É a causa provável do "braço partido".
+2. **[Animador] Ações do Livro:** no rascunho, o braço direito vai esticado para o lado, com a mão caída. Visto a 45° e a 90° arrisca a mesma queixa.
+3. **[Animador]** Na `drink`, a nuca abre um furinho de 1 a 2 cm entre o capuz e a mozeta, q 8 a 12, visto a 60° e a −120°. No jogo são 1 a 2 pixels.
+4. **[Modelador]** Frasco leve: uma lasca vermelha de vidro atravessa as garras de ferro, junto do rebite. Só de muito perto.
+5. A fenda na ponta da manga esquerda, que a `drink` mostra a −45°, é o corte de 9 cm do desenho. Não é defeito.
+6. **Frasco no cinto:** não toca em nada nas ações que medi. O mais justo é a mão esquerda, a 24 mm, na `shovel_smash` q 22; no `run-loop` a mão direita passa a 48 mm.
+
+**Como olhei.** Folhas próprias a 42° com a lente do jogo, 8 lados, no tamanho do jogo e de perto; kits 0, 3 e 6, versão leve e cheia; frasco verdadeiro na mão. `drink` por cima de `idle-loop`, `walk-loop`, `walk_light-loop` e
+`run_light-loop`; `drink_run` em 4 fases, com cajado e Foice. Folgas do frasco no cinto por computador, na leve, quadro a quadro, 24 ações.
+**Não verifiquei:** kits 1, 2, 4, 5 e Do Claustro em imagem; as folgas do `animacao.md`, que não voltei a medir (na imagem nada se atravessa); frasco no cinto em `walk-loop`, `walk_light-loop`, `idle_light-loop`, `drink`, `breath`,
+`summon`, `turn_l` e `turn_r`; engine nenhuma. Usei uma cópia do ficheiro de ações do commit 63171f8.
+
 ## Rodada 5 — 2026-12-22
 
 **Veredito:** APROVADO. Os 10 itens obrigatórios da rodada 4 estão resolvidos, as 10 animações passam de frente e de costas, e os

@@ -7,8 +7,8 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 
 | # | Essencial | Estado |
 |---|---|---|
-| 1 | `drink` e o frasco da poção de vida | `drink` e `drink_run` prontas; frasco A (escolha do usuário) e ícone prontos; falta a revisão |
-| 2 | `staff_bolt`, o tiro do Cajado | pronta; revisão junto com as da Varinha |
+| 1 | `drink` e o frasco da poção de vida | `drink`, frasco A e ícone **aprovados**; `drink_run` a corrigir um cotovelo |
+| 2 | `staff_bolt`, o tiro do Cajado | **pronta e aprovada** |
 | 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo pronto; os dois tiros em correção (o braço parecia partido) |
 | 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
