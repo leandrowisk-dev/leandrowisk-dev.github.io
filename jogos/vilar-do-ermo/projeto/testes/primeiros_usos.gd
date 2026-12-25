@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
 		if _so == "" and parte != _memoria or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -181,6 +181,43 @@ func _exercito() -> void:
 	await _duas("Lacaio cai", func() -> void: _p.lacaios[0].morrer(), 1.6)
 
 
+## Árvore, Caminhos, armas de elemento, pá, estados e cova.
+func _builds() -> void:
+	_jogo.call("dar_niveis", 4)
+	for aba: String in ["tronco", "mortos", "osso", "cova", "builds"]:
+		for vez in [1, 2]:
+			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
+			_jogo.call("_fechar_ficha")
+			await _esperar(0.3)
+	for arma: Array in [["cajado", "fogo"], ["cajado", "frio"], ["pa", ""]]:
+		for vez in [1, 2]:
+			await _passo("Arma: %s %s" % arma, vez, func() -> void: _jogo.call("dar_arma", arma[0], arma[1], 1), 0.5)
+			_quem = _por("cepo", 1.2)
+			for i in 2:
+				await _passo("Golpe %d com %s %s" % [i + 1, arma[0], arma[1]], vez, func() -> void: _f.pedir("atacar"), 1.3)
+			await _limpar()
+	for e: String in ["queimadura", "lentidao", "atordoamento"]:
+		for vez in [1, 2]:
+			_quem = _por("cepo", 2.0)
+			await _passo("Estado: %s" % e, vez, func() -> void: _quem.por_estado(e, 30, _f), 1.0)
+			await _limpar()
+	_jogo.call("escrever_nos", ["mao_pesada", "mao_pesada", "cinza_fina", "cova_antiga", "voto_mao_fria"])
+	for vez in [1, 2]:
+		_quem = _por("cepo", 3.0)
+		_f.vida = _f.vida_maxima
+		await _passo("Mão Fria: lâmina", vez, func() -> void: _f.pedir("atacar"), 1.2)
+		await _passo("Cova antiga", vez, func() -> void: _jogo.call("abrir_cova_a_frente"), 1.0)
+		await _limpar()
+	_jogo.call("escrever_nos", ["voto_pira"])
+	for vez in [1, 2]:
+		_quem = _por("cepo", 2.0)
+		_jogo.call("abrir_cova_a_frente")
+		await _esperar(1.0)
+		await _passo("Pira: estouro de fogo", vez, func() -> void: _jogo.call("estalar_ja"), 1.2)
+		await _limpar()
+	await _duas("Crítico", func() -> void: Eventos.critico.emit(_f), 0.6)
+
+
 func _pecas() -> void:
 	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
 		await _duas("Peça no chão: %s" % r, func() -> void: _p.despojos.largar(Itens.sortear(_p.sorte, 1, r), _f.position + Vector3(2, 0, -2)), 0.5)
@@ -278,8 +315,9 @@ func _cidades() -> void:
 		await _passo("Cidade: tomada", vez, func() -> void: c.dobre = 1.0, 2.0)
 		await _ate(func() -> bool: return _jogo.call("estado") == "escolha", 6.0)
 		await _passo("Cidade: escolha do destino", vez, func() -> void: _jogo.call("_escolheu_cartao", 0), 0.7)
-		if _jogo.call("estado") == "escolha":
+		while _jogo.call("estado") == "escolha":  # na primeira cidade há também o báculo
 			_jogo.call("_escolheu_cartao", 0)
+			await _esperar(0.7)
 		await _esperar(1.0)
 		if _jogo.call("estado") != "jogando":
 			_jogo.call("_comecar")
@@ -525,8 +563,13 @@ func _por(tipo: String, longe: float) -> Campones:
 	return c
 
 
+## Quem ainda está na lista de um bando sai dela antes: sem isso o jogo lia gente já solta, e a página quebrava no meio da medida.
 func _limpar() -> void:
+	var bandos: Array = _p._todos_os_bandos()
 	for c in _p.camponeses.duplicate():
+		for b: Object in bandos:
+			(b.get("vivos") as Array).erase(c)
+		_p.vez.soltar(c)
 		_p.camponeses.erase(c)
 		c.queue_free()
 	for c in _p.corpos.duplicate():

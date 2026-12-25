@@ -42,6 +42,12 @@ signal recarga_mudou(nome: String, falta: float)
 ## A recarga acabou na tela.
 signal habilidade_pronta(nome: String)
 signal exercito_avancou(onde: Vector3, raio: float, segundos: float)
+signal critico(alvo: Node3D)
+signal estado_pegou(alvo: Node3D, estado: String)
+signal queimou(alvo: Node3D, quanto: int)
+signal pira_acendeu(onde: Vector3, raio: float)
+signal cova_abriu(onde: Vector3)
+signal lamina_saiu(lamina: Node3D)
 signal lacaio_estourou(onde: Vector3, raio: float)
 signal cortejo_erguido(onde: Vector3, raio: float)
 

@@ -163,17 +163,39 @@ func _querer_habilidade() -> String:
 	var chefe := perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false))
 	if perto.is_empty():
 		return ""
+	var regra := f.comando.heroi.regra_do_caminho()
+	if regra.has("corpo_a_ate_m") or f.pode_usar("cova_antiga"):
+		var da_terra := _querer_estourar(f, perto, chefe)
+		if da_terra != "":
+			return da_terra
+	if regra.has("ergue_a_cada_s") and f.pode_usar("avancar") and partida.contas() >= 2:  # Procissão: aponta sempre que pode
+		return "avancar"
 	if f.pode_usar("cortejo") and f.vida > 45 and not _aperto() \
 			and partida.corpos.filter(func(c: Corpo) -> bool: return c.usavel() and c.position.distance_to(f.position) < 7.0).size() >= 2:
 		return "cortejo"
 	if f.pode_usar("avancar") and partida.contas() >= 2 and (perto.size() >= 3 or chefe or partida.camponeses.any(_atira)):
 		return "avancar"
-	if f.pode_usar("estalar") and partida.contas() >= 2:
+	if f.pode_usar("estalar") and partida.contas() >= 2 and not regra.has("corpo_a_ate_m"):
 		for l in partida.lacaios:
 			var pega := partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and l.distancia(c) < 3.0)
 			if pega.size() >= 3 or pega.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.descoberto()):
 				return "estalar"
 	return ""
+
+
+## Pira e Cova: estoura o corpo que pega dois (ou um, se são poucos); sem corpo, abre uma cova no meio deles.
+func _querer_estourar(f: Frade, perto: Array, chefe: bool) -> String:
+	var ha := false
+	if f.comando.heroi.regra_do_caminho().has("corpo_a_ate_m"):
+		var h := f.regra_de("estalar")
+		for c in partida.corpos:
+			if not c.usavel() or c.position.distance_to(f.position) > float(h["corpo_a_ate_m"]):
+				continue
+			ha = true
+			var pega := perto.filter(func(q: Campones) -> bool: return q.position.distance_to(c.position) <= float(h["raio"])).size()
+			if pega >= mini(2, perto.size()) and f.pode_usar("estalar") and f.vida > 20:
+				return "estalar"
+	return "cova_antiga" if not ha and f.pode_usar("cova_antiga") and f.vida > 20 and (perto.size() >= 2 or chefe) else ""
 
 
 func _apertar(acao: String) -> void:
@@ -271,6 +293,12 @@ func _querer_corpo() -> Array:
 			melhor = c
 	if melhor == null:
 		return [null, ""]
+	var regra := f.comando.heroi.regra_do_caminho()
+	if regra.has("ergue_a_cada_s"):  # Procissão: eles se erguem sozinhos; basta ficar perto
+		return [null, ""]
+	if regra.has("corpo_a_ate_m") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
+		# Pira: em luta, o corpo é para estourar, a não ser que o calor aperte; no sossego, ergue e colhe como os outros
+		return [melhor, "colher"] if falta >= mini(melhor.calor, 15) and f.vida < f.vida_maxima * 0.45 else [null, ""]
 	match estrategia:
 		"erguer":
 			return [melhor, "erguer"] if cabe and f.vida > custo + 1 and (partida.contas() <= partida.contas_maximas - 3 or not partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 5.0)) else [null, ""]

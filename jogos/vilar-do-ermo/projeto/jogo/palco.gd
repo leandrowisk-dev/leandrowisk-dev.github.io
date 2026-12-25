@@ -23,7 +23,7 @@ var lacaios: Array[Lutador] = []
 var camponeses: Array[Lutador] = []
 var corpos: Array[Corpo] = []
 var terreno: Terreno
-## Nível, peças e treinos: de onde saem os números do Venâncio e do exército.
+## Nível, peças e árvore: de onde saem os números do Venâncio e do exército.
 var heroi: Heroi:
 	get: return meu.heroi
 	set(v): meu.heroi = v
@@ -288,7 +288,32 @@ func mandar_avancar(_ponto: Vector3, _alvo: Lutador, _regra: Dictionary, _de: Lu
 	pass
 
 
-func estalar_lacaio(_regra: Dictionary, _dano: int, _de: Lutador = null) -> void:
+## Devolve quantos o estouro pegou.
+func estalar_lacaio(_regra: Dictionary, _de: Lutador = null) -> int:
+	return 0
+
+
+## Abre uma cova neste ponto e deixa ali um corpo.
+func abrir_cova(_onde: Vector3, _regra: Dictionary, _de: Lutador = null) -> void:
+	pass
+
+
+## A pá trouxe um corpo antigo. Devolve se veio.
+func desenterrar(_onde: Vector3, _de: Lutador) -> bool:
+	return false
+
+
+func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bool) -> void:
+	pass
+
+
+## Este herói gastou um corpo, erguendo, colhendo ou estourando.
+func corpo_gasto(_de: Lutador) -> void:
+	pass
+
+
+## Um lacaio caiu lutando.
+func lacaio_morreu(_l: Lutador) -> void:
 	pass
 
 
@@ -307,7 +332,7 @@ func chamar_pelo_nome(_quem: Lutador, _regra: Dictionary) -> void:
 
 
 ## O estouro pegou estes todos de uma vez (a linha da ponte se abre).
-func estouro_pegou(_quem: Array[Lutador]) -> void:
+func estouro_pegou(_quem: Array[Lutador], _nao_reabre_s := 0.0) -> void:
 	pass
 
 

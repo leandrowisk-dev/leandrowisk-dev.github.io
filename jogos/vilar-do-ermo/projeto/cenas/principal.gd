@@ -27,6 +27,8 @@ var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
 var _venceu := false
 ## O cartão da guerra à espera de sossego. "" = nenhum.
 var _cartao := ""
+## O save era de antes da árvore: ao continuar, abre nela uma vez.
+var _pagina_em_branco := false
 
 
 func _ready() -> void:
@@ -50,10 +52,14 @@ func _ready() -> void:
 	conselhos.hud = hud
 	hud.pediu.connect(_escolher)
 	hud.ficha.fechou.connect(_fechar_ficha)
+	hud.arvore.fechou.connect(_fechar_ficha)
+	hud.arvore.pediu_bolsa.connect(_mostrar_bolsa)
+	hud.ficha.pediu_arvore.connect(abrir_arvore)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
 	_escutar()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
+	_pagina_em_branco = Guardar.situacao == Guardar.Situacao.MIGRADO and partida.heroi.pontos > 0
 	await _aquecer()
 	_abertura(not salvo.is_empty())
 
@@ -220,10 +226,13 @@ func _escolher(o_que: String) -> void:
 			_abrir_ficha()
 		"Começar", "Continuar", "Voltar":
 			_comecar()
+			if _pagina_em_branco:
+				_abrir_ficha()
 		"Jogo novo":
 			hud.painel.abrir("Jogo novo", Estilo.TEXTO, ["O jogo salvo se perde."] as Array[String], ["Voltar", "Apagar e começar"] as Array[String])
 		"Apagar e começar":
 			Guardar.apagar()
+			_pagina_em_branco = false
 			_nova_jornada({})
 			_comecar()
 
@@ -320,16 +329,36 @@ func _abrir_ficha() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.FICHA)
+	if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.bolsa.all(func(i: Dictionary) -> bool: return partida.heroi.ganho_ao_vestir(i) <= 0.0):
+		abrir_arvore()
+	else:
+		_mostrar_bolsa()
+
+
+## A árvore cobre tudo: não paga o mundo por baixo.
+func abrir_arvore(aba := "") -> void:
+	hud.ficha.hide()
+	get_viewport().disable_3d = true
+	hud.arvore.em_branco = _pagina_em_branco
+	_pagina_em_branco = false
+	hud.arvore.abrir(partida.heroi, partida.no_marco(), aba)
+
+
+func _mostrar_bolsa() -> void:
+	hud.arvore.hide()
+	get_viewport().disable_3d = false
 	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS
 	partida.frade.ator.rotation.y = deg_to_rad(camera.volta - 12.0) - partida.frade.rotation.y  # de frente para quem olha
 	var em_pe := get_window().size.y > get_window().size.x
 	camera.distancia *= 0.62 if em_pe else 0.55
 	camera.desvio = Vector2(0, 2.7) if em_pe else Vector2(2.35 if get_window().size.x > get_window().size.y * 2 else 3.2, 0.0)
-	hud.ficha.abrir(partida.heroi, "Nível" if partida.heroi.pontos > 0 and partida.heroi.bolsa.all(func(i: Dictionary) -> bool: return partida.heroi.ganho_ao_vestir(i) <= 0.0) else "Bolsa")
+	hud.ficha.abrir(partida.heroi)
 
 
 func _fechar_ficha() -> void:
 	hud.ficha.hide()
+	hud.arvore.hide()
+	get_viewport().disable_3d = false
 	_comecar()
 
 
@@ -659,6 +688,80 @@ func matar() -> void:
 func dar_niveis(quantos: int) -> void:
 	for i in quantos:
 		partida.heroi.ganhar_xp(partida.heroi.xp_para_subir() - partida.heroi.xp)
+
+
+## Uma arma de um tipo ("cajado" ou "pa") e de um elemento ("" = osso), já na mão.
+func dar_arma(tipo: String, elemento: String, nivel_dela: int) -> void:
+	var item := {"encaixe": "arma", "nivel": int(nivel_dela), "raridade": "marcado", "extras": {}}
+	if tipo != "cajado":
+		item["tipo"] = tipo
+	if elemento != "":
+		item["elemento"] = elemento
+	partida.heroi.guardar(item)
+	partida.heroi.vestir(partida.heroi.bolsa.size() - 1)
+
+
+func escrever_build(build: String) -> int:
+	return partida.heroi.escrever_build(build)
+
+
+## Um save de versão antiga, dos que os testes guardam, no lugar do de agora; e abre o jogo com ele.
+func por_salvo_antigo(nome_dele: String) -> void:
+	Guardar.apagar()
+	DirAccess.copy_absolute(ProjectSettings.globalize_path("res://testes/%s.json" % nome_dele), ProjectSettings.globalize_path(_regra_salvar["arquivo"]))
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
+
+
+## Ao pé do marco do mosteiro: ali se troca e se apaga.
+func ir_ao_marco() -> void:
+	var c := partida.regiao.inicio + Vector2(3.6, -4.2)
+	por_em(c.x + 1.5, -c.y)
+
+
+func escrever_nos(quais: Array) -> void:
+	partida.heroi.pontos += 20
+	for id: String in quais:
+		partida.heroi.escrever(id)
+
+
+## Um estado para cada um que está em volta, alternados.
+func por_estados(um: String, outro: String) -> void:
+	for i in partida.camponeses.size():
+		(partida.camponeses[i] as Campones).por_estado(um if i % 2 == 0 else outro, 20, partida.frade)
+
+
+func alguem_com_estado() -> bool:
+	return partida.camponeses.any(func(c: Campones) -> bool: return not c.estados.vazio())
+
+
+func lamina_no_ar() -> bool:
+	return partida.get_children().any(func(n: Node) -> bool: return n is LaminaFria and not (n as LaminaFria).is_queued_for_deletion() and (n as Node3D).position.distance_to(partida.frade.position) > 1.6)
+
+
+func abrir_cova_a_frente() -> void:
+	partida.abrir_cova(partida.frade.position + partida.frade.global_basis.z * 2.0, (partida.frade as Frade).regra_de("cova_antiga"), partida.frade)
+
+
+func estalar_ja() -> void:
+	partida.estalar_lacaio((partida.frade as Frade).regra_de("estalar"), partida.frade)
+
+
+func caminho() -> String:
+	return partida.heroi.caminho()
+
+
+func grau_de(no_dela: String) -> int:
+	return partida.heroi.grau(no_dela)
+
+
+func arma_na_mao() -> String:
+	return Itens.nome(partida.heroi.equipado["arma"]) if partida.heroi.equipado.has("arma") else ""
+
+
+## Alguém da vila com este estado agora.
+func alguem_com(estado_dele: String) -> bool:
+	return partida.camponeses.any(func(c: Campones) -> bool: return c.estados.esta(estado_dele))
 
 
 func dar_peca(encaixe: String, nivel_dela: int, raridade: String) -> void:

@@ -34,6 +34,8 @@ func teste_a_linha_nao_muda_o_sorteio() -> void:
 		if item.has("linha"):
 			da_linha[item["encaixe"]] = int(da_linha.get(item["encaixe"], 0)) + 1
 			item.erase("linha")
+		for do_livro: String in ["tipo", "elemento"]:
+			item.erase(do_livro)
 		if item != esperado:
 			igual(item, esperado, "a peça %d" % i)
 			break

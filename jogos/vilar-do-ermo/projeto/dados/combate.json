@@ -1,18 +1,18 @@
 {
   "_leia": "A conta única. resultado = base x (1 + soma da parte 1) x (1 + soma da parte 2)..., na ordem de `partes`; dentro da parte, soma. Cada fonte de bônus diz em que parte entra e de que tipo é: do mesmo tipo (tipo não vazio) vale só a maior. _pct = pontos percentuais.",
   "partes": [
+    {"id": "base", "_o_que": "o Caminho muda a base do golpe"},
     {"id": "bencao", "_o_que": "bênção passageira nas lâminas (moinho)"},
-    {"id": "veste", "_o_que": "nível, treinos, contas além do teto e linhas das peças"},
-    {"id": "joga", "_o_que": "árvore, atributo, Vulnerável e poder"},
+    {"id": "veste", "_o_que": "nível, contas além do teto e linhas das peças"},
+    {"id": "joga", "_o_que": "árvore, atributo, Vulnerável e poder (o Toque de avançar também)"},
     {"id": "feitio", "_o_que": "lacaio de elite"},
-    {"id": "ordem", "_o_que": "Toque de avançar: à parte até a árvore entrar; aí passa a poder"},
     {"id": "critico"},
     {"id": "elemento"}
   ],
   "fontes": {
     "bencao": {"parte": "bencao", "tipo": "bencao"},
     "nivel": {"parte": "veste", "tipo": ""},
-    "treino": {"parte": "veste", "tipo": ""},
+    "caminho": {"parte": "base", "tipo": ""},
     "conta_alem": {"parte": "veste", "tipo": ""},
     "peca": {"parte": "veste", "tipo": ""},
     "arvore": {"parte": "joga", "tipo": ""},
@@ -20,15 +20,21 @@
     "vulneravel": {"parte": "joga", "tipo": "vulneravel"},
     "poder": {"parte": "joga", "tipo": ""},
     "elite": {"parte": "feitio", "tipo": "elite"},
-    "ordem": {"parte": "ordem", "tipo": "ordem"},
+    "ordem": {"parte": "joga", "tipo": "ordem"},
     "critico": {"parte": "critico", "tipo": "critico"},
     "elemento": {"parte": "elemento", "tipo": "elemento"}
   },
   "tetos": {
     "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo.",
-    "campos": {"reducao_dano_pct": 25, "recarga_pct": 40, "dizimo_calor": 8},
+    "campos": {"reducao_dano_pct": 25, "recarga_pct": 40, "dizimo_calor": 8, "critico_chance_pct": 50},
     "tipos": {"vulneravel": 50}
   },
+  "recarga_minima_s": 2.5,
+  "critico": {
+    "_leia": "A chance enche um balde; quando transborda, sai um crítico, entre metade e uma vez e meia do esperado. Um sorteio por golpe ou conjuro; os lacaios dividem um balde só.",
+    "chance_base_pct": 5, "dano_base_pct": 50, "balde": [0.5, 1.5]
+  },
+  "por_segundo": {"corpos_criados": 0.5, "estouros": 4, "calor_devolvido_em_10_s": 8},
   "recebido": {"minimo": 1},
   "elemento": {"padrao": "osso", "fraco_pct": 25, "resiste_pct": -20},
   "atributos": {

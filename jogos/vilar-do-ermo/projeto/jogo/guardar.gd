@@ -1,6 +1,6 @@
 class_name Guardar
 extends RefCounted
-## O save (user://mundo.json, versão 3): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
+## O save (user://mundo.json, versão 4): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
 ## migra os antigos em fila e nunca apaga o que não entende.
 ##
 ## O resto do jogo só conhece a partida: o dicionário de `Jornada.to_dict()`, mais `conselhos` e `venceu`.
@@ -17,7 +17,7 @@ const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco"]
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "brasa": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}}
-const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "graus": {}, "treinos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
+const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
@@ -94,6 +94,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 	var d := cru.duplicate(true)
 	if _inteiro(d.get("versao"), 0) < 3:
 		d = _de_2_para_3(d)
+	if _inteiro(d.get("versao"), 0) == 3 and d.get("herois") is Dictionary:
+		_de_3_para_4(d)
 	return d if _serve(d) else {}
 
 
@@ -116,7 +118,27 @@ static func _de_2_para_3(d: Dictionary) -> Dictionary:
 	heroi.erase("conquistas")
 	mundo["ja_tomou"] = forcas.duplicate()
 	d.erase("versao")
-	return arrumar(d, {})
+	d = arrumar(d, {})
+	d["versao"] = 3
+	return d
+
+
+## Graus e treinos viraram a árvore: tudo o que ele gastou volta para a mão, e a página abre em branco.
+static func _de_3_para_4(d: Dictionary) -> void:
+	for id: String in d["herois"]:
+		var h: Variant = d["herois"][id]
+		if not h is Dictionary:
+			continue
+		var volta := 0
+		for g: Variant in (h["graus"] as Dictionary).values() if h.get("graus") is Dictionary else []:
+			volta += maxi(_inteiro(g, 1) - 1, 0)
+		for g: Variant in (h["treinos"] as Dictionary).values() if h.get("treinos") is Dictionary else []:
+			volta += maxi(_inteiro(g, 0), 0)
+		h["pontos"] = _inteiro(h.get("pontos"), 0) + volta
+		h["nos"] = {}
+		h.erase("graus")
+		h.erase("treinos")
+	d["versao"] = 4
 
 
 static func _serve(d: Dictionary) -> bool:

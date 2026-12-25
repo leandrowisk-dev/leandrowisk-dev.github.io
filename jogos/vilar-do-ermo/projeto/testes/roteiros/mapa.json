@@ -20,6 +20,7 @@
   {"quando": "estado", "igual": "escolha", "ate": 6},
   {"tocar": "Opção 1"},
   {"espera": 0.4, "tocar": "Opção 2"},
+  {"espera": 0.4, "tocar": "Opção 2"},
   {"espera": 0.4, "conferir": "estado", "igual": "jogando"},
   {"chamar": "por_em", "com": [180, 60]},
   {"espera": 0.4, "tocar": "Mapa"},

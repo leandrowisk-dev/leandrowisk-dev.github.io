@@ -7,12 +7,10 @@ var _eco: Registro
 var _ecos := 0
 
 
-## A soma como era: nível, treinos, contas além do teto e peças, com o teto do campo.
+## A soma como era, sem nada escrito na árvore: nível, contas além do teto e peças, com o teto do campo.
 func _soma_de_antes(h: Heroi, campo: String) -> float:
 	var g: Dictionary = Dados.tabela("rpg")
 	var total := float(g["nivel"]["por_nivel"].get(campo, 0.0)) * (h.nivel - 1)
-	for t: String in h.treinos:
-		total += float(g["treinos"][t].get(campo, 0.0)) * int(h.treinos[t])
 	total += float(g["exercito"]["conta_alem_do_teto"].get(campo, 0.0)) * h.contas_alem()
 	for e: String in h.equipado:
 		total += Itens.valor(h.equipado[e], campo)
@@ -23,9 +21,6 @@ func _heroi(sorte: RandomNumberGenerator) -> Heroi:
 	var h := Heroi.new()
 	h.nivel = sorte.randi_range(1, 9)
 	h.contas_ganhas = sorte.randi_range(0, 6)
-	for t: String in Dados.tabela("rpg")["treinos"]:
-		if sorte.randf() < 0.6:
-			h.treinos[t] = sorte.randi_range(1, 5)
 	for e in Itens.ENCAIXES:
 		if sorte.randf() < 0.7:
 			h.equipado[e] = Itens.sortear(sorte, sorte.randi_range(1, 6), "simples", e)
@@ -55,11 +50,11 @@ func teste_golpe_e_vida_de_lacaio_iguais_aos_de_antes() -> void:
 		var elite := i % 3 == 0
 		var l := Lacaio.novo(p, p.frade.position, elite)
 		igual(l.vida_maxima, roundi(65.0 * (1.0 + _soma_de_antes(p.heroi, "lacaio_vida_pct") / 100.0) * (1.6 if elite else 1.0)), "vida")
-		for ordem: float in [0.0, 100.0, 130.0, 160.0]:
+		for ordem: float in [0.0, 112.0, 146.0, 180.0]:
 			p.ordem["resta"] = 1.0 if ordem > 0.0 else 0.0
 			p.ordem["dano_pct"] = ordem
 			var antes := 5.0 * 1.0 * (1.0 + _soma_de_antes(p.heroi, "lacaio_dano_pct") / 100.0) * (1.4 if elite else 1.0) * (1.0 + ordem / 100.0)
-			igual(Conta.fechar(5.0, l.fontes_do_golpe()), antes, "golpe com ordem de %d%%" % ordem)
+			igual(snappedf(Conta.fechar(5.0, l.fontes_do_golpe()), 0.0001), snappedf(antes, 0.0001), "golpe com ordem de %d%%" % ordem)
 			golpes += 1
 		l.ator.free()  # fora da cena, o corpo não vai junto
 		l.free()
@@ -95,9 +90,9 @@ func teste_a_parte_de_cada_fonte_vem_dos_dados() -> void:
 	var t: Dictionary = Dados.tabela("combate")
 	var antes: Dictionary = t["fontes"]["ordem"].duplicate()
 	var f := func() -> Array[Dictionary]: return [Conta.fonte("poder", 50.0), Conta.fonte("ordem", 100.0)] as Array[Dictionary]
-	igual(roundi(Conta.fechar(100.0, f.call())), 300, "hoje o Avançar multiplica à parte")
-	t["fontes"]["ordem"] = {"parte": "joga", "tipo": "ordem"}
-	igual(roundi(Conta.fechar(100.0, f.call())), 250, "quando a árvore entrar, é só mudar a parte dele")
+	igual(roundi(Conta.fechar(100.0, f.call())), 250, "o Avançar soma com os poderes")
+	t["fontes"]["ordem"] = {"parte": "feitio", "tipo": ""}
+	igual(roundi(Conta.fechar(100.0, f.call())), 300, "noutra parte, multiplica")
 	t["fontes"]["ordem"] = antes
 	for nome: String in t["fontes"]:
 		confere((t["partes"] as Array).any(func(p: Dictionary) -> bool: return p["id"] == t["fontes"][nome]["parte"]), "%s entra numa parte que não existe" % nome)

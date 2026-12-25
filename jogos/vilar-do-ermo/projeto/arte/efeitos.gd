@@ -8,7 +8,11 @@ const BRASA := Color(1.0, 0.62, 0.25)
 const TERRA := Color(0.33, 0.26, 0.2)
 
 var camera: CameraJogo
-var frade: Lutador
+var frade: Lutador:
+	set(q):
+		frade = q
+		_elementos.frade = q
+var _elementos := ElementosAVista.new()
 var _r: Dictionary = Dados.tabela("regras")["camera"]
 var _nuvens: Dictionary = {}
 var _onda := MeshInstance3D.new()
@@ -39,6 +43,7 @@ func _ready() -> void:
 	_nuvem("cova", 22, 0.9, 0.24, 2.3, TERRA * 0.85, false, 3)
 	_nuvem("alma", 16, 0.9, 0.13, 1.5, VERDE, true)
 	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
+	_nuvem("pira", 30, 0.6, 0.42, 5.0, Color(1.0, 0.55, 0.18), true)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_clarao.albedo_color = Color(1.0, 0.9, 0.75, 0.45)
@@ -52,7 +57,21 @@ func _ready() -> void:
 		var r := Rastro.new()
 		_rastros.append(r)
 		add_child(r)
-	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void: _rastros[0].seguir(quem as Lutador, (quem as Frade).comando.heroi.arma()["golpe"]["rastro"]))
+	add_child(_elementos)
+	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void:
+		var h := (quem as Frade).comando.heroi
+		var luz: Dictionary = h.arma()["golpe"]["rastro"]
+		if h.elemento_da_arma() != "":  # a luz do golpe é do elemento dele
+			luz = luz.duplicate()
+			luz["cor"] = Dados.tabela("elementos")["elementos"][h.elemento_da_arma()]["borda"]
+		_rastros[0].seguir(quem as Lutador, luz))
+	Eventos.cova_abriu.connect(func(onde: Vector3) -> void:
+		_soltar("cova", onde + Vector3(0, 0.1, 0))
+		_soltar("terra", onde + Vector3(0, 0.1, 0)))
+	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void:
+		_soltar("pira", onde + Vector3(0, 0.4, 0))
+		_abrir_onda(onde, raio, 0.4, Color(1.0, 0.5, 0.14)))
+	Eventos.critico.connect(func(alvo: Node3D) -> void: _soltar("ossos", alvo.global_position + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_golpeou.connect(func(quem: Node3D) -> void:
 		var livre: Rastro = _rastros.pop_at(1)
 		_rastros.append(livre)
@@ -122,6 +141,11 @@ func ensaiar(quem: Campones) -> void:
 	mostrar_praca(onde, 1.5)
 	_voar_calor(onde, 1)
 	quem.ator.malhas[0].material_overlay = _clarao
+	_elementos.ensaiar(onde)
+	var lamina := LaminaFria.desenho()
+	lamina.position = onde + Vector3(0, 1.0, 0.5)
+	lamina.set_meta("passageiro", true)
+	add_child(lamina)
 
 
 ## Fim do ensaio: nada em cena e nada pela metade.
@@ -132,6 +156,7 @@ func descansar() -> void:
 	_tweens.clear()
 	for r in _rastros:
 		r.parar()
+	_elementos.descansar()
 	for no: Node3D in get_children():
 		no.hide()
 		if no.has_meta("passageiro"):
@@ -399,7 +424,7 @@ func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 
 
 ## Um anel corre do centro até onde o efeito alcança: espanto, estouro, cortejo.
-func _abrir_onda(onde: Vector3, raio: float, dura: float) -> void:
+func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE) -> void:
 	if _tween_onda:
 		_tween_onda.kill()
 	_onda.position = Vector3(onde.x, 0.06, onde.z)
@@ -409,7 +434,7 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float) -> void:
 	_tween_onda = t
 	t.tween_method(func(f: float) -> void:
 		_onda.scale = Vector3(1, 1, 1) * lerpf(0.4, raio, f)
-		m.albedo_color = Color(VERDE, 0.75 * (1.0 - f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		m.albedo_color = Color(cor, 0.75 * (1.0 - f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(_onda.hide)
 
 

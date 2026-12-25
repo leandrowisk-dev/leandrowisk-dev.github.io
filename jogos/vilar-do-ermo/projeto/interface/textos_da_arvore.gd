@@ -1,0 +1,49 @@
+class_name TextosDaArvore
+extends RefCounted
+## O que o livro ainda não diz em palavras: o que o último grau de uma passiva faz.
+
+const NO_ULTIMO := {
+	"mao_pesada": "depois de derrubar alguém, o golpe seguinte sai 30% mais depressa.",
+	"cinza_fina": "habilidade que pega 3 ou mais devolve 10% da recarga dela.",
+	"brasa_guardada": "ao colher, o calor pode passar 20 do máximo.",
+	"pano_grosso": "o primeiro golpe de cada luta não o faz tropeçar.",
+	"ossos_fortes": "quem acaba de se erguer leva metade do dano por 3 s.",
+	"fio_novo": "lacaio que derruba alguém bate de novo sem pausa.",
+}
+const TIPOS := {"habilidade": "Habilidade", "variacao": "Variação", "passiva": "Passiva", "caminho": "Caminho: só um"}
+
+
+## [texto, forte] de cada parágrafo sobre um nó.
+static func do_no(heroi: Heroi, id: String) -> Array[Array]:
+	var i := Arvore.item(id)
+	var g := heroi.grau(id)
+	var saida: Array[Array] = []
+	match i["tipo"]:
+		"habilidade":
+			var h: Dictionary = heroi.habilidades()[id]
+			saida.append([String(i["na_mao"]) + ".", false])
+			saida.append([Classe.diz(h, maxi(g, 1) - 1) + ".", true])
+			if g > 0 and g < int(i["graus"]):
+				saida.append(["Grau %d: %s." % [g + 1, Classe.diz(h, g)], false])
+			saida.append(["Recarga %d s. Custa %d de calor." % [roundi(float((h["por_grau"] as Dictionary).get("recarga_s", [h["recarga_s"]])[mini(maxi(g, 1) - 1, 2 if h["por_grau"].has("recarga_s") else 0)])), int(h["calor"])], false])
+		"caminho":
+			saida.append([String(i["texto"]) + ".", true])
+			saida.append(["Você perde: %s." % i["custa"], false])
+			saida.append([String(i["como_se_joga"]) + ".", false])
+		_:
+			saida.append([String(i["texto"]) + (" por grau." if int(i["graus"]) > 1 else "."), true])
+			if NO_ULTIMO.has(id):
+				saida.append(["No último grau: " + NO_ULTIMO[id], false])
+			if i.has("de"):
+				saida.append(["Só uma variação de %s por vez." % Arvore.item(i["de"])["nome"], false])
+	return saida
+
+
+## "" ou o aviso de que escrever isto tira outro do lugar.
+static func troca(heroi: Heroi, id: String) -> String:
+	var sai := heroi.no_lugar_de(id)
+	return "Toma o lugar de %s; o ponto dele volta." % Arvore.item(sai)["nome"] if sai != "" and heroi.grau(id) == 0 else ""
+
+
+static func pontos(n: int) -> String:
+	return "nenhum ponto" if n == 0 else ("1 ponto" if n == 1 else "%d pontos" % n)

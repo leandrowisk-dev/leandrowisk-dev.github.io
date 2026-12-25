@@ -1,0 +1,25 @@
+{
+  "_leia": "Elemento, matéria e estado, do livro (elementos.md). Osso é o elemento de tudo o que não diz outro. preco = parte do dano que o elemento deixa; fraco e resiste vêm de combate.json. O golpe só pega no 2º acerto na mesma pessoa em acertos_em_s; habilidade, na hora. Cada pessoa tem no máximo um estado por grupo. travas = estados que param: a mesma pessoa não para de novo antes de parar_de_novo_s, contado do começo. Chefe não para: enche a barra.",
+  "preco": 0.9, "acertos_do_golpe": 2, "acertos_em_s": 4.0,
+  "elementos": {
+    "frio": {"nome": "Frio", "cor": "#F2F8FF", "borda": "#8FC1FF", "forma": 1, "poe": "lentidao"},
+    "fogo": {"nome": "Fogo", "cor": "#FFF1C0", "borda": "#FF7A2E", "forma": 0, "poe": "queimadura"}
+  },
+  "materia": {
+    "palha": {"fraco": "fogo", "resiste": "raio", "quem": ["restolha", "corredeira", "vara", "caseira", "constanca"]},
+    "cabo": {"fraco": "podridao", "resiste": "frio", "quem": ["cepo", "ajudante", "garca", "capataz", "estevao"]},
+    "casa": {"fraco": "frio", "resiste": "fogo", "quem": ["vizinha", "fornada"]},
+    "ferro": {"fraco": "raio", "resiste": "podridao", "quem": ["miliciano", "cravo", "almotace"]}
+  },
+  "estados": {
+    "lentidao": {"nome": "Lentidão", "grupo": "trava", "dura_s": 2.0, "lento": 0.25},
+    "queimadura": {"nome": "Queimadura", "grupo": "fere", "dura_s": 3.0, "parte": 0.3, "a_cada_s": 0.5},
+    "atordoamento": {"nome": "Atordoamento", "grupo": "trava", "dura_s": 1.5, "abre": "vulneravel"},
+    "vulneravel": {"nome": "Vulnerável", "grupo": "enfraquece", "dura_s": 3.0, "leva_mais": 0.2}
+  },
+  "travas": ["atordoamento"], "parar_de_novo_s": 6.0,
+  "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
+  "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
+  "derrete": ["lentidao"],
+  "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "marcado", "parte_de_pa": 0.5}
+}

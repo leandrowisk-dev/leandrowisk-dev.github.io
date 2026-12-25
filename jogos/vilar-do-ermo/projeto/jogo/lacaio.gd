@@ -30,6 +30,10 @@ var _sobra_de_cura := 0.0
 static var _aparencia := RandomNumberGenerator.new()
 ## Qual das malhas ele é.
 var malha := ""
+## Qual ordem de Carga ele já cumpriu: só o primeiro golpe de cada uma vale mais.
+var _carga := 0
+## Recém-erguido, com Ossos fortes no último grau: leva menos dano por um instante.
+var _protegido := 0.0
 ## O que entra na conta do golpe dele, fora a ordem do momento.
 var _fontes: Array[Dictionary] = []
 
@@ -58,7 +62,7 @@ func preparar(da_partida: Palco, onde: Vector3, de_elite: bool, de: Comando = nu
 	ritmo_ataque = float(_r["ritmo_ataque"])
 
 
-## Os números vêm do nível, dos treinos e das peças do Venâncio. Quem está de pé guarda a parte da vida que tinha.
+## Os números vêm do nível, dos árvore e das peças do Venâncio. Quem está de pé guarda a parte da vida que tinha.
 func aplicar_heroi() -> void:
 	var e: Dictionary = Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]
 	var h := comando.heroi
@@ -84,6 +88,18 @@ func fontes_do_golpe() -> Array[Dictionary]:
 	var f := _fontes.duplicate()
 	comando.por_a_ordem(f)
 	return f
+
+
+func proteger(segundos: float) -> void:
+	_protegido = segundos
+
+
+func _medir(quanto: int, _de: Lutador) -> int:
+	var h := comando.heroi
+	var menos := h.da_passiva("passo_junto", "lacaio_reducao_pct") if h.nos.has("passo_junto") and distancia(dono) <= float(Arvore.item("passo_junto")["efeito"]["perto_m"]) else 0.0
+	if _protegido > 0.0:
+		menos += float(h.do_ultimo_grau("ossos_fortes").get("pct", 0.0))
+	return maxi(roundi(quanto * (1.0 - menos / 100.0)), 1) if menos > 0.0 else quanto
 
 
 ## Chão frio: a terra dele fecha os ossos.
@@ -141,6 +157,7 @@ func estourar() -> void:
 
 func morrer() -> void:
 	partida.perder_lacaio(self)
+	partida.lacaio_morreu(self)
 	super()
 
 
@@ -164,6 +181,7 @@ func _pensar(delta: float) -> void:
 	_pausa -= delta
 	_reve -= delta
 	dura -= delta
+	_protegido -= delta
 	if dura <= 0.0:
 		morrer()
 		return
@@ -278,10 +296,27 @@ func _ponto_da_ordem() -> Vector3:
 
 func _golpe_no_ponto() -> void:
 	var a := alvo_a_frente(alcance, cone)
-	# com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo
-	var quanto := floori(dano_exato() + partida.sorte.randf())
+	var f := fontes_do_golpe()
+	var base := float(_r["dano"])
+	var saiu := false
+	var carrega := false
 	if a:
-		a.apanhar(quanto, self, "", "lacaio")
+		saiu = comando.critico_dos_lacaios.sai(comando.heroi.chance_de_critico())
+		comando.por_o_alvo(f, a, saiu, false)
+		carrega = comando.avancando() and float(comando.ordem["carga"]) > 0.0 and _carga != int(comando.ordem["vez"])
+		if carrega:
+			_carga = int(comando.ordem["vez"])
+			base *= float(comando.ordem["carga"])
+	# com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo
+	var quanto := floori(Conta.fechar(base, f) + partida.sorte.randf())
+	if a:
+		if a.apanhar(quanto, self, "", "lacaio"):
+			if saiu:
+				Eventos.critico.emit(a)
+			if carrega:
+				(a as Campones).levar_a_carga()
+			if not a.vivo() and comando.heroi.cheio("fio_novo"):
+				_pausa = 0.0
 	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
 

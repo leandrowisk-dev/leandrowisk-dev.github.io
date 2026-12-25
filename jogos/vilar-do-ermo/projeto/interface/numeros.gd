@@ -9,7 +9,11 @@ const LETRA := 40
 ## Golpes de lacaio no mesmo alvo dentro deste tempo viram um número só.
 const SOMA := 0.35
 
+const ICONE := 28.0
+
 var _soltos: Array[Dictionary] = []
+## Quem tem estado, para mostrar os ícones por cima dele: {id: WeakRef}
+var _marcados: Dictionary = {}
 ## Tranqueira apanhando: {onde, parte, t}
 var _lenha: Dictionary = {}
 
@@ -20,6 +24,9 @@ var _feito: Dictionary = {}
 
 func _ready() -> void:
 	Eventos.andamento.connect(func(onde: Vector3, parte: float, cor: Color) -> void: _feito = {"onde": onde, "parte": clampf(parte, 0.0, 1.0), "cor": cor, "t": 0.25})
+	Eventos.estado_pegou.connect(func(quem: Node3D, _e: String) -> void: _marcados[quem.get_instance_id()] = weakref(quem))
+	Eventos.critico.connect(_critico)
+	Eventos.queimou.connect(func(alvo: Node3D, quanto: int) -> void: _somar(alvo, quanto, QUEIMA, 0.9))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -40,7 +47,7 @@ func _ready() -> void:
 
 ## Todos os algarismos de uma vez, para a folha de letras já nascer pronta.
 func ensaiar() -> void:
-	_por(Vector3.ZERO, 1234567890, Color.WHITE, 25, null, "+-")
+	_por(Vector3.ZERO, 1234567890, Color.WHITE, 25, null, "+-!")
 	queue_redraw()
 
 
@@ -56,18 +63,38 @@ func _golpe(quem: Node3D, alvo: Node3D, dano: int) -> void:
 	elif alvo is Campones:
 		if quem is Frade or quem is Lacaio and not (quem as Lacaio).vivo():  # o estouro também é ordem dele
 			_por(onde, dano, Color(1, 1, 1), 36, null)
+			_soltos[-1]["em"] = alvo.get_instance_id()
 			return
-		for n in _soltos:
-			if is_same(n["alvo"], alvo) and n["t"] < SOMA:
-				n["valor"] += dano
-				return
-		_por(onde, dano, Color(0.72, 0.86, 0.82, 0.9), 25, alvo)
+		_somar(alvo, dano, DO_LACAIO, SOMA)
+
+
+const DO_LACAIO := Color(0.72, 0.86, 0.82, 0.9)
+const QUEIMA := Color(1.0, 0.62, 0.28, 0.95)
+
+
+## Golpes pequenos e seguidos no mesmo alvo viram um número só.
+func _somar(alvo: Node3D, quanto: int, cor: Color, dentro_de: float) -> void:
+	for n in _soltos:
+		if is_same(n["alvo"], alvo) and n["t"] < minf(dentro_de, VIDA * 0.6) and n["base"] == cor:
+			n["valor"] += quanto
+			return
+	_por(alvo.global_position + Vector3(0, 1.75, 0), quanto, cor, 25, alvo)
+	_soltos[-1]["em"] = alvo.get_instance_id()
+
+
+## O número do golpe que acabou de sair fica maior e ganha um "!".
+func _critico(alvo: Node3D) -> void:
+	for i in range(_soltos.size() - 1, -1, -1):
+		if _soltos[i].get("em", 0) == alvo.get_instance_id():
+			_soltos[i]["tamanho"] = maxi(int(_soltos[i]["tamanho"]) + 18, 46)
+			_soltos[i]["fim"] = "!"
+			return
 
 
 func _por(onde: Vector3, valor: int, cor: Color, tamanho: int, alvo: Variant, sinal := "") -> void:
 	if _soltos.size() >= MAXIMO:
 		_soltos.pop_front()
-	_soltos.append({"onde": onde, "valor": valor, "cor": cor, "tamanho": tamanho, "alvo": alvo, "sinal": sinal, "t": 0.0, "lado": randf_range(-26.0, 26.0)})
+	_soltos.append({"onde": onde, "valor": valor, "cor": cor, "base": cor, "tamanho": tamanho, "alvo": alvo, "sinal": sinal, "t": 0.0, "lado": randf_range(-26.0, 26.0)})
 
 
 func _process(delta: float) -> void:
@@ -80,6 +107,8 @@ func _process(delta: float) -> void:
 		_feito["t"] -= delta
 		if _feito["t"] <= 0.0:
 			_feito = {}
+		queue_redraw()
+	if not _marcados.is_empty():
 		queue_redraw()
 	if _soltos.is_empty():
 		return
@@ -95,6 +124,19 @@ func _barra(camera: Camera3D, onde: Vector3, parte: float, cor: Color) -> void:
 	draw_rect(Rect2(c - Vector2(70, 5), Vector2(140.0 * parte, 10)), cor)
 
 
+## Até três ícones por cima de cada um, todos da mesma folha. No chefe, a barra que as travas enchem.
+func _mostrar_estados(camera: Camera3D) -> void:
+	for id: int in _marcados.keys():
+		var c: Campones = (_marcados[id] as WeakRef).get_ref()
+		if c == null or not c.vivo() or not c.is_inside_tree() or c.estados.vazio() and c.estados.barra <= 0.0:
+			_marcados.erase(id)
+			continue
+		var ids := c.estados.ids().slice(0, 3)
+		var onde := camera.unproject_position(c.global_position + Vector3(0, 2.05, 0)) - Vector2(ids.size() * ICONE / 2.0, ICONE)
+		for i in ids.size():
+			Caras.por(self, "estado-" + ids[i], Rect2(onde + Vector2(i * ICONE, 0), Vector2(ICONE, ICONE)))
+
+
 func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
@@ -104,6 +146,7 @@ func _draw() -> void:
 		_barra(camera, _lenha["onde"], _lenha["parte"], Color(0.85, 0.62, 0.32))
 	if not _feito.is_empty():
 		_barra(camera, _feito["onde"], _feito["parte"], _feito["cor"])
+	_mostrar_estados(camera)
 	# uma letra só, esticada: tamanhos diferentes criariam uma folha de letras cada um. Contornos antes, para saírem juntos
 	for contorno: bool in [true, false]:
 		for n in _soltos:
@@ -112,7 +155,7 @@ func _draw() -> void:
 			var onde: Vector2 = camera.unproject_position(n["onde"]) + Vector2(n["lado"] * f, -58.0 * (1.0 - (1.0 - f) * (1.0 - f)))
 			var cor: Color = n["cor"]
 			cor.a *= clampf((1.0 - f) * 3.0, 0.0, 1.0)
-			var texto: String = "%s%d" % [n["sinal"], n["valor"]]
+			var texto: String = "%s%d%s" % [n["sinal"], n["valor"], n.get("fim", "")]
 			draw_set_transform(onde, 0.0, Vector2.ONE * escala)
 			if contorno:
 				draw_string_outline(fonte, Vector2(-60, 0), texto, HORIZONTAL_ALIGNMENT_CENTER, 120, LETRA, 8, Color(0.05, 0.03, 0.03, cor.a * 0.9))

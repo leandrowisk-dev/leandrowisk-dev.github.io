@@ -19,7 +19,9 @@ static var pecas: Array[String] = []
 
 func _init() -> void:
 	pecas = FIXAS.duplicate()
-	for h in Classe.a_mostra(Classe.atual()):
+	for e: String in Dados.tabela("elementos")["estados"]:
+		pecas.append("estado-" + e)
+	for h in Classe.do_jogo(Classe.atual()):
 		pecas.append_array(["%s-1" % h, "%s-0" % h, "%s-t" % h])
 	size = Vector2i(roundi(CELULA) * COLUNAS, roundi(CELULA) * ceili(pecas.size() / float(COLUNAS)))
 	transparent_bg = true
@@ -68,6 +70,8 @@ func _desenhar(em: Node2D) -> void:
 					em.draw_circle(meio + Vector2(-25, -25), 25.0, Color(1, 1, 1, 0.65), true, -1.0, true)
 				else:
 					em.draw_arc(meio, 66.0, 0, TAU, 48, Color(0.6, 0.55, 0.47), 17.0, true)
+			"estado":
+				_estado(em, meio, partes[1])
 			"chama":
 				var viva := partes[1] == "1"
 				em.draw_circle(meio, 94.0, Estilo.FUNDO, true, -1.0, true)
@@ -75,6 +79,32 @@ func _desenhar(em: Node2D) -> void:
 				em.draw_colored_polygon(Estilo.chama(meio + Vector2(0, 3), 62.0), Estilo.CALOR if viva else Estilo.CALOR_BAIXO)
 			_:
 				_botao(em, canto, partes[0], partes[1])
+
+
+const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45)}
+
+
+## Chama, floco de seis pontas, espiral e escudo partido: cada estado tem a sua forma.
+func _estado(em: Node2D, c: Vector2, qual: String) -> void:
+	var cor: Color = DOS_ESTADOS[qual]
+	em.draw_circle(c, 94.0, Color(0.05, 0.05, 0.06, 0.88), true, -1.0, true)
+	match qual:
+		"queimadura":
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 8), 68.0), cor)
+		"lentidao":
+			for i in 6:
+				var d := Vector2.UP.rotated(TAU * i / 6.0)
+				em.draw_line(c, c + d * 72.0, cor, 13.0, true)
+				for lado: float in [-0.7, 0.7]:
+					em.draw_line(c + d * 42.0, c + d * 42.0 + d.rotated(lado) * 26.0, cor, 11.0, true)
+		"atordoamento":
+			var p := PackedVector2Array()
+			for i in 40:
+				p.append(c + Vector2.RIGHT.rotated(i * 0.36) * (6.0 + i * 1.6))
+			em.draw_polyline(p, cor, 14.0, true)
+		"vulneravel":
+			for lado: float in [-1.0, 1.0]:
+				em.draw_colored_polygon(PackedVector2Array([c + Vector2(6 * lado, -56), c + Vector2(56 * lado, -48), c + Vector2(50 * lado, 12), c + Vector2(6 * lado, 66), c + Vector2(20 * lado, 20), c + Vector2(2 * lado, -10)]), cor)
 
 
 func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
@@ -107,6 +137,11 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 			for i in 8:
 				var d := Vector2.RIGHT.rotated(TAU * i / 8.0 + 0.2)
 				em.draw_line(c + d * 17.0 * u, c + d * (25.0 if i % 2 else 21.0) * u, tom, 3.5 * u, true)
+		"cova_antiga":  # terra aberta e um osso que sai
+			em.draw_arc(c + Vector2(0, 16) * u, 27.0 * u, PI, TAU, 24, tom, 5.0 * u, true)
+			em.draw_line(c + Vector2(-32, 16) * u, c + Vector2(32, 16) * u, tom, 5.0 * u, true)
+			_caveira(em, c + Vector2(0, 0) * u, u * 0.72, tom)
+			em.draw_line(c + Vector2(0, -31) * u, c + Vector2(0, -18) * u, tom, 4.0 * u, true)
 		"cortejo":  # três caveiras
 			_caveira(em, c + Vector2(-19, 4) * u, u * 0.62, tom)
 			_caveira(em, c + Vector2(19, 4) * u, u * 0.62, tom)

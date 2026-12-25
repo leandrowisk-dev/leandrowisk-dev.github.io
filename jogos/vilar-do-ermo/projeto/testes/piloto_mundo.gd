@@ -22,6 +22,9 @@ var reconquista_com := 0.0
 var eventos_a := 220.0
 ## Com menos deste calor não se mete num evento nem num fogo: aquece-se antes num marco, até CALOR_VOLTA. 0 = vai a tudo sem olhar.
 var juizo := 0.5
+## A build pronta que ele segue ("" = nenhum Caminho: só as passivas comuns). `so_osso`: nunca pega arma de elemento nem pá.
+var build := ""
+var so_osso := false
 var _aquece := false
 var _vai_cortar := false
 var _buscando := false
@@ -87,8 +90,8 @@ func _cuidar() -> void:
 	var h := j.heroi
 	if j.despojos.pendente.has("itens"):
 		var melhor := 0
-		for i in 3:
-			if h.ganho_ao_vestir(j.despojos.pendente["itens"][i]) > h.ganho_ao_vestir(j.despojos.pendente["itens"][melhor]):
+		for i in (j.despojos.pendente["itens"] as Array).size():
+			if _vale_vestir(j.despojos.pendente["itens"][i]) > _vale_vestir(j.despojos.pendente["itens"][melhor]):
 				melhor = i
 		j.despojos.ficar_com(melhor)
 	elif j.despojos.pendente.has("evento"):
@@ -100,18 +103,36 @@ func _cuidar() -> void:
 	elif not j.despojos.pendente.is_empty():
 		j.decidir(perfil == "nomes")
 	for i in range(h.bolsa.size() - 1, -1, -1):
-		if h.ganho_ao_vestir(h.bolsa[i]) > 0.0:
+		if _vale_vestir(h.bolsa[i]) > 0.0:
 			h.vestir(i)
 		elif h.bolsa.size() > 9:
 			h.desfazer(i)
 			return
-	while h.pontos > 0:
+	if build != "" and h.pontos > 0:
+		h.escrever_build(build)
+	while h.pontos > 0 and build == "":
 		var antes := h.pontos
-		for em: String in ["fio_novo", "ossos_fortes", "mao_pesada"] if h.nivel % 2 == 0 else ["avancar", "ossos_fortes", "estalar", "fio_novo"]:
-			if h.por_ponto(em):
+		for em: String in ["fio_novo", "ossos_fortes", "mao_pesada"] if h.nivel % 2 == 0 else ["avancar", "ossos_fortes", "estalar", "fio_novo", "mao_pesada", "pano_grosso", "brasa_guardada", "cortejo"]:
+			if h.escrever(em):
 				break
 		if h.pontos == antes:
 			return
+
+
+## A arma da build vale mais que qualquer número; sem build, a de osso ou a que vier.
+func _vale_vestir(item: Dictionary) -> float:
+	var g := j.heroi.ganho_ao_vestir(item)
+	if item["encaixe"] != "arma":
+		return g
+	var veste: Dictionary = j.heroi.equipado.get("arma", {})
+	return g + 100.0 * (_serve_a_build(item) - (_serve_a_build(veste) if not veste.is_empty() else 0))
+
+
+func _serve_a_build(item: Dictionary) -> int:
+	if build == "":
+		return 0 if so_osso and (item.has("elemento") or item.has("tipo")) else 1
+	var quer: Dictionary = Arvore.builds()[build]["arma"]
+	return int((quer["familia"] == "pa_de_cova") == (item.get("tipo", "") == "pa")) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
 
 
 func _alvo_da_ordem() -> String:

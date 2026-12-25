@@ -23,6 +23,11 @@ func _ready() -> void:
 		_espacado("erguer", -2.0, 0.2)
 		_espacado("espanto", -5.0, 0.2))
 	Eventos.lacaio_estourou.connect(func(_o: Vector3, _r: float) -> void: Som.tocar("estalo_ossos", 0.0))
+	Eventos.critico.connect(func(_a: Node3D) -> void: _espacado("estalo_ossos", -7.0, 0.08))
+	Eventos.cova_abriu.connect(func(_o: Vector3) -> void: Som.tocar("cova", -1.0))
+	Eventos.pira_acendeu.connect(func(_o: Vector3, _r: float) -> void: Som.tocar("sopro", 1.0))
+	Eventos.lamina_saiu.connect(func(_l: Node3D) -> void: Som.tocar("flecha", -9.0))
+	Eventos.estado_pegou.connect(func(_a: Node3D, e: String) -> void: _espacado(DO_ESTADO[e], -6.0, 0.15))
 	Eventos.exercito_avancou.connect(func(_o: Vector3, _r: float, _s: float) -> void: Som.tocar("ordem", -1.0))
 	Eventos.cortejo_erguido.connect(func(_o: Vector3, _r: float) -> void: Som.tocar("cortejo", -1.0, 0.0))
 	Eventos.agarrou.connect(func(_a: Node3D) -> void: Som.tocar("tenaz", -2.0))
@@ -94,6 +99,7 @@ func _ready() -> void:
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 
 
+const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento": "pa", "vulneravel": "golpe_grave"}
 const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["pronta", -8.0],
 	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "comporta": ["lenha", -2.0], "marca_passa": ["mo_passa", -5.0],

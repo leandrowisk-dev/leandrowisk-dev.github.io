@@ -7,7 +7,7 @@ var outro: Frade
 func _dois() -> void:
 	await abrir()
 	var c := Comando.new()
-	c.heroi.treinos = {"mao_pesada": 2}
+	c.heroi.nos = {"mao_pesada": 2}
 	outro = Frade.novo(p, p.frade.position + Vector3(0, 0, -7), c)
 	c.quem = outro
 	p.receber_comando(c)
@@ -56,7 +56,7 @@ func teste_dizimo_e_estalo_vao_para_o_dono() -> void:
 	var c := p.criar_campones("restolha", dele.position + Vector3(0, 0, -1), true)
 	c.apanhar(999, dele)
 	igual([p.frade.vida, outro.vida > 50], [50, true], "o calor da queda")
-	p.estalar_lacaio((outro as Frade).regra_de("estalar"), 1, outro)
+	p.estalar_lacaio((outro as Frade).regra_de("estalar"), outro)
 	igual([p.contas(outro), p.contas()], [0, 1], "estala o dele, não o meu")
 	await fechar()
 
@@ -91,3 +91,15 @@ func teste_ninguem_procura_o_heroi_por_fora() -> void:
 			var texto := FileAccess.get_file_as_string(pasta.path_join(arq))
 			for proibido: String in ["partida.frade", "luta.frade", "partida.heroi.", "luta.heroi."]:
 				confere(not texto.contains(proibido), "%s usa %s" % [arq, proibido])
+
+
+## Quem gasta passa por `pagar`, quem cura por `curar`: assim a vida e o recurso podem ser separados num lugar só.
+func teste_custo_e_cura_passam_por_um_lugar_so() -> void:
+	var fora: Array[String] = []
+	for pasta: String in ["res://jogo", "res://jogo/lugares", "res://interface"]:
+		for arq in DirAccess.get_files_at(pasta):
+			if not arq.ends_with(".gd") or arq in ["frade.gd", "atividade_ermida.gd"]:  # a ermida é frio que fere, não custo
+				continue
+			if FileAccess.get_file_as_string("%s/%s" % [pasta, arq]).contains(".mudar_calor("):
+				fora.append(arq)
+	igual(fora, [] as Array[String], "mexem no calor por conta própria")

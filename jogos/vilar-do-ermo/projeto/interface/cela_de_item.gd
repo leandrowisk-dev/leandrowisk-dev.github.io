@@ -32,9 +32,21 @@ func _draw() -> void:
 	var qual: String = item.get("encaixe", encaixe)
 	if qual == "":
 		return
+	if item.get("tipo", "") == "pa":
+		qual = "pa"
 	desenhar(self, qual, size / 2.0, size.x / 100.0, cor.lightened(0.25) if not item.is_empty() else Color(0.42, 0.39, 0.36))
 	if item.is_empty():
 		return
+	if item.has("elemento"):  # a cabeça do cajado na cor do elemento
+		var e: Dictionary = Dados.tabela("elementos")["elementos"][item["elemento"]]
+		var p := size / 2.0 + Vector2(16, -19) * size.x / 100.0
+		if item["elemento"] == "fogo":
+			draw_colored_polygon(Estilo.chama(p, size.x * 0.17), Color(String(e["borda"])))
+			draw_colored_polygon(Estilo.chama(p + Vector2(0, size.x * 0.03), size.x * 0.09), Color(String(e["cor"])))
+		else:
+			for i in 3:
+				var d := Vector2.UP.rotated(i * PI / 3.0) * size.x * 0.17
+				draw_line(p - d, p + d, Color(String(e["borda"])), size.x * 0.05, true)
 	for i in int(item["nivel"]):
 		draw_circle(Vector2(16 + i * 13, size.y - 15), 5.0, Estilo.TEXTO)
 	if absf(ganho) > 0.01:
@@ -49,6 +61,9 @@ static func desenhar(em: CanvasItem, qual: String, c: Vector2, u: float, cor: Co
 		"arma":
 			em.draw_line(c + Vector2(-20, 24) * u, c + Vector2(12, -14) * u, cor, 7.0 * u, true)
 			em.draw_circle(c + Vector2(16, -19) * u, 9.0 * u, cor, true, -1.0, true)
+		"pa":
+			em.draw_line(c + Vector2(-20, 24) * u, c + Vector2(8, -10) * u, cor, 7.0 * u, true)
+			em.draw_colored_polygon(_forma(c, u, [2, -12, 14, -2, 30, -20, 28, -30, 18, -30]), cor)
 		"cabeca":
 			em.draw_colored_polygon(_forma(c, u, [-19, 18, -19, -6, -10, -22, 10, -22, 19, -6, 19, 18, 8, 18, 8, 0, -8, 0, -8, 18]), cor)
 		"peito":

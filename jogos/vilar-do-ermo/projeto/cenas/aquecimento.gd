@@ -305,8 +305,10 @@ func sem_aquecer() -> Array[String]:
 	var faltam: Array[String] = []
 	for raiz: Node in [partida, efeitos]:
 		for par: Array in _a_mostra(raiz):
-			if not vistos.has(par[0]) and par[0] not in faltam:
-				faltam.append(par[0])
+			if not vistos.has(par[0]) and par[0] not in _faltou:
+				_faltou[par[0]] = "%s em %s" % [par[0], par[2]]
+			if _faltou.has(par[0]) and _faltou[par[0]] not in faltam:
+				faltam.append(_faltou[par[0]])
 	for nome in Som.atrasados + Dados.atrasados:
 		faltam.append("lido no meio do jogo: " + nome)
 	return faltam
@@ -318,7 +320,7 @@ static func _a_mostra(raiz: Node) -> Array[Array]:
 		if not no.is_visible_in_tree():
 			continue
 		for m: Material in materiais_de(no):
-			saida.append([assinatura(no, m), m])
+			saida.append([assinatura(no, m), m, no.name])
 	return saida
 
 
@@ -335,6 +337,7 @@ static func materiais_de(no: GeometryInstance3D) -> Array[Material]:
 	return saida
 
 
+var _faltou := {}  # {assinatura: assinatura e nome do primeiro nó}
 static var _campos: PackedStringArray
 
 

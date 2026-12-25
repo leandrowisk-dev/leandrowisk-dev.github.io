@@ -30,17 +30,13 @@
   },
   "habilidades": {
     "_leia": "Cópia para livro/simular.py, até ele ler classes/necromante.json. O jogo não lê daqui; teste_classe.gd confere que são iguais.",
-    "avancar": {"por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}},
+    "avancar": {"por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [112, 146, 180], "velocidade_vezes": [1.4, 1.5, 1.6]}},
     "estalar": {"por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}},
     "cortejo": {"por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}},
+    "cova_antiga": {"por_grau": {"recarga_s": [14.0, 12.0, 10.0]}},
     "vala": {"por_grau": {"raio": [3.0, 3.5, 4.0], "prende_s": [2.0, 2.5, 3.0]}},
     "mortalha": {"por_grau": {"dura_s": [3.0, 4.0, 5.0]}},
     "sopro": {"por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}}
-  },
-  "treinos": {
-    "ossos_fortes": {"nome": "Ossos fortes", "fatia": 2, "graus": 5, "lacaio_vida_pct": 8},
-    "fio_novo": {"nome": "Fio novo", "fatia": 2, "graus": 5, "lacaio_dano_pct": 8},
-    "mao_pesada": {"nome": "Mão pesada", "fatia": 2, "graus": 5, "dano_pct": 8}
   },
   "itens": {
     "encaixes": {
@@ -97,11 +93,11 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 3, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 4, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
-      "heroi": {"nos": {}, "joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "tinta": 0, "ultimate": "", "barra": 0, "inverno_aberto": 0, "recordes": {}, "fome": 0},
+      "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "tinta": 0, "ultimate": "", "barra": 0, "inverno_aberto": 0},
       "mundo": {"dificuldade": 0, "leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
       "regiao": {"guerra": {}}
     },

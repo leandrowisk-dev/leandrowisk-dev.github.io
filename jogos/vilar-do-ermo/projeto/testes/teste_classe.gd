@@ -20,7 +20,7 @@ func teste_quatro_espacos_e_ultimate_previstos_e_escondidos() -> void:
 	var hud := Hud.new()
 	add_child(hud)
 	await passos(1)
-	igual(hud.find_children("*", "BotaoAcao", true, false).size(), 5, "botões na tela")
+	igual(hud.find_children("*", "BotaoAcao", true, false).filter(func(b: Control) -> bool: return b.visible).size(), 5, "botões na tela")
 	hud.queue_free()
 
 

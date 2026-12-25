@@ -197,7 +197,7 @@ func _ligar_piloto(cena: Node, passo: Dictionary) -> void:
 		elif acao == "colher":
 			_tocar_botao("Corpo", 0.45)
 		else:
-			_tocar_botao({"avancar": "Avançar", "usar": "Uso"}.get(acao, acao.capitalize())))
+			_tocar_botao({"avancar": "Avançar", "usar": "Uso", "cova_antiga": "Cova"}.get(acao, acao.capitalize())))
 	_piloto.set("segurar", _segurar_ataque)
 	add_child(_piloto)
 	_piloto.call("preparar", cena.get("partida"), passo["piloto"], int(passo.get("semente", 7)), float(passo.get("esquiva", 0.8)), float(passo.get("vagar", 1.0)))

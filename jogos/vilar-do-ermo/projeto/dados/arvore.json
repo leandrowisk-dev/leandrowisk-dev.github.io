@@ -1,0 +1,928 @@
+{
+ "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
+ "regras": {
+  "ponto_por_nivel": 1,
+  "pontos_por_nomes_arrancados_maximo": 3,
+  "desfazer_custa": 0,
+  "desfazer_em": "marco",
+  "caminhos_por_vez": 1,
+  "variacoes_por_habilidade": 1,
+  "espacos": [
+   {
+    "nivel": 1,
+    "habilidades": 3
+   },
+   {
+    "nivel": 10,
+    "habilidades": 4
+   }
+  ]
+ },
+ "abas": {
+  "tronco": {
+   "nome": "Tronco",
+   "o_que_e": "Os Caminhos e as passivas"
+  },
+  "mortos": {
+   "nome": "Mortos que servem",
+   "o_que_e": "Mandar no exército"
+  },
+  "osso": {
+   "nome": "Osso",
+   "o_que_e": "Estourar, furar e cercar"
+  },
+  "cova": {
+   "nome": "Cova",
+   "o_que_e": "Corpos, terra e Veneno"
+  }
+ },
+ "itens": {
+  "avancar": {
+   "tipo": "habilidade",
+   "galho": "mortos",
+   "nivel": 2,
+   "custo": 1,
+   "graus": 3,
+   "gratis": true,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Toque de avançar",
+   "papel": [
+    "manda"
+   ],
+   "produz": [],
+   "aproveita": [
+    "lacaio"
+   ],
+   "na_mao": "Apontar: o dedo escolhe onde a luta acontece"
+  },
+  "cerco": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "avancar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "avancar": 1
+   },
+   "gastos": 2,
+   "nome": "Cerco",
+   "texto": "Quem está a 4 m do ponto só ataca lacaio por 3 s; o bônus de dano da ordem cai à metade",
+   "muda": {
+    "provoca_raio_m": 4.0,
+    "provoca_s": 3.0,
+    "dano_pct_vezes": 0.5
+   },
+   "papel": [
+    "manda"
+   ],
+   "produz": []
+  },
+  "carga": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "avancar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "avancar": 1
+   },
+   "gastos": 2,
+   "nome": "Carga",
+   "texto": "O 1º golpe de cada lacaio vale 2 vezes e faz tropeçar; a ordem dura 40% menos",
+   "muda": {
+    "primeiro_golpe_vezes": 2.0,
+    "tropeca": true,
+    "dura_vezes": 0.6
+   },
+   "papel": [
+    "manda"
+   ],
+   "produz": []
+  },
+  "cortejo": {
+   "tipo": "habilidade",
+   "galho": "mortos",
+   "nivel": 5,
+   "custo": 1,
+   "graus": 3,
+   "gratis": true,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Cortejo",
+   "papel": [
+    "ergue"
+   ],
+   "produz": [
+    "lacaio"
+   ],
+   "aproveita": [
+    "corpo"
+   ],
+   "na_mao": "Esperar os corpos juntarem e virar a luta de uma vez"
+  },
+  "cortejo_curto": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "cortejo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cortejo": 1
+   },
+   "gastos": 6,
+   "nome": "Cortejo curto",
+   "texto": "Recarga 30 vira 16,5 s, mas ergue no máximo 2",
+   "muda": {
+    "recarga_vezes": 0.55,
+    "corpos_maximos": 2
+   },
+   "papel": [
+    "ergue"
+   ],
+   "produz": []
+  },
+  "cortejo_de_guerra": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "cortejo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cortejo": 1
+   },
+   "gastos": 6,
+   "nome": "Cortejo de guerra",
+   "texto": "Todo o exército bate 40% mais por 8 s; custa mais 10 de calor",
+   "muda": {
+    "lacaio_dano_pct": 40,
+    "por_s": 8.0,
+    "calor_mais": 10
+   },
+   "papel": [
+    "ergue"
+   ],
+   "produz": []
+  },
+  "estalar": {
+   "tipo": "habilidade",
+   "galho": "osso",
+   "nivel": 3,
+   "custo": 1,
+   "graus": 3,
+   "gratis": true,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Estalar ossos",
+   "papel": [
+    "fere"
+   ],
+   "produz": [],
+   "aproveita": [
+    "lacaio",
+    "corpo",
+    "congelamento"
+   ],
+   "na_mao": "Gastar um dos seus no meio deles"
+  },
+  "estouro_largo": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estalar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estalar": 1
+   },
+   "gastos": 2,
+   "nome": "Estouro largo",
+   "texto": "Raio 40% maior, dano 25% menor",
+   "muda": {
+    "raio_vezes": 1.4,
+    "dano_vezes": 0.75
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "estouro_seco": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estalar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estalar": 1
+   },
+   "gastos": 2,
+   "nome": "Estouro seco",
+   "texto": "Raio 30% menor, dano 60% maior",
+   "muda": {
+    "raio_vezes": 0.7,
+    "dano_vezes": 1.6
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "cova_antiga": {
+   "tipo": "habilidade",
+   "galho": "cova",
+   "nivel": 4,
+   "custo": 1,
+   "graus": 3,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Cova antiga",
+   "papel": [
+    "corpo"
+   ],
+   "produz": [
+    "corpo"
+   ],
+   "aproveita": [],
+   "na_mao": "Ter corpo onde e quando ele quer, até contra chefe sozinho"
+  },
+  "cova_de_dois": {
+   "tipo": "variacao",
+   "galho": "cova",
+   "de": "cova_antiga",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cova_antiga": 1
+   },
+   "gastos": 2,
+   "nome": "Cova de dois",
+   "texto": "Dois corpos; a recarga sobe 60%",
+   "muda": {
+    "corpos": 2,
+    "recarga_vezes": 1.6
+   },
+   "papel": [
+    "corpo"
+   ],
+   "produz": []
+  },
+  "cova_que_ergue": {
+   "tipo": "variacao",
+   "galho": "cova",
+   "de": "cova_antiga",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cova_antiga": 1
+   },
+   "gastos": 2,
+   "nome": "Cova que ergue",
+   "texto": "O corpo levanta-se sozinho em 2 s, se houver conta livre",
+   "muda": {
+    "ergue_em_s": 2.0
+   },
+   "papel": [
+    "corpo"
+   ],
+   "produz": []
+  },
+  "cova_que_prende": {
+   "tipo": "variacao",
+   "galho": "cova",
+   "de": "cova_antiga",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cova_antiga": 1
+   },
+   "gastos": 2,
+   "nome": "Cova que prende",
+   "texto": "Quem está em cima cai dentro: Atordoamento por 1,5 s",
+   "muda": {
+    "prende_s": 1.5,
+    "raio_m": 1.5
+   },
+   "papel": [
+    "corpo"
+   ],
+   "produz": [
+    "atordoamento"
+   ]
+  },
+  "voto_procissao": {
+   "tipo": "caminho",
+   "galho": "tronco",
+   "nome": "Procissão",
+   "nivel": 5,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "fio_novo": 1
+   },
+   "gastos": 3,
+   "texto": "A cada 4 s, um corpo a até 8 m se ergue sozinho, sem gesto, por metade do calor. Lacaios batem 10% mais; +1 de calor por queda feita por eles",
+   "custa": "Golpe dele −35%. Não pode colher",
+   "como_se_joga": "Anda atrás da fila e aponta. Nunca para para erguer",
+   "regra": {
+    "ergue_a_cada_s": 4.0,
+    "raio": 8.0,
+    "custo_vezes": 0.5,
+    "lacaio_dano_vezes": 1.1,
+    "dizimo_calor": 1,
+    "golpe_vezes": 0.65,
+    "colher": false
+   }
+  },
+  "voto_pira": {
+   "tipo": "caminho",
+   "galho": "tronco",
+   "nome": "Pira",
+   "nivel": 5,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cinza_fina": 1
+   },
+   "gastos": 3,
+   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 6 de calor, e o estouro é de fogo, com 20% menos dano",
+   "custa": "Lacaios batem 30% menos",
+   "como_se_joga": "Derruba o primeiro, estoura o corpo no meio dos outros, repete",
+   "regra": {
+    "corpo_a_ate_m": 8.0,
+    "recarga_s": 3.0,
+    "calor": 6,
+    "estouro_dano_vezes": 0.8,
+    "lacaio_dano_vezes": 0.7,
+    "linha_nao_reabre_s": 8.0
+   }
+  },
+  "voto_mao_fria": {
+   "tipo": "caminho",
+   "galho": "tronco",
+   "nome": "Mão Fria",
+   "nivel": 5,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "mao_pesada": 1
+   },
+   "gastos": 3,
+   "texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro",
+   "custa": "Dano 75%; 1 de calor por golpe que acerta; lacaios −10%. Com 10 de calor ou menos, volta ao golpe comum",
+   "como_se_joga": "Os lacaios seguram; ele mantém 5 m e alinha três",
+   "regra": {
+    "alcance": 6.0,
+    "largura": 0.8,
+    "velocidade": 14.0,
+    "atravessa": 3,
+    "dano_vezes": 0.75,
+    "calor_se_acerta": 1,
+    "normal_com_calor_ate": 10,
+    "linha_fechada": {
+     "atravessa": 1,
+     "dano_vezes": 0.25
+    },
+    "lacaio_dano_vezes": 0.9,
+    "_caminho": "golpe comum abaixo de 10 de calor"
+   }
+  },
+  "mao_pesada": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Mão pesada",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "+9% de dano dele",
+   "efeito": {
+    "arvore": {
+     "dano_pct": 9
+    },
+    "no_ultimo": {
+     "quando": "inimigo_caiu",
+     "se": {
+      "com": "golpe"
+     },
+     "faz": [
+      {
+       "muda": {
+        "campo": "proximo_golpe_ritmo",
+        "pct": 30
+       }
+      }
+     ]
+    }
+   }
+  },
+  "cinza_fina": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Cinza fina",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "+9% de dano das habilidades e queimas",
+   "efeito": {
+    "arvore": {
+     "habilidade_pct": 9
+    },
+    "no_ultimo": {
+     "quando": "habilidade_valeu",
+     "se": {
+      "pegou": 3
+     },
+     "faz": [
+      {
+       "recarga": {
+        "de": "ela",
+        "volta_pct": 10
+       }
+      }
+     ]
+    }
+   }
+  },
+  "brasa_guardada": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Brasa guardada",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "+9 de calor máximo",
+   "efeito": {
+    "soma": {
+     "calor_maximo": 9
+    },
+    "no_ultimo": {
+     "quando": "sempre",
+     "faz": [
+      {
+       "muda": {
+        "campo": "brasa_maxima",
+        "valor": 20
+       }
+      }
+     ]
+    }
+   }
+  },
+  "pano_grosso": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Pano grosso",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "3% menos dano recebido",
+   "efeito": {
+    "soma": {
+     "reducao_dano_pct": 3
+    },
+    "no_ultimo": {
+     "quando": "sempre",
+     "faz": [
+      {
+       "muda": {
+        "campo": "tropeca_no_primeiro",
+        "valor": false
+       }
+      }
+     ]
+    }
+   }
+  },
+  "mao_certa": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Mão certa",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "mao_pesada": 1
+   },
+   "gastos": 0,
+   "texto": "+8% de dano em quem está Vulnerável",
+   "efeito": {
+    "em_presos_pct": 8
+   }
+  },
+  "passo_leve": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Passo leve",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "mao_pesada": 1
+   },
+   "gastos": 4,
+   "texto": "5% menos recarga",
+   "efeito": {
+    "soma": {
+     "recarga_pct": 5
+    }
+   }
+  },
+  "mao_aberta": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Mão aberta",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "cinza_fina": 1
+   },
+   "gastos": 9,
+   "texto": "+8% de alcance em toda habilidade de área",
+   "efeito": {
+    "soma": {
+     "area_pct": 8
+    }
+   }
+  },
+  "vigilia_longa": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Vigília longa",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "mao_certa": 1
+   },
+   "gastos": 9,
+   "texto": "Cada queda feita por ele: +2% de dano por 6 s, até 5 vezes",
+   "efeito": {
+    "por_queda_dele": {
+     "dano_pct": 2
+    },
+    "por_s": 6.0,
+    "pilha": 5
+   }
+  },
+  "ultimo_calor": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Último calor",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "pano_grosso": 1
+   },
+   "gastos": 9,
+   "texto": "Com menos de 35% do calor, 9% menos dano recebido",
+   "efeito": {
+    "abaixo_de_pct": 35,
+    "reducao_dano_pct": 9
+   }
+  },
+  "olho_certo": {
+   "tipo": "passiva",
+   "galho": "tronco",
+   "nome": "Olho certo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 2,
+   "texto": "+3% de chance de crítico, dele e dos lacaios",
+   "efeito": {
+    "critico_chance_pct": 3
+   }
+  },
+  "ossos_fortes": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Ossos fortes",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "+9% de vida dos lacaios",
+   "efeito": {
+    "arvore": {
+     "lacaio_vida_pct": 9
+    },
+    "no_ultimo": {
+     "quando": "ergueu",
+     "faz": [
+      {
+       "muda": {
+        "campo": "lacaio_reducao",
+        "pct": 50,
+        "por_s": 3.0
+       }
+      }
+     ]
+    }
+   }
+  },
+  "fio_novo": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Fio novo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {},
+   "gastos": 0,
+   "texto": "+9% de dano dos lacaios",
+   "efeito": {
+    "arvore": {
+     "lacaio_dano_pct": 9
+    },
+    "no_ultimo": {
+     "quando": "inimigo_caiu",
+     "se": {
+      "com": "lacaio"
+     },
+     "faz": [
+      {
+       "muda": {
+        "campo": "pausa_do_lacaio_s",
+        "valor": 0
+       }
+      }
+     ]
+    }
+   }
+  },
+  "passo_junto": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Passo junto",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "ossos_fortes": 1
+   },
+   "gastos": 0,
+   "texto": "Lacaio a até 4 m dele leva 8% menos dano",
+   "efeito": {
+    "perto_m": 4.0,
+    "lacaio_reducao_pct": 8
+   }
+  },
+  "dizimo_maior": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Dízimo maior",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "fio_novo": 1
+   },
+   "gastos": 4,
+   "texto": "+1 de calor por queda feita por lacaio",
+   "efeito": {
+    "soma": {
+     "dizimo_calor": 1
+    }
+   }
+  },
+  "livro_cheio": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Livro cheio",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "cortejo": 1
+   },
+   "gastos": 9,
+   "texto": "Cada lacaio de pé dá a ele +1,5% de dano",
+   "efeito": {
+    "por_lacaio": {
+     "dano_pct": 1.5
+    }
+   }
+  },
+  "ossos_teimosos": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Ossos teimosos",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "dizimo_maior": 1
+   },
+   "gastos": 9,
+   "texto": "A cada 14, 11 ou 8 s, o lacaio que cai volta em 2 s com 40% da vida",
+   "efeito": {
+    "a_cada_s": [
+     14.0,
+     11.0,
+     8.0
+    ],
+    "volta_vida_pct": 40,
+    "volta_s": 2.0
+   }
+  },
+  "osso_limpo": {
+   "tipo": "passiva",
+   "galho": "cova",
+   "nome": "Osso limpo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "brasa_guardada": 1
+   },
+   "gastos": 0,
+   "texto": "Colher rende 10% mais; o corpo dura 2 s a mais",
+   "efeito": {
+    "soma": {
+     "calor_colhido_pct": 10
+    },
+    "corpo_dura_mais_s": 2.0
+   }
+  },
+  "cova_que_paga": {
+   "tipo": "passiva",
+   "galho": "cova",
+   "nome": "Cova que paga",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "osso_limpo": 1
+   },
+   "gastos": 9,
+   "texto": "Todo corpo gasto, de qualquer jeito, devolve 1 de calor",
+   "efeito": {
+    "calor_por_corpo": 1
+   }
+  }
+ },
+ "builds": {
+  "fogueira": {
+   "nome": "Fogueira",
+   "caminho": "voto_pira",
+   "resumo": "Um corpo cai, explode em chamas e derruba o próximo.",
+   "passos": [
+    "Derrube o primeiro",
+    "Estale o corpo no meio dos outros",
+    "Sem corpo? Abra uma Cova",
+    "Colha o que sobrou e repita"
+   ],
+   "forte": "Palha e lã: Ceifeira e Forcado. Brilha em Vilar.",
+   "fraco": "Gente do forno resiste a fogo. Chefe sozinho deixa você sem corpos.",
+   "arma": {
+    "familia": "vara_de_cinza",
+    "elemento": "fogo"
+   },
+   "barra": [
+    "estalar",
+    "cortejo",
+    "cova_antiga"
+   ],
+   "arvore": [
+    "cinza_fina",
+    "cinza_fina",
+    "voto_pira",
+    "cova_antiga",
+    "estouro_largo",
+    "cortejo_curto",
+    "cova_de_dois",
+    "mao_aberta",
+    "estalar",
+    "estalar",
+    "livro_cheio",
+    "livro_cheio",
+    "livro_cheio",
+    "cortejo",
+    "cortejo",
+    "cova_antiga",
+    "cova_antiga",
+    "brasa_guardada",
+    "osso_limpo",
+    "cova_que_paga",
+    "pano_grosso",
+    "ultimo_calor",
+    "mao_pesada"
+   ]
+  },
+  "fila_gelada": {
+   "nome": "Fila gelada",
+   "caminho": "voto_procissao",
+   "resumo": "O exército se ergue sozinho, e o seu cajado de geada atrasa quem ele cerca.",
+   "passos": [
+    "Ande atrás da fila: ela se ergue sozinha",
+    "Bata com o frio para atrasar o grupo",
+    "Mande avançar: a Carga bate em dobro",
+    "Quando a fila encolher, chame o Cortejo"
+   ],
+   "forte": "Gente do forno. Brilha nas emboscadas de Pedralva.",
+   "fraco": "Não pode colher: sem lacaios, fica sem calor.",
+   "arma": {
+    "familia": "baculo",
+    "elemento": "frio"
+   },
+   "barra": [
+    "avancar",
+    "cortejo",
+    "estalar"
+   ],
+   "arvore": [
+    "fio_novo",
+    "fio_novo",
+    "carga",
+    "voto_procissao",
+    "ossos_fortes",
+    "cortejo_de_guerra",
+    "avancar",
+    "avancar",
+    "dizimo_maior",
+    "cortejo",
+    "cortejo",
+    "mao_pesada",
+    "passo_leve",
+    "livro_cheio",
+    "livro_cheio",
+    "estalar",
+    "estalar",
+    "olho_certo",
+    "passo_leve",
+    "brasa_guardada",
+    "pano_grosso",
+    "ultimo_calor",
+    "mao_pesada"
+   ]
+  },
+  "coveiro": {
+   "nome": "Coveiro",
+   "caminho": "voto_pira",
+   "resumo": "A pá abre a terra, e a terra dá o que estourar.",
+   "passos": [
+    "Escolha um e bata duas vezes",
+    "A pá deixa um corpo a seus pés",
+    "Estale o corpo contra quem ficou parado",
+    "Corpo antigo serve quando não há outro"
+   ],
+   "forte": "Chefe e gente forte: ele fabrica os corpos de que precisa.",
+   "fraco": "Lento: Corredeira e Garça passam por ele.",
+   "arma": {
+    "familia": "pa_de_cova"
+   },
+   "barra": [
+    "cova_antiga",
+    "estalar",
+    "cortejo"
+   ],
+   "arvore": [
+    "cinza_fina",
+    "cinza_fina",
+    "cova_antiga",
+    "voto_pira",
+    "cova_antiga",
+    "cova_de_dois",
+    "estouro_seco",
+    "cortejo_curto",
+    "cova_antiga",
+    "estalar",
+    "estalar",
+    "brasa_guardada",
+    "osso_limpo",
+    "cova_que_paga",
+    "osso_limpo",
+    "livro_cheio",
+    "cova_que_paga",
+    "livro_cheio",
+    "livro_cheio",
+    "cortejo",
+    "cortejo",
+    "brasa_guardada",
+    "pano_grosso",
+    "ultimo_calor",
+    "mao_pesada"
+   ]
+  }
+ }
+}

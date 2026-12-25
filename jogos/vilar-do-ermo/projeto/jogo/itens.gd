@@ -8,6 +8,8 @@ const NOMES := {"arma": "Báculo", "cabeca": "Capuz", "peito": "Hábito", "braco
 const NOMES_DE_FERRO := {"cabeca": "Elmo", "peito": "Couraça", "bracos": "Manoplas"}
 const TEXTOS := {"dano_pct": "+%d%% de dano", "calor_maximo": "+%d de calor", "lacaio_dano_pct": "+%d%% dano dos lacaios", "lacaio_vida_pct": "+%d%% vida dos lacaios",
 	"reducao_dano_pct": "%d%% menos dano", "recarga_pct": "%d%% menos recarga", "dizimo_calor": "+%d de dízimo", "calor_colhido_pct": "+%d%% ao colher", "xp_pct": "+%d%% de experiência"}
+const DO_ELEMENTO := {"fogo": "O 2º golpe queima", "frio": "O 2º golpe atrasa"}
+const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam"}
 ## Quanto cada campo pesa na comparação grosseira.
 const PESO := {"dano_pct": 1.0, "calor_maximo": 1.0, "lacaio_dano_pct": 1.0, "lacaio_vida_pct": 1.0, "reducao_dano_pct": 2.5, "recarga_pct": 1.6, "dizimo_calor": 5.0,
 	"calor_colhido_pct": 0.4, "xp_pct": 0.6}
@@ -29,7 +31,32 @@ static func sortear(sorte: RandomNumberGenerator, nivel: int, minima := "simples
 	var de_outra := _aparencia(sorte, item["encaixe"])
 	if de_outra != "":
 		item["linha"] = de_outra
+	if item["encaixe"] == "arma":
+		var r: Dictionary = Dados.tabela("elementos")["arma"]
+		if _a_parte(sorte, "pa") < float(r["parte_de_pa"]):
+			item["tipo"] = "pa"
+		if _a_parte(sorte, "elemento") < float(r["chance"]):
+			item["elemento"] = r["um_de"][int(_a_parte(sorte, "qual") * (r["um_de"] as Array).size())]
 	return item
+
+
+## Um número de 0 a 1 que não gasta o sorteio do jogo.
+static func _a_parte(sorte: RandomNumberGenerator, o_que: String) -> float:
+	return float(hash([sorte.state, o_que]) % 1000) / 1000.0
+
+
+## Tomada a primeira cidade: um báculo de cada elemento, para ele ficar com um.
+static func de_elemento(sorte: RandomNumberGenerator, nivel: int) -> Array[Dictionary]:
+	var r: Dictionary = Dados.tabela("elementos")["arma"]
+	var saida: Array[Dictionary] = []
+	for e: String in r["um_de"]:
+		var item := sortear(sorte, nivel, "marcado", "arma")
+		while item["raridade"] != r["oferta_raridade"]:
+			item = sortear(sorte, nivel, "marcado", "arma")
+		item.erase("tipo")
+		item["elemento"] = e
+		saida.append(item)
+	return saida
 
 
 ## Não tira número nenhum do sorteio do jogo: olha em que ponto ele vai e faz a conta à parte. A luta e as peças saem iguais.
@@ -93,10 +120,13 @@ static func vale_em_xp(item: Dictionary) -> int:
 
 static func nome(item: Dictionary) -> String:
 	var n := int(item["nivel"])
+	var de: String = " " + Dados.tabela("elementos")["arma"]["nome"][item["elemento"]] if item.has("elemento") else ""
+	if item.get("tipo", "") != "":
+		return "%s, nível %d%s" % [Dados.tabela("armas")[item["tipo"]]["familia"], n, de]
 	if linha(item) != "":
 		return "%s %s" % [Dados.tabela("linhas")[linha(item)]["pecas"][item["encaixe"]], _r()["itens"]["niveis_visuais"][str(n)]]
 	var base: String = NOMES_DE_FERRO.get(item["encaixe"], NOMES[item["encaixe"]]) if n >= 2 else NOMES[item["encaixe"]]
-	return "%s %s" % [base, _r()["itens"]["niveis_visuais"][str(n)]]
+	return "%s %s%s" % [base, _r()["itens"]["niveis_visuais"][str(n)], de]
 
 
 static func raridade(item: Dictionary) -> String:
@@ -114,13 +144,18 @@ static func linhas(item: Dictionary) -> Array[String]:
 	for campo: String in item["extras"]:
 		if campo != fixo and TEXTOS.has(campo):
 			saida.append(TEXTOS[campo] % roundi(float(item["extras"][campo])))
+	if item.has("elemento"):
+		saida.append(DO_ELEMENTO[item["elemento"]])
+	if item.has("tipo"):
+		saida.append(DO_TIPO[item["tipo"]])
 	return saida
 
 
 ## O que veio do arquivo salvo é mesmo uma peça?
 static func serve(item: Variant) -> bool:
 	return item is Dictionary and item.get("encaixe") in ENCAIXES and _r()["itens"]["raridades"].has(item.get("raridade", "")) \
-		and (item.get("nivel") is float or item.get("nivel") is int) and _r()["itens"]["niveis_visuais"].has(str(int(item["nivel"]))) and int(item["nivel"]) >= 1 and item.get("extras") is Dictionary
+		and (item.get("nivel") is float or item.get("nivel") is int) and _r()["itens"]["niveis_visuais"].has(str(int(item["nivel"]))) and int(item["nivel"]) >= 1 and item.get("extras") is Dictionary \
+		and Dados.tabela("armas").has(item.get("tipo", "cajado")) and (not item.has("elemento") or (Dados.tabela("elementos")["elementos"] as Dictionary).has(item["elemento"]))
 
 
 static func _r() -> Dictionary:

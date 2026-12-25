@@ -76,7 +76,9 @@ func teste_cada_conquista_da_uma_conta_e_uma_peca_de_tres() -> void:
 		igual((j.despojos.pendente["itens"] as Array).size(), 3, "peças para escolher")
 		confere(j.contas_maximas == mini(antes + 1, 7), "contas foram de %d a %d" % [antes, j.contas_maximas])
 		j.despojos.ficar_com(1)
-		igual(j.heroi.bolsa.size(), na_bolsa + 1, "peças na bolsa")
+		if j.despojos.pendente.has("itens"):
+			j.despojos.ficar_com(0)
+		igual(j.heroi.bolsa.size(), na_bolsa + (2 if i == 0 else 1), "peças na bolsa; na primeira cidade, mais um báculo de brasa ou de geada")
 		j.decidir(false)
 	igual(j.contas_maximas, 7, "contas com as três cidades")
 	_exercito(7)

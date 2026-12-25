@@ -164,6 +164,11 @@ func _desenhar_como(g: Dictionary) -> bool:
 	return true
 
 
+## Quanto dura uma animação, no ritmo dela.
+func duracao_de(nome: String) -> float:
+	return tocador.get_animation(nome).length
+
+
 ## Em que segundo do gesto o desenho está.
 func gesto_em() -> float:
 	return tocador.current_animation_position if gesto != "" and tocador.current_animation == gesto else 0.0
@@ -230,6 +235,18 @@ func levantar() -> void:
 	tocador.stop(true)
 	tocador.play("idle", 0.0)
 	tocador.advance(0.0)
+
+
+## Já caído, na última pose da queda.
+func deitar() -> void:
+	acao = "death"
+	_vez += 1
+	_marcos.clear()
+	duracao = duracao_de("death")
+	tempo = duracao
+	tocador.speed_scale = 1.0
+	tocador.play("death", 0.0)
+	tocador.seek(duracao, true)
 
 
 ## Segura o desenho por um instante no golpe (o tempo das regras não para; o desenho alcança depois).

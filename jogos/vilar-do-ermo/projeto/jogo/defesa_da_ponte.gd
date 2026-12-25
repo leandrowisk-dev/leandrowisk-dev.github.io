@@ -115,9 +115,9 @@ func vida_da_lenha(t: Dictionary) -> float:
 	return float(por_n(_r["lenha_do_poente"]["por_n"], n)) if t["id"] == _r["lenha_do_poente"]["id"] else super(t)
 
 
-func estouro(quem: Array[Lutador]) -> void:
+func estouro(quem: Array[Lutador], nao_reabre_s := 0.0) -> void:
 	for l in linhas:
-		l.estouro(quem)
+		l.estouro(quem, nao_reabre_s)
 
 
 func frase_do_fim() -> String:

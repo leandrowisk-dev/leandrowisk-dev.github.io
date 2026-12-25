@@ -1,0 +1,14 @@
+[
+  {"t": 0.4, "chamar": "por_salvo_antigo", "com": ["salvo_v2_vale_zerado"]},
+  {"espera": 2.5, "conferir": "estado", "igual": "abertura"},
+  {"tocar": "Continuar"},
+  {"espera": 0.8, "conferir": "estado", "igual": "ficha"},
+  {"conferir": "pontos", "igual": 6},
+  {"foto": "1-pagina-em-branco"},
+  {"tocar": "Fechar"},
+  {"espera": 0.6, "conferir": "estado", "igual": "jogando"},
+  {"conferir": "nivel", "igual": 7},
+  {"conferir": "conquistas", "igual": 3},
+  {"espera": 0.2, "foto": "2-joga-sem-gastar"},
+  {"espera": 0.1, "fim": true}
+]

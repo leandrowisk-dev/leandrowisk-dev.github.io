@@ -22,12 +22,14 @@ const RAIO_DO_ARCO := 208.0
 
 var painel := Painel.new()
 var ficha := FichaDoHeroi.new()
+var arvore := TelaDaArvore.new()
 var escolha := Escolha.new()
 var heroi: Heroi
 var _jogo := Control.new()
 var _medidor := Medidor.new()
 var _botoes: Dictionary = {}
-var _habilidades := Classe.a_mostra(Classe.atual())
+## Um botão por habilidade que existe; à mostra, só as da barra dele.
+var _habilidades := Classe.do_jogo(Classe.atual())
 var _cantos: Dictionary = {}
 var _uso: BotaoToque
 var _ferida := ColorRect.new()
@@ -112,6 +114,7 @@ func _ready() -> void:
 	_preto.hide()
 	add_child(_preto)
 	add_child(ficha)
+	add_child(arvore)
 	add_child(escolha)
 	add_child(painel)
 	painel.escolheu.connect(func(botao: String) -> void: pediu.emit(botao))
@@ -144,6 +147,7 @@ func _atualizar_heroi() -> void:
 		return
 	_medidor.nivel = heroi.nivel
 	_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
+	_por_a_barra()
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 	var melhores := heroi.bolsa.filter(func(i: Dictionary) -> bool: return heroi.ganho_ao_vestir(i) > 0.0).size()
@@ -151,6 +155,17 @@ func _atualizar_heroi() -> void:
 	var b: BotaoToque = _cantos["Bolsa"]
 	b.text = "Bolsa" if novas == 0 else "Bolsa +%d" % novas
 	b.add_theme_color_override("font_color", Estilo.VERDE if novas > 0 else Estilo.TEXTO)
+
+
+## Cada espaço da barra no seu lugar do arco, com o botão da habilidade que ele leva.
+func _por_a_barra() -> void:
+	var barra: Array = heroi.espacos.slice(0, Arvore.espacos(heroi.nivel)) if heroi else Classe.a_mostra(Classe.atual())
+	var centro := (_botoes["atacar"] as Control).position + Vector2(ATACAR, ATACAR) / 2.0
+	for h in _habilidades:
+		var i := barra.find(h)
+		(_botoes[h] as Control).visible = i >= 0
+		if i >= 0:
+			_no_arco(h, centro, ARCO[i])
 
 
 ## Mostra ou esconde o que só serve jogando.
@@ -170,7 +185,7 @@ func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMEL
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "nivel", "premio", "destino", "encaixe", "pausa"]
+	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "pausa"]
 
 
 func ensaiar(tela: String) -> void:
@@ -200,9 +215,12 @@ func ensaiar(tela: String) -> void:
 		"ferida":
 			_dor = 1.0
 		"bolsa":
-			ficha.abrir(heroi, "Bolsa")
-		"nivel":
-			ficha.abrir(heroi, "Nível")
+			ficha.abrir(heroi)
+		"arvore":
+			arvore.abrir(heroi, true, "Mortos")
+			arvore.tocar_no("avancar")
+		"builds":
+			arvore.abrir(heroi, true, "Builds")
 		"premio":
 			var peca := {"encaixe": "peito", "nivel": 1, "raridade": "simples", "extras": {}}
 			escolha.abrir_pecas("", [peca, peca, peca], heroi, "Eram 26. 8 estavam nas casas")
@@ -235,6 +253,7 @@ func descansar() -> void:
 		l.modulate.a = 0.0
 	_numeros.descansar()
 	ficha.hide()
+	arvore.hide()
 	escolha.hide()
 	painel.fechar()
 
@@ -354,8 +373,7 @@ func _arrumar() -> void:
 	var centro := canto - Vector2(ATACAR, ATACAR) / 2.0
 	(_botoes["atacar"] as Control).position = centro - Vector2(ATACAR, ATACAR) / 2.0
 	_no_arco("corpo", centro, ARCO_DO_CORPO)
-	for i in _habilidades.size():
-		_no_arco(_habilidades[i], centro, ARCO[i])
+	_por_a_barra()
 	_uso.size = Vector2(170, 104)
 	_uso.position = (_botoes["corpo"] as Control).position + (Vector2(-190, 14) if not em_pe else Vector2(-60, 150))
 	# canto de cima: em linha deitado, em coluna em pé

@@ -4,18 +4,23 @@ extends Node3D
 
 signal sumiu(corpo: Corpo)
 
+## O tipo do corpo que não foi gente da vila.
+const ANTIGO := "ossada"
+
 var tipo := ""
 var calor := 0
 ## Capataz ou chefe: erguido, vira lacaio de elite.
 var elite := false
 var resta := 0.0
+## Osso limpo: fica mais tempo.
+var dura_mais := 0.0
 var em_uso := false
 ## Já foi erguido, colhido ou afundou: não serve mais.
 var gasto := false
 var mirado := false
 ## De quem é: vazio = de quem chegar primeiro. O herói que o está usando fica com ele até largar.
 var dono: Lutador
-var _caido: Lutador
+var _caido: Node3D
 var _regra: Dictionary = Dados.tabela("regras")["corpo"]
 var _anel: AnelDoCorpo
 
@@ -30,8 +35,30 @@ static func de(caido: Lutador, o_tipo: String, o_calor: int) -> Corpo:
 	return c
 
 
+## Um corpo antigo, que ninguém derrubou: ossos que a terra devolve. Sobe do chão, já deitado.
+static func da_terra(palco: Node3D, onde: Vector3, o_calor: int) -> Corpo:
+	var a := Ator.new()
+	a.slug = Dados.tabela("regras")["lacaio"]["slug"]
+	palco.add_child(a)
+	a.carregar(a.slug)
+	a.so_malha((Dados.tabela("regras")["lacaio"]["malhas"] as Array)[0])
+	a.deitar()
+	for m in a.malhas:  # deitada, a sombra não se vê; e com ela pedia um programa novo no meio da luta
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var c := Corpo.new()
+	c.name = "Corpo"
+	c._caido = a
+	c.tipo = ANTIGO
+	c.calor = o_calor
+	c.position = Vector3(onde.x, 0, onde.z)
+	a.position = c.position + Vector3(0, -0.5, 0)
+	a.rotation.y = onde.x * 7.0
+	a.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(a, "position:y", 0.0, 0.35)
+	return c
+
+
 func _ready() -> void:
-	resta = float(_regra["dura_s"])
+	resta = float(_regra["dura_s"]) + dura_mais
 	_anel = AnelDoCorpo.criar(elite or tipo == "cepo")
 	add_child(_anel)
 

@@ -22,6 +22,7 @@ var fundo: Array[Campones] = []
 var correndo: Dictionary = {}
 ## Por onde a linha se abriu: "", "estalar", "capataz" ou "costas".
 var abriu_por := ""
+var _desde_estouro := INF
 ## Quanto o estouro a mantém aberta: quem já ouviu falar dele se junta mais depressa.
 var abre_por_s := 4.0
 var _regra: Dictionary
@@ -80,6 +81,7 @@ func recomecar() -> void:
 
 
 func passo(delta: float) -> void:
+	_desde_estouro += delta
 	if bando.fase in [Bando.Fase.LONGE, Bando.Fase.VENCIDO] and correndo.is_empty() and guardas.is_empty() and capatazes.is_empty():
 		if not _conhecidos.is_empty():
 			recomecar()
@@ -197,7 +199,9 @@ func desfazer() -> void:
 	correndo.clear()
 
 
-func estouro(quem: Array[Lutador]) -> void:
+func estouro(quem: Array[Lutador], nao_reabre_s := 0.0) -> void:
+	if _desde_estouro < nao_reabre_s:
+		return
 	if fase != Fase.FORMADA or bando.fase != Bando.Fase.ACORDADO:
 		return
 	var pegos := quem.filter(func(c: Lutador) -> bool: return c in guardas.values() or c in capatazes or c in fundo).size()
@@ -206,6 +210,7 @@ func estouro(quem: Array[Lutador]) -> void:
 	_apagar()
 	fase = Fase.ABERTA
 	_aberta = abre_por_s
+	_desde_estouro = 0.0
 	abriu_por = "estalar"
 	for c: Campones in guardas.values() + capatazes + fundo:
 		if _vale(c):

@@ -9,7 +9,7 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `rastro` (a luz da ponta da arma), `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande da guerra), `voz` (de quem é a vez de falar), `painel`, `sons_do_jogo` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (a Bolsa), `tela_da_arvore` com `no_da_arvore` e `textos_da_arvore` (a Árvore e as builds prontas), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande da guerra), `voz` (de quem é a vez de falar), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas dos personagens (ver Peso) |
 
 Quem depende de quem em `jogo/`:
@@ -102,6 +102,24 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Imagens e malhas são lidas quando a peça aparece e largadas ao trocar (`Dados.precisar("corpo <id>", ...)`). O carregamento só desenha a malha de cada peça e o nível em que ela passa a acender.
 - Importar: `importar_personagem.py ... --linhas b`. `carta.glb` não entrou.
 
+### Árvore, Caminhos e builds (`arvore.json`, `jogo/arvore.gd`; a fonte é `livro/`)
+- `arvore.json` é **gerado**: `python3 projeto/testes/copiar_do_livro.py` copia do livro os nós desta fatia (34) e as três builds; `--conferir` acusa diferença. Não editar à mão. O que o jogo diz diferente do livro está no próprio script (`AGORA`).
+- `Heroi.nos` = {id: grau}. `falta_para(id, no_marco)` devolve o que falta ("" = pode); `escrever`, `raspar`, `provar`, `levar`, `escrever_build`. Tocar num nó nunca gasta: só `Escrever`. Trocar de Caminho ou de variação e apagar são de graça, num marco.
+- `Heroi.caminho()` e `regra_do_caminho()`; `Frade.regra_de(habilidade)` já traz grau, variação e Caminho somados. Quem usa a habilidade lê dali, e nunca de `rpg.json`.
+- Procissão: `luta.gd` ergue sozinha. Pira: `estalar_lacaio` gasta um corpo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
+- Passivas fixas entram na conta (`conta.gd`, parte da árvore); as que mudam com a luta passam por `Comando.do_momento`, todo quadro.
+
+### Calor: vida e recurso (para separar depois)
+- Hoje `Lutador.vida` do frade é o calor. Só `frade.gd` mexe nele. **Gastar:** `recurso()`, `cabe_o_custo(n)`, `pagar(n)`. **Curar:** `curar(n)`, `esquentar(n)` (colher), `aquecer(n, a_mais)` (brasa). `teste_dono.gd` acusa quem mexer por fora.
+- O custo de cada habilidade sai de `Frade.regra_de(id)["calor"]`; o de erguer, de `Luta.custo_de_erguer()`.
+
+### Elementos e estados (`elementos.json`, `jogo/estados.gd`)
+- Elemento vazio = osso. `Estados.vezes(elemento, tipo)` dá o quanto cada matéria sofre.
+- Queimadura, Lentidão, Atordoamento, Vulnerável. Trava tem descanso; o chefe não trava, enche uma barra.
+- `Balde` faz o sorteio do crítico: sai na conta certa, sem série longa de azar.
+- `arte/elementos_a_vista.gd` desenha todas as chamas e cristais num desenho só.
+- Tipos de arma em `armas.json` (cajado, pá). A pá usa o gesto `shovel_smash`.
+
 ### Conta
 `combate.json` diz as partes, a ordem e os tetos. Dentro de uma parte as fontes somam; entre partes multiplicam; do mesmo `tipo` vale só a maior.
 Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avançar multiplica à parte até a árvore entrar.
@@ -116,7 +134,8 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo da primeira família (`Aquecimento.modelos`); cada corpo pede o que veste das outras. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 Os níveis 0 a 6 têm modelo. Se faltar o de um nível, `Ator.nivel_com_modelo` mostra a melhor peça abaixo; a ficha não muda.
 
-### Save (`user://mundo.json`, versão 3)
+### Save (`user://mundo.json`, versão 4)
+Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
 `{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; na cidade, `ja_tomou` (não volta atrás) e `dono` (de quem é agora) são separados,
 e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
 - v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: `_de_3_para_4`, na fila de `Guardar.migrar`.
@@ -229,6 +248,9 @@ Quadro comum nessas rodadas: 90 a 210 ms, porque quem desenha é o processador.
 Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 4 a 17 ms; o sombreador custava de 250 a 2.000.
 
 ## Armadilhas
+- No modo Compatibility, o sol com sombra é uma segunda passada somada **depois** da curva de tom: `tonemap_white` quase não segura o branco. O pano claro sai a 243 na tela com a imagem a 145, em qualquer mistura de sol e ambiente que mantenha o chão.
+- Um `Lutador` guardado (`ultimo_golpe_de`) pode já ter sido solto quando o corpo assenta: use `Campones.caiu_por`.
+- `draw_circle` e `draw_line` não se juntam num desenho só; `draw_rect` junta. Nós da Árvore usam retângulos.
 - Scripts que se citam em círculo vazam ao sair ("resources still in use"). Respeite a ordem acima.
 - Mudou `encolher.gd`? Apague `projeto/.godot/exported`: a Godot reaproveita a cena velha.
 - Vão entre casas em que se cabe mas não se chega: `TerrenoMundo.fechar_bolsoes` tira do caminho. Sem isso um inimigo empurrado
@@ -250,6 +272,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou), `coluna_restam`,
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+- **Chamar (builds):** `dar_arma(tipo, elemento, nivel)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `vestir_da_linha(encaixe ou "todas", nivel, linha)`, `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
@@ -259,9 +282,10 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   eventos: `comecar_evento(id)`, `faltam_ao_evento(s)`, `falta_ao_rasto(s)`, `dar_nomes(n)`, `encher_o_espanto`, `dar_fome(n)`, `ir_ao_alvo_do_evento`, `limpar_a_luta`, `sossegar_o_recado`, `sem_encontros`
   (e para conferir: `evento` ("transbordo corre"), `rasto`, `nomes`, `nomes_abaixo_de_60`, `cacada`, `aviso_no_chao`, `elites`, `janelas_acesas`);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
-- Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
+- Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
+`medir_jornada.py --build fogueira|fila_gelada|coveiro` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
 `python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--ajuste mundo:dificuldade/dano_por_forca:0.2]`
 Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda

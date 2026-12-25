@@ -11,6 +11,7 @@ signal bateu_no_ferro
 
 enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS }
 
+var caiu_por: Comando  # de quem é a queda; o lacaio que a deu pode já não existir quando o corpo assenta
 var partida: Palco
 ## Do grupo dele: quem dá o aviso, e se só sobrou este.
 var voz: Lutador
@@ -72,6 +73,12 @@ var _quem_pega := Callable()
 var _de_costas := 0.0
 var _de_costas_vezes := 1.0
 var _de_costas_olha := Vector3.ZERO
+## O que os elementos lhe deixaram.
+var estados: Estados
+## O ritmo e a passada dele agora, por causa da Lentidão.
+var _vagar := 1.0
+## Chamado pelo Cerco: por este tempo só ataca lacaio.
+var provocado := 0.0
 
 
 static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Campones:
@@ -103,6 +110,7 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c._olhar = c._sortear("olhar_vizinho_cada_s")
 	c._especial = da_partida.sorte.randf_range(1.0, 4.0)
 	c.jeito = Jeito.de(c.ficha)
+	c.estados = Estados.new(c.de_elite())
 	return c
 
 
@@ -382,6 +390,7 @@ func parar() -> void:
 
 func morrer() -> void:
 	partida.vez.soltar(self)
+	estados.limpar()
 	super()
 	caiu.emit(self)
 	partida.queda_na_vila(self)
@@ -391,9 +400,15 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	var na_lamina := descoberto() or de_costas()
 	var na_guarda := coberto()
 	var antes := vida
+	if elemento != "":
+		quanto = maxi(roundi(quanto * Estados.vezes(elemento, tipo)), 1)
 	if not super(quanto, de, elemento, com):
 		return false
 	partida.dano_na_vila(antes - vida, de)
+	if vivo():
+		var pega := estados.acertar(elemento, com)
+		if pega != "":
+			por_estado(pega, quanto, de)
 	if na_guarda and partida.e_heroi(de):
 		Eventos.golpe_na_guarda.emit(global_position)
 	if na_lamina:
@@ -412,7 +427,80 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	return true
 
 
+## O primeiro golpe da Carga derruba o passo de quem é gente comum, mesmo vindo de um lacaio.
+func levar_a_carga() -> void:
+	if vivo() and na_luta() and not atordoado() and not de_elite() and _imune_tropeco <= 0.0 and estado != Estado.TROPECA:
+		tropecar()
+
+
+func provocar(segundos: float) -> void:
+	provocado = segundos
+
+
+## Um elemento, uma pancada ou uma cova o deixa assim. `golpe` = o dano que trouxe o estado. Devolve se pegou.
+func por_estado(id: String, golpe := 0, de: Lutador = null, dura := 0.0) -> bool:
+	if not vivo() or estado in [Estado.ENTRA, Estado.FOGE] or correndo() or not estados.por(id, golpe, dura):
+		return false
+	if de:
+		_quem_queimou = de
+	_ajustar_o_passo()
+	if estados.esta("atordoamento"):
+		_atordoar(estados.resta("atordoamento"))
+	Eventos.estado_pegou.emit(self, id)
+	return true
+
+
+## Fica no lugar, dobrado, sem ver nem ouvir, até passar.
+func _atordoar(segundos: float) -> void:
+	partida.vez.soltar(self)
+	estado = Estado.TROPECA
+	_recuar_depois = false
+	agir("hit", ator.duracao_de("hit") / segundos)
+
+
+func atordoado() -> bool:
+	return estados.esta("atordoamento")
+
+
+func leva_mais_pct() -> float:
+	return estados.leva_mais_pct()
+
+
+var _quem_queimou: Lutador
+
+
+func _ajustar_o_passo() -> void:
+	var novo := estados.passo_vezes()
+	if novo != _vagar:
+		ritmo_ataque *= novo / _vagar
+		_vagar = novo
+
+
+## O tempo dos estados. A queima tira vida sem tropeço nem pausa: só o número e a queda.
+func _passar_os_estados(delta: float) -> void:
+	provocado = maxf(provocado - delta, 0.0)
+	if estados.vazio():
+		estados.passo(delta)
+		return
+	var tira := estados.passo(delta)
+	_ajustar_o_passo()
+	if tira <= 0:
+		return
+	var antes := vida
+	vida = maxi(vida - tira, 0)
+	var de := _quem_queimou if is_instance_valid(_quem_queimou) else null
+	partida.dano_na_vila(antes - vida, de)
+	Eventos.queimou.emit(self, antes - vida)
+	if vida == 0:
+		ultimo_golpe_de = de
+		ultimo_elemento = "fogo"
+		ultimo_com = "queima"
+		morrer()
+
+
 func _medir(quanto: int, _de: Lutador) -> int:
+	if ultimo_com == "lamina_fria" and coberto():  # a lâmina já se quebrou na linha: o desconto é dela
+		return quanto
 	if descoberto():
 		return roundi(quanto * float(ficha["dano_descoberto_vezes"]))
 	if de_costas():
@@ -421,6 +509,8 @@ func _medir(quanto: int, _de: Lutador) -> int:
 
 
 func _deve_tropecar() -> bool:
+	if atordoado():  # golpe não o acorda
+		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false
 	# golpe do Venâncio sempre interrompe gente comum; sete lacaios batendo não podem travar ninguém para sempre
@@ -437,12 +527,20 @@ func tropecar() -> void:
 
 
 func _pensar(delta: float) -> void:
+	_passar_os_estados(delta)
+	if not vivo():
+		return
+	_decidir(delta)
+	direcao *= _vagar
+
+
+func _decidir(delta: float) -> void:
 	recua_de_frente = false
 	direcao = Vector3.ZERO
 	if parado:
 		return
 	_t -= delta
-	_pausa -= delta
+	_pausa -= delta * _vagar
 	_sem_susto -= delta
 	_sem_recuo -= delta
 	_mandado -= delta
@@ -791,6 +889,12 @@ func _recuar() -> void:
 func _escolher_alvo() -> Lutador:
 	var frade := partida.heroi_perto(position)
 	var isca: Lutador = null
+	if provocado > 0.0:
+		for l in partida.lacaios:
+			if alvejavel(l) and (isca == null or distancia(l) < distancia(isca)):
+				isca = l
+		if isca:
+			return isca
 	for l: Variant in prefere:
 		if alvejavel(l) and partida.vez.livre(l, self) and (isca == null or distancia(l) < distancia(isca)):
 			isca = l

@@ -9,14 +9,14 @@ const FIXAS: Array[String] = ["atacar", "erguer", "colher", "usar"]
 var frade: Frade
 var camera: CameraJogo
 var _dedo_no_ataque := false
-var _acoes := FIXAS + Classe.a_mostra(Classe.atual())
+var _acoes := FIXAS + Classe.do_jogo(Classe.atual())
 
 
 func _ready() -> void:
 	_ligar("usar", KEY_F)
-	for e: Dictionary in Classe.atual()["espacos"]:
-		if e["habilidade"] in _acoes:
-			_ligar(e["habilidade"], OS.find_keycode_from_string(e["tecla"]))
+	var espacos: Array = Classe.atual()["espacos"]
+	for i in espacos.size():
+		_ligar("espaco_%d" % i, OS.find_keycode_from_string(espacos[i]["tecla"]))
 	Eventos.botao_apertado.connect(func(acao: String) -> void:
 		if acao == "atacar":
 			_dedo_no_ataque = true
@@ -31,7 +31,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	frade.direcao = camera.no_chao(Input.get_vector("esquerda", "direita", "cima", "baixo", 0.0))
 	frade.segurando = _dedo_no_ataque or Input.is_action_pressed("atacar")
-	for acao in _acoes:
+	for i in frade.comando.heroi.espacos.size():
+		if Input.is_action_just_pressed("espaco_%d" % i) and frade.comando.heroi.no_espaco(i) != "":
+			_pedir(frade.comando.heroi.no_espaco(i))
+	for acao in FIXAS:
 		if Input.is_action_just_pressed(acao):
 			_pedir(acao)
 

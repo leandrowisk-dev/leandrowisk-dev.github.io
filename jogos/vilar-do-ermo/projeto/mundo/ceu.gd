@@ -29,6 +29,9 @@ func _ready() -> void:
 	ar.background_mode = Environment.BG_COLOR
 	ar.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ar.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# o branco do pano estourava: com o branco em 2,5 os claros descem, e a exposição devolve o resto (de 0 a 140 na tela não muda)
+	ar.tonemap_white = 2.5
+	ar.tonemap_exposure = 1.29
 	ar.fog_enabled = true
 	ar.fog_mode = Environment.FOG_MODE_DEPTH
 	ar.fog_density = 0.85

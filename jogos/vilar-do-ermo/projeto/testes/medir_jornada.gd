@@ -134,6 +134,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	if op["lugares"] not in ["0", "1"]:
 		_p.set("quais", Array(String(op["lugares"]).split(",")))
 	_p.set("ordem", Array(String(op["ordem"]).split(",")))
+	_p.set("build", op.get("build", ""))
+	_p.set("so_osso", op.get("build", "") == "")
 	_p.set("corta", float(op["corta"]))
 	_p.set("sem_ossario", op["ossario"] == "0")
 	add_child(_p)

@@ -5,7 +5,8 @@
   "ceu_some_em_m": 30.0,
   "luz_minima": 0.45,
   "regente": {
-    "recado_a_cada_s": 90, "grande_volta_s": 480, "pequeno_volta_s": 210, "sem_pequeno_antes_s": 60, "marcas_na_beira": 2, "premio_inteiro_a_cada_s": 1200,
+    "recado_a_cada_s": 90, "grande_volta_s": 480, "pequeno_volta_s": 210, "sem_pequeno_antes_s": 60, "aviso_do_frio": {"_o_que": "coisa grande começou a menos de ate_m e ele tem menos desta parte do calor: aconselha a se aquecer antes", "ate_m": 220, "calor_abaixo_de": 0.5, "espera_s": 25},
+    "marcas_na_beira": 2, "premio_inteiro_a_cada_s": 1200,
     "pequenos_com_cidades": 1, "reabre_com_s": 60, "tenta_de_novo_s": 5, "sem_luta_s": 1.0,
     "antes_de_zerar": {"grande": "transbordo", "com_cidades": 2, "depois_de_s": 120},
     "alivio": {"mortes": 2, "em_s": 600, "espera_s": 180}

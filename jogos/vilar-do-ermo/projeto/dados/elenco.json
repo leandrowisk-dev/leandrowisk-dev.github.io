@@ -27,7 +27,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "9204d5a7560081d57d9152363c18cbb1d8801978",
+      "commit": "bb01ce372b6c093f4c1117438566df5a1026d2f6",
       "enxuto": true,
       "sem": [
         "turn_l",
@@ -39,7 +39,8 @@
         "attack_3",
         "order",
         "burst",
-        "harvest"
+        "harvest",
+        "shovel_smash"
       ],
       "niveis_kit": [
         0,

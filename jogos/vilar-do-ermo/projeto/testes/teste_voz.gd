@@ -137,3 +137,44 @@ func teste_o_texto_do_mundo_tem_contorno() -> void:
 	for l: Label in [_hud._onde, _hud._objetivo, _hud._marcha, _hud._anuncio, _hud._conselho]:
 		confere(l.get_theme_constant("outline_size") >= 8 and l.get_theme_color("font_outline_color").a > 0.8, "%s tem contorno escuro" % l.name)
 	await _tirar()
+
+
+func _frio_na_fila() -> int:
+	return (await _ver(0.9)).count(Conselhos.FRIO)
+
+
+## Quem começa vai ao evento com o calor no fim: uma linha diz para se aquecer antes, e só uma por evento.
+func teste_conselho_do_frio_so_perto_com_pouco_calor_e_some_ao_aquecer() -> void:
+	await _tela()
+	var f := j.frade
+	f.vida = int(f.vida_maxima * 0.6)
+	_falas._ver_o_frio(50.0)
+	igual(await _frio_na_fila(), 0, "com mais de metade do calor")
+	f.vida = int(f.vida_maxima * 0.4)
+	_falas._ver_o_frio(400.0)
+	igual(await _frio_na_fila(), 0, "longe demais")
+	_falas._ver_o_frio(50.0)
+	igual(await _frio_na_fila(), 1, "perto e com pouco calor")
+	confere(_hud._conselho.get_theme_constant("outline_size") >= 4, "sem contorno")
+	confere(not get_tree().paused, "parou o jogo")
+	f.vida = f.vida_maxima
+	_falas._physics_process(0.1)
+	await _ver(0.8)
+	igual(await _frio_na_fila(), 0, "ficou depois de ele se aquecer")
+	await _tirar()
+
+
+func teste_evento_perto_pede_o_conselho_do_frio_uma_vez() -> void:
+	await _tela()
+	_falas.set_physics_process(false)
+	_tomar("vilar_do_ermo")
+	confere(j.regente._comecar("transbordo"), "o evento não começou")
+	_falas._do_frio = false
+	j.frade.vida = int(j.frade.vida_maxima * 0.4)
+	j.frade.position = j.regente.agora.centro() + Vector3(60, 0, 0)
+	Eventos.evento_comecou.emit("transbordo")
+	confere(_falas._do_frio, "o evento perto não pediu o conselho")
+	_falas._do_frio = false
+	Eventos.evento_andou.emit("transbordo", "onda")
+	confere(not _falas._do_frio, "pediu outra vez no mesmo evento")
+	await _tirar()

@@ -77,7 +77,7 @@ func teste_a_conta_separa_golpe_lacaio_e_estouro() -> void:
 	alvo.apanhar(7, j.frade)
 	alvo.apanhar(5, j.lacaios[0])
 	igual(c.golpes, {"golpe": 7, "lacaios": 5}, "dano por fonte")
-	j.estalar_lacaio({"raio": 3.0, "empurra_m": 0.0}, 20)
+	j.estalar_lacaio({"raio": 3.0, "empurra_m": 0.0, "dano": 20, "elemento": ""})
 	igual(int(c.golpes["estalar"]), 20, "dano do estouro")
 	igual(int(c.golpes["lacaios"]), 5, "o estouro não conta como lâmina")
 	alvo.apanhar(9999, j.frade)

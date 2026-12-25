@@ -52,7 +52,8 @@ func vida_da_lenha(t: Dictionary) -> float:
 	return float(t["vida"])
 
 
-func estouro(_quem: Array[Lutador]) -> void:
+## `nao_reabre_s`: a linha que um estouro abriu há menos que isto não se abre com outro (Pira).
+func estouro(_quem: Array[Lutador], _nao_reabre_s := 0.0) -> void:
 	pass
 
 

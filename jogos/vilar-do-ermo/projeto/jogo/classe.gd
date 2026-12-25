@@ -30,6 +30,15 @@ static func a_mostra(classe: Dictionary) -> Array[String]:
 	return saida
 
 
+## Todas as que já existem no jogo, estejam ou não na barra: as dos espaços primeiro.
+static func do_jogo(classe: Dictionary) -> Array[String]:
+	var saida := a_mostra(classe)
+	for h: String in classe["habilidades"]:
+		if h not in saida and int(classe["habilidades"][h]["fatia"]) <= Heroi.FATIA:
+			saida.append(h)
+	return saida
+
+
 ## O texto da habilidade com os números do grau `g` (0 a 2).
 static func diz(habilidade: Dictionary, g: int) -> String:
 	var texto: String = habilidade["diz"]

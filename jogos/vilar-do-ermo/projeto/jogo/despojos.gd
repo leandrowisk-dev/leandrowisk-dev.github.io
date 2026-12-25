@@ -89,14 +89,19 @@ func _physics_process(delta: float) -> void:
 ## `ordem` = quantas conquistas já havia antes desta.
 func premiar(lugar: String, ordem: int) -> void:
 	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem)}
+	if ordem == 0:
+		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["nivel"]))
 
 
 ## Escolheu uma das três. Bolsa cheia: a peça fica no chão, aos pés dele.
 func ficar_com(i: int) -> void:
 	if not pendente.has("itens"):
 		return
-	var item: Dictionary = pendente["itens"][clampi(i, 0, 2)]
+	var item: Dictionary = pendente["itens"][clampi(i, 0, (pendente["itens"] as Array).size() - 1)]
 	pendente.erase("itens")
+	if pendente.has("armas"):  # depois da peça, o báculo de brasa ou de geada
+		pendente["itens"] = pendente["armas"]
+		pendente.erase("armas")
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
 	else:

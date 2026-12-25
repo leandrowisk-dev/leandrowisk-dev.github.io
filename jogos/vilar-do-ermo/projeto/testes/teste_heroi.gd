@@ -28,11 +28,11 @@ func teste_nivel_para_no_topo_e_morte_nao_tira_nivel() -> void:
 func teste_ponto_so_no_que_esta_aberto() -> void:
 	var h := Heroi.new()
 	h.pontos = 9
-	confere(not h.por_ponto("cortejo"), "pôs ponto em habilidade fechada")
+	confere(not h.escrever("cortejo"), "pôs ponto em habilidade fechada")
 	for i in 7:
-		h.por_ponto("fio_novo")
-	igual(int(h.treinos["fio_novo"]), 5, "grau do treino")
-	igual(h.pontos, 4, "pontos que sobram")
+		h.escrever("fio_novo")
+	igual(int(h.nos["fio_novo"]), 2, "grau da passiva")
+	igual(h.pontos, 7, "pontos que sobram")
 
 
 func teste_bolsa_cheia_recusa_e_desfazer_vira_experiencia() -> void:

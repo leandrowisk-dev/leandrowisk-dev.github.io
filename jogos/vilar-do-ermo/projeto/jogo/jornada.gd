@@ -252,6 +252,8 @@ func _physics_process(delta: float) -> void:
 		sem_luta = 0.0
 	else:
 		sem_luta += delta
+	if heroi.provando != "" and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) == "":
+		heroi.provar("")  # longe do marco a prova acaba
 	cortejo.andar(frade.position)
 	mundo.andar(frade.position)
 	corrupcao.passo(delta)
@@ -401,7 +403,6 @@ func aplicar_heroi() -> void:
 	(frade as Frade).aplicar_heroi()
 	var f := frade as Frade
 	f.habilidades = heroi.abertas()
-	f.graus = heroi.graus
 	if contas_maximas != heroi.contas() or not is_node_ready():
 		definir_contas(heroi.contas())
 	_vestir_lacaios()
@@ -424,7 +425,7 @@ func bencao_do_lacaio() -> float:
 
 
 func _subiu(n: int) -> void:
-	(frade as Frade).mudar_calor(roundi(frade.vida_maxima * float(_rpg["nivel"]["ao_subir_cura_pct"]) / 100.0))
+	(frade as Frade).curar(roundi(frade.vida_maxima * float(_rpg["nivel"]["ao_subir_cura_pct"]) / 100.0))
 	Eventos.nivel_subiu.emit(n)
 
 
@@ -514,6 +515,11 @@ func _entra_a_guarda() -> void:
 	Eventos.guarda_mudou.emit(guerra.alvo, g.lacaios)
 
 
+## Parado num marco dele, sem luta: ali se apaga, se troca e se prova o que está na árvore.
+func no_marco() -> bool:
+	return sem_luta > 1.0 and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) != ""
+
+
 ## Os pontos onde ele tem marco: {id: Vector2}. O mosteiro tem dois (marco e ossário).
 func marco_perto(de: Vector3, ate: float) -> String:
 	var c := Vector2(de.x, de.z)
@@ -540,7 +546,7 @@ func _marcos(delta: float) -> void:
 	if not _apos_morte:
 		ultimo_marco = m
 	if frade.vida < frade.vida_maxima and Engine.get_physics_frames() % 15 == 0:
-		(frade as Frade).mudar_calor(ceili(float(o["calor_por_s"]) / 4.0))
+		(frade as Frade).curar(ceili(float(o["calor_por_s"]) / 4.0))
 	var completo := lacaios.size() >= mini(int(o["completa_ate"]), contas_maximas)
 	if completo:
 		_apos_morte = false
@@ -673,10 +679,10 @@ func dano_na_vila(quanto: int, de: Lutador) -> void:
 	c.golpes[fonte] = int(c.golpes.get(fonte, 0)) + quanto
 
 
-func estouro_pegou(quem: Array[Lutador]) -> void:
+func estouro_pegou(quem: Array[Lutador], nao_reabre_s := 0.0) -> void:
 	var c := conquista_em_luta()
 	if c:
-		c.defesa.estouro(quem)
+		c.defesa.estouro(quem, nao_reabre_s)
 
 
 func mira_da_ordem(alvo: Lutador, ponto: Vector3, de: Lutador = null) -> Dictionary:
@@ -725,7 +731,7 @@ func _quarteirao_caiu(c: Conquista, qual: int) -> void:
 	if not c.retomada.is_empty():  # já foi dele: nem baú nem calor de presente
 		Eventos.quarteirao_caiu.emit(c.planta.id, qual)
 		return
-	(frade as Frade).mudar_calor(roundi(frade.vida_maxima * float(_m["conquista"]["quarteirao"]["devolve_calor_pct"]) / 100.0))
+	(frade as Frade).curar(roundi(frade.vida_maxima * float(_m["conquista"]["quarteirao"]["devolve_calor_pct"]) / 100.0))
 	despojos.bau("bau_de_quarteirao", Regiao.em3(c.planta.quarteiroes[qual]["bau"]))
 	Eventos.quarteirao_caiu.emit(c.planta.id, qual)
 

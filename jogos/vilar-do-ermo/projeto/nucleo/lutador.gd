@@ -149,6 +149,11 @@ func distancia(outro: Node3D) -> float:
 	return Vector2(outro.global_position.x - global_position.x, outro.global_position.z - global_position.z).length()
 
 
+## Quanto a mais leva de tudo, agora, em pontos percentuais (Vulnerável).
+func leva_mais_pct() -> float:
+	return 0.0
+
+
 func rival(outro: Lutador) -> bool:
 	return outro != self and outro.vivo() and (equipe == "" or outro.equipe != equipe)
 

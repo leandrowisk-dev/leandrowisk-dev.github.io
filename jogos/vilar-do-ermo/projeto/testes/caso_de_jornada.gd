@@ -75,5 +75,6 @@ func _tomar(id: String, arrancar := false) -> void:
 	var c := _vencer_ate_o_dobre(id)
 	c.etapa = Conquista.Etapa.TOMADA
 	c.dobre_completo.emit(c)
-	j.despojos.ficar_com(0)
+	while j.despojos.pendente.has("itens"):  # na primeira cidade há uma segunda escolha
+		j.despojos.ficar_com(0)
 	j.decidir(arrancar)

@@ -22,7 +22,7 @@
     "avancar": {
       "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "diz": "O exército corre e bate +{dano_pct}% por {dura_s} s", "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
       "fatia": 2, "nivel": 2, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 12.0, "calor": 0, "minimo_lacaios": 1, "alcance": 10.0, "raio": 4.0, "sem_alvo_a_frente": 6.0,
-      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [100, 130, 160], "velocidade_vezes": [1.4, 1.5, 1.6]}
+      "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [112, 146, 180], "velocidade_vezes": [1.4, 1.5, 1.6]}
     },
     "estalar": {
       "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_lacaio", "mira": true, "diz": "Um lacaio estoura: {dano} de dano em {raio.1} m", "dica": "Estalar: um lacaio estoura no meio deles", "elemento": "",
@@ -33,6 +33,11 @@
       "nome": "Cortejo", "curto": "Cortejo", "faz": "erguer_cortejo", "mira": false, "diz": "Ergue todos os corpos; os a mais duram {extra_dura_s} s", "dica": "Cortejo: ergue de uma vez todos os corpos em volta", "elemento": "",
       "fatia": 2, "nivel": 5, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 30.0, "calor": 20, "minimo_corpos": 1, "raio": 7.0, "passa_do_teto_de_contas": true, "extras_maximos": 2,
       "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
+    },
+    "cova_antiga": {
+      "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "diz": "Abre uma cova e deixa um corpo a até 6 m", "dica": "Cova: um corpo sai da terra onde você aponta", "elemento": "",
+      "fatia": 2, "nivel": 4, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 14.0, "calor": 4, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1, "calor_do_corpo": 4,
+      "por_grau": {"recarga_s": [14.0, 12.0, 10.0]}
     },
     "vala": {
       "nome": "Vala aberta", "elemento": "",

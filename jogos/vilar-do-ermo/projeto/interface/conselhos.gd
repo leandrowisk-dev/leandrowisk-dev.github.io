@@ -24,7 +24,7 @@ const TEXTOS := {
 	"apagar": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
-	"ponto": ["Você tem um ponto: abra a Bolsa, aba Nível"],
+	"ponto": ["Você tem um ponto: abra a Bolsa e toque em Árvore"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um marco"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
 	"faixa": ["Chão aceso: saia. Depois as lâminas prendem: bata"],
@@ -40,6 +40,8 @@ const NA_HORA := {
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
 const RECADO_S := 7.0
+## Vai começar uma luta grande aqui perto e ele está com pouco calor.
+const FRIO := "Você tem pouco calor. Aqueça-se num marco antes de ir"
 
 var jornada: Jornada
 var vistos: Array = []
@@ -55,6 +57,8 @@ const VENCE_S := 5.0
 ## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
 const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobrando", "colher", "emprestado", "guarda", "faixa"]
 var _pedido_em: Dictionary = {}
+## O conselho do frio está à espera ou na tela.
+var _do_frio := false
 
 
 func _ready() -> void:
@@ -130,11 +134,29 @@ func _escutar_eventos() -> void:
 	Eventos.evento_comecou.connect(func(id: String) -> void:
 		if id == "transbordo":
 			_linha_do_evento(TextosDosEventos.COMECOU)
-		dizer(id))
+		dizer(id)
+		if jornada and jornada.regente.agora:
+			_ver_o_frio(jornada.regente.agora.centro().distance_to(jornada.frade.position)))
+	Eventos.trama_comecou.connect(func(_p: String, _n: int) -> void:
+		if jornada and jornada.guerra.fogo.aceso():
+			_ver_o_frio(jornada.guerra.fogo.centro.distance_to(jornada.frade.position)))
 	Eventos.evento_andou.connect(_o_evento_andou)
 	Eventos.evento_acabou.connect(_o_evento_acabou)
 	Eventos.evento_pedido.connect(func(_i: String) -> void: _linha_do_evento(TextosDosEventos.PEDIDO))
 	Eventos.fome_encheu.connect(func() -> void: _recados.append(TextosDosEventos.FOME))
+
+
+## Uma vez por evento ou fogo, quando começa: com pouco calor, melhor se aquecer antes de ir.
+func _ver_o_frio(a_m: float) -> void:
+	var r: Dictionary = Dados.tabela("eventos")["regente"]["aviso_do_frio"]
+	if hud == null or a_m > float(r["ate_m"]) or not _com_frio():
+		return
+	_do_frio = true
+	hud.voz.pedir(Voz.Ordem.CONSELHO, FRIO, Estilo.CALOR.lightened(0.45), DURA, float(r["espera_s"]))
+
+
+func _com_frio() -> bool:
+	return jornada.frade.vida < jornada.frade.vida_maxima * float(Dados.tabela("eventos")["regente"]["aviso_do_frio"]["calor_abaixo_de"])
 
 
 func _o_evento_andou(id: String, que: String) -> void:
@@ -216,7 +238,7 @@ func _da_guerra(qual: String, para: String, n: int, segundos := RECADO_S) -> voi
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
 static func frases() -> Array[String]:
 	var saida: Array[String] = []
-	for h in Classe.a_mostra(Classe.atual()):
+	for h in Classe.do_jogo(Classe.atual()):
 		saida.append(_habilidades()[h]["dica"])
 	for t: Array in TEXTOS.values():
 		for f: String in t:
@@ -224,6 +246,7 @@ static func frases() -> Array[String]:
 	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS, Habito.FRASES]:
 		for f: String in tabela.values():
 			saida.append(f)
+	saida.append(FRIO)
 	saida.append_array(TextosDaGuerra.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
@@ -242,6 +265,9 @@ func _physics_process(delta: float) -> void:
 	if jornada == null or jornada.acabou():
 		return
 	_livre -= delta
+	if _do_frio and not _com_frio():  # já se aqueceu
+		_do_frio = false
+		hud.voz.esquecer(Voz.Ordem.CONSELHO, FRIO)
 	var calma := jornada.sem_luta > 0.8 and (hud == null or hud.calado())
 	if Engine.get_physics_frames() % 12 == 0:
 		_reparar()

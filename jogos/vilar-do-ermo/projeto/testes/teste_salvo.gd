@@ -1,8 +1,11 @@
 extends CasoDeJornada
-## O save 3: progresso antigo nunca recomeça do zero, e nada que o jogo não entende some.
+## O save 4: progresso antigo nunca recomeça do zero, e nada que o jogo não entende some.
 
 const NO_MEIO := "res://testes/salvo_v2_no_meio.json"
 const ZERADO := "res://testes/salvo_v2_vale_zerado.json"
+
+## Pontos na mão depois de abrir: os que havia mais os gastos em graus e treinos.
+const VOLTAM := {NO_MEIO: 5, ZERADO: 6}
 
 var _r: Dictionary = Dados.tabela("rpg")["salvar"]
 
@@ -25,7 +28,7 @@ func _json(caminho: String) -> Dictionary:
 
 
 func _numeros(h: Heroi) -> Array:
-	return [h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.calor_maximo(), h.graus, h.treinos, h.equipado.size(), h.bolsa.size()]
+	return [h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.calor_maximo(), h.nos, h.espacos, h.equipado.size(), h.bolsa.size()]
 
 
 func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
@@ -39,7 +42,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		igual(FileAccess.get_file_as_string(String(_r["copia_da_versao"]) % 2), texto, "cópia do save antigo")
 		await _abrir({"salvo": lido, "semente": 3})
 		var h := j.heroi
-		igual([h.nivel, h.xp, h.pontos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), int(antes["heroi"]["pontos"])], "nível, experiência e pontos")
+		igual([h.nivel, h.xp, h.pontos, h.nos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), VOLTAM[caminho], {}], "nível, experiência, todos os pontos na mão e página em branco")
 		igual([h.bolsa.size(), h.equipado.size()], [antes["heroi"]["bolsa"].size(), antes["heroi"]["equipado"].size()], "peças")
 		igual([h.contas_ganhas, h.ja_tomou.size(), j.mundo.conquistas(), j.mundo.quantos_dele()], [int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"]),
 			int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo, dele agora")
@@ -51,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 3, "versão gravada")
+		igual(int(cru["versao"]), 4, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -136,13 +139,14 @@ func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
 	d["mundos"]["h1"]["regioes"]["charneca"] = {"mundo": {}}
 	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["mundo"]["poco"] = 7
 	d["mundos"]["h1"]["regioes"]["vale_do_ermo"]["conquistas"]["pedralva"]["rancor"] = 3
+	var tinha := int(d["herois"]["h1"]["pontos"])
 	_por(JSON.stringify(d))
 	await _abrir({"salvo": Guardar.ler()})
 	Guardar.gravar(j.to_dict())
 	await _fechar()
 	var e := _json(_r["arquivo"])
-	igual([e.get("novidade"), e["herois"].get("h2"), e["mundos"].get("h2"), e["herois"]["h1"].get("montaria"), e["herois"]["h1"]["nos"]],
-		[{"a": 1.0}, {"classe": "capitao", "nivel": 4.0}, {"regiao": "charneca", "regioes": {}}, "mula", {"osso_1": 2.0}], "no topo e no herói")
+	igual([e.get("novidade"), e["herois"].get("h2"), e["mundos"].get("h2"), e["herois"]["h1"].get("montaria"), e["herois"]["h1"]["nos"], int(e["herois"]["h1"]["pontos"])],
+		[{"a": 1.0}, {"classe": "capitao", "nivel": 4.0}, {"regiao": "charneca", "regioes": {}}, "mula", {}, tinha + 2], "no topo e no herói; o nó que não existe devolve os pontos")
 	var r: Dictionary = e["mundos"]["h1"]["regioes"]
 	igual([r.has("charneca"), r["vale_do_ermo"]["mundo"].get("poco"), r["vale_do_ermo"]["conquistas"]["pedralva"].get("rancor")], [true, 7.0, 3.0], "no mundo")
 	_limpar()
@@ -150,12 +154,11 @@ func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
 
 func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
 	var h := Heroi.new()
-	var de := {"nivel": 6, "pontos": 1, "graus": {"avancar": 3, "danca": 3}, "treinos": {"ossos_fortes": 99, "sumiu": 2},
+	var de := {"nivel": 6, "pontos": 1, "nos": {"avancar": 3, "danca": 3, "ossos_fortes": 99, "voto_pira": 1, "voto_procissao": 1, "carga": 1, "cerco": 1},
 		"equipado": {"arma": {"encaixe": "arma", "nivel": 9, "raridade": "simples", "extras": {}}, "anel": {"encaixe": "anel", "nivel": 2, "raridade": "simples", "extras": {}}},
 		"bolsa": [{"encaixe": "pes", "nivel": 1, "raridade": "mitica", "extras": {}}, "lixo", {"encaixe": "pes", "nivel": 1, "raridade": "simples", "extras": {"brilho": 4}}]}
 	h.from_dict(de)
-	var maximo := int(Dados.tabela("rpg")["treinos"]["ossos_fortes"]["graus"])
-	igual([h.graus, h.treinos, h.pontos], [{"avancar": 3}, {"ossos_fortes": maximo}, 1 + 2 + 2 + 99 - maximo], "graus, treinos e pontos devolvidos")
+	igual([h.nos, h.pontos], [{"avancar": 3, "ossos_fortes": 2, "voto_pira": 1, "carga": 1}, 1 + 3 + 97 + 1 + 1], "o que fica, e os pontos do que não existe, do que passa e do segundo Caminho")
 	igual([h.equipado.size(), h.bolsa.size(), h.guardadas.size()], [0, 1, 4], "vestidas, na bolsa, guardadas")
 	confere(not Itens.linhas(h.bolsa[0]).is_empty(), "peça com atributo desconhecido se lê")
 	var outro := Heroi.new()
@@ -208,3 +211,24 @@ func teste_salvo_cidade_perdida_nao_leva_a_conta_nem_paga_duas_vezes() -> void:
 	j.heroi.ganhar_conta_de("pedralva")
 	igual(j.heroi.contas(), contas + 1, "cidade nova paga")
 	await _fechar()
+
+
+## O save da entrega passada, com graus comprados e treinos: tudo volta em pontos e a página abre em branco.
+func teste_salvo_versao_3_devolve_graus_e_treinos() -> void:
+	_limpar()
+	var d := Guardar.migrar(_json(NO_MEIO))
+	var h: Dictionary = d["herois"][d["heroi"]]
+	d["versao"] = 3
+	h.erase("nos")
+	h["pontos"] = 2
+	h["graus"] = {"avancar": 3, "estalar": 1, "cortejo": 2}
+	h["treinos"] = {"calor": 2, "dano": 1}
+	_por(JSON.stringify(d))
+	var lido := Guardar.ler()
+	igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
+	await _abrir({"salvo": lido})
+	igual([j.heroi.pontos, j.heroi.nos], [2 + 2 + 1 + 3, {}], "pontos de volta")
+	await _fechar()
+	if FileAccess.file_exists(String(_r["copia_da_versao"]) % 3):
+		DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 3)
+	_limpar()

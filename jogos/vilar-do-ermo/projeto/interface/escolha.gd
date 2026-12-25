@@ -38,7 +38,10 @@ func _ready() -> void:
 
 
 func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> void:
-	_abrir("Você tomou %s" % lugar, "Fique com uma peça" if cartao == "" else "%s.\nFique com uma peça" % cartao)
+	if itens.all(func(i: Dictionary) -> bool: return i.has("elemento")) and itens.size() == 2:
+		_abrir("Brasa ou geada?", "Fique com um cajado. O outro se perde")
+	else:
+		_abrir("Você tomou %s" % lugar, "Fique com uma peça" if cartao == "" else "%s.\nFique com uma peça" % cartao)
 	for i in itens.size():
 		var item: Dictionary = itens[i]
 		var g := heroi.ganho_ao_vestir(item)
@@ -85,6 +88,8 @@ func _abrir(titulo: String, sub: String) -> void:
 func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}, baixo := false) -> void:
 	var em_pe := size.y > size.x
 	var b := FichaDoHeroi.botao("", 20, Vector2(600, 340 if not item.is_empty() else 250) if em_pe else Vector2(350 if not item.is_empty() else 450, 360))
+	if linhas.size() >= 4:  # nome em duas linhas e quatro de texto
+		b.custom_minimum_size.y += 56.0
 	if baixo:
 		b.custom_minimum_size = Vector2(300 if em_pe else 350, 190)
 	b.name = "Opção %d" % (i + 1)
