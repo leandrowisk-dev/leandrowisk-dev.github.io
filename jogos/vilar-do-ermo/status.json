@@ -6,10 +6,9 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-25T14:13:03+00:00",
-      "estado": "concluido",
-      "nota": "Seis classes, 49 armas com golpe próprio",
-      "fim": "2026-12-25T14:29:26+00:00"
+      "inicio": "2026-12-25T15:48:03+00:00",
+      "estado": "em_andamento",
+      "nota": "Revisão geral: o que o jogo tem, o que falta e o que sai"
     },
     "programador": {
       "inicio": "2026-12-25T12:11:47+00:00",
@@ -35,5 +34,5 @@
       "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T15:40:13+00:00"
+  "atualizado": "2026-12-25T15:48:03+00:00"
 }

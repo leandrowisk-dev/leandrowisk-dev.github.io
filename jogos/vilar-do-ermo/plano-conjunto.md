@@ -228,3 +228,5 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
   - Ponta no acerto: `attack_1` 1,62 m, `attack_2` 1,72, `attack_3` 1,92, `scythe_spin` 1,58. Efeito a meio da lâmina: (325, -226, 2417) mm. Secção "Foice" do `kits/LEIA.md`.
   - A ver com a nossa luz: a chapa do nível 3 fica branca cerca de um quadro na `attack_3`.
 - **Também aprovados:** ombro do Cilício, `idle_light`, `walk_light`, `run_light`. `ult_tenebrae` limpa em imagem. Prancha da Varinha com o usuário.
+- **Varinha (2026-12-25):** o usuário escolheu a forma A, "Osso torcido" (`conceitos/varinha_1_formas.png` lá). Vai ao modelo como `arma_varinha_t1`, rígida na mão direita, sem osso novo; faltam os seis níveis. A luz da ponta tem uns 5 píxeis no jogo: **o rasto e o clarão do tiro, do nosso lado, é que a fazem ler-se.**
+- **Decisões do usuário (2026-12-25), acima de qualquer documento antigo:** Cajado e Varinha atacam de longe; vida volta por poção, ou por roubo de vida se houver esse atributo; mana como no Diablo 4 (golpe básico gera, habilidade principal gasta, sem poção de mana). O "calor" como vida e recurso acaba. Plano em `revisao/`.
