@@ -6,14 +6,14 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-25T15:48:03+00:00",
+      "inicio": "2026-12-25T16:22:55+00:00",
       "estado": "em_andamento",
-      "nota": "Revisão geral: o que o jogo tem, o que falta e o que sai"
+      "nota": "Regras de vida, mana, poção e esquiva no livro"
     },
     "programador": {
-      "inicio": "2026-12-25T12:11:47+00:00",
+      "inicio": "2026-12-25T16:22:55+00:00",
       "estado": "em_andamento",
-      "nota": "Árvore de habilidades: fatia 1 das builds"
+      "nota": "Vida, mana, poção e esquiva"
     },
     "combate": {
       "inicio": "2026-12-25T15:32:02+00:00",
@@ -34,5 +34,5 @@
       "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T15:48:03+00:00"
+  "atualizado": "2026-12-25T16:22:55+00:00"
 }
