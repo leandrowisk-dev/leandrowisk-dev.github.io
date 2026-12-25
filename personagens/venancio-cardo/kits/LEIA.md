@@ -370,6 +370,44 @@ triângulos; a 11 mm por pixel, um clarão na dobra diz o mesmo. Fechar custa do
 
 **De lado e de trás:** só com a câmera atrás e à direita dele (225°) é que o capuz tapa a maior parte do livro.
 
+## Frasco da poção de vida (`frasco_vida`)
+Forma A da prancha `conceitos/frasco_1_formas.png`: bojo vermelho em ninho de ferro, rolha lacrada a cera. **Serve às seis classes:** é uma malha solta, sem esqueleto, com um
+material opaco (o vidro é pintado). Origem no meio do bojo, gargalo para +Y, em metros.
+
+```
+python3 kits/frasco.py                      # os três .glb
+python3 kits/frasco.py --icone <rascunho>   # o ícone, da cena da prancha
+```
+
+| Ficheiro | Triângulos | Teto | Textura | Peso |
+|---|---|---|---|---|
+| cheia, `glb/frasco_vida.glb` | 2 444 | 2 500 | 1024 | 418 KB |
+| leve, `glb_leve/frasco_vida.glb` | 497 | 500 | 256 | 60 KB |
+| leve sem rolha, `glb_leve/frasco_vida_aberto.glb` | 490 | 500 | 256 | 60 KB |
+| botão, `icones/frasco_vida_256.png` e `_96.png` | | | fundo transparente, sem aro | 56 e 12 KB |
+
+A rolha está fixa: para a esconder seria precisa uma segunda malha. Ao beber, trocar pelo `frasco_vida_aberto`, que tem os mesmos encaixes.
+
+**Encaixes**, em relação ao osso (metros; giro em quaternião x, y, z, w):
+
+| Onde | Osso | Posição | Giro | Boca do vidro, no osso |
+|---|---|---|---|---|
+| mão, ao beber (`drink`, `drink_run`; de 0,06 a 0,51 s) | `mixamorig:LeftHand` | 0,066; 0,085; 0 | 0,7071; 0; 0; 0,7071 (+90° em X) | 0,066; 0,085; 0,077 |
+| cinto do Venâncio | `sec_barra_FD1` | -0,0030; 0,0907; -0,0975 | 0,9608; 0,0030; -0,2568; 0,1050 | 0,002; 0,015; -0,082 |
+| cinto, corpo sem ossos de pano | `mixamorig:Hips` | -0,1223; -0,0508; 0,2297 | -0,2600; -0,2555; -0,0528; 0,9297 | -0,105; 0,015; 0,195 |
+
+No próprio frasco: boca do vidro em (0; 0,077; 0), topo da rolha em (0; 0,098; 0), argola de pendurar em (0; 0,058; -0,025).
+
+**No cinto do Venâncio** fica entre a fivela e o tinteiro, encostado ao pano e com o gargalo junto ao cinto, a 40 mm do tinteiro; o livro está do outro lado. Tem de ir no
+`sec_barra_FD1`, o osso do pano (e do tinteiro) desse sítio: medido no kit 3, com `idle-loop`, `walk-loop`, `run-loop`, `idle_light-loop`, `walk_light-loop`, `run_light-loop`,
+`dash`, `hit`, `attack_1` e `death`, entra no máximo 1 mm no pano (6 mm na `death`). Preso ao `Hips`, a saia tapa-o: 37 mm a andar, 98 a correr. O encaixe do `Hips` é ponto de
+partida para classes sem saia comprida, **por provar no corpo de cada uma**. Não há tira de couro a segurar a argola.
+
+**Dedos.** O raio do bojo (48 mm) é o do volume com que a `drink` foi feita. Com ele, as pontas do anelar e do mindinho entram 15 a 20 mm no bojo, e a do polegar 14 mm no
+gargalo. É do fecho da mão, não do frasco; vê-se só de perto.
+
+**Luz.** Como na Varinha: a imagem de luz já traz o vermelho; cor do material branca, força **1,0**. Metal só em parte (0,35).
+
 ## Matraca (`arma_matraca_t1`)
 > **Fora do jogo desde 2026-12-25.** Os ficheiros ficam aqui, mas nada novo se faz para ela. O osso `sec_matraca_1` continua no `corpo.glb`, parado.
 

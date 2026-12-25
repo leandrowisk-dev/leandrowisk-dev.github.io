@@ -79,3 +79,4 @@
 - 2026-12-25 — `drink` e `drink_run` (beber a correr com arma comprida) prontas e aceites pelo Diretor; o Revisor vê-as com os golpes seguintes.
 - 2026-12-25 — `staff_bolt`, o tiro do Cajado, pronta e aceite pelo Diretor; vai ao Revisor com `drink` e as da Varinha.
 - 2026-12-25 — Livro proibido modelado e pintado, aceite pelo Diretor. **Não entra no jogo ainda:** com as ações de hoje fica pendurado de lado e corta a saia. Precisa de parado, andar e correr próprios, e de acertos em `dash`, `hit` e `death`; rascunho provado em `kits/provas/grimorio_acoes.py`.
+- 2026-12-25 — Frasco da poção de vida (forma A) modelado, com e sem rolha, e ícone do botão; aceite pelo Diretor.
