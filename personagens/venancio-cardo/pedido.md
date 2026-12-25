@@ -63,3 +63,4 @@
 - 2026-12-25 — Arma curta: `idle_light-loop`, `walk_light-loop` e `run_light-loop` aceites pelo Diretor, provadas com uma arma neutra de 50 cm. Vão ao Revisor junto com os golpes da arma que o usuário escolher. Para esse dia: o braço da arma quase não balança na corrida; `hit`, viradas, `dash` e `death` começam na guarda do cajado.
 - 2026-12-25 — Ombro direito do Cilício (`peito_t1b`) corrigido, cheia e leve; aceite pelo Diretor. O Revisor vê-o junto com a Foice (olhar a `ult_tenebrae`).
 - 2026-12-25 — Prancha da Foice mostrada ao usuário: forma A (de ceifeiro) ou B (de guerra), e os seis níveis. **Espera a escolha dele.** Os acertos do contorno da B estão em `conceitos/foice.py`.
+- 2026-12-25 — **O usuário escolheu a Foice B (de guerra).** Vai ao Modelador, com a prancha como alvo.
