@@ -2,6 +2,8 @@ extends "res://testes/piloto.gd"
 ## O mesmo piloto, no mundo aberto: vai à cidade da vez, espera os lacaios na tranqueira, volta ao marco quando o
 ## exército acaba, toca o dobre e fica na praça, veste o que é melhor, gasta os pontos e escolhe o prêmio.
 
+const CALOR_VOLTA := 0.85
+
 ## Ordem das cidades. Vazia = a sugestão do jogo.
 var ordem: Array = []
 ## Pega peça, sobe de nível e escolhe sozinho. O robô desliga e faz isso com o dedo.
@@ -18,6 +20,9 @@ var perfil := ""
 var reconquista_com := 0.0
 ## Vai aos eventos que estão a menos de tantos metros e fica até ao fim. 0 = só apanha os que lhe calham.
 var eventos_a := 220.0
+## Com menos deste calor não se mete num evento nem num fogo: aquece-se antes num marco, até CALOR_VOLTA. 0 = vai a tudo sem olhar.
+var juizo := 0.5
+var _aquece := false
 var _vai_cortar := false
 var _buscando := false
 var _parado_s := 0.0
@@ -137,6 +142,9 @@ func _seguir() -> Vector3:
 		j.destino = Coluna.ID
 		var la := j.proximo_destino()
 		return _ate(la) if la.distance_to(f.position) > 1.0 else Vector3.ZERO
+	var fraco := _aquecer_antes(c)
+	if fraco != Vector3.INF:
+		return fraco
 	var da_guerra := _na_guerra(c)
 	if da_guerra != Vector3.INF:
 		return da_guerra
@@ -153,6 +161,20 @@ func _seguir() -> Vector3:
 		return _ate(c.praca()) if f.position.distance_to(c.praca()) > 1.5 else Vector3.ZERO
 	var alvo := j.proximo_destino()
 	return _ate(alvo) if alvo != Vector3.INF and f.position.distance_to(alvo) > 1.0 else Vector3.ZERO
+
+
+## Com o calor baixo, e um evento ou um fogo à espera dele, vai primeiro ao ossário do marco. INF = está bem.
+func _aquecer_antes(c: Conquista) -> Vector3:
+	var f := j.frade
+	var ev := j.regente.agora
+	var chamam := ev != null and ev.correndo() and ev.distancia(f.position) <= eventos_a and eventos_a > 0.0 \
+			or j.guerra.fogo.aceso() and (perfil == "derruba" or perfil == "nomes" and j.guerra.ultima)
+	var quente := float(f.vida) / f.vida_maxima
+	_aquece = chamam and quente < (CALOR_VOLTA if _aquece else juizo) and not (c and c.etapa in [Conquista.Etapa.CHEFE, Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO])
+	if not _aquece:
+		return Vector3.INF
+	var m := _marco_mais_perto()
+	return _ate(m) if f.position.distance_to(m) > 3.0 else Vector3.ZERO
 
 
 ## O que o perfil faz agora da guerra: apagar o fogo ou segurar a praça. INF = nada.

@@ -58,8 +58,8 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons]:
-		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
+		if _so == "" and parte != _memoria or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
 	Som.calar()
@@ -399,6 +399,27 @@ func _eventos() -> void:
 	await _passo("Evento: uma batida", 1, chama.bind("ir_ao_alvo_do_evento"), 3.0)
 	await _passo("Evento: nevoeiro acaba", 1, chama.bind("faltam_ao_evento", 0.1), 5.0)
 	await _limpar()
+
+
+## Quanto pesa na memória de vídeo: aberto o jogo, na pior luta, e com um Transbordo por cima.
+func _memoria() -> void:
+	var dizer := func(onde: String) -> void:
+		print("GRUPO MEMORIA %s: vídeo %.1f MB, texturas %.1f, malhas %.1f" % [onde, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+	dizer.call("aberto")
+	_jogo.call("prova", "tomada", "pedralva")
+	_jogo.call("comecar_evento", "transbordo")
+	_jogo.call("faltam_ao_evento", 0.1)
+	_p._primeiro = Bando.novo(_p, "x", Vector2.ZERO, 0)  # o atalho espera um por desfazer
+	_jogo.call("montar_pior_quadro")
+	await _esperar(4.0)
+	dizer.call("pior luta com Transbordo")
+	_jogo.call("vestir_kit", 6)
+	await _esperar(3.0)
+	dizer.call("pior luta, Venâncio cheio")
+	await _limpar()
+	await _esperar(3.0)
+	dizer.call("depois")
 
 
 func _paisagens() -> void:

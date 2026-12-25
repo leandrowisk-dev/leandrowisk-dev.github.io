@@ -188,3 +188,5 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **Golpes:** `attack_1` a `attack_3` e `scythe_spin` (que passa de `arma_t3` a `arma_gadanha`). Ponta a 1,59 a 1,93 m no acerto; até 2,6 m é do rasto.
 - **Nunca com ela:** `attack`, `shovel_smash` e `death` (a lâmina entra no chão). Trocar a arma ou escondê-la, também ao morrer com ela na mão.
 - **`corpo.glb`:** só reimportar com `sec_matraca_1` quando avisarem que a Matraca foi aprovada.
+
+**Do Claustro na Godot (2026-12-25):** nuca, ombro em `burst` e `death`, e Barra na `death`: bons. Pedido sem pressa, junto com a Matraca: na `attack_3`, de 0,35 a 0,60 s, a barra clara da capa do corpo sai por cima do Cilício no ombro direito. O branco dos níveis 2, 3 e 6 estoura no mosteiro: medir primeiro a nossa luz.

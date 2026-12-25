@@ -34,6 +34,8 @@ var _ferida := ColorRect.new()
 var _dor := 0.0
 var _anuncio := Estilo.rotulo("", 44)
 var _conselho := Estilo.rotulo("", 31)
+## O que se lê por cima da terra tem contorno grosso: na névoa clara o laranja sumia.
+const CONTORNO := 11
 var _onde := Estilo.rotulo("", 25)
 var _objetivo := Estilo.rotulo("", 24, Estilo.CALOR.lightened(0.35))
 var _numeros := Numeros.new()
@@ -96,6 +98,7 @@ func _ready() -> void:
 		l.modulate.a = 0.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for l: Label in [_onde, _objetivo, _marcha, _anuncio, _conselho]:
+		l.add_theme_constant_override("outline_size", CONTORNO)
 		_jogo.add_child(l)
 	_jogo.add_child(faixa)
 	da_coluna.faixa = faixa

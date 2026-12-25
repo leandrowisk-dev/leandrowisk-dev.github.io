@@ -396,3 +396,25 @@ func teste_save_estragado_abre_sem_evento() -> void:
 	r.from_dict({"evento": {"id": "transbordo", "cidade": "nao_ha"}, "rasto": {"id": "x"}, "saco": {"restam": ["nao_ha", "lumes"], "pedido": "nada"}})
 	igual([r.agora, r.rasto, r._saco, r.pedido], [null, {}, ["lumes"], ""], "o que não se entende fica de fora")
 	await _sair()
+
+
+## Medir a guerra com quem fica num evento a morrer de frio mede o piloto, não o jogo.
+func teste_o_piloto_com_pouco_calor_vai_primeiro_ao_marco() -> void:
+	for quente: float in [0.4, 0.9]:
+		await _vale()
+		var ev := _transbordo()
+		j.frade.vida_maxima = 100
+		j.frade.vida = roundi(quente * 100.0)
+		var p: Node = (load("res://testes/piloto_mundo.gd") as GDScript).new()
+		p.set("perfil", "ignora")
+		add_child(p)
+		p.call("preparar", j, "misturar", 1)
+		var c := j.conquista_aqui()
+		var vai: Vector3 = p.call("_aquecer_antes", c)
+		igual(vai != Vector3.INF, quente < 0.5, "com %.1f de calor, antes do evento vai aquecer-se" % quente)
+		j.frade.vida = 70  # a meio de se aquecer não volta; quem estava bem não vai
+		vai = p.call("_aquecer_antes", c)
+		igual(vai != Vector3.INF, quente < 0.5, "com 70, só fica no marco quem lá estava")
+		confere(ev.correndo(), "o evento continua a correr")
+		p.queue_free()
+		await _sair()

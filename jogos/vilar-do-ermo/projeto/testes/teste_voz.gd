@@ -129,3 +129,11 @@ func teste_o_nivel_novo_apaga_o_que_esperava() -> void:
 		v.esquecer(Voz.Ordem.LUGAR, "Nível ")
 		v.pedir(Voz.Ordem.LUGAR, "Nível %d" % n, Color.WHITE, 2.0, 8.0)
 	igual([v.filas[Voz.Ordem.LUGAR].size(), v.passo(0.1, false, true)["texto"]], [1, "Nível 4"], "só o último")
+
+
+## Sobre a névoa clara do Nevoeiro o laranja sumia.
+func teste_o_texto_do_mundo_tem_contorno() -> void:
+	await _tela()
+	for l: Label in [_hud._onde, _hud._objetivo, _hud._marcha, _hud._anuncio, _hud._conselho]:
+		confere(l.get_theme_constant("outline_size") >= 8 and l.get_theme_color("font_outline_color").a > 0.8, "%s tem contorno escuro" % l.name)
+	await _tirar()

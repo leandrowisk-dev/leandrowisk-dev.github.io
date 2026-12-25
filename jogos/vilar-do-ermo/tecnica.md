@@ -315,19 +315,21 @@ Mediano: `dano_por_forca` 0,40 derruba o 4º quarteirão de Pedralva em segundo 
 `godot --headless --path projeto --fixed-fps 60 res://testes/medir_guerra.tscn -- --perfil=impede --sementes=0-5 --minutos=60 [--esquiva=0.35 --vagar=2]`
 Perfis: `impede` (corta marchas), `reconquista` (ignora, e 10 min depois vai buscar), `ignora`, `maior`, `derruba` (apaga fogos), `nomes`. Uma linha `GUERRA {json}` por jogo.
 
-6 jogos de 60 min por célula; mediano / iniciante. Tempo na guerra = depois da 1ª conquista. O piloto joga melhor que gente: nunca se perde e decide na hora.
+8 jogos de 60 min por célula (iniciante, "derruba" e "nomes": 16); mediano / iniciante. Tempo na guerra = depois da 1ª conquista. O piloto joga melhor que gente: nunca se perde e decide na hora.
 | Perfil | Tramas por 20 min | Quedas por hora | Mortes por hora | Tempo na guerra | Minutos em evento por hora | Minutos livres por hora | Peças por min |
 |---|---|---|---|---|---|---|---|
-| Impede (corta marchas) | 2,5 / 2,3 | 0,2 / 0,2 | 0,7 / 4,3 | 14 / 11% | 6 / 6 | 40 a 51 / 39 a 54 | 1,18 / 1,10 |
-| Derruba (apaga fogos) | 2,4 / 2,0 | 0 / 0,2 | 1,5 / 5,3 | 22 / 23% | 13 / 10 | 31 a 38 / 32 a 40 | 1,33 / 1,20 |
-| Só defende a maior | 2,1 / 1,8 | 0,8 / 2,2 | 1,8 / 5,3 | 10 / 19% | 14 / 12 | 31 a 50 / 30 a 44 | 1,03 / 1,18 |
-| Ignora e reconquista | 1,7 / 1,6 | 1,8 / 2,2 | 1,7 / 5,5 | 14 / 15% | 18 / 15 | 27 a 39 / 32 a 43 | 1,15 / 1,05 |
-| Ignora tudo | 1,2 / 1,3 | 1,7 / 1,7 | 1,5 / 4,5 | 1 / 1% | 16 / 14 | 38 a 49 / 42 a 51 | 0,93 / 0,91 |
-| Arranca os nomes | 0,8 / 0,6 | 0 / 0 | 2,2 / 8,7 | 6 / 9% | 21 / 13 | 34 a 37 / 39 a 45 | 0,96 / 0,79 |
+| Impede (corta marchas) | 2,5 / 2,3 | 0,1 / 0,2 | 0,6 / 3,3 | 14 / 12% | 7 / 5 | 36 a 50 / 45 a 54 | 1,17 / 1,09 |
+| Derruba (apaga fogos) | 2,4 / 2,2 | 0,2 / 0,2 | 0,9 / 2,8 | 24 / 22% | 12 / 12 | 27 a 38 / 32 a 41 | 1,35 / 1,28 |
+| Só defende a maior | 2,1 / 2,0 | 1,1 / 1,6 | 1,4 / 4,0 | 11 / 14% | 15 / 13 | 33 a 49 / 33 a 46 | 1,08 / 1,20 |
+| Ignora e reconquista | 1,6 / 1,6 | 2,4 / 2,2 | 1,8 / 5,0 | 14 / 15% | 18 / 16 | 24 a 39 / 32 a 39 | 1,18 / 1,09 |
+| Ignora tudo | 1,2 / 1,3 | 1,8 / 1,9 | 1,3 / 4,6 | 1 / 1% | 16 / 16 | 37 a 50 / 42 a 50 | 0,99 / 0,92 |
+| Arranca os nomes | 0,7 / 0,7 | 0 / 0 | 2,1 / 6,7 | 5 / 7% | 20 / 13 | 35 a 41 / 36 a 48 | 0,90 / 0,82 |
 
-Medido com os eventos ligados, o fogo a 3 peças, a marcha a 2 e a praça a 1 (2026-12-25). "Livre" = depois da 1ª cidade, sem guerra nem zona de evento; o mínimo do desenho é 20.
-**Perder de propósito:** reconquistar ÷ apagar fogos = 0,865 / 0,875 (era 0,804 / 0,777; meta até 0,8). Tirando o que ganha quem não faz nada: 0,56 / 0,48 (era 0,47 / 0,36).
-Eventos por hora: Transbordo 2 a 4 (perto de metade solto por ele), Lumes 0 a 6, Nevoeiro 0 a 3. Por Transbordo, 165 a 232 nomes e 2 a 4 covas; uma a duas caçadas. O piloto vai a todos.
+Medido com os eventos ligados e o piloto com juízo (2026-12-25). "Livre" = depois da 1ª cidade, sem guerra nem zona de evento; o mínimo do desenho é 20.
+**Juízo** (`piloto_mundo.gd`, `--juizo=0` desliga): com menos de 50% de calor, e um evento ou um fogo à espera, vai antes ao ossário do marco e só sai com 85%. Sem isto ficava no Transbordo até morrer: iniciante, `derruba` 5,1 e `nomes` 8,8 mortes por hora, contra 4,3 e 6,1 com os eventos desligados (as mesmas 8 sementes); depois do vale tomado, 1,3 e 2,1 contra 0 e 0,1, quase sempre a caçada ou a gente do fogo com 10 a 40% de calor 20 s antes.
+**Ruído:** cada jogo varia muito (0 a 7 mortes). Com 6 sementes o erro passa de 0,6 por hora: não compare células com menos de 16. O "2,5" do iniciante que apaga fogos, antes dos eventos, era sorte: com 24 sementes, até aos 32 min, 2,7 naquele código e 3,1 depois, diferença dentro do erro. "Arranca os nomes", 16 sementes: 6,9 antes dos eventos e 6,7 hoje.
+**Perder de propósito:** reconquistar ÷ apagar fogos = 0,87 / 0,85 (meta era até 0,8; aceito pelo Diretor).
+Eventos por hora: Transbordo 2 a 4 (perto de metade solto por ele), Lumes 0 a 5, Nevoeiro 0 a 2.
 
 O que segue foi medido antes dos eventos. Apagar o fogo: 39 de 39 e 35 de 35; a última reunião de quem arrancou os nomes, 12 de 12 e 12 de 13. Reconquista cedo (menos de 4 min): 8 de 8 e 10 de 10; tarde (mais de 8): 8 de 10 e 8 de 10.
 Primeira trama, para quem não faz nada: o Casal aguentou em 24 de 24 (12 jogos de quem ignora, 12 de quem ignora e reconquista).
@@ -351,8 +353,9 @@ Covas: o iniciante acerta em 8 de 20.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.
 - Com o Transbordo na praça de Pedralva (roteiro `peso-transbordo`): 102 desenhos, 131 mil triângulos, 8 inimigos e 7 lacaios.
-- Página: **38,2 MB** (era 46,7; teto 50, meta 42). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e `addons/pagina_leve`, só no pacote exportado:
-  as imagens do elenco viram webp com perda (cor e emissão até 512, relevo e brilho até 256). Pesam menos no pacote; na memória de vídeo contam como imagem sem compressão.
+- Página: **32,9 MB** (era 38,2 e, antes do webp, 46,7; teto 50, meta 42). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e `addons/pagina_leve`, só no pacote exportado:
+  as imagens do elenco viram webp com perda (corpos e gente: cor e emissão até 512, resto até 256; peças de kit: cor 256, brilho 128, e relevo 128 em braços, pernas e pés). Pesam menos no pacote; na memória de vídeo contam como imagem sem compressão, por isso o tamanho conta aqui.
+- **Memória de vídeo na página**, pior luta com Transbordo (`medir_primeiro_uso.py --so memoria`): **104,8 MB**, 70 de imagens. Com todas a 512 eram 174,6; antes do webp, 66,6. Teto nosso: 125. Peça nova maior que isto? Meça antes.
 - A página (`estudio-jogos/web/index.html`) guarda os pedaços em **texto denso**: 13 bits em cada 2 letras, 23% de sobra em vez dos 33% do base64. Vale para todo jogo exportado daqui em diante.
 - `lod_bias` alto em `sombra_simples.gd`: sem ele, em tela pequena o forro do capuz fura o pano.
 
@@ -363,5 +366,5 @@ Covas: o iniciante acerta em 8 de 20.
 3. **Página:** `remontar(nome)` à vista do jogo. Ele pede por `JavaScriptBridge`, a página junta os pedaços e grava em `user://`; `ProjectSettings.load_resource_pack` abre. Pacote de outra versão é recusado.
 4. **Quando pedir:** a classe, ao escolher o herói; a região, a 150 m da saída do vale ou ao marcar a viagem, atrás do mapa. Sem rede, o jogo diz isso e fica onde está.
 5. **Cuidados:** o que chega passa pelo aquecimento na tela da viagem, senão engasga; save que pede pacote ausente abre no mosteiro com o corpo base.
-6. **Limite por conferir:** se o teto de 50 MB é da página inteira, os pacotes têm de morar noutra página ou ficheiro, e só aí se ganha espaço. Conferir antes de construir.
+6. **Onde moram:** na mesma página. O teto de 50 MB é nosso, pelo tempo de espera no celular, e vale para o que abre já; o host só limita cada arquivo (32 MB) e cada envio (64 MB). Não construir ainda.
 Primeiro candidato: os níveis 4 a 6 do Venâncio, perto de 6 MB, que ainda não caem no jogo. Reserva: motor em xz pouparia 3,5 MB, mas pede um decodificador na página.

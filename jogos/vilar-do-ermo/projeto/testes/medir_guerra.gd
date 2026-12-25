@@ -1,23 +1,27 @@
 extends Node
 ## Mede a guerra (resistencia.md, 7): o piloto joga com um perfil durante um tempo fixo, e conta tramas, quedas, mortes e respostas.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_guerra.tscn -- --perfil=impede --sementes=0-1 [--minutos=60]
-##   [--esquiva=0.65] [--vagar=1] [--ordem=casal_do_souto,vilar_do_ermo,pedralva] [--liga=0]
+##   [--esquiva=0.65] [--vagar=1] [--ordem=casal_do_souto,vilar_do_ermo,pedralva] [--liga=0] [--eventos=0] [--juizo=0]
 
 var _j: Jornada
 var _p: Node
 var _conta: Dictionary = {}
 var _tentativa: Dictionary = {}
 var _guerra_em := -1000
+var _contas_ha: Array = []
+var _calor_ha: Array = []
+var _calor_ha_60: Array = []
 
 
 func _ready() -> void:
-	var op := {"perfil": "impede", "sementes": "0-0", "minutos": "60", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "liga": "1"}
+	var op := {"perfil": "impede", "sementes": "0-0", "minutos": "60", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "liga": "1", "eventos": "1", "juizo": "0.5"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
 			op[par[0]] = par[1]
 	Ator.so_regras = true
 	Dados.tabela("resistencia")["ligada"] = op["liga"] == "1"
+	Dados.tabela("eventos")["ligados"] = op["eventos"] == "1"
 	var regiao := Regiao.criar()
 	Eventos.trama_comecou.connect(func(c: String, n: int) -> void:
 		_conta["tramas"].append({"t": roundi(_j.tempo), "alvo": c, "n": n, "ultima": _j.guerra.ultima, "guarda": _j.guerra.guarda(c).lacaios if _j.guerra.guarda(c) else -1, "raiz": _j.guerra.guarda(c).raiz if _j.guerra.guarda(c) else -1})
@@ -48,12 +52,24 @@ func _ready() -> void:
 	Eventos.fogo_apagado.connect(func(_o: Vector3) -> void: _fechar_tentativa("fogo", true))
 	Eventos.perdeu.connect(func(_q: String) -> void:
 		_conta["mortes"].append([roundi(_j.tempo), _onde()])
+		_conta["como"].append(_como_morreu())
 		for qual: String in _tentativa.keys():
 			_fechar_tentativa(qual, false))
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for s in range(int(faixa[0]), int(faixa[1]) + 1):
 		await _jogar(regiao, op, s)
 	get_tree().quit()
+
+
+## Quem o derrubou, com quantos lacaios estava, quanto calor tinha há 20 s, e o que corria.
+func _como_morreu() -> Dictionary:
+	var ev := _j.regente.agora
+	var quem := _j.frade.ultimo_golpe_de as Campones
+	var ultimo: Dictionary = _conta["eventos"][-1] if not _conta["eventos"].is_empty() else {}
+	return {"t": roundi(_j.tempo), "onde": _onde(), "quem": quem.tipo if is_instance_valid(quem) else "", "lac": _contas_ha[0] if not _contas_ha.is_empty() else -1, "lac_ja": _j.contas(),
+		"calor_ha_20": _calor_ha[0] if not _calor_ha.is_empty() else -1.0, "calor_ha_60": _calor_ha_60[0] if not _calor_ha_60.is_empty() else -1.0, "volta": _j.camponeses.size(), "nivel": _j.heroi.nivel, "forca": _j.mundo.conquistas(),
+		"evento": ev.id if ev and ev.correndo() and ev.dentro(_j.frade.position) else "", "chamados": ev.chamados.size() if ev else 0, "cacada": ev is Transbordo and (ev as Transbordo).cacada_em_cena(),
+		"depois_de": roundi(_j.tempo - float(ultimo["fim"])) if ultimo.has("fim") else -1, "busca": _p.get("_buscando"), "destino": _j.destino}
 
 
 ## Ocupado com a guerra agora.
@@ -91,7 +107,7 @@ func _anotar_tentativas() -> void:
 
 func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	seed(semente)
-	_conta = {"tramas": [], "avisos": [], "fins": [], "calou": [], "levas": [], "tomou": [], "mortes": [], "fogo": [], "reconquista": [], "pecas": 0, "vale": -1, "donas": [], "guerra_s": 0.0, "evento_s": 0.0, "livre_s": 0.0, "eventos": [], "pecas_na_guerra": 0}
+	_conta = {"tramas": [], "avisos": [], "fins": [], "calou": [], "levas": [], "tomou": [], "mortes": [], "como": [], "fogo": [], "reconquista": [], "pecas": 0, "vale": -1, "donas": [], "guerra_s": 0.0, "evento_s": 0.0, "livre_s": 0.0, "eventos": [], "pecas_na_guerra": 0}
 	_tentativa = {}
 	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
 	add_child(_j)
@@ -99,6 +115,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_p.set("ordem", Array(String(op["ordem"]).split(",")))
 	_p.set("perfil", {"reconquista": "ignora"}.get(op["perfil"], op["perfil"]))
 	_p.set("corta", 0.0)
+	_p.set("juizo", float(op["juizo"]))
 	_p.set("reconquista_com", {"reconquista": 600.0, "ignora": INF}.get(op["perfil"], 0.0))
 	add_child(_p)
 	_p.call("preparar", _j, "misturar", semente, float(op["esquiva"]), float(op["vagar"]))
@@ -108,6 +125,11 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		await get_tree().physics_frame
 		if Engine.get_physics_frames() % 6 == 0:
 			_anotar_tentativas()
+			var quente := snappedf(float(_j.frade.vida) / _j.frade.vida_maxima, 0.01)
+			for par: Array in [[_contas_ha, _j.contas(), 200], [_calor_ha, quente, 200], [_calor_ha_60, quente, 600]]:
+				(par[0] as Array).append(par[1])
+				if (par[0] as Array).size() > int(par[2]):
+					(par[0] as Array).pop_front()
 			if _na_guerra():
 				_guerra_em = Engine.get_physics_frames()  # o prêmio cai quando ela acaba
 				_conta["guerra_s"] += 0.1
