@@ -26,9 +26,15 @@
     },
     "modelador": {
       "inicio": "2026-12-25T00:00:52+00:00",
+      "estado": "aprovado",
+      "nota": "Corpo e roupa aprovados",
+      "fim": "2026-12-25T04:29:56+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-25T04:29:56+00:00",
       "estado": "em_andamento",
-      "nota": "Corpo e roupa"
+      "nota": "Lã vinho, estanho, freixo e granito"
     }
   },
-  "atualizado": "2026-12-25T00:00:52+00:00"
+  "atualizado": "2026-12-25T04:29:56+00:00"
 }
