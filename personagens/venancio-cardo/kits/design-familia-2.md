@@ -4,7 +4,7 @@ Seis peças que trocam nos mesmos encaixes da primeira família (`../kits.md`) e
 mozeta, saia, livro e ações não mudam. Para máquina: [`design-familia-2.json`](design-familia-2.json).
 As secções 1 a 6 descrevem o nível 1; a 7, os níveis 2 a 6, que só trocam duas imagens.
 Convenções do `../kits.md`: frente = -Y, esquerda dele = +X, medidas em mm, alturas em m; na arma, z a partir da ponteira.
-**Números de papel:** nada foi modelado nem renderizado. Tela a 52°, 17 mm por pixel.
+**Números de papel:** os desta página são os do desenho; os medidos no modelo estão no `LEIA.md` e no `../modelo.md`. Tela a 52°, 17 mm por pixel.
 
 ## 1. A ideia
 **"O que sobrou da mesa."** A primeira família é o coveiro: couro, ferro, osso, coisa que protege. A segunda é o copista que ficou sozinho, que

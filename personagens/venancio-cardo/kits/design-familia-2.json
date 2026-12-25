@@ -2,7 +2,7 @@
   "nome": "venancio-cardo",
   "documento": "kits, familia 2",
   "nivel_desenhado": 1,
-  "estado": "papel; nada modelado",
+  "estado": "nivel 1 modelado; niveis 2 a 6 por textura, na leve",
   "ideia": "o copista que ficou sozinho: linho, pelego, crina e madeira de cinza",
   "convencoes": "as do ../kits.json: frente -Y, esquerda dele +X, medidas em mm, campos _m em metros; arma com z a partir da ponteira",
   "arquivos": "<encaixe>_t<nivel>b.glb; b = familia 2",

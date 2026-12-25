@@ -159,3 +159,57 @@ duas misturas. O maior afundamento é de 0,6 cm² e o contorno não muda em nenh
    A 52°, com o corpo inteiro na tela, nenhum dos dois se vê. Vale corrigir se o jogo mostrar a arma de perto (inventário, seleção). Sobram 84 triângulos na pior mistura:
    os que faltam aqui têm de sair de outra parte da mesma arma.
 3. **[Modelador] `LEIA.md`, "Luz dos níveis 5 e 6":** diz "até 5% de diferença"; a 52° medi até 7% no nível 5 e 9% no 6. Não se nota na imagem.
+
+## Linha Do Claustro — 2026-12-25
+
+**Veredito:** CORREÇÕES NECESSÁRIAS (duas peças na `death`, Barra e Sandálias, e uma frase sobre a carta)
+
+Coifa, Cilício, Mangas, Vara e os seis níveis estão aprovados. O desenho foi seguido de perto e as duas famílias misturam-se bem. O que falta aparece na queda.
+
+### Limites
+| Item | Status | Observação |
+|---|---|---|
+| Triângulos, leve | ✅ | Linha vestida 29 714; pior mistura das duas famílias 29 916, em 7 draws; com a carta 29 990, em 8. Todas as peças dentro do teto. Iguais aos do `LEIA.md` |
+| Arquivos, cheia e leve | ✅ | 1 malha e 1 material cada; 91 ossos, mesma ordem, hierarquia e T-pose do corpo; pesos somam 1, até 4 por ponto; nenhum caminho de máquina |
+| Imagens dos níveis | ✅ | As 73, no tamanho da textura da peça. O nível 1 é igual à do `.glb`. No `orm`, metal no azul e rugosidade no verde, como escrito |
+
+### Desenho
+| Item | Status | Observação |
+|---|---|---|
+| Peças e âncoras | ✅ | Quatro anéis de cima: touca clara, gola preta, hábito, barra clara. Boca atada, 14 selos, 41 nós (21 à esquerda, 20 à direita), risco aceso só na Vara |
+| Níveis 1 a 6, montados por mim a partir do `LEIA.md` | ✅ | Cor sRGB, `orm`, luz do Cilício só no 5 e no 6 e luz da Vara com as cores e forças da tabela. Nada sai trocado nem aceso a mais |
+| A 64 px, a cores e em cinza | ✅ | Os seis distinguem-se entre si e do mesmo nível da família 1. O ouro da Barra não parece palha |
+| Leve × cheia, parada | ✅ | Mesma forma, cor e dobra |
+
+### Em movimento
+| Item | Status | Observação |
+|---|---|---|
+| Coifa, Cilício, Mangas e Vara nas 26 ações | ✅ | Nada fura. A gola dobra com a mozeta. A Vara não toca o corpo, fora as mãos |
+| Barra na `death` | ❌ | Correção 1. Nas outras 25 ações está limpa |
+| Sandálias na `death` | ❌ | Correção 2. Nas outras 25 ações estão limpas |
+| Misturas com os kits 0 a 6 | ✅ | Peças vizinhas cruzadas uma a uma, nas 26 ações. Os poucos contatos ficam debaixo da manga ou são do tipo que a família 1 já tem |
+| Carta sobre os peitos | ❌ | Correção 3. Com o Cilício está bem |
+
+### Retoques da rodada anterior
+| Item | Status | Observação |
+|---|---|---|
+| `arma_t5`, arco de prata | ✅ | Inteiro, de coluna a coluna |
+| `arma_t4`, aro dourado | ✅ | Sem o dente e sem o amassado |
+| `LEIA.md`, luz | ✅ | Diz 9% |
+
+**Como olhei.** Renders próprios a 52°, 45° e de perto, de frente, de lado e de costas. Medi por computador, de sete lados, onde o corpo aparece através de cada peça: a cada 6 quadros na leve e 9 na cheia, nas 26 ações.
+Na `death` medi de 2 em 2 ou de 3 em 3. As misturas foram cruzadas na leve, a cada 6 quadros. Não testei na engine. Os furos do corpo no ombro e na nuca, já conhecidos, não contaram.
+
+### Correções
+1. **[Modelador] `pernas_t1b.glb`: a saia fura a Barra na `death`.** Na leve, uma prega escura corta a faixa clara de lado a lado, à esquerda dele, junto do livro: 30 a 81 cm² vistos a 52°, do quadro 52 ao 70 (1,7 a 2,3 s), pior no 68. Volta
+   no 74 a 76, com 58. Na cheia o corte existe e é menor (até 37 no 68 e 45 no 76). O `LEIA.md` e o `modelo.md` não o dizem. → Afastar mais a faixa ali ou dar-lhe a dobra da saia. Conferir: `death` 52 a 76, de frente e de costas a 52°,
+   sem prega a atravessar a faixa; menos de 10 cm² na leve. A pose final já está limpa.
+2. **[Modelador] `pes_t1b.glb`: a sola fura a saia na `death`.** Uma cunha clara sai do pano atrás, à esquerda do escapulário, do 52 ao 67 (1,7 a 2,2 s), nas duas versões: até 14 cm² na cheia e 11 na leve. As botas da família 1 que comparei (0, 1 e 6) não o
+   fazem. → Recolher a beira da sola, que sai 14 mm da bota, ou só o canto que fura. Conferir: `death` 37 a 82, de costas a 52°, abaixo de 1 cm².
+3. **[Modelador] `LEIA.md`, "Segunda família": a carta não serve "por cima de qualquer peito".** Ela cai em cima do pingente dos peitos 1 a 6 e é atravessada por ele; no 6 as garras rasgam-na. → Escrever que só se usa com o Cilício (e com o peito 0, em
+   que nada a fura), ou mudá-la de sítio. O desenho só a pede na peça única Carta sem Resposta.
+
+### Observações menores (não bloqueiam)
+- **[Modelador]** `LEIA.md` e `modelo.md` chamam-lhe "carta de profissão". O Diretor decidiu que é a carta do bispo, sem resposta.
+- **[Designer]** `design-familia-2.md`, linha 7, e o campo `estado` do `.json` ainda dizem que nada foi modelado.
+- As Sandálias quase nunca se veem, nem a correr, porque a saia as tapa. O desenho já o avisava: a tela de peças tem de as mostrar.
