@@ -16,6 +16,8 @@
 11. **Gadanha:** o corpo alcança 1,7 m, e o rastro da lâmina leva o golpe a 2,6 m. Se não se ler na tela, baixa-se o número.
 12. O que vai na mão esquerda pende da anca. A **Candeia** arde na luz fria do livro, nunca em chama amarela.
 
+13. **Decisão do usuário (2026-12-25), vale mais que o resto desta página:** a **Matraca sai do jogo**, com a família, o único e o nome da build; e a **Gadanha passa a chamar-se Foice**, com lâmina bem curva. A ideia de mandar os lacaios baterem fica para a arma que a substituir: Chicote de ossos (preferida), Mangual de caveira ou Crânio falante. As tabelas e os dados mudam quando ela estiver escolhida.
+
 ### Do Necromante
 <!-- TIPOS -->
 | Tipo | Golpe | Na mão | Alcance, alvos, ciclo | Produz | Aproveita | Com Mão Fria | Pega | Leva |
