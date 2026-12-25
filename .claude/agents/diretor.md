@@ -70,6 +70,13 @@ Antes de tudo, leia `estudio/guias/metodo-estudio.md`: ele vale para todos os se
    internet e grava `referencias.md` antes de desenhar). Ele deve ler `pedido.md` e `roteiro.md` e
    entregar `design.md`, `design.json` e `prompts-imagem.md`.
 
+   **Armas, armaduras e joias: primeiro o conceito.** Regra do usuário (2026-12-25): nenhuma
+   vai a modelo final sem ele ver o conceito e dizer sim. Depois do Designer, faça uma prancha
+   em 3D simples com cor (sem malha final nem textura): a peça grande, a peça no personagem no
+   ângulo da câmera do jogo e os níveis lado a lado, com nome em português simples e uma linha
+   do que é. Mostre na conversa e espere a resposta. A arma tem de ser reconhecida à primeira
+   vista, com cara de RPG de ação.
+
 5. **Props e armas** → acione `props`. Ele modela os objetos rígidos (armas,
    cajados, livros, joias...) em `props.py`, um `.glb` avulso por prop em
    `props/` e `props.md`.

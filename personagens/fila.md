@@ -35,7 +35,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza. **Pronta**, cheia e leve, com os níveis 1 a 6 em `kits/glb_leve/niveis/`; aprovada pelo Revisor.
 3. Foice (ficheiros `arma_gadanha`; arma comprida, usa os golpes que já existem). O usuário pediu a foice clássica em 2026-12-25: **lâmina nova, em meia-lua, em desenho**. Cabo, golpes e seis níveis ficam.
 4. Pega curta: parado, andar e correr em animação; os golpes esperam pela arma. **A Matraca saiu do jogo** (o usuário não gostou, 2026-12-25); a substituta é escolhida por ele em desenhos do Estúdio de Jogos. Linha Da Cova.
-   **Regra do usuário para armas:** reconhecer à primeira vista, com cara de RPG de ação.
+   **Regras do usuário (2026-12-25):** arma reconhecida à primeira vista, com cara de RPG de ação; e **toda arma, armadura e joia passa primeiro por um conceito que ele aprova**, antes do modelo. Ordem dos conceitos: Foice, linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário. **Em espera** até o usuário ver os desenhos.
 6. Gigante do Ossário (até 25 mil triângulos).
    Os itens 3 a 6 já estão desenhados: `venancio-cardo/kits/design-armas-novas.md` e `gigante-do-ossario/design.md`.
