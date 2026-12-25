@@ -376,13 +376,14 @@ mozeta espreita por fora da gola 0,7% em média (pior: 3,2%, `shovel_smash` a 0,
 
 Simplificações: na leve, selo com 16 triângulos, nó com 8 e fio de franja com 3; a prova do salmo e os alfinetes são pintura e relevo.
 
-### Gadanha de feno (arma nova)
+### Foice (arma nova, ficheiros `arma_gadanha`)
 | Peça | Objeto | Técnica | Ossos |
 |---|---|---|---|
-| Gadanha | `arma_gadanha_t1` | cabo torto da família, duas pegas, lâmina e nervo em anéis fechados, argola, cunha e corda; rígida | `RightHand`, `sec_campainha_1` (o sino) |
+| Foice | `arma_gadanha_t1` | cabo torto da família, duas pegas, argola e corda; lâmina entre duas curvas (costas e fio), nervo e esporão em anéis fechados; rígida | `RightHand`, `sec_campainha_1` (o sino) |
 
-Números, ações em que vale e níveis: `kits/LEIA.md`, "Gadanha". Diferenças do design: 115 graus em vez de 100, calcanhar com 106 mm em vez de 95,
-rachas do nível 6 pintadas. Na leve, as seis voltas de corda são uma manga lisa com o relevo na textura.
+Forma B, "de guerra", com o contorno de `conceitos/foice.py`. Números, ações em que vale e níveis: `kits/LEIA.md`, "Foice".
+Simplificações: a cunha da argola saiu, porque o esporão nasce ali; rebites, carepa, sulco, trepadeira, escrita e rachas são pintados. Na leve, chapa e nervo são uma casca só,
+e as seis voltas de corda são uma manga lisa com o relevo na textura. A lâmina leve é feita à mão, com 36 passos, em vez de reduzida.
 
 ### Matraca (arma nova, pega curta)
 | Peça | Objeto | Técnica | Ossos |

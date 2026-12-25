@@ -65,3 +65,4 @@
 - 2026-12-25 — Prancha da Foice mostrada ao usuário: forma A (de ceifeiro) ou B (de guerra), e os seis níveis. **Espera a escolha dele.** Os acertos do contorno da B estão em `conceitos/foice.py`.
 - 2026-12-25 — **O usuário escolheu a Foice B (de guerra).** Vai ao Modelador, com a prancha como alvo.
 - 2026-12-25 — Varinha e Grimório desenhados, duas formas cada (`kits/design-varinha-grimorio.md`). Vão à prancha; a escolha é do usuário.
+- 2026-12-25 — Foice B modelada nos ficheiros `arma_gadanha` (cheia 8 185 e leve 2 379 triângulos, seis níveis); aceite pelo Diretor, vai ao Revisor com o ombro do Cilício e as três ações de arma curta.

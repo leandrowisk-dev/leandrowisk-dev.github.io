@@ -24,23 +24,25 @@ da pega** (o ponto z 1156 das compridas). **Números de papel:** nada foi modela
 ## 1. Foice
 **Contorno: uma meia-lua no alto de um cabo comprido.** É a foice clássica, a que toda a gente conhece. O ficheiro continua `arma_gadanha`.
 
+**Decidido em 2026-12-25: a B, de guerra.** Está modelada. As medidas da B abaixo são as do modelo e de `conceitos/foice.py`; as da A ficam como estavam na proposta.
+
 **Por que é dele.** É a foice grande da cerca do mosteiro. No São João de 1349, o primeiro depois da peste, já não havia quem ceifasse, e a erva tapou as covas. Ele pegou nela para poder ler onde estava cada um.
 
-### Duas formas para escolher
-Contas de papel. Plano de sempre: x = 0,82·u; y = -0,57·u, a 55° da frente, para a esquerda dele. O fio é o lado de dentro da curva. O primeiro ponto fica no eixo do cabo; a chapa vê-se a partir de u 30.
+### As duas formas propostas
+Plano de sempre: x = 0,82·u; y = -0,57·u, a 55° da frente, para a esquerda dele. O fio é o lado de dentro da curva. Na A, o primeiro ponto fica no eixo do cabo; na B as costas começam já encostadas à argola, em u 27.
 
-| | **A. De ceifeiro** | **B. De guerra** (proposta) |
+| | **A. De ceifeiro** | **B. De guerra** (escolhida) |
 |---|---|---|
 | Ideia | meia-lua fina e elegante | meia-lua larga, gancho fechado, esporão atrás |
-| **Costas (u, z)** | (0, 2094) (70, 2190) (165, 2282) (285, 2352) (410, 2390) (535, **2396**) (650, 2374) (750, 2328) (832, 2268) (**890, 2204**) | (0, 2094) (50, 2210) (130, 2328) (245, 2424) (385, 2476) (525, **2482**) (650, 2444) (748, 2370) (806, 2286) (**830, 2215**) |
-| **Fio (u, z)** | (91, 2028) (158, 2114) (230, 2196) (324, 2263) (425, 2306) (530, 2324) (632, 2319) (729, 2293) (815, 2249) (890, 2204) | (140, 2035) (195, 2130) (247, 2223) (315, 2303) (409, 2358) (513, 2384) (615, 2376) (712, 2335) (785, 2275) (830, 2215) |
-| Largura na raiz, no meio, a 100 da ponta | 118 · 85 · 28 | 168 · 121 · 34 |
-| Flecha sobre a corda | 242 em 897 | 318 em 839 |
-| A ponta desce, do alto da curva | 192, a apontar 48° para baixo | 267, a apontar 71° para baixo |
-| Chapa; nervo nas costas | 3; 14 × 9 | 4; 18 × 12, com quina viva |
+| **Costas (u, z)** | (0, 2094) (70, 2190) (165, 2282) (285, 2352) (410, 2390) (535, **2396**) (650, 2374) (750, 2328) (832, 2268) (**890, 2204**) | (27, 2092) (60, 2212) (132, 2328) (245, 2424) (385, 2476) (525, 2482) (650, 2444) (748, 2370) (806, 2286) (830, 2215) |
+| **Fio (u, z)** | (91, 2028) (158, 2114) (230, 2196) (324, 2263) (425, 2306) (530, 2324) (632, 2319) (729, 2293) (815, 2249) (890, 2204) | (134, 2030) (187, 2130) (246, 2224) (315, 2303) (409, 2358) (513, 2384) (615, 2376) (712, 2335) (785, 2275) (830, 2215) |
+| Largura na raiz, no meio, a 100 da ponta | 118 · 85 · 28 | 156 (no mais largo) · 121 · 31 |
+| Flecha sobre a corda | 242 em 897 | 326 em 812 |
+| A ponta desce, do alto da curva | 192, a apontar 48° para baixo | 270, a apontar 71° para baixo |
+| Chapa; nervo nas costas | 3; 14 × 9 | 4,6; 18 × 12, com quina viva |
 | Fio claro | 24 | 34 |
-| Esporão | não tem | para trás do cabo: costas (-20, 2122) (-75, 2128) (-130, 2108) (**-170, 2070**), 62 de alto na raiz, a acabar em bico, 10 de grosso |
-| Calcanhar | redondo | quina de 70°, a morder |
+| Esporão | não tem | para trás do cabo: costas (-12, 2096) (-62, 2117) (-120, 2107) (-172, 2064), a acabar em bico |
+| Calcanhar | redondo | cavado, a acabar em bico do lado do fio |
 
 Sem caveira, sem dentes, sem asa de morcego. O que mete medo é a curva.
 
@@ -63,24 +65,25 @@ Contas para ele parado. Câmera de 42°, 11 mm por pixel; entre parênteses, a 6
 | **Cabo** | a haste torta até z 1795, sem talhos; daí reto até **z 2130**; ponteira de madeira em z 0 |
 | **Pega** | Ø 37, z 1066 a 1246, em couro |
 | **Manípulos** | dois tocos Ø 28 × 105, z **1010** e **510**, para (-0,57; -0,82), com cunha |
-| **Encaixe** | espigão encostado ao cabo, u 23, z 2012 a 2110; argola em z 2070; cunha; 6 voltas de corda. Na B a argola é 44 de altura e leva o esporão |
+| **Encaixe** | espigão encostado ao cabo, u 23, z 2012 a 2110; argola em z 2070; 6 voltas de corda. Na B a argola é 44 de altura e leva o esporão, que nasce onde estava a cunha: a B não tem cunha |
 | **Sino** | em (0, -72, 1790), `sec_campainha_1` |
 | **Osso** | `RightHand`, tudo rígido |
 
 ### Golpes
-`attack_1` a `attack_3` e `scythe_spin`, como hoje. O que segue é calculado a partir das medidas da lâmina aprovada; **medir com `medir-kits` antes de pintar.**
+`attack_1` a `attack_3` e `scythe_spin`, como hoje. A coluna da B está medida no modelo, quadro a quadro; a da A é conta de papel.
 | | A | B | Pedido |
 |---|---|---|---|
-| Ponta na `scythe_spin`, aos 0,45 s | ~1,59 m | ~1,58 m | 1,6 a 1,9 |
-| Costas da lâmina, no mesmo instante | ~1,72 m | ~1,77 m | |
-| Ponta nos `attack_1` a `3`, o mais longe | ~1,6; 1,85; 2,0 m | ~1,6; 1,85; 2,0 m | 1,6 a 1,9 **no acerto** |
-| Ponto mais longe da pega | 1 389 | 1 442 | a aprovada tinha 1 542 e passava a 142 do chão |
+| Ponta na `scythe_spin`, aos 0,45 s | ~1,59 m | 1,58 m | 1,6 a 1,9 |
+| Costas da lâmina, no mesmo instante | ~1,72 m | 1,83 m | |
+| Ponta nos `attack_1` a `3`, o mais longe | ~1,6; 1,85; 2,0 m | 1,62; 1,88; 2,03 m | |
+| Ponta no acerto dos `attack_1` a `3` | | 1,62; 1,72; 1,92 m | 1,6 a 1,9 |
+| Ponto mais longe da pega | 1 389 | 1 444 | a aprovada tinha 1 542 e passava a 142 do chão |
 | Capuz, parado | mais de 400 | mais de 400 | 250 |
 
-- Se a ponta ficar curta na `scythe_spin`, **rodar a lâmina inteira 3° para cima** em volta de (0, 2094): dá uns 40 mm. Não abrir a curva.
-- **Topo:** 2396 e 2482. O da aprovada era 2470. Raio: 890 e 830. Continua a ser a exceção desta arma. O esporão cabe nos 178 de sempre.
-- Ponto do efeito, meio da lâmina: A (394, -274, 2350); B (369, -257, 2420). O rasto até 2,6 m continua a ser do jogo.
-- **Vigiar:** `run-loop` e `dash`, com o cabo cruzado à frente. A aprovada passava a 271 do corpo; o gancho e o esporão vão para lados novos. Continua proibida em `attack`, `shovel_smash` e `death`.
+- Na B a ponta fica 20 mm curta na `scythe_spin` e 20 mm longa na `attack_3`. Fica assim, no contorno aprovado: rodar a lâmina 3° para cima dava uns 40 mm às duas.
+- **Topo:** 2396 e 2493 (com o nervo). O da aprovada era 2470. Raio: 890 e 830. Continua a ser a exceção desta arma. O esporão cabe nos 178 de sempre.
+- Ponto do efeito, meio da lâmina: A (394, -274, 2350); B (325, -226, 2417). O rasto até 2,6 m continua a ser do jogo.
+- **Medido:** na `run-loop` e na `dash`, com o cabo cruzado à frente, lâmina e esporão passam a 272 e 246 do corpo. Continua proibida em `attack`, `shovel_smash` e `death`.
 
 ### Seis níveis
 Uma malha, só cor e brilho, com as cores já aprovadas. Medidas para a B; entre parênteses, a A.
@@ -91,9 +94,10 @@ Uma malha, só cor e brilho, com as cores já aprovadas. Medidas para a B; entre
 | 3 de Aço | **aço claro** #C3CAD2, 0,22 | **aço** #D0D6DD, nunca latão | #F4F7FA | um sulco cinza #6A727D de 9 (7), a seguir a curva | latão, só aqui |
 | 4 Gravado | **preto** #343942, 0,36 | **ouro** #D2A24C | #D3DAE2 | trepadeira de ouro entre nervo e fio, folhas de 24 (16), em 45% da chapa | ouro |
 | 5 Encantado | prata #B4C0C8, 0,24 | #DDE5EA | #FBFDFF | faixa de esmalte #12363A de 38 (30) junto ao nervo; escrita de 30 (24) dentro | prata |
-| 6 do Abismo | metal preto #1E1A24, 0,34 | #2B2533, quina #7A6E8C | #B9ABD0 | a mesma escrita, sem esmalte; três rachas violeta de 6, do nervo ao fio | metal preto |
+| 6 do Abismo | metal preto #1E1A24, 0,34 | #2B2533, quina #7A6E8C | #B9ABD0 | a mesma escrita, sem esmalte; duas rachas violeta de 6, do nervo ao fio | metal preto |
 
 - **Escrita:** da raiz até a chapa ter 70 (56) de largo, a uns três quartos da curva. Acende: 5 com #3DFFC4 a 3,0; 6 com #9A4DFF a 3,5. As rachas não acendem.
+- **Metal:** 0,35 na chapa, no nervo e no esporão, 0,50 no fio, 0,65 na ferragem dos níveis 2 a 6: sem mapa de ambiente, metal inteiro fica preto.
 - **3 e 4 continuam diferentes:** chapa clara com desenho cinza contra chapa preta com desenho de ouro. Só a argola é dourada nos dois. A B tem perto do dobro da chapa da aprovada (a A, mais um quinto), e a diferença, que era de 7 a 13, deve subir. Aceitar com **10 ou mais** nos quatro lados, a 64 px.
 - **5 e 3:** os dois são claros; a faixa escura do 5, de 38 mm, é que os separa quando a luz está apagada.
 
@@ -105,9 +109,11 @@ Uma malha, só cor e brilho, com as cores já aprovadas. Medidas para a B; entre
 | Leve, A | 700 | 160 | 260 | 660 | 140 | 480 | **2 400** |
 | Leve, B | 660 | 160 | 260 | 700, com esporão | 140 | 480 | **2 400** |
 
-**Para o Modelador:** é o `gadanha.py` com outra linha de costas e outra tabela de larguras. Largura ao longo da curva, em mm desde a raiz:
-A (0, 110) (80, 118) (250, 108) (450, 92) (650, 72) (820, 50) (960, 28) (1040, 10) (1061, 3); B (0, 150) (90, 168) (260, 158) (470, 134) (680, 104) (860, 72) (1000, 42) (1090, 16) (1139, 4).
-Saem os três dentes. **Na leve, a curva é que leva os triângulos:** 16 ou mais passos, senão a meia-lua fica em quinas. Mais arriscado: o calcanhar da B, largo numa curva apertada, onde as faces se podem cruzar.
+Modelada, a B tem 8 185 (cheia) e 2 379 (leve).
+
+**Modelo:** `gadanha.py`. A lâmina da B faz-se entre as duas linhas, costas e fio. Largura ao longo da curva, em mm desde a raiz:
+A (0, 110) (80, 118) (250, 108) (450, 92) (650, 72) (820, 50) (960, 28) (1040, 10) (1061, 3); B (0, 124) (90, 146) (250, 155) (460, 131) (670, 97) (850, 61) (990, 23) (1063, 0).
+Saem os três dentes. **Na leve, a curva é que leva os triângulos:** 36 passos na B, senão a meia-lua fica em quinas.
 
 ---
 

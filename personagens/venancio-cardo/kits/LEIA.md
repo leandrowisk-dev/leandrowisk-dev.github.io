@@ -193,9 +193,10 @@ Nos níveis 3 e 6, `niveis_b.py` baixa 15% a cor linear das zonas claras (`brand
 passos (não sobre um ficheiro já acertado). O `corpo.glb` só precisa dele quando for refeito: `--encaixes corpo` (cerca de 45 min cada versão). Tudo de uma vez, a partir dos ficheiros sem acerto,
 `--encaixes pernas,pes,corpo` leva umas 2 h; na prova deu os ficheiros daqui, byte a byte. `--encaixes peito` leva uns 8 minutos.
 
-## Gadanha (`arma_gadanha_t1`)
-Arma nova, no encaixe `arma`: mesma pega, mesmo osso e mesma troca das outras. Desenho em `design-armas-novas.md`, secção 1. Uma malha para os seis
-níveis, imagens no mesmo formato da linha Do Claustro (ver "Níveis" acima), mas com **menos ficheiros**, para a página pesar pouco.
+## Foice (ficheiros `arma_gadanha`)
+Foice "de guerra", de meia-lua, no encaixe `arma`: mesma pega, mesmo osso, mesmo cabo e mesma troca de antes; mudaram a lâmina, o esporão e a argola. O nome dos
+ficheiros continua `arma_gadanha`. Contorno aprovado em `conceitos/foice_1_formas.png` (B) e `foice_2_niveis.png`; medidas em `design-armas-novas.md`, secção 1. Uma
+malha para os seis níveis, imagens no mesmo formato da linha Do Claustro (ver "Níveis" acima), mas com **menos ficheiros**, para a página pesar pouco.
 
 ```
 python3 kits/gadanha.py --base <base.blend> --campos <campos>          # cheia
@@ -204,36 +205,46 @@ python3 kits/gadanha.py --leve --campos <campos> --receitas <receitas> # leve e 
 
 | | Triângulos | Teto | Textura |
 |---|---|---|---|
-| cheia, `glb/arma_gadanha_t1.glb` | 7 673 | 14 000 | 1024 |
-| leve, `glb_leve/arma_gadanha_t1.glb` | 2 335 | 3 950 | 512 |
+| cheia, `glb/arma_gadanha_t1.glb` | 8 185 | 8 200 | 1024 |
+| leve, `glb_leve/arma_gadanha_t1.glb` | 2 379 | 2 400 | 512 |
 
-**Lâmina:** corda de 0,89 m a 115 graus do cabo (o design dizia 100; 115 é a medida que passou na prova com a caixa), 106 mm de largo no
-calcanhar em vez de 95, fio claro de 25 mm. O topo fica a 2470 mm: é a exceção desta arma ao limite de 2150.
+**Lâmina:** 156 mm no mais largo, chapa de 4,6, gume claro de 34, calcanhar cavado a acabar em bico, esporão atrás. O topo fica a 2493 mm: é a exceção desta arma ao limite de
+2150. Na leve, a lâmina é feita de novo com 36 passos (não é reduzida), para a curva não ganhar quinas.
 
-**Só vale nestas ações:** `idle-loop`, `walk-loop`, `run-loop`, `dash`, `hit`, `turn_l`, `turn_r`, `attack_1` a `attack_3` e `scythe_spin`.
-Nelas não corta corpo nem peça nenhuma, com os kits 1 a 6 e com a linha Do Claustro, e não entra no chão. **Não usar** em `attack`, `shovel_smash` e `death`: a
-lâmina entra 0,2 a 0,45 m no chão.
+**Só vale nestas ações, as mesmas de antes:** `idle-loop`, `walk-loop`, `run-loop`, `dash`, `hit`, `turn_l`, `turn_r`, `attack_1` a `attack_3` e `scythe_spin`.
+Nelas a lâmina e o esporão nunca chegam a menos de 246 mm do corpo ou de peça nenhuma, com os kits 1 a 6 e com a linha Do Claustro; o cabo só toca a saia num instante da `attack_1` (abaixo). **Não usar** em `attack`, `shovel_smash` e `death`: a lâmina entra no chão (na `death`, 0,53 m).
 
-| Ação | Arma inteira, folga menor (cheia / leve) | Só a lâmina, folga ao corpo e às peças | Lâmina ao chão | Alcance da ponta |
+| Ação | Arma inteira, folga menor (cheia / leve) | Lâmina e esporão, folga ao corpo e às peças | Lâmina ao chão | Alcance da ponta |
 |---|---|---|---|---|
-| `idle-loop` | 80 / 79 mm | 463 mm | 2011 mm | 0,75 m |
-| `walk-loop` | 12 / 13 mm | 422 mm | 1969 mm | 0,91 m |
-| `run-loop` | 18 / 20 mm | 279 mm | 1136 mm | 1,58 m |
-| `dash` | 32 / 37 mm | 271 mm | 1040 mm | 1,54 m |
-| `hit` | 8 / 10 mm | 429 mm | 2011 mm | 0,75 m |
-| `turn_l` | 11 / 10 mm | 465 mm | 2010 mm | 0,78 m |
-| `turn_r` | 26 / 25 mm | 410 mm | 2011 mm | 0,75 m |
-| `attack_1` | 14 / 14 mm | 465 mm | 209 mm | 1,86 m |
-| `attack_2` | 56 / 56 mm | 465 mm | 211 mm | 2,11 m |
-| `attack_3` | 38 / 38 mm | 465 mm | 142 mm | 2,23 m |
-| `scythe_spin` | 18 / 22 mm | 438 mm | 188 mm | 1,93 m |
+| `idle-loop` | 80 / 79 mm | 411 mm | 2029 mm | 0,77 m |
+| `walk-loop` | 12 / 13 mm | 392 mm | 1975 mm | 0,88 m |
+| `run-loop` | 18 / 20 mm | 272 mm | 970 mm | 1,42 m |
+| `dash` | 32 / 37 mm | 246 mm | 890 mm | 1,33 m |
+| `hit` | 8 / 10 mm | 414 mm | 2030 mm | 0,76 m |
+| `turn_l` | 11 / 10 mm | 413 mm | 2028 mm | 0,79 m |
+| `turn_r` | 26 / 25 mm | 382 mm | 2030 mm | 0,76 m |
+| `attack_1` | 14 / 14 mm | 414 mm | 184 mm | 1,62 m |
+| `attack_2` | 56 / 56 mm | 414 mm | 187 mm | 1,88 m |
+| `attack_3` | 38 / 38 mm | 414 mm | 138 mm | 2,03 m |
+| `scythe_spin` | 18 / 22 mm | 410 mm | 153 mm | 1,69 m |
 
-Medido quadro a quadro: a arma inteira com os kits 1 a 6 e a linha Do Claustro, a lâmina com a Do Claustro (o livro conta). A folga menor é quase
-sempre do cabo contra a saia ou a Barra; fora da conta ficam o braço direito e, na `run-loop`, a mão esquerda, que seguram o cabo. Na `attack_1` é no quadro 5,
-e **entre** o 5 e o 6 o cabo roça a saia (até 8 mm, durante 0,01 s): é da ação, o cajado faz o mesmo. Na `scythe_spin`, aos 0,45 s, a ponta está a 1,83 m e a 0,79 m do chão. A ponteira do cabo entra até 2 mm no chão na `dash` e na `scythe_spin`.
+**No segundo do acerto** (raio a partir do meio dele). Nesta forma, o que chega mais longe é o alto da curva, não a ponta:
+
+| Ação | Segundo | Ponta | Alto da curva |
+|---|---|---|---|
+| `attack_1` | 0,20 | 1,62 m, a 1,36 do chão | 1,86 m |
+| `attack_2` | 0,20 | 1,72 m, a 0,37 | 1,93 m |
+| `attack_3` | 0,35 | 1,92 m, a 0,47 | 2,11 m |
+| `scythe_spin` | 0,45 | 1,58 m, a 0,80 | 1,83 m |
+
+Medido quadro a quadro, com os kits 1 a 6 e a linha Do Claustro (o livro conta); a leve também a cada quinto de quadro. A folga menor é quase sempre do
+cabo contra a saia ou a Barra; fora da conta ficam o braço direito e, na `run-loop`, a mão esquerda, que seguram o cabo. Na `attack_1`, **entre** dois quadros, aos 0,14 s, o cabo roça
+a saia (até 8 mm, durante 0,01 s; o cabo é o de antes): é da ação, o cajado faz o mesmo. A ponteira do cabo entra no chão até 7 mm na `dash`, 5 na `turn_r`, 4 na `turn_l` e 2 no `hit` e na `scythe_spin`.
+
+**No acerto da `attack_2` e da `attack_3` a lâmina está de perfil para a câmera** e, vista de frente, lê-se como um traço: é a ação que a põe assim (já era), e a curva vê-se antes e depois.
 
 **Luz.** A imagem de luz (cinza, uma para os níveis 5 e 6) já vem dentro do `.glb`, com a **força a 0**: nos níveis 1 a 4 não se
-mexe em nada. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. As rachas do nível 6 são pintadas, não acendem.
+mexe em nada. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. As duas rachas do nível 6 são pintadas, não acendem. Na cheia, a imagem estava virada na vertical; está direita.
 
 **Que ficheiro usa cada nível** (`glb_leve/niveis/arma_gadanha_…`, 512). Só há dois `_orm`; o jogo não deve pedir os que faltam.
 
@@ -246,18 +257,22 @@ mexe em nada. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. As rachas
 | 5 | `t5_cor.jpg` | `t3_orm.jpg` | `#3DFFC4`, 3,0 |
 | 6 | `t6_cor.jpg` | `t2_orm.jpg` | `#9A4DFF`, 3,5 |
 
-Peso com os seis níveis: 687 KB (319 do `.glb` leve e 368 das sete imagens).
+Peso com os seis níveis: 658 KB (310 do `.glb` leve e 348 das sete imagens).
 
-| Nível | Lâmina | Ferragem e cabo |
-|---|---|---|
-| 1 | ferro velho picado, dorso ferrugento | argola e sino de bronze baço, corda |
-| 2 | ferro preto, três rebites pintados | argola de aço |
-| 3 | aço claro, dorso também de aço, sulco cinzento | argola e sino de latão (o dourado é só aí: com dorso de latão confundia-se com o 4 a 64 px) |
-| 4 | esmalte preto com trepadeira de ouro | argola e sino de ouro |
-| 5 | prata, linha de escrita acesa | argola e sino de prata, corda clara |
-| 6 | preto; acende a escrita, não as rachas, que são roxas pintadas | argola e sino pretos |
+| Nível | Lâmina | Nervo e esporão | Ferragem e cabo |
+|---|---|---|---|
+| 1 | ferro velho com manchas de ferrugem | ferro escuro | argola e sino de bronze baço, corda |
+| 2 | ferro preto, carepa, três rebites pintados na raiz | ferro escuro | argola e sino de ferro, cera pingada |
+| 3 | aço claro, um sulco cinzento a seguir a curva | aço | argola e sino de latão: o dourado é só aí |
+| 4 | preta, com trepadeira e filete de ouro | ouro | argola e sino de ouro |
+| 5 | prata, faixa de esmalte junto às costas com a escrita acesa | prata | argola e sino de prata, corda clara |
+| 6 | preta; acende a escrita, não as duas rachas | preto | argola e sino pretos |
 
-O gume é metal só em parte (0,62): sem mapa de ambiente, metal inteiro ficaria preto e o fio sumia a 64 px.
+**Metal só em parte.** Sem mapa de ambiente, metal inteiro fica preto. A chapa, o nervo e o esporão têm 0,35 de metal, o gume 0,50 e a ferragem dos níveis 2 a 6 0,65: leem-se só com
+o sol e a luz do céu. Num golpe, a chapa clara pode dar um clarão de um quadro quando fica de frente para o sol.
+
+**3 e 4 a 64 px, a 42°** (diferença média de cor, de frente, lado esquerdo, costas e lado direito): 19, 20, 24 e 13 com mapa de ambiente; 14, 16, 21 e 9 sem ele. O alvo era 10: só
+falha, por pouco, o lado direito sem ambiente, em que a lâmina está quase de perfil.
 
 ## Matraca (`arma_matraca_t1`)
 > **Fora do jogo desde 2026-12-25.** Os ficheiros ficam aqui, mas nada novo se faz para ela. O osso `sec_matraca_1` continua no `corpo.glb`, parado.
@@ -280,7 +295,7 @@ python3 kits/matraca.py --leve --campos <campos> --receitas <receitas> # leve e 
 ficheiro. Malha, imagens, UV, ações e a ordem dos 91 de antes não mudaram um byte, e as outras peças continuam com os 91: a troca por nome não dá por
 ele. Quem casar ossos **por número** só tem de ignorar o último. Se o `corpo.glb` cheio for refeito com `kits.py --corpo`, correr `--osso` a seguir (e antes do `leve.py --corpo`).
 
-**Luz.** Como na Gadanha: imagem cinzenta dentro do `.glb`, com a **força a 0**. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. Só acendem as
+**Luz.** Como na Foice: imagem cinzenta dentro do `.glb`, com a **força a 0**. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. Só acendem as
 faces de dentro: fechada não se vê luz nenhuma. As rachas de fora do nível 6 são pintadas.
 
 **Que ficheiro usa cada nível** (`glb_leve/niveis/arma_matraca_…`; cor a 512, brilho e metal a 256). O jogo não deve pedir os que faltam.

@@ -34,7 +34,7 @@
       "id": "arma_gadanha", "nome": "Foice", "encaixe": "arma", "maos": 2,
       "distingue": "foice classica: meia-lua no alto de um cabo comprido, ponta a descer; duas pegas no cabo",
       "triangulos": {"cheia": 8200, "leve": 2400}, "textura": {"cheia": 1024, "leve": 512},
-      "forma_escolhida": null,
+      "forma_escolhida": "B",
       "forma_proposta": "B",
       "formas": {
         "A": {
@@ -49,13 +49,13 @@
         },
         "B": {
           "nome": "de guerra", "ideia": "meia-lua larga, gancho fechado, esporao atras",
-          "costas_u_z": [[0, 2094], [50, 2210], [130, 2328], [245, 2424], [385, 2476], [525, 2482], [650, 2444], [748, 2370], [806, 2286], [830, 2215]],
-          "fio_u_z": [[140, 2035], [195, 2130], [247, 2223], [315, 2303], [409, 2358], [513, 2384], [615, 2376], [712, 2335], [785, 2275], [830, 2215]],
-          "largura_por_mm_da_raiz": [[0, 150], [90, 168], [260, 158], [470, 134], [680, 104], [860, 72], [1000, 42], [1090, 16], [1139, 4]],
-          "chapa": 4, "nervo": [18, 12], "fio_claro": 34, "calcanhar": "quina de 70 graus",
-          "esporao": {"costas_u_z": [[-20, 2122], [-75, 2128], [-130, 2108], [-170, 2070]], "alto_na_raiz": 62, "grosso": 10},
+          "costas_u_z": [[27, 2092], [60, 2212], [132, 2328], [245, 2424], [385, 2476], [525, 2482], [650, 2444], [748, 2370], [806, 2286], [830, 2215]],
+          "fio_u_z": [[134, 2030], [187, 2130], [246, 2224], [315, 2303], [409, 2358], [513, 2384], [615, 2376], [712, 2335], [785, 2275], [830, 2215]],
+          "largura_por_mm_da_raiz": [[0, 124], [90, 146], [250, 155], [460, 131], [670, 97], [850, 61], [990, 23], [1063, 0]],
+          "chapa": 4.6, "nervo": [18, 12], "fio_claro": 34, "calcanhar": "cavado, em bico do lado do fio",
+          "esporao": {"costas_u_z": [[-12, 2096], [-62, 2117], [-120, 2107], [-172, 2064]]},
           "argola_altura": 44,
-          "topo": 2482, "raio": 830, "mais_longe_da_pega": 1442, "ponta_no_efeito_m": 1.58, "ponto_do_efeito": [369, -257, 2420],
+          "topo": 2493, "raio": 830, "mais_longe_da_pega": 1444, "ponta_no_efeito_m": 1.58, "ponto_do_efeito": [325, -226, 2417],
           "escrita": {"altura": 30, "ate_a_largura": 70}, "folha_da_trepadeira": 24, "faixa_de_esmalte": 38, "sulco": 9,
           "triangulos_da_lamina": {"cheia": 1700, "leve": 700}, "triangulos_do_cabo": {"cheia": 2700, "leve": 660}
         }
@@ -67,7 +67,7 @@
         {"nome": "cabo", "forma": "haste torta da familia ate 1795, sem talhos; dai reto", "material": "madeira", "medidas_mm": {"ponteira_z": 0, "topo_z": 2130, "diametro_em_cima": 38}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 2900, "leve": 700}},
         {"nome": "pega", "forma": "couro enrolado", "material": "couro_cru", "medidas_mm": {"diametro": 37, "z": [1066, 1246]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 500, "leve": 140}},
         {"nome": "manipulos", "forma": "2 tocos torneados com cunha no pe", "material": "madeira", "medidas_mm": {"z": [510, 1010], "diametro": 28, "comprimento": 105, "cabeca_diametro": 34, "direcao_xy": [-0.57, -0.82]}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 700, "leve": 160}},
-        {"nome": "encaixe", "forma": "espigao, argola, cunha e 6 voltas de corda", "material": "ferro_velho; corda_clara", "medidas_mm": {"espigao": [90, 20, 8], "espigao_z": [2020, 2110], "argola_altura": 34, "argola_diametro": 50, "argola_z": 2070, "cunha": 40}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 900, "leve": 260}},
+        {"nome": "encaixe", "forma": "espigao, argola e 6 voltas de corda", "material": "ferro_velho; corda_clara", "medidas_mm": {"espigao": [90, 20, 8], "espigao_z": [2020, 2110], "argola_altura": 44, "argola_diametro": 50, "argola_z": 2070}, "osso": "mixamorig:RightHand", "triangulos": {"cheia": 900, "leve": 260}},
         {"nome": "lamina", "forma": "meia-lua, larga na raiz, ponta a descer; fio do lado de dentro; ver formas A e B", "material": "ferro_velho; fio em ferro_limpo", "medidas_mm": "formas", "osso": "mixamorig:RightHand", "triangulos": {"cheia": 1500, "leve": 660}},
         {"nome": "sino", "forma": "o de hoje", "material": "bronze", "medidas_mm": {"suspensao": [0, -72, 1790]}, "osso": "sec_campainha_1", "triangulos": {"cheia": 1700, "leve": 480}}
       ],
@@ -212,7 +212,7 @@
       "3": {"chapa": "#C3CAD2", "rugosidade": 0.22, "nervo": "#D0D6DD", "fio": "#F4F7FA", "desenho": "sulco #6A727D", "argola_e_sino": "#C8A050"},
       "4": {"chapa": "#343942", "rugosidade": 0.36, "nervo": "#D2A24C", "fio": "#D3DAE2", "desenho": "trepadeira #D2A24C em 45 por cento", "argola_e_sino": "#D2A24C"},
       "5": {"chapa": "#B4C0C8", "rugosidade": 0.24, "nervo": "#DDE5EA", "fio": "#FBFDFF", "desenho": "faixa #12363A com escrita", "luz": ["#3DFFC4", 3.0], "argola_e_sino": "#DDE5EA"},
-      "6": {"chapa": "#1E1A24", "rugosidade": 0.34, "nervo": "#2B2533", "quina": "#7A6E8C", "fio": "#B9ABD0", "desenho": "escrita; 3 rachas #9A4DFF pintadas", "luz": ["#9A4DFF", 3.5], "argola_e_sino": "#1E1A24"},
+      "6": {"chapa": "#1E1A24", "rugosidade": 0.34, "nervo": "#2B2533", "quina": "#7A6E8C", "fio": "#B9ABD0", "desenho": "escrita; 2 rachas #9A4DFF pintadas", "luz": ["#9A4DFF", 3.5], "argola_e_sino": "#1E1A24"},
       "conferir": "3 e 4 com diferenca media de 10 ou mais, de quatro lados, a 64 px"
     },
     "matraca": {

@@ -20,14 +20,14 @@
     },
     "modelador": {
       "inicio": "2026-12-25T13:59:22+00:00",
-      "estado": "em_andamento",
-      "nota": "Foice de guerra, escolhida pelo usuário"
+      "estado": "concluido",
+      "nota": "Foice de guerra, cheia, leve e seis níveis",
+      "fim": "2026-12-25T14:57:17+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-25T11:34:03+00:00",
-      "estado": "aprovado",
-      "nota": "Matraca aprovada, seis níveis",
-      "fim": "2026-12-25T12:01:18+00:00"
+      "inicio": "2026-12-25T14:57:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Foice de guerra, ombro do Cilício e andar com arma curta"
     },
     "props": {
       "inicio": "2026-12-25T13:59:22+00:00",
@@ -52,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T13:59:22+00:00",
+  "atualizado": "2026-12-25T14:57:17+00:00",
   "rodada": 15
 }

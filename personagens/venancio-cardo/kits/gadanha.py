@@ -1,15 +1,15 @@
-"""Gadanha de feno (design-armas-novas.md, secção 1): arma nova, uma malha para os seis níveis.
+"""Foice "de guerra" (design-armas-novas.md, secção 1): uma malha para os seis níveis. Os ficheiros continuam `arma_gadanha`.
 
   python3 kits/gadanha.py --base <base.blend> --campos <pasta>          kits/glb/arma_gadanha_t1.glb, pintada
   python3 kits/gadanha.py --leve --campos <pasta> --receitas <pasta>    kits/glb_leve/arma_gadanha_t1.glb e niveis/arma_gadanha_*
 
 Mesmo contrato do arma.py e do arma_b.py: metros no referencial da pega, +Z = ponta; "sino" vai no osso `sec_campainha_1`, o resto na mão.
 Desenho em mm: z a partir da ponteira, -y = frente, +x = lado do corpo; a lâmina fica no plano (u, z) do báculo, a 55 graus da frente
-para a esquerda dele, que é para onde a `scythe_spin` a leva deitada. **A corda da lâmina sai a 115 graus do cabo e tem 0,89 m**: é o que
-passou na prova com a lâmina de caixa (animacao.md); o design dizia 100.
+para a esquerda dele, que é para onde a `scythe_spin` a leva deitada. O contorno é o da prancha aprovada, conceitos/foice.py, forma B.
 """
 import argparse
 import contextlib
+import functools
 import json
 import math
 import pathlib
@@ -27,43 +27,96 @@ import cajado as CJ  # noqa: E402
 
 NOME = "arma_gadanha_t1"
 _m, _marca = CJ._m, CJ._marca
-LAMINA, NERVO, ARGOLA, CUNHA = 90, 91, 92, 93                               # códigos da pintura (caj_v)
+LAMINA, NERVO, ARGOLA = 90, 91, 92                               # códigos da pintura (caj_v)
 TOPO = 2130.0
 EIXO = ((0, 0, 0, 43),) + CJ.EIXO_HASTE + ((1850, 0, 0, 38.5), (2010, 0, 0, 37.5), (2130, 0, 0, 36))
-# ---- a lâmina, na corda dela: t ao longo (0 a 1), h de flecha (mm)
-ANGULO, CORDA, ORIGEM = 25.0, 890.0, (0.0, 2094.0)
-FLECHA = ((.085, 41), (.16, 68), (.28, 93), (.42, 105), (.56, 101), (.70, 82), (.83, 53), (.93, 24), (1.0, 0))
-ESPIGAO = ((23.0, 2012.0), (23.0, 2050.0), (23.5, 2085.0), (27.0, 2112.0), (39.0, 2138.0))
-LARGURA = ((0, 100), (40, 106), (240, 98), (480, 80), (660, 58), (780, 38), (850, 20), (892, 5))        # por mm depois da barba
-DENTES = ((214.0, 3.6), (438.0, 4.4), (607.0, 3.4))
-GUME_FOSCO = .38                                                            # o gume só é metal em parte: acha a luz mesmo sem nada para refletir
-FIO = 25.0                                                                  # largura do gume amolado, para se ler a 64 px
+# ---- a lâmina: costas e fio em pares (u, z), por isso as duas linhas nunca se cruzam
+COSTAS = ((27, 2092), (60, 2212), (132, 2328), (245, 2424), (385, 2476), (525, 2482), (650, 2444), (748, 2370), (806, 2286), (830, 2215))
+GUME = ((134, 2030), (187, 2130), (246, 2224), (315, 2303), (409, 2358), (513, 2384), (615, 2376), (712, 2335), (785, 2275), (830, 2215))
+ESPIGAO = ((23, 2004), (23, 2030), (23.5, 2056), (24.5, 2078))
+ESPORAO = ((-12, 2096), (-62, 2117), (-120, 2107), (-172, 2064))
+GROSSO, FIO, BICO = 4.6, 34.0, 13.0                                         # chapa; largura do gume amolado; quanto o calcanhar é cavado
+NERVO_ALTO, NERVO_LARGO = 18.0, 12.0
+CAVA = 4.0                                                                  # a chapa é um prato raso: a luz corre pela face
+GUME_FOSCO = .50                                                            # o gume só é metal em parte: acha a luz mesmo sem nada para refletir
+CHAPA_METAL = .35                                                           # e a chapa, o nervo e o esporão também: no jogo não há mapa de ambiente
 
 
-def linha(passo=1.0):
-    """Costas da lâmina, do pé do espigão à ponta: pontos (u, z), mm ao longo, tangente, e onde a chapa começa."""
-    import volume as V
-    a = math.radians(ANGULO)
-    t, h = np.array(FLECHA).T
-    p = np.stack([ORIGEM[0] + t * CORDA * math.cos(a) - h * math.sin(a), ORIGEM[1] + t * CORDA * math.sin(a) + h * math.cos(a)], 1)
-    c = V.curva(np.vstack([ESPIGAO, p]), passo)
-    d = np.linalg.norm(np.diff(c, axis=0), axis=1)
-    s = np.r_[0, np.cumsum(d)]
-    g = np.gradient(c, s, axis=0)
-    g /= np.linalg.norm(g, axis=1, keepdims=True)
-    barba = s[np.argmin(np.linalg.norm(c - p[0], axis=1))] - 34.0
-    return c, s, g, barba
+@functools.lru_cache(None)
+def linhas(n=1200):
+    """Costas e fio (u, z), mm ao longo da chapa (medidos 34 abaixo das costas) e largura."""
+    from scipy.interpolate import CubicSpline
+    a, b = np.array(COSTAS, float), np.array(GUME, float)
+    m = (a + b) / 2
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(m, axis=0), axis=1))]
+    k = np.linspace(0, 1, n)
+    k = np.unique(np.r_[k, 1 - .06 * np.linspace(0, 1, 40) ** 2]) * t[-1]
+    ca, cb = CubicSpline(t, a)(k), CubicSpline(t, b)(k)
+    w = np.linalg.norm(cb - ca, axis=1)
+    x = ca + (cb - ca) * np.clip(34 / np.maximum(w, 34), 0, 1)[:, None]
+    return ca, cb, np.r_[0, np.cumsum(np.linalg.norm(np.diff(x, axis=0), axis=1))], w
 
 
-def largura(x):
-    """Largura da chapa a `x` mm da barba: nasce redonda no calcanhar, afina até à ponta, com três dentes rasos no fio."""
-    a, b = np.array(LARGURA).T
+def em(q):
+    """Na estação `q` (mm ao longo): costas, fio, largura, largura do gume, meia grossura e o rumo da lâmina."""
+    ca, cb, x, w = linhas()
+    g = np.gradient((ca + cb) / 2, x, axis=0)
+    a, b, g = (np.stack([np.interp(q, x, v[:, i]) for i in (0, 1)], -1) for v in (ca, cb, g))
+    w = np.interp(q, x, w)
+    return a, b, w, np.minimum(FIO, .42 * w), GROSSO / 2 * np.minimum(1, .30 + w / 80), g / np.linalg.norm(g, axis=-1, keepdims=True)
+
+
+def comprimento():
+    return float(linhas()[2][-1])
+
+
+def na_chapa(q, y, lado):
+    """Ponto (u, z, v) da chapa a `y` mm das costas, na face `lado` (+1, -1 ou 0 no fio)."""
+    a, b, w, f, meia, g = em(q)
+    v = np.clip(y / max(w, 1e-6), 0, 1)
+    face = min(y / max(w - f, 1e-6), 1)
+    h = meia * (1 - .30 * math.sin(math.pi * face)) if face < 1 else meia * (w - y) / max(f, 1e-6) + .12
+    p = a + (b - a) * v + g * BICO * math.sin(math.pi * v) * max(0, 1 - q / 60) ** 2
+    return (*p, lado * h + CAVA * math.sin(math.pi * v) * min(1, w / 100) * min(1, q / 130))
+
+
+@functools.lru_cache(None)
+def linha_do_nervo():
+    """Do pé do espigão à ponta, por mm: linha, para onde fica o fio, altura e meia largura, e o mm da chapa a que corresponde."""
     from scipy.interpolate import PchipInterpolator
-    w = PchipInterpolator(a, b)(np.clip(x, 0, a[-1]))
-    w = np.where(x < 34, w * np.sqrt(np.clip(1 - (1 - np.clip(x, 0, 34) / 34) ** 2.2, 0, 1)), w)
-    for c, h in DENTES:
-        w = w - h * np.clip(1 - np.where(x < c, (c - x) / 11.0, (x - c) / 7.0), 0, 1)
-    return w
+    from scipy.ndimage import gaussian_filter1d
+    ca, _, x, _ = linhas()
+    c = np.vstack([ESPIGAO, ca[x > 4]])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    st = np.unique(np.r_[np.arange(0, s[-1], 1.0), s[-1]])
+    p = np.stack([PchipInterpolator(s, c[:, i])(st) for i in (0, 1)], 1)
+    k = np.clip((170 - st) / 60, 0, 1)[:, None]                              # só a saída do cabo é amaciada
+    k = k * k * (3 - 2 * k)
+    p = p * (1 - k) + gaussian_filter1d(p, 16, axis=0, mode="nearest") * k
+    g = np.gradient(p, st, axis=0)
+    g /= np.linalg.norm(g, axis=1, keepdims=True)
+    fim = s[-1]
+    A = np.interp(st, [0, 80, 150, fim * .6, fim - 60, fim], [8, 9, NERVO_ALTO, NERVO_ALTO * .85, NERVO_ALTO * .42, .5])
+    B = np.interp(st, [0, 80, 150, fim * .6, fim - 60, fim], [8.5, 8.5, NERVO_LARGO / 2, NERVO_LARGO * .42, NERVO_LARGO * .24, .3])
+    return st, p, np.stack([g[:, 1], -g[:, 0]], 1), A, B, np.interp(st, s[len(ESPIGAO):], x[x > 4]) - np.maximum(s[len(ESPIGAO)] - st, 0)
+
+
+def anel_do_nervo(i, perfil):
+    """O corte do nervo no mm `i`: (u, z, v) por ponto do perfil (a para o fio, b para o lado)."""
+    st, p, nn, A, B, _ = linha_do_nervo()
+    return np.array([(*(p[i] + nn[i] * a * A[i]), b * B[i]) for a, b in perfil])
+
+
+def anel_do_esporao(f, perfil):
+    """Corte do esporão a `f` (0 na argola, 1 no bico); perfil: (0 em cima a 1 em baixo, lado)."""
+    from scipy.interpolate import CubicSpline
+    c = np.array(ESPORAO, float)
+    t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+    p = CubicSpline(t, c)(f * t[-1])
+    larg = 50 * (1 - f) ** .92 * (1 - .10 * math.sin(math.pi * f)) + .4
+    baixo = np.array([p[0] + 14 * math.sin(math.pi * f), p[1] - larg]) if f < 1 else p
+    meia = np.interp(f, [0, .7, 1], [6.5, 4.5, .4])
+    return np.array([(*(p + (baixo - p) * y), m * meia) for y, m in perfil])
 
 
 # ==========================================================================
@@ -91,78 +144,54 @@ def _solido(nome, partes, mat, vivo=34):
     return C.solido(nome, P, mat, vivo)
 
 
-def _uz(p, lado):
-    return np.array([_m(CJ._uz(u, z, v)) for (u, z), v in zip(p, lado)])
+def _uz(p):
+    """(u, z, v) em mm -> metros no referencial da pega."""
+    return np.array([_m(CJ._uz(u, z, v)) for u, z, v in p])
+
+
+def _com_campos(ob, codigo, P, C):
+    """Põe em cada vértice os campos com que o ponto foi desenhado: c = (mm ao longo, mm abaixo das costas, largura ali) / 1000."""
+    from scipy.spatial import cKDTree
+    C = np.asarray(C, float)[cKDTree(np.asarray(P).reshape(-1, 3)).query(CJ._coords(ob).astype(float))[1]]
+    return _marca(ob, codigo, c=C / 1000, l=np.stack([C[:, 0] / 1000, C[:, 0] / comprimento()], 1))
 
 
 def _nervo(m):
-    """O espigão chato que sobe junto do cabo, dobra e vira o nervo das costas: uma peça de forja só."""
-    c, s, g, barba = linha()
-    pare = s[-1]
-    st = np.unique(np.r_[0, np.linspace(8, barba, 13), np.linspace(barba, pare - 70, 24)[1:], pare - 45, pare - 22, pare - 6, pare])
-    aneis = []
-    for x in st:
-        i = int(np.argmin(abs(s - x)))
-        k = np.clip((x - 78) / 50, 0, 1)                                     # de espigão (20 x 8) a nervo (12 x 8)
-        alto = np.interp(x, [0, 78, 130, pare - 200, pare], [8, 8, 14, 11.5, 3.0])
-        lado = np.interp(x, [0, 78, 130, pare - 200, pare], [9.5, 9.5, 5.4, 4.6, 1.5])
-        n = np.array([g[i, 1], -g[i, 0]])                                   # para baixo das costas (para o fio)
-        ch = .28
-        perfil = [(0, -1 + ch), (0, 1 - ch), (ch * .8, 1), (1 - .35 * (1 - k) - .25 * k, 1), (1, .45 + .3 * (1 - k)), (1, -.45 - .3 * (1 - k)), (1 - .35 * (1 - k) - .25 * k, -1), (ch * .8, -1)]
-        q = np.array([c[i] + n * (a * alto - (1 - k) * 4) for a, _ in perfil])
-        aneis.append(_uz(q, [b * lado for _, b in perfil]))
-    ob = _solido("nervo", [_loft(np.array(aneis))], m["ferro_velho"], 40)
-    return _campos_da_lamina(ob, NERVO)
-
-
-def _para_o_fio(s, g, barba, x, preso=95.0):
-    """Para onde a chapa cresce a `x` mm da barba. No calcanhar o rumo é um só: a curva ali é apertada, e a 100 mm as estações cruzavam-se."""
-    k = np.clip(np.asarray(x, float) / preso, 0, 1)
-    v = barba + np.where(k < 1, preso * (.72 + .28 * k ** 3), x)
-    q = np.stack([np.interp(v, s, g[:, 1]), -np.interp(v, s, g[:, 0])], -1)
-    return q / np.linalg.norm(q, axis=-1, keepdims=True)
+    """O espigão que sobe junto do cabo e vira o nervo das costas, com a quina viva a meio do lombo: uma peça de forja só."""
+    st, _, _, A, _, x = linha_do_nervo()
+    fim = int(len(st) - 1)
+    i = np.unique(np.round(np.r_[0, 45, 72, 88, 100, 112, 126, 142, np.linspace(160, fim - 70, 29), fim - np.array([50, 33, 18, 8, 0])]).astype(int))
+    perfil = [(-.52, 0), (-.14, .82), (.20, 1), (.68, .76), (1, .26), (1, -.26), (.68, -.76), (.20, -1), (-.14, -.82)]
+    an = np.array([_uz(anel_do_nervo(k, perfil)) for k in i])
+    ob = _solido("nervo", [_loft(an)], m["ferro_velho"], 30)
+    return _com_campos(ob, NERVO, an, [(x[k], a * A[k], em(max(x[k], 0))[2]) for k in i for a, _ in perfil])
 
 
 def _chapa(m):
-    """A chapa: 3 de grosso, um pouco côncava, com o gume chanfrado nas duas faces."""
-    c, s, g, barba = linha()
-    pare = s[-1]
-    x = np.unique(np.round(np.r_[0.8, 4, 10, 19, 32, np.linspace(48, pare - barba - 60, 24), pare - barba - np.array([44, 30, 17, 7, 0]),
-                                 np.array([[d - 11, d, d + 7] for d, _ in DENTES]).ravel()], 1))
-    x = x[np.r_[True, np.diff(x) > 2.4]]
-    aneis = []
-    for a in x:
-        i = int(np.argmin(abs(s - barba - a)))
-        n = _para_o_fio(s, g, barba, a)
-        w = max(float(largura(a)), 4.5)
-        f = min(FIO, .42 * w)
-        y = np.array([min(5.0, .5 * w), .5 * w, w - f, w, w - .15, w - f, .5 * w, min(5.0, .5 * w)])
-        calc = max(0.0, 1 - a / 40)                                          # o calcanhar é cego: o gume só nasce depois dele
-        t = np.array([1.5, 1.5, 1.5, 1.3 * calc, -1.3 * calc, -1.5, -1.5, -1.5]) * min(1, .35 + w / 90)
-        cava = 5.0 * np.sin(np.pi * np.clip(y / w, 0, 1)) * w / 100 * min(1, a / 130)   # prato: a luz corre pela face
-        aneis.append(_uz(c[i] + n * y[:, None], t + cava))
-    ob = _solido("lamina", [_loft(np.array(aneis))], m["ferro_velho"], 12)
-    return _campos_da_lamina(ob, LAMINA)
+    """A chapa: 4,6 de grosso, faces um pouco cavadas, gume chanfrado nas duas. O calcanhar é cavado e acaba em bico, em baixo."""
+    fim = comprimento()
+    q = np.r_[0, 7, 16, 27, 42, 60, np.linspace(85, fim - 75, 36), fim - np.array([54, 35, 19, 7, 0])]
+    an, C = [], []
+    for x in q:
+        w, f = em(x)[2:4]
+        ys = [min(3, .3 * (w - f)), .36 * (w - f), .72 * (w - f), w - f, w]
+        an.append(_uz([na_chapa(x, y, 1) for y in ys] + [na_chapa(x, y, -1) for y in ys[::-1]]))
+        C += [(x, y, w) for y in ys + ys[::-1]]
+    an = np.array(an)
+    V_, F = _loft(an)
+    n, k = an.shape[:2]
+    F = F[:(n - 1) * k * 2]                                                 # o calcanhar é cavado: tampa em tiras entre as duas faces, não em leque
+    tampa = [f_ for j in range(k // 2 - 1) for a, b, c, d in [(j, j + 1, k - 2 - j, k - 1 - j)] for f_ in ((a, c, b), (a, d, c))]
+    ob = _solido("lamina", [(V_, np.vstack([F, tampa]))], m["ferro_velho"], 3.0)
+    return _com_campos(ob, LAMINA, an, C)
 
 
-def _campos_da_lamina(ob, codigo):
-    """Por vértice: c = (mm desde a barba, mm abaixo das costas, largura ali) / 1000; l = (m ao longo, 0 a 1)."""
-    from scipy.spatial import cKDTree
-    c, s, g, barba = linha()
-    p = CJ._coords(ob).astype(float) * 1000 + np.array([0, 0, CJ.PEGA_Z])
-    a, b = CJ.U_XY / np.hypot(*CJ.U_XY)
-    q = np.stack([p[:, 0] * a + p[:, 1] * b, p[:, 2]], 1)
-    k = cKDTree(c).query(q)[1]
-    if codigo == LAMINA:                                                    # no calcanhar, a estação é a que passa pelo ponto, não a mais perto
-        perto = np.flatnonzero((s > barba) & (s < barba + 140))
-        nn = _para_o_fio(s, g, barba, s[perto] - barba)
-        dif = q[:, None] - c[perto][None]
-        fora = np.abs(dif[..., 0] * -nn[None, :, 1] + dif[..., 1] * nn[None, :, 0])
-        j = perto[fora.argmin(1)]
-        k = np.where((k < barba + 100) | (j < perto[len(perto) * 2 // 3]), j, k)
-    x = s[k] - barba
-    y = ((q - c[k]) * (_para_o_fio(s, g, barba, x) if codigo == LAMINA else np.stack([g[k, 1], -g[k, 0]], 1))).sum(1)
-    return _marca(ob, codigo, c=np.stack([x, y, largura(np.maximum(x, 0))], 1) / 1000, l=np.stack([s[k] / 1000, s[k] / s[-1]], 1))
+def _esporao(m):
+    f = np.array([0, .12, .25, .38, .51, .64, .76, .87, .95, 1])
+    perfil = [(0, .16), (.29, 1), (.55, .72), (1, .05), (1, -.05), (.55, -.72), (.29, -1), (0, -.16)]
+    an = np.array([_uz(anel_do_esporao(k, perfil)) for k in f])
+    ob = _solido("esporao", [_loft(an)], m["ferro_velho"], 24)
+    return _com_campos(ob, NERVO, an, [(180 * k, 40 * y, 50) for k in f for y, _ in perfil])
 
 
 def _cabo(m):
@@ -224,7 +253,7 @@ def _manipulos(m):
 
 
 def _ferragem(m):
-    """Argola de bronze que aperta o espigão contra o cabo, cunha batida por cima e seis voltas de corda por baixo."""
+    """Argola de bronze, de 44, que aperta o espigão contra o cabo e de onde nasce o esporão, e seis voltas de corda por baixo."""
     import comum as C
     a_, b_ = CJ.U_XY / np.hypot(*CJ.U_XY)
     U, W = np.array([a_, b_, 0]), np.array([-b_, a_, 0])
@@ -236,19 +265,13 @@ def _ferragem(m):
         c, s = np.cos(t), np.sin(t)
         ex = 2 / 2.5
         return meio * U[None] * 2 + (np.sign(c) * np.abs(c) ** ex * (25.5 + folga))[:, None] * U + (np.sign(s) * np.abs(s) ** ex * (20.2 + folga))[:, None] * W
-    perfil = ((-15.5, .2), (-17.0, 2.6), (-16.0, 4.6), (-11.0, 5.0), (-9.0, 3.4), (9.0, 3.2), (11.0, 4.8), (16.0, 4.4), (17.0, 2.4), (15.5, .2))
+    perfil = ((-20.5, .2), (-22.0, 2.6), (-21.0, 5.2), (-16.5, 5.6), (-14.4, 3.4), (14.4, 3.2), (16.5, 5.4), (21.0, 5.0), (22.0, 2.4), (20.5, .2))
     aneis = np.array([_m(volta(f) + np.array([0, 0, 2070 + z])) for z, f in perfil])
     V_, F = _loft(aneis)
     F = F[: (len(perfil) - 1) * n * 2]                                       # sem tampas: por dentro passa o cabo
     argola = _solido("argola", [(V_, F)], m["bronze"], 38)
     co = CJ._coords(argola).astype(float)
     _marca(argola, ARGOLA, c=co, l=np.zeros((len(co), 2)))
-    # cunha: entra entre o cabo e a argola, do lado oposto ao espigão
-    aneis = []
-    for z, h, w in ((2046, 1.2, 8.0), (2072, 2.6, 9.0), (2096, 4.6, 9.5), (2100, 4.0, 8.6)):
-        o = -U * 21.0 + np.array([0, 0, z])
-        aneis.append([_m(o + U * (x * h) + W * (y * w)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    cunha = _eixo(_solido("cunha", [_loft(np.array(aneis))], m["madeira"], 30), (0, 0, 2040), (0, 0, 2100))
     # corda
     q = np.linspace(0, 6 * 2 * math.pi, 6 * 22)
     pts = []
@@ -259,7 +282,7 @@ def _ferragem(m):
         pts.append(U * (rx * c) + W * (21.8 * s) + np.array([0, 0, z]))
     ponta = [U * 26 + W * 9 + np.array([0, 0, 2011]), U * 25 + W * 14 + np.array([0, 0, 2002]), U * 23 + W * 17 + np.array([0, 0, 1985]), U * 23 + W * 17 + np.array([0, 0, 1968])]
     corda = C.cordas("corda", [C.corda(_m(np.array(pts)), 6.4, 5, .34), C.corda(_m(np.array(ponta)), 5.4, 5, .2)], m["corda"])
-    return {"argola": [argola], "cunha": [cunha], "corda": [corda]}
+    return {"argola": [argola], "corda": [corda]}
 
 
 def modelar(nivel, contexto=None):
@@ -270,7 +293,7 @@ def modelar(nivel, contexto=None):
     faz = ctx.get("material") or (lambda k, d: A.material_simples(f"{NOME}_{k}", d))
     m = {k: faz(k, pal[k]) for k in ("madeira", "couro_cru", "corda", "ferro_velho", "bronze")}
     mm = dict(m, cinza_mortalha__couro=m["couro_cru"], ferro=m["ferro_velho"])
-    r = {"cabo": _cabo(m), "pega": CJ.pega(mm), "manipulos": _manipulos(m), **_ferragem(m), "lamina": [_nervo(m), _chapa(m)],
+    r = {"cabo": _cabo(m), "pega": CJ.pega(mm), "manipulos": _manipulos(m), **_ferragem(m), "lamina": [_nervo(m), _chapa(m), _esporao(m)],
          "gancho": CJ.gancho(mm), "sino": A._sino(mm, "bronze")}
     for obs in r.values():
         for ob in obs:
@@ -286,16 +309,23 @@ def paleta():
     return dict(pal, corda=pal["corda_clara"])
 
 
-def gume(c, m2, m3, largo=FIO):
+def gume(c, m2):
     """0 a 1 no gume amolado, com a margem mordida pela pedra; `c` = campos da lâmina (m)."""
     import texturas as T
-    x, y, w = c.T * 1000
-    f = np.minimum(largo, .42 * w)
-    return T.suave_degrau(-1.6, 1.6, y - (w - f) + 5.0 * (m2 - .5) + 2.5 * (m3 - .5)) * (y > 0) * T.suave_degrau(24, 52, x + 14 * (m2 - .5))
+    _, y, w = c.T * 1000
+    return T.suave_degrau(-.8, .8, y - (w - np.minimum(FIO, .42 * w)) + 1.6 * (m2 - .5)) * (y > 0)
+
+
+def raiz_do_nervo(y):
+    """Sombra onde a chapa entra no nervo."""
+    return np.exp(-np.maximum(y - NV, 0) / 5)
+
+
+NV = NERVO_ALTO * .8                                                        # mm da chapa que o nervo tapa
 
 
 def ferro_da_lamina(g, p, pal):
-    """Ferro velho: dorso escuro de forja com ferrugem picada, meio da chapa lavado pela erva, gume claro da pedra de amolar."""
+    """Ferro velho: nervo escuro de forja, chapa martelada com manchas largas de ferrugem, gume claro da pedra de amolar."""
     import pintura as PT
     import texturas as T
     sd, L, mix = T.suave_degrau, T.lin_hex, PT._mix
@@ -312,22 +342,25 @@ def ferro_da_lamina(g, p, pal):
     # as pancadas do martelo, em fila de través, e o risco da pedra, enviesado
     d1, d2, cel = T.voronoi3(np.stack([x / 1000, y / 1400, 0 * x], 1).astype(np.float32) + .0015 * (m3[:, None] - .5), .013, 1404)
     risco = T.ruido3(np.stack([(x + .55 * y) / 1000, (y - .55 * x) * 3e-5, 0 * x], 1).astype(np.float32), .0011, 1405, 2)
-    fio = gume(c, m2, m3) * (cod == LAMINA)
-    dorso = np.where(cod == NERVO, 1, sd(36, 12, y + 16 * (m1 - .5) + 8 * (m2 - .5)))
-    k = .74 + .30 * (m1 - .5) + .22 * (cel - .5) - .18 * sd(.10, 0, d2 - d1) + .16 * (m3 - .5)
-    cor = velho[None] * (k * (1 - .74 * dorso))[:, None]
-    pic = np.clip(sd(.54, .74, .45 * m1 + .35 * m2 + .20 * m3 + .13 * dorso) + .7 * np.exp(-(g["junta"] / .003) ** 1.3), 0, 1) * (1 - .92 * fio)
-    cor = mix(cor, ferrugem[None] * (.35 + .8 * m3)[:, None], .55 * pic)
-    aresta = np.exp(-(g["viva"] / .0016) ** 1.4) * (cod == NERVO) * (.35 + .9 * m2)
-    cor = mix(cor, claro[None] * um * .8, .55 * aresta)
-    cor = mix(cor, claro[None] * (1.34 + .35 * (risco - .5) - .25 * (1 - sd(.2, .5, m2)))[:, None], fio)
-    brilho = np.exp(-np.maximum(w - y, 0) / 2.2) * fio
-    cor = mix(cor, L("#EDE9E1")[None] * um, .85 * brilho)
-    cor = cor * (.45 + .55 * g["ao"])[:, None]
+    lam, ner = cod == LAMINA, cod == NERVO
+    fio = gume(c, m2) * lam
+    dorso = np.where(ner, 1, .85 * sd(NV + 26, NV + 2, y + 12 * (m1 - .5)))
+    k = 1 + .55 * (m1 - .5) + .40 * (m2 - .5) + .22 * (cel - .5) - .14 * sd(.10, 0, d2 - d1) + .20 * (m3 - .5)
+    cor = mix(velho[None] * k[:, None], L("#2B2622")[None] * k[:, None], dorso)
+    cor = np.where(ner[:, None], L("#4A443E")[None] * k[:, None], cor)
+    pic = sd(.53, .70, .45 * m1 + .35 * m2 + .20 * m3 + .10 * sd(60, 10, y)) * lam
+    pic = np.clip(pic + .5 * np.exp(-(g["junta"] / .003) ** 1.3) + .4 * ner * sd(.55, .72, .5 * m1 + .5 * m2), 0, 1) * (1 - fio)
+    cor = mix(cor, ferrugem[None] * (.55 + .7 * m3)[:, None], .62 * pic)
+    aresta = np.exp(-(g["viva"] / .0016) ** 1.4) * ner * (.45 + .9 * m2)
+    cor = mix(cor, claro[None] * um * .85, .6 * aresta)
+    cor = mix(cor, claro[None] * (1.10 + .25 * (risco - .5) - .20 * (1 - sd(.2, .5, m2)))[:, None], fio)
+    brilho = np.exp(-np.maximum(w - y, 0) / 3) * fio
+    cor = mix(cor, L("#EDE9E1")[None] * um, .6 * brilho)
+    cor = cor * (1 - .5 * raiz_do_nervo(y) * lam)[:, None] * (.45 + .55 * g["ao"])[:, None]
     q2 = q[:, None]
     r["cor"] = np.where(q2, cor, r["cor"]).astype(np.float32)
     r["rug"] = np.where(q, np.clip((.62 + .10 * pic + .10 * dorso - .10 * (cel - .5)) * (1 - fio) + (.33 + .10 * (risco - .5)) * fio, .2, .95), r["rug"]).astype(np.float32)
-    r["met"] = np.where(q, (1 - .85 * pic * sd(.3, .8, pic)) * (1 - GUME_FOSCO * fio), r["met"]).astype(np.float32)
+    r["met"] = np.where(q, np.where(fio > .5, 1 - GUME_FOSCO, CHAPA_METAL * (1 - .5 * pic)), r["met"]).astype(np.float32)
     r["h"] = np.where(q, (.30 * np.clip(d1 / .6, 0, 1) - .30 * pic * m3) * (1 - fio) + .05 * risco * fio, r["h"]).astype(np.float32)
     return r
 
@@ -431,16 +464,20 @@ NIVEL = {
             madeira="#1E1A24", couro="#17131C", corda="#342E3B"),
 }
 LUZ = {5: ("#3DFFC4", 3.0), 6: ("#9A4DFF", 3.5)}
-ESCRITA = (17.0, 24.0, 742.0)                                               # mm abaixo das costas, altura, até onde vai
+LETRA, ATE = 30.0, 70.0                                                      # altura da escrita; vai da raiz até a chapa ter 70 de largo
+
+
+def fim_da_escrita():
+    _, _, x, w = linhas()
+    return float(x[np.flatnonzero(w >= ATE)[-1]])
 
 
 def desenho_da_luz(t):
     """mm até ao traço da linha de escrita, junto do nervo: a mesma no 5 e no 6."""
     import niveis_b as NB
-    x, y, w = t.g["caj_c"].T * 1000
-    topo, alt, fim = ESCRITA
-    d = NB.escrita(x, topo + alt - y, 1200.0, 31, alt)
-    return np.where((t.nome == "lamina") & (x > 26) & (x < fim), d, 99.0)
+    x, y, _ = t.g["caj_c"].T * 1000
+    d = NB.escrita(x, NV + 5 + LETRA - y, 1300.0, 31, LETRA)
+    return np.where((t.nome == "lamina") & (x > 27) & (x < fim_da_escrita() - 2), d, 99.0)
 
 
 def nivel(t, n):
@@ -449,8 +486,8 @@ def nivel(t, n):
     sd, faixa = NB.sd, NB.faixa
     q = NIVEL[n]
     x, y, w = t.g["caj_c"].T * 1000
-    lam, ner = t.e("lamina"), t.e("nervo")
-    fio = gume(t.g["caj_c"], t.m2, t.m3) * lam
+    lam, ner = t.e("lamina"), t.e("nervo", "esporao")
+    fio, fim = gume(t.g["caj_c"], t.m2) * lam, comprimento()
     ferro = (t.sup == "ferro_velho") & ~lam & ~ner
     t.alto[lam], t.fresta[lam] = (.60 + .5 * (t.m3 - .5))[lam], .3 * t.fresta[lam]      # a picada da ferrugem é do nível 1; nos outros a chapa é lisa
     # ---- madeira: o veio e os nós do nível 1, noutra cor
@@ -462,42 +499,47 @@ def nivel(t, n):
     t.por(t.sup == "couro_cru", q["couro"], .6, 0, forte=.6)
     t.por(t.sup == "corda", q["corda"], .85, 0, forte=.7)
     # ---- a chapa
-    t.por(lam, q["ferro"], q["rug"], 1, forte=.18)
-    t.por(lam * .85 * sd(34, 13, y + 10 * (t.m1 - .5)), q["dorso"], min(q["rug"] + .12, .6), 1, forte=.15)
-    h = np.maximum(w - FIO - 17, 8)                                          # entre o nervo e o gume
-    if n == 2:                                                               # carepa que descasca e rebites: tudo pintado
-        t.por(lam * .55 * sd(.54, .60, .6 * t.m1 + .4 * t.m2) * (1 - fio), "#23262B", .66, 1)
-        for c in ((34, 30), (34, 58), (62, 30)):
-            r = np.hypot(x - c[0], y - c[1])
-            t.por(lam * sd(7.6, 7.0, r), "#17181A", .7, 1)
-            t.por(lam * sd(5.6, 4.8, r), "#A4A9AF", .34, 1)
-    if n == 3:
-        meio = 16 + h * .55
-        t.por(lam * faixa(y, meio - 3.4, meio + 3.4) * sd(30, 40, x) * sd(700, 680, x), "#6A727D", .4, 1, forte=.1)
-    if n == 4:
-        t.por(lam * NB.trepadeira(x, np.clip((y - 15) / h, -.2, 1.2) * 62, 62, None, 12, passo=25.0) * sd(20, 28, x) * sd(815, 800, x) * (y > 14), "#D2A24C", .28, 1, forte=.15)
+    t.por(lam, q["ferro"], q["rug"], CHAPA_METAL, forte=.18)
+    t.por(lam * .85 * sd(NV + 26, NV + 2, y + 12 * (t.m1 - .5)), q["dorso"], min(q["rug"] + .12, .6), CHAPA_METAL, forte=.15)
+    f = np.minimum(FIO, .42 * w)
+    h = np.maximum(w - f - NV - 4, 6)                                        # entre o nervo e o gume
+    if n == 2:                                                               # carepa que descasca e três rebites na raiz: tudo pintado
+        t.por(lam * .6 * sd(.54, .60, .6 * t.m1 + .4 * t.m2), "#23262B", .66, CHAPA_METAL)
+        for a, b in ((62, 34), (62, 76), (104, 40)):
+            r = np.hypot(x - a, y - b)
+            t.por(lam * sd(9.4, 7.8, r), "#141517", .7, 1)
+            t.por(lam * sd(7.2, 6.4, r), "#A4A9AF", .34, .4)
+    if n == 3:                                                               # um sulco cinzento, a seguir a curva
+        meio = NV + 4 + h * .5
+        t.por(lam * faixa(y, meio - 4.5, meio + 4.5) * sd(46, 56, x) * sd(fim - 190, fim - 215, x), "#6A727D", .36, CHAPA_METAL, forte=.1)
+    if n == 4:                                                               # trepadeira de ouro entre o nervo e o gume, com filete
+        v = np.clip((y - NV - 4) / h * 66, -9, 75)
+        t.por(lam * NB.trepadeira(x, v, 66, None, 12, passo=27.0) * sd(24, 34, x) * sd(fim - 130, fim - 155, x) * (y > NV + 2), "#D2A24C", .28, .6, forte=.12)
+        t.por(lam * faixa(y, w - f - 5.4, w - f - 2.0) * sd(24, 34, x), "#D2A24C", .28, .6, forte=.1)
     if n in LUZ:
-        topo, alt, fim = ESCRITA
+        topo, acaba = NV + 5, fim_da_escrita()
         d = desenho_da_luz(t)
         cor, _ = LUZ[n]
         if n == 5:                                                           # a faixa de esmalte, com filete de prata a fechá-la
-            f = lam * faixa(y, topo - 4, topo + alt + 3) * sd(16, 20, x) * sd(fim + 12, fim + 6, x)
-            t.por(f, "#12363A", .25, 0, forte=.15)
-            t.por(lam * faixa(y, topo + alt + 3, topo + alt + 9) * sd(16, 20, x) * sd(fim + 12, fim + 6, x), "#FBFDFF", .2, 1, forte=.1)
+            f5 = lam * sd(12, 16, x) * sd(acaba + 12, acaba + 8, x)
+            t.por(f5 * faixa(y, NV - 6, topo + LETRA + 4), "#12363A", .25, 0, forte=.15)
+            t.por(f5 * faixa(y, topo + LETRA + 4, topo + LETRA + 8), "#FBFDFF", .2, 1, forte=.1)
         else:                                                                # duas rachas que descem da escrita para o gume
             r = np.full(t.n, 99.0)
-            for c, a, b in ((210, .55, 0), (505, -.4, 2)):
-                r = np.minimum(r, np.abs(x - c - a * (y - 30) - 6 * np.sin(y / 9 + b) - 2.5 * np.sin(y / 3.1)) - 4.2 * sd(w - 2, w * .45, y))
-            t.por(lam * sd(1.4, -.2, r) * sd(26, 32, y), "#050407", .8, 0, forte=.05)
-            t.por(lam * sd(-.7, -1.6, r) * sd(28, 36, y), "#9A4DFF", .5, 0, forte=.05)
-        t.por(lam * .7 * sd(4.5, .5, d), {5: "#0F7F66", 6: "#3A1C66"}[n], .4, 0, forte=.05)
+            for c, a, b in ((210, .45, 0), (450, -.35, 2)):
+                r = np.minimum(r, np.abs(x - c - a * (y - 40) - 6 * np.sin(y / 9 + b) - 2.5 * np.sin(y / 3.1)) - 4.6 * sd(w, w * .35, y))
+            t.por(lam * sd(1.6, 0, r) * sd(NV + 2, NV + 8, y), "#050407", .8, 0, forte=.05)
+            t.por(lam * sd(-.5, -1.4, r) * sd(NV + 4, NV + 12, y), "#9A4DFF", .5, 0, forte=.05)
+        t.por(lam * .75 * sd(4.5, .5, d), {5: "#0F7F66", 6: "#3A1C66"}[n], .4, 0, forte=.05)
         t.por(lam * sd(.5, -.5, d), cor, .4, 0, forte=.05)
+    t.cor[lam] *= (1 - .45 * raiz_do_nervo(y))[lam][:, None]
     t.por(fio, q["fio"], {3: .16, 5: .18}.get(n, .28), 1 - GUME_FOSCO, forte=.1)
-    t.por(ner, q["nervo"], q["nervo_rug"], 1, forte=.2, quina=q.get("nervo_quina", q["quina"]), quina_mm=1.6)
+    t.por(ner, q["nervo"], q["nervo_rug"], CHAPA_METAL, forte=.2, quina=q.get("nervo_quina", q["quina"]), quina_mm=1.6)
+    t.cor[lam] *= (1 - .45 * np.exp(-(np.abs(y - (w - f)) / 1.2) ** 1.5))[lam][:, None]              # o vinco do bisel, para se ler sem reflexo
     # ---- argola, gancho, sino
     arg = t.e("argola")
-    t.por(ferro, q["anel"] if n != 5 else "#93A9B0", .34, 1, forte=.3, quina=q["quina"])
-    t.por(t.sup == "bronze", q["sino"], {2: .48, 6: .34}.get(n, .28), 1, forte=.3, quina=q["quina"])
+    t.por(ferro, q["anel"] if n != 5 else "#93A9B0", .34, .65, forte=.3, quina=q["quina"])
+    t.por(t.sup == "bronze", q["sino"], {2: .48, 6: .34}.get(n, .28), .65, forte=.3, quina=q["quina"])
     if n == 2:                                                               # cera escorrida na argola, e quatro rebites
         px, py, pz = t.g["caj_p"].T
         g = np.arctan2(py, px)
@@ -549,12 +591,84 @@ def tela(campos):
     return t
 
 
+def _do_desenho(campos):
+    """Matriz (4, 3) que leva os mm do desenho à T-pose, tirada dos campos da pintura."""
+    z = np.load(pathlib.Path(campos) / f"{NOME}.npz")
+    q = np.random.default_rng(1).choice(len(z["g_pos"]), 4000)
+    return np.linalg.lstsq(np.c_[z["g_caj_p"][q], np.ones(len(q))], z["g_pos"][q], rcond=None)[0]
+
+
+def _lamina_leve(m, campos, passos=36):
+    """A lâmina da leve é feita de novo, não reduzida: chapa e nervo numa casca só, com os passos repartidos pela curva. Reduzida, ganhava quinas.
+    `g`: 900 lê a chapa da cheia, 901 o nervo e o esporão."""
+    import leve_malha as M
+    st, p, _, A_, _, xs = linha_do_nervo()
+    fim = comprimento()
+    # passos: metade pelo comprimento, metade por quanto a linha vira
+    vira = np.r_[0, np.cumsum(np.abs(np.diff(np.unwrap(np.arctan2(*np.gradient(p, axis=0).T)))))]
+    k = np.flatnonzero((xs >= 0) & (xs <= fim - 12))
+    c = .5 * (xs[k] - xs[k[0]]) / np.ptp(xs[k]) + .5 * (vira[k] - vira[k[0]]) / (vira[k[-1]] - vira[k[0]])
+    ks = np.unique(np.r_[k[np.searchsorted(c, np.linspace(0, 1, passos - 1)).clip(0, len(k) - 1)], len(st) - 1])
+    P, F, g = [], [], []
+
+    def tubo(an, extra=(), tampa=None, grupo=None):
+        n, r = len(an), len(an[0])
+        V_, f = _loft(np.array(an))
+        V_ = np.vstack([V_[:-r], V_[-r:].mean(0)[None], np.array(extra).reshape(-1, 3)])                 # a ponta é um ponto só: em anel, a UV não abria
+        ult = (n - 1) * r
+        f = f[:ult * 2] if tampa is not None else f
+        q = np.array([grupo(x) for x in f]) if grupo else np.full(len(f), 901)
+        if tampa is not None:
+            f, q = tampa(f, q, ult + 1)
+        f = np.where((f >= ult) & (f < ult + r) & (f != ult), ult, f) if tampa is None else f
+        ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
+        f, q = f[ok], q[ok]
+        if (np.cross(V_[f[:, 1]] - V_[f[:, 0]], V_[f[:, 2]] - V_[f[:, 0]]) * (V_[f].mean(1) - V_.mean(0))).sum() < 0:
+            f = f[:, ::-1]
+        F.append(f + sum(map(len, P))), P.append(V_), g.append(q)
+
+    def uz(an):
+        return [CJ._uz(*q) for q in an]
+
+    def pe_do_nervo(i, w, f):
+        return min(.95 * A_[i], .8 * (w - f))
+    an = []
+    for i in ks:                                                             # quina, ombro, pé do nervo, vinco do gume, fio; e a volta pelo outro lado
+        x = float(np.clip(xs[i], 0, fim))
+        w, f = em(x)[2:4]
+        q, o, o2 = anel_do_nervo(i, [(-.52, 0), (.12, 1), (.12, -1)])
+        y = pe_do_nervo(i, w, f)
+        an.append(uz([q, o, na_chapa(x, y, 1), na_chapa(x, w - f, 1), na_chapa(x, w, 0), na_chapa(x, w - f, -1), na_chapa(x, y, -1), o2]))
+    w, f = em(float(max(xs[ks[0]], 0)))[2:4]
+    meio = [na_chapa(float(max(xs[ks[0]], 0)), y, k) for k in (1, -1) for y in (.45 * (w - f),)]
+
+    def calcanhar(f, q, n):
+        """Tampa cavada: mais um ponto a meio de cada face, só no calcanhar."""
+        ult = n - 1
+        f = np.where((f >= ult) & (f < ult + 8), ult, f)
+        a, b = n, n + 1
+        fora = [tuple(x) in ((2, 3, 11), (5, 6, 14)) for x in f.tolist()]
+        assert sum(fora) == 2
+        novas = [(2, a, 11), (a, 3, 11), (5, b, 14), (b, 6, 14)]
+        tampa = [(0, 7, 1), (1, 7, 6), (1, 6, 2), (2, 6, b), (2, b, a), (a, b, 5), (a, 5, 3), (3, 5, 4)]
+        return np.vstack([f[~np.array(fora)], novas, tampa]), np.r_[q[~np.array(fora)], [900] * 4, [901] * 3, [900] * 5]
+    tubo(an, uz(meio), calcanhar, lambda x: 901 if set((x % 8).tolist()) <= {0, 1, 2, 6, 7} else 900)
+    pe = [int(np.searchsorted(st, a)) for a in (58, 92, 124)]                # o espigão, da argola até a chapa o tapar
+    tubo([uz(anel_do_nervo(i, [(-.45, 0), (.25, 1), (.95, 0), (.25, -1)])) for i in pe])
+    tubo([uz(anel_do_esporao(f, [(0, 0), (.32, 1), (1, 0), (.32, -1)])) for f in (.04, .2, .36, .52, .68, .84, 1)])
+    A = _do_desenho(campos)
+    V_, F = np.c_[np.concatenate(P), np.ones(sum(map(len, P)))] @ A, np.concatenate(F)
+    if np.linalg.det(A[:3]) < 0:
+        F = F[:, ::-1]
+    r = M.Malha(V_, F, np.repeat(m.W[m.F[0, 0]][None], len(V_), 0))
+    r.g = np.concatenate(g)
+    return r
+
+
 def _voltas(m, campos, corda):
     """As seis voltas de corda, na leve: uma manga oval de 72 triângulos que lê o relevo delas. Reduzidas, viravam palha."""
     import leve_malha as M
-    z = np.load(pathlib.Path(campos) / f"{NOME}.npz")
-    q = np.random.default_rng(1).choice(len(z["g_pos"]), 4000)
-    A = np.linalg.lstsq(np.c_[z["g_caj_p"][q], np.ones(len(q))], z["g_pos"][q], rcond=None)[0]                       # desenho -> T-pose
+    A = _do_desenho(campos)
     a, b = CJ.U_XY / np.hypot(*CJ.U_XY)
     U, W, n = np.array([a, b, 0]), np.array([-b, a, 0]), 12
     P = []
@@ -584,25 +698,26 @@ def fazer_leve(a):
     corda = nm == "corda"
     il = m.ilhas()
     ponta = corda & (np.bincount(il)[il] < .3 * corda.sum())
-    vis = L.sem_retalhos(m, M.crescer(m, L.faces_vistas(g, m, NOME, outra=corpo, passo=.8))) & ~corda
+    vis = L.sem_retalhos(m, M.crescer(m, L.faces_vistas(g, m, NOME, outra=corpo, passo=.8))) & ~corda & ~np.isin(nm, DA_LAMINA)
     m.g = il + 1
     m.g[corda] = 0
+    m.g[nm == "lamina"], m.g[np.isin(nm, ("nervo", "esporao"))] = 900, 901
     pr = L.chave_poses(gc)
     nt = L.guardado(f"nota_{NOME}", m, lambda: M.nota(m, pr[::2], outra=corpo))
     voltas = _voltas(m, a.campos, corda & ~ponta)
-    guarda = np.select([nm == k for k in GUARDA], list(GUARDA.values()), 0.0)
-    b = M.reduzir(m.faces(vis), TRIS - len(voltas.F) - ponta.sum(), pr[:4], guarda=guarda[vis], peso=np.clip(nt[vis] * 4, .12, 1))
+    lisa = _lamina_leve(m, a.campos)
+    b = M.reduzir(m.faces(vis), TRIS - len(voltas.F) - ponta.sum() - len(lisa.F), pr[:4], peso=np.clip(nt[vis] * 4, .12, 1))
     b.g = L.da_ilha(m, b)
     fim = m.faces(ponta)
     voltas.g, fim.g = np.zeros(len(voltas.F), int), np.zeros(len(fim.F), int)
-    gs = np.concatenate([b.g, voltas.g, fim.g])
-    b = M.somar([b, voltas, fim])
+    gs = np.concatenate([b.g, voltas.g, fim.g, lisa.g])
+    b = M.somar([b, voltas, fim, lisa])
     b.g = gs
     nb = M.nota(b, pr[::2], outra=corpo)
-    fora = M.coladas(b, nb)
+    fora = M.coladas(b, nb) & (np.arange(len(b.F)) < len(b.F) - len(lisa.F))
     b, nb = b.faces(~fora), nb[~fora]
     nl = LB.nomes_das_faces(b, a.campos, NOME)
-    dens = np.clip(nb / .2, .3, 1) * np.where(np.isin(nl, ("lamina", "nervo")), 1.25, 1)
+    dens = np.clip(nb / .2, .3, 1) * np.where(np.isin(nl, DA_LAMINA), 1.25, 1)
     print("[gadanha] leve", {k: int((nl == k).sum()) for k in np.unique(nl)})
     r = L.terminar(g, m, b, dens, None, pasta / f"{NOME}.glb", NOME, 512, especular=.3, q=(87, 82, 80, 86))
     print("[gadanha] leve", r)
@@ -655,7 +770,8 @@ def fazer_niveis(a):
 
 
 ORM = {2: 2, 3: 3, 4: 3, 5: 3, 6: 2}                                         # de que nível é a imagem de brilho e metal: só duas, para pesar menos
-TRIS, GUARDA = 2360, {"lamina": .75, "nervo": .45}                              # triângulos da leve; quanto cada parte guarda da cheia
+DA_LAMINA = ("lamina", "nervo", "esporao")
+TRIS = 2390                                                                  # triângulos da leve, com a lâmina, que é feita à parte
 
 
 if __name__ == "__main__":
@@ -674,7 +790,7 @@ if __name__ == "__main__":
         gerar(a_.base, a_.saida, a_.campos, a_.cru)
         if a_.campos and not a_.cru:                                         # a imagem de luz da cheia sai dos mesmos campos
             t_ = tela(a_.campos)
-            por_luz((pathlib.Path(a_.saida) if a_.saida else AQUI / "glb") / f"{NOME}.glb", _jpg(t_.imagem(t_.luz) ** (1 / 2.2), 90, vira=True))
+            por_luz((pathlib.Path(a_.saida) if a_.saida else AQUI / "glb") / f"{NOME}.glb", _jpg(t_.imagem(t_.luz) ** (1 / 2.2), 90))
     if a_.leve:
         fazer_leve(a_)
     if a_.receitas:
