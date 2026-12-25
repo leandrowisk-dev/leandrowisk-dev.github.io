@@ -2132,6 +2132,9 @@ def exportar(ficha, trab, mapas, destino, versao):
                               export_image_format="AUTO", export_attributes=False, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_frame_step=1, export_anim_slide_to_zero=True,
                               export_optimize_animation_size=True, export_reset_pose_bones=True, export_def_bones=False)
     _sem_escala(destino / f"{nome}.glb")
+    if versao == "leve" and getattr(ficha, "dedos_leve", 0):                             # opcional: graus de erro aceites ao tirar chaves de dedo
+        from .enxuto import rarear_dedos
+        rarear_dedos(destino / f"{nome}.glb", ficha.dedos_leve)
     for x in (".glb", ".fbx"):
         _limpo(destino / (nome + x))
     print("  ações:", AB.acoes_do_glb(destino / f"{nome}.glb"))
@@ -2232,7 +2235,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     qs = list(range(f0, f1 + (0 if nome in LOOPS else 1), passo))
     larg, alvo = _enquadra(ficha, nome)
     if vista == "alto":
-        alvo = (alvo[0], alvo[1] - .05, alvo[2] - .15)
+        larg, alvo = ficha.quadro.get(nome + "_alto", (larg, (alvo[0], alvo[1] - .05, alvo[2] - .15)))      # quadro só da vista de cima, se a ação precisar
     tmp = pathlib.Path(tmp) / f"_{ficha.slug}_{nome}_{vista}.png"
     quad, s = [], bpy.context.scene
     for q in qs:
