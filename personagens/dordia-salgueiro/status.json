@@ -38,9 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-25T05:13:03+00:00",
-      "estado": "em_andamento",
-      "nota": "Nove ações"
+      "estado": "correcao",
+      "nota": "Oito ações prontas; na queda, o véu tem de cair com peso"
     }
   },
-  "atualizado": "2026-12-25T05:13:03+00:00"
+  "atualizado": "2026-12-25T09:53:19+00:00",
+  "rodada": 2
 }

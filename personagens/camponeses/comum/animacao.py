@@ -625,7 +625,7 @@ class Corpo:
         liso = op.get("liso", liso)
         if semente is None:
             # caminho mais barato por uma grade (programação dinâmica): evita o vale errado, com o braço do outro lado do peito
-            g = np.array([(a, b, c) for a in (range(-168, 169, 14) if op.get("largo") else range(-84, 85, 14)) for b in (-20, -10, 0, 10, 20) for c in range(-105, 106, 15)], float)
+            g = np.array([(a, b, c) for a in (range(op["gira"][0], op["gira"][1] + 1, 14) if op.get("gira") else range(-168, 169, 14) if op.get("largo") else range(-84, 85, 14)) for b in (-20, -10, 0, 10, 20) for c in range(-105, 106, 15)], float)
             n = len(g)
             pulo = (((g[:, None] - g[None]) / (12, 8, 12)) ** 2).sum(2)
             tot, de, tz = None, [], None
@@ -1030,10 +1030,11 @@ class Cena:
                     p = np.tile(np.median(p, 0), (T, 1))
             else:
                 f = self.b_idle[l]
-                p = self.K.resolver_braco(D, M, r, self.op(l, **kw), f[0], None if sai < 0 else f[0], liso=liso)
+                fim = f + [self.op(l, **kw).get("gira", (0, 0, 0))[2], 0, 0]      # opcional `gira` = {lado: (de, até, fim)}: a mão dá a volta inteira no cabo sem saltar em ±180 graus
+                p = self.K.resolver_braco(D, M, r, self.op(l, **kw), f[0], None if sai < 0 else fim[0], liso=liso)
                 if sai > 0:
                     w = suave(T - 1 - sai, T - 1, np.arange(T))[:, None]
-                    p = p * (1 - w) + w * f[(np.arange(T) - (T - 1)) % (len(f) - 1)]
+                    p = p * (1 - w) + w * fim[(np.arange(T) - (T - 1)) % (len(f) - 1)]
             out[l] = p
         return out
 
@@ -1072,10 +1073,11 @@ class Cena:
                     b[l] = self.K.resolver_braco(D, M, self.ref[l], self.op(l, **{k: v for k, v in kw.items() if k != "so_no_cabo"}), ciclo=True, semente=b[l])
                     continue
                 f = self.b_idle[l]
-                p = self.K.resolver_braco(D, M, self.ref[l], self.op(l, **{k: v for k, v in kw.items() if k != "so_no_cabo"}), f[0], None if sai < 0 else f[0], semente=b[l])
+                fim = f + [self.op(l, **kw).get("gira", (0, 0, 0))[2], 0, 0]
+                p = self.K.resolver_braco(D, M, self.ref[l], self.op(l, **{k: v for k, v in kw.items() if k != "so_no_cabo"}), f[0], None if sai < 0 else fim[0], semente=b[l])
                 if sai > 0:
                     k = suave(T - 1 - sai, T - 1, np.arange(T))[:, None]
-                    p = p * (1 - k) + k * f[(np.arange(T) - (T - 1)) % (len(f) - 1)]
+                    p = p * (1 - k) + k * fim[(np.arange(T) - (T - 1)) % (len(f) - 1)]
                 b[l] = p
         return b
 
@@ -1237,9 +1239,9 @@ class Cena:
                 C["tor" + k] = N * (1 - w[:, None]) + B * w[:, None]
         return C
 
-    def leva_joelho(self, C, k, q0, q1, bacia=False):
+    def leva_joelho(self, C, k, q0, q1, bacia=False, curto=False):
         """Entre dois quadros já resolvidos, leva a perna pelo joelho: ele vai rente ao chão de um lugar ao outro e a canela gira com ele.
-        `bacia`: o quadril dá a volta nesse joelho, com a coxa no comprimento dela."""
+        `bacia`: o quadril dá a volta nesse joelho, com a coxa no comprimento dela. `curto`: a canela gira pelo lado mais curto, em vez de pelos ângulos como vêm."""
         l, c, q = {"L": "Left", "R": "Right"}[k], self.m.cab, np.arange(1, C.T + 1)
         M, _, _ = self.corpo(C)
         K, A = (apl(M[P + l + n], c[P + l + n])[:, 0] for n in ("Leg", "Foot"))
@@ -1248,6 +1250,7 @@ class Cena:
         d = A - K
         L2 = np.linalg.norm(d[q0 - 1])
         a, b = np.arctan2(d[q0 - 1, 1], d[q0 - 1, 0]), np.arctan2(d[q1 - 1, 1], d[q1 - 1, 0])
+        b = a + (b - a + math.pi) % (2 * math.pi) - math.pi if curto else b
         a, z = a + (b - a) * w, d[q0 - 1, 2] * (1 - w) + d[q1 - 1, 2] * w
         r = np.sqrt(np.maximum(L2 ** 2 - z ** 2, 0))
         K2 = K[q0 - 1] * (1 - w[:, None]) + K[q1 - 1] * w[:, None]
