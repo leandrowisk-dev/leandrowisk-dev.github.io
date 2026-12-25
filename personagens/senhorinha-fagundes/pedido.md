@@ -24,3 +24,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24 — Props aprovados pelo Diretor, com as medidas do `props.md`. Falta provar no corpo.
 - 2026-12-25: modelo aprovado pelo Diretor (16 694 e 4 972 triângulos). Aceites os desvios do design: ombros do lenço com 663 mm, V mais cheio e as posições da vara provadas pelo Modelador (`attack`: pé da vara em (-640, 1175, 1080) no 12 e (-500, 789, 1080) no 19; `call_group`: palma direita em (-245, -330, 1390) no 24). Na `death`, assentar a saia de trás. Vai à pintura.
 - 2026-12-25: materiais aprovados pelo Diretor, cheia e leve. Vai ao Animador. Para o fim: fresta fina no V da cintura da leve; ponta do corpete junto da nuca, deitada.
+- 2026-12-25: última rodada aceite pelo Diretor (estocada com 1,71 m de alcance, `hit` mais forte, morte acertada). Guardada; falta só a revisão final, quando o jogo a pedir ou o Revisor estiver livre.
