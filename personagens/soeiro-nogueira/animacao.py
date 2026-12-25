@@ -532,11 +532,26 @@ FIM = dict(quadril=(.10, .05, -.844), quadril_r=(71.1, 61.52, 95.69), sp0=(5.21,
            torL=(-.545, -.656, .055), rpeL=eixos((-.62, -.784, -.07), (.78, -.62, -.10), 32), jdL=(.75, -.60, -.05), torR=(-.250, -.720, .060), rpeR=eixos((-.805, -.59, 0), (.59, -.805, -.15), 30), jdR=(.82, -.31, -.47))
 
 
+PASSA_D = (39, 53)
+ARCO_E = (49.5, 1., 22)
+
 # a esquerda escapa, abre para o lado, a palma bate no chão, o cotovelo cede e o braço fica dobrado atrás dele
 CHAO = dict(segue=True, pal=(0, 0, -1), vira=1.2)
 QUEDA_E = [(41, dict(U=(.50, -.72, -.45), dobra=42)), (43, dict(U=(.80, -.50, -.36), dobra=36, mao=(.56, -.16, .11), pal=(0, 0, -1), vira=.4)), (44, dict(CHAO, mao=(.60, -.10, .046), ded=(.3, -.95, -.05))),
            (45, dict(CHAO, mao=(.62, -.02, .030), ded=(.5, -.86, 0))), (46, dict(CHAO, mao=(.64, .10, .030), ded=(.75, -.66, 0))), (47, dict(CHAO, mao=(.65, .26, .034), ded=(.95, -.3, 0))),
-           (48.4, dict(CHAO, mao=(.57, .47, .050), ded=(.95, .3, 0))), (51, dict(U=(.93, .2, -.3), roda=60, dobra=60, prona=-48, flete=14, desvia=8, mao=(.30, .74, .130), cot=.11, manso=.6)), (54, dict(U=(.93, .2, -.3), roda=60, dobra=70, mao=(.12, .72, .072), pal=(0, 0, 1), vira=1.2, cot=.084)), (78, None)]
+           (48.3, dict(CHAO, mao=(.56, .48, .085), ded=(.95, .3, -.1), manso=.3)), (52, dict(U=(.93, .2, -.3), roda=60, dobra=60, prona=-48, flete=14, desvia=8, mao=(.30, .74, .170), cot=.11, manso=.6)), (55, dict(U=(.93, .2, -.3), roda=60, dobra=70, mao=(.12, .72, .072), pal=(0, 0, 1), vira=1.2, cot=.084)), (78, None)]
+
+
+def braco_mais_alto(c, M, l, meio, largo, graus):
+    """O braço `l` levanta-se do ombro `graus` à volta do quadro `meio`: enquanto o ombro gira depressa, a mão passa por cima do chão também entre dois quadros."""
+    m, q = c.m, np.arange(1, len(M[A.P + "Hips"]) + 1)
+    S, H = (A.apl(M[A.P + l + n], m.cab[A.P + l + n]).reshape(-1, 3) for n in ("Arm", "Hand"))
+    g = graus * np.exp(-(((q - meio) / largo) ** 2) / 2) * (np.abs(q - meio) < 3.2 * largo)
+    R = A.eixo_ang(A.nrm(np.cross((H - S) * [1, 1, 0], [0, 0, 1.])), g)
+    G = A.afim(R, S - vez(R, S))
+    for o in m.ossos:
+        if o in (A.P + l + "Arm", A.P + l + "ForeArm") or o.startswith(A.P + l + "Hand"):
+            M[o] = G @ M[o]
 
 
 def morrer(c):
@@ -600,14 +615,26 @@ def morrer(c):
     C.chaves("palR", (1, (.7, .5, -.2)), (41, (.7, .5, -.2)), (47, (.3, -.2, -.9)), (53, (.05, 0, -1)), (T, (.05, 0, -1)))
     C.solto = {"Left": AR.Solto((37, 41), QUEDA_E)}
     pouso.deita(C, 38, 50, FIM, cabeca=4)
+    cede = np.interp(q, (1, 48, 49, 50, 51, 52, 53, T), (1, 48, 48.9, 49.5, 49.8, 49.95, 50, T))        # o corpo bate e ainda cede uns quadros: não para de repente
+    for k in FIM:
+        if k not in ("pesc", "cabeca"):
+            C[k] = np.stack([np.interp(cede, q, x) for x in C[k].T], 1)
     c.assentar(C, [p for p in CORPO if not p.startswith("manga")] + ["corda"], 22, colar=54)
-    c.fixar_joelhos(C, {"R": (24, 43, (-.165, .035, .068), (.02, 1), .110)}, entra=5, sai=4)
+    c.fixar_joelhos(C, {"R": (24, 40, (-.165, .035, .068), (.02, 1), .110)}, entra=5, sai=6)
+    h = (suave(38, 41, q) * (1 - suave(49, 53, q)))[:, None]
+    C["quadril"] = C["quadril"] * (1 - h) + A.gauss(C["quadril"], 1.6) * h        # ao largar o joelho a bacia desce repartida, não de uma vez
+    c.leva_joelho(C, "R", *PASSA_D, curto=True, bacia=True)                                              # a perna de trás passa pela direita dele: o joelho rente ao chão, a canela a girar por fora
     C.pano = dict(sai=0, chao=(50, 60))
     C.chapeu = (44, 56, 64)
     M, rel = c.acao(C, entra=3, sai=-1, chao=.045, chao_pano=40, quieto=60, lat=(-60, 95), largo="LR", solto=np.array([110., 14, 80]), humano=2, dobra=50,
                     saia=dict(passos=3, mole=.5 * suave(6, 20, q) + .5 * suave(44, 50, q), ar=.8, veste=90 * suave(5, 12, q) + 910 * suave(46, 56, q), depois=(suave(43, 48, q), dict(chao=900000., escala=1., escala_armado=1., lim_e=(-.5, .45), lim_d=.18, desl=5.)),
                               k=dict(toca=60000., chao=160000., escala=4., escala_armado=4., lim_e=(-.15, .45), lim_d=.14, desl=20., prega=60.)))
-    return com_couro(c, (M, rel), -1, 20. * (1 - suave(38, 46, q)), depois=(suave(44, 50, q), dict(amassa=60., murcho=30., escala=2., escala_armado=2.)))
+    M, rel = com_couro(c, (M, rel), -1, 20. * (1 - suave(38, 46, q)), depois=(suave(44, 50, q), dict(amassa=60., murcho=30., escala=2., escala_armado=2.)))
+    braco_mais_alto(c, M, "Left", *ARCO_E)
+    w = suave(51, 66, q)[:, None, None]
+    for o in (*PE.TUNICA, *ABAS):                                                # corpo parado, pano parado: a ponta não fica a tremer
+        M[o] = M[o] * (1 - w) + M[o][-1:] * w
+    return M, rel
 
 
 def _livre(n, T):
@@ -855,7 +882,7 @@ FICHA = A.Ficha(
         A.Grupo([A.Painel("sec_capa_F", (0, -1), 50, w=9.5, z=.42, lado=6), A.Painel("sec_capa_T", (0, 1), 50, w=9.5, z=.42, lado=6)], ["capa"], ["tunica_corpo", "tunica_cintura"], .003, alav=.05)],
     brisa=lambda T: np.c_[onda(T, (1, .4, .1), (3, .25, .4)), onda(T, (1, .35, 0), (2, .25, .2)), np.zeros(T)],
     sem_mao=lambda n, T: _livre(n, T), acerto_malha=avesso_curto, acerto_depois=roupa_junta, acerto_idle=couro_idle,
-    quadro={n: (2.95, (-.05, -.10, 1.25)) for n in ("idle-loop", "walk-loop", "run-loop", "hit")} | {"attack": (3.6, (-.05, -.45, 1.35)), "alert": (3.3, (-.05, -.35, 1.25)), "order": (3.9, (-.05, -.30, 1.55)), "death": (3.4, (-.1, -.3, .8))},
+    quadro={n: (2.95, (-.05, -.10, 1.25)) for n in ("idle-loop", "walk-loop", "run-loop", "hit")} | {"attack": (3.6, (-.05, -.45, 1.35)), "alert": (3.3, (-.05, -.35, 1.25)), "order": (3.9, (-.05, -.30, 1.55)), "death": (3.4, (-.1, -.3, .8)), "death_alto": (4.0, (-.54, -.16, .4))},
     poses_rig=[("idle-loop", 1), ("walk-loop", 6), ("run-loop", 5), ("attack", 12), ("attack", 21), ("alert", 14), ("order", 24), ("order", 38), ("death", 78)],
     saia=dict(cima=PE.TUNICA[:4], baixo=PE.TUNICA[4:], pano=SAIA, toca=SAIA, pernas=["calca_E", "calca_D", "bota_E", "bota_D"], coxa=.095, joelho=.066, quadril=.115, folga=.012),
     medir=dict(apoios=dict(pe_D=(["bota_D"], ["RightFoot", "RightToeBase"], 8, 9)),

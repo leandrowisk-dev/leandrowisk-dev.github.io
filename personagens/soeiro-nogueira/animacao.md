@@ -12,7 +12,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `hit` | 1–16 | 0,50 | não | 0 | o ombro do couro leva o golpe no 3; a vara salta na almofada e bate de volta no 6 |
 | `alert` | 1–36 | 1,17 | não | 0 (pé D recua e volta) | **a cabeça vira para o inimigo até o 4 (0,10 s)**, o corpo recua; **vara apontada à garganta dele, a duas mãos, no 12 (0,37 s)**; segura até o 23 (0,73 s) |
 | `order` | 1–58 | 1,90 | não | 0 | **a vara bate no chão no 8 (0,23 s) e no 13 (0,40 s)**; no alto no 23 (0,73 s), pano aberto; **a ordem vale no 36 (1,17 s)**, com a vara apontada; segura até o 46 (1,50 s) |
-| `death` | 1–78 | 2,57 | não, segure o fim | 0 | crava a vara no 8 e agarra-se a ela; joelho D no chão no 24; levanta o queixo e conta os seus 29–36; a esquerda escapa no 38, apara a queda no 45 e cede; cabeça no chão ~52; a vara bate no 52, o chapéu no 56 e para no 64; corpo parado do 64 em diante |
+| `death` | 1–78 | 2,57 | não, segure o fim | 0 | crava a vara no 8 e agarra-se a ela; joelho D no chão no 24; levanta o queixo e conta os seus 29–36; a esquerda escapa no 38, apara a queda no 45 e cede; do 39 ao 53 a perna direita passa de trás para a frente, com o joelho rente ao chão; o corpo bate no ~50 e assenta até ao 53; a vara bate no 52, o chapéu no 56 e para no 64; tudo parado do 65 em diante |
 
 - **Aviso do `attack`:** a pose armada dura 0,30 s e não está morta: o peso ainda desce para o pé de trás e a ponta recua 11 cm. Para segurar mais, pare no **13 (0,40 s)** ou toque o 8–15 mais devagar.
   O pedido era acertar em 0,60 s; ficou em **0,67 s**, porque a subida já está em 0,23 s e menos que isso não se lê.
@@ -42,7 +42,10 @@ bacia 20 / 19, joelhos 23 e 18 / 28 e 21, pés 1 / 1, mão D 0 / 1. Está deitad
 
 Braços (`comum/bracos.py`): `idle-loop`, `walk-loop` e `hit` ficam dentro do alcance humano. Fora do limite: `run-loop`, punho esquerdo de lado a 36° (limite 32°) no 13 e 14; `order`, punho direito de lado até 55° (limite 45°) do 21 ao 33, com a vara a prumo acima da cabeça;
 `attack`, punho direito de lado até 55° na pose armada (7 a 18) e antebraço direito torcido a 89° (limite 85°) no 18 e 19; `alert`, punho direito de lado a 49° no 11 e 12; `death`, o mesmo punho a 50° do 28 ao 31.
-No golpe e na queda há juntas que correm mais de 30° num quadro. Na `death` o ombro esquerdo torce 98° num quadro (49).
+No golpe e na queda há juntas que correm mais de 30° num quadro. Na `death` o ombro esquerdo torce 112° e corre 66° num quadro.
+
+Passo por quadro na `death` (juntas, igual nas duas versões): pé direito até 189 mm (46), joelho direito 80 (5), pé esquerdo 73 (43), joelho esquerdo 70 (43), bacia 51 (46), cabeça 140 (44). A meio de dois quadros, do 38 ao 50, o ponto mais baixo fica a 11 / 10 mm dentro do chão (o pé da vara, no 45); o corpo, a 4 mm.
+O pano (túnica e capa) para no 65 e não mexe mais.
 
 ### O que pende
 | Ação | Tiras do pano de sinal: ângulo mais alto (0 = horizonte) | Atravessam o corpo? |
@@ -67,7 +70,7 @@ O `base` ajusta a cópia de trabalho (`roupa_junta`, em `animacao.py`), sem muda
 O `_mixamo.fbx` não passa por isso e continua como estava.
 
 Fraco ou simplificado:
-- `death`, 45–49: a coxa direita passa pela túnica (72 / 54 mm no 47) e, no 46 a 49, vê-se uma ponta da túnica entre a capa e a almofada; dois a cinco quadros, no meio da queda.
+- `death`, 43–46: a ponta da frente da túnica amarrota-se entre a coxa e a mão direita, com lascas do avesso à vista; quatro quadros, só de perto. A coxa já não sai pelo pano.
 - `death`, fim: a capa faz ponte entre as costas e o braço de cima, até uns 6 cm acima da túnica; a beira da túnica sobre a coxa é dura, com lascas do forro escuro por baixo dela, à vista só de perto e de frente.
 - `alert`: a ponta da frente da capa encosta na vara, como na tabela; no 28, de costas, duas lascas pequenas da manga no couro.
 - `order`, 17 a 48, visto de costas: o antebraço sai pela face do couro, à altura do cotovelo, em vez de sair por baixo da beira; a capa não tem ossos para se abrir ali. De frente e de cima não se nota.

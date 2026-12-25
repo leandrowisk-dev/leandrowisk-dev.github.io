@@ -38,16 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-24T21:53:10+00:00",
-      "estado": "correcao",
-      "nota": "Queda: a perna direita salta de um quadro para o outro"
+      "estado": "concluido",
+      "nota": "Queda corrigida: a perna passa sem salto",
+      "fim": "2026-12-25T10:39:17+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-25T08:31:17+00:00",
-      "estado": "concluido",
-      "nota": "Rodada 1: falta só um salto da perna na queda",
-      "fim": "2026-12-25T09:26:37+00:00"
+      "inicio": "2026-12-25T10:39:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada 2: conferindo a queda"
     }
   },
-  "atualizado": "2026-12-25T09:26:37+00:00",
+  "atualizado": "2026-12-25T10:39:17+00:00",
   "rodada": 3
 }
