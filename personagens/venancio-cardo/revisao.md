@@ -1,5 +1,43 @@
 # Venâncio Cardo — Revisão
 
+## Varinha refeita: `wand_1`, `wand_2`, `*_light-loop` e `drink_run` — 2026-12-25
+
+**Veredito:** APROVADO. Nada a corrigir em nenhum setor. O braço partido da primeira versão já não aparece. Há um ângulo que convém mostrar ao dono do projeto (observação 1).
+
+| Item | Veredito | Porquê |
+|---|---|---|
+| `wand_1` | **APROVADO** | Ombro, cotovelo, punho e dedos de gente nos 8 lados, também entre as poses fortes. Cotovelo de 120° a 26° e de volta; punho 30° e varinha a 18° do antebraço do princípio ao fim |
+| `wand_2` | **APROVADO** | O mesmo: estica até 26° e nunca encrava direito (a versão antiga ia a 2°). De frente é onde se lê pior (observação 1) |
+| `idle_light-loop`, `walk_light-loop`, `run_light-loop` | **APROVADO** | Guarda natural dos 8 lados: cotovelo em baixo, mão à frente do ombro, varinha a continuar o antebraço. Emenda do ciclo 0,0 mm |
+| Emendas | **APROVADO** | Com a guarda, 0,001 mm no começo e no fim. 1→2 e 2→1 a 0,35 s, vistas a meio da mistura: o braço passa sem dobrar ao contrário |
+| `drink_run` | **APROVADO** | A correção pedida está feita: cotovelo em baixo e junto do corpo, a 0° e a ±20°. O braço desce 0,86 a 0,91 do q 5 ao 14 (pedia-se 0,6). Bem com o cajado e a Foice, que fica a 190 mm ou mais do chão |
+| `drink` por cima dos três `*_light` | **APROVADO** | O frasco chega à boca nos três, a varinha fica quieta do outro lado |
+| Peça da Varinha, cheia e leve | **APROVADO** | Só rodou: 42,0° em volta da pega, resto de 0,0001 mm. UV, pesos, índices, imagens e material iguais. Os cinco dedos fecham no cabo |
+| Outras 19 ações do ficheiro | **IGUAIS** | Diferença 0 em todas as chaves, contra o commit 190f309 |
+| `inspecionar_glb.py` | **sem problemas** | 95 176 triângulos, 1,72 m, 91 ossos |
+
+### Conferido
+| Ponto | Resultado |
+|---|---|
+| Tempos | `wand_1` 0,70 s, `wand_2` 0,75 s. A 0,12 s o cotovelo já vai a 34° e 35°, a abrir; de 0,17 a 0,23 s segura; a 0,35 s a volta já começou |
+| Máscara (`Spine`) | As pernas e a barra seguem o ciclo sem tranco, em 4 fases do passo |
+| Pés | A andar e a correr são os do `walk-loop` e do `run-loop` (0,0 mm); parado não mexem |
+| Ponto do tiro | Está na ponta: 13 mm à frente do fim da peça e 18 mm do vértice mais próximo. A 11 mm por pixel são 1 a 2 pixels |
+| Varinha em `hit`, `dash` e `death`, a 11 mm por pixel | O indicador no cabo **não se nota**. Os 12 mm da ponta no chão **também não**. Com os dedos do `idle_light-loop` por cima, como manda o `animacao.md`, a mão fecha bem nas três, mesmo de perto |
+| Cantinho da manga esquerda | A malha **é antiga** (é o corte da ponta da manga, já descrito na secção seguinte). O que é novo é ver-se na guarda: o cotovelo esquerdo mudou 18 a 23 cm e vira a boca da manga para a câmera. De perto, a 90° e quase ao nível do chão, vê-se a abertura; a 42° e no tamanho do jogo **não se nota** |
+
+### Observações (não bloqueiam)
+1. **[Animador] Braço para baixo no ecrã.** A câmera olha de 42°: braço estendido na direção dela desenha-se para baixo. Acontece na `wand_2` vista de 0° a −20°, de 0,08 a 0,37 s, e na `wand_1` a −45°, de 0,15 a 0,37 s. A mão fica à altura
+   da cinta e a varinha aponta para os pés, embora no espaço a mão esteja, parado, só 7 a 11 cm abaixo do ombro. Não parece partido: a linha do ombro à ponta é contínua, e é para ali que o tiro vai. A `staff_bolt`, já aprovada, faz o mesmo. Mas é
+   parecido com a queixa antiga: **mostrar ao dono a `wand_2` de frente, em movimento e com a bola**, antes de a dar por fechada.
+2. **[Animador] `dash` com a Varinha:** do q 4 ao 13 a varinha faz 66 a 83° com o antebraço, à altura da anca. Vê-se a −45° e a −90°, durante 0,3 s, com o corpo todo baixo. Lê-se como corrida rasteira, não como defeito. Uma `dash` de arma curta resolvia.
+3. A 45° e a 90° o ombro direito fica atrás do capuz e o braço parece nascer dele. É da postura curvada, igual em todas as ações.
+
+**Vi em imagem** (42° com a lente do jogo, e de perto a 15, 20 e 30°): os dois tiros no parado dos 8 lados; a andar a 0° e −45° em 4 fases; a correr dos 8 lados em 2 fases; kits 0, 1, 3, 6 e 1b a andar; as cadeias 1→2 (parado e a correr) e 2→1 (parado e a andar);
+a guarda dos 8 lados; `drink`, `drink_run`, `hit`, `dash`, `death` e a manga.
+**Só medi:** tempos, ângulos do braço, emendas, pés, ponto do tiro, igualdade das outras ações e da peça, altura da Foice ao chão.
+**Não verifiquei:** as folgas em milímetros do `animacao.md` e do `LEIA.md` (nas imagens nada se atravessa); os tiros a andar de lado e de costas; kits 2, 4 e 5; `drink_run` com outros cajados e kits; engine nenhuma.
+
 ## Beber, tiro do cajado, Varinha, Livro proibido e frasco — 2026-12-25
 
 **Veredito do lote:** CORREÇÕES NECESSÁRIAS, uma só: o braço direito da `drink_run`. O resto está aprovado. A `wand_1` e a `wand_2` saíram desta ronda e não têm veredito.
