@@ -20,9 +20,15 @@
     },
     "materiais": {
       "inicio": "2026-12-25T13:41:17+00:00",
+      "estado": "concluido",
+      "nota": "Lã, couro remendado, vime e madeira; variações por máscara",
+      "fim": "2026-12-25T16:02:23+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-25T16:02:23+00:00",
       "estado": "em_andamento",
-      "nota": "Vime, couro, lã e madeira"
+      "nota": "Sete ações"
     }
   },
-  "atualizado": "2026-12-25T13:41:17+00:00"
+  "atualizado": "2026-12-25T16:02:23+00:00"
 }

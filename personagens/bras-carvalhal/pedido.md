@@ -21,3 +21,4 @@ Só adulto, e tem de ler como adulto mesmo de longe; sem sangue, sem sexualizaç
 - 2026-12-25: modelo aprovado pelo Diretor, cheia e leve. Vai aos Materiais.
 - 2026-12-25: decisões do Diretor: na corrida, o pau a 790 mm à frente fica; por agora só a carga de raios, num ficheiro só (as outras cargas, se o jogo pedir, saem como `.glb` à parte).
 - Para o fim: antebraço esquerdo à frente da cara ao armar o golpe (Animador); escuro por dentro da túnica com ele deitado de lado; faces invertidas em `props._fita`.
+- 2026-12-25: pintura aprovada pelo Diretor, cheia e leve. Variações de cor por máscara (36 combinações), por provar no Godot. Vai ao Animador.
