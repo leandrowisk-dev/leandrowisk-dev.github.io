@@ -12,9 +12,9 @@
       "fim": "2026-12-24T22:44:48+00:00"
     },
     "programador": {
-      "inicio": "2026-12-25T08:14:55+00:00",
+      "inicio": "2026-12-25T12:11:47+00:00",
       "estado": "em_andamento",
-      "nota": "Mortes do iniciante e árvore de habilidades"
+      "nota": "Árvore de habilidades: fatia 1 das builds"
     },
     "combate": {
       "inicio": "2026-12-24T16:02:57+00:00",
@@ -31,9 +31,9 @@
     "testador": {
       "inicio": "2026-12-25T07:56:38+00:00",
       "estado": "concluido",
-      "nota": "325 testes sem falha",
-      "fim": "2026-12-25T08:14:55+00:00"
+      "nota": "327 testes sem falha; página abre em 20 s",
+      "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T08:14:55+00:00"
+  "atualizado": "2026-12-25T12:11:47+00:00"
 }

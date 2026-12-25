@@ -46,7 +46,7 @@ def importar(jogo: str) -> list[str]:
 def testes(jogo: str) -> tuple[str, list[str], str]:
     codigo, texto = rodar_godot(
         ["--headless", "--path", projeto(jogo), "--fixed-fps", 60, "res://testes/rodar.tscn"],
-        SAIDA / jogo / "testes.log", usuario=SAIDA / jogo / "usuario")
+        SAIDA / jogo / "testes.log", 480, usuario=SAIDA / jogo / "usuario")
     falhas = [l for l in texto.splitlines() if l.startswith("FALHOU")] + erros_de(texto)
     resumo = next((l for l in texto.splitlines() if l.startswith("TESTES")), "não terminou")
     if codigo and not falhas:
