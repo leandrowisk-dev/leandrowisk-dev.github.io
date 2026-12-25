@@ -24,3 +24,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: nove ações entregues; o Diretor aprovou oito. A `death` volta: com ela sentada (20 a 42) o véu fica armado no ar, sem peso.
 - 2026-12-25: `death` corrigida (o véu cai e pousa); aceite pelo Diretor. Vai ao Revisor, com as nove ações.
 - 2026-12-25: Revisor, rodada 1: tudo aprovado menos a `death` do 45 ao 74 (os joelhos furam a saia). Volta ao Animador.
+- 2026-12-25: `death` corrigida, com a saia a cobrir os joelhos. Revisor, rodada 2: APROVADO. Ficha escrita. A câmera do jogo é a 42°.

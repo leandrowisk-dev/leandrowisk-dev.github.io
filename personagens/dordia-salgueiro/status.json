@@ -44,10 +44,17 @@
     },
     "revisor": {
       "inicio": "2026-12-25T14:22:41+00:00",
-      "estado": "em_andamento",
-      "nota": "Rodada 2: só a queda"
+      "estado": "aprovado",
+      "nota": "Rodada 2: aprovado",
+      "fim": "2026-12-25T15:20:14+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-25T15:20:14+00:00",
+      "fim": "2026-12-25T15:20:14+00:00",
+      "estado": "aprovado",
+      "nota": "Pronta para o jogo"
     }
   },
-  "atualizado": "2026-12-25T14:22:41+00:00",
+  "atualizado": "2026-12-25T15:20:14+00:00",
   "rodada": 4
 }

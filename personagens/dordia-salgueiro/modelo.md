@@ -1,4 +1,4 @@
-# Dórdia Salgueiro, "a que ficou no Vale": modelo
+# Dórdia Salgueiro, "a Ladainha" — Modelo 3D
 
 Mulher de véu largo de lençol, vela na palma e colar de nove tabuinhas. O corpo, a roupa e a colocação dos props estão em `pecas.py`; o véu em `veu.py`;
 as poses de prova em `pose.py`; prato, colar e matraca vêm de `props.py`. O resto vem de `../camponeses/comum/`. Corpo: dados CC0 do MakeHuman, só lidos.

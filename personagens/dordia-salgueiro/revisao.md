@@ -75,3 +75,44 @@ Os links das licenças não foram abertos.
 
 ### Para fechar a rodada 2
 Correção 1 na cheia e na leve (`.glb` e `.fbx`), `death.gif`, `death_alto.gif`, `rig_teste.png` e as frases do `animacao.md`.
+
+## Rodada 2 — 2026-12-25
+
+**Veredito:** APROVADO
+
+Os joelhos já não furam a saia, em nenhum quadro do 21 ao 74, na cheia e na leve. A queda ficou mais limpa também no véu e no prato.
+
+### Inspeção do modelo
+Sem problemas nas duas versões: 17 993 / 4 982 triângulos, 63 ossos, 4 influências; `.glb` 4 099 / 1 046 KB. Comparei com os arquivos da rodada 1, vértice a vértice, em todos os quadros: as outras oito ações são idênticas (0,000 mm).
+`.glb` e `.fbx` iguais nas nove, até 0,01 mm (oito ou mais quadros de cada).
+
+### O que mudou na `death`
+| | Antes, cheia / leve | Agora, cheia / leve |
+|---|---:|---:|
+| Perna à vista pelo pano, 21 a 74 (oito lados; 42° e 52°) | duas manchas, até 40 × 32 / 24 × 56 mm no fim | nada |
+| Manga pelo véu, de costas, 41 | 31 / 14 cm² | nada |
+| Manga pelo véu, de costas, 42 | 95 / 71 cm² | restos de uns 20 / menos de 8 cm², só nesse quadro |
+| Prato ao chão, do 37 em diante | 13 mm | 1 mm |
+| Véu dentro do chão, entre o 42 e o 43 | 42 / 39 mm | 12 / 11 mm |
+| Pior salto num quadro: pé, joelho, bacia | 50, 59, 69 mm | iguais |
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Joelhos e saia | ✅ | o pano cobre os joelhos e assenta com o corpo, sem tremer; do 62 em diante nada anda mais de 1 mm por quadro |
+| Calcanhares | ✅ | não se nota: 6 a 7 mm por quadro no máximo, menos de um ponto na escala do jogo, e lê-se como as pernas a esticar enquanto ela se deita. Os pés não saem do chão |
+| Cotovelo | ✅ | limpo no 41; no 42, uns pontos no véu durante um quadro. No 43 a manga já está fora da beira do pano. Na escala do jogo passa despercebido |
+| Véu e prato | ✅ | o véu vira por cima dos braços sem mergulhar no chão; o prato está pousado |
+| Pose final | ✅ | igual à aprovada, com a barra da frente mais fechada sobre as canelas |
+| GIFs e `rig_teste.png` | ✅ | são da queda nova |
+| `animacao.md` | ✅ | as medidas conferem com as minhas, salvo a observação 1 |
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `animacao.md`, linha da `death`:** o texto diz que os calcanhares escorregam do 41 ao 54. O esquerdo já se mexe do 27 ao 34, ao pousar a vela (até 3 mm por quadro), e recomeça no 36. Não se vê; é só acertar a frase.
+2. Continuam para o fim as observações 4 a 9 da rodada 1 (forro nos lados da saia, ponto da manga no `alert`, colar no `attack`, `modelo.md`, `design.md` e o ângulo da câmera).
+
+**O que olhei.** A 42°. Leve: de frente, 19 a 60, todos; de costas, 19 a 46, todos; de lado, um em cada dois do 21 ao 59; pose final de quatro lados, de perto. Cheia: de frente e de costas, um em cada quatro do 19 ao 71, e o 41 a 44 de perto.
+Não vi a cheia de lado em imagem: aí valem as medidas, feitas em todos os quadros do 19 ao 62, no 66 e no 74. Não testei na engine.
