@@ -81,3 +81,4 @@
 - 2026-12-25 — Livro proibido modelado e pintado, aceite pelo Diretor. **Não entra no jogo ainda:** com as ações de hoje fica pendurado de lado e corta a saia. Precisa de parado, andar e correr próprios, e de acertos em `dash`, `hit` e `death`; rascunho provado em `kits/provas/grimorio_acoes.py`.
 - 2026-12-25 — Frasco da poção de vida (forma A) modelado, com e sem rolha, e ícone do botão; aceite pelo Diretor.
 - 2026-12-25 — `wand_1` e `wand_2` prontas e aceites pelo Diretor. Vão ao Revisor com `drink`, `drink_run`, `staff_bolt`, a Varinha, o frasco e o Livro proibido.
+- 2026-12-25 — O usuário viu a folha da Varinha: "O braço dele quebrou?". O Diretor aprovara mal: `wand_1` e `wand_2` voltam ao Animador (ombro arrancado para a frente, mão à cintura, punho em V, manga esquerda solta). Saem da ronda do Revisor.
