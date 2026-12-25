@@ -240,3 +240,7 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
   - Foice de guerra = pintura 3 (aço): `arma_gadanha_t3_cor.jpg` e `_t3_orm.jpg`, **luz a força 0**. As outras pinturas podem sair do jogo (B1b, junto do visual único).
   - Frasco da poção: forma A, redonda, base de ferro, líquido vermelho; modelo e ícone PNG (256 e 96 px). O mesmo para as seis classes.
   - Da Cova aprovada em conceito, um visual; modelo só depois dos nove essenciais.
+- **`drink` pronta lá (2026-12-25; o Revisor ainda a vê; não testada em Godot):** `acoes/venancio_acoes.glb`, 21 ações; detalhes em `animacao.md`, "Beber". Efeito 0,25 s, cancela 0,40, dura 0,60; mistura 0,08 a entrar e 0,10 a sair.
+  - `drink`: por cima de parado, andar e `*_light`. Máscara: `LeftShoulder` e `Neck` com tudo abaixo, mais `sec_ombro_E1`, `sec_ombro_E2`, `sec_rosario_1` (24 ossos). Coluna fora.
+  - `drink_run`: por cima de `run-loop` com Cajado ou Foice; a mesma máscara mais `RightShoulder` e tudo abaixo (47).
+  - Não beber a meio de golpe a duas mãos. Frasco em `mixamorig:LeftHand`, bojo em (0,066; 0,085; 0) m, boca para +Z, visível de 0,06 a 0,51 s; até chegar o modelo, esfera vermelha.
