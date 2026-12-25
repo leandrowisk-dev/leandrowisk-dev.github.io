@@ -17,10 +17,10 @@
       "nota": "Árvore de habilidades: fatia 1 das builds"
     },
     "combate": {
-      "inicio": "2026-12-24T16:02:57+00:00",
+      "inicio": "2026-12-25T15:32:02+00:00",
       "estado": "concluido",
-      "nota": "Arqueira, Forcado e Padeira na luta",
-      "fim": "2026-12-24T21:14:10+00:00"
+      "nota": "Recomendação pronta: perto, média e longe nas 49 armas",
+      "fim": "2026-12-25T15:40:13+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -35,5 +35,5 @@
       "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T14:29:26+00:00"
+  "atualizado": "2026-12-25T15:40:13+00:00"
 }
