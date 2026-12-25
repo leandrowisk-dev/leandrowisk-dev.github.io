@@ -55,7 +55,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 A história do Caçador Sombrio (Nuno Teixedo) e o Livro de maldições estão em `classes.md`, seção 6.
 
-**Perto e longe (2026-12-25).** O usuário quer armas que batem de longe, como o Cajado e a Varinha. O Estúdio de Jogos está a rever o combate inteiro (mana, poção, roubo de vida; o calor de volta por golpe saiu). **Em espera até essa revisão:** `staff_bolt`, qualquer ação do Cajado e as ações da Varinha e do Grimório. Pode vir uma ação de beber e um frasco, com conceito primeiro.
+**Perto e longe (2026-12-25).** O usuário quer armas que batem de longe, como o Cajado e a Varinha. O Estúdio de Jogos está a rever o combate inteiro (mana no sistema do Diablo 4, poção de vida, roubo de vida só como atributo; o calor de volta por golpe saiu). **Em espera até essa revisão:** `staff_bolt`, qualquer ação do Cajado e as ações da Varinha e do Grimório. Pode vir uma ação de beber e um frasco, com conceito primeiro.
 
 **Ações próprias do Necromante** (segundo do efeito; leva em que entram no jogo). Todas têm reserva, nenhuma trava o jogo:
 
