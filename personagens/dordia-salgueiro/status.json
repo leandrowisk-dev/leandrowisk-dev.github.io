@@ -38,15 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-25T05:13:03+00:00",
-      "estado": "correcao",
-      "nota": "Saia sobre os joelhos na queda"
+      "estado": "concluido",
+      "nota": "Queda corrigida: joelhos dentro da saia",
+      "fim": "2026-12-25T14:22:41+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-25T11:40:09+00:00",
-      "estado": "correcao",
-      "nota": "Só a queda: joelhos furam a saia no corpo caído"
+      "inicio": "2026-12-25T14:22:41+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada 2: só a queda"
     }
   },
-  "atualizado": "2026-12-25T12:59:31+00:00",
+  "atualizado": "2026-12-25T14:22:41+00:00",
   "rodada": 4
 }
