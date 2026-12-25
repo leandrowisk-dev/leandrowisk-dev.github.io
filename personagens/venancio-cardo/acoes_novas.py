@@ -27,9 +27,11 @@ ESCREVER UMA AÇÃO
    `vem` (ação, quadro) começa na pose de outra, para encadear; `cabeca` alivia o giro da cabeça; `giro` é a parte da volta do
    corpo que a saia sente; `terco` muda a mola do fio.
 
-CICLO DE ARMA CURTA (os *_light-loop): a mão direita não segue o cajado. `guarda_curta` diz onde está a pega (`P`) e para onde a
-arma aponta (`A`); `_curto_do_ciclo` troca o tronco e os braços de um ciclo do animacao.py e deixa pés e quadril; `braco_curto`
-escolhe o giro da mão e o cotovelo. Na NOVAS: `curta`, `ciclo`, `vel` (m/s) e `como` (o ciclo de onde vem o ajuste do pano).
+CICLO DE ARMA CURTA (os *_light-loop): a mão direita não segue o cajado. `guarda_curta` diz onde está a pega (`P`), para onde a arma
+aponta (`vara`: azimute para a direita dele e altura, em graus) e o giro do cotovelo (`sw`); `_curto_do_ciclo` troca o tronco e os braços de
+um ciclo do animacao.py, deixa pés e quadril, e `braco_da_vara` põe o braço. Nos tiros da varinha o braço diz-se pela anatomia: `braco` =
+(azimute e altura da linha ombro-punho, dobra do cotovelo, giro do cotovelo para fora). Na NOVAS: `curta`, `ciclo`, `vel` (m/s) e `como`
+(o ciclo de onde vem o ajuste do pano).
 
 AÇÃO PARCIAL (`mascara` na NOVAS = raízes dos ossos que entram): toca por cima de um ciclo. O que não é da máscara fica no parado, ou no
 ciclo `sobre`; `de` copia ossos de outra parcial. Tudo o que ela mexe tem de pender do Spine2, para valer em qualquer fase do passo.
@@ -1033,26 +1035,91 @@ FK_SOMA = ("Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "RightSh
 
 
 def guarda_curta(ator):
-    """Parado com arma curta: a pega à direita e à frente, a ponta para cima e pouco para a
-    frente (a câmera do jogo está a 42 graus: mais deitada, vista de frente vira um ponto); a esquerda solta por cima do livro,
-    sem peso num cajado."""
+    """Parado com arma curta: cotovelo direito baixo e junto do corpo, antebraço a subir para a frente e a varinha a continuá-lo para
+    cima (a câmera do jogo está a 42 graus: mais deitada, vista de frente vira um ponto). O braço esquerdo cai: cotovelo para baixo
+    e para trás, para a manga pousar ao longo da anca."""
     return dict(anim.estado_guarda(ator), **{
         "Spine": (-1.0, 2.0, 0.0), "Spine1": (-1.0, 2.0, 0.0), "Spine2": (-1.0, 1.5, 0.0), "Neck": (0.0, -2.0, 0.0), "Head": (1.0, -3.0, 0.0),
-        "RightShoulder": (4.0, 0.0, 0.0), "mE": (0.350, -0.300, 1.050), "mEy": (0.10, -0.80, -0.59), "mEx": (-0.93, 0.10, -0.30), "pE": (0.92, 0.05, 0.05),
-        "dE": (1.75, 0.0, 0.0, 0.0), "P": (-0.400, -0.450, 1.090), "A": (-0.20, -0.24, 0.95)})
+        "RightShoulder": (2.0, 0.0, 0.0), "mE": (0.350, -0.335, 1.065), "mEy": (0.05, -0.86, -0.50), "mEx": (-0.93, 0.10, -0.30), "pE": (0.30, 0.55, -1.00),
+        "dE": (1.75, 0.0, 0.0, 0.0), "P": (-0.415, -0.370, 1.225), "vara": (28.0, 66.0), "sw": 38.0})
 
 
-def mao_curta(ator, P_, A_):
-    """Mão direita para a arma com o meio da pega em `P_` a apontar para `A_`."""
+def rumo(az, el):
+    """Direção no mundo: `az` 0 = para a frente dele, positivo = para a direita dele; `el` positivo = para cima (graus)."""
     from mathutils import Vector
-    return ator.cajado_pega(Vector(P_), Vector(A_))
+    a, e = math.radians(az), math.radians(el)
+    return Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+
+
+def polo_do_braco(u, sw):
+    """Para onde aponta o cotovelo de um braço cuja linha ombro-punho é `u`: 0 = para baixo, 90 = para fora (graus)."""
+    from mathutils import Vector
+    baixo = Vector((0, 0, -1))
+    fora = baixo.cross(u).normalized()
+    return (baixo - u * baixo.dot(u)).normalized() * math.cos(math.radians(sw)) + fora * math.sin(math.radians(sw))
+
+
+def ombro_d(ator, c):
+    d = anim.Quadro()
+    d.fk, d.quadril = c.fk, c.quadril
+    return ator.esq.mundo(ator.resolver(d))[P + "RightArm"].translation.copy()
+
+
+def ossos_do_braco(ator):
+    r = ator.esq.rest
+    a, b, c = (r[P + "Right" + o].translation for o in ("Arm", "ForeArm", "Hand"))
+    return (b - a).length, (c - b).length
+
+
+def mao_no_braco(ator, S, H, polo, v):
+    """Mão direita no punho `H`, com a varinha a apontar para `v` e a palma no plano do antebraço: o punho só dobra para o lado do
+    mínimo, nunca de costas nem de palma."""
+    from mathutils import Matrix
+    L1, L2 = ossos_do_braco(ator)
+    d = H - S
+    n = min(d.length, (L1 + L2) * 0.9999)
+    u = d.normalized()
+    a = (L1 * L1 - L2 * L2 + n * n) / (2 * n)
+    pp = (polo - u * polo.dot(u)).normalized()
+    K = S + u * a + pp * math.sqrt(max(L1 * L1 - a * a, 0.0))
+    f, v = (S + u * n - K).normalized(), v.normalized()
+    n_ = (f - v * f.dot(v)).normalized()
+    t = math.radians(NA_PALMA)
+    y, z = n_ * math.cos(t) + v * math.sin(t), v * math.cos(t) - n_ * math.sin(t)
+    M = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+    M.translation = S + u * n
+    return M
+
+
+PEGA = (-0.034, 0.089, 0.012)                    # meio da pega, no osso da mão direita
+NA_PALMA = 0.0                                   # graus que a varinha está rodada na palma, do polegar para os dedos (a peça de hoje: 0, atravessada)
+
+
+def braco_da_vara(ator, c, P_, v, sw):
+    """Põe o meio da pega em `P_` (mundo) com a varinha a apontar para `v`; `sw` é o giro do cotovelo."""
+    from mathutils import Vector
+    S, P_, v = ombro_d(ator, c), Vector(P_), Vector(v).normalized()
+    H = P_ - (P_ - S).normalized() * 0.09
+    for _ in range(12):
+        c.polo_d = polo_do_braco((H - S).normalized(), sw)
+        c.mao_d = mao_no_braco(ator, S, H, c.polo_d, v)
+        H = P_ - c.mao_d.to_3x3() @ Vector(PEGA)
+    return c
 
 
 def montar_curta(ator, N, nome=None, **canais):
-    """Como `montar`, para a arma curta: canais `P` e `A` em vez dos do cajado; sai da guarda_curta e volta a ela."""
+    """Como `montar`, para a arma curta; sai da guarda_curta e volta a ela. O braço direito é dito como se fala dele:
+    `braco` = (rumo e altura da linha ombro-punho, dobra do cotovelo, giro do cotovelo para fora) e `vara` = (rumo, altura), em graus."""
     from mathutils import Vector
-    feita(ator, "idle_light-loop")               # de lá vem o giro da mão e do cotovelo em que a ação começa e acaba
-    fim, chaves = dict(guarda_curta(ator), manga=0.0), {}
+    g = guarda_curta(ator)
+    c0 = anim.canais(ator, 1, **{k: [(1, v), (2, v)] for k, v in g.items() if k not in ("P", "vara", "sw")})[0]
+    braco_da_vara(ator, c0, g["P"], rumo(*g["vara"]), g["sw"])
+    d = c0.mao_d.translation - ombro_d(ator, c0)
+    L1, L2 = ossos_do_braco(ator)
+    dobra = 180 - math.degrees(math.acos((L1 * L1 + L2 * L2 - d.length_squared) / (2 * L1 * L2)))
+    g["braco"] = (math.degrees(math.atan2(-d.x, -d.y)), math.degrees(math.asin(d.z / d.length)), dobra, g.pop("sw"))
+    del g["P"]
+    fim, chaves = dict(g, manga=MANGA_CURTA), {}
     for k, v1 in fim.items():
         ks = list(canais.pop(k, None) or [])
         if k in FK_SOMA:                         # estes somam-se à guarda, como no `montar`
@@ -1064,81 +1131,18 @@ def montar_curta(ator, N, nome=None, **canais):
         chaves[k] = [(q, tuple(v) if isinstance(v, (tuple, list, Vector)) else v) for q, v in ks]
     assert not canais, canais
     CURVAS[nome] = f = {k: anim.Curva(ks) for k, ks in chaves.items()}
-    quadros = anim.canais(ator, N, **{k: v for k, v in chaves.items() if k not in ("P", "A", "manga")})
+    quadros = anim.canais(ator, N, **{k: v for k, v in chaves.items() if k not in ("braco", "vara", "manga")})
     for i, c in enumerate(quadros):
-        c.mao_d = mao_curta(ator, f["P"](i + 1), f["A"](i + 1))
+        az, el, dobra, sw = f["braco"](i + 1)
+        u, S = rumo(az, el), ombro_d(ator, c)
+        c.polo_d = polo_do_braco(u, sw)
+        n = math.sqrt(L1 * L1 + L2 * L2 + 2 * L1 * L2 * math.cos(math.radians(max(dobra, 1.0))))
+        c.mao_d = mao_no_braco(ator, S, S + u * n, c.polo_d, rumo(*f["vara"](i + 1)))
         braco_do_livro(ator, c, f["manga"](i + 1))
-    return braco_curto(ator, quadros, solta=True)
-
-
-def braco_curto(ator, quadros, fixo=False, solta=False):
-    """O `braco_do_cajado` da arma curta: escolhe o giro da mão em volta da arma e o do cotovelo. O primeiro e o
-    último quadro do ciclo usam o mesmo par. `fixo`: o melhor par para a ação inteira, sem mudar.
-    `solta`: não é ciclo; começa e acaba no par do parado."""
-    import numpy as np
-    from mathutils import Matrix, Vector
-    esq, giros, polos = ator.esq, list(range(-90, 121, 10)), list(range(-48, 73, 12))
-    gi, po = np.array(giros, float), np.array(polos, float)
-
-    def custos(c):
-        d = anim.Quadro()
-        d.fk, d.quadril = c.fk, c.quadril
-        W0 = esq.mundo(ator.resolver(d))
-        _, pega, tp = ator.cajado_pontas(c.mao_d)
-        eixo, ombro = (tp - pega).normalized(), W0[P + "RightArm"].translation
-        polo0 = Vector(W0[P + "Spine2"].to_3x3() @ ator.polo_d_local)
-        coluna = [W0[P + o].translation for o in ("Hips", "Spine1", "Spine2")]
-        r = np.zeros((len(giros), len(polos)))
-        for g, gr in enumerate(giros):
-            H = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
-            u = (H.translation - ombro).normalized()
-            longe = max(0.0, (H.translation - ombro).length / 0.492 - 0.985)
-            for s, sw in enumerate(polos):
-                W, b = dict(W0), {}
-                K, _ = esq.ik2(P + "RightArm", P + "RightForeArm", W, b, H.translation, Matrix.Rotation(math.radians(sw), 3, u) @ polo0,
-                               ponta_rot=H.to_3x3(), torcao_inf=0.5)
-                dv, fl, tr = punho_graus(esq, W, "Right")
-                perto = min((K - (a + (b_ - a) * max(0.0, min(1.0, (K - a).dot(b_ - a) / (b_ - a).length_squared)))).length
-                            for a, b_ in zip(coluna, coluna[1:]))
-                r[g, s] = ((max(0.0, abs(dv) - 12) / 12) ** 2 + (max(0.0, abs(fl) - 15) / 22) ** 2 + (max(0.0, abs(tr) - 22) / 15) ** 2
-                           + (max(0.0, abs(fl) - 48) / 5) ** 2 + (max(0.0, abs(dv) - 38) / 5) ** 2 + (max(0.0, K.z - ombro.z + 0.07) / 0.05) ** 2
-                           + (max(0.0, 0.22 - perto) / 0.04) ** 2 + (longe / 0.03) ** 2 + (sw / 110) ** 2)
-        return r, (pega, eixo, ombro, polo0)
-    n = len(quadros)
-    cs = [custos(c) for c in (quadros if solta else quadros[:-1])]
-    cs += [] if solta else cs[:1]
-    custo, geo = np.stack([c[0] for c in cs]), [c[1] for c in cs]
-    ini = ator._curta if solta else np.unravel_index(int(custo.sum(0).argmin()), custo.shape[1:])
-    if fixo:
-        ator._curta = ini
-        x = np.array([(gi[ini[0]], po[ini[1]])] * n)
-    else:
-        passa, passo = ((gi[:, None] - gi[None]) / 16) ** 2, ((po[:, None] - po[None]) / 13) ** 2
-        so = np.full(custo.shape[1:], 1e9)
-        so[tuple(ini)] = 0
-        acum, volta = so.copy(), []
-        for i in range(1, n):
-            t = (acum[:, None, :, None] + passa[:, :, None, None] + passo[None, None]).transpose(1, 3, 0, 2).reshape(*custo.shape[1:], -1)
-            k = t.argmin(2)
-            volta.append(k)
-            acum = np.take_along_axis(t, k[..., None], 2)[..., 0] + custo[i]
-        g, s = (int(v) for v in ini)
-        trilha = [(g, s)]
-        for k in reversed(volta):
-            g, s = np.unravel_index(int(k[g, s]), custo.shape[1:])
-            trilha.append((g, s))
-        trilha.reverse()
-        x = np.array([(gi[g], po[s]) for g, s in trilha])
-        for _ in range(4):                       # tira os degraus da grade
-            y = x.copy()
-            y[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
-            if not solta:
-                y[0] = y[-1] = (x[-2] + 2 * x[0] + x[1]) / 4
-            x = y
-    for (gr, sw), c, (pega, eixo, ombro, polo0) in zip(x, quadros, geo):
-        c.mao_d = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
-        c.polo_d = Matrix.Rotation(math.radians(sw), 3, (c.mao_d.translation - ombro).normalized()) @ polo0
     return quadros
+
+
+MANGA_CURTA = 0.25                               # quanto o antebraço esquerdo roda para a boca da manga ficar para baixo
 
 
 def _curto_do_ciclo(ator, c, f, tronco, dP=(0, 0, 0), dA=(0, 0, 0), dE=(0, 0, 0), dEy=(0, 0, 0)):
@@ -1148,10 +1152,10 @@ def _curto_do_ciclo(ator, c, f, tronco, dP=(0, 0, 0), dA=(0, 0, 0), dE=(0, 0, 0)
     c.fk = anim._fk(anim.GUARDA, {k: tuple(a + b for a, b in zip(g[k], tronco.get(k, (0, 0, 0)))) for k in FK_SOMA}, ator)
     c.fk.update(anim.dedos_esq(g["dE"][0], q=0))
     c.terco = (anim.terco_na_mao(g["dE"][0]), 0.0)
-    c.mao_d = mao_curta(ator, Vector(g["P"]) + Vector(dP), Vector(g["A"]) + Vector(dA))
-    c.polo_d = None
+    braco_da_vara(ator, c, Vector(g["P"]) + Vector(dP), rumo(*g["vara"]) + Vector(dA), g["sw"])
     c.mao_e = anim.mao_esq(Vector(g["mE"]) + Vector(dE), Vector(g["mEy"]) + Vector(dEy), g["mEx"])
     c.polo_e = Vector(g["pE"])
+    braco_do_livro(ator, c, MANGA_CURTA)
     return c
 
 
@@ -1172,7 +1176,7 @@ def parado_curto(ator, N=96):
             dP=(0.007 * peso, -0.003 * resp, 0.008 * o(f, (1.0, 1, 0.33))), dA=(0.022 * o(f, (1.0, 1, 0.62)), 0.018 * o(f, (1.0, 1, 0.38)), 0),
             dE=(0.008 * peso, -0.003 * resp, 0.007 * o(f, (1.0, 1, 0.31))))
         out.append(c)
-    return braco_curto(ator, anim.solas_no_chao(ator, out), fixo=True)
+    return anim.solas_no_chao(ator, out)
 
 
 def andar_curto(ator, N=36):
@@ -1192,9 +1196,9 @@ def andar_curto(ator, N=36):
             "RightShoulder": (o(f, (2.0, 1, 0.58)), 0, -o(f, (1.5, 2, 0.12))), "LeftShoulder": (o(f, (3.0, 1, 0.08)), 0, o(f, (1.5, 2, 0.12)))},
             dP=(x * 0.7 + 0.012 * frente, -0.030 - 0.042 * frente, bob * 1.0 - 0.020 + 0.014 * frente + o(f, (0.007, 2, 0.19))),
             dA=(0.03 * frente, -0.02 + o(f, (0.05, 1, 0.64), (0.025, 2, 0.24)), 0),
-            dE=(x * 0.7 + 0.010 - 0.014 * o(f, (1.0, 1, 0.10)), -0.045 - 0.060 * o(f, (1.0, 1, 0.07)), bob + 0.022 * o(f, (1.0, 1, 0.07)) + o(f, (0.006, 2, 0.20))),
+            dE=(x * 0.7 + 0.014 - 0.014 * o(f, (1.0, 1, 0.10)), -0.058 - 0.060 * o(f, (1.0, 1, 0.07)), bob + 0.014 + 0.022 * o(f, (1.0, 1, 0.07)) + o(f, (0.006, 2, 0.20))),
             dEy=(0, -0.10 * o(f, (1.0, 1, 0.12)), 0.16 * o(f, (1.0, 1, 0.12))))
-    return braco_curto(ator, out)
+    return out
 
 
 def correr_curto(ator, N=20):
@@ -1215,7 +1219,7 @@ def correr_curto(ator, N=20):
             dA=(0.05 * frente, -0.05 + o(f, (0.08, 1, 0.64), (0.04, 2, 0.28)), 0),
             dE=(-0.030 + x * 0.7 - 0.030 * fe, -0.100 - 0.080 * fe, bob + 0.085 + 0.060 * fe + o(f, (-0.012, 2, 0.20))),
             dEy=(-0.35 - 0.12 * fe, 0, 0.62 + 0.18 * fe))
-    return braco_curto(ator, out)
+    return out
 
 
 def raio(ator, N=30):
@@ -1290,46 +1294,38 @@ VARINHA = ("Spine",)
 
 
 def varinha_1(ator, N=21):
-    """wand_1 (0,12 s): chicotada de dentro para fora. A mão cruza para a esquerda do peito com a ponta para trás do ombro e estala para
-    a direita; o tiro sai com a mão já aberta ao lado (a 135 graus, fora da linha do capuz) e a varinha ainda a apontar em frente; ela segue o arco."""
+    """wand_1 (0,12 s): chicotada de dentro para fora. A mão recolhe diante do peito com a ponta para a esquerda e estala para a
+    direita à altura do ombro; o braço acaba aberto, uma linha só do ombro à ponta, com o cotovelo solto."""
     ef = seg(0.12)
     return montar_curta(
         ator, N, nome="wand_1",
-        Spine=[(2.8, (1, 4, 0)), (ef, (3, 0, 0)), (6.2, (3, -4, 0)), (9, (3, -4, 0)), (15, (1, -2, 0)), (20, (0, 0, 0))],
-        Spine1=[(2.9, (1, 5, 0)), (ef, (3, 0, 0)), (6.4, (3, -4, 0)), (9.2, (3, -4, 0)), (15.5, (1, -2, 0)), (20, (0, 0, 0))],
-        Spine2=[(3.0, (0, 4, 0)), (ef, (2, 0, 0)), (6.6, (2, -3, 0)), (9.4, (2, -3, 0)), (16, (0, -1, 0)), (21, (0, 0, 0))],
-        Neck=[(3, (0, -5, 0)), (ef, (-3, 0, 0)), (6.6, (-3, 4, 0)), (10, (-3, 4, 0)), (17, (0, 0, 0))],
-        Head=[(3, (0, -7, 0)), (ef, (-5, 0, 0)), (6.8, (-5, 6, 0)), (10, (-5, 6, 0)), (17, (0, 0, 0))],
-        RightShoulder=[(2.9, (10, 0, 0)), (ef, (0, 0, -13)), (6.5, (0, 0, -16)), (10, (0, 0, -15)), (17, (0, 0, 0))],
-        LeftShoulder=[(2.9, (-2, 0, 0)), (6.5, (4, 0, 0)), (10, (4, 0, 0)), (17, (0, 0, 0))],
-        P=[(2.7, (-0.150, -0.500, 1.200)), (3.5, (-0.360, -0.560, 1.140)), (ef, (-0.560, -0.420, 1.085)), (6.0, (-0.565, -0.385, 1.060)), (8.5, (-0.560, -0.378, 1.050)),
-           (11.5, (-0.500, -0.425, 1.050)), (17, (-0.420, -0.445, 1.092)), (20, (-0.400, -0.450, 1.090))],
-        A=[(2.7, (0.62, -0.10, 0.78)), (3.5, (0.30, -0.70, 0.62)), (ef, (-0.34, -0.87, 0.36)), (6.0, (-0.70, -0.56, 0.42)), (8.5, (-0.72, -0.52, 0.46)),
-           (11.5, (-0.60, -0.55, 0.58)), (17, (-0.23, -0.28, 0.93)), (20, (-0.20, -0.24, 0.95))],
-        mE=[(2.6, (0.415, -0.370, 1.145)), (6.5, (0.440, -0.385, 1.185)), (11, (0.440, -0.380, 1.180)), (17.5, (0.415, -0.350, 1.130))],
-        pE=[(2.6, (0.92, 0.05, 0.30)), (6.5, (0.92, 0.05, 0.12)), (11, (0.92, 0.05, 0.12)), (17.5, (0.92, 0.05, 0.40))],
+        Spine=[(2.6, (0, 3, 0)), (ef, (1, -1, 0)), (6.2, (1, -4, 0)), (9, (1, -4, 0)), (15, (0, -1, 0)), (20, (0, 0, 0))],
+        Spine1=[(2.7, (0, 3, 0)), (ef, (0, -1, 0)), (6.4, (0, -4, 0)), (9.2, (0, -4, 0)), (15.5, (0, -1, 0)), (20, (0, 0, 0))],
+        Spine2=[(2.8, (0, 2, 0)), (ef, (0, -1, 0)), (6.6, (0, -3, 0)), (9.4, (0, -3, 0)), (16, (0, -1, 0)), (21, (0, 0, 0))],
+        Neck=[(3, (0, -3, 0)), (ef, (0, 1, 0)), (6.6, (0, 3, 0)), (10, (0, 3, 0)), (17, (0, 0, 0))],
+        Head=[(3, (0, -4, 0)), (ef, (-2, 1, 0)), (6.8, (-2, 4, 0)), (10, (-2, 4, 0)), (17, (0, 0, 0))],
+        RightShoulder=[(2.7, (6, 0, 0)), (ef, (0, 0, -11)), (6.5, (-2, 0, -13)), (10, (-2, 0, -12)), (17, (0, 0, 0))],
+        braco=[(2.4, (-18, -20, 84, 46)), (ef, (32, -9, 30, 70)), (6.2, (54, -8, 24, 66)), (9, (54, -9, 28, 66)), (12, (48, -12, 48, 60))],
+        mE=[(2.4, (0.340, -0.440, 1.160)), (6.5, (0.350, -0.430, 1.165)), (11, (0.350, -0.430, 1.165)), (18.5, (0.345, -0.405, 1.135))],
+        vara=[(2.6, (-32, 48)), (ef, (28, 21)), (6.2, (58, 19)), (9, (57, 21)), (12, (46, 28))],
     )
 
 
 def varinha_2(ator, N=23):
-    """wand_2 (0,12 s): estocada. O cotovelo puxa a varinha para a anca com o ombro direito a recuar, e o braço inteiro sai em linha
-    reta para a frente, para o meio do corpo; segura esticado e recolhe."""
+    """wand_2 (0,12 s): estocada. O cotovelo recua com o tronco e o braço sai em frente, da altura do peito para a do ombro, com o
+    cotovelo ainda solto e a varinha a continuar o antebraço; segura e recolhe pelo mesmo caminho."""
     ef = seg(0.12)
     return montar_curta(
         ator, N, nome="wand_2",
-        Spine=[(2.8, (-2, -4, 0)), (ef, (2, 8, 0)), (6.2, (3, 9, 0)), (9.5, (2, 8, 0)), (16, (1, 2, 0)), (22, (0, 0, 0))],
-        Spine1=[(2.9, (-2, -5, 0)), (ef, (2, 9, 0)), (6.4, (2, 10, 0)), (9.7, (2, 9, 0)), (16.5, (1, 2, 0)), (22, (0, 0, 0))],
-        Spine2=[(3.0, (-1, -4, 0)), (ef, (0, 8, 0)), (6.6, (1, 9, 0)), (9.9, (0, 8, 0)), (17, (0, 2, 0)), (23, (0, 0, 0))],
-        Neck=[(3, (1, 5, 0)), (ef, (-2, -9, 0)), (6.6, (-2, -10, 0)), (10.5, (-2, -9, 0)), (18, (0, 0, 0))],
-        Head=[(3, (1, 7, 0)), (ef, (-4, -13, 0)), (6.8, (-5, -15, 0)), (10.5, (-4, -13, 0)), (18, (0, 0, 0))],
-        RightShoulder=[(2.9, (-3, 0, 0)), (ef, (5, 0, -10)), (7, (5, 0, -11)), (10, (4, 0, -10)), (18, (0, 0, 0))],
-        LeftShoulder=[(2.9, (4, 0, 0)), (ef, (-5, 0, 0)), (10, (-5, 0, 0)), (18, (0, 0, 0))],
-        P=[(2.5, (-0.440, -0.310, 1.150)), (3.5, (-0.320, -0.490, 1.150)), (ef, (-0.075, -0.735, 1.085)), (6.0, (-0.060, -0.745, 1.078)), (8.5, (-0.068, -0.730, 1.076)),
-           (11.5, (-0.180, -0.625, 1.090)), (18, (-0.390, -0.460, 1.095)), (21.5, (-0.400, -0.450, 1.090))],
-        A=[(2.6, (0.00, -0.90, 0.44)), (3.5, (0.00, -0.93, 0.36)), (ef, (-0.02, -0.94, 0.33)), (6.0, (-0.03, -0.94, 0.33)), (8.5, (-0.03, -0.92, 0.38)),
-           (11.5, (0.00, -0.80, 0.60)), (18, (-0.18, -0.28, 0.94)), (21.5, (-0.20, -0.24, 0.95))],
-        mE=[(2.6, (0.410, -0.400, 1.150)), (ef, (0.440, -0.310, 1.175)), (6.5, (0.455, -0.270, 1.185)), (11, (0.450, -0.280, 1.180)), (19.5, (0.415, -0.340, 1.130))],
-        pE=[(2.6, (0.92, 0.10, 0.30)), (6.5, (0.92, 0.10, 0.15)), (11, (0.92, 0.10, 0.15)), (19.5, (0.92, 0.05, 0.40))],
+        Spine=[(2.6, (-1, -4, 0)), (ef, (2, 3, 0)), (6.2, (3, 4, 0)), (9.5, (2, 4, 0)), (16, (0, 1, 0)), (22, (0, 0, 0))],
+        Spine1=[(2.7, (-1, -4, 0)), (ef, (1, 3, 0)), (6.4, (2, 4, 0)), (9.7, (1, 4, 0)), (16.5, (0, 1, 0)), (22, (0, 0, 0))],
+        Spine2=[(2.8, (0, -3, 0)), (ef, (0, 3, 0)), (6.6, (0, 4, 0)), (9.9, (0, 3, 0)), (17, (0, 1, 0)), (23, (0, 0, 0))],
+        Neck=[(3, (0, 5, 0)), (ef, (-1, -4, 0)), (6.6, (-1, -5, 0)), (10.5, (-1, -4, 0)), (18, (0, 0, 0))],
+        Head=[(3, (0, 6, 0)), (ef, (-3, -5, 0)), (6.8, (-4, -6, 0)), (10.5, (-3, -5, 0)), (18, (0, 0, 0))],
+        RightShoulder=[(2.7, (-4, 0, 0)), (ef, (4, 0, -10)), (7, (4, 0, -11)), (10, (3, 0, -10)), (18, (0, 0, 0))],
+        braco=[(2.4, (36, -38, 88, 48)), (ef, (16, -9, 30, 70)), (6.2, (13, -8, 24, 66)), (9.5, (13, -9, 28, 66)), (12.5, (18, -14, 48, 60))],
+        mE=[(2.4, (0.335, -0.455, 1.165)), (6.5, (0.355, -0.420, 1.165)), (11.5, (0.355, -0.420, 1.165)), (20.5, (0.345, -0.405, 1.135))],
+        vara=[(2.6, (8, 38)), (ef, (4, 22)), (6.2, (4, 21)), (9.5, (4, 22)), (12.5, (8, 28))],
     )
 
 
@@ -1367,20 +1363,31 @@ def beber(ator, N=18):
     return quadros
 
 
+LANCA = dict(P=(-0.400, -0.460, 0.965), vara=(-9.0, 24.0), sw=20.0)      # a direita na drink_run: pega, rumo e altura do cajado, giro do cotovelo
+
+
 def beber_a_correr(ator, N=18):
     """drink_run: no run-loop as duas mãos levam o cajado atravessado à frente do peito, por onde o frasco tem de passar. Aqui a direita
-    baixa a cabeça do cajado para a frente, como uma lança, segura-o sozinha enquanto a esquerda bebe e volta a cruzá-lo."""
-    from mathutils import Vector
-    w = anim.Curva([(1, 0.0), (5.2, 1.0), (14.2, 1.0), (N + 0.6, 0.0), (N + 1, 0.0)])
-    lanca = ator.cajado_pega(Vector((-0.365, -0.330, 0.890)), Vector((0.15, -0.94, 0.30)))
-    out = []
+    baixa a cabeça do cajado para a frente, como uma lança, segura-o sozinha enquanto a esquerda bebe e volta a cruzá-lo. O braço cai do
+    ombro, cotovelo em baixo e junto do corpo, e o antebraço vai em frente."""
+    from mathutils import Matrix
+    w = anim.Curva([(1, 0.0), (4.6, 1.0), (14.8, 1.0), (N + 1, 0.0)])
+    ossos = [P + "Right" + o for o in ("Arm", "ForeArm", "Hand")]
+    c0, c1 = anim.correr(ator)[0], anim.correr(ator)[0]              # sempre o mesmo quadro: o braço não pode depender da fase do passo
+    braco_do_cajado(ator, [c0, c0])
+    braco_da_vara(ator, c1, LANCA["P"], rumo(*LANCA["vara"]), LANCA["sw"])
+    b0, b1, out = ator.resolver(c0), ator.resolver(c1), []
     for q in range(1, N + 2):
-        c, k = anim.correr(ator)[0], max(0.0, min(1.0, w(q)))      # sempre o mesmo quadro: o braço não pode depender da fase do passo
-        R = c.mao_d.to_quaternion().slerp(lanca.to_quaternion(), k).to_matrix().to_4x4()
-        R.translation = c.mao_d.translation.lerp(lanca.translation, k)
-        c.mao_d = R
+        c, k = anim.correr(ator)[0], max(0.0, min(1.0, w(q)))
+        b = dict(b0)
+        for o in ossos:
+            b[o] = Matrix.Translation(b0[o].translation) @ b0[o].to_quaternion().slerp(b1[o].to_quaternion(), k).to_matrix().to_4x4()
+        W = ator.esq.mundo(b)
+        S, K, H = (W[o].translation for o in ossos)
+        u = (H - S).normalized()
+        c.mao_d, c.polo_d = W[ossos[2]].copy(), ((K - S) - u * (K - S).dot(u)).normalized()
         out.append(c)
-    return braco_do_cajado(ator, out)
+    return out
 
 
 # nome: função, segundo do efeito, de onde ele sai, a partir de que segundo cancela, emenda (quadros para sair e para

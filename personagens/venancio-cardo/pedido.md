@@ -84,3 +84,4 @@
 - 2026-12-25 — O usuário viu a folha da Varinha: "O braço dele quebrou?". O Diretor aprovara mal: `wand_1` e `wand_2` voltam ao Animador (ombro arrancado para a frente, mão à cintura, punho em V, manga esquerda solta). Saem da ronda do Revisor.
 - 2026-12-25 — Prancha da armadura de manto (A, Finados; B, Cardo) enviada ao usuário. O Diretor recomenda a A, mais escura e com as costas menos parecidas com um véu. **Espera a escolha dele.**
 - 2026-12-25 — Revisor: APROVADOS `drink`, `staff_bolt`, frasco e ícones, modelos da Varinha e do Livro proibido. `drink_run` volta ao Animador (cotovelo direito alto demais), junto com `wand_1` e `wand_2`.
+- 2026-12-25 — Tiros da varinha, segunda versão: ombro, cotovelo e manga esquerda resolvidos; falta o punho, que se corrige rodando a varinha na palma. `drink_run` corrigida.
