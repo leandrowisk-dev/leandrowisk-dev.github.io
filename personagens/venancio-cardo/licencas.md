@@ -37,6 +37,7 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | `pena` procedural (pena_a1426eb9a7) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `osso__pena`: pena de ganso |
 | `seda` procedural (seda_2085512e48) | gerada pelo estúdio | `estudio/texturas.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `vermelho_rubrica`: fita do livro (seda) |
 | pintura dos kits 1 a 6 (couro, corda, madeira, ferro, cera, aço, latão, bronze, ouro, prata, esmalte e letras, cristal, trepadeira, ossos) | gerada pelo estúdio | `kits/pintura.py` | CC0 (gerada pelo estúdio) | 2026-12-22 | `kit<nível>_<encaixe>` nos `.glb` de `kits/glb/` |
+| pintura da segunda família, níveis 1 a 6 (linho, crina, pelego, freixo, osso cru, corda, chumbo, bronze, sola, pergaminho; trepadeira, escrita, rachas) | gerada pelo estúdio | `kits/pintura_b.py`, `kits/niveis_b.py` | CC0 (gerada pelo estúdio) | 2026-12-25 | `<encaixe>_t1b` e `carta` em `kits/glb/` e `kits/glb_leve/`; imagens de `kits/glb_leve/niveis/` |
 
 Licença das bibliotecas: as APIs do Poly Haven e do ambientCG não trazem campo de licença
 por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas

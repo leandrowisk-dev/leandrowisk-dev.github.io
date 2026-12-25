@@ -7,9 +7,6 @@ Mesmo contrato do arma.py: metros no referencial da pega, +Z = ponta, um materia
 `sec_campainha_1`, o resto na mão. Haste, pega, ponto do sino e altura são os da primeira família (cajado.py).
 Coordenadas de desenho: mm, z a partir da ponteira, -y = frente, +x = lado do corpo; a cabeça fica no plano (u, z) do báculo.
 
-PARADA (24/12/2026), à espera do redesenho das armas: nada importa este arquivo, e o .glb não foi gravado em kits/glb. O último acerto
-da pega (madeira encolhida debaixo do linho) ainda não foi gerado nem visto.
-
 O FOGO tem três camadas, de fora para dentro: a madeira passada na cinza; a racha cavada na malha, com as paredes em carvão; e, no fundo
 dela, a brasa (malha própria, `risco_aceso`), que a pintura quebra em crosta e núcleo. A luz que lambe as paredes é da pintura (`derrama`).
 """
@@ -29,15 +26,17 @@ for _p in (AQUI, os.path.join(AQUI, ".."), os.path.join(AQUI, "..", "..", "..", 
 
 import bpy  # noqa: E402,F401
 import numpy as np
-from mathutils import Vector
 from scipy import ndimage as ndi
 
 import arma as A
 import cajado as CJ
 import comum as C
+import glb_b as G
+import pintura_b as PB
 import volume as V
 
 _m, _marca = CJ._m, CJ._marca
+LUZ = "#3DFFC4", 3.0                             # cor e força no material; a imagem é cinza
 PONTO_DO_EFEITO = (0.0, 0.0, 1985.0)
 
 # ---- a racha da haste: sobe pela frente, torta, com três falhas em que a madeira ficou fechada (mm)
@@ -72,7 +71,11 @@ def _haste(m):
     """A haste torta da família, sem talhos, com a racha cavada na frente."""
     tr = CJ.Tronco()
     zd = np.arange(62.0, 1812.0, 2.0)
-    R = CJ.raio_haste(np.arange(62.0, 1812.0, 3.0), tronco=tr, topo=1812.0)
+    aneis, CJ.ANEIS = CJ.ANEIS, ()                            # os anéis cavados separam os talhos; sem talhos, na madeira clara, viram bambu
+    try:
+        R = CJ.raio_haste(np.arange(62.0, 1812.0, 3.0), tronco=tr, topo=1812.0)
+    finally:
+        CJ.ANEIS = aneis
     na = 240
     i, j = np.meshgrid((zd - 62) / 3, np.arange(na) * R.shape[1] / na, indexing="ij")
     R = ndi.map_coordinates(R, [np.minimum(i, R.shape[0] - 1), j], order=1, mode="grid-wrap")
@@ -439,14 +442,15 @@ def _pintura_da_familia(PT, pal):
         g = guarda[2](c, cfg, guia, luzes, solidos, sup)
         g.update({"caj_" + k: v for k, v in MAT._caj(c).items()})
         g["luz_d"] = PT.cKDTree(PT._amostrar(luzes, 4e-6)[0]).query(g["pos"])[0].astype(np.float32)
+        PB.anotar(c, g, sup)
         return g
     PT.NIVEIS[1] = dict(
-        superficie={
+        superficie=PB.anotando({
             "freixo_cinza": (freixo, {}), "linho": (pano_linho, {}),
             "corda": (PT.corda, dict(cor="corda", beira="#C9B98F", sujo="#2A2114")),
             "bronze": (PT.metal_nobre, dict(cor="bronze", patina="#2F3427", beira="#C09A5E", rug=0.60, claro=0.62, escova=0.05, mossa=1.2, mancha=0.70)),
             "luz_dele": (PT.luz_viva, dict(luz="luz_dele", nucleo="nucleo_da_brasa", sujo="#26221F", base=0.24, crosta=1.0, forte=(), forca=1.0)),
-        }, derrama=dict(luz="luz_dele", forca=0.16, alcance=0.005), teto="#FFFFFF", especular=0.30)
+        }), derrama=dict(luz="luz_dele", forca=0.16, alcance=0.005), teto="#FFFFFF", especular=0.30)
     pal = dict(pal, nucleo_da_brasa={"hex": "#D9FFF4"})
     PT._campos = campos
 
@@ -460,7 +464,7 @@ def _pintura_da_familia(PT, pal):
         PT.NIVEIS[1], PT.json, PT._campos = guarda
 
 
-def gerar(base, saida=None):
+def gerar(base, saida=None, campos=None):
     """Mesmo caminho do kits.py (cena, contexto, mão, acabamento, pintura, exportação), com a paleta da família."""
     import kits as K
     import pintura as PT
@@ -482,12 +486,15 @@ def gerar(base, saida=None):
     ob = K.juntar(obs, "arma_t1b")
     ob.data.validate(verbose=True)
     pasta = pathlib.Path(saida).resolve() if saida else pathlib.Path(AQUI) / "glb"
+    PB.gravar("arma_t1b", pasta, campos)
     print("[arma_b]", K.tris(ob), "triângulos,", K.exportar([ob], arm, pasta / "arma_t1b.glb") // 1024, "kB")
+    G.acender(pasta / "arma_t1b.glb", *LUZ, cinza=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--saida")
+    ap.add_argument("--campos")
     a_ = ap.parse_args()
-    gerar(a_.base, a_.saida)
+    gerar(a_.base, a_.saida, a_.campos)

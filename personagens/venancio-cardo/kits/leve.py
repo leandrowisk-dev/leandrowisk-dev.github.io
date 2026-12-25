@@ -279,6 +279,8 @@ def terminar(g, alta, b, dens, colados, caminho, nome, px, setor=None, em_pose=N
 # ==========================================================================
 # triângulos e lado da textura; com o corpo, a soma de qualquer mistura fica abaixo de 30 000
 PECA = {"peito": (4950, 512), "arma": (3950, 512), "cabeca": (1850, 512), "bracos": (1150, 512), "pernas": (1050, 512), "pes": (850, 256)}
+# ilhas que a conta geral estragava, pelo número de triângulos na cheia: quanto cada uma guarda (o arco de prata da testa, o aro da coroa)
+GUARDA = {"arma_t5": {60: 1.0}, "arma_t4": {512: 0.45}}
 
 
 def miudezas(m, luz, maior=0.026, altura=0.0042):
@@ -339,6 +341,9 @@ def fazer_peca(a, encaixe, nivel):
     n, px = PECA[encaixe]
     luz = X.acesas(g, alta)
     guarda = letreiros(alta, luz)
+    for quantos, x in GUARDA.get(nome, {}).items():
+        i = alta.ilhas()
+        guarda = np.where(np.bincount(i)[i] == quantos, x, guarda)
     tapa, il = M.tapadas(alta, (guarda == 1) & luz), alta.ilhas()
     vis &= ~tapa
     leva = np.isin(il, il[tapa]) & (guarda == 0)                             # a garra que leva a tira acesa guarda a curva, senão a cobre

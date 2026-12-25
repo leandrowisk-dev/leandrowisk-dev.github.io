@@ -121,7 +121,7 @@ níveis 0 a 6 tem 29 916 triângulos, em 7 draws: sobram 84. Peça nova precisa 
 - **Roupa debaixo da mozeta** que só apareceria furando o pano sai da malha: os riscos escuros no ombro, que a cheia mostra nos
   gestos largos, quase somem. As normais do pano são as da cheia, então a luz não muda de uma pose para a outra.
 - **Luz dos níveis 5 e 6:** cristal, anel e letreiro aceso guardam de 2/3 a todos os triângulos (`letreiros`), e a chapa escondida logo
-  atrás da faixa sai da malha, para não a furar. A emissão a 52° fica com a mesma soma da cheia (até 5% de diferença nos kits inteiros).
+  atrás da faixa sai da malha, para não a furar. A emissão a 52° fica com a mesma soma da cheia (até 9% de diferença nos kits inteiros).
 - Rebite, runa, veia, linha de página e trama são pintura e relevo na textura, não malha.
 
 | Arquivo | O que faz |
@@ -129,3 +129,58 @@ níveis 0 a 6 tem 29 916 triângulos, em 7 draws: sobram 84. Peça nova precisa 
 | `leve.py` | orçamento por peça, o que é visto em todas as ações, linha de comando |
 | `leve_malha.py` | leitura do `.glb`, pose, redução que olha várias poses ao mesmo tempo, forro do pano (cópia da folha de fora, com os mesmos pesos: não a atravessa) |
 | `leve_textura.py` | UV, leitura da cheia para a textura, gravação |
+
+## Segunda família: linha Do Claustro (`_t<nível>b`)
+Desenho em `design-familia-2.md` e `.json`. Seis peças de linho, crina, lã e madeira, mais a carta de profissão (`carta.glb`, que se põe
+por cima de qualquer peito, sem encaixe). **Uma malha por peça para os seis níveis:** o nível troca só as imagens. A troca de peça
+é igual à da primeira família e as duas misturam-se.
+
+```
+python3 kits/familia_b.py --base <base.blend> --campos <campos>     # cheia: cabeca, peito, bracos, pernas, pes, carta
+python3 kits/arma_b.py --base <base.blend> --campos <campos>        # cheia: a Vara
+python3 kits/leve_b.py --campos <campos> --receitas <receitas>      # leve: as sete
+python3 kits/niveis_b.py --campos <campos> --receitas <receitas>    # imagens dos níveis 1 a 6
+```
+`<campos>` e `<receitas>` são pastas de trabalho, fora do repositório: guardam o que cada texel sabe (superfície, distância à beira, fundo do
+fio) e a ligação da cheia ao UV da leve. Mudou uma peça? Correr os três passos dela, com `--encaixes`.
+
+| | Cheia, tri | Leve, tri | Teto na leve | Textura cheia / leve |
+|---|---|---|---|---|
+| `arma_t1b` Vara | 8 967 | 3 875 | 3 906 | 1024 / 512 |
+| `cabeca_t1b` Coifa | 4 028 | 1 813 | 1 840 | 1024 / 512 |
+| `peito_t1b` Cilício | 12 487 | 4 868 | 4 882 | 1024 / 512 |
+| `bracos_t1b` Mangas | 2 730 | 1 130 | 1 146 | 1024 / 512 |
+| `pernas_t1b` Barra | 3 473 | 948 | 1 045 | 1024 / 512 |
+| `pes_t1b` Sandálias | 1 920 | 830 | 847 | 512 / 256 |
+| `carta` | 336 | 74 | 80 | 512 / 128 |
+
+Na leve, a linha vestida tem 29 714 triângulos em 7 draws. A pior mistura das duas famílias continua em 29 916; com a carta, 29 990 em 8 draws.
+
+### Níveis (`glb_leve/niveis/`)
+`<encaixe>_t<nível>b_cor.jpg` entra como cor (sRGB); `<encaixe>_t<nível>b_orm.jpg` entra como dado: vermelho oclusão, **verde rugosidade,
+azul metal**. O relevo é o que já está no `.glb` e não muda. O nível 1 é a mesma textura do `.glb`.
+
+Em Godot, no material da peça: `albedo_texture`; `roughness_texture` (canal verde), `metallic_texture` (azul) e `ao_texture` (vermelho) com a mesma `_orm`;
+`roughness` e `metallic` em 1. As imagens não têm o V invertido: usam o UV do `.glb` tal e qual.
+
+| Peça | Imagem de luz (cinza) | Níveis 1 a 4 | Nível 5 | Nível 6 |
+|---|---|---|---|---|
+| Vara | a emissiva do `arma_t1b.glb` | `#3DFFC4`, força 3,0 | `#3DFFC4`, 4,0 | `#9A4DFF`, 3,5 |
+| Cilício | `niveis/peito_b_luz.jpg` (256) | sem luz | `#3DFFC4`, 2,0 | `#9A4DFF`, 2,5 |
+| as outras | nenhuma | | | |
+
+A cor e a força vão no material (`emission`, `emission_energy_multiplier`, `emission_operator` em multiplicar); a imagem nunca muda.
+
+Regras da pintura: filete com 6 mm ou mais, traço de escrita com 5; o fundo do fio e a sombra das dobras aparecem em todos os níveis; a
+lã de ouro tem raiz escura e metal só na ponta do tufo; a escrita são hastes de pena, não são letras de alfabeto nenhum.
+
+**Máscaras** (`glb/mascaras/<peça>.png`, no UV da cheia): vermelho = metal do nível, verde = pano, azul = tinta.
+
+| Arquivo | O que faz |
+|---|---|
+| `familia_b.py`, `miudos_b.py`, `arma_b.py` | geradores: Barra, Cilício e Coifa; Mangas, Sandálias e carta; Vara |
+| `pano_b.py` | recorta o pano do corpo e empurra-o para fora: a peça dobra como a roupa que cobre |
+| `pintura_b.py` | pintores (linho, crina, pelego, freixo, osso cru, chumbo, pergaminho), máscaras e campos por texel |
+| `leve_b.py` | versão leve: o pano nasce do `corpo.glb` leve; o resto é reduzido até ao teto |
+| `niveis_b.py` | imagens dos níveis; `--provas <pasta>` monta um `.glb` por nível para ver |
+| `glb_b.py` | lê e grava `.glb` sem mexer na malha: imagens, cor e força da luz |

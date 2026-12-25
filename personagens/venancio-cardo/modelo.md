@@ -357,6 +357,37 @@ O que muda em relação à cheia, só visível de muito perto:
 - conta do terço tem 16 triângulos; rebite e linha de página viram relevo pintado;
 - veias da mão um pouco mais macias; penas de aço sem espessura.
 
+## Segunda família (linha Do Claustro)
+Números, geração e níveis: `kits/LEIA.md`, "Segunda família". Todas são uma malha com pesos no esqueleto de 91 ossos.
+
+| Peça | Objeto | Técnica | Ossos |
+|---|---|---|---|
+| Vara de freixo | `arma_t1b` | modelada à mão, rígida; campainha pendurada | `RightHand`, `sec_campainha_1` |
+| Coifa | `cabeca_t1b` | pano do capuz recortado e empurrado; nós e boca por cima | `Head` |
+| Cilício | `peito_t1b` | pano da mozeta recortado; franja, coluna e disciplinas modeladas | `Spine*`, ombros e braços; coluna em `Hips` e `sec_barra_T1` |
+| Mangas | `bracos_t1b` | tubo à volta do antebraço, atilho e alfinetes | `RightForeArm`, `LeftForeArm` |
+| Barra | `pernas_t1b` | pano da saia recortado; 14 selos de chumbo | `sec_barra_*3` (a beira da saia) |
+| Sandálias | `pes_t1b` | sola e correias | `*Foot`, `*ToeBase`, `*Leg` |
+| Carta de profissão | `carta` | folha presa por alfinete | `Spine2` |
+
+Conferido nas 26 ações: a Vara não corta corpo nem peça nenhuma, exceto em `snuff` (0,53 s), em que a ponta encosta na lã da Barra. A
+mozeta espreita por fora da gola 0,7% em média (pior: 3,2%, `shovel_smash` a 0,62 s). A leve e a cheia veem o mesmo a menos de
+0,05% dos raios, fora a `death` (0,22%, forro da saia).
+
+Simplificações: na leve, selo com 16 triângulos, nó com 8 e fio de franja com 3; a prova do salmo e os alfinetes são pintura e relevo.
+
+### Por corrigir: furos do corpo aprovado
+São da roupa do `corpo.glb`, sem peça nenhuma por cima. A Coifa e o Cilício tapam parte deles.
+
+| Ação e segundo | Onde | Cheia | Leve |
+|---|---|---|---|
+| `attack_3`, 0,0 s | ombro direito, atrás: duas fendas na mozeta | sim | sim |
+| `attack_3`, 0,0 s | nuca, junto do capuz: furo pequeno | sim | não |
+| `burst`, 0,6 s | nuca, junto do capuz | sim | sim, menor |
+| `burst`, 0,6 s | ombro direito, atrás: ponto escuro | sim | não |
+| `death`, 1,63 s | alto do ombro direito: a túnica fura a mozeta | sim | sim |
+| `death`, 1,63 s | costas, à direita: fenda fina na mozeta | sim | não |
+
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,
 `acessorios`, `armadura`) com um esqueleto só.
