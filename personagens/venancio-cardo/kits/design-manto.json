@@ -1,0 +1,141 @@
+{
+  "nome": "venancio-cardo",
+  "documento": "armadura de manto comprido e capuz alto, duas ideias",
+  "estado": "proposta de 2026-12-25; espera a escolha do dono do projeto entre A e B",
+  "recomendada": "A",
+  "visual_unico": true,
+  "convencoes": "frente -Y, esquerda dele +X; mm, campos _m em metros; angulo 0 = frente, + = esquerda dele, 180 = costas; alturas na pose parada, salvo _tpose",
+  "aviso": "numeros de papel: nada modelado nem renderizado",
+  "camera": {"graus": 42, "mm_por_pixel": 11, "fator_altura": 0.743, "fator_profundidade": 0.669},
+  "hoje": {"capuz_largura": 263, "capuz_topo_m": 1.65, "capuz_topo_tpose_m": 1.77, "cintura": 330, "saia_largura": 740, "mozeta_barra_frente_m": 1.27},
+  "comprimento": {"barra_atras_z_m": 0.21, "barra_lados_z_m": 0.30, "arrasta_no_chao": false, "motivo": "nao arrasta, deixa ver a barra clara da saia (5 px) e acaba 15 acima da Barra pesada (0,195)"},
+  "limites": {"esfera_da_cabeca": {"centro_tpose_m": [0, 0, 1.66], "raio": 270, "nota": "a altura cabe; a beira da frente do arco da A pode sair: medir"}, "romeira_na_nuca_por_fora": 5,"bracadeira_acima_do_punho": [22, 140], "janela_da_veia": [24, 84], "cinta_rigida_z_m": [0.945, 1.050]},
+  "roupa_atual": {
+    "ficam": ["tunica", "saia", "manga larga", "escapulario da frente", "corda", "cinto", "livro", "corrente", "tinteiro", "cranio do cinto", "terco"],
+    "escondem_se": ["capuz", "mozeta", "escapulario das costas"],
+    "saem": ["ombreiras do nivel 0", "correias", "coluna do nivel 0"]
+  },
+  "caminhos": {
+    "proposto": 1,
+    "1": {"nome": "vestir por cima", "corpo_novo": false, "ossos_novos": 0, "acoes_a_refazer": 0, "pesos": "copiar do pano por baixo: mozeta em cima, escapulario das costas no meio, sec_barra abaixo de z 0,86"},
+    "2": {"nome": "segundo corpo", "corpo_novo": true, "ossos_novos": 0, "acoes_a_refazer": 0, "tira": ["capuz", "mozeta", "escapulario das costas"], "ganha": "olhos visiveis da camera do jogo na A", "perde": "mistura com as pecas de cabeca e de peito das outras linhas"},
+    "3": {"nome": "manto com ossos proprios", "corpo_novo": true, "ossos_novos": [12, 15], "acoes_a_refazer": 29}
+  },
+  "construcao": [
+    "na leve, o manto nasce do corpo.glb leve",
+    "a romeira cobre a mozeta inteira: a roupa debaixo dela foi cortada na leve",
+    "pregas desenhadas, com vale escuro e crista clara na cor; debrum, ponto e escrita na textura",
+    "metal so em parte: 0,65"
+  ],
+  "ideias": {
+    "A": {
+      "nome": "Manto de Finados",
+      "id": "finados",
+      "arquivos": "<encaixe>_finados.glb",
+      "frase": "o copista que ficou sozinho para enterrar toda a gente e veste o luto por quarenta e um",
+      "contorno": "sino: estreito em cima, largo em baixo, sem ombros nem cintura",
+      "leitura_px": {"capuz_largura": 35, "capuz_mais_alto": 12, "boca": [24, 28], "na_cintura": 64, "barra": 82, "fundo_de_lado": 77, "manto_de_costas_altura": 101},
+      "paleta": {"la_azul": "#3F5468", "la_azul_crista": "#6B8297", "la_azul_vale": "#1D2833", "linho_debrum": "#CBBE9C", "linho_sujo": "#8F8771", "forro": "#1F1E24", "ferro": "#4C5056", "ferro_quina": "#8A8E93", "osso_vale": "#6E6450", "couro_preto": "#2B2119", "espectral": "#3DFFC4"},
+      "dominante": "la_azul",
+      "acento": "espectral",
+      "materiais": {"la_azul": {"rugosidade": 0.95}, "linho_debrum": {"rugosidade": 0.90}, "forro": {"rugosidade": 0.96}, "ferro": {"metalico": 0.65, "rugosidade": 0.48}, "espectral": {"emissao": 1.5}},
+      "pecas": [
+        {
+          "encaixe": "cabeca", "nome": "Capelo", "tipo": "pano com armacao", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true,
+          "arco": {"largura_fora": 380, "vao": 270, "altura": 380, "inclinado_para_tras_graus": 12, "mais_largo_em_z_m": 1.62},
+          "acima_do_capuz_atual": 160, "topo_m": 1.81, "topo_tpose_m": 1.93, "avanca_da_beira_atual": 60,
+          "armacao": {"cor": "ferro", "diametro": 12},
+          "debrum": {"cor": "linho_debrum", "largura": 34},
+          "beico_aceso": {"fundo": "forro", "largura": 24, "escrita": "espectral", "forca": 1.5, "nota": "tracos de pena, nenhum alfabeto; virado para a frente"},
+          "forro": "funil preto da beira do arco ate 6 a frente da boca do capuz atual, que fica todo tapado",
+          "pesos": "arco 100% Head; nuca em Neck e Spine2"
+        },
+        {
+          "encaixe": "peito", "nome": "Manto de Finados", "tipo": "pano", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true,
+          "romeira": {"barra_z_m": 1.24, "largura": 560, "por_fora_da_mozeta": [8, 14]},
+          "manto": {
+            "abertura": "so costas; bracos sempre por fora",
+            "seccoes": [
+              {"z_m": 1.24, "meia_largura_na_beira": 270, "costas": 200, "beira_graus": 110},
+              {"z_m": 1.00, "meia_largura_na_beira": 350, "costas": 240, "beira_graus": 115},
+              {"z_m": 0.75, "meia_largura_na_beira": 390, "costas": 320, "beira_graus": 115},
+              {"z_m": 0.21, "z_lados_m": 0.30, "meia_largura_na_beira": 450, "costas": 480, "beira_graus": 115}
+            ],
+            "largura_maxima": 900,
+            "pregas": {"quantas": 8, "fundo_no_ombro": 12, "fundo_na_barra": 50},
+            "debrum": {"cor": "linho_debrum", "largura": 34, "onde": "duas beiras e barra"}
+          },
+          "fecho": {"forma": "duas maos de esqueleto de ferro que se agarram", "cor": "ferro", "tamanho": [120, 60], "z_m": 1.30, "osso": "mixamorig:Spine2"},
+          "coluna": {"vertebras": 7, "largura": 90, "z_m": [0.80, 1.20], "cor": "linho_debrum", "pesos": "um ponto do manto por vertebra"}
+        },
+        {"encaixe": "bracos", "nome": "Punhos de luto", "tipo": "pano com aros", "tecnica": "prender", "cor": "la_azul", "obrigatoria": true, "altura": 12, "aros": {"quantos": 2, "largura": 14, "cor": "ferro"}, "osso": "ForeArm dos dois lados"},
+        {"encaixe": "pernas", "nome": "Abas", "tipo": "pano", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true, "centro_graus": [46, -46], "z_m": [0.16, 0.90], "largura": {"ate_z_0.54": 140, "em_baixo": 240}, "espessura": 5, "espessura_na_beira": 3, "pesos": "copiados da saia"},
+        {"encaixe": "pes", "nome": "Botas de cortejo", "tipo": "couro e ferro", "tecnica": "prender", "cor": "couro_preto", "obrigatoria": false, "sola": 12, "biqueira": "ferro", "osso": "Foot e ToeBase"}
+      ],
+      "triangulos": {
+        "leve": {"cabeca": 1700, "peito": 4490, "bracos": 1050, "pernas": 900, "pes": 700, "soma": 8840, "com_corpo_e_arma_no_teto": 29040},
+        "leve_peito": {"manto_fora": 1500, "avesso": 900, "romeira": 620, "fecho": 520, "coluna": 770, "parede_da_barra": 180},
+        "cheia": {"cabeca": 4300, "peito": 13500, "bracos": 3200, "pernas": 3000, "pes": 2600, "soma": 26600}
+      },
+      "se_bater": {"beira_direita_abaixo_de_z_0.90_graus": -130, "arco_acima_do_capuz_minimo": 120},
+      "nao_fazer": ["abas soltas de touca", "mais de 900 na barra", "ponta no alto", "cauda"]
+    },
+    "B": {
+      "nome": "Manto do Cardo",
+      "id": "cardo",
+      "arquivos": "<encaixe>_cardo.glb",
+      "frase": "o filho do cardador, que voltou ao nome da familia quando deixou de ser irmao de alguem",
+      "contorno": "flor de cardo: coroa larga em cima, cintura fina, manto em folhas",
+      "leitura_px": {"coroa_largura": 49, "coroa_acima_do_capuz_de_frente": 12, "capuz_acima_da_coroa_de_costas": 17, "ombros": 65, "cintura": 30},
+      "paleta": {"la_ameixa": "#5B3B50", "la_ameixa_crista": "#8A6480", "la_ameixa_vale": "#2B1B27", "folha": "#BDB394", "folha_raiz": "#5E4A3E", "forro": "#1F1E24", "couro": "#2B2119", "ferro": "#4C5056", "ferro_quina": "#8A8E93", "osso": "#CBBE9C", "osso_vale": "#6E6450", "espectral": "#3DFFC4"},
+      "dominante": "la_ameixa",
+      "acento": "espectral",
+      "materiais": {"la_ameixa": {"rugosidade": 0.95}, "folha": {"rugosidade": 0.60}, "forro": {"rugosidade": 0.96}, "couro": {"rugosidade": 0.65}, "ferro": {"metalico": 0.65, "rugosidade": 0.48}, "osso": {"rugosidade": 0.70}, "espectral": {"emissao": 1.2}},
+      "pecas": [
+        {"encaixe": "cabeca", "nome": "Capuz do Cardo", "tipo": "pano", "tecnica": "vestir", "cor": "la_ameixa", "obrigatoria": true, "largura": 290, "acima_do_capuz_atual": 90, "topo_m": 1.74, "topo_tpose_m": 1.86, "gomos": 6, "debrum": {"cor": "folha", "largura": 24}, "pesos": "Head, Neck e Spine2, como o capuz atual"},
+        {
+          "encaixe": "peito", "nome": "Manto do Cardo", "tipo": "couro cozido e pano", "tecnica": "vestir", "cor": "la_ameixa", "obrigatoria": true,
+          "coroa": {"folhas": [7, 6], "folha": [130, 300, 6], "ponta_raio": 12, "virada_para_fora": 40, "desigual": 0.15, "de_grau_a_grau": [125, -125], "diametro_base": 380, "diametro_alto": 540, "z_atras_m": 1.70, "z_frente_m": 1.52, "cor": "folha", "osso": "mixamorig:Spine2"},
+          "ombros": {"folhas_por_lado": 3, "largura_total": 720, "ossos": "Shoulder e sec_ombro_*"},
+          "romeira": {"barra_z_m": 1.24, "por_fora_da_mozeta": [8, 14]},
+          "manto": {"folhas": 5, "cosidas_ate_z_m": 0.80, "largura": [170, 210], "pontas_z_m": {"meio": 0.21, "seguintes": 0.30, "de_fora": 0.42}},
+          "coluna": {"vertebras": 7, "onde": "folha do meio", "cor": "osso"},
+          "fecho": {"forma": "botao de cardo", "diametro": 70, "cor": "ferro"},
+          "anel_aceso": {"cor": "espectral", "forca": 1.2, "onde": "fundo da coroa"}
+        },
+        {"encaixe": "bracos", "nome": "Punhos de folha", "tipo": "couro cozido", "tecnica": "prender", "cor": "folha", "obrigatoria": true, "aneis": 3, "altura": 14, "osso": "ForeArm dos dois lados"},
+        {"encaixe": "pernas", "nome": "Cinta de folhas", "tipo": "couro cozido", "tecnica": "prender", "cor": "folha", "obrigatoria": true, "folhas_por_lado": 3, "graus": [78, 143], "z_m": [0.945, 1.050], "abre_ate": 26, "osso": "mixamorig:Hips"},
+        {"encaixe": "pes", "nome": "Botas de raiz", "tipo": "couro", "tecnica": "prender", "cor": "couro", "obrigatoria": false, "folhas": 3, "osso": "Foot e ToeBase"}
+      ],
+      "triangulos": {
+        "leve": {"cabeca": 1500, "peito": 4858, "bracos": 1100, "pernas": 950, "pes": 750, "soma": 9158, "com_corpo_e_arma_no_teto": 29358},
+        "leve_peito": {"coroa": 1248, "ombros": 540, "manto_fora": 800, "avesso": 600, "romeira": 500, "coluna": 770, "fecho": 300, "anel": 100},
+        "cheia": {"cabeca": 3800, "peito": 13800, "bracos": 3300, "pernas": 3200, "pes": 2800, "soma": 26900}
+      },
+      "nao_mistura_com": ["cabeca_t3", "cabeca_t5", "cabeca_t6"],
+      "se_bater": {"coroa_diametro": 460},
+      "nao_fazer": ["folhas iguais", "folhas brilhantes", "pontas finas", "ponta no alto do capuz"]
+    }
+  },
+  "medir_primeiro": {
+    "como": "forma cinzenta nas 29 acoes, com cajado, castical e foice, antes de pintar",
+    "acoes": ["dash", "run-loop", "attack_3", "scythe_spin", "death"],
+    "folgas_de_hoje": {"castical_ao_capuz_dash": 37, "castical_ao_capuz_run": 40, "cabo_da_foice_a_saia_run": 18, "cabo_da_foice_a_saia_scythe_spin": 18}
+  },
+  "a_decidir": ["A ou B", "objetos da mao esquerda (+125 graus) ficam debaixo do manto: proposta, pendurar por fora no mesmo angulo", "historias novas: nomes no arco (A), nomes na raiz das folhas (B)"],
+  "proibido": ["cauda ou ponta comprida no capuz", "almas em volta", "cota de malha", "simbolo religioso real", "manto a arrastar no chao"],
+  "referencias": [
+    {"o_que": "carpideiros do tumulo de Filipe, o Audaz", "fonte": "https://smarthistory.org/?p=4506"},
+    {"o_que": "carpideiro, manto com capuz ate ao chao", "fonte": "https://www.clevelandart.org/print/art/1940.128"},
+    {"o_que": "mantos de luto com capuz na Borgonha", "fonte": "https://oro.open.ac.uk/81920"},
+    {"o_que": "capote e capelo dos Acores (posterior a 1350)", "fonte": "https://rarehistoricalphotos.com/azores-hooded-capes/"},
+    {"o_que": "capote e capelo, Museu de Angra", "fonte": "https://museu-angra.cultura.azores.gov.pt/en/?p=19834"},
+    {"o_que": "manto de Bocksten, seculo XIV", "fonte": "https://www.bookandsword.com/resources/fashion-in-the-age-of-datini/bocksten-cloaks/"},
+    {"o_que": "cardo-penteador na la", "fonte": "https://en.wikipedia.com/wiki/Teasel"},
+    {"o_que": "cardo-penteador na la", "fonte": "https://handwovenmagazine.com/all-about-the-teasel-hand/"},
+    {"o_que": "Diablo IV, formas grandes e leitura de cima", "fonte": "https://gamespot.com/articles/diablo-4s-art-direction-emphasizes-hand-crafted-details-plenty-of-customization-and-just-enough-realism/1100-6493411/"},
+    {"o_que": "Diablo IV, relatorio de junho de 2021", "fonte": "https://news.blizzard.com/en-us/article/23665024/diablo-iv-quarterly-updatejune-2021"},
+    {"o_que": "Diablo IV, conjuntos do Necromante", "fonte": "https://guided.news/en/guides/diablo-4-necromancer-armor-all-sets-at-a-glance/"}
+  ],
+  "referencias_nota": "so resumos de busca, 2026-12-25; paginas nao abertas, nenhuma imagem vista"
+}

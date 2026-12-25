@@ -202,3 +202,8 @@ Fallen, Darkest Dungeon e Diablo II. A busca só trouxe números e história, en
 Média; ficou porque conta o medo que ele tem do abade.
 
 Referência aqui é vocabulário. Nenhuma arma de jogo foi copiada.
+
+## Manto e capuz alto (25/12/2026)
+Fontes e o que ficou de cada uma: `kits/design-manto.md`, secção 9. Motivos: carpideiros dos túmulos da Borgonha,
+capote e capelo dos Açores (posterior a 1350), manto de Bocksten, cardo-penteador e as formas grandes do Diablo IV.
+Só resumos de busca; nenhuma imagem foi vista.
