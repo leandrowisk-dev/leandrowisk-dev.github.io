@@ -207,3 +207,16 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **Pronto para trocar (2026-12-25), na próxima reimportação:** `peito_t1b.glb` com o ombro corrigido (só ele; níveis e `corpo.glb` servem). Conferir também a `ult_tenebrae` com ele. `venancio_acoes.glb` tem 19 ações: as 16 iguais, mais `idle_light-loop` (3,20 s), `walk_light-loop` (1,20 s, 0,60 m/s) e `run_light-loop` (0,67 s, 2,40 m/s), mistura de 0,15 s; faltam o Revisor deles e a arma curta.
 - **A caminho lá:** Foice, duas formas para o usuário escolher; Brás na pintura; Dórdia, Egas e Senhorinha.
 - **Foice escolhida pelo usuário (2026-12-25): forma B, "Foice de guerra"**, lâmina larga em meia-lua, gancho fechado e ponta menor atrás do encaixe. Imagens em `personagens/venancio-cardo/conceitos/` do branch deles. Em modelo, nos mesmos arquivos `arma_gadanha`; a que já existe é a antiga, não ligar. A prancha da linha Da Cova começou.
+
+**Classes e armas fechadas pelo usuário (2026-12-25), valem mais que o que está acima:**
+
+| Classe | Era | Armas |
+|---|---|---|
+| Necromante | – | Cajado (com Pá e Tenebrário), Varinha, Foice, Grimório |
+| Cavaleiro da Morte | Capitão sem Paga | Espada e escudo, Machado de guerra, Lança, Maça |
+| Bruxa das Águas | Barqueira | Tridente, Chicote, Adagas, Orbe |
+| Bruxa do Fogo | Defumadora | Mangual em chamas, Tocha, Frascos explosivos, Bastão de brasas |
+| Clérigo Sombrio | Dizimeiro | Cetro, Livro de maldições, Martelo, Besta |
+| Caçador Sombrio | nova | Arco, Adagas duplas, Besta de mão, Armadilhas |
+
+A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos concept arts, depois da linha Da Cova: Varinha e Grimório.

@@ -6,10 +6,9 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-24T22:40:14+00:00",
-      "estado": "concluido",
-      "nota": "Livro pronto: classes, arsenal e DPS",
-      "fim": "2026-12-24T22:44:48+00:00"
+      "inicio": "2026-12-25T14:13:03+00:00",
+      "estado": "em_andamento",
+      "nota": "Seis classes e as armas de cada uma"
     },
     "programador": {
       "inicio": "2026-12-25T12:11:47+00:00",
@@ -35,5 +34,5 @@
       "fim": "2026-12-25T12:11:47+00:00"
     }
   },
-  "atualizado": "2026-12-25T12:11:47+00:00"
+  "atualizado": "2026-12-25T14:13:03+00:00"
 }
