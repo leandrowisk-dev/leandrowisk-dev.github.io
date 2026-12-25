@@ -263,3 +263,6 @@ A malha, os movimentos e os arquivos estão aprovados. Só falta a cor do nível
 
 **Como olhei.** Cruzamento de malhas e distâncias por computador: leve com os kits 1 a 6 e a linha Do Claustro; cheia com a Do Claustro e, nos quatro golpes, com os kits 4 e 6. As mãos não contaram, porque seguram o cabo. Renders próprios dos seis níveis, parado de
 cinco lados e em três ações, e de nove poses de golpe. Usei os arquivos do commit. Não testei na engine.
+
+**Rodada 2 — 2026-12-25: APROVADO.** Nível 3 branco, nível 4 dourado: a 52° e 64 px já não se confundem, parado de seis lados, a correr e no golpe. A diferença média entre os dois subiu de 5 a 7 para 7 a 13; fica abaixo do alvo de 10 em três lados (7,4, 8,2 e 8,9), onde a lâmina ocupa poucos pontos, mas neles a cor muda mais do que entre o 1 e o 2, e o olho separa-os. Do 2 e do 5 o nível 3 difere 14 ou mais.
+Desenho e `LEIA.md` acertados. Confirmei o roçar de 0,01 s do cabo na saia entre os quadros 5 e 6 da `attack_1`, que a minha medida por quadros inteiros não via: os cajados `arma_t0` e `arma_t1b` fazem o mesmo, é da ação.
