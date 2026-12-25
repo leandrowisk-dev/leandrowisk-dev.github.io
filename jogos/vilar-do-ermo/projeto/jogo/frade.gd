@@ -86,9 +86,10 @@ func aplicar_heroi() -> void:
 		vida = clampi(vida + maxi(vida_maxima - antes, 0), 1, maxi(vida_maxima, vida))
 	for encaixe in Itens.ENCAIXES:
 		var n := h.nivel_vestido(encaixe)
-		if n != int(_vestido.get(encaixe, 0)):
-			_vestido[encaixe] = n
-			ator.equipar(encaixe, n)
+		var veste := [n, h.linha_vestida(encaixe)]
+		if veste != _vestido.get(encaixe, [0, ""]):
+			_vestido[encaixe] = veste
+			ator.equipar(encaixe, n, veste[1])
 	mudar_calor(0)
 
 

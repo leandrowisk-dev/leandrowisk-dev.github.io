@@ -29,7 +29,7 @@ PASTA = comum.SAIDA / AQUI.name / "primeiro-uso"
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nome", default="agora")
 p.add_argument("--projeto", type=pathlib.Path, default=AQUI / "projeto")
-p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,pecas,telas,defesas,cidades,paisagens,lugares,avisos,sons; ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,pecas,telas,defesas,cidades,paisagens,lugares,avisos,guerra,sons; ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
 p.add_argument("--limite", type=int, default=560)
 p.add_argument("--sem-exportar", action="store_true", help="usa a página já exportada com este nome")
 p.add_argument("--rodada", default="", help="-2, -3: guarda à parte, para medir as partes em vezes separadas")

@@ -27,7 +27,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "5250af09e806cf8c252d99ddc8bf29e30d871cd5",
+      "commit": "b7d86761f88c7272831ee2d1b15598d819467142",
       "enxuto": true,
       "sem": [
         "turn_l",
@@ -49,6 +49,9 @@
         4,
         5,
         6
+      ],
+      "linhas": [
+        "b"
       ]
     },
     "kits": {
@@ -104,6 +107,161 @@
         "5": "res://elenco/venancio-cardo/arma_t5.glb",
         "6": "res://elenco/venancio-cardo/arma_t6.glb"
       }
+    },
+    "linhas": {
+      "b": {
+        "cabeca": {
+          "malha": "res://elenco/venancio-cardo/cabeca_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/cabeca_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/cabeca_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/cabeca_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/cabeca_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/cabeca_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/cabeca_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/cabeca_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/cabeca_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/cabeca_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/cabeca_t6b_orm.jpg"
+            }
+          }
+        },
+        "peito": {
+          "malha": "res://elenco/venancio-cardo/peito_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/peito_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/peito_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/peito_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/peito_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/peito_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/peito_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/peito_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/peito_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/peito_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/peito_t6b_orm.jpg"
+            }
+          },
+          "luz": "res://elenco/venancio-cardo/peito_b_luz.jpg"
+        },
+        "bracos": {
+          "malha": "res://elenco/venancio-cardo/bracos_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/bracos_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/bracos_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/bracos_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/bracos_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/bracos_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/bracos_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/bracos_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/bracos_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/bracos_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/bracos_t6b_orm.jpg"
+            }
+          }
+        },
+        "pernas": {
+          "malha": "res://elenco/venancio-cardo/pernas_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/pernas_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pernas_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/pernas_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pernas_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/pernas_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pernas_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/pernas_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pernas_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/pernas_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pernas_t6b_orm.jpg"
+            }
+          }
+        },
+        "pes": {
+          "malha": "res://elenco/venancio-cardo/pes_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/pes_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pes_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/pes_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pes_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/pes_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pes_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/pes_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pes_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/pes_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/pes_t6b_orm.jpg"
+            }
+          }
+        },
+        "arma": {
+          "malha": "res://elenco/venancio-cardo/arma_t1b.glb",
+          "niveis": {
+            "2": {
+              "cor": "res://elenco/venancio-cardo/arma_t2b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/arma_t2b_orm.jpg"
+            },
+            "3": {
+              "cor": "res://elenco/venancio-cardo/arma_t3b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/arma_t3b_orm.jpg"
+            },
+            "4": {
+              "cor": "res://elenco/venancio-cardo/arma_t4b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/arma_t4b_orm.jpg"
+            },
+            "5": {
+              "cor": "res://elenco/venancio-cardo/arma_t5b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/arma_t5b_orm.jpg"
+            },
+            "6": {
+              "cor": "res://elenco/venancio-cardo/arma_t6b_cor.jpg",
+              "orm": "res://elenco/venancio-cardo/arma_t6b_orm.jpg"
+            }
+          }
+        }
+      }
     }
   },
   "lacaio-do-ermo": {
@@ -157,18 +315,19 @@
     "nome": "Domingos Vasques, o Cravo",
     "cena": "res://elenco/domingos-vasques/domingos-vasques_leve.glb",
     "impactos": {
-      "attack": 0.4
+      "attack": 0.4,
+      "attack_2": 0.87
     },
     "andar_ms": 0.8,
     "correr_ms": 1.9,
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "commit": "b7d86761f88c7272831ee2d1b15598d819467142",
+      "enxuto": true,
       "sem": [
         "work-loop"
-      ],
-      "enxuto": true
+      ]
     }
   },
   "sancha-rodrigues": {
@@ -178,11 +337,12 @@
       "attack": 0.7
     },
     "andar_ms": 1.4,
+    "recuar_ms": 0.9,
     "correr_ms": 3.3,
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "commit": "b7d86761f88c7272831ee2d1b15598d819467142",
       "soltos": [
         "flecha"
       ],
@@ -214,18 +374,19 @@
     "nome": "Maria Afonso, a Fornada",
     "cena": "res://elenco/maria-afonso/maria-afonso_leve.glb",
     "impactos": {
-      "attack": 0.43
+      "attack": 0.43,
+      "attack_2": 0.83
     },
     "andar_ms": 0.95,
     "correr_ms": 2.15,
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "0ffcd3303c6ff29a627ee32689852fec84623b15",
+      "commit": "b7d86761f88c7272831ee2d1b15598d819467142",
+      "enxuto": true,
       "sem": [
         "work-loop"
-      ],
-      "enxuto": true
+      ]
     }
   }
 }

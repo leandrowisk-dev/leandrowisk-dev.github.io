@@ -458,7 +458,7 @@ func teste_apagar_o_fogo_acaba_com_a_trama() -> void:
 	confere(j.usar_aqui(), "não apagou")
 	confere(await _ate(func() -> bool: return not g.fogo.aceso(), 4.0), "o lume continua")
 	Eventos.item_caiu.disconnect(conta)
-	igual([pecas[0], g.ferro, g.fase, _fatos[-1]], [1, 1, Guerra.Fase.QUIETA, ["fogo", CASAL]], "peça, ferro e fim da trama")
+	igual([pecas[0], g.ferro, g.fase, _fatos[-1]], [3, 1, Guerra.Fase.QUIETA, ["fogo", CASAL]], "peça, ferro e fim da trama")
 	confere(g.falta > 290.0, "sossego de %.0f s" % g.falta)
 	await _sair()
 
@@ -466,6 +466,8 @@ func teste_apagar_o_fogo_acaba_com_a_trama() -> void:
 func teste_cortar_a_marcha_e_defender_a_praca() -> void:
 	for onde: String in ["marcha", "defendida"]:
 		await _vale()
+		var caiu := [0]
+		j.guerra.premiou.connect(func(que: String, _o: Vector3) -> void: caiu[0] += int(que == ("marcha" if onde == "marcha" else "praca")))
 		_tomar(CASAL)
 		_forte()
 		confere(_na(Guerra.Fase.MARCHAM if onde == "marcha" else Guerra.Fase.TOMAM), "não chegou à fase")
@@ -482,6 +484,7 @@ func teste_cortar_a_marcha_e_defender_a_praca() -> void:
 		igual([_fatos[-1], j.mundo.tomado(CASAL)], [[onde, CASAL], true], "como acabou")
 		igual(_soma(), int(g.conta["entraram"]), "a conta")
 		confere(roundi(g.falta) in [239, 240], "sossego de %.0f s" % g.falta)
+		igual(caiu[0] > 0, true, "quem impede ganha ao menos uma peça")
 		await _sair()
 
 
@@ -768,4 +771,43 @@ func teste_nunca_mais_de_oito_em_cena() -> void:
 			j.camponeses[0].apanhar(99999, j.frade)
 		await _passos(1)
 	confere(pico <= 8 and pico >= 4, "%d em cena" % pico)
+	await _sair()
+
+
+## Quem só corta a marcha da última reunião tem de ficar a saber que é o fogo que cala o vale.
+func teste_cortar_a_ultima_marcha_avisa_que_o_fogo_continua() -> void:
+	await _vale()
+	for id in LUGARES:
+		_tomar(id)
+	for q: Guarnicao in g.guardas.values():
+		q.encher()
+	confere(_na(Guerra.Fase.MARCHAM, 400.0) and g.ultima, "a última não marchou")
+	var hud := Hud.new()
+	var falas := Conselhos.new()
+	add_child(hud)
+	add_child(falas)
+	falas.jornada = j
+	falas.hud = hud
+	hud.seguir(j)
+	_sem_gente()
+	_forte()
+	j.levar_para(g.coluna.ponto(g.coluna.andou + 12.0))
+	confere(await _ate(func() -> bool:
+		for b in g.bandos():
+			if b.fase == Bando.Fase.DORMINDO and b == g.coluna.bando:
+				b.perceber()
+			if b == g.coluna.bando:
+				for q in b.vivos.duplicate():
+					q.apanhar(99999, j.frade)
+		return not g.coluna.ativa(), 20.0), "não acabou")
+	igual([_fatos[-1][0], g.fogo.aceso(), g.revelado, g.ultima], ["marcha", true, true, true], "o fogo fica, à vista")
+	hud.voz.calar()
+	confere(await _ate(func() -> bool:
+		j.sem_luta = 5.0
+		return hud.faixa.texto() != "", 6.0), "nenhum recado")
+	igual(hud.faixa.texto().contains("o fogo arde") and hud.faixa.texto().contains("Apague-o"), true, "recado: '%s'" % hud.faixa.texto())
+	igual([j.o_que_importa(), g.onde_e_o_fogo(j.frade.position)], [FogoDeReuniao.ID, g.fogo.centro], "marcado no lugar certo")
+	igual([TextosDaGuerra.linha(g), TextosDaGuerra.no_fogo(g)], ["O fogo deles continua aceso", "16 à espera"], "a linha e o mapa")
+	falas.queue_free()
+	hud.queue_free()
 	await _sair()

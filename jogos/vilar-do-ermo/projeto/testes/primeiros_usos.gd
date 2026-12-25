@@ -195,6 +195,14 @@ func _pecas() -> void:
 				_p.heroi.equipado.erase(e)
 				_p.heroi.mudou.emit()
 				await _esperar(0.3)
+	for k in Aquecimento.das_linhas() + [["b", "peito", 6], ["b", "arma", 6], ["b", "pes", 3]] as Array[Array]:
+		for vez in [1, 2]:
+			await _passo("Veste %s da linha %s, nível %d" % [k[1], k[0], k[2]], vez, func() -> void:
+				_p.heroi.equipado[k[1]] = {"encaixe": k[1], "nivel": k[2], "raridade": "simples", "extras": {}, "linha": k[0]}
+				_p.heroi.mudou.emit(), 0.4)
+			_p.heroi.equipado.erase(k[1])
+			_p.heroi.mudou.emit()
+			await _esperar(0.3)
 
 
 func _telas() -> void:

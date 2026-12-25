@@ -5,7 +5,7 @@ extends Jeito
 
 func golpear(quem: Lutador, _alvo: Lutador) -> bool:
 	var c := quem as Campones
-	c.agir("attack", c.ritmo_ataque)
+	c.agir("attack", c.ritmo_ataque, INF, {}, c.ficha["gesto"])
 	c.segurar_pose()
 	Eventos.golpe_anunciado.emit(c, c.alcance, c.cone, c.ate_acertar())
 	return true

@@ -1,6 +1,7 @@
 class_name Itens
 extends RefCounted
-## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, nivel, raridade, extras}.
+## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, nivel, raridade, extras, linha}.
+## `linha` só muda o que se vê e o nome (dados/linhas.json). Sem ela, a primeira família.
 
 const ENCAIXES: Array[String] = ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]
 const NOMES := {"arma": "Báculo", "cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}
@@ -25,7 +26,27 @@ static func sortear(sorte: RandomNumberGenerator, nivel: int, minima := "simples
 		var qual: String = todos.pop_at(sorte.randi() % todos.size())
 		var faixa: Array = _r()["itens"]["extras"][qual]
 		item["extras"][qual] = maxi(roundi(sorte.randf_range(faixa[0], faixa[1]) * (0.6 + 0.2 * nivel)), 1)
+	var de_outra := _aparencia(sorte, item["encaixe"])
+	if de_outra != "":
+		item["linha"] = de_outra
 	return item
+
+
+## Não tira número nenhum do sorteio do jogo: olha em que ponto ele vai e faz a conta à parte. A luta e as peças saem iguais.
+static func _aparencia(sorte: RandomNumberGenerator, encaixe: String) -> String:
+	for id: String in Dados.tabela("linhas"):
+		if id.begins_with("_"):
+			continue
+		var l: Dictionary = Dados.tabela("linhas")[id]
+		if encaixe in (l["caem"] as Array) and float(hash([sorte.state, id]) % 1000) < float(l["chance"]) * 1000.0:
+			return id
+	return ""
+
+
+## "" = a primeira família.
+static func linha(item: Dictionary) -> String:
+	var id := str(item.get("linha", ""))
+	return id if Dados.tabela("linhas").has(id) else ""
 
 
 ## Três peças de encaixes diferentes, para o prêmio da conquista número `n` (0 = a primeira).
@@ -72,6 +93,8 @@ static func vale_em_xp(item: Dictionary) -> int:
 
 static func nome(item: Dictionary) -> String:
 	var n := int(item["nivel"])
+	if linha(item) != "":
+		return "%s %s" % [Dados.tabela("linhas")[linha(item)]["pecas"][item["encaixe"]], _r()["itens"]["niveis_visuais"][str(n)]]
 	var base: String = NOMES_DE_FERRO.get(item["encaixe"], NOMES[item["encaixe"]]) if n >= 2 else NOMES[item["encaixe"]]
 	return "%s %s" % [base, _r()["itens"]["niveis_visuais"][str(n)]]
 

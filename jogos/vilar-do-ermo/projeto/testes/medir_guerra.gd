@@ -7,7 +7,7 @@ var _j: Jornada
 var _p: Node
 var _conta: Dictionary = {}
 var _tentativa: Dictionary = {}
-var _recado := -1.0
+var _guerra_em := -1000
 
 
 func _ready() -> void:
@@ -29,7 +29,10 @@ func _ready() -> void:
 	Eventos.vale_tomado.connect(func() -> void: _conta["vale"] = roundi(_j.tempo))
 	Eventos.vale_calou.connect(func(cartao: String) -> void: _conta["calou"].append([roundi(_j.tempo), cartao]))
 	Eventos.leva_chegou.connect(func(n: int) -> void: _conta["levas"].append([roundi(_j.tempo), n]))
-	Eventos.item_caiu.connect(func(_i: Dictionary, _o: Vector3) -> void: _conta["pecas"] += 1)
+	Eventos.item_caiu.connect(func(_i: Dictionary, _o: Vector3) -> void:
+		_conta["pecas"] += 1
+		if _na_guerra() or Engine.get_physics_frames() - _guerra_em < 60:
+			_conta["pecas_na_guerra"] += 1)
 	Eventos.lugar_caiu.connect(func(c: String) -> void:
 		_conta["tomou"].append([roundi(_j.tempo), c])
 		_fechar_tentativa("reconquista", true))
@@ -42,6 +45,13 @@ func _ready() -> void:
 	for s in range(int(faixa[0]), int(faixa[1]) + 1):
 		await _jogar(regiao, op, s)
 	get_tree().quit()
+
+
+## Ocupado com a guerra agora.
+func _na_guerra() -> bool:
+	var c := _j.conquista_em_luta()
+	var no_fogo := _j.guerra.fogo.aceso() and _j.guerra.fogo.distancia() < 40.0  # perto dele o piloto já não o tem por destino
+	return no_fogo or _j.destino in [Coluna.ID, FogoDeReuniao.ID] or _j.guerra.fase == Guerra.Fase.TOMAM and _j.guerra.ele_defende() or c and not c.retomada.is_empty()
 
 
 func _onde() -> String:
@@ -89,8 +99,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		await get_tree().physics_frame
 		if Engine.get_physics_frames() % 6 == 0:
 			_anotar_tentativas()
-			var c := _j.conquista_em_luta()
-			if _j.destino in [Coluna.ID, FogoDeReuniao.ID] or _j.guerra.fase == Guerra.Fase.TOMAM and _j.guerra.ele_defende() or c and not c.retomada.is_empty():
+			if _na_guerra():
+				_guerra_em = Engine.get_physics_frames()  # o prêmio cai quando ela acaba
 				_conta["guerra_s"] += 0.1
 		if _j.tempo >= marca:
 			marca += 600.0

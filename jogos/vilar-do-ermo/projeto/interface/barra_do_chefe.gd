@@ -49,7 +49,7 @@ func passo(delta: float) -> void:
 
 func _draw() -> void:
 	if _dobre >= 0.0:
-		var texto := "Seus na praça: %d de %d" % [_no_circulo, _precisa]
+		var texto := TextosDaGuerra.lacaios_na_praca(_no_circulo, _precisa)
 		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.CALOR_BAIXO))
 	elif is_instance_valid(jornada) and jornada.guerra.fase == Guerra.Fase.TOMAM and not (is_instance_valid(_chefe) and _chefe.vivo()):
 		var g := jornada.guerra

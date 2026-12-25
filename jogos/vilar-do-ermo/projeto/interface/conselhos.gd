@@ -52,6 +52,8 @@ var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
 const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda"]
 const VENCE_S := 5.0
+## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
+const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobrando", "colher", "emprestado", "guarda", "faixa"]
 var _pedido_em: Dictionary = {}
 
 
@@ -91,13 +93,15 @@ func _ready() -> void:
 	Eventos.trama_comecou.connect(func(para: String, n: int) -> void:
 		var ultima := jornada != null and jornada.guerra.ultima
 		_da_guerra("esperam" if para == "" else ("ultima" if ultima else "juntam"), para, n, 9.0))
-	Eventos.trama_armou.connect(func(_p: String) -> void: _ja("", TextosDaGuerra.ARMARAM))
+	Eventos.trama_armou.connect(func(_p: String) -> void: _linha_da_guerra(TextosDaGuerra.ARMARAM))
 	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void: _da_guerra("saiu", para, n, 8.0))
 	Eventos.coluna_perto.connect(func(n: int) -> void: _da_guerra("perto", "", n, 5.0))
 	Eventos.coluna_chegou.connect(func(para: String, n: int) -> void: _da_guerra("chegou", para, n))
 	Eventos.trama_acabou.connect(func(como: String, para: String) -> void:
 		if como == "desistiu":
-			_ja("", TextosDaGuerra.DESISTIRAM)
+			_linha_da_guerra(TextosDaGuerra.DESISTIRAM)
+		elif como in ["marcha", "defendida"] and jornada and jornada.guerra.ultima and jornada.guerra.fogo.aceso():
+			_da_guerra("fica_o_fogo", para, 0, 9.0)
 		elif como == "aguentou" and jornada and jornada.guerra.guarda(para) and jornada.guerra.guarda(para).lacaios == 0 and jornada.mundo.quantos_dele() == 1:
 			_da_guerra("sozinha", para, 0)
 		else:
@@ -107,7 +111,7 @@ func _ready() -> void:
 			hud.recado(TextosDaGuerra.LEVA[0], String(TextosDaGuerra.LEVA[1]).format({"n": jornada.guerra.gente}), PontaDaColuna.VERMELHO, 8.0))
 	Eventos.guarda_mudou.connect(func(cidade: String, n: int) -> void:
 		if jornada and jornada.guerra.guarda(cidade):
-			_ja("", TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
+			_linha_da_guerra(TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
@@ -138,7 +142,12 @@ func dizer(o_que: String) -> void:
 ## Passa na frente da fila: atrasado não serve.
 func _ja(qual: String, texto := "") -> void:
 	_livre = maxf(_livre, 2.6)
-	Eventos.aviso.emit(NA_HORA[qual] if texto == "" else texto, 2.4 if texto == "" else DURA)
+	Eventos.perigo.emit(NA_HORA[qual] if texto == "" else texto, 2.4 if texto == "" else DURA)
+
+
+func _linha_da_guerra(texto: String) -> void:
+	if hud:
+		hud.dizer_da_guerra(texto, DURA)
 
 
 func _da_guerra(qual: String, para: String, n: int, segundos := RECADO_S) -> void:
@@ -176,26 +185,36 @@ func _lembrar(o_que: String) -> void:
 func _physics_process(delta: float) -> void:
 	if jornada == null or jornada.acabou():
 		return
-	if hud and hud.faixa.na_tela():
-		_livre = maxf(_livre, 0.6)  # o recado grande fica sozinho na tela
 	_livre -= delta
+	var calma := jornada.sem_luta > 0.8 and (hud == null or hud.calado())
 	if Engine.get_physics_frames() % 12 == 0:
 		_reparar()
-	if _livre <= 0.0 and _fila.is_empty() and not _recados.is_empty() and jornada.sem_luta > 0.8:
+	if _livre <= 0.0 and _fila.is_empty() and not _recados.is_empty() and calma:
 		var dura := float(Dados.tabela("defesas")["noticia"]["linha_s"])
 		_livre = dura + 0.3
 		Eventos.aviso.emit(_recados.pop_front(), dura)
 	if _livre <= 0.0 and not _fila.is_empty():
-		var qual: String = _fila.pop_front()
+		var qual := _proximo(calma)
+		if qual == "":
+			return
 		var c := jornada.conquista_aqui()
 		if qual == "dobre" and (c == null or c.etapa != Conquista.Etapa.DOBRE):
 			return
-		if (qual in DA_HORA or qual.begins_with(LUGAR)) and jornada.tempo - float(_pedido_em[qual]) > VENCE_S:
-			vistos.erase(qual)
-			return
 		_livre = DURA + 0.3
 		var t: Array = TEXTOS[qual] if TEXTOS.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
-		Eventos.aviso.emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
+		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
+
+
+## O primeiro que se pode dizer agora: no aperto, só os que ajudam a sair dele. Os da hora que venceram saem da fila e voltam noutra vez.
+func _proximo(calma: bool) -> String:
+	for qual: String in _fila.duplicate():
+		if (qual in DA_HORA or qual.begins_with(LUGAR)) and jornada.tempo - float(_pedido_em[qual]) > VENCE_S:
+			_fila.erase(qual)
+			vistos.erase(qual)
+		elif calma or qual in NA_LUTA:
+			_fila.erase(qual)
+			return qual
+	return ""
 
 
 func _reparar() -> void:

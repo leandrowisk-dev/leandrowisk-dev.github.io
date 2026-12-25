@@ -16,6 +16,8 @@ var _resta := 0.0
 var _a := 0.0
 ## Só no ensaio da tela de carregamento.
 var ensaio := false
+## Há outro texto na tela, ou de mais urgência: ela espera.
+var cede := false
 
 
 func _init() -> void:
@@ -34,6 +36,8 @@ func mostrar(titulo: String, linha: String, cor: Color, segundos: float) -> void
 func calar() -> void:
 	_resta = 0.0
 	_a = 0.0
+	modulate.a = 0.0
+	cede = false
 	hide()
 
 
@@ -44,7 +48,12 @@ func ocupada() -> bool:
 
 ## Está por cima dos outros textos, ou entra no próximo quadro?
 func na_tela() -> bool:
-	return _a > 0.05 or _resta > 0.0 and _calmo()
+	return _a > 0.05 or quer() and not cede
+
+
+## Tem o que dizer, e não se luta?
+func quer() -> bool:
+	return _resta > 0.0 and _calmo()
 
 
 func _calmo() -> bool:
@@ -57,7 +66,7 @@ func texto() -> String:
 
 ## O HUD chama mesmo com ela escondida.
 func passo(delta: float) -> void:
-	var mostra := _resta > 0.0 and _calmo()
+	var mostra := quer() and (not cede or ensaio)
 	if mostra:
 		_resta -= delta
 	_a = move_toward(_a, 1.0 if mostra else 0.0, delta / ENTRA_S)

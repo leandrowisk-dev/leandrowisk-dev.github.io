@@ -301,9 +301,10 @@ func teste_o_recado_da_coluna_nao_disputa_com_outro_texto() -> void:
 		j.sem_luta = 0.0
 		await get_tree().process_frame
 	confere(not hud.faixa.na_tela() and hud.faixa.ocupada(), "ficou na frente da luta")
-	confere(hud._conselho.modulate.a > 0.5, "o conselho que esperava não veio")
+	igual(hud._conselho.modulate.a, 0.0, "conselho no meio da luta")
+	hud.voz.calar()
 	j.sem_luta = 5.0
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(1.2).timeout
 	confere(hud.faixa.na_tela(), "não voltou depois da luta")
 	falas.queue_free()
 	hud.queue_free()

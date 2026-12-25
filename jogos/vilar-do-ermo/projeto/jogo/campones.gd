@@ -437,6 +437,7 @@ func tropecar() -> void:
 
 
 func _pensar(delta: float) -> void:
+	recua_de_frente = false
 	direcao = Vector3.ZERO
 	if parado:
 		return

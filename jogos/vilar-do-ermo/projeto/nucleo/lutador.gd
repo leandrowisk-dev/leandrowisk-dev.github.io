@@ -21,6 +21,8 @@ const GRUPO := &"lutadores"
 ## Golpe só acerta a outra equipe. Vazio = sem equipe, acerta qualquer um.
 var equipe := ""
 var direcao := Vector3.ZERO
+## Anda para trás com os olhos no outro (quem decide, decide a cada passo).
+var recua_de_frente := false
 var vida := 0
 var ator := Ator.new()
 var terreno: Terreno
@@ -193,8 +195,9 @@ func _physics_process(delta: float) -> void:
 		ator.soltar()
 		v = direcao.limit_length(1.0) * velocidade
 		mover(v * delta)
-		rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), 1.0 - exp(-giro * delta))
-	ator.locomover(v.length())
+		if not recua_de_frente:
+			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), 1.0 - exp(-giro * delta))
+	ator.locomover(v.length(), recua_de_frente)
 
 
 func _process(delta: float) -> void:

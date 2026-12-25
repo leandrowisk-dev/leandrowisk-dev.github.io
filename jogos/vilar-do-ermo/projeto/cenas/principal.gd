@@ -5,6 +5,8 @@ extends Node3D
 enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO }
 
 const TITULO := "Vilar do Ermo"
+## Nome de lugar atrasado não serve: ele já está noutro.
+const NOME_ESPERA_S := 4.0
 
 var partida: Jornada
 var camera := CameraJogo.new()
@@ -85,8 +87,10 @@ func _escutar() -> void:
 	Eventos.vale_calou.connect(func(cartao: String) -> void:
 		_cartao = cartao
 		_espera_escolha = 1.6)
-	Eventos.nivel_subiu.connect(func(n: int) -> void: hud.anunciar("Nível %d" % n, Estilo.VERDE))
-	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome))
+	Eventos.nivel_subiu.connect(func(n: int) -> void:
+		hud.voz.esquecer(Voz.Ordem.LUGAR, "Nível ")
+		hud.anunciar("Nível %d" % n, Estilo.VERDE))
+	Eventos.chefe_chegou.connect(func(quem: Node3D) -> void: hud.anunciar((quem as Lutador).nome, Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	Eventos.perdeu.connect(func(quem: String) -> void: hud.anunciar("%s apagou o seu calor" % _quem_foi(quem), Estilo.CALOR_BAIXO.lightened(0.25)))
 	Eventos.voltou.connect(func() -> void:
 		camera.saltar()
@@ -136,7 +140,7 @@ func _nova_jornada(salvo: Dictionary) -> void:
 	mapa.fechou.connect(_fechar_mapa)
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
-	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"]))
+	partida.mundo.entrou_no_local.connect(func(l: Dictionary) -> void: hud.anunciar(l["nome"], Estilo.TEXTO, 1.9, NOME_ESPERA_S))
 	_lugar = ""
 	_venceu = salvo.get("venceu", false)
 
@@ -274,7 +278,7 @@ func _contar_da_guerra() -> void:
 		mapa.da_guerra[Coluna.ID] = {"nome": "Gente armada", "linhas": TextosDaGuerra.no_mapa(g, false)}
 	if g.fogo.aceso():
 		var c := g.onde_e_o_fogo(partida.frade.position)
-		f.fogo = {"c": Vector2(c.x, c.z), "certo": c == g.fogo.centro, "raio_m": float(Dados.tabela("resistencia")["fogo"]["circulo_m"]), "texto": ("%d ficaram" if g.fase in [Guerra.Fase.MARCHAM, Guerra.Fase.TOMAM] else "%d juntam-se") % g.fogo.restam(), "grande": g.fase != Guerra.Fase.JUNTAM}
+		f.fogo = {"c": Vector2(c.x, c.z), "certo": c == g.fogo.centro, "raio_m": float(Dados.tabela("resistencia")["fogo"]["circulo_m"]), "texto": TextosDaGuerra.no_fogo(g), "grande": g.fase != Guerra.Fase.JUNTAM}
 		mapa.da_guerra[FogoDeReuniao.ID] = {"nome": "Fogo de reunião", "linhas": TextosDaGuerra.no_mapa(g, true)}
 
 
@@ -411,7 +415,7 @@ func _dizer_onde() -> void:
 	if agora != _lugar:
 		_lugar = agora
 		if l and partida.tempo > 1.0:
-			hud.anunciar(l.nome, Estilo.VERDE if partida.mundo.tomado(l.id) else Estilo.TEXTO)
+			hud.anunciar(l.nome, Estilo.VERDE if partida.mundo.tomado(l.id) else Estilo.TEXTO, 1.9, NOME_ESPERA_S)
 	var conquista := partida.conquista_aqui()
 	if conquista and conquista.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
 		efeitos.mostrar_praca(conquista.praca(), float(conquista.planta.regra["dobre"]["raio"]))
@@ -647,6 +651,25 @@ func vestir_mistura(arma: int, cabeca: int, peito: int, bracos: int, pernas: int
 		partida.frade.ator.equipar(encaixe, niveis[encaixe])
 
 
+## Uma peça de outra linha no corpo ("" = a primeira). Com "todas", os seis encaixes. Não muda a ficha.
+func vestir_da_linha(encaixe: String, nivel_dela: int, linha: String) -> void:
+	for e: String in (partida.frade.ator.ficha["kits"] as Dictionary).keys() if encaixe == "todas" else [encaixe]:
+		partida.frade.ator.equipar(e, nivel_dela, linha)
+
+
+## A câmera chega perto dele, para conferir as peças. Só nos roteiros.
+func ver_de_perto(metros: float, inclina: float, de_que_lado: float) -> void:
+	camera.distancia = metros
+	camera.inclinacao = inclina
+	camera.volta = de_que_lado
+	camera.saltar()
+
+
+## Quantos desenhos o Venâncio pede: um por malha à vista.
+func desenhos_dele() -> int:
+	return partida.frade.ator.malhas.filter(func(m: MeshInstance3D) -> bool: return is_instance_valid(m) and m.is_visible_in_tree()).size()
+
+
 ## Exército de pé, sem passar pelo começo.
 func dar_exercito(quantos: int) -> void:
 	partida.comecou = true
@@ -747,6 +770,10 @@ static func _quem_foi(nome: String) -> String:
 	if nome == "" or nome.begins_with("o ") or nome.begins_with("a "):
 		return nome.left(1).to_upper() + nome.substr(1)
 	return ("Uma " if nome.ends_with("a") else "Um ") + nome.to_lower()
+
+
+func gesto_do_novo() -> String:
+	return Provas.new(self, partida).gesto_do_novo()
 
 
 func ponto_do_golpe() -> String:

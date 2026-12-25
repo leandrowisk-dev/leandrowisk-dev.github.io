@@ -223,6 +223,10 @@ func nivel_vestido(encaixe: String) -> int:
 	return int(equipado[encaixe]["nivel"]) if equipado.has(encaixe) else 0
 
 
+func linha_vestida(encaixe: String) -> String:
+	return Itens.linha(equipado[encaixe]) if equipado.has(encaixe) else ""
+
+
 func cabe_na_bolsa() -> bool:
 	return bolsa.size() < int(_r["bolsa"]["espacos"])
 

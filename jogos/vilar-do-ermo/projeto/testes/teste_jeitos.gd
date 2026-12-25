@@ -232,3 +232,118 @@ func teste_a_folga_devolve_exatamente_o_grupo_de_antes() -> void:
 			igual(b.membros.map(func(m: Dictionary) -> String: return m["tipo"]), antes, "mesmo grupo")
 	confere(trocou, "em algum deles entrou especial")
 	await fechar()
+
+
+## Golpe novo no desenho, regra de sempre: o acerto cai no mesmo segundo, e o gesto está no ponto dele em que a arma chega.
+func teste_o_giro_da_padeira_acerta_na_hora_de_sempre_sem_parar() -> void:
+	await abrir()
+	var m := _no("fornada", Vector3(0, 0, -1.6))
+	igual(snappedf(m.ate_acertar(), 0.01), 0.88, "o aviso é o de sempre")
+	var onde := [-1.0]
+	m.ator.impacto.connect(func(_a: String) -> void: onde[0] = m.ator.gesto_em())
+	m.golpear(p.frade)
+	igual(m.ator.gesto, "attack_2", "o gesto")
+	var parado := 0
+	var antes := -1.0
+	var n := 0
+	while onde[0] < 0.0 and n < 80:
+		await passos(1)
+		n += 1
+		parado += int(is_equal_approx(m.ator.tocador.speed_scale, 0.0))
+		antes = m.ator.gesto_em()
+	igual(n, 53, "passos até o acerto: 0,88 s")
+	igual(parado, 0, "o corpo não congela no aviso")
+	confere(absf(onde[0] - 0.83) < 0.05, "a pá está em %.2f s; ela chega em 0,83 (antes %.2f)" % [onde[0], antes])
+	await fechar()
+
+
+## A pá anda mais de um metro por quadro: o golpe pega o arco inteiro de uma vez, e não onde ela está.
+func teste_a_pa_pega_quem_esta_nas_duas_pontas_do_arco() -> void:
+	await abrir()
+	var m := _no("fornada", Vector3(0, 0, -1.8))
+	var mortos: Array[Lacaio] = []
+	for lado: float in [-1.0, 1.0]:
+		var l := Lacaio.novo(p, Vector3.ZERO, false)
+		p.add_child(l)
+		p.lacaios.append(l)
+		await ate(func() -> bool: return l.pronto)
+		mortos.append(l)
+	m.golpear(p.frade)
+	await jogar(m.ate_acertar() - 0.05)
+	for i in 2:  # 55 graus para cada lado
+		mortos[i].position = m.position + Vector3(0, 0, 1.7).rotated(Vector3.UP, deg_to_rad(110.0 * i - 55.0))
+	await jogar(0.1)
+	igual([p.frade.vida < p.frade.vida_maxima, mortos[0].vida < mortos[0].vida_maxima, mortos[1].vida < mortos[1].vida_maxima], [true, true, true], "à frente, de um lado e do outro")
+	await fechar()
+
+
+func teste_a_segunda_do_cravo_puxa_e_bate_no_tempo_de_sempre() -> void:
+	await abrir()
+	var d := _no("domingos", Vector3(0, 0, -1.3))
+	var batidas: Array[Array] = []
+	d.ator.impacto.connect(func(_a: String) -> void: batidas.append([d.ator.gesto, d.ator.gesto_em()]))
+	var n := [0, 0]
+	d.golpear(p.frade)
+	igual(d.ator.gesto, "", "a primeira é a de sempre")
+	while batidas.size() < 2 and n[0] < 150:
+		await passos(1)
+		n[0] += 1
+		n[1] += int(batidas.size() == 1)
+	igual(batidas.size(), 2, "duas batidas")
+	confere(batidas[1][0] == "attack_2" and absf(float(batidas[1][1]) - 0.87) < 0.06, "a segunda: %s" % [batidas[1]])
+	# da primeira à emenda (0,77 - 0,40) e daí ao acerto (0,40), a 0,9
+	confere(absi(n[1] - roundi(0.77 / 0.9 * 60.0)) <= 2, "%d passos entre as duas" % n[1])
+	igual(p.frade.vida_maxima - p.frade.vida, int(d.ficha["dano"]) + int(d.ficha["dano_segundo"]), "a força")
+	await fechar()
+
+
+func teste_a_garca_recua_de_frente_e_atira_na_hora_de_sempre() -> void:
+	await abrir()
+	p.frade.protegido = true
+	var g := _no("garca", Vector3(0, 0, -3.2), true)
+	g._pausa = 9.0
+	var jeito := g.jeito as RefCounted
+	jeito.set("_folego", 9.0)
+	jeito.set("_ponto", g.position)
+	jeito.set("_procura", 9.0)
+	var de := g.position
+	g.estado = Campones.Estado.CERCA
+	await jogar(0.3)
+	igual(g.ator.acao, "walk_back", "anda para trás")
+	await jogar(0.7)
+	var foi := g.position.distance_to(p.frade.position) - de.distance_to(p.frade.position)
+	confere(foi > 0.6 and foi < 1.0, "recuou %.2f m num segundo, a 0,90" % foi)
+	confere(g.global_basis.z.dot((p.frade.position - g.position).normalized()) > 0.98, "de olhos nele")
+	igual(snappedf(g.ator.tocador.speed_scale, 0.05), 1.0, "o pé não patina")
+	var onde := [-1.0]
+	g.ator.impacto.connect(func(_a: String) -> void: onde[0] = g.ator.gesto_em())
+	g.golpear(p.frade)
+	confere(g.ator.gesto_em() >= 0.45, "a flecha já está na corda: %.2f" % g.ator.gesto_em())
+	var n := 0
+	while onde[0] < 0.0 and n < 100:
+		await passos(1)
+		n += 1
+	confere(absi(n - ceili(g.ate_acertar() * 60.0)) <= 1, "saiu em %d passos" % n)
+	confere(absf(onde[0] - 0.70) < 0.05, "os dedos largam a corda em 0,70: %.2f" % onde[0])
+	await fechar()
+
+
+## A flecha do jogo nasce onde a da mão some, virada para o mesmo lado, e logo entra na linha pintada no chão.
+func teste_a_flecha_sai_da_corda() -> void:
+	await abrir()
+	var g := _no("garca", Vector3(0, 0, -6))
+	var nasceu: Array[Flecha] = []
+	var ouvir := func(f: Node3D) -> void: nasceu.append(f)
+	Eventos.flecha_saiu.connect(ouvir)
+	g.golpear(p.frade)
+	await ate(func() -> bool: return not nasceu.is_empty())
+	Eventos.flecha_saiu.disconnect(ouvir)
+	var f := nasceu[0]
+	var esq := g.ator.esqueleto
+	var corda := esq.global_transform * esq.get_bone_global_pose(esq.find_bone("sec_arma")).origin
+	confere((f.global_transform * f._na_corda.origin).distance_to(corda) < 0.35, "longe da corda: %.2f m" % (f.global_transform * f._na_corda.origin).distance_to(corda))
+	var ponta := (f.global_basis * f._na_corda.basis.y).normalized()
+	confere(ponta.dot(f.rumo) > 0.9, "a ponta (+Y do modelo) olha para %s, e ela voa para %s" % [ponta, f.rumo])
+	await jogar(0.2)
+	igual(f._no.transform.is_equal_approx(f._voa) if is_instance_valid(f) else true, true, "entrou na linha")
+	await fechar()

@@ -6,7 +6,7 @@ extends RefCounted
 
 ## A cidade voltou a ser deles: já saiu do mundo dele quando isto toca.
 signal perdeu(cidade: String)
-## `que`: "fogo", "marcha" ou "ultima". O prêmio cai em `onde`.
+## `que`: "fogo", "marcha", "praca" ou "ultima". O prêmio cai em `onde`.
 signal premiou(que: String, onde: Vector3)
 
 enum Fase { QUIETA, JUNTAM, ARMAM, MARCHAM, TOMAM, TREGUA }
@@ -495,6 +495,8 @@ func _coluna_acabou(como: String, onde: Vector3) -> void:
 		premiou.emit("marcha", onde)
 		_resolver("marcha")
 	elif como == "praca":
+		if ele_defende():
+			premiou.emit("praca", onde)
 		_resolver("defendida")
 
 

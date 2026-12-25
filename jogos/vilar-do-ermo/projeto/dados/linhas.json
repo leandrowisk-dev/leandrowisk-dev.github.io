@@ -1,0 +1,13 @@
+{
+  "_leia": "Outras aparencias das pecas: a segunda familia do Venancio. Sem numero de luta: dano, extras e sorteio sao os da peca. `caem` = encaixes que podem cair assim; `chance` = parte deles. `luz` = de que nivel em diante a peca acende, com que cor e forca. Peca sem o campo `linha` (as salvas antes) e da primeira familia.",
+  "b": {
+    "nome": "Do Claustro",
+    "caem": ["cabeca", "peito", "bracos", "pernas", "pes"],
+    "chance": 0.5,
+    "pecas": {"arma": "Vara", "cabeca": "Coifa", "peito": "Cilício", "bracos": "Mangas", "pernas": "Barra", "pes": "Sandálias"},
+    "luz": {
+      "arma": {"1": ["#3DFFC4", 3.0], "5": ["#3DFFC4", 4.0], "6": ["#9A4DFF", 3.5]},
+      "peito": {"5": ["#3DFFC4", 2.0], "6": ["#9A4DFF", 2.5]}
+    }
+  }
+}

@@ -14,9 +14,10 @@ const RECADOS := {
 	"perto": ["Lá vêm eles pela estrada", "São {n}. Derrube-os aqui ou saia da frente"],
 	"chegou": ["{n} chegaram a {para}!", "{conta} Vá lá: têm um minuto para a tomar"],
 	"marcha": ["Nenhum deles chegou", "{para} não chegou a vê-los"],
-	"defendida": ["{para} continua sua", "Os que vieram caíram na praça"],
+	"defendida": ["{para} continua sua", "Os que vieram caíram na praça e deixaram uma peça"],
 	"fogo": ["O fogo deles apagou-se", "{para} fica sossegada por uns minutos"],
 	"aguentou": ["{para} aguentou sem você", "Metade da guarda ficou pelo caminho"],
+	"fica_o_fogo": ["Nenhum chegou, mas o fogo arde", "Está marcado no Mapa. Apague-o e o vale cala-se"],
 	"sozinha": ["{para} aguentou por um fio", "É a sua última: não caiu, mas ficou sem guarda"],
 	"caiu": ["{para} já não é sua", "Os seus mortos ficam. O que aprendeu, também"],
 }
@@ -26,12 +27,17 @@ const DEIXOU := "Guarda: %d. Aguenta até %d"
 const BONS: Array[String] = ["marcha", "defendida", "fogo", "aguentou"]
 
 
+## No alto da tela, durante o dobre. Chegando a `precisa`, o número já não importa.
+static func lacaios_na_praca(ha: int, precisa: int) -> String:
+	return "Os seus seguram a praça" if ha >= precisa else ("Traga lacaios à praça: %d de %d" % [ha, precisa])
+
+
 static func relogio(s: float) -> String:
 	return "%d:%02d" % [ceili(s) / 60, ceili(s) % 60]
 
 
 static func frases() -> Array[String]:
-	var saida: Array[String] = [SEM_NOMES, CALADO, ARMARAM, DESISTIRAM, DEIXOU, "Tomam a praça. Você segura. Trégua: Um fogo só. Eram em. O vale calou-se", "só perde a guarda", "aguenta cai"]
+	var saida: Array[String] = [SEM_NOMES, CALADO, ARMARAM, DESISTIRAM, DEIXOU, "Tomam a praça. Você segura. Trégua: Um fogo só. Eram em. O vale calou-se", "só perde a guarda", "aguenta cai", "O fogo deles continua aceso", "Os seus seguram a praça. Traga lacaios à praça: de"]
 	saida.append_array(LEVA)
 	for t: Array in RECADOS.values():
 		saida.append_array(t)
@@ -55,12 +61,19 @@ static func conta(g: Guerra) -> String:
 	return "A guarda aguenta até %d: aguenta." % ate
 
 
+## Debaixo do fogo, no mapa.
+static func no_fogo(g: Guerra) -> String:
+	if not g.tramando():
+		return "%d à espera" % g.fogo.restam() if g.fogo.restam() > 0 else "fogo aceso"
+	return ("%d ficaram" if g.fase in [Guerra.Fase.MARCHAM, Guerra.Fase.TOMAM] else "%d juntam-se") % g.fogo.restam()
+
+
 ## A linha vermelha debaixo do objetivo.
 static func linha(g: Guerra) -> String:
 	if g.tregua():
 		return "Trégua: %s" % relogio(g.falta)
 	if not g.tramando():
-		return "Um fogo só: %d à espera" % g.fogo.restam() if g.fogo.aceso() else ""
+		return "O fogo deles continua aceso" if g.fogo.aceso() else ""
 	if g.alvo == "":
 		return "Um fogo só: %d à espera" % g.fogo.restam()
 	if g.vao() == 0:

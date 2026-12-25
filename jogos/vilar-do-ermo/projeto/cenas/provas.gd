@@ -233,9 +233,14 @@ func ha_tanto(id: String, s: float) -> void:
 
 
 func coluna_sai() -> void:
+	j.guerra.tramas = 1
+	marcham_ja()
+
+
+## Quem trama deixa de esperar e sai.
+func marcham_ja() -> void:
 	j.encontros.clear()
 	j.sem_luta = 99.0
-	j.guerra.tramas = 1
 	while j.guerra.fase != Guerra.Fase.MARCHAM:
 		j.guerra.segura = 0.0
 		j.guerra.falta = 0.0
@@ -377,6 +382,20 @@ func inimigo_novo(tipo: String, m: float) -> void:
 	_em_prova = Campones.novo(j, tipo, j.frade.position + Vector3(-0.85, 0, 0.5) * m)
 	j.receber_campones(_em_prova)
 	_em_prova.lutar()
+
+
+## A Garça parada à espera, sem fôlego para correr, com ele a `m` metros: recua de frente, e depois atira.
+func garca_recua(m: float) -> void:
+	inimigo_novo("garca", m)
+	_em_prova.estado = Campones.Estado.CERCA
+	_em_prova._pausa = 1.0
+	for par: Array in [["_folego", 30.0], ["_ponto", _em_prova.position], ["_procura", 30.0]]:
+		_em_prova.jeito.set(par[0], par[1])
+
+
+## O gesto que se vê no lugar do golpe da regra. "" = o de sempre.
+func gesto_do_novo() -> String:
+	return _em_prova.ator.gesto if _em_prova and is_instance_valid(_em_prova) else ""
 
 
 func derrubar_o_novo() -> void:

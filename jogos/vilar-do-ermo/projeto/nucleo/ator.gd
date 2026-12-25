@@ -16,7 +16,7 @@ signal terminou(acao: String)
 const MISTURA := 0.15
 const IMPACTO := "impacto"
 ## A Godot liga a repetição e corta o "-loop" do nome ao importar: idle-loop vira idle.
-const CICLOS: Array[String] = ["idle", "walk", "run"]
+const CICLOS: Array[String] = ["idle", "walk", "walk_back", "run"]
 
 ## Desliga o desenho do movimento (o piloto de testes joga centenas de partidas sem ninguém ver).
 static var so_regras := false
@@ -32,6 +32,8 @@ var ritmo := 1.0
 var duracao := 0.0
 var malhas: Array[MeshInstance3D] = []
 var _pecas: Dictionary = {}
+## Encaixe -> ids das outras linhas que ele está a usar.
+var _da_linha: Dictionary = {}
 var _marcos: Array = []
 var _vez := 0
 var _gelo := 0.0
@@ -44,6 +46,10 @@ var gesto := ""
 var _passo := 1.0
 var _passo_depois := 1.0
 var _gesto_ate := -1.0
+## O gesto não para em `segurar`: anda mais devagar, e chega à mesma hora.
+var _corre := false
+## Ponto em que o desenho espera a pausa da regra acabar (`como.pausa`). -1 = não espera.
+var _espera_em := -1.0
 
 
 func carregar(novo_slug: String) -> bool:
@@ -74,9 +80,12 @@ func tem(nome: String) -> bool:
 	return tocador != null and tocador.has_animation(nome)
 
 
-## Parado, andando ou correndo, na cadência certa para o pé não patinar.
-func locomover(velocidade: float) -> void:
+## Parado, andando ou correndo, na cadência certa para o pé não patinar. `de_costas` = recua sem tirar os olhos do outro.
+func locomover(velocidade: float, de_costas := false) -> void:
 	if ocupado():
+		return
+	if de_costas and velocidade >= 0.1 and tem("walk_back"):
+		_trocar("walk_back", velocidade / float(ficha["recuar_ms"]))
 		return
 	var andar: float = ficha.get("andar_ms", 0.9)
 	var correr: float = ficha.get("correr_ms", 2.4)
@@ -92,7 +101,8 @@ func locomover(velocidade: float) -> void:
 ## `marcos` = {nome: posição na animação}; cada um sai no sinal `marco`.
 ## `como` = {anim, mistura, efeito, depois}: o que se VÊ no lugar da ação. A regra não sabe: tempo, `acao` e sinais continuam os de `nome`.
 ## `efeito` = posição, na animação da regra, em que os dois se encontram (sem ela, o impacto). `depois` = velocidade daí em diante
-## (sem ela, a que faz os dois acabarem juntos).
+## (sem ela, a que faz os dois acabarem juntos). `de` = onde o gesto começa (0). `corrido` = não para em `segurar`, anda mais devagar.
+## `pausa` = o gesto vai no passo dele até este ponto, e aí espera a pausa da regra acabar.
 func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA, como := {}) -> bool:
 	if not tem(nome) or acao == "death":
 		return false
@@ -108,6 +118,8 @@ func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA, com
 	gesto = ""
 	_passo = 1.0
 	_gesto_ate = -1.0
+	_corre = false
+	_espera_em = -1.0
 	var batida: float = ficha.get("impactos", {}).get(nome, -1.0)
 	if batida >= 0.0:
 		_marcos.append([batida, IMPACTO])
@@ -136,7 +148,10 @@ func _desenhar_como(g: Dictionary) -> bool:
 	var de_novo := tocador.assigned_animation == nome
 	gesto = nome
 	_gesto_ate = quando
-	_passo = batida / (quando / ritmo)
+	var de := float(g.get("de", 0.0))
+	_corre = g.get("corrido", false)
+	_espera_em = float(g.get("pausa", -1.0))
+	_passo = (batida - de) / (quando / ritmo) if _espera_em < 0.0 else 1.0
 	_passo_depois = float(g.get("depois", 0.0))
 	if _passo_depois <= 0.0:
 		_passo_depois = (tocador.get_animation(nome).length - batida) / maxf((duracao - quando) / ritmo, 0.01)
@@ -144,7 +159,7 @@ func _desenhar_como(g: Dictionary) -> bool:
 		tocador.stop(true)
 	var mistura := float(g.get("mistura", MISTURA))
 	tocador.play(nome, mistura)
-	tocador.seek(0.0, mistura == 0.0)
+	tocador.seek(de, mistura == 0.0)
 	tocador.speed_scale = _passo
 	return true
 
@@ -187,6 +202,10 @@ func so_malha(nome: String) -> void:
 func segurar(em: float, segundos: float) -> void:
 	_segura_em = em
 	_segura = segundos
+	if _corre:
+		var falta := falta_para_o_impacto()
+		_passo *= falta / (falta + segundos)
+		tocador.speed_scale = _passo
 
 
 func segurando() -> bool:
@@ -227,15 +246,21 @@ func ocupado() -> bool:
 
 ## Troca a peça de um encaixe (cabeca, peito, bracos, pernas, pes, arma).
 ## Todas as peças usam o mesmo esqueleto do corpo, então seguem a animação sozinhas.
-func equipar(encaixe: String, nivel: int) -> void:
+## `linha` = outra família de peças: uma malha só, com o nível pintado por imagem, lida do disco só quando a peça aparece.
+func equipar(encaixe: String, nivel: int, linha := "") -> void:
 	if _pecas.has(encaixe):
 		malhas.erase(_pecas[encaixe])
+		(_pecas[encaixe] as MeshInstance3D).set_surface_override_material(0, null)  # o material dela vai embora antes do nó
 		_pecas[encaixe].queue_free()
 		_pecas.erase(encaixe)
+	var da_linha: Array[String] = []
+	if linha != "" and nivel > 0:
+		da_linha = Dados.da_linha(slug, linha, encaixe, nivel)
+	_pedir_da_linha(encaixe, da_linha)
 	var tem_ate := nivel_com_modelo(encaixe, nivel)
-	if tem_ate < 0:
+	if tem_ate < 0 and da_linha.is_empty():
 		return
-	var origem := Dados.modelo("%s/%s/%d" % [slug, encaixe, tem_ate]).instantiate()
+	var origem := Dados.modelo(da_linha[0] if not da_linha.is_empty() else "%s/%s/%d" % [slug, encaixe, tem_ate]).instantiate()
 	var malha: MeshInstance3D = origem.find_children("*", "MeshInstance3D", true, false)[0]
 	malha.owner = null
 	malha.get_parent().remove_child(malha)
@@ -246,6 +271,50 @@ func equipar(encaixe: String, nivel: int) -> void:
 	malha.lod_bias = malhas[0].lod_bias
 	malhas.append(malha)
 	_pecas[encaixe] = malha
+	if not da_linha.is_empty():
+		malha.set_surface_override_material(0, _material_da_linha(malha, da_linha, linha, encaixe, nivel))
+
+
+## Um material por peça vestida: o da malha é de todos e não se mexe nele.
+func _material_da_linha(malha: MeshInstance3D, ids: Array[String], linha: String, encaixe: String, nivel: int) -> StandardMaterial3D:
+	var m := malha.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+	for id in ids:
+		match id.get_file():
+			"cor":
+				m.albedo_texture = Dados.imagem(id)
+			"orm":
+				m.ao_texture = Dados.imagem(id)
+				m.roughness_texture = m.ao_texture
+				m.metallic_texture = m.ao_texture
+			"luz":
+				m.emission_enabled = true
+				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				m.emission_texture = Dados.imagem(id)
+	var luz := Dados.luz_da_linha(linha, encaixe, nivel)
+	if not luz.is_empty():
+		m.emission = Color(String(luz[0]))
+		m.emission_energy_multiplier = float(luz[1])
+	return m
+
+
+## Este corpo segura na memória só o que veste das outras linhas; ao sumir, larga tudo.
+func _pedir_da_linha(encaixe: String, ids: Array[String]) -> void:
+	if ids.is_empty() and not _da_linha.has(encaixe):
+		return
+	_da_linha[encaixe] = ids
+	var todos: Array[String] = []
+	for e: String in _da_linha:
+		todos.append_array(_da_linha[e])
+	Dados.precisar(_quem_pede(), todos)
+
+
+func _quem_pede() -> String:
+	return "corpo %d" % get_instance_id()
+
+
+func _notification(oque: int) -> void:
+	if oque == NOTIFICATION_PREDELETE and not _da_linha.is_empty() and is_instance_valid(Dados):
+		Dados.dispensar(_quem_pede())
 
 
 ## A peça que se vê: a do nível ou, se ainda não tem modelo, a melhor abaixo dele. -1 = nada a vestir.
@@ -258,22 +327,28 @@ func nivel_com_modelo(encaixe: String, nivel: int) -> int:
 
 
 ## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
-func vestir_so(novo_slug: String, encaixe: String, nivel: int) -> void:
+func vestir_so(novo_slug: String, encaixe: String, nivel: int, linha := "") -> void:
 	carregar(novo_slug)
 	for malha in malhas:
 		malha.hide()
 		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	equipar(encaixe, nivel)
+	equipar(encaixe, nivel, linha)
 
 
 func _physics_process(delta: float) -> void:
 	if not ocupado() or tempo >= duracao:
 		return
+	if _espera_em >= 0.0 and gesto_em() >= _espera_em:
+		tocador.speed_scale = 0.0
 	if segurando():
 		_segura -= delta
 		if _segura > 0.0:
-			tocador.speed_scale = 0.0
+			if not _corre and _espera_em < 0.0:
+				tocador.speed_scale = 0.0
 			return
+		if _espera_em >= 0.0:  # o que falta do gesto cabe no que falta da regra
+			_passo = (float(ficha["impactos"][gesto]) - gesto_em()) / maxf(falta_para_o_impacto(), 0.01)
+			_espera_em = -1.0
 		_segura_em = -1.0
 		_gelo = 0.0
 		_recupera = 0.0

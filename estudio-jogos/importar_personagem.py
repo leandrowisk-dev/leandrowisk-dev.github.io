@@ -6,6 +6,7 @@ Uso:
         [--cheia]            versão cheia (o padrão é a leve, quando existe)
         [--lado 1024]        tamanho máximo das texturas
         [--kits 0,1,6]       níveis de equipamento (só quem tem kits/)
+        [--linhas b]         outras linhas de peças, com os níveis pintados por imagem (ver "Linhas")
         [--de origin/ramo]   lê do git, e não da pasta personagens/ (ver "De outro ramo")
         [--soltos flecha]    objetos de props/ que o jogo desenha à parte (versão leve, se houver)
         [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
@@ -21,6 +22,10 @@ O jogo `sala-de-teste` é o projeto-base do estúdio.
 
 Kits: usa kits/glb_leve/ quando existe (`--cheia` força kits/glb/). Nível pedido que a leve não tem fica de fora do
 elenco, e o jogo veste no lugar o maior nível abaixo dele (`Ator.equipar`).
+
+Linhas: a segunda família é um .glb por peça (`<encaixe>_t1b.glb`, que já é o nível 1) e, para cada nível acima, duas
+imagens em niveis/ (`<encaixe>_t3b_cor.jpg` e `_orm.jpg`). Entram na ficha em `linhas.b.<encaixe>` = {malha, niveis, luz};
+quem as põe no material é o jogo (`Ator.equipar(encaixe, nivel, "b")`), só quando a peça aparece.
 
 De outro ramo: o Estúdio de Personagens trabalha no ramo dele, e a pasta personagens/ daqui pode
 estar velha. Com `--de <ref>` os arquivos saem do git (`git show`), sem mexer em nenhuma pasta nem
@@ -44,6 +49,7 @@ from concurrent.futures import ThreadPoolExecutor
 from comum import PERSONAGENS, RAIZ, projeto
 
 VERSAO_RECEITA = "2"  # mude quando a preparação do .glb mudar, para refazer as cópias
+CICLOS = {"walk-loop": "andar_ms", "run-loop": "correr_ms", "walk_back-loop": "recuar_ms"}
 ENCAIXES = ["cabeca", "peito", "bracos", "pernas", "pes", "arma"]
 # Opções que o padrão da Godot erra para os nossos modelos: sem isto o pano que tem escala
 # e posição gravadas fica torto ao trocar de ação.
@@ -64,6 +70,22 @@ gltf/embedded_image_handling=2
 """
 # Malhas a mais que a Godot gera para ver de longe e para a sombra: pesam na página e, com câmera fixa e sombra simples, nunca aparecem.
 IMPORT_ENXUTO = IMPORT.replace("generate_lods=true", "generate_lods=false\nmeshes/create_shadow_meshes=false")
+
+# Imagem de nível: vai ao material à mão. Com perda (na página pesa como o .jpg de lá) e sem a Godot a refazer sozinha ao vê-la em 3D.
+IMPORT_IMAGEM = """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[params]
+
+compress/mode=1
+compress/lossy_quality=0.8
+mipmaps/generate=true
+detect_3d/compress_to=0
+process/size_limit=%d
+"""
+LADO_DOS_DADOS = 256  # a _orm e a luz: rugosidade e metal não pedem mais
 
 
 class Fonte:
@@ -129,9 +151,9 @@ def ler_animacao(md: str) -> dict:
         t = re.search(r"(\d+[.,]\d+) s", celas[coluna]) if 0 <= coluna < len(celas) else None
         if t:
             dados["impactos"].setdefault(acao, _num(t.group(1)))
-        v = re.search(r"\*\*(\d+[.,]\d+) m/s\*\*", linha)
-        if v and acao in ("walk-loop", "run-loop"):
-            dados.setdefault("andar_ms" if acao == "walk-loop" else "correr_ms", _num(v.group(1)))
+        v = re.search(r"\*\*[−-]?(\d+[.,]\d+) m/s\*\*", linha)
+        if v and acao in CICLOS:
+            dados.setdefault(CICLOS[acao], _num(v.group(1)))
         i = re.search(r"\*\*[^*]*?(?:acerto|impacto|liberação|acerta|dispara)[^*]*?(\d+[.,]\d+) s\)?\*\*", linha)
         if i:
             dados["impactos"].setdefault(acao, _num(i.group(1)))
@@ -261,6 +283,17 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
     receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
     dados = fonte.ler(nome)
+    if destino.suffix != ".glb":
+        receita = IMPORT_IMAGEM % (lado if "_cor." in nome else min(lado, LADO_DOS_DADOS))
+        marca = hashlib.sha1(dados + receita.encode()).hexdigest()
+        selo = destino.with_suffix(".origem")
+        if destino.exists() and selo.exists() and selo.read_text() == marca:
+            return False
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(dados)
+        destino.with_name(destino.name + ".import").write_text(receita, encoding="utf-8")
+        selo.write_text(marca)
+        return True
     acoes = opcoes.get("acoes", []) if nome == opcoes.get("_corpo") else []
     juntas = [fonte.ler(n) for n in sorted(fonte.nomes) if re.fullmatch(r"acoes/[^/]+\.glb", n)] if acoes else []
     marca = hashlib.sha1(dados + b"".join(juntas) + "|".join(acoes).encode() + f"{lado}|{VERSAO_RECEITA}|{receita}{'|'.join(['', *fora])}".encode()).hexdigest()
@@ -309,6 +342,25 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
                 if peca in pasta:
                     pecas[str(n)] = f"res://elenco/{no_jogo(peca)}"
                     copias.append(peca)
+    for linha in opcoes.get("linhas", []):
+        pecas = ficha.setdefault("linhas", {})[linha] = {}
+        for encaixe in ENCAIXES:
+            malha = f"{dos_kits}/{encaixe}_t1{linha}.glb"
+            if malha not in pasta:
+                continue
+            copias.append(malha)
+            peca = pecas[encaixe] = {"malha": f"res://elenco/{no_jogo(malha)}", "niveis": {}}
+            for n in range(2, 10):
+                par = [f"{dos_kits}/niveis/{encaixe}_t{n}{linha}_{q}.jpg" for q in ("cor", "orm")]
+                if all(i in pasta for i in par):
+                    peca["niveis"][str(n)] = {q: f"res://elenco/{no_jogo(i)}" for q, i in zip(("cor", "orm"), par)}
+                    copias += par
+            luz = f"{dos_kits}/niveis/{encaixe}_{linha}_luz.jpg"
+            if luz in pasta:
+                peca["luz"] = f"res://elenco/{no_jogo(luz)}"
+                copias.append(luz)
+        if not pecas:
+            raise SystemExit(f"{slug} não tem a linha {linha}")
     for solto in opcoes.get("soltos", []):
         achado = next((n for n in (f"props/{solto}_leve.glb", f"props/{solto}.glb") if n in pasta), None)
         if achado is None:
@@ -343,8 +395,8 @@ def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
     usados = {t[2].with_suffix("") for t in tarefas}
     for selo in (raiz / "elenco").glob("*/*.origem"):
         if selo.with_suffix("") not in usados:
-            for sobra in (selo, selo.with_suffix(".glb"), selo.with_suffix(".glb.import")):
-                sobra.unlink(missing_ok=True)
+            for fim in ("", ".glb", ".glb.import", ".jpg", ".jpg.import"):
+                (selo.with_suffix(fim) if fim else selo).unlink(missing_ok=True)
             mudou += 1
     texto = json.dumps(elenco, ensure_ascii=False, indent=2) + "\n"
     if not arq.exists() or arq.read_text(encoding="utf-8") != texto:
@@ -360,6 +412,7 @@ if __name__ == "__main__":
     p.add_argument("--cheia", action="store_true")
     p.add_argument("--lado", type=int, default=1024)
     p.add_argument("--kits", default="")
+    p.add_argument("--linhas", default="")
     p.add_argument("--de", default="", metavar="REF")
     p.add_argument("--soltos", default="")
     p.add_argument("--sem", default="")
@@ -384,4 +437,6 @@ if __name__ == "__main__":
         op["cheia"] = True
     if a.kits:
         op["niveis_kit"] = sorted({0, *map(int, a.kits.split(","))})
+    if a.linhas:
+        op["linhas"] = a.linhas.split(",")
     sincronizar(a.jogo, {s: op for s in a.personagens})

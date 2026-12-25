@@ -10,6 +10,8 @@ var _procura := 0.0
 var _foge := 0.0
 ## Até poder correr outra vez.
 var _folego := 0.0
+## Acabou de recuar, com a flecha na corda: o tiro que vem começa daí.
+var _recuou := 0.0
 
 
 func pensar(quem: Lutador, delta: float) -> bool:
@@ -17,6 +19,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 	if c.vaga != Vector3.INF:
 		return false
 	var r: Dictionary = c.ficha["tiro"]
+	_recuou -= delta
 	_procura -= delta
 	_folego -= delta
 	_foge -= delta
@@ -41,6 +44,8 @@ func pensar(quem: Lutador, delta: float) -> bool:
 		_ponto = _posto(c, r)
 	if _ponto != Vector3.INF and c.position.distance_to(_ponto) > 0.4:
 		_andar(c, _ponto)
+	elif c.distancia(perto) < float(r["recua_de_m"]):
+		_recuar_de_frente(c, perto)
 	else:
 		c.olhar_para(c.partida.heroi_perto(c.position).global_position)
 	return true
@@ -49,7 +54,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 func golpear(quem: Lutador, alvo: Lutador) -> bool:
 	var c := quem as Campones
 	var r: Dictionary = c.ficha["tiro"]
-	c.agir("attack", c.ritmo_ataque)
+	c.agir("attack", c.ritmo_ataque, INF, {}, r["gesto_ao_recuar"] if _recuou > 0.0 else {})
 	c.segurar_pose()
 	Eventos.risco_anunciado.emit(c, float(r["sai_a_m"]), float(r["ate"]), float(r["meia_largura"]) + Flecha.CORPO, c.ate_travar(), c.ate_acertar())
 	return true
@@ -104,6 +109,15 @@ func _posto(c: Campones, r: Dictionary) -> Vector3:
 
 func _gente_perto(c: Campones, p: Vector3) -> int:
 	return c.partida.lacaios.filter(func(l: Lutador) -> bool: return l.position.distance_to(p) < 3.0).size()
+
+
+## Onde ficaria parada à espera, com alguém a chegar: um passo atrás de cada vez, sem largar a mira.
+func _recuar_de_frente(c: Campones, de: Lutador) -> void:
+	c.olhar_para(de.global_position)
+	c.recua_de_frente = true
+	c.direcao = c.para_longe(de.global_position) * float(c.ator.ficha["recuar_ms"]) / c.velocidade
+	_ponto = c.position
+	_recuou = float(c.ficha["tiro"]["recuou_ha_s"])
 
 
 ## Para longe de quem chegou, pelo lado mais aberto.

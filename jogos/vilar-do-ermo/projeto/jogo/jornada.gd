@@ -600,8 +600,8 @@ func _premiar_da_guerra(que: String, onde: Vector3) -> void:
 			r = Dados.tabela("defesas")["coluna"]
 			quais.resize(int(r["itens"]))
 			quais.fill(r["raridade_minima"])
-		"fogo":
-			r = Dados.tabela("resistencia")["fogo"]
+		"fogo", "praca":
+			r = Dados.tabela("resistencia")[que]
 			quais.resize(int(r["itens"]))
 			quais.fill(r["raridade_minima"])
 		"ultima":

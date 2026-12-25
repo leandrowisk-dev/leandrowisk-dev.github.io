@@ -85,6 +85,8 @@ func lista() -> Array[Dictionary]:
 		l.append({"nome": "raridade:" + r, "faz": func() -> void: _palco.add_child(_no_lugar(partida.despojos.desenhar(r), 1, 0)), "quadros": 0})
 	for k in kits():
 		l.append({"nome": "peca:%s:%d" % k, "faz": _peca.bind(k[0], k[1]), "quadros": 0})
+	for k in das_linhas():
+		l.append({"nome": "linha:%s:%s:%d" % k, "faz": _peca.bind(k[1], k[2], k[0]), "quadros": 0})
 	l.append({"nome": "seta", "faz": func() -> void: _palco.add_child(_no_lugar(SetaDoCaminho.new(), 0, 1)), "quadros": 0})
 	l.append({"nome": "efeitos", "faz": _efeitos, "quadros": 4})
 	for tela: String in hud.telas():
@@ -117,6 +119,22 @@ static func kits() -> Array[Array]:
 	for encaixe: String in todos:
 		for n: String in todos[encaixe]:
 			saida.append([encaixe, int(n)])
+	return saida
+
+
+## [linha, encaixe, nível] das outras linhas: a malha de cada peça e o nível em que ela passa a acender. Cor e metal não pedem sombreador
+## novo, e as imagens só se leem quando a peça aparece.
+static func das_linhas() -> Array[Array]:
+	var saida: Array[Array] = []
+	var slug: String = Classe.atual()["slug"]
+	var linhas: Dictionary = Dados.ficha(slug).get("linhas", {})
+	for linha: String in linhas:
+		for encaixe: String in linhas[linha]:
+			saida.append([linha, encaixe, 1])
+			var luz: Dictionary = Dados.tabela("linhas")[linha]["luz"].get(encaixe, {})
+			for n: String in luz:
+				if int(n) > 1 and Dados.luz_da_linha(linha, encaixe, int(n) - 1).is_empty():
+					saida.append([linha, encaixe, int(n)])
 	return saida
 
 
@@ -231,11 +249,11 @@ func _malha(slug: String, malha: String) -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _peca(encaixe: String, nivel: int) -> void:
+func _peca(encaixe: String, nivel: int, linha := "") -> void:
 	var a := Ator.new()
 	a.position = _lugar(1.0, 0.0)
 	_palco.add_child(a)
-	a.vestir_so(partida.frade.ator.slug, encaixe, nivel)
+	a.vestir_so(partida.frade.ator.slug, encaixe, nivel, linha)
 
 
 func _tranqueira() -> void:

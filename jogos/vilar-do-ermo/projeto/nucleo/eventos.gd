@@ -144,3 +144,5 @@ signal no_lugar(que: String, onde: Vector3)
 ## Uma barra em cima de um ponto, enquanto alguém emitir: 0 a 1.
 signal andamento(onde: Vector3, parte: float, cor: Color)
 signal aviso(texto: String, segundos: float)
+## O que importa neste instante da luta: passa à frente de qualquer outro texto.
+signal perigo(texto: String, segundos: float)

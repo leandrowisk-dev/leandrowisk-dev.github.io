@@ -9,7 +9,7 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `rastro` (a luz da ponta da arma), `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande; anúncio e conselho esperam por ele), `painel`, `sons_do_jogo` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (bolsa e nível), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande da guerra), `voz` (de quem é a vez de falar), `painel`, `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas dos personagens (ver Peso) |
 
 Quem depende de quem em `jogo/`:
@@ -51,7 +51,7 @@ Quem depende de quem em `jogo/`:
 
 ## Dados
 `classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
-`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra).
+`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra), `linhas.json` (outras aparências das peças).
 A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`.
 
 ### Dono
@@ -71,6 +71,29 @@ Corpo em uso tem `dono`. Sinal que é da tela só sai do herói deste aparelho (
 - Lacaio (`regras.json`): `malhas` sorteadas, `golpes.anims` alternados, com sorteio próprio (`Lacaio._aparencia`): nunca use `partida.sorte` para aparência.
   `malhas_guardadas.elite`: carregada, aquecida e testada, fora do jogo; a queda dela é `death_elite`. O lacaio de elite de hoje usa as três malhas, na escala de `rpg.json`.
 
+- **Gesto mais comprido do que a regra**, em `como` (na ficha do inimigo): `de` = onde o gesto começa; `corrido` = não congela no aviso, anda mais devagar e chega à mesma hora
+  (Fornada, `attack_2`); `pausa` = vai no passo dele até ali e espera a regra (Garça a atirar depois de recuar). Domingos usa `gesto_da_segunda` na martelada em quem já prendeu.
+- O golpe que varre (`varre`) fere de uma vez quem estiver na fatia pintada: não depende de onde a pá está no quadro.
+- `Lutador.recua_de_frente`: anda para trás sem virar (`walk_back`, cadência em `recuar_ms`). Só a Garça a tem: parada à espera, com alguém a menos de `tiro.recua_de_m`.
+- A flecha nasce no osso `sec_arma`, com 90° no X (no osso a ponta é +Z; no modelo, +Y), e em 0,12 s entra na linha. Só o desenho: a regra continua a da linha pintada.
+
+### Um texto grande de cada vez (`interface/voz.gd`)
+Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é a vez; `Hud._falar` só mostra o novo depois de o anterior sumir. Pedido que espera demais vence.
+| Quem pede | Como | Espera no máximo |
+|---|---|---|
+| O que importa neste instante da luta (`NA_HORA`; `Conselhos.NA_LUTA`) | `Eventos.perigo` | 2 s |
+| Guerra: cartaz, ou uma linha | `hud.recado` / `hud.dizer_da_guerra` | sai com sossego / 5 s; um cartaz novo apaga as linhas |
+| Lugar, nível, prêmio, chefe | `hud.anunciar` | 8 s; nome de lugar e de chefe, 4 s |
+| Conselho, peça apanhada | `Eventos.aviso` | 14 s; nunca em luta nem com a barra do alto aberta |
+
+### Outra linha de peças (`linhas.json`)
+- A peça tem o campo `linha` (`"b"` = Do Claustro). Sem ele, a primeira família: é o caso das salvas antes. Muda só o desenho e o nome.
+- `Itens._aparencia` decide quando a peça nasce, **sem gastar o sorteio**: faz a conta com o ponto em que ele está (`sorte.state`). `teste_linhas.gd` compara 600 peças com o sorteio de antes.
+- Caem assim só as cinco peças de pano (`caem`). A Vara (`arma`) carrega e acende, mas não cai: muda o jeito de lutar e é da fatia 1.
+- `Ator.equipar(encaixe, nivel, "b")`: uma malha por peça, nível por imagem (`_cor`; `_orm` em oclusão, rugosidade e metal), num material só dela. Luz por nível em `luz`.
+- Imagens e malhas são lidas quando a peça aparece e largadas ao trocar (`Dados.precisar("corpo <id>", ...)`). O carregamento só desenha a malha de cada peça e o nível em que ela passa a acender.
+- Importar: `importar_personagem.py ... --linhas b`. `carta.glb` não entrou.
+
 ### Conta
 `combate.json` diz as partes, a ordem e os tetos. Dentro de uma parte as fontes somam; entre partes multiplicam; do mesmo `tipo` vale só a maior.
 Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avançar multiplica à parte até a árvore entrar.
@@ -81,9 +104,8 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
 O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: `Registro.ensinar(nome, chamada)`. O exemplo `ordem_que_rende` está provado em teste e fora do jogo.
 
 ### Modelos por id
-`Dados.modelo("venancio-cardo/peito/2")`; `slug` = corpo, `slug/encaixe/nivel` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
-`Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. Hoje há um pedido só, `"vale"`, com tudo (`Aquecimento.modelos`):
-nada muda. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
+`Dados.modelo("venancio-cardo/peito/2")`; `slug` = corpo, `slug/encaixe/nivel` = peça, `slug/objeto` = solto, `slug/linha/encaixe/malha` (`luz`, `3/cor`, `3/orm`) = peça de outra linha. Ninguém monta caminho de arquivo.
+`Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo da primeira família (`Aquecimento.modelos`); cada corpo pede o que veste das outras. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 Os níveis 0 a 6 têm modelo. Se faltar o de um nível, `Ator.nivel_com_modelo` mostra a melhor peça abaixo; a ficha não muda.
 
 ### Save (`user://mundo.json`, versão 3)
@@ -136,6 +158,8 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 - `conta` + `gente` = `entraram`, sempre. É a soma do cartão, e `teste_guerra.gd` a confere.
 - Barra parada com ele na cidade: passados `vao_a_ele_s`, saem da praça e vão até ele. Sem isso, parado noutra rua, segurava a cidade para sempre.
 - Com ele a menos de `refaz_longe_m` da cidade, ela não muda de dono: ninguém troca de lado à vista.
+- Prêmios: `fogo.itens`, `praca.itens` (defender a cidade lá presente), `coluna.itens` em `defesas.json` e `retomada.itens`.
+- Cortar a marcha da última reunião não cala o vale: recado próprio (`fica_o_fogo`), e o fogo fica revelado no mapa.
 - Guarda: tocar em "Levar" no marco traz um; segurar Corpo deixa um. No mosteiro, em trégua, segurar Corpo chama já a leva.
 - Feitio ou localidade nova: uma linha em `feitios` ou `localidades`. `ligada: false` tira só aquele; a de cima tira a guerra inteira.
 - Save: tudo em `guerra` (sem subir a versão). Save antigo não a tem: `Guerra.herdar` faz da gente do tributo a guarda; a quem já tinha as três dá guarda e raiz cheias, e marca a última reunião para `save_zerado_s`.
@@ -204,15 +228,15 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 ## Robô: o que ele pode chamar na cena principal
 - **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `calor`, `calor_maximo`, `lacaios`, `contas`, `inimigos`, `corpos`,
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
-  `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `gesto_valendo` (o gesto no instante do efeito), `lacaio_golpeia`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
+  `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `gesto_do_novo`, `desenhos_dele` (malhas do Venâncio), `gesto_valendo` (o gesto no instante do efeito), `lacaio_golpeia`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou), `coluna_restam`,
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `brasa_alta`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
-- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
+- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `vestir_da_linha(encaixe ou "todas", nivel, linha)`, `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_calor(n)`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega,
-  da guerra: tomada(id), com_guarda(id, lacaios, raiz), apressar (a fase muda já), longe, no_mosteiro, ao_fogo(m), limpar_fogo(ficam), ao_marco(id), gente_no_mato(n), ha_tanto(id, s), inimigo_novo(tipo, m), derrubar_o_novo),
+  da guerra: tomada(id), com_guarda(id, lacaios, raiz), apressar (a fase muda já), longe, no_mosteiro, ao_fogo(m), limpar_fogo(ficam), ao_marco(id), gente_no_mato(n), ha_tanto(id, s), inimigo_novo(tipo, m), derrubar_o_novo, garca_recua(m), marcham_ja),
   lugares do campo: lugar_de_fora(id, m), no_ponto(id, "laje/1"), proxima_cova, cova_errada, ao_pe_do_veio, no_meio, quase_tudo_quebrado, comporta_quase, forno_quase, sem_guarda, na_vista_da_ronda, mapa_andado, no_mapa(id);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
 - Botões por nome: `Atacar Corpo Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Nível`, `Ponto <nome>`, `Opção N`.
@@ -275,11 +299,15 @@ Perfis: `impede` (corta marchas), `reconquista` (ignora, e 10 min depois vai bus
 | Perfil | Tramas por 20 min | Quedas por hora | Mortes por hora | Tempo na guerra | "O vale é seu", min | Peças por min |
 |---|---|---|---|---|---|---|
 | Impede (corta marchas) | 2,7 / 2,4 | 0 / 0,2 | 0,8 / 3,3 | 11 / 12% | 16 a 19 / 20 a 24 | 0,98 / 0,96 |
-| Derruba (apaga fogos) | 2,5 / 2,2 | 0 / 0 | 1,0 / 2,5 | 18 / 17% | 19 a 29 / 21 a 27 | 0,89 / 0,96 |
+| Derruba (apaga fogos) | 2,5 / 2,2 | 0 / 0 | 1,0 / 2,5 | 18 / 17% | 19 a 29 / 21 a 27 | 1,13 / 1,12 |
 | Só defende a maior | 2,1 / 1,9 | 1,3 / 1,5 | 1,0 / 3,2 | 7 / 9% | 16 a 18 / 19 a 22 | 0,86 / 0,92 |
-| Ignora e reconquista | 2,1 / 1,9 | 1,7 / 2,2 | 1,3 / 3,5 | 12 / 12% | 16 a 18 / 19 a 22 | 0,83 / 0,81 |
-| Ignora tudo | 1,8 / 1,6 | 1,5 / 1,7 | 1,0 / 3,2 | 2 / 2% | 16 a 18 / 19 a 22 | 0,68 / 0,68 |
+| Ignora e reconquista | 2,1 / 1,9 | 1,7 / 2,2 | 1,3 / 3,5 | 12 / 12% | 16 a 18 / 19 a 22 | 0,91 / 0,87 |
+| Ignora tudo | 1,8 / 1,6 | 1,5 / 1,7 | 1,0 / 3,2 | 2 / 2% | 16 a 18 / 19 a 22 | 0,71 / 0,73 |
 | Arranca os nomes | 0,9 / 0,7 | 0 / 0 | 3,2 / 6,3 | 6 / 7% | 19 a 21 / 22 a 29 | 0,60 / 0,70 |
+
+Peças de "derruba", "ignora e reconquista" e "ignora tudo" medidas depois do acerto de 2026-12-25 (fogo dá 3, defender na praça dá 1); o resto da tabela é de antes, e "impede", "maior" e "nomes" também.
+**Perder de propósito:** reconquistar ÷ apagar fogos = 0,804 / 0,777 (era 0,93 / 0,84; meta até 0,8). Tirando o que ganha quem não faz nada: 0,47 / 0,36.
+A conta é a do total, e não só das peças da guerra: o que se perde com a cidade é tributo, que cai fora da guerra; só com as da guerra, quem perde e retoma pareceria ganhar mais.
 
 Apagar o fogo: 39 de 39 e 35 de 35; a última reunião de quem arrancou os nomes, 12 de 12 e 12 de 13. Reconquista cedo (menos de 4 min): 8 de 8 e 10 de 10; tarde (mais de 8): 8 de 10 e 8 de 10.
 Primeira trama, para quem não faz nada: o Casal aguentou em 24 de 24 (12 jogos de quem ignora, 12 de quem ignora e reconquista).

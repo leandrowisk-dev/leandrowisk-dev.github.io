@@ -8,6 +8,12 @@ const MARGEM := 30.0
 const ATACAR := 176.0
 const CORPO := 132.0
 const HABILIDADE := 114.0
+## Quanto um texto pode esperar a vez, e quanto leva a surgir ou sumir.
+const ESPERA_S := 14.0
+const PERIGO_ESPERA_S := 2.0
+const GUERRA_ESPERA_S := 5.0
+const LUGAR_ESPERA_S := 8.0
+const SOME_S := 0.25
 ## Os outros botões ficam em arco em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima)].
 const ARCO_DO_CORPO := 176.0
 ## Um ângulo por espaço da barra. O quarto e a Ultimate só aparecem quando a classe os abrir.
@@ -41,11 +47,12 @@ var faixa := FaixaDaColuna.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
 var _marcha := Estilo.rotulo("", 24, PontaDaColuna.VERMELHO.lightened(0.3))
-## Texto que chegou com a faixa na tela: {rótulo: Callable}. Só o último de cada.
-var _depois: Dictionary = {}
+## Decide que texto grande está na tela: nunca dois.
+var voz := Voz.new()
+## O pedido que cada rótulo mostra, e se o ensaio os deixa acesos.
+var _mostra: Dictionary = {}
+var _ensaio := false
 var _preto := ColorRect.new()
-var _anda: Tween
-var _anda_conselho: Tween
 var _anda_preto: Tween
 
 
@@ -118,7 +125,8 @@ func _escutar() -> void:
 	Eventos.uso_mudou.connect(func(texto: String) -> void:
 		_uso.visible = texto != ""
 		_uso.text = texto)
-	Eventos.aviso.connect(_aconselhar)
+	Eventos.aviso.connect(func(texto: String, segundos: float) -> void: voz.pedir(Voz.Ordem.CONSELHO, texto, Estilo.TEXTO, segundos, ESPERA_S))
+	Eventos.perigo.connect(func(texto: String, segundos: float) -> void: voz.pedir(Voz.Ordem.PERIGO, texto, Estilo.CALOR.lightened(0.45), segundos, PERIGO_ESPERA_S))
 	Eventos.escureceu.connect(_escurecer)
 
 
@@ -141,15 +149,14 @@ func jogando(sim: bool) -> void:
 	_jogo.visible = sim
 
 
-func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9) -> void:
-	if faixa.na_tela():
-		_depois["anuncio"] = anunciar.bind(texto, cor, segundos)
-		return
-	_anuncio.text = texto
-	_anuncio.add_theme_color_override("font_color", cor)
-	if _anda:
-		_anda.kill()
-	_anda = _aparecer(_anuncio, segundos)
+## `espera` = depois disso já não vale a pena dizer.
+func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9, espera := LUGAR_ESPERA_S) -> void:
+	voz.pedir(Voz.Ordem.LUGAR, texto, cor, segundos + 2.0 * SOME_S, espera)
+
+
+## Uma linha da guerra que não pede o cartaz.
+func dizer_da_guerra(texto: String, segundos: float) -> void:
+	voz.pedir(Voz.Ordem.GUERRA, texto, PontaDaColuna.VERMELHO.lightened(0.45), segundos, GUERRA_ESPERA_S)
 
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
@@ -161,6 +168,7 @@ func ensaiar(tela: String) -> void:
 	match tela:
 		"letras":
 			jogando(true)
+			_ensaio = true
 			var letras := {}
 			for frase in Conselhos.frases():
 				for i in frase.length():
@@ -196,6 +204,9 @@ func ensaiar(tela: String) -> void:
 ## Fim do ensaio de uma tela.
 func descansar() -> void:
 	jogando(false)
+	_ensaio = false
+	_mostra.clear()
+	voz.calar()
 	_dor = 0.0
 	da_coluna.ensaio = false
 	convite.ensaio = false
@@ -213,27 +224,42 @@ func descansar() -> void:
 	painel.fechar()
 
 
-func _aconselhar(texto: String, segundos: float) -> void:
-	if faixa.na_tela():
-		_depois["conselho"] = _aconselhar.bind(texto, segundos)
+## Um texto novo só entra depois de o anterior sair: dois rótulos nunca se veem juntos.
+func _falar(delta: float) -> void:
+	var vez := voz.passo(delta, faixa.quer(), _sossego())
+	var rotulo: Label = null
+	if not vez.is_empty():
+		rotulo = _anuncio if vez["ordem"] == Voz.Ordem.LUGAR else _conselho
+	var livre := faixa.modulate.a <= 0.0 or not faixa.visible
+	for l: Label in [_anuncio, _conselho]:
+		var fica := l == rotulo and is_same(_mostra.get(l, {}), vez)
+		if not fica:
+			l.modulate.a = move_toward(l.modulate.a, 0.0, delta / SOME_S)
+		livre = livre and (fica or l.modulate.a <= 0.0)
+	faixa.cede = not vez.is_empty() or _anuncio.modulate.a > 0.0 or _conselho.modulate.a > 0.0
+	if rotulo == null or not livre:
 		return
-	_conselho.text = texto
-	if _anda_conselho:
-		_anda_conselho.kill()
-	_anda_conselho = _aparecer(_conselho, segundos)
+	if not is_same(_mostra.get(rotulo, {}), vez):
+		_mostra[rotulo] = vez
+		rotulo.text = vez["texto"]
+		rotulo.add_theme_color_override("font_color", vez["cor"])
+	rotulo.modulate.a = move_toward(rotulo.modulate.a, 1.0, delta / SOME_S)
+	voz.leu(delta)
+
+
+## Sem luta nem barra no alto da tela: é quando se lê um conselho.
+func _sossego() -> bool:
+	return not _chefe.visible and (not is_instance_valid(faixa.jornada) or faixa.jornada.sem_luta >= FaixaDaColuna.CALMA_S)
+
+
+## Pode vir um conselho agora, sem fazer fila?
+func calado() -> bool:
+	return voz.calada() and not faixa.na_tela() and _sossego()
 
 
 ## O aviso que está na tela agora.
 func conselho() -> String:
 	return _conselho.text if _conselho.modulate.a > 0.5 else ""
-
-
-func _aparecer(quem: Label, segundos: float) -> Tween:
-	var t := create_tween()
-	t.tween_property(quem, "modulate:a", 1.0, 0.25)
-	t.tween_interval(segundos)
-	t.tween_property(quem, "modulate:a", 0.0, 0.5)
-	return t
 
 
 func dizer_onde(texto: String) -> void:
@@ -265,14 +291,12 @@ func seguir(jornada: Jornada) -> void:
 	faixa.jornada = jornada
 	_chefe.jornada = jornada
 	faixa.calar()
+	voz.calar()
 
 
-## Um recado grande por cima dos outros textos, que esperam ele sair.
+## O cartaz da guerra: lugar e conselho esperam ele sair; ele espera o perigo.
 func recado(titulo: String, linha: String, cor: Color, segundos: float) -> void:
-	for par: Array in [[_anuncio, _anda], [_conselho, _anda_conselho]]:
-		if par[1] and (par[1] as Tween).is_valid():
-			(par[1] as Tween).kill()
-		(par[0] as Label).modulate.a = 0.0
+	voz.filas[Voz.Ordem.GUERRA].clear()  # a notícia nova desmente a que esperava
 	faixa.mostrar(titulo, linha, cor, segundos)
 
 
@@ -359,13 +383,10 @@ func _montar_ferida() -> void:
 
 func _process(delta: float) -> void:
 	_chefe.passo(delta)
+	if not get_tree().paused and not _ensaio:
+		_falar(delta)
 	if not get_tree().paused or faixa.ensaio:
 		faixa.passo(delta)
-	if not faixa.na_tela() and not _depois.is_empty():
-		var fila := _depois.values()
-		_depois = {}
-		for f: Callable in fila:
-			f.call()
 	_dor = move_toward(_dor, 0.0, delta * 2.2)
 	_ferida.visible = _dor > 0.01
 	if _ferida.visible:

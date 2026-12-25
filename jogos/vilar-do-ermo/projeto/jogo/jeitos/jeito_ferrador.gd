@@ -39,7 +39,7 @@ func marco(quem: Lutador, nome: String) -> void:
 	if nome == "emenda" and not _segunda and c.alvejavel(_preso):
 		_segunda = true
 		c.olhar_para(_preso.global_position)
-		c.agir("attack", c.ritmo_ataque)
+		c.agir("attack", c.ritmo_ataque, INF, {}, c.ficha["gesto_da_segunda"])
 
 
 func _ate_a_segunda(c: Campones) -> float:

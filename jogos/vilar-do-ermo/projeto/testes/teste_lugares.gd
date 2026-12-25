@@ -732,7 +732,7 @@ func teste_todo_lugar_tem_texto_e_as_letras_sao_ensaiadas() -> void:
 
 
 func teste_primeira_vez_explica_o_lugar_e_so_uma_vez() -> void:
-	var a := await _abrir("ermida_da_charneca")
+	var a := await _abrir("anta_da_moura")  # sem gente à porta: em luta, conselho espera
 	j.levar_para(a.centro + (j.frade.position - a.centro).normalized() * 60.0)
 	var t := _tela()
 	var falas := t[1] as Conselhos
@@ -740,8 +740,9 @@ func teste_primeira_vez_explica_o_lugar_e_so_uma_vez() -> void:
 		falas.vistos.append(k)
 	await _passos(40)
 	j.levar_para(_fora(a, a.raio + 2.0))
-	j.sem_luta = 9.0
-	confere(await _ate(func() -> bool: return (t[0] as Hud).conselho().begins_with("Os seus não entram"), 6.0), "na tela: '%s'" % (t[0] as Hud).conselho())
+	var diz: String = TextosDosLugares.TEXTOS["anta"]["primeira"]
+	confere(await _ate(func() -> bool: return (t[0] as Hud).conselho() == diz, 14.0), "na tela: '%s'" % (t[0] as Hud).conselho())
+	igual(falas.vistos.count("lugar_anta"), 1, "uma vez só")
 	await _fechar_tela(t)
 
 
