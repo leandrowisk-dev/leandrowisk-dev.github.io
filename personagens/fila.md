@@ -11,10 +11,10 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 2 | `staff_bolt`, o tiro do Cajado | **pronta e aprovada** |
 | 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | braço, punho e dedos corrigidos; no Revisor |
-| 5 | Marinha Carreira, a Corredeira | modelo em curso |
+| 5 | Marinha Carreira, a Corredeira | modelo pronto; na pintura |
 | 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | Aldara e Telo modelados, na animação; Rui a corrigir a pala de couro |
 | 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | **escolhida pelo usuário tal como está na prancha**; modelo em curso |
-| 8 | Lobo | desenhado |
+| 8 | Lobo | modelo em curso |
 | 9 | Gralha | desenhada |
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |
 | 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
