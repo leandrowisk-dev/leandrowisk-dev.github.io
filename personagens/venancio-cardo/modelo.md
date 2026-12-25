@@ -368,7 +368,7 @@ Números, geração e níveis: `kits/LEIA.md`, "Segunda família". Todas são um
 | Mangas | `bracos_t1b` | tubo à volta do antebraço, atilho e alfinetes | `RightForeArm`, `LeftForeArm` |
 | Barra | `pernas_t1b` | pano da saia recortado; 14 selos de chumbo | `sec_barra_*3` (a beira da saia) |
 | Sandálias | `pes_t1b` | sola e correias | `*Foot`, `*ToeBase`, `*Leg` |
-| Carta de profissão | `carta` | folha presa por alfinete | `Spine2` |
+| Carta do bispo (sobre o Cilício ou o peito 0) | `carta` | folha presa por alfinete | `Spine2` |
 
 Conferido nas 26 ações: a Vara não corta corpo nem peça nenhuma, exceto em `snuff` (0,53 s), em que a ponta encosta na lã da Barra. A
 mozeta espreita por fora da gola 0,7% em média (pior: 3,2%, `shovel_smash` a 0,62 s). A leve e a cheia veem o mesmo a menos de
@@ -376,17 +376,30 @@ mozeta espreita por fora da gola 0,7% em média (pior: 3,2%, `shovel_smash` a 0,
 
 Simplificações: na leve, selo com 16 triângulos, nó com 8 e fio de franja com 3; a prova do salmo e os alfinetes são pintura e relevo.
 
-### Por corrigir: furos do corpo aprovado
-São da roupa do `corpo.glb`, sem peça nenhuma por cima. A Coifa e o Cilício tapam parte deles.
-
-| Ação e segundo | Onde | Cheia | Leve |
+### Gadanha de feno (arma nova)
+| Peça | Objeto | Técnica | Ossos |
 |---|---|---|---|
-| `attack_3`, 0,0 s | ombro direito, atrás: duas fendas na mozeta | sim | sim |
-| `attack_3`, 0,0 s | nuca, junto do capuz: furo pequeno | sim | não |
-| `burst`, 0,6 s | nuca, junto do capuz | sim | sim, menor |
-| `burst`, 0,6 s | ombro direito, atrás: ponto escuro | sim | não |
-| `death`, 1,63 s | alto do ombro direito: a túnica fura a mozeta | sim | sim |
-| `death`, 1,63 s | costas, à direita: fenda fina na mozeta | sim | não |
+| Gadanha | `arma_gadanha_t1` | cabo torto da família, duas pegas, lâmina e nervo em anéis fechados, argola, cunha e corda; rígida | `RightHand`, `sec_campainha_1` (o sino) |
+
+Números, ações em que vale e níveis: `kits/LEIA.md`, "Gadanha". Diferenças do design: 115 graus em vez de 100, calcanhar com 106 mm em vez de 95,
+rachas do nível 6 pintadas. Na leve, as seis voltas de corda são uma manga lisa com o relevo na textura.
+
+### Acertos de `acerto_b.py` (cheia e leve)
+Só mudam o lugar e os pesos dos pontos (no `corpo.glb`, também cerca de 110 faces na cheia e 16 na leve, que só se viam a furar, encolhem para um ponto). UV, normais, imagens, ossos e ações
+ficam iguais; a folha de fora da mozeta e a saia não se mexem, por isso todas as peças assentam como antes.
+
+| O quê (área vista a 52 graus, no pior lado) | Cheia, antes e depois | Leve, antes e depois |
+|---|---|---|
+| Barra, `death` 1,2 a 2,4 s: saia por cima da faixa | 15 e 3 cm² | 63 e 5 cm² |
+| Barra, `death` 2,47 e 2,53 s | 33 e 7 cm² | 69 e 27 cm² |
+| Sandálias, `death` 1,2 a 2,3 s: sola pelo pano | 14 e 0 cm² | 11 e 0 cm² |
+| Mozeta furada, soma das poses de todas as ações | 1983 e 631 cm² | 1733 e 908 cm² |
+
+O que resta:
+- **Barra leve, 2,47 s** (um quadro): junto do chão, do lado do livro, a própria saia vira do avesso e o forro cruza-se com ela.
+- **Barra leve, deitado (2,6 s em diante):** a beira de baixo, encostada ao chão, mostra até uns 37 cm² de saia, como antes do acerto.
+- **Mozeta em `attack_3`, 0,0 s:** a fenda em arco junto da bainha é a orla dela própria dobrada; só sai refazendo o pano.
+- **Mozeta em `death`, versão cheia:** lasca pequena no ombro direito.
 
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,

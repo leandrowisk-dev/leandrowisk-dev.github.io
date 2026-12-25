@@ -519,6 +519,19 @@ def assar(receita, g, imagens, px=None):
         g.imagem = velha
 
 
+BRANDO = {3: (.22, .42), 6: (.13, .28)}                                      # claridade (linear) onde começa e onde acaba de baixar
+
+
+def brando(cor, n, quanto=.15):
+    """Níveis 3 e 6: na luz do jogo o branco estourava. As zonas claras descem 15% na cor linear (a que o motor usa), por igual nos três
+    canais, para o matiz ficar; o que é escuro não mexe."""
+    if n not in BRANDO:
+        return cor
+    a, b = BRANDO[n]
+    x = np.clip((np.asarray(cor) @ np.array([.2126, .7152, .0722], np.float32) - a) / (b - a), 0, 1)
+    return cor * (1 - quanto * x * x * (3 - 2 * x))[..., None]
+
+
 def fazer(a, e, niveis):
     nome = f"{e}_t1b"
     pasta = a.saida / "niveis"
@@ -545,7 +558,7 @@ def fazer(a, e, niveis):
         if e == "pernas":
             r["orm"][..., 0] = np.maximum(r["orm"][..., 0], .55)
         f = pasta / f"{e}_t{n}b"
-        jpg(f"{f}_cor.jpg", G.srgb(r["cor"]), 87)
+        jpg(f"{f}_cor.jpg", G.srgb(brando(r["cor"], n)), 87)
         jpg(f"{f}_orm.jpg", r["orm"], 82)
         if e == "peito" and n == 5:                                          # uma só, em cinza, para o 5 e o 6
             luz = t.imagem(t.luz.astype(np.float32))
