@@ -235,6 +235,8 @@ Igual às da Foice: duas formas lado a lado e, depois, os seis níveis da propos
 4. **Canto de dentro do livro contra a barriga:** uns 100 de folga, de papel; ver ao correr.
 
 ## 5. Decidir
+> **O usuário escolheu a Varinha A, osso torcido (2026-12-25).**
+>
 > **Diretor, 2026-12-25:** a escolha entre A e B é do usuário, na prancha. Aceites: luz fraca nos níveis 1 a 4, as histórias marcadas (novo) e as mudanças ao pedido.
 
 1. Varinha A ou B; Grimório A ou B.
