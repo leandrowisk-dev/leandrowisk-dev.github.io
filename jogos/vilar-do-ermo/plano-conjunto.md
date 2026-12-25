@@ -220,3 +220,5 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 | Caçador Sombrio | nova | Arco, Adagas duplas, Besta de mão, Armadilhas |
 
 A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos concept arts, depois da linha Da Cova: Varinha e Grimório.
+
+**Grimório, preferência dos dois estúdios:** o livro que ele já traz à cintura, aberto na mão; o que cai são encadernações novas. O usuário escolhe na prancha entre isso e um livro diferente. Se aprovar: segundo `corpo.glb` sem o livro (~870 triângulos a menos, mesmo esqueleto e imagem), trocado pelo jogo ao equipar; parado, andar e correr a partir das `*_light`, e no máximo três ações novas (magia, reforço, golpe fraco). A `cast` atual não serve com ele na mão; `death`, `dash` e `hit` vêem-se uma a uma.
