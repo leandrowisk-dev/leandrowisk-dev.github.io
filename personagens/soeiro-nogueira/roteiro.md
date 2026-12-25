@@ -38,7 +38,7 @@ Soeiro Nogueira, "o Arreda" — capataz de pontes e calçadas, 44 anos, 1,85 m, 
    foi uma lasca que o falhou por pouco.
 
 ## Como luta
-Segura a vara a duas mãos, planta o pé bom e bate de cima, em diagonal, no ombro do outro (0,60 s). O mais perigoso é a **ordem**
+Segura a vara a duas mãos, planta o pé bom e bate de cima, em diagonal, no ombro do outro (0,67 s). O mais perigoso é a **ordem**
 (`order`, 1,9 s): ergue a vara, o pano abre, e aponta o alvo; o grupo perde o medo e bate mais seguido. Enquanto aponta está com o
 peito aberto e o joelho duro travado: quem o fizer tropeçar ali corta a ordem.
 

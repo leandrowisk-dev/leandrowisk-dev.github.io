@@ -181,7 +181,7 @@ A vara passa a 60 ou mais da aba. Ocupa **0,85 m** de lado e 1,15 de fundo. Se o
 
 Velocidade no jogo (calculada pelo passo): **1,15 m/s** a andar, **2,5 m/s** a correr. Largura nos ciclos ~0,85 m (teto 1,1).
 
-### `attack`: de cima, em diagonal, no ombro (acerto no 19 = 0,60 s)
+### `attack`: de cima, em diagonal, no ombro (pedido: acerto no 19 = 0,60 s; ficou no 21 = 0,67 s, com 45 quadros: vale o `animacao.md`)
 | Quadros | O que acontece | Onde |
 |---|---|---|
 | 1–5 | a esquerda larga a corda; a vara salta da almofada e começa a correr na direita; os olhos já estão no alvo | |

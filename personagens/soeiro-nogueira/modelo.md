@@ -40,7 +40,7 @@ Altura do corpo 1,85 m; com o chapéu, 1,89.
 | `vara`, `pano_de_sinal` | `vara`, `pano_de_sinal` | Props; as duas faces de cada tira afastadas 4,5 para não se furarem | `sec_arma`; `sec_pano_*` | 1 266 |
 | (sem peça) | `forro` | versos que alguma pose mostra (`comum/avesso.py`) | os da peça de fora | 391 |
 
-Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. As cores e o relevo do atlas são provisórios.
+Superfícies para Materiais: as chaves de `design.json["superficies"]`, no atributo de face `superficie`. As cores e o relevo que saem do `modelo.py` são provisórios; os definitivos são os do `materiais.py` (`materiais.md`).
 
 ## Como a capa foi feita
 Capa, almofada e corda são desenhadas **na pose parada, por cima da túnica já posta**, e levadas à T-pose pelo inverso da mistura dos ossos

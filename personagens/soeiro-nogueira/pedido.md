@@ -23,3 +23,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24: materiais aprovados pelo Diretor, cheia e leve. Vai ao Animador.
 - 2026-12-25: oito ações entregues. Diretor aprovou sete; o `attack` volta ao Animador porque só os braços batiam, sem peso do corpo.
 - 2026-12-25: `attack` refeito com o peso do corpo (recua, arma o tronco, avança e inclina-se 24° na batida; alcance 1,63 m). Diretor aprovou as oito ações; vai ao Revisor.
+- 2026-12-25: Revisor, rodada 1: tudo aprovado menos a `death`, em que a perna direita salta num quadro (45 para 46). Volta ao Animador.
