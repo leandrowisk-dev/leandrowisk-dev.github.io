@@ -2,7 +2,7 @@
 imagens, ossos e ações ficam iguais byte a byte (e os índices, menos cerca de cem faces do corpo que só se viam a furar e que encolhem
 para um ponto), e por isso as imagens dos níveis continuam a servir.
 
-    python3 kits/acerto_b.py --encaixes pernas,pes [--saida <pasta>]     # depois de familia_b.py e leve_b.py; cheia e leve
+    python3 kits/acerto_b.py --encaixes pernas,pes,peito [--saida <pasta>]  # depois de familia_b.py e leve_b.py; cheia e leve
     python3 kits/acerto_b.py --encaixes corpo                          # só se o corpo.glb for refeito: o pano que furava a mozeta
 
 Como: em cada quadro procura, visto do jogo (52 graus, 8 lados), o que devia estar tapado e se vê. Afastar a folha
@@ -18,7 +18,7 @@ import tempfile
 import bpy  # noqa: F401  (traz o mathutils)
 import numpy as np
 from mathutils import Vector
-from scipy.optimize import nnls
+from scipy.optimize import minimize, nnls
 from scipy.spatial import cKDTree
 
 import familia_b as FB
@@ -67,7 +67,7 @@ def amostra(m, faces, passo):
     return f[k], np.c_[1 - u.sum(1), u]
 
 
-def cortes(baixo, zona, cima, B, passo, n=8):
+def cortes(baixo, zona, cima, B, passo, n=8, altos=(52.0,)):
     """Pontos de `baixo[zona]` que se veem apesar de `cima`: [(ponto, normal na pose)] e a área por lado, cm2."""
     k, w = amostra(baixo, zona, passo)
     P, Q = baixo.posar(B), cima.posar(B)
@@ -75,7 +75,7 @@ def cortes(baixo, zona, cima, B, passo, n=8):
     T = P[baixo.F[k]]
     X, nn = np.einsum("nk,nkc->nc", w, T), M.unit(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]))
     r, area = [], []
-    for d in lados(n):
+    for d in (d for alto in altos for d in lados(n, alto)):
         c, s = nn @ d, 0.0
         for i in np.flatnonzero(c > 0):
             h = arv.ray_cast(Vector(X[i] + d * 2), Vector(-d), 2.001)
@@ -297,6 +297,108 @@ def barra(pasta, saida, voltas=12, passo=.008):
 
 
 # ==========================================================================
+# Cilício: com o braço direito atirado para a frente, a mozeta saía pela pele nas costas do ombro
+# ==========================================================================
+OMBRO = {"attack_3": range(0, 27, 2), "attack_2": range(3, 21, 2), "pit": range(3, 36, 3), "shovel_smash": range(9, 27, 2), "order": range(6, 27, 3), "breath": range(15, 28, 3),
+         "attack_blade": range(9, 21, 3), "shroud": range(12, 24, 3), "summon": range(33, 46, 3), "turn_l": range(6, 21, 3), "death": sorted({*range(0, 9, 2), *range(42, 66, 3), 90}),
+         "burst": range(3, 27, 5), "scythe_spin": range(2, 32, 3), "run-loop": range(0, 20, 4), "dash": range(3, 24, 3), "attack_1": range(0, 24, 3), "snuff": range(6, 13, 3)}
+
+
+FURAVA = ("attack_3", "attack_2", "pit", "shovel_smash", "order", "death")
+
+
+def zona_da_gola(c, gola, perto=.04):
+    """Faces da folha de fora da mozeta que a pele tapa inteiras em T-pose."""
+    arv, N, z = M.bvh(gola.V, gola.F), c.normais(), mozeta(c)[0]
+    for i in np.flatnonzero(z):
+        V = c.V[c.F[i]]
+        z[i] = all(arv.ray_cast(Vector(x - N[i] * .004), Vector(N[i]), perto)[2] is not None for x in (*V, V.mean(0)))
+    return z
+
+
+def _em_conjunto(f, mexe, marg, igual=.01, liso=.1, voltas=250):
+    """Lugar e pesos (os ossos que já tem, até 4) dos pontos `mexe`, resolvidos todos ao mesmo tempo. Em mm, soma dos quadrados de: o que falta
+    para `marg` (poses, pontos) por cima do pano; o que se afasta do lugar antigo onde já estava bem; e a diferença de desvio entre vizinhos."""
+    i = np.flatnonzero(mexe)
+    n, onde = len(i), np.full(len(f.P0), -1)
+    onde[i] = np.arange(n)
+    comum = np.argsort(-f.Wp0[i].mean(0))[:4]
+    J = np.array([list(dict.fromkeys([*[k for k in np.argsort(-w)[:4] if w[k] > .004], *comum]))[:4] for w in f.W[i]])          # parte de onde a folha está
+    B = f.B[:, J] * np.r_[1, 1, 1, 1000.0]                                   # (poses, pontos, ossos, 3, 4)
+    e = np.unique(np.sort(np.vstack([f.F[:, q] for q in ([0, 1], [1, 2], [2, 0])]), 1), axis=0)
+    e = e[(onde[e] >= 0).any(1) & (f.h[e] > .001).all(1)]
+    a, b = onde[e].T
+    da, db = np.maximum(a, 0), np.maximum(b, 0)
+    X, N, m, p0 = f.X[:, i] * 1000, f.N[:, i], marg[:, i] * 1000, f.P0[i] * 1000
+    w0, q0 = np.take_along_axis(f.W[i], J, 1), (f.P[i] - f.P0[i]) * 1000
+    Y0 = np.einsum("nj,pjab,nb->pna", f.Wp0[i], f.B, np.c_[f.P0[i], np.ones(n)], optimize=True) * 1000
+    bem = (((Y0 - X) * N).sum(2) > np.minimum(m, 3.0))[..., None] * igual
+    peso, npo = f.peso[:, i], len(X)
+
+    def conta(z):
+        p, w = z[:3 * n].reshape(n, 3) + p0, np.maximum(z[3 * n:].reshape(n, 4), 0)
+        s = w.sum(1, keepdims=True)
+        u = w / s
+        T = np.einsum("pnjab,nb->pnja", B, np.c_[p, np.ones(n)], optimize=True)
+        D = np.einsum("nj,pnja->pna", u, T) - Y0
+        g = np.maximum(m - ((D + Y0 - X) * N).sum(2), 0)
+        G = -2 * (g * peso)[..., None] * N + 2 * bem * D
+        dif = D[:, da] * (a >= 0)[:, None] - D[:, db] * (b >= 0)[:, None]
+        E = (g * g * peso).sum() + (bem * D * D).sum() + liso * (dif * dif).sum()
+        q = 2 * liso * dif
+        for lado_, sinal in ((a, 1), (b, -1)):
+            k = lado_ >= 0
+            np.add.at(G.transpose(1, 0, 2), lado_[k], sinal * q[:, k].transpose(1, 0, 2))
+        gp = np.einsum("pna,nj,pnjac->nc", G, u, B[..., :3], optimize=True)
+        gu = np.einsum("pna,pnja->nj", G, T, optimize=True)
+        gw = (gu - (gu * u).sum(1, keepdims=True)) / s
+        r = .02 * npo                                                        # puxa um nada para os números de origem
+        return (E + r * (((p - p0) ** 2).sum() * .02 + ((u - w0) ** 2).sum() * 20),
+                np.r_[(gp + r * .04 * (p - p0)).ravel(), (gw + r * 40 * ((u - w0) - ((u - w0) * u).sum(1, keepdims=True)) / s).ravel()])
+    z = minimize(conta, np.r_[q0.ravel(), np.maximum(w0, .002).ravel()], jac=True, method="L-BFGS-B",
+                 bounds=[(-40, 40)] * (3 * n) + [(0, 1)] * (4 * n), options=dict(maxiter=voltas, maxfun=voltas * 2)).x
+    w = z[3 * n:].reshape(n, 4)
+    f.P[i], f.W[i] = (z[:3 * n].reshape(n, 3) + p0) / 1000, 0
+    f.W[i[:, None], J] = w / w.sum(1, keepdims=True)
+    d = np.flatnonzero(f.par != np.arange(len(f.par)))
+    d = d[mexe[f.par[d]]]                                                    # o avesso vai com o ponto de fora
+    f.P[d], f.W[d] = f.P0[d] + (f.P - f.P0)[f.par[d]], f.W[f.par[d]]
+
+
+def peito(pasta, saida, passo=.008):
+    """A folha da pele no ombro direito segue o pano. Primeiro ponto a ponto (fecha quase tudo, mas deixa bicos), depois em conjunto, que alisa."""
+    c, m = corpo_com_nomes(pasta), ler(pathlib.Path(pasta) / "peito_t1b.glb")
+    il = m.ilhas()
+    q = np.bincount(il, m.areas()).argmax()
+    gola = m.faces(il == q)
+    arv, selos = M.bvh(gola.V, gola.F), []
+    for k in set(range(il.max() + 1)) - {q}:                                 # os tufos da franja, cosidos à beira, vão atrás dela; ossos, cordas e nós não se mexem
+        b = np.unique(m.F[il == k])
+        d = [arv.find_nearest(Vector(x))[3] for x in m.V[b]]
+        if min(d) < .004 and max(d) < .04 and np.ptp(m.V[b], axis=0).max() < .037:
+            selos.append(b)
+    zona, Bs = zona_da_gola(c, gola), poses(OMBRO, .3)
+    f = Folha(m, il == q, c.faces(mozeta(c)[0]), Bs)
+
+    def medir(quando):                                                       # a câmera do jogo é a 42 graus; com a perspectiva vê-o entre uns 26 e 58
+        r = {}
+        for a, t, B in Bs:
+            r[a] = max(r.get(a, 0), round(float(cortes(c, zona, f.malha(selos), B, passo, altos=(30.0, 42.0, 55.0))[1].max()), 1))
+        print(f"[acerto] Cilício {pathlib.Path(pasta).name} {quando}, cm² de pano pela pele: {dict(sorted(r.items(), key=lambda x: -x[1]))}", flush=True)
+    medir("antes")
+    mexe = (f.h > .001) & (f.P0[:, 0] < -.10) & (f.P0[:, 2] < 1.49)          # só o ombro direito: no pescoço e do outro lado não há quase nada a acertar
+    f.quer = np.clip(f.h, .0035, .009)
+    f.peso[:] = np.array([[1.0 if a == "death" else 3.0] for a, *_ in Bs])
+    f.assentar()
+    fica = ~mexe[f.par]
+    f.P[fica], f.W[fica] = f.P0[fica], f.Wp0[fica]
+    f.peso[:] = np.array([[3.0 if a in FURAVA else 2.0] for a, *_ in Bs])
+    _em_conjunto(f, mexe, np.full((len(Bs), len(f.P0)), .006))
+    medir("depois")
+    gravar(pathlib.Path(pasta) / "peito_t1b.glb", pathlib.Path(saida) / "peito_t1b.glb", f.malha(selos))
+
+
+# ==========================================================================
 # Sandálias: na queda o calcanhar da sola saía pelo pano de trás
 # ==========================================================================
 def pes(pasta, saida, rente=0.0, atras=-.06, sobe=.07):
@@ -504,7 +606,7 @@ def _ajustar(MB, Y, f, v0, w0, vizinhos, voltas=4):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--encaixes", default="pernas,pes")
+    ap.add_argument("--encaixes", default="pernas,pes,peito")
     ap.add_argument("--saida", type=pathlib.Path, help="pasta com glb/ e glb_leve/ (sem isto, por cima dos do repositório)")
     ap.add_argument("--versoes", default="leve,cheia")
     ap.add_argument("--trab", type=pathlib.Path, default=L.TRAB)
@@ -515,4 +617,4 @@ if __name__ == "__main__":
         para = a_.saida / de.name if a_.saida else de
         para.mkdir(parents=True, exist_ok=True)
         for e_ in a_.encaixes.split(","):
-            dict(pernas=barra, pes=pes, corpo=corpo_duas)[e_](de, para)
+            dict(pernas=barra, pes=pes, peito=peito, corpo=corpo_duas)[e_](de, para)

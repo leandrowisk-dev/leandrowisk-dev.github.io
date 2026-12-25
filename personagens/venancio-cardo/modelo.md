@@ -403,6 +403,8 @@ ficam iguais; a folha de fora da mozeta e a saia não se mexem, por isso todas a
 | Barra, `death` 2,47 e 2,53 s | 33 e 7 cm² | 69 e 27 cm² |
 | Sandálias, `death` 1,2 a 2,3 s: sola pelo pano | 14 e 0 cm² | 11 e 0 cm² |
 | Mozeta furada, soma das poses de todas as ações | 1983 e 631 cm² | 1733 e 908 cm² |
+| Cilício, ombro direito, `attack_3` e `attack_2`: faixa clara pela pele (visto de 30 a 55 graus, a câmera do jogo é a 42) | 36 e 4 cm² | 38 e 7 cm² |
+| Cilício, o mesmo em `shovel_smash`, `pit`, `order` | 36 e 6 cm² | 33 e 6 cm² |
 
 O que resta:
 - **Barra leve, 2,47 s** (um quadro): junto do chão, do lado do livro, a própria saia vira do avesso e o forro cruza-se com ela.
@@ -410,6 +412,9 @@ O que resta:
 - **Barra leve, deitado (2,6 s em diante):** a beira de baixo, encostada ao chão, mostra até uns 37 cm² de saia, como antes do acerto.
 - **Mozeta em `attack_3`, 0,0 s:** a fenda em arco junto da bainha é a orla dela própria dobrada; só sai refazendo o pano.
 - **Mozeta em `death`, versão cheia:** lasca pequena no ombro direito.
+- **Cilício:** ficam fios de até 7 cm² (uns 6 pixels a 1280 × 720) nas costas do ombro nesses golpes, e até uns 6 cm² no ombro esquerdo em `shovel_smash`, que já lá estavam.
+  A beira da pele no ombro direito tem agora um recorte um pouco diferente. Onde quase não furava, abriu um pouco: `scythe_spin` até 3 cm² (era 1) e, só na cheia, `ult_tenebrae` 5,5 e `attack_1` 3 (eram menos de 1). Caído, no fim da `death`, a faixa clara
+  aparece mais por baixo da beira na leve (10 cm², era 1), só de costas e com a câmera baixa.
 
 ## Instruções de uso
 O personagem sai em **5 malhas skinned** (`corpo`, `roupa`, `cajado`,

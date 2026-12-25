@@ -140,7 +140,7 @@ python3 kits/familia_b.py --base <base.blend> --campos <campos>     # cheia: cab
 python3 kits/arma_b.py --base <base.blend> --campos <campos>        # cheia: a Vara
 python3 kits/leve_b.py --campos <campos> --receitas <receitas>      # leve: as sete
 python3 kits/niveis_b.py --campos <campos> --receitas <receitas>    # imagens dos níveis 1 a 6
-python3 kits/acerto_b.py --encaixes pernas,pes                      # no fim, uma vez: Barra e Sandálias já prontas, cheia e leve
+python3 kits/acerto_b.py --encaixes pernas,pes,peito                # no fim, uma vez: Barra, Sandálias e Cilício já prontos, cheia e leve
 ```
 `<campos>` e `<receitas>` são pastas de trabalho, fora do repositório: guardam o que cada texel sabe (superfície, distância à beira, fundo do
 fio) e a ligação da cheia ao UV da leve. Mudou uma peça? Correr os três passos dela, com `--encaixes`.
@@ -185,13 +185,13 @@ lã de ouro tem raiz escura e metal só na ponta do tufo; a escrita são hastes 
 | `leve_b.py` | versão leve: o pano nasce do `corpo.glb` leve; o resto é reduzido até ao teto |
 | `niveis_b.py` | imagens dos níveis; `--provas <pasta>` monta um `.glb` por nível para ver |
 | `glb_b.py` | lê e grava `.glb` sem mexer na malha: imagens, cor e força da luz |
-| `acerto_b.py` | última passada, no `.glb` pronto: só lugar e pesos dos pontos. Barra e Sandálias na `death`; no `corpo.glb`, o pano que furava a mozeta |
+| `acerto_b.py` | última passada, no `.glb` pronto: só lugar e pesos dos pontos. Barra e Sandálias na `death`; Cilício nas costas do ombro direito, com o braço atirado para a frente; no `corpo.glb`, o pano que furava a mozeta |
 
 Nos níveis 3 e 6, `niveis_b.py` baixa 15% a cor linear das zonas claras (`brando`), porque o branco estourava na luz do jogo.
 
 **`acerto_b.py`** não muda UV, imagens, normais, ossos nem ações, por isso não obriga a refazer níveis. Corre-se **uma vez** sobre a saída dos outros
 passos (não sobre um ficheiro já acertado). O `corpo.glb` só precisa dele quando for refeito: `--encaixes corpo` (cerca de 45 min cada versão). Tudo de uma vez, a partir dos ficheiros sem acerto,
-`--encaixes pernas,pes,corpo` leva umas 2 h; na prova deu os ficheiros daqui, byte a byte.
+`--encaixes pernas,pes,corpo` leva umas 2 h; na prova deu os ficheiros daqui, byte a byte. `--encaixes peito` leva uns 8 minutos.
 
 ## Gadanha (`arma_gadanha_t1`)
 Arma nova, no encaixe `arma`: mesma pega, mesmo osso e mesma troca das outras. Desenho em `design-armas-novas.md`, secção 1. Uma malha para os seis
@@ -260,6 +260,8 @@ Peso com os seis níveis: 687 KB (319 do `.glb` leve e 368 das sete imagens).
 O gume é metal só em parte (0,62): sem mapa de ambiente, metal inteiro ficaria preto e o fio sumia a 64 px.
 
 ## Matraca (`arma_matraca_t1`)
+> **Fora do jogo desde 2026-12-25.** Os ficheiros ficam aqui, mas nada novo se faz para ela. O osso `sec_matraca_1` continua no `corpo.glb`, parado.
+
 Arma curta, no encaixe `arma`: a mesma pega das outras (meio dela no mesmo ponto da mão), sem cabo comprido e sem sino. Desenho em
 `design-armas-novas.md`, secção 2. Uma malha para os seis níveis. **Traz um osso novo**, `sec_matraca_1`, que abre a tábua de trás.
 

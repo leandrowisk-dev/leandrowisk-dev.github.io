@@ -61,3 +61,4 @@
 - 2026-12-25 — O usuário viu as armas novas: "A gadanha deveria ser uma foice" e não gostou da Matraca. A Matraca sai do jogo, com os três estalos; a Gadanha passa a Foice, com lâmina em meia-lua. Ficam idle_light, walk_light e run_light, para qualquer arma curta.
 - 2026-12-25 — Designer: Foice em duas formas, A (de ceifeiro) e B (de guerra). Prancha de conceito em curso; o usuário escolhe.
 - 2026-12-25 — Arma curta: `idle_light-loop`, `walk_light-loop` e `run_light-loop` aceites pelo Diretor, provadas com uma arma neutra de 50 cm. Vão ao Revisor junto com os golpes da arma que o usuário escolher. Para esse dia: o braço da arma quase não balança na corrida; `hit`, viradas, `dash` e `death` começam na guarda do cajado.
+- 2026-12-25 — Ombro direito do Cilício (`peito_t1b`) corrigido, cheia e leve; aceite pelo Diretor. O Revisor vê-o junto com a Foice (olhar a `ult_tenebrae`).
