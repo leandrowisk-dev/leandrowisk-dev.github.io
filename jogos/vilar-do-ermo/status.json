@@ -12,10 +12,9 @@
       "fim": "2026-12-24T22:44:48+00:00"
     },
     "programador": {
-      "inicio": "2026-12-25T03:38:29+00:00",
-      "estado": "concluido",
-      "nota": "Acertos da guerra e armadura de pano",
-      "fim": "2026-12-25T05:17:32+00:00"
+      "inicio": "2026-12-25T05:35:32+00:00",
+      "estado": "em_andamento",
+      "nota": "O rio transborda: o mapa muda"
     },
     "combate": {
       "inicio": "2026-12-24T16:02:57+00:00",
@@ -31,9 +30,10 @@
     },
     "testador": {
       "inicio": "2026-12-25T05:17:33+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo a nova versão"
+      "estado": "concluido",
+      "nota": "308 testes sem falha",
+      "fim": "2026-12-25T05:35:32+00:00"
     }
   },
-  "atualizado": "2026-12-25T05:17:33+00:00"
+  "atualizado": "2026-12-25T05:35:32+00:00"
 }
