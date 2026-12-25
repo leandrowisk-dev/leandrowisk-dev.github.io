@@ -156,7 +156,8 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **Trocar também:** `arma_t4` e `arma_t5` retocadas. A caminho: `corpo.glb` leve sem furos no ombro e na nuca, e depois a Gadanha.
 
 **Já no jogo (2026-12-25):** segundos golpes, recuo da Sancha, flecha, linha Do Claustro (a Vara carrega, mas só cai na fatia 2), `arma_t4` e `arma_t5`.
-- **A caminho, tudo com os mesmos nomes de arquivo; trocar quando avisarem:** Barra, Sandálias, `corpo.glb` e níveis 3 e 6 Do Claustro uns 15% menos claros.
+- **Linha Do Claustro aprovada inteira lá (2026-12-25); trocar agora, com os mesmos nomes:** `corpo.glb` (sem furos no ombro e na nuca), `pernas_t1b` e `pes_t1b`, **os três juntos**, e `niveis/*_t3b_cor.jpg` e `*_t6b_cor.jpg` (15% mais escuros). Aceito: na `death`, de 2,47 a 2,53 s, o forro da saia tapa um pedaço da Barra.
+- **A caminho lá:** Gadanha, Soeiro (falta o `attack`), Dórdia e Egas em animação, Senhorinha em modelagem.
 - **Peso combinado:** Gadanha com 512 no máximo e a mesma imagem onde o nível não muda (o `LEIA.md` dirá qual). Soeiro, Dórdia e Egas leves até 1,2 MB cada; se pesar, dizer que ação dispensar.
 - **Rendição APROVADA lá (2026-12-25), pode ligar na fatia G2:** `yield` e `yield-loop` (6,00 s) de Maria, Sancha e Guiomar, no `<slug>_leve.glb` (1,20 / 1,03 / 1,04 MB). A Sancha traz também o verso das penas corrigido: trocar já.
 
