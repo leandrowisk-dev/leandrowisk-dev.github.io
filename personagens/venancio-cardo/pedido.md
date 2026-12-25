@@ -70,3 +70,4 @@
 - 2026-12-25 — Revisor: APROVADOS a Foice de guerra, o ombro do Cilício e as três ações de arma curta. A Varinha tem de ser vista também do lado esquerdo dele antes de fechar o modelo.
 - 2026-12-25 — **O usuário escolheu a Varinha A (osso torcido).** Vai ao Modelador; a prancha dos seis níveis é refeita nesta forma, para ele ver.
 - 2026-12-25 — Decisão do usuário: um visual só por arma e por armadura. Varinha, Grimório e Da Cova deixam de ter seis níveis. Prancha das duas formas do Grimório enviada a ele.
+- 2026-12-25 — **O usuário escolheu o Grimório B, "Livro proibido".** Um segundo livro, na mão esquerda; o da cintura fica. Vai ao Modelador depois da Varinha.
