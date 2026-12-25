@@ -147,18 +147,6 @@
     "gente_parada_por_lugar": 6,
     "gente_parada_no_quadro": 3
   },
-  "retomada": {
-    "comeca_com_conquistas": 2,
-    "intervalo_s": [240, 330],
-    "maximo_por_vez": 1,
-    "maximo_na_fatia_2": 2,
-    "aviso_s": 75,
-    "atacantes": {"base": 6, "por_conquista": 1, "maximo": 12},
-    "guarnicao_segura_s_por_lacaio": 15,
-    "adia_se": ["dobre", "chefe", "sem_lugar_com_tributo", "sem_lugar_livre"],
-    "se_perder": {"tributo_parado": true, "invasores_ficam": 6, "zera_guardados": true, "perde_conta": false},
-    "se_defender": {"xp_vezes": 1.5, "itens": 1}
-  },
   "viagem": {"sem_combate_s": 5.0, "animacao": "summon", "ritmo": 1.25, "sai_anim_s": 1.267, "escurece_s": 0.5, "leva_exercito": true, "de_qualquer_lugar": true},
   "mapa": {"nevoa_abre_m": 30, "mostra_de_inicio": ["mosteiro", "casal_do_souto", "vilar_do_ermo", "pedralva"], "pausa_o_jogo": true, "seta_para_destino_marcado": true},
   "encontros": {

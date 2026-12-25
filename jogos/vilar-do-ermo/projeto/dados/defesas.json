@@ -70,8 +70,9 @@
     "golpe": {"ligada": true, "parte_minima": 0.45, "troca_por": "corredeira", "por_quarteirao": 1}
   },
   "coluna": {
-    "ligada": true, "com_conquistas": 2, "espera_s": 5, "avisa_perto_m": 45.0, "entre_avisos_s": 11.0, "atras_dele": {"a_cada_s": 3.0, "de_m": 135.0, "ate_m": 19.0, "ja_passa_a_m": 7.0}, "chega_em_s": 90, "passo_maximo_m_s": 2.2, "pessoas": 8, "capatazes": 1, "especiais": ["garca", "vara"],
-    "forca_menos": 1, "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 1, "raridade_minima": "marcado"
+    "_leia": "Como marcha quem vai retomar uma cidade; quando, quantos e a que passo esta em resistencia.json, trama. atras_dele = so quando ele marcou a coluna no mapa: vao ao encontro de quem vem.",
+    "avisa_perto_m": 45.0, "entre_avisos_s": 11.0, "atras_dele": {"a_cada_s": 3.0, "de_m": 135.0, "ate_m": 19.0, "ja_passa_a_m": 7.0},
+    "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 1, "raridade_minima": "marcado"
   },
   "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}
 }

@@ -26,9 +26,9 @@ func _ready() -> void:
 			_marcar("coluna", false)
 		else:
 			_marcar(_onde(), false))
-	Eventos.coluna_saiu.connect(func(d: String, para: String, n: int) -> void:
+	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void:
 		_coluna = "saiu"
-		_saiu = {"t": snappedf(_j.tempo, 1.0), "de": d, "para": para, "n": n, "onde": _onde(), "luta_em": -1.0, "viu_em": -1.0, "lutou_em": -1.0})
+		_saiu = {"t": snappedf(_j.tempo, 1.0), "de": "", "para": para, "n": n, "onde": _onde(), "luta_em": -1.0, "viu_em": -1.0, "lutou_em": -1.0})
 	Eventos.venancio_ferido.connect(func(quanto: int) -> void: _da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
 	Eventos.coluna_chegou.connect(func(_p2: String, _n: int) -> void: _coluna = "chegou")
 	Eventos.coluna_acabou.connect(func(como: String, _l: String) -> void:
@@ -52,7 +52,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t
 				ajuste = ajuste.trim_prefix(t + ":")

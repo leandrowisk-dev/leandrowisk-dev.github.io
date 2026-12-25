@@ -1,47 +1,49 @@
 class_name Coluna
 extends RefCounted
-## A retomada: uma vez por vale, gente da última cidade livre marcha pela estrada atrás dele, até a cidade que ele acabou
-## de tomar. Sai logo depois da segunda conquista, com ele ainda lá: os dois andam um para o outro.
-## Longe, é um ponto que anda; perto, um grupo. Quem cai na estrada falta em casa. Se chegam, ficam na praça e o
-## tributo de lá para, e mais nada: conquista, conta, marco, viagem e exército nunca se perdem.
+## Quem marcha para retomar uma cidade dele: sai de um ponto do campo e vai pela estrada até a praça. Longe é uma conta de
+## metros; perto, um `Bando` com caminho. Chegando, fica na praça. Quando sai, com quantos e o que acontece à cidade é com
+## a `Guerra`.
 
-## `como`: "caiu" (toda na estrada), "praca" (vencida depois de chegar) ou "debandou" (a cidade dela foi tomada).
+## `como`: "caiu" (toda na estrada), "praca" (vencida depois de chegar) ou "debandou" (foram-se embora).
 signal acabou(como: String, onde: Vector3)
+## Caiu gente dela, na "estrada" ou na "praca".
+signal perderam(onde: String, quantos: int)
 
-enum Fase { ESPERA, MARCHA, CHEGOU, FEITA }
+enum Fase { ESPERA, MARCHA, CHEGOU }
 
 ## O nome dela onde se marca destino.
 const ID := "coluna"
 
 var luta: Luta
 var regiao: Regiao
-var mundo: EstadoDoMundo
-var conquistas: Dictionary
 var fase := Fase.ESPERA
-var origem := ""
 var destino := ""
 var bando: Bando
 var rota := PackedVector3Array()
-## Já se avisou que ela está logo ali? Uma vez por saída.
-var _perto_dita := false
-var _olha_em := 0.0
-## Segundos de marcha nesta sessão: o segundo aviso não atropela o primeiro.
-var _ha := 0.0
+## Ele marcou a coluna no mapa: ela vai ao encontro de quem vem.
+var procurada := false
+## O tempo deles está parado (jogo acabado de abrir, ou folga para quem morreu duas vezes).
+var parada := false
 ## Metros de estrada: o caminho todo e o que já andaram.
 var total := 0.0
 var andou := 0.0
-var espera := 0.0
+## Já se avisou que ela está logo ali? Uma vez por saída.
+var _perto_dita := false
+var _olha_em := 0.0
+var _procura_em := 0.0
+var _longe_da_praca := false
+## Segundos de marcha nesta sessão: o segundo aviso não atropela o primeiro.
+var _ha := 0.0
 var _metros := PackedFloat32Array()
 var _de_pe := 0
 var _onde := Vector3.ZERO
 var _r: Dictionary = Dados.tabela("defesas")["coluna"]
+var _passada: float = Dados.tabela("resistencia")["trama"]["passo_m_s"]
 
 
-func _init(da_luta: Luta, da_regiao: Regiao, o_mundo: EstadoDoMundo, as_conquistas: Dictionary) -> void:
+func _init(da_luta: Luta, da_regiao: Regiao) -> void:
 	luta = da_luta
 	regiao = da_regiao
-	mundo = o_mundo
-	conquistas = as_conquistas
 
 
 func ativa() -> bool:
@@ -52,25 +54,16 @@ func marcha() -> bool:
 	return fase == Fase.MARCHA
 
 
-## O tributo deste lugar está parado por causa dela?
-func ocupa(lugar: String) -> bool:
-	return fase == Fase.CHEGOU and destino == lugar
-
-
 func restam() -> int:
-	return bando.restam() if bando else 0
+	return bando.restam() if bando and ativa() else 0
 
 
 func onde() -> Vector3:
 	return bando.vivos[0].position if bando and not bando.vivos.is_empty() else ponto(andou)
 
 
-func passada() -> float:
-	return clampf(total / float(_r["chega_em_s"]), 0.1, float(_r["passo_maximo_m_s"]))
-
-
 func falta_s() -> float:
-	return maxf(total - andou, 0.0) / passada()
+	return maxf(total - andou, 0.0) / _passada
 
 
 ## Onde ele a alcança se for agora: ela anda enquanto ele vai.
@@ -79,90 +72,61 @@ func encontro(de: Vector3) -> Vector3:
 		return onde()
 	var a_pe := float(Dados.tabela("mundo")["andar"]["velocidade_estrada"])
 	var s := andou
-	while s < total and ponto(s).distance_to(de) * 1.25 / a_pe > (s - andou) / passada():
+	while s < total and ponto(s).distance_to(de) * 1.25 / a_pe > (s - andou) / _passada:
 		s += 2.0
 	return ponto(minf(s, total))
 
 
-# --- o passo ---
+# --- sair ---
 
-## `calmo` = não há luta, dobre, chefe nem escolha pendente. A espera só conta tempo calmo.
-func passo(delta: float, sem_luta: float, calmo: bool) -> void:
-	match fase:
-		Fase.ESPERA:
-			if calmo:
-				_esperar(delta)
-		Fase.MARCHA, Fase.CHEGOU:
-			_andar(delta, sem_luta)
+## Segundos de marcha do ponto à praça daquela cidade.
+func tempo_ate(de: Vector3, para: String) -> float:
+	return _comprimento(_caminho(de, para)) / _passada
 
 
-func _esperar(delta: float) -> void:
-	if not _r["ligada"] or mundo.conquistas() < int(_r["com_conquistas"]):
-		return
-	if mundo.vale_inteiro():  # não há mais de onde sair
-		fase = Fase.FEITA
-		return
-	espera += delta
-	if espera < float(_r["espera_s"]):
-		return
-	for id: String in conquistas:
-		if mundo.tomado(id) or (conquistas[id] as Conquista).etapa != Conquista.Etapa.QUARTEIROES:
-			continue
-		var ultima := _ultima_tomada()
-		if not _caminho(id, ultima).is_empty():
-			sair(id, ultima)
-			return
-
-
-## A de maior força: cada conquista nova passa da anterior. (A ordem do dicionário se perde no save.)
-func _ultima_tomada() -> String:
-	var qual := ""
-	for id: String in mundo.forcas_tomadas:
-		if qual == "" or int(mundo.forcas_tomadas[id]) > int(mundo.forcas_tomadas[qual]):
-			qual = id
-	return qual
-
-
-func sair(de: String, para: String) -> void:
-	origem = de
+func sair(de: Vector3, para: String, tipos: Array, forca: int, peso := Vector2.ONE) -> void:
 	destino = para
 	andou = 0.0
+	_longe_da_praca = false
+	_procura_em = 0.0
 	_perto_dita = false
 	_ha = 0.0
-	var forca := maxi(mundo.forca(de) - int(_r["forca_menos"]), 0)
-	var tipos := Bando.compor(luta.sorte, int(_r["pessoas"]), forca, int(_r["capatazes"]) > 0, [], false)
-	_formar(tipos, forca)
-	if luta.quer_especiais():
-		for t: String in _r["especiais"]:
-			bando.trazer(t, _r["especiais"])
+	_tracar(_caminho(de, para))
+	_formar(tipos, forca, peso)
 	fase = Fase.MARCHA
-	Eventos.coluna_saiu.emit(origem, destino, tipos.size())
-
-
-func _formar(tipos: Array, forca: int) -> void:
-	_tracar(_caminho(origem, destino))
-	bando = Bando.novo(luta, "coluna", Vector2.ZERO, forca)
-	bando.acorda_a = float(_r["acorda_a_m"])
-	for t: String in tipos:
-		bando.por(t, Vector2.ZERO)
-		bando.membros[-1]["xp_vezes"] = float(_r["xp_vezes"])
-	_de_pe = tipos.size()
 	_por_no_caminho()
-	# lenha que ainda feche a entrada dos vizinhos: os de casa abrem
-	var c: Conquista = conquistas[destino]
-	for t in c.planta.tranqueiras:
-		if luta.terreno.fechadas.has(t["id"]) and Array(rota).any(func(p: Vector3) -> bool: return p.distance_to(Regiao.em3(t["c"])) < float(t["larg"])):
-			luta.abrir_passagem(t["id"])
+	# lenha que ainda feche a entrada: os de casa abrem
+	for l in regiao.lugares:
+		for t in l.tranqueiras:
+			if luta.terreno.fechadas.has(t["id"]) and Array(rota).any(func(p: Vector3) -> bool: return p.distance_to(Regiao.em3(t["c"])) < float(t["larg"])):
+				luta.abrir_passagem(t["id"])
+	Eventos.coluna_saiu.emit(para, tipos.size())
 
 
-func _andar(delta: float, sem_luta: float) -> void:
+func _formar(tipos: Array, forca: int, peso: Vector2) -> void:
+	bando = Bando.novo(luta, ID, Vector2.ZERO, forca)
+	bando.peso = peso
+	bando.acorda_a = float(_r["acorda_a_m"])
+	var em_cena := int(luta.regras["limites"]["inimigos_vivos"])
+	for i in tipos.size():
+		bando.por(tipos[i], Vector2.ZERO, i >= em_cena)  # os de trás chegam enquanto a luta dura
+		bando.membros[-1]["xp_vezes"] = float(_r["xp_vezes"])
+	bando.entram_com = em_cena / 2
+	_de_pe = tipos.size()
+
+
+# --- o passo ---
+
+func passo(delta: float, sem_luta: float) -> void:
+	if not ativa():
+		return
 	_olha_em -= delta
 	_ha += delta
-	if _olha_em <= 0.0 and fase == Fase.MARCHA and bando.fase == Bando.Fase.LONGE:
+	if _olha_em <= 0.0 and fase == Fase.MARCHA and procurada and bando.fase == Bando.Fase.LONGE:
 		_olha_em = float(_r["atras_dele"]["a_cada_s"])
 		_ir_atras_dele()
-	if fase == Fase.MARCHA and bando.fase in [Bando.Fase.LONGE, Bando.Fase.DORMINDO]:
-		andou = minf(andou + passada() * delta, total)
+	if fase == Fase.MARCHA and not parada and bando.fase in [Bando.Fase.LONGE, Bando.Fase.DORMINDO]:
+		andou = minf(andou + _passada * delta, total)
 		_por_no_caminho()
 	if not bando.vivos.is_empty():
 		_onde = bando.vivos[0].position
@@ -175,18 +139,17 @@ func _andar(delta: float, sem_luta: float) -> void:
 		_chegar()
 
 
-## Ele vem por outro caminho e passaria sem os ver: deixam a estrada e vão onde ele está. Dali seguem para a cidade.
-## Ele é quase duas vezes mais rápido: quem não quer a luta sai da frente.
+## Ele marcou a coluna e vem por outro caminho: passaria sem os ver. Deixam a estrada e vão onde ele está; dali seguem para a cidade.
 func _ir_atras_dele() -> void:
 	var r: Dictionary = _r["atras_dele"]
 	var ele := luta.heroi_perto(onde()).position
 	var d := ele.distance_to(onde())
-	if d > float(r["de_m"]) or d < float(r["ate_m"]) or regiao.lugar(origem).retangulo().grow(4.0).has_point(Vector2(ele.x, ele.z)):
+	if d > float(r["de_m"]) or d < float(r["ate_m"]) or regiao.lugar_em(Vector2(ele.x, ele.z)) != null:
 		return
 	var t := luta.terreno as TerrenoMundo
 	# vão aonde ele estará quando se cruzarem, e não onde ele já não está
 	var passo_dele := luta.heroi_perto(onde()).direcao * float(Dados.tabela("mundo")["andar"]["velocidade_estrada"])
-	var adiante := ele + passo_dele * d / (passo_dele.length() + passada())
+	var adiante := ele + passo_dele * d / (passo_dele.length() + _passada)
 	if t.livre(adiante, 0.45):
 		ele = adiante
 	var s := andou
@@ -208,14 +171,40 @@ func _ir_atras_dele() -> void:
 	_tracar(novo)
 
 
-## Cada um que cai na estrada é um a menos em casa.
+## Na praça há um tempo, e ele por ali sem dar luta: vão ter com ele. Afastou-se, voltam para a praça.
+func ir_a_ele(delta: float) -> void:
+	if fase != Fase.CHEGOU or bando.fase not in [Bando.Fase.LONGE, Bando.Fase.DORMINDO]:
+		return
+	_procura_em -= delta
+	var ele := luta.heroi_perto(onde()).position
+	if _procura_em <= 0.0:
+		_procura_em = float(_r["atras_dele"]["a_cada_s"])
+		var c := (luta.terreno as TerrenoMundo).caminho(onde(), ele)
+		if c.size() < 2:
+			return
+		_tracar(c)
+		andou = 0.0
+		_longe_da_praca = true
+	andou = minf(andou + _passada * delta, total)
+	_por_no_caminho()
+
+
+func voltar_a_praca() -> void:
+	if not _longe_da_praca or bando.fase == Bando.Fase.ACORDADO:
+		return
+	_longe_da_praca = false
+	_procura_em = 0.0
+	_tracar(_caminho(onde(), destino))
+	andou = total
+	_por_na_praca()
+
+
 func _contar_quedas() -> void:
 	var agora := bando.restam()
-	for i in _de_pe - agora:
-		if fase == Fase.MARCHA:
-			(conquistas[origem] as Conquista).perder_um_na_estrada()
-	if agora < _de_pe and agora > 0:
-		Eventos.coluna_encolheu.emit(agora)
+	if agora < _de_pe:
+		perderam.emit("estrada" if fase == Fase.MARCHA else "praca", _de_pe - agora)
+		if agora > 0:
+			Eventos.coluna_encolheu.emit(agora)
 	_de_pe = agora
 	if agora == 0:
 		_acabar("caiu" if fase == Fase.MARCHA else "praca")
@@ -224,20 +213,25 @@ func _contar_quedas() -> void:
 func _chegar() -> void:
 	fase = Fase.CHEGOU
 	_por_na_praca()
-	for m in bando.membros:  # o prêmio maior é de quem os pega na estrada
-		m["xp_vezes"] = 1.0
-	for c in bando.vivos:
-		c.xp_vezes = 1.0
+	_sem_premio_maior()
 	Eventos.coluna_chegou.emit(destino, bando.restam())
 
 
+## A experiência a mais é de quem os pega na estrada.
+func _sem_premio_maior() -> void:
+	for m in bando.membros:
+		m["xp_vezes"] = 1.0
+	for c in bando.vivos:
+		c.xp_vezes = 1.0
+
+
 func _acabar(como: String) -> void:
-	fase = Fase.FEITA
-	Eventos.coluna_acabou.emit(como, origem if como != "praca" else destino)
+	fase = Fase.ESPERA
+	Eventos.coluna_acabou.emit(como, destino)
 	acabou.emit(como, _onde)
 
 
-## A cidade de onde saíram caiu: não há por que lutar.
+## Largam tudo e vão-se embora: a guerra acabou, ou a cidade já é deles.
 func debandar(segundos: float) -> void:
 	if not ativa():
 		return
@@ -249,6 +243,15 @@ func debandar(segundos: float) -> void:
 	_acabar("debandou")
 
 
+## Menos gente, sem ninguém cair: voltaram para casa. Só com a coluna fora de cena.
+func deixar_ir(quantos: int) -> int:
+	var foram := 0
+	if ativa() and bando.fase == Bando.Fase.LONGE:
+		foram = bando.dispensar(quantos)
+		_de_pe = bando.restam()
+	return foram
+
+
 ## Ele morreu ou foi embora: quem sobrou continua de onde estava.
 func largar_a_luta() -> void:
 	if ativa():
@@ -257,15 +260,13 @@ func largar_a_luta() -> void:
 
 ## Quer entrar em cena e a cena está cheia de gente dormindo: quantos lugares faltam.
 func falta_lugar() -> int:
-	if not ativa() or bando.fase != Bando.Fase.LONGE or bando.posto.distance_to(luta.heroi_perto(onde()).position) > float(Dados.tabela("mundo")["conquista"]["bando"]["monta_a"]):
-		return 0
-	return maxi(luta.camponeses.size() + bando.restam() - int(luta.regras["limites"]["inimigos_vivos"]), 0)
+	return bando.falta_lugar() if ativa() else 0
 
 
 # --- a estrada ---
 
-func _caminho(de: String, para: String) -> PackedVector3Array:
-	return CaminhoDeEstrada.entre(regiao, regiao.lugar(de), regiao.lugar(para), _parada(para))
+func _caminho(de: Vector3, para: String) -> PackedVector3Array:
+	return CaminhoDeEstrada.do_campo(regiao, de, regiao.lugar(para), _parada(para))
 
 
 ## Na praça, do lado oposto ao marco: quem volta da morte ou chega de viagem não nasce no meio deles.
@@ -293,7 +294,7 @@ func _tracar(c: PackedVector3Array) -> void:
 
 
 func ponto(s: float) -> Vector3:
-	if rota.is_empty():
+	if rota.size() < 2:
 		return Vector3.INF
 	s = clampf(s, 0.0, total)
 	var i := clampi(_metros.bsearch(s) - 1, 0, rota.size() - 2)
@@ -329,10 +330,10 @@ func _por_no_caminho() -> void:
 	for c in bando.vivos:
 		var onde_vai: Vector2 = bando.membros[c.get_meta("lugar_no_bando")]["c"]
 		c.passeio = Regiao.em3(onde_vai)
-		c.passeio_m_s = passada()
+		c.passeio_m_s = _passada
 
 
-## Em roda na praça, de frente para o marco.
+## Em roda na praça, de frente para o marco. Quem espera a vez entra pelas ruas.
 func _por_na_praca() -> void:
 	var meio := _parada(destino)
 	var marco: Vector2 = regiao.lugar(destino).quarteiroes[0]["bau"]
@@ -348,29 +349,27 @@ func _por_na_praca() -> void:
 # --- guardar ---
 
 func to_dict() -> Dictionary:
-	return {"fase": fase, "rota": Array(rota).map(func(p: Vector3) -> Array: return [snappedf(p.x, 0.1), snappedf(p.z, 0.1)]) if marcha() else [], "espera": espera, "origem": origem, "destino": destino, "andou": andou, "forca": bando.forca if bando else 0,
-		"gente": bando.membros.filter(func(m: Dictionary) -> bool: return not m["caiu"]).map(func(m: Dictionary) -> String: return m["tipo"]) if ativa() else []}
-
-
-## A espera sempre recomeça: quem abre o jogo tem uns segundos antes do aviso. Save antigo não tem nada disto. Vale vencido ou cidade trocada: não há coluna.
-func from_dict(d: Dictionary) -> void:
-	fase = int(d.get("fase", Fase.ESPERA)) as Fase
 	if not ativa():
-		return
-	origem = d["origem"]
-	destino = d["destino"]
-	var tipos: Array = (d["gente"] as Array).filter(func(t: String) -> bool: return Dados.tabela("rpg")["inimigos"].has(t))
-	if regiao.lugar(origem) == null or regiao.lugar(destino) == null or mundo.tomado(origem) or not mundo.tomado(destino) or tipos.is_empty() or _caminho(origem, destino).is_empty():
-		fase = Fase.FEITA
-		return
-	_formar(tipos, int(d["forca"]))
+		return {}
+	return {"chegou": fase == Fase.CHEGOU, "destino": destino, "andou": snappedf(andou, 0.1), "forca": bando.forca, "peso": [bando.peso.x, bando.peso.y], "gente": bando.de_pe(),
+		"rota": Array(rota).map(func(p: Vector3) -> Array: return [snappedf(p.x, 0.1), snappedf(p.z, 0.1)])}
+
+
+## Devolve se havia uma coluna que ainda faz sentido.
+func from_dict(d: Dictionary) -> bool:
+	var tipos: Array = (d.get("gente", []) as Array).filter(func(t: Variant) -> bool: return Campones.existe(t))
 	var salva: Array = d.get("rota", [])
-	if fase == Fase.MARCHA and salva.size() > 1:  # tinham saído da estrada atrás dele
-		_tracar(PackedVector3Array(salva.map(func(p: Array) -> Vector3: return Vector3(float(p[0]), 0, float(p[1])))))
+	if tipos.is_empty() or salva.size() < 2 or regiao.lugar(d.get("destino", "")) == null:
+		return false
+	destino = d["destino"]
+	_tracar(PackedVector3Array(salva.map(func(p: Array) -> Vector3: return Vector3(float(p[0]), 0, float(p[1])))))
+	var peso: Array = d.get("peso", [1.0, 1.0])
+	_formar(tipos, int(d["forca"]), Vector2(float(peso[0]), float(peso[1])))
 	andou = clampf(float(d["andou"]), 0.0, total)
+	fase = Fase.CHEGOU if d.get("chegou", false) else Fase.MARCHA
 	if fase == Fase.CHEGOU:
 		_por_na_praca()
-		for m in bando.membros:
-			m["xp_vezes"] = 1.0
+		_sem_premio_maior()
 	else:
 		_por_no_caminho()
+	return true

@@ -293,6 +293,15 @@ func abrir_tranqueira(id: String) -> void:
 	_tranqueiras.erase(id)
 
 
+## A vila pôs a lenha de volta (o terreno já a fechou). Bloco por montar nasce com ela.
+func fechar_tranqueira(id: String) -> void:
+	for l in regiao.lugares:
+		for t in l.tranqueiras:
+			var b := Regiao.bloco_de(t["c"])
+			if t["id"] == id and _prontos.has(b) and not (_tranqueiras.has(id) and is_instance_valid(_tranqueiras[id])):
+				(_prontos[b] as Node3D).add_child(_tranqueira(t))
+
+
 ## Só estas casas ficam com as janelas apagadas (trechos de emboscada).
 func apagar_janelas(quais: Array[int]) -> void:
 	for y in FOTO.y:

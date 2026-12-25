@@ -60,6 +60,8 @@ func linha(id: String, qual: int) -> String:
 
 
 func _quem(c: Conquista) -> String:
+	if not c.retomada.is_empty():
+		return " e ".join((c.retomada["cabos"] as Array).map(func(t: String) -> String: return Campones.ficha_de(t)["nome"]))
 	var tipo: String = c.planta.regra["chefe"]
 	var nomes: Array[String] = [Campones.ficha_de(tipo)["nome"]]
 	if Dados.tabela("rpg")["inimigos"][tipo].has("junto"):
@@ -117,12 +119,12 @@ func no_mapa(id: String) -> Array[String]:
 		linhas.append("%s: %s" % [titulos[fato], texto])
 	if c.defesa.surpreendeu:
 		linhas.append(SURPRESAS.get(c.planta.tipo, ""))
-	if mundo.conquistas() > 0:
-		linhas.append("Chegou gente de %s." % mundo.regiao.lugar(mundo.forcas_tomadas.keys()[-1]).nome)
+	if mundo.conquistas() > 0 and c.retomada.is_empty():
+		linhas.append("Chegou gente de %s." % mundo.regiao.lugar(mundo.ja_tomou.keys()[-1]).nome)
 	if mundo.habito != "":
 		linhas.append("%s." % Habito.FRASES[mundo.habito])
 	if c.na_estrada() > 0:
-		linhas.append("%d caíram na estrada." % c.na_estrada() if c.na_estrada() > 1 else "1 caiu na estrada.")
+		linhas.append("%d foram para o mato." % c.na_estrada() if c.na_estrada() > 1 else "1 foi para o mato.")
 	return linhas
 
 

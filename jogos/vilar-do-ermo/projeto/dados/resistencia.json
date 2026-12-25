@@ -1,0 +1,36 @@
+{
+  "_leia": "A guerra (resistencia.md e eventos.md, 3). Metros, segundos. ligada = a guerra inteira; false = o jogo sem trama nenhuma, para medir. O sorteio guarda o id da localidade, nunca a posicao.",
+  "ligada": true,
+  "gente": {"_leia": "Quem esta no mato. por_tipo entra na primeira conquista de cada cidade; arrancada_vezes = a parte que entra se ele arranca os nomes.",
+    "por_tipo": {"casal": 6, "vila_de_ponte": 12, "vila_de_mercado": 18}, "arrancada_vezes": 0.5, "mais_1_s_por_tributo": 240, "mais_1_s_por_retomada": 180, "volta_na_reconquista": 4, "emprestam_da_livre": 6, "teto": 40},
+  "ferro": {"mais_1_a_cada_s": 300, "teto": 3, "fogo_apagado_tira": 1, "trama_mais": 2},
+  "trama": {"_leia": "primeira_gente = quantos vem na primeira do jogo, a cidade que melhor aguenta. atras_dele e o resto da marcha estao em defesas.json, coluna. caiu_vezes_com = o sossego depois de uma queda, pelo numero de cidades que lhe sobram.",
+    "primeira_s": 240, "primeira_gente": 6, "junta_s": 90, "arma_s": 60, "passo_m_s": 2.2, "toma_s": 60, "vao_a_ele_s": 10,
+    "vao": {"casal": 8, "vila_de_ponte": 10, "vila_de_mercado": 14}, "teto": 16, "minimo": 6, "ficam_no_fogo": 4,
+    "sossego_s": {"fogo": 300, "marcha": 240, "defendida": 240, "aguentou": 240, "caiu": 300}, "caiu_vezes_com": {"2": 1.0, "1": 1.6},
+    "perdidas_ate_o_vale": 1, "ultima_cidade_cai": false, "prazo_ao_reabrir_s": 60, "sem_gente_tenta_em_s": 30,
+    "alivio": {"mortes": 2, "em_s": 600, "espera_s": 180, "menos": 2}},
+  "feitios": {
+    "lenhadores": {"ligada": true, "nome": "Lenhadores", "tipos": {"cepo": 2, "ajudante": 3}},
+    "ceifeiros": {"ligada": true, "nome": "Ceifeiros", "tipos": {"restolha": 3, "vizinha": 2}}
+  },
+  "fogo": {"_leia": "O acampamento: posto = os que ficam a volta do lume; o resto sai das tendas quando restam entram_com. desarmados = quem ha enquanto se juntam. circulo_m = o que o mapa mostra; achado_a_m = a que distancia a seta passa a ir direto ao lume.",
+    "posto": 6, "entram_com": 4, "raio_do_posto_m": 3.4, "acorda_a_m": 9.0, "desarmados": {"ajudante": 1, "vizinha": 1}, "capatazes": 1,
+    "apagar_s": 1.2, "alcance_m": 2.6, "itens": 1, "raridade_minima": "simples", "circulo_m": 40, "desvio_do_circulo_m": 24, "achado_a_m": 40, "morre_sozinho_s": 45,
+    "tendas": [[-4.8, -1.6, 0.5], [4.4, -3.0, -0.6]], "tenda_meia": [1.35, 1.6]},
+  "guarda": {"tributo_ate": 3, "maximo": 5, "segura_cada": 2, "raiz_a_cada_s": 180, "raiz_ate": 2, "cai_se_sobram": 3, "se_aguenta_perde": 0.5, "entra_a_m": 30},
+  "retomada": {"_leia": "Listas = ha quanto tempo e deles: menos de reforca_a_cada_s, ate o dobro, depois. por_n_mais = quanto o preparo (por_n) passa da vez anterior.",
+    "quarteiroes_parte": 0.5, "reforca_a_cada_s": 240, "tranqueira_vezes": 1.5, "entrada_usada_vida": 120, "forca_mais": [1, 1, 2], "por_n_mais": [1, 1, 2],
+    "cabos": [["capataz", "fornada"], ["capataz", "garca"], ["miliciano", "miliciano", "rezadeira"]],
+    "cabo_na_folga": "cepo", "dobre_s": 10, "ondas": 1, "itens": 1, "raridade_minima": ["marcado", "marcado", "lavrado"], "xp_metade_desde_a": 3, "xp_metade_vezes": 0.5, "refaz_longe_m": 30},
+  "ultima_reuniao": {"depois_de_s": 150, "marcham_parte": 0.6, "lutam_no_fogo": 16, "pecas": 2, "lavradas": 1, "save_zerado_s": 300},
+  "leva": {"tregua_s": 600, "tributo_vezes": 2, "primeira_trama_s": 120, "tramas_ate_a_casa": 2, "gente": 24, "gente_por_leva": 4, "ferro": 1, "nomes_valem_levas": 2,
+    "pesa_desde_a": 4, "vida_vezes": 1.03, "dano_vezes": 1.02, "passos_sem_inverno": 5},
+  "sorteio": {"longe_dele_m": 60, "repete_depois_de": 2},
+  "localidades": {
+    "souto_fechado": {"ligada": true, "nome": "Souto fechado", "regiao": "vale_do_ermo", "x": 252, "avanco": 16},
+    "penedos": {"ligada": true, "nome": "Penedos", "regiao": "vale_do_ermo", "x": 16, "avanco": 192},
+    "lameiro": {"ligada": true, "nome": "Lameiro", "regiao": "vale_do_ermo", "x": 16, "avanco": 84},
+    "curral_caido": {"ligada": true, "nome": "Curral caído", "regiao": "vale_do_ermo", "x": 242, "avanco": 224}
+  }
+}

@@ -31,6 +31,8 @@ var habito := ""
 var forcas_tomadas: Dictionary = {}
 ## Os que ele já tomou alguma vez neste mundo, mesmo que tenham caído depois: é o que a dificuldade conta.
 var ja_tomou: Dictionary = {}
+## A força com que cada cidade perdida o espera agora: {id: F}. Não entra na conta da próxima cidade.
+var forcas_da_retomada: Dictionary = {}
 var visitas: Dictionary = {}
 var local_atual: Dictionary = {}
 var _nevoa := PackedByteArray()
@@ -73,6 +75,11 @@ func quantos_dele() -> int:
 	return forcas_tomadas.size()
 
 
+## A maior força que ele já venceu.
+func maior_forca() -> int:
+	return ja_tomou.values().reduce(func(m: int, f: int) -> int: return maxi(m, f), 0)
+
+
 func vale_inteiro() -> bool:
 	return quantos_dele() == regiao.lugares.size()
 
@@ -98,7 +105,9 @@ func tomar(lugar: String, qual_escolha := "tributo", na_hora := false) -> void:
 	if tomado(lugar):
 		return
 	forcas_tomadas[lugar] = forca(lugar)
-	ja_tomou[lugar] = forcas_tomadas[lugar]
+	forcas_da_retomada.erase(lugar)
+	if not ja_tomou.has(lugar):
+		ja_tomou[lugar] = forcas_tomadas[lugar]
 	escolha[lugar] = qual_escolha
 	(quarteiroes[lugar] as Array[bool]).fill(true)
 	corrupcao.tomar_lugar(regiao.lugar(lugar), na_hora)
@@ -106,10 +115,18 @@ func tomar(lugar: String, qual_escolha := "tributo", na_hora := false) -> void:
 	lugar_tomado.emit(lugar)
 
 
-## A retomada venceu: o lugar volta a ser da gente dele.
-func perder(lugar: String) -> void:
+## Já ninguém ali se lembrava; entrou gente nova. A cidade continua dele, sem tributo, e volta a contar na guerra.
+func soltar_nomes(lugar: String) -> void:
+	if escolha.get(lugar, "") == "arrancar":
+		escolha[lugar] = "solta"
+		arrancados = maxi(arrancados - 1, 0)
+
+
+## A retomada venceu: o lugar volta a ser da gente dele, e espera-o com esta força.
+func perder(lugar: String, com_forca: int) -> void:
 	if not tomado(lugar):
 		return
+	forcas_da_retomada[lugar] = com_forca
 	forcas_tomadas.erase(lugar)
 	escolha.erase(lugar)
 	(quarteiroes[lugar] as Array[bool]).fill(false)
@@ -133,6 +150,8 @@ func corrupcao_do_mundo() -> float:
 func forca(lugar: String) -> int:
 	if tomado(lugar):
 		return forcas_tomadas[lugar]
+	if forcas_da_retomada.has(lugar):
+		return forcas_da_retomada[lugar]
 	var f := conquistas() + int(regiao.lugar(lugar).regra["forca"]) + arrancados
 	for outro: String in ja_tomou:
 		if outro != lugar:
@@ -265,6 +284,6 @@ func from_dict(d: Dictionary) -> void:
 			tomar(id, d.get("escolha", {}).get(id, "tributo"), true)
 			forcas_tomadas[id] = int(d["forcas"][id])
 			ja_tomou[id] = forcas_tomadas[id]
-	for id: String in d.get("ja_tomou", {}):
-		if quarteiroes.has(id) and not tomado(id):
+	for id: String in d.get("ja_tomou", {}):  # cidade retomada guarda aqui a força da primeira vez
+		if quarteiroes.has(id):
 			ja_tomou[id] = int(d["ja_tomou"][id])

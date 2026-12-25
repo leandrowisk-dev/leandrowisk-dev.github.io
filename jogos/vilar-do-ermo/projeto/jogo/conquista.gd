@@ -6,6 +6,8 @@ extends RefCounted
 signal quarteirao_caiu(conquista: Conquista, qual: int)
 signal tranqueira_caiu(id: String)
 signal dobre_completo(conquista: Conquista)
+## Entrou num quarteirão retomado que ninguém guarda: é dele, sem baú.
+signal quarteirao_vazio(conquista: Conquista, qual: int)
 
 enum Etapa { QUARTEIROES, CHEFE, DOBRE, DOBRANDO, TOMADA }
 
@@ -36,8 +38,12 @@ var derrotas: Array[int] = []
 var derrotas_no_chefe := 0
 ## Dano feito aqui por fonte (`Habito.FONTES`).
 var golpes: Dictionary = {}
+## A cidade já foi dele e a vila tomou de volta: como ela o espera (`Guerra.preparo_de`). Vazio = nunca caiu.
+var retomada: Dictionary = {}
 var _socorro := 0.0
 var _socorros := 0
+## Vida de cada lenha sem um golpe.
+var lenha_inteira: Dictionary = {}
 var _sinos: Dictionary = {}
 var _sino_tocado: Dictionary = {}
 var _ondas_dadas := 0
@@ -75,6 +81,56 @@ func _plano() -> Defesa:
 	return Defesa.new(luta, planta)
 
 
+## A cidade é da vila outra vez (`do_zero`), ou a vila teve mais tempo para a preparar.
+func retomar(preparo: Dictionary, do_zero := true) -> void:
+	retomada = preparo
+	if do_zero:
+		_soltar_tudo()
+		etapa = Etapa.QUARTEIROES
+		defesa = _plano()
+		_regra_dobre = _dobre_curto()
+		tempo = 0.0
+		dobre = 0.0
+		cartao = ""
+		golpes = {}
+		baixas.fill(0)
+		derrotas.fill(0)
+		derrotas_no_chefe = 0
+		_sinos.clear()
+		_sino_tocado.clear()
+		lenha_inteira.clear()
+		for t in planta.tranqueiras:
+			tranqueiras[t["id"]] = defesa.vida_da_lenha(t)
+	refazer()
+
+
+func _dobre_curto() -> Dictionary:
+	var r := (planta.regra["dobre"] as Dictionary).duplicate()
+	r["segundos"] = Dados.tabela("resistencia")["retomada"]["dobre_s"]
+	r["ondas"] = Dados.tabela("resistencia")["retomada"]["ondas"]
+	return r
+
+
+## Ninguém ficou neste quarteirão: basta entrar.
+func sem_guarda(q: int) -> bool:
+	return not retomada.is_empty() and q not in retomada["quarteiroes"]
+
+
+## Quantas conquistas valem para o preparo daqui.
+func _n() -> int:
+	return int(retomada["n"]) if not retomada.is_empty() else mundo.conquistas()
+
+
+func _vida_da_lenha(t: Dictionary) -> float:
+	var v := defesa.vida_da_lenha(t)
+	if retomada.is_empty():
+		return v
+	var r: Dictionary = Dados.tabela("resistencia")["retomada"]
+	if t["id"] == retomada["entrada"]:
+		v = maxf(v, float(r["entrada_usada_vida"]))
+	return v * (float(r["tranqueira_vezes"]) if int(retomada["nivel"]) > 0 else 1.0)
+
+
 ## Gente e força de novo, conforme o mundo está agora. Só com o Venâncio longe daqui.
 func refazer() -> void:
 	if etapa == Etapa.TOMADA:
@@ -85,11 +141,11 @@ func refazer() -> void:
 	quarteiroes.clear()
 	ondas.clear()
 	chefes = null
-	var extras := roundi(planta.defensores() * float(_dif["defensores_por_conquista"]) * mundo.conquistas())
+	var extras := roundi(planta.defensores() * float(_dif["defensores_por_conquista"]) * _n())
 	var a_mais := forca / int(_dif["grupo_mais_1_a_cada_forca"])
 	var de_casa := int(_r["reforco_de_porta"]["gente_de_casa"][planta.tipo])
 	var aperto := Defesa.aperto(planta.tipo)
-	de_casa += int(Defesa.por_n(aperto.get("de_casa_mais_por_n", [0]), mundo.conquistas()))
+	de_casa += int(Defesa.por_n(aperto.get("de_casa_mais_por_n", [0]), _n()))
 	for q in planta.quarteiroes:
 		var grupos: Array[Bando] = []
 		for g: Dictionary in q["grupos"]:
@@ -105,11 +161,14 @@ func refazer() -> void:
 		quarteiroes.append(grupos)
 	var antes := {}
 	for t in planta.tranqueiras:
-		antes[t["id"]] = defesa.vida_da_lenha(t)
-	defesa.compor(quarteiroes, mundo.conquistas(), forca, _sorte, _bando)
+		antes[t["id"]] = lenha_inteira.get(t["id"], defesa.vida_da_lenha(t))
+	defesa.compor(quarteiroes, _n(), forca, _sorte, _bando)
 	for t in planta.tranqueiras:  # lenha reforçada: só a que está inteira
 		if tranqueiras[t["id"]] >= float(antes[t["id"]]):
-			tranqueiras[t["id"]] = defesa.vida_da_lenha(t)
+			tranqueiras[t["id"]] = _vida_da_lenha(t)
+		lenha_inteira[t["id"]] = _vida_da_lenha(t)
+	if not retomada.is_empty():
+		_um_capataz_em_cada()
 	_abrigar(extras)
 	Habito.trocar(mundo.habito, quarteiroes)
 	for q: Array in quarteiroes:
@@ -122,13 +181,24 @@ func refazer() -> void:
 		_relaxar(i, derrotas[i])
 	_dispensar_especiais()
 	for i in quarteiroes.size():
-		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
+		if (mundo.quarteiroes[planta.id] as Array[bool])[i] or sem_guarda(i):
 			for b: Bando in quarteiroes[i]:
 				b.dar_por_vencido()
 	if etapa == Etapa.QUARTEIROES and mundo.faltam(planta.id) == 0:
 		etapa = Etapa.CHEFE
 	if etapa == Etapa.CHEFE:
 		_chamar_chefe()
+
+
+## Mais de quatro minutos deles: cada quarteirão com guarda ganha quem mande.
+func _um_capataz_em_cada() -> void:
+	if int(retomada["nivel"]) < 1:
+		return
+	for q: Array in quarteiroes:
+		if not q.any(func(b: Bando) -> bool: return b.membros.any(func(m: Dictionary) -> bool: return m["tipo"] == "capataz")):
+			for b: Bando in q:
+				if not b.escondido and b.trocar_um_comum("capataz"):
+					break
 
 
 ## Refugiados das cidades tomadas: um por grupo, e outra volta enquanto couber.
@@ -220,7 +290,7 @@ func contar() -> Dictionary:
 			var aqui := b.membros.filter(func(m: Dictionary) -> bool: return not m.has("na_estrada") and not m.has("foi_para_casa"))
 			total += aqui.size()
 			casas += aqui.size() if b.escondido else aqui.filter(func(m: Dictionary) -> bool: return m["de_casa"]).size()
-	total += chefes.membros.size() if chefes else 1 + int(_r["chefe"]["guarda"])
+	total += chefes.membros.size() if chefes else ((retomada["cabos"] as Array).size() if not retomada.is_empty() else 1 + int(_r["chefe"]["guarda"]))
 	var das_ondas := int(_regra_dobre["ondas"]) * int(_regra_dobre["onda"])
 	if etapa == Etapa.TOMADA:
 		das_ondas = ondas.reduce(func(s: int, b: Bando) -> int: return s + b.membros.size(), 0)
@@ -230,7 +300,9 @@ func contar() -> Dictionary:
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
 	var b := Bando.novo(luta, id, onde, forca)
 	b.portas = portas
-	b.entram_com = int(Defesa.por_n(Defesa.aperto(planta.tipo).get("entram_com_por_n", [b.entram_com]), mundo.conquistas()))
+	b.entram_com = int(Defesa.por_n(Defesa.aperto(planta.tipo).get("entram_com_por_n", [b.entram_com]), _n()))
+	b.peso = retomada.get("peso", Vector2.ONE)
+	b.xp_vezes = float(retomada.get("xp_vezes", 1.0))
 	if mundo.habito == "estalar":
 		var h := Habito.regra("estalar")
 		b.espalha = Vector2(float(h["cerco_mais_m"]), float(h["entre_eles_m"]))
@@ -263,6 +335,7 @@ func passo(delta: float, sem_luta: float) -> void:
 	if em_luta() or tempo > 0.0 and planta.retangulo().has_point(Vector2(_heroi().position.x, _heroi().position.z)):
 		tempo += delta
 	defesa.passo(delta)
+	_entrar_no_vazio()
 	for b in todos():
 		b.passo(delta, sem_luta)
 	_dar_lugar_a_quem_acordou()
@@ -271,6 +344,17 @@ func passo(delta: float, sem_luta: float) -> void:
 		_espera -= delta
 	if etapa == Etapa.DOBRANDO:
 		_dobrar(delta)
+
+
+func _entrar_no_vazio() -> void:
+	if retomada.is_empty() or etapa != Etapa.QUARTEIROES:
+		return
+	var p := Vector2(_heroi().position.x, _heroi().position.z)
+	if not planta.retangulo().has_point(p):
+		return
+	var q := planta.quarteirao_em(p)
+	if q >= 0 and sem_guarda(q) and mundo.corromper(planta.id, q):
+		quarteirao_vazio.emit(self, q)
 
 
 ## Acordados que não cabem porque a cena está cheia de gente dormindo: o grupo parado mais longe volta para casa.
@@ -311,7 +395,7 @@ func ferir_tranqueira(id: String, quanto: int) -> void:
 	tranqueiras[id] = maxf(float(tranqueiras[id]) - quanto * float(_r["tranqueira"]["dano_do_lacaio_vezes"]), 0.0)
 	for t in planta.tranqueiras:
 		if t["id"] == id:
-			Eventos.tranqueira_ferida.emit(id, Regiao.em3(t["c"]), float(tranqueiras[id]) / defesa.vida_da_lenha(t))
+			Eventos.tranqueira_ferida.emit(id, Regiao.em3(t["c"]), float(tranqueiras[id]) / _vida_da_lenha(t))
 	if tranqueiras[id] <= 0.0:
 		tranqueira_caiu.emit(id)
 
@@ -379,6 +463,9 @@ func _vencido(b: Bando) -> void:
 		_sinos.erase(q)
 		mundo.corromper(planta.id, q)
 		quarteirao_caiu.emit(self, q)
+		if range(quarteiroes.size()).all(func(i: int) -> bool: return sem_guarda(i) or (mundo.quarteiroes[planta.id] as Array[bool])[i]):
+			for i in quarteiroes.size():  # os vazios vão com os outros
+				mundo.corromper(planta.id, i)
 		if mundo.faltam(planta.id) == 0:
 			etapa = Etapa.CHEFE
 			_espera = float(_r["chefe"]["espera_s"])
@@ -390,6 +477,12 @@ func _vencido(b: Bando) -> void:
 func _chamar_chefe() -> void:
 	chefes = _bando("%s_chefe" % planta.id, planta.chefe["c"], _portas_da_praca())
 	chefes.forca = maxi(forca - derrotas_no_chefe, 0)
+	if not retomada.is_empty():
+		var lugares: Array = [planta.chefe["c"]] + (planta.chefe["guarda"] as Array)
+		var cabos: Array = retomada["cabos"]
+		for k in cabos.size():
+			chefes.por(cabos[k] if not (cabos[k] in Bando.especiais() and _sem_especiais()) else str(retomada["cabo_na_folga"]), lugares[k % lugares.size()])
+		return
 	var tipo: String = planta.regra["chefe"]
 	chefes.por(tipo, planta.chefe["c"])
 	var ficha: Dictionary = Dados.tabela("rpg")["inimigos"][tipo]
@@ -493,7 +586,7 @@ func _fechar_a_conta() -> void:
 	var c := contar()
 	var partes: Array[String] = ["Eram %d" % c["total"], "%d estavam nas casas" % c["casas"], "%d min %d s" % [int(tempo) / 60, int(tempo) % 60]]
 	if na_estrada() > 0:
-		partes.insert(1, "%d já tinham caído na estrada" % na_estrada() if na_estrada() > 1 else "1 já tinha caído na estrada")
+		partes.insert(1, "%d já tinham ido para o mato" % na_estrada() if na_estrada() > 1 else "1 já tinha ido para o mato")
 	if defesa.frase_do_fim() != "":
 		partes.append(defesa.frase_do_fim())
 	cartao = ". ".join(partes)
@@ -562,6 +655,8 @@ func from_dict(d: Dictionary) -> void:
 	for id: String in d.get("tranqueiras", {}):
 		if tranqueiras.has(id):
 			tranqueiras[id] = float(d["tranqueiras"][id])
+	if not retomada.is_empty():
+		_regra_dobre = _dobre_curto()
 	if mundo.tomado(planta.id):
 		etapa = Etapa.TOMADA
 		_soltar_tudo()

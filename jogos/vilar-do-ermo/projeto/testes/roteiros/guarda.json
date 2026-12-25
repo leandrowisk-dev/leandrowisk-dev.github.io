@@ -1,0 +1,22 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.5, "chamar": "dar_niveis", "com": [4]},
+  {"espera": 0.1, "chamar": "prova", "com": ["tomada", "casal_do_souto"]},
+  {"espera": 0.1, "chamar": "dar_exercito", "com": [3]},
+  {"espera": 0.1, "chamar": "prova", "com": ["com_guarda", "casal_do_souto", 1, 1]},
+  {"espera": 0.1, "chamar": "prova", "com": ["ao_marco", "casal_do_souto"]},
+  {"quando": "uso", "igual": "Levar", "ate": 8},
+  {"espera": 0.6, "foto": "1-levar"},
+  {"espera": 0.2, "tocar": "Levar"},
+  {"espera": 0.3, "conferir": "guarda_do_casal", "igual": 0},
+  {"espera": 0.8, "foto": "2-veio-da-guarda"},
+  {"espera": 3, "segurar": "Corpo", "por": 0.6},
+  {"espera": 1.0, "conferir": "guarda_do_casal", "igual": 1},
+  {"espera": 0.2, "foto": "3-ficou-de-guarda"},
+  {"espera": 0.5, "segurar": "Corpo", "por": 0.6},
+  {"espera": 1.0, "conferir": "guarda_do_casal", "igual": 2},
+  {"espera": 0.3, "tocar": "Mapa"},
+  {"espera": 0.3, "tocar": "Casal do Souto"},
+  {"espera": 0.5, "foto": "4-mapa-aguenta"},
+  {"espera": 0.1, "fim": true}
+]

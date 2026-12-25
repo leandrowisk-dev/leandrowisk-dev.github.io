@@ -26,7 +26,7 @@
   },
   "tetos": {
     "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo.",
-    "campos": {"reducao_dano_pct": 35, "recarga_pct": 40, "dizimo_calor": 8},
+    "campos": {"reducao_dano_pct": 25, "recarga_pct": 40, "dizimo_calor": 8},
     "tipos": {"vulneravel": 50}
   },
   "recebido": {"minimo": 1},

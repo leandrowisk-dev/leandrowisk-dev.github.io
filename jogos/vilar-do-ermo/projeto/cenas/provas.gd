@@ -159,15 +159,92 @@ func duas_tomadas() -> void:
 		j.decidir(false)
 
 
+## Uma cidade tomada e decidida (tributo), pelo caminho das regras.
+func tomada(id: String) -> void:
+	var c: Conquista = j.conquistas[id]
+	j.comecou = true
+	c.etapa = Conquista.Etapa.TOMADA
+	c.dobre_completo.emit(c)
+	j.despojos.pendente.erase("itens")
+	j.decidir(false)
+
+
+## Falta um segundo para a fase da guerra mudar.
+func apressar() -> void:
+	j.sem_luta = maxf(j.sem_luta, 5.0)
+	j.guerra.segura = 0.0
+	j.guerra.falta = 0.05
+
+
+## Longe de tudo, onde não o veem: na eira do mosteiro.
+func longe() -> void:
+	_por(Regiao.em3(j.regiao.inicio), Regiao.em3(j.regiao.inicio) + Vector3.FORWARD)
+	j.encontros.clear()
+
+
+func no_mosteiro() -> void:
+	var c := Regiao.em3(j.regiao.inicio)
+	_por(c + Vector3(3.6, 0, -2.4), c)
+
+
+## A `m` metros do lume, com ele à vista.
+func ao_fogo(m: float) -> void:
+	j.encontros.clear()
+	var c := j.guerra.fogo.centro
+	for k in 24:
+		var p := c + Vector3(0, 0, m).rotated(Vector3.UP, 0.26 * (k / 2 + k % 2) * (1 if k % 2 else -1))
+		if (j.terreno as TerrenoMundo).livre(p, 0.6):
+			_por(p, c)
+			return
+
+
+## Caem os que estão à volta do fogo, menos `ficam`.
+func limpar_fogo(ficam: float) -> void:
+	for i in 40:
+		var b := j.guerra.fogo.bando
+		if b == null or b.restam() <= int(ficam):
+			return
+		if b.vivos.is_empty():
+			b.despertar()
+			b.passo(9.0, 9.0)
+		if b.vivos.is_empty():
+			return
+		b.vivos[0].apanhar(99999, j.frade)
+
+
+func com_guarda(id: String, quantos: float, raiz: float) -> void:
+	j.guerra.guarda(id).lacaios = int(quantos)
+	j.guerra.guarda(id).raiz = int(raiz)
+
+
+func ao_marco(id: String) -> void:
+	var c: Vector2 = j.regiao.lugar(id).quarteiroes[0]["c"]
+	_por(Regiao.em3(c) + Vector3(0.8, 0, 2.0), Regiao.em3(c))
+
+
+func gente_no_mato(n: float) -> void:
+	j.guerra.gente = int(n)
+	j.guerra.conta["entraram"] = int(n)
+
+
+## `s` segundos na mão da vila.
+func ha_tanto(id: String, s: float) -> void:
+	j.guerra.retomadas[id]["ha"] = s
+
+
 func coluna_sai() -> void:
 	j.encontros.clear()
 	j.sem_luta = 99.0
-	j.coluna.espera = 999.0
+	j.guerra.tramas = 1
+	while j.guerra.fase != Guerra.Fase.MARCHAM:
+		j.guerra.segura = 0.0
+		j.guerra.falta = 0.0
+		j.guerra.passo(1.0 / 60.0, 99.0, false)
 
 
 ## `m` metros à frente da coluna, no caminho dela.
 func cortar(m: float) -> void:
-	j.coluna.andou = maxf(j.coluna.andou, 30.0)
+	j.coluna.andou = maxf(j.coluna.andou, j.coluna.total * 0.5)
 	var p := j.coluna.ponto(j.coluna.andou + m)
 	_por(p, j.coluna.ponto(j.coluna.andou))
 

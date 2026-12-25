@@ -87,6 +87,10 @@ func por_passagem(id: String, centro: Vector2, meia: Vector2, giro: float) -> vo
 	_da_passagem[_tranqueiras[id]] = id
 
 
+func tem_passagem(id: String) -> bool:
+	return _tranqueiras.has(id)
+
+
 ## Depois de pôr tudo: calcula as folgas e a grade de caminho.
 func pronto() -> void:
 	folgas.resize(largura * altura)

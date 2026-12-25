@@ -190,6 +190,8 @@ func _tentar(acao: String) -> bool:
 		pass
 	elif acao == "erguer" and pode_erguer():
 		_comecar_a_erguer()
+	elif acao == "colher" and corpo_mirado == null and partida.segurar_aqui():
+		pass
 	elif acao == "colher" and pode_colher():
 		_comecar_a_colher()
 	elif acao in habilidades and pode_usar(acao):
@@ -504,7 +506,7 @@ func _mirar_corpo() -> void:
 	corpo_mirado = partida.corpo_perto(global_position, float(_erguer["alcance_corpo"]))
 	for c: Corpo in partida.corpos:
 		c.mirado = c == corpo_mirado or c == _corpo
-	var agora := [pode_erguer(), pode_colher()]
+	var agora := [pode_erguer(), pode_colher() or corpo_mirado == null and partida.pode_segurar_aqui()]
 	for qual in habilidades:
 		agora.append(pode_usar(qual))
 	if agora != _opcoes:

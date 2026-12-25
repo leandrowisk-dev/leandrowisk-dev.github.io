@@ -20,6 +20,8 @@ const TEXTOS := {
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
 	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
 	"marco": ["Este marco é seu: aqui os mortos voltam, e você também"],
+	"da_guarda": ["Segure Corpo no marco: um lacaio fica de guarda. Levar o traz de volta", "Segure Q no marco: um lacaio fica de guarda. F o traz de volta"],
+	"apagar": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
 	"ponto": ["Você tem um ponto: abra a Bolsa, aba Nível"],
@@ -35,25 +37,15 @@ const NA_HORA := {
 	"estalar": "A linha abriu!", "capataz": "Sem o Capataz, ninguém dá o grito", "costas": "Pegos de costas: a linha se desfez", "recuou": "Correm para a segunda linha",
 	"cercado": "Saíram das casas. A frente está livre", "de_costas": "Saíram de costas para você: bata!", "carro": "Fecharam a rua atrás de você",
 }
-## A coluna: [título, linha] do recado grande. {de}, {para} e {n} entram na hora.
-const COLUNA := {
-	"saiu": ["{n} armados vêm atrás de você!", "São de {de}. Quem cair na estrada falta lá"],
-	"perto": ["Lá vêm eles pela estrada", "São {n}. Corte o caminho deles ou saia da frente"],
-	"chegou": ["Chegaram a {para}", "A cidade continua sua, mas o tributo para até você vencê-los"],
-	"chegou_sem_tributo": ["Chegaram a {para}", "A cidade continua sua. Eles esperam você na praça"],
-	"caiu": ["Nenhum deles chegou", "{de} tem {n} defensores a menos"],
-	"praca": ["{para} está livre", "Os que vieram caíram na praça"],
-}
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
-const DEBANDOU := "Os que marchavam fugiram: não têm mais para onde voltar"
 const RECADO_S := 7.0
 
 var jornada: Jornada
 var vistos: Array = []
 var _fila: Array[String] = []
 var _livre := 0.0
-## A tela, para o recado grande da coluna.
+## A tela, para o recado grande.
 var hud: Hud
 ## Notícias à espera de lugar na tela.
 var _recados: Array[String] = []
@@ -96,16 +88,26 @@ func _ready() -> void:
 	Eventos.linha_recuou.connect(func(_o: Vector3) -> void: _ja("recuou"))
 	Eventos.emboscada_saiu.connect(func(costas: bool, _o: Vector3) -> void: _ja("de_costas" if costas else "cercado"))
 	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: _ja("carro"))
-	Eventos.coluna_saiu.connect(func(de: String, para: String, n: int) -> void:
-		_da_coluna("saiu", de, para, n, 9.0))
-	Eventos.coluna_perto.connect(func(n: int) -> void: _da_coluna("perto", "", "", n, 5.0))
-	Eventos.coluna_chegou.connect(func(para: String, n: int) -> void:
-		_da_coluna("chegou" if jornada and jornada.tributos.has(para) else "chegou_sem_tributo", "", para, n))
-	Eventos.coluna_acabou.connect(func(como: String, lugar: String) -> void:
-		if como == "debandou":
-			_ja("", DEBANDOU)
-			return
-		_da_coluna(como, lugar, lugar, (jornada.conquistas[lugar] as Conquista).na_estrada() if jornada else 0))
+	Eventos.trama_comecou.connect(func(para: String, n: int) -> void:
+		var ultima := jornada != null and jornada.guerra.ultima
+		_da_guerra("esperam" if para == "" else ("ultima" if ultima else "juntam"), para, n, 9.0))
+	Eventos.trama_armou.connect(func(_p: String) -> void: _ja("", TextosDaGuerra.ARMARAM))
+	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void: _da_guerra("saiu", para, n, 8.0))
+	Eventos.coluna_perto.connect(func(n: int) -> void: _da_guerra("perto", "", n, 5.0))
+	Eventos.coluna_chegou.connect(func(para: String, n: int) -> void: _da_guerra("chegou", para, n))
+	Eventos.trama_acabou.connect(func(como: String, para: String) -> void:
+		if como == "desistiu":
+			_ja("", TextosDaGuerra.DESISTIRAM)
+		elif como == "aguentou" and jornada and jornada.guerra.guarda(para) and jornada.guerra.guarda(para).lacaios == 0 and jornada.mundo.quantos_dele() == 1:
+			_da_guerra("sozinha", para, 0)
+		else:
+			_da_guerra(como, para, 0))
+	Eventos.leva_chegou.connect(func(_q: int) -> void:
+		if hud and jornada:
+			hud.recado(TextosDaGuerra.LEVA[0], String(TextosDaGuerra.LEVA[1]).format({"n": jornada.guerra.gente}), PontaDaColuna.VERMELHO, 8.0))
+	Eventos.guarda_mudou.connect(func(cidade: String, n: int) -> void:
+		if jornada and jornada.guerra.guarda(cidade):
+			_ja("", TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
@@ -139,16 +141,12 @@ func _ja(qual: String, texto := "") -> void:
 	Eventos.aviso.emit(NA_HORA[qual] if texto == "" else texto, 2.4 if texto == "" else DURA)
 
 
-func _com_nomes(texto: String, de: String, para: String, n: int) -> String:
-	var nome := func(id: String) -> String: return jornada.regiao.lugar(id).nome if jornada and jornada.regiao.lugar(id) else ""
-	return texto.format({"de": nome.call(de), "para": nome.call(para), "n": n})
-
-
-func _da_coluna(qual: String, de: String, para: String, n: int, segundos := RECADO_S) -> void:
-	if hud == null:
+func _da_guerra(qual: String, para: String, n: int, segundos := RECADO_S) -> void:
+	if hud == null or jornada == null:
 		return
-	var t: Array = COLUNA[qual]
-	hud.recado(_com_nomes(t[0], de, para, n), _com_nomes(t[1], de, para, n), Estilo.VERDE if qual in ["caiu", "praca"] else PontaDaColuna.VERMELHO, segundos)
+	var com := {"para": TextosDaGuerra.nome(jornada.guerra, para), "n": n, "conta": TextosDaGuerra.conta(jornada.guerra), "falta": TextosDaGuerra.relogio(jornada.guerra.prazo()) if jornada.guerra.prazo() != INF else ""}
+	var t: Array = TextosDaGuerra.RECADOS[qual]
+	hud.recado(String(t[0]).format(com), String(t[1]).format(com), Estilo.VERDE if qual in TextosDaGuerra.BONS else PontaDaColuna.VERMELHO, segundos)
 
 
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
@@ -162,12 +160,9 @@ static func frases() -> Array[String]:
 	for tabela: Dictionary in [NA_HORA, Noticias.PISTAS, Noticias.DE_LONGE, Noticias.SURPRESAS, Habito.FRASES]:
 		for f: String in tabela.values():
 			saida.append(f)
-	for t: Array in COLUNA.values():
-		saida.append_array(t)
-	saida.append(DEBANDOU)
+	saida.append_array(TextosDaGuerra.frases())
 	saida.append_array(TextosDosLugares.frases())
 	saida.append("Acharam que você acabou: foram para casa")
-	saida.append("Gente de armados: Chega em Tributo parado")
 	saida.append("O morto contou: Quem manda em é")
 	return saida
 
@@ -182,7 +177,7 @@ func _physics_process(delta: float) -> void:
 	if jornada == null or jornada.acabou():
 		return
 	if hud and hud.faixa.na_tela():
-		_livre = maxf(_livre, 0.6)  # o recado da coluna fica sozinho na tela
+		_livre = maxf(_livre, 0.6)  # o recado grande fica sozinho na tela
 	_livre -= delta
 	if Engine.get_physics_frames() % 12 == 0:
 		_reparar()
@@ -221,6 +216,10 @@ func _reparar() -> void:
 	var c := jornada.conquista_aqui()
 	if c and c.etapa == Conquista.Etapa.DOBRE:
 		dizer("dobre")
+	if c and c.etapa == Conquista.Etapa.TOMADA and jornada.pode_segurar_aqui():
+		dizer("da_guarda")
+	if jornada.guerra.fogo.aceso() and jornada.guerra.fogo.restam() == 0 and jornada.guerra.fogo.distancia() < 14.0:
+		dizer("apagar")
 	var a := jornada.atividades.aqui()
 	if a and jornada.comecou and a.estado in [Atividade.Estado.LIVRE, Atividade.Estado.ANDANDO]:
 		dizer(LUGAR + String(a.local["tipo"]))

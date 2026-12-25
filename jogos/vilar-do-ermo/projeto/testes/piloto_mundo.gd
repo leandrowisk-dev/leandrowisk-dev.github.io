@@ -11,6 +11,11 @@ var sem_ossario := false
 var j: Jornada
 ## Chance de ir cortar a coluna. Uma decisão por coluna.
 var corta := 0.5
+## Como joga a guerra: "" (só `corta`), "impede" (corta marchas), "derruba" (apaga fogos), "maior" (só defende a maior), "nomes"
+## (arranca-os sempre) ou "ignora".
+var perfil := ""
+## Só tenta reconquistar uma cidade perdida há tantos segundos.
+var reconquista_com := 0.0
 var _vai_cortar := false
 var _buscando := false
 var _parado_s := 0.0
@@ -32,7 +37,7 @@ func _ready() -> void:
 		_faixa_s = 0.0
 		_faixa_dura = s
 		_sai = _sorte.randf() < esquiva)
-	Eventos.coluna_saiu.connect(func(_d: String, _p: String, _n: int) -> void: _vai_cortar = _sorte.randf() < corta)
+	Eventos.coluna_saiu.connect(func(_p: String, _n: int) -> void: _vai_cortar = _sorte.randf() < corta if perfil == "" else perfil == "impede")
 	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: _vai_cortar = false)
 	Eventos.faixa_apagou.connect(func() -> void: _faixa = {})
 	Eventos.voltou.connect(func() -> void: _na_frente.clear())
@@ -80,7 +85,7 @@ func _cuidar() -> void:
 				melhor = i
 		j.despojos.ficar_com(melhor)
 	elif not j.despojos.pendente.is_empty():
-		j.decidir(false)
+		j.decidir(perfil == "nomes")
 	for i in range(h.bolsa.size() - 1, -1, -1):
 		if h.ganho_ao_vestir(h.bolsa[i]) > 0.0:
 			h.vestir(i)
@@ -98,7 +103,7 @@ func _cuidar() -> void:
 
 func _alvo_da_ordem() -> String:
 	for id: String in ordem:
-		if not j.mundo.tomado(id):
+		if not j.mundo.tomado(id) and (not j.guerra.retomadas.has(id) or float(j.guerra.retomadas[id]["ha"]) >= reconquista_com):
 			return id
 	return ""
 
@@ -124,6 +129,12 @@ func _seguir() -> Vector3:
 		j.destino = Coluna.ID
 		var la := j.proximo_destino()
 		return _ate(la) if la.distance_to(f.position) > 1.0 else Vector3.ZERO
+	var da_guerra := _na_guerra(c)
+	if da_guerra != Vector3.INF:
+		return da_guerra
+	if j.destino == "" and not ordem.is_empty() and j.mundo.vale_inteiro() or not ordem.is_empty() and _alvo_da_ordem() == "":  # nada por tomar: espera num marco
+		var casa := _marco_mais_perto()
+		return _ate(casa) if f.position.distance_to(casa) > 3.0 else Vector3.ZERO
 	if c and c.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
 		if j.uso_aqui() == "Dobre" and _apertou <= 0.0:
 			_apertou = 1.5
@@ -131,6 +142,30 @@ func _seguir() -> Vector3:
 		return _ate(c.praca()) if f.position.distance_to(c.praca()) > 1.5 else Vector3.ZERO
 	var alvo := j.proximo_destino()
 	return _ate(alvo) if alvo != Vector3.INF and f.position.distance_to(alvo) > 1.0 else Vector3.ZERO
+
+
+## O que o perfil faz agora da guerra: apagar o fogo ou segurar a praça. INF = nada.
+func _na_guerra(c: Conquista) -> Vector3:
+	var g := j.guerra
+	var f := j.frade
+	if c and c.etapa in [Conquista.Etapa.CHEFE, Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
+		return Vector3.INF
+	if g.fogo.aceso() and (perfil == "derruba" or perfil == "nomes" and g.ultima):
+		if j.uso_aqui() == "Apagar" and _apertou <= 0.0:
+			_apertou = 1.5
+			apertar.call("usar")
+			return Vector3.ZERO
+		j.destino = FogoDeReuniao.ID
+		var la := g.onde_e_o_fogo(f.position)
+		return _ate(la) if f.position.distance_to(la) > 1.8 else Vector3.ZERO
+	if perfil == "maior" and g.tramando() and g.alvo != "" and g.fase in [Guerra.Fase.MARCHAM, Guerra.Fase.TOMAM] and _e_a_maior(g.alvo):
+		var praca := j.lugar_do_marco("%s/0" % g.alvo) if g.fase == Guerra.Fase.MARCHAM else g.coluna.onde()
+		return _ate(praca) if f.position.distance_to(praca) > 3.0 else Vector3.ZERO
+	return Vector3.INF
+
+
+func _e_a_maior(id: String) -> bool:
+	return j.mundo.forcas_tomadas.keys().all(func(o: String) -> bool: return j.regiao.lugar(o).quarteiroes.size() <= j.regiao.lugar(id).quarteiroes.size())
 
 
 ## Marcos que ele tem, o do quarteirão mais perto primeiro.
@@ -201,14 +236,14 @@ func _ver_trecho(d: DefesaDaFeira) -> Vector3:
 
 ## Quem dorme longe fica para quando ele chegar lá: não corre atrás de quem ainda não o viu.
 func _serve(c: Campones) -> bool:
-	return c.acordado() or j.frade.distancia(c) < 11.0
+	return c.acordado() or j.frade.distancia(c) < 11.0 and j.destino not in [Coluna.ID, FogoDeReuniao.ID]
 
 
 func _ate(ponto: Vector3) -> Vector3:
 	if ponto.distance_to(j.frade.position) > 30.0:  # viagem longa: segue o caminho da seta
 		var t := j.terreno as TerrenoMundo
 		if _rota.is_empty() or _rota[-1].distance_to(ponto) > 2.0 or _rota[0].distance_to(j.frade.position) > 9.0:
-			_rota = t.caminho(j.frade.position, ponto)
+			_rota = _por_fora(t, ponto) if j.destino in [Coluna.ID, FogoDeReuniao.ID] else t.caminho(j.frade.position, ponto)
 		while _rota.size() > 1 and _rota[0].distance_to(j.frade.position) < 3.0:
 			_rota.remove_at(0)
 		if not _rota.is_empty():
@@ -217,3 +252,22 @@ func _ate(ponto: Vector3) -> Vector3:
 
 
 var _rota := PackedVector3Array()
+
+
+## Quem vai à guerra não atravessa lenha fechada de outra cidade: dá a volta, como gente faria.
+func _por_fora(t: TerrenoMundo, ponto: Vector3) -> PackedVector3Array:
+	if t._grossa == null:
+		t._montar_grossa()
+	var antes := {}
+	for id: String in t.fechadas:
+		var c: Vector2 = t._centros[t._tranqueiras[id]]
+		for x in range(-3, 4):
+			for y in range(-3, 4):
+				var q := t._celula(Vector3(c.x, 0, c.y)) / 2 + Vector2i(x, y)
+				if t._grossa.is_in_boundsv(q) and not antes.has(q):
+					antes[q] = t._grossa.get_point_weight_scale(q)
+					t._grossa.set_point_weight_scale(q, 80.0)
+	var r := t.caminho(j.frade.position, ponto)
+	for q: Vector2i in antes:
+		t._grossa.set_point_weight_scale(q, antes[q])
+	return r

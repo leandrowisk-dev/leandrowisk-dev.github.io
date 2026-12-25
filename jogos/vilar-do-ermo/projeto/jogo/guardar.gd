@@ -15,7 +15,7 @@ const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 const DO_MUNDO: Array[String] = ["tempo", "mortes"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "brasa": 0, "elites": 0,
-	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "pendente": {}, "conquistas": {},
+	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
 	"conselhos": [], "venceu": false}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "graus": {}, "treinos": {}, "equipado": {}, "bolsa": [], "calor_fixo": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": []}

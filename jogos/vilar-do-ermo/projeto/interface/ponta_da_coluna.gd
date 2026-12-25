@@ -20,7 +20,7 @@ var _nova := 0.0
 func _escutar() -> void:
 	cor = VERMELHO
 	tamanho = 28.0
-	Eventos.coluna_saiu.connect(func(_d: String, _p: String, _n: int) -> void: _nova = 14.0)
+	Eventos.coluna_saiu.connect(func(_p: String, _n: int) -> void: _nova = 14.0)
 	Eventos.coluna_perto.connect(func(_n: int) -> void: _nova = 6.0)
 
 

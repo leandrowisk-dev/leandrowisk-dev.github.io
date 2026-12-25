@@ -115,6 +115,17 @@ static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 	return f
 
 
+## Leva pesada: mais vida e mais dano que a ficha dele.
+func pesar(vida_vezes: float, dano_vezes: float) -> void:
+	vida_maxima = roundi(vida_maxima * vida_vezes)
+	vida = vida_maxima
+	dano = roundi(dano * dano_vezes)
+	ficha = ficha.duplicate()
+	for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
+		if ficha.has(campo):
+			ficha[campo] = float(ficha[campo]) * dano_vezes
+
+
 ## Experiência que ele vale na queda.
 func xp() -> float:
 	if sem_premio:
@@ -135,6 +146,11 @@ func espaco() -> float:
 
 func de_elite() -> bool:
 	return ficha.get("elite", false) or ficha.get("chefe", false)
+
+
+## Este jogo conhece este tipo? (nome vindo de um save)
+static func existe(o_tipo: Variant) -> bool:
+	return o_tipo is String and (Dados.tabela("regras")["inimigos"].has(o_tipo) or Dados.tabela("rpg")["inimigos"].has(o_tipo))
 
 
 ## Ficha completa: a de regras.json, por cima da base dela, e as variantes de rpg.json (campos _vezes multiplicam).

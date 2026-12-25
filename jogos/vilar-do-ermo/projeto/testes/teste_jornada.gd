@@ -242,8 +242,8 @@ func teste_escolha_da_cidade_so_uma_vez() -> void:
 	igual([j.mundo.arrancados, j.heroi.pontos], [1, pontos], "segunda escolha não vale")
 	_tomar("vilar_do_ermo")
 	confere(j.tributos.has("vilar_do_ermo"), "tributo não começou")
-	j._tributar(61.0)
-	igual(int(j.tributos["vilar_do_ermo"]["lacaios"]), 1, "lacaio guardado depois de um minuto")
+	j.guerra.passo(61.0, 0.0, true)
+	igual(j.guerra.guarda("vilar_do_ermo").lacaios, 1, "lacaio de guarda depois de um minuto")
 	var acabou := [false]
 	Eventos.vale_tomado.connect(func() -> void: acabou[0] = true, CONNECT_ONE_SHOT)
 	_tomar("pedralva")

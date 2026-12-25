@@ -28,6 +28,10 @@ var entram_com: int = int(Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
 var escondido := false
 ## (quanto mais longe cercam, quanto ficam um do outro), de quem já conhece o Estalar.
 var espalha := Vector2.ZERO
+## Vida e dano vezes isto: as levas de depois de zerar pesam mais a cada volta.
+var peso := Vector2.ONE
+## A terceira vez que ele retoma a mesma cidade ensina menos.
+var xp_vezes := 1.0
 var voz: Campones
 var _r: Dictionary = Dados.tabela("mundo")["conquista"]["bando"]
 var _porta: Dictionary = Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
@@ -156,6 +160,15 @@ func trazer(tipo: String, ficam: Array = []) -> bool:
 	return false
 
 
+## Um dos que guardam o posto passa a ser deste tipo. Devolve se havia um comum.
+func trocar_um_comum(tipo: String) -> bool:
+	for m in membros:
+		if not m["de_casa"] and not m.has("vaga") and not m["caiu"] and m["tipo"] in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["dao_lugar"]:
+			m["tipo"] = tipo
+			return true
+	return false
+
+
 ## Sem ninguém que mude o jeito da luta: volta quem estaria ali se eles não existissem. A segunda fila da linha vai embora.
 func so_comuns() -> void:
 	so_gente_comum = true
@@ -184,6 +197,37 @@ static func sortear_de(sorte: RandomNumberGenerator, pesos: Dictionary) -> Strin
 
 func restam() -> int:
 	return membros.filter(func(m: Dictionary) -> bool: return not m["caiu"]).size()
+
+
+## Os tipos de quem ainda não caiu.
+func de_pe() -> Array[String]:
+	var saida: Array[String] = []
+	for m in membros:
+		if not m["caiu"]:
+			saida.append(m["tipo"])
+	return saida
+
+
+func no_posto() -> int:
+	return _do_posto().size()
+
+
+## Quer entrar em cena e a cena está cheia de gente dormindo: quantos lugares faltam.
+func falta_lugar() -> int:
+	if fase != Fase.LONGE or escondido or posto.distance_to(luta.heroi_perto(posto).position) > float(_r["monta_a"]):
+		return 0
+	return maxi(luta.camponeses.size() + _do_posto().size() - int(luta.regras["limites"]["inimigos_vivos"]), 0)
+
+
+## Vão-se embora sem lutar, os de trás primeiro; nunca o último. Só com o grupo fora de cena. Devolve quantos foram.
+func dispensar(quantos: int) -> int:
+	var foram := 0
+	for i in range(membros.size() - 1, -1, -1):
+		if foram < quantos and fase == Fase.LONGE and restam() > 1 and not membros[i]["caiu"]:
+			membros[i]["caiu"] = true
+			membros[i]["foi_para_casa"] = true
+			foram += 1
+	return foram
 
 
 func passo(delta: float, sem_luta: float) -> void:
@@ -294,7 +338,9 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	var c := Campones.novo(luta, m["tipo"], onde, forca)
 	c.set_meta("lugar_no_bando", i)
 	c.sem_premio = m.get("sem_premio", false)
-	c.xp_vezes = m.get("xp_vezes", 1.0)
+	c.xp_vezes = float(m.get("xp_vezes", 1.0)) * xp_vezes
+	if peso != Vector2.ONE:
+		c.pesar(peso.x, peso.y)
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)
 	c.caiu.connect(_caiu)

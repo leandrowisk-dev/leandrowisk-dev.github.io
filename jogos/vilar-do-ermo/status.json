@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2026-12-24T23:35:27+00:00",
-      "estado": "em_andamento",
-      "nota": "Guerra viva: camponeses retomam cidades"
+      "estado": "concluido",
+      "nota": "Guerra viva pronta; em conferência",
+      "fim": "2026-12-25T03:23:16+00:00"
     },
     "combate": {
       "inicio": "2026-12-24T16:02:57+00:00",
@@ -27,7 +28,12 @@
       "fim": "2026-12-23T23:03:20+00:00",
       "estado": "concluido",
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
+    },
+    "testador": {
+      "inicio": "2026-12-25T03:23:16+00:00",
+      "estado": "em_andamento",
+      "nota": "Conferindo a guerra viva"
     }
   },
-  "atualizado": "2026-12-24T23:35:27+00:00"
+  "atualizado": "2026-12-25T03:23:16+00:00"
 }

@@ -246,14 +246,25 @@ func dizer_objetivo(texto: String) -> void:
 		_objetivo.text = texto
 
 
-## A coluna, enquanto existe: uma linha vermelha debaixo do objetivo, e o Mapa a chamar por ele. "" = não há.
-func dizer_marcha(texto: String) -> void:
+## A guerra, enquanto há: uma linha debaixo do objetivo, e o Mapa a chamar por ele. "" = nada. Sem alarme (trégua), a linha é verde.
+func dizer_marcha(texto: String, alarme := true) -> void:
 	if _marcha.text == texto:
 		return
 	_marcha.text = texto
+	_marcha.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.3) if alarme else Estilo.VERDE)
+	var chama := texto != "" and alarme
 	var b: BotaoToque = _cantos["Mapa"]
-	b.text = "Mapa !" if texto != "" else "Mapa"
-	b.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.2) if texto != "" else Estilo.TEXTO)
+	b.text = "Mapa !" if chama else "Mapa"
+	b.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.2) if chama else Estilo.TEXTO)
+
+
+## Quem está em jogo agora: as pontas, a faixa e a barra perguntam a ele.
+func seguir(jornada: Jornada) -> void:
+	da_coluna.jornada = jornada
+	convite.jornada = jornada
+	faixa.jornada = jornada
+	_chefe.jornada = jornada
+	faixa.calar()
 
 
 ## Um recado grande por cima dos outros textos, que esperam ele sair.

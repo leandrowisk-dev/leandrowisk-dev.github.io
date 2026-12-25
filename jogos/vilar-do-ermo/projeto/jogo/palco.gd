@@ -202,6 +202,15 @@ func usar_aqui() -> bool:
 	return false
 
 
+## Segurar o botão Corpo sem corpo nenhum ao alcance. Devolve se fez.
+func segurar_aqui() -> bool:
+	return false
+
+
+func pode_segurar_aqui() -> bool:
+	return false
+
+
 ## O gesto pedido em `usar_aqui` chegou ao fim.
 func valer_uso() -> void:
 	pass

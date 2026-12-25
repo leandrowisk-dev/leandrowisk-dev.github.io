@@ -196,7 +196,7 @@ func teste_salvo_cidade_perdida_nao_leva_a_conta_nem_paga_duas_vezes() -> void:
 	_tomar("casal_do_souto")
 	var contas := j.heroi.contas()
 	var n := j.mundo.conquistas()
-	j.mundo.perder("casal_do_souto")
+	j.mundo.perder("casal_do_souto", 2)
 	igual([j.mundo.tomado("casal_do_souto"), j.mundo.dono_de("casal_do_souto"), j.mundo.dono_de("pedralva")], [false, "retomada", "livre"], "de quem é")
 	igual([j.heroi.contas(), j.mundo.conquistas(), j.mundo.quantos_dele()], [contas, n, 0], "a conta e o que já caiu ficam")
 	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))

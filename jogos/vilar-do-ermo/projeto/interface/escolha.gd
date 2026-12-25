@@ -47,14 +47,17 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> voi
 		_cartao(i, Itens.nome(item), Itens.raridade(item), Itens.cor(item), linhas, item)
 
 
-func abrir_destino(lugar: String, regra: Dictionary) -> void:
-	_abrir("O que fazer com %s?" % lugar, "Uma escolha só, para sempre")
+func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
+	_abrir("O que fazer com %s?" % lugar, "Só muda se a perder" if not de_novo else "É sua outra vez")
 	var t: Dictionary = regra["tributo"]
 	var a: Dictionary = regra["arrancar_nomes"]
-	_cartao(0, "Tributo", "A gente fica e paga", Estilo.VERDE, ["1 lacaio a cada %d s, guarda %d" % [int(t["lacaio_a_cada_s"]), int(t["lacaios_guardados"])],
-		"1 peça a cada %d min, guarda %d" % [int(t["item_a_cada_s"]) / 60, int(t["itens_guardados"])], "Busque no marco daqui"] as Array[String])
-	_cartao(1, "Arrancar os nomes", "O lugar fica vazio", Estilo.CALOR.lightened(0.2), ["+%d de calor máximo" % int(a["calor_maximo"]), "+%d ponto agora" % int(a["pontos"]),
-		"O resto do mundo fica mais forte"] as Array[String])
+	_cartao(0, "Tributo", "A gente fica e paga", Estilo.VERDE, ["1 lacaio de guarda a cada %d s, até %d" % [int(t["lacaio_a_cada_s"]), int(Dados.tabela("resistencia")["guarda"]["tributo_ate"])],
+		"1 peça a cada %d min, guarda %d" % [int(t["item_a_cada_s"]) / 60, int(t["itens_guardados"])], "Podem tentar retomá-la"] as Array[String])
+	var dos_nomes: Array[String] = ["Já não há o que lhes tirar"]
+	if not de_novo:
+		dos_nomes = ["+%d de calor máximo" % int(a["calor_maximo"]), "+%d ponto agora" % int(a["pontos"])]
+	dos_nomes.append_array(["Ninguém a retoma", "O resto do mundo fica mais forte"])
+	_cartao(1, "Arrancar os nomes", "O lugar fica vazio", Estilo.CALOR.lightened(0.2), dos_nomes)
 
 
 func _abrir(titulo: String, sub: String) -> void:

@@ -155,8 +155,12 @@ func rodar() -> void:
 	_palco.queue_free()
 	_palco = null
 	mapa.hide()
-	mapa.coluna = {}
-	mapa.folha.coluna = {}
+	mapa.da_guerra = {}
+	mapa.das_cidades = {}
+	for campo: String in ["coluna", "fogo", "selos"]:
+		mapa.folha.set(campo, {})
+	mapa.folha.retomadas = []
+	mapa.folha.alto = ""
 	if not depressa:
 		await get_tree().process_frame
 		print("AQUECEU %d coisas em %d ms" % [todos.size(), Time.get_ticks_msec() - comeco])
@@ -244,13 +248,18 @@ func _tranqueira() -> void:
 func _sinais() -> void:
 	_palco.add_child(_no_lugar(CarroDeMao.new(), 0.0, 1.5))
 	_palco.add_child(_no_lugar(Estandarte.new(), -1.0, 1.0))
+	_palco.add_child(_no_lugar(Acampamento.new(), 0.0, 0.5))
 	_palco.add_child(SinaisDaDefesa.luzes([{"c": Vector2(_lugar(1, 1).x, _lugar(1, 1).z), "giro": 0.6}], true))
 
 
-## Com uma coluna de ensaio, que só existe no fim do vale.
+## Com a guerra de ensaio: coluna, fogo, muro e trégua.
 func _mapa() -> void:
 	var c := partida.regiao.inicio
-	mapa.coluna = {"nome": "Gente armada", "linhas": ["0123456789"]}
+	mapa.da_guerra = {Coluna.ID: {"nome": "Gente armada", "linhas": ["0123456789"]}}
+	mapa.folha.fogo = {"c": c, "certo": false, "raio_m": 20.0, "texto": "9 juntam-se ficaram", "grande": true}
+	mapa.folha.retomadas = [partida.regiao.lugares[0].id]
+	mapa.folha.selos = {partida.regiao.lugares[0].id: "aguenta até 0123456789 tomada há :"}
+	mapa.folha.alto = "Trégua: 0:00"
 	mapa.folha.coluna = {"c": c, "resta": [c, c + Vector2(30, 0)]}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 

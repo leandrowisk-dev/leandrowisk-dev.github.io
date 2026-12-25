@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _cidades, _paisagens, _lugares, _avisos, _sons]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _pecas, _telas, _defesas, _guerra, _cidades, _paisagens, _lugares, _avisos, _sons]:
 		if _so == "" or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -294,6 +294,63 @@ func _coluna() -> void:
 	await _passo("Coluna: vista na estrada", 1, func() -> void: _jogo.call("prova", "cortar", 13.0), 2.0)
 	await _passo("Coluna: luta", 1, func() -> void: _jogo.call("prova", "cortar", 6.0), 3.0)
 	await _passo("Coluna: cai", 1, func() -> void: _jogo.call("prova", "derrubar_da_coluna", 8.0), 2.0)
+	await _limpar()
+
+
+## A guerra inteira: trama, fogo, queda, reconquista, última reunião, trégua e leva.
+func _guerra() -> void:
+	var prova := func(qual: String, a: Variant = null, b: Variant = null) -> void: _jogo.call("prova", qual, a, b)
+	var fecha := func() -> void:
+		if _jogo.call("estado") != "jogando":
+			_jogo.call("_comecar")
+	prova.call("tomada", "vilar_do_ermo")
+	prova.call("tomada", "casal_do_souto")
+	_p.sem_luta = 99.0
+	for i in 5:
+		_p.nascer_do_marco(_f.position + Vector3(1.0, 0, i - 1.0))
+	prova.call("longe")
+	await _passo("Guerra: juntam-se", 1, func() -> void: prova.call("apressar"), 3.0)
+	await _passo("Guerra: círculo no mapa", 1, func() -> void: _jogo.call("_escolher", "mapa"), 0.7)
+	_jogo.call("_fechar_mapa")
+	_f.protegido = true
+	await _passo("Guerra: vê o fogo", 1, func() -> void: prova.call("ao_fogo", 14.0), 2.0)
+	await _passo("Guerra: armam-se", 1, func() -> void: prova.call("apressar"), 2.0)
+	await _passo("Guerra: luta no fogo", 1, func() -> void: prova.call("ao_fogo", 7.0), 3.0)
+	await _passo("Guerra: caem", 1, func() -> void: prova.call("limpar_fogo", 0.0), 1.5)
+	prova.call("ao_fogo", 2.0)
+	await _esperar(1.0)
+	await _passo("Guerra: apaga", 1, func() -> void: _p.guerra.fogo.apagar(), 3.0)
+	await _limpar()
+	prova.call("longe")
+	prova.call("coluna_sai")
+	await _passo("Guerra: tomam", 1, func() -> void: prova.call("coluna_chega"), 2.0)
+	var perdida: String = _p.guerra.alvo
+	_p.guerra.guarda(perdida).lacaios = 0
+	await _passo("Guerra: a cidade cai", 1, func() -> void: prova.call("apressar"), 3.0)
+	await _passo("Guerra: cidade murada no mapa", 1, func() -> void: _jogo.call("_escolher", "mapa"), 0.7)
+	_jogo.call("_fechar_mapa")
+	await _passo("Guerra: a cidade outra vez deles", 1, func() -> void: _jogo.call("ir_para_lugar", perdida), 2.5)
+	_f.protegido = true
+	await _passo("Guerra: quem manda agora", 1, func() -> void: _jogo.call("vencer_quarteiroes", perdida), 2.0)
+	await _passo("Guerra: reconquista", 1, func() -> void: prova.call("tomada", perdida), 2.0)
+	print("GRUPO perdida %s, agora %s" % [perdida, _p.mundo.dono_de(perdida)])
+	await _limpar()
+	prova.call("tomada", "pedralva")
+	await _esperar(3.0)
+	fecha.call()
+	prova.call("longe")
+	await _passo("Guerra: vêm todos", 1, func() -> void: prova.call("apressar"), 3.0)
+	print("GRUPO fase %s, última %s" % [_jogo.call("guerra_fase"), _p.guerra.ultima])
+	_f.protegido = true
+	await _passo("Guerra: o fogo de todos", 1, func() -> void: prova.call("ao_fogo", 8.0), 3.0)
+	prova.call("limpar_fogo", 0.0)
+	await _esperar(1.0)
+	await _passo("Guerra: o vale cala-se, cartão", 1, func() -> void: _p.guerra.fogo.apagar(), 3.0)
+	await _passo("Guerra: trégua", 1, fecha, 2.0)
+	prova.call("no_mosteiro")
+	await _esperar(1.5)
+	await _passo("Guerra: outra leva", 1, func() -> void: _p.guerra.chegar_leva(), 2.0)
+	print("GRUPO leva %d, estado %s" % [_p.guerra.leva, _jogo.call("estado")])
 	await _limpar()
 
 

@@ -27,6 +27,8 @@ var _dedo_andar := Vector2.INF
 var _piloto: Node
 var _ataque := Vector2.INF
 var _toques := 0
+## A cena que já teve um quadro desenhado.
+var _desenhada := 0
 var _relatorio := {"fotos": [], "por_foto": {}, "falhas": [], "pico": {"desenhos": 0, "triangulos": 0, "nos": 0}}
 
 
@@ -233,8 +235,10 @@ func _andar(direcao: Vector3) -> void:
 func _fotografar(nome: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	if _relatorio["fotos"].is_empty():
-		RenderingServer.force_draw(false)  # a primeira vez desenha a folha dos botões, uma vez só: não conta
+	var cena := get_tree().current_scene.get_instance_id()
+	if cena != _desenhada:
+		_desenhada = cena
+		RenderingServer.force_draw(false)  # cena nova (ou reaberta) desenha a folha dos botões, uma vez só: não conta
 	RenderingServer.force_draw(false)
 	var pico: Dictionary = _relatorio["pico"]
 	pico["desenhos"] = maxi(pico["desenhos"], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
