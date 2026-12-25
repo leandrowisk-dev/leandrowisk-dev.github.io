@@ -397,6 +397,7 @@ ficam iguais; a folha de fora da mozeta e a saia não se mexem, por isso todas a
 
 O que resta:
 - **Barra leve, 2,47 s** (um quadro): junto do chão, do lado do livro, a própria saia vira do avesso e o forro cruza-se com ela.
+- **Barra, 2,47 a 2,53 s** (três quadros), do lado da Vara: a saia vira de um quadro para o outro e o forro escuro tapa um pedaço da faixa: 135 cm² na cheia e 153 na leve no quadro 75 (eram 171 e 187), 26 e 61 no 77. A 52° passa por dobra do pano.
 - **Barra leve, deitado (2,6 s em diante):** a beira de baixo, encostada ao chão, mostra até uns 37 cm² de saia, como antes do acerto.
 - **Mozeta em `attack_3`, 0,0 s:** a fenda em arco junto da bainha é a orla dela própria dobrada; só sai refazendo o pano.
 - **Mozeta em `death`, versão cheia:** lasca pequena no ombro direito.

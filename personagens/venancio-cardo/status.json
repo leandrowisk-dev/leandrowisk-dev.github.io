@@ -25,8 +25,9 @@
     },
     "revisor": {
       "inicio": "2026-12-25T08:01:55+00:00",
-      "estado": "em_andamento",
-      "nota": "Última conferência da linha Do Claustro: Barra, Sandálias e o corpo sem o buraco do ombro"
+      "estado": "aprovado",
+      "nota": "Linha Do Claustro aprovada inteira: seis peças, seis níveis",
+      "fim": "2026-12-25T08:29:34+00:00"
     },
     "props": {
       "inicio": "2026-12-22T11:51:06+00:00",
@@ -52,6 +53,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T08:01:55+00:00",
+  "atualizado": "2026-12-25T08:29:34+00:00",
   "rodada": 15
 }

@@ -213,3 +213,24 @@ Na `death` medi de 2 em 2 ou de 3 em 3. As misturas foram cruzadas na leve, a ca
 - **[Modelador]** `LEIA.md` e `modelo.md` chamam-lhe "carta de profissão". O Diretor decidiu que é a carta do bispo, sem resposta.
 - **[Designer]** `design-familia-2.md`, linha 7, e o campo `estado` do `.json` ainda dizem que nada foi modelado.
 - As Sandálias quase nunca se veem, nem a correr, porque a saia as tapa. O desenho já o avisava: a tela de peças tem de as mostrar.
+
+## Linha Do Claustro, correções — 2026-12-25
+
+**Veredito:** APROVADO. As duas peças que tinham voltado estão resolvidas; a linha fica aprovada inteira.
+
+| Item | Status | Observação |
+|---|---|---|
+| Barra na `death`, 36 a 74 | ✅ | A prega que cortava a faixa sumiu. Saia por cima da faixa, a 52°, no pior de oito lados: de 78 para 13 cm² na leve e de 32 para 11 na cheia. O que sobra é um fio na beira de cima |
+| Barra na `death`, 75 a 77 | ⚠️ | Observação 1 |
+| Barra nas outras 25 ações | ✅ | Nenhum furo novo. Na leve, o fio da beira de cima vai até 12 cm² (eram 6): a orla entra uns milímetros debaixo da saia e não se vê |
+| Sandálias na `death` | ✅ | A cunha de sola sumiu: de 14 para 0 cm² na cheia e de 12 para 0 na leve. Só no 82 há 1 cm², um quadro. Nas outras ações, 0 |
+| Buraco no ombro e na nuca do corpo | ✅ | Fechado nos três momentos, cheia e leve. Fica um ponto na nuca da leve no `burst` e duas dobras escuras pequenas no ombro, na `death` da cheia |
+| Corpo, 26 ações, sem kit e com o kit 4 | ✅ | Nenhum buraco novo; vários antigos fecharam também. Só na leve sem kit, um risco escuro de 6 a 10 cm² na orla da mozeta (`death` 61, `scythe_spin` 9, `attack` 13), que a 52° se confunde com a orla |
+| Níveis 3 e 6 mais escuros | ✅ | As zonas claras baixaram 15% e as escuras não mudaram. Os seis níveis distinguem-se a 52°, de frente e de costas, também a 64 px e em cinza. O 3 continua o mais branco |
+| O resto dos arquivos | ✅ | Ossos, hierarquia, ações, nomes, materiais, UV, imagens e triângulos iguais aos do commit anterior. Só mudam lugar e pesos de pontos, e 106 e 16 faces do corpo encolhidas |
+
+### Observação menor (não bloqueia)
+1. **[Modelador] Barra na `death`, 75 a 77 (2,47 a 2,53 s), cheia e leve, do lado da Vara:** quando a saia vira de um quadro para o outro, o forro escuro tapa um pedaço da faixa e deixa farrapos de palha: 135 cm² na cheia e 153 na leve no 75, 26 e 61 no 77.
+   Já era assim e pior (171 e 187). São três quadros, no meio da queda, e a 52° passa por dobra do pano. Mas a tabela do `modelo.md` diz 7 e 27 cm², e só fala do lado do livro → escrever ali este lado e estes números.
+
+**Como olhei.** Medi a `death` quadro a quadro, do 36 ao 90, de oito lados a 52°; as outras 25 ações de 8 em 8 quadros, de quatro lados; o corpo sem kit de 4 em 4 e com o kit 4 de 6 em 6, de onze lados. Antes e depois lado a lado, e renders dos piores casos. Não testei na engine.

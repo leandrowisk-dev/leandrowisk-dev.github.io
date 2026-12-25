@@ -25,7 +25,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 **Depois da tabela, o livro de classes do jogo (2026-12-24).** O livro está em `jogos/vilar-do-ermo/livro/`, no branch do Estúdio de Jogos. Ordem:
 
 1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
-2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza. **Pronta**, cheia e leve, com os níveis 1 a 6 em `kits/glb_leve/niveis/`; Barra e Sandálias corrigidas, na última revisão.
+2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza. **Pronta**, cheia e leve, com os níveis 1 a 6 em `kits/glb_leve/niveis/`; aprovada pelo Revisor.
 3. Gadanha (arma comprida, usa os golpes que já existem). **Modelando.**
 4. Pega curta (3 golpes em sequência e 1 forte), Matraca e linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário.
