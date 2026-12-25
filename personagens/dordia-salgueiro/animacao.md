@@ -13,7 +13,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `alert` | 1–35 | 1,13 | não | 0 | **a cabeça vira de uma vez até o 5 (0,13 s)**; **vela acima da testa no 12 (0,37 s)**, a direita fecha-se nas tabuinhas; segura até o 22 (0,70 s) |
 | `call-loop` | 1–46 | 1,50 | sim | 0 | braços abertos, véu em duas asas; diz um nome no 15 (0,47 s) e outro no 37 (1,20 s) |
 | `call_end` | 1–30 | 0,97 | não | 0 | **o nome certo no 10 (0,30 s): é aí que o lacaio se apaga**; as mãos descem e as asas fecham no 17 a 20; levanta os olhos do 23 em diante |
-| `death` | 1–74 | 2,43 | não, segure o fim | 0 | recua um passo e senta-se no 25; pousa a vela no chão, à esquerda, no 36; deita-se; rins no chão no 45, cabeça no 51, mãos no 52; a chama apaga no 58; parada do 63 em diante |
+| `death` | 1–74 | 2,43 | não, segure o fim | 0 | recua um passo e senta-se no 25; o véu enfuna do 19 ao 22 e cai, com a barra no chão no 24; pousa a vela no chão, à esquerda, no 36, com as costas da mão direita na coxa; deita-se; rins no chão no 45, cabeça no 51, mãos no 52; a chama apaga no 58; parada do 63 em diante |
 
 - **Aviso do `attack`:** a palma direita fica erguida junto ao ombro 0,31 s antes de arrancar. Para dar mais tempo, pare no **10 (0,30 s)** ou toque o 5–13 mais devagar.
 - **Dano do `attack`:** quadros **15 a 17** (0,47 a 0,53 s). A palma chega a 0,82 m à frente do ponto de partida no 16 e a 0,85 m no 17, a 1,32 m do chão. Um corpo parado a 0,9 m leva o empurrão no peito. Cancelável do 22 em diante.
@@ -41,13 +41,16 @@ A chama passa a 78 mm do vestido na `death` (37) e a 81 mm no `attack` (17): é 
 
 Pouso no fim da `death` (mm, cheia / leve): véu de −1 a 266, com a dobra por cima dos antebraços; nenhuma parte dele entra no chão. A bacia afunda a lã da saia 37 / 6 mm, por baixo dela; as costas das mãos entram 0 / 0 e as mangas 19 / 17, no apoio. Do 63 em diante nada anda mais de 1,2 mm por quadro.
 
+Véu com ela sentada, do 25 ao 42 (cheia / leve): barra a 6 a 34 mm do chão na mediana e até 63 / 46 mm no pior ponto (a ponta da frente, à esquerda); asas sempre abaixo do alto do ombro vestido, 33 / 38 mm abaixo no quadro mais apertado (35); véu dentro do chão, 7 / 6 mm no máximo em toda a ação.
+
 Braços (`comum/bracos.py`): a palma para cima, que é a pose do desenho, pede o antebraço rodado a 95 a 110° (o limite da régua é 85°); no `call_end`, até 121° no 12, ao baixar as mãos. No `alert`, o punho da vela dobra 80° (limite 75°) no 24 e 25. No `attack`, a palma direita gira 55° num quadro ao armar (3) e o cotovelo estica 49° num quadro no golpe (15).
 
 Fraco ou simplificado:
 - `run-loop`, 11 a 13: a ponta de trás da barra da saia, à direita, vira e mostra o forro escuro. Do outro lado, no 3 a 5, menos.
 - `run-loop`: a barra de trás da saia abre-se entre as pernas e a canela passa por ela até 24 mm; o véu tapa o alto, vê-se só de costas e de perto.
 - Dobras do véu junto ao pescoço (`call-loop`, `attack` no 15 a 18): ficam vincos escuros de 1 a 3 cm, por trás do ombro. O material tem de continuar com as duas faces (*double sided*), como vem no arquivo. No `alert`, o risco escuro junto ao pescoço, do lado do braço erguido, foi fechado: a beira esquerda deita 21° para trás. Do 12 ao 22 ainda se vê forro por trás do ombro, de costas.
-- `death`, 30 a 42: com ela debruçada, o ombro direito aparece por uma fresta do véu, de poucos centímetros. No 34 a 36 as últimas tabuinhas do colar entram na barra da saia.
+- `death`, 24 a 47: um osso só não dobra o pano no chão. O que sobra do véu encolhe-se na altura (escala dos `sec_veu_E/D`), e a barra bordada vê-se mais baixa. No 41 e 42, de costas, o cotovelo direito aparece por um furo de poucos centímetros. No 42 e 43 veem-se lascas escuras junto à barra, na face de dentro do véu (55 cm² no pior, a 52°).
+- `death`, 34 a 36: as últimas tabuinhas do colar entram na barra da saia.
 - `death`, fim: a saia fica armada sobre as pernas, com o forro escuro à vista por baixo da barra, de frente e rente ao chão.
 - `attack`, 17 e 18: o colar, no balanço, passa pela beira do prato. Na `death`, 18 a 33, com as tabuinhas pousadas no regaço, o cordão do colar passa pelo prato.
 - A saia tem quatro ossos e o véu quatro: dobram em panos largos, sem vincos miúdos. Não há osso de olho: o olhar é a cabeça. Ela canta com a cabeça e o peito; a boca não mexe.
@@ -103,6 +106,6 @@ python3 $ANIM imagens $DESTINO $TMP_IMG
 python3 estudio/inspecionar_glb.py personagens/dordia-salgueiro
 ```
 - Só uma ação mudou: o nome dela no fim de `resolver` e de `medir`. Se foi o `idle-loop`, resolva todas: as outras saem dele.
-- Os braços são conta direta (`comum/maos_livres.py`): cada chave diz onde fica a palma, para onde vão os dedos e o cotovelo. O véu segue as regras do `modelo.md`; `por_cima` afasta as asas o mínimo para o ombro ficar por dentro.
+- Os braços são conta direta (`comum/maos_livres.py`): cada chave diz onde fica a palma, para onde vão os dedos e o cotovelo. O véu segue as regras do `modelo.md`; `por_cima` afasta as asas o mínimo para o ombro ficar por dentro. Na `death`, `assenta_veu` põe a barra no chão e as asas abaixo do ombro, quadro a quadro.
 
 As prévias com `_alto` são vistas a 52°; as poses-chave das duas versões estão em `rig_teste.png`.

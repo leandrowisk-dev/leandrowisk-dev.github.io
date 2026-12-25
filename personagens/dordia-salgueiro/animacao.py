@@ -525,12 +525,9 @@ def alertar(c):
     C.chaves("prato_i", (1, None), (5, (-4, 1)), (12, (2, 0)), (16, (0, 0)), (26, (3, 0)), (T, None))
     M, rel = c.acao(C, entra=2, sai=9, saia=dict(ar=.96))
     # com o braço erguido o linho dobrava sobre si junto ao pescoço e o forro saía num risco escuro: a beira esquerda deita 21 graus para trás e desliza
-    q, o = np.arange(1, T + 1), VEU["Left"]
+    q = np.arange(1, T + 1)
     w = suave(4, 10, q) * suave(32, 23, q)
-    pino = apl(M[P + "Spine2"], c.m.cab[o] + [0, 0, .13])[:, 0]
-    R = eixo_ang((-.755, -.084, .651), 21.1 * w)
-    V = M[o]
-    M[o] = afim(R @ V[:, :3, :3], vez(R, V[:, :3, 3] - pino) + pino + w[:, None] * [-.013, -.025, -.003])
+    acompanha(c, M, "Left", eixo_ang((-.755, -.084, .651), 21.1 * w), w[:, None] * [-.013, -.025, -.003])
     return M, rel
 
 
@@ -625,6 +622,153 @@ VEU_SOLTO = dict(cima=["sec_veu_T1", "sec_veu_E", "sec_veu_D"], baixo=["sec_veu_
                  coxa=.080, joelho=.058, quadril=.110, folga=.010, ancora=P + "Spine2")
 
 
+def acompanha(c, M, l, R, d):
+    """Gira (R) e desloca (d) uma beira do véu em volta do alto do ombro, em metros do mundo."""
+    o = VEU[l]
+    pino, V = apl(M[P + "Spine2"], c.m.cab[o] + [0, 0, .13])[:, 0], M[o]
+    M[o] = afim(R @ V[:, :3, :3], vez(R, V[:, :3, 3] - pino) + pino + d)
+
+
+def assenta_veu(c, M, peso, cai, rente, voltas=9):
+    """Último acerto do véu com ela sentada: em cada quadro, o menor giro, passo e encolhimento dos quatro ossos que deixa a beira no chão, as asas abaixo do ombro, o pano fora do
+    corpo e sem esticar. `peso` (T,): 0 nos quadros que não mudam; `cai` (T,): de 0, a barra à altura
+    a que vem, a 1, no chão; `rente` (T,): quanto a parte de baixo do forro fica atrás da face."""
+    from comum.saia import expm
+    oss = VEU_SOLTO["cima"] + VEU_SOLTO["baixo"]
+    T, J = len(peso), len(oss)
+    cor = {**M, "sec_colar": M[P + "Spine2"]}
+    Q = [c.m.rest[o][:3, :3] for o in oss]
+    X0 = np.zeros((T, J, 9))
+    dados = []
+    for m in (c.m, c.leve):
+        v = m.verts("veu", "veu_beira", "veu_avesso")
+        F, W, V0 = m.tris("veu", "veu_beira", "veu_avesso"), m.W[v], m.V[v]
+        inv = np.full(len(m.V), -1)
+        inv[v] = np.arange(len(v))
+        F = inv[F]
+        ij = [m.ossos.index(o) for o in oss]
+        e = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
+        l0 = np.linalg.norm(V0[e[:, 0]] - V0[e[:, 1]], axis=1)
+        k = (l0 > .012) & (W[e][:, :, ij].sum(2).max(1) > .1)
+        e, l0 = e[k], l0[k]
+        frente = (np.abs(V0[:, 0]) < .55) & (V0[:, 1] < -.05)
+        barra = np.nonzero(((V0[:, 2] < .575 + .12 * np.clip((np.abs(V0[:, 0]) - .30) / .2, 0, 1)) & ~frente) | (frente & (V0[:, 2] < .70)))[0]
+        solto = W[:, ij].sum(1)
+        asa = [(np.nonzero(W[:, ij[oss.index(VEU[l])]] > .5)[0], P + l + "Arm") for l in LADOS]
+        fora = np.isin(v, m.verts("veu"))
+        ff = m.tris("veu")                                                       # cada ponto do forro e a face de fora que o cobre
+        bv = BVHTree.FromPolygons(m.V.tolist(), ff.tolist())
+        forro = []
+        for i in np.nonzero(np.isin(v, m.verts("veu_avesso")) & (solto > .1))[0]:
+            loc, no_, f, d = bv.find_nearest(V0[i].tolist(), .03)
+            if loc is not None and (V0[i] - np.array(loc)) @ np.array(no_) < 0:
+                tr_ = m.V[ff[f]]
+                b = np.linalg.lstsq(np.r_[tr_.T, np.ones((1, 3))], np.r_[np.array(loc), 1], rcond=None)[0]
+                forro.append((i, *inv[ff[f]], *b))
+        forro = np.array(forro)
+        dados.append((m, v, W, V0, ij, e, l0, (barra, forro), solto, asa, np.nonzero(fora & (solto > .15))[0], m.verts("vestido_corpo", "vestido_cintura", "manga_E", "manga_D"), m.tris("vestido_corpo", "vestido_cintura", "manga_E", "manga_D")))
+    quadros = np.nonzero(np.maximum(peso, rente) > .01)[0]
+    x, guia = np.zeros((J, 9)), None
+    for t in [*quadros, None, *quadros]:                                         # a segunda volta parte do caminho já alisado e quase não sai dele
+        if t is None:
+            guia = gauss(X0.reshape(T, -1), 1.3).reshape(T, J, 9)
+            continue
+        A0 = [M[o][t] for o in oss]
+        piv = [A[:3, :3] @ c.m.cab[o] + A[:3, 3] for A, o in zip(A0, oss)]
+        B0 = [np.array([A[:3, :3] @ q_]) for A, q_ in zip(A0, Q)]
+
+        def monta(j, y):
+            A = expm(y[:3]) @ (B0[j][0] * np.exp(y[6:9])) @ Q[j].T
+            return A, piv[j] + y[3:6] - A @ c.m.cab[oss[j]]
+        base, bvs = [], []
+        for m, v, W, V0, ij, *_, pele, tri in dados:
+            Mt = {o: a[t:t + 1] for o, a in M.items()}
+            tudo = m.pele_lote(Mt, v)[0]
+            fixo = tudo - sum(W[:, i, None] * (V0 @ A[:3, :3].T + A[:3, 3]) for i, A in zip(ij, A0))
+            C = m.pele(cor, t)
+            base.append((tudo, fixo))
+            bvs.append((BVHTree.FromPolygons(C.tolist(), tri.tolist()),))
+        x = x * .6 if guia is None else guia[t].copy()
+        for volta in range(voltas if guia is None else 4):
+            H, g = np.zeros((9 * J, 9 * J)), np.zeros(9 * J)
+            for (m, v, W, V0, ij, e, l0, barra, solto, asa, toca, pele, tri), (tudo, fixo), (bv,) in zip(dados, base, bvs):
+                barra, forro = barra
+                n = len(v)
+                V, D = fixo.copy(), np.zeros((n, 3, 9 * J))
+                for j in range(J):
+                    A, d = monta(j, x[j])
+                    w = W[:, ij[j], None]
+                    V += w * (V0 @ A.T + d)
+                    for a in range(9):
+                        if a > 5 and oss[j] == "sec_veu_T1":
+                            continue
+                        y = x[j].copy()
+                        y[a] += 1e-4
+                        A2, d2 = monta(j, y)
+                        D[:, :, 9 * j + a] = w * (V0 @ (A2 - A).T + d2 - d) / 1e-4
+                R, L = [], []
+
+                def linha(i, dir_, r, k):
+                    dir_ = np.broadcast_to(np.asarray(dir_, float), (len(i), 3))
+                    L.append(np.einsum("nk,nkp->np", dir_, D[i]) * np.sqrt(k)[:, None])
+                    R.append(r * np.sqrt(k))
+                um = lambda i, k: np.full(len(i), k / n * 1.)  # noqa: E731
+                for a in range(3):                                               # perto de onde a simulação o deixou
+                    linha(np.arange(n), np.eye(3)[a], V[:, a] - tudo[:, a], um(V, .06))
+                i = barra
+                h = V[i, 2] - np.maximum(tudo[i, 2] - .014, 0) * (1 - cai[t])
+                linha(i, Z, h - .014, np.where(h > .040, 40., np.where(h > .014, 6., 0)) / len(i) * peso[t])
+                i = np.nonzero(V[:, 2] < .004)[0]
+                linha(i, Z, V[i, 2] - .004, um(i, 120. if guia is None else 500.))
+                for i, b in asa:
+                    z = (M[b][t] @ np.r_[c.m.cab[b], 1])[2] + .035
+                    i = i[V[i, 2] > z]
+                    linha(i, Z, V[i, 2] - z, um(i, 60. * peso[t]))
+                i, nn, r = [], [], []
+                for a in toca:
+                    loc, no_, _, _ = bv.find_nearest(V[a].tolist(), .06)
+                    if loc is not None:
+                        h = (V[a] - np.array(loc)) @ np.array(no_) - .008
+                        if h < 0:
+                            i.append(a), nn.append(no_[:]), r.append(h)
+                if i:
+                    linha(np.array(i), np.array(nn), np.array(r), um(i, 80. * peso[t]))
+                ia, it, ib = forro[:, 0].astype(int), forro[:, 1:4].astype(int), forro[:, 4:]
+                nn = nrm(np.cross(V[it[:, 1]] - V[it[:, 0]], V[it[:, 2]] - V[it[:, 0]]))
+                h = ((V[ia] - (V[it] * ib[:, :, None]).sum(1)) * nn).sum(1) + .003
+                k = np.nonzero(h > 0)[0]
+                f = np.sqrt(1500. / n * np.where(V0[ia[k], 2] > .95, peso[t], rente[t]))
+                L.append(np.einsum("nk,nkp->np", nn[k], D[ia[k]] - (D[it[k]] * ib[k][:, :, None, None]).sum(1)) * f[:, None])
+                R.append(h[k] * f)
+                d = V[e[:, 0]] - V[e[:, 1]]
+                l = np.linalg.norm(d, axis=1) + 1e-9
+                q_ = l / l0 - 1
+                f = np.where(q_ > .12, q_ - .12, np.where(q_ < -.55, q_ + .55, 0))
+                i = np.nonzero(f)[0]
+                u = d[i] / l[i, None]
+                L.append(np.einsum("nk,nkp->np", u, D[e[i, 0]] - D[e[i, 1]]) * np.sqrt(3. / len(e)))
+                R.append(f[i] * l0[i] * np.sqrt(3. / len(e)))
+                L_, R_ = np.concatenate(L), np.concatenate(R)
+                H += L_.T @ L_
+                g += L_.T @ R_
+            reg = np.tile([2e-4] * 3 + [2e-3] * 3 + [2e-4] * 3, J)
+            alvo = 0 * x if guia is None else guia[t]
+            reg = reg if guia is None else reg * 12
+            passo = np.linalg.solve(H + np.diag(reg + 1e-7), -(g + reg * (x - alvo).ravel())).reshape(J, 9)
+            x = x + np.clip(passo, -.25, .25) * .8
+            x[:, 6:9] = np.clip(x[:, 6:9], -.9, .5)
+        X0[t] = x
+    X0 = gauss(X0.reshape(T, -1), .6).reshape(T, J, 9)
+    for j, o in enumerate(oss):
+        for t in range(T):
+            if np.abs(X0[t]).max() > 1e-6:
+                A0 = M[o][t]
+                pv = A0[:3, :3] @ c.m.cab[o] + A0[:3, 3]
+                A = expm(X0[t, j, :3]) @ (A0[:3, :3] @ Q[j] * np.exp(X0[t, j, 6:9])) @ Q[j].T
+                M[o][t, :3, :3], M[o][t, :3, 3] = A, pv + X0[t, j, 3:6] - A @ c.m.cab[o]
+    return X0
+
+
 def _mais(x, corpo):
     """O alvo do pano com os quadros parados que a simulação junta no fim."""
     return np.concatenate([x, np.repeat(x[-1:], len(corpo[P + "Hips"]) - len(x), 0)])
@@ -663,12 +807,12 @@ def morrer(c):
     no = lambda k, x, y, z: tuple(np.array([x, y, z]) - dq[int(round(k)) - 1])  # noqa: E731
     hy = .414 - .02
     pousa = (.415, hy - .400)
-    LARGA, CHAO_E, CHAO_D = (-.5, .2, -.6), (.3, -.8, -.6), (-.3, -.8, -.6)
-    mao(C, "Left", (1, None), (4, (.055, -.350, .965), *guarda), (12, (.075, -.385, .955), *guarda), (18, (.085, -.395, .985), *guarda), (25, (.085, -.350, 1.030), *guarda), (27, (.085, -.350, 1.018), *guarda), (29.5, (.090, -.345, 1.024), *guarda), (33, no(33, .385, hy - .425, .235), PZ.uni(.42, -.90, 0), PZ.uni(.90, .42, .05), (-.2, .6, -.6)),
-        (35.6, no(36, *pousa, .036), PZ.uni(.50, -.86, 0), PZ.uni(.86, .50, 0), LARGA), (37, no(37, pousa[0] + .004, pousa[1] + .004, .034), PZ.uni(.52, -.85, 0), PZ.uni(.85, .52, .05), LARGA), (40.5, no(40, .440, hy - .080, .110), PZ.uni(.68, -.74, -.05), PZ.uni(.74, .68, 0), LARGA),
-        (44, no(44, .540, hy + .100, .125), PZ.uni(.80, -.60, 0), PZ.uni(.60, .80, 0), LARGA), (49, no(49, .604, hy + .215, .080), PZ.uni(.88, -.48, .05), PZ.uni(.48, .88, 0), CHAO_E), (53, no(53, .608, hy + .200, .025), PZ.uni(.90, -.42, -.02), PZ.uni(.42, .90, 0), CHAO_E), (T, no(T, .608, hy + .200, .024), PZ.uni(.90, -.42, -.02), PZ.uni(.42, .90, 0), CHAO_E))
+    LARGA, CHAO_E, CHAO_D = (-.1, .7, -.45), (.3, -.8, -.6), (-.3, -.8, -.6)
+    mao(C, "Left", (1, None), (4, (.055, -.350, .965), *guarda), (12, (.075, -.385, .955), *guarda), (18, (.085, -.395, .985), *guarda), (25, (.085, -.350, 1.030), *guarda), (27, (.085, -.350, 1.018), *guarda), (29.5, (.090, -.345, 1.024), *guarda), (33, no(33, .385, hy - .425, .235), PZ.uni(.42, -.90, 0), PZ.uni(.90, .42, .05), (0, .85, -.45)),
+        (35.6, no(36, *pousa, .036), PZ.uni(.50, -.86, 0), PZ.uni(.86, .50, 0), LARGA), (37, no(37, pousa[0] + .004, pousa[1] + .004, .034), PZ.uni(.52, -.85, 0), PZ.uni(.85, .52, .05), LARGA), (40.5, no(40, .440, hy - .080, .110), PZ.uni(.68, -.74, -.05), PZ.uni(.42, .40, .85), LARGA),
+        (44, no(44, .540, hy + .100, .125), PZ.uni(.80, -.60, 0), PZ.uni(.42, .56, .72), LARGA), (49, no(49, .604, hy + .215, .080), PZ.uni(.88, -.48, .05), PZ.uni(.48, .88, 0), CHAO_E), (53, no(53, .608, hy + .200, .025), PZ.uni(.90, -.42, -.02), PZ.uni(.42, .90, 0), CHAO_E), (T, no(T, .608, hy + .200, .024), PZ.uni(.90, -.42, -.02), PZ.uni(.42, .90, 0), CHAO_E))
     mao(C, "Right", (1, None), (2.6, (-.150, -.320, 1.02), PZ.uni(.30, -.95, .18), PZ.uni(-.75, -.05, .65), (-.8, .5, -1)), (4.5, (-.070, -.365, 1.045), *concha), (12, (-.055, -.400, 1.035), *concha), (18, (-.045, -.410, 1.060), *concha), (25, (-.045, -.365, 1.100), *concha), (27, (-.045, -.365, 1.088), *concha), (30, (-.045, -.360, 1.092), *concha),
-        (35, no(35, -.115, hy - .215, .315), PZ.uni(.28, -.78, -.55), PZ.uni(-.45, .05, .85), (-1, .8, -.05)), (38, no(38, -.200, hy - .100, .272), PZ.uni(0, -.86, -.46), PZ.uni(-.38, .05, .88), (-.9, .7, -.4)), (41, no(41, -.275, hy, .235), PZ.uni(-.25, -.82, -.50), PZ.uni(-.27, -.05, .95), (-.9, .5, -.5)), (44, no(44, -.425, hy + .140, .180), PZ.uni(-.75, -.62, .05), PZ.uni(-.45, .55, .65), (-.4, .1, -1)),
+        (35, no(35, -.190, hy - .330, .236), PZ.uni(.20, -.85, -.35), PZ.uni(-.45, .05, .85), (-1, .5, -.4)), (38, no(38, -.215, hy - .160, .245), PZ.uni(0, -.86, -.46), PZ.uni(-.38, .05, .88), (-.9, .6, -.5)), (41, no(41, -.275, hy, .235), PZ.uni(-.25, -.82, -.50), PZ.uni(-.27, -.05, .95), (-.9, .5, -.5)), (44, no(44, -.425, hy + .140, .180), PZ.uni(-.75, -.62, .05), PZ.uni(-.45, .55, .65), (-.4, .1, -1)),
         (48, no(48, -.586, hy + .235, .095), PZ.uni(-.90, -.42, .05), PZ.uni(-.42, .90, .10), CHAO_D), (51.5, no(52, -.598, hy + .215, .025), PZ.uni(-.91, -.40, -.02), PZ.uni(-.40, .91, 0), CHAO_D), (T, no(T, -.598, hy + .215, .024), PZ.uni(-.91, -.40, -.02), PZ.uni(-.40, .91, 0), CHAO_D))
     for k in "LR":
         C["mao" + k] = C["mao" + k] + dq
@@ -702,31 +846,53 @@ def morrer(c):
         alvos[o] = afim(v, p - vez(v, np.broadcast_to(cab[o], p.shape)))
     c.saia_solta(M, idle=I, sai=0, entra=3, freia=56, mole=.5 * suave(10, 24, q) + .5 * suave(40, 52, q), ar=.85, passos=3, veste=6 * suave(9, 18, q) + 14 * suave(42, 52, q), alvos=lambda _, corpo: {o: _mais(x, corpo) for o, x in alvos.items()},
                  depois=(suave(41, 48, q), dict(chao=900000., escala=1., escala_armado=1., lim_e=(-.6, .45), lim_d=.18, desl=5., amassa=3., murcho=1., prega=20.)), k=dict(toca=40000., chao=120000., escala=4., escala_armado=4., lim_e=(-.15, .45), lim_d=.10, desl=40., prega=60.))
-    # véu: as regras das outras ações enquanto está de pé; ao sentar-se fica com a ponta debaixo dela e as beiras abertas no chão; deitada, estende-se por baixo, com a dobra por cima dos antebraços
-    B, senta, deita = base_veu(c, M, C), suave(13, 24, q), suave(38.5, 47, q)
+    # véu: as regras das outras ações enquanto está de pé. Ao sentar-se enfuna um instante e cai: as costas dele vão do ombro à bacia, com a ponta debaixo dela, e as beiras pendem dos
+    # ombros até ao chão; o que sobra encolhe-se na altura (escala), porque um osso só não dobra. Deitada, estende-se por baixo, com a dobra por cima dos antebraços
+    B, senta, deita = base_veu(c, M, C), suave(13, 23, q), suave(39, 47, q)
     M["sec_veu_T1"] = M["sec_veu_T2"] = B["sec_veu_T1"]
     por_cima(c, M, B, False)
-    S = M[P + "Spine2"]
-    R1 = A.slerp(B["sec_veu_T1"][:, :3, :3], S[:, :3, :3] @ eixo_ang((1, 0, 0), -14 * np.ones(T)), deita)
-    p = apl(S, cab["sec_veu_T1"])[:, 0]
-    alvos = {"sec_veu_T1": afim(R1, p - vez(R1, np.broadcast_to(cab["sec_veu_T1"], p.shape)))}
+    S, u3 = M[P + "Spine2"], np.ones(T)
+    p1, b0 = apl(S, cab["sec_veu_T1"])[:, 0], cab["sec_veu_T2"] - cab["sec_veu_T1"]
+    vai, tem = nrm(apl(M[P + "Hips"], np.array([0, .165, .84]))[:, 0] - p1), nrm(vez(S[:, :3, :3], b0))
+    e = np.cross(tem, vai)
+    ne = np.linalg.norm(e, axis=1)
+    Rs = eixo_ang(np.where(ne[:, None] > 1e-5, e, [1., 0, 0]), deg(np.arctan2(ne, (tem * vai).sum(1)))) @ S[:, :3, :3]          # sentada: da nuca à bacia, por muito que ela se debruce
+    R1 = A.slerp(A.slerp(B["sec_veu_T1"][:, :3, :3], Rs, senta), S[:, :3, :3] @ eixo_ang((1, 0, 0), -14 * u3), deita)
+    alvos = {"sec_veu_T1": afim(R1, p1 - vez(R1, np.broadcast_to(cab["sec_veu_T1"], p1.shape)))}
     p, R = apl(alvos["sec_veu_T1"], cab["sec_veu_T2"])[:, 0], prumo(S, 1 - .4 * B["f"]) @ S[:, :3, :3]
-    R = A.slerp(A.slerp(R, eixo_ang((1, 0, 0), ang * .97), senta), S[:, :3, :3] @ eixo_ang((1, 0, 0), -18 * np.ones(T)), deita)
+    R = A.slerp(A.slerp(R, eixo_ang((1, 0, 0), ang * .97), senta), S[:, :3, :3] @ eixo_ang((1, 0, 0), -18 * u3), deita)
     alvos["sec_veu_T2"] = afim(R, p - vez(R, np.broadcast_to(cab["sec_veu_T2"], p.shape)))
+    enfuna = suave(15, 19.5, q) * suave(24.5, 20.5, q)
     for l, s in LADOS.items():
-        o, meio = VEU[l], np.array([s * .50, 0, 1.13])
+        o, meio, alto = VEU[l], np.array([s * .50, 0, 1.13]), np.array([s * .39, .02, 1.27])
         a = apl(M[P + l + "ForeArm"], cab[P + l + "ForeArm"] * .45 + cab[P + l + "Hand"] * .55)[:, 0]
         w = apl(S, meio)[:, 0]
-        p = apl(B[o], cab[o])[:, 0]
-        cai = deg(np.arccos(np.clip((p[:, 2] - .02) / .66, 0, 1))) * senta                    # a ponta toca o chão: a beira inclina-se para fora em vez de o furar
-        R = eixo_ang(np.cross([0, 0, -1.], [s * .9, -.45, 0]), cai) @ B[o][:, :3, :3]
-        p = p + vez(B[o][:, :3, :3] - R, np.broadcast_to([0, 0, .06], p.shape))                      # do ombro, para o pano de cima não descolar
-        R2 = eixo_ang((0, 0, 1), s * 20 * np.ones(T)) @ S[:, :3, :3]
-        E = np.stack([np.ones(T), 1 - .7 * deita, np.ones(T)], 1)[:, None, :]                       # o pano armado por cima do braço achata-se
-        p2 = np.c_[a[:, 0], w[:, 1], .030 * np.ones(T)]
-        p2 = p2 + vez(R2 * E, np.broadcast_to(cab[o] - meio, p.shape))                               # o mesmo ponto, contado da cabeça do osso
-        p, R = p * (1 - deita[:, None]) + p2 * deita[:, None], A.slerp(R, R2, deita) * E
-        alvos[o] = afim(R, p - vez(R, np.broadcast_to(cab[o], p.shape)))
+        # deitada: onde o pano vai ficar
+        R2 = eixo_ang((0, 0, 1), s * 20 * u3) @ S[:, :3, :3]
+        E = np.stack([u3, 1 - .7 * deita, u3], 1)[:, None, :]                       # o pano armado por cima do braço achata-se
+        p2 = np.c_[a[:, 0], w[:, 1], .030 * u3]
+        p2 = p2 + vez(R2 * E, np.broadcast_to(alto - meio, a.shape))                                 # o mesmo ponto, contado do alto do ombro
+        # sentada: o pano dobra no cotovelo e daí cai ao chão; a beira arrasta-se pouco quando ela se debruça
+        ct, ob = apl(M[P + l + "ForeArm"], cab[P + l + "ForeArm"])[:, 0], apl(M[P + l + "Arm"], cab[P + l + "Arm"])[:, 0]
+        junto = .75 * np.ones((T, 1))
+        om = gauss(ct * junto + ob * (1 - junto), .8) + [s * .05, .03, .04]
+        poe = .4 * om[27] + .6 * om + [s * .05, .135, 0]
+        pe = np.where(q[:, None] < 28, om + [s * .05, .135, 0], poe)
+        fim_ = (p2 + vez(R2 * E, np.broadcast_to([0, 0, -.67], p2.shape)))[49]
+        vai_ = suave(37, 46, q)[:, None]                                         # enquanto cai para trás, a beira já escorrega para o lado, onde vai ficar
+        pe = gauss(pe * (1 - vai_) + fim_ * vai_, 1.5) + enfuna[:, None] * [s * .30, .10, 0]
+        pe[:, 2] = .012 + .14 * enfuna
+        d = pe - om
+        L = np.linalg.norm(d, axis=1)
+        k = np.array([0, 0, -1.])
+        e = np.cross(k, d / L[:, None])
+        Rq = eixo_ang(e + [1e-9, 0, 0], deg(np.arctan2(np.linalg.norm(e, axis=1), -d[:, 2] / L)))
+        Rq = Rq * np.stack([.80 * u3, u3, np.minimum(L / .67, 1.05)], 1)[:, None, :]
+        p, R = apl(B[o], alto)[:, 0], B[o][:, :3, :3]
+        p, R = p * (1 - senta[:, None]) + om * senta[:, None], R * (1 - senta[:, None, None]) + Rq * senta[:, None, None]
+        # deitada
+        p, R = p * (1 - deita[:, None]) + p2 * deita[:, None], R * (1 - deita[:, None, None]) + R2 * E * deita[:, None, None]
+        alvos[o] = afim(R, p - vez(R, np.broadcast_to(alto, p.shape)))
     if not hasattr(c, "_veu"):
         from comum.saia import Saia
         c._veu = Saia([c.m, c.leve], VEU_SOLTO)
@@ -734,11 +900,19 @@ def morrer(c):
         M[o] = S.copy()
     guarda_, c._saia = c._saia, c._veu
     try:
-        c.saia_solta(M, idle=I, sai=0, entra=3, freia=58, lado=0, mole=.4 + .6 * suave(38, 50, q), ar=.85, passos=3, veste=3 + 3 * suave(12, 20, q), alvos=lambda _, corpo: {o: _mais(x, corpo) for o, x in alvos.items()},
+        c.saia_solta(M, idle=I, sai=0, entra=3, freia=58, lado=0, mole=.4 + .6 * suave(38, 50, q), ar=.85, passos=3, veste=3 + 27 * suave(12, 20, q) - 24 * suave(43, 50, q), alvos=lambda _, corpo: {o: _mais(x, corpo) for o, x in alvos.items()},
                      k=dict(toca=40000., chao=300000., lim_d=.60, desl=2., prega=40., amassa=6., murcho=3., atrito=10., escala=4., escala_armado=4., lim_e=(-.05, .05)),
-                     depois=(suave(13, 18, q), dict(toca=0., escala=.05, escala_armado=.05, lim_e=(-1.6, .25), prega=10., amassa=2., murcho=2.)))
+                     depois=(suave(13, 18, q), dict(toca=0., escala=.02, escala_armado=.02, lim_e=(-1.6, .25), prega=10., amassa=1., murcho=1.)))
     finally:
         c._saia = guarda_
+    assenta_veu(c, M, suave(16, 19, q) * suave(48, 43, q), suave(20, 26, q), suave(39, 42, q) * suave(51, 47, q))
+    # o braço esquerdo estendido ao chão torce o pano do ombro e mostrava o forro: a beira esquerda acompanha-o
+    w = suave(30, 33, q) * suave(42, 38, q)
+    acompanha(c, M, "Left", eixo_ang((-0.311, 0.164, 0.936), 26.5 * w), w[:, None] * [-0.088, -0.031, 0.019])
+    baixo_ = np.min([m.pele_lote({**M, "sec_colar": S}, m.verts("veu", "veu_beira", "veu_avesso"))[:, :, 2].min(1) for m in (c.m, c.leve)], 0)
+    sobe = envelope(np.maximum(-.006 - baixo_, 0) * (q < 60), 0, .45) * suave(1, 5, q)                 # ao bater com as costas, a barra não entra no chão
+    for o in alvos:
+        M[o][:, 2, 3] += sobe
     M["sec_colar"] = S.copy()
     # colar: debruçada, as tabuinhas pousam no regaço em vez de o atravessar
     m, p = c.m, A.Painel("sec_colar", (0, -1), **COLAR)

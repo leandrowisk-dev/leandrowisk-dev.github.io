@@ -38,10 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-25T05:13:03+00:00",
-      "estado": "correcao",
-      "nota": "Oito ações prontas; na queda, o véu tem de cair com peso"
+      "estado": "concluido",
+      "nota": "Nove ações; o véu da queda foi refeito",
+      "fim": "2026-12-25T11:40:09+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-25T11:40:09+00:00",
+      "estado": "em_andamento",
+      "nota": "Modelo, pintura e nove ações"
     }
   },
-  "atualizado": "2026-12-25T09:53:19+00:00",
+  "atualizado": "2026-12-25T11:40:09+00:00",
   "rodada": 2
 }

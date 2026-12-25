@@ -22,3 +22,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: modelo aprovado pelo Diretor (17 993 e 4 982 triângulos). Ficam aceitas a fenda do véu de 187/453/353, as asas de 1,20 m e, no `attack`, a vela à frente da anca em (215, -250, 1000). Para o Animador: regras do véu no `modelo.md`; a `death` tem de assentar véu e saia.
 - 2026-12-25: pintura aprovada pelo Diretor. Para o Animador: no `alert` da leve o véu dobra sobre si junto ao pescoço e abre um risco escuro; suavizar na pose.
 - 2026-12-25: nove ações entregues; o Diretor aprovou oito. A `death` volta: com ela sentada (20 a 42) o véu fica armado no ar, sem peso.
+- 2026-12-25: `death` corrigida (o véu cai e pousa); aceite pelo Diretor. Vai ao Revisor, com as nove ações.
