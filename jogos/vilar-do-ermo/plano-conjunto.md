@@ -190,3 +190,11 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **`corpo.glb`:** só reimportar com `sec_matraca_1` quando avisarem que a Matraca foi aprovada.
 
 **Do Claustro na Godot (2026-12-25):** nuca, ombro em `burst` e `death`, e Barra na `death`: bons. Pedido sem pressa, junto com a Matraca: na `attack_3`, de 0,35 a 0,60 s, a barra clara da capa do corpo sai por cima do Cilício no ombro direito. O branco dos níveis 2, 3 e 6 estoura no mosteiro: medir primeiro a nossa luz.
+
+**Matraca APROVADA lá (2026-12-25):** só entra quando vierem os golpes e a corrida da pega curta, que o Animador deles faz a seguir. `kits/LEIA.md`, secção "Matraca"; não testada em motor.
+- **`corpo.glb`:** pode ser trocado já: 92 ossos, `sec_matraca_1` no fim, o resto igual; `venancio_acoes.glb` serve.
+- **Arma:** `glb_leve/arma_matraca_t1.glb`, 1 366 triângulos, 201 KB; seis níveis em 461 KB (`niveis/arma_matraca_*`). `_orm` só `t2`, `t3` e `t5`: o nível 4 usa `t3_orm`; 1 e 6 usam o do `.glb`. Não pedir `t1_*`, `t4_orm` nem `t6_orm`.
+- **Luz:** nível 5 `#3DFFC4` com 3,0; nível 6 `#9A4DFF` com 3,5.
+- **Abrir:** X local do osso: 0 fechada, 58 graus aberta, 62 no máximo, nunca negativo. No inventário, fechada.
+- **Nunca com ela:** a `run-loop` atual, e `attack_2` ou `attack_3` com ela aberta. Para prova, `attack_1` fechada.
+- **O ombro da `attack_3`** eles corrigem só no Cilício. Dórdia animada, no Revisor.
