@@ -235,3 +235,8 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Varinha "Osso torcido" modelada (2026-12-25, commit 92bdd13 lá), por rever:** `kits/glb_leve/arma_varinha_t1.glb`, 986 triângulos, 241 KB. Entra na etapa 2v, só depois da revisão com `wand_1` e `wand_2`. Emissão **branca, força 1,0** (a imagem já traz a cor; não multiplicar por #3DFFC4). Tiro sai de (-0,034; 0,089; 0,482) m em `mixamorig:RightHand`.
 - **A caminho lá, por ordem:** `drink` (mão esquerda; com o Livro Proibido ela está ocupada, ver na etapa 4), `staff_bolt`, `wand_1`, `wand_2`; frasco em duas formas; Livro Proibido em modelo; Couro da Cova em conceito.
 - **Gente do mosteiro (2026-12-25), história aprovada lá, `personagens/mosteiro/roteiro.md`:** Aldara Tourém, "a Troca" (mercadora); Rui Fragoso, "o Bigorna" (ferreiro); Telo Alvão, "o Escada" (missões). Corpo do lacaio sem o risco aceso: quem tem risco luta, quem não tem conversa. Parado e `talk`. No pátio, Rui e Telo de costas um para o outro, Aldara no meio. Entram na B3 e na B4; ler as falas antes de escrever textos.
+- **Decisões do usuário (2026-12-25, dadas na sessão de lá):**
+  - Do Claustro = pintura 3 (linho branco e preto com fio de ouro): malhas `_t1b` com `glb_leve/niveis/<peça>_t3b_cor.jpg` e `_t3b_orm.jpg`.
+  - Foice de guerra = pintura 3 (aço): `arma_gadanha_t3_cor.jpg` e `_t3_orm.jpg`, **luz a força 0**. As outras pinturas podem sair do jogo (B1b, junto do visual único).
+  - Frasco da poção: forma A, redonda, base de ferro, líquido vermelho; modelo e ícone PNG (256 e 96 px). O mesmo para as seis classes.
+  - Da Cova aprovada em conceito, um visual; modelo só depois dos nove essenciais.
