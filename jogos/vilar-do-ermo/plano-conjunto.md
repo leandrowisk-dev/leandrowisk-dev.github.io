@@ -180,3 +180,11 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 | `death` (2,57 s) | vara no chão em 1,70 s, chapéu em 1,83 s; parado desde 2,13 s; ocupa 2,55 × 3,56 m com a vara |
 
 - **A caminho lá:** Gadanha feita (seis níveis, 687 KB), em revisão; depois a Matraca, que acrescenta o osso `sec_matraca_1` (filho da mão direita) no fim da lista do `corpo.glb`, sem mudar os atuais. Dórdia, Egas e Senhorinha continuam.
+
+**Gadanha APROVADA lá (2026-12-25):** entra na fatia 3. Tudo em `kits/LEIA.md`, secção "Gadanha"; não testada em motor.
+- **Malha:** `glb_leve/arma_gadanha_t1.glb`, 2 335 triângulos, 319 KB, encaixe `arma`; pior mistura 28 345 triângulos em 7 desenhos.
+- **Níveis 2 a 6:** `glb_leve/niveis/arma_gadanha_*`; os seis somam 687 KB. Só há dois `_orm`: 2 e 6 usam `t2_orm`; 3, 4 e 5 usam `t3_orm`. Não pedir `t1_*`, `t4_orm`, `t5_orm` nem `t6_orm`.
+- **Luz:** imagem já no `.glb`, com força 0. Nível 5 `#3DFFC4` com 3,0; nível 6 `#9A4DFF` com 3,5.
+- **Golpes:** `attack_1` a `attack_3` e `scythe_spin` (que passa de `arma_t3` a `arma_gadanha`). Ponta a 1,59 a 1,93 m no acerto; até 2,6 m é do rasto.
+- **Nunca com ela:** `attack`, `shovel_smash` e `death` (a lâmina entra no chão). Trocar a arma ou escondê-la, também ao morrer com ela na mão.
+- **`corpo.glb`:** só reimportar com `sec_matraca_1` quando avisarem que a Matraca foi aprovada.
