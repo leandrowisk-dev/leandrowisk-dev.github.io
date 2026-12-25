@@ -30,13 +30,13 @@
 | **Bruxa das Águas** | **Tridente** | Prender um e puxá-lo | Tridente, Arpão | As três pontas: mais compridas, com farpa |
 |  | **Chicote** | Apanhar de longe e em volta | Chicote de água, Corrente da âncora | O comprimento e a água que escorre dele |
 |  | **Adagas** | Golpes curtos em quem já está Molhado | Adagas, Adagas de gelo | A lâmina: de escama para gelo |
-|  | **Orbe** | Magia: a água anda com o rio | Orbe da maré, Orbe da tempestade | O tamanho da bola de água e o que se vê lá dentro |
+|  | **Orbe** | Magia: a água anda com o rio | Orbe da cheia, Orbe da tempestade | O tamanho da bola de água e o que se vê lá dentro |
 | **Bruxa do Fogo** | **Mangual em chamas** | Rodar a bola acesa em volta dela | Mangual em chamas, Mangual de duas bolas | A bola e a corrente: mais grossas, mais lume |
 |  | **Tocha** | Acender um a um e soprar o fumo | Tocha, Tocha de duas pontas | A chama: mais alta e mais clara |
 |  | **Frascos explosivos** | Atirar de longe e semear nuvens | Frasco de fogo, Frasco de fumo | O vidro e a cor do que arde lá dentro |
 |  | **Bastão de brasas** | Lançar brasas e trazer gente para o fumo | Bastão de brasas, Gancho em brasa | A cabeça em grelha: maior, com mais brasas |
 | **Clérigo Sombrio** | **Cetro** | Bater em quem já está assentado | Cetro, Cetro de raios | O remate em cruz: maior, com raios à volta |
-|  | **Livro de maldições** | Marcar de longe, sem tocar | Livro de maldições, Livro acorrentado | O tamanho, os ferros da capa e as fitas que saem dele |
+|  | **Livro de maldições** | Marcar de longe, sem tocar | Livro de maldições, Livro de ferro | O tamanho, os ferros da capa e as fitas que saem dele |
 |  | **Martelo** | Pancada que passa de um para outro | Martelo, Martelo de guerra | A cabeça: de madeira ferrada para ferro inteiro |
 |  | **Besta** | Um tiro certo, ou três de uma vez | Besta, Besta de três virotes | Os braços da besta e o virote |
 | **Caçador Sombrio** | **Arco** | Ferir de longe, a andar ou parado | Arco, Arco longo | Os braços do arco: osso, chifre e corda clara |
@@ -83,10 +83,10 @@ Três golpes encadeados e um forte, ou o que a tabela diz. Passar um golpe de um
 |---|---|---|
 | **Comprida numa mão** | existe (cajado, mão direita) | Necromante: Cajado, Pá, Tenebrário, Foice, Foice de corrente; Cavaleiro da Morte: Lança; Bruxa das Águas: Tridente, Arpão; Bruxa do Fogo: Tocha de duas pontas, Bastão de brasas, Gancho em brasa |
 | **Comprida em duas mãos** | nova | Cavaleiro da Morte: Machado de guerra, Machado do carrasco, Alabarda; Bruxa das Águas: Corrente da âncora; Bruxa do Fogo: Mangual de duas bolas; Clérigo Sombrio: Martelo de guerra |
-| **Curta** | nova | Cavaleiro da Morte: Maça, Maça de espinhos; Bruxa das Águas: Chicote de água; Bruxa do Fogo: Mangual em chamas, Tocha; Clérigo Sombrio: Cetro, Cetro de raios, Livro acorrentado, Martelo |
+| **Curta** | nova | Cavaleiro da Morte: Maça, Maça de espinhos; Bruxa das Águas: Chicote de água; Bruxa do Fogo: Mangual em chamas, Tocha; Clérigo Sombrio: Cetro, Cetro de raios, Livro de ferro, Martelo |
 | **Curta com escudo** | nova | Cavaleiro da Morte: Espada e escudo, Escudo de espinhos |
 | **Arco e besta** | nova | Clérigo Sombrio: Besta, Besta de três virotes; Caçador Sombrio: Arco, Arco longo, Besta de mão |
-| **Livro, orbe ou varinha** | parado, andar e correr já existem (idle_light, walk_light, run_light; com livro muda o braço esquerdo). Golpes: 2 da varinha e 3 do livro | Necromante: Varinha, Varinha de três pontas, Grimório, Grimório dos gritos; Bruxa das Águas: Orbe da maré, Orbe da tempestade; Clérigo Sombrio: Livro de maldições |
+| **Livro, orbe ou varinha** | parado, andar e correr já existem (idle_light, walk_light, run_light; com livro muda o braço esquerdo). Golpes: 2 da varinha e 3 do livro | Necromante: Varinha, Varinha de três pontas, Grimório, Grimório dos gritos; Bruxa das Águas: Orbe da cheia, Orbe da tempestade; Clérigo Sombrio: Livro de maldições |
 | **Uma em cada mão** | nova | Bruxa das Águas: Adagas; Caçador Sombrio: Adagas duplas, Duas bestas de mão |
 | **Atirar com a mão** | nova | Bruxa das Águas: Adagas de gelo; Bruxa do Fogo: Frasco de fogo, Frasco de fumo; Caçador Sombrio: Facas de arremesso, Armadilha de dentes, Armadilha de espinhos |
 <!-- FIM PEGAS -->

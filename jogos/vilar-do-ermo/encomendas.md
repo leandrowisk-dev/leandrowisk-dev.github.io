@@ -15,7 +15,7 @@ Os desenhos por fazer estão em [livro/conceitos.md](livro/conceitos.md), por or
 | **Foice de corrente** e **Varinha de três pontas** | Variantes das aprovadas: pedir quando a leva chegar. Sem ação nova | 7 e 8 |
 
 **Parar:** `clap_1`, `clap_2`, `clap_strong` (Matraca) e `attack_light_1` a `attack_light_4` (Raspadeira). As duas armas saíram do jogo. São sete ações a menos e cinco a mais.
-**Ao Roteirista:** confirmar ou corrigir a história do **Caçador Sombrio** (Nuno Carvalhal, em [livro/classes.md](livro/classes.md)) e os nomes novos das outras quatro classes. **Mais tarde, com a classe dele:** o cervo de osso de 3 m, da Ultimate, e os perdidos, que podem ser o lacaio de hoje com outra roupa.
+História do **Caçador Sombrio** (Nuno Teixedo) conferida pelo Roteirista em 2026-12-25. **Mais tarde, com a classe dele:** o cervo de osso de 3 m, da Ultimate, e os perdidos, que podem ser o lacaio de hoje com outra roupa.
 
 ## Regras de entrega (valem para todos)
 | | Pessoa e lacaio | Animal que luta | Animal grande de ambiente | Animal miúdo |

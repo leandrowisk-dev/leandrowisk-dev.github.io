@@ -242,7 +242,7 @@ Pá e Cajado ferem mais porque ele tem de estar colado. O Grimório fere menos c
 |  | Corrente da âncora | 5.3 | 13.0 | 104% | 3.6 m |
 |  | Adagas | 8.3 | 6.9 | 95% | 1.4 m |
 |  | Adagas de gelo | 6.6 | 8.3 | 90% | 6 m |
-|  | Orbe da maré | 5.5 | 11.1 | 96% | 5 m |
+|  | Orbe da cheia | 5.5 | 11.1 | 96% | 5 m |
 |  | Orbe da tempestade | 6.6 | 10.6 | 101% | 7 m |
 | **Bruxa do Fogo** | Mangual em chamas | 4.7 | 10.2 | 91% | 3 m |
 |  | Mangual de duas bolas | 7.3 | 10.4 | 113% | 2.4 m |
@@ -255,7 +255,7 @@ Pá e Cajado ferem mais porque ele tem de estar colado. O Grimório fere menos c
 | **Clérigo Sombrio** | Cetro | 7.7 | 11.0 | 101% | 2.2 m |
 |  | Cetro de raios | 6.3 | 12.2 | 96% | 5 m |
 |  | Livro de maldições | 7.9 | 7.9 | 89% | 8 m |
-|  | Livro acorrentado | 6.6 | 15.0 | 110% | 2.6 m |
+|  | Livro de ferro | 6.6 | 15.0 | 110% | 2.6 m |
 |  | Martelo | 7.1 | 11.9 | 100% | 1.8 m |
 |  | Martelo de guerra | 6.8 | 16.0 | 115% | 2.4 m |
 |  | Besta | 8.8 | 8.9 | 100% | 11 m |

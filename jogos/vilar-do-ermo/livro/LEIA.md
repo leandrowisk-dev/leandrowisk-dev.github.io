@@ -63,7 +63,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (a ordem está em `
 | Golpe forte contado | Era crítico com outro nome | Limiares de atributo, agora de crítico |
 | Matraca | O usuário não a quis | Os lacaios que batem à ordem, no Grimório |
 | Raspadeira | Fora das quatro armas da classe | Abrir a guarda e apagar, na Varinha |
-| Vara de barca, Rede de mão, Besta do Cavaleiro | Fora das quatro armas de cada classe | Orbe da maré, Chicote de água; a Besta é do Clérigo |
+| Vara de barca, Rede de mão, Besta do Cavaleiro | Fora das quatro armas de cada classe | Orbe da cheia, Chicote de água; a Besta é do Clérigo |
 | Rubrica no golpe | A arma de elemento já faz isso | Arma |
 | Estado "preso" | Era atordoamento com outro nome | Atordoamento e Congelamento |
 | Abrir a guarda por lentidão | Travar e abrir são dois papéis | Vulnerável tem dono próprio |
@@ -78,7 +78,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (a ordem está em `
 | **Bruxa das Águas** | Ouroana Barbeita | Barqueira | `barqueira` |
 | **Bruxa do Fogo** | Brites Louredo | Defumadora | `defumadora` |
 | **Clérigo Sombrio** | Paio Soutelo | Dizimeiro | `dizimeiro` |
-| **Caçador Sombrio** | Nuno Carvalhal (proposta) | Nova | `cacador` |
+| **Caçador Sombrio** | Nuno Teixedo | Nova | `cacador` |
 
 **O resto.** Um nome por coisa. À direita, como estava em `resistencia.md`, `eventos.md` e no `builds.md` antigo.
 | Na tela | É | Antes |

@@ -1,13 +1,12 @@
 {
  "nome": "Caçador Sombrio",
  "ordem": 5,
- "historia": "Proposta do Estúdio de Jogos, a confirmar pelo Roteirista do Estúdio de Personagens",
- "pessoa": "Nuno Carvalhal",
+ "pessoa": "Nuno Teixedo",
  "idade": 44,
- "quem": "O guarda da mata de caça do senhor. No inverno da fome a gente entrou no mato para comer; ele virou as marcas das árvores, e ninguém achou a saída",
+ "quem": "O guarda da mata de caça de um senhor que já morreu. No inverno passado, a gente do vale entrou no mato com fome. Ele foi atrás, virou as marcas das árvores, e ninguém achou a saída",
  "frase": "Abre um trilho no escuro, e os que se perderam no mato cercam a presa por ele",
- "quer": "Que Vilar volte a ser mato: sem gente, a caça volta, e tudo é couto dele",
- "vilania": "Sabia o caminho de cor, e ouviu-os chamar três noites. Diz que guardava a caça",
+ "quer": "Que Vilar volte a ser mato: sem gente, a caça volta, e ninguém lhe lembra que a mata não é dele",
+ "vilania": "Seguiu-os três dias, sem se mostrar, e virava outra vez cada marca que eles endireitavam. Diz que guardava a caça",
  "rezadeira": "A tua casa é por ali",
  "recurso": {
   "nome": "Ferros, 8 na aljava",
@@ -15,7 +14,7 @@
   "gasta": "Cada habilidade gasta 1 a 3, e eles ficam onde acertaram"
  },
  "conquista": "Entra sozinho de noite, por cima do muro, e deixa o trilho. Os perdidos seguem-no e desfazem a tranqueira por dentro; as armadilhas fecham as ruas, e um tiro corta a corda do sino",
- "como_ergue": "Um trilho levanta até 3 corpos. São os perdidos: correm em matilha, cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se",
+ "como_ergue": "Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa caçada: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se",
  "atributo": "forca",
  "elementos": [
   "osso",

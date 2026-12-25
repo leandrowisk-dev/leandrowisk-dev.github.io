@@ -5,9 +5,9 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 
 **Armas (decisão do usuário, 2026-12-25):** cada classe tem quatro classes de arma, e só usa as suas. Quais são, e o golpe de cada uma, em [armas](armas.md).
 
-**História conferida e aprovada** (`personagens/classes.md`, no branch do Estúdio de Personagens, ainda com os nomes velhos das classes). **A do Caçador Sombrio é proposta nossa:** falta o Roteirista de lá.
+**História conferida e aprovada** (`personagens/classes.md`, no branch do Estúdio de Personagens, ainda com os nomes velhos das classes). A do Caçador Sombrio está na secção 6 de lá.
 1. **Por que os mortos se levantam:** o morto fica preso a quem lhe negou alguma coisa, e se solta quando alguém lha dá. Venâncio negou o nome; o Cavaleiro da Morte, a dispensa; a Bruxa das Águas, a outra margem; a Bruxa do Fogo, a porta aberta; o Clérigo Sombrio, o risco no rol; o Caçador Sombrio, o caminho de casa. A Rezadeira serve contra os seis, só com outra frase.
-2. **Nome, livro e luz verde-água são só do Venâncio.** Os outros não escrevem nem pedem nome, e cada um precisa de outra luz. O **Livro de maldições** do Clérigo é um livro de contas: assenta casas e dízimo, nunca pergunta o nome a ninguém, e não brilha em verde-água.
+2. **Nome, livro e luz verde-água são só do Venâncio.** Os outros não escrevem nem pedem nome, e cada um precisa de outra luz. O **Livro de maldições** do Clérigo é o rol do dízimo: assenta casas, nunca pessoas, e não pergunta nem lê o nome de ninguém. Não tem runa, corrente nem verde-água.
 3. **Em cada jogo, só um desce sobre a vila.** Com outra classe, Venâncio fica no mosteiro: a luz no campanário, a porta fechada, e a campainha que toca uma vez quando a vila cai.
 4. **Em grupo,** fizeram um trato até a primeira neve: cada um quer outra coisa. Classe repetida conta como um vilão só, nas falas e no fim.
 5. Muda por classe só o que se diz na cara do vilão, e a cena final com a Mécia.
@@ -78,7 +78,7 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | Arma: Tridente | Prender um e puxá-lo. **Tridente**: Crava e prende: o golpe seguinte puxa a pessoa; **Arpão**: Atira-o com uma corda: atravessa dois e traz o primeiro até ela |
 | Arma: Chicote | Apanhar de longe e em volta. **Chicote de água**: Estala de longe e deixa todos Molhados; o 3º golpe enrola um e atrasa-o; **Corrente da âncora**: Roda a âncora em volta; quem está Molhado é atirado ao chão, com Atordoamento |
 | Arma: Adagas | Golpes curtos em quem já está Molhado. **Adagas**: Três cortes curtos; em quem está Molhado, o terceiro é crítico certo; **Adagas de gelo**: Atira duas de cada vez. Dão Lentidão, e a água nelas volta a gelar na mão |
-| Arma: Orbe | Magia: a água anda com o rio. **Orbe da maré** (golpe-assinatura): Uma onda curta: empurra 2 m na cheia, puxa 2 m na vazante; **Orbe da tempestade**: Um raio curto que salta para mais 2 pessoas; em quem está Molhado, dá Paralisia |
+| Arma: Orbe | Magia: a água anda com o rio. **Orbe da cheia** (golpe-assinatura): Uma onda curta: empurra 2 m na cheia, puxa 2 m na vazante; **Orbe da tempestade**: Um raio curto que salta para mais 2 pessoas; em quem está Molhado, dá Paralisia |
 | Armadura | **Pele de enguia**: Na vazante, anda 15% mais depressa; **Escama**: Na cheia, não tropeça |
 
 ## Bruxa do Fogo
@@ -116,34 +116,33 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | O que a Rezadeira diz | "Estás riscado." |
 | Atributo e elementos | Comando; frio, osso, raio |
 | No grupo | O chefe: marca um, e todos os outros batem mais nele |
-| Corpo e silhueta | masculino; tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, livro de maldições aberto nas mãos |
+| Corpo e silhueta | masculino; tonsura, sobrepeliz branca até o joelho, murça curta nos ombros, cruz de madeira ao peito, livro de contas comprido e estreito, de capa clara, aberto nas mãos |
 | Rol | **Assento**: Assenta quem está à frente, até 5. Quem cai assentado levanta-se e trabalha 4 s por ponto; **Recolha**: Recolhe todos os assentos à vista: 6 de frio por ponto, e o assento acaba; **Leitura do rol**: Lê o rol em voz alta por 8 s: todo assentado à vista ganha 1 ponto a cada 2 s |
 | Tulha | **Embargo**: Embarga a ferramenta de uma pessoa por 6 s: ela fica com Fraqueza, ele com um escudo; **Mesma casa**: Duas pessoas a até 8 m contam como uma casa só: metade do que fere uma fere a outra |
 | Ultimates | **Dia de São Miguel** (vira a horda): Por 8 s todos à vista ficam com 5 assentos, e quem cai assentado trabalha o dobro do tempo. *Grão a cair numa tulha, cada vez mais depressa, e o rol lido em voz alta*; **A tulha** (invoca algo enorme): Uma caixa de grão do tamanho de um carro, de madeira, com a cruz do cabido na tampa, cai no campo e engole quem encosta, até 3; abre-se ao fim de 6 s, e eles saem do lado dele. *Um baque que apaga o resto, e a tampa a bater* |
 | Arma: Cetro | Bater em quem já está assentado. **Cetro**: Quem está assentado leva 1 golpe a mais; **Cetro de raios**: Um raio curto que sai da cruz e corre por todos os assentados a até 5 m |
-| Arma: Livro de maldições | Marcar de longe, sem tocar. **Livro de maldições** (golpe-assinatura): Lê a maldição de quem ele mira: fere de longe, e cada golpe é 1 Assento; **Livro acorrentado**: Roda o livro pela corrente, com capa de ferro: quem apanha fica com 1 Assento |
+| Arma: Livro de maldições | Marcar de longe, sem tocar. **Livro de maldições** (golpe-assinatura): Lê a maldição da casa de quem ele mira: fere de longe, e cada golpe é 1 Assento; **Livro de ferro**: Roda o livro pela correia, com capa de ferro: quem apanha fica com 1 Assento |
 | Arma: Martelo | Pancada que passa de um para outro. **Martelo**: O segundo golpe fere o que o primeiro não feriu; **Martelo de guerra**: Bate no chão: uma onda de 2,4 m à frente, e quem tem 3 assentos cai |
 | Arma: Besta | Um tiro certo, ou três de uma vez. **Besta**: Um virote; se a pessoa tem 5 assentos, atravessa-a; **Besta de três virotes**: Três virotes em leque, cada um 1 Assento; armar demora |
 | Armadura | **Sobrepeliz**: Quem está assentado bate 10% mais fraco; **Murça de chapa**: Cada assento recolhido dá um escudo |
 
 ## Caçador Sombrio
-**Abre um trilho no escuro, e os que se perderam no mato cercam a presa por ele.** Nuno Carvalhal, 44 anos. O guarda da mata de caça do senhor. No inverno da fome a gente entrou no mato para comer; ele virou as marcas das árvores, e ninguém achou a saída.
+**Abre um trilho no escuro, e os que se perderam no mato cercam a presa por ele.** Nuno Teixedo, 44 anos. O guarda da mata de caça de um senhor que já morreu. No inverno passado, a gente do vale entrou no mato com fome. Ele foi atrás, virou as marcas das árvores, e ninguém achou a saída.
 |  |  |
 |---|---|
 | Recurso | **Ferros, 8 na aljava.** Ganha: passar por cima dos que ficaram no chão ou em quem caiu; um golpe pelas costas devolve 1; sem nenhum, volta 1 a cada 2 s. Gasta: cada habilidade gasta 1 a 3, e eles ficam onde acertaram |
-| História | Proposta do Estúdio de Jogos, a confirmar pelo Roteirista do Estúdio de Personagens |
-| Quem o serve | Um trilho levanta até 3 corpos. São os perdidos: correm em matilha, cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se |
+| Quem o serve | Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa caçada: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se |
 | Como toma a cidade | Entra sozinho de noite, por cima do muro, e deixa o trilho. Os perdidos seguem-no e desfazem a tranqueira por dentro; as armadilhas fecham as ruas, e um tiro corta a corda do sino |
-| Quer da vila | Que Vilar volte a ser mato: sem gente, a caça volta, e tudo é couto dele |
-| A vilania | Sabia o caminho de cor, e ouviu-os chamar três noites. Diz que guardava a caça |
+| Quer da vila | Que Vilar volte a ser mato: sem gente, a caça volta, e ninguém lhe lembra que a mata não é dele |
+| A vilania | Seguiu-os três dias, sem se mostrar, e virava outra vez cada marca que eles endireitavam. Diz que guardava a caça |
 | O que a Rezadeira diz | "A tua casa é por ali." |
 | Atributo e elementos | Força; osso, podridão, frio |
 | No grupo | A ponta: entra por trás, derruba quem mais fere, e as armadilhas dele guardam o grupo |
 | Corpo e silhueta | masculino; agachado, capuz curto em bico, pele de lobo num ombro só, capa rasgada pela cintura, aljava baixa na anca e armadilhas penduradas no cinto; luz de luar, branca |
 | Caminhos | De longe: a mais de 6 m fere mais; a menos de 3 m, menos; Pelas costas: as costas ferem o dobro; de frente, metade; Armadilheiro: cada armadilha fecha duas vezes, e o golpe dele fere menos |
-| Tiro | **Flecha que atravessa**: Uma flecha de 12 m que passa por todos e deixa um ferro atrás de cada um; **Chuva de flechas**: Atira para o alto: por 2 s caem flechas em 3 m, e os ferros ficam ali; **Flecha de cova**: Uma flecha com terra de cova: Veneno em 2 m, por 6 s |
+| Tiro | **Flecha que atravessa**: Uma flecha de 12 m que passa por todos e deixa um ferro atrás de cada um; **Chuva de flechas**: Atira para o alto: por 2 s caem flechas em 3 m, e os ferros ficam ali; **Flecha envenenada**: Uma flecha com suco de erva venenosa: Veneno em 2 m, por 6 s. Não passa de pessoa a pessoa |
 | Sombra | **Nas costas**: Some e aparece atrás da pessoa mirada, a até 7 m. O golpe seguinte é pelas costas, e ela fica Vulnerável; **Salto atrás**: Salta 5 m para trás e deixa uma armadilha onde estava; **Sumir**: Por 3 s ninguém o vê, e quem lhe batia bate no perdido mais perto. Atacar acaba com isto |
-| Trilho | **Trilho dos perdidos**: Risca um trilho de 10 m: até 3 corpos levantam-se e correm por ele até à presa; **Soltar a matilha**: Por 5 s os perdidos largam tudo e vão à mesma presa, 40% mais fortes; ela fica com Fraqueza |
+| Trilho | **Trilho dos perdidos**: Risca um trilho de 10 m: até 3 perdidos levantam-se, um por corpo, e correm por ele até à presa; **A batida**: Por 5 s os perdidos largam tudo e vão à mesma presa, 40% mais fortes; ela fica com Fraqueza |
 | Armadilha | **Armadilha de urso**: Uma armadilha grande que ninguém vê: prende o primeiro que a pisa e quem está a 2 m; **Laço**: Atira um laço de corda: aperta e junta até 4 pessoas no mesmo ponto |
 | Ultimates | **Noite de caça** (apaga a luz): Por 9 s faz-se noite: ninguém o vê, e todo golpe dele conta como pelas costas. *A luz foge para as bordas da tela, um bicho cala-se, e só se veem os olhos deles*; **Mil flechas** (enche o céu): Por 6 s o céu inteiro dispara em 7 m, e no fim todos os ferros voltam para a aljava. *Um assobio só, muito comprido, e a sombra das flechas chega antes delas*; **O grande cervo** (invoca algo enorme): Um cervo de osso de 3 m atravessa o campo duas vezes, leva todos nos chifres e larga-os aos pés dele. *Um bramido longe, cascos que chegam, e os chifres passam por cima do capuz dele* |
 | Arma: Arco | Ferir de longe, a andar ou parado. **Arco**: Uma flecha a cada passo: atira a andar. A 3ª na mesma pessoa dá Sangramento; **Arco longo**: Para e puxa até ao fim: a flecha atravessa a fila toda. Quem está a mais de 8 m leva 25% mais |
