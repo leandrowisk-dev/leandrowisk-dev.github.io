@@ -5,6 +5,23 @@
 Lista única. Substitui a seção 14 do `gdd.md`. Toda pessoa, animal e lacaio do jogo é feito lá; o jogo só usa o que chega pronto.
 A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; aqui está só o que o jogo precisa.
 
+## Só o essencial (2026-12-25, pedido do usuário): vale sobre tudo o que está abaixo
+| # | O quê | Etapa |
+|---|---|---|
+| 1 | `drink` e o frasco da poção | B1a |
+| 2 | `staff_bolt` | B1b |
+| 3 | Pinturas a escolher pelo usuário: Do Claustro e Foice | B1b, 3 |
+| 4 | Varinha, com `wand_1` e `wand_2` | 2v |
+| 5 | Marinha, a Corredeira | B1b em diante |
+| 6 | Mercador, ferreiro e quem dá missões, no corpo do lacaio | B3, B4 |
+| 7 | Uma armadura com pano próprio | 3 |
+| 8 | Lobo | R3 |
+| 9 | Gralha | R3 |
+
+**Acabar e parar:** Livro Proibido (só modelo), `hit` do Egas, conceito do Couro da Cova.
+**Em pausa:** Senhorinha, Brás, Elvira, Garcia, Mécia, mais rendições, cão, ovelha, javali, variantes de arma, peças soltas, únicos, segunda armadura com pano, objetos da outra mão, Gigante, as outras Ultimates e `sink`, as outras cinco classes, retoques e trabalho.
+**Cancelado:** níveis 2 a 6 de visual, `clap_*`, `attack_light_*`.
+
 ## Armas novas do Necromante (2026-12-25): primeiro o desenho
 Os desenhos por fazer estão em [livro/conceitos.md](livro/conceitos.md), por ordem: Varinha, Grimório, Rolo dos mortos, Candeia, Relicário.
 | O quê | Pedido | Leva |
