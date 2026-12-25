@@ -119,6 +119,6 @@ Na T-pose a vara está deitada para a frente, na palma. No `_mixamo.fbx` ela vai
 - **Leve:** a lista azul tem a beira serrilhada de perto; o rosto é simples; a fita da touca é um fio.
 - Vista por baixo ou muito de lado, vê-se o escuro entre a ponta das costas e a saia.
 
-## Dúvidas para o Designer
-- O pé da vara no `attack` pode ficar em (-640, 1175, 1080) no 12 e (-500, 789, 1080) no 19?
-- No `call_group`, a palma direita pode ficar em (-245, -330, 1390)?
+## Decidido pelo Diretor (2026-12-25)
+- O pé da vara no `attack` fica em (-640, 1175, 1080) no 12 e (-500, 789, 1080) no 19.
+- No `call_group`, a palma direita fica em (-245, -330, 1390).

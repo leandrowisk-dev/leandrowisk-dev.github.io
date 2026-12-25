@@ -32,9 +32,15 @@
     },
     "materiais": {
       "inicio": "2026-12-25T09:15:09+00:00",
+      "estado": "aprovado",
+      "nota": "Lã, linho, couro, madeira e ferro, cheia e leve",
+      "fim": "2026-12-25T11:07:06+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-25T11:07:06+00:00",
       "estado": "em_andamento",
-      "nota": "Pintando: lenço açafrão, saia azul, couro, madeira e ferro"
+      "nota": "Oito ações: golpe com a aguilhada e assobio para chamar o grupo"
     }
   },
-  "atualizado": "2026-12-25T09:15:09+00:00"
+  "atualizado": "2026-12-25T11:07:06+00:00"
 }
