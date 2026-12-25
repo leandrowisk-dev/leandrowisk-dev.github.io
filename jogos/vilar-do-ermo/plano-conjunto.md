@@ -154,3 +154,8 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **Luz:** Vara, emissiva do próprio `.glb`, `#3DFFC4` (3,0 nos níveis 1 a 4; 4,0 no 5) e `#9A4DFF` (3,5) no 6. Cilício, `niveis/peito_b_luz.jpg` só no 5 (`#3DFFC4`, 2,0) e no 6 (`#9A4DFF`, 2,5). Como ligar: `kits/LEIA.md`, "Segunda família"; não conferido na Godot.
 - **Contas:** linha vestida 29 714 triângulos; pior mistura 29 916 em 7 desenhos; com `carta.glb`, 29 990 em 8. A carta só sobre o Cilício e o peito 0.
 - **Trocar também:** `arma_t4` e `arma_t5` retocadas. A caminho: `corpo.glb` leve sem furos no ombro e na nuca, e depois a Gadanha.
+
+**Já no jogo (2026-12-25):** segundos golpes, recuo da Sancha, flecha, linha Do Claustro (a Vara carrega, mas só cai na fatia 2), `arma_t4` e `arma_t5`.
+- **A caminho, tudo com os mesmos nomes de arquivo; trocar quando avisarem:** Barra, Sandálias, `corpo.glb` e níveis 3 e 6 Do Claustro uns 15% menos claros.
+- **Peso combinado:** Gadanha com 512 no máximo e a mesma imagem onde o nível não muda (o `LEIA.md` dirá qual). Soeiro, Dórdia e Egas leves até 1,2 MB cada; se pesar, dizer que ação dispensar.
+- **Rendição** (`yield`, `yield-loop` de Maria, Sancha e Guiomar): em revisão lá, não ligar antes do aviso. A volta ao `idle-loop` é **sem mistura**, senão a arma voa do chão para a mão; os três caminhos estão em cada `animacao.md`.
