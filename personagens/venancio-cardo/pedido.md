@@ -58,3 +58,4 @@
 - 2026-12-25 — Pedido do jogo (visto na Godot): na `attack_3`, 0,35 a 0,60 s, de costas, a barra clara da capa do corpo sai por cima do Cilício (`peito_t1b`) no ombro direito. Corrigir na peça; não mexer nas imagens dos níveis.
 - 2026-12-25 — Revisor: Matraca APROVADA. Os `corpo.glb` com `sec_matraca_1` entram. No inventário, mostrá-la fechada. Por fazer: imagem de luz virada nas versões cheias da Matraca e da Gadanha.
 - 2026-12-25 — Pega curta, seis ações: `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `clap_1` e `clap_2` (estalo a 0,35 s, ciclo 0,60), `clap_strong` (0,45 s). Os cortes `attack_light_1` a `4` ficam para a Raspadeira.
+- 2026-12-25 — O usuário viu as armas novas: "A gadanha deveria ser uma foice" e não gostou da Matraca. A Matraca sai do jogo, com os três estalos; a Gadanha passa a Foice, com lâmina em meia-lua. Ficam idle_light, walk_light e run_light, para qualquer arma curta.

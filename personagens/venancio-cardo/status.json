@@ -13,10 +13,9 @@
       "fim": "2026-12-22T16:02:49+00:00"
     },
     "designer": {
-      "inicio": "2026-12-22T15:59:07+00:00",
-      "estado": "concluido",
-      "nota": "Textos e prompts no visual final, com um prompt por kit",
-      "fim": "2026-12-22T16:06:49+00:00"
+      "inicio": "2026-12-25T13:03:35+00:00",
+      "estado": "em_andamento",
+      "nota": "Foice: lâmina nova, em meia-lua"
     },
     "modelador": {
       "inicio": "2026-12-25T10:38:15+00:00",
@@ -42,9 +41,9 @@
       "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-25T12:02:17+00:00",
+      "inicio": "2026-12-25T13:03:35+00:00",
       "estado": "em_andamento",
-      "nota": "Pega curta: parado, andar, correr e três estalos da Matraca"
+      "nota": "Arma curta: parado, andar e correr"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -52,6 +51,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T12:02:17+00:00",
+  "atualizado": "2026-12-25T13:03:35+00:00",
   "rodada": 15
 }

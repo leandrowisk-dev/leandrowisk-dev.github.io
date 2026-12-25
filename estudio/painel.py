@@ -192,8 +192,7 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
                 tarefas.append((opcoes[-1], arq, destino / "kits" / f"{ident}.json"))
         encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
     linhas = ([{"nome": "Kit completo", "niveis": niveis}] + _segunda_linha(pasta, destino, encaixes, tarefas)
-              + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "gadanha", "Gadanha", 20)
-              + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "matraca", "Matraca", 30))
+              + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "gadanha", "Foice", 20))
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
@@ -230,7 +229,7 @@ def _segunda_linha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, t
 def _arma_nova(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list, niveis: list,
                id_: str, rotulo: str, soma: int) -> list:
     """Armas do livro (kits/<id>.py, kits/glb_leve/arma_<id>_t1.glb + niveis/): só a arma troca.
-    Na página o número da peça é soma + nível: gadanha 21 a 26, matraca 31 a 36."""
+    Na página o número da peça é soma + nível: a foice (ficheiros arma_gadanha) vai de 21 a 26."""
     leve = pasta / "kits" / "glb_leve"
     base, enc = leve / f"arma_{id_}_t1.glb", next((x for x in encaixes if x["id"] == "arma"), None)
     if not base.exists() or not enc:
