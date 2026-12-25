@@ -35,7 +35,7 @@ fita clara fecha-lhe o contorno.
 - **Vinho #602333**, crista #753142, vale #33101C (design #93455A, #B0647A, #4B202E): com a luz do estúdio o tom do design lê-se rosa.
 - **Forro de lã clara cosida**, e não caracol de cordeiro: pedido do Diretor.
 - **Estanho #99958A**, rugosidade 0,55 (design #B9B8B2 e 0,40): estourava em branco. O arco continua a ser a parte clara do peito.
-- **Haste de freixo #806441** (design #8A6238), menos laranja. **Riscas #837E72** (design #C6C2B4).
+- **Haste de freixo #806441** (design #8A6238), menos laranja. **Riscas #B4AFA2** (design #C6C2B4).
 
 ## A leve não é a cheia reduzida
 Pintada de novo a 512, a partir da malha leve: sem trama nem pesponto fino; grão da pedra e riscos de cinzel maiores; cravos e botões pintados, porque ali não têm malha.

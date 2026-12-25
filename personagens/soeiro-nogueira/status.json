@@ -38,9 +38,10 @@
     },
     "animador": {
       "inicio": "2026-12-24T21:53:10+00:00",
-      "estado": "em_andamento",
-      "nota": "Andar de joelho duro, golpe de vara, ordem e queda"
+      "estado": "correcao",
+      "nota": "Sete ações aprovadas; ataque ganha peso"
     }
   },
-  "atualizado": "2026-12-24T21:53:10+00:00"
+  "atualizado": "2026-12-25T06:30:09+00:00",
+  "rodada": 2
 }
