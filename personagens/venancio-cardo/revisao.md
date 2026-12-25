@@ -266,3 +266,34 @@ cinco lados e em três ações, e de nove poses de golpe. Usei os arquivos do co
 
 **Rodada 2 — 2026-12-25: APROVADO.** Nível 3 branco, nível 4 dourado: a 52° e 64 px já não se confundem, parado de seis lados, a correr e no golpe. A diferença média entre os dois subiu de 5 a 7 para 7 a 13; fica abaixo do alvo de 10 em três lados (7,4, 8,2 e 8,9), onde a lâmina ocupa poucos pontos, mas neles a cor muda mais do que entre o 1 e o 2, e o olho separa-os. Do 2 e do 5 o nível 3 difere 14 ou mais.
 Desenho e `LEIA.md` acertados. Confirmei o roçar de 0,01 s do cabo na saia entre os quadros 5 e 6 da `attack_1`, que a minha medida por quadros inteiros não via: os cajados `arma_t0` e `arma_t1b` fazem o mesmo, é da ação.
+
+## Matraca — 2026-12-25
+
+**Veredito:** APROVADO. Nada a corrigir no que o jogo usa. Há um erro na luz da versão cheia (observação 1), que hoje ninguém acende.
+
+| Item | Status | Observação |
+|---|---|---|
+| Malha | ✅ | 3 914 e 1 366 triângulos; sem faces degeneradas nem viradas. Todos os sólidos fechados, fora o couro da pega, na cheia, que tem bordas soltas e não se nota |
+| Tábuas, de 0 a 62° | ✅ | Não se cruzam em nenhum dos 12 ângulos medidos. Só se toca o que está dentro da dobradiça. Abaixo de 0 entram uma na outra, como o `LEIA.md` avisa |
+| Mão | ✅ | Os dedos fecham na pega como no báculo; o mindinho roça o pomo da cheia 0,4 mm |
+| Osso `sec_matraca_1` | ✅ | É o 92.º, filho de `RightHand`. Contra o commit, nos dois `corpo.glb`: malha, pesos, imagens, 10 ações e os 91 ossos de antes são iguais byte a byte |
+| `acoes_novas.py anexar` | ✅ | As 26 ações, em 9 instantes cada: as mesmas poses, diferença 0 |
+| Kits 1 a 6 e Do Claustro | ✅ | As peças têm os mesmos 91 ossos, na mesma ordem e com as mesmas matrizes: vestem como antes |
+| Parado e a andar, a 0, 58 e 62° | ✅ | Nada corta. Mais justo: 25 mm à ombreira do kit 3, aberta, a andar. Bate com o `LEIA.md` |
+| Outras ações de hoje, fechada | ✅ | `hit`, `turn_l`, `turn_r`, `dash`, `death`, `summon`, `order` e `cast` também não cortam nada (leve, 1 quadro em 3) |
+| Seis níveis | ✅ | Montados pela tabela do `LEIA.md`: as oito imagens existem e cada nível sai como descrito. Fechada, a 52° e 17 mm por ponto, os pares mais parecidos diferem 14 ou mais (em 255); em ícone de 64 px, 18 ou mais |
+| V ao abrir | ✅ | Lê-se dos quatro lados. Aberta, por dentro, os níveis 1 a 4 são iguais de propósito: no inventário, mostrá-la **fechada** |
+| Luz do 5 e do 6, leve | ✅ | Só nas faces de dentro. Verde-água só no 5 |
+| Aspeto | ✅ | Veio na madeira, grão no couro, quina gasta. Não parece plástico |
+| Documentos, licença, caminhos | ✅ | Números, pesos (461 KB) e folgas conferem. Registada como CC0. Nenhum caminho de máquina |
+
+### Observações (não bloqueiam)
+1. **[Modelador] Luz da cheia de pernas para o ar, `glb/arma_matraca_t1.glb` e também `glb/arma_gadanha_t1.glb`.** A imagem de luz está virada na vertical em relação à cor. Com a força a 0 não se nota, mas quem a acender vê a pega e a tábua de fora a brilhar, e as faces de
+   dentro quase apagadas. Na Gadanha escapou-me na revisão anterior. As leves estão certas. → Gravar sem `vira=True` em `matraca.py` (`gerar`) e em `gadanha.py` (o `por_luz` da cheia). Conferir: com força 3, só acende o lado de dentro (na Gadanha, só a escrita).
+2. **[Modelador] `LEIA.md`, "fechada não se vê luz nenhuma":** vê-se um fio de 2 a 3 mm na fresta entre as tábuas, de perto. Fica bem; falta dizê-lo.
+3. **[Modelador]** Na leve, a imagem de luz chama-se `arma_gadanha_luz`: nome herdado, sem efeito na imagem.
+4. **[Materiais]** De muito perto, os cantos de aço e de ouro (3 e 4) mostram o veio da madeira. À distância do jogo não se vê.
+
+**Como olhei.** Leitura direta dos `.glb` e cruzamento de malhas por computador, com os kits 1 a 6 e a Do Claustro: `walk-loop` quadro a quadro na cheia e de 2 em 2 na leve; `idle-loop` de 6 em 6 e de 2 em 2. Renders próprios da leve nos seis níveis, no jogo de quatro lados, em ícone e de perto na mão; da
+cheia, só o nível 1.
+**Não verifiquei:** os golpes e a corrida próprios, que não existem; a tabela do arco do braço direito; a corrida e os `attack_1` a `attack_3`, que só medi por alto na leve; `osso_na_cena`; refazer a peça ou os níveis com o `matraca.py`; engine nenhuma.

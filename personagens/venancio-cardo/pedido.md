@@ -55,3 +55,5 @@
 - 2026-12-25 — Revisor: Gadanha, tudo certo menos a cor do nível 3, que de longe parece o 4. Diretor: dorso do 3 em aço, latão só na argola e no sino.
 - 2026-12-25 — Revisor, rodada 2: Gadanha APROVADA, seis níveis.
 - 2026-12-25 — Matraca modelada, cheia e leve, seis níveis. Vai ao Revisor. Os dois `corpo.glb` com o osso novo só entram depois da aprovação.
+- 2026-12-25 — Pedido do jogo (visto na Godot): na `attack_3`, 0,35 a 0,60 s, de costas, a barra clara da capa do corpo sai por cima do Cilício (`peito_t1b`) no ombro direito. Corrigir na peça; não mexer nas imagens dos níveis.
+- 2026-12-25 — Revisor: Matraca APROVADA. Os `corpo.glb` com `sec_matraca_1` entram. No inventário, mostrá-la fechada. Por fazer: imagem de luz virada nas versões cheias da Matraca e da Gadanha.
