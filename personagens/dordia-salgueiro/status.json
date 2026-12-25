@@ -32,9 +32,10 @@
     },
     "materiais": {
       "inicio": "2026-12-25T00:00:52+00:00",
-      "estado": "em_andamento",
-      "nota": "Linho do véu, lã do vestido, listras"
+      "estado": "aprovado",
+      "nota": "Linho fiado do véu, listras, lã, vela e tabuinhas",
+      "fim": "2026-12-25T02:31:55+00:00"
     }
   },
-  "atualizado": "2026-12-25T00:00:52+00:00"
+  "atualizado": "2026-12-25T02:31:55+00:00"
 }

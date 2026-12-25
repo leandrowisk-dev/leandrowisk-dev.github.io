@@ -37,7 +37,8 @@ ARMAS = ("machado", "foice", "cunha", "martelo", "tenaz", "tenaz_b", "pa", "forc
          "funda", "pedra", "arco", "corda", "flecha")      # peças que se afastam do corpo: a oclusão delas é só delas
 QUALI = {"cheia": dict(cor=93, normal=95, orm=90), "leve": dict(cor=93, normal=94, orm=92)}
 # final do nome de cada imagem (o começo é o slug, com _leve na leve)
-IMAGENS = dict(cor="cor.jpg", normal="normal.jpg", orm="orm.jpg", rugosidade="rugosidade.jpg", metal="metal.png")
+IMAGENS = dict(cor="cor.jpg", normal="normal.jpg", orm="orm.jpg", rugosidade="rugosidade.jpg", metal="metal.png", emissao="emissao.jpg")
+FORCA_EMISSAO = 1.2                              # a chama da Dórdia: com 4 estourava e saía branca. Só vale para quem tem *_emissao.jpg
 
 
 def diz(*a):
@@ -51,6 +52,11 @@ def nome(slug, versao):
 def mapas(slug, versao):
     """Pasta com os mapas finais de uma versão."""
     return TRABALHO / "final" / slug / versao
+
+
+def tem_emissao(pasta):
+    """A emissão é opcional: só existe em quem tem chama (EMISSAO = True no materiais.py do personagem)."""
+    return bool(list(pathlib.Path(pasta).glob("*_" + IMAGENS["emissao"])))
 
 
 def imagem(pasta, papel):
@@ -97,7 +103,7 @@ def ligar(alvo, pasta, fbx=False):
         i = N.new("ShaderNodeTexImage")
         i.name = papel
         i.image = bpy.data.images.load(str(imagem(pasta, papel)), check_existing=True)
-        i.image.colorspace_settings.name = "sRGB" if papel == "cor" else "Non-Color"
+        i.image.colorspace_settings.name = "sRGB" if papel in ("cor", "emissao") else "Non-Color"
         i.location = (-700, y)
         return i.outputs["Color"]
     L.new(img("cor", 400), b.inputs["Base Color"])
@@ -105,6 +111,9 @@ def ligar(alvo, pasta, fbx=False):
     nm.location = (-300, -200)
     L.new(img("normal", -200), nm.inputs["Color"])
     L.new(nm.outputs[0], b.inputs["Normal"])
+    if tem_emissao(pasta):
+        L.new(img("emissao", 700), b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = FORCA_EMISSAO
     if fbx:
         L.new(img("rugosidade", 100), b.inputs["Roughness"])
         L.new(img("metal", -500), b.inputs["Metallic"])
@@ -130,10 +139,10 @@ def _trocar_glb(dados, nova):
     papel = {}
     for m in j["materials"]:
         p = m.get("pbrMetallicRoughness", {})
-        for k, t in (("cor", p.get("baseColorTexture")), ("orm", p.get("metallicRoughnessTexture")), ("normal", m.get("normalTexture"))):
+        for k, t in (("cor", p.get("baseColorTexture")), ("orm", p.get("metallicRoughnessTexture")), ("normal", m.get("normalTexture")), ("emissao", m.get("emissiveTexture"))):
             if t:
                 papel[j["images"][j["textures"][t["index"]]["source"]]["bufferView"]] = k
-    if sorted(papel.values()) != ["cor", "normal", "orm"]:
+    if sorted(set(papel.values()) - {"emissao"}) != ["cor", "normal", "orm"]:
         raise ValueError(f"esperava um material com cor, normal e orm; achei {sorted(papel.values())}")
     out, vs = bytearray(), j["bufferViews"]
     for i in sorted(range(len(vs)), key=lambda i: vs[i].get("byteOffset", 0)):
@@ -203,7 +212,7 @@ def _trocar_fbx(dados, nova):
     # rodapé: 16 bytes de marca, 4 zeros, zeros até múltiplo de 16 (1 a 16), versão, 120 zeros e marca final
     out += dados[pos:pos + 20]
     out += b"\0" * (16 - len(out) % 16) + dados[-140:]
-    if sorted(achadas) != ["cor", "metal", "normal", "rugosidade"]:
+    if sorted(x for x in achadas if x != "emissao") != ["cor", "metal", "normal", "rugosidade"]:
         raise ValueError(f"imagens achadas no FBX: {sorted(achadas)}; esperava cor, metal, normal e rugosidade")
     return bytes(out)
 
@@ -540,6 +549,7 @@ def pintar(slug, versao, rapido=""):
     Z["perto"], Z["longe"] = perto[ordem], longe[ordem]
     N_ = len(ordem)
     C, R, M, H = np.zeros((N_, 3), np.float32), np.full(N_, .9, np.float32), np.zeros(N_, np.float32), np.zeros(N_, np.float32)
+    E = np.zeros((N_, 3), np.float32) if getattr(X, "EMISSAO", False) else None      # luz própria: o pintor devolve "emi" (linear) onde há
     X.preparar(info, versao)
     for i, nm in enumerate(info["pecas"]):
         k = np.where(Z["peca"] == i)[0]
@@ -565,6 +575,8 @@ def pintar(slug, versao, rapido=""):
             if not np.isfinite(q[a]).all():
                 raise ValueError(f"{nm}: {a} com valor inválido")
         C[k], R[k], M[k], H[k] = np.clip(q["cor"], 0, 1), q["rug"], q["met"], q["h"]
+        if E is not None and "emi" in q:
+            E[k] = np.clip(q["emi"], 0, 1)
     # --- mapas --------------------------------------------------------------------------
     m = np.zeros((ns, ns), bool)
     m[lin_, col] = True
@@ -597,6 +609,10 @@ def pintar(slug, versao, rapido=""):
     Image.fromarray(u8(T.srgb(cor))).save(f"{b}_cor.jpg", quality=Q["cor"], subsampling=0, optimize=True)
     Image.fromarray(u8(nr * .5 + .5)).save(f"{b}_normal.jpg", quality=Q["normal"], subsampling=0, optimize=True)
     Image.fromarray(u8(orm)).save(f"{b}_orm.jpg", quality=Q["orm"], subsampling=0, optimize=True)
+    if E is not None:
+        e_ = cheio(E, 3)
+        e_[_reduz(longe_.astype(np.float32), ss) > 0] = 0
+        Image.fromarray(u8(T.srgb(e_))).save(f"{b}_emissao.jpg", quality=Q["cor"], subsampling=0, optimize=True)
     # o FBX não lê o ORM: rugosidade e metal em separado (suavidade no alfa do metal, formato da Unity)
     Image.fromarray(u8(orm[..., 1])).save(f"{b}_rugosidade.jpg", quality=Q["orm"], optimize=True)
     su = np.round((1 - orm[..., 1]) * 15) / 15
