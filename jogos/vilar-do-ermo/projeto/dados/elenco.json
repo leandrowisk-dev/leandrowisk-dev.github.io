@@ -6,6 +6,7 @@
       "attack": 0.33,
       "cast": 0.7,
       "attack_blade": 0.3,
+      "staff_bolt": 0.3,
       "attack_1": 0.2,
       "attack_2": 0.2,
       "attack_3": 0.35,
@@ -21,6 +22,8 @@
       "ult_white_night": 0.45,
       "burst": 0.45,
       "order": 0.35,
+      "wand_1": 0.12,
+      "wand_2": 0.12,
       "drink": 0.25,
       "drink_run": 0.25
     },
@@ -29,7 +32,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "8af14da703057314a7120aef0eed43038cc45e95",
+      "commit": "0aad29bae767bd50ae09591f412c09e9f5029ef4",
       "claro": 0.6,
       "enxuto": true,
       "sem": [
@@ -60,6 +63,13 @@
       ],
       "linhas": [
         "b"
+      ],
+      "soltos": [
+        "frasco_vida",
+        "frasco_vida_aberto"
+      ],
+      "imagens": [
+        "frasco_vida_256"
       ]
     },
     "kits": {
@@ -270,6 +280,13 @@
           }
         }
       }
+    },
+    "soltos": {
+      "frasco_vida": "res://elenco/venancio-cardo/frasco_vida.glb",
+      "frasco_vida_aberto": "res://elenco/venancio-cardo/frasco_vida_aberto.glb"
+    },
+    "imagens": {
+      "frasco_vida_256": "res://elenco/venancio-cardo/frasco_vida_256.png"
     }
   },
   "lacaio-do-ermo": {

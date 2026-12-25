@@ -6,21 +6,20 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-25T16:22:55+00:00",
-      "estado": "concluido",
-      "nota": "Regras novas no livro: vida, mana, poção e armas",
-      "fim": "2026-12-25T18:57:01+00:00"
+      "inicio": "2026-12-25T23:35:32+00:00",
+      "estado": "em_andamento",
+      "nota": "Ficha, raridades e Poder: a próxima versão"
     },
     "programador": {
-      "inicio": "2026-12-25T16:22:55+00:00",
+      "inicio": "2026-12-25T23:35:32+00:00",
       "estado": "em_andamento",
-      "nota": "Vida, mana, poção e esquiva"
+      "nota": "Cajado passa a atirar de longe"
     },
     "combate": {
       "inicio": "2026-12-25T15:32:02+00:00",
       "estado": "concluido",
-      "nota": "Recomendação pronta: perto, média e longe nas 49 armas",
-      "fim": "2026-12-25T15:40:13+00:00"
+      "nota": "Inimigos batem mais forte; nenhum golpe tira quase metade da vida",
+      "fim": "2026-12-25T23:35:32+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -31,9 +30,9 @@
     "testador": {
       "inicio": "2026-12-25T07:56:38+00:00",
       "estado": "concluido",
-      "nota": "327 testes sem falha; página abre em 20 s",
-      "fim": "2026-12-25T12:11:47+00:00"
+      "nota": "391 testes sem falha; 60 jornadas do robô, nenhuma travou",
+      "fim": "2026-12-25T23:35:32+00:00"
     }
   },
-  "atualizado": "2026-12-25T18:57:01+00:00"
+  "atualizado": "2026-12-25T23:35:32+00:00"
 }

@@ -31,7 +31,7 @@ func ficha(slug: String) -> Dictionary:
 	return tabela("elenco").get(slug, {})
 
 
-## Onde mora o modelo de um id: "slug" (o corpo), "slug/encaixe/nivel" (uma peça) ou "slug/objeto" (uma flecha).
+## Onde mora o modelo de um id: "slug" (o corpo), "slug/encaixe/nivel" (uma peça) ou "slug/objeto" (uma flecha, um ícone).
 ## De outra linha: "slug/linha/encaixe/malha", "slug/linha/encaixe/luz" ou "slug/linha/encaixe/nivel/cor" (ou "orm").
 ## Quem joga pede por id: o dia em que o arquivo mudar de pacote, só isto muda.
 func caminho_de(id: String) -> String:
@@ -40,7 +40,7 @@ func caminho_de(id: String) -> String:
 	var onde: String
 	match partes.size():
 		1: onde = f.get("cena", "")
-		2: onde = f.get("soltos", {}).get(partes[1], "")
+		2: onde = f.get("soltos", {}).get(partes[1], f.get("imagens", {}).get(partes[1], ""))
 		3: onde = f.get("kits", {}).get(partes[1], {}).get(partes[2], "")
 		4: onde = f.get("linhas", {}).get(partes[1], {}).get(partes[2], {}).get(partes[3], "")
 		5: onde = f.get("linhas", {}).get(partes[1], {}).get(partes[2], {}).get("niveis", {}).get(partes[3], {}).get(partes[4], "")

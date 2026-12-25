@@ -479,7 +479,7 @@ func teste_arraial_devagar_ninguem_acorda() -> void:
 	confere(not a.parados.fase == Bando.Fase.ACORDADO, "acordaram no baú")
 	var peca: Dictionary = (j.heroi.bolsa + j.despojos.no_chao.map(func(n: Dictionary) -> Dictionary: return n["item"]))[0]
 	confere(peca["raridade"] in ["lavrado", "reliquia"], "peça %s" % peca["raridade"])
-	await _andar(_fora(a, a.raio + 2.0), 0.3, 0.5, 40.0)
+	await _andar(Regiao.em3(Planta.para_fora(a.local, Vector2(11.5, -1.0))), 0.3, 0.5, 60.0)  # sai por onde entrou
 	confere(not a.parados or a.parados.fase != Bando.Fase.ACORDADO, "acordaram na saída")
 	await _fechar()
 

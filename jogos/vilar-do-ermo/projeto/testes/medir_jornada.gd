@@ -40,6 +40,7 @@ func _ready() -> void:
 		var g: Dictionary = (_j.conquistas[l] as Conquista).golpes
 		var soma: float = maxf(g.values().reduce(func(s: float, v: Variant) -> float: return s + float(v), 0.0), 1.0)
 		_habitos.append([l, _j.mundo.habito, roundi(100.0 * float(g.get("estalar", 0)) / soma), roundi(100.0 * float(g.get("lacaios", 0)) / soma), roundi(100.0 * float(g.get("golpe", 0)) / soma)]))
+	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void: _goles.append([snappedf(_j.tempo, 1.0), _onde()]))
 	Eventos.grupo_vencido.connect(func(id: String) -> void:
 		if id.ends_with("_chefe"):
 			_marcar("%s chefe" % id.trim_suffix("_chefe"), true))
@@ -52,9 +53,9 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "classes.necromante"]:
 			if ajuste.begins_with(t + ":"):
-				tabela = t
+				tabela = t.replace(".", "/")
 				ajuste = ajuste.trim_prefix(t + ":")
 		var caminho := ajuste.get_slice(":", 0).split("/")
 		var onde: Dictionary = Dados.tabela(tabela)
@@ -115,6 +116,25 @@ var _coluna := ""
 var _na_coluna := 0
 var _habitos: Array = []
 var _calor_antes := 100
+## [segundo, onde] de cada gole; cidade -> poções ao chegar ao chefe; a maior espera sem ninguém cair [segundos, x, z, onde, até quando].
+var _goles: Array = []
+var _no_chefe := {}
+var _espera: Array = [0.0]
+var _sem_queda := 0.0
+## Segundos de luta, e quantos deles sem mana para o Estilhaço.
+var _em_luta := [0.0, 0.0]
+
+
+func _contar_recursos(caiu: bool) -> void:
+	var c := _j.conquista_aqui()
+	if c and c.etapa == Conquista.Etapa.CHEFE and not _no_chefe.has(c.planta.id):
+		_no_chefe[c.planta.id] = (_j.frade as Frade).pocoes
+	_sem_queda = 0.0 if caiu else _sem_queda + 1.0 / 60.0
+	if _sem_queda > _espera[0]:
+		_espera = [snappedf(_sem_queda, 0.1), roundi(_j.frade.position.x), roundi(-_j.frade.position.z), _onde(), roundi(_j.tempo)]
+	if _j.sem_luta < 0.1:
+		_em_luta[0] += 1.0 / 60.0
+		_em_luta[1] += 1.0 / 60.0 if (_j.frade as Frade).mana < 25.0 else 0.0
 var _pior := 100.0
 
 
@@ -128,6 +148,11 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_saiu = {}
 	_na_coluna = 0
 	_habitos = []
+	_goles = []
+	_no_chefe = {}
+	_espera = [0.0]
+	_sem_queda = 0.0
+	_em_luta = [0.0, 0.0]
 	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
 	add_child(_j)
 	_p = (load("res://testes/piloto_mundo.gd" if op["lugares"] == "0" else "res://testes/piloto_lugares.gd") as GDScript).new()
@@ -149,6 +174,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		_pior = minf(_pior, 100.0 * _j.frade.vida / _j.frade.vida_maxima)
 		await get_tree().physics_frame
 		_contar_luta()
+		_contar_recursos(_j.quedas != antes)
 		trava = trava + 1.0 / 60.0 if _j.quedas == antes and _j.sem_luta > 1.0 else 0.0
 		antes = _j.quedas
 		if trava > 150.0:
@@ -158,8 +184,14 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	var a := _j.atividades.aqui()
 	if trava >= 150.0 and a:
 		print("TRAVOU NO LUGAR %s: %s, '%s', botão '%s', lacaios %s" % [a.id, Atividade.Estado.keys()[a.estado], a.frase(), _j.uso_aqui(), _j.lacaios.map(func(l: Lacaio) -> String: return "%s posto %s pronto %s" % [l.position.snappedf(0.1), l.posto.snappedf(0.1) if l.posto != Vector3.INF else "-", l.pronto])])
+	if trava >= 150.0:
+		var d := _j.proximo_destino()
+		print("PAROU semente %d em %s: destino '%s' = %s, rumo %s, buscando exército %s, lacaios %d (cheio: %s), santuário mais perto %s, uso '%s', fogo %s, evento %s, preso %s, vida %d, poções %d, tomadas %s" % [semente, _j.frade.position.snappedf(0.1), _j.destino, d, _p.get("_direcao"), _p.get("_buscando"), _j.lacaios.size(), _j.contas_maximas,
+				(_p.call("_marco_mais_perto") as Vector3).snappedf(0.1), _j.uso_aqui(), _j.guerra.fogo.aceso(), _j.regente.agora.frase() if _j.regente.agora and _j.regente.agora.has_method("frase") else _j.regente.agora, _j.frade.preso(), _j.frade.vida, (_j.frade as Frade).pocoes, _j.mundo.conquistas()])
+		print("  rota ", _p.get("_rota"), " no chão ", _j.despojos.no_chao.map(func(n: Dictionary) -> Vector3: return n["onde"]), " vai cortar ", _p.get("_vai_cortar"), " coluna ", _j.coluna.ativa(), _j.coluna.onde() if _j.coluna.ativa() else Vector3.ZERO)
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
+		"goles": _goles, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),

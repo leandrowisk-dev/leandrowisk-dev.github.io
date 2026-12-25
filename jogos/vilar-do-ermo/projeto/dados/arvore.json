@@ -4,7 +4,7 @@
   "ponto_por_nivel": 1,
   "pontos_por_nomes_arrancados_maximo": 3,
   "desfazer_custa": 0,
-  "desfazer_em": "marco",
+  "desfazer_em": "qualquer_lugar_sem_luta",
   "caminhos_por_vez": 1,
   "variacoes_por_habilidade": 1,
   "espacos": [
@@ -168,25 +168,6 @@
    ],
    "produz": []
   },
-  "estilhaco": {
-   "tipo": "habilidade",
-   "galho": "osso",
-   "nivel": 1,
-   "custo": 1,
-   "graus": 3,
-   "gratis": true,
-   "pede": {},
-   "gastos": 0,
-   "nome": "Estilhaço de osso",
-   "papel": [
-    "fere"
-   ],
-   "produz": [],
-   "aproveita": [
-    "congelamento"
-   ],
-   "na_mao": "O tiro dele: alinhar gente e disparar muitas vezes"
-  },
   "estalar": {
    "tipo": "habilidade",
    "galho": "osso",
@@ -251,6 +232,28 @@
     "fere"
    ],
    "produz": []
+  },
+  "estilhaco": {
+   "tipo": "habilidade",
+   "galho": "osso",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {},
+   "gastos": 0,
+   "gratis": true,
+   "nome": "Estilhaço de osso",
+   "papel": [
+    "fere"
+   ],
+   "produz": [
+    "sangramento"
+   ],
+   "aproveita": [
+    "congelamento",
+    "paralisia"
+   ],
+   "na_mao": "Encher com o golpe, gastar aqui, e alinhar dois"
   },
   "cova_antiga": {
    "tipo": "habilidade",
@@ -348,9 +351,9 @@
     "fio_novo": 1
    },
    "gastos": 3,
-   "texto": "Os mortos se erguem a cada 1 s, a até 8 m. Lacaios batem 10% mais, e cada queda feita por eles dá 5 de mana",
-   "custa": "Golpe dele −35%, e gera metade da mana",
-   "como_se_joga": "Anda atrás da fila e aponta",
+   "texto": "O exército se ergue a cada 1 s, e não 3, a até 8 m dele. Lacaios batem 10% mais. Cada queda feita por eles dá 5 de mana",
+   "custa": "O golpe dele tem 35% menos força e gera metade da mana",
+   "como_se_joga": "Anda atrás da fila e aponta. Sem lacaios, a mana seca",
    "regra": {
     "ergue_a_cada_s": 1.0,
     "raio": 8.0,
@@ -371,16 +374,16 @@
     "cinza_fina": 1
    },
    "gastos": 3,
-   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 15 de mana, e o estouro é de fogo, com 20% menos dano",
-   "custa": "Lacaios batem 30% menos, e só 4 se erguem sozinhos: sobra corpo para estourar",
+   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 15 de mana, e o estouro é de fogo, com 20% menos dano. O exército para de se erguer com 4 de pé, para sobrar corpo",
+   "custa": "Lacaios batem 30% menos",
    "como_se_joga": "Derruba o primeiro, estoura o corpo no meio dos outros, repete",
    "regra": {
     "corpo_a_ate_m": 8.0,
     "recarga_s": 3.0,
     "mana": 15,
-    "ergue_ate": 4,
     "estouro_dano_vezes": 0.8,
     "lacaio_dano_vezes": 0.7,
+    "ergue_ate": 4,
     "linha_nao_reabre_s": 8.0
    }
   },
@@ -396,7 +399,7 @@
    },
    "gastos": 3,
    "texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro",
-   "custa": "Dano 75%; o golpe gera metade da mana; lacaios −10%",
+   "custa": "Dano 75%, e o golpe gera metade da mana; lacaios −10%",
    "como_se_joga": "Os lacaios seguram; ele mantém 5 m e alinha três",
    "regra": {
     "alcance": 6.0,
@@ -404,12 +407,12 @@
     "velocidade": 14.0,
     "atravessa": 3,
     "dano_vezes": 0.75,
+    "golpe_gera_vezes": 0.5,
     "linha_fechada": {
      "atravessa": 1,
      "dano_vezes": 0.25
     },
-    "lacaio_dano_vezes": 0.9,
-    "golpe_gera_vezes": 0.5
+    "lacaio_dano_vezes": 0.9
    }
   },
   "mao_pesada": {
@@ -481,18 +484,18 @@
    "graus": 2,
    "pede": {},
    "gastos": 0,
-   "texto": "+9 de vida máxima",
+   "texto": "+9 de vida máxima. No 2º grau, o gole que passa do máximo vira escudo, até 20",
    "efeito": {
     "soma": {
      "vida_maxima": 9
     },
     "no_ultimo": {
-     "quando": "sempre",
+     "quando": "bebeu",
      "faz": [
       {
-       "muda": {
-        "campo": "escudo_da_pocao",
-        "valor": 20
+       "escudo": {
+        "do_que_sobra": true,
+        "teto": 20
        }
       }
      ]
@@ -717,7 +720,9 @@
    "gastos": 4,
    "texto": "+2 de mana por queda feita por lacaio",
    "efeito": {
-    "mana_por_queda_deles": 2
+    "soma": {
+     "mana_por_queda_deles": 2
+    }
    }
   },
   "livro_cheio": {
@@ -771,7 +776,7 @@
     "brasa_guardada": 1
    },
    "gastos": 0,
-   "texto": "O corpo recolhido dá 20% mais mana e dura 2 s a mais",
+   "texto": "Cada corpo que vira mana dá 20% mais; o corpo dura 2 s a mais",
    "efeito": {
     "soma": {
      "mana_do_corpo_pct": 20
@@ -810,14 +815,14 @@
    "forte": "Palha e lã: Ceifeira e Forcado. Brilha em Vilar.",
    "fraco": "Gente do forno resiste a fogo. Chefe sozinho deixa você sem corpos.",
    "arma": {
-    "familia": "vara_de_cinza",
+    "familia": "voz_do_abismo",
     "elemento": "fogo"
    },
    "barra": [
-    "estilhaco",
     "estalar",
-    "cova_antiga",
-    "cortejo"
+    "estilhaco",
+    "cortejo",
+    "cova_antiga"
    ],
    "arvore": [
     "cinza_fina",
@@ -825,10 +830,10 @@
     "voto_pira",
     "cova_antiga",
     "estouro_largo",
+    "estalar",
     "cortejo_curto",
     "cova_de_dois",
     "mao_aberta",
-    "estalar",
     "estalar",
     "livro_cheio",
     "livro_cheio",
@@ -858,14 +863,14 @@
    "forte": "Gente do forno. Brilha nas emboscadas de Pedralva.",
    "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira.",
    "arma": {
-    "familia": "baculo",
+    "familia": "baculo_do_abade",
     "elemento": "frio"
    },
    "barra": [
-    "estilhaco",
     "avancar",
+    "cortejo",
     "estalar",
-    "cortejo"
+    "estilhaco"
    ],
    "arvore": [
     "fio_novo",
@@ -909,9 +914,9 @@
     "familia": "pa_de_cova"
    },
    "barra": [
-    "estilhaco",
     "cova_antiga",
     "estalar",
+    "estilhaco",
     "cortejo"
    ],
    "arvore": [

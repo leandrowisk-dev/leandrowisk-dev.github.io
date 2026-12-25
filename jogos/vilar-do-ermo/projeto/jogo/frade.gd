@@ -43,6 +43,8 @@ var _pocao_volta := 0.0
 var _entre_goles := 0.0
 var _sobra_de_cura := 0.0
 var _esquiva_s := 0.0
+## O da poção, pendurado: some do cinto enquanto está na mão.
+var frasco_no_cinto: Node3D
 var _rumo_da_esquiva := Vector3.ZERO
 var _vida: Dictionary = Dados.tabela("regras")["vida"]
 var _esquiva: Dictionary = Dados.tabela("regras")["esquiva"]
@@ -125,6 +127,8 @@ func aplicar_heroi() -> void:
 		if veste != _vestido.get(encaixe, [0, ""]):
 			_vestido[encaixe] = veste
 			ator.equipar(encaixe, n, veste[1])
+	if frasco_no_cinto == null and not Ator.so_regras and _c["beber"].has("no_cinto"):
+		frasco_no_cinto = ator.pendurar(_c["beber"]["no_cinto"]["id"], _c["beber"]["no_cinto"])
 	mudar_vida(0)
 	_por_mana(0.0)
 	avisar_mana()
@@ -603,7 +607,7 @@ func beber() -> void:
 	_entre_goles = float(p["entre_goles_s"])
 	var cura := roundi(vida_maxima * float(p["cura_pct"]) / 100.0)
 	var passa := vida + cura - vida_maxima
-	var guarda: float = comando.heroi.do_ultimo_grau("brasa_guardada").get("valor", 0)
+	var guarda := float((comando.heroi.do_ultimo_grau("brasa_guardada", "escudo")).get("teto", 0))
 	mudar_vida(cura)
 	if passa > 0 and guarda > 0.0:
 		ganhar_escudo(passa, guarda, float(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_dura_s"]))

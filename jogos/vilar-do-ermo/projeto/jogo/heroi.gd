@@ -104,8 +104,18 @@ func fontes(campo: String) -> Array[Dictionary]:
 		var e: Dictionary = i.get("efeito", {})
 		_por(saida, "arvore", (float((e.get("arvore", {}) as Dictionary).get(campo, 0.0)) + float((e.get("soma", {}) as Dictionary).get(campo, 0.0)) + float(e.get(campo, 0.0) if campo in SOLTOS else 0.0)) * int(nos[id]))
 	_por(saida, "arvore", float(do_momento.get(campo, 0.0)))
+	_teto_da_arvore(saida, campo)
 	saida.append_array(registro.fontes(campo))
 	return saida
+
+
+## Alguns campos têm um teto só para o que vem da árvore: o que passa dele sai das últimas fontes.
+func _teto_da_arvore(em: Array[Dictionary], campo: String) -> void:
+	var resta := float((Dados.tabela("combate")["tetos"]["da_arvore"] as Dictionary).get(campo, INF))
+	for f in em:
+		if f["de"] == "arvore":
+			f["pct"] = minf(float(f["pct"]), resta)
+			resta -= float(f["pct"])
 
 
 ## O Caminho muda a base: o golpe da Procissão vale 65%, e assim por diante.
@@ -246,9 +256,9 @@ func da_passiva(id: String, campo: String) -> float:
 	return float(Arvore.item(id)["efeito"].get(campo, 0.0)) * int(nos[id]) if nos.has(id) else 0.0
 
 
-## O que a passiva dá a mais no último grau: o que está em `muda`. Vazio = ainda não.
-func do_ultimo_grau(id: String) -> Dictionary:
-	return Arvore.item(id)["efeito"]["no_ultimo"]["faz"][0]["muda"] if cheio(id) else {}
+## O que a passiva dá a mais no último grau: o que está em `muda` (ou no `faz` pedido). Vazio = ainda não.
+func do_ultimo_grau(id: String, faz := "muda") -> Dictionary:
+	return Arvore.item(id)["efeito"]["no_ultimo"]["faz"][0][faz] if cheio(id) else {}
 
 
 ## "" = nenhum.
@@ -292,8 +302,8 @@ func no_lugar_de(id: String) -> String:
 	return outro if outro != id else ""
 
 
-## O que falta para escrever mais um grau, em palavras. "" = pode. `no_marco`: só ali se troca o que já está escrito.
-func falta_para(id: String, no_marco := true) -> String:
+## O que falta para escrever mais um grau, em palavras. "" = pode. `pode_refazer`: só fora da luta se troca o que já está escrito.
+func falta_para(id: String, pode_refazer := true) -> String:
 	var i := Arvore.item(id)
 	if cheio(id):
 		return "Já está completo"
@@ -307,16 +317,16 @@ func falta_para(id: String, no_marco := true) -> String:
 	if postos < int(i["gastos"]):
 		var n := int(i["gastos"]) - postos
 		return "Gaste antes mais %d %s na árvore" % [n, "pontos" if n > 1 else "ponto"]
-	if sai != "" and not no_marco:
-		return "Para trocar por este, vá a um Santuário"
+	if sai != "" and not pode_refazer:
+		return "Para trocar por este, saia da luta"
 	if pontos + (custo(sai) if sai != "" else 0) < custo(id):
 		return "Você não tem ponto: suba de nível"
 	return ""
 
 
 ## Escreve um grau. Caminho e variação tomam o lugar do que havia, e o ponto dele volta.
-func escrever(id: String, no_marco := true) -> bool:
-	if not Arvore.existe(id) or falta_para(id, no_marco) != "":
+func escrever(id: String, pode_refazer := true) -> bool:
+	if not Arvore.existe(id) or falta_para(id, pode_refazer) != "":
 		return false
 	var sai := no_lugar_de(id)
 	if sai != "":
@@ -396,22 +406,22 @@ func _por_na_barra_se_couber(id: String) -> void:
 
 
 ## O próximo nó de uma build pronta que os pontos de agora escrevem. "" = nenhum.
-func proximo_da_build(build: String, no_marco := true) -> String:
+func proximo_da_build(build: String, pode_refazer := true) -> String:
 	var quer := {}
 	for id: String in Arvore.builds()[build]["arvore"]:
 		quer[id] = int(quer.get(id, Arvore.de_graca(id))) + 1
-		if grau(id) < int(quer[id]) and falta_para(id, no_marco) == "":
+		if grau(id) < int(quer[id]) and falta_para(id, pode_refazer) == "":
 			return id
 	return ""
 
 
 ## Escreve de uma build pronta tudo o que os pontos alcançam e leva as habilidades dela. Devolve quantos pontos pôs.
-func escrever_build(build: String, no_marco := true) -> int:
+func escrever_build(build: String, pode_refazer := true) -> int:
 	var antes := pontos
-	var id := proximo_da_build(build, no_marco)
+	var id := proximo_da_build(build, pode_refazer)
 	while id != "" and pontos > 0:
-		escrever(id, no_marco)
-		id = proximo_da_build(build, no_marco)
+		escrever(id, pode_refazer)
+		id = proximo_da_build(build, pode_refazer)
 	var barra: Array = Arvore.builds()[build]["barra"]
 	for i in barra.size():
 		if aberta(barra[i]):

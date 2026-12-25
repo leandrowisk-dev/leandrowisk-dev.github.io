@@ -192,3 +192,22 @@ func teste_guardar_e_abrir_de_novo() -> void:
 	confere(not mundo.terreno.fechadas.has("pedralva_t1"), "a tranqueira voltou a fechar")
 	confere(not mundo.estado_mundo.na_nevoa(Vector2(292, -212)), "a névoa voltou")
 	await _fechar()
+
+
+## O que travou o piloto em Pedralva: o rumo lembrado de um lado da quina mandava voltar, e o do outro mandava vir.
+func teste_na_quina_de_uma_casa_o_rumo_de_um_nao_prende_o_outro() -> void:
+	var j := Jornada.nova({"regiao": Regiao.criar(), "semente": 1, "cenario": false})
+	add_child(j)
+	var t := j.terreno as TerrenoMundo
+	for id: String in t.fechadas.keys():
+		if not id.begins_with("pedralva"):
+			t.abrir(id)
+	var alvo := Vector3(117.817, 0, -162.7857)
+	t.rumo(Vector3(131.1, 0, -178.45), alvo)  # alguém passou antes, encostado à casa
+	for de: Vector3 in [Vector3(130.5, 0, -179.1), Vector3(130.3, 0, -178.8), Vector3(130.7, 0, -179.0)]:
+		var q := de
+		for i in 60:
+			q = t.limitar(q, q + (t.rumo(q, alvo) - q).normalized() * 0.1, 0.35)
+		confere(q.distance_to(de) > 3.0, "de %s ficou preso em %s" % [de, q])
+	j.queue_free()
+	await get_tree().process_frame

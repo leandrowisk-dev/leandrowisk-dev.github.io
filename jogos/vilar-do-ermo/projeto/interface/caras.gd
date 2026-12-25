@@ -18,6 +18,7 @@ static var pecas: Array[String] = []
 
 
 func _init() -> void:
+	Dados.imagem(Classe.atual()["beber"]["icone"])  # lida já, e não no primeiro quadro do jogo
 	pecas = FIXAS.duplicate()
 	for e: String in Dados.tabela("elementos")["estados"]:
 		pecas.append("estado-" + e)
@@ -130,11 +131,9 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 			em.draw_colored_polygon(PackedVector2Array([c + Vector2(8, -9) * u, c + Vector2(20, -7) * u, c + Vector2(12, 17) * u, c + Vector2(-9, 17) * u]), tom)
 			for i in 3:
 				em.draw_line(c + Vector2(-31, -10 + i * 11) * u, c + Vector2(-12 + i * -2, -10 + i * 11) * u, tom, 4.5 * u, true)
-		"beber":  # frasco com o que há dentro
-			em.draw_colored_polygon(Estilo.frasco(c, 27.0 * u), Color(0.92, 0.88, 0.8) if aceso else Estilo.APAGADO)
-			em.draw_circle(c + Vector2(0, 6) * u, 16.5 * u, Color(0.8, 0.1, 0.12) if aceso else Color(0.3, 0.27, 0.27), true, -1.0, true)
-			em.draw_circle(c + Vector2(-6, 0) * u, 4.0 * u, Color(1, 1, 1, 0.7 if aceso else 0.25), true, -1.0, true)
-			em.draw_line(c + Vector2(-11, -28) * u, c + Vector2(11, -28) * u, Color(0.6, 0.42, 0.25) if aceso else Estilo.APAGADO, 6.0 * u, true)
+		"beber":  # um pouco à direita: o número de goles fica à esquerda, longe do gargalo
+			var lado := 68.0 * u
+			em.draw_texture_rect(Dados.imagem(Classe.atual()["beber"]["icone"]), Rect2(c - Vector2(lado, lado) / 2.0 - Vector2(-8.0 * u, -2.0 * u), Vector2(lado, lado)), false, Color.WHITE if aceso else Color(0.5, 0.48, 0.48, 0.75))
 		"estilhaco":  # lasca comprida, para cima e para a direita, com o rasto
 			em.draw_colored_polygon(PackedVector2Array([c + Vector2(27, -23) * u, c + Vector2(9, 5) * u, c + Vector2(-5, -9) * u]), tom)
 			em.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -9) * u, c + Vector2(9, 5) * u, c + Vector2(-12, 12) * u]), Color(tom, 0.75))

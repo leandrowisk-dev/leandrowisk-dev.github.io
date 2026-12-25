@@ -9,7 +9,7 @@
       "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}, "ate_alcance": true, "largura_m": 0.45, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#7dffd2"}}
   },
   "pa": {
-    "nome": "Pá", "mana": 9, "familia": "Pá de cova", "maos": 2, "elemento": "", "combo": [1.95, 1.95], "modelo": {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1},
+    "nome": "Pá", "mana": 9, "familia": "Pá de cova", "maos": 2, "elemento": "", "combo": [1.75, 1.75], "modelo": {"1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 1},
     "diz": "Lenta e pesada. Duas pancadas na mesma pessoa atordoam; a cada seis acertos, um corpo sai da terra",
     "mao_fria": {"alcance": 5.0, "atravessa": 1},
     "golpe": {"ritmo": 0.7333, "alcance": 1.8, "cone": 0.866, "alvos": 3, "alcance_mira": 3.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.0, "livre_anim_s": 0.6233, "anda_anim_s": 0.42, "empurra_m": 0.55, "empurra_na_queda_m": 0.75,

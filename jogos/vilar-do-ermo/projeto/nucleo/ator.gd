@@ -259,6 +259,31 @@ func ponto(onde: Dictionary) -> Vector3:
 	return esqueleto.global_transform * (esqueleto.get_bone_global_pose(i) * Vector3(em[0], em[1], em[2]))
 
 
+## O mesmo com o giro: onde encaixa uma coisa que ele leva num osso. `giro` = quaternião x, y, z, w.
+func encaixe_em(onde: Dictionary) -> Transform3D:
+	var i := esqueleto.find_bone(onde["osso"])
+	return esqueleto.global_transform * esqueleto.get_bone_global_pose(i) * _do_encaixe(onde)
+
+
+static func _do_encaixe(onde: Dictionary) -> Transform3D:
+	var em: Array = onde["em"]
+	var g: Array = onde.get("giro", [0, 0, 0, 1])
+	return Transform3D(Basis(Quaternion(g[0], g[1], g[2], g[3]).normalized()), Vector3(em[0], em[1], em[2]))
+
+
+## Pendura uma coisa solta num osso, para sempre.
+func pendurar(id: String, onde: Dictionary) -> Node3D:
+	var gancho := BoneAttachment3D.new()
+	gancho.bone_name = onde["osso"]
+	esqueleto.add_child(gancho)
+	var coisa := Dados.modelo(id).instantiate() as Node3D
+	coisa.transform = _do_encaixe(onde)
+	for m: MeshInstance3D in coisa.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gancho.add_child(coisa)
+	return coisa
+
+
 ## Num modelo com várias malhas (os lacaios), fica só esta. As outras saem deste corpo; o arquivo continua guardado inteiro.
 func so_malha(nome: String) -> void:
 	var fica := malhas.filter(func(m: MeshInstance3D) -> bool: return m.name == nome)

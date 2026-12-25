@@ -166,7 +166,7 @@ func _pagar_a_queda(c: Campones, de: Comando) -> void:
 	if c.de_elite():
 		f.ganhar_pocoes(int(regras["vida"]["pocao"]["por_elite"]))
 	if c.ultimo_golpe_de is Lacaio:
-		var mana := f.devolver_mana(float(de.heroi.regra_do_caminho().get("mana_por_queda_deles", 0.0)) + de.heroi.da_passiva("dizimo_maior", "mana_por_queda_deles"))
+		var mana := f.devolver_mana(float(de.heroi.regra_do_caminho().get("mana_por_queda_deles", 0.0)) + de.heroi.soma("mana_por_queda_deles"))
 		if mana > 0:
 			Eventos.abate_deu_mana.emit(c.global_position, mana)
 

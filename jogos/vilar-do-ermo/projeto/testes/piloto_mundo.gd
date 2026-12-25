@@ -31,6 +31,11 @@ var _desvio_s := 0.0
 ## Chão aceso da linha: {centro, de, ate}, há quanto tempo, e se vai sair dele.
 var _faixa: Dictionary = {}
 var _faixa_s := 0.0
+## Quanto espera num evento sem ninguém cair, e o evento que largou por isso.
+const CANSA_S := 45.0
+var _largou: EventoDoMapa
+var _sem_queda_s := 0.0
+var _quedas_vistas := 0
 var _faixa_dura := 0.0
 var _sai := false
 ## Trecho -> decidiu mandar os mortos na frente? Uma decisão por visita, metade das vezes; quem aprende nunca.
@@ -65,6 +70,8 @@ func _physics_process(delta: float) -> void:
 	if cuida_de_si:
 		_cuidar()
 	_faixa_s += delta
+	_sem_queda_s = 0.0 if j.quedas != _quedas_vistas or j.sem_luta < 1.0 else _sem_queda_s + delta
+	_quedas_vistas = j.quedas
 	_espera_trecho -= delta
 	if _faixa_s > _faixa_dura:
 		_faixa = {}
@@ -220,6 +227,9 @@ func _no_evento(c: Conquista) -> Vector3:
 	var f := j.frade
 	j.fazer_no_santuario("mare")
 	if ev == null or not ev.correndo() or ev.distancia(f.position) > eventos_a or c and c.etapa in [Conquista.Etapa.CHEFE, Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
+		return Vector3.INF
+	if ev == _largou or _sem_queda_s > CANSA_S:  # não vem ninguém: segue a vida, como gente faria
+		_largou = ev
 		return Vector3.INF
 	if ev is Transbordo and (ev as Transbordo).faltam() < 0:
 		return Vector3.INF

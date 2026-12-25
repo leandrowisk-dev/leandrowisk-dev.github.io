@@ -8,7 +8,8 @@ Uso:
         [--kits 0,1,6]       níveis de equipamento (só quem tem kits/)
         [--linhas b]         outras linhas de peças, com os níveis pintados por imagem (ver "Linhas")
         [--de origin/ramo]   lê do git, e não da pasta personagens/ (ver "De outro ramo")
-        [--soltos flecha]    objetos de props/ que o jogo desenha à parte (versão leve, se houver)
+        [--soltos flecha]    objetos de props/ ou dos kits que o jogo desenha à parte (versão leve, se houver)
+        [--imagens frasco_vida_256]   ícones de kits/icones/, em .png
         [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
         [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
         [--acoes attack_1,order]   ações entregues à parte, em acoes/*.glb: entram no corpo, casadas pelo nome do osso
@@ -298,7 +299,7 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
     receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
     dados = fonte.ler(nome)
-    claro = 1.0 if "arma_" in nome or nome.startswith("props/") else float(opcoes.get("claro", 1.0))
+    claro = 1.0 if "arma_" in nome or nome.startswith("props/") or pathlib.PurePosixPath(nome).stem in opcoes.get("soltos", []) else float(opcoes.get("claro", 1.0))
     selado = f"|claro {claro}" if claro < 1.0 else ""
     if destino.suffix != ".glb":
         receita = IMPORT_IMAGEM % (lado if "_cor." in nome else min(lado, LADO_DOS_DADOS))
@@ -385,11 +386,17 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         if not pecas:
             raise SystemExit(f"{slug} não tem a linha {linha}")
     for solto in opcoes.get("soltos", []):
-        achado = next((n for n in (f"props/{solto}_leve.glb", f"props/{solto}.glb") if n in pasta), None)
+        achado = next((n for n in (f"props/{solto}_leve.glb", f"props/{solto}.glb", f"{dos_kits}/{solto}.glb") if n in pasta), None)
         if achado is None:
             raise SystemExit(f"{slug} não tem o objeto solto {solto} (props/{solto}.glb)")
         ficha.setdefault("soltos", {})[solto] = f"res://elenco/{no_jogo(achado)}"
         copias.append(achado)
+    for imagem in opcoes.get("imagens", []):
+        achada = f"kits/icones/{imagem}.png"
+        if achada not in pasta:
+            raise SystemExit(f"{slug} não tem a imagem {achada}")
+        ficha.setdefault("imagens", {})[imagem] = f"res://elenco/{no_jogo(achada)}"
+        copias.append(achada)
     faltou = [r for r, k in [("velocidade de andar", "andar_ms"), ("velocidade de correr", "correr_ms")] if k not in ficha]
     faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
     for f in faltou:
@@ -418,7 +425,7 @@ def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
     usados = {t[2].with_suffix("") for t in tarefas}
     for selo in (raiz / "elenco").glob("*/*.origem"):
         if selo.with_suffix("") not in usados:
-            for fim in ("", ".glb", ".glb.import", ".jpg", ".jpg.import"):
+            for fim in ("", ".glb", ".glb.import", ".jpg", ".jpg.import", ".png", ".png.import"):
                 (selo.with_suffix(fim) if fim else selo).unlink(missing_ok=True)
             mudou += 1
     texto = json.dumps(elenco, ensure_ascii=False, indent=2) + "\n"
@@ -438,6 +445,7 @@ if __name__ == "__main__":
     p.add_argument("--linhas", default="")
     p.add_argument("--de", default="", metavar="REF")
     p.add_argument("--soltos", default="")
+    p.add_argument("--imagens", default="")
     p.add_argument("--sem", default="")
     p.add_argument("--enxuto", action="store_true")
     p.add_argument("--acoes", default="")
@@ -447,6 +455,8 @@ if __name__ == "__main__":
     op: dict = {"lado": a.lado}
     if a.de:
         op |= fixar(a.de)
+    if a.imagens:
+        op["imagens"] = a.imagens.split(",")
     if a.soltos:
         op["soltos"] = a.soltos.split(",")
     if a.enxuto:

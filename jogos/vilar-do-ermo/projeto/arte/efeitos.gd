@@ -29,7 +29,7 @@ var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
 var _faixa := FaixaNoChao.new()
-var _frasco := Frasco.new()
+var _frasco := Frasco.new(Classe.atual())
 ## Um para o Venâncio e os outros em rodízio para os lacaios: cada um à mostra é um desenho a mais.
 var _rastros: Array[Rastro] = []
 ## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.

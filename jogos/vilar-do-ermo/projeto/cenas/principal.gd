@@ -344,7 +344,7 @@ func abrir_arvore(aba := "") -> void:
 	get_viewport().disable_3d = true
 	hud.arvore.em_branco = _pagina_em_branco
 	_pagina_em_branco = false
-	hud.arvore.abrir(partida.heroi, partida.no_marco(), aba)
+	hud.arvore.abrir(partida.heroi, partida.pode_refazer(), aba)
 
 
 func _mostrar_bolsa() -> void:

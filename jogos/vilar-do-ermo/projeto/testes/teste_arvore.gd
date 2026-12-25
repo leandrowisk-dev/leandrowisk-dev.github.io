@@ -39,7 +39,7 @@ func teste_um_caminho_e_uma_variacao_por_habilidade() -> void:
 	var antes := h.pontos
 	confere(h.escrever("voto_mao_fria") and h.escrever("estouro_seco"), "trocar num marco é de graça")
 	igual([h.caminho(), h.variacao("estalar"), h.pontos], ["voto_mao_fria", "estouro_seco", antes], "o novo no lugar do velho")
-	igual(h.falta_para("voto_pira", false), "Para trocar por este, vá a um Santuário", "longe do marco não troca")
+	igual(h.falta_para("voto_pira", false), "Para trocar por este, saia da luta", "em luta não troca")
 	confere(not h.escrever("voto_pira", false), "trocou longe do marco")
 
 
@@ -174,3 +174,16 @@ func teste_tela_tocar_nao_gasta_e_tudo_cabe() -> void:
 		igual([h.pontos, h.grau("mao_pesada")], [3, 1], "Escrever gasta um")
 		t.queue_free()
 		await get_tree().process_frame
+
+
+func teste_fora_da_luta_refaz_se_a_arvore_em_qualquer_lugar() -> void:
+	var j := Jornada.nova({"regiao": Regiao.criar(), "cenario": false})
+	add_child(j)
+	j.frade.position = Vector3(30, 0, -60)
+	j.sem_luta = 5.0
+	confere(j.marco_perto(j.frade.position, 4.0) == "", "este ponto tinha de ser longe do Santuário")
+	confere(j.pode_refazer(), "longe do Santuário e sem luta: pode")
+	j.sem_luta = 0.0
+	confere(not j.pode_refazer(), "em luta: não pode")
+	j.queue_free()
+	await get_tree().process_frame

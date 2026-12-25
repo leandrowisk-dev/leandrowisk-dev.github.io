@@ -29,9 +29,9 @@ static func novo(qual: String) -> NoDaArvore:
 	return n
 
 
-func por(heroi: Heroi, no_marco: bool, marcado: bool) -> void:
+func por(heroi: Heroi, pode_refazer: bool, marcado: bool) -> void:
 	grau = heroi.grau(id)
-	falta = heroi.falta_para(id, no_marco)
+	falta = heroi.falta_para(id, pode_refazer)
 	pode = falta == ""
 	escolhido = marcado
 	queue_redraw()

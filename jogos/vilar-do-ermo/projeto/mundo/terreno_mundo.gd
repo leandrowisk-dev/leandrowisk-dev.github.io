@@ -211,6 +211,8 @@ func rumo(de: Vector3, ate: Vector3) -> Vector3:
 	if a == b:
 		return ate
 	var chave := (a.y * largura + a.x) * largura * altura + b.y * largura + b.x
+	if folgas[a.y * largura + a.x] < FOLGA_ANDAR:  # encostado à parede, a resposta muda em centímetros: lembra por quarto de célula
+		chave = -(chave * 16 + (floori(de.x / CELULA * 4.0) & 3) * 4 + (floori(-de.z / CELULA * 4.0) & 3)) - 1
 	var guardado: Variant = _lembrados.get(chave)
 	if guardado == null:
 		if _lembrados.size() > LEMBRANCAS:
@@ -382,7 +384,7 @@ func _empurrar(i: int, p: Vector2, raio: float) -> Vector2:
 
 
 func _esquina(de: Vector3, a: Vector2i, b: Vector2i, ate: Vector3) -> Vector3:
-	var pontos := _grade.get_point_path(_solta(_grade, a), _solta(_grade, b), false)
+	var pontos := _de_dentro_da_parede(de, a, _solta(_grade, b)) if _grade.is_point_solid(a) else _grade.get_point_path(a, _solta(_grade, b), false)
 	if pontos.size() < 2:
 		# já na célula livre mais perto do fim: o resto é em linha reta
 		return ate if pontos.size() == 1 and _em3(pontos[0]).distance_to(de) < CELULA else (_em3(pontos[0]) if pontos.size() == 1 else ate)
@@ -392,6 +394,25 @@ func _esquina(de: Vector3, a: Vector2i, b: Vector2i, ate: Vector3) -> Vector3:
 			break
 		melhor = i
 	return _em3(pontos[melhor])
+
+
+## Numa célula sem folga, sai pela vizinha livre que dá o caminho mais curto: a "mais perto" muda a cada passo, e ele iria e viria.
+func _de_dentro_da_parede(de: Vector3, a: Vector2i, b: Vector2i) -> PackedVector2Array:
+	var melhor := PackedVector2Array()
+	var menor := INF
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var c := a + Vector2i(x, y)
+			if not _grade.is_in_boundsv(c) or _grade.is_point_solid(c):
+				continue
+			var pontos := _grade.get_point_path(c, b, false)
+			var longe := 0.0 if pontos.is_empty() else pontos[0].distance_to(Vector2(de.x, -de.z))
+			for i in range(1, pontos.size()):
+				longe += pontos[i - 1].distance_to(pontos[i])
+			if not pontos.is_empty() and longe < menor:
+				menor = longe
+				melhor = pontos
+	return melhor if menor < INF else _grade.get_point_path(_solta(_grade, a), b, false)
 
 
 func _em3(p: Vector2) -> Vector3:

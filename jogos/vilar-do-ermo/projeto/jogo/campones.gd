@@ -116,12 +116,38 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	return c
 
 
-## F do lugar: vida, dano no Venâncio e dano em lacaio crescem cada um pela sua conta.
+## F do lugar: vida, dano no Venâncio e dano em lacaio crescem cada um pela sua conta. `vida_deles` e `dano_deles` valem para o mundo todo.
 static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 	var d: Dictionary = Dados.tabela("mundo")["dificuldade"]
-	for par: Array in [["vida", "vida_por_forca"], ["dano", "dano_por_forca"], ["dano_segundo", "dano_por_forca"], ["dano_em_lacaio", "dano_em_lacaio_por_forca"]]:
+	for par: Array in [["vida", "vida_por_forca", float(d["vida_deles"])], ["dano", "dano_por_forca", _da_forca(d["dano_deles"], quanto)],
+			["dano_segundo", "dano_por_forca", _da_forca(d["dano_deles"], quanto)], ["dano_em_lacaio", "dano_em_lacaio_por_forca", 1.0]]:
 		if f.has(par[0]):
-			f[par[0]] = float(f[par[0]]) * (1.0 + float(d[par[1]]) * quanto)
+			f[par[0]] = float(f[par[0]]) * (1.0 + float(d[par[1]]) * quanto) * float(par[2])
+	return _com_teto(f, quanto)
+
+
+## O último da lista vale dali em diante.
+static func _da_forca(lista: Array, quanto: int) -> float:
+	return float(lista[clampi(quanto, 0, lista.size() - 1)])
+
+
+## A vida de um Venâncio sem peças, do nível com que se chega a um lugar desta força.
+static func vida_prevista(quanto: int) -> float:
+	var g: Dictionary = Dados.tabela("mundo")["dificuldade"]["golpe"]
+	return float(Classe.atual()["vida"]) + float(Dados.tabela("rpg")["nivel"]["por_nivel"]["vida_maxima"]) * (_da_forca(g["nivel_previsto"], quanto) - 1.0)
+
+
+## Nenhum golpe sozinho o derruba de meia vida, e o que dói muito avisa no chão.
+static func _com_teto(f: Dictionary, quanto: int) -> Dictionary:
+	var g: Dictionary = Dados.tabela("mundo")["dificuldade"]["golpe"]
+	var vida_dele := vida_prevista(quanto)
+	var maior := 0.0
+	for campo: String in ["dano", "dano_segundo"]:
+		if f.has(campo):
+			f[campo] = minf(float(f[campo]), floorf(vida_dele * float(g["teto_pct"]) / 100.0))
+			maior = maxf(maior, f[campo])
+	if maior > vida_dele * float(g["aviso_pct"]) / 100.0:
+		f["aviso"] = true
 	return f
 
 
@@ -129,11 +155,12 @@ static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 func pesar(vida_vezes: float, dano_vezes: float) -> void:
 	vida_maxima = roundi(vida_maxima * vida_vezes)
 	vida = vida_maxima
-	dano = roundi(dano * dano_vezes)
 	ficha = ficha.duplicate()
 	for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
 		if ficha.has(campo):
 			ficha[campo] = float(ficha[campo]) * dano_vezes
+	_com_teto(ficha, forca)
+	dano = roundi(float(ficha["dano"]))
 
 
 ## Experiência que ele vale na queda.

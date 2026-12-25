@@ -101,11 +101,12 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `Ator.equipar(encaixe, nivel, "b")`: uma malha por peça, nível por imagem (`_cor`; `_orm` em oclusão, rugosidade e metal), num material só dela. Luz por nível em `luz`.
 - Imagens e malhas são lidas quando a peça aparece e largadas ao trocar (`Dados.precisar("corpo <id>", ...)`). O carregamento só desenha a malha de cada peça e o nível em que ela passa a acender.
 - Importar: `importar_personagem.py ... --linhas b`. `carta.glb` não entrou.
+- `--soltos frasco_vida` traz um objeto de `props/` ou `kits/glb_leve/`; `--imagens frasco_vida_256` traz um ícone de `kits/icones/`. Os dois viram ids: `Dados.modelo("venancio-cardo/frasco_vida")`, `Dados.imagem("venancio-cardo/frasco_vida_256")`.
 - `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
 ### Árvore, Caminhos e builds (`arvore.json`, `jogo/arvore.gd`; a fonte é `livro/`)
 - `arvore.json` é **gerado**: `python3 projeto/testes/copiar_do_livro.py` copia do livro os nós desta fatia (34) e as três builds; `--conferir` acusa diferença. Não editar à mão. O que o jogo diz diferente do livro está no próprio script (`AGORA`).
-- `Heroi.nos` = {id: grau}. `falta_para(id, no_marco)` devolve o que falta ("" = pode); `escrever`, `raspar`, `provar`, `levar`, `escrever_build`. Tocar num nó nunca gasta: só `Escrever`. Trocar de Caminho ou de variação e apagar são de graça, num marco.
+- `Heroi.nos` = {id: grau}. `falta_para(id, pode_refazer)` devolve o que falta ("" = pode); `escrever`, `raspar`, `provar`, `levar`, `escrever_build`. Tocar num nó nunca gasta: só `Escrever`. Trocar de Caminho ou de variação e apagar são de graça, em qualquer lugar fora da luta (`Jornada.pode_refazer()`, `regras.json` → `arvore.refaz_apos_s`).
 - `Heroi.caminho()` e `regra_do_caminho()`; `Frade.regra_de(habilidade)` já traz grau, variação e Caminho somados. Quem usa a habilidade lê dali, e nunca de `rpg.json`.
 - Procissão: `luta.gd` ergue sozinha. Pira: `estalar_lacaio` gasta um corpo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
 - Passivas fixas entram na conta (`conta.gd`, parte da árvore); as que mudam com a luta passam por `Comando.do_momento`, todo quadro.
@@ -113,7 +114,7 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 ### Vida, mana, poção e esquiva (`regras.json` → `vida`, `esquiva`, `erguer`; `classes/necromante.json` → `vida`, `recurso`)
 - **Vida:** só `frade.gd` mexe nela, por `mudar_vida`. Sobe por `beber()` ou `curar_por_item(n)` (atributo de peça, com teto por segundo), e por mais nada: nem Santuário, nem nível, nem corpo. `teste_dono.gd` acusa quem mexer por fora.
 - **Escudo:** `ganhar_escudo(quanto, teto, dura_s)`. Apanha antes da vida e some no fim do tempo.
-- **Beber:** a cura é no toque (`Frade.beber`). O gesto (`drink`, ou `drink_run` a correr) e a máscara de ossos estão em `classes/<classe>.json`, `beber`. A meio de um golpe só há luz e som. `arte/frasco.gd` é uma esfera vermelha no ponto `frasco`, até vir o modelo.
+- **Beber:** a cura é no toque (`Frade.beber`). O gesto (`drink`, ou `drink_run` a correr) e a máscara de ossos estão em `classes/<classe>.json`, `beber`. A meio de um golpe não há gesto: o frasco aparece na mão pelo mesmo tempo. `arte/frasco.gd` é o frasco sem rolha, no ponto `frasco` (osso, lugar e giro); o fechado pende do cinto (`beber.no_cinto`, `Ator.pendurar`) e some enquanto o outro está na mão.
 - **Mana:** `cabe_o_custo(n)`, `pagar(n)`, `ganhar_mana(n)` (golpe) e `devolver_mana(n)` (efeito: corpo, queda, passiva; tem teto por segundo, em `torneira.gd`). O golpe enche uma vez por golpe, seja qual for o número de pessoas: `armas.json`, `mana`. Custo de cada habilidade: `Frade.regra_de(id)["mana"]`.
 - O Cajado de hoje varre a cada 0,48 s e por isso gera 4; o plano pede 9 com o tiro da B1b.
 - **Poção:** `ganhar_pocoes(n)`, `encher_pocoes()`. Sinais `pocoes_mudaram`, `bebeu`. `automatica` está pronta e desligada.
@@ -133,7 +134,12 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 ### Conta
 `combate.json` diz as partes, a ordem e os tetos. Dentro de uma parte as fontes somam; entre partes multiplicam; do mesmo `tipo` vale só a maior.
 Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avançar multiplica à parte até a árvore entrar.
-Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos existem, parados em 10: em 10 não mudam nada. `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
+Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos existem, parados em 10: em 10 não mudam nada. Pelas passivas da Árvore sozinhas, 15% (`tetos.da_arvore`). `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
+
+### Quanto eles batem no Venâncio (`mundo.json` → `dificuldade`)
+- `dano_deles`: vezes o dano, por força do lugar: 1,5 no Casal (força 0), 2 dali em diante. `vida_deles` fica em 1. O dano nos lacaios não muda (`dano_em_lacaio_por_forca`).
+- **Porquê:** com poção, mana e escudo, o piloto acabava o vale com 0,0 mortes. Mais tempo na poção (40 s), menos mana e mais vida deles, um de cada vez, não mudaram as mortes; só o dano mudou. O Casal leva menos porque é a primeira luta de quem começa. Medidas em `revisao/equilibrio-b1a.md`.
+- **Limite** (`golpe`): um golpe sozinho não passa de 45% da vida de um Venâncio sem peças, do nível com que se chega àquela força (`nivel_previsto`; `Campones.vida_prevista`). Vale também para as levas pesadas da guerra (`pesar`). O que passa de 25% ganha o aviso no chão. `teste_golpe_deles.gd` percorre todos os tipos, forças 0 a 9.
 
 ### Efeitos
 `efeitos.json` tem a lista fechada de nomes; nome fora dela é erro. `Registro.ligar(id, efeito)`, `aconteceu(quando, dados)`, `durante(nome)`.
@@ -215,6 +221,7 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 ## O que mudou em `nucleo/`
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `ator.gd`: `por_cima(anim, raizes, soltos, entra, sai)` toca um gesto só em alguns ossos, por cima do ciclo; `por_cima_em()` diz o segundo (-1 = nenhum). Não é ação: golpe e esquiva cortam-no. Só imagem.
+- `ator.gd`: `encaixe_em(onde)` dá lugar e giro de uma coisa num osso; `pendurar(id, onde)` deixa-a lá. Serve para todo jogo.
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
@@ -260,6 +267,8 @@ Quadro comum nessas rodadas: 90 a 210 ms, porque quem desenha é o processador.
 Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 4 a 17 ms; o sombreador custava de 250 a 2.000.
 
 ## Armadilhas
+- Caminho e parede: a célula encostada a uma casa é larga demais para uma direção só. `terreno_mundo.gd` lembra por quarto de célula ali; sem isso, quem dobra a quina de Pedralva ia e voltava sem fim.
+- Imagem usada só em `_draw` não passa pelo aquecimento: leia-a no `_init` de quem desenha (`caras.gd`).
 - No modo Compatibility, o sol com sombra é uma segunda passada somada **depois** da curva de tom: `tonemap_white` quase não segura o branco. O pano claro sai a 243 na tela com a imagem a 145, em qualquer mistura de sol e ambiente que mantenha o chão.
 - Um `Lutador` guardado (`ultimo_golpe_de`) pode já ter sido solto quando o corpo assenta: use `Campones.caiu_por`.
 - `draw_circle` e `draw_line` não se juntam num desenho só; `draw_rect` junta. Nós da Árvore usam retângulos.
@@ -304,10 +313,11 @@ Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
 Corta a coluna metade das vezes (`--corta 0` a `1`); marca-a como destino, como o jogador.
 Bebe com a vida em 45% (60% no sossego), esquiva com o botão em parte dos golpes que vê, e gasta a mana no Estilhaço guardando a das outras.
+Larga um evento em que ninguém cai há 45 s. Uma jornada que não acaba sai como "PAROU", com o lugar e quem estava perto; as que chegam ao fim do tempo (40 min) são cidades retomadas pela resistência.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
-`--guarda arquivo.json` grava cada jornada; a saída traz vida perdida por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
-**Medida atual em `combate.md`, 5.** As tabelas abaixo são anteriores ao aperto, à folga e à coluna de 5 s.
+`--guarda arquivo.json` grava cada jornada; a saída traz poções por cidade, poções ao chegar ao chefe, parte da luta sem mana, vida perdida por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
+**Medida atual em `revisao/equilibrio-b1a.md`.** As tabelas abaixo são anteriores ao aperto, à folga e à coluna de 5 s.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
 Cada célula é a pior etapa da cidade, por tentativa. Com 16 jornadas, uma morte muda uns 6 pontos.

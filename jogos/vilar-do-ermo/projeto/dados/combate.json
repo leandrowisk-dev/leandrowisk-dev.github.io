@@ -25,8 +25,9 @@
     "elemento": {"parte": "elemento", "tipo": "elemento"}
   },
   "tetos": {
-    "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo.",
+    "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo. da_arvore = o que as passivas dão juntas, antes do teto do campo.",
     "campos": {"reducao_dano_pct": 25, "recarga_pct": 40, "critico_chance_pct": 50},
+    "da_arvore": {"reducao_dano_pct": 15},
     "tipos": {"vulneravel": 50}
   },
   "recarga_minima_s": 2.5,

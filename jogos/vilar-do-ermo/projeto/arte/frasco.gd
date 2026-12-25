@@ -1,25 +1,20 @@
 class_name Frasco
-extends MeshInstance3D
-## O frasco na mão esquerda enquanto ele bebe. Por agora uma esfera vermelha: o modelo vem do Estúdio de Personagens.
+extends Node3D
+## O frasco sem rolha na mão esquerda enquanto ele bebe; o do cinto some nesse tempo.
 
-const COR := Color(0.85, 0.06, 0.08)
 var _quem: Frade
 var _de_s := 0.0
 var _ate_s := 0.0
+## A meio de um golpe não há gesto: o frasco conta o próprio tempo na mão.
+var _no_golpe := false
+var _em := 0.0
 
 
-func _init() -> void:
-	var m := SphereMesh.new()
-	m.radius = 0.055
-	m.height = 0.11
-	m.radial_segments = 10
-	m.rings = 5
-	mesh = m
-	var tinta := StandardMaterial3D.new()
-	tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tinta.albedo_color = COR
-	material_override = tinta
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _init(classe: Dictionary) -> void:
+	var no := Dados.modelo(classe["beber"]["frasco"]).instantiate() as Node3D
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(no)
 	hide()
 
 
@@ -29,8 +24,8 @@ func _ready() -> void:
 
 func _beber(quem: Node3D, _cura: int) -> void:
 	_largar()
-	if (quem as Frade).ator.por_cima_em() < 0.0:  # a meio de um golpe: só a luz
-		return
+	_em = 0.0
+	_no_golpe = (quem as Frade).ator.por_cima_em() < 0.0
 	_quem = quem as Frade
 	_quem.ator.tocador.mixer_applied.connect(_seguir)
 	var quando: Array = _quem.comando.heroi.da_classe()["beber"]["frasco_s"]
@@ -41,15 +36,25 @@ func _beber(quem: Node3D, _cura: int) -> void:
 ## Logo depois de o corpo se mexer, e não no `_process`: a mão anda até 25 cm num quadro, e o frasco ficava para trás.
 func _seguir() -> void:
 	var em := _quem.ator.por_cima_em() if is_instance_valid(_quem) else -1.0
+	if _no_golpe and is_instance_valid(_quem):
+		_em += get_process_delta_time()
+		em = _em if _em <= _ate_s else -1.0
 	visible = em >= _de_s and em <= _ate_s
 	if em < 0.0:
 		_largar()
 	else:
-		global_position = _quem.ponto("frasco")
+		_no_cinto(not visible)
+		global_transform = _quem.ator.encaixe_em(_quem.comando.heroi.da_classe()["pontos"]["frasco"])
 
 
 func _largar() -> void:
 	hide()
 	if is_instance_valid(_quem) and _quem.ator.tocador.mixer_applied.is_connected(_seguir):
 		_quem.ator.tocador.mixer_applied.disconnect(_seguir)
+		_no_cinto(true)
 	_quem = null
+
+
+func _no_cinto(sim: bool) -> void:
+	if is_instance_valid(_quem.frasco_no_cinto):
+		_quem.frasco_no_cinto.visible = sim

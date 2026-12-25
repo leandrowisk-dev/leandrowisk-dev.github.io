@@ -137,10 +137,10 @@ func teste_pocao_cargas_volta_e_quando_nao_bebe() -> void:
 	f._tentar("beber")
 	Eventos.recusou.disconnect(ouvir)
 	igual([f.vida, recusas[0]], [10, 1], "sem carga avisa e não cura")
-	await jogar(25.0)
-	igual(f.pocoes, 0, "aos 29 s ainda não")
+	await jogar(float(Dados.tabela("regras")["vida"]["pocao"]["volta_s"]) - 5.0)
+	igual(f.pocoes, 0, "um segundo antes ainda não")
 	await jogar(2.0)
-	igual(f.pocoes, 1, "uma a cada 30 s")
+	igual(f.pocoes, 1, "uma a cada volta_s")
 	f.ganhar_pocoes(9)
 	igual(f.pocoes, 4, "o cinto só leva quatro")
 	await fechar()
@@ -366,3 +366,23 @@ func teste_vitalidade_aumenta_a_vida() -> void:
 	var antes := h.vida_maxima()
 	h.atributos["vigor"] = 20
 	igual(h.vida_maxima(), roundi(antes * 1.06), "dez pontos dão 6%% sobre %d" % antes)
+
+
+func teste_mana_de_efeitos_nao_passa_de_cinco_por_segundo_na_media() -> void:
+	await abrir()
+	var f := p.frade as Frade
+	f.mana = 0.0
+	var veio := 0.0
+	for i in 10:
+		veio += f.devolver_mana(8.0)
+	igual(veio, 25.0, "5 por segundo, na média de 5 s")
+	await fechar()
+
+
+func teste_as_passivas_juntas_tiram_no_maximo_15_por_cento_e_as_pecas_somam_por_fora() -> void:
+	var h := Heroi.new()
+	h.nos = {"pano_grosso": 2, "ultimo_calor": 2}
+	h.do_momento["reducao_dano_pct"] = 18.0
+	igual(h.soma("reducao_dano_pct"), 15.0, "6 + 18, só com a árvore")
+	h.equipado["pernas"] = {"encaixe": "pernas", "nivel": 3, "raridade": "simples", "extras": {}}
+	igual(h.soma("reducao_dano_pct"), 21.0, "mais 3 níveis de grevas")

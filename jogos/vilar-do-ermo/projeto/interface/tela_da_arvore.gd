@@ -15,7 +15,7 @@ const LUGAR := {
 
 var heroi: Heroi
 ## Só no marco se apaga, se troca e se prova.
-var no_marco := false
+var pode_refazer := false
 ## A página ficou em branco porque o jogo mudou: diz isso na primeira vez.
 var em_branco := false
 var _aba := "tronco"
@@ -113,7 +113,7 @@ func _da_esquerda(nome: String, faz: Callable) -> BotaoToque:
 
 func abrir(quem: Heroi, em_marco: bool, aba := "") -> void:
 	heroi = quem
-	no_marco = em_marco
+	pode_refazer = em_marco
 	_certeza = false
 	_escolhido = ""
 	_build = ""
@@ -155,12 +155,12 @@ func _tocar_na_build(b: String) -> void:
 func _ao_escrever() -> void:
 	var valeu := false
 	if _build != "":
-		if no_marco and not _so_dela(_build):
+		if pode_refazer and not _so_dela(_build):
 			heroi.raspar()
 			valeu = true
-		valeu = heroi.escrever_build(_build, no_marco) > 0 or valeu
+		valeu = heroi.escrever_build(_build, pode_refazer) > 0 or valeu
 	elif _escolhido != "":
-		valeu = heroi.escrever(_escolhido, no_marco)
+		valeu = heroi.escrever(_escolhido, pode_refazer)
 	Som.tocar("pronta" if valeu else "recusa", -4.0)
 	atualizar()
 
@@ -178,7 +178,7 @@ func _ao_provar() -> void:
 
 ## Dois toques: é de graça, mas ninguém quer apagar sem querer.
 func _ao_raspar() -> void:
-	if not no_marco or heroi.gastos() == 0:
+	if not pode_refazer or heroi.gastos() == 0:
 		Som.tocar("recusa", -6.0)
 		return
 	if not _certeza:
@@ -214,7 +214,7 @@ func atualizar() -> void:
 	for id: String in _nos:
 		var n: NoDaArvore = _nos[id]
 		n.visible = Arvore.item(id)["galho"] == _aba
-		n.por(heroi, no_marco, id == _escolhido)
+		n.por(heroi, pode_refazer, id == _escolhido)
 	for b: String in _cartoes:
 		(_cartoes[b] as Control).visible = _aba == "builds"
 		_pintar_cartao(b)
@@ -222,9 +222,9 @@ func atualizar() -> void:
 		_titulos[t].text = _nome_da_faixa(t)
 	_linha.text = "Nível %d   %s\nVida %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.vida_maxima(), heroi.dano(), heroi.contas()]
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO)
-	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if no_marco else "Apagar tudo:\nsó num Santuário")
+	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if pode_refazer else "Apagar tudo:\nsó fora da luta")
 	_raspar.add_theme_font_size_override("font_size", 23 if "\n" not in _raspar.text else 20)
-	_raspar.modulate.a = 1.0 if no_marco and heroi.gastos() > 0 else 0.55
+	_raspar.modulate.a = 1.0 if pode_refazer and heroi.gastos() > 0 else 0.55
 	for i in _espacos.size():
 		_espacos[i].visible = i < Arvore.espacos(heroi.nivel)
 		_espacos[i].queue_redraw()
@@ -258,8 +258,8 @@ func _dizer() -> void:
 		_falar(Arvore.abas()[_aba]["o_que_e"] if Arvore.abas().has(_aba) else "Jeitos de jogar", 27)
 		_falar("Toque para ler. Só o botão Escrever gasta o ponto.", 24, Estilo.TEXTO_FRACO)
 		_falar("Verde: escrito.\nÂmbar com +: dá para escrever.\nCinza: ainda falta algo.", 23, Estilo.TEXTO_FRACO)
-		if not no_marco:
-			_falar("Num Santuário você apaga, troca e experimenta de graça.", 23, Estilo.TEXTO_FRACO)
+		if not pode_refazer:
+			_falar("Fora da luta você apaga, troca e experimenta de graça.", 23, Estilo.TEXTO_FRACO)
 
 
 func _dizer_o_no() -> void:
@@ -269,7 +269,7 @@ func _dizer_o_no() -> void:
 	_falar("%s%s" % [TextosDaArvore.TIPOS[i["tipo"]], "   grau %d de %d" % [g, int(i["graus"])] if int(i["graus"]) > 1 else ("   escrito" if g > 0 else "")], 21, Estilo.TEXTO_FRACO)
 	for par in TextosDaArvore.do_no(heroi, _escolhido):
 		_falar(par[0], 23, Estilo.TEXTO if par[1] else Estilo.TEXTO_FRACO)
-	var falta := heroi.falta_para(_escolhido, no_marco)
+	var falta := heroi.falta_para(_escolhido, pode_refazer)
 	var troca := TextosDaArvore.troca(heroi, _escolhido)
 	if falta != "" and not heroi.cheio(_escolhido):
 		_falar(falta + ".", 24, NoDaArvore.PODE)
@@ -281,8 +281,8 @@ func _dizer_o_no() -> void:
 	_escrever.disabled = falta != ""
 	_escrever.text = "Escrever (1 ponto)" if falta == "" else "Escrever"
 	_provar.visible = i["tipo"] == "habilidade" and g == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
-	_provar.disabled = not no_marco
-	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if no_marco else "Provar: num Santuário")
+	_provar.disabled = not pode_refazer
+	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if pode_refazer else "Provar: fora da luta")
 
 
 func _dizer_a_build() -> void:
@@ -293,8 +293,8 @@ func _dizer_a_build() -> void:
 	_falar("Forte: %s" % b["forte"], 21, Estilo.TEXTO_FRACO)
 	_falar("Fraco: %s" % b["fraco"], 21, Estilo.TEXTO_FRACO)
 	_falar("Arma: %s." % _arma_da_build(b["arma"]), 21, Estilo.TEXTO_FRACO)
-	var refaz := no_marco and not _so_dela(_build)
-	var da := refaz or heroi.pontos > 0 and heroi.proximo_da_build(_build, no_marco) != ""
+	var refaz := pode_refazer and not _so_dela(_build)
+	var da := refaz or heroi.pontos > 0 and heroi.proximo_da_build(_build, pode_refazer) != ""
 	_escrever.show()
 	_escrever.disabled = not da
 	_escrever.text = "Apagar e escrever esta" if refaz else ("Escrever (%s)" % TextosDaArvore.pontos(heroi.pontos) if da else ("Sem ponto para gastar" if heroi.pontos == 0 else "Falta subir de nível"))

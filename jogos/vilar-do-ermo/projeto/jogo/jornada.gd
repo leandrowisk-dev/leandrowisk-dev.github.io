@@ -533,7 +533,12 @@ func _entra_a_guarda() -> void:
 	Eventos.guarda_mudou.emit(guerra.alvo, g.lacaios)
 
 
-## Parado num marco dele, sem luta: ali se apaga, se troca e se prova o que está na árvore.
+## Fora da luta, em qualquer lugar: apaga-se, troca-se e prova-se o que está na árvore.
+func pode_refazer() -> bool:
+	return sem_luta > float(Dados.tabela("regras")["arvore"]["refaz_apos_s"])
+
+
+## Parado num Santuário dele, sem luta.
 func no_marco() -> bool:
 	return sem_luta > 1.0 and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) != ""
 

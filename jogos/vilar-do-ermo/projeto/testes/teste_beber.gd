@@ -40,3 +40,21 @@ func teste_golpe_corta_o_gesto_de_beber_e_no_golpe_so_ha_luz() -> void:
 	f.beber()
 	igual([f.vida, f.ator.por_cima_em()], [55, -1.0], "a meio do golpe cura sem mexer a mão")
 	await fechar()
+
+
+func teste_no_meio_do_golpe_o_frasco_aparece_na_mao_e_some() -> void:
+	await abrir()
+	var f := p.frade as Frade
+	var frasco := Frasco.new(Classe.atual())
+	add_child(frasco)
+	f.pedir("atacar")
+	await jogar(0.05)
+	f.vida = 20
+	f.beber()
+	await jogar(0.2)
+	confere(frasco.visible, "o frasco não apareceu")
+	confere(frasco.global_position.distance_to(f.ponto("frasco")) < 0.05, "o frasco não está na mão")
+	await jogar(0.6)
+	confere(not frasco.visible, "o frasco ficou à vista")
+	frasco.queue_free()
+	await fechar()

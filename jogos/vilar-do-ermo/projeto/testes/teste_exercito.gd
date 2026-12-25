@@ -183,7 +183,7 @@ func teste_apanhar_no_meio_da_habilidade_nao_gasta_nada() -> void:
 
 func teste_martelo_prende_e_bate_de_novo() -> void:
 	await abrir()
-	var f: Dictionary = r["inimigos"]["domingos"]
+	var f := Campones.com_forca((r["inimigos"]["domingos"] as Dictionary).duplicate(), 0)  # já com o dano_deles do mundo
 	var d := p.criar_campones("domingos", p.frade.position + Vector3(0, 0, -1.4), true)
 	d.olhar_para(p.frade.position)
 	d.golpear(p.frade)

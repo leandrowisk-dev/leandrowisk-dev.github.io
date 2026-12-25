@@ -173,6 +173,6 @@ func _desenhar_cargas(u: float) -> void:
 	if _recarga > 0.0:
 		draw_arc(meio, size.x / 2.0 - 3.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Estilo.VIDA.lightened(0.45), 6.0, true)
 	var fonte := get_theme_default_font()
-	var onde := Vector2(size.x * 0.62, 34.0 * u)
+	var onde := Vector2(size.x * 0.12, 42.0 * u)
 	draw_string_outline(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 10, Color(0.03, 0.03, 0.04, 0.95))
 	draw_string(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Estilo.TEXTO if _cargas > 0 else Estilo.VIDA_BAIXA)
