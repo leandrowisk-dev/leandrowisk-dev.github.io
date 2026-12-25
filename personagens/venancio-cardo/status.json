@@ -42,10 +42,9 @@
       "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-22T11:25:21+00:00",
-      "estado": "concluido",
-      "nota": "Cajado sem tranco na magia e fora da saia; morte com apoio no cajado",
-      "fim": "2026-12-22T17:36:25+00:00"
+      "inicio": "2026-12-25T12:02:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Pega curta: parado, andar, correr e três estalos da Matraca"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -53,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T12:01:18+00:00",
+  "atualizado": "2026-12-25T12:02:17+00:00",
   "rodada": 15
 }
