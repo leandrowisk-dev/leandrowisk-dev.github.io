@@ -57,7 +57,19 @@ A história do Caçador Sombrio (Nuno Teixedo) e o Livro de maldições estão e
 
 **Um visual só (2026-12-25).** O usuário decidiu: cada arma e cada armadura do Vilar do Ermo tem um visual só. Acabam os seis níveis; peça nova sai com uma aparência, a melhor, depois do conceito aprovado. O que já existe em níveis não se apaga.
 
-**Perto e longe (2026-12-25).** O usuário quer armas que batem de longe, como o Cajado e a Varinha. O Estúdio de Jogos está a rever o combate inteiro (mana no sistema do Diablo 4, poção de vida, roubo de vida só como atributo; o calor de volta por golpe saiu). **Em espera até essa revisão:** `staff_bolt`, qualquer ação do Cajado e as ações da Varinha e do Grimório. Pode vir uma ação de beber e um frasco, com conceito primeiro.
+**Ordem do Venâncio, combinada com o Estúdio de Jogos (2026-12-25).** Desenho aprovado pelo usuário antes de cada modelo.
+1. Varinha "Osso torcido" (modelada, na pintura).
+2. Frasco da poção de vida (conceito em curso) e ação `drink`, só do tronco para cima.
+3. Grimório "Livro proibido" (escolhido, por modelar).
+4. Couro da Cova (conceito em curso), sem pano novo.
+5. Primeira armadura com pano próprio: manto comprido e capuz alto.
+6. Foice de corrente, Grimório dos gritos, Varinha de três pontas.
+7. Seis peças soltas, começando pelos ombros; depois os únicos dos chefes, um com as ombreiras de velas.
+8. Segunda armadura com pano próprio; terceira varinha, foice e grimório.
+
+Ações: `drink`, `staff_bolt`, `wand_1`, `wand_2` em curso. As armaduras do nível 1, 3, 4, 5 e 6 e os cajados viram peças diferentes; a do nível 2 fica de reserva.
+
+**Perto e longe (2026-12-25).** O usuário quer armas que batem de longe, como o Cajado e a Varinha; mana no sistema do Diablo 4, poção de vida, roubo de vida só como atributo. As ações do Grimório esperam a etapa dele no jogo.
 
 **Ações próprias do Necromante** (segundo do efeito; leva em que entram no jogo). Todas têm reserva, nenhuma trava o jogo:
 

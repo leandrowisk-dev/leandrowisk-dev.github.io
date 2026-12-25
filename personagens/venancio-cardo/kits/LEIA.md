@@ -274,6 +274,42 @@ o sol e a luz do céu. Num golpe, a chapa clara pode dar um clarão de um quadro
 **3 e 4 a 64 px, a 42°** (diferença média de cor, de frente, lado esquerdo, costas e lado direito): 19, 20, 24 e 13 com mapa de ambiente; 14, 16, 21 e 9 sem ele. O alvo era 10: só
 falha, por pouco, o lado direito sem ambiente, em que a lâmina está quase de perfil.
 
+## Varinha (`arma_varinha_t1`)
+Varinha "Osso torcido", no encaixe `arma`: dois ossos em espiral, um claro e um escuro, abertos em volta de uma conta acesa. **Uma arma, um visual só:** não há níveis nem
+imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. Contorno aprovado em `conceitos/varinha_1_formas.png` (A). **A pintura é provisória** até haver
+`conceitos/varinha_final.png` aprovado; forma, UV, encaixe e medidas não dependem dela.
+
+```
+python3 kits/varinha.py --base <base.blend> --campos <campos>          # cheia
+python3 kits/varinha.py --leve --campos <campos> --receitas <receitas> # leve
+```
+
+| | Triângulos | Teto | Textura | Peso |
+|---|---|---|---|---|
+| cheia, `glb/arma_varinha_t1.glb` | 3 364 | 3 400 | 1024 | 970 KB |
+| leve, `glb_leve/arma_varinha_t1.glb` | 986 | 1 000 | 512 | 232 KB |
+
+A leve é feita de novo com menos anéis (33 por osso), não reduzida, para a espiral não ganhar quinas.
+
+**Vale com** `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `dash`, `hit` e `death`. Não toca no corpo nem em peça nenhuma, com a base, os kits 1 a 6 e a linha Do
+Claustro (cheia e leve quadro a quadro; na leve, `run_light-loop`, `dash`, `hit` e `death` também a cada quarto de quadro):
+
+| Ação | Folga ao corpo e às peças | Folga ao antebraço e ao braço direitos (cheia / leve) | Ao chão |
+|---|---|---|---|
+| `idle_light-loop` | mais de 160 mm | 61 / 66 mm | 995 mm |
+| `walk_light-loop` | mais de 160 mm | 61 / 66 mm | 920 mm |
+| `run_light-loop` | mais de 160 mm | 62 / 67 mm | 896 mm |
+| `dash` | 42 mm | 60 / 66 mm | 832 mm |
+| `hit` | 115 mm | 59 / 65 mm | 1054 mm |
+| `death` | 55 mm | 54 / 64 mm | 77 mm |
+
+**De onde sai o tiro:** no osso `mixamorig:RightHand`, em metros, (-0,034; 0,089; 0,482). O centro da conta fica em (-0,034; 0,089; 0,347).
+
+**Luz.** A imagem de luz (cinza) já vem no `.glb`, **acesa**: `#3DFFC4`, força 1,2. Acende a conta e, muito menos, o lado de dentro dos ossos, onde a luz dela também está pintada
+na cor. O osso claro (`#D3C59E`) e o escuro (`#3A2618`) estão mais afastados do que no papel (`#B8A983` e `#6B4E30`), para a torção se ver a 11 mm por ponto.
+
+**Com a câmera atrás e à esquerda dele** (135°), o capuz tapa a mão e a cabeça da varinha aparece por cima dele. É da pose; só outra posição do braço o muda.
+
 ## Matraca (`arma_matraca_t1`)
 > **Fora do jogo desde 2026-12-25.** Os ficheiros ficam aqui, mas nada novo se faz para ela. O osso `sec_matraca_1` continua no `corpo.glb`, parado.
 

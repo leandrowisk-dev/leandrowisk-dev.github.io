@@ -71,3 +71,4 @@
 - 2026-12-25 — **O usuário escolheu a Varinha A (osso torcido).** Vai ao Modelador; a prancha dos seis níveis é refeita nesta forma, para ele ver.
 - 2026-12-25 — Decisão do usuário: um visual só por arma e por armadura. Varinha, Grimório e Da Cova deixam de ter seis níveis. Prancha das duas formas do Grimório enviada a ele.
 - 2026-12-25 — **O usuário escolheu o Grimório B, "Livro proibido".** Um segundo livro, na mão esquerda; o da cintura fica. Vai ao Modelador depois da Varinha.
+- 2026-12-25 — Varinha modelada (forma, encaixe e folgas aprovados pelo Diretor); a pintura é acertada pela prancha. Encomendadas `drink`, `staff_bolt`, `wand_1` e `wand_2`; conceito do frasco da poção em curso.

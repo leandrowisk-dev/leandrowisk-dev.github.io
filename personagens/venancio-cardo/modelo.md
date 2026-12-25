@@ -385,6 +385,14 @@ Forma B, "de guerra", com o contorno de `conceitos/foice.py`. Números, ações 
 Simplificações: a cunha da argola saiu, porque o esporão nasce ali; rebites, carepa, sulco, trepadeira, escrita e rachas são pintados. Na leve, chapa e nervo são uma casca só,
 e as seis voltas de corda são uma manga lisa com o relevo na textura. A lâmina leve é feita à mão, com 36 passos, em vez de reduzida.
 
+### Varinha (arma nova, `arma_varinha_t1`)
+| Peça | Objeto | Técnica | Ossos |
+|---|---|---|---|
+| Varinha | `arma_varinha_t1` | dois ossos em anéis ao longo de uma espiral, com o corte solto da torção para a malha não enrugar; conta e espigão de torno; pega de couro do cajado; rígida | `RightHand` |
+
+Forma A, "Osso torcido", com a linha de `conceitos/varinha_grimorio.py`. Um visual só. Números, folgas e ponto do tiro: `kits/LEIA.md`, "Varinha".
+Simplificações: poros, fendas, terra e a luz da conta nos ossos são pintados; o miolo da pega é aberto, porque o couro o tapa; na leve, a tira de couro é uma manga lisa.
+
 ### Matraca (arma nova, pega curta)
 | Peça | Objeto | Técnica | Ossos |
 |---|---|---|---|
