@@ -200,3 +200,4 @@ Flecha final: `props/flecha_leve.glb` (47 triângulos). A Maria leve baixa para 
 - **O ombro da `attack_3`** eles corrigem só no Cilício. Dórdia animada, no Revisor.
 - **Pega curta, a caminho (seis ações no `venancio_acoes.glb`):** `idle_light-loop`, `walk_light-loop`, `run_light-loop` (velocidade e ciclo das atuais, para misturar); `clap_1` e `clap_2` (estalo a 0,35 s, repetem a cada 0,60 s); `clap_strong` (estalo a 0,45 s). Série: 1, 2, 1, 2, forte. Abrem `sec_matraca_1` sozinhas. `attack_light_1` a `attack_light_4` ficam para a Raspadeira (leva 6).
 - **Ordem combinada:** ombro do Cilício, Dórdia, pega curta, Egas e Senhorinha.
+- **Câmera, combinado com o outro estúdio (2026-12-25):** as próximas peças são provadas a 42° (a do jogo, fixa), 32° de campo, 14 m; o que foi aprovado a 52° fica. Dórdia aprovada, menos a pose final da `death` (joelhos furam a saia), em correção.
