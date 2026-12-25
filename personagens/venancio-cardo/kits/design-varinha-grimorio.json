@@ -1,0 +1,139 @@
+{
+  "nome": "venancio-cardo",
+  "documento": "varinha e grimorio, conceito",
+  "estado": "papel; nada modelado; a espera da escolha do dono do projeto",
+  "convencoes": "as do design-armas-novas.json: frente -Y, esquerda dele +X, mm, campos _m em metros; varinha com z 0 no meio da pega; livro com origem no meio da palma, x para o lado, z para cima, contorno de um lado (o outro e espelho)",
+  "arquivos": {"varinha": "arma_varinha_t<n>", "grimorio": "arma_grimorio_t<n>"},
+  "uma_malha_para_os_seis_niveis": true,
+  "ossos_novos": [],
+  "camera": {"graus": 42, "distancia_m": 14, "mm_por_pixel": 11, "mm_por_pixel_a_64": 17},
+  "luz": {
+    "imagens_por_arma": 2,
+    "niveis_1_a_4": {"hex": "#3DFFC4", "forca": 1.2, "onde": "vidro da varinha; dobra do livro"},
+    "nivel_5": {"hex": "#3DFFC4", "forca": {"varinha": 3.0, "grimorio": 2.0}, "onde": "o mesmo, mais a escrita"},
+    "nivel_6": {"hex": "#9A4DFF", "forca": {"varinha": 3.5, "grimorio": 2.5}, "onde": "o mesmo, mais a escrita"}
+  },
+  "escrita": "hastes de pena, nenhum alfabeto; sem estrela, circulo magico, cruz, rosto ou olho",
+  "armas": [
+    {
+      "id": "arma_varinha", "nome": "Varinha", "encaixe": "arma", "maos": 1, "osso": "mixamorig:RightHand",
+      "distingue": "haste clara e curta que se abre numa cabeca vazada com luz dentro",
+      "forma_proposta": "B", "forma_escolhida": null,
+      "pega": {"diametro": 37, "z": [-60, 60], "material": "tira de couro"},
+      "pose": {"acao": "idle_light-loop", "pega_m": [-0.40, -0.45, 1.09], "direcao": [-0.20, -0.24, 0.95]},
+      "formas": {
+        "A": {
+          "nome": "Osso torcido", "ideia": "dois ossos em espiral, um claro e um escuro, abertos em volta de uma luz",
+          "osso_z_raio_grossura": [[60, 11, 24], [150, 11, 23], [235, 11, 22], [265, 26, 22], [300, 46, 22], [335, 53, 20], [370, 47, 18], [405, 30, 14], [435, 18, 10], [456, 24, 4]],
+          "ossos": 2, "defasagem_graus": 180,
+          "voltas_acumuladas_por_z": [[60, 0], [235, 1.25], [440, 2.25]],
+          "haste_diametro": [44, 46], "cabeca_diametro": 126, "cabeca_largura_vista": [101, 126],
+          "pomo": {"diametro": 58, "z": [-100, -62]},
+          "luz": {"forma": "conta de vidro", "diametro": 58, "centro_z": 335, "espigao": {"diametro": 10, "z": [250, 310]}},
+          "vao_entre_osso_e_luz": 14, "topo_z": 456, "ponto_do_tiro": [0, 0, 470],
+          "triangulos": {"cheia": 3400, "leve": 1000, "partes_cheia": {"pomo_e_haste": 1400, "pega": 500, "cabeca": 1200, "luz": 300}}
+        },
+        "B": {
+          "nome": "Garra", "ideia": "osso inteiro com tres garras fechadas sobre um vidro aceso",
+          "pomo_r_z": [[0, -104], [19, -102], [30, -92], [30, -82], [26, -72], [18.5, -62]],
+          "haste_r_z": [[18.5, 60], [21, 76], [20, 140], [22, 200], [27, 245]],
+          "colar": {"diametro": 62, "z": [245, 277], "cordoes": 2},
+          "garras": {
+            "quantas": 3, "graus_entre": 120,
+            "linha_do_meio_r_z": [[27, 262], [50, 288], [64, 325], [64, 365], [54, 405], [38, 436], [27, 452]],
+            "largura_raiz_meio_ponta": [26, 22, 6], "grossura_raiz_ponta": [20, 5]
+          },
+          "vidro": {"faces": 6, "r_z": [[24, 272], [35, 300], [36, 370], [28, 405], [12, 428]], "topo": "rombudo, facetado, nunca em gota"},
+          "cabeca_diametro": 148, "cabeca_largura_vista": [116, 131],
+          "vao_entre_garra_e_luz": 18, "topo_z": 452, "ponto_do_tiro": [0, 0, 460], "ponto_do_tiro_no_osso_m": [-0.034, 0.089, 0.472],
+          "triangulos": {"cheia": 3400, "leve": 1000, "partes_cheia": {"pomo_e_haste": 900, "pega": 500, "colar": 400, "garras": 1300, "vidro": 300}}
+        }
+      },
+      "leitura_px": {
+        "nota": "a 11 mm por pixel; segundo valor a 64 px",
+        "comprimento_fora_da_mao": {"frente": [21, 14], "costas": [32, 21], "esquerda": [32, 21], "direita": [23, 15]},
+        "luz_B_altura": {"frente": [10, 6], "costas": [13, 8], "esquerda": [13, 8], "direita": [10, 6]},
+        "luz_B_largura": [6, 4], "luz_A": [5, 3],
+        "pior_diagonal": "camera atras e a esquerda dele: a mao some, a cabeca fica acima do capuz"
+      },
+      "niveis": {
+        "1": {"haste": "#B8A983", "garras": "#B8A983", "colar": "#B7A57C", "A_claro_escuro": ["#B8A983", "#6B4E30"], "pega": "#B58E5E", "desenho": "racha pintada com corda"},
+        "2": {"haste": "#CBBE9C", "garras": "#4C5056", "colar": "#4C5056", "quina": "#8A8E93", "A_claro_escuro": ["#CBBE9C", "#4C5056"], "pega": "#5A3B27"},
+        "3": {"haste": "#E0D6BC", "garras": "#D0D6DD", "colar": "#C8A050", "A_claro_escuro": ["#D0D6DD", "#3E4550"], "pega": "#3A281D"},
+        "4": {"haste": "#343942", "garras": "#D2A24C", "colar": "#D2A24C", "A_claro_escuro": ["#D2A24C", "#343942"], "pega": "#17181C", "desenho": "trepadeira #D2A24C, ramo de 8"},
+        "5": {"haste": "#C9D2D4", "garras": "#DDE5EA", "colar": "#DDE5EA", "A_claro_escuro": ["#DDE5EA", "#12363A"], "pega": "#2B3038", "desenho": "faixa #12363A com escrita acesa"},
+        "6": {"haste": "#342E3B", "garras": "#1E1A24", "colar": "#1E1A24", "quina": "#7A6E8C", "A_claro_escuro": ["#7A6E8C", "#1E1A24"], "pega": "#1E1A24", "desenho": "rachas #9A4DFF pintadas; escrita acesa"}
+      },
+      "faixa_de_escrita": {"largura": 20, "voltas": 1.5, "z": [80, 235]},
+      "efeito_do_jogo": ["clarao de 0,12 s e rasto fino em cada tiro; dobro do tamanho no 4o", "nivel 5: uma lasca que flutua na ponta", "nivel 6: tres lascas a girar, ate 90 mm do centro da cabeca"],
+      "custo_a_parte": ["Varinha de tres pontas: garras abertas ate 240 de diametro, um vidro pequeno em cada ponta"],
+      "nao_usar": ["guarda", "mao com dedo esticado (forma do yad, ponteiro ritual judaico)", "caveira", "vertebras", "sino", "forma de gota ou chama"]
+    },
+    {
+      "id": "arma_grimorio", "nome": "Grimório", "encaixe": "arma", "maos": 2, "osso": "mixamorig:LeftHand",
+      "distingue": "retangulo claro, aberto, a frente do braco esquerdo; direita vazia",
+      "forma_proposta": "A", "forma_escolhida": null,
+      "livro_de_hoje": {
+        "fonte": "props.py", "fechado": [200, 280, 90], "tabua": 15, "miolo": {"espessura": 60, "altura": 268}, "cantoneira": 48, "fecho": 22, "sinal_da_capa": 74, "fita": [20, 190],
+        "centro_z_m": 0.735, "argolas_graus": [64, 95]
+      },
+      "inclinacao_para_ele_graus": 12,
+      "area_vista_da_pagina": {"costas": 0.81, "frente": 0.50, "lado_folha_perto_e_longe": [0.44, 0.82]},
+      "formas": {
+        "A": {
+          "nome": "O livro dos nomes", "ideia": "o da cintura, aberto ao meio",
+          "fechado": [200, 280, 90], "aberto": [440, 280, 114], "com_friso_e_cantos": [456, 296],
+          "lombada": {"arco": 90, "dobra_x_z": [36, 24]},
+          "tabua_por_baixo_x_z": [[36, 24], [219, 73]], "tabua_sobe_graus": 15, "tabua": 15,
+          "pagina_por_cima_x_z": [[0, 50], [12, 66], [35, 80], [80, 88], [140, 98], [212, 114]],
+          "folha": [183, 268], "coluna_de_escrita": [62, 200], "linha_de_luz": [8, 240],
+          "friso": {"a_vista": 14, "para_fora": 8}, "cantos": {"quantos": 4, "perna": 60, "para_fora": 12},
+          "fecho": {"quantos": 1, "tamanho": [22, 40]}, "corrente_elos": 3, "fita_vermelha": {"hex": "#7A1C18", "queda": 120},
+          "punho_m": [0.35, -0.30, 1.05], "palma_m": [0.36, -0.38, 1.08],
+          "na_cintura": "so as duas argolas vazias; segundo corpo sem livro, corrente e fita",
+          "se_parecer_pequeno": {"escala": 1.15, "aberto": [506, 322]},
+          "triangulos": {"cheia": 4100, "leve": 1270, "partes_cheia": {"tabuas_e_lombada": 1000, "paginas": 900, "friso_e_cantos": 1400, "fecho": 300, "corrente": 400, "fita": 100}}
+        },
+        "B": {
+          "nome": "O livro proibido", "ideia": "o Liber Silentii, tamanho de livro de coro pequeno",
+          "fechado": [240, 340, 100], "aberto": [533, 340, 110], "com_friso_e_cantos": [549, 356],
+          "lombada": {"arco": 100, "dobra_x_z": [40, 23]},
+          "tabua_por_baixo_x_z": [[40, 23], [266, 63]], "tabua_sobe_graus": 10, "tabua": 16,
+          "pagina_por_cima_x_z": [[0, 52], [14, 70], [45, 84], [110, 90], [180, 99], [258, 110]],
+          "folha": [222, 326], "coluna_de_escrita": [76, 246], "linha_de_luz": [8, 300],
+          "friso": {"a_vista": 16, "para_fora": 8}, "cantos": {"quantos": 4, "perna": 76, "para_fora": 14},
+          "fecho": {"quantos": 2, "tamanho": [22, 40]}, "corrente_elos": 5, "fita_vermelha": null,
+          "tira_na_mao": 40, "corrente_ao_ombro": false,
+          "punho_m": [0.385, -0.33, 1.06], "palma_m": [0.40, -0.42, 1.08],
+          "na_cintura": "tudo como hoje, livro pequeno incluido",
+          "triangulos": {"cheia": 4900, "leve": 1510, "partes_cheia": {"tabuas_e_lombada": 1100, "paginas": 1000, "friso_e_cantos": 1500, "fechos": 500, "corrente": 600, "tira": 200}}
+        }
+      },
+      "pagina": {"colunas_por_folha": 2, "margem": 26, "tinta": "#1F1E24", "tinta_cobre_no_maximo": 0.25},
+      "leitura_px": {
+        "nota": "largura e altura a 11 mm por pixel; segundo par a 64 px",
+        "A": {"frente": [[40, 13], [26, 8]], "costas": [[40, 21], [26, 13]], "lados": [[25, 27], [16, 17]]},
+        "B": {"frente": [[48, 15], [31, 10]], "costas": [[48, 25], [31, 16]], "lados": [[30, 32], [20, 21]]},
+        "pior_diagonal": "camera atras e a direita dele: sobram dois cantos claros, menos de metade"
+      },
+      "niveis": {
+        "1": {"folha": "#C2AE84", "beiras": "#8F7F62", "margem": null, "friso_e_cantos": "#7A5234", "capa": "#7A5234"},
+        "2": {"folha": "#CBBE9C", "margem": "uma linha #33363B de 6", "friso_e_cantos": "#4C5056", "quina": "#8A8E93", "capa": "#5A3B27"},
+        "3": {"folha": "#D8CDAE", "margem": "duas linhas #6A727D de 6", "friso_e_cantos": "#D0D6DD", "fecho": "#C8A050", "capa": "#3A281D"},
+        "4": {"folha": "#DACDA8", "margem": "#17181C com trepadeira #D2A24C", "friso_e_cantos": "#D2A24C", "capa": "#343942"},
+        "5": {"folha": "#C9D2D4", "margem": "#12363A com escrita acesa", "friso_e_cantos": "#DDE5EA", "capa": "#2B3038"},
+        "6": {"folha": "#B9ABD0", "colunas": "#1E1A24 com letras acesas", "margem": "a propria folha, clara", "friso_e_cantos": "#1E1A24", "quina": "#7A6E8C", "capa": "#1E1A24"}
+      },
+      "efeito_do_jogo": ["a pagina acende no golpe: clarao por cima da folha, em todos os niveis", "nivel 5: linhas de luz que sobem", "nivel 6: 2 ou 3 folhas soltas, ate 250 mm acima da pagina"],
+      "custo_a_parte": ["segundo corpo sem livro (so na A)", "fecho de dentes do nivel 6 (2 px, nao aconselhado)", "Grimorio dos gritos: rasgao queimado nas folhas em vez de boca no fecho"]
+    }
+  ],
+  "medir": [
+    "manga esquerda contra o livro: 12 livres, no run_light-loop",
+    "mao direita aberta nas acoes *_light com o Grimorio",
+    "varinha: folgas provadas com 400 acima da pega e 60 de diametro; aqui 452 e ate 148",
+    "canto de dentro do livro contra a barriga: uns 100, de papel",
+    "niveis 3 e 4 com diferenca media de 10 ou mais, a 64 px"
+  ],
+  "a_decidir": ["Varinha A ou B", "Grimorio A ou B", "luz fraca nos niveis 1 a 4", "historias marcadas (novo) no .md"]
+}
