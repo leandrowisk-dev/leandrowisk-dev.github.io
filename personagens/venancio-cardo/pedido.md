@@ -77,3 +77,4 @@
 - 2026-12-25 — Conceitos enviados ao usuário: frasco da poção (A, bojo, e B, ampola na garra) e linha Da Cova, com um visual só.
 - 2026-12-25 — **O usuário escolheu o frasco A (de bojo), aprovou a armadura Da Cova da prancha e aceitou a pintura 3 na linha Do Claustro e a 3 na Foice.** O frasco vai já ao modelo; a Da Cova, depois do essencial.
 - 2026-12-25 — `drink` e `drink_run` (beber a correr com arma comprida) prontas e aceites pelo Diretor; o Revisor vê-as com os golpes seguintes.
+- 2026-12-25 — `staff_bolt`, o tiro do Cajado, pronta e aceite pelo Diretor; vai ao Revisor com `drink` e as da Varinha.

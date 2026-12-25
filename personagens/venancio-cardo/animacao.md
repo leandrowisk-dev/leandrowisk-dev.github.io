@@ -93,12 +93,13 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
-As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (16, mais 3 ciclos de arma curta e as parciais) estão num arquivo só de
-esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,1 MB) e servem no corpo cheio, no leve e com qualquer kit.
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (17, mais 3 ciclos de arma curta e as parciais) estão num arquivo só de
+esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,3 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
 | `attack_blade` | 30 | 1,00 s | **0,30 s** (q 10) | cabeça do cajado | 0,50 s (q 16) | risca um nome no ar: recolhe o cajado atravessado no peito e abre de uma vez para a frente e a direita, na horizontal; passo curto do pé D (0,22 m, e volta) |
+| `staff_bolt` | 30 | 1,00 s (repete a 1,00) | **0,30 s** (q 10) | cabeça do cajado | 0,50 s (q 16) | estocada curta: o cajado deita e recua com o ombro direito, entra o pé E e o quadril empurra a cabeça dele em linha reta, à altura do peito; coice curto e segura |
 | `attack_1` | 27 | 0,90 s | **0,20 s** (q 7) | cabeça do cajado | 0,37 s (q 12, **emenda**) | golpe de cima à direita para baixo à esquerda; entra o pé E, o quadril roda antes dos ombros |
 | `attack_2` | 29 | 0,97 s | **0,20 s** (q 7) | cabeça do cajado | 0,37 s (q 12, **emenda**) | revés quase horizontal, da esquerda para a direita; entra o pé D |
 | `attack_3` | 36 | 1,20 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | o mais forte: volta inteira para a direita sobre a bola do pé E, o pé D crava à frente no golpe; a saia abre e chega depois |
@@ -123,6 +124,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 | Ação | Osso e posição local nele (glTF) | No instante do efeito, no espaço do modelo (x, y, z; a frente é +z) |
 |---|---|---|
 | `attack_blade` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,30; 1,25; 1,34); a cabeça vai da esquerda para a direita dele, então a lâmina sai reta para +z |
+| `staff_bolt` | o mesmo | (−0,27; 1,34; 1,55); a bola segue reta para +z, na horizontal. Não use o eixo da haste: ela sobe 9° |
 | `burst` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,46; 1,47; 0,28) |
 | `order` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,34; 1,60; 1,31) |
 | `attack_1` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,13; 1,20; 1,41) |
@@ -279,6 +281,32 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
 - `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).
 - As peças dos kits tocam a roupa nos gestos largos, como já fazem no `attack` e no `cast`.
+
+### `staff_bolt`: folgas e diferença para a `attack_blade`
+
+A `attack_blade` varre na horizontal, da esquerda para a direita, e entra com o pé D; a `staff_bolt` vai em linha reta para a frente e entra com o
+pé E. Vista a 42° de lado, em diagonal e de trás, a haste cruza o corpo numa e aponta em frente na outra, também a 64 px. De frente é mais parecido:
+a cabeça do cajado desce no ecrã do lado direito dele nas duas.
+
+| Arma e kit | Cabeça da arma ao capuz e às peças de cabeça | Cabeça da arma às ombreiras | Haste às ombreiras | Menor folga de toda a arma a tudo |
+|---|---|---|---|---|
+| 0 | 291 mm | 330 mm | 154 mm | 29 mm |
+| 1 | 278 | 336 | 155 | 32 |
+| 1b (Vara de Cinza) | 284 | 355 | 166 | 20 |
+| 2 | 226 | 285 | 143 | 29 |
+| 3 | 278 | 339 | 135 | 30 |
+| 4 | 231 | 312 | 138 | 29 |
+| 5 | 229 | 296 | 153 | 29 |
+| 6 | 229 | 270 | 115 | 18 |
+
+Medido no corpo leve, a cada meio quadro; nada se atravessa. A menor folga é da haste ao que pende do cinto, a sair (q 3) e a voltar (q 23).
+Punho direito 45° / 55° / 60° (lado / flexão / torção); cotovelos sempre abaixo do ombro; pés parados do q 9 ao 17. A cancelar aos 0,50 s para andar,
+correr, repetir ou `attack_blade`, o maior passo por quadro é de 190 mm nos pés e 175 nas mãos.
+
+**O que fica:** do q 13 ao 17 abre-se um risco curto na mozeta, atrás da axila direita, como em outros gestos largos; não se vê a 42° de longe.
+A inclinação do tronco esconde o rosto no golpe. As ombreiras do kit 3 entram mais na roupa do que na `attack_blade`, sem se notar.
+
+Prévias: `staff_bolt.gif`, e `staff_bolt_e_blade.gif` com as duas alternadas e a mistura do jogo (0,10 s); cada uma com a `_alto`.
 
 ### Arma curta: `idle_light-loop`, `walk_light-loop`, `run_light-loop`
 
