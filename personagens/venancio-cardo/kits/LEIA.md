@@ -131,8 +131,8 @@ níveis 0 a 6 tem 29 916 triângulos, em 7 draws: sobram 84. Peça nova precisa 
 | `leve_textura.py` | UV, leitura da cheia para a textura, gravação |
 
 ## Segunda família: linha Do Claustro (`_t<nível>b`)
-Desenho em `design-familia-2.md` e `.json`. Seis peças de linho, crina, lã e madeira, mais a carta de profissão (`carta.glb`, que se põe
-por cima de qualquer peito, sem encaixe). **Uma malha por peça para os seis níveis:** o nível troca só as imagens. A troca de peça
+Desenho em `design-familia-2.md` e `.json`. Seis peças de linho, crina, lã e madeira, mais a carta do bispo (`carta.glb`, sem encaixe próprio: **só
+se usa sobre o Cilício ou sobre o peito 0**; nos peitos 1 a 6 o pingente atravessa-a). **Uma malha por peça para os seis níveis:** o nível troca só as imagens. A troca de peça
 é igual à da primeira família e as duas misturam-se.
 
 ```
@@ -140,6 +140,7 @@ python3 kits/familia_b.py --base <base.blend> --campos <campos>     # cheia: cab
 python3 kits/arma_b.py --base <base.blend> --campos <campos>        # cheia: a Vara
 python3 kits/leve_b.py --campos <campos> --receitas <receitas>      # leve: as sete
 python3 kits/niveis_b.py --campos <campos> --receitas <receitas>    # imagens dos níveis 1 a 6
+python3 kits/acerto_b.py --encaixes pernas,pes                      # no fim, uma vez: Barra e Sandálias já prontas, cheia e leve
 ```
 `<campos>` e `<receitas>` são pastas de trabalho, fora do repositório: guardam o que cada texel sabe (superfície, distância à beira, fundo do
 fio) e a ligação da cheia ao UV da leve. Mudou uma peça? Correr os três passos dela, com `--encaixes`.
@@ -184,3 +185,75 @@ lã de ouro tem raiz escura e metal só na ponta do tufo; a escrita são hastes 
 | `leve_b.py` | versão leve: o pano nasce do `corpo.glb` leve; o resto é reduzido até ao teto |
 | `niveis_b.py` | imagens dos níveis; `--provas <pasta>` monta um `.glb` por nível para ver |
 | `glb_b.py` | lê e grava `.glb` sem mexer na malha: imagens, cor e força da luz |
+| `acerto_b.py` | última passada, no `.glb` pronto: só lugar e pesos dos pontos. Barra e Sandálias na `death`; no `corpo.glb`, o pano que furava a mozeta |
+
+Nos níveis 3 e 6, `niveis_b.py` baixa 15% a cor linear das zonas claras (`brando`), porque o branco estourava na luz do jogo.
+
+**`acerto_b.py`** não muda UV, imagens, normais, ossos nem ações, por isso não obriga a refazer níveis. Corre-se **uma vez** sobre a saída dos outros
+passos (não sobre um ficheiro já acertado). O `corpo.glb` só precisa dele quando for refeito: `--encaixes corpo` (cerca de 45 min cada versão). Tudo de uma vez, a partir dos ficheiros sem acerto,
+`--encaixes pernas,pes,corpo` leva umas 2 h; na prova deu os ficheiros daqui, byte a byte.
+
+## Gadanha (`arma_gadanha_t1`)
+Arma nova, no encaixe `arma`: mesma pega, mesmo osso e mesma troca das outras. Desenho em `design-armas-novas.md`, secção 1. Uma malha para os seis
+níveis, imagens no mesmo formato da linha Do Claustro (ver "Níveis" acima), mas com **menos ficheiros**, para a página pesar pouco.
+
+```
+python3 kits/gadanha.py --base <base.blend> --campos <campos>          # cheia
+python3 kits/gadanha.py --leve --campos <campos> --receitas <receitas> # leve e imagens dos níveis; --provas <pasta> monta um .glb por nível
+```
+
+| | Triângulos | Teto | Textura |
+|---|---|---|---|
+| cheia, `glb/arma_gadanha_t1.glb` | 7 673 | 14 000 | 1024 |
+| leve, `glb_leve/arma_gadanha_t1.glb` | 2 335 | 3 950 | 512 |
+
+**Lâmina:** corda de 0,89 m a 115 graus do cabo (o design dizia 100; 115 é a medida que passou na prova com a caixa), 106 mm de largo no
+calcanhar em vez de 95, fio claro de 25 mm. O topo fica a 2470 mm: é a exceção desta arma ao limite de 2150.
+
+**Só vale nestas ações:** `idle-loop`, `walk-loop`, `run-loop`, `dash`, `hit`, `turn_l`, `turn_r`, `attack_1` a `attack_3` e `scythe_spin`.
+Nelas não corta corpo nem peça nenhuma, com os kits 1 a 6 e com a linha Do Claustro, e não entra no chão. **Não usar** em `attack`, `shovel_smash` e `death`: a
+lâmina entra 0,2 a 0,45 m no chão.
+
+| Ação | Arma inteira, folga menor (cheia / leve) | Só a lâmina, folga ao corpo e às peças | Lâmina ao chão | Alcance da ponta |
+|---|---|---|---|---|
+| `idle-loop` | 80 / 79 mm | 463 mm | 2011 mm | 0,75 m |
+| `walk-loop` | 14 / 13 mm | 422 mm | 1969 mm | 0,91 m |
+| `run-loop` | 20 / 25 mm | 279 mm | 1136 mm | 1,58 m |
+| `dash` | 34 / 37 mm | 271 mm | 1040 mm | 1,54 m |
+| `hit` | 12 / 14 mm | 429 mm | 2011 mm | 0,75 m |
+| `turn_l` | 13 / 20 mm | 465 mm | 2010 mm | 0,78 m |
+| `turn_r` | 27 / 31 mm | 410 mm | 2011 mm | 0,75 m |
+| `attack_1` | 58 / 34 mm | 465 mm | 209 mm | 1,86 m |
+| `attack_2` | 60 / 63 mm | 465 mm | 211 mm | 2,11 m |
+| `attack_3` | 38 / 38 mm | 465 mm | 142 mm | 2,23 m |
+| `scythe_spin` | 19 / 39 mm | 438 mm | 188 mm | 1,93 m |
+
+Medido quadro a quadro: a arma inteira com os kits 1 a 6 e a linha Do Claustro, a lâmina com a Do Claustro (o livro conta). A folga menor é do cabo
+contra a saia. Na `scythe_spin`, aos 0,45 s, a ponta está a 1,83 m e a 0,79 m do chão. A ponteira do cabo entra até 2 mm no chão na `dash` e na `scythe_spin`.
+
+**Luz.** A imagem de luz (cinza, uma para os níveis 5 e 6) já vem dentro do `.glb`, com a **força a 0**: nos níveis 1 a 4 não se
+mexe em nada. No 5, `#3DFFC4` com força 3,0; no 6, `#9A4DFF` com 3,5. As rachas do nível 6 são pintadas, não acendem.
+
+**Que ficheiro usa cada nível** (`glb_leve/niveis/arma_gadanha_…`, 512). Só há dois `_orm`; o jogo não deve pedir os que faltam.
+
+| Nível | Cor | Brilho e metal | Luz |
+|---|---|---|---|
+| 1 | a do `.glb` | a do `.glb` | força 0 |
+| 2 | `t2_cor.jpg` | `t2_orm.jpg` | força 0 |
+| 3 | `t3_cor.jpg` | `t3_orm.jpg` | força 0 |
+| 4 | `t4_cor.jpg` | `t3_orm.jpg` | força 0 |
+| 5 | `t5_cor.jpg` | `t3_orm.jpg` | `#3DFFC4`, 3,0 |
+| 6 | `t6_cor.jpg` | `t2_orm.jpg` | `#9A4DFF`, 3,5 |
+
+Peso com os seis níveis: 687 KB (319 do `.glb` leve e 368 das sete imagens).
+
+| Nível | Lâmina | Ferragem e cabo |
+|---|---|---|
+| 1 | ferro velho picado, dorso ferrugento | argola e sino de bronze baço, corda |
+| 2 | ferro preto, três rebites pintados | argola de aço |
+| 3 | aço, sulco escuro, dorso dourado | argola e sino dourados |
+| 4 | esmalte preto com trepadeira de ouro | argola e sino de ouro |
+| 5 | prata, linha de escrita acesa | argola e sino de prata, corda clara |
+| 6 | preto, escrita acesa, rachas roxas | argola e sino pretos |
+
+O gume é metal só em parte (0,62): sem mapa de ambiente, metal inteiro ficaria preto e o fio sumia a 64 px.

@@ -318,6 +318,15 @@ async function mount(st){
     const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * (gltf.animations.some(a => a.name === 'spawn') ? 1.5 : 1.2); // lacaio: a arma estendida precisa de folga
     cam.position.set(c.x + dist * 0.45, c.y + s.y * 0.1, c.z + dist * 0.9);
     ctl.target.copy(c); ctl.minDistance = dist * 0.25; ctl.maxDistance = dist * 3;
+    // a gadanha sobe 60 cm acima das outras armas: a câmera afasta-se com ela e volta quando sai
+    if (st.kits) {
+      let longe = st.arma > 20 && box.max.y > 2.4;       // já entrou na conta do enquadramento
+      st.folga = n => {
+        const quer = n > 20; if (quer === longe) return; longe = quer;
+        const k = quer ? 1.25 : 0.8, d = cam.position.clone().sub(ctl.target).multiplyScalar(k);
+        ctl.target.y += quer ? 0.25 : -0.25; cam.position.copy(ctl.target).add(d); req();
+      };
+    }
     hint.textContent = 'Arraste para girar';
     size(); req();
   } catch (e) {
@@ -348,7 +357,7 @@ async function kits(gltf, st, req, diz){
   for (const L of K.linhas) {
     const t = document.createElement('p'), g = document.createElement('div'); t.textContent = L.nome + ':';
     g.className = 'views'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', L.nome);
-    for (const v of L.niveis) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = v.n; b.textContent = v.nome; g.append(b); }
+    for (const v of L.niveis) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = v.n; if (L.encaixe) b.dataset.e = L.encaixe; b.textContent = v.nome; g.append(b); }
     linha.append(t, g);
   }
   const p = document.createElement('p'); p.textContent = 'Ou troque uma peça de cada vez:';
@@ -364,8 +373,9 @@ async function kits(gltf, st, req, diz){
   st.parentElement.append(box);
 
   const mostra = () => {
+    st.arma = sel.arma; st.folga?.(sel.arma);
     for (const s of grade.querySelectorAll('select')) s.value = sel[s.dataset.e];
-    for (const b of linha.querySelectorAll('button')) b.setAttribute('aria-pressed', String(Object.values(sel).every(n => n === +b.dataset.n)));
+    for (const b of linha.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.e ? [sel[b.dataset.e]] : Object.values(sel)).every(n => n === +b.dataset.n)));
     try { localStorage.setItem(chave, JSON.stringify(sel)); } catch (e) {}
   };
   const tira = ms => { for (const m of ms || []) { m.removeFromParent(); m.skeleton.dispose(); m.geometry.dispose(); for (const t of Object.values(m.material)) t?.isTexture && t.dispose(); m.material.dispose(); } };
@@ -395,7 +405,7 @@ async function kits(gltf, st, req, diz){
     if (falhou.length) mostra();
     if (meu === lote) diz(falhou.length ? 'Uma peça não carregou. Tente de novo.' : 'Arraste para girar');
   };
-  linha.addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(Object.fromEntries(K.encaixes.map(x => [x.id, +b.dataset.n]))); });
+  linha.addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(b.dataset.e ? { [b.dataset.e]: +b.dataset.n } : Object.fromEntries(K.encaixes.map(x => [x.id, +b.dataset.n]))); });
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }

@@ -51,3 +51,4 @@
 - 2026-12-24 — Designer: níveis 2 a 6 das linhas Do Claustro e Da Cova redesenhados só com cor, rugosidade e metal (`kits/design-familia-2.md`, 7; `kits/design-armas-novas.md`, 5).
 - 2026-12-25 — Diretor: linha Do Claustro aprovada (seis peças, carta e níveis 1 a 6), agora com o Revisor; entrou no seletor do painel.
 - 2026-12-25 — Revisor: linha Do Claustro APROVADA inteira (Barra, Sandálias e furos do corpo corrigidos; níveis 3 e 6 com as zonas claras 15% mais escuras).
+- 2026-12-25 — Diretor: Gadanha aprovada, cheia (7 673 triângulos) e leve (2 335), seis níveis; vai ao Revisor. Entrou no seletor do painel. Segue a Matraca.
