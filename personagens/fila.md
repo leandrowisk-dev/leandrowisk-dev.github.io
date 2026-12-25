@@ -5,6 +5,13 @@ Ordem de trabalho do Diretor. Os dez camponeses terminaram em 2026-12-24; agora 
 ## Em andamento
 - **Camponeses:** os dez estão aprovados. No fim da fila: retoques pequenos e as ações de trabalho que faltam.
 
+## Câmera do jogo Vilar do Ermo
+Confirmada pelo Estúdio de Jogos em 2026-12-25. **Vale 42°, fixa.** O que foi aprovado a 52° não se refaz.
+
+- **Ângulo:** 42° abaixo da horizontal, câmera girada 45° no mundo. O personagem vira para qualquer lado: provar de frente, de lado e de costas.
+- **Lente:** perspectiva com 32° de campo vertical, a 14 m do peito (0,9 m do chão). Com a tela em pé, afasta até 1,6 vez.
+- **Tamanho na tela:** a 1280 × 720, cerca de 11 mm por pixel; no celular, 14. Um adulto fica com uns 120 a 150 px. A 64 px é a prova dura, para o pior caso.
+
 ## Encomenda do jogo Vilar do Ermo (2026-12-24, liberada pelo usuário)
 Medidas e nomes de animação: `jogos/vilar-do-ermo/encomendas.md`, no branch do Estúdio de Jogos.
 
