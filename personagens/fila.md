@@ -16,7 +16,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | aprovadas (`acoes/venancio_acoes.glb`) |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` (golpes em arco, efeito em 0,20 / 0,20 / 0,35 s; o terceiro gira) | aprovadas |
 | 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; as três ações aprovadas (`acoes/lacaio_acoes.glb`); capas e elite prontos (`lacaio-do-ermo_variantes_leve.glb`), com a queda própria do elite, `death_elite`. **Aprovado pelo Revisor** |
-| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro animando, Dórdia em animação, Egas pintado, espera o Animador; Senhorinha modelando |
+| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro animado, com o Revisor; Dórdia e Egas em animação; Senhorinha modelando |
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | rendição da Maria, Sancha e Guiomar **aprovada pelo Revisor**; Mécia desenhada, objetos prontos |

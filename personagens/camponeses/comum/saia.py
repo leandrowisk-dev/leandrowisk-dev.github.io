@@ -48,7 +48,8 @@ def capsula(a, b, ra, rb, n=14, m=7):
 class Saia:
     """conf: cima, baixo = ossos de cada nível (baixo pode ser vazio; os ossos sem filho recebem escala); pano = peças que
     pendem; pernas = peças que empurram; coxa, joelho, quadril = raios (m) do corpo que a malha não tem. Opcionais: junto = {osso: osso da
-    saia com que ele anda} (avental solto por cima); toca = peças de `pano` que as pernas empurram (sem ela, só a primeira)."""
+    saia com que ele anda} (avental solto por cima); toca = peças de `pano` que as pernas empurram (sem ela, só a primeira); ancora = osso de que nascem os do
+    primeiro nível (sem ela, a bacia)."""
 
     def __init__(self, modelos, conf):
         self.ms, self.c = modelos, conf
@@ -189,7 +190,7 @@ class Saia:
             E += k["toca"] * (self.mc[i] * f * f * u).sum()
             np.add.at(gS, i, (2 * k["toca"] * self.mc[i] * f * (2 * u - 1))[:, None] * n)
         # chão
-        f = np.minimum(S[:, 2] - .010, 0)
+        f = np.minimum(S[:, 2] - k["piso"], 0)
         u = 1 + (f / .008) ** 2
         E += k["chao"] * (self.mc * f * f * u).sum()
         gS[:, 2] += 2 * k["chao"] * self.mc * f * (2 * u - 1)
@@ -258,13 +259,30 @@ class Saia:
             h.append(loc @ nor + folga)
         return np.array(i, int), np.array(n).reshape(-1, 3), np.array(h)
 
-    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None, depois=None, alvos=None):
+    @staticmethod
+    def no_bastao(S, a, b, r, eixo, perto=.05):
+        """Haste de `a` a `b` encostada ao pano: o que está à altura dela fica do lado do corpo (`eixo`: linha do meio dele)."""
+        e = b - a
+        f = (S - a) @ e / (e @ e)
+        p = a + np.clip(f, 0, 1)[:, None] * e
+        u = eixo[1] - eixo[0]
+        m = eixo[0] + np.clip((p - eixo[0]) @ u / (u @ u), 0, 1)[:, None] * u
+        n = m - p
+        n = n - (n @ e)[:, None] * e / (e @ e)
+        n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+        d = S - p
+        fundo = (d * n).sum(1)
+        i = np.nonzero((f > 0) & (f < 1) & (np.linalg.norm(d - fundo[:, None] * n, axis=1) < perto) & (fundo > -.14) & (fundo < r + .01))[0]
+        return i, n[i], (p[i] * n[i]).sum(1) + r
+
+    def correr(self, M, mole=None, voltas=1, passos=3, k=None, ar=.965, ini=None, lado=None, veste=None, depois=None, alvos=None, bastao=None):
         """M: ossos do corpo (T, 4, 4) por nome. `mole` (T,): 0 = pano armado, 1 = murcho. `lado`: quadro (de 0) a partir do qual o ponto
         que atravessou a perna sai pelo lado mais perto. `veste` (T,): puxão leve do pano
         para onde as pernas o levariam se fosse uma calça larga, para a barra não subir acima do joelho no tombo. `depois`: (peso (T,), dict) troca, conforme o peso, as
-        constantes de `k` pelas do dict (o pano ganha folga só no trecho que precisa). `alvos` {osso: (T, 4, 4)}: outro destino para o puxão. `voltas` > 1: ciclo, devolve a última."""
+        constantes de `k` pelas do dict (o pano ganha folga só no trecho que precisa). `alvos` {osso: (T, 4, 4)}: outro destino para o puxão. `bastao` (osso, a, b, raio): haste reta, no
+        descanso do osso, que empurra o pano para o lado do corpo. `voltas` > 1: ciclo, devolve a última."""
         T, J = len(M[P + "Hips"]), len(self.oss)
-        K = dict({"estica": 2500., "prega": 120., "amassa": 14., "murcho": 14., "toca": 20000., "chao": 40000., "atrito": 60., "desl": 200., "escala": .10, "escala_armado": 3., "lim_d": .09, "lim_e": (-1.25, .30)}, **(k or {}))
+        K = dict({"estica": 2500., "prega": 120., "amassa": 14., "murcho": 14., "toca": 20000., "chao": 40000., "atrito": 60., "desl": 200., "escala": .10, "escala_armado": 3., "lim_d": .09, "lim_e": (-1.25, .30), "piso": .010}, **(k or {}))        # piso: altura (m) abaixo da qual o chão começa a empurrar
         mole = np.zeros(T) if mole is None else mole
         h = 1 / (FPS * passos)
         def corpo(t):
@@ -282,7 +300,7 @@ class Saia:
                             if f_:
                                 al[n0:n0 + len(X)] += f_ * w[:, j, None] * (X @ m_[:3, :3].T + m_[:3, 3])
                     n0 += len(X)
-            return fx, self.ms[0].pele_lote({o: m[t:t + 1] for o, m in M.items()}, None, self.cV, self.cW)[0], M[P + "Hips"][t], al
+            return fx, self.ms[0].pele_lote({o: m[t:t + 1] for o, m in M.items()}, None, self.cV, self.cW)[0], M[self.c.get("ancora", P + "Hips")][t], al
         corpos = [corpo(t) for t in range(T)]
         ini = ini or {o: M[o][0] for o in self.oss}
         R0 = np.array([ini[o][:3, :3] for o in self.oss])
@@ -338,6 +356,12 @@ class Saia:
                 for volta in range(2):
                     _, _, V1 = pontos(x, R0, (fx, None, Mh))
                     est["cont"] = self.contatos(V1[self.C].mean(1), Vc, pern, Mh[:3, :3], lado is None or t1 < lado)
+                    if bastao is not None:
+                        Mb = [M[bastao[0]][t] for t in ((q - 1) % (T - 1), (q - 1) % (T - 1) + 1)]
+                        pa, pb = (sum(g * (m_[:3, :3] @ np.asarray(x_, float) + m_[:3, 3]) for g, m_ in zip((1 - f, f), Mb)) for x_ in bastao[1:3])
+                        pes = (pern[1][1] + pern[3][1]) / 2
+                        ext = self.no_bastao(V1[self.C].mean(1), pa, pb, bastao[3], (pes, Mh[:3, :3] @ self.ms[0].cab[P + "Hips"] + Mh[:3, 3]))
+                        est["cont"] = tuple(np.concatenate([x_, y_]) if len(x_) else y_ for x_, y_ in zip(est["cont"], ext))
                     r = minimize(self.energia, x.ravel(), (est,), jac=True, method="L-BFGS-B", bounds=lim, options=dict(maxiter=40 if volta else 25, maxcor=20))
                     x = r.x.reshape(J, 9)
                 A, o, V = pontos(x, R0, (fx, None, Mh))

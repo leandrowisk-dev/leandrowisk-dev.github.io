@@ -42,14 +42,14 @@ _sp.loader.exec_module(AB)
 
 P, FPS = "mixamorig:", 30
 LADOS = {"Left": 1, "Right": -1}
-LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop", "walk_back-loop", "yield-loop")
+LOOPS = ("idle-loop", "walk-loop", "run-loop", "work-loop", "walk_back-loop", "yield-loop", "call-loop")
 ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert")
 
 
 def ordem(ficha):
     """As ações do personagem: as sete e, se ele as declara, `order` (a ordem do chefe), `work-loop` (o gesto do ofício), `attack_2` (o outro golpe),
-    `walk_back-loop` (recuar de frente), `yield` e `yield-loop` (a rendição). Ação nova entra no fim: a ordem das antigas nos arquivos não muda."""
-    return ORDEM + tuple(n for n in ("order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop") if n in ficha.acoes)
+    `walk_back-loop` (recuar de frente), `yield` e `yield-loop` (a rendição), `call_group` (chama o grupo), `call-loop` e `call_end` (o chamado da Dórdia). Ação nova entra no fim: a ordem das antigas nos arquivos não muda."""
+    return ORDEM + tuple(n for n in ("order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop", "call_group", "call-loop", "call_end") if n in ficha.acoes)
 
 
 VERSOES = ("cheia", "leve")
@@ -902,6 +902,8 @@ class Cena:
         self.PSI, self.base = z["psi"], {k: z[k] for k in z.files}
         self.parada = {k[2:]: z[k][None] for k in z.files if k.startswith("M_")}
         self.C = {}
+        if "arma0" in self.base:                                                 # opcional (`base_extra`): a arma na T-pose com +Z ao longo do cabo, quando o osso dela nasceu com outros eixos
+            self.m.rest["sec_arma"] = self.leve.rest["sec_arma"] = np.array(self.base["arma0"], float)
         Ma, d = (self.parada["sec_arma"] @ self.m.rest["sec_arma"])[0], ficha.parado      # arma e mãos do parado, como o Modelador as deixou
         d.setdefault("arma_p", Ma[:3, 3])
         d.setdefault("arma_q", quat(Ma[None, :3, :3])[0])
@@ -1170,7 +1172,7 @@ class Cena:
         """Sobe o quadril onde as `pecas` entrariam no chão, a partir do quadro `de`; de `colar` em diante também desce até tocar."""
         q = np.arange(1, C.T + 1)
         for v in range(voltas):
-            M, _, _ = self.corpo(C)
+            M = self.corpo(C)[0]
             for n in self.m.ossos:                                              # braços e panos ainda não existem: vão com o osso-pai
                 if n not in M:
                     M[n] = M[self.m.pai[n]]
@@ -1198,7 +1200,7 @@ class Cena:
             A = np.broadcast_to(A, (C.T, 3))
             fix[k] = (l, K, A, w, np.linalg.norm(c[P + l + "Leg"] - c[P + l + "UpLeg"]))
         for v in range(voltas):
-            M, _, _ = self.corpo(C)
+            M = self.corpo(C)[0]
             d = np.zeros((C.T, 3))
             Hs = {k: apl(M[P + "Hips"], c[P + x[0] + "UpLeg"])[:, 0] for k, x in fix.items()}
             for t in range(C.T):
@@ -1221,7 +1223,7 @@ class Cena:
                     C.trava = getattr(C, "trava", {}) | {l: (nrm(K - (H + A) / 2)[plantas[k][0] - 1], w)}
                 C["jd" + k] = nrm(nrm(C["jd" + k]) * (1 - w[:, None]) + nrm(K - (H + A) / 2) * w[:, None])
         for v in range(4):                                                       # o pé que ainda entra no chão levanta a canela em volta do joelho
-            M, _, _ = self.corpo(C)
+            M = self.corpo(C)[0]
             for n in self.m.ossos:
                 if n not in M:
                     M[n] = M[self.m.pai[n]]
@@ -1344,9 +1346,14 @@ class Cena:
                 n = len(idle[o]) - 1
                 j = np.where(q < T / 2, q % n, (q - (T - 1)) % n)
                 rl = tr(idle[self.m.pai[o]][:, :3, :3]) @ idle[o][:, :3, :3]
-                R0 = pai[:, :3, :3] @ rl[j]
+                S0, d0 = np.linalg.norm(idle[o][:, :3, :3] @ Q, axis=1), apl(idle[o], c[o])[:, 0] - apl(idle[self.m.pai[o]], c[o])[:, 0]
+                if max(np.abs(S0 - 1).max(), np.abs(d0).max()) < 1e-4:           # pano do parado só gira
+                    R0, S0, d0 = pai[:, :3, :3] @ rl[j], np.ones((T, 3)), np.zeros((T, 3))
+                else:                                                            # o do parado também estica e anda (saia que já balança solta nele)
+                    R0 = pai[:, :3, :3] @ (rl @ Q / S0[:, None] @ Q.T)[j]
+                    d0, S0 = vez(pai[:, :3, :3], vez(tr(idle[self.m.pai[o]][:, :3, :3]), d0)[j]), S0[j]
                 R = slerp(R0 @ Q, R, w)
-                S, d = S * w[:, None] + 1 - w[:, None], d * w[:, None]
+                S, d = S * w[:, None] + S0 * (1 - w[:, None]), d * w[:, None] + d0 * (1 - w[:, None])
             A = R * S[:, None] @ Q.T
             M[o] = afim(A, apl(pai, c[o])[:, 0] + d - vez(A, c[o]))
 
@@ -1638,7 +1645,8 @@ class Ficha(SimpleNamespace):
     Opcionais: casca_teto (m), maior recuo do avesso; casca_fora, ossos cujo avesso nunca recua (ferramenta rígida); acerto_idle(cena, M), último acerto dos panos do idle-loop (não mexe no primeiro nem no último quadro, de onde saem as outras
     ações); acerto_malha(ob, versao), vértices que a cópia de trabalho muda antes da tabela do avesso.
     Quem tem ferramenta também na outra mão declara `props` (ossos `sec_*` que não são pano), `montado(cena, M, C)` (escreve esses ossos
-    depois dos braços) e `base_extra(c)` (dados que só a pose do Modelador dá, guardados em base.npz)."""
+    depois dos braços) e `base_extra(c)` (dados que só a pose do Modelador dá, guardados em base.npz).
+    Quem não segura ferramenta nenhuma e quer outro cálculo do corpo declara `cena` (uma `Cena` própria) e `resumo(nome, cena, M, rel)`."""
 
 
 # ==========================================================================
@@ -1806,9 +1814,9 @@ def ler(trab, nome):
 
 
 def resumo(nome, cena, M, rel):
-    print(f"[{nome}] {len(M['sec_arma'])} quadros; panos {cena.rel_panos}")
+    print(f"[{nome}] {len(M[P + 'Hips'])} quadros; panos {cena.rel_panos}")
     if nome == "death":
-        V, sh = cena.m.pele(M, len(M["sec_arma"]) - 1), {l: apl(M[P + l + "Shoulder"], cena.m.cab[P + l + "Arm"])[-1, 0].round(2).tolist() for l in LADOS}
+        V, sh = cena.m.pele(M, len(M[P + "Hips"]) - 1), {l: apl(M[P + l + "Shoulder"], cena.m.cab[P + l + "Arm"])[-1, 0].round(2).tolist() for l in LADOS}
         print("   deitado: de", V.min(0).round(3).tolist(), "a", V.max(0).round(3).tolist(), "ombros", sh)
     for l in LADOS:
         r = rel[l]
@@ -1879,7 +1887,7 @@ def cobre(m, M, t, dentro, fora, zmax=9.0):
 
 def patinar(m, M, vel, pecas, de=0, ate=None):
     """Maior deslize do pé no chão por quadro e a soma do pior apoio (mm), contra um piso que recua a `vel`."""
-    T, pior, soma = len(M["sec_arma"]), 0.0, 0.0
+    T, pior, soma = len(M[P + "Hips"]), 0.0, 0.0
     for l in LADOS:
         V = m.pele_lote(M, m.verts(*pecas[l]))
         chao, ac = V[..., 2] < .0015, 0.0
@@ -1916,20 +1924,20 @@ def diferenca(m, A, a, B, b):
 
 def emenda(m, M, idle, nome):
     """(mm, graus): pose no começo e no fim contra o idle-loop (ou a volta do próprio ciclo) e o passo do último quadro."""
-    T = len(M["sec_arma"])
+    T = len(M[P + "Hips"])
     if nome in LOOPS:
         def passo(a, b):
             return max(np.linalg.norm((M[o][b] - M[o][a])[:3, :3] @ m.cab[o] + (M[o][b] - M[o][a])[:3, 3]) * 1000 for o in m.ossos)
         return dict(fim=diferenca(m, M, T - 1, M, 0), passo_na_emenda=round(passo(T - 2, T - 1), 2), passo_seguinte=round(passo(0, 1), 2))
     r = dict(comeco=diferenca(m, M, 0, idle, 0))
     if nome != "death":
-        r |= dict(fim=diferenca(m, M, T - 1, idle, 0), penultimo=diferenca(m, M, T - 2, idle, len(idle["sec_arma"]) - 2))
+        r |= dict(fim=diferenca(m, M, T - 1, idle, 0), penultimo=diferenca(m, M, T - 2, idle, len(idle[P + "Hips"]) - 2))
     return r
 
 
 def medir_uma(ficha, trab, versao, nome):
     m, M, I = Modelo(trab, versao), ler(trab, nome), ler(trab, "idle-loop")
-    T, md = len(M["sec_arma"]), ficha.medir
+    T, md = len(M[P + "Hips"]), ficha.medir
     tem = lambda ps: [p for p in ps if p in m.peca]  # noqa: E731
     arma = m.tris(*md["arma"])
     va = np.unique(arma)
@@ -2019,7 +2027,7 @@ def acoes_no_esqueleto(ficha, m, trab):
     for n in ordem(ficha):
         B = m.basis(ler(trab, n))
         lista = []
-        for t in range(len(B["sec_arma"])):
+        for t in range(len(B[P + "Hips"])):
             d = {}
             for o in m.ossos:
                 X = Matrix(B[o][t].tolist())
@@ -2254,7 +2262,7 @@ def gif(ficha, pasta, tmp, nome, vista, px=340, am=12, passo=None):
     print(f"  {arq.name}: {len(im)} quadros, {arq.stat().st_size / 1024:.0f} KB")
 
 
-GIFS = [(n, "34") for n in (*ORDEM, "order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop")] + [(n, "alto") for n in ("attack", "death", "alert", "order", "attack_2", "walk_back-loop", "yield", "yield-loop")]
+GIFS = [(n, "34") for n in (*ORDEM, "order", "work-loop", "attack_2", "walk_back-loop", "yield", "yield-loop", "call_group", "call-loop", "call_end")] + [(n, "alto") for n in ("attack", "death", "alert", "order", "attack_2", "walk_back-loop", "yield", "yield-loop", "call_group", "call-loop", "call_end")]
 
 
 def imagens(ficha, pasta, tmp, am=36):
@@ -2306,15 +2314,15 @@ def principal(ficha, a):
         print(f"[{ficha.slug}] {arq.name}: {r}\nAgora refaça `base` (é ela que aplica a tabela) e `resolver`.")
         return
     if cmd == "resolver":
-        c = Cena(ficha, a[0])
+        c = getattr(ficha, "cena", Cena)(ficha, a[0])
         for n in a[1:] or ordem(ficha):
             r = c.idle() if n == "idle-loop" else ficha.acoes[n](c)
             if n == "idle-loop":
                 c.rel_panos = c.rel_panos if hasattr(c, "rel_panos") else {}
             gravar(a[0], n, r[0])
-            livre = ficha.sem_mao(n, len(r[0]["sec_arma"]))
+            livre = ficha.sem_mao(n, len(r[0][P + "Hips"]))
             np.savez(pathlib.Path(a[0]) / f"{n}_livre.npz", **livre)
-            resumo(n, c, *r)
+            getattr(ficha, "resumo", resumo)(n, c, *r)
         return
     if cmd == "medir":
         return medir(ficha, a[0], a[1:])

@@ -35,7 +35,12 @@
       "estado": "aprovado",
       "nota": "Pintura aprovada",
       "fim": "2026-12-25T06:08:23+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-25T08:31:17+00:00",
+      "estado": "em_andamento",
+      "nota": "Dez ações: golpes, ordem e chamar o grupo"
     }
   },
-  "atualizado": "2026-12-25T06:08:23+00:00"
+  "atualizado": "2026-12-25T08:31:17+00:00"
 }

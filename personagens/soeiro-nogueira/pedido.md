@@ -22,3 +22,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24: modelo aprovado pelo Diretor (17 965 e 4 987 triângulos). Para o Animador: no `order`, a mão direita fica em (-340, -240, 2000); baixar a capa com `sec_capa_*` quando o braço sobe; no `attack`, fechar o furo de 10 mm atrás da vara; na `death`, assentar capa e túnica.
 - 2026-12-24: materiais aprovados pelo Diretor, cheia e leve. Vai ao Animador.
 - 2026-12-25: oito ações entregues. Diretor aprovou sete; o `attack` volta ao Animador porque só os braços batiam, sem peso do corpo.
+- 2026-12-25: `attack` refeito com o peso do corpo (recua, arma o tronco, avança e inclina-se 24° na batida; alcance 1,63 m). Diretor aprovou as oito ações; vai ao Revisor.

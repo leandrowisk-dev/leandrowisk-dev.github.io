@@ -8,15 +8,16 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 1–100 | 3,30 | sim | 0 | vara no ombro, peso na perna boa, mão esquerda na corda; olha por cima dos outros |
 | `walk-loop` | 1–36 | 1,17 | sim | **1,15 m/s** | pé D apoia no 1, pé E no 19; a perna dura vai por fora e o corpo passa por cima dela |
 | `run-loop` | 1–22 | 0,70 | sim | **2,50 m/s** | pé D apoia no 1, pé E no 12; trote de coxo |
-| `attack` | 1–45 | 1,47 | não | 0 (pé D avança e volta) | sobe a vara a duas mãos 1–8; **pose armada 8 a 17 (0,23 a 0,53 s)**; desce 17–21; **acerta no 21 (0,67 s)**; segura até o 25; recolhe |
+| `attack` | 1–45 | 1,47 | não | 0 (pé D recua, avança e volta) | o pé bom recua um palmo e a vara sobe a duas mãos 1–8; **pose armada 8 a 17 (0,23 a 0,53 s)**; a bacia arranca no 15, os braços no 17; **acerta no 21 (0,67 s)**; o choque segura até o 24, com a vara a tremer; recolhe devagar |
 | `hit` | 1–16 | 0,50 | não | 0 | o ombro do couro leva o golpe no 3; a vara salta na almofada e bate de volta no 6 |
 | `alert` | 1–36 | 1,17 | não | 0 (pé D recua e volta) | **a cabeça vira para o inimigo até o 4 (0,10 s)**, o corpo recua; **vara apontada à garganta dele, a duas mãos, no 12 (0,37 s)**; segura até o 23 (0,73 s) |
 | `order` | 1–58 | 1,90 | não | 0 | **a vara bate no chão no 8 (0,23 s) e no 13 (0,40 s)**; no alto no 23 (0,73 s), pano aberto; **a ordem vale no 36 (1,17 s)**, com a vara apontada; segura até o 46 (1,50 s) |
 | `death` | 1–78 | 2,57 | não, segure o fim | 0 | crava a vara no 8 e agarra-se a ela; joelho D no chão no 24; levanta o queixo e conta os seus 29–36; a esquerda escapa no 38, apara a queda no 45 e cede; cabeça no chão ~52; a vara bate no 52, o chapéu no 56 e para no 64; corpo parado do 64 em diante |
 
-- **Aviso do `attack`:** a pose armada dura 0,30 s e não está morta: o tronco ainda carrega 4° e a ponta recua 15 cm. Para segurar mais, pare no **13 (0,40 s)** ou toque o 8–17 mais devagar.
-  O pedido era acertar em 0,60 s; ficou em **0,67 s**, porque a subida já está em 0,23 s e menos que isso não se lê. Do fim do aviso ao acerto são 0,13 s.
-- **Dano do `attack`:** quadros **20 a 21**. A ponta desce em diagonal, da direita dele para a frente: 2,2 m do chão no 20 e 1,57 m no 21 (ombro de quem está de pé). Alcance 1,17 m no 20 e **1,43 m no 21**, à frente do ponto de partida. Corre a 20 a 27 m/s.
+- **Aviso do `attack`:** a pose armada dura 0,30 s e não está morta: o peso ainda desce para o pé de trás e a ponta recua 11 cm. Para segurar mais, pare no **13 (0,40 s)** ou toque o 8–15 mais devagar.
+  O pedido era acertar em 0,60 s; ficou em **0,67 s**, porque a subida já está em 0,23 s e menos que isso não se lê.
+- **Corpo do `attack`:** armado, o tronco deita 11 a 13° para trás e o peito vira 50° para o lado da vara, com o joelho de trás a 50°. Do 15 ao 22 a bacia avança 43 cm (30 cm à frente do parado) e fica 5 cm abaixo dele, o tronco cai 24° para a frente e destorce 84°, e a cabeça continua virada para o alvo. O pé bom passa à frente (48 cm); a perna fraca fica atrás, a escorar, e dobra até 40°.
+- **Dano do `attack`:** quadros **20 a 21**. A ponta desce em diagonal, da direita dele para a frente: 2,1 m do chão no 20 e 1,47 m no 21 (peito de quem está de pé). Alcance 1,33 m no 20 e **1,63 m no 21**, à frente do ponto de partida (era 1,43 m).
 - **`alert`** é o aviso de que ele viu o jogador, que está à frente. Do 12 em diante o jogo pode emendar em `run-loop` ou `attack`, com mistura de 0,12 a 0,20 s.
 - **`order`:** a palma direita sobe a (-0,340, -0,240, 2,000) m, como no design. No 36 a ponta fica a 1,73 m à frente e a 1,70 m de altura, reta para o alvo.
 - **`death`:** o corpo ocupa 1,45 × 1,74 m; com a vara caída ao lado, 2,55 × 3,56 m. Sem sangue.
@@ -28,7 +29,7 @@ O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o p
 | `idle-loop` | 0,0 | 0,1 / 0,1 | não; pousa na almofada | 0,0 |
 | `walk-loop` | 3,2 num quadro só, ao tirar o pé | 0,1 / 0,1 | roça a capa, 3 | 0,0 |
 | `run-loop` | 6,4 num quadro só, ao tirar o pé | 0,1 / 0,1 | roça a capa, 3 | 0,1 |
-| `attack` | 0,0 | 0,4 / 2,4 | capa, 10 no 40, ao pousar no ombro | 0,0 |
+| `attack` | 0,0 | 0,4 / 2,3 | capa, 5 / 8 no 35 e no 40, ao pousar no ombro | 0,0 |
 | `hit` | 0,0 | 0,1 / 0,1 | capa, 13 no 6, na batida | 0,0 |
 | `alert` | 0,0 | 0,5 / 1,3 | **ponta da capa, 9 a 27 do 11 ao 25** | 0,0 |
 | `order` | 0,0 | 0,5 / 2,4 | capa, 27 num quadro (33), com a vara a descer; 3 a 8 nas batidas (10 a 14) | 0,2 |
@@ -40,7 +41,7 @@ Pouso no fim da `death` (`python3 personagens/camponeses/comum/pouso.py soeiro-n
 bacia 20 / 19, joelhos 23 e 18 / 28 e 21, pés 1 / 1, mão D 0 / 1. Está deitado sobre o lado esquerdo: o ombro e o cotovelo direitos ficam por cima, e a mão desce até o chão. A barra de trás da túnica entra 10 / 9 mm no chão, por baixo dele.
 
 Braços (`comum/bracos.py`): `idle-loop`, `walk-loop` e `hit` ficam dentro do alcance humano. Fora do limite: `run-loop`, punho esquerdo de lado a 36° (limite 32°) no 13 e 14; `order`, punho direito de lado até 55° (limite 45°) do 21 ao 33, com a vara a prumo acima da cabeça;
-`attack`, punho direito de lado até 51° na pose armada (8 a 18) e antebraço direito torcido a 91° (limite 85°) em três quadros do golpe (19 a 25); `alert`, punho direito de lado a 49° no 11 e 12; `death`, o mesmo punho a 50° do 28 ao 31.
+`attack`, punho direito de lado até 55° na pose armada (7 a 18) e antebraço direito torcido a 89° (limite 85°) no 18 e 19; `alert`, punho direito de lado a 49° no 11 e 12; `death`, o mesmo punho a 50° do 28 ao 31.
 No golpe e na queda há juntas que correm mais de 30° num quadro. Na `death` o ombro esquerdo torce 98° num quadro (49).
 
 ### O que pende
@@ -70,7 +71,6 @@ Fraco ou simplificado:
 - `death`, fim: a capa faz ponte entre as costas e o braço de cima, até uns 6 cm acima da túnica; a beira da túnica sobre a coxa é dura, com lascas do forro escuro por baixo dela, à vista só de perto e de frente.
 - `alert`: a ponta da frente da capa encosta na vara, como na tabela; no 28, de costas, duas lascas pequenas da manga no couro.
 - `order`, 17 a 48, visto de costas: o antebraço sai pela face do couro, à altura do cotovelo, em vez de sair por baixo da beira; a capa não tem ossos para se abrir ali. De frente e de cima não se nota.
-- `attack`, 19 (um quadro, no meio do golpe), de costas: uma fresta escura na dobra do couro junto ao ombro.
 - `walk-loop` e `run-loop`: as pontas do cinto entram em parte nas pregas da túnica.
 - `attack`, 23–24: a mão direita passa pela frente da corda.
 - A capa tem dois ossos: dobra em duas abas pesadas, sem vincos miúdos. Não há osso de olho: o olhar é a cabeça.

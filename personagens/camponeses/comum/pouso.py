@@ -115,6 +115,7 @@ def cabeca(c, C, toca, corpo, de, colar, cai=9, folga=.005, quique=.010, volta=5
     ms = [(m, partes(m.V, m.W, m.ossos, m.cab)["cabeca"]) for m in (c.m, c.leve)]
     ms = [(m, i, np.setdiff1d(m.verts(*[p for p in corpo if p in m.peca]), i)) for m, i in ms]
     tron = [(m, t[(sum(m.W[t, m.ossos.index(P + n)] for n in ("Hips", "Spine", "Spine1", "Spine2")) > .9)]) for m, _, t in ms]
+    hips, spine2 = ([(m, u) for m, t in tron for u in [t[m.W[t, m.ossos.index(P + o)] > .5]] if len(u)] for o in ("Hips", "Spine2"))     # saia que cobre a bacia toda: sem ponto dela, vale o das costas
     alto = lambda M: np.min([m.pele_lote(M, i)[..., 2].min(1) for m, i, _ in ms], 0)  # noqa: E731
     # 1. a pose final: quanto cada junta cede para nuca, costas e bacia ficarem no mesmo chão
     fim = type(C)(1, C.padrao)
@@ -128,8 +129,8 @@ def cabeca(c, C, toca, corpo, de, colar, cai=9, folga=.005, quique=.010, volta=5
             fim[k][0, 0] = v
         M = _corpo(c, fim)
         z = np.min([m.pele_lote(M, t)[..., 2].min() for m, t in tron])
-        b = np.min([m.pele_lote(M, t[m.W[t, m.ossos.index(P + "Hips")] > .5])[..., 2].min() for m, t in tron])
-        o = np.min([m.pele_lote(M, t[m.W[t, m.ossos.index(P + "Spine2")] > .5])[..., 2].min() for m, t in tron])
+        b = np.min([m.pele_lote(M, u)[..., 2].min() for m, u in hips] or [z])
+        o = np.min([m.pele_lote(M, u)[..., 2].min() for m, u in spine2] or [z])
         return alto(M)[0] - z, b - z, o - z
 
     def f(x):
