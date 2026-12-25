@@ -25,7 +25,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; as três ações aprovadas (`acoes/lacaio_acoes.glb`); capas e elite prontos (`lacaio-do-ermo_variantes_leve.glb`), com a queda própria do elite, `death_elite`. **Aprovado pelo Revisor** |
 | 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro **pronto**; Dórdia: só um acerto na queda (saia sobre os joelhos); Egas em animação; Senhorinha pintada, em animação |
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
-| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas; **Brás (Ajudante) modelado, na pintura**, depois Elvira, Garcia e Marinha |
+| 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas; **Brás (Ajudante) modelado, na pintura**; Elvira (Vizinha) modelando; depois Garcia e Marinha |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | rendição da Maria, Sancha e Guiomar **aprovada pelo Revisor**; Mécia desenhada, objetos prontos |
 | sobra | Segunda família de peças do Venâncio, nível 1: vara de cinza, coifa, cilício, mangas de copista, barra pesada, sandálias (`<encaixe>_t1b.glb`) | pronta e **aprovada pelo Revisor** |
 
@@ -33,7 +33,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 
 1. Kits 4 a 6 do Venâncio leve, logo depois dos kits 1 a 3.
 2. Linha Do Claustro (é a segunda família de peças, já desenhada): coifa, cilício, mangas, barra pesada, sandálias e vara de cinza. **Pronta**, cheia e leve, com os níveis 1 a 6 em `kits/glb_leve/niveis/`; aprovada pelo Revisor.
-3. Foice (ficheiros `arma_gadanha`; arma comprida, usa os golpes que já existem). O usuário pediu a foice clássica em 2026-12-25: **lâmina nova, em meia-lua, em desenho**. Cabo, golpes e seis níveis ficam.
+3. Foice (ficheiros `arma_gadanha`; arma comprida, usa os golpes que já existem). O usuário pediu a foice clássica em 2026-12-25: **conceito com duas lâminas em meia-lua mostrado a ele; espera a escolha**. Cabo, golpes e seis níveis ficam.
 4. Pega curta: parado, andar e correr **prontos**; os golpes esperam pela arma. **A Matraca saiu do jogo** (o usuário não gostou, 2026-12-25); a substituta é escolhida por ele em desenhos do Estúdio de Jogos. Linha Da Cova.
    **Regras do usuário (2026-12-25):** arma reconhecida à primeira vista, com cara de RPG de ação; e **toda arma, armadura e joia passa primeiro por um conceito que ele aprova**, antes do modelo. Ordem dos conceitos: Foice, linha Da Cova.
 5. Raspadeira e as três peças de mão esquerda: Rolo dos mortos, Candeia, Relicário. **Em espera** até o usuário ver os desenhos.
