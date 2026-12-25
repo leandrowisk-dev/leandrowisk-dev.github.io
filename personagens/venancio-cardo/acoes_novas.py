@@ -33,6 +33,7 @@ escolhe o giro da mão e o cotovelo. Na NOVAS: `curta`, `ciclo`, `vel` (m/s) e `
 
 AÇÃO PARCIAL (`mascara` na NOVAS = raízes dos ossos que entram): toca por cima de um ciclo. O que não é da máscara fica no parado, ou no
 ciclo `sobre`; `de` copia ossos de outra parcial. Tudo o que ela mexe tem de pender do Spine2, para valer em qualquer fase do passo.
+Com `sobre` e sem `de`, começa e acaba no quadro 1 desse ciclo. `fim`: duração em segundos quando ela não cai num quadro.
 """
 from __future__ import annotations
 
@@ -1047,9 +1048,33 @@ def mao_curta(ator, P_, A_):
     return ator.cajado_pega(Vector(P_), Vector(A_))
 
 
-def braco_curto(ator, quadros, fixo=False):
+def montar_curta(ator, N, nome=None, **canais):
+    """Como `montar`, para a arma curta: canais `P` e `A` em vez dos do cajado; sai da guarda_curta e volta a ela."""
+    from mathutils import Vector
+    feita(ator, "idle_light-loop")               # de lá vem o giro da mão e do cotovelo em que a ação começa e acaba
+    fim, chaves = dict(guarda_curta(ator), manga=0.0), {}
+    for k, v1 in fim.items():
+        ks = list(canais.pop(k, None) or [])
+        if k in FK_SOMA:                         # estes somam-se à guarda, como no `montar`
+            ks = [(q, tuple(a + b for a, b in zip(v, v1))) for q, v in ks]
+        if not ks or ks[0][0] > 1:
+            ks = [(1, v1)] + ks
+        if ks[-1][0] < N + 1:
+            ks.append((N + 1, v1))
+        chaves[k] = [(q, tuple(v) if isinstance(v, (tuple, list, Vector)) else v) for q, v in ks]
+    assert not canais, canais
+    CURVAS[nome] = f = {k: anim.Curva(ks) for k, ks in chaves.items()}
+    quadros = anim.canais(ator, N, **{k: v for k, v in chaves.items() if k not in ("P", "A", "manga")})
+    for i, c in enumerate(quadros):
+        c.mao_d = mao_curta(ator, f["P"](i + 1), f["A"](i + 1))
+        braco_do_livro(ator, c, f["manga"](i + 1))
+    return braco_curto(ator, quadros, solta=True)
+
+
+def braco_curto(ator, quadros, fixo=False, solta=False):
     """O `braco_do_cajado` da arma curta: escolhe o giro da mão em volta da arma e o do cotovelo. O primeiro e o
-    último quadro do ciclo usam o mesmo par. `fixo`: o melhor par para a ação inteira, sem mudar."""
+    último quadro do ciclo usam o mesmo par. `fixo`: o melhor par para a ação inteira, sem mudar.
+    `solta`: não é ciclo; começa e acaba no par do parado."""
     import numpy as np
     from mathutils import Matrix, Vector
     esq, giros, polos = ator.esq, list(range(-90, 121, 10)), list(range(-48, 73, 12))
@@ -1080,11 +1105,12 @@ def braco_curto(ator, quadros, fixo=False):
                            + (max(0.0, 0.22 - perto) / 0.04) ** 2 + (longe / 0.03) ** 2 + (sw / 110) ** 2)
         return r, (pega, eixo, ombro, polo0)
     n = len(quadros)
-    cs = [custos(c) for c in quadros[:-1]]
-    cs += cs[:1]
+    cs = [custos(c) for c in (quadros if solta else quadros[:-1])]
+    cs += [] if solta else cs[:1]
     custo, geo = np.stack([c[0] for c in cs]), [c[1] for c in cs]
-    ini = np.unravel_index(int(custo.sum(0).argmin()), custo.shape[1:])
+    ini = ator._curta if solta else np.unravel_index(int(custo.sum(0).argmin()), custo.shape[1:])
     if fixo:
+        ator._curta = ini
         x = np.array([(gi[ini[0]], po[ini[1]])] * n)
     else:
         passa, passo = ((gi[:, None] - gi[None]) / 16) ** 2, ((po[:, None] - po[None]) / 13) ** 2
@@ -1106,7 +1132,8 @@ def braco_curto(ator, quadros, fixo=False):
         for _ in range(4):                       # tira os degraus da grade
             y = x.copy()
             y[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
-            y[0] = y[-1] = (x[-2] + 2 * x[0] + x[1]) / 4
+            if not solta:
+                y[0] = y[-1] = (x[-2] + 2 * x[0] + x[1]) / 4
             x = y
     for (gr, sw), c, (pega, eixo, ombro, polo0) in zip(x, quadros, geo):
         c.mao_d = Matrix.Translation(pega) @ Matrix.Rotation(math.radians(gr), 4, eixo) @ Matrix.Translation(-pega) @ c.mao_d
@@ -1259,6 +1286,53 @@ def frasco_na_boca(W, vira=0.0):
     return anim.mao_esq(H @ pulso, R @ y, R @ x)
 
 
+VARINHA = ("Spine",)
+
+
+def varinha_1(ator, N=21):
+    """wand_1 (0,12 s): chicotada de dentro para fora. A mão cruza para a esquerda do peito com a ponta para trás do ombro e estala para
+    a direita; o tiro sai com a mão já aberta ao lado (a 135 graus, fora da linha do capuz) e a varinha ainda a apontar em frente; ela segue o arco."""
+    ef = seg(0.12)
+    return montar_curta(
+        ator, N, nome="wand_1",
+        Spine=[(2.8, (1, 4, 0)), (ef, (3, 0, 0)), (6.2, (3, -4, 0)), (9, (3, -4, 0)), (15, (1, -2, 0)), (20, (0, 0, 0))],
+        Spine1=[(2.9, (1, 5, 0)), (ef, (3, 0, 0)), (6.4, (3, -4, 0)), (9.2, (3, -4, 0)), (15.5, (1, -2, 0)), (20, (0, 0, 0))],
+        Spine2=[(3.0, (0, 4, 0)), (ef, (2, 0, 0)), (6.6, (2, -3, 0)), (9.4, (2, -3, 0)), (16, (0, -1, 0)), (21, (0, 0, 0))],
+        Neck=[(3, (0, -5, 0)), (ef, (-3, 0, 0)), (6.6, (-3, 4, 0)), (10, (-3, 4, 0)), (17, (0, 0, 0))],
+        Head=[(3, (0, -7, 0)), (ef, (-5, 0, 0)), (6.8, (-5, 6, 0)), (10, (-5, 6, 0)), (17, (0, 0, 0))],
+        RightShoulder=[(2.9, (10, 0, 0)), (ef, (0, 0, -13)), (6.5, (0, 0, -16)), (10, (0, 0, -15)), (17, (0, 0, 0))],
+        LeftShoulder=[(2.9, (-2, 0, 0)), (6.5, (4, 0, 0)), (10, (4, 0, 0)), (17, (0, 0, 0))],
+        P=[(2.7, (-0.150, -0.500, 1.200)), (3.5, (-0.360, -0.560, 1.140)), (ef, (-0.560, -0.420, 1.085)), (6.0, (-0.565, -0.385, 1.060)), (8.5, (-0.560, -0.378, 1.050)),
+           (11.5, (-0.500, -0.425, 1.050)), (17, (-0.420, -0.445, 1.092)), (20, (-0.400, -0.450, 1.090))],
+        A=[(2.7, (0.62, -0.10, 0.78)), (3.5, (0.30, -0.70, 0.62)), (ef, (-0.34, -0.87, 0.36)), (6.0, (-0.70, -0.56, 0.42)), (8.5, (-0.72, -0.52, 0.46)),
+           (11.5, (-0.60, -0.55, 0.58)), (17, (-0.23, -0.28, 0.93)), (20, (-0.20, -0.24, 0.95))],
+        mE=[(2.6, (0.415, -0.370, 1.145)), (6.5, (0.440, -0.385, 1.185)), (11, (0.440, -0.380, 1.180)), (17.5, (0.415, -0.350, 1.130))],
+        pE=[(2.6, (0.92, 0.05, 0.30)), (6.5, (0.92, 0.05, 0.12)), (11, (0.92, 0.05, 0.12)), (17.5, (0.92, 0.05, 0.40))],
+    )
+
+
+def varinha_2(ator, N=23):
+    """wand_2 (0,12 s): estocada. O cotovelo puxa a varinha para a anca com o ombro direito a recuar, e o braço inteiro sai em linha
+    reta para a frente, para o meio do corpo; segura esticado e recolhe."""
+    ef = seg(0.12)
+    return montar_curta(
+        ator, N, nome="wand_2",
+        Spine=[(2.8, (-2, -4, 0)), (ef, (2, 8, 0)), (6.2, (3, 9, 0)), (9.5, (2, 8, 0)), (16, (1, 2, 0)), (22, (0, 0, 0))],
+        Spine1=[(2.9, (-2, -5, 0)), (ef, (2, 9, 0)), (6.4, (2, 10, 0)), (9.7, (2, 9, 0)), (16.5, (1, 2, 0)), (22, (0, 0, 0))],
+        Spine2=[(3.0, (-1, -4, 0)), (ef, (0, 8, 0)), (6.6, (1, 9, 0)), (9.9, (0, 8, 0)), (17, (0, 2, 0)), (23, (0, 0, 0))],
+        Neck=[(3, (1, 5, 0)), (ef, (-2, -9, 0)), (6.6, (-2, -10, 0)), (10.5, (-2, -9, 0)), (18, (0, 0, 0))],
+        Head=[(3, (1, 7, 0)), (ef, (-4, -13, 0)), (6.8, (-5, -15, 0)), (10.5, (-4, -13, 0)), (18, (0, 0, 0))],
+        RightShoulder=[(2.9, (-3, 0, 0)), (ef, (5, 0, -10)), (7, (5, 0, -11)), (10, (4, 0, -10)), (18, (0, 0, 0))],
+        LeftShoulder=[(2.9, (4, 0, 0)), (ef, (-5, 0, 0)), (10, (-5, 0, 0)), (18, (0, 0, 0))],
+        P=[(2.5, (-0.440, -0.310, 1.150)), (3.5, (-0.320, -0.490, 1.150)), (ef, (-0.075, -0.735, 1.085)), (6.0, (-0.060, -0.745, 1.078)), (8.5, (-0.068, -0.730, 1.076)),
+           (11.5, (-0.180, -0.625, 1.090)), (18, (-0.390, -0.460, 1.095)), (21.5, (-0.400, -0.450, 1.090))],
+        A=[(2.6, (0.00, -0.90, 0.44)), (3.5, (0.00, -0.93, 0.36)), (ef, (-0.02, -0.94, 0.33)), (6.0, (-0.03, -0.94, 0.33)), (8.5, (-0.03, -0.92, 0.38)),
+           (11.5, (0.00, -0.80, 0.60)), (18, (-0.18, -0.28, 0.94)), (21.5, (-0.20, -0.24, 0.95))],
+        mE=[(2.6, (0.410, -0.400, 1.150)), (ef, (0.440, -0.310, 1.175)), (6.5, (0.455, -0.270, 1.185)), (11, (0.450, -0.280, 1.180)), (19.5, (0.415, -0.340, 1.130))],
+        pE=[(2.6, (0.92, 0.10, 0.30)), (6.5, (0.92, 0.10, 0.15)), (11, (0.92, 0.10, 0.15)), (19.5, (0.92, 0.05, 0.40))],
+    )
+
+
 def beber(ator, N=18):
     """drink (0,25 s): a esquerda sai do cinto com o frasco, sobe por fora, à frente do peito, e vira-o na boca enquanto a cabeça
     cai para trás e o cotovelo abre para o lado; segura um instante e volta. O tronco não entra: a arma fica onde estava."""
@@ -1344,6 +1418,8 @@ NOVAS = {
     # `de` = (ação, raízes): estes ossos são os dela, iguais; `sobre` = o ciclo que vai nos ossos fora da máscara
     "drink_run": dict(fn=beber_a_correr, mascara=BEBE + ("RightShoulder",), de=("drink", BEBE), sobre="run-loop", efeito=0.25, ponto="boca", cancela=0.40, pano={}),
     "staff_bolt": dict(fn=raio, cabeca=0.6, efeito=0.30, ponto="cabeca_do_cajado", cancela=0.50, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
+    "wand_1": dict(fn=varinha_1, mascara=VARINHA, sobre="idle_light-loop", efeito=0.12, ponto="ponta_da_varinha", cancela=0.35, pano={}, terco=dict(k=260.0, c=30.0)),
+    "wand_2": dict(fn=varinha_2, mascara=VARINHA, sobre="idle_light-loop", efeito=0.12, ponto="ponta_da_varinha", cancela=0.35, fim=0.75, pano={}, terco=dict(k=260.0, c=30.0)),
 }
 
 
@@ -1538,6 +1614,18 @@ def abrir(cena):
             osso, sobre = set(na_mascara(nome)), NOVAS[nome].get("sobre")
             parado = anim.idle_pronto(at)[0]
             AGORA[0] = nome                          # idle_pronto pode ter resolvido o parado agora
+            if sobre and "de" not in NOVAS[nome]:    # começa e acaba no ciclo `sobre`, parado no quadro 1
+                base = pronta(at, sobre)
+                AGORA[0] = nome
+                b = [dict(base[0], **{o: m for o, m in at.resolver(c).items() if o in osso}) for c in feita(at, nome)]
+                anim.A.simular_molas(at.esq, b, [m for m in at.molas if m.ossos[0] in osso and m.ossos[0][:11] not in ("sec_rosario", "sec_campain")], ciclo=False, vento=None)
+                anim.terco_pendente(at, b, False)
+                amaciar_capa(b)
+                for bq in b:
+                    bq.update({o: m for o, m in base[0].items() if o not in osso or o.startswith("sec_campainha")})
+                anim.costurar(at, b, base, 1, 3)
+                PRONTAS[nome] = b
+                return b
             if sobre:
                 ciclo = antes(at, sobre)[:-1]
                 de, copia = pronta(at, NOVAS[nome]["de"][0]), set(na_mascara(nome, NOVAS[nome]["de"][1]))
@@ -1607,6 +1695,8 @@ def antecedentes(ator, nome):
 def pronta(ator, nome):
     if nome not in PRONTAS:
         b = anim.resolver_acao(ator, nome)
+        if NOVAS[nome].get("ciclo"):
+            return b
         anim.costurar(ator, b, anim.idle_pronto(ator), *anim.COSTURA[nome])
     return PRONTAS[nome]
 
@@ -1695,7 +1785,16 @@ def exportar(nomes, saida):
         todas = {a["name"]: (a, *velho) for a in velho[0]["animations"]} | feitas
         for n in [n for n in NOVAS if n in todas]:
             a, oj, obl = todas[n]
+            if "fim" in NOVAS[n]:                    # os tempos dela não se partilham com outra ação
+                b.feitos = {}
             b.acao(oj, obl, a)
+            if n in feitas and "fim" in NOVAS[n]:    # duração que não cai num quadro: a última chave vai para esse segundo
+                for i in {s_["input"] for s_ in j["animations"][-1]["samplers"]}:
+                    ac = j["accessors"][i]
+                    onde = j["bufferViews"][ac["bufferView"]].get("byteOffset", 0) + ac.get("byteOffset", 0) + 4 * (ac["count"] - 1)
+                    b.blob[onde:onde + 4] = struct.pack("<f", NOVAS[n]["fim"])
+                    ac["max"] = [NOVAS[n]["fim"]]
+                b.feitos = {}
         gravar_glb(saida, j, bytes(b.blob))
     return [a["name"] for a in j["animations"]]
 

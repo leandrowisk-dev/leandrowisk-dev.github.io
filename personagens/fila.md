@@ -10,7 +10,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 1 | `drink` e o frasco da poção de vida | `drink` e `drink_run` prontas; frasco A (escolha do usuário) e ícone prontos; falta a revisão |
 | 2 | `staff_bolt`, o tiro do Cajado | pronta; revisão junto com as da Varinha |
 | 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
-| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | modelo e pintura prontos |
+| 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | tudo pronto; no Revisor, com `drink`, `staff_bolt` e o frasco |
 | 5 | Marinha Carreira, a Corredeira | desenhada, com arma; vai ao modelo |
 | 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | história e desenho prontos; modelo em curso |
 | 7 | Armadura com pano próprio: manto comprido e capuz alto | duas ideias desenhadas (A recomendada); conceito em curso, para o usuário escolher |

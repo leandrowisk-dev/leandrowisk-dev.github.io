@@ -24,15 +24,15 @@
       "nota": "Varinha pronta; Grimório em modelo"
     },
     "revisor": {
-      "inicio": "2026-12-25T14:57:17+00:00",
-      "estado": "concluido",
-      "nota": "Foice de guerra, ombro e arma curta aprovados",
-      "fim": "2026-12-25T15:26:07+00:00"
+      "inicio": "2026-12-25T19:53:39+00:00",
+      "estado": "em_andamento",
+      "nota": "Vendo as ações e armas novas"
     },
     "props": {
       "inicio": "2026-12-25T13:59:22+00:00",
-      "estado": "em_andamento",
-      "nota": "Prancha da linha Da Cova"
+      "estado": "concluido",
+      "nota": "Varinha, Livro proibido e frasco prontos; conceito da armadura de manto em curso",
+      "fim": "2026-12-25T19:53:39+00:00"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -42,8 +42,9 @@
     },
     "animador": {
       "inicio": "2026-12-25T16:22:42+00:00",
-      "estado": "em_andamento",
-      "nota": "Beber a poção, tiro do cajado e da varinha"
+      "estado": "concluido",
+      "nota": "Beber, tiro do cajado e dois tiros da varinha prontos",
+      "fim": "2026-12-25T19:53:39+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -51,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T16:31:45+00:00",
+  "atualizado": "2026-12-25T19:53:39+00:00",
   "rodada": 15
 }

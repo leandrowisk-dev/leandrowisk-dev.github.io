@@ -94,7 +94,7 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
 As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (17, mais 3 ciclos de arma curta e as parciais) estão num arquivo só de
-esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,3 MB) e servem no corpo cheio, no leve e com qualquer kit.
+esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,6 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -125,6 +125,8 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 |---|---|---|
 | `attack_blade` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,30; 1,25; 1,34); a cabeça vai da esquerda para a direita dele, então a lâmina sai reta para +z |
 | `staff_bolt` | o mesmo | (−0,27; 1,34; 1,55); a bola segue reta para +z, na horizontal. Não use o eixo da haste: ela sobe 9° |
+| `wand_1` | `mixamorig:RightHand` (−0,034; 0,089; 0,482) | (−0,70; 1,28; 0,85) por cima do parado; a andar e a correr muda com o passo |
+| `wand_2` | o mesmo | (−0,15; 1,26; 1,13) por cima do parado; a andar e a correr muda com o passo |
 | `burst` | `mixamorig:LeftHand` (0,02; 0,09; 0,02) | (0,46; 1,47; 0,28) |
 | `order` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,34; 1,60; 1,31) |
 | `attack_1` | `mixamorig:RightHand` (−0,017; 0,093; 0,815) | (−0,13; 1,20; 1,41) |
@@ -354,6 +356,51 @@ Em *blends* de 0,15 s entre estes, os do cajado e o `attack_1`, o maior passo po
 
 Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (câmera do jogo, 42°), com uma arma cinzenta provisória, que não é peça do personagem.
 O chão dos GIFs não anda, por isso os pés parecem recuar: é o ciclo no lugar.
+
+### Varinha: `wand_1` e `wand_2` (parciais, por cima de outra ação)
+
+| Ação | Quadros | Duração | Efeito | Cancela e repete a partir de | Por cima de | O que se vê |
+|---|---|---|---|---|---|---|
+| `wand_1` | 21 | 0,70 s | **0,12 s** | 0,35 s | `idle_light-loop`, `walk_light-loop`, `run_light-loop` | chicotada de dentro para fora: a mão cruza o peito e estala para a direita dele; acaba de braço aberto ao lado |
+| `wand_2` | 22,5 | 0,75 s | **0,12 s** | 0,35 s | os mesmos | estocada: o cotovelo recua, o ombro direito entra e o braço estica para a frente, com a varinha em linha; segura e recolhe |
+
+O efeito cai entre dois quadros: use o segundo. A última chave da `wand_2` está em 0,75 s exatos, meio quadro depois da anterior.
+Começam e acabam no quadro 1 do `idle_light-loop` (0,0 mm). Alternadas, 1-2-1-2; repetir a mesma também serve.
+
+**Máscara: `Spine` e tudo o que pende dele** (igual nas duas)
+- Entram: `Spine`, `Spine1`, `Spine2`, `Neck`, `Head`, `LeftShoulder`, `LeftArm`, `LeftForeArm`, `LeftHand`, `RightShoulder`, `RightArm`,
+  `RightForeArm`, `RightHand`, os dedos das duas mãos, `sec_capa_*`, `sec_ombro_*`, `sec_rosario_1`, `sec_campainha_1`, `sec_matraca_1`.
+- Ficam no ciclo: `Hips`, as duas pernas e pés, `sec_barra_*`, `sec_corrente_*`, `sec_livro` e tudo o mais que pende de `Hips`.
+- *Blend* de 0,08 s a entrar e entre um tiro e o outro, e 0,10 s a sair (dentro da duração). No Godot: `AnimationNodeOneShot` com o filtro nestes ossos.
+- O arquivo traz as pernas imóveis no parado: sem máscara, só serve parado.
+
+**De onde sai o tiro.** Leia o ponto do osso no instante do efeito: com o passo ele anda até 20 cm para os lados e desce até 26 cm.
+Mande a bola para o alvo, na horizontal, e **não** pelo eixo da varinha: no efeito ela aponta 14 a 25° para cima na `wand_1` e 10 a 19° na `wand_2`,
+e na `wand_1` ainda 11 a 24° para a direita dele, porque o arco continua.
+
+**Folgas.** Medidas a meio quadro com a Varinha, por cima dos três ciclos (4 fases do passo; 2 no parado) e com os kits 0 a 6 e 1b. Nada se atravessa. Menor folga em mm:
+
+| Ciclo | Antebraço direito à saia, cinto e livro | Manga esquerda à saia | Terço à saia | Varinha a tudo |
+|---|---|---|---|---|
+| `idle_light-loop` | mais de 30 | 27 | mais de 30 | mais de 30 |
+| `walk_light-loop` | 7 (`wand_2`), 17 (`wand_1`) | 11 | mais de 30 | mais de 30 |
+| `run_light-loop` | 10 (`wand_2`), mais de 30 (`wand_1`) | 4 (`wand_1`), 9 (`wand_2`) | 6 (`wand_2`), 15 (`wand_1`) | mais de 30 |
+
+Na cadeia 1-2-1 a cada 0,35 s também nada se atravessa; o mais justo é o terço, a 1 mm da saia ou do livro num quadro, a correr.
+O braço esquerdo abre um pouco nos dois golpes, em contrapeso: é o que tira a manga de cima da saia quando ele corre.
+
+**Vista a 135° e a 180°.** A 135°, no instante do tiro, a mão vê-se nas 8 fases conferidas (4 a andar, 4 a correr): à direita do capuz na `wand_1`, à esquerda na `wand_2`;
+na `wand_2` a meio do passo (fase 0,5) só se vê metade dela. De costas (180°), a varinha da `wand_2` sai ao lado do capuz, com a mão tapada nalgumas fases: uma posição que a
+mostrasse sempre a 180° voltava a escondê-la a 135°.
+Na armação (até 0,08 s) e na volta à guarda (a partir de uns 0,50 s) o capuz ainda tapa a mão a 135°: é a pose do `idle_light-loop`, que não mudou.
+
+**O que fica**
+- **Ombro direito na `wand_2`:** com o braço esticado para a frente, a ombreira amarrota e a mozeta abre uma fenda curta na axila. Vê-se de perto, não a 64 px. É a deformação dos golpes de cajado.
+- **Tronco na `wand_2`:** roda até 33° sobre a bacia parado e 40° a correr (o `run_light-loop` sozinho já roda 28°). A `wand_1` não passa do que o ciclo já faz ao correr.
+- **A 64 px** as duas distinguem-se melhor de frente, de costas, a 135° e a −45°. A 45°, −90° e −135° o desenho do braço é parecido; aí o que as separa é o gesto e o rasto.
+- A mão anda até 345 mm num quadro na `wand_2`, a correr: é o preço de atirar em 0,12 s. O rasto do efeito ajuda.
+
+Prévias: `wand_1.gif` e `wand_2.gif` (por cima do `walk_light-loop`), `wand_1_e_2.gif` (1-2-1-2 a 0,35 s, parado), cada uma com a `_alto`.
 
 ### Beber: `drink` e `drink_run` (parciais, por cima de outra ação)
 

@@ -16,3 +16,8 @@ ult_tenebrae
 ult_white_night
 staff_bolt
 drink
+wand_1
+wand_2
+idle_light-loop
+walk_light-loop
+run_light-loop
