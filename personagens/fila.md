@@ -37,6 +37,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 4. Pega curta: parado, andar e correr **prontos**; os golpes esperam pela arma. **A Matraca saiu do jogo** (o usuário não gostou, 2026-12-25); no lugar dela e da Raspadeira entram a Varinha e o Grimório. Linha Da Cova: conceito em curso.
    **Regras do usuário (2026-12-25):** arma reconhecida à primeira vista, com cara de RPG de ação; e **toda arma, armadura e joia passa primeiro por um conceito que ele aprova**, antes do modelo. Ordem dos conceitos: Foice (aprovado), linha Da Cova, Varinha, Grimório.
 5. **Varinha** (tiros mágicos rápidos, numa mão) e **Grimório** (reforça lacaios e magias): esperam o pedido do Estúdio de Jogos, depois conceito. Rolo dos mortos, Candeia e Relicário continuam, na outra mão, também com conceito primeiro. A Raspadeira saiu.
+   **Grimório, proposta dos dois estúdios (falta o usuário ver):** o livro que ele já traz à cintura, aberto na mão; os seis níveis são encadernações. Na prancha vão duas ideias, essa e um livro maior e diferente. Esconder o da cintura pede um segundo `corpo` sem livro, corrente e fita (os pesos são partilhados com a saia: encolher ossos não serve; a saia por baixo está inteira). Precisa de ações próprias.
 6. Gigante do Ossário (até 25 mil triângulos).
    Os itens 3, 4 e 6 já estão desenhados: `venancio-cardo/kits/design-armas-novas.md` e `gigante-do-ossario/design.md`.
 7. Cavaleiro da Morte (era Capitão sem Paga), a segunda classe. As outras vêm depois, uma por vez.
