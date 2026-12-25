@@ -1,10 +1,10 @@
 {
   "nome": "venancio-cardo",
   "documento": "varinha e grimorio, conceito",
-  "estado": "papel; nada modelado; a espera da escolha do dono do projeto",
+  "estado": "escolhido pelo dono do projeto em 2026-12-25: Varinha A e Grimorio B, um visual so cada; Varinha modelada (kits/varinha.py), Grimorio por modelar",
   "convencoes": "as do design-armas-novas.json: frente -Y, esquerda dele +X, mm, campos _m em metros; varinha com z 0 no meio da pega; livro com origem no meio da palma, x para o lado, z para cima, contorno de um lado (o outro e espelho)",
   "arquivos": {"varinha": "arma_varinha_t<n>", "grimorio": "arma_grimorio_t<n>"},
-  "uma_malha_para_os_seis_niveis": true,
+  "visual_unico": true, "nota_niveis": "os seis niveis ficam so como registo; nao se fazem",
   "ossos_novos": [],
   "camera": {"graus": 42, "distancia_m": 14, "mm_por_pixel": 11, "mm_por_pixel_a_64": 17},
   "luz": {
@@ -18,7 +18,7 @@
     {
       "id": "arma_varinha", "nome": "Varinha", "encaixe": "arma", "maos": 1, "osso": "mixamorig:RightHand",
       "distingue": "haste clara e curta que se abre numa cabeca vazada com luz dentro",
-      "forma_proposta": "B", "forma_escolhida": null,
+      "forma_proposta": "B", "forma_escolhida": "A",
       "pega": {"diametro": 37, "z": [-60, 60], "material": "tira de couro"},
       "pose": {"acao": "idle_light-loop", "pega_m": [-0.40, -0.45, 1.09], "direcao": [-0.20, -0.24, 0.95]},
       "formas": {
@@ -72,7 +72,7 @@
     {
       "id": "arma_grimorio", "nome": "Grimório", "encaixe": "arma", "maos": 2, "osso": "mixamorig:LeftHand",
       "distingue": "retangulo claro, aberto, a frente do braco esquerdo; direita vazia",
-      "forma_proposta": "A", "forma_escolhida": null,
+      "forma_proposta": "A", "forma_escolhida": "B",
       "livro_de_hoje": {
         "fonte": "props.py", "fechado": [200, 280, 90], "tabua": 15, "miolo": {"espessura": 60, "altura": 268}, "cantoneira": 48, "fecho": 22, "sinal_da_capa": 74, "fita": [20, 190],
         "centro_z_m": 0.735, "argolas_graus": [64, 95]
@@ -135,5 +135,5 @@
     "canto de dentro do livro contra a barriga: uns 100, de papel",
     "niveis 3 e 4 com diferenca media de 10 ou mais, a 64 px"
   ],
-  "a_decidir": ["Varinha A ou B", "Grimorio A ou B", "luz fraca nos niveis 1 a 4", "historias marcadas (novo) no .md"]
+  "a_decidir": []
 }

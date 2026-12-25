@@ -162,15 +162,16 @@ def modelar(nivel, contexto=None):
 # ==========================================================================
 # Pintura
 # ==========================================================================
-CLARO, ESCURO, TERRA = "#D3C59E", "#3A2618", "#4A3620"                       # mais longe um do outro do que no papel (#B8A983 e #6B4E30), para a torção se ver
+MARFIM, FERRO, TERRA, COURO = "#CABD97", "#474D56", "#5C4830", "#94604A"        # as cores são as da prancha aprovada
 VERDE = "#3DFFC4"
-FORCA = 1.2                                                                 # força da luz da conta, a do desenho
+FORCA = 1.0                                                                  # a imagem de luz já traz a cor: a 1,0 o mais claro da conta fica verde-água e não rebenta em branco
+CHAPA = .35                                                                  # o ferro só é metal em parte: no jogo não há mapa de ambiente
 
 
 def paleta():
     pal = json.loads((AQUI / "design-armas-novas.json").read_text(encoding="utf-8"))["paleta"]
-    return dict(pal, osso_claro=dict(hex=CLARO, metalico=0, rugosidade=.80), osso_escuro=dict(hex=ESCURO, metalico=0, rugosidade=.72),
-                vidro=dict(hex="#0C3B33", metalico=0, rugosidade=.35))
+    return dict(pal, osso_claro=dict(hex=MARFIM, metalico=0, rugosidade=.65), osso_escuro=dict(hex=FERRO, metalico=1, rugosidade=.36),
+                vidro=dict(hex="#0C3B33", metalico=0, rugosidade=.35), couro_cru=dict(hex=COURO, metalico=0, rugosidade=.66))
 
 
 def desenrolado(g):
@@ -192,13 +193,28 @@ def clarao(g):
     return (vira ** 1.2 * np.clip((.046 / np.maximum(d, .03)) ** 2.4, 0, 1) * T.suave_degrau(225, 262, g["caj_p"][:, 2] - Z)).astype(np.float32)
 
 
-def tinta_da_conta(g):
-    """0 a 1: a tinta acesa que se enrola dentro do vidro, em nuvens largas para se ler a 5 pontos de tela."""
+def tinta_da_conta(pos):
+    """Cor linear da tinta acesa que se enrola dentro do vidro: fitas em redemoinho, do verde fundo ao verde-água claro."""
     import texturas as T
-    p = g["pos"]
-    m = T.ruido3(p, .021, 1501, 2)
-    n = T.ruido3(p + .010 * (np.stack([T.ruido3(p, .017, 1502 + k, 2) for k in range(3)], 1) - .5), .0085, 1505, 3)
-    return np.clip(.62 + 1.05 * (.45 * m + .55 * n - .5), .25, 1).astype(np.float32)
+    d = (pos - pos.mean(0)) / (CONTA / 1000)
+    a, b = np.array([.35, -.55, .76]), np.array([.90, .43, -.10])
+    a = a / np.linalg.norm(a)
+    b = b - a * (a @ b)
+    b /= np.linalg.norm(b)
+    e = np.cross(a, b)
+    q = np.stack([T.ruido3(d.astype(np.float32), .75, 1501 + k, 2) for k in range(3)], 1) - .5
+    d = d + .62 * q
+    h, x, y = d @ a, d @ b, d @ e
+    giro = 2.6 * h + 3.0 * np.exp(-((x - .35) ** 2 + (y + .30) ** 2) / .30)                      # um olho de redemoinho, fora do centro
+    x, y = x * np.cos(giro) - y * np.sin(giro), x * np.sin(giro) + y * np.cos(giro)
+    largo = T.ruido3(np.stack([h, .55 * x, .55 * y], 1).astype(np.float32), .36, 1505, 3)
+    fino = T.ruido3(np.stack([h, .16 * x, .16 * y], 1).astype(np.float32), .085, 1506, 3)
+    f = .62 * largo + .38 * fino
+    lo, hi = np.percentile(f, [4, 97])
+    f = np.clip((f - lo) / (hi - lo), 0, 1)
+    c = [T.lin_hex(k) for k in ("#0F6B53", "#25C892", "#A9FFE4")]
+    k = f[:, None]
+    return np.where(k < .55, c[0] + (c[1] - c[0]) * k / .55, c[1] + (c[2] - c[1]) * (np.maximum(k - .55, 0) / .45) ** 1.3).astype(np.float32)
 
 
 def osso_velho(g, p, pal):
@@ -214,8 +230,11 @@ def osso_velho(g, p, pal):
     poro = sd(.32, .12, d1) * (ident < .10 + .5 * ponta)
     d1, d2, _ = T.voronoi3(C * np.array([1, 1, .13], np.float32) + .0012 * (m3[:, None] - .5), .013, 1516 + p["sem"])
     fenda = sd(.06, .012, d2 - d1) * sd(.50, .62, m1)
-    k = p["claro"] * (1 + .34 * (veio - .5) + .34 * (m1 - .5) + .20 * (m2 - .5))
+    k = p["claro"] * (1 + .22 * (veio - .5) + .20 * (m1 - .5) + .14 * (m2 - .5))
     c = L(p["hex"])[None] * k[:, None]
+    largo = T.ruido3(C * np.array([1, 1, .10], np.float32), .0075, 1521, 3)                     # os veios castanhos que correm ao comprido
+    risca = np.clip(sd(.53, .70, .55 * largo + .45 * veio) * sd(.36, .56, m1 + .10), 0, 1)
+    c = c * (1 - .55 * risca[:, None]) + L("#9C8258")[None] * .55 * risca[:, None]
     fresta = np.clip(.55 * g["cav"] + .9 * sd(.62, .18, g["ao"]) + .8 * np.exp(-(g["junta"] / .0022) ** 1.3), 0, 1)
     suja = np.clip(p["sujo"] * sd(.50, .74, .6 * m2 + .4 * m1) + .85 * fresta + .55 * poro + .8 * fenda + .5 * sd(425, 456, z), 0, .94)
     c = c * (1 - suja[:, None]) + L(p["terra"])[None] * (.6 + .8 * m3)[:, None] * suja[:, None]
@@ -223,18 +242,67 @@ def osso_velho(g, p, pal):
     c = c * (1 - aresta[:, None]) + L(p["quina"])[None] * aresta[:, None]
     c = c * (.34 + .66 * g["ao"])[:, None]
     f = clarao(g)[:, None]
-    c = c * (1 - .80 * f) + L("#5FE8BE")[None] * (.50 + .45 * (veio[:, None] - .5)) * .80 * f
+    c = c * (1 - .72 * f) + L("#63DDB4")[None] * (.55 + .45 * (veio[:, None] - .5)) * .72 * f
     return dict(cor=np.clip(c, 0, 1).astype(np.float32), rug=np.clip(p["rug"] + .10 * (veio - .5) + .15 * suja, .3, .97).astype(np.float32),
                 met=np.zeros(len(s), np.float32), h=(.18 * veio + .30 * m2 - .30 * poro - .45 * fenda).astype(np.float32))
 
 
-def vidro(g, p, pal):
-    """Vidro baço cheio de tinta: claro no miolo da nuvem, verde fundo entre elas."""
+def ferro_polido(g, p, pal):
+    """Ferro escuro batido e polido. O reflexo vai pintado: um risco claro ao longo da barriga de fora, outro mais fraco no lado, partidos pelas
+    pancadas do martelo, e as quinas gastas quase brancas. Sem mapa de ambiente lê-se na mesma como metal."""
     import texturas as T
-    k = tinta_da_conta(g)[:, None]
-    c = T.lin_hex("#1C7A66")[None] * (1 - k) + T.lin_hex("#D4FFF0")[None] * k
-    n = len(k)
-    return dict(cor=(c * .9).astype(np.float32), rug=np.full(n, .34, np.float32), met=np.zeros(n, np.float32), h=np.zeros(n, np.float32))
+    sd, L = T.suave_degrau, T.lin_hex
+    pos, z = g["pos"], g["caj_p"][:, 2] - Z
+    m1, m2, m3 = T.ruido3(pos, .034, 1531, 3), T.ruido3(pos, .011, 1532, 3), T.ruido3(pos, .0030, 1533, 2)
+    d1, _, cel = T.voronoi3(pos + .003 * (m3[:, None] - .5), .0095, 1534)
+    n = len(z)
+    c = L(FERRO)[None] * (1 + .75 * (m2 - .5) + .55 * (m1 - .5) + .45 * (cel - .5))[:, None]
+    c = c * (1 - .45 * sd(.52, .68, .6 * m1 + .4 * m2))[:, None]                               # manchas de carepa polida
+    brilho = np.zeros(n, np.float32)
+    if p["osso"]:
+        s, q, _ = desenrolado(g)
+        volta = lambda a, w: np.exp(-(np.angle(np.exp(1j * (q - a - .9 * (m1 - .5)))) / w) ** 2)          # noqa: E731
+        parte = .30 + .95 * sd(.38, .66, .6 * m2 + .4 * cel)
+        brilho = np.clip(volta(.45, .34) * parte + .55 * volta(-1.55, .30) * parte, 0, 1)
+        topo = np.zeros(n)
+        for zj in botoes(1):
+            topo = np.maximum(topo, np.exp(-((z - zj) / 5) ** 2 - (q / .5) ** 2))
+        brilho = np.clip(brilho + .8 * topo + .9 * sd(415, 450, z) * (.4 + .6 * m2), 0, 1)
+    quina = np.clip(np.exp(-(g["viva"] / .0014) ** 1.4) * (.4 + .9 * m2) + .5 * sd(.55, .95, g["quina"]), 0, 1)
+    c = c * (1 - .62 * brilho[:, None]) + L("#AEBAC8")[None] * .62 * brilho[:, None]
+    c = c * (1 - .7 * quina[:, None]) + L("#D3DBE4")[None] * .7 * quina[:, None]
+    fresta = np.clip(.8 * sd(.55, .15, g["ao"]) + .7 * np.exp(-(g["junta"] / .0020) ** 1.3), 0, 1)
+    c = c * (1 - .7 * fresta[:, None]) * (.40 + .60 * g["ao"])[:, None]
+    f = clarao(g)[:, None]
+    c = c * (1 - .60 * f) + L("#3FBF98")[None] * (.45 + .6 * (m2[:, None] - .3)) * .60 * f
+    return dict(cor=np.clip(c, 0, 1).astype(np.float32), rug=np.clip(.36 + .22 * (m2 - .5) + .25 * fresta - .08 * quina, .2, .8).astype(np.float32),
+                met=np.full(n, CHAPA, np.float32), h=(.45 * np.clip(d1 / .6, 0, 1) + .25 * m2).astype(np.float32))
+
+
+def couro_da_pega(g, p, pal):
+    """Couro avermelhado enrolado: cada volta monta na de baixo, com o beiço claro e a sombra logo por baixo dele."""
+    import pintura as PT
+    import texturas as T
+    sd = T.suave_degrau
+    r = PT.couro(g, p, pal)
+    x, y, z = g["caj_p"].T
+    m2 = T.ruido3(g["pos"], .010, 1541, 2)
+    tira = g["nome"] == "pega"
+    v = np.mod((z - Z + 60) / 21.5 - np.arctan2(y, x) / TAU, 1) * 21.5 + .8 * (m2 - .5)                # mm acima do beiço
+    sombra = tira * np.maximum(sd(17.8, 20.6, v), sd(.5, 0, v))
+    beico = tira * sd(.4, 1.2, v) * sd(3.6, 1.6, v)
+    c = r["cor"] * (1 - .80 * sombra)[:, None]
+    r["cor"] = (c * (1 - .45 * beico[:, None]) + T.lin_hex("#AA765C")[None] * .45 * beico[:, None]).astype(np.float32)
+    r["h"] = (r["h"] * .6 + .9 * tira * sd(21.5, 0, v)).astype(np.float32)
+    return r
+
+
+def vidro(g, p, pal):
+    """Só o vidro, escuro: a tinta de dentro é a imagem de luz. Claro aqui também, somava-se à luz e a conta ficava branca."""
+    import texturas as T
+    n = len(g["pos"])
+    return dict(cor=(.10 * tinta_da_conta(g["pos"]) + .6 * T.lin_hex("#0C3B33")[None]).astype(np.float32), rug=np.full(n, .28, np.float32),
+                met=np.zeros(n, np.float32), h=np.zeros(n, np.float32))
 
 
 @contextlib.contextmanager
@@ -250,10 +318,10 @@ def _pintura(PT, pal):
         PB.anotar(c, g, sup)
         return g
     sup = PB.anotando({
-        "osso_claro": (osso_velho, dict(hex=CLARO, terra=TERRA, quina="#EFE6C8", rug=.78, claro=1.0, sujo=.28, gasto=.55, sem=0)),
-        "osso_escuro": (osso_velho, dict(hex=ESCURO, terra="#130C07", quina="#8A6A48", rug=.66, claro=1.0, sujo=.35, gasto=.30, sem=7)),
-        "couro_cru": (PT.couro, dict(cor="couro_cru", uso="#CDA878", beira="#CDA878", sujo="#6B4E30", rug=.82, corte=2.2, claro=.66, gasto=.26)),
-        "ferro_velho": (PT.ferro_batido, dict(cor="ferro_velho", beira="#A8A29A", sujo="#17130F", rug=.62, martelo=.014, fundo=.6, azul=.05, ferrugem=.4)),
+        "osso_claro": (osso_velho, dict(hex=MARFIM, terra=TERRA, quina="#DDD3B4", rug=.66, claro=1.0, sujo=.12, gasto=.45, sem=0)),
+        "osso_escuro": (ferro_polido, dict(osso=True)),
+        "couro_cru": (couro_da_pega, dict(cor="couro_cru", uso="#A06A52", beira="#AA765C", sujo="#3E1B12", rug=.70, corte=1.6, claro=.80, gasto=.20)),
+        "ferro_velho": (ferro_polido, dict(osso=False)),
         "vidro": (vidro, {}),
     })
     PT.NIVEIS[1] = dict(superficie=sup, derrama=None, teto="#FFFFFF", especular=.30)
@@ -300,28 +368,26 @@ def gerar(base, saida=None, campos=None, cru=False):
 
 
 # ==========================================================================
-# Luz: a imagem vai em cinza, a cor e a força no material
+# Luz: a imagem leva a cor (é o que mostra o redemoinho); o material só leva a força
 # ==========================================================================
 def tela(campos):
     import niveis_b as NB
     t = NB.Tela(campos, NOME)
-    ossos = t.e(*OSSOS)
-    t.luz = np.zeros(t.n, np.float32)
-    v = t.e("vidro")
-    t.luz[v] = tinta_da_conta({"pos": t.pos[v]})
-    t.clarao = np.zeros(t.n, np.float32)
-    t.clarao[ossos] = clarao({k: t.g[k][ossos] for k in ("pos", "nrm", "caj_p")})
-    t.luz = np.maximum(t.luz, .16 * t.clarao)                                # o osso perto da conta também devolve um pouco, à noite
+    ossos, v = t.e(*OSSOS), t.e("vidro")
+    t.luz = np.zeros((t.n, 3), np.float32)
+    t.luz[v] = tinta_da_conta(t.pos[v])
+    f = clarao({k: t.g[k][ossos] for k in ("pos", "nrm", "caj_p")})
+    t.luz[ossos] = .10 * f[:, None] * NB.lin_hex(VERDE)[None]                # o osso perto da conta também devolve um pouco, à noite
     return t
 
 
-def por_luz(caminho, jpg, hexa=VERDE, forca=FORCA):
+def por_luz(caminho, jpg, forca=FORCA):
     """Põe a imagem de luz no material, já acesa."""
     import glb_b as G
     GA.por_luz(caminho, jpg)
     j, dados = G.abrir(caminho)
     m = j["materials"][0]
-    m["emissiveFactor"] = G.cor_de_luz(hexa, forca)["emissiveFactor"]
+    m["emissiveFactor"] = [1.0, 1.0, 1.0]
     m["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"] = forca
     j["images"][j["textures"][m["emissiveTexture"]["index"]]["source"]]["name"] = "arma_varinha_luz"
     G.gravar(caminho, j, dados)
@@ -400,9 +466,9 @@ def luz_da_leve(a):
     ic = g.j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
     t = tela(a.campos)
     receita = pickle.loads((a.receitas / "arma_varinha.pkl").read_bytes())
-    luz = NB.assar(receita, g, {ic: G.srgb(t.imagem(t.luz)).astype(np.float32)})["cor"][..., 0]
+    luz = NB.assar(receita, g, {ic: G.srgb(t.imagem(t.luz)).astype(np.float32)})["cor"]
     cheio = ndi.binary_dilation(X._raster(receita[2], len(luz))[0] >= 0, iterations=2)
-    luz = np.where(cheio, luz, 0)                                            # fora das peças fica preto: em cinza, ao longe, sujava de verde o pomo
+    luz = np.where(cheio[..., None], luz, 0)                                            # fora das peças fica preto: em cinza, ao longe, sujava de verde o pomo
     por_luz((pathlib.Path(a.saida) if a.saida else L.LEVE) / f"{NOME}.glb", GA._jpg(G.srgb(luz), vira=True))
 
 

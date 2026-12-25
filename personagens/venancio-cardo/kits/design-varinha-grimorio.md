@@ -1,12 +1,14 @@
 # Venâncio Cardo: Varinha e Grimório
 
 Duas armas, duas formas cada uma (A e B), para a prancha de conceito. Para máquina: [`design-varinha-grimorio.json`](design-varinha-grimorio.json).
-Convenções de `design-armas-novas.md`: frente = -Y, esquerda dele = +X, medidas em mm, posições no corpo em m. **Números de papel:** nada foi modelado nem renderizado.
+Convenções de `design-armas-novas.md`: frente = -Y, esquerda dele = +X, medidas em mm, posições no corpo em m. **Números de papel**, menos os da Varinha A, que está modelada (`LEIA.md`, "Varinha").
 
-| | A | B | Proposta |
+> **Decidido em 2026-12-25 pelo dono do projeto: Varinha A, "Osso torcido", e Grimório B, "O livro proibido". Cada arma tem um visual só:** os seis níveis abaixo já não se fazem. As propostas ficam como registo.
+
+| | A | B | Escolha |
 |---|---|---|---|
-| **Varinha** | Osso torcido: dois ossos em espiral, abertos em volta de uma luz | Garra: osso inteiro, três garras a segurar um vidro aceso | **B** |
-| **Grimório** | O livro da cintura, aberto na mão | O livro proibido, maior | **A** |
+| **Varinha** | Osso torcido: dois ossos em espiral, abertos em volta de uma luz | Garra: osso inteiro, três garras a segurar um vidro aceso | **A** |
+| **Grimório** | O livro da cintura, aberto na mão | O livro proibido, maior | **B** |
 
 ## 0. O que vale para as duas
 - **Uma malha para os seis níveis.** Mudam as imagens de cor, metal e luz. "Efeito do jogo" = o jogo desenha, não está na malha.
@@ -41,7 +43,7 @@ Convenções de `design-armas-novas.md`: frente = -Y, esquerda dele = +X, medida
 | **Total** | cerca de 555; 452 a 456 acima do meio da pega, uns 400 livres acima da mão |
 | **Osso** | `mixamorig:RightHand`, tudo rígido, sem osso novo |
 
-### A. Osso torcido
+### A. Osso torcido (escolhida)
 Dois ossos de asa de grou, enrolados. Um é claro, o outro escuro: é isso que mostra a torção.
 
 | z | 60 | 150 | 235 | 265 | 300 | **335** | 370 | 405 | 435 | 456 |
@@ -54,7 +56,7 @@ Dois ossos de asa de grou, enrolados. Um é claro, o outro escuro: é isso que m
 - **Luz:** conta de vidro Ø 58, centro em z 335, sobre um espigão Ø 10. Vão de 14 até os ossos.
 - **Bico:** as duas pontas viram um pouco para fora, como pena aberta. Tiro em (0, 0, 470).
 
-### B. Garra (proposta)
+### B. Garra (proposta, não escolhida)
 Uma canela de boi inteira, com três garras de osso no alto, fechadas sobre um caco grosso de vidro da lâmpada da igreja, cheio de tinta acesa.
 
 | Parte | Contorno (raio, z) |
@@ -83,7 +85,7 @@ Pose `idle_light-loop`: pega em (-0,40; -0,45; 1,09), haste apontada para (-0,20
 - Nas quatro vistas a varinha fica fora do corpo. **Pior diagonal,** câmera atrás e à esquerda dele: o corpo tapa a mão, e a cabeça acesa aparece por cima do capuz. Por isso não a encurtem.
 - **No tiro (efeito do jogo):** clarão de 0,12 s na ponta e rasto fino. No 4º, clarão com o dobro do tamanho.
 
-**Proponho a B.** Tem perto do dobro da luz da A, contorno mais pesado e aguenta os 64 px.
+**Tinha proposto a B; o dono do projeto escolheu a A.** A B tem perto do dobro da luz da A, contorno mais pesado e aguenta os 64 px.
 **O que não me convence:** na B, é a forma mais comum de varinha de jogo, e se a luz falhar aproxima-se de uma maça. Na A, a torção é o mais bonito e some a 64 px: cada osso fica com pouco mais de 1 px.
 
 ### Seis níveis
@@ -132,7 +134,7 @@ Faixa de escrita: 20 de largura, uma volta e meia entre z 80 e 235. Trepadeira: 
 ### Duas formas
 Contorno de um lado, visto do pé do livro: (x, z), com z 0 na palma. O outro lado é espelho.
 
-| | **A. O livro dos nomes** (proposta) | **B. O livro proibido** |
+| | **A. O livro dos nomes** (proposta, não escolhida) | **B. O livro proibido** (escolhida) |
 |---|---|---|
 | Ideia | o da cintura, aberto ao meio | o *Liber Silentii*, do armário trancado; tamanho de livro de coro pequeno (novo) |
 | Fechado | 200 × 280 × 90 | 240 × 340 × 100 |
@@ -182,7 +184,7 @@ O tinteiro, o crânio e o terço ficam nos dois casos.
 
 Os ombros têm uns 53 px. **Pior diagonal,** câmera atrás e à direita dele: o capuz tapa o meio e sobram dois cantos claros, menos de metade do livro. Aí ajudam a mão direita que aponta e o livro que sobe um palmo na `book_command`.
 
-**Proponho a A.** Já é um retângulo de 40 px, é o objeto da história dele, não duplica livro e deixa livres uns 870 triângulos do corpo (número do pedido).
+**Tinha proposto a A; o dono do projeto escolheu a B.** A A já é um retângulo de 40 px, é o objeto da história dele, não duplica livro e deixa livres uns 870 triângulos do corpo (número do pedido).
 **O que não me convence na A:** pede um segundo corpo, e o livro da cintura não muda de nível quando ele usa outra arma. Se na prancha parecer pequeno, **aumentar a 1,15 na mão** (506 × 322) antes de passar à B.
 **Na B:** tem perto de uma vez e meia a área, mas tapa a cintura e o terço, fica quase da largura dele e não se explica por que o livro dos nomes continua pendurado.
 
@@ -235,7 +237,7 @@ Igual às da Foice: duas formas lado a lado e, depois, os seis níveis da propos
 4. **Canto de dentro do livro contra a barriga:** uns 100 de folga, de papel; ver ao correr.
 
 ## 5. Decidir
-> **O usuário escolheu a Varinha A, osso torcido (2026-12-25).**
+> **O usuário escolheu a Varinha A, osso torcido, e o Grimório B, livro proibido, com um visual só cada um (2026-12-25).**
 >
 > **Diretor, 2026-12-25:** a escolha entre A e B é do usuário, na prancha. Aceites: luz fraca nos níveis 1 a 4, as histórias marcadas (novo) e as mudanças ao pedido.
 

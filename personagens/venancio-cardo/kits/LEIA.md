@@ -276,8 +276,8 @@ falha, por pouco, o lado direito sem ambiente, em que a lâmina está quase de p
 
 ## Varinha (`arma_varinha_t1`)
 Varinha "Osso torcido", no encaixe `arma`: dois ossos em espiral, um claro e um escuro, abertos em volta de uma conta acesa. **Uma arma, um visual só:** não há níveis nem
-imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. Contorno aprovado em `conceitos/varinha_1_formas.png` (A). **A pintura é provisória** até haver
-`conceitos/varinha_final.png` aprovado; forma, UV, encaixe e medidas não dependem dela.
+imagens em `niveis/`. Rígida em `mixamorig:RightHand`, sem osso novo. Contorno e cores: os de `conceitos/varinha_1_formas.png` (A), a prancha
+aprovada. Osso marfim com veios, osso de ferro escuro polido, conta com redemoinho, punho de couro avermelhado.
 
 ```
 python3 kits/varinha.py --base <base.blend> --campos <campos>          # cheia
@@ -286,8 +286,8 @@ python3 kits/varinha.py --leve --campos <campos> --receitas <receitas> # leve
 
 | | Triângulos | Teto | Textura | Peso |
 |---|---|---|---|---|
-| cheia, `glb/arma_varinha_t1.glb` | 3 364 | 3 400 | 1024 | 970 KB |
-| leve, `glb_leve/arma_varinha_t1.glb` | 986 | 1 000 | 512 | 232 KB |
+| cheia, `glb/arma_varinha_t1.glb` | 3 364 | 3 400 | 1024 | 994 KB |
+| leve, `glb_leve/arma_varinha_t1.glb` | 986 | 1 000 | 512 | 241 KB |
 
 A leve é feita de novo com menos anéis (33 por osso), não reduzida, para a espiral não ganhar quinas.
 
@@ -305,8 +305,10 @@ Claustro (cheia e leve quadro a quadro; na leve, `run_light-loop`, `dash`, `hit`
 
 **De onde sai o tiro:** no osso `mixamorig:RightHand`, em metros, (-0,034; 0,089; 0,482). O centro da conta fica em (-0,034; 0,089; 0,347).
 
-**Luz.** A imagem de luz (cinza) já vem no `.glb`, **acesa**: `#3DFFC4`, força 1,2. Acende a conta e, muito menos, o lado de dentro dos ossos, onde a luz dela também está pintada
-na cor. O osso claro (`#D3C59E`) e o escuro (`#3A2618`) estão mais afastados do que no papel (`#B8A983` e `#6B4E30`), para a torção se ver a 11 mm por ponto.
+**Luz.** A imagem de luz já vem no `.glb`, **acesa e com a cor** (é ela que mostra o redemoinho): cor do material branca, força **1,0**. Não multiplicar pela `#3DFFC4` nem subir
+muito a força: a 1,0 o mais claro da conta fica verde-água; bem acima disso rebenta em branco. Acende também, muito pouco, o lado de dentro dos ossos.
+
+**Metal só em parte.** O ferro tem 0,35 de metal e o reflexo vai pintado na cor: sem mapa de ambiente continua a ler-se como metal escuro, e não preto.
 
 **Com a câmera atrás e à esquerda dele** (135°), o capuz tapa a mão e a cabeça da varinha aparece por cima dele. É da pose; só outra posição do braço o muda.
 
