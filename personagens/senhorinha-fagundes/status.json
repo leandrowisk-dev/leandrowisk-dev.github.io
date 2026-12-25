@@ -37,17 +37,16 @@
       "fim": "2026-12-25T11:07:06+00:00"
     },
     "animador": {
-      "inicio": "2026-12-25T11:07:06+00:00",
-      "estado": "concluido",
-      "nota": "Ataque, dano e morte refeitos; espera a revisão final",
-      "fim": "2026-12-25T20:06:31+00:00"
+      "inicio": "2026-12-25T21:22:24+00:00",
+      "estado": "em_andamento",
+      "nota": "Vara no alerta e solas na queda"
     },
     "revisor": {
       "inicio": "2026-12-25T20:22:28+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão final"
+      "estado": "correcao",
+      "nota": "Rodada 1: duas correções"
     }
   },
-  "atualizado": "2026-12-25T20:22:28+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-25T21:22:24+00:00",
+  "rodada": 3
 }
