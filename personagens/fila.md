@@ -53,7 +53,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | Clérigo Sombrio | Dizimeiro | Cetro, Livro de maldições, Martelo, Besta |
 | Caçador Sombrio | nova | Arco, Adagas duplas, Besta de mão, Armadilhas |
 
-A história do Caçador Sombrio é proposta pelo Estúdio de Jogos; o Roteirista confere-a depois.
+A história do Caçador Sombrio (Nuno Teixedo) e o Livro de maldições estão em `classes.md`, seção 6.
 
 **Ações próprias do Necromante** (segundo do efeito; leva em que entram no jogo). Todas têm reserva, nenhuma trava o jogo:
 

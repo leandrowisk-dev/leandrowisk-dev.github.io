@@ -23,6 +23,7 @@ Uma regra só, que já é a da Dórdia: **o morto fica preso a quem lhe negou al
 | Barqueira | A outra margem | A travessia não acabou | "Já chegaste." |
 | Defumadora | A porta aberta | No fumo, julgam que ainda estão fechados e procuram a saída | "A porta está aberta." |
 | Dizimeiro | O risco no rol | Quem não foi riscado ainda deve o dia de trabalho | "Estás riscado." |
+| Caçador (seção 6) | O caminho de casa | Seguem o trilho dele porque julgam que leva a casa | "A tua casa é por ali." |
 
 Só Venâncio usa nome e livro. Os outros nunca escrevem nem pedem nome. O verde-água também continua a ser só dele: cada classe precisa de outra luz.
 
@@ -149,6 +150,49 @@ Do Claustro, Do Ossário, Da Cova, Matraca, Raspadeira, Rolo dos mortos e Relic�
 | Conjunto "Do sineiro" | Ele não é sineiro | **Da campainha** |
 | Estado "Veneno", que salta de quem cai para o vizinho | O roteiro diz que a podridão não é doença e que ele não a espalha. O texto tem de o dizer | O nome **Veneno** fica. Texto do estado: "Terra de cova, no pano e no cabo. Tira vida devagar, e quem cai suja o vizinho. Não é doença." |
 | Ultimate Cabido: "Quarenta e uma vozes" | O nome do Abade ele nunca leu em voz alta, até o nível 6 | "Quarenta vozes, sem corpo, começam a ladainha. Falta uma." |
+
+## 6. A sexta classe e o livro do Clérigo (2026-12-25)
+Tudo nesta seção é (novo). **Aprovado pelo Diretor em 2026-12-25**; a história do Nuno muda se o usuário quiser outra. Onde o texto de cima diz cinco classes, leia-se seis; os vilões que não aparecem (seção 2) passam a ser quatro.
+
+### Caçador Sombrio: cabe, com ajustes
+**Nuno Teixedo**, 44 anos, couteiro: guardava a mata de caça de um senhor que morreu na peste. "As marcas estavam certas. Eles é que não eram da mata."
+- **Quer da vila:** que volte a ser mato. Sem gente não há lenha cortada nem laço armado, a caça volta, e ninguém lhe lembra que a mata não é dele.
+- **Por que é vilão:** no inverno passado, gente do vale entrou na mata com fome. Ele foi atrás três dias, sem se mostrar, e virava outra vez cada marca que eles endireitavam. Diz que guardava a caça. Já não havia para quem.
+- **Venâncio:** vizinho e rival. A mata chega ao muro do mosteiro. No degelo, Venâncio foi pedir os ossos para lhes dar cova; Nuno disse que ali não se tinha perdido ninguém. O monge não acreditou, e anotou.
+- **Como se levantam:** "A terra leva um corpo e devolve um dos perdidos, que segue o trilho." Quem se ergue não é o caído, como no Cavaleiro da Morte. Os perdidos são todos homens e mulheres adultos.
+- **Datas:** o "inverno da fome" é o de 1349 para 1350, um ano depois do da peste. Faltaram braços para a ceifa, e Pedralva pagou o grão do vale com peso falso.
+- **No grupo:** quer o mato. É o trato que acaba primeiro, porque os outros precisam da vila com gente ou com telhado.
+- **Apelido:** não é parente do Brás Carvalhal, que é aprendiz de carpinteiro e um tipo que aparece repetido. O parentesco não daria nada a nenhum dos dois. Teixedo é mata de teixo, madeira de arco.
+- **"Ouviu-os chamar três noites" sai:** o Soeiro, a Barqueira e a Defumadora já ouviram gente chamar. Este não ouviu: foi atrás.
+- **Calúnia:** nenhuma. Os perdidos são do vale, e o culpado é ele. Que nunca se diga que eram ladrões, gente de fora ou marcada.
+
+### Livro de maldições do Clérigo: não fere a regra, com três condições
+A regra aprovada é sobre **nomes**: os outros não os escrevem nem os pedem. Este livro é o rol do dízimo, e um rol de casas não tem nomes. Só o Livro dos Defuntos prende alguém por estar escrito.
+1. **Assenta casas, nunca pessoas:** "a casa da ponte, seis alqueires". Vale também para o que ele lê em voz alta.
+2. **A maldição é de igreja:** a censura que se lê contra a casa que falta ao dízimo. Não é feitiço, nem letra estranha, nem língua inventada. Fala: "Maldita a casa que deve a Deus e fecha a porta."
+3. **Não se confunde com o do Venâncio:** livro de contas, comprido e estreito, de capa clara, com a cruz do cabido. Sem runa, sem verde-água e sem corrente: a corrente é a do Livro dos Defuntos.
+
+### Trocas prontas para o Estúdio de Jogos
+| Está | Troca pronta |
+|---|---|
+| "Nuno Carvalhal" | "Nuno Teixedo" |
+| Quem: "O guarda da mata de caça do senhor. No inverno da fome..." | "O couteiro da mata de um senhor que morreu na peste. No inverno passado, a gente do vale entrou no mato com fome. Ele foi atrás, virou as marcas das árvores, e ninguém achou a saída." |
+| A vilania: "Sabia o caminho de cor, e ouviu-os chamar três noites..." | "Seguiu-os três dias, sem se mostrar, e virava outra vez cada marca que eles endireitavam. Diz que guardava a caça" |
+| Quer da vila: "...e tudo é couto dele" | "Que Vilar volte a ser mato: sem gente, a caça volta, e ninguém lhe lembra que a mata não é dele" |
+| Quem o serve: "Um trilho levanta até 3 corpos. São os perdidos: correm em matilha..." | "Um trilho gasta até 3 corpos: a terra leva-os e devolve os perdidos. Vão em batida, como numa montaria: cercam uma presa e seguram-na de frente, para ela lhe virar as costas. Sem presa, deitam-se" |
+| Trilho dos perdidos: "até 3 corpos levantam-se e correm" | "até 3 perdidos levantam-se, um por corpo, e correm" |
+| **Soltar a matilha** | **A batida**. São gente, e não cães. O efeito fica |
+| **Flecha de cova**: "terra de cova: Veneno em 2 m" | **Flecha de erva**: "Uma flecha com suco de erva-besteira: Veneno em 2 m, por 6 s. Não passa de pessoa a pessoa." Terra de cova é do Venâncio |
+| Linha "História: proposta do Estúdio de Jogos..." | Apagar, depois da aprovação do Diretor |
+| Regra 2: "é um livro de contas: assenta casas e dízimo..." | "O **Livro de maldições** do Clérigo é o rol do dízimo: assenta casas, nunca pessoas, e não pergunta nem lê o nome de ninguém. Não tem runa, corrente nem verde-água." |
+| Livro de maldições: "Lê a maldição de quem ele mira" | "Lê a maldição da casa de quem ele mira" |
+| **Livro acorrentado**: "Roda o livro pela corrente" | **Livro ferrado**: "Roda o livro pela correia". A capa de ferro e o efeito ficam |
+| Silhueta: "livro de maldições aberto nas mãos" | "livro de contas comprido e estreito, de capa clara, aberto nas mãos" |
+| **Orbe da maré**, da Bruxa das Águas | **Orbe da cheia**: o rio da serra não tem maré (seção 1) |
+
+- **Fica como está:** a frase de abertura, a da Rezadeira, a luz de luar, o grande cervo e os cuidados.
+- **"Bruxa" nos nomes de classe:** é o que o vale lhes chama, como uma alcunha. Na história, uma é barqueira e a outra defumava casas.
+- **Plausível, por confirmar:** couteiro de um senhor nesta serra; armadilha de ferro com dentes em 1350; erva-besteira em flecha (o nome sugere, mas não achei fonte); censura lida contra quem falta ao dízimo.
 
 ## O que não tem fonte certa
 - **Com fonte:** a morte do rei de Castela no cerco (março de 1350), o massacre de Estrasburgo (1349), o zimbro queimado contra a peste, a máscara de bico tardia, a foice para o cereal e a gadanha para o feno.
