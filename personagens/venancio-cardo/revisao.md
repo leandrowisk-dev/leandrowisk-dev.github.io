@@ -234,3 +234,32 @@ Na `death` medi de 2 em 2 ou de 3 em 3. As misturas foram cruzadas na leve, a ca
    Já era assim e pior (171 e 187). São três quadros, no meio da queda, e a 52° passa por dobra do pano. Mas a tabela do `modelo.md` diz 7 e 27 cm², e só fala do lado do livro → escrever ali este lado e estes números.
 
 **Como olhei.** Medi a `death` quadro a quadro, do 36 ao 90, de oito lados a 52°; as outras 25 ações de 8 em 8 quadros, de quatro lados; o corpo sem kit de 4 em 4 e com o kit 4 de 6 em 6, de onze lados. Antes e depois lado a lado, e renders dos piores casos. Não testei na engine.
+
+## Gadanha — 2026-12-25
+
+**Veredito:** CORREÇÕES NECESSÁRIAS (uma imagem: os níveis 3 e 4 confundem-se)
+
+A malha, os movimentos e os arquivos estão aprovados. Só falta a cor do nível 3.
+
+| Item | Status | Observação |
+|---|---|---|
+| `attack_1` a `attack_3` e `scythe_spin`, todos os quadros, cheia e leve | ✅ | Lâmina e cabo não cortam corpo, saia, livro nem peça nenhuma. Lâmina a 47 cm ou mais do corpo e a 14 cm ou mais do chão; a ponteira entra 2 mm na `scythe_spin` |
+| `idle-loop`, `walk-loop`, `run-loop`, `hit`, `dash`, `turn_l` e `turn_r`, 1 quadro em cada 3 | ✅ | Nada corta. O mais justo é o cabo com a saia: 12 mm no `hit` |
+| Seis níveis a 52° e 64 px | ❌ | Correção 1. Os outros quatro distinguem-se bem entre si e destes dois |
+| Tabela de imagens do `LEIA.md` | ✅ | Montei os seis níveis por ela: cada um sai como está descrito, e nenhum ficheiro falta |
+| Luz | ✅ | Apagada do 1 ao 4. No 5 e no 6 acende só a escrita, com as cores e forças escritas |
+| Arquivos | ✅ | 7 673 e 2 335 triângulos, 1 malha, 1 material, 91 ossos na ordem do corpo; 687 KB com os seis níveis. A pior mistura com ela dá 28 345 triângulos na leve |
+| Desenho | ✅ | O "7" vazio, as duas pegas, a argola com cunha e corda, o fio claro. Não parece a foice da Morte |
+| Licenças e caminhos | ✅ | Pintura do estúdio, CC0, registada. Nenhum caminho de máquina nos `.glb` |
+
+### Correções
+1. **[Materiais] `niveis/arma_gadanha_t3_cor.jpg`: o nível 3 parece o 4.** Os dois têm dorso, argola e sino dourados, e visto de cima o dorso é quase tudo o que se vê da lâmina. A 64 px são iguais, parado (cinco lados) e a correr (um lado); só no meio do
+   golpe, com a lâmina deitada, se percebe o preto do 4. Em números, a diferença média de cor nos pontos da arma é de 5 a 7 (em 255); o par seguinte mais parecido, 1 e 2, tem 10 a 13. → No nível 3, dorso em aço claro (#D0D6DD), e o latão só na
+   argola e no sino. Basta essa imagem: malha, `_orm` e os outros níveis ficam. Conferir: 3 e 4 com diferença de 10 ou mais, parado, de quatro lados, a 52° e 64 px. Acertar a linha 3 da tabela do `LEIA.md`.
+
+### Observações menores (não bloqueiam)
+1. **[Modelador] `LEIA.md`, folgas:** na `attack_1` diz 58 e 34 mm; medi 17 na cheia e 24 na leve, no quadro 5 (0,13 s), do cabo à saia. Não toca, mas a menor folga dos golpes é essa, e não os 19 da `scythe_spin`.
+2. **[Designer] `design-armas-novas.md`, nível 6:** pede luz nas rachaduras; acende a escrita, e as rachas são pintadas. Fica bem e o `LEIA.md` di-lo; falta acertar o desenho.
+
+**Como olhei.** Cruzamento de malhas e distâncias por computador: leve com os kits 1 a 6 e a linha Do Claustro; cheia com a Do Claustro e, nos quatro golpes, com os kits 4 e 6. As mãos não contaram, porque seguram o cabo. Renders próprios dos seis níveis, parado de
+cinco lados e em três ações, e de nove poses de golpe. Usei os arquivos do commit. Não testei na engine.
