@@ -38,16 +38,15 @@
     },
     "animador": {
       "inicio": "2026-12-25T05:13:03+00:00",
-      "estado": "concluido",
-      "nota": "Nove ações; o véu da queda foi refeito",
-      "fim": "2026-12-25T11:40:09+00:00"
+      "estado": "correcao",
+      "nota": "Saia sobre os joelhos na queda"
     },
     "revisor": {
       "inicio": "2026-12-25T11:40:09+00:00",
-      "estado": "em_andamento",
-      "nota": "Modelo, pintura e nove ações"
+      "estado": "correcao",
+      "nota": "Só a queda: joelhos furam a saia no corpo caído"
     }
   },
-  "atualizado": "2026-12-25T11:40:09+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-25T12:59:31+00:00",
+  "rodada": 4
 }

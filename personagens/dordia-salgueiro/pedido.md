@@ -23,3 +23,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: pintura aprovada pelo Diretor. Para o Animador: no `alert` da leve o véu dobra sobre si junto ao pescoço e abre um risco escuro; suavizar na pose.
 - 2026-12-25: nove ações entregues; o Diretor aprovou oito. A `death` volta: com ela sentada (20 a 42) o véu fica armado no ar, sem peso.
 - 2026-12-25: `death` corrigida (o véu cai e pousa); aceite pelo Diretor. Vai ao Revisor, com as nove ações.
+- 2026-12-25: Revisor, rodada 1: tudo aprovado menos a `death` do 45 ao 74 (os joelhos furam a saia). Volta ao Animador.
