@@ -44,7 +44,7 @@ Braços (`comum/bracos.py`): `idle-loop`, `walk-loop` e `hit` ficam dentro do al
 `attack`, punho direito de lado até 55° na pose armada (7 a 18) e antebraço direito torcido a 89° (limite 85°) no 18 e 19; `alert`, punho direito de lado a 49° no 11 e 12; `death`, o mesmo punho a 50° do 28 ao 31.
 No golpe e na queda há juntas que correm mais de 30° num quadro. Na `death` o ombro esquerdo torce 112° e corre 66° num quadro.
 
-Passo por quadro na `death` (juntas, igual nas duas versões): pé direito até 189 mm (46), joelho direito 80 (5), pé esquerdo 73 (43), joelho esquerdo 70 (43), bacia 51 (46), cabeça 140 (44). A meio de dois quadros, do 38 ao 50, o ponto mais baixo fica a 11 / 10 mm dentro do chão (o pé da vara, no 45); o corpo, a 4 mm.
+Passo por quadro na `death` (juntas, igual nas duas versões): pé direito até 189 mm (46), joelho direito 80 (5), pé esquerdo 73 (43), joelho esquerdo 70 (43), bacia 51 (46), cabeça 140 (44). A meio de dois quadros, do 38 ao 50, o ponto mais baixo fica a 11 / 10 mm dentro do chão (o pé da vara, no 45); o corpo, a 6 mm (a coxa esquerda).
 O pano (túnica e capa) para no 65 e não mexe mais.
 
 ### O que pende
@@ -70,6 +70,7 @@ O `base` ajusta a cópia de trabalho (`roupa_junta`, em `animacao.py`), sem muda
 O `_mixamo.fbx` não passa por isso e continua como estava.
 
 Fraco ou simplificado:
+- `death`, 47–49: a bota direita atravessa a canela e a bota esquerdas (até 58 mm na cheia e 62 na leve), ao passar para a frente; a 52° parecem pernas que se cruzam.
 - `death`, 43–46: a ponta da frente da túnica amarrota-se entre a coxa e a mão direita, com lascas do avesso à vista; quatro quadros, só de perto. A coxa já não sai pelo pano.
 - `death`, fim: a capa faz ponte entre as costas e o braço de cima, até uns 6 cm acima da túnica; a beira da túnica sobre a coxa é dura, com lascas do forro escuro por baixo dela, à vista só de perto e de frente.
 - `alert`: a ponta da frente da capa encosta na vara, como na tabela; no 28, de costas, duas lascas pequenas da manga no couro.

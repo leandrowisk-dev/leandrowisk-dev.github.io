@@ -44,10 +44,17 @@
     },
     "revisor": {
       "inicio": "2026-12-25T10:39:17+00:00",
-      "estado": "em_andamento",
-      "nota": "Rodada 2: conferindo a queda"
+      "estado": "aprovado",
+      "nota": "Aprovado na rodada 2",
+      "fim": "2026-12-25T10:53:33+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-25T10:53:33+00:00",
+      "fim": "2026-12-25T10:53:33+00:00",
+      "estado": "aprovado",
+      "nota": "Pronto: oito ações, cheia e leve"
     }
   },
-  "atualizado": "2026-12-25T10:39:17+00:00",
+  "atualizado": "2026-12-25T10:53:33+00:00",
   "rodada": 3
 }

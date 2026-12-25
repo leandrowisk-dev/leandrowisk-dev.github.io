@@ -57,3 +57,43 @@ Já conhecido e aceite, não devolvido: capa que encosta na vara em `alert` e `o
 
 ### Para fechar a rodada 2
 Correção 1 na cheia e na leve (`.glb` e `.fbx`), `death.gif` e `death_alto.gif`, e a frase do `animacao.md`.
+
+## Rodada 2 — 2026-12-25
+
+**Veredito:** APROVADO
+
+A perna direita já não salta: passa de trás para a frente em 15 quadros, enquanto ele tomba. A queda lê-se melhor e assenta com peso.
+
+### Inspeção do modelo
+Sem problemas nas duas versões: 17 965 / 4 987 triângulos, 64 ossos, 4 influências; `.glb` 5 252 / 1 098 KB. Comparei com os arquivos da rodada 1, vértice a vértice, em todos os quadros: as outras sete ações
+são idênticas (0,000 mm). `.glb` e `.fbx` iguais nas oito, até 0,01 mm (sete ou mais quadros de cada).
+
+### Correção da rodada 1
+| `death`, igual nas duas versões | Antes | Agora | Limite |
+|---|---:|---:|---:|
+| Pé direito, por quadro | 668 mm | 189 (46) | 200 |
+| Joelho direito | 480 mm | 80 (5) | 200 |
+| Bacia | 144 mm | 51 (46) | 130 |
+| Entre quadros, 38 a 50: dentro do chão | 33 mm | 11 / 10 (pé da vara, 45) | 15 |
+| Pano, do 65 em diante | até 39 mm por quadro | 0,2 no 65, depois 0,1 | parado |
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Passagem da perna, 39 a 53 | ✅ | joelho rente ao chão; a 52°, dos três lados que vi, lê-se como quem cai sobre a perna |
+| Assentar | ✅ | a bacia abranda do 47 ao 53 em vez de parar de repente |
+| Pose final | ✅ | cabeça a 2 / 7 mm do chão, pés a 1, mão direita a 0 / 1: igual à aprovada |
+| Túnica e coxa | ✅ | a coxa já não sai pelo pano |
+| Vara | ✅ | não toca no corpo ao cair |
+| GIFs | ✅ | `death` e `death_alto` são da queda nova; no `death_alto` o pano de sinal já cabe no quadro (no outro ainda sai) |
+| Textos | ✅ | tempos e medidas do `animacao.md` conferem, salvo a observação 1; `attack` acertado no design e no roteiro; `modelo.md` certo |
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `death`, 47 a 49: a bota direita atravessa a canela e a bota esquerdas,** até 58 mm na cheia e 62 na leve. São três quadros, a meio da queda. A 52° lê-se como pernas que se cruzam; só se vê de perto e
+   com a imagem parada. O `animacao.md` não o diz: juntar à lista de "Fraco ou simplificado". Se a ação for reaberta, passar o pé por trás do calcanhar esquerdo ou erguê-lo uns 6 cm.
+2. **`animacao.md`, linha 47:** entre quadros, o corpo entra até 6 mm no chão (coxa esquerda, 49,5), e não 4. Sem efeito visível.
+
+**O que olhei.** `death` na cheia, 39 a 54, a 52° dos dois lados, com closes das pernas e da túnica; na leve, a 52° de frente e a 20°. Não testei na engine.

@@ -25,3 +25,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: `attack` refeito com o peso do corpo (recua, arma o tronco, avança e inclina-se 24° na batida; alcance 1,63 m). Diretor aprovou as oito ações; vai ao Revisor.
 - 2026-12-25: Revisor, rodada 1: tudo aprovado menos a `death`, em que a perna direita salta num quadro (45 para 46). Volta ao Animador.
 - 2026-12-25: `death` refeita: a perna direita passa em 15 quadros (39 a 53), sem salto. Diretor aprovou; vai ao Revisor, rodada 2.
+- 2026-12-25: Revisor, rodada 2: APROVADO. Ficha escrita.

@@ -2,7 +2,8 @@
 
 Uso: python3 estudio/ficha_camponeses.py <dados.json>
 O JSON tem uma lista de fichas: s (slug), n (nome), c (conceito), id, p, v (texto em markdown),
-a (altura e ossos), t (triângulos cheia e leve), g (golpe), r (ressalvas), cat (frase do catálogo), rod (rodadas).
+a (altura e ossos), t (triângulos cheia e leve), g (golpe), r (ressalvas), cat (frase do catálogo), rod (rodadas),
+mais (opcional: ações além de parado, andar, correr, ataque, dano e morte).
 """
 import json, sys, datetime, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent / "personagens"
@@ -64,6 +65,8 @@ for d in json.load(open(sys.argv[1])):
     trab = (R / d["s"] / "animacoes" / "work-loop.gif").exists()
     d |= dict(na=8 if trab else 7, trab=", alerta e trabalho" if trab else " e alerta", pl="" if d["rod"] == 1 else "s",
               dia=datetime.date.today().isoformat(), t0=d["t"][0], t1=d["t"][1])
+    if d.get("mais"):                       # ações além das seis comuns, em português: ["alerta", "ordem"]
+        d |= dict(na=6 + len(d["mais"]), trab="".join(", " + x for x in d["mais"][:-1]) + " e " + d["mais"][-1])
     (R / d["s"] / "ficha.md").write_text(MOLDE.format(**d))
     linha = f'| [{d["n"]}]({d["s"]}/ficha.md) | {d["cat"]} | [ficha]({d["s"]}/ficha.md) | [{d["s"]}.glb]({d["s"]}/{d["s"]}.glb) |\n'
     t = cat.read_text()
