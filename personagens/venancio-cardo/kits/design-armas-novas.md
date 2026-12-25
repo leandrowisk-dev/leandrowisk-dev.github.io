@@ -164,6 +164,8 @@ bate inteira, rígida. Animado quadro a quadro: mola não serve, porque o estalo
 ---
 
 ## 3. Raspadeira de copista
+> **Fora do jogo desde 2026-12-25.** No lugar entram a Varinha e o Grimório.
+
 **É pequena e tem de continuar a sê-lo.** As verdadeiras tinham lâmina de 27 a 45. Aqui tem 150: **três vezes e meia o tamanho real**, e pára aí. O resto da leitura vem de outras cinco coisas:
 
 | Recurso | Como | O que dá na tela |

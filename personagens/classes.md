@@ -1,5 +1,7 @@
 # As classes jogáveis: conferência de história
 
+> **Nomes novos, escolhidos pelo usuário em 2026-12-25:** Capitão sem Paga = Cavaleiro da Morte; Barqueira = Bruxa das Águas; Defumadora = Bruxa do Fogo; Dizimeiro = Clérigo Sombrio. Entra uma sexta, o Caçador Sombrio. As pessoas e as histórias abaixo continuam. A Matraca e a Raspadeira saíram do jogo.
+
 Confere o livro de classes do jogo com os roteiros aprovados. Venâncio é o vilão, e as outras quatro classes também são vilãs. O que está marcado (novo) foi inventado aqui.
 
 **Aprovado pelo Diretor em 2026-12-24**, com os nomes e as histórias das quatro classes. Duas decisões: a data fica em 1350, como em todos os roteiros; a carta do bispo fica só na peça única Carta sem Resposta, e o Cilício comum vai sem ela.
