@@ -63,7 +63,7 @@
 | **Apagar** | 0 | 8 s | 2 |
 | **Rasto de cera** | 20 | 12 s | 7 |
 | **Cinza nos olhos** | 20 | 14 s | 8 |
-| **Mortalha** | 20 | 22 s | 4 |
+| **Mortalha** | 20 | 26 s | 4 |
 | **Alcunha** | 10 | 9 s | 3 |
 | **Corrente do livro** | 20 | 6 s | 3 |
 | **Calar** | 15 | 16 s | 8 |
@@ -74,7 +74,7 @@
 | Especialização | Dá | Custa | Como se joga | Casal, Vilar, Pedralva |
 |---|---|---|---|---|
 | **Procissão** | O exército se ergue a cada 1 s, e não 3, a até 8 m dele. Lacaios batem 10% mais. Cada queda feita por eles dá 5 de mana | O golpe dele tem 35% menos força e gera metade da mana | Anda atrás da fila e aponta. Sem lacaios, a mana seca | sofre: começa com 3 lacaios; comum; brilha: manda a fila na frente |
-| **Abade** | Só 3 lacaios, enormes: 1,5 vez vida e dano, e mais 0,15 por lugar além de 3. O golpe deles pega 3, e cada um vale 2 para dominar a praça | Perder um é perder um terço; Estalar quase não se usa | Os três aguentam; ele bate por trás e cuida para nenhum cair | comum; brilha: aguenta o golpe junto; sofre se a Rezadeira solta um dos 3 |
+| **Abade** | Só 3 lacaios, enormes: 1,5 vez o dano e 1,3 vez a vida, e mais 0,15 por lugar além de 3. O golpe deles pega 3, e cada um vale 2 para dominar a praça | Perder um é perder um terço; Estalar quase não se usa | Os três aguentam; ele bate por trás e cuida para nenhum cair | comum; brilha: aguenta o golpe junto; sofre se a Rezadeira solta um dos 3 |
 | **Pira** | Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 15 de mana, e o estouro é de fogo, com 20% menos dano. O exército para de se erguer com 4 de pé, para sobrar corpo | Lacaios batem 30% menos | Derruba o primeiro, estoura o corpo no meio dos outros, repete | comum; brilha: o estouro abre a linha, uma vez a cada 8 s; comum: o beco junta gente, mas falta corpo no início |
 | **Cova Rasa** | Corpo no chão dá Veneno a quem está a 2,5 m: 2 por segundo, e cresce com ele. O corpo dura 6 s a mais | O exército se ergue devagar, um a cada 6 s; o golpe dele fere 20% menos | Deixa os corpos onde caem, recua para o meio deles e prende o grupo ali | sofre: gente espalhada; comum: corpo na boca da ponte; brilha: o beco segura todos no Veneno |
 | **Mão Fria** | O golpe sai de longe e é de frio. Cada tipo de arma tem o seu jeito de o lançar (armas.md) | Dano 75%, e o golpe gera metade da mana; lacaios −10% | Os lacaios seguram; ele mantém 5 m e alinha três | brilha: pega a mensageira de longe; sofre: a linha fechada quebra a lâmina; dê a volta; comum: rua reta ajuda, cerco atrapalha |

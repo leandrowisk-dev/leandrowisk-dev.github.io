@@ -1,5 +1,7 @@
 # Vilar do Ermo: os eventos do mundo
 
+> **O que vale agora (2026-12-25):** vida e mana separadas, moedas, nomes e ordem de construir são os de `livro/` e de `builds.md`; onde aqui se lê calor, tinta, Inverno, Vigília ou leva, leia vida ou mana, ouro, Tormento, Masmorra de Pesadelo e vaga (`livro/LEIA.md`, "Nomes").
+
 Desenho de 2026-12-24, ainda não construído. A guerra está em `resistencia.md`; o Inverno e as Vigílias, em `builds.md`, 4. Aqui: o que muda a cara do mapa, e o que mantém o jogo vivo depois de zerar.
 
 **Em uma frase:** a terra muda de cor à frente dele, e cada cor pede uma coisa diferente, dá um prêmio que só ela dá e deixa um rasto.

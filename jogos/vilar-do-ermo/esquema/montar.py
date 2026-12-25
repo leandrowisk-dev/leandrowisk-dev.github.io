@@ -13,10 +13,10 @@ sys.path.insert(0, str(LIVRO))
 if subprocess.run([sys.executable, "-B", str(LIVRO / "conferir.py")], capture_output=True).returncode: sys.exit("O livro tem erro: rode livro/conferir.py")
 import ler
 N = "necromante"
-HAB, ARV, ARMA, PECA, POD, CONJ, UNI, BUI = (ler.catalogo(N, n) for n in ler.CATALOGOS)
-ATR = {"forca": "Força", "saber": "Saber", "comando": "Comando", "vigor": "Vigor"}
-DE = {"frio": "de geada", "fogo": "de brasa", "raio": "de trovoada", "podridao": "de cova"}
-LINHA = {"dano_pct": "Mais dano", "lacaio_dano_pct": "Mais dano de lacaio", "lacaio_vida_pct": "Mais vida de lacaio", "habilidade_pct": "Habilidades mais fortes", "calor_maximo": "Mais calor", "calor_por_queda_dele": "Calor quando ele derruba", "dizimo_calor": "Mais dízimo", "recarga_pct": "Recarga menor", "duracao_pct": "Efeitos duram mais", "area_pct": "Área maior", "critico_chance_pct": "Mais chance de crítico", "critico_dano_pct": "Crítico mais forte", "em_vulneravel_pct": "Mais dano em quem está vulnerável", "reducao_dano_pct": "Menos dano recebido", "estado_menos_pct": "Estados duram menos nele"}
+HAB, ARV, ARMA, PECA, POD, UNI, BUI = (ler.catalogo(N, n) for n in ler.CATALOGOS)
+ATR = {"forca": "Força", "saber": "Inteligência", "comando": "Comando", "vigor": "Vitalidade"}
+DE = {"frio": "de frio", "fogo": "de fogo", "raio": "de raio", "podridao": "de podridão"}
+LINHA = {"dano_pct": "Mais dano", "lacaio_dano_pct": "Mais dano de lacaio", "lacaio_vida_pct": "Mais vida de lacaio", "habilidade_pct": "Habilidades mais fortes", "vida_maxima": "Mais vida", "armadura": "Mais armadura", "mana_maxima": "Mais mana", "regeneracao": "Vida que volta sozinha", "cura_da_pocao_pct": "Poção cura mais", "recarga_pct": "Recarga menor", "duracao_pct": "Efeitos duram mais", "area_pct": "Área maior", "critico_chance_pct": "Mais chance de crítico", "critico_dano_pct": "Crítico mais forte", "em_vulneravel_pct": "Mais dano em quem está vulnerável", "reducao_dano_pct": "Menos dano recebido", "estado_menos_pct": "Estados duram menos nele"}
 falta = set()
 def linha(l):
     for a, b in (("dano_de_", "Dano de "), ("resiste_a_", "Resistência a ")):
@@ -32,8 +32,11 @@ def peca(e, p):
     l = p["linha"]
     if l.startswith("dano_de_"): el.append(l[8:])
     n = u["nome"] if u else f["nome"] + (" " + DE[p["elemento"]] if p.get("elemento") in DE else "")
-    onde = p.get("na_habilidade")
-    return dict(nome=n, el=list(dict.fromkeys(el)), atributo=ATR[p["atributo"]], linha=linha(l), poder="Peça única" if u else q["nome"] + (f" ({HAB[onde]['nome'] if onde in HAB else 'nos que ele ergue'})" if onde else ""), faz=ponto(q["texto"]))
+    onde = p.get("na_habilidade"); arm = PECA[p["armadura"]]["nome"] if p.get("armadura") else ""
+    return dict(nome=n, armadura=arm, el=list(dict.fromkeys(el)), atributo=ATR[p["atributo"]], linha=linha(l), poder="Peça única" if u else q["nome"] + (f" ({HAB[onde]['nome'] if onde in HAB else 'nos que ele ergue'})" if onde else ""), faz=ponto(q["texto"]))
+def tres(b):
+    v = [p.get("armadura") for p in b["pecas"].values()]
+    return [dict(nome=PECA[a]["nome"], da=ponto(PECA[a]["com_3"])) for a in dict.fromkeys(v) if a and v.count(a) >= 3]
 def build(b):
     pecas = {e: peca(e, p) for e, p in b["pecas"].items() if e != "mao_esquerda"}
     if "mao_esquerda" in b["pecas"]:
@@ -50,7 +53,7 @@ def build(b):
     for h in habs: conta[h["elemento"]] = conta.get(h["elemento"], 0) + 1
     els = sorted([x for x in conta if x != "osso"], key=lambda x: -conta[x])[:2] or ["osso"]
     return dict(nome=b["nome"], leva=b["leva"], elementos=els, resumo=b["resumo"], voto=ARV[b["caminho"]]["nome"], voto_da=ponto(ARV[b["caminho"]]["texto"]), habilidades=habs, ultimate={**hab(u, v), "ve": ponto(HAB[u]["ve_e_ouve"])}, pecas=pecas,
-        conjuntos=[dict(nome=CONJ[c]["nome"], n=n, da=" ".join(ponto(CONJ[c][f"com_{i}"]) for i in (2, 4) if i <= n)) for c, n in b["conjunto"].items()], passos=[ponto(p) for p in b["passos"]], forte=b["forte"], fraco=b["fraco"], chega=ponto(b["chega"]))
+        mana=[[HAB[h]["nome"], HAB[h]["mana"]] for h in b["habilidades"]], armaduras=tres(b), rever=b.get("rever"), passos=[ponto(p) for p in b["passos"]], forte=b["forte"], fraco=b["fraco"], chega=ponto(b["chega"]))
 B = [build(b) for b in sorted(BUI.values(), key=lambda b: b["leva"])]
 if falta: sys.exit("linha sem nome: " + ", ".join(sorted(falta)))
 

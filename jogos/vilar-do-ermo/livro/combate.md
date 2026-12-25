@@ -93,20 +93,20 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 <!-- REVER -->
 | Build | Se revê na etapa | Nível 5 | 10 | 20 | 30 |
 |---|---|---|---|---|---|
-| Lâmina de gelo | 2 | 99% | 95% | 90% | 94% |
-| Ossada | 2 | 93% | 86% | **79%** | **84%** |
-| Trovoada | E3 | 104% | 95% | 110% | 113% |
-| Três trovões | 4 | 106% | **83%** | 102% | 95% |
-| Fogo-fátuo | 4 | 92% | 97% | 91% | 95% |
-| Vapor | 4 | 110% | 106% | 98% | 97% |
-| Ofício de trevas | 2 | 96% | 116% | 95% | 97% |
-| Ceifeiro | 3 | **138%** | 113% | 109% | 110% |
-| Mestre dos mortos | 4 | 87% | **80%** | 87% | **82%** |
-| Atirador | 2v | 107% | 98% | **135%** | **157%** |
-| Vala de peste | 5 e 6 | 109% | 97% | 104% | 93% |
-| Vidro | 5 e 6 | 107% | 114% | 113% | 119% |
-| Cego | 5 e 6 | 97% | 110% | 103% | 98% |
-| Vigília | 4 | 98% | 94% | 105% | 104% |
+| Lâmina de gelo | 2 | 99% | 95% | 88% | 93% |
+| Ossada | 2 | 93% | 88% | **79%** | 85% |
+| Trovoada | E3 | 104% | 97% | 110% | 113% |
+| Três trovões | 4 | 106% | 85% | 102% | 95% |
+| Fogo-fátuo | 4 | 92% | 97% | 88% | 93% |
+| Vapor | 4 | 110% | 108% | 98% | 97% |
+| Ofício de trevas | 2 | 96% | 118% | 95% | 98% |
+| Ceifeiro | 3 | **138%** | 116% | 110% | 111% |
+| Mestre dos mortos | 4 | 87% | **81%** | 86% | **83%** |
+| Atirador | 2v | 107% | 100% | **134%** | **157%** |
+| Vala de peste | 5 e 6 | 109% | 98% | 102% | 92% |
+| Vidro | 5 e 6 | 107% | 116% | 113% | 119% |
+| Cego | 5 e 6 | 97% | 112% | 103% | 99% |
+| Vigília | 4 | 98% | 96% | 105% | 105% |
 <!-- FIM REVER -->
 
 ### As dezessete, completas
@@ -120,7 +120,7 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Fila gelada | 104% | 83% | 88% | 2.7 s | 7.2 s | 12.9 s |
 | Ossada | 102% | 84% | 105% | 2.8 s | 7.4 s | 13.1 s |
 | Trovoada | 89% | 118% | 102% | 3.2 s | 8.4 s | 13.7 s |
-| Três trovões | 106% | 107% | 98% | 2.7 s | 7.1 s | 12.9 s |
+| Três trovões | 106% | 107% | 96% | 2.7 s | 7.1 s | 12.9 s |
 | Fogo-fátuo | 86% | 98% | 106% | 3.3 s | 8.8 s | 13.9 s |
 | Vapor | 99% | 120% | 81% | 2.8 s | 7.6 s | 13.2 s |
 | Coveiro | 112% | 99% | 102% | 2.5 s | 6.7 s | 12.6 s |
@@ -130,74 +130,74 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Atirador | 102% | 112% | 99% | 2.8 s | 7.4 s | 13.0 s |
 | Vala de peste | 115% | 103% | 126% | 2.5 s | 6.6 s | 12.4 s |
 | Vidro | 99% | 116% | 93% | 2.9 s | 7.7 s | 13.2 s |
-| Cego | 100% | 94% | 93% | 2.8 s | 7.5 s | 13.1 s |
-| Vigília | 101% | 96% | 103% | 2.8 s | 7.5 s | 13.1 s |
+| Cego | 100% | 94% | 91% | 2.8 s | 7.5 s | 13.1 s |
+| Vigília | 101% | 96% | 101% | 2.8 s | 7.5 s | 13.1 s |
 
-**Nível 10** (Poder 30, Tormento 1). Meio: 59 de dano por segundo em um, 111 em cinco; parado no meio de cinco, cai em 31 s a beber e 11 s sem beber.
-
-| Build | Num só | Em cinco | Aguenta | Cai comum | forte | chefe |
-|---|---|---|---|---|---|---|
-| Fogueira | 85% | 97% | 99% | 4.3 s | 11.4 s | 17.1 s |
-| Lâmina de gelo | 90% | 100% | 119% | 4.0 s | 10.8 s | 16.5 s |
-| Fila gelada | 109% | 74% | 86% | 3.4 s | 9.0 s | 14.3 s |
-| Ossada | 104% | 69% | 114% | 3.5 s | 9.4 s | 14.6 s |
-| Trovoada | 86% | 105% | 102% | 4.3 s | 11.4 s | 17.3 s |
-| Três trovões | 87% | 79% | 105% | 4.2 s | 11.2 s | 16.8 s |
-| Fogo-fátuo | 92% | 103% | 120% | 4.0 s | 10.6 s | 15.9 s |
-| Vapor | 107% | 104% | 93% | 3.4 s | 9.1 s | 15.0 s |
-| Coveiro | 111% | 83% | 100% | 3.3 s | 8.8 s | 14.1 s |
-| Ofício de trevas | 113% | 118% | 92% | 3.2 s | 8.6 s | 14.5 s |
-| Ceifeiro | 103% | 122% | 89% | 3.6 s | 9.5 s | 14.8 s |
-| Mestre dos mortos | 97% | 62% | 97% | 3.8 s | 10.0 s | 15.3 s |
-| Atirador | 90% | 106% | 100% | 4.1 s | 10.8 s | 16.2 s |
-| Vala de peste | 100% | 94% | 134% | 3.7 s | 9.8 s | 14.6 s |
-| Vidro | 106% | 122% | 86% | 3.5 s | 9.2 s | 14.4 s |
-| Cego | 115% | 105% | 105% | 3.2 s | 8.5 s | 13.8 s |
-| Vigília | 97% | 91% | 101% | 3.8 s | 10.1 s | 15.1 s |
-
-**Nível 20** (Poder 50, Tormento 3). Meio: 127 de dano por segundo em um, 245 em cinco; parado no meio de cinco, cai em 34 s a beber e 12 s sem beber.
+**Nível 10** (Poder 30, Tormento 1). Meio: 58 de dano por segundo em um, 108 em cinco; parado no meio de cinco, cai em 31 s a beber e 11 s sem beber.
 
 | Build | Num só | Em cinco | Aguenta | Cai comum | forte | chefe |
 |---|---|---|---|---|---|---|
-| Fogueira | 86% | 112% | 100% | 3.8 s | 10.2 s | 15.6 s |
-| Lâmina de gelo | 87% | 94% | 137% | 3.8 s | 10.1 s | 15.6 s |
+| Fogueira | 87% | 100% | 100% | 4.3 s | 11.4 s | 17.1 s |
+| Lâmina de gelo | 90% | 100% | 120% | 4.1 s | 11.0 s | 16.7 s |
+| Fila gelada | 110% | 76% | 87% | 3.4 s | 9.0 s | 14.3 s |
+| Ossada | 105% | 70% | 115% | 3.5 s | 9.4 s | 14.6 s |
+| Trovoada | 87% | 107% | 102% | 4.3 s | 11.4 s | 17.3 s |
+| Três trovões | 89% | 81% | 100% | 4.2 s | 11.2 s | 16.8 s |
+| Fogo-fátuo | 91% | 102% | 115% | 4.1 s | 10.8 s | 16.3 s |
+| Vapor | 109% | 107% | 90% | 3.4 s | 9.1 s | 15.0 s |
+| Coveiro | 113% | 86% | 100% | 3.3 s | 8.8 s | 14.1 s |
+| Ofício de trevas | 115% | 122% | 92% | 3.2 s | 8.6 s | 14.5 s |
+| Ceifeiro | 105% | 126% | 86% | 3.5 s | 9.4 s | 14.7 s |
+| Mestre dos mortos | 99% | 64% | 98% | 3.8 s | 10.0 s | 15.3 s |
+| Atirador | 92% | 109% | 100% | 4.1 s | 10.8 s | 16.2 s |
+| Vala de peste | 100% | 95% | 134% | 3.7 s | 9.9 s | 14.9 s |
+| Vidro | 108% | 125% | 86% | 3.5 s | 9.2 s | 14.4 s |
+| Cego | 116% | 108% | 104% | 3.2 s | 8.5 s | 13.8 s |
+| Vigília | 98% | 93% | 100% | 3.8 s | 10.1 s | 15.1 s |
+
+**Nível 20** (Poder 50, Tormento 3). Meio: 127 de dano por segundo em um, 245 em cinco; parado no meio de cinco, cai em 33 s a beber e 12 s sem beber.
+
+| Build | Num só | Em cinco | Aguenta | Cai comum | forte | chefe |
+|---|---|---|---|---|---|---|
+| Fogueira | 85% | 112% | 100% | 3.8 s | 10.2 s | 15.6 s |
+| Lâmina de gelo | 85% | 91% | 137% | 3.8 s | 10.2 s | 15.8 s |
 | Fila gelada | 128% | 82% | 83% | 2.6 s | 6.8 s | 12.8 s |
-| Ossada | 88% | 71% | 114% | 3.7 s | 10.0 s | 15.0 s |
+| Ossada | 87% | 71% | 114% | 3.7 s | 10.0 s | 15.0 s |
 | Trovoada | 84% | 136% | 97% | 3.9 s | 10.4 s | 16.2 s |
-| Três trovões | 108% | 96% | 91% | 3.1 s | 8.1 s | 13.6 s |
-| Fogo-fátuo | 84% | 98% | 118% | 3.9 s | 10.5 s | 15.8 s |
-| Vapor | 100% | 96% | 85% | 3.3 s | 8.8 s | 14.6 s |
+| Três trovões | 107% | 96% | 88% | 3.1 s | 8.1 s | 13.6 s |
+| Fogo-fátuo | 82% | 95% | 114% | 4.0 s | 10.7 s | 16.1 s |
+| Vapor | 100% | 96% | 83% | 3.3 s | 8.7 s | 14.6 s |
 | Coveiro | 126% | 108% | 101% | 2.6 s | 6.9 s | 12.9 s |
-| Ofício de trevas | 90% | 100% | 88% | 3.7 s | 9.8 s | 15.8 s |
-| Ceifeiro | 86% | 133% | 97% | 3.8 s | 10.2 s | 15.7 s |
-| Mestre dos mortos | 104% | 70% | 103% | 3.2 s | 8.4 s | 13.8 s |
+| Ofício de trevas | 89% | 100% | 88% | 3.7 s | 9.8 s | 15.8 s |
+| Ceifeiro | 86% | 134% | 97% | 3.8 s | 10.2 s | 15.7 s |
+| Mestre dos mortos | 103% | 70% | 103% | 3.2 s | 8.4 s | 13.8 s |
 | Atirador | 140% | 129% | 120% | 2.3 s | 6.2 s | 12.4 s |
-| Vala de peste | 112% | 97% | 140% | 2.9 s | 7.8 s | 13.5 s |
-| Vidro | 96% | 130% | 88% | 3.4 s | 9.2 s | 14.4 s |
-| Cego | 104% | 102% | 103% | 3.2 s | 8.4 s | 13.7 s |
-| Vigília | 110% | 100% | 98% | 3.0 s | 8.0 s | 13.5 s |
+| Vala de peste | 110% | 95% | 140% | 3.0 s | 7.9 s | 13.6 s |
+| Vidro | 95% | 130% | 88% | 3.4 s | 9.2 s | 14.4 s |
+| Cego | 104% | 102% | 100% | 3.2 s | 8.4 s | 13.7 s |
+| Vigília | 109% | 100% | 95% | 3.0 s | 8.0 s | 13.5 s |
 
-**Nível 30** (Poder 60, Tormento 6). Meio: 210 de dano por segundo em um, 435 em cinco; parado no meio de cinco, cai em 36 s a beber e 13 s sem beber.
+**Nível 30** (Poder 60, Tormento 6). Meio: 209 de dano por segundo em um, 432 em cinco; parado no meio de cinco, cai em 36 s a beber e 13 s sem beber.
 
 | Build | Num só | Em cinco | Média | Aguenta | Pico | Ele / habilidades / lacaios / estados | Cai comum | forte | chefe |
 |---|---|---|---|---|---|---|---|---|---|
-| Fogueira | 80% | 102% | **91%** | 99% | 356 | 16 / 64 / 7 / 13% | 4.1 s | 11.0 s | 16.6 s |
-| Lâmina de gelo | 94% | 94% | **94%** | 136% | 661 | 32 / 51 / 16 / 1% | 3.5 s | 9.4 s | 14.7 s |
-| Fila gelada | 135% | 82% | **108%** | 84% | 115 | 17 / 27 / 55 / 1% | 2.5 s | 6.5 s | 12.6 s |
-| Ossada | 97% | 72% | **84%** | 115% | 262 | 25 / 37 / 37 / 2% | 3.4 s | 9.1 s | 14.4 s |
-| Trovoada | 86% | 139% | **113%** | 100% | 316 | 14 / 65 / 5 / 16% | 3.8 s | 10.2 s | 16.1 s |
-| Três trovões | 103% | 87% | **95%** | 98% | 259 | 27 / 9 / 49 / 14% | 3.2 s | 8.6 s | 13.9 s |
-| Fogo-fátuo | 88% | 103% | **95%** | 125% | 315 | 16 / 66 / 6 / 12% | 3.8 s | 10.1 s | 15.5 s |
-| Vapor | 98% | 95% | **97%** | 84% | 430 | 54 / 34 / 0 / 12% | 3.4 s | 8.9 s | 14.8 s |
-| Coveiro | 124% | 100% | **112%** | 104% | 627 | 23 / 61 / 8 / 8% | 2.7 s | 7.1 s | 13.0 s |
-| Ofício de trevas | 92% | 103% | **97%** | 89% | 463 | 16 / 63 / 6 / 15% | 3.6 s | 9.6 s | 15.6 s |
-| Ceifeiro | 90% | 129% | **110%** | 96% | 367 | 73 / 9 / 0 / 19% | 3.7 s | 9.8 s | 15.2 s |
-| Mestre dos mortos | 100% | 64% | **82%** | 102% | 43 | 20 / 19 / 60 / 1% | 3.3 s | 8.8 s | 14.1 s |
-| Atirador | 164% | 149% | **157%** | 114% | 817 | 27 / 58 / 6 / 9% | 2.0 s | 5.4 s | 11.7 s |
-| Vala de peste | 101% | 85% | **93%** | 137% | 257 | 32 / 50 / 7 / 11% | 3.3 s | 8.7 s | 14.3 s |
-| Vidro | 101% | 136% | **119%** | 88% | 570 | 40 / 52 / 5 / 3% | 3.3 s | 8.7 s | 14.1 s |
-| Cego | 100% | 96% | **98%** | 110% | 263 | 25 / 31 / 41 / 3% | 3.3 s | 8.8 s | 14.0 s |
-| Vigília | 108% | 100% | **104%** | 99% | 238 | 19 / 44 / 36 / 1% | 3.1 s | 8.1 s | 13.6 s |
+| Fogueira | 80% | 103% | **91%** | 99% | 356 | 16 / 64 / 7 / 13% | 4.1 s | 11.0 s | 16.6 s |
+| Lâmina de gelo | 93% | 93% | **93%** | 136% | 661 | 31 / 52 / 16 / 1% | 3.6 s | 9.5 s | 14.8 s |
+| Fila gelada | 135% | 82% | **109%** | 84% | 115 | 17 / 27 / 55 / 1% | 2.5 s | 6.5 s | 12.6 s |
+| Ossada | 97% | 72% | **85%** | 115% | 262 | 25 / 37 / 37 / 2% | 3.4 s | 9.1 s | 14.4 s |
+| Trovoada | 86% | 140% | **113%** | 100% | 316 | 14 / 65 / 5 / 16% | 3.8 s | 10.2 s | 16.1 s |
+| Três trovões | 103% | 88% | **95%** | 94% | 259 | 27 / 9 / 49 / 14% | 3.2 s | 8.6 s | 13.9 s |
+| Fogo-fátuo | 86% | 100% | **93%** | 117% | 300 | 16 / 65 / 6 / 12% | 3.9 s | 10.3 s | 15.7 s |
+| Vapor | 99% | 95% | **97%** | 82% | 430 | 55 / 34 / 0 / 12% | 3.3 s | 8.9 s | 14.8 s |
+| Coveiro | 125% | 101% | **113%** | 104% | 627 | 23 / 61 / 8 / 8% | 2.7 s | 7.1 s | 13.0 s |
+| Ofício de trevas | 92% | 103% | **98%** | 89% | 463 | 16 / 63 / 6 / 15% | 3.6 s | 9.6 s | 15.6 s |
+| Ceifeiro | 91% | 131% | **111%** | 95% | 367 | 73 / 9 / 0 / 19% | 3.7 s | 9.7 s | 15.1 s |
+| Mestre dos mortos | 101% | 65% | **83%** | 102% | 43 | 20 / 19 / 60 / 1% | 3.3 s | 8.8 s | 14.1 s |
+| Atirador | 165% | 150% | **157%** | 114% | 817 | 27 / 58 / 6 / 9% | 2.0 s | 5.4 s | 11.7 s |
+| Vala de peste | 100% | 84% | **92%** | 137% | 257 | 31 / 51 / 7 / 11% | 3.3 s | 8.8 s | 14.4 s |
+| Vidro | 102% | 137% | **119%** | 88% | 570 | 40 / 52 / 5 / 3% | 3.3 s | 8.7 s | 14.1 s |
+| Cego | 101% | 97% | **99%** | 107% | 263 | 25 / 31 / 41 / 3% | 3.3 s | 8.8 s | 14.0 s |
+| Vigília | 109% | 101% | **105%** | 97% | 238 | 19 / 44 / 36 / 1% | 3.1 s | 8.1 s | 13.6 s |
 <!-- FIM TABELA -->
 
 ### Ultimate: com e sem
@@ -210,7 +210,7 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Ossada | Ossário de pé | +11% | 1.8 vezes o normal | 20% da vida |
 | Trovoada | Dia de ira | +8% | 1.7 vezes o normal | 20% da vida |
 | Três trovões | Cabido | +3% | 1.2 vezes o normal | 11% da vida |
-| Fogo-fátuo | Vala comum | +12% | 1.7 vezes o normal | 20% da vida |
+| Fogo-fátuo | Vala comum | +12% | 1.6 vezes o normal | 20% da vida |
 | Vapor | Ofício de trevas | +9% | 1.9 vezes o normal | 20% da vida |
 | Coveiro | Ossário de pé | +15% | 1.9 vezes o normal | 20% da vida |
 | Ofício de trevas | Ofício de trevas | +10% | 2.0 vezes o normal | 20% da vida |
@@ -241,15 +241,15 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 <!-- ARMAS -->
 | Arma | Golpe dele, num só | Golpe dele, em cinco | A build inteira, num só | Em cinco | Média |
 |---|---|---|---|---|---|
-| Cajado | 61 | 110 | 100% | 96% | **98%** |
-| Pá | 80 | 116 | 114% | 98% | **106%** |
-| Tenebrário | 45 | 103 | 97% | 100% | **98%** |
-| Varinha | 64 | 120 | 111% | 100% | **105%** |
-| Varinha de três pontas | 48 | 124 | 94% | 101% | **97%** |
-| Foice | 54 | 160 | 100% | 112% | **106%** |
-| Foice de corrente | 56 | 136 | 100% | 103% | **102%** |
-| Grimório | 32 | 80 | 89% | 92% | **90%** |
-| Grimório dos gritos | 42 | 100 | 95% | 101% | **98%** |
+| Cajado | 59 | 103 | 100% | 96% | **98%** |
+| Pá | 78 | 109 | 114% | 98% | **106%** |
+| Tenebrário | 43 | 97 | 97% | 99% | **98%** |
+| Varinha | 62 | 113 | 111% | 100% | **105%** |
+| Varinha de três pontas | 46 | 116 | 94% | 101% | **97%** |
+| Foice | 52 | 150 | 100% | 111% | **106%** |
+| Foice de corrente | 54 | 128 | 100% | 102% | **101%** |
+| Grimório | 31 | 75 | 89% | 92% | **90%** |
+| Grimório dos gritos | 40 | 94 | 95% | 101% | **98%** |
 <!-- FIM ARMAS -->
 A Pá e a Foice têm ainda a Guarda, que aqui não entra. O Grimório fere menos com a mão; a vantagem dele cresce com quem veste para lacaio ou magia. **O simulador não vê a distância:** o piloto diz se atirar de 7 m vale demais.
 
@@ -314,34 +314,36 @@ A Pá e a Foice têm ainda a Guarda, que aqui não entra. O Grimório fere menos
 |---|---|---|---|---|---|---|
 | 5 | Dano num só, em chefe | Silêncio, Mó de ossos (Mó que junta), Cinza nos olhos (Cinza acesa), Calar (De medo), Corrente do livro (Volta à mão), Ultimate Ofício de trevas (Uma por irmão); Pá de Coveiro de fogo, Resto da hora, Terra solta, Ferida aberta, Olho de copista, Ferro preso, Véspera; 3 de Couro da Cova | 167% | 126% | 10.4 s; no meio, 13.1 s | sim |
 | 5 | Dano em cinco | Silêncio, Sopro frio (Sopro longo), Cortejo (Cortejo de guerra), De cova a cova (Chega batendo), Bolor (Bolor que corre), Ultimate Vala comum (Vala que devolve); Foice de Guerra de raio, Ninguém cai sozinho, Olho de copista, Última vela, Água parada, Joelheiras de Quem Enterrou, Pão repartido; 3 de Couro da Cova | 174% | 101% | – | sim |
-| 10 | Dano num só, em chefe | Silêncio, Rasto de cera (Rasto dos mortos), Alcunha (Riscada), Chão de vidro (Vidro comprido), Calar (De medo), Ultimate Vala comum (Vala que devolve); Pá de Coveiro de fogo, Terceira badalada, Olho de copista, Cilício do Avesso, Terra solta, Pão repartido, Véspera; 3 de Couro da Cova | 226% | 150% | 10.6 s; no meio, 15.0 s | **não** |
-| 10 | Dano em cinco | Silêncio, Cinza nos olhos (Cinza acesa), Corrente do livro (Volta à mão), Mó de ossos (Mó que junta), Pegada fria (Duas pegadas), Ultimate Ossário de pé (Gigante que desaba); Foice de Guerra de raio, Terceira badalada, Maré, Ferro preso, Água parada, Barra da Vigília, Última vela; 3 de Couro da Cova | 214% | 136% | – | sim |
-| 20 | Dano num só, em chefe | Silêncio, Alcunha (Dita alto), Estilhaço de osso (Crava), Estalar ossos (Estouro seco), Apagar (Passa o lume), Ultimate Ossário de pé (Gigante que abraça); Pá de Coveiro de fogo, Terceira badalada, Terra solta, Carta sem Resposta, Lasca dobrada, Ferro preso, Pão repartido; 3 de Aço do Copista | 258% | 127% | 9.6 s; no meio, 14.4 s | sim |
-| 20 | Dano em cinco | Pira, Estilhaço de osso (Crava), Sopro frio (Sopro que recolhe), Estalar ossos (Estouro largo), Apagar (No escuro), Ultimate Ossário de pé (Gigante que desaba); Grimório dos Gritos de fogo, Voz alta, Lasca dobrada, Carta sem Resposta, Estouro em cadeia, Vento de volta, Cinza quente; 3 de Aço do Copista | 275% | 164% | – | **não** |
-| 30 | Dano num só, em chefe | Pira, Apagar (Passa o lume), Estalar ossos (Estouro seco), Alcunha (Dita alto), Estilhaço de osso (Crava), Ultimate Vala comum (Vala que devolve); Duas Penas de fogo, Lasca dobrada, Terceira badalada, Carta sem Resposta, Olho de copista, Ferro preso, Hora certa; 3 de Aço do Copista | 297% | 130% | 8.9 s; no meio, 14.3 s | sim |
-| 30 | Dano em cinco | Cova Rasa, Sopro frio (Sopro que recolhe), Apagar (Guardar o lume), Mó de ossos (Mó que junta), Estilhaço de osso (Crava), Ultimate Ossário de pé (Gigante que desaba); Voz do Abismo de frio, Lasca dobrada, Resto da hora, Carta sem Resposta, Olho de copista, Vento de volta, Ferro preso; 3 de Aço do Copista | 274% | 143% | – | sim |
+| 10 | Dano num só, em chefe | Silêncio, Alcunha (Alcunha da casa), Mó de ossos (Mó que volta), Pegada fria (Pegada que corta), Rasto de cera (Rasto dos mortos), Ultimate Vala comum (Vala que devolve); Pá de Coveiro de fogo, Terceira badalada, Olho de copista, Véspera, Terra solta, Cera derretida, Terra faminta; 3 de Couro da Cova | 229% | 149% | 10.7 s; no meio, 15.0 s | sim |
+| 10 | Dano em cinco | Silêncio, Cinza nos olhos (Cinza que espalha), Estilhaço de osso (Crava), Rasto de cera (Rasto dos mortos), Ceifa geral (Ceifa de três), Ultimate Ossário de pé (Gigante que desaba); Foice de Guerra de raio, Terceira badalada, Olho de copista, Ferro preso, Maré, Joelheiras de Quem Enterrou, Ferida aberta; 3 de Couro da Cova | 210% | 130% | – | sim |
+| 20 | Dano num só, em chefe | Pira, Estilhaço de osso (Crava), Alcunha (Dita alto), Apagar (Passa o lume), Estalar ossos (Estouro seco), Ultimate Vala comum (Vala que devolve); Pá de Coveiro de fogo, Olho de copista, Lasca dobrada, Carta sem Resposta, Brasa funda, Ferro preso, Cinza quente; 3 de Aço do Copista | 255% | 126% | 9.5 s; no meio, 14.4 s | sim |
+| 20 | Dano em cinco | Cova Rasa, Estilhaço de osso (Crava), Apagar (No escuro), Cinza nos olhos (Cinza acesa), Sopro frio (Sopro que recolhe), Ultimate Vala comum (Vala que engole); Tenebrário de Finados de fogo, A do Meio, Lasca dobrada, Passo de claustro, Olho de copista, Vento de volta, Ferida aberta; 3 de Aço do Copista | 246% | 149% | – | sim |
+| 30 | Dano num só, em chefe | Pira, Estalar ossos (Estouro seco), Apagar (Passa o lume), Estilhaço de osso (Crava), Alcunha (Dita alto), Ultimate Vala comum (Vala que devolve); Duas Penas de fogo, Lasca dobrada, Olho de copista, Carta sem Resposta, Brasa funda, Hora certa, Ferro preso; 3 de Aço do Copista | 309% | 135% | 8.7 s; no meio, 14.4 s | sim |
+| 30 | Dano em cinco | Pira, Estilhaço de osso (Crava), Apagar (Passa o lume), Sopro frio (Sopro que recolhe), Estalar ossos (Estouro largo), Ultimate Dia de ira (Ira que passa); Tenebrário de Finados, Lasca dobrada, Estouro em cadeia, Carta sem Resposta, Olho de copista, Passo de claustro, Vento de volta; 3 de Aço do Copista | 278% | 145% | – | sim |
 
-**As mesmas 17 builds com as melhores peças, contra o meio de hoje.** Num só: nível 5, 119% (a melhor, 133%); nível 10, 121% (a melhor, 150%); nível 20, 130% (a melhor, 203%); nível 30, 150% (a melhor, 229%). Em cinco: nível 5, 115% (a melhor, 173%); nível 10, 122% (a melhor, 158%); nível 20, 137% (a melhor, 168%); nível 30, 142% (a melhor, 191%).
+**As mesmas 17 builds com as melhores peças, contra o meio de hoje.** Num só: nível 5, 119% (a melhor, 133%); nível 10, 122% (a melhor, 153%); nível 20, 127% (a melhor, 203%); nível 30, 150% (a melhor, 230%). Em cinco: nível 5, 115% (a melhor, 173%); nível 10, 123% (a melhor, 162%); nível 20, 137% (a melhor, 165%); nível 30, 143% (a melhor, 192%).
 
 **Defesa: parado no meio de cinco pessoas comuns**
 
 | Nível | O que se procurou | Pior achada | Aguenta cinco | Contra o meio | Dano em cinco | Contra a melhor build bem vestida | Cura / perda: sem poção, com poção | Passa? |
 |---|---|---|---|---|---|---|---|---|
-| 5 | Ficar de pé | Abade, Mandador (Mandador que chama), Calar (Calar e ouvir), Mortalha (Linho repartido), Pegada fria (Pegada que fica), Ultimate Ossário de pé (Gigante da porta); Pá de Coveiro de fogo, Olho de copista, Ninguém cai sozinho, Chamado longo, Resto da hora, Passagem fechada, Dois de uma vez; 3 de Linho do Claustro | 130 s; no meio, 51 s | 174% | 88% | 112% | 25%, 54% | sim |
-| 5 | Dano e defesa ao mesmo tempo | Mão Fria, Alcunha (Alcunha da casa), Mó de ossos (Mó que junta), Sopro frio (Geada), Estalar ossos (Estouro que prende), Ultimate Ossário de pé (Gigante que desaba); Foice de Guerra de raio, Mão que marca, Ninguém cai sozinho, Pão repartido, Água parada, Passo de claustro, Véspera; 3 de Couro da Cova | 95 s; no meio, 51 s | 149% | 146% | 108% | 21%, 46% | sim |
-| 10 | Ficar de pé | Abade, Chão de vidro (Vidro fino), Cinza nos olhos (Cinza de susto), Rasto de cera (Rasto dos mortos), Mortalha (Linho curto), Ultimate Noite branca (Noite comprida); Pá de Coveiro, A Quarenta e Uma, Olho de copista, Passagem fechada, Água parada, Pão repartido, Terra faminta; 3 de Couro do Coveiro | 116 s; no meio, 31 s | 257% | 79% | 143% | 23%, 51% | sim |
-| 10 | Dano e defesa ao mesmo tempo | Mão Fria, Chão de vidro (Vidro comprido), Pegada fria (Duas pegadas), Calar (De medo), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Terceira badalada, Maré, Ferro preso, Luva da Mão Viva, Última vela, Dois de uma vez; 3 de Couro do Coveiro | 79 s; no meio, 31 s | 208% | 144% | 119% | 17%, 37% | sim |
-| 20 | Ficar de pé | Abade, Estalar ossos (Estouro que prende), Vala aberta (Vala funda), Toque de avançar (Roda), Mortalha (Linho que gela), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de fogo, A Quarenta e Uma, Ninguém cai sozinho, Corda cortada, Resto da hora, Véspera, Pão repartido; 3 de Couro do Coveiro | 229 s; no meio, 34 s | 336% | 58% | 155% | 28%, 64% | **não** |
-| 20 | Dano e defesa ao mesmo tempo | Pira, Mortalha (Linho que gela), Estalar ossos (Estouro largo), Sopro frio (Geada), Estilhaço de osso (Crava), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Terceira badalada, Lasca dobrada, Carta sem Resposta, Estouro em cadeia, Vento de volta, Hora certa; 3 de Aço do Copista | 103 s; no meio, 34 s | 231% | 185% | 134% | 19%, 44% | sim |
-| 30 | Ficar de pé | Abade, Vala aberta (Vala larga), Mortalha (Linho que gela), Rasto de cera (Cera fria), De cova a cova (Leva os dele), Ultimate Noite branca (Noite dos mortos); Pá de Coveiro de frio, Terra na boca, Ninguém cai sozinho, Véspera, Olho de copista, Joelheiras de Quem Enterrou, Passagem fechada; 3 de Couro do Coveiro | 390 s; no meio, 36 s | 386% | 33% | 165% | 30%, 74% | **não** |
-| 30 | Dano e defesa ao mesmo tempo | Abade, Sopro frio (Geada), Estilhaço de osso (Crava), Apagar (No escuro), Mortalha (Linho que gela), Ultimate Noite branca (Noite que quebra); Foice de Guerra de fogo, Lasca dobrada, Terceira badalada, Carta sem Resposta, Olho de copista, Ferro preso, Vento de volta; 3 de Aço do Copista | 121 s; no meio, 36 s | 241% | 203% | 136% | 20%, 47% | sim |
+| 5 | Ficar de pé | Abade, Mó de ossos (Nora), Chão de vidro (Vidro dele), Cortejo (Despedida), Ceifa geral (Ceifa que paga), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de raio, Ninguém cai sozinho, Água parada, Passo de claustro, Resto da hora, Dois de uma vez, Sandálias de Quem Não Voltou; 3 de Couro do Coveiro | 125 s; no meio, 51 s | 171% | 92% | 110% | 24%, 53% | sim |
+| 5 | Dano e defesa ao mesmo tempo | Mão Fria, Apagar (No escuro), Sopro frio (Sopro longo), Estalar ossos (Estouro que prende), Corrente do livro (Volta à mão), Ultimate Vala comum (Vala que devolve); Foice de Guerra de raio, Água parada, Ninguém cai sozinho, Hora certa, Luva da Mão Viva, Cinza quente, Última vela; 3 de Couro da Cova | 93 s; no meio, 51 s | 147% | 150% | 109% | 21%, 45% | sim |
+| 10 | Ficar de pé | Abade, Chão de vidro (Vidro dele), Rasto de cera (Cera fria), Cinza nos olhos (Cinza que espalha), Calar (Calar e ouvir), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de raio, A Quarenta e Uma, Maré, Livro fechado, Cinza no vento, Passo de claustro, Ferida aberta; 3 de Couro do Coveiro | 105 s; no meio, 31 s | 250% | 96% | 141% | 21%, 45% | sim |
+| 10 | Dano e defesa ao mesmo tempo | Mão Fria, Pegada fria (Pegada que fica), Calar (Calar o ferro), Cinza nos olhos (Cinza de susto), Mó de ossos (Mó que junta), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Terceira badalada, Olho de copista, Carta sem Resposta, Mão que marca, Terra faminta, Véspera; 3 de Couro do Coveiro | 76 s; no meio, 31 s | 204% | 146% | 121% | 16%, 36% | sim |
+| 20 | Ficar de pé | Abade, Estalar ossos (Estouro que prende), Toque de avançar (Roda), Calar (Calar o ferro), Cinza nos olhos (Cinza de susto), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de frio, Ninguém cai sozinho, Coifa dos Quarenta e Um Pontos, Livro fechado, Estouro em cadeia, Corda cortada, Osso que volta; 3 de Linho do Claustro | 171 s; no meio, 33 s | 299% | 54% | 142% | 25%, 57% | sim |
+| 20 | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso (Crava), Estalar ossos (Estouro largo), Sopro frio (Sopro que recolhe), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Brasa funda, Lasca dobrada, Carta sem Resposta, Estouro em cadeia, Ferro preso, Passo de claustro; 3 de Aço do Copista | 87 s; no meio, 33 s | 208% | 202% | 131% | 17%, 40% | sim |
+| 30 | Ficar de pé | Abade, Mortalha (Linho que gela), Pegada fria (Duas pegadas), Vala aberta (Vala larga), Toque de avançar (Roda), Ultimate Noite branca (Noite que quebra); Pá de Coveiro, Pena de garça, Ninguém cai sozinho, Véspera, Linho pesado, Corda cortada, Ferida aberta; 3 de Couro do Coveiro | 239 s; no meio, 36 s | 332% | 49% | 144% | 25%, 63% | sim |
+| 30 | Dano e defesa ao mesmo tempo | Abade, Sopro frio (Geada), Estilhaço de osso (Crava), Apagar (No escuro), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de fogo, Cinza no vento, Lasca dobrada, Carta sem Resposta, Terceira badalada, Vento de volta, Ferro preso; 3 de Aço do Copista | 97 s; no meio, 36 s | 212% | 216% | 131% | 17%, 41% | sim |
 
-**As mesmas 17 builds vestidas para aguentar, contra o meio de hoje:** nível 5, 130% (a melhor, 155%); nível 10, 146% (a melhor, 180%); nível 20, 175% (a melhor, 216%); nível 30, 191% (a melhor, 234%).
+**As mesmas 17 builds vestidas para aguentar, contra o meio de hoje:** nível 5, 130% (a melhor, 155%); nível 10, 145% (a melhor, 177%); nível 20, 173% (a melhor, 211%); nível 30, 187% (a melhor, 231%).
 
-**A que menos aguenta, das 17:** nível 5, Vapor, 81%; nível 10, Vidro, 86%; nível 20, Fila gelada, 83%; nível 30, Fila gelada, 84%.
+**A que menos aguenta, das 17:** nível 5, Vapor, 81%; nível 10, Vidro, 86%; nível 20, Vapor, 83%; nível 30, Vapor, 82%.
 <!-- FIM QUEBRA -->
 
-[[PROVISORIO]]
+**O que a primeira procura partiu, e a peça que se corrigiu.** Nenhum inimigo subiu.
+- **Estilhaço de graça:** Lasca dobrada (1 em cada 6 a 5), Vai e volta (35%), Colheita larga (40 a 60% de cada corpo), mana devolvida (5 por segundo), Voz alta (15 a 20%), Terceira badalada (130 a 160%), Terra solta (30 a 45%).
+- **Não cair:** Mortalha (2,5 a 4 s, a cada 26 s), Abade (lacaios com 1,3 vez a vida), Silêncio (2% por nome), Joelheiras de Quem Enterrou (15%), Ninguém cai sozinho (a cada 4 s), Relicário (120 s), Cristal dos Mortos (30 s).
 
 **O que a procura não joga, e como ficou fechado**
 
@@ -350,7 +352,7 @@ A Pá e a Foice têm ainda a Guarda, que aqui não entra. O Grimório fere menos
 | Toque de avançar sem parar | 91% do tempo | No máximo o que o vale já alcança: 6 s em cada 7,2, mais os gestos |
 | Parar a mesma pessoa sem parar | Sem limite, somando fontes | Item 11: até 3 s em cada 6 |
 | Mortalha, Cinza, Pegada e Calar em fila | Oito proteções multiplicavam-se | Itens 11 e 14 |
-| Mortalha sem parar | Quase metade do tempo | No máximo o que o vale já alcança: 5 s em cada 13, mais o gesto |
+| Mortalha sem parar | Quase metade do tempo | No máximo o que o vale já alcança: 4 s em cada 15, mais o gesto |
 | Duas Ultimates seguidas | As quedas de uma enchiam a outra | Recarga de 60 s, que nada encurta |
 | Meia Ultimate a salvar da morte (Barra da Vigília com Noite branca) | A cada 15 quedas | Só com a recarga inteira |
 | **Estilhaço sem parar:** Varapau do Lopo, Lasca dobrada e mana devolvida | 1 por segundo, 228% da melhor | O Varapau só vale nas que têm recarga; mana devolvida, 5 por segundo, e não 10 |

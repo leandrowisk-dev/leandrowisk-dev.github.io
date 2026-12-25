@@ -1,5 +1,7 @@
 # Vilar do Ermo: a guerra viva e a Resistência
 
+> **O que vale agora (2026-12-25):** vida, mana, cura, moedas, nomes e ordem de construir são os de `livro/` e de `builds.md`; onde aqui se lê calor, tinta, Inverno, trama ou leva, leia vida ou mana, ouro, Tormento, ataque e vaga (`livro/LEIA.md`, "Nomes").
+
 Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (árvore e Inverno). O que muda neles está na seção 13. O que muda a cara do mapa, as levas e as tréguas: `eventos.md`.
 **F** = força do lugar, como sempre. **Gente** e **Ferro** = o tamanho e as armas da humanidade que resta. **Trama** = um grupo que se junta para retomar uma cidade. **Casa grande** = o esconderijo com líder.
 **Inverno 1 a 6** = os seis níveis do **mesmo Inverno, que não acaba** (`builds.md`, 4.2), nunca anos. História conferida em `personagens/camponeses/resistencia.md` e `personagens/mecia-andrade/roteiro.md`, no ramo do Estúdio de Personagens.

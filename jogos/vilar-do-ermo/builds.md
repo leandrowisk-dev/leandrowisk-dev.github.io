@@ -199,10 +199,10 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 | **B1a** | **Vida, mana, poção, esquiva;** Estilhaço; o exército ergue-se sozinho; botões. Saem as curas de graça | **1** | As três, na barra `barra_da_etapa_1` | `revisao/plano.md`, critérios 1 a 6 |
 | **B1b** | Tiro do Cajado, Guarda, ficha, linhas, raridades, um visual por peça, Poder | **1** | As três | Lá, 7 a 9; aqui, 9, 18 e 35 |
 | **B2** | Fácil, Normal, Difícil; opções; música | – | | Lá, 10 |
-| **B3** | Ouro, mercador, Ferreiro, baú | – | | Lá, 11 |
+| **B3** | Ouro; Aldara, a mercadora; Rui, o ferreiro; baú | – | | Lá, 11 |
 | **2** | Lendários e Gravar; Tenebrário; Sopro, Vela posta, Apagar; Congelamento, Sangramento, Atordoamento; **a 1ª Ultimate: Ofício de trevas** | **2** | Ofício, Lâmina de gelo, Ossada | Critérios 7, 8, 10, 16, 33 e 34 |
 | **2v** | **Varinha, a Osso Torcido** | **5** | Atirador, no núcleo | Com ela e com o Cajado, 85 a 120% do meio, e jogam-se diferente |
-| **B4** | Missões, gente no mosteiro, minimapa | – | | Lá, 12 |
+| **B4** | Missões, com Telo; gente no mosteiro; minimapa | – | | Lá, 12 |
 | **G2, R1** | A resistência aprende; acampamentos | – | | `resistencia.md` |
 | **R3** | A Lapa, primeira masmorra; elites; pedra de melhoria | – | | `resistencia.md` |
 | **3** | **Tormento 1 a 3,** nível 30; primários nas peças, anéis, amuleto; **Foice**; Silêncio, Mortalha, Pegada fria; Noite branca, a 2ª Ultimate; resistências | **4** | Ceifeiro | Critérios 11, 12, 18 a 20, 28, 29, 31, 32 |

@@ -24,7 +24,7 @@
 9. **Essência** de frio, de fogo, de raio ou de podridão: poderes lendários como os outros, que trocam o elemento de uma habilidade ou dos que ele ergue. Vão em qualquer encaixe.
 10. **Peça única:** tem nome, história e forma própria. **Só uma vestida.** Não se copia. As 6 primeiras ganham modelo; as outras onze ficam no papel.
 11. **Primeira cidade tomada, da etapa 2 em diante:** ele escolhe 1 de 3 lendários, e uma arma de brasa ou de geada.
-12. **Ferreiro,** no mosteiro, etapa B3. Duas moedas: ouro e Ferro. Nada falha:
+12. **Ferreiro,** Rui, no mosteiro, etapa B3. Duas moedas: ouro e Ferro. Nada falha:
 
 | Ação | Faz | Ferro |
 |---|---|---|

@@ -69,7 +69,7 @@ const elem=p=>p.el;
 const maiu=s=>s[0].toUpperCase()+s.slice(1);
 let atual=0;
 $('lista').innerHTML=B.map((b,i)=>`<button id="b${i}" data-i="${i}">${b.elementos.map(ic).join('')}<span>${b.nome}</span></button>`).join('');
-function vaga([k,n]){const p=B[atual].pecas[k],e=elem(p),r=p.linha.match(/^Resistência a (.+)$/);return`<div class="vaga" data-k="${k}"><span>${n}</span><b>${p.nome}</b><span>${p.atributo}</span>${e.map(x=>`<em class="${x}">${ic(x)}${EL[x][0]}</em>`).join('')}${r?`<em>Protege de ${r[1]}</em>`:''}</div>`}
+function vaga([k,n]){const p=B[atual].pecas[k],e=elem(p),r=p.linha.match(/^Resistência a (.+)$/);return`<div class="vaga" data-k="${k}"><span>${n}</span><b>${p.nome}</b>${p.armadura?`<span>${p.armadura}</span>`:''}${e.map(x=>`<em class="${x}">${ic(x)}${EL[x][0]}</em>`).join('')}${r?`<em>Protege de ${r[1]}</em>`:''}</div>`}
 function fios(){const s=$('palco').getBoundingClientRect(),f=$('fig').getBoundingClientRect();$('fios').setAttribute('viewBox',`0 0 ${s.width} ${s.height}`);
 $('fios').innerHTML=P.map(([k,,x,y],i)=>{const c=document.querySelector(`[data-k=${k}]`).getBoundingClientRect(),a=(i<3?c.right:c.left)-s.left,b=Math.min(Math.max(f.top+f.height*y,c.top+14),c.bottom-14)-s.top,u=f.left+f.width*x-s.left,v=f.top+f.height*y-s.top,forte=elem(B[atual].pecas[k]).length;return`<path d="M${a} ${b}C${(a+u)/2} ${b} ${(a+u)/2} ${v} ${u} ${v}" fill="none" stroke="#fff" stroke-width="${forte?3:1.5}" ${forte?'':'stroke-dasharray="3 5" opacity=".75"'}/><circle cx="${u}" cy="${v}" r="${forte?6:4}" fill="#fff" stroke="#1d1a22"/>`}).join('')}
 function ver(i,rolar){atual=i;const b=B[i],e=b.elementos[0];
@@ -77,16 +77,16 @@ document.documentElement.style.setProperty('--campo',EL[e][2]);document.document
 B.forEach((_,j)=>$('b'+j).setAttribute('aria-pressed',j==i));
 $('nome').textContent=b.nome;$('resumo').textContent=b.resumo;
 $('esq').innerHTML=P.slice(0,3).map(vaga).join('');$('dir').innerHTML=P.slice(3).map(vaga).join('');
-$('joia').innerHTML='<b>Anéis, amuleto e selo.</b> '+b.conjuntos.map(c=>`<b>${c.nome} ${c.n}:</b> ${c.da}`).join(' ');
-$('voto').innerHTML=`Caminho da árvore: <b>${b.voto}</b>. ${b.voto_da}`;
+$('joia').innerHTML='<b>Três peças da mesma armadura.</b> '+(b.armaduras.map(c=>`<b>${c.nome}:</b> ${c.da}`).join(' ')||'Esta build mistura peças e não usa este bônus.')+`<br><b>Mana de cada habilidade:</b> ${b.mana.map(m=>m[0]+' '+m[1]).join(', ')}. A barra tem 100, e o golpe enche.`;
+$('voto').innerHTML=`Especialização: <b>${b.voto}</b>. ${b.voto_da}`;
 const cx=(h,u)=>`<div class="hab${u?' ult':''}"><h3>${u?'Ultimate: ':''}${h.nome}</h3>${tag(h.elemento)}<p>${h.faz}</p>${u?`<p><b>O que se vê:</b> ${h.ve}</p>`:''}<p class="sub">Variação <b>${h.letra}</b>: ${h.letra_faz}</p></div>`;
 $('habs').innerHTML=b.habilidades.map(h=>cx(h)).join('')+cx(b.ultimate,1);
 $('passos').innerHTML=b.passos.map(p=>`<li>${p}</li>`).join('');
-$('forte').textContent=b.forte;$('fraco').textContent=b.fraco;$('chega').textContent='Quando chega: '+b.chega;
-$('pecas').innerHTML=P.map(([k,n])=>{const p=b.pecas[k];return`<tr><td><b>${n}:</b> ${p.nome}</td><td data-l="Atributo">${p.atributo}</td><td data-l="Bônus">${maiu(p.linha)}</td><td data-l="Poder"><b>${p.poder}.</b> ${p.faz}</td></tr>`}).join('');
+$('forte').textContent=b.forte;$('fraco').textContent=b.fraco;$('chega').textContent='Quando chega: '+b.chega+(b.rever?' Os números desta build ainda vão ser revistos na etapa '+b.rever+'.':'');
+$('pecas').innerHTML=P.map(([k,n])=>{const p=b.pecas[k];return`<tr><td><b>${n}:</b> ${p.nome}${p.armadura?', '+p.armadura:''}</td><td data-l="Atributo">${p.atributo}</td><td data-l="Bônus">${maiu(p.linha)}</td><td data-l="Poder"><b>${p.poder}.</b> ${p.faz}</td></tr>`}).join('');
 fios()}
 $('lista').onclick=e=>{const b=e.target.closest('button');if(b)ver(+b.dataset.i)};
-$('mapa').innerHTML=[['osso','O crítico faz sangrar','Qualquer uma sem elemento','É o normal','Ninguém é fraco','Ninguém'],['frio','Deixa lento; em quem já está lento, congela','De geada','Rubrica de frio','Gente do forno','Madeira e corda'],['fogo','Queima por alguns segundos','De brasa','Rubrica de fogo','Palha e lã','Gente do forno'],['raio','Paralisa e salta para o vizinho','De trovoada','Rubrica de raio','Ferro','Palha e lã'],['podridao','Envenena','De cova','Rubrica de podridão','Madeira e corda','Ferro']].map(([e,...c])=>`<tr><td>${tag(e)}</td>${c.map((x,i)=>`<td data-l="${['O que faz','Arma','Poder que troca','Forte contra','Resiste'][i]}">${x}</td>`).join('')}</tr>`).join('');
+$('mapa').innerHTML=[['osso','O crítico faz sangrar','Qualquer uma sem elemento','É o normal','Ninguém é fraco','Ninguém'],['frio','Deixa lento; em quem já está lento, congela','De frio','Essência de frio','Gente do forno','Madeira e corda'],['fogo','Queima por alguns segundos','De fogo','Essência de fogo','Palha e lã','Gente do forno'],['raio','Paralisa e salta para o vizinho','De raio','Essência de raio','Ferro','Palha e lã'],['podridao','Envenena','De podridão','Essência de podridão','Madeira e corda','Ferro']].map(([e,...c])=>`<tr><td>${tag(e)}</td>${c.map((x,i)=>`<td data-l="${['O que faz','Arma','Poder que troca','Forte contra','Resiste'][i]}">${x}</td>`).join('')}</tr>`).join('');
 $('soma').innerHTML=[['frio','osso','Gelo partido','Estalar ou um golpe pesado em quem está congelado fere em volta.'],['frio','fogo','Degelo','O gelo acaba, e a pessoa fica molhada.'],['frio','raio','Descarga','Quem está molhado leva o raio e passa para dois.'],['podridao','fogo','Fogo-fátuo','O veneno pega fogo e explode.']].map(([a,b,n,t])=>`<div><p class="par">${ic(a)}+${ic(b)}</p><h3>${n}</h3><p>${t}</p></div>`).join('');
 ver(0);const ro=new ResizeObserver(fios);ro.observe($('palco'));document.fonts&&document.fonts.ready.then(fios);
 }</script></body></html>

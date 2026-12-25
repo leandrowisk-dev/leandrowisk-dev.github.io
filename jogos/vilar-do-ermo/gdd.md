@@ -1,5 +1,7 @@
 # Vilar do Ermo: GDD do mundo aberto
 
+> **O que vale agora (2026-12-25):** calor, dízimo, colher, aquecer, erguer à mão, botões e níveis de peça daqui são os do jogo de antes da B1a; manda o `livro/` (vida, mana, poção, esquiva, exército sozinho) e a ordem de `builds.md`, 6.1.
+
 Números: `projeto/dados/mundo.json` (lugares, força, corrupção), `rpg.json` (níveis, itens, inimigos) e
 `regras.json` (luta básica). O JSON manda se houver diferença. **A luta da fatia 1 continua valendo**
 (`gdd-fatia-1.md`, seções 4 e 5): ataque, corpo, tempos de erguer e colher, medo da vila, vez de atacar,

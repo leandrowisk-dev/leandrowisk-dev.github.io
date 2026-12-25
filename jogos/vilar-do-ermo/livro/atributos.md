@@ -59,11 +59,12 @@
 | | Mana por abate | 2 a 5 | Arma, amuleto | |
 | **Utilidade** | Menos recarga | 3 a 8% | Pés, amuleto | 40% |
 | | Velocidade ao andar | 3 a 6% | Pés | 20% |
-| | Cura da poção | 5 a 12% | Peito, pernas | |
+| | Cura da poção | 5 a 12% | Peito, pernas | +15% |
 | | Experiência e ouro | 4 a 10% | Pés | |
 
-16. **Teto da cura por atributo:** as quatro juntas devolvem no máximo 2% da vida por segundo, na média de 5 s. A poção não conta.
-17. **Da etapa 2 em diante** caem também: dano em quem está Vulnerável, área e duração.
+16. **Teto da cura por atributo:** as quatro juntas devolvem no máximo 1% da vida por segundo, na média de 5 s. A poção não conta.
+17. **As passivas da árvore** tiram, juntas, no máximo 15% do dano recebido.
+18. **Da etapa 2 em diante** caem também: dano em quem está Vulnerável, área e duração.
 
 ## O que não faz
 - Atributo não abre habilidade nem é pedido por peça.

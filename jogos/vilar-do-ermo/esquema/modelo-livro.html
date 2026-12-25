@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Livro das classes</title>
-<meta name="claude:search" content="Livro das classes do jogo Vilar do Ermo. Escolha uma de seis classes de vilão e leia como ela joga, suas Ultimates, habilidades com variações, armas, armaduras, peças únicas e conjuntos, e os efeitos de combate, como crítico, queimadura e sangramento. Guia de classes de RPG de ação, estilo Diablo.">
+<meta name="claude:search" content="Livro das classes do jogo Vilar do Ermo. Escolha uma de seis classes de vilão e leia como ela joga, suas Ultimates, habilidades com variações, armas, armaduras, peças únicas, e os efeitos de combate, como crítico, queimadura e sangramento. Guia de classes de RPG de ação, estilo Diablo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17130f);--ink:light-dark(#1c1a22,#f1ebe4);--fraco:light-dark(#5b5763,#b3aaa2);--caixa:light-dark(#f2f0f5,#26201b);--cor:#9e2b16;--tinta:light-dark(var(--cor),color-mix(in oklab,var(--cor) 45%,#fff))}
@@ -34,7 +34,7 @@ ul{margin:4px 0 0;padding:0;list-style:none}li{padding:6px 0}
 @media(max-width:640px){.capa{grid-template-columns:minmax(0,1fr)}.capa img{height:300px}.cls button{flex:1 1 40%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header class="b topo"><h1>Livro das classes</h1><p>Toque numa classe. Este é o plano: no jogo de hoje só existe o Necromante, com três habilidades e o cajado.</p>
+<header class="b topo"><h1>Livro das classes</h1><p>Toque numa classe. Este é o plano: no jogo de hoje só existe o Necromante, com três habilidades, o cajado e a pá.</p><p><b>Vida e mana são duas barras.</b> Bater enche a mana, as habilidades gastam-na, e a vida só volta com poção ou com atributo de cura.</p>
 <div class="cls" id="cls" role="group" aria-label="Classe"></div><div class="capa" id="capa"></div></header>
 <nav class="nav" id="nav" aria-label="Partes"></nav>
 <main id="tudo"></main>
@@ -42,7 +42,7 @@ ul{margin:4px 0 0;padding:0;list-style:none}li{padding:6px 0}
 <script>{
 /*DADOS*/
 const $=i=>document.getElementById(i),x=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),p=s=>x(/[.!?]$/.test(s)?s:s+'.'),
-EL={osso:'Osso',frio:'Frio',fogo:'Fogo',raio:'Raio',podridao:'Podridão'},COR={necromante:'#9e2b16',capitao:'#3d4148',barqueira:'#0d5563',defumadora:'#6d5310',dizimeiro:'#4a2a63'},
+EL={osso:'Osso',frio:'Frio',fogo:'Fogo',raio:'Raio',podridao:'Podridão'},COR={necromante:'#9e2b16',capitao:'#3d4148',barqueira:'#0d5563',defumadora:'#6d5310',dizimeiro:'#4a2a63',cacador:'#2f4a2c'},
 caixa=(t,c)=>`<div class="i"><h4>${x(t)}</h4>${c}</div>`,
 hab=h=>caixa(h.n,`<div class="el">${EL[h.e]||''}${h.m?' · '+x(h.m):''}</div><p>${p(h.t)}</p>${h.v?`<p class="som">${p(h.v)}</p>`:''}${h.l.length?`<details><summary>${h.l.length} variações</summary><ul>${h.l.map(v=>`<li><b>${x(v[0])}:</b> ${p(v[1])}</li>`).join('')}</ul></details>`:''}`),
 sec=(id,t,c,k='')=>c?`<section class="b ${k}" id="${id}"><h2>${t}</h2>${c}</section>`:'',g=(l,f)=>l.length?`<div class="g">${l.map(f).join('')}</div>`:'';
@@ -50,15 +50,14 @@ function ver(id){const c=C.find(k=>k.id===id)||C[0];document.documentElement.sty
 $('cls').innerHTML=C.map(k=>`<button type="button" data-c="${k.id}" aria-pressed="${k===c}">${x(k.nome)}</button>`).join('');
 const nh=c.escolas.reduce((s,e)=>s+e.h.length,0);
 $('capa').innerHTML=`<div><h2>${x(c.nome)}</h2><p class="frase">${p(c.frase)}</p><p>${p(c.quem)}</p><dl><div><dt>O que quer da vila</dt><dd>${p(c.quer)}</dd></div><div><dt>Recurso</dt><dd><b>${p(c.rec[0])}</b> Ganha com: ${p(c.rec[1][0].toLowerCase()+c.rec[1].slice(1))} Gasta com: ${p(c.rec[2][0].toLowerCase()+c.rec[2].slice(1))}</dd></div><div><dt>Os mortos</dt><dd>${p(c.ergue)}</dd></div><div><dt>Como toma a cidade</dt><dd>${p(c.toma)}</dd></div><div><dt>Em dupla</dt><dd>${p(c.coop)}</dd></div><div><dt>Atributo principal</dt><dd>${c.atr}</dd></div><div><dt>Elementos</dt><dd>${c.els.map(e=>EL[e]).join(', ')}</dd></div></dl></div>`+(c.id==='necromante'?'<img alt="Venâncio Cardo, o Necromante, de capuz e cajado" src="FIGURA">':`<p>O visual ainda vai ser desenhado. ${c.prof==='uma página'?'Por enquanto é uma ideia curta: a classe completa terá 20 habilidades ou mais.':'É a segunda classe: metade das habilidades já está descrita.'}</p>`);
-const P=[['ult','Ultimates',c.ult.length],['hab','Habilidades',nh],['armas','Armas',c.armas.length],['armaduras','Armaduras',c.linhas.length],['cam','Caminhos',c.caminhos.length],['uni','Peças únicas',c.unicos.length],['conj','Conjuntos',c.conj.length],['builds','Builds',c.builds.length],['efeitos','Efeitos',1]].filter(k=>k[2]);
+const P=[['ult','Ultimates',c.ult.length],['hab','Habilidades',nh],['armas','Armas',c.armas.length],['armaduras','Armaduras',c.linhas.length],['cam','Especializações',c.caminhos.length],['uni','Peças únicas',c.unicos.length],['builds','Builds',c.builds.length],['efeitos','Efeitos',1]].filter(k=>k[2]);
 $('nav').innerHTML=P.map(k=>`<a href="#${k[0]}">${k[1]}</a>`).join('');
-$('tudo').innerHTML=sec('ult',`${c.ult.length} Ultimates`,'<p>Uma equipada por vez, em botão próprio. A barra dela enche lutando.</p>'+g(c.ult,hab),'ult')
+$('tudo').innerHTML=sec('ult',`${c.ult.length} Ultimates`,'<p>Uma equipada por vez, em botão próprio. Depois de usada, volta em 60 segundos.</p>'+g(c.ult,hab),'ult')
 +sec('hab',`${nh} habilidades`,c.escolas.map(e=>`<h3>${x(e.nome)}</h3>${g(e.h,hab)}`).join(''))
-+sec('armas',`${c.armas.length} classes de arma`,'<p>Só esta classe as usa. Dentro de cada uma, cada arma bate do seu jeito.</p>'+c.armas.map(w=>`<h3>${x(w.n)}</h3><p>${p(w.p)}</p>`+g(w.a,a=>caixa(a.n,`${a.s?'<span class="sig">Golpe só desta classe</span>':''}<p>${p(a.t)}</p><p class="som">${p(a.m)}</p>`))+`<p class="som">Nos seis níveis: ${p(w.c)}</p>`).join('')+(c.mao.length?'<h3>Na mão esquerda</h3>'+g(c.mao,a=>caixa(a.n,`<p>${p(a.t)}</p>`)):''))
-+sec('armaduras',`${c.linhas.length} linhas de armadura`,'<p>Três peças da mesma linha dão o efeito abaixo.</p>'+g(c.linhas,a=>caixa(a.n,`<div class="el">${x(a.p[0].toUpperCase()+a.p.slice(1))}</div><p>${p(a.t)}</p>${a.f.length?`<p class="som">${a.f.map(f=>x(f[1])+': '+x(f[0])).join('; ')}.</p>`:''}`)))
-+sec('cam',`${c.caminhos.length} Caminhos`,c.caminhos.length?'<p>A escolha grande da árvore: decide o estilo da build. Um por vez, e trocar é grátis.</p>'+g(c.caminhos,k=>caixa(k[0],`<p>${p(k[1][0].toUpperCase()+k[1].slice(1))}</p>`)):'')
++sec('armas',`${c.armas.length} classes de arma`,'<p>Só esta classe as usa. Dentro de cada uma, cada arma bate do seu jeito.</p>'+c.armas.map(w=>`<h3>${x(w.n)}</h3><p>${p(w.p)}</p>`+g(w.a,a=>caixa(a.n,`${a.s?'<span class="sig">Golpe só desta classe</span>':''}<p>${p(a.t)}</p><p class="som">${p(a.m)}</p>`))).join('')+(c.mao.length?'<h3>Na mão esquerda</h3>'+g(c.mao,a=>caixa(a.n,`<p>${p(a.t)}</p>`)):''))
++sec('armaduras',`${c.linhas.length} armaduras`,'<p>Cada uma tem um visual só. Três peças da mesma armadura dão o efeito abaixo.</p>'+g(c.linhas,a=>caixa(a.n,`<div class="el">${x(a.p[0].toUpperCase()+a.p.slice(1))}</div><p>${p(a.t)}</p>${a.f.length?`<p class="som">${a.f.map(f=>x(f[1])+': '+x(f[0])).join('; ')}.</p>`:''}`)))
++sec('cam',`${c.caminhos.length} especializações`,c.caminhos.length?'<p>A escolha grande da árvore: decide o estilo da build. Um por vez, e trocar é grátis.</p>'+g(c.caminhos,k=>caixa(k[0],`<p>${p(k[1][0].toUpperCase()+k[1].slice(1))}</p>`)):'')
 +sec('uni',`${c.unicos.length} peças únicas`,g(c.unicos,u=>caixa(u.n,`<div class="el">${x(u.e)}</div><p>${p(u.t)}</p><p class="som">${p(u.h)}</p>`)))
-+sec('conj',`${c.conj.length} conjuntos de joias`,g(c.conj,u=>caixa(u.n,`<p><b>Com 2:</b> ${p(u.a)}</p><p><b>Com 4:</b> ${p(u.b)}</p>`)))
 +sec('builds',`${c.builds.length} builds de exemplo`,g(c.builds,b=>caixa(b[0],`<p>${p(b[1])}</p>`)))}
 $('cls').onclick=e=>{const b=e.target.closest('button');if(b){ver(b.dataset.c);document.querySelector(`[data-c="${b.dataset.c}"]`).focus({preventScroll:true})}};
 $('est').innerHTML=E.map(e=>`<div><h4>${x(e.n)}</h4><p>${p(e.t)}</p></div>`).join('');ver('necromante');
