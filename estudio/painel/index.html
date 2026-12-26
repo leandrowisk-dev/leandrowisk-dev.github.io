@@ -315,8 +315,9 @@ async function mount(st){
     gltf.scene.traverse(o => { if (o.isSkinnedMesh) o.computeBoundingBox(); });
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    const dist = Math.max(s.y, s.x) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * (gltf.animations.some(a => a.name === 'spawn') ? 1.5 : 1.2); // lacaio: a arma estendida precisa de folga
-    cam.position.set(c.x + dist * 0.45, c.y + s.y * 0.1, c.z + dist * 0.9);
+    const bicho = s.z > s.y * 1.15; // quatro patas: mais comprido do que alto, vê-se de lado
+    const dist = (bicho ? s.z * 1.15 : Math.max(s.y, s.x)) / (2 * Math.tan(THREE.MathUtils.degToRad(15))) * (gltf.animations.some(a => a.name === 'spawn') ? 1.5 : 1.2); // lacaio: a arma estendida precisa de folga
+    cam.position.set(c.x + dist * (bicho ? 0.85 : 0.45), c.y + s.y * (bicho ? 0.6 : 0.1), c.z + dist * (bicho ? 0.55 : 0.9));
     ctl.target.copy(c); ctl.minDistance = dist * 0.25; ctl.maxDistance = dist * 3;
     // a foice sobe 60 cm acima das outras armas: a câmera afasta-se com ela e volta quando sai
     if (st.kits) {
