@@ -588,3 +588,5 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 
 **Ordem nova:** Gravar no vale → **horda** → árvore livre com a interface nova → **atividade sem fim** → dificuldade afinada para a horda → 2v, B4, resistência, primeira classe nova e primeira região nova.
 A afinação do Normal passa para depois da horda, porque a horda muda toda a conta.
+
+**Eventos:** `eventos-diablo4.md` diz a forma e a ordem. A "atividade sem fim" da ordem nova é a primeira da lista: Ondas no adro.
