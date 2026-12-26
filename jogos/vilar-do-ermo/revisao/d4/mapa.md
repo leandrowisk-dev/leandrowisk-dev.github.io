@@ -2,6 +2,16 @@
 
 Diretor, 2026-12-26. Junta as quatro partes desta pasta: `1-luta.md`, `2-itens-e-poder.md`, `3-mundo-e-atividades.md`, `4-tela-gente-e-tempo.md`. **Onde este mapa e um documento antigo discordam, vale este mapa.** Tudo veio de leitura e de contas sobre os nossos dados. O que é meta é palpite até o piloto medir.
 
+## Decisão do usuário, 2026-12-26: sem guerra de cidades, "como é no Diablo 4"
+**Vale sobre tudo o que fala de tomar, perder, defender ou retomar cidade, incluindo as partes 3 e 4.**
+- **Vila inimiga é fortaleza:** entra-se, vencem-se as hordas e o chefe, recebe-se o prêmio. Uma vez só, para sempre. Subir a dificuldade não a devolve.
+- **Vencida, vira lugar seguro** com ponto de viagem e serviços, e revela uma masmorra. O mosteiro continua a ser a base principal.
+- **Não é obrigatória** para subir de nível, abrir atividades ou achar peças.
+- **Sai do jogo:** ataque às cidades, reconquista, trégua, tributo ou expulsar, bênção, contas da guarda, aviso de ataque, ajuda escondida ligada à guerra.
+- **A resistência fica como inimigo do mundo:** acampamentos, esconderijos (masmorras), emboscadas, eventos. Nunca tira nada ao jogador.
+- **Limite de lacaios e Poder das peças** deixam de depender de cidades: passam para nível e dificuldade.
+- **Jogo salvo antigo:** cidade tomada, alguma vez, conta como fortaleza vencida.
+
 ## A roda inteira
 ```
  grupo misturado -> golpe que limpa -> corpos (mais poder) + peça com luz e som
@@ -18,7 +28,7 @@ Diretor, 2026-12-26. Junta as quatro partes desta pasta: `1-luta.md`, `2-itens-e
 | Mana, poção, esquiva, dificuldade à escolha | certo | Fica |
 | Poder que muda regra, desmanchar guarda no Livro, trocar árvore de graça | certo | Fica |
 | Lacaios que se erguem sozinhos | certo | Mais variedade, até 7 |
-| Tomar cidade e resistência | muda | Tomar abre lugares; perder vira Fortaleza com prêmio; a viagem nunca se perde |
+| Cidades e resistência | muda | Fortaleza que se vence uma vez; a guerra sai |
 | Golpe em área, corpos, Estalar | errado | Limpa o enxame; explosão paga com corpo |
 | Elite | errado | Poder sorteado e bando próprio |
 | Queda das peças, luz e som | errado | Menos peças, melhores; quatro degraus de sinal |
@@ -38,11 +48,11 @@ Diretor, 2026-12-26. Junta as quatro partes desta pasta: `1-luta.md`, `2-itens-e
 2. **Tormento.** Sai do fim da fila e entra com as Ondas: sem peça melhor, repetir não tem motivo.
 3. **Círculos ou Ondas?** Os dois na mesma etapa, círculos primeiro: os objetivos deles são as peças das Ondas, do porão e da masmorra.
 4. **Encomendas** precisam da lista de missões (etapa 3) e de coisas para contar (etapa 4): ficam na 5.
-5. **Marcha dos sinos** funde-se com o ataque da resistência. Um ataque a cada 20 a 25 min, opcional.
+5. **Marcha dos sinos** vira evento de estrada, sem relação com cidades.
 6. **Papel a mais.** 8 dos 11 eventos, casas de serra, Cadernos e assembleia congelam. Os temas ficam como roupa da Maré e dos círculos.
 7. **Corredor de masmorra:** 4 m, por causa do exército. O 2,4 de `resistencia.md` cai.
 8. **"Pelo menos 20 min livres por hora"** cai. A meta é nunca faltar o que fazer a 60 s dali.
-9. **Dados que não se misturam:** a cidade tomada é do herói (e do grupo); a estrada será de todos.
+9. **Dados que não se misturam:** a fortaleza vencida é do herói (e do grupo); a estrada será de todos.
 10. **Suprema:** nível 6 nos dados e 8 no livro. Fica o que a árvore livre disser.
 
 ## Etapas
@@ -51,11 +61,11 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 | # | Etapa | O que entra | Pronto quando |
 |---|---|---|---|
 | 0 | **Gravar no vale** (em curso) | O que já está a ser feito | Testes a zero e metas de `gravar-no-vale.md` |
-| 1 | **Golpe que limpa e herói seguro** | Um impacto por golpe; estouro derruba o enxame; Estilhaço atravessa 4 ou 5; 12 a 15 corpos; Estalar usa corpo, sem mana; Puxada; aviso de perigo nunca cortado pelo som; três heróis e código de cópia | 4 alvos por golpe (hoje 1,29, medida antiga); o herói volta pelo código em menos de 1 min |
-| 2 | **Hordas** | 14, 24 e 40 vivos conforme a prova `horda/`; bandos com papéis; 24 postos no campo; elites com 4 poderes e bando; 0,5 s sem levar golpe baixa para 0,25; nova conta de peça, ouro e experiência; luz e som da queda; ataque a cada 20 a 25 min e viagem que não se perde; Normal e Coveiro afinados aqui | Fora da estrada, inimigo em 15 s ou menos, 9 vezes em 10; celular a aguentar na medida da prova |
+| 1 | **Golpe que limpa, herói seguro, sem guerra** | Sai a guerra de cidades e entram as fortalezas; Um impacto por golpe; estouro derruba o enxame; Estilhaço atravessa 4 ou 5; 12 a 15 corpos; Estalar usa corpo, sem mana; Puxada; aviso de perigo nunca cortado pelo som; três heróis e código de cópia | 4 alvos por golpe (hoje 1,29, medida antiga); o herói volta pelo código em menos de 1 min |
+| 2 | **Hordas** | 14, 24 e 40 vivos conforme a prova `horda/`; bandos com papéis; 24 postos no campo; elites com 4 poderes e bando; 0,5 s sem levar golpe baixa para 0,25; nova conta de peça, ouro e experiência; luz e som da queda; Normal e Coveiro afinados aqui | Fora da estrada, inimigo em 15 s ou menos, 9 vezes em 10; celular a aguentar na medida da prova |
 | 3 | **Árvore livre e telas novas** | Estilo que o usuário escolher; Livro com abas; minimapa; três coisas para fazer com prêmio à vista; ensino refeito; linha "+1 grau"; Varinha | Qualquer tela em 2 toques, qualquer ação em 3 |
 | 4 | **Jogo sem fim** | Círculos; Ondas no adro; Tormento 1 a 3; nível 30; linha maior; lista de prêmios por chefe; recorde | Uma hora depois do vale, peça nova a cada 15 min |
-| 5 | **A roda fecha** | Encomendas; porão e masmorra; Covil; Maré sempre ligada; Fortaleza retomada; Plano da noite; páginas de mestre com selos; gente nas cidades; anéis e amuleto; mais armas do Necromante | Cada atividade dá algo que nenhuma outra dá; menos de 5 min por hora sem escolha perto |
+| 5 | **A roda fecha** | Encomendas; porão e masmorra; Covil; Maré sempre ligada; acampamentos da resistência; Plano da noite; páginas de mestre com selos; gente nas cidades; anéis e amuleto; mais armas do Necromante | Cada atividade dá algo que nenhuma outra dá; menos de 5 min por hora sem escolha perto |
 | 6 | **Primeira expansão** | Prova do encaixe (classe de cubos, região de um lugar, sem tocar em regra); depois Cavaleiro da Morte e a segunda região | A prova entra só por dados |
 | 7 | **Jogar com outros** | Conta na nuvem; grupo de 2 a 4; mundo partilhado | Servidor pago: só com o usuário |
 

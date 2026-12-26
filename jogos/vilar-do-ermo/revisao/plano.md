@@ -18,7 +18,7 @@ Decisão do Game designer, 25/12/2026. Fecha [`inventario.md`](inventario.md) co
 
 ---
 
-> **ORDEM QUE VALE (2026-12-26):** a de `d4/mapa.md`, feita com o Diablo 4 estudado por completo. 0 Gravar no vale → 1 golpe que limpa e herói seguro → 2 hordas → 3 árvore livre e telas novas → 4 jogo sem fim → 5 a roda fecha → 6 primeira expansão → 7 jogar com outros. As ordens mais abaixo, neste arquivo, ficam só como história.
+> **ORDEM QUE VALE (2026-12-26):** a de `d4/mapa.md`, feita com o Diablo 4 estudado por completo. 0 Gravar no vale → 1 golpe que limpa e herói seguro → 2 hordas → 3 árvore livre e telas novas → 4 jogo sem fim → 5 a roda fecha → 6 primeira expansão → 7 jogar com outros. As ordens mais abaixo, neste arquivo, ficam só como história. **Usuário, 2026-12-26: a guerra de cidades sai; "eu quero como é no Diablo 4".** Cidade inimiga é fortaleza que se vence uma vez.
 
 ## 1. O jogo numa página
 

@@ -1,5 +1,7 @@
 # Vilar do Ermo: a guerra viva e a Resistência
 
+> **Fora de uso como regra (usuário, 2026-12-26):** a guerra de cidades saiu do jogo. Vale `revisao/d4/mapa.md`. Daqui só se aproveitam acampamentos, esconderijos e emboscadas.
+
 > **O que vale agora (2026-12-25):** vida, mana, cura, moedas, nomes e ordem de construir são os de `livro/` e de `builds.md`; onde aqui se lê calor, tinta, Inverno, trama ou leva, leia vida ou mana, ouro, Tormento, ataque e vaga (`livro/LEIA.md`, "Nomes").
 
 Desenho de 2026-12-24, ainda não construído. Completa `defesas.md` (cidades), `mundo-vivo.md` (lugares) e `builds.md` (árvore e Inverno). O que muda neles está na seção 13. O que muda a cara do mapa, as levas e as tréguas: `eventos.md`.
