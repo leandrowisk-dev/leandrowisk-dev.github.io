@@ -63,3 +63,47 @@ Modelo, pintura, leitura, golpe, mãos e as outras seis ações estão aprovados
 
 ### Para fechar a rodada 2
 Basta a correção 1. Vou rever o `attack` inteiro nas duas versões, os `.fbx`, e confirmar que as outras seis ações não mudaram.
+
+## Rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO
+
+O avental fica pousado na coxa durante toda a pose armada e o bico desapareceu, também no tamanho do jogo. A `death` ganhou vida na pausa, e a mão do `run-loop` já não parece colada à barriga.
+
+### Inspeção do modelo
+- **Inspetor:** sem problemas nas duas versões. 17 079 e 4 929 triângulos, 58 ossos, 4 influências, 5 045 e 832 KB.
+- **Contra o commit eff63bb:** posições, normais, UV, pesos, índices, ossos, material e imagens iguais nos dois `.glb`.
+- **`idle-loop`, `walk-loop`, `hit` e `alert`:** iguais ao commit, 0,0000 mm de diferença em todos os quadros.
+- **`.fbx`:** os dois reimportados, com as sete ações. Todos os quadros batem com o `.glb`: até 0,005 mm na cheia e 0,23 mm na leve.
+- **`_mixamo.fbx`:** 52 ossos, nenhuma ação.
+
+### Correção da rodada 1
+| Meta, `attack` 8 ao 17 | Leve | Cheia | Status |
+|---|---:|---:|---|
+| Barra da frente sobe até 3 cm | desce de 631 a 614 e acaba a 627 mm | desce de 646 a 634 e acaba a 651 mm | ✅ |
+| `sec_saia_FD` até 10° acima da coxa direita | 9 a 10° abaixo | 9 a 10° abaixo | ✅ |
+| Folga da barra à coxa até 13 cm | 97 a 116 mm | 112 a 132 mm | ✅ passa 2 mm só no 10 e 1 no 11; não se vê |
+| Avental por cima, perna por dentro | ✅ | ✅ | nada a furar, de quatro lados e de perto |
+| 18 ao 22 sem salto | ✅ | ✅ | a barra anda 88, 129, 132, 128 e 114 mm por quadro, com o passo |
+
+### Checklist do que mudou
+| Item | Status | Observação |
+|---|---|---|
+| `attack` | ✅ | golpe, tempo e alcance iguais: acerto no 22, a 1,37 m e 1,50 m de altura. O pau não toca corpo, cabeça ou cesto |
+| `death` | ✅ | os ombros sobem até o 32 e largam até o 38, a cabeça cai e liga ao tombo sem paragem. Pose final igual à aprovada: cabeça a 4 e 10 mm do chão, nada suspenso |
+| `run-loop` | ✅ | punho fechado, 2 a 4 cm à frente do peito, sem tocar na roupa em nenhum quadro. O punho dobra 19 a 24° (antes 44 a 46°): mais natural. Emenda de 0,00 mm, pés presos a 2,16 m/s |
+| Textos | ✅ | `animacao.md`, `design.md` e `design.json` descrevem as ações entregues. Ficam os restos abaixo |
+
+**O que olhei.** Na leve, a 42° e de seis lados: todos os quadros de `attack`, `death` e `run-loop`. De perto, nas duas versões: avental armado e mão da corrida. O avental também no tamanho do jogo.
+
+### Observações menores (não bloqueiam)
+- **[Designer]** `design.md`, tabela de âncoras: "olhos quase fechados, recua para ajeitar o cesto" ainda aponta para o `attack` 12 ao 18 e 34. É do golpe antigo.
+- **[Designer]** `design.md` e `design.json` mantêm as peças trocáveis e as 144 figuras; são 36, pela máscara. A câmera já está a 42° em todos.
+- **[Modelador]** `modelo.md`: triângulos, atlas "provisório" e poses do `attack` antigas.
+- **[Materiais]** `materiais.md`: tamanhos de ficheiro antigos.
+- **[Animador]** `death`: o suspiro é pequeno, 8 mm no ombro. No jogo nota-se mais a cabeça a cair.
+- **[Animador]** `run-loop`, cheia: a ponta solta da correia da cintura some-se em parte no avental, no 6 e no 11. Só de perto.
+- **[Animador]** `attack` 20, cheia: risco escuro curto na barra do avental. Já não aparece na pose armada. Só de perto.
+- Continuam aceites da rodada 1: canto do avental a 32 mm no chão no 49 da `death`, `idle-loop` discreto e ombro da leve recortado de perto.
+
+**Não verifiquei:** Godot e Unity; misturas entre ações; a física de mola; os GIFs entregues; as variações de cor em movimento; a cheia em todos os quadros (medida inteira, vista só em quadros escolhidos).

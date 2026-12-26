@@ -26,3 +26,4 @@ Só adulto, e tem de ler como adulto mesmo de longe; sem sangue, sem sexualizaç
 - 2026-12-26: volta da pausa, com a lista do essencial completa. Vai ao Animador; o golpe pode acertar até aos 0,70 s para a pose armada durar 0,30 a 0,50 s.
 - 2026-12-26: sete ações entregues; o Diretor viu as folhas a 42°. Vai ao Revisor.
 - 2026-12-26: Revisor, rodada 1: corrigir o avental, que sobe sozinho na pose armada do golpe; o resto aprovado.
+- 2026-12-26: **APROVADO** na rodada 2; ficha e painel.
