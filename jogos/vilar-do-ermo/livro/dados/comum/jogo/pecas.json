@@ -43,7 +43,6 @@
 },
 "poder_da_conquista": {"etapa": "2", "escolhe_1_de": 3, "primeira_oferta": {"necromante": ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"]}},
 "linhas_maximo": 6,
-"poder": {"_leia": "era nivel 1 a 6. O visual nunca muda com o Poder", "de": 10, "ate": 60, "teto": {"normal": 30, "tormento_1_2": 40, "tormento_3_4": 50, "tormento_5_6": 60}, "cai_ate_abaixo_do_teto": 10, "no_normal_sobe_com": "cada cidade tomada", "ferreiro_soma": 2, "ferreiro_vezes": 5},
-"ferreiro": {"_leia": "etapa B3; preços em ouro escrevem-se lá. ferro por nivel = a cada 10 de Poder. Partem dos preços velhos, por palpite", "desmanchar_da_ferro": {"comum": 1, "magico": 2, "raro": 5, "lendario": 12}, "melhorar": {"poder": 2, "vezes": 5, "ferro_por_nivel": [2, 3, 4, 5, 6]}, "trocar_linha": {"uma_por_peca": true, "ferro_por_nivel": 4, "sobe_pct": 50, "teto_vezes": 4}, "gravar": {"etapa": "2", "ferro_por_nivel": 8, "so_em": ["lendario"]}},
-"bolsa": {"espacos": 24, "bau_na_base": 40}
+"poder": {"_leia": "era nivel 1 a 6. O visual nunca muda com o Poder", "de": 10, "ate": 60, "teto": {"normal": 30, "tormento_1_2": 40, "tormento_3_4": 50, "tormento_5_6": 60}, "cai_ate_abaixo_do_teto": 10, "no_normal_sobe_com": "cada cidade tomada"},
+"ferreiro": {"_leia": "preços, Ferro, melhorias, bolsa e baú estão em ouro.json (etapa B3). Aqui só o que espera a etapa 2", "gravar": {"etapa": "2", "ferro_por_nivel": 8, "so_em": ["lendario"]}}
 }

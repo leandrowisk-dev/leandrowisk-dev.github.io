@@ -18,7 +18,8 @@ Fonte única do que é do jogador: classes, armas, armaduras, joias, atributos, 
 ## Quem manda em quê
 | Assunto | Capítulo | Catálogo em `dados/` |
 |---|---|---|
-| Encaixes, raridade, Poder, lendários, únicos, Ferreiro | [equipamentos](equipamentos.md) | `<classe>/poderes`, `<classe>/unicos`, `comum/poderes`, `comum/jogo/pecas` |
+| Encaixes, raridade, Poder, lendários, únicos | [equipamentos](equipamentos.md) | `<classe>/poderes`, `<classe>/unicos`, `comum/poderes`, `comum/jogo/pecas` |
+| Ouro, Ferro, mercadora, Ferreiro, bolsa e baú | [ouro e mosteiro](ouro-e-mosteiro.md) | `comum/jogo/ouro` |
 | As quatro classes de arma de cada classe, o golpe de cada tipo, a mão esquerda, as pegas | [armas](armas.md) | `<classe>/armas`, `comum/pegas`, `comum/elemento_da_arma` |
 | As armaduras e as famílias de peça | [armaduras](armaduras.md) | `<classe>/armaduras` |
 | Anéis e amuleto | [joias](joias.md) | `comum/jogo/joias` |
@@ -54,6 +55,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada 
 - `python3 livro/conferir.py`: acusa erro nos catálogos e nos capítulos. Só se entrega sem erro.
 - `python3 livro/tabelas.py`: refaz as tabelas dos capítulos a partir dos catálogos.
 - `python3 livro/simular.py`: dano de cada build e a procura do que quebra. Com `--grava`, escreve em `combate.md`.
+- `python3 livro/economia.py`: conta o ouro e o Ferro de uma jornada e acusa o que sair da meta. Com `--grava`, escreve em `ouro-e-mosteiro.md`.
 
 **Classe nova:** uma pasta nova em `dados/`, com o molde de `classes.md`. Nada do que é das outras muda.
 

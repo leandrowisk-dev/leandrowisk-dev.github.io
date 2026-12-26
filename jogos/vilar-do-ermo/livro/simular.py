@@ -153,6 +153,11 @@ def conta(b, nivel, cen):
         l = pecas[s]["linha"]
         fx = PEC["extras"].get("dano_de_elemento_pct" if l.startswith("dano_de_") else "resiste_a_pct" if l.startswith("resiste_a_") else l, {}).get("faixa", [1, 2])
         ex[l] = ex.get(l, 0) + sum(fx) / 2 * q * min(1, m["ext"])
+    for s in ordem:      # família de linha comum (Couro da Cova, Manto de Finados): entra como qualquer linha de peça
+        x = {} if s == "arma" else ARMD[pecas[s]["familia"]]
+        if x and not x["conta"]:
+            for l, v in x["por_nivel"].items(): ex[l] = ex.get(l, 0) + v * il
+    ex["custo_menor_pct"] = min(ex.get("custo_menor_pct", 0), T["custo_menor_pct"])
     geral = max(0, m["ext"] - 1) * 6 * q * 6 * .45
     if nivel >= 20: ex["critico_dano_pct"] = ex.get("critico_dano_pct", 0) + 7 * q; ex["critico_chance_pct"] = ex.get("critico_chance_pct", 0) + 1.7 * q
     # ---- recarga e duração; depois as habilidades, que vêm mais vezes com menos recarga
@@ -253,7 +258,7 @@ def conta(b, nivel, cen):
     gera = gp["mana"] * max(0, 1 + S.g("mana_golpe")) * (1 + min(T["geracao_de_mana_pct"], ex.get("geracao_de_mana_pct", 0) + ln.get("geracao_de_mana_pct", 0) * il + {5: 3, 10: 7}.get(nivel, 12)) / 100)
     ritmo_g = 1 + min(ex.get("velocidade_ataque_pct", 0), T["velocidade_ataque_pct"]) / 100; U_ = BATE[gp["faixa"]]
     bate = lambda ocupa: U_ * max(.25, 1 - ocupa)
-    entra = lambda ocupa: MANA_S.get(nivel, 3) + devolve + bate(ocupa) * ritmo_g / gp["ciclo_s"] * gera
+    entra = lambda ocupa: MANA_S.get(nivel, 3) + S.g("mana_livre_s") + devolve + bate(ocupa) * ritmo_g / gp["ciclo_s"] * gera
     paga = 1.0; tiros = 0.0
     for _ in range(3): paga = min(1, entra(gesto * paga) / gasto) if gasto else 1
     if livres and paga >= 1:      # a conta fecha direta: cada tiro custa a mana dele e o golpe que deixa de sair

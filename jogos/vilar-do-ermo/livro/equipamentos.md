@@ -25,19 +25,9 @@
 9. **Essência** de frio, de fogo, de raio ou de podridão: poderes lendários como os outros, que trocam o elemento de uma habilidade ou dos que ele ergue. Vão em qualquer encaixe.
 10. **Peça única:** tem nome, história e forma própria. **Só uma vestida.** Não se copia. As 6 primeiras ganham modelo; as outras onze ficam no papel.
 11. **Primeira cidade tomada, da etapa 2 em diante:** ele escolhe 1 de 3 lendários, e uma arma de brasa ou de geada.
-12. **Ferreiro,** Rui, no mosteiro, etapa B3. Duas moedas: ouro e Ferro. Nada falha:
-
-| Ação | Faz | Ferro |
-|---|---|---|
-| **Desmanchar** | Dá Ferro; o poder lendário fica no Livro | |
-| **Melhorar** | +2 de Poder, até cinco vezes, sem passar do teto da dificuldade | 2, 3, 4, 5, 6 a cada 10 de Poder |
-| **Trocar linha** | Troca uma linha por 1 de 3; ou o atributo pelo outro do encaixe. Sempre a mesma linha da peça | 4 a cada 10 de Poder, +50% a cada vez |
-| **Gravar** (etapa 2) | Põe um poder do Livro numa peça Lendária | 8 a cada 10 de Poder |
-
-   Os preços em ouro escrevem-se na B3. Os de Ferro são palpite.
+12. **Ouro, Ferro, Ferreiro, mercadora, bolsa e baú:** [ouro e mosteiro](ouro-e-mosteiro.md). **Gravar** (etapa 2) põe um poder do Livro numa peça Lendária, por 8 de Ferro a cada 10 de Poder; desmanchar um Lendário deixa o poder dele no Livro.
 13. **Comparar:** linha a linha, "+5 dano, −10 vida". Sem nota nem seta. Poder que não serve à build aparece cinza, com o motivo.
-14. **Bolsa de 24,** com ordenar, trancar e "desmanchar os comuns"; baú de 40 no mosteiro.
-15. **Peça guardada nunca perde número.** Mudam de aspecto só as de nível 2 e as do Claustro.
+14. **Peça guardada nunca perde número.** Mudam de aspecto só as de nível 2 e as do Claustro.
 
 ## O que não faz
 - Peça não dá habilidade: isso é da árvore.

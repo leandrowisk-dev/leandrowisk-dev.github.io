@@ -189,7 +189,7 @@ def linhas_e_ficha():
         for k, x in catalogo(c, "armas").items():
             if x.get("tiro"): v = f"{x['golpe']['combo'][0]:g}".replace(".", ","); ver(v + " no centro" in x["efeito"] and f"| {v} vez o dano base" in (AQUI / "armas.md").read_text(), c, k, "o texto não diz o dano do tiro que está nos dados:", v)
 # ================= capítulos
-CAP = "LEIA classes equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
+CAP = "LEIA classes ouro-e-mosteiro equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
 VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|[Cc]alor|[Cc]olher|[Cc]olhe|[Rr]ubricas?|Scriptorium|Transbordo|Tinta|Simples|Marcad[oa]|Lavrad[oa]|Relíquia|[Ii]nvernos?|Vigílias|Necrológio|Dobre|Chão frio|[Ee]mprestados?|[Ss]elos?|Saber|Vigor)\b"
 TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
@@ -225,7 +225,7 @@ def capitulos():
         s = p.read_text(); limpo = re.sub(r"<!-- (\w+) -->.*?<!-- FIM \1 -->", "", s, flags=re.S)
         if n not in ("LEIA", "classes"):
             for q in PARTES: ver(q in s, n + ".md", "sem a parte", q)
-        ver(len(limpo) <= (11000 if n in ("LEIA", "classes", "combate") else 8000), n + ".md", "passou do tamanho:", len(limpo))
+        ver(len(limpo) <= (13000 if n == "ouro-e-mosteiro" else 11000 if n in ("LEIA", "classes", "combate") else 8000), n + ".md", "passou do tamanho:", len(limpo))
         corpo = limpo.split("<!-- GLOSSARIO -->")[0]
         for x in re.finditer(VELHOS, corpo): ver(False, n + ".md", "nome antigo:", x.group(0), "|", corpo[max(0, x.start() - 30):x.end() + 20].replace("\n", " "))
         for l in re.findall(r"\]\(([^)#]+)\)", s):
@@ -239,7 +239,10 @@ def capitulos():
                     if frase.get(t, n) != n: ver(False, "a mesma regra em", frase[t] + ".md e", n + ".md:", t)
                     frase.setdefault(t, n)
 def em_dia():
-    import tabelas
+    import economia, tabelas
+    ruim, T = economia.main(cala=True); s = (AQUI / "ouro-e-mosteiro.md").read_text()
+    for r in ruim: ver(False, "economia:", r)
+    for a, t in T.items(): ver(f"<!-- {a} -->\n{t}\n<!-- FIM {a} -->" in s, "ouro-e-mosteiro.md: tabela velha. Rode livro/economia.py --grava")
     for n in tabelas.BLOCOS: ver((AQUI / (n + ".md")).read_text() == tabelas.novo(n), n + ".md: tabela velha. Rode livro/tabelas.py")
 if __name__ == "__main__":
     quais = [c for c in classes() if c in sys.argv] or classes()

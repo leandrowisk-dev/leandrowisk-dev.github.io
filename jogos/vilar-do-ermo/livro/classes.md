@@ -23,8 +23,8 @@ Seis vilões do mesmo vale, no outono de 1350, dois anos depois da peste. Todos 
 | **Nós da árvore** | 158 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 | 0 / 110 |
 | **Classes de arma** | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
 | **Tipos de arma** | 9 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
-| **Armaduras** | 7 / 6 | 3 / 6 | 2 / 6 | 2 / 6 | 2 / 6 | 3 / 6 |
-| **Famílias de peça** | 15 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
+| **Armaduras** | 8 / 6 | 3 / 6 | 2 / 6 | 2 / 6 | 2 / 6 | 3 / 6 |
+| **Famílias de peça** | 20 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 | **Poderes lendários (com os comuns)** | 63 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 | 13 / 40 |
 | **Peças únicas** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
 | **Builds** | 17 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 | 0 / 12 |
