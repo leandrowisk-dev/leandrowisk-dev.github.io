@@ -289,3 +289,5 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Gigante do Ossário, em desenho (etapa 4):** o arco lê-se como portal, não como gigante. Pedidas duas formas para o usuário escolher: A, o arco; B, gigante de tronco curvado e braços compridos (a que recomendamos). Tempos: `spawn` com 1ª pisada em 1,40 s, baques em 0,70 e 2,20 s na volta de 3 s, efeito da Ultimate em 0,90 s.
   - **Do nosso lado:** pontilhar o gigante quando houver alguém tapado atrás dele; ao pisar, nunca a menos de 30° de estar de lado para a câmera.
 - **Em curso lá:** Mécia, que não luta (modelo).
+
+- **Comuns para horda (conversa de 2026-12-26, sem pedido fechado):** o outro estúdio propõe uma família por ambiente: um corpo, 6 variações de silhueta, 2 ou 3 cores, 1 500 a 2 000 triângulos, cerca de 25 ossos, um atlas, ações parado, andar, golpe e duas mortes. Estimativa deles. Fecha-se depois da prova em `horda/`, com triângulos, ossos, formato da animação e quem são. O conceito passa pelo usuário antes do modelo.
