@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2026-12-26T02:21:38+00:00",
-      "estado": "em_andamento",
-      "nota": "Cajado já atira; agora a vila responde a quem atira"
+      "estado": "concluido",
+      "nota": "Ficha, raridades, Guarda e resposta da vila prontas",
+      "fim": "2026-12-26T05:46:22+00:00"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
@@ -28,11 +29,10 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     },
     "testador": {
-      "inicio": "2026-12-25T07:56:38+00:00",
-      "estado": "concluido",
-      "nota": "391 testes sem falha; 60 jornadas do robô, nenhuma travou",
-      "fim": "2026-12-25T23:35:32+00:00"
+      "inicio": "2026-12-26T05:46:23+00:00",
+      "estado": "em_andamento",
+      "nota": "Teste completo da versão nova"
     }
   },
-  "atualizado": "2026-12-26T02:21:38+00:00"
+  "atualizado": "2026-12-26T05:46:23+00:00"
 }

@@ -533,7 +533,7 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 4. A esquiva apertada antes do acerto evita o golpe, 20 vezes em 20; durante a recarga, o botão mostra que não pode.
 5. O piloto mediano bebe 1 a 4 poções no Casal e 5 a 12 em Vilar e Pedralva, no Normal, e chega ao chefe com pelo menos uma. (Era 2 a 5 em todas. Medido na B1a: com 2 a 5 ninguém morria. A poção volta sozinha em 30 s, por isso beber muito é jogar bem, não é gastar; o que conta é chegar ao chefe com uma.)
 6. Em 1280 × 720 e em telas mais compridas, nenhum botão encosta em outro nem sai da tela.
-7. As mortes por vale do iniciante não sobem em relação à etapa 1; as do mediano ficam entre 0,3 e 1,2.
+7. As mortes por vale do iniciante não sobem em relação à etapa 1; as do mediano ficam entre 0,3 e 1,2. **Aberto na B1b (2026-12-26):** o piloto mediano fica perto de 0,1, embora perca 148% da vida em Pedralva e beba 3 poções (antes 100%). Mais dano e poção mais lenta não mudaram nada, medido. Fecha-se na B2: Normal fica assim e o aperto vem na dificuldade acima.
 8. Vestir uma peça muda a ficha exatamente no que a comparação prometeu.
 9. Um jogo salvo antes abre com os mesmos números; só mudam de aspecto as peças de nível 2 e as Do Claustro.
 10. Trocar a dificuldade muda a vida e o dano deles nos valores escritos, e nada muda sozinho depois.

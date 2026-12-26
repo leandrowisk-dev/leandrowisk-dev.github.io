@@ -1,6 +1,6 @@
 extends Jeito
-## Chefe que não alcança ninguém há uns segundos corre para o Venâncio, em linha reta: é a resposta dele a quem só atira de longe.
-## A faixa no chão segue o alvo, trava, e aí ele vai. Um passo de lado ou a esquiva livram; o primeiro em que ele bate o para.
+## Chefe que há uns segundos não tem o Venâncio perto corre para ele, em linha reta: é a resposta a quem só atira de longe.
+## A faixa no chão segue o alvo, trava, e aí ele vai. Um passo de lado ou a esquiva livram. Os mortos no caminho levam o golpe e são afastados; só o Venâncio o para.
 ##
 ## Vem por cima do jeito de lutar que ele já tem: o `Campones` pergunta aqui antes de tudo. Números em regras.json, `investida`.
 
@@ -9,7 +9,7 @@ const FILA := "investida"
 const ANDOU := 0.3
 
 var _r: Dictionary = Dados.tabela("regras")["investida"]
-## Há quanto tempo ninguém está perto dele.
+## Há quanto tempo o Venâncio não está perto dele. Os mortos não contam: estão sempre em cima do chefe, e ele nunca corria.
 var _so := 0.0
 ## Do anúncio até correr. Abaixo de zero, corre.
 var _aviso := 0.0
@@ -30,7 +30,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 		else:
 			_correr(c, delta)
 		return true
-	_so = 0.0 if not c.na_luta() or _alguem_perto(c) else _so + delta
+	_so = 0.0 if not c.na_luta() or c.distancia(c.partida.heroi_perto(c.position)) < float(_r["perto_m"]) else _so + delta
 	if _so < float(_r["sem_ninguem_s"]) or not c.pode_investir():
 		return false
 	var alvo := c.partida.heroi_perto(c.position)
@@ -74,8 +74,12 @@ func _correr(c: Campones, _delta: float) -> void:
 	var parou := _passo > 0.0 and andou < _passo * ANDOU
 	_onde = c.position
 	var bateu := _no_caminho(c)
-	if bateu and not c.ferir(bateu):
+	var acertou := bateu != null and c.ferir(bateu)
+	if bateu and not (acertou and c.partida.e_heroi(bateu)):
 		_livres.append(bateu)
+		if acertou and is_instance_valid(bateu):
+			var lado := signf((bateu.position - c.position).dot(c.global_basis.x))
+			bateu.empurrar(c.global_basis.x * (lado if lado != 0.0 else 1.0) * float(_r["empurra_m"]))
 		bateu = null
 	if bateu:
 		bateu.empurrar(c.global_basis.z * float(_r["empurra_m"]))
@@ -98,11 +102,3 @@ func _no_caminho(c: Campones) -> Lutador:
 		if melhor == null or c.distancia(l) < c.distancia(melhor):
 			melhor = l
 	return melhor
-
-
-func _alguem_perto(c: Campones) -> bool:
-	var ate := float(_r["perto_m"])
-	for l: Lutador in c.get_tree().get_nodes_in_group(Lutador.GRUPO):
-		if c.rival(l) and c.distancia(l) < ate:
-			return true
-	return false

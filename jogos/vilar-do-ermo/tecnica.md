@@ -188,7 +188,7 @@ e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que a
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
 - **Inimigo que luta diferente** (Capataz, Rezadeira, Almotacé, Caseira, animais entram assim):
-  0. Quem atira de longe tem resposta: `defesas.json` → `quem_atira` põe uma Garça por quarteirão (menos no Casal); `regras.json` → `investida`; e tiro acorda o bando inteiro.
+  0. Quem atira de longe tem resposta: `defesas.json` → `quem_atira` põe uma Garça por quarteirão (menos no Casal); `regras.json` → `investida` (só conta a distância ao Venâncio; atravessa os mortos, que levam o golpe); e tiro acorda o bando inteiro.
   1. Ficha em `regras.json` com `"jeito": "nome"`. O jogo abre `jogo/jeitos/jeito_nome.gd` (`extends Jeito`). Sem o campo, luta como todos.
   2. No arquivo, só as perguntas que mudam: `pensar` (solto na luta), `na_vaga` (com lugar numa linha), `golpear`, `acertar`, `pegou`, `marco`.
      Do `Campones` servem `segurar_pose`, `ate_acertar`, `ate_travar`, `pausa`, `ferir`, `quem_leva`, `andar_ate`, `para_longe`.

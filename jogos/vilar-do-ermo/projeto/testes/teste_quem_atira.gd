@@ -65,7 +65,7 @@ func teste_a_esquiva_livra_da_investida() -> void:
 	await fechar()
 
 
-func teste_quem_se_poe_no_caminho_para_a_investida() -> void:
+func teste_o_morto_no_caminho_leva_e_nao_para_a_investida() -> void:
 	await abrir()
 	var l := Lacaio.novo(p, p.frade.position + Vector3(0, 0, 2.0), false)
 	p.add_child(l)
@@ -76,28 +76,39 @@ func teste_quem_se_poe_no_caminho_para_a_investida() -> void:
 	var c := _chefe("estevao", 6.0)
 	await _ate_investir(c)
 	await jogar(1.8)
-	igual(p.frade.vida, p.frade.vida_maxima, "o Venâncio está coberto")
+	confere(p.frade.vida < p.frade.vida_maxima, "chega ao Venâncio na mesma")
 	confere(not is_instance_valid(l) or l.vida < l.vida_maxima, "o morto levou")
 	await fechar()
 
 
-func teste_com_um_morto_ao_pe_o_chefe_nao_investe() -> void:
+## Defeito: os mortos estão sempre em cima do chefe, e assim ele quase nunca corria.
+func teste_com_um_morto_ao_pe_o_chefe_investe_na_mesma() -> void:
 	await abrir()
-	var c := _chefe("estevao", 7.0)
-	c.velocidade = 0.0
+	var c := _chefe("estevao", 6.0)
 	var l := Lacaio.novo(p, c.position + Vector3(2.5, 0, 0), false)
 	p.add_child(l)
 	p.lacaios.append(l)
 	var t := 0.0
-	while t < 5.0:
+	while t < 8.0 and c.estado != Campones.Estado.INVESTE:
 		l.vida = l.vida_maxima
-		p.frade.position = c.position + Vector3(0, 0, 7)
+		c.position = p.frade.position + Vector3(0, 0, -6)
 		l.position = c.position + Vector3(2.5, 0, 0)
-		confere(c.estado != Campones.Estado.INVESTE, "não corre com um morto ali")
-		if c.estado == Campones.Estado.INVESTE:
-			break
 		await passos(1)
 		t += 1.0 / 60.0
+	igual(c.estado, Campones.Estado.INVESTE, "corre")
+	await fechar()
+
+
+func teste_com_o_venancio_ao_pe_o_chefe_nao_investe() -> void:
+	await abrir()
+	var c := _chefe("estevao", 3.0)
+	var t := 0.0
+	while t < 5.0 and c.estado != Campones.Estado.INVESTE:
+		p.frade.vida = p.frade.vida_maxima
+		c.position = p.frade.position + Vector3(0, 0, -3)
+		await passos(1)
+		t += 1.0 / 60.0
+	confere(c.estado != Campones.Estado.INVESTE, "luta de perto")
 	await fechar()
 
 
