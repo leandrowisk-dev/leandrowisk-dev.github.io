@@ -15,7 +15,7 @@ o cesto, o avental, a correia que dá duas voltas.
 - **Proporção:** 1,68 m, ~7,4 cabeças, mãos grandes. Lê como homem feito: maxilar marcado, ombro de adulto, pescoço com maçã.
 - **Assimetria:** pau em diagonal da anca direita ao ombro esquerdo; nó da correia à esquerda; varas a tombar para a direita.
 
-| Parte, câmera a 52° | A 64 px | A 100 px | Se não aparecer |
+| Parte, câmera a 42° | A 64 px | A 100 px | Se não aparecer |
 |---|---|---|---|
 | Cesto | 20 × 13 px a boca; 20 × 17 px a parede, de costas | 31 × 20 px | clarear o aro |
 | Varas | 5 riscas de 2 px | 3 px cada | reduzir para 4 e engrossar |
@@ -162,7 +162,7 @@ Ocupa 0,91 m de lado, 320 à frente e 410 atrás.
 
 Velocidade no jogo (calculada pelo passo): **1,11 m/s** a andar, **2,16 m/s** a correr. Em ciclo, nada passa de 600 à frente.
 
-### `attack`: pancada de cima, de olhos quase fechados (acerto no 18 = 0,57 s)
+### `attack`: pancada de cima, de olhos quase fechados (acerto no 22 = 0,70 s; pose armada segura de 0,23 a 0,53 s; ver `animacao.md`)
 | Quadros | O que acontece | Onde |
 |---|---|---|
 | 1–6 | primeiro passo curto, 120 | |

@@ -40,7 +40,7 @@ Brás Carvalhal, "o Lasca" — aprendiz de carpinteiro de carros, 23 anos, 1,68 
    ainda não lhe serve.
 
 ## Como luta
-Espera que outro ataque primeiro e entra logo atrás. Dois passos curtos, uma pancada de cima, a duas mãos (0,57 s), com os
+Espera que outro ataque primeiro e entra logo atrás. Dois passos curtos, uma pancada de cima, a duas mãos (0,70 s), com os
 olhos quase fechados, e recua para ajeitar o cesto. Sozinho, hesita; ao lado do Capataz, bate mais seguido. O peso às costas puxa-o
 para trás quando leva um golpe, e é assim que cai: sentado, contra o cesto.
 
