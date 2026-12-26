@@ -20,9 +20,15 @@
     },
     "materiais": {
       "inicio": "2026-12-25T21:27:05+00:00",
+      "estado": "concluido",
+      "nota": "Pintura aceita: capinha barro, pó da estrada, faca de ferro",
+      "fim": "2026-12-26T00:19:18+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-26T00:19:18+00:00",
       "estado": "em_andamento",
-      "nota": "Pintura"
+      "nota": "Sete ações; a corrida é a principal"
     }
   },
-  "atualizado": "2026-12-25T21:27:05+00:00"
+  "atualizado": "2026-12-26T00:19:18+00:00"
 }
