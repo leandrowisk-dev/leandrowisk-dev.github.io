@@ -572,3 +572,6 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 
 ## Decisão do usuário em 2026-12-26: o jogador monta a build
 "Quem vai montar é o jogador, cada um vai jogar de um jeito." As seis builds prontas saem do jogo e ficam só como pilotos das medidas. A árvore é redesenhada em `arvore-livre.md`, com o esqueleto do Diablo 4 atual e as pedras-chave do Path of Exile 2. **Ordem:** Gravar no vale → dificuldade do Normal → **árvore livre** → 2v (Varinha) → B4 e o resto como estava.
+
+## Interface nova (usuário, 2026-12-26)
+"Totalmente confusa, muito feia, sem coerência, sem capricho e genérico." A atual foi feita pelos programadores e passa a provisória. O Designer de interface faz três direções visuais em `interface/`, só imagens; o usuário escolhe; depois a árvore livre já nasce no estilo escolhido e as outras telas são refeitas. Até lá, nenhuma tela nova além do necessário.

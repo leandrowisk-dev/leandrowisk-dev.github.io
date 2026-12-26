@@ -43,7 +43,12 @@
       "estado": "concluido",
       "nota": "Explosão da Ultimate, letra maior e menos memória de vídeo",
       "fim": "2026-12-26T16:27:00+00:00"
+    },
+    "interface": {
+      "inicio": "2026-12-26T23:07:58+00:00",
+      "estado": "em_andamento",
+      "nota": "Interface nova: três estilos para você escolher"
     }
   },
-  "atualizado": "2026-12-26T23:07:01+00:00"
+  "atualizado": "2026-12-26T23:07:58+00:00"
 }
