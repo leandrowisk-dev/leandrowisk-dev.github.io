@@ -87,7 +87,7 @@ Pintada de novo a 512, a partir da malha leve: sem trama fina, com as manchas e 
 | `bras-carvalhal_leve.glb` | 468 | 483 |
 | `bras-carvalhal_leve.fbx` | 827 | 506 |
 
-Ainda sem as ações. A máscara fica fora do `.glb`: mais 25 KB na leve e 221 na cheia.
+Tamanhos de antes das ações; os de agora estão no `animacao.md`. A máscara fica fora do `.glb`: mais 25 KB na leve e 221 na cheia.
 
 ## Reaplicar ou trocar
 ```

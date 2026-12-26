@@ -47,7 +47,7 @@ Realistic 3D game character render, strict T-pose, body fully upright, arms stra
 ## 7. Câmera do jogo
 *O teste mais importante: visto de cima, pequeno, com variações.*
 ```
-Isometric action RPG screenshot, camera 52 degrees above, dark stone floor (#2A2D38), five small journeymen in a group. [DNA]. Same shape for all: a dark-mouthed square behind a bare head and a pale diagonal staff. Tunic colours change (brown, straw, wool grey) and so does the basket load: spokes, tool handles, rope coil, boards.
+Isometric action RPG screenshot, camera 42 degrees above, dark stone floor (#2A2D38), five small journeymen in a group. [DNA]. Same shape for all: a dark-mouthed square behind a bare head and a pale diagonal staff. Tunic colours change (brown, straw, wool grey) and so does the basket load: spokes, tool handles, rope coil, boards.
 ```
 
 ## Negative prompt
