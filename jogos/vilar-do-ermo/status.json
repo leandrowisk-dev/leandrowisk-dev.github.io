@@ -1,9 +1,9 @@
 {
   "etapas": {
     "diretor": {
-      "inicio": "2026-12-26T23:21:51+00:00",
+      "inicio": "2026-12-26T23:33:36+00:00",
       "estado": "em_andamento",
-      "nota": "Estudando o Diablo 4 inteiro, sistema por sistema"
+      "nota": "Diablo 4 estudado por completo e plano refeito em oito etapas. Em curso: lendários no vale, prova da horda, árvore livre e três estilos de tela"
     },
     "designer": {
       "inicio": "2026-12-26T23:21:51+00:00",
@@ -50,5 +50,5 @@
       "nota": "Interface nova: três estilos para você escolher"
     }
   },
-  "atualizado": "2026-12-26T23:21:51+00:00"
+  "atualizado": "2026-12-26T23:33:36+00:00"
 }
