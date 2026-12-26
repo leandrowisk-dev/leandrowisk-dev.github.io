@@ -518,3 +518,43 @@ Tudo visto a 42°, a câmera do jogo.
 
 **Como olhei.** Leve, a 42°, lente de 32°. `shroud` e `pit` de seis lados, quadros 3–30 e 3–38, com o castiçal; as outras armas em 12 instantes. As dez ações declaradas no pior quadro, com a arma 0, de perto e a 11 mm por pixel, antes e depois. Misturas: 12 instantes por linha e por sentido. Cheia: 9 instantes. Cruzamentos por computador em todos os quadros das ações de arma comprida, com as armas 0, 2 e Foice.
 **Não verifiquei:** as armas 1, 3 e 6 fora de `shroud` e `pit`; as dez ações declaradas com imagem em todos os quadros; `drink` e `drink_run`; a cópia das ações que outro agente está a alterar; engine nenhuma.
+
+## Livro proibido, 11 ações — 2026-12-26
+
+**Veredito:** CORREÇÕES. Uma só obrigatória, na `book_page`. As outras dez ações passam.
+
+| Item | Status | Observação |
+|---|---|---|
+| Braço, punho e mão esquerdos | ✅ | Nada torcido nem solto, de seis lados e de perto. A torção fica dentro da manga, também na `dash_book` e na `death_book`. A palma assenta na capa e a tira passa por cima da mão |
+| Mão direita em repouso | ✅ | Aberta, dedos um pouco dobrados, punho a 7°. Parece natural |
+| "Segura um livro aberto e conjura" | ✅ | Lê-se dos seis lados. A 270° o capuz tapa meia página, sem estragar |
+| `book_command` e `book_cast` | ✅ | Distinguem-se dos seis lados: uma abre para o lado, a outra sobe acima da cabeça |
+| `book_page` | ❌ | De frente não se vê o golpe. Ver a correção |
+| `dash_book`, `hit_book`, `death_book` | ✅ | Leem-se como as originais. O livro cai de páginas para baixo, com a mão em cima |
+| Beber, parado, a andar e a correr | ✅ | Com o frasco na mão certa. Capuz do Manto igual ao da `drink` já aprovada |
+| `book_*` por cima de andar e correr | ✅ | Sem quebra na cintura, braços inteiros, livro fora da saia e do capuz |
+| Emendas e misturas | ✅ | Ciclos fecham a 0,0 mm; as `book_*` começam e acabam no parado a 0,0 mm. Medi 21 trocas com 0,10 s: a mão direita anda até 442 mm por quadro (542 se morrer a meio da `book_cast`), contra 382 na `book_cast` sozinha. Uma sequência vista de frente, sem saltos nem poses partidas |
+| Corpo e pés | ✅ | Ciclos iguais aos `*_light-loop` a 0,0 mm. Na `dash_book`, `hit_book` e `death_book` os pés diferem no máximo 7 mm, no quadro 2 |
+| Livro nas roupas | ✅ | Zero cruzamentos com capuz, peito e pernas nos sete kits, em `book_*`, `hit_book`, `dash_book`, `walk_book-loop` e `run_book-loop`. No corpo, só um toque, na `hit_book` 5 |
+| Ficheiro | ✅ | As 24 ações antigas iguais, bit a bit, às do commit 5b2e4ef. 35 ações, nomes e durações certos. Nenhum caminho de máquina novo |
+| Versão cheia | ✅ | 9 ações, um instante cada, três lados: igual à leve |
+
+### Correção obrigatória
+1. **[Animador]** `book_page`, quadros 11 a 15, câmera a 0° (e fraca a 315°). No instante do efeito a ponta dos dedos fica, no ecrã, a **2 cm** de onde está em repouso (4 cm aos 0,40 s). A 315° são 18 cm, mas o braço quase não muda de desenho. Vê-se a mão tocar a página e voltar; o disparo parece o parado, com todos os kits. Não chega para o golpe mais repetido: o clarão sairia de uma mão parada. A `wand_1`, aprovada, desloca 27 cm de frente.
+   → Levantar o braço cerca de 15° e abri-lo cerca de 15° para a direita dele, só no `RightArm`, entre os 0,15 e os 0,75 s, com o máximo de 0,35 a 0,45 s. Ponta dos dedos perto de **(−0,31; 1,54; 0,75)** no efeito, em vez de (−0,16; 1,28; 0,79). Experimentei numa cópia: 29 cm de frente e 20 a 56 cm nos outros cinco lados, sem a mão andar mais depressa (157 mm por quadro, como agora). De frente passa a ver-se o braço a apontar.
+   → **Aceite quando:** a ponta dos dedos fica a 20 cm ou mais do repouso, no ecrã, aos 0,35 s, nos seis lados. Manter tempos, a passagem pela página e o braço abaixo da altura da `book_cast` (1,90 m). Rever a repetição aos 0,60 s, as entradas de `book_command` e `book_cast`, e o ponto do efeito em `animacao.md`. Arquivo: `acoes_livro.py`.
+
+### O que o autor declarou: nota-se no jogo?
+- **Manga na saia** (`dash_book`; `book_cast` a correr): não. Parece a manga pousada na saia, também no `cova_t1`.
+- **Romeira do Manto no braço** (`book_command` 6 a 11): não. O debrum passa por cima do braço como pano.
+- **Vidro e dedos no capuz ao beber:** não. O capuz abre e a mão entra pela boca.
+- **Corrente espetada na `death_book`:** pouco. De 180° a 270° é um risco fino em pé atrás do livro. De frente não se vê.
+
+### Observações menores (não bloqueiam)
+1. **[Animador]** `book_cast` 8 a 12, a 315°: a mão levantada tapa a cara e lembra "mão na testa" durante 0,15 s. Abrir a mão uns 10 cm para fora resolvia.
+2. **[Animador]** `death_book`: o terço fica esticado e rígido no ar, de 78 a 83. Só de perto.
+3. **[Animador]** `animacao.md` diz que as de beber começam no `idle_book-loop`. A `drink_run_book` começa e acaba no quadro 1 do `run_book-loop`, e está certo assim. Corrigir o texto.
+4. **[Props]** `kits/LEIA.md` dá 41 mm entre o livro e as peças do braço em todos os kits. Com o `cova_t1` a luva esquerda cruza a tira e a capa em todos os quadros. Não se vê a 42°. Corrigir a tabela.
+
+**Como olhei.** Leve, a 42°, lente de 32°, seis lados, kit 0: todos os quadros de andar, correr e `hit_book`; 1 a 24 da `dash_book`, `book_command` e `book_cast`; na `book_page` todos até ao 24 a 0°, 45° e 315°, e um em cada dois nos outros lados; na `death_book` um em cada três. De perto, as mãos e os quadros declarados. Por cima de andar e correr: 11 instantes, 2 fases e 3 lados por ação, com `t1`, `manto_t1` ou `cova_t1`. Números refeitos por mim a partir do ficheiro, não copiados do autor.
+**Não verifiquei:** os sete kits com imagem em todas as ações; imagem de todos os quadros do `idle_book-loop` (12 instantes), da `death_book` e do fim das `book_*`; as trocas com imagem fora de uma sequência de frente; as profundidades em mm da manga e do capuz; cruzamentos medidos na `death_book` e ao beber; o frasco verdadeiro (usei um volume de prova); engine nenhuma.
