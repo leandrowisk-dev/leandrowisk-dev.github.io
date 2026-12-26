@@ -2,7 +2,7 @@
 
 - **Data:** 2026-12-24.
 - **Origem:** encomenda do Estúdio de Jogos para Vilar do Ermo, `jogos/vilar-do-ermo/encomendas.md` (branch do Estúdio de Jogos), seção D, nº 25. Hoje o jogo usa um camponês disfarçado no lugar dele.
-- **Quem:** aprendiz adulto, 23 anos, 1,68 m, magro, que segue o Capataz com as ferramentas às costas. Prioridade 5 de 8.
+- **Quem:** aprendiz adulto, 23 anos, 1,68 m, magro, que segue o Capataz com as ferramentas às costas.
 - **Papel:** inimigo do necromante Venâncio Cardo, o vilão. Fraco e numeroso, aparece repetido na tela.
 - **Entrega:** humano realista, esqueleto Mixamo, `.glb` e `.fbx`, versão cheia (até 18 mil triângulos) e leve.
 - **Versão leve (a mais usada):** até 5.000 triângulos, uma malha, um material, textura 512, até 64 ossos, `_leve.glb` até 1,2 MB.
@@ -23,3 +23,4 @@ Só adulto, e tem de ler como adulto mesmo de longe; sem sangue, sem sexualizaç
 - Para o fim: antebraço esquerdo à frente da cara ao armar o golpe (Animador); escuro por dentro da túnica com ele deitado de lado; faces invertidas em `props._fita`.
 - 2026-12-25: pintura aprovada pelo Diretor, cheia e leve. Variações de cor por máscara (36 combinações), por provar no Godot. Vai ao Animador.
 - 2026-12-25: em pausa (o jogo ainda não o precisa). Ações escritas em `animacao.py`, nenhuma acabada; estado e próximo passo em `animacao.md`.
+- 2026-12-26: volta da pausa, com a lista do essencial completa. Vai ao Animador; o golpe pode acertar até aos 0,70 s para a pose armada durar 0,30 a 0,50 s.
