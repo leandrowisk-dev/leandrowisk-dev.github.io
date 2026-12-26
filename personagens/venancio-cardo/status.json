@@ -43,8 +43,9 @@
     },
     "animador": {
       "inicio": "2026-12-26T01:10:19+00:00",
-      "estado": "correcao",
-      "nota": "Haste a atravessar o capuz em Manto e Vala"
+      "estado": "concluido",
+      "nota": "Haste livre do capuz em shroud e pit",
+      "fim": "2026-12-26T03:55:59+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -52,6 +53,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T03:44:07+00:00",
+  "atualizado": "2026-12-26T03:55:59+00:00",
   "rodada": 17
 }

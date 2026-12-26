@@ -104,8 +104,8 @@ esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,6 MB) e servem no c
 | `attack_2` | 29 | 0,97 s | **0,20 s** (q 7) | cabeça do cajado | 0,37 s (q 12, **emenda**) | revés quase horizontal, da esquerda para a direita; entra o pé D |
 | `attack_3` | 36 | 1,20 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | o mais forte: volta inteira para a direita sobre a bola do pé E, o pé D crava à frente no golpe; a saia abre e chega depois |
 | `breath` | 36 | 1,20 s | **0,45 s** (entre q 14 e 15) | boca | 0,80 s (q 25) | enche o peito para trás e curva-se a soprar por cima da palma E, que fica sob o queixo |
-| `pit` | 42 | 1,40 s | **0,70 s** (q 22) | ponta de baixo do cajado, no chão | 0,93 s (q 29) | as duas mãos erguem o cajado a prumo e cravam-no à frente, com os joelhos a dobrar; olha para baixo |
-| `shroud` | 34 | 1,13 s | **0,40 s** (q 13) | peito | 0,67 s (q 21) | abre o braço E e fecha a manga diante do rosto; recua o pé D, encolhe-se e planta o cajado junto do corpo |
+| `pit` | 42 | 1,40 s | **0,70 s** (q 22) | ponta de baixo do cajado, no chão | 0,93 s (q 29) | as duas mãos erguem o cajado a prumo e cravam-no à frente, com os joelhos a dobrar; apoia-se nele, com a haste a pender para a frente, e olha para baixo |
+| `shroud` | 34 | 1,13 s | **0,40 s** (q 13) | peito | 0,67 s (q 21) | abre o braço E e fecha a manga diante do rosto; recua o pé D, encolhe-se e planta o cajado à frente do ombro direito |
 | `harvest` | 42 | 1,40 s | **0,40 s** (q 13) | mão esquerda | 0,93 s (q 29) | estende a mão E baixa, palma para o chão, e puxa devagar até ao peito; nunca fecha o punho |
 | `shovel_smash` | 38 | 1,27 s | **0,45 s** (entre q 14 e 15) | lâmina da pá (`arma_t1`) | 0,85 s (repete) | ergue a pá por trás do ombro a duas mãos, segura, e desce-a de chapa com o passo do pé E |
 | `snuff` | 32 | 1,07 s | **0,35 s** (entre q 11 e 12) | em volta dele, 3 m | 0,60 s (q 19) | inclina o castiçal (`arma_t2`) para a frente do rosto, varre as velas com a manga E e fica curvado, de braços abertos |
@@ -171,6 +171,19 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 - O primeiro quadro do `attack_2` e o do `attack_3` mudaram com o q 12 do golpe anterior, porque são a mesma pose. **Troque as três juntas.**
 - Folga da arma ao braço esquerdo, com o castiçal, a Foice e a arma 6: 156 mm no `attack_1` (q 4), 361 no `attack_2`, 362 no `attack_3`,
   283 no `attack_blade`, 77 no `scythe_spin` (q 20; com a Foice, 102).
+
+**A haste e o capuz do Manto de Finados** (`pit` e `shroud`)
+- O capuz avança muito à frente do rosto. Nestas duas ações a haste passa por fora dele: nenhum cruzamento, medido a cada meio quadro.
+
+  | Menor folga ao `cabeca_manto_t1` (leve) | Armas 0, 1 e 3 | Castiçal (2) | Arma 6 | Foice |
+  |---|---|---|---|---|
+  | `shroud` | 41 mm (q 16) | 41 mm (q 16) | 31 mm (q 24) | 42 mm (q 13) |
+  | `pit` | 34 mm (q 27) | 32 mm (q 26) | 24 mm (q 5 e meio) | 33 mm (q 26 e meio) |
+
+- `shroud`: a mão e o cajado ficam 10 cm mais à frente e à direita, e a cabeça levanta 5°. `pit`: a ponta crava no mesmo sítio e no mesmo
+  instante; a haste entra por fora do capuz (q 4 a 7), bate a 6° do prumo e deita-se até 8° enquanto ele se apoia; a cabeça levanta 6 a 9° e
+  a mão E larga a haste um quadro mais cedo (q 32).
+- Tronco, pernas e pés são os de antes nas duas; no `shroud` também o braço esquerdo. Ao mexer no braço direito ou na cabeça, volte a medir.
 
 **`shovel_smash`, `snuff` e `ult_tenebrae`**
 - **Pá, janela de dano:** 0,42 a 0,48 s. A lâmina desce de 1,56 m para 0,86 m de altura, a 1,4 a 1,6 m dele; a ponta chega a 1,70 m. Apanha
@@ -252,11 +265,11 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 
 | | `attack_1` | `attack_2` | `attack_3` | `breath` | `pit` | `shroud` | `harvest` |
 |---|---|---|---|---|---|---|---|
-| Punho direito: lado / flexão / torção | 48° / 49° / 46° | 35° / 54° / 72° | 29° / 52° / 72° | 15° / 20° / 36° | 41° / 22° / 32° | 34° / 27° / 26° | 12° / 14° / 32° |
-| Punho esquerdo: lado / flexão | 24° / 14° | 24° / 20° | 27° / 21° | 28° / 14° | 24° / 28° | 24° / 21° | 28° / 28° |
+| Punho direito: lado / flexão / torção | 48° / 49° / 46° | 35° / 54° / 72° | 29° / 52° / 72° | 15° / 20° / 36° | 36° / 24° / 30° | 30° / 22° / 26° | 12° / 14° / 32° |
+| Punho esquerdo: lado / flexão | 24° / 14° | 24° / 20° | 27° / 21° | 28° / 14° | 24° / 25° | 24° / 21° | 28° / 28° |
 | Cotovelo mais alto que o ombro | 1 mm (q 6) | nunca | nunca | nunca | nunca | nunca | nunca |
-| Cajado até o tronco (menor folga) | 130 mm | 73 mm | 74 mm | 182 mm | 85 mm | 84 mm | 171 mm |
-| Arma dos níveis 0 a 6 contra corpo e peças | 37 mm | 41 mm | 32 mm | 45 mm | 10 mm | 16 mm | 10 mm |
+| Cajado até o tronco (menor folga) | 130 mm | 73 mm | 74 mm | 182 mm | 141 mm | 194 mm | 171 mm |
+| Arma dos níveis 0 a 6 contra corpo e peças | 37 mm | 41 mm | 32 mm | 45 mm | 12 mm | 21 mm | 10 mm |
 | Perna para fora da saia | nada | 2 mm (1 vértice) | 3 mm (1) | nada | 2 mm (1) | 3 mm (1) | nada |
 | Cajado na saia, mão no pano | nada | nada | nada | nada | nada | nada | nada |
 

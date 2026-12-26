@@ -542,7 +542,9 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 
 | Arma | Capuz | Manto e abas |
 |---|---|---|
-| castiçal (`arma_t2`) | entra 28 mm na `dash` (6 instantes) e até 6 na `run-loop` (3); entra 26 a 46 em `pit` (8), `shroud` (8) e `attack_blade` (2); 20 na `death`, 13 na `drink_run`, 8 na `snuff` | a haste toca a beira direita ou a aba em 23 das 34 ações: 0 a 11 mm nos piores instantes medidos, 22 na `summon` e 56 na `attack` (um instante, 0,75 s) |
+| compridas (`arma_t0`, `t1`, `t2`, `t3`, `t6`), em `pit` e `shroud` | livres, a 24 mm ou mais (a cada meio quadro) | livres |
+| compridas, nas outras 27 ações (fora `*_light` e `wand_*`). Os mm são o desvio na horizontal que as poria de fora, não a fundura | atravessam em `drink_run`: 50 mm (`t6`: 25), 2 instantes; `attack_blade`: 95 a `t2`, 90 a `t6`, 50 a `t3`, 35 a `t0`, 10 a `t1`, 1 a 3 instantes; `run-loop`: 15 (`t0`: 25, `t6`: 70), 2 a 5 | a haste, quase igual em todas, corta a beira direita ou a aba em 19 ou 20: 80 mm ou mais em `attack_1`, `attack_blade`, `shovel_smash`, `snuff`, `dash`, `scythe_spin`, `staff_bolt`, `order` e `walk-loop`; 60 a 90 em `attack`, `cast` e `ult_tenebrae`; 54 ou menos nas outras |
+| só o castiçal (`arma_t2`) | também em `dash`: 35 mm, 6 instantes; `death`: 25, 4 instantes; `snuff`: 25, 1 instante (a `t6`: 5) | igual às outras |
 | Foice, nas ações em que vale | livre a 12 mm ou mais, salvo um toque na `run-loop` | roça a beira direita, 0 a 3 mm nos piores instantes vistos |
 | Varinha, nas ações em que vale | nunca, 59 mm ou mais | nunca, 13 mm ou mais |
 | Grimório | na `run_light-loop` o livro entra na boca do capuz (até 63 mm) | livre nos três ciclos `*_light` |
