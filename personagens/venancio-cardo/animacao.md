@@ -162,6 +162,16 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 - Alvo a 1,2 m (centro): a cabeça do cajado passa pela metade de trás do corpo dele e a haste pela da frente. Em cheio, 1,35 a 1,50 m.
 - O corpo não sai do lugar: entra com o pé e volta. No `attack_3` o giro está nos ossos (Hips), não na raiz.
 
+**O braço esquerdo nos golpes** (`attack_1`, `attack_2`, `attack_3`, `attack_blade`, `scythe_spin`)
+- Vai preso ao peito (`segue`), sempre à frente do plano do manto: a manga não sai pela lateral do Manto de Finados nem fura a romeira. Só mudou
+  ele (ombro, braço, mão, dedos), o terço e as ombreiras do lado esquerdo; tronco, pernas, braço direito, arma, tempos e acertos são os de antes.
+- `attack_1`: a mão fecha-se no peito e puxa para o cinto, contra o golpe. `attack_2`: solta-se, passa em arco por cima do livro e
+  espalma-se em baixo, à frente. `attack_3`: recolhida na volta; no golpe o cotovelo abre, com o punho à ilharga. `attack_blade`: avança
+  aberta diante do peito, palma para baixo. `scythe_spin`: aponta à frente enquanto arma e recolhe-se ao queixo para o cabo passar por baixo.
+- O primeiro quadro do `attack_2` e o do `attack_3` mudaram com o q 12 do golpe anterior, porque são a mesma pose. **Troque as três juntas.**
+- Folga da arma ao braço esquerdo, com o castiçal, a Foice e a arma 6: 156 mm no `attack_1` (q 4), 361 no `attack_2`, 362 no `attack_3`,
+  283 no `attack_blade`, 77 no `scythe_spin` (q 20; com a Foice, 102).
+
 **`shovel_smash`, `snuff` e `ult_tenebrae`**
 - **Pá, janela de dano:** 0,42 a 0,48 s. A lâmina desce de 1,56 m para 0,86 m de altura, a 1,4 a 1,6 m dele; a ponta chega a 1,70 m. Apanha
   de frente quem tem o centro a 1,8 m. A face está a 9° do sentido da pancada: bate de chapa.
@@ -169,7 +179,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
   seguidas a 52°: não salta. A pá já vem a subir e continua a subir, sem parar (a cabeça nunca anda menos de 0,10 m por quadro).
 - **Castiçal de sete velas (`arma_t2`, 407 mm):** medido nas 26 ações, não toca em nada. Menor folga ao capuz: 37 mm no `dash` (q 6), 40 mm no
   `run-loop` (q 12), 75 mm no `attack_blade` (q 5) e 130 mm ou mais nas outras. À manga e à mão E: 50 mm no `snuff` (q 6), 153 mm no `run-loop`
-  (q 12), 335 mm ou mais nas outras. À saia: 266 mm no `attack` (q 15), 324 mm ou mais nas outras.
+  (q 12), 265 mm no `scythe_spin` (q 21), 332 mm ou mais nas outras. À saia: 266 mm no `attack` (q 15), 324 mm ou mais nas outras.
 - **`ult_tenebrae`:** para voltar a andar, corte aos 0,83 s com *blend* de 0,20 a 0,25 s. As velas à volta são do jogo.
 
 **`dash`, `scythe_spin` e `ult_white_night`**
@@ -177,7 +187,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
   um à frente e outro de rasto; a ideia é essa. O pano já foi simulado a sentir o avanço, não some vento.
 - **`dash`, o braço esquerdo:** nunca passa para trás, para caber em todas as roupas e dentro da abertura do Manto de Finados. A mão vai presa ao
   peito (`segue`): atrasa-se na queda, aperta-se devagar durante o deslize e, na travagem, o embalo afasta-a do peito (q 15) antes de voltar
-  ao terço. Não toca em nada nas roupas 0, 1, 1b, 3, 6 e no manto. O resto do corpo, o pano e a arma são os de antes.
+  ao terço. Não fura as roupas 0, 1, 1b, 3, 6 nem o manto; entra no livro da cintura (ver as simplificações). O resto do corpo, o pano e a arma são os de antes.
 - **`dash`, as emendas, todas aos 0,45 s:** `walk-loop` entrando nos 0,97 s dele, com 0,15 s (o pé E já está à frente, os pés quase não
   escorregam); `run-loop` entrando nos 0,57 s dele, com 0,12 s; `attack_1` do começo, com 0,10 s; `idle-loop`: deixe a ação acabar, ou
   0,20 s. Entrar no `walk-loop` pelo começo faz o pé E escorregar o dobro.
@@ -233,7 +243,7 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | | `attack_blade` | `burst` | `order` |
 |---|---|---|---|
 | Punho direito: lado / flexão / torção | 37° / 44° / 52° | 15° / 12° / 29° | 27° / 50° / 43° |
-| Punho esquerdo: lado / flexão | 28° / 26° | 25° / 27° | 26° / 8° |
+| Punho esquerdo: lado / flexão | 28° / 18° | 25° / 27° | 26° / 8° |
 | Cotovelo mais alto que o ombro | nunca | nunca | nunca |
 | Cajado até o tronco (menor folga) | 101 mm | 171 mm | 214 mm |
 | Arma dos níveis 0 a 6 contra corpo e peças (menor folga) | 25 mm | 67 mm | 46 mm |
@@ -243,7 +253,7 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | | `attack_1` | `attack_2` | `attack_3` | `breath` | `pit` | `shroud` | `harvest` |
 |---|---|---|---|---|---|---|---|
 | Punho direito: lado / flexão / torção | 48° / 49° / 46° | 35° / 54° / 72° | 29° / 52° / 72° | 15° / 20° / 36° | 41° / 22° / 32° | 34° / 27° / 26° | 12° / 14° / 32° |
-| Punho esquerdo: lado / flexão | 28° / 26° | 27° / 26° | 24° / 27° | 28° / 14° | 24° / 28° | 24° / 21° | 28° / 28° |
+| Punho esquerdo: lado / flexão | 24° / 14° | 24° / 20° | 27° / 21° | 28° / 14° | 24° / 28° | 24° / 21° | 28° / 28° |
 | Cotovelo mais alto que o ombro | 1 mm (q 6) | nunca | nunca | nunca | nunca | nunca | nunca |
 | Cajado até o tronco (menor folga) | 130 mm | 73 mm | 74 mm | 182 mm | 85 mm | 84 mm | 171 mm |
 | Arma dos níveis 0 a 6 contra corpo e peças | 37 mm | 41 mm | 32 mm | 45 mm | 10 mm | 16 mm | 10 mm |
@@ -262,7 +272,7 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | | `dash` | `scythe_spin` | `ult_white_night` |
 |---|---|---|---|
 | Punho direito: lado / flexão / torção | 34° / 14° / 20° | 56° / 58° / 36° | 26° / 33° / 45° |
-| Punho esquerdo: lado / flexão | 28° / 12° | 24° / 28° | 26° / 27° |
+| Punho esquerdo: lado / flexão | 28° / 12° | 24° / 21° | 26° / 27° |
 | Cotovelo mais alto que o ombro | nunca | nunca | nunca |
 | Cajado até o tronco (menor folga) | 169 mm | 133 mm | 173 mm |
 | Arma dos níveis 0 a 6 contra corpo e peças | 25 mm | 16 mm | 27 mm |
@@ -272,8 +282,9 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 - `ult_white_night`: a palma esquerda vira para baixo com a boca da manga pendurada; o giro (119°) fica no pulso, coberto. No q 10 e meio a
   boca da manga roça a haste que sobe.
 - `dash`: com o corpo dobrado, a beira de baixo da manga esquerda entra 3 a 4 cm entre o ventre e a coxa (q 3 a 14). Fica tapada pela própria
-  manga e pelo livro. A borla do terço mergulha na saia só na ponta (q 11 a 13).
-- `scythe_spin`: no q 12 a mozeta abre uma fenda atrás do ombro esquerdo, um quadro. O braço esquerdo faz contrapeso, não segura a haste:
+  manga e pelo livro. A mesma manga entra no livro da cintura, até 41 mm (q 3 a 13). A borla do terço mergulha na saia só na ponta (q 11 a 13).
+- `scythe_spin`: com o tronco dobrado, a manga esquerda recolhida afunda até 37 mm no hábito, entre o braço e o ventre (q 16, 17, 24 e 25); não
+  aparece. O braço esquerdo faz contrapeso, não segura a haste:
   com 1,14 m de cabo atrás da mão, as duas mãos obrigariam o cabo a atravessar o corpo.
 - `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.
 - Mozeta: nos gestos largos a camada de baixo aparece em riscos de milímetros na nuca e atrás do ombro direito (até 2 cm² no
@@ -285,7 +296,9 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 - `ult_tenebrae`: a palma vira para cima dentro da manga (122° no pulso, coberto).
 - `shroud`: fecha a manga, não um manto inteiro (ele não tem capa). A proteção à volta é do jogo.
 - O terço é um osso só: no gesto rápido o fio balança reto, até 50° do prumo.
-- `attack_blade`: a manga esquerda encosta 3 mm no escapulário nos q 6 e 7 (não aparece).
+- `attack_blade`: a manga esquerda encosta 4 mm no hábito no q 6 (não aparece).
+- `attack_3`: na volta, a manga esquerda afunda até 24 mm no escapulário, do lado de dentro (q 6 a 10; não aparece).
+- `attack_1`: no q 13 a manga esquerda roça o canto do livro da cintura (só no corpo cheio). No resto deste e nos outros quatro não lhe toca.
 - As peças dos kits tocam a roupa nos gestos largos, como já fazem no `attack` e no `cast`.
 
 ### `staff_bolt`: folgas e diferença para a `attack_blade`

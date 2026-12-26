@@ -25,16 +25,14 @@
       "fim": "2026-12-26T00:48:01+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-25T19:53:39+00:00",
-      "estado": "concluido",
-      "nota": "Beber, tiro do cajado, frasco, varinha e livro aprovados",
-      "fim": "2026-12-25T20:22:28+00:00"
+      "inicio": "2026-12-26T02:59:35+00:00",
+      "estado": "em_andamento",
+      "nota": "Manto de Finados e golpes corrigidos"
     },
     "props": {
-      "inicio": "2026-12-25T21:13:59+00:00",
-      "estado": "concluido",
-      "nota": "Manto de Finados modelado, fiel à prancha escolhida",
-      "fim": "2026-12-26T00:37:53+00:00"
+      "inicio": "2026-12-26T01:59:05+00:00",
+      "estado": "em_andamento",
+      "nota": "Armadura Da Cova: modelo"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -43,9 +41,10 @@
       "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-26T00:37:53+00:00",
-      "estado": "em_andamento",
-      "nota": "Esquiva: braço esquerdo sem atravessar o manto"
+      "inicio": "2026-12-26T01:10:19+00:00",
+      "estado": "concluido",
+      "nota": "Golpes limpos com o manto",
+      "fim": "2026-12-26T02:59:35+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -53,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T00:48:01+00:00",
+  "atualizado": "2026-12-26T02:59:35+00:00",
   "rodada": 16
 }

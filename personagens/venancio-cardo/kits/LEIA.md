@@ -549,4 +549,5 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 
 Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma.
 
-**O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash` o braço esquerdo já fica à frente, dentro da abertura do manto.
+**O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash`, em `attack_1` a `attack_3`, `attack_blade` e `scythe_spin` o braço esquerdo já fica à frente, dentro da abertura do manto: a manga não sai pela lateral nem fura a romeira.
+A `attack` (as 10 ações do `corpo.glb`) não foi mexida.
