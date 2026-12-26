@@ -12,7 +12,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 3 | Uma pintura para a Do Claustro e uma para a Foice | **decidido pelo usuário: a 3 nas duas** |
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | **pronta e aprovada**, com os três ciclos `*_light` |
 | 5 | Marinha Carreira, a Corredeira | modelo pronto; pintada; em animação |
-| 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | Aldara e Rui **aprovados**; Telo a corrigir o capuz |
+| 6 | Três pessoas do mosteiro: Aldara (vende), Rui (ferreiro), Telo (missões) | **aprovados** (2026-12-26) |
 | 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | modelo pronto; falta o braço na esquiva e a revisão |
 | 8 | Lobo | **aprovado** (2026-12-26) |
 | 9 | Gralha | modelo em curso |

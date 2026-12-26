@@ -311,10 +311,12 @@ def _personagem(pasta: pathlib.Path) -> dict:
     design = json.loads(_ler(pasta / "design.json") or "{}")
     status = json.loads(_ler(pasta / "status.json") or "{}")
 
-    nome = design.get("nome_exibicao") or (re.search(r"^#\s+(.+?)(?:\s+—.*)?$", pedido, re.M) or [None, slug])[1]
+    ficha = _ler(pasta / "ficha.md")
+    da_ficha = re.search(r"^#\s+(.+?)(?:\s+—.*)?$", ficha, re.M)
+    nome = design.get("nome_exibicao") or (da_ficha[1].replace('"', "") if da_ficha else None) or (re.search(r"^#\s+(.+?)(?:\s+—.*)?$", pedido, re.M) or [None, slug])[1]
     conceito = _limpa_md(_secao(roteiro, "Resumo")) or _limpa_md(
         re.sub(r"^-\s*\*\*Conceito:\*\*", "", _secao(pedido, "Briefing").split("\n- ")[0])) or _limpa_md(
-        (re.search(r"^- \*\*Quem:\*\* (.+)$", pedido, re.M) or [None, ""])[1])
+        (re.search(r"^- \*\*Quem:\*\* (.+)$", pedido, re.M) or [None, ""])[1]) or _limpa_md((re.search(r"^\*\*Conceito:\*\* (.+)$", ficha, re.M) or [None, ""])[1])
 
     inferido = _estado_inferido(pasta, slug)
     etapas = []
@@ -397,7 +399,10 @@ def gerar() -> pathlib.Path:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    pastas = sorted((p for p in PERSONAGENS.iterdir() if p.is_dir() and not p.name.startswith(".")),
+    # uma pasta de grupo (mosteiro/) guarda várias pessoas, cada uma com o seu status.json
+    todas = [p for p in PERSONAGENS.iterdir() if p.is_dir() and not p.name.startswith(".")]
+    todas += [s.parent for p in todas for s in p.glob("*/status.json")]
+    pastas = sorted(todas,
                     key=lambda p: (p / "pedido.md").stat().st_mtime if (p / "pedido.md").exists() else 0,
                     reverse=True)
     # A página recebe quem está em produção (setor trabalhando ou em correção; se ninguém

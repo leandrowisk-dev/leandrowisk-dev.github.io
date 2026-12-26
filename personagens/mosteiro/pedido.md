@@ -18,3 +18,4 @@ Mortos com dignidade e alguma graça, não palhaços. Homem e mulher diferentes 
 - 2026-12-25: desenho aprovado pelo Diretor, com os três desvios do roteiro (escada em pé sem encostar, tabuleiro empurrado 130 mm, pontas do linho). Cheia até 14 000 triângulos. Vai ao Modelador assim que ele acabar o Livro proibido.
 - 2026-12-25: modelos de Aldara e Telo aceites pelo Diretor. Rui volta ao Modelador: a pala de couro parecia uma caixa nos ombros. Material de uma face, como o lacaio.
 - 2026-12-26: Diretor aceita o tom novo do capuz do Telo (azul-acinzentado escuro #42454F, bainha clara): o castanho lia-se como cabelo. Vale sobre o design.
+- 2026-12-26: Aldara, Rui e Telo aprovados na segunda revisão. Fichas, catálogo e painel feitos; Estúdio de Jogos avisado.

@@ -1,0 +1,42 @@
+{
+  "etapas": {
+    "roteirista": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "concluido"
+    },
+    "designer": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "concluido"
+    },
+    "modelador": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "concluido"
+    },
+    "materiais": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "concluido"
+    },
+    "animador": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "concluido"
+    },
+    "revisor": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovado"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-26T01:42:51+00:00",
+      "fim": "2026-12-26T01:42:51+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovado"
+    }
+  },
+  "atualizado": "2026-12-26T01:42:51+00:00"
+}

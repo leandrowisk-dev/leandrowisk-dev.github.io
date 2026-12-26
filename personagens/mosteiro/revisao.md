@@ -63,3 +63,46 @@ Godot, Unity e o Mixamo; a mistura de 0,12 s a partir do meio do parado; o som d
 
 ### Para fechar a rodada 2
 Só a correção 1. Vejo o capuz nos quatro lados, nas duas versões, e confiro que o resto não mudou.
+
+## Rodada 2 — 2026-12-26
+
+| Quem | Veredito |
+|---|---|
+| **Aldara Tourém** | **APROVADO** |
+| **Rui Fragoso** | **APROVADO** |
+| **Telo Alvão** | **APROVADO** |
+
+Revisto o commit `d9a8f2d` contra o `d3405c1`. **A correção 1 está resolvida:** o capuz do Telo lê-se como capuz de pano azul debruado, já não como cabelo. Não há correções obrigatórias.
+O tom #42454F vale sobre o design, por decisão do Diretor.
+
+### Inspeção do modelo
+| | Triângulos, cheia / leve | `.glb`, KB | Ossos | Influências | Problemas |
+|---|---|---|---:|---:|---|
+| Aldara | 13 740 / 4 820 | 2 238 / 839 | 58 | 3 | nenhum |
+| Rui | 12 332 / 4 672 | 2 103 / 797 | 58 | 3 | nenhum |
+| Telo | 13 514 / 4 410 | 2 226 / 814 | 58 | 3 | nenhum |
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Lê-se como pano | ✅ | a 42° e 11 mm por ponto, cheia e leve, de oito lados, em chão claro, escuro e dois azuis (um mais claro que o de `tamanho_jogo.png` e um da mesma cor), no parado e no gesto; no chão claro, no escuro e no azul mais claro, também quase sem luz. De frente e a 45° a bainha fecha o rosto e a franja desapareceu. De costas não há elástico: o bico sai do capuz. As costas são a vista mais fraca, porque quase não se vê bainha, mas a cor e o feitio bastam |
+| Capuz contra o lacaio, o Rui e o Venâncio | ✅ | lado a lado com o lacaio comum e o de elite, o Rui e o Venâncio de manto azul montado com as peças leves, de quatro lados, de dia, quase no escuro e em cinza, e num grupo com sete. O Venâncio é uma massa azul até ao chão, com o arco aceso e sem cara; o Telo tem azul só na cabeça, cara de osso, palha, pernas à vista e escada. O lacaio tem o risco aceso e a lâmina |
+| Bainha no crânio e no maxilar | ✅ | todos os quadros das duas ações. Só toca por baixo do queixo: até 0,6 mm na cheia (parado, 16 a 18 e 32 a 34) e 1,0 mm na leve (parado, 33); no `talk`, a leve encosta, a zero. Vista de perto em todos os quadros: não se nota |
+| Bainha, capuz e bico na palha | ✅ | nenhum cruzamento de faces, em nenhum quadro, nas duas versões |
+| O resto do Telo | ✅ | os triângulos fora do capuz e do bico são os mesmos, um a um; esqueleto e ações iguais |
+| Aldara | ✅ | malha, normais, pesos, esqueleto e ações iguais; só mudou o UV da correia (256 pontos na cheia, 208 na leve). Agora é couro cosido |
+| Rui | ✅ | malha, UV, normais, pesos, esqueleto e ações iguais |
+| Imagem comum | ✅ | a mesma nas três pessoas, cheia e leve. A mudança está em `capuz`, `bico`, `forro_burel` e na zona nova da bainha. Na leve, 17 píxeis na borda da haste do malho apanham a cor do capuz ao lado; comparei de perto antes e depois e não se vê |
+| `.fbx` | ✅ | os seis, em todos os quadros das duas ações: diferença máxima de 0,002 mm |
+| Caminhos | ✅ | nenhum caminho de máquina nos ficheiros versionados |
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Materiais] Telo, risca fina no capuz e no bico:** a 14 m vê-se uma linha alaranjada muito ténue, de um ponto, no meio do capuz e ao longo do bico, nas duas versões. Desaparece quando desligo as versões reduzidas da textura (mipmaps): é a cor das zonas vizinhas do atlas, a 2 px, a entrar pela borda. Passa por costura. Quando se voltar a mexer no atlas: recolher uns 4 px o UV do meio do capuz e do bico, com a pintura do pano até à borda.
+2. **[Estúdio de Jogos] Chão azul escuro:** aí o alto do capuz e o bico perdem contorno, como se vê em `tamanho_jogo.png`. O rosto debruado, a palha e a escada seguram a leitura. Em chão claro ou castanho não há problema.
+3. **Da rodada 1:** a correia (1) e o `modelo.md` (5) estão resolvidos. Ficam a ponta da correia no véu (2), o aviso do gesto da Aldara a 45° no `animacao.md` (3), o vão da cinta do Rui (4) e o `design.md` com os gestos antigos (6), agora também com o capuz castanho.
+
+### O que não verifiquei
+Godot, Unity e Mixamo; a luz e o chão verdadeiros do jogo; o báculo na mão do Venâncio (comparei-o sem arma; a prancha dele mostra-o); do lacaio, a variante rala só entrou no grupo e a remendada não entrou nesta rodada. Os GIFs refeitos não foram abertos: vi os quadros a partir dos `.glb`.

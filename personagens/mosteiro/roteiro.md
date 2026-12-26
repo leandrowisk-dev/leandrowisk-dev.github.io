@@ -84,7 +84,7 @@ Três mortos que trabalham no Mosteiro de São Romão do Ermo, outono de 1350. T
 - **Como trata Venâncio:** com franqueza de velho criado da casa. Corrige-lhe a campainha: um toque só, para ele, não é toque, é engano.
 - **Como dá as missões:** não manda. Diz o que viu e onde. Não vê melhor do que os outros; sabe para onde olhar.
 - **Objeto: escada de mão,** estreita, de madeira, mais alta do que ele, com um degrau remendado a corda. A da torre caiu, e ele leva a sua para todo lado, para ninguém a guardar noutro lugar.
-- **Roupa: capuz de burel castanho-escuro, de bico comprido,** que cai pelas costas até a cintura. Protegia-o do vento da torre. Não se confunde com o de Venâncio, que é cinza, redondo e sem ponta.
+- **Roupa: capuz de burel azul-acinzentado, de bainha clara e bico comprido,** que cai pelas costas até a cintura. Protegia-o do vento da torre. Não se confunde com o de Venâncio, que é cinza, redondo e sem ponta.
 - **De cima e ao longe:** uma gota escura no meio da capa, com o bico para trás, e uma escada em pé ao lado.
 - **Parado:** a escada de pé à direita dele, apoiada no ombro, as duas mãos no mesmo montante. A cabeça um pouco virada para fora, para o lado do vale.
 - **Gesto:** larga uma mão, leva-a à testa como quem faz sombra nos olhos, olha para longe e volta a segurar a escada. Olhos já não tem. O hábito ficou.
