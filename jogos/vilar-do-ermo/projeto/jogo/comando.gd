@@ -8,6 +8,8 @@ var quem: Lutador
 var heroi := Heroi.new()
 ## Quantos lacaios de pé ele pode ter agora.
 var contas_maximas := 7
+## Poção automática: 1 = sim, 0 = não, -1 = como manda a dificuldade.
+var bebe_sozinho := -1
 ## Ordem de avançar: enquanto `resta` > 0, os lacaios dele vão para cima de `alvo` (ou para `ponto`).
 ## `carga` = quanto vale o primeiro golpe de cada um (0 = ordem comum); `vez` muda a cada ordem.
 var ordem := {"resta": 0.0, "ponto": Vector3.ZERO, "alvo": null, "raio": 0.0, "dano_pct": 0.0, "velocidade": 1.0, "habilidade": "", "carga": 0.0, "vez": 0}

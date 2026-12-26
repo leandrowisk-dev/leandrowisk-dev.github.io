@@ -1,8 +1,13 @@
 class_name Painel
 extends Control
-## Painel central: abertura, pausa, vitória e derrota. Um título, algumas linhas e um ou dois botões.
+## Painel central: abertura, pausa, vitória e derrota. Um título, algumas linhas e um ou dois botões; se for o caso, a dificuldade a escolher e um botão mais pequeno por baixo.
 
 signal escolheu(botao: String)
+signal quer_dificuldade(id: String)
+
+## Largura do que está dentro: cabe na metade direita da tela mais estreita.
+const LARGURA := 620.0
+const VAO := 22
 
 var _caixa := PanelContainer.new()
 var _centro := CenterContainer.new()
@@ -42,7 +47,8 @@ func _arrumar() -> void:
 	_centro.offset_top = 0.0
 
 
-func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[String]) -> void:
+## `menores` = botões mais pequenos, por baixo. `dificuldade` = a marcada, quando é aqui que se escolhe; "" = não se escolhe.
+func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[String], menores: Array[String] = [], dificuldade := "") -> void:
 	for filho in _coluna.get_children():
 		_coluna.remove_child(filho)
 		filho.queue_free()
@@ -53,16 +59,39 @@ func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[Stri
 		var l := Estilo.rotulo(linhas[i], 30 if i == 0 else 27, Estilo.TEXTO if i == 0 else Estilo.TEXTO_FRACO)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 560
+		l.custom_minimum_size.x = LARGURA
 		_coluna.add_child(l)
-	var fila := HBoxContainer.new()
-	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila.add_theme_constant_override("separation", 22)
-	_coluna.add_child(fila)
-	for i in botoes.size():
-		fila.add_child(_botao(botoes[i], i == 0))
+	if dificuldade != "":
+		_por_dificuldade(dificuldade)
+	_por_fila(botoes, 34, 104.0, true)
+	if not menores.is_empty():
+		_por_fila(menores, 28, 80.0, false)
 	_primeiro = botoes[0]
 	show()
+
+
+func _por_fila(botoes: Array[String], letra: int, alto: float, primeiro_forte: bool) -> void:
+	var fila := HBoxContainer.new()
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("separation", VAO)
+	_coluna.add_child(fila)
+	for i in botoes.size():
+		fila.add_child(_botao(botoes[i], primeiro_forte and i == 0, letra, alto, (LARGURA - VAO * (botoes.size() - 1)) / botoes.size()))
+
+
+## Três lado a lado, e por baixo o que a marcada quer dizer.
+func _por_dificuldade(atual: String) -> void:
+	var s := Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), atual, 29, 84.0)
+	var diz := Estilo.rotulo(Dificuldade.de(atual)["diz"], 25)
+	diz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	diz.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	diz.custom_minimum_size.x = LARGURA
+	s.escolheu.connect(func(id: String) -> void:
+		s.mostrar(id)
+		diz.text = Dificuldade.de(id)["diz"]
+		quer_dificuldade.emit(id))
+	_coluna.add_child(s)
+	_coluna.add_child(diz)
 
 
 func fechar() -> void:
@@ -70,10 +99,13 @@ func fechar() -> void:
 	_primeiro = ""
 
 
-func _botao(texto: String, forte: bool) -> BotaoToque:
+func _botao(texto: String, forte: bool, letra: int, alto: float, cabe: float) -> BotaoToque:
 	var b := BotaoToque.new(texto)
-	b.custom_minimum_size = Vector2(270, 104)
-	b.add_theme_font_size_override("font_size", 34)
+	Estilo.por_letra(b, letra)
+	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + 44.0
+	b.custom_minimum_size = Vector2(clampf(quer, minf(270.0, cabe), cabe), alto)
+	b.clip_text = true  # `caber` encolhe a letra antes de cortar
+	b.resized.connect(Estilo.caber.bind(b))
 	var s := Estilo.caixa(Color(0.55, 0.3, 0.13) if forte else Estilo.FUNDO_CLARO, Estilo.CALOR if forte else Estilo.BORDA, 14, 3, 10)
 	for estado: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(estado, s)

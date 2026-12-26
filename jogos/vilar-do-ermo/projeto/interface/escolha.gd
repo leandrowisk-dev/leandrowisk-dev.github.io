@@ -4,6 +4,11 @@ extends Control
 
 signal escolheu(qual: int)
 
+## Beira de dentro de cada cartão, e o lado do ícone da peça.
+const FOLGA := 14.0
+const ICONE := 88.0
+const ICONE_APERTADO := 64.0
+
 var _titulo := Estilo.rotulo("", 40, Estilo.VERDE)
 var _sub := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
 var _fila := GridContainer.new()
@@ -49,6 +54,7 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> voi
 		if not no_alto.is_empty():
 			linhas.append("Se vestir: " + ", ".join(no_alto.map(func(m: Dictionary) -> String: return Ficha.mudanca_escrita(m))))
 		_cartao(i, Itens.nome(item), Itens.grau(item), Itens.cor(item), linhas, item)
+	_ajustar()
 
 
 ## Os nomes que deu pagam uma peça: ele diz para onde. A do corpo aparece ao lado, para comparar.
@@ -60,6 +66,7 @@ func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 		var e := Itens.ENCAIXES[i]
 		var tem: Variant = heroi.equipado.get(e)
 		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: Poder %d" % int(tem["poder"]) if tem else "Nada no corpo", Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
+	_ajustar()
 
 
 func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
@@ -73,6 +80,7 @@ func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
 		dos_nomes = ["+%d de vida máxima" % int(a["vida_maxima"]), "+%d ponto agora" % int(a["pontos"])]
 	dos_nomes.append_array(["Ninguém a retoma", "O resto do mundo fica mais forte"])
 	_cartao(1, "Arrancar os nomes", "O lugar fica vazio", Estilo.CALOR.lightened(0.2), dos_nomes)
+	_ajustar()
 
 
 ## O que fazer neste Santuário. A última carta fecha sem fazer nada.
@@ -82,6 +90,7 @@ func abrir_santuario(opcoes: Array[String]) -> void:
 		var c: Array = TextosDoSantuario.CARTAO[opcoes[i]]
 		_cartao(i, c[0], c[1], Estilo.VERDE, [] as Array[String], {}, true)
 	_cartao(opcoes.size(), "Nada", "Voltar ao jogo", Estilo.BORDA, [] as Array[String], {}, true)
+	_ajustar()
 
 
 func _abrir(titulo: String, sub: String) -> void:
@@ -98,21 +107,19 @@ func _abrir(titulo: String, sub: String) -> void:
 func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}, baixo := false) -> void:
 	var em_pe := size.y > size.x
 	var b := FichaDoHeroi.botao("", 20, Vector2(600, 340 if not item.is_empty() else 250) if em_pe else Vector2(350 if not item.is_empty() else 450, 360))
-	if linhas.size() >= 4:  # nome em duas linhas e quatro de texto
-		b.custom_minimum_size.y += 56.0
 	if baixo:
 		b.custom_minimum_size = Vector2(300 if em_pe else 350, 190)
 	b.name = "Opção %d" % (i + 1)
 	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(e, Estilo.caixa(Color(0.1, 0.09, 0.095, 0.97), cor, 14, 4, 6))
 	var c := VBoxContainer.new()
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(FOLGA))
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.alignment = BoxContainer.ALIGNMENT_CENTER
 	c.add_theme_constant_override("separation", 4)
 	b.add_child(c)
 	if not item.is_empty():
-		var icone := CelaDeItem.new("icone", 88)
+		var icone := CelaDeItem.new("icone", ICONE)
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icone.set_process_input(false)
 		icone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -125,6 +132,39 @@ func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[Str
 		c.add_child(l)
 	b.tocado.connect(_tocou.bind(i))
 	_fila.add_child(b)
+
+
+## Todos os cartões com a altura do mais cheio; se assim não cabem na tela, a letra e o ícone encolhem até caber.
+func _ajustar() -> void:
+	if size.y < 10.0:
+		return
+	var cartoes := _fila.get_children()
+	var filas := ceili(float(cartoes.size()) / _fila.columns)
+	var cabe := (size.y - 24.0 - _altura(_titulo, Estilo.letra) - _altura(_sub, Estilo.letra) - 24.0 - 14.0 * (filas - 1)) / filas
+	var vezes := Estilo.letra
+	var alto := 0.0
+	while true:
+		alto = 0.0
+		for b: Control in cartoes:
+			var dentro := FOLGA * 2.0
+			for c: Control in b.get_child(0).get_children():
+				dentro += 4.0 + (_altura(c as Label, vezes) if c is Label else (ICONE if vezes >= 1.0 else ICONE_APERTADO))
+			alto = maxf(alto, dentro)
+		if alto <= cabe or vezes <= 0.7:
+			break
+		vezes -= 0.05
+	for b: Control in cartoes:
+		b.custom_minimum_size.y = maxf(alto, minf(b.custom_minimum_size.y, cabe))
+		for c: Control in b.get_child(0).get_children():
+			if not c is Label and vezes < 1.0:
+				c.custom_minimum_size = Vector2.ONE * ICONE_APERTADO
+	Estilo.crescer(_fila, vezes)
+
+
+func _altura(l: Label, vezes: float) -> float:
+	var cartao := l.get_parent().get_parent() as Control
+	var larg := cartao.custom_minimum_size.x - FOLGA * 2.0 if cartao is Button else size.x * 0.8
+	return l.get_theme_font("font").get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, larg, roundi(int(l.get_meta("letra_base")[1]) * vezes)).y + 3.0
 
 
 ## Meio segundo de espera: o dedo que ainda batia não escolhe sem querer.

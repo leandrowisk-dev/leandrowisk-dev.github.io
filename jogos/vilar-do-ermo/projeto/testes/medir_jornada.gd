@@ -1,7 +1,7 @@
 extends Node
 ## Mede a conquista: o piloto joga o vale numa ordem e cada tentativa de quarteirão, chefe e dobre é contada.
 ## godot --headless --path projeto --fixed-fps 60 res://testes/medir_jornada.tscn -- --ordem=casal_do_souto,vilar_do_ermo,pedralva
-##   --sementes=0-3 [--estrategia=misturar] [--esquiva=0.65] [--vagar=1] [--limite=2400] [--ossario=1] [--ajuste=lacaio/dano:6] [--lugares=1 (todos) ou ids]
+##   --sementes=0-3 [--estrategia=misturar] [--esquiva=0.65] [--vagar=1] [--limite=2400] [--ossario=1] [--ajuste=lacaio/dano:6] [--lugares=1 (todos) ou ids] [--dificuldade=facil|normal|dificil]
 
 var _j: Jornada
 var _p: Node
@@ -11,7 +11,7 @@ var _nome := ""
 
 
 func _ready() -> void:
-	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0"}
+	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0", "dificuldade": "normal"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -59,7 +59,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "armas", "classes.necromante"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "armas", "dificuldade", "classes.necromante"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t.replace(".", "/")
 				ajuste = ajuste.trim_prefix(t + ":")
@@ -181,7 +181,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_espera = [0.0]
 	_sem_queda = 0.0
 	_em_luta = [0.0, 0.0]
-	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false})
+	_j = Jornada.nova({"regiao": regiao, "semente": semente, "cenario": false, "dificuldade": op["dificuldade"]})
 	add_child(_j)
 	_p = (load("res://testes/piloto_mundo.gd" if op["lugares"] == "0" else "res://testes/piloto_lugares.gd") as GDScript).new()
 	if op["lugares"] not in ["0", "1"]:

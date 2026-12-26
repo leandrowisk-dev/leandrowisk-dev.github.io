@@ -33,7 +33,7 @@ var conta := {"entraram": 0, "estrada": 0, "fogo": 0, "praca": 0, "casa": 0}
 var fase := Fase.QUIETA
 ## Segundos até a fase mudar; quieta, até a próxima trama.
 var falta := 0.0
-## Segundos em que o tempo deles espera (jogo reaberto, ou folga de quem morreu duas vezes).
+## Segundos em que o tempo deles espera (jogo reaberto).
 var segura := 0.0
 var alvo := ""
 var quantos := 0
@@ -68,8 +68,6 @@ var fora_ate: Dictionary = {}
 var _marcha_s := 0.0
 var _armados := false
 var _vazio_s := 0.0
-var _mortes: Array = []
-var _menos := 0
 var _t := {}
 var _sorte := RandomNumberGenerator.new()
 var _r: Dictionary = Dados.tabela("resistencia")
@@ -346,10 +344,6 @@ func _comecar(de_todos: bool) -> void:
 		return
 	if fogo.aceso():  # o da última vez, que ele não apagou
 		fogo.debandar(0.0)
-	if _menos > 0 and not ultima:
-		quantos = maxi(quantos - _menos, int(_r["guarda"]["cai_se_sobram"]))
-		no_fogo = quantos
-		_menos = 0
 	tramas += 1
 	fase = Fase.JUNTAM
 	falta = float(t["junta_s"])
@@ -588,7 +582,7 @@ func preparo_de(cidade: String) -> Dictionary:
 	var quais := range(total)
 	quais.sort_custom(func(a: int, b: int) -> bool: return hash([cidade, vezes[cidade], a]) < hash([cidade, vezes[cidade], b]))
 	return {"quarteiroes": quais.slice(0, total if nivel >= 2 else mini(ceili(total * float(r["quarteiroes_parte"])) + nivel, total)),
-		"n": mini(int(d["n"]) + int(r["por_n_mais"][nivel]), 2), "nivel": nivel, "cabos": r["cabos"][int(d["cabo"])], "cabo_na_folga": r["cabo_na_folga"], "entrada": entradas.get(cidade, ""),
+		"n": mini(int(d["n"]) + int(r["por_n_mais"][nivel]), 2), "nivel": nivel, "cabos": r["cabos"][int(d["cabo"])], "entrada": entradas.get(cidade, ""),
 		"xp_vezes": float(r["xp_metade_vezes"]) if int(vezes[cidade]) >= int(r["xp_metade_desde_a"]) else 1.0, "peso": peso()}
 
 
@@ -660,27 +654,11 @@ func escolheu(cidade: String, arrancar: bool, primeira: bool) -> void:
 		_entrar(_da_cidade(cidade) - int(floorf(_da_cidade(cidade) * float(_r["gente"]["arrancada_vezes"]))))
 
 
-## Duas mortes em pouco tempo: eles esperam um pouco mais e vão menos.
-func ele_morreu(quando: float) -> void:
-	var a: Dictionary = _r["trama"]["alivio"]
-	_mortes = _mortes.filter(func(t: float) -> bool: return quando - t < float(a["em_s"]))
-	_mortes.append(quando)
+## Ele caiu: quem lutava com ele volta ao que fazia. Vêm os mesmos, à mesma hora.
+func ele_morreu() -> void:
 	coluna.largar_a_luta()
 	if fogo.aceso():
 		fogo.bando.dormir_de_novo()
-	if _mortes.size() < int(a["mortes"]) or tregua() or not ligada():
-		return
-	_mortes.clear()
-	if tramando():
-		segura += float(a["espera_s"])
-		var fica := int(_r["guarda"]["cai_se_sobram"])
-		if fase in [Fase.MARCHAM, Fase.TOMAM]:
-			coluna.deixar_ir(mini(int(a["menos"]), maxi(coluna.restam() - fica, 0)))
-		else:
-			quantos = maxi(quantos - int(a["menos"]), mini(quantos, fica))
-	else:
-		falta += float(a["espera_s"])
-		_menos = int(a["menos"])
 
 
 # --- o que os eventos lhe mudam ---
@@ -756,7 +734,6 @@ func calar(como: String) -> void:
 	fogo.debandar(s)
 	var cartao := TextosDaGuerra.cartao(conta, gente, falta)
 	gente = 0
-	_mortes.clear()
 	recado.falou()
 	Eventos.vale_calou.emit(cartao if como == "fogo" else TextosDaGuerra.SEM_NOMES + " " + cartao)
 
@@ -797,7 +774,7 @@ func to_dict() -> Dictionary:
 		"feitio": feitio, "ultima": ultima, "fogo_apagado": fogo_apagado, "revelado": revelado, "proximo": proximo, "tramas": tramas, "alvo_anterior": alvo_anterior,
 		"feitio_anterior": feitio_anterior, "pontos_anteriores": pontos_anteriores.duplicate(), "vale": vale, "leva": leva, "resolvidas": resolvidas, "forte": forte, "guardas": g,
 		"retomadas": retomadas.duplicate(true), "vezes": vezes.duplicate(), "entradas": entradas.duplicate(), "preparos": preparos.duplicate(), "fora_ate": fora_ate.duplicate(),
-		"marcha_s": snappedf(_marcha_s, 0.1), "armados": _armados, "mortes": _mortes.duplicate(), "menos": _menos, "tempos": _t.duplicate(), "sorte": str(_sorte.state),
+		"marcha_s": snappedf(_marcha_s, 0.1), "armados": _armados, "tempos": _t.duplicate(), "sorte": str(_sorte.state),
 		"coluna": coluna.to_dict(), "fogo": fogo.to_dict()}
 
 
@@ -816,8 +793,6 @@ func from_dict(d: Dictionary) -> void:
 	segura = float(d.get("segura", 0.0))
 	_marcha_s = float(d.get("marcha_s", 0.0))
 	_armados = bool(d.get("armados", false))
-	_mortes = d.get("mortes", [])
-	_menos = int(d.get("menos", 0))
 	_t = d.get("tempos", {})
 	if d.has("sorte"):
 		_sorte.state = String(d["sorte"]).to_int()

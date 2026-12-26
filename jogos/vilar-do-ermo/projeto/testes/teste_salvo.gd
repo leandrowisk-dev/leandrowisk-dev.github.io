@@ -85,7 +85,7 @@ func teste_salvo_heroi_e_mundo_ficam_separados_e_ha_lugar_para_o_que_vem() -> vo
 	var d := Guardar.migrar(_json(NO_MEIO))
 	var h: Dictionary = d["herois"][d["heroi"]]
 	var m: Dictionary = d["mundos"][d["heroi"]]
-	igual([h.get("classe", "necromante"), m["regiao"], int(m["dificuldade"])], ["necromante", "vale_do_ermo", 0], "classe, região, dificuldade")
+	igual([h.get("classe", "necromante"), m["regiao"], m["dificuldade"]], ["necromante", "vale_do_ermo", ""], "classe, região, dificuldade (vazia: a Jornada abre em Normal)")
 	for campo: String in _r["reservado"]["heroi"]:
 		confere(h.has(campo), "herói sem lugar para %s" % campo)
 	for campo: String in _r["reservado"]["mundo"]:

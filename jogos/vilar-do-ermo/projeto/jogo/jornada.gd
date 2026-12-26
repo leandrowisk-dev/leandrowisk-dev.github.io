@@ -26,6 +26,12 @@ var destino := ""
 var sem_luta := 99.0
 var tempo := 0.0
 var mortes := 0
+## Pedida a meio de um chefe: entra quando a luta acabar. "" = nenhuma.
+var dificuldade_pedida := ""
+## Quantas vezes ele caiu em cada lugar, nesta dificuldade, e onde já se ofereceu outra. Só servem para a oferta: a gente é a mesma.
+var quedas_em: Dictionary = {}
+var ofertas: Array = []
+var _caiu_em := ""
 ## Lugares do campo que já deram o prêmio.
 var usados: Array = []
 var atividades: Atividades
@@ -77,6 +83,7 @@ func preparar(com: Dictionary) -> void:
 	em_paz = com.get("paz", em_paz)
 	com_lacaios = int(com.get("lacaios", com_lacaios))
 	sorte.seed = int(com["semente"]) if com.has("semente") else randi()
+	dificuldade = com.get("dificuldade", dificuldade)
 	var salvo: Dictionary = com.get("salvo", {})
 	if salvo.has("versao"):  # o arquivo cru, de qualquer versão
 		salvo = Guardar.entender(salvo)
@@ -226,11 +233,11 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	var aperto := Defesa.aperto("campo")
 	var b := Bando.novo(self, d["id"], d["c"], n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)))
 	var membros: Array = d["membros"]
-	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []), quer_especiais())
+	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []))
 	for i in membros.size():
 		b.por(tipos[i], membros[i]["c"])
 	# a ronda não anda só: os de trás ouvem a luta e chegam enquanto ela dura
-	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", []), quer_especiais()):
+	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", [])):
 		b.por(t, d["c"], true)
 	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
@@ -249,6 +256,8 @@ func _physics_process(delta: float) -> void:
 		_morreu()
 		return
 	tempo += delta
+	if dificuldade_pedida != "" and not em_luta_de_chefe():
+		trocar_dificuldade(dificuldade_pedida)
 	_resposta_da_lenha -= delta
 	var c := Vector2(frade.position.x, frade.position.z)
 	if camponeses.any(func(q: Campones) -> bool: return q.na_luta() and q.distancia(frade) < 16.0):
@@ -659,7 +668,12 @@ func _dar_encaixe(raridade: String) -> void:
 
 
 func _xp_do_evento(quanto: float) -> void:
-	Eventos.xp_ganha.emit(heroi.ganhar_xp(quanto), frade.position)
+	Eventos.xp_ganha.emit(_dar_xp(quanto), frade.position)
+
+
+## Experiência dos prêmios do vale, com a dificuldade. A das quedas já vem com ela em quem caiu.
+func _dar_xp(quanto: float) -> int:
+	return heroi.ganhar_xp(quanto * float(medida()["experiencia"]))
 
 
 func _premiar_da_guerra(que: String, onde: Vector3) -> void:
@@ -766,7 +780,7 @@ func _tomar(c: Conquista) -> void:
 		_retomar(c)
 		return
 	var x: Dictionary = _m["conquista"]["xp_por_conquista"]
-	heroi.ganhar_xp(float(c.planta.regra["peso_corrupcao"]) * float(x["valor"]) * (1.0 + float(_m["dificuldade"]["xp_por_forca"]) * c.forca))
+	_dar_xp(float(c.planta.regra["peso_corrupcao"]) * float(x["valor"]) * (1.0 + float(_m["dificuldade"]["xp_por_forca"]) * c.forca))
 	despojos.premiar(id, mundo.conquistas())
 	mundo.habito = Habito.de(c.golpes)
 	mundo.tomar(id)
@@ -1031,7 +1045,7 @@ func valer_uso() -> void:
 
 
 func _lugar_feito(a: Atividade) -> void:
-	Eventos.xp_ganha.emit(heroi.ganhar_xp(float(Dados.tabela("locais")["uso"]["xp_do_lugar"])) if not a.ja_deu else 0, frade.position)
+	Eventos.xp_ganha.emit(_dar_xp(float(Dados.tabela("locais")["uso"]["xp_do_lugar"])) if not a.ja_deu else 0, frade.position)
 	var premio := despojos.dar(a.regra()["premio"], not a.ja_deu)
 	if a.id not in usados:
 		usados.append(a.id)
@@ -1104,15 +1118,10 @@ func _todos_os_bandos() -> Array[Bando]:
 
 # --- morte ---
 
-## Quem já caiu algumas vezes no vale encontra a gente de antes, na estrada e nas cidades.
-func quer_especiais() -> bool:
-	return mortes < int(Dados.tabela("defesas")["folga"]["sem_especiais_no_vale_com"])
-
-
-## O contrário da folga: quem toma cidade sem cair nenhuma vez os encontra mais duros. A primeira morte desfaz.
+## Tomada a primeira cidade, vara, garça e fornada vêm mais duros. Sempre: cair ou não cair não muda ninguém.
 func dureza_dos_especiais() -> float:
-	var a: Dictionary = Dados.tabela("defesas")["aperto"]["sem_cair"]
-	return float(a["especiais_vezes"]) if mortes == 0 and mundo != null and mundo.conquistas() >= int(a["desde_n"]) else 1.0
+	var a: Dictionary = Dados.tabela("defesas")["aperto"]["especiais"]
+	return float(a["vezes"]) if mundo != null and mundo.conquistas() >= int(a["desde_n"]) else 1.0
 
 
 func _morreu() -> void:
@@ -1143,18 +1152,16 @@ func _voltar() -> void:
 	for filho in get_children():
 		if filho is Lacaio:
 			filho.queue_free()
-	var foram := _venceram_dele()
+	var oferta := _contar_queda()
 	for id: String in conquistas:
 		(conquistas[id] as Conquista).repovoar()
 	for e in encontros:
-		if (e["bando"] as Bando).fase == Bando.Fase.ACORDADO:
-			(e["bando"] as Bando).relaxar(99)  # os de trás já não vêm
 		if (e["bando"] as Bando).fase != Bando.Fase.VENCIDO:
 			(e["bando"] as Bando).repovoar()
 	if _primeiro and _primeiro.fase != Bando.Fase.VENCIDO:
 		_primeiro.repovoar()
-	guerra.ele_morreu(tempo)
-	regente.ele_morreu(tempo)
+	guerra.ele_morreu()
+	regente.ele_morreu()
 	atividades.largar()
 	perigo = {}
 	for c in camponeses.duplicate():  # quem fugia
@@ -1167,14 +1174,56 @@ func _voltar() -> void:
 	levar_para(lugar_do_marco(ultimo_marco))
 	_apos_morte = comecou
 	Eventos.voltou.emit()
-	if foram > 0:
-		Eventos.noticia.emit("Acharam que você acabou: %d %s para casa" % [foram, "foram" if foram > 1 else "foi"])
+	if oferta != "":
+		Eventos.dificuldade_oferecida.emit(oferta, _nome_do_lugar(_caiu_em))
 
 
-## Quantos se dão por vencedores e vão para casa no quarteirão em que ele caiu.
-func _venceram_dele() -> int:
+# --- dificuldade ---
+
+## Vale já para quem ainda não está lutando, e para todos os que vierem. A meio de um chefe, espera a luta acabar.
+func trocar_dificuldade(id: String) -> void:
+	if not Dificuldade.existe(id):
+		return
+	dificuldade_pedida = id if em_luta_de_chefe() and id != dificuldade else ""
+	if dificuldade_pedida != "" or id == dificuldade:
+		return
+	dificuldade = id
+	quedas_em.clear()
+	ofertas.clear()
+	for c: Campones in camponeses:
+		if not c.acordado():
+			c.medir()
+	(frade as Frade).contar_pocoes()
+
+
+func em_luta_de_chefe() -> bool:
+	return camponeses.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.na_luta()) \
+		or conquistas.values().any(func(c: Conquista) -> bool: return c.etapa == Conquista.Etapa.CHEFE and c.chefes != null and c.chefes.fase == Bando.Fase.ACORDADO)
+
+
+## Conta a queda neste lugar. À segunda no mesmo, devolve a dificuldade mais leve que vale a pena oferecer ("" = nada): uma vez por lugar.
+func _contar_queda() -> String:
 	var c := conquista_em_luta()
-	return c.venceram(c.planta.quarteirao_em(Vector2(frade.position.x, frade.position.z))) if c else 0
+	var a := atividades.aqui()
+	_caiu_em = c.planta.id if c else (a.id if a else "")
+	if _caiu_em == "":
+		return ""
+	quedas_em[_caiu_em] = int(quedas_em.get(_caiu_em, 0)) + 1
+	var leve := Dificuldade.mais_leve(dificuldade)
+	if leve == "" or _caiu_em in ofertas or quedas_em[_caiu_em] < int(Dados.tabela("dificuldade")["oferece_com_quedas"]):
+		return ""
+	ofertas.append(_caiu_em)
+	return leve
+
+
+func _nome_do_lugar(id: String) -> String:
+	var l := regiao.lugar(id)
+	if l:
+		return l.nome
+	for a in atividades.todas:
+		if a.id == id:
+			return a.local["nome"]
+	return ""
 
 
 # --- guardar ---
@@ -1188,7 +1237,7 @@ func to_dict() -> Dictionary:
 	for id: String in conquistas:
 		c[id] = (conquistas[id] as Conquista).to_dict()
 	return {"semente": regiao.semente, "heroi": heroi.to_dict(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
-		"tempo": tempo, "mortes": mortes, "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
+		"tempo": tempo, "mortes": mortes, "dificuldade": dificuldade_pedida if dificuldade_pedida != "" else dificuldade, "quedas_em": quedas_em.duplicate(), "ofertas": ofertas.duplicate(), "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
 		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
 		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "guerra": guerra.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict())
 
@@ -1203,6 +1252,9 @@ func _repor(d: Dictionary) -> void:
 	destino = d.get("destino", "")
 	tempo = float(d.get("tempo", 0.0))
 	mortes = int(d.get("mortes", 0))
+	dificuldade = d["dificuldade"] if Dificuldade.existe(d.get("dificuldade")) else Dificuldade.padrao()  # save de antes: Normal
+	quedas_em = d.get("quedas_em", {})
+	ofertas = d.get("ofertas", [])
 	usados = d.get("usados", [])
 	atividades.from_dict(d.get("lugares", {}), usados)
 	for a in atividades.todas:

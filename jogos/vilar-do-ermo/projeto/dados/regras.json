@@ -34,9 +34,9 @@
     "sem_lacaio_vale_apos_quedas": 3
   },
   "vida": {
-    "_leia": "pocao: um gole cura cura_pct da vida na hora; volta uma carga a cada volta_s; elite caido devolve uma, e o chefe uma em cada chefe_com_vida. automatica = bebe sozinho abaixo de automatica_abaixo_de. cura_por_item: o que os atributos das pecas devolvem, somado, nao passa de teto_pct_por_s da vida, na media de media_s.",
+    "_leia": "pocao: um gole cura cura_pct da vida na hora; a volta por tempo e a automatica de cada dificuldade estao em dificuldade.json; elite caido devolve uma, e o chefe uma em cada chefe_com_vida. Com a automatica, bebe sozinho abaixo de automatica_abaixo_de. cura_por_item: o que os atributos das pecas devolvem, somado, nao passa de teto_pct_por_s da vida, na media de media_s.",
     "pouca": 0.35,
-    "pocao": {"cargas": 4, "cura_pct": 35, "volta_s": 30.0, "entre_goles_s": 1.0, "por_elite": 1, "chefe_com_vida": [0.66, 0.33], "automatica": false, "automatica_abaixo_de": 0.35},
+    "pocao": {"cargas": 4, "cura_pct": 35, "entre_goles_s": 1.0, "por_elite": 1, "chefe_com_vida": [0.66, 0.33], "automatica_abaixo_de": 0.35},
     "guarda": {"_leia": "Golpe de arma de ate arma_ate_m que acerta em alguem a ate pessoa_ate_m da menos_dano_pct por dura_s. Outro golpe renova, nao soma. O cabo do Cajado, habilidade e lacaio nao a dao.", "arma_ate_m": 3.0, "pessoa_ate_m": 3.0, "menos_dano_pct": 15, "dura_s": 3.0},
     "cura_por_item": {"teto_pct_por_s": 1.0, "media_s": 5.0}
   },

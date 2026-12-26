@@ -137,7 +137,7 @@ func teste_pocao_cargas_volta_e_quando_nao_bebe() -> void:
 	f._tentar("beber")
 	Eventos.recusou.disconnect(ouvir)
 	igual([f.vida, recusas[0]], [10, 1], "sem carga avisa e não cura")
-	await jogar(float(Dados.tabela("regras")["vida"]["pocao"]["volta_s"]) - 5.0)
+	await jogar(float(Dificuldade.de("normal")["pocao_volta_s"]) - 5.0)
 	igual(f.pocoes, 0, "um segundo antes ainda não")
 	await jogar(2.0)
 	igual(f.pocoes, 1, "uma a cada volta_s")

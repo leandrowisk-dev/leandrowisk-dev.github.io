@@ -181,18 +181,6 @@ func teste_preso_o_relogio_do_evento_espera() -> void:
 	await _sair()
 
 
-func teste_duas_mortes_dao_alivio() -> void:
-	await _vale()
-	r.falta_grande = 100.0
-	r.ele_morreu(10.0)
-	igual(r.falta_grande, 100.0, "uma não muda nada")
-	r.ele_morreu(300.0)
-	igual(r.falta_grande, 100.0 + float(_d["regente"]["alivio"]["espera_s"]), "à segunda em 10 min, o grande espera mais")
-	r.ele_morreu(1200.0)
-	igual(r.falta_grande, 100.0 + float(_d["regente"]["alivio"]["espera_s"]), "longe uma da outra não contam")
-	await _sair()
-
-
 # --- critério 7: o Transbordo ---
 
 func teste_as_covas_ficam_no_campo_e_chega_se_la() -> void:
@@ -244,7 +232,7 @@ func teste_morrer_larga_metade_e_nada_mais() -> void:
 	var ev := await _transbordo()
 	ev._ganhar(31, j.frade.position)
 	var antes := [j.heroi.nivel, j.heroi.xp, j.heroi.bolsa.size(), j.heroi.equipado.size(), ev.falta, ev.espanto, r.agora]
-	r.ele_morreu(1.0)
+	r.ele_morreu()
 	igual(ev.nomes, 16, "metade para baixo é o que larga")
 	igual([j.heroi.nivel, j.heroi.xp, j.heroi.bolsa.size(), j.heroi.equipado.size(), ev.falta, ev.espanto, r.agora], antes, "mais nada muda")
 	await _sair()

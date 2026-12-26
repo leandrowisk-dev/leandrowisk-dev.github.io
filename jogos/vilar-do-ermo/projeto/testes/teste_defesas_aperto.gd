@@ -1,5 +1,5 @@
 extends CasoDeTeste
-## O que aperta cada lugar fora de Pedralva, e a folga de quem cai. Os números vêm dos dados; aqui só o que não pode quebrar.
+## O que aperta cada lugar fora de Pedralva. Os números vêm dos dados; aqui só o que não pode quebrar.
 ## O nome começa por "defesas" de propósito: carregado antes de `Jornada`, o ciclo dos scripts vaza ao sair.
 
 const CASAL := "casal_do_souto"
@@ -121,29 +121,6 @@ func teste_a_ronda_recebe_os_de_tras_sem_passar_de_oito() -> void:
 		if i % 120 == 119 and not b.vivos.is_empty():
 			b.vivos[0].apanhar(99999, j.frade)
 	confere(mais <= 8, "%d em cena" % mais)
-	await _fechar()
-
-
-func teste_quem_cai_encontra_menos_gente_e_o_posto_fica() -> void:
-	await _abrir()
-	var c := _conquista(FEIRA)
-	var conta := func() -> int: return c.quarteiroes[0].map(func(b: Bando) -> int: return b.restam()).reduce(func(a: int, b: int) -> int: return a + b, 0)
-	var antes: int = conta.call()
-	var foram := c.venceram(0)
-	confere(foram > 0, "ninguém foi para casa")
-	igual(conta.call(), antes - foram, "gente depois da primeira queda")
-	c.repovoar()
-	igual(conta.call(), antes - foram, "quem foi para casa voltou")
-	for i in 9:
-		c.venceram(0)
-	confere(c.quarteiroes[0].all(func(b: Bando) -> bool: return b.restam() >= 1), "um grupo sumiu inteiro: o quarteirão se tomaria sozinho")
-	igual(c.derrotas[0], int(Dados.tabela("defesas")["folga"]["ate_derrotas"]), "limite da folga")
-	var d := j.to_dict()
-	var ficou: int = conta.call()
-	await _fechar()
-	await _abrir({"salvo": JSON.parse_string(JSON.stringify(d))})
-	c = _conquista(FEIRA)
-	igual(c.quarteiroes[0].map(func(b: Bando) -> int: return b.restam()).reduce(func(a: int, b: int) -> int: return a + b, 0), ficou, "gente depois de salvar e abrir")
 	await _fechar()
 
 

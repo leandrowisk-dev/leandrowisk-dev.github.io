@@ -8,8 +8,7 @@
     "primeira_s": 240, "primeira_gente": 6, "junta_s": 90, "arma_s": 60, "passo_m_s": 2.2, "toma_s": 60, "vao_a_ele_s": 10,
     "vao": {"casal": 8, "vila_de_ponte": 10, "vila_de_mercado": 14}, "teto": 16, "minimo": 6, "ficam_no_fogo": 4,
     "sossego_s": {"fogo": 300, "marcha": 240, "defendida": 240, "aguentou": 240, "caiu": 300}, "caiu_vezes_com": {"2": 1.0, "1": 1.6},
-    "perdidas_ate_o_vale": 1, "ultima_cidade_cai": false, "prazo_ao_reabrir_s": 60, "sem_gente_tenta_em_s": 30,
-    "alivio": {"mortes": 2, "em_s": 600, "espera_s": 180, "menos": 2}},
+    "perdidas_ate_o_vale": 1, "ultima_cidade_cai": false, "prazo_ao_reabrir_s": 60, "sem_gente_tenta_em_s": 30},
   "feitios": {
     "lenhadores": {"ligada": true, "nome": "Lenhadores", "tipos": {"cepo": 2, "ajudante": 3}},
     "ceifeiros": {"ligada": true, "nome": "Ceifeiros", "tipos": {"restolha": 3, "vizinha": 2}}
@@ -23,7 +22,7 @@
   "retomada": {"_leia": "Listas = ha quanto tempo e deles: menos de reforca_a_cada_s, ate o dobro, depois. por_n_mais = quanto o preparo (por_n) passa da vez anterior.",
     "quarteiroes_parte": 0.5, "reforca_a_cada_s": 240, "tranqueira_vezes": 1.5, "entrada_usada_vida": 120, "forca_mais": [1, 1, 2], "por_n_mais": [1, 1, 2],
     "cabos": [["capataz", "fornada"], ["capataz", "garca"], ["miliciano", "miliciano", "rezadeira"]],
-    "cabo_na_folga": "cepo", "dobre_s": 10, "ondas": 1, "itens": 1, "raridade_minima": ["magico", "magico", "raro"], "xp_metade_desde_a": 3, "xp_metade_vezes": 0.5, "refaz_longe_m": 30},
+    "dobre_s": 10, "ondas": 1, "itens": 1, "raridade_minima": ["magico", "magico", "raro"], "xp_metade_desde_a": 3, "xp_metade_vezes": 0.5, "refaz_longe_m": 30},
   "ultima_reuniao": {"depois_de_s": 150, "marcham_parte": 0.6, "lutam_no_fogo": 16, "pecas": 2, "raras": 1, "save_zerado_s": 300},
   "leva": {"tregua_s": 600, "tributo_vezes": 2, "primeira_trama_s": 120, "tramas_ate_a_casa": 2, "gente": 24, "gente_por_leva": 4, "ferro": 1, "nomes_valem_levas": 2,
     "pesa_desde_a": 4, "vida_vezes": 1.03, "dano_vezes": 1.02, "passos_sem_inverno": 5},

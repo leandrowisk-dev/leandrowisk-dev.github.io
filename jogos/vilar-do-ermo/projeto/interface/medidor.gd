@@ -116,10 +116,10 @@ func _draw() -> void:
 	var fonte := get_theme_default_font()
 	# os que passam do limite (cortejo) aparecem como número
 	var textos: Array[Array] = [
-		[b.position + Vector2(12, 26), "%d / %d" % [int(vida), int(vida_maxima)] + (" +%d" % int(escudo) if escudo > 0.0 else ""), 25],
-		[MANA.position + Vector2(12, 17), "%d" % int(mana), 19],
-		[Vector2(fim + 6, y + 9), "Lacaios" if contas <= total else "+%d" % (contas - total), 26],
-		[Vector2(406, 34), "Nv %d" % nivel, 27]]
+		[b.position + Vector2(12, 26), "%d / %d" % [int(vida), int(vida_maxima)] + (" +%d" % int(escudo) if escudo > 0.0 else ""), mini(Estilo.corpo(25), 29)],
+		[MANA.position + Vector2(12, 17), "%d" % int(mana), mini(Estilo.corpo(19), 21)],
+		[Vector2(fim + 6, y + 9), "Lacaios" if contas <= total else "+%d" % (contas - total), mini(Estilo.corpo(26), 29)],
+		[Vector2(406, 34), "Nv %d" % nivel, Estilo.que_caiba("Nv %d" % nivel, 27, 90.0)]]
 	for t in textos:
 		draw_string_outline(fonte, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, t[2], 7, Color(0.03, 0.03, 0.04, 0.9))
 	for t in textos:

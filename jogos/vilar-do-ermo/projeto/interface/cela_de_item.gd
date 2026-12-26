@@ -48,9 +48,9 @@ func _draw() -> void:
 	draw_string_outline(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color.BLACK)
 	draw_string(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)
 	for i in Itens.pontos(item):  # a raridade também se lê sem cor
-		var p := Vector2(9 + i * 14, 9)  # quadrados: juntam-se num desenho só
-		draw_rect(Rect2(p, Vector2(12, 12)), Color.BLACK)
-		draw_rect(Rect2(p + Vector2(2, 2), Vector2(8, 8)), cor.lightened(0.3))
+		var p := Vector2(8 + i * 19, 8)  # quadrados: juntam-se num desenho só
+		draw_rect(Rect2(p, Vector2(17, 17)), Color.BLACK)
+		draw_rect(Rect2(p + Vector2(2.5, 2.5), Vector2(12, 12)), cor.lightened(0.45))
 
 
 ## Desenho de cada encaixe, em traço grosso. `u` = 1 num quadro de 100.

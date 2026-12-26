@@ -9,8 +9,8 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 	var antes := janela.size
 	var fator := janela.content_scale_factor
 	var modo: String = Dados.tabela("regras")["erguer"]["modo"]
-	for com: String in ["sozinho", "botao"]:
-		Dados.tabela("regras")["erguer"]["modo"] = com
+	for com: String in ["sozinho", "botao", "canhoto", "maiores", "menores", "canhoto e maiores"]:  # os quatro últimos: opções
+		Dados.tabela("regras")["erguer"]["modo"] = "botao" if com == "botao" else "sozinho"
 		for tela in TELAS:
 			janela.size = tela
 			var hud := Hud.new()
@@ -19,7 +19,8 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 			h.nivel = 5
 			hud.heroi = h
 			hud._uso.show()
-			hud._arrumar()
+			var tamanhos: Array = Opcoes.regra("tamanho")["escolhas"]
+			hud.por_botoes(-1.0 if "canhoto" in com else 1.0, float(tamanhos[-1][0]) if "maiores" in com else (float(tamanhos[0][0]) if com == "menores" else 1.0))
 			hud._atualizar_heroi()
 			await get_tree().process_frame
 			hud._arrumar()
@@ -43,6 +44,7 @@ func teste_nenhum_botao_encosta_nem_sai_da_tela() -> void:
 			hud.queue_free()
 			await get_tree().process_frame
 	Dados.tabela("regras")["erguer"]["modo"] = modo
+	AlvoDeFora.lado_livre = 1.0
 	janela.size = antes
 	janela.content_scale_factor = fator
 

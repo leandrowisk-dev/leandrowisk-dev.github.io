@@ -84,12 +84,13 @@ func _draw() -> void:
 	_gente(Vector2(58, size.y / 2.0 + 4.0))
 	var fonte := get_theme_default_font()
 	var larg := size.x - 122.0
-	_escrever(fonte, _titulo, 48.0, larg, 37, Color(1.0, 0.86, 0.76))
-	_escrever(fonte, _linha, 88.0, larg, 27, Estilo.TEXTO)
+	_escrever(fonte, _titulo, 48.0 + 4.0 * (Estilo.letra - 1.0), larg, 37, Color(1.0, 0.86, 0.76))
+	_escrever(fonte, _linha, 88.0 + 30.0 * (Estilo.letra - 1.0), larg, 27, Estilo.TEXTO)
 
 
 ## A letra diminui até caber: nome de lugar varia.
 func _escrever(fonte: Font, t: String, y: float, larg: float, letra: int, cor: Color) -> void:
+	letra = Estilo.corpo(letra)
 	while letra > 16 and fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > larg:
 		letra -= 1
 	draw_string(fonte, Vector2(108, y), t, HORIZONTAL_ALIGNMENT_LEFT, larg, letra, cor)

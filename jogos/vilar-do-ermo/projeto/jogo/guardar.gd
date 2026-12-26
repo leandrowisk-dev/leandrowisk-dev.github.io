@@ -12,11 +12,11 @@ const H1 := "h1"
 ## O que anda com o herói de um mundo para outro.
 const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 ## O que é do mundo inteiro, e não de uma região.
-const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco"]
+const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco", "dificuldade"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "escudo": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
-	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}}
+	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": []}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}

@@ -87,7 +87,7 @@ func _por_vigias() -> void:
 	parados = Bando.novo(luta, id + "_vigias", local["c"], f)
 	parados.acorda_a = float(regra()["acorda_a_m"])
 	var pontos: Array[Vector2] = local["pontos"]["vigia"]
-	var tipos := Bando.compor(luta.sorte, luta.sorte.randi_range(int(v["parados"][0]), int(v["parados"][1])), f, false, [], luta.quer_especiais())
+	var tipos := Bando.compor(luta.sorte, luta.sorte.randi_range(int(v["parados"][0]), int(v["parados"][1])), f, false)
 	for i in tipos.size():
 		parados.por(tipos[i], pontos[i % pontos.size()])
 		parados.membros[-1]["olha"] = fogo

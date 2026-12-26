@@ -60,8 +60,9 @@ func _draw() -> void:
 
 func _barra(texto: String, visto: float, parte: float, cor: Color) -> void:
 	var fonte := get_theme_default_font()
-	draw_string_outline(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, 8, Color(0.03, 0.03, 0.04, 0.9))
-	draw_string(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Estilo.TEXTO)
+	var letra := Estilo.que_caiba(texto, 28, size.x)
+	draw_string_outline(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.03, 0.03, 0.04, 0.9))
+	draw_string(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.TEXTO)
 	var b := Rect2(0, 34, size.x, 24)
 	draw_rect(b.grow(5), Estilo.BORDA)
 	draw_rect(b.grow(2), Color(0.075, 0.07, 0.085))

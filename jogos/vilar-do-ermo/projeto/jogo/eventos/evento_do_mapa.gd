@@ -116,7 +116,7 @@ func xp_vezes() -> float:
 
 
 func _tipos(quantos: int) -> Array[String]:
-	return Bando.compor(sorte, quantos, guerra.mundo.conquistas(), false, [], luta.quer_especiais())
+	return Bando.compor(sorte, quantos, guerra.mundo.conquistas(), false)
 
 
 ## Um ponto livre a `de_m` metros de `onde`, a que se chega andando.

@@ -31,6 +31,7 @@ p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = apre
 p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
 p.add_argument("--corta", default="0.5", help="chance de o piloto ir cortar a coluna")
 p.add_argument("--build", default="", help="fogueira, fila_gelada ou coveiro; vazio = sem Caminho e só osso")
+p.add_argument("--dificuldade", default="normal", help="facil, normal ou dificil (dados/dificuldade.json)")
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
 p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--lugares", default="0", help="0 = passa reto; 1 = faz as sete atividades; ou ids separados por vírgula")
@@ -43,10 +44,10 @@ saida = SAIDA / AQUI.name / "jornada"
 
 def lote(tarefa):
     ordem, ini, fim = tarefa
-    nome = f"{a.build}{ordem}-{a.estrategia}-{ini}"
+    nome = f"{a.dificuldade}{a.build}{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--build={a.build}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}"], saida / f"{nome}.log", 500, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}"], saida / f"{nome}.log", 500, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -58,7 +59,7 @@ with ThreadPoolExecutor(4) as fila:
     todas = [j for js in fila.map(lote, tarefas) for j in js]
 if a.guarda:
     pathlib.Path(a.guarda).write_text(json.dumps(todas))
-print(f"{a.estrategia}, esquiva {a.esquiva}, vagar {a.vagar}, ossário {a.ossario} {a.ajuste}")
+print(f"{a.dificuldade}, build {a.build or 'nenhuma'}, {a.estrategia}, esquiva {a.esquiva}, vagar {a.vagar}, ossário {a.ossario} {a.ajuste}")
 for o in ordens:
     js = [j for j in todas if j["o"] == o]
     if not js:

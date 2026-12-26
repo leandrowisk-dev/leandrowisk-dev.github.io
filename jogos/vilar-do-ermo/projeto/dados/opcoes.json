@@ -1,0 +1,14 @@
+{
+  "_leia": "As opcoes guardadas no aparelho, a parte do jogo salvo. padrao = a de quem nunca mexeu; escolhas = [valor, texto], na ordem da tela; sem escolhas = passos de 0 a 1. pocao_automatica: -1 = como manda a dificuldade, 0 = nao, 1 = sim.",
+  "arquivo": "user://opcoes.json",
+  "passos": 5,
+  "opcoes": {
+    "musica": {"nome": "Música", "padrao": 1.0},
+    "efeitos": {"nome": "Efeitos", "padrao": 1.0},
+    "tremor": {"nome": "Tremor da câmera", "padrao": 1.0, "escolhas": [[0.0, "Nenhum"], [0.5, "Pouco"], [1.0, "Normal"]]},
+    "tamanho": {"nome": "Tamanho dos botões", "padrao": 1.0, "escolhas": [[0.88, "Menor"], [1.0, "Normal"], [1.12, "Maior"]]},
+    "lado": {"nome": "Botões da luta", "padrao": 1.0, "escolhas": [[-1.0, "À esquerda"], [1.0, "À direita"]]},
+    "pocao_automatica": {"nome": "Poção automática", "padrao": -1.0, "escolhas": [[0.0, "Desligada"], [1.0, "Ligada"]]},
+    "letra": {"nome": "Letra", "padrao": 1.0, "escolhas": [[1.0, "Normal"], [1.2, "Maior"]]}
+  }
+}

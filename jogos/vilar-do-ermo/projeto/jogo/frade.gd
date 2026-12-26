@@ -691,7 +691,17 @@ func encher_pocoes() -> void:
 ## Avisa a tela: quantas há e quanto falta para a próxima.
 func contar_pocoes() -> void:
 	if _neste_aparelho():
-		Eventos.pocoes_mudaram.emit(pocoes, int(_vida["pocao"]["cargas"]), float(_vida["pocao"]["volta_s"]) - _pocao_volta)
+		Eventos.pocoes_mudaram.emit(pocoes, int(_vida["pocao"]["cargas"]), volta_da_pocao() - _pocao_volta, volta_da_pocao())
+
+
+## Segundos por carga, na dificuldade de agora.
+func volta_da_pocao() -> float:
+	return float(partida.medida()["pocao_volta_s"])
+
+
+## A opção do jogador; enquanto ele não mexer nela, a da dificuldade.
+func bebe_sozinho() -> bool:
+	return partida.medida()["pocao_automatica"] if comando.bebe_sozinho < 0 else comando.bebe_sozinho == 1
 
 
 func _passo_da_pocao(delta: float) -> void:
@@ -699,11 +709,11 @@ func _passo_da_pocao(delta: float) -> void:
 	_entre_goles = maxf(_entre_goles - delta, 0.0)
 	if pocoes < int(p["cargas"]):
 		_pocao_volta += delta
-		if _pocao_volta >= float(p["volta_s"]):
+		if _pocao_volta >= volta_da_pocao():
 			_pocao_volta = 0.0
 			ganhar_pocoes(1)
 			contar_pocoes()
-	if p["automatica"] and vida < vida_maxima * float(p["automatica_abaixo_de"]) and pode_beber():
+	if bebe_sozinho() and vida < vida_maxima * float(p["automatica_abaixo_de"]) and pode_beber():
 		beber()
 
 

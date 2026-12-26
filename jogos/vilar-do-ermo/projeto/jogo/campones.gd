@@ -84,6 +84,15 @@ var estados: Estados
 var _vagar := 1.0
 ## Chamado pelo Cerco: por este tempo só ataca lacaio.
 var provocado := 0.0
+## O que a dificuldade e a leva pesada multiplicam; `_base` = estes campos sem elas, já com a força do lugar.
+const MEDIDOS: Array[String] = ["vida", "dano", "dano_segundo", "dano_em_lacaio"]
+var _base: Dictionary = {}
+## Vida e dano vezes isto: leva pesada.
+var _peso := Vector2.ONE
+## O tipo dele avisa sempre, doa quanto doer.
+var _avisa := false
+## Experiência vezes isto, da dificuldade com que nasceu.
+var _xp_da_medida := 1.0
 
 
 static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Campones:
@@ -95,16 +104,19 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c.equipe = "vila"
 	c.tipo = o_tipo
 	c.forca = f
-	c.ficha = com_forca(ficha_de(o_tipo), f)
+	c.ficha = _crescer(ficha_de(o_tipo), f)
+	c._avisa = c.ficha.get("aviso", false)
 	if o_tipo in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["especiais"]:
 		for campo: String in ["vida", "dano", "dano_em_lacaio"]:
 			c.ficha[campo] = float(c.ficha[campo]) * da_partida.dureza_dos_especiais()
+	for campo in MEDIDOS:
+		if c.ficha.has(campo):
+			c._base[campo] = float(c.ficha[campo])
+	c.medir()
 	c.ritmo_queda = float(Dados.tabela("regras")["corpo"]["ritmo_queda"])
 	c.ator.slug = c.ficha["slug"]
 	c.nome = c.ficha["nome"]
-	c.vida_maxima = roundi(float(c.ficha["vida"]))
 	c.velocidade = float(c.ficha["velocidade"])
-	c.dano = roundi(float(c.ficha["dano"]))
 	c.alcance = float(c.ficha["alcance"])
 	c.cone = float(c.ficha["cone"])
 	c.ritmo_ataque = float(c.ficha["ritmo_ataque"])
@@ -121,14 +133,37 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	return c
 
 
-## F do lugar: vida, dano no Venâncio e dano em lacaio crescem cada um pela sua conta. `vida_deles` e `dano_deles` valem para o mundo todo.
+## Vida e dano pela dificuldade de agora. Quem já luta fica como nasceu; quem dorme, ou só espera, é medido outra vez quando ela muda.
+func medir() -> void:
+	var m := partida.medida()
+	var inteiro := vida == vida_maxima
+	for campo: String in _base:
+		ficha[campo] = float(_base[campo]) * (_peso.x if campo == "vida" else _peso.y)
+	ficha["aviso"] = _avisa
+	_com_teto(ficha, forca, m)
+	ficha["vida"] = float(ficha["vida"]) * float(m["vida_deles"])
+	if ficha.has("dano_em_lacaio"):
+		ficha["dano_em_lacaio"] = float(ficha["dano_em_lacaio"]) * float(m["dano_em_lacaio"])
+	_xp_da_medida = float(m["experiencia"])
+	vida_maxima = roundi(float(ficha["vida"]))
+	dano = roundi(float(ficha["dano"]))
+	if inteiro:
+		vida = vida_maxima
+
+
+## A ficha com a força do lugar, no Normal.
 static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
+	return _com_teto(_crescer(f, quanto), quanto, Dificuldade.de("normal"))
+
+
+## F do lugar: vida, dano no Venâncio e dano em lacaio crescem cada um pela sua conta. `vida_deles` e `dano_deles` valem para o mundo todo.
+static func _crescer(f: Dictionary, quanto: int) -> Dictionary:
 	var d: Dictionary = Dados.tabela("mundo")["dificuldade"]
 	for par: Array in [["vida", "vida_por_forca", float(d["vida_deles"])], ["dano", "dano_por_forca", _da_forca(d["dano_deles"], quanto)],
 			["dano_segundo", "dano_por_forca", _da_forca(d["dano_deles"], quanto)], ["dano_em_lacaio", "dano_em_lacaio_por_forca", 1.0]]:
 		if f.has(par[0]):
 			f[par[0]] = float(f[par[0]]) * (1.0 + float(d[par[1]]) * quanto) * float(par[2])
-	return _com_teto(f, quanto)
+	return f
 
 
 ## O último da lista vale dali em diante.
@@ -142,14 +177,16 @@ static func vida_prevista(quanto: int) -> float:
 	return float(Classe.atual()["vida"]) + float(Dados.tabela("rpg")["nivel"]["por_nivel"]["vida_maxima"]) * (_da_forca(g["nivel_previsto"], quanto) - 1.0)
 
 
-## Nenhum golpe sozinho o derruba de meia vida, e o que dói muito avisa no chão.
-static func _com_teto(f: Dictionary, quanto: int) -> Dictionary:
+## Nenhum golpe sozinho o derruba de meia vida, e o que dói muito avisa no chão. O limite é o do Normal; a dificuldade multiplica
+## o que passou por ele, e tem o seu próprio limite por cima: assim "+30%" é +30% também no golpe mais forte.
+static func _com_teto(f: Dictionary, quanto: int, medida: Dictionary) -> Dictionary:
 	var g: Dictionary = Dados.tabela("mundo")["dificuldade"]["golpe"]
 	var vida_dele := vida_prevista(quanto)
 	var maior := 0.0
 	for campo: String in ["dano", "dano_segundo"]:
 		if f.has(campo):
-			f[campo] = minf(float(f[campo]), floorf(vida_dele * float(g["teto_pct"]) / 100.0))
+			f[campo] = minf(float(f[campo]), floorf(vida_dele * float(Dificuldade.de("normal")["teto_do_golpe_pct"]) / 100.0))
+			f[campo] = minf(float(f[campo]) * float(medida["dano_deles"]), floorf(vida_dele * float(medida["teto_do_golpe_pct"]) / 100.0))
 			maior = maxf(maior, f[campo])
 	if maior > vida_dele * float(g["aviso_pct"]) / 100.0:
 		f["aviso"] = true
@@ -158,21 +195,16 @@ static func _com_teto(f: Dictionary, quanto: int) -> Dictionary:
 
 ## Leva pesada: mais vida e mais dano que a ficha dele.
 func pesar(vida_vezes: float, dano_vezes: float) -> void:
-	vida_maxima = roundi(vida_maxima * vida_vezes)
+	_peso *= Vector2(vida_vezes, dano_vezes)
 	vida = vida_maxima
-	ficha = ficha.duplicate()
-	for campo: String in ["dano", "dano_segundo", "dano_em_lacaio"]:
-		if ficha.has(campo):
-			ficha[campo] = float(ficha[campo]) * dano_vezes
-	_com_teto(ficha, forca)
-	dano = roundi(float(ficha["dano"]))
+	medir()
 
 
 ## Experiência que ele vale na queda.
 func xp() -> float:
 	if sem_premio:
 		return 0.0
-	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes
+	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes * _xp_da_medida
 
 
 ## Aprenderam com o Estalar: cercam mais longe e mais afastados uns dos outros.

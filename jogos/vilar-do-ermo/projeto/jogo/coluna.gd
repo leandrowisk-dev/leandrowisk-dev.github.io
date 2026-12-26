@@ -24,7 +24,7 @@ var bando: Bando
 var rota := PackedVector3Array()
 ## Ele marcou a coluna no mapa: ela vai ao encontro de quem vem.
 var procurada := false
-## O tempo deles está parado (jogo acabado de abrir, ou folga para quem morreu duas vezes).
+## O tempo deles está parado (jogo acabado de abrir).
 var parada := false
 ## Metros de estrada: o caminho todo e o que já andaram.
 var total := 0.0
@@ -251,15 +251,6 @@ func debandar(segundos: float) -> void:
 	bando.dar_por_vencido()
 	_de_pe = 0
 	_acabar("debandou")
-
-
-## Menos gente, sem ninguém cair: voltaram para casa. Só com a coluna fora de cena.
-func deixar_ir(quantos: int) -> int:
-	var foram := 0
-	if ativa() and bando.fase == Bando.Fase.LONGE:
-		foram = bando.dispensar(quantos)
-		_de_pe = bando.restam()
-	return foram
 
 
 ## Ele morreu ou foi embora: quem sobrou continua de onde estava.

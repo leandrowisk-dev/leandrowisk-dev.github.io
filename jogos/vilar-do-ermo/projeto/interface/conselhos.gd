@@ -271,7 +271,6 @@ static func frases() -> Array[String]:
 	saida.append_array(TextosDaGuerra.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
-	saida.append("Acharam que você acabou: foram para casa")
 	saida.append("O morto contou: Quem manda em é")
 	return saida
 
@@ -305,7 +304,11 @@ func _physics_process(delta: float) -> void:
 			return
 		_livre = DURA + 0.3
 		var t: Array = NO_BOTAO[qual] if Frade.corpo_no_botao() and NO_BOTAO.has(qual) else TEXTOS[qual] if TEXTOS.has(qual) else [TextosDosEventos.PRIMEIRA[qual]] if TextosDosEventos.PRIMEIRA.has(qual) else [_habilidades()[qual]["dica"]] if _habilidades().has(qual) else [TextosDosLugares.TEXTOS[qual.trim_prefix(LUGAR)]["primeira"]]
-		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(t[0] if t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing() else t[1], DURA)
+		var no_toque := t.size() == 1 or DisplayServer.is_touchscreen_available() or Robo.is_processing()
+		var frase: String = t[0] if no_toque else t[1]
+		if qual == "andar" and no_toque and AlvoDeFora.lado_livre < 0.0:
+			frase = frase.replace("na esquerda", "na direita")
+		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(frase, DURA)
 
 
 ## O primeiro que se pode dizer agora: no aperto, só os que ajudam a sair dele. Os da hora que venceram saem da fila e voltam noutra vez.

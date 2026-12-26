@@ -23,6 +23,12 @@ var painel := Painel.new()
 var ficha := FichaDoHeroi.new()
 var arvore := TelaDaArvore.new()
 var escolha := Escolha.new()
+var opcoes := TelaDeOpcoes.new()
+## 1 = botões da luta à direita; -1 = à esquerda, com o polegar de andar do outro lado.
+var lado := 1.0
+## Quanto crescem os botões da luta.
+var tamanho := 1.0
+var _polegar := Direcional.new()
 var heroi: Heroi
 var _jogo := Control.new()
 var _medidor := Medidor.new()
@@ -76,9 +82,8 @@ func _ready() -> void:
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
 	_jogo.add_child(convite)
-	var polegar := Direcional.new()
-	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_jogo.add_child(polegar)
+	_polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_jogo.add_child(_polegar)
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
 	for nome: String in ["atacar", "esquivar", "beber", "corpo"] + _habilidades:
@@ -92,7 +97,7 @@ func _ready() -> void:
 		_cantos[par[0]] = b
 	_uso = _canto("Usar", Estilo.VERDE)
 	_uso.name = "Uso"
-	_uso.add_theme_font_size_override("font_size", 31)
+	Estilo.por_letra(_uso, 31)
 	_uso.tocado.connect(func() -> void: Eventos.botao_apertado.emit("usar"))
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho]:
@@ -117,6 +122,7 @@ func _ready() -> void:
 	add_child(arvore)
 	add_child(escolha)
 	add_child(painel)
+	add_child(opcoes)
 	painel.escolheu.connect(func(botao: String) -> void: pediu.emit(botao))
 	_escutar()
 	get_viewport().size_changed.connect(_arrumar)
@@ -136,7 +142,8 @@ func _escutar() -> void:
 	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _atualizar_heroi())
 	Eventos.uso_mudou.connect(func(texto: String) -> void:
 		_uso.visible = texto != ""
-		_uso.text = texto)
+		_uso.text = texto
+		Estilo.caber(_uso))
 	Eventos.aviso.connect(func(texto: String, segundos: float) -> void: voz.pedir(Voz.Ordem.CONSELHO, texto, Estilo.TEXTO, segundos, ESPERA_S))
 	Eventos.perigo.connect(func(texto: String, segundos: float) -> void: voz.pedir(Voz.Ordem.PERIGO, texto, Estilo.CALOR.lightened(0.45), segundos, PERIGO_ESPERA_S))
 	Eventos.escureceu.connect(_escurecer)
@@ -153,13 +160,14 @@ func _atualizar_heroi() -> void:
 	var novas := heroi.novas + heroi.pontos
 	var b: BotaoToque = _cantos["Bolsa"]
 	b.text = "Bolsa" if novas == 0 else "Bolsa +%d" % novas
+	Estilo.caber(b)
 	b.add_theme_color_override("font_color", Estilo.VERDE if novas > 0 else Estilo.TEXTO)
 
 
 ## Cada espaço da barra no seu lugar do arco, com o botão da habilidade que ele leva. O que o nível ainda não abriu não aparece.
 func _por_a_barra() -> void:
 	var barra: Array = heroi.espacos.slice(0, Arvore.espacos(heroi.nivel)) if heroi else Classe.a_mostra(Classe.atual())
-	var centro := (_botoes["atacar"] as Control).position + (_botoes["atacar"] as Control).size / 2.0
+	var centro := _centro_do_ataque()
 	for h in _habilidades:
 		var i := barra.find(h)
 		(_botoes[h] as Control).visible = i >= 0 and (heroi == null or heroi.aberta(h))
@@ -184,7 +192,7 @@ func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMEL
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "pausa"]
+	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "pausa", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -230,7 +238,9 @@ func ensaiar(tela: String) -> void:
 		"santuario":
 			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
 		"pausa":
-			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
+			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String], Dificuldade.padrao())
+		"opcoes":
+			opcoes.abrir()
 
 
 ## Fim do ensaio de uma tela.
@@ -257,6 +267,7 @@ func descansar() -> void:
 	arvore.hide()
 	escolha.hide()
 	painel.fechar()
+	opcoes.hide()
 
 
 ## Um texto novo só entra depois de o anterior sair: dois rótulos nunca se veem juntos.
@@ -352,7 +363,9 @@ func _escurecer(segundos: float, daqui_a: float) -> void:
 
 func _canto(texto: String, borda: Color) -> BotaoToque:
 	var b := BotaoToque.new(texto)
-	b.add_theme_font_size_override("font_size", 25)
+	Estilo.por_letra(b, 25)
+	b.clip_text = true  # a largura é a do lugar; `caber` encolhe a letra
+	b.resized.connect(Estilo.caber.bind(b))
 	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(e, Estilo.caixa(Estilo.FUNDO, borda, 12, 3))
 	_jogo.add_child(b)
@@ -361,7 +374,33 @@ func _canto(texto: String, borda: Color) -> BotaoToque:
 
 func _no_arco(nome: String, centro: Vector2, graus: float, longe: float) -> void:
 	var b: BotaoAcao = _botoes[nome]
-	b.position = centro + Vector2.RIGHT.rotated(deg_to_rad(graus)) * longe - b.size / 2.0
+	var braco := Vector2.RIGHT.rotated(deg_to_rad(graus)) * longe * tamanho
+	b.position = centro + braco * Vector2(lado, 1.0) - b.size / 2.0
+
+
+## O meio de Atacar: o canto de baixo do lado dos botões.
+func _centro_do_ataque() -> Vector2:
+	var tela := get_viewport().get_visible_rect().size
+	var meio := float(TAMANHO["atacar"]) * tamanho / 2.0
+	var x := tela.x - MARGEM - meio
+	return Vector2(x if lado > 0.0 else tela.x - x, tela.y - MARGEM - meio - (90.0 if tela.y > tela.x else 0.0))
+
+
+## Lado e tamanho escolhidos nas opções.
+func por_botoes(o_lado: float, o_tamanho: float) -> void:
+	lado = o_lado
+	tamanho = o_tamanho
+	_polegar.soltar()
+	_polegar.a_direita = lado < 0.0
+	AlvoDeFora.lado_livre = lado
+	_arrumar()
+
+
+## A letra das opções mudou: refaz a de tudo o que já está montado.
+func por_letra(vezes: float) -> void:
+	Estilo.letra = vezes
+	Estilo.crescer(self)
+	_arrumar()
 
 
 func _arrumar() -> void:
@@ -370,14 +409,15 @@ func _arrumar() -> void:
 	var em_pe := janela.size.y > janela.size.x
 	janela.content_scale_factor = 1.75 if em_pe else 1.0
 	var tela := get_viewport().get_visible_rect().size
-	var canto := tela - Vector2(MARGEM, MARGEM + (90.0 if em_pe else 0.0))
-	var meio := (_botoes["atacar"] as Control).size / 2.0
-	(_botoes["atacar"] as Control).position = canto - meio * 2.0
+	for nome: String in _botoes:
+		(_botoes[nome] as BotaoAcao).medir(float(TAMANHO.get(nome, HABILIDADE)) * tamanho)
+	var centro := _centro_do_ataque()
+	_no_arco("atacar", centro, 0.0, 0.0)
 	for nome: String in LUGAR:
-		_no_arco(nome, canto - meio, LUGAR[nome][0], LUGAR[nome][1])
+		_no_arco(nome, centro, LUGAR[nome][0], LUGAR[nome][1])
 	_por_a_barra()
 	_uso.size = Vector2(170, 104)
-	_uso.position = Vector2((tela.x - _uso.size.x) / 2.0 - (60.0 if not em_pe else 190.0), tela.y - _uso.size.y - (24.0 if not em_pe else 40.0))
+	_uso.position = Vector2((tela.x - _uso.size.x) / 2.0 - (60.0 if not em_pe else 190.0) * lado, tela.y - _uso.size.y - (24.0 if not em_pe else 40.0))
 	# canto de cima: em linha deitado, em coluna em pé
 	var x := tela.x - MARGEM
 	var y := 22.0
@@ -394,8 +434,8 @@ func _arrumar() -> void:
 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
 	_medidor_do_evento.position = _chefe.position
 	_onde.position = Vector2(MARGEM + 2, 150)
-	_objetivo.position = Vector2(MARGEM + 2, 183)
-	_marcha.position = Vector2(MARGEM + 2, 215)
+	_objetivo.position = Vector2(MARGEM + 2, 150 + 33 * Estilo.letra)
+	_marcha.position = Vector2(MARGEM + 2, 150 + 65 * Estilo.letra)
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
 	# deitado, começa depois da barra e das contas: por cima delas não se lia

@@ -8,7 +8,7 @@ var no_chao: Array[Dictionary] = []
 ## Prêmio à espera de escolha: {lugar, itens} ou {lugar} (só falta o destino da cidade). Vazio = nada.
 var pendente: Dictionary = {}
 var _r: Dictionary = Dados.tabela("rpg")["quedas"]
-var _malha: Mesh
+var _malhas: Dictionary = {}
 var _tintas: Dictionary = {}
 var _cheia := 0.0
 
@@ -171,21 +171,31 @@ func _dar_lugar() -> void:
 
 func desenhar(raridade: String) -> MeshInstance3D:
 	var no := MeshInstance3D.new()
-	no.mesh = _forma()
+	no.mesh = _forma(raridade)
 	no.material_override = _tinta(raridade)
 	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return no
 
 
-func _forma() -> Mesh:
-	if _malha == null:
-		var s := SphereMesh.new()  # losango: esfera de quatro lados e um anel
-		s.radial_segments = 4
-		s.rings = 1
-		s.radius = 0.2
-		s.height = 0.62
-		_malha = s
-	return _malha
+## Um losango e, por cima dele, tantos pequenos quantos os pontos da raridade: conta-se de qualquer lado, sem ver a cor.
+func _forma(raridade: String) -> Mesh:
+	if not _malhas.has(raridade):
+		var junta := SurfaceTool.new()
+		junta.append_from(_losango(0.2, 0.62), 0, Transform3D.IDENTITY)
+		for i in int(Dados.tabela("pecas")["raridades"][raridade]["pontos"]):
+			junta.append_from(_losango(0.12, 0.2), 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.45 + 0.25 * i, 0)))
+		_malhas[raridade] = junta.commit()
+	return _malhas[raridade]
+
+
+## Esfera de quatro lados e um anel.
+static func _losango(raio: float, alto: float) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radial_segments = 4
+	s.rings = 1
+	s.radius = raio
+	s.height = alto
+	return s
 
 
 func _tinta(raridade: String) -> StandardMaterial3D:

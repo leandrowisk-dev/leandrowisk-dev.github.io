@@ -1,11 +1,12 @@
 class_name Direcional
 extends Control
-## Controle de polegar: nasce onde o dedo encosta (metade esquerda da tela) e
+## Controle de polegar: nasce onde o dedo encosta (metade esquerda da tela, ou a direita com `a_direita`) e
 ## alimenta as mesmas ações do teclado, então o jogo só lê Input.get_vector().
 
 const RAIO := 90.0
 const ACOES: Array[StringName] = [&"esquerda", &"direita", &"cima", &"baixo"]
 
+var a_direita := false
 var _dedo := -1
 var _centro := Vector2.ZERO
 var _ponto := Vector2.ZERO
@@ -19,7 +20,7 @@ func _ready() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventScreenTouch:
 		var toque := evento as InputEventScreenTouch
-		if toque.pressed and _dedo < 0 and is_visible_in_tree() and toque.position.x < size.x * 0.5:
+		if toque.pressed and _dedo < 0 and is_visible_in_tree() and (toque.position.x >= size.x * 0.5) == a_direita:
 			_dedo = toque.index
 			_centro = toque.position
 			_ponto = _centro

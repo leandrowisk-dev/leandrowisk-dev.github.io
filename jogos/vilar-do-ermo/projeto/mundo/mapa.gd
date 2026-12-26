@@ -77,7 +77,7 @@ func _ready() -> void:
 	par_de_baixo.add_theme_constant_override("separation", 10)
 	for b: BotaoToque in [_marcar, _fechar]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 25)
+		Estilo.por_letra(b, 25)
 		par_de_baixo.add_child(b)
 	_caixa.add_child(par_de_baixo)
 	resized.connect(_arrumar)
@@ -149,6 +149,7 @@ func escolher(id: String) -> void:
 	_viajar.visible = viaja
 	_viajar.disabled = sem_viagem != ""
 	_marcar.text = "Tirar destino" if folha.destino == id else "Marcar destino"
+	Estilo.caber(_marcar)
 	for outro: String in _dos_lugares:
 		_vestir(_dos_lugares[outro], outro == id)
 
@@ -157,7 +158,7 @@ func escolher(id: String) -> void:
 func _caber() -> void:
 	var fonte := _texto.get_theme_font("font")
 	var livre := _caixa.size.y - (164.0 if _viajar.visible else 80.0) - _lista.get_combined_minimum_size().y - _nome.get_combined_minimum_size().y - 40.0
-	for letra: int in [25, 23, 21, 19]:
+	for letra: int in [Estilo.corpo(25), 27, 25, 23, 21, 19].filter(func(n: int) -> bool: return n <= Estilo.corpo(25)):
 		_texto.add_theme_font_size_override("font_size", letra)
 		var alto := fonte.get_multiline_string_size(_texto.text, HORIZONTAL_ALIGNMENT_LEFT, _caixa.size.x, letra).y + _texto.get_theme_constant("line_spacing") * _texto.text.count("\n")
 		if alto * 1.06 <= livre:
@@ -167,7 +168,9 @@ func _caber() -> void:
 func _botao(texto: String, letra: int) -> BotaoToque:
 	var b := BotaoToque.new(texto)
 	b.custom_minimum_size = Vector2(0, 74)
-	b.add_theme_font_size_override("font_size", letra)
+	Estilo.por_letra(b, letra)
+	b.clip_text = true
+	b.resized.connect(Estilo.caber.bind(b))
 	_vestir(b, false)
 	return b
 

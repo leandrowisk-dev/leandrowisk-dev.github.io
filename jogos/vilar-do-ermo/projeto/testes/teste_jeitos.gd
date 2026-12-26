@@ -197,26 +197,7 @@ func teste_na_tela_oficio_ou_alcunha_nunca_o_nome() -> void:
 			confere(slug in ["venancio-cardo", "lacaio-do-ermo"] or not frase.contains(de_batismo), "%s em: %s" % [de_batismo, frase])
 
 
-## Quem não caiu enfrenta os especiais mais duros; a primeira morte volta ao normal, a segunda os tira. O Cravo não muda.
-func teste_o_aperto_de_quem_nao_caiu_some_com_a_primeira_morte() -> void:
-	var j := Jornada.nova({"semente": 1, "cenario": false})
-	add_child(j)
-	await passos(2)
-	igual(j.dureza_dos_especiais(), 1.0, "sem cidade tomada, normal")
-	j.mundo.ja_tomou["casal_do_souto"] = 0
-	confere(j.mundo.conquistas() == 1, "uma cidade")
-	confere(j.dureza_dos_especiais() > 1.0, "sem cair, aperta")
-	j.mortes = 1
-	igual(j.dureza_dos_especiais(), 1.0, "caiu uma vez")
-	confere(j.quer_especiais(), "ainda aparecem")
-	j.mortes = 2
-	confere(not j.quer_especiais(), "caiu duas: gente de antes")
-	j.queue_free()
-	await get_tree().process_frame
-	await get_tree().process_frame
-
-
-func teste_a_folga_devolve_exatamente_o_grupo_de_antes() -> void:
+func teste_so_gente_comum_devolve_exatamente_o_grupo_de_antes() -> void:
 	await abrir()
 	var trocou := false
 	for f in [1, 2, 4]:

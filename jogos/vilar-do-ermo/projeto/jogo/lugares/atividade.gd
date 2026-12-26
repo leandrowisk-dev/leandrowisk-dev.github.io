@@ -134,7 +134,7 @@ func bandos() -> Array[Bando]:
 ## Gente armada que vem de `de_m` metros por causa do que ele fez.
 func chamar(quantos: int, de_m: float, capataz := false, tipos: Array = []) -> Bando:
 	var f := mundo.conquistas()
-	var b := Bando.vindo_de(luta, id, centro, f, Bando.compor(luta.sorte, quantos, f, capataz, tipos, luta.quer_especiais()), de_m, luta.sorte)
+	var b := Bando.vindo_de(luta, id, centro, f, Bando.compor(luta.sorte, quantos, f, capataz, tipos), de_m, luta.sorte)
 	b.entram_com = quantos
 	chamados.append(b)
 	b.despertar(true)

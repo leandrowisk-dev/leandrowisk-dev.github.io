@@ -1,0 +1,22 @@
+{
+  "_leia": "Uma linha por dificuldade, da mais leve para a mais dura; Tormento 1 a 6 entram aqui, com pede = o que as abre. Tudo multiplica o Normal, que e o mundo.json como esta. vida_deles, dano_deles (no Venancio) e dano_em_lacaio valem para quem nasce ou ainda nao luta; experiencia, para a queda deles e os premios do vale; ouro espera a B3. teto_do_golpe_pct = parte da vida prevista do Venancio que um golpe sozinho nunca passa. atacantes_a_mais = quantos atacam o Venancio ao mesmo tempo, alem dos de sempre. pocao_volta_s = segundos por carga. pocao_automatica = o que vale enquanto o jogador nao mexer na opcao. numero = o que a tela diz. Vale em Normal e Dificil: com oferece_com_quedas quedas no mesmo lugar, a derrota oferece a linha de cima, uma vez por lugar.",
+  "padrao": "normal",
+  "oferece_com_quedas": 2,
+  "niveis": {
+    "facil": {
+      "nome": "Fácil", "diz": "Batem menos e caem antes. Ele bebe a poção sozinho.",
+      "vida_deles": 0.85, "dano_deles": 0.7, "dano_em_lacaio": 0.7, "experiencia": 1.0, "ouro": 1.0,
+      "teto_do_golpe_pct": 45, "atacantes_a_mais": 0, "pocao_volta_s": 20.0, "pocao_automatica": true
+    },
+    "normal": {
+      "nome": "Normal", "diz": "O vale como foi pensado.",
+      "vida_deles": 1.0, "dano_deles": 1.0, "dano_em_lacaio": 1.0, "experiencia": 1.0, "ouro": 1.0,
+      "teto_do_golpe_pct": 45, "atacantes_a_mais": 0, "pocao_volta_s": 30.0, "pocao_automatica": false
+    },
+    "dificil": {
+      "nome": "Difícil", "diz": "Aguentam mais e batem mais. Dá +25% de experiência.",
+      "vida_deles": 1.4, "dano_deles": 1.3, "dano_em_lacaio": 1.3, "experiencia": 1.25, "ouro": 1.25,
+      "teto_do_golpe_pct": 60, "atacantes_a_mais": 0, "pocao_volta_s": 30.0, "pocao_automatica": false
+    }
+  }
+}

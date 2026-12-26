@@ -426,20 +426,6 @@ func repovoar() -> void:
 		m.erase("pausa_vezes")
 
 
-## Venceram o Venâncio aqui: até `quantos` dos das casas não vêm da próxima vez. Quem guarda o posto fica. Devolve quantos foram.
-func relaxar(quantos: int) -> int:
-	var foram := 0
-	for i in range(membros.size() - 1, -1, -1):
-		var m := membros[i]
-		if foram >= quantos or fase == Fase.VENCIDO or restam() <= 1:
-			break
-		if m["de_casa"] and not m["caiu"]:
-			m["caiu"] = true
-			m["foi_para_casa"] = true
-			foram += 1
-	return foram
-
-
 ## Um deste grupo foi na coluna e não volta. Sai quem está em casa, nunca o último. Devolve se havia um.
 func perder_na_estrada(so_de_casa: bool) -> bool:
 	if fase == Fase.VENCIDO or restam() <= 1:

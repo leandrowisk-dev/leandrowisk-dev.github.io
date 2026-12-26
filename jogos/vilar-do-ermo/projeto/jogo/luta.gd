@@ -48,6 +48,7 @@ func passo_da_luta(delta: float) -> void:
 		_passo_dos_corpos(c)
 		c.quem.max_atacantes = int(_exercito["sem_lacaio"]["atacantes_no_venancio"]) if sem_exercito() \
 			else int(regras["medo"]["atacantes_no_venancio"])
+		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
 	_goles_do_chefe()
 	_passo_da_terra(delta)
 	_separar(delta)
@@ -317,11 +318,6 @@ func _espantar(onde: Vector3) -> void:
 func mirar_em(alvo: Lutador, de: Lutador = null) -> void:
 	comando_de(de).foco = alvo
 	comando_de(de).foco_s = float(_do_exercito["foco_s"])
-
-
-## Vara, garça e fornada aparecem para ele agora? A Jornada responde pela folga de quem já caiu.
-func quer_especiais() -> bool:
-	return true
 
 
 ## Quem atira de longe é o alvo que importa: a ordem vai nele, sem pedir mira fina. Direcional para outro lado, vale o direcional.

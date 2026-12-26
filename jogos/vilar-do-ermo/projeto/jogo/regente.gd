@@ -24,7 +24,6 @@ var conheceu := false
 var pagou_em: Dictionary = {}
 var tempo := 0.0
 var _saco: Array = []
-var _mortes: Array = []
 var _tenta := 0.0
 var _sorte := RandomNumberGenerator.new()
 var _d: Dictionary = Dados.tabela("eventos")
@@ -241,15 +240,9 @@ func _acabou(como: String) -> void:
 	Eventos.evento_acabou.emit(ev.id, como)
 
 
-func ele_morreu(quando: float) -> void:
+func ele_morreu() -> void:
 	if agora:
 		agora.ele_morreu()
-	var a: Dictionary = _r["alivio"]
-	_mortes = _mortes.filter(func(t: float) -> bool: return quando - t < float(a["em_s"]))
-	_mortes.append(quando)
-	if _mortes.size() >= int(a["mortes"]):
-		_mortes.clear()
-		falta_grande += float(a["espera_s"])
 
 
 # --- guardar ---
@@ -257,7 +250,7 @@ func ele_morreu(quando: float) -> void:
 func to_dict() -> Dictionary:
 	return {"evento": agora.to_dict() if agora else {}, "rasto": rasto.duplicate(),
 		"saco": {"restam": _saco.duplicate(), "grande": snappedf(falta_grande, 0.1), "pequeno": snappedf(falta_pequeno, 0.1), "pedido": pedido, "conheceu": conheceu,
-			"pagou_em": pagou_em.duplicate(), "tempo": snappedf(tempo, 0.1), "mortes": _mortes.duplicate(), "sorte": str(_sorte.state)}}
+			"pagou_em": pagou_em.duplicate(), "tempo": snappedf(tempo, 0.1), "sorte": str(_sorte.state)}}
 
 
 ## Depois da guerra. O que não se entende é como se não estivesse lá.
@@ -270,7 +263,6 @@ func from_dict(d: Dictionary) -> void:
 	conheceu = s.get("conheceu", false)
 	pagou_em = s.get("pagou_em", {})
 	tempo = float(s.get("tempo", 0.0))
-	_mortes = s.get("mortes", [])
 	if s.has("sorte"):
 		_sorte.state = int(s["sorte"])
 	rasto = d.get("rasto", {})

@@ -167,17 +167,3 @@ func teste_cada_quarteirao_de_vilar_em_diante_tem_uma_arqueira() -> void:
 					confere(ha >= 1, "%s, quarteirão %d, semente %d: %d arqueiras" % [id, q, semente, ha])
 			j.queue_free()
 			await get_tree().process_frame
-
-
-## Quem já caiu duas vezes na cidade continua a enfrentar só gente comum.
-func teste_a_folga_tambem_dispensa_a_arqueira() -> void:
-	var j := Jornada.nova({"semente": 1, "cenario": false})
-	add_child(j)
-	await get_tree().physics_frame
-	var c: Conquista = j.conquistas["vilar_do_ermo"]
-	c.derrotas[0] = 2
-	c.refazer()
-	for b in c.todos():
-		confere("garca" not in b.de_pe(), "sem arqueira")
-	j.queue_free()
-	await get_tree().process_frame

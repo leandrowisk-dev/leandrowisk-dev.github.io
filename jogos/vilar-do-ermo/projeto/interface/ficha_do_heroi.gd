@@ -69,7 +69,7 @@ func _ready() -> void:
 static func botao(texto: String, letra: int, tamanho: Vector2, forte := false) -> BotaoToque:
 	var b := BotaoToque.new(texto)
 	b.custom_minimum_size = tamanho
-	b.add_theme_font_size_override("font_size", letra)
+	Estilo.por_letra(b, letra)
 	pintar(b, forte)
 	return b
 
@@ -122,7 +122,7 @@ func _montar_bolsa() -> void:
 	_muda.fit_content = true
 	_muda.scroll_active = false
 	_muda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_muda.add_theme_font_size_override("normal_font_size", 22)
+	Estilo.por_letra(_muda, 22, "normal_font_size")
 	var acoes := VBoxContainer.new()
 	acoes.add_theme_constant_override("separation", 8)
 	baixo.add_child(acoes)
@@ -230,6 +230,7 @@ func _dizer_a_peca() -> void:
 	_nome.text = "%s, %s" % [Itens.nome(item), Itens.grau(item)]
 	_nome.add_theme_color_override("font_color", Itens.cor(item).lightened(0.15))
 	_texto.text = "; ".join(Itens.linhas(item, true))
+	Estilo.caber_em(_texto, Vector2(360.0 if size.y > size.x else 540.0, 170.0))  # peça lendária de oito linhas
 
 
 ## Os números da ficha que mudam com a peça escolhida, os do alto primeiro. É a ficha feita duas vezes: não há nota nem seta.

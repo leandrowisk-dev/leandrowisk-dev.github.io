@@ -12,6 +12,8 @@ extends Camera3D
 var desvio := Vector2.ZERO
 var _desviado := Vector2.ZERO
 var _foco := Vector3.ZERO
+## Quanto do tremor se sente, de 0 a 1 (opções).
+var tremor_vezes := 1.0
 var _tremor := 0.0
 ## Por um instante, também este ponto importa: o foco anda até `_parte` do caminho entre o alvo e ele.
 var _tambem := Vector3.ZERO
@@ -53,7 +55,7 @@ func olhar_tambem(ponto: Vector3, segundos: float, parte := 0.5, recua := 1.0) -
 
 
 func tremer(forca: float) -> void:
-	_tremor = maxf(_tremor, forca)
+	_tremor = maxf(_tremor, forca * tremor_vezes)
 
 
 ## Direção do controle (x, y na tela) virada para o chão visto por esta câmera.

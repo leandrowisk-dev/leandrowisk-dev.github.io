@@ -71,6 +71,7 @@ func _ready() -> void:
 	for b: String in Arvore.builds():
 		_cartoes[b] = _cartao(b)
 	add_child(_painel)
+	_painel.set_meta("letra_teto", 1.12)  # na tela mais baixa o botão de escrever saía por baixo
 	_painel.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.11, 0.1, 0.105), Estilo.BORDA, 12, 3, 12))
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 8)
@@ -311,17 +312,20 @@ func _falar(texto: String, letra: int, cor := Estilo.TEXTO) -> void:
 	l.custom_minimum_size.x = 100
 	l.add_theme_constant_override("line_spacing", -2)
 	_textos.add_child(l)
+	Estilo.crescer(l, minf(Estilo.letra, float(_painel.get_meta("letra_teto"))))
 
 
 # --- builds prontas ---
 
 func _cartao(b: String) -> BotaoToque:
 	var c := FichaDoHeroi.botao("", 20, Vector2(100, 150))
+	c.set_meta("letra_teto", 1.0)  # cinco linhas num cartão que não cresce
 	c.name = "Build " + String(Arvore.builds()[b]["nome"])
 	var v := VBoxContainer.new()
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
 	c.add_child(v)
 	for letra: int in [30, 23, 21]:
 		var l := Estilo.rotulo("", letra, Estilo.TEXTO if letra != 21 else Estilo.TEXTO_FRACO)

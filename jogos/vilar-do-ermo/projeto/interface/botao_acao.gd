@@ -28,12 +28,16 @@ static func criar(a_acao: String, tamanho: float) -> BotaoAcao:
 	b.name = Caras.nome(a_acao)
 	b.acao = a_acao
 	b.cor = Caras.cor(a_acao)
-	b.custom_minimum_size = Vector2(tamanho, tamanho)
-	b.size = b.custom_minimum_size
-	b.pivot_offset = b.size / 2.0
+	b.medir(tamanho)
 	for estado: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	return b
+
+
+func medir(tamanho: float) -> void:
+	custom_minimum_size = Vector2(tamanho, tamanho)
+	size = custom_minimum_size
+	pivot_offset = size / 2.0
 
 
 func _ready() -> void:
@@ -85,12 +89,12 @@ func _soltar(valendo: bool) -> void:
 
 
 ## Quantos goles há; enquanto falta algum, a roda à volta mostra o próximo a encher. Só escurece quando não há nenhum.
-func _contar(quantas: int, cargas: int, falta: float) -> void:
+func _contar(quantas: int, cargas: int, falta: float, toda: float) -> void:
 	if quantas > _cargas and _cargas >= 0:
 		_brilho = 1.0
 	_cargas = quantas
 	_recarga = falta if quantas < cargas else 0.0
-	_recarga_toda = float(Dados.tabela("regras")["vida"]["pocao"]["volta_s"])
+	_recarga_toda = toda
 	queue_redraw()
 
 

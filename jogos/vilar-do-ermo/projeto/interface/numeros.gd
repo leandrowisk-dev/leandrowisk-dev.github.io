@@ -155,7 +155,7 @@ func _draw() -> void:
 	for contorno: bool in [true, false]:
 		for n in _soltos:
 			var f: float = n["t"] / VIDA
-			var escala: float = n["tamanho"] / float(LETRA) * (1.0 + 0.5 * maxf(1.0 - f * 7.0, 0.0))  # nasce maior e assenta
+			var escala: float = n["tamanho"] / float(LETRA) * Estilo.letra * (1.0 + 0.5 * maxf(1.0 - f * 7.0, 0.0))  # nasce maior e assenta
 			var onde: Vector2 = camera.unproject_position(n["onde"]) + Vector2(n["lado"] * f, -58.0 * (1.0 - (1.0 - f) * (1.0 - f)))
 			var cor: Color = n["cor"]
 			cor.a *= clampf((1.0 - f) * 3.0, 0.0, 1.0)

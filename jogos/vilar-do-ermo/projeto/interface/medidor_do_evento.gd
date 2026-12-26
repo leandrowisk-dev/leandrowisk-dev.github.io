@@ -46,11 +46,12 @@ func _draw() -> void:
 	var fonte := get_theme_default_font()
 	var texto := "%d nomes" % t.nomes
 	var onde := Vector2(b.size.x + 18.0, 54)
-	draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, Color(0.03, 0.03, 0.04, 0.9))
-	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, VERDE.lerp(Color.WHITE, _salto))
+	draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), 8, Color(0.03, 0.03, 0.04, 0.9))
+	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(30), VERDE.lerp(Color.WHITE, _salto))
 
 
 func _escrever(texto: String, y: float, letra: int, cor: Color) -> void:
 	var fonte := get_theme_default_font()
+	letra = Estilo.que_caiba(texto, letra, size.x)
 	draw_string_outline(fonte, Vector2(0, y), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.03, 0.03, 0.04, 0.9))
 	draw_string(fonte, Vector2(0, y), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, cor)

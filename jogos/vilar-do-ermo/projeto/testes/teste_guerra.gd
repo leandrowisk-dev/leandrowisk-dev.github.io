@@ -518,26 +518,6 @@ func teste_na_praca_a_barra_para_e_a_guarda_entra() -> void:
 	await _sair()
 
 
-## Quem já caiu duas vezes na cidade não encontra a Padeira nem a Arqueira: no lugar delas vem gente comum, que existe.
-func teste_na_folga_o_par_do_cabo_e_gente_comum() -> void:
-	for nomes: Array in _r["retomada"]["cabos"]:
-		for t: String in nomes:
-			confere(Campones.existe(t), "não existe: " + t)
-	await _vale()
-	_tomar(CASAL)
-	_tomar(VILAR)
-	_tomar_de(CASAL)
-	var c: Conquista = j.conquistas[CASAL]
-	c.retomada["cabos"] = _r["retomada"]["cabos"][0]
-	c.derrotas_no_chefe = 9
-	_sem_gente()
-	c._chamar_chefe()
-	igual(c.chefes.membros.map(func(m: Dictionary) -> String: return m["tipo"]), ["capataz", "cepo"], "o par do cabo")
-	for m in c.chefes.membros:
-		confere(Campones.existe(m["tipo"]), "não existe: %s" % m["tipo"])
-	await _sair()
-
-
 ## Parado noutra rua, ele segurava a cidade para sempre: a barra parada e eles na praça sem o ver.
 func teste_parado_longe_da_praca_eles_vao_ter_com_ele() -> void:
 	await _vale()
@@ -605,19 +585,6 @@ func teste_depois_de_ter_as_tres_a_ultima_nunca_e_atacada() -> void:
 	igual(j.mundo.quantos_dele(), 1, "ficou com uma")
 	_correr(1800.0)
 	igual([j.mundo.quantos_dele(), g.tramando()], [1, false], "atacaram a última")
-	await _sair()
-
-
-func teste_duas_mortes_em_dez_minutos_aliviam() -> void:
-	await _vale()
-	_tomar(CASAL)
-	_tomar(VILAR)
-	_na(Guerra.Fase.JUNTAM)
-	var antes := g.vao()
-	g.ele_morreu(100.0)
-	igual([g.vao(), g.segura], [antes, 0.0], "uma morte só")
-	g.ele_morreu(500.0)
-	igual([g.vao(), g.segura], [antes - 2, 180.0], "duas em dez minutos")
 	await _sair()
 
 

@@ -7,6 +7,9 @@ const BORDA := Color(0.05, 0.03, 0.02)
 ## Quanto de cada lado da tela conta como fora (os cantos têm barra e botões).
 const FOLGA := Vector2(0.1, 0.16)
 
+## 1 = os botões da luta estão à direita; -1 = à esquerda (opções).
+static var lado_livre := 1.0
+
 var frade: Node3D
 var cor := COR
 ## Tamanho da ponta e distância dela ao frade (parte do lado menor da tela).

@@ -19,8 +19,8 @@ signal perdeu(quem: String)
 # Venâncio
 signal vida_mudou(vida: int, maxima: int, escudo: int)
 signal mana_mudou(mana: int, maxima: int)
-## Quantos goles há e quanto falta para o próximo voltar.
-signal pocoes_mudaram(quantas: int, cargas: int, falta_s: float)
+## Quantos goles há, quanto falta para o próximo voltar e quanto leva cada um.
+signal pocoes_mudaram(quantas: int, cargas: int, falta_s: float, toda_s: float)
 signal bebeu(quem: Node3D, cura: int)
 signal esquivou(quem: Node3D)
 signal venancio_ferido(quanto: int)
@@ -166,6 +166,8 @@ signal viajou(para: String)
 ## Escurece em `segundos`, com o preto cheio daqui a `daqui_a`, e clareia sozinho.
 signal escureceu(segundos: float, daqui_a: float)
 signal voltou
+## Caiu outra vez no mesmo lugar: a tela pode oferecer a dificuldade `para`.
+signal dificuldade_oferecida(para: String, lugar: String)
 signal primeiro_erguido
 signal osso_do_marco(onde: Vector3)
 ## Botão de contexto: "Dobre", "Usar" ou "".

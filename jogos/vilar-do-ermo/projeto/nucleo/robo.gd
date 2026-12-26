@@ -9,6 +9,7 @@ extends Node
 ##   {"t": 1.0, "segurar": "Corpo", "por": 0.5}              (encosta e fica)
 ##   {"t": 2.0, "chamar": "trocar_personagem", "com": [1]}   (método da cena principal)
 ##   {"t": 3.0, "conferir": "vivos", "igual": 2}             (método ou variável da cena principal)
+##   {"t": 3.0, "conferir": "opcao", "com": ["musica"], "igual": 0.6}
 ##   {"t": 4.0, "foto": "luta"}
 ##   {"t": 5.0, "fim": true}
 ##   {"carregando": true}                                    (em qualquer lugar do roteiro: a tela de carregamento anda no ritmo de verdade)
@@ -101,9 +102,9 @@ func _chegou_a_hora(passo: Dictionary) -> bool:
 	return true
 
 
-func _ler(nome: String) -> Variant:
+func _ler(nome: String, com := []) -> Variant:
 	var cena := get_tree().current_scene
-	return cena.call(nome) if cena.has_method(nome) else cena.get(nome)
+	return cena.callv(nome, com) if cena.has_method(nome) else cena.get(nome)
 
 
 func _executar(passo: Dictionary) -> void:
@@ -137,7 +138,7 @@ func _executar(passo: Dictionary) -> void:
 			_relatorio["falhas"].append("t=%.1f: a cena não tem %s()" % [_relogio, passo["chamar"]])
 	elif passo.has("conferir"):
 		var nome: String = passo["conferir"]
-		var valor: Variant = _ler(nome)
+		var valor: Variant = _ler(nome, passo.get("com", []))
 		if valor != passo["igual"]:
 			_relatorio["falhas"].append("t=%.1f: %s é %s, esperado %s" % [_relogio, nome, valor, passo["igual"]])
 	elif passo.has("foto"):

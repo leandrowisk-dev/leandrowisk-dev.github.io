@@ -72,7 +72,7 @@
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
       "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "tinta": 0, "ultimate": "", "barra": 0, "inverno_aberto": 0},
-      "mundo": {"dificuldade": 0, "leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
+      "mundo": {"leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
       "regiao": {"guerra": {}}
     },
     "progresso_antigo": {"arquivo": "user://progresso.json", "se_kit_1": {"encaixe": "peito", "poder": 10, "familia": "couro_do_coveiro"}}

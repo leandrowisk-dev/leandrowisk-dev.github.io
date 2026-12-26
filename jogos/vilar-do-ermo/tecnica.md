@@ -9,7 +9,7 @@
 | `jogo/` | Só regra (abaixo) |
 | `mundo/` | Cenário, caminho, corrupção, mapa. Ver `mundo.md`. `cenas/mundo.tscn` é o campo de prova do cenário |
 | `arte/` | Só desenho: `efeitos`, `rastro` (a luz da ponta da arma), `faixa_no_chao` (golpe junto), `carro_de_mao`, `sinais_dos_lugares` (feixe, covas e lajes acesas, velas, pedra da anta, olhar da ronda, mó), `sinais_da_defesa` (janelas apagadas, fio de luz, carros), `tranqueira`, `anel`, `seta`, `sombra_simples`, `pedreiro` |
-| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (a Bolsa), `tela_da_arvore` com `no_da_arvore` e `textos_da_arvore` (a Árvore e as builds prontas), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande da guerra), `voz` (de quem é a vez de falar), `painel`, `sons_do_jogo` |
+| `interface/` | `hud`, `medidor`, `botao_acao`, `barra_do_chefe` (também a do dobre), `numeros`, `ficha_do_heroi` (a Bolsa), `tela_da_arvore` com `no_da_arvore` e `textos_da_arvore` (a Árvore e as builds prontas), `escolha` (cartões), `conselhos` (avisos da primeira vez e os da hora), `alvo_de_fora` (aponta quem corre fora da tela; `ponta_da_coluna`, `ponta_da_flecha` e `convite_do_lugar` herdam dela), `textos_dos_lugares` (frase, explicação e prêmio de cada tipo), `faixa_da_coluna` (recado grande da guerra), `voz` (de quem é a vez de falar), `painel`, `opcoes` (o que se guarda no aparelho), `tela_de_opcoes`, `seletor` (botões lado a lado, um escolhido), `sons_do_jogo` |
 | `addons/pagina_leve/` | Só na exportação: encolhe as texturas dos personagens (ver Peso) |
 
 Quem depende de quem em `jogo/`:
@@ -29,7 +29,7 @@ Quem depende de quem em `jogo/`:
 | `coluna.gd` | Quem marcha: `sair(de, para, tipos, forca, peso)`, estrada, praça. Longe é uma conta de metros; perto monta o `Bando`. `Coluna.ID` serve de destino no mapa |
 | `guerra.gd` | A vila que não se rende: quantos são, quando tramam, contra quem, o que acontece à cidade, trégua e levas (ver A guerra) |
 | `fogo_de_reuniao.gd` | O acampamento de quem se junta: um `Bando` parado e o gesto de apagar. `FogoDeReuniao.ID` serve de destino |
-| `regente.gd` | Dá a vez aos eventos: um de cada vez, saco sem repetir, prazos só com sossego, Fome, alívio, rasto (ver Eventos do mundo) |
+| `regente.gd` | Dá a vez aos eventos: um de cada vez, saco sem repetir, prazos só com sossego, Fome, rasto (ver Eventos do mundo) |
 | `vez_do_recado.gd` | Um cartaz a cada 90 s, para a guerra, a coluna e os eventos: `pode()` antes de começar, `falou()` antes de avisar |
 | `eventos/evento_do_mapa.gd` | Base de um evento: aviso, relógio, gente que vem, fim, save. `EventoDoMapa.ID` serve de destino no mapa |
 | `eventos/transbordo.gd`, `nevoeiro_dos_rocadores.gd`, `lumes_a_janela.gd` | Um evento cada. Só regra |
@@ -133,7 +133,7 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - **Escudo:** `ganhar_escudo(quanto, teto, dura_s)`. Apanha antes da vida e some no fim do tempo.
 - **Beber:** a cura é no toque (`Frade.beber`). O gesto (`drink`, ou `drink_run` a correr) e a máscara de ossos estão em `classes/<classe>.json`, `beber`. A meio de um golpe não há gesto: o frasco aparece na mão pelo mesmo tempo. `arte/frasco.gd` é o frasco sem rolha, no ponto `frasco` (osso, lugar e giro); o fechado pende do cinto (`beber.no_cinto`, `Ator.pendurar`) e some enquanto o outro está na mão.
 - **Mana:** `cabe_o_custo(n)`, `pagar(n)`, `ganhar_mana(n)` (golpe) e `devolver_mana(n)` (efeito: corpo, queda, passiva; tem teto por segundo, em `torneira.gd`). O golpe enche uma vez por golpe, seja qual for o número de pessoas: `armas.json`, `mana`. Custo de cada habilidade: `Frade.regra_de(id)["mana"]`.
-- **Poção:** `ganhar_pocoes(n)`, `encher_pocoes()`. Sinais `pocoes_mudaram`, `bebeu`. `automatica` está pronta e desligada.
+- **Poção:** `ganhar_pocoes(n)`, `encher_pocoes()`. Sinais `pocoes_mudaram`, `bebeu`. Bebe sozinho se `Comando.bebe_sozinho` é 1; em -1 segue a dificuldade. O tempo de volta é da dificuldade (`Frade.volta_da_pocao`).
 - **Esquiva:** ação "esquivar". Corta qualquer gesto antes do efeito, sem cobrar. Passa por gente (`Luta._separar`), não por parede nem linha fechada.
 - **Erguer:** `erguer.modo` em `regras.json`. "sozinho" = os corpos se erguem por si (`Luta._passo_dos_corpos`) e não há botão Corpo. "botao" = toque ergue, segurar recolhe a mana. Trocar a palavra basta; conselhos, botão, tecla C e piloto acompanham. Os testes de `caso_de_partida.gd` abrem no modo "botao", para o corpo ficar no lugar; `teste_vida_e_mana.gd` prova o "sozinho".
 - **Santuário:** `Jornada.no_santuario()` lista o que se pode fazer (descanso, mare, levar, deixar); `fazer_no_santuario(id)` faz. Uma opção: o botão Usar já a diz. Duas ou mais: abre os cartões (`santuario_abriu`).
@@ -151,6 +151,22 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 `combate.json` diz as partes, a ordem e os tetos. Dentro de uma parte as fontes somam; entre partes multiplicam; do mesmo `tipo` vale só a maior.
 Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avançar multiplica à parte até a árvore entrar.
 Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos existem, parados em 10: em 10 não mudam nada. Pelas passivas da Árvore sozinhas, 15% (`tetos.da_arvore`). `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
+
+### Dificuldade (`dificuldade.json`, `jogo/dificuldade.gd`)
+- Uma linha por dificuldade; Tormentos entram como linhas novas. Tudo multiplica o Normal, que é o `mundo.json` como está. `ouro` está pronto e ninguém o lê.
+- `Jornada.trocar_dificuldade(id)` é a única porta. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
+- `Campones.medir()` refaz vida e dano a partir de `_base` (o Normal): trocar e voltar dá exatamente os mesmos números. O limite do golpe aplica-se primeiro no Normal, depois a dificuldade, depois o limite dela (`teto_do_golpe_pct`).
+- **Nada muda sozinho.** Saíram `folga`, `alivio`, `cabo_na_folga` e o que contava mortes para aliviar. A cidade tem sempre a mesma gente, e os especiais batem x1,5 da primeira cidade em diante (`defesas.json`, `aperto.especiais`).
+- Segunda queda no mesmo lugar em Normal ou Difícil: `Eventos.dificuldade_oferecida`, uma vez por lugar (`quedas_em`, `ofertas`, no save; limpos na troca).
+- Medida (16 vales CVP cada, mortes por vale). Fácil iniciante 0,0; Normal mediano 0,0. Difícil mediano: sem build 0,19; fogueira 0,25; fila gelada 0,56; coveiro 0,94.
+  Tentado e desfeito: vida 1,5, dano 1,5, mais um atacante, poção em 40 s, limite 68. Deu 0,19, 0,50, 0,31 e 2,81: aperta quem luta de perto e quase não toca em quem luta de longe.
+- Save: `dificuldade` no mundo. Sem ela, ou com uma que não existe: Normal.
+
+### Opções (`opcoes.json`, `interface/opcoes.gd`; guardadas em `user://opcoes.json`)
+- `Opcoes.por(nome, valor)` muda, avisa (`mudou`) e grava; `principal.gd` aplica (`_aplicar_opcao`). Regra de jogo não lê `Opcoes`. Opção nova: uma linha em `opcoes.json`, o nome na lista de `tela_de_opcoes.gd` e um caso em `_aplicar_opcao`.
+- Lado e tamanho: `Hud.por_botoes(lado, tamanho)` espelha o arco, o Uso e o polegar de andar (`Direcional.a_direita`). O piloto do robô só joga com os botões à direita.
+- **Letra maior:** `Estilo.letra`. Rótulo sai de `Estilo.rotulo`; botão, de `FichaDoHeroi.botao` ou `Estilo.por_letra`; texto desenhado usa `Estilo.corpo(n)`. `Estilo.crescer(no)` refaz o que já está montado; meta `letra_teto` limita onde não há espaço (cartões das builds). `teste_opcoes.gd` percorre as telas em quatro tamanhos e acusa texto cortado.
+- Raridade sem cor: pontos na cela e, no chão, uma pedra pequena por ponto em cima do losango (`Despojos._forma`), numa malha só.
 
 ### Quanto eles batem no Venâncio (`mundo.json` → `dificuldade`)
 - `dano_deles`: vezes o dano, por força do lugar: 1,5 no Casal (força 0), 2 dali em diante. `vida_deles` fica em 1. O dano nos lacaios não muda (`dano_em_lacaio_por_forca`).
@@ -184,7 +200,7 @@ e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que a
 - `coluna` (só o jeito de andar e o prêmio) e `habito`: em `habito`, cada fonte tem `ligada`. Quando saem, quantos e o passo estão em `resistencia.json`.
 - Save, hábito: `mundo.habito` e, por cidade, `baixas` e `golpes`. A coluna salva-se dentro de `guerra`; o campo `coluna` de antes da G1 é ignorado.
 
-- `defesas.json`, `aperto` (gente a mais, por lugar e na estrada) e `folga` (quem cai encontra menos gente; save: `derrotas`, `derrotas_no_chefe`). Chefe que varre: `varre` em `rpg.json`.
+- `defesas.json`, `aperto` (gente a mais, por lugar e na estrada). Chefe que varre: `varre` em `rpg.json`.
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
 - **Inimigo que luta diferente** (Capataz, Rezadeira, Almotacé, Caseira, animais entram assim):
@@ -199,9 +215,9 @@ e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que a
 - `nome` na ficha é o que a tela mostra: gente repetida pelo ofício, sem artigo ("Forcado"); quem é um só pela alcunha, com artigo ("o Cepo"). Nome de batismo, nunca.
   A derrota põe o artigo (`_quem_foi`, em `principal.gd`).
 - **Os especiais entram por cima:** `Bando.compor` sorteia os comuns como sempre, `misturar` troca alguns com sorteio próprio, e `era` guarda quem saiu.
-  Por isso a folga (`so_comuns`) devolve exatamente o grupo de antes, e um especial novo não muda o sorteio dos comuns.
+  Por isso `so_comuns` devolve exatamente o grupo de antes, e um especial novo não muda o sorteio dos comuns.
 - Quem ataca de longe só mira de dentro de `camera.quadro` (metros em volta do Venâncio, na conta da tela deitada; `Palco.no_quadro`).
-- `defesas.json`: `especiais_por_n` (quem é garantido em cada cidade), `segunda_fila_por_n` (Vara atrás da linha da ponte), `folga.sem_especiais_com` (mortes na cidade) e `sem_especiais_no_vale_com` (mortes no vale; `Luta.quer_especiais`).
+- `defesas.json`: `especiais_por_n` (quem é garantido em cada cidade), `segunda_fila_por_n` (Vara atrás da linha da ponte).
 - Chefe de Pedralva: o Almotacé, com Domingos como par de elite (`junto`). Domingos sozinho de chefe repetiria a luta de Estêvão, sem ordem nem chamado.
 - Botão novo: desenho em `interface/caras.gd`, para não gastar desenhos.
 
@@ -305,12 +321,13 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - Peça guardada abaixo do chão (`y = -50`): para saber se está perto, meça sem a altura.
 
 ## Robô: o que ele pode chamar na cena principal
-- **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria), `vida`, `mana`, `pocoes`, `escudo`, `esquivando`, `estilhaco_no_ar`, `estilhaco_pegou`, `lacaios`, `contas`, `inimigos`, `corpos`,
+- **Conferir:** `estado` (aquecendo, abertura, jogando, pausa, mapa, ficha, escolha, vitoria, opcoes, derrota), `vida`, `mana`, `pocoes`, `escudo`, `esquivando`, `estilhaco_no_ar`, `estilhaco_pegou`, `lacaios`, `contas`, `inimigos`, `corpos`,
   `nivel`, `pontos`, `pecas_no_corpo`, `pecas_na_bolsa`, `conquistas`, `etapa_do_casal`, `faltam(lugar)`, `onde_estou`, `marco`, `mortes`, `uso`,
   `destino_marcado`, `comecou`, `andou`, `pode_andar`, `golpeando`, `chamando`, `gesto_do_novo`, `desenhos_dele` (malhas do Venâncio), `gesto_valendo` (o gesto no instante do efeito), `lacaio_golpeia`, `ela_corre`, `ela_bate`, `ferro_tocou`, `linha_de_pe`, `linha_por`, `linha_recuou`, `chao_aceso`, `laminas_presas`, `portas_batendo`,
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou), `coluna_restam`,
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `escudo_alto`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
+- **Dificuldade e opções:** conferir `dificuldade`, `dificuldade_pedida`, `opcao` com `"com": ["musica"]` (`conferir` aceita `com`). Chamar `ja_caiu_aqui(n)`, `chamar_chefe(cidade)`, `largar_raridades`. Botões: `Opções`, `Dificuldade Fácil`, `Música menos`, `Letra Maior`, `Mudar para Normal`.
 - **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `vestir_o_mais_cheio()`, `montar_investida(metros)`, `chefe_investe()`, `em_guarda()`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
@@ -326,7 +343,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build fogueira|fila_gelada|coveiro` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
 As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
-`python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--ajuste mundo:dificuldade/dano_por_forca:0.2]`
+`python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--dificuldade facil|normal|dificil] [--ajuste dificuldade:niveis/dificil/dano_deles:1.6]`
 Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
@@ -336,7 +353,7 @@ Larga um evento em que ninguém cai há 45 s. Uma jornada que não acaba sai com
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
 `--guarda arquivo.json` grava cada jornada; a saída traz poções por cidade, poções ao chegar ao chefe, parte da luta sem mana, vida perdida por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
-**Medida atual em `revisao/equilibrio-b1a.md`.** As tabelas abaixo são anteriores ao aperto, à folga e à coluna de 5 s.
+**Medida atual em `revisao/equilibrio-b1a.md`.** As tabelas abaixo são anteriores ao aperto e à coluna de 5 s.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
 Cada célula é a pior etapa da cidade, por tentativa. Com 16 jornadas, uma morte muda uns 6 pontos.

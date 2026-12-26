@@ -40,6 +40,8 @@ var foco: Lutador:
 	set(v): meu.foco = v
 ## Quantos da vila já caíram nesta partida.
 var quedas := 0
+## A dificuldade escolhida (`dados/dificuldade.json`). Só a `Jornada` a troca.
+var dificuldade := Dificuldade.padrao()
 var _tons: Dictionary = {}
 ## Onde os lacaios não entram agora: {c, raio, entrada (de que lado esperam)}. Vazio = entram em tudo.
 var cerca: Dictionary = {}
@@ -105,7 +107,12 @@ func zona() -> String:
 	return terreno.zona(avanco())
 
 
-## Quanto a mais aguentam e batem os que lutam do próprio jeito. A Jornada aperta quem ainda não caiu.
+## Os números da dificuldade de agora.
+func medida() -> Dictionary:
+	return Dificuldade.de(dificuldade)
+
+
+## Quanto a mais aguentam e batem os que lutam do próprio jeito. Na Jornada cresce com as cidades tomadas.
 func dureza_dos_especiais() -> float:
 	return 1.0
 

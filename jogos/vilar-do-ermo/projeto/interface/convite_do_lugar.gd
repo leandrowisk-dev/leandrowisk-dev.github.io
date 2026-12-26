@@ -42,7 +42,7 @@ func _centro() -> Vector2:
 	var c := size * Vector2(0.5, 0.52) + _aonde * size * Vector2(0.33, 0.3)
 	if size.x > size.y:
 		if c.y > size.y * 0.36:
-			c.x = minf(c.x, size.x * 0.61)
+			c.x = minf(c.x, size.x * 0.61) if lado_livre > 0.0 else maxf(c.x, size.x * 0.39)
 	else:
 		c.y = minf(c.y, size.y * 0.62)
 	return c
@@ -60,8 +60,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var fonte := get_theme_default_font()
 	var texto := "%s: %d m" % [_qual.local["nome"], _m]
-	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x
-	var ate := size.x * 0.64 if size.x > size.y and c.y > size.y * 0.36 else size.x - 12.0
-	var o := Vector2(clampf(c.x - larg / 2.0, 12.0, ate - larg), c.y + (58.0 if _aonde.y < 0.5 else -40.0))
-	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, 8, BORDA)
-	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA, Color(1.0, 0.92, 0.74))
+	var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(LETRA)).x
+	var baixo := size.x > size.y and c.y > size.y * 0.36
+	var de := size.x * 0.36 if baixo and lado_livre < 0.0 else 12.0
+	var ate := size.x * 0.64 if baixo and lado_livre > 0.0 else size.x - 12.0
+	var o := Vector2(clampf(c.x - larg / 2.0, de, ate - larg), c.y + (58.0 if _aonde.y < 0.5 else -40.0))
+	draw_string_outline(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(LETRA), 8, BORDA)
+	draw_string(fonte, o, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(LETRA), Color(1.0, 0.92, 0.74))
