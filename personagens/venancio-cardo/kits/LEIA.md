@@ -520,18 +520,19 @@ python3 kits/manto.py --trab <pasta> --folha    # conceitos/manto_2_modelo.png
 
 | Peça | O que é | Cheia (triângulos, imagem, peso) | Leve (triângulos, imagem, peso) | Teto da leve |
 |---|---|---|---|---|
-| `cabeca_manto_t1` | capuz em arco, armação, escrita acesa, fundo preto e gola preta | 5 024, 1024, 497 KB | 1 728, 512, 145 KB | 1 850 |
-| `peito_manto_t1` | manto, romeira, fecho das mãos, sete vértebras | 11 660, 2048, 1 967 KB | 4 226, 512, 259 KB | 4 950 |
+| `cabeca_manto_t1` | capuz em arco, armação, escrita acesa, fundo preto e gola preta | 5 024, 1024, 498 KB | 1 728, 512, 145 KB | 1 850 |
+| `peito_manto_t1` | manto, romeira, fecho das mãos, sete vértebras | 11 660, 2048, 1 942 KB | 4 226, 512, 260 KB | 4 950 |
 | `bracos_manto_t1` | dois punhos | 3 424, 1024, 472 KB | 1 024, 256, 91 KB | 1 150 |
 | `pernas_manto_t1` | duas abas sobre a saia | 3 072, 1024, 443 KB | 992, 256, 81 KB | 1 050 |
 | `pes_manto_t1` | botas pretas de biqueira de ferro | 1 920, 512, 146 KB | 720, 256, 69 KB | 850 |
-| soma | | 25 100 | 8 690, 645 KB | 9 850 |
+| soma | | 25 100 | 8 690, 648 KB | 9 850 |
 
 Conjunto leve com o corpo (16 250) e a arma mais pesada (3 898): **28 838** de 30 000, 7 desenhos.
 
 **Como é feito.** As funções da prancha são chamadas tal e qual e as superfícies ficam guardadas em grade. Cada ponto recebe, na pose parada, o peso do pano que tem por baixo e
 volta à T-pose pela conta inversa. Cheia e leve são linhas e colunas da mesma grade, com o mesmo UV. O capuz é rígido na cabeça e passa para a romeira na nuca; o manto leva
 pouco peso dos braços, e atrás do ombro direito a romeira leva ainda menos, para não abrir em bico quando os braços sobem.
+Atrás do ombro esquerdo a romeira leva os pesos do manto que tem por baixo e fica 8 mm por fora dele. O fundo preto do capuz fica 4 mm à frente do capuz de hoje, cheio e leve.
 
 **Luz.** Só a escrita do arco acende: a imagem já traz a cor, com força **1,5**. Não multiplicar pela `#3DFFC4`.
 
@@ -549,7 +550,8 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 | Varinha, nas ações em que vale | nunca, 59 mm ou mais | nunca, 13 mm ou mais |
 | Grimório | na `run_light-loop` o livro entra na boca do capuz (até 63 mm) | livre nos três ciclos `*_light` |
 
-Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma.
+Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma. Abaixo de 1,05 m, a primeira prega dessa beira está achatada
+(`CANTO`, em `kits/manto.py`): a segunda, que dá o contorno, ficou igual. Na `idle-loop`, `walk-loop` e `run-loop` nenhuma arma comprida corta o manto, quadro a quadro.
 
 **O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash`, em `attack_1` a `attack_3`, `attack_blade` e `scythe_spin` o braço esquerdo já fica à frente, dentro da abertura do manto: a manga não sai pela lateral nem fura a romeira.
 A `attack` (as 10 ações do `corpo.glb`) não foi mexida.

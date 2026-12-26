@@ -44,6 +44,7 @@ Nenhuma textura tem logo, texto ou produto de marca.
 | pintura do Grimório (papel, tinta, corte das folhas, couro, ferro, luz da dobra) | gerada pelo estúdio | `kits/grimorio.py`, com os pintores de `kits/pintura.py` | CC0 (gerada pelo estúdio) | 2026-12-25 | `arma_grimorio_t1` em `kits/glb/` e `kits/glb_leve/` |
 | pintura da armadura Da Cova (couro cru, pelo, corda, ferro, madeira, osso; escrita acesa) | gerada pelo estúdio, sobre `fabric_leather_02` e `hessian_230` (já nesta lista) | `kits/cova.py`, com os pintores de `kits/pintura.py` | CC0 (gerada pelo estúdio) | 2026-12-26 | `<encaixe>_cova_t1` em `kits/glb/` e `kits/glb_leve/` |
 | pintura da Matraca, níveis 1 a 6 (castanho, madeira batida, corda, couro, bronze, ferro, cera; trepadeira, escrita, rachas) | gerada pelo estúdio | `kits/matraca.py`, com os pintores de `kits/pintura.py` | CC0 (gerada pelo estúdio) | 2026-12-25 | `arma_matraca_t1` em `kits/glb/` e `kits/glb_leve/`; `kits/glb_leve/niveis/arma_matraca_*` |
+| pintura do Manto de Finados (lã, linho do debrum, couro, ferro, osso, escrita acesa) | gerada pelo estúdio, sobre `poly_wool_herringbone`, `hessian_230` e `fabric_leather_02` (já nesta lista) | `kits/manto.py`, com os materiais de `conceitos/manto.py` | CC0 (gerada pelo estúdio) | 2026-12-26 | `<encaixe>_manto_t1` em `kits/glb/` e `kits/glb_leve/` |
 
 Licença das bibliotecas: as APIs do Poly Haven e do ambientCG não trazem campo de licença
 por asset; `texturas._licenca` recusa o asset se um dia trouxerem e não for CC0. As duas

@@ -28,6 +28,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from scipy import ndimage as ndi  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 import leve as L  # noqa: E402
 import leve_malha as M  # noqa: E402
@@ -115,6 +116,35 @@ def abrir_vales(g, eixo, sigma=7.0, vezes=3):
     k = np.clip(np.linalg.norm(g.P - P0, axis=-1, keepdims=True) / .002, 0, 1)
     g.N = unit(g.N * (1 - k) + n * k)
     print("[manto] vales abertos", g.nome, "mm: média", round(np.linalg.norm(g.P - P0, axis=-1).mean() * 1000, 1), "máximo", round(np.linalg.norm(g.P - P0, axis=-1).max() * 1000, 1), flush=True)
+
+
+# raio máximo da primeira prega do lado direito, por altura: a andar, a haste do cajado passa por aí a cada passo
+CANTO = ((.20, .372), (.30, .364), (.45, .366), (.60, .376), (.75, .376), (.90, .366), (1.05, .370))
+
+
+def encolher_beira(g, eixo, fim=(1.22, 1.50)):
+    """Achata a primeira prega da beira direita, em baixo, até caber em `CANTO`; a segunda, que dá o contorno, fica como está."""
+    P0, n = g.P.copy(), g.P.shape[1]
+    f = np.linspace(0, 8, n)                                                  # em que prega está cada coluna
+    d = g.P - np.array([eixo, 0, 0])
+    r = np.hypot(d[..., 0], d[..., 1])
+    q = f <= fim[0]
+    base, topo = r[:, q].min(1), r[:, q].max(1)
+    teto = np.interp(g.P[:, q, 2].mean(1), *zip(*CANTO))
+    s = np.where(topo > teto, np.clip((teto - base) / (topo - base), .06, 1), 1.0)
+    s = ndi.gaussian_filter1d(s, len(s) * .02)[:, None]
+    k = 1 - np.clip((f - fim[0]) / (fim[1] - fim[0]), 0, 1)
+    k = (k * k * (3 - 2 * k))[None]
+    novo = base[:, None] + (r - base[:, None]) * s
+    novo = np.minimum(novo, np.maximum(teto, base)[:, None])
+    r2 = r * (1 - k) + np.minimum(r, novo) * k
+    g.P[..., :2] = np.array([eixo, 0]) + d[..., :2] * (r2 / r)[..., None]
+    m = normais(g.P)
+    m *= np.sign((m * g.N).sum(-1).mean())
+    v = np.linalg.norm(g.P - P0, axis=-1)
+    w = np.clip(v / .003, 0, 1)[..., None]
+    g.N = unit(g.N * (1 - w) + m * w)
+    print("[manto] beira direita encolhida, mm: máximo", round(v.max() * 1000, 1), flush=True)
 
 
 def normais(P, fecha=False):
@@ -406,6 +436,7 @@ def formas(a):
     barra = .212 + .088 * np.abs(2 * u - 1) ** 2.4
     pelas_pregas(g, fase(K, u, 1.345 + (barra - 1.345) * t, 8, 14, .09), 8)
     abrir_vales(g, K.CX)
+    encolher_beira(g, K.CX)
     um = {"cheia": np.array([0, .07, .16, .26, .38, .5, .62, .74, .84, .93]), "leve": np.array([0, .10, .25, .41, .59, .75, .90])}
     g.passos({"cheia": 25, "leve": [0, .05, .11, .18, .26, .35, .44, .53, .62, .71, .80, .89, .96, 1]},
              {v: np.r_[(np.arange(8)[:, None] + x).ravel(), 8] / 8 for v, x in um.items()})
@@ -432,7 +463,13 @@ def formas(a):
         w = corpo.pesos(P, "osso__la/1.0/1.47")
         x, y, z = np.moveaxis(P, -1, 0)
         tira = w * braco * (a.solta * sd(-.12, -.20, x) * sd(-.14, -.05, y) * sd(1.40, 1.30, z))[..., None]
-        return w - tira + tira.sum(-1, keepdims=True) * corpo.osso("Spine2")
+        w = w - tira + tira.sum(-1, keepdims=True) * corpo.osso("Spine2")
+        # atrás do ombro esquerdo segue o manto que tem por baixo: senão, de braço levantado, entra nele
+        k = (a.junto * sd(.04, .14, x) * sd(-.04, .04, y) * sd(1.42, 1.32, z))[..., None]
+        i = arvore.query(P.reshape(-1, 3))[1]
+        return w * (1 - k) + dele[i].reshape(w.shape) * k
+    li_, co_ = np.arange(0, len(manto.P), 6), np.arange(0, manto.P.shape[1], 4)
+    dele, arvore = peso_em(manto, li_, co_).reshape(-1, len(corpo.g.ossos)), cKDTree(manto.P[np.ix_(li_, co_)].reshape(-1, 3))
     nas_linhas(g, da_romeira, (10, 8), (1.4, 2.0))
     g.peca, g.forro = "peito", dict(esp=3.5, colunas=(0, 1), linhas=(.8, 1))
     c["col"].objeto(ro)
@@ -476,6 +513,7 @@ def formas(a):
     por_fora(tapa, corpo, poses, ("osso__la/1.0/1.47", "tinta_preta/1.1/1.35"), .004, 2)
     rala(manto, 24, 97)
     por_fora(manto, corpo, poses, ("escapulario", "saia"), .008, teto=.03)
+    por_fora(romeira, corpo, poses, ("osso__la/1.0/1.47", "manga"), .008, 4, outra=[manto])
     ossos = vertebras(K, c, corpo, manto)
 
     # --- cabeça
@@ -509,6 +547,7 @@ def formas(a):
     r.append(rigido(g, cabeca))
     fu, ga = garganta(K, corpo, por["beico"].P[-1], romeira)
     fu.passos({"cheia": [0, .3, .5, .7, .85, .93, 1], "leve": [0, .4, .75, .93, 1]}, {"cheia": 57, "leve": 25})
+    tapar_hoje(fu, corpo, poses)
     fu.dens = ga.dens = .1
     r.append(rigido(fu, cabeca))
     ga.passos({"cheia": 5, "leve": 3}, {"cheia": 25, "leve": 11})
@@ -558,7 +597,8 @@ def formas(a):
 
 def garganta(K, corpo, q, romeira):
     """O preto da boca: da beira do arco até à boca do capuz de hoje, por dentro dela; e do queixo do arco até debaixo da romeira."""
-    la = M.bvh(corpo.X, corpo.m.F[corpo.faces("osso__la/1.0/1.80", "tinta_preta/1.42/1.80")])
+    m = corpo.pano("osso__la/1.0/1.80", "tinta_preta/1.42/1.80")              # o capuz de hoje, o cheio e o leve
+    la = M.bvh(m.posar(corpo.B), m.F)
     q = q[::4]
     f = np.linspace(0, 1, 101)[1:-1, None]
     chao = q[-1] * (1 - f) + q[0] * f + np.array([0, .012, -.020]) * np.sin(np.pi * f) ** .6
@@ -616,6 +656,43 @@ def garganta(K, corpo, q, romeira):
     ga = Grade("gola", "cabeca", P, normais(P), {}, "negro")
     ga.N *= np.sign(-ga.N[..., 1].mean())
     return fu, ga
+
+
+def tapar_hoje(g, corpo, poses, folga=.004, teto=.030):
+    """As faces largas do funil cortam o capuz de hoje entre linha e linha: avança os pontos até ele ficar todo atrás, a andar também."""
+    osso = corpo.g.ossos.index("Head")
+    capuz = corpo.pano("osso__la/1.38/1.80", "tinta_preta/1.38/1.80", "habito/1.38/1.80", "osso__escapulario/1.38/1.80", "cinza_mortalha__avesso/1.38/1.80")
+    vistas = [M.bvh(capuz.posar(corpo.B), capuz.F)]
+    for nome, _, B in poses:
+        if nome in ("idle-loop", "walk-loop", "run-loop"):                   # trazidas para a cabeça parada
+            G = corpo.B[osso] @ np.linalg.inv(B[osso])
+            vistas.append(M.bvh(capuz.posar(B) @ G[:3, :3].T + G[:3, 3], capuz.F))
+    u = np.array([(x, y) for x in np.linspace(0, 1, 7) for y in np.linspace(0, 1, 7) if x + y <= 1.001])
+    u = np.c_[1 - u.sum(1), u]
+    for v in ("leve", "cheia"):
+        li, co = g.li[v], g.co[v]
+        total = 0
+        for _ in range(8):
+            V_ = g.P[np.ix_(li, co)].reshape(-1, 3)
+            q = quadros(li, co)
+            q = q[q.max(1) < len(co) * (len(li) - 1)]                        # sem a última faixa, que entra na boca
+            falta = np.zeros(len(V_))
+            for f in np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]], q[:, [0, 1, 3]], q[:, [1, 2, 3]]]):
+                for w, x in zip(u, u @ V_[f]):
+                    y = min((h[0][1] for h in (arv.ray_cast(Vector((x[0], -1, x[2])), Vector((0, 1, 0))) for arv in vistas) if h[0] is not None), default=9)
+                    if x[1] > y - folga:
+                        falta[f] = np.maximum(falta[f], np.minimum(x[1] - y + folga, .01) * (w > .15))
+            falta[:len(co)] = 0                                              # a beira do arco não mexe
+            total = max(total, falta.max())
+            if falta.max() < .0005:
+                break
+            d = np.minimum(falta, teto).reshape(len(li), len(co))
+            from scipy.interpolate import RegularGridInterpolator as RG
+            onde = np.stack(np.meshgrid(np.arange(g.P.shape[0]), np.arange(g.P.shape[1]), indexing="ij"), -1)
+            g.P[..., 1] -= RG((li, co), d)(onde)
+        print("[manto] funil", v, "passava, mm:", round(total * 1000, 1), "resta", round(falta.max() * 1000, 1), flush=True)
+    m = normais(g.P, True)
+    g.N = m * np.sign((m * g.N).sum(-1).mean())
 
 
 def vertebras(K, c, corpo, manto):
@@ -1318,6 +1395,7 @@ if __name__ == "__main__":
     ap_.add_argument("--trab", type=pathlib.Path, required=True)
     ap_.add_argument("--acoes", default=AQUI.parent / "acoes" / "venancio_acoes.glb")
     ap_.add_argument("--alivio", type=float, default=.008)
+    ap_.add_argument("--junto", type=float, default=1.0)
     ap_.add_argument("--solta", type=float, default=.6)
     ap_.add_argument("--formas", action="store_true")
     ap_.add_argument("--pintar", action="store_true")
