@@ -26,9 +26,16 @@
     },
     "revisor": {
       "inicio": "2026-12-26T01:28:13+00:00",
-      "estado": "em_andamento",
-      "nota": "Primeira revisão"
+      "estado": "aprovado",
+      "nota": "Aprovado na 1ª rodada",
+      "fim": "2026-12-26T01:38:49+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-26T01:38:49+00:00",
+      "fim": "2026-12-26T01:38:49+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovado na 1ª rodada"
     }
   },
-  "atualizado": "2026-12-26T01:28:13+00:00"
+  "atualizado": "2026-12-26T01:38:49+00:00"
 }

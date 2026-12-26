@@ -60,14 +60,14 @@ Pior quadro, na leve, em mm.
 | `alert` | 0,0 | 0,1 | 0 | 0 |
 | `death` | as mãos escorregam de propósito | 2,4 | 15 (pé E, no 22); 12 no fim | começa no parado |
 
-- **Pernas entre si, cauda e focinho:** nenhum par se cruza em nenhuma ação, com cada osso tratado como um cilindro da grossura da perna. É uma régua aproximada, não a malha exacta.
+- **Pernas entre si, cauda e focinho:** nenhum par se cruza à vista. O Revisor viu, no `run-loop` 11 e 12, as mãos a cruzarem-se debaixo do corpo e uma a tocar o pé esquerdo. Medido com cada osso tratado como um cilindro da grossura da perna. É uma régua aproximada, não a malha exacta.
 - **Passo maior num quadro:** 310 mm (mão, no 13 do `attack`), 223 mm (mão, no 7 do `run-loop`), 203 mm (nariz, no 2 do `hit`).
 - **`idle-loop`:** a cabeça percorre 270 mm de um lado ao outro, uns 24 píxeis vista de frente, devagar (até 30 mm por quadro). O pedido era de 5 a 8: se for muito em matilha, baixe os valores em Z do `pescoco_1` e da `cabeca`.
 
 ## Fraco ou simplificado
 - **`alert` de costas** muda só 20% do contorno: lê-se pela cauda que sobe e pelas orelhas, mais do que pelo focinho. O som é que chama.
 - **`attack` de frente a 42°:** a pose armada muda pouco (22%), porque ele encolhe na direção da câmera. Vê-se o corpo a descer e a cauda a esticar.
-- **`attack`:** a cauda salta até 22 cm entre o 2 e o 3, ao esticar-se.
+- **`attack`:** a cauda salta até 22 cm (30 na ponta) entre o 2 e o 3, ao esticar-se.
 - **`death`:** a mão E entra até 14 mm no chão enquanto rola, e o corpo repousa 12 mm abaixo dele, para o pelo não pairar. A mão e o pé de cima (os direitos) acabam a 6 e 7 cm do chão, pela largura do corpo: descem, mas não tocam.
 - **Olhos e dedos:** não há ossos. Os olhos não fecham na morte e os dedos mexem num bloco só.
 - As patas não se adaptam a rampas: em terreno inclinado, use IK da engine.
