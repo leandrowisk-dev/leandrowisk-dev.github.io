@@ -282,4 +282,4 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Elvira Moreiras, a Vizinha, APROVADA lá (2026-12-26, commit a91e885), ainda não importada; G2/R1 ou antes:** `personagens/elvira-moreiras/elvira-moreiras_leve.glb`, 4 818 triângulos, 60 ossos, 512 px, 7 ações. Anda a 1,11 e corre a 2,27 m/s.
   - `attack`: aviso parado 0,23 a 0,50, **acerta aos 0,633 s** (dano 0,60 a 0,67; não os 0,45 do pedido), alcance 1,54 m, cancela até 0,50 e desde 0,97. `alert`: pose forte aos 0,40, emenda em `run-loop` desde 0,73. `death`: deitada aos 1,20 s e usa escala nos ossos da saia: **não remover faixas de escala na importação**.
   - 72 combinações de cor por máscara (`materiais.md`), shader não testado em Godot.
-- **Em curso lá:** Garcia (animação); depois Mécia e Gigante do Ossário com `ult_ossuary`.
+- **Em curso lá:** Garcia (animação); depois Gigante do Ossário com `ult_ossuary`, e por fim a Mécia, que não luta (ordem trocada em 2026-12-26). `attack` do Garcia, por aprovar: acerta aos 0,667 s a 1,42 m, aviso parado 0,23 a 0,53.

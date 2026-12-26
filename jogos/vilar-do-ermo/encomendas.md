@@ -26,11 +26,13 @@ A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; 
 Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada disto trava as próximas etapas: faz-se um de cada vez.
 | # | O quê | Falta | Etapa |
 |---|---|---|---|
-| 1 | Brás, o Ajudante | animar | G2/R1, ou antes |
-| 2 | Elvira, a Vizinha | pintar e animar | G2/R1 |
-| 3 | Garcia, o Miliciano | modelo em diante | G2/R1 |
-| 4 | Mécia, chefe | modelo em diante | R3; sem ela, um chefe já entregue |
-| 5 | Gigante do Ossário e `ult_ossuary` | tudo, juntos | depois da 4 |
+| 1 | Brás, o Ajudante | aprovado | G2/R1, ou antes |
+| 2 | Elvira, a Vizinha | aprovada | G2/R1 |
+| 3 | Garcia, o Miliciano | revisão | G2/R1 |
+| 4 | Gigante do Ossário e `ult_ossuary`: 3,5 m, 12 s em cena, pisa a cada 1,5 s | tudo, juntos | 4, depois da primeira masmorra |
+| 5 | Mécia, que **não luta** (`idle-loop`, `walk-loop`, `alert`, `refuse`) | modelo em diante | assembleia, fim da história |
+
+O chefe da R3 (a Lapa) é o Martim, já entregue.
 
 `ult_white_night` já está pronta, no `venancio_acoes.glb` de 2026-12-26: a etapa 3 tem as ações das duas primeiras Ultimates.
 
