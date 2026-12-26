@@ -491,3 +491,30 @@ Tudo visto a 42°, a câmera do jogo.
 
 **Como olhei.** Leve, a 42°, lente de 32°. As ações inteiras de seis lados, em todos os quadros (menos o 28 da `attack_2`); `summon` e `death` de 2 em 2, os dois `idle` de 12 em 12. `drink`, `drink_run`, `wand_1` e `wand_2` de três a cinco lados. Os pontos da lista também de perto. Cruzamento de armas e peças por computador em todos os quadros. Misturas: 20 instantes de 11 ações por linha e por sentido. Cheia: parada de seis lados e 21 instantes de 17 ações.
 **Não verifiquei:** as linhas 2, 4 e 5 nas misturas; as misturas fora desses instantes, nem por medida; a `shroud` e a `pit` novas com imagem em todos os quadros (vi oito de cada, de seis lados, e medi todos); as parciais noutras fases do ciclo e por medida; Grimório e Matraca; o Manto que está a ser acertado (usei o do git); refazer as peças com o `cova.py`; engine nenhuma.
+
+## Manto de Finados, rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO. A correção obrigatória está resolvida e as menores pedidas também.
+
+| Item | Status | Observação |
+|---|---|---|
+| Haste através do capuz na `shroud` e na `pit` | ✅ | Zero cruzamentos com capuz, peito, pernas e corpo, em todos os quadros e meios quadros, com as armas 0, 1, 2, 3, 6 e Foice. Antes: `shroud` 13–24, `pit` 5–7 e 23–32 |
+| Mão na haste, gesto e tempos | ✅ | Mão direita fechada na haste. Durações iguais; tronco, pernas e pés iguais. Lado a lado com a antiga, lê-se o mesmo gesto |
+| Outros kits nas duas ações | ✅ | Linhas 1, 3, 6, 1B e Da Cova: zero cruzamentos com as mesmas armas |
+| Beira direita na `walk-loop`, `idle-loop` e `run-loop` | ✅ | Zero cortes na beira. Também ficaram limpas `cast`, `summon`, `breath`, `harvest` e `turn_r` |
+| Romeira atrás do ombro esquerdo na `run-loop` | ✅ | Debrum contínuo de 60°, 90° e 120° |
+| Tracinhos no capuz leve | ✅ | Sumiram de frente; a ponta preta de perfil também |
+| Silhueta e prancha A | ✅ | Iguais à versão anterior, leve e cheia. O capuz não mudou de forma |
+| Mistura com 1, 3, 6, 1B e Da Cova | ✅ | Capuz ou peito do manto com o resto da outra linha: sem buracos novos |
+
+### O que o autor declarou: nota-se a 42°?
+- **Haste na beira do manto** (`order`, `scythe_spin`, `attack_3`, `snuff`, `shovel_smash`, `staff_bolt`, `ult_tenebrae`, `attack_2`, `attack`, `attack_blade`): não. No tamanho do jogo a haste parece passar à frente do pano. Só de perto se vê onde entra.
+- **`scythe_spin`, pior quadro:** não se nota. Pela minha conta não piorou no quadro 3: com a arma 0, 221 cruzamentos, contra 243 antes; com o castiçal, 233 contra 263; com a Foice, 290 contra 316.
+- **Debrum em `wand_1`, `wand_2` e `*_light`:** de perto, de 60° a 90°, a tira para na dobra do ombro. No tamanho do jogo parece uma prega. Está melhor do que antes.
+
+### Observações menores (não bloqueiam)
+1. **[Modelador]** Novo: um risco escuro de uns 2 cm na romeira leve, atrás do ombro esquerdo, na `walk_light-loop` 12 (90°) e na `run_light-loop` 8 (60° e 120°). Antes não havia. No tamanho do jogo é um ponto que mal se vê.
+2. **[Animador]** Continua, igual à rodada 1: a arma 0 corta o capuz na `attack_blade` 5–7 e o castiçal na 4 e na `dash` 4–12. Na `run-loop` as duas roçam o canto da boca do capuz em 1, 11–13 e 20–21. Parecem sobreposição.
+
+**Como olhei.** Leve, a 42°, lente de 32°. `shroud` e `pit` de seis lados, quadros 3–30 e 3–38, com o castiçal; as outras armas em 12 instantes. As dez ações declaradas no pior quadro, com a arma 0, de perto e a 11 mm por pixel, antes e depois. Misturas: 12 instantes por linha e por sentido. Cheia: 9 instantes. Cruzamentos por computador em todos os quadros das ações de arma comprida, com as armas 0, 2 e Foice.
+**Não verifiquei:** as armas 1, 3 e 6 fora de `shroud` e `pit`; as dez ações declaradas com imagem em todos os quadros; `drink` e `drink_run`; a cópia das ações que outro agente está a alterar; engine nenhuma.

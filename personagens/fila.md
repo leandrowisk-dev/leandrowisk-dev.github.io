@@ -13,7 +13,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 4 | Varinha "Osso torcido": `wand_1`, `wand_2` e revisão | **pronta e aprovada**, com os três ciclos `*_light` |
 | 5 | Marinha Carreira, a Corredeira | **aprovada** |
 | 6 | Três pessoas do mosteiro: Aldara (vende), Rui (ferreiro), Telo (missões) | **aprovados** (2026-12-26) |
-| 7 | Armadura com pano próprio: Manto de Finados (A), um visual só | haste livre do capuz; faltam acertos pequenos na beira e a revisão final |
+| 7 | Armadura com pano próprio: Manto de Finados (A), um visual só | **aprovada**, com os golpes, a esquiva, `shroud` e `pit` corrigidos |
 | 8 | Lobo | **aprovado** (2026-12-26) |
 | 9 | Gralha | **aprovada** (2026-12-26) |
 | 10 | Armadura Da Cova, um visual só | **aprovada** |

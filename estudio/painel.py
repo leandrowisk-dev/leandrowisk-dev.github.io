@@ -194,7 +194,8 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
     linhas = ([{"nome": "Kit completo", "niveis": niveis}] + _segunda_linha(pasta, destino, encaixes, tarefas)
               + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "gadanha", "Foice", 20)
               + _varinha(pasta, destino, encaixes, tarefas)
-              + _conjunto(pasta, destino, encaixes, tarefas, "cova", "Da Cova", 41))
+              + _conjunto(pasta, destino, encaixes, tarefas, "cova", "Da Cova", 41)
+              + _conjunto(pasta, destino, encaixes, tarefas, "manto", "Manto de Finados", 51))
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):

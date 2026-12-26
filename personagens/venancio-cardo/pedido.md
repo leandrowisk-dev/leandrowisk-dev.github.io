@@ -89,3 +89,4 @@
 - 2026-12-25 — Tiros da varinha, terceira versão, aceite pelo Diretor: varinha rodada 42° na palma, punho a 30°, dedos à volta do cabo, mozeta sem bico. Ponto do tiro no osso: (−0,034; 0,403; 0,361). Vai ao Revisor.
 - 2026-12-25 — `wand_1`, `wand_2`, os três `*_light-loop` e `drink_run` **aprovados** na revisão.
 - 2026-12-26 — Armadura Da Cova **APROVADA** na primeira revisão; no painel e avisada ao Estúdio de Jogos.
+- 2026-12-26 — Manto de Finados **APROVADO** na rodada 2, com `dash`, `attack_1` a `3`, `attack_blade`, `scythe_spin`, `shroud` e `pit` corrigidas; no painel e avisado ao Estúdio de Jogos.
