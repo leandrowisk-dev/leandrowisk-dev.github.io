@@ -82,7 +82,7 @@
     }
   },
   "cor_do_vertice": {
-    "canal": "vermelho; verde e azul a 1",
+    "canal": "alfa; vermelho, verde e azul a 1",
     "zero": "parado",
     "um": "mexe",
     "voando": {"corpo": 0, "asa_ombro": 0, "asa_pulso": 0.35, "asa_pontas": 1},

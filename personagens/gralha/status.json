@@ -7,10 +7,16 @@
       "nota": "Desenho entregue"
     },
     "modelador": {
-      "inicio": "2026-12-26T01:00:37+00:00",
+      "inicio": "2026-12-26T01:58:42+00:00",
+      "estado": "concluido",
+      "nota": "Duas formas, 150 triângulos; marca no alfa",
+      "fim": "2026-12-26T01:59:34+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-26T01:59:34+00:00",
       "estado": "em_andamento",
-      "nota": "Duas formas: pousada e a voar"
+      "nota": "Primeira revisão"
     }
   },
-  "atualizado": "2026-12-26T01:00:37+00:00"
+  "atualizado": "2026-12-26T01:59:34+00:00"
 }

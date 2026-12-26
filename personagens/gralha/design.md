@@ -49,7 +49,7 @@ Corpo em anéis, com o centro (y, z), a largura e a altura de cada um:
   Uma folha só, de duas faces. Pernas recolhidas.
 
 ## 4. A marca na cor do vértice
-Canal vermelho: **0 parado, 1 mexe.** Verde e azul a 1, para não tingir se alguém os usar.
+Canal **alfa**: **0 parado, 1 mexe.** Vermelho, verde e azul a 1, para nunca tingir; o material é opaco e ignora o alfa.
 | Forma | Onde | Valor |
 |---|---|---|
 | `voando` | corpo, cabeça, cauda | 0 |
