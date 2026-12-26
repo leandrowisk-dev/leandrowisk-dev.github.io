@@ -279,4 +279,7 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Brás Carvalhal, o Ajudante, APROVADO lá (2026-12-26), ainda não importado; G2/R1 ou antes:** `personagens/bras-carvalhal/bras-carvalhal_leve.glb`, 4 929 triângulos, 58 ossos, 7 ações. Anda a 1,11 e corre a 2,16 m/s.
   - `attack` 1,53 s: aviso parado 0,23 a 0,53, **acerta aos 0,70 s** (dano 0,67 a 0,73), alcance 1,37 m, cancela até 0,53 e desde 0,97. `alert`: emenda em `run-loop` desde 0,70 s, mistura 0,15. `death` 2,17 s, segurar o último quadro.
   - 36 combinações de roupa e cabelo por máscara, mesma malha: shader em `materiais.md`, não testado em Godot. Remove Immutable Tracks desligado.
-- **Em curso lá:** Elvira (pintura) e Garcia (modelo).
+- **Elvira Moreiras, a Vizinha, APROVADA lá (2026-12-26, commit a91e885), ainda não importada; G2/R1 ou antes:** `personagens/elvira-moreiras/elvira-moreiras_leve.glb`, 4 818 triângulos, 60 ossos, 512 px, 7 ações. Anda a 1,11 e corre a 2,27 m/s.
+  - `attack`: aviso parado 0,23 a 0,50, **acerta aos 0,633 s** (dano 0,60 a 0,67; não os 0,45 do pedido), alcance 1,54 m, cancela até 0,50 e desde 0,97. `alert`: pose forte aos 0,40, emenda em `run-loop` desde 0,73. `death`: deitada aos 1,20 s e usa escala nos ossos da saia: **não remover faixas de escala na importação**.
+  - 72 combinações de cor por máscara (`materiais.md`), shader não testado em Godot.
+- **Em curso lá:** Garcia (animação); depois Mécia e Gigante do Ossário com `ult_ossuary`.
