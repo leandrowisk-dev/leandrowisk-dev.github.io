@@ -285,4 +285,6 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Garcia Barreiro, o Miliciano, APROVADO lá (2026-12-26, commit 919dd26), ainda não importado; G2/R1 ou antes:** `personagens/garcia-barreiro/garcia-barreiro_leve.glb`, 4 725 triângulos, 58 ossos, 512 px, 7 ações. Anda a 1,12 e corre a 2,40 m/s.
   - `attack`: aviso parado 0,23 a 0,53, **acerta aos 0,667 s** (dano 0,63 a 0,70), alcance 1,42 m, cancela até 0,53 e desde 0,90. `alert`: pose forte 0,40 a 0,73, chuço atravessado com 1,78 m de largura. `death`: parado desde 1,87 s. `hit` discreto, ele não cede: dar clarão ou som.
   - 66 combinações de cor por máscara (`materiais.md`), shader não testado em Godot.
-- **Em curso lá:** Gigante do Ossário com `ult_ossuary` (o usuário vê a imagem antes do modelo final); por fim a Mécia, que não luta.
+- **Gigante do Ossário, em desenho (etapa 4):** o arco lê-se como portal, não como gigante. Pedidas duas formas para o usuário escolher: A, o arco; B, gigante de tronco curvado e braços compridos (a que recomendamos). Tempos: `spawn` com 1ª pisada em 1,40 s, baques em 0,70 e 2,20 s na volta de 3 s, efeito da Ultimate em 0,90 s.
+  - **Do nosso lado:** pontilhar o gigante quando houver alguém tapado atrás dele; ao pisar, nunca a menos de 30° de estar de lado para a câmera.
+- **Em curso lá:** Mécia, que não luta (modelo).
