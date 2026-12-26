@@ -169,6 +169,25 @@ def entre():
     for e in RECURSOS: ver(faz[e] >= 2, "só", faz[e], "coisa produz", e); ver(quer[e] >= 2, "só", quer[e], "coisa aproveita", e)
     ver(sum(ficha(c)["saia_comprida"] for c in classes()) <= PEGA["saia_comprida_maximo"], "saia comprida em classes demais")
     for c in classes(): ver(ficha(c)["atributo"] == ATR["principal"][c], c, "atributo principal diferente em atributos.json")
+def linhas_e_ficha():
+    "as linhas das peças, a ficha e as regras que o usuário fixou"
+    E, F, REC = PEC["extras"], ATR["ficha"], jogo("recurso"); G = REC["guarda"]; T = COMB["tetos"]
+    for k, x in E.items():
+        ver(x.get("nome") and "{v}" in x.get("texto", "") and x.get("etapa") and "casas" in x, "linha", k, "sem nome, texto, etapa ou casas"); ver(x["familia"] in F["familias"], "linha", k, "de família que a ficha não tem:", x["familia"]); ver(0 < x["faixa"][0] <= x["faixa"][1], "linha", k, "faixa ao contrário")
+        if x["etapa"] == "B1b": ver(k in F["familias"][x["familia"]]["linhas"], "linha", k, "cai na B1b e não está na ficha")
+    for f in F["familias"].values():
+        for l in f["linhas"]: ver(l in E or l in F["so_da_ficha"], "ficha: linha que não existe:", l)
+    ver(set(F["primarios"]) == set(ATR["lista"]) and len(F["no_alto"]) == 4, "ficha sem os quatro primários ou os quatro números")
+    mais = max(r["linhas"] for r in PEC["raridades"].values())
+    for e in CORPO: n = sum(x["etapa"] == "B1b" and e in x["sai_em"] and "so_em" not in x for x in E.values()); ver(n >= mais, e, f"tem {n} linhas na B1b, e um Lendário pede {mais}")
+    ver(abs(sum(r["chance_no_normal"] for r in PEC["raridades"].values()) - 1) < 1e-9, "as chances das raridades não somam 1")
+    ver(T["cura_por_atributo_pct_da_vida_por_s"] <= 1 and REC["vida"]["cura_so_por"] == ["pocao", "roubo_de_vida_pct"], "a vida só volta com poção ou Roubo de vida, até 1% por segundo")
+    for p in [*ler.D.rglob("*.json"), *(AQUI / (n + ".md") for n in CAP)]:
+        for x in re.finditer(r'vida[ _]por[ _](?:golpe|abate)|regenera', p.read_text().replace('"vida_por_abate": "roubo_de_vida_pct"', ""), flags=re.I): ver(False, p.name, "cura que saiu do jogo:", x.group(0))
+    ver(G["menos_dano_pct"] <= T["reducao_dano_pct"] and not G["soma"], "Guarda acima do teto, ou que soma")
+    for c in classes():
+        for k, x in catalogo(c, "armas").items():
+            if x.get("tiro"): v = f"{x['golpe']['combo'][0]:g}".replace(".", ","); ver(v + " no centro" in x["efeito"] and f"| {v} vez o dano base" in (AQUI / "armas.md").read_text(), c, k, "o texto não diz o dano do tiro que está nos dados:", v)
 # ================= capítulos
 CAP = "LEIA classes equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
@@ -228,7 +247,7 @@ if __name__ == "__main__":
         try: classe(c)
         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
     if quais == classes() and not erros:
-        entre(); historia(); capitulos()
+        entre(); linhas_e_ficha(); historia(); capitulos()
         if not erros: em_dia()
     for a in avisos: print("aviso:", a)
     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")

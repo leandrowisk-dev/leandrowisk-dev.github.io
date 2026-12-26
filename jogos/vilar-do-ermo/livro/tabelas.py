@@ -84,7 +84,17 @@ def fichas():
             ["Ultimates", "; ".join(f"**{x['nome']}** ({x['momento']}): {x['texto']}. *{x['ve_e_ouve']}*" for x in h.values() if x.get("ultimate"))],
             *[["Arma: " + y["nome"], y["para"] + ". " + "; ".join(f"**{x['nome']}**{' (golpe-assinatura)' if x['assinatura'] else ''}: {x['efeito']}" for x in ler.tipos_da(c, k))] for k, y in _grupo(c).items()], ["Armadura", "; ".join(f"**{x['nome']}**: {x['com_3']}" for x in r.values())]]))
     return "\n\n".join(o)
-BLOCOS = {"elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"CLASSES": classes_de_arma, "TIPOS": armas, "FAMILIAS": fams_arma, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "arvore": {"GALHOS": galhos, "CUSTOS": custos, "CAMINHOS": caminhos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
+ONDE = {"arma": "Arma", **ENC, "anel": "Anel", "amuleto": "Amuleto"}
+FAMILIA = {"ataque": "Ataque", "defesa": "Defesa", "mana": "Mana", "utilidade": "Utilidade"}
+TETO = {"critico_chance_pct": "50% ao todo", "critico_dano_pct": "+150%", "velocidade_ataque_pct": "30%", "armadura": "50% de menos dano, com tudo", "resiste_a_pct": "50%", "roubo_de_vida_pct": "1% da vida por segundo", "geracao_de_mana_pct": "+40%", "custo_menor_pct": "25%", "mana_por_abate": "5 por segundo, com o resto", "recarga_pct": "40%", "velocidade_ao_andar_pct": "20%", "cura_da_pocao_pct": "+15%", "em_vulneravel_pct": "+50%"}
+def faixa(x, poder): return " a ".join(f"{v * (.6 + .02 * poder):.{x['casas']}f}".replace(".", ",") for v in x["faixa"]) + ("%" if "{v}%" in x["texto"] else "")
+def linhas_de_peca():
+    E = jogo("pecas")["extras"]; o = []
+    for f, n in FAMILIA.items():
+        l = [x for x in E.values() if x["familia"] == f]
+        for i, x in enumerate(l): o.append([f"**{n}**" if not i else "", x["nome"] + (" (só do Necromante)" if x["classe"] == N else ""), *(faixa(x, p) for p in (10, 20, 30, 40, 50, 60)), ", ".join(ONDE[e].lower() for e in x["sai_em"]) + (". Só Raro para cima" if "so_em" in x else ""), TETO.get(next(k for k, y in E.items() if y is x), "–"), x["etapa"]])
+    return tab(["Família", "Linha", "Poder 10", "20", "30", "40", "50", "60", "Sai em", "Teto", "Etapa"], o)
+BLOCOS = {"atributos": {"LINHASDEPECA": linhas_de_peca}, "elementos": {"ESTADOS": estados}, "sinergia": {"LIGA": liga}, "armas": {"CLASSES": classes_de_arma, "TIPOS": armas, "FAMILIAS": fams_arma, "MAOS": maos, "PEGAS": pegas}, "armaduras": {"LINHAS": linhas, "FAMILIAS": familias}, "arvore": {"GALHOS": galhos, "CUSTOS": custos, "CAMINHOS": caminhos, "ULTIMATES": ultimates}, "classes": {"QUADRO": quadro, "PRODUCAO": producao, "FICHAS": fichas}, "combate": {"BUILDS": builds}}
 def troca(s, b, x):
     i, f = f"<!-- {b} -->", f"<!-- FIM {b} -->"
     return s[:s.index(i) + len(i)] + "\n" + x.strip() + "\n" + s[s.index(f):]

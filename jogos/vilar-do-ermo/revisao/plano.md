@@ -6,7 +6,7 @@ Decisão do Game designer, 25/12/2026. Fecha [`inventario.md`](inventario.md) co
 
 **Em dez linhas**
 1. Vida vermelha e mana azul, separadas. O golpe básico enche a mana; a habilidade principal gasta.
-2. Vida só volta por poção ou por atributo de item. Nem lacaio, nem corpo, nem marco curam.
+2. Vida só volta por poção ou por Roubo de vida, que vem de item. Nem lacaio, nem corpo, nem marco curam.
 3. Botão de poção e botão de esquiva, desde o nível 1.
 4. Os lacaios se erguem sozinhos. Some o botão Corpo.
 5. Entra já uma habilidade principal: o **Estilhaço de osso**. Sem ela, a mana não serviria para nada.
@@ -52,9 +52,9 @@ Decisão do Game designer, 25/12/2026. Fecha [`inventario.md`](inventario.md) co
 | Poção de vida | **Entra** | É a cura principal |
 | Poção de mana | **Sai** do plano, nunca entra | O golpe básico faz esse papel |
 | Globo de vida no chão | **Sai** do plano, nunca entra | Seria cura grátis |
-| Roubo de vida | **Entra**, só em item | Regra do usuário |
-| Vida por abate | **Muda:** dízimo → atributo de item | Deixa de ser de graça |
-| Regeneração de vida | **Muda:** sai do marco, vira atributo | Mesma regra |
+| Roubo de vida | **Entra**, só em item: o único atributo que cura | Regra do usuário |
+| Vida por abate (dízimo) | **Sai** | Só poção e Roubo de vida curam |
+| Regeneração de vida | **Sai** | Mesma regra |
 | Escudo | **Entra** com os lendários; substitui a "brasa" | Um nome só para vida a mais |
 | Esquiva | **Entra**, com botão | Não depender só de andar |
 | Atributos primários | **Muda:** Saber → **Inteligência**, Vigor → **Vitalidade**; ficam Força e Comando | Aparecem na ficha e passam a crescer |
@@ -160,7 +160,7 @@ Decisão do Game designer, 25/12/2026. Fecha [`inventario.md`](inventario.md) co
 | Velho | Novo | Velho | Novo |
 |---|---|---|---|
 | Calor | Vida; Mana | Transbordo | Maré dos mortos |
-| Dízimo | Vida por abate | Dobre | Dominar a praça |
+| Dízimo | Saiu; só Roubo de vida cura | Dobre | Dominar a praça |
 | Contas | Limite de lacaios | Arrancar os nomes | Expulsar |
 | Caminho | Especialização | Leva, trama, trégua | Vaga, ataque, descanso |
 | Marco, ossário | Santuário | Inverno | Tormento |
@@ -183,7 +183,6 @@ Nomes de **habilidades, lugares e pessoas não mudam:** são sabor, não regra. 
 | Vida, com o peito do nível | 100 | 224 | 334 |
 | Armadura, vestido por inteiro | 0 | 88 | 132 |
 | Menos dano pela armadura | 0% | 18% | 25% |
-| Regeneração de vida, sem atributo | 0 | 0 | 0 |
 | Um gole de poção (35%) | 35 | 78 | 117 |
 | **Golpes para cair:** Lenhador / Ajudante / Vizinha | 6 / 10 / 17 | 5 / 8 / 13 | 3 / 5 / 8 |
 
@@ -253,17 +252,17 @@ Todas ficam entre 8 e 11 por segundo; Pá e Foice, de perto, no alto.
 
 **O resto do livro:** custo de hoje × 2,5, arredondado a 5. Quem custava 0 e bate forte passa a custar 15 a 20. A Ultimate não custa mana: tem uma recarga longa, como no Diablo 4 (uns 60 s, a acertar na etapa 2).
 
-**O golpe fica mais fraco, para a principal ter lugar:** o tiro do Cajado proposto cai de 1,9 para 1,3. Numa pessoa, tiro e Estilhaço juntos dão 1,14 vez o dano base por segundo, contra 1,05 só com o tiro de 1,9 (conta).
+**O golpe fica mais fraco, para a principal ter lugar:** o tiro do Cajado proposto cai de 1,9 para 1,25. Numa pessoa, tiro e Estilhaço juntos dão 1,12 vez o dano base por segundo, contra 1,05 só com o tiro de 1,9 (conta).
 
 **Um minuto de luta, nível 15 (conta):** 27 golpes, 8 ou 9 Estilhaços, 6 Estalar, 5 Avançar, 1 ou 2 Cortejos. Em 44% do tempo falta mana para o próximo Estilhaço: é o que faz o golpe continuar a importar. Supõe que 55% das batidas acertam.
 
-**Limite contra laço sem fim:** mana devolvida por efeitos (corpos, quedas, passivas) até 10 por segundo, na média de 5 s. Golpe e regeneração não contam.
+**Limite contra laço sem fim:** mana devolvida por efeitos (corpos, quedas, passivas) até 5 por segundo, na média de 5 s. O golpe e a que volta sozinha não contam.
 
 ### Os dezesseis ganhos de calor
 | Ganho | Agora |
 |---|---|
 | Colher corpo | **Mana.** Com o exército cheio, passar por cima do corpo dá 8 |
-| Dízimo | **Sai.** Vira a linha "vida por abate" |
+| Dízimo | **Sai** |
 | Cova que paga | **Mana:** 3 por corpo gasto, por grau |
 | Osso limpo | **Mana** do corpo +20% por grau; o corpo dura mais 2 s |
 | Brasa guardada | **Vida máxima** +9. No último grau, o gole que passa do máximo vira escudo, até 20 |
@@ -273,7 +272,7 @@ Todas ficam entre 8 e 11 por segundo; Pá e Foice, de perto, no alto.
 | Noite branca | **Não cura:** impede a morte, deixa com 1 de vida, 3 s sem levar dano e uma poção |
 | Carvoaria | **Escudo** de 40 por 60 s |
 | Ermida | Tira 2 de **vida** por segundo e para em 1; o prêmio é +5 de vida máxima |
-| Relicário | Abaixo de 30% de **vida**, bebe uma poção sem gastar carga, a cada 60 s |
+| Relicário | Abaixo de 30% de **vida**, bebe uma poção sem gastar carga, a cada 120 s |
 | Expulsar (nomes) | **Vida máxima** +12 |
 | Peito | **Vida máxima** +10 a cada 10 de Poder |
 | Subir de nível | **Vida máxima** +6 e poções cheias; já não cura 50% |
@@ -308,7 +307,7 @@ Com lacaios, entram perto de 6,7 de mana por segundo; sem eles, 5,5; o normal é
 
 ### O prêmio de quem luta de perto
 **Guarda:** acertar com arma de até 3 m dá **15% menos dano recebido por 3 s**. O Diablo 4 faz isto com a foice.
-Eu tinha recusado defesa, porque a pior combinação estava em 149% de um limite de 150%. Aceito agora: a cura grátis saiu da mesma conta, e a Guarda fica dentro do teto de 50%. **É preciso procurar de novo a pior combinação.** A Pá fica em 1,75, como já estava proposto.
+Eu tinha recusado defesa, porque a pior combinação estava em 149% de um limite de 150%. Aceito agora: a cura grátis saiu da mesma conta, e a Guarda fica dentro do teto de 50%. A pior combinação foi procurada de novo: passa. **A Pá desce para 1,6,** porque ganha a Guarda.
 
 ### Recurso das outras cinco classes
 | Classe | Recurso | Como enche e gasta |
@@ -339,28 +338,25 @@ Ficam o teto de 50 e os bônus que o livro dá aos 25 e aos 40 pontos.
 ### Os outros
 | Família | Atributo | Uma linha dá, do Poder 10 ao 60 | Sai em | Teto |
 |---|---|---|---|---|
-| **Ataque** | Dano | 4 a 14% | Arma, cabeça, braços | |
-| | Dano das habilidades, dos lacaios ou de um elemento | 4 a 14% | Arma, cabeça, braços | |
+| **Ataque** | Dano | 3 a 14% | Arma, cabeça, braços | |
+| | Dano das habilidades, dos lacaios ou de um elemento | 3 a 14% | Arma, cabeça, braços | |
 | | Chance de crítico | 1 a 4% | Arma, braços, anel | 50% |
 | | Dano crítico | 5 a 16% | Arma, braços, amuleto | +150% |
 | | Velocidade de ataque | 2 a 6% | Arma, braços, anel | 30% |
 | **Defesa** | Vida máxima | 6 a 18 | Peito, pernas, cabeça | |
 | | Armadura | 4 a 14 | Peito, pernas, pés | 50% ao todo |
 | | Resistência a fogo, raio ou luz | 6 a 18% | Peito, pernas, pés, anel | 50% |
-| | **Vida por golpe** | 1 a 4 | Arma, braços, anel | abaixo |
-| | **Vida por abate** | 2 a 8 | Arma, cabeça, amuleto | abaixo |
-| | **Regeneração** | 0,3 a 2 por segundo | Peito, pernas, amuleto | abaixo |
-| | **Roubo de vida** | 1 a 2% do dano dele | Anel, lendário e único | abaixo |
+| | **Roubo de vida** | 1,2 a 4,5% do dano dele | Arma, braços, anel | abaixo |
 | **Mana** | Mana máxima | 5 a 15 | Cabeça, amuleto | |
 | | Geração de mana | 4 a 10% | Braços, anel | +40% |
-| | Custo menor | 3 a 6% | Cabeça, anel | 25% |
+| | Custo menor | 2 a 6% | Cabeça, anel | 25% |
 | | Mana por abate | 2 a 5 | Arma, amuleto | |
 | **Utilidade** | Menos recarga | 3 a 8% | Pés, amuleto | 40% |
 | | Velocidade ao andar | 3 a 6% | Pés | 20% |
-| | Cura da poção | 5 a 12% | Pernas, peito | |
+| | Cura da poção | 5 a 12% | Pernas, peito | +15% |
 | | Experiência, ouro | 4 a 10% | Pés | |
 
-**Teto da cura por atributo:** as quatro juntas devolvem no máximo **2% da vida por segundo**, na média de 5 s. A poção não conta. No nível 30, cinco inimigos tiram uns 10% por segundo (conta do livro): a cura ajuda, não salva sozinha. Vida por golpe vale no máximo duas vezes por segundo.
+**Teto do Roubo de vida:** no máximo **1% da vida por segundo**, na média de 5 s. A poção não conta. No nível 30, cinco inimigos tiram uns 10% por segundo (conta do livro): a cura ajuda, não salva sozinha.
 
 ### Raridade
 | Nome | Cor | Linhas | Poder lendário | Era |
@@ -438,7 +434,7 @@ Junta o parecer do Estúdio de Personagens, com fotos no tamanho do jogo, ao que
 | **Couro do Coveiro** | nível 1 | Conjurar não se interrompe | Castanho, corda |
 | **Aço do Copista** | nível 3 | Cada 4º golpe gera mana em dobro | Clara, penas |
 | **Ouro do Abade** | nível 4 | Lacaio a até 5 m leva 10% menos dano | Dourada, crista |
-| **Cristal dos Mortos** | nível 5 | Com a mana cheia, escudo de 10% da vida, a cada 20 s | Prata, cristais verde-água |
+| **Cristal dos Mortos** | nível 5 | Com a mana cheia, escudo de 10% da vida, a cada 30 s | Prata, cristais verde-água |
 | **Garras do Abismo** | nível 6 | +10% de crítico em quem tem menos de 35% da vida | Metal negro, garras violeta |
 | **Linho do Claustro** | uma pintura, à escolha do usuário | Conjura andando | Touca, gola preta, barra no chão |
 
@@ -563,7 +559,7 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 | Erguer sozinho tira a alma de necromante | Campainha e luz a cada um que sobe. Se fizer falta, erguer à mão volta como opção |
 | Atirar de longe vira a melhor em tudo | A Arqueira e a Corredeira respondem; se não bastar, o alcance baixa para 6 m |
 | As 17 builds saem da faixa | É certo que saem. Refazer agora só as três da fatia 1; as outras, na etapa delas |
-| A pior combinação passa do limite, com a Guarda | Procurar de novo no simulador antes de fechar a B1b |
+| A pior combinação passa do limite, com a Guarda | Procurado de novo ao fechar a B1b: passa, com a Guarda em 15%. Rever na etapa 2, com os lendários |
 | B1 grande demais | A Guarda e metade das linhas de item passam para a B3. Não cortar poção, mana, Estilhaço nem esquiva |
 | Botões demais | Chegam por nível; poção automática |
 | Duas armaduras se confundem no celular | Foto no tamanho do jogo antes de entrar; se não se distinguem, uma sai |
@@ -571,5 +567,5 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 
 **Vem do Diablo 4, com fonte nas pesquisas:** 4 cargas, 35%, 30 s; esquiva com recarga de 5 s; 3 de mana por segundo; principal de 25; guerreiros que se erguem sozinhos; crítico de 5% e metade a mais. Os 15% a menos com a foice vêm de resumo de busca, em `combate-distancia.md`.
 **É conta minha:** vida, golpes para cair, mana por minuto, posição dos botões, peso da página. A parte em que ele acerta (55%) é suposta; o medido hoje são 0,49 golpes por segundo, com outro ritmo.
-**É palpite, até se jogar:** mana por arma, custos fora do Estilhaço, o 400 da armadura, o teto de 2%, as faixas dos atributos, os bônus de três peças, a distância da esquiva, erguer a cada 3 s, os números de Fácil e Difícil, o Poder de 2 em 2, o peso de um pano próprio.
+**É palpite, até se jogar:** mana por arma, custos fora do Estilhaço, o 400 da armadura, o teto de 1%, as faixas dos atributos, os bônus de três peças, a distância da esquiva, erguer a cada 3 s, os números de Fácil e Difícil, o Poder de 2 em 2, o peso de um pano próprio.
 **Só jogando se sabe:** se esperar pela mana dá vontade de bater ou irrita; se a esquiva salva na hora; se ainda se sente que o exército é seu.

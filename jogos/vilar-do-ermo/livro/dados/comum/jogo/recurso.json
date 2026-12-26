@@ -1,15 +1,16 @@
 {
 "_leia": "Vida e mana são duas barras. Nenhuma habilidade tira vida. Capítulo: atributos.md. Por classe, o golpe gera o campo mana de armas.json e a habilidade gasta o campo mana de habilidades.json.",
-"vida": {"base": 100, "por_nivel": 6, "regenera_por_s": 0, "cura_so_por": ["pocao", "vida_por_golpe", "vida_por_abate", "regeneracao", "roubo_de_vida"]},
+"vida": {"base": 100, "por_nivel": 6, "cura_so_por": ["pocao", "roubo_de_vida_pct"]},
 "armadura": {"conta": "armadura / (armadura + 400)", "meio": 400, "por_encaixe_a_cada_10_de_poder": {"peito": 8, "pernas": 6, "cabeca": 4, "bracos": 2, "pes": 2}},
 "pocao": {"cargas": 4, "cura_pct": 35, "volta_uma_a_cada_s": 30, "por_elite": 1, "no_chefe_aos_pct": [66, 33], "enche_em": ["santuario", "subir_de_nivel", "tomar_bairro", "voltar_da_morte"], "entre_goles_s": 1.0, "nao_bebe": ["vida_cheia", "atordoado", "preso"], "automatica_abaixo_pct": 35, "efeito_s": 0.25},
 "mana": {"maxima": 100, "por_s": 3.0, "por_s_no_nivel_15": 3.3, "por_s_no_nivel_30": 3.75, "fora_da_luta_por_s": 20, "fora_da_luta_depois_de_s": 4.0, "corpo_com_exercito_cheio": 8, "corpo_da_cova_antiga": 4, "uma_vez_por": "golpe, e não por pessoa"},
 "erguer": {"sozinho_a_cada_s": 3.0, "raio_m": 6.0, "mana": 0},
 "esquiva": {"recarga_s": 5.0, "cargas": 1, "distancia_m": 3.5, "dura_s": 0.35, "invulneravel_s": 0.35, "passa_por": ["gente"], "nao_passa_por": ["parede", "linha_fechada"], "sem_direcao": "para tras", "mana": 0},
-"guarda": {"arma_ate_m": 3.0, "menos_dano_pct": 15, "dura_s": 3.0},
+"guarda": {"_leia": "um golpe da arma que acerta em alguém liga; outro renova, não soma. Vale contra todo o dano deles, flecha também, dentro do teto de reducao_dano_pct de combate.json. Não liga: habilidade, lacaio, o cabo do Cajado, golpe em quem está além de pessoa_ate_m (Mão Fria)", "arma_ate_m": 3.0, "pessoa_ate_m": 3.0, "menos_dano_pct": 15, "dura_s": 3.0, "soma": false},
 "botoes": {"espacos": 4, "quarto_no_nivel": 5, "nivel": {"ataque": 1, "estilhaco": 1, "esquiva": 1, "pocao": 1, "avancar": 2, "estalar": 3}},
 "fora_da_fatia_1": {"_leia": "os outros ganhos do mapa", "carvoaria_escudo": [40, 60.0], "ermida_tira_vida_por_s": 2, "ermida_para_em": 1, "ermida_premio_vida": 5, "expulsar_vida": 12},
 "dificuldade": {
+  "_leia": "Multiplica os números de combate.json, inimigos. No Normal, 1 = o que foi medido na B1a",
   "facil": {"vida_deles": 0.85, "dano_deles": 0.7, "premio": 1.0, "pocao_volta_s": 20, "pocao_automatica": true},
   "normal": {"vida_deles": 1.0, "dano_deles": 1.0, "premio": 1.0},
   "dificil": {"vida_deles": 1.4, "dano_deles": 1.3, "premio": 1.25}

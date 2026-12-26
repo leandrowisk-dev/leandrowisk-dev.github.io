@@ -1,5 +1,5 @@
 # Perto e longe: quem bate de onde
-Proposta de 2026-12-25, à espera do seu sim. Nada disto está no jogo ainda.
+Proposta de 2026-12-25, já decidida. **Os números que valem estão no livro** (`livro/armas.md`, item 13; `livro/atributos.md`, item 5). O que mudou desde então: o Cajado fere 1,25 vez, e não 1,9; a Pá, 1,6, e não 1,75; quem bate de perto ganha a Guarda, e não calor de volta. Fica o porquê e a faixa de força por distância.
 
 ## 1. O que eu recomendo
 1. **O Cajado e a Varinha atiram, os dois, a 7 metros.** O Cajado é lento e rebenta num grupo. A Varinha é rápida e acaba com uma pessoa.

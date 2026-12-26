@@ -36,6 +36,7 @@
   "idle_light-loop": {"situacao": "entregue", "reserva": "idle-loop", "dura_s": 3.2, "leva": 5, "para": "Varinha: parado"},
   "walk_light-loop": {"situacao": "entregue", "reserva": "walk-loop", "dura_s": 1.2, "anda_m_s": 0.6, "leva": 5, "para": "Varinha: andar"},
   "run_light-loop": {"situacao": "entregue", "reserva": "run-loop", "dura_s": 0.67, "anda_m_s": 2.4, "leva": 5, "para": "Varinha: correr"},
+  "staff_bolt": {"situacao": "entregue", "reserva": "attack_blade", "efeito_s": 0.3, "cancela_s": 0.5, "repete_s": 1.0, "leva": 1, "para": "Cajado: o tiro. A bola sai da cabeça do cajado, reta para a frente"},
   "wand_1": {"situacao": "pedida", "reserva": "attack_blade em ritmo 2", "efeito_s": 0.12, "cancela_s": 0.35, "repete_s": 0.35, "leva": 5, "para": "Varinha: tiro curto, o pulso para fora"},
   "wand_2": {"situacao": "pedida", "reserva": "attack_blade em ritmo 2", "efeito_s": 0.12, "cancela_s": 0.35, "repete_s": 0.35, "leva": 5, "para": "Varinha: tiro de volta; com mais 0,1 s no fim, serve ao 4º tiro"},
   "book_page": {"situacao": "pedida", "reserva": "order", "efeito_s": 0.35, "dura_s": 0.9, "cancela_s": 0.6, "repete_s": 0.6, "leva": 5, "para": "Grimório: golpe fraco. A mão direita passa por cima da página e aponta"},

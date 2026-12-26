@@ -10,5 +10,25 @@
 },
 "nas_pecas": {"desde_nivel_da_peca": 4, "faixa": {"4": [3, 4], "5": [4, 5], "6": [5, 6]}, "encaixes": {"arma": ["forca", "saber"], "cabeca": ["saber", "comando"], "peito": ["comando", "vigor"], "bracos": ["forca", "comando"], "pernas": ["vigor", "forca"], "pes": ["saber", "vigor"]}, "_leia": "nivel da peca = Poder a dividir por 10"},
 "principal": {"necromante": "saber", "capitao": "forca", "defumadora": "vigor", "dizimeiro": "comando", "barqueira": "forca", "cacador": "forca"},
+"ficha": {
+  "_leia": "Os quatro do alto, o que cada um conta, e as linhas de cada família, por ordem. As linhas chamam-se como em pecas.json. Do que está a zero, só se mostram as de sempre_a_vista.",
+  "no_alto": {
+    "dano": {"nome": "Dano", "diz": "O que o golpe tira de uma pessoa, por segundo", "conta": "dano base x média do combo x (1 + o que se veste) x (1 + como se joga) x (1 + chance de crítico x dano crítico) x (1 + velocidade de ataque) / ciclo do golpe. Sem Vulnerável, sem elemento, sem Toque de avançar"},
+    "vida": {"nome": "Vida", "diz": "A vida máxima", "conta": "(100 + 6 por nível + linhas e passivas) x (1 + Vitalidade)"},
+    "resistir": {"nome": "Resistir", "diz": "Quanto dano aguenta até cair", "conta": "Vida / (1 - menos dano), só com armadura e passivas. A Guarda, a poção e as resistências ficam de fora"},
+    "exercito": {"nome": "Exército", "diz": "O que todos os lacaios tiram, com um golpe cada", "conta": "limite de lacaios x dano de um golpe de lacaio, sem Toque de avançar"}
+  },
+  "primarios": ["forca", "saber", "comando", "vigor"],
+  "familias": {
+    "ataque": {"nome": "Ataque", "linhas": ["dano_pct", "habilidade_pct", "lacaio_dano_pct", "critico_chance_pct", "critico_dano_pct", "velocidade_ataque_pct"]},
+    "defesa": {"nome": "Defesa", "linhas": ["vida_maxima", "armadura", "menos_dano", "guarda", "roubo_de_vida_pct", "lacaio_vida_pct"]},
+    "mana": {"nome": "Mana", "linhas": ["mana_maxima", "mana_por_s", "mana_do_golpe", "geracao_de_mana_pct", "custo_menor_pct", "mana_por_abate"]},
+    "utilidade": {"nome": "Utilidade", "linhas": ["recarga_pct", "velocidade_ao_andar_pct", "cura_da_pocao_pct", "xp_e_ouro_pct"]}
+  },
+  "so_da_ficha": {"menos_dano": "Menos dano: {v}%, de 50%", "guarda": "Guarda, ao acertar de perto: 15% menos dano", "mana_por_s": "Mana por segundo", "mana_do_golpe": "Mana por golpe"},
+  "sempre_a_vista": ["dano_pct", "critico_chance_pct", "critico_dano_pct", "armadura", "menos_dano", "mana_maxima", "mana_por_s", "mana_do_golpe"],
+  "no_teto": "o número fica dourado, com \"no máximo\" ao lado",
+  "comparar": "os quatro do alto e cada linha que muda, com + ou -. Sem nota nem seta"
+},
 "principal_sobe": {"soma": 1, "a_cada_niveis": 2}
 }

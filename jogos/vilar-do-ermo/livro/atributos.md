@@ -11,11 +11,14 @@
 | Armadura, vestido por inteiro | 0 | 88 | 132 |
 | Menos dano pela armadura | 0% | 18% | 25% |
 
-1. **A vida só volta de duas maneiras: poção, ou atributo de item.** Não há regeneração de graça. Nem lacaio, nem corpo, nem Santuário curam. Habilidade nunca gasta vida.
+1. **A vida só volta de duas maneiras: poção, ou Roubo de vida,** que vem de item. Nem lacaio, nem corpo, nem Santuário curam. Habilidade nunca gasta vida.
 2. **Armadura:** menos dano = armadura ÷ (armadura + 400). Cada 10 de Poder dá 8 no peito, 6 nas pernas, 4 na cabeça, 2 nos braços e 2 nos pés.
 3. **Poção:** 4 cargas; um gole cura 35% da vida, na hora. Volta uma a cada 30 s, também na luta; mais uma por elite caído, e quando o chefe passa de 66% e de 33%. Enche tudo no Santuário, ao subir de nível, ao tomar um bairro e ao voltar da morte. Bebe-se a andar, com 1 s entre goles; nunca de vida cheia, atordoado ou preso. **Automática** abaixo de 35%: opção, ligada no Fácil, onde volta em 20 s.
 4. **Esquiva:** 3,5 m em 0,35 s, para onde o polegar aponta; sem direção, para trás. Recarga de 5 s, sem custo. Durante os 0,35 s nada o fere. Passa por gente, não por parede nem linha fechada. Corta qualquer gesto antes do efeito, sem gastar a mana.
 5. **Guarda:** acertar com arma de até 3 m dá 15% menos dano recebido por 3 s. É o prêmio de quem luta de perto.
+    - Outro golpe **renova** os 3 s; não soma. Vale contra tudo o que eles fazem, flecha também, dentro do teto de 50%.
+    - **Não a ligam:** habilidade, lacaio, o cabo do Cajado, nem golpe em quem está a mais de 3 m, como o da Mão Fria.
+    - Na B1b só a **Pá** a tem. A Foice traz a sua na etapa 3. Vê-se um ícone de escudo junto da vida.
 6. **Escudo** é vida a mais, por cima da barra, e gasta-se primeiro.
 
 ### Mana
@@ -39,32 +42,55 @@
 15. **Teto de 50.**
 
 ### As linhas das peças
-| Família | Linha | Do Poder 10 ao 60 | Sai em | Teto |
-|---|---|---|---|---|
-| **Ataque** | Dano; ou das habilidades, dos lacaios, de um elemento | 3 a 14% | Arma, cabeça, braços | |
-| | Chance de crítico | 1 a 4% | Arma, braços, anel | 50% |
-| | Dano crítico | 5 a 16% | Arma, braços, amuleto | +150% |
-| | Velocidade de ataque | 2 a 6% | Arma, braços, anel | 30% |
-| **Defesa** | Vida máxima | 6 a 18 | Peito, pernas, cabeça | |
-| | Armadura | 4 a 14 | Peito, pernas, pés | 50% ao todo |
-| | Resistência a fogo, raio ou luz | 6 a 18% | Peito, pernas, pés, anel | 50% |
-| | Vida dos lacaios | 4 a 18% | Peito, pernas, braços | |
-| | **Vida por golpe** | 1 a 4 | Arma, braços, anel | 2 vezes por segundo |
-| | **Vida por abate** | 2 a 8 | Arma, cabeça, amuleto | |
-| | **Regeneração** | 0,3 a 2 por segundo | Peito, pernas, amuleto | |
-| | **Roubo de vida** | 1 a 2% do dano dele | Anel, Lendário ou Único | |
-| **Mana** | Mana máxima | 5 a 15 | Cabeça, amuleto | |
-| | Geração de mana | 4 a 10% | Braços, anel | +40% |
-| | Custo menor | 2 a 6% | Cabeça, anel | 25% |
-| | Mana por abate | 2 a 5 | Arma, amuleto | |
-| **Utilidade** | Menos recarga | 3 a 8% | Pés, amuleto | 40% |
-| | Velocidade ao andar | 3 a 6% | Pés | 20% |
-| | Cura da poção | 5 a 12% | Peito, pernas | +15% |
-| | Experiência e ouro | 4 a 10% | Pés | |
+**A tabela é a conta feita:** a peça de Poder 30 sorteia um número entre os dois da coluna 30. **Etapa** diz quando a linha começa a cair; antes disso não se mostra.
+<!-- LINHASDEPECA -->
+| Família | Linha | Poder 10 | 20 | 30 | 40 | 50 | 60 | Sai em | Teto | Etapa |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Ataque** | Dano | 3 a 6% | 4 a 8% | 5 a 10% | 6 a 11% | 6 a 13% | 7 a 14% | arma, cabeça, braços | – | B1b |
+|  | Dano das habilidades | 3 a 6% | 4 a 8% | 5 a 10% | 6 a 11% | 6 a 13% | 7 a 14% | arma, cabeça, braços | – | B1b |
+|  | Dano dos lacaios (só do Necromante) | 3 a 6% | 4 a 8% | 5 a 10% | 6 a 11% | 6 a 13% | 7 a 14% | arma, cabeça, braços | – | B1b |
+|  | Dano de fogo, frio, raio ou podridão | 3 a 6% | 4 a 8% | 5 a 10% | 6 a 11% | 6 a 13% | 7 a 14% | arma, cabeça, braços | – | 2 |
+|  | Chance de crítico | 1,0 a 1,8% | 1,2 a 2,2% | 1,4 a 2,6% | 1,7 a 3,1% | 1,9 a 3,5% | 2,2 a 4,0% | arma, braços, anel | 50% ao todo | B1b |
+|  | Dano crítico | 5 a 7% | 6 a 9% | 7 a 11% | 8 a 13% | 10 a 14% | 11 a 16% | arma, braços, amuleto | +150% | B1b |
+|  | Velocidade de ataque | 2,0 a 2,7% | 2,5 a 3,4% | 3,0 a 4,1% | 3,5 a 4,8% | 4,0 a 5,4% | 4,5 a 6,1% | arma, braços, anel | 30% | B1b |
+|  | Dano em Vulnerável | 4 a 7% | 5 a 9% | 6 a 11% | 7 a 13% | 8 a 14% | 9 a 16% | arma, braços, pés | +50% | 2 |
+|  | Área | 2 a 4% | 3 a 5% | 4 a 6% | 4 a 7% | 5 a 8% | 5 a 9% | arma, braços | – | 2 |
+| **Defesa** | Vida máxima | 6 a 8 | 7 a 10 | 8 a 12 | 10 a 14 | 11 a 16 | 13 a 18 | peito, pernas, cabeça | – | B1b |
+|  | Armadura | 4 a 6 | 5 a 8 | 6 a 10 | 7 a 11 | 8 a 13 | 9 a 14 | peito, pernas, pés | 50% de menos dano, com tudo | B1b |
+|  | Resistência a fogo, luz ou raio | 6 a 8% | 7 a 10% | 8 a 12% | 10 a 14% | 11 a 16% | 13 a 18% | peito, pernas, pés, anel | 50% | 3 |
+|  | Roubo de vida | 1,2 a 2,0% | 1,5 a 2,5% | 1,8 a 3,0% | 2,1 a 3,5% | 2,4 a 4,0% | 2,7 a 4,5% | arma, braços, anel | 1% da vida por segundo | B1b |
+|  | Vida dos lacaios (só do Necromante) | 4 a 8% | 5 a 10% | 6 a 12% | 7 a 14% | 8 a 16% | 9 a 18% | peito, pernas, braços | – | B1b |
+| **Mana** | Mana máxima | 5 a 7 | 6 a 8 | 7 a 10 | 8 a 12 | 10 a 13 | 11 a 15 | cabeça, amuleto | – | B1b |
+|  | Geração de mana | 3,6 a 4,5% | 4,5 a 5,6% | 5,4 a 6,7% | 6,3 a 7,8% | 7,2 a 9,0% | 8,1 a 10,1% | braços, anel | +40% | B1b |
+|  | Menos custo de mana | 2,2 a 2,6% | 2,8 a 3,3% | 3,4 a 4,0% | 3,9 a 4,6% | 4,5 a 5,3% | 5,0 a 5,9% | cabeça, anel | 25% | B1b |
+|  | Mana por abate | 1,6 a 2,2 | 2,0 a 2,8 | 2,4 a 3,4 | 2,8 a 3,9 | 3,2 a 4,5 | 3,6 a 5,0 | arma, amuleto | 5 por segundo, com o resto | B1b |
+| **Utilidade** | Menos recarga | 2,8 a 3,6% | 3,5 a 4,5% | 4,2 a 5,4% | 4,9 a 6,3% | 5,6 a 7,2% | 6,3 a 8,1% | pés, amuleto | 40% | B1b |
+|  | Velocidade ao andar | 2,4 a 2,7% | 3,0 a 3,4% | 3,6 a 4,1% | 4,2 a 4,8% | 4,8 a 5,4% | 5,4 a 6,1% | pés | 20% | B1b |
+|  | Cura da poção | 4,8 a 5,4% | 6,0 a 6,7% | 7,2 a 8,0% | 8,4 a 9,4% | 9,6 a 10,7% | 10,8 a 12,1% | pernas, peito | +15% | B1b |
+|  | Experiência e ouro | 3,6 a 4,5% | 4,5 a 5,6% | 5,4 a 6,7% | 6,3 a 7,8% | 7,2 a 9,0% | 8,1 a 10,1% | pés | – | B1b |
+|  | Duração | 3 a 6% | 4 a 7% | 5 a 8% | 6 a 10% | 6 a 11% | 7 a 13% | cabeça, pés | – | 2 |
+<!-- FIM LINHASDEPECA -->
 
-16. **Teto da cura por atributo:** as quatro juntas devolvem no máximo 1% da vida por segundo, na média de 5 s. A poção não conta.
-17. **As passivas da árvore** tiram, juntas, no máximo 15% do dano recebido.
-18. **Da etapa 2 em diante** caem também: dano em quem está Vulnerável, área e duração.
+16. **Roubo de vida é o único atributo que cura.** Uma parte do dano dele volta em vida, **no máximo 1% da vida máxima em cada segundo,** na média de 5 s. A poção não conta.
+    - Conta o dano dos golpes e das habilidades dele. Lacaios, estados e o que sobra de quem já caiu não contam.
+    - Várias linhas somam. O que passa do teto perde-se, e a ficha diz "no máximo"; as frações juntam-se até dar 1.
+17. **Menos dano das passivas:** árvore, Grevas e o que mais disser "menos dano recebido" somam entre si, até 15%. Armadura, Guarda e resistência ficam fora desta soma.
+18. **O que já está na bolsa** guarda os números. "Mana dos corpos" deixa de cair, mas continua a valer em quem a tem. A linha velha de cura por queda vira Roubo de vida ao abrir o jogo.
+
+### A ficha
+19. **No alto, quatro números.** Tocar num abre as linhas dele.
+
+| Na tela | Conta |
+|---|---|
+| **Dano** | O que o golpe tira de uma pessoa, por segundo, com o crítico na média |
+| **Vida** | A vida máxima |
+| **Resistir** | Vida ÷ (1 − menos dano), só com armadura e passivas |
+| **Exército** | Limite de lacaios × o golpe de um |
+
+20. **Exemplo:** nível 1, Cajado da Campainha de Poder 10. Dano = 15 × 1,25 × 1,12 × 1,025 ÷ 1,0 = 21,5: mostra **22**. Vida 100, Resistir 100, Exército 3 × 5 = 15.
+21. **Depois, os quatro primários,** com o que cada um dá; e as linhas por família, na ordem da tabela. Do que está a zero só se vê o essencial: dano, crítico, armadura, menos dano e a mana.
+22. **No teto,** o número fica dourado e diz "no máximo".
+23. **Comparar** usa os mesmos nomes: os quatro do alto e cada linha que muda, com + ou −.
 
 ## O que não faz
 - Atributo não abre habilidade nem é pedido por peça.

@@ -7,8 +7,9 @@
     },
     "designer": {
       "inicio": "2026-12-25T23:35:32+00:00",
-      "estado": "em_andamento",
-      "nota": "Ficha, raridades e Poder: a próxima versão"
+      "estado": "concluido",
+      "nota": "Ficha, raridades, Guarda e tiro do Cajado com números fechados",
+      "fim": "2026-12-26T00:38:37+00:00"
     },
     "programador": {
       "inicio": "2026-12-25T23:35:32+00:00",
@@ -34,5 +35,5 @@
       "fim": "2026-12-25T23:35:32+00:00"
     }
   },
-  "atualizado": "2026-12-25T23:35:32+00:00"
+  "atualizado": "2026-12-26T00:38:37+00:00"
 }

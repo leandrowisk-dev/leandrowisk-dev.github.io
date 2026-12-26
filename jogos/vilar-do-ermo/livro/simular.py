@@ -56,6 +56,7 @@ _p = ARV.get("voto_pira", {}).get("regra", {})
 REC_CAMINHO, MANA_CAMINHO = {("voto_pira", "estalar"): _p.get("recarga_s")}, {("voto_pira", "estalar"): _p.get("mana")}
 PIRA_CORPO = {"g": 6.0, "1": 9.0}
 
+LEVA_MAX, SO_B1B = 9, False      # na procura da B1b: só o que já existe nela
 LIVRE_R = 4.0      # ritmo por onde se conta o efeito de uma habilidade sem recarga; o dano dela sai da mana que sobra
 sem_recarga = lambda h: "recarga_s" not in HAB[h] and "recarga_s" not in HAB[h].get("por_grau", {})
 class Soma:
@@ -98,6 +99,10 @@ def monta(b, nivel):
     for h in ("estilhaco", "estalar", "avancar", "cortejo"):
         if len(habs) < (3 if nivel < 5 else 4) and h not in habs and g.get(h): habs.append(h)
     return dict(g=g, habs=habs, il=il, npod=npod, ext=ext, inv=inv, f=f, nivel=nivel, quatro=b.get("quatro") if nivel >= 25 else None, emenda=b.get("emenda") if nivel >= 15 else None)
+def pancada(nivel, f, inv, quais=None):
+    "um golpe deles, em média, com o dano_deles medido no jogo e o teto por golpe"
+    D = COMB["inimigos"]; dd = D["dano_deles"]; teto = D["teto_golpe_pct"] / 100 * (100 + 6 * (nivel - 1))
+    return sum(p * min(d * (1 + D["dano_por_forca"] * f) * dd[min(f, len(dd) - 1)] * INVD[inv], teto) for d, p in quais or D["golpes_para_simular"])
 def grau(l, k): return l[k] if k < len(l) else l[-1] * 2 - l[-2]   # o grau 4 dá mais um passo igual ao último
 
 def dura_de(h, k):
@@ -329,10 +334,10 @@ def conta(b, nivel, cen):
     mole = max(S.g("um_lento"), S.g("um_fraqueza") * max(0, 1 - red / (EST["fraqueza"]["bate_menos"] * 100)))      # numa pancada só conta a maior: Fraqueza ou menos dano
     evita = 1 - (1 - junto) * math.exp(-(S.g("evita") + mole) / 100)
     vida_ele = (100 + 6 * lv + S.g("vida") + ex.get("vida_maxima", 0)) * (1 + .006 * (at["vigor"] - 10))
-    golpe_deles = 13 * (1 + .36 * m["f"]) * INVD[m["inv"]]
+    golpe_deles = pancada(nivel, m["f"], m["inv"])
     perde = golpe_deles * APANHA_S * (1.45 if so else 1) * S.d.get("risco", 1) * (1 - red / 100) * (1 - evita)      # vida que ele perde por segundo no meio de cinco
     P = REC["pocao"]; gole = vida_ele * P["cura_pct"] / 100 * (1 + min(ex.get("cura_da_pocao_pct", 0), COMB["tetos"]["cura_da_pocao_pct"]) / 100)
-    por_atr = min(ex.get("regeneracao", 0) + ex.get("vida_por_golpe", 0) * min(COMB["tetos"]["vida_por_golpe_vezes_por_s"], livre / gp["ciclo_s"]) + ex.get("vida_por_abate", 0) * QUEDAS_S["g"], T["cura_por_atributo_pct_da_vida_por_s"] / 100 * vida_ele)
+    por_atr = min(ex.get("roubo_de_vida_pct", 0) / 100 * (golpe + sum(v for h, v in det.items() if h != "ceifa")), T["cura_por_atributo_pct_da_vida_por_s"] / 100 * vida_ele)
     cura = por_atr + gole * (1 / P["volta_uma_a_cada_s"] + S.g("goles_s")) + S.g("escudo_pct_s") / 100 * vida_ele      # o que volta por segundo, sem fim
     reserva = vida_ele * (1 + S.g("salva_vida") / 100) + gole * (P["cargas"] + S.g("salva_pocao"))
     ganha = cura; segundos = reserva / max(.05 * perde, perde - cura) + S.g("salva_s")
@@ -373,6 +378,7 @@ def gasta(b, quer, pontos=32):
         nv = min(30, i + 2)
         for n in cheia + PASS + list(b["habilidades"]):
             a = ARV[n]
+            if a["leva"] > LEVA_MAX: continue
             if a["nivel"] > nv or a["gastos"] > gastos or tem(n, nv) >= a["graus"] or any(tem(p, nv) < q for p, q in a["pede"].items()): continue
             if a["tipo"] == "variacao" and any(ARV[x].get("de") == a["de"] for x in g if x != n): continue
             g[n] = g.get(n, 0) + 1; gastos += 1; ordem.append(n); break
@@ -416,9 +422,9 @@ def troca(b, r):
     elif q < .37: b["caminho"] = r.choice(CAMINHOS)
     elif q < .40: b["ultimate"] = _u(r)
     elif q < .46: b["pecas"]["arma"]["familia"] = r.choice(FAMS["arma"]); b["pecas"].pop("mao_esquerda", None)
-    elif q < .50: e = r.choice(["frio", "fogo", "raio", "podridao", None]); b["pecas"]["arma"].pop("elemento", 0); b["pecas"]["arma"].update({"elemento": e} if e else {})
+    elif q < .50 and not SO_B1B: e = r.choice(["frio", "fogo", "raio", "podridao", None]); b["pecas"]["arma"].pop("elemento", 0); b["pecas"]["arma"].update({"elemento": e} if e else {})
     elif q < .62: e = r.choice(ENC); b["pecas"][e].pop("unico", 0); b["pecas"][e]["poder"] = r.choice(list(POD))
-    elif q < .70:
+    elif q < .70 and not SO_B1B:
         u = r.choice([k for k, x in UNI.items() if x["encaixe"] in ENC]); e = UNI[u]["encaixe"]
         for p in b["pecas"].values(): p.pop("unico", 0)
         b["pecas"][e].update(unico=u, familia=UNI[u]["familia"])
@@ -431,6 +437,46 @@ def troca(b, r):
     elif q < .92 and "mao_esquerda" in b["pecas"]: b["pecas"]["mao_esquerda"] = {"familia": r.choice(MAOS)}
     else: i, j = r.randrange(9), r.randrange(len(PASS)); b["_p"][i], b["_p"][j] = b["_p"][j], b["_p"][i]
     arruma(b, r); return b
+def so_b1b():
+    "deixa na procura só o que a B1b tem: leva 1, sem lendário, sem única, sem Ultimate, sem elemento na arma, Normal, uma linha certa por peça"
+    global LEVA_MAX, SO_B1B, CAMINHOS, HABS, PASS, ARMADURAS
+    LEVA_MAX, SO_B1B = 1, True; um = lambda l, D: [k for k in l if D[k]["leva"] <= 1]
+    CAMINHOS, HABS, PASS, ARMADURAS = um(CAMINHOS, ARV), um(HABS, ARV), um(PASS, ARV), um(ARMADURAS, ARMD)
+    for e in ENC: FAMS[e] = um(FAMS[e], ARMA if e == "arma" else ARMD); LIN[e] = [l for l in LIN[e] if PEC["extras"].get(l, {}).get("etapa") == "B1b"]
+    for nv in (5, 10): e = ETAPA[nv]; ETAPA[nv] = (e[0], 0, min(1, e[2]), 0, e[4])
+def _procura_b1b(a):
+    so_b1b(); nv, alvo, k = a
+    if isinstance(k, int): return a, quebra(nv, alvo, 4, 2000, k)
+    b = na_etapa_1(BUILD[k], nv)
+    for e, p in b["pecas"].items():      # veste-a com o que já cai
+        p.pop("elemento", 0)
+        if p["linha"] not in LIN[e]: p["linha"] = LIN[e][0]
+        if e != "arma" and p["familia"] not in FAMS[e]: p["familia"] = FAMS[e][0]
+    b["habilidades"] = {h: v or next(iter(HAB[h]["letras"])) for h, v in b["habilidades"].items()}; b["quatro"], b["emenda"] = b["barra_da_etapa_1"][0], "da"
+    return a, veste(b, nv, alvo, 2000)
+def md_b1b():
+    "a pior combinação só com o que a B1b tem, contra a melhor das três builds dela, bem vestida"
+    M = COMB["metas"]; ruim = []; tres_ = [k for k, b in BUILD.items() if b["leva"] == 1]; NOME = {"1": "Dano num só", "g": "Dano em cinco", "aguenta": "Ficar de pé", "forca": "Dano e defesa ao mesmo tempo"}
+    META_ = {"1": "pior_contra_a_melhor_vestida_pct", "g": "pior_contra_a_melhor_vestida_pct", "aguenta": "pior_defesa_contra_a_melhor_vestida_pct", "forca": "pior_dano_e_defesa_contra_a_melhor_vestida_pct"}
+    with Pool() as p: Q = p.map(_procura_b1b, [(nv, c, k) for nv in (5, 10) for c in NOME for k in (1, 2, 3, *tres_)], 1)
+    o = ["| Nível | O que se procurou | Pior achada | Contra a melhor das três | Menos dano, com Guarda | Cura / perda: sem poção, com poção | Passa? |", "|---|---|---|---|---|---|---|"]; antes = dict(ETAPA)
+    for nv in (5, 10): e = ETAPA[nv]; ETAPA[nv] = (e[0], 0, min(1, e[2]), 0, e[4])
+    for nv in (5, 10):
+        for c in NOME:
+            n, b = max((r for a, r in Q if a[:2] == (nv, c) and isinstance(a[2], int)), key=lambda r: r[0]); topo = max(r[0] for a, r in Q if a[:2] == (nv, c) and isinstance(a[2], str)); y = conta(b, nv, "g")
+            ok = n / topo * 100 <= M[META_[c]] and y["seca"] * 100 < M["cura_sem_pocao_pct"] and y["fica"] * 100 < M["cura_com_pocao_pct"]
+            if not ok: ruim.append((nv, "B1b: " + NOME[c]))
+            pc = b["pecas"]; t = f"{ARV[b['caminho']]['nome']}, {', '.join(HAB[h]['nome'] for h in b['habilidades'])}; {ARMA[pc['arma']['familia']]['nome']}; " + ", ".join(PEC["extras"][x["linha"]]["nome"].lower() for x in pc.values())
+            o.append(f"| {nv} | {NOME[c]} | {t} | {n/topo*100:.0f}% | {y['red']:.0f}% | {y['seca']*100:.0f}%, {y['fica']*100:.0f}% | {'sim' if ok else '**não**'} |")
+    ETAPA.update(antes); return "\n".join(o), ruim
+def md_cair():
+    "quantos golpes o deitam, sem beber nem esquivar, com o dano medido no jogo; só armadura, e depois com a Guarda"
+    o = ["| Onde | Nível, Poder | Vida | Lenhador | Ajudante | Vizinha | Os três, com a Guarda |", "|---|---|---|---|---|---|---|"]; A_ = REC["armadura"]; G = REC["guarda"]["menos_dano_pct"] / 100
+    for onde, nv, il, f, inv in (("Casal", 1, 0, 0, 0), ("Vilar", 4, 1, 1, 0), ("Pedralva", 6, 2, 2, 0), ("Última cidade, Normal", 9, 3, 4, 0), ("Tormento 6", 30, 6, 4, 6)):
+        v = 100 + 6 * (nv - 1) + 10 * il; a = sum(A_["por_encaixe_a_cada_10_de_poder"].values()) * il; a = a / (a + A_["meio"])
+        q = lambda d, g: math.ceil(v / (pancada(nv, f, inv, [[d, 1]]) * (1 - a) * (1 - g)) - 1e-9)
+        o.append(f"| {onde} | {nv}, {il*10 or 'sem peças'} | {v} | {q(18,0)} | {q(10,0)} | {q(6,0)} | {q(18,G)} / {q(10,G)} / {q(6,G)} |")
+    return "\n".join(o)
 def nota_de(alvo, nivel):
     "o que se procura: dano em 1 ou em g, aguentar cinco, ou as duas coisas (a raiz de uma vezes a outra)"
     if alvo in "1g": return lambda b: conta(b, nivel, alvo)["total"]
@@ -535,9 +581,14 @@ def armas_iguais(nivel=30):
     for x in o.values(): x["nota"] = (x["total", "1"] / z["total", "1"] + x["total", "g"] / z["total", "g"]) / 2; x["pct"] = {c: x[c] / z[c] for c in z}
     return o
 def md_armas():
-    o = ["| Arma | Golpe dele, num só | Golpe dele, em cinco | A build inteira, num só | Em cinco | Média |", "|---|---|---|---|---|---|"]
-    for k, x in armas_iguais().items(): o.append(f"| {ARMA[k]['nome']} | {x['golpe', '1']:.0f} | {x['golpe', 'g']:.0f} | {x['pct']['total', '1']*100:.0f}% | {x['pct']['total', 'g']*100:.0f}% | **{x['nota']*100:.0f}%** |")
+    o = ["| Arma | Golpe dele, num só | Golpe dele, em cinco | A build inteira, num só | Em cinco | Média | Aguenta | Mana por segundo, sem falhar |", "|---|---|---|---|---|---|---|---|"]
+    for k, x in armas_iguais().items(): o.append(f"| {ARMA[k]['nome']} | {x['golpe', '1']:.0f} | {x['golpe', 'g']:.0f} | {x['pct']['total', '1']*100:.0f}% | {x['pct']['total', 'g']*100:.0f}% | **{x['nota']*100:.0f}%** | {x['pct']['aguenta', 'g']*100:.0f}% | {ARMA[k]['golpe']['mana'] / ARMA[k]['golpe']['ciclo_s']:.1f} |")
     return "\n".join(o)
+def preco_de_longe():
+    "quem bate de longe tem de perder para a Foice em grupo, em aguentar e em mana; e para a Pá num só e em aguentar"
+    a = armas_iguais(); c, f, p = a["cajado"], a["gadanha"], a["pa"]; mana = lambda k: ARMA[k]["golpe"]["mana"] / ARMA[k]["golpe"]["ciclo_s"]
+    prova = {"Foice, golpe em cinco": c["golpe", "g"] < f["golpe", "g"] * .8, "Foice, build em cinco": c["total", "g"] < f["total", "g"], "Foice, aguenta": c["aguenta", "g"] < f["aguenta", "g"], "Foice, mana": mana("cajado") < mana("gadanha"), "Pá, num só": c["total", "1"] < p["total", "1"], "Pá, aguenta": c["aguenta", "g"] < p["aguenta", "g"]}
+    return [f"o Cajado não paga a distância: {k}" for k, v in prova.items() if not v]
 def md_nuas():
     "cada arma de cada classe, nua, contra o meio das armas da classe dela"
     o = ["| Classe | Arma | Num só, por segundo | Em cinco | Contra o meio da classe | Alcance |", "|---|---|---|---|---|---|"]
@@ -585,7 +636,7 @@ def grava_valor():
     p.write_text(s)
 def _vestir(a): return a, veste(BUILD[a[0]], a[1], a[2], 2000)[0]
 def _quebrar(a): return a, quebra(*a)
-def md_quebra(sementes=(1, 2)):
+def md_quebra(sementes=(1, 2, 3, 4, 5)):
     """A pior combinação, contra o meio das builds e contra as mesmas builds bem vestidas. Uma quebra é o que passa da melhor delas, e não o que tem peça boa."""
     M = COMB["metas"]; R = {nv: tabela(nv) for nv in NIVEIS}; ruim = []; alvos = ("1", "g", "aguenta", "forca")
     o = ["| Nível | O que se procurou | Pior achada | Contra o meio | Contra a melhor build bem vestida | Chefe cai em | Passa? |", "|---|---|---|---|---|---|---|"]
@@ -628,7 +679,7 @@ if __name__ == "__main__":
     ruim = [f"classe {c}: {cen} {v[cen]/entre_classes()['necromante'][cen]*100:.0f}%" for c, v in entre_classes().items() for cen in "g1" if not .85 <= v[cen] / entre_classes()["necromante"][cen] <= 1.2]
     print(md_classes()); print(md_ultimate())
     if CLASSE == "necromante":
-        print(md_armas()); ruim += [f"arma {k}: média {x['nota']*100:.0f}%" for k, x in armas_iguais().items() if not .85 <= x["nota"] <= 1.2]
+        print(md_armas()); ruim += [f"arma {k}: média {x['nota']*100:.0f}%" for k, x in armas_iguais().items() if not .85 <= x["nota"] <= 1.2] + preco_de_longe(); print(md_cair())
     print(md_nuas()); rever = []
     if "--curto" in sys.argv:
         R = {nv: tabela(nv) for nv in NIVEIS}
@@ -643,10 +694,10 @@ if __name__ == "__main__":
         for nv, q in etapa_1().items(): ruim += [f"{k} na etapa 1, nível {nv}: {x['nota']*100:.0f}%" for k, x in q.items() if not .85 <= x["nota"] <= 1.2]
     print("\nFora de 85 a 120%:", ruim or "nenhuma"); print("A rever na etapa delas:", rever or "nenhuma")
     if "--rapido" not in sys.argv:
-        Q, p = md_quebra(); print(Q); print("metas:", "passou" if not p else f"QUEBRADO {p}"); ruim += p
+        Q, p = md_quebra(); QB, pb = md_b1b(); p += pb; print(Q); print(QB); print("metas:", "passou" if not p else f"QUEBRADO {p}"); ruim += p
         if "--grava" in sys.argv:
             grava_valor(); c = AQUI / "combate.md"; s = c.read_text()
-            for a, x in (("TABELA", T), ("ETAPA1", md_etapa_1()), ("REVER", md_rever()), ("CLASSES", md_classes()), ("ARMAS", md_armas()), ("NUAS", md_nuas()), ("ULTIMATE", md_ultimate()), ("QUEBRA", Q), ("MEDIDO", "| Quem | Medido, antes da B1a | Conta, com a B1a | Diferença |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {m} s | {q:.1f} s | {e:+.0f}% |" for n, m, q, e in medidas()))):
+            for a, x in (("TABELA", T), ("ETAPA1", md_etapa_1()), ("REVER", md_rever()), ("CLASSES", md_classes()), ("ARMAS", md_armas()), ("NUAS", md_nuas()), ("ULTIMATE", md_ultimate()), ("QUEBRA", Q), ("B1B", QB), ("CAIR", md_cair()), ("MEDIDO", "| Quem | Medido, antes da B1a | Conta, com a B1a | Diferença |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {m} s | {q:.1f} s | {e:+.0f}% |" for n, m, q, e in medidas()))):
                 i, f = f"<!-- {a} -->", f"<!-- FIM {a} -->"; s = s[:s.index(i) + len(i)] + "\n" + x.strip() + "\n" + s[s.index(f):]
             c.write_text(s); print("combate.md escrito")
     sys.exit(1 if ruim else 0)

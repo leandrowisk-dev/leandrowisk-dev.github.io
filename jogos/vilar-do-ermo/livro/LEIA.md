@@ -46,7 +46,7 @@ Fora do livro, cada um com o seu dono:
 ## Em que pé está
 | Já no jogo | Desenhado, com números | Ideia, em uma página |
 |---|---|---|
-| Cajado, 6 famílias de peça, Avançar, Estalar, Cortejo, árvore da etapa 1 | Vida e mana, poção, esquiva; todo o Necromante; o Cavaleiro da Morte; estados, crítico, Ultimates | Bruxa das Águas, Bruxa do Fogo, Clérigo Sombrio, Caçador Sombrio |
+| 6 famílias de peça, Avançar, Estalar, Cortejo, Estilhaço, árvore da etapa 1; vida, mana, poção e esquiva | **Fechado para a B1b:** tiro do Cajado, Guarda, linhas, raridades, ficha. Todo o Necromante; o Cavaleiro da Morte; estados, crítico, Ultimates | Bruxa das Águas, Bruxa do Fogo, Clérigo Sombrio, Caçador Sombrio |
 
 Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada uma: `../builds.md`, 6.1).
 
@@ -64,7 +64,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada 
 | Os 9 conjuntos e a quarta joia | Dois sistemas de conjunto | Só as três peças da mesma armadura |
 | Níveis 1 a 6 com seis visuais | Troca de cor não é peça nova | Poder 10 a 60; um visual e um nome por peça |
 | Uma barra só para vida e custo | Não pode ser saúde e munição | Vida e mana |
-| Dízimo, curar com o corpo, aquecer no marco | Cura de graça | Poção, e atributos de cura |
+| Dízimo, curar com o corpo, aquecer no marco | Cura de graça | Poção, e Roubo de vida |
 | Variação dobrada, cartões de atributo, lacaios de empréstimo, bônus por passar do limite | Regra escondida ou enchimento | Nada; a Carta sem Resposta guarda a ideia da variação dobrada |
 | Golpe forte contado | Era crítico com outro nome | Limiares de atributo, agora de crítico |
 | Matraca | O usuário não a quis | Os lacaios que batem à ordem, no Grimório |

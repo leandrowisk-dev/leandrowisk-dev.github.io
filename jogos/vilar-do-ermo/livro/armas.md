@@ -50,7 +50,7 @@
 <!-- TIPOS -->
 | Classe | Tipo | Golpe | Na mão | Alcance, alvos, ciclo | Mana por golpe | Produz | Aproveita | Com Mão Fria | Pega | Leva |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Cajado | **Cajado** | Atira uma bola de 1,6 m a até 7 m: 1,3 no centro e dois terços em volta, em até 5. A quem chega a 1,6 m, o cabo empurra: 0,6, uma vez a cada 3 s, sem gerar mana | Escolher onde a bola rebenta, e não deixar que cheguem | 7 m, 5, 1 s | 9 | – | Vulnerável | A lâmina de geada substitui a bola: 6 m, atravessa 3 | Comprida numa mão | 1 |
+| Cajado | **Cajado** | Atira uma bola a até 7 m, que rebenta em 1,6 m: 1,25 no centro e dois terços em volta, em até 5. A quem chega a 1,6 m, o cabo empurra: 0,6, uma vez a cada 3 s, sem gerar mana | Escolher onde a bola rebenta, e não deixar que cheguem | 7 m, 5, 1 s | 9 | – | Vulnerável | A lâmina de geada substitui a bola: 6 m, atravessa 3 | Comprida numa mão | 1 |
 | Cajado | **Pá** | Pancada numa pessoa, 40% nas 2 ao lado. A segunda na mesma pessoa dá Atordoamento. A cada 6 acertos, desenterra um corpo | Lento e certeiro: escolher um, derrubá-lo, e a pá traz o corpo | 1,8 m, 3, 0,85 s | 9 | Atordoamento, Corpo no chão | Congelamento, Fraqueza | Uma fenda de gelo de 5 m, em linha, que para no primeiro | Comprida numa mão | 1 |
 | Cajado | **Tenebrário** | Fagulhas em leque curto, sempre de fogo se a arma não tem outro elemento. Cada golpe que acerta acende uma das 7 velas; com as 7, o golpe seguinte apaga-as: 2 vezes a 3 m | Contar até sete e escolher onde soltar | 3,5 m, 4, 0,55 s | 5 | Queimadura | Veneno | As sete velas apagam-se num sopro gelado em frente, de 6 m | Comprida numa mão | 2 |
 | Varinha | **Varinha** | Tiros rápidos de osso, numa pessoa só. O 4º é mais forte, atravessa até 3 em linha e deixa-os Vulneráveis. +10% de chance de crítico | Ficar longe, alinhar o 4º tiro e não parar de atirar | 7 m, 3, 0,35 s | 3 | Vulnerável | Sangramento | Tiros de gelo; o 4º atravessa a fila toda, até 7 m | Livro, orbe ou varinha | 5 |
@@ -61,7 +61,20 @@
 | Grimório | **Grimório dos gritos** | O livro grita em leque e não chama ninguém. O 4º grito deixa com Medo quem o ouve, e o conjuro seguinte sai com 25% menos de recarga | Quatro gritos, um conjuro, e outra vez | 5 m, 4, 0,7 s | 6 | Medo | Fraqueza | O grito vira um sopro de geada de 5 m | Livro, orbe ou varinha | 5 |
 <!-- FIM TIPOS -->
 
-13. **O Cajado atira.** Uma bola de 1,6 m a até 7 m: 1,3 do dano base no centro, dois terços em volta. A quem chega a 1,6 m, o cabo empurra, e isso não gera mana.
+13. **O Cajado atira.**
+
+| | Número |
+|---|---|
+| Alcance; velocidade da bola | 7 m; 15 m por segundo |
+| Sai aos; pode andar aos; repete aos | 0,30 s; 0,50 s; 1,00 s |
+| Dano: no centro; em volta | 1,25 vez o dano base; dois terços disso, a até 1,6 m, no máximo 5 pessoas ao todo |
+| Mana | 9, uma vez por bola que fere alguém |
+| **O cabo,** em quem chega a 1,6 m | 0,6 vez, até 3 pessoas, empurra 1,5 m; uma vez a cada 3 s. Sem mana, sem cura e sem Guarda |
+
+    - A bola vai reta e rebenta na primeira pessoa, na parede ou aos 7 m. Rebentar no chão ainda fere quem está perto.
+    - Mira sozinho, só em quem se vê na tela e sem parede no meio. Contra a linha fechada, de frente, vale metade.
+    - Mais velocidade de ataque encurta os três tempos por igual.
+    - **O que custa ficar longe,** em números, está em [combate](combate.md).
 14. **O Grimório ocupa as duas mãos.** A esquerda segura o livro aberto; a direita fica vazia, para o gesto. Porquê: aberto na mão é o que se lê de cima a 14 m; a mão que falta é o preço de mandar melhor do que todos; e um objeto ao lado juntaria apoio com apoio.
 15. **É um segundo livro, maior:** o Livro Proibido, forma B, escolhida pelo usuário. O dos nomes fica à cintura, e não é preciso outro corpo.
 16. **Com o Grimório não há báculo de luz:** o livro é o foco. Com a Varinha há, nos gestos de cajado: surge na mão dele em 0,1 s, de baixo para cima, e a Varinha some. No fim, ou se ele cancela, troca de volta em 0,15 s.

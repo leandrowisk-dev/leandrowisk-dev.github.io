@@ -86,13 +86,14 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 | Tormento | Nível dele esperado | Vida deles | Dano nele | Dano no lacaio | Poder da peça | Raro / Lendário | Experiência | Entra |
 |---|---|---|---|---|---|---|---|---|
 | Vale, no Normal | 1 a 9 | 1 | 1 | 1 | 10 a 30 | 10 / 2% | 1 | |
-| 1 | 9 a 15 | 1,9 | 1,9 | 1,5 | 40 | 14 / 3% | 1,3 | O preparo de n = 1 já na primeira cidade |
-| 2 | 15 a 19 | 2,6 | 2,2 | 1,8 | 40 | 16 / 4% | 1,6 | Rezadeira em qualquer cidade |
-| 3 | 19 a 23 | 3,3 | 2,7 | 2,1 | 50 | 18 / 5% | 1,9 | Chefes com o segundo truque |
-| 4 | 23 a 26 | 3,8 | 3,0 | 2,5 | 50 | 20 / 6% | 2,2 | Dois grupos vizinhos acordam juntos |
-| 5 | 26 a 30 | 4,8 | 3,5 | 2,8 | 60 | 22 / 8% | 2,6 | Dois ataques ao mesmo tempo, a segunda pequena |
-| 6 | 30 | 5,5 | 3,8 | 3,0 | 60 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
+| 1 | 9 a 15 | 1,9 | 1,1 | 1,5 | 40 | 14 / 3% | 1,3 | O preparo de n = 1 já na primeira cidade |
+| 2 | 15 a 19 | 2,6 | 1,25 | 1,8 | 40 | 16 / 4% | 1,6 | Rezadeira em qualquer cidade |
+| 3 | 19 a 23 | 3,3 | 1,4 | 2,1 | 50 | 18 / 5% | 1,9 | Chefes com o segundo truque |
+| 4 | 23 a 26 | 3,8 | 1,55 | 2,5 | 50 | 20 / 6% | 2,2 | Dois grupos vizinhos acordam juntos |
+| 5 | 26 a 30 | 4,8 | 1,75 | 2,8 | 60 | 22 / 8% | 2,6 | Dois ataques ao mesmo tempo, a segunda pequena |
+| 6 | 30 | 5,5 | 1,9 | 3,0 | 60 | 24 / 10% | 3,0 | Um Capataz em todo grupo de 5 ou mais |
 
+- **Dano nele:** multiplica o do Normal, que na B1a passou a 2 vezes o da ficha. Por isso a coluna desceu para metade: o Tormento 6 dá o mesmo dano que estava desenhado (3,8).
 - **Conta:** multiplicador do Tormento sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
 - **Mudar de Tormento** (pergunta antes): cidades, corrupção, lugares, guerra e hábito recomeçam. **Ficam:** a memória da Resistência, nível, árvore, peças, livro de poderes, ouro, Bênçãos, limite de lacaios e o Santuário do mosteiro, para onde ele vai com o exército.
 - **Limite de lacaios** fica no herói: os 3 do vale são para sempre, mesmo que a cidade caia, e a reconquista não dá outro. Mais um no nível 12, 18 e 24; acima do teto de 7, cada um vale +8% de dano e vida do exército.
@@ -351,7 +352,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 6. O save de versão 2 do teste abre com nível, peças, cidades e pontos certos, e a cópia dele existe.
 7. Duas peças de mesmo nível, encaixe e raridade podem ter números diferentes, e a tela mostra a faixa de cada linha.
 8. Desmanchar uma peça lendária guarda o poder no livro, e ele pode ser gravado em outra peça do tipo certo sem sumir do livro.
-9. A comparação mostra Poder, Golpe, Habilidade, Exército e Aguenta, e vestir a peça muda a ficha exatamente nesses valores.
+9. A comparação mostra Dano, Vida, Resistir, Exército e cada linha que muda, e vestir a peça muda a ficha exatamente nesses valores.
 10. O piloto fecha o vale com cada build disponível, dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
 11. Tomadas as três cidades do vale ao mesmo tempo, uma vez, abre-se o Tormento 1; as cidades voltam a ser livres e nível, peças, livro, ouro e limite de lacaios ficam.
 12. Repetir a conquista noutro Tormento, ou reconquistar uma cidade que caiu, não dá de novo ponto, vida permanente nem lacaio.
@@ -360,7 +361,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 15. Com qualquer build, nunca há mais de 8 inimigos, 7 lacaios e 3 corpos, 150 desenhos e 250 mil triângulos; nenhum sombreador é montado durante a luta; a página fica em até 50 MB.
 16. Um poder de teste, escrito só em dados com peças existentes, funciona e aparece na tela sem mudar código.
 17. Uma classe de teste, só em dados, com o corpo do Venâncio, 1 escola e 1 especialização, abre a Página dela e não recebe peça de outra classe.
-18. Com peças até Poder 30, sem joia, o dano é o mesmo de antes da B1b, inteiro a inteiro, do nível 1 ao 9.
+18. As peças guardadas antes da B1b dão os mesmos números; do nível 1 ao 9, com elas, só muda o dano do golpe do Cajado e da Pá.
 19. Do nível 1 ao 30, todo ponto escreve regra, Variação, habilidade ou um passo que muda um dos quatro números.
 20. A ficha mostra as quatro partes, e multiplicá-las à mão dá o dano que aparece. Em 200 golpes, o crítico sai entre metade e uma vez e meia do esperado.
 21. Três peças da mesma armadura dão o efeito escrito, e tirar uma apaga-o na hora.

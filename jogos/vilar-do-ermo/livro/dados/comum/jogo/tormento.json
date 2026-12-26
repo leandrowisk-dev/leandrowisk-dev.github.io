@@ -1,7 +1,8 @@
 {
 "_leia": "Listas por nível de Tormento: o primeiro valor é o Normal. Multiplicam a conta da força da cidade, que não muda.",
 "vida_vezes": [1.0, 1.9, 2.6, 3.3, 3.8, 4.8, 5.5],
-"dano_vezes": [1.0, 1.9, 2.2, 2.7, 3.0, 3.5, 3.8],
+"_dano": "Multiplica o dano_deles de combate.json, que já é 2 (medido na B1a). Antes eram 1,9 a 3,8 sem ele: metade, para o dano final do Tormento 6 ficar o que estava desenhado. A medir na etapa 3",
+"dano_vezes": [1.0, 1.1, 1.25, 1.4, 1.55, 1.75, 1.9],
 "dano_em_lacaio_vezes": [1.0, 1.5, 1.8, 2.1, 2.5, 2.8, 3.0],
 "xp_vezes": [1.0, 1.3, 1.6, 1.9, 2.2, 2.6, 3.0],
 "nomes": ["Normal", "Tormento 1", "Tormento 2", "Tormento 3", "Tormento 4", "Tormento 5", "Tormento 6"],
