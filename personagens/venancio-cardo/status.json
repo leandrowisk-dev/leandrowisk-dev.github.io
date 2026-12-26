@@ -20,8 +20,9 @@
     },
     "modelador": {
       "inicio": "2026-12-25T16:31:45+00:00",
-      "estado": "em_andamento",
-      "nota": "Varinha pronta; Grimório em modelo"
+      "estado": "concluido",
+      "nota": "Corpo e roupa aprovados",
+      "fim": "2026-12-26T00:48:01+00:00"
     },
     "revisor": {
       "inicio": "2026-12-25T19:53:39+00:00",
@@ -52,6 +53,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T00:37:53+00:00",
+  "atualizado": "2026-12-26T00:48:01+00:00",
   "rodada": 16
 }
