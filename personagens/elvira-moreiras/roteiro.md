@@ -43,7 +43,7 @@ Elvira Moreiras, "a Espreita" — tecedeira de linho, 42 anos, 1,58 m, cheia de 
    por elas que as vizinhas se conhecem de longe.
 
 ## Como luta
-Nunca vem só. Mete a giesta à cara do outro, numa varrida de lado à altura do peito (0,45 s), ralhando, e recua logo dois passos.
+Nunca vem só. Mete a giesta à cara do outro, numa varrida de lado à altura do peito (acerta aos 0,63 s), ralhando, e recua logo dois passos.
 Foge cedo: quando a do lado cai, ou leva a primeira pancada a sério, larga a correr. Mas corre a bater nas portas, a avisar quem
 está dentro, que foi o que não fez da outra vez.
 

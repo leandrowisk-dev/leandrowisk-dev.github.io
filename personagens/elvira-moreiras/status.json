@@ -32,10 +32,17 @@
     },
     "revisor": {
       "inicio": "2026-12-26T15:25:48+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão final"
+      "estado": "concluido",
+      "nota": "Aprovado na rodada 1",
+      "fim": "2026-12-26T15:43:08+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-26T15:43:08+00:00",
+      "fim": "2026-12-26T15:43:08+00:00",
+      "estado": "aprovado",
+      "nota": "Elvira aprovada"
     }
   },
-  "atualizado": "2026-12-26T15:25:48+00:00",
+  "atualizado": "2026-12-26T15:43:08+00:00",
   "rodada": 2
 }
