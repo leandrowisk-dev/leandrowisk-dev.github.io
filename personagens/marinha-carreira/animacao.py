@@ -443,8 +443,8 @@ def desenterra(c, M, k, D, ciclo, peso=None):
     return A.nrm(N), G.max(0).round(1), round(float(sobra.max()) * 1000, 1)
 
 
-def cordas(c, M, ciclo=False, vento=None, rufla=None, entra=3, sai=6, fixa=None, quais="EDT"):
-    """Escreve pontas e trança, depois da saia. `fixa` = ({corda: peso (T,)}, {corda: (2, 3) direções no mundo}, até quando a malha corrige): no chão, para onde o design as deixa."""
+def cordas(c, M, ciclo=False, vento=None, rufla=None, entra=3, sai=6, quais="EDT"):
+    """Escreve pontas e trança, depois da saia."""
     T = len(M[P + "Hips"])
     S = M[P + "Spine2"][:, :3, :3]
     v0 = np.zeros((T, 3)) if vento is None else np.broadcast_to(vento, (T, 3))
@@ -467,10 +467,6 @@ def cordas(c, M, ciclo=False, vento=None, rufla=None, entra=3, sai=6, fixa=None,
             w = suave(0, entra, q) * (1 - suave(T - 1 - sai, T - 1, q) if sai > 0 else 1)
             j = np.where(q < T / 2, q % n, (q - (T - 1)) % n)
             D = A.nrm(np.einsum("tab,tkb->tka", S, I[j]) * (1 - w)[:, None, None] + D * w[:, None, None])
-        if fixa is not None and k in fixa[1]:
-            wf = fixa[0][k][:, None, None]
-            D = A.nrm(D * (1 - wf) + A.nrm(np.array(fixa[1][k], float)) * wf + (S[:, None, :, 1] * wf * (1 - wf) * np.array([[1.8], [.9]]) if k == "T" else 0))   # a trança passa por cima do canudo, não através dele
-            w = w * fixa[2]
         D, g, s = desenterra(c, M, k, D, ciclo, None if ciclo else w)
         poe_corda(c, M, k, D)
         a = np.degrees(np.arccos(np.clip(-D[..., 2], -1, 1)))
@@ -478,6 +474,190 @@ def cordas(c, M, ciclo=False, vento=None, rufla=None, entra=3, sai=6, fixa=None,
         guarda[k] = np.einsum("tba,tkb->tka", S, D)
     if ciclo and not hasattr(c, "corda_idle"):
         c.corda_idle = guarda
+
+
+# ==========================================================================
+# Queda: pontas e trança caem com ela e ficam pousadas; o joelho debaixo da saia
+# ==========================================================================
+LARGA = 20                                                                       # último quadro em que as cordas ainda são as de `cordas`
+TOCA_QUEDA = ("cabeca", "cabelo", "mao_E", "mao_D", "manga_E", "manga_D", "saia_corpo", "saia_cintura", "cinta", "saia", "calca_E", "calca_D", "sapato_E", "sapato_D", "canudo", "correia", "capinha")
+# mola: (rigidez, arrasto) por segundo; raio do pano (m); fora: peças onde a raiz nasce; dobra: máximo no nó do meio (graus); assenta: folga por baixo do fim e do meio (m);
+# cai: para onde cada troço pende, no mundo, por quadro (de gatas do 24 ao 32, deitada do 37 em diante)
+QUEDA = {
+    "E": dict(mola=(300., 22.), raio=.012, fora=("capinha",), dobra=70., assenta=(.004, .012), cai=[(20, (.02, .9, .1), (.05, .8, -.3)), (24, (.04, .24, -.12), (.12, .13, -.22)), (31, (.04, .24, -.12), (.12, .13, -.22)), (34, (.085, .235, -.05), (.12, .2, -.12)), (37, (.096, .235, .055), (.11, .255, -.03))]),
+    "D": dict(mola=(190., 15.), raio=.012, fora=("capinha",), dobra=70., assenta=(.004, .060), cai=[(20, (-.02, .9, 0), (-.05, .8, -.3)), (24, (-.05, .18, -.115), (-.09, .13, -.19)), (32, (-.05, .18, -.115), (-.09, .13, -.19)), (37, (-.10, .155, -.125), (-.10, .21, -.085))]),
+    "T": dict(mola=(420., 27.), raio=.019, fora=(), dobra=95., assenta=None, cai=[(19, (-.3, .6, .7), (-.4, .3, .8)), (21.5, (-.8, 0, .45), (-.9, .1, .3)), (24, (-.55, -.75, -.1), (-.6, -.5, -.6)), (26.5, (-.11, -.17, -.13), (0, -.05, -1)), (31, (-.12, -.16, -.13), (-.05, -.05, -1)), (33, (-.17, -.12, -.12), (-.05, -.05, -1)), (38, (-.092, -.163, -.157), (.04, -.226, -.01))])}
+
+
+def _solta(m):
+    """Vértices das pontas e da trança."""
+    return m.W[:, [m.ossos.index(o) for d in CORDAS.values() for o in d["o"]]].sum(1) > .02
+
+
+def _sem_cordas(m, fora):
+    f = m.tris(*[p for p in TOCA_QUEDA if p not in fora])
+    return f[~_solta(m)[f].any(1)]
+
+
+def tomba(c, M, k, fatias=3, passos=8):
+    """(T, 2, 3): direções dos dois troços. Até `LARGA` as que vinham; depois uma mola com arrasto leva cada nó para onde o pano pende (`cai`), com a velocidade
+    que trazia e por cima do corpo e do chão. O encosto afasta sem atirar; do 41 ao 47 a velocidade morre."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    d_, u, m = CORDAS[k], QUEDA[k], c.m
+    o1, o2 = d_["o"]
+    j = [A.apl(M[o], p)[:, 0] for o, p in ((o1, m.cab[o1]), (o2, m.cab[o2]), (o2, m.cauda[o2]))]
+    piv, D = j[0], np.stack([A.nrm(j[1] - j[0]), A.nrm(j[2] - j[1])], 1)
+    L1, L2 = np.linalg.norm(m.cab[o2] - m.cab[o1]), np.linalg.norm(m.cauda[o2] - m.cab[o2])
+    T, de = len(D), LARGA - 1
+    f, V = _sem_cordas(m, u["fora"]).tolist(), [m.pele(M, t) for t in range(de, T)]
+    arv = [BVHTree.FromPolygons((V[t] * (1 - s / fatias) + V[t + 1] * s / fatias).tolist(), f) for t in range(T - 1 - de) for s in range(fatias)] + [BVHTree.FromPolygons(V[-1].tolist(), f)]
+    x1, x2, v1, v2 = j[1][de], j[2][de], (j[1][de] - j[1][de - 1]) * A.FPS, (j[2][de] - j[2][de - 1]) * A.FPS
+    K, r, (mola, arrasto), dt = u["cai"], u["raio"], u["mola"], 1 / A.FPS / fatias / passos
+    for i in range((T - 1 - de) * fatias * passos):
+        t, s = de + i // (fatias * passos), (i % (fatias * passos) + 1) / (fatias * passos)
+        b, q = arv[i // passos + 1], t + 1 + s                                   # q: quadro da ação
+        p0, vp = piv[t] * (1 - s) + piv[t + 1] * s, (piv[t + 1] - piv[t]) * A.FPS
+        n = max([a for a in range(len(K) - 1) if q > K[a][0]] or [0])
+        h = suave(K[n][0], K[n + 1][0], q)
+        a1, a2 = (A.nrm(A.nrm(np.array(K[n][a], float)) * (1 - h) + A.nrm(np.array(K[n + 1][a], float)) * h) for a in (1, 2))
+        w = suave(LARGA, LARGA + 2, q)
+        ac = [w * (mola * (alvo - x) - arrasto * (v - vp)) + (1 - w) * (np.array([0, 0, -13.]) - 5 * v) for x, v, alvo in ((x1, v1, p0 + a1 * L1), (x2, v2, x1 + a2 * L2))]
+        n1, n2, e1, e2, toca = x1 + v1 * dt + ac[0] * dt * dt, x2 + v2 * dt + ac[1] * dt * dt, np.zeros(3), np.zeros(3), False
+        for _ in range(5):
+            n1 = p0 + A.nrm(n1 - p0) * L1
+            e = A.nrm(n2 - n1) * L2 - (n2 - n1)
+            n2, n1 = n2 + e * .7, p0 + A.nrm(n1 - e * .3 - p0) * L1
+            n2 = n1 + _limita(A.nrm(n2 - n1), A.nrm(n1 - p0), u["dobra"]) * L2
+            for troco, a in ((1, .5), (1, .8), (1, 1.), (2, .25), (2, .5), (2, .75), (2, 1.)):
+                x = p0 + (n1 - p0) * a if troco == 1 else n1 + (n2 - n1) * a
+                rr, emp, h = r * (.6 if troco == 1 and a < .9 else 1), np.zeros(3), b.find_nearest(Vector(x), .10)
+                if h[0] is not None:
+                    s_ = float((Vector(x) - h[0]).dot(h[1]))
+                    if s_ >= 0 and h[3] < rr:
+                        emp = np.array((Vector(x) - h[0]) / h[3]) * (rr - h[3]) if h[3] > 1e-6 else np.array(h[1]) * rr
+                    elif s_ < 0 and h[3] < .07:
+                        emp = np.array(h[1]) * (rr - s_)
+                emp[2] = max(emp[2], r - x[2])
+                if emp.any():
+                    toca = True
+                    g = (1 / max(a, .3), 0) if troco == 1 else ((1 - a) / ((1 - a) ** 2 + a * a), a / ((1 - a) ** 2 + a * a))
+                    n1, n2, e1, e2 = n1 + emp * g[0], n2 + emp * g[1], e1 + emp * g[0], e2 + emp * g[1]
+        n1 = p0 + A.nrm(n1 - p0) * L1
+        n2 = n1 + A.nrm(n2 - n1) * L2
+        v1, v2 = (n1 - x1 - e1) / dt, (n2 - x2 - e2) / dt
+        if toca:                                                                 # encostado, anda com o corpo
+            v1, v2 = (vp + (v - vp) * math.exp(-14 * dt) for v in (v1, v2))
+        morre = math.exp(-2 * dt * max(q - 41, 0))
+        v1, v2 = (v * morre * min(1, 5 / max(np.linalg.norm(v), 1e-9)) for v in (v1, v2))
+        x1, x2 = n1, n2
+        if (i + 1) % (fatias * passos) == 0:
+            D[t + 1] = A.nrm(x1 - p0), A.nrm(x2 - x1)
+    return np.concatenate([D[:de], A.nrm(A.gauss(D.reshape(T, 6), .8).reshape(T, 2, 3))[de:]])
+
+
+def pousa(c, M, k, D, folga=.002, voltas=10, liso=6., custo=.05, quieta=46):
+    """Malha contra malha, nas duas versões: os troços giram o mínimo, liso no tempo, para nada da corda entrar no corpo nem no chão; do 38 ao 44 o que
+    ainda paira desce até tocar (`assenta`). Do quadro `quieta` em diante nada mexe."""
+    from mathutils.bvhtree import BVHTree
+    d_, u, de = CORDAS[k], QUEDA[k], LARGA - 1
+    o1, o2 = d_["o"]
+    n, pai = len(D) - de, M[P + d_["pai"]][de:]
+    r = [A.nrm(c.m.cab[o2] - c.m.cab[o1]), A.nrm(c.m.cauda[o2] - c.m.cab[o2])]
+    eixo, malhas = A.nrm(c.m.cauda[o2] - c.m.cab[o1]), []
+    for m in (c.m, c.leve):
+        v = np.nonzero(m.W[:, [m.ossos.index(o) for o in (o1, o2)]].sum(1) > .6)[0]
+        ao = (m.V[v] - c.m.cab[o1]) @ eixo
+        v, ao = v[ao > (.05 if k == "T" else .07)], ao[ao > (.05 if k == "T" else .07)]
+        f = _sem_cordas(m, u["fora"] + (() if k == "T" else ("cinta",))).tolist()        # a ponta nasce rente ao cinto: contra ele não se mede
+        malhas.append((m, v, [BVHTree.FromPolygons(m.pele(M, t).tolist(), f) for t in range(de, len(D))], [np.nonzero(ao > ao.max() - .05)[0], np.nonzero((ao > ao.max() - .32) & (ao < ao.max() - .20))[0]]))
+
+    def poe(D_):
+        N, ant = {o: M[o][de:] for o in M}, pai
+        for o, r_, d in zip((o1, o2), r, (D_[:, 0], D_[:, 1])):
+            R = _curto(vez(ant[:, :3, :3], np.broadcast_to(r_, d.shape)), d) @ ant[:, :3, :3]
+            ant = N[o] = A.afim(R, A.apl(ant, c.m.cab[o])[:, 0] - vez(R, c.m.cab[o]))
+        return [x[0].pele_lote(N, x[1]) for x in malhas]
+    D0 = D[de:]
+    a = A.nrm(np.cross(D0, np.where(np.abs(D0[..., 2:3]) < .9, [0., 0, 1], [1., 0, 0])))
+    lados = np.stack([a, np.cross(D0, a)], 2)
+    vira = lambda x: A.nrm(D0 + np.einsum("tkj,tkjc->tkc", x.reshape(n, 2, 2), lados))  # noqa: E731
+    d2 = np.diff(np.eye(n), 2, axis=0)
+    S = np.kron(custo * np.eye(n) + liso * d2.T @ d2 + np.diag(np.r_[1e5, np.zeros(n - 1)]), np.eye(4))      # o primeiro quadro não muda
+    x, linhas = np.zeros((n, 4)), []
+    for _ in range(voltas):
+        Q, assenta, pior = poe(vira(x)), [], 0
+        J = np.stack([np.concatenate([(b_ - a_) / 1e-3 for a_, b_ in zip(Q, poe(vira(x + np.eye(4)[j] * 1e-3)))], 1) for j in range(4)], -1)      # (n, vértices, 3, 4)
+        desvio = 0
+        for (m, v, arv, grupos_), X_ in zip(malhas, Q):
+            for t in range(n):
+                for i, p in enumerate(X_[t].tolist()):
+                    g = J[t, desvio + i]
+                    if p[2] < .003:
+                        linhas.append((t, g[2], .001 - p[2] + g[2] @ x[t]))
+                    h = arv[t].find_nearest(p, .06)
+                    if h[0] is None:
+                        continue
+                    s = float((np.array(p) - np.array(h[0])) @ np.array(h[1]))
+                    if s > folga + .002 or s < -.030 or abs(s) < .9 * h[3]:      # beirada, ou o outro lado do pano: a normal não diz nada
+                        continue
+                    g = np.array(h[1]) @ g
+                    pior = max(pior, -s)
+                    linhas.append((t, g, folga - s + g @ x[t]))
+                w = float(suave(38, 44, t + LARGA)) if u["assenta"] else 0
+                for gr, ate in zip(grupos_, u["assenta"] or ()):
+                    if w > 0:
+                        h = [arv[t].ray_cast(X_[t, i].tolist(), (0, 0, -1)) for i in gr]
+                        vao = [min(h_[3] if h_[0] is not None else 9., X_[t, i, 2]) for h_, i in zip(h, gr)]
+                        i = int(np.argmin(vao))
+                        if vao[i] > ate:
+                            g = J[t, desvio + gr[i], 2]
+                            assenta.append((t, g * w * .3, (ate - vao[i] + g @ x[t]) * w * .3))
+            desvio += len(v)
+        todas = linhas + assenta
+        if not todas:
+            break
+        tt, gg, bb = (np.array(z) for z in zip(*todas))
+        y = x.ravel()
+        for _ in range(8):
+            liga = (bb > (gg * y.reshape(n, 4)[tt]).sum(1)) | (np.arange(len(bb)) >= len(linhas))
+            H, b = S.copy(), np.zeros(4 * n)
+            for t in range(n):
+                z, e = liga & (tt == t), slice(4 * t, 4 * t + 4)
+                H[e, e] += gg[z].T @ gg[z] * 30
+                b[e] += gg[z].T @ bb[z] * 30
+            y = np.linalg.solve(H, b)
+        x = np.clip(y.reshape(n, 4), -.6, .6)
+    y, w = vira(x), suave(quieta - 6, quieta, np.arange(n) + LARGA)[:, None, None]
+    y = A.nrm(y * (1 - w) + y[quieta - LARGA] * w)
+    N = np.degrees(np.arccos(np.clip((y * D0).sum(-1), -1, 1)))
+    print(f"   corda {k}, a cair: a malha pediu até {N.max():.0f} graus; ficava {pior * 1000:.1f} mm dentro na última volta")
+    return np.concatenate([D[:de], y])
+
+
+def tomba_cordas(c, M):
+    """Do quadro `LARGA` em diante, na `death`: as pontas caem para os lados da saia e a trança por cima do ombro direito; no fim a direita e a trança ficam no chão e a esquerda na saia."""
+    if RASCUNHO:
+        return
+    for k in "EDT":
+        D = pousa(c, M, k, tomba(c, M, k))
+        N = dict(M)
+        poe_corda(c, N, k, D)
+        for o in CORDAS[k]["o"]:                                                 # até `LARGA`, bit a bit o que era
+            M[o] = np.concatenate([M[o][:LARGA], N[o][LARGA:]])
+
+
+def tapa_joelho(c, M, w):
+    """Deitada, o joelho de cima furava o painel esquerdo da saia: acha-se o menor desvio na última pose e ele entra com peso `w` (T,), junto com as ancas a tombar."""
+    if RASCUNHO:
+        return
+    F, hp, o = {k: np.repeat(v[-1:], 5, 0) for k, v in M.items()}, P + "Hips", "sec_saia_FE"
+    antes = F[o].copy()
+    r = c.desencosta(F, SAIA, PERNAS, [o, "sec_saia_F"], folga=.010, custo=.1, liso=0., voltas=14, alcance=.13, fundo=.095)
+    Hi, L = np.linalg.inv(F[hp][:1]), np.linalg.inv(M[hp]) @ M[o]
+    K, w = Hi @ F[o][:1] @ np.linalg.inv(Hi @ antes[:1]), w[:, None, None]
+    M[o] = np.where(w > 0, M[hp] @ (L * (1 - w) + K @ L * w), M[o])
+    print("   joelho tapado (mm, graus):", r)
 
 
 # ==========================================================================
@@ -1122,17 +1302,9 @@ def cair(c):
         L = L * (1 - wh) + L[27:28] * wh
         L = L * (1 - wd[:, None, None]) + D * wd[:, None, None]
         M[n] = M[hp] @ L
-    dirs = {}
-    for k, d in CORDAS.items():
-        D = [DE[o_][0][:3, :3] @ A.nrm(b_ - a_) for o_, a_, b_ in ((d["o"][0], c.m.cab[d["o"][0]], c.m.cab[d["o"][1]]), (d["o"][1], c.m.cab[d["o"][1]], c.m.cauda[d["o"][1]]))]
-        dirs[k] = np.array(D)
-    h, tr_ = A.apl(M[P + "Head"], c.m.cab["sec_tranca_1"])[-1, 0], []             # a trança sai da nuca para a esquerda e deita-se no chão
-    for d, L_ in (((.62, -.55, 0), np.linalg.norm(c.m.cab["sec_tranca_2"] - c.m.cab["sec_tranca_1"])), ((.30, -.80, 0), np.linalg.norm(c.m.cauda["sec_tranca_2"] - c.m.cab["sec_tranca_2"]))):
-        z = -min(max(h[2] - .020, 0) / L_, .8)
-        tr_.append(np.r_[A.nrm(np.array(d))[:2] * math.sqrt(1 - z * z), z])
-        h = h + tr_[-1] * L_
-    dirs["T"] = np.array(tr_)
-    cordas(c, M, entra=2, sai=0, fixa=({"E": s_(20, 33), "D": s_(20, 33), "T": s_(26, 39)}, dirs, 1 - s_(38, 46)))
+    tapa_joelho(c, M, s_(31, 37))
+    cordas(c, M, entra=2, sai=0)
+    tomba_cordas(c, M)
     if RASCUNHO:
         for k, d in CORDAS.items():
             for o_ in d["o"]:
