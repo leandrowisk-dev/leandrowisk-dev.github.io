@@ -38,15 +38,16 @@
     },
     "animador": {
       "inicio": "2026-12-25T21:22:24+00:00",
-      "estado": "em_andamento",
-      "nota": "Vara no alerta e solas na queda"
+      "estado": "concluido",
+      "nota": "Vara sempre na mão no alerta; tamancos por fora da saia na queda",
+      "fim": "2026-12-26T00:10:15+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-25T20:22:28+00:00",
-      "estado": "correcao",
-      "nota": "Rodada 1: duas correções"
+      "inicio": "2026-12-26T00:10:15+00:00",
+      "estado": "em_andamento",
+      "nota": "Segunda revisão"
     }
   },
-  "atualizado": "2026-12-25T21:22:24+00:00",
+  "atualizado": "2026-12-26T00:10:15+00:00",
   "rodada": 3
 }
