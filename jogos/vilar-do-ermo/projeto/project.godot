@@ -9,6 +9,11 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.07, 0.08, 0.12, 1)
 
+[audio]
+
+; Só a música passa por aqui na web (os outros sons tocam direto no navegador): folga para um quadro demorado não a cortar.
+driver/output_latency.web=340
+
 [autoload]
 
 Eventos="*res://nucleo/eventos.gd"

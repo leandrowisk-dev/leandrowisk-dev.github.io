@@ -36,9 +36,10 @@
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
-      "estado": "em_andamento",
-      "nota": "Próxima versão: música"
+      "estado": "concluido",
+      "nota": "Música de calma, luta e chefe; falta ouvir em celular",
+      "fim": "2026-12-26T06:33:42+00:00"
     }
   },
-  "atualizado": "2026-12-26T06:07:36+00:00"
+  "atualizado": "2026-12-26T06:33:42+00:00"
 }

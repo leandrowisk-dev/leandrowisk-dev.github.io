@@ -12,6 +12,7 @@ var _onde := Vector3.ZERO
 
 
 func _ready() -> void:
+	add_child(MusicaDoJogo.new())
 	Eventos.golpe_no_ar.connect(func(_q: Node3D) -> void: Som.tocar("golpe_ar", -7.0))
 	Eventos.golpe_acertou.connect(_acerto)
 	Eventos.golpe_na_lamina_presa.connect(func(_o: Vector3) -> void: Som.tocar("golpe_grave", 1.0))
@@ -48,7 +49,7 @@ func _ready() -> void:
 	Eventos.estilhaco_pegou.connect(func(_o: Vector3, _r: Vector3) -> void: _espacado("estalo_ossos", -8.0, 0.05))
 	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void: Som.tocar("colher", 1.0, 0.03))
 	Eventos.esquivou.connect(func(_q: Node3D) -> void: Som.tocar("sopro", -5.0))
-	Eventos.recusou.connect(func(_a: String) -> void: Som.tocar("recusa", -4.0))
+	Eventos.recusou.connect(func(_a: String) -> void: Som.tocar("recusa", 0.0))
 	Eventos.grupo_percebeu.connect(func(_id: String) -> void: Som.tocar("alerta", -7.0))
 	Eventos.tranqueira_abriu.connect(func(_id: String) -> void: Som.tocar("lenha", -2.0))
 	Eventos.venceu.connect(func(_r: Dictionary) -> void: Som.tocar("vitoria", -3.0, 0.0))
@@ -150,4 +151,4 @@ func _physics_process(_delta: float) -> void:
 	_onde = frade.position
 	if _andou > PASSO_A_CADA:
 		_andou = 0.0
-		Som.tocar("passo", -17.0, 0.15)
+		Som.tocar("passo", -12.0, 0.15)

@@ -3,11 +3,16 @@ Sons próprios de Vilar do Ermo, sintetizados por código.
 
 Uso:
     python3 jogos/vilar-do-ermo/sons.py          # grava todos em projeto/sons/
+    python3 jogos/vilar-do-ermo/sons.py musica   # só a música (precisa do ffmpeg)
+    python3 jogos/vilar-do-ermo/sons.py cova pa  # só estes
 """
 
 import importlib.util
 import pathlib
+import subprocess
 import sys
+import tempfile
+import wave
 
 import numpy as np
 
@@ -257,7 +262,284 @@ SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, 
         estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 
+
+# --- música ---
+# Três laços em ré menor, a 90 por minuto. `luta` é uma camada: toca por cima de `calma`. `chefe` toca sozinha.
+# Tudo é somado num anel (o que passa do fim volta ao começo, até o eco), por isso a emenda não existe. O ogg tem
+# uma entrada de 1 s antes do laço, que é o fim do próprio laço: a volta é sempre o tamanho do arquivo menos o do laço
+# (`Som.LACOS`). Sem isso o ogg erra diferente no fim e no começo, e a emenda estala.
+# Sem sino agudo nem nada forte entre 800 e 4000 Hz: ali moram a campainha, os avisos e os golpes.
+
+TM = 32000          # a música não tem nada acima de 10 kHz
+COMPASSO = 8 / 3    # s
+PASSO = COMPASSO / 8
+RE = 38             # ré grave (73 Hz), em número de nota MIDI
+
+
+def hz(nota):
+    return 440.0 * 2 ** ((nota - 69) / 12)
+
+
+class Anel:
+    """Uma faixa que dá a volta. `sala` é quanto de cada som vai para o eco."""
+
+    def __init__(self, compassos, semente):
+        self.n = round(compassos * COMPASSO * TM)
+        self.seco, self.eco = np.zeros((2, self.n)), np.zeros((2, self.n))
+        self.acaso = np.random.default_rng(semente)
+
+    def por(self, onde_s, x, vol=1.0, lado=0.0, sala=0.3):
+        """`lado`: -1 esquerda, 1 direita."""
+        i = (round(onde_s * TM) + np.arange(len(x))) % self.n
+        for c, g in enumerate((np.cos((lado + 1) * np.pi / 4), np.sin((lado + 1) * np.pi / 4))):
+            np.add.at(self.seco[c], i, x * vol * g * (1 - sala * 0.6))
+            np.add.at(self.eco[c], i, x * vol * g * sala)
+
+    def onda(self, voltas):
+        """Vaivém de 0 a 1 que fecha certo no anel."""
+        return 0.5 + 0.5 * np.sin(2 * np.pi * (voltas * np.arange(self.n) / self.n + self.acaso.random()))
+
+    def chiado(self, grave, agudo):
+        f = np.fft.rfftfreq(self.n, 1 / TM)
+        r = np.fft.rfft(self.acaso.standard_normal(self.n)) * np.exp(-(np.log2(np.maximum(f, 1) / np.sqrt(grave * agudo)) / np.log2(agudo / grave) * 2) ** 2)
+        x = np.fft.irfft(r, self.n)
+        return x / x.std() * 0.2
+
+    def fechar(self, eco_s, eco_vol, escuro):
+        """Soma o eco de uma igreja de pedra, tira o que está abaixo de 35 Hz e arredonda os picos."""
+        t = np.arange(int(eco_s * 1.6 * TM)) / TM
+        f = np.fft.rfftfreq(self.n, 1 / TM)
+        saida = np.zeros((2, self.n))
+        for c in range(2):
+            r = self.acaso.standard_normal(len(t)) * 10 ** (-3 * t / eco_s) * np.clip((t - 0.02) / 0.03, 0, 1)
+            sala = np.fft.rfft(r / np.sqrt((r ** 2).sum()), self.n) / (1 + (f / escuro) ** 2) * f / (f + 140)
+            x = np.fft.rfft(self.seco[c]) + eco_vol * np.fft.rfft(self.eco[c]) * sala
+            saida[c] = np.fft.irfft(x * f ** 4 / (f ** 4 + 35.0 ** 4) / (1 + (f / 7000) ** 6), self.n)
+        saida /= np.sqrt((saida ** 2).mean())
+        return np.tanh(saida / 4.5) * 4.5
+
+
+def som_cheio(anel, nota, seg, formas, vozes=4, larga=0.10, vibra=0.12, corte=2600.0):
+    """Harmônicos somados, várias vozes um nada desafinadas. `formas`: [(centro Hz, largura Hz, força)] ou [] para corda."""
+    t = np.arange(int(seg * TM)) / TM
+    soma = np.zeros(len(t))
+    for _ in range(vozes):
+        a = anel.acaso
+        desvio = a.uniform(-larga, larga) + vibra * np.sin(2 * np.pi * a.uniform(4.4, 5.6) * t + a.uniform(0, 6)) * np.clip(t / 1.5, 0, 1) \
+            + 0.05 * np.sin(2 * np.pi * a.uniform(0.2, 0.6) * t + a.uniform(0, 6))
+        f = hz(nota + desvio)
+        z = np.exp(1j * (2 * np.pi * np.cumsum(f) / TM + a.uniform(0, 6)))
+        w = z.copy()
+        for k in range(1, int(corte * 1.6 / hz(nota)) + 1):
+            fk = k * hz(nota)
+            g = 1 / k / (1 + (fk / corte) ** 4)
+            if formas:
+                g *= 0.06 + sum(v * np.exp(-((fk - c) / la) ** 2) for c, la, v in formas)
+            else:
+                g *= 1 + 0.8 * np.exp(-((fk - 280) / 90) ** 2) + 0.6 * np.exp(-((fk - 480) / 120) ** 2)
+            soma += g * w.imag
+            w *= z
+    return soma / vozes
+
+
+def sobe_desce(seg, sobe, desce):
+    t = np.arange(int(seg * TM)) / TM
+    return np.sin(np.pi / 2 * np.clip(t / sobe, 0, 1)) ** 2 * np.sin(np.pi / 2 * np.clip((seg - t) / desce, 0, 1)) ** 2
+
+
+U = [(330, 130, 1.0), (680, 150, 0.35)]
+O = [(430, 160, 1.0), (800, 180, 0.5), (2500, 350, 0.08)]
+
+
+def corda(anel, onde, nota, seg, vol, lado=0.0, sobe=3.0, desce=4.0, corte=900.0, sala=0.5):
+    anel.por(onde, som_cheio(anel, nota, seg, [], corte=corte) * sobe_desce(seg, sobe, desce), vol, lado, sala)
+
+
+def coro(anel, onde, nota, seg, vol, lado=0.0, boca=U, sobe=2.5, desce=3.5):
+    anel.por(onde, som_cheio(anel, nota, seg, boca, 5, 0.16, 0.18) * sobe_desce(seg, sobe, desce), vol, lado, 0.8)
+
+
+def arcada(anel, nota, seg, corte=1100.0):
+    """Corda grave curta e seca."""
+    t = np.arange(int(seg * TM)) / TM
+    x = som_cheio(anel, nota, seg, [], 3, 0.06, 0.0, corte)
+    return x * np.clip(t / 0.012, 0, 1) * np.exp(-t * 5.5) * np.clip((seg - t) / 0.03, 0, 1)
+
+
+def faixa_de_chiado(anel, seg, grave, agudo):
+    n = int(seg * TM)
+    f = np.fft.rfftfreq(n, 1 / TM)
+    x = np.fft.irfft(np.fft.rfft(anel.acaso.standard_normal(n)) / (1 + (grave / np.maximum(f, 1)) ** 4) / (1 + (f / agudo) ** 4), n)
+    return x / np.abs(x).max()
+
+
+def bombo(anel, forca=1.0):
+    """O bombo da romaria: pele larga, grave, com madeira bastante para se ouvir no alto-falante do celular."""
+    t = np.arange(int(1.1 * TM)) / TM
+    pele = np.sin(2 * np.pi * np.cumsum(47 + 58 * np.exp(-t * 26)) / TM) * np.exp(-t * 5.5)
+    meio = np.sin(2 * np.pi * np.cumsum(150 + 70 * np.exp(-t * 30)) / TM) * np.exp(-t * 17)
+    x = pele + 0.45 * meio + 0.30 * forca * faixa_de_chiado(anel, 1.1, 180, 900) * np.exp(-t * 45)
+    return x * np.clip(t / 0.002, 0, 1) * forca * np.clip((1.1 - t) / 0.1, 0, 1)
+
+
+def adufe(anel, forca=1.0, aberto=True):
+    """O pandeiro quadrado da Beira: aberto soa, fechado estala."""
+    t = np.arange(int(0.45 * TM)) / TM
+    f0 = anel.acaso.uniform(176, 186) * (1.0 if aberto else 1.35)
+    x = (np.sin(2 * np.pi * f0 * t) + 0.5 * np.sin(2 * np.pi * f0 * 1.59 * t)) * np.exp(-t * (15 if aberto else 38)) \
+        + 0.5 * faixa_de_chiado(anel, 0.45, 250, 2800) * np.exp(-t * 55)
+    return x * np.clip(t / 0.0015, 0, 1) * forca * np.clip((0.45 - t) / 0.05, 0, 1)
+
+
+def sino_longe(anel, nota):
+    """Sino de finados, grave e abafado: nada a ver com o rebate da vila nem com a campainha dele."""
+    t = np.arange(int(7 * TM)) / TM
+    return sum(g * np.sin(2 * np.pi * hz(nota) * r * t) * np.exp(-t * q) for r, g, q in ((0.5, 0.6, 0.5), (1, 1, 0.7), (1.19, 0.55, 0.9), (1.5, 0.25, 1.2), (2.0, 0.4, 1.4), (2.6, 0.12, 2.5))) \
+        * np.clip(t / 0.006, 0, 1) * np.clip((7 - t) / 0.5, 0, 1)
+
+
+def ronca(anel, notas, vol):
+    """O bordão da gaita de foles, sem parar; cada nota incha no seu tempo."""
+    for j, (nota, v) in enumerate(notas):
+        for lado, solta in ((-0.5, -0.035), (0.5, 0.04)):
+            voltas = round(hz(nota + solta) * anel.n / TM)  # número inteiro de voltas: fecha no anel
+            z = np.exp(2j * np.pi * voltas * np.arange(anel.n) / anel.n)
+            w, x = z.copy(), np.zeros(anel.n)
+            for k in range(1, int(1100 / hz(nota)) + 1):
+                x += w.imag / k ** 1.15 / (1 + (k * hz(nota) / 520) ** 3)
+                w *= z
+            anel.por(0, x * (0.45 + 0.55 * anel.onda(5 + 2 * j) * anel.onda(3 + j)), vol * v, lado, 0.25)
+
+
+def musica_calma():
+    """O vale: bordão, vento e acordes que levam 16 s cada um. 192 s até repetir."""
+    a = Anel(72, 11)
+    ronca(a, ((RE, 1.0), (RE + 7, 0.45), (RE + 12, 0.4)), 0.30)
+    for lado in (-0.8, 0.8):
+        a.por(0, a.chiado(260, 1300) * (0.15 + 0.85 * a.onda(7) * a.onda(11)), 0.55, lado, 0.4)
+    # cada linha: compasso, notas acima do ré grave, coro acima do ré grave
+    for comp, notas, vozes in ((3, (12, 19), ()), (9, (7, 12, 15), ()), (15, (8, 12, 15), (20,)), (21, (5, 8, 12), (17,)),
+                               (33, (7, 14, 15), ()), (39, (13, 17), (20,)), (45, (7, 12, 15), (19, 24)),
+                               (57, (-4, 8, 12), ()), (62, (-7, 5, 10), (17,)), (67, (-5, 7, 14), ())):
+        for i, n in enumerate(notas):
+            corda(a, (comp + 0.35 * i) * COMPASSO, RE + n, 20.0 + 1.5 * i, 0.34, (-0.6, 0.1, 0.6)[i], 5.0, 7.0, 650.0 + 90 * i)
+        for i, n in enumerate(vozes):
+            coro(a, (comp + 1.5) * COMPASSO, RE + n, 14.0, 0.55, (0.35, -0.4)[i], U, 5.0, 6.0)
+    # uma rabeca que quase diz qualquer coisa: três vezes em três minutos, nunca igual
+    for comp, gesto in ((13, ((19, 3.4), (20, 2.6), (19, 5.0))), (40, ((25, 3.0), (24, 6.0))), (63, ((24, 2.4), (22, 2.6), (20, 5.5)))):
+        onde = comp * COMPASSO
+        for n, seg in gesto:
+            corda(a, onde, RE + n, seg + 1.2, 0.20, 0.25, 0.9, 1.6, 1300.0, 0.8)
+            onde += seg
+    for comp, v in ((0, 0.5), (28, 0.6), (30, 0.4), (52, 0.55)):
+        a.por(comp * COMPASSO, sino_longe(a, RE + 12), 0.45 * v, -0.3, 0.95)
+    for comp in (27, 29, 31, 51, 53, 55):  # nos descansos, um pulso que se sente mais do que se ouve
+        a.por(comp * COMPASSO, bombo(a, 0.5), 0.5, 0, 0.8)
+    return a.fechar(4.5, 1.5, 1500)
+
+
+def _tocar_tambores(a, comp, golpes, peles, solto=0.006):
+    """`golpes` e `peles`: um caráter por meio tempo (golpes) e por quarto de tempo (peles). X forte, x médio, o fraco."""
+    forca = {"X": 1.0, "x": 0.7, "o": 0.4}
+    for i, g in enumerate(golpes):
+        if g in forca:
+            a.por(comp * COMPASSO + i * PASSO + a.acaso.uniform(0, solto), bombo(a, forca[g]), 1.5, a.acaso.uniform(-0.12, 0.12), 0.35)
+    for i, g in enumerate(peles):
+        if g in forca:
+            a.por(comp * COMPASSO + i * PASSO / 2 + a.acaso.uniform(0, solto), adufe(a, forca[g] * a.acaso.uniform(0.85, 1.1), g != "o"), 0.8, 0.35 if i % 4 else -0.25, 0.3)
+
+
+def musica_luta():
+    """Camada por cima da calma: bombo em 3+3+2, adufe e uma corda grave que não larga o ré. Três partes de 8 compassos."""
+    a = Anel(24, 23)
+    bombos = ("X..x..x.", "X..x..xo")
+    peles = ("..o.x.o...o.x.o.", "..o.x.oo..o.x.x.", "x.o.x.o.x.o.x.oo")
+    for comp in range(24):
+        parte, i = divmod(comp, 8)
+        if i == 7:
+            _tocar_tambores(a, comp, "X..x.xxX", "..o.x.o.xoxoxxXX")
+        elif parte == 2 and i < 4:  # respiro: só bombo e corda presa
+            _tocar_tambores(a, comp, "X.....o." if i % 2 == 0 else "X..o....", "")
+        else:
+            _tocar_tambores(a, comp, bombos[i % 2], peles[(i + parte) % 3])
+        notas = {0: (0, 0, None, 0, 0, None, 0, 1 if i % 2 else None), 1: (0, None, 0, 3, None, 1, 0, None), 2: (0, 0, None, 0, 0, None, 1, 0)}[parte]
+        if not (parte == 2 and i < 4):
+            for j, n in enumerate(notas):
+                if n is not None:
+                    acento = 1.0 if j in (0, 3, 6) else 0.65
+                    a.por(comp * COMPASSO + j * PASSO, arcada(a, RE + n, 0.36), 0.95 * acento, -0.25, 0.25)
+                    a.por(comp * COMPASSO + j * PASSO, arcada(a, RE + 12 + n, 0.32, 1500.0), 0.5 * acento, 0.3, 0.3)
+    for comp, notas in ((2, (12, 13)), (6, (12, 15)), (10, (12, 13, 19)), (14, (12, 20)), (16, (0, 7, 12)), (18, (1, 8, 13)), (22, (12, 13, 19))):
+        for i, n in enumerate(notas):  # incha e corta: a gente a juntar-se
+            corda(a, comp * COMPASSO, RE + n, 2 * COMPASSO, 0.34, (-0.5, 0.5, 0.0)[i], 4.2, 0.9, 1400.0, 0.4)
+    return a.fechar(1.8, 0.8, 2200)
+
+
+def musica_chefe():
+    """Quem manda ali: coro, sino de finados, dois bombos. Toca sozinha."""
+    a = Anel(24, 37)
+    acordes = ((0, (12, 19, 24)), (0, (12, 20, 24)), (1, (13, 20, 25)), (0, (12, 19, 27)), (-4, (12, 20, 24)), (-7, (10, 17, 22)), (-5, (14, 19, 26)), (-5, (13, 19, 22)),
+               (0, (15, 19, 24)), (1, (13, 17, 25)), (-7, (10, 17, 26)), (-5, (14, 19, 25)))
+    ronca(a, ((RE, 0.7), (RE + 12, 0.4)), 0.16)
+    for k, (baixo, vozes) in enumerate(acordes):
+        onde = 2 * k * COMPASSO
+        for i, n in enumerate(vozes):
+            coro(a, onde - 0.25, RE + n, 2 * COMPASSO + 1.1, 1.0, (-0.5, 0.0, 0.5)[i], O, 0.7, 1.2)
+        corda(a, onde - 0.1, RE + baixo, 2 * COMPASSO + 0.7, 0.55, 0.0, 0.4, 0.9, 1100.0, 0.3)
+        corda(a, onde - 0.1, RE + 12 + baixo, 2 * COMPASSO + 0.7, 0.35, 0.4, 0.5, 0.9, 1300.0, 0.3)
+        for c in range(2):
+            comp = 2 * k + c
+            if comp % 8 == 7:
+                _tocar_tambores(a, comp, "X.xX.xXX", "x.oox.oox.xxXXXX")
+            else:
+                _tocar_tambores(a, comp, ("X..X..X.", "X.oX..Xx")[c], ("x.oox.oox.oox.o.", "x.oox.oox.oox.xx")[c])
+            for j in range(8):
+                acento = 1.0 if j in (0, 3, 6) else 0.6
+                a.por(comp * COMPASSO + j * PASSO, arcada(a, RE + baixo + (1 if j == 7 and c else 0), 0.32), 0.9 * acento, -0.3, 0.2)
+                a.por(comp * COMPASSO + j * PASSO, arcada(a, RE + 12 + baixo, 0.3, 1600.0), 0.5 * acento, 0.35, 0.25)
+        if k % 2 == 0:
+            a.por(onde, sino_longe(a, RE + 12), 0.75, 0.15, 0.7)
+    return a.fechar(2.6, 1.0, 2200)
+
+
+# A força (LUFS) e a qualidade do ogg de cada uma. O volume no jogo está em `interface/musica_do_jogo.gd`.
+MUSICAS = {musica_calma: (-23.0, 1), musica_luta: (-20.0, 3), musica_chefe: (-19.0, 3)}
+
+
+def forca(caminho):
+    """LUFS do arquivo inteiro, medido pelo ffmpeg."""
+    saida = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", caminho, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True, check=True).stderr
+    return float(saida.rsplit("I:", 1)[1].split("LUFS")[0])
+
+
+def gravar_musica(caminho, sinal, alvo, qualidade):
+    ffmpeg = ["ffmpeg", "-y", "-loglevel", "error", "-i"]
+    with tempfile.TemporaryDirectory() as pasta:
+        cru, inteiro = pathlib.Path(pasta) / "cru.wav", pathlib.Path(pasta) / "inteiro.ogg"
+
+        def por_no_disco(x):
+            with wave.open(str(cru), "wb") as w:
+                w.setparams((2, 2, TM, 0, "NONE", ""))
+                w.writeframes((x.T * 32767).round().astype("<i2").tobytes())
+
+        sinal = sinal / np.abs(sinal).max() * 0.8
+        por_no_disco(sinal)
+        sinal = sinal * 10 ** ((alvo - forca(cru)) / 20)
+        assert np.abs(sinal).max() < 0.85, f"{caminho.name}: pico {np.abs(sinal).max():.2f}, baixe o alvo"
+        por_no_disco(np.concatenate([sinal[:, -TM:], sinal, sinal[:, :TM]], 1))
+        subprocess.run([*ffmpeg, cru, "-c:a", "libvorbis", "-q:a", str(qualidade), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", inteiro], check=True)
+        # corta entre dois pacotes, sem comprimir de novo: o último pedaço fica igual ao que há antes do laço
+        subprocess.run([*ffmpeg, inteiro, "-c", "copy", "-t", str(sinal.shape[1] / TM + 1.3), "-fflags", "+bitexact", caminho], check=True)
+
+
 if __name__ == "__main__":
+    pedidos = sys.argv[1:]
     for f in SONS:
-        base.gravar(AQUI / f"projeto/sons/{f.__name__}.wav", f())
-    print(f"[sons] {len(SONS)} sons gravados")
+        if not pedidos or f.__name__ in pedidos:
+            base.gravar(AQUI / f"projeto/sons/{f.__name__}.wav", f())
+            print(f"[sons] {f.__name__}.wav")
+    for f, (alvo, qualidade) in MUSICAS.items():
+        if not pedidos or "musica" in pedidos or f.__name__ in pedidos:
+            arq = AQUI / f"projeto/sons/{f.__name__}.ogg"
+            gravar_musica(arq, f(), alvo, qualidade)
+            print(f"[sons] {arq.name}: {arq.stat().st_size / 1e6:.2f} MB")
