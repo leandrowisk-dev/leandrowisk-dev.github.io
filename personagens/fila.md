@@ -20,7 +20,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | ações em curso, num lote só |
 
 **Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).
-**Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
+**Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; outras classes; retoques e ações de trabalho.
 **Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
 
 ## Em andamento
