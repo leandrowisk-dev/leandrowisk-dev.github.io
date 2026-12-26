@@ -282,4 +282,7 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Elvira Moreiras, a Vizinha, APROVADA lá (2026-12-26, commit a91e885), ainda não importada; G2/R1 ou antes:** `personagens/elvira-moreiras/elvira-moreiras_leve.glb`, 4 818 triângulos, 60 ossos, 512 px, 7 ações. Anda a 1,11 e corre a 2,27 m/s.
   - `attack`: aviso parado 0,23 a 0,50, **acerta aos 0,633 s** (dano 0,60 a 0,67; não os 0,45 do pedido), alcance 1,54 m, cancela até 0,50 e desde 0,97. `alert`: pose forte aos 0,40, emenda em `run-loop` desde 0,73. `death`: deitada aos 1,20 s e usa escala nos ossos da saia: **não remover faixas de escala na importação**.
   - 72 combinações de cor por máscara (`materiais.md`), shader não testado em Godot.
-- **Em curso lá:** Garcia (animação); depois Gigante do Ossário com `ult_ossuary`, e por fim a Mécia, que não luta (ordem trocada em 2026-12-26). `attack` do Garcia, por aprovar: acerta aos 0,667 s a 1,42 m, aviso parado 0,23 a 0,53.
+- **Garcia Barreiro, o Miliciano, APROVADO lá (2026-12-26, commit 919dd26), ainda não importado; G2/R1 ou antes:** `personagens/garcia-barreiro/garcia-barreiro_leve.glb`, 4 725 triângulos, 58 ossos, 512 px, 7 ações. Anda a 1,12 e corre a 2,40 m/s.
+  - `attack`: aviso parado 0,23 a 0,53, **acerta aos 0,667 s** (dano 0,63 a 0,70), alcance 1,42 m, cancela até 0,53 e desde 0,90. `alert`: pose forte 0,40 a 0,73, chuço atravessado com 1,78 m de largura. `death`: parado desde 1,87 s. `hit` discreto, ele não cede: dar clarão ou som.
+  - 66 combinações de cor por máscara (`materiais.md`), shader não testado em Godot.
+- **Em curso lá:** Gigante do Ossário com `ult_ossuary` (o usuário vê a imagem antes do modelo final); por fim a Mécia, que não luta.

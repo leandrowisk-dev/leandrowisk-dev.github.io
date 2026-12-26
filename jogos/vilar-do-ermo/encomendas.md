@@ -28,7 +28,7 @@ Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada dist
 |---|---|---|---|
 | 1 | Brás, o Ajudante | aprovado | G2/R1, ou antes |
 | 2 | Elvira, a Vizinha | aprovada | G2/R1 |
-| 3 | Garcia, o Miliciano | revisão | G2/R1 |
+| 3 | Garcia, o Miliciano | aprovado | G2/R1 |
 | 4 | Gigante do Ossário e `ult_ossuary`: 3,5 m, 12 s em cena, pisa a cada 1,5 s | tudo, juntos | 4, depois da primeira masmorra |
 | 5 | Mécia, que **não luta** (`idle-loop`, `walk-loop`, `alert`, `refuse`) | modelo em diante | assembleia, fim da história |
 
