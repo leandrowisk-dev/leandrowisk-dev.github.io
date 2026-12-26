@@ -30,7 +30,7 @@ Esqueleto próprio de 30 ossos (não é Mixamo), uma malha e um material.
 **No jogo:**
 - Juntar um rosnar ao aviso do bote: visto de frente, a pose sozinha avisa pouco.
 - Escurecer ou desvanecer o corpo caído: de certos lados lembra um lobo a trotar.
-- Para a matilha não parecer copiada, variar tamanho, tom e quadro inicial : tamanho 0,94 a 1,04 e cor multiplicada por 0,88 a 1,10.
+- Para a matilha não parecer copiada: sortear o quadro inicial, tamanho de 0,94 a 1,04 e cor multiplicada por 0,88 a 1,10.
 
 ## Arquivos
 - Design: [design.md](design.md) · [design.json](design.json) · [referencias.md](referencias.md) (os 52° e os tempos antigos do design não valem: valem o modelo e a animação)
