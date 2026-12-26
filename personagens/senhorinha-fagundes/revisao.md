@@ -60,3 +60,38 @@ Já conhecido e não devolvido: ombros do lenço cheios com os braços em baixo,
 
 ### Para fechar a rodada 2
 Correções 1 e 2. Vejo o `alert` inteiro e a `death` do 12 ao 50, nas duas versões, e confiro que o resto não mudou.
+
+## Rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO
+
+As duas correções estão resolvidas, nas duas versões, e nada do que estava aprovado se estragou.
+
+### Inspeção do modelo
+Sem problemas: 16 694 / 4 972 triângulos, 60 ossos, 4 influências; `.glb` 4 419 / 1 101 KB (teto da leve: 1,2 MB).
+
+- **Contra a versão anterior do git, nos dois `.glb`:** `idle-loop`, `walk-loop`, `attack`, `hit` e `call_group` iguais bit a bit, nos 128 canais de cada. Malha, UV, pesos, ossos e imagens também.
+- **`run-loop`:** mudaram só os quatro ossos da saia, do 14 ao 18.
+- **`.fbx`:** os dois reimportados, com as oito ações. Todos os vértices e quadros batem com o `.glb`, até 0,007 mm.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| `alert`, vara na mão | ✅ | em todos os 38 quadros o eixo da vara fica a 15 mm ou menos da pele da mão, dentro da grossura dela (eram até 31 cm de vazio). Lê-se como uma vara que roda na mão e sobe com o braço |
+| `alert`, vara na manga direita | ✅ | no 8 e no 28 encosta ao rolo da manga e, de cinco lados, vê-se por fora. Entre o 28 e o 29, num jogo a 60 quadros, corta a beira do rolo durante meio quadro: não se nota |
+| `alert`, braço | ✅ | cotovelo e punho naturais do 3 ao 8 e do 26 ao 36, vistos de perto de três lados: nada partido nem pendurado. Os quadros rápidos (4, 33 e 35) lêem-se como arranque e pouso |
+| `alert`, vara do 27 ao 29 | ✅ | roda 46° e 42° por quadro, sempre no mesmo sentido e presa à mão. É um giro rápido, não um salto. O eixo passa a 12 cm ou mais da cabeça: nunca lhe toca |
+| `alert`, resto | ✅ | a cabeça vira até o 4, a pose forte continua no 13, começo e fim na pose do `idle-loop` |
+| `death`, solas e saia | ✅ | do 14 ao 48 os tamancos ficam por fora da barra, de seis lados. Por raios, do 12 ao 52: uma só nesga de sola, de 4 cm² num quadro da leve, e uma de avesso, de 8 cm². O pano de trás cai cheio sobre os calcanhares, sem salto |
+| `death`, fim | ✅ | corpo no mesmo sítio do aprovado; só o pano da frente da saia, por baixo dela, mudou até 18 mm. A vara assenta agora no pé e no meio; o resto, até 24 mm, é a curva dela |
+| `run-loop`, 14 a 18 | ✅ | sem avesso à vista, sem dobra nova; o passo da saia segue liso (116 mm no pior quadro ali, eram 115) |
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `death`, 44 em diante:** debaixo do lenço, junto ao cinto, vê-se o forro (até 77 cm² no 50, a 220°). É a boca aberta do lenço, já lá estava e lê-se como sombra. O texto só fala da saia.
+2. Continuam para o fim as observações 3 a 5 da rodada 1 (`design.md`, `design.json`, `modelo.md` e o acerto aos 0,67 s).
+
+**O que olhei.** A 42°. `alert`: cheia de perto, 3 a 8 e 26 a 36, de três lados, mais o 8, o 28 e o meio do 28 para o 29, de cinco; leve à escala do jogo, 4 a 12 e 26 a 32, de dois. `death`: sete quadros do 14 ao 48, cheia e leve, mais o fim.
+`run-loop`: 12 a 18, de costas, nas duas. Medido em todos os quadros das duas versões. Não testei em motor de jogo nem voltei a ver as cinco ações que não mudaram.

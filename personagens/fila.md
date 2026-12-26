@@ -19,8 +19,8 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |
 | 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
 
-**Acabar e parar:** a revisão final da Senhorinha (animada, aceite pelo Diretor).
-**Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, depois da ronda a Senhorinha; mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
+**Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).
+**Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
 **Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
 
 ## Em andamento
@@ -44,7 +44,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 | 2 | Venâncio: `attack_blade`, `burst`, `order` | aprovadas (`acoes/venancio_acoes.glb`) |
 | 3 | Venâncio: `attack_1`, `attack_2`, `attack_3` (golpes em arco, efeito em 0,20 / 0,20 / 0,35 s; o terceiro gira) | aprovadas |
 | 4 | Lacaio: `attack_2`, `attack_wide`, elite, 2 capas. Kits 4 a 6 do Venâncio leve | roçadoura do elite pronta; as três ações aprovadas (`acoes/lacaio_acoes.glb`); capas e elite prontos (`lacaio-do-ermo_variantes_leve.glb`), com a queda própria do elite, `death_elite`. **Aprovado pelo Revisor** |
-| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro **pronto**; Dórdia **pronta**; Egas **pronto**; Senhorinha pintada, em animação |
+| 5 | Capataz, Rezadeira, Almotacé, Caseira (podem passar à frente de parte do 4) | desenhados e com armas; Soeiro **pronto**; Dórdia **pronta**; Egas **pronto**; Senhorinha **pronta**|
 | 6 | Venâncio: `breath` (0,45 s), `pit` (0,70), `shroud` (0,40), `harvest` (0,40) | aprovadas |
 | 7 | Lobo, cão de guarda, gralha, ovelha, javali; Miliciano, Corredeira, Ajudante, Vizinha | tudo desenhado; armas dos quatro prontas; **Brás (Ajudante) pintado, em animação**; Elvira (Vizinha) modelada, na pintura; depois Garcia e Marinha |
 | 8 | Resistência: `yield` e `yield-loop` (Maria, Sancha, Guiomar; depois Catarina, Afonso, Pero, Martim, Estêvão, Constança), `block-loop` da Guiomar, Mécia Andrade | rendição da Maria, Sancha e Guiomar **aprovada pelo Revisor**; Mécia desenhada, objetos prontos |

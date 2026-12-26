@@ -26,3 +26,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: materiais aprovados pelo Diretor, cheia e leve. Vai ao Animador. Para o fim: fresta fina no V da cintura da leve; ponta do corpete junto da nuca, deitada.
 - 2026-12-25: última rodada aceite pelo Diretor (estocada com 1,71 m de alcance, `hit` mais forte, morte acertada). Guardada; falta só a revisão final, quando o jogo a pedir ou o Revisor estiver livre.
 - 2026-12-25: revisão final, rodada 1: duas correções do Animador (`alert`: vara solta no ar ao trocar a mão; `death`: solas a furar a saia).
+- 2026-12-26: revisão final, rodada 2: **aprovada**. Ficam os números do `animacao.md` sobre os do design (acerto do `attack` aos 0,67 s, `hit` de 18 quadros, câmera a 42°).
