@@ -19,7 +19,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 10 | Armadura Da Cova, um visual só | **aprovada** |
 | 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | **aprovado** (2026-12-26) |
 
-**Depois do 11, ordem combinada com o Estúdio de Jogos (2026-12-26; nada disto trava o jogo):** Brás (**aprovado**), Elvira (**aprovada**), Garcia (pintado, em animação), Mécia, Gigante do Ossário com `ult_ossuary`. Aviso do golpe parado 0,3 a 0,5 s, acerto em segundos, silhueta diferente vista de cima. O primeiro animal a voltar é o cão, com o esqueleto do lobo. Recomendação enviada ao usuário.
+**Depois do 11, ordem combinada com o Estúdio de Jogos (2026-12-26; nada disto trava o jogo):** Brás (**aprovado**), Elvira (**aprovada**), Garcia (animado, em revisão), Gigante do Ossário com `ult_ossuary`, Mécia (não luta, só entra no fim da história; por isso passa para depois do Gigante, a confirmar com o Estúdio de Jogos). Aviso do golpe parado 0,3 a 0,5 s, acerto em segundos, silhueta diferente vista de cima. O primeiro animal a voltar é o cão, com o esqueleto do lobo. Recomendação enviada ao usuário.
 
 **Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).
 **Em pausa, tudo guardado:** Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; outras classes; retoques e ações de trabalho.

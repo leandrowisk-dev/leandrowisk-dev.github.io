@@ -92,7 +92,8 @@ humanos riggados) e, se existir, o `revisao.md` anterior.
   de gente? Pose impossível ou objeto atravessando o corpo bloqueia a aprovação.
 - Queda (setor **Animador**): rode `python3 estudio/ver_queda.py <saida.png>
   <slug>`, que tem chão e sombra. Cabeça ou braço pairando na pose final da
-  `death` bloqueia a aprovação.
+  `death` bloqueia a aprovação. Veja também a queda inteira numa folha
+  rasante de lado (câmera a 5°): sentar ou ajoelhar no ar só aparece ali.
 - Defeitos visíveis: peças flutuando, atravessando o corpo, assimetria não
   intencional, partes fora da câmera?
 

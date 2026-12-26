@@ -94,7 +94,9 @@ de movimento (`.bvh` ou `.fbx`) gerado fora, você o importa e redireciona.
 - **Caiu, encostou.** No fim da `death`, cabeça, ombros, braços e pernas ficam
   apoiados no chão, nada pairando. O pano também cai: saia afunda entre as
   pernas, capuz vazio deita, roupa não some dentro do quadril. Confira com chão e sombra:
-  `python3 estudio/ver_queda.py <saida.png> <slug>`.
+  `python3 estudio/ver_queda.py <saida.png> <slug>`. No meio da queda também:
+  quem se senta, ajoelha ou apoia tem de tocar o chão. De cima isso não se nota;
+  veja sempre uma folha rasante de lado (câmera a 5°).
 - **Diga o que sabe.** Defeito visível conhecido se corrige antes de entregar;
   não entra na lista de "pontos fracos" de um personagem dito pronto.
 - **`alert` é "avistei você".** Em 0,15 s a cabeça vira para o inimigo, com
