@@ -193,7 +193,8 @@ def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
         encaixes.append({"id": chave, "nome": ENCAIXES.get(chave) or e.get("peca", chave), "pecas": opcoes})
     linhas = ([{"nome": "Kit completo", "niveis": niveis}] + _segunda_linha(pasta, destino, encaixes, tarefas)
               + _arma_nova(pasta, destino, encaixes, tarefas, niveis[1:], "gadanha", "Foice", 20)
-              + _varinha(pasta, destino, encaixes, tarefas))
+              + _varinha(pasta, destino, encaixes, tarefas)
+              + _conjunto(pasta, destino, encaixes, tarefas, "cova", "Da Cova", 41))
     with ThreadPoolExecutor() as fila:  # o Pillow solta o GIL ao comprimir
         corpo = fila.submit(_glb_em_json, _com_acoes(pasta, glb / "corpo.glb"), destino / "kits" / "corpo.json")
         for opcao, url in fila.map(lambda t: (t[0], _glb_em_json(t[1], t[2])), tarefas):
@@ -275,6 +276,18 @@ def _varinha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas
     enc["pecas"].append({"n": 31, "nome": "Varinha", "arq": None})
     tarefas.append((enc["pecas"][-1], arq, destino / "kits" / "arma_varinha.json"))
     return [{"nome": "Varinha (só a arma)", "encaixe": "arma", "niveis": [{"n": 31, "nome": "Varinha"}]}]
+
+
+def _conjunto(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list, id_: str, rotulo: str, n: int) -> list:
+    """Armadura de um visual só (kits/glb/<encaixe>_<id>_t1.glb), já pintada no .glb; não mexe na arma."""
+    ha = False
+    for enc in encaixes:
+        arq = pasta / "kits" / "glb" / f"{enc['id']}_{id_}_t1.glb"
+        if arq.exists():
+            ha = True
+            enc["pecas"].append({"n": n, "nome": rotulo, "arq": None})
+            tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"{enc['id']}_{id_}.json"))
+    return [{"nome": f"Armadura {rotulo}", "niveis": [{"n": n, "nome": rotulo}]}] if ha else []
 
 
 # rótulo de cada encaixe no seletor da página

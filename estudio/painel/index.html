@@ -352,6 +352,7 @@ async function kits(gltf, st, req, diz){
   let guardado = {}; try { guardado = JSON.parse(localStorage.getItem(chave)) || {}; } catch (e) {}
   for (const e of K.encaixes) sel[e.id] = e.pecas.some(x => x.n === guardado[e.id]) ? guardado[e.id] : 0;
 
+  const comPeca = n => K.encaixes.filter(x => x.pecas.some(p => p.n === n));   // armadura sem arma própria não troca a arma
   const box = document.createElement('div'); box.className = 'kits';
   const h = document.createElement('h3'); h.textContent = 'Equipamento';
   const linha = document.createElement('div');
@@ -376,7 +377,7 @@ async function kits(gltf, st, req, diz){
   const mostra = () => {
     st.arma = sel.arma; st.folga?.(sel.arma); st.guarda?.();
     for (const s of grade.querySelectorAll('select')) s.value = sel[s.dataset.e];
-    for (const b of linha.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.e ? [sel[b.dataset.e]] : Object.values(sel)).every(n => n === +b.dataset.n)));
+    for (const b of linha.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.e ? [sel[b.dataset.e]] : comPeca(+b.dataset.n).map(x => sel[x.id])).every(n => n === +b.dataset.n)));
     try { localStorage.setItem(chave, JSON.stringify(sel)); } catch (e) {}
   };
   const tira = ms => { for (const m of ms || []) { m.removeFromParent(); m.skeleton.dispose(); m.geometry.dispose(); for (const t of Object.values(m.material)) t?.isTexture && t.dispose(); m.material.dispose(); } };
@@ -406,7 +407,7 @@ async function kits(gltf, st, req, diz){
     if (falhou.length) mostra();
     if (meu === lote) diz(falhou.length ? 'Uma peça não carregou. Tente de novo.' : 'Arraste para girar');
   };
-  linha.addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(b.dataset.e ? { [b.dataset.e]: +b.dataset.n } : Object.fromEntries(K.encaixes.map(x => [x.id, +b.dataset.n]))); });
+  linha.addEventListener('click', e => { const b = e.target.closest('button'); if (b) troca(b.dataset.e ? { [b.dataset.e]: +b.dataset.n } : Object.fromEntries(comPeca(+b.dataset.n).map(x => [x.id, +b.dataset.n]))); });
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }

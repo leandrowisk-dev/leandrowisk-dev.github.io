@@ -26,8 +26,9 @@
     },
     "revisor": {
       "inicio": "2026-12-26T03:44:07+00:00",
-      "estado": "em_andamento",
-      "nota": "Armadura Da Cova"
+      "estado": "concluido",
+      "nota": "Da Cova aprovada; Manto à espera da revisão final",
+      "fim": "2026-12-26T04:10:56+00:00"
     },
     "props": {
       "inicio": "2026-12-26T01:59:05+00:00",
@@ -53,6 +54,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T03:55:59+00:00",
+  "atualizado": "2026-12-26T04:10:56+00:00",
   "rodada": 17
 }

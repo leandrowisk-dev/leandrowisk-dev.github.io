@@ -16,7 +16,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 7 | Armadura com pano próprio: Manto de Finados (A), um visual só | haste livre do capuz; faltam acertos pequenos na beira e a revisão final |
 | 8 | Lobo | **aprovado** (2026-12-26) |
 | 9 | Gralha | **aprovada** (2026-12-26) |
-| 10 | Armadura Da Cova, um visual só | modelo pronto; em revisão |
+| 10 | Armadura Da Cova, um visual só | **aprovada** |
 | 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
 
 **Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).

@@ -460,3 +460,34 @@ Tudo visto a 42°, a câmera do jogo.
 
 **Como olhei.** Leve, a 42°, lente de 32°, à distância do jogo e de perto. Com o Manto: todas as ações de seis lados, por amostra de quadros, e as seis corrigidas em todos os quadros; `drink`, `drink_run`, `wand_1` e `wand_2` de três a cinco lados, sobre um ciclo cada (`drink` em três). Com 0, 1, 3, 6 e Do Claustro: doze quadros por ação, de quatro lados. Cruzamento das armas com o Manto por computador, em todos os quadros das ações inteiras. Cheia: parada de todos os lados e 18 quadros de 13 ações.
 **Não verifiquei:** as seis ações com os outros kits quadro a quadro nem de seis lados; os níveis 2, 4 e 5 da armadura; a Matraca; as parciais noutras fases do ciclo e, por medida, contra as armas; as misturas, além de 12 quadros de `run-loop`, `attack_2`, `attack_3` e `dash`; chão mesmo escuro (o meu saiu cinzento médio); refazer as peças com o `manto.py`; engine nenhuma.
+
+## Da Cova — 2026-12-26
+
+**Veredito: APROVADO.** Nada que se veja no jogo impede o uso. Quadros a 30 por segundo, o primeiro é o 1; 0° é a frente e 60° mostra o lado esquerdo dele.
+
+| Item | Status | Observação |
+|---|---|---|
+| Fiel à prancha | ✅ | Capuz pregado e cosido, corda cruzada, boca coberta, arreio em X, ganchos, meada, ombreira, nó aceso, tampas, luvas e tamancos: está tudo, na cor e no sítio. Leve e cheia |
+| Leitura a 64 px | ✅ | Em chão claro, escuro e terroso não se confunde com 0, 1, 3, 6, Do Claustro nem Manto. De frente mandam as duas tampas acesas; de costas, o capuz castanho e o nó |
+| Tampas de caixão | ⚠️ | Assentes na saia em quase tudo. A direita entra no pano na `dash` e na `death` (observação 1) |
+| Ganchos das costas | ✅ | Confirmo o autor: na `summon` (quadros 21, 41 e 57, de 150° a 210°) vêem-se inteiros, pousados nas costas. Os −55 mm são erro de medida |
+| Meada | ⚠️ | Dobra com a mozeta quando o braço sobe, e com a arma curta fica sempre em bico (observação 2) |
+| Luvas e mão no cabo | ✅ | Os dedos fecham na haste e na Varinha. O azul na `attack_2`, quadro 8, é a pele dos dedos e do polegar na beira da luva: não é furo |
+| Mãos contra capuz e arreio | ✅ | `ult_white_night` 5, `pit` 26, `run-loop` 10 e `scythe_spin` 18: a mão encosta por baixo do capuz. Não se vê nada a sair do outro lado |
+| Capuz quando a cabeça roda | ✅ | `turn_l`, `turn_r`, `hit`, `breath`: roda por cima do arreio sem abrir buraco |
+| Castiçal, báculo, Foice, Varinha | ✅ | Por medida, em todos os quadros das ações inteiras, só tocam nas luvas, que é a pega. Na `drink_run` as velas passam à frente do capuz no primeiro quadro; não se nota |
+| `shroud` e `pit` | ✅ | Vistas na versão anterior e na nova (3086270). Na nova, a mão toca menos no capuz e nas tiras |
+| Misturas | ✅ | Com `t1`, `t3`, `t6`, `t1b` e `manto_t1`, nos dois sentidos, em corrida, golpe, `dash` e magia: sem buracos nem peças a furar à distância do jogo |
+| Ficheiros | ✅ | Leve 9 109 triângulos (29 257 com corpo e arma), cheia 25 746, tudo dentro dos tetos e igual ao `LEIA.md`. Um material por peça, quatro ossos por ponto, sem buracos nem caminhos de máquina |
+| Licenças | ⚠️ | Falta a linha da Cova (observação 4) |
+
+### Observações (não bloqueiam)
+1. **[Modelador] `pernas_cova_t1`, tampa direita.** Na `dash`, quadros 18 a 22, de 300° a 0°, o canto de cima some na saia e a beira fica aos dentes. Na `death`, quadros 41 a 45 e 73, uma prega corta-a ao meio. Tapa até um quinto da frente na `dash` e um quarto na `death`; o `LEIA.md` diz um décimo. A 11 mm por ponto lê-se como tampa meio encoberta. → Mais folga no canto de cima, ou corrigir o número.
+2. **[Modelador] `peito_cova_t1`, meada.** Em `idle_light-loop`, `walk_light-loop` e `run_light-loop`, de 60° a 120°, as cordas abrem e descem em bico. O bico é da mozeta do corpo: também está no nível 0 e na Do Claustro. Lê-se como corda frouxa, mas com a Varinha está sempre à vista. O mesmo, mais curto, em `attack` 15, `snuff` 14 e `ult_tenebrae` 18. → Se voltarem à peça, amarrar as cordas umas às outras nos pesos, para o molho dobrar junto.
+3. **[Modelador] `peito_cova_t1`, ombreira direita.** Na `run-loop`, de 180° a 330°, o couro estica até duas vezes e meia: o desenho borra e os pregos parecem deitados. Só de perto.
+4. **[Materiais] `licencas.md`:** acrescentar a Da Cova (pintura do estúdio em `kits/cova.py` e `conceitos/cova.py`, com `fabric_leather_02`, CC0, Poly Haven).
+5. **[Modelador]** Com o `cabeca_manto_t1`, uma ponta da tira aparece no canto de baixo da boca na `ult_tenebrae`, como o `LEIA.md` já diz. Mal se vê.
+6. **[Modelador]** O `peito_cova_t1` tem duas faces sem área. Sem efeito na imagem.
+
+**Como olhei.** Leve, a 42°, lente de 32°. As ações inteiras de seis lados, em todos os quadros (menos o 28 da `attack_2`); `summon` e `death` de 2 em 2, os dois `idle` de 12 em 12. `drink`, `drink_run`, `wand_1` e `wand_2` de três a cinco lados. Os pontos da lista também de perto. Cruzamento de armas e peças por computador em todos os quadros. Misturas: 20 instantes de 11 ações por linha e por sentido. Cheia: parada de seis lados e 21 instantes de 17 ações.
+**Não verifiquei:** as linhas 2, 4 e 5 nas misturas; as misturas fora desses instantes, nem por medida; a `shroud` e a `pit` novas com imagem em todos os quadros (vi oito de cada, de seis lados, e medi todos); as parciais noutras fases do ciclo e por medida; Grimório e Matraca; o Manto que está a ser acertado (usei o do git); refazer as peças com o `cova.py`; engine nenhuma.

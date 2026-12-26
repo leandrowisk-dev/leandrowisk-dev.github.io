@@ -588,4 +588,4 @@ da tira aparece dentro da boca do capuz na `ult_tenebrae`.
 O mais perto é a haste do castiçal na `run-loop`, a cerca de 15 mm do arreio.
 
 **O que se nota de perto:** com o braço esquerdo erguido (`attack`, `snuff`, `ult_tenebrae`) a mozeta dobra-se e tapa parte da meada; na `dash` (0,60 a 0,70 s) e na `death` a tampa
-direita entra na saia em cerca de um décimo da frente.
+direita entra na saia: fica tapado até um quinto da frente na `dash` e um quarto na `death`.
