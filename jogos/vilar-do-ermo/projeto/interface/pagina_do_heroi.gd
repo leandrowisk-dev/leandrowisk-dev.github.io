@@ -11,6 +11,8 @@ var _alto := HBoxContainer.new()
 var _diz := Estilo.rotulo("", 23, Estilo.TEXTO)
 var _primarios := GridContainer.new()
 var _familias := GridContainer.new()
+## Os primários e as famílias: com muitas linhas não cabem todas em letra que se leia.
+var _rolo := Rolo.new(8)
 var _botoes: Dictionary = {}
 var _tocado := ""
 var _heroi: Heroi
@@ -19,6 +21,7 @@ var _heroi: Heroi
 func _init() -> void:
 	name = "Herói"
 	add_theme_constant_override("separation", 8)
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hide()
 
 
@@ -39,7 +42,9 @@ func _ready() -> void:
 	for g: GridContainer in [_primarios, _familias]:
 		g.add_theme_constant_override("h_separation", 22)
 		g.add_theme_constant_override("v_separation", 8)
-		add_child(g)
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_rolo.dentro.add_child(g)
+	add_child(_rolo)
 
 
 func colunas(n: int) -> void:
@@ -63,7 +68,7 @@ func por(heroi: Heroi) -> void:
 	for a: String in f["primarios"]:
 		var c := _coluna(_primarios)
 		c.add_child(_linha(Ficha.nome(a), Ficha.escrito(a, n[a]), Estilo.TEXTO, Estilo.TEXTO))
-		var da := Estilo.rotulo(Ficha.do_primario(heroi, a), 17, Estilo.TEXTO_FRACO)
+		var da := Estilo.rotulo(Ficha.do_primario(heroi, a), 20, Estilo.TEXTO_FRACO)
 		da.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		c.add_child(da)
 	for familia: String in f["familias"]:

@@ -90,7 +90,7 @@ func _por_a_peca() -> void:
 		DESMANCHAR:
 			var guarda := TextoDaPeca.do_livro(heroi, escolhida)
 			if guarda != "":
-				_miolo.add_child(Estilo.rotulo(guarda, 27, Estilo.VERDE))
+				_dizer_no_pe(guarda, Estilo.VERDE)
 			_botao("Desmanchar: %d de Ferro" % Precos.desmancha(escolhida), "Está vestida" if heroi.vestida(escolhida) else ("Trancada: destranque para desmanchar" if Itens.trancada(escolhida) else ""))
 		MELHORAR:
 			_por_a_melhoria()
@@ -108,13 +108,14 @@ func _por_o_livro() -> void:
 	if _do_livro != "":
 		_ler(_do_livro)
 	else:
-		_dizer_no_miolo(LIVRO_VAZIO if heroi.livro.is_empty() else "Toque num poder para ler, ou na peça que quer gravar.", Estilo.TEXTO)
+		_dizer_no_pe(LIVRO_VAZIO if heroi.livro.is_empty() else "Toque num poder para ler, ou na peça que quer gravar.", Estilo.TEXTO)
 
 
 ## Com peça: os do Livro que vão nela, o número e o preço.
 func _por_a_gravura() -> void:
 	_texto.hide()
 	_muda.hide()
+	_junto.hide()
 	if not Oficina.aceita_poder(escolhida):
 		_botao("Gravar", Oficina.porque_nao_grava(heroi, escolhida, ""))
 		return
@@ -130,7 +131,7 @@ func _por_a_gravura() -> void:
 		_ler(_do_livro)
 		falta = Oficina.porque_nao_grava(heroi, escolhida, _do_livro)
 	var p := Precos.gravar(escolhida)
-	_miolo.add_child(_preco(p))
+	_pe.add_child(_preco(p))
 	_botao("Gravar", falta if falta != "" else falta_para_pagar(p.x, p.y))
 
 
@@ -158,20 +159,20 @@ func _por_os_poderes(quais: Array) -> void:
 func _ler(id: String) -> void:
 	var tem := heroi.livro.has(id)
 	if tem:
-		_dizer_no_miolo(Poderes.texto(id, float(heroi.livro[id]), true) + ".", TextoDaPeca.DO_PODER)
+		_dizer_no_pe(Poderes.texto(id, float(heroi.livro[id]), true) + ".", TextoDaPeca.DO_PODER)
 	else:
-		_dizer_no_miolo(String(Poderes.de(id)["texto"]) + ".", Estilo.TEXTO_FRACO)
+		_dizer_no_pe(String(Poderes.de(id)["texto"]) + ".", Estilo.TEXTO_FRACO)
 	if escolhida.is_empty():
 		var nomes := (Dados.tabela("poderes")["vai_em"][Poderes.de(id)["vai_em"]] as Array).map(func(e: String) -> String: return (FichaDoHeroi.NOMES_DE_ENCAIXE[e] as String).to_lower())
 		var onde := "%s, %s e %s" % nomes
 		var dorme := "" if not tem or heroi.serve_o_poder(id) else " " + heroi.porque_dorme(id) + "."
-		_dizer_no_miolo(("" if tem else "Ainda não está no Livro. ") + "Vai em %s.%s" % [onde, dorme], Estilo.TEXTO_FRACO)
+		_dizer_no_pe(("" if tem else "Ainda não está no Livro. ") + "Vai em %s.%s" % [onde, dorme], Estilo.TEXTO_FRACO)
 
 
-func _dizer_no_miolo(texto: String, cor: Color) -> void:
+func _dizer_no_pe(texto: String, cor: Color) -> void:
 	var l := Estilo.rotulo(texto, 25, cor)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_miolo.add_child(l)
+	_pe.add_child(l)
 
 
 # --- melhorar ---
@@ -179,6 +180,7 @@ func _dizer_no_miolo(texto: String, cor: Color) -> void:
 func _por_a_melhoria() -> void:
 	_texto.hide()
 	_muda.hide()
+	_junto.hide()
 	var pronta := Oficina.parada(escolhida)
 	var nova := Oficina.melhorada(escolhida) if pronta == "" else escolhida
 	_miolo.add_child(_pontos())
@@ -198,7 +200,7 @@ func _por_a_melhoria() -> void:
 		_botao("Melhorar", pronta)
 		return
 	var p := Precos.melhorar(escolhida)
-	_miolo.add_child(_preco(p))
+	_pe.add_child(_preco(p))
 	_botao("Melhorar", falta_para_pagar(p.x, p.y))
 
 
@@ -236,6 +238,7 @@ func _preco(p: Vector2i) -> Control:
 func _por_a_troca() -> void:
 	_texto.hide()
 	_muda.hide()
+	_junto.hide()
 	if not Oficina.a_escolher(escolhida).is_empty():
 		_por_as_tres()
 		return
@@ -256,11 +259,11 @@ func _por_a_troca() -> void:
 				atualizar())
 		_miolo.add_child(b)
 	var p := Precos.trocar(escolhida)
-	_miolo.add_child(_preco(p))
+	_pe.add_child(_preco(p))
 	if int(escolhida.get("trocas", 0)) == 0:
-		var aviso := Estilo.rotulo("Depois da primeira troca, nesta peça só se troca essa linha.", 21, Estilo.TEXTO_FRACO)
+		var aviso := Estilo.rotulo("Depois da primeira troca, nesta peça só se troca essa linha.", 22, Estilo.TEXTO_FRACO)
 		aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_miolo.add_child(aviso)
+		_pe.add_child(aviso)
 	_botao("Trocar", "Toque na linha que quer trocar" if _linha == "" else falta_para_pagar(p.x, p.y))
 
 

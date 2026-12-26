@@ -64,10 +64,13 @@ static func do_conjunto(heroi: Heroi, item: Dictionary) -> String:
 	return "%d peças (com esta, %d): %s" % [com, tem, Dados.tabela("pecas")["com_3"][item["familia"]]]
 
 
-## As linhas da peça e, por baixo, o que três dela dão.
-static func das_linhas(heroi: Heroi, item: Dictionary, com_faixa := true) -> String:
-	var junto := do_conjunto(heroi, item)
-	return "; ".join(Itens.linhas(item, com_faixa)) + ("" if junto == "" else "\n" + junto)
+static func por_junto(l: Label, heroi: Heroi, item: Dictionary) -> void:
+	l.text = do_conjunto(heroi, item) if not item.is_empty() else ""
+	l.visible = l.text != ""
+
+
+static func das_linhas(item: Dictionary, com_faixa := true) -> String:
+	return "; ".join(Itens.linhas(item, com_faixa))
 
 
 ## Os números da ficha que mudam com a peça, os do alto primeiro. É a ficha feita duas vezes: não há nota nem seta.

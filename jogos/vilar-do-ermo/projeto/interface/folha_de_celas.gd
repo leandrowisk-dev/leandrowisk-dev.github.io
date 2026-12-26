@@ -80,8 +80,10 @@ func _marcas(c: CelaDeItem, o: Vector2) -> void:
 func _letras(c: CelaDeItem, o: Vector2, fonte: Font, contorno: bool) -> void:
 	var letra := clampi(roundi(c.size.x * 0.24), 20, 30)
 	var poder := str(int(c.item["poder"]))
-	while letra > 14 and c.nota != "" and fonte.get_string_size(poder + c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > c.size.x - 25.0:
+	while letra > Estilo.MENOR and c.nota != "" and fonte.get_string_size(poder + c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > c.size.x - 25.0:
 		letra -= 1
+	if c.nota != "" and fonte.get_string_size(poder + c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > c.size.x - 16.0:
+		poder = ""  # os dois não cabem: fica o preço, e o Poder lê-se ao tocar na peça
 	var baixo := o.y + c.size.y - 11.0
 	for par: Array in [[poder, o.x + 9.0, Estilo.TEXTO if not c.apagada else Color(0.5, 0.48, 0.46)], [c.nota, o.x + c.size.x - 9.0 - fonte.get_string_size(c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x, c.cor_da_nota]]:
 		if par[0] == "":

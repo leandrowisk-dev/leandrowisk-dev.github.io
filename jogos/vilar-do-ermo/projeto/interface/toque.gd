@@ -25,6 +25,10 @@ static func encostou(botao: Button, evento: InputEvent, redondo := false) -> boo
 	return true
 
 
+static func dentro(botao: Control, ponto: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, botao.size).has_point(botao.get_global_transform_with_canvas().affine_inverse() * ponto)
+
+
 ## Este dedo saiu da tela? (O dedo pode ter escorregado para fora do botão: vale do mesmo jeito.)
 static func soltou(evento: InputEvent, dedo: int) -> bool:
 	var toque := evento as InputEventScreenTouch

@@ -22,7 +22,7 @@ var partida: Jornada
 var efeitos: Efeitos
 var hud: Hud
 var mapa: Mapa
-## O que já foi desenhado: {assinatura: material}. Guardar o material é o que segura o sombreador montado.
+## O que já foi desenhado: {assinatura: material}. Guardar o material é o que segura o sombreador montado; sem as imagens dele, que pesam.
 var vistos: Dictionary = {}
 ## Nomes dos passos feitos.
 var feitos: Array[String] = []
@@ -96,10 +96,11 @@ func lista() -> Array[Dictionary]:
 
 
 ## Os modelos que o vale usa, por id. Outra região há de ter a sua lista, e a troca solta o que só esta pedia.
+## Peças de kit não: passam pelo ensaio uma a uma e só ficam na memória enquanto vestidas (`Dados.peca`).
 static func modelos() -> Array[String]:
 	var ids: Array[String] = []
 	for slug: String in Dados.tabela("elenco"):
-		ids.append_array(Dados.modelos_de(slug))
+		ids.append_array(Dados.modelos_de(slug).filter(func(id: String) -> bool: return id.count("/") < 2))
 	return ids
 
 
@@ -287,8 +288,26 @@ func _efeitos() -> void:
 ## Guarda o material de tudo o que está à mostra debaixo de `raiz`.
 func _anotar(raiz: Node) -> void:
 	for par: Array in _a_mostra(raiz):
-		vistos[par[0]] = par[1]
-		vistos[(par[0] as String).replace(COM_SOMBRA, "")] = par[1]  # quem faz sombra também foi desenhado sem ela
+		if vistos.has(par[0]):
+			continue
+		var m := _sem_imagens(par[1])
+		vistos[par[0]] = m
+		vistos[(par[0] as String).replace(COM_SOMBRA, "")] = m  # quem faz sombra também foi desenhado sem ela
+
+
+## O mesmo material com imagens de um ponto: pede o mesmo sombreador e não segura as de verdade.
+static func _sem_imagens(m: Material) -> Material:
+	if m is not StandardMaterial3D:
+		return m
+	var molde: StandardMaterial3D = null
+	for i in BaseMaterial3D.TEXTURE_MAX:
+		if (m as StandardMaterial3D).get_texture(i) != null:
+			if molde == null:
+				molde = m.duplicate()
+			if _ponto == null:
+				_ponto = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGB8))
+			molde.set_texture(i, _ponto)
+	return molde if molde else m
 
 
 ## O que está à mostra na partida sem ter passado pelo aquecimento. Vazio = nada vai travar por isso.
@@ -328,6 +347,7 @@ static func materiais_de(no: GeometryInstance3D) -> Array[Material]:
 	return saida
 
 
+static var _ponto: ImageTexture
 var _faltou := {}  # {assinatura: assinatura e nome do primeiro nó}
 static var _campos: PackedStringArray
 

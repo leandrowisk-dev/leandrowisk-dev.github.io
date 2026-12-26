@@ -4,7 +4,7 @@ extends Control
 ## dois desenhos cada) e aperta a letra um pouco se uma linha não couber; se nem assim, o valor desce para a linha de baixo.
 
 const LETRA := 21
-const MENOR := 18
+const MENOR := Estilo.MENOR
 const FOLGA := 8.0
 
 var _titulo: String

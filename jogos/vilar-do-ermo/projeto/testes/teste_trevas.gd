@@ -294,3 +294,66 @@ func teste_nenhuma_linha_nem_finados_mexe_nela() -> void:
 	f._esquivar()
 	igual([float(f.regra_de(O)["mana"]), f.regra_de(O)["recarga_s"], f.pela_metade(O)], [0.0, 60.0, false], "nem a promessa da esquiva se gasta nela")
 	await _fora()
+
+
+## Do toque ao fim do estrondo a tela cala os conselhos, e o que mal se leu volta depois.
+func teste_os_conselhos_calam_se_na_hora_grande() -> void:
+	await _so()
+	var hud := Hud.new()
+	add_child(hud)
+	var falas := Conselhos.new()
+	falas.jornada = j
+	falas.hud = hud
+	add_child(falas)
+	falas.vistos = ["andar", "atacar"]
+	falas.dizer("estilhaco")
+	falas._physics_process(0.1)
+	confere(hud.voz.quer(Voz.Ordem.PERIGO), "fala antes")
+	f.pedir(O)
+	await _passos(4)
+	confere(f.faz_o_oficio() and not f.comando.trevas.ativas(), "é só o gesto")
+	falas._physics_process(0.1)
+	falas.dizer("sino")
+	falas._physics_process(0.1)
+	confere(hud.voz.calada(), "calou-se no toque")
+	confere("estilhaco" in falas._fila, "o que mal se leu volta")
+	f.comando.trevas.largar()
+	f.ator.soltar()
+	f._habilidade = ""
+	Eventos.trevas_estrondo.emit(f.position, 6.0)
+	falas._physics_process(0.5)
+	confere(hud.voz.calada(), "o estrondo ainda arde")
+	falas._physics_process(0.6)
+	falas._physics_process(0.1)
+	confere(not hud.voz.calada(), "volta a falar")
+	falas.queue_free()
+	hud.queue_free()
+	await _fora()
+
+
+## O estrondo cabe no desenho que já existia, mostra em quem bateu e depois desaparece.
+func teste_o_estrondo_ve_se_e_acaba() -> void:
+	await _so()
+	var e := Efeitos.new()
+	e.camera = CameraJogo.new()
+	e.add_child(e.camera)
+	e.frade = f
+	add_child(e)
+	var t := e._elementos.trevas
+	_a(3.0)
+	_a(5.0)
+	_contar()
+	igual(t._pegos.size(), 2, "os dois que a última feriu")
+	var pior := 0
+	var colunas := 0
+	for i in 60:
+		t.passo(0.05)
+		pior = maxi(pior, t.pecas().size())
+		colunas = maxi(colunas, t.pecas().filter(func(p: Array) -> bool: return p[2] == TrevasAVista.COLUNA).size())
+	confere(colunas >= 7 + TrevasAVista.LINGUAS, "as sete colunas e a coroa: %d" % colunas)
+	confere(pior <= ElementosAVista.CABEM - 20, "cabe no desenho: %d" % pior)
+	for i in 20:
+		t.passo(0.05)
+	igual([t.mostra(), t.pecas().size()], [false, 0], "acabou")
+	e.queue_free()
+	await _fora()

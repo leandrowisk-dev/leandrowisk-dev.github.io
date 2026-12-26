@@ -325,6 +325,11 @@ func da_ultimate() -> Dictionary:
 	return _c["habilidades"][ultimate()]
 
 
+## Do toque ao estrondo: o gesto e as velas.
+func faz_o_oficio() -> bool:
+	return comando.trevas.ativas() or _habilidade == ultimate() and preso()
+
+
 ## Ele caiu ou a cidade já é dele: as velas apagam-se sem ferir, e a recarga começa na mesma.
 func largar_as_trevas() -> void:
 	if comando.trevas.ativas():

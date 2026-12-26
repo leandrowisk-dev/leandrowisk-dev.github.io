@@ -50,6 +50,13 @@ func modelo(id: String) -> PackedScene:
 	return cena(caminho_de(id))
 
 
+## Uma peça de kit. Não fica guardada: só pesa na memória de vídeo enquanto alguém a veste. As cinquenta juntas eram um terço dela.
+## Vestir é nas telas, com o jogo parado: reler o arquivo ali não prende a luta, e o sombreador já ficou montado no aquecimento.
+func peca(id: String) -> PackedScene:
+	var caminho := caminho_de(id)
+	return _cenas[caminho] if _cenas.has(caminho) else load(caminho)
+
+
 func imagem(id: String) -> Texture2D:
 	return _arquivo(caminho_de(id)) as Texture2D
 

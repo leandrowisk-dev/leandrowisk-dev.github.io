@@ -17,12 +17,21 @@ const OURO := Color(1.0, 0.82, 0.3)
 const FERRO := Color(0.72, 0.79, 0.88)
 const APAGADO := Color(0.66, 0.63, 0.6, 0.85)
 
+## O tamanho mínimo da casa: nenhum texto de `rotulo`, botão ou peça fica abaixo disto (os nomes no mapa e nos botões
+## da luta são desenho, e ainda não). Num celular de 740 pontos de largura são 9,5 pontos.
+## O que não cabe arruma-se: `Rolo`, "Ver tudo", outra linha. Não se encolhe.
+const MENOR := 20
+
 ## Letra maior (opção): tudo o que nasce de `rotulo`, `por_letra` e `corpo` cresce com isto.
 static var letra := 1.0
 
 
 static func corpo(tamanho: int) -> int:
-	return roundi(tamanho * letra)
+	return letra_de(tamanho, letra)
+
+
+static func letra_de(base: int, vezes: float) -> int:
+	return maxi(roundi(base * vezes), MENOR)
 
 
 ## Dá a um rótulo ou botão a letra de base `tamanho`, e lembra-a para `crescer`.
@@ -35,17 +44,9 @@ static func por_letra(c: Control, tamanho: int, qual := "font_size") -> void:
 static func que_caiba(texto: String, tamanho: int, largura: float) -> int:
 	var fonte := ThemeDB.fallback_font
 	var saida := corpo(tamanho)
-	while saida > 14 and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, saida).x > largura:
+	while saida > MENOR and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, saida).x > largura:
 		saida -= 1
 	return saida
-
-
-## Encolhe a letra de um texto de várias linhas até caber em `caixa`.
-static func caber_em(l: Label, caixa: Vector2) -> void:
-	var tamanho := corpo(int(l.get_meta("letra_base")[1]))
-	while tamanho > 14 and l.get_theme_font("font").get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, caixa.x, tamanho).y > caixa.y:
-		tamanho -= 1
-	l.add_theme_font_size_override("font_size", tamanho)
 
 
 ## Refaz as letras de tudo o que está debaixo de `no`. `vezes` = quanto, quando a tela não aguenta a letra inteira.
@@ -54,7 +55,7 @@ static func crescer(no: Node, vezes := letra) -> void:
 	vezes = minf(vezes, no.get_meta("letra_teto", vezes))
 	if no.has_meta("letra_base"):
 		var base: Array = no.get_meta("letra_base")
-		(no as Control).add_theme_font_size_override(base[0], roundi(int(base[1]) * vezes))
+		(no as Control).add_theme_font_size_override(base[0], letra_de(int(base[1]), vezes))
 		if no is Button and (no as Button).autowrap_mode == TextServer.AUTOWRAP_OFF:
 			caber(no as Button, vezes)
 	for filho in no.get_children():
@@ -66,9 +67,9 @@ static func caber(b: Button, vezes := letra) -> void:
 	if not b.has_meta("letra_base") or b.size.x < 20.0:
 		return
 	var margem := b.get_theme_stylebox("normal").get_minimum_size().x + 4.0
-	var tamanho := roundi(int(b.get_meta("letra_base")[1]) * vezes)
+	var tamanho := letra_de(int(b.get_meta("letra_base")[1]), vezes)
 	var fonte := b.get_theme_font("font")
-	while tamanho > 14 and fonte.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > b.size.x - margem:
+	while tamanho > MENOR and fonte.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > b.size.x - margem:
 		tamanho -= 1
 	if b.get_theme_font_size("font_size") != tamanho:
 		b.add_theme_font_size_override("font_size", tamanho)

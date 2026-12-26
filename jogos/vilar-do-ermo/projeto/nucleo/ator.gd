@@ -371,7 +371,7 @@ func equipar(encaixe: String, qual: String) -> void:
 		qual = DE_BAIXO
 	if not ha.has(qual):
 		return
-	var origem := Dados.modelo("%s/%s/%s" % [slug, encaixe, qual]).instantiate()
+	var origem := Dados.peca("%s/%s/%s" % [slug, encaixe, qual]).instantiate()
 	var malha: MeshInstance3D = origem.find_children("*", "MeshInstance3D", true, false)[0]
 	malha.owner = null
 	malha.get_parent().remove_child(malha)

@@ -57,7 +57,7 @@ func _por_montes() -> void:
 func _por_a_peca() -> void:
 	if escolhida.is_empty():
 		return
-	_texto.text = TextoDaPeca.das_linhas(heroi, escolhida, false)
+	_texto.text = TextoDaPeca.das_linhas(escolhida, false)
 	if heroi.onde_esta(escolhida, heroi.bolsa) >= 0:
 		_botao("Guardar", "" if heroi.cabe_no_bau() else "O baú está cheio")
 	else:

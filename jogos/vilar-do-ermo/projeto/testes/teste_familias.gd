@@ -195,13 +195,13 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for i in h.bolsa.size():
 			f._tocar_na_bolsa(i) if i != f._escolha else f.atualizar()
 			await get_tree().process_frame
-			for b: Control in [f._quadro, f._vestir, f._trancar, f._nome, f._texto, f._muda]:
+			for b: Control in [f._quadro, f._vestir, f._trancar, f._nome, f._rolo]:
 				confere(Rect2(Vector2.ZERO, tamanho).encloses(b.get_global_rect()), "%s: %s sai da tela com %s: %s" % [tamanho, b.name, Itens.nome(h.bolsa[i]), b.get_global_rect()])
-		# uma peça comum da luta lê-se: a letra só encolhe nas de oito linhas
+		# a letra é sempre a inteira
 		h.bolsa = [Itens.feita("peito", 20, "aco_do_copista", "raro", {"armadura": 7, "cura_da_pocao_pct": 6.3})] as Array[Dictionary]
 		f._tocar_na_bolsa(0)
 		await get_tree().process_frame
-		confere(f._texto.get_theme_font_size("font_size") >= 19, "%s: letra %d numa Rara" % [tamanho, f._texto.get_theme_font_size("font_size")])
+		confere(f._texto.get_theme_font_size("font_size") >= 24, "%s: letra %d numa Rara" % [tamanho, f._texto.get_theme_font_size("font_size")])
 		for e: String in {"arma": 0, "cabeca": 0, "peito": 0, "bracos": 0, "pernas": 0, "pes": 0}:
 			var todas := {}
 			for campo: String in Dados.tabela("pecas")["linhas"]:

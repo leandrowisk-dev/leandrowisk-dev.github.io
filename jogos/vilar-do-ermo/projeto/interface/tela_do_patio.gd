@@ -14,9 +14,8 @@ var mosteiro: Mosteiro
 var aba := ""
 ## A peça escolhida, a própria. Vazia = nenhuma.
 var escolhida: Dictionary = {}
+var _lida: Dictionary = {}
 var _abas: Dictionary = {}
-## A letra da direita: encolhe até tudo caber na tela.
-var _vezes := 1.0
 var _quadro := PanelContainer.new()
 var _coluna := VBoxContainer.new()
 var _moedas := Moedas.new()
@@ -38,7 +37,12 @@ var _nome := Estilo.rotulo("", 28)
 var _texto := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
 var _poder := Estilo.rotulo("", 23)
 var _muda := TextoDaPeca.novo_muda()
+var _junto := Estilo.rotulo("", 23, Estilo.TEXTO_FRACO)
 var _miolo := VBoxContainer.new()
+## Os textos da peça e o miolo da tela rolam quando não cabem: a letra não encolhe.
+var _rolo := Rolo.new(8)
+## O que tem de estar sempre à vista, por baixo do que rola: o preço, o poder que se lê.
+var _pe := VBoxContainer.new()
 var _falta := Estilo.rotulo("", 23, Estilo.VIDA_BAIXA.lightened(0.25))
 var _fazer := FichaDoHeroi.botao("", 28, Vector2(290, 88), true)
 var _trancar := FichaDoHeroi.botao("Trancar", 24, Vector2(170, 88))
@@ -98,16 +102,22 @@ func _ready() -> void:
 
 
 func _montar_a_peca() -> void:
-	for l: Label in [_nome, _texto, _poder, _falta]:
+	for l: Label in [_nome, _texto, _poder, _junto, _falta]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_miolo.add_theme_constant_override("separation", 6)
-	_miolo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_textos.add_theme_constant_override("separation", 8)
 	_textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_direita.vertical = true
 	_direita.add_child(_textos)
-	for c: Control in [_nome, _texto, _poder, _muda, _miolo, _falta]:
+	for c: Control in [_poder, _texto, _miolo, _muda, _junto]:
+		_rolo.dentro.add_child(c)
+	var cabeca := HBoxContainer.new()  # o "Ver mais" ao lado do nome: o texto fica com a altura toda
+	cabeca.add_theme_constant_override("separation", 12)
+	_nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabeca.add_child(_nome)
+	_rolo.por_botao_em(cabeca)
+	for c: Control in [cabeca, _rolo, _pe, _falta]:
 		_textos.add_child(c)
 	_fila.add_theme_constant_override("separation", 12)
 	_direita.add_child(_fila)
@@ -193,9 +203,10 @@ func atualizar() -> void:
 	_corpo.visible = not _pergunta.visible
 	_moedas.por(heroi)
 	_por_montes()
-	for c in _miolo.get_children():
-		_miolo.remove_child(c)
-		c.queue_free()
+	for monte: Control in [_miolo, _pe]:
+		for c in monte.get_children():
+			monte.remove_child(c)
+			c.queue_free()
 	var tem := not escolhida.is_empty()
 	_texto.visible = true
 	_muda.visible = tem
@@ -206,9 +217,10 @@ func atualizar() -> void:
 	_falta.text = ""
 	_falta.add_theme_color_override("font_color", Estilo.VIDA_BAIXA.lightened(0.25))
 	TextoDaPeca.por_poder(_poder, heroi, escolhida)
+	TextoDaPeca.por_junto(_junto, heroi, escolhida)
 	if tem:
 		TextoDaPeca.por_nome(_nome, escolhida)
-		_texto.text = TextoDaPeca.das_linhas(heroi, escolhida)
+		_texto.text = TextoDaPeca.das_linhas(escolhida)
 		TextoDaPeca.mudancas(_muda, heroi, escolhida)
 	else:
 		_nome.text = _sem_peca()
@@ -217,14 +229,11 @@ func atualizar() -> void:
 	_por_a_peca()
 	_falta.visible = _falta.text != ""
 	_texto.visible = _texto.visible and _texto.text != ""
-	_vezes = Estilo.letra
-	Estilo.crescer(_direita, _vezes)
-
-
-func _process(_delta: float) -> void:
-	if is_visible_in_tree() and _corpo.visible and _vezes > 0.7 and _coluna.get_combined_minimum_size().y > size.y - FOLGA * 2.0:
-		_vezes -= 0.05
-		Estilo.crescer(_direita, _vezes)
+	_rolo.visible = tem or _miolo.get_child_count() > 0
+	Estilo.crescer(_direita)
+	if not is_same(escolhida, _lida):  # outra peça: lê-se do começo
+		_lida = escolhida
+		_rolo.ao_alto()
 
 
 ## Pede a certeza no lugar do miolo.

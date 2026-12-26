@@ -73,10 +73,27 @@ func teste_material_esquecido_e_acusado() -> void:
 	igual((_jogo.call("sem_aquecer") as Array).size(), 1, "material que não aqueceu")
 	partida.remove_child(no)
 	no.free()
-	Dados.cena("res://elenco/venancio-cardo/peito_t1.glb")
-	igual((_jogo.call("sem_aquecer") as Array).size(), 0, "peça já lida na abertura")
+	Dados.cena("res://elenco/venancio-cardo/corpo.glb")
+	igual((_jogo.call("sem_aquecer") as Array).size(), 0, "corpo já lido na abertura")
 	Som.call("_buscar", "alerta")
 	igual((_jogo.call("sem_aquecer") as Array).size(), 0, "som já lido na abertura")
+	await fechar()
+
+
+## A placa só guarda as peças que ele veste: as cinquenta juntas eram 40 MB de vídeo.
+func teste_peca_despida_sai_da_memoria_e_nao_e_atraso() -> void:
+	await abrir()
+	var ator := ((_jogo.get("partida") as Jornada).frade as Frade).ator
+	ator.equipar("peito", "6")
+	var tinta := (ator._pecas["peito"] as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+	var imagem: WeakRef = weakref(tinta.albedo_texture)
+	tinta = null
+	confere(imagem.get_ref() != null, "vestida, está")
+	igual(_jogo.call("sem_aquecer"), [] as Array[String], "vestir nas telas não é atraso, e o material já aqueceu")
+	ator.equipar("peito", Ator.DE_BAIXO)
+	for i in 3:
+		await get_tree().process_frame
+	confere(imagem.get_ref() == null, "despida, sai")
 	await fechar()
 
 

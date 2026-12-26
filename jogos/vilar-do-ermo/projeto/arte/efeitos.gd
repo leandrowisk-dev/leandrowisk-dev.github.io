@@ -85,9 +85,10 @@ func _ready() -> void:
 	Eventos.vela_apagou.connect(func(onde: Vector3, _n: int, raio: float) -> void:
 		_abrir_onda(onde, raio, 0.32, BRASA)
 		camera.tremer(float(_r["tremor_golpe"])))
-	Eventos.trevas_estrondo.connect(func(onde: Vector3, raio: float) -> void:
-		_soltar("pira", onde + Vector3(0, 0.5, 0))
-		_abrir_onda(onde, raio, 0.5, Color(1.0, 0.72, 0.36))
+	Eventos.trevas_estrondo.connect(func(_o: Vector3, _raio: float) -> void:
+		if _tween_onda:  # o anel da vela de antes: a coroa é do `TrevasAVista`
+			_tween_onda.kill()
+			_onda.hide()
 		frade.ator.congelar(float(_r["congelar_queda_s"]))
 		camera.tremer(float(_r["tremor_do_estrondo"])))
 	Eventos.girou.connect(func(quem: Node3D, raio: float) -> void:

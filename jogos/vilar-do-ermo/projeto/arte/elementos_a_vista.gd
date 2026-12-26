@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Fogo e frio que se veem: línguas de fogo em quem arde, cristais em quem está lento e, na ponta da arma dele, o elemento dela.
 ## A forma diz o elemento, não só a cor. Tudo num desenho só, por mais gente que haja.
 
-const CABEM := 40
+const CABEM := 144
 const FOGO := 0.0
 const FRIO := 1.0
 
@@ -22,13 +22,13 @@ func _ready() -> void:
 		s.code = """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-varying flat vec3 qual;
+varying flat vec4 qual;
 void vertex() {
-	qual = INSTANCE_CUSTOM.xyz;
-	if (qual.x > 2.5) {  // a luz no chão: deitada
+	qual = INSTANCE_CUSTOM;
+	if (qual.x > 2.5 && qual.x < 5.5) {  // a luz, a queimadura e a onda no chão: deitadas
 		VERTEX = vec3(VERTEX.x, 0.0, VERTEX.y - 0.5);
 		MODELVIEW_MATRIX = VIEW_MATRIX * MODEL_MATRIX;
-		MODELVIEW_MATRIX[3].z += 0.15;
+		MODELVIEW_MATRIX[3].z += 0.12 + 0.03 * (qual.x - 3.0);
 	} else {
 	mat4 vira = mat4(INV_VIEW_MATRIX[0], vec4(0.0, 1.0, 0.0, 0.0), INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	vira[0] *= length(MODEL_MATRIX[0].xyz);
@@ -48,6 +48,15 @@ float cristal(vec2 p, float x, float alto, float grossa, float deita) {
 	float meia = grossa * min((1.0 - y) * 1.7, 1.0);
 	return p.y > alto ? -1.0 : 1.0 - abs(p.x - x - deita * y) / max(meia, 0.001);
 }
+float grao(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 h = fract(sin(vec4(dot(i, vec2(12.7, 31.1)), dot(i + vec2(1.0, 0.0), vec2(12.7, 31.1)), dot(i + vec2(0.0, 1.0), vec2(12.7, 31.1)), dot(i + vec2(1.0), vec2(12.7, 31.1)))) * 437.58);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+vec3 brasa(float q) {  // de vermelho fundo a quase branco
+	return mix(mix(vec3(0.72, 0.09, 0.01), vec3(1.0, 0.40, 0.05), smoothstep(0.0, 0.4, q)), vec3(1.0, 0.80, 0.30), smoothstep(0.45, 1.15, q));
+}
 void fragment() {
 	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
 	float d;
@@ -56,6 +65,32 @@ void fragment() {
 		float pulo = 0.1 * sin(TIME * 9.0 + qual.y);
 		d = max(max(lingua(p, -0.42, 0.66 - pulo, 0.34, qual.y), lingua(p, 0.42, 0.6 + pulo, 0.34, qual.y + 2.0)), lingua(p, 0.0, 0.92 + pulo * 0.5, 0.42, qual.y + 4.0));
 		dentro = mix(vec3(1.0, 0.94, 0.74), vec3(1.0, 0.72, 0.22), p.y); borda = vec3(0.92, 0.30, 0.08);
+	} else if (qual.x > 6.5) {  // brasa que sobe; com w, pingo de cera
+		float r = length(UV * 2.0 - 1.0);
+		ALBEDO = mix(brasa(1.15 - r * 0.9), vec3(1.0, 0.93, 0.78), qual.w);
+		ALPHA = (1.0 - smoothstep(0.55, 1.0, r)) * qual.z;
+	} else if (qual.x > 5.5) {  // coluna de chamas: z apaga-a por rasgões, de cima para baixo
+		float q = grao(vec2(p.x * 1.7 + qual.y, p.y * 2.6 - TIME * 5.0)) * 0.65 + grao(vec2(p.x * 4.1 - qual.y, p.y * 6.0 - TIME * 8.5)) * 0.35;
+		float meia = mix(0.78, 0.16, pow(p.y, 1.3)) * (0.7 + 0.3 * smoothstep(0.0, 0.16, p.y));
+		float q2 = 1.0 - abs(p.x + (q - 0.5) * 0.75 * p.y) / meia;
+		float calor = q2 * 1.15 + (q - 0.5) * 1.1 - p.y * 0.5 - (1.0 - qual.z) * (0.35 + 0.9 * p.y + 0.4 * q);
+		ALBEDO = brasa(calor * 1.25);
+		ALPHA = smoothstep(0.0, 0.34, calor) * smoothstep(0.0, 0.14, p.y) * 0.95 * smoothstep(0.0, 0.12, qual.z);
+	} else if (qual.x > 4.5) {  // a onda: beira acesa e o calor atrás dela
+		vec2 v = UV * 2.0 - 1.0;
+		float r = length(v) + (grao(v * 9.0 + qual.y) - 0.5) * 0.07;
+		float beira = smoothstep(0.72, 0.9, r) * (1.0 - smoothstep(0.92, 0.98, r));
+		float atras = smoothstep(0.25, 0.9, r) * (1.0 - smoothstep(0.9, 0.96, r)) * 0.6;
+		ALBEDO = brasa(beira * 0.9 + 0.15);
+		ALPHA = max(beira, atras) * qual.z;
+	} else if (qual.x > 3.5) {  // o chão queimado: z = calor que ainda tem, w = quanto se vê
+		vec2 v = UV * 2.0 - 1.0;
+		float g = grao(v * 6.0 + 3.0);
+		float r = length(v) + (g - 0.5) * 0.28;
+		float veio = (1.0 - smoothstep(0.0, 0.055, abs(grao(v * 8.0 + 11.0 + g) - 0.5))) * smoothstep(0.25, 0.7, grao(v * 13.0));
+		float aceso = max(veio, smoothstep(0.72, 0.9, r) * (0.25 + 0.6 * g)) * qual.z;
+		ALBEDO = mix(vec3(0.035, 0.028, 0.026), brasa(aceso), smoothstep(0.05, 0.4, aceso));
+		ALPHA = (1.0 - smoothstep(0.8, 0.96, r)) * qual.w * (0.4 + 0.25 * g + 0.35 * aceso);
 	} else if (qual.x > 2.5) {
 		float r = length(UV * 2.0 - 1.0);
 		float beira = smoothstep(0.86, 0.95, r) * (1.0 - smoothstep(0.96, 1.0, r));
@@ -109,7 +144,11 @@ func ensaiar(onde: Vector3) -> void:
 	_por(1, onde + Vector3(0.6, 0, 0), 1.0, 0.6, FRIO)
 	_por(2, onde, 0.6, 1.1, TrevasAVista.VELA)
 	_por(3, onde, 2.0, 1.0, TrevasAVista.CHAO)
-	multimesh.visible_instance_count = 4
+	_por(4, onde, 2.0, 1.0, TrevasAVista.QUEIMADO)
+	_por(5, onde, 2.0, 1.0, TrevasAVista.ONDA)
+	_por(6, onde, 1.0, 2.0, TrevasAVista.COLUNA)
+	_por(7, onde + Vector3(0, 1, 0), 0.2, 0.2, TrevasAVista.FAGULHA)
+	multimesh.visible_instance_count = 8
 	show()
 
 
@@ -118,9 +157,9 @@ func descansar() -> void:
 	multimesh.visible_instance_count = 0
 
 
-func _por(i: int, onde: Vector3, largo: float, alto: float, forma: float, fase := i * 1.7, forca := 1.0) -> void:
-	multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(largo, alto, largo if forma == TrevasAVista.CHAO else 1.0)), onde))
-	multimesh.set_instance_custom_data(i, Color(forma, fase, forca, 0))
+func _por(i: int, onde: Vector3, largo: float, alto: float, forma: float, fase := i * 1.7, forca := 1.0, mais := 1.0) -> void:
+	multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(largo, alto, largo if forma >= TrevasAVista.CHAO and forma <= TrevasAVista.ONDA else 1.0)), onde))
+	multimesh.set_instance_custom_data(i, Color(forma, fase, forca, mais))
 
 
 func _process(delta: float) -> void:
@@ -129,8 +168,9 @@ func _process(delta: float) -> void:
 	var n := 0
 	trevas.passo(delta)
 	for p in trevas.pecas():  # primeiro: a luz do chão fica por baixo de quem arde
-		_por(n, p[0], (p[1] as Vector2).x, (p[1] as Vector2).y, p[2], p[3], p[4])
-		n += 1
+		if n < CABEM - 2:
+			_por(n, p[0], (p[1] as Vector2).x, (p[1] as Vector2).y, p[2], p[3], p[4], p[5] if p.size() > 5 else 1.0)
+			n += 1
 	if frade is Frade and is_instance_valid(frade) and frade.vivo():
 		var e := (frade as Frade).comando.heroi.elemento_da_arma()
 		if e != "":

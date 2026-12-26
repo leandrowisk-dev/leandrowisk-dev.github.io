@@ -1565,6 +1565,10 @@ func por_a_recarga(segundos: float) -> void:
 	(partida.frade as Frade).repor_a_ultimate(segundos)
 
 
+func conselho_na_tela() -> String:
+	return hud.conselho()
+
+
 func trevas_a_vista() -> bool:
 	return efeitos._elementos.trevas.mostra()
 

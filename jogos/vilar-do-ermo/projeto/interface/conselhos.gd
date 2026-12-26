@@ -73,6 +73,10 @@ const VENCE_S := 5.0
 ## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
 const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
 var _pedido_em: Dictionary = {}
+## O conselho na tela ({qual, texto}), para o calar quando a hora é do Ofício.
+var _dito: Dictionary = {}
+var _depois_do_estrondo := 0.0
+var _calado := false
 ## O conselho da vida baixa está à espera ou na tela.
 var _da_vida := false
 
@@ -150,6 +154,7 @@ func _ready() -> void:
 	Eventos.heroi_mudou.connect(func() -> void:
 		if jornada and jornada.heroi.ultimate() != "":
 			dizer("trevas"))
+	Eventos.trevas_estrondo.connect(func(_o: Vector3, _r: float) -> void: _depois_do_estrondo = 1.0)
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
 			if int(_habilidades()[h]["nivel"]) == n:
@@ -303,8 +308,33 @@ func _lembrar(o_que: String) -> void:
 		_fila.append(o_que)
 
 
+## Do toque no Ofício de trevas até o fogo do estrondo baixar, a tela é dele: nenhum conselho fala.
+func _e_a_hora_grande(delta: float) -> bool:
+	_depois_do_estrondo = maxf(_depois_do_estrondo - delta, 0.0)
+	var f := jornada.frade as Frade
+	return f != null and (f.faz_o_oficio() or _depois_do_estrondo > 0.0)
+
+
+## Tira o que estava na tela. Se mal se leu, volta à fila.
+func _calar() -> void:
+	if hud and not _dito.is_empty():
+		for ordem: Voz.Ordem in [Voz.Ordem.PERIGO, Voz.Ordem.CONSELHO]:
+			hud.voz.esquecer(ordem, _dito["texto"])
+		if _livre > DURA * 0.6:
+			_fila.push_front(_dito["qual"])
+			_pedido_em[_dito["qual"]] = jornada.tempo
+	_dito = {}
+	_livre = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if jornada == null or jornada.acabou():
+		return
+	var antes := _calado
+	_calado = _e_a_hora_grande(delta)
+	if _calado:
+		if not antes:
+			_calar()
 		return
 	_livre -= delta
 	if _da_vida and not _esta_fraco():  # já bebeu
@@ -330,6 +360,7 @@ func _physics_process(delta: float) -> void:
 		var frase: String = t[0] if no_toque else t[1]
 		if qual == "andar" and no_toque and AlvoDeFora.lado_livre < 0.0:
 			frase = frase.replace("na esquerda", "na direita")
+		_dito = {"qual": qual, "texto": frase}
 		(Eventos.perigo if qual in NA_LUTA else Eventos.aviso).emit(frase, DURA)
 
 

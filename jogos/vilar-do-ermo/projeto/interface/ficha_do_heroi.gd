@@ -26,6 +26,10 @@ var _nome := Estilo.rotulo("", 28)
 var _texto := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
 ## O poder lendário da peça.
 var _poder := Estilo.rotulo("", 23)
+## O que três da mesma armadura dão.
+var _junto := Estilo.rotulo("", 23, Estilo.TEXTO_FRACO)
+## Tudo o que se diz da peça por baixo do nome. O que não cabe rola: a letra não encolhe.
+var _rolo := Rolo.new()
 var _vestir: BotaoToque
 var _trancar: BotaoToque
 ## A largura de cada coisa da linha de cima, deitado. Em pé, encolhem juntas.
@@ -126,11 +130,12 @@ func _montar_bolsa() -> void:
 	baixo.add_child(textos)
 	_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	textos.add_child(_nome)
-	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	textos.add_child(_texto)
+	textos.add_child(_rolo)
 	_poder.name = "Poder"
-	_poder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	textos.add_child(_poder)
+	for l: Control in [_poder, _texto, _muda, _junto]:  # o que decide primeiro
+		if l is Label:
+			(l as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_rolo.dentro.add_child(l)
 	var acoes := VBoxContainer.new()
 	acoes.add_theme_constant_override("separation", 8)
 	baixo.add_child(acoes)
@@ -141,7 +146,9 @@ func _montar_bolsa() -> void:
 	_trancar.name = "Trancar"
 	_trancar.tocado.connect(_trancar_escolhida)
 	acoes.add_child(_trancar)
-	_bolsa.add_child(_muda)
+	_rolo.por_botao_em(acoes)
+	baixo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_bolsa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func abrir(quem: Heroi) -> void:
@@ -232,7 +239,10 @@ func _dizer_a_peca() -> void:
 	_vestir.disabled = _escolha < 0
 	_trancar.disabled = item.is_empty()
 	_trancar.text = "Destrancar" if Itens.trancada(item) else "Trancar"
+	_rolo.ao_alto()
+	_muda.visible = _escolha >= 0
 	TextoDaPeca.mudancas(_muda, heroi, item)
+	TextoDaPeca.por_junto(_junto, heroi, item)
 	TextoDaPeca.por_poder(_poder, heroi, item)
 	if item.is_empty():
 		_nome.text = "Toque numa peça" if not heroi.bolsa.is_empty() else "A bolsa está vazia"
@@ -240,10 +250,7 @@ func _dizer_a_peca() -> void:
 		_texto.text = "Peças caem de quem morre, dos baús e das cidades tomadas."
 		return
 	TextoDaPeca.por_nome(_nome, item)
-	_texto.text = TextoDaPeca.das_linhas(heroi, item)
-	var em_pe := size.y > size.x
-	Estilo.caber_em(_texto, Vector2(400.0 if em_pe else 700.0, (170.0 if em_pe else 114.0) - (0.0 if _poder.text == "" else (64.0 if em_pe else 34.0))))  # peça lendária de oito linhas
-	Estilo.caber_em(_poder, Vector2(400.0 if em_pe else 700.0, 90.0 if em_pe else 60.0))
+	_texto.text = TextoDaPeca.das_linhas(item)
 
 
 func _arrumar() -> void:

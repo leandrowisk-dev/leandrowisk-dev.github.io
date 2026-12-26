@@ -170,10 +170,135 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 			await get_tree().process_frame
 	_mosteiro = null
 	_jornada.queue_free()
+	_jornada = null
 	Estilo.letra = 1.0
 	janela.size = antes
 	janela.content_scale_factor = fator
 	_limpar()
+
+
+## A peça com mais que dizer de quantas podem cair: linhas, poder, nome e conjunto.
+static func a_mais_comprida(encaixe: String) -> Dictionary:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 5
+	var h := Heroi.new()
+	var melhor := {}
+	var maior := 0
+	for i in 400:
+		var item := Itens.sortear(sorte, 60, "lendario", encaixe)
+		var podem := Poderes.itens().keys().filter(func(id: String) -> bool: return Poderes.cabe(id, encaixe))
+		Poderes.por(item, podem[sorte.randi() % podem.size()], 0.77)
+		var n := (TextoDaPeca.das_linhas(item) + Itens.nome(item) + String(TextoDaPeca.do_poder(h, item)[0]) + TextoDaPeca.do_conjunto(h, item)).length()
+		if n > maior:
+			maior = n
+			melhor = item
+	return melhor
+
+
+## Defeito visto na bolsa do celular: numa Lendária com poder e conjunto a letra encolhia até não se ler.
+## A peça mais comprida, na bolsa, no prêmio, na banca, no Ferreiro e no baú: letra inteira, e tudo se alcança.
+func teste_a_peca_mais_comprida_le_se_em_todas_as_telas() -> void:
+	var janela := get_window()
+	var antes := janela.size
+	var fator := janela.content_scale_factor
+	var peito := a_mais_comprida("peito")
+	var tres: Array = [peito, a_mais_comprida("cabeca"), a_mais_comprida("bracos")]
+	confere(TextoDaPeca.das_linhas(peito).length() + String(TextoDaPeca.do_poder(Heroi.new(), peito)[0]).length() > 200 and Poderes.da_peca(peito) != "", "é mesmo comprida")
+	for tela in TELAS:
+		janela.size = tela
+		for letra: float in [1.0, 1.2]:
+			var hud := Hud.new()
+			add_child(hud)
+			var h := Heroi.new()
+			h.nivel = 8
+			hud.heroi = h
+			hud.opcoes.opcoes = Opcoes.new(ARQUIVO)
+			hud.por_letra(letra)
+			for encaixe: String in ["peito", "cabeca", "bracos"]:
+				h.equipado[encaixe] = Itens.feita(encaixe, 10, "aco_do_copista", "raro", {"critico_chance_pct": 2.0, "vida_maxima": 9})
+			var na_bolsa := func(quem: String, aba: String) -> void:
+				_patio(hud, h, quem, aba, 0)
+				h.bolsa[0] = peito
+				h.livro = {}
+				for id: String in Poderes.itens():
+					h.livro[id] = 0.5
+				hud.patio[quem].escolher(peito)
+			var telas := {
+				"bolsa": func() -> void:
+					h.bolsa.assign(tres)
+					hud.ficha.abrir(h)
+					hud.ficha._tocar_na_bolsa(0),
+				"vestida": func() -> void:
+					hud.ficha.abrir(h)
+					hud.ficha._tocar_na_bolsa(0)
+					hud.ficha.vestir_escolhida(),
+				"prêmio": func() -> void: hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "Eram 26. 8 estavam nas casas", 250),
+				"prêmio, folha": func() -> void:
+					hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "", 250)
+					hud.escolha._marcado = 0
+					hud.escolha._ver.disabled = false
+					hud.escolha._abrir_a_folha(),
+				"vender": na_bolsa.bind("aldara", "Vender"),
+				"desmanchar": na_bolsa.bind("rui", "Desmanchar"),
+				"melhorar": na_bolsa.bind("rui", "Melhorar"),
+				"trocar": na_bolsa.bind("rui", "Trocar linha"),
+				"gravar": na_bolsa.bind("rui", "Gravar"),
+				"baú": na_bolsa.bind("bau", "")}
+			for nome: String in telas:
+				hud.descansar()
+				(telas[nome] as Callable).call()
+				for i in 6:
+					await get_tree().process_frame
+				var onde := "%s, letra %.1f, %s, a mais comprida" % [tela, letra, nome]
+				_conferir_textos(hud, onde)
+				for r: Rolo in hud.find_children("*", "Control", true, false).filter(func(c: Node) -> bool: return c is Rolo and (c as Rolo).is_visible_in_tree()):
+					for i in 12:  # o botão leva até o fim do texto
+						if r.sobra() and not r._no_fim():
+							r._virar()
+					await get_tree().process_frame
+					confere(not r.sobra() or r.dentro.get_global_rect().end.y <= r._janela.get_global_rect().end.y + 3.0, "%s: não se chega ao fim" % onde)
+			hud.queue_free()
+			await get_tree().process_frame
+	_mosteiro = null
+	_jornada.queue_free()
+	_jornada = null
+	Estilo.letra = 1.0
+	janela.size = antes
+	janela.content_scale_factor = fator
+	_limpar()
+
+
+## O dedo rola; levantar depois de arrastar não aperta o botão que estava debaixo dele.
+func teste_o_dedo_rola_e_nao_aperta() -> void:
+	var r := Rolo.new()
+	add_child(r)
+	r.size = Vector2(300, 200)
+	var tocou := [0]
+	for i in 8:
+		var b := FichaDoHeroi.botao("Botão", 24, Vector2(200, 60))
+		b.tocado.connect(func() -> void: tocou[0] += 1)
+		r.dentro.add_child(b)
+	for i in 3:
+		await get_tree().process_frame
+	confere(r.sobra() and r.mais.visible, "sobra")
+	var toque := func(em: Vector2, aperta: bool) -> void:
+		var t := InputEventScreenTouch.new()
+		t.position = em
+		t.pressed = aperta
+		get_viewport().push_input(t, true)
+	toque.call(Vector2(100, 100), true)
+	toque.call(Vector2(100, 100), false)
+	igual(tocou[0], 1, "um toque aperta")
+	toque.call(Vector2(100, 100), true)
+	var puxa := InputEventScreenDrag.new()
+	puxa.position = Vector2(100, 20)
+	puxa.relative = Vector2(0, -80)
+	get_viewport().push_input(puxa, true)
+	toque.call(Vector2(100, 20), false)
+	igual(tocou[0], 1, "arrastar não aperta")
+	confere(r._janela.scroll_vertical > 60, "rolou: %d" % r._janela.scroll_vertical)
+	r.queue_free()
+	await get_tree().process_frame
 
 
 ## Uma tela do pátio com a bolsa cheia. `peca`: 0 nenhuma, 1 a primeira (Rara de Poder 20, sem ouro que chegue), 2 a do teto.
@@ -204,12 +329,30 @@ func _patio(hud: Hud, h: Heroi, quem: String, aba: String, peca: int) -> void:
 		t.escolher({"Comprar": _mosteiro.banca.pecas[1], "Recomprar": _mosteiro.banca.vendidas[0]["item"]}.get(aba, h.bolsa[peca - 1]))
 
 
+func _rolo_de(c: Control) -> Rolo:
+	var pai := c.get_parent()
+	while pai is Control and pai is not Rolo:
+		pai = pai.get_parent()
+	return pai as Rolo if pai is Rolo and c != (pai as Rolo).mais else null
+
+
 func _conferir_textos(hud: Hud, onde: String) -> void:
 	var vista := hud.get_viewport().get_visible_rect().grow(1.0)
 	for c: Control in hud.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree() or c.modulate.a == 0.0:
 			continue
 		var r := c.get_global_rect()
+		for qual: String in ["font_size", "normal_font_size"]:
+			if c.has_theme_font_size_override(qual):
+				confere(c.get_theme_font_size(qual) >= Estilo.MENOR, "%s: letra %d em '%s'" % [onde, c.get_theme_font_size(qual), c.name])
+		var rolo := _rolo_de(c)
+		if rolo:  # rola: tem de caber na largura, e o lugar dele na tela
+			confere(vista.encloses(rolo.get_global_rect()) and rolo.size.y >= 89.0, "%s: o que rola sai da tela: %s" % [onde, rolo.get_global_rect()])
+			confere(c == rolo._janela or r.end.x <= rolo.get_global_rect().end.x + 1.0, "%s: '%s' passa da largura do rolo" % [onde, c.name])
+			confere(not rolo.sobra() or rolo.mais.is_visible_in_tree(), "%s: sobra texto e não há 'Ver mais'" % onde)
+			if c is Label:
+				confere((c as Label).get_visible_line_count() >= (c as Label).get_line_count(), "%s: '%s' cortado" % [onde, (c as Label).text.left(30)])
+			continue
 		if c is Label and (c as Label).text != "":
 			var l := c as Label
 			confere(vista.encloses(r), "%s: '%s' sai da tela: %s" % [onde, l.text.left(30), r])
