@@ -8,15 +8,16 @@
     },
     "modelador": {
       "inicio": "2026-12-26T01:58:42+00:00",
-      "estado": "concluido",
-      "nota": "Duas formas, 150 triângulos; marca no alfa",
-      "fim": "2026-12-26T01:59:34+00:00"
+      "estado": "correcao",
+      "nota": "Receita de movimento para o Godot"
     },
     "revisor": {
       "inicio": "2026-12-26T01:59:34+00:00",
-      "estado": "em_andamento",
-      "nota": "Primeira revisão"
+      "estado": "concluido",
+      "nota": "Modelo passa; receita para o jogo a corrigir",
+      "fim": "2026-12-26T02:05:07+00:00"
     }
   },
-  "atualizado": "2026-12-26T01:59:34+00:00"
+  "atualizado": "2026-12-26T02:05:07+00:00",
+  "rodada": 2
 }
