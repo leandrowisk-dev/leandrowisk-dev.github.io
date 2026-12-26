@@ -6,10 +6,9 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-25T23:35:32+00:00",
-      "estado": "concluido",
-      "nota": "Ficha, raridades, Guarda e tiro do Cajado com números fechados",
-      "fim": "2026-12-26T00:38:37+00:00"
+      "inicio": "2026-12-26T08:10:00+00:00",
+      "estado": "em_andamento",
+      "nota": "Ouro, mercador, ferreiro e baú"
     },
     "programador": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -31,8 +30,9 @@
     },
     "testador": {
       "inicio": "2026-12-26T07:47:51+00:00",
-      "estado": "em_andamento",
-      "nota": "Teste completo com música e dificuldade"
+      "estado": "concluido",
+      "nota": "Teste completo sem falha, com música e dificuldade",
+      "fim": "2026-12-26T08:10:00+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -41,5 +41,5 @@
       "fim": "2026-12-26T06:33:42+00:00"
     }
   },
-  "atualizado": "2026-12-26T07:47:51+00:00"
+  "atualizado": "2026-12-26T08:10:00+00:00"
 }
