@@ -590,3 +590,5 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 A afinação do Normal passa para depois da horda, porque a horda muda toda a conta.
 
 **Eventos:** `eventos-diablo4.md` diz a forma e a ordem. A "atividade sem fim" da ordem nova é a primeira da lista: Ondas no adro.
+
+**Horda, usuário 2026-12-26: "hordas como no diablo 4".** Bandos com papéis misturados, que chegam de lados diferentes e caem depressa, um atrás do outro. Não é uma massa única à volta do herói. Os 40 e 60 são tetos técnicos nossos, não números do Diablo.
