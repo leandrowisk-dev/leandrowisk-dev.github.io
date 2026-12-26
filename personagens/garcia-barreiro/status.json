@@ -15,8 +15,8 @@
     "modelador": {
       "inicio": "2026-12-26T08:34:58+00:00",
       "estado": "concluido",
-      "nota": "Miliciano do chuço, cheia e leve",
-      "fim": "2026-12-26T11:51:34+00:00"
+      "nota": "Mancha corrigida",
+      "fim": "2026-12-26T16:29:40+00:00"
     },
     "materiais": {
       "inicio": "2026-12-26T11:51:34+00:00",
@@ -32,10 +32,17 @@
     },
     "revisor": {
       "inicio": "2026-12-26T16:04:58+00:00",
-      "estado": "em_andamento",
-      "nota": "Revisão final"
+      "estado": "concluido",
+      "nota": "Aprovado na rodada 1",
+      "fim": "2026-12-26T16:15:33+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-26T16:29:40+00:00",
+      "fim": "2026-12-26T16:29:40+00:00",
+      "estado": "aprovado",
+      "nota": "Garcia aprovado"
     }
   },
-  "atualizado": "2026-12-26T16:04:58+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-26T16:29:40+00:00",
+  "rodada": 3
 }

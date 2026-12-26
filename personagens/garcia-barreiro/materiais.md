@@ -1,7 +1,8 @@
 # Garcia Barreiro: materiais
 
 Um material opaco, de duas faces, com três mapas: **cor**, **normal** (OpenGL, +Y) e **ORM** (vermelho = oclusão, verde = rugosidade, azul = metal).
-Sem emissão. Atlas de 2048 na cheia e 512 na leve. Malha, normais, UV, triângulos, ossos e pesos dos `.glb` e dos três `.fbx` comparados com os do modelo aprovado: diferença 0.
+Sem emissão. Atlas de 2048 na cheia e 512 na leve. Na entrega da pintura, malha, normais, UV, triângulos, ossos e pesos dos `.glb` e dos três `.fbx` deram diferença 0 para o modelo aprovado. Depois disso só mudou a UV do fundo do fundilho (`acerto_uv.py`), que passou
+para a área escura dele, com a máscara da calça; as imagens são as mesmas.
 Fotos em `materiais.png` (primeira faixa, antes e depois a 42°; segunda, quatro variações); ao lado do Soeiro, do Egas e do Brás em `tamanho_jogo.png`. Origem das texturas em `licencas.md`.
 
 ## Superfícies (medidas no mapa da cheia; rugosidade = p5 / mediana / p95)
@@ -68,15 +69,19 @@ A máscara importa-se como dado, sem compressão com perdas. O shader do Godot e
 Pintada de novo a 512, a partir da malha leve: sem trama nem pesponto, com costura mais larga e mais clara, laços de tinta e fio do chuço que ocupa um ponto inteiro. A sobrancelha é uma sombra larga na testa que une os bocados da malha.
 
 ## Tamanhos (bytes)
-| Arquivo | Antes | Agora |
-|---|---:|---:|
-| `garcia-barreiro.glb` | 2 449 780 | 4 114 144 |
-| `garcia-barreiro.fbx` | 9 567 452 | 4 114 700 |
-| `garcia-barreiro_mixamo.fbx` | 9 553 868 | 4 101 180 |
-| `garcia-barreiro_leve.glb` | 435 268 | **486 860** |
-| `garcia-barreiro_leve.fbx` | 850 412 | 532 140 |
+Com a pintura final e as sete ações:
 
-Ainda sem as ações: sobram ~700 KB na leve até 1,2 MB.
+| Arquivo | Bytes |
+|---|---:|
+| `garcia-barreiro.glb` | 4 553 892 |
+| `garcia-barreiro.fbx` | 7 388 508 |
+| `garcia-barreiro_mixamo.fbx` (sem ações) | 4 101 180 |
+| `garcia-barreiro_leve.glb` | **830 496** |
+| `garcia-barreiro_leve.fbx` | 3 806 012 |
+| `garcia-barreiro_mascara.png` | 139 801 |
+| `garcia-barreiro_leve_mascara.png` | 22 168 |
+
+A leve sem as ações tinha 486 860. Sobram ~370 KB até 1,2 MB.
 
 ## Reaplicar ou trocar
 ```
@@ -87,7 +92,7 @@ python3 personagens/camponeses/comum/materiais.py aplicar garcia-barreiro leve  
 python3 personagens/garcia-barreiro/materiais.py  mascara leve                    # depois de `pintar`, sem `rapido`
 ```
 O mesmo com `cheia` (a base dela ocupa ~1 GB). As cores estão em `GIBAO`, `FAIXA`, `LINHO`, `BUREL`, `REMENDO`, `COURO` e `FERRO`; as variações, em `ALVOS`; a compressão da leve, em `QUALI`.
-O `modelo.py` regrava os arquivos e as imagens com o atlas provisório: depois dele, rode `aplicar`.
+O `modelo.py` regrava os arquivos e as imagens com o atlas provisório: depois dele, rode `aplicar` e, para as ações e a UV do fundilho, o `exportar` do `animacao.py`.
 
 ## Limites
 Da malha (não mudei):
@@ -100,5 +105,4 @@ Da pintura:
 - **Leve, remendos:** manchas escuras sem ponto à vista.
 - **Barba por fazer:** muito discreta; na leve quase não se vê.
 - **`silhueta.png`** é a do modelo aprovado: a forma não mudou.
-- **`design.json`**, bloco `variacoes`, ainda tem os tons e as peças de trocar antigos: vale a secção 6 do `design.md`.
-- Nada foi visto no Godot, com mipmaps, nem em movimento.
+- As sete ações foram vistas em three.js, com mipmaps. As variações de cor em movimento e o Godot, não.

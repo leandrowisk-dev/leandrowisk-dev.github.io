@@ -5,7 +5,7 @@ Regravar os avulsos: `python3 personagens/garcia-barreiro/props.py`. Folha: `...
 
 | Função | Osso | Triângulos cheia / leve | Teto do design | Materiais |
 |---|---|---|---|---|
-| `gorro` | `sec_gorro` | **460** / **108** | 500 / 120 | `ferro` |
+| `gorro` | `Head` | **460** / **108** | 500 / 120 | `ferro` |
 | `chuco` | `sec_arma` | **384** / **40** | 450 / 130 | `freixo`, `ferro` |
 
 Avulsos: `props/gorro.glb`, `props/chuco.glb` e os `_leve`.
@@ -13,19 +13,19 @@ Avulsos: `props/gorro.glb`, `props/chuco.glb` e os `_leve`.
 ## Uso
 ```python
 import props as PR
-p["gorro"] = MO.de_prop(PR.gorro(versao), c, "sec_gorro", PR.matriz_gorro((0, 0, 1694)), PR.pintor_gorro)
+p["gorro"] = MO.de_prop(PR.gorro(versao), c, "Head", pecas.matriz_gorro(), PR.pintor_gorro)      # posição e escala finais: pecas.py
 p["chuco"] = MO.de_prop(PR.chuco(versao), c, "sec_arma", b["sec_arma"].matrix_local, PR.pintor_chuco)
 PR.matriz_na_pose(), PR.matriz_na_tpose(palma)             # chuço -> mundo; o pé fica em (-400, -91, 2)
 ```
 
 ## Eixos e pegas
-**Gorro:** origem = meio da beira, no pivô `sec_gorro`; eixos do mundo, -Y = frente. **A forma é igual à frente e atrás:** o jogo pode girá-lo 180°.
+**Gorro:** origem = meio da beira; eixos do mundo, -Y = frente. Vai com o osso `Head`, sem osso próprio: a forma é igual à frente e atrás, mas o jogo não o pode girar.
 **Chuço:** origem = eixo da haste no centro da palma direita parada (s 1060); +Z para o ferro; +X = face larga da folha, para a frente na pose.
 
 | Pega | Direita, s (z local) | Esquerda, s (z local) | Ø |
 |---|---|---|---|
 | parada, andar, correr | 1060 (0) | | 32 |
-| `attack` | 620 (-440) | 1180 (120) | 33; 31 |
+| `attack` | 620 (-440) | 1360 (300) no aviso, 1010 (-50) no acerto | 33; 30 a 32 |
 | `alert` | 620 (-440) | 1200 (140) | 33; 31 |
 
 ## Medidas na malha cheia
@@ -44,5 +44,5 @@ PR.matriz_na_pose(), PR.matriz_na_tpose(palma)             # chuço -> mundo; o 
 - `ferrugem` é pintada dentro de `ferro` (metal quase 0, rugosidade 0,90).
 
 ## Avisos
-- Folga de 8 do gorro à cabeça: falta medir quando houver corpo. A mossa mais funda não entra na chapa (é relevo pintado).
+- A posição e a escala do gorro no corpo pronto estão em `modelo.md` (desvios do design). A mossa mais funda não entra na chapa (é relevo pintado).
 - Na leve, cravos, nervura e aba de dentro ficam só na pintura.

@@ -72,7 +72,7 @@ Nó achatado de 70 × 50 em z 960; duas pontas, de 230 e 170, em `sec_faixa`. Ap
 ### Gorro de ferro
 Calota de uma chapa só, **205 × 236, 105 de altura, beira nivelada em z 1694**, sem aba, sem bico e sem crista. Borda dobrada de 5. ~0,9 kg (estimado).
 **Quatro mossas** rasas, Ø 30 a 45, fundo de 4: duas à frente à direita, uma atrás à esquerda, uma no alto. Ferrugem junto à borda e no fundo das mossas.
-A forma é igual à frente e atrás: assim o jogo gira-o 180° e as mossas mudam de lugar (seção 6).
+A forma é igual à frente e atrás, mas o gorro vai preso à cabeça (`Head`) e as mossas estão pintadas: são as mesmas em todos, e o jogo não o gira.
 
 ### Gola: não repetir a fresta
 `cabeca_pano.Gola`, na cor da touca, por dentro da gola do gibão: fundo de 45, entra até 30, pele escondida recuada 6. **Fica na malha.**
@@ -151,7 +151,7 @@ Ocupa 0,76 m de lado e 200 à frente.
 30 quadros por segundo; tempo do quadro q = (q - 1) / 30.
 | Ação | Quadros | Segundos | Corpo | Chuço |
 |---|---|---|---|---|
-| `idle-loop` | 90 | 2,97 | **os pés não mexem.** Respira; no 40 aperta os dedos na haste; no 60 enterra o calcanhar direito | cravado |
+| `idle-loop` | 90 | 2,97 | **os pés não mexem.** Respira; no 38 abre e torna a apertar os dedos na haste; no 61 enterra o calcanhar direito | cravado |
 | `walk-loop` | 31 | 1,00 | passo de 560, pesado, pés abertos 260, tronco sem balanço; a esquerda balança 15° | a prumo, 60 acima do chão |
 | `run-loop` | 21 | 0,67 | passo de 800, tronco 12° à frente, ombros fechados | inclinado 35°, ponta à frente e alta: no 1, palma (-340, -5, 1005), ponta a y -373, z 1626; pé a y +538, z 98 |
 | `attack` | 46 | 1,50 | ver abaixo | |
@@ -227,12 +227,11 @@ Se não couber no orçamento, **sai do design**, não fica só no papel.
 | Encolhe o queixo e responde | `hit` de 0,37 s, sem mover os pés | |
 
 ## Orçamento
-| | Malha base | Mais pesado à vista | Tudo o que está no arquivo |
-|---|---|---|---|
-| Cheia | 10 250 | 11 250 | 11 700 de 18 000 |
-| Leve | 2 810 | 3 070 | 3 200 de 5 000 |
-
-Cada peça ligada é uma chamada de desenho a mais: aqui, uma ou duas.
+Triângulos do modelo entregue. Tudo numa malha só, com um material: uma chamada de desenho.
+| | Entregue | Limite |
+|---|---|---|
+| Cheia | 17 514 | 18 000 |
+| Leve | 4 725 | 5 000 |
 
 ## Notas para o Modelador
 **Essencial, nesta ordem:** cúpula de ferro; bloco claro com riscas; faixa em diagonal; pés abertos; haste reta a prumo.

@@ -6,7 +6,7 @@
     ... animacao.py medir TRAB [ação ...]                                      # régua em todos os quadros, nas duas versões
     ... animacao.py saltos TRAB [ação ...]                                     # quanto cada junta, o chuço e a barra andam por quadro
     ... animacao.py contorno TRAB [ação ...]                                   # quanto muda o contorno a 42 graus, na leve
-    ... animacao.py exportar TRAB MAPAS DESTINO                                # .glb e .fbx, cheia e leve, com as ações
+    ... animacao.py exportar TRAB MAPAS DESTINO                                # .glb e .fbx, cheia e leve, com as ações e a UV do fundilho certa (acerto_uv.py)
     ... animacao.py gifs DESTINO TMP [ação ...]                                # animacoes/*.gif, do .glb final: de lado e a 42 graus (_alto)
     ... animacao.py imagens DESTINO TMP                                        # rig_teste.png, do .glb final
     ... animacao.py prova TRAB ação 1,8,18 35/12,90/8 saida.png [versao]       # folha de revisão
@@ -23,6 +23,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(AQUI), str(AQUI.parents[1] / "estudio"), str(AQUI.parent / "camponeses")]
 import numpy as np  # noqa: E402
 
+import acerto_uv  # noqa: E402
 import modelo as X  # noqa: E402
 import pose as PZ  # noqa: E402
 import props as PR  # noqa: E402
@@ -984,3 +985,5 @@ if __name__ == "__main__":
         contorno(sys.argv[2], sys.argv[3:])
     else:
         A.principal(FICHA, sys.argv[1:])
+        if sys.argv[1:2] == ["exportar"] and len(sys.argv) == 6:                # um processo por versão: é ele que grava os arquivos
+            acerto_uv.acertar(sys.argv[4], sys.argv[5])

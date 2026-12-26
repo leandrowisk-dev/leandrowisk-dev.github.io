@@ -8,7 +8,7 @@
 - **Versão leve (a mais usada):** até 5.000 triângulos, uma malha, um material, textura 512, até 64 ossos, `_leve.glb` até 1,2 MB.
 - **Variações:** cor do gibão, touca ou capuz por baixo do gorro, desgaste do ferro e barba, sem mudar a silhueta (ver roteiro).
 - **Ações:** `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `alert`, `death`, sem extras. Todas no lugar, sem sair do ponto. No `hit` os pés não recuam.
-- **Segundo do acerto desejado:** `attack` 0,55 s.
+- **Segundo do acerto desejado:** `attack` 0,55 s; entregue a 0,667 s, por causa da pose de aviso.
 - **Na ficha:** segundo exato do acerto e velocidade de andar e correr em m/s.
 
 ## Regras
@@ -24,3 +24,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-26: cintura corrigida, modelo aprovado pelo Diretor. Segue para a pintura.
 - 2026-12-26: pintura aprovada pelo Diretor. 66 figuras por cor, pela máscara. `design.*` limpo das peças de trocar. Segue para o Animador.
 - 2026-12-26: sete ações entregues e conferidas pelo Diretor na câmera do jogo, e a `death` também de lado: a estocada lê-se como luta, os braços estão inteiros e ele senta mesmo no chão. Pontos fracos aceites: o golpe visto de frente e o fundilho à vista num instante da queda. Segue para o Revisor.
+- 2026-12-26: **aprovado** pelo Revisor na primeira rodada. A mancha avermelhada na queda (oito triângulos com a UV trocada) foi corrigida em `acerto_uv.py` e conferida pelo Diretor. O `_mixamo.fbx` fica com a UV antiga no fundilho: cor certa, só não acompanha a variação da calça.

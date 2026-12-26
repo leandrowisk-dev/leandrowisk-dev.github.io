@@ -26,7 +26,7 @@ Garcia Barreiro, "o Emprestado" — telheiro, ex-soldado do concelho, 38 anos, 1
 - **Soeiro, "o Arreda" (Capataz):** obedece-lhe sem discutir, menos quando a ordem é recuar.
 
 ## O que pode variar entre os iguais
-- **Muda:** cor do gibão (cru, ferrugem, castanho); touca de linho ou capuz de lã por baixo do gorro; mossas e ferrugem do ferro; barba.
+- **Muda:** as cores do gibão, da calça, da touca e do ferro (valores em `materiais.md`). Forma da touca, mossas e barba ficam iguais.
 - **Não muda:** o gorro de ferro, o gibão acolchoado, a faixa e o chuço, porque é por eles que se reconhece a guarda.
 
 ## Âncoras visuais
@@ -37,7 +37,7 @@ Garcia Barreiro, "o Emprestado" — telheiro, ex-soldado do concelho, 38 anos, 1
    todos. A postura é o que o distingue: os outros balançam, ele não.
 
 ## Como luta
-Chuço baixo, passo à frente, estocada curta à barriga (0,55 s), e fica onde chegou. Não recua com o golpe: encolhe o queixo e
+Chuço baixo, passo à frente, estocada curta à barriga (acerta aos 0,67 s), e fica onde chegou. Não recua com o golpe: encolhe o queixo e
 responde. Isso faz dele o muro do grupo e também o mais fácil de cercar, porque não vira costas nem para se salvar.
 
 ## Histórico de correções

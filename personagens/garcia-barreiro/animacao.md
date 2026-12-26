@@ -2,7 +2,7 @@
 
 Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (58 ossos). Descanso em T-pose.
 O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro. Todas ficam no lugar.
-Malha, normais, UV, ossos, pesos, índices, material e imagens dos dois `.glb` conferem valor a valor com os aprovados. O `_mixamo.fbx` é o mesmo.
+Malha, normais, UV, ossos, pesos, índices, material e imagens dos dois `.glb` conferem valor a valor com os aprovados, menos a UV do fundo do fundilho, que o `exportar` acerta (`acerto_uv.py`): 8 triângulos na leve, 13 na cheia. O `_mixamo.fbx` é o mesmo.
 
 | Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
 |---|---|---|---|---|---|
@@ -109,5 +109,6 @@ python3 estudio/inspecionar_glb.py personagens/garcia-barreiro
 - Só uma ação mudou: o nome dela no fim de `resolver`. Se foi o `idle-loop`, resolva todas: as outras saem dele.
 - `SEM_PANO=1` no ambiente salta os panos: serve para ver o corpo depressa. Tire-a antes de resolver a valer.
 - Refazer o modelo apaga as ações: corra depois `materiais.py aplicar` e `exportar`.
+- O `exportar` acaba com o `acerto_uv.py`. Para o correr sozinho sobre arquivos prontos: `python3 $DESTINO/acerto_uv.py $DESTINO`.
 
 As prévias em `animacoes/` sem sufixo são vistas do lado do chuço; as com `_alto`, a 42°. `animacoes/quadros_42.png` tem os quadros-chave das sete ações na leve; `rig_teste.png`, as poses-chave.

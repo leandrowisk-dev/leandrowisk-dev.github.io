@@ -9,7 +9,8 @@ python3 personagens/garcia-barreiro/modelo.py            # cheia, leve, imagens,
 ... modelo.py imagens cheia | leve                       # refaz as imagens sem exportar
 ... modelo.py jogo                                       # só tamanho_jogo.png (precisa das duas versões já renderizadas)
 ```
-**Cuidado:** regrava os `.glb` e `.fbx`. Texturas e ações dos outros setores entram depois dele.
+**Cuidado:** regrava os `.glb` e `.fbx` só com a pintura provisória e sem ações. Depois dele, nesta ordem: `materiais.py` (`base`, `pintar`, `aplicar`) e `animacao.py` (`base`, `resolver`, `exportar`). O `exportar` acerta também a UV do
+fundo do fundilho (`acerto_uv.py`).
 
 ## Números (inspetor: `problemas` vazio nas duas)
 | | Triângulos | Vértices | Atlas | Densidade mediana | Ossos | Influências |
@@ -17,7 +18,8 @@ python3 personagens/garcia-barreiro/modelo.py            # cheia, leve, imagens,
 | Cheia | 17 514 (limite 18 000) | 10 057 | 2048, 58% ocupado | 0,70 px/mm | 52 + 6 | 4, soma 1,0 |
 | Leve | 4 725 (limite 5 000) | 3 152 | 512, 52% ocupado | 0,17 px/mm | 52 + 6 | 4, soma 1,0 |
 
-Uma malha, um material opaco, escala 1. `_leve.glb`: 425 kB. UV: 255 texels repetidos na cheia, 18 na leve. `_mixamo.fbx`: só os 52 ossos.
+Uma malha, um material opaco, escala 1. Com pintura e as sete ações: `.glb` de 4 553 892 bytes, `_leve.glb` de 830 496 (limite 1,2 MB). `_mixamo.fbx`: só os 52 ossos, sem ações.
+UV: 255 texels repetidos na cheia, 18 na leve, fora o fundo do fundilho, que partilha de propósito um canto do próprio fundilho.
 Com o gorro, 1,80 m.
 
 ## Peças
@@ -50,36 +52,35 @@ O gibão afunda 13 por baixo da faixa: sem isso a almofada rompe a lã quando o 
 | `sec_barra_FE`, `sec_barra_TE` | `Hips` | articulação da anca esquerda (112, 3, 966) | frente e costas da folha esquerda |
 | `sec_barra_FD`, `sec_barra_TD` | `Hips` | articulação da anca direita (-112, 3, 966) | frente e costas da folha direita |
 
-## Para a pintura
-- Superfícies no atributo de face `superficie`: `pele`, `olhos`, `cabelo`, `linho`, `gibao`, `gibao__avesso`, `faixa`, `burel`, `couro`, `ferro`, `freixo`. A pintura de agora é provisória, mas costuras, pontos,
-  remendos, ourela, barro, mossas e ferrugem já estão no sítio certo.
-- **Costura:** o escuro tem de cair no vale da malha, e o vinco das pregas no fundo da onda (`Tronco.pregas`, `altura_manga`). `gibao.Tinta` devolve cor e relevo por posição em T-pose e acerta com o canal.
-- **Vinho da faixa:** com a luz do estúdio a base do design lê-se rosada. Já escureci 30% para o vale; peço que confira ao lado do Egas.
-- **Variações de cor:** não gravei máscara. Gibão, faixa e ferro separam-se pelo atributo `superficie`. O ferro do gorro e o do chuço são a mesma superfície: quem fizer a máscara separa-os pelo osso (`Head` ou `sec_arma`).
-- **Barba por fazer:** o relevo provisório faz um xadrez miúdo no pescoço. Deve sair com a pintura final.
+## Pintura
+Já é a final: superfícies, máscara de variação e tamanhos em `materiais.md`. A do `modelo.py` é só um rascunho por baixo.
+- Superfícies no atributo de face `superficie`: `pele`, `olhos`, `cabelo`, `linho`, `gibao`, `gibao__avesso`, `faixa`, `burel`, `couro`, `ferro`, `freixo`.
+- **Costura:** o escuro cai no vale da malha, e o vinco das pregas no fundo da onda (`Tronco.pregas`, `altura_manga`). `gibao.Tinta` devolve cor e relevo por posição em T-pose e acerta com o canal.
+- **Fundo do `fundilho`:** o `modelo.py` deixa-lhe a UV toda num ponto, na borda de outra peça; na leve isso dava uma mancha avermelhada entre as coxas na `death`. O `acerto_uv.py` leva 8 triângulos na leve e 13 na cheia (12 do
+  fundo e 1 do `forro` por dentro dele) para a parte escura do próprio fundilho, onde a máscara é a da calça. Só corrige arquivos já exportados: não abre o Blender.
 
-## Para o Animador
-As poses estão em `pose.POSES`; todas se podem chamar com `c.pecas` montado.
+## Poses e ações
+As ações entregues estão em `animacao.md`. As poses de prova em `pose.POSES` são o ponto de partida delas.
 - **Barra do gibão, a regra:** os `sec_barra_*` nascem na anca e só levam **rotação**. A coxa vai à frente: `F` do lado dela roda o mesmo que ela, `T` fica. Vai atrás: ao contrário. Entre 6° e 20° entra aos poucos.
-  `pose.fim` faz isto e ainda abre até 14° se faltar folga.
-- **Agachado:** `F` com a coxa, `T` a 25%. **Sentado:** `T` a 90%, para se sentar em cima da barra. **Deitado:** `T` a 80%.
-- **Pontas da faixa:** a prumo (`pose.prumo`) e para fora do gibão (`pose.faixa_livre`); no `attack` abrem mais, porque a barra sobe.
+- **Pontas da faixa:** a prumo e para fora do gibão.
 - **Chuço:** `pose.chuco(ps, PR.matriz(palma_mm, direção, s_palma=pega), direita, esquerda)` leva as palmas às pegas e fecha os dedos. Mão vazia: `pose.fecha_vazia`.
-- **Posições provadas** (mm; pega em s a partir do pé da haste):
+- **Posições do chuço nas ações entregues** (mm, lidas no `.glb`; pega em s a partir do pé da haste):
 
   | Ação, quadro | Direita | Esquerda | Pé da haste | Ponta |
   |---|---|---|---|---|
-  | parada | 1060 | punho fechado ao lado | (-415, -91, 2) | (-390, -190, 1779) |
-  | `walk-loop`, contato | 1060 | a mesma | (-415, -91, 62) | (-390, -190, 1839) |
-  | `run-loop`, contato | 1060 | punho à frente | (-355, 508, 118) | (-355, -480, 1599) |
-  | `attack`, 13 | 620 | 1140 | (-437, 833, 953) | (-43, -898, 1074) |
-  | `attack`, 17 e 18 | 620 | 1180 | (-430, 718, 959) | (-30, -1000, 1200) |
-  | `hit` | 1060 | punho fechado | (-415, -91, 2) | (-390, -190, 1779) |
-  | `alert`, 13 | 620 | 1200 | (-930, -312, 940) | (793, -420, 1371) |
-
-- **`attack`, 13:** a haste passa a 31 da anca direita. Mais para dentro, toca no gibão.
+  | `idle-loop`, 1 | 1060 | punho fechado ao lado | (-415, -91, 2) | (-390, -190, 1779) |
+  | `walk-loop`, 1 | 1060 | punho fechado | (-414, -23, 60) | (-394, -149, 1835) |
+  | `run-loop`, 1 | 1060 | punho fechado | (-369, 538, 98) | (-321, -373, 1626) |
+  | `attack`, 8 | 620 | 1360 | (-418, 1033, 1007) | (-200, -733, 1016) |
+  | `attack`, 17 | 620 | 1360 | (-417, 1077, 1006) | (-196, -689, 988) |
+  | `attack`, 21 (acerto) | 620 | 1010 | (-432, 299, 944) | (-12, -1421, 1119) |
+  | `hit`, 3 | 1060 | punho fechado | (-415, -91, 2) | (-362, -76, 1781) |
+  | `alert`, 13 | 620 | 1200 | (-944, -356, 1127) | (818, -468, 1351) |
+  | `death`, 64 | largou | largou | (-372, -116, 18) | (-1903, 792, 34) |
 
 ## Poses testadas (mm; cheia, e leve entre parênteses)
+São as poses de prova do Modelador (`pose.POSES`), de antes das ações: `attack` e `death` mudaram depois. As medidas das ações entregues estão em `animacao.md`.
+
 | Pose | Perna × barra | Tronco × gibão | Haste ao gibão, cheia | Gorro à gola | Queixo à gola |
 |---|---:|---:|---:|---:|---:|
 | parada | 10 (12) | 4 (5) | 157 | 141 | 8 (14) |
@@ -108,14 +109,14 @@ Na leve a distância da haste não serve: a haste só tem vértices nas pontas. 
 - **Quatro `sec_barra_*` a mais:** 58 ossos, e não 55. Só com `Hips` e `UpLeg` a coxa rasgava o lado da barra.
 - **Gorro subido e menor:** beira a z 1707, e não 1694, inclinado 5° para trás, escala 0,895 × 0,97 × 0,885. Na posição do design tapava os olhos. `props.py` ficou como estava.
 - **Ombros:** `pecas.ALVOS` alarga-os, e ajusta também pescoço, olhos e orelhas.
-- **`attack`, 13:** ponta em (-43, -898, 1074), mão esquerda em 1140. Na linha do design a haste entrava no gibão.
-- **Repouso da `death` a 402 de alto,** e não 300: é a barra por cima do joelho direito. O gorro fica a 351.
+- **Repouso da `death` a 396 de alto,** no joelho direito. O alto do gorro fica a 243.
 - **Câmera:** acertei `design.md`, `design.json` e `prompts-imagem.md` para 42° e 11 mm por píxel. A coluna de 100 px passou a ser a escala do jogo.
 
 ## Limites conhecidos
 - **Coxas dobradas a 60° ou mais:** a medida acusa a perna 37 a 50 dentro da barra (coxas, agachado, sentado), e o tronco 49 dentro do gibão no sentado. É a dobra da virilha, onde o pano se amassa em si mesmo. Nas
   imagens nada fura, mas a medida não o prova.
-- **Faixa ao pé da gola:** no `attack` 13 a medida acusa um único vértice da beira da faixa (ombro direito, junto da gola) 15 dentro do gibão. Na imagem não se vê furo.
+- **Faixa ao pé da gola:** na pose de prova `attack` 13 a medida acusa um único vértice da beira da faixa (ombro direito, junto da gola) 15 dentro do gibão. Na imagem não se vê furo.
+- **`_mixamo.fbx`:** o fundo do fundilho ainda tem a UV antiga, num ponto só. A cor lá é castanha escura, sem vermelho; só a máscara de variação não o apanha.
 - **Leve, por cima do nó:** a beira da faixa afasta-se do gibão no lado esquerdo e deixa uma fresta. Já lá estava; no jogo é cerca de um píxel.
 - **Leve, sentado:** duas lascas de gibão com menos de 10 rompem a faixa no ombro direito. No jogo é menos de um píxel.
 - **Leve, de perto:** sobrancelhas partidas, olhos duros, beira da faixa em degraus. Para retrato, use a cheia.
