@@ -1,0 +1,11 @@
+{
+ "_leia": "A gente parada do mosteiro, só o que se vê (mundo/gente_do_mosteiro.gd). Onde está cada um: ouro.json, mosteiro. fala_a_m = chegou a esta distância, faz o gesto uma vez; so_volta_a_falar_a_m = tem de se afastar isto. som_anim_s = instante do gesto, de personagens/mosteiro/animacao.md.",
+ "quem": {
+  "aldara": {"slug": "aldara-tourem", "gesto": "talk"},
+  "rui": {"slug": "rui-fragoso", "gesto": "talk", "som": "malho", "som_anim_s": 0.63}
+ },
+ "mistura_s": 0.14,
+ "fala_a_m": 4.5,
+ "so_volta_a_falar_a_m": 8.0,
+ "some_a_m": 34.0
+}

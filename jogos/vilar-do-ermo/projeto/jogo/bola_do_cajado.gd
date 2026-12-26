@@ -106,8 +106,9 @@ func _ferir(c: Campones, onde: Vector3) -> void:
 	_palco.mirar_em(todos[0], de)
 	for outro in todos:
 		pegos.append(outro)
-		de.ferir_com(outro, de.comando.golpe_em(outro, _vezes * (1.0 if outro == c else float(_regra["em_volta_vezes"])), _critico), _elemento,
-			"golpe" if outro == c else "golpe_em_volta", _critico)
+		var saiu := de.comando.critico_em(outro, _critico)
+		de.ferir_com(outro, de.comando.golpe_em(outro, _vezes * (1.0 if outro == c else float(_regra["em_volta_vezes"])), saiu), _elemento,
+			"golpe" if outro == c else "golpe_em_volta", saiu)
 
 
 ## Quem o estouro pega: o atingido e os mais perto dele, sem atravessar parede.

@@ -378,10 +378,11 @@ func estalar_lacaio(regra: Dictionary, de: Lutador = null) -> int:
 			c.empurrar(fora.normalized() * float(regra["empurra_m"]) * float(c.ficha["empurrao"]))
 			pegos.append(c)
 			var antes := c.vida
-			var valeu := c.apanhar(com.habilidade_em(c, float(regra["dano"]), critico), autor, regra.get("elemento", ""), regra.get("id", ""))
+			var saiu := com.critico_em(c, critico)
+			var valeu := c.apanhar(com.habilidade_em(c, float(regra["dano"]), saiu), autor, regra.get("elemento", ""), regra.get("id", ""))
 			if valeu:
 				(com.quem as Frade).roubar_vida(antes - c.vida, c.global_position)
-			if valeu and critico:
+			if valeu and saiu:
 				Eventos.critico.emit(c)
 			if not c.vivo() and autor == com.quem:
 				com.derrubou()

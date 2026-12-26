@@ -258,7 +258,19 @@ def pa():
     return 0.9 * ruido(0.55, 120, 900) * np.sin(np.pi * np.clip(t / 0.5, 0, 1)) ** 2 + 0.35 * ruido(0.55, 1200, 4200) * queda(0.55, 0.12, 0.12)
 
 
-SONS = [campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
+def malho():
+    """O malho do Rui na bigorna: uma pancada seca e o ferro a cantar."""
+    canto = sum(a * tom(f, 0.8) * queda(0.8, m) for f, a, m in ((1047, 0.8, 0.13), (2637, 0.6, 0.1), (4186, 0.3, 0.05)))
+    return somar(0.85, (0, tom(150, 0.12) * queda(0.12, 0.03)), (0, 0.7 * ruido(0.06, 1200, 6000) * queda(0.06, 0.008)), (0, canto))
+
+
+def moedas():
+    """Meia dúzia de moedas de uma mão para a outra."""
+    return somar(0.5, *[(d, g * (tom(f, 0.16) + 0.5 * tom(f * 1.51, 0.16)) * queda(0.16, 0.03))
+                       for d, f, g in ((0, 2350, 0.6), (0.045, 2790, 0.8), (0.1, 2480, 1.0), (0.14, 3130, 0.7), (0.21, 2640, 0.8), (0.29, 2950, 0.5))])
+
+
+SONS = [malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
         estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 

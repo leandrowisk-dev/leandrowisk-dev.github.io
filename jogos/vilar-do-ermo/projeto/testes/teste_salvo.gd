@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 7, "versão gravada")
+		igual(int(cru["versao"]), 8, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")

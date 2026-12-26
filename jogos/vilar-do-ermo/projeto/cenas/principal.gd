@@ -2,7 +2,7 @@ extends Node3D
 ## O jogo: junta a jornada, câmera, tela e som, e cuida de abrir, pausar, escolher, salvar e continuar.
 ## Métodos sem "_" podem ser chamados pelo robô de testes.
 
-enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, OPCOES, DERROTA }
+enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, OPCOES, DERROTA, PATIO }
 
 const TITULO := "Vilar do Ermo"
 ## Nome de lugar atrasado não serve: ele já está noutro.
@@ -15,6 +15,7 @@ var controle := Controle.new()
 var efeitos := Efeitos.new()
 var sons := SonsDoJogo.new()
 var seta := SetaDoMundo.new()
+var gente: GenteDoMosteiro
 var conselhos := Conselhos.new()
 var mapa: Mapa
 var aquecimento := Aquecimento.new()
@@ -39,6 +40,8 @@ var _venceu := false
 var _cartao := ""
 ## O save era de antes da árvore: ao continuar, abre nela uma vez.
 var _pagina_em_branco := false
+## Com quem ele está a tratar no pátio.
+var _com := ""
 
 
 func _ready() -> void:
@@ -75,6 +78,10 @@ func _ready() -> void:
 		if nome != "pocao_automatica":  # essa é do jogo que ainda vai nascer
 			_aplicar_opcao(nome, opcoes.valor(nome))
 	Eventos.santuario_abriu.connect(_abrir_santuario)
+	Eventos.patio_abriu.connect(abrir_patio)
+	for quem: String in hud.patio:
+		(hud.patio[quem] as TelaDoPatio).fechou.connect(_fechou_o_patio)
+		(hud.patio[quem] as TelaDoPatio).mexeu.connect(_guardar)
 	_escutar()
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
@@ -144,6 +151,8 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	if mapa:
 		hud.remove_child(mapa)
 		mapa.queue_free()
+	if gente:
+		gente.queue_free()
 	partida = Jornada.nova({"salvo": salvo, "dificuldade": dificuldade})
 	partida.meu.bebe_sozinho = roundi(opcoes.valor("pocao_automatica"))
 	_oferta = []
@@ -152,6 +161,9 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
 	add_child(partida)
+	gente = GenteDoMosteiro.new(partida)
+	gente.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(gente)
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_coluna.frade = partida.frade
 	hud.da_flecha.frade = partida.frade
@@ -474,7 +486,7 @@ func _abrir_escolha() -> void:
 		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
 	if p.has("itens"):
-		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao)
+		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)))
 	else:
 		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"], p.get("de_novo", false))
 
@@ -485,6 +497,31 @@ func _abrir_santuario(opcoes: Array[String]) -> void:
 	_no_santuario = opcoes
 	_parar(Fase.ESCOLHA, false)
 	hud.escolha.abrir_santuario(opcoes)
+
+
+# --- o pátio do mosteiro ---
+
+## A tela de quem está ao pé dele ("aldara", "rui", "bau"). Cobre tudo: não paga o mundo por baixo.
+func abrir_patio(quem: String) -> void:
+	if fase != Fase.JOGANDO or partida.acabou():
+		return
+	_com = quem
+	_parar(Fase.PATIO, false)
+	get_viewport().disable_3d = true
+	(hud.patio[quem] as TelaDoPatio).abrir(partida.heroi, partida.mosteiro, partida.mosteiro.receber(quem) if quem in Mosteiro.GENTE else "")
+
+
+func _fechar_patio() -> void:
+	(hud.patio[_com] as TelaDoPatio).fechar_tela()
+
+
+func _fechou_o_patio() -> void:
+	get_viewport().disable_3d = false
+	_comecar()
+	_guardar()
+	if _com in Mosteiro.GENTE:
+		Eventos.aviso.emit(TextosDoMosteiro.FALAS[_com]["fechar"], 3.5)
+	_com = ""
 
 
 func _escolheu_cartao(i: int) -> void:
@@ -545,6 +582,10 @@ func _process(delta: float) -> void:
 	if fase == Fase.OPCOES:
 		if Input.is_action_just_pressed("pausar"):
 			_fechar_opcoes()
+		return
+	if fase == Fase.PATIO:
+		if Input.is_action_just_pressed("pausar"):
+			_fechar_patio()
 		return
 	for par: Array in [["pausar", Fase.PAUSA, _pausar, _comecar], ["mapa", Fase.MAPA, _abrir_mapa, _fechar_mapa], ["bolsa", Fase.FICHA, _abrir_ficha, _fechar_ficha]]:
 		if Input.is_action_just_pressed(par[0]):
@@ -968,6 +1009,54 @@ func chamar_chefe(id: String) -> void:
 	c._chamar_chefe()
 	partida.levar_para(c.chefes.posto + Vector3(0, 0, 6.0))
 	c.chefes.montar()
+
+
+## Ao pé de "aldara", "rui" ou "bau", do lado da câmera.
+func ir_ao_patio(quem: String) -> void:
+	partida.comecou = true
+	var c := partida.mosteiro.onde(quem) + Vector3(0, 0, 1.3)
+	por_em(c.x, -c.z)
+
+
+## Para fotografar a queda: a tela não escurece.
+func sem_escurecer() -> void:
+	hud._preto.self_modulate.a = 0.0
+
+
+func dar_ouro(quanto_ouro: int, quanto_ferro: int) -> void:
+	partida.heroi.ouro = int(quanto_ouro)
+	partida.heroi.ferro = int(quanto_ferro)
+
+
+func ouro() -> int:
+	return partida.heroi.ouro
+
+
+func ferro() -> int:
+	return partida.heroi.ferro
+
+
+func pecas_no_bau() -> int:
+	return partida.heroi.bau.size()
+
+
+## Alguma linha paga e ainda por escolher.
+func a_escolher() -> bool:
+	return (partida.heroi.bolsa + partida.heroi.equipado.values()).any(func(i: Dictionary) -> bool: return not Oficina.a_escolher(i).is_empty())
+
+
+## Toca na primeira linha que se pode trocar da peça na bancada.
+func primeira_linha() -> void:
+	var t: TelaDoRui = hud.patio["rui"]
+	t._linha = Oficina.trocaveis(t.escolhida)[0]
+	t.atualizar()
+
+
+## Uma armadura inteira no corpo, de verdade: com as linhas dela.
+func vestir_armadura(familia: String) -> void:
+	for e: String in Itens.ENCAIXES:
+		if e != "arma":
+			dar_familia(e, familia, 20)
 
 
 func dar_peca(encaixe: String, poder: int, raridade: String) -> void:

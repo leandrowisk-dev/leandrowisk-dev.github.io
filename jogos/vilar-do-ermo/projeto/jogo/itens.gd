@@ -1,12 +1,15 @@
 class_name Itens
 extends RefCounted
-## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, familia, poder, raridade, fixa, extras, elemento}.
+## Peças: sorteio, nome, texto e valor. Uma peça é só um dicionário {encaixe, familia, poder, raridade, fixa, extras, elemento, trancada}.
 ## `familia` diz o nome, o visual e, na arma, o tipo de golpe (dados/familias.json). `poder` vai de 10 a 60 e não muda o visual.
-## `fixa` e `extras` guardam os números já arredondados: são os que valem e os que se mostram, e a peça guardada nunca muda.
+## `fixa` e `extras` guardam os números já arredondados: são os que valem e os que se mostram. Só o Ferreiro lhes mexe (`Oficina`), que
+## junta à peça {de, melhorias, ferro, trocas, linha_trocada, a_escolher}. O que falta ali vale zero, e `de`, o que ela tem.
 
 const ENCAIXES: Array[String] = ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]
 const DO_ELEMENTO := {"fogo": "O 2º golpe queima", "frio": "O 2º golpe atrasa"}
 const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam"}
+## Quem sorteia sem dizer quantas cidades já tomou recebe de tudo.
+const COM_TODAS := 99
 
 ## O maior Poder que cai com `n` conquistas feitas.
 static func teto_da_queda(n: int) -> int:
@@ -20,30 +23,53 @@ static func poder_da_queda(sorte: RandomNumberGenerator, n: int) -> int:
 	return maxi(teto_da_queda(n) - int(_a_parte(sorte, "poder") * int(r["cai_ate_abaixo"])), int(r["de"]))
 
 
-static func sortear(sorte: RandomNumberGenerator, poder: int, minima := "comum", encaixe := "") -> Dictionary:
+## `cidades` = quantas já tomou: há armaduras que só caem depois da primeira.
+static func sortear(sorte: RandomNumberGenerator, poder: int, minima := "comum", encaixe := "", cidades := COM_TODAS) -> Dictionary:
 	var onde := encaixe if encaixe != "" else ENCAIXES[sorte.randi() % ENCAIXES.size()]
-	var rara := _raridade(sorte, minima)
+	return de_raridade(sorte, onde, poder, _raridade(sorte, minima), "", cidades)
+
+
+## Uma peça sorteada, com encaixe e raridade certos. Sem `da_familia`, uma das que caem.
+static func de_raridade(sorte: RandomNumberGenerator, onde: String, poder: int, rara: String, da_familia := "", cidades := COM_TODAS) -> Dictionary:
 	var regra: Dictionary = _p()["raridades"][rara]
 	var extras := {}
-	var todas: Array = (_p()["linhas"] as Dictionary).keys().filter(func(k: String) -> bool: return onde in _p()["linhas"][k].get("sai_em", []))
+	var todas := linhas_de(onde)
 	for i in int(regra["linhas"]):
 		var qual: String = todas.pop_at(sorte.randi() % todas.size())
-		var entre := faixa(qual, poder)
-		extras[qual] = _arredondar(qual, lerpf(entre.x, entre.y, sorte.randf_range(float(regra["sorte_minima"]), 1.0)))
+		extras[qual] = sortear_linha(sorte, qual, poder, rara)
 	var da_fixa: Array = _p()["sorte_da_linha_fixa"]
-	var item := feita(onde, poder, _familia(sorte, onde), rara, extras, lerpf(da_fixa[0], da_fixa[1], _a_parte(sorte, "fixa")))
+	var item := feita(onde, poder, da_familia if da_familia != "" else _familia(sorte, onde, cidades), rara, extras, lerpf(da_fixa[0], da_fixa[1], _a_parte(sorte, "fixa")))
 	var r: Dictionary = Dados.tabela("elementos")["arma"]
 	if onde == "arma" and _a_parte(sorte, "elemento") < float(r["chance"]):
 		item["elemento"] = r["um_de"][int(_a_parte(sorte, "qual") * (r["um_de"] as Array).size())]
 	return item
 
 
+## As linhas que podem sair num encaixe.
+static func linhas_de(encaixe: String) -> Array:
+	return (_p()["linhas"] as Dictionary).keys().filter(func(k: String) -> bool: return encaixe in _p()["linhas"][k].get("sai_em", []))
+
+
+static func sortear_linha(sorte: RandomNumberGenerator, qual: String, poder: int, rara: String) -> float:
+	var entre := faixa(qual, poder)
+	return arredondar(qual, lerpf(entre.x, entre.y, sorte.randf_range(float(_p()["raridades"][rara]["sorte_minima"]), 1.0)))
+
+
 ## Uma peça com estes dados e as linhas fixas da família dela. `sorte` = de 0,9 a 1,1; a armadura não varia.
 static func feita(encaixe: String, poder: int, da_familia: String, rara := "comum", extras := {}, sorte := 1.0) -> Dictionary:
-	var regra: Dictionary = familias(encaixe)[da_familia]["linha"] if encaixe == "arma" else _p()["fixas"][encaixe]
+	var do_encaixe: Dictionary = {} if encaixe == "arma" else _p()["fixas"][encaixe]
+	var propria := encaixe == "arma" or (_p()["fixas_de"] as Dictionary).has(da_familia)
+	var linha_dela: Dictionary = do_encaixe
+	if propria:
+		linha_dela = familias(encaixe)[da_familia]["linha"] if encaixe == "arma" else _p()["fixas_de"][da_familia][encaixe]
+	var da_peca := {}
+	for campo: String in linha_dela:
+		da_peca[campo] = float(linha_dela[campo]) * (sorte if propria or campo != "armadura" else 1.0)
+	if propria and do_encaixe.has("armadura"):  # o Arreio dá armadura por ser peito e por ser Arreio: soma
+		da_peca["armadura"] = float(da_peca.get("armadura", 0.0)) + float(do_encaixe["armadura"])
 	var fixa := {}
-	for campo: String in regra:
-		fixa[campo] = _arredondar(campo, float(regra[campo]) * poder / 10.0 * (1.0 if campo == "armadura" else sorte))
+	for campo: String in da_peca:
+		fixa[campo] = arredondar(campo, float(da_peca[campo]) * poder / 10.0)
 	return {"encaixe": encaixe, "familia": da_familia, "poder": poder, "raridade": rara, "fixa": fixa, "extras": extras}
 
 
@@ -53,16 +79,17 @@ static func faixa(campo: String, poder: int) -> Vector2:
 	return Vector2(f[0], f[1]) * (0.6 + 0.02 * poder)
 
 
-static func _arredondar(campo: String, v: float) -> float:
+## Com as casas da linha, e nunca zero.
+static func arredondar(campo: String, v: float) -> float:
 	var passo := pow(10.0, -int(_p()["linhas"][campo]["casas"]))
 	return maxf(snappedf(v, passo), passo)
 
 
 ## Uma das famílias que caem neste encaixe. Na arma, primeiro o tipo.
-static func _familia(sorte: RandomNumberGenerator, encaixe: String) -> String:
+static func _familia(sorte: RandomNumberGenerator, encaixe: String, cidades: int) -> String:
 	var todas := familias(encaixe)
 	var tipo := "pa" if _a_parte(sorte, "pa") < float(Dados.tabela("elementos")["arma"]["parte_de_pa"]) else "cajado"
-	var caem := todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and (encaixe != "arma" or todas[id]["tipo"] == tipo))
+	var caem := todas.keys().filter(func(id: String) -> bool: return todas[id]["cai"] and cidades >= int(todas[id].get("desde_cidades", 0)) and (encaixe != "arma" or todas[id]["tipo"] == tipo))
 	return caem[int(_a_parte(sorte, "familia") * caem.size())]
 
 
@@ -114,7 +141,7 @@ static func premio(sorte: RandomNumberGenerator, n: int) -> Array[Dictionary]:
 	var encaixes := ENCAIXES.duplicate()
 	var saida: Array[Dictionary] = []
 	for i in int(regra["escolhe_1_de"]):
-		saida.append(sortear(sorte, poder, regra["raridade_minima"], encaixes.pop_at(sorte.randi() % encaixes.size())))
+		saida.append(sortear(sorte, poder, regra["raridade_minima"], encaixes.pop_at(sorte.randi() % encaixes.size()), n))
 	return saida
 
 
@@ -134,9 +161,9 @@ static func valor(item: Dictionary, campo: String) -> float:
 	return float((item["fixa"] as Dictionary).get(campo, 0.0)) + float((item["extras"] as Dictionary).get(campo, 0.0))
 
 
-static func vale_em_xp(item: Dictionary) -> int:
-	var b: Dictionary = _r()["bolsa"]
-	return roundi(float(b["desfazer_xp_a_cada_10_de_poder"]) * int(item["poder"]) / 10.0) * int(b["desfazer_vezes_por_raridade"][item["raridade"]])
+## Trancada, não se vende nem se desmancha.
+static func trancada(item: Dictionary) -> bool:
+	return item.get("trancada", false) == true
 
 
 ## "Lanterna dos Mortos", "Pá de Coveiro de geada", "Capuz do Copista".
@@ -176,7 +203,7 @@ static func linhas(item: Dictionary, com_faixa := false) -> Array[String]:
 			saida.append(linha(campo, item["extras"][campo]))
 			if com_faixa and _p()["linhas"][campo].has("faixa"):
 				var f := faixa(campo, int(item["poder"]))
-				saida[-1] += " (%s a %s)" % [numero(_arredondar(campo, f.x)), numero(_arredondar(campo, f.y))]
+				saida[-1] += " (%s a %s)" % [numero(arredondar(campo, f.x)), numero(arredondar(campo, f.y))]
 	if item.has("elemento"):
 		saida.append(DO_ELEMENTO[item["elemento"]])
 	if DO_TIPO.has(tipo(item)):
@@ -240,7 +267,7 @@ static func de_linhas_velhas(velha: Dictionary) -> Dictionary:
 		for campo: Variant in velha[monte]:
 			if g["convertidas"].has(campo):
 				var v := faixa(g["convertidas"][campo], int(velha["poder"])) if velha.get("poder") is float or velha.get("poder") is int else Vector2.ZERO
-				novas[g["convertidas"][campo]] = _arredondar(g["convertidas"][campo], (v.x + v.y) / 2.0)
+				novas[g["convertidas"][campo]] = arredondar(g["convertidas"][campo], (v.x + v.y) / 2.0)
 			else:
 				novas[g["linhas"].get(campo, campo)] = velha[monte][campo]
 		velha[monte] = novas

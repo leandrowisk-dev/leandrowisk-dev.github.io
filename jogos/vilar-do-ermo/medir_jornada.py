@@ -35,6 +35,7 @@ p.add_argument("--dificuldade", default="normal", help="facil, normal ou dificil
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
 p.add_argument("--ajuste", default="", help="experimento: lacaio/dano:6,rpg:mundo:dificuldade/dano_por_forca:0.1,defesas:casal/ligada:false")
 p.add_argument("--lugares", default="0", help="0 = passa reto; 1 = faz as sete atividades; ou ids separados por vírgula")
+p.add_argument("--gasta", default="1", help="0 = o piloto nunca vai ao mosteiro gastar")
 p.add_argument("--lote", type=int, default=2)
 p.add_argument("--guarda", default="", help="arquivo para guardar as jornadas cruas")
 p.add_argument("--detalhe", action="store_true")
@@ -47,7 +48,7 @@ def lote(tarefa):
     nome = f"{a.dificuldade}{a.build}{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}"], saida / f"{nome}.log", 500, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", "--rasto=1", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}", f"--gasta={a.gasta}"], saida / f"{nome}.log", 500, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -122,6 +123,12 @@ for o in ordens:
     print("  poções por cidade:", ", ".join(f"{NOMES[c]} {st.mean(sum(g[1].startswith(NOMES[c]) for g in j['goles']) for j in js):.1f}" for c in o), f"; fora delas {st.mean(sum(g[1].split()[0] in ('campo', 'coluna') for g in j['goles']) for j in js):.1f}; "
           f"ao chegar ao chefe tem 1 ou mais em {sum(n >= 1 for j in js for n in j['no_chefe'].values())} de {sum(len(j['no_chefe']) for j in js)}")
     print(f"  mana: sem para o Estilhaço em {100 * sum(j['em_luta'][1] for j in js) / sum(j['em_luta'][0] for j in js):.0f}% da luta; por jornada:", {k: round(st.mean(j['fez'][k] for j in js)) for k in js[0]['fez']})
+    ganhos = sorted(j["ouro"]["ganho"] for j in js)
+    print(f"  ouro ganho: mediana {st.median(ganhos):.0f} (de {ganhos[0]} a {ganhos[-1]}); até cada cidade:", {c: round(st.median(j["ouro"]["por_cidade"][NOMES[c]] for j in js if NOMES[c] in j["ouro"]["por_cidade"])) for c in o if any(NOMES[c] in j["ouro"]["por_cidade"] for j in js)},
+          "; sobra", round(st.median(j["ouro"]["resta"] for j in js)), "de ouro e", round(st.median(j["ouro"]["ferro"] for j in js)), "de Ferro")
+    print("  no pátio, por jornada:", {k: round(st.mean(j["ouro"]["patio"][k] for j in js), 1) for k in js[0]["ouro"]["patio"]})
+    print(f"  Poder vestido ao fim: {st.mean(st.mean(j['equip']) for j in js if j['equip']):.1f} em {st.mean(len(j['equip']) for j in js):.1f} peças; mortes até tomar:",
+          {c: round(st.mean(j["ouro"]["mortes_ate"].get(NOMES[c], j["mortes"]) for j in js), 2) for c in o})
     print("  mortes por jornada, mediana e todas:", st.median(j['mortes'] for j in js), sorted(j['mortes'] for j in js), "; maior espera sem ninguém cair:", sorted((j['espera'] for j in js), key=lambda e: -e[0])[:3])
     for j in js:
         if j["travou"]:

@@ -1,5 +1,6 @@
 """
-Copia do livro para o jogo só o que a leva de agora usa: a árvore (com o texto e os números das variações) e as builds prontas.
+Copia do livro para o jogo só o que a leva de agora usa: a árvore (com o texto e os números das variações), as builds prontas, as linhas das
+peças e tudo o que é ouro, Ferro, loja e baú (ouro.json).
 
     python3 jogos/vilar-do-ermo/projeto/testes/copiar_do_livro.py [--conferir]
 
@@ -65,20 +66,22 @@ ATRIB, PECAS, ARMAD = ler("comum/jogo/atributos.json"), ler("comum/jogo/pecas.js
 linhas = {}
 for id_, x in PECAS["extras"].items():
     if x["etapa"] == ETAPA:
-        linhas[id_] = {"nome": x.get("nome_ate_haver_ouro", x["nome"]), "texto": x["texto"].replace(" e ouro", ""), "casas": x["casas"], "faixa": x["faixa"],
+        linhas[id_] = {"nome": x["nome"], "texto": x["texto"], "casas": x["casas"], "faixa": x["faixa"],
                        "sai_em": [e for e in x["sai_em"] if e not in ("anel", "amuleto")]}
 linhas["reducao_dano_pct"] = {"nome": "Menos dano", "texto": "{v}% menos dano recebido", "casas": 1}
 for id_, x in PECAS["da_peca_guardada"]["so_guardada"].items():
     linhas[id_] = x | {"casas": 0}
-# A linha fixa de cada encaixe é a das cinco armaduras de chapa e couro; as do Linho do Claustro são da etapa 2.
+# A linha fixa de cada encaixe é a das cinco armaduras de chapa e couro; as do Linho do Claustro são da etapa 2, e as da B3 têm as suas.
 da_peca = {}
 for encaixe, familia in ARMAD["itens"]["couro_do_coveiro"]["pecas"].items():
     da_peca[encaixe] = ARMAD["itens"][familia]["por_nivel"] | {"armadura": ARMAD["armadura_por_encaixe"][encaixe]}
+das_familias = {id_: {encaixe: ARMAD["itens"][familia]["por_nivel"] for encaixe, familia in x["pecas"].items()} for id_, x in ARMAD["itens"].items() if x.get("etapa") == "B3" and x["o_que"] == "armadura"}
+com_3 = {id_: x["com_3"] for id_, x in ARMAD["itens"].items() if x["o_que"] == "armadura"}
 F = ATRIB["ficha"]
 CAMPO_DO_PONTO = {"dano": "dano_pct", "habilidade": "habilidade_pct", "lacaio_dano": "lacaio_dano_pct", "lacaio_vida": "lacaio_vida_pct", "vida_maxima": "vida_maxima_pct"}
 pecas_do_jogo = {
-    "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. linhas: valor sorteado = faixa x (0,6 + 0,02 x Poder), com `casas` casas; é esse número que vale e se mostra. fixas = a cada 10 de Poder, por encaixe; as da arma estão em familias.json. guardada = o que muda ao abrir um save velho.",
-    "sorte_da_linha_fixa": PECAS["sorte_da_linha_fixa"], "linhas": linhas, "fixas": da_peca,
+    "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. linhas: valor sorteado = faixa x (0,6 + 0,02 x Poder), com `casas` casas; é esse número que vale e se mostra. fixas = a cada 10 de Poder, por encaixe; as da arma estão em familias.json, e a armadura em fixas_de troca a linha pela dela e fica com a mesma armadura. com_3 = o que dizem três peças da mesma. guardada = o que muda ao abrir um save velho.",
+    "sorte_da_linha_fixa": PECAS["sorte_da_linha_fixa"], "linhas": linhas, "fixas": da_peca, "fixas_de": das_familias, "com_3": com_3,
     "raridades": {id_: {k: x[k] for k in ("nome", "cor", "pontos", "linhas")} | {"chance": x["chance_no_normal"], "sorte_minima": x.get("sorte_minima", 0.0)} for id_, x in PECAS["raridades"].items() if "cai_desde_etapa" not in x},
     "guardada": {"raridades": {x["era"]: id_ for id_, x in PECAS["raridades"].items() if "era" in x}, "linhas": PECAS["da_peca_guardada"]["linhas"],
                  "convertidas": {k: v for k, v in PECAS["da_peca_guardada"]["convertidas"].items() if k != "_leia"}},
@@ -90,10 +93,16 @@ novo = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá
         "regras": regras, "abas": {a: arvore["galhos"][a] | ({"o_que_e": "As Especializações e as passivas"} if a == "tronco" else {}) for a in ABAS}, "itens": itens, "builds": prontas}
 texto = json.dumps(novo, ensure_ascii=False, indent=1) + "\n"
 alvo = DADOS / "arvore.json"
+OURO = ler("comum/jogo/ouro.json")
+ouro = {"_leia": "Copiado de livro/dados/comum/jogo/ouro.json por testes/copiar_do_livro.py: mude lá e copie de novo. por_10 = a cada 10 de Poder. Preço arredonda ao inteiro mais perto, Ferro para cima, nunca menos de 1. O ouro de cada dificuldade está em dificuldade.json."}
+ouro |= {k: v for k, v in OURO.items() if k not in ("_leia", "dificuldade", "medido", "metas", "linhas_da_peca", "no_lugar_do_desfazer", "morte_tira_ouro")}
+ouro["mosteiro"] = {k: v for k, v in ouro["mosteiro"].items() if not (isinstance(v, dict) and v.get("etapa", "B3") != "B3")}
+texto_ouro, alvo_ouro = json.dumps(ouro, ensure_ascii=False, indent=1) + "\n", DADOS / "ouro.json"
 texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1) + "\n", DADOS / "pecas.json"
 if "--conferir" not in sys.argv:
     alvo.write_text(texto)
     alvo_pecas.write_text(texto_pecas)
+    alvo_ouro.write_text(texto_ouro)
     print(len(itens), "nós,", len(prontas), "builds")
 
 erros = [] if alvo.read_text() == texto else ["arvore.json não é a cópia do livro"]
@@ -101,6 +110,8 @@ erros = [] if alvo.read_text() == texto else ["arvore.json não é a cópia do l
 
 if alvo_pecas.read_text() != texto_pecas:
     erros.append("pecas.json não é a cópia do livro")
+if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
+    erros.append("ouro.json não é a cópia do livro")
 
 
 def igual(o_que, jogo, livro):
@@ -122,7 +133,14 @@ r = classe["recurso"]
 igual("mana", [r["maximo"], r["volta_por_s"], r["fora_da_luta_por_s"], r["fora_da_luta_apos_s"], r["do_corpo"]],
       [rec["mana"][k] for k in ("maxima", "por_s", "fora_da_luta_por_s", "fora_da_luta_depois_de_s", "corpo_com_exercito_cheio")])
 p = regra["vida"]["pocao"]
-igual("poção", [p["cargas"], p["cura_pct"], p["volta_s"], p["entre_goles_s"]], [rec["pocao"][k] for k in ("cargas", "cura_pct", "volta_uma_a_cada_s", "entre_goles_s")])
+niveis, mundo = ler("dificuldade.json", DADOS)["niveis"], ler("mundo.json", DADOS)
+igual("poção", [p["cargas"], p["cura_pct"], niveis["normal"]["pocao_volta_s"], p["entre_goles_s"]], [rec["pocao"][k] for k in ("cargas", "cura_pct", "volta_uma_a_cada_s", "entre_goles_s")])
+for d, x in rec["dificuldade"].items():
+    if d != "_leia":
+        igual(f"dificuldade {d}", [niveis[d][k] for k in ("vida_deles", "dano_deles", "experiencia")] + [niveis[d]["pocao_volta_s"]],
+              [x["vida_deles"], x["dano_deles"], x["premio"], x.get("pocao_volta_s", rec["pocao"]["volta_uma_a_cada_s"])])
+        igual(f"ouro em {d}", niveis[d]["ouro"], OURO["dificuldade"][d])
+igual("experiência das cidades", mundo["conquista"]["xp_por_conquista"]["valor"], OURO["no_lugar_do_desfazer"]["xp_por_conquista"])
 igual("erguer", [regra["erguer"]["sozinho"][k] for k in ("a_cada_s", "raio_m")], [rec["erguer"][k] for k in ("sozinho_a_cada_s", "raio_m")])
 pa = ler("necromante/armas.json")["itens"]["pa"]["golpe"]
 caj, dele = armas["cajado"], ler("necromante/armas.json")["itens"]["cajado"]["golpe"]

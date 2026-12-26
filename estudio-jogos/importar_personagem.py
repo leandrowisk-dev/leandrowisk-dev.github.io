@@ -14,6 +14,8 @@ Uso:
         [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
         [--acoes attack_1,order]   ações entregues à parte, em acoes/*.glb: entram no corpo, casadas pelo nome do osso
         [--claro 0.7]        o branco do pano dele não passa disto (0 a 1): a luz do jogo o queimava; das armas, só as de `pinturas`
+        [--parado]           gente que só está ali (mercador, ferreiro): não anda nem golpeia
+        [--pecas cova,manto]       peças de kit com nome próprio (`<encaixe>_cova_t1.glb`): entram em `kits.<encaixe>.cova`
         [--modelo nome_leve]       outro .glb da pasta dele no lugar do padrão (ex.: um com várias malhas)
     python3 estudio-jogos/importar_personagem.py <jogo>      # sincroniza o elenco inteiro
 
@@ -32,6 +34,8 @@ quem as põe no material é o jogo (`Ator.equipar(encaixe, nivel, "b")`), só qu
 Uma pintura só: `opcoes.pinturas` = {"b": 3} em elenco.json traz `<encaixe>_t1b.glb` já com as imagens do nível 3 por dentro, e a
 peça entra em `kits.<encaixe>.b` como outra qualquer. `opcoes.niveis_kit` também pode dizer os níveis de cada encaixe:
 {"arma": [0, 1], "pes": [0, 1, 3]}.
+
+Pasta dentro de outra: `mosteiro/aldara-tourem` entra no elenco como `aldara-tourem`; o animacao.md pode ser o da pasta de cima.
 
 De outro ramo: o Estúdio de Personagens trabalha no ramo dele, e a pasta personagens/ daqui pode
 estar velha. Com `--de <ref>` os arquivos saem do git (`git show`), sem mexer em nenhuma pasta nem
@@ -98,7 +102,8 @@ class Fonte:
     """De onde se lê um personagem: a pasta local ou, com `commit`, o git. Nunca escreve em nenhum dos dois."""
 
     def __init__(self, slug: str, opcoes: dict):
-        self.slug, self.commit = slug, opcoes.get("commit", "")
+        self.slug, self.commit = opcoes.get("pasta", slug), opcoes.get("commit", "")
+        slug = self.slug
         if not self.commit:
             self.nomes = {str(p.relative_to(PERSONAGENS / slug)) for p in (PERSONAGENS / slug).rglob("*") if p.is_file()}
             return
@@ -120,6 +125,18 @@ class Fonte:
         if dados is None:
             raise SystemExit(f"{self.slug}: não consegui ler {nome} no commit {self.commit[:9]}")
         return dados
+
+    def animacao(self) -> bytes | None:
+        """O animacao.md dele, ou o da pasta de cima, que vale para todos os que lá estão."""
+        if "animacao.md" in self:
+            return self.ler("animacao.md")
+        em_cima = str(pathlib.PurePosixPath(self.slug).parent)
+        if em_cima == ".":
+            return None
+        if self.commit:
+            return _git("show", f"{self.commit}:personagens/{em_cima}/animacao.md")
+        arq = PERSONAGENS / em_cima / "animacao.md"
+        return arq.read_bytes() if arq.exists() else None
 
 
 def _git(*args: str) -> bytes | None:
@@ -371,7 +388,8 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
               else leve if leve in pasta and not opcoes.get("cheia") else cheia)
     if origem not in pasta:
         raise SystemExit(f"{slug} ainda não tem modelo 3D ({cheia}): espere o Estúdio de Personagens entregar")
-    if "animacao.md" not in pasta:
+    animacao = pasta.animacao()
+    if animacao is None:
         raise SystemExit(f"{slug} ainda não tem animações (animacao.md): espere o Estúdio de Personagens entregar")
     desenho = json.loads(pasta.ler("design.json")) if "design.json" in pasta else {}
 
@@ -379,7 +397,9 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         return f"{slug}/{pathlib.PurePosixPath(nome).name}"
 
     ficha = {"nome": desenho.get("nome_exibicao", slug), "cena": f"res://elenco/{no_jogo(origem)}",
-             **ler_animacao(pasta.ler("animacao.md").decode("utf-8")), "opcoes": opcoes}
+             **ler_animacao(animacao.decode("utf-8")), "opcoes": opcoes}
+    if opcoes.get("parado"):
+        ficha["parado"] = True
     copias = [origem]
     if niveis:
         if origem != corpo_kit:
@@ -391,6 +411,11 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
                 peca = f"{dos_kits}/{encaixe}_t{n}.glb"
                 if peca in pasta:
                     pecas[str(n)] = f"res://elenco/{no_jogo(peca)}"
+                    copias.append(peca)
+            for nome in opcoes.get("pecas", []):
+                peca = f"{dos_kits}/{encaixe}_{nome}_t1.glb"
+                if peca in pasta:
+                    pecas[nome] = f"res://elenco/{no_jogo(peca)}"
                     copias.append(peca)
     pinturas = {}
     for linha, n in opcoes.get("pinturas", {}).items():
@@ -434,7 +459,7 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         copias.append(achada)
     faltou = [r for r, k in [("velocidade de andar", "andar_ms"), ("velocidade de correr", "correr_ms")] if k not in ficha]
     faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
-    for f in faltou:
+    for f in [] if opcoes.get("parado") else faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
     return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem, "_pinturas": pinturas}) for nome in copias]
 
@@ -484,6 +509,8 @@ if __name__ == "__main__":
     p.add_argument("--sem", default="")
     p.add_argument("--enxuto", action="store_true")
     p.add_argument("--acoes", default="")
+    p.add_argument("--parado", action="store_true")
+    p.add_argument("--pecas", default="")
     p.add_argument("--modelo", default="")
     p.add_argument("--claro", type=float, default=1.0)
     a = p.parse_args()
@@ -504,10 +531,14 @@ if __name__ == "__main__":
         op["claro"] = a.claro
     if a.modelo:
         op["modelo"] = a.modelo
+    if a.parado:
+        op["parado"] = True
+    if a.pecas:
+        op["pecas"] = a.pecas.split(",")
     if a.cheia:
         op["cheia"] = True
     if a.kits:
         op["niveis_kit"] = sorted({0, *map(int, a.kits.split(","))})
     if a.linhas:
         op["linhas"] = a.linhas.split(",")
-    sincronizar(a.jogo, {s: op for s in a.personagens})
+    sincronizar(a.jogo, {s.rsplit("/", 1)[-1]: {**op, **({"pasta": s} if "/" in s else {})} for s in a.personagens})

@@ -42,11 +42,11 @@ func _ready() -> void:
 	hide()
 
 
-func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> void:
+func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro := 0) -> void:
 	if itens.all(func(i: Dictionary) -> bool: return i.has("elemento")) and itens.size() == 2:
 		_abrir("Brasa ou geada?", "Fique com um cajado. O outro se perde")
 	else:
-		_abrir("Você tomou %s" % lugar, "Fique com uma peça" if cartao == "" else "%s.\nFique com uma peça" % cartao)
+		_abrir("Você tomou %s" % lugar, ("" if cartao == "" else "%s.\n" % cartao) + ("" if ouro == 0 else "+%d de ouro. " % ouro) + "Fique com uma peça")
 	for i in itens.size():
 		var item: Dictionary = itens[i]
 		var linhas := Itens.linhas(item)

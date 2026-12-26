@@ -72,5 +72,6 @@ func _pegar(c: Campones) -> bool:
 	var parte := float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else 1.0
 	var base := float(de.comando.heroi.da_classe()["dano_base"]) * _vezes * parte
 	Eventos.estilhaco_pegou.emit(c.global_position + Vector3(0, ALTURA, 0), rumo)
-	de.ferir_com(c, de.comando.habilidade_em(c, base, _critico), _elemento, _regra["id"], _critico)
+	var saiu := de.comando.critico_em(c, _critico)
+	de.ferir_com(c, de.comando.habilidade_em(c, base, saiu), _elemento, _regra["id"], saiu)
 	return pegos.size() >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

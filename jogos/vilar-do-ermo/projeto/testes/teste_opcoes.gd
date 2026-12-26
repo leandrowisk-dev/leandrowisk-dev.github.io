@@ -4,6 +4,9 @@ extends CasoDeTeste
 const ARQUIVO := "user://opcoes-de-teste.json"
 const TELAS: Array[Vector2i] = [Vector2i(1280, 592), Vector2i(592, 1280), Vector2i(1280, 720), Vector2i(1024, 768)]
 
+var _jornada: Jornada
+var _mosteiro: Mosteiro
+
 
 func _limpar() -> void:
 	if FileAccess.file_exists(ARQUIVO):
@@ -115,7 +118,7 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"opções": func() -> void:
 					hud.opcoes.abrir()
 					hud.opcoes.atualizar("dificil", "facil"),
-				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas"),
+				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas", 250),
 				"destino": func() -> void: hud.escolha.abrir_destino("Vilar do Ermo", Dados.tabela("mundo")["conquista"]["escolha"]),
 				"encaixe": func() -> void: hud.escolha.abrir_encaixe(h, "raro"),
 				"santuário": func() -> void: hud.escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"]),
@@ -128,6 +131,28 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"herói": func() -> void:
 					hud.ficha.abrir(h)
 					hud.ficha.mostrar_aba("Herói"),
+				"comprar": func() -> void: _patio(hud, h, "aldara", "Comprar", 0),
+				"comprar, sem ouro e escolhida": func() -> void: _patio(hud, h, "aldara", "Comprar", 1),
+				"vender, 24 peças": func() -> void: _patio(hud, h, "aldara", "Vender", 1),
+				"recomprar": func() -> void: _patio(hud, h, "aldara", "Recomprar", 1),
+				"vender até Mágicos": func() -> void:
+					_patio(hud, h, "aldara", "Vender", 0)
+					hud.patio["aldara"]._vender_muitas("magico"),
+				"desmanchar": func() -> void: _patio(hud, h, "rui", "Desmanchar", 1),
+				"desmanchar a Lendária": func() -> void:
+					_patio(hud, h, "rui", "Desmanchar", 1)
+					hud.patio["rui"]._fazer_com_a_peca(),
+				"melhorar": func() -> void: _patio(hud, h, "rui", "Melhorar", 1),
+				"melhorar, já no teto": func() -> void: _patio(hud, h, "rui", "Melhorar", 2),
+				"trocar linha": func() -> void: _patio(hud, h, "rui", "Trocar linha", 1),
+				"as três novas": func() -> void:
+					_patio(hud, h, "rui", "Trocar linha", 1)
+					var t: TelaDoPatio = hud.patio["rui"]
+					h.ouro = 99999
+					h.ferro = 999
+					Oficina.pagar_troca(h, t.escolhida, Oficina.trocaveis(t.escolhida)[0], 3)
+					t.atualizar(),
+				"baú": func() -> void: _patio(hud, h, "bau", "", 1),
 				"árvore": func() -> void:
 					hud.arvore.abrir(h, true, "Mortos")
 					hud.arvore.tocar_no("avancar"),
@@ -143,10 +168,40 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				_conferir_textos(hud, "%s, letra %.1f, %s" % [tela, letra, nome])
 			hud.queue_free()
 			await get_tree().process_frame
+	_mosteiro = null
+	_jornada.queue_free()
 	Estilo.letra = 1.0
 	janela.size = antes
 	janela.content_scale_factor = fator
 	_limpar()
+
+
+## Uma tela do pátio com a bolsa cheia. `peca`: 0 nenhuma, 1 a primeira (Rara de Poder 20, sem ouro que chegue), 2 a do teto.
+func _patio(hud: Hud, h: Heroi, quem: String, aba: String, peca: int) -> void:
+	if _jornada == null:
+		_jornada = Jornada.nova({"cenario": false, "semente": 3})
+		_jornada.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(_jornada)
+		_mosteiro = _jornada.mosteiro
+		_mosteiro.renovar()
+	h.bolsa.clear()
+	h.bau.clear()
+	h.ouro = 7
+	h.ferro = 0
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 11
+	h.guardar(Itens.de_raridade(sorte, "peito", 20, "raro", "couro_da_cova"))
+	h.guardar(Itens.de_raridade(sorte, "peito", 30, "lendario", "manto_de_finados"))
+	while h.cabe_na_bolsa():
+		h.guardar(Itens.sortear(sorte, 20, "comum", "", 3))
+		h.bau.append(Itens.sortear(sorte, 20, "comum", "", 3))
+	_mosteiro.banca.vendidas = [{"item": h.bolsa[0].duplicate(true), "preco": 120}] as Array[Dictionary]
+	var t: TelaDoPatio = hud.patio[quem]
+	t.abrir(h, _mosteiro, TextosDoMosteiro.FALAS[quem]["sem_nada"] if quem != "bau" else "")
+	if aba != "":
+		t.mostrar_aba(aba)
+	if peca > 0:
+		t.escolher({"Comprar": _mosteiro.banca.pecas[1], "Recomprar": _mosteiro.banca.vendidas[0]["item"]}.get(aba, h.bolsa[peca - 1]))
 
 
 func _conferir_textos(hud: Hud, onde: String) -> void:
@@ -160,12 +215,16 @@ func _conferir_textos(hud: Hud, onde: String) -> void:
 			confere(vista.encloses(r), "%s: '%s' sai da tela: %s" % [onde, l.text.left(30), r])
 			confere(l.get_visible_line_count() >= l.get_line_count(), "%s: '%s' cortado" % [onde, l.text.left(30)])
 			var pai := l.get_parent_control()
-			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.opcoes:
+			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.opcoes and pai is not TelaDoPatio:
 				if pai is PanelContainer or pai is Button:
 					confere(pai.get_global_rect().grow(2.0).encloses(r), "%s: '%s' sai da caixa: %s de %s" % [onde, l.text.left(30), r, pai.get_global_rect()])
 				pai = pai.get_parent_control()
 		elif c is Button and (c as Button).text != "":
 			var b := c as Button
 			confere(vista.encloses(r), "%s: botão '%s' sai da tela: %s" % [onde, b.text, r])
+			if b.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				var alto := b.get_theme_font("font").get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 16.0, b.get_theme_font_size("font_size")).y
+				confere(alto <= b.size.y, "%s: botão '%s' cortado: %.0f de alto em %.0f" % [onde, b.text, alto, b.size.y])
+				continue
 			var larg := b.get_theme_font("font").get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 			confere(larg <= b.size.x - 4.0, "%s: botão '%s' cortado: %.0f em %.0f" % [onde, b.text, larg, b.size.x])

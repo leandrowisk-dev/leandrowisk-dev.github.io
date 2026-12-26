@@ -91,6 +91,9 @@ func _ready() -> void:
 		if como != "debandou":
 			Som.tocar("cortejo", -3.0, 0.0))
 	Eventos.no_lugar.connect(_no_lugar)
+	Eventos.no_patio_soou.connect(func(som: String, onde: Vector3) -> void:
+		if is_instance_valid(frade):  # mais longe, mais baixo
+			Som.tocar(som, -2.0 - 1.6 * onde.distance_to(frade.global_position), 0.03))
 	Eventos.evento_avisou.connect(func(_i: String) -> void: Som.tocar("pedra_arrasta", 1.0, 0.0))
 	Eventos.evento_comecou.connect(func(id: String) -> void: Som.tocar(NO_EVENTO[id][0], NO_EVENTO[id][1], 0.0))
 	Eventos.evento_andou.connect(func(_i: String, que: String) -> void:

@@ -22,6 +22,8 @@ var animo_s := 0.0
 ## Críticos dele e do exército: um balde para cada.
 var critico := Balde.new(11)
 var critico_dos_lacaios := Balde.new(13)
+## Os que as Garras do Abismo somam em quem está quase caído.
+var critico_nos_feridos := Balde.new(17)
 ## Até quando esperar: o corpo que se ergue sozinho (Procissão), o lacaio que volta (Ossos teimosos), o corpo criado, a linha que o
 ## estouro da Pira abre.
 var esperas := {}
@@ -54,6 +56,14 @@ func por_o_alvo(em: Array[Dictionary], alvo: Lutador, saiu_critico: bool, dele :
 			em.append(Conta.fonte("arvore", heroi.da_passiva("mao_certa", "em_presos_pct")))
 	if saiu_critico:
 		em.append(Conta.fonte("critico", heroi.dano_de_critico()))
+
+
+## Este golpe é crítico neste alvo? O sorteio do golpe vale para todos; as Garras do Abismo dão mais uma chance em quem está quase caído.
+func critico_em(alvo: Lutador, saiu: bool) -> bool:
+	var g := heroi.com_3("garras_do_abismo")
+	if saiu or g.is_empty() or alvo.vida * 100.0 >= alvo.vida_maxima * float(g["abaixo_de_pct"]):
+		return saiu
+	return critico_nos_feridos.sai(100.0 * float(g["critico_mais_pct"]) / maxf(100.0 - heroi.chance_de_critico(), 1.0))
 
 
 ## O golpe da arma neste alvo. `vezes` muda a base: o passo do combo, a lâmina fria, quem está ao lado do mirado.

@@ -1,7 +1,7 @@
 class_name Numeros
 extends Control
 ## Números que saltam dos golpes. Tudo num Control só: uma fonte, um ou dois desenhos, por mais gente que apanhe.
-## Branco: Venâncio. Dourado e grande: golpe com a lâmina presa. Cinza pequeno: lacaios (somados). Vermelho: nele. Rosa: vida que volta. Azul: mana.
+## Branco: Venâncio. Dourado e grande: golpe com a lâmina presa. Cinza pequeno: lacaios (somados). Vermelho: nele. Rosa: vida que volta. Azul: mana. Amarelo com "+": ouro.
 
 const VIDA := 0.7
 const MAXIMO := 22
@@ -44,6 +44,9 @@ func _ready() -> void:
 	Eventos.xp_ganha.connect(func(quanto: int, de: Vector3) -> void:
 		if quanto > 0:
 			_por(de + Vector3(0, 1.0, 0), quanto, Color(0.72, 0.78, 0.95), 25, null, "+"))
+	Eventos.ouro_ganho.connect(func(quanto: int, onde: Vector3, calado: bool) -> void:
+		if not calado and quanto > 0:
+			_por(onde + Vector3(0, 1.5, 0), quanto, Estilo.OURO, 40, null, "+"))
 	Eventos.nomes_soltos.connect(func(de: Vector3, quantos: int) -> void: _por(de + Vector3(0, 0.3, 0), quantos, Estilo.VERDE, 34, null, "+"))
 	Eventos.tranqueira_ferida.connect(func(_id: String, onde: Vector3, parte: float) -> void: _lenha = {"onde": onde + Vector3(0, 1.9, 0), "parte": parte, "t": 2.5})
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _soltos.clear())

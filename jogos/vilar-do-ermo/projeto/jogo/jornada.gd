@@ -16,6 +16,8 @@ var corrupcao: Corrupcao
 var blocos: Blocos
 var ceu := Ceu.new()
 var cortejo: Cortejo
+## O pátio do mosteiro: Aldara, Rui e o baú.
+var mosteiro: Mosteiro
 var ritmo: RitmoDeAnimacao
 var despojos: Despojos
 var conquistas: Dictionary = {}
@@ -99,6 +101,7 @@ func preparar(com: Dictionary) -> void:
 	mundo = EstadoDoMundo.new(regiao, corrupcao, ceu)
 	cortejo = Cortejo.new(terreno as TerrenoMundo)
 	despojos = Despojos.new(self)
+	mosteiro = Mosteiro.new(self)
 	atividades = Atividades.new(self, mundo)
 	atividades.feita.connect(_lugar_feito)
 	for l in regiao.locais.lista:
@@ -114,6 +117,7 @@ func preparar(com: Dictionary) -> void:
 	regente.ganhou_xp.connect(_xp_do_evento)
 	if not salvo.is_empty():
 		_repor(salvo)
+		mosteiro.from_dict(salvo)
 	else:
 		var antiga := Guardar.heranca()
 		if not antiga.is_empty() and not em_paz and com_cenario:
@@ -285,6 +289,7 @@ func _physics_process(delta: float) -> void:
 	passo_da_luta(delta)
 	_marcos(delta)
 	_tributar(delta)
+	mosteiro.passo(delta)
 	if gume_s > 0.0:
 		gume_s -= delta
 		if gume_s <= 0.0:
@@ -602,6 +607,8 @@ func _tributar(delta: float) -> void:
 			if g["itens_t"] >= float(t["item_a_cada_s"]):
 				g["itens_t"] = 0.0
 				g["itens"] = int(g["itens"]) + 1
+		var o: Dictionary = Dados.tabela("ouro")["tributo"]
+		g["ouro"] = minf(float(g.get("ouro", 0.0)) + delta * float(o["ouro_a_cada_60_s"]) / 60.0, float(o["guarda_ate"]))
 
 
 func _recolher_tributo(marco: String) -> void:
@@ -610,7 +617,12 @@ func _recolher_tributo(marco: String) -> void:
 		return
 	while int(g["itens"]) > 0:
 		g["itens"] = int(g["itens"]) - 1
-		despojos.largar(Itens.sortear(sorte, despojos.poder()), frade.position)
+		despojos.largar(despojos.sortear(), frade.position)
+	var moedas := floori(float(g.get("ouro", 0.0)) + 0.001)
+	if moedas > 0:
+		g["ouro"] = 0.0
+		heroi.ganhar_ouro(moedas)
+		Eventos.ouro_ganho.emit(moedas, frade.position, false)
 
 
 # --- encontros do campo ---
@@ -632,7 +644,7 @@ func _encontro_vencido(b: Bando) -> void:
 		if e["bando"] == b:
 			e["volta"] = float(_m["encontros"]["volta_s"])
 			if e["tipo"]["bau"]:
-				despojos.bau("bau_de_campo", b.posto)
+				despojos.bau("bau_de_campo", b.posto, b.forca)
 	Eventos.grupo_vencido.emit(b.id)
 	_contar_noticia(b.id, b.posto)
 
@@ -660,10 +672,12 @@ func _passo_da_guerra(delta: float) -> void:
 # --- os eventos ---
 
 func _premiar_do_evento(regra: Dictionary) -> void:
+	despojos.pagar("evento", mundo.conquistas(), frade.position)
 	Eventos.lugar_usado.emit(regente.agora.nome(), despojos.dar(regra, true))
 
 
 func _dar_encaixe(raridade: String) -> void:
+	despojos.pagar("evento", mundo.conquistas(), frade.position)
 	despojos.pendente = {"evento": regente.agora.id, "raridade": raridade}
 
 
@@ -693,7 +707,7 @@ func _premiar_da_guerra(que: String, onde: Vector3) -> void:
 			for i in int(r["pecas"]):
 				quais.append("raro" if i < int(r["raras"]) else "comum")
 	for minima: String in quais:
-		despojos.largar(Itens.sortear(sorte, despojos.poder(), minima), onde)
+		despojos.largar(despojos.sortear(minima), onde)
 
 
 # --- conquista ---
@@ -770,7 +784,7 @@ func _quarteirao_caiu(c: Conquista, qual: int) -> void:
 		return
 	if _m["conquista"]["quarteirao"]["enche_pocoes"]:
 		(frade as Frade).encher_pocoes()
-	despojos.bau("bau_de_quarteirao", Regiao.em3(c.planta.quarteiroes[qual]["bau"]))
+	despojos.bau("bau_de_quarteirao", Regiao.em3(c.planta.quarteiroes[qual]["bau"]), c.forca)
 	Eventos.quarteirao_caiu.emit(c.planta.id, qual)
 
 
@@ -781,7 +795,9 @@ func _tomar(c: Conquista) -> void:
 		return
 	var x: Dictionary = _m["conquista"]["xp_por_conquista"]
 	_dar_xp(float(c.planta.regra["peso_corrupcao"]) * float(x["valor"]) * (1.0 + float(_m["dificuldade"]["xp_por_forca"]) * c.forca))
-	despojos.premiar(id, mundo.conquistas())
+	var ouro := 0.0 if id in heroi.ja_tomou else Precos.da_cidade(float(c.planta.regra["peso_corrupcao"]), c.forca, medida(), heroi)
+	heroi.ganhar_ouro(ouro)
+	despojos.premiar(id, mundo.conquistas(), roundi(ouro))
 	mundo.habito = Habito.de(c.golpes)
 	mundo.tomar(id)
 	var ja_teve := guerra.vale
@@ -789,6 +805,7 @@ func _tomar(c: Conquista) -> void:
 	despojos.pendente["vale"] = guerra.vale and not ja_teve
 	tributos[id] = {"itens": 0, "itens_t": 0.0}
 	heroi.ganhar_conta_de(id)
+	mosteiro.renovar()
 	heroi.mudou.emit()
 	ultimo_marco = "%s/0" % id
 	if destino == id:
@@ -807,7 +824,7 @@ func _retomar(c: Conquista) -> void:
 	var ha := guerra.reconquistou(id)
 	var r: Dictionary = Dados.tabela("resistencia")["retomada"]
 	for i in int(r["itens"]):
-		despojos.largar(Itens.sortear(sorte, despojos.poder(), r["raridade_minima"][ha]), frade.position)
+		despojos.largar(despojos.sortear(r["raridade_minima"][ha]), frade.position)
 	despojos.pendente = {"lugar": id, "de_novo": true, "vale": guerra.vale and not ja_teve}
 	tributos[id] = {"itens": 0, "itens_t": 0.0}
 	ultimo_marco = "%s/0" % id
@@ -820,9 +837,10 @@ func _retomar(c: Conquista) -> void:
 ## A cidade voltou a ser da vila. O que estava guardado lá espera por ele no mosteiro.
 func _perder(id: String) -> void:
 	var g: Dictionary = tributos.get(id, {})
-	if int(g.get("itens", 0)) > 0:
+	if int(g.get("itens", 0)) > 0 or float(g.get("ouro", 0.0)) >= 1.0:
 		var la: Dictionary = tributos.get(MOSTEIRO, {"itens": 0, "itens_t": 0.0})
-		la["itens"] = int(la["itens"]) + int(g["itens"])
+		la["itens"] = int(la["itens"]) + int(g.get("itens", 0))
+		la["ouro"] = float(la.get("ouro", 0.0)) + float(g.get("ouro", 0.0))
 		tributos[MOSTEIRO] = la
 	tributos.erase(id)
 	if despojos.pendente.get("lugar", "") == id:
@@ -990,8 +1008,16 @@ func uso_aqui() -> String:
 	var de_la := atividades.rotulo()
 	if de_la != "":
 		return de_la
+	var la := quem_no_patio()
+	if la != "":
+		return TextosDoMosteiro.BOTAO[la]
 	var ha := no_santuario()
 	return "" if ha.is_empty() else (TextosDoSantuario.CURTO[ha[0]] if ha.size() == 1 else TextosDoSantuario.VARIOS)
+
+
+## Aldara, Rui ou o baú, com ele ao pé e sem luta. "" = ninguém.
+func quem_no_patio() -> String:
+	return mosteiro.perto(frade.position) if sem_luta > 1.0 and comecou and not em_paz else ""
 
 
 func usar_aqui() -> bool:
@@ -1006,6 +1032,9 @@ func usar_aqui() -> bool:
 		var g := regente.agora.gesto()
 		_gesto = "evento"
 		(frade as Frade).gesto(g["anim"], float(g["ritmo"]), float(g["efeito"]))
+		return true
+	if quem_no_patio() != "" and uso == TextosDoMosteiro.BOTAO[quem_no_patio()]:
+		Eventos.patio_abriu.emit(quem_no_patio())
 		return true
 	if uso == TextosDoSantuario.VARIOS:
 		Eventos.santuario_abriu.emit(no_santuario())
@@ -1239,7 +1268,7 @@ func to_dict() -> Dictionary:
 	return {"semente": regiao.semente, "heroi": heroi.to_dict(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
 		"tempo": tempo, "mortes": mortes, "dificuldade": dificuldade_pedida if dificuldade_pedida != "" else dificuldade, "quedas_em": quedas_em.duplicate(), "ofertas": ofertas.duplicate(), "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
 		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
-		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "guerra": guerra.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict())
+		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "guerra": guerra.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
 
 
 func _repor(d: Dictionary) -> void:

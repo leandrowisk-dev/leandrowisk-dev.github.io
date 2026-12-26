@@ -55,7 +55,6 @@
     "no_chao_dura_s": 90,
     "no_chao_maximo": 6
   },
-  "bolsa": {"espacos": 12, "desfazer_xp_a_cada_10_de_poder": 6, "desfazer_vezes_por_raridade": {"comum": 1, "magico": 2, "raro": 4, "lendario": 8}},
   "morte": {
     "perde_exercito": true,
     "perde_xp_do_nivel_atual_pct": 10,
@@ -67,11 +66,11 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 7, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 8, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
-      "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "tinta": 0, "ultimate": "", "barra": 0, "inverno_aberto": 0},
+      "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "ultimate": "", "barra": 0, "inverno_aberto": 0},
       "mundo": {"leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
       "regiao": {"guerra": {}}
     },

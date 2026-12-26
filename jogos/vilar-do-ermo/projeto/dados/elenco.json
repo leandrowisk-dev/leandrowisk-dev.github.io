@@ -109,7 +109,11 @@
       ],
       "pinturas": {
         "b": 3
-      }
+      },
+      "pecas": [
+        "cova",
+        "manto"
+      ]
     },
     "kits": {
       "cabeca": {
@@ -118,6 +122,8 @@
         "4": "res://elenco/venancio-cardo/cabeca_t4.glb",
         "5": "res://elenco/venancio-cardo/cabeca_t5.glb",
         "6": "res://elenco/venancio-cardo/cabeca_t6.glb",
+        "cova": "res://elenco/venancio-cardo/cabeca_cova_t1.glb",
+        "manto": "res://elenco/venancio-cardo/cabeca_manto_t1.glb",
         "b": "res://elenco/venancio-cardo/cabeca_t1b.glb"
       },
       "peito": {
@@ -127,6 +133,8 @@
         "4": "res://elenco/venancio-cardo/peito_t4.glb",
         "5": "res://elenco/venancio-cardo/peito_t5.glb",
         "6": "res://elenco/venancio-cardo/peito_t6.glb",
+        "cova": "res://elenco/venancio-cardo/peito_cova_t1.glb",
+        "manto": "res://elenco/venancio-cardo/peito_manto_t1.glb",
         "b": "res://elenco/venancio-cardo/peito_t1b.glb"
       },
       "bracos": {
@@ -136,6 +144,8 @@
         "4": "res://elenco/venancio-cardo/bracos_t4.glb",
         "5": "res://elenco/venancio-cardo/bracos_t5.glb",
         "6": "res://elenco/venancio-cardo/bracos_t6.glb",
+        "cova": "res://elenco/venancio-cardo/bracos_cova_t1.glb",
+        "manto": "res://elenco/venancio-cardo/bracos_manto_t1.glb",
         "b": "res://elenco/venancio-cardo/bracos_t1b.glb"
       },
       "pernas": {
@@ -144,6 +154,8 @@
         "4": "res://elenco/venancio-cardo/pernas_t4.glb",
         "5": "res://elenco/venancio-cardo/pernas_t5.glb",
         "6": "res://elenco/venancio-cardo/pernas_t6.glb",
+        "cova": "res://elenco/venancio-cardo/pernas_cova_t1.glb",
+        "manto": "res://elenco/venancio-cardo/pernas_manto_t1.glb",
         "b": "res://elenco/venancio-cardo/pernas_t1b.glb"
       },
       "pes": {
@@ -151,6 +163,8 @@
         "1": "res://elenco/venancio-cardo/pes_t1.glb",
         "3": "res://elenco/venancio-cardo/pes_t3.glb",
         "6": "res://elenco/venancio-cardo/pes_t6.glb",
+        "cova": "res://elenco/venancio-cardo/pes_cova_t1.glb",
+        "manto": "res://elenco/venancio-cardo/pes_manto_t1.glb",
         "b": "res://elenco/venancio-cardo/pes_t1b.glb"
       },
       "arma": {
@@ -300,5 +314,35 @@
         "work-loop"
       ]
     }
+  },
+  "aldara-tourem": {
+    "nome": "aldara-tourem",
+    "cena": "res://elenco/aldara-tourem/aldara-tourem_leve.glb",
+    "impactos": {},
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "1eb3de72854d3ec231f5a73f405007067bae23de",
+      "enxuto": true,
+      "claro": 0.6,
+      "parado": true,
+      "pasta": "mosteiro/aldara-tourem"
+    },
+    "parado": true
+  },
+  "rui-fragoso": {
+    "nome": "rui-fragoso",
+    "cena": "res://elenco/rui-fragoso/rui-fragoso_leve.glb",
+    "impactos": {},
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "1eb3de72854d3ec231f5a73f405007067bae23de",
+      "enxuto": true,
+      "claro": 0.6,
+      "parado": true,
+      "pasta": "mosteiro/rui-fragoso"
+    },
+    "parado": true
   }
 }

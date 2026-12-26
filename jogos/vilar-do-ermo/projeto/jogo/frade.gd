@@ -75,6 +75,18 @@ var _vestido: Dictionary = {}
 ## Quantos golpes emendados e há quanto tempo saiu o último: só escolhe o gesto que se vê.
 var _emendado := 0
 var _desde_golpe := INF
+# --- três peças da mesma armadura (conjuntos.json) ---
+## Copista: golpes que acertaram desde o último que rendeu a dobrar.
+var _golpes_certos := 0
+## Cristal: quanto falta para poder haver outro escudo.
+var _cristal_s := 0.0
+## Cova: o passo que o golpe ainda está a dar, e por quanto tempo.
+var _passo_do_golpe := Vector3.ZERO
+var _passo_s := 0.0
+## Finados: quanto dura a promessa da esquiva, quanto falta para haver outra, e a habilidade que já a leva.
+var _finados_s := 0.0
+var _finados_volta := 0.0
+var _meio_custo := ""
 
 
 static func novo(da_partida: Palco, onde: Vector3, com: Comando = null) -> Frade:
@@ -194,9 +206,16 @@ func regra_de(nome_dela: String) -> Dictionary:
 	if h.has("raio"):
 		r["raio"] = float(r["raio"]) * heroi.vezes("area_pct")
 	r["mana"] = float(r["mana"]) * (1.0 - heroi.soma("custo_menor_pct") / 100.0)
+	if pela_metade(nome_dela):
+		r["mana"] = float(r["mana"]) * float(heroi.com_3("manto_de_finados")["mana_vezes"])
 	if float(r["recarga_s"]) > 0.0:  # sem recarga continua sem recarga
 		r["recarga_s"] = maxf(float(r["recarga_s"]) * (1.0 - heroi.soma("recarga_pct") / 100.0), float(Dados.tabela("combate")["recarga_minima_s"]))
 	return r
+
+
+## Manto de Finados: esta habilidade sai agora por metade da mana? A Ultimate não.
+func pela_metade(nome_dela: String) -> bool:
+	return (_finados_s > 0.0 or _meio_custo == nome_dela) and nome_dela != _c["ultimate"]["habilidade"] and not comando.heroi.com_3("manto_de_finados").is_empty()
 
 
 ## `x_vezes` multiplica o campo x, `x_mais` soma; o resto é regra nova, que o verbo da habilidade lê.
@@ -264,6 +283,11 @@ func reviver() -> void:
 	_imune = 1.0
 	agarrado = 0.0
 	recargas.clear()
+	_cristal_s = 0.0
+	_finados_s = 0.0
+	_finados_volta = 0.0
+	_meio_custo = ""
+	_passo_s = 0.0
 	add_to_group(GRUPO)
 	ator.levantar()
 	mudar_vida(0)
@@ -356,7 +380,7 @@ func _golpear() -> void:
 		golpe_de_agora = _golpe["cabo"]
 		_cabo_s = float(golpe_de_agora["a_cada_s"])
 	else:
-		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), float(_mao_fria["alcance"]) if lanca() else 0.0), atira() or lanca())
+		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), ate_onde_bate() + _passo_a_dar() if not atira() else 0.0), atira() or lanca())
 	var regra := golpe_de_agora
 	if alvo:
 		olhar_para(alvo.global_position)
@@ -367,7 +391,39 @@ func _golpear() -> void:
 	_ligeiro = 0.0
 	agir("attack", ritmo, float(regra["anda_anim_s"]), {}, _gesto_do_golpe())
 	_entre_golpes = float(regra["livre_anim_s"]) / ritmo
+	_dar_o_passo(alvo)
 	Eventos.golpe_no_ar.emit(self)
+
+
+## Couro da Cova: quanto o golpe de perto se adianta (0 = não veste três, ou bate de longe).
+func _passo_a_dar() -> float:
+	return float(comando.heroi.com_3("couro_da_cova").get("passo_m", 0.0)) if not atira() and not lanca() else 0.0
+
+
+## Só se o alvo está fora do alcance por menos do que o passo, e sem parede no meio. Para antes de encostar nele.
+func _dar_o_passo(alvo: Lutador) -> void:
+	var passo := _passo_a_dar()
+	if passo <= 0.0 or alvo == null:
+		return
+	var longe := distancia(alvo)
+	if longe <= alcance or longe > alcance + passo or terreno and not terreno.em_reta(position, alvo.position):
+		return
+	_passo_s = float(comando.heroi.com_3("couro_da_cova")["passo_s"])
+	var d := alvo.global_position - global_position
+	d.y = 0.0
+	_passo_do_golpe = d.normalized() * passo / _passo_s
+
+
+func _seguir_o_passo(delta: float) -> void:
+	if _passo_s <= 0.0:
+		return
+	var agora := minf(delta, _passo_s)
+	_passo_s -= agora
+	for c: Lutador in partida.camponeses:  # não atravessa ninguém
+		if c.vivo() and distancia(c) < PERTO * 0.6 and (c.global_position - global_position).dot(_passo_do_golpe) > 0.0:
+			_passo_s = 0.0
+			return
+	mover(_passo_do_golpe * agora)
 
 
 ## Três gestos seguidos, um emendado no outro. Demorou, recomeça no primeiro. Dano e tempo são os mesmos nos três.
@@ -433,7 +489,8 @@ func _golpe_no_ponto() -> void:
 		var fora := c.global_position - global_position
 		fora.y = 0.0
 		var parte := 1.0 if i == 0 else float(regra.get("outros_vezes", 1.0))
-		ferir_com(c, comando.golpe_em(c, vezes * parte, critico), elemento, "golpe", critico)
+		var saiu := comando.critico_em(c, critico)
+		ferir_com(c, comando.golpe_em(c, vezes * parte, saiu), elemento, "golpe", saiu)
 		var quanto := float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"])
 		c.empurrar(fora.normalized() * quanto * float(c.ficha["empurrao"]))
 	if not no_cabo:
@@ -482,6 +539,7 @@ func _comecar_habilidade(nome_dela: String) -> void:
 	_valeu = false
 	_habilidade = nome_dela
 	var h := regra_de(nome_dela)
+	_meio_custo = nome_dela if pela_metade(nome_dela) else ""  # começou a tempo: vale, ainda que o gesto acabe depois
 	var alvo := _mirar_golpe(float(h.get("alcance", 10.0)))
 	if alvo and h["mira"]:
 		olhar_para(alvo.global_position)
@@ -505,6 +563,10 @@ func _valer_habilidade() -> void:
 	if _neste_aparelho() and float(h["recarga_s"]) > 0.0:
 		Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
 	pagar(float(h["mana"]))
+	if pela_metade(qual):
+		_finados_s = 0.0
+		_finados_volta = float(comando.heroi.com_3("manto_de_finados")["a_cada_s"])
+	_meio_custo = ""
 	if h.has("sai_de"):
 		Eventos.habilidade_saiu.emit(qual, ponto(h["sai_de"]))
 	var pegou := 0
@@ -570,6 +632,7 @@ func _largar_corpo() -> void:
 	_corpo = null
 	if not _valeu:
 		_habilidade = ""
+		_meio_custo = ""
 
 
 func _pode_desistir() -> bool:
@@ -757,7 +820,13 @@ func _passo_da_mana(delta: float) -> void:
 
 ## O golpe da arma pegou `quem`: enche a mana, uma vez por golpe, e liga a Guarda se foi de perto.
 func golpe_pegou(quem: Lutador) -> void:
-	ganhar_mana(comando.heroi.mana_do_golpe())
+	var copista := comando.heroi.com_3("aco_do_copista")
+	var vezes := 1.0
+	_golpes_certos = 0 if copista.is_empty() else _golpes_certos + 1
+	if not copista.is_empty() and _golpes_certos >= int(copista["a_cada_golpes"]):
+		_golpes_certos = 0
+		vezes = float(copista["mana_vezes"])
+	ganhar_mana(comando.heroi.mana_do_golpe() * vezes)
 	var g: Dictionary = _vida["guarda"]
 	if comando.heroi.tem_guarda() and distancia(quem) <= float(g["pessoa_ate_m"]):
 		_guarda_s = float(g["dura_s"])
@@ -796,6 +865,10 @@ func _esquivar() -> void:
 	_esquiva_s = float(_esquiva["dura_s"])
 	_entre_golpes = 0.0
 	recargas["esquivar"] = float(_esquiva["recarga_s"])
+	var finados := comando.heroi.com_3("manto_de_finados")
+	if not finados.is_empty() and _finados_volta <= 0.0:
+		_finados_s = float(finados["depois_da_esquiva_s"])
+	_passo_s = 0.0
 	ator.soltar()
 	agir(_esquiva["animacao"], float(_esquiva["ritmo"]), float(_esquiva["livre_anim_s"]))
 	if _neste_aparelho():
@@ -835,7 +908,19 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 	return valeu
 
 
+## Linho do Claustro: conjura a andar. Golpe, esquiva e tropeço continuam a plantá-lo.
+func anda_preso() -> float:
+	return float(comando.heroi.com_3("linho_do_claustro").get("anda_a_conjurar_vezes", 0.0)) if conjurando() else 0.0
+
+
+## No meio do gesto de uma habilidade ou de um chamado.
+func conjurando() -> bool:
+	return preso() and (_habilidade != "" or ator.acao in ["summon", "cast"]) and ator.acao not in ["attack", "hit", "death", _esquiva["animacao"]]
+
+
 func _deve_tropecar() -> bool:
+	if conjurando() and comando.heroi.com_3("couro_do_coveiro").has("conjurar_nao_se_interrompe"):
+		return false
 	if _primeiro_dano and comando.heroi.do_ultimo_grau("pano_grosso").has("valor"):
 		return false
 	# golpe pequeno tira vida, mas não o controle: só tropeça com uma pancada de verdade
@@ -868,6 +953,8 @@ func _pensar(delta: float) -> void:
 	direcao = direcao.normalized()
 	velocidade *= comando.heroi.vezes("velocidade_ao_andar_pct")
 	_passo_da_esquiva(delta)
+	_seguir_o_passo(delta)
+	_passo_dos_conjuntos(delta)
 	_mirar_corpo()
 	if segurando and not preso() and not partida.acabou():
 		_insistir()
@@ -875,6 +962,19 @@ func _pensar(delta: float) -> void:
 		_guardado_s -= delta
 		if _tentar(_guardado):
 			_guardado_s = 0.0
+
+
+## Os relógios das armaduras: o escudo do Cristal nasce sozinho com a mana cheia; a promessa de Finados passa.
+func _passo_dos_conjuntos(delta: float) -> void:
+	_cristal_s = maxf(_cristal_s - delta, 0.0)
+	_finados_volta = maxf(_finados_volta - delta, 0.0)
+	_finados_s = maxf(_finados_s - delta, 0.0)
+	var cristal := comando.heroi.com_3("cristal_dos_mortos")
+	if cristal.is_empty() or _cristal_s > 0.0 or mana < mana_maxima:
+		return
+	_cristal_s = float(cristal["a_cada_s"])
+	var quanto := vida_maxima * float(cristal["escudo_pct_da_vida"]) / 100.0
+	ganhar_escudo(quanto, quanto, float(cristal["dura_s"]))
 
 
 ## Atacar apertado: golpeia quem está ao alcance; com o polegar solto, vai até quem está perto.
@@ -885,13 +985,17 @@ func _insistir() -> void:
 		var alvo := _mirar_golpe(ate, de_longe)
 		if alvo == null and de_longe:  # há gente, mas atrás de uma parede ou fora da tela
 			alvo = _mirar_golpe(ate)
-		if alvo and (distancia(alvo) > ate_onde_bate() * 0.9 or de_longe and distancia(alvo) > PERTO and not ve(alvo)):
+		if alvo and (distancia(alvo) > ate_onde_bate() * 0.9 and not _alcanca_com_o_passo(alvo) or de_longe and distancia(alvo) > PERTO and not ve(alvo)):
 			var d := terreno.rumo(position, alvo.position) - position if terreno else alvo.position - position
 			d.y = 0.0
 			direcao = d.normalized()
 			velocidade = float(_r["velocidade_correr"]) * comando.heroi.vezes("velocidade_ao_andar_pct")
 			return
 	_tentar("atacar")
+
+
+func _alcanca_com_o_passo(alvo: Lutador) -> bool:
+	return _passo_a_dar() > 0.0 and distancia(alvo) > alcance and distancia(alvo) <= alcance + _passo_a_dar() - 0.1
 
 
 ## Preso pela tenaz: a segunda batida vem logo depois da primeira e também vale.

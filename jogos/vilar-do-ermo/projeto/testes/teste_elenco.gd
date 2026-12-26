@@ -9,6 +9,11 @@ func teste_todos_carregam_com_as_animacoes_basicas() -> void:
 		var ator := Ator.new()
 		add_child(ator)
 		confere(ator.carregar(slug), "%s não carregou" % slug)
+		if ator.ficha.get("parado", false):  # gente que só está ali: não anda nem golpeia
+			confere(ator.tem("idle") and ator.tem("talk") and not ator.ficha.has("kits"), "%s: parado e a falar" % slug)
+			igual(ator.tocador.get_animation("idle").loop_mode, Animation.LOOP_LINEAR, "%s: idle repete" % slug)
+			ator.queue_free()
+			continue
 		for acao: String in ["idle", "walk", "run", "attack", "hit", "death"]:
 			confere(ator.tem(acao), "%s não tem %s" % [slug, acao])
 		for acao: String in ["idle", "walk", "run"]:
@@ -37,7 +42,7 @@ func teste_kits_seguem_o_esqueleto() -> void:
 
 
 func teste_golpe_tira_vida_so_na_hora_do_impacto() -> void:
-	var slugs: Array = Dados.tabela("elenco").keys()
+	var slugs: Array = Dados.tabela("elenco").keys().filter(func(s: String) -> bool: return not Dados.ficha(s).get("parado", false))
 	for slug: String in slugs:
 		var heroi := Lutador.criar(slug, Vector3(0, 0, 0))
 		var alvo := Lutador.criar(slugs[0], Vector3(0, 0, 1.1))

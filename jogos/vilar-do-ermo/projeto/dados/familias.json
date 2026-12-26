@@ -1,5 +1,5 @@
 {
-  "_leia": "As familias de peca: um nome e um visual cada, os mesmos do Poder 10 ao 60. Nomes e ids de livro/dados/necromante. modelo = a peca do elenco (kits/<encaixe>/<modelo>). cai = entra no sorteio. linha = o que a arma da a cada 10 de Poder (a das armaduras esta em pecas.json, por encaixe). O Tenebrario espera o golpe proprio (etapa 2): so o tem quem o guardou. de_nivel = que familia ficou com a peca de um jogo salvo antes do Poder, pelo nivel velho; _b = as Do Claustro.",
+  "_leia": "As familias de peca: um nome e um visual cada, os mesmos do Poder 10 ao 60. Nomes e ids de livro/dados/necromante. modelo = a peca do elenco (kits/<encaixe>/<modelo>). cai = entra no sorteio; desde_cidades = so depois de tomadas tantas. linha = o que a arma da a cada 10 de Poder (a das armaduras esta em pecas.json, por encaixe). O Tenebrario espera o golpe proprio (etapa 2): so o tem quem o guardou. de_nivel = que familia ficou com a peca de um jogo salvo antes do Poder, pelo nivel velho; _b = as Do Claustro.",
   "arma": {
     "baculo": {"nome": "Cajado da Campainha", "tipo": "cajado", "modelo": "0", "linha": {"dano_pct": 12}, "cai": true},
     "duas_penas": {"nome": "Duas Penas", "tipo": "cajado", "modelo": "3", "linha": {"critico_chance_pct": 1, "critico_dano_pct": 10}, "cai": true},
@@ -16,7 +16,9 @@
     "ouro_do_abade": {"nome": "Ouro do Abade", "de": "do Abade", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "4", "peito": "4", "bracos": "4", "pernas": "4", "pes": "1"}, "cai": true},
     "cristal_dos_mortos": {"nome": "Cristal dos Mortos", "de": "dos Mortos", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "5", "peito": "5", "bracos": "5", "pernas": "5", "pes": "3"}, "cai": true},
     "garras_do_abismo": {"nome": "Garras do Abismo", "de": "do Abismo", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "6", "peito": "6", "bracos": "6", "pernas": "6", "pes": "6"}, "cai": true},
-    "linho_do_claustro": {"nome": "Linho do Claustro", "de": "do Claustro", "pecas": {"cabeca": "Coifa", "peito": "Cilício", "bracos": "Mangas", "pernas": "Barra", "pes": "Sandálias"}, "modelo": {"cabeca": "b", "peito": "b", "bracos": "b", "pernas": "b", "pes": "b"}, "cai": true}
+    "linho_do_claustro": {"nome": "Linho do Claustro", "de": "do Claustro", "pecas": {"cabeca": "Coifa", "peito": "Cilício", "bracos": "Mangas", "pernas": "Barra", "pes": "Sandálias"}, "modelo": {"cabeca": "b", "peito": "b", "bracos": "b", "pernas": "b", "pes": "b"}, "cai": true},
+    "couro_da_cova": {"nome": "Couro da Cova", "de": "da Cova", "pecas": {"cabeca": "Carapuço", "peito": "Arreio", "bracos": "Luvas", "pernas": "Joelheiras", "pes": "Tamancos"}, "modelo": {"cabeca": "cova", "peito": "cova", "bracos": "cova", "pernas": "cova", "pes": "cova"}, "cai": true, "desde_cidades": 1},
+    "manto_de_finados": {"nome": "Manto de Finados", "de": "de Finados", "pecas": {"cabeca": "Capelo", "peito": "Manto", "bracos": "Punhos", "pernas": "Abas", "pes": "Botas"}, "modelo": {"cabeca": "manto", "peito": "manto", "bracos": "manto", "pernas": "manto", "pes": "manto"}, "cai": true, "desde_cidades": 1}
   },
   "de_nivel": {
     "_fixa": "[campo, a cada nível, casas]: a linha fixa que a peça tinha antes do Poder",

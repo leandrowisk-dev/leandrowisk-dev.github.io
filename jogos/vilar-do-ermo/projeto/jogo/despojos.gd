@@ -1,6 +1,6 @@
 class_name Despojos
 extends Node3D
-## O que a luta deixa: experiência, peças no chão, baús, prêmio da conquista e dos lugares do campo.
+## O que a luta deixa: experiência, ouro, peças no chão, baús, prêmio da conquista e dos lugares do campo.
 
 var luta: Luta
 ## Peças no chão: [{item, onde, resta, no}]
@@ -11,11 +11,25 @@ var _r: Dictionary = Dados.tabela("rpg")["quedas"]
 var _malhas: Dictionary = {}
 var _tintas: Dictionary = {}
 var _cheia := 0.0
+## De quanto em quanto tempo a tela diz "Bolsa cheia".
+const AVISA_CHEIA_S := 60.0
 
 
 func _init(da_luta: Luta) -> void:
 	name = "Despojos"
 	luta = da_luta
+
+
+## Uma peça como as que o vale dá agora.
+func sortear(minima := "comum", encaixe := "") -> Dictionary:
+	return Itens.sortear(luta.sorte, poder(), minima, encaixe, luta.heroi.ja_tomou.size())
+
+
+## Ouro que cai direto na bolsa. `calado` = sem número na tela.
+func pagar(o_que: String, forca: int, onde: Vector3, calado := false) -> void:
+	var quanto := Precos.da_queda(o_que, forca, luta.medida(), luta.heroi)
+	luta.heroi.ganhar_ouro(quanto)
+	Eventos.ouro_ganho.emit(roundi(quanto), onde, calado)
 
 
 func poder() -> int:
@@ -27,13 +41,15 @@ func queda(c: Campones) -> void:
 	if c.sem_premio:
 		return
 	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
+	pagar("chefe" if c.ficha.get("chefe", false) else ("elite" if c.de_elite() else "comum"), c.forca, c.global_position, not c.de_elite())
 	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]):
-		largar(Itens.sortear(luta.sorte, poder()), c.position)
+		largar(sortear(), c.position)
 
 
-func bau(tipo: String, onde: Vector3) -> void:
+func bau(tipo: String, onde: Vector3, forca: int) -> void:
+	pagar(tipo, forca, onde)
 	for i in int(_r[tipo]["itens"]):
-		largar(Itens.sortear(luta.sorte, poder(), _r[tipo]["raridade_minima"]), onde)
+		largar(sortear(_r[tipo]["raridade_minima"]), onde)
 
 
 func largar(item: Dictionary, onde: Vector3) -> void:
@@ -78,7 +94,7 @@ func _physics_process(delta: float) -> void:
 				Eventos.item_pego.emit(item, true)
 				continue
 			if _cheia <= 0.0:
-				_cheia = 6.0
+				_cheia = AVISA_CHEIA_S
 				Eventos.item_pego.emit(n["item"], false)
 		if n["resta"] <= 0.0:
 			_tirar(i)
@@ -87,8 +103,8 @@ func _physics_process(delta: float) -> void:
 # --- prêmio da conquista ---
 
 ## `ordem` = quantas conquistas já havia antes desta.
-func premiar(lugar: String, ordem: int) -> void:
-	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem)}
+func premiar(lugar: String, ordem: int, ouro := 0) -> void:
+	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem), "ouro": ouro}
 	if ordem == 0:
 		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["poder"]))
 
@@ -112,7 +128,7 @@ func ficar_com(i: int) -> void:
 func escolher_encaixe(encaixe: String) -> void:
 	if not pendente.has("evento") or encaixe not in Itens.ENCAIXES:
 		return
-	var item := Itens.sortear(luta.sorte, poder(), pendente["raridade"], encaixe)
+	var item := sortear(pendente["raridade"], encaixe)
 	pendente = {}
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
@@ -148,7 +164,7 @@ func dar(regra: Dictionary, uma_vez: bool) -> String:
 		luta.heroi.vida_fixa += int(regra["vida_maxima"])
 		luta.heroi.mudou.emit()
 		return "+%d de vida máxima para sempre" % int(regra["vida_maxima"])
-	var item := Itens.sortear(luta.sorte, poder(), regra["raridade_minima"], regra.get("encaixe", ""))
+	var item := sortear(regra["raridade_minima"], regra.get("encaixe", ""))
 	largar(item, luta.frade.position)
 	return "peça %s: %s" % [NO_FEMININO[item["raridade"]], Itens.nome(item)]
 

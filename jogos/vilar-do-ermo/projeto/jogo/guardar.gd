@@ -1,6 +1,6 @@
 class_name Guardar
 extends RefCounted
-## O save (user://mundo.json, versão 6): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
+## O save (user://mundo.json, a versão está em rpg.json): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
 ## migra os antigos em fila e nunca apaga o que não entende.
 ##
 ## O resto do jogo só conhece a partida: o dicionário de `Jornada.to_dict()`, mais `conselhos` e `venceu`.
@@ -12,13 +12,13 @@ const H1 := "h1"
 ## O que anda com o herói de um mundo para outro.
 const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 ## O que é do mundo inteiro, e não de uma região.
-const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco", "dificuldade"]
+const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco", "dificuldade", "banca", "mosteiro"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "escudo": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
-	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": []}
+	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
-	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}}
+	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -102,6 +102,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_5_para_6(d)
 	if _inteiro(d.get("versao"), 0) == 6 and d.get("herois") is Dictionary:
 		_de_6_para_7(d)
+	if _inteiro(d.get("versao"), 0) == 7 and d.get("herois") is Dictionary:
+		_de_7_para_8(d)
 	return d if _serve(d) else {}
 
 
@@ -191,13 +193,25 @@ static func _de_6_para_7(d: Dictionary) -> void:
 	d["versao"] = 7
 
 
-## Toda peça do arquivo (vestida, na bolsa, guardada, prêmio à espera) passa por `troca`.
+## A tinta, que era só lugar guardado, virou ouro; o Ferro começa em zero. As peças entram como estão: sem melhoria nenhuma.
+static func _de_7_para_8(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["ouro"] = _inteiro(h.get("ouro"), 0) + maxi(_inteiro(h.get("tinta"), 0), 0)
+			h["ferro"] = _inteiro(h.get("ferro"), 0)
+			h.erase("tinta")
+	d["versao"] = 8
+
+
+## Toda peça do arquivo (vestida, na bolsa, no baú, na banca, guardada, prêmio à espera) passa por `troca`.
 static func _em_cada_peca(d: Dictionary, troca: Callable) -> void:
 	var montes: Array = []
 	for h: Variant in (d["herois"] as Dictionary).values():
 		if h is Dictionary:
-			montes.append_array([h.get("equipado"), h.get("bolsa"), h.get("guardadas")])
+			montes.append_array([h.get("equipado"), h.get("bolsa"), h.get("bau"), h.get("guardadas")])
 	for m: Variant in (d["mundos"] as Dictionary).values() if d.get("mundos") is Dictionary else []:
+		if m is Dictionary and m.get("banca") is Dictionary:
+			montes.append(m["banca"].get("pecas"))
 		for r: Variant in (m["regioes"] as Dictionary).values() if m is Dictionary and m.get("regioes") is Dictionary else []:
 			if r is Dictionary and r.get("pendente") is Dictionary:
 				montes.append_array([r["pendente"].get("itens"), r["pendente"].get("armas")])

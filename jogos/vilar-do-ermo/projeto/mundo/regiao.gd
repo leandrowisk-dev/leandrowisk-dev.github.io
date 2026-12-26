@@ -301,6 +301,14 @@ func _mosteiro() -> void:
 	por.call("arvore_seca", 15.2, 7.6, 0.35, 0.35, 1.3, 4.2)
 	for i in 7:
 		por.call("pedra", _s.randf_range(-6.0, 0.0), _s.randf_range(8.5, 11.0), 0.4, 0.34, _s.randf_range(0, 3), 0.45, false)
+	# o pátio dos ofícios: semente certa, para o resto do vale continuar igual
+	var oficio: Dictionary = Dados.tabela("ouro")["mosteiro"]
+	var aldara := Vector2(oficio["aldara"]["x"], oficio["aldara"]["y"])
+	var rui := Vector2(oficio["rui"]["x"], oficio["rui"]["y"])
+	for q: Array in [["banca", aldara + Vector2(0.1, -1.75), 1.3, 0.8, 0.0, 2.1, 5], ["barril", aldara + Vector2(1.85, -1.5), 0.32, 0.32, 0.0, 0.8, 2],
+			["nada", aldara, 0.4, 0.35, 0.0, 1.7, 0], ["nada", rui, 0.4, 0.4, 0.0, 1.7, 0], ["bigorna", rui + Vector2(-1.15, 0.75), 0.45, 0.35, 0.5, 0.85, 1],
+			["lenha", rui + Vector2(-0.7, -1.3), 0.5, 0.45, 0.2, 0.7, 3], ["bau", Vector2(oficio["bau"]["x"], oficio["bau"]["y"]), 0.5, 0.32, 0.0, 0.8, 4]]:
+		pecas.append({"oque": q[0], "c": o + q[1], "meia": Vector2(q[2], q[3]), "giro": q[4], "alto": q[5], "solido": true, "semente": q[6]})
 
 
 ## Parcelas com muro de pedra solta, por todo o centeio que estiver vago.

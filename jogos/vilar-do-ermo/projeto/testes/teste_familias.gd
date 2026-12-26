@@ -13,7 +13,7 @@ func _json(caminho: String) -> Dictionary:
 
 func _pecas(itens: Array) -> Array:
 	return itens.map(func(i: Dictionary) -> Array:
-		return [i["encaixe"], int(i["poder"]), CAMPOS.map(func(c: String) -> float: return Itens.valor(i, c)), Itens.vale_em_xp(i)])
+		return [i["encaixe"], int(i["poder"]), CAMPOS.map(func(c: String) -> float: return Itens.valor(i, c))])
 
 
 func _em_texto(v: Variant) -> String:
@@ -36,6 +36,7 @@ func teste_salvo_antigo_abre_com_os_mesmos_numeros() -> void:
 		for monte: String in ["vestidas", "bolsa"]:
 			for peca: Array in antes[arquivo][monte]:
 				peca[2] = _sem_a_cura(peca[2])
+				peca.resize(3)  # o 4º era a experiência do Desfazer, que acabou
 		for campo: String in agora:
 			igual(_em_texto(agora[campo]), _em_texto(antes[arquivo][campo]), "%s: %s" % [arquivo, campo])
 		igual(h.guardadas.size(), 0, "%s: peça que não se entendeu" % arquivo)
@@ -76,12 +77,11 @@ func teste_peca_velha_que_nao_se_entende_volta_como_veio() -> void:
 func teste_poder_vale_o_que_o_nivel_valia_e_diz_o_numero_que_vale() -> void:
 	igual(Itens.valor(Itens.feita("arma", 30, "baculo"), "dano_pct"), 36.0, "o nível 3 de antes")
 	var item := Itens.feita("pernas", 17, "aco_do_copista", "magico", {"xp_e_ouro_pct": 5})
-	igual(Itens.linhas(item), ["3,4% menos dano recebido", "+10 de armadura", "+5% de experiência"] as Array[String], "a fixa, a armadura e a sorteada")
-	igual(Itens.linhas(item, true)[-1], "+5% de experiência (4,2 a 5,3)", "com a faixa de onde saiu")
+	igual(Itens.linhas(item), ["3,4% menos dano recebido", "+10 de armadura", "+5% de experiência e ouro"] as Array[String], "a fixa, a armadura e a sorteada")
+	igual(Itens.linhas(item, true)[-1], "+5% de experiência e ouro (4,2 a 5,3)", "com a faixa de onde saiu")
 	igual([Itens.nome(item), Itens.grau(item)], ["Grevas do Copista", "Mágico, Poder 17"], "como se lê")
 	igual(Itens.nome(Itens.feita("arma", 47, "lanterna_dos_mortos")), "Lanterna dos Mortos", "a arma")
 	igual(Itens.nome(Itens.feita("cabeca", 10, "linho_do_claustro")), "Coifa do Claustro", "pano")
-	igual(Itens.vale_em_xp(Itens.feita("pes", 25, "aco_do_copista")), 15, "desfazer")
 
 
 ## Nenhuma palavra que dizia o nível sobra em nome nenhum.
@@ -195,8 +195,13 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for i in h.bolsa.size():
 			f._tocar_na_bolsa(i) if i != f._escolha else f.atualizar()
 			await get_tree().process_frame
-			for b: Control in [f._quadro, f._vestir, f._desfazer, f._nome, f._texto, f._muda]:
+			for b: Control in [f._quadro, f._vestir, f._trancar, f._nome, f._texto, f._muda]:
 				confere(Rect2(Vector2.ZERO, tamanho).encloses(b.get_global_rect()), "%s: %s sai da tela com %s: %s" % [tamanho, b.name, Itens.nome(h.bolsa[i]), b.get_global_rect()])
+		# uma peça comum da luta lê-se: a letra só encolhe nas de oito linhas
+		h.bolsa = [Itens.feita("peito", 20, "aco_do_copista", "raro", {"armadura": 7, "cura_da_pocao_pct": 6.3})] as Array[Dictionary]
+		f._tocar_na_bolsa(0)
+		await get_tree().process_frame
+		confere(f._texto.get_theme_font_size("font_size") >= 19, "%s: letra %d numa Rara" % [tamanho, f._texto.get_theme_font_size("font_size")])
 		for e: String in {"arma": 0, "cabeca": 0, "peito": 0, "bracos": 0, "pernas": 0, "pes": 0}:
 			var todas := {}
 			for campo: String in Dados.tabela("pecas")["linhas"]:

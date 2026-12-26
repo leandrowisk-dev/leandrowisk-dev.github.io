@@ -202,6 +202,8 @@ func _physics_process(delta: float) -> void:
 		mover(v * delta)
 		if not recua_de_frente:
 			rotation.y = lerp_angle(rotation.y, atan2(v.x, v.z), 1.0 - exp(-giro * delta))
+	elif preso() and agarrado <= 0.0 and direcao.length() > 0.02 and anda_preso() > 0.0:  # o gesto manda no rosto; os pés seguem
+		mover(direcao.limit_length(1.0) * velocidade * anda_preso() * delta)
 	ator.locomover(v.length(), recua_de_frente)
 
 
@@ -216,6 +218,11 @@ func mover(passo: Vector3) -> void:
 ## Decide o que fazer neste passo (preenche `direcao`, chama ações).
 func _pensar(_delta: float) -> void:
 	pass
+
+
+## A meio de um gesto, que parte da velocidade ainda tem. 0 = plantado.
+func anda_preso() -> float:
+	return 0.0
 
 
 func _medir(quanto: int, _de: Lutador) -> int:

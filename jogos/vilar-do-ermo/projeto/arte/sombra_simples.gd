@@ -7,13 +7,24 @@ var _dono: Lutador
 
 
 static func vestir(dono: Lutador) -> void:
-	for m in dono.ator.malhas:
+	var s := _por(dono, dono.ator.malhas)
+	s._dono = dono
+
+
+## Para quem nunca se deita: a forma fica sempre igual.
+static func vestir_parado(dono: Ator) -> void:
+	_por(dono, dono.malhas).set_process(false)
+
+
+static func _por(no: Node3D, malhas: Array[MeshInstance3D]) -> SombraSimples:
+	for m in malhas:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# em tela pequena a malha simplificada pela Godot deixa o forro do capuz furar o pano
 		m.lod_bias = 16.0
 	var s := SombraSimples.new()
-	s._dono = dono
-	dono.add_child(s)
+	s.position.y = 0.85
+	no.add_child(s)
+	return s
 
 
 func _ready() -> void:

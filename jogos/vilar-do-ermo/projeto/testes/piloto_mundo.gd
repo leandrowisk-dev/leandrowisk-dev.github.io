@@ -23,6 +23,12 @@ var juizo := 0.5
 ## A build pronta que ele segue ("" = nenhum Caminho: só as passivas comuns). `so_osso`: nunca pega arma de elemento nem pá.
 var build := ""
 var so_osso := false
+## Vai ao mosteiro gastar depois de cada cidade tomada e quando a bolsa enche.
+var gasta := true
+## O que fez no pátio, para as medidas.
+var pateo := {"visitas": 0, "compras": 0, "melhorias": 0, "vendidas": 0, "desmanchadas": 0, "ouro_vendas": 0, "ouro_compras": 0, "ouro_melhorias": 0}
+var _ir_ao_patio := false
+var _volta_de := ""
 var _vai_cortar := false
 var _por_rever := true
 var _buscando := false
@@ -52,6 +58,7 @@ func _ready() -> void:
 		_sai = _sorte.randf() < esquiva)
 	Eventos.coluna_saiu.connect(func(_p: String, _n: int) -> void: _vai_cortar = _sorte.randf() < corta if perfil == "" else perfil == "impede")
 	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: _vai_cortar = false)
+	Eventos.lugar_caiu.connect(func(_l: String) -> void: _ir_ao_patio = gasta)
 	Eventos.faixa_apagou.connect(func() -> void: _faixa = {})
 	Eventos.voltou.connect(func() -> void: _na_frente.clear())
 
@@ -114,9 +121,6 @@ func _cuidar() -> void:
 	for i in range(h.bolsa.size() - 1, -1, -1) if olhar else []:
 		if _vale_vestir(h.bolsa[i]) > 0.01:
 			h.vestir(i)
-		elif h.bolsa.size() > 9:
-			h.desfazer(i)
-			return
 	if build != "" and h.pontos > 0:
 		h.escrever_build(build)
 	while h.pontos > 0 and build == "":
@@ -178,6 +182,9 @@ func _seguir() -> Vector3:
 		_buscando = true
 		var m := _marco_mais_perto()
 		return _ate(m) if f.position.distance_to(m) > 3.0 else Vector3.ZERO
+	var as_compras := _ao_patio()
+	if as_compras != Vector3.INF:
+		return as_compras
 	for n in j.despojos.no_chao:
 		if (n["onde"] as Vector3).distance_to(f.position) < 12.0 and j.heroi.cabe_na_bolsa():
 			return _ate(n["onde"])
@@ -206,6 +213,75 @@ func _seguir() -> Vector3:
 		return _ate(c.praca()) if f.position.distance_to(c.praca()) > 1.5 else Vector3.ZERO
 	var alvo := j.proximo_destino()
 	return _ate(alvo) if alvo != Vector3.INF and f.position.distance_to(alvo) > 1.0 else Vector3.ZERO
+
+
+## Viaja ao mosteiro, arruma a bolsa, gasta, e volta à cidade mais perto do que falta. INF = não há compras a fazer.
+func _ao_patio() -> Vector3:
+	if gasta and not j.heroi.cabe_na_bolsa() and j.conquista_aqui() == null:  # a meio de um cerco a peça fica no chão: sair é perder a cidade
+		_ir_ao_patio = true
+	if _ir_ao_patio and j.conquista_aqui() and j.conquista_aqui().etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO] or not _ir_ao_patio and _volta_de == "":
+		return Vector3.INF
+	var onde := j.mosteiro.onde("rui") + Vector3(1.0, 0, 1.2)
+	var la := j.frade.position.distance_to(onde) < 22.0
+	if not j.despojos.pendente.is_empty() or j.sem_viagem() != "":
+		return _ate(onde) if la and _ir_ao_patio else Vector3.INF
+	if _ir_ao_patio and not la:
+		return Vector3.ZERO if j.viajar(Jornada.MOSTEIRO) else Vector3.INF
+	if _ir_ao_patio:
+		if j.frade.position.distance_to(onde) > 1.8:
+			return _ate(onde)
+		arrumar()
+		_ir_ao_patio = false
+		_volta_de = Jornada.MOSTEIRO
+	var para := j.regiao.lugar(_alvo_da_ordem()) if _alvo_da_ordem() != "" else null
+	_volta_de = ""
+	if para:
+		var melhor := Jornada.MOSTEIRO
+		for l in j.regiao.lugares:
+			if j.mundo.tomado(l.id) and j.onde_fica(l.id).distance_to(j.onde_fica(para.id)) < (j.frade.position if melhor == Jornada.MOSTEIRO else j.onde_fica(melhor)).distance_to(j.onde_fica(para.id)):
+				melhor = l.id
+		if melhor != Jornada.MOSTEIRO:
+			j.viajar(melhor)
+			return Vector3.ZERO
+	return Vector3.INF
+
+
+## Como um jogador simples: desmancha enquanto lhe falta Ferro para o ouro que tem, vende o resto, compra o que melhora os números, e melhora o que veste.
+func arrumar() -> void:
+	var h := j.heroi
+	var b := j.mosteiro.banca
+	pateo["visitas"] += 1
+	for item in h.bolsa.duplicate():
+		if item["raridade"] != "raro" and item["raridade"] != "lendario" and (h.ferro < 12 or h.ouro > 60 * h.ferro):  # com ouro de sobra, o que falta é Ferro
+			pateo["desmanchadas"] += int(Oficina.desmanchar(h, item) > 0)
+		else:
+			var rende := b.vender(h, item)
+			pateo["vendidas"] += int(rende > 0)
+			pateo["ouro_vendas"] += rende
+	b.vendidas.clear()
+	while true:
+		var qual := -1
+		var melhor := 6.0  # menos do que isto não vale o ouro
+		for i in b.pecas.size():
+			if not b.pecas[i].is_empty() and h.pode_pagar(Precos.compra(b.pecas[i])) and _vale_vestir(b.pecas[i]) > melhor:
+				melhor = _vale_vestir(b.pecas[i])
+				qual = i
+		if qual < 0:
+			break
+		pateo["ouro_compras"] += Precos.compra(b.pecas[qual])
+		b.comprar(h, qual)
+		h.vestir(h.bolsa.size() - 1)
+		pateo["compras"] += 1
+	var mexeu := true
+	while mexeu:
+		mexeu = false
+		for e: String in ["arma", "peito", "cabeca", "bracos", "pernas", "pes"]:
+			var item: Dictionary = h.equipado.get(e, {})
+			if not item.is_empty() and Oficina.pode_melhorar(h, item):
+				pateo["ouro_melhorias"] += Precos.melhorar(item).x
+				Oficina.melhorar(h, item)
+				pateo["melhorias"] += 1
+				mexeu = true
 
 
 ## Fraco e sem poção, com um evento, um fogo ou um chefe à espera, vai primeiro ao Santuário: ali o cinto enche, e ele bebe. INF = está bem.

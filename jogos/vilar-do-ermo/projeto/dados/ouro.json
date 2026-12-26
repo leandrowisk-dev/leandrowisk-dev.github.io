@@ -1,0 +1,111 @@
+{
+ "_leia": "Copiado de livro/dados/comum/jogo/ouro.json por testes/copiar_do_livro.py: mude lá e copie de novo. por_10 = a cada 10 de Poder. Preço arredonda ao inteiro mais perto, Ferro para cima, nunca menos de 1. O ouro de cada dificuldade está em dificuldade.json.",
+ "queda": {
+  "_leia": "ouro = valor x (1 + por_forca x F do lugar) x ouro da dificuldade x (1 + linha das botas). Vai direto para a bolsa: não fica no chão",
+  "comum": 2,
+  "elite": 20,
+  "chefe": 80,
+  "bau_de_campo": 30,
+  "bau_de_quarteirao": 40,
+  "evento": 40,
+  "por_forca": 0.15,
+  "conquista_por_peso": 50,
+  "conquista": "só na primeira vez em cada cidade, com o F dela; a retomada só dá a queda de quem cai"
+ },
+ "tributo": {
+  "ouro_a_cada_60_s": 8,
+  "guarda_ate": 80,
+  "recolhe": "no Santuário da cidade, como as peças"
+ },
+ "maximo": 999999,
+ "venda_por_10": {
+  "comum": 8,
+  "magico": 20,
+  "raro": 60,
+  "lendario": 180
+ },
+ "compra_vezes_a_venda": 5,
+ "recompra": {
+  "guarda_as_ultimas": 6,
+  "preco": "o mesmo da venda",
+  "some": "ao fechar a tela"
+ },
+ "mercadora": {
+  "pecas": 6,
+  "uma_por_encaixe": true,
+  "raros": 1,
+  "magicos": 5,
+  "nunca": [
+   "comum",
+   "lendario",
+   "unico"
+  ],
+  "poder": "o mesmo sorteio das quedas",
+  "sempre": [
+   "couro_da_cova",
+   "manto_de_finados"
+  ],
+  "renova_a_cada_s": 600,
+  "renova_tambem": "cidade tomada pela primeira vez",
+  "no_save": "as peças, o que já foi comprado e os segundos que faltam"
+ },
+ "melhorar": {
+  "poder": 2,
+  "vezes": 5,
+  "ouro_por_10": [
+   20,
+   30,
+   45,
+   65,
+   90
+  ],
+  "ferro_por_10": [
+   1,
+   1,
+   1,
+   2,
+   2
+  ],
+  "raridade_vezes": {
+   "comum": 1,
+   "magico": 1,
+   "raro": 1.5,
+   "lendario": 2
+  },
+  "ao_desmanchar_devolve_do_ferro": 0.5
+ },
+ "trocar_linha": {
+  "mostra": 3,
+  "ouro_por_10": 100,
+  "ferro_por_10": 2,
+  "sobe_vezes": 1.5,
+  "teto_vezes": 4,
+  "sempre_a_mesma_linha": true
+ },
+ "desmanchar_da_ferro": {
+  "comum": 1,
+  "magico": 2,
+  "raro": 5,
+  "lendario": 12
+ },
+ "bolsa": 24,
+ "bau": 40,
+ "mosteiro": {
+  "_leia": "x e y a somar ao início da região (regiao.gd, _mosteiro); y para o lado da câmera. giro em graus, 0 = de frente para a câmera, + para a direita da tela",
+  "aldara": {
+   "x": -1.0,
+   "y": 4.6,
+   "giro": 0
+  },
+  "rui": {
+   "x": -4.6,
+   "y": 3.8,
+   "giro": -45
+  },
+  "bau": {
+   "x": 1.4,
+   "y": 7.2
+  },
+  "alcance_m": 2.0
+ }
+}

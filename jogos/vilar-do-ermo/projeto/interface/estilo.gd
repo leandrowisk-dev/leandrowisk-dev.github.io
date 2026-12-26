@@ -13,6 +13,8 @@ const VIDA_BAIXA := Color(1.0, 0.3, 0.2)
 const MANA := Color(0.2, 0.48, 0.95)
 const ESCUDO := Color(0.88, 0.9, 0.96)
 const VERDE := Color(0.33, 0.95, 0.72)
+const OURO := Color(1.0, 0.82, 0.3)
+const FERRO := Color(0.72, 0.79, 0.88)
 const APAGADO := Color(0.66, 0.63, 0.6, 0.85)
 
 ## Letra maior (opção): tudo o que nasce de `rotulo`, `por_letra` e `corpo` cresce com isto.
@@ -53,7 +55,7 @@ static func crescer(no: Node, vezes := letra) -> void:
 	if no.has_meta("letra_base"):
 		var base: Array = no.get_meta("letra_base")
 		(no as Control).add_theme_font_size_override(base[0], roundi(int(base[1]) * vezes))
-		if no is Button:
+		if no is Button and (no as Button).autowrap_mode == TextServer.AUTOWRAP_OFF:
 			caber(no as Button, vezes)
 	for filho in no.get_children():
 		crescer(filho, vezes)

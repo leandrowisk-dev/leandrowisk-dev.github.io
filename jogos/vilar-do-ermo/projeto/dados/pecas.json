@@ -1,5 +1,5 @@
 {
- "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. linhas: valor sorteado = faixa x (0,6 + 0,02 x Poder), com `casas` casas; é esse número que vale e se mostra. fixas = a cada 10 de Poder, por encaixe; as da arma estão em familias.json. guardada = o que muda ao abrir um save velho.",
+ "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. linhas: valor sorteado = faixa x (0,6 + 0,02 x Poder), com `casas` casas; é esse número que vale e se mostra. fixas = a cada 10 de Poder, por encaixe; as da arma estão em familias.json, e a armadura em fixas_de troca a linha pela dela e fica com a mesma armadura. com_3 = o que dizem três peças da mesma. guardada = o que muda ao abrir um save velho.",
  "sorte_da_linha_fixa": [
   0.9,
   1.1
@@ -227,8 +227,8 @@
    ]
   },
   "xp_e_ouro_pct": {
-   "nome": "Experiência",
-   "texto": "+{v}% de experiência",
+   "nome": "Experiência e ouro",
+   "texto": "+{v}% de experiência e ouro",
    "casas": 1,
    "faixa": [
     4.5,
@@ -270,6 +270,52 @@
    "recarga_pct": 3,
    "armadura": 2
   }
+ },
+ "fixas_de": {
+  "couro_da_cova": {
+   "cabeca": {
+    "critico_chance_pct": 1.5
+   },
+   "peito": {
+    "armadura": 20
+   },
+   "bracos": {
+    "roubo_de_vida_pct": 1
+   },
+   "pernas": {
+    "velocidade_ataque_pct": 2
+   },
+   "pes": {
+    "velocidade_ao_andar_pct": 2
+   }
+  },
+  "manto_de_finados": {
+   "cabeca": {
+    "mana_maxima": 5
+   },
+   "peito": {
+    "custo_menor_pct": 1
+   },
+   "bracos": {
+    "habilidade_pct": 3
+   },
+   "pernas": {
+    "cura_da_pocao_pct": 2.5
+   },
+   "pes": {
+    "mana_por_abate": 1
+   }
+  }
+ },
+ "com_3": {
+  "couro_do_coveiro": "Conjurar não se interrompe",
+  "aco_do_copista": "Cada 4º golpe que acerta gera o dobro de mana",
+  "ouro_do_abade": "Lacaio a até 5 m dele leva 10% menos dano",
+  "cristal_dos_mortos": "Com a mana cheia, um escudo de 10% da vida, uma vez a cada 30 s",
+  "garras_do_abismo": "+10% de chance de crítico em quem tem menos de 35% da vida",
+  "linho_do_claustro": "Conjura a andar, a meia velocidade",
+  "couro_da_cova": "O golpe de perto dá um passo de 1 m para o alvo",
+  "manto_de_finados": "Depois da esquiva, a próxima habilidade em 3 s custa metade da mana, uma vez a cada 10 s"
  },
  "raridades": {
   "comum": {

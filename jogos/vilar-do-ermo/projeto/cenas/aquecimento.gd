@@ -81,6 +81,8 @@ func lista() -> Array[Dictionary]:
 	var dele: Dictionary = Dados.tabela("regras")["lacaio"]
 	for malha: String in (dele["malhas"] as Array) + (dele["malhas_guardadas"] as Dictionary).keys():
 		l.append({"nome": "malha:" + malha, "faz": _malha.bind(dele["slug"], malha), "quadros": 0})
+	for quem: String in Dados.tabela("gente")["quem"]:
+		l.append({"nome": "gente:" + quem, "faz": _gente.bind(quem), "quadros": 0})
 	for r: String in Dados.tabela("pecas")["raridades"]:
 		l.append({"nome": "raridade:" + r, "faz": func() -> void: _palco.add_child(_no_lugar(partida.despojos.desenhar(r), 1, 0)), "quadros": 0})
 	for k in kits():
@@ -229,6 +231,13 @@ func _malha(slug: String, malha: String) -> void:
 	a.so_malha(malha)
 	for m in a.malhas:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _gente(quem: String) -> void:
+	var a := GenteDoMosteiro.novo(quem)
+	a.position = _lugar(1.0, 1.0)
+	_palco.add_child(a)
+	GenteDoMosteiro.vestir(a, quem)
 
 
 func _peca(encaixe: String, qual: String) -> void:

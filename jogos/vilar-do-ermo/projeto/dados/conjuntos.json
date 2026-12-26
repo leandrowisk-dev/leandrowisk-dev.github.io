@@ -1,0 +1,14 @@
+{
+ "_leia": "O que três peças da mesma armadura dão (livro/armaduras.md). O texto de cada uma está em pecas.json, com_3. Cinco não dão mais. escudo dura_s: o livro não diz quanto; é o do escudo da carvoaria (locais.json).",
+ "pecas": 3,
+ "da": {
+  "couro_do_coveiro": {"conjurar_nao_se_interrompe": true},
+  "aco_do_copista": {"a_cada_golpes": 4, "mana_vezes": 2},
+  "ouro_do_abade": {"ate_m": 5.0, "menos_dano_pct": 10},
+  "cristal_dos_mortos": {"escudo_pct_da_vida": 10, "a_cada_s": 30, "dura_s": 60},
+  "garras_do_abismo": {"abaixo_de_pct": 35, "critico_mais_pct": 10},
+  "linho_do_claustro": {"anda_a_conjurar_vezes": 0.5},
+  "couro_da_cova": {"passo_m": 1.0, "passo_s": 0.16},
+  "manto_de_finados": {"depois_da_esquiva_s": 3.0, "mana_vezes": 0.5, "a_cada_s": 10.0}
+ }
+}

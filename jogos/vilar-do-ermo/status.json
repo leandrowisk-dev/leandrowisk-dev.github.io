@@ -6,15 +6,15 @@
       "nota": "Coordenando a próxima versão"
     },
     "designer": {
-      "inicio": "2026-12-26T08:10:00+00:00",
-      "estado": "concluido",
-      "nota": "Ouro, mercadora, ferreiro, baú e duas armaduras fechados",
-      "fim": "2026-12-26T08:27:23+00:00"
+      "inicio": "2026-12-26T10:38:22+00:00",
+      "estado": "em_andamento",
+      "nota": "Itens lendários e a primeira Ultimate"
     },
     "programador": {
       "inicio": "2026-12-26T08:27:23+00:00",
-      "estado": "em_andamento",
-      "nota": "Ouro, Aldara, Rui, baú e armaduras novas"
+      "estado": "concluido",
+      "nota": "Ouro, Aldara, Rui, baú e armaduras novas",
+      "fim": "2026-12-26T10:38:22+00:00"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
@@ -29,10 +29,10 @@
       "nota": "Vale do Ermo: 3 povoados e 7 lugares"
     },
     "testador": {
-      "inicio": "2026-12-26T07:47:51+00:00",
+      "inicio": "2026-12-26T10:38:22+00:00",
       "estado": "concluido",
-      "nota": "Teste completo sem falha, com música e dificuldade",
-      "fim": "2026-12-26T08:10:00+00:00"
+      "nota": "480 testes sem falha; loja, ferreiro e baú no ar",
+      "fim": "2026-12-26T11:15:35+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -41,5 +41,5 @@
       "fim": "2026-12-26T06:33:42+00:00"
     }
   },
-  "atualizado": "2026-12-26T08:27:23+00:00"
+  "atualizado": "2026-12-26T11:15:35+00:00"
 }

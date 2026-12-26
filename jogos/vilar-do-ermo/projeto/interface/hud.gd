@@ -23,6 +23,8 @@ var painel := Painel.new()
 var ficha := FichaDoHeroi.new()
 var arvore := TelaDaArvore.new()
 var escolha := Escolha.new()
+## As telas do pátio, pelo nome de quem está lá.
+var patio: Dictionary = {"aldara": TelaDaAldara.new(), "rui": TelaDoRui.new(), "bau": TelaDoBau.new()}
 var opcoes := TelaDeOpcoes.new()
 ## 1 = botões da luta à direita; -1 = à esquerda, com o polegar de andar do outro lado.
 var lado := 1.0
@@ -30,6 +32,7 @@ var lado := 1.0
 var tamanho := 1.0
 var _polegar := Direcional.new()
 var heroi: Heroi
+var mosteiro: Mosteiro
 var _jogo := Control.new()
 var _medidor := Medidor.new()
 var _botoes: Dictionary = {}
@@ -121,6 +124,8 @@ func _ready() -> void:
 	add_child(ficha)
 	add_child(arvore)
 	add_child(escolha)
+	for quem: String in patio:
+		add_child(patio[quem])
 	add_child(painel)
 	add_child(opcoes)
 	painel.escolheu.connect(func(botao: String) -> void: pediu.emit(botao))
@@ -192,7 +197,7 @@ func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMEL
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "pausa", "opcoes"]
+	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "aldara", "rui", "bau", "pausa", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -237,6 +242,8 @@ func ensaiar(tela: String) -> void:
 			escolha.abrir_encaixe(heroi, "raro")
 		"santuario":
 			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
+		"aldara", "rui", "bau":
+			(patio[tela] as TelaDoPatio).abrir(heroi, mosteiro, "")
 		"pausa":
 			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String], Dificuldade.padrao())
 		"opcoes":
@@ -266,6 +273,8 @@ func descansar() -> void:
 	ficha.hide()
 	arvore.hide()
 	escolha.hide()
+	for t: TelaDoPatio in patio.values():
+		t.hide()
 	painel.fechar()
 	opcoes.hide()
 
@@ -332,6 +341,7 @@ func dizer_marcha(texto: String, alarme := true) -> void:
 
 ## Quem está em jogo agora: as pontas, a faixa e a barra perguntam a ele.
 func seguir(jornada: Jornada) -> void:
+	mosteiro = jornada.mosteiro
 	da_coluna.jornada = jornada
 	convite.jornada = jornada
 	do_evento.jornada = jornada

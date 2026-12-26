@@ -21,6 +21,12 @@ var provando := ""
 var _emprestou: Array = []
 var equipado: Dictionary = {}
 var bolsa: Array[Dictionary] = []
+## O baú do mosteiro: só se abre lá.
+var bau: Array[Dictionary] = []
+var ouro := 0
+var ferro := 0
+## Fração de moeda que ainda não fez uma: 2 x 1,3 por queda acaba por dar a conta certa.
+var _troco := 0.0
 ## Peças que entraram na bolsa desde a última vez que ele a abriu.
 var novas := 0
 ## Vida máxima que não vem de nível nem de peça: vilas expulsas, velas da ermida.
@@ -48,6 +54,7 @@ var registro := Registro.new()
 ## Peças que este jogo não sabe ler (nome mudou, versão mais nova): esperam aqui, nunca somem.
 var guardadas: Array = []
 var _r: Dictionary = Dados.tabela("rpg")
+var _o: Dictionary = Dados.tabela("ouro")
 var _c: Dictionary = Classe.atual()
 var _atributos: Dictionary = Dados.tabela("combate")["atributos"]
 
@@ -472,7 +479,11 @@ func poder_vestido(encaixe: String) -> int:
 
 
 func cabe_na_bolsa() -> bool:
-	return bolsa.size() < int(_r["bolsa"]["espacos"])
+	return bolsa.size() < int(_o["bolsa"])
+
+
+func cabe_no_bau() -> bool:
+	return bau.size() < int(_o["bau"])
 
 
 func guardar(item: Dictionary) -> bool:
@@ -505,22 +516,113 @@ func vestir(i: int) -> void:
 	mudou.emit()
 
 
-## Desfaz a peça em experiência. Devolve quanto deu.
-func desfazer(i: int) -> int:
-	if i < 0 or i >= bolsa.size():
-		return 0
-	var item := bolsa[i]
-	bolsa.remove_at(i)
+## Onde a peça está num monte, pela própria e não por uma igual. -1 = não está.
+static func onde_esta(item: Dictionary, monte: Array[Dictionary]) -> int:
+	for i in monte.size():
+		if is_same(monte[i], item):
+			return i
+	return -1
+
+
+## Quantas peças desta armadura ele veste.
+func do_conjunto(familia: String) -> int:
+	return equipado.values().filter(func(q: Dictionary) -> bool: return q["encaixe"] != "arma" and q["familia"] == familia).size()
+
+
+## O efeito das três peças desta armadura. {} = não veste três.
+func com_3(familia: String) -> Dictionary:
+	var r := Dados.tabela("conjuntos")
+	return r["da"][familia] if do_conjunto(familia) >= int(r["pecas"]) else {}
+
+
+func vestida(item: Dictionary) -> bool:
+	return equipado.values().any(func(q: Dictionary) -> bool: return is_same(q, item))
+
+
+## Pode sair para sempre (vender, desmanchar)? Só a que está na bolsa e não está trancada.
+func pode_sair(item: Dictionary) -> bool:
+	return onde_esta(item, bolsa) >= 0 and not Itens.trancada(item)
+
+
+## Tira da bolsa uma peça que pode sair.
+func tirar(item: Dictionary) -> bool:
+	if not pode_sair(item):
+		return false
+	bolsa.remove_at(onde_esta(item, bolsa))
 	novas = mini(novas, bolsa.size())
 	mudou.emit()
-	return ganhar_xp(Itens.vale_em_xp(item))
+	return true
+
+
+## As que os botões de muitas levam: da bolsa, até esta raridade, sem as trancadas.
+func soltas_ate(raridade: String) -> Array[Dictionary]:
+	var ordem: Array = (Dados.tabela("pecas")["raridades"] as Dictionary).keys()
+	return bolsa.filter(func(i: Dictionary) -> bool: return not Itens.trancada(i) and ordem.find(i["raridade"]) <= ordem.find(raridade))
+
+
+func trancar(item: Dictionary, sim: bool) -> void:
+	if sim:
+		item["trancada"] = true
+	else:
+		item.erase("trancada")
+	mudou.emit()
+
+
+## Da bolsa para o baú, ou do baú para a bolsa.
+func mudar_de_monte(item: Dictionary) -> bool:
+	var i := onde_esta(item, bolsa)
+	if i >= 0 and cabe_no_bau():
+		bolsa.remove_at(i)
+		bau.append(item)
+		novas = mini(novas, bolsa.size())
+	else:
+		i = onde_esta(item, bau)
+		if i < 0 or not cabe_na_bolsa():
+			return false
+		bau.remove_at(i)
+		bolsa.append(item)
+	mudou.emit()
+	return true
+
+
+## Por encaixe; dentro dele, a mais rara e a de mais Poder primeiro.
+func ordenar(monte: Array[Dictionary]) -> void:
+	monte.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var nota := func(i: Dictionary) -> int: return Itens.ENCAIXES.find(i["encaixe"]) * 10000 - Itens.pontos(i) * 1000 - int(i["poder"])
+		return nota.call(a) < nota.call(b))
+	mudou.emit()
+
+
+# --- ouro e Ferro ---
+
+func ganhar_ouro(quanto: float) -> void:
+	_troco += quanto
+	var inteiro := floori(_troco + 0.001)
+	_troco -= inteiro
+	ouro = clampi(ouro + inteiro, 0, int(_o["maximo"]))
+
+
+func ganhar_ferro(quanto: int) -> void:
+	ferro = clampi(ferro + quanto, 0, int(_o["maximo"]))
+
+
+func pode_pagar(o: int, f := 0) -> bool:
+	return ouro >= o and ferro >= f
+
+
+func pagar(o: int, f := 0) -> bool:
+	if not pode_pagar(o, f):
+		return false
+	ouro -= o
+	ferro -= f
+	return true
 
 
 # --- guardar ---
 
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
-		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
+		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
 		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate()}
 
 
@@ -543,8 +645,11 @@ func from_dict(d: Dictionary) -> void:
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
 	ja_tomou.assign((d.get("ja_tomou", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	_repor_nos(d.get("nos", {}))
+	ouro = clampi(int(d.get("ouro", 0)), 0, int(_o["maximo"]))
+	ferro = clampi(int(d.get("ferro", 0)), 0, int(_o["maximo"]))
 	equipado = {}
 	bolsa = []
+	bau = []
 	guardadas = []
 	for e: String in d.get("equipado", {}):
 		var peca: Variant = d["equipado"][e]
@@ -555,6 +660,11 @@ func from_dict(d: Dictionary) -> void:
 	for item: Variant in d.get("bolsa", []):
 		if Itens.serve(item):
 			bolsa.append(item)
+		else:
+			guardadas.append(item)
+	for item: Variant in d.get("bau", []):
+		if Itens.serve(item):
+			bau.append(item)
 		else:
 			guardadas.append(item)
 	for item: Variant in d.get("guardadas", []):  # a que voltou a ter nome volta para a bolsa

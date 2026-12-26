@@ -121,5 +121,6 @@ func _pegar(c: Campones) -> bool:
 	pegos.append(c)
 	var na_linha := c.coberto()
 	var vezes := _vezes / float(_regra["dano_vezes"]) * float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else _vezes
-	de.ferir_com(c, de.comando.golpe_em(c, vezes, _critico), _elemento, "lamina_fria", _critico)
+	var saiu := de.comando.critico_em(c, _critico)
+	de.ferir_com(c, de.comando.golpe_em(c, vezes, saiu), _elemento, "lamina_fria", saiu)
 	return pegos.size() >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

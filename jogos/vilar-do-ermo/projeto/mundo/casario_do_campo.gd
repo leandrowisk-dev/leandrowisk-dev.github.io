@@ -53,6 +53,16 @@ func _altar(p: PedreiroMundo, q: Dictionary, t: Transform3D) -> void:
 	p.caixa("cantaria", _em(t, 0, 0.92, 0), Vector3(m.x * 2.0, 0.16, m.y * 2.0), GRANITO * 1.12)
 
 
+## Cepo de carvalho com a bigorna em cima: corpo cintado, mesa comprida e bico.
+func _bigorna(p: PedreiroMundo, _q: Dictionary, t: Transform3D) -> void:
+	const FERRO := Color(0.27, 0.28, 0.3)
+	p.tronco("madeira", t.origin, t * Vector3(0, 0.46, 0), 0.33, 0.3, MADEIRA * 1.25, 9, Color(0.46, 0.36, 0.25))
+	p.caixa("madeira", _em(t, 0, 0.51, 0), Vector3(0.4, 0.1, 0.26), FERRO)
+	p.caixa("madeira", _em(t, 0, 0.61, 0), Vector3(0.22, 0.12, 0.16), FERRO * 0.85)
+	p.caixa("madeira", _em(t, 0.02, 0.73, 0), Vector3(0.5, 0.13, 0.2), FERRO * 1.35)
+	p.tronco("madeira", t * Vector3(-0.22, 0.74, 0), t * Vector3(-0.5, 0.77, 0), 0.085, 0.015, FERRO * 1.2, 7)
+
+
 func _lajeado(_p: PedreiroMundo, _q: Dictionary, _t: Transform3D) -> void:
 	pass  # quem pinta é o `Chao`
 

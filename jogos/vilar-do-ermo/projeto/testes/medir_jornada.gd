@@ -8,10 +8,13 @@ var _p: Node
 var _etapas: Array = []
 var _comeco := 0.0
 var _nome := ""
+## Quanto ouro já tinha ganho, e quantas mortes, ao tomar cada cidade.
+var _ouro_ate: Dictionary = {}
+var _mortes_ate: Dictionary = {}
 
 
 func _ready() -> void:
-	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0", "dificuldade": "normal"}
+	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0", "gasta": "1", "dificuldade": "normal"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -42,6 +45,10 @@ func _ready() -> void:
 		var g: Dictionary = (_j.conquistas[l] as Conquista).golpes
 		var soma: float = maxf(g.values().reduce(func(s: float, v: Variant) -> float: return s + float(v), 0.0), 1.0)
 		_habitos.append([l, _j.mundo.habito, roundi(100.0 * float(g.get("estalar", 0)) / soma), roundi(100.0 * float(g.get("lacaios", 0)) / soma), roundi(100.0 * float(g.get("golpe", 0)) / soma)]))
+	Eventos.lugar_caiu.connect(func(l: String) -> void:
+		_mortes_ate[l] = _j.mortes
+		await get_tree().physics_frame  # o prêmio da cidade entra logo a seguir
+		_ouro_ate[l] = _ganho())
 	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: _conta("investidas", 1.0))
 	Eventos.flecha_saiu.connect(func(_f: Node3D) -> void: _conta("flechas", 1.0))
 	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void:
@@ -146,6 +153,12 @@ func _conta(o_que: String, quanto: float) -> void:
 		_cidades[onde][o_que] += quanto
 
 
+## O ouro que ganhou: o que tem e o que gastou, menos o das vendas.
+func _ganho() -> int:
+	var p: Dictionary = _p.get("pateo")
+	return _j.heroi.ouro + int(p["ouro_compras"]) + int(p["ouro_melhorias"]) - int(p["ouro_vendas"])
+
+
 func _contar_recursos(caiu: bool) -> void:
 	var tem := 100.0 * _j.frade.vida / _j.frade.vida_maxima
 	_conta("minima", tem)
@@ -168,6 +181,8 @@ var _pior := 100.0
 func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	seed(semente)
 	_etapas = []
+	_ouro_ate = {}
+	_mortes_ate = {}
 	_coluna = ""
 	_lutas = []
 	_da_luta = {}
@@ -189,6 +204,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_p.set("ordem", Array(String(op["ordem"]).split(",")))
 	_p.set("build", op.get("build", ""))
 	_p.set("so_osso", op.get("build", "") == "")
+	_p.set("gasta", op["gasta"] == "1")
 	_p.set("corta", float(op["corta"]))
 	_p.set("sem_ossario", op["ossario"] == "0")
 	add_child(_p)
@@ -205,6 +221,9 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		_contar_recursos(_j.quedas != antes)
 		trava = trava + 1.0 / 60.0 if _j.quedas == antes and _j.sem_luta > 1.0 else 0.0
 		antes = _j.quedas
+		if op.get("rasto", "0") == "1" and Engine.get_physics_frames() % 1800 == 0:
+			print("RASTO %d s %.0f em %s, destino '%s', sem luta %.0f, tomadas %d, bolsa %d, ouro %d, visitas %d, evento %s, pendente %s, quer o pátio %s" % [semente, _j.tempo, _j.frade.position.snappedf(1.0), _j.destino, _j.sem_luta, _j.mundo.conquistas(),
+				_j.heroi.bolsa.size(), _j.heroi.ouro, _p.get("pateo")["visitas"], _j.regente.agora != null, _j.despojos.pendente.keys(), _p.get("_ir_ao_patio")])
 		if trava > 150.0:
 			break
 	if _j.tempo >= limite:
@@ -220,6 +239,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
 		"goles": _goles, "cidades": _cidades, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
+		"ouro": {"ganho": _ganho(), "resta": _j.heroi.ouro, "ferro": _j.heroi.ferro, "patio": _p.get("pateo"), "por_cidade": _ouro_ate, "mortes_ate": _mortes_ate},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),

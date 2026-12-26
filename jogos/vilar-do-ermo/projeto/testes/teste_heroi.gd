@@ -35,16 +35,15 @@ func teste_ponto_so_no_que_esta_aberto() -> void:
 	igual(h.pontos, 7, "pontos que sobram")
 
 
-func teste_bolsa_cheia_recusa_e_desfazer_vira_experiencia() -> void:
+func teste_bolsa_de_24_cheia_recusa() -> void:
 	var h := Heroi.new()
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 4
-	var cabem := int(Dados.tabela("rpg")["bolsa"]["espacos"])
+	var cabem := 24
 	for i in cabem:
 		confere(h.guardar(Itens.sortear(sorte, 10)), "a peça %d não coube" % i)
 	confere(not h.guardar(Itens.sortear(sorte, 10)), "coube uma peça além da bolsa")
-	var ganhou := h.desfazer(0)
-	confere(ganhou > 0 and h.bolsa.size() == cabem - 1, "desfazer deu %d" % ganhou)
+	confere(h.tirar(h.bolsa[0]) and h.guardar(Itens.sortear(sorte, 10)), "sai uma, entra outra")
 
 
 func teste_vestir_troca_com_a_do_corpo() -> void:

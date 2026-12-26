@@ -1,0 +1,12 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"espera": 0.1, "chamar": "ir_ao_patio", "com": ["bau"]},
+  {"espera": 0.0, "chamar": "vestir_armadura", "com": ["couro_da_cova"]},
+  {"espera": 0.1, "chamar": "dar_familia", "com": ["peito", "couro_da_cova", 30]},
+  {"espera": 0.1, "chamar": "dar_familia", "com": ["cabeca", "manto_de_finados", 30]},
+  {"espera": 0.5, "tocar": "Bolsa"},
+  {"espera": 0.5, "foto": "1-uma-do-manto"},
+  {"espera": 0.1, "tocar": "Peça 1"},
+  {"espera": 0.3, "foto": "2-uma-da-cova"},
+  {"espera": 0.1, "fim": true}
+]

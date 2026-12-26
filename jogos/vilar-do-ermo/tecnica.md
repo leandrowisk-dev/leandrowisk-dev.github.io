@@ -103,12 +103,23 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Guarda (`regras.json` → `vida.guarda`): golpe de arma de alcance até 3 m em alguém a até 3 m. Hoje só a Pá. Sinal `guarda_ligou` (não confundir com `guarda_mudou`, que é das cidades).
 - Uma peça = `{encaixe, familia, poder, raridade, fixa, extras, elemento}`. `familia` dá o nome, o visual e, na arma, o tipo de golpe. O **Poder** (10 a 60) nunca muda o visual.
 - `fixa` e `extras` guardam os números **já arredondados** quando a peça nasce (`Itens.feita`, `Itens.sortear`): são os que valem e os que a tela mostra. Mudar a regra depois não mexe em peça guardada.
-- Linha fixa = `a_cada_10` × Poder ÷ 10. Hoje é a do encaixe; as linhas próprias de cada família são da parte (c).
+- Linha fixa = `a_cada_10` × Poder ÷ 10. Couro da Cova e Manto de Finados têm as delas em `pecas.json`; as outras usam a do encaixe.
 - Cai qualquer Poder nos 10 abaixo do teto (`quedas.teto_do_poder_por_conquistas`); o prêmio da cidade é certo (`poder_por_ordem`). Poder, família e elemento saem de `_a_parte`: **não gastam o sorteio** da luta.
 - `cai: false`: o Tenebrário só existe para quem já o tinha; espera o golpe próprio.
 - Família nova: uma linha em `familias.json`, o `.glb` em `niveis_kit` ou `pinturas` (`elenco.json`) e a importação. `teste_familias.gd` acusa peça que falta e peça que sobra.
 - `Ator.equipar(encaixe, qual)`: `qual` é o nome em `kits/<encaixe>` (`"0"` = roupa de baixo, `"b"` = Do Claustro).
 - **Pintura só:** `opcoes.pinturas: {"b": 3}` põe a cor e a `_orm` do nível 3 dentro do `.glb` ao importar. A luz da Vara é a do próprio `.glb`. A Foice entra pelo mesmo caminho quando tiver o golpe (pintura 3, luz a 0).
+
+### Ouro, Ferro e o pátio (`ouro.json`, `gente.json`; a fonte é `livro/ouro-e-mosteiro.md`)
+- `jogo/precos.gd` faz todas as contas; `jogo/banca.gd` = o que Aldara tem (6 peças, relógio, recompra); `jogo/oficina.gd` = melhorar, trocar linha, desmanchar; `jogo/mosteiro.gd` junta os dois, o baú e as linhas à espera.
+- Cada melhoria e troca recalcula de `item.de` (nascença), nunca do último número. A troca salva **antes** de mostrar as três.
+- Gente: `mundo/gente_do_mosteiro.gd`, modelos só parados (`vestir_parado`); fala a 4,5 m, esconde-se a mais de 34 m, malho aos 0,63 s. Bancada, bigorna e baú são cenário de `mundo/regiao.gd`.
+- Telas: `interface/tela_do_patio.gd` é a base de `tela_da_aldara`, `tela_do_rui` e `tela_do_bau`; `folha_de_celas.gd` desenha todas as celas em 4 camadas (cela nova não custa desenho). Texto de peça: só em `texto_da_peca.gd`.
+- Sinais: `ouro_ganho`, `patio_abriu`, `no_patio_soou`.
+
+### Três peças da mesma armadura (`conjuntos.json`; textos em `pecas.json` → `com_3`)
+- `Heroi.com_3(familia)` devolve os números do efeito, ou `{}` com menos de três. Nada mais pergunta quantas peças há.
+- Onde cada um age: Coveiro `Frade._deve_tropecar`; Copista `Frade.golpe_pegou`; Abade `Lacaio._medir`; Cristal e o relógio de Finados `Frade._passo_dos_conjuntos`; Garras `Comando.critico_em` (sorteia **no acerto**, por alvo, por cima do sorteio do golpe); Claustro `anda_preso` (gancho em `nucleo/lutador.gd`); Cova `Frade._dar_o_passo`; Finados `Frade.pela_metade`, lido em `regra_de` (o botão já mostra o custo).
 
 ### Tiro do Cajado (`armas.json` → `cajado.golpe.tiro` e `cabo`; `jogo/bola_do_cajado.gd`)
 - `BolaDoCajado` é filha de `LaminaFria`: anda em `_correr`, para em parede, na primeira pessoa ou no fim do alcance (`_acabar`). Onde rebenta, fere em volta (`_em_volta`), nunca através de parede. Gera mana uma vez.
@@ -119,6 +130,8 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 
 ### Outras opções de importar
 - `--soltos frasco_vida` traz um objeto de `props/` ou `kits/glb_leve/`; `--imagens frasco_vida_256` traz um ícone de `kits/icones/`. Os dois viram ids: `Dados.modelo("venancio-cardo/frasco_vida")`, `Dados.imagem("venancio-cardo/frasco_vida_256")`.
+- `--parado`: gente que só fica de pé (Aldara, Rui). `--pecas cova,manto`: peças de kit pelo nome. O personagem pode estar numa pasta de dentro (`mosteiro/aldara-tourem`; guardado em `opcoes.pasta`).
+- `--de` sem repetir as opções apaga as guardadas. O Venâncio está preso ao commit de 24 ações: o ramo já tem o de 35, com o Livro.
 - `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
 ### Árvore, Caminhos e builds (`arvore.json`, `jogo/arvore.gd`; a fonte é `livro/`)
@@ -181,7 +194,8 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.modelo("venancio-cardo/peito/3")`; `slug` = corpo, `slug/encaixe/qual` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo (`Aquecimento.modelos`). Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 
-### Save (`user://mundo.json`, versão 6)
+### Save (`user://mundo.json`, versão 8)
+Da 7 para a 8 `tinta` vira `ouro` e entram `ferro`, baú, banca e as linhas à espera; as peças ganham `de`, `melhorias`, `ferro`, `trocas` e `trancada`.
 Da 6 para a 7 as raridades e linhas mudam de nome com os mesmos números, e a cura por queda vira Roubo de vida (`Itens.de_linhas_velhas`; tabela em `pecas.json` → `guardada`).
 Da 5 para a 6 o nível da peça vira Poder (×10), e nível, `linha` e `tipo` viram `familia` (`familias.json` → `de_nivel`, `Itens.de_nivel`). Os números são os mesmos: `teste_familias.gd` compara com `salvos_numeros_de_antes.json`, gravado pelo jogo de antes. Peça que não se entende fica em `guardadas`, como veio.
 Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
@@ -253,6 +267,7 @@ Fases: `QUIETA` → `JUNTAM` → `ARMAM` → `MARCHAM` → `TOMAM` → `QUIETA`;
 - Save: `evento`, `rasto` e `saco` no mundo; `fome` e `recordes` no herói. Sem subir a versão: save antigo abre sem eles.
 
 ## O que mudou em `nucleo/`
+- `lutador.gd`: `anda_preso()`, a parte da velocidade que resta a meio de um gesto (0 = plantado, como sempre).
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `ator.gd`: `por_cima(anim, raizes, soltos, entra, sai)` toca um gesto só em alguns ossos, por cima do ciclo; `por_cima_em()` diz o segundo (-1 = nenhum). Não é ação: golpe e esquiva cortam-no. Só imagem.
 - `ator.gd`: `encaixe_em(onde)` dá lugar e giro de uma coisa num osso; `pendurar(id, onde)` deixa-a lá. Serve para todo jogo.
@@ -328,6 +343,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `escudo_alto`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Dificuldade e opções:** conferir `dificuldade`, `dificuldade_pedida`, `opcao` com `"com": ["musica"]` (`conferir` aceita `com`). Chamar `ja_caiu_aqui(n)`, `chamar_chefe(cidade)`, `largar_raridades`. Botões: `Opções`, `Dificuldade Fácil`, `Música menos`, `Letra Maior`, `Mudar para Normal`.
+- **Pátio:** chamar `ir_ao_patio(quem)`, `abrir_patio(quem)` (aldara, rui, bau), `dar_ouro(ouro, ferro)`, `vestir_armadura(familia)`, `sem_escurecer`. Ler `ouro`, `ferro`, `pecas_no_bau`, `a_escolher`, `primeira_linha`. Roteiros `patio`, `armadura-cova`, `armadura-manto`, `conjuntos`.
 - **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `vestir_o_mais_cheio()`, `montar_investida(metros)`, `chefe_investe()`, `em_guarda()`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
@@ -338,7 +354,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   eventos: `comecar_evento(id)`, `faltam_ao_evento(s)`, `falta_ao_rasto(s)`, `dar_nomes(n)`, `encher_o_espanto`, `dar_fome(n)`, `ir_ao_alvo_do_evento`, `limpar_a_luta`, `sossegar_o_recado`, `sem_encontros`
   (e para conferir: `evento` ("transbordo corre"), `rasto`, `nomes`, `nomes_abaixo_de_60`, `cacada`, `aviso_no_chao`, `elites`, `janelas_acesas`);
   `montar_roda(n, lacaios)`, `montar_pior_quadro`, `fechar_e_abrir`, `zerar_progresso`.
-- Botões por nome: `Atacar Esquiva Poção Estilhaço Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Desfazer`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
+- Botões por nome: `Atacar Esquiva Poção Estilhaço Avançar Estalar Cortejo Uso Pausa Mapa Bolsa`, `Peça N`, `Vestir`, `Trancar`, `Aba Árvore`; na Árvore, `Aba Tronco|Mortos|Osso|Cova|Builds|Bolsa`, `Nó <nome>`, `Build <nome>`, `Escrever`, `Provar`, `Apagar`, `Espaço N`, `Fechar`, `Opção N`.
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build fogueira|fila_gelada|coveiro` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
@@ -349,11 +365,12 @@ Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se
 Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste defesas:casal/ligada:false` mede sem uma delas.
 Corta a coluna metade das vezes (`--corta 0` a `1`); marca-a como destino, como o jogador.
 Bebe com a vida em 45% (60% no sossego), esquiva com o botão em parte dos golpes que vê, e gasta a mana no Estilhaço guardando a das outras.
+Depois de cada cidade, e com a bolsa cheia fora de um cerco, vai ao pátio: desmancha, vende, compra o que melhora mais de 6% e melhora o que veste (`--gasta 0` desliga). A meio de um cerco nunca sai: antes disso, 4 de 16 jornadas no Difícil perdiam a cidade e não acabavam. O registro de cada lote tem uma linha `RASTO` a cada 30 s, com onde está e o que quer.
 Larga um evento em que ninguém cai há 45 s. Uma jornada que não acaba sai como "PAROU", com o lugar e quem estava perto; as que chegam ao fim do tempo (40 min) são cidades retomadas pela resistência.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
 `--guarda arquivo.json` grava cada jornada; a saída traz poções por cidade, poções ao chegar ao chefe, parte da luta sem mana, vida perdida por luta, por lugar, e quando a coluna foi vista. Hábil: `--esquiva 0.9 --vagar 0.5`.
-**Medida atual em `revisao/equilibrio-b1a.md`.** As tabelas abaixo são anteriores ao aperto e à coluna de 5 s.
+**Medida de antes do ouro em `revisao/equilibrio-b1a.md`.** Com ouro (16 CVP): Normal 0,0 mortes, 13,3 min, 2 359 de ouro ganho (256 quedas); Difícil 0,3, 17,6 min, 3 061. As tabelas abaixo são anteriores ao aperto e à coluna de 5 s.
 
 Com as defesas, dano 0,36 e refugiados 0,16; 16 jornadas por linha, nenhuma travada (C = Casal, V = Vilar, P = Pedralva).
 Cada célula é a pior etapa da cidade, por tentativa. Com 16 jornadas, uma morte muda uns 6 pontos.
@@ -436,6 +453,7 @@ Covas: o iniciante acerta em 8 de 20.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.
 - Com o Transbordo na praça de Pedralva (roteiro `peso-transbordo`): 102 desenhos, 131 mil triângulos, 8 inimigos e 7 lacaios.
+- No mosteiro: 63 a 69 desenhos; telas do pátio, até 88; bolsa, 104 a 109; armadura inteira de Cova ou Finados em luta, até 117 e 84 mil triângulos.
 - Página: **32,9 MB** (era 38,2 e, antes do webp, 46,7; teto 50, meta 42). O que segura: Venâncio leve, `--enxuto` (sem malhas de longe e de sombra) e `addons/pagina_leve`, só no pacote exportado:
   as imagens do elenco viram webp com perda (corpos e gente: cor e emissão até 512, resto até 256; peças de kit: cor 256, brilho 128, e relevo 128 em braços, pernas e pés). Pesam menos no pacote; na memória de vídeo contam como imagem sem compressão, por isso o tamanho conta aqui.
 - **Memória de vídeo na página**, pior luta com Transbordo (`medir_primeiro_uso.py --so memoria`): **104,8 MB**, 70 de imagens. Com todas a 512 eram 174,6; antes do webp, 66,6. Teto nosso: 125. Peça nova maior que isto? Meça antes.

@@ -120,7 +120,7 @@
       "ondas_em": {"1": [0.0], "2": [0.0, 0.5], "3": [0.0, 0.4, 0.7]}
     },
     "sobreviventes_fogem_s": 3.0,
-    "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 40},
+    "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 75},
     "escolha": {
       "tributo": {
         "lacaio_a_cada_s": 60, "lacaios_guardados": 3, "item_a_cada_s": 240, "itens_guardados": 2,

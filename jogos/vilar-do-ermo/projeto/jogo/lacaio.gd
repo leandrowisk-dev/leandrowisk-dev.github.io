@@ -97,6 +97,9 @@ func proteger(segundos: float) -> void:
 func _medir(quanto: int, _de: Lutador) -> int:
 	var h := comando.heroi
 	var menos := h.da_passiva("passo_junto", "lacaio_reducao_pct") if h.nos.has("passo_junto") and distancia(dono) <= float(Arvore.item("passo_junto")["efeito"]["perto_m"]) else 0.0
+	var abade := h.com_3("ouro_do_abade")
+	if not abade.is_empty() and distancia(dono) <= float(abade["ate_m"]):
+		menos += float(abade["menos_dano_pct"])
 	if _protegido > 0.0:
 		menos += float(h.do_ultimo_grau("ossos_fortes").get("pct", 0.0))
 	return maxi(roundi(quanto * (1.0 - menos / 100.0)), 1) if menos > 0.0 else quanto
