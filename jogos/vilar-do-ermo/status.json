@@ -1,15 +1,15 @@
 {
   "etapas": {
     "diretor": {
-      "inicio": "2026-12-24T17:02:20+00:00",
+      "inicio": "2026-12-26T18:26:10+00:00",
       "estado": "em_andamento",
-      "nota": "Coordenando a próxima versão"
+      "nota": "Acertando o Gigante do Ossário com o outro estúdio"
     },
     "designer": {
       "inicio": "2026-12-26T10:38:22+00:00",
       "estado": "concluido",
-      "nota": "Lendários, Gravar, magias novas e a 1ª Ultimate fechados",
-      "fim": "2026-12-26T11:20:48+00:00"
+      "nota": "Gravar poderes: decidido como entra antes de zerar",
+      "fim": "2026-12-26T18:26:09+00:00"
     },
     "programador": {
       "inicio": "2026-12-26T16:27:08+00:00",
@@ -31,8 +31,8 @@
     "testador": {
       "inicio": "2026-12-26T10:38:22+00:00",
       "estado": "concluido",
-      "nota": "526 testes sem falha; lendários e Ultimate no ar",
-      "fim": "2026-12-26T14:43:33+00:00"
+      "nota": "531 testes sem falha na versão que está no ar",
+      "fim": "2026-12-26T18:26:10+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
@@ -47,5 +47,5 @@
       "fim": "2026-12-26T16:27:00+00:00"
     }
   },
-  "atualizado": "2026-12-26T16:27:08+00:00"
+  "atualizado": "2026-12-26T18:26:10+00:00"
 }
