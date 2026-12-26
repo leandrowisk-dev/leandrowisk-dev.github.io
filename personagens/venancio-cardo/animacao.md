@@ -506,8 +506,8 @@ conjunto e mais nenhum: as outras ações fecham ou viram a mão esquerda e o li
 | `run_book-loop` | 20 | 0,67 s, 2,40 m/s | não | sempre | o livro à frente do ombro esquerdo, fora do capuz do Manto; a direita bombeia curto |
 | `dash_book` | 26 | 0,87 s | **0,10 s**; desliza até 0,45 s | 0,45 s | o corpo da `dash`; o livro sobe à frente do rosto como uma bandeja e a direita vai de rasto, aberta |
 | `hit_book` | 18 | 0,60 s | não | como a `hit` | o golpe atira o livro para cima, o tronco dobra e a direita vem proteger a página |
-| `death_book` | 100 | 3,33 s | não (segure o fim) | nunca | a direita agarra o peito; de joelhos, o livro ainda na mão; ao tombar, o antebraço vira e o livro cai **de páginas para o chão**, com a mão em cima |
-| `book_page` | 27 | 0,90 s | **0,35 s** (entre q 11 e 12) | 0,60 s (q 19, **repete**) | golpe fraco: a direita passa rente à página e aponta em frente; quase só o braço |
+| `death_book` | 100 | 3,33 s | não (segure o fim) | nunca | a direita agarra o peito; de joelhos, o livro ainda na mão; ao tombar, o antebraço vira e o livro cai **de páginas para o chão**, com a mão em cima e o fio do terço deitado na capa |
+| `book_page` | 27 | 0,90 s | **0,35 s** (entre q 11 e 12) | 0,60 s (q 19, **repete**) | golpe fraco: a direita passa rente à página e aponta em frente, à altura do ombro e um pouco para o lado direito dele; quase só o braço |
 | `book_command` | 33 | 1,10 s | **0,35 s** (entre q 11 e 12) | 0,60 s (q 19) | ordem: a direita abre-se toda para o lado e varre para a frente, à altura do ombro; o livro sobe 20 cm |
 | `book_cast` | 33 | 1,10 s | **0,45 s** (entre q 14 e 15) | 0,70 s (q 22) | a direita sobe da página, para no alto de 0,24 a 0,34 s e empurra para a frente e para baixo, com o peso do tronco |
 | `drink_book` | 18 | 0,60 s | **0,25 s** | 0,40 s | bebe com a **direita**; por cima de `idle_book-loop` e `walk_book-loop` |
@@ -531,15 +531,17 @@ a emenda de um a sete quadros nas pontas, porque estas saem do `idle_book-loop`)
 - Os três ciclos misturam-se entre si como os `*_light-loop`: 0,15 s.
 - `turn_l` e `turn_r` não têm versão com o livro: rode o personagem com o `idle_book-loop` ou o `walk_book-loop`.
 
-**Emendas.** `book_*`, `hit_book`, `dash_book` e as de beber começam e acabam no quadro 1 do `idle_book-loop` (0,0 mm; 0,06°); a `death_book` só começa.
-- `book_page` repetida: corte aos 0,60 s e recomece com 0,10 s. Provado com quatro seguidas: a mão anda no máximo 201 mm num quadro, menos do que na `book_command`
+**Emendas.** `book_*`, `hit_book`, `dash_book` e `drink_book` começam e acabam no quadro 1 do `idle_book-loop` (0,0 mm; 0,06°); a `death_book` só começa.
+A `drink_run_book` começa e acaba no quadro 1 do `run_book-loop`.
+- `book_page` repetida: corte aos 0,60 s e recomece com 0,10 s. Provado com quatro seguidas: a mão anda no máximo 190 mm num quadro, menos do que na `book_command`
   sozinha (240 mm), e a esquerda 31 mm.
 - `book_command` e `book_cast` entram em qualquer ponto da `book_page` com 0,10 s (provado aos 0,10, 0,20, 0,30, 0,40, 0,50, 0,60 e 0,75 s).
-  Só entrando aos 0,10 s a mão passa rente demais: toca a página 2 mm (`book_command`) e 9 mm (`book_cast`) num instante.
+  Só entrando entre 0,07 e 0,13 s a mão passa rente demais: toca a página 2 mm (`book_command`) e 9 mm (`book_cast`) num instante.
 - Canceladas aos 0,60 ou 0,70 s, seguem com 0,10 s para `book_page`, `walk_book-loop`, `run_book-loop`, `hit_book` ou `dash_book`.
 
 **A andar e a correr.** As `book_*` servem inteiras (parado) ou como parciais por cima de `walk_book-loop` e `run_book-loop`, com a **mesma máscara da Varinha**: `Spine` e
-tudo o que pende dele. O livro e as mãos ficam livres do corpo em 4 fases do passo. A correr, na `book_cast`, a barra da manga esquerda mergulha na saia em alguns quadros.
+tudo o que pende dele. O livro e as mãos ficam livres do corpo em 4 fases do passo. A correr, a barra da manga esquerda mergulha na saia
+em alguns quadros (`book_cast` e `book_page`), e nas pontas da ação a manga direita roça-a até 20 mm, também a andar.
 
 **Máscara de `drink_book` e `drink_run_book`:** `RightShoulder`, `RightArm`, `RightForeArm`, `RightHand` e os dedos dela, `Neck`, `Head`, `sec_ombro_D1`, `sec_ombro_D2`,
 `sec_campainha_1`, `sec_matraca_1`. *Blend* de 0,08 s a entrar e 0,10 s a sair.
@@ -551,9 +553,9 @@ esquerda. Vê-se de 0,06 a 0,51 s.
 
 | Ação | Osso e posição local nele (glTF) | No instante do efeito, no espaço do modelo |
 |---|---|---|
-| `book_page` | `mixamorig:RightHand` (−0,04; 0,17; 0), a ponta dos dedos | (−0,16; 1,28; 0,79); mande a bola para +z, na horizontal |
+| `book_page` | `mixamorig:RightHand` (−0,04; 0,17; 0), a ponta dos dedos | (−0,26; 1,55; 0,76); mande a bola para +z. O braço aponta 14° para a direita dele e um pouco para cima: a direção é a do alvo, não a do braço |
 | `book_command` | o mesmo | (−0,26; 1,31; 0,85); a mão vem da direita dele (0,24 s) e acaba em frente (0,40 s) |
-| `book_cast` | o mesmo | (−0,15; 1,23; 0,90); as páginas podem acender logo aos 0,10 s, quando a mão lhes passa por cima |
+| `book_cast` | o mesmo | (−0,16; 1,23; 0,90); as páginas podem acender logo aos 0,10 s, quando a mão lhes passa por cima |
 | luz das páginas, em todas | `mixamorig:LeftHand` (0,094; 0,212; 0,004) | (0,45; 1,19; 0,48) na `book_page`; siga o osso |
 
 **`death_book`, o livro no chão.** Bate aos **2,65 s** (q 80) e quica 1 cm. Não é preciso escondê-lo nem largá-lo: fica deitado, com o ponto mais baixo a 1 mm do chão. Se
@@ -587,7 +589,9 @@ O cotovelo esquerdo nunca passa do ombro fora da `death_book`.
 - **Beber:** com o Manto e a `cova_t1` o nó dos dedos encosta no forro do capuz (até 18 mm e 12 mm) e o vidro no rebordo, como na `drink`. Do lado de fora não se vê.
 - **A corrente e as fitas do livro são rígidas.** Na `death_book`, com o livro virado, a corrente da lombada fica 10 cm espetada para cima. A 14 m é um risco; para a deitar é
   preciso um osso, ou escondê-la a partir dos 2,4 s.
-- De frente para a câmera, a `book_page` aponta quase a direito para ela e o braço encurta: manda o clarão. De costas, o capuz tapa parte do livro.
+- **Kit `cova_t1`:** a luva esquerda cruza a tira e a capa do livro em todas as ações. Não se vê a 42°.
+- Na `book_page` a ponta dos dedos afasta-se do repouso, no ecrã a 42°, 27 a 57 cm nos seis lados (0,35 s); a 315° são 24 cm. De frente é onde o braço mais encurta.
+  De costas, o capuz tapa parte do livro.
 - Não testado em engine; só em three.js.
 
 Código: `acoes_livro.py`, que o `acoes_novas.py` chama. Para refazer (uns 3 min):

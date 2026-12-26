@@ -266,9 +266,9 @@ def pagina(ator, N=27):
         Neck=[(4.6, (2, 1, 0)), (ef, (-1, -3, 0)), (14, (-1, -3, 0)), (21, (0, 0, 0))],
         Head=[(4.8, (6, 5, 0)), (ef - 0.6, (-4, -6, 0)), (14, (-4, -6, 0)), (21, (0, 0, 0))],
         RightShoulder=[(4.8, (4, 0, -3)), (ef, (5, 0, -7)), (14, (5, 0, -7)), (20, (0, 0, 0))],
-        braco=[(4.9, (-37, -11, 50, 42)), (8, (-10, -12, 66, 34)), (ef, (3, -9, 24, 18)), (12.4, (4, -8, 20, 18)), (14.6, (4, -10, 24, 18)), (19, (4, -33, 66, 24))],
+        braco=[(3.3, (-14, -16, 64, 34)), (4.9, (-37, -11, 50, 42)), (8, (-10, -12, 66, 34)), (ef, (14, 17, 24, 18)), (12.8, (16, 18, 20, 18)), (14.6, (15, 16, 24, 18)), (19, (7, -31, 66, 24))],
         palma=[(4.9, (0.20, 0.0, -1.0)), (8, (0.35, 0.1, -0.95)), (ef, (0.55, 0, -0.85)), (14.6, (0.55, 0, -0.85))],
-        pulso=[(4.6, (10, 0)), (8, (16, -4)), (ef, (-6, 0)), (12.6, (-10, 0)), (15, (-4, 0))],
+        pulso=[(4.6, (10, 0)), (8, (16, -4)), (ef, (0, 0)), (12.6, (-3, 0)), (15, (2, 0))],
         dedos=[(4.6, (0.5, 0.4, 0.8, 0.5)), (8, (1.0, 0.8, 1.0, 0.3)), (ef, (2.0, 0.0, 1.3, 0.2)), (14.6, (2.0, 0.0, 1.3, 0.2))],
         mE=[(5, (0.335, -0.322, 1.058)), (8, (0.345, -0.322, 1.062)), (ef + 0.6, (0.376, -0.330, 1.094)), (15, (0.378, -0.328, 1.088)), (20, (0.379, -0.326, 1.069))],
     )
@@ -316,7 +316,7 @@ def conjura(ator, N=33):
         Neck=[(4, (3, 1, 0)), (8.6, (-3, 0, 0)), (11.5, (-3, 1, 0)), (ef + 0.5, (-5, -4, 0)), (18.5, (-4, -4, 0)), (27, (0, 0, 0))],
         Head=[(4, (6, 5, 0)), (8.8, (-6, -3, 0)), (11.6, (-6, 0, 0)), (ef + 0.4, (-9, -6, 0)), (18.5, (-8, -6, 0)), (27.5, (0, 0, 0))],
         RightShoulder=[(4, (4, 0, -2)), (8.4, (-2, 0, -14)), (11.2, (-3, 0, -15)), (ef, (6, 0, -5)), (18, (6, 0, -4)), (26, (0, 0, 0))],
-        braco=[(4, (-22, -18, 66, 36)), (8.2, (16, 46, 56, 22)), (11.2, (18, 49, 58, 22)), (13, (8, 16, 44, 22)), (ef, (3, -18, 17, 22)), (15.4, (3, -24, 15, 22)), (18, (3, -25, 21, 22)), (22.5, (3, -36, 62, 24))],
+        braco=[(4, (-22, -18, 66, 36)), (8.2, (30, 46, 52, 22)), (11.2, (32, 49, 54, 22)), (13, (13, 16, 44, 22)), (ef, (3, -18, 17, 22)), (15.4, (3, -24, 15, 22)), (18, (3, -25, 21, 22)), (22.5, (3, -36, 62, 24))],
         palma=[(4, (0.2, 0.0, -1.0)), (8, (0.20, -0.95, 0.10)), (11.2, (0.10, -1.0, 0.0)), (ef, (0.15, -0.5, -0.9)), (18, (0.15, -0.4, -0.9)), (25, DIREITA["palma"])],
         pulso=[(4, (12, 0)), (8.2, (-14, 0)), (11.2, (-24, 0)), (ef, (-46, 0)), (18, (-42, 0)), (23, (0, 0))],
         dedos=[(4, (0.8, 0.6, 0.9, 0.3)), (8, (1.3, 1.0, 0.9, 0.8)), (11.2, (1.5, 1.2, 0.8, 0.9)), (ef, (0.2, 0.2, 0.3, 0.9)), (18, (0.4, 0.3, 0.5, 0.8)), (25, DIREITA["dedos"])],
@@ -470,7 +470,7 @@ def fichas():
         "run_book-loop": dict(fn=ciclo_do_livro("correr_curto", _correr), curta=True, ciclo=True, vel=2.40, como="run-loop", pano={}, terco=firme),
         "dash_book": _como("dash", fn=deslize_do_livro, emenda_livro=(2, 7)),
         "hit_book": dict(de_pe, fn=dano_do_livro, emenda_livro=(1, 7)),
-        "death_book": dict(de_pe, fn=morte_do_livro, emenda_livro=(2, 0), no_lugar_de="death"),
+        "death_book": dict(de_pe, fn=morte_do_livro, emenda_livro=(2, 0), no_lugar_de="death", na_capa=(70, 77)),
         "book_page": dict(de_pe, fn=pagina, efeito=0.35, ponto="mao_direita", cancela=0.60, emenda_livro=(1, 5)),
         "book_command": dict(de_pe, fn=ordem_do_livro, efeito=0.35, ponto="mao_direita", cancela=0.60, emenda_livro=(1, 6)),
         "book_cast": dict(de_pe, fn=conjura, efeito=0.45, ponto="mao_direita", cancela=0.70, emenda_livro=(1, 6)),
@@ -502,6 +502,24 @@ def sem_torcer_o_fio(ator, basis_q):
     return basis_q
 
 
+def terco_na_capa(ator, basis_q, de, ate, dire=(0.03, 0.13, -0.30)):
+    """death_book: ao virar o livro, o fio que pende do punho encosta à capa (do lado do mínimo) e fica deitado nela, em vez de espetado no ar.
+    `dire` é a direção dele no osso da mão."""
+    from mathutils import Vector
+    esq, o, m = ator.esq, "sec_rosario_1", P + "LeftHand"
+    for i, b in enumerate(basis_q):
+        w = max(0.0, min(1.0, (i + 1 - de) / (ate - de)))
+        w = w * w * (3 - 2 * w)
+        if w <= 0:
+            continue
+        W = esq.mundo(b)
+        R = W[o].to_3x3().normalized()
+        y = R.col[1].lerp((W[m].to_3x3() @ Vector(dire)).normalized(), w).normalized()
+        q = R.col[1].rotation_difference(y).to_matrix()
+        b[o] = b[o] @ (R.inverted() @ q @ R).to_4x4()
+    return basis_q
+
+
 def registar(an):
     """Junta estas ações às do acoes_novas.py e ensina-lhe a emenda com o idle_book-loop."""
     global AN
@@ -519,6 +537,8 @@ def registar(an):
         def fio(at, b, ciclo, **kw):                 # nos ciclos o acoes_novas.py não muda a mola do terço; aqui sim
             v = NOSSAS.get(agora[0], {})
             b = terco(at, b, ciclo, **(dict(kw, **v.get("terco", {})) if ciclo and v.get("ciclo") else kw))
+            if v.get("na_capa"):
+                b = terco_na_capa(at, b, *v["na_capa"])
             return sem_torcer_o_fio(at, b) if v else b
         anim.terco_pendente = fio
         anim.cajado_no_pano = lambda at, caido=None: None if agora[0] in NOSSAS else vara(at, caido)

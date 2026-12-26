@@ -363,7 +363,9 @@ Mudou em relação à primeira prova: o cotovelo fica mais por baixo e mais dobr
 | `book_cast` | 2 | 39 | 40 | 193 | 198 | 788 |
 | `death_book` | toca 5 | 32 | 29 | roça 6 (dois quadros) | 136 | 1 |
 
-A direita passa a 19 mm da página na `book_page`. Na `death_book` o livro acaba deitado no chão, de páginas para baixo, com a mão em cima: não é preciso escondê-lo. A corrente da
+**A coluna "Peças do braço" não vale para o `cova_t1`:** a luva esquerda dele cruza a tira e a capa do livro em todos os quadros. Não se vê a 42°.
+
+A direita passa a 43 mm da página na `book_page` (medido também entre quadros). Na `death_book` o livro acaba deitado no chão, de páginas para baixo, com a mão em cima: não é preciso escondê-lo. A corrente da
 lombada é rígida e fica aí 10 cm espetada para cima; quem quiser esconde-a, ou dá-lhe um osso.
 
 **Ponto da luz** (meio da dobra), no osso `mixamorig:LeftHand`, em metros: **(0,094; 0,212; 0,004)**. As páginas olham para +X do osso.

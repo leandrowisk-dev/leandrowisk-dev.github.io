@@ -25,10 +25,9 @@
       "fim": "2026-12-26T04:30:56+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-26T05:09:17+00:00",
-      "estado": "concluido",
-      "nota": "Livro proibido: só o golpe fraco a corrigir",
-      "fim": "2026-12-26T05:19:54+00:00"
+      "inicio": "2026-12-26T05:33:01+00:00",
+      "estado": "em_andamento",
+      "nota": "Livro proibido, rodada 2"
     },
     "props": {
       "inicio": "2026-12-26T01:59:05+00:00",
@@ -44,8 +43,9 @@
     },
     "animador": {
       "inicio": "2026-12-26T04:11:29+00:00",
-      "estado": "correcao",
-      "nota": "Golpe fraco do livro visto de frente"
+      "estado": "concluido",
+      "nota": "Golpe fraco do livro corrigido",
+      "fim": "2026-12-26T05:33:01+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -53,6 +53,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T05:19:54+00:00",
+  "atualizado": "2026-12-26T05:33:01+00:00",
   "rodada": 18
 }
