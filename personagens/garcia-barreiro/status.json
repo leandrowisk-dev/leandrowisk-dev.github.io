@@ -14,9 +14,16 @@
     },
     "modelador": {
       "inicio": "2026-12-26T08:34:58+00:00",
+      "estado": "concluido",
+      "nota": "Miliciano do chuço, cheia e leve",
+      "fim": "2026-12-26T11:51:34+00:00"
+    },
+    "materiais": {
+      "inicio": "2026-12-26T11:51:34+00:00",
       "estado": "em_andamento",
-      "nota": "Corpo, gibão e gorro"
+      "nota": "Gibão acolchoado, ferro, faixa e burel"
     }
   },
-  "atualizado": "2026-12-26T08:34:58+00:00"
+  "atualizado": "2026-12-26T11:51:34+00:00",
+  "rodada": 2
 }

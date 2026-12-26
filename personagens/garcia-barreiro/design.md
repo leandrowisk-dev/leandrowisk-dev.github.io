@@ -2,7 +2,7 @@
 
 Medidas em milímetros, salvo indicação. Esquerda e direita são as dele. Frente = -Y, esquerda dele = +X, chão em z 0. Alturas do
 corpo e alcance dos braços são **estimados por proporção**: o Modelador mede o corpo pronto e mantém as folgas. Números de tela são
-calculados (17 por pixel, a escala do grupo a 64 px); o render confirma. Detalhe para máquina: `design.json`.
+calculados para a câmera do jogo (42° fixos, lente 32°, 14 m: ~11 por pixel) e para a prova dura de 64 px (~24 por pixel); o render confirma. Detalhe para máquina: `design.json`.
 **É um tipo repetido:** vários na tela, malha barata, variação por tom e por peça que o jogo liga e desliga.
 
 ## Conceito visual
@@ -15,13 +15,13 @@ faixa e o chuço são do concelho, contados. Os outros balançam; ele não.
 - **Proporção:** 1,78 m, ~7,5 cabeças, pescoço grosso.
 - **Assimetria:** faixa do ombro direito à anca esquerda; chuço à direita; ferrugem maior de um lado do gorro.
 
-| Parte, câmera a 52° | A 64 px | A 100 px | Se não aparecer |
+| Parte, câmera a 42° | Na prova de 64 px | No jogo (11 por pixel) | Se não aparecer |
 |---|---|---|---|
-| Gorro de ferro | 12 × 13 px | 19 × 20 px | clarear a crista; nunca crescer a peça |
-| Gibão | 31 px nos ombros | 48 px | clarear a almofada, não a costura |
-| Riscas da costura | não se leem uma a uma | 4 px cada | é textura; a 64 px só quebram o brilho |
-| Faixa | 7 px, com ourela de 1 px | 11 px | alargar a ourela até 20 |
-| Chuço | 64 × 2 px | 101 × 3 px | clarear a haste |
+| Gorro de ferro | 9 × 9 px | 19 × 20 px | clarear a crista; nunca crescer a peça |
+| Gibão | 22 px nos ombros | 47 px | clarear a almofada, não a costura |
+| Riscas da costura | não se leem uma a uma | 3 a 4 px cada | é textura; a 64 px só quebram o brilho |
+| Faixa | 5 px, com ourela de menos de 1 px | 10 px, com ourela de 1 px | alargar a ourela até 20 |
+| Chuço | 55 × 1 px | 120 × 3 px | clarear a haste |
 
 **Valores** (luminância linear; chão 0,03 a 0,05): touca **0,53**; gibão cru **0,39**, vale 0,16; haste 0,18; ferro 0,15 com crista 0,36; faixa 0,13; calça 0,09.
 

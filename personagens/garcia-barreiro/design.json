@@ -40,7 +40,7 @@
     "forma_base": "bloco reto e claro sobre pernas abertas",
     "elemento_marcante": "cúpula fosca de ferro, o único capacete do vale, e risca vinho em diagonal",
     "assimetria": "faixa do ombro direito à anca esquerda; chuço à direita",
-    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): gorro ~12 × 13 px, ombros ~31 px, faixa ~7 px, chuço ~64 × 2 px. Em cinza, a faixa tem de cortar o gibão nas três cores"
+    "teste_silhueta": "a 42° de cima, como no jogo (~11 mm por pixel): gorro ~19 × 20 px, ombros ~47 px, faixa ~10 px, chuço ~120 × 3 px; na prova de 64 px (~24 mm por pixel), menos de metade. Em cinza, a faixa tem de cortar o gibão nas três cores"
   },
   "leitura_do_quarteto": {
     "garcia-barreiro": {"de_cima": "bloco claro com cúpula de ferro e risca em diagonal", "cor": "linho cru", "arma": "haste reta de 1,78 m a prumo, ao lado direito"},

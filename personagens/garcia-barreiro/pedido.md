@@ -19,3 +19,6 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-24 — Diretor aprovou com ajustes; roteiro e pedido conferidos com a encomenda.
 - 2026-12-24 — Design aprovado pelo Diretor. Props depois dos quatro inimigos principais.
 - 2026-12-26: volta da pausa; vai ao Modelador. Um só visual: touca de linho por baixo do gorro, sem peças de trocar; variações só de cor.
+- 2026-12-26: Diretor viu o modelo. Aprovado, menos as dobras da cintura (saem em degrau): voltou ao Modelador. Respostas às dúvidas de `modelo.md`: variação só de cor chega; o repouso da `death` pode ficar a cerca de 400 mm, desde que a folha direita da barra assente na coxa e não fique em pé como um tubo.
+- Para o Animador: no `modelo.md` a ponta do chuço só anda 10 cm entre o quadro 13 e o 17, pouco para se ler uma estocada. O aviso tem de recuar mais (o design pede cerca de 44 cm de curso), com a haste por fora da anca.
+- 2026-12-26: cintura corrigida, modelo aprovado pelo Diretor. Segue para a pintura.
