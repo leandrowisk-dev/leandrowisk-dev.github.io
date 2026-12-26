@@ -1,0 +1,131 @@
+# Marinha Carreira: animação
+
+Sete ações a 30 fps, iguais no `.glb` e no `.fbx`, na versão cheia e na leve (63 ossos). Descanso em T-pose.
+O tempo do quadro q é (q − 1) / 30 s. Nos ciclos, o último quadro repete o primeiro. Todas ficam no lugar.
+Malha, pesos, UV e imagens são os aprovados: posições, normais, UV, ossos, pesos, índices, materiais e imagens dos dois `.glb`, e malha, UV, pesos e imagens dos dois `.fbx`, conferem valor a valor com os de antes das ações.
+
+| Ação | Quadros | Segundos | Loop | Velocidade | Eventos (quadro) |
+|---|---|---|---|---|---|
+| `idle-loop` | 1–70 | 2,30 | sim | 0 | não sabe estar parada: o peso vai para a esquerda dela no 14 e para a direita no 46, com o calcanhar do pé solto a levantar; a meio olha para a saída |
+| `walk-loop` | 1–27 | 0,87 | sim | **1,29 m/s** | pé D apoia no 1, pé E no 14; a mão E não larga a correia, a D balança a faca baixa |
+| `run-loop` | 1–17 | 0,53 | sim | **3,60 m/s** | pé D apoia do 1 ao 6, pé E do 9 ao 14; entre um e outro os dois pés estão no ar (7–8 e 15–16); a mão E bombeia, a D leva a faca baixa, com a ponta para a frente |
+| `attack` | 1–34 | 1,10 | não | 0 (pé D investe 36 cm e volta) | cai sobre o pé de trás e arma no **5 (0,13 s)**; **segura do 5 ao 10 (0,13 a 0,30 s)**; o pé D investe e a lâmina sobe de baixo, da direita dela para a esquerda; **acerta no 13 (0,40 s)**; salta para trás no 19 a 22 e fica em guarda; parada do 32 em diante |
+| `hit` | 1–11 | 0,33 | não | 0 (recua 10 cm e volta) | peito e cabeça para trás e para a direita, **máximo no 4 (0,10 s)**; salta com os dois pés no 2 a 3; a mão E larga a correia |
+| `alert` | 1–30 | 0,97 | não | 0 | **a cabeça e os ombros saltam para ti até o 4 (0,10 s)**; pé D para trás e corpo a baixar; **posição de partida no 12 (0,37 s)**: peito quase deitado, cara levantada, faca pronta; segura até o 21 (0,67 s) a encolher a mola; volta |
+| `death` | 1–56 | 1,83 | não, segure o fim | 0 | o golpe vira-a (4); dois passos para trás a perder os pés; **a faca sai da mão no 12**, bate no chão no 22 e resvala até o 29; joelhos no chão no 20 a 21, mão E no 22 a 23; aguenta-se um terço de segundo; **tomba, com a cara no chão no 37 (1,20 s)**; parada do 45 em diante |
+
+- **Aviso do `attack`:** a pose armada tem o braço da faca aberto para trás e o esquerdo esticado para o alvo. Para segurar mais, pare no **8 (0,23 s)**.
+- **Dano do `attack`:** quadros **12 a 14**. A ponta da faca vai de 0,45 m atrás (armada, 9) a **1,12 m à frente no 13**, a 1,07 m de altura, e sobe a 1,5 m do lado esquerdo dela. A bacia avança 27 cm do 8 ao 13. Cancelável do 24 em diante.
+- **`alert`:** do 12 em diante o jogo pode emendar em `run-loop`, com mistura de 0,10 a 0,15 s: é a pose de que ela arranca.
+- **`hit`:** muda o contorno, a 42° e contra o quadro 1, na leve: 57% de frente, 70 e 79% de lado, 62% de costas, 60% na diagonal, com o máximo no 4. A cabeça anda 40 cm.
+- **`idle-loop`:** a cabeça anda 72 mm de lado a lado, uns 6,5 px no jogo; o contorno muda 15 a 20%.
+- **`death`:** o corpo ocupa cerca de 1,60 × 0,80 m, com a faca solta a 65 cm, à direita dela. O ponto mais alto fica a 39 cm. Sem sangue.
+
+## Sons
+| Ação | Quadro |
+|---|---|
+| `walk-loop` | passos no 1 e no 14 |
+| `run-loop` | passos no 1 e no 9 |
+| `attack` | sola no 5; lâmina a cortar o ar no 11; golpe no 13; salto a pousar no 23 |
+| `hit` | golpe no 2; pés no 4 |
+| `alert` | pés no 9 a 11 |
+| `death` | golpe no 2; joelhos no 20; faca no 22; corpo no 36; cabeça no 37 |
+
+## Medidas
+
+Pior quadro, em mm, cheia / leve.
+
+| Ação | Pé patina (até 2) | Mão à faca | Faca dentro do corpo ou da roupa | Emenda |
+|---|---|---|---|---|
+| `idle-loop` | 0,2 | 0,0 / 0,1 | não | 0,0 |
+| `walk-loop` | 0,7 | 0,0 / 0,1 | não | 0,0 |
+| `run-loop` | 0,1 | 0,0 / 0,1 | não | 0,0 |
+| `attack` | 0,3 | 0,0 / 0,1 | não | 0,0 nas duas pontas |
+| `hit` | 0,0 | 0,0 / 0,1 | não | 0,0 nas duas pontas |
+| `alert` | 0,0 | 0,0 / 0,1 | não | 0,0 nas duas pontas |
+| `death` | — | 0,0 / 0,1 até largar | não; afunda 11 / 3 no chão num quadro (22), ao bater | 0,0 no começo |
+
+Passo por quadro (mm, entre parênteses o quadro):
+
+| Ação | Bacia | Joelhos | Pés | Mão D | Cabeça |
+|---|---|---|---|---|---|
+| `walk-loop` | 5 | 79 | 106 | 31 | 8 |
+| `run-loop` | 18 | 130 | 152 | 125 | 19 |
+| `attack` | 96 (11) | 172 (10) | 190 (11) | 519 (11, no golpe) | 130 (11) |
+| `hit` | 52 | 78 | 72 | 250 (2) | 174 (2) |
+| `alert` | 46 | 89 | 101 | 72 | 113 (8) |
+| `death` | 100 (18) | 106 (18) | 100 (11) | 232 (2) | 197 (2) |
+
+Pouso no fim da `death` (mm entre o chão e o ponto mais baixo): cabelo −14, rosto 3, mão E 6, mão D 2, perna D 4, pé D 8, peito 20. A perna esquerda pousa em cima da direita: por isso o joelho e o pé E ficam a 128 e 66. A bainha da saia entra até 80 no chão ao tombar e fica 77 num canto, a capinha 37 e a trança 20. Não se vê.
+
+Braços (`comum/bracos.py`): dentro do alcance humano em todas as ações, menos um quadro do `attack`: o ombro direito gira 31° no 13 (limite 30), no golpe.
+
+## Fraco ou simplificado
+- **`attack`, tempo:** com o acerto em 0,40 s, a pose armada dura 0,17 s. É o máximo sem o golpe virar um salto entre quadros.
+- **Costas do `attack` e do `alert`:** a faca lê-se menos; lê-se o corpo que baixa e as pontas da capinha.
+- **`run-loop`, pontas da capinha:** o Modelador pedia até 50° na direita. O troço de cima anda entre 45 e 53°, o de baixo dobra mais. Não achei avesso a mais nem pano no corpo.
+- **`death`, trança:** passa por cima do ombro no 32 a 36, depressa: até 31 cm num quadro. No 35 e no 36 passa à frente da cara.
+- **`death`, faca:** o voo é um arco calculado até o ponto de repouso, não uma simulação de choque.
+- **`run-loop`, saia:** quando o joelho empurra (6, 7 e 14), a bainha faz uma dobra funda e escura entre dois painéis, à frente. É pano sobre pano, sem perna a furar. Abaixo dos 42°, no 14, vê-se o interior da saia.
+- **`death`, trança no 22 a 31:** pousa por cima do canudo e a ponta fica levantada.
+- **`attack`, trança:** roça o canudo até 13 mm, em 2 a 5 quadros.
+- **Saia:** a coxa de trás vê-se abaixo da bainha quando ela está ajoelhada ou deitada (`alert`, `death`).
+- Não há osso de olho: o olhar é a cabeça.
+
+## Ossos extras
+
+| Osso | Pai | Movimento gravado |
+|---|---|---|
+| `sec_arma` | `mixamorig:RightHand` | a faca: presa à mão; só se solta na `death`, no 12 |
+| `sec_ponta_E1` → `sec_ponta_E2` | `mixamorig:Spine2` | a ponta esquerda da capinha, em dois troços |
+| `sec_ponta_D1` → `sec_ponta_D2` | `mixamorig:Spine2` | a ponta direita da capinha |
+| `sec_tranca_1` → `sec_tranca_2` | `mixamorig:Head` | a trança |
+| `sec_saia_FE`, `sec_saia_FD`, `sec_saia_F`, `sec_saia_T` | `mixamorig:Hips` | saia: frente esquerda, frente direita, meio e costas |
+
+Os pesos são os do Modelador (até 4 ossos por vértice).
+
+Física de mola é opcional e só por cima de `idle-loop`, `walk-loop` e `run-loop`. Valores de partida, não testados numa engine. Desligue nas outras ações, e nunca ponha mola em `sec_arma`.
+
+| Ossos | Godot `SpringBoneSimulator3D` (rigidez / arrasto / gravidade / raio) | Unity Dynamic Bone (damping / elasticity / stiffness / inert) |
+|---|---|---|
+| `sec_saia_*` | 1,6 / 0,6 / 0,6 / 0,06 | 0,3 / 0,1 / 0,5 / 0,3 |
+| `sec_ponta_*` | 0,8 / 0,4 / 0,5 / 0,03 | 0,2 / 0,06 / 0,25 / 0,2 |
+| `sec_tranca_*` | 1,0 / 0,5 / 0,8 / 0,03 | 0,25 / 0,08 / 0,3 / 0,2 |
+
+No Unity com Magica Cloth 2: *BoneCloth* com os `sec_saia_*` como raízes e as coxas como *Capsule Collider*; *BoneSpring* nas pontas e na trança; *Gravity* 0,8 e *Damping* 0,5.
+
+## Tocar
+Os `sec_*` já trazem o balanço gravado: a engine não precisa de física. As ações da leve foram vistas em three.js; não testei os arquivos dentro do Godot nem do Unity.
+Todo `sec_*` tem canais gravados nas sete ações. Não os filtre na importação: sem eles a saia sai do lugar e a faca fica na mão da morta.
+
+- **Godot 4**: use o `.glb`; o sufixo `-loop` liga o loop sozinho. Não redirecione os ossos. Na importação, desligue *Remove Immutable Tracks*.
+  `anim.play("attack", 0.1)` e depois `anim.queue("idle-loop")`.
+- **Unity**: use o `.fbx` com *Rig = Generic*. Marque *Loop Time* nos três `-loop`. Em *Humanoid* os `sec_*` somem, a menos que marcados em *Animation > Mask*.
+- **three.js**: `mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, "attack")).play()`. Em `attack`, `hit`, `alert` e `death`, `setLoop(THREE.LoopOnce)`; em `death`, também `clampWhenFinished = true`.
+- **Emendas**: `attack`, `hit` e `alert` começam e acabam na pose do quadro 1 do `idle-loop`, e a `death` começa nela. Ao acabar, emende sem mistura. Para cancelar no meio ou entrar em `walk-loop` e `run-loop`, misture 0,12 a 0,20 s.
+- **Andar**: mova a raiz na velocidade da tabela; em outra velocidade, mude o `speed_scale` na mesma razão.
+
+## O que se perde no Mixamo
+O `marinha-carreira_mixamo.fbx` tem só os 52 ossos padrão e nenhuma ação, como o dos outros personagens. Lá, saia, pontas, trança e faca vão presas ao osso-pai: sem balanço e sem a faca cair. As sete ações daqui não passam pelo Mixamo.
+
+## Regerar
+Da raiz do repositório. `TRAB`: pasta de trabalho vazia, fora do git; `MAPAS`: a pasta com `cheia/` e `leve/` que o `materiais.py` grava; `TMP_IMG`: rascunho das imagens.
+
+```
+ANIM=personagens/marinha-carreira/animacao.py   DESTINO=personagens/marinha-carreira
+python3 $ANIM base $TRAB
+python3 $ANIM resolver $TRAB
+python3 $ANIM bracos $TRAB
+python3 $ANIM saltos $TRAB
+python3 $ANIM medir $TRAB
+python3 $ANIM contorno $TRAB hit
+python3 $ANIM exportar $TRAB $MAPAS $DESTINO
+python3 $ANIM gifs $DESTINO $TMP_IMG
+python3 $ANIM imagens $DESTINO $TMP_IMG
+python3 estudio/inspecionar_glb.py personagens/marinha-carreira
+```
+- Só uma ação mudou: o nome dela no fim de `resolver`, `saltos` e `medir`. Se foi o `idle-loop`, resolva todas: as outras saem dele.
+- `SEM_PANO=1` antes de `resolver` salta os panos: serve para ver o corpo depressa.
+- Refazer o modelo apaga as ações: corra depois `materiais.py aplicar` e `exportar`.
+
+As prévias com `_alto` são vistas a 42°, a câmera do jogo. `animacoes/quadros_42.png` tem os quadros-chave das sete ações na leve, a 42°, de quatro lados; `rig_teste.png` tem as poses-chave.

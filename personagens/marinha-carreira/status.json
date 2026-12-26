@@ -26,9 +26,10 @@
     },
     "animador": {
       "inicio": "2026-12-26T00:19:18+00:00",
-      "estado": "em_andamento",
-      "nota": "Sete ações; a corrida é a principal"
+      "estado": "correcao",
+      "nota": "Saia na corrida e aviso do golpe"
     }
   },
-  "atualizado": "2026-12-26T00:19:18+00:00"
+  "atualizado": "2026-12-26T02:39:30+00:00",
+  "rodada": 2
 }
