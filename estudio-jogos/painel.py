@@ -98,11 +98,14 @@ def _jogo(slug: str) -> dict:
     st = json.loads((pasta / "status.json").read_text(encoding="utf-8")) if (pasta / "status.json").exists() else {}
     config = (pasta / "projeto/project.godot").read_text(encoding="utf-8")
     foto = next((p for p in (pasta / "capa.png", SAIDA / slug / "web.png") if p.exists()), pasta / "capa.png")
+    plano = json.loads((pasta / "plano.json").read_text(encoding="utf-8")) if (pasta / "plano.json").exists() else None
+    for o in (plano or {}).get("escolha", {}).get("opcoes", []):
+        o["imgs"] = [_imagem(pasta / "interface/telas" / f"{o['id']}-{t}.jpg", f"{slug}-tela-{o['id']}-{t}", 1600) for t in ("luta", "bolsa")]
     return {"slug": slug, "nome": re.search(r'config/name="(.*?)"', config).group(1),
             "conceito": _secao(pedido, "Conceito"), "atualizado": st.get("atualizado"),
             "etapas": [{"id": i, "nome": n, "faz": f, "estado": "pendente", **st.get("etapas", {}).get(i, {})} for i, n, f in SETORES],
             "log": [l[1:].strip() for l in _secao(pedido, "Log").splitlines() if l.startswith("-")][::-1],
-            "plano": json.loads((pasta / "plano.json").read_text(encoding="utf-8")) if (pasta / "plano.json").exists() else None,
+            "plano": plano,
             "preview": _imagem(foto, slug, 1100), "jogar": _jogavel(slug)}
 
 
