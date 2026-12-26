@@ -291,3 +291,4 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 - **Em curso lá:** Mécia, que não luta (modelo).
 
 - **Comuns para horda (conversa de 2026-12-26, sem pedido fechado):** o outro estúdio propõe uma família por ambiente: um corpo, 6 variações de silhueta, 2 ou 3 cores, 1 500 a 2 000 triângulos, cerca de 25 ossos, um atlas, ações parado, andar, golpe e duas mortes. Estimativa deles. Fecha-se depois da prova em `horda/`, com triângulos, ossos, formato da animação e quem são. O conceito passa pelo usuário antes do modelo.
+- **Proposta retirada no mesmo dia.** O outro estúdio relata que o usuário respondeu "Já temos bastante variações". A horda usa quem já existe: os dez aldeões, o Lobo, o Lacaio e as 4 variantes, com mistura e troca de cor. A eles só se pede versão mais leve dos que a redução automática estragar, com imagem e limite de triângulos.
