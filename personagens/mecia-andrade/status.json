@@ -14,10 +14,15 @@
     },
     "props": {
       "inicio": "2026-12-24T16:51:29+00:00",
-      "estado": "concluido",
-      "nota": "Colheres e ervas prontas; falta o corpo",
-      "fim": "2026-12-24T19:39:52+00:00"
+      "estado": "aprovado",
+      "nota": "Colheres e ervas aprovadas",
+      "fim": "2026-12-26T17:51:01+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-26T17:51:01+00:00",
+      "estado": "em_andamento",
+      "nota": "Corpo, vestido e faixa"
     }
   },
-  "atualizado": "2026-12-24T19:39:52+00:00"
+  "atualizado": "2026-12-26T17:51:01+00:00"
 }

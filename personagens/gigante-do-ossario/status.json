@@ -1,0 +1,15 @@
+{
+  "etapas": {
+    "designer": {
+      "inicio": "2026-12-26T17:51:01+00:00",
+      "estado": "em_andamento",
+      "nota": "Passa o boneco aprovado para o desenho"
+    },
+    "modelador": {
+      "inicio": "2026-12-26T16:07:10+00:00",
+      "estado": "em_andamento",
+      "nota": "Boneco de volumes, visto de oito direções"
+    }
+  },
+  "atualizado": "2026-12-26T17:51:01+00:00"
+}
