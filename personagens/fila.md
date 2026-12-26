@@ -17,7 +17,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 8 | Lobo | **aprovado** (2026-12-26) |
 | 9 | Gralha | **aprovada** (2026-12-26) |
 | 10 | Armadura Da Cova, um visual só | **aprovada** |
-| 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
+| 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | ações em curso, num lote só |
 
 **Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).
 **Em pausa, tudo guardado:** Brás, Elvira, Garcia, Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; `book_*`; outras classes; retoques e ações de trabalho.
