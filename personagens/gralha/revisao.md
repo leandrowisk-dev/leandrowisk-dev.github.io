@@ -54,3 +54,24 @@ Convém aproveitar 1 a 4 na mesma passagem pelo `modelo.md`.
 - Outros renderizadores do Godot (*Mobile*, *Forward+*) e Unity.
 - O alerta (b = -0,3): só em números; os pés ficam parados e nada passa o chão.
 - Semelhança com uma gralha verdadeira: não comparei com fotografias.
+
+## Rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO
+
+Copiei os três blocos do `modelo.md` à letra para um projeto vazio, no Godot 4.7.2 *Compatibility*. As duas correções da rodada 1 estão resolvidas e as observações 1 a 5 também.
+
+| Item | Status | Observação |
+|---|---|---|
+| Correção 1: a marca chega ao shader | ✅ | `use_colors` e `use_custom_data` ligados antes de `instance_count`, cor branca em cada instância. A asa bate e o pescoço dobra |
+| Correção 2: `pousada` completa | ✅ | os dois shaders e o GDScript compilam sem erro nem aviso; a pousada tem a cor da outra, com a faixa clara |
+| Blocos e ficheiros | ✅ | `gralha_voando.gdshader` e `gralha_pousada.gdshader` são iguais aos blocos, letra a letra |
+| Bicada | ✅ | duas e pausa, bico no chão, pés parados |
+| Alerta, z de 0 a 1 | ✅ | endireita-se, estica o pescoço e fica quieta; as que estavam a bicar sobem sem salto |
+| Levantar voo, z de 1 a 0 | ✅ | com z = 1 nenhuma plana. A descer em 0,3 s, quadro a quadro a 60 por segundo, em sete pontos do ciclo: a batida encolhe até planar, sem salto. Em conta, para o ciclo todo, a ponta anda no máximo 91 mm por quadro, o mesmo da batida normal. De uma vez só saltaria 220 mm: descer aos poucos, como a receita manda |
+| Tom | ✅ | medido na mesma pose: 0,90, 0,97 e 1,03 dão aves cada vez mais claras; a marca não muda |
+| Bando misto virado para o alvo | ✅ | 10 pousadas e 8 a voar em roda: todas de bico para o alvo |
+| Modelo | ✅ | `gralha.glb`, `gralha.fbx` e `modelo.py` iguais aos do commit a5a7406, byte a byte |
+| Caminhos de máquina | ✅ | nenhum nos ficheiros novos |
+
+Sem correções. Fica por verificar o mesmo da rodada 1, menos o alerta, que já vi: telemóvel, Android e web a sério, a luz do jogo, outros renderizadores e Unity.

@@ -15,7 +15,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 6 | Três pessoas do mosteiro: Aldara (vende), Rui (ferreiro), Telo (missões) | **aprovados** (2026-12-26) |
 | 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | modelo pronto; falta o braço na esquiva e a revisão |
 | 8 | Lobo | **aprovado** (2026-12-26) |
-| 9 | Gralha | modelo pronto; em revisão |
+| 9 | Gralha | **aprovada** (2026-12-26) |
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo em curso |
 | 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
 

@@ -334,7 +334,7 @@ def _personagem(pasta: pathlib.Path) -> dict:
     destino = DIST / slug
     modelo = None
     glb = pasta / f"{slug}.glb"
-    if glb.exists():
+    if glb.exists() and design.get("tipo") != "animal miúdo":  # os miúdos movem-se por shader: a página mostra só a imagem
         kits = _kits(pasta, destino)
         glb = _com_acoes(pasta, glb)
         # com kits, o corpo faz as vezes do modelo e as peças entram por cima
