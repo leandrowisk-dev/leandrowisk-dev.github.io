@@ -1832,6 +1832,12 @@ def exportar(nomes, saida):
     return [a["name"] for a in j["animations"]]
 
 
+sys.path[:0] = [str(AQUI)]
+import acoes_livro  # noqa: E402
+
+acoes_livro.registar(sys.modules[__name__])      # as ações do Livro proibido (*_book)
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "anexar":
         print(anexar(*sys.argv[2:5], sys.argv[5:] or None))

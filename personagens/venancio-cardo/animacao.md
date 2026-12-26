@@ -93,8 +93,8 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
-As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas (17, mais 3 ciclos de arma curta e as parciais) estão num arquivo só de
-esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,6 MB) e servem no corpo cheio, no leve e com qualquer kit.
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas são 35 (17, mais 3 ciclos de arma curta, as parciais e as 11 do Livro proibido) e
+estão num arquivo só de esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 6,8 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -493,6 +493,108 @@ Só o fio do terço se atravessa, num quadro da `drink_run` (abaixo); menor folg
 - O arquivo traz o resto do corpo imóvel no parado (ou no `run-loop`): sozinha, sem máscara, serve só para ver.
 
 Prévias: `drink.gif` (parado, cajado), `drink_a_andar.gif` (`walk_light-loop`, Varinha), `drink_run.gif` (Foice), cada uma com a `_alto`. O frasco é de prova.
+
+### Livro proibido: o conjunto `*_book` (11 ações)
+
+O Grimório (`arma_grimorio_t1`) vai aberto na mão **esquerda**, com a palma por baixo da lombada; a direita vai vazia e faz os gestos. Com ele na mão usa-se este
+conjunto e mais nenhum: as outras ações fecham ou viram a mão esquerda e o livro atravessa o corpo.
+
+| Ação | Quadros | Duração | Efeito | Cancela a partir de | O que se vê |
+|---|---|---|---|---|---|
+| `idle_book-loop` | 96 | 3,20 s | não | sempre | o livro desce devagar com a expiração e, uma vez por volta (2,0 s), ele ajeita-o com um puxão curto; a direita paira aberta junto da página |
+| `walk_book-loop` | 36 | 1,20 s, 0,60 m/s | não | sempre | o livro cai um pouco a cada passo; a direita balança solta |
+| `run_book-loop` | 20 | 0,67 s, 2,40 m/s | não | sempre | o livro à frente do ombro esquerdo, fora do capuz do Manto; a direita bombeia curto |
+| `dash_book` | 26 | 0,87 s | **0,10 s**; desliza até 0,45 s | 0,45 s | o corpo da `dash`; o livro sobe à frente do rosto como uma bandeja e a direita vai de rasto, aberta |
+| `hit_book` | 18 | 0,60 s | não | como a `hit` | o golpe atira o livro para cima, o tronco dobra e a direita vem proteger a página |
+| `death_book` | 100 | 3,33 s | não (segure o fim) | nunca | a direita agarra o peito; de joelhos, o livro ainda na mão; ao tombar, o antebraço vira e o livro cai **de páginas para o chão**, com a mão em cima |
+| `book_page` | 27 | 0,90 s | **0,35 s** (entre q 11 e 12) | 0,60 s (q 19, **repete**) | golpe fraco: a direita passa rente à página e aponta em frente; quase só o braço |
+| `book_command` | 33 | 1,10 s | **0,35 s** (entre q 11 e 12) | 0,60 s (q 19) | ordem: a direita abre-se toda para o lado e varre para a frente, à altura do ombro; o livro sobe 20 cm |
+| `book_cast` | 33 | 1,10 s | **0,45 s** (entre q 14 e 15) | 0,70 s (q 22) | a direita sobe da página, para no alto de 0,24 a 0,34 s e empurra para a frente e para baixo, com o peso do tronco |
+| `drink_book` | 18 | 0,60 s | **0,25 s** | 0,40 s | bebe com a **direita**; por cima de `idle_book-loop` e `walk_book-loop` |
+| `drink_run_book` | 18 | 0,60 s | **0,25 s** | 0,40 s | o mesmo, por cima de `run_book-loop` |
+
+Corpo, pernas, tempos e velocidades são os de `idle_light-loop`, `walk_light-loop`, `run_light-loop`, `dash`, `hit` e `death` (0,0 mm nos ciclos; nas outras só difere
+a emenda de um a sete quadros nas pontas, porque estas saem do `idle_book-loop`).
+
+**Trocar de conjunto ao equipar o livro**
+
+| Jogo pede | Sem o livro | Com o livro |
+|---|---|---|
+| parado, andar, correr | `idle-loop` / `idle_light-loop`, e os outros dois | `idle_book-loop`, `walk_book-loop`, `run_book-loop` |
+| desviar, dano, morrer | `dash`, `hit`, `death` | `dash_book`, `hit_book`, `death_book` |
+| ataque fraco | conforme a arma | `book_page` |
+| dar ordens | `order` | `book_command` |
+| qualquer magia | `burst`, `harvest`, `cast`… | `book_cast` |
+| beber | `drink`, `drink_run` | `drink_book`, `drink_run_book` |
+
+- Trocar a andar ou a correr: mantenha o segundo do ciclo, os pés são os mesmos. *Blend* de 0,15 s e mostre o livro no meio dele, com o clarão.
+- Os três ciclos misturam-se entre si como os `*_light-loop`: 0,15 s.
+- `turn_l` e `turn_r` não têm versão com o livro: rode o personagem com o `idle_book-loop` ou o `walk_book-loop`.
+
+**Emendas.** `book_*`, `hit_book`, `dash_book` e as de beber começam e acabam no quadro 1 do `idle_book-loop` (0,0 mm; 0,06°); a `death_book` só começa.
+- `book_page` repetida: corte aos 0,60 s e recomece com 0,10 s. Provado com quatro seguidas: a mão anda no máximo 201 mm num quadro, menos do que na `book_command`
+  sozinha (240 mm), e a esquerda 31 mm.
+- `book_command` e `book_cast` entram em qualquer ponto da `book_page` com 0,10 s (provado aos 0,10, 0,20, 0,30, 0,40, 0,50, 0,60 e 0,75 s).
+  Só entrando aos 0,10 s a mão passa rente demais: toca a página 2 mm (`book_command`) e 9 mm (`book_cast`) num instante.
+- Canceladas aos 0,60 ou 0,70 s, seguem com 0,10 s para `book_page`, `walk_book-loop`, `run_book-loop`, `hit_book` ou `dash_book`.
+
+**A andar e a correr.** As `book_*` servem inteiras (parado) ou como parciais por cima de `walk_book-loop` e `run_book-loop`, com a **mesma máscara da Varinha**: `Spine` e
+tudo o que pende dele. O livro e as mãos ficam livres do corpo em 4 fases do passo. A correr, na `book_cast`, a barra da manga esquerda mergulha na saia em alguns quadros.
+
+**Máscara de `drink_book` e `drink_run_book`:** `RightShoulder`, `RightArm`, `RightForeArm`, `RightHand` e os dedos dela, `Neck`, `Head`, `sec_ombro_D1`, `sec_ombro_D2`,
+`sec_campainha_1`, `sec_matraca_1`. *Blend* de 0,08 s a entrar e 0,10 s a sair.
+
+**O frasco na direita.** Osso `mixamorig:RightHand`, meio do bojo em **(−0,066; 0,085; 0)**, a boca para +Z do osso: um frasco modelado de pé em +Y gira **+90° em X**, como na
+esquerda. Vê-se de 0,06 a 0,51 s.
+
+**Ponto de onde sai o efeito** (metros; a frente é +z)
+
+| Ação | Osso e posição local nele (glTF) | No instante do efeito, no espaço do modelo |
+|---|---|---|
+| `book_page` | `mixamorig:RightHand` (−0,04; 0,17; 0), a ponta dos dedos | (−0,16; 1,28; 0,79); mande a bola para +z, na horizontal |
+| `book_command` | o mesmo | (−0,26; 1,31; 0,85); a mão vem da direita dele (0,24 s) e acaba em frente (0,40 s) |
+| `book_cast` | o mesmo | (−0,15; 1,23; 0,90); as páginas podem acender logo aos 0,10 s, quando a mão lhes passa por cima |
+| luz das páginas, em todas | `mixamorig:LeftHand` (0,094; 0,212; 0,004) | (0,45; 1,19; 0,48) na `book_page`; siga o osso |
+
+**`death_book`, o livro no chão.** Bate aos **2,65 s** (q 80) e quica 1 cm. Não é preciso escondê-lo nem largá-lo: fica deitado, com o ponto mais baixo a 1 mm do chão. Se
+o jogo o quiser soltar aí, ponha-o no centro (0,76; 0,10; 0,94), com as páginas para −y e a cabeça da lombada para (0,71; 0; 0,71). A luz das páginas fica virada para o chão:
+apague-a entre 2,4 e 2,65 s.
+
+**Medido em todos os quadros**, corpo leve, kits `0`, `t1`, `t3`, `t6`, `t1b`, `cova_t1` e `manto_t1`
+
+| | Cotovelo esq. (dobra) | Punho esq. | Cotovelo dir. | Punho dir. | Livro mais baixo |
+|---|---|---|---|---|---|
+| `idle_book-loop` | 56 a 65° | 28° | 77 a 79° | 9° | 0,96 m |
+| `walk_book-loop` | 53 a 69° | 28° | 62 a 78° | 13° | 0,80 m |
+| `run_book-loop` | 49 a 70° | 28° | 80 a 96° | 14° | 0,76 m |
+| `dash_book` | 57 a 70° | 28° | 26 a 79° | 14° | 0,70 m |
+| `hit_book` | 57 a 67° | 31° | 48 a 92° | 16° | 0,79 m |
+| `death_book` | 27 a 111° | 44° | 20 a 101° | 30° | 1 mm |
+| `book_page` | 57 a 67° | 28° | 20 a 79° | 16° | 0,97 m |
+| `book_command` | 57 a 81° | 28° | 18 a 79° | 20° | 0,98 m |
+| `book_cast` | 57 a 73° | 30° | 15 a 79° | 46° | 0,79 m |
+| `drink_book`, `drink_run_book` | os do ciclo | 28° | 78 a 112° | 44° | os do ciclo |
+
+O antebraço esquerdo vai virado para cima quase até ao fim do que um braço dá (92 a 99° nos ciclos, até 111° na `dash_book` e 121° na `death_book`); a manga tapa-o.
+O cotovelo esquerdo nunca passa do ombro fora da `death_book`.
+
+**O que fica**
+- **Manto de Finados:** a manga esquerda e a romeira ocupam o mesmo lugar por cima do cotovelo (20 mm, em todas; nos `*_light-loop` também). Na `book_command` a romeira
+  morde o braço direito aberto, 28 mm (q 6 a 11). Na `death_book` a aba do capuz roça o livro 6 mm (q 48 e 49) e a manga afunda até 42 mm quando ele se dobra no chão.
+- **Manga esquerda na saia:** na `dash_book` até 11 mm (62 mm nas tiras do `cova_t1`), porque a saia sobe com a perna; na `death_book`, ao dobrar-se (q 4 a 12), por dentro da prega.
+  Na `dash` e na `death` antigas é igual ou pior.
+- **Kit `t3`:** na queda da `death_book` (q 78 a 84) a manga esquerda afunda na peça do peito.
+- **Beber:** com o Manto e a `cova_t1` o nó dos dedos encosta no forro do capuz (até 18 mm e 12 mm) e o vidro no rebordo, como na `drink`. Do lado de fora não se vê.
+- **A corrente e as fitas do livro são rígidas.** Na `death_book`, com o livro virado, a corrente da lombada fica 10 cm espetada para cima. A 14 m é um risco; para a deitar é
+  preciso um osso, ou escondê-la a partir dos 2,4 s.
+- De frente para a câmera, a `book_page` aponta quase a direito para ela e o braço encurta: manda o clarão. De costas, o capuz tapa parte do livro.
+- Não testado em engine; só em three.js.
+
+Código: `acoes_livro.py`, que o `acoes_novas.py` chama. Para refazer (uns 3 min):
+`python3 acoes_novas.py <cena.blend> idle_book-loop walk_book-loop run_book-loop dash_book hit_book death_book book_page book_command book_cast drink_book drink_run_book`.
+As outras 24 ações do arquivo ficam iguais, byte a byte.
+
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (câmera do jogo, 42°), com o livro; `book_page_repete*.gif` são três seguidas, com a mistura do jogo.
 
 ## Ossos secundários (39)
 

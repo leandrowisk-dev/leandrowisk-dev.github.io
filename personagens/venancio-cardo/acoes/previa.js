@@ -14,6 +14,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { exec
 const { chromium } = require('playwright');
 const [,, modo, acoes, saida, acao, ...resto] = process.argv;
 const o = Object.fromEntries(resto.map(x => x.split('=')));
+const LIVRO = /(^|_)book/, arma_ = x => !fs.existsSync(path.join(__dirname, '..', 'kits', o.pasta || 'glb', `arma_${x}.glb`)) && fs.existsSync(path.join(__dirname, '..', 'kits', o.pasta || 'glb', `arma_${x}_t1.glb`)) ? `${x}_t1` : x;      // arma=grimorio vale por grimorio_t1
 const PEC = ['cabeca', 'peito', 'bracos', 'pernas', 'pes', 'arma'];
 const raiz = { '/three/': process.env.THREE_DIR + '/', '/kits/': path.join(__dirname, '..', 'kits') + '/' };
 const srv = http.createServer((q, r) => {
@@ -30,8 +31,8 @@ const srv = http.createServer((q, r) => {
   const p = await b.newPage(); p.on('pageerror', e => console.log('ERRO', e.message));
   await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 });
   await p.evaluate(a => window.abre(...a), ['/kits/' + (o.pasta || 'glb'), '/acoes.glb']);
-  const vest = n => ['corpo', ...PEC.map(x => x === 'arma' && o.arma ? (/\.glb$/.test(o.arma) ? 'arma_prova' : `arma_${o.arma}`) : /(^|_)t\d/.test(n) ? `${x}_${n}` : `${x}_t${n}`)];
-  const DUR = { 'idle-loop': 3.2, 'walk-loop': 1.2, 'run-loop': 20 / 30, 'idle_light-loop': 3.2, 'walk_light-loop': 1.2, 'run_light-loop': 20 / 30 };
+  const vest = n => ['corpo', ...PEC.map(x => x === 'arma' && o.arma ? (/\.glb$/.test(o.arma) ? 'arma_prova' : `arma_${arma_(o.arma)}`) : /(^|_)t\d/.test(n) ? `${x}_${n}` : `${x}_t${n}`)];
+  const DUR = { 'idle-loop': 3.2, 'walk-loop': 1.2, 'run-loop': 20 / 30, 'idle_light-loop': 3.2, 'walk_light-loop': 1.2, 'run_light-loop': 20 / 30, 'idle_book-loop': 3.2, 'walk_book-loop': 1.2, 'run_book-loop': 20 / 30 };
   // a parcial por cima do ciclo `base`, que entrou com o ciclo na fração `fase`; `dur` é a duração dela
   const parcial = (v, base, fase, dur) => {
     const D = DUR[base], en = +(o.entra || .08), sa = +(o.sai || .10), t = v.t, [e0, e1] = String(o.extra_t || '0,99').split(',').map(Number);
@@ -50,14 +51,14 @@ const srv = http.createServer((q, r) => {
   } else {
     // seq=attack_1:12,attack_2:12,attack_3:36 encadeia: cada ação até ao quadro de emenda e a seguinte do começo dela; <ação> é só o nome do arquivo
     // mistura=0.10: a ação que sai continua por baixo e a seguinte entra em 0,10 s, como no AnimationPlayer; os -loop dão a volta e, sozinhos, saem sem o parado no fim
-    const mis = +(o.mistura || 0), volta = { 'idle-loop': 3.2, 'walk-loop': 1.2, 'run-loop': 20 / 30, 'idle_light-loop': 3.2, 'walk_light-loop': 1.2, 'run_light-loop': 20 / 30 }, ciclo = !o.seq && volta[acao], em = (a, t) => volta[a] ? t % volta[a] : t;
+    const mis = +(o.mistura || 0), volta = DUR, ciclo = !o.seq && volta[acao], em = (a, t) => volta[a] ? t % volta[a] : t;
     const seq = String(o.seq || (ciclo ? `${acao}:${Math.round(ciclo * 30)}` : `${acao}:${+(o.fim || 30) + 1}`)).split(',').map(x => x.split(':')), qs = [];
     seq.forEach(([a, n, de = 0], i) => { for (let q = 1; q <= +n - (i < seq.length - 1 ? 1 : 0); q++) {
       const t = (q - 1) / 30, k = i && mis ? Math.min(1, t / mis) : 1, [x, m, d0 = 0] = seq[i - 1] || [], te = em(a, t + +de);
       qs.push({ acao: a, t: te, camadas: k < 1 ? [{ acao: x, t: em(x, (m - 1) / 30 + t + +d0), peso: 1 - k }, { acao: a, t: te, peso: k }] : null }); } });
     const dur = +(o.dur || .6), D = o.base && DUR[o.base], voltas = D && Math.max(1, Math.ceil((dur + .3) / D));      // com `base`: um número inteiro de voltas do ciclo, para o gif fechar
     if (D) { qs.length = 0; for (let q = 0; q < Math.round(voltas * D * 30); q++) qs.push({ acao, t: q / 30 - .1 }); }
-    else if (!mis && !ciclo) for (let q = 1; q <= 11; q++) qs.push({ acao: 'idle-loop', t: q / 30 });
+    else if (!mis && !ciclo && !/^death/.test(acao)) for (let q = 1; q <= 11; q++) qs.push({ acao: LIVRO.test(acao) ? 'idle_book-loop' : 'idle-loop', t: q / 30 });
     for (const [suf, el, alv, alt] of [['', 10, [-0.15, -0.55, 1.04 + (o.alt ? (o.alt - 2.55) / 2 : 0)], +(o.alt || 2.55)], ['_alto', +(o.alto || 42), [-0.15, -0.55, 0.75], +(o.alt || 2.55) + 0.2]]) {
       const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'previa-')), fs_ = [];
       for (let q = 1; q <= qs.length; q++) {                       // a ação inteira e o parado depois, para ver a emenda

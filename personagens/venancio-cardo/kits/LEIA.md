@@ -332,38 +332,39 @@ python3 kits/grimorio.py --leve --campos <campos> --receitas <receitas> # leve
 | cheia, `glb/arma_grimorio_t1.glb` | 3 594 | 4 000 | 1024 | 919 KB |
 | leve, `glb_leve/arma_grimorio_t1.glb` | 1 064 | 1 200 | 512 | 244 KB |
 
-**Não usar com as ações atuais.** Em `idle_light-loop`, `walk_light-loop` e `run_light-loop` a palma esquerda olha para o lado e a mão vai fechada: o livro fica pendurado de
-lado. Corta o livro da cintura e a saia (parado e a andar), o capuz e a cara (a correr, um instante), e o peito em `dash`, `hit` e `death`. Precisa de ações próprias.
+**Só com as ações `*_book`** (`acoes/venancio_acoes.glb`; lista, tempos, máscaras e pontos de efeito em `animacao.md`, "Livro proibido"). Ao equipar o livro o jogo troca o conjunto
+inteiro: `idle_book-loop`, `walk_book-loop`, `run_book-loop`, `dash_book`, `hit_book`, `death_book`, `drink_book`, `drink_run_book`, e ataca com `book_page` (fraco), `book_command`
+(ordem) e `book_cast` (magia). Nas outras ações a palma esquerda olha para o lado e a mão vai fechada: o livro fica pendurado e corta o corpo.
 
-**A pose que serve** (para o Animador; provada em três ciclos `*_light` com só os braços mudados; metros, no espaço das ações de `acoes_novas.py`):
+**A pose** (parado; metros, no espaço das ações de `acoes_novas.py`; está em `acoes_livro.py`):
 
 | Parado | Valor |
 |---|---|
-| punho esquerdo (`mE`) | (0,400; -0,352; 1,055) |
+| punho esquerdo (`mE`) | (0,379; -0,325; 1,070) |
 | para onde apontam os dedos (`mEy`) | (-0,10; -0,97; 0,20) |
-| para onde olha a palma (`mEx`) | (0; 0,20; 0,98), para cima |
-| polo do cotovelo | (0,45; 0,50; -1) |
-| `braco_do_livro` | 0,55 |
+| para onde olha a palma (`mEx`) | (-0,13; 0,20; 0,97), para cima e um pouco para ele |
+| polo do cotovelo | (0; 0,40; -1) |
 | terço | pendurado do punho, não enrolado na mão |
-| polegar | direito (0 em todas as falanges) |
-| indicador, graus x, y, z por falange | (0, -14, -23), (0, 0, -7), (0, 0, -9) |
-| médio | (0, -5, 2), (0, 0, -6), (0, 0, -7) |
-| anelar | (0, 6, 2), (0, 0, -7), (0, 0, -6) |
-| mínimo | (0, 13, -29), (0, 0, -7), (0, 0, -7) |
-| mão direita | aberta, sem a pega: dedos a 30% da curva de hoje |
+| dedos da esquerda | abertos e assentes na capa, polegar direito (`DEDOS_LIVRO`) |
 
-A andar o punho avança mais 3 cm e a correr mais 7,5 cm, para fugir do peito, e acompanha a anca. O antebraço torce cerca de 100° e a manga tapa-o.
+Mudou em relação à primeira prova: o cotovelo fica mais por baixo e mais dobrado. Na outra, o antebraço torcia além do que um braço dá.
 
-**Folgas com essa pose** (cheia e leve; base, kits 1 a 6 e linha Do Claustro). Não corta nada:
+**Folgas do livro com as ações `*_book`** (leve; kits `0`, `t1`, `t3`, `t6`, `t1b`, `cova_t1` e `manto_t1`; em mm, o pior quadro):
 
-| Ciclo | Manga esquerda | Peças do braço | Corpo e peito | Livro da cintura e saia | Ao chão |
-|---|---|---|---|---|---|
-| parado | 6 mm | 46 mm | 96 mm | mais de 160 mm | 909 mm |
-| a andar | 5 mm | 46 mm | 39 mm | mais de 160 mm | 894 mm |
-| a correr | 5 mm | 46 mm | 42 mm | mais de 160 mm | 984 mm |
+| Ação | Manga esquerda | Peças do braço | Corpo e peito | Capuz do Manto | Livro da cintura e saia | Ao chão |
+|---|---|---|---|---|---|---|
+| `idle_book-loop` | 6 | 41 | 63 | mais de 200 | mais de 200 | 963 |
+| `walk_book-loop` | 6 | 41 | 41 | mais de 200 | mais de 200 | 804 |
+| `run_book-loop` | 6 | 41 | 34 | 191 | mais de 200 | 759 |
+| `dash_book` | 6 | 41 | 46 | 135 | 149 | 704 |
+| `hit_book` | toca 1 (um quadro) | 38 | 42 | 174 | mais de 200 | 785 |
+| `book_page` | 6 | 41 | 60 | mais de 200 | mais de 200 | 970 |
+| `book_command` | 6 | 41 | 40 | 41 | mais de 200 | 984 |
+| `book_cast` | 2 | 39 | 40 | 193 | 198 | 788 |
+| `death_book` | toca 5 | 32 | 29 | roça 6 (dois quadros) | 136 | 1 |
 
-**`dash`, `hit` e `death`:** o braço esquerdo de parado posto por máscara (do `LeftShoulder` para baixo) chega para `hit`, sem cortes. Em `dash` o livro ainda corta o da cintura
-e a saia em cerca de um terço dos quadros: o braço tem de subir. Em `death` passa 72 cm abaixo do chão: o livro tem de cair, ou de se esconder.
+A direita passa a 19 mm da página na `book_page`. Na `death_book` o livro acaba deitado no chão, de páginas para baixo, com a mão em cima: não é preciso escondê-lo. A corrente da
+lombada é rígida e fica aí 10 cm espetada para cima; quem quiser esconde-a, ou dá-lhe um osso.
 
 **Ponto da luz** (meio da dobra), no osso `mixamorig:LeftHand`, em metros: **(0,094; 0,212; 0,004)**. As páginas olham para +X do osso.
 

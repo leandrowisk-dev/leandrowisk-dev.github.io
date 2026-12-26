@@ -17,7 +17,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 8 | Lobo | **aprovado** (2026-12-26) |
 | 9 | Gralha | **aprovada** (2026-12-26) |
 | 10 | Armadura Da Cova, um visual só | **aprovada** |
-| 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | ações em curso, num lote só |
+| 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | ações prontas; em revisão |
 
 **Depois do 11, ordem combinada com o Estúdio de Jogos (2026-12-26; nada disto trava o jogo):** Brás (animar), Elvira (pintar e animar), Garcia, Mécia, Gigante do Ossário com `ult_ossuary`. Aviso do golpe parado 0,3 a 0,5 s, acerto em segundos, silhueta diferente vista de cima. O primeiro animal a voltar é o cão, com o esqueleto do lobo. Recomendação enviada ao usuário.
 
