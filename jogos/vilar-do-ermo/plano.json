@@ -1,0 +1,144 @@
+{
+ "roda": [
+  {
+   "nome": "Grupo de inimigos",
+   "ok": false
+  },
+  {
+   "nome": "Golpe que limpa",
+   "ok": false
+  },
+  {
+   "nome": "Corpos e prêmios",
+   "ok": false
+  },
+  {
+   "nome": "Sua build",
+   "ok": true
+  },
+  {
+   "nome": "Dificuldade maior",
+   "ok": false
+  },
+  {
+   "nome": "O que fazer agora",
+   "ok": false
+  }
+ ],
+ "muda": [
+  {
+   "nome": "Inimigos",
+   "diablo": "Vêm em grupos misturados: fracos, atiradores, um pesado e um elite",
+   "hoje": "No máximo 8 vivos, e só 3 atacam",
+   "vai": "Bandos com papéis, chegando de lados diferentes, até onde o celular aguentar"
+  },
+  {
+   "nome": "Seu golpe",
+   "diablo": "Um golpe grande limpa o grupo",
+   "hoje": "Até o inimigo mais fraco sobrevive",
+   "vai": "Os fracos caem de uma vez; os corpos deles viram explosão"
+  },
+  {
+   "nome": "Elites",
+   "diablo": "Têm poderes e um bando próprio",
+   "hoje": "Só têm mais vida",
+   "vai": "Quatro poderes fáceis de reconhecer, com bando"
+  },
+  {
+   "nome": "Itens",
+   "diablo": "Caem menos e melhores; o raro tem luz e som só dele",
+   "hoje": "Comum e lendário fazem o mesmo som",
+   "vai": "Quatro níveis de luz e som; atributos que fortalecem a habilidade que você escolheu"
+  },
+  {
+   "nome": "Melhorar",
+   "diablo": "Cada dificuldade nova traz itens melhores",
+   "hoje": "Quase tudo o que melhora acaba perto do fim do vale",
+   "vai": "Tormento 1 a 3 e nível 30, junto com as ondas sem fim"
+  },
+  {
+   "nome": "Mundo",
+   "diablo": "Sempre há luta perto e algo para acabar",
+   "hoje": "Em linha reta, uma luta no campo a cada 2 minutos e meio",
+   "vai": "Quatro vezes mais lugares com inimigos, desafios no caminho e masmorras"
+  },
+  {
+   "nome": "Cidades",
+   "diablo": "Fortalezas que você vence uma vez; as outras são lugares seguros",
+   "hoje": "Você toma, defende, perde e toma de novo",
+   "vai": "Venceu uma vez, é sua para sempre, com viagem, loja e uma masmorra"
+  },
+  {
+   "nome": "O que fazer",
+   "diablo": "O jogo oferece uma lista de atividades",
+   "hoje": "Só diz “tome uma cidade”",
+   "vai": "Três coisas para fazer sempre à vista, com o prêmio de cada uma"
+  },
+  {
+   "nome": "Telas",
+   "diablo": "A luta fica limpa; o resto mora em abas",
+   "hoje": "Peças soltas, cada uma de um jeito",
+   "vai": "Tudo refeito no estilo que você escolher, com minimapa"
+  }
+ ],
+ "ordem": [
+  {
+   "nome": "Lendários no vale",
+   "estado": "em_andamento",
+   "texto": "Os poderes lendários passam a aparecer cedo."
+  },
+  {
+   "nome": "Golpe que limpa",
+   "estado": "pendente",
+   "texto": "Seu ataque derruba o grupo e os corpos viram explosão. Sai a guerra de cidades. Três lugares para salvar o herói e um código de cópia."
+  },
+  {
+   "nome": "Hordas",
+   "estado": "pendente",
+   "texto": "Bandos no jeito do Diablo 4, elites com poderes, itens que brilham e tocam ao cair."
+  },
+  {
+   "nome": "Árvore livre e telas novas",
+   "estado": "pendente",
+   "texto": "Você monta a sua build. Todas as telas refeitas, minimapa e a Varinha."
+  },
+  {
+   "nome": "Jogo sem fim",
+   "estado": "pendente",
+   "texto": "Ondas que não acabam, Tormento 1 a 3, nível 30 e desafios espalhados pelo mapa."
+  },
+  {
+   "nome": "Sempre o que fazer",
+   "estado": "pendente",
+   "texto": "Masmorras, chefes com prêmios próprios, tarefas, cidades com gente, anéis e amuletos."
+  },
+  {
+   "nome": "Primeira expansão",
+   "estado": "pendente",
+   "texto": "Cavaleiro da Morte e uma região nova."
+  },
+  {
+   "nome": "Jogar com outros",
+   "estado": "pendente",
+   "texto": "Grupos de 2 a 4 amigos primeiro. O mundo com mais gente vem depois."
+  }
+ ],
+ "decidido": [
+  {
+   "nome": "Vencer uma cidade não é obrigatório.",
+   "texto": "Você pode melhorar o herói nas hordas, nas masmorras e nas ondas."
+  },
+  {
+   "nome": "A resistência vira inimiga do mundo.",
+   "texto": "Acampamentos, esconderijos e emboscadas, sem tirar nada do que é seu."
+  },
+  {
+   "nome": "O nível máximo será 30.",
+   "texto": "As expansões trazem lugares, poderes e classes, sem jogar fora o que você já conquistou."
+  },
+  {
+   "nome": "A maior parte dos eventos planejados espera.",
+   "texto": "Poucos e bons agora; os outros viram variações deles."
+  }
+ ]
+}

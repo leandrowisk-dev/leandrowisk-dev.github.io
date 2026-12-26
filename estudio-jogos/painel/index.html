@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estúdio de jogos</title>
-<meta name="claude:search" content="Painel do Estúdio de Jogos: escritório isométrico em pixel art com a equipe (Diretor, Game designer, Fases, Programador, Arte, Interface, Som, Testador), os jogos com o andamento de cada setor e botão para jogar no navegador, a sala de teste jogável com os personagens e o elenco disponível.">
+<meta name="claude:search" content="Painel do Estúdio de Jogos: escritório isométrico em pixel art com a equipe (Diretor, Game designer, Fases, Programador, Arte, Interface, Som, Testador), os jogos com o andamento de cada setor e botão para jogar no navegador, o plano do jogo com a ordem das etapas, a sala de teste jogável com os personagens e o elenco disponível.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -56,6 +56,20 @@ ol small,.elenco small{display:block;font-size:14px;color:var(--mute);line-heigh
 .elenco .foto{aspect-ratio:4/5;border-radius:10px;background:var(--panel);overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;margin-bottom:8px}
 .elenco img{width:100%;height:100%;object-fit:cover}
 .elenco b{display:block;line-height:1.25}
+.roda{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 8px}
+.roda li{display:flex;align-items:center;gap:8px;font-weight:600}
+.roda span{border:2px dashed #f08c00;border-radius:999px;padding:8px 16px}
+.roda .ok span{border:2px solid #22a55a}
+.roda li+li::before{content:"→";color:var(--mute)}
+.muda{list-style:none;margin:12px 0 0;padding:0}
+.muda li{display:grid;grid-template-columns:minmax(0,.7fr) repeat(3,minmax(0,1.3fr));gap:4px 24px;padding:12px 0;border-top:1px solid var(--line)}
+.muda small{display:block;font-size:13.5px;color:var(--mute)}
+.muda .vai{font-weight:600}
+@media(max-width:820px){.muda li{grid-template-columns:minmax(0,1fr);gap:8px}.muda li>b{font-size:19px}}
+.passos{counter-reset:n}.passos li{counter-increment:n;grid-template-columns:28px minmax(0,1fr)}
+.passos li::before{content:counter(n);font-weight:800;font-size:22px;line-height:1.1;color:var(--red)}
+@media(prefers-color-scheme:dark){.passos li::before{color:#ff8a7d}}
+:root[data-theme=dark] .passos li::before{color:#ff8a7d}:root[data-theme=light] .passos li::before{color:var(--red)}
 #tela{position:fixed;inset:0;z-index:9;background:#12141f;display:flex;flex-direction:column}
 #tela[hidden]{display:none}
 #tela div{display:flex;gap:8px;align-items:center;padding:6px 10px;color:#fff}
@@ -69,6 +83,7 @@ ol small,.elenco small{display:block;font-size:14px;color:var(--mute);line-heigh
 <section class="band office" aria-label="O escritório"><div class="wrap" id="office"></div></section>
 <main>
 <section class="band"><div class="wrap" id="jogos"></div></section>
+<section class="band" id="plano-s" hidden><div class="wrap" id="plano"></div></section>
 <section class="band sala"><div class="wrap duo"><img id="sala-img" alt="Sala de teste com quatro personagens sobre um piso quadriculado" hidden>
 <div><h2>Sala de teste</h2><p>Os personagens do estúdio já funcionando dentro de um jogo: andam, atacam, apanham, caem e trocam de equipamento.</p>
 <p class="mute">No celular, arraste o dedo no lado esquerdo para andar. No computador, use as setas ou WASD e a barra de espaço para atacar. O download tem uns 50 MB.</p>
@@ -86,6 +101,11 @@ const QUEM = {pronto:'Pronto para jogo', testavel:'Dá para testar, falta aprova
 const botao = (url, nome) => url ? `<button type="button" class="jogar" data-url="${esc(url)}" data-nome="${esc(nome)}">Jogar</button>` : '<p class="mute">Ainda sem versão jogável.</p>';
 const setores = l => `<ol>${l.map(e => `<li class="${esc(e.estado)}"><span class="dot"></span><span><b>${esc(e.nome)}</b><small>${esc(e.estado === 'pendente' ? e.faz : EST[e.estado])}${e.nota ? ': ' + esc(e.nota) : ''}</small></span></li>`).join('')}</ol>`;
 const jogo = j => `<article class="jogo"><div class="duo">${j.preview ? `<img src="${esc(j.preview)}" alt="Tela do jogo ${esc(j.nome)}">` : ''}<div><h2>${esc(j.nome)}</h2><p>${esc(j.conceito)}</p>${botao(j.jogar, j.nome)}</div></div>${setores(j.etapas)}${j.log.length ? `<h3>O que já foi feito</h3><ul class="log">${j.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</article>`;
+const plano = (p, nome) => `<h2>Plano do ${esc(nome)}</h2><p>No Diablo 4, cada parte do jogo leva à seguinte. No nosso, o que está tracejado ainda falha.</p>
+<ul class="roda">${p.roda.map(r => `<li${r.ok ? ' class="ok"' : ''}><span>${esc(r.nome)}</span></li>`).join('')}</ul>
+<h3>A ordem</h3><ol class="passos">${p.ordem.map(e => `<li><span><b>${esc(e.nome)}</b><small>${e.estado === 'pendente' ? '' : EST[e.estado] + '. '}${esc(e.texto)}</small></span></li>`).join('')}</ol>
+<h3>O que muda</h3><ul class="muda">${p.muda.map(m => `<li><b>${esc(m.nome)}</b><span><small>No Diablo 4</small>${esc(m.diablo)}</span><span><small>No nosso, hoje</small>${esc(m.hoje)}</span><span class="vai"><small>Como vai ficar</small>${esc(m.vai)}</span></li>`).join('')}</ul>
+<h3>O que já foi decidido</h3>${p.decidido.map(d => `<p><b>${esc(d.nome)}</b> ${esc(d.texto)}</p>`).join('')}`;
 function abrir(url, nome) {
   const f = document.createElement('iframe');
   f.src = url; f.title = nome; f.allow = 'fullscreen; autoplay; gamepad';
@@ -101,6 +121,9 @@ fetch('dados.json').then(r => r.json()).then(d => {
   const n = d.jogos.length, prontos = d.elenco.filter(p => p.estado === 'pronto').length;
   $('resumo').textContent = n ? `${n} ${n > 1 ? 'jogos' : 'jogo'}` : 'Equipe pronta, esperando o primeiro jogo';
   $('jogos').innerHTML = n ? d.jogos.map(jogo).join('') : `<h2>O primeiro jogo começa pelo seu pedido</h2><p>Conte a ideia na conversa. Cada setor recebe a sua parte nesta ordem, e o jogo aparece aqui, já jogável.</p>${setores(d.setores)}`;
+  const cp = d.jogos.filter(j => j.plano);
+  $('plano').innerHTML = cp.map(j => plano(j.plano, j.nome)).join('');
+  $('plano-s').hidden = !cp.length;
   if (d.sala.preview) { $('sala-img').src = d.sala.preview; $('sala-img').hidden = false; }
   $('sala-bt').innerHTML = botao(d.sala.jogar, 'Sala de teste');
   $('elenco-r').textContent = `${prontos} de ${d.elenco.length} personagens prontos para entrar em jogo.`;
