@@ -569,3 +569,6 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 **É conta minha:** vida, golpes para cair, mana por minuto, posição dos botões, peso da página. A parte em que ele acerta (55%) é suposta; o medido hoje são 0,49 golpes por segundo, com outro ritmo.
 **É palpite, até se jogar:** mana por arma, custos fora do Estilhaço, o 400 da armadura, o teto de 1%, as faixas dos atributos, os bônus de três peças, a distância da esquiva, erguer a cada 3 s, os números de Fácil e Difícil, o Poder de 2 em 2, o peso de um pano próprio.
 **Só jogando se sabe:** se esperar pela mana dá vontade de bater ou irrita; se a esquiva salva na hora; se ainda se sente que o exército é seu.
+
+## Decisão do usuário em 2026-12-26: o jogador monta a build
+"Quem vai montar é o jogador, cada um vai jogar de um jeito." As seis builds prontas saem do jogo e ficam só como pilotos das medidas. A árvore é redesenhada em `arvore-livre.md`, com o esqueleto do Diablo 4 atual e as pedras-chave do Path of Exile 2. **Ordem:** Gravar no vale → dificuldade do Normal → **árvore livre** → 2v (Varinha) → B4 e o resto como estava.

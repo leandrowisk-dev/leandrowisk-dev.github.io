@@ -1,15 +1,14 @@
 {
   "etapas": {
     "diretor": {
-      "inicio": "2026-12-26T21:39:57+00:00",
+      "inicio": "2026-12-26T23:07:01+00:00",
       "estado": "em_andamento",
-      "nota": "Etapa 2b conferida e no ar; golem com três desenhos novos a caminho"
+      "nota": "Builds prontas saem; pesquisa de Diablo 4 e Path of Exile 2 feita"
     },
     "designer": {
-      "inicio": "2026-12-26T10:38:22+00:00",
-      "estado": "concluido",
-      "nota": "Gravar poderes: decidido como entra antes de zerar",
-      "fim": "2026-12-26T18:26:09+00:00"
+      "inicio": "2026-12-26T23:07:01+00:00",
+      "estado": "em_andamento",
+      "nota": "Árvore nova: o jogador monta a própria build"
     },
     "programador": {
       "inicio": "2026-12-26T21:39:57+00:00",
@@ -46,5 +45,5 @@
       "fim": "2026-12-26T16:27:00+00:00"
     }
   },
-  "atualizado": "2026-12-26T21:39:57+00:00"
+  "atualizado": "2026-12-26T23:07:01+00:00"
 }
