@@ -597,7 +597,8 @@
         },
         "attack": {
           "direita": 620,
-          "esquerda": 1180
+          "esquerda": 1360,
+          "esquerda_no_acerto": 1010
         },
         "alert": {
           "direita": 620,
@@ -923,23 +924,23 @@
       "corpo": "passo de 800 mm, tronco 12 graus à frente; chuço inclinado 35 graus, ponta à frente e alta"
     },
     "attack": {
-      "quadros": 40,
-      "segundos": 1.3,
+      "quadros": 46,
+      "segundos": 1.5,
       "loop": false,
-      "acerto": 17,
-      "acerto_ate": 18,
-      "acerto_s": 0.55,
+      "acerto": 21,
+      "acerto_ate": 22,
+      "acerto_s": 0.667,
       "janela_de_dano": [
-        16,
-        19
+        20,
+        22
       ],
-      "cancelavel_a_partir_de": 26,
+      "cancelavel_a_partir_de": 28,
       "nao_recua": [
-        9,
-        20
+        8,
+        24
       ],
-      "alvo": "barriga, a 1,0 m à frente e 1,20 m de altura",
-      "corpo": "1-8 o pé direito vai 260 mm para trás e o chuço deita; 9-13 segura; 14-17 empurra, o pé esquerdo bate no mesmo lugar; 17-18 contato, trava; 19-40 o pé direito vem à frente fechar a base e o chuço crava no 35. O pé da frente nunca recua"
+      "alvo": "barriga, a 1,42 m à frente e 1,12 m de altura",
+      "corpo": "1-8 o pé direito vai 310 mm para trás e o chuço deita e recua; 8-17 segura (aviso, 0,30 s); 17-21 empurra 730 mm, o pé esquerdo bate no mesmo lugar; 21 contato, trava até o 25; 28-35 o pé direito vem à frente fechar a base e o chuço crava no 38. O pé da frente nunca recua"
     },
     "hit": {
       "quadros": 12,
@@ -951,93 +952,87 @@
       "quadros": 34,
       "segundos": 1.1,
       "loop": false,
-      "cabeca_vira_ate": 5,
+      "cabeca_vira_ate": 4,
       "pose_forte": 13,
       "pose_forte_s": 0.4,
       "segura_ate": 23,
-      "largura_max_m": 1.75,
-      "corpo": "os pés abrem 60 mm e batem no chão; o chuço sobe atravessado à frente do peito, a duas mãos, como tranca de porta; crava no 31"
+      "largura_max_m": 1.78,
+      "corpo": "os pés abrem 60 mm e batem no chão; o chuço sobe atravessado à frente do peito, a duas mãos, como tranca de porta; crava no 30"
     },
     "death": {
-      "quadros": 62,
-      "segundos": 2.03,
+      "quadros": 64,
+      "segundos": 2.1,
       "loop": false,
-      "parado_a_partir_de": 54,
-      "altura_maxima_em_repouso_mm": 300,
-      "corpo": "1-8 curva-se sobre a haste, sem recuar; 9-24 senta-se atrás dos próprios pés, bacia no chão no 24; 25-38 costas no 34, gorro no 38; o chuço tomba à direita no 42; 39-52 a perna esquerda estica, o joelho direito tomba para dentro sobre a coxa esquerda. O pé direito não sai do lugar. Sem sangue; termina de costas em 1,85 × 0,9 m"
+      "parado_a_partir_de": 57,
+      "altura_maxima_em_repouso_mm": 389,
+      "corpo": "1-8 curva-se sobre a haste, sem recuar; 9-24 a mão esquerda ampara-se no chão e senta-se atrás dos próprios pés, bacia no chão no 24; 25-39 costas no 35, gorro no 39; o chuço tomba à direita, bate no 42 e ressalta; 34-47 a perna esquerda estica, o joelho direito tomba para dentro sobre a coxa esquerda. O pé direito não sai do lugar. Sem sangue; termina de costas em 1,89 × 1,34 m, 2,63 m de largo com o chuço"
     }
   },
   "acoes_alvos_mm": {
     "run-loop": {
       "palma_direita": [
-        -330,
-        -60,
-        1000
+        -340,
+        -5,
+        1005
       ],
       "ponta_y_z": [
-        -450,
-        1560
+        -373,
+        1626
       ],
       "pe_da_haste_y_z": [
-        570,
-        100
+        538,
+        98
       ]
     },
     "attack": {
-      "quadro_13": {
+      "quadro_17": {
         "ponta": [
-          -90,
-          -560,
-          1050
+          -196,
+          -689,
+          988
+        ],
+        "pe_da_haste": [
+          -417,
+          1077,
+          1006
         ]
       },
-      "quadros_17_18": {
+      "quadro_21": {
         "ponta": [
-          -30,
-          -1000,
-          1200
-        ],
-        "palma_esquerda": [
-          -165,
-          -421,
+          -12,
+          -1421,
           1119
         ],
         "palma_direita": [
-          -291,
-          119,
-          1043
+          -286,
+          -300,
+          1005
         ],
         "pe_da_haste": [
-          -430,
-          718,
-          960
+          -432,
+          299,
+          944
         ],
-        "bacia_a_frente": 90,
-        "tronco_abre_para_a_direita_graus": 35,
-        "folga_haste_a_cintura_min": 25
+        "bacia_a_frente": 150,
+        "folga_haste_ao_gibao_min": 48
       }
     },
     "alert": {
       "quadro_13": {
         "palma_direita": [
           -330,
-          -330,
-          1080
-        ],
-        "palma_esquerda": [
-          230,
-          -360,
-          1230
+          -395,
+          1205
         ],
         "pe_da_haste": [
-          -929,
-          -298,
-          919
+          -944,
+          -356,
+          1127
         ],
         "ponta": [
-          790,
-          -390,
-          1380
+          818,
+          -468,
+          1351
         ]
       }
     },

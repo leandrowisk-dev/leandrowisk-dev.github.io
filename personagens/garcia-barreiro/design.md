@@ -88,7 +88,7 @@ Freixo liso, arma de arca, igual para todos. ~1,2 kg (calculado). `s` = distânc
 | Marca de arca | dois anéis queimados, de 8, em s 1420 e 1440 |
 
 Equilíbrio em s 1040. Nada pendura.
-**Mãos:** parada, andar e correr, direita em **1060**. `attack`: direita **620**, esquerda **1180**. `alert`: direita **620**, esquerda **1200**. `sec_arma`: origem na palma direita (s 1060), +Z para o ferro.
+**Mãos:** parada, andar e correr, direita em **1060**. `attack`: direita **620**, esquerda **1360** no aviso e **1010** no acerto (a haste corre na mão da frente). `alert`: direita **620**, esquerda **1200**. `sec_arma`: origem na palma direita (s 1060), +Z para o ferro.
 
 ## 5. Paleta e materiais
 | Chave | Hex | Uso | Significado |
@@ -153,43 +153,43 @@ Ocupa 0,76 m de lado e 200 à frente.
 |---|---|---|---|---|
 | `idle-loop` | 90 | 2,97 | **os pés não mexem.** Respira; no 40 aperta os dedos na haste; no 60 enterra o calcanhar direito | cravado |
 | `walk-loop` | 31 | 1,00 | passo de 560, pesado, pés abertos 260, tronco sem balanço; a esquerda balança 15° | a prumo, 60 acima do chão |
-| `run-loop` | 21 | 0,67 | passo de 800, tronco 12° à frente, ombros fechados | inclinado 35°, ponta à frente e alta: palma (-330, -60, 1000), ponta a y -450, z 1560; pé a y +570, z 100 |
-| `attack` | 40 | 1,30 | ver abaixo | |
+| `run-loop` | 21 | 0,67 | passo de 800, tronco 12° à frente, ombros fechados | inclinado 35°, ponta à frente e alta: no 1, palma (-340, -5, 1005), ponta a y -373, z 1626; pé a y +538, z 98 |
+| `attack` | 46 | 1,50 | ver abaixo | |
 | `hit` | 12 | 0,37 | **os pés não recuam:** queixo encolhe, ombro esquerdo cede 30 e volta; no 5 já olha para quem bateu | cravado |
 | `alert` | 34 | 1,10 | ver abaixo | |
-| `death` | 62 | 2,03 | ver abaixo | |
+| `death` | 64 | 2,10 | ver abaixo | |
 
 Velocidade no jogo (calculada pelo passo): **1,12 m/s** a andar, **2,4 m/s** a correr. Em ciclo, nada passa de 600 à frente.
 
-### `attack`: estocada curta à barriga (acerto a 0,55 s, entre o 17 e o 18)
+### `attack`: estocada curta à barriga (acerto a 0,667 s, no 21)
 | Quadros | O que acontece | Onde |
 |---|---|---|
-| 1–8 | o pé **direito** vai 260 para trás e abre a base; o chuço deita; direita a s 620, esquerda a s 1180 | no 8: ponta a z 1000 |
-| 9–13 | segura, chuço baixo: é o aviso | ponta (-90, -560, 1050) |
-| 14–17 | o pé esquerdo bate no mesmo lugar; a anca e os braços empurram | |
-| **17–18** | **contato: ponta (-30, -1000, 1200)**; trava dois quadros | esquerda (-165, -421, 1119); direita (-291, 119, 1043); pé da haste (-430, 718, 960) |
-| 19–40 | o pé **direito vem à frente** ter com o esquerdo; o chuço volta a prumo e crava no 35 | |
+| 1–8 | o pé **direito** vai 310 para trás e abre a base; o chuço deita e recua; direita a s 620, esquerda a s 1360 | no 8: ponta (-200, -733, 1016) |
+| 8–17 | **segura 0,30 s**, corpo torcido 33° atrás do chuço: é o aviso | no 17: ponta (-196, -689, 988), pé da haste a y 1077 |
+| 17–21 | o pé esquerdo bate no mesmo lugar; a anca avança 320, o tronco destorce, os braços empurram e a haste corre na mão esquerda até s 1010 | 730 de curso |
+| **21** | **contato: ponta (-12, -1421, 1119)**; trava até o 25 | direita (-286, -300, 1005); pé da haste (-432, 299, 944) |
+| 26–46 | o pé **direito vem à frente** ter com o esquerdo (28 a 35); o chuço volta a prumo e crava no 38 | |
 
-**O pé da frente nunca recua:** abre atrás e fecha para a frente. Assim o golpe parece avançar e a ação acaba no lugar. Dano do 16 ao 19; cancelável do 26. A haste passa a ~39 da cintura, à direita.
-Do 9 ao 20 o jogo pode ignorar empurrões.
+**O pé da frente nunca recua:** abre atrás e fecha para a frente. Assim o golpe parece avançar e a ação acaba no lugar. Dano do 20 ao 22; cancelável do 28. A haste passa a 48 do gibão, à direita.
+Do 8 ao 24 o jogo pode ignorar empurrões.
 
 ### `alert`: a tranca (pose forte no 13 = 0,40 s)
 1–5: a cabeça vira de uma vez, os ombros sobem. 5–13: os pés abrem mais 60 e batem no chão; **o chuço sobe atravessado à frente do peito, a duas mãos, como a tranca de uma porta.**
-No 13: direita (-330, -330, 1080), esquerda (230, -360, 1230), pé da haste (-929, -298, 919), ponta (790, -390, 1380). Segura até o 23; crava no 31. De cima, a risca a prumo vira uma barra de 1,7 m: ninguém
+No 13: direita (-330, -395, 1205), pé da haste (-944, -356, 1127), ponta (818, -468, 1351). Segura até o 23; crava no 30. De cima, a risca a prumo vira uma barra de 1,7 m: ninguém
 mais faz isso com uma haste comprida (Estêvão atravessa um machado de 84 cm; Pero barra com o braço). Fora desta ação a largura fica abaixo de 1,1 m.
 
 ### `death`: os pés ficam
 | Quadros | O que acontece |
 |---|---|
 | 1–8 | o golpe entra; ele curva-se sobre a haste e **não recua** |
-| 9–24 | os joelhos cedem; senta-se atrás dos próprios pés, que continuam no lugar. Bacia no chão no 24 |
-| 25–38 | o tronco vai para trás: costas no 34, **gorro no chão no 38** (som de ferro) |
-| 30–42 | o chuço tomba para fora, à direita, a 80 ou mais do corpo; a mão ainda em cima |
-| 39–52 | a perna esquerda escorrega e estica; o joelho direito tomba para dentro e encosta na coxa esquerda. **O pé direito não saiu do sítio** |
-| 54–62 | tudo parado |
+| 9–24 | os joelhos cedem; a mão esquerda larga a barriga e ampara-se no chão; senta-se atrás dos próprios pés, que continuam no lugar. Bacia no chão no 24 |
+| 25–39 | o tronco vai para trás: costas no 35, **gorro no chão no 39** (som de ferro) |
+| 24–50 | a mão larga a haste; o chuço tomba para fora, à direita, bate no 42, ressalta duas vezes e fica |
+| 34–47 | a perna esquerda escorrega e estica; o joelho direito tomba para dentro e encosta na coxa esquerda. **O pé direito não saiu do sítio** |
+| 57–64 | tudo parado |
 
-**Repouso:** de costas, uma perna esticada e a outra dobrada, faixa em diagonal à vista. Ponto mais alto, o joelho direito, z até 300. Domingos cai de costas reto e tapado pelo avental; Catarina aberta em estrela; Sancha torcida.
-Sem sangue. Ocupa 1,85 × 0,9 m.
+**Repouso:** de costas, uma perna esticada e a outra dobrada, faixa em diagonal à vista. Ponto mais alto, o joelho direito, z 389. Domingos cai de costas reto e tapado pelo avental; Catarina aberta em estrela; Sancha torcida.
+Sem sangue. Ocupa 1,89 × 1,34 m com os braços abertos; com o chuço, 2,63 m de largo.
 **Volumes rígidos ao deitar:** só o gorro; a cabeça assenta 10 mais alta por causa dele. A barra do gibão, aberta atrás, abre para os lados e cai entre as pernas.
 
 ## 9. Ossos extras e encaixes

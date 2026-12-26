@@ -23,3 +23,4 @@ Só adulto, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - Para o Animador: no `modelo.md` a ponta do chuço só anda 10 cm entre o quadro 13 e o 17, pouco para se ler uma estocada. O aviso tem de recuar mais (o design pede cerca de 44 cm de curso), com a haste por fora da anca.
 - 2026-12-26: cintura corrigida, modelo aprovado pelo Diretor. Segue para a pintura.
 - 2026-12-26: pintura aprovada pelo Diretor. 66 figuras por cor, pela máscara. `design.*` limpo das peças de trocar. Segue para o Animador.
+- 2026-12-26: sete ações entregues e conferidas pelo Diretor na câmera do jogo, e a `death` também de lado: a estocada lê-se como luta, os braços estão inteiros e ele senta mesmo no chão. Pontos fracos aceites: o golpe visto de frente e o fundilho à vista num instante da queda. Segue para o Revisor.

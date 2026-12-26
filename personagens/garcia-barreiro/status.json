@@ -26,10 +26,16 @@
     },
     "animador": {
       "inicio": "2026-12-26T13:35:31+00:00",
+      "estado": "concluido",
+      "nota": "Sete ações",
+      "fim": "2026-12-26T16:04:58+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-26T16:04:58+00:00",
       "estado": "em_andamento",
-      "nota": "Sete ações"
+      "nota": "Revisão final"
     }
   },
-  "atualizado": "2026-12-26T13:35:31+00:00",
+  "atualizado": "2026-12-26T16:04:58+00:00",
   "rodada": 2
 }
