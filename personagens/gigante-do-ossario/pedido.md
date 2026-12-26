@@ -10,3 +10,4 @@
 ## Log
 - 2026-12-24 — Design aprovado pelo Diretor, com boneco de volumes antes do modelo.
 - 2026-12-26 — Boneco da forma A (arco que anda) visto. O Estúdio de Jogos pede uma forma B, com braços. O usuário escolhe entre as duas; o modelo só começa depois.
+- 2026-12-26 — Forma B pronta (`conceito_b.png`, `escolha.jpg`). O Modelador, o Estúdio de Jogos e o Diretor recomendam a B. Espera a escolha do usuário.
