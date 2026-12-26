@@ -1,15 +1,28 @@
 {
   "etapas": {
     "designer": {
-      "inicio": "2026-12-26T17:51:01+00:00",
-      "estado": "em_andamento",
-      "nota": "Passa o boneco aprovado para o desenho"
+      "inicio": "2026-12-26T17:51:51+00:00",
+      "estado": "concluido",
+      "nota": "Duas formas, A e B, para escolher",
+      "fim": "2026-12-26T18:27:22+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-26T16:07:10+00:00",
+      "inicio": "2026-12-26T18:27:22+00:00",
       "estado": "em_andamento",
-      "nota": "Boneco de volumes, visto de oito direções"
+      "nota": "Boneco simples da forma B"
+    },
+    "diretor": {
+      "inicio": "2026-12-26T18:27:22+00:00",
+      "fim": "2026-12-26T18:27:22+00:00",
+      "estado": "concluido",
+      "nota": "Pedido do jogo"
+    },
+    "roteirista": {
+      "inicio": "2026-12-26T18:27:22+00:00",
+      "fim": "2026-12-26T18:27:22+00:00",
+      "estado": "concluido",
+      "nota": "Vem do livro de magias"
     }
   },
-  "atualizado": "2026-12-26T17:51:01+00:00"
+  "atualizado": "2026-12-26T18:27:22+00:00"
 }

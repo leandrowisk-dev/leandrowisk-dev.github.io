@@ -398,7 +398,8 @@ def _personagem(pasta: pathlib.Path) -> dict:
         "atualizado": status.get("atualizado"),
         "paleta": paleta,
         "modelo": modelo,
-        "preview": _imagem(pasta / "preview.png", destino / "preview", 900),
+        "preview": _imagem(next((i for i in (pasta / "preview.png", pasta / "conceito_proposta.png") if i.exists()),
+                                pasta / "preview.png"), destino / "preview", 900),   # sem modelo ainda: o conceito
         "silhueta": _imagem(pasta / "silhueta.png", destino / "silhueta", 600),
         "tpose": _imagem(pasta / "tpose.png", destino / "tpose", 900),
         "rig_teste": _imagem(pasta / "rig_teste.png", destino / "rig_teste", 900),
