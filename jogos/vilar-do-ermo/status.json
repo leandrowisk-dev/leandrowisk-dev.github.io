@@ -7,14 +7,14 @@
     },
     "designer": {
       "inicio": "2026-12-26T10:38:22+00:00",
-      "estado": "em_andamento",
-      "nota": "Itens lendários e a primeira Ultimate"
+      "estado": "concluido",
+      "nota": "Lendários, Gravar, magias novas e a 1ª Ultimate fechados",
+      "fim": "2026-12-26T11:20:48+00:00"
     },
     "programador": {
-      "inicio": "2026-12-26T08:27:23+00:00",
-      "estado": "concluido",
-      "nota": "Ouro, Aldara, Rui, baú e armaduras novas",
-      "fim": "2026-12-26T10:38:22+00:00"
+      "inicio": "2026-12-26T11:20:48+00:00",
+      "estado": "em_andamento",
+      "nota": "Itens lendários e a Ultimate Ofício de Trevas"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
@@ -41,5 +41,5 @@
       "fim": "2026-12-26T06:33:42+00:00"
     }
   },
-  "atualizado": "2026-12-26T11:15:35+00:00"
+  "atualizado": "2026-12-26T11:20:48+00:00"
 }

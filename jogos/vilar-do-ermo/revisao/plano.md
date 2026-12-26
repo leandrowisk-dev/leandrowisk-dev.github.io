@@ -250,7 +250,7 @@ Todas ficam entre 8 e 11 por segundo; Pá e Foice, de perto, no alto.
 | Mortalha, etapa 3 | 20 | 22 s | |
 | Vala aberta, etapa 4 | 25 | 18 s | |
 
-**O resto do livro:** custo de hoje × 2,5, arredondado a 5. Quem custava 0 e bate forte passa a custar 15 a 20. A Ultimate não custa mana: tem uma recarga longa, como no Diablo 4 (uns 60 s, a acertar na etapa 2).
+**O resto do livro:** custo de hoje × 2,5, arredondado a 5. Quem custava 0 e bate forte passa a custar 15 a 20. A Ultimate não custa mana: tem uma recarga longa, como no Diablo 4 (60 s, fechados na etapa 2).
 
 **O golpe fica mais fraco, para a principal ter lugar:** o tiro do Cajado proposto cai de 1,9 para 1,25. Numa pessoa, tiro e Estilhaço juntos dão 1,12 vez o dano base por segundo, contra 1,05 só com o tiro de 1,9 (conta).
 
@@ -509,7 +509,7 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 | **B1b** | **Tiro do Cajado** (era 1b), Guarda, **ficha**, linhas novas, raridades, **um visual por peça** e Poder | Bate de longe; entende o que veste | G | D, P, A, T | `staff_bolt`; as duas pinturas escolhidas | Critérios 7 a 9 |
 | **B2** | **Dificuldade**, opções, música | Escolhe quanto aperta | M | D, P, A, S, T | – | Critério 10 |
 | **B3** | **Ouro, mercador, ferreiro, baú** | Voltar à base serve para algo | M | D, P, A | Três pessoas do mosteiro: história e desenho. Até lá, o lacaio de hoje atrás da bancada | Critério 11 |
-| **2** | **Lendários** e Gravar; Sopro, Vela posta, Apagar; Congelamento, Sangramento; Tenebrário; **1ª Ultimate** | A peça que muda a build | G | D, P, A, S, T | Ações já aprovadas (`breath`, `snuff`, `ult_tenebrae`) | `builds.md`, critérios 7 a 10 e 34 |
+| **2** | **Lendários** e Gravar; Sopro, Vela posta, Apagar; Congelamento, Sangramento; Tenebrário; **1ª Ultimate** | A peça que muda a build | G | D, P, A, S, T | Nada: ações (`breath`, `snuff`, `ult_tenebrae`) e Tenebrário já aprovados | `livro/lendarios-e-ultimate.md`, 14 critérios |
 | **2v** | **Varinha** | A segunda arma de longe | M | D, P, A, T | Modelo; `wand_1` e `wand_2` só do tronco | Builds com ela e com o Cajado entre 85 e 120% do meio, e jogam-se diferente |
 | **B4** | **Missões, gente no mosteiro, minimapa** | Sabe sempre o que fazer a seguir | M | D, P, A | As três pessoas prontas | Critério 12 |
 | **G2, R1** | A resistência aprende; acampamentos | A guerra muda, dentro e fora das cidades | G | todos | Como em `resistencia.md` | Os critérios de lá |
@@ -559,7 +559,7 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 | Erguer sozinho tira a alma de necromante | Campainha e luz a cada um que sobe. Se fizer falta, erguer à mão volta como opção |
 | Atirar de longe vira a melhor em tudo | A Arqueira e a Corredeira respondem; se não bastar, o alcance baixa para 6 m |
 | As 17 builds saem da faixa | É certo que saem. Refazer agora só as três da fatia 1; as outras, na etapa delas |
-| A pior combinação passa do limite, com a Guarda | Procurado de novo ao fechar a B1b: passa, com a Guarda em 15%. Rever na etapa 2, com os lendários |
+| A pior combinação passa do limite, com a Guarda | Procurado de novo ao fechar a B1b: passa, com a Guarda em 15%. **Refeito no papel para a etapa 2, com lendários e Ultimate: 141%, e o teto é 150%.** Rever na 3 |
 | B1 grande demais | A Guarda e metade das linhas de item passam para a B3. Não cortar poção, mana, Estilhaço nem esquiva |
 | Botões demais | Chegam por nível; poção automática |
 | Duas armaduras se confundem no celular | Foto no tamanho do jogo antes de entrar; se não se distinguem, uma sai |

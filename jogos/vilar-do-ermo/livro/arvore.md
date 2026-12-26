@@ -32,14 +32,14 @@
 | **Mortos que servem** | Mandar no exército | Toque de avançar (2), Cortejo (5), Mandador (8), Ceifa geral (10) | Cabido | Roçadoura larga, Ossos fortes, Fio novo, Passo junto, Paga dos mortos, Livro cheio, Ossos teimosos |
 | **Osso** | Estourar, furar e cercar | Estalar ossos (3), Estilhaço de osso (1), Costelas da terra (9), Mó de ossos (12) | Ossário de pé | Lasca fina, Osso duro, Pancada funda |
 | **Cova** | Corpos, terra e Veneno | Cova antiga (4), Vala aberta (4), Bolor (8), De cova a cova (10) | Vala comum | Osso limpo, Cova que paga, Terra pesada |
-| **Brasa de finados** | Acender muitos e apagar de uma vez | Vela posta (6), Apagar (8), Rasto de cera (12), Cinza nos olhos (10) | Ofício de trevas | Lume que dura, Mão no lume, Cinza quieta |
+| **Brasa de finados** | Acender muitos e apagar de uma vez | Vela posta (5), Apagar (7), Rasto de cera (12), Cinza nos olhos (10) | Ofício de trevas | Lume que dura, Mão no lume, Cinza quieta |
 | **Mão fria** | Travar, partir o gelo e sugar mana | Sopro frio (3), Drenar (8), Chão de vidro (11), Pegada fria (13) | Noite branca | Gelo grosso, Frio na mão, Estilhaços de gelo |
 | **Ladainha** | Marcar, calar e soltar o raio | Mortalha (6), Alcunha (7), Corrente do livro (9), Calar (11) | Dia de ira | Ferro vivo, Letra firme, Voz baixa |
 <!-- FIM GALHOS -->
 
 ### O que cada habilidade custa
 7. **A principal é o Estilhaço de osso:** sem recarga, quem manda é a mana. É ela que dá sentido ao golpe comum. As outras têm recarga **e** custo. As que custam 0 devolvem mana.
-8. **Toda build completa precisa de onde gastar a mana.** Hoje, no simulador, quem larga o Estilhaço deixa sobrar um quarto dela: acerta-se na etapa 2.
+8. **Toda build precisa de onde gastar a mana.** Quem larga o Estilhaço deixa sobrar um quarto dela: por isso, até à etapa 3, as seis builds que se jogam levam-no na barra.
 <!-- CUSTOS -->
 | Habilidade | Mana | Recarga | Leva |
 |---|---|---|---|
@@ -83,7 +83,7 @@
 
 ### Ultimates
 9. **Uma equipada,** em botão próprio e maior que os outros.
-10. **Recarga longa, em toda classe:** 60 s para começar, a acertar na etapa 2. Não custa mana. A recarga corre sempre, também entre lutas, menos enquanto ela dura; "menos recarga" das peças não a encurta.
+10. **Recarga longa, em toda classe:** 60 s, fechados na etapa 2. Não custa mana. A recarga corre sempre, também entre lutas, menos enquanto ela dura; "menos recarga" das peças não a encurta.
 11. Cada uma é um momento diferente, tem 3 variações, e está em pelo menos uma build. Em mais da metade das builds ela é o centro.
 12. **Entra primeiro:** Ofício de trevas, com a animação dele, `ult_tenebrae`, que já chegou. O gigante do Ossário é modelo novo: um arco de ossos que anda, com vão por onde se passa. Até lá, um lacaio aumentado com costelas nas costas.
 
@@ -91,7 +91,7 @@
 | Ultimate | O momento | O que faz | O que se vê e se ouve | Gesto | Custo na tela | Leva |
 |---|---|---|---|---|---|---|
 | **Cabido** | vira a horda | Por 8 s os lacaios batem todos no mesmo compasso, a cada 1,3 s, e quem cai volta em 1 s | Quarenta vozes, sem corpo, começam a ladainha. Falta uma. As roçadouras sobem e descem juntas | ult_chapter | nada de novo na tela: som e tempo | 5 |
-| **Ofício de trevas** | contagem que explode | Sete velas acendem-se à volta dele e andam com ele. Apagam-se uma por segundo: 14 de fogo a 3,5 m cada. A última: 50 a 6 m, e Medo | O quadro escurece vela a vela, e cada uma dá um baque. Na sétima, silêncio de meio segundo, e o estrondo de livros batidos | ult_tenebrae | 7 chamas num só desenho repetido: +2 desenhos | 2 |
+| **Ofício de trevas** | contagem que explode | Sete velas acendem-se à volta dele e andam com ele. Apagam-se uma por segundo: 14 de fogo a 3,5 m cada. A última: 50 a 6 m, e Atordoamento | O quadro escurece vela a vela, e cada uma dá um baque. Na sétima, silêncio de meio segundo, e o estrondo de livros batidos | ult_tenebrae | 7 chamas num só desenho repetido: +2 desenhos | 2 |
 | **Vala comum** | toma o chão | Por 10 s o chão a até 8 m é uma cova só: Veneno e Lentidão em quem pisa, e cada corpo serve duas vezes | A terra afunda um palmo, com um ronco baixo. As tábuas rangem, e os passos deles passam a soar em lama | ult_grave | um disco de 8 m no lugar dos círculos pequenos: +2 desenhos | 5 |
 | **Noite branca** | salva da derrota | Tudo congela a até 8 m, por 3 s. Se ele cairia com ela pronta, solta-se sozinha: ele fica com 1 de vida, 3 s sem levar dano, e ganha uma carga de poção. Ela não cura | O som some de repente. O ar clareia, o chão fica branco até a borda, e só se ouve ele respirar | ult_white_night | um disco no chão e um tom no quadro: +2 desenhos | 4 |
 | **Ossário de pé** | invoca algo enorme | Os ossos do chão juntam-se num gigante de 3,5 m, por 12 s. Pisa a cada 1,5 s: 20 de dano a 3 m. Ocupa o lugar de 3 lacaios, que voltam quando ele cai | Estalos cada vez mais juntos, uma sombra que sobe, e um arco de ossos que anda, com vão por onde se passa. Cada passo faz tremer a tela | ult_ossuary | 1 corpo de 7 730 triângulos na versão leve (desenho) no lugar de 3 lacaios: não pesa mais | 7 |

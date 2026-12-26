@@ -5,7 +5,7 @@ Desenho de 2026-12-24, refeito em 2026-12-25 com a ordem e os nomes de `revisao/
 | Seção antiga | Agora |
 |---|---|
 | 1, Árvore; 1.6, nível a nível | [arvore.md](livro/arvore.md) |
-| 2.1 a 2.4, peças, lendários, Ferreiro, comparar | [equipamentos.md](livro/equipamentos.md) |
+| 2.1 a 2.4, peças, lendários, Ferreiro, comparar | [equipamentos.md](livro/equipamentos.md), [lendarios-e-ultimate.md](livro/lendarios-e-ultimate.md) |
 | 2.5, Atributos | [atributos.md](livro/atributos.md) |
 | 2.6 e 2.7, Joias. Os conjuntos de joia saíram | [joias.md](livro/joias.md) |
 | 2.8, Elementos | [elementos.md](livro/elementos.md) |
@@ -97,15 +97,15 @@ com as mesmas pessoas e os mesmos chefes, com mais medo e mais preparo. Nunca ch
 - **Conta:** multiplicador do Tormento sobre a F de sempre (0, 2, 4 na ordem prevista). A F não sobe; a coluna "Entra" soma com as de cima.
 - **Mudar de Tormento** (pergunta antes): cidades, corrupção, lugares, guerra e hábito recomeçam. **Ficam:** a memória da Resistência, nível, árvore, peças, livro de poderes, ouro, Bênçãos, limite de lacaios e o Santuário do mosteiro, para onde ele vai com o exército.
 - **Limite de lacaios** fica no herói: os 3 do vale são para sempre, mesmo que a cidade caia, e a reconquista não dá outro. Mais um no nível 12, 18 e 24; acima do teto de 7, cada um vale +8% de dano e vida do exército.
-- **Expulsar** a gente de uma cidade e as velas da ermida dão vida máxima e ponto **só na primeira vez**. No Tormento, expulsar dá 30 × nível de ouro e a F +1; tributo dá peças e guarda. Cidade expulsa não é retomada: na campanha, nunca; depois de zerar, por duas vagas, e a F +1 dura o mesmo. Senão a vida cresceria sem fim.
+- **Expulsar** a gente de uma cidade e as velas da ermida dão vida máxima e ponto **só na primeira vez**. No Tormento, expulsar dá 30 × nível de ouro (escala antiga: refaz-se na etapa 3) e a F +1; tributo dá peças e guarda. Cidade expulsa não é retomada: na campanha, nunca; depois de zerar, por duas vagas, e a F +1 dura o mesmo. Senão a vida cresceria sem fim.
 - **Missões do Tormento**, 5, uma peça Rara cada e, com as 5, um lendário à escolha entre 3: tomar uma cidade sem cair; cortar ou apagar um ataque; 3 lugares do campo; um chefe em 60 s ou menos; uma Masmorra com 2 regras ruins (até haver Masmorras: tomar as três cidades).
 
 ### 4.3 Masmorras de Pesadelo
-**Onde:** na estante, **três páginas** à escolha, cada uma com chefe, regra boa e regras ruins à vista. Trocar as três: 5 de ouro. Sem chave para entrar.
+**Onde:** na estante, **três páginas** à escolha, cada uma com chefe, regra boa e regras ruins à vista. Trocar as três: 5 de ouro (escala antiga: refaz-se na etapa 5, com as Masmorras). Sem chave para entrar.
 **Motor:** o mesmo dos subterrâneos da Resistência, que nasce na Lapa (R3). Tema **cripta** desde o início; **gruta** e **adega** entram depois de vencida a casa.
 **Como é:** uma região pequena (`expansao.md`, 4), 4 salas de 12 a 18 m e a do chefe. 6 a 8 pessoas por sala, 30 a 40 no total, 3 a 5 min. O exército entra.
 **Morrer:** volta à porta da sala em 2 s, com três lacaios; na 3ª queda a página se fecha, sem perder nada. **Relógio:** nenhum; quem fecha em menos de 4 min sobe 2 degraus em vez de 1.
-**Prêmio:** 3 peças (1 Rara), ouro 10 + 3 × degrau, 1 lendário da lista do chefe em 35% das vezes, certa na 3ª vitória seguida.
+**Prêmio:** 3 peças (1 Rara), ouro 10 + 3 × degrau (escala antiga: idem), 1 lendário da lista do chefe em 35% das vezes, certa na 3ª vitória seguida.
 
 **Degraus:** começa no 1; escolhe-se qualquer um até o maior aberto. O 3 vale o Tormento 1, o 6 o 2, até o 18 (Tormento 6), com o meio em linha reta. Do 19 em diante: vida × 1,06 e dano × 1,04 por degrau. Não tem fundo; a tela guarda o recorde por especialização.
 
@@ -201,7 +201,7 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 | **B1b** | Tiro do Cajado, Guarda, ficha, linhas, raridades, um visual por peça, Poder | **1** | As três | Lá, 7 a 9; aqui, 9, 18 e 35 |
 | **B2** | Fácil, Normal, Difícil; opções; música | – | | Lá, 10 |
 | **B3** | Ouro; Aldara, a mercadora; Rui, o ferreiro; baú | – | | Lá, 11 |
-| **2** | Lendários e Gravar; Tenebrário; Sopro, Vela posta, Apagar; Congelamento, Sangramento, Atordoamento; **a 1ª Ultimate: Ofício de trevas** | **2** | Ofício, Lâmina de gelo, Ossada | Critérios 7, 8, 10, 16, 33 e 34 |
+| **2** | Lendários e Gravar; Tenebrário; Sopro, Vela posta, Apagar; Congelamento, Sangramento, Atordoamento; **a 1ª Ultimate: Ofício de trevas** | **2** | Ofício, Lâmina de gelo, Ossada, no núcleo; e as três da etapa 1 | [O capítulo dela](livro/lendarios-e-ultimate.md), 14 critérios; aqui, 7, 8, 10, 16, 33 e 34 |
 | **2v** | **Varinha, a Osso Torcido** | **5** | Atirador, no núcleo | Com ela e com o Cajado, 85 a 120% do meio, e jogam-se diferente |
 | **B4** | Missões, com Telo; gente no mosteiro; minimapa | – | | Lá, 12 |
 | **G2, R1** | A resistência aprende; acampamentos | – | | `resistencia.md` |
@@ -215,7 +215,7 @@ Com 24 jornadas uma morte muda uns 4 pontos: diferença menor que isso é sorte.
 | **C3** | Bruxa do Fogo, Clérigo Sombrio, Bruxa das Águas, Caçador Sombrio, uma por vez | **C3** | | Igual |
 
 **Adiado:** E4, R2, R4 a R6, até a Lapa provar que é divertida; as levas 7 e 8 vêm depois delas ou caem. Gemas, juntar e filtro, até sobrar item. Temporadas e multiplayer, depois da segunda classe.
-**A build joga-se na sua etapa com o núcleo dela** (campo `nucleo`: a especialização e duas ou três habilidades). O que ela traz no `builds.json` é a forma final, do nível 30. **Só as três da etapa 1 estão acertadas;** as outras trazem no campo `rever` a etapa em que se reveem, e o valor de hoje.
+**A build joga-se na sua etapa com o núcleo dela** (campo `nucleo`: a especialização e duas ou três habilidades). O que ela traz no `builds.json` é a forma final, do nível 30. **Acertadas estão as três da etapa 1 e, na forma `na_etapa_2`, as seis da etapa 2;** as formas finais das outras trazem no campo `rever` a etapa em que se reveem, e o valor de hoje.
 **Armas fechadas pelo usuário em 2026-12-25:** cada classe usa só as suas quatro. A lista está em [armas.md](livro/armas.md).
 **Se apertar, corte:** a Guarda e metade das linhas passam da B1b para a B3; depois o Grau 4 e as levas 7 e 8. **Não corte:** poção, mana, Estilhaço, esquiva, especializações, o livro que guarda lendários, trocar de graça, a primeira Ultimate, o Tormento 1 a 3.
 
@@ -350,10 +350,10 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 4. Apagar a página num Santuário devolve todos os pontos, sem custo, quantas vezes se queira.
 5. No nível 5, com 4 pontos e nenhuma peça, as especializações Procissão, Pira e Mão Fria podem ser escritas, e cada uma muda o que um botão faz ou deixa de fazer.
 6. O save de versão 2 do teste abre com nível, peças, cidades e pontos certos, e a cópia dele existe.
-7. Duas peças de mesmo nível, encaixe e raridade podem ter números diferentes, e a tela mostra a faixa de cada linha.
-8. Desmanchar uma peça lendária guarda o poder no livro, e ele pode ser gravado em outra peça do tipo certo sem sumir do livro.
+7. Duas peças de mesmo Poder, encaixe e raridade podem ter números diferentes, e a tela mostra a faixa de cada linha e a do poder lendário.
+8. Desmanchar uma peça Lendária guarda o poder no Livro, com a melhor sorte já vista, e ele grava-se numa Rara ou Lendária do tipo certo, por 150 de ouro e 2 de Ferro a cada 10 de Poder, sem sumir do Livro.
 9. A comparação mostra Dano, Vida, Resistir, Exército e cada linha que muda, e vestir a peça muda a ficha exatamente nesses valores.
-10. O piloto fecha o vale com cada build disponível, dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
+10. O piloto fecha o vale com cada build disponível (na etapa 2, as seis do campo `na_etapa_2`), dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
 11. Tomadas as três cidades do vale ao mesmo tempo, uma vez, abre-se o Tormento 1; as cidades voltam a ser livres e nível, peças, livro, ouro e limite de lacaios ficam.
 12. Repetir a conquista noutro Tormento, ou reconquistar uma cidade que caiu, não dá de novo ponto, vida permanente nem lacaio.
 13. Uma Masmorra de Pesadelo vai da porta ao prêmio em 3 a 5 min com o piloto mediano, e valem as regras mostradas na escolha.
@@ -377,7 +377,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 31. A ficha mostra as resistências numa linha só, com fogo, luz e raio no máximo; cada uma reduz algo que existe no jogo, e nenhuma, no teto, zera um golpe.
 32. Nenhuma peça mostra mais de 6 linhas, e só sai nela o que `pecas.json` permite.
 33. Aproveitar um estado dá crítico certo, uma vez a cada 4 s por pessoa, e a tela mostra quem produziu e quem aproveitou.
-34. A Ultimate volta 60 s depois de usada, seja o que for que se vista, tem botão próprio, e nenhum uso tira mais de 25% da vida de um chefe.
+34. A Ultimate volta 60 s depois de acabar, seja o que for que se vista, tem botão próprio, e nenhum uso tira mais de 20% da vida de um chefe.
 35. Trocar o Cajado pela Pá muda ritmo, alcance e número de pessoas atingidas, e o piloto percebe as três.
 36. `python3 livro/conferir.py` termina sem erro, e nenhum número de regra está no código.
 

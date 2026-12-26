@@ -17,15 +17,15 @@
 | **Único** | Dourado, moldura própria | 3 fixas | o dele, que não sai em mais nada | só de chefe e casa grande | 12 |
 
    A raridade também se vê sem cor: pontos no canto do ícone, um por degrau acima de Comum. O poder existe só no Lendário e no Único, senão a cor mente.
-   **Na B1b** o Lendário já cai, com 3 linhas da metade de cima da faixa, e ainda sem poder. Na etapa 2 os que estiverem guardados aceitam um, no Ferreiro. Único, só da etapa 3 em diante.
+   **Na B1b** o Lendário já cai, com 3 linhas da metade de cima da faixa, e ainda sem poder. **Da etapa 2 em diante** cai já com o dele, e os guardados aceitam um, no Ferreiro. Único, só da etapa 3 em diante.
 5. **Linha fixa:** vem da família. Valor a cada 10 de Poder, vezes a sorte de 0,90 a 1,10.
 6. **Linhas sorteadas:** `faixa × (0,6 + 0,02 × Poder)`, e a tela mostra a faixa. Nenhuma se repete na mesma peça. Quais saem em cada encaixe, e o número de cada Poder: [atributos](atributos.md).
 7. **Até onde vai o Poder:** Normal, 30; Tormento 1 e 2, 40; 3 e 4, 50; 5 e 6, 60. Cai qualquer número nos 10 abaixo do teto. No Normal começa em 10 e sobe com cada cidade.
 8. **Poder lendário:** muda uma habilidade, um tipo de arma ou uma regra; nunca é só número. Uns vão em **peça de ataque** (arma, cabeça, braços), outros em **peça de defesa** (peito, pernas, pés). O mesmo duas vezes não soma. Ao desmanchar, fica guardado no Livro de poderes.
 9. **Essência** de frio, de fogo, de raio ou de podridão: poderes lendários como os outros, que trocam o elemento de uma habilidade ou dos que ele ergue. Vão em qualquer encaixe.
 10. **Peça única:** tem nome, história e forma própria. **Só uma vestida.** Não se copia. As 6 primeiras ganham modelo; as outras onze ficam no papel.
-11. **Primeira cidade tomada, da etapa 2 em diante:** ele escolhe 1 de 3 lendários, e uma arma de brasa ou de geada.
-12. **Ouro, Ferro, Ferreiro, mercadora, bolsa e baú:** [ouro e mosteiro](ouro-e-mosteiro.md). **Gravar** (etapa 2) põe um poder do Livro numa peça Lendária, por 8 de Ferro a cada 10 de Poder; desmanchar um Lendário deixa o poder dele no Livro.
+11. **Cada cidade tomada pela primeira vez, da etapa 2 em diante:** ele escolhe 1 de 3 Lendários. A arma de elemento já cai sozinha; não se dá à parte.
+12. **Ouro, Ferro, Ferreiro, mercadora, bolsa e baú:** [ouro e mosteiro](ouro-e-mosteiro.md). **Gravar** e o **Livro de poderes:** [lendários e Ultimate](lendarios-e-ultimate.md).
 13. **Comparar:** linha a linha, "+5 dano, −10 vida". Sem nota nem seta. Poder que não serve à build aparece cinza, com o motivo.
 14. **Peça guardada nunca perde número.** Mudam de aspecto só as de nível 2 e as do Claustro.
 

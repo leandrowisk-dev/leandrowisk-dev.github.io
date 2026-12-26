@@ -94,13 +94,13 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 <!-- REVER -->
 | Build | Se revê na etapa | Nível 5 | 10 | 20 | 30 |
 |---|---|---|---|---|---|
-| Lâmina de gelo | 2 | 98% | 95% | 88% | 93% |
-| Ossada | 2 | 92% | 88% | **79%** | **84%** |
+| Lâmina de gelo | 3 | 98% | 95% | 88% | 93% |
+| Ossada | 3 | 92% | 88% | **79%** | **84%** |
 | Trovoada | E3 | 102% | 97% | 111% | 113% |
 | Três trovões | 4 | 107% | 86% | 103% | 96% |
 | Fogo-fátuo | 4 | 92% | 97% | 89% | 93% |
 | Vapor | 4 | 110% | 110% | 99% | 98% |
-| Ofício de trevas | 2 | 96% | 119% | 95% | 97% |
+| Ofício de trevas | 3 | 96% | **122%** | 101% | 104% |
 | Ceifeiro | 3 | **140%** | **121%** | 120% | **124%** |
 | Mestre dos mortos | 4 | 87% | **82%** | 87% | **83%** |
 | Atirador | 2v | 106% | 100% | **131%** | **152%** |
@@ -147,7 +147,7 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Fogo-fátuo | 92% | 103% | 111% | 4.1 s | 10.9 s | 16.4 s |
 | Vapor | 111% | 109% | 87% | 3.4 s | 9.1 s | 15.0 s |
 | Coveiro | 112% | 86% | 127% | 3.4 s | 9.0 s | 14.3 s |
-| Ofício de trevas | 116% | 123% | 88% | 3.3 s | 8.7 s | 14.5 s |
+| Ofício de trevas | 119% | 125% | 88% | 3.2 s | 8.4 s | 14.3 s |
 | Ceifeiro | 112% | 130% | 106% | 3.4 s | 9.0 s | 14.2 s |
 | Mestre dos mortos | 100% | 65% | 85% | 3.8 s | 10.0 s | 15.3 s |
 | Atirador | 91% | 109% | 115% | 4.1 s | 11.0 s | 16.5 s |
@@ -168,8 +168,8 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Três trovões | 107% | 99% | 88% | 3.1 s | 8.1 s | 13.6 s |
 | Fogo-fátuo | 81% | 97% | 113% | 4.0 s | 10.8 s | 16.1 s |
 | Vapor | 100% | 99% | 83% | 3.3 s | 8.7 s | 14.6 s |
-| Coveiro | 124% | 110% | 138% | 2.7 s | 7.1 s | 13.0 s |
-| Ofício de trevas | 89% | 102% | 87% | 3.7 s | 9.8 s | 15.9 s |
+| Coveiro | 121% | 107% | 138% | 2.7 s | 7.2 s | 13.1 s |
+| Ofício de trevas | 95% | 107% | 87% | 3.4 s | 9.2 s | 15.1 s |
 | Ceifeiro | 94% | 146% | 121% | 3.5 s | 9.2 s | 14.5 s |
 | Mestre dos mortos | 103% | 72% | 93% | 3.2 s | 8.4 s | 13.8 s |
 | Atirador | 134% | 128% | 141% | 2.4 s | 6.5 s | 12.6 s |
@@ -190,8 +190,8 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Três trovões | 103% | 90% | **96%** | 87% | 259 | 27 / 9 / 49 / 14% | 3.2 s | 8.6 s | 13.9 s |
 | Fogo-fátuo | 85% | 102% | **93%** | 108% | 297 | 17 / 65 / 6 / 12% | 3.9 s | 10.4 s | 15.7 s |
 | Vapor | 99% | 98% | **98%** | 76% | 430 | 55 / 34 / 0 / 12% | 3.3 s | 8.9 s | 14.8 s |
-| Coveiro | 124% | 103% | **113%** | 135% | 627 | 23 / 61 / 8 / 8% | 2.7 s | 7.1 s | 13.0 s |
-| Ofício de trevas | 91% | 104% | **97%** | 82% | 463 | 16 / 63 / 7 / 15% | 3.6 s | 9.7 s | 15.7 s |
+| Coveiro | 122% | 100% | **111%** | 135% | 627 | 23 / 60 / 8 / 8% | 2.7 s | 7.2 s | 13.1 s |
+| Ofício de trevas | 99% | 108% | **104%** | 82% | 840 | 15 / 64 / 6 / 15% | 3.3 s | 8.8 s | 14.7 s |
 | Ceifeiro | 103% | 145% | **124%** | 106% | 367 | 72 / 8 / 0 / 19% | 3.2 s | 8.6 s | 13.8 s |
 | Mestre dos mortos | 100% | 66% | **83%** | 88% | 43 | 20 / 19 / 60 / 1% | 3.3 s | 8.8 s | 14.1 s |
 | Atirador | 156% | 147% | **152%** | 126% | 759 | 27 / 58 / 6 / 9% | 2.1 s | 5.6 s | 12.0 s |
@@ -214,7 +214,7 @@ A nota de hoje, sem mexer nelas. Em negrito, o que está fora de 85 a 120%.
 | Fogo-fátuo | Vala comum | +12% | 1.6 vezes o normal | 20% da vida |
 | Vapor | Ofício de trevas | +9% | 1.9 vezes o normal | 20% da vida |
 | Coveiro | Ossário de pé | +15% | 1.9 vezes o normal | 20% da vida |
-| Ofício de trevas | Ofício de trevas | +10% | 2.0 vezes o normal | 20% da vida |
+| Ofício de trevas | Ofício de trevas | +10% | 1.9 vezes o normal | 20% da vida |
 | Ceifeiro | Noite branca | +4% | 1.8 vezes o normal | 8% da vida |
 | Mestre dos mortos | Cabido | +3% | 1.2 vezes o normal | 12% da vida |
 | Atirador | Dia de ira | +8% | 1.6 vezes o normal | 20% da vida |
@@ -242,15 +242,15 @@ Cada classe nua, no nível 1, contra o Necromante. Mesma faixa.
 <!-- ARMAS -->
 | Arma | Golpe dele, num só | Golpe dele, em cinco | A build inteira, num só | Em cinco | Média | Aguenta | Mana por segundo, sem falhar |
 |---|---|---|---|---|---|---|---|
-| Cajado | 57 | 99 | 100% | 96% | **98%** | 98% | 9.0 |
-| Pá | 71 | 100 | 111% | 96% | **104%** | 114% | 10.6 |
-| Tenebrário | 45 | 100 | 97% | 100% | **99%** | 98% | 9.1 |
-| Varinha | 62 | 113 | 112% | 99% | **105%** | 103% | 8.6 |
-| Varinha de três pontas | 46 | 118 | 100% | 100% | **100%** | 103% | 8.0 |
-| Foice | 52 | 150 | 101% | 112% | **106%** | 111% | 10.5 |
-| Foice de corrente | 54 | 128 | 101% | 103% | **102%** | 98% | 9.0 |
-| Grimório | 31 | 75 | 93% | 92% | **92%** | 98% | 8.3 |
-| Grimório dos gritos | 40 | 94 | 97% | 102% | **99%** | 100% | 8.6 |
+| Cajado | 57 | 99 | 99% | 96% | **97%** | 98% | 9.0 |
+| Pá | 71 | 100 | 112% | 96% | **104%** | 114% | 10.6 |
+| Tenebrário | 45 | 100 | 96% | 100% | **98%** | 98% | 9.1 |
+| Varinha | 62 | 113 | 113% | 99% | **106%** | 103% | 8.6 |
+| Varinha de três pontas | 46 | 118 | 101% | 100% | **100%** | 103% | 8.0 |
+| Foice | 52 | 150 | 100% | 113% | **107%** | 111% | 10.5 |
+| Foice de corrente | 54 | 128 | 100% | 103% | **102%** | 98% | 9.0 |
+| Grimório | 31 | 75 | 91% | 92% | **91%** | 98% | 8.3 |
+| Grimório dos gritos | 40 | 94 | 97% | 102% | **100%** | 100% | 8.6 |
 <!-- FIM ARMAS -->
 "Aguenta" já traz a Guarda. O Grimório fere menos com a mão; cresce com quem veste para lacaio ou magia.
 
@@ -344,14 +344,14 @@ Só com o que existe nela: leva 1, sem lendário nem única, uma linha certa por
 |---|---|---|---|---|---|---|
 | 5 | Dano num só, em chefe | Silêncio, Vela posta (Sete chamas), Pegada fria (Pegada que fica), Costelas da terra (Curral), Apagar (No escuro), Ultimate Cabido (Cabido em marcha); Pá de Coveiro de fogo, Maré, Pavio curto, Hora certa, Terceira badalada, Ferida aberta, Última vela; 3 de Couro da Cova | 159% | 119% | 10.7 s; no meio, 13.1 s | sim |
 | 5 | Dano em cinco | Silêncio, Sopro frio (Geada), Drenar (De três), Cortejo (Cortejo curto), Cinza nos olhos (Cinza que espalha), Ultimate Ossário de pé (Gigante que desaba); Foice de Guerra de raio, Fio de fora, Resto da hora, Passo de claustro, Ninguém cai sozinho, Hora certa, Vento de volta; 3 de Couro da Cova | 177% | 101% | – | sim |
-| 10 | Dano num só, em chefe | Silêncio, Alcunha (Dita alto), Calar (Calar e ouvir), Rasto de cera (Rasto que fecha), Mó de ossos (Mó que junta), Ultimate Vala comum (Vala que engole); Pá de Coveiro de fogo, Terceira badalada, Olho de copista, Terra faminta, Maré, Ferida aberta, Passo de claustro; 3 de Couro da Cova | 226% | 146% | 10.8 s; no meio, 15.2 s | sim |
-| 10 | Dano em cinco | Silêncio, Cinza nos olhos (Cinza acesa), Rasto de cera (Rasto que fecha), Corrente do livro (Dois elos), Ceifa geral (Ceifa que junta), Ultimate Ossário de pé (Gigante da porta); Foice de Guerra de raio, Terceira badalada, Ninguém cai sozinho, Ferro preso, Água parada, Terra faminta, Ferida aberta; 3 de Couro da Cova | 224% | 129% | – | sim |
-| 20 | Dano num só, em chefe | Pira, Alcunha (Dita alto), Estalar ossos (Estouro seco), Estilhaço de osso (Crava), Apagar (Passa o lume), Ultimate Vala comum (Vala que devolve); Varinha de Prata de fogo, Varinha do Noviço, Lasca dobrada, Ferro preso, Tiro fundo, Passo de claustro, Hora certa; 3 de Manto de Finados | 262% | 126% | 9.4 s; no meio, 14.2 s | sim |
-| 20 | Dano em cinco | Pira, Apagar (Passa o lume), Estilhaço de osso (Crava), Estalar ossos (Estouro largo), Sopro frio (Sopro que recolhe), Ultimate Dia de ira (Ira que passa); Tenebrário de Finados de fogo, A do Meio, Estouro em cadeia, Passo de claustro, Lasca dobrada, Hora certa, Vento de volta; 3 de Manto de Finados | 268% | 149% | – | sim |
-| 30 | Dano num só, em chefe | Pira, Alcunha (Dita alto), Apagar (Passa o lume), Estilhaço de osso (Crava), Estalar ossos (Estouro seco), Ultimate Vala comum (Vala que devolve); Varinha de Prata de fogo, Varinha do Noviço, Lasca dobrada, Passo de claustro, Tiro fundo, Ferida aberta, Ferro preso; 3 de Manto de Finados | 318% | 130% | 8.5 s; no meio, 14.1 s | sim |
-| 30 | Dano em cinco | Silêncio, Estilhaço de osso (Crava), Mó de ossos (Mó que junta), Alcunha (Alcunha da casa), Sopro frio (Sopro que recolhe), Ultimate Ossário de pé (Gigante que desaba); Foice de Guerra de raio, Meia-lua de São João, Alcunha dobrada, Ferro preso, Lasca dobrada, Vento de volta, Passo de claustro; 3 de Manto de Finados | 309% | 145% | – | sim |
+| 10 | Dano num só, em chefe | Silêncio, Alcunha (Dita alto), Mó de ossos (Mó que junta), Chão de vidro (Vidro dele), Calar (Calar e ouvir), Ultimate Dia de ira (Ira que escolhe); Pá de Coveiro de fogo, Terceira badalada, Maré, Última vela, Ninguém cai sozinho, Ferro preso, Hora certa; 3 de Couro da Cova | 223% | 144% | 10.8 s; no meio, 15.2 s | sim |
+| 10 | Dano em cinco | Silêncio, Cinza nos olhos (Cinza de susto), Calar (Calar o ferro), Ceifa geral (Ceifa que junta), Corrente do livro (Pelo osso), Ultimate Ossário de pé (Gigante da porta); Foice de Guerra de raio, Terceira badalada, Elo solto, Véspera, Água parada, Última vela, Passo de claustro; 3 de Couro da Cova | 224% | 129% | – | sim |
+| 20 | Dano num só, em chefe | Pira, Alcunha (Dita alto), Estalar ossos (Estouro seco), Estilhaço de osso (Crava), Vela posta (Vela que cai), Ultimate Vala comum (Vala que devolve); Varinha de Prata de podridao, Varinha do Noviço, Lasca dobrada, Ferro preso, Tiro fundo, Hora certa, Passagem fechada; 3 de Manto de Finados | 265% | 128% | 9.4 s; no meio, 14.2 s | sim |
+| 20 | Dano em cinco | Pira, Apagar (Guardar o lume), Estalar ossos (Estouro largo), Estilhaço de osso (Crava), Sopro frio (Sopro que recolhe), Ultimate Ossário de pé (Gigante que desaba); Tenebrário de Finados, A do Meio, Estouro em cadeia, Passo de claustro, Lasca dobrada, Ferro preso, Dois de uma vez; 3 de Manto de Finados | 265% | 147% | – | sim |
+| 30 | Dano num só, em chefe | Pira, Apagar (Passa o lume), Estilhaço de osso (Crava), Alcunha (Dita alto), Estalar ossos (Estouro seco), Ultimate Vala comum (Vala que devolve); Varinha de Prata de fogo, Varinha do Noviço, Lasca dobrada, Passo de claustro, Tiro fundo, Hora certa, Ferro preso; 3 de Manto de Finados | 322% | 131% | 8.5 s; no meio, 14.1 s | sim |
+| 30 | Dano em cinco | Silêncio, Alcunha (Alcunha da casa), Mó de ossos (Mó que junta), Estilhaço de osso (Crava), Sopro frio (Sopro que recolhe), Ultimate Ofício de trevas (Uma por irmão); Foice de Guerra de raio, Meia-lua de São João, Alcunha dobrada, Vento de volta, Lasca dobrada, Passo de claustro, Ferro preso; 3 de Manto de Finados | 307% | 144% | – | sim |
 
-**As mesmas 17 builds com as melhores peças, contra o meio de hoje.** Num só: nível 5, 119% (a melhor, 134%); nível 10, 129% (a melhor, 155%); nível 20, 132% (a melhor, 207%); nível 30, 152% (a melhor, 245%). Em cinco: nível 5, 117% (a melhor, 176%); nível 10, 135% (a melhor, 174%); nível 20, 144% (a melhor, 180%); nível 30, 155% (a melhor, 213%).
+**As mesmas 17 builds com as melhores peças, contra o meio de hoje.** Num só: nível 5, 119% (a melhor, 134%); nível 10, 130% (a melhor, 155%); nível 20, 131% (a melhor, 207%); nível 30, 154% (a melhor, 245%). Em cinco: nível 5, 117% (a melhor, 176%); nível 10, 135% (a melhor, 174%); nível 20, 142% (a melhor, 180%); nível 30, 152% (a melhor, 213%).
 
 **Defesa: parado no meio de cinco pessoas comuns**
 
@@ -359,12 +359,12 @@ Só com o que existe nela: leva 1, sem lendário nem única, uma linha certa por
 |---|---|---|---|---|---|---|---|---|
 | 5 | Ficar de pé | Abade, Pegada fria (Duas pegadas), Vela posta (Sete chamas), Chão de vidro (Vidro comprido), Costelas da terra (Lascas), Ultimate Dia de ira (Ira dos mortos); Pá de Coveiro de raio, A Quarenta e Uma, Resto da hora, Véspera, Maré, Hora certa, Ferida aberta; 3 de Couro do Coveiro | 44 s; no meio, 24 s | 173% | 90% | 106% | 13%, 28% | sim |
 | 5 | Dano e defesa ao mesmo tempo | Mão Fria, Mó de ossos (Mó que junta), Sopro frio (Geada), Corrente do livro (Pelo osso), Alcunha (Riscada), Ultimate Dia de ira (Ira que passa); Foice de Guerra de raio, Mão que marca, Resto da hora, Passagem fechada, Luva da Mão Viva, Dois de uma vez, Ferro preso; 3 de Aço do Copista | 37 s; no meio, 24 s | 152% | 149% | 109% | 12%, 25% | sim |
-| 10 | Ficar de pé | Abade, Rasto de cera (Cera fria), Cinza nos olhos (Cinza que espalha), Ceifa geral (Ceifa que paga), Pegada fria (Duas pegadas), Ultimate Noite branca (Noite dos mortos); Pá de Coveiro de raio, A Quarenta e Uma, Olho de copista, Passagem fechada, Terra solta, Terra faminta, Chamado longo; 3 de Couro do Coveiro | 94 s; no meio, 30 s | 241% | 96% | 140% | 18%, 41% | sim |
-| 10 | Dano e defesa ao mesmo tempo | Mão Fria, Cinza nos olhos (Cinza de susto), Mó de ossos (Nora), De cova a cova (Leva os dele), Calar (De medo), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Terceira badalada, Cinza no vento, Chamado longo, Fio de fora, Passagem fechada, Hora certa; 3 de Aço do Copista | 80 s; no meio, 30 s | 216% | 144% | 120% | 17%, 37% | sim |
-| 20 | Ficar de pé | Abade, Toque de avançar (Roda), Calar (Calar o ferro), Estalar ossos (Estouro que prende), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite dos mortos); Pá de Coveiro, Ninguém cai sozinho, Capuz do Peregrino, Livro fechado, Terceira badalada, Corda cortada, Ordem que rende; 3 de Couro do Coveiro | 207 s; no meio, 37 s | 297% | 72% | 140% | 27%, 61% | sim |
-| 20 | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso (Crava), Sopro frio (Geada), Estalar ossos (Estouro largo), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Meia-lua de São João, Lasca dobrada, Ferro preso, Estouro em cadeia, Passo de claustro, Última vela; 3 de Aço do Copista | 117 s; no meio, 37 s | 228% | 193% | 136% | 21%, 47% | sim |
+| 10 | Ficar de pé | Abade, Chão de vidro (Vidro fino), Cinza nos olhos (Cinza que espalha), De cova a cova (Chega batendo), Mó de ossos (Nora), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de raio, A Quarenta e Uma, Olho de copista, Passagem fechada, Maré, Ferro preso, Última vela; 3 de Couro do Coveiro | 101 s; no meio, 30 s | 251% | 94% | 146% | 19%, 44% | sim |
+| 10 | Dano e defesa ao mesmo tempo | Mão Fria, Mó de ossos (Mó que junta), Chão de vidro (Vidro dele), Cinza nos olhos (Cinza de susto), Pegada fria (Duas pegadas), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Terceira badalada, Olho de copista, Última vela, Mão que marca, Pão repartido, Chamado longo; 3 de Aço do Copista | 77 s; no meio, 30 s | 212% | 149% | 121% | 17%, 37% | sim |
+| 20 | Ficar de pé | Abade, Toque de avançar (Roda), Calar (Calar o ferro), Estalar ossos (Estouro que prende), Cinza nos olhos (Cinza de susto), Ultimate Noite branca (Noite que quebra); Pá de Coveiro de podridao, Ninguém cai sozinho, Capuz do Peregrino, Livro fechado, Mão que marca, Corda cortada, Osso que volta; 3 de Couro do Coveiro | 212 s; no meio, 37 s | 299% | 66% | 142% | 27%, 62% | sim |
+| 20 | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso (Crava), Sopro frio (Sopro que recolhe), Estalar ossos (Estouro largo), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de raio, Lasca dobrada, Terceira badalada, Carta sem Resposta, Estouro em cadeia, Ferro preso, Última vela; 3 de Aço do Copista | 113 s; no meio, 37 s | 223% | 197% | 137% | 20%, 46% | sim |
 | 30 | Ficar de pé | Abade, Cinza nos olhos (Cinza de susto), Vala aberta (Vala funda), Calar (Calar o ferro), Toque de avançar (Roda), Ultimate Noite branca (Noite que quebra); Pá de Coveiro, À frente deles, Ninguém cai sozinho, Corda cortada, Terra solta, Livro fechado, Véspera; 3 de Linho do Claustro | 379 s; no meio, 46 s | 302% | 49% | 140% | 32%, 75% | sim |
-| 30 | Dano e defesa ao mesmo tempo | Abade, Cinza nos olhos (Cinza que espalha), Sopro frio (Sopro que recolhe), Apagar (No escuro), Estilhaço de osso (Crava), Ultimate Noite branca (Noite que quebra); Foice de Guerra de fogo, Lasca dobrada, Olho de copista, Carta sem Resposta, Terceira badalada, Passo de claustro, Vento de volta; 3 de Aço do Copista | 159 s; no meio, 46 s | 222% | 199% | 132% | 24%, 55% | sim |
+| 30 | Dano e defesa ao mesmo tempo | Abade, Apagar (No escuro), Sopro frio (Geada), Estilhaço de osso (Crava), Cinza nos olhos (Cinza que espalha), Ultimate Noite branca (Noite que quebra); Foice de Guerra de fogo, Olho de copista, Lasca dobrada, Carta sem Resposta, Cinza no vento, Vento de volta, Ferro preso; 3 de Aço do Copista | 145 s; no meio, 46 s | 213% | 208% | 132% | 23%, 53% | sim |
 
 **As mesmas 17 builds vestidas para aguentar, contra o meio de hoje:** nível 5, 134% (a melhor, 163%); nível 10, 143% (a melhor, 172%); nível 20, 173% (a melhor, 211%); nível 30, 191% (a melhor, 215%).
 

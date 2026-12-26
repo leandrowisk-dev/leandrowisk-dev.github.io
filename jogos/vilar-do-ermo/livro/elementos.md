@@ -34,8 +34,8 @@
 | **Lentidão** | Anda e bate 25% mais devagar | 2 s | renova | Frio, no 1º acerto; luz, só nos lacaios | Passa sozinha; fogo derrete | O lacaio atrasa com sino e reza, 3 s | Floco de 6 pontas | Vidro fino |
 | **Congelamento** | Parado e Vulnerável. Estalar, crítico ou pancada parte o gelo | 1 s | renova | Frio em quem já está com Lentidão ou Molhado | Golpe pesado; fogo | Ninguém o usa contra ele | Floco dentro de um quadrado | Estalo de gelo |
 | **Paralisia** | Trava 0,4 s a cada 1,5 s: perde o golpe que ia dar | 3 s | renova | Raio | Passa sozinha | O raio da trovoada tropeça-o uma vez; não trava em série | Ziguezague | Chicote curto |
-| **Atordoamento** | Parado e Vulnerável. Golpe não o acorda | 1,5 s | renova | Pancada, queda, cova | Passa sozinho | Dura 0,6 s, uma vez a cada 10 s; no lacaio, 1 s | Espiral | Pancada surda |
-| **Medo** | Larga o alvo e foge | 2 s | renova | Grimório, Calar, a última vela | Passa sozinho | Ele e os lacaios não têm medo | Olho aberto | Sussurro |
+| **Atordoamento** | Parado e Vulnerável. Golpe não o acorda | 1,5 s | renova | Pancada, queda, cova, a última vela do Ofício | Passa sozinho | Dura 0,6 s, uma vez a cada 10 s; no lacaio, 1 s | Espiral | Pancada surda |
+| **Medo** | Larga o alvo e foge | 2 s | renova | Grimório, Calar | Passa sozinho | Ele e os lacaios não têm medo | Olho aberto | Sussurro |
 | **Fraqueza** | Bate 20% mais fraco | 4 s | renova | Drenar, Bolor no cabo | Passa sozinha | Ninguém a usa contra ele | Seta para baixo | Corda frouxa |
 | **Vulnerável** | Leva 20% mais de tudo | 3 s | renova | Alcunha, Varinha; quem está com Congelamento ou Atordoamento | Passa sozinho | Ninguém o usa contra ele | Escudo partido | Nota grave no acerto |
 | **Fuligem (só da Bruxa do Fogo)** | Tira vida devagar (30% do golpe) enquanto está na nuvem e depois. Não passa de pessoa a pessoa. Arde com fogo | 6 s | renova | Só a nuvem dela | Passa sozinha, fora da nuvem | Ninguém o usa contra ela | Três flocos escuros | Fole baixo |

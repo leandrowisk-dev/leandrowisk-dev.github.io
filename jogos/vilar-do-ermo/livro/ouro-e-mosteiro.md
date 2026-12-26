@@ -33,7 +33,7 @@
 1. **Desmanchar.** Dá Ferro pela raridade, e devolve metade do Ferro gasto a melhorar a peça.
 2. **Melhorar.** +2 de Poder, até 5 vezes por peça, sem passar do teto da dificuldade (30 no Normal). O ouro a cada 10 de Poder é 20, 30, 45, 65 e 90; o Ferro é 1, 1, 1, 2 e 2. Rara custa 1,5 vez o ouro; Lendária, o dobro. O último passo que toca no teto dá só o que falta e custa inteiro.
 3. **Trocar linha.** Paga, e o jogo mostra **3 linhas**; ele fica com uma delas ou com a antiga. Depois da primeira vez, é sempre a mesma linha daquela peça. O preço sobe metade a cada troca, até 4 vezes. As 3 são diferentes entre si e nenhuma repete outra da peça.
-4. **Espera a etapa 2:** Gravar, e o Livro de poderes. **Espera a etapa 3:** trocar o atributo, que só existe em peça de Poder 40.
+4. **Na etapa 2:** Gravar, e o Livro de poderes, em [lendários e Ultimate](lendarios-e-ultimate.md). **Na etapa 3:** trocar o atributo, que só existe em peça de Poder 40.
 
 <!-- PRECOS -->
 | Peça | Vende por | Compra por | Desmancha em Ferro | As cinco melhorias | Trocar linha: 1ª, 2ª, 5ª vez |
@@ -48,7 +48,8 @@
 
 ### Bolsa e baú
 1. **Bolsa de 24** (hoje são 12). Bolsa cheia: a peça fica no chão e o jogo diz "Bolsa cheia". Uma vez por minuto, não a cada peça.
-2. **Baú de 40,** grátis, no pátio, com tudo o que lá se deixou salvo. Só se abre ali. Não cresce e não se paga.
+   **Rara e Lendária nunca se perdem.** A que ele não apanhou vai para o baú quando a cidade é tomada ou quando sai do chão por qualquer motivo: ele afastou-se 45 m, viajou, caiu, fechou o jogo, acabou o tempo dela, ou o chão já tinha 6. Um recado só, no fim: "3 peças foram para o baú". Comuns e Mágicas perdem-se, como hoje. **Assim, bolsa cheia nunca obriga a sair de um cerco.**
+2. **Baú de 40,** grátis, no pátio, com tudo o que lá se deixou salvo. Só se abre ali. Cheio: a Rara que chega do chão vira 5 de Ferro; a Lendária entra na mesma, e o baú passa dos 40 até ele arrumar. Não cresce e não se paga.
 3. **Trancar:** peça trancada ou vestida não se vende nem se desmancha, nem à mão nem pelos botões de muitas.
 
 ### Para o Programador: a peça melhorada
@@ -58,13 +59,13 @@
 - Todos os números: `dados/comum/jogo/ouro.json`. No save, `tinta` passa a `ouro` e entra `ferro`.
 
 ## As contas
-Jornada do piloto mediano no Normal: 330 quedas em 20 minutos. **As quedas foram medidas; o ouro é conta.**
+Jornada do piloto mediano no Normal, com a B3 pronta: **256 quedas em 13 minutos e 2 359 de ouro, medidos** em 16 jornadas (9,2 por queda). No Difícil, 3 061. A tabela é conta, já com o prêmio de cidade da etapa 2, e dá 13% a mais.
 <!-- ENTRA -->
 | Até tomar | Quem cai | Baús e eventos | Cidade tomada | Tributo | Total |
 |---|---|---|---|---|---|
 | Casal | 158 | 40 | 50 | 0 | **248** |
-| Vilar | 504 | 195 | 195 | 50 | **945** |
-| Pedralva | 874 | 368 | 400 | 112 | **1 754** |
+| Vilar | 426 | 195 | 195 | 34 | **850** |
+| Pedralva | 733 | 368 | 400 | 78 | **1 579** |
 | 20 minutos com o vale tomado | 870 | 224 | 0 | 336 | **1 430** |
 <!-- FIM ENTRA -->
 
@@ -72,15 +73,15 @@ O que ele faz com isso, em 400 jornadas simuladas:
 <!-- SAI -->
 | Ao voltar de | Peças para arrumar | Ouro na mão | Ferro na mão | Compra | Melhora | Sobra de ouro | Poder médio, contra quem não gasta |
 |---|---|---|---|---|---|---|---|
-| Casal | 2 | 248 | 2 | 0,7 peças | 2 vezes | 78 | 8 contra 7 |
-| Vilar | 12 | 1 023 | 18 | 1,7 peças | 6 vezes | 26 | 20 contra 16 |
-| Pedralva | 19 | 1 779 | 40 | 1,1 peças | 8 vezes | 48 | 27 contra 22 |
-| 20 minutos com o vale tomado | 22 | 1 649 | 49 | 0,1 peças | 5 vezes | 112 | 30 contra 27 |
+| Casal | 2 | 248 | 2 | 0,7 peças | 2 vezes | 58 | 8 contra 7 |
+| Vilar | 10 | 908 | 17 | 1,6 peças | 5 vezes | 18 | 19 contra 15 |
+| Pedralva | 16 | 1 597 | 38 | 1,0 peças | 6 vezes | 29 | 26 contra 21 |
+| 20 minutos com o vale tomado | 22 | 1 527 | 54 | 0,1 peças | 5 vezes | 85 | 29 contra 26 |
 <!-- FIM SAI -->
 
 - **Depois do Casal:** uma peça Mágica, ou guardar para uma melhor. O Ferro dá para duas melhorias.
-- **Depois de Vilar:** uma Rara que lhe sirva, ou duas Mágicas e as primeiras melhorias. O ouro paga perto de um quarto do que ele quereria.
-- **Depois de Pedralva:** paga metade. Quem gasta tem 5 de Poder a mais em cada peça, e isso são só **3 a 5% de dano e 4 a 6% de resistência**. O ouro não resolve a luta por ele.
+- **Depois de Vilar:** uma Rara que lhe sirva, ou duas Mágicas e as primeiras melhorias. O ouro paga perto de um quinto do que ele quereria.
+- **Depois de Pedralva:** paga quatro décimos. Quem gasta tem uns 4 de Poder a mais em cada peça, e isso são só **3 a 5% de dano e 4 a 6% de resistência**. O ouro não resolve a luta por ele.
 - **Depois de tomar o vale:** sobra a troca de linhas, que segura o ouro por **3 horas**. No Difícil, por volta de 2 horas e 40. Daí em diante o ouro junta-se, até o Tormento e as Masmorras.
 - **Só vender** deixa montes de ouro e nenhuma melhoria. **Só desmanchar** rende quase o mesmo que escolher durante a jornada, porque o Ferro é o que falta; depois do vale começa a sobrar Ferro.
 
@@ -98,8 +99,7 @@ As duas caem como as outras a partir da **primeira cidade tomada**, e estão sem
 - **Passo do Couro da Cova:** só com arma de perto, só para um alvo entre o alcance e 1 m além dele. Não atravessa parede nem gente. Não conta como esquiva.
 - **Metade da mana do Manto:** desconta primeiro o Menos custo, depois corta a meio. Vale para uma habilidade; Ultimate não conta. Só volta a valer 10 s depois.
 - **Roubo de vida das Luvas** soma com o das linhas e fica no mesmo teto de 1% da vida por segundo.
-- **Força:** na busca da pior combinação, com o que existe até a B3, a pior passa a melhor build em **8%**. Com tudo o que está desenhado até ao Tormento 6, em **49%**; o teto é 50%. O Manto chegou a passar do teto na primeira conta (152%): cortei-lhe o desconto de mana e o dano das habilidades a metade. Ao tirar do papel as etapas 2 e 3, é ele o primeiro a vigiar.
-- **As três peças ainda não funcionam no jogo, em nenhuma armadura.** Recomendo fazer o sistema inteiro na B3, para as oito. Se faltar tempo, vai inteiro para a etapa 2 e estas duas entram só com as linhas. Nunca só para duas.
+- **Força:** na busca da pior combinação, com o que existe até a B3, a pior passa a melhor build em **8%**. Com tudo o que está desenhado até ao Tormento 6, em **47%**; o teto é 50%. O Manto chegou a passar do teto (152%) e foi cortado a metade: é o primeiro a vigiar.
 
 ## As telas
 Celular deitado. Em pausa enquanto a tela está aberta. O ouro e o Ferro ficam no canto de cima, à direita, só nestas telas e na ficha.
@@ -129,7 +129,7 @@ No pátio, entre a nave e o Santuário, longe deste para o botão "Usar" não se
 | Não chega para nada | "Sem ouro? Eu também não tenho pulso, e cá estamos." | "Sem ferro não há milagre. Com ferro também não, mas há conserto." |
 | Ao fechar | "Vá. Se não voltar, eu guardo o seu troco." | "Vá com cuidado. Com a peça, digo. Deu trabalho." |
 
-As falas são do roteiro deles, sem mudar uma palavra. Uma por visita, em cima da tela, sem segurar o jogador.
+As falas são do roteiro deles, sem mudar uma palavra. Uma por visita, em cima da tela.
 
 ## O que pode dar errado
 | Risco | Como está fechado |
@@ -153,7 +153,8 @@ As falas são do roteiro deles, sem mudar uma palavra. Uma por visita, em cima d
 7. Peça trancada ou vestida sobrevive aos botões de muitas.
 8. Fechar e abrir o jogo mantém ouro, Ferro, baú, banca e as 3 linhas à espera.
 9. A bolsa com 24 peças esvazia-se em menos de um minuto.
-10. O piloto acaba a jornada com 2 500 a 3 700 de ouro ganho, sem contar vendas.
+10. O piloto ganha **8 a 10,5 de ouro por queda** no Normal, e a jornada no Difícil paga 20 a 35% mais, sem contar vendas.
+11. Com a bolsa cheia, uma Rara deixada no chão está no baú depois de tomada a cidade.
 
 ## O que não faz
 - Não há reparo, nem taxa de viagem, nem baú pago, nem peça que se parta.
@@ -161,10 +162,10 @@ As falas são do roteiro deles, sem mudar uma palavra. Uma por visita, em cima d
 - Gemas e juntar três peças numa ficam para depois das Masmorras.
 
 ## De onde veio a ideia
-O Diablo 4 separa ouro de materiais e faz da peça que sobra uma escolha entre os dois. Copiámos isso, o preço que sobe na troca da mesma linha, e o botão de desmanchar muitas. Não copiámos o conserto nem o baú pago.
-- **Lido na página:** [desmanchar e melhorar](https://maxroll.gg/d4/resources/blacksmith-upgrade-salvage), [preço a subir por passo](https://maxroll.gg/d4/resources/masterworking-guide), [notas da Blizzard no Wowhead](https://www.wowhead.com/diablo-4/blue-tracker/news/us/diablo-iv-patch-notes-diablo-iv-blizzard-news-24244466): venda 60% mais baixa e compra 90% mais barata.
-- **Só no resumo da busca:** recompra pelo mesmo preço, relógio na loja, preços do baú, teto no preço de trocar linha.
+O Diablo 4 separa ouro de materiais e faz da peça que sobra uma escolha entre os dois. Copiámos isso, o preço que sobe na troca e o botão de desmanchar muitas; não o conserto nem o baú pago.
+- **Lido:** [desmanchar e melhorar](https://maxroll.gg/d4/resources/blacksmith-upgrade-salvage), [preço a subir por passo](https://maxroll.gg/d4/resources/masterworking-guide), [notas da Blizzard no Wowhead](https://www.wowhead.com/diablo-4/blue-tracker/news/us/diablo-iv-patch-notes-diablo-iv-blizzard-news-24244466): venda 60% mais baixa e compra 90% mais barata.
+- **Só no resumo:** recompra pelo mesmo preço, relógio na loja, preços do baú, teto no preço de trocar linha.
 - **Não achei:** de quanto em quanto tempo a loja renova, nem a razão certa entre compra e venda. Os nossos 10 minutos e 5 vezes são palpite.
 
 ## Com quem se liga
-Com [equipamentos](equipamentos.md) pela raridade e pelo Poder; com [atributos](atributos.md) pelas linhas; com [armaduras](armaduras.md); com [combate](combate.md) pelos tetos.
+Com [equipamentos](equipamentos.md) pela raridade e pelo Poder; com [atributos](atributos.md) pelas linhas; com [armaduras](armaduras.md); com [combate](combate.md) pelos tetos; com [lendários e Ultimate](lendarios-e-ultimate.md) por Gravar.

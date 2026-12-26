@@ -1,0 +1,216 @@
+# Lendários e Ultimate
+**O que é.** O que entra na etapa 2: poderes lendários e Gravar, três habilidades, dois estados, o Tenebrário e a primeira Ultimate.
+**Para que serve.** Até aqui a peça muda o número. Daqui em diante muda o que o botão faz.
+
+## Decidido
+### Lendários
+1. **A peça cai já com o poder,** sorteado entre os da tabela. O número dele fica entre o pior e o melhor da faixa, e não cresce com o Poder da peça.
+2. **Metade das vezes** o poder mexe em algo que ele tem na barra ou na mão. Nunca sai poder de habilidade que o nível dele ainda não abre.
+3. **Cada cidade, na primeira vez, dá 1 Lendário à escolha entre 3,** no lugar do prêmio de hoje e com o mesmo Poder. Três encaixes diferentes, nenhum que ele já saiba, e dois que sirvam à barra. No Casal são sempre *Estouro em cadeia*, *Mão que marca* e *Dois de uma vez*. É isto que garante a build: por sorte, uma jornada inteira dá menos de um.
+4. **O mesmo poder em duas peças** vale uma vez, pelo melhor número. A segunda mostra "já vestido".
+
+<!-- PODERES2 -->
+| Leva | Poder | Vai em peça de | O que faz |
+|---|---|---|---|
+| 1ª | **Estouro em cadeia** | ataque | Quem cai pelo Estalar também estoura: 40 a 60% do dano, a 2 m, um salto só |
+| 1ª | **Lâmina larga** | ataque | Durante o Avançar, golpe de lacaio pega mais 1, com 50 a 70% do dano |
+| 1ª | **Mão que marca** | ataque | Quem ele acerta leva 15 a 25% mais dos lacaios por 4 s |
+| 1ª | **Geada que passa** | ataque | Quem cai com Lentidão ou Congelamento dá Lentidão a quem está a 2 a 3 m |
+| 1ª | **Último pavio** | ataque | Apagar 4 ou mais de uma vez devolve 30 a 50% da recarga |
+| 1ª | **Cera nova** | ataque | Depois de apagar as sete, o Tenebrário recomeça com 2 a 3 velas acesas |
+| 1ª | **Terceira badalada** | ataque | O último golpe da sequência gira em volta toda: 130 a 160% do dano. Com Mão Fria, três lâminas em leque |
+| 1ª | **Osso que volta** | defesa | O lacaio estalado se ergue de novo em 5 a 3 s, uma vez a cada 10 s |
+| 1ª | **Fila sem fim** | defesa | Cada queda tira 0,8 a 1,3 s da recarga do Cortejo |
+| 1ª | **Vento de volta** | defesa | O Sopro puxa 1,5 a 2 m para ele, além de dar Lentidão |
+| 1ª | **Dois de uma vez** | defesa | Quando um corpo se ergue, o segundo a até 3 m ergue-se junto, com 50 a 80% da vida |
+| 1ª | **Terra faminta** | defesa | Com o exército cheio, os corpos a até 5 m viram mana sem ele lhes passar por cima: 40 a 60% de cada um |
+| 1ª | **Ferro preso** | defesa | Golpe em quem está Vulnerável, ou de lâmina presa, dá 3 a 6 de mana, uma vez por segundo |
+| 1ª | **Passo de claustro** | defesa | Depois de 3 s sem apanhar, a habilidade seguinte sai 30 a 50% mais depressa e com crítico certo |
+| 2ª | **Brasa funda** | ataque | O chão do Estalar arde por 4 s: 1,2 a 2 por segundo, com Queimadura |
+| 2ª | **Ordem que rende** | defesa | 3 quedas durante o Avançar devolvem 40 a 60% da recarga dele |
+| 2ª | **À frente deles** | ataque | Durante o Avançar, ele anda 15% mais depressa e bate 15 a 25% mais |
+| 2ª | **Cinza quente** | defesa | Depois do Estalar, lacaios batem 15 a 25% mais por 5 s |
+| 2ª | **Cova funda** | defesa | Quem se ergue da Cova antiga é de elite por 10 a 15 s |
+| 2ª | **Pavio curto** | ataque | Com um corpo a até 3 m, a vela atira 30 a 50% mais depressa |
+| 2ª | **Chamado longo** | defesa | Os corpos se erguem a até 9 a 11 m dele, e não 6 |
+| 2ª | **Olho de copista** | ataque | Cada crítico dá mais 5 a 8% de dano crítico por 5 s, até 3 vezes |
+| 2ª | **Ninguém cai sozinho** | ataque | Quem cai pelo golpe dele faz tropeçar os que estão a 2 a 3 m, uma vez a cada 4 s |
+| 2ª | **Essência de frio** | qualquer | Uma habilidade à escolha passa a ser de frio. Lentidão dura mais 0,5 a 1 s |
+| 2ª | **Essência de fogo** | qualquer | Uma habilidade à escolha passa a ser de fogo. Queimadura tira mais 5 a 10% do golpe |
+<!-- FIM PODERES2 -->
+
+### O Livro de poderes e Gravar
+5. **Desmanchar uma Lendária** guarda o poder no Livro, com a melhor sorte já vista, além do Ferro. O Livro nunca gasta.
+6. **Gravar** põe um poder do Livro numa peça **Rara ou Lendária** do tipo certo. Custa **150 de ouro e 2 de Ferro a cada 10 de Poder da peça:** 450 e 6 numa de Poder 30. Dá sempre certo.
+7. **A Rara gravada passa a Lendária** na cor e no nome, e fica com as duas linhas que tem. Por dentro guarda que nasceu Rara: vender, desmanchar, melhorar e trocar linha seguem o preço de Rara. Senão Gravar daria Ferro.
+8. **Gravar por cima** manda o poder antigo para o Livro. Nada se perde, por isso não pede confirmação.
+
+**Porque 2 de Ferro, e não 8.** O piloto acaba a jornada com 1 966 de ouro e nenhum Ferro. Com 8, um Gravar no Poder 30 levaria 24: dois terços do que ele traz de Pedralva. O preço está no ouro, que sobra. **O Ferro a zero é o desenho a funcionar:** é ele que faz desmanchar valer mais do que vender. Não mudo nenhum outro preço. O ouro que sobra é o prêmio da última cidade, que o piloto não foi gastar.
+
+<!-- GRAVAR -->
+| Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Ferro na mão |
+|---|---|---|---|---|
+| Casal | 1,1 | 1,1 | 0,0 vezes | 2 |
+| Vilar | 2,2 | 2,3 | 0,0 vezes | 17 |
+| Pedralva | 3,3 | 3,5 | 0,2 vezes | 38 |
+| 20 minutos com o vale tomado | 3,5 | 3,8 | 0,4 vezes | 54 |
+| Três horas com o vale tomado | 5,3 | 6,2 | 0,1 vezes | 37 |
+<!-- FIM GRAVAR -->
+
+### Habilidades
+Os números vêm dos catálogos; as animações estão aprovadas. "Acerta" e "solta" contam do toque.
+<!-- HAB2 -->
+| Habilidade | Nível | Mana | Recarga | O que faz | Animação: acerta, solta | Variações |
+|---|---|---|---|---|---|---|
+| **Sopro frio** | 3 | 30 | 10 s | Um cone de 5 m: 22 a 38 de dano, e Lentidão de 30 a 50% por 3 s em todos | `breath`: 0,45, 0,8 s | *Geada*: congelamento por 1,2 s em vez de Lentidão; *Sopro longo*: vira faixa de 8 m, com 30% mais dano; *Sopro que recolhe*: cada corpo no cone desfaz-se e dá 4 de mana |
+| **Vela posta** | 5 | 35 | 10 s | Crava uma vela de finados no chão por 8 a 12 s. A cada segundo ela atira uma chama em quem está a até 6 m: Queimadura. No máximo duas velas | `order`: 0,35, 0,6 s | *Sete chamas*: atira o dobro das vezes e dura metade; *Vela que anda*: vai nas costas do lacaio mais forte; *Vela que cai*: quando acaba, tomba: 20 de dano a até 3 m, e Queimadura |
+| **Apagar** | 7 | 0 | 8 s | Apaga de um gesto todas as Queimaduras a até 9 m: cada uma tira de uma vez o que faltava, mais 8, e devolve 8 de mana, até 30 | `burst`: 0,45, 0,67 s | *Passa o lume*: cada um que se apaga acende um vizinho a até 2,5 m; *Guardar o lume*: não devolve mana: cada um dá a ele 3% de dano por 6 s, até 5 vezes; *No escuro*: quem se apaga fica perdido: Atordoamento por 1,5 s; dano 30% menor |
+| **Ofício de trevas** | 6 | 0 | 60 s | Sete velas acendem-se à volta dele e andam com ele. Apagam-se uma por segundo: 14 de fogo a 3,5 m cada. A última: 50 a 6 m, e Atordoamento | `ult_tenebrae`: 0,6, 0,83 s | *Trevas lentas*: dez velas, e não sete; a última fere 30% menos; *Uma por irmão*: cada pessoa que cai na contagem soma 12% ao último estrondo, até 72%; *Trevas no livro*: só ele fica no escuro: enquanto há velas acesas, os inimigos à distância não o veem |
+<!-- FIM HAB2 -->
+
+9. **O teto de nível sobe para 12.** A jornada acaba perto do 8, e a etapa precisa de pontos para gastar depois do vale. São mais uns 25 minutos. O lacaio extra do nível 12 espera a etapa 3.
+10. **Ordem de chegada:** Sopro no 3, Vela no 5, Ofício no 6, Apagar no 7. Assim ele tem a Ultimate durante Pedralva inteira, e não só no fim.
+11. **Apagar sem ninguém a arder** não sai nem gasta recarga: o botão treme e diz "Ninguém arde".
+12. **A terceira Vela** tira a mais velha. Vela não bloqueia o passo e ninguém a ataca.
+
+### Sangramento e Congelamento
+As regras estão em [elementos](elementos.md). Nesta etapa:
+13. **Sangramento** vem de todo crítico de osso e do Estilhaço. **Não há vermelho:** no acerto, um risco claro que atravessa a pessoa; enquanto dura, lascas brancas e pó a cair dela, mais densos quando corre; ícone de gota clara com corte, com 1 a 3 pontos.
+14. **Congelamento** só pega em quem já tem Lentidão, ou pela variação Geada. Casca clara em volta do corpo, a pose para. Partir o gelo solta cacos num anel. Molhado e degelo esperam a E2.
+15. **No chefe,** o gelo e o atordoamento só enchem a barra dele.
+16. **Quem está sem arma** não recebe dano, estado, empurrão nem mira de nada disto, e não conta para "4 ou mais".
+
+### Tenebrário
+17. O golpe está em [armas](armas.md): fagulhas em leque; cada golpe que acerta acende uma vela, com 7 acesas o seguinte sopra-as todas em volta. **As sete velas da peça acendem-se de verdade:** não há contador na tela. Errar não acende nem apaga; 10 s sem acertar apagam uma por segundo.
+18. Cai a partir da primeira cidade tomada, com a chance das outras armas. Se nenhum apareceu até tomar Vilar, um dos 3 prêmios de Pedralva é um Tenebrário.
+
+### Ofício de trevas, a primeira Ultimate
+19. **Toque:** aos 0,6 s sete chamas acendem-se em volta dele, e aos 0,83 s já anda. Uma apaga-se por segundo, com um baque e 14 de fogo em quem está a 3,5 m. A sétima: meio segundo de silêncio e o estrondo, 50 a 6 m e Atordoamento.
+20. **Era Medo, passou a Atordoamento.** O Medo só entra na etapa 5, e gente armada a fugir confundia-se com a desarmada, que nunca se ataca.
+21. **Durante a contagem** ele anda, bate, conjura e bebe. Se cair, a contagem acaba ali, sem estrondo.
+22. **60 s depois da última vela** volta a estar pronta. Nada encurta, nem linha, nem poder. A recarga corre fora da luta, continua se ele cair, e fica no save.
+23. **Um uso inteiro** não passa do teto que está em [combate](combate.md): um quinto da vida de um chefe, 60% da de um forte. O que passa perde-se.
+24. **Botão próprio,** de 124 px. Antes do nível 6 não existe. A carregar: anel e segundos. Pronta: chama acesa e um som, uma vez só.
+
+## As telas
+Em pausa, com o ouro e o Ferro no canto, como as outras do pátio.
+
+| Tela | O que se vê | Toques |
+|---|---|---|
+| **Prêmio da cidade** | 3 Lendárias lado a lado: nome, poder em laranja, linhas. "Serve à sua barra" nas que servem | Peça, "Ficar". **2** |
+| **Rui, Gravar** (4ª aba) | À esquerda, vestidas e bolsa, só Raras e Lendárias acesas. À direita, os poderes do Livro que servem na peça, o número, e o preço | Peça, poder, "Gravar". **3** |
+| **Livro** (Gravar sem peça escolhida) | Todos os poderes. Os que faltam, cinza, com o que fazem | Tocar lê. **1** |
+| **Desmanchar** | A Lendária diz "Guarda: Estouro em cadeia" ou "Já no Livro, este é melhor" | Peça, "Desmanchar", confirmar. **3** |
+| **Na bolsa** | O poder por extenso, em laranja, com a faixa. O que não serve à barra, cinza, com o motivo | – |
+| **Árvore** | Abas novas: Brasa e Frio | Nó, "Escrever". **2** |
+| **Na luta** | O botão da Ultimate | **1** |
+
+| Quando | O jogo diz |
+|---|---|
+| Primeira Lendária no chão | "Lendária. O poder dela muda uma habilidade." |
+| Primeira visita a Rui com uma na bolsa | "Desmanche-a e o poder fica no Livro. Depois, grave onde quiser." |
+| Ofício aprendido | "Sete segundos. Esteja no meio deles no último." |
+| Primeiro Tenebrário | "Sete golpes, sete velas. O oitavo apaga-as." |
+| Sem poder no Livro | "O Livro está vazio. Desmanche uma Lendária." |
+
+## Casos de canto
+| Se | Então |
+|---|---|
+| Save antigo, com Lendária sem poder | Fica igual e aceita Gravar |
+| Save antigo, com cidades já tomadas | Uma escolha por cidade espera no Santuário do mosteiro, no Poder da peça mais forte que ele veste |
+| Prêmio com a bolsa cheia | Vai direto para o baú |
+| Trocar de peça com um poder a meio (vela, marca) | O que já saiu acaba com o poder antigo; o próximo usa o novo |
+| Tirar a habilidade da barra | O poder dorme e a peça diz porquê |
+| Poder que faz cair gente que faz cair gente | Um salto só; no máximo 4 estouros por segundo |
+| Peça trancada ou vestida | Pode gravar-se; não se desmancha |
+| Poder grava-se a si próprio | Só se o do Livro for melhor; senão "Já está aqui" |
+| Vence a cidade durante a contagem | As velas apagam-se sem ferir; a recarga começa |
+
+## Conta: as builds e o que quebra
+Seis builds jogam-se nesta etapa, todas com o Ofício, a única Ultimate que há. **É conta; quem confirma é o piloto.** 100% é o meio das seis, vestidas com o melhor.
+<!-- BUILDS2 -->
+| Build | Vilar tomada | Vale tomado | Três horas depois | Num só, em cinco (no fim) | Aguenta (no fim) | Arma e poderes que a servem no fim |
+|---|---|---|---|---|---|---|
+| Fogueira | 100% | 89% | 91% | 83%, 99% | 99% | Voz do Abismo; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Lâmina de gelo | 98% | 98% | 101% | 95%, 106% | 107% | Duas Penas; Lâmina larga, Terceira badalada, Vento de volta, Estouro em cadeia, Passo de claustro, Ferro preso |
+| Fila gelada | 100% | 99% | 105% | 110%, 100% | 101% | Báculo do Abade; Lâmina larga, Mão que marca, Ordem que rende, Estouro em cadeia, Cinza quente, Fila sem fim |
+| Ossada | 95% | 97% | 101% | 105%, 98% | 98% | Cajado da Campainha; Estouro em cadeia, Lâmina larga, Ferro preso, Mão que marca, Ordem que rende, Cinza quente |
+| Coveiro | 102% | 110% | 107% | 115%, 100% | 113% | Pá de Coveiro; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Ofício de trevas | 103% | 106% | 101% | 90%, 112% | 94% | Tenebrário de Finados; Brasa funda, Cera nova, Terra faminta, Terceira badalada, Ferro preso, Passo de claustro |
+<!-- FIM BUILDS2 -->
+
+<!-- PIOR2 -->
+| Ponto do jogo | O que se procurou | Pior achada | Contra a melhor das seis | Menos dano, com Guarda | Cura / perda: sem poção, com poção | Passa? |
+|---|---|---|---|---|---|---|
+| Vilar tomada | Dano num só | Mão Fria, Toque de avançar, Apagar, Cova antiga, Estalar ossos; Pá de Coveiro de fogo; À frente deles | 111% | 22% | 0%, 11% | sim |
+| Vilar tomada | Dano em cinco | Pira, Sopro frio, Vela posta, Toque de avançar, Estalar ossos; Tenebrário de Finados de fogo; Estouro em cadeia | 116% | 10% | 0%, 10% | sim |
+| Vilar tomada | Ficar de pé | Mão Fria, Estilhaço de osso, Vela posta, Toque de avançar, Cortejo; Pá de Coveiro de fogo; Ninguém cai sozinho | 107% | 24% | 14%, 30% | sim |
+| Vilar tomada | Dano e defesa ao mesmo tempo | Pira, Estalar ossos, Toque de avançar, Sopro frio, Cova antiga; Pá de Coveiro de fogo; Estouro em cadeia | 114% | 25% | 12%, 27% | sim |
+| Vale tomado | Dano num só | Pira, Estilhaço de osso, Apagar, Toque de avançar, Estalar ossos; Pá de Coveiro de fogo; Mão que marca, Ferro preso, Terceira badalada | 111% | 24% | 0%, 12% | sim |
+| Vale tomado | Dano em cinco | Pira, Estilhaço de osso, Sopro frio, Apagar, Estalar ossos; Tenebrário de Finados; Cera nova, Passo de claustro, Estouro em cadeia | 135% | 14% | 0%, 10% | sim |
+| Vale tomado | Ficar de pé | Mão Fria, Sopro frio, Toque de avançar, Cortejo, Estalar ossos; Pá de Coveiro; Ninguém cai sozinho, Passo de claustro, Terceira badalada | 114% | 31% | 16%, 35% | sim |
+| Vale tomado | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso, Sopro frio, Apagar, Estalar ossos; Pá de Coveiro de fogo; Brasa funda, Passo de claustro, Estouro em cadeia | 121% | 31% | 14%, 31% | sim |
+| Três horas depois | Dano num só | Pira, Estilhaço de osso, Estalar ossos, Apagar, Toque de avançar; Pá de Coveiro de fogo; Terceira badalada, Passo de claustro, Brasa funda, Mão que marca, Ferro preso, Terra faminta | 113% | 24% | 0%, 12% | sim |
+| Três horas depois | Dano em cinco | Pira, Estalar ossos, Sopro frio, Estilhaço de osso, Apagar; Tenebrário de Finados de fogo; Brasa funda, Passo de claustro, Estouro em cadeia, Cera nova, Ferro preso, Vento de volta | 141% | 16% | 0%, 10% | sim |
+| Três horas depois | Ficar de pé | Mão Fria, Cortejo, Toque de avançar, Estalar ossos, Estilhaço de osso; Pá de Coveiro; Terceira badalada, Terra faminta, Ninguém cai sozinho, À frente deles, Passo de claustro, Fila sem fim | 120% | 31% | 17%, 39% | sim |
+| Três horas depois | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso, Sopro frio, Estalar ossos, Apagar; Pá de Coveiro de fogo; Brasa funda, Passo de claustro, Estouro em cadeia, Ninguém cai sozinho, Ferro preso, Vento de volta | 123% | 30% | 14%, 31% | sim |
+
+Quanto a pior combinação perde quando se tira cada coisa:
+
+| No fim da etapa | Tudo | Sem a Ultimate | Sem lendários |
+|---|---|---|---|
+| Dano num só | 100% | 87% | 90% |
+| Dano em cinco | 100% | 100% | 83% |
+| Ficar de pé | 100% | 103% | 98% |
+| Dano e defesa ao mesmo tempo | 100% | 101% | 92% |
+<!-- FIM PIOR2 -->
+
+**O que mudou desde a B3.** A pior passa a melhor build em **41%**; na B3 passava em 8%, e o teto é 50%.
+- **Não é a Ultimate:** tirá-la quase não mexe em grupo, e tira 13% num só. Os lendários valem 17%.
+- **É o gelo com a Pira:** o Sopro congela, e Estalar e Estilhaço saem críticos em quem está parado. É a sinergia prometida, com quatro habilidades de ferir na barra e nenhuma de defesa; de longe, sem Guarda, leva só 16% menos dano. Passa, mas é a primeira a medir com o piloto.
+- **Corrigi duas peças.** *Brasa funda* servia às seis builds: baixou de 2 a 3,5 para 1,2 a 2 por segundo, e já não é obrigatória. A *Vela posta* feria pouco para o que custa: subiu de 6 a 8 para 7 a 11.
+- **Se o piloto passar do teto,** desce primeiro *Cera nova*, para 1 a 2 velas; depois, *Estouro em cadeia*, para 30 a 50%.
+- **A mais fraca é a Fogueira,** com 89 a 100%: dentro da faixa, e a vigiar.
+
+## Por onde se faz
+Cada passo joga-se sozinho.
+
+**Duas entregas (Diretor):** 2a = passos 1, 2, 3 e 6, os Lendários e a Ultimate; 2b = passos 4, 5, 7 e 8. Na 2a, poder que mexe em habilidade ou arma ainda por fazer não cai nem aparece nos prêmios.
+
+| # | Passo | O jogador nota |
+|---|---|---|
+| 1 | Peças do chão para o baú; teto de nível 12 | Nada bom se perde |
+| 2 | Lendárias com poder; prêmio de cidade; 1ª leva, os 14. São 14 peças novas de efeito | A cidade dá uma peça que muda um botão |
+| 3 | Livro, aba Gravar, save antigo | Leva o poder de uma peça para outra |
+| 4 | Sopro frio, Congelamento, Sangramento, aba Frio | Congela, e parte o gelo com o Estalar |
+| 5 | Vela posta e Apagar, aba Brasa | Acende muitos e apaga de uma vez |
+| 6 | Ofício de trevas, com o botão | A hora grande |
+| 7 | Tenebrário | Uma arma que conta até sete |
+| 8 | 2ª leva, 11 poderes e mais 6 peças de efeito; linhas de fogo, frio, Vulnerável, Área e Duração; variações novas do Estilhaço, Estalar, Avançar e Cortejo | Mais escolha |
+
+**Se não couber, corta-se por esta ordem:** a 2ª leva; as linhas de Área e Duração; as variações do passo 8, menos as do Estilhaço; as passivas novas. **Não se corta:** o prêmio de cidade, o Livro, Gravar, o Ofício. Se faltar muito, o passo 7 sai inteiro para a 2v, com a Varinha.
+
+## Está pronto quando (sim ou não)
+1. Tomar o Casal mostra 3 Lendárias com os poderes escritos em Lendários, 3, e só uma entra na bolsa.
+2. Toda Lendária que cai traz um poder da tabela, com número dentro da faixa.
+3. Com *Estouro em cadeia* vestido, quem cai pelo Estalar estoura; sem ele, não.
+4. Desmanchar uma Lendária põe o poder no Livro; gravar numa Rara de Poder 30 gasta 450 de ouro e 6 de Ferro, e o poder continua no Livro.
+5. Desmanchar uma Rara gravada dá o Ferro de uma Rara.
+6. O Sopro em quem já tem Lentidão congela; Estalar ao lado parte o gelo e fere os vizinhos.
+7. Numa foto sem cor, distinguem-se Sangramento, Queimadura e Congelamento; em nenhuma há vermelho no corpo.
+8. Apagar com 3 pessoas a arder fere as 3 e devolve 24 de mana; com nenhuma, não gasta a recarga.
+9. O Tenebrário tem tantas chamas acesas quantos golpes acertou, e o golpe depois da sétima apaga todas.
+10. O Ofício fere 7 vezes, volta 60 s depois da última vela com qualquer peça vestida, e nunca tira mais de 20% da vida de um chefe.
+11. Pessoa sem arma no meio do Sopro, da Vela e do Ofício acaba com a vida inteira e sem estado.
+12. Um save da B3 abre com as mesmas peças e uma escolha de Lendário por cidade tomada.
+13. O piloto fecha o vale com as seis builds, com 0,2 a 1,5 mortes por vale, e entre a mais rápida e a mais lenta há no máximo 40% de tempo.
+14. O piloto acaba a jornada com 2 a 5 poderes vestidos; com mais 40 minutos, em mais de metade das jornadas já gravou um.
+
+## O que não faz
+- Não há Únicos, joias, Essências de raio e podridão, nem segunda Ultimate: etapa 3 em diante.
+- Não há poder escondido: o que não caiu lê-se no Livro.
+- Nenhum inimigo sobe para compensar poder nosso.
+
+## Com quem se liga
+Com [equipamentos](equipamentos.md) pela raridade; com [ouro e mosteiro](ouro-e-mosteiro.md) pelo Ferreiro e pelo baú; com [árvore](arvore.md) pelas habilidades; com [elementos](elementos.md) pelos estados; com [combate](combate.md) pela conta e pelos tetos.
+Dados: [lendários](dados/comum/jogo/lendarios.json), [poderes](dados/necromante/poderes.json), [poderes comuns](dados/comum/poderes.json).

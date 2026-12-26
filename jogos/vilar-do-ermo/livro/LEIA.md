@@ -20,6 +20,7 @@ Fonte única do que é do jogador: classes, armas, armaduras, joias, atributos, 
 |---|---|---|
 | Encaixes, raridade, Poder, lendários, únicos | [equipamentos](equipamentos.md) | `<classe>/poderes`, `<classe>/unicos`, `comum/poderes`, `comum/jogo/pecas` |
 | Ouro, Ferro, mercadora, Ferreiro, bolsa e baú | [ouro e mosteiro](ouro-e-mosteiro.md) | `comum/jogo/ouro` |
+| Lendários, Gravar, Livro de poderes, e o que entra na etapa 2 | [lendários e Ultimate](lendarios-e-ultimate.md) | `comum/jogo/lendarios` |
 | As quatro classes de arma de cada classe, o golpe de cada tipo, a mão esquerda, as pegas | [armas](armas.md) | `<classe>/armas`, `comum/pegas`, `comum/elemento_da_arma` |
 | As armaduras e as famílias de peça | [armaduras](armaduras.md) | `<classe>/armaduras` |
 | Anéis e amuleto | [joias](joias.md) | `comum/jogo/joias` |
@@ -47,15 +48,15 @@ Fora do livro, cada um com o seu dono:
 ## Em que pé está
 | Já no jogo | Desenhado, com números | Ideia, em uma página |
 |---|---|---|
-| 6 famílias de peça, Avançar, Estalar, Cortejo, Estilhaço, árvore da etapa 1; vida, mana, poção e esquiva | **Fechado para a B1b:** tiro do Cajado, Guarda, linhas, raridades, ficha. Todo o Necromante; o Cavaleiro da Morte; estados, crítico, Ultimates | Bruxa das Águas, Bruxa do Fogo, Clérigo Sombrio, Caçador Sombrio |
+| 6 famílias de peça, Avançar, Estalar, Cortejo, Estilhaço, árvore da etapa 1; vida, mana, poção e esquiva | **Fechado para a B1b:** tiro do Cajado, Guarda, linhas, raridades, ficha. **Fechado para a etapa 2:** lendários, Gravar, Sopro, Vela, Apagar, Tenebrário, Ofício de trevas. Todo o Necromante; o Cavaleiro da Morte; estados, crítico, Ultimates | Bruxa das Águas, Bruxa do Fogo, Clérigo Sombrio, Caçador Sombrio |
 
 Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada uma: `../builds.md`, 6.1).
 
 ## Ferramentas
 - `python3 livro/conferir.py`: acusa erro nos catálogos e nos capítulos. Só se entrega sem erro.
 - `python3 livro/tabelas.py`: refaz as tabelas dos capítulos a partir dos catálogos.
-- `python3 livro/simular.py`: dano de cada build e a procura do que quebra. Com `--grava`, escreve em `combate.md`.
-- `python3 livro/economia.py`: conta o ouro e o Ferro de uma jornada e acusa o que sair da meta. Com `--grava`, escreve em `ouro-e-mosteiro.md`.
+- `python3 livro/simular.py`: dano de cada build e a procura do que quebra. Com `--grava`, escreve em `combate.md`. Com `--etapa2`, só com o que a etapa 2 tem (demora uns 15 minutos).
+- `python3 livro/economia.py`: conta o ouro e o Ferro de uma jornada e acusa o que sair da meta. Com `--grava`, escreve em `ouro-e-mosteiro.md` e `lendarios-e-ultimate.md`.
 
 **Classe nova:** uma pasta nova em `dados/`, com o molde de `classes.md`. Nada do que é das outras muda.
 

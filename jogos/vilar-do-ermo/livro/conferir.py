@@ -189,7 +189,7 @@ def linhas_e_ficha():
         for k, x in catalogo(c, "armas").items():
             if x.get("tiro"): v = f"{x['golpe']['combo'][0]:g}".replace(".", ","); ver(v + " no centro" in x["efeito"] and f"| {v} vez o dano base" in (AQUI / "armas.md").read_text(), c, k, "o texto não diz o dano do tiro que está nos dados:", v)
 # ================= capítulos
-CAP = "LEIA classes ouro-e-mosteiro equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
+CAP = "LEIA classes ouro-e-mosteiro lendarios-e-ultimate equipamentos armas armaduras joias atributos elementos arvore sinergia combate".split()
 PARTES = ("**O que é.**", "**Para que serve.**", "## Decidido", "## O que não faz", "## Com quem se liga")
 VELHOS = r"\b(Glosas?|Votos?|Letras? dobradas?|Descobert[oa]s?|Gelad[oa]s?|Em chamas|Mofo|Golpe cheio|Punho|Fôlego|supremas?|[Cc]alor|[Cc]olher|[Cc]olhe|[Rr]ubricas?|Scriptorium|Transbordo|Tinta|Simples|Marcad[oa]|Lavrad[oa]|Relíquia|[Ii]nvernos?|Vigílias|Necrológio|Dobre|Chão frio|[Ee]mprestados?|[Ss]elos?|Saber|Vigor)\b"
 TROCADOS = r"(Meia-lua de São Miguel|Do sineiro|de centeio|de caixão|Candeia de adro|Crina Preta|Relicário de prata|Quarenta e Um Nós|Coveiro Velho|Quarenta e uma vozes|último dos quarenta|uma geração depois)"
@@ -225,7 +225,7 @@ def capitulos():
         s = p.read_text(); limpo = re.sub(r"<!-- (\w+) -->.*?<!-- FIM \1 -->", "", s, flags=re.S)
         if n not in ("LEIA", "classes"):
             for q in PARTES: ver(q in s, n + ".md", "sem a parte", q)
-        ver(len(limpo) <= (13000 if n == "ouro-e-mosteiro" else 11000 if n in ("LEIA", "classes", "combate") else 8000), n + ".md", "passou do tamanho:", len(limpo))
+        ver(len(limpo) <= (13000 if n in ("ouro-e-mosteiro", "lendarios-e-ultimate") else 11000 if n in ("LEIA", "classes", "combate") else 8000), n + ".md", "passou do tamanho:", len(limpo))
         corpo = limpo.split("<!-- GLOSSARIO -->")[0]
         for x in re.finditer(VELHOS, corpo): ver(False, n + ".md", "nome antigo:", x.group(0), "|", corpo[max(0, x.start() - 30):x.end() + 20].replace("\n", " "))
         for l in re.findall(r"\]\(([^)#]+)\)", s):
@@ -238,11 +238,30 @@ def capitulos():
                 if re.search(r"\d", t):
                     if frase.get(t, n) != n: ver(False, "a mesma regra em", frase[t] + ".md e", n + ".md:", t)
                     frase.setdefault(t, n)
+def etapa_2():
+    "lendarios.json contra os poderes, a árvore, as builds, o que se escreve no capítulo e nos critérios de builds.md"
+    L, H, A, W, B = jogo("lendarios"), *(catalogo("necromante", n) for n in ("habilidades", "arvore", "armas", "builds")); P = {**comum("poderes")["itens"], **catalogo("necromante", "poderes")}
+    um, dois = L["entrada"]["primeira"], L["entrada"]["segunda"]; g = L["gravar"]; u = COMB["ultimate"]; s = (AQUI / "lendarios-e-ultimate.md").read_text(); b_ = (AQUI.parent / "builds.md").read_text()
+    ver(sorted(um + dois) == sorted(k for k, x in P.items() if x["leva"] == 2), "lendarios.json: as duas entradas não são os poderes de leva 2")
+    oferta = L["cidade"]["primeira_oferta"]["necromante"]; ver(set(oferta) <= set(um) and len(oferta) == L["cidade"]["escolhe_1_de"], "a primeira oferta não está na primeira entrada")
+    for k in oferta: ver(P[k]["nome"] in s, "o capítulo não diz a primeira oferta:", P[k]["nome"])
+    ver(all(any(P[k]["vai_em"] in (v, "qualquer") for k in um) for v in PEC["vai_em"]), "a primeira entrada não serve a todas as peças")
+    preco = f"{g['ouro_por_10']} de ouro e {g['ferro_por_10']} de Ferro a cada 10 de Poder"
+    for n, t in (("lendarios-e-ultimate.md", s), ("builds.md", b_)): ver(preco in t, n, "não diz o preço de Gravar que está nos dados:", preco)
+    for n, t in (("lendarios-e-ultimate.md", s), ("builds.md", b_)): ver(f"mais de {u['teto_por_uso_em_chefe_pct']}% da vida de um chefe" in t and f"{u['recarga_s']} s depois" in t, n, "não diz a recarga ou o teto da Ultimate que está nos dados")
+    crit = re.findall(r"^\d+\. ", s.split("## Está pronto quando")[1].split("\n## ")[0], flags=re.M); ver(len(crit) <= 14, "lendarios-e-ultimate.md tem", len(crit), "critérios, e o máximo é 14")
+    of = H["oficio_de_trevas"]; ver(EST["itens"][of["ultima"]["estado"]]["leva"] <= 2, "a última vela põe um estado que ainda não existe:", of["ultima"]["estado"])
+    seis = {k: b["na_etapa_2"] for k, b in B.items() if "na_etapa_2" in b}; ver({k for k, b in B.items() if b["leva"] <= 2} <= set(seis), "build da etapa 2 sem a barra dela")
+    for k, x in seis.items():
+        for h, v in {**x["habilidades"], **x["ultimate"]}.items(): ver(h in A and v in H[h]["letras"] and max(A[h]["leva"], A[v]["leva"]) <= 2, k, "na etapa 2 usa o que ainda não existe:", h, v)
+        ver(len(x["habilidades"]) == 4 and W[x["arma"]]["leva"] <= 2, k, "na etapa 2 não tem 4 habilidades, ou a arma ainda não existe")
 def em_dia():
     import economia, tabelas
-    ruim, T = economia.main(cala=True); s = (AQUI / "ouro-e-mosteiro.md").read_text()
+    ruim, T = economia.main(cala=True)
     for r in ruim: ver(False, "economia:", r)
-    for a, t in T.items(): ver(f"<!-- {a} -->\n{t}\n<!-- FIM {a} -->" in s, "ouro-e-mosteiro.md: tabela velha. Rode livro/economia.py --grava")
+    for cap, quais in economia.ONDE.items():
+        s = (AQUI / cap).read_text()
+        for a in quais: ver(f"<!-- {a} -->\n{T[a]}\n<!-- FIM {a} -->" in s, cap + ": tabela velha. Rode livro/economia.py --grava")
     for n in tabelas.BLOCOS: ver((AQUI / (n + ".md")).read_text() == tabelas.novo(n), n + ".md: tabela velha. Rode livro/tabelas.py")
 if __name__ == "__main__":
     quais = [c for c in classes() if c in sys.argv] or classes()
@@ -250,7 +269,7 @@ if __name__ == "__main__":
         try: classe(c)
         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
     if quais == classes() and not erros:
-        entre(); linhas_e_ficha(); historia(); capitulos()
+        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2()
         if not erros: em_dia()
     for a in avisos: print("aviso:", a)
     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")

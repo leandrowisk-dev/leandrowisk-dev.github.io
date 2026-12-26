@@ -21,8 +21,8 @@
 | **Lentidão** | arma e Essência de frio, Sopro frio, Chão de vidro, Pegada fria, Vala comum, Essência de frio (poder), Passagem fechada (poder) | Mó de ossos, Drenar, Rasto de cera, Foice (arma), Geada que passa (poder) |
 | **Congelamento** | Sopro frio, Noite branca | Estalar ossos, Estilhaço de osso, Pá (arma), Foice de corrente (arma), Geada que passa (poder) |
 | **Paralisia** | arma e Essência de raio, Corrente do livro, Dia de ira, Essência de raio (poder) | Estilhaço de osso, Mó de ossos, Calar |
-| **Atordoamento** | Costelas da terra, Vala aberta, Chão de vidro, Ossário de pé, Pá (arma), Terra na boca (poder) | Bolor, Cinza nos olhos, Gelo de poço (poder) |
-| **Medo** | Calar, Ofício de trevas, Grimório (arma), Grimório dos gritos (arma) | Costelas da terra, Chão de vidro, Varinha de três pontas (arma) |
+| **Atordoamento** | Costelas da terra, Vala aberta, Chão de vidro, Ofício de trevas, Ossário de pé, Pá (arma), Terra na boca (poder) | Bolor, Cinza nos olhos, Gelo de poço (poder) |
+| **Medo** | Calar, Grimório (arma), Grimório dos gritos (arma) | Costelas da terra, Chão de vidro, Varinha de três pontas (arma) |
 | **Fraqueza** | Drenar, Cinza nos olhos | Ceifa geral, Pá (arma), Grimório dos gritos (arma) |
 | **Vulnerável** | Alcunha, Varinha (arma), Alcunha dobrada (poder) | Dia de ira, Cajado (arma), Ferro preso (poder) |
 | **Corpo no chão** | Cova antiga, Vala comum, Pá (arma), Maré (poder) | Cortejo, Estalar ossos, De cova a cova, Vala comum, Ossário de pé, Candeia (arma), Dois de uma vez (poder), Terra faminta (poder), Pão repartido (poder), Pavio curto (poder), Terra solta (poder) |
