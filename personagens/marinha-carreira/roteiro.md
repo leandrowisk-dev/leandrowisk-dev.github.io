@@ -43,7 +43,7 @@ Marinha Carreira, "a Poeira" — moça de recados, 25 anos, 1,58 m, magra, perna
 
 ## Como luta
 Não enfrenta os lacaios: dá a volta por fora, a correr, e vai direta ao Venâncio, com os olhos no livro que ele leva à cintura. Um
-golpe curto e rápido com a faca, de baixo para o lado (0,40 s), e afasta-se antes da resposta para tentar por outro ângulo. Só é
+golpe curto e rápido com a faca, de baixo para o lado (0,53 s), e afasta-se antes da resposta para tentar por outro ângulo. Só é
 perigosa solta. Encurralada, golpeia sem mira, à procura da aberta.
 
 ## Histórico de correções

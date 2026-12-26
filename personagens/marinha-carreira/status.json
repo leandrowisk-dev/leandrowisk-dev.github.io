@@ -32,10 +32,17 @@
     },
     "revisor": {
       "inicio": "2026-12-26T03:59:42+00:00",
-      "estado": "em_andamento",
-      "nota": "Segunda rodada: a queda"
+      "estado": "concluido",
+      "nota": "Aprovada na segunda rodada",
+      "fim": "2026-12-26T04:02:50+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-26T04:02:50+00:00",
+      "fim": "2026-12-26T04:02:50+00:00",
+      "estado": "aprovado",
+      "nota": "Aprovada pelo Diretor"
     }
   },
-  "atualizado": "2026-12-26T03:59:42+00:00",
+  "atualizado": "2026-12-26T04:02:50+00:00",
   "rodada": 3
 }

@@ -70,3 +70,47 @@ Entregar os quatro arquivos, os dois GIFs da `death`, `quadros_42.png`, `rig_tes
 
 ### Para fechar a rodada 2
 Vejo a `death` do 18 ao 56 nas duas versões, também com a saia ferrugem escura, e confiro que o resto não mudou.
+
+## Rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO
+
+As três correções da `death` estão resolvidas nas duas versões, e nada do que estava aprovado mudou.
+
+### Inspeção do modelo
+Inspetor sem problemas na cheia: 17 246 triângulos, 1,586 m.
+
+Comparação dos quatro arquivos com os do commit f942b3d:
+
+- **`.glb`, cheia e leve:** malha, normais, UV, pesos, ossos, material e imagens iguais; as outras seis ações iguais bit a bit.
+- **`.fbx`, cheia e leve:** vértices, UV, pesos, imagens e as curvas das outras seis ações iguais. Os quadros batem com o `.glb` até 0,003 mm.
+- **`death`:** mudaram só sete ossos de pano e trança (`sec_tranca_1/2`, os quatro `sec_ponta_*` e `sec_saia_FE`), do 21 em diante. O corpo é o mesmo.
+
+### Checklist
+| Item | Status | Observação |
+|---|---|---|
+| Correção 1, trança no chão | ✅ | do 37 ao 56 nenhum ponto abaixo do chão, nas duas versões. Fica pousada ao lado da cabeça, com o fio claro à vista de 0°, 45° e 90° na leve |
+| Correção 2, joelho na saia | ✅ | mancha de calça de oito lados: até 5 cm² na cheia e 9 na leve, só do 32 ao 35 (eram 166 e 112, até o fim). Do 36 em diante, zero nos quadros medidos. Com a ferrugem escura não aparece |
+| Correção 3, no fim | ✅ | a esquerda assenta na saia e a direita toca o chão: 9 e 3 mm na cheia, 10 e 1 na leve. Já não há espetos no ar |
+| Correção 3, de gatas | ✅ | a ponta da trança passa abaixo do topo do canudo no 26 e continua a descer. As pontas da capinha também descem até encostar |
+| Trança contra o resto | ✅ | do 18 ao 56 não atravessa cabeça, manga, mão, capinha, saia nem canudo (três quartos de baixo; a raiz não foi medida) |
+| Movimento | ✅ | nada salta: trança e pontas caem com atraso, assentam no 45 e param |
+
+### Os pontos fracos declarados
+| Ponto | Nota-se no jogo? |
+|---|---|
+| Trança e pontas no ar, 21 a 25 | Vê-se, mas lê-se como o embalo da queda: dura cinco quadros e já vem a descer. Aceito |
+| Bico na dobra da ponta esquerda, 28 a 37 | Só de perto, na cheia, a 45° e 90°. No tamanho do jogo parece a dobra do pano na cintura |
+| Meio da ponta direita, 6 a 9 cm acima do chão | Não. Desce da cintura até o chão e parece pano estendido |
+| Calça à vista, 33 a 35 | Não: poucos pixels, durante três quadros |
+
+### Correções obrigatórias
+Nenhuma.
+
+### Observações menores (não bloqueiam)
+1. **[Animador] `death`, fim:** a ponta esquerda roça a saia onde pousa. Não se vê a 42°.
+2. As nove menores da rodada 1 não foram reavaliadas e continuam em aberto.
+
+**O que olhei.** `death` do 18 ao 56, todos os quadros, seis lados a 42°, nas duas versões. De perto, na cheia, os quadros 28, 33, 37 e 56, de cinco lados. No tamanho do jogo, com a saia ferrugem escura e o chão de terra, seis quadros da leve.
+
+**Não verifiquei:** o mesmo da rodada 1 (Godot e Unity, misturas entre ações, física de mola, os GIFs entregues). A ferrugem escura só foi vista na leve.
