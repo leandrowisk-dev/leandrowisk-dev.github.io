@@ -18,6 +18,8 @@ Decisão do Game designer, 25/12/2026. Fecha [`inventario.md`](inventario.md) co
 
 ---
 
+> **ORDEM QUE VALE (2026-12-26):** a de `d4/mapa.md`, feita com o Diablo 4 estudado por completo. 0 Gravar no vale → 1 golpe que limpa e herói seguro → 2 hordas → 3 árvore livre e telas novas → 4 jogo sem fim → 5 a roda fecha → 6 primeira expansão → 7 jogar com outros. As ordens mais abaixo, neste arquivo, ficam só como história.
+
 ## 1. O jogo numa página
 
 **Numa frase:** você é o necromante que toma o vale com um exército de mortos e fica mais forte com o que tira dele, enquanto a resistência se reorganiza para retomar tudo.

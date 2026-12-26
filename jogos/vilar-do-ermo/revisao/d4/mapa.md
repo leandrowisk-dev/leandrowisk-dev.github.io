@@ -1,0 +1,67 @@
+# O mapa do Diablo 4, e o plano que sai dele
+
+Diretor, 2026-12-26. Junta as quatro partes desta pasta: `1-luta.md`, `2-itens-e-poder.md`, `3-mundo-e-atividades.md`, `4-tela-gente-e-tempo.md`. **Onde este mapa e um documento antigo discordam, vale este mapa.** Tudo veio de leitura e de contas sobre os nossos dados. O que é meta é palpite até o piloto medir.
+
+## A roda inteira
+```
+ grupo misturado -> golpe que limpa -> corpos (mais poder) + peça com luz e som
+        ^                                                  |
+        |                                                  v
+ três coisas para fazer, <- dificuldade maior <- build mais forte (árvore + peça + mestre)
+ cada uma com prêmio só dela
+```
+**No Vilar hoje quebram quatro elos:** o golpe não limpa, a peça deixa de melhorar em minutos, não há dificuldade acima do vale e nada diz "e agora?".
+
+## Certo, errado, falta
+| Sistema | Estado | O que se faz |
+|---|---|---|
+| Mana, poção, esquiva, dificuldade à escolha | certo | Fica |
+| Poder que muda regra, desmanchar guarda no Livro, trocar árvore de graça | certo | Fica |
+| Lacaios que se erguem sozinhos | certo | Mais variedade, até 7 |
+| Tomar cidade e resistência | muda | Tomar abre lugares; perder vira Fortaleza com prêmio; a viagem nunca se perde |
+| Golpe em área, corpos, Estalar | errado | Limpa o enxame; explosão paga com corpo |
+| Elite | errado | Poder sorteado e bando próprio |
+| Queda das peças, luz e som | errado | Menos peças, melhores; quatro degraus de sinal |
+| Interface | errado | Refeita: luta limpa, um só Livro com abas |
+| Ensino | errado | 6 frases no máximo nos 10 primeiros minutos |
+| Lugar onde o herói mora | errado | Três heróis e código de cópia |
+| Horda | falta | Degraus de 14, 24 e 40 vivos |
+| Tormento, nível 30, linha maior, "+1 grau" | falta | Junto da atividade sem fim |
+| Ondas, círculos, Encomendas, porão, masmorra, Covil, Maré sempre ligada | falta | Etapas 4 e 5 |
+| Segunda barra que sobe sempre | falta | Páginas de mestre com selos |
+| Minimapa, três coisas para fazer, Plano da noite | falta | Etapa 3; o Plano, na 5 |
+| Outra classe, outra região | falta | Prova do encaixe antes de desenhar |
+| Outras pessoas | falta | Depois de o jogo sozinho segurar gente |
+
+## Onde as partes se chocavam, e o que decidi
+1. **Horda ou golpe primeiro?** O golpe. 40 inimigos com o golpe de hoje dariam luta lenta. Um só impacto por golpe (hoje pausa e treme por alvo) vem antes de tudo.
+2. **Tormento.** Sai do fim da fila e entra com as Ondas: sem peça melhor, repetir não tem motivo.
+3. **Círculos ou Ondas?** Os dois na mesma etapa, círculos primeiro: os objetivos deles são as peças das Ondas, do porão e da masmorra.
+4. **Encomendas** precisam da lista de missões (etapa 3) e de coisas para contar (etapa 4): ficam na 5.
+5. **Marcha dos sinos** funde-se com o ataque da resistência. Um ataque a cada 20 a 25 min, opcional.
+6. **Papel a mais.** 8 dos 11 eventos, casas de serra, Cadernos e assembleia congelam. Os temas ficam como roupa da Maré e dos círculos.
+7. **Corredor de masmorra:** 4 m, por causa do exército. O 2,4 de `resistencia.md` cai.
+8. **"Pelo menos 20 min livres por hora"** cai. A meta é nunca faltar o que fazer a 60 s dali.
+9. **Dados que não se misturam:** a cidade tomada é do herói (e do grupo); a estrada será de todos.
+10. **Suprema:** nível 6 nos dados e 8 no livro. Fica o que a árvore livre disser.
+
+## Etapas
+Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
+
+| # | Etapa | O que entra | Pronto quando |
+|---|---|---|---|
+| 0 | **Gravar no vale** (em curso) | O que já está a ser feito | Testes a zero e metas de `gravar-no-vale.md` |
+| 1 | **Golpe que limpa e herói seguro** | Um impacto por golpe; estouro derruba o enxame; Estilhaço atravessa 4 ou 5; 12 a 15 corpos; Estalar usa corpo, sem mana; Puxada; aviso de perigo nunca cortado pelo som; três heróis e código de cópia | 4 alvos por golpe (hoje 1,29, medida antiga); o herói volta pelo código em menos de 1 min |
+| 2 | **Hordas** | 14, 24 e 40 vivos conforme a prova `horda/`; bandos com papéis; 24 postos no campo; elites com 4 poderes e bando; 0,5 s sem levar golpe baixa para 0,25; nova conta de peça, ouro e experiência; luz e som da queda; ataque a cada 20 a 25 min e viagem que não se perde; Normal e Coveiro afinados aqui | Fora da estrada, inimigo em 15 s ou menos, 9 vezes em 10; celular a aguentar na medida da prova |
+| 3 | **Árvore livre e telas novas** | Estilo que o usuário escolher; Livro com abas; minimapa; três coisas para fazer com prêmio à vista; ensino refeito; linha "+1 grau"; Varinha | Qualquer tela em 2 toques, qualquer ação em 3 |
+| 4 | **Jogo sem fim** | Círculos; Ondas no adro; Tormento 1 a 3; nível 30; linha maior; lista de prêmios por chefe; recorde | Uma hora depois do vale, peça nova a cada 15 min |
+| 5 | **A roda fecha** | Encomendas; porão e masmorra; Covil; Maré sempre ligada; Fortaleza retomada; Plano da noite; páginas de mestre com selos; gente nas cidades; anéis e amuleto; mais armas do Necromante | Cada atividade dá algo que nenhuma outra dá; menos de 5 min por hora sem escolha perto |
+| 6 | **Primeira expansão** | Prova do encaixe (classe de cubos, região de um lugar, sem tocar em regra); depois Cavaleiro da Morte e a segunda região | A prova entra só por dados |
+| 7 | **Jogar com outros** | Conta na nuvem; grupo de 2 a 4; mundo partilhado | Servidor pago: só com o usuário |
+
+**Não fazer agora:** Mítico, ancestral, Talismã, transfigurar, conserto, bônus de 5 ou 6 peças, troca livre, bate-papo aberto.
+
+## O que ainda não sabemos
+- Quantos inimigos o celular aguenta: responde a prova `horda/`.
+- Se linha maior, graus e selos furam o teto de 150% (a pior combinação estava em 141%, em papel): simular antes de cada um.
+- Tamanho de grupo, pausa de impacto e tempo entre lutas no Diablo: a Blizzard não publica. As metas são nossas.
