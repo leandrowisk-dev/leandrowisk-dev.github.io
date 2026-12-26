@@ -45,8 +45,18 @@
 7. **A Rara gravada passa a Lendária** na cor e no nome, e fica com as duas linhas que tem. Por dentro guarda que nasceu Rara: vender, desmanchar, melhorar e trocar linha seguem o preço de Rara. Senão Gravar daria Ferro.
 8. **Gravar por cima** manda o poder antigo para o Livro. Nada se perde, por isso não pede confirmação.
 
-**Porque 2 de Ferro, e não 8.** O piloto acaba a jornada com 1 966 de ouro e nenhum Ferro. Com 8, um Gravar no Poder 30 levaria 24: dois terços do que ele traz de Pedralva. O preço está no ouro, que sobra. **O Ferro a zero é o desenho a funcionar:** é ele que faz desmanchar valer mais do que vender. Não mudo nenhum outro preço. O ouro que sobra é o prêmio da última cidade, que o piloto não foi gastar.
+**Decidido em 26/12: gravar 1 a 2 vezes no vale, a primeira ao voltar de Vilar** (6 a 7 minutos). O preço não muda: falta poder no Livro, não Ferro.
+- **Na primeira cidade tomada,** os poderes das duas Lendárias recusadas vão para o Livro, com a sorte mostrada. A tela diz: "Os outros dois ficam no Livro. Rui grava-os numa Rara."
+- **Primeiro uso:** com peça sem poder, poder que sirva e com que pagar, Rui abre uma vez em Gravar, já com os dois escolhidos.
+- **Dados** (`lendarios.json`): `cidade.primeira_ensina_as_outras` = true; `metas.so_grava_do_poder` 20 → 10; `metas.poderes_vestidos_depois_da_jornada` → [3, 4.5].
+- **Cantos:** conta a ordem, não o nome da cidade. Repetido, fica a melhor sorte. Retomada não ensina. Save que já escolheu fica igual; com escolhas em dívida, a primeira ensina.
+- **Pronto quando,** em 32 jornadas do piloto com a visita final, 45% já gravaram ao voltar de Vilar e 75% no vale; média de 1 a 2.
+- **Conta:** 60% e 86% (hoje 7% e 27%). A pior combinação fica em 135% no vale e 141% no fim.
+- **Os 2 000 de ouro** são quase todos de Pedralva, antes da última visita. Não é problema.
+- **Rejeitado:** baixar o preço ou dar Ferro (o Livro segue vazio); ensinar em todas as cidades (1,6 gravações contra 1,5, e a queda perde surpresa); gravar em Mágica (desvaloriza a Rara).
+- **Diablo 4:** [desmanchar guarda o poder](https://news.blizzard.com/en-gb/article/24077223/galvanize-your-legend-in-season-4-loot-reborn); [as masmorras já não o dão](https://diablo4.wiki.fextralife.com/Legendary_Aspects); [gravar custa ouro e material](https://news.blizzard.com/en-us/article/24244466/diablo-iv-patch-notes-2-5). Lá chovem Lendárias; aqui o vale dá 3 ou 4.
 
+A tabela é da regra antiga, até a mudança entrar:
 <!-- GRAVAR -->
 | Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Ferro na mão |
 |---|---|---|---|---|
