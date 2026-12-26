@@ -26,16 +26,16 @@
     },
     "animador": {
       "inicio": "2026-12-26T00:19:18+00:00",
-      "estado": "concluido",
-      "nota": "Sete ações aceites",
-      "fim": "2026-12-26T03:12:26+00:00"
+      "estado": "correcao",
+      "nota": "Queda: trança e saia"
     },
     "revisor": {
       "inicio": "2026-12-26T03:12:26+00:00",
-      "estado": "em_andamento",
-      "nota": "Primeira revisão"
+      "estado": "concluido",
+      "nota": "Só a queda a corrigir",
+      "fim": "2026-12-26T03:24:09+00:00"
     }
   },
-  "atualizado": "2026-12-26T03:12:26+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-26T03:24:09+00:00",
+  "rodada": 3
 }
