@@ -3,7 +3,7 @@
 Medidas em milímetros, salvo indicação. Esquerda e direita são as dele. Frente = -Y, esquerda dele = +X, chão em z 0. Alturas do
 corpo e alcance dos braços são **estimados por proporção**: o Modelador mede o corpo pronto e mantém as folgas. Números de tela são
 calculados para a câmera do jogo (42° fixos, lente 32°, 14 m: ~11 por pixel) e para a prova dura de 64 px (~24 por pixel); o render confirma. Detalhe para máquina: `design.json`.
-**É um tipo repetido:** vários na tela, malha barata, variação por tom e por peça que o jogo liga e desliga.
+**É um tipo repetido:** vários na tela, malha barata, variação só de cor.
 
 ## Conceito visual
 **"A estaca."** Um bloco acolchoado com uma cúpula de ferro em cima, dois pés enterrados e uma haste a prumo ao lado. O corpo é dele; o ferro, a
@@ -55,7 +55,7 @@ Nenhum dos quatro divide com outro a cabeça, o que leva às costas ou a direç�
 | 2 | Calça de lã | 2,5 / 4 | quase justa, com três dobras no tornozelo | — |
 | 3 | **Gibão acolchoado** | **22 no tronco, 15 na manga** / 6 | ver abaixo | seis pares de laços à frente |
 | 4 | **Faixa** | 2,5 / 2 | ver abaixo | nó na anca esquerda |
-| 5 | Touca ou capuz (peça de trocar) | 2 ou 5 / 3 | ver seção 6 | — |
+| 5 | Touca | 2 ou 5 / 3 | ver seção 6 | — |
 | 6 | **Gorro de ferro** | 2 / 8 | ver abaixo | sem correia à vista |
 
 ### Gibão acolchoado (a peça principal)
@@ -75,8 +75,8 @@ Calota de uma chapa só, **205 × 236, 105 de altura, beira nivelada em z 1694**
 A forma é igual à frente e atrás: assim o jogo gira-o 180° e as mossas mudam de lugar (seção 6).
 
 ### Gola: não repetir a fresta
-`cabeca_pano.Gola`, na cor da touca, por dentro da gola do gibão: fundo de 45, entra até 30, pele escondida recuada 6. **Fica na malha base**, com touca ou com capuz.
-**Teste:** cabeça a 40° para cada lado e 25° para baixo, com a touca e com o capuz, em cheia e leve.
+`cabeca_pano.Gola`, na cor da touca, por dentro da gola do gibão: fundo de 45, entra até 30, pele escondida recuada 6. **Fica na malha.**
+**Teste:** cabeça a 40° para cada lado e 25° para baixo, em cheia e leve.
 
 ## 4. O chuço
 Freixo liso, arma de arca, igual para todos. ~1,2 kg (calculado). `s` = distância a partir do pé.
@@ -98,7 +98,7 @@ Equilíbrio em s 1040. Nada pendura.
 | `ferro` | #6F6D69 | gorro, ferro do chuço | emprestado |
 | `freixo` | #8F7350 | haste | |
 | `linho` | #C9BFA6 | gola, ourela, touca | |
-| `burel` | #5E5348 | calça, remendos, capuz | |
+| `burel` | #5E5348 | calça, remendos | |
 | `couro` | #5A4030 | sapatos | |
 | `pele` | #B98A6C | corpo | |
 | `cabelo` | #4A3829 | sobrancelha, barba | |
@@ -119,27 +119,20 @@ Equilíbrio em s 1040. Nada pendura.
 **Contra o plástico:** a costura funda tem de escurecer **na cor**, não só no relevo. **O gorro** só lê como ferro com claros e escuros para refletir; cinza liso é falha.
 
 ## 6. O que varia de um para outro
-O jogo sorteia uma vez, ao nascer. **Nenhuma variação muda a silhueta, o esqueleto ou as ações.**
+O jogo sorteia uma vez, ao nascer. **Um só visual, só cores:** nenhuma peça se liga ou desliga, e a silhueta, o esqueleto e as ações são sempre os mesmos.
 
-**Tom:** multiplica a cor, em valor linear, só dentro do retângulo daquela peça no atlas. O material continua um só.
-| Retângulo | Tons (R; G; B) | Resultado |
-|---|---|---|
-| `tom_gibao` | cru (1; 1; 1) · ferrugem (0,83; 0,46; 0,44) · castanho (0,56; 0,46; 0,42) | #B7A784 · #A8755A · #8D7558 |
-| `tom_ferro` (só o gorro) | limpo (1; 1; 1) · velho (0,82; 0,68; 0,56) | mais escuro e pardo, nunca laranja |
-| `tom_faixa` | Pedralva (1; 1; 1) · Bispo (0,22; 0,95; 0,85) | #93455A · #484353, cinza-carvão. Não é sorteio: a cor diz de quem é o miliciano |
+**Tom:** multiplica a cor, em valor linear, só onde a máscara manda (`garcia-barreiro_mascara.png`, `garcia-barreiro_leve_mascara.png`; a conta está em `materiais.md`). O material continua um só.
+| Peça | Canal da máscara | Tons (R; G; B) | Resultado |
+|---|---|---|---|
+| Gibão | vermelho | cru (1; 1; 1) · ferrugem (0,56; 0,38; 0,33) · castanho (0,37; 0,30; 0,25) · cinza (0,59; 0,67; 0,86) | #B0A186 · #87674F · #705C45 · #8A867D |
+| Calça | verde | burel (1; 1; 1) · ruiva (1,04; 0,77; 0,69) · cinza-clara (1,76; 1,90; 2,02) | #5F5447 · #614A3B · #7C7264 |
+| Touca e atilho | azul | crua (1; 1; 1) · castanha (0,48; 0,34; 0,24) · cinza (0,53; 0,56; 0,67) | #C2B8A0 · #8B7152 · #928E85 |
+| Ferro do gorro | vermelho e verde juntos | limpo (1; 1; 1) · velho (0,60; 0,55; 0,50) | #6F6C66 · #575149, mais escuro, nunca laranja |
 
-**Peças que ligam e desligam:** malhas pequenas no mesmo arquivo, com o mesmo esqueleto, atlas e material.
-| Malha | Regra | Forma |
-|---|---|---|
-| `opc_touca` | touca **ou** capuz, sempre um | linho justo, cobre a orelha, fita debaixo do queixo |
-| `opc_capuz` | touca **ou** capuz | burel de 5; cobre orelha, queixo e pescoço; gola curta de 60 **por dentro** da gola do gibão, para não alargar o ombro |
-| `opc_barba` | com ou sem | castanha, curta, 14 no queixo |
-
-**Mossas:** o jogo gira `sec_gorro` 0° ou 180° à volta do eixo vertical. As ações **não têm chave** nesse osso.
-**Regras:** capuz nunca com gibão castanho: sem a touca, faltaria o ponto claro na cabeça. Dois iguais nunca lado a lado. Escala no jogo de **0,97 a 1,03**, com a velocidade do passo multiplicada pela mesma escala. Início em quadro
+**Regras:** touca castanha nunca com gibão castanho: faltaria o ponto claro na cabeça. Dois iguais nunca lado a lado. Escala no jogo de **0,97 a 1,03**, com a velocidade do passo multiplicada pela mesma escala. Início em quadro
 sorteado; **giro de cabeça de até ±10° só no `idle-loop`, `walk-loop` e `run-loop`**.
-**Conta:** 3 gibões × touca ou capuz, menos o par proibido = 5; × 2 ferros × 2 posições × barba = **40 figuras**.
-**Não varia por sorteio:** faixa, chuço, formato do gorro.
+**Conta:** 4 gibões × 3 calças × 3 toucas × 2 ferros = 72, menos as 6 do par proibido = **66 figuras**.
+**Não varia:** faixa (é a farda), chuço, formato do gorro, rosto.
 
 ## 7. Pose parada: plantado
 Pés afastados **480**, peso igual, joelhos 6°, queixo baixo 6°. A direita segura o chuço cravado no chão; a esquerda, fechada, ao lado da coxa, sem tocar.
@@ -200,10 +193,10 @@ Sem sangue. Ocupa 1,85 × 0,9 m.
 **Volumes rígidos ao deitar:** só o gorro; a cabeça assenta 10 mais alta por causa dele. A barra do gibão, aberta atrás, abre para os lados e cai entre as pernas.
 
 ## 9. Ossos extras e encaixes
-**Três** além dos 52, 55 ao todo: `sec_arma` (mão direita), `sec_faixa` (`Hips`, pontas do nó), `sec_gorro` (`Head`, só para o jogo girar).
+**Seis** além dos 52, 58 ao todo: `sec_arma` (mão direita), `sec_faixa` (`Hips`, pontas do nó) e quatro `sec_barra_*` (`Hips`, folhas da barra do gibão). O gorro vai com `Head`.
 A barra do gibão não precisa de osso: aberta à frente e atrás, cada metade segue a coxa do seu lado, até 60%, e o resto `Hips`.
 **Metas:** perna fora do gibão 0; barra dentro do chão 0; faixa a 2 do gibão ou mais; cotovelo a 60 do tronco ou mais.
-**Encaixes para troca:** cabeça (gorro, touca, capuz), peito (faixa), pernas, pés, arma. Ver `design.json`.
+**Encaixes para troca:** cabeça (gorro, touca), peito (faixa), pernas, pés, arma. Ver `design.json`.
 
 ## 10. O que reaproveita e o que é novo
 | Peça | De `camponeses/comum/` | Novo |
@@ -212,7 +205,7 @@ A barra do gibão não precisa de osso: aberta à frente e atrás, cada metade s
 | Calça, sapatos | `roupa.calca`, `calcado` | — |
 | **Gibão** | `roupa.casca_pano`, `manga`, `costurar` da túnica do Martim, mais grossa | almofada em riscas, abertura à frente e atrás |
 | Faixa | `avental.correia`, `queda_de_ponta`; `roupa.no` | ourela |
-| Touca, capuz, gola | touca do Domingos; `cabeca_pano.justo`, `Gola` | capuz sem ombro |
+| Touca, gola | touca do Domingos; `cabeca_pano.justo`, `Gola` | — |
 | Gorro, chuço | `mechas.calota` (forma); `estudio/props_base.py` | calota de ferro com mossas |
 | Queda | `pouso.cabeca`, `deita`, `braco` | — |
 

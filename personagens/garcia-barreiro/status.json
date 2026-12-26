@@ -20,10 +20,16 @@
     },
     "materiais": {
       "inicio": "2026-12-26T11:51:34+00:00",
+      "estado": "concluido",
+      "nota": "Gibão, ferro, faixa e burel; variações por máscara",
+      "fim": "2026-12-26T13:35:31+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-26T13:35:31+00:00",
       "estado": "em_andamento",
-      "nota": "Gibão acolchoado, ferro, faixa e burel"
+      "nota": "Sete ações"
     }
   },
-  "atualizado": "2026-12-26T11:51:34+00:00",
+  "atualizado": "2026-12-26T13:35:31+00:00",
   "rodada": 2
 }
