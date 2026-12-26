@@ -1,0 +1,18 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "montar_pior_quadro"},
+  {"espera": 0.1, "chamar": "dar_niveis", "com": [1]},
+  {"chamar": "escrever_nos", "com": [["oficio_de_trevas"]]},
+  {"espera": 2.9, "foto": "pronta"},
+  {"tocar": "Trevas"},
+  {"quando": "velas", "igual": 7, "ate": 3},
+  {"espera": 0.4, "foto": "sete-velas"},
+  {"quando": "velas", "igual": 5, "ate": 3},
+  {"espera": 0.1, "foto": "vela-apaga"},
+  {"quando": "velas", "igual": 1, "ate": 6},
+  {"espera": 0.3, "foto": "ultima"},
+  {"quando": "velas", "igual": 0, "ate": 3},
+  {"espera": 0.1, "foto": "estrondo"},
+  {"espera": 1.0, "foto": "a-carregar"},
+  {"fim": true}
+]

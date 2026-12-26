@@ -24,7 +24,7 @@ static func _vezes(forca: int, medida: Dictionary, heroi: Heroi) -> float:
 # --- a loja ---
 
 static func venda(item: Dictionary) -> int:
-	return maxi(roundi(float(_r()["venda_por_10"][item["raridade"]]) * int(item["poder"]) / 10.0), 1)
+	return maxi(roundi(float(_r()["venda_por_10"][Itens.nascida(item)]) * int(item["poder"]) / 10.0), 1)
 
 
 static func compra(item: Dictionary) -> int:
@@ -35,7 +35,7 @@ static func compra(item: Dictionary) -> int:
 
 ## Pela raridade, e metade do Ferro já gasto nela.
 static func desmancha(item: Dictionary) -> int:
-	return int(_r()["desmanchar_da_ferro"][item["raridade"]]) + floori(int(item.get("ferro", 0)) * float(_r()["melhorar"]["ao_desmanchar_devolve_do_ferro"]))
+	return int(_r()["desmanchar_da_ferro"][Itens.nascida(item)]) + floori(int(item.get("ferro", 0)) * float(_r()["melhorar"]["ao_desmanchar_devolve_do_ferro"]))
 
 
 ## x = ouro, y = Ferro da próxima melhoria.
@@ -53,8 +53,15 @@ static func trocar(item: Dictionary) -> Vector2i:
 	return Vector2i(maxi(roundi(float(t["ouro_por_10"]) * _raridade(item) * vezes), 1), maxi(_para_cima(float(t["ferro_por_10"]) * vezes), 1))
 
 
+## x = ouro, y = Ferro de gravar um poder do Livro nesta peça.
+static func gravar(item: Dictionary) -> Vector2i:
+	var g: Dictionary = Dados.tabela("poderes")["gravar"]
+	var poder := int(item["poder"]) / 10.0
+	return Vector2i(maxi(roundi(float(g["ouro_por_10"]) * poder), 1), maxi(_para_cima(float(g["ferro_por_10"]) * poder), 1))
+
+
 static func _raridade(item: Dictionary) -> float:
-	return float(_r()["melhorar"]["raridade_vezes"][item["raridade"]])
+	return float(_r()["melhorar"]["raridade_vezes"][Itens.nascida(item)])
 
 
 ## 6,0000001 é 6.

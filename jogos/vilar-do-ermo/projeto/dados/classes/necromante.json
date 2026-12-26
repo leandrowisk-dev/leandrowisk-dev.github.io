@@ -1,5 +1,5 @@
 {
-  "_leia": "vida = a do nível 1, sem peças. recurso = o que paga as habilidades: devolvida_* = teto do que os efeitos devolvem (golpe e volta natural não contam); do_corpo = o que rende um corpo recolhido. mana, nas habilidades = quanto custa. Tudo o que é desta classe e deste herói: modelo, corpo, recurso, arma de começo e habilidades. O código só conhece o verbo de cada uma (`faz`), nunca o nome. _anim_s como em regras.json. gesto = a animação que se vê no lugar de `animacao`, que continua a dar o tempo; sai_de = o ponto do corpo (`pontos`: osso e distância dele) de onde o efeito sai. elemento vazio = osso. fatia = a primeira em que entra. espaco com escondido = lugar guardado: a tela não mostra. {campo} em diz = o valor do grau; {campo.1} = com uma casa.",
+  "_leia": "vida = a do nível 1, sem peças. recurso = o que paga as habilidades: devolvida_* = teto do que os efeitos devolvem (golpe e volta natural não contam); do_corpo = o que rende um corpo recolhido. mana, nas habilidades = quanto custa. Tudo o que é desta classe e deste herói: modelo, corpo, recurso, arma de começo e habilidades. O código só conhece o verbo de cada uma (`faz`), nunca o nome. _anim_s como em regras.json. gesto = a animação que se vê no lugar de `animacao`, que continua a dar o tempo; sai_de = o ponto do corpo (`pontos`: osso e distância dele) de onde o efeito sai. elemento vazio = osso. fatia = a primeira em que entra. ultimate = a do botão grande: escondido porque só aparece depois de escrita na árvore, e nunca ocupa a barra. {campo} em diz = o valor do grau; {campo.1} = com uma casa.",
   "nome": "Necromante",
   "quem": "Venâncio Cardo",
   "slug": "venancio-cardo",
@@ -22,7 +22,7 @@
     {"tecla": "3", "habilidade": "estalar"},
     {"tecla": "4", "habilidade": "cortejo"}
   ],
-  "ultimate": {"tecla": "R", "habilidade": "", "escondido": true},
+  "ultimate": {"tecla": "R", "habilidade": "oficio_de_trevas", "escondido": true},
   "habilidades": {
     "estilhaco": {
       "nome": "Estilhaço de osso", "curto": "Estilhaço", "faz": "lancar_estilhaco", "mira": true, "diz": "Uma lasca em linha reta, a até 7 m, atravessa 2 pessoas", "dica": "Estilhaço: atira uma lasca de osso em linha reta", "elemento": "",
@@ -49,6 +49,13 @@
       "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "diz": "Abre uma cova e deixa um corpo a até 6 m", "dica": "Cova: um corpo sai da terra onde você aponta", "elemento": "",
       "fatia": 2, "nivel": 4, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 14.0, "mana": 10, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1,
       "por_grau": {"recarga_s": [14.0, 12.0, 10.0]}
+    },
+    "oficio_de_trevas": {
+      "nome": "Ofício de trevas", "curto": "Trevas", "faz": "acender_trevas", "mira": false, "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: 50 a 6 m, e Atordoamento",
+      "dica": "Sete segundos. Esteja no meio deles no último.", "elemento": "fogo",
+      "fatia": 2, "nivel": 6, "animacao": "cast", "gesto": "ult_tenebrae", "ritmo": 1.0, "efeito_anim_s": 0.6, "livre_anim_s": 0.83, "recarga_s": 60.0, "mana": 0,
+      "velas": 7, "a_cada_s": 1.0, "raio_m": 3.5, "ultima": {"dano": 50, "raio_m": 6.0, "estado": "atordoamento"}, "silencio_s": 0.5, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
+      "por_grau": {"dano": [14, 14, 14]}
     },
     "vala": {
       "nome": "Vala aberta", "elemento": "",

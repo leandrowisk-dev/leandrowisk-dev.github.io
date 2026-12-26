@@ -484,6 +484,9 @@ func _abrir_escolha() -> void:
 	if p.has("evento"):
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
 		return
+	if p.has("devida"):
+		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true)
+		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
 	if p.has("itens"):
 		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)))
@@ -508,7 +511,8 @@ func abrir_patio(quem: String) -> void:
 	_com = quem
 	_parar(Fase.PATIO, false)
 	get_viewport().disable_3d = true
-	(hud.patio[quem] as TelaDoPatio).abrir(partida.heroi, partida.mosteiro, partida.mosteiro.receber(quem) if quem in Mosteiro.GENTE else "")
+	var fala := partida.mosteiro.receber(quem) if quem in Mosteiro.GENTE else ""
+	(hud.patio[quem] as TelaDoPatio).abrir(partida.heroi, partida.mosteiro, conselhos.do_livro(fala) if quem == "rui" else fala)
 
 
 func _fechar_patio() -> void:
@@ -538,7 +542,11 @@ func _escolheu_cartao(i: int) -> void:
 		return
 	if partida.despojos.pendente.has("itens"):
 		partida.despojos.ficar_com(i)
-		_abrir_escolha()
+		if partida.despojos.pendente.is_empty():  # a do mosteiro não pede destino
+			_comecar()
+			_guardar()
+		else:
+			_abrir_escolha()
 		return
 	_comecar()
 	partida.decidir(i == 1)
@@ -1517,3 +1525,49 @@ func zerar_progresso() -> void:
 	Guardar.apagar()
 	_nova_jornada({})
 	_abertura(false)
+
+
+# --- poderes lendários e Ultimate ---
+
+## Uma Lendária com este poder, na bolsa.
+func dar_poder(id: String, encaixe: String, sorte: float) -> void:
+	partida.heroi.guardar(Poderes.por(Itens.sortear(partida.sorte, 20, "raro", encaixe).merged({"raridade": "lendario"}, true), id, sorte))
+
+
+func por_no_livro(quais: Array) -> void:
+	for id: String in quais:
+		partida.heroi.aprender(id, 0.6)
+
+
+func poderes_no_livro() -> int:
+	return partida.heroi.livro.size()
+
+
+func poderes_vestidos() -> int:
+	return partida.heroi.poderes_vestidos().size()
+
+
+## A espera do prêmio de uma cidade tomada antes de haver Lendárias.
+func dever_lendaria(cidade: String) -> void:
+	partida.heroi.a_escolher.append(cidade)
+
+
+## Quantas velas do Ofício ardem agora.
+func velas() -> int:
+	return partida.meu.trevas.acesas
+
+
+func ultimate_falta() -> int:
+	return ceili((partida.frade as Frade).falta_a_ultimate())
+
+
+func por_a_recarga(segundos: float) -> void:
+	(partida.frade as Frade).repor_a_ultimate(segundos)
+
+
+func trevas_a_vista() -> bool:
+	return efeitos._elementos.trevas.mostra()
+
+
+func poderes_na_bolsa() -> int:
+	return partida.heroi.bolsa.filter(func(i: Dictionary) -> bool: return Poderes.da_peca(i) != "").size()

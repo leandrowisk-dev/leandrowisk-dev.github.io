@@ -9,6 +9,7 @@ var de: Frade
 var rumo := Vector3.FORWARD
 ## Quem ela já pegou, para não ferir duas vezes.
 var pegos: Array[Lutador] = []
+var _furou := 0
 var _regra: Dictionary = {}
 var _vezes := 1.0
 var _critico := false
@@ -40,6 +41,13 @@ func _preparar(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, criti
 	_resta = float(regra["alcance"])
 	position = quem.position + Vector3(0, ALTURA, 0)
 	rotation.y = quem.rotation.y
+
+
+## Uma de várias em leque: sai virada, e quem uma já pegou as outras deixam.
+func em_leque(virada: float, ja: Array[Lutador]) -> void:
+	rumo = rumo.rotated(Vector3.UP, virada)
+	rotation.y += virada
+	pegos = ja
 
 
 ## Três cristais deitados, de ponta para a frente: forma própria, que se lê sem cor. 24 triângulos.
@@ -123,4 +131,5 @@ func _pegar(c: Campones) -> bool:
 	var vezes := _vezes / float(_regra["dano_vezes"]) * float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else _vezes
 	var saiu := de.comando.critico_em(c, _critico)
 	de.ferir_com(c, de.comando.golpe_em(c, vezes, saiu), _elemento, "lamina_fria", saiu)
-	return pegos.size() >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))
+	_furou += 1
+	return _furou >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

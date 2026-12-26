@@ -9,7 +9,7 @@
   "classe_inicial": "necromante",
   "nivel": {
     "inicial": 1,
-    "maximo_fatia_2": 9,
+    "maximo_fatia_2": 12,
     "maximo": 30,
     "xp_para_subir": {"_conta": "base * nivel_atual ^ expoente", "base": 45, "expoente": 1.5},
     "por_nivel": {"vida_maxima": 6, "dano_pct": 6, "lacaio_vida_pct": 7, "lacaio_dano_pct": 6, "pontos": 1},
@@ -48,12 +48,12 @@
     "bau_de_campo": {"itens": 1, "raridade_minima": "magico"},
     "bau_de_quarteirao": {"itens": 1, "raridade_minima": "comum"},
     "premio_de_conquista": {
-      "escolhe_1_de": 3, "raridade_minima": "magico", "encaixes_diferentes": true,
+      "_leia": "As peças do prêmio são de poderes.json, cidade; aqui só o Poder delas.",
       "poder_por_ordem": [10, 20, 30]
     },
     "pega_a": 1.5,
     "no_chao_dura_s": 90,
-    "no_chao_maximo": 6
+    "no_chao_maximo": 6, "para_o_bau": ["raro", "lendario"], "longe_m": 45, "recado_do_bau_s": 1.0
   },
   "morte": {
     "perde_exercito": true,
@@ -66,11 +66,11 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 8, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 9, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
-      "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "livro": [], "ultimate": "", "barra": 0, "inverno_aberto": 0},
+      "heroi": {"joias": {}, "bolsa_de_joias": [], "rubricas": {}, "ultimate": "", "barra": 0, "inverno_aberto": 0},
       "mundo": {"leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
       "regiao": {"guerra": {}}
     },

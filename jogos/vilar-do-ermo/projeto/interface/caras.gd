@@ -9,6 +9,7 @@ const COLUNAS := 6
 const FIXAS: Array[String] = ["atacar-1", "atacar-0", "corpo-11", "corpo-10", "corpo-01", "corpo-00", "conta-1", "conta-0", "vida-1", "vida-0", "esquivar-1", "esquivar-0", "beber-1", "beber-0"]
 const NOMES := {"atacar": "Atacar", "corpo": "Corpo", "esquivar": "Esquiva", "beber": "Poção"}
 const CORES := {"atacar": Color(0.96, 0.84, 0.62), "corpo": Estilo.VERDE, "esquivar": Color(0.8, 0.86, 0.9), "beber": Color(1.0, 0.45, 0.4)}
+const COR_DA_ULTIMATE := Color(1.0, 0.66, 0.26)
 const COR_DE_HABILIDADE := Color(0.62, 0.8, 1.0)
 const FURO := Color(0.12, 0.11, 0.12)
 
@@ -38,7 +39,7 @@ static func nome(acao: String) -> String:
 
 
 static func cor(acao: String) -> Color:
-	return CORES.get(acao, COR_DE_HABILIDADE)
+	return COR_DA_ULTIMATE if acao == Classe.atual()["ultimate"]["habilidade"] else CORES.get(acao, COR_DE_HABILIDADE)
 
 
 func _enter_tree() -> void:
@@ -156,6 +157,14 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 			em.draw_line(c + Vector2(-32, 16) * u, c + Vector2(32, 16) * u, tom, 5.0 * u, true)
 			_caveira(em, c + Vector2(0, 0) * u, u * 0.72, tom)
 			em.draw_line(c + Vector2(0, -31) * u, c + Vector2(0, -18) * u, tom, 4.0 * u, true)
+		"oficio_de_trevas":  # sete velas num arco, a do meio mais alta
+			for i in 7:
+				var d := i - 3
+				var pe := c + Vector2(d * 9.5, 21.0) * u
+				var alto := (25.0 - absf(d) * 5.0) * u
+				em.draw_line(pe, pe - Vector2(0, alto), Color(tom, 0.6), 4.0 * u, true)
+				em.draw_colored_polygon(Estilo.chama(pe - Vector2(0, alto + 7.0 * u), (8.5 if d == 0 else 6.0) * u), tom)
+			em.draw_line(c + Vector2(-33, 21) * u, c + Vector2(33, 21) * u, tom, 4.0 * u, true)
 		"cortejo":  # três caveiras
 			_caveira(em, c + Vector2(-19, 4) * u, u * 0.62, tom)
 			_caveira(em, c + Vector2(19, 4) * u, u * 0.62, tom)

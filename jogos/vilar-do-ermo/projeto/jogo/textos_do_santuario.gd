@@ -3,11 +3,12 @@ extends RefCounted
 ## O que o botão de usar diz num Santuário, e os cartões quando há mais de uma coisa a fazer.
 
 const VARIOS := "Santuário"
-const CURTO := {"descanso": "Chamar", "mare": "Soltar", "levar": "Levar", "deixar": "Deixar"}
+const CURTO := {"descanso": "Chamar", "mare": "Soltar", "lendaria": "Prêmio", "levar": "Levar", "deixar": "Deixar"}
 ## [título, o que acontece]
 const CARTAO := {
 	"descanso": ["Acabar o descanso", "Eles vêm já, e não daqui a pouco"],
 	"mare": ["Soltar a Maré dos mortos", "A terra transborda à volta de uma cidade"],
+	"lendaria": ["Escolher uma Lendária", "Uma cidade que já é sua ainda lhe deve o prêmio"],
 	"levar": ["Levar um lacaio", "Sai da guarda desta cidade e vem com você"],
 	"deixar": ["Deixar um lacaio", "Fica de guarda nesta cidade"],
 }

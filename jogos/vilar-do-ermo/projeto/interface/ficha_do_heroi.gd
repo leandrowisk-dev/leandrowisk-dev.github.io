@@ -24,6 +24,8 @@ var _grade_corpo := GridContainer.new()
 var _grade := GridContainer.new()
 var _nome := Estilo.rotulo("", 28)
 var _texto := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
+## O poder lendário da peça.
+var _poder := Estilo.rotulo("", 23)
 var _vestir: BotaoToque
 var _trancar: BotaoToque
 ## A largura de cada coisa da linha de cima, deitado. Em pé, encolhem juntas.
@@ -126,6 +128,9 @@ func _montar_bolsa() -> void:
 	textos.add_child(_nome)
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	textos.add_child(_texto)
+	_poder.name = "Poder"
+	_poder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	textos.add_child(_poder)
 	var acoes := VBoxContainer.new()
 	acoes.add_theme_constant_override("separation", 8)
 	baixo.add_child(acoes)
@@ -228,6 +233,7 @@ func _dizer_a_peca() -> void:
 	_trancar.disabled = item.is_empty()
 	_trancar.text = "Destrancar" if Itens.trancada(item) else "Trancar"
 	TextoDaPeca.mudancas(_muda, heroi, item)
+	TextoDaPeca.por_poder(_poder, heroi, item)
 	if item.is_empty():
 		_nome.text = "Toque numa peça" if not heroi.bolsa.is_empty() else "A bolsa está vazia"
 		_nome.add_theme_color_override("font_color", Estilo.TEXTO)
@@ -235,7 +241,9 @@ func _dizer_a_peca() -> void:
 		return
 	TextoDaPeca.por_nome(_nome, item)
 	_texto.text = TextoDaPeca.das_linhas(heroi, item)
-	Estilo.caber_em(_texto, Vector2(400.0 if size.y > size.x else 700.0, 170.0 if size.y > size.x else 114.0))  # peça lendária de oito linhas
+	var em_pe := size.y > size.x
+	Estilo.caber_em(_texto, Vector2(400.0 if em_pe else 700.0, (170.0 if em_pe else 114.0) - (0.0 if _poder.text == "" else (64.0 if em_pe else 34.0))))  # peça lendária de oito linhas
+	Estilo.caber_em(_poder, Vector2(400.0 if em_pe else 700.0, 90.0 if em_pe else 60.0))
 
 
 func _arrumar() -> void:

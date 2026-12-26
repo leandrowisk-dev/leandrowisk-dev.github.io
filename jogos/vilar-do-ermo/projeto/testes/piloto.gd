@@ -146,6 +146,9 @@ func _pensar() -> Vector3:
 		contagem["estilhacos"] += 1
 		apertar.call("estilhaco")
 		return Vector3.ZERO
+	var junto := _para_as_velas(frade)
+	if junto:
+		return _ate(junto.position)
 	var uso := _querer_corpo()
 	if uso[0] != null and not _aperto():
 		var corpo: Corpo = uso[0]
@@ -223,6 +226,10 @@ func _querer_habilidade() -> String:
 	var chefe := perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false))
 	if perto.is_empty():
 		return ""
+	var dela := f.comando.heroi.ultimate()
+	if dela != "" and f.pode_usar(dela) and f.vida > f.vida_maxima * 0.4 \
+			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < 5.0).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
+		return dela
 	var regra := f.comando.heroi.regra_do_caminho()
 	if regra.has("corpo_a_ate_m") or f.pode_usar("cova_antiga"):
 		var da_terra := _querer_estourar(f, perto, chefe)
@@ -241,6 +248,22 @@ func _querer_habilidade() -> String:
 			if pega.size() >= 3 or pega.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.descoberto()):
 				return "estalar"
 	return ""
+
+
+## As velas ferem a 3,5 m: com elas acesas, ou prontas e um chefe à vista, chega-se. Quem já está perto dele não o faz andar.
+func _para_as_velas(f: Frade) -> Campones:
+	var dela := f.comando.heroi.ultimate()
+	if dela == "" or f.vida < f.vida_maxima * 0.4:
+		return null
+	var acesas := f.comando.trevas.ativas()
+	if not acesas and not f.pode_usar(dela):
+		return null
+	var melhor: Campones = null
+	for c: Campones in partida.camponeses:
+		var e_chefe: bool = c.ficha.get("chefe", false)
+		if c.na_luta() and (acesas or e_chefe) and f.distancia(c) < 10.0 and (melhor == null or e_chefe or f.distancia(c) < f.distancia(melhor)):
+			melhor = c
+	return melhor if melhor and f.distancia(melhor) > 2.8 else null
 
 
 ## Pira e Cova: estoura o corpo que pega dois (ou um, se são poucos); sem corpo, abre uma cova no meio deles.

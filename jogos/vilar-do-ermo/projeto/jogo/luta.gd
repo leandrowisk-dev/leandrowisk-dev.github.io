@@ -8,6 +8,11 @@ var _exercito: Dictionary = Dados.tabela("rpg")["exercito"]
 var _do_exercito: Dictionary = Dados.tabela("regras")["exercito"]
 ## O dano de agora vem do estouro, e não da lâmina de um lacaio.
 var estourando := false
+## Quanto vale, sem crítico, o estouro que está a acontecer; e quem estourou: {onde, elite}.
+var _dano_do_estouro := 0
+var _estalado: Dictionary = {}
+## Como se ergueu o corpo de agora, para os efeitos: "sozinho" ou "".
+var _ergueu_com := ""
 ## Quanto dois lacaios se afastam um do outro: no mundo é menos, para caber em beco.
 var entre_lacaios: float = Dados.tabela("regras")["separacao"]["mesma_equipe"]
 
@@ -18,8 +23,12 @@ func receber_comando(c: Comando) -> void:
 		comandos.append(c)
 	var i := comandos.find(c)  # pelo número, e não por ele: guardado no próprio registro, nunca sairia da memória
 	var r := c.heroi.registro
-	r.ensinar("mana", func(p: Dictionary, _x: Dictionary) -> void: (comandos[i].quem as Frade).devolver_mana(float(p["quanto"])))
-	r.ensinar("recarga", func(p: Dictionary, _x: Dictionary) -> void: (comandos[i].quem as Frade).devolver_recarga(p["de"], float(p["volta_pct"])))
+	r.ensinar("mana", func(p: Dictionary, _x: Dictionary) -> void: _mana_de_efeito(p, comandos[i]))
+	r.ensinar("recarga", func(p: Dictionary, _x: Dictionary) -> void: (comandos[i].quem as Frade).devolver_recarga(p["de"], float(p.get("volta_pct", 0.0)), float(p.get("menos_s", 0.0))))
+	r.ensinar("marca", func(p: Dictionary, x: Dictionary) -> void: (x["alvo"] as Campones).marcar(float(p["pct"]), float(p["por_s"])))
+	r.ensinar("gira", func(p: Dictionary, _x: Dictionary) -> void: (comandos[i].quem as Frade).girar_agora(p))
+	r.ensinar("critico_certo", func(p: Dictionary, _x: Dictionary) -> void: (comandos[i].quem as Frade).acertar_em_cheio(float(p.get("mais_depressa_pct", 0.0))))
+	r.ensinar("erguer", func(p: Dictionary, x: Dictionary) -> void: _erguer_de_efeito(p, x, comandos[i]))
 	r.ensinar("estouro", func(p: Dictionary, x: Dictionary) -> void: _estouro_de_efeito(p, x, comandos[i]))
 
 
@@ -28,9 +37,35 @@ func _estouro_de_efeito(p: Dictionary, x: Dictionary, de: Comando) -> void:
 	var onde: Vector3 = x.get("onde", de.quem.global_position)
 	if not de.pode_estourar():
 		return
+	Eventos.lacaio_estourou.emit(onde, float(p["raio"]))
 	for c: Campones in camponeses.duplicate():
 		if c.na_luta() and c.global_position.distance_to(onde) <= float(p["raio"]):
-			c.apanhar(roundi(de.heroi.dano() * float(p["dano_parte"])), de.quem, p.get("elemento", ""), "estouro")
+			c.apanhar(maxi(roundi(float(x.get("dano", de.heroi.dano())) * float(p["dano_parte"])), 1), de.quem, p.get("elemento", ""), "estouro")
+
+
+## Mana de um efeito: um tanto certo, ou uma parte do que rende um corpo aqui perto, que se desfaz.
+func _mana_de_efeito(p: Dictionary, de: Comando) -> void:
+	var f := de.quem as Frade
+	if not p.has("em_volta_m"):
+		f.devolver_mana(float(p.get("quanto", p.get("ganha", 0.0))))
+		return
+	var corpo := corpo_perto(f.global_position, float(p["em_volta_m"]))
+	if corpo:
+		_desfazer_em_mana(corpo, de, float(p["rende_parte"]))
+
+
+## Um efeito ergue alguém: o que ele acabou de estalar, daqui a pouco, ou o corpo mais perto de quem se ergueu, já.
+func _erguer_de_efeito(p: Dictionary, x: Dictionary, de: Comando) -> void:
+	if p["quem"] == "o_estalado":
+		if not _estalado.is_empty():
+			_a_erguer.append({"falta": float(p["em_s"]), "de": de, "corpo": null, "onde": _estalado["onde"], "vida": 1.0, "elite": _estalado["elite"]})
+		return
+	var corpo := corpo_perto(x["onde"], float(p["raio"]))
+	if corpo == null or contas(de.quem) >= de.contas_maximas:
+		return
+	var l := nascer_lacaio(corpo.position, de.quem.global_position, corpo.elite, de.quem) as Lacaio
+	confirmar_lacaio(l, corpo)
+	l.vida = maxi(roundi(l.vida_maxima * float(p["vida_parte"])), 1)
 
 
 func _enter_tree() -> void:
@@ -46,6 +81,7 @@ func passo_da_luta(delta: float) -> void:
 		c.passo(delta)
 		c.sentir(lacaios_de(c.quem).size())
 		_passo_dos_corpos(c)
+		_passo_das_trevas(c, delta)
 		c.quem.max_atacantes = int(_exercito["sem_lacaio"]["atacantes_no_venancio"]) if sem_exercito() \
 			else int(regras["medo"]["atacantes_no_venancio"])
 		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
@@ -70,15 +106,23 @@ func _passo_dos_corpos(c: Comando) -> void:
 		return
 	var corpo := corpo_perto(c.quem.global_position, float(r["raio"] if procissao else s["raio_m"]))
 	if corpo and c.pode("ergue", float(r["ergue_a_cada_s"] if procissao else s["a_cada_s"]) * espera_vezes()):
+		_ergueu_com = "sozinho"
 		confirmar_lacaio(nascer_lacaio(corpo.position, c.quem.global_position, corpo.elite, c.quem), corpo)
 
 
 func _recolher_por_cima(c: Comando, ate: float) -> void:
 	var f := c.quem as Frade
-	var corpo := corpo_perto(f.global_position, ate) if f.mana < f.mana_maxima else null
-	if corpo == null:
+	if f.mana >= f.mana_maxima or corpos.is_empty():
 		return
-	var ganho := f.devolver_mana(mana_de(corpo, f))
+	var corpo := corpo_perto(f.global_position, ate)
+	if corpo:
+		_desfazer_em_mana(corpo, c, 1.0)
+	c.heroi.registro.aconteceu("corpo_virou_mana", {"onde": f.global_position})
+
+
+func _desfazer_em_mana(corpo: Corpo, c: Comando, parte: float) -> void:
+	var f := c.quem as Frade
+	var ganho := f.devolver_mana(mana_de(corpo, f) * parte)
 	corpo.afundar(float(regras["colher"]["corpo_afunda_s"]))
 	corpo_gasto(f)
 	c.heroi.registro.aconteceu("colheu", {"onde": corpo.global_position})
@@ -150,7 +194,8 @@ func queda_na_vila(c: Lutador) -> void:
 	# quem ergueu o lacaio é quem recebe
 	var de := comando_de(c.ultimo_golpe_de if is_instance_valid(c.ultimo_golpe_de) else null)
 	c.caiu_por = de
-	de.heroi.registro.aconteceu("inimigo_caiu", {"com": "golpe" if c.ultimo_com == "golpe_em_volta" else c.ultimo_com, "alvo": c, "onde": c.global_position})
+	de.heroi.registro.aconteceu("inimigo_caiu", {"com": "golpe" if c.ultimo_com == "golpe_em_volta" else c.ultimo_com, "alvo": c, "onde": c.global_position}.merged({"dano": _dano_do_estouro} if c.ultimo_com == "estalar" else {}))
+	de.trevas.caiu_um()
 	if de.quem.vivo() and not c.sem_premio:
 		_pagar_a_queda(c, de)
 	for outro: Campones in camponeses:
@@ -245,8 +290,10 @@ func atirar_bola(de: Lutador, golpe: Dictionary, vezes: float, critico: bool) ->
 	b.sair()
 
 
-func lancar_lamina(de: Lutador, regra: Dictionary, vezes: float, critico: bool) -> void:
+func lancar_lamina(de: Lutador, regra: Dictionary, vezes: float, critico: bool, leque := {}) -> void:
 	var l := LaminaFria.nova(self, de as Frade, regra, vezes, critico)
+	if not leque.is_empty():
+		l.em_leque(leque["virada"], leque["ja"])
 	add_child(l)
 	Eventos.lamina_saiu.emit(l)
 
@@ -295,7 +342,9 @@ func confirmar_lacaio(l: Lutador, corpo: Corpo) -> void:
 	(l as Lacaio).proteger(float(de.heroi.do_ultimo_grau("ossos_fortes").get("por_s", 0.0)))
 	Eventos.contas_mudaram.emit(contas())
 	Eventos.lacaio_erguido.emit(l.global_position)
-	de.heroi.registro.aconteceu("ergueu", {"onde": l.global_position})
+	var como := _ergueu_com
+	_ergueu_com = ""
+	de.heroi.registro.aconteceu("ergueu", {"com": como, "onde": l.global_position})
 	_espantar(l.global_position)
 
 
@@ -350,6 +399,7 @@ func estalar_lacaio(regra: Dictionary, de: Lutador = null) -> int:
 	var raio := float(regra["raio"])
 	var onde := Vector3.ZERO
 	var autor: Lutador = com.quem
+	_estalado = {}
 	if not com.pode_estourar():
 		return 0
 	if regra.has("corpo_a_ate_m"):
@@ -357,6 +407,7 @@ func estalar_lacaio(regra: Dictionary, de: Lutador = null) -> int:
 		if corpo == null:
 			return 0
 		onde = corpo.global_position
+		_estalado = {"onde": Vector3(onde.x, 0, onde.z), "elite": corpo.elite}
 		corpo.afundar(0.1)
 		corpo_gasto(com.quem)
 	else:
@@ -364,11 +415,13 @@ func estalar_lacaio(regra: Dictionary, de: Lutador = null) -> int:
 		if autor == null:
 			return 0
 		onde = autor.global_position
+		_estalado = {"onde": Vector3(onde.x, 0, onde.z), "elite": (autor as Lacaio).elite}
 		(autor as Lacaio).estourar()
 	Eventos.lacaio_estourou.emit(onde, raio)
 	if regra["elemento"] == "fogo":
 		Eventos.pira_acendeu.emit(onde, raio)
-	var critico := com.critico.sai(com.heroi.chance_de_critico())
+	var critico: bool = regra.get("critico_certo", false) or com.critico.sai(com.heroi.chance_de_critico())
+	_dano_do_estouro = com.habilidade_em(null, float(regra["dano"]), false)
 	var pegos: Array[Lutador] = []
 	estourando = true
 	for c: Campones in camponeses.duplicate():
@@ -429,6 +482,45 @@ func _quem_estoura(raio: float, de: Lutador) -> Lutador:
 			nota = n
 			melhor = l
 	return melhor
+
+
+func acender_trevas(regra: Dictionary, de: Lutador) -> void:
+	comando_de(de).trevas.acender(regra, de)
+
+
+func _passo_das_trevas(c: Comando, delta: float) -> void:
+	if not c.trevas.ativas():
+		return
+	var vela := c.trevas.passo(delta)
+	if vela.is_empty():
+		return
+	var onde := c.quem.global_position
+	var ultima := not c.trevas.ativas()
+	if ultima:
+		Eventos.trevas_estrondo.emit(onde, float(vela["raio"]))
+	else:
+		Eventos.vela_apagou.emit(onde, c.trevas.acesas, float(vela["raio"]))
+	_ferir_com_a_vela(c, vela)
+	if ultima:
+		Eventos.trevas_acabaram.emit(true)
+		(c.quem as Frade).recarregar_a_ultimate()
+
+
+func _ferir_com_a_vela(de: Comando, vela: Dictionary) -> void:
+	var f := de.quem as Frade
+	var t := de.trevas
+	var critico := de.critico.sai(de.heroi.chance_de_critico())
+	for c: Campones in camponeses.duplicate():
+		if not c.na_luta() or c.distancia(f) > float(vela["raio"]):
+			continue
+		var antes := c.vida
+		var saiu := de.critico_em(c, critico)
+		c.cabe = t.cabe(c.get_instance_id(), c.vida_maxima, "chefe" if c.ficha.get("chefe", false) else ("forte" if c.de_elite() else ""))
+		f.ferir_com(c, de.habilidade_em(c, float(vela["dano"]), saiu), t.regra["elemento"], t.regra["id"], saiu)
+		c.cabe = -1
+		t.tirou(c.get_instance_id(), antes - c.vida)
+		if vela["estado"] != "":
+			c.por_estado(vela["estado"], 0, f)
 
 
 ## Todo corpo em volta se ergue de uma vez. Quem passa das contas dura pouco.

@@ -25,6 +25,10 @@ var bolsa: Array[Dictionary] = []
 var bau: Array[Dictionary] = []
 var ouro := 0
 var ferro := 0
+## O Livro de poderes: {poder: a melhor sorte já vista}. Entra ao desmanchar uma Lendária ou ao gravar por cima dela, e nunca se gasta.
+var livro: Dictionary = {}
+## Cidades que já eram dele antes de haver Lendárias: cada uma ainda lhe deve uma escolha, no Santuário do mosteiro.
+var a_escolher: Array[String] = []
 ## Fração de moeda que ainda não fez uma: 2 x 1,3 por queda acaba por dar a conta certa.
 var _troco := 0.0
 ## Peças que entraram na bolsa desde a última vez que ele a abriu.
@@ -64,6 +68,7 @@ func _init() -> void:
 		espacos.append(e["habilidade"])
 	for a: String in _atributos["lista"]:
 		atributos[a] = int(_atributos["comeca_em"])
+	mudou.connect(ligar_poderes)
 
 
 # --- classe ---
@@ -283,6 +288,12 @@ func abertas() -> Array[String]:
 	return saida
 
 
+## A Ultimate que ele já pode usar. "" = ainda nenhuma.
+func ultimate() -> String:
+	var u: String = _c["ultimate"]["habilidade"]
+	return u if u != "" and aberta(u) else ""
+
+
 ## O grau de um nó, contando o que vem de graça com o nível.
 func grau(id: String) -> int:
 	if nos.has(id):
@@ -478,6 +489,66 @@ func poder_vestido(encaixe: String) -> int:
 	return int(equipado[encaixe]["poder"]) if equipado.has(encaixe) else 0
 
 
+# --- poderes lendários ---
+
+## O poder mexe numa habilidade? Os outros mexem no golpe ou nos corpos, que todos têm.
+func _da_habilidade(id: String) -> bool:
+	return habilidades().has(Poderes.de(id)["muda"])
+
+
+## O nível dele já abre o que o poder muda.
+func abre_o_poder(id: String) -> bool:
+	return not _da_habilidade(id) or nivel >= int(habilidades()[Poderes.de(id)["muda"]]["nivel"])
+
+
+## O poder trabalha agora: o que ele muda está na barra.
+func serve_o_poder(id: String) -> bool:
+	return not _da_habilidade(id) or Poderes.de(id)["muda"] in abertas()
+
+
+## O que falta para o poder trabalhar, em palavras. "" = nada.
+func porque_dorme(id: String) -> String:
+	return "" if serve_o_poder(id) else "Dorme: %s não está na barra" % habilidades()[Poderes.de(id)["muda"]]["nome"]
+
+
+## Já o tem: no Livro, no corpo, na bolsa ou no baú.
+func ja_tem_o_poder(id: String) -> bool:
+	return livro.has(id) or (equipado.values() + bolsa + bau).any(func(i: Dictionary) -> bool: return Poderes.da_peca(i) == id)
+
+
+## {poder: a melhor sorte entre as peças vestidas}. O mesmo em duas peças vale uma vez, pelo melhor número.
+func poderes_vestidos() -> Dictionary:
+	var saida := {}
+	for item: Dictionary in equipado.values():
+		var id := Poderes.da_peca(item)
+		if id != "":
+			saida[id] = maxf(float(saida.get(id, 0.0)), Poderes.sorte_da_peca(item))
+	return saida
+
+
+## Liga no registro os poderes vestidos que servem à barra e desliga os outros. O que não mudou fica como está: o relógio dele não recomeça.
+func ligar_poderes() -> void:
+	var quer := {}
+	var tem := poderes_vestidos()
+	for id: String in tem:
+		if serve_o_poder(id):
+			quer[Poderes.LIGADO + id] = Poderes.efeito(id, tem[id])
+	for l: Dictionary in registro.ligados.duplicate():
+		if String(l["id"]).begins_with(Poderes.LIGADO) and quer.get(l["id"], {}) != l["efeito"]:
+			registro.desligar(l["id"])
+	for id: String in quer:
+		if not registro.ligado(id):
+			registro.ligar(id, quer[id])
+
+
+## Escreve um poder no Livro. Devolve se ele ganhou com isso: era novo, ou melhor do que o que lá estava.
+func aprender(id: String, sorte: float) -> bool:
+	if livro.has(id) and float(livro[id]) >= sorte:
+		return false
+	livro[id] = sorte
+	return true
+
+
 func cabe_na_bolsa() -> bool:
 	return bolsa.size() < int(_o["bolsa"])
 
@@ -585,6 +656,15 @@ func mudar_de_monte(item: Dictionary) -> bool:
 	return true
 
 
+## Do chão para o baú, sem passar pela bolsa. Baú cheio: a Lendária entra na mesma, e a Rara vira `rende` de Ferro, o de a desmanchar.
+func receber_no_bau(item: Dictionary, rende: int) -> void:
+	if cabe_no_bau() or item["raridade"] == "lendario":
+		bau.append(item)
+	else:
+		ganhar_ferro(rende)
+	mudou.emit()
+
+
 ## Por encaixe; dentro dele, a mais rara e a de mais Poder primeiro.
 func ordenar(monte: Array[Dictionary]) -> void:
 	monte.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -623,7 +703,7 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate()}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "a_escolher": a_escolher.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -644,6 +724,11 @@ func from_dict(d: Dictionary) -> void:
 	fome = clampi(int(d.get("fome", 0)), 0, int(Dados.tabela("eventos")["fome"]["cheia"]))
 	recordes = (d.get("recordes", {}) as Dictionary).duplicate()
 	ja_tomou.assign((d.get("ja_tomou", []) as Array).map(func(x: Variant) -> String: return str(x)))
+	livro = {}
+	for id: Variant in d.get("livro", {}):
+		if Poderes.existe(id) and (d["livro"][id] is float or d["livro"][id] is int):
+			livro[id] = clampf(float(d["livro"][id]), 0.0, 1.0)
+	a_escolher.assign((d.get("a_escolher", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	_repor_nos(d.get("nos", {}))
 	ouro = clampi(int(d.get("ouro", 0)), 0, int(_o["maximo"]))
 	ferro = clampi(int(d.get("ferro", 0)), 0, int(_o["maximo"]))

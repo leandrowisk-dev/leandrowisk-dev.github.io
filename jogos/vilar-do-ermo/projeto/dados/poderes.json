@@ -1,0 +1,300 @@
+{
+ "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. [a, b] = o pior e o melhor sorteio; na peça fica poder_lendario = {id, sorte}. gume = arma, cabeça e braços; pano = peito, pernas e pés. muda = a habilidade ou a regra em que mexe.",
+ "vai_em": {
+  "gume": [
+   "arma",
+   "cabeca",
+   "bracos"
+  ],
+  "pano": [
+   "peito",
+   "pernas",
+   "pes"
+  ]
+ },
+ "queda": {
+  "de_um_que_usa": 0.5,
+  "so_habilidade_aberta": true
+ },
+ "cidade": {
+  "escolhe_1_de": 3,
+  "raridade": "lendario",
+  "encaixes_diferentes": true,
+  "na_barra_no_minimo": 2,
+  "nenhum_que_ja_tem": true,
+  "primeira_oferta": {
+   "necromante": [
+    "estouro_em_cadeia",
+    "mao_que_marca",
+    "dois_de_uma_vez"
+   ]
+  }
+ },
+ "gravar": {
+  "ouro_por_10": 150,
+  "ferro_por_10": 2,
+  "em": [
+   "raro",
+   "lendario"
+  ],
+  "fica": "lendario",
+  "nasceu": "raro"
+ },
+ "itens": {
+  "estouro_em_cadeia": {
+   "nome": "Estouro em cadeia",
+   "vai_em": "gume",
+   "muda": "estalar",
+   "texto": "Quem cai pelo Estalar também estoura: 40 a 60% do dano, a 2 m, um salto só",
+   "curto": "Quem cai na explosão também explode",
+   "efeito": {
+    "quando": "inimigo_caiu",
+    "se": {
+     "com": "estalar"
+    },
+    "faz": [
+     {
+      "estouro": {
+       "dano_parte": [
+        0.4,
+        0.6
+       ],
+       "raio": 2.0
+      }
+     }
+    ],
+    "limite": {
+     "saltos": 1
+    }
+   }
+  },
+  "lamina_larga": {
+   "nome": "Lâmina larga",
+   "vai_em": "gume",
+   "muda": "avancar",
+   "texto": "Durante o Avançar, golpe de lacaio pega mais 1, com 50 a 70% do dano",
+   "curto": "Os lacaios acertam dois de cada vez",
+   "efeito": {
+    "quando": "sempre",
+    "se": {
+     "durante": "avancar"
+    },
+    "faz": [
+     {
+      "alvos_mais": {
+       "de": "lacaio",
+       "quantos": 1,
+       "dano_parte": [
+        0.5,
+        0.7
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "mao_que_marca": {
+   "nome": "Mão que marca",
+   "vai_em": "gume",
+   "muda": "golpe",
+   "texto": "Quem ele acerta leva 15 a 25% mais dos lacaios por 4 s",
+   "curto": "Os lacaios batem mais em quem você acertou",
+   "efeito": {
+    "quando": "golpe_acertou",
+    "faz": [
+     {
+      "marca": {
+       "leva_mais_de": "lacaio",
+       "pct": [
+        15,
+        25
+       ],
+       "por_s": 4.0
+      }
+     }
+    ]
+   }
+  },
+  "terceira_badalada": {
+   "nome": "Terceira badalada",
+   "vai_em": "gume",
+   "muda": "golpe",
+   "texto": "O último golpe da sequência gira em volta toda: 130 a 160% do dano. Com Mão Fria, três lâminas em leque",
+   "curto": "O último golpe da sequência gira em volta",
+   "efeito": {
+    "quando": "golpe_saiu",
+    "se": {
+     "n_seguidos": 3,
+     "entre_eles_s": 2.0
+    },
+    "faz": [
+     {
+      "gira": {
+       "dano_vezes": [
+        1.3,
+        1.6
+       ],
+       "leque_da_lamina_graus": 50
+      }
+     }
+    ]
+   }
+  },
+  "osso_que_volta": {
+   "nome": "Osso que volta",
+   "vai_em": "pano",
+   "muda": "estalar",
+   "texto": "O lacaio estalado se ergue de novo em 5 a 3 s, uma vez a cada 10 s",
+   "curto": "O lacaio explodido se ergue de novo",
+   "efeito": {
+    "quando": "habilidade_valeu",
+    "se": {
+     "habilidade": "estalar"
+    },
+    "faz": [
+     {
+      "erguer": {
+       "quem": "o_estalado",
+       "em_s": [
+        5.0,
+        3.0
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "a_cada_s": 10.0
+    }
+   }
+  },
+  "fila_sem_fim": {
+   "nome": "Fila sem fim",
+   "vai_em": "pano",
+   "muda": "cortejo",
+   "texto": "Cada queda tira 0,8 a 1,3 s da recarga do Cortejo",
+   "curto": "Cada queda aproxima o próximo Cortejo",
+   "efeito": {
+    "quando": "inimigo_caiu",
+    "faz": [
+     {
+      "recarga": {
+       "de": "cortejo",
+       "menos_s": [
+        0.8,
+        1.3
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "dois_de_uma_vez": {
+   "nome": "Dois de uma vez",
+   "vai_em": "pano",
+   "muda": "erguer",
+   "texto": "Quando um corpo se ergue, o segundo a até 3 m ergue-se junto, com 50 a 80% da vida",
+   "curto": "Erguem-se dois de cada vez",
+   "efeito": {
+    "quando": "ergueu",
+    "se": {
+     "com": "sozinho"
+    },
+    "faz": [
+     {
+      "erguer": {
+       "quem": "corpo_mais_perto",
+       "raio": 3.0,
+       "vida_parte": [
+        0.5,
+        0.8
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "saltos": 1
+    }
+   }
+  },
+  "colheita_larga": {
+   "nome": "Terra faminta",
+   "vai_em": "pano",
+   "muda": "corpo_vira_mana",
+   "texto": "Com o exército cheio, os corpos a até 5 m viram mana sem ele lhes passar por cima: 40 a 60% de cada um",
+   "curto": "Os corpos em volta enchem a mana sozinhos",
+   "efeito": {
+    "quando": "corpo_virou_mana",
+    "faz": [
+     {
+      "mana": {
+       "em_volta_m": 5.0,
+       "rende_parte": [
+        0.4,
+        0.6
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "saltos": 1,
+     "a_cada_s": 0.5
+    }
+   }
+  },
+  "ferro_preso": {
+   "nome": "Ferro preso",
+   "vai_em": "pano",
+   "muda": "golpe",
+   "texto": "Golpe em quem está Vulnerável, ou de lâmina presa, dá 3 a 6 de mana, uma vez por segundo",
+   "curto": "Bater em quem está vulnerável enche a mana",
+   "efeito": {
+    "quando": "golpe_acertou",
+    "se": {
+     "alvo": [
+      "vulneravel",
+      "lamina_presa"
+     ]
+    },
+    "faz": [
+     {
+      "mana": {
+       "ganha": [
+        3,
+        6
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "a_cada_s": 1.0
+    }
+   }
+  },
+  "passo_de_claustro": {
+   "nome": "Passo de claustro",
+   "vai_em": "pano",
+   "muda": "conjurar",
+   "texto": "Depois de 3 s sem apanhar, a habilidade seguinte sai 30 a 50% mais depressa e com crítico certo",
+   "curto": "Esperar ileso torna a próxima habilidade certeira",
+   "efeito": {
+    "quando": "habilidade_vai",
+    "se": {
+     "sem_apanhar_s": 3.0
+    },
+    "faz": [
+     {
+      "critico_certo": {
+       "mais_depressa_pct": [
+        30,
+        50
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "a_cada_s": 8.0
+    }
+   }
+  }
+ }
+}

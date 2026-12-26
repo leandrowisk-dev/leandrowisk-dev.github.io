@@ -1,0 +1,21 @@
+[
+  {"t": 0.4, "chamar": "por_salvo_antigo", "com": ["salvo_v8_vale_lendaria"]},
+  {"espera": 2.5, "conferir": "estado", "igual": "abertura"},
+  {"tocar": "Continuar"},
+  {"espera": 1.0, "conferir": "estado", "igual": "escolha"},
+  {"tocar": "Opção 1"},
+  {"espera": 0.6, "conferir": "estado", "igual": "jogando"},
+  {"conferir": "nivel", "igual": 9},
+  {"conferir": "pecas_na_bolsa", "igual": 11},
+  {"chamar": "ir_ao_marco"},
+  {"espera": 2.6, "foto": "1-santuario"},
+  {"tocar": "Prêmio"},
+  {"espera": 0.7, "foto": "2-botoes"},
+  {"quando": "estado", "igual": "escolha", "ate": 4},
+  {"espera": 0.5, "foto": "3-premio"},
+  {"tocar": "Opção 1"},
+  {"espera": 0.2, "tocar": "Ficar"},
+  {"espera": 0.8, "conferir": "poderes_na_bolsa", "igual": 1},
+  {"foto": "4-depois"},
+  {"fim": true}
+]

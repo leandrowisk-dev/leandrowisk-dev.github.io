@@ -154,6 +154,11 @@ func leva_mais_pct() -> float:
 	return 0.0
 
 
+## Quanto a mais leva dos lacaios, por uma marca de quem os ergueu.
+func marca_pct() -> float:
+	return 0.0
+
+
 func rival(outro: Lutador) -> bool:
 	return outro != self and outro.vivo() and (equipe == "" or outro.equipe != equipe)
 

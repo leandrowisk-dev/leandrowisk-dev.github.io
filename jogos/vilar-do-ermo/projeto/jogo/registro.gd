@@ -3,7 +3,9 @@ extends RefCounted
 ## Os efeitos que um herói tem (peça, árvore, joia): `quando` acontece, `se` vale, `faz`, dentro do `limite`.
 ## A lista de nomes é fechada (dados/efeitos.json). O que mexe na luta é ensinado por quem cuida dela, em `ensinar`.
 
-## Efeitos ligados: {id, efeito, seguidos, vezes, espera}
+## Verbos que não se disparam: valem enquanto o efeito está ligado, e quem cuida da luta pergunta por eles.
+const DE_SEMPRE: Array[String] = ["muda", "alvos_mais"]
+## Efeitos ligados: {id, efeito, seguidos, vezes, espera, desde}
 var ligados: Array[Dictionary] = []
 var _faz: Dictionary = {}
 ## O que está valendo agora (nome da habilidade), para `durante`.
@@ -33,8 +35,8 @@ static func conferir(efeito: Dictionary) -> String:
 		for nome: String in passo:
 			if nome not in v["faz"]:
 				return "faz desconhecido: %s" % nome
-			if (nome == "muda") != (efeito["quando"] == "sempre"):
-				return "muda só anda com sempre"
+			if (nome in DE_SEMPRE) != (efeito["quando"] == "sempre"):
+				return "%s só andam com sempre" % " e ".join(DE_SEMPRE)
 	return ""
 
 
@@ -43,7 +45,7 @@ func ligar(id: String, efeito: Dictionary) -> bool:
 	if conferir(efeito) != "":
 		return false
 	desligar(id)
-	ligados.append({"id": id, "efeito": efeito, "seguidos": 0, "vezes": 0, "espera": 0.0})
+	ligados.append({"id": id, "efeito": efeito, "seguidos": 0, "vezes": 0, "espera": 0.0, "desde": INF})
 	return true
 
 
@@ -54,6 +56,7 @@ func desligar(id: String) -> void:
 func passo(delta: float) -> void:
 	for l in ligados:
 		l["espera"] = maxf(float(l["espera"]) - delta, 0.0)
+		l["desde"] = float(l["desde"]) + delta
 
 
 ## Uma ordem ou janela começou ou acabou. Ao acabar, zera a conta de quem dependia dela.
@@ -73,12 +76,28 @@ func fontes(campo: String) -> Array[Dictionary]:
 	for l in ligados:
 		if l["efeito"]["quando"] == "sempre" and _vale(l, {}):
 			for p: Dictionary in l["efeito"]["faz"]:
-				if p["muda"]["campo"] == campo:
+				if p.has("muda") and p["muda"]["campo"] == campo:
 					saida.append(Conta.fonte("poder", float(p["muda"]["pct"]), l["efeito"].get("tipo", "")))
 	return saida
 
 
-## Algo aconteceu na luta. `contexto`: com, habilidade, alvo, onde.
+func ligado(id: String) -> bool:
+	return ligados.any(func(l: Dictionary) -> bool: return l["id"] == id)
+
+
+## Os parâmetros de um verbo de sempre, dos efeitos que valem agora (golpe com alvo a mais).
+func valem(verbo: String) -> Array[Dictionary]:
+	var saida: Array[Dictionary] = []
+	for l in ligados:
+		if l["efeito"]["quando"] == "sempre" and _vale(l, {}):
+			for p: Dictionary in l["efeito"]["faz"]:
+				if p.has(verbo):
+					saida.append(p[verbo])
+	return saida
+
+
+## Algo aconteceu na luta. `contexto`: com, habilidade, alvo, onde, dano (o do golpe que o causou), estava (o que o alvo tinha: "vulneravel",
+## "lamina_presa"...), sem_apanhar_s.
 func aconteceu(quando: String, contexto: Dictionary = {}) -> void:
 	for l in ligados.duplicate():
 		var e: Dictionary = l["efeito"]
@@ -102,7 +121,13 @@ func _vale(l: Dictionary, contexto: Dictionary) -> bool:
 	if se.has("durante") and not _durante.get(se["durante"], false) or se.has("com") and contexto.get("com", "") != se["com"] \
 			or se.has("habilidade") and contexto.get("habilidade", "") != se["habilidade"]:
 		return false
+	if se.has("alvo") and not (se["alvo"] as Array).any(func(a: String) -> bool: return a in contexto.get("estava", [])) \
+			or se.has("sem_apanhar_s") and float(contexto.get("sem_apanhar_s", 0.0)) < float(se["sem_apanhar_s"]):
+		return false
 	if se.has("n_seguidos"):  # por último: só conta o que passou nas outras
+		if float(l["desde"]) > float(se.get("entre_eles_s", INF)):
+			l["seguidos"] = 0
+		l["desde"] = 0.0
 		l["seguidos"] += 1
 		return int(l["seguidos"]) >= int(se["n_seguidos"])
 	return true

@@ -133,16 +133,10 @@ static func de_elemento(sorte: RandomNumberGenerator, poder: int) -> Array[Dicti
 	return saida
 
 
-## Três peças de encaixes diferentes, para o prêmio da conquista número `n` (0 = a primeira).
-static func premio(sorte: RandomNumberGenerator, n: int) -> Array[Dictionary]:
-	var regra: Dictionary = _r()["quedas"]["premio_de_conquista"]
-	var poderes: Array = regra["poder_por_ordem"]
-	var poder := mini(int(poderes[mini(n, poderes.size() - 1)]), int(_r()["itens"]["poder"]["maximo_no_normal"]))
-	var encaixes := ENCAIXES.duplicate()
-	var saida: Array[Dictionary] = []
-	for i in int(regra["escolhe_1_de"]):
-		saida.append(sortear(sorte, poder, regra["raridade_minima"], encaixes.pop_at(sorte.randi() % encaixes.size()), n))
-	return saida
+## O Poder das peças do prêmio da conquista número `n` (0 = a primeira). As peças são de `Premios`.
+static func poder_do_premio(n: int) -> int:
+	var poderes: Array = _r()["quedas"]["premio_de_conquista"]["poder_por_ordem"]
+	return mini(int(poderes[mini(n, poderes.size() - 1)]), int(_r()["itens"]["poder"]["maximo_no_normal"]))
 
 
 static func _raridade(sorte: RandomNumberGenerator, minima: String) -> String:
@@ -159,6 +153,11 @@ static func _raridade(sorte: RandomNumberGenerator, minima: String) -> String:
 ## Quanto a peça dá num campo: a linha fixa e as sorteadas.
 static func valor(item: Dictionary, campo: String) -> float:
 	return float((item["fixa"] as Dictionary).get(campo, 0.0)) + float((item["extras"] as Dictionary).get(campo, 0.0))
+
+
+## A raridade com que nasceu: a Rara gravada tem cor e nome de Lendária, mas os preços continuam os de Rara.
+static func nascida(item: Dictionary) -> String:
+	return item.get("nasceu", item["raridade"])
 
 
 ## Trancada, não se vende nem se desmancha.
@@ -228,6 +227,8 @@ static func serve(item: Variant) -> bool:
 		and familias(item["encaixe"]).has(item.get("familia", "")) and (item.get("poder") is float or item.get("poder") is int) \
 		and int(item["poder"]) >= int(_r()["itens"]["poder"]["de"]) and int(item["poder"]) <= int(_r()["itens"]["poder"]["ate"]) \
 		and item.get("fixa") is Dictionary and item.get("extras") is Dictionary \
+		and (not item.has("poder_lendario") or item["poder_lendario"] is Dictionary and (Dados.tabela("poderes")["itens"] as Dictionary).has(item["poder_lendario"].get("id")) \
+			and (item["poder_lendario"].get("sorte") is float or item["poder_lendario"].get("sorte") is int)) \
 		and (not item.has("elemento") or (Dados.tabela("elementos")["elementos"] as Dictionary).has(item["elemento"]))
 
 

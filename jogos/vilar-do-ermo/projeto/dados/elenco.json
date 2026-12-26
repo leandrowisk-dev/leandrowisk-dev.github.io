@@ -51,7 +51,10 @@
         "attack_blade",
         "drink",
         "drink_run",
-        "staff_bolt"
+        "staff_bolt",
+        "ult_tenebrae",
+        "breath",
+        "snuff"
       ],
       "niveis_kit": {
         "arma": [

@@ -13,7 +13,7 @@
     "tremor_golpe": 0.035,
     "tremor_queda": 0.07,
     "tremor_golpe_no_jogador": 0.12,
-    "tremor_estalo": 0.16,
+    "tremor_estalo": 0.16, "tremor_do_estrondo": 0.3,
     "congelar_golpe_s": 0.05,
     "congelar_queda_s": 0.08
   },

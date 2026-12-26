@@ -317,7 +317,7 @@ func atirar_bola(_de: Lutador, _golpe: Dictionary, _vezes: float, _critico: bool
 	pass
 
 
-func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bool) -> void:
+func lancar_lamina(_de: Lutador, _regra: Dictionary, _vezes: float, _critico: bool, _leque := {}) -> void:
 	pass
 
 
@@ -328,6 +328,10 @@ func corpo_gasto(_de: Lutador) -> void:
 
 ## Um lacaio caiu lutando.
 func lacaio_morreu(_l: Lutador) -> void:
+	pass
+
+
+func acender_trevas(_regra: Dictionary, _de: Lutador) -> void:
 	pass
 
 

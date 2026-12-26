@@ -19,6 +19,8 @@ func _ready() -> void:
 	var espacos: Array = Classe.atual()["espacos"]
 	for i in espacos.size():
 		_ligar("espaco_%d" % i, OS.find_keycode_from_string(espacos[i]["tecla"]))
+	var dela: Dictionary = Classe.atual()["ultimate"]
+	_ligar("ultimate", OS.find_keycode_from_string(dela["tecla"]))
 	Eventos.botao_apertado.connect(func(acao: String) -> void:
 		if acao == "atacar":
 			_dedo_no_ataque = true
@@ -36,6 +38,8 @@ func _physics_process(_delta: float) -> void:
 	for i in frade.comando.heroi.espacos.size():
 		if Input.is_action_just_pressed("espaco_%d" % i) and frade.comando.heroi.no_espaco(i) != "":
 			_pedir(frade.comando.heroi.no_espaco(i))
+	if Input.is_action_just_pressed("ultimate") and frade.comando.heroi.ultimate() != "":
+		_pedir(frade.ultimate())
 	for acao in FIXAS:
 		if Input.is_action_just_pressed(acao):
 			_pedir(acao)

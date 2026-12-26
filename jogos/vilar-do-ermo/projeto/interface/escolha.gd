@@ -8,12 +8,17 @@ signal escolheu(qual: int)
 const FOLGA := 14.0
 const ICONE := 88.0
 const ICONE_APERTADO := 64.0
+const DO_FICAR := 84.0
+const SERVE := "Serve à sua barra"
 
 var _titulo := Estilo.rotulo("", 40, Estilo.VERDE)
 var _sub := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
 var _fila := GridContainer.new()
 var _coluna := VBoxContainer.new()
 var _aberto_em := 0
+## Peças: tocar marca o cartão, e é o botão "Ficar" que escolhe. -1 = nenhum.
+var _ficar := FichaDoHeroi.botao("Toque numa peça", 30, Vector2(420, DO_FICAR - 12.0), true)
+var _marcado := -1
 
 
 func _init() -> void:
@@ -39,11 +44,20 @@ func _ready() -> void:
 	_fila.add_theme_constant_override("v_separation", 14)
 	_fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_coluna.add_child(_fila)
+	_ficar.name = "Ficar"
+	_ficar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ficar.tocado.connect(func() -> void:
+		if _marcado >= 0:
+			_escolher(_marcado))
+	_coluna.add_child(_ficar)
 	hide()
 
 
-func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro := 0) -> void:
-	if itens.all(func(i: Dictionary) -> bool: return i.has("elemento")) and itens.size() == 2:
+## `devida`: a cidade já era dele antes de haver Lendárias, e o prêmio esperou no mosteiro.
+func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro := 0, devida := false) -> void:
+	if devida:
+		_abrir("O prêmio de %s" % lugar, "Fique com uma")
+	elif itens.all(func(i: Dictionary) -> bool: return i.has("elemento")) and itens.size() == 2:
 		_abrir("Brasa ou geada?", "Fique com um cajado. O outro se perde")
 	else:
 		_abrir("Você tomou %s" % lugar, ("" if cartao == "" else "%s.\n" % cartao) + ("" if ouro == 0 else "+%d de ouro. " % ouro) + "Fique com uma peça")
@@ -53,7 +67,17 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro :
 		var no_alto := Ficha.mudancas(heroi, item).filter(func(m: Dictionary) -> bool: return Ficha.DE_ONDE.has(m["id"]))
 		if not no_alto.is_empty():
 			linhas.append("Se vestir: " + ", ".join(no_alto.map(func(m: Dictionary) -> String: return Ficha.mudanca_escrita(m))))
-		_cartao(i, Itens.nome(item), Itens.grau(item), Itens.cor(item), linhas, item)
+		var do_poder: Array = []
+		if Poderes.da_peca(item) != "":
+			var serve := heroi.serve_o_poder(Poderes.da_peca(item))
+			do_poder = [[TextoDaPeca.do_poder(heroi, item, false)[0], 25, TextoDaPeca.DO_PODER if serve else TextoDaPeca.DORME]]
+			var dela := Itens.linhas(item)
+			linhas = linhas.slice(dela.size())  # as da peça num parágrafo só: a letra fica maior
+			linhas.push_front("; ".join(dela))
+			if serve:
+				do_poder.append([SERVE, 23, Estilo.VERDE])
+		_cartao(i, Itens.nome(item), Itens.grau(item), Itens.cor(item), linhas, item, false, do_poder)
+	_ficar.show()
 	_ajustar()
 
 
@@ -101,17 +125,21 @@ func _abrir(titulo: String, sub: String) -> void:
 		f.queue_free()
 	_fila.columns = 1 if size.y > size.x else 3
 	_aberto_em = Time.get_ticks_msec()
+	_marcado = -1
+	_ficar.hide()
+	_ficar.text = "Toque numa peça"
+	_ficar.disabled = true
 	show()
 
 
-func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}, baixo := false) -> void:
+func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[String], item := {}, baixo := false, do_poder := []) -> void:
 	var em_pe := size.y > size.x
-	var b := FichaDoHeroi.botao("", 20, Vector2(600, 340 if not item.is_empty() else 250) if em_pe else Vector2(350 if not item.is_empty() else 450, 360))
+	var b := FichaDoHeroi.botao("", 20, Vector2(600, 340 if not item.is_empty() else 250) if em_pe else Vector2(clampf((size.x - 100.0) / 3.0, 350.0, 460.0) if not item.is_empty() else 450.0, 360))
 	if baixo:
 		b.custom_minimum_size = Vector2(300 if em_pe else 350, 190)
 	b.name = "Opção %d" % (i + 1)
-	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(e, Estilo.caixa(Color(0.1, 0.09, 0.095, 0.97), cor, 14, 4, 6))
+	b.set_meta("cor", cor)
+	_pintar(b, false)
 	var c := VBoxContainer.new()
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(FOLGA))
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,7 +153,7 @@ func _cartao(i: int, titulo: String, tipo: String, cor: Color, linhas: Array[Str
 		icone.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		icone.por(item)
 		c.add_child(icone)
-	for par: Array in [[titulo, 30, cor.lightened(0.2)], [tipo, 22, Estilo.TEXTO_FRACO]] + linhas.map(func(l: String) -> Array: return [l, 24, Estilo.TEXTO]):
+	for par: Array in [[titulo, 30, cor.lightened(0.2)], [tipo, 22, Estilo.TEXTO_FRACO]] + do_poder + linhas.map(func(l: String) -> Array: return [l, 24, Estilo.TEXTO]):
 		var l := Estilo.rotulo(par[0], par[1], par[2])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -140,7 +168,7 @@ func _ajustar() -> void:
 		return
 	var cartoes := _fila.get_children()
 	var filas := ceili(float(cartoes.size()) / _fila.columns)
-	var cabe := (size.y - 24.0 - _altura(_titulo, Estilo.letra) - _altura(_sub, Estilo.letra) - 24.0 - 14.0 * (filas - 1)) / filas
+	var cabe := (size.y - 24.0 - _altura(_titulo, Estilo.letra) - _altura(_sub, Estilo.letra) - 24.0 - (DO_FICAR if _ficar.visible else 0.0) - 14.0 * (filas - 1)) / filas
 	var vezes := Estilo.letra
 	var alto := 0.0
 	while true:
@@ -171,6 +199,25 @@ func _altura(l: Label, vezes: float) -> float:
 func _tocou(i: int) -> void:
 	if Time.get_ticks_msec() - _aberto_em < 500 and not Robo.is_processing():
 		return
+	if _ficar.visible:
+		_marcado = i
+		for n in _fila.get_child_count():
+			_pintar(_fila.get_child(n) as Button, n == i)
+		_ficar.disabled = false
+		_ficar.text = "Ficar"
+		Som.tocar("toque", -10.0)
+		return
+	_escolher(i)
+
+
+func _pintar(b: Button, marcado: bool) -> void:
+	var cor: Color = b.get_meta("cor")
+	var s := Estilo.caixa(Color(0.2, 0.15, 0.1, 0.98) if marcado else Color(0.1, 0.09, 0.095, 0.97), Estilo.TEXTO if marcado else cor, 14, 8 if marcado else 4, 6)
+	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(e, s)
+
+
+func _escolher(i: int) -> void:
 	Som.tocar("vestir", -4.0)
 	hide()
 	escolheu.emit(i)

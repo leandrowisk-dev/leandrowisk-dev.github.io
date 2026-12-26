@@ -10,6 +10,8 @@ const FECHADO := Color(0.44, 0.42, 0.42)
 
 var id := ""
 var tipo := ""
+## Habilidade e Ultimate: o desenho do botão, em vez da ficha com o nome.
+var redondo := false
 var escolhido := false
 var pode := false
 var falta := ""
@@ -22,10 +24,11 @@ static func novo(qual: String) -> NoDaArvore:
 	n.id = qual
 	n.tipo = Arvore.item(qual)["tipo"]
 	n.graus = int(Arvore.item(qual)["graus"])
+	n.redondo = n.tipo in ["habilidade", "ultimate"]
 	n.name = "Nó " + String(Arvore.item(qual)["nome"])
 	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		n.add_theme_stylebox_override(e, StyleBoxEmpty.new())
-	n.size = Vector2(104, 104) if n.tipo == "habilidade" else Vector2(156, 84)
+	n.size = Vector2(104, 104) if n.redondo else Vector2(156, 84)
 	return n
 
 
@@ -46,7 +49,7 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-4)
 	var tom := cor()
 	var fonte := ThemeDB.fallback_font
-	if tipo == "habilidade":
+	if redondo:
 		Caras.por(self, "%s-%d" % [id, 1 if grau > 0 else 0], r)
 		draw_arc(size / 2.0, size.x / 2.0 - 5.0, 0, TAU, 48, Estilo.TEXTO if escolhido else tom, 7.0 if escolhido else 4.0, true)
 	else:
@@ -56,7 +59,7 @@ func _draw() -> void:
 		draw_rect(r, Estilo.TEXTO if escolhido else tom, false, 6.0 if escolhido else 3.0)
 	if graus > 1:
 		for i in graus:
-			var c := Vector2(size.x / 2.0 + (i - (graus - 1) / 2.0) * 20.0, size.y - (14.0 if tipo != "habilidade" else 4.0))
+			var c := Vector2(size.x / 2.0 + (i - (graus - 1) / 2.0) * 20.0, size.y - (14.0 if not redondo else 4.0))
 			draw_rect(Rect2(c - Vector2(8, 6), Vector2(16, 12)), Color(0.04, 0.04, 0.05))
 			draw_rect(Rect2(c - Vector2(6, 4), Vector2(12, 8)), ESCRITO if i < grau else Color(0.36, 0.34, 0.33))
 	if pode:  # sinal de mais: também se lê sem cor
@@ -64,7 +67,7 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2(13, 13), Vector2(26, 26)), PODE)
 		draw_rect(Rect2(p - Vector2(8, 2), Vector2(16, 4)), Color(0.1, 0.07, 0.03))
 		draw_rect(Rect2(p - Vector2(2, 8), Vector2(4, 16)), Color(0.1, 0.07, 0.03))
-	if tipo != "habilidade":
+	if not redondo:
 		var linhas := _em_linhas(String(Arvore.item(id)["nome"]), fonte)
 		var letra := Estilo.TEXTO if grau > 0 or pode else Color(0.72, 0.69, 0.66)
 		for i in linhas.size():

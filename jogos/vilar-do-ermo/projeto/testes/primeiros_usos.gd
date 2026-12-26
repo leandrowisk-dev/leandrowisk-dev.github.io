@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _oficio, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
 		if _so == "" and parte != _memoria or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -220,6 +220,34 @@ func _builds() -> void:
 		await _passo("Pira: estouro de fogo", vez, func() -> void: _jogo.call("estalar_ja"), 1.2)
 		await _limpar()
 	await _duas("Crítico", func() -> void: Eventos.critico.emit(_f), 0.6)
+
+
+## Do toque ao estrondo; o segundo uso é a medida do que custa sempre. E as telas das Lendárias.
+func _oficio() -> void:
+	_jogo.call("dar_niveis", 5)
+	_jogo.call("escrever_nos", ["oficio_de_trevas"])
+	for vez in [1, 2]:
+		_f.vida = _f.vida_maxima
+		_jogo.call("montar_roda", 6, 3)
+		await _passo("Ofício: as velas", vez, func() -> void: _f.pedir("oficio_de_trevas"), 2.0)
+		await _passo("Ofício: a contagem", vez, func() -> void: pass, 4.0)
+		await _passo("Ofício: silêncio e estrondo", vez, func() -> void: pass, 3.5)
+		_f.recargas.erase("oficio_de_trevas")
+		await _limpar()
+	for vez in [1, 2]:
+		await _passo("Árvore: brasa", vez, func() -> void: _jogo.call("abrir_arvore", "brasa"), 0.6)
+		_jogo.call("_fechar_ficha")
+		await _esperar(0.3)
+		_jogo.call("dever_lendaria", "casal_do_souto")
+		await _passo("Prêmio: três Lendárias", vez, func() -> void: _p.despojos.escolha_devida(), 0.8)
+		_jogo.call("_escolheu_cartao", 0)
+		await _esperar(0.5)
+		_jogo.call("por_no_livro", ["terceira_badalada"])
+		await _passo("Rui: Gravar", vez, func() -> void:
+			_jogo.call("abrir_patio", "rui")
+			(_jogo.get("hud").patio["rui"].find_child("Aba Gravar", true, false) as Button).pressed.emit(), 0.8)
+		_jogo.call("_fechar_patio")
+		await _esperar(0.3)
 
 
 func _pecas() -> void:

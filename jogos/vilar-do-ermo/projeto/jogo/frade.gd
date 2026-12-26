@@ -87,6 +87,12 @@ var _passo_s := 0.0
 var _finados_s := 0.0
 var _finados_volta := 0.0
 var _meio_custo := ""
+# --- poderes lendários ---
+## Terceira badalada: este golpe gira em volta. Vazio = golpe comum.
+var _giro: Dictionary = {}
+## Passo de claustro: a próxima habilidade sai crítica, e quanto mais depressa.
+var _certeiro := false
+var _pressa_pct := 0.0
 
 
 static func novo(da_partida: Palco, onde: Vector3, com: Comando = null) -> Frade:
@@ -152,6 +158,11 @@ func aplicar_heroi() -> void:
 	avisar_mana()
 
 
+## A Ultimate da classe, esteja ou não aberta.
+func ultimate() -> String:
+	return _c["ultimate"]["habilidade"]
+
+
 ## O jogador apertou um botão. Se não der agora, fica guardado por um instante.
 func pedir(acao: String) -> void:
 	if not vivo() or partida.acabou():
@@ -194,6 +205,8 @@ func regra_de(nome_dela: String) -> Dictionary:
 	var de := heroi.variacao(nome_dela)
 	if de != "":
 		_variar(r, Arvore.item(de)["muda"])
+	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Ultimate
+		return r
 	var c := heroi.regra_do_caminho()
 	if h["faz"] == "estalar_lacaio" and c.has("corpo_a_ate_m"):  # Pira: quem estoura é um corpo, e arde
 		r.erase("minimo_lacaios")
@@ -224,7 +237,9 @@ static func _variar(r: Dictionary, muda: Dictionary) -> void:
 	for m: String in muda:
 		var nome := m.trim_suffix("_vezes").trim_suffix("_mais")
 		var campo: String = CAMPO.get(nome, nome)
-		if m.ends_with("_vezes") and r.has(campo):
+		if r.get(campo) is Dictionary:
+			r[m] = muda[m]
+		elif m.ends_with("_vezes") and r.has(campo):
 			r[campo] = float(r[campo]) * float(muda[m])
 		elif m.ends_with("_mais") and r.has(campo):
 			r[campo] = float(r[campo]) + float(muda[m])
@@ -232,17 +247,19 @@ static func _variar(r: Dictionary, muda: Dictionary) -> void:
 			r[m] = muda[m]
 
 
-## Um efeito devolve parte da recarga que falta contar, sobre a recarga inteira.
-func devolver_recarga(nome_dela: String, volta_pct: float) -> void:
+## Um efeito devolve parte da recarga que falta contar, sobre a recarga inteira, ou uns segundos.
+func devolver_recarga(nome_dela: String, volta_pct: float, segundos := 0.0) -> void:
 	if float(recargas.get(nome_dela, 0.0)) <= 0.0:
 		return
-	recargas[nome_dela] = maxf(float(recargas[nome_dela]) - float(regra_de(nome_dela)["recarga_s"]) * volta_pct / 100.0, 0.0)
+	recargas[nome_dela] = maxf(float(recargas[nome_dela]) - float(regra_de(nome_dela)["recarga_s"]) * volta_pct / 100.0 - segundos, 0.0)
 	if _neste_aparelho():
 		Eventos.recarga_mudou.emit(nome_dela, recargas[nome_dela])
 
 
 func pode_usar(nome_dela: String) -> bool:
 	if nome_dela not in habilidades or float(recargas.get(nome_dela, 0.0)) > 0.0:
+		return false
+	if nome_dela == ultimate() and comando.trevas.ativas():
 		return false
 	var h := regra_de(nome_dela)
 	if not cabe_o_custo(float(h["mana"])):
@@ -261,6 +278,7 @@ func celebrar() -> void:
 
 
 func morrer() -> void:
+	largar_as_trevas()
 	_largar_corpo()
 	super()
 
@@ -282,7 +300,10 @@ func reviver() -> void:
 	_guardado_s = 0.0
 	_imune = 1.0
 	agarrado = 0.0
+	var da_ultimate := falta_a_ultimate()
 	recargas.clear()
+	repor_a_ultimate(da_ultimate)
+	_certeiro = false
 	_cristal_s = 0.0
 	_finados_s = 0.0
 	_finados_volta = 0.0
@@ -291,6 +312,53 @@ func reviver() -> void:
 	add_to_group(GRUPO)
 	ator.levantar()
 	mudar_vida(0)
+
+
+# --- a Ultimate ---
+
+## A última vela apagou-se: a recarga começa agora, inteira.
+func recarregar_a_ultimate() -> void:
+	repor_a_ultimate(float(da_ultimate()["recarga_s"]))
+
+
+func da_ultimate() -> Dictionary:
+	return _c["habilidades"][ultimate()]
+
+
+## Ele caiu ou a cidade já é dele: as velas apagam-se sem ferir, e a recarga começa na mesma.
+func largar_as_trevas() -> void:
+	if comando.trevas.ativas():
+		comando.trevas.largar()
+		recarregar_a_ultimate()
+
+
+func falta_a_ultimate() -> float:
+	return float(recargas.get(ultimate(), 0.0))
+
+
+## O que se guarda no save: a meio da contagem, a recarga inteira.
+func ultimate_a_salvar() -> float:
+	return float(da_ultimate()["recarga_s"]) if comando.trevas.ativas() else falta_a_ultimate()
+
+
+func repor_a_ultimate(falta: float) -> void:
+	if falta <= 0.0:
+		return
+	recargas[ultimate()] = falta
+	if _neste_aparelho():
+		Eventos.recarga_comecou.emit(ultimate(), float(da_ultimate()["recarga_s"]))
+		Eventos.recarga_mudou.emit(ultimate(), falta)
+
+
+## Terceira badalada: o golpe que está a acertar gira em volta toda.
+func girar_agora(como: Dictionary) -> void:
+	_giro = como
+
+
+## Passo de claustro.
+func acertar_em_cheio(mais_depressa_pct: float) -> void:
+	_certeiro = true
+	_pressa_pct = mais_depressa_pct
 
 
 func _tentar(acao: String) -> bool:
@@ -468,6 +536,10 @@ func _passo_do_combo() -> float:
 func _golpe_no_ponto() -> void:
 	var regra := golpe_de_agora
 	var no_cabo := regra.has("a_cada_s")
+	_giro = {}
+	comando.heroi.registro.aconteceu("golpe_saiu", {"com": "golpe", "onde": global_position})
+	if not _giro.is_empty() and _girar(regra):
+		return
 	if not no_cabo and lanca():
 		_lancar()
 		return
@@ -497,16 +569,45 @@ func _golpe_no_ponto() -> void:
 		_pesar(pegos[0] as Campones)
 
 
+## O golpe que gira: todos os que estão em volta, ao alcance da arma. Com Mão Fria, três lâminas em leque. O cajado sem ninguém ao pé atira a
+## bola com a mesma força. Devolve se foi ele que resolveu o golpe.
+func _girar(regra: Dictionary) -> bool:
+	var vezes := _passo_do_combo() * float(_giro["dano_vezes"])
+	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
+	if lanca():
+		var ja: Array[Lutador] = []
+		for lado: float in [-0.5, 0.0, 0.5]:
+			partida.lancar_lamina(self, _mao_fria, vezes * float(_mao_fria["dano_vezes"]), critico, {"virada": deg_to_rad(float(_giro["leque_da_lamina_graus"])) * lado, "ja": ja})
+		return true
+	var ate := float((_golpe["cabo"] if _golpe.has("cabo") else _golpe)["alcance"])
+	var pegos := alvos_a_frente(ate, -1.0)
+	if pegos.is_empty():
+		if atira():
+			partida.atirar_bola(self, _golpe, vezes, critico)
+		return atira()
+	Eventos.girou.emit(self, ate)
+	partida.mirar_em(pegos[0], self)
+	golpe_pegou(pegos[0])
+	for c: Campones in pegos:
+		var saiu := comando.critico_em(c, critico)
+		ferir_com(c, comando.golpe_em(c, vezes, saiu), comando.heroi.elemento_da_arma(), "golpe", saiu)
+		var fora := c.global_position - global_position
+		fora.y = 0.0
+		c.empurrar(fora.normalized() * float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"]) * float(c.ficha["empurrao"]))
+	return true
+
+
 ## Um golpe ou uma habilidade dele em alguém, com o que os efeitos esperam.
 func ferir_com(c: Campones, quanto: int, elemento: String, com: String, critico: bool) -> void:
 	var com_a_arma := com in ["golpe", "golpe_em_volta", "lamina_fria"]
 	var antes := c.vida
+	var estava := c.como_esta()
 	if not c.apanhar(quanto, self, elemento, com):
 		return
 	roubar_vida(antes - c.vida, c.global_position)
 	if critico:
 		Eventos.critico.emit(c)
-	comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe" if com_a_arma else com, "alvo": c, "onde": c.global_position})
+	comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe" if com_a_arma else com, "alvo": c, "onde": c.global_position, "estava": estava})
 	if not c.vivo():
 		comando.derrubou()
 	if not c.vivo() and com_a_arma:
@@ -546,7 +647,10 @@ func _comecar_habilidade(nome_dela: String) -> void:
 	var marcos := {"habilidade": h["efeito_anim_s"]}
 	if h["animacao"] == "summon":
 		marcos["campainha"] = _erguer["campainha_anim_s"]
-	agir(h["animacao"], float(h["ritmo"]), float(h["livre_anim_s"]), marcos, _como(h))
+	_pressa_pct = 0.0
+	if nome_dela != ultimate():
+		comando.heroi.registro.aconteceu("habilidade_vai", {"habilidade": nome_dela, "sem_apanhar_s": _desde_dano})
+	agir(h["animacao"], float(h["ritmo"]) * (1.0 + _pressa_pct / 100.0), float(h["livre_anim_s"]), marcos, _como(h))
 
 
 func _valer_habilidade() -> void:
@@ -559,9 +663,10 @@ func _valer_habilidade() -> void:
 		return
 	_valeu = true
 	var h := regra_de(qual)
-	recargas[qual] = float(h["recarga_s"])
-	if _neste_aparelho() and float(h["recarga_s"]) > 0.0:
-		Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
+	if qual != ultimate():  # a dela só começa a contar depois da última vela
+		recargas[qual] = float(h["recarga_s"])
+		if _neste_aparelho() and float(h["recarga_s"]) > 0.0:
+			Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
 	pagar(float(h["mana"]))
 	if pela_metade(qual):
 		_finados_s = 0.0
@@ -577,14 +682,19 @@ func _valer_habilidade() -> void:
 			var mira := partida.mira_da_ordem(alvo, ponto, self)
 			partida.mandar_avancar(mira["ponto"], mira["alvo"], h, self)
 		"lancar_estilhaco":
-			partida.lancar_estilhaco(self, h, comando.critico.sai(comando.heroi.chance_de_critico()))
+			partida.lancar_estilhaco(self, h, _certeiro or comando.critico.sai(comando.heroi.chance_de_critico()))
+		"acender_trevas":
+			partida.acender_trevas(h, self)
 		"estalar_lacaio":
+			h["critico_certo"] = _certeiro
 			pegou = partida.estalar_lacaio(h, self)
 		"erguer_cortejo":
 			partida.erguer_cortejo(h, self)
 		"abrir_cova":
 			var perto := _mirar_golpe(float(h["alcance"]))
 			partida.abrir_cova(perto.global_position if perto else global_position + global_basis.z * float(h["sem_alvo_a_frente"]), h, self)
+	if qual != ultimate():
+		_certeiro = false
 	comando.heroi.registro.aconteceu("habilidade_valeu", {"com": qual, "habilidade": qual, "onde": global_position})
 	if pegou >= int(Arvore.item("cinza_fina")["efeito"]["no_ultimo"]["se"]["pegou"]) and comando.heroi.cheio("cinza_fina"):
 		devolver_recarga(qual, float(Arvore.item("cinza_fina")["efeito"]["no_ultimo"]["faz"][0]["recarga"]["volta_pct"]))

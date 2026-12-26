@@ -10,7 +10,7 @@ const NO_ULTIMO := {
 	"ossos_fortes": "quem acaba de se erguer leva metade do dano por 3 s.",
 	"fio_novo": "lacaio que derruba alguém bate de novo sem pausa.",
 }
-const TIPOS := {"habilidade": "Habilidade", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização: só uma"}
+const TIPOS := {"habilidade": "Habilidade", "ultimate": "Ultimate: tem botão próprio, fora da barra", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização: só uma"}
 
 
 ## [texto, forte] de cada parágrafo sobre um nó.
@@ -19,14 +19,16 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 	var g := heroi.grau(id)
 	var saida: Array[Array] = []
 	match i["tipo"]:
-		"habilidade":
+		"habilidade", "ultimate":
 			var h: Dictionary = heroi.habilidades()[id]
 			saida.append([String(i["na_mao"]) + ".", false])
 			saida.append([Classe.diz(h, maxi(g, 1) - 1) + ".", true])
 			if g > 0 and g < int(i["graus"]):
 				saida.append(["Grau %d: %s." % [g + 1, Classe.diz(h, g)], false])
 			var recarga := roundi(float((h["por_grau"] as Dictionary).get("recarga_s", [h["recarga_s"]])[mini(maxi(g, 1) - 1, 2 if h["por_grau"].has("recarga_s") else 0)]))
-			saida.append([("Recarga %d s. " % recarga if recarga > 0 else "Sem recarga. ") + "Custa %d de mana." % int(h["mana"]), false])
+			saida.append([("Recarga %d s. " % recarga if recarga > 0 else "Sem recarga. ") + ("Custa %d de mana." % int(h["mana"]) if int(h["mana"]) > 0 else "Sem custo de mana."), false])
+			if h.has("teto_por_uso_pct"):
+				saida.append(["Tira até %d%% da vida de um chefe por uso. Nada encurta a recarga." % int(h["teto_por_uso_pct"]["chefe"]), false])
 		"caminho":
 			saida.append([String(i["texto"]) + ".", true])
 			saida.append(["Você perde: %s." % i["custa"], false])

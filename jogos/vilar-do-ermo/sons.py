@@ -270,7 +270,39 @@ def moedas():
                        for d, f, g in ((0, 2350, 0.6), (0.045, 2790, 0.8), (0.1, 2480, 1.0), (0.14, 3130, 0.7), (0.21, 2640, 0.8), (0.29, 2950, 0.5))])
 
 
-SONS = [malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
+def trevas_acendem():
+    """Sete pavios que pegam em fila, e um canto grave de monges por baixo."""
+    t = tempo(1.6)
+    canto = sum(a * (1 + 0.15 * np.sin(2 * np.pi * 4.7 * t + n)) * tom(f, 1.6) for n, (f, a) in enumerate(((98, 1.0), (147, 0.7), (196, 0.45), (294, 0.2))))
+    pavios = [(0.05 * i, 0.55 * ruido(0.16, 900, 4200) * queda(0.16, 0.035, 0.01)) for i in range(7)]
+    return somar(1.65, (0, 0.55 * canto * np.sin(np.pi * np.clip(t / 1.6, 0, 1)) ** 0.8), *pavios)
+
+
+def vela():
+    """Uma vela a menos: pancada surda de tampo de coro, e o sopro que a leva."""
+    seg = 0.7
+    return somar(0.75, (0, tom(105 * np.exp(-tempo(seg) * 7) + 48, seg) * queda(seg, 0.14)), (0, 0.8 * ruido(0.12, 120, 1100) * queda(0.12, 0.02)),
+                 (0.03, 0.35 * ruido(0.3, 900, 3600) * queda(0.3, 0.08, 0.03)))
+
+
+def estrondo():
+    """O fim do ofício: todos os livros batem nos bancos ao mesmo tempo, o chão cede, e um sino grande fica."""
+    seg = 2.6
+    t = tempo(seg)
+    acaso = np.random.default_rng(7)
+    fundo = 1.5 * tom(95 * np.exp(-t * 4) + 31, seg) * queda(seg, 0.42)
+    rasga = 1.3 * ruido(seg, 50, 1800) * queda(seg, 0.11) + 0.5 * ruido(seg, 50, 380) * queda(seg, 0.5, 0.02)
+    bancos = [(float(d), float(g) * (tom(150 + 160 * float(h), 0.12) * queda(0.12, 0.025) + 0.9 * ruido(0.12, 300, 2600) * queda(0.12, 0.014)))
+              for d, g, h in zip(np.sort(acaso.random(16)) ** 1.6 * 0.42, acaso.uniform(0.35, 0.8, 16), acaso.random(16))]
+    return somar(2.7, (0, fundo), (0, rasga), (0.02, 0.5 * sino(98, 2.5, 0.9)), *bancos)
+
+
+def trevas_prontas():
+    """A Ultimate voltou: um sino de igreja, baixo, e o pavio que pega."""
+    return somar(1.5, (0, 0.8 * sino(220, 1.45, 0.42)), (0, 0.4 * ruido(0.25, 900, 4000) * queda(0.25, 0.06, 0.02)))
+
+
+SONS = [trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
         estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 

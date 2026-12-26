@@ -1,6 +1,6 @@
 """
 Copia do livro para o jogo só o que a leva de agora usa: a árvore (com o texto e os números das variações), as builds prontas, as linhas das
-peças e tudo o que é ouro, Ferro, loja e baú (ouro.json).
+peças, tudo o que é ouro, Ferro, loja e baú (ouro.json), e os poderes lendários (poderes.json).
 
     python3 jogos/vilar-do-ermo/projeto/testes/copiar_do_livro.py [--conferir]
 
@@ -26,7 +26,16 @@ TEXTOS = {
     "voto_mao_fria": {"texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro"},
 }
 # Decidido na B1a e diferente do livro: o corpo da Cova antiga rende o mesmo que qualquer outro.
-ABAS = ["tronco", "mortos", "osso", "cova"]
+ABAS = ["tronco", "mortos", "osso", "cova", "brasa"]
+# Da etapa 2, o que já se joga: a Ultimate e as variações dela. O resto da leva 2 entra com as habilidades novas.
+JA = ["oficio_de_trevas", "trevas_lentas", "trevas_por_ele", "trevas_no_livro"]
+# Poder que mexe no que ainda não existe no jogo não cai, não é prêmio e não aparece no Livro. Feita a habilidade, sai daqui.
+AINDA_NAO = ["sopro", "apagar", "vela", "tenebrario"]
+# O que o texto do poder promete e o efeito dele, no livro, não traz; e de quanto em quanto tempo a terra recolhe um corpo.
+FALTA_NO_EFEITO = {
+    "passo_de_claustro": lambda e: e["faz"][0]["critico_certo"].update({"mais_depressa_pct": [30, 50]}),
+    "colheita_larga": lambda e: e["limite"].update({"a_cada_s": 0.5}),
+}
 
 
 def barra(b):
@@ -40,10 +49,12 @@ def ler(nome, de=LIVRO):
 arvore, habs, builds = ler("necromante/arvore.json"), ler("necromante/habilidades.json")["itens"], ler("necromante/builds.json")["itens"]
 itens = {}
 for id_, no in arvore["itens"].items():
-    if no.get("leva") != LEVA:
+    if no.get("leva") != LEVA and id_ not in JA:
         continue
     n = {k: v for k, v in no.items() if k not in ("conta", "leva", "cidades", "numero", "atributo")}
     if no["tipo"] == "habilidade":
+        n |= {k: habs[id_][k] for k in ("nome", "papel", "produz", "aproveita", "na_mao")}
+    elif no["tipo"] == "ultimate":
         n |= {k: habs[id_][k] for k in ("nome", "papel", "produz", "aproveita", "na_mao")}
     elif no["tipo"] == "variacao":
         letra = habs[no["de"]]["letras"][id_]
@@ -99,7 +110,24 @@ ouro |= {k: v for k, v in OURO.items() if k not in ("_leia", "dificuldade", "med
 ouro["mosteiro"] = {k: v for k, v in ouro["mosteiro"].items() if not (isinstance(v, dict) and v.get("etapa", "B3") != "B3")}
 texto_ouro, alvo_ouro = json.dumps(ouro, ensure_ascii=False, indent=1) + "\n", DADOS / "ouro.json"
 texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1) + "\n", DADOS / "pecas.json"
+# --- os poderes lendários ---
+LEND = ler("comum/jogo/lendarios.json")
+todos = ler("comum/poderes.json")["itens"] | ler("necromante/poderes.json")["itens"]
+poderes = {}
+for id_ in LEND["entrada"]["primeira"]:
+    x = todos[id_]
+    if x["muda"] in AINDA_NAO:
+        continue
+    poderes[id_] = {k: x[k] for k in ("nome", "vai_em", "muda", "texto", "curto", "efeito")}
+    if id_ in FALTA_NO_EFEITO:
+        FALTA_NO_EFEITO[id_](poderes[id_]["efeito"])
+sem_leia = lambda d: {k: v for k, v in d.items() if k != "_leia"}
+lendarios = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. [a, b] = o pior e o melhor sorteio; na peça fica poder_lendario = {id, sorte}. gume = arma, cabeça e braços; pano = peito, pernas e pés. muda = a habilidade ou a regra em que mexe.",
+             "vai_em": {"gume": ["arma", "cabeca", "bracos"], "pano": ["peito", "pernas", "pes"]},
+             "queda": sem_leia(LEND["queda"]), "cidade": sem_leia(LEND["cidade"]), "gravar": sem_leia(LEND["gravar"]), "itens": poderes}
+texto_poderes, alvo_poderes = json.dumps(lendarios, ensure_ascii=False, indent=1) + "\n", DADOS / "poderes.json"
 if "--conferir" not in sys.argv:
+    alvo_poderes.write_text(texto_poderes)
     alvo.write_text(texto)
     alvo_pecas.write_text(texto_pecas)
     alvo_ouro.write_text(texto_ouro)
@@ -112,6 +140,10 @@ if alvo_pecas.read_text() != texto_pecas:
     erros.append("pecas.json não é a cópia do livro")
 if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
     erros.append("ouro.json não é a cópia do livro")
+
+
+if not alvo_poderes.exists() or alvo_poderes.read_text() != texto_poderes:
+    erros.append("poderes.json não é a cópia do livro")
 
 
 def igual(o_que, jogo, livro):
@@ -180,5 +212,13 @@ igual("principal", [a["principal_sobe"]["soma"], a["principal_sobe"]["a_cada_niv
 for id_, x in ATRIB["lista"].items():
     igual(f"atributo {id_}", [a["lista"][id_]["nome"], a["lista"][id_]["ponto"]], [x["nome"], {CAMPO_DO_PONTO[k]: v for k, v in x["ponto"].items()}])
 igual("crítico", [comb["critico"][k] for k in ("chance_base_pct", "dano_base_pct")], [c["critico"][k] for k in ("chance_base_pct", "dano_base_pct")])
+ofi, dele, ult = classe["habilidades"]["oficio_de_trevas"], habs["oficio_de_trevas"], c["ultimate"]
+igual("Ofício", [ofi[k] for k in ("velas", "a_cada_s", "raio_m", "ultima", "mana", "recarga_s", "nivel")] + [ofi["por_grau"]["dano"][0]],
+      [dele[k] for k in ("velas", "a_cada_s", "raio_m", "ultima")] + [ult["mana"], ult["recarga_s"], arvore["itens"]["oficio_de_trevas"]["nivel"], dele["dano"]])
+igual("silêncio", ofi["silencio_s"], LEND["oficio"]["silencio_antes_da_ultima_s"])
+igual("teto da Ultimate", [ofi["teto_por_uso_pct"][k] for k in ("chefe", "forte")], [ult["teto_por_uso_em_chefe_pct"], ult["teto_por_uso_em_forte_pct"]])
+q, chao, rpg = ler("rpg.json", DADOS)["quedas"], LEND["fica_no_chao"], ler("rpg.json", DADOS)
+igual("do chão para o baú", [q["para_o_bau"], q["longe_m"]], [chao["vai_para_o_bau"], chao["longe_m"]])
+igual("teto de nível", rpg["nivel"]["maximo_fatia_2"], LEND["teto_de_nivel"]["valor"])
 print("\n".join(erros) or "igual ao livro")
 sys.exit(bool(erros))

@@ -49,6 +49,7 @@ var _apos_morte := false
 var destino_da_viagem := ""
 var _gesto := ""
 var _escudo_salvo := 0
+var _ultimate_salva := 0.0
 var _fim := 0.0
 var _uso := ""
 var _resposta_da_lenha := 0.0
@@ -143,6 +144,7 @@ func _ready() -> void:
 		add_child(Acampamento.new(guerra.fogo))
 		cores = CoresDoEvento.new(regente, corrupcao, blocos, ceu)
 		add_child(cores)
+		add_child(NoiteDasTrevas.new(ceu))
 		_do_evento = SinaisDoEvento.new(regente)
 		add_child(_do_evento)
 		ritmo = RitmoDeAnimacao.new()
@@ -168,6 +170,7 @@ func _ready() -> void:
 	aplicar_heroi()
 	if _escudo_salvo > 0:
 		(frade as Frade).ganhar_escudo(_escudo_salvo, _escudo_salvo, float(Dados.tabela("locais")["tipos"]["carvoaria"]["escudo_dura_s"]))
+	(frade as Frade).repor_a_ultimate(_ultimate_salva)
 	(frade as Frade).avisar_mana()
 	(frade as Frade).contar_pocoes()
 	for i in maxi(com_lacaios, _exercito_salvo):
@@ -423,6 +426,8 @@ func aplicar_heroi() -> void:
 	(frade as Frade).aplicar_heroi()
 	var f := frade as Frade
 	f.habilidades = heroi.abertas()
+	if heroi.ultimate() != "":
+		f.habilidades.append(heroi.ultimate())
 	if contas_maximas != heroi.contas() or not is_node_ready():
 		definir_contas(heroi.contas())
 	_vestir_lacaios()
@@ -493,7 +498,7 @@ func _levar_da_guarda(id: String) -> void:
 # --- o que se faz no Santuário ---
 
 ## O que dá para fazer no Santuário em que ele está: "descanso" (acabá-lo já, no mosteiro), "mare" (soltar a Maré dos mortos),
-## "levar" e "deixar" (um lacaio da guarda da cidade).
+## "lendaria" (a escolha que uma cidade de antes ainda deve), "levar" e "deixar" (um lacaio da guarda da cidade).
 func no_santuario() -> Array[String]:
 	var saida: Array[String] = []
 	if guerra == null or em_paz or not comecou or sem_luta <= 1.0:
@@ -503,6 +508,8 @@ func no_santuario() -> Array[String]:
 		return saida
 	if guerra.tregua() and marco == MOSTEIRO:
 		saida.append("descanso")
+	if marco == MOSTEIRO and not heroi.a_escolher.is_empty() and despojos.pendente.is_empty():
+		saida.append("lendaria")
 	if regente.pode_soltar(frade):
 		saida.append("mare")
 	var id := _guarda_aqui()
@@ -519,6 +526,8 @@ func fazer_no_santuario(o_que: String) -> bool:
 	match o_que:
 		"descanso":
 			guerra.chegar_leva()
+		"lendaria":
+			despojos.escolha_devida()
 		"mare":
 			regente.soltar(frade)
 		"levar":
@@ -790,6 +799,8 @@ func _quarteirao_caiu(c: Conquista, qual: int) -> void:
 
 func _tomar(c: Conquista) -> void:
 	var id := c.planta.id
+	despojos.recolher_o_chao()
+	(frade as Frade).largar_as_trevas()
 	if not c.retomada.is_empty():
 		_retomar(c)
 		return
@@ -1111,6 +1122,7 @@ func _chegar(id: String) -> void:
 
 ## Leva o Venâncio e o exército para um ponto. Quem ficou para trás volta a dormir.
 func levar_para(onde: Vector3) -> void:
+	despojos.recolher_o_chao()
 	for b in _todos_os_bandos():
 		if b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO] and b.posto.distance_to(onde) > 24.0:
 			b.dormir_de_novo()
@@ -1265,7 +1277,11 @@ func to_dict() -> Dictionary:
 	var c := {}
 	for id: String in conquistas:
 		c[id] = (conquistas[id] as Conquista).to_dict()
-	return {"semente": regiao.semente, "heroi": heroi.to_dict(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
+	var dele := heroi.to_dict()
+	for item: Dictionary in despojos.a_salvar():  # se o jogo fechar agora, o que está no chão espera por ele no baú
+		(dele["bau"] as Array).append(item.duplicate(true))
+	dele["recarga_da_ultimate"] = snappedf((frade as Frade).ultimate_a_salvar(), 0.1)
+	return {"semente": regiao.semente, "heroi": dele, "foram_ao_bau": despojos.a_salvar().size(), "mundo": mundo.to_dict(), "conquistas": c, "marco": ultimo_marco, "destino": destino,
 		"tempo": tempo, "mortes": mortes, "dificuldade": dificuldade_pedida if dificuldade_pedida != "" else dificuldade, "quedas_em": quedas_em.duplicate(), "ofertas": ofertas.duplicate(), "usados": usados.duplicate(), "lugares": atividades.to_dict(), "gume": [gume_pct, snappedf(gume_s, 0.1)], "escudo": roundi((frade as Frade).escudo),
 		"elites": lacaios.filter(func(l: Lacaio) -> bool: return l.elite and not l.emprestado).size(), "tributos": tributos.duplicate(true), "comecou": comecou, "quedas": quedas,
 		"lacaios": lacaios.size(), "emprestados": lacaios.filter(func(l: Lacaio) -> bool: return l.emprestado).size(), "noticias": noticias.to_dict(), "guerra": guerra.to_dict(), "pendente": despojos.pendente.duplicate(true)}.merged(regente.to_dict()).merged(mosteiro.to_dict())
@@ -1293,6 +1309,7 @@ func _repor(d: Dictionary) -> void:
 	gume_pct = float(gume[0])
 	gume_s = float(gume[1])
 	_escudo_salvo = int(d.get("escudo", 0))
+	_ultimate_salva = clampf(float((d["heroi"] as Dictionary).get("recarga_da_ultimate", 0.0)), 0.0, float(heroi.habilidades()[heroi.da_classe()["ultimate"]["habilidade"]]["recarga_s"]))
 	tributos = d.get("tributos", {})
 	comecou = d.get("comecou", false)
 	quedas = int(d.get("quedas", 0))
@@ -1301,6 +1318,8 @@ func _repor(d: Dictionary) -> void:
 	_elites_salvos = clampi(int(d.get("elites", 0)), 0, _exercito_salvo - _emprestados_salvos)
 	noticias.from_dict(d.get("noticias", {}))
 	despojos.pendente = d.get("pendente", {})
+	if int(d.get("foram_ao_bau", 0)) > 0:
+		despojos.contar_no_bau(int(d["foram_ao_bau"]))
 	var da_guerra: Dictionary = d.get("guerra", {})
 	guerra.from_dict(da_guerra)
 	regente.from_dict({"evento": d.get("evento", {}), "rasto": d.get("rasto", {}), "saco": d.get("saco", {})})

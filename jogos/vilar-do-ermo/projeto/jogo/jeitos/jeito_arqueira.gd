@@ -85,7 +85,7 @@ func _alvo(c: Campones, r: Dictionary) -> Lutador:
 
 
 func _ve(c: Campones, l: Lutador, r: Dictionary) -> bool:
-	return l.vivo() and c.distancia(l) <= float(r["mira_ate"]) and c.terreno.em_reta(c.position, l.position)
+	return l.vivo() and not c.nao_ve(l) and c.distancia(l) <= float(r["mira_ate"]) and c.terreno.em_reta(c.position, l.position)
 
 
 ## De onde atirar: à distância dela, à vista dele, com o caminho da flecha livre. O mais perto de onde está, mas não o mesmo.
@@ -134,7 +134,7 @@ func _fuga(c: Campones, de: Lutador) -> Vector3:
 
 
 func _mais_perto(c: Campones) -> Lutador:
-	var melhor: Lutador = c.partida.heroi_perto(c.position) if c.partida.heroi_perto(c.position).vivo() else null
+	var melhor: Lutador = c.partida.heroi_perto(c.position) if c.partida.heroi_perto(c.position).vivo() and not c.nao_ve(c.partida.heroi_perto(c.position)) else null
 	for l in c.partida.lacaios:
 		if c.alvejavel(l) and (melhor == null or c.distancia(l) < c.distancia(melhor)):
 			melhor = l

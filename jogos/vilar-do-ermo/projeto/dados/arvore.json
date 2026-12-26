@@ -34,6 +34,10 @@
   "cova": {
    "nome": "Cova",
    "o_que_e": "Corpos, terra e Veneno"
+  },
+  "brasa": {
+   "nome": "Brasa de finados",
+   "o_que_e": "Acender muitos e apagar de uma vez"
   }
  },
  "itens": {
@@ -339,6 +343,92 @@
    "produz": [
     "atordoamento"
    ]
+  },
+  "oficio_de_trevas": {
+   "tipo": "ultimate",
+   "galho": "brasa",
+   "nivel": 6,
+   "custo": 1,
+   "graus": 1,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Ofício de trevas",
+   "papel": [
+    "fere"
+   ],
+   "produz": [
+    "queimadura",
+    "atordoamento"
+   ],
+   "aproveita": [
+    "queimadura"
+   ],
+   "na_mao": "Uma contagem de sete: estar no meio deles quando a última se apaga"
+  },
+  "trevas_lentas": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "oficio_de_trevas",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "oficio_de_trevas": 1
+   },
+   "gastos": 0,
+   "nome": "Trevas lentas",
+   "texto": "Dez velas, e não sete; a última fere 30% menos",
+   "muda": {
+    "velas": 10,
+    "ultima_vezes": 0.7
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "trevas_por_ele": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "oficio_de_trevas",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "oficio_de_trevas": 1
+   },
+   "gastos": 0,
+   "nome": "Uma por irmão",
+   "texto": "Cada pessoa que cai na contagem soma 12% ao último estrondo, até 72%",
+   "muda": {
+    "ultima_por_queda_pct": 12,
+    "teto_pct": 72
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "trevas_no_livro": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "oficio_de_trevas",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "oficio_de_trevas": 1
+   },
+   "gastos": 0,
+   "nome": "Trevas no livro",
+   "texto": "Só ele fica no escuro: enquanto há velas acesas, os inimigos à distância não o veem",
+   "muda": {
+    "some_a_m": 4.0
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
   },
   "voto_procissao": {
    "tipo": "caminho",

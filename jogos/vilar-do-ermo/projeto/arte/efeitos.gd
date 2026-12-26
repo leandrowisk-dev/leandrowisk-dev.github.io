@@ -82,6 +82,17 @@ func _ready() -> void:
 	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void:
 		_soltar("pira", onde + Vector3(0, 0.4, 0))
 		_abrir_onda(onde, raio, 0.4, Color(1.0, 0.5, 0.14)))
+	Eventos.vela_apagou.connect(func(onde: Vector3, _n: int, raio: float) -> void:
+		_abrir_onda(onde, raio, 0.32, BRASA)
+		camera.tremer(float(_r["tremor_golpe"])))
+	Eventos.trevas_estrondo.connect(func(onde: Vector3, raio: float) -> void:
+		_soltar("pira", onde + Vector3(0, 0.5, 0))
+		_abrir_onda(onde, raio, 0.5, Color(1.0, 0.72, 0.36))
+		frade.ator.congelar(float(_r["congelar_queda_s"]))
+		camera.tremer(float(_r["tremor_do_estrondo"])))
+	Eventos.girou.connect(func(quem: Node3D, raio: float) -> void:
+		_soltar("terra", quem.global_position + Vector3(0, 0.15, 0))
+		_abrir_onda(quem.global_position, raio, 0.25, BRASA))
 	Eventos.critico.connect(func(alvo: Node3D) -> void: _soltar("ossos", alvo.global_position + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_golpeou.connect(func(quem: Node3D) -> void:
 		var livre: Rastro = _rastros.pop_at(1)

@@ -19,6 +19,11 @@ var _proxima := 0
 ## Por música: {voz, agora, alvo, por_s, parou}. Força de 0 a 1; `parou` = onde estava quando se calou.
 var _musicas: Dictionary = {}
 var _fundo := 1.0
+## O volume pedido em cada barramento, e o silêncio antes de um golpe grande: por quanto mais, e quanto está fechado.
+var _pedido: Dictionary = {}
+var _silencio_s := 0.0
+var _fechado := 0.0
+const CALA_EM_S := 0.1
 ## Sons lidos do disco no meio do jogo, depois do aquecimento (deveria ficar vazio).
 var atrasados: Array[String] = []
 var _aqueceu := false
@@ -46,8 +51,13 @@ func volume_dos_efeitos(v: float) -> void:
 
 
 func _volume(barramento: StringName, v: float) -> void:
+	_pedido[barramento] = clampf(v, 0.0, 1.0)
+	_por_volume(barramento)
+
+
+func _por_volume(barramento: StringName) -> void:
 	var i := AudioServer.get_bus_index(barramento)
-	v = clampf(v, 0.0, 1.0)
+	var v: float = _pedido[barramento] * (1.0 - _fechado)
 	AudioServer.set_bus_mute(i, v <= 0.0)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)) + FOLGA_DB)
 
@@ -80,7 +90,22 @@ func aquecer(nome: String) -> void:
 	_aqueceu = true
 
 
-func tocar(nome: String, volume_db := 0.0, variacao := 0.08) -> void:
+## Tudo se cala por tantos segundos, e volta de uma vez: o que vier a seguir ouve-se mais.
+func silencio(segundos: float) -> void:
+	_silencio_s = segundos
+
+
+func _passo_do_silencio(delta: float) -> void:
+	if _silencio_s <= 0.0 and _fechado == 0.0:
+		return
+	_silencio_s -= delta
+	_fechado = move_toward(_fechado, 1.0, delta / CALA_EM_S) if _silencio_s > 0.0 else 0.0
+	for barramento: StringName in [MUSICA, EFEITOS]:
+		_por_volume(barramento)
+
+
+## `tom`: 1 = como foi gravado; menos, mais grave.
+func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void:
 	var som := _buscar(nome)
 	if som == null:
 		return
@@ -88,7 +113,7 @@ func tocar(nome: String, volume_db := 0.0, variacao := 0.08) -> void:
 	_proxima = (_proxima + 1) % VOZES
 	voz.stream = som
 	voz.volume_db = volume_db
-	voz.pitch_scale = randf_range(1.0 - variacao, 1.0 + variacao)
+	voz.pitch_scale = tom * randf_range(1.0 - variacao, 1.0 + variacao)
 	voz.play()
 
 
@@ -134,6 +159,8 @@ func _entrada(nome: String) -> float:
 
 
 func _process(delta: float) -> void:
+	if not get_tree().paused or _silencio_s <= 0.0:
+		_passo_do_silencio(delta)
 	_fundo = move_toward(_fundo, NA_PAUSA if get_tree().paused else 1.0, delta / PAUSA_EM_S)
 	for nome: String in _musicas:
 		var m: Dictionary = _musicas[nome]

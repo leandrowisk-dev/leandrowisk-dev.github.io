@@ -16,9 +16,10 @@ const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco", "
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "escudo": 0, "elites": 0,
 	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
-	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}}
+	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
-	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0}
+	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
+	"livro": {}, "a_escolher": [], "recarga_da_ultimate": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
@@ -104,6 +105,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_6_para_7(d)
 	if _inteiro(d.get("versao"), 0) == 7 and d.get("herois") is Dictionary:
 		_de_7_para_8(d)
+	if _inteiro(d.get("versao"), 0) == 8 and d.get("herois") is Dictionary:
+		_de_8_para_9(d)
 	return d if _serve(d) else {}
 
 
@@ -201,6 +204,15 @@ static func _de_7_para_8(d: Dictionary) -> void:
 			h["ferro"] = _inteiro(h.get("ferro"), 0)
 			h.erase("tinta")
 	d["versao"] = 8
+
+
+## Chegaram as Lendárias com poder. O Livro começa vazio, a Lendária sem poder fica como está, e cada cidade que já era dele deve-lhe uma escolha.
+static func _de_8_para_9(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["livro"] = {}
+			h["a_escolher"] = (h["ja_tomou"] as Array).duplicate() if h.get("ja_tomou") is Array else []
+	d["versao"] = 9
 
 
 ## Toda peça do arquivo (vestida, na bolsa, no baú, na banca, guardada, prêmio à espera) passa por `troca`.

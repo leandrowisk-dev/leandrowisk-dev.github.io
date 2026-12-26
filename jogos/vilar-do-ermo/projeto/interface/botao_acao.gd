@@ -19,6 +19,10 @@ var _abre_em := 0
 var _cargas := -1
 ## Corpo: quais dos dois usos valem agora.
 var _usos := [false, false]
+## A Ultimate: anel em volta, os segundos ao meio, velas acesas durante a contagem. Morrer não lhe zera a recarga.
+var _da_ultimate := false
+var _velas := 0
+var _de_quantas := 0
 var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
 
 
@@ -28,6 +32,7 @@ static func criar(a_acao: String, tamanho: float) -> BotaoAcao:
 	b.name = Caras.nome(a_acao)
 	b.acao = a_acao
 	b.cor = Caras.cor(a_acao)
+	b._da_ultimate = a_acao == Classe.atual()["ultimate"]["habilidade"]
 	b.medir(tamanho)
 	for estado: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
@@ -53,8 +58,13 @@ func _ready() -> void:
 			_recarga = maxf(falta, 0.01))
 	if acao == "beber":
 		Eventos.pocoes_mudaram.connect(_contar)
-	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _recarga = 0.0)
-	Eventos.voltou.connect(func() -> void: _recarga = 0.0)
+	if _da_ultimate:
+		Eventos.trevas_acenderam.connect(func(_q: Node3D, velas: int) -> void: _por_velas(velas, velas))
+		Eventos.vela_apagou.connect(func(_o: Vector3, restam: int, _r: float) -> void: _por_velas(restam, _de_quantas))
+		Eventos.trevas_acabaram.connect(func(_fim: bool) -> void: _por_velas(0, _de_quantas))
+	else:
+		Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: _recarga = 0.0)
+		Eventos.voltou.connect(func() -> void: _recarga = 0.0)
 	# a tela sumiu por baixo do dedo (pausa, fim): solta
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
@@ -96,6 +106,19 @@ func _contar(quantas: int, cargas: int, falta: float, toda: float) -> void:
 	_recarga = falta if quantas < cargas else 0.0
 	_recarga_toda = toda
 	queue_redraw()
+
+
+func _por_velas(quantas: int, de: int) -> void:
+	_velas = quantas
+	_de_quantas = de
+	queue_redraw()
+
+
+## Outro jogo por baixo do mesmo botão: diz já quanto falta, sem tocar o aviso de pronta.
+func repor(falta: float, toda: float) -> void:
+	_recarga = falta
+	_recarga_toda = toda
+	_por_velas(0, 0)
 
 
 func trancar(nivel: int) -> void:
@@ -155,6 +178,8 @@ func _draw() -> void:
 	var meio := size / 2.0
 	if _cargas >= 0:
 		_desenhar_cargas(u)
+	elif _da_ultimate:
+		_desenhar_a_ultimate(u)
 	elif _recarga > 0.0:  # fatia escura que se abre como relógio, e os segundos
 		var falta := _recarga / _recarga_toda
 		var fatia := PackedVector2Array([meio])
@@ -170,6 +195,41 @@ func _draw() -> void:
 		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(cor, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:
 		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Estilo.MANA.lightened(0.2), 9.0, true)
+
+
+## A contar: uma chama por vela, em volta. A encher: anel e segundos. Pronta: a chama maior, acesa em cima do aro. As chamas saem num desenho só.
+func _desenhar_a_ultimate(u: float) -> void:
+	var meio := size / 2.0
+	var r := size.x / 2.0
+	if _velas > 0:
+		var quais: Array[PackedVector2Array] = []
+		var tintas: Array[Color] = []
+		for i in _de_quantas:
+			quais.append(Estilo.chama(meio + Vector2.UP.rotated(TAU * i / _de_quantas) * (r + 2.0 * u), 11.0 * u))
+			tintas.append(cor if i < _velas else Color(0.16, 0.15, 0.16))
+		_chamas(quais, tintas)
+	elif _recarga > 0.0:
+		draw_arc(meio, r - 5.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 48, cor, 9.0, true)
+		var fonte := get_theme_default_font()
+		var texto := "%d" % ceili(_recarga)
+		draw_string_outline(fonte, Vector2(0, meio.y + 8.0 * u), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, 14, Color(0.03, 0.03, 0.04, 0.95))
+		draw_string(fonte, Vector2(0, meio.y + 8.0 * u), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, Estilo.TEXTO)
+	elif aceso:
+		var onde := meio - Vector2(0, r - 4.0 * u)
+		_chamas([Estilo.chama(onde, 17.0 * u), Estilo.chama(onde + Vector2(0, 4.0 * u), 9.0 * u)], [cor, Color(1.0, 0.95, 0.75)])
+
+
+func _chamas(quais: Array[PackedVector2Array], tintas: Array[Color]) -> void:
+	var pontos := PackedVector2Array()
+	var cores := PackedColorArray()
+	var indices := PackedInt32Array()
+	for i in quais.size():
+		for k in Geometry2D.triangulate_polygon(quais[i]):
+			indices.append(pontos.size() + k)
+		pontos.append_array(quais[i])
+		for k in quais[i].size():
+			cores.append(tintas[i])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, pontos, cores)
 
 
 func _desenhar_cargas(u: float) -> void:

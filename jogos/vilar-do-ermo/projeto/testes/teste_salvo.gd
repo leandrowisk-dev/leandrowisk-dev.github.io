@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 8, "versão gravada")
+		igual(int(cru["versao"]), 9, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -235,6 +235,53 @@ func teste_salvo_versao_3_devolve_graus_e_treinos() -> void:
 
 
 ## Um save de verdade da entrega passada (calor, brasa, dízimo): abre com os mesmos números, sob os nomes novos.
+## Critério 12 das Lendárias: um save da B3 de verdade (salvo_v8_*.json saíram do jogo da B3, jogados pelo piloto) abre com as mesmas peças
+## e uma escolha de Lendária por cidade tomada, à espera no mosteiro.
+func teste_salvo_versao_8_abre_igual_e_deve_uma_lendaria_por_cidade() -> void:
+	for qual: String in ["vale_lendaria", "casal"]:
+		_limpar()
+		var cru := FileAccess.get_file_as_string("res://testes/salvo_v8_%s.json" % qual)
+		var antes: Dictionary = JSON.parse_string(cru)["herois"]["h1"]
+		_por(cru)
+		var lido := Guardar.ler()
+		igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
+		await _abrir({"salvo": lido})
+		var h := j.heroi
+		igual([JSON.stringify(h.equipado), h.bolsa.size(), h.ouro, h.ferro, h.nivel], [JSON.stringify(antes["equipado"]), (antes["bolsa"] as Array).size(), int(antes["ouro"]), int(antes["ferro"]), int(antes["nivel"])], "%s: as mesmas peças" % qual)
+		igual([h.a_escolher, h.livro], [Array(antes["ja_tomou"], TYPE_STRING, "", null), {}], "%s: uma por cidade, e o Livro vazio" % qual)
+		if qual == "vale_lendaria":
+			igual([h.equipado["pes"]["raridade"], Poderes.da_peca(h.equipado["pes"])], ["lendario", ""], "a Lendária antiga fica sem poder")
+			confere(Oficina.aceita_poder(h.equipado["pes"]), "e aceita Gravar")
+		while not j.despojos.pendente.is_empty():  # o prêmio que estava à espera é o de então
+			if j.despojos.pendente.has("itens"):
+				j.despojos.ficar_com(0)
+			else:
+				j.decidir(false)
+		j.frade.position = j.terreno.limitar(Regiao.em3(j.regiao.inicio), Regiao.em3(j.regiao.inicio) + Vector3(3.6, 0, -2.8), 0.3)
+		j.sem_luta = 50.0
+		var mais_forte := 0
+		for i: Dictionary in h.equipado.values():
+			mais_forte = maxi(mais_forte, int(i["poder"]))
+		var cidades := h.a_escolher.size()
+		for n in cidades:
+			confere("lendaria" in j.no_santuario(), "%s: o Santuário oferece a %d" % [qual, n + 1])
+			j.fazer_no_santuario("lendaria")
+			var tres: Array = j.despojos.pendente["itens"]
+			igual(tres.map(func(i: Dictionary) -> Array: return [i["raridade"], int(i["poder"])]), [["lendario", mais_forte], ["lendario", mais_forte], ["lendario", mais_forte]], "Lendárias no Poder da mais forte que ele veste")
+			if n == 0:
+				igual(tres.map(func(i: Dictionary) -> String: return Poderes.da_peca(i)), ["estouro_em_cadeia", "mao_que_marca", "dois_de_uma_vez"], "a primeira é a do Casal")
+			j.despojos.ficar_com(n % 3)
+			confere(j.despojos.pendente.is_empty(), "escolheu e acabou")
+		confere("lendaria" not in j.no_santuario() and h.a_escolher.is_empty(), "nada mais a dever")
+		var d := j.to_dict()
+		await _fechar()
+		await _abrir({"salvo": Guardar.entender(Guardar.arrumar(d, {}))})
+		igual(j.heroi.a_escolher.size(), 0, "e não volta a dever ao reabrir")
+		await _fechar()
+		DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 8)
+	_limpar()
+
+
 func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
 	_limpar()
 	var cru := FileAccess.get_file_as_string("res://testes/salvo_v4_nivel_8.json")

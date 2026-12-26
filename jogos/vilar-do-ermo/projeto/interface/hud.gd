@@ -8,6 +8,7 @@ const MARGEM := 30.0
 ## Tamanho de cada botão. Quem não está aqui é habilidade.
 const TAMANHO := {"atacar": 168.0, "esquivar": 116.0, "beber": 108.0, "corpo": 108.0}
 const HABILIDADE := 100.0
+const ULTIMATE := 124.0
 ## Quanto um texto pode esperar a vez, e quanto leva a surgir ou sumir.
 const ESPERA_S := 14.0
 const PERIGO_ESPERA_S := 2.0
@@ -17,6 +18,7 @@ const SOME_S := 0.25
 ## Dois arcos em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima), distância do centro].
 ## No de dentro, Esquiva e as três primeiras; no de fora, Poção, a quarta e o lugar da Ultimate.
 const LUGAR := {"esquivar": [175.0, 200.0], "beber": [189.0, 324.0], "corpo": [247.0, 330.0]}
+const LUGAR_DA_ULTIMATE := [247.0, 336.0]
 const ARCO := [[210.0, 200.0], [242.0, 200.0], [274.0, 200.0], [212.0, 318.0]]
 
 var painel := Painel.new()
@@ -38,6 +40,8 @@ var _medidor := Medidor.new()
 var _botoes: Dictionary = {}
 ## Um botão por habilidade que existe; à mostra, só as da barra dele.
 var _habilidades := Classe.do_jogo(Classe.atual())
+## A dela tem lugar próprio, no arco de fora, e só aparece depois de escrita.
+var _ultimate: String = Classe.atual()["ultimate"]["habilidade"]
 var _cantos: Dictionary = {}
 var _uso: BotaoToque
 var _ferida := ColorRect.new()
@@ -90,8 +94,9 @@ func _ready() -> void:
 	_jogo.add_child(_medidor)
 	_medidor.position = Vector2(MARGEM, 22)
 	for nome: String in ["atacar", "esquivar", "beber", "corpo"] + _habilidades:
-		_botoes[nome] = BotaoAcao.criar(nome, float(TAMANHO.get(nome, HABILIDADE)))
+		_botoes[nome] = BotaoAcao.criar(nome, _lado_de(nome))
 		_jogo.add_child(_botoes[nome])
+	(_botoes[_ultimate] as Control).hide()
 	(_botoes["corpo"] as Control).visible = Frade.corpo_no_botao()
 	for par: Array in [["Pausa", "II", "pausar"], ["Mapa", "Mapa", "mapa"], ["Bolsa", "Bolsa", "bolsa"]]:
 		var b := _canto(par[1], Estilo.BORDA)
@@ -174,6 +179,10 @@ func _por_a_barra() -> void:
 	var barra: Array = heroi.espacos.slice(0, Arvore.espacos(heroi.nivel)) if heroi else Classe.a_mostra(Classe.atual())
 	var centro := _centro_do_ataque()
 	for h in _habilidades:
+		if h == _ultimate:
+			_no_arco(h, centro, LUGAR_DA_ULTIMATE[0], LUGAR_DA_ULTIMATE[1])
+			(_botoes[h] as Control).visible = heroi != null and heroi.ultimate() == h
+			continue
 		var i := barra.find(h)
 		(_botoes[h] as Control).visible = i >= 0 and (heroi == null or heroi.aberta(h))
 		if i >= 0:
@@ -197,7 +206,7 @@ func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMEL
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "aldara", "rui", "bau", "pausa", "opcoes"]
+	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -235,13 +244,17 @@ func ensaiar(tela: String) -> void:
 			arvore.abrir(heroi, true, "Builds")
 		"premio":
 			var peca := Itens.feita("peito", 10, "couro_do_coveiro")
-			escolha.abrir_pecas("", [peca, peca, peca], heroi, "Eram 26. 8 estavam nas casas")
+			var com_poder := Poderes.por(Itens.feita("peito", 10, "couro_do_coveiro", "lendario"), Poderes.itens().keys()[0], 0.5)
+			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi, "Eram 26. 8 estavam nas casas")
 		"destino":
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
 		"santuario":
 			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
+		"gravar":
+			(patio["rui"] as TelaDoRui).abrir(heroi, mosteiro, "")
+			(patio["rui"] as TelaDoRui).mostrar_aba(TelaDoRui.GRAVAR)
 		"aldara", "rui", "bau":
 			(patio[tela] as TelaDoPatio).abrir(heroi, mosteiro, "")
 		"pausa":
@@ -350,6 +363,8 @@ func seguir(jornada: Jornada) -> void:
 	_chefe.jornada = jornada
 	faixa.calar()
 	voz.calar()
+	var dele := jornada.frade as Frade
+	(_botoes[_ultimate] as BotaoAcao).repor(dele.falta_a_ultimate(), float(dele.da_ultimate()["recarga_s"]))
 
 
 ## O cartaz da guerra: lugar e conselho esperam ele sair; ele espera o perigo.
@@ -380,6 +395,10 @@ func _canto(texto: String, borda: Color) -> BotaoToque:
 		b.add_theme_stylebox_override(e, Estilo.caixa(Estilo.FUNDO, borda, 12, 3))
 	_jogo.add_child(b)
 	return b
+
+
+func _lado_de(nome: String) -> float:
+	return ULTIMATE if nome == _ultimate else float(TAMANHO.get(nome, HABILIDADE))
 
 
 func _no_arco(nome: String, centro: Vector2, graus: float, longe: float) -> void:
@@ -420,7 +439,7 @@ func _arrumar() -> void:
 	janela.content_scale_factor = 1.75 if em_pe else 1.0
 	var tela := get_viewport().get_visible_rect().size
 	for nome: String in _botoes:
-		(_botoes[nome] as BotaoAcao).medir(float(TAMANHO.get(nome, HABILIDADE)) * tamanho)
+		(_botoes[nome] as BotaoAcao).medir(_lado_de(nome) * tamanho)
 	var centro := _centro_do_ataque()
 	_no_arco("atacar", centro, 0.0, 0.0)
 	for nome: String in LUGAR:

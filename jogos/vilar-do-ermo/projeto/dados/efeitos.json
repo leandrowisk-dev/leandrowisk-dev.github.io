@@ -1,8 +1,8 @@
 {
-  "_leia": "Efeito = quando / se / faz / limite. Lista fechada: nome que não está aqui não entra no jogo. Cada nome é uma função registrada em registro.gd ou por quem cuida da luta. O que nasce de um efeito não dispara outro, salvo `saltos`. exemplos: provados em teste, sem dono no jogo ainda.",
-  "quando": ["sempre", "golpe_acertou", "habilidade_valeu", "inimigo_caiu", "lacaio_caiu", "ergueu", "colheu"],
-  "se": ["com", "habilidade", "durante", "n_seguidos"],
-  "faz": ["muda", "mana", "recarga", "estouro"],
+  "_leia": "Efeito = quando / se / faz / limite. Lista fechada: nome que não está aqui não entra no jogo. Cada nome é uma função registrada em registro.gd ou por quem cuida da luta. muda e alvos_mais só andam com sempre: não são ordens, são perguntas que a luta faz. O que nasce de um efeito não dispara outro, salvo `saltos`. exemplos: provados em teste, sem dono no jogo ainda.",
+  "quando": ["sempre", "golpe_acertou", "habilidade_valeu", "inimigo_caiu", "lacaio_caiu", "ergueu", "colheu", "golpe_saiu", "habilidade_vai", "corpo_virou_mana"],
+  "se": ["com", "habilidade", "durante", "n_seguidos", "entre_eles_s", "alvo", "sem_apanhar_s"],
+  "faz": ["muda", "mana", "recarga", "estouro", "alvos_mais", "marca", "gira", "erguer", "critico_certo"],
   "limite": ["a_cada_s", "vezes", "saltos"],
   "exemplos": {
     "ordem_que_rende": {

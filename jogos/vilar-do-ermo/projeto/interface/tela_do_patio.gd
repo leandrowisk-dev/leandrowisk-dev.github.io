@@ -24,6 +24,9 @@ var _fechar: BotaoToque
 var _fala := Estilo.rotulo("", 25, Estilo.CALOR.lightened(0.45))
 ## O miolo: deitado, lado a lado; em pé, um por cima do outro.
 var _corpo := BoxContainer.new()
+var _topo := HBoxContainer.new()
+## Em pé, quatro abas não cabem ao lado do ouro: vão para uma linha delas.
+var _fila_das_abas := HBoxContainer.new()
 var _esquerda := VBoxContainer.new()
 ## A peça: os textos e, por baixo (no baú, ao lado), os botões.
 var _direita := BoxContainer.new()
@@ -33,6 +36,7 @@ var _pergunta := Pergunta.new()
 # a peça escolhida
 var _nome := Estilo.rotulo("", 28)
 var _texto := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
+var _poder := Estilo.rotulo("", 23)
 var _muda := TextoDaPeca.novo_muda()
 var _miolo := VBoxContainer.new()
 var _falta := Estilo.rotulo("", 23, Estilo.VIDA_BAIXA.lightened(0.25))
@@ -58,9 +62,10 @@ func _ready() -> void:
 	add_child(_quadro)
 	_quadro.add_child(_coluna)
 	_coluna.add_theme_constant_override("separation", 8)
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 10)
-	_coluna.add_child(topo)
+	var topo := _topo
+	for f: HBoxContainer in [_topo, _fila_das_abas]:
+		f.add_theme_constant_override("separation", 10)
+		_coluna.add_child(f)
 	for a: String in _abas:
 		topo.add_child(_abas[a])
 	var vao := Control.new()
@@ -93,7 +98,7 @@ func _ready() -> void:
 
 
 func _montar_a_peca() -> void:
-	for l: Label in [_nome, _texto, _falta]:
+	for l: Label in [_nome, _texto, _poder, _falta]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_miolo.add_theme_constant_override("separation", 6)
 	_miolo.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -102,7 +107,7 @@ func _montar_a_peca() -> void:
 	_textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_direita.vertical = true
 	_direita.add_child(_textos)
-	for c: Control in [_nome, _texto, _muda, _miolo, _falta]:
+	for c: Control in [_nome, _texto, _poder, _muda, _miolo, _falta]:
 		_textos.add_child(c)
 	_fila.add_theme_constant_override("separation", 12)
 	_direita.add_child(_fila)
@@ -199,6 +204,8 @@ func atualizar() -> void:
 	_trancar.text = "Destrancar" if Itens.trancada(escolhida) else "Trancar"
 	Estilo.caber(_trancar)
 	_falta.text = ""
+	_falta.add_theme_color_override("font_color", Estilo.VIDA_BAIXA.lightened(0.25))
+	TextoDaPeca.por_poder(_poder, heroi, escolhida)
 	if tem:
 		TextoDaPeca.por_nome(_nome, escolhida)
 		_texto.text = TextoDaPeca.das_linhas(heroi, escolhida)
@@ -267,8 +274,16 @@ func cor_do_preco(ouro: int, ferro := 0, tinta := Estilo.OURO) -> Color:
 func _arrumar() -> void:
 	var em_pe := size.y > size.x
 	_corpo.vertical = em_pe
+	var a_parte := em_pe and _abas.size() > 3
+	_fila_das_abas.visible = a_parte
 	for a: String in _abas:
-		(_abas[a] as Control).custom_minimum_size.x = 142.0 if em_pe else 196.0
+		var b: Control = _abas[a]
+		b.custom_minimum_size.x = 142.0 if em_pe else (196.0 if _abas.size() < 4 else 176.0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if a_parte else Control.SIZE_FILL
+		if (b.get_parent() == _fila_das_abas) != a_parte:
+			b.reparent(_fila_das_abas if a_parte else _topo, false)
+			if not a_parte:
+				_topo.move_child(b, _abas.keys().find(a))
 	_moedas.custom_minimum_size.x = 110.0 if em_pe else Moedas.LADO.x
 	_fechar.custom_minimum_size.x = 112.0 if em_pe else 120.0
 	_medir_montes(em_pe, size.x)

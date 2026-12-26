@@ -1,0 +1,55 @@
+class_name Premios
+extends RefCounted
+## Que poder traz cada Lendária que cai, e as três que uma cidade oferece. As regras estão em dados/poderes.json, `queda` e `cidade`.
+
+
+## Dá um poder a uma Lendária que ainda não o tem. Metade das vezes, um que lhe sirva já.
+static func dar(item: Dictionary, sorte: RandomNumberGenerator, h: Heroi) -> Dictionary:
+	if item["raridade"] != "lendario" or item.has("poder_lendario"):
+		return item
+	var q: Dictionary = _r()["queda"]
+	var podem: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return Poderes.cabe(id, item["encaixe"]) and (h.abre_o_poder(id) or not q["so_habilidade_aberta"]))
+	var servem := podem.filter(h.serve_o_poder)
+	if Itens._a_parte(sorte, "poder_serve") < float(q["de_um_que_usa"]) and not servem.is_empty():
+		podem = servem
+	return Poderes.por(item, podem[int(Itens._a_parte(sorte, "poder_qual") * podem.size())], Itens._a_parte(sorte, "poder_sorte"))
+
+
+## O prêmio de uma cidade: Lendárias de encaixes diferentes, com poderes que ele ainda não tem, e parte deles para a barra de agora.
+## A primeira cidade oferece sempre os mesmos três poderes.
+static func da_cidade(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidades: int, primeira: bool) -> Array[Dictionary]:
+	var r: Dictionary = _r()["cidade"]
+	var quais: Array = (r["primeira_oferta"][h.classe] as Array).duplicate() if primeira else _tres(sorte, h, r)
+	var saida: Array[Dictionary] = []
+	var livres := Itens.ENCAIXES.duplicate()
+	for id: String in quais:
+		var onde := livres.filter(func(e: String) -> bool: return Poderes.cabe(id, e))
+		var encaixe: String = onde[sorte.randi() % onde.size()]
+		livres.erase(encaixe)
+		saida.append(Poderes.por(Itens.de_raridade(sorte, encaixe, poder, r["raridade"], "", cidades), id, sorte.randf()))
+	return saida
+
+
+static func _tres(sorte: RandomNumberGenerator, h: Heroi, r: Dictionary) -> Array:
+	var abertos: Array = Poderes.itens().keys().filter(h.abre_o_poder)
+	var novos := abertos.filter(func(id: String) -> bool: return not h.ja_tem_o_poder(id))
+	var saida: Array = []
+	for par: Array in [[novos.filter(h.serve_o_poder), r["na_barra_no_minimo"]], [novos, r["escolhe_1_de"]], [abertos, r["escolhe_1_de"]]]:
+		while saida.size() < int(par[1]):
+			var podem := (par[0] as Array).filter(func(id: String) -> bool: return id not in saida and _ha_encaixe(saida + [id]))
+			if podem.is_empty():
+				break
+			saida.append(podem[sorte.randi() % podem.size()])
+	return saida
+
+
+## Os três encaixes de cada lado chegam para todos.
+static func _ha_encaixe(quais: Array) -> bool:
+	for lado: String in _r()["vai_em"]:
+		if quais.filter(func(id: String) -> bool: return Poderes.de(id)["vai_em"] == lado).size() > (_r()["vai_em"][lado] as Array).size():
+			return false
+	return true
+
+
+static func _r() -> Dictionary:
+	return Dados.tabela("poderes")

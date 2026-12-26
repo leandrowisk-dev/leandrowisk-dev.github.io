@@ -107,7 +107,7 @@ func teste_poder_que_cai_fica_nos_dez_abaixo_do_teto() -> void:
 			vistos[Itens.poder_da_queda(sorte, caso[0])] = true
 			igual(sorte.state, ponto, "gastou o sorteio")
 		igual([vistos.keys().min(), vistos.keys().max(), vistos.size()], [caso[1], caso[2], caso[2] - caso[1] + 1], "%d cidades" % caso[0])
-	igual([0, 1, 2, 5].map(func(n: int) -> int: return Itens.premio(sorte, n)[0]["poder"]), [10, 20, 30, 30], "prêmio das cidades")
+	igual([0, 1, 2, 5].map(func(n: int) -> int: return Itens.poder_do_premio(n)), [10, 20, 30, 30], "prêmio das cidades")
 
 
 ## A família não gasta o sorteio do jogo, e todas as que caem aparecem. A que espera o golpe próprio, não.

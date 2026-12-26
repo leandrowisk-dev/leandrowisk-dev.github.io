@@ -314,6 +314,7 @@ func _golpe_no_ponto() -> void:
 	var quanto := floori(Conta.fechar(base, f) + partida.sorte.randf())
 	if a:
 		if a.apanhar(quanto, self, "", "lacaio"):
+			_pegar_mais(a, quanto)
 			if saiu:
 				Eventos.critico.emit(a)
 			if carrega:
@@ -322,6 +323,15 @@ func _golpe_no_ponto() -> void:
 				_pausa = 0.0
 	elif not _lenha.is_empty() and _ate_a_lenha() <= alcance:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
+
+
+## Lâmina larga: o golpe pega também os mais perto dele, com parte do dano.
+func _pegar_mais(fora: Lutador, quanto: int) -> void:
+	for p in comando.heroi.registro.valem("alvos_mais"):
+		if p["de"] != "lacaio":
+			continue
+		for outro in alvos_a_frente(alcance, -1.0).filter(func(c: Lutador) -> bool: return c != fora).slice(0, int(p["quantos"])):
+			outro.apanhar(maxi(roundi(quanto * float(p["dano_parte"])), 1), self, "", "lacaio")
 
 
 func _serve(c: Lutador) -> bool:

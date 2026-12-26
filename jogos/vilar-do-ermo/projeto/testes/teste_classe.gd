@@ -76,4 +76,6 @@ func teste_a_arma_diz_como_se_bate_e_com_que_elemento() -> void:
 func teste_copia_do_simulador_e_igual_a_da_classe() -> void:
 	var copia: Dictionary = Dados.tabela("rpg")["habilidades"]
 	for id: String in Classe.atual()["habilidades"]:
+		if id == Classe.atual()["ultimate"]["habilidade"]:  # o simulador não a tem: quem a mede é o piloto
+			continue
 		igual(copia[id]["por_grau"], Classe.atual()["habilidades"][id]["por_grau"], id)

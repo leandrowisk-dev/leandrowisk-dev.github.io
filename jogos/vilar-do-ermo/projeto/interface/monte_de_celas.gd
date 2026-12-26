@@ -35,10 +35,11 @@ func medir(colunas: int, lado: float) -> void:
 		c.custom_minimum_size = Vector2(lado, lado)
 
 
-## `nota.call(item)` devolve [texto, cor] do canto de baixo de cada peça.
-func por(titulo: String, itens: Array, escolhida: Dictionary, nota := Callable()) -> void:
+## `nota.call(item)` devolve [texto, cor] do canto de baixo de cada peça. `serve.call(item)`: as que não servem aqui ficam cinza.
+func por(titulo: String, itens: Array, escolhida: Dictionary, nota := Callable(), serve := Callable()) -> void:
 	_titulo.text = titulo
 	for i in celas.size():
 		var item: Dictionary = itens[i] if i < itens.size() else {}
 		var n: Array = nota.call(item) if nota.is_valid() and not item.is_empty() else ["", Estilo.OURO]
+		celas[i].apagada = serve.is_valid() and not item.is_empty() and not serve.call(item)
 		celas[i].por(item, not item.is_empty() and is_same(item, escolhida), n[0], n[1])

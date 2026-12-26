@@ -30,6 +30,8 @@ const TEXTOS := {
 	"apagar": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
+	"lendaria": ["Lendária. O poder dela muda uma habilidade."],
+	"trevas": ["Sete segundos. Esteja no meio deles no último."],
 	"ponto": ["Você tem um ponto: abra a Bolsa e toque em Árvore"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
@@ -43,11 +45,14 @@ const NA_HORA := {
 	"estalar": "A linha abriu!", "capataz": "Sem o Capataz, ninguém dá o grito", "costas": "Pegos de costas: a linha se desfez", "recuou": "Correm para a segunda linha",
 	"cercado": "Saíram das casas. A frente está livre", "de_costas": "Saíram de costas para você: bata!", "carro": "Fecharam a rua atrás de você",
 }
+## Dito por Rui, uma vez, a quem lhe traz a primeira.
+const DO_LIVRO := "Desmanche-a e o poder fica no Livro. Depois, grave onde quiser."
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
 const RECADO_S := 7.0
 ## Vai começar uma luta grande aqui perto e ele está fraco.
 const FRACO := "Você tem pouca vida. Beba uma poção antes de ir"
+const NO_BAU := ["Uma peça foi para o baú", "%d peças foram para o baú"]
 ## Os que mudam quando o botão Corpo existe (regras.json, erguer.modo).
 const NO_BOTAO := {
 	"erguer": ["Toque em Corpo: ele se ergue por você", "E ergue quem caiu"],
@@ -137,13 +142,28 @@ func _ready() -> void:
 		if jornada and jornada.guerra.guarda(cidade):
 			_linha_da_guerra(TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
 	_escutar_eventos()
+	Eventos.foram_para_o_bau.connect(func(n: int) -> void: _recados.append(NO_BAU[0] if n == 1 else NO_BAU[1] % n))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
+	Eventos.item_caiu.connect(func(i: Dictionary, _o: Vector3) -> void:
+		if Poderes.da_peca(i) != "":
+			dizer("lendaria"))
+	Eventos.heroi_mudou.connect(func() -> void:
+		if jornada and jornada.heroi.ultimate() != "":
+			dizer("trevas"))
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
 			if int(_habilidades()[h]["nivel"]) == n:
 				dizer(h)
 		dizer("ponto"))
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: dizer("mapa"))
+
+
+## O que Rui diz ao abrir: a primeira vez com uma Lendária na bolsa, ensina o Livro.
+func do_livro(fala: String) -> String:
+	if "livro" in vistos or not jornada.heroi.bolsa.any(func(i: Dictionary) -> bool: return Poderes.da_peca(i) != ""):
+		return fala
+	vistos.append("livro")
+	return DO_LIVRO
 
 
 func _escutar_eventos() -> void:
@@ -268,6 +288,8 @@ static func frases() -> Array[String]:
 		for f: String in tabela.values():
 			saida.append(f)
 	saida.append(FRACO)
+	saida.append(NO_BAU[0])
+	saida.append(NO_BAU[1] % 1234567890)
 	saida.append_array(TextosDaGuerra.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())

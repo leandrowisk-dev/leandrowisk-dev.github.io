@@ -14,6 +14,7 @@ static func desmanchar(heroi: Heroi, item: Dictionary) -> int:
 	var rende := Precos.desmancha(item)
 	if not heroi.tirar(item):
 		return 0
+	_guardar_no_livro(heroi, item)
 	heroi.ganhar_ferro(rende)
 	return rende
 
@@ -89,6 +90,54 @@ static func _no_poder(campo: String, v: float, de: int, para: int, fixa: bool) -
 	return Itens.arredondar(campo, v * (float(para) / de if fixa else (0.6 + 0.02 * para) / (0.6 + 0.02 * de)))
 
 
+# --- gravar um poder ---
+
+static func _guardar_no_livro(heroi: Heroi, item: Dictionary) -> bool:
+	return item.has("poder_lendario") and heroi.aprender(Poderes.da_peca(item), Poderes.sorte_da_peca(item))
+
+
+## Aceita ser gravada, seja qual for o poder?
+static func aceita_poder(item: Dictionary) -> bool:
+	return item["raridade"] in Dados.tabela("poderes")["gravar"]["em"]
+
+
+## Os poderes do Livro que vão nesta peça.
+static func do_livro_para(heroi: Heroi, item: Dictionary) -> Array:
+	return Poderes.itens().keys().filter(func(id: String) -> bool: return heroi.livro.has(id) and Poderes.cabe(id, item["encaixe"]))
+
+
+## O que impede de gravar este poder nesta peça, sem falar de preço: "" = nada.
+static func porque_nao_grava(heroi: Heroi, item: Dictionary, id: String) -> String:
+	if not aceita_poder(item):
+		return "Só em peça Rara ou Lendária"
+	if not heroi.livro.has(id):
+		return "Ainda não está no Livro"
+	if not Poderes.cabe(id, item["encaixe"]):
+		return "Não vai nesta peça"
+	if Poderes.da_peca(item) == id and Poderes.sorte_da_peca(item) >= float(heroi.livro[id]):
+		return "Já está aqui"
+	return ""
+
+
+static func pode_gravar(heroi: Heroi, item: Dictionary, id: String) -> bool:
+	var p := Precos.gravar(item)
+	return porque_nao_grava(heroi, item, id) == "" and heroi.pode_pagar(p.x, p.y)
+
+
+## O poder do Livro passa para a peça, e o que ela tinha vai para o Livro. A Rara fica Lendária na cor e no nome; os preços dela não mudam.
+static func gravar(heroi: Heroi, item: Dictionary, id: String) -> bool:
+	var p := Precos.gravar(item)
+	if porque_nao_grava(heroi, item, id) != "" or not heroi.pagar(p.x, p.y):
+		return false
+	_guardar_no_livro(heroi, item)
+	if item["raridade"] != Dados.tabela("poderes")["gravar"]["fica"]:
+		item["nasceu"] = item["raridade"]
+		item["raridade"] = Dados.tabela("poderes")["gravar"]["fica"]
+	Poderes.por(item, id, float(heroi.livro[id]))
+	heroi.mudou.emit()
+	return true
+
+
 # --- trocar linha ---
 
 ## As linhas que se podem trocar nesta peça: as sorteadas; depois da primeira vez, só a mesma.
@@ -126,11 +175,11 @@ static func pagar_troca(heroi: Heroi, item: Dictionary, campo: String, acaso: in
 	var tres: Array = []
 	for i in mini(int(_r()["trocar_linha"]["mostra"]), cabem.size()):
 		var qual: String = cabem.pop_at(sorte.randi() % cabem.size())
-		var valor := Itens.sortear_linha(sorte, qual, int(de["poder"]), item["raridade"])
+		var valor := Itens.sortear_linha(sorte, qual, int(de["poder"]), Itens.nascida(item))
 		for vez in 20:  # a mesma linha tem de vir com outro número: a antiga já está à escolha
 			if qual != campo or not is_equal_approx(valor, float(de["extras"][campo])):
 				break
-			valor = Itens.sortear_linha(sorte, qual, int(de["poder"]), item["raridade"])
+			valor = Itens.sortear_linha(sorte, qual, int(de["poder"]), Itens.nascida(item))
 		tres.append([qual, valor])
 	item["a_escolher"] = tres
 	heroi.mudou.emit()

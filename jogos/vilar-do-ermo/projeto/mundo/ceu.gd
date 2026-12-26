@@ -5,6 +5,7 @@ extends Node3D
 
 const MUDA_S := 4.0
 const FORCA_DO_SOL := 1.12
+const BRASA := Color(1.0, 0.66, 0.34)
 const NEVOA := Vector2(17.0, 46.0)
 
 var sol := DirectionalLight3D.new()
@@ -14,6 +15,9 @@ var passo := -1
 var _base: Dictionary = {}
 var _capa: Dictionary = {}
 var _quanto := 0.0
+## A camada de cima de todas, o Ofício de trevas: quanto está escuro, e o clarão do estrondo, de 0 a 1.
+var _escuro := 0.0
+var _clarao := 0.0
 var _anda: Tween
 var _passos: Array = Dados.tabela("mundo")["corrupcao"]["mundo"]["ceu"]
 
@@ -88,7 +92,29 @@ func cobrir(paleta: Dictionary, quanto: float) -> void:
 	_aplicar()
 
 
+func _com_as_trevas(campo: String, v: Variant) -> Variant:
+	match campo:
+		"sol:light_energy":
+			return float(v) * (1.0 - 0.8 * _escuro) + 1.1 * _clarao
+		"ar:ambient_light_energy":
+			return float(v) * (1.0 - 0.52 * _escuro) + 0.35 * _clarao
+		"sol:light_color":
+			return (v as Color).lerp(BRASA, maxf(0.35 * _escuro, 0.8 * _clarao))
+		"ar:background_color", "ar:fog_light_color":
+			return ((v as Color) * (1.0 - 0.75 * _escuro)).lerp(BRASA * 0.4, 0.6 * _clarao)
+	return v
+
+
+## Fecha a luz do dia (`escuro`) ou acende-a de brasa (`clarao`), por cima do que houver.
+func trevas(escuro: float, clarao: float) -> void:
+	_escuro = escuro
+	_clarao = clarao
+	_aplicar()
+
+
 func _aplicar() -> void:
 	for a: String in _base:
 		var v: Variant = lerp(_base[a], _capa[a], _quanto) if _capa.has(a) else _base[a]
+		if _escuro > 0.0 or _clarao > 0.0:
+			v = _com_as_trevas(a, v)
 		(sol if a.begins_with("sol:") else ar).set(a.get_slice(":", 1), v)

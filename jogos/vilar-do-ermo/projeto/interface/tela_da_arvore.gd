@@ -238,7 +238,8 @@ func _nome_da_faixa(i: int) -> String:
 		return ["Especializações: escolha uma", "Passivas", ""][i]
 	if _aba == "builds":
 		return ["Builds prontas: toque numa para ver", "", ""][i]
-	return ["Habilidades e variações", "Passivas" if _aba != "osso" else "", ""][i]
+	var dela := Arvore.da_aba(_aba, "habilidade").is_empty()
+	return ["A Ultimate e as variações" if dela else "Habilidades e variações", "Passivas" if not Arvore.da_aba(_aba, "passiva").is_empty() else "", ""][i]
 
 
 func _dizer() -> void:
@@ -367,7 +368,7 @@ func _arrumar() -> void:
 		_por(_baixo, Rect2(M, 802, size.x - M * 2.0, 164))
 		_por(_painel, Rect2(M, 974, size.x - M * 2.0, size.y - 974 - M))
 	else:
-		var alto := (size.y - M * 2.0 - 48.0) / 7.0
+		var alto := (size.y - M * 2.0 - 8.0 * (botoes.size() - 1)) / botoes.size()
 		for i in botoes.size():
 			_por(botoes[i], Rect2(M, M + i * (alto + 8.0), 162, alto))
 		var painel := clampf(size.x * 0.27, 330.0, 420.0)
@@ -409,7 +410,7 @@ func _por_os_nos() -> void:
 			n.position = Vector2(i * _area.size.x / 3.0 + 4.0, y)
 		if not caminhos.is_empty():
 			y += 112.0
-		for h in Arvore.da_aba(aba, "habilidade"):
+		for h: String in Arvore.da_aba(aba, "habilidade") + Arvore.da_aba(aba, "ultimate"):
 			(_nos[h] as Control).position = Vector2(col / 2.0 - 52.0, y)
 			var vs := Arvore.variacoes(h)
 			for i in vs.size():

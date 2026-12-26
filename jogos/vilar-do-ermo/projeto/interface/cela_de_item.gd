@@ -6,6 +6,8 @@ extends BotaoToque
 var item: Dictionary = {}
 var encaixe := ""
 var escolhida := false
+## Esta tela não faz nada com ela: fica cinza.
+var apagada := false
 var nota := ""
 var cor_da_nota := Estilo.OURO
 

@@ -6,6 +6,7 @@ const PASSO_A_CADA := 0.95
 
 var frade: Lutador
 var _andou := 0.0
+var _velas := 7
 ## Quando cada som repetido pode tocar de novo: com 15 pessoas brigando, só os do jogador ficam na frente.
 var _de_novo: Dictionary = {}
 var _onde := Vector3.ZERO
@@ -41,7 +42,26 @@ func _ready() -> void:
 	Eventos.pediu_ajuda.connect(func(_q: Node3D) -> void:
 		Som.tocar("tenaz", 0.0)
 		Som.tocar("alerta", -3.0))
-	Eventos.habilidade_pronta.connect(func(_n: String) -> void: Som.tocar("pronta", -14.0, 0.0))
+	Eventos.habilidade_pronta.connect(func(n: String) -> void:
+		if n == Classe.atual()["ultimate"]["habilidade"]:
+			Som.tocar("trevas_prontas", -3.0, 0.0)
+		else:
+			Som.tocar("pronta", -14.0, 0.0))
+	Eventos.trevas_acenderam.connect(func(_q: Node3D, velas: int) -> void:
+		_velas = velas
+		Som.tocar("trevas_acendem", 0.0, 0.0))
+	Eventos.vela_apagou.connect(func(_o: Vector3, restam: int, _r: float) -> void:  # cada uma mais grave e mais forte
+		var parte := 1.0 - float(restam - 1) / maxf(_velas - 1, 1.0)
+		Som.tocar("vela", lerpf(-4.0, 1.0, parte), 0.0, lerpf(1.0, 0.72, parte)))
+	Eventos.trevas_calaram.connect(func(s: float) -> void: Som.silencio(s))
+	Eventos.trevas_acabaram.connect(func(ate_ao_fim: bool) -> void:
+		if not ate_ao_fim:
+			Som.silencio(0.0)
+			Som.tocar("sopro", -2.0))
+	Eventos.trevas_estrondo.connect(func(_o: Vector3, _r: float) -> void:
+		Som.silencio(0.0)
+		Som.tocar("estrondo", 4.0, 0.0))
+	Eventos.girou.connect(func(_q: Node3D, _r: float) -> void: Som.tocar("pa", -3.0))
 	Eventos.corpo_recolhido.connect(func(_o: Vector3, _q: int) -> void: Som.tocar("colher", -6.0))
 	Eventos.bola_saiu.connect(func(_o: Vector3, _c: Color) -> void: Som.tocar("sopro", -4.0))
 	Eventos.bola_rebentou.connect(func(_o: Vector3, raio: float, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if raio > 0.0 else -14.0, 0.05))

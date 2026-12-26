@@ -494,7 +494,7 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 		return false
 	partida.dano_na_vila(antes - vida, de)
 	if vivo():
-		var pega := estados.acertar(elemento, com)
+		var pega := estados.acertar(elemento, com) if cabe < 0 or not de_elite() else ""  # a queima passaria do teto
 		if pega != "":
 			por_estado(pega, quanto, de)
 	if na_guarda and partida.e_heroi(de):
@@ -548,6 +548,29 @@ func _atordoar(segundos: float) -> void:
 	agir("hit", ator.duracao_de("hit") / segundos)
 
 
+## Mão que marca: os lacaios batem mais nele por um tempo. A mais forte manda.
+func marcar(pct: float, segundos: float) -> void:
+	_marca = maxf(pct, _marca) if _marca_s > 0.0 else pct
+	_marca_s = segundos
+
+
+func marca_pct() -> float:
+	return _marca if _marca_s > 0.0 else 0.0
+
+
+## O que se pode dizer dele agora, para os efeitos que perguntam pelo alvo.
+func como_esta() -> Array[String]:
+	var saida := estados.ids()
+	if descoberto() or de_costas():
+		saida.append("lamina_presa")
+	return saida
+
+
+## Um herói às escuras (Trevas no livro) só se vê de perto.
+func nao_ve(l: Lutador) -> bool:
+	return partida.e_heroi(l) and distancia(l) > partida.comando_de(l).trevas.ve_se_ate()
+
+
 func atordoado() -> bool:
 	return estados.esta("atordoamento")
 
@@ -557,6 +580,10 @@ func leva_mais_pct() -> float:
 
 
 var _quem_queimou: Lutador
+var _marca := 0.0
+var _marca_s := 0.0
+## Quanto o golpe que vai a caminho ainda pode tirar dele (o teto da Ultimate). -1 = sem teto.
+var cabe := -1
 
 
 func _ajustar_o_passo() -> void:
@@ -569,6 +596,7 @@ func _ajustar_o_passo() -> void:
 ## O tempo dos estados. A queima tira vida sem tropeço nem pausa: só o número e a queda.
 func _passar_os_estados(delta: float) -> void:
 	provocado = maxf(provocado - delta, 0.0)
+	_marca_s = maxf(_marca_s - delta, 0.0)
 	if estados.vazio():
 		estados.passo(delta)
 		return
@@ -589,6 +617,11 @@ func _passar_os_estados(delta: float) -> void:
 
 
 func _medir(quanto: int, _de: Lutador) -> int:
+	var v := _medir_solto(quanto)
+	return mini(v, cabe) if cabe >= 0 else v
+
+
+func _medir_solto(quanto: int) -> int:
 	if ultimo_com in ["lamina_fria", "estilhaco"] and coberto():  # a lâmina já se quebrou na linha: o desconto é dela
 		return quanto
 	if descoberto():
@@ -601,7 +634,7 @@ func _medir(quanto: int, _de: Lutador) -> int:
 func _deve_tropecar() -> bool:
 	if estado == Estado.INVESTE:  # tiro não para quem já vem
 		return false
-	if atordoado() or ultimo_com == "golpe_em_volta":  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
+	if atordoado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
 		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false
@@ -796,7 +829,7 @@ func _comecar_volta(alvo: Lutador) -> void:
 
 func _investir() -> void:
 	var alvo := partida.vez.alvo_de(self)
-	if not alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA:
+	if not alvejavel(alvo) or _t <= 0.0 and estado != Estado.HESITA or nao_ve(alvo):
 		partida.vez.soltar(self)
 		_cercar()
 		return
@@ -1001,7 +1034,15 @@ func _escolher_alvo() -> Lutador:
 		if alvejavel(l) and distancia(l) <= ate and partida.vez.livre(l, self) \
 				and (isca == null or distancia(l) < distancia(isca)):
 			isca = l
-	return isca if isca else frade
+	return isca if isca else (_morto_a_vista() if nao_ve(frade) else frade)
+
+
+func _morto_a_vista() -> Lutador:
+	var melhor: Lutador = null
+	for l in partida.lacaios:
+		if alvejavel(l) and (melhor == null or distancia(l) < distancia(melhor)):
+			melhor = l
+	return melhor
 
 
 func _olhar_vizinho() -> void:

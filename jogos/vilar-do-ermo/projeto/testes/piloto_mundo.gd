@@ -26,7 +26,7 @@ var so_osso := false
 ## Vai ao mosteiro gastar depois de cada cidade tomada e quando a bolsa enche.
 var gasta := true
 ## O que fez no pátio, para as medidas.
-var pateo := {"visitas": 0, "compras": 0, "melhorias": 0, "vendidas": 0, "desmanchadas": 0, "ouro_vendas": 0, "ouro_compras": 0, "ouro_melhorias": 0}
+var pateo := {"visitas": 0, "compras": 0, "melhorias": 0, "vendidas": 0, "desmanchadas": 0, "ouro_vendas": 0, "ouro_compras": 0, "ouro_melhorias": 0, "gravacoes": 0, "ouro_gravar": 0}
 var _ir_ao_patio := false
 var _volta_de := ""
 var _vai_cortar := false
@@ -121,6 +121,8 @@ func _cuidar() -> void:
 	for i in range(h.bolsa.size() - 1, -1, -1) if olhar else []:
 		if _vale_vestir(h.bolsa[i]) > 0.01:
 			h.vestir(i)
+	if h.pontos > 0 and h.ultimate() == "":
+		h.escrever(Classe.atual()["ultimate"]["habilidade"])
 	if build != "" and h.pontos > 0:
 		h.escrever_build(build)
 	while h.pontos > 0 and build == "":
@@ -147,9 +149,21 @@ func _ganho(item: Dictionary) -> float:
 	return g
 
 
+## Quanto lhe vale o poder da peça, na mesma conta: só se serve à barra e nenhuma outra peça o traz.
+const VALE_UM_PODER := 9.0
+
+
+func _do_poder(item: Dictionary) -> float:
+	return VALE_UM_PODER if Poderes.da_peca(item) != "" and _falta_vestir(Poderes.da_peca(item), item["encaixe"]) else 0.0
+
+
+func _falta_vestir(id: String, fora: String) -> bool:
+	return j.heroi.serve_o_poder(id) and not Itens.ENCAIXES.any(func(e: String) -> bool: return e != fora and Poderes.da_peca(j.heroi.equipado.get(e, {})) == id)
+
+
 ## A arma da build vale mais que qualquer número; sem build, a de osso ou a que vier.
 func _vale_vestir(item: Dictionary) -> float:
-	var g := _ganho(item)
+	var g := _ganho(item) + _do_poder(item) - _do_poder(j.heroi.equipado.get(item["encaixe"], {}))
 	if item["encaixe"] != "arma":
 		return g
 	var veste: Dictionary = j.heroi.equipado.get("arma", {})
@@ -246,19 +260,22 @@ func _ao_patio() -> Vector3:
 	return Vector3.INF
 
 
-## Como um jogador simples: desmancha enquanto lhe falta Ferro para o ouro que tem, vende o resto, compra o que melhora os números, e melhora o que veste.
+## Como um jogador simples: guarda no Livro os poderes que não tem, desmancha enquanto lhe falta Ferro para o ouro que tem, vende o resto,
+## grava os poderes que servem à barra, compra o que melhora os números, e melhora o que veste.
 func arrumar() -> void:
 	var h := j.heroi
 	var b := j.mosteiro.banca
 	pateo["visitas"] += 1
-	for item in h.bolsa.duplicate():
-		if item["raridade"] != "raro" and item["raridade"] != "lendario" and (h.ferro < 12 or h.ouro > 60 * h.ferro):  # com ouro de sobra, o que falta é Ferro
-			pateo["desmanchadas"] += int(Oficina.desmanchar(h, item) > 0)
-		else:
-			var rende := b.vender(h, item)
-			pateo["vendidas"] += int(rende > 0)
-			pateo["ouro_vendas"] += rende
+	_despejar()
+	for item in h.bau.duplicate():  # o que o chão mandou para o baú
+		if h.cabe_na_bolsa():
+			h.mudar_de_monte(item)
+	for i in range(h.bolsa.size() - 1, -1, -1):
+		if _vale_vestir(h.bolsa[i]) > 0.01:
+			h.vestir(i)
+	_despejar()
 	b.vendidas.clear()
+	_gravar_o_que_falta()
 	while true:
 		var qual := -1
 		var melhor := 6.0  # menos do que isto não vale o ouro
@@ -282,6 +299,32 @@ func arrumar() -> void:
 				Oficina.melhorar(h, item)
 				pateo["melhorias"] += 1
 				mexeu = true
+
+
+func _despejar() -> void:
+	var h := j.heroi
+	for item in h.bolsa.duplicate():
+		var ensina := Poderes.da_peca(item) != "" and Poderes.sorte_da_peca(item) > float(h.livro.get(Poderes.da_peca(item), -1.0))
+		if ensina or item["raridade"] != "raro" and item["raridade"] != "lendario" and (h.ferro < 12 or h.ouro > 60 * h.ferro):  # com ouro de sobra, o que falta é Ferro
+			pateo["desmanchadas"] += int(Oficina.desmanchar(h, item) > 0)
+		else:
+			var rende := j.mosteiro.banca.vender(h, item)
+			pateo["vendidas"] += int(rende > 0)
+			pateo["ouro_vendas"] += rende
+
+
+## Rara ou Lendária vestida sem um poder que sirva à barra leva o primeiro do Livro que lhe falte.
+func _gravar_o_que_falta() -> void:
+	var h := j.heroi
+	for item: Dictionary in h.equipado.values():
+		if not Oficina.aceita_poder(item) or _do_poder(item) > 0.0:
+			continue
+		for id: String in Oficina.do_livro_para(h, item):
+			if _falta_vestir(id, item["encaixe"]) and Oficina.pode_gravar(h, item, id):
+				pateo["ouro_gravar"] += Precos.gravar(item).x
+				Oficina.gravar(h, item, id)
+				pateo["gravacoes"] += 1
+				break
 
 
 ## Fraco e sem poção, com um evento, um fogo ou um chefe à espera, vai primeiro ao Santuário: ali o cinto enche, e ele bebe. INF = está bem.
@@ -417,7 +460,14 @@ func _serve(c: Campones) -> bool:
 
 
 func _ate(ponto: Vector3) -> Vector3:
-	if ponto.distance_to(j.frade.position) > 30.0:  # viagem longa: segue o caminho da seta
+	if j.frade.position.distance_to(_onde_estava) > 2.0:
+		_onde_estava = j.frade.position
+		_desde = j.tempo
+	elif j.sem_luta > 3.0 and j.tempo - _desde > 3.0:  # anda e não sai do lugar: em linha reta não dá
+		_pelo_caminho_ate = j.tempo + 12.0
+		_rota.clear()
+		_desde = j.tempo
+	if ponto.distance_to(j.frade.position) > (6.0 if j.tempo < _pelo_caminho_ate else 30.0):  # viagem longa: segue o caminho da seta
 		var t := j.terreno as TerrenoMundo
 		if _rota.is_empty() or _rota[-1].distance_to(ponto) > 2.0 or _rota[0].distance_to(j.frade.position) > 9.0:
 			_rota = _por_fora(t, ponto) if j.destino in [Coluna.ID, FogoDeReuniao.ID] else t.caminho(j.frade.position, ponto)
@@ -429,6 +479,9 @@ func _ate(ponto: Vector3) -> Vector3:
 
 
 var _rota := PackedVector3Array()
+var _onde_estava := Vector3.INF
+var _desde := 0.0
+var _pelo_caminho_ate := -1.0
 
 
 ## Quem vai à guerra não atravessa lenha fechada de outra cidade: dá a volta, como gente faria.

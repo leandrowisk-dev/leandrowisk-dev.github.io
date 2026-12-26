@@ -32,6 +32,8 @@ var _quedas: Array[float] = []
 ## O que os efeitos lhe devolvem de mana, e o que as peças lhe devolvem de vida: cada um com o seu teto.
 var mana_devolvida := Torneira.new(float(heroi.da_classe()["recurso"]["devolvida_media_s"]))
 var cura_de_item := Torneira.new(float(Dados.tabela("regras")["vida"]["cura_por_item"]["media_s"]))
+## O Ofício de trevas que ele acendeu.
+var trevas := Trevas.new()
 var _estouros: Array[float] = []
 var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
 
@@ -50,6 +52,8 @@ func por_a_ordem(em: Array[Dictionary]) -> void:
 
 ## O que o alvo e a sorte somam a um golpe.
 func por_o_alvo(em: Array[Dictionary], alvo: Lutador, saiu_critico: bool, dele := true) -> void:
+	if alvo and not dele and alvo.marca_pct() > 0.0:
+		em.append(Conta.fonte("poder", alvo.marca_pct(), "marca"))
 	if alvo and alvo.leva_mais_pct() > 0.0:
 		em.append(Conta.fonte("vulneravel", alvo.leva_mais_pct()))
 		if dele:

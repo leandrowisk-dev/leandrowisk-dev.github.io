@@ -346,7 +346,7 @@ func teste_a_tinta_do_save_velho_vira_ouro() -> void:
 			cru["herois"][cru["heroi"]]["tinta"] = tinta
 		var d := Guardar.migrar(cru)
 		var h: Dictionary = d["herois"][d["heroi"]]
-		igual([int(d["versao"]), int(h["ouro"]), int(h["ferro"]), h.has("tinta")], [8, tinta, 0, false], arquivo)
+		igual([int(d["versao"]), int(h["ouro"]), int(h["ferro"]), h.has("tinta")], [int(Dados.tabela("rpg")["salvar"]["versao"]), tinta, 0, false], arquivo)
 		await _abrir({"salvo": Guardar.da_partida(d)})
 		igual([j.heroi.ouro, j.heroi.ferro, j.heroi.bau.size(), j.heroi.guardadas.size(), j.mosteiro.banca.pecas.size()], [tinta, 0, 0, 0, 6], "%s aberto" % arquivo)
 		for item: Dictionary in j.heroi.bolsa + j.heroi.equipado.values():

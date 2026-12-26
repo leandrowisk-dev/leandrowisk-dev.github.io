@@ -13,6 +13,9 @@ var _tintas: Dictionary = {}
 var _cheia := 0.0
 ## De quanto em quanto tempo a tela diz "Bolsa cheia".
 const AVISA_CHEIA_S := 60.0
+## Quantas peças boas foram do chão para o baú desde o último recado, e quanto falta para o dizer.
+var _foram := 0
+var _dizer_em := 0.0
 
 
 func _init(da_luta: Luta) -> void:
@@ -22,7 +25,7 @@ func _init(da_luta: Luta) -> void:
 
 ## Uma peça como as que o vale dá agora.
 func sortear(minima := "comum", encaixe := "") -> Dictionary:
-	return Itens.sortear(luta.sorte, poder(), minima, encaixe, luta.heroi.ja_tomou.size())
+	return Premios.dar(Itens.sortear(luta.sorte, poder(), minima, encaixe, luta.heroi.ja_tomou.size()), luta.sorte, luta.heroi)
 
 
 ## Ouro que cai direto na bolsa. `calado` = sem número na tela.
@@ -54,7 +57,7 @@ func bau(tipo: String, onde: Vector3, forca: int) -> void:
 
 func largar(item: Dictionary, onde: Vector3) -> void:
 	if no_chao.size() >= int(_r["no_chao_maximo"]):
-		_tirar(_o_menos_querido())
+		sair_do_chao(_o_menos_querido())
 	var lado := Vector3(0.9, 0, 0).rotated(Vector3.UP, luta.sorte.randf_range(0, TAU))
 	var no := desenhar(item["raridade"])
 	no.position = luta.terreno.limitar(onde, onde + lado, 0.4) + Vector3(0, 0.45, 0)
@@ -73,6 +76,42 @@ func _o_menos_querido() -> int:
 	return qual
 
 
+## A peça sai do chão sem ele a apanhar: a Rara e a Lendária vão para o baú, as outras perdem-se.
+func sair_do_chao(i: int) -> void:
+	var item: Dictionary = no_chao[i]["item"]
+	_tirar(i)
+	if item["raridade"] in _r["para_o_bau"]:
+		luta.heroi.receber_no_bau(item, Precos.desmancha(item))
+		contar_no_bau(1)
+
+
+## Cidade tomada, viagem, queda dele: nada de bom fica para trás. As outras esperam o tempo delas.
+func recolher_o_chao() -> void:
+	for i in range(no_chao.size() - 1, -1, -1):
+		if no_chao[i]["item"]["raridade"] in _r["para_o_bau"]:
+			sair_do_chao(i)
+
+
+## As que iriam para o baú se o jogo fechasse agora.
+func a_salvar() -> Array:
+	return no_chao.map(func(n: Dictionary) -> Dictionary: return n["item"]).filter(func(i: Dictionary) -> bool: return i["raridade"] in _r["para_o_bau"])
+
+
+## Um recado só, quando acabarem de entrar.
+func contar_no_bau(quantas: int) -> void:
+	_foram += quantas
+	_dizer_em = float(_r["recado_do_bau_s"])
+
+
+func _passo_do_recado(delta: float) -> void:
+	if _foram == 0:
+		return
+	_dizer_em -= delta
+	if _dizer_em <= 0.0:
+		Eventos.foram_para_o_bau.emit(_foram)
+		_foram = 0
+
+
 func _tirar(i: int) -> void:
 	(no_chao[i]["no"] as Node).queue_free()
 	no_chao.remove_at(i)
@@ -80,6 +119,7 @@ func _tirar(i: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	_cheia -= delta
+	_passo_do_recado(delta)
 	for i in range(no_chao.size() - 1, -1, -1):
 		var n := no_chao[i]
 		n["resta"] -= delta
@@ -96,20 +136,31 @@ func _physics_process(delta: float) -> void:
 			if _cheia <= 0.0:
 				_cheia = AVISA_CHEIA_S
 				Eventos.item_pego.emit(n["item"], false)
-		if n["resta"] <= 0.0:
-			_tirar(i)
+		if n["resta"] <= 0.0 or n["item"]["raridade"] in _r["para_o_bau"] and ele.position.distance_to(n["onde"]) > float(_r["longe_m"]):
+			sair_do_chao(i)
 
 
 # --- prêmio da conquista ---
 
 ## `ordem` = quantas conquistas já havia antes desta.
 func premiar(lugar: String, ordem: int, ouro := 0) -> void:
-	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem), "ouro": ouro}
+	pendente = {"lugar": lugar, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(ordem), ordem, ordem == 0), "ouro": ouro}
 	if ordem == 0:
 		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["poder"]))
 
 
-## Escolheu uma das três. Bolsa cheia: a peça fica no chão, aos pés dele.
+## A escolha que uma cidade tomada antes das Lendárias ainda lhe deve, com o Poder da peça mais forte que ele veste.
+func escolha_devida() -> void:
+	if luta.heroi.a_escolher.is_empty() or not pendente.is_empty():
+		return
+	var primeira := luta.heroi.a_escolher.size() == luta.heroi.ja_tomou.size()
+	var poder_dele := 10
+	for item: Dictionary in luta.heroi.equipado.values():
+		poder_dele = maxi(poder_dele, int(item["poder"]))
+	pendente = {"devida": luta.heroi.a_escolher.pop_front(), "itens": Premios.da_cidade(luta.sorte, luta.heroi, poder_dele, luta.heroi.ja_tomou.size(), primeira)}
+
+
+## Escolheu uma das três. Bolsa cheia: a peça vai para o baú.
 func ficar_com(i: int) -> void:
 	if not pendente.has("itens"):
 		return
@@ -118,10 +169,13 @@ func ficar_com(i: int) -> void:
 	if pendente.has("armas"):  # depois da peça, o cajado de brasa ou de geada
 		pendente["itens"] = pendente["armas"]
 		pendente.erase("armas")
+	if pendente.has("devida"):
+		pendente = {}
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
 	else:
-		largar(item, luta.frade.position)
+		luta.heroi.receber_no_bau(item, Precos.desmancha(item))
+		contar_no_bau(1)
 
 
 ## Os nomes que deu à cova pagam uma peça do encaixe que ele disser.

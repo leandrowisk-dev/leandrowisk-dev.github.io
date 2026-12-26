@@ -46,7 +46,7 @@ func _draw() -> void:
 
 
 static func _cor(c: CelaDeItem) -> Color:
-	return Itens.cor(c.item) if not c.item.is_empty() else Color(0.36, 0.33, 0.3)
+	return Itens.cor(c.item) if not c.item.is_empty() and not c.apagada else Color(0.36, 0.33, 0.3)
 
 
 func _fundo(c: CelaDeItem, o: Vector2) -> void:
@@ -83,7 +83,7 @@ func _letras(c: CelaDeItem, o: Vector2, fonte: Font, contorno: bool) -> void:
 	while letra > 14 and c.nota != "" and fonte.get_string_size(poder + c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > c.size.x - 25.0:
 		letra -= 1
 	var baixo := o.y + c.size.y - 11.0
-	for par: Array in [[poder, o.x + 9.0, Estilo.TEXTO], [c.nota, o.x + c.size.x - 9.0 - fonte.get_string_size(c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x, c.cor_da_nota]]:
+	for par: Array in [[poder, o.x + 9.0, Estilo.TEXTO if not c.apagada else Color(0.5, 0.48, 0.46)], [c.nota, o.x + c.size.x - 9.0 - fonte.get_string_size(c.nota, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x, c.cor_da_nota]]:
 		if par[0] == "":
 			continue
 		if contorno:
