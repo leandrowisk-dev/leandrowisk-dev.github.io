@@ -8,7 +8,7 @@ atlas saem dos `.glb` aprovados dele, sem mudar um píxel nem um vértice do que
 ## Ficheiros
 | Ficheiro | O que faz |
 |---|---|
-| `<nome>/<nome>.glb` e `.fbx`; `_leve.glb` e `_leve.fbx` | os modelos, em T-pose, sem animações |
+| `<nome>/<nome>.glb` e `.fbx`; `_leve.glb` e `_leve.fbx` | os modelos, com as duas ações de cada um ([`animacao.md`](animacao.md)); descanso em T-pose |
 | `modelo.py` | comanda tudo: `glb`, `fbx`, `poses`, `medir`, `imagens` ou `tudo` |
 | `montagem.py`, `pecas.py`, `tinta.py` | cortar e juntar; geometria das peças; pintura |
 | `poses.py`, `poses.json` | pose parada e alto do gesto: os números e o resultado por osso |
@@ -19,9 +19,11 @@ atlas saem dos `.glb` aprovados dele, sem mudar um píxel nem um vértice do que
 ## Números
 | | Cheia | KB | Leve | KB |
 |---|---|---|---|---|
-| Aldara | 13 740 | 2 121 | 4 820 | 722 |
-| Rui | 12 332 | 1 993 | 4 672 | 688 |
-| Telo | 13 402 | 2 136 | 4 250 | 700 |
+| Aldara | 13 740 | 2 238 | 4 820 | 839 |
+| Rui | 12 332 | 2 103 | 4 672 | 797 |
+| Telo | 13 514 | 2 226 | 4 410 | 814 |
+
+Os KB contam com as ações. **`modelo.py glb` e `modelo.py fbx` regravam os ficheiros sem elas:** depois, corra sempre `animacao.py aplicar` e `animacao.py fbx`.
 
 Uma malha, um material opaco de uma face (`doubleSided: false`), como o do lacaio, 58 ossos (52 Mixamo e 6 `sec_*`), no máximo 3 influências por vértice. Textura de 1024 na cheia e 512 na leve,
 **a mesma imagem nas três pessoas**. Inspetor com `"problemas": []` nos seis `.glb`.
@@ -32,15 +34,15 @@ Uma malha, um material opaco de uma face (`doubleSided: false`), como o do lacai
 | Aldara | `veu` | calota de pano sobre o crânio, com avesso | `Head`; na barra, quase só `sec_capa` |
 | | `chapeu` | revolução amolgada, tombada 8°; pintura em disco, visto de cima, sem emenda | `Head` |
 | | `tabuleiro`, `pao`, `rolo`, `novelo` | tábuas e sólidos, já no lugar | `sec_arma` |
-| | `correia` | duas tiras assentes na palha | os pesos da palha que tem por baixo; de z 1085 para baixo passa a `sec_arma` |
+| | `correia` | duas tiras de couro cosido, assentes na palha; a mesma pintura das tiras do Rui | os pesos da palha que tem por baixo; de z 1085 para baixo passa a `sec_arma` |
 | Rui | `avental_pala` | pala redonda de couro grosso, com avesso inteiro | `sec_capa`; na queda, 60% do painel vizinho |
 | | `avental_aba` | peitilho e avental numa folha só, do peito ao joelho, por fora da pala | os da pala em cima, `sec_linho` de z 1080 para baixo |
 | | `avental_tiras` | duas tiras dos cantos do peitilho, cruzadas nas costas | os mesmos pesos da pala |
 | | `avental_cinta` | cinta com nó e duas pontas atrás | `sec_linho` à frente, `Spine` dos lados e atrás |
 | | `franja` | as pontas da camada de baixo da capa do lacaio | os mesmos pesos da pala |
 | | `cabo`, `ferro` | tubo e revolução | `sec_arma` |
-| Telo | `capuz` | a mesma calota do véu | `Head`; em volta do pescoço, `sec_capa` |
-| | `bico` | tubo oval sobre a palha | `Head` → `sec_capa` → `sec_capa_T` |
+| Telo | `capuz` | a mesma calota do véu, com uma bainha virada a toda a volta do rosto: 18 de largura, 11 acima do pano | `Head`; em volta do pescoço, `sec_capa` |
+| | `bico` | tubo oval sobre a palha; a raiz nasce da superfície do capuz, sem degrau | `Head` → `sec_capa` → `sec_capa_T` |
 | | `escada`, `remendo` | tábuas, tubos e corda | `sec_arma` |
 
 Do corpo sai a roçadoura; no Rui, também a palha tapada e as pontas do linho; em Aldara e Telo, o crânio debaixo do pano. As pontas do linho
@@ -57,6 +59,9 @@ do Telo têm metade do comprimento.
 | Cintura da aba, 110 de meia largura | 90 | passagem do antebraço esquerdo |
 | Bojo do malho Ø 110 | Ø 140 (27% maior), com face plana clara de Ø 104 | é o que diz ferreiro a 42° |
 | Cabeça do malho em (-340, -340, 58) | (-340, -368, 73) | assentar no chão e livrar o pé direito |
+| Capuz e bico em burel castanho #4F3A2A | o mesmo burel, tingido: #42454F, crista #5F6371, vale #292B33. É o `pano_azul` do design (#5F6375), escurecido | a 42°, o castanho liso lia-se como cabelo com franja e rabo de cavalo; em cinzento-pardo, perdia-se na palha e lia-se como cabelo grisalho |
+| Rolo de 10 na abertura do rosto, da cor do capuz | bainha clara #957950, cosida, repetida na barra do pescoço e na ponta do bico | separa o pano do osso; sem a linha escura da testa nem a da raiz do bico |
+| Correia da cor da madeira | couro | tinha veio e nós de tábua |
 | Correia em x ±200 no tabuleiro | ±164 | os antebraços passam por fora no gesto |
 | Palmas de Aldara em (±262, -330, 985) | (±270, -318, 966), por fora da borda | os ossos da mão entravam na tábua |
 | Tabuleiro avança 130 | 105 | alcance do braço direito |
@@ -79,14 +84,15 @@ uma dezena de mm à frente dela: com uma face não se vê, mas um motor que proj
 
 | Par | Quanto entra, mm |
 |---|---|
-| Véu e chapéu com o crânio, debaixo da aba; capuz com o queixo | até 1,3 |
+| Véu e chapéu com o crânio, debaixo da aba | até 1,3 |
+| Bainha do capuz com o queixo do Telo | até 0,9, nas duas ações |
 | Peitilho do Rui na barra da pala, cheia | encosta, 0,0 |
 | Correia de Aldara na palha | cheia: 2,5 só no gesto; leve: até 1,8 |
 | Mãos no tabuleiro | até 2,6 |
 | Mãos no cabo e no montante, cheia | até 6 |
 | As mesmas, na leve | até 14; as do lacaio, no cabo da roçadoura, 11 a 14 |
 
-A boca do bico entra no capuz de propósito. Folgas abaixo do pedido: escada à capa no gesto, 2,4 (alvo 12); antebraço do Rui à aba no gesto, 12 na leve
+A boca do bico entra no capuz de propósito. Nas duas ações do Telo, a escada fica a 45 ou mais do capuz e a 15,1 ou mais da capa. Folgas abaixo do pedido: escada à capa no gesto, 2,4 (alvo 12); antebraço do Rui à aba no gesto, 12 na leve
 (alvo 15); correia à palha, 1 (alvo 4).
 
 ## Simplificações

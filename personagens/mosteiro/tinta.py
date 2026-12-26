@@ -36,7 +36,7 @@ C = {k: lin(v) for k, v in dict(
     couro="#62432E", gasto="#85603F", couro_vale="#3A271B", cortada="#A07E58",
     madeira="#6B5A47", pega="#7F6C55", madeira_veio="#3E3226",
     ferro="#8A8C90", polido="#A9ABAE", ferro_escuro="#55575C", ferrugem="#6B4630",
-    burel="#4F3A2A", crista="#6E543E", burel_vale="#2D2018").items()}
+    burel="#42454F", crista="#5F6371", burel_vale="#292B33", bainha="#957950").items()}
 
 
 # ==========================================================================
@@ -187,31 +187,42 @@ def pinta_feltro(F):
 
 
 def pinta_burel(F, bico=False):
-    p, (u, v), k = _sim(F["pos"]), F["ab"].T, F["k"]
+    """Burel tingido de azul escuro, de trama grossa. As pregas são largas e atravessadas: riscos ao comprido, num castanho liso, liam-se como cabelo."""
+    p, (u, v) = _sim(F["pos"]), F["ab"].T
     larga, no = r3(p, 70, 31, 3), r3(p, 9, 32, 2)
-    # sarja grossa: riscas em diagonal de 15 mm (menos some no atlas), com o fio peludo por cima
-    q = p[:, 2] * .8 + (p[:, 1] - p[:, 0]) * .75 + 4 * (r3(p, 30, 33, 2) - .5)
-    sarja = .5 + .5 * np.sin(q / 15.0 * 2 * math.pi)
-    cor = C["burel"] * (1 + .50 * (larga - .5) + .40 * (no - .5))[:, None]
-    cor = mist(cor, C["burel_vale"], .34 * liso(.45, .05, sarja))
-    cor = mist(cor, C["crista"], .35 * liso(.6, 1, sarja) * liso(.35, .6, no))
-    cor = mist(cor, C["crista"] * 1.08, np.clip(.65 * liso(.5, 2.2, k), 0, .7))
-    cor = mist(cor, C["burel_vale"] * .8, np.clip(.75 * liso(-.1, -1.4, k), 0, .8))
-    be = 0 * u
-    if not bico:
-        be = np.maximum(liso(.095, .06, u), liso(.955, .985, u))
-        cor = mist(cor, C["crista"] * 1.18, .6 * be)
-        cor = mist(cor, C["burel_vale"] * .7, .7 * gauss(u - .115, .012))
-    else:                                                      # a crista do bico, clara, para ele ler sobre a palha; ponta coçada
-        c = np.abs(2 * v - 1)
-        cor = mist(cor, C["crista"] * 1.12, .30 * liso(.6, 1, c))
-        cor = mist(cor, C["burel_vale"] * .75, .55 * liso(.45, .1, c))
-        cor = mist(cor, C["crista"] * 1.25, .5 * liso(.90, .99, u))
-    # bolinhas de lã
-    d1, _, vl = T.voronoi3((p / 1000).astype(np.float32), .011, 34)
-    bol = liso(.32, .12, d1) * (vl > .72)
-    cor = mist(cor, C["crista"] * 1.25, .6 * bol)
-    return cor * (.80 if bico else .86), .96 + 0 * u, 0, .55 * sarja + 1.0 * (no - .5) + 1.2 * bol + 1.2 * (larga - .5)
+    # duas direções do pano: em volta e para baixo. O bico começa com as do capuz, para a trama não quebrar na raiz, e passa às dele
+    em, ao = np.arctan2(p[:, 0], -(p[:, 1] + 34)) * 95, p[:, 2]
+    f = np.sin((ao + .30 * p[:, 1] + 44 * (larga - .5)) / 47 * 2 * math.pi)
+    q = liso(1545, 1440, p[:, 2]) * (1 if bico else liso(.03, .12, u))
+
+    def pano(em, ao):
+        fina = r3(np.c_[em / 9, ao / 1.3, 0 * u], 5, 35, 2) + r3(np.c_[em / 1.3, ao / 9, 0 * u + 9], 5, 36, 2)
+        grossa = r3(np.c_[em / 5, ao, 0 * u], 13, 37, 2) + r3(np.c_[em, ao / 5, 0 * u + 40], 13, 38, 2)
+        return .5 * fina - .5, .5 * grossa - .5
+    trama, grossa = pano(em, ao)
+    if bico:                                                   # pregas compridas e em viés, poucas: anéis certos liam-se como cauda
+        m, em, ao = liso(.14, .30, u), np.abs(2 * v - 1) * 90, u * 800
+        t2, g2 = pano(em, ao)
+        f2 = np.sin((ao + 70 * np.cos(math.pi * v) + 130 * (larga - .5)) / 165 * 2 * math.pi)
+        trama, grossa, f, q = trama * (1 - m) + t2 * m, grossa * (1 - m) + g2 * m, f * (1 - m) + f2 * m, q * (1 - m) + .6 * m
+    cor = C["burel"] * (1 + .30 * (larga - .5) + .9 * trama + .8 * grossa)[:, None]
+    cor = mist(cor, C["crista"], .62 * q * liso(.1, 1, f))
+    cor = mist(cor, C["burel_vale"], .62 * q * liso(-.1, -1, f))
+    # bainha clara: na barra do pescoço e na ponta do bico, a mesma do rosto
+    be = liso(.962, .972, u) if bico else liso(.935, .95, u)
+    cor = mist(cor, C["bainha"] * (1 + .8 * trama)[:, None], be)
+    return cor, .96 + 0 * u, 0, 1.6 * trama + 1.8 * grossa + 3.0 * q * f + 1.0 * be
+
+
+def beira():
+    """Bainha do rosto: 34 px = 105 mm ao comprido, 32 px = 54 mm em volta do rolo. Cosida a fio escuro do lado do pano."""
+    X, Y = _grelha("beira", 105, 54)
+    q = np.c_[X, Y, 0 * X]
+    trama = .5 * (r3(np.c_[X / 7, Y, 0 * X], 4, 39, 2) + r3(np.c_[X, Y / 7, 0 * X + 9], 4, 40, 2)) - .5
+    cor = C["bainha"] * (1 + .7 * trama + .16 * (r3(q, 22, 41, 2) - .5))[:, None]
+    pt = gauss(Y - 20, 1.5) * (np.sin(X / 105 * 9 * 2 * math.pi) > -.2)
+    cor = mist(cor, C["burel_vale"], .75 * pt)
+    return cor, .95 + 0 * X, 1.4 * trama - 1.0 * pt
 
 
 def _couro(p, F, gasto):
@@ -472,6 +483,9 @@ def bloco(pecas, cenas, arma, ao=True):
         q = q(F) if q else pinta_burel(F, True) if reg == "bico" else pinta_cabo(F, L) if reg == "cabo" else pinta_ferro(F, L)
         if ao:
             o = _oclusao(F, cenas[quem], dist)[0]
+            if reg in ("capuz", "bico"):                       # a raiz do bico é o mesmo pano: sem sombra a marcar a junta
+                x, y, z = np.abs(F["pos"]).T
+                o = np.maximum(o, .95 * liso(95, 70, x) * liso(25, 45, y) * liso(1445, 1475, z)) if reg == "capuz" else np.maximum(o, .95 * liso(.30, .18, F["ab"][:, 0]))
             oc[F["r"], F["c"]] = o
             q = (q[0] * (1 - .42 * (1 - o) ** 1.1)[:, None], *q[1:])
         por_(F["r"], F["c"], q, F["dx"], F["dy"])
@@ -486,6 +500,7 @@ def bloco(pecas, cenas, arma, ao=True):
     plano("rolo", rolo(), 230, 236)
     plano("rolo_ponta", rolo_ponta(), 76, 76)
     plano("tira", tira(), 160, 38)
+    plano("beira", beira(), 105, 54)
     for reg, base, s in (("forro_couro", C["couro_vale"], 101), ("forro_burel", C["burel_vale"], 104), ("forro_veu", C["prega"] * .8, 107), ("forro_feltro", C["feltro_vale"], 110)):
         plano(reg, forro(reg, base, s), 130, 120)
     k = 5 * SS

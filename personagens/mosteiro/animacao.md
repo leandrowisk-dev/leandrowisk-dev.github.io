@@ -72,7 +72,7 @@ Em todos os quadros, em mm, cheia / leve. "45" quer dizer 45 ou mais.
 - **Mãos:** o que entra é a pega aprovada na pose parada, nos três (os dedos da leve são blocos); a animação não o aumenta. A correia encostada à palha também vem do modelo.
 - **Juntas nos gestos:** Aldara, braço esquerdo até 51° para o lado, punho até 43°, torção do antebraço até 34°. Telo, cotovelo até 75°, punho até 29°, torção até 31°. Rui, cotovelo esquerdo de 42° a 67°, 47° para o lado, punho até 49°, torção até 35°.
 - **Sola:** a 0,0 do chão na cheia; na leve, 0,1 no Telo e 1,5 no ar na Aldara e no Rui, porque a sola da leve é mais curta.
-- **Tamanho com as ações, em KB, cheia / leve:** Aldara 2 237 / 838, Telo 2 240 / 804, Rui 2 102 / 797.
+- **Tamanho com as ações, em KB, cheia / leve:** Aldara 2 238 / 839, Telo 2 226 / 814, Rui 2 103 / 797.
 - **Chão:** o malho cheio do Rui pousa 1,2 abaixo do zero; vem assim da pose do modelo.
 
 | Rui | `idle-loop` | `talk` |

@@ -20,7 +20,7 @@ REG = {
     "capuz": (0, 178, 100, 92), "bico": (102, 178, 154, 44), "cabo": (102, 224, 154, 20), "haste": (102, 246, 154, 24),
     "veu": (0, 272, 112, 100), "chapeu": (114, 272, 142, 100),
     "tabua": (0, 374, 256, 48), "pao": (0, 424, 66, 66), "rolo": (68, 424, 80, 40), "rolo_ponta": (68, 466, 24, 24), "tira": (94, 466, 54, 24),
-    "forro_couro": (150, 424, 34, 32), "forro_burel": (186, 424, 34, 32), "forro_veu": (222, 424, 34, 32), "forro_feltro": (150, 458, 34, 32), "topo": (186, 458, 34, 32),
+    "forro_couro": (150, 424, 34, 32), "forro_burel": (186, 424, 34, 32), "forro_veu": (222, 424, 34, 32), "forro_feltro": (150, 458, 34, 32), "topo": (186, 458, 34, 32), "beira": (222, 458, 34, 32),
 }
 BLOCO = (768, 0)
 CORDA = (4, 624, 456, 24)                                     # a corda de junco do lacaio, já pintada: 14 passos no comprimento
@@ -475,7 +475,7 @@ def tabuleiro(versao, obst):
         o.grade(G[i:i + 2], np.stack([px("corda", lo / (2 * math.pi) * .94 + .02 * i, np.full(nl + 1, .02)), px("corda", lo / (2 * math.pi) * .94 + .02 * i, np.full(nl + 1, .98))]), "junco", True)
     o.fim()
     o.mover(np.eye(3), np.array([158.0, -385, zf + (50 if cheia else 35)]))
-    # correia: duas tiras de couro da cor da madeira
+    # correia: duas tiras de couro
     b = Peca(60)
     nc = 16 if cheia else 13
     L = curva(CORREIA, nc)
@@ -504,8 +504,8 @@ def tabuleiro(versao, obst):
         G = np.stack(sec, 1)
         if s < 0:
             G = G * [-1, 1, 1]
-        v = np.array([.68, .98, .98, .68, .68])
-        T = px("tabua", np.linspace(.0, .62, nc)[:, None], v[None])
+        v = np.array([.0, 1.0, 1.0, .0, .0])
+        T = px("tira", (1 - np.abs((np.arange(nc) / 4) % 2 - 1))[:, None], v[None])      # couro: a tira do avental do Rui, 4 troços para lá e 4 para cá
         if cheia:
             b.grade(G, T, "madeira_clara", s < 0)
         else:
@@ -784,12 +784,30 @@ def capuz(versao, obst):
     G2, T2, A2 = espelha(G), np.concatenate([T[:, :0:-1], T], 1), np.concatenate([ab[:, :0:-1], ab], 1)
     p = Peca(60)
     folha(p, G2, T2, 5.0, "burel", "forro_burel", A2, None, "ns", vira=True)
-    # rolo na beira do rosto
-    b = G2[0].copy()
+    # bainha virada para fora, a toda a volta do rosto: 11 mm acima do pano e 18 de largura. É ela que diz "pano" a 42 graus
     n = normais_da_grade(G2)[0] * -1
-    b = b + n * 1.5
-    if cheia:
-        tubo(p, b, 6.0, 6.0, 6, "capuz", "burel", ref=(0, 1, 0), us=(0, .10), tampas=(False, False), voltas=.5)
+    f = G2[0] - G2[1]
+    f = f - n * (f * n).sum(1, keepdims=True)
+    f /= np.linalg.norm(f, axis=1, keepdims=True)
+    lados, passo = (8, 5) if cheia else (5, 3)
+    a = np.linspace(0, 2 * math.pi, lados + 1) + math.pi / lados
+    B = (G2[0] + n * 3.0 + f * 2.0)[:, None] + f[:, None] * (9.0 * np.cos(a))[None, :, None] + n[:, None] * (8.0 * np.sin(a))[None, :, None]
+    # livra o queixo: cada anel escorrega sobre o pano, para longe da boca, até 4 mm do osso, e os vizinhos acompanham
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    sai = np.zeros(len(B))
+    for i, anel in enumerate(B):
+        for d in np.arange(0, 11, .5):
+            sai[i] = d
+            h = [obst.arv["cranio"].find_nearest((q - f[i] * d).tolist()) for q in anel]
+            if min(math.copysign(x[3], (q - f[i] * d - np.array(x[0])) @ np.array(x[1])) for q, x in zip(anel, h)) > 4:
+                break
+    larg = 5 if cheia else 3
+    sai = np.maximum(gaussian_filter1d(maximum_filter1d(sai, larg), larg / 3), 0)
+    B = B - f[:, None] * sai[:, None, None]
+    B[:, -1] = B[:, 0]
+    B[[0, -1], :, 0] = 0                                       # fecha no queixo
+    i, k = np.arange(len(B)), len(B) // 2
+    p.grade(B, px("beira", (1 - np.abs((i / passo) % 2 - 1))[:, None], np.linspace(0, 1, lados + 1)[None]), "burel", (np.cross(B[k + 1, 0] - B[k, 0], B[k, 1] - B[k, 0]) @ (B[k, 0] - B[k, :-1].mean(0))) < 0)
     p.fim()
     # bico: nasce na nuca já caindo e segue a palha
     q = Peca(60)
@@ -829,11 +847,28 @@ def capuz(versao, obst):
     # a boca do tubo entra no capuz: a costura não abre fresta
     from mathutils.bvhtree import BVHTree
     arv = BVHTree.FromPolygons(p.co.reshape(-1, 3).tolist(), np.arange(len(p.co) * 3).reshape(-1, 3).tolist())
+    # a raiz nasce da superfície do capuz e sobe dela aos poucos: sem degrau, que a 42 graus era o elástico do rabo de cavalo
     c = np.array([0, -34, 1500.0])
-    for t, k in np.argwhere((q.ab[..., 0] < 1e-4) & (q.ab[..., 0].max(1) > 0)[:, None]):       # sem a tampa da ponta, que não tem parâmetro
-        h = np.array(arv.find_nearest(q.co[t, k].tolist())[0])
-        d = c - h
-        q.co[t, k] = h + d / np.linalg.norm(d) * 4.0
+    for t, k in np.argwhere((q.ab[..., 0] < .24) & (q.ab[..., 0].max(1) > 0)[:, None]):       # sem a tampa da ponta, que não tem parâmetro
+        h, _, _, d = arv.find_nearest(q.co[t, k].tolist())
+        h, u = np.array(h), q.ab[t, k, 0]
+        e = c - h
+        e /= np.linalg.norm(e)
+        fora = (q.co[t, k] - h) @ -e > 0
+        if u < 1e-4:
+            q.co[t, k] = h + e * 3.0
+        elif fora:
+            m = liso(0, .24, u)
+            q.co[t, k] = h - e * 1.0 * (1 - m) + (q.co[t, k] - h) * m
+    # e a luz também passa de um para o outro: perto da raiz, a normal é a do capuz
+    no, np_ = q.normais(), p.normais()
+    for t, k in np.argwhere((q.ab[..., 0] < .24) & (q.ab[..., 0].max(1) > 0)[:, None]):
+        h, _, i, d = arv.find_nearest(q.co[t, k].tolist())
+        b = np.linalg.lstsq(np.vstack([p.co[i].T / 100, np.ones(3)]), np.r_[np.array(h) / 100, 1], rcond=None)[0].clip(0, 1)
+        m, n = 1 - liso(.04, .24, q.ab[t, k, 0]), b @ np_[i]
+        if n @ no[t, k] > 0:
+            v = no[t, k] * (1 - m) + n / np.linalg.norm(n) * m
+            q._no[t, k] = v / np.linalg.norm(v)
     return {"capuz": p, "bico": q}
 
 
