@@ -12,15 +12,15 @@
       "fim": "2026-12-26T00:38:37+00:00"
     },
     "programador": {
-      "inicio": "2026-12-26T02:21:38+00:00",
-      "estado": "concluido",
-      "nota": "Ficha, raridades, Guarda e resposta da vila prontas",
-      "fim": "2026-12-26T05:46:22+00:00"
+      "inicio": "2026-12-26T06:07:36+00:00",
+      "estado": "em_andamento",
+      "nota": "Próxima versão: escolha de dificuldade e opções"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
-      "estado": "em_andamento",
-      "nota": "De longe ficou fácil: arqueiras e chefe que investe"
+      "estado": "concluido",
+      "nota": "Arqueiras, chefe que investe e Guarda da Pá",
+      "fim": "2026-12-26T06:07:26+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -30,9 +30,15 @@
     },
     "testador": {
       "inicio": "2026-12-26T05:46:23+00:00",
+      "estado": "concluido",
+      "nota": "Teste completo sem falha, nas três telas",
+      "fim": "2026-12-26T06:07:26+00:00"
+    },
+    "som": {
+      "inicio": "2026-12-26T06:07:36+00:00",
       "estado": "em_andamento",
-      "nota": "Teste completo da versão nova"
+      "nota": "Próxima versão: música"
     }
   },
-  "atualizado": "2026-12-26T05:46:23+00:00"
+  "atualizado": "2026-12-26T06:07:36+00:00"
 }
