@@ -551,3 +551,39 @@ Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à p
 
 **O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash`, em `attack_1` a `attack_3`, `attack_blade` e `scythe_spin` o braço esquerdo já fica à frente, dentro da abertura do manto: a manga não sai pela lateral nem fura a romeira.
 A `attack` (as 10 ações do `corpo.glb`) não foi mexida.
+
+## Da Cova (`<encaixe>_cova_t1`)
+A armadura da prancha `conceitos/cova_1_conjunto.png`: cinco peças por cima do `corpo.glb` de hoje, **um visual só**, sem níveis. Sem corpo, osso nem ação novos.
+Lado a lado com a prancha (moldura clara): `conceitos/cova_2_modelo.png`.
+
+```
+python3 kits/cova.py --trab <pasta> --formas   # superfícies, pesos e malhas (--pecas peito pes: só essas)
+python3 kits/cova.py --trab <pasta> --pintar   # imagens
+python3 kits/cova.py --trab <pasta> --gravar   # glb/ e glb_leve/
+python3 kits/cova.py --trab <pasta> --folha    # conceitos/cova_2_modelo.png
+```
+
+| Peça | O que é | Cheia (triângulos, imagem, peso) | Leve (triângulos, imagem, peso) | Teto da leve |
+|---|---|---|---|---|
+| `cabeca_cova_t1` | capuz de couro pregado e cosido, corda cruzada, boca coberta | 4 997, 1024, 697 KB | 1 845, 512, 189 KB | 1 850 |
+| `peito_cova_t1` | arreio em X, argola e ganchos, meada, ombreira de pregos, nó aceso, vértebras | 13 388, 1024, 1 079 KB | 4 853, 512, 329 KB | 4 950 |
+| `bracos_cova_t1` | luvas de corda | 3 486, 1024, 540 KB | 1 059, 512, 152 KB | 1 150 |
+| `pernas_cova_t1` | duas tampas de caixão com escrita acesa | 1 344, 1024, 425 KB | 656, 512, 127 KB | 1 050 |
+| `pes_cova_t1` | tamancos de bico de ferro | 2 531, 512, 235 KB | 696, 256, 82 KB | 850 |
+| soma | | 25 746 | 9 109, 879 KB | 9 850, 900 KB |
+
+Conjunto leve com o corpo (16 250) e a arma mais pesada (3 898): **29 257** de 30 000, 7 desenhos.
+
+**Como é feito.** Como o Manto. Mais três coisas: as cordas são cilindros lisos e a torção está na imagem; cada tampa é uma tábua, com os pesos calculados para a deixar pousada
+na saia em todas as ações; o arreio não segue a cabeça e quase não segue os braços, para as tiras não esticarem.
+
+**Luz.** Só acendem a escrita das tampas e o nó das costas: a imagem já traz a cor, com força **1,25**. Não multiplicar pela `#3DFFC4`.
+
+**Outras linhas.** Vistas com `t1`, `t3`, `t6`, `t1b` e `manto_t1`, nos dois sentidos, em `idle-loop`, `scythe_spin` e `ult_tenebrae`: assentam. Com o `cabeca_manto_t1`, uma ponta
+da tira aparece dentro da boca do capuz na `ult_tenebrae`.
+
+**Folgas das armas** (leve, a cada 0,05 s): castiçal, Foice e Varinha não tocam no capuz, no arreio nem nas tampas, salvo o castiçal no capuz no primeiro instante da `drink_run`.
+O mais perto é a haste do castiçal na `run-loop`, a cerca de 15 mm do arreio.
+
+**O que se nota de perto:** com o braço esquerdo erguido (`attack`, `snuff`, `ult_tenebrae`) a mozeta dobra-se e tapa parte da meada; na `dash` (0,60 a 0,70 s) e na `death` a tampa
+direita entra na saia em cerca de um décimo da frente.

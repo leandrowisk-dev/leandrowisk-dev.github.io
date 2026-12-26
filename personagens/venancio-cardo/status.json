@@ -25,15 +25,15 @@
       "fim": "2026-12-26T00:48:01+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-26T02:59:35+00:00",
-      "estado": "concluido",
-      "nota": "Manto fiel à prancha; falta a haste em dois feitiços",
-      "fim": "2026-12-26T03:24:40+00:00"
+      "inicio": "2026-12-26T03:44:07+00:00",
+      "estado": "em_andamento",
+      "nota": "Armadura Da Cova"
     },
     "props": {
       "inicio": "2026-12-26T01:59:05+00:00",
-      "estado": "em_andamento",
-      "nota": "Armadura Da Cova: modelo"
+      "estado": "concluido",
+      "nota": "Da Cova modelada, igual à prancha",
+      "fim": "2026-12-26T03:44:07+00:00"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -52,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-26T03:24:41+00:00",
+  "atualizado": "2026-12-26T03:44:07+00:00",
   "rodada": 17
 }
