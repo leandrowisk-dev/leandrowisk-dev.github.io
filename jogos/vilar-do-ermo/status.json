@@ -12,10 +12,9 @@
       "fim": "2026-12-26T11:20:48+00:00"
     },
     "programador": {
-      "inicio": "2026-12-26T11:20:48+00:00",
-      "estado": "concluido",
-      "nota": "Itens lendários, Livro de poderes e a Ultimate",
-      "fim": "2026-12-26T14:43:33+00:00"
+      "inicio": "2026-12-26T16:27:08+00:00",
+      "estado": "em_andamento",
+      "nota": "Etapa 2b: gelo, velas, sangramento e Tenebrário"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
@@ -43,9 +42,10 @@
     },
     "arte": {
       "inicio": "2026-12-26T14:43:33+00:00",
-      "estado": "em_andamento",
-      "nota": "Explosão da Ultimate mais forte, jogo mais leve"
+      "estado": "concluido",
+      "nota": "Explosão da Ultimate, letra maior e menos memória de vídeo",
+      "fim": "2026-12-26T16:27:00+00:00"
     }
   },
-  "atualizado": "2026-12-26T14:43:33+00:00"
+  "atualizado": "2026-12-26T16:27:08+00:00"
 }
