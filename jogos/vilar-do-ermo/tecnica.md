@@ -153,7 +153,7 @@ Cada fonte é `Conta.fonte(de, pct, tipo)`, e `de` diz em que parte cai. Avança
 Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos existem, parados em 10: em 10 não mudam nada. Pelas passivas da Árvore sozinhas, 15% (`tetos.da_arvore`). `teste_conta.gd` compara 200 heróis sorteados com a conta antiga, inteiro a inteiro.
 
 ### Dificuldade (`dificuldade.json`, `jogo/dificuldade.gd`)
-- Uma linha por dificuldade; Tormentos entram como linhas novas. Tudo multiplica o Normal, que é o `mundo.json` como está. `ouro` está pronto e ninguém o lê.
+- Uma linha por dificuldade; Tormentos entram como linhas novas. `espera_da_investida` (0,5 no Difícil) é o que aperta quem luta de longe: mais vida e dano só castigavam quem luta de perto. Difícil medido, mortes por vale: sem build 0,5; fogueira 0,4; coveiro 1,0. Normal, iniciante: 0,2. Tudo multiplica o Normal, que é o `mundo.json` como está. `ouro` está pronto e ninguém o lê.
 - `Jornada.trocar_dificuldade(id)` é a única porta. Vale já para quem dorme e para quem ainda vem; quem luta fica como nasceu. Em luta de chefe fica em `dificuldade_pedida` e entra quando ela acaba.
 - `Campones.medir()` refaz vida e dano a partir de `_base` (o Normal): trocar e voltar dá exatamente os mesmos números. O limite do golpe aplica-se primeiro no Normal, depois a dificuldade, depois o limite dela (`teto_do_golpe_pct`).
 - **Nada muda sozinho.** Saíram `folga`, `alivio`, `cabo_na_folga` e o que contava mortes para aliviar. A cidade tem sempre a mesma gente, e os especiais batem x1,5 da primeira cidade em diante (`defesas.json`, `aperto.especiais`).

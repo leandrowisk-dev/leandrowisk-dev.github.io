@@ -31,7 +31,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 			_correr(c, delta)
 		return true
 	_so = 0.0 if not c.na_luta() or c.distancia(c.partida.heroi_perto(c.position)) < float(_r["perto_m"]) else _so + delta
-	if _so < float(_r["sem_ninguem_s"]) or not c.pode_investir():
+	if _so < float(_r["sem_ninguem_s"]) * float(c.partida.medida()["espera_da_investida"]) or not c.pode_investir():
 		return false
 	var alvo := c.partida.heroi_perto(c.position)
 	if not alvo.vivo() or c.distancia(alvo) > float(_r["ate_m"]) or not c.partida.no_quadro(c.position) or not c.terreno.em_reta(c.position, alvo.position):

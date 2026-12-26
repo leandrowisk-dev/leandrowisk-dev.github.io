@@ -545,7 +545,7 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 |---|---|---|---|---|
 | **Fácil** | −15% | −30% | base | Automática; volta em 20 s |
 | **Normal** | hoje | hoje | base | 30 s |
-| **Difícil** | +40% | +30% | +25% | 30 s |
+| **Difícil** | +40% | +30%, até 60% da vida num golpe | +25% | 30 s; os chefes investem em metade do tempo |
 | **Tormento 1 a 6** | Os seis Invernos (`builds.md`, 4.2) | iguais | iguais | 30 s |
 
 ---

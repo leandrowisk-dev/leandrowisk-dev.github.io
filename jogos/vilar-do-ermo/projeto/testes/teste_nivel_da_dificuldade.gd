@@ -32,6 +32,7 @@ func teste_a_tabela_tem_os_valores_do_plano() -> void:
 	var n := Dificuldade.de("normal")
 	igual([n["vida_deles"], n["dano_deles"], n["experiencia"], n["pocao_volta_s"], n["pocao_automatica"], n["atacantes_a_mais"]], [1.0, 1.0, 1.0, 30.0, false, 0.0], "Normal")
 	igual(Dificuldade.de("dificil")["experiencia"], 1.25, "experiência no Difícil")
+	igual([n["espera_da_investida"], Dificuldade.de("dificil")["espera_da_investida"]], [1.0, 0.5], "no Difícil o chefe corre em metade do tempo")
 	for id: String in Dificuldade.todas():
 		for campo: String in n:
 			confere(Dificuldade.de(id).has(campo), "%s não diz %s" % [id, campo])
