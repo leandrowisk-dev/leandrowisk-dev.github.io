@@ -18,8 +18,8 @@ func _init(da_luta: Luta) -> void:
 	luta = da_luta
 
 
-func nivel() -> int:
-	return Itens.nivel_da_queda(luta.heroi.ja_tomou.size())
+func poder() -> int:
+	return Itens.poder_da_queda(luta.sorte, luta.heroi.ja_tomou.size())
 
 
 ## Alguém da vila caiu.
@@ -28,12 +28,12 @@ func queda(c: Campones) -> void:
 		return
 	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
 	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]):
-		largar(Itens.sortear(luta.sorte, nivel()), c.position)
+		largar(Itens.sortear(luta.sorte, poder()), c.position)
 
 
 func bau(tipo: String, onde: Vector3) -> void:
 	for i in int(_r[tipo]["itens"]):
-		largar(Itens.sortear(luta.sorte, nivel(), _r[tipo]["raridade_minima"]), onde)
+		largar(Itens.sortear(luta.sorte, poder(), _r[tipo]["raridade_minima"]), onde)
 
 
 func largar(item: Dictionary, onde: Vector3) -> void:
@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
 func premiar(lugar: String, ordem: int) -> void:
 	pendente = {"lugar": lugar, "itens": Itens.premio(luta.sorte, ordem)}
 	if ordem == 0:
-		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["nivel"]))
+		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["poder"]))
 
 
 ## Escolheu uma das três. Bolsa cheia: a peça fica no chão, aos pés dele.
@@ -99,7 +99,7 @@ func ficar_com(i: int) -> void:
 		return
 	var item: Dictionary = pendente["itens"][clampi(i, 0, (pendente["itens"] as Array).size() - 1)]
 	pendente.erase("itens")
-	if pendente.has("armas"):  # depois da peça, o báculo de brasa ou de geada
+	if pendente.has("armas"):  # depois da peça, o cajado de brasa ou de geada
 		pendente["itens"] = pendente["armas"]
 		pendente.erase("armas")
 	if luta.heroi.guardar(item):
@@ -112,7 +112,7 @@ func ficar_com(i: int) -> void:
 func escolher_encaixe(encaixe: String) -> void:
 	if not pendente.has("evento") or encaixe not in Itens.ENCAIXES:
 		return
-	var item := Itens.sortear(luta.sorte, nivel(), pendente["raridade"], encaixe)
+	var item := Itens.sortear(luta.sorte, poder(), pendente["raridade"], encaixe)
 	pendente = {}
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
@@ -148,7 +148,7 @@ func dar(regra: Dictionary, uma_vez: bool) -> String:
 		luta.heroi.vida_fixa += int(regra["vida_maxima"])
 		luta.heroi.mudou.emit()
 		return "+%d de vida máxima para sempre" % int(regra["vida_maxima"])
-	var item := Itens.sortear(luta.sorte, nivel(), regra["raridade_minima"], regra.get("encaixe", ""))
+	var item := Itens.sortear(luta.sorte, poder(), regra["raridade_minima"], regra.get("encaixe", ""))
 	largar(item, luta.frade.position)
 	return "peça %s: %s" % [NO_FEMININO[item["raridade"]], Itens.nome(item)]
 

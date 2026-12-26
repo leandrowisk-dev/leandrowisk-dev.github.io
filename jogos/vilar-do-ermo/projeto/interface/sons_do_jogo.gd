@@ -41,6 +41,8 @@ func _ready() -> void:
 		Som.tocar("alerta", -3.0))
 	Eventos.habilidade_pronta.connect(func(_n: String) -> void: Som.tocar("pronta", -14.0, 0.0))
 	Eventos.corpo_recolhido.connect(func(_o: Vector3, _q: int) -> void: Som.tocar("colher", -6.0))
+	Eventos.bola_saiu.connect(func(_o: Vector3, _c: Color) -> void: Som.tocar("sopro", -4.0))
+	Eventos.bola_rebentou.connect(func(_o: Vector3, raio: float, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if raio > 0.0 else -14.0, 0.05))
 	Eventos.estilhaco_saiu.connect(func(_l: Node3D) -> void: Som.tocar("flecha", -3.0))
 	Eventos.estilhaco_pegou.connect(func(_o: Vector3, _r: Vector3) -> void: _espacado("estalo_ossos", -8.0, 0.05))
 	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void: Som.tocar("colher", 1.0, 0.03))

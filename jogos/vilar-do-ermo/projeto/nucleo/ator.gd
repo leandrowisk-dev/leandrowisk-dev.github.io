@@ -21,6 +21,9 @@ const CICLOS: Array[String] = ["idle", "walk", "walk_back", "run"]
 ## Desliga o desenho do movimento (o piloto de testes joga centenas de partidas sem ninguém ver).
 static var so_regras := false
 
+## O nome da roupa de baixo em kits/<encaixe>: o que se vê sem peça vestida.
+const DE_BAIXO := "0"
+
 var slug := ""
 var ficha: Dictionary = {}
 var tocador: AnimationPlayer
@@ -32,8 +35,6 @@ var ritmo := 1.0
 var duracao := 0.0
 var malhas: Array[MeshInstance3D] = []
 var _pecas: Dictionary = {}
-## Encaixe -> ids das outras linhas que ele está a usar.
-var _da_linha: Dictionary = {}
 var _marcos: Array = []
 var _vez := 0
 var _gelo := 0.0
@@ -83,7 +84,7 @@ func carregar(novo_slug: String) -> bool:
 	_cima_s = -1.0
 	malhas.assign(corpo.find_children("*", "MeshInstance3D", true, false))
 	for encaixe: String in ficha.get("kits", {}):
-		equipar(encaixe, 0)
+		equipar(encaixe, DE_BAIXO)
 	acao = "idle"
 	tocador.play("idle", 0.0)  # sem mistura: não vem de nenhuma pose, senão sai da T-pose
 	tocador.advance(0.0)
@@ -357,21 +358,20 @@ func ocupado() -> bool:
 
 ## Troca a peça de um encaixe (cabeca, peito, bracos, pernas, pes, arma).
 ## Todas as peças usam o mesmo esqueleto do corpo, então seguem a animação sozinhas.
-## `linha` = outra família de peças: uma malha só, com o nível pintado por imagem, lida do disco só quando a peça aparece.
-func equipar(encaixe: String, nivel: int, linha := "") -> void:
+## `qual` = o nome da peça em kits/<encaixe>. Sem ela, a roupa de baixo, se o encaixe tem; senão, nada.
+func equipar(encaixe: String, qual: String) -> void:
 	if _pecas.has(encaixe):
 		malhas.erase(_pecas[encaixe])
-		(_pecas[encaixe] as MeshInstance3D).set_surface_override_material(0, null)  # o material dela vai embora antes do nó
 		_pecas[encaixe].queue_free()
 		_pecas.erase(encaixe)
-	var da_linha: Array[String] = []
-	if linha != "" and nivel > 0:
-		da_linha = Dados.da_linha(slug, linha, encaixe, nivel)
-	_pedir_da_linha(encaixe, da_linha)
-	var tem_ate := nivel_com_modelo(encaixe, nivel)
-	if tem_ate < 0 and da_linha.is_empty():
+	var ha: Dictionary = ficha.get("kits", {}).get(encaixe, {})
+	if not ha.has(qual):
+		if qual != DE_BAIXO:
+			push_error("%s não tem a peça %s/%s" % [slug, encaixe, qual])
+		qual = DE_BAIXO
+	if not ha.has(qual):
 		return
-	var origem := Dados.modelo(da_linha[0] if not da_linha.is_empty() else "%s/%s/%d" % [slug, encaixe, tem_ate]).instantiate()
+	var origem := Dados.modelo("%s/%s/%s" % [slug, encaixe, qual]).instantiate()
 	var malha: MeshInstance3D = origem.find_children("*", "MeshInstance3D", true, false)[0]
 	malha.owner = null
 	malha.get_parent().remove_child(malha)
@@ -382,68 +382,15 @@ func equipar(encaixe: String, nivel: int, linha := "") -> void:
 	malha.lod_bias = malhas[0].lod_bias
 	malhas.append(malha)
 	_pecas[encaixe] = malha
-	if not da_linha.is_empty():
-		malha.set_surface_override_material(0, _material_da_linha(malha, da_linha, linha, encaixe, nivel))
-
-
-## Um material por peça vestida: o da malha é de todos e não se mexe nele.
-func _material_da_linha(malha: MeshInstance3D, ids: Array[String], linha: String, encaixe: String, nivel: int) -> StandardMaterial3D:
-	var m := malha.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
-	for id in ids:
-		match id.get_file():
-			"cor":
-				m.albedo_texture = Dados.imagem(id)
-			"orm":
-				m.ao_texture = Dados.imagem(id)
-				m.roughness_texture = m.ao_texture
-				m.metallic_texture = m.ao_texture
-			"luz":
-				m.emission_enabled = true
-				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-				m.emission_texture = Dados.imagem(id)
-	var luz := Dados.luz_da_linha(linha, encaixe, nivel)
-	if not luz.is_empty():
-		m.emission = Color(String(luz[0]))
-		m.emission_energy_multiplier = float(luz[1])
-	return m
-
-
-## Este corpo segura na memória só o que veste das outras linhas; ao sumir, larga tudo.
-func _pedir_da_linha(encaixe: String, ids: Array[String]) -> void:
-	if ids.is_empty() and not _da_linha.has(encaixe):
-		return
-	_da_linha[encaixe] = ids
-	var todos: Array[String] = []
-	for e: String in _da_linha:
-		todos.append_array(_da_linha[e])
-	Dados.precisar(_quem_pede(), todos)
-
-
-func _quem_pede() -> String:
-	return "corpo %d" % get_instance_id()
-
-
-func _notification(oque: int) -> void:
-	if oque == NOTIFICATION_PREDELETE and not _da_linha.is_empty() and is_instance_valid(Dados):
-		Dados.dispensar(_quem_pede())
-
-
-## A peça que se vê: a do nível ou, se ainda não tem modelo, a melhor abaixo dele. -1 = nada a vestir.
-func nivel_com_modelo(encaixe: String, nivel: int) -> int:
-	var melhor := -1
-	for n: String in ficha.get("kits", {}).get(encaixe, {}):
-		if int(n) <= nivel:
-			melhor = maxi(melhor, int(n))
-	return melhor
 
 
 ## Só uma peça, num esqueleto sem corpo à mostra (tela de carregamento: um desenho por vez).
-func vestir_so(novo_slug: String, encaixe: String, nivel: int, linha := "") -> void:
+func vestir_so(novo_slug: String, encaixe: String, qual: String) -> void:
 	carregar(novo_slug)
 	for malha in malhas:
 		malha.hide()
 		malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	equipar(encaixe, nivel, linha)
+	equipar(encaixe, qual)
 
 
 func _physics_process(delta: float) -> void:

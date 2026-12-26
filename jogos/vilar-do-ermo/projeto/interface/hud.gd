@@ -222,7 +222,7 @@ func ensaiar(tela: String) -> void:
 		"builds":
 			arvore.abrir(heroi, true, "Builds")
 		"premio":
-			var peca := {"encaixe": "peito", "nivel": 1, "raridade": "simples", "extras": {}}
+			var peca := Itens.feita("peito", 10, "couro_do_coveiro")
 			escolha.abrir_pecas("", [peca, peca, peca], heroi, "Eram 26. 8 estavam nas casas")
 		"destino":
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])

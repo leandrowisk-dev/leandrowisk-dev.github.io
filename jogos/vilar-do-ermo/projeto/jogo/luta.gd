@@ -150,7 +150,7 @@ func queda_na_vila(c: Lutador) -> void:
 	# quem ergueu o lacaio é quem recebe
 	var de := comando_de(c.ultimo_golpe_de if is_instance_valid(c.ultimo_golpe_de) else null)
 	c.caiu_por = de
-	de.heroi.registro.aconteceu("inimigo_caiu", {"com": c.ultimo_com, "alvo": c, "onde": c.global_position})
+	de.heroi.registro.aconteceu("inimigo_caiu", {"com": "golpe" if c.ultimo_com == "golpe_em_volta" else c.ultimo_com, "alvo": c, "onde": c.global_position})
 	if de.quem.vivo() and not c.sem_premio:
 		_pagar_a_queda(c, de)
 	for outro: Campones in camponeses:
@@ -237,6 +237,13 @@ func lancar_estilhaco(de: Lutador, regra: Dictionary, critico: bool) -> void:
 	var l := Estilhaco.novo(self, de as Frade, regra, critico)
 	add_child(l)
 	Eventos.estilhaco_saiu.emit(l)
+
+
+func atirar_bola(de: Lutador, golpe: Dictionary, vezes: float, critico: bool) -> void:
+	var b := BolaDoCajado.atirar(self, de as Frade, golpe, vezes, critico)
+	add_child(b)
+	Eventos.bola_saiu.emit((de as Frade).ponto("cajado"), b.cor)
+	b.sair()
 
 
 func lancar_lamina(de: Lutador, regra: Dictionary, vezes: float, critico: bool) -> void:

@@ -4,7 +4,7 @@ extends "res://testes/caso_de_partida.gd"
 ## Do animacao.md: onde está a ponta quando o efeito vale (esquerda dele, altura, à frente), em metros.
 const PONTAS := {
 	"attack_1": Vector3(-0.13, 1.20, 1.41), "attack_2": Vector3(-0.20, 1.18, 1.36), "attack_3": Vector3(-0.34, 1.15, 1.46),
-	"order": Vector3(-0.34, 1.60, 1.31), "burst": Vector3(0.46, 1.47, 0.28), "harvest": Vector3(0.31, 1.02, 0.88),
+	"staff_bolt": Vector3(-0.27, 1.34, 1.55), "order": Vector3(-0.34, 1.60, 1.31), "burst": Vector3(0.46, 1.47, 0.28), "harvest": Vector3(0.31, 1.02, 0.88),
 }
 
 
@@ -23,23 +23,19 @@ func _golpe_do_frade() -> Array:
 	return [n, gesto]
 
 
-func teste_tres_golpes_emendados_no_tempo_de_sempre() -> void:
+func teste_o_cajado_atira_no_tempo_do_animador() -> void:
 	await abrir()
 	await jogar(1.0)
-	var vistos: Array[String] = []
-	for i in 4:
+	for i in 3:
 		var g := await _golpe_do_frade()
-		vistos.append(g[1])
-		confere(int(g[0]) in [16, 17], "%s acertou em %d passos; sempre foram 16" % [g[1], g[0]])
+		igual(g[1], "staff_bolt", "o gesto")
+		confere(int(g[0]) in [18, 19], "a bola sai em %d passos; o efeito é aos 0,30 s" % g[0])
 		igual(p.frade.ator.acao, "attack", "a regra só conhece um golpe")
-		confere(await ate(func() -> bool: return p.frade._entre_golpes <= 0.0, 1.0), "pronto para o seguinte")
-	igual(vistos, ["attack_1", "attack_2", "attack_3", "attack_1"] as Array[String], "a sequência")
-	await jogar(1.0)
-	igual((await _golpe_do_frade())[1], "attack_1", "depois de parar, recomeça")
+		confere(await ate(func() -> bool: return p.frade._entre_golpes <= 0.0, 1.2), "pronto para o seguinte")
 	await fechar()
 
 
-func teste_segurando_o_botao_sao_tres_golpes_em_um_segundo_e_meio() -> void:
+func teste_segurando_o_botao_e_um_tiro_por_segundo() -> void:
 	await abrir()
 	var golpes := [0]
 	var ouvir := func(_q: Node3D) -> void: golpes[0] += 1
@@ -47,17 +43,7 @@ func teste_segurando_o_botao_sao_tres_golpes_em_um_segundo_e_meio() -> void:
 	p.frade.segurando = true
 	await jogar(4.8)
 	Eventos.golpe_no_ar.disconnect(ouvir)
-	confere(golpes[0] in [10, 11], "%d golpes em 4,8 s; um a cada 0,48" % golpes[0])
-	await fechar()
-
-
-func teste_a_emenda_corta_na_pose_certa() -> void:
-	await abrir()
-	await jogar(1.0)
-	await _golpe_do_frade()
-	await ate(func() -> bool: return p.frade._entre_golpes <= 0.0, 1.0)
-	var onde := p.frade.ator.gesto_em()
-	confere(onde > 0.3 and onde <= 0.38, "o primeiro gesto está em %.3f s; a emenda é em 0,367" % onde)
+	igual(golpes[0], 5, "tiros em 4,8 s")
 	await fechar()
 
 
@@ -164,30 +150,14 @@ func teste_malha_da_elite_esta_pronta() -> void:
 	ator.queue_free()
 
 
-## Todo nível tem a peça dele no corpo. Se um dia faltar o modelo de um, mostra a melhor abaixo: a peça não some.
-func teste_todo_nivel_de_peca_aparece_no_corpo() -> void:
-	var ator := Ator.new()
-	add_child(ator)
-	ator.carregar("venancio-cardo")
-	for encaixe in Itens.ENCAIXES:
-		for nivel in range(1, 7):
-			igual(ator.nivel_com_modelo(encaixe, nivel), nivel, "%s de nível %d" % [encaixe, nivel])
-			ator.equipar(encaixe, nivel)
-			confere(ator._pecas.has(encaixe), "%s de nível %d sumiu do corpo" % [encaixe, nivel])
-	igual(ator.nivel_com_modelo("cabeca", 0), -1, "sem capuz de começo")
-	var kits: Dictionary = ator.ficha["kits"]["arma"]
-	var guardado: String = kits["5"]
-	kits.erase("5")
-	igual(ator.nivel_com_modelo("arma", 5), 4, "sem o modelo do 5")
-	kits["5"] = guardado
-	ator.queue_free()
-
-
 func teste_rastro_mostra_o_alcance_e_some() -> void:
 	await abrir()
 	var fita := Rastro.new()
 	add_child(fita)
-	var regra: Dictionary = p.frade.comando.heroi.arma()["golpe"]["rastro"]
+	var cabo: Dictionary = p.frade.comando.heroi.arma()["golpe"]["cabo"]
+	var regra: Dictionary = cabo["rastro"]
+	p.frade.alcance = float(cabo["alcance"])
+	p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
 	await jogar(1.0)
 	p.frade.pedir("atacar")
 	fita.seguir(p.frade, regra)

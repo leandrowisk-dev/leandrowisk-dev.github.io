@@ -601,7 +601,7 @@ func _recolher_tributo(marco: String) -> void:
 		return
 	while int(g["itens"]) > 0:
 		g["itens"] = int(g["itens"]) - 1
-		despojos.largar(Itens.sortear(sorte, despojos.nivel()), frade.position)
+		despojos.largar(Itens.sortear(sorte, despojos.poder()), frade.position)
 
 
 # --- encontros do campo ---
@@ -679,7 +679,7 @@ func _premiar_da_guerra(que: String, onde: Vector3) -> void:
 			for i in int(r["pecas"]):
 				quais.append("lavrado" if i < int(r["lavradas"]) else "simples")
 	for minima: String in quais:
-		despojos.largar(Itens.sortear(sorte, despojos.nivel(), minima), onde)
+		despojos.largar(Itens.sortear(sorte, despojos.poder(), minima), onde)
 
 
 # --- conquista ---
@@ -793,7 +793,7 @@ func _retomar(c: Conquista) -> void:
 	var ha := guerra.reconquistou(id)
 	var r: Dictionary = Dados.tabela("resistencia")["retomada"]
 	for i in int(r["itens"]):
-		despojos.largar(Itens.sortear(sorte, despojos.nivel(), r["raridade_minima"][ha]), frade.position)
+		despojos.largar(Itens.sortear(sorte, despojos.poder(), r["raridade_minima"][ha]), frade.position)
 	despojos.pendente = {"lugar": id, "de_novo": true, "vale": guerra.vale and not ja_teve}
 	tributos[id] = {"itens": 0, "itens_t": 0.0}
 	ultimo_marco = "%s/0" % id

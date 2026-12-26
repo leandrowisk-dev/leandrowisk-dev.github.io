@@ -4,58 +4,59 @@ extends "res://testes/caso_de_partida.gd"
 
 func teste_golpe_acerta_na_hora_e_libera_logo() -> void:
 	await abrir()
-	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, 1.2), true)  # nas costas
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, 3.0), true)  # nas costas
 	p.frade.olhar_para(alvo.position)
 	p.frade.pedir("atacar")
-	await jogar(0.22)
-	igual(alvo.vida, 60, "vida antes do impacto")
-	await jogar(0.1)
-	igual(alvo.vida, 45, "vida depois do impacto")
-	confere(p.frade.preso(), "aos 0,32 s ainda está no golpe")
-	await jogar(0.05)
-	confere(not p.frade.preso(), "aos 0,37 s já pode andar ou usar outro botão")
+	await jogar(0.28)
+	igual(alvo.vida, 60, "vida antes de a bola sair")
+	await jogar(0.2)
+	igual(alvo.vida, 41, "15 de base vezes 1,25")
+	confere(p.frade.preso(), "aos 0,48 s ainda está no golpe")
+	await jogar(0.06)
+	confere(not p.frade.preso(), "aos 0,54 s já pode andar ou usar outro botão")
 	p.frade._tentar("atacar")
-	confere(p.frade.ator.tempo > 0.3, "mas outro golpe só aos 0,48 s")
-	await jogar(0.15)
+	confere(p.frade.ator.tempo > 0.3, "mas outro golpe só a 1 s")
+	await jogar(0.5)
 	p.frade._tentar("atacar")
-	confere(p.frade.ator.tempo < 0.1, "aos 0,52 s golpeia de novo")
+	confere(p.frade.ator.tempo < 0.1, "a 1,04 s golpeia de novo")
 	await fechar()
 
 
 func teste_botao_apertado_cedo_fica_guardado() -> void:
 	await abrir()
-	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -3.0), true)
 	p.frade.pedir("atacar")
 	await jogar(0.1)
 	p.frade.pedir("atacar")  # cedo demais: a espera de 0,25 s vence antes
-	await jogar(0.5)
-	confere(not p.frade.preso(), "não devia repetir o golpe")
+	await jogar(1.0)
+	igual(alvo.vida, 41, "não devia repetir o golpe")
 	p.frade.pedir("atacar")
-	await jogar(0.35)
+	await jogar(0.85)
 	p.frade.pedir("atacar")
-	await jogar(0.55)
-	igual(alvo.vida, 15, "três golpes no total")
+	await jogar(0.8)
+	igual(alvo.vida, 3, "três golpes no total")
 	await fechar()
 
 
-func teste_cepo_cai_em_4_golpes_ou_em_2_com_a_lamina_presa() -> void:
+func teste_cepo_cai_em_4_tiros_ou_em_2_com_a_lamina_presa() -> void:
 	await abrir()
-	var c := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
+	p.meu.critico._borda = INF
+	var c := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -3.0), true)
 	for i in 4:
-		igual(c.vivo(), true, "vivo antes do golpe %d" % (i + 1))
+		igual(c.vivo(), true, "vivo antes do tiro %d" % (i + 1))
 		p.frade.pedir("atacar")
-		await jogar(0.7)
-	igual(c.vivo(), false, "vivo depois de 4 golpes")
-	c = p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)
+		await jogar(1.1)
+	igual(c.vivo(), false, "vivo depois de 4 tiros")
+	c = p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -3.0), true)
 	for i in 2:
-		igual(c.vivo(), true, "vivo antes do golpe %d na lâmina" % (i + 1))
+		igual(c.vivo(), true, "vivo antes do tiro %d na lâmina" % (i + 1))
 		c.agir("attack", c.ritmo_ataque)
 		p.frade.protegido = true
 		await jogar(0.75)  # lâmina presa de 0,71 a 1,45 s
 		confere(c.descoberto(), "devia estar descoberto")
 		p.frade.pedir("atacar")
 		await jogar(1.4)
-	igual(c.vivo(), false, "vivo depois de 2 golpes na lâmina")
+	igual(c.vivo(), false, "vivo depois de 2 tiros na lâmina")
 	await fechar()
 
 

@@ -101,7 +101,7 @@ func _cuidar() -> void:
 	elif j.despojos.pendente.has("evento"):
 		var onde := Itens.ENCAIXES[0]
 		for e in Itens.ENCAIXES:  # o que falta, ou o mais fraco
-			if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["nivel"]) < int(h.equipado[onde]["nivel"])):
+			if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["poder"]) < int(h.equipado[onde]["poder"])):
 				onde = e
 		j.despojos.escolher_encaixe(onde)
 	elif not j.despojos.pendente.is_empty():
@@ -134,9 +134,9 @@ func _vale_vestir(item: Dictionary) -> float:
 
 func _serve_a_build(item: Dictionary) -> int:
 	if build == "":
-		return 0 if so_osso and (item.has("elemento") or item.has("tipo")) else 1
+		return 0 if so_osso and (item.has("elemento") or Itens.tipo(item) == "pa") else 1
 	var quer: Dictionary = Arvore.builds()[build]["arma"]
-	return int((quer["familia"] == "pa_de_cova") == (item.get("tipo", "") == "pa")) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
+	return int((quer["familia"] == "pa_de_cova") == (Itens.tipo(item) == "pa")) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
 
 
 func _alvo_da_ordem() -> String:

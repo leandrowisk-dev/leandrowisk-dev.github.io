@@ -1,0 +1,22 @@
+{
+  "_leia": "As familias de peca: um nome e um visual cada, os mesmos do Poder 10 ao 60. Nomes e ids de livro/dados/necromante. modelo = a peca do elenco (kits/<encaixe>/<modelo>). cai = entra no sorteio. O Tenebrario espera o golpe proprio (etapa 2): so o tem quem o guardou. de_nivel = que familia ficou com a peca de um jogo salvo antes do Poder, pelo nivel velho; _b = as Do Claustro.",
+  "arma": {
+    "baculo": {"nome": "Cajado da Campainha", "tipo": "cajado", "modelo": "0", "cai": true},
+    "duas_penas": {"nome": "Duas Penas", "tipo": "cajado", "modelo": "3", "cai": true},
+    "baculo_do_abade": {"nome": "Báculo do Abade", "tipo": "cajado", "modelo": "4", "cai": true},
+    "lanterna_dos_mortos": {"nome": "Lanterna dos Mortos", "tipo": "cajado", "modelo": "5", "cai": true},
+    "voz_do_abismo": {"nome": "Voz do Abismo", "tipo": "cajado", "modelo": "6", "cai": true},
+    "vara_de_cinza": {"nome": "Vara de Cinza", "tipo": "cajado", "modelo": "b", "cai": true},
+    "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "cajado", "modelo": "2", "cai": false},
+    "pa_de_cova": {"nome": "Pá de Coveiro", "tipo": "pa", "modelo": "1", "cai": true}
+  },
+  "armadura": {
+    "couro_do_coveiro": {"nome": "Couro do Coveiro", "de": "do Coveiro", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "1", "peito": "1", "bracos": "1", "pernas": "1", "pes": "1"}, "cai": true},
+    "aco_do_copista": {"nome": "Aço do Copista", "de": "do Copista", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "3", "peito": "3", "bracos": "3", "pernas": "3", "pes": "3"}, "cai": true},
+    "ouro_do_abade": {"nome": "Ouro do Abade", "de": "do Abade", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "4", "peito": "4", "bracos": "4", "pernas": "4", "pes": "1"}, "cai": true},
+    "cristal_dos_mortos": {"nome": "Cristal dos Mortos", "de": "dos Mortos", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "5", "peito": "5", "bracos": "5", "pernas": "5", "pes": "3"}, "cai": true},
+    "garras_do_abismo": {"nome": "Garras do Abismo", "de": "do Abismo", "pecas": {"cabeca": "Capuz", "peito": "Hábito", "bracos": "Braçais", "pernas": "Grevas", "pes": "Botas"}, "modelo": {"cabeca": "6", "peito": "6", "bracos": "6", "pernas": "6", "pes": "6"}, "cai": true},
+    "linho_do_claustro": {"nome": "Linho do Claustro", "de": "do Claustro", "pecas": {"cabeca": "Coifa", "peito": "Cilício", "bracos": "Mangas", "pernas": "Barra", "pes": "Sandálias"}, "modelo": {"cabeca": "b", "peito": "b", "bracos": "b", "pernas": "b", "pes": "b"}, "cai": true}
+  },
+  "de_nivel": {"arma": {"1": "baculo", "2": "castical_de_trevas", "3": "duas_penas", "4": "baculo_do_abade", "5": "lanterna_dos_mortos", "6": "voz_do_abismo"}, "arma_b": "vara_de_cinza", "arma_pa": "pa_de_cova", "armadura": {"1": "couro_do_coveiro", "2": "couro_do_coveiro", "3": "aco_do_copista", "4": "ouro_do_abade", "5": "cristal_dos_mortos", "6": "garras_do_abismo"}, "armadura_b": "linho_do_claustro"}
+}

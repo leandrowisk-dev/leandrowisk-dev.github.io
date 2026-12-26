@@ -40,10 +40,10 @@ func _ready() -> void:
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 10)
 	_coluna.add_child(topo)
-	var titulo := botao("Bolsa", 27, Vector2(150, 76), true)
+	var titulo := botao("Bolsa", 27, Vector2(130, 76), true)
 	titulo.name = "Aba Bolsa"
 	topo.add_child(titulo)
-	_para_arvore = botao("Árvore", 27, Vector2(210, 76))
+	_para_arvore = botao("Árvore", 27, Vector2(185, 76))
 	_para_arvore.name = "Aba Árvore"
 	_para_arvore.tocado.connect(func() -> void: pediu_arvore.emit())
 	topo.add_child(_para_arvore)
@@ -52,7 +52,7 @@ func _ready() -> void:
 	var vao := Control.new()
 	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(vao)
-	var fechar := botao("Fechar", 27, Vector2(150, 76))
+	var fechar := botao("Fechar", 27, Vector2(120, 76))
 	fechar.tocado.connect(func() -> void: fechou.emit())
 	topo.add_child(fechar)
 	_montar_bolsa()
@@ -109,6 +109,7 @@ func _montar_bolsa() -> void:
 	textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	textos.add_theme_constant_override("separation", 0)
 	baixo.add_child(textos)
+	_nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	textos.add_child(_nome)
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto.custom_minimum_size.y = 140
@@ -208,12 +209,12 @@ func _dizer_a_peca() -> void:
 		_nome.add_theme_color_override("font_color", Estilo.TEXTO)
 		_texto.text = "Peças caem de quem morre, dos baús e das cidades tomadas."
 		return
-	_nome.text = "%s (%s)" % [Itens.nome(item), Itens.raridade(item)]
+	_nome.text = "%s, %s" % [Itens.nome(item), Itens.grau(item)]
 	_nome.add_theme_color_override("font_color", Itens.cor(item).lightened(0.15))
 	var t := ", ".join(Itens.linhas(item))
 	if _escolha >= 0:
 		var velho: Dictionary = heroi.equipado.get(item["encaixe"], {})
-		t += "\nNo corpo: %s" % (("%s, %s" % [Itens.nome(velho), ", ".join(Itens.linhas(velho))]) if not velho.is_empty() else "nada")
+		t += "\nNo corpo: %s" % (("%s, Poder %d: %s" % [Itens.nome(velho), int(velho["poder"]), ", ".join(Itens.linhas(velho))]) if not velho.is_empty() else "nada")
 	_texto.text = t
 
 

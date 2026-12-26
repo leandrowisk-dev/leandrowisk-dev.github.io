@@ -12,45 +12,53 @@ func _pronto(l: Lacaio) -> void:
 	await ate(func() -> bool: return l.pronto)
 
 
-func teste_golpe_pega_o_arco_e_empurra() -> void:
+func teste_o_cabo_pega_quem_encosta_e_empurra() -> void:
 	await abrir()
 	var f := p.frade.position
 	var frente := [p.criar_campones("cepo", f + Vector3(-0.8, 0, -1.2), true), p.criar_campones("ajudante", f + Vector3(0, 0, -1.3), true),
 		p.criar_campones("restolha", f + Vector3(0.8, 0, -1.2), true)]
-	var atras := p.criar_campones("cepo", f + Vector3(0, 0, 1.6), true)
+	var atras := p.criar_campones("cepo", f + Vector3(0, 0, 1.9), true)
+	(p.frade as Frade).mana = 0.0
 	p.frade.pedir("atacar")
 	await jogar(0.3)
 	for c: Campones in frente:
-		igual(c.vida, c.vida_maxima - 15, "%s no arco" % c.tipo)
+		igual(c.vida, c.vida_maxima - 9, "%s: 0,6 da base" % c.tipo)
 	igual(atras.vida, atras.vida_maxima, "quem está atrás")
-	await jogar(0.5)
+	confere((p.frade as Frade).mana < 2.0, "o cabo não gera mana")
+	await jogar(0.6)
 	var leve: float = -frente[1].position.z + f.z - 1.3
 	var pesado: float = Vector2(frente[0].position.x, frente[0].position.z - f.z).length() - Vector2(0.8, 1.2).length()
-	confere(leve > 0.35 and leve < 0.7, "o Ajudante andou %.2f m para trás" % leve)
+	confere(leve > 1.1 and leve < 1.7, "o Ajudante andou %.2f m para trás" % leve)
 	confere(pesado < leve * 0.6, "o Cepo é pesado: %.2f m" % pesado)
+	(frente[1] as Campones).position = f + Vector3(0, 0, -1.3)
+	p.frade.pedir("atacar")
+	await jogar(0.1)
+	confere(not (p.frade as Frade).golpe_de_agora.has("a_cada_s"), "o cabo só volta 3 s depois: agora atira")
 	await fechar()
 
 
-func teste_vizinha_cai_com_um_golpe_e_o_ajudante_com_dois() -> void:
+func teste_vizinha_cai_com_um_tiro_e_o_ajudante_com_dois() -> void:
 	await abrir()
-	var v := p.criar_campones("vizinha", p.frade.position + Vector3(0.4, 0, -1.2), true)
-	var a := p.criar_campones("ajudante", p.frade.position + Vector3(-0.4, 0, -1.2), true)
+	var v := p.criar_campones("vizinha", p.frade.position + Vector3(0, 0, -3.0), true)
 	p.frade.pedir("atacar")
-	await jogar(0.55)
-	igual([v.vivo(), a.vivo()], [false, true], "depois de um golpe")
-	p.frade.pedir("atacar")
-	await jogar(0.4)
+	await jogar(1.05)
+	igual(v.vivo(), false, "a Vizinha, depois de um")
+	var a := p.criar_campones("ajudante", p.frade.position + Vector3(0, 0, -3.0), true)
+	for i in 2:
+		igual(a.vivo(), true, "o Ajudante antes do %dº" % (i + 1))
+		p.frade.pedir("atacar")
+		await jogar(1.05)
 	igual(a.vivo(), false, "Ajudante depois de dois")
 	await fechar()
 
 
 func teste_segurar_repete_e_vai_ate_o_alvo() -> void:
 	await abrir()
-	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -4), true)
+	var alvo := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -7.6), true)
 	p.frade.segurando = true
 	confere(await ate(func() -> bool:
 		p.frade.direcao = Vector3.ZERO  # polegar solto
-		return alvo.vida <= alvo.vida_maxima - 30, 3.0), "devia ir até ele e bater duas vezes")
+		return alvo.vida <= alvo.vida_maxima - 30, 4.0), "devia ir até ele e bater duas vezes")
 	p.frade.segurando = false
 	await jogar(0.6)
 	var antes := alvo.vida
@@ -83,14 +91,14 @@ func teste_queda_so_devolve_vida_com_a_peca() -> void:
 	p.frade.vida = 50
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
 	igual(p.frade.vida, 50, "sem o atributo, queda não cura")
-	p.heroi.equipado["bracos"] = {"encaixe": "bracos", "nivel": 1, "raridade": "rara", "extras": {"vida_por_abate": 3}}
+	p.heroi.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro", "marcado", {"vida_por_abate": 3})
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
 	igual(p.frade.vida, 53, "queda do lacaio")
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
-	igual(p.frade.vida, 56, "a dele também")
+	igual(p.frade.vida, 55, "a dele também, até o teto de 1% por segundo na média de cinco")
 	for i in 5:
 		p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
-	igual(p.frade.vida, 60, "o teto: 2% por segundo, na média de cinco")
+	igual(p.frade.vida, 55, "e daí não passa")
 	await fechar()
 
 

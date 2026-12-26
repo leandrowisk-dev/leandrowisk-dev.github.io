@@ -6,7 +6,7 @@ func teste_o_que_e_do_heroi_vem_da_classe() -> void:
 	await abrir()
 	var c := Classe.de("necromante")
 	igual([p.frade.ator.slug, p.frade.vida_maxima, p.frade.dano], [c["slug"], int(c["vida"]), int(c["dano_base"])], "modelo, vida e dano")
-	igual([p.frade.alcance, p.frade.cone, p.frade.ritmo_ataque], [2.0, 0.1, 1.25], "o golpe de hoje, vindo do tipo de arma")
+	igual([p.frade.alcance, p.frade.cone, p.frade.ritmo_ataque], [7.0, 0.99, 1.1], "o golpe de hoje, vindo do tipo de arma")
 	igual((p.frade as Frade).habilidades, ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String], "habilidades")
 	await fechar()
 
@@ -62,8 +62,8 @@ func teste_habilidade_de_outro_nome_funciona_pelo_verbo() -> void:
 func teste_a_arma_diz_como_se_bate_e_com_que_elemento() -> void:
 	var h := Heroi.new()
 	igual([h.arma()["nome"], h.elemento_da_arma()], ["Cajado", ""], "sem peça, a da classe, de osso")
-	h.equipado["arma"] = {"encaixe": "arma", "nivel": 1, "raridade": "simples", "extras": {}, "elemento": "frio"}
-	igual([h.arma()["nome"], h.elemento_da_arma()], ["Cajado", "frio"], "peça antiga, sem tipo: cajado; o elemento é o dela")
+	h.equipado["arma"] = Itens.feita("arma", 10, "baculo").merged({"elemento": "frio"})
+	igual([h.arma()["nome"], h.elemento_da_arma()], ["Cajado", "frio"], "a Campainha é um cajado; o elemento é o da peça")
 	await abrir()
 	p.heroi.equipado["arma"] = h.equipado["arma"]
 	var c := p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -1.2), true)

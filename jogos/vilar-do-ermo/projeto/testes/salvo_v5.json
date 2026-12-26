@@ -1,0 +1,403 @@
+{
+ "conselhos": [],
+ "heroi": "h1",
+ "herois": {
+  "h1": {
+   "atributos": {
+    "comando": 10.0,
+    "forca": 10.0,
+    "saber": 10.0,
+    "vigor": 10.0
+   },
+   "barra": 0.0,
+   "bolsa": [
+    {
+     "encaixe": "arma",
+     "extras": {},
+     "nivel": 2,
+     "raridade": "simples",
+     "tipo": "pa"
+    },
+    {
+     "elemento": "frio",
+     "encaixe": "arma",
+     "extras": {},
+     "nivel": 1,
+     "raridade": "simples"
+    },
+    {
+     "encaixe": "peito",
+     "extras": {},
+     "nivel": 4,
+     "raridade": "simples"
+    },
+    {
+     "encaixe": "pes",
+     "extras": {},
+     "nivel": 5,
+     "raridade": "simples"
+    },
+    {
+     "encaixe": "pernas",
+     "extras": {},
+     "linha": "b",
+     "nivel": 6,
+     "raridade": "simples"
+    }
+   ],
+   "bolsa_de_joias": [],
+   "classe": "necromante",
+   "contas_ganhas": 3.0,
+   "equipado": {
+    "arma": {
+     "elemento": "fogo",
+     "encaixe": "arma",
+     "extras": {
+      "recarga_pct": 5
+     },
+     "nivel": 3,
+     "raridade": "marcado"
+    },
+    "bracos": {
+     "encaixe": "bracos",
+     "extras": {
+      "mana_do_corpo_pct": 20,
+      "vida_por_abate": 2
+     },
+     "nivel": 3,
+     "raridade": "lavrado"
+    },
+    "cabeca": {
+     "encaixe": "cabeca",
+     "extras": {},
+     "linha": "b",
+     "nivel": 3,
+     "raridade": "simples"
+    },
+    "peito": {
+     "encaixe": "peito",
+     "extras": {
+      "vida_maxima": 9,
+      "vida_por_abate": 2
+     },
+     "nivel": 2,
+     "raridade": "lavrado"
+    },
+    "pernas": {
+     "encaixe": "pernas",
+     "extras": {},
+     "nivel": 1,
+     "raridade": "simples"
+    },
+    "pes": {
+     "encaixe": "pes",
+     "extras": {
+      "dano_pct": 6,
+      "recarga_pct": 5,
+      "xp_pct": 7
+     },
+     "linha": "b",
+     "nivel": 2,
+     "raridade": "reliquia"
+    }
+   },
+   "escudo": 40,
+   "espacos": [
+    "estilhaco",
+    "avancar",
+    "estalar",
+    "cortejo"
+   ],
+   "exercito": {
+    "elites": 0.0,
+    "emprestados": 0.0,
+    "lacaios": 5.0
+   },
+   "fome": 0.0,
+   "guardadas": [],
+   "inverno_aberto": 0.0,
+   "ja_tomou": [
+    "casal_do_souto",
+    "pedralva",
+    "vilar_do_ermo"
+   ],
+   "joias": {},
+   "livro": [],
+   "nivel": 8.0,
+   "nos": {
+    "brasa_guardada": 1.0,
+    "cova_antiga": 1.0,
+    "dizimo_maior": 1.0,
+    "fio_novo": 1.0,
+    "mao_pesada": 1.0,
+    "pano_grosso": 1.0
+   },
+   "pontos": 3.0,
+   "recordes": {},
+   "rubricas": {},
+   "tinta": 0.0,
+   "ultimate": "",
+   "vale_tomado": false,
+   "vida_fixa": 10.0,
+   "xp": 516.0
+  }
+ },
+ "mundos": {
+  "h1": {
+   "dificuldade": 0.0,
+   "evento": {},
+   "leva": {},
+   "mortes": 0.0,
+   "rasto": {},
+   "regiao": "vale_do_ermo",
+   "regioes": {
+    "vale_do_ermo": {
+     "comecou": true,
+     "conquistas": {
+      "casal_do_souto": {
+       "baixas": [
+        0.0
+       ],
+       "cartao": "",
+       "defesa": {},
+       "derrotas": [
+        0.0
+       ],
+       "derrotas_no_chefe": 0.0,
+       "etapa": 4.0,
+       "golpes": {},
+       "surpreendeu": false,
+       "tempo": 0.0,
+       "tranqueiras": {}
+      },
+      "pedralva": {
+       "baixas": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "cartao": "",
+       "defesa": {},
+       "derrotas": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "derrotas_no_chefe": 0.0,
+       "etapa": 4.0,
+       "golpes": {},
+       "surpreendeu": false,
+       "tempo": 0.0,
+       "tranqueiras": {
+        "pedralva_t1": 0.0,
+        "pedralva_t2": 0.0,
+        "pedralva_t3": 0.0
+       }
+      },
+      "vilar_do_ermo": {
+       "baixas": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "cartao": "",
+       "defesa": {},
+       "derrotas": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "derrotas_no_chefe": 0.0,
+       "etapa": 4.0,
+       "golpes": {},
+       "surpreendeu": false,
+       "tempo": 0.0,
+       "tranqueiras": {
+        "vilar_do_ermo_t1": 0.0,
+        "vilar_do_ermo_t2": 0.0,
+        "vilar_do_ermo_t3": 0.0
+       }
+      }
+     },
+     "destino": "",
+     "guerra": {
+      "alvo": "",
+      "alvo_anterior": "",
+      "armados": false,
+      "coluna": {},
+      "conta": {
+       "casa": 0.0,
+       "entraram": 36.0,
+       "estrada": 0.0,
+       "fogo": 0.0,
+       "praca": 0.0
+      },
+      "entradas": {},
+      "falta": 300.0,
+      "fase": 0.0,
+      "feitio": "ceifeiros",
+      "feitio_anterior": "ceifeiros",
+      "ferro": 0.0,
+      "fogo": {},
+      "fogo_apagado": false,
+      "fora_ate": {},
+      "forte": "",
+      "gente": 36.0,
+      "guardas": {
+       "casal_do_souto": {
+        "lacaios": 3.0,
+        "lacaios_t": 0.0,
+        "raiz": 2.0,
+        "raiz_t": 0.0
+       },
+       "pedralva": {
+        "lacaios": 3.0,
+        "lacaios_t": 0.0,
+        "raiz": 2.0,
+        "raiz_t": 0.0
+       },
+       "vilar_do_ermo": {
+        "lacaios": 3.0,
+        "lacaios_t": 0.0,
+        "raiz": 2.0,
+        "raiz_t": 0.0
+       }
+      },
+      "leva": 0.0,
+      "marcha_s": 0.0,
+      "menos": 0.0,
+      "mortes": [],
+      "pontos_anteriores": [],
+      "preparos": {
+       "casal_do_souto": 2.0,
+       "pedralva": 2.0,
+       "vilar_do_ermo": 2.0
+      },
+      "proximo": "",
+      "quantos": 0.0,
+      "resolvidas": 0.0,
+      "retomadas": {},
+      "revelado": false,
+      "segura": 0.0,
+      "sorte": "1572393843744937250",
+      "tempos": {
+       "casal_do_souto": 0.0166666666666667,
+       "ferro": 0.0166666666666667,
+       "pedralva": 0.0166666666666667,
+       "vilar_do_ermo": 0.0166666666666667
+      },
+      "tramas": 0.0,
+      "ultima": false,
+      "vale": true,
+      "vezes": {}
+     },
+     "gume": [
+      0.0,
+      0.0
+     ],
+     "lugares": {},
+     "marco": "pedralva/0",
+     "mundo": {
+      "abertas": [
+       "vilar_do_ermo_t1",
+       "vilar_do_ermo_t2",
+       "vilar_do_ermo_t3",
+       "pedralva_t1",
+       "pedralva_t2",
+       "pedralva_t3"
+      ],
+      "arrancados": 0.0,
+      "escolha": {
+       "casal_do_souto": "tributo",
+       "pedralva": "tributo",
+       "vilar_do_ermo": "tributo"
+      },
+      "forcas": {
+       "casal_do_souto": 0.0,
+       "pedralva": 4.0,
+       "vilar_do_ermo": 2.0
+      },
+      "habito": "",
+      "ja_tomou": {
+       "casal_do_souto": 0.0,
+       "pedralva": 4.0,
+       "vilar_do_ermo": 2.0
+      },
+      "nevoa": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "quarteiroes": {
+       "casal_do_souto": [
+        true
+       ],
+       "pedralva": [
+        true,
+        true,
+        true,
+        true
+       ],
+       "vilar_do_ermo": [
+        true,
+        true,
+        true
+       ]
+      },
+      "regiao": "vale_do_ermo",
+      "semente": 1348.0,
+      "visitas": {
+       "anta_da_moura": 0.0,
+       "arraial_da_vigia": 0.0,
+       "carvoaria_do_cepo": 0.0,
+       "covas_dos_rocadores": 0.0,
+       "ermida_da_charneca": 0.0,
+       "moinho_do_passadico": 0.0,
+       "pedreira_da_ponte": 0.0
+      }
+     },
+     "noticias": {
+      "sabidos": {},
+      "vistos": []
+     },
+     "pendente": {},
+     "quedas": 0.0,
+     "semente": 1348.0,
+     "tributos": {
+      "casal_do_souto": {
+       "itens": 0.0,
+       "itens_t": 0.0166666666666667,
+       "lacaios": 0.0,
+       "lacaios_t": 0.0
+      },
+      "pedralva": {
+       "itens": 0.0,
+       "itens_t": 0.0166666666666667,
+       "lacaios": 0.0,
+       "lacaios_t": 0.0
+      },
+      "vilar_do_ermo": {
+       "itens": 0.0,
+       "itens_t": 0.0166666666666667,
+       "lacaios": 0.0,
+       "lacaios_t": 0.0
+      }
+     },
+     "usados": []
+    }
+   },
+   "saco": {
+    "conheceu": false,
+    "grande": 120.0,
+    "mortes": [],
+    "pagou_em": {},
+    "pedido": "",
+    "pequeno": 210.0,
+    "restam": [],
+    "sorte": "8658783606518100799",
+    "tempo": 0.0
+   },
+   "tempo": 1062.01666666667,
+   "tregua_ate": 0.0
+  }
+ },
+ "versao": 5
+}

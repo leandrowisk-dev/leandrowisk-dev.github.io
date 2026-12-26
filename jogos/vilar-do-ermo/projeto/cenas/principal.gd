@@ -664,7 +664,7 @@ func inimigo_perto() -> bool:
 
 
 func luta_cheia() -> bool:
-	return partida.camponeses.size() >= 5 and partida.contas() >= 3 and partida.sem_luta < 0.5
+	return partida.camponeses.size() >= 4 and partida.contas() >= 3 and partida.sem_luta < 0.5
 
 
 func avancando() -> bool:
@@ -734,13 +734,16 @@ func dar_niveis(quantos: int) -> void:
 
 
 ## Uma arma de um tipo ("cajado" ou "pa") e de um elemento ("" = osso), já na mão.
-func dar_arma(tipo: String, elemento: String, nivel_dela: int) -> void:
-	var item := {"encaixe": "arma", "nivel": int(nivel_dela), "raridade": "marcado", "extras": {}}
-	if tipo != "cajado":
-		item["tipo"] = tipo
+func dar_arma(tipo: String, elemento: String, poder: int) -> void:
+	dar_familia("arma", "pa_de_cova" if tipo == "pa" else "baculo", poder)
 	if elemento != "":
-		item["elemento"] = elemento
-	partida.heroi.guardar(item)
+		partida.heroi.equipado["arma"]["elemento"] = elemento
+		partida.heroi.mudou.emit()
+
+
+## Uma peça desta família (dados/familias.json), já no corpo.
+func dar_familia(encaixe: String, familia: String, poder: int) -> void:
+	partida.heroi.guardar(Itens.feita(encaixe, int(poder), familia, "marcado"))
 	partida.heroi.vestir(partida.heroi.bolsa.size() - 1)
 
 
@@ -807,26 +810,20 @@ func alguem_com(estado_dele: String) -> bool:
 	return partida.camponeses.any(func(c: Campones) -> bool: return c.estados.esta(estado_dele))
 
 
-func dar_peca(encaixe: String, nivel_dela: int, raridade: String) -> void:
-	partida.heroi.guardar(Itens.sortear(partida.sorte, int(nivel_dela), raridade, encaixe))
+func dar_peca(encaixe: String, poder: int, raridade: String) -> void:
+	partida.heroi.guardar(Itens.sortear(partida.sorte, int(poder), raridade, encaixe))
 
 
-## As peças de um nível só, no corpo (não muda a ficha).
-func vestir_kit(nivel_delas: int) -> void:
-	(partida.frade as Frade).vestir(nivel_delas)
+## Uma armadura inteira e uma arma, pelo id da família. Só o desenho: não muda a ficha.
+func mostrar_familias(armadura: String, arma: String) -> void:
+	(partida.frade as Frade).mostrar(armadura, arma)
 
 
-## Um nível para cada encaixe, na ordem arma, cabeça, peito, braços, pernas, pés.
-func vestir_mistura(arma: int, cabeca: int, peito: int, bracos: int, pernas: int, pes: int) -> void:
-	var niveis := {"arma": arma, "cabeca": cabeca, "peito": peito, "bracos": bracos, "pernas": pernas, "pes": pes}
-	for encaixe: String in niveis:
-		partida.frade.ator.equipar(encaixe, niveis[encaixe])
-
-
-## Uma peça de outra linha no corpo ("" = a primeira). Com "todas", os seis encaixes. Não muda a ficha.
-func vestir_da_linha(encaixe: String, nivel_dela: int, linha: String) -> void:
-	for e: String in (partida.frade.ator.ficha["kits"] as Dictionary).keys() if encaixe == "todas" else [encaixe]:
-		partida.frade.ator.equipar(e, nivel_dela, linha)
+## Uma armadura por encaixe, na ordem cabeça, peito, braços, pernas, pés. Só o desenho.
+func mostrar_mistura(cabeca: String, peito: String, bracos: String, pernas: String, pes: String) -> void:
+	var de := {"cabeca": cabeca, "peito": peito, "bracos": bracos, "pernas": pernas, "pes": pes}
+	for encaixe: String in de:
+		partida.frade.ator.equipar(encaixe, Itens.modelo(Itens.feita(encaixe, 10, de[encaixe])))
 
 
 ## A câmera chega perto dele, para conferir as peças. Só nos roteiros.
@@ -904,6 +901,10 @@ func encher_dobre() -> void:
 func montar_alvos(quantos: int, a_m: float) -> void:
 	for i in int(quantos):
 		_boneco("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(0, 0, -float(a_m) - i * 1.1))
+
+
+func bola_no_ar() -> bool:
+	return partida.get_children().any(func(n: Node) -> bool: return n is BolaDoCajado and not n.is_queued_for_deletion())
 
 
 func estilhaco_no_ar() -> bool:
@@ -1053,7 +1054,7 @@ func montar_pior_quadro() -> void:
 	ir_para_lugar("pedralva")
 	partida.heroi.nivel = 5
 	for e: String in ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]:
-		partida.heroi.equipado[e] = {"encaixe": e, "nivel": 3, "raridade": "simples", "extras": {}}
+		partida.heroi.equipado[e] = Itens.feita(e, 30, "duas_penas" if e == "arma" else "aco_do_copista")
 	partida.aplicar_heroi()
 	dar_exercito(7)
 	var o := partida.frade.position

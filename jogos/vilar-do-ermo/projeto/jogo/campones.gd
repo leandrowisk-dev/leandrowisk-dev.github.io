@@ -538,7 +538,7 @@ func _medir(quanto: int, _de: Lutador) -> int:
 
 
 func _deve_tropecar() -> bool:
-	if atordoado():  # golpe não o acorda
+	if atordoado() or ultimo_com == "golpe_em_volta":  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
 		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false

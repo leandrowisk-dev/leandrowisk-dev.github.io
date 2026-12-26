@@ -32,7 +32,6 @@ func ficha(slug: String) -> Dictionary:
 
 
 ## Onde mora o modelo de um id: "slug" (o corpo), "slug/encaixe/nivel" (uma peça) ou "slug/objeto" (uma flecha, um ícone).
-## De outra linha: "slug/linha/encaixe/malha", "slug/linha/encaixe/luz" ou "slug/linha/encaixe/nivel/cor" (ou "orm").
 ## Quem joga pede por id: o dia em que o arquivo mudar de pacote, só isto muda.
 func caminho_de(id: String) -> String:
 	var partes := id.split("/")
@@ -42,8 +41,6 @@ func caminho_de(id: String) -> String:
 		1: onde = f.get("cena", "")
 		2: onde = f.get("soltos", {}).get(partes[1], f.get("imagens", {}).get(partes[1], ""))
 		3: onde = f.get("kits", {}).get(partes[1], {}).get(partes[2], "")
-		4: onde = f.get("linhas", {}).get(partes[1], {}).get(partes[2], {}).get(partes[3], "")
-		5: onde = f.get("linhas", {}).get(partes[1], {}).get(partes[2], {}).get("niveis", {}).get(partes[3], {}).get(partes[4], "")
 	if onde == "":
 		push_error("Modelo fora do elenco: %s" % id)
 	return onde
@@ -77,7 +74,7 @@ func dispensar(quem: String) -> void:
 	_pedidos.erase(quem)
 
 
-## Todos os ids de um personagem: corpo, objetos e peças. As outras linhas ficam de fora: são pedidas peça a peça (`da_linha`).
+## Todos os ids de um personagem: corpo, objetos e peças.
 func modelos_de(slug: String) -> Array[String]:
 	var f := ficha(slug)
 	var ids: Array[String] = [slug]
@@ -87,31 +84,6 @@ func modelos_de(slug: String) -> Array[String]:
 		for n: String in f["kits"][encaixe]:
 			ids.append("%s/%s/%s" % [slug, encaixe, n])
 	return ids
-
-
-## O que é preciso para mostrar uma peça de outra linha neste nível: a malha, as duas imagens (o nível 1 é o da malha) e a de luz.
-func da_linha(slug: String, linha: String, encaixe: String, nivel: int) -> Array[String]:
-	var peca: Dictionary = ficha(slug).get("linhas", {}).get(linha, {}).get(encaixe, {})
-	var ids: Array[String] = []
-	if peca.is_empty():
-		return ids
-	var base := "%s/%s/%s/" % [slug, linha, encaixe]
-	ids.append(base + "malha")
-	if (peca["niveis"] as Dictionary).has(str(nivel)):
-		ids.append_array([base + "%d/cor" % nivel, base + "%d/orm" % nivel])
-	if peca.has("luz") and not luz_da_linha(linha, encaixe, nivel).is_empty():
-		ids.append(base + "luz")
-	return ids
-
-
-## [cor, força] com que a peça acende neste nível. [] = não acende.
-func luz_da_linha(linha: String, encaixe: String, nivel: int) -> Array:
-	var luzes: Dictionary = tabela("linhas").get(linha, {}).get("luz", {}).get(encaixe, {})
-	var melhor := 0
-	for n: String in luzes:
-		if int(n) <= nivel:
-			melhor = maxi(melhor, int(n))
-	return luzes[str(melhor)] if melhor > 0 else []
 
 
 ## Modelo pelo arquivo. Fica guardado: recomeçar a partida e erguer um lacaio não leem disco.

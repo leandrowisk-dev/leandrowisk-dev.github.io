@@ -1,6 +1,6 @@
 class_name CelaDeItem
 extends BotaoToque
-## Um quadrado com o desenho da peça: borda na cor da raridade, pontos do nível e seta se for melhor ou pior que a vestida.
+## Um quadrado com o desenho da peça: borda na cor da raridade, o Poder embaixo e seta se for melhor ou pior que a vestida.
 
 var item: Dictionary = {}
 var encaixe := ""
@@ -32,7 +32,7 @@ func _draw() -> void:
 	var qual: String = item.get("encaixe", encaixe)
 	if qual == "":
 		return
-	if item.get("tipo", "") == "pa":
+	if not item.is_empty() and Itens.tipo(item) == "pa":
 		qual = "pa"
 	desenhar(self, qual, size / 2.0, size.x / 100.0, cor.lightened(0.25) if not item.is_empty() else Color(0.42, 0.39, 0.36))
 	if item.is_empty():
@@ -47,8 +47,9 @@ func _draw() -> void:
 			for i in 3:
 				var d := Vector2.UP.rotated(i * PI / 3.0) * size.x * 0.17
 				draw_line(p - d, p + d, Color(String(e["borda"])), size.x * 0.05, true)
-	for i in int(item["nivel"]):
-		draw_circle(Vector2(16 + i * 13, size.y - 15), 5.0, Estilo.TEXTO)
+	var poder := str(int(item["poder"]))
+	draw_string_outline(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color.BLACK)
+	draw_string(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)
 	if absf(ganho) > 0.01:
 		var p := Vector2(size.x - 20, 20)
 		var s := -1.0 if ganho > 0.0 else 1.0

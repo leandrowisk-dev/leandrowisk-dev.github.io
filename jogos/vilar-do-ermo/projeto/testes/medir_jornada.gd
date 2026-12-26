@@ -53,7 +53,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "classes.necromante"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "armas", "classes.necromante"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t.replace(".", "/")
 				ajuste = ajuste.trim_prefix(t + ":")
@@ -192,7 +192,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
 		"goles": _goles, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
-		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["nivel"])), "etapas": _etapas,
+		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),
 		"habitos": _habitos,

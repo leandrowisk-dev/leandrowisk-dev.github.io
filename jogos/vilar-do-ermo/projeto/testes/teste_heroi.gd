@@ -41,8 +41,8 @@ func teste_bolsa_cheia_recusa_e_desfazer_vira_experiencia() -> void:
 	sorte.seed = 4
 	var cabem := int(Dados.tabela("rpg")["bolsa"]["espacos"])
 	for i in cabem:
-		confere(h.guardar(Itens.sortear(sorte, 1)), "a peça %d não coube" % i)
-	confere(not h.guardar(Itens.sortear(sorte, 1)), "coube uma peça além da bolsa")
+		confere(h.guardar(Itens.sortear(sorte, 10)), "a peça %d não coube" % i)
+	confere(not h.guardar(Itens.sortear(sorte, 10)), "coube uma peça além da bolsa")
 	var ganhou := h.desfazer(0)
 	confere(ganhou > 0 and h.bolsa.size() == cabem - 1, "desfazer deu %d" % ganhou)
 
@@ -50,12 +50,12 @@ func teste_bolsa_cheia_recusa_e_desfazer_vira_experiencia() -> void:
 func teste_vestir_troca_com_a_do_corpo() -> void:
 	var h := Heroi.new()
 	var sorte := RandomNumberGenerator.new()
-	h.guardar(Itens.sortear(sorte, 1, "simples", "arma"))
+	h.guardar(Itens.sortear(sorte, 10, "simples", "arma"))
 	h.vestir(0)
-	h.guardar(Itens.sortear(sorte, 3, "simples", "arma"))
-	confere(h.ganho_ao_vestir(h.bolsa[0]) > 0.0, "o kit 3 não é melhor que o 1")
+	h.guardar(Itens.sortear(sorte, 30, "simples", "arma"))
+	confere(h.ganho_ao_vestir(h.bolsa[0]) > 0.0, "o Poder 30 não é melhor que o 10")
 	h.vestir(0)
-	igual([h.nivel_vestido("arma"), h.bolsa.size(), int(h.bolsa[0]["nivel"])], [3, 1, 1], "vestida, na bolsa, nível da que saiu")
+	igual([h.poder_vestido("arma"), h.bolsa.size(), int(h.bolsa[0]["poder"])], [30, 1, 10], "vestida, na bolsa, Poder da que saiu")
 
 
 func teste_salvo_estragado_vira_copia() -> void:

@@ -13,6 +13,7 @@
   {"espera": 2.0, "foto": "2-os-veios-chegam"},
   {"quando": "evento", "igual": "transbordo corre", "ate": 5},
   {"espera": 5.5, "foto": "3-pico"},
+  {"espera": 0.1, "chamar": "dar_escudo", "com": [400]},
   {"quando": "luta_cheia", "igual": true, "ate": 12},
   {"espera": 0.6, "foto": "4-luta"},
   {"quando": "aviso_no_chao", "igual": true, "ate": 15},

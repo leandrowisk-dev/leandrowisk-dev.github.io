@@ -29,10 +29,10 @@ func teste_todo_id_do_elenco_aponta_para_um_arquivo() -> void:
 
 func teste_solta_o_que_saiu_de_cena_e_guarda_o_que_outro_ainda_usa() -> void:
 	_so_isto()
-	Dados.precisar("vale_de_teste", ["venancio-cardo/peito/1", "venancio-cardo/peito/2"] as Array[String])
-	Dados.precisar("mina_de_teste", ["venancio-cardo/peito/2"] as Array[String])
+	Dados.precisar("vale_de_teste", ["venancio-cardo/peito/1", "venancio-cardo/peito/3"] as Array[String])
+	Dados.precisar("mina_de_teste", ["venancio-cardo/peito/3"] as Array[String])
 	var um: WeakRef = weakref(Dados.modelo("venancio-cardo/peito/1"))
-	var dois: WeakRef = weakref(Dados.modelo("venancio-cardo/peito/2"))
+	var dois: WeakRef = weakref(Dados.modelo("venancio-cardo/peito/3"))
 	confere(um.get_ref() != null and dois.get_ref() != null, "os dois na memória")
 	Dados.dispensar("vale_de_teste")
 	confere(um.get_ref() == null, "o que só o vale usava continua na memória")

@@ -13,11 +13,9 @@ func _escrever(ids: Array, nivel := 8) -> void:
 
 
 func _arma(elemento := "", tipo := "") -> void:
-	var item := {"encaixe": "arma", "nivel": 1, "raridade": "simples", "extras": {}}
+	var item := Itens.feita("arma", 10, "pa_de_cova" if tipo == "pa" else "baculo")
 	if elemento != "":
 		item["elemento"] = elemento
-	if tipo != "":
-		item["tipo"] = tipo
 	p.heroi.equipado["arma"] = item
 	(p.frade as Frade).aplicar_heroi()
 
@@ -103,7 +101,7 @@ func teste_mao_fria_atravessa_tres_e_a_linha_fechada_a_para() -> void:
 	await jogar(0.6)
 	igual(todos.map(func(c: Campones) -> bool: return c.vida < 5000), [true, true, true, false], "atravessa três")
 	igual(f.vida, vida, "a lâmina não tira vida")
-	confere(f.mana >= 2.0 and f.mana <= 2.0 + 3.0 * 1.6, "gera metade, uma vez por golpe: %.1f" % f.mana)
+	confere(f.mana >= 4.5 and f.mana <= 4.5 + 3.0 * 1.8, "gera metade, uma vez por golpe: %.1f" % f.mana)
 	await _bater()
 	await jogar(0.5)
 	confere(todos[0].estados.esta("lentidao"), "o segundo acerto atrasa")
@@ -238,11 +236,11 @@ func teste_pa_atordoa_na_segunda_pancada_e_desenterra_a_cada_seis() -> void:
 func teste_sem_caminho_nem_elemento_tudo_e_osso() -> void:
 	await abrir()
 	_sem_critico()
-	var c := _gente("vizinha", Vector3(0, 0, -1.4))
+	var c := _gente("vizinha", Vector3(0, 0, -3.0))
 	for i in 3:
 		await _bater()
 	igual([c.ultimo_elemento, c.estados.vazio()], ["", true], "elemento e estados")
-	igual((5000 - c.vida) % p.frade.dano, 0, "o dano de antes, sem desconto")
+	igual((5000 - c.vida) % roundi(p.frade.dano * 1.25), 0, "o dano de antes, sem desconto")
 	igual(String((p.frade as Frade).regra_de("estalar")["elemento"]), "", "o Estalar é de osso")
 	await fechar()
 
@@ -252,12 +250,12 @@ func teste_brasa_acende_no_segundo_golpe_e_o_estalar_e_de_osso() -> void:
 	await abrir()
 	_arma("fogo")
 	_sem_critico()
-	var c := _gente("restolha", Vector3(0, 0, -1.4))
+	var c := _gente("restolha", Vector3(0, 0, -3.0))
 	await _bater()
 	confere(c.estados.vazio(), "acendeu no primeiro")
-	c.position = p.frade.position + p.frade.global_basis.z * 1.4
+	c.position = p.frade.position + p.frade.global_basis.z * 3.0
 	var um := 5000 - c.vida
-	igual(um, roundi(p.frade.dano * 0.9 * 1.25), "preço do elemento e palha fraca a fogo")
+	igual(um, roundi(roundi(p.frade.dano * 1.25 * 0.9) * 1.25), "preço do elemento e palha fraca a fogo")
 	await _bater()
 	confere(c.estados.esta("queimadura"), "não acendeu no segundo")
 	var antes := c.vida

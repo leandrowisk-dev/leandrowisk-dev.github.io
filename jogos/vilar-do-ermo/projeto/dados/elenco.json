@@ -32,7 +32,7 @@
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "0aad29bae767bd50ae09591f412c09e9f5029ef4",
+      "commit": "fff3ab3f2f835043bd3c1da389dcfecf630986fb",
       "claro": 0.6,
       "enxuto": true,
       "sem": [
@@ -50,71 +50,108 @@
         "dash",
         "attack_blade",
         "drink",
-        "drink_run"
+        "drink_run",
+        "staff_bolt"
       ],
-      "niveis_kit": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "linhas": [
-        "b"
-      ],
+      "niveis_kit": {
+        "arma": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "cabeca": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "peito": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "bracos": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "pernas": [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "pes": [
+          0,
+          1,
+          3,
+          6
+        ]
+      },
       "soltos": [
         "frasco_vida",
         "frasco_vida_aberto"
       ],
       "imagens": [
         "frasco_vida_256"
-      ]
+      ],
+      "pinturas": {
+        "b": 3
+      }
     },
     "kits": {
       "cabeca": {
         "1": "res://elenco/venancio-cardo/cabeca_t1.glb",
-        "2": "res://elenco/venancio-cardo/cabeca_t2.glb",
         "3": "res://elenco/venancio-cardo/cabeca_t3.glb",
         "4": "res://elenco/venancio-cardo/cabeca_t4.glb",
         "5": "res://elenco/venancio-cardo/cabeca_t5.glb",
-        "6": "res://elenco/venancio-cardo/cabeca_t6.glb"
+        "6": "res://elenco/venancio-cardo/cabeca_t6.glb",
+        "b": "res://elenco/venancio-cardo/cabeca_t1b.glb"
       },
       "peito": {
         "0": "res://elenco/venancio-cardo/peito_t0.glb",
         "1": "res://elenco/venancio-cardo/peito_t1.glb",
-        "2": "res://elenco/venancio-cardo/peito_t2.glb",
         "3": "res://elenco/venancio-cardo/peito_t3.glb",
         "4": "res://elenco/venancio-cardo/peito_t4.glb",
         "5": "res://elenco/venancio-cardo/peito_t5.glb",
-        "6": "res://elenco/venancio-cardo/peito_t6.glb"
+        "6": "res://elenco/venancio-cardo/peito_t6.glb",
+        "b": "res://elenco/venancio-cardo/peito_t1b.glb"
       },
       "bracos": {
         "0": "res://elenco/venancio-cardo/bracos_t0.glb",
         "1": "res://elenco/venancio-cardo/bracos_t1.glb",
-        "2": "res://elenco/venancio-cardo/bracos_t2.glb",
         "3": "res://elenco/venancio-cardo/bracos_t3.glb",
         "4": "res://elenco/venancio-cardo/bracos_t4.glb",
         "5": "res://elenco/venancio-cardo/bracos_t5.glb",
-        "6": "res://elenco/venancio-cardo/bracos_t6.glb"
+        "6": "res://elenco/venancio-cardo/bracos_t6.glb",
+        "b": "res://elenco/venancio-cardo/bracos_t1b.glb"
       },
       "pernas": {
         "1": "res://elenco/venancio-cardo/pernas_t1.glb",
-        "2": "res://elenco/venancio-cardo/pernas_t2.glb",
         "3": "res://elenco/venancio-cardo/pernas_t3.glb",
         "4": "res://elenco/venancio-cardo/pernas_t4.glb",
         "5": "res://elenco/venancio-cardo/pernas_t5.glb",
-        "6": "res://elenco/venancio-cardo/pernas_t6.glb"
+        "6": "res://elenco/venancio-cardo/pernas_t6.glb",
+        "b": "res://elenco/venancio-cardo/pernas_t1b.glb"
       },
       "pes": {
         "0": "res://elenco/venancio-cardo/pes_t0.glb",
         "1": "res://elenco/venancio-cardo/pes_t1.glb",
-        "2": "res://elenco/venancio-cardo/pes_t2.glb",
         "3": "res://elenco/venancio-cardo/pes_t3.glb",
-        "4": "res://elenco/venancio-cardo/pes_t4.glb",
-        "5": "res://elenco/venancio-cardo/pes_t5.glb",
-        "6": "res://elenco/venancio-cardo/pes_t6.glb"
+        "6": "res://elenco/venancio-cardo/pes_t6.glb",
+        "b": "res://elenco/venancio-cardo/pes_t1b.glb"
       },
       "arma": {
         "0": "res://elenco/venancio-cardo/arma_t0.glb",
@@ -123,162 +160,8 @@
         "3": "res://elenco/venancio-cardo/arma_t3.glb",
         "4": "res://elenco/venancio-cardo/arma_t4.glb",
         "5": "res://elenco/venancio-cardo/arma_t5.glb",
-        "6": "res://elenco/venancio-cardo/arma_t6.glb"
-      }
-    },
-    "linhas": {
-      "b": {
-        "cabeca": {
-          "malha": "res://elenco/venancio-cardo/cabeca_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/cabeca_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/cabeca_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/cabeca_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/cabeca_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/cabeca_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/cabeca_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/cabeca_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/cabeca_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/cabeca_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/cabeca_t6b_orm.jpg"
-            }
-          }
-        },
-        "peito": {
-          "malha": "res://elenco/venancio-cardo/peito_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/peito_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/peito_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/peito_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/peito_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/peito_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/peito_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/peito_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/peito_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/peito_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/peito_t6b_orm.jpg"
-            }
-          },
-          "luz": "res://elenco/venancio-cardo/peito_b_luz.jpg"
-        },
-        "bracos": {
-          "malha": "res://elenco/venancio-cardo/bracos_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/bracos_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/bracos_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/bracos_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/bracos_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/bracos_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/bracos_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/bracos_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/bracos_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/bracos_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/bracos_t6b_orm.jpg"
-            }
-          }
-        },
-        "pernas": {
-          "malha": "res://elenco/venancio-cardo/pernas_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/pernas_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pernas_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/pernas_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pernas_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/pernas_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pernas_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/pernas_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pernas_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/pernas_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pernas_t6b_orm.jpg"
-            }
-          }
-        },
-        "pes": {
-          "malha": "res://elenco/venancio-cardo/pes_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/pes_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pes_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/pes_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pes_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/pes_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pes_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/pes_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pes_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/pes_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/pes_t6b_orm.jpg"
-            }
-          }
-        },
-        "arma": {
-          "malha": "res://elenco/venancio-cardo/arma_t1b.glb",
-          "niveis": {
-            "2": {
-              "cor": "res://elenco/venancio-cardo/arma_t2b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/arma_t2b_orm.jpg"
-            },
-            "3": {
-              "cor": "res://elenco/venancio-cardo/arma_t3b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/arma_t3b_orm.jpg"
-            },
-            "4": {
-              "cor": "res://elenco/venancio-cardo/arma_t4b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/arma_t4b_orm.jpg"
-            },
-            "5": {
-              "cor": "res://elenco/venancio-cardo/arma_t5b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/arma_t5b_orm.jpg"
-            },
-            "6": {
-              "cor": "res://elenco/venancio-cardo/arma_t6b_cor.jpg",
-              "orm": "res://elenco/venancio-cardo/arma_t6b_orm.jpg"
-            }
-          }
-        }
+        "6": "res://elenco/venancio-cardo/arma_t6.glb",
+        "b": "res://elenco/venancio-cardo/arma_t1b.glb"
       }
     },
     "soltos": {

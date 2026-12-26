@@ -73,7 +73,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(de):
 		queue_free()
 		return
-	var passo := minf(float(_regra["velocidade"]) * delta, _resta)
+	_correr(minf(float(_regra["velocidade"]) * delta, _resta))
+
+
+## Anda este tanto, fere quem está no caminho e acaba no fim do alcance ou na parede.
+func _correr(passo: float) -> void:
 	var daqui := Vector3(position.x, 0, position.z)
 	for c in _no_caminho(daqui, passo):
 		if _pegar(c):
@@ -81,10 +85,17 @@ func _physics_process(delta: float) -> void:
 			return
 	_resta -= passo
 	position += rumo * passo
-	if _resta <= 0.0 or _palco.terreno and _palco.terreno.limitar(daqui, daqui + rumo * passo, 0.05).distance_to(daqui + rumo * passo) > 0.02:
-		if pegos.is_empty():
-			_palco.golpe_no_vazio(daqui)
+	var ate := daqui + rumo * passo
+	var parou := _palco.terreno.limitar(daqui, ate, 0.05) if _palco.terreno else ate
+	if _resta <= 0.0 or parou.distance_to(ate) > 0.02:
+		_acabar(parou)
 		queue_free()
+
+
+## Chegou ao fim sem parar em ninguém.
+func _acabar(onde: Vector3) -> void:
+	if pegos.is_empty():
+		_palco.golpe_no_vazio(onde)
 
 
 ## Quem ela toca neste passo, do mais perto ao mais longe.

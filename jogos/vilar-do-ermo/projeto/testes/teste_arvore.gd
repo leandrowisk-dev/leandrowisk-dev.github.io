@@ -131,16 +131,16 @@ func teste_arma_de_elemento_e_pa_caem_e_se_leem() -> void:
 	sorte.seed = 8
 	var com := {"fogo": 0, "frio": 0, "pa": 0}
 	for i in 600:
-		var item := Itens.sortear(sorte, 2, "simples", "arma")
+		var item := Itens.sortear(sorte, 20, "simples", "arma")
 		if item.has("elemento"):
 			com[item["elemento"]] += 1
-		if item.has("tipo"):
+		if Itens.tipo(item) == "pa":
 			com["pa"] += 1
 		confere(Itens.serve(item), "peça que o save recusaria: %s" % item)
 	confere(absi(int(com["fogo"]) + int(com["frio"]) - 198) < 45, "uma em três: %s" % com)
 	confere(com["fogo"] > 60 and com["frio"] > 60 and com["pa"] > 200, "caem as três: %s" % com)
-	igual(Itens.nome({"encaixe": "arma", "nivel": 2, "raridade": "simples", "extras": {}, "elemento": "fogo"}), "Báculo de Ferro de brasa", "nome")
-	confere(not Itens.serve({"encaixe": "arma", "nivel": 2, "raridade": "simples", "extras": {}, "elemento": "lua"}), "elemento que não existe")
+	igual(Itens.nome(Itens.feita("arma", 20, "baculo").merged({"elemento": "fogo"})), "Cajado da Campainha de brasa", "nome")
+	confere(not Itens.serve(Itens.feita("arma", 20, "baculo").merged({"elemento": "lua"})), "elemento que não existe")
 
 
 ## A tela: tocar num nó só mostra; o ponto sai no botão; todo nó cabe no dedo e na área, deitado e em pé (critérios 1 e 2).

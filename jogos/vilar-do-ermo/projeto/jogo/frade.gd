@@ -3,6 +3,9 @@ extends Lutador
 ## O herói: anda, golpeia, ergue, colhe e comanda. O que é da classe vem de `comando.heroi`. A vida só volta por poção ou por atributo de item; a mana paga as habilidades e quem a enche é o golpe.
 ## Quem comanda (toque, teclado ou piloto) preenche `direcao` e `segurando` e chama `pedir()`.
 
+## A esta distância não há parede no meio nem alvo fora da tela.
+const PERTO := 1.6
+
 var partida: Palco
 ## A ficha, as contas e a ordem dele.
 var comando: Comando
@@ -20,6 +23,9 @@ var _c: Dictionary = {}
 var _r: Dictionary = {}
 var _golpe: Dictionary = {}
 var _arma: Dictionary = {}
+## O golpe que está a sair: o da arma, ou o cabo do cajado em quem encostou.
+var golpe_de_agora: Dictionary = {}
+var _cabo_s := 0.0
 ## Mão Fria: como a lâmina sai com esta arma. Vazio = golpe comum.
 var _mao_fria: Dictionary = {}
 ## Pancada: em quem foi a última, quantas seguidas, há quanto tempo; e quantos golpes acertaram desde o último corpo.
@@ -97,6 +103,7 @@ static func novo(da_partida: Palco, onde: Vector3, com: Comando = null) -> Frade
 func _empunhar() -> void:
 	_arma = comando.heroi.arma()
 	_golpe = _arma["golpe"]
+	golpe_de_agora = _golpe
 	var r := comando.heroi.regra_do_caminho()
 	_mao_fria = r.merged(_arma["mao_fria"], true) if r.has("atravessa") else {}
 	alcance = float(_golpe["alcance"])
@@ -104,10 +111,10 @@ func _empunhar() -> void:
 	ritmo_ataque = float(_golpe["ritmo"])
 
 
-## Todas as peças do mesmo nível (fotos e medidas de peso).
-func vestir(kit: int) -> void:
-	for encaixe: String in ator.ficha["kits"]:
-		ator.equipar(encaixe, kit)
+## Uma armadura inteira e uma arma, só no desenho (fotos e medidas de peso).
+func mostrar(armadura: String, arma: String) -> void:
+	for encaixe in Itens.ENCAIXES:
+		ator.equipar(encaixe, Itens.modelo(Itens.feita(encaixe, 10, arma if encaixe == "arma" else armadura)))
 
 
 ## Nível, peça ou árvore mudou: números e corpo acompanham. O máximo cresce; a vida que ele tem fica como está.
@@ -120,13 +127,10 @@ func aplicar_heroi() -> void:
 	if vivo():
 		vida = clampi(vida, 1, vida_maxima)
 	for encaixe in Itens.ENCAIXES:
-		var n := h.nivel_vestido(encaixe)
-		if encaixe == "arma":  # cada tipo tem o seu desenho
-			n = int((h.arma()["modelo"] as Dictionary).get(str(n), n))
-		var veste := [n, h.linha_vestida(encaixe)]
-		if veste != _vestido.get(encaixe, [0, ""]):
+		var veste := Itens.modelo(h.equipado[encaixe]) if h.equipado.has(encaixe) else Ator.DE_BAIXO
+		if veste != _vestido.get(encaixe, Ator.DE_BAIXO):
 			_vestido[encaixe] = veste
-			ator.equipar(encaixe, n, veste[1])
+			ator.equipar(encaixe, veste)
 	if frasco_no_cinto == null and not Ator.so_regras and _c["beber"].has("no_cinto"):
 		frasco_no_cinto = ator.pendurar(_c["beber"]["no_cinto"]["id"], _c["beber"]["no_cinto"])
 	mudar_vida(0)
@@ -299,11 +303,14 @@ func _tentar(acao: String) -> bool:
 
 
 ## A mira é do jogo, não do dedo: o mais perto, com preferência para o lado do direcional.
-func _mirar_golpe(ate: float) -> Lutador:
+## `a_vista` = só quem está na tela e sem parede no meio (o que sai em linha reta).
+func _mirar_golpe(ate: float, a_vista := false) -> Lutador:
 	var melhor: Lutador = null
 	var nota := INF
 	for c: Lutador in partida.camponeses:
 		if not rival(c) or distancia(c) > ate or (c as Campones).estado in [Campones.Estado.ENTRA, Campones.Estado.FOGE]:
+			continue
+		if a_vista and distancia(c) > PERTO and not ve(c):
 			continue
 		var d := c.global_position - global_position
 		d.y = 0.0
@@ -316,15 +323,42 @@ func _mirar_golpe(ate: float) -> Lutador:
 	return melhor
 
 
+## Está na tela, e o caminho até lá é livre.
+func ve(c: Lutador) -> bool:
+	return partida.no_quadro(c.position) and (terreno == null or terreno.em_reta(position, c.position))
+
+
+func atira() -> bool:
+	return _golpe.has("tiro")
+
+
+## Até onde o golpe dele chega, de perto ou de longe.
+func ate_onde_bate() -> float:
+	return float(_mao_fria["alcance"]) if lanca() else alcance
+
+
+## Alguém encostou e o cabo já pode sair outra vez.
+func _alvo_do_cabo() -> Lutador:
+	if not _golpe.has("cabo") or _cabo_s > 0.0:
+		return null
+	return _mirar_golpe(float(_golpe["cabo"]["a_ate_m"]))
+
+
 func _golpear() -> void:
-	var regra := _golpe
-	var alvo := _mirar_golpe(maxf(float(regra["alcance_mira"]), float(_mao_fria["alcance"]) if lanca() else 0.0))
+	var alvo := _alvo_do_cabo()
+	golpe_de_agora = _golpe
+	if alvo:
+		golpe_de_agora = _golpe["cabo"]
+		_cabo_s = float(golpe_de_agora["a_cada_s"])
+	else:
+		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), float(_mao_fria["alcance"]) if lanca() else 0.0), atira() or lanca())
+	var regra := golpe_de_agora
 	if alvo:
 		olhar_para(alvo.global_position)
 	elif direcao != Vector3.ZERO:
 		olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
-	var ritmo := ritmo_ataque * (1.0 + _ligeiro / 100.0)
+	var ritmo := float(regra["ritmo"]) * (1.0 + _ligeiro / 100.0)
 	_ligeiro = 0.0
 	agir("attack", ritmo, float(regra["anda_anim_s"]), {}, _gesto_do_golpe())
 	_entre_golpes = float(regra["livre_anim_s"]) / ritmo
@@ -333,7 +367,7 @@ func _golpear() -> void:
 
 ## Três gestos seguidos, um emendado no outro. Demorou, recomeça no primeiro. Dano e tempo são os mesmos nos três.
 func _gesto_do_golpe() -> Dictionary:
-	var g: Dictionary = _golpe["gestos"]
+	var g: Dictionary = golpe_de_agora["gestos"]
 	var nomes: Array = g["anims"]
 	var emenda := _desde_golpe <= float(g["emenda_ate_s"])
 	_emendado = (_emendado + 1) % nomes.size() if emenda else 0
@@ -369,18 +403,24 @@ func _passo_do_combo() -> float:
 	return float(combo[_emendado % combo.size()])
 
 
-## O báculo varre: pega todos no arco e joga para trás. A pá pesa num só, e um pouco nos do lado.
+## O cajado atira, e com o cabo joga para trás quem encostou. A pá pesa num só, e um pouco nos do lado.
 func _golpe_no_ponto() -> void:
-	if lanca():
+	var regra := golpe_de_agora
+	var no_cabo := regra.has("a_cada_s")
+	if not no_cabo and lanca():
 		_lancar()
 		return
-	var regra := _golpe
-	var pegos := alvos_a_frente(alcance, cone).slice(0, int(regra["alvos"]))
+	if not no_cabo and atira():
+		partida.atirar_bola(self, regra, _passo_do_combo(), comando.critico.sai(comando.heroi.chance_de_critico()))
+		return
+	var pegos := alvos_a_frente(float(regra["alcance"]), float(regra["cone"])).slice(0, int(regra["alvos"]))
 	if pegos.is_empty():
-		partida.golpe_no_vazio(global_position + global_basis.z * alcance * 0.8)
+		partida.golpe_no_vazio(global_position + global_basis.z * float(regra["alcance"]) * 0.8)
 		return
 	partida.mirar_em(pegos[0], self)
-	golpe_pegou()
+	if not no_cabo:
+		golpe_pegou()
+	var vezes := float(regra["vezes"]) if no_cabo else _passo_do_combo()
 	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
 	var elemento := comando.heroi.elemento_da_arma()
 	for i in pegos.size():
@@ -388,15 +428,16 @@ func _golpe_no_ponto() -> void:
 		var fora := c.global_position - global_position
 		fora.y = 0.0
 		var parte := 1.0 if i == 0 else float(regra.get("outros_vezes", 1.0))
-		ferir_com(c, comando.golpe_em(c, _passo_do_combo() * parte, critico), elemento, "golpe", critico)
+		ferir_com(c, comando.golpe_em(c, vezes * parte, critico), elemento, "golpe", critico)
 		var quanto := float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"])
 		c.empurrar(fora.normalized() * quanto * float(c.ficha["empurrao"]))
-	_pesar(pegos[0] as Campones)
+	if not no_cabo:
+		_pesar(pegos[0] as Campones)
 
 
 ## Um golpe ou uma habilidade dele em alguém, com o que os efeitos esperam.
 func ferir_com(c: Campones, quanto: int, elemento: String, com: String, critico: bool) -> void:
-	var com_a_arma := com in ["golpe", "lamina_fria"]
+	var com_a_arma := com in ["golpe", "golpe_em_volta", "lamina_fria"]
 	if not c.apanhar(quanto, self, elemento, com):
 		return
 	if critico:
@@ -772,6 +813,7 @@ func _pensar(delta: float) -> void:
 	_passo_da_pocao(delta)
 	_passo_da_mana(delta)
 	_entre_golpes -= delta
+	_cabo_s = maxf(_cabo_s - delta, 0.0)
 	_desde_golpe += delta
 	_desde_batida += delta
 	_desde_dano += delta
@@ -794,10 +836,13 @@ func _pensar(delta: float) -> void:
 
 ## Atacar apertado: golpeia quem está ao alcance; com o polegar solto, vai até quem está perto.
 func _insistir() -> void:
-	var regra := _golpe
 	if direcao == Vector3.ZERO:
-		var alvo := _mirar_golpe(maxf(float(regra["avanca_segurando_ate"]), float(_mao_fria["alcance"]) if lanca() else 0.0))
-		if alvo and distancia(alvo) > (float(_mao_fria["alcance"]) if lanca() else alcance) * 0.9:
+		var de_longe := atira() or lanca()
+		var ate := maxf(float(_golpe["avanca_segurando_ate"]), ate_onde_bate())
+		var alvo := _mirar_golpe(ate, de_longe)
+		if alvo == null and de_longe:  # há gente, mas atrás de uma parede ou fora da tela
+			alvo = _mirar_golpe(ate)
+		if alvo and (distancia(alvo) > ate_onde_bate() * 0.9 or de_longe and distancia(alvo) > PERTO and not ve(alvo)):
 			var d := terreno.rumo(position, alvo.position) - position if terreno else alvo.position - position
 			d.y = 0.0
 			direcao = d.normalized()

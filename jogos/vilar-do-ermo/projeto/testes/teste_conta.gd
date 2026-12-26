@@ -14,7 +14,7 @@ func _soma_de_antes(h: Heroi, campo: String) -> float:
 	total += float(g["exercito"]["conta_alem_do_teto"].get(campo, 0.0)) * h.contas_alem()
 	for e: String in h.equipado:
 		total += Itens.valor(h.equipado[e], campo)
-	return minf(total, float({"reducao_dano_pct": 25.0, "recarga_pct": 40.0, }.get(campo, INF)))
+	return minf(total, float({"reducao_dano_pct": 15.0, "recarga_pct": 40.0, }.get(campo, INF)))
 
 
 func _heroi(sorte: RandomNumberGenerator) -> Heroi:
@@ -23,7 +23,7 @@ func _heroi(sorte: RandomNumberGenerator) -> Heroi:
 	h.contas_ganhas = sorte.randi_range(0, 6)
 	for e in Itens.ENCAIXES:
 		if sorte.randf() < 0.7:
-			h.equipado[e] = Itens.sortear(sorte, sorte.randi_range(1, 6), "simples", e)
+			h.equipado[e] = Itens.sortear(sorte, sorte.randi_range(10, 60), "simples", e)
 	return h
 
 

@@ -37,7 +37,7 @@
     "_leia": "pocao: um gole cura cura_pct da vida na hora; volta uma carga a cada volta_s; elite caido devolve uma, e o chefe uma em cada chefe_com_vida. automatica = bebe sozinho abaixo de automatica_abaixo_de. cura_por_item: o que os atributos das pecas devolvem, somado, nao passa de teto_pct_por_s da vida, na media de media_s.",
     "pouca": 0.35,
     "pocao": {"cargas": 4, "cura_pct": 35, "volta_s": 30.0, "entre_goles_s": 1.0, "por_elite": 1, "chefe_com_vida": [0.66, 0.33], "automatica": false, "automatica_abaixo_de": 0.35},
-    "cura_por_item": {"teto_pct_por_s": 2.0, "media_s": 5.0}
+    "cura_por_item": {"teto_pct_por_s": 1.0, "media_s": 5.0}
   },
   "arvore": {"_leia": "apagar, trocar e provar: em qualquer lugar, tantos segundos depois da luta", "refaz_apos_s": 1.0},
   "esquiva": {"_leia": "sem direcao, para tras. invulneravel durante dura_s.", "animacao": "dash", "ritmo": 1.0, "recarga_s": 5.0, "distancia_m": 3.5, "dura_s": 0.35, "livre_anim_s": 0.4},

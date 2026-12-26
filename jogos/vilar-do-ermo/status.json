@@ -12,15 +12,14 @@
       "fim": "2026-12-26T00:38:37+00:00"
     },
     "programador": {
-      "inicio": "2026-12-25T23:35:32+00:00",
+      "inicio": "2026-12-26T02:21:38+00:00",
       "estado": "em_andamento",
-      "nota": "Cajado passa a atirar de longe"
+      "nota": "Cajado já atira; agora a vila responde a quem atira"
     },
     "combate": {
-      "inicio": "2026-12-25T15:32:02+00:00",
-      "estado": "concluido",
-      "nota": "Inimigos batem mais forte; nenhum golpe tira quase metade da vida",
-      "fim": "2026-12-25T23:35:32+00:00"
+      "inicio": "2026-12-26T02:21:38+00:00",
+      "estado": "em_andamento",
+      "nota": "De longe ficou fácil: arqueiras e chefe que investe"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -35,5 +34,5 @@
       "fim": "2026-12-25T23:35:32+00:00"
     }
   },
-  "atualizado": "2026-12-26T00:38:37+00:00"
+  "atualizado": "2026-12-26T02:21:38+00:00"
 }

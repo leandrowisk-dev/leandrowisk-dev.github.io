@@ -379,10 +379,12 @@ func teste_mana_de_efeitos_nao_passa_de_cinco_por_segundo_na_media() -> void:
 	await fechar()
 
 
-func teste_as_passivas_juntas_tiram_no_maximo_15_por_cento_e_as_pecas_somam_por_fora() -> void:
+func teste_arvore_e_grevas_juntas_tiram_no_maximo_15_por_cento() -> void:
 	var h := Heroi.new()
 	h.nos = {"pano_grosso": 2, "ultimo_calor": 2}
 	h.do_momento["reducao_dano_pct"] = 18.0
 	igual(h.soma("reducao_dano_pct"), 15.0, "6 + 18, só com a árvore")
-	h.equipado["pernas"] = {"encaixe": "pernas", "nivel": 3, "raridade": "simples", "extras": {}}
-	igual(h.soma("reducao_dano_pct"), 21.0, "mais 3 níveis de grevas")
+	h.equipado["pernas"] = Itens.feita("pernas", 30, "aco_do_copista")
+	igual(h.soma("reducao_dano_pct"), 15.0, "as grevas entram na mesma soma")
+	h.registro.ligar("guarda", {"quando": "sempre", "faz": [{"muda": {"campo": "reducao_dano_pct", "pct": 15}}]})
+	igual(h.soma("reducao_dano_pct"), 30.0, "o que não é árvore nem peça soma por fora")

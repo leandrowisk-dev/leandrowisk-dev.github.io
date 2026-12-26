@@ -1,6 +1,6 @@
 class_name Guardar
 extends RefCounted
-## O save (user://mundo.json, versão 5): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
+## O save (user://mundo.json, versão 6): heróis de um lado, mundos do outro. Grava ao lado e troca, guarda o anterior,
 ## migra os antigos em fila e nunca apaga o que não entende.
 ##
 ## O resto do jogo só conhece a partida: o dicionário de `Jornada.to_dict()`, mais `conselhos` e `venceu`.
@@ -98,6 +98,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_3_para_4(d)
 	if _inteiro(d.get("versao"), 0) == 4 and d.get("herois") is Dictionary:
 		_de_4_para_5(d)
+	if _inteiro(d.get("versao"), 0) == 5 and d.get("herois") is Dictionary:
+		_de_5_para_6(d)
 	return d if _serve(d) else {}
 
 
@@ -162,33 +164,40 @@ static func _de_4_para_5(d: Dictionary) -> void:
 			var cabem := (barra as Array).size()
 			(barra as Array).push_front("estilhaco")
 			(barra as Array).resize(cabem)
-		if h.get("equipado") is Dictionary:
-			for peca: Variant in (h["equipado"] as Dictionary).values():
-				_peca_de_5(peca)
-		for campo: String in ["bolsa", "guardadas"]:
-			if h.get(campo) is Array:
-				for peca: Variant in h[campo]:
-					_peca_de_5(peca)
-	if d.get("mundos") is Dictionary:
-		for m: Variant in (d["mundos"] as Dictionary).values():
-			if not m is Dictionary or not m.get("regioes") is Dictionary:
-				continue
-			for r: Variant in (m["regioes"] as Dictionary).values():
-				if r is Dictionary and r.get("pendente") is Dictionary:
-					for campo: String in ["itens", "armas"]:
-						if r["pendente"].get(campo) is Array:
-							for peca: Variant in r["pendente"][campo]:
-								_peca_de_5(peca)
+	_em_cada_peca(d, _peca_de_5)
 	d["versao"] = 5
 
 
-static func _peca_de_5(peca: Variant) -> void:
-	if not peca is Dictionary or not peca.get("extras") is Dictionary:
-		return
-	var novos := {}
-	for campo: Variant in peca["extras"]:
-		novos[CAMPOS_DE_5.get(campo, campo)] = peca["extras"][campo]
-	peca["extras"] = novos
+static func _peca_de_5(peca: Dictionary) -> Dictionary:
+	if peca.get("extras") is Dictionary:
+		var novos := {}
+		for campo: Variant in peca["extras"]:
+			novos[CAMPOS_DE_5.get(campo, campo)] = peca["extras"][campo]
+		peca["extras"] = novos
+	return peca
+
+
+## O nível 1 a 6 virou Poder 10 a 60, e cada peça passou a ter um nome e um visual. Os números são os mesmos.
+static func _de_5_para_6(d: Dictionary) -> void:
+	_em_cada_peca(d, Itens.de_nivel)
+	d["versao"] = 6
+
+
+## Toda peça do arquivo (vestida, na bolsa, guardada, prêmio à espera) passa por `troca`.
+static func _em_cada_peca(d: Dictionary, troca: Callable) -> void:
+	var montes: Array = []
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			montes.append_array([h.get("equipado"), h.get("bolsa"), h.get("guardadas")])
+	for m: Variant in (d["mundos"] as Dictionary).values() if d.get("mundos") is Dictionary else []:
+		for r: Variant in (m["regioes"] as Dictionary).values() if m is Dictionary and m.get("regioes") is Dictionary else []:
+			if r is Dictionary and r.get("pendente") is Dictionary:
+				montes.append_array([r["pendente"].get("itens"), r["pendente"].get("armas")])
+	for monte: Variant in montes:
+		if monte is Dictionary or monte is Array:
+			for i: Variant in (monte as Dictionary).keys() if monte is Dictionary else range((monte as Array).size()):
+				if monte[i] is Dictionary:
+					monte[i] = troca.call(monte[i])
 
 
 static func _serve(d: Dictionary) -> bool:
@@ -285,7 +294,7 @@ static func heranca() -> Dictionary:
 	if _inteiro(Dados.progresso.get("kit"), 0) < 1:
 		return {}
 	var antiga: Dictionary = _r()["progresso_antigo"]["se_kit_1"]
-	return {"encaixe": antiga["encaixe"], "nivel": int(antiga["nivel"]), "raridade": antiga["raridade"], "extras": {}}
+	return Itens.feita(antiga["encaixe"], int(antiga["poder"]), antiga["familia"])
 
 
 static func _r() -> Dictionary:

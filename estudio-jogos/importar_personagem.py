@@ -13,7 +13,7 @@ Uso:
         [--sem work-loop]    ações que o jogo não usa: saem da cópia, para a página pesar menos
         [--enxuto]           sem malhas de longe nem de sombra (câmera fixa e sombra simples)
         [--acoes attack_1,order]   ações entregues à parte, em acoes/*.glb: entram no corpo, casadas pelo nome do osso
-        [--claro 0.7]        o branco do pano dele não passa disto (0 a 1): a luz do jogo o queimava; as armas ficam iguais
+        [--claro 0.7]        o branco do pano dele não passa disto (0 a 1): a luz do jogo o queimava; das armas, só as de `pinturas`
         [--modelo nome_leve]       outro .glb da pasta dele no lugar do padrão (ex.: um com várias malhas)
     python3 estudio-jogos/importar_personagem.py <jogo>      # sincroniza o elenco inteiro
 
@@ -28,6 +28,10 @@ elenco, e o jogo veste no lugar o maior nível abaixo dele (`Ator.equipar`).
 Linhas: a segunda família é um .glb por peça (`<encaixe>_t1b.glb`, que já é o nível 1) e, para cada nível acima, duas
 imagens em niveis/ (`<encaixe>_t3b_cor.jpg` e `_orm.jpg`). Entram na ficha em `linhas.b.<encaixe>` = {malha, niveis, luz};
 quem as põe no material é o jogo (`Ator.equipar(encaixe, nivel, "b")`), só quando a peça aparece.
+
+Uma pintura só: `opcoes.pinturas` = {"b": 3} em elenco.json traz `<encaixe>_t1b.glb` já com as imagens do nível 3 por dentro, e a
+peça entra em `kits.<encaixe>.b` como outra qualquer. `opcoes.niveis_kit` também pode dizer os níveis de cada encaixe:
+{"arma": [0, 1], "pes": [0, 1, 3]}.
 
 De outro ramo: o Estúdio de Personagens trabalha no ramo dele, e a pasta personagens/ daqui pode
 estar velha. Com `--de <ref>` os arquivos saem do git (`git show`), sem mexer em nenhuma pasta nem
@@ -283,6 +287,25 @@ def encolher(glb: bytes, lado: int, claro: float = 1.0) -> bytes:
             troca[im["bufferView"]] = novo.getvalue()
     if not troca:
         return glb
+    return _trocar_blocos(gltf, bruto, troca)
+
+
+def pintar(glb: bytes, cor: bytes, orm: bytes) -> bytes:
+    """O mesmo .glb com outra pintura por dentro: a cor e a _orm (oclusão, rugosidade e metal). A malha, o relevo e a luz ficam."""
+    tam = struct.unpack_from("<I", glb, 12)[0]
+    gltf, bruto = json.loads(glb[20:20 + tam]), glb[28 + tam:]
+    troca = {}
+    for m in gltf["materials"]:
+        p = m["pbrMetallicRoughness"]
+        for textura, nova in ((p.get("baseColorTexture"), cor), (p.get("metallicRoughnessTexture"), orm), (m.get("occlusionTexture"), orm)):
+            if textura:
+                im = gltf["images"][gltf["textures"][textura["index"]]["source"]]
+                im["mimeType"] = "image/jpeg"
+                troca[im["bufferView"]] = nova
+    return _trocar_blocos(gltf, bruto, troca)
+
+
+def _trocar_blocos(gltf: dict, bruto: bytes, troca: dict[int, bytes]) -> bytes:
     partes, pos = [], 0
     for i, v in enumerate(gltf["bufferViews"]):
         ini = v.get("byteOffset", 0)
@@ -299,8 +322,11 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     lado, fora = opcoes.get("lado", 1024), opcoes.get("sem", [])
     receita = IMPORT_ENXUTO if opcoes.get("enxuto") else IMPORT
     dados = fonte.ler(nome)
-    claro = 1.0 if "arma_" in nome or nome.startswith("props/") or pathlib.PurePosixPath(nome).stem in opcoes.get("soltos", []) else float(opcoes.get("claro", 1.0))
+    claro = 1.0 if "arma_" in nome and nome not in opcoes.get("_pinturas", {}) or nome.startswith("props/") or pathlib.PurePosixPath(nome).stem in opcoes.get("soltos", []) else float(opcoes.get("claro", 1.0))
     selado = f"|claro {claro}" if claro < 1.0 else ""
+    pintura = opcoes.get("_pinturas", {}).get(nome)
+    if pintura:
+        dados = pintar(dados, *map(fonte.ler, pintura))
     if destino.suffix != ".glb":
         receita = IMPORT_IMAGEM % (lado if "_cor." in nome else min(lado, LADO_DOS_DADOS))
         marca = hashlib.sha1(dados + (receita + (selado if "_cor." in nome else "")).encode()).hexdigest()
@@ -361,11 +387,20 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         ficha["kits"] = {}
         for encaixe in ENCAIXES:
             pecas = ficha["kits"][encaixe] = {}
-            for n in niveis:
+            for n in niveis.get(encaixe, []) if isinstance(niveis, dict) else niveis:
                 peca = f"{dos_kits}/{encaixe}_t{n}.glb"
                 if peca in pasta:
                     pecas[str(n)] = f"res://elenco/{no_jogo(peca)}"
                     copias.append(peca)
+    pinturas = {}
+    for linha, n in opcoes.get("pinturas", {}).items():
+        for encaixe in ENCAIXES:
+            malha = f"{dos_kits}/{encaixe}_t1{linha}.glb"
+            if malha in pasta:
+                if n > 1:
+                    pinturas[malha] = [f"{dos_kits}/niveis/{encaixe}_t{n}{linha}_{q}.jpg" for q in ("cor", "orm")]
+                ficha["kits"][encaixe][linha] = f"res://elenco/{no_jogo(malha)}"
+                copias.append(malha)
     for linha in opcoes.get("linhas", []):
         pecas = ficha.setdefault("linhas", {})[linha] = {}
         for encaixe in ENCAIXES:
@@ -401,7 +436,7 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
     faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
     for f in faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
-    return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem}) for nome in copias]
+    return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem, "_pinturas": pinturas}) for nome in copias]
 
 
 def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:

@@ -47,7 +47,7 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> voi
 		var g := heroi.ganho_ao_vestir(item)
 		var linhas := Itens.linhas(item)
 		linhas.append("melhor que a do corpo" if g > 0.0 else "pior que a do corpo")
-		_cartao(i, Itens.nome(item), Itens.raridade(item), Itens.cor(item), linhas, item)
+		_cartao(i, Itens.nome(item), Itens.grau(item), Itens.cor(item), linhas, item)
 
 
 ## Os nomes que deu pagam uma peça: ele diz para onde. A do corpo aparece ao lado, para comparar.
@@ -58,7 +58,7 @@ func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 	for i in Itens.ENCAIXES.size():
 		var e := Itens.ENCAIXES[i]
 		var tem: Variant = heroi.equipado.get(e)
-		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: %s" % Itens.nome(tem) if tem else "Nada no corpo", Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
+		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: Poder %d" % int(tem["poder"]) if tem else "Nada no corpo", Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
 
 
 func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:

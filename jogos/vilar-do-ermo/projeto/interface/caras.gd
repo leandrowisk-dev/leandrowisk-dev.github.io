@@ -122,7 +122,7 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 	var u := CELULA / 100.0
 	var c := canto + Vector2(CELULA / 2.0, CELULA * 0.38)
 	match acao:
-		"atacar":  # báculo descendo e o arco do golpe
+		"atacar":  # cajado descendo e o arco do golpe
 			em.draw_line(c + Vector2(-17, 15) * u, c + Vector2(11, -11) * u, tom, 5.0 * u, true)
 			em.draw_circle(c + Vector2(14, -14) * u, 7.0 * u, tom, true, -1.0, true)
 			em.draw_arc(c + Vector2(-8, 8) * u, 31.0 * u, -0.35, 0.75, 14, tom, 3.5 * u, true)

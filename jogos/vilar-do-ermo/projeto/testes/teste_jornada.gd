@@ -176,7 +176,7 @@ func teste_pecas_misturadas_mudam_numero_e_continuam_depois_de_salvar() -> void:
 	await _abrir()
 	var dano := j.frade.dano
 	var calor := j.frade.vida_maxima
-	for par: Array in [["arma", 1], ["peito", 2], ["cabeca", 3]]:
+	for par: Array in [["arma", 10], ["peito", 23], ["cabeca", 30]]:
 		j.heroi.guardar(Itens.sortear(j.sorte, par[1], "simples", par[0]))
 		j.heroi.vestir(j.heroi.bolsa.size() - 1)
 	confere(j.frade.dano > dano and j.frade.vida_maxima > calor, "vestir não mudou os números")
@@ -186,7 +186,7 @@ func teste_pecas_misturadas_mudam_numero_e_continuam_depois_de_salvar() -> void:
 	await _fechar()
 	await _abrir({"salvo": Guardar.ler()})
 	igual([j.frade.dano, j.frade.vida_maxima], [dano, calor], "dano e calor depois de abrir de novo")
-	igual([j.heroi.nivel_vestido("arma"), j.heroi.nivel_vestido("peito"), j.heroi.nivel_vestido("cabeca"), j.heroi.nivel_vestido("pes")], [1, 2, 3, 0], "kits vestidos")
+	igual([j.heroi.poder_vestido("arma"), j.heroi.poder_vestido("peito"), j.heroi.poder_vestido("cabeca"), j.heroi.poder_vestido("pes")], [10, 23, 30, 0], "Poder das vestidas")
 	Guardar.apagar()
 	await _fechar()
 
@@ -199,7 +199,7 @@ func teste_morrer_volta_ao_marco_em_menos_de_2_s_com_o_que_e_dele() -> void:
 		b.dar_por_vencido()
 		b.vencido.emit(b)
 	j.heroi.ganhar_xp(300)
-	j.heroi.guardar(Itens.sortear(j.sorte, 1, "simples", "pes"))
+	j.heroi.guardar(Itens.sortear(j.sorte, 10, "simples", "pes"))
 	var nivel := j.heroi.nivel
 	_exercito(3)
 	j.levar_para(Regiao.em3(j.regiao.lugar("pedralva").quarteiroes[0]["c"]))

@@ -59,7 +59,7 @@ Quem depende de quem em `jogo/`:
 
 ## Dados
 `classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
-`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra), `linhas.json` (outras aparências das peças).
+`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra), `familias.json` (nome e visual das peças).
 A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`.
 
 ### Dono
@@ -94,13 +94,24 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 | Lugar, nível, prêmio, chefe | `hud.anunciar` | 8 s; nome de lugar e de chefe, 4 s |
 | Conselho, peça apanhada | `Eventos.aviso` | 14 s; nunca em luta nem com a barra do alto aberta |
 
-### Outra linha de peças (`linhas.json`)
-- A peça tem o campo `linha` (`"b"` = Do Claustro). Sem ele, a primeira família: é o caso das salvas antes. Muda só o desenho e o nome.
-- `Itens._aparencia` decide quando a peça nasce, **sem gastar o sorteio**: faz a conta com o ponto em que ele está (`sorte.state`). `teste_linhas.gd` compara 600 peças com o sorteio de antes.
-- Caem assim só as cinco peças de pano (`caem`). A Vara (`arma`) carrega e acende, mas não cai: muda o jeito de lutar e é da fatia 1.
-- `Ator.equipar(encaixe, nivel, "b")`: uma malha por peça, nível por imagem (`_cor`; `_orm` em oclusão, rugosidade e metal), num material só dela. Luz por nível em `luz`.
-- Imagens e malhas são lidas quando a peça aparece e largadas ao trocar (`Dados.precisar("corpo <id>", ...)`). O carregamento só desenha a malha de cada peça e o nível em que ela passa a acender.
-- Importar: `importar_personagem.py ... --linhas b`. `carta.glb` não entrou.
+### Peças: família e Poder (`familias.json`, `rpg.json` → `itens`, `quedas`; `jogo/itens.gd`)
+- Uma peça = `{encaixe, familia, poder, raridade, fixa, extras, elemento}`. `familia` dá o nome, o visual e, na arma, o tipo de golpe. O **Poder** (10 a 60) nunca muda o visual.
+- `fixa` e `extras` guardam os números **já arredondados** quando a peça nasce (`Itens.feita`, `Itens.sortear`): são os que valem e os que a tela mostra. Mudar a regra depois não mexe em peça guardada.
+- Linha fixa = `a_cada_10` × Poder ÷ 10. Hoje é a do encaixe; as linhas próprias de cada família são da parte (c).
+- Cai qualquer Poder nos 10 abaixo do teto (`quedas.teto_do_poder_por_conquistas`); o prêmio da cidade é certo (`poder_por_ordem`). Poder, família e elemento saem de `_a_parte`: **não gastam o sorteio** da luta.
+- `cai: false`: o Tenebrário só existe para quem já o tinha; espera o golpe próprio.
+- Família nova: uma linha em `familias.json`, o `.glb` em `niveis_kit` ou `pinturas` (`elenco.json`) e a importação. `teste_familias.gd` acusa peça que falta e peça que sobra.
+- `Ator.equipar(encaixe, qual)`: `qual` é o nome em `kits/<encaixe>` (`"0"` = roupa de baixo, `"b"` = Do Claustro).
+- **Pintura só:** `opcoes.pinturas: {"b": 3}` põe a cor e a `_orm` do nível 3 dentro do `.glb` ao importar. A luz da Vara é a do próprio `.glb`. A Foice entra pelo mesmo caminho quando tiver o golpe (pintura 3, luz a 0).
+
+### Tiro do Cajado (`armas.json` → `cajado.golpe.tiro` e `cabo`; `jogo/bola_do_cajado.gd`)
+- `BolaDoCajado` é filha de `LaminaFria`: anda em `_correr`, para em parede, na primeira pessoa ou no fim do alcance (`_acabar`). Onde rebenta, fere em volta (`_em_volta`), nunca através de parede. Gera mana uma vez.
+- O golpe só mira em quem se vê (`Frade.ve`). Com alguém a menos de `cabo.a_ate_m`, sai o cabo no lugar do tiro, uma vez a cada `a_cada_s`: empurra e não gera mana. `Frade.golpe_de_agora` diz qual dos dois vai sair.
+- Quem é atingido em volta recebe `"golpe_em_volta"`: conta como golpe para elemento e estado, mas não interrompe.
+- Sinais: `Eventos.bola_saiu(onde, cor)`, `bola_rebentou(onde, raio, cor)`; raio 0 = não apanhou ninguém. Robô: `bola_no_ar`.
+- Na Mão Fria, a lâmina substitui a bola; o cabo fica.
+
+### Outras opções de importar
 - `--soltos frasco_vida` traz um objeto de `props/` ou `kits/glb_leve/`; `--imagens frasco_vida_256` traz um ícone de `kits/icones/`. Os dois viram ids: `Dados.modelo("venancio-cardo/frasco_vida")`, `Dados.imagem("venancio-cardo/frasco_vida_256")`.
 - `--claro 0.6` (`opcoes.claro` em `elenco.json`): comprime só o que é claro na cor, menos nas armas. É o que impede o capuz do Venâncio de estourar.
 
@@ -116,7 +127,6 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - **Escudo:** `ganhar_escudo(quanto, teto, dura_s)`. Apanha antes da vida e some no fim do tempo.
 - **Beber:** a cura é no toque (`Frade.beber`). O gesto (`drink`, ou `drink_run` a correr) e a máscara de ossos estão em `classes/<classe>.json`, `beber`. A meio de um golpe não há gesto: o frasco aparece na mão pelo mesmo tempo. `arte/frasco.gd` é o frasco sem rolha, no ponto `frasco` (osso, lugar e giro); o fechado pende do cinto (`beber.no_cinto`, `Ator.pendurar`) e some enquanto o outro está na mão.
 - **Mana:** `cabe_o_custo(n)`, `pagar(n)`, `ganhar_mana(n)` (golpe) e `devolver_mana(n)` (efeito: corpo, queda, passiva; tem teto por segundo, em `torneira.gd`). O golpe enche uma vez por golpe, seja qual for o número de pessoas: `armas.json`, `mana`. Custo de cada habilidade: `Frade.regra_de(id)["mana"]`.
-- O Cajado de hoje varre a cada 0,48 s e por isso gera 4; o plano pede 9 com o tiro da B1b.
 - **Poção:** `ganhar_pocoes(n)`, `encher_pocoes()`. Sinais `pocoes_mudaram`, `bebeu`. `automatica` está pronta e desligada.
 - **Esquiva:** ação "esquivar". Corta qualquer gesto antes do efeito, sem cobrar. Passa por gente (`Luta._separar`), não por parede nem linha fechada.
 - **Erguer:** `erguer.modo` em `regras.json`. "sozinho" = os corpos se erguem por si (`Luta._passo_dos_corpos`) e não há botão Corpo. "botao" = toque ergue, segurar recolhe a mana. Trocar a palavra basta; conselhos, botão, tecla C e piloto acompanham. Os testes de `caso_de_partida.gd` abrem no modo "botao", para o corpo ficar no lugar; `teste_vida_e_mana.gd` prova o "sozinho".
@@ -146,16 +156,16 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
 O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: `Registro.ensinar(nome, chamada)`. O exemplo `ordem_que_rende` está provado em teste e fora do jogo.
 
 ### Modelos por id
-`Dados.modelo("venancio-cardo/peito/2")`; `slug` = corpo, `slug/encaixe/nivel` = peça, `slug/objeto` = solto, `slug/linha/encaixe/malha` (`luz`, `3/cor`, `3/orm`) = peça de outra linha. Ninguém monta caminho de arquivo.
-`Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo da primeira família (`Aquecimento.modelos`); cada corpo pede o que veste das outras. Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
-Os níveis 0 a 6 têm modelo. Se faltar o de um nível, `Ator.nivel_com_modelo` mostra a melhor peça abaixo; a ficha não muda.
+`Dados.modelo("venancio-cardo/peito/3")`; `slug` = corpo, `slug/encaixe/qual` = peça, `slug/objeto` = solto. Ninguém monta caminho de arquivo.
+`Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo (`Aquecimento.modelos`). Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 
-### Save (`user://mundo.json`, versão 5)
+### Save (`user://mundo.json`, versão 6)
+Da 5 para a 6 o nível da peça vira Poder (×10), e nível, `linha` e `tipo` viram `familia` (`familias.json` → `de_nivel`, `Itens.de_nivel`). Os números são os mesmos: `teste_familias.gd` compara com `salvos_numeros_de_antes.json`, gravado pelo jogo de antes. Peça que não se entende fica em `guardadas`, como veio.
 Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
 Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
 `{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; na cidade, `ja_tomou` (não volta atrás) e `dono` (de quem é agora) são separados,
 e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
-- v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: uma função por salto (`_de_4_para_5`), na fila de `Guardar.migrar`.
+- v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: uma função por salto (`_de_5_para_6`), na fila de `Guardar.migrar`.
 - `mundo-anterior.json` é o de instantes antes: estragou o principal, abre esse. O ilegível vira cópia.
 - Save de versão mais nova que o jogo: abre sem gravar por cima. Campo desconhecido volta para o arquivo como veio.
 - Testes com saves de verdade: `salvo_v2_no_meio.json`, `salvo_v2_vale_zerado.json`, `progresso_v1_ponte_tomada.json`.
@@ -293,8 +303,8 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `carros_caidos`, `de_costas`, `noticia_na_tela`, `coluna_fase` (espera, marcha, chegou), `coluna_restam`,
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `escudo_alto`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
-- **Chamar (builds):** `dar_arma(tipo, elemento, nivel)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`.
-- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, nivel, raridade)`, `vestir_kit(nivel)`, `vestir_mistura(arma, cabeca, peito, bracos, pernas, pes)`, `vestir_da_linha(encaixe ou "todas", nivel, linha)`, `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
+- **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
+- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega,

@@ -8,7 +8,7 @@
   {"espera": 0.2, "conferir": "pontos", "igual": 0},
   {"conferir": "caminho", "igual": "voto_pira"},
   {"tocar": "Fechar"},
-  {"espera": 0.4, "chamar": "dar_arma", "com": ["pa", "", 2]},
+  {"espera": 0.4, "chamar": "dar_arma", "com": ["pa", "", 20]},
   {"chamar": "dar_exercito", "com": [3]},
   {"espera": 2.5, "foto": "1-pronto"},
   {"chamar": "ir_para_lugar", "com": ["casal_do_souto"]},

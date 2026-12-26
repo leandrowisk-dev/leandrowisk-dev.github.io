@@ -16,7 +16,7 @@
   {"t": 3.7, "piloto": "misturar", "esquiva": 0.65},
   {"quando": "inimigo_perto", "igual": true, "ate": 14},
   {"espera": 0.5, "foto": "3-primeiro-encontro"},
-  {"quando": "corpo_ao_alcance", "igual": true, "ate": 14},
+  {"quando": "inimigos", "igual": 0, "ate": 14},
   {"espera": 0.1, "foto": "4-corpo"},
   {"quando": "comecou", "igual": true, "ate": 14},
   {"espera": 1.6, "conferir": "lacaios", "igual": 3},

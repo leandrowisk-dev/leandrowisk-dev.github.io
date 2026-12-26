@@ -40,15 +40,14 @@
   },
   "itens": {
     "encaixes": {
-      "arma": {"base": "dano_pct", "por_nivel": 12},
-      "peito": {"base": "vida_maxima", "por_nivel": 10},
-      "cabeca": {"base": "lacaio_dano_pct", "por_nivel": 6},
-      "bracos": {"base": "lacaio_vida_pct", "por_nivel": 6},
-      "pernas": {"base": "reducao_dano_pct", "por_nivel": 2},
-      "pes": {"base": "recarga_pct", "por_nivel": 3}
+      "arma": {"base": "dano_pct", "a_cada_10": 12, "casas": 0},
+      "peito": {"base": "vida_maxima", "a_cada_10": 10, "casas": 0},
+      "cabeca": {"base": "lacaio_dano_pct", "a_cada_10": 6, "casas": 0},
+      "bracos": {"base": "lacaio_vida_pct", "a_cada_10": 6, "casas": 0},
+      "pernas": {"base": "reducao_dano_pct", "a_cada_10": 2, "casas": 1},
+      "pes": {"base": "recarga_pct", "a_cada_10": 3, "casas": 1}
     },
-    "niveis_visuais": {"1": "de Couro", "2": "de Ferro", "3": "de Aço", "4": "Gravado", "5": "Encantado", "6": "do Abismo"},
-    "nivel_maximo_fatia_2": 3,
+    "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). Linha fixa = a_cada_10 * Poder / 10, com `casas` casas. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com cada cidade tomada.", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10},
     "raridades": {
       "simples": {"nome": "Simples", "extras": 0, "cor": "#B9B4A6", "chance": 0.60},
       "marcado": {"nome": "Marcado", "extras": 1, "cor": "#D2A24C", "chance": 0.28},
@@ -56,32 +55,31 @@
       "reliquia": {"nome": "Relíquia", "extras": 3, "cor": "#3DFFC4", "chance": 0.02}
     },
     "extras": {
-      "_conta": "valor sorteado em faixa * (0.6 + 0.2 * nivel do item); nenhum extra se repete no mesmo item",
+      "_conta": "valor sorteado em faixa * (0.6 + 0.02 * Poder); nenhum extra se repete no mesmo item. mana_do_corpo_pct ja nao cai: so vale em peca guardada",
       "vida_maxima": [6, 10],
       "dano_pct": [4, 8],
       "lacaio_vida_pct": [5, 10],
       "lacaio_dano_pct": [4, 8],
       "vida_por_abate": [1, 2],
-      "mana_do_corpo_pct": [8, 15],
       "recarga_pct": [3, 6],
       "xp_pct": [4, 8]
     }
   },
   "quedas": {
-    "nivel_do_item_por_conquistas": [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
+    "teto_do_poder_por_conquistas": [10, 20, 25, 30],
     "chance_inimigo": 0.06,
     "chance_elite": 0.35,
     "bau_de_campo": {"itens": 1, "raridade_minima": "marcado"},
     "bau_de_quarteirao": {"itens": 1, "raridade_minima": "simples"},
     "premio_de_conquista": {
       "escolhe_1_de": 3, "raridade_minima": "marcado", "encaixes_diferentes": true,
-      "nivel_por_ordem": [1, 2, 3, 3, 4, 4, 5, 5, 6, 6]
+      "poder_por_ordem": [10, 20, 30]
     },
     "pega_a": 1.5,
     "no_chao_dura_s": 90,
     "no_chao_maximo": 6
   },
-  "bolsa": {"espacos": 12, "desfazer_xp_por_nivel_do_item": 6, "desfazer_vezes_por_raridade": {"simples": 1, "marcado": 2, "lavrado": 4, "reliquia": 8}},
+  "bolsa": {"espacos": 12, "desfazer_xp_a_cada_10_de_poder": 6, "desfazer_vezes_por_raridade": {"simples": 1, "marcado": 2, "lavrado": 4, "reliquia": 8}},
   "morte": {
     "perde_exercito": true,
     "perde_xp_do_nivel_atual_pct": 10,
@@ -93,7 +91,7 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 5, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 6, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
@@ -101,7 +99,7 @@
       "mundo": {"dificuldade": 0, "leva": {}, "tregua_ate": 0, "evento": {}, "rasto": {}, "saco": {}},
       "regiao": {"guerra": {}}
     },
-    "progresso_antigo": {"arquivo": "user://progresso.json", "se_kit_1": {"encaixe": "peito", "nivel": 1, "raridade": "simples"}}
+    "progresso_antigo": {"arquivo": "user://progresso.json", "se_kit_1": {"encaixe": "peito", "poder": 10, "familia": "couro_do_coveiro"}}
   },
   "inimigos": {
     "_leia": "Cada variante parte da ficha base em regras.json; _vezes multiplica o campo. tom multiplica a cor da textura. desde_forca = F minima para aparecer. Campos de texto dizem o comportamento, descrito no gdd.md.",

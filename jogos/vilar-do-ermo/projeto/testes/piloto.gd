@@ -159,8 +159,9 @@ func _pensar() -> Vector3:
 	var alvo := _melhor_alvo()
 	if alvo == null:
 		return _seguir()
-	if frade.distancia(alvo) <= 1.55:
-		if frade.no_cone(alvo, -0.2) or frade.distancia(alvo) < 0.9:
+	var de_longe := frade.atira() or frade.lanca()
+	if frade.distancia(alvo) <= (frade.ate_onde_bate() * 0.9 if de_longe and frade.ve(alvo) else 1.55):
+		if de_longe or frade.no_cone(alvo, -0.2) or frade.distancia(alvo) < 0.9:
 			if _pensa_golpe > 0.0:
 				_pensa_golpe -= PENSA
 				return Vector3.ZERO

@@ -27,7 +27,7 @@ func teste_kits_seguem_o_esqueleto() -> void:
 		ator.carregar(slug)
 		for encaixe: String in ator.ficha.get("kits", {}):
 			for nivel: String in ator.ficha["kits"][encaixe]:
-				ator.equipar(encaixe, int(nivel))
+				ator.equipar(encaixe, nivel)
 				var malha: MeshInstance3D = ator._pecas[encaixe]
 				confere(malha.get_node_or_null(malha.skeleton) == ator.esqueleto, "%s: %s %s fora do esqueleto" % [slug, encaixe, nivel])
 				for i in malha.skin.get_bind_count():

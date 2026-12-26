@@ -75,7 +75,7 @@ func no_espaco(i: int) -> String:
 
 ## Como ele bate: a ficha do tipo de arma vestida. Sem tipo na peça, a da classe.
 func arma() -> Dictionary:
-	var tipo: String = equipado["arma"].get("tipo", "") if equipado.has("arma") else ""
+	var tipo := Itens.tipo(equipado["arma"]) if equipado.has("arma") else ""
 	return Dados.tabela("armas").get(tipo, Dados.tabela("armas")[_c["arma"]])
 
 
@@ -104,16 +104,16 @@ func fontes(campo: String) -> Array[Dictionary]:
 		var e: Dictionary = i.get("efeito", {})
 		_por(saida, "arvore", (float((e.get("arvore", {}) as Dictionary).get(campo, 0.0)) + float((e.get("soma", {}) as Dictionary).get(campo, 0.0)) + float(e.get(campo, 0.0) if campo in SOLTOS else 0.0)) * int(nos[id]))
 	_por(saida, "arvore", float(do_momento.get(campo, 0.0)))
-	_teto_da_arvore(saida, campo)
+	_teto_das_passivas(saida, campo)
 	saida.append_array(registro.fontes(campo))
 	return saida
 
 
-## Alguns campos têm um teto só para o que vem da árvore: o que passa dele sai das últimas fontes.
-func _teto_da_arvore(em: Array[Dictionary], campo: String) -> void:
-	var resta := float((Dados.tabela("combate")["tetos"]["da_arvore"] as Dictionary).get(campo, INF))
+## Alguns campos têm um teto só para o que vem da árvore e das peças: o que passa dele sai das últimas fontes.
+func _teto_das_passivas(em: Array[Dictionary], campo: String) -> void:
+	var resta := float((Dados.tabela("combate")["tetos"]["passivas"] as Dictionary).get(campo, INF))
 	for f in em:
-		if f["de"] == "arvore":
+		if f["de"] in ["arvore", "peca"]:
 			f["pct"] = minf(float(f["pct"]), resta)
 			resta -= float(f["pct"])
 
@@ -431,12 +431,8 @@ func escrever_build(build: String, pode_refazer := true) -> int:
 
 # --- peças ---
 
-func nivel_vestido(encaixe: String) -> int:
-	return int(equipado[encaixe]["nivel"]) if equipado.has(encaixe) else 0
-
-
-func linha_vestida(encaixe: String) -> String:
-	return Itens.linha(equipado[encaixe]) if equipado.has(encaixe) else ""
+func poder_vestido(encaixe: String) -> int:
+	return int(equipado[encaixe]["poder"]) if equipado.has(encaixe) else 0
 
 
 func cabe_na_bolsa() -> bool:

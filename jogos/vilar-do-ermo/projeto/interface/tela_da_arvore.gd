@@ -301,7 +301,7 @@ func _dizer_a_build() -> void:
 
 
 static func _arma_da_build(a: Dictionary) -> String:
-	var nome := "a pá" if a["familia"] == "pa_de_cova" else "um báculo"
+	var nome := "a pá" if a["familia"] == "pa_de_cova" else "um cajado"
 	return nome + (" " + String(Dados.tabela("elementos")["arma"]["nome"][a["elemento"]]) if a.has("elemento") else "")
 
 

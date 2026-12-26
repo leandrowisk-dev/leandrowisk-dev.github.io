@@ -255,7 +255,7 @@ func _empurrar(d: Vector3) -> void:
 
 ## O quadro mais pesado da fatia: 7 lacaios, 8 inimigos e 3 corpos na praça de Pedralva.
 func montar_pior_quadro() -> void:
-	frade.vestir(3)
+	frade.mostrar("aco_do_copista", "duas_penas")
 	ir_para_lugar("pedralva")
 	var c := frade.position
 	for i in 8:

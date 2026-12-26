@@ -52,7 +52,7 @@ func teste_vida_por_abate_e_estalo_vao_para_o_dono() -> void:
 	var dele := await _lacaio_de(outro)
 	await _lacaio_de(p.frade)
 	for c in p.comandos:
-		c.heroi.equipado["bracos"] = {"encaixe": "bracos", "nivel": 1, "raridade": "rara", "extras": {"vida_por_abate": 3}}
+		c.heroi.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro", "marcado", {"vida_por_abate": 3})
 	p.frade.vida = 50
 	outro.vida = 50
 	var c := p.criar_campones("restolha", dele.position + Vector3(0, 0, -1), true)

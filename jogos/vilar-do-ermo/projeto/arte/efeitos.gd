@@ -49,6 +49,7 @@ func _ready() -> void:
 	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
 	_nuvem("pira", 30, 0.6, 0.42, 5.0, Color(1.0, 0.55, 0.18), true)
 	_nuvem("vida", 20, 0.8, 0.15, 1.6, VIDA, true, 1)
+	_nuvem("tiro", 14, 0.32, 0.2, 4.2, Color.WHITE, true, 3)
 	_nuvem("lascas", 16, 0.45, 0.12, 5.0, Color(1.0, 0.97, 0.84), false, 3)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_clarao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -67,7 +68,10 @@ func _ready() -> void:
 	add_child(_frasco)
 	Eventos.golpe_no_ar.connect(func(quem: Node3D) -> void:
 		var h := (quem as Frade).comando.heroi
-		var luz: Dictionary = h.arma()["golpe"]["rastro"]
+		if not (quem as Frade).golpe_de_agora.has("rastro"):  # atira: a luz é a da bola
+			_rastros[0].parar()
+			return
+		var luz: Dictionary = (quem as Frade).golpe_de_agora["rastro"]
 		if h.elemento_da_arma() != "":  # a luz do golpe é do elemento dele
 			luz = luz.duplicate()
 			luz["cor"] = Dados.tabela("elementos")["elementos"][h.elemento_da_arma()]["borda"]
@@ -121,6 +125,11 @@ func _ready() -> void:
 		_abrir_onda(quem.global_position, 1.7, 0.45, VIDA))
 	Eventos.esquivou.connect(func(quem: Node3D) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.1, 0)))
+	Eventos.bola_saiu.connect(func(onde: Vector3, cor: Color) -> void: _soltar("tiro", onde, cor))
+	Eventos.bola_rebentou.connect(func(onde: Vector3, raio: float, cor: Color) -> void:
+		_soltar("tiro", onde, cor)
+		if raio > 0.0:
+			_abrir_onda(onde, raio, 0.3, cor))
 	Eventos.estilhaco_pegou.connect(func(onde: Vector3, _r: Vector3) -> void:
 		_soltar("lascas", onde)
 		_soltar("clarao", onde))
@@ -161,7 +170,7 @@ func ensaiar(quem: Campones) -> void:
 	_elementos.ensaiar(onde)
 	_frasco.position = onde + Vector3(0, 1.0, 0)
 	_frasco.show()
-	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca()]:
+	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca(), BolaDoCajado.desenho_da_bola()]:
 		voa.position = onde + Vector3(0, 1.0, 0.5)
 		voa.set_meta("passageiro", true)
 		add_child(voa)
@@ -205,7 +214,7 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	var caiu := not ferido.vivo()
 	camera.tremer(float(_r["tremor_golpe_no_jogador" if no_jogador else ("tremor_queda" if caiu else "tremor_golpe")]))
 	var gelo := float(_r["congelar_queda_s" if caiu else "congelar_golpe_s"])
-	if quem is Lutador:
+	if quem is Lutador and (quem as Lutador).distancia(ferido) < 3.0:  # de longe, o golpe dele já acabou
 		(quem as Lutador).ator.congelar(gelo)
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
@@ -458,11 +467,14 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE) -> void:
 	t.tween_callback(_onda.hide)
 
 
-func _soltar(nome: String, onde: Vector3) -> void:
+## `cor` muda a tinta da nuvem inteira: só para as que têm uma cor de cada vez.
+func _soltar(nome: String, onde: Vector3, cor := Color.TRANSPARENT) -> void:
 	var par: Array = _nuvens[nome]
 	var n: CPUParticles3D = par.pop_front()
 	par.append(n)
 	n.global_position = onde
+	if cor.a > 0.0:
+		(n.material_override as StandardMaterial3D).albedo_color = cor
 	n.visible = true
 	n.restart()
 

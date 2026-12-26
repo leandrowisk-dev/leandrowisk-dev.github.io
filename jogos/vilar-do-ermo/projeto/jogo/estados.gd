@@ -56,7 +56,7 @@ func leva_mais_pct() -> float:
 func acertar(elemento: String, com: String) -> String:
 	if not (_r["elementos"] as Dictionary).has(elemento):
 		return ""
-	if com in ["golpe", "lamina_fria"]:
+	if com in ["golpe", "golpe_em_volta", "lamina_fria"]:
 		var a: Array = _acertos.get(elemento, [0, INF])
 		var n := int(a[0]) + 1 if float(a[1]) <= float(_r["acertos_em_s"]) else 1
 		_acertos[elemento] = [n, 0.0]

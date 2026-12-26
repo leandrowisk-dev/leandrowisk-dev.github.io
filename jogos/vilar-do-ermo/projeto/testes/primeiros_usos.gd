@@ -191,7 +191,7 @@ func _builds() -> void:
 			await _esperar(0.3)
 	for arma: Array in [["cajado", "fogo"], ["cajado", "frio"], ["pa", ""]]:
 		for vez in [1, 2]:
-			await _passo("Arma: %s %s" % arma, vez, func() -> void: _jogo.call("dar_arma", arma[0], arma[1], 1), 0.5)
+			await _passo("Arma: %s %s" % arma, vez, func() -> void: _jogo.call("dar_arma", arma[0], arma[1], 10), 0.5)
 			_quem = _por("cepo", 1.2)
 			for i in 2:
 				await _passo("Golpe %d com %s %s" % [i + 1, arma[0], arma[1]], vez, func() -> void: _f.pedir("atacar"), 1.3)
@@ -220,33 +220,23 @@ func _builds() -> void:
 
 func _pecas() -> void:
 	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
-		await _duas("Peça no chão: %s" % r, func() -> void: _p.despojos.largar(Itens.sortear(_p.sorte, 1, r), _f.position + Vector3(2, 0, -2)), 0.5)
-	for e: String in Dados.ficha(_f.ator.slug)["kits"]:
-		for n: String in Dados.ficha(_f.ator.slug)["kits"][e]:
-			if n == "0":
-				continue
+		await _duas("Peça no chão: %s" % r, func() -> void: _p.despojos.largar(Itens.sortear(_p.sorte, 10, r), _f.position + Vector3(2, 0, -2)), 0.5)
+	for e in Itens.ENCAIXES:
+		for id: String in Itens.familias(e):
 			for vez in [1, 2]:
-				await _passo("Veste %s %s" % [e, n], vez, func() -> void:
-					_p.heroi.equipado[e] = {"encaixe": e, "nivel": int(n), "raridade": "simples", "extras": {}}
+				await _passo("Veste %s: %s" % [e, id], vez, func() -> void:
+					_p.heroi.equipado[e] = Itens.feita(e, 10, id)
 					_p.heroi.mudou.emit(), 0.4)
 				_p.heroi.equipado.erase(e)
 				_p.heroi.mudou.emit()
 				await _esperar(0.3)
-	for k in Aquecimento.das_linhas() + [["b", "peito", 6], ["b", "arma", 6], ["b", "pes", 3]] as Array[Array]:
-		for vez in [1, 2]:
-			await _passo("Veste %s da linha %s, nível %d" % [k[1], k[0], k[2]], vez, func() -> void:
-				_p.heroi.equipado[k[1]] = {"encaixe": k[1], "nivel": k[2], "raridade": "simples", "extras": {}, "linha": k[0]}
-				_p.heroi.mudou.emit(), 0.4)
-			_p.heroi.equipado.erase(k[1])
-			_p.heroi.mudou.emit()
-			await _esperar(0.3)
 
 
 func _telas() -> void:
 	for qual: String in ["bolsa", "mapa", "pausar"]:
 		for vez in [1, 2]:
 			if qual == "bolsa":
-				_jogo.call("dar_peca", "peito", 2, "lavrado")
+				_jogo.call("dar_peca", "peito", 20, "lavrado")
 			await _passo("Abre %s" % qual, vez, func() -> void: _jogo.call("_escolher", qual), 0.7)
 			match qual:
 				"bolsa":
@@ -452,7 +442,7 @@ func _memoria() -> void:
 	_jogo.call("montar_pior_quadro")
 	await _esperar(4.0)
 	dizer.call("pior luta com Transbordo")
-	_jogo.call("vestir_kit", 6)
+	_jogo.call("mostrar_familias", "garras_do_abismo", "voz_do_abismo")
 	await _esperar(3.0)
 	dizer.call("pior luta, Venâncio cheio")
 	await _limpar()

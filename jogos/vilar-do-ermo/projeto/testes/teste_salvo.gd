@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 5, "versão gravada")
+		igual(int(cru["versao"]), 6, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -70,12 +70,12 @@ func teste_salvo_versao_1_leva_a_peca_ganha() -> void:
 	igual(Guardar.ler(), {}, "não há save do mundo")
 	igual(Guardar.situacao, Guardar.Situacao.VAZIO, "situação")
 	await _abrir({"cenario": true, "salvo": {}})
-	igual([j.heroi.nivel_vestido("peito"), j.heroi.nivel_vestido("arma")], [1, 0], "peito de couro, e só ele")
+	igual([j.heroi.poder_vestido("peito"), j.heroi.poder_vestido("arma")], [10, 0], "peito de couro, e só ele")
 	Guardar.gravar(j.to_dict())
 	await _fechar()
 	Dados.progresso = {"versao": 1}
 	await _abrir({"salvo": Guardar.ler()})
-	igual(j.heroi.nivel_vestido("peito"), 1, "continua depois de salvo no formato novo")
+	igual(j.heroi.poder_vestido("peito"), 10, "continua depois de salvo no formato novo")
 	await _fechar()
 	Dados.progresso = antes
 	_limpar()
@@ -155,8 +155,8 @@ func teste_salvo_campo_desconhecido_volta_para_o_arquivo() -> void:
 func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
 	var h := Heroi.new()
 	var de := {"nivel": 6, "pontos": 1, "nos": {"avancar": 3, "danca": 3, "ossos_fortes": 99, "voto_pira": 1, "voto_procissao": 1, "carga": 1, "cerco": 1},
-		"equipado": {"arma": {"encaixe": "arma", "nivel": 9, "raridade": "simples", "extras": {}}, "anel": {"encaixe": "anel", "nivel": 2, "raridade": "simples", "extras": {}}},
-		"bolsa": [{"encaixe": "pes", "nivel": 1, "raridade": "mitica", "extras": {}}, "lixo", {"encaixe": "pes", "nivel": 1, "raridade": "simples", "extras": {"brilho": 4}}]}
+		"equipado": {"arma": Itens.feita("arma", 90, "baculo"), "anel": Itens.feita("pes", 20, "aco_do_copista").merged({"encaixe": "anel"}, true)},
+		"bolsa": [Itens.feita("pes", 10, "aco_do_copista", "mitica"), "lixo", Itens.feita("pes", 10, "aco_do_copista", "simples", {"brilho": 4})]}
 	h.from_dict(de)
 	igual([h.nos, h.pontos], [{"avancar": 3, "ossos_fortes": 2, "voto_pira": 1, "carga": 1}, 1 + 3 + 97 + 1 + 1], "o que fica, e os pontos do que não existe, do que passa e do segundo Caminho")
 	igual([h.equipado.size(), h.bolsa.size(), h.guardadas.size()], [0, 1, 4], "vestidas, na bolsa, guardadas")
@@ -164,7 +164,7 @@ func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
 	var outro := Heroi.new()
 	outro.from_dict(JSON.parse_string(JSON.stringify(h.to_dict())))
 	igual([outro.guardadas.size(), outro.pontos], [4, h.pontos], "continuam guardadas, e o ponto não volta duas vezes")
-	outro.guardadas[0]["nivel"] = 3
+	outro.guardadas[0]["poder"] = 30
 	var terceiro := Heroi.new()
 	terceiro.from_dict(outro.to_dict())
 	igual([terceiro.bolsa.size(), terceiro.guardadas.size()], [2, 3], "a que o jogo passou a conhecer volta para a bolsa")

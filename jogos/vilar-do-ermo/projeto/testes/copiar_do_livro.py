@@ -93,6 +93,17 @@ p = regra["vida"]["pocao"]
 igual("poção", [p["cargas"], p["cura_pct"], p["volta_s"], p["entre_goles_s"]], [rec["pocao"][k] for k in ("cargas", "cura_pct", "volta_uma_a_cada_s", "entre_goles_s")])
 igual("erguer", [regra["erguer"]["sozinho"][k] for k in ("a_cada_s", "raio_m")], [rec["erguer"][k] for k in ("sozinho_a_cada_s", "raio_m")])
 pa = ler("necromante/armas.json")["itens"]["pa"]["golpe"]
+caj, dele = armas["cajado"], ler("necromante/armas.json")["itens"]["cajado"]["golpe"]
+igual("Cajado", [caj["golpe"]["alcance"], caj["golpe"]["alvos"], caj["combo"], caj["mana"], round(caj["golpe"]["livre_anim_s"] / caj["golpe"]["ritmo"], 2)], [dele["alcance_m"], dele["alvos"], dele["combo"], dele["mana"], dele["ciclo_s"]])
+fam, pecas = ler("familias.json", DADOS), ler("necromante/armaduras.json")["itens"]
+for f, x in fam["arma"].items():
+    dela = ler("necromante/armas.json")["itens"].get(f, {})
+    igual(f"família {f}", [x["nome"], x["tipo"] if x["cai"] else dela.get("tipo")], [dela.get("nome"), dela.get("tipo")])
+for f, x in fam["armadura"].items():
+    igual(f"armadura {f}", x["nome"], pecas.get(f, {}).get("nome"))
+tiro, cabo, lt, lc = caj["golpe"]["tiro"], caj["golpe"]["cabo"], ler("necromante/armas.json")["itens"]["cajado"]["tiro"], ler("necromante/armas.json")["itens"]["cajado"]["cabo"]
+igual("bola", [tiro[k] for k in ("alcance", "velocidade", "largura", "raio", "em_volta_vezes")], [dele["alcance_m"], *(lt[k] for k in ("velocidade_ms", "largura_m", "raio_m", "em_volta_vezes"))])
+igual("cabo", [cabo[k] for k in ("a_ate_m", "a_cada_s", "vezes", "alcance", "alvos", "empurra_m")], [lc[k] for k in ("a_ate_m", "a_cada_s", "vezes", "alcance_m", "alvos", "empurra_m")])
 igual("Pá", [armas["pa"]["golpe"]["alcance"], armas["pa"]["golpe"]["alvos"], armas["pa"]["combo"]], [pa["alcance_m"], pa["alvos"], pa["combo"]])
 el, est, c = ler("comum/jogo/elementos.json"), ler("comum/estados.json"), ler("comum/jogo/combate.json")
 igual("elementos", [elem[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")], [el[k] for k in ("preco", "acertos_do_golpe", "acertos_em_s", "materia")])
@@ -101,7 +112,9 @@ for e in elem["estados"]:
         igual(f"{e}.{k}", elem["estados"][e].get(k), est["itens"][e].get(k))
 igual("arma de elemento", elem["arma"]["chance"], ler("comum/elemento_da_arma.json")["chance"])
 igual("mana devolvida por segundo", [r["devolvida_por_s"], r["devolvida_media_s"]], [c["por_segundo"][k] for k in ("mana_devolvida_por_efeito", "media_da_mana_s")])
-igual("menos dano pelas passivas", comb["tetos"]["da_arvore"]["reducao_dano_pct"], c["tetos"]["passivas_reducao_pct"])
+igual("menos dano pelas passivas", comb["tetos"]["passivas"]["reducao_dano_pct"], c["tetos"]["passivas_reducao_pct"])
+igual("menos dano, com tudo", comb["tetos"]["campos"]["reducao_dano_pct"], c["tetos"]["reducao_dano_pct"])
+igual("cura por atributo", regra["vida"]["cura_por_item"]["teto_pct_por_s"], c["tetos"]["cura_por_atributo_pct_da_vida_por_s"])
 igual("crítico", [comb["critico"][k] for k in ("chance_base_pct", "dano_base_pct")], [c["critico"][k] for k in ("chance_base_pct", "dano_base_pct")])
 print("\n".join(erros) or "igual ao livro")
 sys.exit(bool(erros))

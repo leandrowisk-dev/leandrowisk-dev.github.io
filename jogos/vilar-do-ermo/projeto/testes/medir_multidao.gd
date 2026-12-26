@@ -20,7 +20,7 @@ func _ready() -> void:
 	var frade := Lutador.criar("venancio-cardo", Vector3.ZERO)
 	add_child(frade)
 	for encaixe: String in frade.ator.ficha["kits"]:
-		frade.ator.equipar(encaixe, 1)
+		frade.ator.equipar(encaixe, "1")
 	camera.alvo = frade
 	camera.saltar()
 	_ritmo.foco = frade

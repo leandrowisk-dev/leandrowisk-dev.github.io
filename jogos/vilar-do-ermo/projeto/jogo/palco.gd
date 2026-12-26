@@ -234,7 +234,7 @@ func tranqueira_perto(_de: Vector3, _ate: float) -> Dictionary:
 	return {}
 
 
-## O báculo não achou ninguém (pode ter batido em lenha).
+## O golpe não achou ninguém (pode ter batido em lenha).
 func golpe_no_vazio(_onde: Vector3) -> void:
 	pass
 
@@ -303,6 +303,10 @@ func desenterrar(_onde: Vector3, _de: Lutador) -> bool:
 
 
 func lancar_estilhaco(_de: Lutador, _regra: Dictionary, _critico: bool) -> void:
+	pass
+
+
+func atirar_bola(_de: Lutador, _golpe: Dictionary, _vezes: float, _critico: bool) -> void:
 	pass
 
 
