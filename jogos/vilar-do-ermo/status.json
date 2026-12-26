@@ -13,8 +13,9 @@
     },
     "programador": {
       "inicio": "2026-12-26T11:20:48+00:00",
-      "estado": "em_andamento",
-      "nota": "Itens lendários e a Ultimate Ofício de Trevas"
+      "estado": "concluido",
+      "nota": "Itens lendários, Livro de poderes e a Ultimate",
+      "fim": "2026-12-26T14:43:33+00:00"
     },
     "combate": {
       "inicio": "2026-12-26T02:21:38+00:00",
@@ -31,15 +32,20 @@
     "testador": {
       "inicio": "2026-12-26T10:38:22+00:00",
       "estado": "concluido",
-      "nota": "480 testes sem falha; loja, ferreiro e baú no ar",
-      "fim": "2026-12-26T11:15:35+00:00"
+      "nota": "526 testes sem falha; lendários e Ultimate no ar",
+      "fim": "2026-12-26T14:43:33+00:00"
     },
     "som": {
       "inicio": "2026-12-26T06:07:36+00:00",
       "estado": "concluido",
       "nota": "Música de calma, luta e chefe; falta ouvir em celular",
       "fim": "2026-12-26T06:33:42+00:00"
+    },
+    "arte": {
+      "inicio": "2026-12-26T14:43:33+00:00",
+      "estado": "em_andamento",
+      "nota": "Explosão da Ultimate mais forte, jogo mais leve"
     }
   },
-  "atualizado": "2026-12-26T11:20:48+00:00"
+  "atualizado": "2026-12-26T14:43:33+00:00"
 }
