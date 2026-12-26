@@ -9,13 +9,13 @@ Malha, pesos, UV e imagens são os aprovados: posições, normais, UV, ossos, pe
 | `idle-loop` | 1–70 | 2,30 | sim | 0 | não sabe estar parada: o peso vai para a esquerda dela no 14 e para a direita no 46, com o calcanhar do pé solto a levantar; a meio olha para a saída |
 | `walk-loop` | 1–27 | 0,87 | sim | **1,29 m/s** | pé D apoia no 1, pé E no 14; a mão E não larga a correia, a D balança a faca baixa |
 | `run-loop` | 1–17 | 0,53 | sim | **3,60 m/s** | pé D apoia do 1 ao 6, pé E do 9 ao 14; entre um e outro os dois pés estão no ar (7–8 e 15–16); a mão E bombeia, a D leva a faca baixa, com a ponta para a frente |
-| `attack` | 1–34 | 1,10 | não | 0 (pé D investe 36 cm e volta) | cai sobre o pé de trás e arma no **5 (0,13 s)**; **segura do 5 ao 10 (0,13 a 0,30 s)**; o pé D investe e a lâmina sobe de baixo, da direita dela para a esquerda; **acerta no 13 (0,40 s)**; salta para trás no 19 a 22 e fica em guarda; parada do 32 em diante |
+| `attack` | 1–38 | 1,23 | não | 0 (pé D investe 36 cm e volta) | cai sobre o pé de trás e arma no **5 (0,13 s)**; **segura do 5 ao 14 (0,13 a 0,43 s) a carregar cada vez mais**; o pé D investe e a lâmina sobe de baixo, da direita dela para a esquerda; **acerta no 17 (0,53 s)**; salta para trás no 23 a 26 e fica em guarda; parada do 36 em diante |
 | `hit` | 1–11 | 0,33 | não | 0 (recua 10 cm e volta) | peito e cabeça para trás e para a direita, **máximo no 4 (0,10 s)**; salta com os dois pés no 2 a 3; a mão E larga a correia |
 | `alert` | 1–30 | 0,97 | não | 0 | **a cabeça e os ombros saltam para ti até o 4 (0,10 s)**; pé D para trás e corpo a baixar; **posição de partida no 12 (0,37 s)**: peito quase deitado, cara levantada, faca pronta; segura até o 21 (0,67 s) a encolher a mola; volta |
 | `death` | 1–56 | 1,83 | não, segure o fim | 0 | o golpe vira-a (4); dois passos para trás a perder os pés; **a faca sai da mão no 12**, bate no chão no 22 e resvala até o 29; joelhos no chão no 20 a 21, mão E no 22 a 23; aguenta-se um terço de segundo; **tomba, com a cara no chão no 37 (1,20 s)**; parada do 45 em diante |
 
-- **Aviso do `attack`:** a pose armada tem o braço da faca aberto para trás e o esquerdo esticado para o alvo. Para segurar mais, pare no **8 (0,23 s)**.
-- **Dano do `attack`:** quadros **12 a 14**. A ponta da faca vai de 0,45 m atrás (armada, 9) a **1,12 m à frente no 13**, a 1,07 m de altura, e sobe a 1,5 m do lado esquerdo dela. A bacia avança 27 cm do 8 ao 13. Cancelável do 24 em diante.
+- **Aviso do `attack`:** a pose armada dura 0,30 s, com o braço da faca aberto para trás e o esquerdo esticado para o alvo. Não congela: a faca ainda recua 22 cm, o tronco torce mais e a bacia desce 2 cm. Para segurar mais, pare no **13 (0,40 s)**.
+- **Dano do `attack`:** quadros **16 a 18**. A ponta da faca vai de 0,56 m atrás (armada, 13) a **1,12 m à frente no 17**, a 1,02 m de altura, e sobe a 1,5 m do lado esquerdo dela. A bacia avança 27 cm do 14 ao 17. Cancelável do 28 em diante.
 - **`alert`:** do 12 em diante o jogo pode emendar em `run-loop`, com mistura de 0,10 a 0,15 s: é a pose de que ela arranca.
 - **`hit`:** muda o contorno, a 42° e contra o quadro 1, na leve: 57% de frente, 70 e 79% de lado, 62% de costas, 60% na diagonal, com o máximo no 4. A cabeça anda 40 cm.
 - **`idle-loop`:** a cabeça anda 72 mm de lado a lado, uns 6,5 px no jogo; o contorno muda 15 a 20%.
@@ -26,7 +26,7 @@ Malha, pesos, UV e imagens são os aprovados: posições, normais, UV, ossos, pe
 |---|---|
 | `walk-loop` | passos no 1 e no 14 |
 | `run-loop` | passos no 1 e no 9 |
-| `attack` | sola no 5; lâmina a cortar o ar no 11; golpe no 13; salto a pousar no 23 |
+| `attack` | sola no 5; lâmina a cortar o ar no 15; golpe no 17; salto a pousar no 27 |
 | `hit` | golpe no 2; pés no 4 |
 | `alert` | pés no 9 a 11 |
 | `death` | golpe no 2; joelhos no 20; faca no 22; corpo no 36; cabeça no 37 |
@@ -51,24 +51,32 @@ Passo por quadro (mm, entre parênteses o quadro):
 |---|---|---|---|---|---|
 | `walk-loop` | 5 | 79 | 106 | 31 | 8 |
 | `run-loop` | 18 | 130 | 152 | 125 | 19 |
-| `attack` | 96 (11) | 172 (10) | 190 (11) | 519 (11, no golpe) | 130 (11) |
+| `attack` | 102 (14) | 176 (14) | 190 (15) | 543 (15, no golpe) | 146 (14) |
 | `hit` | 52 | 78 | 72 | 250 (2) | 174 (2) |
 | `alert` | 46 | 89 | 101 | 72 | 113 (8) |
 | `death` | 100 (18) | 106 (18) | 100 (11) | 232 (2) | 197 (2) |
 
 Pouso no fim da `death` (mm entre o chão e o ponto mais baixo): cabelo −14, rosto 3, mão E 6, mão D 2, perna D 4, pé D 8, peito 20. A perna esquerda pousa em cima da direita: por isso o joelho e o pé E ficam a 128 e 66. A bainha da saia entra até 80 no chão ao tombar e fica 77 num canto, a capinha 37 e a trança 20. Não se vê.
 
-Braços (`comum/bracos.py`): dentro do alcance humano em todas as ações, menos um quadro do `attack`: o ombro direito gira 31° no 13 (limite 30), no golpe.
+Braços (`comum/bracos.py`): dentro do alcance humano em todas as ações. O golpe do `attack` chega a 26° de troca de giro por quadro (limite 30).
+
+Frente da bainha (`animacao.py bainha`), pior quadro, cheia / leve. Parada, a borda está a 109 / 110 mm à frente da canela e mede 100%:
+
+| Ação | Comprimento até | À frente do joelho ou da canela | Bico entre vizinhos |
+|---|---|---|---|
+| `run-loop` | 101 / 102% | 51 / 55 mm | 18 / 15 mm |
+| `walk-loop` | 90 / 89% | 66 / 60 mm | 20 / 17 mm |
+
+Na corrida a saia abana duas vezes por ciclo, uma por passo, 1,0 a 1,2 quadros depois da coxa que sobe. A bainha anda até 114 mm por quadro.
 
 ## Fraco ou simplificado
-- **`attack`, tempo:** com o acerto em 0,40 s, a pose armada dura 0,17 s. É o máximo sem o golpe virar um salto entre quadros.
 - **Costas do `attack` e do `alert`:** a faca lê-se menos; lê-se o corpo que baixa e as pontas da capinha.
 - **`run-loop`, pontas da capinha:** o Modelador pedia até 50° na direita. O troço de cima anda entre 45 e 53°, o de baixo dobra mais. Não achei avesso a mais nem pano no corpo.
 - **`death`, trança:** passa por cima do ombro no 32 a 36, depressa: até 31 cm num quadro. No 35 e no 36 passa à frente da cara.
 - **`death`, faca:** o voo é um arco calculado até o ponto de repouso, não uma simulação de choque.
-- **`run-loop`, saia:** quando o joelho empurra (6, 7 e 14), a bainha faz uma dobra funda e escura entre dois painéis, à frente. É pano sobre pano, sem perna a furar. Abaixo dos 42°, no 14, vê-se o interior da saia.
+- **`run-loop`, saia:** a frente não é simulada. Cada painel cai a prumo e a coxa empurra-o (`saia_assente`); o pano que sobraria à frente do joelho sobe, e a bainha encurta até 74% nesse ponto. Fazê-la dobrar no joelho pedia mais ossos. De lado, a frente fica redonda por cima da coxa.
 - **`death`, trança no 22 a 31:** pousa por cima do canudo e a ponta fica levantada.
-- **`attack`, trança:** roça o canudo até 13 mm, em 2 a 5 quadros.
+- **`attack`, trança:** roça o canudo até 11 mm, em 4 quadros.
 - **Saia:** a coxa de trás vê-se abaixo da bainha quando ela está ajoelhada ou deitada (`alert`, `death`).
 - Não há osso de olho: o olhar é a cabeça.
 
@@ -119,6 +127,7 @@ python3 $ANIM bracos $TRAB
 python3 $ANIM saltos $TRAB
 python3 $ANIM medir $TRAB
 python3 $ANIM contorno $TRAB hit
+python3 $ANIM bainha $TRAB run-loop walk-loop
 python3 $ANIM exportar $TRAB $MAPAS $DESTINO
 python3 $ANIM gifs $DESTINO $TMP_IMG
 python3 $ANIM imagens $DESTINO $TMP_IMG

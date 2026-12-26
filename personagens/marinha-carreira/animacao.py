@@ -520,6 +520,212 @@ def saia_por_fora(c, M, ciclo=False, folga=.010, custo=.3, liso=3., voltas=5, pe
     print("   saia por fora das pernas (mm, graus):", r)
 
 
+def saia_assente(c, M, prumo=4., atraso=1.5, frente=.040, voltas=44, segue=.62, onda_=2.5):
+    """A frente da saia de um ciclo rápido, sem simulação: cada painel cai a prumo (puxado `prumo` graus para trás pelo vento), a coxa que sobe empurra-o e ele
+    volta com `atraso` quadros. Proibido: perna a furar, borda mais de `frente` m além da perna mais avançada, borda mais comprida do que a parada, e bicos.
+    Quem cede é a altura da bainha (o pano amontoa-se na coxa). O painel de trás fica como veio."""
+    if RASCUNHO:
+        return
+    from mathutils.bvhtree import BVHTree
+    os_ = ["sec_saia_FE", "sec_saia_FD", "sec_saia_F"]
+    lado = {"sec_saia_FE": ("Left",), "sec_saia_FD": ("Right",), "sec_saia_F": ("Left", "Right")}
+    n, hp, I = len(M[P + "Hips"]) - 1, P + "Hips", c.idle()[0]
+    N = {o: x[:n] for o, x in M.items()}
+    H, Hi = N[hp], np.linalg.inv(N[hp])
+    esc = np.r_[np.radians([12., 6., 6.]), .012, .012, .012, .10]                # unidades de cada incógnita: giros, passos (m), altura
+    eixo = np.stack([A.nrm(c.m.cauda[o] - c.m.cab[o]) for o in os_])
+    J, K = len(os_), 7
+
+    def ossos(x):                                                                # (n, J, 7) em unidades -> matrizes no referencial das ancas
+        x = x * esc
+        g = np.linalg.norm(x[..., :3], axis=-1)
+        R = A.eixo_ang(np.where(g[..., None] > 1e-9, x[..., :3] / np.maximum(g, 1e-9)[..., None], [1., 0, 0]), np.degrees(g))
+        S = np.eye(3) + x[..., 6, None, None] * (eixo[:, :, None] * eixo[:, None, :])[None]
+        L = R @ S
+        G = np.zeros(L.shape[:2] + (4, 4))
+        G[..., :3, :3], G[..., 3, 3] = L, 1
+        cab = np.stack([c.m.cab[o] for o in os_])
+        G[..., :3, 3] = cab + x[..., 3:6] - np.einsum("tjab,jb->tja", L, cab)
+        return H[:, None] @ G
+    # para onde cada painel cai: a prumo, com o vento, ou na coxa de há `atraso` quadros
+    cox = {}
+    for l in A.LADOS:
+        d = tr(H[:, :3, :3]) @ N[P + l + "UpLeg"][:, :3, :3] @ A.nrm(c.m.cab[P + l + "Leg"] - c.m.cab[P + l + "UpLeg"])[:, None]
+        cox[l] = np.degrees(np.arctan2(-d[:, 1, 0], -d[:, 2, 0]))
+    chao = tr(H[:, :3, :3]) @ np.array([0, 0, -1.])
+    prum = np.degrees(np.arctan2(-chao[:, 1], -chao[:, 2]))
+    t_ = np.arange(n)
+    x0 = np.zeros((n, J, K))
+    for j, o in enumerate(os_):
+        rep = np.degrees(np.arctan2(-eixo[j, 1], -eixo[j, 2]))
+        a = np.mean([np.interp((t_ - atraso) % n, np.arange(n + 1), np.r_[cox[l], cox[l][:1]]) for l in lado[o]], 0)
+        solto = prum - prumo + onda_ * np.cos(2 * np.pi * (2 * t_ / n - .30))
+        alvo = np.logaddexp(solto / 6, (a * segue + 6) / 6) * 6
+        x0[:, j, 0] = -np.radians(alvo - rep) / esc[0]
+        x0[:, j, 6] = -.4
+    x0 = A.gauss(np.concatenate([x0, x0[:1]]), .8, True)[:n]
+    # a malha: pano adensado contra as pernas; e a borda, para o comprimento, o avanço e os bicos
+    dados = []
+    for m in (c.m, c.leve):
+        V, W, _ = m.densa(m.tris("saia"), 2 if m is c.m else 4)
+        io = [m.ossos.index(o) for o in os_]
+        k = W[:, io].sum(1) > .10
+        _, u = np.unique(np.round(V[k], 4), axis=0, return_index=True)
+        V, W = V[k][u], W[k][u]
+        arv = []
+        for p in ("calca_E", "calca_D", "atadura_E", "atadura_D", "saia_corpo"):
+            if p in m.peca:
+                f = m.tris(p)
+                v = np.unique(f)
+                mp = np.zeros(len(m.V), int)
+                mp[v] = np.arange(len(v))
+                Y = m.pele_lote(N, v)
+                arv.append([BVHTree.FromPolygons(Y[t].tolist(), mp[f].tolist()) for t in range(n)])
+        # vizinhos da mesma fiada: um painel não passa por cima do outro
+        vs = m.verts("saia")
+        X = m.V[vs]
+        az = np.degrees(np.arctan2(X[:, 0], -(X[:, 1] + .02)))
+        pares = []
+        for z0 in np.unique(np.round(X[:, 2] / .045)):
+            f_ = np.nonzero((np.round(X[:, 2] / .045) == z0) & (np.abs(az) < 95))[0]
+            f_ = f_[np.argsort(az[f_])]
+            for a_, i in enumerate(f_):
+                for k_ in f_[a_ + 1:]:
+                    if 7 < az[k_] - az[i] < 13:
+                        pares.append((vs[i], vs[k_]))
+                        break
+        pares = np.array(pares)
+        pares = pares[m.W[pares][:, :, io].sum((1, 2)) > .5]
+        zero = {**N, **{o: np.zeros((n, 4, 4)) for o in os_}}
+        rg = regua_da_bainha(m)
+        c0 = bainha_de(m, {o: v[:1] for o, v in I.items()}, rg)[0][0]
+        ib = rg["b"]
+        fs = m.tris("saia")
+        fs = fs[(m.V[fs][:, :, 1].mean(1) < .02) & (m.V[fs][:, :, 2].min(1) < .86)]
+        pn = m.densa(np.concatenate([m.tris(p) for p in ("calca_E", "calca_D", "atadura_E", "atadura_D") if p in m.peca]), 2)
+        up = np.unique(np.round(np.c_[pn[0], pn[1].argmax(1)], 4), axis=0, return_index=True)[1]
+        aq = np.degrees(np.arctan2(V[:, 0], -(V[:, 1] + .02)))
+        sai = A.nrm(np.c_[.7 * np.sin(np.radians(aq)), -np.cos(np.radians(aq)), 0 * aq + .15])
+        dados.append(dict(fs=fs, fv=m.V[fs], fw=m.W[fs][:, :, io], fF=m.pele_lote(zero, fs.reshape(-1)).reshape(n, len(fs), 3, 3), leg=m.pele_lote(N, V=pn[0][up], W=pn[1][up]), sai=np.einsum("tab,nb->tna", H[:, :3, :3], sai), frente=np.abs(aq) < 80, V=V, w=W[:, io], fixo=m.pele_lote(zero, V=V, W=W), arv=arv, Vb=m.V[ib], wb=m.W[ib][:, io], fb=m.pele_lote(zero, ib), cin=m.pele_lote(N, rg["t"]), rg=rg, c0=c0,
+                          av=m.pele_lote(N, rg["pernas"])[:, :, 1].min(1), e=m.V[pares[:, 1]] - m.V[pares[:, 0]], pa=[(m.V[i], m.W[i][:, io], m.pele_lote(zero, i)) for i in pares.T]))
+
+    def pele(G, V, w, fixo):
+        return fixo + np.einsum("nj,tjab,nb->tna", w, G, np.c_[V, np.ones(len(V))])[..., :3]
+
+    def fiada(G, d):
+        a, b = (pele(G, *u) for u in d["pa"])
+        e = np.einsum("tba,tnb->tna", H[:, :3, :3], b - a)                       # no referencial das ancas
+        l2 = np.linalg.norm(d["e"], axis=1)
+        t = d["e"] / l2[:, None]
+        ao = (e * t).sum(2)                                                      # ao longo da fiada: nunca se dobra sobre si
+        fora = np.linalg.norm(e - ao[..., None] * t, axis=2)                     # degrau entre vizinhos
+        sm = lambda u: np.logaddexp(0, u / .002) * .002  # noqa: E731
+        return np.concatenate([sm(.55 * l2 - ao) / .004, sm(fora - .9 * l2) / .008], 1) / math.sqrt(len(l2) / 60)
+
+    def borda(G, d):
+        B = pele(G, d["Vb"], d["wb"], d["fb"])
+        L = np.linalg.norm(B - d["cin"], axis=2)
+        k = bico_de(d["rg"], L) - bico_de(d["rg"], d["c0"][None])
+        sm = lambda u: np.logaddexp(0, u / .003) * .003  # noqa: E731
+        return np.concatenate([sm(d["av"][:, None] - frente - B[:, :, 1]) / .006, sm(L - d["c0"]) / .006, sm(d["c0"] * .66 - L) / .012, sm(k - .012) / .006], 1) / math.sqrt(len(d["Vb"]) / 100)
+    x, folga = x0.copy(), np.full(n, .014)
+    for v in range(voltas):
+        fura = np.zeros(n)
+        G = ossos(x)
+        plano = []
+        for d in dados:
+            Q = pele(G, d["V"], d["w"], d["fixo"])
+            for a in d["arv"]:
+                for t in range(n):
+                    for i, q in enumerate(Q[t].tolist()):
+                        h = a[t].find_nearest(q, .12)
+                        if h[0] is not None:
+                            q, nn, u = np.array(q), np.array(h[1]), d["sai"][t, i]
+                            f = nn @ (q - np.array(h[0]))
+                            if d["frente"][i] and nn @ u < .15:                   # atrás ou debaixo da perna: a saída é para a frente dela, não para trás
+                                o, f = q, 1.
+                                for _ in range(6):
+                                    h = a[t].ray_cast(o.tolist(), u.tolist(), .30)
+                                    if h[0] is None:
+                                        break
+                                    o = np.array(h[0]) + u * 1e-4
+                                    if np.array(h[1]) @ u > .15:
+                                        nn = np.array(h[1])
+                                        f = nn @ (q - np.array(h[0]))
+                            if f < folga[t]:
+                                plano.append((d["V"][i], d["w"][i], d["fixo"][t, i], t, nn, f, 1.))
+
+            # e ao contrário: a perna que aflora no meio de uma face do pano
+            nf = len(d["fs"])
+            S_ = pele(G, d["fv"].reshape(-1, 3), d["fw"].reshape(-1, J), d["fF"].reshape(n, -1, 3)).reshape(n, nf, 3, 3)
+            for t in range(n):
+                av = BVHTree.FromPolygons(S_[t].reshape(-1, 3).tolist(), np.arange(nf * 3).reshape(-1, 3).tolist())
+                u = A.nrm(H[t, :3, :3] @ np.array([0, -1., .15]))
+                for q in d["leg"][t].tolist():
+                    h = av.ray_cast(q, (-u).tolist(), .035)                      # pano logo atrás deste ponto da perna: furou
+                    if h[0] is not None and np.array(h[1]) @ u > .15:
+                        fura[t] = max(fura[t], h[3])
+                    if h[0] is None:
+                        h = av.ray_cast(q, u.tolist(), .005)                     # ou à frente, mas rente demais
+                        if h[0] is None:
+                            continue
+                    if np.array(h[1]) @ u < .15:
+                        continue
+                    a_, b_, c_ = S_[t, h[2]]
+                    w_ = np.linalg.lstsq(np.stack([a_, b_, c_], 1), np.array(h[0]), rcond=None)[0]
+                    nn = np.array(h[1])
+                    plano.append((w_ @ d["fv"][h[2]], w_ @ d["fw"][h[2]], w_ @ d["fF"][t, h[2]], t, nn, float(nn @ (np.array(h[0]) - np.array(q))) + .008, .35))
+
+        if v > 8 and v % 4 == 0:                                                 # onde ainda aflora, mais folga; e só aí
+            folga = np.minimum(folga + np.where(fura > .0005, .005, 0), .040)
+
+        def res(x):
+            G = ossos(x)
+            o = [np.concatenate([g_(G, d) for d in dados for g_ in (borda, fiada)], 1)]
+            o.append(((x - x0) * [.8, 1., 1., 1., 1., 1., .5]).reshape(n, -1))
+            o.append(((x[:, :2] - x[:, 2:]) * [.45, .3, .3, .5, .5, .5, .7]).reshape(n, -1))
+            return np.concatenate(o, 1)
+        R0 = res(x)
+        Jc = np.zeros(R0.shape + (J * K,))
+        eps = 1e-3
+        dG = []
+        for a in range(J * K):
+            y = x.copy()
+            y[:, a // K, a % K] += eps
+            Jc[..., a] = (res(y) - R0) / eps
+            dG.append((ossos(y)[:, a // K] - G[:, a // K]) / eps)
+        AtA, Atb = np.einsum("tra,trb->tab", Jc, Jc), np.einsum("tra,tr->ta", Jc, R0)
+        if plano:
+            Vp, wp, tp = np.stack([p[0] for p in plano]), np.stack([p[1] for p in plano]), np.array([p[3] for p in plano])
+            nn, f = np.stack([p[4] for p in plano]), np.array([p[5] for p in plano])
+            Vh = np.c_[Vp, np.ones(len(Vp))]
+            pp = np.array([p[6] for p in plano])
+            jp = np.stack([wp[:, a // K] * np.einsum("ia,iab,ib->i", nn, dG[a][tp][:, :3], Vh) for a in range(J * K)], 1) / .002 * pp[:, None]
+            rp = np.minimum(f - folga[tp], 0) / .002 * pp
+            for t in range(n):
+                k = tp == t
+                AtA[t] += jp[k].T @ jp[k] / 5
+                Atb[t] += jp[k].T @ rp[k] / 5
+        # liso no tempo, em anel
+        D = np.zeros((n, n))
+        for t in range(n):
+            D[t, [t, (t + 1) % n, (t - 1) % n]] = -2, 1, 1
+        S = 3.0 * D.T @ D
+        m_ = J * K
+        big = np.kron(S, np.eye(m_))
+        b = big @ x.reshape(-1) + Atb.reshape(-1)
+        for t in range(n):
+            big[t * m_:(t + 1) * m_, t * m_:(t + 1) * m_] += AtA[t] + np.eye(m_) * .3
+        dx = np.linalg.solve(big, -b).reshape(n, J, K)
+        x = x + np.clip(dx, -1.2, 1.2) * (1. if v < voltas - 8 else .6)
+    G = ossos(x)
+    for j, o in enumerate(os_):
+        M[o] = np.concatenate([G[:, j], G[:1, j]])
+    pior = min([p[5] for p in plano] or [0]) * 1000
+    print("   perna que aflora (mm)", (fura * 1000).round(1).tolist(), "folga (mm)", (folga * 1000).round().astype(int).tolist())
+    print(f"   saia assente: {len(plano)} pontos encostados, o pior a {pior:.1f} mm; painéis à frente (graus)", {o[9:]: np.degrees(-x[:, j, 0] * esc[0]).round().astype(int).tolist() for j, o in enumerate(os_)}, "altura", (1 + x[:, :, 6] * esc[6]).min(0).round(2).tolist())
+
+
 def fim(c, C, pernas=True, saia=None, corda_=None, entra=3, sai=8, sai_panos=6, **kw):
     if pernas:
         chega(c, C)
@@ -530,9 +736,11 @@ def fim(c, C, pernas=True, saia=None, corda_=None, entra=3, sai=8, sai_panos=6, 
     return M, rel
 
 
-def fim_ciclo(c, C, vento, rufla=None, saia=None, **kw):
+def fim_ciclo(c, C, vento, rufla=None, saia=None, assente=None, **kw):
     M, rel = c.ciclo(C, vento=np.tile([0, vento, 0.], (C.T, 1)), saia=LA | (saia or {}), **kw)
     saia_por_fora(c, M, ciclo=True)
+    if assente is not None:
+        saia_assente(c, M, **assente)
     cordas(c, M, ciclo=True, vento=np.array([0, vento, 0.]), rufla=rufla)
     return M, rel
 
@@ -633,7 +841,7 @@ def _pe_que_corre(C, k, fase, v, x0, D, chaves, fora):
 
 
 def correr(c):
-    """A ação dela: leve, comprida, tronco à frente e cabeça quieta. Cada pé toca 5 quadros e há 3 no ar; a esquerda bombeia, a direita leva a faca baixa com a ponta para a frente."""
+    """A ação dela: leve, comprida, tronco à frente e cabeça quieta. Cada pé toca 5 quadros e há 3 no ar; a esquerda bombeia, a direita leva a faca baixa com a ponta para a frente. A saia assenta na coxa que sobe (`saia_assente`)."""
     T = 17
     C, v = Canais(T, c.f.parado), VEL["run-loop"]
     ar = [(7, .465, .140, -76), (9, .360, .255, -92), (11, .040, .215, -56), (13, -.285, .120, -10), (14.7, -.385, .052, 7)]
@@ -656,34 +864,34 @@ def correr(c):
     C.braco = {"Left": esq, "Right": dir_}
     C.dedos = {"Left": [(1, "golpe")]}
     bate = lambda s: np.c_[z, z, 2.1 * s * k(1, .30) + .9 * k(2, .1)]  # noqa: E731                     as duas batem alternadas
-    return fim_ciclo(c, C, 3.6, saia=dict(ar=.86, veste=2.2 * np.ones(T)), rufla=dict(abre=1.75, E=bate(1), D=bate(-1), T=np.c_[1.6 * k(1, .4), z, z]))
+    return fim_ciclo(c, C, 3.6, saia=dict(ar=.86, veste=2.2 * np.ones(T)), assente={}, rufla=dict(abre=1.75, E=bate(1), D=bate(-1), T=np.c_[1.6 * k(1, .4), z, z]))
 
 
 def golpear(c):
-    """attack: cai logo sobre o pé de trás, torcida, com a faca aberta para trás e a mão esquerda a medir a distância; segura; o pé direito investe e a lâmina sobe de baixo, da direita para a esquerda. E salta logo para trás."""
-    T = 34
+    """attack: cai logo sobre o pé de trás, torcida, com a faca aberta para trás e a mão esquerda a medir a distância; segura do 5 ao 14 a carregar cada vez mais; o pé direito investe e a lâmina sobe de baixo, da direita para a esquerda. Acerta no 17 (0,53 s) e salta logo para trás."""
+    T = 38
     C = Canais(T, c.f.parado)
-    C.chaves("quadril", (1, None), (3, (-.030, .040, -.070)), (5, (-.045, .070, -.118)), (9.6, (-.048, .082, -.128)), (11.4, (-.020, -.050, -.100)), (13, (.0, -.185, -.085)), (15.5, (.012, -.205, -.092)), (18, (.008, -.170, -.080)), (21, (.0, -.060, .004)), (24, (-.006, .030, -.050)), (28, (-.006, .024, -.020)), (32, None), (T, None))
-    C.chaves("quadril_r", (1, None), (3, (6, 0, -10)), (5, (9, 0, -20)), (9.6, (10, 0, -23)), (11.4, (9, 0, -6)), (13, (9, 0, 13)), (16, (6, 0, 20)), (18.5, (5, 0, 17)), (24, (6, 0, 2)), (31, None), (T, None))
+    C.chaves("quadril", (1, None), (3, (-.030, .040, -.070)), (5, (-.045, .070, -.118)), (13.6, (-.052, .096, -.143)), (15.4, (-.020, -.050, -.100)), (17, (.0, -.185, -.085)), (19.5, (.012, -.205, -.092)), (22, (.008, -.170, -.080)), (25, (.0, -.060, .004)), (28, (-.006, .030, -.050)), (32, (-.006, .024, -.020)), (36, None), (T, None))
+    C.chaves("quadril_r", (1, None), (3, (6, 0, -10)), (5, (9, 0, -20)), (13.6, (11, 0, -26)), (15.4, (9, 0, -6)), (17, (9, 0, 13)), (20, (6, 0, 20)), (22.5, (5, 0, 17)), (28, (6, 0, 2)), (35, None), (T, None))
     for n, a, w in (("sp0", 1.0, 1.0), ("sp1", 1.0, 1.05), ("sp2", .8, .9)):
-        C.chaves(n, (1, None), (3, (5 * a, 0, -6 * w)), (5, (7 * a, 0, -11 * w)), (9.6, (7.5 * a, 0, -12.5 * w)), (11.6, (8 * a, 0, -3 * w)), (13, (7 * a, 0, 7.5 * w)), (16.4, (4 * a, 0, 11 * w)), (19, (3.5 * a, 0, 8 * w)), (25, (4.5 * a, 0, 0)), (32, None), (T, None))
-    C.chaves("pesc", (1, None), (3, (-4, 0, 9)), (5, (-6, 0, 21)), (9.6, (-6, 0, 23)), (11.6, (-7, 0, 5)), (13, (-7, 0, -13)), (16.4, (-4, 0, -19)), (19, (-4, 0, -15)), (25, (-4, 0, -2)), (32, None), (T, None))
-    C.chaves("cabeca", (1, None), (3, (-6, 0, 13)), (5, (-10, 0, 29)), (9.6, (-10, 0, 32)), (11.6, (-11, 0, 6)), (13, (-10, 0, -18)), (16.4, (-6, 0, -26)), (19, (-6, 0, -21)), (25, (-6, 0, -4)), (32, None), (T, None))
-    C.chaves("ombR", (1, None), (5, (0, 2, -12)), (9.6, (0, 2, -14)), (13, (0, -4, 14)), (16.5, (0, -4, 12)), (26, None), (T, None))
-    C.chaves("ombL", (1, None), (5, (0, 0, -8)), (9.6, (0, 0, -9)), (13, (0, 0, 8)), (17, (0, 0, 8)), (26, None), (T, None))
+        C.chaves(n, (1, None), (3, (5 * a, 0, -6 * w)), (5, (7 * a, 0, -11 * w)), (13.6, (8.2 * a, 0, -14 * w)), (15.6, (8 * a, 0, -3 * w)), (17, (7 * a, 0, 7.5 * w)), (20.4, (4 * a, 0, 11 * w)), (23, (3.5 * a, 0, 8 * w)), (29, (4.5 * a, 0, 0)), (36, None), (T, None))
+    C.chaves("pesc", (1, None), (3, (-4, 0, 9)), (5, (-6, 0, 21)), (13.6, (-7, 0, 25.5)), (15.6, (-7, 0, 5)), (17, (-7, 0, -13)), (20.4, (-4, 0, -19)), (23, (-4, 0, -15)), (29, (-4, 0, -2)), (36, None), (T, None))
+    C.chaves("cabeca", (1, None), (3, (-6, 0, 13)), (5, (-10, 0, 29)), (13.6, (-11, 0, 36.5)), (15.6, (-11, 0, 6)), (17, (-10, 0, -18)), (20.4, (-6, 0, -26)), (23, (-6, 0, -21)), (29, (-6, 0, -4)), (36, None), (T, None))
+    C.chaves("ombR", (1, None), (5, (0, 2, -12)), (13.6, (0, 2, -14)), (17, (0, -4, 14)), (20.5, (0, -4, 12)), (30, None), (T, None))
+    C.chaves("ombL", (1, None), (5, (0, 0, -8)), (13.6, (0, 0, -9)), (17, (0, 0, 8)), (21, (0, 0, 8)), (30, None), (T, None))
     (xl, yl), (xr, yr) = PARADO["peL"], PARADO["peR"]
-    C.chaves("peR", (1, None), (1.6, None), (4.6, (xr - .035, yr + .100)), (9.8, (xr - .035, yr + .100)), (13, (xr + .020, -.345)), (18, (xr + .020, -.345)), (23, None), (T, None))
-    C.chaves("altR", (1, 0), (1.6, 0), (3.1, .030), (4.6, 0), (9.8, 0), (11.5, .055), (13, 0), (18, 0), (20.4, .075), (23, 0), (T, 0))
-    C.chaves("girR", (1, None), (1.6, None), (4.6, 30), (9.8, 30), (13, 4), (18, 4), (23, None), (T, None))
-    C.chaves("incR", (1, 0), (9.6, 0), (10.6, -16), (12.4, 12), (13.6, 0), (17.4, 0), (18.6, -16), (22, -8), (24, 0), (T, 0))
+    C.chaves("peR", (1, None), (1.6, None), (4.6, (xr - .035, yr + .100)), (13.8, (xr - .035, yr + .100)), (17, (xr + .020, -.345)), (22, (xr + .020, -.345)), (27, None), (T, None))
+    C.chaves("altR", (1, 0), (1.6, 0), (3.1, .030), (4.6, 0), (13.8, 0), (15.5, .055), (17, 0), (22, 0), (24.4, .075), (27, 0), (T, 0))
+    C.chaves("girR", (1, None), (1.6, None), (4.6, 30), (13.8, 30), (17, 4), (22, 4), (27, None), (T, None))
+    C.chaves("incR", (1, 0), (13.6, 0), (14.6, -16), (16.4, 12), (17.6, 0), (21.4, 0), (22.6, -16), (26, -8), (28, 0), (T, 0))
     C.chaves("peL", (1, None), (T, None))
-    C.chaves("altL", (1, 0), (18.6, 0), (20.8, .050), (23.2, 0), (T, 0))
-    C.chaves("incL", (1, 0), (3, 0), (5, 0), (9.8, 0), (13, -36), (17, -38), (20, -22), (23.4, -6), (25, 0), (T, 0))
+    C.chaves("altL", (1, 0), (22.6, 0), (24.8, .050), (27.2, 0), (T, 0))
+    C.chaves("incL", (1, 0), (3, 0), (5, 0), (13.8, 0), (17, -36), (21, -38), (24, -22), (27.4, -6), (29, 0), (T, 0))
     C.braco = {
-        "Right": [(1, None), (5, (-8, 60, -30, 52, -60, 0, -20)), (9.8, (-14, 63, -32, 50, -62, 0, -22)), (11.4, (38, 42, -8, 34, -40, 0, -33)), (13, (100, 40, 0, 26, -18, 0, -38)), (15, (106, 0, 18, 34, 50, 0, -26)), (17.2, (108, -10, 18, 42, 70, 0, -22)),
-                  (19, (102, -8, 18, 50, 64, 0, -22)), (24, (30, 14, -2, 78, 0, 8, -36)), (31, None), (T, None)],
-        "Left": [(1, None), (5, (92, 74, 0, 48, 20, -30, 0)), (9.8, (96, 80, 0, 42, 22, -32, 0)), (13, (-6, 54, 6, 58, 0, 0, 0)), (18, (-8, 52, 6, 62, 0, 0, 0)), (24, (30, 22, 22, 96, -30, 16, -4)), (31, None), (T, None)]}
-    C.dedos = {"Left": [(1, "parada"), (4, "alerta"), (9.8, "alerta"), (13, "golpe"), (22, "golpe"), (28, "parada")]}
+        "Right": [(1, None), (5, (-8, 60, -30, 52, -60, 0, -20)), (13.8, (-19, 65, -33, 47, -64, 0, -24)), (15.4, (38, 42, -8, 34, -40, 0, -33)), (17, (94, 40, 0, 27, -18, 0, -38)), (18.2, (104, 20, 9, 28, 14, 0, -32)), (19.6, (108, 0, 18, 34, 50, 0, -26)), (21.2, (108, -10, 18, 42, 70, 0, -22)),
+                  (23, (102, -8, 18, 50, 64, 0, -22)), (28, (30, 14, -2, 78, 0, 8, -36)), (35, None), (T, None)],
+        "Left": [(1, None), (5, (92, 74, 0, 48, 20, -30, 0)), (13.8, (99, 83, 0, 37, 24, -34, 0)), (17, (-6, 54, 6, 58, 0, 0, 0)), (22, (-8, 52, 6, 62, 0, 0, 0)), (28, (30, 22, 22, 96, -30, 16, -4)), (35, None), (T, None)]}
+    C.dedos = {"Left": [(1, "parada"), (4, "alerta"), (13.8, "alerta"), (17, "golpe"), (26, "golpe"), (32, "parada")]}
     return fim(c, C, sai=7)
 
 
@@ -955,7 +1163,7 @@ FICHA = A.Ficha(
     acerto_idle=lambda c, M: cordas(c, M, ciclo=True, vento=np.c_[onda(70, (1, .5, .1)), .35 + onda(70, (1, .5, 0), (2, .3, .2)), np.zeros(70)]),
     sem_mao=lambda n, T: {"Left": np.ones(T), "Right": (np.arange(1, T + 1) >= 12) * 1.0 if n == "death" else np.zeros(T)},
     quadro={n: (2.0, (0, -.05, .82)) for n in ("idle-loop", "walk-loop", "hit")} | {"run-loop": (2.2, (0, .0, .80)), "attack": (2.4, (0, -.25, .85)), "alert": (2.3, (0, -.10, .70)), "death": (2.6, (-.05, -.35, .45))},
-    poses_rig=[("idle-loop", 14), ("idle-loop", 40), ("walk-loop", 1), ("run-loop", 1), ("run-loop", 4), ("run-loop", 7), ("attack", 8), ("attack", 13), ("attack", 17), ("hit", 4), ("alert", 13), ("death", 25), ("death", 56)],
+    poses_rig=[("idle-loop", 14), ("idle-loop", 40), ("walk-loop", 1), ("run-loop", 1), ("run-loop", 4), ("run-loop", 7), ("attack", 8), ("attack", 14), ("attack", 17), ("attack", 21), ("hit", 4), ("alert", 13), ("death", 25), ("death", 56)],
     saia=dict(cima=PE.SAIA, baixo=[], pano=["saia", "saia_avesso"], toca=SAIA, pernas=PERNAS, coxa=.090, joelho=.072, quadril=.115, folga=.012),
     medir=dict(apoios={}, arma=["faca"], pano=["saia", "saia_avesso", "capinha", "capinha_beira", "capinha_avesso", "capinha_nos", "tranca", "tranca_fio", "forro"], mao={"Left": ["mao_E"], "Right": ["mao_D"]}, sola={"Left": ["sapato_E"], "Right": ["sapato_D"]},
                corpo_todo=["cabeca", "cabelo", "mao_E", "mao_D", "manga_E", "manga_D", "saia_corpo", "saia_cintura", "saia", "capinha", "canudo", "calca_E", "calca_D", "sapato_E", "sapato_D"],
@@ -977,6 +1185,45 @@ def saltos(trab, nomes):
             t.append(f"{k} {d.max():.0f}@{d.argmax() + 1}")
         e = max(np.abs(M[o][0] - M[o][-1]).max() for o in M)
         print(f"[{n}] " + "  ".join(t) + f"  emenda {e * 1000:.3f}")
+
+
+def regua_da_bainha(m, meia=70.):
+    """O que é preciso para medir a frente da bainha: vértices da borda, a cintura por cima de cada um, a volta por azimute e as pernas."""
+    v = m.verts("saia")
+    X = m.V[v]
+    az = np.degrees(np.arctan2(X[:, 0], -(X[:, 1] + .02)))
+    b = v[(X[:, 2] < X[:, 2].min() + .055) & (np.abs(az) < meia)]
+    t = v[X[:, 2] > X[:, 2].max() - .02]
+    a = lambda w: np.degrees(np.arctan2(m.V[w][:, 0], -(m.V[w][:, 1] + .02)))  # noqa: E731
+    ab, at = a(b), a(t)
+    return dict(b=b, az=ab, t=t[np.abs(ab[:, None] - at[None]).argmin(1)], pernas=m.verts(*PERNAS))
+
+
+def bainha_de(m, M, r):
+    """Por quadro e por vértice da borda da frente: comprimento desde a cintura, avanço além da perna mais à frente (m) e altura."""
+    B, C_, L = m.pele_lote(M, r["b"]), m.pele_lote(M, r["t"]), m.pele_lote(M, r["pernas"])
+    return np.linalg.norm(B - C_, axis=2), L[:, :, 1].min(1)[:, None] - B[:, :, 1], B
+
+
+def bico_de(r, comp, abre=28.):
+    """Quanto cada ponto da borda passa da média dos vizinhos (graus de azimute)."""
+    d = np.abs(r["az"][:, None] - r["az"][None])
+    W = np.where((d < abre) & (d > 6), 1., 0)
+    return comp - comp @ (W / W.sum(1, keepdims=True)).T
+
+
+def bainha(trab, nomes):
+    """Frente da bainha contra a da parada: comprimento (%), quanto passa à frente do joelho ou da canela (mm) e bico (mm), por quadro."""
+    for v in ("cheia", "leve"):
+        m = A.Modelo(trab, v)
+        r = regua_da_bainha(m)
+        c0, f0, _ = (x[:1] for x in bainha_de(m, A.ler(trab, "idle-loop"), r))
+        print(f"parada ({v}): borda {f0.max() * 1000:.0f} mm à frente da perna")
+        for n in nomes or ("run-loop", "walk-loop"):
+            c1, f, _ = bainha_de(m, A.ler(trab, n), r)
+            k = bico_de(r, c1) - bico_de(r, c0)
+            i = lambda x: (x * 1000).round().astype(int).tolist()  # noqa: E731
+            print(f"[{n}] ({v})\n   comprimento até (%)", ((c1 / c0).max(1) * 100).round().astype(int).tolist(), "\n   comprimento de (%)", ((c1 / c0).min(1) * 100).round().astype(int).tolist(), "\n   à frente da perna (mm)", i(f.max(1)), "\n   bico (mm)", i(k.max(1)))
 
 
 def contorno(trab, nomes, escala=100):
@@ -1014,5 +1261,7 @@ if __name__ == "__main__":
         saltos(sys.argv[2], sys.argv[3:])
     elif sys.argv[1:2] == ["contorno"]:
         contorno(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1:2] == ["bainha"]:
+        bainha(sys.argv[2], sys.argv[3:])
     else:
         A.principal(FICHA, sys.argv[1:])
