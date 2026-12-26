@@ -11,9 +11,18 @@
 - 2026-12-24 — Design aprovado pelo Diretor, com boneco de volumes antes do modelo.
 - 2026-12-26 — Boneco da forma A (arco que anda) visto. O Estúdio de Jogos pede uma forma B, com braços. O usuário escolhe entre as duas; o modelo só começa depois.
 - 2026-12-26 — Forma B pronta (`conceito_b.png`, `escolha.jpg`). O Modelador, o Estúdio de Jogos e o Diretor recomendam a B. Espera a escolha do usuário.
+- 2026-12-26 — **O usuário recusou as duas formas:** "Eu não gostei do design do gole de ossos". A, B e o design antigo foram para `recusados/`. Começa concept art nova, do zero, com três propostas.
 
-## Se for a B
-- Mão com cara de punho fechado, mais pesada do que o pé, para o aviso no alto se ler.
-- Dizer a largura só de corpo e pernas: há passagens de 2,4 m; alvo até 2,2 m. A colisão é só dessa parte.
-- `stomp-loop` com os punhos: direito em 0,70 s, esquerdo em 2,20 s; dano em roda de 3 m a partir de onde o punho cai (1,20 m à frente).
-- Punho plantado 0,20 m mais afastado, para o contorno a 45° não virar mancha.
+## Concept art nova: o que vale para as três
+- Cabeça e olhos sempre visíveis. Lê-se esqueleto e ameaça à primeira vista.
+- Poucos ossos GRANDES e legíveis. Nada de tubo coberto de ossinhos, nem crânios em fila.
+- Vãos entre os ossos dos membros. Mãos e pés que se reconhecem.
+- Sem sangue; verde-água só na luz da magia.
+- Cerca de 3,5 m; corpo e pernas até 2,2 m de largura; golpe com o punho no chão; legível pequeno, na câmera de 42°.
+- O vão para passar por baixo deixou de ser obrigatório.
+- Modelo só depois da escolha do usuário.
+
+### Propostas
+1. **Colosso de costelas:** bruto curvado, caixa torácica enorme e aberta com a luz presa dentro, crânio grande e baixo entre os ombros, braços compridos com garras.
+2. **Besta de ossos:** crânio de animal com chifres, corpo pesado apoiado nos punhos, espinha com pontas.
+3. **Rei dos mortos:** gigante de pé, feito de esqueletos entrelaçados, restos de mortalha, coroa de costelas.

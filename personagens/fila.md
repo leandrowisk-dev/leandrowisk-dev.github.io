@@ -62,7 +62,7 @@ Ordem combinada com o Estúdio de Jogos (2026-12-24):
 5. **Varinha** (tiros mágicos rápidos, numa mão; **ele escolheu a forma A, osso torcido; em modelo**) e **Grimório** (reforça lacaios e magias): **ele escolheu o Grimório B, "Livro proibido"**, que vai ao modelo depois da Varinha. Rolo dos mortos, Candeia e Relicário continuam, na outra mão, também com conceito primeiro. A Raspadeira saiu.
    **Grimório, proposta dos dois estúdios (falta o usuário ver):** o livro que ele já traz à cintura, aberto na mão; os seis níveis são encadernações. Na prancha vão duas ideias, essa e um livro maior e diferente. Esconder o da cintura pede um segundo `corpo` sem livro, corrente e fita (os pesos são partilhados com a saia: encolher ossos não serve; a saia por baixo está inteira). Precisa de ações próprias.
 6. Gigante do Ossário (até 25 mil triângulos).
-   Os itens 3, 4 e 6 já estão desenhados: `venancio-cardo/kits/design-armas-novas.md` e `gigante-do-ossario/design.md`.
+   Os itens 3, 4 e 6 já estão desenhados: `venancio-cardo/kits/design-armas-novas.md`; o Gigante (6) está sendo redesenhado do zero.
 7. Cavaleiro da Morte (era Capitão sem Paga), a segunda classe. As outras vêm depois, uma por vez.
 
 **Classes e armas fechadas pelo usuário (2026-12-25).** Pessoas e histórias aprovadas ficam; muda o nome da classe.

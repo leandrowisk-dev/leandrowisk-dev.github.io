@@ -1,14 +1,14 @@
 {
   "etapas": {
     "designer": {
-      "inicio": "2026-12-26T19:00:35+00:00",
+      "inicio": "2026-12-26T20:31:24+00:00",
       "estado": "em_andamento",
-      "nota": "A ou B: esperando a escolha"
+      "nota": "Três desenhos novos, do zero"
     },
     "modelador": {
       "inicio": "2026-12-26T18:27:22+00:00",
       "estado": "pendente",
-      "nota": "Duas formas prontas; falta escolher A ou B"
+      "nota": "Espera a escolha do desenho"
     },
     "diretor": {
       "inicio": "2026-12-26T18:27:22+00:00",
@@ -23,5 +23,5 @@
       "nota": "Vem do livro de magias"
     }
   },
-  "atualizado": "2026-12-26T19:00:35+00:00"
+  "atualizado": "2026-12-26T20:31:24+00:00"
 }
