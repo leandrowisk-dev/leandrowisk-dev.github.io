@@ -8,7 +8,7 @@ signal subiu(nivel: int)
 
 const FATIA := 2
 ## Campos que a passiva diz sem gaveta (os outros vêm em `arvore` ou `soma`).
-const SOLTOS: Array[String] = ["critico_chance_pct"]
+const SOLTOS: Array[String] = ["critico_chance_pct", "critico_dano_pct"]
 
 var nivel := 1
 var xp := 0
@@ -27,6 +27,8 @@ var ouro := 0
 var ferro := 0
 ## O Livro de poderes: {poder: a melhor sorte já vista}. Entra ao desmanchar uma Lendária ou ao gravar por cima dela, e nunca se gasta.
 var livro: Dictionary = {}
+## Os tipos de arma que já lhe passaram pelas mãos.
+var armas_vistas: Array[String] = []
 ## Cidades que já eram dele antes de haver Lendárias: cada uma ainda lhe deve uma escolha, no Santuário do mosteiro.
 var a_escolher: Array[String] = []
 ## Fração de moeda que ainda não fez uma: 2 x 1,3 por queda acaba por dar a conta certa.
@@ -96,7 +98,10 @@ func arma() -> Dictionary:
 ## O elemento do golpe: o da peça, senão o do tipo de arma. Vazio = osso.
 func elemento_da_arma() -> String:
 	var da_peca: String = equipado["arma"].get("elemento", "") if equipado.has("arma") else ""
-	return da_peca if da_peca != "" else arma()["elemento"]
+	var do_tipo: String = arma()["elemento"]
+	if da_peca == "" and do_tipo != "" and regra_do_caminho().has("atravessa"):  # Mão Fria: até o Tenebrário sopra gelo
+		return "frio"
+	return da_peca if da_peca != "" else do_tipo
 
 
 # --- números ---
@@ -233,6 +238,19 @@ func tem_guarda() -> bool:
 ## Quanta mana o golpe que acerta enche.
 func mana_do_golpe() -> float:
 	return float(arma()["mana"]) * float(regra_do_caminho().get("golpe_gera_vezes", 1.0)) * vezes("geracao_de_mana_pct")
+
+
+## O que ele soma aos estados que põe: linhas de Duração e as passivas de cada um.
+func nos_estados(id: String) -> Dictionary:
+	var fere := id in ["queimadura", "sangramento"]
+	var mais := {"dura_vezes": vezes("duracao_pct")}
+	if fere:
+		mais["vezes"] = 1.0 + da_passiva("lume_que_dura" if id == "queimadura" else "lasca_fina", id + "_pct") / 100.0
+	if id == "sangramento" and cheio("lasca_fina"):
+		mais["pilha"] = int(Arvore.item("lasca_fina")["efeito"]["no_ultimo"]["pilha"])
+	if id == "congelamento":
+		mais["mais_s"] = da_passiva("gelo_grosso", "congelamento_s")
+	return mais
 
 
 # --- experiência ---
@@ -437,6 +455,20 @@ func levar(habilidade: String, i: int) -> bool:
 	return true
 
 
+## Quantas habilidades de ferir ele leva: com muitas, cada uma demora mais a voltar.
+func quantas_de_ferir() -> int:
+	return abertas().filter(de_ferir).size()
+
+
+static func de_ferir(habilidade: String) -> bool:
+	return Arvore.existe(habilidade) and Arvore.item(habilidade)["tipo"] == "habilidade" and "fere" in Arvore.item(habilidade).get("papel", [])
+
+
+func demora_a_mais(habilidade: String) -> float:
+	var v: Array = Dados.tabela("combate")["muitas_de_ferir"]["recarga_vezes"]
+	return float(v[mini(quantas_de_ferir(), v.size() - 1)]) if de_ferir(habilidade) else 1.0
+
+
 ## A barra sem habilidade que ele já não tem.
 func _barra_da_classe() -> void:
 	var da_classe_: Array = (_c["espacos"] as Array).map(func(e: Dictionary) -> String: return e["habilidade"])
@@ -496,18 +528,34 @@ func _da_habilidade(id: String) -> bool:
 	return habilidades().has(Poderes.de(id)["muda"])
 
 
+## Ou mexe num tipo de arma, e só trabalha com ela na mão?
+func _da_arma(id: String) -> bool:
+	return Dados.tabela("armas").has(Poderes.de(id)["muda"])
+
+
+## Já lhe passou pelas mãos uma arma deste tipo?
+func ja_viu_arma(tipo: String) -> bool:
+	return tipo in armas_vistas
+
+
 ## O nível dele já abre o que o poder muda.
 func abre_o_poder(id: String) -> bool:
+	if _da_arma(id):
+		return ja_viu_arma(Poderes.de(id)["muda"])
 	return not _da_habilidade(id) or nivel >= int(habilidades()[Poderes.de(id)["muda"]]["nivel"])
 
 
 ## O poder trabalha agora: o que ele muda está na barra.
 func serve_o_poder(id: String) -> bool:
+	if _da_arma(id):
+		return equipado.has("arma") and Itens.tipo(equipado["arma"]) == Poderes.de(id)["muda"]
 	return not _da_habilidade(id) or Poderes.de(id)["muda"] in abertas()
 
 
 ## O que falta para o poder trabalhar, em palavras. "" = nada.
 func porque_dorme(id: String) -> String:
+	if _da_arma(id) and not serve_o_poder(id):
+		return "Dorme: só com um %s na mão" % Dados.tabela("armas")[Poderes.de(id)["muda"]]["nome"]
 	return "" if serve_o_poder(id) else "Dorme: %s não está na barra" % habilidades()[Poderes.de(id)["muda"]]["nome"]
 
 
@@ -528,6 +576,9 @@ func poderes_vestidos() -> Dictionary:
 
 ## Liga no registro os poderes vestidos que servem à barra e desliga os outros. O que não mudou fica como está: o relógio dele não recomeça.
 func ligar_poderes() -> void:
+	for i: Dictionary in equipado.values() + bolsa + bau:
+		if i["encaixe"] == "arma" and Itens.tipo(i) not in armas_vistas:
+			armas_vistas.append(Itens.tipo(i))
 	var quer := {}
 	var tem := poderes_vestidos()
 	for id: String in tem:
@@ -703,7 +754,7 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "a_escolher": a_escolher.duplicate()}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -728,6 +779,7 @@ func from_dict(d: Dictionary) -> void:
 	for id: Variant in d.get("livro", {}):
 		if Poderes.existe(id) and (d["livro"][id] is float or d["livro"][id] is int):
 			livro[id] = clampf(float(d["livro"][id]), 0.0, 1.0)
+	armas_vistas.assign((d.get("armas_vistas", []) as Array).filter(func(x: Variant) -> bool: return x is String and Dados.tabela("armas").has(x)))
 	a_escolher.assign((d.get("a_escolher", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	_repor_nos(d.get("nos", {}))
 	ouro = clampi(int(d.get("ouro", 0)), 0, int(_o["maximo"]))

@@ -1213,6 +1213,77 @@ func montar_roda(quantos: int, lacaios_de_pe: int) -> void:
 		dar_exercito(lacaios_de_pe)
 
 
+## Gente parada em leque à frente dele, a `longe` metros, com vida para aguentar a foto. O último está sem arma e foge.
+func montar_leque(quantos: int, longe: float, graus: float) -> void:
+	for i in int(quantos):
+		var a := deg_to_rad(-graus / 2.0 + graus * i / maxf(quantos - 1, 1))
+		_boneco(["ajudante", "vizinha", "restolha"][i % 3], partida.frade.position + Vector3(sin(a), 0, -cos(a)) * (longe + 0.8 * (i % 2)))
+		(partida.camponeses[-1] as Campones).vida_maxima = 900
+		(partida.camponeses[-1] as Campones).vida = 900
+	partida.frade.olhar_para(partida.frade.position + Vector3(0, 0, -3))
+
+
+## Escreve os nós e põe estas habilidades na barra, por esta ordem.
+func levar(quais: Array, nos_dela: Array) -> void:
+	escrever_nos(quais + nos_dela)
+	for i in quais.size():
+		partida.heroi.levar(quais[i], i)
+	(partida.frade as Frade).mana = partida.frade.mana_maxima
+	(partida.frade as Frade).avisar_mana()
+
+
+## Outra vez já: sem recarga e com a mana cheia.
+func repor_tudo() -> void:
+	for h: String in (partida.frade as Frade).recargas.keys():
+		(partida.frade as Frade).recargas[h] = 0.0
+		Eventos.recarga_mudou.emit(h, 0.0)
+	(partida.frade as Frade).mana = partida.frade.mana_maxima
+	(partida.frade as Frade).avisar_mana()
+
+
+func alguem_lento() -> bool:
+	return alguem_com("lentidao")
+
+
+func alguem_arde() -> bool:
+	return alguem_com("queimadura")
+
+
+func alguem_gelado() -> bool:
+	return alguem_com("congelamento")
+
+
+func alguem_sangra() -> bool:
+	return alguem_com("sangramento")
+
+
+## O Apagar está à vista agora.
+func apagou() -> bool:
+	return efeitos.quantas("apaga") > 0
+
+
+func acender_na_arma(n: int) -> void:
+	(partida.frade as Frade).por_velas(int(n))
+
+
+func velas_na_arma() -> int:
+	return (partida.frade as Frade).velas_acesas
+
+
+func velas_cravadas() -> int:
+	return partida.meu.velas.size()
+
+
+## O gelo de todos parte agora, como por um Estalar.
+func partir_o_gelo() -> void:
+	for c: Campones in partida.camponeses.duplicate():
+		if c.congelado():
+			var antes := c.antes_do_golpe()
+			c.apanhar(30, partida.frade, "", "estalar")
+			partida.depois_do_golpe(c, antes, partida.meu, partida.frade, "", "estalar", false)
+			return
+
+
 # --- eventos ---
 
 ## Começa este já, sem esperar a vez ("transbordo", "nevoeiro", "lumes").
@@ -1532,6 +1603,11 @@ func zerar_progresso() -> void:
 ## Uma Lendária com este poder, na bolsa.
 func dar_poder(id: String, encaixe: String, sorte: float) -> void:
 	partida.heroi.guardar(Poderes.por(Itens.sortear(partida.sorte, 20, "raro", encaixe).merged({"raridade": "lendario"}, true), id, sorte))
+
+
+## Veste a peça que entrou por último na bolsa.
+func vestir_a_ultima() -> void:
+	partida.heroi.vestir(partida.heroi.bolsa.size() - 1)
 
 
 func por_no_livro(quais: Array) -> void:

@@ -6,6 +6,8 @@ extends LaminaFria
 const OSSO := Color(0.97, 0.94, 0.82)
 const LUZ := Color(0.36, 1.0, 0.76)
 var _desenho: MeshInstance3D
+## Já é a que volta: não volta outra vez.
+var _volta := false
 static var _lasca: ArrayMesh
 static var _cor: StandardMaterial3D
 
@@ -54,6 +56,22 @@ static func desenho_da_lasca() -> MeshInstance3D:
 	return no
 
 
+## Vai e volta: do fim do caminho corre para ele e fere outra vez, com menos força.
+func _ao_parar() -> void:
+	if _volta or not _regra.has("volta_dano_vezes") or not is_instance_valid(de) or not de.vivo():
+		return
+	var d := de.position - position
+	d.y = 0.0
+	if d.length() < 0.8:
+		return
+	var l := Estilhaco.novo(_palco, de, _regra.merged({"dano_vezes": _vezes * float(_regra["volta_dano_vezes"]), "alcance": d.length()}, true), _critico)
+	l._volta = true
+	l.rumo = d.normalized()
+	l.position = position
+	l.rotation.y = atan2(d.x, d.z)
+	_palco.add_child(l)
+
+
 ## O rasto cresce com o caminho andado: ao sair da mão não aparece às costas dele.
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -72,6 +90,9 @@ func _pegar(c: Campones) -> bool:
 	var parte := float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else 1.0
 	var base := float(de.comando.heroi.da_classe()["dano_base"]) * _vezes * parte
 	Eventos.estilhaco_pegou.emit(c.global_position + Vector3(0, ALTURA, 0), rumo)
-	var saiu := de.comando.critico_em(c, _critico)
-	de.ferir_com(c, de.comando.habilidade_em(c, base, saiu), _elemento, _regra["id"], saiu)
+	var antes := c.vida
+	var saiu := de.comando.critico_em(c, _critico, _regra["id"])
+	de.ferir_com(c, de.comando.habilidade_em(c, base, saiu, _elemento), _elemento, _regra["id"], saiu)
+	if _regra.has("cravada_s") and c.vivo() and not _volta:
+		c.cravar(roundi((antes - c.vida) * float(_regra["detona_parte"])), float(_regra["cravada_s"]))
 	return pegos.size() >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

@@ -47,6 +47,34 @@
     "bracos"
    ]
   },
+  "dano_de_fogo_pct": {
+   "nome": "Dano de fogo",
+   "texto": "+{v}% de dano de fogo",
+   "casas": 0,
+   "faixa": [
+    4,
+    8
+   ],
+   "sai_em": [
+    "arma",
+    "cabeca",
+    "bracos"
+   ]
+  },
+  "dano_de_frio_pct": {
+   "nome": "Dano de frio",
+   "texto": "+{v}% de dano de frio",
+   "casas": 0,
+   "faixa": [
+    4,
+    8
+   ],
+   "sai_em": [
+    "arma",
+    "cabeca",
+    "bracos"
+   ]
+  },
   "critico_chance_pct": {
    "nome": "Chance de crítico",
    "texto": "+{v}% de chance de crítico",
@@ -80,6 +108,33 @@
    "faixa": [
     2.5,
     3.4
+   ],
+   "sai_em": [
+    "arma",
+    "bracos"
+   ]
+  },
+  "em_vulneravel_pct": {
+   "nome": "Dano em Vulnerável",
+   "texto": "+{v}% de dano em quem está Vulnerável",
+   "casas": 0,
+   "faixa": [
+    5,
+    9
+   ],
+   "sai_em": [
+    "arma",
+    "bracos",
+    "pes"
+   ]
+  },
+  "area_pct": {
+   "nome": "Área",
+   "texto": "+{v}% de área",
+   "casas": 0,
+   "faixa": [
+    3,
+    5
    ],
    "sai_em": [
     "arma",
@@ -235,6 +290,19 @@
     5.6
    ],
    "sai_em": [
+    "pes"
+   ]
+  },
+  "duracao_pct": {
+   "nome": "Duração",
+   "texto": "+{v}% de duração dos efeitos",
+   "casas": 0,
+   "faixa": [
+    4,
+    7
+   ],
+   "sai_em": [
+    "cabeca",
     "pes"
    ]
   },
@@ -399,7 +467,11 @@
      "lacaio_dano_pct",
      "critico_chance_pct",
      "critico_dano_pct",
-     "velocidade_ataque_pct"
+     "velocidade_ataque_pct",
+     "dano_de_fogo_pct",
+     "dano_de_frio_pct",
+     "em_vulneravel_pct",
+     "area_pct"
     ]
    },
    "defesa": {
@@ -430,7 +502,8 @@
      "recarga_pct",
      "velocidade_ao_andar_pct",
      "cura_da_pocao_pct",
-     "xp_e_ouro_pct"
+     "xp_e_ouro_pct",
+     "duracao_pct"
     ]
    }
   },

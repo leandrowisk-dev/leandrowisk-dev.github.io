@@ -71,10 +71,10 @@ func durante(nome: String, sim: bool) -> void:
 
 
 ## Bônus dos efeitos de sempre, como fontes da conta.
-func fontes(campo: String) -> Array[Dictionary]:
+func fontes(campo: String, contexto := {}) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	for l in ligados:
-		if l["efeito"]["quando"] == "sempre" and _vale(l, {}):
+		if l["efeito"]["quando"] == "sempre" and _vale(l, contexto):
 			for p: Dictionary in l["efeito"]["faz"]:
 				if p.has("muda") and p["muda"]["campo"] == campo:
 					saida.append(Conta.fonte("poder", float(p["muda"]["pct"]), l["efeito"].get("tipo", "")))
@@ -97,7 +97,7 @@ func valem(verbo: String) -> Array[Dictionary]:
 
 
 ## Algo aconteceu na luta. `contexto`: com, habilidade, alvo, onde, dano (o do golpe que o causou), estava (o que o alvo tinha: "vulneravel",
-## "lamina_presa"...), sem_apanhar_s.
+## "lamina_presa"...), sem_apanhar_s, pegou (quantos), pegos (quem), quem (o lacaio que se ergueu), corpo_a_m (a que distância há um corpo).
 func aconteceu(quando: String, contexto: Dictionary = {}) -> void:
 	for l in ligados.duplicate():
 		var e: Dictionary = l["efeito"]
@@ -123,6 +123,8 @@ func _vale(l: Dictionary, contexto: Dictionary) -> bool:
 		return false
 	if se.has("alvo") and not (se["alvo"] as Array).any(func(a: String) -> bool: return a in contexto.get("estava", [])) \
 			or se.has("sem_apanhar_s") and float(contexto.get("sem_apanhar_s", 0.0)) < float(se["sem_apanhar_s"]):
+		return false
+	if se.has("pegou") and int(contexto.get("pegou", 0)) < int(se["pegou"]) or se.has("corpo_a_m") and float(contexto.get("corpo_a_m", INF)) > float(se["corpo_a_m"]):
 		return false
 	if se.has("n_seguidos"):  # por último: só conta o que passou nas outras
 		if float(l["desde"]) > float(se.get("entre_eles_s", INF)):

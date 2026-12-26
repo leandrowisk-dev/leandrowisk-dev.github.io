@@ -8,6 +8,8 @@ const NO_ULTIMO := {
 	"brasa_guardada": "o gole que passa do máximo vira escudo, até 20.",
 	"pano_grosso": "o primeiro golpe de cada luta não o faz tropeçar.",
 	"ossos_fortes": "quem acaba de se erguer leva metade do dano por 3 s.",
+	"lasca_fina": "a pessoa pode ter 4 feridas abertas, e não 3.",
+	"lume_que_dura": "quem cai a arder acende 1 vizinho a até 2 m.",
 	"fio_novo": "lacaio que derruba alguém bate de novo sem pausa.",
 }
 const TIPOS := {"habilidade": "Habilidade", "ultimate": "Ultimate: tem botão próprio, fora da barra", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização: só uma"}
@@ -27,6 +29,8 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 				saida.append(["Grau %d: %s." % [g + 1, Classe.diz(h, g)], false])
 			var recarga := roundi(float((h["por_grau"] as Dictionary).get("recarga_s", [h["recarga_s"]])[mini(maxi(g, 1) - 1, 2 if h["por_grau"].has("recarga_s") else 0)]))
 			saida.append([("Recarga %d s. " % recarga if recarga > 0 else "Sem recarga. ") + ("Custa %d de mana." % int(h["mana"]) if int(h["mana"]) > 0 else "Sem custo de mana."), false])
+			if heroi.demora_a_mais(id) > 1.0:
+				saida.append(["Você leva %d habilidades de ferir: cada uma demora %d%% mais a voltar." % [heroi.quantas_de_ferir(), roundi((heroi.demora_a_mais(id) - 1.0) * 100.0)], false])
 			if h.has("teto_por_uso_pct"):
 				saida.append(["Tira até %d%% da vida de um chefe por uso. Nada encurta a recarga." % int(h["teto_por_uso_pct"]["chefe"]), false])
 		"caminho":
@@ -34,7 +38,7 @@ static func do_no(heroi: Heroi, id: String) -> Array[Array]:
 			saida.append(["Você perde: %s." % i["custa"], false])
 			saida.append([String(i["como_se_joga"]) + ".", false])
 		_:
-			saida.append([String(i["texto"]) + (" por grau." if int(i["graus"]) > 1 else "."), true])
+			saida.append([String(i["texto"]) + (" por grau." if int(i["graus"]) > 1 and not i.get("por_extenso", false) else "."), true])
 			if NO_ULTIMO.has(id):
 				saida.append(["No último grau: " + NO_ULTIMO[id], false])
 			if i.has("de"):

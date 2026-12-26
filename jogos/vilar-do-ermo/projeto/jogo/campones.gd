@@ -426,6 +426,8 @@ func golpeando() -> bool:
 
 ## Um vizinho caiu por perto.
 func ver_queda(onde: Vector3) -> void:
+	if estado == Estado.FOGE:  # já não luta: recuar punha-o outra vez na luta, e fora do grupo ninguém o fere
+		return
 	# sem exército em pé, ninguém tem medo dele; e há quem nunca recue
 	if partida.sem_exercito() or not ficha.get("recua", true) or _mandado > 0.0:
 		return
@@ -464,6 +466,7 @@ func receber_ordem(segundos: float, pausa: float) -> void:
 func fugir(segundos: float) -> void:
 	partida.vez.soltar(self)
 	remove_from_group(GRUPO)
+	estados.limpar()
 	ator.soltar()
 	estado = Estado.FOGE
 	_t = segundos
@@ -478,18 +481,23 @@ func parar() -> void:
 
 func morrer() -> void:
 	partida.vez.soltar(self)
+	estava_ao_cair = como_esta()
+	ardia_com = estados.golpe_da_queima()
 	estados.limpar()
+	_cravada = {}
 	super()
 	caiu.emit(self)
 	partida.queda_na_vila(self)
 
 
 func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
+	if estado == Estado.FOGE:  # largou a arma: nada o atinge
+		return false
 	var na_lamina := descoberto() or de_costas()
 	var na_guarda := coberto()
 	var antes := vida
 	if elemento != "":
-		quanto = maxi(roundi(quanto * Estados.vezes(elemento, tipo)), 1)
+		quanto = maxi(roundi(quanto * Estados.vezes(elemento, tipo, com)), 1)
 	if not super(quanto, de, elemento, com):
 		return false
 	partida.dano_na_vila(antes - vida, de)
@@ -517,7 +525,7 @@ func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
 
 ## O primeiro golpe da Carga derruba o passo de quem é gente comum, mesmo vindo de um lacaio.
 func levar_a_carga() -> void:
-	if vivo() and na_luta() and not atordoado() and not de_elite() and _imune_tropeco <= 0.0 and estado != Estado.TROPECA:
+	if vivo() and na_luta() and not estados.parado() and not de_elite() and _imune_tropeco <= 0.0 and estado != Estado.TROPECA:
 		tropecar()
 
 
@@ -526,14 +534,25 @@ func provocar(segundos: float) -> void:
 
 
 ## Um elemento, uma pancada ou uma cova o deixa assim. `golpe` = o dano que trouxe o estado. Devolve se pegou.
-func por_estado(id: String, golpe := 0, de: Lutador = null, dura := 0.0) -> bool:
-	if not vivo() or estado in [Estado.ENTRA, Estado.FOGE] or correndo() or not estados.por(id, golpe, dura):
+func por_estado(id: String, golpe := 0, de: Lutador = null, dura := 0.0, lento_pct := 0.0) -> bool:
+	if not vivo() or estado in [Estado.ENTRA, Estado.FOGE] or correndo():
+		return false
+	var estava_no_gelo := congelado()
+	var ja_atordoado := atordoado()
+	var mais := partida.comando_de(de).heroi.nos_estados(id) if de else {}
+	if lento_pct > 0.0:
+		mais["lento"] = lento_pct / 100.0
+	if not estados.por(id, golpe, dura, mais):
 		return false
 	if de:
 		_quem_queimou = de
 	_ajustar_o_passo()
-	if estados.esta("atordoamento"):
+	if estava_no_gelo and not congelado():
+		_soltar_do_gelo()
+	if atordoado() and (not ja_atordoado or id == "atordoamento"):  # no chefe, qualquer trava que encha a barra
 		_atordoar(estados.resta("atordoamento"))
+	elif id == "congelamento":
+		_congelar(estados.resta("congelamento"))
 	Eventos.estado_pegou.emit(self, id)
 	return true
 
@@ -546,6 +565,84 @@ func _atordoar(segundos: float) -> void:
 	estado = Estado.TROPECA
 	_recuar_depois = false
 	agir("hit", ator.duracao_de("hit") / segundos)
+
+
+## No gelo: a pose para a meio de um passo atrás, e só volta quando ele acaba ou parte.
+func _congelar(segundos: float) -> void:
+	if estado == Estado.INVESTE:
+		_largar_a_investida()
+	partida.vez.soltar(self)
+	estado = Estado.TROPECA
+	_recuar_depois = false
+	var g: Dictionary = Dados.tabela("elementos")["pose_no_gelo"]
+	agir("hit", float(g["ritmo"]))
+	ator.segurar(float(g["em_anim_s"]), maxf(segundos - ator.duracao_de("hit") / float(g["ritmo"]), 0.05))
+
+
+func _soltar_do_gelo() -> void:
+	if vivo() and estado == Estado.TROPECA:
+		ator.soltar()
+		_cercar()
+
+
+## O gelo parte: acaba o estado e ele tropeça. Os cacos são da `Luta`. Devolve se partiu.
+func partir_o_gelo() -> bool:
+	if congelado():
+		estados.tirar("congelamento")
+		if vivo() and not parado:
+			tropecar()
+	elif vivo() or "congelamento" not in estava_ao_cair:
+		return false
+	if _gelo_partiu > 0.0:
+		return false
+	_gelo_partiu = float(Dados.tabela("elementos")["gelo_parte"]["a_cada_s"])
+	return true
+
+
+## O que é preciso lembrar dele para saber o que o golpe fez.
+func antes_do_golpe() -> Dictionary:
+	return {"vida": vida, "gelo": congelado(), "lasca": tem_lasca()}
+
+
+## Todo crítico de osso, e a lasca, abrem uma ferida.
+func sangrar(tirou: int, de: Lutador) -> void:
+	if tirou > 0 and (cabe < 0 or not de_elite()):
+		por_estado("sangramento", tirou, de)
+
+
+## A chama apaga-se de uma vez. Devolve quanto ainda lhe ia tirar.
+func apagar_se() -> float:
+	var resto := estados.resto_da_queima()
+	estados.tirar("queimadura")
+	return resto
+
+
+## A lasca fica nele: o próximo Estalar ou crítico arranca-a.
+func cravar(dano_dela: int, segundos: float) -> void:
+	_cravada = {"dano": maxi(dano_dela, 1), "resta": segundos}
+
+
+func tem_lasca() -> bool:
+	return not _cravada.is_empty()
+
+
+## Tira a lasca. Devolve o dano dela, ou 0.
+func arrancar_lasca() -> int:
+	var d := int(_cravada.get("dano", 0))
+	_cravada = {}
+	return d
+
+
+## Podia levar agora um crítico certo de quem aproveita o que ele tem? Uma vez a cada tanto.
+func acerto_certo(com: String) -> bool:
+	if _certo_s > 0.0:
+		return false
+	var c: Dictionary = Dados.tabela("elementos")["critico_certo"]
+	for id: String in estados.ids():
+		if c.has(id) and com in (c[id] as Array):
+			_certo_s = float(c["a_cada_s"])
+			return true
+	return false
 
 
 ## Mão que marca: os lacaios batem mais nele por um tempo. A mais forte manda.
@@ -575,10 +672,21 @@ func atordoado() -> bool:
 	return estados.esta("atordoamento")
 
 
+func congelado() -> bool:
+	return estados.esta("congelamento")
+
+
 func leva_mais_pct() -> float:
 	return estados.leva_mais_pct()
 
 
+## O que tinha quando caiu, e o golpe que o pôs a arder (0 = não ardia).
+var estava_ao_cair: Array[String] = []
+var ardia_com := 0
+var _cravada: Dictionary = {}
+## Quanto falta para o gelo dele poder partir em cacos outra vez, e para outro crítico certo.
+var _gelo_partiu := 0.0
+var _certo_s := 0.0
 var _quem_queimou: Lutador
 var _marca := 0.0
 var _marca_s := 0.0
@@ -597,10 +705,17 @@ func _ajustar_o_passo() -> void:
 func _passar_os_estados(delta: float) -> void:
 	provocado = maxf(provocado - delta, 0.0)
 	_marca_s = maxf(_marca_s - delta, 0.0)
+	_gelo_partiu = maxf(_gelo_partiu - delta, 0.0)
+	_certo_s = maxf(_certo_s - delta, 0.0)
+	if not _cravada.is_empty():
+		_cravada["resta"] = float(_cravada["resta"]) - delta
+		if float(_cravada["resta"]) <= 0.0:
+			_cravada = {}
 	if estados.vazio():
 		estados.passo(delta)
 		return
-	var tira := estados.passo(delta)
+	var sangra := estados.esta("sangramento")
+	var tira := estados.passo(delta, a_mexer())
 	_ajustar_o_passo()
 	if tira <= 0:
 		return
@@ -608,12 +723,20 @@ func _passar_os_estados(delta: float) -> void:
 	vida = maxi(vida - tira, 0)
 	var de := _quem_queimou if is_instance_valid(_quem_queimou) else null
 	partida.dano_na_vila(antes - vida, de)
-	Eventos.queimou.emit(self, antes - vida)
+	if sangra:
+		Eventos.sangrou.emit(self, antes - vida)
+	else:
+		Eventos.queimou.emit(self, antes - vida)
 	if vida == 0:
 		ultimo_golpe_de = de
-		ultimo_elemento = "fogo"
-		ultimo_com = "queima"
+		ultimo_elemento = "" if sangra else "fogo"
+		ultimo_com = "sangue" if sangra else "queima"
 		morrer()
+
+
+## Corre ou golpeia: a ferida abre mais.
+func a_mexer() -> bool:
+	return golpeando() or estado == Estado.INVESTE or not preso() and direcao.length() > float(Dados.tabela("elementos")["correr_a_partir_de"])
 
 
 func _medir(quanto: int, _de: Lutador) -> int:
@@ -634,7 +757,7 @@ func _medir_solto(quanto: int) -> int:
 func _deve_tropecar() -> bool:
 	if estado == Estado.INVESTE:  # tiro não para quem já vem
 		return false
-	if atordoado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
+	if estados.parado() or ultimo_com in ["golpe_em_volta", "oficio_de_trevas"]:  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
 		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
 		return false
@@ -645,6 +768,8 @@ func _deve_tropecar() -> bool:
 
 
 func tropecar() -> void:
+	if estado == Estado.FOGE:
+		return
 	_imune_tropeco = float(ficha["imunidade_tropeco_s"])
 	partida.vez.soltar(self)
 	estado = Estado.TROPECA

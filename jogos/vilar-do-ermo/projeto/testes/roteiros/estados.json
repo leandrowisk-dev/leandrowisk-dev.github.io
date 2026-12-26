@@ -1,0 +1,13 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "dar_niveis", "com": [8]},
+  {"chamar": "ir_para_quarteirao", "com": ["casal_do_souto", 0]},
+  {"espera": 0.2, "chamar": "montar_leque", "com": [4, 2.2, 100]},
+  {"espera": 0.4, "chamar": "por_estados", "com": ["queimadura", "sangramento"]},
+  {"espera": 0.4, "foto": "1-queimadura-e-sangramento"},
+  {"chamar": "por_estados", "com": ["congelamento", "sangramento"]},
+  {"espera": 0.4, "foto": "2-congelamento-e-sangramento"},
+  {"espera": 1.0, "chamar": "por_estados", "com": ["queimadura", "lentidao"]},
+  {"espera": 0.3, "foto": "3-fogo-e-frio"},
+  {"espera": 0.1, "fim": true}
+]

@@ -6,6 +6,11 @@ var acao := ""
 var cor := Estilo.TEXTO
 var aceso := true
 var _tremor := 0.0
+## Porque não valeu ("Ninguém arde"), por um segundo e pouco.
+var _porque := ""
+var _porque_s := 0.0
+## Atacar com o Tenebrário: quantas das sete estão acesas. -1 = outra arma.
+var _na_arma := 0
 var _afundo := 0.0
 var _dedo := -1
 var _apertado := 0.0
@@ -22,6 +27,7 @@ var _usos := [false, false]
 ## A Ultimate: anel em volta, os segundos ao meio, velas acesas durante a contagem. Morrer não lhe zera a recarga.
 var _da_ultimate := false
 var _velas := 0
+var _de_frio := false
 var _de_quantas := 0
 var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
 
@@ -49,6 +55,15 @@ func _ready() -> void:
 	Eventos.recusou.connect(func(a: String) -> void:
 		if a == acao or acao == "corpo" and a in ["erguer", "colher"]:
 			_tremor = 0.32)
+	Eventos.recusou_porque.connect(func(a: String, diz: String) -> void:
+		if a == acao:
+			_porque = diz
+			_porque_s = 1.4)
+	if acao == "atacar":
+		Eventos.velas_da_arma.connect(func(q: Node3D, acesas: int) -> void:
+			_na_arma = acesas
+			_de_frio = q is Frade and (q as Frade).comando.heroi.elemento_da_arma() == "frio"
+			queue_redraw())
 	Eventos.recarga_comecou.connect(func(qual: String, segundos: float) -> void:
 		if qual == acao:
 			_recarga = segundos
@@ -162,6 +177,9 @@ func _process(delta: float) -> void:
 		if _apertado >= _segurar_s:
 			_colheu = true
 			Eventos.botao_apertado.emit("colher")
+	if _porque_s > 0.0:
+		_porque_s -= delta
+		queue_redraw()
 	_tremor = maxf(_tremor - delta, 0.0)
 	scale = Vector2.ONE * (1.0 - 0.09 * _afundo)
 	rotation = 0.09 * sin(_tremor * 60.0) * _tremor / 0.32
@@ -191,6 +209,18 @@ func _draw() -> void:
 		var onde := Vector2(0, meio.y + 6.0 * u)
 		draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, 10, Color(0.03, 0.03, 0.04, 0.95))
 		draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, Estilo.TEXTO)
+	if _na_arma > 0:  # sete velas em volta do Atacar: acesas todas, o golpe seguinte apaga-as
+		var quais: Array[PackedVector2Array] = []
+		var tintas: Array[Color] = []
+		for i in 7:
+			quais.append(Estilo.chama(meio + Vector2.UP.rotated((i - 3) * 0.36) * (size.x / 2.0 + 3.0 * u), (9.0 if _na_arma < 7 else 12.0) * u))
+			tintas.append((Estilo.MANA.lightened(0.45) if _de_frio else Caras.COR_DA_ULTIMATE) if i < _na_arma else Color(0.16, 0.15, 0.16))
+		_chamas(quais, tintas)
+	if _porque_s > 0.0:
+		var letras := get_theme_default_font()
+		var ali := Vector2(-40.0, -8.0)
+		draw_string_outline(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, 10, Color(0.03, 0.03, 0.04, 0.95))
+		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, Color(1.0, 0.72, 0.28))
 	if _brilho > 0.0:
 		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(cor, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:

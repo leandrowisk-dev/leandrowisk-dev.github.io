@@ -165,7 +165,7 @@ func _pensar() -> Vector3:
 	if alvo == null:
 		return _seguir()
 	var de_longe := frade.atira() or frade.lanca()
-	if frade.distancia(alvo) <= (frade.ate_onde_bate() * 0.9 if de_longe and frade.ve(alvo) else 1.55):
+	if frade.distancia(alvo) <= (frade.ate_onde_bate() * 0.9 if de_longe and frade.ve(alvo) else maxf(1.55, frade.alcance * 0.72)):
 		if de_longe or frade.no_cone(alvo, -0.2) or frade.distancia(alvo) < 0.9:
 			if _pensa_golpe > 0.0:
 				_pensa_golpe -= PENSA
@@ -230,6 +230,9 @@ func _querer_habilidade() -> String:
 	if dela != "" and f.pode_usar(dela) and f.vida > f.vida_maxima * 0.4 \
 			and (perto.filter(func(c: Campones) -> bool: return f.distancia(c) < 5.0).size() >= 4 or perto.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and f.distancia(c) < 5.0)):
 		return dela
+	var das_novas := _querer_frio_ou_brasa(f, perto, chefe)
+	if das_novas != "":
+		return das_novas
 	var regra := f.comando.heroi.regra_do_caminho()
 	if regra.has("corpo_a_ate_m") or f.pode_usar("cova_antiga"):
 		var da_terra := _querer_estourar(f, perto, chefe)
@@ -247,6 +250,22 @@ func _querer_habilidade() -> String:
 			var pega := partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and l.distancia(c) < 3.0)
 			if pega.size() >= 3 or pega.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.descoberto()):
 				return "estalar"
+	return ""
+
+
+## Apagar com três ou mais a arder (com todos, se são menos); a Vela no começo da luta; o Sopro em quem está à frente, dois ou mais, ou um chefe.
+func _querer_frio_ou_brasa(f: Frade, perto: Array, chefe: bool) -> String:
+	if f.pode_usar("apagar"):
+		var ardem := partida.quem_arde(float(f.regra_de("apagar")["raio_m"]), f).size()
+		if ardem >= mini(3, perto.size()):
+			return "apagar"
+	if f.pode_usar("vela_posta") and partida.comando_de(f).velas.size() < 2 and (perto.size() >= 2 or chefe) and f.distancia(_mais_perto()) < 7.0:
+		return "vela_posta"
+	if f.pode_usar("sopro"):
+		var ate := float(f.regra_de("sopro")["alcance"])
+		var pega := perto.filter(func(c: Campones) -> bool: return f.distancia(c) < ate - 0.6).size()
+		if pega >= 2 or chefe and pega >= 1:
+			return "sopro"
 	return ""
 
 

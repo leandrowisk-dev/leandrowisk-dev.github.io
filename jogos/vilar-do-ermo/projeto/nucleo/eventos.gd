@@ -41,6 +41,8 @@ signal abate_deu_mana(de: Vector3, quanto: int)
 ## O que dá para fazer agora: a tela apaga os botões que não servem.
 signal opcoes_mudaram(erguer: bool, colher: bool)
 signal recusou(acao: String)
+## Porque o botão não valeu, em duas palavras.
+signal recusou_porque(acao: String, diz: String)
 signal golpe_no_ar(quem: Node3D)
 signal lacaio_golpeou(quem: Node3D)
 signal habilidade_saiu(nome: String, onde: Vector3)
@@ -57,6 +59,19 @@ signal recarga_comecou(nome: String, segundos: float)
 signal recarga_mudou(nome: String, falta: float)
 ## A recarga acabou na tela.
 signal habilidade_pronta(nome: String)
+signal sopro_saiu(quem: Node3D, alcance: float, cone: float)
+## Uma vela cravada (`VelaPosta`): acendeu, atirou uma chama, tombou (raio 0 = só se apagou).
+signal vela_cravada(vela: RefCounted)
+signal vela_atirou(de: Vector3, em: Vector3)
+signal vela_tombou(vela: RefCounted, raio: float)
+## As chamas de várias pessoas saem delas de uma vez.
+signal chamas_apagadas(onde: Array[Vector3], para: Vector3)
+## O chão que o Estalar deixou a arder.
+signal chao_ardeu(onde: Vector3, raio: float, segundos: float)
+## O Tenebrário: quantas velas tem acesas na mão, e as sete sopradas de uma vez.
+signal fagulhou(quem: Node3D, elemento: String)
+signal velas_da_arma(quem: Node3D, acesas: int)
+signal tenebrario_soprou(quem: Node3D, raio: float, em_frente: bool)
 signal trevas_acenderam(quem: Node3D, velas: int)
 signal vela_apagou(onde: Vector3, restam: int, raio: float)
 signal trevas_calaram(segundos: float)
@@ -67,6 +82,9 @@ signal exercito_avancou(onde: Vector3, raio: float, segundos: float)
 signal critico(alvo: Node3D)
 signal estado_pegou(alvo: Node3D, estado: String)
 signal queimou(alvo: Node3D, quanto: int)
+signal sangrou(alvo: Node3D, quanto: int)
+## O gelo de alguém partiu-se: os cacos correm até `raio`.
+signal gelo_partiu(onde: Vector3, raio: float)
 signal pira_acendeu(onde: Vector3, raio: float)
 signal cova_abriu(onde: Vector3)
 signal lamina_saiu(lamina: Node3D)

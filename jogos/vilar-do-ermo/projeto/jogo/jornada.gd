@@ -801,6 +801,7 @@ func _tomar(c: Conquista) -> void:
 	var id := c.planta.id
 	despojos.recolher_o_chao()
 	(frade as Frade).largar_as_trevas()
+	meu.apagar_o_chao()
 	if not c.retomada.is_empty():
 		_retomar(c)
 		return
@@ -1123,6 +1124,7 @@ func _chegar(id: String) -> void:
 ## Leva o Venâncio e o exército para um ponto. Quem ficou para trás volta a dormir.
 func levar_para(onde: Vector3) -> void:
 	despojos.recolher_o_chao()
+	meu.apagar_o_chao()
 	for b in _todos_os_bandos():
 		if b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO] and b.posto.distance_to(onde) > 24.0:
 			b.dormir_de_novo()

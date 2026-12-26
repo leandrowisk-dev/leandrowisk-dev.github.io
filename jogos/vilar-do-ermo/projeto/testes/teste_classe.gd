@@ -39,7 +39,7 @@ func teste_toda_habilidade_a_mostra_tem_verbo_texto_e_animacao() -> void:
 		confere(verbos.contains("\"%s\":" % h["faz"]), "%s: o verbo %s não existe" % [id, h["faz"]])
 		for g in 3:
 			confere(not Classe.diz(h, g).contains("{"), "%s: sobrou campo no texto: %s" % [id, Classe.diz(h, g)])
-	igual(Classe.diz(c["habilidades"]["estalar"], 1), "Um lacaio estoura: 30 de dano em 3.3 m", "texto de antes")
+	igual(Classe.diz(c["habilidades"]["estalar"], 1), "Um lacaio estoura: 30 de dano em 3,3 m", "texto de antes")
 
 
 ## Uma classe inventada, com outro nome de habilidade no mesmo verbo: o jogo a usa sem mudar código.

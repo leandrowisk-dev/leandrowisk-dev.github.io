@@ -55,9 +55,9 @@ func _um_lacaio(d: Vector3) -> Lacaio:
 # --- os dados ---
 
 func teste_todos_tem_efeito_valido_numero_na_faixa_e_texto() -> void:
-	igual(Poderes.itens().size(), 10, "poderes que o jogo já sabe fazer")
+	igual(Poderes.itens().size(), 23, "poderes que o jogo já sabe fazer")
 	for id: String in Poderes.itens():
-		confere(Poderes.de(id)["muda"] not in ["sopro", "apagar", "vela", "tenebrario"], "%s mexe no que ainda não há" % id)
+		confere(not id.begins_with("rubrica"), "%s pede uma tela que ainda não há" % id)
 		confere(not Poderes.de(id).has("conta"), "%s trouxe a conta do simulador" % id)
 		var faixa := Poderes._faixa(id)
 		for sorte: float in [0.0, 0.37, 1.0]:
@@ -65,7 +65,7 @@ func teste_todos_tem_efeito_valido_numero_na_faixa_e_texto() -> void:
 			var n := Poderes.numero(id, sorte)
 			confere(n >= minf(faixa[2], faixa[3]) and n <= maxf(faixa[2], faixa[3]), "%s: %s fora de %s" % [id, n, faixa])
 			confere(not Poderes.texto(id, sorte).contains("{") and Poderes.texto(id, sorte, true).contains(" a "), Poderes.texto(id, sorte, true))
-		igual([Poderes.numero(id, 0.0), Poderes.numero(id, 1.0)], [faixa[2], faixa[3]], "%s: pior e melhor" % id)
+		confere(is_equal_approx(Poderes.numero(id, 0.0), faixa[2]) and is_equal_approx(Poderes.numero(id, 1.0), faixa[3]), "%s: pior e melhor" % id)
 	igual(Poderes.texto("estouro_em_cadeia", 0.5, true), "Quem cai pelo Estalar também estoura: 50% (40 a 60) do dano, a 2 m, um salto só", "o número da peça e a faixa")
 	igual(Poderes.texto("osso_que_volta", 1.0), "O lacaio estalado se ergue de novo em 3 s, uma vez a cada 10 s", "segundos")
 	igual(Poderes.texto("fila_sem_fim", 0.0), "Cada queda tira 0,8 s da recarga do Cortejo", "com fração")

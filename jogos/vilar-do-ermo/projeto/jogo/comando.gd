@@ -34,6 +34,18 @@ var mana_devolvida := Torneira.new(float(heroi.da_classe()["recurso"]["devolvida
 var cura_de_item := Torneira.new(float(Dados.tabela("regras")["vida"]["cura_por_item"]["media_s"]))
 ## O Ofício de trevas que ele acendeu.
 var trevas := Trevas.new()
+## As velas cravadas, da mais velha para a mais nova, e o chão que arde depois de um Estalar.
+var velas: Array[VelaPosta] = []
+var brasas: Array[Dictionary] = []
+## Guardar o lume: quantas chamas, quanto cada uma lhe dá de dano, e por quanto tempo ainda.
+var lumes := 0
+var lume_pct := 0.0
+var lume_s := 0.0
+## Olho de copista: cada crítico soma dano crítico, até tantas vezes: segundos que faltam a cada um.
+var _afiado: Array[float] = []
+var _afia_pct := 0.0
+## Quem leva agora um crítico certo, que vale sempre o mesmo.
+var _certo: Lutador
 var _estouros: Array[float] = []
 var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
 
@@ -54,16 +66,57 @@ func por_a_ordem(em: Array[Dictionary]) -> void:
 func por_o_alvo(em: Array[Dictionary], alvo: Lutador, saiu_critico: bool, dele := true) -> void:
 	if alvo and not dele and alvo.marca_pct() > 0.0:
 		em.append(Conta.fonte("poder", alvo.marca_pct(), "marca"))
+	if dele and lume_s > 0.0:
+		em.append(Conta.fonte("poder", lumes * lume_pct, "lume"))
 	if alvo and alvo.leva_mais_pct() > 0.0:
 		em.append(Conta.fonte("vulneravel", alvo.leva_mais_pct()))
 		if dele:
+			em.append(Conta.fonte("peca", heroi.soma("em_vulneravel_pct")))
 			em.append(Conta.fonte("arvore", heroi.da_passiva("mao_certa", "em_presos_pct")))
 	if saiu_critico:
-		em.append(Conta.fonte("critico", heroi.dano_de_critico()))
+		em.append(Conta.fonte("critico", float(Dados.tabela("elementos")["critico_certo"]["dano_pct"]) if alvo and alvo == _certo else dano_de_critico()))
 
 
-## Este golpe é crítico neste alvo? O sorteio do golpe vale para todos; as Garras do Abismo dão mais uma chance em quem está quase caído.
-func critico_em(alvo: Lutador, saiu: bool) -> bool:
+## O dano crítico dele agora, com o que o Olho de copista juntou.
+func dano_de_critico() -> float:
+	return minf(heroi.dano_de_critico() + _afiado.size() * _afia_pct, float(Dados.tabela("combate")["critico"]["dano_teto_pct"]))
+
+
+func afiar(p: Dictionary) -> void:
+	_afia_pct = float(p["soma"])
+	_afiado.append(float(p["por_s"]))
+	if _afiado.size() > int(p["pilha"]):
+		_afiado.pop_front()
+
+
+func guardar_lume(quantos: int, regra: Dictionary) -> void:
+	lumes = mini(quantos, int(regra["pilha"]))
+	lume_pct = float(regra["dano_pct"])
+	lume_s = float(regra["por_s"])
+
+
+## O exército bate mais por um tempo. Vale o ânimo maior.
+func animar(pct: float, segundos: float) -> void:
+	if animo_s <= 0.0 or pct >= animo_pct:
+		animo_pct = pct
+		animo_s = segundos
+
+
+## Mudou de lugar, caiu ou acabou a luta: nada do que ele deixou no chão fica.
+func apagar_o_chao() -> void:
+	for v in velas:
+		Eventos.vela_tombou.emit(v, 0.0)
+	velas.clear()
+	brasas.clear()
+
+
+## Este golpe é crítico neste alvo? O sorteio do golpe vale para todos; quem aproveita o estado dele (`com`) acerta em cheio, sem gastar a sorte;
+## as Garras do Abismo dão mais uma chance em quem está quase caído.
+func critico_em(alvo: Lutador, saiu: bool, com := "") -> bool:
+	_certo = null
+	if not saiu and com != "" and alvo is Campones and (alvo as Campones).acerto_certo(com):
+		_certo = alvo
+		return true
 	var g := heroi.com_3("garras_do_abismo")
 	if saiu or g.is_empty() or alvo.vida * 100.0 >= alvo.vida_maxima * float(g["abaixo_de_pct"]):
 		return saiu
@@ -71,18 +124,26 @@ func critico_em(alvo: Lutador, saiu: bool) -> bool:
 
 
 ## O golpe da arma neste alvo. `vezes` muda a base: o passo do combo, a lâmina fria, quem está ao lado do mirado.
-func golpe_em(alvo: Lutador, vezes: float, saiu_critico: bool) -> int:
+func golpe_em(alvo: Lutador, vezes: float, saiu_critico: bool, elemento := "") -> int:
 	var f := heroi.fontes("dano_pct")
+	_por_o_elemento(f, elemento)
 	por_o_alvo(f, alvo, saiu_critico)
 	return maxi(roundi(Conta.fechar(float(heroi.da_classe()["dano_base"]) * vezes, f)), 1)
 
 
 ## Uma habilidade de `base` de dano neste alvo.
-func habilidade_em(alvo: Lutador, base: float, saiu_critico: bool) -> int:
+func habilidade_em(alvo: Lutador, base: float, saiu_critico: bool, elemento := "") -> int:
 	var do_heroi := float(heroi.da_classe()["dano_base"])
 	var f := heroi.fontes_de_habilidade()
+	_por_o_elemento(f, elemento)
 	por_o_alvo(f, alvo, saiu_critico)
 	return maxi(roundi(base * roundi(Conta.fechar(do_heroi, f)) / do_heroi), 1)
+
+
+## As linhas de dano de fogo e de frio só valem no que é desse elemento.
+func _por_o_elemento(em: Array[Dictionary], elemento: String) -> void:
+	if elemento != "":
+		em.append(Conta.fonte("peca", heroi.soma("dano_de_%s_pct" % elemento)))
 
 
 ## Já passou a espera deste nome? Se sim, recomeça a contar.
@@ -112,6 +173,8 @@ func derrubou() -> void:
 func passo(delta: float) -> void:
 	ordem["resta"] = maxf(float(ordem["resta"]) - delta, 0.0)
 	animo_s = maxf(animo_s - delta, 0.0)
+	lume_s = maxf(lume_s - delta, 0.0)
+	_afiado.assign(_afiado.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))
 	heroi.registro.passo(delta)
 	if ordem["habilidade"] != "":
 		heroi.registro.durante(ordem["habilidade"], avancando())

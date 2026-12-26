@@ -302,3 +302,34 @@ func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
 	confere(not JSON.stringify(d).contains("calor") and not JSON.stringify(d).contains("dizimo_calor"), "sobrou nome antigo")
 	DirAccess.remove_absolute(String(_r["copia_da_versao"]) % 4)
 	_limpar()
+
+
+## Um save da entrega passada (2a), jogado pelo piloto naquele jogo: a versão é a mesma, e os números, os nós, a barra e os poderes também.
+func teste_salvo_da_2a_abre_com_os_mesmos_numeros() -> void:
+	_limpar()
+	var cru := FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")
+	_por(cru)
+	await _abrir({"salvo": Guardar.ler()})
+	igual(Guardar.situacao, Guardar.Situacao.ABERTO, "situação")
+	var h := j.heroi
+	igual([h.nivel, h.vida_maxima(), h.mana_maxima(), h.dano(), h.contas(), h.ouro, h.pontos, h.gastos()], [10, 204, 100, 27, 7, 2604, 0, 9], "os números que o jogo da 2a dava")
+	igual([h.abertas(), h.elemento_da_arma(), h.bolsa.size()], [["estalar", "estilhaco", "cortejo", "cova_antiga"], "fogo", 22], "barra, elemento, bolsa")
+	igual(h.poderes_vestidos().keys(), ["mao_que_marca", "estouro_em_cadeia", "osso_que_volta"], "poderes")
+	h.pontos = 3
+	confere(h.escrever("sopro") and h.escrever("vela_posta") and h.escrever("apagar"), "e as habilidades novas abrem-se nele")
+	await _fechar()
+	_limpar()
+
+
+## O castiçal que na 2a era um báculo com outro nome é agora o Tenebrário: fica com ele, com o mesmo Poder e as mesmas linhas.
+func teste_castical_de_antes_vira_tenebrario_sem_perder_nada() -> void:
+	_limpar()
+	var d := _json("res://testes/salvo_v9_2a.json")
+	var arma: Dictionary = d["herois"]["h1"]["equipado"]["arma"]
+	arma["familia"] = "castical_de_trevas"
+	_por(JSON.stringify(d))
+	await _abrir({"salvo": Guardar.ler()})
+	var tem: Dictionary = j.heroi.equipado["arma"]
+	igual([Itens.tipo(tem), int(tem["poder"]), tem["fixa"], j.heroi.elemento_da_arma()], ["tenebrario", int(arma["poder"]), arma["fixa"], "fogo"], "tipo, Poder, linhas, elemento")
+	await _fechar()
+	_limpar()

@@ -27,11 +27,13 @@ const TEXTOS := {
 	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
 	"marco": ["Este Santuário é seu: enche as poções e devolve os mortos"],
 	"da_guarda": ["No Santuário você deixa um lacaio de guarda, ou o leva de volta"],
-	"apagar": ["Ninguém guarda o fogo: chegue perto e apague-o"],
+	"fogo_deles": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
 	"lendaria": ["Lendária. O poder dela muda uma habilidade."],
 	"trevas": ["Sete segundos. Esteja no meio deles no último."],
+	"tenebrario": ["Sete golpes, sete velas. O oitavo apaga-as."],
+	"gelo": ["No gelo ele não se mexe. Estale ao lado: o gelo parte"],
 	"ponto": ["Você tem um ponto: abra a Bolsa e toque em Árvore"],
 	"sozinho": ["Sem exército a vila perde o medo. Volte a um Santuário"],
 	"emprestado": ["O sino só ouve quem você ergueu"],
@@ -154,6 +156,12 @@ func _ready() -> void:
 	Eventos.heroi_mudou.connect(func() -> void:
 		if jornada and jornada.heroi.ultimate() != "":
 			dizer("trevas"))
+	Eventos.velas_da_arma.connect(func(_q: Node3D, acesas: int) -> void:
+		if acesas > 0:
+			dizer("tenebrario"))
+	Eventos.estado_pegou.connect(func(_a: Node3D, e: String) -> void:
+		if e == "congelamento":
+			dizer("gelo"))
 	Eventos.trevas_estrondo.connect(func(_o: Vector3, _r: float) -> void: _depois_do_estrondo = 1.0)
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		for h in Classe.a_mostra(Classe.atual()):
@@ -399,7 +407,7 @@ func _reparar() -> void:
 	if c and c.etapa == Conquista.Etapa.TOMADA and "deixar" in jornada.no_santuario():
 		dizer("da_guarda")
 	if jornada.guerra.fogo.aceso() and jornada.guerra.fogo.restam() == 0 and jornada.guerra.fogo.distancia() < 14.0:
-		dizer("apagar")
+		dizer("fogo_deles")
 	var a := jornada.atividades.aqui()
 	if a and jornada.comecou and a.estado in [Atividade.Estado.LIVRE, Atividade.Estado.ANDANDO]:
 		dizer(LUGAR + String(a.local["tipo"]))

@@ -10,6 +10,8 @@ const ANTIGO := "ossada"
 var tipo := ""
 ## Capataz ou chefe: erguido, vira lacaio de elite.
 var elite := false
+## Saiu da Cova antiga (e não da pá).
+var da_cova := false
 var resta := 0.0
 ## Osso limpo: fica mais tempo.
 var dura_mais := 0.0

@@ -58,7 +58,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _oficio, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _guerra, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
 		if _so == "" and parte != _memoria or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -188,7 +188,7 @@ func _exercito() -> void:
 ## Árvore, Caminhos, armas de elemento, pá, estados e cova.
 func _builds() -> void:
 	_jogo.call("dar_niveis", 4)
-	for aba: String in ["tronco", "mortos", "osso", "cova", "builds"]:
+	for aba: String in ["tronco", "mortos", "osso", "cova", "frio", "builds"]:
 		for vez in [1, 2]:
 			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
 			_jogo.call("_fechar_ficha")
@@ -200,7 +200,7 @@ func _builds() -> void:
 			for i in 2:
 				await _passo("Golpe %d com %s %s" % [i + 1, arma[0], arma[1]], vez, func() -> void: _f.pedir("atacar"), 1.3)
 			await _limpar()
-	for e: String in ["queimadura", "lentidao", "atordoamento"]:
+	for e: String in ["queimadura", "lentidao", "atordoamento", "sangramento", "congelamento"]:
 		for vez in [1, 2]:
 			_quem = _por("cepo", 2.0)
 			await _passo("Estado: %s" % e, vez, func() -> void: _quem.por_estado(e, 30, _f), 1.0)
@@ -220,6 +220,37 @@ func _builds() -> void:
 		await _passo("Pira: estouro de fogo", vez, func() -> void: _jogo.call("estalar_ja"), 1.2)
 		await _limpar()
 	await _duas("Crítico", func() -> void: Eventos.critico.emit(_f), 0.6)
+
+
+## Etapa 2b: Sopro, gelo que parte, Vela, Apagar, chão em brasa e o Tenebrário de fogo e de frio.
+func _novas() -> void:
+	_jogo.call("dar_niveis", 5)
+	_jogo.call("dar_exercito", 3)
+	_jogo.call("levar", ["sopro", "vela_posta", "apagar", "estilhaco"], ["estilhaco_em_leque"])
+	for vez in [1, 2]:
+		_jogo.call("montar_leque", 5, 2.6, 80.0)
+		_jogo.call("repor_tudo")
+		await _passo("Sopro frio", vez, func() -> void: _f.pedir("sopro"), 1.5)
+		_jogo.call("repor_tudo")
+		await _passo("Sopro frio: congela", vez, func() -> void: _f.pedir("sopro"), 0.9)
+		await _passo("O gelo parte", vez, func() -> void: _jogo.call("partir_o_gelo"), 1.0)
+		await _passo("Vela posta", vez, func() -> void: _f.pedir("vela_posta"), 4.0)
+		await _passo("Apagar", vez, func() -> void: _f.pedir("apagar"), 1.5)
+		_jogo.call("repor_tudo")
+		await _passo("Estilhaço em leque", vez, func() -> void: _f.pedir("estilhaco"), 1.2)
+		await _passo("Chão em brasa", vez, func() -> void: Eventos.chao_ardeu.emit(_f.position, 2.0, 1.0), 1.3)
+		await _limpar()
+	for e: String in ["", "frio"]:
+		_jogo.call("dar_familia", "arma", "castical_de_trevas", 20)
+		if e != "":
+			_p.heroi.equipado["arma"]["elemento"] = e
+			_p.heroi.mudou.emit()
+		for vez in [1, 2]:
+			_jogo.call("montar_leque", 4, 2.0, 80.0)
+			await _passo("Tenebrário %s: acende" % e, vez, func() -> void: _f.pedir("atacar"), 1.2)
+			_jogo.call("acender_na_arma", 7)
+			await _passo("Tenebrário %s: apaga as sete" % e, vez, func() -> void: _f.pedir("atacar"), 1.8)
+			await _limpar()
 
 
 ## Do toque ao estrondo; o segundo uso é a medida do que custa sempre. E as telas das Lendárias.

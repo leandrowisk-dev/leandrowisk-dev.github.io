@@ -27,6 +27,7 @@ func _ready() -> void:
 	Eventos.estado_pegou.connect(func(quem: Node3D, _e: String) -> void: _marcados[quem.get_instance_id()] = weakref(quem))
 	Eventos.critico.connect(_critico)
 	Eventos.queimou.connect(func(alvo: Node3D, quanto: int) -> void: _somar(alvo, quanto, QUEIMA, 0.9))
+	Eventos.sangrou.connect(func(alvo: Node3D, quanto: int) -> void: _somar(alvo, quanto, SANGRA, 0.9))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -76,6 +77,7 @@ func _golpe(quem: Node3D, alvo: Node3D, dano: int) -> void:
 
 
 const DO_LACAIO := Color(0.72, 0.86, 0.82, 0.9)
+const SANGRA := Color(0.9, 0.88, 0.8, 0.95)
 const QUEIMA := Color(1.0, 0.62, 0.28, 0.95)
 
 
@@ -142,6 +144,8 @@ func _mostrar_estados(camera: Camera3D) -> void:
 		var onde := camera.unproject_position(c.global_position + Vector3(0, 2.05, 0)) - Vector2(ids.size() * ICONE / 2.0, ICONE)
 		for i in ids.size():
 			Caras.por(self, "estado-" + ids[i], Rect2(onde + Vector2(i * ICONE, 0), Vector2(ICONE, ICONE)))
+			for k in c.estados.feridas() if ids[i] == "sangramento" else 0:  # um ponto por ferida aberta
+				draw_rect(Rect2(onde + Vector2(i * ICONE + 5.0 + k * 7.0, -6.0), Vector2(5, 5)), Caras.DOS_ESTADOS["sangramento"])
 
 
 func _draw() -> void:

@@ -11,7 +11,8 @@ const LUGAR := {
 	"mao_pesada": [0, 0], "olho_certo": [1, 0], "cinza_fina": [2, 0], "pano_grosso": [3, 0], "mao_certa": [0, 1], "passo_leve": [1, 1], "mao_aberta": [2, 1], "ultimo_calor": [3, 1],
 	"vigilia_longa": [0, 2], "brasa_guardada": [1, 2],
 	"fio_novo": [0, 0], "ossos_fortes": [2, 0], "livro_cheio": [3, 0], "dizimo_maior": [0, 1], "ossos_teimosos": [1, 1], "passo_junto": [2, 1],
-	"osso_limpo": [0, 0], "cova_que_paga": [1, 0]}
+	"rocadoura_larga": [3, 1], "osso_limpo": [0, 0], "cova_que_paga": [1, 0], "lasca_fina": [0, 0], "osso_duro": [1, 0],
+	"lume_que_dura": [0, 0], "mao_no_lume": [1, 0], "gelo_grosso": [0, 0], "frio_na_mao": [1, 0]}
 
 var heroi: Heroi
 ## Só no marco se apaga, se troca e se prova.
@@ -29,7 +30,9 @@ var _ligas := Control.new()
 var _titulos: Array[Label] = []
 var _cartoes: Dictionary = {}
 var _painel := PanelContainer.new()
-var _textos := VBoxContainer.new()
+## O que o texto passa do lugar rola: o botão de escrever fica sempre à vista.
+var _rolo := Rolo.new(7)
+var _textos := _rolo.dentro
 var _escrever := FichaDoHeroi.botao("Escrever", 28, Vector2(300, 80), true)
 var _provar := FichaDoHeroi.botao("Provar", 25, Vector2(300, 72))
 var _raspar := FichaDoHeroi.botao("Apagar tudo", 23, Vector2(176, 80))
@@ -76,9 +79,7 @@ func _ready() -> void:
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 8)
 	_painel.add_child(coluna)
-	_textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_textos.add_theme_constant_override("separation", 7)
-	coluna.add_child(_textos)
+	coluna.add_child(_rolo)
 	coluna.add_child(_provar)
 	coluna.add_child(_escrever)
 	_escrever.name = "Escrever"
@@ -131,6 +132,7 @@ func _trocar(aba: String) -> void:
 	_escolhido = ""
 	_build = ""
 	_certeza = false
+	_rolo.ao_alto()
 	em_branco = false
 	Som.tocar("toque", -8.0)
 	atualizar()
@@ -140,6 +142,7 @@ func _trocar(aba: String) -> void:
 func tocar_no(id: String) -> void:
 	_escolhido = id
 	_certeza = false
+	_rolo.ao_alto()
 	em_branco = false
 	Som.tocar("toque", -10.0)
 	atualizar()
@@ -148,6 +151,7 @@ func tocar_no(id: String) -> void:
 func _tocar_na_build(b: String) -> void:
 	_build = b
 	_certeza = false
+	_rolo.ao_alto()
 	em_branco = false
 	Som.tocar("toque", -10.0)
 	atualizar()
@@ -290,6 +294,7 @@ func _dizer_o_no() -> void:
 func _dizer_a_build() -> void:
 	var b: Dictionary = Arvore.builds()[_build]
 	_falar(b["nome"], 31, Estilo.TEXTO)
+	_falar("Caminho: %s. Escritos %d de %d." % [Arvore.item(b["caminho"])["nome"], _ja_escritos(b), (b["arvore"] as Array).size()], 21, Estilo.TEXTO_FRACO)
 	for i in (b["passos"] as Array).size():
 		_falar("%d. %s." % [i + 1, b["passos"][i]], 23)
 	_falar("Forte: %s" % b["forte"], 21, Estilo.TEXTO_FRACO)
@@ -303,7 +308,7 @@ func _dizer_a_build() -> void:
 
 
 static func _arma_da_build(a: Dictionary) -> String:
-	var nome := "a pá" if a["familia"] == "pa_de_cova" else "um cajado"
+	var nome: String = {"pa_de_cova": "a pá", "castical_de_trevas": "o Tenebrário"}.get(a["familia"], "um cajado")
 	return nome + (" " + String(Dados.tabela("elementos")["arma"]["nome"][a["elemento"]]) if a.has("elemento") else "")
 
 
@@ -320,17 +325,18 @@ func _falar(texto: String, letra: int, cor := Estilo.TEXTO) -> void:
 
 func _cartao(b: String) -> BotaoToque:
 	var c := FichaDoHeroi.botao("", 20, Vector2(100, 150))
-	c.set_meta("letra_teto", 1.0)  # cinco linhas num cartão que não cresce
+	c.set_meta("letra_teto", 1.0)  # quatro linhas num cartão que não cresce
 	c.name = "Build " + String(Arvore.builds()[b]["nome"])
 	var v := VBoxContainer.new()
-	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 0)
 	c.add_child(v)
-	for letra: int in [30, 23, 21]:
-		var l := Estilo.rotulo("", letra, Estilo.TEXTO if letra != 21 else Estilo.TEXTO_FRACO)
+	for letra: int in [30, 21]:  # o Caminho e a conta dos nós lêem-se ao lado, ao tocar
+		var l := Estilo.rotulo("", letra, Estilo.TEXTO)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("line_spacing", -3)
 		v.add_child(l)
 	c.tocado.connect(_tocar_na_build.bind(b))
 	_meio.add_child(c)
@@ -344,12 +350,16 @@ func _pintar_cartao(b: String) -> void:
 	var ls := c.get_child(0).get_children()
 	(ls[0] as Label).text = d["nome"]
 	(ls[1] as Label).text = d["resumo"]
+
+
+## Quantos nós desta build já estão escritos.
+func _ja_escritos(d: Dictionary) -> int:
 	var tem := 0
 	var quer := {}
 	for id: String in d["arvore"]:
 		quer[id] = int(quer.get(id, Arvore.de_graca(id))) + 1
 		tem += int(heroi.grau(id) >= int(quer[id]))
-	(ls[2] as Label).text = "Especialização: %s      escritos %d de %d" % [Arvore.item(d["caminho"])["nome"], tem, (d["arvore"] as Array).size()]
+	return tem
 
 
 # --- lugares na tela ---
@@ -361,9 +371,9 @@ func _arrumar() -> void:
 	var empilha := em_pe  # os números por cima da barra, quando não cabem ao lado
 	var botoes: Array = _abas.values() + _outros
 	if em_pe:
-		var larg := (size.x - M * 2.0 - 24.0) / 4.0
+		var larg := (size.x - M * 2.0 - 32.0) / 5.0
 		for i in botoes.size():
-			_por(botoes[i], Rect2(M + (i % 4) * (larg + 8.0), M + floorf(i / 4.0) * 94.0, larg, 86))
+			_por(botoes[i], Rect2(M + (i % 5) * (larg + 8.0), M + floorf(i / 5.0) * 94.0, larg, 86))
 		_area = Rect2(M, 214, size.x - M * 2.0, 580)
 		_por(_baixo, Rect2(M, 802, size.x - M * 2.0, 164))
 		_por(_painel, Rect2(M, 974, size.x - M * 2.0, size.y - 974 - M))
@@ -423,11 +433,11 @@ func _por_os_nos() -> void:
 		for id in Arvore.da_aba(aba, "passiva"):
 			(_nos[id] as Control).size = no
 			(_nos[id] as Control).position = Vector2((float(LUGAR[id][0]) + 0.5) * col - no.x / 2.0, passivas + float(LUGAR[id][1]) * 104.0)
-	var y_cartao := 36.0
-	var alto := (_area.size.y - 60.0) / 3.0
-	for b: String in _cartoes:
-		_por(_cartoes[b], Rect2(4, y_cartao, _area.size.x - 8.0, minf(alto, 176.0)))
-		y_cartao += minf(alto, 176.0) + 10.0
+	var alto := minf((_area.size.y - 60.0) / ceilf(_cartoes.size() / 2.0), 190.0)
+	var i_cartao := 0
+	for b: String in _cartoes:  # duas colunas
+		_por(_cartoes[b], Rect2(4 + (i_cartao % 2) * _area.size.x / 2.0, 36.0 + floorf(i_cartao / 2.0) * (alto + 10.0), _area.size.x / 2.0 - 8.0, alto))
+		i_cartao += 1
 
 
 ## Um traço de cada nó ao que ele pede, na mesma aba: verde quando já está escrito.

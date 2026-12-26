@@ -11,26 +11,41 @@ import json
 import pathlib
 import sys
 
-LEVA = 1
+LEVAS = [1, 2]
 DADOS = pathlib.Path(__file__).resolve().parents[1] / "dados"
 LIVRO = DADOS.parents[1] / "livro/dados"
-# O livro descreve a build inteira; isto é o que ela já faz nesta leva (sem Vala, sem frio nos lacaios, sem Congelamento).
+# O livro descreve a build inteira; isto é o que ela já faz nesta etapa (sem Vala, sem frio nos lacaios).
 AGORA = {
     "fogueira": {"passos": ["Derrube o primeiro", "Estale o corpo no meio dos outros", "Sem corpo? Abra uma Cova", "Bata para encher a mana e repita"]},
     "fila_gelada": {"resumo": "O exército volta depressa, e o frio atrasa quem ele cerca.",
-                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Quando a fila encolher, chame o Cortejo"],
+                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Estale um lacaio para prender o resto"],
                     "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira."},
+    "oficio": {"passos": ["A Vela vai com o lacaio mais forte e acende o grupo", "Bata em todos: cada golpe acende uma vela", "Com três ou quatro a arder, Apague", "Quem se apaga acende o vizinho: recomece"]},
 }
 # Da árvore, o que no jogo se diz com menos palavras (cabe no painel), ou que o livro remete para outro capítulo.
 TEXTOS = {
     "voto_mao_fria": {"texto": "O golpe sai de longe e é de frio. Com o cajado, uma lâmina de 6 m que atravessa três; com a pá, uma fenda de 5 m que para no primeiro"},
+    "lasca_fina": {"texto": "Sangramento tira 10% mais"},
+    "lume_que_dura": {"texto": "Queimadura tira 12% mais"},
+    "frio_na_mao": {"texto": "Quem bate nele de perto fica com Lentidão, uma vez a cada 6 s; com o 2º grau, a cada 4 s", "por_extenso": True},
 }
 # Decidido na B1a e diferente do livro: o corpo da Cova antiga rende o mesmo que qualquer outro.
-ABAS = ["tronco", "mortos", "osso", "cova", "brasa"]
-# Da etapa 2, o que já se joga: a Ultimate e as variações dela. O resto da leva 2 entra com as habilidades novas.
-JA = ["oficio_de_trevas", "trevas_lentas", "trevas_por_ele", "trevas_no_livro"]
-# Poder que mexe no que ainda não existe no jogo não cai, não é prêmio e não aparece no Livro. Feita a habilidade, sai daqui.
-AINDA_NAO = ["sopro", "apagar", "vela", "tenebrario"]
+ABAS = ["tronco", "mortos", "osso", "cova", "brasa", "frio"]
+# Poder que ainda não se joga não cai, não é prêmio e não aparece no Livro: as Rubricas pedem uma tela para escolher a habilidade.
+AINDA_NAO = ["rubrica_frio", "rubrica_fogo"]
+# Onde o livro diz a regra por palavras que o jogo lê de outro modo.
+MUDA = {
+    "vela_que_cai": {"tomba": {"dano": 20, "raio_m": 3.0}},
+    "vela_de_sete": {"a_cada_vezes": 0.5, "dura_vezes": 0.5},
+    "despedida": {"no_fim_estoura": {"dano_parte": 0.6, "corre_s": 1.5, "corre_vezes": 1.6}},
+}
+NO_JOGO = {
+    "cera_nova": [{"velas": {"fica": [2, 3]}}],
+    "cinza_quente": [{"animo": {"pct": [15, 25], "por_s": 5.0}}],
+    "olho_de_copista": [{"afia": {"soma": [5, 8], "por_s": 5.0, "pilha": 3}}],
+    "cova_funda": [{"elite": {"por_s": [10.0, 15.0]}}],
+    "a_frente_deles": [{"muda": {"campo": "dano_pct", "pct": [15, 25]}}, {"muda": {"campo": "velocidade_ao_andar_pct", "pct": 15}}],
+}
 # O que o texto do poder promete e o efeito dele, no livro, não traz; e de quanto em quanto tempo a terra recolhe um corpo.
 FALTA_NO_EFEITO = {
     "passo_de_claustro": lambda e: e["faz"][0]["critico_certo"].update({"mais_depressa_pct": [30, 50]}),
@@ -38,8 +53,18 @@ FALTA_NO_EFEITO = {
 }
 
 
-def barra(b):
-    return b.get("barra_da_etapa_1", list(b["habilidades"]))
+def na_etapa(b):
+    """A barra e a ordem dos pontos nesta etapa: o que ainda não existe sai, e no lugar da Ultimate do livro entra a que existe."""
+    agora = b["na_etapa_2"]
+    (ult, dela), = agora["ultimate"].items()
+    do_livro, dela_no_livro = next(iter(b["ultimate"].items()))
+    troca = {do_livro: ult, dela_no_livro: dela}
+    ordem = [troca.get(n, n) for n in b["arvore"]]
+    quer = [v for v in agora["habilidades"].values() if v not in ordem]
+    fim = ordem.index(dela)
+    ordem[fim:fim] = quer
+    fora = {n for h, v in b["habilidades"].items() if agora["habilidades"].get(h) != v for n in (v,)}
+    return list(agora["habilidades"]), [n for n in ordem if n not in fora]
 
 
 def ler(nome, de=LIVRO):
@@ -49,7 +74,7 @@ def ler(nome, de=LIVRO):
 arvore, habs, builds = ler("necromante/arvore.json"), ler("necromante/habilidades.json")["itens"], ler("necromante/builds.json")["itens"]
 itens = {}
 for id_, no in arvore["itens"].items():
-    if no.get("leva") != LEVA and id_ not in JA:
+    if no.get("leva") not in LEVAS:
         continue
     n = {k: v for k, v in no.items() if k not in ("conta", "leva", "cidades", "numero", "atributo")}
     if no["tipo"] == "habilidade":
@@ -58,27 +83,33 @@ for id_, no in arvore["itens"].items():
         n |= {k: habs[id_][k] for k in ("nome", "papel", "produz", "aproveita", "na_mao")}
     elif no["tipo"] == "variacao":
         letra = habs[no["de"]]["letras"][id_]
-        n |= {"nome": letra["nome"], "texto": letra["texto"], "muda": letra["muda"], "papel": habs[no["de"]]["papel"], "produz": letra.get("produz", [])}
+        n |= {"nome": letra["nome"], "texto": letra["texto"], "muda": MUDA.get(id_, letra["muda"]), "papel": habs[no["de"]]["papel"], "produz": letra.get("produz", [])}
     itens[id_] = n
 prontas = {}
 for id_, b in builds.items():
-    if b.get("leva") != LEVA:
+    if "na_etapa_2" not in b:
         continue
     prontas[id_] = {k: b[k] for k in ("nome", "caminho", "resumo", "passos", "forte", "fraco")}
     prontas[id_] |= AGORA.get(id_, {})
     prontas[id_]["arma"] = {k: v for k, v in b["pecas"]["arma"].items() if k in ("familia", "elemento")}
-    prontas[id_]["barra"] = [h for h in barra(b) if h in itens]
-    prontas[id_]["arvore"] = [n for n in b["arvore"] if n in itens]
+    prontas[id_]["barra"] = na_etapa(b)[0]
+    prontas[id_]["arvore"] = [n for n in na_etapa(b)[1] if n in itens]
 for id_, t in TEXTOS.items():
     itens[id_] |= t
 # --- as linhas das peças, as raridades e a ficha ---
-ETAPA = "B1b"
+ETAPAS = ["B1b", "2"]
+ELEMENTOS_DA_LINHA = {"fogo": "fogo", "frio": "frio"}
 ATRIB, PECAS, ARMAD = ler("comum/jogo/atributos.json"), ler("comum/jogo/pecas.json"), ler("necromante/armaduras.json")
 linhas = {}
 for id_, x in PECAS["extras"].items():
-    if x["etapa"] == ETAPA:
-        linhas[id_] = {"nome": x["nome"], "texto": x["texto"], "casas": x["casas"], "faixa": x["faixa"],
-                       "sai_em": [e for e in x["sai_em"] if e not in ("anel", "amuleto")]}
+    if x["etapa"] not in ETAPAS:
+        continue
+    dela = {"nome": x["nome"], "texto": x["texto"], "casas": x["casas"], "faixa": x["faixa"], "sai_em": [e for e in x["sai_em"] if e not in ("anel", "amuleto")]}
+    if id_ == "dano_de_elemento_pct":  # uma linha por elemento que já existe no jogo
+        for e, nome in ELEMENTOS_DA_LINHA.items():
+            linhas[f"dano_de_{e}_pct"] = dela | {"nome": f"Dano de {nome}", "texto": x["texto"].replace("{um_de}", nome)}
+    else:
+        linhas[id_] = dela
 linhas["reducao_dano_pct"] = {"nome": "Menos dano", "texto": "{v}% menos dano recebido", "casas": 1}
 for id_, x in PECAS["da_peca_guardada"]["so_guardada"].items():
     linhas[id_] = x | {"casas": 0}
@@ -99,6 +130,10 @@ pecas_do_jogo = {
     "ficha": {"no_alto": {k: {"nome": v["nome"], "diz": v["diz"]} for k, v in F["no_alto"].items()}, "primarios": F["primarios"], "familias": F["familias"], "sempre_a_vista": F["sempre_a_vista"]},
 }
 
+por_familia = pecas_do_jogo["ficha"]["familias"] = json.loads(json.dumps(pecas_do_jogo["ficha"]["familias"]))
+por_familia["ataque"]["linhas"] += [*(f"dano_de_{e}_pct" for e in ELEMENTOS_DA_LINHA), "em_vulneravel_pct", "area_pct"]
+por_familia["utilidade"]["linhas"] += ["duracao_pct"]
+
 regras = {k: arvore["regras"][k] for k in ("ponto_por_nivel", "pontos_por_nomes_arrancados_maximo", "desfazer_custa", "desfazer_em", "caminhos_por_vez", "variacoes_por_habilidade", "espacos")}
 novo = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
         "regras": regras, "abas": {a: arvore["galhos"][a] | ({"o_que_e": "As Especializações e as passivas"} if a == "tronco" else {}) for a in ABAS}, "itens": itens, "builds": prontas}
@@ -114,17 +149,23 @@ texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1
 LEND = ler("comum/jogo/lendarios.json")
 todos = ler("comum/poderes.json")["itens"] | ler("necromante/poderes.json")["itens"]
 poderes = {}
-for id_ in LEND["entrada"]["primeira"]:
+for id_ in LEND["entrada"]["primeira"] + LEND["entrada"]["segunda"]:
     x = todos[id_]
-    if x["muda"] in AINDA_NAO:
+    if id_ in AINDA_NAO:
         continue
     poderes[id_] = {k: x[k] for k in ("nome", "vai_em", "muda", "texto", "curto", "efeito")}
+    if id_ in NO_JOGO:
+        poderes[id_]["efeito"] = x["efeito"] | {"faz": NO_JOGO[id_]}
+        if id_ == "cova_funda":  # é o corpo que se sabe de onde veio, e não quem o ergueu
+            poderes[id_]["efeito"]["se"] = {"alvo": ["cova_antiga"]}
+        if id_ == "olho_de_copista":  # a pilha é do verbo, não do limite
+            poderes[id_]["efeito"].pop("limite")
     if id_ in FALTA_NO_EFEITO:
         FALTA_NO_EFEITO[id_](poderes[id_]["efeito"])
 sem_leia = lambda d: {k: v for k, v in d.items() if k != "_leia"}
 lendarios = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. [a, b] = o pior e o melhor sorteio; na peça fica poder_lendario = {id, sorte}. gume = arma, cabeça e braços; pano = peito, pernas e pés. muda = a habilidade ou a regra em que mexe.",
              "vai_em": {"gume": ["arma", "cabeca", "bracos"], "pano": ["peito", "pernas", "pes"]},
-             "queda": sem_leia(LEND["queda"]), "cidade": sem_leia(LEND["cidade"]), "gravar": sem_leia(LEND["gravar"]), "itens": poderes}
+             "queda": sem_leia(LEND["queda"]), "cidade": sem_leia(LEND["cidade"]), "gravar": sem_leia(LEND["gravar"]), "tenebrario": {k: LEND["tenebrario"][k] for k in ("familia", "garante_na_cidade")}, "itens": poderes}
 texto_poderes, alvo_poderes = json.dumps(lendarios, ensure_ascii=False, indent=1) + "\n", DADOS / "poderes.json"
 if "--conferir" not in sys.argv:
     alvo_poderes.write_text(texto_poderes)
@@ -215,6 +256,18 @@ igual("crítico", [comb["critico"][k] for k in ("chance_base_pct", "dano_base_pc
 ofi, dele, ult = classe["habilidades"]["oficio_de_trevas"], habs["oficio_de_trevas"], c["ultimate"]
 igual("Ofício", [ofi[k] for k in ("velas", "a_cada_s", "raio_m", "ultima", "mana", "recarga_s", "nivel")] + [ofi["por_grau"]["dano"][0]],
       [dele[k] for k in ("velas", "a_cada_s", "raio_m", "ultima")] + [ult["mana"], ult["recarga_s"], arvore["itens"]["oficio_de_trevas"]["nivel"], dele["dano"]])
+h_ = classe["habilidades"]
+so, dele = h_["sopro"], habs["sopro"]
+igual("Sopro frio", [so["mana"], so["recarga_s"], so["alcance"], so["cone"], so["nivel"]], [dele["mana"], dele["recarga_s"], dele["alcance_m"], dele["cone"], arvore["itens"]["sopro"]["nivel"]])
+ve, dele = h_["vela_posta"], habs["vela_posta"]
+igual("Vela posta", [ve["mana"], ve["alcance"], ve["raio_m"], ve["maximo"], ve["nivel"]], [dele["mana"], dele["alcance_m"], dele["raio_m"], dele["maximo"], arvore["itens"]["vela_posta"]["nivel"]])
+ap, dele = h_["apagar"], habs["apagar"]
+igual("Apagar", [ap["mana"], ap["recarga_s"], ap["raio_m"], ap["mana_por_pessoa"], ap["mana_devolvida_maximo"], ap["nivel"]], [dele["mana"], dele["recarga_s"], dele["raio_m"], dele["mana_por_pessoa"], dele["mana_devolvida_maximo"], arvore["itens"]["apagar"]["nivel"]])
+for h in ("sopro", "vela_posta", "apagar"):
+    igual(f"por grau de {h}", h_[h]["por_grau"], habs[h]["por_grau"])
+ten, dele, ex = armas["tenebrario"], ler("necromante/armas.json")["itens"]["tenebrario"]["golpe"], LEND["tenebrario"]
+igual("Tenebrário", [ten["golpe"]["alcance"], ten["golpe"]["alvos"], ten["combo"], ten["mana"]], [dele["alcance_m"], dele["alvos"], dele["combo"], dele["mana"]])
+igual("velas do Tenebrário", [ten["velas"]["sem_acertar_s"], ten["velas"]["apaga_uma_a_cada_s"]], [ex["sem_acertar_s"], ex["depois_apaga_uma_a_cada_s"]])
 igual("silêncio", ofi["silencio_s"], LEND["oficio"]["silencio_antes_da_ultima_s"])
 igual("teto da Ultimate", [ofi["teto_por_uso_pct"][k] for k in ("chefe", "forte")], [ult["teto_por_uso_em_chefe_pct"], ult["teto_por_uso_em_forte_pct"]])
 q, chao, rpg = ler("rpg.json", DADOS)["quedas"], LEND["fica_no_chao"], ler("rpg.json", DADOS)

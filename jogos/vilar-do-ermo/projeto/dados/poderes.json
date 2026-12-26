@@ -40,6 +40,10 @@
   "fica": "lendario",
   "nasceu": "raro"
  },
+ "tenebrario": {
+  "familia": "castical_de_trevas",
+  "garante_na_cidade": 3
+ },
  "itens": {
   "estouro_em_cadeia": {
    "nome": "Estouro em cadeia",
@@ -115,6 +119,85 @@
     ]
    }
   },
+  "geada_que_passa": {
+   "nome": "Geada que passa",
+   "vai_em": "gume",
+   "muda": "sopro",
+   "texto": "Quem cai com Lentidão ou Congelamento dá Lentidão a quem está a 2 a 3 m",
+   "curto": "O gelo passa aos vizinhos",
+   "efeito": {
+    "quando": "inimigo_caiu",
+    "se": {
+     "alvo": [
+      "congelamento",
+      "lentidao"
+     ]
+    },
+    "faz": [
+     {
+      "lento": {
+       "raio": [
+        2.0,
+        3.0
+       ],
+       "por_s": 2.0,
+       "pct": "o_do_sopro"
+      }
+     }
+    ],
+    "limite": {
+     "saltos": 1
+    }
+   }
+  },
+  "ultimo_pavio": {
+   "nome": "Último pavio",
+   "vai_em": "gume",
+   "muda": "apagar",
+   "texto": "Apagar 4 ou mais de uma vez devolve 30 a 50% da recarga",
+   "curto": "Apagar muitos traz o Apagar de volta",
+   "efeito": {
+    "quando": "habilidade_valeu",
+    "se": {
+     "habilidade": "apagar",
+     "pegou": 4
+    },
+    "faz": [
+     {
+      "recarga": {
+       "de": "apagar",
+       "volta_pct": [
+        30,
+        50
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "a_cada_s": 4.0
+    }
+   }
+  },
+  "cera_nova": {
+   "nome": "Cera nova",
+   "vai_em": "gume",
+   "muda": "tenebrario",
+   "texto": "Depois de apagar as sete, o Tenebrário recomeça com 2 a 3 velas acesas",
+   "curto": "Recomeça com velas já acesas",
+   "efeito": {
+    "quando": "apagou_as_velas",
+    "faz": [
+     {
+      "velas": {
+       "fica": [
+        2,
+        3
+       ]
+      }
+     }
+    ]
+   }
+  },
   "terceira_badalada": {
    "nome": "Terceira badalada",
    "vai_em": "gume",
@@ -183,6 +266,30 @@
         0.8,
         1.3
        ]
+      }
+     }
+    ]
+   }
+  },
+  "vento_de_volta": {
+   "nome": "Vento de volta",
+   "vai_em": "pano",
+   "muda": "sopro",
+   "texto": "O Sopro puxa 1,5 a 2 m para ele, além de dar Lentidão",
+   "curto": "O Sopro puxa todos para perto",
+   "efeito": {
+    "quando": "habilidade_valeu",
+    "se": {
+     "habilidade": "sopro"
+    },
+    "faz": [
+     {
+      "puxa": {
+       "m": [
+        1.5,
+        2.0
+       ],
+       "no_lugar_de": "lento"
       }
      }
     ]
@@ -293,6 +400,231 @@
     ],
     "limite": {
      "a_cada_s": 8.0
+    }
+   }
+  },
+  "brasa_funda": {
+   "nome": "Brasa funda",
+   "vai_em": "gume",
+   "muda": "estalar",
+   "texto": "O chão do Estalar arde por 4 s: 1,2 a 2 por segundo, com Queimadura",
+   "curto": "O chão da explosão continua queimando",
+   "efeito": {
+    "quando": "habilidade_valeu",
+    "se": {
+     "habilidade": "estalar"
+    },
+    "faz": [
+     {
+      "queima": {
+       "dano_por_s": [
+        1.2,
+        2.0
+       ],
+       "por_s": 4.0,
+       "raio": "o_do_estouro"
+      }
+     }
+    ]
+   }
+  },
+  "ordem_que_rende": {
+   "nome": "Ordem que rende",
+   "vai_em": "pano",
+   "muda": "avancar",
+   "texto": "3 quedas durante o Avançar devolvem 40 a 60% da recarga dele",
+   "curto": "Derrubar gente devolve o Avançar",
+   "efeito": {
+    "quando": "inimigo_caiu",
+    "se": {
+     "durante": "avancar",
+     "n_seguidos": 3
+    },
+    "faz": [
+     {
+      "recarga": {
+       "de": "avancar",
+       "volta_pct": [
+        40,
+        60
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "vezes": 1
+    }
+   }
+  },
+  "a_frente_deles": {
+   "nome": "À frente deles",
+   "vai_em": "gume",
+   "muda": "avancar",
+   "texto": "Durante o Avançar, ele anda 15% mais depressa e bate 15 a 25% mais",
+   "curto": "Você avança e bate junto com eles",
+   "efeito": {
+    "quando": "sempre",
+    "se": {
+     "durante": "avancar"
+    },
+    "faz": [
+     {
+      "muda": {
+       "campo": "dano_pct",
+       "pct": [
+        15,
+        25
+       ]
+      }
+     },
+     {
+      "muda": {
+       "campo": "velocidade_ao_andar_pct",
+       "pct": 15
+      }
+     }
+    ]
+   }
+  },
+  "cinza_quente": {
+   "nome": "Cinza quente",
+   "vai_em": "pano",
+   "muda": "estalar",
+   "texto": "Depois do Estalar, lacaios batem 15 a 25% mais por 5 s",
+   "curto": "A explosão acende os lacaios",
+   "efeito": {
+    "quando": "habilidade_valeu",
+    "se": {
+     "habilidade": "estalar"
+    },
+    "faz": [
+     {
+      "animo": {
+       "pct": [
+        15,
+        25
+       ],
+       "por_s": 5.0
+      }
+     }
+    ]
+   }
+  },
+  "cova_funda": {
+   "nome": "Cova funda",
+   "vai_em": "pano",
+   "muda": "cova_antiga",
+   "texto": "Quem se ergue da Cova antiga é de elite por 10 a 15 s",
+   "curto": "Da cova antiga sai um lacaio de elite",
+   "efeito": {
+    "quando": "ergueu",
+    "se": {
+     "alvo": [
+      "cova_antiga"
+     ]
+    },
+    "faz": [
+     {
+      "elite": {
+       "por_s": [
+        10.0,
+        15.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "pavio_curto": {
+   "nome": "Pavio curto",
+   "vai_em": "gume",
+   "muda": "vela_posta",
+   "texto": "Com um corpo a até 3 m, a vela atira 30 a 50% mais depressa",
+   "curto": "Perto de um corpo, a vela arde mais",
+   "efeito": {
+    "quando": "sempre",
+    "se": {
+     "corpo_a_m": 3.0
+    },
+    "faz": [
+     {
+      "muda": {
+       "campo": "vela_ritmo",
+       "pct": [
+        30,
+        50
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "erguer_andando": {
+   "nome": "Chamado longo",
+   "vai_em": "pano",
+   "muda": "erguer",
+   "texto": "Os corpos se erguem a até 9 a 11 m dele, e não 6",
+   "curto": "Os mortos o ouvem de mais longe",
+   "efeito": {
+    "quando": "sempre",
+    "faz": [
+     {
+      "muda": {
+       "campo": "ergue_raio_m",
+       "valor": [
+        9.0,
+        11.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "olho_de_copista": {
+   "nome": "Olho de copista",
+   "vai_em": "gume",
+   "muda": "critico",
+   "texto": "Cada crítico dá mais 5 a 8% de dano crítico por 5 s, até 3 vezes",
+   "curto": "Um crítico puxa o outro",
+   "efeito": {
+    "quando": "critico",
+    "faz": [
+     {
+      "afia": {
+       "soma": [
+        5,
+        8
+       ],
+       "por_s": 5.0,
+       "pilha": 3
+      }
+     }
+    ]
+   }
+  },
+  "ninguem_cai_sozinho": {
+   "nome": "Ninguém cai sozinho",
+   "vai_em": "gume",
+   "muda": "golpe",
+   "texto": "Quem cai pelo golpe dele faz tropeçar os que estão a 2 a 3 m, uma vez a cada 4 s",
+   "curto": "Quem cai derruba o vizinho",
+   "efeito": {
+    "quando": "inimigo_caiu",
+    "se": {
+     "com": "golpe"
+    },
+    "faz": [
+     {
+      "tropeca": {
+       "raio": [
+        2.0,
+        3.0
+       ]
+      }
+     }
+    ],
+    "limite": {
+     "a_cada_s": 4.0
     }
    }
   }

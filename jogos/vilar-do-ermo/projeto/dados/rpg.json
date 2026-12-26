@@ -36,7 +36,9 @@
     "cova_antiga": {"por_grau": {"recarga_s": [14.0, 12.0, 10.0]}},
     "vala": {"por_grau": {"raio": [3.0, 3.5, 4.0], "prende_s": [2.0, 2.5, 3.0]}},
     "mortalha": {"por_grau": {"dura_s": [3.0, 4.0, 5.0]}},
-    "sopro": {"por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}}
+    "sopro": {"por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}},
+    "vela_posta": {"por_grau": {"dano": [7, 9, 11], "dura_s": [8.0, 10.0, 12.0]}},
+    "apagar": {"por_grau": {"resto_vezes": [1.0, 1.2, 1.4]}}
   },
   "itens": {
     "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). As linhas e as raridades estao em pecas.json. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com cada cidade tomada.", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10}

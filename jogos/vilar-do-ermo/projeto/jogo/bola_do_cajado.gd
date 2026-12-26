@@ -107,7 +107,7 @@ func _ferir(c: Campones, onde: Vector3) -> void:
 	for outro in todos:
 		pegos.append(outro)
 		var saiu := de.comando.critico_em(outro, _critico)
-		de.ferir_com(outro, de.comando.golpe_em(outro, _vezes * (1.0 if outro == c else float(_regra["em_volta_vezes"])), saiu), _elemento,
+		de.ferir_com(outro, de.comando.golpe_em(outro, _vezes * (1.0 if outro == c else float(_regra["em_volta_vezes"])), saiu, _elemento), _elemento,
 			"golpe" if outro == c else "golpe_em_volta", saiu)
 
 

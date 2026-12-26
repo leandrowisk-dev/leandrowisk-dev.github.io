@@ -83,7 +83,8 @@ func _desenhar(em: Node2D) -> void:
 				_botao(em, canto, partes[0], partes[1])
 
 
-const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45)}
+const DOS_ESTADOS := {"queimadura": Color(1.0, 0.6, 0.2), "lentidao": Color(0.62, 0.82, 1.0), "atordoamento": Color(1.0, 0.9, 0.5), "vulneravel": Color(1.0, 0.5, 0.45),
+	"sangramento": Color(0.97, 0.95, 0.88), "congelamento": Color(0.86, 0.95, 1.0)}
 
 
 ## Chama, floco de seis pontas, espiral e escudo partido: cada estado tem a sua forma.
@@ -99,6 +100,15 @@ func _estado(em: Node2D, c: Vector2, qual: String) -> void:
 				em.draw_line(c, c + d * 72.0, cor, 13.0, true)
 				for lado: float in [-0.7, 0.7]:
 					em.draw_line(c + d * 42.0, c + d * 42.0 + d.rotated(lado) * 26.0, cor, 11.0, true)
+		"congelamento":  # o floco fechado num bloco
+			em.draw_rect(Rect2(c - Vector2(58, 58), Vector2(116, 116)), Color(cor, 0.28))
+			em.draw_rect(Rect2(c - Vector2(58, 58), Vector2(116, 116)), cor, false, 13.0)
+			for i in 6:
+				var d := Vector2.UP.rotated(TAU * i / 6.0)
+				em.draw_line(c, c + d * 42.0, cor, 12.0, true)
+		"sangramento":  # gota clara com um corte; os pontos de quantas feridas põe-nos quem a mostra
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, -2), 62.0), cor)
+			em.draw_line(c + Vector2(-46, 34), c + Vector2(46, -24), Color(0.05, 0.05, 0.06), 15.0, true)
 		"atordoamento":
 			var p := PackedVector2Array()
 			for i in 40:
@@ -157,6 +167,26 @@ func _botao(em: Node2D, canto: Vector2, acao: String, estado: String) -> void:
 			em.draw_line(c + Vector2(-32, 16) * u, c + Vector2(32, 16) * u, tom, 5.0 * u, true)
 			_caveira(em, c + Vector2(0, 0) * u, u * 0.72, tom)
 			em.draw_line(c + Vector2(0, -31) * u, c + Vector2(0, -18) * u, tom, 4.0 * u, true)
+		"sopro":  # um leque de riscos que abre da mão, com um floco
+			for i in 5:
+				var d := Vector2.RIGHT.rotated((i - 2) * 0.32)
+				em.draw_line(c + Vector2(-28, 2) * u + d * 13.0 * u, c + Vector2(-28, 2) * u + d * (58.0 if i % 2 == 0 else 46.0) * u, tom, 5.0 * u, true)
+			em.draw_circle(c + Vector2(-28, 2) * u, 6.0 * u, tom, true, -1.0, true)
+			for d: Vector2 in [Vector2(20, -21), Vector2(24, 23)]:
+				for i in 3:
+					var r := Vector2.UP.rotated(PI * i / 3.0) * 8.0 * u
+					em.draw_line(c + d * u - r, c + d * u + r, tom, 3.0 * u, true)
+		"vela_posta":  # uma vela grossa cravada na terra, e a chama que ela atira
+			em.draw_rect(Rect2(c + Vector2(-16, -4) * u, Vector2(15, 25) * u), Color(tom, 0.75))
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(-8.5, -14) * u, 13.0 * u), tom)
+			em.draw_line(c + Vector2(-30, 21) * u, c + Vector2(14, 21) * u, tom, 5.0 * u, true)
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(25, 4) * u, 8.5 * u), tom)
+			em.draw_line(c + Vector2(6, -2) * u, c + Vector2(15, 2) * u, tom, 3.5 * u, true)
+		"apagar":  # a chama riscada e o fumo
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 2) * u, 23.0 * u), tom)
+			em.draw_colored_polygon(Estilo.chama(c + Vector2(0, 9) * u, 11.0 * u), Color(FURO, 0.85))
+			em.draw_line(c + Vector2(-25, 21) * u, c + Vector2(25, -21) * u, FURO, 11.0 * u, true)
+			em.draw_line(c + Vector2(-25, 21) * u, c + Vector2(25, -21) * u, tom, 5.0 * u, true)
 		"oficio_de_trevas":  # sete velas num arco, a do meio mais alta
 			for i in 7:
 				var d := i - 3

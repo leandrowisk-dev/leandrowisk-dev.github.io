@@ -4,6 +4,7 @@ extends Node
 
 
 func _ready() -> void:
+	Guardar.apagar()  # um save esquecido por outra vez abria-se nos testes que carregam o jogo inteiro
 	var total := 0
 	var falhas := 0
 	var so := ""

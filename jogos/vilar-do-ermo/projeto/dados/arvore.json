@@ -38,6 +38,10 @@
   "brasa": {
    "nome": "Brasa de finados",
    "o_que_e": "Acender muitos e apagar de uma vez"
+  },
+  "frio": {
+   "nome": "Mão fria",
+   "o_que_e": "Travar, partir o gelo e sugar mana"
   }
  },
  "itens": {
@@ -106,6 +110,33 @@
    ],
    "produz": []
   },
+  "roda": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "avancar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "avancar": 1
+   },
+   "gastos": 2,
+   "nome": "Roda",
+   "texto": "Os lacaios voltam e o cercam por 3 s, com metade do dano recebido; quem entra na roda fica com Lentidão. O bônus de dano da ordem cai à metade",
+   "muda": {
+    "volta": true,
+    "dura_s": 3.0,
+    "lacaio_reducao_pct": 50,
+    "lento_no_raio": 3.0,
+    "dano_pct_vezes": 0.5
+   },
+   "papel": [
+    "manda"
+   ],
+   "produz": [
+    "lentidao"
+   ]
+  },
   "cortejo": {
    "tipo": "habilidade",
    "galho": "mortos",
@@ -166,6 +197,31 @@
     "lacaio_dano_pct": 40,
     "por_s": 8.0,
     "mana_mais": 20
+   },
+   "papel": [
+    "ergue"
+   ],
+   "produz": []
+  },
+  "despedida": {
+   "tipo": "variacao",
+   "galho": "mortos",
+   "de": "cortejo",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "cortejo": 1
+   },
+   "gastos": 6,
+   "nome": "Despedida",
+   "texto": "Os que passam do limite correm e estouram no fim do tempo",
+   "muda": {
+    "no_fim_estoura": {
+     "dano_parte": 0.6,
+     "corre_s": 1.5,
+     "corre_vezes": 1.6
+    }
    },
    "papel": [
     "ergue"
@@ -237,6 +293,30 @@
    ],
    "produz": []
   },
+  "estouro_que_prende": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estalar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estalar": 1
+   },
+   "gastos": 2,
+   "nome": "Estouro que prende",
+   "texto": "Metade do dano, e Atordoamento por 1,5 s",
+   "muda": {
+    "dano_vezes": 0.5,
+    "prende_s": 1.5
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": [
+    "atordoamento"
+   ]
+  },
   "estilhaco": {
    "tipo": "habilidade",
    "galho": "osso",
@@ -258,6 +338,72 @@
     "paralisia"
    ],
    "na_mao": "Encher com o golpe, gastar aqui, e alinhar dois"
+  },
+  "estilhaco_em_leque": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estilhaco",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estilhaco": 1
+   },
+   "gastos": 6,
+   "nome": "Leque",
+   "texto": "Três lascas em leque de 40°, cada uma com 55% do dano",
+   "muda": {
+    "lascas": 3,
+    "leque_graus": 40,
+    "dano_vezes": 0.55
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "estilhaco_que_volta": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estilhaco",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estilhaco": 1
+   },
+   "gastos": 6,
+   "nome": "Vai e volta",
+   "texto": "No fim do caminho volta para ele e fere outra vez, com 30% da força",
+   "muda": {
+    "volta_dano_vezes": 0.3
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "estilhaco_que_crava": {
+   "tipo": "variacao",
+   "galho": "osso",
+   "de": "estilhaco",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "estilhaco": 1
+   },
+   "gastos": 6,
+   "nome": "Crava",
+   "texto": "A lasca fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 45%",
+   "muda": {
+    "cravada_s": 6.0,
+    "detona_parte": 0.45
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
   },
   "cova_antiga": {
    "tipo": "habilidade",
@@ -339,6 +485,281 @@
    },
    "papel": [
     "corpo"
+   ],
+   "produz": [
+    "atordoamento"
+   ]
+  },
+  "sopro": {
+   "tipo": "habilidade",
+   "galho": "frio",
+   "nivel": 3,
+   "custo": 1,
+   "graus": 3,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Sopro frio",
+   "papel": [
+    "fere",
+    "enfraquece"
+   ],
+   "produz": [
+    "lentidao",
+    "congelamento"
+   ],
+   "aproveita": [
+    "molhado"
+   ],
+   "na_mao": "Virar de frente e preparar todos para o gelo"
+  },
+  "geada": {
+   "tipo": "variacao",
+   "galho": "frio",
+   "de": "sopro",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "sopro": 1
+   },
+   "gastos": 2,
+   "nome": "Geada",
+   "texto": "Congelamento por 1,2 s em vez de Lentidão",
+   "muda": {
+    "prende_s": 1.2,
+    "lentidao_vezes": 0.0
+   },
+   "papel": [
+    "fere",
+    "enfraquece"
+   ],
+   "produz": [
+    "congelamento"
+   ]
+  },
+  "sopro_longo": {
+   "tipo": "variacao",
+   "galho": "frio",
+   "de": "sopro",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "sopro": 1
+   },
+   "gastos": 2,
+   "nome": "Sopro longo",
+   "texto": "Vira faixa de 8 m, com 30% mais dano",
+   "muda": {
+    "alcance": 8.0,
+    "cone": 0.9,
+    "dano_vezes": 1.3
+   },
+   "papel": [
+    "fere",
+    "enfraquece"
+   ],
+   "produz": []
+  },
+  "sopro_que_colhe": {
+   "tipo": "variacao",
+   "galho": "frio",
+   "de": "sopro",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "sopro": 1
+   },
+   "gastos": 2,
+   "nome": "Sopro que recolhe",
+   "texto": "Cada corpo no cone desfaz-se e dá 4 de mana",
+   "muda": {
+    "corpo_vira_mana": 4
+   },
+   "papel": [
+    "fere",
+    "enfraquece"
+   ],
+   "produz": []
+  },
+  "vela_posta": {
+   "tipo": "habilidade",
+   "galho": "brasa",
+   "nivel": 5,
+   "custo": 1,
+   "graus": 3,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Vela posta",
+   "papel": [
+    "fere"
+   ],
+   "produz": [
+    "queimadura"
+   ],
+   "aproveita": [
+    "veneno"
+   ],
+   "na_mao": "Escolher o lugar da luta antes de ela começar"
+  },
+  "vela_de_sete": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "vela_posta",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "vela_posta": 1
+   },
+   "gastos": 2,
+   "nome": "Sete chamas",
+   "texto": "Atira o dobro das vezes e dura metade",
+   "muda": {
+    "a_cada_vezes": 0.5,
+    "dura_vezes": 0.5
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "vela_que_anda": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "vela_posta",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "vela_posta": 1
+   },
+   "gastos": 2,
+   "nome": "Vela que anda",
+   "texto": "Vai nas costas do lacaio mais forte",
+   "muda": {
+    "presa_em": "lacaio_mais_forte",
+    "dano_vezes": 0.8
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "vela_que_cai": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "vela_posta",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "vela_posta": 1
+   },
+   "gastos": 2,
+   "nome": "Vela que cai",
+   "texto": "Quando acaba, tomba: 20 de dano a até 3 m, e Queimadura",
+   "muda": {
+    "tomba": {
+     "dano": 20,
+     "raio_m": 3.0
+    }
+   },
+   "papel": [
+    "fere"
+   ],
+   "produz": []
+  },
+  "apagar": {
+   "tipo": "habilidade",
+   "galho": "brasa",
+   "nivel": 7,
+   "custo": 1,
+   "graus": 3,
+   "pede": {},
+   "gastos": 0,
+   "nome": "Apagar",
+   "papel": [
+    "fere",
+    "mana"
+   ],
+   "produz": [],
+   "aproveita": [
+    "queimadura"
+   ],
+   "na_mao": "Acender muitos, com calma, e receber de uma vez"
+  },
+  "apagar_em_corrente": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "apagar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "apagar": 1
+   },
+   "gastos": 6,
+   "nome": "Passa o lume",
+   "texto": "Cada um que se apaga acende um vizinho a até 2,5 m",
+   "muda": {
+    "acende_m": 2.5,
+    "dano_vezes": 0.8
+   },
+   "papel": [
+    "fere",
+    "mana"
+   ],
+   "produz": [
+    "queimadura"
+   ]
+  },
+  "apagar_e_guardar": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "apagar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "apagar": 1
+   },
+   "gastos": 6,
+   "nome": "Guardar o lume",
+   "texto": "Não devolve mana: cada um dá a ele 3% de dano por 6 s, até 5 vezes",
+   "muda": {
+    "dano_pct": 3,
+    "por_s": 6.0,
+    "pilha": 5,
+    "mana_vezes": 0.0
+   },
+   "papel": [
+    "fere",
+    "mana"
+   ],
+   "produz": []
+  },
+  "apagar_no_escuro": {
+   "tipo": "variacao",
+   "galho": "brasa",
+   "de": "apagar",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 1,
+   "pede": {
+    "apagar": 1
+   },
+   "gastos": 6,
+   "nome": "No escuro",
+   "texto": "Quem se apaga fica perdido: Atordoamento por 1,5 s; dano 30% menor",
+   "muda": {
+    "prende_s": 1.5,
+    "dano_vezes": 0.7
+   },
+   "papel": [
+    "fere",
+    "mana"
    ],
    "produz": [
     "atordoamento"
@@ -708,6 +1129,22 @@
     "reducao_dano_pct": 9
    }
   },
+  "rocadoura_larga": {
+   "tipo": "passiva",
+   "galho": "mortos",
+   "nome": "Roçadoura larga",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "avancar": 1
+   },
+   "gastos": 4,
+   "texto": "O golpe do lacaio pega também o vizinho, com 25% do dano",
+   "efeito": {
+    "vizinho_parte": 0.25
+   }
+  },
   "olho_certo": {
    "tipo": "passiva",
    "galho": "tronco",
@@ -889,6 +1326,113 @@
    "efeito": {
     "mana_por_corpo": 3
    }
+  },
+  "lasca_fina": {
+   "tipo": "passiva",
+   "galho": "osso",
+   "nome": "Lasca fina",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "estalar": 1
+   },
+   "gastos": 2,
+   "texto": "Sangramento tira 10% mais",
+   "efeito": {
+    "sangramento_pct": 10,
+    "no_ultimo": {
+     "pilha": 4
+    }
+   }
+  },
+  "osso_duro": {
+   "tipo": "passiva",
+   "galho": "osso",
+   "nome": "Osso duro",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 3,
+   "pede": {
+    "estalar": 1
+   },
+   "gastos": 4,
+   "texto": "+6% de dano crítico",
+   "efeito": {
+    "critico_dano_pct": 6
+   }
+  },
+  "lume_que_dura": {
+   "tipo": "passiva",
+   "galho": "brasa",
+   "nome": "Lume que dura",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "vela_posta": 1
+   },
+   "gastos": 2,
+   "texto": "Queimadura tira 12% mais",
+   "efeito": {
+    "queimadura_pct": 12,
+    "no_ultimo": {
+     "ao_cair_acende": 1,
+     "raio_m": 2.0
+    }
+   }
+  },
+  "mao_no_lume": {
+   "tipo": "passiva",
+   "galho": "brasa",
+   "nome": "Mão no lume",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "vela_posta": 1
+   },
+   "gastos": 4,
+   "texto": "Quem está com Queimadura fere-o 6% menos",
+   "efeito": {
+    "reducao_de_queimados_pct": 6
+   }
+  },
+  "gelo_grosso": {
+   "tipo": "passiva",
+   "galho": "frio",
+   "nome": "Gelo grosso",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "sopro": 1
+   },
+   "gastos": 2,
+   "texto": "Congelamento dura 0,3 s a mais",
+   "efeito": {
+    "congelamento_s": 0.3
+   }
+  },
+  "frio_na_mao": {
+   "tipo": "passiva",
+   "galho": "frio",
+   "nome": "Frio na mão",
+   "nivel": 1,
+   "custo": 1,
+   "graus": 2,
+   "pede": {
+    "sopro": 1
+   },
+   "gastos": 4,
+   "texto": "Quem bate nele de perto fica com Lentidão, uma vez a cada 6 s; com o 2º grau, a cada 4 s",
+   "efeito": {
+    "a_cada_s": [
+     6.0,
+     4.0
+    ]
+   },
+   "por_extenso": true
   }
  },
  "builds": {
@@ -910,9 +1454,9 @@
    },
    "barra": [
     "estalar",
-    "estilhaco",
     "cortejo",
-    "cova_antiga"
+    "cova_antiga",
+    "estilhaco"
    ],
    "arvore": [
     "cinza_fina",
@@ -920,16 +1464,22 @@
     "voto_pira",
     "cova_antiga",
     "estouro_largo",
+    "oficio_de_trevas",
     "estalar",
     "cortejo_curto",
     "cova_de_dois",
+    "estilhaco_em_leque",
+    "trevas_por_ele",
     "mao_aberta",
     "estalar",
     "livro_cheio",
     "livro_cheio",
     "livro_cheio",
+    "osso_duro",
     "cortejo",
     "cortejo",
+    "osso_duro",
+    "osso_duro",
     "cova_antiga",
     "cova_antiga",
     "brasa_guardada",
@@ -940,6 +1490,59 @@
     "mao_pesada"
    ]
   },
+  "lamina_de_gelo": {
+   "nome": "Lâmina de gelo",
+   "caminho": "voto_mao_fria",
+   "resumo": "De longe, ele congela três de uma vez. Depois quebra o gelo.",
+   "passos": [
+    "Mande os lacaios segurarem",
+    "Alinhe três e solte a lâmina",
+    "Congele o resto com o Sopro",
+    "Estale um lacaio para partir o gelo"
+   ],
+   "forte": "Gente do forno: Vizinha e Padeira. Brilha no Casal.",
+   "fraco": "Madeira resiste a frio. A linha fechada de Vilar para a lâmina.",
+   "arma": {
+    "familia": "duas_penas",
+    "elemento": "frio"
+   },
+   "barra": [
+    "sopro",
+    "estalar",
+    "avancar",
+    "estilhaco"
+   ],
+   "arvore": [
+    "mao_pesada",
+    "sopro",
+    "mao_pesada",
+    "voto_mao_fria",
+    "sopro",
+    "geada",
+    "oficio_de_trevas",
+    "estouro_seco",
+    "cerco",
+    "estilhaco_que_crava",
+    "trevas_lentas",
+    "mao_certa",
+    "gelo_grosso",
+    "sopro",
+    "frio_na_mao",
+    "livro_cheio",
+    "estalar",
+    "estalar",
+    "fio_novo",
+    "dizimo_maior",
+    "livro_cheio",
+    "avancar",
+    "avancar",
+    "fio_novo",
+    "livro_cheio",
+    "brasa_guardada",
+    "pano_grosso",
+    "ultimo_calor"
+   ]
+  },
   "fila_gelada": {
    "nome": "Fila gelada",
    "caminho": "voto_procissao",
@@ -948,7 +1551,7 @@
     "Ande atrás da fila: ela se refaz depressa",
     "Bata com o frio para atrasar o grupo",
     "Mande avançar: a Carga bate em dobro",
-    "Quando a fila encolher, chame o Cortejo"
+    "Estale um lacaio para prender o resto"
    ],
    "forte": "Gente do forno. Brilha nas emboscadas de Pedralva.",
    "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira.",
@@ -967,10 +1570,16 @@
     "fio_novo",
     "carga",
     "voto_procissao",
+    "estouro_que_prende",
     "ossos_fortes",
+    "oficio_de_trevas",
     "cortejo_de_guerra",
+    "estilhaco_que_crava",
+    "trevas_por_ele",
+    "rocadoura_larga",
     "avancar",
     "avancar",
+    "rocadoura_larga",
     "dizimo_maior",
     "cortejo",
     "cortejo",
@@ -986,6 +1595,59 @@
     "pano_grosso",
     "ultimo_calor",
     "mao_pesada"
+   ]
+  },
+  "ossada": {
+   "nome": "Ossada",
+   "caminho": "voto_procissao",
+   "resumo": "Os mortos se erguem, lutam, explodem e voltam.",
+   "passos": [
+    "Deixe a fila crescer",
+    "Mande avançar contra o grupo",
+    "Estale um lacaio no meio",
+    "Ele volta, e a fila segue"
+   ],
+   "forte": "Ninguém resiste a osso. Serve em qualquer lugar, e brilha em Pedralva.",
+   "fraco": "Também não tem fraqueza a explorar. Sem lacaios, a mana seca. Cuidado com a Rezadeira.",
+   "arma": {
+    "familia": "baculo"
+   },
+   "barra": [
+    "estalar",
+    "cortejo",
+    "avancar",
+    "estilhaco"
+   ],
+   "arvore": [
+    "fio_novo",
+    "fio_novo",
+    "estouro_largo",
+    "voto_procissao",
+    "carga",
+    "osso_duro",
+    "oficio_de_trevas",
+    "despedida",
+    "estilhaco_em_leque",
+    "trevas_por_ele",
+    "rocadoura_larga",
+    "estalar",
+    "estalar",
+    "rocadoura_larga",
+    "lasca_fina",
+    "cinza_fina",
+    "cortejo",
+    "cortejo",
+    "livro_cheio",
+    "livro_cheio",
+    "avancar",
+    "avancar",
+    "mao_pesada",
+    "livro_cheio",
+    "brasa_guardada",
+    "pano_grosso",
+    "ultimo_calor",
+    "mao_pesada",
+    "cinza_fina"
    ]
   },
   "coveiro": {
@@ -1006,8 +1668,8 @@
    "barra": [
     "cova_antiga",
     "estalar",
-    "estilhaco",
-    "cortejo"
+    "cortejo",
+    "estilhaco"
    ],
    "arvore": [
     "cinza_fina",
@@ -1016,9 +1678,13 @@
     "voto_pira",
     "cova_antiga",
     "cova_de_dois",
+    "oficio_de_trevas",
     "estouro_seco",
     "cortejo_curto",
+    "estilhaco_que_volta",
+    "trevas_lentas",
     "cova_antiga",
+    "osso_duro",
     "estalar",
     "estalar",
     "brasa_guardada",
@@ -1035,6 +1701,57 @@
     "pano_grosso",
     "ultimo_calor",
     "mao_pesada"
+   ]
+  },
+  "oficio": {
+   "nome": "Ofício de trevas",
+   "caminho": "voto_pira",
+   "resumo": "Acende todos, um por um, e apaga de uma vez.",
+   "passos": [
+    "A Vela vai com o lacaio mais forte e acende o grupo",
+    "Bata em todos: cada golpe acende uma vela",
+    "Com três ou quatro a arder, Apague",
+    "Quem se apaga acende o vizinho: recomece"
+   ],
+   "forte": "Grupo cheio de palha e lã.",
+   "fraco": "Gente do forno, e chefe sozinho: só um para apagar.",
+   "arma": {
+    "familia": "castical_de_trevas"
+   },
+   "barra": [
+    "vela_posta",
+    "apagar",
+    "estalar",
+    "estilhaco"
+   ],
+   "arvore": [
+    "cinza_fina",
+    "cinza_fina",
+    "estouro_largo",
+    "voto_pira",
+    "vela_posta",
+    "vela_posta",
+    "apagar",
+    "oficio_de_trevas",
+    "vela_que_anda",
+    "apagar_em_corrente",
+    "estilhaco_em_leque",
+    "trevas_por_ele",
+    "lume_que_dura",
+    "lume_que_dura",
+    "vela_posta",
+    "mao_no_lume",
+    "mao_pesada",
+    "apagar",
+    "apagar",
+    "olho_certo",
+    "estalar",
+    "estalar",
+    "brasa_guardada",
+    "pano_grosso",
+    "ultimo_calor",
+    "mao_pesada",
+    "olho_certo"
    ]
   }
  }

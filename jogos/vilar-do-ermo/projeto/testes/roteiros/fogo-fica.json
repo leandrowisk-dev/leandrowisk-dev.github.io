@@ -26,6 +26,7 @@
   {"espera": 1.4, "chamar": "prova", "com": ["derrubar_da_coluna", 10]},
   {"espera": 0.1, "chamar": "sossegar_o_recado"},
   {"espera": 1.4, "chamar": "prova", "com": ["derrubar_da_coluna", 10]},
+  {"espera": 6, "chamar": "prova", "com": ["derrubar_da_coluna", 10]},
   {"quando": "guerra_fase", "igual": "quieta", "ate": 25},
   {"quando": "recado_na_tela", "igual": "Nenhum chegou, mas o fogo arde Está marcado no Mapa. Apague-o e o vale cala-se", "ate": 12},
   {"espera": 1.0, "foto": "1-o-fogo-arde"},

@@ -22,12 +22,28 @@ static func da_cidade(sorte: RandomNumberGenerator, h: Heroi, poder: int, cidade
 	var quais: Array = (r["primeira_oferta"][h.classe] as Array).duplicate() if primeira else _tres(sorte, h, r)
 	var saida: Array[Dictionary] = []
 	var livres := Itens.ENCAIXES.duplicate()
+	var da_arma := _do_tenebrario(sorte, h, quais) if cidades + 1 >= int(_r()["tenebrario"]["garante_na_cidade"]) and not h.ja_viu_arma("tenebrario") else ""
+	if da_arma != "":
+		livres.erase("arma")
 	for id: String in quais:
+		if id == da_arma:
+			saida.append(Poderes.por(Itens.de_raridade(sorte, "arma", poder, r["raridade"], _r()["tenebrario"]["familia"], cidades), id, sorte.randf()))
+			continue
 		var onde := livres.filter(func(e: String) -> bool: return Poderes.cabe(id, e))
 		var encaixe: String = onde[sorte.randi() % onde.size()]
 		livres.erase(encaixe)
 		saida.append(Poderes.por(Itens.de_raridade(sorte, encaixe, poder, r["raridade"], "", cidades), id, sorte.randf()))
 	return saida
+
+
+## Se até aqui nenhum apareceu, uma das três é um Tenebrário: diz que poder leva. Se nenhum dos três vai em arma, troca o último por um que vá.
+static func _do_tenebrario(sorte: RandomNumberGenerator, h: Heroi, quais: Array) -> String:
+	for id: String in quais:
+		if Poderes.cabe(id, "arma"):
+			return id
+	var podem: Array = Poderes.itens().keys().filter(func(id: String) -> bool: return Poderes.cabe(id, "arma") and h.abre_o_poder(id) and id not in quais)
+	quais[-1] = podem[sorte.randi() % podem.size()]
+	return quais[-1]
 
 
 static func _tres(sorte: RandomNumberGenerator, h: Heroi, r: Dictionary) -> Array:

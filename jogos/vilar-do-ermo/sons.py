@@ -302,7 +302,47 @@ def trevas_prontas():
     return somar(1.5, (0, 0.8 * sino(220, 1.45, 0.42)), (0, 0.4 * ruido(0.25, 900, 4000) * queda(0.25, 0.06, 0.02)))
 
 
-SONS = [trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
+def sopro_frio():
+    """Vento gelado que sai da mão: sobe, corre e deixa vidro a tinir."""
+    t = tempo(0.95)
+    vento = ruido(0.95, 900, 7000) * np.sin(np.pi * np.clip(t / 0.95, 0, 1)) ** 1.3 * queda(0.95, 0.3, 0.06)
+    tinir = [(0.12 + 0.06 * i, 0.16 * tom(2100 + 370 * ((i * 5) % 6), 0.25) * queda(0.25, 0.05)) for i in range(8)]
+    return somar(1.0, (0, vento), (0, 0.4 * tom(210 - 90 * t, 0.95) * queda(0.95, 0.25, 0.08)), *tinir)
+
+
+def gelo_fecha():
+    """O gelo fecha-se: estalidos que correm e param."""
+    return somar(0.4, *[(0.035 * i, (0.35 + 0.08 * i) * tom(1500 + 280 * i, 0.09) * queda(0.09, 0.014)) for i in range(7)], (0.2, 0.5 * ruido(0.12, 1500, 6000) * queda(0.12, 0.02)))
+
+
+def gelo_parte():
+    """O bloco parte: uma pancada seca e cacos de vidro."""
+    cacos = [(0.03 + 0.033 * i, (0.7 - 0.04 * i) * tom(2300 + 430 * ((i * 7) % 8), 0.14) * queda(0.14, 0.022)) for i in range(13)]
+    return somar(0.8, (0, 1.1 * ruido(0.2, 300, 5200) * queda(0.2, 0.03)), (0, 0.8 * tom(150, 0.2) * queda(0.2, 0.04)), *cacos)
+
+
+def vela_crava():
+    """Vela grossa espetada na terra, e o pavio que pega."""
+    return somar(0.7, (0, tom(105, 0.2) * queda(0.2, 0.05) + 0.7 * ruido(0.2, 80, 700) * queda(0.2, 0.03)), (0.14, 0.6 * ruido(0.5, 400, 2600) * queda(0.5, 0.12, 0.08)))
+
+
+def chama_voa():
+    t = tempo(0.3)
+    return ruido(0.3, 350, 2400) * np.sin(np.pi * np.clip(t / 0.3, 0, 1)) ** 1.2 * queda(0.3, 0.12)
+
+
+def vela_acende():
+    return somar(0.3, (0, 0.35 * ruido(0.1, 900, 3800) * queda(0.1, 0.02)), (0.01, 0.8 * tom(620, 0.28) * queda(0.28, 0.07) + 0.3 * tom(1240, 0.28) * queda(0.28, 0.04)))
+
+
+def apagar():
+    """Muitas chamas puxadas para dentro de uma vez: o ar foge ao contrário e bate."""
+    t = tempo(0.55)
+    puxa = ruido(0.55, 300, 3800) * np.clip(t / 0.5, 0, 1) ** 2.2 * (t < 0.5)
+    return somar(1.0, (0, puxa), (0.48, 1.3 * tom(88, 0.4) * queda(0.4, 0.09)), (0.48, 0.8 * ruido(0.4, 100, 1400) * queda(0.4, 0.05)))
+
+
+SONS = [sopro_frio, gelo_fecha, gelo_parte, vela_crava, chama_voa, vela_acende, apagar, trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
         estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 

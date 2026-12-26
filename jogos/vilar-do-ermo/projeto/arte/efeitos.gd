@@ -561,3 +561,8 @@ func _bolinha() -> GradientTexture2D:
 		_tex.width = 32
 		_tex.height = 32
 	return _tex
+
+
+## Quantas coisas destas das habilidades estão à vista (robô e testes).
+func quantas(o_que: String) -> int:
+	return _elementos.habilidades.quantas(o_que)

@@ -31,6 +31,7 @@
     "foco_vale_m": 3.0,
     "ordem_na_flecha_ate": 10.0,
     "cheio_custa_m": 1.2,
+    "roda_m": 1.7,
     "sem_lacaio_vale_apos_quedas": 3
   },
   "vida": {

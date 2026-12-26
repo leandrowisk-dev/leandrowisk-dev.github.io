@@ -174,7 +174,7 @@ func _serve_a_build(item: Dictionary) -> int:
 	if build == "":
 		return 0 if so_osso and (item.has("elemento") or Itens.tipo(item) == "pa") else 1
 	var quer: Dictionary = Arvore.builds()[build]["arma"]
-	return int((quer["familia"] == "pa_de_cova") == (Itens.tipo(item) == "pa")) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
+	return int(String(Itens.familias("arma")[quer["familia"]]["tipo"]) == Itens.tipo(item)) * 2 + int(quer.has("elemento") and item.get("elemento", "") == quer["elemento"])
 
 
 func _alvo_da_ordem() -> String:

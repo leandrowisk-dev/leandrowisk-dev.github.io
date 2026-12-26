@@ -16,6 +16,10 @@ var elite := false
 var emprestado := false
 ## Segundos que ainda fica de pé; INF = até cair. Só quem veio a mais no cortejo tem prazo.
 var dura := INF
+## Despedida: ao acabar o prazo corre para eles e estoura: {dano_parte, corre_s, corre_vezes}. Vazio = cai e pronto.
+var despede: Dictionary = {}
+## De elite só por este tempo (Cova funda). INF = para sempre, ou nem é.
+var _elite_s := INF
 ## Mandado ficar num ponto (laje da anta): não segue nem persegue, só bate em quem encosta. INF = livre.
 var posto := Vector3.INF
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
@@ -90,6 +94,18 @@ func fontes_do_golpe() -> Array[Dictionary]:
 	return f
 
 
+## De elite por um tempo: os números e o tamanho.
+func de_elite_por(segundos: float) -> void:
+	_ser_elite(true)
+	_elite_s = segundos
+
+
+func _ser_elite(sim: bool) -> void:
+	elite = sim
+	ator.scale = Vector3.ONE * (float(Dados.tabela("rpg")["exercito"]["lacaio_de_elite"]["escala"]) if sim else 1.0)
+	aplicar_heroi()
+
+
 func proteger(segundos: float) -> void:
 	_protegido = segundos
 
@@ -100,6 +116,8 @@ func _medir(quanto: int, _de: Lutador) -> int:
 	var abade := h.com_3("ouro_do_abade")
 	if not abade.is_empty() and distancia(dono) <= float(abade["ate_m"]):
 		menos += float(abade["menos_dano_pct"])
+	if comando.avancando():  # Roda
+		menos += float(comando.ordem.get("menos_dano_pct", 0.0))
 	if _protegido > 0.0:
 		menos += float(h.do_ultimo_grau("ossos_fortes").get("pct", 0.0))
 	return maxi(roundi(quanto * (1.0 - menos / 100.0)), 1) if menos > 0.0 else quanto
@@ -185,10 +203,19 @@ func _pensar(delta: float) -> void:
 	_reve -= delta
 	dura -= delta
 	_protegido -= delta
+	_elite_s -= delta
+	if _elite_s <= 0.0:
+		_elite_s = INF
+		_ser_elite(false)
+	if dura <= 0.0 and not despede.is_empty():
+		partida.despedir(self)
+		return
 	if dura <= 0.0:
 		morrer()
 		return
 	velocidade = float(_r["velocidade"]) * (float(comando.ordem["velocidade"]) if comando.avancando() else 1.0)
+	if not despede.is_empty() and dura < float(despede["corre_s"]):
+		velocidade *= float(despede["corre_vezes"])
 	if not is_instance_valid(alvo):  # voltou para casa: some de cena sem morrer
 		alvo = null
 	if _reve <= 0.0 or not _serve(alvo):
@@ -211,8 +238,9 @@ func _pensar(delta: float) -> void:
 	elif alvo:
 		_brigar()
 	elif comando.avancando():
-		if position.distance_to(_ponto_da_ordem()) > 1.2:
-			_andar_ate(_ponto_da_ordem())
+		var ali := _lugar_na_roda() if comando.ordem.has("menos_dano_pct") else _ponto_da_ordem()
+		if position.distance_to(ali) > (0.35 if comando.ordem.has("menos_dano_pct") else 1.2):
+			_andar_ate(ali)
 	else:
 		_seguir()
 
@@ -292,6 +320,13 @@ func _andar_ate(ponto: Vector3) -> void:
 	direcao = d.normalized()
 
 
+## Em volta dele, cada um no seu lado, de costas para ele.
+func _lugar_na_roda() -> Vector3:
+	var todos := partida.lacaios_de(dono)
+	var a := TAU * todos.find(self) / maxf(todos.size(), 1.0)
+	return dono.global_position + Vector3(sin(a), 0, cos(a)) * float(Dados.tabela("regras")["exercito"]["roda_m"])
+
+
 func _ponto_da_ordem() -> Vector3:
 	var quem: Variant = comando.ordem["alvo"]
 	return (quem as Lutador).position if is_instance_valid(quem) and (quem as Lutador).vivo() else comando.ordem["ponto"]
@@ -313,7 +348,9 @@ func _golpe_no_ponto() -> void:
 	# com fração: 6% de 5 sumiria no arredondamento. O golpe sorteia para cima ou para baixo
 	var quanto := floori(Conta.fechar(base, f) + partida.sorte.randf())
 	if a:
+		var antes := (a as Campones).antes_do_golpe()
 		if a.apanhar(quanto, self, "", "lacaio"):
+			partida.depois_do_golpe(a, antes, comando, self, "", "carga" if carrega else "lacaio", saiu)
 			_pegar_mais(a, quanto)
 			if saiu:
 				Eventos.critico.emit(a)
@@ -325,13 +362,18 @@ func _golpe_no_ponto() -> void:
 		partida.ferir_tranqueira(_lenha["id"], quanto)
 
 
-## Lâmina larga: o golpe pega também os mais perto dele, com parte do dano.
+## Lâmina larga e Roçadoura larga: o golpe pega também o mais perto dele, com parte do dano. Não se somam: vale a maior.
 func _pegar_mais(fora: Lutador, quanto: int) -> void:
+	var parte := comando.heroi.da_passiva("rocadoura_larga", "vizinho_parte")
+	var quantos := 1 if parte > 0.0 else 0
 	for p in comando.heroi.registro.valem("alvos_mais"):
-		if p["de"] != "lacaio":
-			continue
-		for outro in alvos_a_frente(alcance, -1.0).filter(func(c: Lutador) -> bool: return c != fora).slice(0, int(p["quantos"])):
-			outro.apanhar(maxi(roundi(quanto * float(p["dano_parte"])), 1), self, "", "lacaio")
+		if p["de"] == "lacaio":
+			parte = maxf(parte, float(p["dano_parte"]))
+			quantos = maxi(quantos, int(p["quantos"]))
+	if quantos == 0:
+		return
+	for outro in alvos_a_frente(alcance, -1.0).filter(func(c: Lutador) -> bool: return c != fora).slice(0, quantos):
+		outro.apanhar(maxi(roundi(quanto * parte), 1), self, "", "lacaio")
 
 
 func _serve(c: Lutador) -> bool:

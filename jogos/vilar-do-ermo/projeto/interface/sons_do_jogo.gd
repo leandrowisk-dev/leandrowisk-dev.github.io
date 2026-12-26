@@ -7,6 +7,7 @@ const PASSO_A_CADA := 0.95
 var frade: Lutador
 var _andou := 0.0
 var _velas := 7
+var _acesas_na_arma := 0
 ## Quando cada som repetido pode tocar de novo: com 15 pessoas brigando, só os do jogador ficam na frente.
 var _de_novo: Dictionary = {}
 var _onde := Vector3.ZERO
@@ -62,6 +63,18 @@ func _ready() -> void:
 		Som.silencio(0.0)
 		Som.tocar("estrondo", 4.0, 0.0))
 	Eventos.girou.connect(func(_q: Node3D, _r: float) -> void: Som.tocar("pa", -3.0))
+	Eventos.sopro_saiu.connect(func(_q: Node3D, _a: float, _c: float) -> void: Som.tocar("sopro_frio", 0.0))
+	Eventos.gelo_partiu.connect(func(_o: Vector3, _r: float) -> void: _espacado("gelo_parte", 0.0, 0.06))
+	Eventos.vela_cravada.connect(func(_v: RefCounted) -> void: Som.tocar("vela_crava", -1.0))
+	Eventos.vela_atirou.connect(func(_d: Vector3, _e: Vector3) -> void: _espacado("chama_voa", -11.0, 0.1))
+	Eventos.vela_tombou.connect(func(_v: RefCounted, raio: float) -> void: Som.tocar("sopro", 0.0 if raio > 0.0 else -10.0))
+	Eventos.chamas_apagadas.connect(func(_o: Array[Vector3], _p: Vector3) -> void: Som.tocar("apagar", 1.0))
+	Eventos.fagulhou.connect(func(_q: Node3D, _e: String) -> void: _espacado("chama_voa", -7.0, 0.1))
+	Eventos.velas_da_arma.connect(func(_q: Node3D, acesas: int) -> void:  # cada vela um degrau mais alta: ouve-se a contagem
+		if acesas > _acesas_na_arma:
+			Som.tocar("vela_acende", -9.0 if acesas < 7 else -3.0, 0.0, 1.0 + 0.09 * acesas)
+		_acesas_na_arma = acesas)
+	Eventos.tenebrario_soprou.connect(func(_q: Node3D, _r: float, em_frente: bool) -> void: Som.tocar("sopro_frio" if em_frente else "apagar", 2.0))
 	Eventos.corpo_recolhido.connect(func(_o: Vector3, _q: int) -> void: Som.tocar("colher", -6.0))
 	Eventos.bola_saiu.connect(func(_o: Vector3, _c: Color) -> void: Som.tocar("sopro", -4.0))
 	Eventos.bola_rebentou.connect(func(_o: Vector3, raio: float, _c: Color) -> void: _espacado("estalo_ossos", -5.0 if raio > 0.0 else -14.0, 0.05))
@@ -130,7 +143,7 @@ func _ready() -> void:
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 
 
-const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento": "pa", "vulneravel": "golpe_grave"}
+const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento": "pa", "vulneravel": "golpe_grave", "sangramento": "flecha", "congelamento": "gelo_fecha"}
 const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["pronta", -8.0],
 	"acordou": ["grito", -2.0], "pedra_avisa": ["pedrisco", -3.0], "pedra_cai": ["pedra_cai", 1.0], "veio_quebra": ["lenha", 0.0], "comporta": ["lenha", -2.0], "marca_passa": ["mo_passa", -5.0],

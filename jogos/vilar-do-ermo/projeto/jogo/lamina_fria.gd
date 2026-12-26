@@ -89,6 +89,7 @@ func _correr(passo: float) -> void:
 	var daqui := Vector3(position.x, 0, position.z)
 	for c in _no_caminho(daqui, passo):
 		if _pegar(c):
+			_ao_parar()
 			queue_free()
 			return
 	_resta -= passo
@@ -97,6 +98,7 @@ func _correr(passo: float) -> void:
 	var parou := _palco.terreno.limitar(daqui, ate, 0.05) if _palco.terreno else ate
 	if _resta <= 0.0 or parou.distance_to(ate) > 0.02:
 		_acabar(parou)
+		_ao_parar()
 		queue_free()
 
 
@@ -104,6 +106,11 @@ func _correr(passo: float) -> void:
 func _acabar(onde: Vector3) -> void:
 	if pegos.is_empty():
 		_palco.golpe_no_vazio(onde)
+
+
+## Vai sair de cena.
+func _ao_parar() -> void:
+	pass
 
 
 ## Quem ela toca neste passo, do mais perto ao mais longe.
@@ -130,6 +137,6 @@ func _pegar(c: Campones) -> bool:
 	var na_linha := c.coberto()
 	var vezes := _vezes / float(_regra["dano_vezes"]) * float(_regra["linha_fechada"]["dano_vezes"]) if na_linha else _vezes
 	var saiu := de.comando.critico_em(c, _critico)
-	de.ferir_com(c, de.comando.golpe_em(c, vezes, saiu), _elemento, "lamina_fria", saiu)
+	de.ferir_com(c, de.comando.golpe_em(c, vezes, saiu, _elemento), _elemento, "lamina_fria", saiu)
 	_furou += 1
 	return _furou >= (int(_regra["linha_fechada"]["atravessa"]) if na_linha else int(_regra["atravessa"]))

@@ -1,5 +1,5 @@
 {
-  "_leia": "mana = quanto gera um golpe que acerta, uma vez por golpe. Tipos de arma: como se bate com cada uma. A família da peça (familias.json) diz o tipo; sem arma, vale o da classe. elemento vazio = osso. mao_fria = como lança a lâmina no Caminho da Mão Fria. outros_vezes = parte do dano em quem não é o mirado. segunda_na_mesma = estado que a segunda pancada seguida na mesma pessoa põe. corpo_a_cada = acertos por corpo desenterrado. alcance em metros, cone = cosseno do ângulo a partir da frente. combo = vezes o dano base de cada golpe seguido. gestos = só o que se vê: as animações que se emendam (o tempo do golpe é sempre o do ritmo). rastro = a luz que a ponta deixa; ate_alcance estica a luz até onde o golpe fere. tiro = o golpe sai como bola em linha reta (sai_a_m = onde está a ponta quando ela sai; raio = até onde rebenta; em_volta_vezes = parte do dano em quem não foi o atingido). cabo = o golpe curto, sem mana, que sai no lugar do tiro quando há alguém a até a_ate_m, uma vez a cada a_cada_s.",
+  "_leia": "mana = quanto gera um golpe que acerta, uma vez por golpe. Tipos de arma: como se bate com cada uma. A família da peça (familias.json) diz o tipo; sem arma, vale o da classe. elemento vazio = osso. mao_fria = como lança a lâmina no Caminho da Mão Fria. outros_vezes = parte do dano em quem não é o mirado. segunda_na_mesma = estado que a segunda pancada seguida na mesma pessoa põe. corpo_a_cada = acertos por corpo desenterrado. alcance em metros, cone = cosseno do ângulo a partir da frente. combo = vezes o dano base de cada golpe seguido. gestos = só o que se vê: as animações que se emendam (o tempo do golpe é sempre o do ritmo). rastro = a luz que a ponta deixa; ate_alcance estica a luz até onde o golpe fere. tiro = o golpe sai como bola em linha reta (sai_a_m = onde está a ponta quando ela sai; raio = até onde rebenta; em_volta_vezes = parte do dano em quem não foi o atingido). velas = as do Tenebrário: quantas, o que faz apagá-las todas (golpe_vezes a raio_m; com Mão Fria, um sopro em frente), e quanto tempo sem acertar até começarem a apagar-se sozinhas; bicos = onde está cada chama, na mão dele. pancada = parte o gelo. cabo = o golpe curto, sem mana, que sai no lugar do tiro quando há alguém a até a_ate_m, uma vez a cada a_cada_s.",
   "cajado": {
     "nome": "Cajado", "mana": 9, "familia": "Báculo", "maos": 2, "elemento": "", "combo": [1.25], 
     "diz": "Atira longe e rebenta em até cinco pessoas. A quem encosta, o cabo empurra",
@@ -11,8 +11,19 @@
         "gestos": {"anims": ["attack_1"], "emenda_ate_s": 0.0, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.08, "mistura_s": 0.08, "depois": 0.7576},
         "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}, "ate_alcance": true, "largura_m": 0.45, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#7dffd2"}}}
   },
+  "tenebrario": {
+    "nome": "Tenebrário", "mana": 5, "familia": "Tenebrário", "maos": 2, "elemento": "fogo", "combo": [0.55, 0.55, 0.55],
+    "diz": "Cada golpe que acerta acende uma das sete velas. Com as sete, o seguinte apaga-as todas em volta",
+    "mao_fria": {"alcance": 6.0},
+    "velas": {"quantas": 7, "golpe_vezes": 2.0, "raio_m": 3.0, "sem_acertar_s": 10.0, "apaga_uma_a_cada_s": 1.0, "sopro_m": 6.0, "sopro_cone": 0.7,
+      "gesto": {"anim": "snuff", "depois": 1.0, "mistura": 0.08}, "livre_anim_s": 0.66, "bicos": [[-0.034, 0.088, 1.0], [0.012, 0.13, 0.9], [-0.078, 0.043, 0.92], [0.055, 0.175, 0.845], [-0.117, 0.0, 0.86], [0.1, 0.215, 0.78], [-0.155, -0.035, 0.8]]},
+    "golpe": {"ritmo": 1.1, "alcance": 3.5, "cone": 0.819, "alvos": 4, "alcance_mira": 4.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.5, "livre_anim_s": 0.605, "anda_anim_s": 0.42, "empurra_m": 0.35, "empurra_na_queda_m": 0.75,
+      "fagulhas": true,
+      "gestos": {"anims": ["attack_1", "attack_2", "attack_3"], "emenda_ate_s": 1.0, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.1, "mistura_s": 0.1, "depois": 1.0},
+      "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}, "ate_alcance": true, "largura_m": 0.5, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#ffb35a"}}
+  },
   "pa": {
-    "nome": "Pá", "mana": 9, "familia": "Pá de cova", "maos": 2, "elemento": "", "combo": [1.6, 1.6], 
+    "nome": "Pá", "mana": 9, "familia": "Pá de cova", "maos": 2, "elemento": "", "combo": [1.6, 1.6], "pancada": true, 
     "diz": "Lenta e pesada. Duas pancadas na mesma pessoa atordoam; a cada seis acertos, um corpo sai da terra",
     "mao_fria": {"alcance": 5.0, "atravessa": 1},
     "golpe": {"ritmo": 0.7333, "alcance": 1.8, "cone": 0.866, "alvos": 3, "alcance_mira": 3.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.0, "livre_anim_s": 0.6233, "anda_anim_s": 0.42, "empurra_m": 0.55, "empurra_na_queda_m": 0.75,

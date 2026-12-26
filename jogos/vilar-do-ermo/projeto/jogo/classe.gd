@@ -44,5 +44,8 @@ static func diz(habilidade: Dictionary, g: int) -> String:
 	var texto: String = habilidade["diz"]
 	for campo: String in habilidade["por_grau"]:
 		var v := float(habilidade["por_grau"][campo][g])
-		texto = texto.replace("{%s}" % campo, str(int(v))).replace("{%s.1}" % campo, "%.1f" % v)
+		texto = texto.replace("{%s}" % campo, str(int(v))).replace("{%s.1}" % campo, ("%.1f" % v).replace(".", ","))
+	for campo: String in habilidade:
+		if habilidade[campo] is float or habilidade[campo] is int:
+			texto = texto.replace("{%s}" % campo, str(int(habilidade[campo])))
 	return texto

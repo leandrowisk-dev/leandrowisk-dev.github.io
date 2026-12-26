@@ -1,5 +1,5 @@
 {
-  "_leia": "As familias de peca: um nome e um visual cada, os mesmos do Poder 10 ao 60. Nomes e ids de livro/dados/necromante. modelo = a peca do elenco (kits/<encaixe>/<modelo>). cai = entra no sorteio; desde_cidades = so depois de tomadas tantas. linha = o que a arma da a cada 10 de Poder (a das armaduras esta em pecas.json, por encaixe). O Tenebrario espera o golpe proprio (etapa 2): so o tem quem o guardou. de_nivel = que familia ficou com a peca de um jogo salvo antes do Poder, pelo nivel velho; _b = as Do Claustro.",
+  "_leia": "As familias de peca: um nome e um visual cada, os mesmos do Poder 10 ao 60. Nomes e ids de livro/dados/necromante. modelo = a peca do elenco (kits/<encaixe>/<modelo>). cai = entra no sorteio; desde_cidades = so depois de tomadas tantas. linha = o que a arma da a cada 10 de Poder (a das armaduras esta em pecas.json, por encaixe). de_nivel = que familia ficou com a peca de um jogo salvo antes do Poder, pelo nivel velho; _b = as Do Claustro.",
   "arma": {
     "baculo": {"nome": "Cajado da Campainha", "tipo": "cajado", "modelo": "0", "linha": {"dano_pct": 12}, "cai": true},
     "duas_penas": {"nome": "Duas Penas", "tipo": "cajado", "modelo": "3", "linha": {"critico_chance_pct": 1, "critico_dano_pct": 10}, "cai": true},
@@ -7,7 +7,7 @@
     "lanterna_dos_mortos": {"nome": "Lanterna dos Mortos", "tipo": "cajado", "modelo": "5", "linha": {"dano_pct": 7, "geracao_de_mana_pct": 5}, "cai": true},
     "voz_do_abismo": {"nome": "Voz do Abismo", "tipo": "cajado", "modelo": "6", "linha": {"habilidade_pct": 12}, "cai": true},
     "vara_de_cinza": {"nome": "Vara de Cinza", "tipo": "cajado", "modelo": "b", "linha": {"dano_pct": 7, "recarga_pct": 2.5}, "cai": true},
-    "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "cajado", "modelo": "2", "linha": {"habilidade_pct": 12}, "cai": false},
+    "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "tenebrario", "modelo": "2", "linha": {"habilidade_pct": 12}, "cai": true, "desde_cidades": 1},
     "pa_de_cova": {"nome": "Pá de Coveiro", "tipo": "pa", "modelo": "1", "linha": {"dano_pct": 12}, "cai": true}
   },
   "armadura": {

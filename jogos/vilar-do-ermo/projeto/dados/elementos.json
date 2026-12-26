@@ -1,8 +1,8 @@
 {
-  "_leia": "Elemento, matéria e estado, do livro (elementos.md). Osso é o elemento de tudo o que não diz outro. preco = parte do dano que o elemento deixa; fraco e resiste vêm de combate.json. O golpe só pega no 2º acerto na mesma pessoa em acertos_em_s; habilidade, na hora. Cada pessoa tem no máximo um estado por grupo. travas = estados que param: a mesma pessoa não para de novo antes de parar_de_novo_s, contado do começo. Chefe não para: enche a barra.",
+  "_leia": "Elemento, matéria e estado, do livro (elementos.md). Osso é o elemento de tudo o que não diz outro. preco = parte do dano que o elemento deixa; fraco e resiste vêm de combate.json. O golpe só pega no 2º acerto na mesma pessoa em acertos_em_s; habilidade, na hora. Cada pessoa tem no máximo um estado por grupo. travas = estados que param: a mesma pessoa não para de novo antes de parar_de_novo_s, contado do começo. Chefe não para: enche a barra. em_lento = o que o elemento põe em quem já está com Lentidão. sangra_com = habilidades de osso que fazem sangrar sem crítico (todo crítico de osso faz). poe_por_si = golpes cujo estado é a regra deles que põe. sem_preco = habilidades que não pagam o preço do elemento. gelo_parte = quem parte o gelo, e a parte do golpe que os cacos levam aos outros; critico_certo = quem acerta em cheio num congelado, uma vez a cada tanto por pessoa. fagulhas e pose = só o que se vê.",
   "preco": 0.9, "acertos_do_golpe": 2, "acertos_em_s": 4.0,
   "elementos": {
-    "frio": {"nome": "Frio", "cor": "#F2F8FF", "borda": "#8FC1FF", "forma": 1, "poe": "lentidao"},
+    "frio": {"nome": "Frio", "cor": "#F2F8FF", "borda": "#8FC1FF", "forma": 1, "poe": "lentidao", "em_lento": "congelamento"},
     "fogo": {"nome": "Fogo", "cor": "#FFF1C0", "borda": "#FF7A2E", "forma": 0, "poe": "queimadura"}
   },
   "materia": {
@@ -14,12 +14,17 @@
   "estados": {
     "lentidao": {"nome": "Lentidão", "grupo": "trava", "dura_s": 2.0, "lento": 0.25},
     "queimadura": {"nome": "Queimadura", "grupo": "fere", "dura_s": 3.0, "parte": 0.3, "a_cada_s": 0.5},
+    "sangramento": {"nome": "Sangramento", "grupo": "fere", "dura_s": 4.0, "parte": 0.2, "a_cada_s": 0.5, "pilha": 3, "movendo_vezes": 2.0},
+    "congelamento": {"nome": "Congelamento", "grupo": "trava", "dura_s": 1.0, "abre": "vulneravel"},
     "atordoamento": {"nome": "Atordoamento", "grupo": "trava", "dura_s": 1.5, "abre": "vulneravel"},
     "vulneravel": {"nome": "Vulnerável", "grupo": "enfraquece", "dura_s": 3.0, "leva_mais": 0.2}
   },
-  "travas": ["atordoamento"], "parar_de_novo_s": 6.0,
+  "travas": ["atordoamento", "congelamento"], "parar_de_novo_s": 6.0, "pose_no_gelo": {"em_anim_s": 0.14, "ritmo": 2.5}, "correr_a_partir_de": 0.5,
   "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
   "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
-  "derrete": ["lentidao"],
+  "derrete": ["lentidao", "congelamento"],
+  "sangra_com": ["estilhaco"], "poe_por_si": ["sopro", "apagar", "brasa_funda"], "sem_preco": ["sopro"],
+  "gelo_parte": {"com": ["estalar", "carga", "pancada"], "parte": 0.4, "raio_m": 2.0, "a_cada_s": 6.0},
+  "critico_certo": {"congelamento": ["estalar", "estilhaco", "pancada"], "dano_pct": 50, "a_cada_s": 4.0},
   "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "magico", "oferta_familia": "baculo", "parte_de_pa": 0.5}
 }

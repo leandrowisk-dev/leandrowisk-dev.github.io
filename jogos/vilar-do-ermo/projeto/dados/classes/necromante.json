@@ -57,6 +57,21 @@
       "velas": 7, "a_cada_s": 1.0, "raio_m": 3.5, "ultima": {"dano": 50, "raio_m": 6.0, "estado": "atordoamento"}, "silencio_s": 0.5, "teto_por_uso_pct": {"chefe": 20, "forte": 60},
       "por_grau": {"dano": [14, 14, 14]}
     },
+    "sopro": {
+      "nome": "Sopro frio", "curto": "Sopro", "faz": "soprar", "mira": true, "diz": "Um cone de {alcance} m: {dano} de frio e {lentidao_pct}% de Lentidão por {lentidao_s} s. Quem já está lento congela", "dica": "Sopro frio: atrasa todos à frente. De novo em quem está lento, congela", "elemento": "frio",
+      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "breath", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.8, "recarga_s": 10.0, "mana": 30, "alcance": 5.0, "cone": 0.7,
+      "por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}
+    },
+    "vela_posta": {
+      "nome": "Vela posta", "curto": "Vela", "faz": "por_vela", "mira": true, "diz": "Crava uma vela por {dura_s} s. A cada segundo ela atira em alguém a até {raio_m} m: {dano} de fogo e Queimadura. No máximo {maximo}", "dica": "Vela: crave-a onde a luta vai ser", "elemento": "fogo",
+      "fatia": 2, "nivel": 5, "animacao": "cast", "gesto": "order", "sai_de": "cajado", "ritmo": 1.0, "efeito_anim_s": 0.35, "livre_anim_s": 0.6, "recarga_s": 10.0, "mana": 35, "alcance": 4.0, "sem_alvo_a_frente": 2.0, "raio_m": 6.0, "a_cada_s": 1.0, "maximo": 2,
+      "por_grau": {"dano": [7, 9, 11], "dura_s": [8.0, 10.0, 12.0]}
+    },
+    "apagar": {
+      "nome": "Apagar", "curto": "Apagar", "faz": "apagar_todos", "mira": false, "diz": "Apaga todos os que ardem a até {raio_m} m: cada um perde de uma vez o que faltava arder, vezes {resto_vezes.1}, mais {dano}, e devolve {mana_por_pessoa} de mana, até {mana_devolvida_maximo}", "dica": "Apagar: acenda muitos primeiro, e cobre tudo de uma vez", "elemento": "fogo", "recusa_diz": "Ninguém arde",
+      "fatia": 2, "nivel": 7, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.0, "efeito_anim_s": 0.45, "livre_anim_s": 0.67, "recarga_s": 8.0, "mana": 0, "raio_m": 9.0, "dano": 8, "mana_por_pessoa": 8, "mana_devolvida_maximo": 30, "recusa_sem": "queimadura",
+      "por_grau": {"resto_vezes": [1.0, 1.2, 1.4]}
+    },
     "vala": {
       "nome": "Vala aberta", "elemento": "",
       "fatia": 3, "nivel": 7, "animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267, "livre_anim_s": 2.233, "recarga_s": 18.0, "mana": 25, "alcance": 5.0,
@@ -66,11 +81,6 @@
       "nome": "Mortalha", "elemento": "",
       "fatia": 3, "nivel": 9, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967, "recarga_s": 22.0, "mana": 20, "minimo_lacaios": 1, "dano_passa_para": "lacaio_mais_perto",
       "por_grau": {"dura_s": [3.0, 4.0, 5.0]}
-    },
-    "sopro": {
-      "nome": "Sopro frio", "elemento": "",
-      "fatia": 3, "nivel": 11, "animacao": "cast", "efeito_anim_s": 0.7, "livre_anim_s": 0.967, "recarga_s": 10.0, "mana": 30, "alcance": 5.0, "cone": 0.7,
-      "por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}
     }
   }
 }

@@ -54,12 +54,17 @@ static func _faixa(id: String) -> Array:
 	return []
 
 
-## O número que vale, com as casas da faixa: parte e vezes ao centésimo, o que tem fração ao décimo, o resto inteiro.
+## O número que vale, com as casas da faixa: parte e vezes ao centésimo, metros e segundos ao décimo, o resto inteiro.
 static func numero(id: String, sorte: float) -> float:
 	var f := _faixa(id)
 	var campo: String = f[1]
-	var passo := 0.01 if campo.ends_with("_parte") or campo.ends_with("_vezes") else (0.1 if campo.ends_with("_s") else 1.0)
+	var passo := 0.01 if _em_partes(campo) else (0.1 if campo.ends_with("_s") or campo in ["m", "raio"] else 1.0)
 	return clampf(snappedf(lerpf(f[2], f[3], clampf(sorte, 0.0, 1.0)), passo), minf(f[2], f[3]), maxf(f[2], f[3]))
+
+
+## Vale 0,5 e diz-se 50%.
+static func _em_partes(campo: String) -> bool:
+	return campo.ends_with("_parte") or campo.ends_with("_vezes")
 
 
 ## O efeito já com o número no lugar da faixa.
@@ -67,7 +72,7 @@ static func efeito(id: String, sorte: float) -> Dictionary:
 	var e: Dictionary = de(id)["efeito"].duplicate(true)
 	var f := _faixa(id)
 	for p: Dictionary in e["faz"]:
-		if p.has(f[0]):
+		if p.has(f[0]) and p[f[0]].get(f[1]) is Array:
 			p[f[0]][f[1]] = numero(id, sorte)
 	return e
 
@@ -76,7 +81,7 @@ static func efeito(id: String, sorte: float) -> Dictionary:
 static func texto(id: String, sorte: float, com_faixa := false) -> String:
 	var t: String = de(id)["texto"]
 	var acha := RegEx.create_from_string("([\\d,]+) a ([\\d,]+)(%?)").search(t)
-	var v := numero(id, sorte) * (100.0 if _faixa(id)[2] < 3.0 and not (_faixa(id)[1] as String).ends_with("_s") else 1.0)
+	var v := numero(id, sorte) * (100.0 if _em_partes(_faixa(id)[1]) else 1.0)
 	return t.substr(0, acha.get_start()) + Itens.numero(v) + acha.get_string(3) + (" (%s a %s)" % [acha.get_string(1), acha.get_string(2)] if com_faixa else "") + t.substr(acha.get_end())
 
 

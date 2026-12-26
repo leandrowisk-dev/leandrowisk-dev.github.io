@@ -45,7 +45,7 @@ func ids() -> Array[String]:
 
 ## O que sobra da passada e do ritmo dele.
 func passo_vezes() -> float:
-	return 1.0 - float(_r["estados"]["lentidao"]["lento"]) if esta("lentidao") else 1.0
+	return 1.0 - float(tem["trava"]["lento"]) if esta("lentidao") else 1.0
 
 
 func leva_mais_pct() -> float:
@@ -56,20 +56,34 @@ func leva_mais_pct() -> float:
 func acertar(elemento: String, com: String) -> String:
 	if not (_r["elementos"] as Dictionary).has(elemento):
 		return ""
+	if com in _r["poe_por_si"]:
+		return ""
 	if com in ["golpe", "golpe_em_volta", "lamina_fria"]:
 		var a: Array = _acertos.get(elemento, [0, INF])
 		var n := int(a[0]) + 1 if float(a[1]) <= float(_r["acertos_em_s"]) else 1
 		_acertos[elemento] = [n, 0.0]
 		if n < int(_r["acertos_do_golpe"]):
 			return ""
-	return _r["elementos"][elemento]["poe"]
+	var do_elemento: Dictionary = _r["elementos"][elemento]
+	return do_elemento["em_lento"] if do_elemento.has("em_lento") and esta("lentidao") and pode_parar() else do_elemento["poe"]
+
+
+## Está no lugar, sem golpear: atordoado ou no gelo.
+func parado() -> bool:
+	return (_r["travas"] as Array).any(esta)
+
+
+## Já descansou da última vez que parou?
+func pode_parar() -> bool:
+	return _desde_parar >= float(_r["parar_de_novo_s"])
 
 
 ## Põe um estado; o novo toma o lugar do velho do mesmo grupo. `golpe` = o dano que o trouxe. Devolve se pegou.
 ## Fogo em quem está lento derrete: acaba a Lentidão e fica molhado, que corta a queima a metade.
-func por(id: String, golpe := 0, dura := 0.0) -> bool:
+## `mais` = o que é de quem o pôs: {lento, vezes (o que fere), dura_vezes, mais_s, pilha}.
+func por(id: String, golpe := 0, dura := 0.0, mais := {}) -> bool:
 	var e: Dictionary = _r["estados"][id]
-	var segundos := dura if dura > 0.0 else float(e["dura_s"])
+	var segundos := ((dura if dura > 0.0 else float(e["dura_s"])) + float(mais.get("mais_s", 0.0))) * float(mais.get("dura_vezes", 1.0))
 	if e["grupo"] == "trava" and _chefe:
 		barra = minf(barra + maxf(segundos - _duraria, 0.0), cheia)
 		_duraria = maxf(_duraria, segundos)
@@ -80,24 +94,65 @@ func por(id: String, golpe := 0, dura := 0.0) -> bool:
 		return false
 	if id in _r["travas"]:
 		return _parar(id, segundos)
-	if esta("atordoamento") and e["grupo"] == "trava":  # não se troca quem está parado por quem está lento
+	if parado() and e["grupo"] == "trava":  # não se troca quem está parado por quem está lento
 		return false
+	if id == "sangramento":
+		return _sangrar(golpe, segundos, mais)
 	var novo := {"id": id, "resta": segundos * (float(_r["chefe"]["enfraquece_dura_vezes"]) if _chefe and e["grupo"] == "enfraquece" else 1.0)}
 	if id == "queimadura":
 		for gelo: String in _r["derrete"]:
 			if esta(gelo):
 				tem.erase(_r["estados"][gelo]["grupo"])
 				molhado = float(_r["molhado"]["dura_s"])
-		novo["por_s"] = golpe * float(e["parte"]) / segundos * (float(_r["molhado"]["queimadura_vezes"]) if molhado > 0.0 else 1.0)
+		novo["golpe"] = golpe
+		novo["por_s"] = golpe * float(e["parte"]) / float(e["dura_s"]) * float(mais.get("vezes", 1.0)) * (float(_r["molhado"]["queimadura_vezes"]) if molhado > 0.0 else 1.0)
 		novo["sobra"] = 0.0
 		novo["bate_em"] = float(e["a_cada_s"])
+	elif id == "lentidao":
+		novo["lento"] = maxf(float(mais.get("lento", e["lento"])), float(tem["trava"]["lento"]) if esta(id) else 0.0)
+		novo["resta"] = maxf(float(novo["resta"]), resta(id))
 	tem[e["grupo"]] = novo
 	return true
 
 
+## Cada ferida corre o seu tempo; cheia a pilha, a nova toma o lugar da que menos falta.
+func _sangrar(golpe: int, segundos: float, mais: Dictionary) -> bool:
+	var e: Dictionary = _r["estados"]["sangramento"]
+	if not esta("sangramento"):
+		tem[e["grupo"]] = {"id": "sangramento", "resta": segundos, "feridas": [], "sobra": 0.0, "bate_em": float(e["a_cada_s"])}
+	var t: Dictionary = tem[e["grupo"]]
+	var feridas: Array = t["feridas"]
+	if feridas.size() >= int(mais.get("pilha", e["pilha"])):
+		feridas.pop_front()
+	feridas.append([golpe * float(e["parte"]) / float(e["dura_s"]) * float(mais.get("vezes", 1.0)), segundos])
+	t["resta"] = maxf(float(t["resta"]), segundos)
+	return true
+
+
+## Quantas feridas abertas, para o ícone.
+func feridas() -> int:
+	return (tem["fere"]["feridas"] as Array).size() if esta("sangramento") else 0
+
+
+## Tira um estado antes do tempo (gelo que parte, chama que se apaga).
+func tirar(id: String) -> void:
+	if esta(id):
+		tem.erase(_r["estados"][id]["grupo"])
+
+
+## O que a queima ainda lhe ia tirar.
+func resto_da_queima() -> float:
+	return float(tem["fere"]["por_s"]) * float(tem["fere"]["resta"]) + float(tem["fere"]["sobra"]) if esta("queimadura") else 0.0
+
+
+## O golpe que o pôs a arder.
+func golpe_da_queima() -> int:
+	return int(tem["fere"]["golpe"]) if esta("queimadura") else 0
+
+
 ## Quem parou descansa: não para outra vez antes de tanto tempo, contado do começo.
 func _parar(id: String, segundos: float) -> bool:
-	if _desde_parar < float(_r["parar_de_novo_s"]):
+	if not pode_parar():
 		return false
 	_desde_parar = 0.0
 	var e: Dictionary = _r["estados"][id]
@@ -107,8 +162,8 @@ func _parar(id: String, segundos: float) -> bool:
 	return true
 
 
-## O tempo passa. Devolve quanto a queima tira neste passo (quase sempre 0).
-func passo(delta: float) -> int:
+## O tempo passa. Devolve quanto o que o fere tira neste passo (quase sempre 0). `a_mexer` = corre ou golpeia: a ferida abre mais.
+func passo(delta: float, a_mexer := false) -> int:
 	_desde_parar += delta
 	molhado = maxf(molhado - delta, 0.0)
 	_duraria = maxf(_duraria - delta, 0.0)
@@ -118,16 +173,25 @@ func passo(delta: float) -> int:
 	for grupo: String in tem.keys():
 		var t: Dictionary = tem[grupo]
 		t["resta"] = float(t["resta"]) - delta
-		if t["id"] == "queimadura":
-			t["sobra"] = float(t["sobra"]) + float(t["por_s"]) * delta
+		if grupo == "fere":
+			t["sobra"] = float(t["sobra"]) + (float(t["por_s"]) if t["id"] == "queimadura" else _por_s_das_feridas(t, delta, a_mexer)) * delta
 			t["bate_em"] = float(t["bate_em"]) - delta
 			if float(t["bate_em"]) <= 0.0 or float(t["resta"]) <= 0.0:
-				t["bate_em"] = float(_r["estados"]["queimadura"]["a_cada_s"])
+				t["bate_em"] = float(_r["estados"][t["id"]]["a_cada_s"])
 				tira = floori(float(t["sobra"])) if float(t["resta"]) > 0.0 else roundi(float(t["sobra"]))
 				t["sobra"] = float(t["sobra"]) - tira
 		if float(t["resta"]) <= 0.0:
 			tem.erase(grupo)
 	return tira
+
+
+func _por_s_das_feridas(t: Dictionary, delta: float, a_mexer: bool) -> float:
+	var soma := 0.0
+	for f: Array in t["feridas"]:
+		soma += float(f[0])
+		f[1] = float(f[1]) - delta
+	t["feridas"] = (t["feridas"] as Array).filter(func(f: Array) -> bool: return float(f[1]) > 0.0)
+	return soma * (float(_r["estados"]["sangramento"]["movendo_vezes"]) if a_mexer else 1.0)
 
 
 func limpar() -> void:
@@ -144,9 +208,9 @@ static func materia(tipo: String) -> Dictionary:
 	return {}
 
 
-## Quanto vale um golpe deste elemento nesta gente. Osso (vazio) = 1, sempre.
-static func vezes(elemento: String, tipo: String) -> float:
+## Quanto vale um golpe deste elemento nesta gente. Osso (vazio) = 1, sempre. `com` = o que o deu: há habilidades sem o preço do elemento.
+static func vezes(elemento: String, tipo: String, com := "") -> float:
 	if elemento == "" or not (Dados.tabela("elementos")["elementos"] as Dictionary).has(elemento):
 		return 1.0
 	var m := materia(tipo)
-	return float(Dados.tabela("elementos")["preco"]) * Conta.fechar(1.0, [Conta.do_elemento(elemento, m.get("fraco", ""), m.get("resiste", ""))] as Array[Dictionary])
+	return (1.0 if com in Dados.tabela("elementos")["sem_preco"] else float(Dados.tabela("elementos")["preco"])) * Conta.fechar(1.0, [Conta.do_elemento(elemento, m.get("fraco", ""), m.get("resiste", ""))] as Array[Dictionary])

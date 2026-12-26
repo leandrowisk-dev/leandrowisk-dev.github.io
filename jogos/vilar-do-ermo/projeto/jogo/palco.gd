@@ -309,7 +309,7 @@ func desenterrar(_onde: Vector3, _de: Lutador) -> bool:
 	return false
 
 
-func lancar_estilhaco(_de: Lutador, _regra: Dictionary, _critico: bool) -> void:
+func lancar_estilhaco(_de: Lutador, _regra: Dictionary, _critico: bool, _virada := 0.0) -> void:
 	pass
 
 
@@ -336,6 +336,35 @@ func acender_trevas(_regra: Dictionary, _de: Lutador) -> void:
 
 
 func erguer_cortejo(_regra: Dictionary, _de: Lutador = null) -> void:
+	pass
+
+
+## Um cone de frio à frente dele. Devolve quem pegou.
+func soprar(_regra: Dictionary, _de: Lutador) -> Array[Campones]:
+	return []
+
+
+## Crava uma vela, ou dá-a a um lacaio.
+func por_vela(_onde: Vector3, _regra: Dictionary, _de: Lutador) -> void:
+	pass
+
+
+## O lacaio que veio a mais no Cortejo acaba a estourar.
+func despedir(l: Lacaio) -> void:
+	l.morrer()
+
+
+func quem_arde(_raio: float, _de: Lutador) -> Array[Campones]:
+	return []
+
+
+## Apaga de uma vez todos os que ardem. Devolve quantos.
+func apagar_todos(_regra: Dictionary, _de: Lutador) -> int:
+	return 0
+
+
+## O que um golpe ainda faz depois de tirar a vida: parte o gelo, abre ferida, arranca a lasca. `antes` = `Campones.antes_do_golpe()`.
+func depois_do_golpe(_c: Campones, _antes: Dictionary, _de: Comando, _autor: Lutador, _elemento: String, _com: String, _critico: bool) -> void:
 	pass
 
 
