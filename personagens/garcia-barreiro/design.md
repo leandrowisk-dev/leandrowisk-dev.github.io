@@ -194,7 +194,7 @@ Sem sangue. Ocupa 1,85 × 0,9 m.
 
 ## 9. Ossos extras e encaixes
 **Seis** além dos 52, 58 ao todo: `sec_arma` (mão direita), `sec_faixa` (`Hips`, pontas do nó) e quatro `sec_barra_*` (`Hips`, folhas da barra do gibão). O gorro vai com `Head`.
-A barra do gibão não precisa de osso: aberta à frente e atrás, cada metade segue a coxa do seu lado, até 60%, e o resto `Hips`.
+A barra do gibão move-se com os quatro `sec_barra_*`, só em rotação; a regra está em `modelo.md`.
 **Metas:** perna fora do gibão 0; barra dentro do chão 0; faixa a 2 do gibão ou mais; cotovelo a 60 do tronco ou mais.
 **Encaixes para troca:** cabeça (gorro, touca), peito (faixa), pernas, pés, arma. Ver `design.json`.
 
