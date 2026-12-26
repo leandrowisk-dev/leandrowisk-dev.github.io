@@ -419,3 +419,44 @@ Tudo visto a 42°, a câmera do jogo.
 
 **Como olhei.** Folhas grandes da leve em todos os itens e da cheia no ombro; a Foice também com luz de estúdio, parada, com o kit 3. Cruzamentos por computador, por amostra: leve nas 11 ações, com os kits 3 e 6 e a Do Claustro; cheia nos quatro golpes, na corrida e na `dash`.
 **Não verifiquei:** a Foice com os kits 1, 2, 4 e 5 por medida; o roçar do cabo na saia entre quadros, na `attack_1`, que o `LEIA.md` já descreve; passagens entre ações; a Varinha, que ainda não existe (usei um cilindro); engine nenhuma.
+
+## Manto de Finados e braço esquerdo nos golpes — 2026-12-26
+
+**Veredito: CORREÇÕES.** Uma obrigatória, em duas ações. As cinco peças do Manto e as seis ações corrigidas passam. Quadros a 30 por segundo, o primeiro é o 1; 0° é a frente e 60° mostra o lado esquerdo dele.
+
+| Item | Status | Observação |
+|---|---|---|
+| Fiel à prancha A | ✅ | Sino inteiro, arco com a escrita acesa, espinha de osso, abas, punhos, botas e azul: é ela, dos seis lados. Lê-se como pano, com pregas e grão |
+| Leitura a 64 px | ✅ | Em chão claro, médio e terroso não se confunde com os níveis 0, 1, 3, 6 nem com a Do Claustro |
+| Pano em movimento | ✅ | Todas as ações dos dois ficheiros: não rasga, não estica, não vira, e o capuz por dentro é preto, sem buraco. Só o debrum da romeira falha (observação 2) |
+| Morte | ✅ | O arco enterrado não se vê como erro: lê-se como a cabeça deitada, dos seis lados |
+| Armas contra o capuz | ❌ | A haste atravessa-o em `shroud` e `pit` (correção 1) |
+| Armas contra o manto | ⚠️ | A haste mergulha na beira direita uma vez por passo na `walk-loop` (observação 1). Na `attack` (0,75 s) e na `summon` mal se vê |
+| Castiçal no resto | ✅ | `attack_blade`, `dash`, `death`, `drink_run` e `snuff`: roça ou passa à frente da boca um ou dois quadros. Não se nota |
+| Foice, Varinha, Grimório | ✅ | Foice só roça. Varinha não toca. O canto do Grimório entra na boca do capuz na `run_light-loop` e lê-se como livro encostado à cara |
+| Seis ações corrigidas | ✅ | Braço natural e mão pela abertura, com o Manto e com 0, 1, 3, 6 e Do Claustro; nenhuma manga a furar à vista |
+| Força e direção do golpe | ✅ | Só mudaram o braço e a mão esquerdos e o que pende deles. Tronco, pernas, braço direito, arma e tempos são os de antes |
+| Cadeia 1, 2, 3 | ✅ | Passagem no quadro 12 sem salto: menos de 0,001 mm e 0,001° em todos os ossos. Distinguem-se: corte para baixo, revés, volta inteira |
+| Manga e livro na `dash` | ✅ | Confirmo o autor: entra (quadros 3 a 13), mas parece pousada em cima do livro, a 42° e também a 20° |
+| Peças misturadas | ✅ | Capuz do Manto sobre os peitos `t1`, `t3`, `t6` e `t1b`, e as cabeças deles sobre o peito do Manto: sem buracos, em corrida, golpe e `dash` |
+| Ficheiros | ✅ | Leve 8 690 triângulos (28 838 com corpo e arma), dentro dos tetos; cheia 25 100. Um material por peça, malhas sem defeito. As 18 ações não corrigidas são iguais bit a bit às do fff3ab3. Nenhum caminho de máquina |
+| Licenças | ⚠️ | Falta o Manto em `licencas.md` (observação 3) |
+
+### Correções
+1. **[Animador] `acoes/venancio_acoes.glb`, `shroud` e `pit`: a haste fura o capuz do Manto.** Com qualquer arma comprida (0, 1, 2, 3 e 6), não só o castiçal: entra pelo alto do capuz, sai pela boca, e o debrum claro passa por cima dela. Vê-se à distância do jogo.
+   - `shroud`, quadros 13 a 24 (0,40 a 0,77 s, a pose segurada), pior no 18: 9 a 14 cm para dentro. De 0°, 60° e 315°.
+   - `pit`, quadros 5 e 6 e sobretudo 23 a 31 (0,73 a 1,0 s), pior no 27: cerca de 8 cm. De 0°, 60° e 315°.
+
+   → Nesses quadros, afastar a haste para a frente ou para a direita dele, ou baixar e virar menos a cabeça, cerca de 10 a 15 cm. O capuz está aprovado e não muda. Conferir: nenhum cruzamento da haste com `cabeca_manto_t1` nas duas ações, com as armas 0, 1, 2, 3 e 6; a mão
+   direita continua fechada na haste; os kits antigos continuam limpos; começo e fim das ações iguais.
+
+### Observações (não bloqueiam)
+1. **[Modelador] `peito_manto_t1`, beira direita.** Na `walk-loop`, quadros 9 a 20 (pior de 14 a 18), de 270° a 330°, o terço de baixo da haste entra no pano a cada passo, também com a Foice. É castanho sobre azul e nota-se pouco, mas a ação repete-se sempre. → Recuar a beira abaixo de 0,90 m de altura, de −115° para −130°, como o `design-manto.md` já previa.
+2. **[Modelador] `peito_manto_t1`, romeira atrás do ombro esquerdo.** Com o braço levantado, o manto passa por cima da romeira: a linha clara do debrum interrompe-se e, de perto, a beira fica aos dentes. `run-loop` inteira, `attack_1` 8 a 16, `attack_2` 1 a 14, `scythe_spin` 4 a 24, `dash` 5 a 14; de 60° a 120°, leve e cheia. A corrida é onde mais se vê, sobretudo com uma cabeça de outro kit. → Dar à romeira, nesse troço, os pesos do manto que está por baixo, ou folga.
+3. **[Materiais] `licencas.md`:** acrescentar o Manto de Finados (pintura do estúdio em `kits/manto.py`, com `hessian_230` e `fabric_leather_02`, CC0, Poly Haven).
+4. **[Modelador] `kits/LEIA.md`, "Folgas das armas":** diz que é o castiçal que entra 26 a 46 mm em `pit` e `shroud`. É a haste de todas as armas compridas, e entra bem mais. Atualizar depois da correção 1.
+5. **[Modelador] `glb_leve/cabeca_manto_t1`:** de frente vêem-se dois tracinhos claros dentro da boca, do rosto e do capuz antigo. De perfil, a ponta preta do capuz antigo passa 10 a 15 mm à frente do arco. Na cheia quase não se vê.
+6. **[Modelador]** Furos escuros de milímetros na romeira, sobre o ombro direito (`attack_2` 18, `order` 18). Só de perto.
+
+**Como olhei.** Leve, a 42°, lente de 32°, à distância do jogo e de perto. Com o Manto: todas as ações de seis lados, por amostra de quadros, e as seis corrigidas em todos os quadros; `drink`, `drink_run`, `wand_1` e `wand_2` de três a cinco lados, sobre um ciclo cada (`drink` em três). Com 0, 1, 3, 6 e Do Claustro: doze quadros por ação, de quatro lados. Cruzamento das armas com o Manto por computador, em todos os quadros das ações inteiras. Cheia: parada de todos os lados e 18 quadros de 13 ações.
+**Não verifiquei:** as seis ações com os outros kits quadro a quadro nem de seis lados; os níveis 2, 4 e 5 da armadura; a Matraca; as parciais noutras fases do ciclo e, por medida, contra as armas; as misturas, além de 12 quadros de `run-loop`, `attack_2`, `attack_3` e `dash`; chão mesmo escuro (o meu saiu cinzento médio); refazer as peças com o `manto.py`; engine nenhuma.
