@@ -44,21 +44,22 @@ func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "") -> voi
 		_abrir("Você tomou %s" % lugar, "Fique com uma peça" if cartao == "" else "%s.\nFique com uma peça" % cartao)
 	for i in itens.size():
 		var item: Dictionary = itens[i]
-		var g := heroi.ganho_ao_vestir(item)
 		var linhas := Itens.linhas(item)
-		linhas.append("melhor que a do corpo" if g > 0.0 else "pior que a do corpo")
+		var no_alto := Ficha.mudancas(heroi, item).filter(func(m: Dictionary) -> bool: return Ficha.DE_ONDE.has(m["id"]))
+		if not no_alto.is_empty():
+			linhas.append("Se vestir: " + ", ".join(no_alto.map(func(m: Dictionary) -> String: return Ficha.mudanca_escrita(m))))
 		_cartao(i, Itens.nome(item), Itens.grau(item), Itens.cor(item), linhas, item)
 
 
 ## Os nomes que deu pagam uma peça: ele diz para onde. A do corpo aparece ao lado, para comparar.
 func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
-	var nome: String = Dados.tabela("rpg")["itens"]["raridades"][raridade]["nome"]
+	var nome: String = Dados.tabela("pecas")["raridades"][raridade]["nome"]
 	_abrir("Os nomes deram uma peça", "%s. Escolha para onde" % nome)
 	_fila.columns = 2 if size.y > size.x else 3
 	for i in Itens.ENCAIXES.size():
 		var e := Itens.ENCAIXES[i]
 		var tem: Variant = heroi.equipado.get(e)
-		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: Poder %d" % int(tem["poder"]) if tem else "Nada no corpo", Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
+		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: Poder %d" % int(tem["poder"]) if tem else "Nada no corpo", Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
 
 
 func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:

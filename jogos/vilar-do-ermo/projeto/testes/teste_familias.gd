@@ -2,7 +2,9 @@ extends CasoDeJornada
 ## Famílias de peça (dados/familias.json): um nome e um visual cada, do Poder 10 ao 60. E os jogos salvos antes do Poder.
 
 const ANTES := "res://testes/salvos_numeros_de_antes.json"
-const CAMPOS: Array[String] = ["dano_pct", "vida_maxima", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "vida_por_abate", "mana_do_corpo_pct", "xp_pct"]
+const CAMPOS: Array[String] = ["dano_pct", "vida_maxima", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "mana_do_corpo_pct", "xp_e_ouro_pct"]
+## Onde a cura por queda está nos números de antes: virou Roubo de vida, e confere-se à parte.
+const CURA_VELHA := 6
 
 
 func _json(caminho: String) -> Dictionary:
@@ -18,6 +20,10 @@ func _em_texto(v: Variant) -> String:
 	return JSON.stringify(JSON.parse_string(JSON.stringify(v)))
 
 
+func _sem_a_cura(campos: Array) -> Array:
+	return campos.slice(0, CURA_VELHA) + campos.slice(CURA_VELHA + 1)
+
+
 ## Critério 9: os números foram gravados pelo jogo de antes, com os mesmos arquivos.
 func teste_salvo_antigo_abre_com_os_mesmos_numeros() -> void:
 	var antes := _json(ANTES)
@@ -26,6 +32,10 @@ func teste_salvo_antigo_abre_com_os_mesmos_numeros() -> void:
 		h.from_dict(Guardar.entender(_json("res://testes/%s.json" % arquivo))["heroi"])
 		var agora := {"numeros": [h.dano(), h.vida_maxima(), h.mana_maxima()], "campos": CAMPOS.map(func(c: String) -> float: return h.soma(c)),
 			"vestidas": _pecas(h.equipado.values()), "bolsa": _pecas(h.bolsa)}
+		antes[arquivo]["campos"] = _sem_a_cura(antes[arquivo]["campos"])
+		for monte: String in ["vestidas", "bolsa"]:
+			for peca: Array in antes[arquivo][monte]:
+				peca[2] = _sem_a_cura(peca[2])
 		for campo: String in agora:
 			igual(_em_texto(agora[campo]), _em_texto(antes[arquivo][campo]), "%s: %s" % [arquivo, campo])
 		igual(h.guardadas.size(), 0, "%s: peça que não se entendeu" % arquivo)
@@ -34,10 +44,19 @@ func teste_salvo_antigo_abre_com_os_mesmos_numeros() -> void:
 		igual(_em_texto([outra.equipado, outra.bolsa]), _em_texto([h.equipado, h.bolsa]), "%s: salvar e abrir" % arquivo)
 
 
+## A única que muda de número: a linha velha de cura por queda, com o meio da faixa do Poder dela.
+func teste_cura_por_queda_vira_roubo_de_vida() -> void:
+	var velha := {"encaixe": "peito", "familia": "aco_do_copista", "poder": 30.0, "raridade": "lavrado", "fixa": {"vida_maxima": 30.0}, "extras": {"vida_por_abate": 2.0, "xp_pct": 7.0}}
+	var nova := Itens.de_linhas_velhas(velha)
+	igual(_em_texto(nova["extras"]), _em_texto({"roubo_de_vida_pct": 2.4, "xp_e_ouro_pct": 7.0}), "2 x (0,6 + 0,02 x 30)")
+	igual([nova["raridade"], nova["fixa"], Itens.serve(nova)], ["raro", {"vida_maxima": 30.0}, true], "o resto")
+	igual(Itens.de_linhas_velhas({"lixo": 1}), {"lixo": 1}, "o que não é peça passa")
+
+
 ## Só mudam de cara as de nível 2 e as Do Claustro: cada peça velha vê-se como se via, no resto.
 func teste_peca_velha_ganha_a_familia_do_visual_que_tinha() -> void:
 	var como := func(e: String, n: int, mais := {}) -> Array:
-		var nova := Itens.de_nivel({"encaixe": e, "nivel": float(n), "raridade": "simples", "extras": {}}.merged(mais))
+		var nova := Itens.de_nivel({"encaixe": e, "nivel": float(n), "raridade": "comum", "extras": {}}.merged(mais))
 		return [nova.get("familia"), Itens.modelo(nova), nova.has("nivel") or nova.has("linha") or nova.has("tipo"), Itens.serve(nova)]
 	igual(range(1, 7).map(func(n: int) -> String: return como.call("arma", n)[1]), ["0", "2", "3", "4", "5", "6"], "cajados")
 	igual(range(1, 7).map(func(n: int) -> String: return como.call("peito", n)[1]), ["1", "1", "3", "4", "5", "6"], "peitos")
@@ -49,16 +68,17 @@ func teste_peca_velha_ganha_a_familia_do_visual_que_tinha() -> void:
 
 
 func teste_peca_velha_que_nao_se_entende_volta_como_veio() -> void:
-	for ruim: Dictionary in [{"encaixe": "arma", "nivel": 9, "raridade": "simples", "extras": {}}, {"encaixe": "anel", "nivel": 1, "raridade": "simples", "extras": {}},
-			{"encaixe": "arma", "nivel": 1, "raridade": "simples", "extras": {}, "tipo": "lira"}, {"encaixe": "arma"}, {"encaixe": "pes", "nivel": 1, "extras": 3}]:
+	for ruim: Dictionary in [{"encaixe": "arma", "nivel": 9, "raridade": "comum", "extras": {}}, {"encaixe": "anel", "nivel": 1, "raridade": "comum", "extras": {}},
+			{"encaixe": "arma", "nivel": 1, "raridade": "comum", "extras": {}, "tipo": "lira"}, {"encaixe": "arma"}, {"encaixe": "pes", "nivel": 1, "extras": 3}]:
 		igual([Itens.de_nivel(ruim), Itens.serve(Itens.de_nivel(ruim))], [ruim, false], "peça")
 
 
 func teste_poder_vale_o_que_o_nivel_valia_e_diz_o_numero_que_vale() -> void:
-	igual(Itens.valor(Itens.feita("arma", 30, "duas_penas"), "dano_pct"), 36.0, "o nível 3 de antes")
-	var item := Itens.feita("pernas", 17, "aco_do_copista", "marcado", {"reducao_dano_pct": 2, "xp_pct": 5})
-	igual([Itens.valor(item, "reducao_dano_pct"), Itens.linhas(item)], [5.4, ["5,4% menos dano", "+5% de experiência"] as Array[String]], "3,4 da fixa e 2 da sorteada")
-	igual([Itens.nome(item), Itens.grau(item)], ["Grevas do Copista", "Marcado, Poder 17"], "como se lê")
+	igual(Itens.valor(Itens.feita("arma", 30, "baculo"), "dano_pct"), 36.0, "o nível 3 de antes")
+	var item := Itens.feita("pernas", 17, "aco_do_copista", "magico", {"xp_e_ouro_pct": 5})
+	igual(Itens.linhas(item), ["3,4% menos dano recebido", "+10 de armadura", "+5% de experiência"] as Array[String], "a fixa, a armadura e a sorteada")
+	igual(Itens.linhas(item, true)[-1], "+5% de experiência (4,2 a 5,3)", "com a faixa de onde saiu")
+	igual([Itens.nome(item), Itens.grau(item)], ["Grevas do Copista", "Mágico, Poder 17"], "como se lê")
 	igual(Itens.nome(Itens.feita("arma", 47, "lanterna_dos_mortos")), "Lanterna dos Mortos", "a arma")
 	igual(Itens.nome(Itens.feita("cabeca", 10, "linho_do_claustro")), "Coifa do Claustro", "pano")
 	igual(Itens.vale_em_xp(Itens.feita("pes", 25, "aco_do_copista")), 15, "desfazer")
@@ -167,7 +187,7 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for e in Itens.ENCAIXES:
 			for id: String in Itens.familias(e):
 				if h.cabe_na_bolsa():
-					h.guardar(Itens.feita(e, 30, id, "reliquia", {"lacaio_vida_pct": 9, "lacaio_dano_pct": 8, "xp_pct": 7}).merged({"elemento": "frio"} if e == "arma" else {}))
+					h.guardar(Itens.feita(e, 30, id, "lendario", {"critico_chance_pct": 2.6, "roubo_de_vida_pct": 2.8, "velocidade_ataque_pct": 4.1} if e == "arma" else {"vida_maxima": 12, "geracao_de_mana_pct": 6.7, "custo_menor_pct": 4.0}).merged({"elemento": "frio"} if e == "arma" else {}))
 		var f := FichaDoHeroi.new()
 		add_child(f)
 		f.size = tamanho
@@ -175,7 +195,18 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		for i in h.bolsa.size():
 			f._tocar_na_bolsa(i) if i != f._escolha else f.atualizar()
 			await get_tree().process_frame
-			for b: Control in [f._quadro, f._vestir, f._desfazer, f._nome, f._texto]:
-				confere(Rect2(Vector2.ZERO, tamanho).encloses(b.get_global_rect()), "%s: %s sai da tela com %s" % [tamanho, b.name, Itens.nome(h.bolsa[i])])
+			for b: Control in [f._quadro, f._vestir, f._desfazer, f._nome, f._texto, f._muda]:
+				confere(Rect2(Vector2.ZERO, tamanho).encloses(b.get_global_rect()), "%s: %s sai da tela com %s: %s" % [tamanho, b.name, Itens.nome(h.bolsa[i]), b.get_global_rect()])
+		for e: String in {"arma": 0, "cabeca": 0, "peito": 0, "bracos": 0, "pernas": 0, "pes": 0}:
+			var todas := {}
+			for campo: String in Dados.tabela("pecas")["linhas"]:
+				if e in Dados.tabela("pecas")["linhas"][campo].get("sai_em", []):
+					todas[campo] = 90
+			h.equipado[e] = Itens.feita(e, 60, "pa_de_cova" if e == "arma" else "aco_do_copista", "lendario", todas)
+		f.mostrar_aba("Herói")
+		for i in 3:
+			f._arrumar()
+			await get_tree().process_frame
+		confere(Rect2(Vector2.ZERO, tamanho).encloses(f._quadro.get_global_rect()), "%s: a página do herói passa da tela: %s" % [tamanho, f._quadro.get_global_rect()])
 		f.queue_free()
 		await get_tree().process_frame

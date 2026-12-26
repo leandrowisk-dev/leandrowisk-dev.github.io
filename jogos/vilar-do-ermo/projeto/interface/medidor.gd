@@ -10,6 +10,9 @@ const CONTA := 15.0
 var vida := 100.0
 var vida_maxima := 100.0
 var escudo := 0.0
+## Segundos que a Guarda ainda dura, e quanto durava ao ligar.
+var _guarda := 0.0
+var _guarda_toda := 1.0
 var mana := 100.0
 var mana_maxima := 100.0
 var contas := 0
@@ -50,6 +53,9 @@ func _ready() -> void:
 	Eventos.mana_mudou.connect(func(m: int, maxima: int) -> void:
 		mana = m
 		mana_maxima = maxima)
+	Eventos.guarda_ligou.connect(func(s: float) -> void:
+		_guarda = s
+		_guarda_toda = maxf(s, 0.01))
 	Eventos.recusou.connect(func(acao: String) -> void:
 		var h: Dictionary = Classe.atual()["habilidades"]
 		if h.has(acao) and mana < float(h[acao]["mana"]):
@@ -58,6 +64,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_guarda = maxf(_guarda - delta, 0.0)
 	_relogio += delta
 	_salto = move_toward(_salto, 0.0, delta * 4.0)
 	_faltou = move_toward(_faltou, 0.0, delta * 2.0)
@@ -77,6 +84,15 @@ func _barra(b: Rect2, parte: float, cor: Color, borda: Color, rastro := 0.0) -> 
 	draw_rect(cheia.call(parte, 0.35), Color(1, 1, 1, 0.16))
 
 
+## Um escudo dentro da barra da vida, no fim dela, que se esvazia enquanto a Guarda passa.
+func _desenhar_a_guarda(c: Vector2) -> void:
+	var forma := func(r: float) -> PackedVector2Array:
+		return PackedVector2Array([c + Vector2(-0.85, -0.95) * r, c + Vector2(0.85, -0.95) * r, c + Vector2(0.85, 0.1) * r, c + Vector2(0, 1.15) * r, c + Vector2(-0.85, 0.1) * r])
+	draw_colored_polygon(forma.call(17.0), Color(0.05, 0.05, 0.07))
+	draw_colored_polygon(forma.call(13.0), Color(0.35, 0.37, 0.42))
+	draw_colored_polygon(forma.call(13.0 * clampf(_guarda / _guarda_toda, 0.25, 1.0)), Estilo.ESCUDO)
+
+
 func _draw() -> void:
 	var pouca := vida < vida_maxima * _pouca
 	var pulso := 0.5 + 0.5 * sin(_relogio * 9.0) if pouca else 0.0
@@ -84,6 +100,8 @@ func _draw() -> void:
 	_barra(b, vida / vida_maxima, Estilo.VIDA_BAIXA.lerp(Color(1.0, 0.72, 0.6), pulso) if pouca else Estilo.VIDA, Estilo.VIDA_BAIXA if pouca else Estilo.BORDA, _vida_vista / vida_maxima)
 	if escudo > 0.0:  # por cima da vida, a partir da esquerda
 		draw_rect(Rect2(b.position, Vector2(b.size.x * minf(escudo / vida_maxima, 1.0), b.size.y * 0.4)), Estilo.ESCUDO)
+	if _guarda > 0.0:
+		_desenhar_a_guarda(Vector2(b.end.x - 22, b.get_center().y))
 	_barra(MANA, mana / mana_maxima, Estilo.MANA.lerp(Color.WHITE, 0.6 * _faltou), Estilo.BORDA.lerp(Color(0.6, 0.8, 1.0), _faltou))
 	draw_rect(XP.grow(2), Color(0.075, 0.07, 0.085, 0.9))
 	draw_rect(Rect2(XP.position, Vector2(XP.size.x * _xp_visto, XP.size.y)), Color(0.93, 0.8, 0.42))

@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 6, "versão gravada")
+		igual(int(cru["versao"]), 7, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -156,7 +156,7 @@ func teste_salvo_peca_e_ponto_de_nome_desconhecido_nao_se_perdem() -> void:
 	var h := Heroi.new()
 	var de := {"nivel": 6, "pontos": 1, "nos": {"avancar": 3, "danca": 3, "ossos_fortes": 99, "voto_pira": 1, "voto_procissao": 1, "carga": 1, "cerco": 1},
 		"equipado": {"arma": Itens.feita("arma", 90, "baculo"), "anel": Itens.feita("pes", 20, "aco_do_copista").merged({"encaixe": "anel"}, true)},
-		"bolsa": [Itens.feita("pes", 10, "aco_do_copista", "mitica"), "lixo", Itens.feita("pes", 10, "aco_do_copista", "simples", {"brilho": 4})]}
+		"bolsa": [Itens.feita("pes", 10, "aco_do_copista", "mitica"), "lixo", Itens.feita("pes", 10, "aco_do_copista", "comum", {"brilho": 4})]}
 	h.from_dict(de)
 	igual([h.nos, h.pontos], [{"avancar": 3, "ossos_fortes": 2, "voto_pira": 1, "carga": 1}, 1 + 3 + 97 + 1 + 1], "o que fica, e os pontos do que não existe, do que passa e do segundo Caminho")
 	igual([h.equipado.size(), h.bolsa.size(), h.guardadas.size()], [0, 1, 4], "vestidas, na bolsa, guardadas")
@@ -246,7 +246,7 @@ func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
 	var h := j.heroi
 	igual([h.nivel, h.xp, h.pontos, h.contas(), h.dano(), h.vida_maxima()], [8, 516, 3, 7, 23, 203], "nível, experiência, pontos, limite de lacaios, dano e vida")
 	igual([h.gastos(), h.equipado.size(), h.bolsa.size(), h.vida_fixa], [6, 2, 4, 10], "árvore, peças e vida ganha na ermida")
-	igual([h.soma("vida_por_abate"), h.soma("mana_do_corpo_pct") >= 20.0], [2.0, true], "extras das peças")
+	igual([h.soma("roubo_de_vida_pct") > 0.0, h.soma("mana_do_corpo_pct") >= 20.0], [true, true], "extras das peças")
 	igual(h.espacos, ["estilhaco", "avancar", "estalar", "cortejo"] as Array[String], "a barra ganha o Estilhaço")
 	igual(roundi((j.frade as Frade).escudo), 40, "a brasa vira escudo, com o teto dele")
 	igual([(j.frade as Frade).pocoes, (j.frade as Frade).mana], [4, 100.0], "poções e mana cheias")

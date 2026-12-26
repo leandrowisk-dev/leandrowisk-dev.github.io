@@ -223,7 +223,7 @@ func teste_a_peca_sai_do_encaixe_escolhido() -> void:
 		ev.valer()
 		igual([ev.nomes, ev.covas[4]["usada"], j.despojos.pendente.get("evento", "")], [0, true, "transbordo"], "%s: paga e fica por escolher" % e)
 		j.despojos.escolher_encaixe(e)
-		igual([j.heroi.bolsa.size(), j.heroi.bolsa[-1]["encaixe"], j.heroi.bolsa[-1]["raridade"], j.despojos.pendente], [tinha + 1, e, "lavrado", {}], "%s: a peça é daquele encaixe" % e)
+		igual([j.heroi.bolsa.size(), j.heroi.bolsa[-1]["encaixe"], j.heroi.bolsa[-1]["raridade"], j.despojos.pendente], [tinha + 1, e, "raro", {}], "%s: a peça é daquele encaixe" % e)
 		j.heroi.bolsa.pop_back()
 	await _sair()
 

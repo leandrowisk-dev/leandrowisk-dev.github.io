@@ -21,5 +21,5 @@
   "chefe": {"barra_segundos": 6.0, "cheia_dura_s": 3.0, "cada_vez_vezes": 1.5, "enfraquece_dura_vezes": 0.5},
   "molhado": {"dura_s": 4.0, "queimadura_vezes": 0.5},
   "derrete": ["lentidao"],
-  "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "marcado", "oferta_familia": "baculo", "parte_de_pa": 0.5}
+  "arma": {"chance": 0.33, "um_de": ["fogo", "frio"], "nome": {"fogo": "de brasa", "frio": "de geada"}, "oferta_raridade": "magico", "oferta_familia": "baculo", "parte_de_pa": 0.5}
 }

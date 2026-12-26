@@ -1,12 +1,10 @@
 class_name CelaDeItem
 extends BotaoToque
-## Um quadrado com o desenho da peça: borda na cor da raridade, o Poder embaixo e seta se for melhor ou pior que a vestida.
+## Um quadrado com o desenho da peça: borda e pontos na cor da raridade, e o Poder embaixo.
 
 var item: Dictionary = {}
 var encaixe := ""
 var escolhida := false
-## Quanto melhora ao vestir (0 = não mostra seta).
-var ganho := 0.0
 
 
 func _init(nome: String, lado := 99.0) -> void:
@@ -17,9 +15,8 @@ func _init(nome: String, lado := 99.0) -> void:
 		add_theme_stylebox_override(e, StyleBoxEmpty.new())
 
 
-func por(qual: Dictionary, melhora := 0.0, marcada := false) -> void:
+func por(qual: Dictionary, marcada := false) -> void:
 	item = qual
-	ganho = melhora
 	escolhida = marcada
 	queue_redraw()
 
@@ -50,10 +47,10 @@ func _draw() -> void:
 	var poder := str(int(item["poder"]))
 	draw_string_outline(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color.BLACK)
 	draw_string(get_theme_default_font(), Vector2(12, size.y - 11), poder, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)
-	if absf(ganho) > 0.01:
-		var p := Vector2(size.x - 20, 20)
-		var s := -1.0 if ganho > 0.0 else 1.0
-		draw_colored_polygon([p + Vector2(0, 11 * s), p + Vector2(11, -7 * s), p + Vector2(-11, -7 * s)], Estilo.VERDE if ganho > 0.0 else Estilo.VIDA_BAIXA)
+	for i in Itens.pontos(item):  # a raridade também se lê sem cor
+		var p := Vector2(9 + i * 14, 9)  # quadrados: juntam-se num desenho só
+		draw_rect(Rect2(p, Vector2(12, 12)), Color.BLACK)
+		draw_rect(Rect2(p + Vector2(2, 2), Vector2(8, 8)), cor.lightened(0.3))
 
 
 ## Desenho de cada encaixe, em traço grosso. `u` = 1 num quadro de 100.

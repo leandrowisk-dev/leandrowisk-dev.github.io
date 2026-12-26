@@ -102,7 +102,7 @@ func _ferir(c: Campones, onde: Vector3) -> void:
 	var todos := _em_volta(c, onde)
 	if todos.is_empty():
 		return
-	de.golpe_pegou()
+	de.golpe_pegou(todos[0])
 	_palco.mirar_em(todos[0], de)
 	for outro in todos:
 		pegos.append(outro)

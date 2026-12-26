@@ -116,7 +116,7 @@ func _no_caminho(daqui: Vector3, passo: float) -> Array[Lutador]:
 ## Fere um. Devolve se ela acaba aqui: já atravessou os que podia, ou bateu na linha fechada.
 func _pegar(c: Campones) -> bool:
 	if pegos.is_empty():
-		de.golpe_pegou()
+		de.golpe_pegou(c)
 		_palco.mirar_em(c, de)
 	pegos.append(c)
 	var na_linha := c.coberto()

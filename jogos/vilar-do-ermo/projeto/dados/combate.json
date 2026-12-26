@@ -26,21 +26,23 @@
   },
   "tetos": {
     "_leia": "Por campo: o que se soma nele não passa disto. tipos = teto do que tem aquele tipo. passivas = o que a árvore e as peças dão juntas, antes do teto do campo; Guarda e armadura ficam fora.",
-    "campos": {"reducao_dano_pct": 50, "recarga_pct": 40, "critico_chance_pct": 50},
+    "campos": {"reducao_dano_pct": 50, "recarga_pct": 40, "custo_menor_pct": 25, "geracao_de_mana_pct": 40, "velocidade_ataque_pct": 30, "velocidade_ao_andar_pct": 20, "cura_da_pocao_pct": 15},
     "passivas": {"reducao_dano_pct": 15},
     "tipos": {"vulneravel": 50}
   },
+  "_armadura": "menos dano = armadura / (armadura + armadura_meio). Armadura, passivas e Guarda multiplicam entre si, e param juntas em tetos.campos.reducao_dano_pct.",
+  "armadura_meio": 400,
   "recarga_minima_s": 2.5,
   "critico": {
     "_leia": "A chance enche um balde; quando transborda, sai um crítico, entre metade e uma vez e meia do esperado. Um sorteio por golpe ou conjuro; os lacaios dividem um balde só.",
-    "chance_base_pct": 5, "dano_base_pct": 50, "balde": [0.5, 1.5]
+    "chance_base_pct": 5, "dano_base_pct": 50, "chance_teto_pct": 50, "dano_teto_pct": 150, "balde": [0.5, 1.5]
   },
   "por_segundo": {"corpos_criados": 0.5, "estouros": 4},
   "recebido": {"minimo": 1},
   "elemento": {"padrao": "osso", "fraco_pct": 25, "resiste_pct": -20},
   "atributos": {
-    "_leia": "Parados em comeca_em, não mudam número nenhum. ponto = o que cada ponto acima disso soma.",
-    "comeca_em": 10, "teto": 50,
+    "_leia": "Em comeca_em não mudam número nenhum. ponto = o que cada ponto acima disso soma. O principal da classe sobe sozinho com o nível.",
+    "comeca_em": 10, "teto": 50, "principal_sobe": {"soma": 1, "a_cada_niveis": 2},
     "lista": {
       "forca": {"nome": "Força", "ponto": {"dano_pct": 0.6}},
       "saber": {"nome": "Inteligência", "ponto": {"habilidade_pct": 0.6}},

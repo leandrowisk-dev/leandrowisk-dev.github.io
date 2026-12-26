@@ -24,7 +24,7 @@
       "covas": 7, "raio_do_arco": 5.0, "arco_graus": 240, "campainha": {"animacao": "summon", "ritmo": 1.25, "efeito_anim_s": 1.267},
       "sequencias": [3, 4, 5], "acesa_s": 0.6, "intervalo_s": 0.25, "pisar_a": 0.9, "tempo_por_sequencia_s": 25,
       "erro": {"inimigos": 2, "vem_de_m": 14}, "erros_maximo": 3, "fecha_s": 240, "respiro_s": 1.5,
-      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "marcado"}},
+      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "magico"}},
       "frio": {"acesa_s": 0.9}
     },
     "anta": {
@@ -32,7 +32,7 @@
       "lajes": 3, "raio_das_lajes": 6.0, "lacaios_por_laje": 1, "minimo_lacaios": 3, "abre_s": 1.5, "fecha_apos_soltar_s": 3.0,
       "tampa_abre_por_dentro": true, "pegar_s": 1.5,
       "guarda": {"tipo": "ceifa", "grupo": [3, 4], "vem_de_m": 16, "quando": "ao_abrir", "alvo_preferido": "lacaio_na_laje"},
-      "premio": {"item": 1, "raridade_minima": "lavrado"},
+      "premio": {"item": 1, "raridade_minima": "raro"},
       "frio": {"minimo_lacaios": 2, "lajes": 2}
     },
     "moinho": {
@@ -47,7 +47,7 @@
       "fornos": 3, "alcance": 3.0, "folga_fora_s": 1.5, "escudo_por_s": 2.0, "escudo_maximo": 40, "escudo_dura_s": 60, "dura_total_s": 20,
       "ondas": [{"aos_s": 5, "inimigos": 2}, {"aos_s": 10, "inimigos": 3}, {"aos_s": 16, "inimigos": 3, "capataz": true}],
       "vem_de_m": 16,
-      "premio": {"escudo": true, "se_esgotar": {"item": 1, "raridade_minima": "marcado", "uma_vez": true}},
+      "premio": {"escudo": true, "se_esgotar": {"item": 1, "raridade_minima": "magico", "uma_vez": true}},
       "frio": {"escudo_por_s": 1.0, "ondas_desligadas": true}
     },
     "ermida": {
@@ -63,7 +63,7 @@
       "veios": 3, "pedras_por_veio": 2, "quem_quebra": "pedra", "pedra_a_cada_s": 4.0, "aviso_s": 1.2, "raio_da_pedra": 1.8,
       "mira": "onde_o_venancio_esta_no_aviso", "dano": 15, "dano_em_lacaio": 30, "dano_em_inimigo": 40, "comeca_a_m": 9, "veio_a_m": 2.4,
       "guarda": {"grupo": [2, 3], "quando": "primeiro_veio", "vem_de_m": 16},
-      "premio": {"item": 1, "raridade_minima": "marcado", "encaixe": "arma"},
+      "premio": {"item": 1, "raridade_minima": "magico", "encaixe": "arma"},
       "frio": {"guarda_desligada": true}
     },
     "arraial": {
@@ -71,12 +71,12 @@
       "vigias": {"parados": [3, 4], "ronda": 1}, "ruido_maximo": 100, "ruido_por_s": {"andar_depressa": 12, "lacaio_dentro": 6}, "ruido_cai_por_s": 5,
       "devagar_ate_direcional": 0.5, "lacaio_espera_na_borda_se_devagar": true, "visao": {"alcance": 5.0, "graus": 70, "ruido_por_s": 60},
       "acorda_a_m": 1.3, "bau_segurar_s": 3.0,
-      "premio": {"item": 1, "raridade_minima": "lavrado"}, "premio_se_acordar": {"item": 1, "raridade_minima": "marcado"},
+      "premio": {"item": 1, "raridade_minima": "raro"}, "premio_se_acordar": {"item": 1, "raridade_minima": "magico"},
       "frio": {"vigias": {"parados": [2, 2], "ronda": 0}}
     },
     "cruzeiro": {
       "nome": "Encruzilhada", "fatia": 3, "raio": 6, "atividade": "escolha", "dura_s": 15, "repete_s": 0,
-      "ofertas": 3, "leva": 1, "opcoes": {"dar_lacaios": {"custo_lacaios": 2, "item": 1, "raridade_minima": "marcado"}, "dar_vida_maxima": {"custo": 5, "pontos": 1}, "dar_item": {"custo_itens": 1, "troca_por_encaixe_escolhido": true}},
+      "ofertas": 3, "leva": 1, "opcoes": {"dar_lacaios": {"custo_lacaios": 2, "item": 1, "raridade_minima": "magico"}, "dar_vida_maxima": {"custo": 5, "pontos": 1}, "dar_item": {"custo_itens": 1, "troca_por_encaixe_escolhido": true}},
       "frio": {"ofertas": 4}
     },
     "fojo": {
@@ -85,7 +85,7 @@
     },
     "castro": {
       "nome": "Castro", "fatia": 3, "raio": 16, "atividade": "subir_sob_ataque", "dura_s": 90, "repete_s": 0,
-      "aneis": 3, "queda_de_pedra_a_cada_s": 5, "defensores": [8, 10], "premio": {"item": 1, "raridade_minima": "lavrado", "abre_mapa_m": 120}, "frio": {"queda_de_pedra_a_cada_s": 0}
+      "aneis": 3, "queda_de_pedra_a_cada_s": 5, "defensores": [8, 10], "premio": {"item": 1, "raridade_minima": "raro", "abre_mapa_m": 120}, "frio": {"queda_de_pedra_a_cada_s": 0}
     },
     "pombal": {
       "nome": "Pombal", "fatia": 3, "raio": 6, "atividade": "impedir_recado", "dura_s": 30, "repete_s": 420, "espera_modelo": "pomba",
@@ -93,7 +93,7 @@
     },
     "casa_fechada": {
       "nome": "Casa fechada", "fatia": 3, "raio": 5, "atividade": "procurar", "dura_s": 45, "repete_s": 0, "interior": [8, 6],
-      "esconderijos": 5, "certos": 1, "procurar_s": 1.5, "pistas": 2, "premio": {"nomes": 2, "item": 1, "raridade_minima": "simples"}, "frio": {"pistas": 3}
+      "esconderijos": 5, "certos": 1, "procurar_s": 1.5, "pistas": 2, "premio": {"nomes": 2, "item": 1, "raridade_minima": "comum"}, "frio": {"pistas": 3}
     },
     "barca": {
       "nome": "Embarcadouro", "fatia": 3, "raio": 8, "encosta_no_rio": true, "atividade": "travessia", "dura_s": 40, "repete_s": 0,
@@ -101,11 +101,11 @@
     },
     "berrao": {
       "nome": "Berrão de pedra", "fatia": 3, "raio": 4, "atividade": "enigma_de_direcao", "dura_s": 40, "repete_s": 0,
-      "segue_o_olhar_m": 40, "cavar_s": 3.0, "premio": {"item": 1, "raridade_minima": "marcado"}, "frio": {"rasto_no_chao": true}
+      "segue_o_olhar_m": 40, "cavar_s": 3.0, "premio": {"item": 1, "raridade_minima": "magico"}, "frio": {"rasto_no_chao": true}
     },
     "mina": {
       "nome": "Mina velha", "fatia": 3, "raio": 7, "atividade": "calabouco_luz", "dura_s": 300, "repete_s": 1200, "calabouco": true,
-      "salas": [4, 6], "luz_do_venancio_m": 7, "candeias": 4, "premio": {"item": 2, "raridade_minima": "lavrado", "nivel_mais": 1}, "frio": {"candeias": 6}
+      "salas": [4, 6], "luz_do_venancio_m": 7, "candeias": 4, "premio": {"item": 2, "raridade_minima": "raro", "nivel_mais": 1}, "frio": {"candeias": 6}
     },
     "gruta": {
       "nome": "Gruta", "fatia": 3, "raio": 6, "atividade": "calabouco_agua", "dura_s": 240, "repete_s": 1200, "calabouco": true, "espera_modelo": "urso",
@@ -113,7 +113,7 @@
     },
     "cripta": {
       "nome": "Cripta", "fatia": 3, "raio": 8, "atividade": "calabouco_ordem", "dura_s": 360, "repete_s": 1200, "calabouco": true,
-      "salas": [5, 7], "nomes_para_ler": 4, "premio": {"item": 1, "raridade_minima": "reliquia"}, "frio": {"nomes_para_ler": 3}
+      "salas": [5, 7], "nomes_para_ler": 4, "premio": {"item": 1, "raridade_minima": "lendario"}, "frio": {"nomes_para_ler": 3}
     }
   },
   "calabouco": {
@@ -165,9 +165,9 @@
     "a_cada_s": [180, 300], "nasce_a_m": [30, 45], "some_a_m": 60, "nao_comeca_se": ["luta", "dobre", "retomada", "atividade"],
     "tipos": {
       "enterro": {"fatia": 2, "peso": 30, "pessoas": 4, "velocidade": 0.9, "anda_m": 40, "seguir_a_m": [8, 18], "premio_sem_luta": {"nomes": 1, "lacaio": 1}},
-      "feira_em_viagem": {"fatia": 2, "peso": 30, "pessoas": 5, "velocidade": 0.9, "anda_m": 60, "bau": true, "foge_com_bau_s": 60, "raridade_minima": "marcado"},
+      "feira_em_viagem": {"fatia": 2, "peso": 30, "pessoas": 5, "velocidade": 0.9, "anda_m": 60, "bau": true, "foge_com_bau_s": 60, "raridade_minima": "magico"},
       "tocha_na_serra": {"fatia": 2, "peso": 20, "pessoas": 3, "so_noite": true, "premio_sem_luta": {"mostra_lugar_no_mapa": 1}},
-      "sino_de_nevoeiro": {"fatia": 2, "peso": 20, "pessoas": 0, "toques": 3, "entre_toques_s": 6, "acha_em_s": 45, "premio_sem_luta": {"item": 1, "raridade_minima": "simples"}},
+      "sino_de_nevoeiro": {"fatia": 2, "peso": 20, "pessoas": 0, "toques": 3, "entre_toques_s": 6, "acha_em_s": 45, "premio_sem_luta": {"item": 1, "raridade_minima": "comum"}},
       "cacada": {"fatia": 3, "peso": 25, "pessoas": 4, "espera_modelo": "cao"},
       "rebanho": {"fatia": 3, "peso": 25, "pessoas": 1, "espera_modelo": "ovelha"},
       "queimada": {"fatia": 3, "peso": 15, "frente_m_por_s": 0.8, "dano_por_s": 6},

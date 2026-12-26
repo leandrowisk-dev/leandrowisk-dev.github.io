@@ -34,6 +34,7 @@ func _ready() -> void:
 	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void:
 		if (q as Lutador).ator.ficha.has("soltos"):
 			Som.tocar("arco", -5.0))
+	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: Som.tocar("alerta", -1.0))
 	Eventos.flecha_saiu.connect(func(_f: Node3D) -> void: Som.tocar("flecha", -2.0))
 	Eventos.pa_varreu.connect(func(_o: Vector3) -> void: Som.tocar("pa", -2.0))
 	Eventos.pediu_ajuda.connect(func(_q: Node3D) -> void:

@@ -478,7 +478,7 @@ func teste_arraial_devagar_ninguem_acorda() -> void:
 	igual(a.estado, Atividade.Estado.FEITA, "abriu")
 	confere(not a.parados.fase == Bando.Fase.ACORDADO, "acordaram no baú")
 	var peca: Dictionary = (j.heroi.bolsa + j.despojos.no_chao.map(func(n: Dictionary) -> Dictionary: return n["item"]))[0]
-	confere(peca["raridade"] in ["lavrado", "reliquia"], "peça %s" % peca["raridade"])
+	confere(peca["raridade"] in ["raro", "lendario"], "peça %s" % peca["raridade"])
 	await _andar(Regiao.em3(Planta.para_fora(a.local, Vector2(11.5, -1.0))), 0.3, 0.5, 60.0)  # sai por onde entrou
 	confere(not a.parados or a.parados.fase != Bando.Fase.ACORDADO, "acordaram na saída")
 	await _fechar()
@@ -497,7 +497,7 @@ func teste_arraial_correr_acorda_e_a_peca_vale_menos() -> void:
 		if a.acordou:
 			break
 	confere(a.acordou, "correr não acordou (ruído %.0f)" % a.ruido)
-	igual(a.regra()["premio"]["raridade_minima"], "marcado", "prêmio de quem acorda")
+	igual(a.regra()["premio"]["raridade_minima"], "magico", "prêmio de quem acorda")
 	confere(a.parados.fase == Bando.Fase.ACORDADO and a.ronda.fase == Bando.Fase.ACORDADO, "nem todos acordaram")
 	await _fechar()
 
@@ -570,7 +570,7 @@ func teste_pedreira_seis_pedras_nos_veios_dao_arma() -> void:
 			igual(a.chamados.size(), 1, "guardas no primeiro veio")
 	igual(a.estado, Atividade.Estado.FEITA, "três veios")
 	var pecas: Array = j.heroi.bolsa + j.despojos.no_chao.map(func(n: Dictionary) -> Dictionary: return n["item"])
-	confere(pecas.any(func(p: Dictionary) -> bool: return p["encaixe"] == "arma" and p["raridade"] != "simples"), "sem arma: %s" % [pecas])
+	confere(pecas.any(func(p: Dictionary) -> bool: return p["encaixe"] == "arma" and p["raridade"] != "comum"), "sem arma: %s" % [pecas])
 	await _fechar()
 
 

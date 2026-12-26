@@ -3,13 +3,14 @@ extends Lutador
 ## Gente da vila defendendo a casa. Cerca, hesita, espera a vez, golpeia e recua com medo.
 ## Cepo e Restolha são o mesmo código: só mudam os números de regras.json.
 
+## Levou um golpe ou um tiro.
 signal percebeu
 signal terminou_o_aviso
 signal chegou_ao_posto
 signal caiu(quem: Lutador)
 signal bateu_no_ferro
 
-enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS }
+enum Estado { DORME, ENTRA, AVISA, OUVE, CERCA, CHEGA, HESITA, AVANCA, GOLPE, RECUA, OLHA, ESPANTO, TROPECA, CHAMA, ORDENA, NOMEIA, FOGE, GUARDA, CORRE, BATE, DE_COSTAS, INVESTE }
 
 var caiu_por: Comando  # de quem é a queda; o lacaio que a deu pode já não existir quando o corpo assenta
 var partida: Palco
@@ -35,6 +36,8 @@ var _destino := Vector3.ZERO
 var _alvo_golpe: Lutador
 ## O que este tipo faz do próprio jeito. Nulo = luta como todos.
 var jeito: Jeito
+## Chefe que corre para quem só atira de longe. Nulo = não corre.
+var investida: Jeito
 var _chamados := 0
 ## Veio só para o dobre não travar: não dá experiência nem peça.
 var sem_premio := false
@@ -112,6 +115,8 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c._olhar = c._sortear("olhar_vizinho_cada_s")
 	c._especial = da_partida.sorte.randf_range(1.0, 4.0)
 	c.jeito = Jeito.de(c.ficha)
+	if c.ficha.get("investe", false):
+		c.investida = Jeito.de({"jeito": "investida"})
 	c.estados = Estados.new(c.de_elite())
 	return c
 
@@ -361,6 +366,28 @@ func descoberto() -> bool:
 	return not janela.is_empty() and ator.acao == "attack" and ator.tempo >= janela[0] and ator.tempo <= janela[1]
 
 
+## Solto na luta, sem lugar numa linha e sem gente para chamar antes.
+func pode_investir() -> bool:
+	return estado in [Estado.CERCA, Estado.CHEGA, Estado.HESITA, Estado.AVANCA, Estado.OLHA] and vaga == Vector3.INF and not _vai_chamar
+
+
+func acabar_a_investida(descansa: float) -> void:
+	_largar_a_investida()
+	_pausa = descansa
+	_cercar()
+
+
+## A corrida acabou, ou alguém a cortou: volta ao passo dele.
+func _largar_a_investida() -> void:
+	velocidade = float(ficha["velocidade"])
+	partida.vez.soltar(self)
+
+
+## Que parte do passo de sempre ele dá agora (Lentidão).
+func vagar() -> float:
+	return _vagar
+
+
 func golpeando() -> bool:
 	return estado == Estado.GOLPE
 
@@ -385,7 +412,7 @@ func ver_queda(onde: Vector3) -> void:
 
 ## Um vizinho foi erguido por perto. Golpe já começado continua.
 func espantar(onde: Vector3, segundos: float, intervalo: float) -> void:
-	if ficha.get("chefe", false) or correndo() or de_costas() or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA]:
+	if ficha.get("chefe", false) or correndo() or de_costas() or estado == Estado.FOGE or parado or not vivo() or _sem_susto > 0.0 or estado in [Estado.GOLPE, Estado.ENTRA, Estado.TROPECA, Estado.INVESTE]:
 		return
 	_sem_susto = intervalo
 	ator.soltar()
@@ -481,6 +508,8 @@ func por_estado(id: String, golpe := 0, de: Lutador = null, dura := 0.0) -> bool
 
 ## Fica no lugar, dobrado, sem ver nem ouvir, até passar.
 func _atordoar(segundos: float) -> void:
+	if estado == Estado.INVESTE:
+		_largar_a_investida()
 	partida.vez.soltar(self)
 	estado = Estado.TROPECA
 	_recuar_depois = false
@@ -538,6 +567,8 @@ func _medir(quanto: int, _de: Lutador) -> int:
 
 
 func _deve_tropecar() -> bool:
+	if estado == Estado.INVESTE:  # tiro não para quem já vem
+		return false
 	if atordoado() or ultimo_com == "golpe_em_volta":  # golpe não o acorda; o estouro da bola só interrompe quem ela atingiu
 		return false
 	if ator.acao == "attack" and not ficha["tropeca_no_ataque"]:
@@ -575,6 +606,10 @@ func _decidir(delta: float) -> void:
 	_mandado -= delta
 	_especial -= delta
 	_de_costas -= delta
+	if investida and investida.pensar(self, delta):
+		if estado == Estado.INVESTE:
+			velocidade = float(Dados.tabela("regras")["investida"]["velocidade"])
+		return
 	match estado:
 		Estado.GUARDA:
 			_guardar(delta)

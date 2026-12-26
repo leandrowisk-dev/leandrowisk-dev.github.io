@@ -111,6 +111,10 @@ func _vila() -> void:
 					Eventos.nome_anunciado.emit(_quem, 7.0, 1.0)
 					Eventos.nome_soltou.emit(_f.position), 1.0)
 			await _passo("%s: golpeia" % nome, vez, func() -> void: _quem.golpear(_f), 1.4)
+			if _quem.investida:
+				await _passo("%s: investe" % nome, vez, func() -> void:
+					Eventos.risco_anunciado.emit(_quem, 0.4, 6.0, 0.75, 0.6, 0.9)
+					Eventos.investida_anunciada.emit(_quem), 1.0)
 			await _passo("%s: apanha" % nome, vez, func() -> void: _quem.apanhar(1, _f), 0.6)
 			await _passo("%s: cai" % nome, vez, func() -> void: _quem.apanhar(99999, _f), 1.6)
 			await _limpar()
@@ -219,7 +223,7 @@ func _builds() -> void:
 
 
 func _pecas() -> void:
-	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+	for r: String in Dados.tabela("pecas")["raridades"]:
 		await _duas("Peça no chão: %s" % r, func() -> void: _p.despojos.largar(Itens.sortear(_p.sorte, 10, r), _f.position + Vector3(2, 0, -2)), 0.5)
 	for e in Itens.ENCAIXES:
 		for id: String in Itens.familias(e):
@@ -236,7 +240,7 @@ func _telas() -> void:
 	for qual: String in ["bolsa", "mapa", "pausar"]:
 		for vez in [1, 2]:
 			if qual == "bolsa":
-				_jogo.call("dar_peca", "peito", 20, "lavrado")
+				_jogo.call("dar_peca", "peito", 20, "raro")
 			await _passo("Abre %s" % qual, vez, func() -> void: _jogo.call("_escolher", qual), 0.7)
 			match qual:
 				"bolsa":

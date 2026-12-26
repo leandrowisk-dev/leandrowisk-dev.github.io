@@ -21,6 +21,8 @@ var provando := ""
 var _emprestou: Array = []
 var equipado: Dictionary = {}
 var bolsa: Array[Dictionary] = []
+## Peças que entraram na bolsa desde a última vez que ele a abriu.
+var novas := 0
 ## Vida máxima que não vem de nível nem de peça: vilas expulsas, velas da ermida.
 var vida_fixa := 0
 ## Contas que as cidades deram. Só sobe: cidade perdida não leva a conta embora.
@@ -95,7 +97,7 @@ func fontes(campo: String) -> Array[Dictionary]:
 	for e: String in equipado:
 		_por(saida, "peca", Itens.valor(equipado[e], campo))
 	for a: String in atributos:
-		var alem := mini(int(atributos[a]), int(_atributos["teto"])) - int(_atributos["comeca_em"])
+		var alem := atributo(a) - int(_atributos["comeca_em"])
 		_por(saida, "atributo", float((_atributos["lista"][a]["ponto"] as Dictionary).get(campo, 0.0)) * alem)
 	for id: String in nos:
 		var i := Arvore.item(id)
@@ -107,6 +109,13 @@ func fontes(campo: String) -> Array[Dictionary]:
 	_teto_das_passivas(saida, campo)
 	saida.append_array(registro.fontes(campo))
 	return saida
+
+
+## Um dos quatro primários, com o que o principal da classe sobe sozinho.
+func atributo(a: String) -> int:
+	var sobe: Dictionary = _atributos["principal_sobe"]
+	var do_nivel := nivel / int(sobe["a_cada_niveis"]) * int(sobe["soma"]) if a == _c["atributo_principal"] else 0
+	return mini(int(atributos[a]) + do_nivel, int(_atributos["teto"]))
 
 
 ## Alguns campos têm um teto só para o que vem da árvore e das peças: o que passa dele sai das últimas fontes.
@@ -184,7 +193,34 @@ func dano() -> int:
 
 
 func chance_de_critico() -> float:
-	return float(Dados.tabela("combate")["critico"]["chance_base_pct"]) + soma("critico_chance_pct")
+	var c: Dictionary = Dados.tabela("combate")["critico"]
+	return minf(float(c["chance_base_pct"]) + soma("critico_chance_pct"), float(c["chance_teto_pct"]))
+
+
+## Quanto um crítico dele, ou dos lacaios, bate a mais.
+func dano_de_critico() -> float:
+	var c: Dictionary = Dados.tabela("combate")["critico"]
+	return minf(float(c["dano_base_pct"]) + soma("critico_dano_pct"), float(c["dano_teto_pct"]))
+
+
+## Quanto do dano recebido não chega: armadura, passivas e, se `guarda`, a Guarda. Multiplicam entre si, com um teto só.
+func menos_dano(guarda := false) -> float:
+	var passa := 1.0 - soma("reducao_dano_pct") / 100.0
+	var a := soma("armadura")
+	passa *= 1.0 - a / (a + float(Dados.tabela("combate")["armadura_meio"]))
+	if guarda:
+		passa *= 1.0 - float(Dados.tabela("regras")["vida"]["guarda"]["menos_dano_pct"]) / 100.0
+	return minf((1.0 - passa) * 100.0, float(Dados.tabela("combate")["tetos"]["campos"]["reducao_dano_pct"]))
+
+
+## A arma na mão dá Guarda ao acertar de perto?
+func tem_guarda() -> bool:
+	return float(arma()["golpe"]["alcance"]) <= float(Dados.tabela("regras")["vida"]["guarda"]["arma_ate_m"])
+
+
+## Quanta mana o golpe que acerta enche.
+func mana_do_golpe() -> float:
+	return float(arma()["mana"]) * float(regra_do_caminho().get("golpe_gera_vezes", 1.0)) * vezes("geracao_de_mana_pct")
 
 
 # --- experiência ---
@@ -202,7 +238,7 @@ func no_topo() -> bool:
 func ganhar_xp(quanto: float) -> int:
 	if no_topo():
 		return 0
-	var ganho := roundi(quanto * vezes("xp_pct"))
+	var ganho := roundi(quanto * vezes("xp_e_ouro_pct"))
 	xp += ganho
 	while not no_topo() and xp >= xp_para_subir():
 		xp -= xp_para_subir()
@@ -443,8 +479,15 @@ func guardar(item: Dictionary) -> bool:
 	if not cabe_na_bolsa():
 		return false
 	bolsa.append(item)
+	novas += 1
 	mudou.emit()
 	return true
+
+
+## Ele abriu a bolsa: já não há peça nova.
+func ver_a_bolsa() -> void:
+	novas = 0
+	mudou.emit()
 
 
 ## Veste a peça da bolsa; a que estava no corpo vai para o lugar dela.
@@ -458,6 +501,7 @@ func vestir(i: int) -> void:
 	else:
 		bolsa.remove_at(i)
 	equipado[encaixe] = novo
+	novas = maxi(novas - 1, 0)
 	mudou.emit()
 
 
@@ -467,14 +511,9 @@ func desfazer(i: int) -> int:
 		return 0
 	var item := bolsa[i]
 	bolsa.remove_at(i)
+	novas = mini(novas, bolsa.size())
 	mudou.emit()
 	return ganhar_xp(Itens.vale_em_xp(item))
-
-
-## A peça é melhor que a vestida? Conta grosseira, só para a seta e para o convite de vestir.
-func ganho_ao_vestir(item: Dictionary) -> float:
-	var antes := Itens.nota(equipado[item["encaixe"]]) if equipado.has(item["encaixe"]) else 0.0
-	return Itens.nota(item) - antes
 
 
 # --- guardar ---

@@ -48,6 +48,8 @@ var pocoes := 0
 var _pocao_volta := 0.0
 var _entre_goles := 0.0
 var _sobra_de_cura := 0.0
+## Quanto falta para a Guarda acabar.
+var _guarda_s := 0.0
 var _esquiva_s := 0.0
 ## O da poção, pendurado: some do cinto enquanto está na mão.
 var frasco_no_cinto: Node3D
@@ -191,6 +193,7 @@ func regra_de(nome_dela: String) -> Dictionary:
 		r["linha_nao_reabre_s"] = c["linha_nao_reabre_s"]
 	if h.has("raio"):
 		r["raio"] = float(r["raio"]) * heroi.vezes("area_pct")
+	r["mana"] = float(r["mana"]) * (1.0 - heroi.soma("custo_menor_pct") / 100.0)
 	if float(r["recarga_s"]) > 0.0:  # sem recarga continua sem recarga
 		r["recarga_s"] = maxf(float(r["recarga_s"]) * (1.0 - heroi.soma("recarga_pct") / 100.0), float(Dados.tabela("combate")["recarga_minima_s"]))
 	return r
@@ -223,7 +226,7 @@ func pode_usar(nome_dela: String) -> bool:
 	if nome_dela not in habilidades or float(recargas.get(nome_dela, 0.0)) > 0.0:
 		return false
 	var h := regra_de(nome_dela)
-	if not cabe_o_custo(int(h["mana"])):
+	if not cabe_o_custo(float(h["mana"])):
 		return false
 	if h.has("minimo_lacaios") and partida.lacaios_de(self).filter(func(l: Lacaio) -> bool: return l.pronto).size() < int(h["minimo_lacaios"]):
 		return false
@@ -247,6 +250,8 @@ func morrer() -> void:
 func reviver() -> void:
 	vida = vida_maxima
 	escudo = 0.0
+	_guarda_s = 0.0
+	Eventos.guarda_ligou.emit(0.0)
 	mana = mana_maxima
 	_esquiva_s = 0.0
 	encher_pocoes()
@@ -358,7 +363,7 @@ func _golpear() -> void:
 	elif direcao != Vector3.ZERO:
 		olhar_para(global_position + direcao)
 	# depois do acerto já pode andar ou usar outro botão; só o golpe seguinte espera o fim
-	var ritmo := float(regra["ritmo"]) * (1.0 + _ligeiro / 100.0)
+	var ritmo := float(regra["ritmo"]) * (1.0 + _ligeiro / 100.0) * comando.heroi.vezes("velocidade_ataque_pct")
 	_ligeiro = 0.0
 	agir("attack", ritmo, float(regra["anda_anim_s"]), {}, _gesto_do_golpe())
 	_entre_golpes = float(regra["livre_anim_s"]) / ritmo
@@ -419,7 +424,7 @@ func _golpe_no_ponto() -> void:
 		return
 	partida.mirar_em(pegos[0], self)
 	if not no_cabo:
-		golpe_pegou()
+		golpe_pegou(pegos[0])
 	var vezes := float(regra["vezes"]) if no_cabo else _passo_do_combo()
 	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
 	var elemento := comando.heroi.elemento_da_arma()
@@ -438,8 +443,10 @@ func _golpe_no_ponto() -> void:
 ## Um golpe ou uma habilidade dele em alguém, com o que os efeitos esperam.
 func ferir_com(c: Campones, quanto: int, elemento: String, com: String, critico: bool) -> void:
 	var com_a_arma := com in ["golpe", "golpe_em_volta", "lamina_fria"]
+	var antes := c.vida
 	if not c.apanhar(quanto, self, elemento, com):
 		return
+	roubar_vida(antes - c.vida, c.global_position)
 	if critico:
 		Eventos.critico.emit(c)
 	comando.heroi.registro.aconteceu("golpe_acertou", {"com": "golpe" if com_a_arma else com, "alvo": c, "onde": c.global_position})
@@ -497,7 +504,7 @@ func _valer_habilidade() -> void:
 	recargas[qual] = float(h["recarga_s"])
 	if _neste_aparelho() and float(h["recarga_s"]) > 0.0:
 		Eventos.recarga_comecou.emit(qual, float(h["recarga_s"]))
-	pagar(int(h["mana"]))
+	pagar(float(h["mana"]))
 	if h.has("sai_de"):
 		Eventos.habilidade_saiu.emit(qual, ponto(h["sai_de"]))
 	var pegou := 0
@@ -612,11 +619,19 @@ func curar_por_item(quanto: float) -> int:
 	if not vivo() or quanto <= 0.0:
 		return 0
 	_sobra_de_cura += comando.cura_de_item.deixar(quanto, vida_maxima * float(_vida["cura_por_item"]["teto_pct_por_s"]) / 100.0)
-	var entra := mini(floori(_sobra_de_cura), vida_maxima - vida)
-	_sobra_de_cura = fmod(_sobra_de_cura, 1.0)
+	var inteiro := floori(_sobra_de_cura + 0.001)  # três terços são um
+	_sobra_de_cura = maxf(_sobra_de_cura - inteiro, 0.0)
+	var entra := mini(inteiro, vida_maxima - vida)
 	if entra > 0:
 		mudar_vida(entra)
 	return entra
+
+
+## Roubo de vida: uma parte do que o golpe ou a habilidade dele tirou de verdade.
+func roubar_vida(tirou: int, de: Vector3) -> void:
+	var entrou := curar_por_item(tirou * comando.heroi.soma("roubo_de_vida_pct") / 100.0)
+	if entrou > 0:
+		Eventos.roubou_vida.emit(de, entrou)
 
 
 ## Vida a mais, por cima da barra: apanha primeiro e some sozinha.
@@ -646,7 +661,7 @@ func beber() -> void:
 	var p: Dictionary = _vida["pocao"]
 	pocoes -= 1
 	_entre_goles = float(p["entre_goles_s"])
-	var cura := roundi(vida_maxima * float(p["cura_pct"]) / 100.0)
+	var cura := roundi(vida_maxima * float(p["cura_pct"]) / 100.0 * comando.heroi.vezes("cura_da_pocao_pct"))
 	var passa := vida + cura - vida_maxima
 	var guarda := float((comando.heroi.do_ultimo_grau("brasa_guardada", "escudo")).get("teto", 0))
 	mudar_vida(cura)
@@ -694,11 +709,11 @@ func _passo_da_pocao(delta: float) -> void:
 
 # --- mana ---
 
-func cabe_o_custo(custo: int) -> bool:
+func cabe_o_custo(custo: float) -> bool:
 	return mana >= custo
 
 
-func pagar(custo: int) -> void:
+func pagar(custo: float) -> void:
 	_por_mana(-custo)
 
 
@@ -730,9 +745,25 @@ func _passo_da_mana(delta: float) -> void:
 	_por_mana(delta * float(_recurso["fora_da_luta_por_s" if solta else "volta_por_s"]))
 
 
-## O golpe pegou alguém: enche a mana, uma vez por golpe.
-func golpe_pegou() -> void:
-	ganhar_mana(float(_arma["mana"]) * float(comando.heroi.regra_do_caminho().get("golpe_gera_vezes", 1.0)))
+## O golpe da arma pegou `quem`: enche a mana, uma vez por golpe, e liga a Guarda se foi de perto.
+func golpe_pegou(quem: Lutador) -> void:
+	ganhar_mana(comando.heroi.mana_do_golpe())
+	var g: Dictionary = _vida["guarda"]
+	if comando.heroi.tem_guarda() and distancia(quem) <= float(g["pessoa_ate_m"]):
+		_guarda_s = float(g["dura_s"])
+		if _neste_aparelho():
+			Eventos.guarda_ligou.emit(_guarda_s)
+
+
+func em_guarda() -> bool:
+	return _guarda_s > 0.0
+
+
+func _passo_da_guarda(delta: float) -> void:
+	if _guarda_s > 0.0:
+		_guarda_s = maxf(_guarda_s - delta, 0.0)
+		if _guarda_s == 0.0 and _neste_aparelho():
+			Eventos.guarda_ligou.emit(0.0)
 
 
 # --- esquiva ---
@@ -774,7 +805,7 @@ func _medir(quanto: int, de: Lutador) -> int:
 	if _imune > 0.0 or protegido or esquivando():
 		return 0
 	_imune = float(_r["invulneravel_apos_dano_s"])
-	quanto = Conta.receber(quanto, comando.heroi.soma("reducao_dano_pct"))
+	quanto = Conta.receber(quanto, comando.heroi.menos_dano(em_guarda()))
 	var no_escudo := mini(quanto, ceili(escudo))
 	escudo = maxf(escudo - no_escudo, 0.0)
 	quanto -= no_escudo
@@ -811,6 +842,7 @@ func _pensar(delta: float) -> void:
 	_imune = maxf(_imune - delta, 0.0)
 	_gastar_escudo(delta)
 	_passo_da_pocao(delta)
+	_passo_da_guarda(delta)
 	_passo_da_mana(delta)
 	_entre_golpes -= delta
 	_cabo_s = maxf(_cabo_s - delta, 0.0)
@@ -824,6 +856,7 @@ func _pensar(delta: float) -> void:
 	if direcao.length() < float(_controle["zona_morta"]) or partida.acabou():
 		direcao = Vector3.ZERO
 	direcao = direcao.normalized()
+	velocidade *= comando.heroi.vezes("velocidade_ao_andar_pct")
 	_passo_da_esquiva(delta)
 	_mirar_corpo()
 	if segurando and not preso() and not partida.acabou():
@@ -846,7 +879,7 @@ func _insistir() -> void:
 			var d := terreno.rumo(position, alvo.position) - position if terreno else alvo.position - position
 			d.y = 0.0
 			direcao = d.normalized()
-			velocidade = float(_r["velocidade_correr"])
+			velocidade = float(_r["velocidade_correr"]) * comando.heroi.vezes("velocidade_ao_andar_pct")
 			return
 	_tentar("atacar")
 

@@ -46,7 +46,6 @@ func passo_da_luta(delta: float) -> void:
 		c.passo(delta)
 		c.sentir(lacaios_de(c.quem).size())
 		_passo_dos_corpos(c)
-		(c.quem as Frade).curar_por_item(c.heroi.soma("vida_por_s") * delta)
 		c.quem.max_atacantes = int(_exercito["sem_lacaio"]["atacantes_no_venancio"]) if sem_exercito() \
 			else int(regras["medo"]["atacantes_no_venancio"])
 	_goles_do_chefe()
@@ -157,18 +156,17 @@ func queda_na_vila(c: Lutador) -> void:
 		outro.ver_queda(c.global_position)
 
 
-## O que uma queda devolve: vida e mana por atributo ou passiva, e um gole se era de elite.
+## O que uma queda devolve: mana, por linha de peça ou passiva, e um gole se era de elite.
 func _pagar_a_queda(c: Campones, de: Comando) -> void:
 	var f := de.quem as Frade
-	var vida := f.curar_por_item(de.heroi.soma("vida_por_abate"))
-	if vida > 0:
-		Eventos.abate_curou.emit(c.global_position, vida)
 	if c.de_elite():
 		f.ganhar_pocoes(int(regras["vida"]["pocao"]["por_elite"]))
+	var quanto := de.heroi.soma("mana_por_abate")
 	if c.ultimo_golpe_de is Lacaio:
-		var mana := f.devolver_mana(float(de.heroi.regra_do_caminho().get("mana_por_queda_deles", 0.0)) + de.heroi.soma("mana_por_queda_deles"))
-		if mana > 0:
-			Eventos.abate_deu_mana.emit(c.global_position, mana)
+		quanto += float(de.heroi.regra_do_caminho().get("mana_por_queda_deles", 0.0)) + de.heroi.soma("mana_por_queda_deles")
+	var mana := f.devolver_mana(quanto)
+	if mana > 0:
+		Eventos.abate_deu_mana.emit(c.global_position, mana)
 
 
 func virar_corpo(l: Lutador) -> void:
@@ -383,7 +381,10 @@ func estalar_lacaio(regra: Dictionary, de: Lutador = null) -> int:
 			fora.y = 0.0
 			c.empurrar(fora.normalized() * float(regra["empurra_m"]) * float(c.ficha["empurrao"]))
 			pegos.append(c)
+			var antes := c.vida
 			var valeu := c.apanhar(com.habilidade_em(c, float(regra["dano"]), critico), autor, regra.get("elemento", ""), regra.get("id", ""))
+			if valeu:
+				(com.quem as Frade).roubar_vida(antes - c.vida, c.global_position)
 			if valeu and critico:
 				Eventos.critico.emit(c)
 			if not c.vivo() and autor == com.quem:

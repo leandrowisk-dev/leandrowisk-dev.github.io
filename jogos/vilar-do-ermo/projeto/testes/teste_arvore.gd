@@ -131,7 +131,7 @@ func teste_arma_de_elemento_e_pa_caem_e_se_leem() -> void:
 	sorte.seed = 8
 	var com := {"fogo": 0, "frio": 0, "pa": 0}
 	for i in 600:
-		var item := Itens.sortear(sorte, 20, "simples", "arma")
+		var item := Itens.sortear(sorte, 20, "comum", "arma")
 		if item.has("elemento"):
 			com[item["elemento"]] += 1
 		if Itens.tipo(item) == "pa":

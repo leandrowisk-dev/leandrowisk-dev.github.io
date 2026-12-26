@@ -1,7 +1,7 @@
 extends "res://testes/caso_de_partida.gd"
 ## A conta única dá, inteiro a inteiro, o que o jogo dava antes dela; e obedece às partes, aos tipos e aos tetos dos dados.
 
-const CAMPOS: Array[String] = ["dano_pct", "vida_maxima", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "vida_por_abate", "mana_do_corpo_pct", "xp_pct"]
+const CAMPOS: Array[String] = ["dano_pct", "vida_maxima", "lacaio_dano_pct", "lacaio_vida_pct", "reducao_dano_pct", "recarga_pct", "roubo_de_vida_pct", "mana_do_corpo_pct", "xp_e_ouro_pct"]
 
 var _eco: Registro
 var _ecos := 0
@@ -23,7 +23,7 @@ func _heroi(sorte: RandomNumberGenerator) -> Heroi:
 	h.contas_ganhas = sorte.randi_range(0, 6)
 	for e in Itens.ENCAIXES:
 		if sorte.randf() < 0.7:
-			h.equipado[e] = Itens.sortear(sorte, sorte.randi_range(10, 60), "simples", e)
+			h.equipado[e] = Itens.sortear(sorte, sorte.randi_range(10, 60), "comum", e)
 	return h
 
 

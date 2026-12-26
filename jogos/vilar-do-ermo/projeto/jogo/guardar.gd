@@ -100,6 +100,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_4_para_5(d)
 	if _inteiro(d.get("versao"), 0) == 5 and d.get("herois") is Dictionary:
 		_de_5_para_6(d)
+	if _inteiro(d.get("versao"), 0) == 6 and d.get("herois") is Dictionary:
+		_de_6_para_7(d)
 	return d if _serve(d) else {}
 
 
@@ -181,6 +183,12 @@ static func _peca_de_5(peca: Dictionary) -> Dictionary:
 static func _de_5_para_6(d: Dictionary) -> void:
 	_em_cada_peca(d, Itens.de_nivel)
 	d["versao"] = 6
+
+
+## Raridades e linhas com os nomes de agora; a cura por queda virou Roubo de vida.
+static func _de_6_para_7(d: Dictionary) -> void:
+	_em_cada_peca(d, Itens.de_linhas_velhas)
+	d["versao"] = 7
 
 
 ## Toda peça do arquivo (vestida, na bolsa, guardada, prêmio à espera) passa por `troca`.

@@ -33,7 +33,7 @@ func teste_tudo_dos_dados_passa_pelo_aquecimento() -> void:
 		for tipo: String in Dados.tabela(tabela)["inimigos"]:
 			if not tipo.begins_with("_"):
 				pedidos.append("inimigo:" + tipo)
-	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+	for r: String in Dados.tabela("pecas")["raridades"]:
 		pedidos.append("raridade:" + r)
 	var kits: Dictionary = Dados.ficha("venancio-cardo")["kits"]
 	for e: String in kits:

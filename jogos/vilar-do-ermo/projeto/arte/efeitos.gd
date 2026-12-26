@@ -118,7 +118,7 @@ func _ready() -> void:
 		camera.tremer(float(_r["tremor_estalo"])))
 	Eventos.cortejo_erguido.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.7))
 	Eventos.agarrou.connect(func(alvo: Node3D) -> void: _soltar("faisca", alvo.global_position + Vector3(0, 1.0, 0)))
-	Eventos.abate_curou.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
+	Eventos.roubou_vida.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, VIDA))
 	Eventos.abate_deu_mana.connect(func(de: Vector3, _q: int) -> void: _voar(de, 1, MANA))
 	Eventos.bebeu.connect(func(quem: Node3D, _c: int) -> void:
 		_soltar("vida", quem.global_position + Vector3(0, 0.9, 0))

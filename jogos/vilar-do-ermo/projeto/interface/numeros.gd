@@ -35,7 +35,7 @@ func _ready() -> void:
 		if not _soltos.is_empty():
 			_soltos[-1]["cor"] = Color(1.0, 0.8, 0.25)
 			_soltos[-1]["tamanho"] = 52)
-	Eventos.abate_curou.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.VIDA.lightened(0.35), 28, null, "+"))
+	Eventos.roubou_vida.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.VIDA.lightened(0.35), 28, null, "+"))
 	Eventos.abate_deu_mana.connect(func(de: Vector3, quanto: int) -> void: _por(de + Vector3(0, 0.6, 0), quanto, Estilo.MANA.lightened(0.3), 26, null, "+"))
 	Eventos.bebeu.connect(func(quem: Node3D, quanto: int) -> void: _por(quem.global_position + Vector3(0, 1.9, 0), quanto, Estilo.VIDA.lightened(0.35), 44, null, "+"))
 	Eventos.corpo_recolhido.connect(func(de: Vector3, quanto: int) -> void:

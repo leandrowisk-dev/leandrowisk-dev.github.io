@@ -49,7 +49,7 @@ func largar(item: Dictionary, onde: Vector3) -> void:
 
 ## O mais antigo entre os de menor raridade.
 func _o_menos_querido() -> int:
-	var ordem: Array = (Dados.tabela("rpg")["itens"]["raridades"] as Dictionary).keys()
+	var ordem: Array = (Dados.tabela("pecas")["raridades"] as Dictionary).keys()
 	var qual := 0
 	for i in no_chao.size():
 		if ordem.find(no_chao[i]["item"]["raridade"]) < ordem.find(no_chao[qual]["item"]["raridade"]):
@@ -123,7 +123,7 @@ func escolher_encaixe(encaixe: String) -> void:
 # --- lugares do campo ---
 
 ## `regra`: o campo `premio` do lugar. `uma_vez` = o que só sai na primeira vez ainda vale. Devolve o que dizer na tela.
-const NO_FEMININO := {"simples": "simples", "marcado": "marcada", "lavrado": "lavrada", "reliquia": "relíquia"}
+const NO_FEMININO := {"comum": "comum", "magico": "mágica", "raro": "rara", "lendario": "lendária"}
 
 
 func dar(regra: Dictionary, uma_vez: bool) -> String:
@@ -191,7 +191,7 @@ func _forma() -> Mesh:
 func _tinta(raridade: String) -> StandardMaterial3D:
 	if not _tintas.has(raridade):
 		var m := StandardMaterial3D.new()
-		var cor := Color(String(Dados.tabela("rpg")["itens"]["raridades"][raridade]["cor"]))
+		var cor := Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"]))
 		m.albedo_color = cor
 		m.emission_enabled = true
 		m.emission = cor

@@ -47,17 +47,17 @@ func teste_ordem_vale_so_para_os_lacaios_de_quem_mandou() -> void:
 	await fechar()
 
 
-func teste_vida_por_abate_e_estalo_vao_para_o_dono() -> void:
+func teste_mana_por_queda_e_estalo_vao_para_o_dono() -> void:
 	await _dois()
 	var dele := await _lacaio_de(outro)
 	await _lacaio_de(p.frade)
 	for c in p.comandos:
-		c.heroi.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro", "marcado", {"vida_por_abate": 3})
-	p.frade.vida = 50
-	outro.vida = 50
+		c.heroi.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro", "magico", {"mana_por_abate": 3})
+	(p.frade as Frade).mana = 50.0
+	(outro as Frade).mana = 50.0
 	var c := p.criar_campones("restolha", dele.position + Vector3(0, 0, -1), true)
 	c.apanhar(999, dele)
-	igual([p.frade.vida, outro.vida > 50], [50, true], "a vida da queda")
+	igual([roundi((p.frade as Frade).mana), roundi((outro as Frade).mana)], [50, 53], "a mana da queda")
 	p.estalar_lacaio((outro as Frade).regra_de("estalar"), outro)
 	igual([p.contas(outro), p.contas()], [0, 1], "estala o dele, não o meu")
 	await fechar()

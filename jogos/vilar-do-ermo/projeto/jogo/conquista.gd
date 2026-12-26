@@ -179,6 +179,7 @@ func refazer() -> void:
 			_tirar_um(i)
 	for i in quarteiroes.size():
 		_relaxar(i, derrotas[i])
+	_por_quem_atira()
 	_dispensar_especiais()
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i] or sem_guarda(i):
@@ -188,6 +189,16 @@ func refazer() -> void:
 		etapa = Etapa.CHEFE
 	if etapa == Etapa.CHEFE:
 		_chamar_chefe()
+
+
+## Do segundo tipo de lugar em diante, cada quarteirão tem quem responda de longe a quem atira de longe.
+func _por_quem_atira() -> void:
+	var r: Dictionary = Dados.tabela("defesas")["quem_atira"]
+	if not r["ligada"] or planta.tipo in r["menos_em"]:
+		return
+	for i in quarteiroes.size():
+		if not (mundo.quarteiroes[planta.id] as Array[bool])[i] and not sem_guarda(i):
+			Bando.garantir(r["tipo"], quarteiroes[i])
 
 
 ## Mais de quatro minutos deles: cada quarteirão com guarda ganha quem mande.

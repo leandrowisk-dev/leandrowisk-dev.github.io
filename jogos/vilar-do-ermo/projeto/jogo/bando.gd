@@ -160,6 +160,28 @@ func trazer(tipo: String, ficam: Array = []) -> bool:
 	return false
 
 
+## Uma pessoa deste tipo no quarteirão, no lugar de um comum, se ainda não há. Primeiro quem guarda o posto à vista, depois
+## quem está nas casas, por fim quem espera na emboscada. Só troca quem não caiu nem tem vaga numa linha. Devolve se há uma.
+static func garantir(tipo: String, grupos: Array) -> bool:
+	var fila: Array = []
+	for b: Bando in grupos:
+		if b.fase != Fase.LONGE:
+			continue
+		for m in b.membros:
+			if m["caiu"]:
+				continue
+			if m["tipo"] == tipo:
+				return true
+			if not b.so_gente_comum and not m.has("vaga") and m["tipo"] in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["dao_lugar"]:
+				fila.append([int(b.escondido) * 2 + int(m["de_casa"]), b, m])
+	for custo in 4:
+		for p: Array in fila:
+			if p[0] == custo:
+				(p[1] as Bando)._trocar(p[2], tipo)
+				return true
+	return false
+
+
 ## Um dos que guardam o posto passa a ser deste tipo. Devolve se havia um comum.
 func trocar_um_comum(tipo: String) -> bool:
 	for m in membros:
@@ -358,7 +380,7 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)
 	c.caiu.connect(_caiu)
-	c.percebeu.connect(perceber)
+	c.percebeu.connect(func() -> void: perceber(true))
 	c.terminou_o_aviso.connect(_todos_lutam)
 	if voz == null or m["tipo"] == "capataz" or c.ficha.get("chefe", false):
 		voz = c
@@ -469,8 +491,8 @@ func _rondar() -> void:
 
 # --- acordado ---
 
-## Um avisa, os outros viram para o Venâncio e já vão.
-func perceber() -> void:
+## Um avisa, os outros viram para o Venâncio e já vão. `ferido` = um deles levou golpe ou tiro: ninguém para para avisar, vêm todos.
+func perceber(ferido := false) -> void:
 	if fase != Fase.DORMINDO:
 		return
 	fase = Fase.ACORDADO
@@ -478,7 +500,7 @@ func perceber() -> void:
 	_faltam.append_array(_de_casa())
 	for c in vivos:
 		c.ouvir()
-	if voz and voz.vivo() and voz.estado == Campones.Estado.OUVE:
+	if not ferido and voz and voz.vivo() and voz.estado == Campones.Estado.OUVE:
 		voz.avisar()
 	else:
 		_todos_lutam()
@@ -591,6 +613,7 @@ func _caiu(quem: Lutador) -> void:
 	if c == voz:
 		voz = null
 	_vingar(i)
+	perceber(true)  # caiu do primeiro tiro: os outros viram
 	if restam() == 0:
 		fase = Fase.VENCIDO
 		vencido.emit(self)

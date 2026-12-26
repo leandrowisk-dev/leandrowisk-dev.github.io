@@ -1,0 +1,19 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "dar_niveis", "com": [4]},
+  {"chamar": "dar_arma", "com": ["pa", "", 10]},
+  {"t": 0.9, "chamar": "montar_alvos", "com": [2, 1.4]},
+  {"espera": 0.2, "tocar": "Atacar"},
+  {"quando": "em_guarda", "igual": true, "ate": 3},
+  {"espera": 0.4, "foto": "1-guarda"},
+  {"quando": "em_guarda", "igual": false, "ate": 5},
+  {"chamar": "limpar_a_luta"},
+  {"espera": 0.5, "chamar": "montar_investida", "com": [6.5]},
+  {"quando": "chefe_investe", "igual": true, "ate": 8},
+  {"espera": 0.3, "foto": "2-investida-aviso"},
+  {"espera": 0.5, "foto": "3-investida-corre"},
+  {"espera": 0.25, "foto": "4-investida-bate"},
+  {"quando": "chefe_investe", "igual": false, "ate": 4},
+  {"espera": 0.2, "conferir": "chefe_investe", "igual": false},
+  {"espera": 0.1, "fim": true}
+]

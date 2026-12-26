@@ -81,7 +81,7 @@ func lista() -> Array[Dictionary]:
 	var dele: Dictionary = Dados.tabela("regras")["lacaio"]
 	for malha: String in (dele["malhas"] as Array) + (dele["malhas_guardadas"] as Dictionary).keys():
 		l.append({"nome": "malha:" + malha, "faz": _malha.bind(dele["slug"], malha), "quadros": 0})
-	for r: String in Dados.tabela("rpg")["itens"]["raridades"]:
+	for r: String in Dados.tabela("pecas")["raridades"]:
 		l.append({"nome": "raridade:" + r, "faz": func() -> void: _palco.add_child(_no_lugar(partida.despojos.desenhar(r), 1, 0)), "quadros": 0})
 	for k in kits():
 		l.append({"nome": "peca:%s:%s" % k, "faz": _peca.bind(k[0], k[1]), "quadros": 0})

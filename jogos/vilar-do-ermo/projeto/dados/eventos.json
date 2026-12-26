@@ -24,7 +24,7 @@
   "eventos": {
     "transbordo": {
       "nome": "A Maré dos mortos", "ligado": true, "lado": "ele", "tamanho": "grande", "dura_s": 300, "aviso_s": 45, "raio_m": 60, "covas": [20, 20, 40, 40, 60],
-      "raridade_da_cova": {"20": "marcado", "40": "marcado", "60": "lavrado"}, "raridade_repetido": "simples",
+      "raridade_da_cova": {"20": "magico", "40": "magico", "60": "raro"}, "raridade_repetido": "comum",
       "nomes_por_queda": 3, "espanto": {"por_queda": 3, "onda_em": [0.33, 0.66], "cheio": 60, "cacada_vale": 30},
       "gente": [4, 5], "onda": 6, "cacada": ["capataz", "miliciano", "miliciano", "garca"], "vem_de_m": 15.0, "respiro_s": 5.0, "respiro_com_nomes_s": 14.0,
       "cova_a_m": [16, 44], "entre_covas_m": 20.0, "alcance_m": 2.4, "gasta_s": 0.8, "morte_larga": 0.5, "avisa_o_fim_s": 60, "xp_repetido_vezes": 0.5,
@@ -33,7 +33,7 @@
     "nevoeiro": {
       "nome": "Nevoeiro dos roçadores", "ligado": true, "lado": "ele", "tamanho": "pequeno", "dura_s": 90, "raio_m": 30, "toques": 3, "toque_s": 20, "toque_a_m": [14, 19], "chega_m": 2.6,
       "bate_a_cada_s": 2.6, "perdidos": [0, 3], "vem_de_m": 9.0, "longe_de_cidade_m": 20, "xp": 25, "xp_repetido_vezes": 0.5,
-      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "marcado"}}, "premio_repetido": {"item": 1, "raridade_minima": "simples"}
+      "premio": {"lacaio_de_elite": 1, "se_ja_ha_dois": {"item": 1, "raridade_minima": "magico"}}, "premio_repetido": {"item": 1, "raridade_minima": "comum"}
     },
     "lumes": {
       "nome": "Lumes à janela", "ligado": true, "lado": "gente", "tamanho": "pequeno", "dura_s": 90, "janelas": 5, "acende_a_cada_s": 0.7, "luz_m": 6.5, "gente": 4, "tipos": {"vizinha": 50, "ajudante": 50},

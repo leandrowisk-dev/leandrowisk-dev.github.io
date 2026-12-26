@@ -4,6 +4,7 @@
   "quem": "Venâncio Cardo",
   "slug": "venancio-cardo",
   "arma": "cajado",
+  "atributo_principal": "saber",
   "dano_base": 15,
   "vida": 100,
   "recurso": {"id": "mana", "nome": "Mana", "maximo": 100, "volta_por_s": 3.0, "fora_da_luta_por_s": 20.0, "fora_da_luta_apos_s": 4.0, "devolvida_por_s": 5.0, "devolvida_media_s": 5.0, "do_corpo": 8},

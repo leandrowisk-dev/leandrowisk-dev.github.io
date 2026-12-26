@@ -177,7 +177,7 @@ func teste_pecas_misturadas_mudam_numero_e_continuam_depois_de_salvar() -> void:
 	var dano := j.frade.dano
 	var calor := j.frade.vida_maxima
 	for par: Array in [["arma", 10], ["peito", 23], ["cabeca", 30]]:
-		j.heroi.guardar(Itens.sortear(j.sorte, par[1], "simples", par[0]))
+		j.heroi.guardar(Itens.sortear(j.sorte, par[1], "comum", par[0]))
 		j.heroi.vestir(j.heroi.bolsa.size() - 1)
 	confere(j.frade.dano > dano and j.frade.vida_maxima > calor, "vestir não mudou os números")
 	Guardar.gravar(j.to_dict())
@@ -199,7 +199,7 @@ func teste_morrer_volta_ao_marco_em_menos_de_2_s_com_o_que_e_dele() -> void:
 		b.dar_por_vencido()
 		b.vencido.emit(b)
 	j.heroi.ganhar_xp(300)
-	j.heroi.guardar(Itens.sortear(j.sorte, 10, "simples", "pes"))
+	j.heroi.guardar(Itens.sortear(j.sorte, 10, "comum", "pes"))
 	var nivel := j.heroi.nivel
 	_exercito(3)
 	j.levar_para(Regiao.em3(j.regiao.lugar("pedralva").quarteiroes[0]["c"]))

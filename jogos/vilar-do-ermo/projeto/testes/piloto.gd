@@ -95,10 +95,12 @@ func _physics_process(delta: float) -> void:
 
 func _observar(delta: float) -> void:
 	for c: Campones in partida.camponeses:
-		if c.golpeando():
+		if c.golpeando() or c.estado == Campones.Estado.INVESTE:
 			if not _vistos.has(c):
 				# só desvia do que dói: machado e tenaz
 				_vistos[c] = [0.0, c.dano >= 10 and _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO]
+			if c.estado == Campones.Estado.INVESTE and c.ator.acao == "attack" and c.ator.tempo < float(partida.regras["investida"]["trava_s"]):
+				continue
 			if not _em_linha(c) or c.ator.tempo >= float(c.ficha["trava_mira_anim_s"]):
 				_vistos[c][0] += delta  # sair do risco antes de a mira travar não adianta: ele espera travar
 		else:
@@ -279,10 +281,13 @@ func _perigo() -> Campones:
 
 
 func _em_linha(c: Campones) -> bool:
-	return c.ficha.has("tiro") or c.ficha.has("estocada")
+	return c.estado == Campones.Estado.INVESTE or c.ficha.has("tiro") or c.ficha.has("estocada")
 
 
 func _no_risco(c: Campones) -> bool:
+	if c.estado == Campones.Estado.INVESTE:
+		var i := partida.frade.position - c.position
+		return i.dot(c.global_basis.z) > 0.0 and absf(i.dot(c.global_basis.x)) < float(partida.regras["investida"]["meia_largura"]) + 0.5
 	var r: Dictionary = c.ficha.get("tiro", c.ficha.get("estocada"))
 	var v := partida.frade.position - c.position
 	var voa := 0.4 if c.ficha.has("tiro") else 0.0  # a flecha ainda está no ar

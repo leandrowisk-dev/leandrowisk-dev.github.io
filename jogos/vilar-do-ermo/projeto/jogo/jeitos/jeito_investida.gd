@@ -1,0 +1,108 @@
+extends Jeito
+## Chefe que não alcança ninguém há uns segundos corre para o Venâncio, em linha reta: é a resposta dele a quem só atira de longe.
+## A faixa no chão segue o alvo, trava, e aí ele vai. Um passo de lado ou a esquiva livram; o primeiro em que ele bate o para.
+##
+## Vem por cima do jeito de lutar que ele já tem: o `Campones` pergunta aqui antes de tudo. Números em regras.json, `investida`.
+
+const FILA := "investida"
+## Fração do passo pedido que ainda é andar; menos que isso, bateu na parede.
+const ANDOU := 0.3
+
+var _r: Dictionary = Dados.tabela("regras")["investida"]
+## Há quanto tempo ninguém está perto dele.
+var _so := 0.0
+## Do anúncio até correr. Abaixo de zero, corre.
+var _aviso := 0.0
+var _resta := 0.0
+var _onde := Vector3.ZERO
+var _passo := 0.0
+var _alvo: Lutador
+## Quem se esquivou já passou por ele: não leva na mesma corrida.
+var _livres: Array[Lutador] = []
+
+
+## Devolve se é ele quem manda neste passo.
+func pensar(quem: Lutador, delta: float) -> bool:
+	var c := quem as Campones
+	if c.estado == Campones.Estado.INVESTE:
+		if _aviso > 0.0:
+			_avisar(c, delta)
+		else:
+			_correr(c, delta)
+		return true
+	_so = 0.0 if not c.na_luta() or _alguem_perto(c) else _so + delta
+	if _so < float(_r["sem_ninguem_s"]) or not c.pode_investir():
+		return false
+	var alvo := c.partida.heroi_perto(c.position)
+	if not alvo.vivo() or c.distancia(alvo) > float(_r["ate_m"]) or not c.partida.no_quadro(c.position) or not c.terreno.em_reta(c.position, alvo.position):
+		return false
+	c.partida.vez.soltar(c)
+	if not c.partida.vez.pedir_fila(FILA, c, alvo):
+		return false
+	_comecar(c, alvo)
+	return true
+
+
+func _comecar(c: Campones, alvo: Lutador) -> void:
+	_so = 0.0
+	_alvo = alvo
+	_livres.clear()
+	_aviso = float(_r["aviso_s"])
+	_resta = minf(c.distancia(alvo) + float(_r["passa_m"]), float(_r["ate_m"]))
+	c.estado = Campones.Estado.INVESTE
+	c.olhar_para(alvo.global_position)
+	c.agir("attack")
+	c.ator.segurar(float(_r["pose_anim_s"]), _aviso + 1.0)  # a arma fica no alto até ele largar a correr
+	Eventos.risco_anunciado.emit(c, 0.4, _resta, float(_r["meia_largura"]) + Flecha.CORPO, float(_r["trava_s"]), _aviso)
+	Eventos.investida_anunciada.emit(c)
+
+
+func _avisar(c: Campones, delta: float) -> void:
+	_aviso -= delta
+	if float(_r["aviso_s"]) - _aviso < float(_r["trava_s"]) and is_instance_valid(_alvo):
+		c.olhar_para(_alvo.global_position)
+	if _aviso <= 0.0:
+		c.ator.soltar()
+		_onde = c.position
+		_passo = 0.0
+		c.direcao = c.global_basis.z
+
+
+func _correr(c: Campones, _delta: float) -> void:
+	var andou := c.position.distance_to(_onde)
+	_resta -= andou
+	var parou := _passo > 0.0 and andou < _passo * ANDOU
+	_onde = c.position
+	var bateu := _no_caminho(c)
+	if bateu and not c.ferir(bateu):
+		_livres.append(bateu)
+		bateu = null
+	if bateu:
+		bateu.empurrar(c.global_basis.z * float(_r["empurra_m"]))
+	if bateu or parou or _resta <= 0.0:
+		c.acabar_a_investida(float(_r["descansa_s"]))
+		return
+	c.direcao = c.global_basis.z
+	_passo = float(_r["velocidade"]) * c.vagar() / Engine.physics_ticks_per_second
+
+
+## O mais perto que ele toca agora, do lado de lá.
+func _no_caminho(c: Campones) -> Lutador:
+	var melhor: Lutador = null
+	for l: Lutador in c.get_tree().get_nodes_in_group(Lutador.GRUPO):
+		if not c.rival(l) or l in _livres:
+			continue
+		var v := l.position - c.position
+		if v.dot(c.global_basis.z) < 0.0 or v.dot(c.global_basis.z) > float(_r["toca_m"]) or absf(v.dot(c.global_basis.x)) > float(_r["meia_largura"]) + Flecha.CORPO:
+			continue
+		if melhor == null or c.distancia(l) < c.distancia(melhor):
+			melhor = l
+	return melhor
+
+
+func _alguem_perto(c: Campones) -> bool:
+	var ate := float(_r["perto_m"])
+	for l: Lutador in c.get_tree().get_nodes_in_group(Lutador.GRUPO):
+		if c.rival(l) and c.distancia(l) < ate:
+			return true
+	return false

@@ -19,6 +19,8 @@ const TEXTOS := {
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
 	"rezadeira": ["Ela chama seus mortos pelo nome. Bata nela"],
 	"garca": ["A arqueira atira de longe. Saia da risca e toque em Avançar", "A arqueira atira de longe. Saia da risca e mande avançar"],
+	"investida": ["Ele vai correr até você. Saia da risca ou toque em Esquiva", "Ele vai correr até você. Saia da risca ou esquive com Shift"],
+	"da_pa": ["Bater de perto dá Guarda: 15% menos dano por 3 s"],
 	"vara": ["O forcado alcança longe, mas não perto. Cole nele"],
 	"fornada": ["A padeira joga longe. Saia, e bata enquanto ela volta"],
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
@@ -61,10 +63,10 @@ var hud: Hud
 ## Notícias à espera de lugar na tela.
 var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
-const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda", "beber", "sem_pocao", "esquivar"]
+const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda", "beber", "sem_pocao", "esquivar"]
 const VENCE_S := 5.0
 ## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
-const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
+const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
 var _pedido_em: Dictionary = {}
 ## O conselho da vida baixa está à espera ou na tela.
 var _da_vida := false
@@ -89,6 +91,10 @@ func _ready() -> void:
 	Eventos.nome_anunciado.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("rezadeira"))
 	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void: _do_tipo(q))
 	Eventos.golpe_anunciado.connect(func(q: Node3D, _a: float, _c: float, _s: float) -> void: _do_tipo(q))
+	Eventos.guarda_ligou.connect(func(s: float) -> void:
+		if s > 0.0:
+			dizer("da_pa"))
+	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: dizer("investida"))
 	Eventos.dobre_andou.connect(func(_p: float, _l: int, _q: int) -> void: dizer("dobrando"))
 	Eventos.dobre_andou.connect(func(_p: float, l: int, _q: int) -> void:
 		if l == 0 and jornada != null and not jornada.lacaios.is_empty():

@@ -677,7 +677,7 @@ func _premiar_da_guerra(que: String, onde: Vector3) -> void:
 		"ultima":
 			r = Dados.tabela("resistencia")["ultima_reuniao"]
 			for i in int(r["pecas"]):
-				quais.append("lavrado" if i < int(r["lavradas"]) else "simples")
+				quais.append("raro" if i < int(r["raras"]) else "comum")
 	for minima: String in quais:
 		despojos.largar(Itens.sortear(sorte, despojos.poder(), minima), onde)
 

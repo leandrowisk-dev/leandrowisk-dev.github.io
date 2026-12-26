@@ -51,7 +51,7 @@ func por_o_alvo(em: Array[Dictionary], alvo: Lutador, saiu_critico: bool, dele :
 		if dele:
 			em.append(Conta.fonte("arvore", heroi.da_passiva("mao_certa", "em_presos_pct")))
 	if saiu_critico:
-		em.append(Conta.fonte("critico", float(Dados.tabela("combate")["critico"]["dano_base_pct"])))
+		em.append(Conta.fonte("critico", heroi.dano_de_critico()))
 
 
 ## O golpe da arma neste alvo. `vezes` muda a base: o passo do combo, a lâmina fria, quem está ao lado do mirado.

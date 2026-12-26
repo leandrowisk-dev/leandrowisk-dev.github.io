@@ -51,7 +51,8 @@ func regra() -> Dictionary:
 ## Vai no passo de quem não quer ser ouvido? Parado também vale.
 func devagar() -> bool:
 	var f := luta.heroi_perto(centro)
-	return f.direcao == Vector3.ZERO or f.velocidade <= float(luta.comando_de(f).heroi.da_classe()["corpo"]["velocidade_andar"]) + 0.01
+	var h := luta.comando_de(f).heroi
+	return f.direcao == Vector3.ZERO or f.velocidade <= float(h.da_classe()["corpo"]["velocidade_andar"]) * h.vezes("velocidade_ao_andar_pct") + 0.01
 
 
 func passo(delta: float, sem_luta: float) -> void:

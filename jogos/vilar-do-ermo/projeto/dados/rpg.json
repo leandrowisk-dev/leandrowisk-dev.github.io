@@ -39,47 +39,23 @@
     "sopro": {"por_grau": {"dano": [22, 30, 38], "lentidao_pct": [30, 40, 50], "lentidao_s": [3.0, 3.0, 3.0]}}
   },
   "itens": {
-    "encaixes": {
-      "arma": {"base": "dano_pct", "a_cada_10": 12, "casas": 0},
-      "peito": {"base": "vida_maxima", "a_cada_10": 10, "casas": 0},
-      "cabeca": {"base": "lacaio_dano_pct", "a_cada_10": 6, "casas": 0},
-      "bracos": {"base": "lacaio_vida_pct", "a_cada_10": 6, "casas": 0},
-      "pernas": {"base": "reducao_dano_pct", "a_cada_10": 2, "casas": 1},
-      "pes": {"base": "recarga_pct", "a_cada_10": 3, "casas": 1}
-    },
-    "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). Linha fixa = a_cada_10 * Poder / 10, com `casas` casas. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com cada cidade tomada.", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10},
-    "raridades": {
-      "simples": {"nome": "Simples", "extras": 0, "cor": "#B9B4A6", "chance": 0.60},
-      "marcado": {"nome": "Marcado", "extras": 1, "cor": "#D2A24C", "chance": 0.28},
-      "lavrado": {"nome": "Lavrado", "extras": 2, "cor": "#C46A3A", "chance": 0.10},
-      "reliquia": {"nome": "Relíquia", "extras": 3, "cor": "#3DFFC4", "chance": 0.02}
-    },
-    "extras": {
-      "_conta": "valor sorteado em faixa * (0.6 + 0.02 * Poder); nenhum extra se repete no mesmo item. mana_do_corpo_pct ja nao cai: so vale em peca guardada",
-      "vida_maxima": [6, 10],
-      "dano_pct": [4, 8],
-      "lacaio_vida_pct": [5, 10],
-      "lacaio_dano_pct": [4, 8],
-      "vida_por_abate": [1, 2],
-      "recarga_pct": [3, 6],
-      "xp_pct": [4, 8]
-    }
+    "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). As linhas e as raridades estao em pecas.json. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com cada cidade tomada.", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10}
   },
   "quedas": {
     "teto_do_poder_por_conquistas": [10, 20, 25, 30],
     "chance_inimigo": 0.06,
     "chance_elite": 0.35,
-    "bau_de_campo": {"itens": 1, "raridade_minima": "marcado"},
-    "bau_de_quarteirao": {"itens": 1, "raridade_minima": "simples"},
+    "bau_de_campo": {"itens": 1, "raridade_minima": "magico"},
+    "bau_de_quarteirao": {"itens": 1, "raridade_minima": "comum"},
     "premio_de_conquista": {
-      "escolhe_1_de": 3, "raridade_minima": "marcado", "encaixes_diferentes": true,
+      "escolhe_1_de": 3, "raridade_minima": "magico", "encaixes_diferentes": true,
       "poder_por_ordem": [10, 20, 30]
     },
     "pega_a": 1.5,
     "no_chao_dura_s": 90,
     "no_chao_maximo": 6
   },
-  "bolsa": {"espacos": 12, "desfazer_xp_a_cada_10_de_poder": 6, "desfazer_vezes_por_raridade": {"simples": 1, "marcado": 2, "lavrado": 4, "reliquia": 8}},
+  "bolsa": {"espacos": 12, "desfazer_xp_a_cada_10_de_poder": 6, "desfazer_vezes_por_raridade": {"comum": 1, "magico": 2, "raro": 4, "lendario": 8}},
   "morte": {
     "perde_exercito": true,
     "perde_xp_do_nivel_atual_pct": 10,
@@ -91,7 +67,7 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 6, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 7, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
@@ -139,8 +115,8 @@
       "chama_grupo_com_vida": [0.5]
     },
     "estevao": {
-      "base": "cepo", "nome": "o Cepo", "fatia": 2, "xp": 100, "elite": true, "chefe": true,
-      "vida_vezes": 4.5, "dano_vezes": 1.0, "varre": true, "alcance": 1.8, "cone": 0.5, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
+      "base": "cepo", "nome": "o Cepo", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "investe": true,
+      "vida_vezes": 4.5, "dano_vezes": 1.4, "varre": true, "alcance": 1.8, "cone": 0.5, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "constanca", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.5}},
       "chama_grupo_com_vida": [0.5]
     },
@@ -153,8 +129,8 @@
       "vida_vezes": 0.4, "dano_vezes": 0.85, "chama_grupo_com_vida": []
     },
     "almotace": {
-      "base": "cepo", "nome": "o Almotacé", "fatia": 2, "xp": 160, "elite": true, "chefe": true,
-      "vida_vezes": 5.5, "dano_vezes": 1.1, "ritmo_ataque": 0.9, "escala": 1.08, "tom": "#A8606A", "recua": false, "imunidade_tropeco_s": 4.0,
+      "base": "cepo", "nome": "o Almotacé", "fatia": 2, "xp": 160, "elite": true, "chefe": true, "investe": true,
+      "vida_vezes": 5.5, "dano_vezes": 1.55, "ritmo_ataque": 0.9, "escala": 1.08, "tom": "#A8606A", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "cravo", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.6}},
       "ordem": {"animacao": "alert", "dura_anim_s": 1.97, "raio": 10.0, "vale_s": 8.0, "pausa_vezes": 0.6, "tira_hesitacao": true, "tira_recuo": true, "recarga_s": 16.0, "interrompe": "tropeco"},
       "chama_grupo_com_vida": [0.66, 0.33]

@@ -63,6 +63,7 @@
     "fatos": ["quantos", "como", "quem"], "faixa_pct": 25, "arredonda_a": 5, "linha_s": 4.0, "avista_da_borda_m": 20.0,
     "encontro_fala_de": {"primeiro": "casal_do_souto", "encontro_1": "casal_do_souto", "encontro_2": "vilar_do_ermo", "encontro_3": "pedralva", "encontro_4": "casal_do_souto", "encontro_5": "pedralva", "encontro_6": "vilar_do_ermo"}
   },
+  "quem_atira": {"_leia": "Uma pessoa deste tipo em cada quarteirao, no lugar de um comum, sem esperar que a vila aprenda. menos_em = tipos de lugar que ficam como estao.", "ligada": true, "tipo": "garca", "menos_em": ["casal"]},
   "habito": {
     "ligada": true,
     "estalar": {"ligada": true, "parte_minima": 0.30, "cerco_mais_m": 0.8, "entre_eles_m": 1.5},
@@ -72,7 +73,7 @@
   "coluna": {
     "_leia": "Como marcha quem vai retomar uma cidade; quando, quantos e a que passo esta em resistencia.json, trama. atras_dele = so quando ele marcou a coluna no mapa: vao ao encontro de quem vem.",
     "avisa_perto_m": 45.0, "entre_avisos_s": 11.0, "atras_dele": {"a_cada_s": 3.0, "de_m": 135.0, "ate_m": 19.0, "ja_passa_a_m": 7.0},
-    "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 2, "raridade_minima": "marcado"
+    "acorda_a_m": 9.0, "entre_pares_m": 1.2, "xp_vezes": 1.5, "itens": 2, "raridade_minima": "magico"
   },
   "dobre": {"emprestado_conta": false, "risco_do_emprestado": 0.35, "socorro": {"tipo": "vizinha", "a_cada_s": 20.0}}
 }

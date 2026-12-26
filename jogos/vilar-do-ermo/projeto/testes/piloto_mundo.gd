@@ -24,6 +24,7 @@ var juizo := 0.5
 var build := ""
 var so_osso := false
 var _vai_cortar := false
+var _por_rever := true
 var _buscando := false
 var _parado_s := 0.0
 var _onde := Vector3.ZERO
@@ -106,8 +107,12 @@ func _cuidar() -> void:
 		j.despojos.escolher_encaixe(onde)
 	elif not j.despojos.pendente.is_empty():
 		j.decidir(perfil == "nomes")
-	for i in range(h.bolsa.size() - 1, -1, -1):
-		if _vale_vestir(h.bolsa[i]) > 0.0:
+	if not h.mudou.is_connected(_rever):
+		h.mudou.connect(_rever)
+	var olhar := _por_rever  # a conta de cada peça é cara: só quando o herói mudou
+	_por_rever = false
+	for i in range(h.bolsa.size() - 1, -1, -1) if olhar else []:
+		if _vale_vestir(h.bolsa[i]) > 0.01:
 			h.vestir(i)
 		elif h.bolsa.size() > 9:
 			h.desfazer(i)
@@ -123,9 +128,24 @@ func _cuidar() -> void:
 			return
 
 
+func _rever() -> void:
+	_por_rever = true
+
+
+## Quanto a peça melhora os números do alto da ficha, somadas as partes. Só o piloto dá nota: na tela não há.
+func _ganho(item: Dictionary) -> float:
+	var g := 0.0
+	for m in Ficha.mudancas(j.heroi, item):
+		if m["id"] in ["dano", "resistir", "exercito"]:
+			g += 100.0 * log(float(m["fica"]) / float(m["era"]))  # trocar e destrocar dão contas opostas: ele não fica nisso
+		elif m["id"] in ["mana_do_golpe", "habilidade_pct", "recarga_pct", "roubo_de_vida_pct"]:
+			g += 0.5 * (float(m["fica"]) - float(m["era"]))
+	return g
+
+
 ## A arma da build vale mais que qualquer número; sem build, a de osso ou a que vier.
 func _vale_vestir(item: Dictionary) -> float:
-	var g := j.heroi.ganho_ao_vestir(item)
+	var g := _ganho(item)
 	if item["encaixe"] != "arma":
 		return g
 	var veste: Dictionary = j.heroi.equipado.get("arma", {})

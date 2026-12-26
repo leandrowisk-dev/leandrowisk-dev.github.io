@@ -37,6 +37,7 @@
     "_leia": "pocao: um gole cura cura_pct da vida na hora; volta uma carga a cada volta_s; elite caido devolve uma, e o chefe uma em cada chefe_com_vida. automatica = bebe sozinho abaixo de automatica_abaixo_de. cura_por_item: o que os atributos das pecas devolvem, somado, nao passa de teto_pct_por_s da vida, na media de media_s.",
     "pouca": 0.35,
     "pocao": {"cargas": 4, "cura_pct": 35, "volta_s": 30.0, "entre_goles_s": 1.0, "por_elite": 1, "chefe_com_vida": [0.66, 0.33], "automatica": false, "automatica_abaixo_de": 0.35},
+    "guarda": {"_leia": "Golpe de arma de ate arma_ate_m que acerta em alguem a ate pessoa_ate_m da menos_dano_pct por dura_s. Outro golpe renova, nao soma. O cabo do Cajado, habilidade e lacaio nao a dao.", "arma_ate_m": 3.0, "pessoa_ate_m": 3.0, "menos_dano_pct": 15, "dura_s": 3.0},
     "cura_por_item": {"teto_pct_por_s": 1.0, "media_s": 5.0}
   },
   "arvore": {"_leia": "apagar, trocar e provar: em qualquer lugar, tantos segundos depois da luta", "refaz_apos_s": 1.0},
@@ -179,12 +180,13 @@
     },
     "domingos": {
       "slug": "domingos-vasques",
+      "investe": true,
       "nome": "o Cravo",
       "jeito": "ferrador",
       "chefe": true,
       "vida": 330,
       "velocidade": 1.8,
-      "dano": 10,
+      "dano": 14,
       "dano_segundo": 14,
       "dano_em_lacaio": 28,
       "alcance": 1.9,
@@ -243,7 +245,7 @@
       "jeito": "arqueira",
       "vida": 20,
       "velocidade": 3.1,
-      "dano": 9,
+      "dano": 14,
       "dano_em_lacaio": 10,
       "ritmo_ataque": 1.0,
       "trava_mira_anim_s": 0.63,
@@ -283,6 +285,11 @@
       "desvia_para_lacaio_a": 2.0,
       "escala": 1.04
     }
+  },
+  "investida": {
+    "_leia": "Chefe com investe: true. sem_ninguem_s sem o Venancio nem os mortos a menos de perto_m, e ele corre em linha reta para o Venancio. A faixa segue o alvo ate trava_s e ele sai em aviso_s; vai passa_m alem de onde o alvo estava, no maximo ate_m. O dano e o do golpe dele.",
+    "sem_ninguem_s": 4.0, "perto_m": 4.0, "aviso_s": 0.9, "trava_s": 0.6, "ate_m": 10.0, "passa_m": 1.5, "velocidade": 9.0,
+    "meia_largura": 0.45, "toca_m": 0.9, "empurra_m": 0.8, "descansa_s": 1.0, "pose_anim_s": 0.23
   },
   "medo": {
     "atacantes_no_venancio": 3,

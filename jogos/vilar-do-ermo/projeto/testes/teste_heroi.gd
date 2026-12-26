@@ -50,12 +50,13 @@ func teste_bolsa_cheia_recusa_e_desfazer_vira_experiencia() -> void:
 func teste_vestir_troca_com_a_do_corpo() -> void:
 	var h := Heroi.new()
 	var sorte := RandomNumberGenerator.new()
-	h.guardar(Itens.sortear(sorte, 10, "simples", "arma"))
+	h.guardar(Itens.sortear(sorte, 10, "comum", "arma"))
 	h.vestir(0)
-	h.guardar(Itens.sortear(sorte, 30, "simples", "arma"))
-	confere(h.ganho_ao_vestir(h.bolsa[0]) > 0.0, "o Poder 30 não é melhor que o 10")
+	h.guardar(Itens.sortear(sorte, 30, "comum", "arma"))
+	igual(h.novas, 1, "peça que ele ainda não viu")
 	h.vestir(0)
 	igual([h.poder_vestido("arma"), h.bolsa.size(), int(h.bolsa[0]["poder"])], [30, 1, 10], "vestida, na bolsa, Poder da que saiu")
+	igual(h.novas, 0, "vestida, já não é nova")
 
 
 func teste_salvo_estragado_vira_copia() -> void:

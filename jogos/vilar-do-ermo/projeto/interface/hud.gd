@@ -150,8 +150,7 @@ func _atualizar_heroi() -> void:
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 	_por_a_barra()
-	var melhores := heroi.bolsa.filter(func(i: Dictionary) -> bool: return heroi.ganho_ao_vestir(i) > 0.0).size()
-	var novas := melhores + heroi.pontos
+	var novas := heroi.novas + heroi.pontos
 	var b: BotaoToque = _cantos["Bolsa"]
 	b.text = "Bolsa" if novas == 0 else "Bolsa +%d" % novas
 	b.add_theme_color_override("font_color", Estilo.VERDE if novas > 0 else Estilo.TEXTO)
@@ -227,7 +226,7 @@ func ensaiar(tela: String) -> void:
 		"destino":
 			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
 		"encaixe":
-			escolha.abrir_encaixe(heroi, "lavrado")
+			escolha.abrir_encaixe(heroi, "raro")
 		"santuario":
 			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
 		"pausa":

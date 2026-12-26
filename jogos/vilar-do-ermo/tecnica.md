@@ -17,7 +17,7 @@ Quem depende de quem em `jogo/`:
 `Lutador` ← `Comando`, `Palco` ← `Frade`, `Lacaio`, `Campones` ← `Luta` ← `Bando` ← `Defesa` (e as três filhas; `Linha`) ← `Conquista` ← `Habito`, `Coluna`, `FogoDeReuniao`, `Guarnicao` ← `Guerra` ← `TextosDaGuerra`, `Noticias` ← `Jornada` ← `Passeio` e `principal`.
 | Arquivo | Faz |
 |---|---|
-| `jeitos/jeito.gd` e `jeito_*.gd` | O jeito próprio de lutar de um tipo, um arquivo por jeito: `arqueira` (Garça), `vara`, `pa` (Fornada), `ferrador` (Domingos) |
+| `jeitos/jeito.gd` e `jeito_*.gd` | O jeito próprio de lutar de um tipo, um arquivo por jeito: `arqueira` (Garça), `vara`, `pa` (Fornada), `ferrador` (Domingos). `investida` vem por cima do jeito de um chefe (`"investe": true` na ficha) |
 | `flecha.gd` | A flecha no ar: reta, para no primeiro do lado do Venâncio, na parede ou no fim |
 | `jornada.gd` | O jogo no mundo aberto: marcos, ossário, morte, viagem, tributo, encontros, seta |
 | `conquista.gd` | Uma por cidade: tranqueiras, quarteirões, sino, chefe, dobre com ondas |
@@ -47,6 +47,7 @@ Quem depende de quem em `jogo/`:
 | `lugares/atividade_*.gd` | Uma por tipo: covas, carvoaria, anta, ermida, arraial, pedreira, moinho |
 | `lugares/atividades.gd` | Todas as da região: passo, botão, cerca, comporta, guardar |
 | `heroi.gd`, `itens.gd` | Nível, pontos, peças e bolsa; todo número que cresce sai de `Heroi` |
+| `ficha.gd` | Os números que a tela mostra (`numeros`) e o que muda ao vestir (`mudancas`): a mesma ficha feita duas vezes, com as contas da luta |
 | `comando.gd` | O que é de um jogador: herói, corpo, contas, ordem de Avançar, alvo preferido. `Lutador.dono` liga o lacaio ao corpo |
 | `classe.gd` | Lê `dados/classes/<classe>.json` |
 | `conta.gd` | A conta única dos números (ver Conta) |
@@ -59,7 +60,7 @@ Quem depende de quem em `jogo/`:
 
 ## Dados
 `classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
-`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra), `familias.json` (nome e visual das peças).
+`regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `resistencia.json` (a guerra), `familias.json` (nome, visual e linha fixa das armas), `pecas.json` (linhas, faixas, raridades e a ordem da ficha; **gerado** do livro).
 A chave `_leia` explica as unidades. Posição = `(x, 0, -avanco)`.
 
 ### Dono
@@ -94,7 +95,12 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 | Lugar, nível, prêmio, chefe | `hud.anunciar` | 8 s; nome de lugar e de chefe, 4 s |
 | Conselho, peça apanhada | `Eventos.aviso` | 14 s; nunca em luta nem com a barra do alto aberta |
 
-### Peças: família e Poder (`familias.json`, `rpg.json` → `itens`, `quedas`; `jogo/itens.gd`)
+### Peças: família, Poder, raridade e linhas (`pecas.json`, `familias.json`, `rpg.json` → `itens`, `quedas`; `jogo/itens.gd`)
+- Raridade: `comum`, `magico`, `raro`, `lendario` = 0, 1, 2, 3 linhas sorteadas. Linha sorteada = faixa × (0,6 + 0,02 × Poder), só nos encaixes `sai_em`, sem repetir. Linha fixa × 0,90 a 1,10; armadura exata.
+- **Linha nova:** no livro, depois `copiar_do_livro.py`; quem luta lê com `heroi.soma(...)` ou `vezes(...)`. `teste_ficha.gd` acusa linha que nunca muda a ficha.
+- Teto e soma de tudo em `combate.json`. Menos dano: `Heroi.menos_dano(guarda)` multiplica armadura, passivas e Guarda, até 50%.
+- Roubo de vida (`Frade.roubar_vida`) é a única linha que cura; conta a vida que saiu do alvo, até 1% da vida máxima por segundo na média de 5 s.
+- Guarda (`regras.json` → `vida.guarda`): golpe de arma de alcance até 3 m em alguém a até 3 m. Hoje só a Pá. Sinal `guarda_ligou` (não confundir com `guarda_mudou`, que é das cidades).
 - Uma peça = `{encaixe, familia, poder, raridade, fixa, extras, elemento}`. `familia` dá o nome, o visual e, na arma, o tipo de golpe. O **Poder** (10 a 60) nunca muda o visual.
 - `fixa` e `extras` guardam os números **já arredondados** quando a peça nasce (`Itens.feita`, `Itens.sortear`): são os que valem e os que a tela mostra. Mudar a regra depois não mexe em peça guardada.
 - Linha fixa = `a_cada_10` × Poder ÷ 10. Hoje é a do encaixe; as linhas próprias de cada família são da parte (c).
@@ -160,6 +166,7 @@ O que nasce de um efeito não dispara outro, salvo `limite.saltos`. Verbo novo: 
 `Dados.precisar(quem, ids)` lê o que falta e solta o que mais ninguém pede; `dispensar(quem)` ao sair. `"vale"` pede tudo (`Aquecimento.modelos`). Ao trocar de região, esvazie também `Aquecimento.vistos`: os materiais guardados lá seguram as texturas.
 
 ### Save (`user://mundo.json`, versão 6)
+Da 6 para a 7 as raridades e linhas mudam de nome com os mesmos números, e a cura por queda vira Roubo de vida (`Itens.de_linhas_velhas`; tabela em `pecas.json` → `guardada`).
 Da 5 para a 6 o nível da peça vira Poder (×10), e nível, `linha` e `tipo` viram `familia` (`familias.json` → `de_nivel`, `Itens.de_nivel`). Os números são os mesmos: `teste_familias.gd` compara com `salvos_numeros_de_antes.json`, gravado pelo jogo de antes. Peça que não se entende fica em `guardadas`, como veio.
 Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
 Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
@@ -181,6 +188,7 @@ e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que a
 - `Conquista.contar()` é a conta única de "quantos": o mapa arredonda, o cartão mostra o número.
 - Inimigo novo: uma linha em `rpg.json` com `base` e multiplicadores.
 - **Inimigo que luta diferente** (Capataz, Rezadeira, Almotacé, Caseira, animais entram assim):
+  0. Quem atira de longe tem resposta: `defesas.json` → `quem_atira` põe uma Garça por quarteirão (menos no Casal); `regras.json` → `investida`; e tiro acorda o bando inteiro.
   1. Ficha em `regras.json` com `"jeito": "nome"`. O jogo abre `jogo/jeitos/jeito_nome.gd` (`extends Jeito`). Sem o campo, luta como todos.
   2. No arquivo, só as perguntas que mudam: `pensar` (solto na luta), `na_vaga` (com lugar numa linha), `golpear`, `acertar`, `pegou`, `marco`.
      Do `Campones` servem `segurar_pose`, `ate_acertar`, `ate_travar`, `pausa`, `ferir`, `quem_leva`, `andar_ate`, `para_longe`.
@@ -304,7 +312,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
   `guerra_fase` (quieta, juntam, armam, marcham, tomam, tregua), `guerra_alvo`, `guarda_do_casal`, `dono_do_casal` (dele, livre, retomada), `no_fogo` (quantos), `fogo_aceso`, `ele_defende`, `leva`,
   `caidos_na_estrada(lugar)`, `habito`, `recado_na_tela`, `chefe_golpeia`, `ponto_do_golpe` (comeca, aviso, golpe, queda), `de_costas_na_tela`, `lugar_aqui` (livre, andando, fechada, feita), `lugares_feitos`, `covas_esperam`, `cova_brilha`, `anta_aberta`, `pedra_vem`, `mo_gira`, `mo_na_marca`, `escudo_alto`, `corpo_ao_alcance`, `inimigo_perto`, `luta_cheia`, `avancando`, `estourou`.
 - **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
-- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
+- **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `vestir_o_mais_cheio()`, `montar_investida(metros)`, `chefe_investe()`, `em_guarda()`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
   `prova(qual, a, b, c)` (métodos de `Provas`: corrida, alcancar, ponte, na_faixa, sobram_dois, pelas_costas, trecho, rearmar, estouro_na_linha, pegadas,
   trecho_falso, na_estrada_de, duas_tomadas, coluna_sai, cortar, derrubar_da_coluna, coluna_chega,
@@ -317,6 +325,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build fogueira|fila_gelada|coveiro` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
+As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
 `python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--ajuste mundo:dificuldade/dano_por_forca:0.2]`
 Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda

@@ -27,7 +27,9 @@ signal venancio_ferido(quanto: int)
 signal contas_mudaram(ocupadas: int)
 signal contas_maximas(total: int)
 ## Uma queda devolveu vida, por atributo de peça.
-signal abate_curou(de: Vector3, quanto: int)
+signal roubou_vida(de: Vector3, quanto: int)
+## A Guarda dele ligou (segundos que dura) ou acabou (0).
+signal guarda_ligou(segundos: float)
 ## Uma queda deu mana.
 signal abate_deu_mana(de: Vector3, quanto: int)
 ## O que dá para fazer agora: a tela apaga os botões que não servem.
@@ -69,6 +71,8 @@ signal cortejo_erguido(onde: Vector3, raio: float)
 signal golpe_anunciado(quem: Node3D, alcance: float, cone: float, segundos: float)
 ## Golpe em linha reta a caminho (vara, flecha): de quantos a quantos metros dele, meia largura, quando a mira trava e quando acerta.
 signal risco_anunciado(quem: Node3D, de: float, ate: float, meia: float, trava: float, segundos: float)
+## O chefe vai correr em linha reta para quem está longe.
+signal investida_anunciada(quem: Node3D)
 ## A flecha saiu do arco.
 signal flecha_saiu(flecha: Node3D)
 ## A pá varreu e jogou gente para trás.

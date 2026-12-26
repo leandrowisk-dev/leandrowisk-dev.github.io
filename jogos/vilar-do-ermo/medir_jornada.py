@@ -113,6 +113,11 @@ for o in ordens:
         v = [x for q, x in diarios if q == k]
         print(f"  lugar {k:22} feito {sum(x['feito'] for x in v)} de {len(v)}, {st.mean(x['fim'] - x['comeco'] for x in v if x['fim']) if any(x['fim'] for x in v) else 0:.0f} s, "
               f"vida {st.mean(x['calor'] for x in v):.0f} -> {st.mean(x['depois'] for x in v):.0f}, mortes {sum(x['mortes'] for x in v if x['fim'])}")
+    for onde in [*(NOMES[c] for c in o), "campo"]:
+        if v := [j["cidades"][onde] for j in js if onde in j.get("cidades", {})]:
+            m = {k: st.mean(x[k] for x in v) for k in v[0]}
+            print(f"  aperto {onde:15} perde {m['perdeu']:4.0f}% da vida (±{st.stdev([x['perdeu'] for x in v]) if len(v) > 1 else 0:.0f}), poções {m['pocoes']:.1f}, "
+                  f"vida mais baixa {m['minima']:3.0f}%, {m['baixa_s']:4.1f} s abaixo de 35%, luta {m['luta_s']:.0f} s, flechas {m['flechas']:.1f}, investidas {m['investidas']:.1f}")
     print("  poções por cidade:", ", ".join(f"{NOMES[c]} {st.mean(sum(g[1].startswith(NOMES[c]) for g in j['goles']) for j in js):.1f}" for c in o), f"; fora delas {st.mean(sum(g[1].split()[0] in ('campo', 'coluna') for g in j['goles']) for j in js):.1f}; "
           f"ao chegar ao chefe tem 1 ou mais em {sum(n >= 1 for j in js for n in j['no_chefe'].values())} de {sum(len(j['no_chefe']) for j in js)}")
     print(f"  mana: sem para o Estilhaço em {100 * sum(j['em_luta'][1] for j in js) / sum(j['em_luta'][0] for j in js):.0f}% da luta; por jornada:", {k: round(st.mean(j['fez'][k] for j in js)) for k in js[0]['fez']})

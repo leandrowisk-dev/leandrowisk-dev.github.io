@@ -29,7 +29,9 @@ func _ready() -> void:
 	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void:
 		_coluna = "saiu"
 		_saiu = {"t": snappedf(_j.tempo, 1.0), "de": "", "para": para, "n": n, "onde": _onde(), "luta_em": -1.0, "viu_em": -1.0, "lutou_em": -1.0})
-	Eventos.venancio_ferido.connect(func(quanto: int) -> void: _da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
+	Eventos.venancio_ferido.connect(func(quanto: int) -> void:
+		_conta("perdeu", 100.0 * quanto / _j.frade.vida_maxima)
+		_da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
 	Eventos.coluna_chegou.connect(func(_p2: String, _n: int) -> void: _coluna = "chegou")
 	Eventos.coluna_acabou.connect(func(como: String, _l: String) -> void:
 		_coluna = _coluna + " " + como
@@ -40,7 +42,11 @@ func _ready() -> void:
 		var g: Dictionary = (_j.conquistas[l] as Conquista).golpes
 		var soma: float = maxf(g.values().reduce(func(s: float, v: Variant) -> float: return s + float(v), 0.0), 1.0)
 		_habitos.append([l, _j.mundo.habito, roundi(100.0 * float(g.get("estalar", 0)) / soma), roundi(100.0 * float(g.get("lacaios", 0)) / soma), roundi(100.0 * float(g.get("golpe", 0)) / soma)]))
-	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void: _goles.append([snappedf(_j.tempo, 1.0), _onde()]))
+	Eventos.investida_anunciada.connect(func(_q: Node3D) -> void: _conta("investidas", 1.0))
+	Eventos.flecha_saiu.connect(func(_f: Node3D) -> void: _conta("flechas", 1.0))
+	Eventos.bebeu.connect(func(_q: Node3D, _c: int) -> void:
+		_conta("pocoes", 1.0)
+		_goles.append([snappedf(_j.tempo, 1.0), _onde()]))
 	Eventos.grupo_vencido.connect(func(id: String) -> void:
 		if id.ends_with("_chefe"):
 			_marcar("%s chefe" % id.trim_suffix("_chefe"), true))
@@ -125,7 +131,28 @@ var _sem_queda := 0.0
 var _em_luta := [0.0, 0.0]
 
 
+## Por cidade (e "campo"): vida perdida em % da máxima, poções, a vida mais baixa, segundos com menos de 35%, e o que lhe atiraram.
+## Uma morte em 16 jornadas é sorte; isto separa um caso do outro.
+var _cidades := {}
+
+
+func _conta(o_que: String, quanto: float) -> void:
+	var onde := _onde().get_slice(" ", 0)
+	if not _cidades.has(onde):
+		_cidades[onde] = {"perdeu": 0.0, "pocoes": 0.0, "minima": 100.0, "baixa_s": 0.0, "flechas": 0.0, "investidas": 0.0, "luta_s": 0.0}
+	if o_que == "minima":
+		_cidades[onde][o_que] = minf(_cidades[onde][o_que], quanto)
+	else:
+		_cidades[onde][o_que] += quanto
+
+
 func _contar_recursos(caiu: bool) -> void:
+	var tem := 100.0 * _j.frade.vida / _j.frade.vida_maxima
+	_conta("minima", tem)
+	if tem < 35.0 and _j.frade.vivo():
+		_conta("baixa_s", 1.0 / 60.0)
+	if _j.sem_luta < 0.1:
+		_conta("luta_s", 1.0 / 60.0)
 	var c := _j.conquista_aqui()
 	if c and c.etapa == Conquista.Etapa.CHEFE and not _no_chefe.has(c.planta.id):
 		_no_chefe[c.planta.id] = (_j.frade as Frade).pocoes
@@ -149,6 +176,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_na_coluna = 0
 	_habitos = []
 	_goles = []
+	_cidades = {}
 	_no_chefe = {}
 	_espera = [0.0]
 	_sem_queda = 0.0
@@ -191,7 +219,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		print("  rota ", _p.get("_rota"), " no chão ", _j.despojos.no_chao.map(func(n: Dictionary) -> Vector3: return n["onde"]), " vai cortar ", _p.get("_vai_cortar"), " coluna ", _j.coluna.ativa(), _j.coluna.onde() if _j.coluna.ativa() else Vector3.ZERO)
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
-		"goles": _goles, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
+		"goles": _goles, "cidades": _cidades, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),

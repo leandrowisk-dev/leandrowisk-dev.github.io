@@ -1,7 +1,7 @@
 [
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "dar_exercito", "com": [3]},
-  {"chamar": "dar_peca", "com": ["arma", 10, "simples"]},
+  {"chamar": "dar_peca", "com": ["arma", 10, "comum"]},
   {"chamar": "ir_para_quarteirao", "com": ["pedralva", 0]},
   {"t": 1.0, "piloto": "parado"},
   {"quando": "mortes", "igual": 1, "ate": 120},

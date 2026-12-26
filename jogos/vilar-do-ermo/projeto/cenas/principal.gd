@@ -332,7 +332,7 @@ func _abrir_ficha() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.FICHA)
-	if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.bolsa.all(func(i: Dictionary) -> bool: return partida.heroi.ganho_ao_vestir(i) <= 0.0):
+	if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0:
 		abrir_arvore()
 	else:
 		_mostrar_bolsa()
@@ -743,7 +743,7 @@ func dar_arma(tipo: String, elemento: String, poder: int) -> void:
 
 ## Uma peça desta família (dados/familias.json), já no corpo.
 func dar_familia(encaixe: String, familia: String, poder: int) -> void:
-	partida.heroi.guardar(Itens.feita(encaixe, int(poder), familia, "marcado"))
+	partida.heroi.guardar(Itens.feita(encaixe, int(poder), familia, "magico"))
 	partida.heroi.vestir(partida.heroi.bolsa.size() - 1)
 
 
@@ -808,6 +808,19 @@ func arma_na_mao() -> String:
 ## Alguém da vila com este estado agora.
 func alguem_com(estado_dele: String) -> bool:
 	return partida.camponeses.any(func(c: Campones) -> bool: return c.estados.esta(estado_dele))
+
+
+## Seis peças lendárias de Poder 60 no corpo, com as linhas que enchem mais a ficha: o pior caso da página do herói.
+func vestir_o_mais_cheio() -> void:
+	var de := {"arma": ["mana_por_abate", "critico_chance_pct", "roubo_de_vida_pct"], "cabeca": ["custo_menor_pct", "mana_maxima", "recarga_pct"],
+		"peito": ["cura_da_pocao_pct", "armadura", "lacaio_vida_pct"], "bracos": ["geracao_de_mana_pct", "velocidade_ataque_pct", "habilidade_pct"],
+		"pernas": ["vida_maxima", "armadura", "lacaio_vida_pct"], "pes": ["velocidade_ao_andar_pct", "xp_e_ouro_pct", "recarga_pct"]}
+	for e: String in de:
+		var extras := {}
+		for campo: String in de[e]:
+			extras[campo] = snappedf(Itens.faixa(campo, 60).y, 0.1)
+		partida.heroi.equipado[e] = Itens.feita(e, 60, "pa_de_cova" if e == "arma" else "garras_do_abismo", "lendario", extras)
+	partida.heroi.mudou.emit()
 
 
 func dar_peca(encaixe: String, poder: int, raridade: String) -> void:
@@ -901,6 +914,23 @@ func encher_dobre() -> void:
 func montar_alvos(quantos: int, a_m: float) -> void:
 	for i in int(quantos):
 		_boneco("ajudante" if i % 2 else "vizinha", partida.frade.position + Vector3(0, 0, -float(a_m) - i * 1.1))
+
+
+## O Cravo sozinho, longe do Venâncio, que fica sem lacaios: ele investe logo.
+func montar_investida(a_m: float) -> void:
+	for l in partida.lacaios_de(partida.frade):
+		l.apanhar(9999, null)
+	var c := _boneco("cravo", partida.frade.position + Vector3(0, 0, -float(a_m)))
+	c.parado = false
+	c.investida.set("_so", INF)  # como se já tivesse esperado os 4 s
+
+
+func chefe_investe() -> bool:
+	return partida.camponeses.any(func(c: Campones) -> bool: return c.estado == Campones.Estado.INVESTE)
+
+
+func em_guarda() -> bool:
+	return (partida.frade as Frade).em_guarda()
 
 
 func bola_no_ar() -> bool:

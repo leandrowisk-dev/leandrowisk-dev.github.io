@@ -84,21 +84,15 @@ func teste_andar_cancela_a_recuperacao_mas_nao_o_golpe() -> void:
 	await fechar()
 
 
-func teste_queda_so_devolve_vida_com_a_peca() -> void:
+func teste_queda_nao_devolve_vida() -> void:
 	await abrir()
 	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
 	await _pronto(l)
 	p.frade.vida = 50
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
-	igual(p.frade.vida, 50, "sem o atributo, queda não cura")
-	p.heroi.equipado["bracos"] = Itens.feita("bracos", 10, "couro_do_coveiro", "marcado", {"vida_por_abate": 3})
-	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, l)
-	igual(p.frade.vida, 53, "queda do lacaio")
+	igual(p.frade.vida, 50, "queda do lacaio não cura")
 	p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
-	igual(p.frade.vida, 55, "a dele também, até o teto de 1% por segundo na média de cinco")
-	for i in 5:
-		p.criar_campones("restolha", Vector3(4, 0, -9), true).apanhar(999, p.frade)
-	igual(p.frade.vida, 55, "e daí não passa")
+	igual(p.frade.vida, 50, "nem a dele")
 	await fechar()
 
 

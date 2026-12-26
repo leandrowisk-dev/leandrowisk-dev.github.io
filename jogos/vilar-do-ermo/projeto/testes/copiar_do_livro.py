@@ -59,16 +59,48 @@ for id_, b in builds.items():
     prontas[id_]["arvore"] = [n for n in b["arvore"] if n in itens]
 for id_, t in TEXTOS.items():
     itens[id_] |= t
+# --- as linhas das peças, as raridades e a ficha ---
+ETAPA = "B1b"
+ATRIB, PECAS, ARMAD = ler("comum/jogo/atributos.json"), ler("comum/jogo/pecas.json"), ler("necromante/armaduras.json")
+linhas = {}
+for id_, x in PECAS["extras"].items():
+    if x["etapa"] == ETAPA:
+        linhas[id_] = {"nome": x.get("nome_ate_haver_ouro", x["nome"]), "texto": x["texto"].replace(" e ouro", ""), "casas": x["casas"], "faixa": x["faixa"],
+                       "sai_em": [e for e in x["sai_em"] if e not in ("anel", "amuleto")]}
+linhas["reducao_dano_pct"] = {"nome": "Menos dano", "texto": "{v}% menos dano recebido", "casas": 1}
+for id_, x in PECAS["da_peca_guardada"]["so_guardada"].items():
+    linhas[id_] = x | {"casas": 0}
+# A linha fixa de cada encaixe é a das cinco armaduras de chapa e couro; as do Linho do Claustro são da etapa 2.
+da_peca = {}
+for encaixe, familia in ARMAD["itens"]["couro_do_coveiro"]["pecas"].items():
+    da_peca[encaixe] = ARMAD["itens"][familia]["por_nivel"] | {"armadura": ARMAD["armadura_por_encaixe"][encaixe]}
+F = ATRIB["ficha"]
+CAMPO_DO_PONTO = {"dano": "dano_pct", "habilidade": "habilidade_pct", "lacaio_dano": "lacaio_dano_pct", "lacaio_vida": "lacaio_vida_pct", "vida_maxima": "vida_maxima_pct"}
+pecas_do_jogo = {
+    "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. linhas: valor sorteado = faixa x (0,6 + 0,02 x Poder), com `casas` casas; é esse número que vale e se mostra. fixas = a cada 10 de Poder, por encaixe; as da arma estão em familias.json. guardada = o que muda ao abrir um save velho.",
+    "sorte_da_linha_fixa": PECAS["sorte_da_linha_fixa"], "linhas": linhas, "fixas": da_peca,
+    "raridades": {id_: {k: x[k] for k in ("nome", "cor", "pontos", "linhas")} | {"chance": x["chance_no_normal"], "sorte_minima": x.get("sorte_minima", 0.0)} for id_, x in PECAS["raridades"].items() if "cai_desde_etapa" not in x},
+    "guardada": {"raridades": {x["era"]: id_ for id_, x in PECAS["raridades"].items() if "era" in x}, "linhas": PECAS["da_peca_guardada"]["linhas"],
+                 "convertidas": {k: v for k, v in PECAS["da_peca_guardada"]["convertidas"].items() if k != "_leia"}},
+    "ficha": {"no_alto": {k: {"nome": v["nome"], "diz": v["diz"]} for k, v in F["no_alto"].items()}, "primarios": F["primarios"], "familias": F["familias"], "sempre_a_vista": F["sempre_a_vista"]},
+}
+
 regras = {k: arvore["regras"][k] for k in ("ponto_por_nivel", "pontos_por_nomes_arrancados_maximo", "desfazer_custa", "desfazer_em", "caminhos_por_vez", "variacoes_por_habilidade", "espacos")}
 novo = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
         "regras": regras, "abas": {a: arvore["galhos"][a] | ({"o_que_e": "As Especializações e as passivas"} if a == "tronco" else {}) for a in ABAS}, "itens": itens, "builds": prontas}
 texto = json.dumps(novo, ensure_ascii=False, indent=1) + "\n"
 alvo = DADOS / "arvore.json"
+texto_pecas, alvo_pecas = json.dumps(pecas_do_jogo, ensure_ascii=False, indent=1) + "\n", DADOS / "pecas.json"
 if "--conferir" not in sys.argv:
     alvo.write_text(texto)
+    alvo_pecas.write_text(texto_pecas)
     print(len(itens), "nós,", len(prontas), "builds")
 
 erros = [] if alvo.read_text() == texto else ["arvore.json não é a cópia do livro"]
+
+
+if alvo_pecas.read_text() != texto_pecas:
+    erros.append("pecas.json não é a cópia do livro")
 
 
 def igual(o_que, jogo, livro):
@@ -98,6 +130,8 @@ igual("Cajado", [caj["golpe"]["alcance"], caj["golpe"]["alvos"], caj["combo"], c
 fam, pecas = ler("familias.json", DADOS), ler("necromante/armaduras.json")["itens"]
 for f, x in fam["arma"].items():
     dela = ler("necromante/armas.json")["itens"].get(f, {})
+    if dela:
+        igual(f"linha de {f}", x["linha"], dela["linha_por_nivel"])
     igual(f"família {f}", [x["nome"], x["tipo"] if x["cai"] else dela.get("tipo")], [dela.get("nome"), dela.get("tipo")])
 for f, x in fam["armadura"].items():
     igual(f"armadura {f}", x["nome"], pecas.get(f, {}).get("nome"))
@@ -115,6 +149,18 @@ igual("mana devolvida por segundo", [r["devolvida_por_s"], r["devolvida_media_s"
 igual("menos dano pelas passivas", comb["tetos"]["passivas"]["reducao_dano_pct"], c["tetos"]["passivas_reducao_pct"])
 igual("menos dano, com tudo", comb["tetos"]["campos"]["reducao_dano_pct"], c["tetos"]["reducao_dano_pct"])
 igual("cura por atributo", regra["vida"]["cura_por_item"]["teto_pct_por_s"], c["tetos"]["cura_por_atributo_pct_da_vida_por_s"])
+t, tl = comb["tetos"]["campos"], c["tetos"]
+igual("tetos das linhas", [t[k] for k in ("custo_menor_pct", "geracao_de_mana_pct", "velocidade_ataque_pct", "velocidade_ao_andar_pct", "cura_da_pocao_pct", "recarga_pct")],
+      [tl[k] for k in ("custo_menor_pct", "geracao_de_mana_pct", "velocidade_ataque_pct", "velocidade_ao_andar_pct", "cura_da_pocao_pct", "recarga_pct")])
+igual("tetos do crítico", [comb["critico"][k] for k in ("chance_teto_pct", "dano_teto_pct")], [c["critico"][k] for k in ("chance_teto_pct", "dano_teto_pct")])
+igual("armadura", comb["armadura_meio"], rec["armadura"]["meio"])
+g, gl = regra["vida"]["guarda"], rec["guarda"]
+igual("Guarda", [g[k] for k in ("arma_ate_m", "pessoa_ate_m", "menos_dano_pct", "dura_s")], [gl[k] for k in ("arma_ate_m", "pessoa_ate_m", "menos_dano_pct", "dura_s")])
+igual("Guarda não soma", gl["soma"], False)
+a = comb["atributos"]
+igual("principal", [a["principal_sobe"]["soma"], a["principal_sobe"]["a_cada_niveis"], classe["atributo_principal"]], [ATRIB["principal_sobe"]["soma"], ATRIB["principal_sobe"]["a_cada_niveis"], ATRIB["principal"]["necromante"]])
+for id_, x in ATRIB["lista"].items():
+    igual(f"atributo {id_}", [a["lista"][id_]["nome"], a["lista"][id_]["ponto"]], [x["nome"], {CAMPO_DO_PONTO[k]: v for k, v in x["ponto"].items()}])
 igual("crítico", [comb["critico"][k] for k in ("chance_base_pct", "dano_base_pct")], [c["critico"][k] for k in ("chance_base_pct", "dano_base_pct")])
 print("\n".join(erros) or "igual ao livro")
 sys.exit(bool(erros))
