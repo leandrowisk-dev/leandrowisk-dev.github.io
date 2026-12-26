@@ -110,7 +110,7 @@ esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 4,6 MB) e servem no c
 | `shovel_smash` | 38 | 1,27 s | **0,45 s** (entre q 14 e 15) | lâmina da pá (`arma_t1`) | 0,85 s (repete) | ergue a pá por trás do ombro a duas mãos, segura, e desce-a de chapa com o passo do pé E |
 | `snuff` | 32 | 1,07 s | **0,35 s** (entre q 11 e 12) | em volta dele, 3 m | 0,60 s (q 19) | inclina o castiçal (`arma_t2`) para a frente do rosto, varre as velas com a manga E e fica curvado, de braços abertos |
 | `ult_tenebrae` | 44 | 1,47 s | **0,60 s** (q 19) | em volta dele | 0,83 s (q 26) | recolhe-se curvado e ergue-se em cruz: cajado levantado do chão de um lado, palma para cima do outro, rosto ao alto |
-| `dash` | 26 | 0,87 s | **0,10 s** (q 4); desliza até 0,45 s | corpo | 0,45 s (**emendas**) | cai para a frente baixo e comprido, cajado deitado ao longo do corpo, braço E e manga largados para trás; trava no pé E |
+| `dash` | 26 | 0,87 s | **0,10 s** (q 4); desliza até 0,45 s | corpo | 0,45 s (**emendas**) | cai para a frente baixo e comprido, cajado deitado ao longo do corpo, braço E dobrado à frente com o punho fechado na barra da mozeta ou do manto; trava no pé E |
 | `scythe_spin` | 34 | 1,13 s | **0,45 s** (entre q 14 e 15) | lâmina da gadanha (`arma_t3`) | 0,95 s (repete) | abre as pernas, torce-se para a direita e ceifa rente às coxas, da direita para a esquerda, até atrás do lado E |
 | `ult_white_night` | 42 | 1,40 s | **0,45 s** (entre q 14 e 15) | em volta dele, 8 m | 0,87 s (q 27) | deita o cajado de través diante de si, nas duas mãos, baixa-o um palmo como quem fecha uma tampa e não se mexe mais |
 | `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
@@ -175,6 +175,9 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 **`dash`, `scythe_spin` e `ult_white_night`**
 - **`dash`, o que o jogo faz:** leva o corpo 5 m para a frente entre 0,10 e 0,45 s (uns 14 m/s). Os pés não dão passos: deslizam em pose,
   um à frente e outro de rasto; a ideia é essa. O pano já foi simulado a sentir o avanço, não some vento.
+- **`dash`, o braço esquerdo:** nunca passa para trás, para caber em todas as roupas e dentro da abertura do Manto de Finados. A mão vai presa ao
+  peito (`segue`): atrasa-se na queda, aperta-se devagar durante o deslize e, na travagem, o embalo afasta-a do peito (q 15) antes de voltar
+  ao terço. Não toca em nada nas roupas 0, 1, 1b, 3, 6 e no manto. O resto do corpo, o pano e a arma são os de antes.
 - **`dash`, as emendas, todas aos 0,45 s:** `walk-loop` entrando nos 0,97 s dele, com 0,15 s (o pé E já está à frente, os pés quase não
   escorregam); `run-loop` entrando nos 0,57 s dele, com 0,12 s; `attack_1` do começo, com 0,10 s; `idle-loop`: deixe a ação acabar, ou
   0,20 s. Entrar no `walk-loop` pelo começo faz o pé E escorregar o dobro.
@@ -259,7 +262,7 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | | `dash` | `scythe_spin` | `ult_white_night` |
 |---|---|---|---|
 | Punho direito: lado / flexão / torção | 34° / 14° / 20° | 56° / 58° / 36° | 26° / 33° / 45° |
-| Punho esquerdo: lado / flexão | 27° / 27° | 24° / 28° | 26° / 27° |
+| Punho esquerdo: lado / flexão | 28° / 12° | 24° / 28° | 26° / 27° |
 | Cotovelo mais alto que o ombro | nunca | nunca | nunca |
 | Cajado até o tronco (menor folga) | 169 mm | 133 mm | 173 mm |
 | Arma dos níveis 0 a 6 contra corpo e peças | 25 mm | 16 mm | 27 mm |
@@ -268,7 +271,8 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 **Simplificações**
 - `ult_white_night`: a palma esquerda vira para baixo com a boca da manga pendurada; o giro (119°) fica no pulso, coberto. No q 10 e meio a
   boca da manga roça a haste que sobe.
-- `dash`: ao passar para trás, o terço entra 2 cm no livro (q 4) e a manga 3 cm (q 15), um quadro cada.
+- `dash`: com o corpo dobrado, a beira de baixo da manga esquerda entra 3 a 4 cm entre o ventre e a coxa (q 3 a 14). Fica tapada pela própria
+  manga e pelo livro. A borla do terço mergulha na saia só na ponta (q 11 a 13).
 - `scythe_spin`: no q 12 a mozeta abre uma fenda atrás do ombro esquerdo, um quadro. O braço esquerdo faz contrapeso, não segura a haste:
   com 1,14 m de cabo atrás da mão, as duas mãos obrigariam o cabo a atravessar o corpo.
 - `burst`: a palma vira para cima dentro da manga. O giro (119°) fica todo no pulso, coberto pela manga e pelo terço.

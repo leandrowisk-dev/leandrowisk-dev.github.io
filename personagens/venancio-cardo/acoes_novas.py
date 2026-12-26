@@ -929,7 +929,7 @@ def oficio(ator, N=44):
 
 def deslize(ator, N=26):
     """dash (0,10 s, desliza até 0,45 s): não corre, escorre. Cai para a frente de uma vez, baixo e comprido, com um pé adiante e o
-    outro de rasto, o cajado deitado ao longo do corpo e o braço esquerdo largado para trás com a manga; ninguém o vê dar um passo.
+    outro de rasto, o cajado deitado ao longo do corpo e a mão esquerda fechada na beira da roupa, junto ao peito; ninguém o vê dar um passo.
     Trava no pé esquerdo, endireita-se e o pano ainda chega depois. O jogo leva o corpo 5 m."""
     d, G0, a0, E0, D0, g = _bases(ator)
     ef, para = seg(0.10), seg(0.45)
@@ -943,18 +943,20 @@ def deslize(ator, N=26):
         Spine2=[(2.4, (2, 0, 0)), (ef + 1, (9, 0, 0)), (8.2, (11, 0, 0)), (12.6, (11, 0, 0)), (16, (2, 0, 0)), (19.2, (-1, 0, 0)), (26, (0, 0, 0))],
         Neck=[(ef + 0.6, (-6, 0, 0)), (8, (-8, 0, 0)), (12.4, (-8, 0, 0)), (16.4, (3, 0, 0)), (24, (0, 0, 0))],
         Head=[(ef + 0.8, (-14, 0, 0)), (8.4, (-20, 0, 0)), (12.4, (-19, 0, 0)), (16.6, (5, 0, 0)), (20, (3, 0, 0)), (25.5, (0, 0, 0))],
-        LeftShoulder=[(ef, (-8, 0, 2)), (8, (-14, 0, 3)), (12, (-14, 0, 3)), (17, (0, 0, 0))],
+        LeftShoulder=[(ef, (3, 0, 1)), (7, (7, 0, 1)), (12.4, (10, 0, 3)), (15.5, (3, 0, 0)), (20, (0, 0, 0))],
         RightShoulder=[(ef, (-4, 0, 0)), (8, (-8, 0, 0)), (12, (-8, 0, 0)), (17, (0, 0, 0))],
         E=[(1.6, E0), (2.8, (0.120, -0.200, 0.030, -4, 6)), (ef + 0.4, (*frente, 0.0, 0, 5)), (16.5, (*frente, 0.0, 0, 5)), (19, (0.130, -0.180, 0.028, 5, 6)), (21.5, E0)],
         D=[(1.4, D0), (3, (-0.135, 0.180, 0.022, 26, -8)), (ef + 0.8, (*rasto, 0.0, 42, -8)), (12, (*rasto, 0.0, 42, -8)), (14.2, (-0.135, 0.170, 0.036, 22, -8)), (16.5, D0)],
         modo=[(1, 1.0), (N + 1, 1.0)],
         G=[(1, G0), (2, (-0.455, -0.160, 1.125)), (ef, (-0.450, -0.110, 0.950)), (7, (-0.450, -0.080, 0.900)), (11.5, (-0.450, -0.085, 0.905)), (para, (-0.490, -0.235, 1.100)), (17.5, g(-0.070, -0.050, 0.035)), (20.5, G0), (N + 1, G0)],
         a=[(1, a0), (2, (0.04, -0.28, 0.96)), (ef, (0.06, -0.74, 0.67)), (7, (0.06, -0.83, 0.555)), (11.5, (0.06, -0.82, 0.57)), (para, (0.09, -0.35, 0.93)), (17.5, (0.06, -0.10, 0.99)), (20.5, a0), (N + 1, a0)],
-        mE=[(2.4, (0.360, -0.390, 1.060)), (ef, (0.500, -0.180, 0.940)), (7, (0.425, 0.010, 0.950)), (11.5, (0.425, 0.005, 0.955)), (para, (0.480, -0.200, 0.960)), (18, (0.300, -0.390, 1.060)), (24, anim.MAO_E_G[0])],
-        mEy=[(2.3, (0.10, -0.80, -0.55)), (ef, (0.20, 0.30, -0.93)), (7, (0.15, 0.78, -0.60)), (11.5, (0.15, 0.78, -0.60)), (para, (0.15, -0.30, -0.94)), (18, (-0.45, -0.85, -0.15)), (24, anim.MAO_E_G[1])],
-        mEx=[(2.3, (-0.90, 0.10, -0.40)), (ef, (-0.95, 0.25, -0.10)), (7, (-0.97, 0.20, 0.10)), (11.5, (-0.97, 0.20, 0.10)), (para, (-0.95, 0.10, -0.20)), (24, anim.MAO_E_G[2])],
-        dE=[(ef, (0.45, 0.3, 0, 0)), (12, (0.40, 0.35, 0, 0)), (18, (0.9, 0.1, 0, 0)), (24, (anim.DEDOS_G, 0, 0, 0))],
-        pE=[(ef, (0.70, 0.50, -0.25)), (12, (0.70, 0.55, 0.05)), (para, (0.70, 0.50, -0.25)), (24, anim.POLO_E_G)],
+        # braço esquerdo: preso ao peito (`segue`), em medidas da guarda. A mão atrasa-se na queda, aperta-se contra o peito no
+        # deslize e, na travagem, o embalo afasta-a do peito antes de voltar ao terço
+        segue=[(1, 1.0), (N + 1, 1.0)],
+        mE=[(1, anim.MAO_E_G[0]), (2.8, (0.150, -0.322, 1.105)), (5.5, (0.110, -0.340, 1.118)), (7.5, (0.104, -0.352, 1.102)), (12.4, (0.090, -0.354, 1.115)), (15.5, (0.128, -0.375, 1.085)), (19, (0.160, -0.350, 1.065)), (24, anim.MAO_E_G[0])],
+        mEy=[(1, anim.MAO_E_G[1]), (6, (-0.90, -0.30, 0.25)), (12, (-0.90, -0.30, 0.25)), (16, (-0.75, -0.62, 0.0)), (23, anim.MAO_E_G[1])],
+        mEx=[(1, anim.MAO_E_G[2]), (6, (-0.28, 0.95, 0.05)), (12, (-0.28, 0.95, 0.05)), (23, anim.MAO_E_G[2])],
+        pE=[(1, anim.POLO_E_G), (6, (0.90, 0.05, -0.12)), (12, (0.90, 0.05, -0.12)), (23, anim.POLO_E_G)],
     )
 
 
@@ -1421,7 +1423,7 @@ NOVAS = {
     "shovel_smash": dict(fn=pancada, cabeca=0.7, efeito=0.45, ponto="cabeca_do_cajado", cancela=0.85, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
     "snuff": dict(fn=apagar, cabeca=0.7, efeito=0.35, ponto="cabeca_do_cajado", cancela=0.60, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80))),
     "ult_tenebrae": dict(fn=oficio, cabeca=0.8, efeito=0.60, ponto="em_volta", cancela=0.83, emenda=(3, 9), pano=dict(coxa=(0.90, 0.80)), terco=dict(k=260.0, c=30.0)),
-    "dash": dict(fn=deslize, cabeca=0.8, efeito=0.10, ponto="corpo", cancela=0.45, emenda=(2, 7), pano=dict(LARGO, vmax=12.0), terco=dict(k=260.0, c=30.0),
+    "dash": dict(fn=deslize, cabeca=0.8, efeito=0.10, ponto="corpo", cancela=0.45, emenda=(2, 7), pano=dict(LARGO, vmax=12.0), terco=dict(k=260.0, c=30.0, raio=0.105),
                  desliza=lambda q: 5.0 / FPS * (max(0.0, min(q, 13.0) - 3.0) + (0.5 if q > 3 else 0.0) + (0.5 if q >= 14 else 0.0)),   # 5 m/s sentidos pelo pano
                  vento=lambda q: 25.0 * rampa(q, 2, 4) - 25.0 * rampa(q, 12, 14.5)),
     "scythe_spin": dict(fn=ceifa, cabeca=0.45, gume=-55.0, efeito=0.45, ponto="cabeca_do_cajado", cancela=0.95, emenda=(3, 7), pano=LARGO, terco=dict(k=260.0, c=30.0)),

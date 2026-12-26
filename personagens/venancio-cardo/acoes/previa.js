@@ -2,7 +2,7 @@
 //   THREE_DIR=<pasta do pacote three> node previa.js folha <acoes.glb> <saida.png> <ação> [opções]
 //   THREE_DIR=<...>                   node previa.js gif   <acoes.glb> <pasta>     <ação> [opções]     (frente a 45 graus e _alto com a câmera do jogo: 42 graus, lente de 32, a 14 m)
 // opções: nivel=0  pasta=glb|glb_leve  az=45  el=10  quadros=1,3,5.. (na folha, ação, nivel, az e el aceitam listas; q_<ação>=1,2.. troca os quadros de uma)
-//           arma=gadanha_t1 ou arma=<arquivo.glb> (troca só a arma; nivel=1b veste a linha Do Claustro)
+//           arma=gadanha_t1 ou arma=<arquivo.glb> (troca só a arma; nivel=1b veste a linha Do Claustro; nivel=manto_t1 o Manto de Finados, com arma=t2 ou outra)
 //           lente=jogo (na folha, com el=42: a câmera do jogo)   alto=52 (no gif, o ângulo antigo, sem perspetiva)
 //           base=walk-loop,run-loop  fase=0,0.25,0.5,0.75  mascara=LeftShoulder,Neck  entra=0.08  sai=0.10: ação parcial por cima de outra (no gif, uma base só, e `nome` do arquivo)
 //           extra=<arquivo.glb>  extra_t=0.07,0.50: peça de prova que só aparece entre esses segundos
@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => {
   const p = await b.newPage(); p.on('pageerror', e => console.log('ERRO', e.message));
   await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 });
   await p.evaluate(a => window.abre(...a), ['/kits/' + (o.pasta || 'glb'), '/acoes.glb']);
-  const vest = n => ['corpo', ...PEC.map(x => x === 'arma' && o.arma ? (/\.glb$/.test(o.arma) ? 'arma_prova' : `arma_${o.arma}`) : `${x}_t${n}`)];
+  const vest = n => ['corpo', ...PEC.map(x => x === 'arma' && o.arma ? (/\.glb$/.test(o.arma) ? 'arma_prova' : `arma_${o.arma}`) : /(^|_)t\d/.test(n) ? `${x}_${n}` : `${x}_t${n}`)];
   const DUR = { 'idle-loop': 3.2, 'walk-loop': 1.2, 'run-loop': 20 / 30, 'idle_light-loop': 3.2, 'walk_light-loop': 1.2, 'run_light-loop': 20 / 30 };
   // a parcial por cima do ciclo `base`, que entrou com o ciclo na fração `fase`; `dur` é a duração dela
   const parcial = (v, base, fase, dur) => {

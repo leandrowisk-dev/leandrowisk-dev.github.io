@@ -549,4 +549,4 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 
 Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma.
 
-**O que falta à animação, não à peça:** na `dash` o braço esquerdo passa para trás e a manga atravessa o lado do manto cerca de um terço de segundo; na `death` o arco entra 140 mm no chão.
+**O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash` o braço esquerdo já fica à frente, dentro da abertura do manto.
