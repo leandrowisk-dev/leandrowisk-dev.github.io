@@ -276,4 +276,7 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
   - Efeito / cancela / dura: `book_page` 0,35 / 0,60 / 0,90 s (repete aos 0,60, mistura 0,10); `book_command` 0,35 / 0,60 / 1,10; `book_cast` 0,45 / 0,70 / 1,10.
   - Beber com a direita: frasco em `mixamorig:RightHand` (-0,066; 0,085; 0), +90° em X.
   - **Manter o clarão na ponta dos dedos aos 0,35 s da `book_page`:** de frente o braço encurta e sem ele não se lê. Em `death_book` o livro cai com ele. Tabela de troca em `animacao.md`, "Livro proibido".
-- **Em curso lá:** Brás.
+- **Brás Carvalhal, o Ajudante, APROVADO lá (2026-12-26), ainda não importado; G2/R1 ou antes:** `personagens/bras-carvalhal/bras-carvalhal_leve.glb`, 4 929 triângulos, 58 ossos, 7 ações. Anda a 1,11 e corre a 2,16 m/s.
+  - `attack` 1,53 s: aviso parado 0,23 a 0,53, **acerta aos 0,70 s** (dano 0,67 a 0,73), alcance 1,37 m, cancela até 0,53 e desde 0,97. `alert`: emenda em `run-loop` desde 0,70 s, mistura 0,15. `death` 2,17 s, segurar o último quadro.
+  - 36 combinações de roupa e cabelo por máscara, mesma malha: shader em `materiais.md`, não testado em Godot. Remove Immutable Tracks desligado.
+- **Em curso lá:** Elvira (pintura) e Garcia (modelo).
