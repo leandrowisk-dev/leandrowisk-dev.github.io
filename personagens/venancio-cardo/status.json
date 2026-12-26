@@ -26,8 +26,9 @@
     },
     "revisor": {
       "inicio": "2026-12-26T05:33:01+00:00",
-      "estado": "em_andamento",
-      "nota": "Livro proibido, rodada 2"
+      "estado": "concluido",
+      "nota": "Livro proibido aprovado",
+      "fim": "2026-12-26T05:41:16+00:00"
     },
     "props": {
       "inicio": "2026-12-26T01:59:05+00:00",
@@ -49,10 +50,11 @@
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
-      "estado": "pendente",
-      "nota": "Versão completa aprovada; espera a leve"
+      "estado": "aprovado",
+      "nota": "Tudo o que era essencial está aprovado",
+      "fim": "2026-12-26T05:41:16+00:00"
     }
   },
-  "atualizado": "2026-12-26T05:33:01+00:00",
+  "atualizado": "2026-12-26T05:41:16+00:00",
   "rodada": 18
 }

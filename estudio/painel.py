@@ -163,7 +163,7 @@ def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
     if not extras or not nomes or not cola.exists():
         return glb
     spec = importlib.util.spec_from_file_location("acoes_novas", cola)
-    mod = importlib.util.module_from_spec(spec)
+    mod = sys.modules["acoes_novas"] = importlib.util.module_from_spec(spec)   # o acoes_livro procura-o pelo nome
     spec.loader.exec_module(mod)
     saida = pathlib.Path(tempfile.mkdtemp()) / glb.name
     for extra in extras:
@@ -270,13 +270,16 @@ def _arma_nova(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, taref
 
 
 def _varinha(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list) -> list:
-    """Arma curta, já pintada no .glb: número 31 na página, que com ela usa os ciclos *_light."""
-    arq, enc = pasta / "kits" / "glb" / "arma_varinha_t1.glb", next((x for x in encaixes if x["id"] == "arma"), None)
-    if not arq.exists() or not enc:
-        return []
-    enc["pecas"].append({"n": 31, "nome": "Varinha", "arq": None})
-    tarefas.append((enc["pecas"][-1], arq, destino / "kits" / "arma_varinha.json"))
-    return [{"nome": "Varinha (só a arma)", "encaixe": "arma", "niveis": [{"n": 31, "nome": "Varinha"}]}]
+    """Armas com movimentos próprios, já pintadas no .glb. Na página: 31 = varinha (ciclos *_light), 32 = Livro proibido (*_book)."""
+    enc, linhas = next((x for x in encaixes if x["id"] == "arma"), None), []
+    for n, id_, nome in ((31, "varinha", "Varinha"), (32, "grimorio", "Livro proibido")):
+        arq = pasta / "kits" / "glb" / f"arma_{id_}_t1.glb"
+        if not arq.exists() or not enc:
+            continue
+        enc["pecas"].append({"n": n, "nome": nome, "arq": None})
+        tarefas.append((enc["pecas"][-1], arq, destino / "kits" / f"arma_{id_}.json"))
+        linhas.append({"nome": f"{nome} (só a arma)", "encaixe": "arma", "niveis": [{"n": n, "nome": nome}]})
+    return linhas
 
 
 def _conjunto(pasta: pathlib.Path, destino: pathlib.Path, encaixes: list, tarefas: list, id_: str, rotulo: str, n: int) -> list:

@@ -21,3 +21,13 @@ wand_2
 idle_light-loop
 walk_light-loop
 run_light-loop
+idle_book-loop
+walk_book-loop
+run_book-loop
+dash_book
+hit_book
+death_book
+book_page
+book_command
+book_cast
+drink_book

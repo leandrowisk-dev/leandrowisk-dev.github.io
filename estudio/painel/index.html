@@ -411,7 +411,7 @@ async function kits(gltf, st, req, diz){
   grade.addEventListener('change', e => troca({ [e.target.dataset.e]: +e.target.value }));
   await troca({ ...sel });
 }
-const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
 // brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
 const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}};
 function animacoes(gltf, st, req){
@@ -423,12 +423,15 @@ function animacoes(gltf, st, req){
     luzes.forEach((v, m) => { m.emissiveIntensity = v * (r ? r[2] + (r[3] - r[2]) * k : 1); });
   };
   // o frasco da poção só está na mão enquanto ele bebe
-  let frasco = null, mao = null;
+  let frasco = null, mao = null, frascoD = null, maoD = null;
   if (st.kits?.frasco) {
-    gltf.scene.traverse(o => { if (o.isBone && o.name.endsWith('LeftHand')) mao = o; });
-    if (mao) abrir(st.kits.frasco).then(g => { frasco = g.scene; frasco.position.set(0.066, 0.085, 0); frasco.rotation.set(Math.PI / 2, 0, 0); frasco.visible = false; mao.add(frasco); }).catch(() => {});
+    gltf.scene.traverse(o => { if (o.isBone && o.name.endsWith('LeftHand')) mao = o; if (o.isBone && o.name.endsWith('RightHand')) maoD = o; });
+    if (mao) abrir(st.kits.frasco).then(g => { frasco = g.scene; frasco.position.set(0.066, 0.085, 0); frasco.rotation.set(Math.PI / 2, 0, 0); frasco.visible = false; mao.add(frasco); if (maoD) { frascoD = frasco.clone(); frascoD.position.x = -0.066; maoD.add(frascoD); } }).catch(() => {});
   }
-  const segura = () => { if (frasco) frasco.visible = !!atual && atual.getClip().name.startsWith('drink') && atual.time > 0.06 && atual.time < 0.51; };
+  const segura = () => {
+    const n = atual ? atual.getClip().name : '', bebe = n.startsWith('drink') && atual.time > 0.06 && atual.time < 0.51, livro = n.endsWith('_book');
+    if (frasco) frasco.visible = bebe && !livro; if (frascoD) frascoD.visible = bebe && livro;   // com o livro na esquerda, bebe com a direita
+  };
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const clock = new THREE.Clock();
   const inicial = [];
@@ -439,17 +442,21 @@ function animacoes(gltf, st, req){
   const box = document.createElement('div');
   box.className = 'views anims'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Animações');
   const ordem = n => { const i = Object.keys(NOMES).indexOf(n); return i < 0 ? 99 : i; };
-  const itens = [['', 'Pose'], ...gltf.animations.filter(c => !/_light-loop$/.test(c.name)).map(c => [c.name, NOMES[c.name] || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
+  const itens = [['', 'Pose'], ...gltf.animations.filter(c => !/_light-loop$|_book(-loop)?$/.test(c.name)).map(c => [c.name, NOMES[c.name] || c.name]).sort((a, b) => ordem(a[0]) - ordem(b[0]))];
   box.innerHTML = itens.map(([n, l]) => `<button type="button" data-clip="${esc(n)}" aria-pressed="${n === ''}">${esc(l)}</button>`).join('');
   st.parentElement.querySelector('.anims')?.remove();
   st.parentElement.append(box);
   // passagem suave entre animações; as que não são ciclo tocam uma vez e voltam ao Parado (a Morte fica no fim)
   const acao = n => { const c = gltf.animations.find(c => c.name === n); return c ? mixer.clipAction(c) : null; };
   const marca = n => box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.clip === n)));
-  const curta = () => st.arma > 30 && !!acao('idle_light-loop');
+  // varinha (31) e livro (32) têm conjuntos próprios de movimentos
+  const modo = () => st.arma === 32 && acao('idle_book-loop') ? 'book' : st.arma > 30 && acao('idle_light-loop') ? 'light' : '';
+  let tocado = '';
   const toca = (n, passa) => {
-    if (curta()) n = n.replace(/^(idle|walk|run)-loop$/, '$1_light-loop');
-    const nova = acao(n); marca(nova ? n.replace('_light', '') : '');
+    const botao = n; tocado = modo();
+    if (tocado) n = n.replace(/^(idle|walk|run)-loop$/, `$1_${tocado}-loop`);
+    if (tocado === 'book' && acao(n + '_book')) n += '_book';
+    const nova = acao(n); marca(nova ? botao : '');
     if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); segura(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
@@ -460,14 +467,14 @@ function animacoes(gltf, st, req){
     if (!antes) clock.getDelta();
     atual = nova; req();
   };
-  mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name === 'yield' && acao('yield-loop')) { toca('yield-loop', 0); return; } if (e.action === atual && e.action.getClip().name !== 'death' && acao('idle-loop')) toca('idle-loop', 0.2); });
-  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, /^(drink|wand)/.test(b.dataset.clip) ? 0.08 : 0.2); });
+  mixer.addEventListener('finished', e => { if (e.action === atual && e.action.getClip().name === 'yield' && acao('yield-loop')) { toca('yield-loop', 0); return; } if (e.action === atual && !e.action.getClip().name.startsWith('death') && acao('idle-loop')) toca('idle-loop', 0.2); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toca(b.dataset.clip, /^(drink|wand|book)/.test(b.dataset.clip) ? 0.08 : 0.2); });
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   const LONGAS = /^(attack|cast|summon|shovel_smash|snuff|scythe_spin|staff_bolt|breath|pit|shroud|harvest|burst|order|ult_)/;
   st.guarda = () => {
-    const c = curta();
-    if (acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? !c : c && LONGAS.test(n); });
-    if (atual && atual.getClip().name.includes('_light') !== c) toca('idle-loop', 0.2);
+    const m = modo();
+    if (acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? m !== 'light' : n.startsWith('book') ? m !== 'book' : !!m && LONGAS.test(n) || m === 'book' && /^(turn|walk_back)/.test(n); });
+    if (atual && tocado !== m) toca('idle-loop', 0.2);
   };
   st.guarda();
   mixer.update(0);

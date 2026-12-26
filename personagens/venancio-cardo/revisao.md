@@ -558,3 +558,24 @@ Tudo visto a 42°, a câmera do jogo.
 
 **Como olhei.** Leve, a 42°, lente de 32°, seis lados, kit 0: todos os quadros de andar, correr e `hit_book`; 1 a 24 da `dash_book`, `book_command` e `book_cast`; na `book_page` todos até ao 24 a 0°, 45° e 315°, e um em cada dois nos outros lados; na `death_book` um em cada três. De perto, as mãos e os quadros declarados. Por cima de andar e correr: 11 instantes, 2 fases e 3 lados por ação, com `t1`, `manto_t1` ou `cova_t1`. Números refeitos por mim a partir do ficheiro, não copiados do autor.
 **Não verifiquei:** os sete kits com imagem em todas as ações; imagem de todos os quadros do `idle_book-loop` (12 instantes), da `death_book` e do fim das `book_*`; as trocas com imagem fora de uma sequência de frente; as profundidades em mm da manga e do capuz; cruzamentos medidos na `death_book` e ao beber; o frasco verdadeiro (usei um volume de prova); engine nenhuma.
+
+## Livro proibido, rodada 2 — 2026-12-26
+
+**Veredito:** APROVADO. A correção obrigatória está resolvida e as menores também.
+
+| Item | Status | Observação |
+|---|---|---|
+| `book_page`, critério dos 20 cm | ✅ | No ecrã, aos 0,35 s: 26 cm a 0°, 42 a 45°, 53 a 90°, 56 a 180°, 39 a 270°, 24 a 315°. Antes: 2 cm a 0° e 18 a 315° |
+| `book_page`, a olho e em sequência | ✅ | A 0° a mão sai da página, sobe para o lado do ombro e fica 4 quadros a apontar: já não é a pose parada. A 315° a mão recolhe da página e aponta para a câmera. Nos outros lados o golpe é claro |
+| Cotovelo e punho | ✅ | Braço quase esticado (20° de dobra), cotovelo 4 cm acima do ombro, punho até 11°. Natural de perto |
+| Repetição e entradas | ✅ | Repetida aos 0,60 s, a mão anda 243 mm por quadro (antes 251). `book_command` entra aos 0,60 s e `book_cast` aos 0,37 s, sem saltos |
+| Por cima de andar e correr | ✅ | 2 fases, três lados, com o Manto: braço inteiro, manga fora do livro |
+| `book_cast` a 315° | ✅ | A mão ainda passa à frente da beira do capuz, mas a cara fica à vista. Lê-se como mão erguida. Não incomoda; não mexer mais |
+| Terço na `death_book`, 78 a 83 | ✅ | Deitado na capa, da 77 até ao fim. Sai um pouco da beira, só de perto |
+| Outras 32 ações | ✅ | Iguais, bit a bit, às do commit 703226a. Nas três mudadas só mexeram o braço e a mão direitos com os panos do ombro, e o osso do terço |
+| Textos | ✅ | `animacao.md` e `kits/LEIA.md` corrigidos |
+
+**A saber (não bloqueia):** a 0° continua a ser o lado mais discreto, sobretudo com o Manto, em que a mão fica sobre o azul-escuro. Aí o clarão na ponta dos dedos, aos 0,35 s, é parte da leitura: não o tirar nem atrasar.
+
+**Como olhei.** Leve, a 42°, lente de 32°, no tamanho do jogo: todos os quadros da `book_page` a 0°, 45° e 315°, oito nos outros lados; de perto, 3 instantes de seis lados com `t1` e `manto_t1`. Uma sequência de sete ações, quadro a quadro, a 0° e a 315°. `book_cast` 7 a 13 com três kits. Terço em 10 quadros, três lados.
+**Não verifiquei:** vídeo a correr em tempo real; os outros kits com imagem; engine nenhuma.
