@@ -21,3 +21,4 @@ Só adulta, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: modelo aprovado pelo Diretor (16 344 e 4 874 triângulos), com os desvios do `modelo.md`. No `attack` a mão esquerda pode largar o cabo do 16 ao 22. Vai à pintura; o pano da `death` assenta na animação.
 - 2026-12-25: em pausa (o jogo ainda não a precisa). Pintura final rascunhada em `materiais.py`, por correr; próximo passo em `materiais.md`.
 - 2026-12-26: volta da pausa, a seguir ao Brás. Está na pintura.
+- 2026-12-26: pintura aprovada pelo Diretor, cheia e leve; variações por máscara. Vai ao Animador; o golpe pode acertar até aos 0,65 s para a pose armada durar 0,30 a 0,50 s.

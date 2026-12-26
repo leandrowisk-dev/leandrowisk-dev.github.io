@@ -1,10 +1,9 @@
 """Elvira Moreiras: que superfície vai em cada peça e onde o uso gastou. Os pintores comuns estão em ../camponeses/comum/pintura.py;
 o processo (base, pintar, aplicar, trocar), em ../camponeses/comum/materiais.py. Medidas em mm, T-pose; +x = esquerda dela.
 
-    python3 personagens/elvira-moreiras/materiais.py mascara cheia|leve                          o que se pode tingir: *_mascara.png aqui na pasta
+    python3 personagens/elvira-moreiras/materiais.py tampas  cheia|leve                          uma vez, entre `base` e `pintar`
+    ... materiais.py mascara cheia|leve                          o que se pode tingir: *_mascara.png aqui na pasta
     ... materiais.py variar cheia|leve SAIA LENCO RISCAS CABELO SAIDA.jpg                        o mapa de cor já tingido (nomes em TONS)
-
-RASCUNHO, EM PAUSA (2026-12-25): escrito inteiro, mas nunca correu; nenhuma imagem saiu daqui. Ver materiais.md, "Próximo passo".
 """
 import pathlib
 import sys
@@ -21,7 +20,7 @@ from comum.malha import lin, liso
 
 SLUG = "elvira-moreiras"
 ARMAS = ("vassoura", "rodilha")                               # a rodilha cai da cabeça na `death`: não deixa sombra assada no lenço
-QUALI = {"leve": dict(cor=86, normal=79, orm=72)}             # com folga para sete ações até 1,2 MB
+QUALI = {"leve": dict(cor=91, normal=88, orm=84)}             # com folga para sete ações até 1,2 MB
 CENTRO_X, SOBE, LARGURA = -.06, .0, 1.50
 PREVIEW = 24
 TPOSE = ((0, -.05, .84), 1.95)
@@ -33,20 +32,21 @@ BURACO = np.float32([[.80, .36, -.48], [-.60, .48, -.64], [0, .80, .60]])      #
 
 # de costas ela e a Guiomar eram dois castanhos iguais: a saia vai para a avelã, mais clara e mais amarela, e o corpete para o fundo da mesma tinta
 SAIA = dict(base="#866A47", vale="#45331F", crista="#A78A62", avesso="#54402A", gasto="#B79E79", po="#A8967A", lama="#6E5B43")
-CORPO = dict(base="#694F37", vale="#33251A", crista="#8B6E4F", gasto="#9E8463")
+CORPO = dict(base="#6A5139", vale="#3A2A1C", crista="#8B6E4F", gasto="#9E8463")
 # tijolo de tinta cheia: o do design (#A8705A) tem o matiz da pele dela. Fica a crista nesse tom e a base desce para o fundo da dobra
-LENCO = dict(base="#93503C", vale="#4A251B", crista="#B5745C", avesso="#5E3428", ourela="#CDB994")
+LENCO = dict(base="#96523A", vale="#4C271A", crista="#B87A5B", avesso="#5E3428", ourela="#CDB994")
 LINHO = dict(base="#CFC3A4", crista="#DFD6BD", vale="#7F7357", sujo="#A8977A")
-AVENTAL = dict(base="#BDB08F", crista="#D0C5A8", vale="#78694D", umido="#978761", palha="#C4A469", castanho="#75543A", terra="#8E7B5E")
+AVENTAL = dict(base="#BDB08F", crista="#D2C6A6", vale="#7E6D4E", umido="#96896A", palha="#C4A469", castanho="#75543A", terra="#8E7B5E")
 GIESTA = dict(base="#8C6F42", claro="#B4965F", escuro="#58431F", vale="#2F2413", ponta="#CDB37F", vime="#B99E6C", cordel="#D2C5A2")
+CABELO = dict(base="#5F4835", ponta="#A08D76", raiz="#30231A")      # castanho com fios brancos: o #7A6A5A liso lia-se cinzento, como barro
 COURO = dict(base="#573C2B", quina="#836048", vinco="#2B1D14")
 
 # o que o jogo pode tingir: a cor a que cada peça chega (design.md, secção 6). O fator é alvo / base, por canal, em cor LINEAR
-ALVOS = {"saia": (SAIA["base"], {"castanho": SAIA["base"], "ferrugem": "#8C5540", "cinza": "#6F6B66"}),
-         "lenco": (LENCO["base"], {"ferrugem": LENCO["base"], "cru": "#C4B797", "palha": "#C2A772"}),
-         "riscas": (None, {"palha_e_castanho": (1, 1, 1), "ferrugem": (1.05, .62, .55), "cinza": (.60, .87, 2.03)}),
-         "cabelo": (None, {"a_embranquecer": (1, 1, 1), "castanho_escuro": (.35, .27, .22), "grisalho": (1.66, 2.05, 2.57)})}
-TONS = {k: {n: tuple(np.round(lin(c) / lin(b), 2).tolist()) if b else c for n, c in v.items()} for k, (b, v) in ALVOS.items()}
+ALVOS = {"saia": (SAIA["base"], {"castanho": SAIA["base"], "ferrugem": "#8A5639", "cinza": "#6F695C"}),
+         "lenco": (LENCO["base"], {"ferrugem": LENCO["base"], "cru": "#B0A388", "palha": "#BD9765"}),
+         "riscas": (AVENTAL["palha"], {"palha_e_castanho": AVENTAL["palha"], "ferrugem": "#BC7A4C", "cinza": "#9A9486"}),
+         "cabelo": (CABELO["base"], {"a_embranquecer": CABELO["base"], "castanho_escuro": "#4A3829", "grisalho": "#8E8069"})}
+TONS = {k: {n: tuple(np.round(lin(c) / lin(b), 2).tolist()) for n, c in v.items()} for k, (b, v) in ALVOS.items()}
 CANAL = {"saia": 0, "saia__avesso": 0, "lenco": 1, "lenco__avesso": 1, "cabelo": 3}      # 2 = riscas, que vêm da pintura
 
 I = {}
@@ -55,7 +55,17 @@ I = {}
 def preparar(info, versao):
     I.clear()
     I.update(info, versao=versao, p=info["paleta"], pasta=MT._pasta_base(SLUG, versao))
-    I["o"] = dict(np.load(I["pasta"] / "parado.npz"))
+    o = I["o"] = dict(np.load(I["pasta"] / "parado.npz"))
+    # encosta das pregas: + do lado virado à esquerda de quem olha (a luz), - do outro. É o que faz da prega volume e não risca
+    H, s = o["av_h"].reshape(261, 241), o["av_s"].reshape(261, 241)
+    d = np.gradient(H, axis=1) / np.maximum(np.gradient(s, axis=1), 1e-5)
+    o["av_luz"] = np.clip(d / np.maximum(np.percentile(np.abs(d), 92, axis=1, keepdims=True), .02), -1.2, 1.2).ravel()
+    p = o["prega"]
+    d = (np.roll(p, -4, 0) - np.roll(p, 4, 0)) / 8
+    o["prega_luz"] = np.clip(d / max(float(np.percentile(np.abs(d), 90)), 1e-4), -1.2, 1.2).astype(np.float32)
+    z = np.load(I["pasta"] / "pontos.npz")
+    k = z["peca"] == info["pecas"].index("cabelo")
+    I["cabelo_P"] = z["P"][k & (z["P"][:, 1] < -95)][:: 3 if versao == "leve" else 9]
 
 
 def poses_de_oclusao(PZ, c):
@@ -75,6 +85,46 @@ def poses_de_oclusao(PZ, c):
     if versao == "cheia":
         np.savez(d / "poses.npz", **{f"{q}|{o}": b for q, g in PZ.POSES.items() for o, b in g(c)[0].basis.items()})
     return []
+
+
+def tampas(versao):
+    """As tampas do nó do lenço e do laço da fita têm a UV espremida numa linha, fora de qualquer ilha: liam a cor de enchimento do atlas (cinza
+    acastanhado). Aqui cada uma ganha uns pontos de pintura no sítio que lê, com a ficha do ponto mais próximo da mesma peça. A UV fica como está.
+    Corre uma vez, depois de `base`; repetir não faz mal."""
+    import json
+
+    import bpy
+    from scipy.spatial import cKDTree
+    d = MT._pasta_base(SLUG, versao)
+    info, z = json.loads((d / "info.json").read_text(encoding="utf-8")), dict(np.load(d / "pontos.npz"))
+    n, k0 = info["n"], 2 * MT.SOBRE[versao]
+    m = np.zeros((n, n), bool)
+    m[z["iy"], z["ix"]] = True
+    q = np.where(np.isin(z["peca"], [info["pecas"].index(a) for a in ("lenco_no", "fita")]))[0]
+    kd = cKDTree(z["P"][q])
+    bpy.ops.wm.open_mainfile(filepath=str(d / "cena.blend"))
+    me = next(o for o in bpy.data.objects if o.type == "MESH").data
+    uv, Y, X_, K = me.uv_layers.active.data, [], [], []
+    for p in me.polygons:
+        c = np.mean([me.vertices[i].co for i in p.vertices], 0) * 1000
+        dist, i = kd.query(c)
+        U = np.array([uv[j].uv for j in p.loop_indices]) * n
+        a = abs(np.linalg.det(np.c_[U[:3], np.ones(3)]))
+        if dist > 12 or a > .5 or p.area * 1e6 < 5:
+            continue
+        lo, hi = np.floor(U.min(0)).astype(int) - k0, np.ceil(U.max(0)).astype(int) + k0
+        yy, xx = (v.ravel() for v in np.mgrid[max(lo[1], 0):min(hi[1], n), max(lo[0], 0):min(hi[0], n)])
+        livre = ~m[yy, xx]
+        yy, xx = yy[livre], xx[livre]
+        m[yy, xx] = True
+        Y.append(yy), X_.append(xx), K.append(np.full(len(yy), q[i]))
+    if not sum(map(len, Y)):
+        return MT.diz("tampas: nada a fazer")
+    K = np.concatenate(K)
+    z = {a: np.concatenate([b, b[K]]) for a, b in z.items()}
+    z["iy"][-len(K):], z["ix"][-len(K):] = np.concatenate(Y), np.concatenate(X_)
+    np.savez(d / "pontos.npz", **z)
+    MT.diz(f"tampas {versao}: {len(K)} pontos")
 
 
 # ==========================================================================
@@ -165,6 +215,12 @@ def la(F, cores, f, uso=0., avesso=False, corte=None):
     return q
 
 
+def _prega(h, luz):
+    """Prega pintada: crista clara, encosta da luz a meio tom, encosta da sombra a fechar depressa num fundo estreito."""
+    b = np.clip(-h, 0, 1)
+    return .62 * np.clip(h, 0, 1) + .42 * luz * (1 - .5 * b) - .85 * b ** 1.6 - .25 * b * np.clip(-luz, 0, 1)
+
+
 def saia(F, nm):
     from scipy.ndimage import map_coordinates
     x, y, z = F.P.T
@@ -172,10 +228,11 @@ def saia(F, nm):
     X = F.P.astype(np.float32) @ BURACO
     t, a = I["o"]["prega"], np.arctan2(x, -(y - CY))
     h = map_coordinates(t, [(a + np.pi) / (2 * np.pi) * (t.shape[0] - 1), np.clip((z - 90) / (ZC - 90), 0, 1) * (t.shape[1] - 1)], order=1, mode="nearest").astype(np.float32)
+    luz = map_coordinates(I["o"]["prega_luz"], [(a + np.pi) / (2 * np.pi) * (t.shape[0] - 1), np.clip((z - 90) / (ZC - 90), 0, 1) * (t.shape[1] - 1)], order=1, mode="nearest").astype(np.float32)
     s = a * 290
     r1, r2, r3 = PT.ruido(X, 120, 3011, 2), PT.ruido(X, 44, 3012, 3, texel=F.passo), PT.ruido(X, 13, 3013, 3, texel=F.passo)
     es = PT.ruido(np.c_[s, z], 10 if not le else 24, 3014, 3, (1, 10), F.passo)
-    f = np.clip(1.20 * h + .10 * r2 + .10 * es, -1.1, 1.1).astype(np.float32)
+    f = np.clip(_prega(h, luz) + .08 * r2 + .10 * es, -1.1, 1.1).astype(np.float32)
     tras = liso(CY - 10, CY + 60, y)
     zona = .40 + .55 * tras * np.exp(-((z - 790) / 95) ** 2) + .55 * liso(330, 170, z)      # onde se senta, e em baixo, onde as pregas batem
     uso = liso(.25, .95, h + .32 * r3 + .20 * es) * liso(-.75, .55, r1 + .7 * r2) * zona
@@ -223,7 +280,8 @@ def corpete(F, nm):
     r2, r3 = PT.ruido(X, 40, 3031, 3, texel=F.passo), PT.ruido(X, 12, 3032, 3, texel=F.passo)
     fe, co, il = _laco(F.P)
     pt = np.clip(np.maximum(np.maximum(fe, co), il), 0, 1)
-    f = np.clip(.95 * _sombra(F, "saia") * (1 - liso(.1, .5, pt)) + .20 * r2, -1.1, 1.)
+    so = _sombra(F, "saia")
+    f = np.clip(np.where(so < 0, .72 * np.abs(so) ** 1.35 * -1, .9 * so) * (1 - liso(.1, .5, pt)) + .20 * r2, -1.1, 1.)
     if nm[:4] == "cava":
         f = .25 + .3 * r2
     alto = liso(1255, 1310, z)                                # ombros: sol e o peso dos braços
@@ -260,7 +318,7 @@ def _folha(F):
     d, i = cKDTree(o["av_P"] * 1000).query(F.P, k=4, workers=2)
     w = 1 / np.maximum(d, .01) ** 2
     w /= w.sum(1, keepdims=True)
-    return [(o[k][i] * w).sum(1).astype(np.float32) for k in ("av_u", "av_s", "av_t", "av_h")]
+    return [(o[k][i] * w).sum(1).astype(np.float32) for k in ("av_u", "av_s", "av_t", "av_h", "av_luz")]
 
 
 def avental(F, nm, avesso=False):
@@ -268,12 +326,13 @@ def avental(F, nm, avesso=False):
     anda fio a fio. Tudo o que se lê de longe é claro, castanho e claro."""
     import avental_tear as AT
     le = F.leve
-    u, s, t, h = _folha(F)
-    s, g, cai = s * 1000, np.clip(h / AT.FUNDO * 1.7, -1.1, 1.1), t * AT.L_ * 1000
+    u, s, t, h, luz = _folha(F)
+    s, cai = s * 1000, t * AT.L_ * 1000
+    g = np.clip(_prega(np.clip(h / AT.FUNDO * 1.7, -1.1, 1.1), luz * liso(.05, .25, t)), -1.1, 1.1)
     sobe = AT.L_ * 1000 - cai                                 # mm acima da barra
     X = np.c_[s, cai, 0 * s].astype(np.float32) @ BURACO
     r1, r2, r3 = PT.ruido(X, 120, 3101, 2), PT.ruido(X, 40, 3102, 3, texel=F.passo), PT.ruido(X, 12, 3103, 3, texel=F.passo)
-    f = np.clip(g + .10 * r2, -1.1, 1.1)
+    f = np.clip(np.where(g < 0, .82 * g, g) + .10 * r2, -1.1, 1.1)
     b, v, c = _pal(AVENTAL, "base", "vale", "crista")
     if avesso:
         b, v, c = b * .55, v * .5, b * .7
@@ -317,8 +376,8 @@ def avental(F, nm, avesso=False):
     # a mão molhada, à direita: escura no meio, com a orla da água que secou
     m = ((u + .66) / .19) ** 2 + ((cai - 175) / 62) ** 2 + .35 * r2 + .18 * r3
     um = liso(1.15, .55, m)
-    PT.pinta(q, AVENTAL["umido"], .55 * um)
-    q["cor"] = q["cor"] * (1 - .13 * np.exp(-((m - 1.12) / (.13 if not le else .25)) ** 2))[:, None]
+    PT.pinta(q, AVENTAL["umido"], .42 * um)
+    q["cor"] = q["cor"] * (1 - .09 * np.exp(-((m - 1.12) / (.13 if not le else .25)) ** 2))[:, None]
     q["rug"] = q["rug"] - .15 * um
     # colo e joelhos, onde o pano roça: mais claro; barras desbotadas na crista
     uso = liso(.15, .95, g + .35 * r3) * liso(-.6, .6, r2)
@@ -386,7 +445,7 @@ def lenco(F, nm):
     D = F.P - no
     r = np.linalg.norm(D, axis=1)
     f = _sombra(F, "lenco")
-    k = 1. if not le else 2.
+    k = 1. if not le else 1.5
     if nm == "lenco_ponta":                                   # a tira aberta: do nó à ponta, e de beira a beira
         cai = -F.v
         i = np.clip((cai / 6).astype(int), 0, 40)
@@ -421,10 +480,10 @@ def lenco(F, nm):
         fio = (1 - corte) * (PT.ruido(np.c_[F.u, F.v], 2.2, 3204, 1, (1, 10)) + PT.ruido(np.c_[F.u, F.v], 2.2, 3205, 1, (10, 1)))
         q["cor"] = q["cor"] * (1 + .075 * fio)[:, None]
         q["cor"] = PT.mix(q["cor"], c * 1.15, .30 * liso(.9, 1.6, fio))      # pelo cru que a tinta não pegou
-    uso = liso(.30, 1., f + .35 * r3) * liso(-.6, .5, r2) + .35 * liso(3.5, 7, F.P[:, 2] - 1540) * liso(-.4, .5, r3)
+    uso = liso(.30, 1., f + .35 * r3) * liso(-.6, .5, r2) + (.35 * liso(3.5, 7, F.P[:, 2] - 1540) * liso(-.4, .5, r3) if not le else 0)
     q["cor"] = PT.mix(q["cor"], c, np.clip(.40 * uso, 0, .6))
     # ourela crua, de tear: 5 de largo, com o sulco da bainha por dentro
-    ou = liso(5.2 * k, 3.6 * k, d) * (d > -6)
+    ou = liso(5.2 * k, 3.6 * k, d) * (d > -6) * (1. if not le or nm == "lenco_ponta" else .62)
     PT.pinta(q, LENCO["ourela"], .80 * ou * (1 - .30 * np.clip(-f, 0, 1)))
     if not le:
         q["cor"] = q["cor"] * (1 + ou * .10 * np.sin(along * 2 * np.pi / 3.2))[:, None]
@@ -438,14 +497,16 @@ def lenco(F, nm):
     if nm in ("lenco", "lenco_barra"):
         q["cor"] = q["cor"] * (1 - .30 * liso(1534, 1550, z) * liso(125, 90, np.hypot(x, y + 50)))[:, None]
     q["cor"] = q["cor"] * (1 - .34 * liso(30, 12, r) * (nm != "lenco_no"))[:, None]
+    if le:                                                    # a faixa da testa apanha a luz de chapa e lia-se pele: fica no fundo da tinta
+        q["cor"] = PT.mix(q["cor"], b * .72, .75 * liso(1526, 1536, z) * liso(-60, -95, y) * (1 - .75 * ou))
     return q
 
 
 # ==========================================================================
 # Pele, olhos, cabelo, sapatos
 # ==========================================================================
-ROSTO = dict(sobr=1491.5, boca=(24., 1415.6), frente=-112., x_orelha=76., labio=(3.4, 5.6), palpebra=6.4, cilio=3.8, cilio_b=4.6, fecha=.66, cor_labio="#9C5F50", corado="#B4715A", testa="#C79B80", frio="#93705F", sol=.20, sulco=1.2)
-PELE, SOL = "#BD8F76", "#A06E54"
+ROSTO = dict(sobr=1491.5, boca=(24., 1415.6), frente=-112., x_orelha=76., labio=(3.4, 5.6), palpebra=6.4, cilio=3.8, cilio_b=4.6, fecha=.66, cor_labio="#9C5F50", corado="#B4775F", testa="#C79B80", frio="#93705F", sol=.20, sulco=1.2)
+PELE, SOL = "#C0947A", "#A1725A"
 
 
 def cabeca(F):
@@ -470,7 +531,18 @@ def cabeca(F):
     u = np.clip((ax - 11) / 39, 0, 1)
     zs = 1491.5 + 3.4 * np.sin(np.pi * (.10 + .75 * u)) - 3.0 * u
     fio = PT.ruido(np.c_[ax - .9 * (z - zs), z + .5 * ax], 1.6 * (2 if F.leve else 1), 3302, 1, (1, 4))
-    PT.pinta(q, "#54453A", (.62 if not F.leve else .72) * np.exp(-((z - zs) / (3.4 if not F.leve else 4.)) ** 2) * liso(8, 13, ax) * liso(53, 46, ax) * fr * np.clip(.62 + .55 * fio, 0, 1))
+    PT.pinta(q, "#4A382B", (.62 if not F.leve else .72) * np.exp(-((z - zs) / (3.4 if not F.leve else 4.)) ** 2) * liso(8, 13, ax) * liso(53, 46, ax) * fr * np.clip(.62 + .55 * fio, 0, 1))
+    # raiz do cabelo pintada na testa: a malha do cabelo entra na da cabeça em bicos; com a mesma cor dos dois lados o recorte some
+    from scipy.spatial import cKDTree
+    al = z > 1500
+    d = np.full(len(F), 99., np.float32)
+    d[al] = cKDTree(I["cabelo_P"]).query(F.P[al], workers=2)[0]
+    d = np.where(z > float(I["cabelo_P"][:, 2].max()) - 6, 0, d)
+    fi = PT.ruido(np.c_[x + .18 * x * (z - 1510) / 20, z], 1.7 if not F.leve else 5., 3303, 1, (1, 9))
+    ra = liso(*((6.5, 2.) if not F.leve else (11., 5.)), d + (2.6 if not F.leve else 1.2) * fi) * al
+    q["cor"] = PT.mix(q["cor"], _pelo(fi) * (1. if not F.leve else np.float32([.74, .66, .58])), .94 * ra)
+    q["rug"] = q["rug"] + (.70 - q["rug"]) * ra
+    q["cabelo"] = ra
     if F.leve:                                                # a órbita, a ~3 mm por ponto: uma sombra só, igual dos dois lados
         PT.pinta(q, "#9C6C55", .30 * np.exp(-(((ax - xo) / 18) ** 2 + ((z - zo) / 8) ** 2) ** 2) * fr)
     q["cor"] = q["cor"] * (1 - .24 * liso(1386, 1362, z))[:, None]      # a cara faz sombra no pescoço
@@ -486,10 +558,14 @@ def olho(F, nm):
     q["cor"] = q["cor"] * .92
     if le:                                                    # o buraco da malha tem bicos: fica o olho, uma amêndoa igual dos dois lados, e o resto é pele
         dx, dz = F.x - c[0] - .6 * np.sign(c[0]), F.z - c[2]
+        ix, iz = F.x - c[0] + 1.6, dz - .6                    # olha para a direita dela, como na pose; íris com 3 pontos de largura: escura, sem o brilho que a fazia cinzenta
+        q["cor"] = np.broadcast_to(lin("#A5917D"), (len(F), 3)) * (1 - .45 * liso(1., 4.5, dz))[:, None]
+        PT.pinta(q, "#2F1E13", liso(6.2, 4.6, np.hypot(ix, iz)))
+        PT.pinta(q, "#B9AA98", .55 * liso(1.7, .8, np.hypot(ix + 1.6, iz - 1.9)))
         k = liso(.80, 1.20, (dx / 10.2) ** 2 + ((dz - .2) / 5.0) ** 2)
         pe = np.exp(-((dz - 4.9 + .028 * dx * dx) / 1.6) ** 2)
         PT.pinta(q, "#35231A", .75 * pe * (np.abs(dx) < 11))
-        PT.pinta(q, "#A97A62", k * (1 - .5 * pe))
+        PT.pinta(q, "#C6957A", k * (1 - .4 * pe))
         q["rug"] = q["rug"] + (.60 - q["rug"]) * k
     return q
 
@@ -499,28 +575,43 @@ def mao(F, nm):
     ax, n = np.abs(F.x), PT.ruido(F.P, 16, 3311, 3, texel=F.passo)
     J = I["junta"]
     ag = liso(J["LeftHand"][0] - 70, J["LeftHand"][0] + 15, ax)      # vermelhas da água do linho
-    PT.pinta(q, "#A65C48", np.clip(.30 + .16 * n, 0, .5) * ag * (.45 + .55 * liso(-.3, .4, F.N[:, 2])))
+    PT.pinta(q, "#A4614C", np.clip(.22 + .16 * n, 0, .5) * ag * (.45 + .55 * liso(-.3, .4, F.N[:, 2])))
     return q
 
 
+def _pelo(f):
+    """Cor do fio pelo sorteio f (-1 a 1): raiz escura, castanho, e um fio branco aqui e ali."""
+    b, pt, rz = _pal(CABELO, "base", "ponta", "raiz")
+    cor = PT.mix(np.broadcast_to(rz, (len(f), 3)), b, liso(-.85, .05, f))
+    return PT.mix(cor, pt, .62 * liso(.25, .85, f))
+
+
 def cabelo(F, nm):
-    p = I["p"]["cabelo"]
+    import pecas as PE
     if nm == "sobrancelha":
-        return PT.sobrancelha(F, dict(base="#6A5A4B", ponta="#8A7A69", raiz="#43372D"))
+        q = PT.sobrancelha(F, dict(base="#4C3828", ponta="#6B5642", raiz="#2C2018"))
+        q["cor"] = q["cor"] * (1. if not F.leve else np.float32([.78, .70, .62]))
+        return q
     x, y, z = F.P.T
-    b, pt, rz = (lin(p[k]) for k in ("base", "ponta", "raiz"))
+    rz = lin(CABELO["raiz"])
     k = 1. if not F.leve else 3.
     lado = liso(48, 62, np.abs(x))                            # da risca do meio para as têmporas; ali, para baixo do lenço
     s = np.where(lado > .5, y - .25 * (z - 1480), z + .45 * np.abs(x)) + 1.2 * PT.ruido(F.P, 18, 3321, 2)
     t = np.where(lado > .5, z, np.abs(x))
     f1, f2 = PT.ruido(np.c_[s, t], 1.5 * k, 3322, 1, (1, 22)), PT.ruido(np.c_[s, t], 4.2 * k, 3323, 1, (1, 12))
     f = .55 * f1 + .55 * f2
-    cor = PT.mix(np.broadcast_to(rz, (len(F), 3)), b, liso(-.85, .05, f))
-    cor = PT.mix(cor, pt, .75 * liso(.10, .8, f))
+    cor = _pelo(f) * (1. if not F.leve else np.float32([.74, .66, .58]))      # na leve o fio some na mistura e a mancha saía cinzenta
     cor = cor * (1 - .55 * _linha(F, x, 1.4) * (y < -100))[:, None]
     ao = .45 * F.perto + .55 * F.longe
     cor = PT.mix(cor, rz * .6, np.clip(1 - ao, 0, 1) ** 1.2 * .6)
-    return PT.saida(cor, np.clip(.72 - .10 * liso(.1, .9, f), .55, .85), .40 * f1 + .70 * f2)
+    q = PT.saida(cor, np.clip(.72 - .10 * liso(.1, .9, f), .55, .85), .40 * f1 + .70 * f2)
+    d = z - PE.borda_lenco(F.P / 1000) * 1000                 # o que fura o lenço por cima da beira passa por ourela, não por nódoa
+    w = liso(0., 1.5, d) if not F.leve else liso(2., 4., d)
+    PT.pinta(q, LENCO["ourela"] if not F.leve else LENCO["base"], .85 * w)
+    _tapa(q, w)
+    if F.leve:
+        q["lenco"] = w
+    return q
 
 
 def sapato(F, nm):
@@ -653,6 +744,10 @@ def vassoura(F, c, PR):
     q["h"] = np.where(mo, (1.1 if not le else 2.2) * (1 - fr) * liso(-1, 1, f1) + .6 * f2 + 1.6 * at * tf - .8 * pe * tf, q["h"])
     # ---- atado de vime: três voltas claras, com o vão escuro entre elas
     vi = zona == Z["vime"]
+    if le:                                                    # os bicos da malha entram no vime e recortavam-no em dentes: a beira é pintada, a direito
+        so_ = mo & (s > 1078) & (s < 1094)
+        q["cor"] = np.where(so_[:, None], va * .8, q["cor"])
+        vi = vi | (mo & (s <= 1078))
     x_ = np.remainder((s - 987) / 25., 1) - .5
     va_ = liso(.36, .48, np.abs(x_)) if not le else .8 * liso(.28, .5, np.abs(x_))
     fv = PT.ruido(np.c_[c["rel"][:, 0], s], 1.8 if not le else 7, 3505, 2, (26, 1), F.passo)
@@ -674,7 +769,9 @@ def peca(nm, F):
     k = np.zeros((len(F), 4), np.float32)
     for a, i in CANAL.items():
         k[:, i] = np.where(sup == a, 1, k[:, i])
+    k[:, 3] = np.maximum(k[:, 3], q.pop("cabelo", 0.))
     k *= 1 - np.broadcast_to(np.asarray(q.pop("tapa", 0.), np.float32), len(F))[:, None]
+    k[:, 1] = np.maximum(k[:, 1], q.pop("lenco", 0.))
     k[:, 2] = q.pop("lista", 0.)
     if k.any():
         np.save(I["pasta"] / f"tinge_{nm}.npy", k.astype(np.float16))
@@ -764,9 +861,18 @@ def mascara(versao):
             a[iy[k], ix[k]] = t
     y, x = distance_transform_edt(~m, return_distances=False, return_indices=True)
     a = MT._reduz(a[y, x], n // MT.LADO[versao])
+    # Onde a tinta encosta em linho cru, ou desbotou, o ponto já traz mais azul e verde do que a cor de base; multiplicado outra vez saía
+    # verde-água. Aí o peso desce até o azul e o verde não passarem do que a tinta tem.
+    c = T.linear(np.asarray(Image.open(MT.imagem(MT.mapas(SLUG, versao), "cor")).convert("RGB"), np.float32) / 255)[::-1]
+    for i, k in ((0, "saia"), (1, "lenco"), (2, "riscas"), (3, "cabelo")):
+        b = lin(ALVOS[k][0]).astype(np.float32)
+        s = c[..., :1] / b[0]
+        a[..., i] *= np.clip((s * b[1:] / np.maximum(c[..., 1:], 1e-4)).min(-1) / (.97 if k == "lenco" else .88), 0, 1)      # com folga: a irregularidade do fio não conta
+        if k == "cabelo":                                     # a raiz esbatida na testa é meia pele: sem isto, o tom grisalho deixava-a branca
+            a[..., i] *= np.clip(1.7 * b[0] / np.maximum(c[..., 0], 1e-4), 0, 1) ** 2
     a = np.clip(np.stack([a[..., 0] + a[..., 3], a[..., 1] + a[..., 3], a[..., 2]], -1), 0, 1)
     f = pathlib.Path(__file__).resolve().parent / f"{MT.nome(SLUG, versao)}_mascara.png"
-    Image.fromarray((np.round(a * 31) / 31 * 255 + .5).astype(np.uint8)[::-1]).save(f, optimize=True)
+    Image.fromarray((np.round(a * 15) / 15 * 255 + .5).astype(np.uint8)[::-1]).save(f, optimize=True)
     MT.diz(f.name, f.stat().st_size // 1024, "KB")
 
 
@@ -783,4 +889,4 @@ def variar(versao, *a):
 
 
 if __name__ == "__main__":
-    {"mascara": mascara, "variar": variar}[sys.argv[1]](*sys.argv[2:])
+    {"tampas": tampas, "mascara": mascara, "variar": variar}[sys.argv[1]](*sys.argv[2:])
