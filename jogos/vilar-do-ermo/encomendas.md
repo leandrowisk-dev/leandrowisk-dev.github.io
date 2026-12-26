@@ -30,8 +30,9 @@ Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada dist
 | 2 | Elvira, a Vizinha | pintar e animar | G2/R1 |
 | 3 | Garcia, o Miliciano | modelo em diante | G2/R1 |
 | 4 | Mécia, chefe | modelo em diante | R3; sem ela, um chefe já entregue |
-| 5 | `ult_white_night` | ação | 3 |
-| 6 | Gigante do Ossário e `ult_ossuary` | tudo, juntos | depois da 4 |
+| 5 | Gigante do Ossário e `ult_ossuary` | tudo, juntos | depois da 4 |
+
+`ult_white_night` já está pronta, no `venancio_acoes.glb` de 2026-12-26: a etapa 3 tem as ações das duas primeiras Ultimates.
 
 **Seguem em pausa:** cão (o primeiro a voltar), ovelha, javali, `sink`, outras Ultimates, outras classes. **Armas e armaduras novas:** nenhuma até a etapa 5; depois, concept art primeiro.
 
