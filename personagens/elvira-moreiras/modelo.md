@@ -15,10 +15,12 @@ python3 personagens/elvira-moreiras/modelo.py           # cheia, leve, imagens, 
 ## Números (inspetor: `problemas` vazio nas duas)
 | | Triângulos | Vértices | Atlas | Densidade mediana | Ossos | Influências |
 |---|---:|---:|---|---:|---|---|
-| Cheia | 16 344 (limite 18 000) | 10 071 | 2048, 60% ocupado | 0,62 px/mm | 52 + 8 | 4, soma 1,0 |
-| Leve | 4 874 (limite 5 000) | 3 389 | 512, 57% ocupado | 0,16 px/mm | 52 + 8 | 4, soma 1,0 |
+| Cheia | 16 164 (limite 18 000) | 9 964 | 2048, 60% ocupado | 0,62 px/mm | 52 + 8 | 4, soma 1,0 |
+| Leve | 4 818 (limite 5 000) | 3 356 | 512, 57% ocupado | 0,16 px/mm | 52 + 8 | 4, soma 1,0 |
 
-Uma malha, um material opaco de duas faces, escala 1. `_leve.glb`: 443 kB. UV: 148 texels repetidos na cheia, 12 na leve. `_mixamo.fbx`: só os 52 ossos.
+Os números são os dos ficheiros com ações. O `modelo.py` sozinho dá 16 344 e 4 874: o `animacao.py exportar` tira da saia 180 e 56 triângulos que o avental tapa a mais de 60 das beiras, recua o resto da saia tapada até 18 e dá ao avental os pesos da saia por baixo. Assim a saia não fura o avental quando ela dobra. O `_mixamo.fbx` não passa por isso e fica com a malha inteira.
+
+Uma malha, um material opaco de duas faces, escala 1. `_leve.glb`: 443 kB sem ações, 907 kB com as sete. UV: 148 texels repetidos na cheia, 12 na leve. `_mixamo.fbx`: só os 52 ossos.
 Corpo 1,58 m; com a rodilha, 1,60 m.
 
 **Silhueta à câmera do jogo (42°) e 64 px:** o anel mede 10 px de largo, com buraco escuro de 5; as barras do avental, 3 e 2 px (contas pela escala). Em `tamanho_jogo.png`, cor e cinza, ao lado da Maria, da Guiomar e da Senhorinha: o anel separa-a nas três vistas, porque as outras têm a cabeça cheia. As barras leem-se de frente e de lado. **De costas o avental não se vê:** aí contam o anel e o leque da vassoura.
@@ -30,7 +32,7 @@ Corpo 1,58 m; com a rodilha, 1,60 m.
 | cabelo | `cabelo`, `sobrancelha` | calota à vista na testa, riscada ao meio; sob o lenço não há nada | `Head` | 160 |
 | camisa | `manga_*`, `rolo_*`, `gola` | manga larga franzida na cava, rolo abaixo do cotovelo; gola com fundo de 45 por dentro | `Arm`, `ForeArm`, tronco | 1 688 |
 | saia com corpo | `saia_corpo`, `saia_cintura`, `cava_*` | casca do tronco cosida às mangas vértice a vértice; viés na cava; franzido por cima da fita; laço da frente em cor e relevo | tronco | 1 701 |
-|  | `saia`, `saia_avesso` | grade de doze pregas que nascem na fita; avesso nos 120 de baixo | `Hips`, `UpLeg`, `sec_saia_*` | 2 014 |
+|  | `saia`, `saia_avesso` | grade de doze pregas que nascem na fita; avesso nos 120 de baixo; aberta por baixo do avental | `Hips`, `UpLeg`, `sec_saia_*` | 1 834 |
 | avental | `avental`, `avental_beirada` | folha medida em arco: cinco pregas que abrem até à barra; as duas barras de tear são tiras próprias, na malha e no atlas | os da saia, no mesmo sítio | 992 |
 | avental (fita) | `fita` | fita de 22, nó, duas asas e duas pontas de 180 e 165 | cintura; pontas com a saia | 872 |
 | sapatos | `sapato_*`, `meia_*` | casca do pé e sola; meia até sob a barra | `Leg`, `Foot`, `ToeBase` | 862 |

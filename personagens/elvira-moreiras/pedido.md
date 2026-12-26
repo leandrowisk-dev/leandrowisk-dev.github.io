@@ -22,3 +22,5 @@ Só adulta, sem sangue, sem sexualização, nenhum verde-água (cor do Venâncio
 - 2026-12-25: em pausa (o jogo ainda não a precisa). Pintura final rascunhada em `materiais.py`, por correr; próximo passo em `materiais.md`.
 - 2026-12-26: volta da pausa, a seguir ao Brás. Está na pintura.
 - 2026-12-26: pintura aprovada pelo Diretor, cheia e leve; variações por máscara. Vai ao Animador; o golpe pode acertar até aos 0,65 s para a pose armada durar 0,30 a 0,50 s.
+- 2026-12-26: sete ações entregues; o Diretor viu as folhas a 42°. Voltam ao Animador por duas coisas: a saia fura o avental na leve, e o braço esquerdo sobe para trás da cabeça depois do golpe.
+- Animações, segunda entrega: avental sem furos na morte, no ataque e na corrida; braço esquerdo abre para o lado e volta ao cabo no quadro 35. Conferido pelo Diretor na câmera do jogo. Fica como ponto menor o avesso escuro na barra da saia, de costas, no `attack` 18 e 19. Segue para o Revisor.

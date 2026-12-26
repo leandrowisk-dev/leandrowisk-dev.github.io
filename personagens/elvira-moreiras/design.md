@@ -15,7 +15,7 @@ ainda lá estivesse. A vassoura faz a linha entre ela e a rua.
 - **Proporção:** 1,58 m, ~7,2 cabeças, busto e anca de mulher de 42 anos, tapados por pano grosso.
 - **Assimetria:** vassoura do ombro esquerdo ao chão, à direita; ponta do lenço caída para um lado.
 
-| Parte, câmera a 52° | A 64 px | A 100 px | Se não aparecer |
+| Parte, câmera a 42° | A 64 px | A 100 px | Se não aparecer |
 |---|---|---|---|
 | Rodilha | anel de 15 × 13 px, buraco de 7 px | 23 × 20 px, buraco de 11 px | escurecer o fundo; nunca aumentar o anel |
 | Avental | 33 × 26 px | 51 × 40 px | clarear a crista |
@@ -140,49 +140,48 @@ Pés afastados 240, peso um pouco atrás, pescoço a prumo, cabeça 5° virada p
 Ocupa 0,94 m de lado e 510 à frente. O leque fica de frente para o inimigo.
 
 ## 8. Ações
-30 quadros por segundo; tempo do quadro q = (q - 1) / 30.
+30 quadros por segundo; tempo do quadro q = (q - 1) / 30. Câmera do jogo a 42°. Números das ações entregues; eventos, medidas e o que mudou face ao desenho em `animacao.md`.
 | Ação | Quadros | Segundos | Corpo | Vassoura |
 |---|---|---|---|---|
-| `idle-loop` | 80 | 2,63 | mãos que não param: duas varridelas curtas de 60, no 14 e no 26; no 48 a cabeça espreita 30° para a esquerda, sem o pescoço dobrar | molho no chão |
-| `walk-loop` | 27 | 0,87 | passo de 480, depressa, a direito; **a cabeça não sobe nem desce mais que 10** | na direita, molho no alto atrás do ombro: palma (-330, -80, 880) em s 700 |
-| `run-loop` | 19 | 0,60 | passo de 680, tronco 10°; a esquerda apanha o avental | na direita, molho para cima e para trás: palma (-300, -60, 900), ponta do cabo a (-260, -540, 260) |
-| `attack` | 42 | 1,37 | ver abaixo | |
-| `hit` | 14 | 0,43 | encolhe os ombros, vira a cara para a esquerda, recua um pé 120 e volta | sobe à frente da cara |
-| `alert` | 34 | 1,10 | ver abaixo | |
+| `idle-loop` | 80 | 2,63 | alerta, não varre: a cabeça espreita 34° para a esquerda do 14 ao 27 e 16° para a direita do 33 ao 47 | molho no chão; levanta-se 4 cm e bate a prumo no 52 a 54 |
+| `walk-loop` | 25 | 0,80 | passo depressa, a direito; a cabeça quase não sobe nem desce; a esquerda balança | na direita, molho no alto atrás do ombro: palma em s 700 |
+| `run-loop` | 19 | 0,60 | tronco inclinado, a esquerda a bombear de punho fechado | na direita, molho para cima e para trás |
+| `attack` | 46 | 1,50 | ver abaixo | |
+| `hit` | 15 | 0,47 | a cabeça e o peito vão para trás e para a esquerda; o pé direito recua 165 e volta | não a larga: sobe à frente do corpo |
+| `alert` | 37 | 1,20 | ver abaixo | |
 | `death` | 66 | 2,17 | ver abaixo | |
 
 Velocidade no jogo (calculada pelo passo): **1,11 m/s** a andar, **2,27 m/s** a correr. Em ciclo, nada passa de 600 à frente. Para fugir, o jogo usa o `run-loop`.
 
-### `attack`: a giesta na cara (acerto a 0,45 s, entre o 14 e o 15)
-| Quadros | O que acontece | Onde (centro do molho, s 1250) |
-|---|---|---|
-| 1–8 | o molho sai do chão e sobe à direita; o tronco roda 40° para a direita | (-850, -420, 1250) no 8 |
-| 9–10 | segura: aviso curto | |
-| 11–18 | passo de 140 com o pé direito; varre **da direita para a esquerda**, à altura do peito e da cara | |
-| **14–15** | **passa pela frente: (0, -1000, 1360)**; as pontas chegam a y -1235 | direita (172, -351, 1198); esquerda (282, 62, 1094); ponta do cabo (312, 175, 1066) |
-| 19–22 | acaba à esquerda | (700, -560, 1250) |
-| 23–42 | recolhe o pé e dá **dois passos curtos no lugar**, a recuar o tronco; molho no chão no 38 | |
+### `attack`: a giesta na cara (acerto no 20 = 0,63 s)
+| Quadros | O que acontece |
+|---|---|
+| 1–7 | o molho sai do chão e sobe à direita; a mão esquerda troca de pega na ponta do cabo; o pé direito recua 185 |
+| **8–16** | **armada, a carregar (0,23 a 0,50 s)**: molho no alto, atrás do ombro direito; a bacia baixa e recua, o tronco torce |
+| 17–19 | a bacia arranca, o pé direito entra um passo; a esquerda larga a ponta e abre para o lado, abaixo do ombro, como contrapeso |
+| **20** | **a giesta passa pela frente, à altura do peito e da cara** |
+| 21–25 | acaba à esquerda dela |
+| 26–46 | puxa a vassoura para a frente do corpo, recua em dois passos e volta à parada |
 
-O leque vai de chapa, com a largura a prumo: ocupa 380 de altura. O cabo passa a ~80 da cintura, à esquerda. Dano do 12 ao 17; cancelável do 23.
+Dano do 19 ao 21; cancelável até o 16 e do 30 em diante.
 
 ### `alert`: avisa a rua (pose forte no 13 = 0,40 s)
-1–5: a cabeça vira de uma vez; a rodilha salta 15 e assenta. 5–13: **ergue a vassoura a prumo, molho no alto, e leva a mão esquerda aberta ao canto da boca**, a gritar. No 13: direita (-380, -200, 1400) em s 620, fim do molho a z 2276, ponta do cabo a z 783;
-esquerda (70, -150, 1395). Segura até o 23, com duas sacudidelas no molho. De cima, o leque salta do chão para cima da cabeça.
-Dórdia ergue uma vela, com a palma para a frente; aqui é um leque de 380 e a mão está na boca.
+1–4: a cabeça vira de uma vez; a rodilha salta 15 e assenta. 3–9: a direita troca de pega. 9–13: **ergue a vassoura a prumo, molho no alto, e leva a mão esquerda aberta ao canto da boca**, a gritar. Segura até o 23, com duas sacudidelas no molho (16 e 20). 24–37: volta.
+De cima, o leque salta do chão para cima da cabeça. Dórdia ergue uma vela, com a palma para a frente; aqui é um leque de 380 e a mão está na boca.
 
 ### `death`: bate duas vezes
 | Quadros | O que acontece |
 |---|---|
-| 1–6 | o golpe apanha-a já a virar-se para fugir |
-| 7–20 | roda 40° para a esquerda; joelho esquerdo no chão no 20; a vassoura cai à direita no 24 |
-| 21–37 | anca esquerda no 26, ombro no 33, cabeça no 37, braço esquerdo estendido para lá da cabeça |
-| **22–50** | **a rodilha salta da cabeça no 22, bate no chão no 31, rola 350 até o 44 e tomba de chapa no 50**, ao lado dela |
-| 38–54 | a saia e o avental assentam em leque atrás dos joelhos dobrados |
+| 1–9 | a pancada dobra-a e roda-a para a esquerda; larga a vassoura (esquerda 2 a 6, direita 5 a 9) |
+| 10–20 | joelho esquerdo no chão no 17, direito no 20; a vassoura cai à frente e à direita, no chão no 19 |
+| 19–37 | tomba para a esquerda; braço esquerdo estendido para lá da cabeça |
+| **21–50** | **a rodilha salta da cabeça no 21, bate no chão no 31, rola até o 43 e tomba de chapa no 50**, à frente dela |
+| 24–38 | a saia assenta à volta das pernas dobradas |
 | 44 e 52 | **a mão esquerda, fechada, bate duas vezes no chão.** E para |
-| 58–66 | tudo parado |
+| 53–66 | tudo parado |
 
-**Repouso:** sobre o lado esquerdo, joelhos a 80°, braço estendido, punho fechado; o anel claro no chão, em (250, -650, 0). Ponto mais alto, a anca direita, z até 400. Martim cai para o mesmo lado, mas encolhido e estreito; Soeiro, tapado pela capa.
-Sem sangue. Ocupa 1,6 × 0,95 m, fora a vassoura.
+**Repouso:** sobre o lado esquerdo, joelhos dobrados, braço estendido, punho fechado; o anel claro no chão, em (233, -1041, 0). Martim cai para o mesmo lado, mas encolhido e estreito; Soeiro, tapado pela capa.
+Sem sangue.
 **Volumes rígidos ao deitar:** nenhum: o anel sai da cabeça. O laço do avental fica atrás, no ar.
 
 ## 9. Ossos extras e encaixes

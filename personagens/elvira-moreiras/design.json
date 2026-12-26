@@ -43,7 +43,7 @@
     "forma_base": "pera com um anel no alto",
     "elemento_marcante": "anel claro da rodilha, com o fundo escuro",
     "assimetria": "vassoura do ombro esquerdo ao chão, à direita",
-    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): anel ~15 × 13 px com buraco de ~7 px, avental ~33 × 26 px, leque ~22 × 16 px. O buraco do anel tem de se ver em cinza com as três cores de lenço"
+    "teste_silhueta": "a 42° de cima, na escala do jogo (11 mm por pixel; tamanhos calculados a partir dos medidos a 52° e 17 mm): anel ~23 × 17 px com buraco de ~11 px, avental ~51 × 48 px, leque ~34 × 28 px. O buraco do anel tem de se ver em cinza com as três cores de lenço"
   },
   "leitura_do_quarteto": {
     "garcia-barreiro": {"de_cima": "bloco claro com cúpula de ferro e risca em diagonal", "cor": "linho cru", "arma": "haste reta de 1,78 m a prumo, ao lado direito"},
@@ -240,25 +240,89 @@
   "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack", "hit", "death", "alert"],
   "acoes_fps": 30,
   "acoes": {
-    "idle-loop": {"quadros": 80, "segundos": 2.63, "loop": true, "corpo": "duas varridelas curtas de 60 mm, no 14 e no 26; no 48 a cabeça espreita 30 graus para a esquerda, pescoço a prumo"},
-    "walk-loop": {"quadros": 27, "segundos": 0.867, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 1.11, "corpo": "passo de 480 mm, depressa, a direito; a cabeça não varia mais de 10 mm em altura; vassoura na direita, molho no alto atrás do ombro"},
-    "run-loop": {"quadros": 19, "segundos": 0.6, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 2.27, "corpo": "passo de 680 mm, tronco 10 graus à frente; a esquerda apanha o avental; vassoura com o molho para cima e para trás. Serve para fugir"},
-    "attack": {"quadros": 42, "segundos": 1.37, "loop": false, "acerto": 14, "acerto_ate": 15, "acerto_s": 0.45, "janela_de_dano": [12, 17], "cancelavel_a_partir_de": 23, "alvo": "peito e cara, a 1,0 m à frente e 1,36 m de altura", "corpo": "1-8 o molho sobe à direita; 9-10 segura; 11-18 passo de 140 mm e varre da direita para a esquerda; à frente no 14-15; 19-22 acaba à esquerda; 23-42 recolhe e dá dois passos curtos no lugar, molho no chão no 38"},
-    "hit": {"quadros": 14, "segundos": 0.43, "loop": false, "corpo": "encolhe os ombros, vira a cara para a esquerda, recua um pé 120 mm e volta; a vassoura sobe à frente da cara"},
-    "alert": {"quadros": 34, "segundos": 1.1, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 13, "pose_forte_s": 0.4, "segura_ate": 23, "corpo": "ergue a vassoura a prumo, molho no alto, e grita com a mão esquerda aberta ao canto da boca; a rodilha salta 15 mm; duas sacudidelas no molho"},
-    "death": {"quadros": 66, "segundos": 2.17, "loop": false, "parado_a_partir_de": 58, "altura_maxima_em_repouso_mm": 400, "corpo": "1-6 o golpe apanha-a a virar-se; joelho esquerdo no 20, vassoura no chão no 24, anca no 26, ombro no 33, cabeça no 37, braço esquerdo estendido; a rodilha salta no 22, bate no 31, rola 350 mm até o 44 e tomba no 50; a mão esquerda, fechada, bate no chão no 44 e no 52. Sem sangue; termina sobre o lado esquerdo, joelhos a 80 graus, em 1,6 × 0,95 m"}
+    "idle-loop": {
+      "quadros": 80,
+      "segundos": 2.63,
+      "loop": true,
+      "corpo": "alerta, não varre: a cabeça espreita 34 graus para a esquerda do 14 ao 27 e 16 para a direita do 33 ao 47; a vassoura levanta-se 40 mm e bate a prumo do 52 ao 54"
+    },
+    "walk-loop": {
+      "quadros": 25,
+      "segundos": 0.8,
+      "loop": true,
+      "largura_max_m": 1.1,
+      "velocidade_no_jogo_m_s": 1.11,
+      "corpo": "depressa, a direito; a cabeça quase não sobe nem desce; vassoura na direita, molho no alto atrás do ombro; a esquerda balança"
+    },
+    "run-loop": {
+      "quadros": 19,
+      "segundos": 0.6,
+      "loop": true,
+      "largura_max_m": 1.1,
+      "velocidade_no_jogo_m_s": 2.27,
+      "corpo": "tronco à frente; a esquerda bombeia de punho fechado; vassoura com o molho para cima e para trás. Serve para fugir"
+    },
+    "attack": {
+      "quadros": 46,
+      "segundos": 1.5,
+      "loop": false,
+      "armada_de": 8,
+      "armada_ate": 16,
+      "acerto": 20,
+      "acerto_s": 0.633,
+      "janela_de_dano": [19, 21],
+      "cancelavel_ate": 16,
+      "cancelavel_a_partir_de": 30,
+      "corpo": "1-7 o molho sobe à direita e o pé direito recua 185 mm; 8-16 armada atrás do ombro, a carregar; 17-19 o pé direito entra; à frente no 20; 21-25 acaba à esquerda; 26-46 recolhe em dois passos"
+    },
+    "hit": {
+      "quadros": 15,
+      "segundos": 0.47,
+      "loop": false,
+      "maximo": [4, 5],
+      "corpo": "a cabeça e o peito vão para trás e para a esquerda, o pé direito recua 165 mm e volta; não larga a vassoura"
+    },
+    "alert": {
+      "quadros": 37,
+      "segundos": 1.2,
+      "loop": false,
+      "cabeca_vira_ate": 4,
+      "pose_forte": 13,
+      "pose_forte_s": 0.4,
+      "segura_ate": 23,
+      "corpo": "ergue a vassoura a prumo, molho no alto, e grita com a mão esquerda aberta ao canto da boca; a rodilha salta 15 mm; duas sacudidelas no molho"
+    },
+    "death": {
+      "quadros": 66,
+      "segundos": 2.17,
+      "loop": false,
+      "parado_a_partir_de": 53,
+      "corpo": "a pancada dobra-a para a esquerda; larga a vassoura (no chão no 19, à frente e à direita); joelhos no 17 e no 20; tomba até o 37, braço esquerdo estendido; a rodilha salta no 21, bate no 31, rola até o 43 e tomba no 50; a mão esquerda, fechada, bate no chão no 44 e no 52. Sem sangue; termina sobre o lado esquerdo, joelhos dobrados"
+    }
   },
   "acoes_alvos_mm": {
-    "walk-loop": {"palma_direita": [-330, -80, 880], "direcao_do_cabo_ao_molho": [-0.05, 0.35, 0.935]},
-    "run-loop": {"palma_direita": [-300, -60, 900], "direcao_do_cabo_ao_molho": [-0.05, 0.6, 0.8], "ponta_do_cabo": [-260, -540, 260]},
+    "walk-loop": {"quadro_1": {"palma_direita": [-348, -131, 1001], "fim_do_molho": [-364, 73, 1757], "ponta_do_cabo": [-307, -399, 347]}},
+    "run-loop": {"quadro_1": {"palma_direita": [-344, -145, 1019], "fim_do_molho": [-412, 163, 1736], "ponta_do_cabo": [-280, -517, 420]}},
     "attack": {
-      "quadro_8": {"centro_do_molho": [-850, -420, 1250], "tronco_para_a_direita_graus": 40},
-      "quadros_14_15": {"centro_do_molho": [0, -1000, 1360], "centro_do_molho_s": 1250, "palma_direita": [172, -351, 1198], "palma_esquerda": [282, 62, 1094], "ponta_do_cabo": [312, 175, 1066], "tronco_para_a_esquerda_graus": 35, "folga_do_cabo_a_cintura_min": 50},
-      "quadro_20": {"centro_do_molho": [700, -560, 1250]}
+      "quadro_12": {
+        "palma_direita": [-401, 31, 1321],
+        "palma_esquerda": [-151, -269, 1095],
+        "fim_do_molho": [-927, 579, 1856],
+        "ponta_do_cabo": [-111, -351, 1031]
+      },
+      "quadro_20": {"palma_direita": [231, -659, 1217], "fim_do_molho": [-52, -1498, 1499], "ponta_do_cabo": [396, -134, 1111]},
+      "quadro_22": {"palma_direita": [418, -627, 1117], "fim_do_molho": [536, -1547, 1181], "ponta_do_cabo": [311, -77, 1136]}
     },
-    "alert": {"quadro_13": {"palma_direita": [-380, -200, 1400], "fim_do_molho_z": 2276, "ponta_do_cabo_z": 783, "palma_esquerda": [70, -150, 1395]}},
-    "death": {"rodilha_em_repouso": [250, -650, 0]},
-    "notas": "Calculados com o alcance estimado de 533 mm e com o ombro já girado e avançado com o tronco. Se faltar alcance, aproxime as mãos no cabo; não estique o cotovelo além de 10 graus de dobra."
+    "alert": {
+      "quadro_13": {
+        "palma_direita": [-377, -241, 1403],
+        "palma_esquerda": [87, -105, 1432],
+        "fim_do_molho": [-379, -108, 2277],
+        "ponta_do_cabo": [-331, -363, 812]
+      }
+    },
+    "death": {"quadro_66": {"rodilha": [233, -1041, 32], "fim_do_molho": [-1579, -1968, 79], "ponta_do_cabo": [-592, -857, 15]}},
+    "notas": "Medidos nas ações entregues, na cheia: centro da mão, das pontas da vassoura e da rodilha."
   },
   "pose_apresentacao": {
     "mixamorig:Hips": [0, 0, 0],
