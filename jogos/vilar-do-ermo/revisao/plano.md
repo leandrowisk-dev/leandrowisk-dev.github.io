@@ -575,3 +575,4 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 
 ## Interface nova (usuário, 2026-12-26)
 "Totalmente confusa, muito feia, sem coerência, sem capricho e genérico." A atual foi feita pelos programadores e passa a provisória. O Designer de interface faz três direções visuais em `interface/`, só imagens; o usuário escolhe; depois a árvore livre já nasce no estilo escolhido e as outras telas são refeitas. Até lá, nenhuma tela nova além do necessário.
+**Usuário, 2026-12-26: "Use a estrutura do diablo 4".** Vale para a organização das telas e para a árvore. As três direções visuais mudam só o estilo; o desenho é nosso.
