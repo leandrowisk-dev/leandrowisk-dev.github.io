@@ -26,16 +26,16 @@
     },
     "animador": {
       "inicio": "2026-12-26T05:41:39+00:00",
-      "estado": "correcao",
-      "nota": "Avental no golpe"
+      "estado": "concluido",
+      "nota": "Avental assente; retoques",
+      "fim": "2026-12-26T08:27:39+00:00"
     },
     "revisor": {
-      "inicio": "2026-12-26T07:39:03+00:00",
-      "estado": "concluido",
-      "nota": "Rodada 1: corrigir o avental no golpe",
-      "fim": "2026-12-26T07:49:09+00:00"
+      "inicio": "2026-12-26T08:27:39+00:00",
+      "estado": "em_andamento",
+      "nota": "Rodada 2"
     }
   },
-  "atualizado": "2026-12-26T07:49:09+00:00",
+  "atualizado": "2026-12-26T08:27:39+00:00",
   "rodada": 2
 }

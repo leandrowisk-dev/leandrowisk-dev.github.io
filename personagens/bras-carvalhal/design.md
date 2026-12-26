@@ -154,8 +154,8 @@ Ocupa 0,91 m de lado, 320 à frente e 410 atrás.
 |---|---|---|---|---|
 | `idle-loop` | 84 | 2,77 | respira pelo ombro; do 34 ao 54 a esquerda larga o pau, puxa a correia do cesto no peito (120, -160, 1130) e volta | na direita, desce 40 |
 | `walk-loop` | 29 | 0,93 | passo de 520, tronco 10°; o cesto range de um lado para o outro 3° | a duas mãos |
-| `run-loop` | 21 | 0,67 | passo de 720, curto e pesado; o cesto salta 25; a esquerda segura a correia | na direita, inclinado 60°, encaixe para cima |
-| `attack` | 43 | 1,40 | ver abaixo | |
+| `run-loop` | 21 | 0,67 | passo de 720, curto e pesado; o cesto salta 25; a esquerda vai de punho fechado à frente do peito | na direita, inclinado 60°, encaixe para cima |
+| `attack` | 47 | 1,53 | ver abaixo | |
 | `hit` | 16 | 0,50 | **o cesto puxa-o para trás:** tronco 15° para trás no 4, um pé recua 140 no 7, volta no 16 | sobe à frente do peito |
 | `alert` | 34 | 1,10 | ver abaixo | |
 | `death` | 66 | 2,17 | ver abaixo | |
@@ -165,15 +165,14 @@ Velocidade no jogo (calculada pelo passo): **1,11 m/s** a andar, **2,16 m/s** a 
 ### `attack`: pancada de cima, de olhos quase fechados (acerto no 22 = 0,70 s; pose armada segura de 0,23 a 0,53 s; ver `animacao.md`)
 | Quadros | O que acontece | Onde |
 |---|---|---|
-| 1–6 | primeiro passo curto, 120 | |
-| 7–11 | segundo passo; o pau sobe **a prumo, à frente** | palma direita (-150, -330, 1330), encaixe a z ~2380 |
-| 12–14 | segura; encolhe o pescoço, aperta os olhos: é o aviso | |
-| 15–17 | tronco roda 30° para a direita e cai 12° à frente | |
-| **18** | **contato: encaixe em (-20, -1000, 1500)**, ombro ou cabeça | esquerda (-148, -498, 1239); direita (-233, -160, 1064); ponta lisa (-288, 57, 951) |
-| 19–23 | o pau ressalta 80; ele abre os olhos, surpreendido | |
-| 24–43 | recua para o lugar em dois passos; no 34 a esquerda ajeita a correia | |
+| 1–8 | recua o pé esquerdo e leva o pau, a duas mãos, por cima do ombro esquerdo | |
+| **8–17** | **pose armada: é o aviso.** Não congela: a bacia desce e recua 3 cm e o tronco torce mais. O avental fica pousado na coxa | no 17: direita (150, -215, 1215); esquerda (345, 11, 1466); encaixe (674, 392, 1890) |
+| 18–21 | o pé direito entra um passo de 470; o tronco destorce e cai à frente | |
+| **22** | **contato: encaixe em (43, -1373, 1495)**, ombro ou cabeça | direita (-250, -530, 945); esquerda (-141, -844, 1150); ponta lisa (-319, -331, 815) |
+| 23–28 | o pau ressalta | |
+| 28–47 | recua em dois passos (35 e 41) e volta à guarda | |
 
-**O pau nunca vai atrás da cabeça:** o cesto e as varas estão ali. É por isso que bate só com o braço e fraco. Passa a ~60 da anca direita. Dano do 17 ao 19; cancelável do 27.
+O pau passa por cima do ombro esquerdo, longe do cesto e das varas, que ficam do lado direito. Dano do 21 ao 23; cancelável até o 17 e do 30 em diante.
 
 ### `alert`: chama por alguém (pose forte no 13 = 0,40 s)
 1–5: a cabeça vira de uma vez; o cesto salta 30. 5–13: um pé atrás, **ergue o pau atravessado por cima da cabeça, a duas mãos, de boca aberta**, a pedir gente. Os olhos não largam o inimigo.
@@ -186,13 +185,13 @@ Garcia também atravessa a haste, mas ao peito, com 1,78 m e sem erguer os braç
 | 1–6 | o golpe entra; larga o pau com a esquerda |
 | 7–20 | dois passos para trás, puxado pelo peso; o pau cai à frente dele no 16 |
 | 21–26 | **cai sentado** no 24; a base do cesto bate no chão no 26 e segura-lhe as costas |
-| 27–38 | fica sentado contra o cesto, quieto, a olhar as mãos |
-| 39–52 | o cesto tomba para a direita e leva-o: ombro no 48, cabeça no 52 |
-| 58–66 | tudo parado |
+| 27–38 | fica sentado contra o cesto, a olhar as mãos; último suspiro, e a cabeça vai caindo |
+| 39–51 | o cesto tomba para a direita e leva-o: ombro no 48, cabeça no 51 |
+| 60–66 | tudo parado |
 
-**Repouso:** de lado, sobre o direito, com as pernas ainda dobradas como quem estava sentado e o cesto deitado atrás dele: uma cadeira tombada. Ponto mais alto, o ombro esquerdo, z até 430. Egas cai meio de costas, com a beca aberta;
+**Repouso:** de lado, sobre o direito, com as pernas ainda dobradas como quem estava sentado e o cesto deitado atrás dele: uma cadeira tombada. Ponto mais alto, o ombro esquerdo, z até 450. Egas cai meio de costas, com a beca aberta;
 Estêvão, esticado; Pero escorrega para a esquerda, sem nada atrás.
-Sem sangue. Ocupa 1,35 × 1,0 m; o pau fica até 0,7 m à frente.
+Sem sangue. Ocupa 1,45 × 1,06 m; o pau fica até 0,7 m à frente.
 **Volumes rígidos ao deitar:** a meia largura do cesto (170) é menor que a do ombro (~210): o cesto tomba 5° a mais e assenta. As cargas ficam dentro da largura do ombro. `sec_cesto` acerta o resto.
 
 ## 9. Ossos extras e encaixes

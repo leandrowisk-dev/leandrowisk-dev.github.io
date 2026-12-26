@@ -205,14 +205,25 @@ def montado(c, M, C):
         C.depois(c, M, C)
 
 
-def fim(c, C, nome, perna=.007, **kw):
-    """Remata uma ação que não é ciclo."""
+def folha_na_coxa(c, M, osso, coxa, w, solta=0.):
+    """A folha `osso` pousa na coxa: vira-se para onde a coxa aponta, `solta` graus mais caída. `w` (T,): 0 a 1.
+    Sem isto, com a bacia torcida e o pé preso, o cálculo que tapa a perna abre a folha para a frente quando a coxa foge para o lado."""
+    H, p = M[P + "Hips"], c.m.cab[osso]
+    d = vez(tr(H[:, :3, :3]) @ M[P + coxa + "UpLeg"][:, :3, :3], np.array([0, 0, -1.]))
+    R = A.slerp(M[osso][:, :3, :3], H[:, :3, :3] @ np.stack([A.rot(np.array([[solta, 0, 0]], float))[0] @ curto((0, 0, -1), x) for x in d]), w)
+    M[osso] = A.afim(R, A.apl(M[osso], p)[:, 0] - vez(R, np.broadcast_to(p, (len(R), 3))))
+
+
+def fim(c, C, nome, perna=.007, coxa=(), **kw):
+    """Remata uma ação que não é ciclo. `coxa`: folhas da saia que pousam na coxa, ver `folha_na_coxa`."""
     C._acao = True
     chega(c, C)
     LIVRE[nome] = {"Left": C["livreL"][:, 0].copy(), "Right": C["livreR"][:, 0].copy()}
     k = dict(entra=3, sai=4, sai_panos=6, entra_panos=3, humano=4, liso=9, lat=(-60, 90), solto=np.array([110., 14, 80]), dobra=48, largo="LR")
     k.update(kw)
     M, rel = c.acao(C, **k)
+    for x in () if RASCUNHO else coxa:
+        folha_na_coxa(c, M, *x)
     n = np.arange(C.T)
     avental_por_cima(c, M, peso=suave(0, 3, n) * (1 - suave(C.T - 1 - k["sai_panos"], C.T - 1, n)), perna=perna)
     return M, rel
@@ -277,7 +288,7 @@ def avental_por_cima(c, M, ciclo=False, peso=None, folga=.003, perna=.007, volta
     if RASCUNHO:
         return
     T, J, br = len(M[P + "Hips"]), 3, .25
-    w_ = np.ones(T) if peso is None else np.asarray(peso, float)
+    w_, pr = np.ones(T) if peso is None else np.asarray(peso, float), np.broadcast_to(perna, (T,))
     n, antes = J * 6, [r.max() for r in fura_avental(c, M)]
     base = {o: M[o].copy() for o in FRENTE}
     piv = np.stack([A.apl(base[o], c.m.cab[o])[:, 0] for o in FRENTE], 1)
@@ -326,7 +337,7 @@ def avental_por_cima(c, M, ciclo=False, peso=None, folga=.003, perna=.007, volta
                     Vp, Wp = (k @ m.V[ft[h[2]]])[None], (k @ m.W[ft[h[2]]])[None]
                     r = linha(m, io, Va, Wa, t, i, nn) - linha(m, io, Vp, Wp, t, 0, nn)
                     L.append(r), e.append(h[3] + .0005 + r @ x[t].ravel())
-                for V_, W_, X_, fo in ((Vt, Wt, Q[t], perna), (Va, Wa, A_[t], perna + .004)):
+                for V_, W_, X_, fo in ((Vt, Wt, Q[t], pr[t]), (Va, Wa, A_[t], pr[t] + .004)):
                     for i, q in enumerate(X_.tolist()):
                         h = calca[t].find_nearest(q, .040)
                         if h[0] is not None:
@@ -457,7 +468,7 @@ def correr(c):
     G = A.rot(np.c_[-3.5 * k(1, .14) + 2.0 * k(2, .30), z, z])
     C["arma_q"], C["arma_p"] = quat(G @ q0), p0 + np.c_[-.024 + .030 * k(1, .10), .026 * k(1, .10), -.014 * k(2, .28)]
     p, d, n = na_correia(c)
-    C["maoL"] = p + np.c_[z, z, .004 * k(2, .36)]
+    C["maoL"] = p + np.c_[z, -.044 - .012 * k(1, .05), .004 * k(2, .36) + .006 * k(1, .05)]       # o punho fechado 3 a 6 cm à frente do peito, a ir e vir com a perna direita
     C["dedL"], C["palL"], C["mao_deL"] = np.tile(d, (T, 1)), np.tile(n, (T, 1)), np.tile(np.array(PUNHO), (T, 1))
     C["livreL"] = C["mao_pesoL"] = np.ones((T, 1))
     _bacia_do_ciclo(c, C, faixa=(-.05, .02), boa=10, media=-.012, liso=.4)
@@ -492,7 +503,10 @@ def bater(c):
         (31.6, (-.258, -.430, .915), (.36, -.70, .62)), (35, (-.245, -.235, .930), (.62, -.30, .725)), (39, (-.232, -.240, .905), (.69, -.10, .715)), (43.5, None), (T, None))
     C.chaves("segue", (1, 1), (4, 0), (40, 0), (45, 1), (T, 1))
     C.chaves("cesR", (1, (0, 0, 0)), (2.5, (0, 0, 0)), (6.2, (5.5, 0, 0)), (18, (7.5, 0, 0)), (22, (0, 0, 0)), (T, (0, 0, 0)))      # deitado para trás, o cesto pende e não entra na túnica
-    return fim(c, C, "attack", perna=.001, liso=30, dobra=36)
+    q = np.arange(1, T + 1)
+    larga = 1 - suave(18, 22, q)                                                 # na pose armada o avental fica pousado na coxa direita; do 18 em diante a coxa sobe e leva-o
+    return fim(c, C, "attack", perna=.001 + .004 * suave(3, 7, q) * (1 - suave(18, 21, q)), liso=30, dobra=36,
+               coxa=[("sec_saia_FD", "Right", suave(3, 6, q) * larga, 6.), ("sec_saia_FE", "Left", suave(3, 6, q) * (1 - suave(8, 13, q)), 4.)])
 
 
 def apanhar(c):
@@ -749,6 +763,12 @@ def cair(c):
     for n in ("sp0", "sp1", "sp2"):
         C[n][:, 0] += 3.5 * bate
     C["cabeca"][:, 0] += 6 * np.interp(q, (1, 24, 27, 30, 33, T), (0, 0, 1, -.6, 0, 0))
+    # o último suspiro: os ombros sobem e largam, e a cabeça vai caindo sem ele a segurar; ao tombar, tudo volta ao caminho da queda
+    ar, cai = C.curva((1, 0), (28, 0), (32.5, 1), (38.5, -.6), (45, 0), (T, 0)), C.curva((1, 0), (30, 0), (41, 1), (48, 0), (T, 0))
+    C.soma("ombL", np.c_[0 * q, -7 * ar, 0 * q]), C.soma("ombR", np.c_[0 * q, 7 * ar, 0 * q])
+    peito = np.c_[-1.2 * ar, 0 * q, 0 * q]
+    C.soma("sp1", peito)
+    C.soma("pesc", np.c_[7 * cai - 1.5 * ar, 0 * q, 0 * q]), C.soma("cabeca", np.c_[11 * cai - 2 * ar, 0 * q, -5 * cai])
     c.assentar(C, CORPO_CHAO, 20, colar=52)
     # o pau escapa-lhe das mãos, cai deitado à frente e bate no 16
     f0, d0 = (-.420, -.830, .026), (.94, -.34, 0)
@@ -773,7 +793,14 @@ def cair(c):
                                    (50, dict(U=(.10, -.95, .25), dobra=40, mao=(-.88, .02, .105), ded=(-.55, -.83, 0.12), pal=(0, 0, -1), vira=1., cot=.050)), (54, dict(chao, mao=(-.88, .02, .084), ded=(-.55, -.83, 0.12), cot=.046)), (T, None)])}
     LIVRE["death"] = {"Left": (C["livreL"][:, 0] > 0) * 1.0, "Right": (C["livreR"][:, 0] > 0) * 1.0}
     C["cesR"] = np.c_[C.curva((1, 0), (1.8, 0), (4, 6), (7, 0), (T, 0)), np.zeros((T, 2))]
-    C.depois, C._acao = cesto_no_chao, True
+
+    def quieto(c, M, C):                                                         # o cesto está no chão: o suspiro mexe o peito, não a ele
+        com = C["sp1"]
+        C["sp1"] = com - peito
+        S0, C["sp1"] = c.K.tronco(C)[P + "Spine2"], com
+        M["sec_cesto"] = S0 @ np.linalg.inv(M[P + "Spine2"]) @ M["sec_cesto"]
+        cesto_no_chao(c, M, C)
+    C.depois, C._acao = quieto, True
     n = np.arange(T)
     M, rel = c.acao(C, entra=2, entra_panos=2, sai=-1, chao=.030, chao_pano=20, quieto=58, lat=(-60, 95), dobra=56, largo="", solto=np.array([110., 14, 80]), humano=2)
     if not RASCUNHO:

@@ -8,13 +8,13 @@ Malha, pesos, UV e imagens são os aprovados: posições, normais, UV, ossos, pe
 |---|---|---|---|---|---|
 | `idle-loop` | 1–84 | 2,77 | sim | 0 | meio passo atrás, o pau como carga; espreita quem manda do 10 ao 33 e do 57 ao 80; do 34 ao 54 a mão E larga o pau, puxa a correia do cesto (42) e volta |
 | `walk-loop` | 1–29 | 0,93 | sim | **1,11 m/s** | pé D apoia no 1, pé E no 15; pau a duas mãos; o cesto range |
-| `run-loop` | 1–21 | 0,67 | sim | **2,16 m/s** | pé D apoia no 1, pé E no 11; pau só na D, a E segura a correia; o cesto bate-lhe nas costas |
+| `run-loop` | 1–21 | 0,67 | sim | **2,16 m/s** | pé D apoia no 1, pé E no 11; pau só na D; a E, de punho fechado, vai e vem 2 a 4 cm à frente do peito; o cesto bate-lhe nas costas |
 | `attack` | 1–47 | 1,53 | não | 0 (pé D entra 47 cm e volta) | recua o pé E e leva o pau por cima do ombro esquerdo; arma no **8 (0,23 s)**; **segura do 8 ao 17 (0,23 a 0,53 s) a carregar**; o pé D entra e o pau bate de cima, em diagonal; **acerta no 22 (0,70 s)**; ressalta, recua em dois passos (28 a 41) |
 | `hit` | 1–16 | 0,50 | não | 0 (pé D recua 15 cm e volta) | o cesto puxa-o para trás, **máximo no 4 a 5 (0,10 a 0,13 s)**; não larga o pau |
 | `alert` | 1–34 | 1,10 | não | 0 | **a cabeça sobe para ti até o 4 (0,10 s)** e o cesto salta; ergue o pau atravessado por cima da cabeça, **pose no 13 (0,40 s)**; sacode-o duas vezes a chamar gente até o 22 (0,70 s); volta |
-| `death` | 1–66 | 2,17 | não, segure o fim | 0 | as mãos abrem (4 E, 5 D); dois passos para trás; o pau cai à frente, **no chão no 16**; **sentado contra o cesto no 24 (0,77 s)**, a olhar as mãos; o cesto tomba para a direita dele do 41 em diante; **deitado de lado no 51 (1,67 s)**; parado do 60 em diante |
+| `death` | 1–66 | 2,17 | não, segure o fim | 0 | as mãos abrem (4 E, 5 D); dois passos para trás; o pau cai à frente, **no chão no 16**; **sentado contra o cesto no 24 (0,77 s)**, a olhar as mãos: **último suspiro** nos ombros (sobe até o 32, larga até o 38) e a cabeça vai caindo do 30 ao 41; o cesto tomba para a direita dele do 41 em diante; **deitado de lado no 51 (1,67 s)**; parado do 60 em diante |
 
-- **Aviso do `attack`:** a pose armada dura 0,30 s, com o cesto a aparecer do lado direito e o pau alto do esquerdo; a cara fica à vista de frente, porque o antebraço esquerdo não passa à frente dela. Não congela: a bacia desce 3 cm e recua 3, o tronco torce mais e a ponta do pau recua 28 cm. Contra o quadro 1, a 42°, na leve, o contorno muda 58 a 67% de frente, 58 a 76% dos lados e 65 a 77% de costas. Para segurar mais, pare no **13 (0,40 s)**.
+- **Aviso do `attack`:** a pose armada dura 0,30 s, com o cesto a aparecer do lado direito e o pau alto do esquerdo; a cara fica à vista de frente, porque o antebraço esquerdo não passa à frente dela. Não congela: a bacia desce 3 cm e recua 3, o tronco torce mais e a ponta do pau recua 28 cm. O avental fica pousado na coxa direita: a barra da frente sobe 1 cm do 8 ao 17. Contra o quadro 1, a 42°, na leve, o contorno muda 58 a 66% de frente, 58 a 77% dos lados e 64 a 76% de costas. Para segurar mais, pare no **13 (0,40 s)**.
 - **Dano do `attack`:** quadros **21 a 23 (0,67 a 0,73 s)**. A ponta do pau chega a **1,37 m à frente no 22**, a 1,50 m de altura, e a 1,42 m no 23, a 1,37 m; no 21 ainda vai a 1,13 m, a 1,86 m de altura. A bacia avança 40 cm do 17 ao 22. Cancelável até o 17 (ainda não bateu) e do 30 em diante.
 - **`hit`:** a 42°, na leve, muda 33% de frente, 68 e 57% de lado, 34% de costas, 42% na diagonal, com o máximo do 4 ao 6. A cabeça anda 26 cm.
 - **`alert`:** 48% de frente, 60% de lado, 65% de costas. O pau fica atravessado por cima da cabeça; no golpe, sobe de lado e desce. Do 22 em diante pode emendar em `run-loop`, com mistura de 0,15 s.
@@ -41,12 +41,12 @@ Pior quadro, em mm, cheia / leve.
 | `idle-loop` | 0,0 | 0,1 / 0,7 | não | 0,0 |
 | `walk-loop` | 0,1 / 0,3 | 0,1 / 0,8 | não | 0,0 |
 | `run-loop` | 0,0 / 0,6 | 0,1 / 0,2 | não | 0,0 |
-| `attack` | 1,1 / 1,6 | 0,4 / 1,9 | cesto na túnica 2 / 0 (17) | 0,0 nas duas pontas |
+| `attack` | 1,1 / 1,8 | 0,4 / 1,9 | cesto na túnica 2 / 0 (17) | 0,0 nas duas pontas |
 | `hit` | 1,5 | 0,3 / 1,4 | cesto na túnica 6 / 0 (6) | 0,0 nas duas pontas |
 | `alert` | 0,0 / 0,1 | 0,4 / 0,9 | cesto na túnica 3 / 0 (17) | 0,0 nas duas pontas |
-| `death` | — | 0,1 / 1,3 até largar | cesto na túnica 22 / 7, sentado em cima dela (29) | 0,0 no começo |
+| `death` | — | 0,1 / 1,3 até largar | cesto na túnica 22 / 6, sentado em cima dela (29) | 0,0 no começo |
 
-Os raios não tocam na cabeça nem no cabelo em quadro nenhum, e o pau não entra no corpo nem na roupa. A mão E, fechada na correia, aperta a túnica até 9 / 5 no `idle-loop` e 11 / 8 no `run-loop`. Fora da `death`, nada desce abaixo do chão.
+Os raios não tocam na cabeça nem no cabelo em quadro nenhum, e o pau não entra no corpo nem na roupa. A mão E, fechada na correia, aperta a túnica até 9 / 5 no `idle-loop`; no `run-loop` passa 22 a 42 à frente do peito. Fora da `death`, nada desce abaixo do chão.
 
 Passo por quadro (mm, entre parênteses o quadro):
 
@@ -62,7 +62,7 @@ Passo por quadro (mm, entre parênteses o quadro):
 Pouso no fim da `death` (mm entre o chão e o ponto mais baixo, na leve): cabeça 23, cabelo 10, mão E 2, mão D 0, tronco 24, perna D 8, pé D 1, cesto 2, raios 25, pau 0, bainha 5, avental −4. A perna esquerda pousa em cima da direita: por isso fica a 139. Ao tombar, a mão D roça o chão 13 no 46, e um canto do avental entra até 29 / 32 no 49.
 
 Braços (`comum/bracos.py`): ombro, cotovelo e punho dentro do alcance humano em todos os quadros das sete ações, e nenhuma junta muda de giro mais de 30° entre quadros vizinhos.
-As mãos ficam sempre a 250 mm (direita) e 640 mm (esquerda) da ponta lisa. Só largam no `idle-loop` (E, 34 a 54), no `run-loop` (E, na correia) e na `death`.
+As mãos ficam sempre a 250 mm (direita) e 640 mm (esquerda) da ponta lisa. Só largam no `idle-loop` (E, 34 a 54), no `run-loop` (E, punho livre) e na `death`.
 
 ## Fraco ou simplificado
 - **`idle-loop`:** o puxão da correia mal se vê de costas e de frente: a mão passa por trás do pau.
@@ -70,12 +70,13 @@ As mãos ficam sempre a 250 mm (direita) e 640 mm (esquerda) da ponta lisa. Só 
 - **`attack`, a 45° do lado esquerdo dele:** o pau passa à frente da cara num só quadro (19), a caminho do golpe.
 - **`alert`, a 45° do lado esquerdo dele:** o antebraço tapa meia cara enquanto segura o pau no alto. De frente e do outro lado vê-se.
 - **Avental e túnica:** têm pesos um pouco diferentes, e quando uma folha da saia abria mais a túnica furava-o. As folhas acertam-se entre si, quadro a quadro (`avental_por_cima`). Sobram pontos de poucos milímetros na bainha, na leve, no 22 e no 23 do `attack`; no jogo são menos de um pixel.
+- **Avental na pose armada do `attack`:** com a bacia torcida e o pé preso, o cálculo que tapa a perna levantava a folha direita sozinha. Do 3 ao 22, as folhas da frente viram-se para onde aponta a coxa (`folha_na_coxa`), 4 a 6° mais caídas. Medido do 8 ao 17, cheia / leve: barra da frente 600 a 620 / 598 a 618 mm do chão, folha direita sempre abaixo da coxa, folga da barra à coxa até 129 / 111 mm, perna fora do pano 0 / 0, túnica por cima do avental 0,1 / 2,9.
 - **`death`, saia:** vai com as coxas até ele se sentar; ao tombar, a folha de trás cai para o chão com o peso até encostar na perna (`pano_deitado`). É um pouso calculado, não uma simulação. A borda do avental fica 2 a 3 cm levantada junto à barriga.
 - **`death`, pau:** o voo é um arco até o ponto de repouso, não uma simulação de choque.
 - **Saia:** com uma folha por lado não dobra no joelho; de lado, a frente fica lisa por cima da coxa na corrida e no golpe.
 - **Dentro do cesto** é escuro, e o fundo dele vê-se quando está deitado: é o modelo aprovado.
 - Não há osso de olho: o olhar é a cabeça.
-- **Diferenças para o `design.md`:** o design fala de câmera a 52° e de acerto no 18 (0,57 s). A câmera do jogo é a 42°, e o acerto passou para 0,70 s para a pose armada durar 0,30 s. A pose `arma` de lá tapava a cara com o antebraço; aqui arma por cima do ombro esquerdo.
+- **Diferenças para o design:** a pose `arma` do Modelador tapava a cara com o antebraço; aqui arma por cima do ombro esquerdo. No `run-loop`, a esquerda deixou de segurar a correia: encostada ao peito, a mão parecia colada à barriga. Os números das ações no `design.json` e no `design.md` são os entregues.
 
 ## Ossos extras
 

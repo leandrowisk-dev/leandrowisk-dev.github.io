@@ -44,7 +44,7 @@
     "forma_base": "quadrado atrás de um homem magro",
     "elemento_marcante": "boca quadrada e escura do cesto atrás da cabeça descoberta, com varas claras a sair",
     "assimetria": "pau em diagonal da anca direita ao ombro esquerdo; varas a tombar para a direita",
-    "teste_silhueta": "a 52° de cima, na escala do grupo (17 mm por pixel): boca do cesto ~20 × 13 px, cabeça ~10 × 12 px, avental ~25 × 17 px, pau ~58 × 3 px. Em cinza, a boca escura tem de separar a cabeça das varas"
+    "teste_silhueta": "a 42° de cima, na escala do grupo (17 mm por pixel): boca do cesto ~20 × 13 px, cabeça ~10 × 12 px, avental ~25 × 17 px, pau ~58 × 3 px. Em cinza, a boca escura tem de separar a cabeça das varas"
   },
   "leitura_do_quarteto": {
     "garcia-barreiro": {"de_cima": "bloco claro com cúpula de ferro e risca em diagonal", "cor": "linho cru", "arma": "haste reta de 1,78 m a prumo, ao lado direito"},
@@ -270,17 +270,17 @@
   "acoes": {
     "idle-loop": {"quadros": 84, "segundos": 2.77, "loop": true, "corpo": "respira pelo ombro; do 34 ao 54 a esquerda larga o pau, puxa a correia do cesto e volta"},
     "walk-loop": {"quadros": 29, "segundos": 0.933, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 1.11, "corpo": "passo de 520 mm, tronco 10 graus à frente, pau a duas mãos; o cesto balança 3 graus"},
-    "run-loop": {"quadros": 21, "segundos": 0.667, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 2.16, "corpo": "passo de 720 mm, curto e pesado; o cesto salta 25 mm; a esquerda segura a correia; pau na direita, inclinado 60 graus"},
-    "attack": {"quadros": 43, "segundos": 1.4, "loop": false, "acerto": 18, "acerto_s": 0.567, "janela_de_dano": [17, 19], "cancelavel_a_partir_de": 27, "alvo": "ombro ou cabeça, a 1,0 m à frente e 1,50 m de altura", "corpo": "1-11 dois passos curtos de 120 mm, o pau sobe a prumo à frente; 12-14 segura e aperta os olhos; 15-18 desce; 19-23 ressalta 80 mm e abre os olhos; 24-43 recua para o lugar, ajeita a correia no 34. O pau nunca vai atrás da cabeça"},
+    "run-loop": {"quadros": 21, "segundos": 0.667, "loop": true, "largura_max_m": 1.1, "velocidade_no_jogo_m_s": 2.16, "corpo": "passo de 720 mm, curto e pesado; o cesto salta 25 mm; a esquerda vai de punho fechado à frente do peito; pau na direita, inclinado 60 graus"},
+    "attack": {"quadros": 47, "segundos": 1.53, "loop": false, "pose_armada": [8, 17], "pose_armada_s": [0.233, 0.533], "acerto": 22, "acerto_s": 0.7, "janela_de_dano": [21, 23], "cancelavel_ate": 17, "cancelavel_a_partir_de": 30, "alvo": "ombro ou cabeça, a 1,37 m à frente e 1,50 m de altura", "corpo": "1-8 recua o pé esquerdo e leva o pau por cima do ombro esquerdo; 8-17 segura a carregar, avental pousado na coxa; 18-22 o pé direito entra 470 mm e o pau bate de cima, em diagonal; 23-28 ressalta; 28-41 recua em dois passos"},
     "hit": {"quadros": 16, "segundos": 0.5, "loop": false, "corpo": "o cesto puxa-o para trás: tronco 15 graus no 4, um pé recua 140 mm no 7, volta no 16"},
-    "alert": {"quadros": 34, "segundos": 1.1, "loop": false, "cabeca_vira_ate": 5, "pose_forte": 13, "pose_forte_s": 0.4, "segura_ate": 22, "largura_max_m": 1.35, "corpo": "um pé atrás; ergue o pau atravessado por cima da cabeça, a duas mãos, de boca aberta, a chamar gente; o cesto salta 30 mm"},
-    "death": {"quadros": 66, "segundos": 2.17, "loop": false, "parado_a_partir_de": 58, "altura_maxima_em_repouso_mm": 430, "corpo": "1-6 larga o pau com a esquerda; 7-20 dois passos para trás, o pau cai à frente no 16; sentado no 24, base do cesto no chão no 26; 27-38 fica sentado contra o cesto; 39-52 o cesto tomba para a direita e leva-o, ombro no 48, cabeça no 52. Sem sangue; termina sobre o lado direito, pernas dobradas, cesto deitado atrás, em 1,35 × 1,0 m"}
+    "alert": {"quadros": 34, "segundos": 1.1, "loop": false, "cabeca_vira_ate": 4, "pose_forte": 13, "pose_forte_s": 0.4, "segura_ate": 22, "largura_max_m": 1.35, "corpo": "um pé atrás; ergue o pau atravessado por cima da cabeça, a duas mãos, de boca aberta, a chamar gente; o cesto salta 30 mm"},
+    "death": {"quadros": 66, "segundos": 2.17, "loop": false, "parado_a_partir_de": 60, "altura_maxima_em_repouso_mm": 450, "corpo": "1-6 larga o pau com a esquerda; 7-20 dois passos para trás, o pau cai à frente no 16; sentado no 24, base do cesto no chão no 26; 27-38 fica sentado contra o cesto, último suspiro e a cabeça a cair; 39-51 o cesto tomba para a direita e leva-o, ombro no 48, cabeça no 51. Sem sangue; termina sobre o lado direito, pernas dobradas, cesto deitado atrás, em 1,45 × 1,06 m"}
   },
   "acoes_alvos_mm": {
     "idle-loop": {"quadro_44": {"palma_esquerda_na_correia": [120, -160, 1130]}},
     "attack": {
-      "quadro_12": {"palma_direita": [-150, -330, 1330], "encaixe_z": 2380},
-      "quadro_18": {"encaixe": [-20, -1000, 1500], "palma_esquerda": [-148, -498, 1239], "palma_direita": [-233, -160, 1064], "ponta_lisa": [-288, 57, 951], "direcao": [0.22, -0.866, 0.45], "tronco_para_a_direita_graus": 30, "tronco_a_frente_graus": 12, "folga_a_anca_min": 40}
+      "quadro_17": {"encaixe": [674, 392, 1890], "palma_esquerda": [345, 11, 1466], "palma_direita": [150, -215, 1215], "ponta_lisa": [27, -358, 1056]},
+      "quadro_22": {"encaixe": [43, -1373, 1495], "palma_esquerda": [-141, -844, 1150], "palma_direita": [-250, -530, 945], "ponta_lisa": [-319, -331, 815], "direcao": [0.28, -0.805, 0.525]}
     },
     "alert": {"quadro_13": {"palma_direita": [-195, -180, 1720], "palma_esquerda": [195, -200, 1760], "pontas_x": [-445, 855]}},
     "notas": "Calculados com o alcance estimado de 583 mm e com o ombro já girado e avançado com o tronco. Se faltar alcance, aumente o passo; não estique o cotovelo além de 10 graus de dobra."
