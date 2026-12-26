@@ -576,3 +576,15 @@ Tamanho P, M ou G: estimativa de trabalho, não prazo. Quem faz: **D** eu, **P**
 ## Interface nova (usuário, 2026-12-26)
 "Totalmente confusa, muito feia, sem coerência, sem capricho e genérico." A atual foi feita pelos programadores e passa a provisória. O Designer de interface faz três direções visuais em `interface/`, só imagens; o usuário escolhe; depois a árvore livre já nasce no estilo escolhido e as outras telas são refeitas. Até lá, nenhuma tela nova além do necessário.
 **Usuário, 2026-12-26: "Use a estrutura do diablo 4".** Vale para a organização das telas e para a árvore. As três direções visuais mudam só o estilo; o desenho é nosso.
+
+## Visão do usuário (2026-12-26): MMORPG de mundo aberto sem fim
+"Um MMORPG de mundo aberto sem fim, com várias futuras expansões, novas classes, inimigos, ambientes e equipamentos; o jogador tem que ter o que fazer, se divertir, enfrentar hordas de inimigos, assim como no Diablo e no PoE."
+
+**O que contradiz isto hoje, e muda:**
+1. **Horda.** O teto de 8 inimigos em cena não é horda. Alvo: 40 comuns em cena, 60 no pico, com elites no meio. Prova técnica em `horda/`, antes de mexer no jogo.
+2. **Sem fim.** A atividade que se repete com degraus infinitos (Masmorra de Pesadelo, Maré dos mortos em ondas) sobe na ordem: vem antes da resistência completa e do Tormento inteiro.
+3. **Expansões.** Classe, região, inimigo e atividade entram por dados. Cada etapa nova tira pelo menos uma prisão de código da lista de `expansao.md`.
+4. **Jogar com outros.** Primeiro o jogo sozinho sem fim; depois grupo de 2 a 4; depois mundo partilhado com várias pessoas. Precisa de servidor pago: só se decide com o usuário. O código novo separa sempre o dono (herói, exército, prêmio).
+
+**Ordem nova:** Gravar no vale → **horda** → árvore livre com a interface nova → **atividade sem fim** → dificuldade afinada para a horda → 2v, B4, resistência, primeira classe nova e primeira região nova.
+A afinação do Normal passa para depois da horda, porque a horda muda toda a conta.

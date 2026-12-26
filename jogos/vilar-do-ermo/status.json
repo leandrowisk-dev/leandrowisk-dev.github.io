@@ -1,9 +1,9 @@
 {
   "etapas": {
     "diretor": {
-      "inicio": "2026-12-26T23:07:01+00:00",
+      "inicio": "2026-12-26T23:15:14+00:00",
       "estado": "em_andamento",
-      "nota": "Builds prontas saem; pesquisa de Diablo 4 e Path of Exile 2 feita"
+      "nota": "Plano refeito: hordas, fim de jogo sem fim, expansões"
     },
     "designer": {
       "inicio": "2026-12-26T23:07:01+00:00",
@@ -16,9 +16,9 @@
       "nota": "Gravar poderes no vale, aba Frio e anel do Apagar"
     },
     "combate": {
-      "inicio": "2026-12-26T02:21:38+00:00",
-      "estado": "pendente",
-      "nota": "A seguir: deixar o Normal mais difícil"
+      "inicio": "2026-12-26T23:15:14+00:00",
+      "estado": "em_andamento",
+      "nota": "Estudando como pôr hordas de 40 a 60 inimigos na tela"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -50,5 +50,5 @@
       "nota": "Interface nova: três estilos para você escolher"
     }
   },
-  "atualizado": "2026-12-26T23:07:58+00:00"
+  "atualizado": "2026-12-26T23:15:14+00:00"
 }
