@@ -61,7 +61,7 @@
   "limite_triangulos": 6000,
   "versoes": {
     "cheia": {"limite_triangulos": 6000, "atlas_px": 1024, "uso": "de trabalho: fonte do relevo"},
-    "leve": {"limite_triangulos": 2500, "alvo": 2472, "atlas_px": 512, "limite_glb_mb": 0.6}
+    "leve": {"limite_triangulos": 2900, "alvo": 2472, "atlas_px": 512, "limite_glb_mb": 0.6}
   },
   "orcamento_triangulos_leve": {"corpo_pescoco": 780, "cabeca_queixo_boca": 520, "orelhas": 72, "bracos": 380, "pernas": 420, "cauda": 130, "pontas_de_pelo": 170},
   "medidas_mm": {

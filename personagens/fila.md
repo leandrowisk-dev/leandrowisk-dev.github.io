@@ -14,7 +14,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 5 | Marinha Carreira, a Corredeira | modelo pronto; pintada; em animação |
 | 6 | Três pessoas do mosteiro: mercador, ferreiro e quem dá as missões, no corpo do lacaio | modelos e animações prontos; em revisão |
 | 7 | Armadura com pano próprio: Manto de Finados (A), manto comprido e capuz alto, um visual só | modelo pronto; falta o braço na esquiva e a revisão |
-| 8 | Lobo | modelo aceite; retoque das patas, depois animação |
+| 8 | Lobo | modelo pronto; em animação |
 | 9 | Gralha | desenhada |
 | 10 | Armadura Da Cova, um visual só | conceito aprovado pelo usuário; modelo depois dos de cima |
 | 11 | Livro proibido: segurar aberto (parado, andar, correr, `dash`, `hit`, `death`) e os golpes `book_*` | modelo pronto; ações num lote só, com o beber de mão direita, depois do lobo e da gralha (combinado com o Estúdio de Jogos: entra na etapa 4 do jogo) |
