@@ -150,14 +150,14 @@ def preparar(c):
     c["col_braco"] = braco
 
 
-def romeira(c, mat, pregas, sem, barra=1.235, beiras="ed"):
-    """Capa curta por cima da mozeta, aberta à frente."""
+def romeira(c, mat, pregas, sem, barra=1.235, beiras="ed", desce=0.0):
+    """Capa curta por cima da mozeta, aberta à frente. `desce`: quanto a barra baixa mais à frente (kits/manto.py)."""
     n, k = 120, 420
     t, a = np.linspace(0, 1, n)[:, None], np.linspace(3, 357, k)[None]
     z, A, bf, bt, cy = tab(t, (0, 1.455, .150, .120, .110, -.140), (.22, 1.435, .205, .165, .155, -.110), (.50, 1.375, .272, .215, .205, -.075),
                            (.78, 1.300, .298, .245, .238, -.050), (1, barra, .306, .255, .262, -.045))
     g = np.radians(a)
-    z = z - .080 * sd(.2, .9, np.cos(g)) * (1 - t) ** 1.5
+    z = z - .080 * sd(.2, .9, np.cos(g)) * (1 - t) ** 1.5 - desce * sd(-.3, .6, np.cos(g)) * t ** 2
     h, l_ = prega(a / 360, 1.3 + 0 * t, pregas, sem, .05)
     am = tab(t, (0, 3), (.4, 9), (1, 19))[0] / 1000 * (.45 + .55 * sd(-.2, .5, -np.cos(g)))
     s, co = np.sin(g + l_ * am * 1.4), np.cos(g + l_ * am * 1.4)

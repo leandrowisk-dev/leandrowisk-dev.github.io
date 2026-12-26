@@ -506,3 +506,47 @@ Com a mão esquerda fora dali, fechada só toca na saia no quadro 5, e o colete 
 Quem limita é a mozeta e o colete, do lado de dentro, e a mozeta outra vez com o ombro todo para fora e a tábua aberta. A pena do tinteiro só conta com o antebraço
 para baixo (-60) e para dentro: 52 fechada e 9 aberta aos 45. O livro nunca é o mais próximo. A pose do golpe pedida no desenho (braço à frente, à altura do peito) cabe com folga de 100 a 140.
 O pano não foi simulado nestas poses: medir outra vez a ação feita.
+
+## Manto de Finados (`<encaixe>_manto_t1`)
+A armadura A da prancha `conceitos/manto_1_formas.png`: cinco peças por cima do `corpo.glb` de hoje, **um visual só**, sem níveis nem imagens em `niveis/`. Sem corpo, osso
+nem ação novos. Lado a lado com a prancha (moldura clara): `conceitos/manto_2_modelo.png`.
+
+```
+python3 kits/manto.py --trab <pasta> --formas   # superfícies, pesos e malhas
+python3 kits/manto.py --trab <pasta> --pintar   # imagens
+python3 kits/manto.py --trab <pasta> --gravar   # glb/ e glb_leve/
+python3 kits/manto.py --trab <pasta> --folha    # conceitos/manto_2_modelo.png
+```
+
+| Peça | O que é | Cheia (triângulos, imagem, peso) | Leve (triângulos, imagem, peso) | Teto da leve |
+|---|---|---|---|---|
+| `cabeca_manto_t1` | capuz em arco, armação, escrita acesa, fundo preto e gola preta | 5 024, 1024, 497 KB | 1 728, 512, 145 KB | 1 850 |
+| `peito_manto_t1` | manto, romeira, fecho das mãos, sete vértebras | 11 660, 2048, 1 967 KB | 4 226, 512, 259 KB | 4 950 |
+| `bracos_manto_t1` | dois punhos | 3 424, 1024, 472 KB | 1 024, 256, 91 KB | 1 150 |
+| `pernas_manto_t1` | duas abas sobre a saia | 3 072, 1024, 443 KB | 992, 256, 81 KB | 1 050 |
+| `pes_manto_t1` | botas pretas de biqueira de ferro | 1 920, 512, 146 KB | 720, 256, 69 KB | 850 |
+| soma | | 25 100 | 8 690, 645 KB | 9 850 |
+
+Conjunto leve com o corpo (16 250) e a arma mais pesada (3 898): **28 838** de 30 000, 7 desenhos.
+
+**Como é feito.** As funções da prancha são chamadas tal e qual e as superfícies ficam guardadas em grade. Cada ponto recebe, na pose parada, o peso do pano que tem por baixo e
+volta à T-pose pela conta inversa. Cheia e leve são linhas e colunas da mesma grade, com o mesmo UV. O capuz é rígido na cabeça e passa para a romeira na nuca; o manto leva
+pouco peso dos braços, e atrás do ombro direito a romeira leva ainda menos, para não abrir em bico quando os braços sobem.
+
+**Luz.** Só a escrita do arco acende: a imagem já traz a cor, com força **1,5**. Não multiplicar pela `#3DFFC4`.
+
+**Outras peças por cima e por baixo** (vistas só paradas): as cabeças 1 a 6 e a Do Claustro (`t1b`) assentam bem em cima do `peito_manto_t1`. O `cabeca_manto_t1` também fecha
+sobre os peitos `t1`, `t3`, `t6` e `t1b`.
+
+**Folgas das armas** (leve, a cada 0,05 s, todas as ações):
+
+| Arma | Capuz | Manto e abas |
+|---|---|---|
+| castiçal (`arma_t2`) | entra 28 mm na `dash` (6 instantes) e até 6 na `run-loop` (3); entra 26 a 46 em `pit` (8), `shroud` (8) e `attack_blade` (2); 20 na `death`, 13 na `drink_run`, 8 na `snuff` | a haste toca a beira direita ou a aba em 23 das 34 ações: 0 a 11 mm nos piores instantes medidos, 22 na `summon` e 56 na `attack` (um instante, 0,75 s) |
+| Foice, nas ações em que vale | livre a 12 mm ou mais, salvo um toque na `run-loop` | roça a beira direita, 0 a 3 mm nos piores instantes vistos |
+| Varinha, nas ações em que vale | nunca, 59 mm ou mais | nunca, 13 mm ou mais |
+| Grimório | na `run_light-loop` o livro entra na boca do capuz (até 63 mm) | livre nos três ciclos `*_light` |
+
+Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma.
+
+**O que falta à animação, não à peça:** na `dash` o braço esquerdo passa para trás e a manga atravessa o lado do manto cerca de um terço de segundo; na `death` o arco entra 140 mm no chão.

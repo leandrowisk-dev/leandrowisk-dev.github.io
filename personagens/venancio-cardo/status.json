@@ -30,10 +30,10 @@
       "fim": "2026-12-25T20:22:28+00:00"
     },
     "props": {
-      "inicio": "2026-12-25T13:59:22+00:00",
+      "inicio": "2026-12-25T21:13:59+00:00",
       "estado": "concluido",
-      "nota": "Varinha, Livro proibido e frasco prontos; conceito da armadura de manto em curso",
-      "fim": "2026-12-25T19:53:39+00:00"
+      "nota": "Manto de Finados modelado, fiel à prancha escolhida",
+      "fim": "2026-12-26T00:37:53+00:00"
     },
     "materiais": {
       "inicio": "2026-12-22T15:30:56+00:00",
@@ -42,9 +42,9 @@
       "fim": "2026-12-22T17:07:01+00:00"
     },
     "animador": {
-      "inicio": "2026-12-25T16:22:42+00:00",
-      "estado": "correcao",
-      "nota": "Refazendo o braço nos tiros da varinha e no beber a correr"
+      "inicio": "2026-12-26T00:37:53+00:00",
+      "estado": "em_andamento",
+      "nota": "Esquiva: braço esquerdo sem atravessar o manto"
     },
     "aprovacao": {
       "inicio": "2026-12-22T18:13:26+00:00",
@@ -52,6 +52,6 @@
       "nota": "Versão completa aprovada; espera a leve"
     }
   },
-  "atualizado": "2026-12-25T20:22:28+00:00",
+  "atualizado": "2026-12-26T00:37:53+00:00",
   "rodada": 16
 }
