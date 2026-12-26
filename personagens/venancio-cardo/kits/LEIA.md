@@ -544,9 +544,9 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 | Arma | Capuz | Manto e abas |
 |---|---|---|
 | compridas (`arma_t0`, `t1`, `t2`, `t3`, `t6`), em `pit` e `shroud` | livres, a 24 mm ou mais (a cada meio quadro) | livres |
-| compridas, nas outras 27 ações (fora `*_light` e `wand_*`). Os mm são o desvio na horizontal que as poria de fora, não a fundura | atravessam em `drink_run`: 50 mm (`t6`: 25), 2 instantes; `attack_blade`: 95 a `t2`, 90 a `t6`, 50 a `t3`, 35 a `t0`, 10 a `t1`, 1 a 3 instantes; `run-loop`: 15 (`t0`: 25, `t6`: 70), 2 a 5 | a haste, quase igual em todas, corta a beira direita ou a aba em 19 ou 20: 80 mm ou mais em `attack_1`, `attack_blade`, `shovel_smash`, `snuff`, `dash`, `scythe_spin`, `staff_bolt`, `order` e `walk-loop`; 60 a 90 em `attack`, `cast` e `ult_tenebrae`; 54 ou menos nas outras |
+| compridas, nas outras 27 ações (fora `*_light` e `wand_*`). Os mm são o desvio na horizontal que as poria de fora, não a fundura | atravessam em `drink_run`: 50 mm (`t6`: 25), 2 instantes; `attack_blade`: 95 a `t2`, 90 a `t6`, 50 a `t3`, 35 a `t0`, 10 a `t1`, 1 a 3 instantes; `run-loop`: 15 (`t0`: 25, `t6`: 70), 2 a 5 | só o manto, `t0`, `t2` e `t6`, em quadros com corte a 30 por segundo: `order` 13 a 16 de 35; `scythe_spin` 9 a 11 de 35; `attack_3` 9 a 11 de 37; `snuff` 7 a 8 de 33; `attack_2` 4 a 7 de 30; `staff_bolt` 5 a 6 de 31; `shovel_smash` 5 de 39; `ult_tenebrae` 4 a 5 de 45; `attack_blade` 2 a 3 de 31; `attack` 2 de 37; `dash` 2 de 27, só a `t6`. Livre nas outras, entre elas `walk-loop`, `cast` e `attack_1`. As abas não foram medidas de novo |
 | só o castiçal (`arma_t2`) | também em `dash`: 35 mm, 6 instantes; `death`: 25, 4 instantes; `snuff`: 25, 1 instante (a `t6`: 5) | igual às outras |
-| Foice, nas ações em que vale | livre a 12 mm ou mais, salvo um toque na `run-loop` | roça a beira direita, 0 a 3 mm nos piores instantes vistos |
+| Foice, nas ações em que vale | livre a 12 mm ou mais, salvo um toque na `run-loop` | corta a beira direita em `scythe_spin` (13 de 35 quadros) e `attack_blade` (2 de 31) |
 | Varinha, nas ações em que vale | nunca, 59 mm ou mais | nunca, 13 mm ou mais |
 | Grimório | na `run_light-loop` o livro entra na boca do capuz (até 63 mm) | livre nos três ciclos `*_light` |
 
