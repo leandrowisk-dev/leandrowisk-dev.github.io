@@ -22,6 +22,19 @@ A ordem é a prioridade. História e nomes novos passam pelo Roteirista de lá; 
 **Em pausa:** Senhorinha, Brás, Elvira, Garcia, Mécia, mais rendições, cão, ovelha, javali, variantes de arma, peças soltas, únicos, segunda armadura com pano, objetos da outra mão, Gigante, as outras Ultimates e `sink`, as outras cinco classes, retoques e trabalho.
 **Cancelado:** níveis 2 a 6 de visual, `clap_*`, `attack_light_*`.
 
+### Depois do essencial (2026-12-26, combinado com o outro estúdio): vale sobre a linha "Em pausa"
+Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada disto trava as próximas etapas: faz-se um de cada vez.
+| # | O quê | Falta | Etapa |
+|---|---|---|---|
+| 1 | Brás, o Ajudante | animar | G2/R1, ou antes |
+| 2 | Elvira, a Vizinha | pintar e animar | G2/R1 |
+| 3 | Garcia, o Miliciano | modelo em diante | G2/R1 |
+| 4 | Mécia, chefe | modelo em diante | R3; sem ela, um chefe já entregue |
+| 5 | `ult_white_night` | ação | 3 |
+| 6 | Gigante do Ossário e `ult_ossuary` | tudo, juntos | depois da 4 |
+
+**Seguem em pausa:** cão (o primeiro a voltar), ovelha, javali, `sink`, outras Ultimates, outras classes. **Armas e armaduras novas:** nenhuma até a etapa 5; depois, concept art primeiro.
+
 ## Armas novas do Necromante (2026-12-25): primeiro o desenho
 Os desenhos por fazer estão em [livro/conceitos.md](livro/conceitos.md), por ordem: Varinha, Grimório, Rolo dos mortos, Candeia, Relicário.
 | O quê | Pedido | Leva |
