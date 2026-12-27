@@ -151,7 +151,7 @@ var _chefes_vistos := {}
 
 
 ## Alvos por golpe, por habilidade: {com: [golpes que acertaram, alvos, golpes com 4 ou mais, os que caíram]}. Um alvo conta uma vez por golpe. `à mão` = quantos lutavam a até 8 m
-## em cada golpe, para saber se havia em quem acertar.
+## em cada golpe, para saber se havia em quem acertar. No fim, os golpes dados com 4 ou mais por perto e os alvos deles.
 var _alvos := {}
 var _golpe_visto := {"golpe": -1, "com": "", "quem": {}}
 
@@ -167,14 +167,18 @@ func _contar_alvos(quem: Node3D, alvo: Node3D, _d: int) -> void:
 	if g != _golpe_visto["golpe"]:
 		_golpe_visto = {"golpe": g, "com": com, "quem": {}}
 		if not _alvos.has(com):
-			_alvos[com] = [0, 0, 0, 0, 0]
+			_alvos[com] = [0, 0, 0, 0, 0, 0, 0]
 		_alvos[com][0] += 1
-		_alvos[com][4] += _j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(_j.frade) <= 8.0).size()
+		var perto := _j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(_j.frade) <= 8.0).size()
+		_alvos[com][4] += perto
+		_golpe_visto["grupo"] = perto >= 4
+		_alvos[com][5] += int(perto >= 4)
 	if _golpe_visto["quem"].has(alvo.get_instance_id()):
 		return
 	_golpe_visto["quem"][alvo.get_instance_id()] = true
 	var conta: Array = _alvos[_golpe_visto["com"]]
 	conta[1] += 1
+	conta[6] += int(_golpe_visto["grupo"])
 	conta[2] += int((_golpe_visto["quem"] as Dictionary).size() == 4)
 	conta[3] += int((alvo as Campones).vida == 0)
 

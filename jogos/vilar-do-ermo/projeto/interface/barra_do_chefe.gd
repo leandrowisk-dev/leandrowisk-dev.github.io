@@ -13,7 +13,7 @@ var _precisa := 0
 
 
 func _init() -> void:
-	size = Vector2(430, 62)
+	size = Vector2(430, 76)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
@@ -52,6 +52,14 @@ func _draw() -> void:
 		_barra(texto, _dobre, _dobre, Estilo.VERDE if _no_circulo >= _precisa else (Estilo.CALOR if _no_circulo > 0 else Estilo.VIDA_BAIXA))
 	elif is_instance_valid(_chefe):
 		_barra(_chefe.nome, _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
+		_cambalear((_chefe as Campones).estados)
+
+
+## Quanto falta para ele cambalear: enche com o que o trava.
+func _cambalear(e: Estados) -> void:
+	var b := Rect2(0, 66, size.x, 8)
+	draw_rect(b.grow(2), Color(0.075, 0.07, 0.085))
+	draw_rect(Rect2(b.position, Vector2(b.size.x * e.quanto_da_barra(), b.size.y)), Estilo.CALOR)
 
 
 func _barra(texto: String, visto: float, parte: float, cor: Color) -> void:

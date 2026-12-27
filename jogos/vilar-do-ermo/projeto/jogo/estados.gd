@@ -24,6 +24,11 @@ func _init(chefe := false) -> void:
 	cheia = float(_r["chefe"]["barra_segundos"])
 
 
+## Só do chefe: de 0 a 1, quanto falta para cambalear (1 = cambaleia).
+func quanto_da_barra() -> float:
+	return clampf(barra / cheia, 0.0, 1.0)
+
+
 func vazio() -> bool:
 	return tem.is_empty() and molhado <= 0.0
 

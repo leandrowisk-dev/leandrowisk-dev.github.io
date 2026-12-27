@@ -11,16 +11,25 @@ const DO_TIPO := {"pa": "Lenta: 2 pancadas atordoam", "tenebrario": "Sete golpes
 ## Quem sorteia sem dizer quantas cidades já tomou recebe de tudo.
 const COM_TODAS := 99
 
-## O maior Poder que cai com `n` conquistas feitas.
-static func teto_da_queda(n: int) -> int:
-	var t: Array = _r()["quedas"]["teto_do_poder_por_conquistas"]
-	return mini(int(t[mini(n, t.size() - 1)]), int(_r()["itens"]["poder"]["maximo_no_normal"]))
+## O maior Poder que cai para um herói deste nível, nesta dificuldade.
+static func teto_da_queda(nivel: int, dificuldade := "") -> int:
+	return _poder_no_nivel("queda", nivel, dificuldade)
+
+
+static func _poder_no_nivel(o_que: String, nivel: int, dificuldade: String) -> int:
+	var t: Dictionary = _r()["quedas"]["poder_por_nivel"]
+	var linhas: Array = t[dificuldade if t.has(dificuldade) else Dificuldade.padrao()][o_que]
+	var poder := 0
+	for l: Array in linhas:
+		if nivel >= int(l[0]):
+			poder = int(l[1])
+	return mini(poder, int(_r()["itens"]["poder"]["maximo_no_normal"]))
 
 
 ## Qualquer número nos 10 abaixo do teto. Não gasta o sorteio do jogo.
-static func poder_da_queda(sorte: RandomNumberGenerator, n: int) -> int:
+static func poder_da_queda(sorte: RandomNumberGenerator, nivel: int, dificuldade := "") -> int:
 	var r: Dictionary = _r()["itens"]["poder"]
-	return maxi(teto_da_queda(n) - int(_a_parte(sorte, "poder") * int(r["cai_ate_abaixo"])), int(r["de"]))
+	return maxi(teto_da_queda(nivel, dificuldade) - int(_a_parte(sorte, "poder") * int(r["cai_ate_abaixo"])), int(r["de"]))
 
 
 ## `cidades` = quantas já tomou: há armaduras que só caem depois da primeira.
@@ -133,10 +142,9 @@ static func de_elemento(sorte: RandomNumberGenerator, poder: int) -> Array[Dicti
 	return saida
 
 
-## O Poder das peças do prêmio da conquista número `n` (0 = a primeira). As peças são de `Premios`.
-static func poder_do_premio(n: int) -> int:
-	var poderes: Array = _r()["quedas"]["premio_de_conquista"]["poder_por_ordem"]
-	return mini(int(poderes[mini(n, poderes.size() - 1)]), int(_r()["itens"]["poder"]["maximo_no_normal"]))
+## O Poder das peças do prêmio de uma cidade. As peças são de `Premios`.
+static func poder_do_premio(nivel: int, dificuldade := "") -> int:
+	return _poder_no_nivel("premio", nivel, dificuldade)
 
 
 static func _raridade(sorte: RandomNumberGenerator, minima: String) -> String:

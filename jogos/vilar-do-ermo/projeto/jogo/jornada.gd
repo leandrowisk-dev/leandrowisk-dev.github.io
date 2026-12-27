@@ -668,7 +668,7 @@ func _tomar(c: Conquista) -> void:
 	mundo.habito = Habito.de(c.golpes)
 	mundo.tomar(id)
 	despojos.pendente["vale"] = mundo.vale_inteiro()
-	heroi.ganhar_conta_de(id)
+	heroi.anotar_a_cidade(id)
 	mosteiro.renovar()
 	heroi.mudou.emit()
 	ultimo_marco = "%s/0" % id

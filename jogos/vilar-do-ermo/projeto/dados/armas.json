@@ -6,7 +6,7 @@
     "mao_fria": {},
     "golpe": {"ritmo": 1.1, "alcance": 7.0, "cone": 0.99, "alvos": 5, "alcance_mira": 7.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 8.0, "livre_anim_s": 1.1, "anda_anim_s": 0.55, "empurra_m": 0.55, "empurra_na_queda_m": 0.75,
       "gestos": {"anims": ["staff_bolt"], "emenda_ate_s": 1.2, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.1, "mistura_s": 0.1, "depois": 1.0},
-      "tiro": {"alcance": 7.0, "velocidade": 15.0, "largura": 0.4, "sai_a_m": 1.55, "raio": 1.6, "em_volta_vezes": 0.8, "cor": "#2fe8b4"},
+      "tiro": {"alcance": 7.0, "velocidade": 15.0, "largura": 0.4, "sai_a_m": 1.55, "raio": 2.4, "em_volta_vezes": 0.8, "cor": "#2fe8b4"},
       "cabo": {"a_ate_m": 1.6, "a_cada_s": 3.0, "vezes": 0.6, "ritmo": 1.25, "alcance": 2.0, "cone": 0.1, "alvos": 3, "livre_anim_s": 0.6, "anda_anim_s": 0.42, "empurra_m": 1.5, "empurra_na_queda_m": 1.5,
         "gestos": {"anims": ["attack_1"], "emenda_ate_s": 0.0, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.08, "mistura_s": 0.08, "depois": 0.7576},
         "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}, "ate_alcance": true, "largura_m": 0.45, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#7dffd2"}}}

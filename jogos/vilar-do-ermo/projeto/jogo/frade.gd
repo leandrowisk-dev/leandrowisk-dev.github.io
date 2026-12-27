@@ -431,7 +431,9 @@ func _recusar(acao: String) -> void:
 
 ## A mira é do jogo, não do dedo: o mais perto, com preferência para o lado do direcional.
 ## `a_vista` = só quem está na tela e sem parede no meio (o que sai em linha reta).
-func _mirar_golpe(ate: float, a_vista := false) -> Lutador:
+## `area` = o golpe pega mais de um: cada pessoa a mais que ele apanharia vale uns metros de distância (regras.json, mira).
+## {"raio"} = estouro em volta do alvo; {"largura", "comprido"} = linha que passa por ele.
+func _mirar_golpe(ate: float, a_vista := false, area := {}) -> Lutador:
 	var melhor: Lutador = null
 	var nota := INF
 	for c: Lutador in partida.camponeses:
@@ -444,10 +446,44 @@ func _mirar_golpe(ate: float, a_vista := false) -> Lutador:
 		var n := d.length()
 		if direcao != Vector3.ZERO:
 			n -= float(_golpe["mira_pelo_direcional"]) * d.normalized().dot(direcao)
+		if not area.is_empty():
+			var mira: Dictionary = Dados.tabela("regras")["mira"]
+			n -= float(mira["cada_um_a_mais_vale_m"]) * mini(_pega_a_mais(c, area), int(mira["conta_ate"]))
 		if n < nota:
 			nota = n
 			melhor = c
 	return melhor
+
+
+## O que o golpe da arma pega de uma vez, para a mira escolher o meio deles. Só o que sai de longe: de perto, bate no mais perto.
+func _area_do_golpe() -> Dictionary:
+	if atira():
+		return {"raio": float(_golpe["tiro"]["raio"])}
+	return {"largura": float(_mao_fria["largura"]), "comprido": ate_onde_bate()} if lanca() else {}
+
+
+func _area_de(h: Dictionary) -> Dictionary:
+	if h.has("puxa_m"):
+		return {"raio": float(h["puxa_m"])}
+	return {"largura": float(h["largura"]), "comprido": float(h["alcance"])} if h.has("largura") else {}
+
+
+## Quantos mais um golpe em `alvo` apanharia.
+func _pega_a_mais(alvo: Lutador, area: Dictionary) -> int:
+	var n := 0
+	var rumo := alvo.global_position - global_position
+	rumo.y = 0.0
+	rumo = rumo.normalized()
+	for c: Campones in partida.camponeses:
+		if c == alvo or not c.na_luta():
+			continue
+		if area.has("raio"):
+			n += int(c.distancia(alvo) <= float(area["raio"]))
+		else:
+			var d := c.global_position - global_position
+			var frente := d.dot(rumo)
+			n += int(frente > 0.0 and frente <= float(area["comprido"]) and absf(d.dot(rumo.cross(Vector3.UP))) <= float(area["largura"]) / 2.0 + LaminaFria.CORPO)
+	return n
 
 
 ## Está na tela, e o caminho até lá é livre.
@@ -478,7 +514,7 @@ func _golpear() -> void:
 		golpe_de_agora = _golpe["cabo"]
 		_cabo_s = float(golpe_de_agora["a_cada_s"])
 	else:
-		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), ate_onde_bate() + _passo_a_dar() if not atira() else 0.0), atira() or lanca())
+		alvo = _mirar_golpe(maxf(float(_golpe["alcance_mira"]), ate_onde_bate() + _passo_a_dar() if not atira() else 0.0), atira() or lanca(), _area_do_golpe())
 	var regra := golpe_de_agora
 	if alvo:
 		olhar_para(alvo.global_position)
@@ -682,7 +718,7 @@ func _comecar_habilidade(nome_dela: String) -> void:
 	_habilidade = nome_dela
 	var h := regra_de(nome_dela)
 	_meio_custo = nome_dela if pela_metade(nome_dela) else ""  # começou a tempo: vale, ainda que o gesto acabe depois
-	var alvo := _mirar_golpe(float(h.get("alcance", 10.0)))
+	var alvo := _mirar_golpe(float(h.get("alcance", 10.0)), false, _area_de(h))
 	if alvo and h["mira"]:
 		olhar_para(alvo.global_position)
 	var marcos := {"habilidade": h["efeito_anim_s"]}
@@ -744,7 +780,7 @@ func _valer_habilidade() -> void:
 		"erguer_cortejo":
 			partida.erguer_cortejo(h, self)
 		"abrir_cova":
-			var perto := _mirar_golpe(float(h["alcance"]))
+			var perto := _mirar_golpe(float(h["alcance"]), false, _area_de(h))
 			partida.abrir_cova(perto.global_position if perto else global_position + global_basis.z * float(h["sem_alvo_a_frente"]), h, self)
 	if qual != ultimate():
 		_certeiro = false

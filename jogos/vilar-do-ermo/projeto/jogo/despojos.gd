@@ -36,7 +36,7 @@ func pagar(o_que: String, forca: int, onde: Vector3, calado := false, vezes := 1
 
 
 func poder() -> int:
-	return Itens.poder_da_queda(luta.sorte, luta.heroi.ja_tomou.size())
+	return Itens.poder_da_queda(luta.sorte, luta.heroi.nivel, luta.dificuldade)
 
 
 ## Alguém da vila caiu.
@@ -144,7 +144,7 @@ func _physics_process(delta: float) -> void:
 
 ## `ordem` = quantas conquistas já havia antes desta.
 func premiar(lugar: String, ordem: int, ouro := 0) -> void:
-	pendente = {"lugar": lugar, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(ordem), ordem, ordem == 0), "ouro": ouro}
+	pendente = {"lugar": lugar, "itens": Premios.da_cidade(luta.sorte, luta.heroi, Itens.poder_do_premio(luta.heroi.nivel, luta.dificuldade), ordem, ordem == 0), "ouro": ouro}
 	if ordem == 0:
 		pendente["armas"] = Itens.de_elemento(luta.sorte, int(pendente["itens"][0]["poder"]))
 

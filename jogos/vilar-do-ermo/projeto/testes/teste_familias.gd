@@ -99,15 +99,17 @@ func teste_nome_nao_diz_nivel() -> void:
 func teste_poder_que_cai_fica_nos_dez_abaixo_do_teto() -> void:
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = 12
-	for caso: Array in [[0, 10, 10], [1, 11, 20], [2, 16, 25], [3, 21, 30], [9, 21, 30]]:
+	for caso: Array in [[1, 10, 10], [2, 10, 10], [3, 11, 20], [6, 16, 25], [8, 21, 30], [30, 21, 30]]:
 		var vistos := {}
 		for i in 400:
 			sorte.randi()
 			var ponto := sorte.state
 			vistos[Itens.poder_da_queda(sorte, caso[0])] = true
 			igual(sorte.state, ponto, "gastou o sorteio")
-		igual([vistos.keys().min(), vistos.keys().max(), vistos.size()], [caso[1], caso[2], caso[2] - caso[1] + 1], "%d cidades" % caso[0])
-	igual([0, 1, 2, 5].map(func(n: int) -> int: return Itens.poder_do_premio(n)), [10, 20, 30, 30], "prêmio das cidades")
+		igual([vistos.keys().min(), vistos.keys().max(), vistos.size()], [caso[1], caso[2], caso[2] - caso[1] + 1], "nível %d" % caso[0])
+	igual([3, 6, 8, 12].map(func(n: int) -> int: return Itens.poder_do_premio(n)), [10, 20, 30, 30], "prêmio das cidades")
+	igual([3, 6, 8, 9].map(func(n: int) -> int: return Itens.teto_da_queda(n, "dificil")), [20, 25, 25, 30], "no Difícil, onde o nível sobe mais depressa")
+	igual([3, 8].map(func(n: int) -> int: return Itens.teto_da_queda(n, "facil")), [20, 30], "o Fácil é como o Normal")
 
 
 ## A família não gasta o sorteio do jogo, e todas as que caem aparecem. A que espera o golpe próprio, não.

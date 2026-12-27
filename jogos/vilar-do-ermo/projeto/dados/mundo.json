@@ -40,7 +40,7 @@
       "7": "tres atacam o Venancio por vez",
       "9": "guarda de elite: um capataz em cada grupo de 5 ou mais"
     },
-    "aviso_no_mapa": {"_conta": "F + forca do tipo - (contas ganhas, contando as alem do teto, menos contas_iniciais)", "facil_ate": 1, "justo_ate": 3, "perigoso_ate": 5}
+    "aviso_no_mapa": {"_conta": "F + forca do tipo - (contas que o nivel ja lhe deu, ou as que o save guardou, contando as alem do teto)", "facil_ate": 1, "justo_ate": 3, "perigoso_ate": 5}
   },
   "tipos_de_lugar": {
     "casal": {

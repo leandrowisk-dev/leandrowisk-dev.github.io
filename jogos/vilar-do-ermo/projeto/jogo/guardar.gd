@@ -109,6 +109,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_8_para_9(d)
 	if _inteiro(d.get("versao"), 0) == 9 and d.get("herois") is Dictionary:
 		_de_9_para_10(d)
+	if _inteiro(d.get("versao"), 0) == 10 and d.get("herois") is Dictionary:
+		_de_10_para_11(d)
 	return d if _serve(d) else {}
 
 
@@ -246,6 +248,14 @@ static func _de_9_para_10(d: Dictionary) -> void:
 	d["versao"] = 10
 
 
+## O limite de lacaios passou a vir do nível, e já não de cada cidade: fica escrito quantos a mais ele tinha, um por cidade e um no nível 4.
+static func _de_10_para_11(d: Dictionary) -> void:
+	for h: Variant in (d["herois"] as Dictionary).values():
+		if h is Dictionary:
+			h["contas_ganhas"] = maxi(_inteiro(h.get("contas_ganhas"), 0), 0) + int(_inteiro(h.get("nivel"), 1) >= 4)
+	d["versao"] = 11
+
+
 static func _vencer_de_vez(r: Dictionary) -> void:
 	var mundo: Dictionary = r["mundo"]
 	var forcas: Dictionary = mundo["forcas"] if mundo.get("forcas") is Dictionary else {}
@@ -275,7 +285,7 @@ static func _entregar_o_guardado(r: Dictionary, h: Dictionary) -> void:
 		if not h.get("bau") is Array:
 			h["bau"] = []
 		for i in clampi(_inteiro(g.get("itens"), 0), 0, 20):
-			var peca := Itens.sortear(sorte, Itens.poder_da_queda(sorte, cidades), "comum", "", cidades)
+			var peca := Itens.sortear(sorte, Itens.poder_da_queda(sorte, _inteiro(h.get("nivel"), 1), r["dificuldade"] if r.get("dificuldade") is String else ""), "comum", "", cidades)
 			if peca["raridade"] == "lendario":  # sem o poder dela não vale: sai uma Rara
 				peca = Itens.de_raridade(sorte, peca["encaixe"], int(peca["poder"]), "raro", "", cidades)
 			(h["bau"] as Array).append(peca)

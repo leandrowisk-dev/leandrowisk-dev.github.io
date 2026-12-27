@@ -1,5 +1,6 @@
 {
   "_leia": "Campos com _anim_s sao posicao dentro da animacao: tempo real = valor / ritmo. Os outros _s sao segundos reais. Distancias em metros, velocidades em m/s. cone = cosseno do angulo a partir da frente (como em Lutador.alvo_a_frente). Mundo: posicao = (x, 0, -avanco). Tempo de impacto de attack e cast vem de elenco.json.",
+  "mira": {"_leia": "mira de um golpe que pega varios: cada pessoa a mais que ele apanharia vale tantos metros de distancia, ate conta_ate pessoas", "cada_um_a_mais_vale_m": 1.2, "conta_ate": 4},
   "controle": {
     "botao_guardado_s": 0.25,
     "limiar_correr": 0.45,
@@ -295,7 +296,7 @@
   "medo": {
     "atacantes_no_venancio": 4,
     "atacantes_por_lacaio": 1,
-    "cerco_distancia": [3.0, 4.0],
+    "cerco_distancia": [2.3, 3.0],
     "hesitar_distancia": 2.2,
     "olhar_vizinho_cada_s": [3.0, 5.0],
     "olhar_vizinho_s": 0.5,

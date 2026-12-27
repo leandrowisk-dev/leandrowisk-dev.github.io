@@ -140,7 +140,7 @@ func teste_forca_dos_guardas_sobe_com_as_conquistas() -> void:
 	await _fechar()
 
 
-func teste_nunca_mais_de_oito_inimigos() -> void:
+func teste_nunca_mais_inimigos_que_o_teto() -> void:
 	var a := await _abrir("carvoaria_do_cepo", 3)
 	for i in 4:
 		a.chamar(3, 16.0)
@@ -150,7 +150,7 @@ func teste_nunca_mais_de_oito_inimigos() -> void:
 		await get_tree().physics_frame
 		j.frade.vida = 100
 		mais = maxi(mais, j.camponeses.size())
-	confere(mais >= 5 and mais <= 8, "inimigos em cena: %d" % mais)
+	confere(mais >= 5 and mais <= j.teto_de_vivos(), "inimigos em cena: %d" % mais)
 	await _fechar()
 
 

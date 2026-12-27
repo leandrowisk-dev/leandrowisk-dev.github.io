@@ -40,6 +40,7 @@ var novas := 0
 ## Vida máxima que não vem de nível nem de peça: vilas expulsas, velas da ermida.
 var vida_fixa := 0
 ## Contas que as cidades deram. Só sobe: cidade perdida não leva a conta embora.
+## De um save antigo: quantas contas a mais ele já tinha. Nunca perde nenhuma.
 var contas_ganhas := 0
 ## Cidades que já pagaram a conta dele. Tomar de novo a mesma não paga outra vez.
 var ja_tomou: Array[String] = []
@@ -176,12 +177,12 @@ func vezes(campo: String) -> float:
 	return 1.0 + soma(campo) / 100.0
 
 
-## Contas acima das iniciais: as das cidades e as de nível.
+## Contas acima das iniciais: as que o nível dá, ou as que ele já tinha num save de quando as cidades as davam.
 func contas_a_mais() -> int:
-	var n := contas_ganhas
+	var n := 0
 	for q: float in _r["exercito"]["conta_no_nivel"]:
 		n += int(nivel >= int(q))
-	return n
+	return maxi(n, contas_ganhas)
 
 
 func contas() -> int:
@@ -192,11 +193,10 @@ func contas_alem() -> int:
 	return maxi(int(_r["exercito"]["contas_iniciais"]) + contas_a_mais() - int(_r["exercito"]["teto_contas"]), 0)
 
 
-## A cidade caiu nas mãos dele: a conta vem na primeira vez.
-func ganhar_conta_de(lugar: String) -> void:
+## A cidade caiu nas mãos dele.
+func anotar_a_cidade(lugar: String) -> void:
 	if lugar not in ja_tomou:
 		ja_tomou.append(lugar)
-		contas_ganhas += int(_r["exercito"]["conta_por_conquista"])
 
 
 func vida_maxima() -> int:

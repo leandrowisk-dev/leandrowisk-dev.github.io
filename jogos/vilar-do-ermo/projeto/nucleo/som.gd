@@ -3,6 +3,8 @@ extends Node
 ## A música são laços que sobem e descem por cima uns dos outros; quem escolhe é `interface/musica_do_jogo.gd`.
 
 const VOZES := 12
+## Os que avisam de um perigo (bote, flecha, ordem, nome, linha, pedra): outro som nunca os corta a meio.
+const AVISOS: Array[String] = ["alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco"]
 const MUSICA := &"Musica"
 const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.
@@ -15,7 +17,9 @@ const PAUSA_EM_S := 0.6
 
 var _vozes: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}
-var _proxima := 0
+## A que tocou há mais tempo vem primeiro; e o nome do que cada uma toca.
+var _fila: Array[AudioStreamPlayer] = []
+var _toca: Dictionary = {}
 ## Por música: {voz, agora, alvo, por_s, parou}. Força de 0 a 1; `parou` = onde estava quando se calou.
 var _musicas: Dictionary = {}
 var _fundo := 1.0
@@ -33,10 +37,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_barramentos()
 	for i in VOZES:
-		var voz := AudioStreamPlayer.new()
-		voz.bus = EFEITOS
-		add_child(voz)
-		_vozes.append(voz)
+		_nova_voz()
+
+
+func _nova_voz() -> AudioStreamPlayer:
+	var voz := AudioStreamPlayer.new()
+	voz.bus = EFEITOS
+	add_child(voz)
+	_vozes.append(voz)
+	_fila.append(voz)
+	return voz
 
 
 # --- volume (a tela de opções chama estas duas) ---
@@ -109,12 +119,24 @@ func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void
 	var som := _buscar(nome)
 	if som == null:
 		return
-	var voz := _vozes[_proxima]
-	_proxima = (_proxima + 1) % VOZES
+	var voz := _voz_para(nome)
+	if voz == null:
+		return
+	_fila.erase(voz)
+	_fila.append(voz)
+	_toca[voz] = nome
 	voz.stream = som
 	voz.volume_db = volume_db
 	voz.pitch_scale = tom * randf_range(1.0 - variacao, 1.0 + variacao)
 	voz.play()
+
+
+## A mais antiga que não esteja a meio de um aviso. Com avisos em todas, o som comum cala-se e o aviso ganha uma voz a mais.
+func _voz_para(nome: String) -> AudioStreamPlayer:
+	for voz in _fila:
+		if not voz.playing or not _toca.get(voz, "") in AVISOS:
+			return voz
+	return _nova_voz() if nome in AVISOS else null
 
 
 # --- música ---

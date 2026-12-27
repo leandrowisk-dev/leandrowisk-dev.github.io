@@ -10,8 +10,9 @@ var vendidas: Array[Dictionary] = []
 var _r: Dictionary = Dados.tabela("ouro")
 
 
-## `cidades` = quantas já tomou: é o que manda no Poder, como nas quedas. `acaso` = um número que muda de vez para vez.
-func renovar(acaso: int, cidades: int) -> void:
+## O nível e a dificuldade mandam no Poder, como nas quedas. `cidades` = quantas já tomou: há armaduras que esperam pela primeira.
+## `acaso` = um número que muda de vez para vez.
+func renovar(acaso: int, cidades: int, nivel: int, dificuldade := "") -> void:
 	var m: Dictionary = _r["mercadora"]
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = acaso
@@ -25,7 +26,7 @@ func renovar(acaso: int, cidades: int) -> void:
 		raras.remove_at(sorte.randi() % raras.size())
 	pecas = []
 	for e in Itens.ENCAIXES:
-		pecas.append(Itens.de_raridade(sorte, e, Itens.poder_da_queda(sorte, cidades), "raro" if e in raras else "magico", de_quem.get(e, ""), cidades))
+		pecas.append(Itens.de_raridade(sorte, e, Itens.poder_da_queda(sorte, nivel, dificuldade), "raro" if e in raras else "magico", de_quem.get(e, ""), cidades))
 
 
 func comprar(heroi: Heroi, i: int) -> bool:

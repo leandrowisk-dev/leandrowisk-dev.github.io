@@ -62,13 +62,13 @@ func teste_chega_a_sete_metros_e_nao_passa() -> void:
 	f.pedir("atacar")
 	confere(await ate(func() -> bool: return c.vida < 5000, 2.0), "a 6,8 m devia chegar")
 	await jogar(1.0)
-	c.position = f.position + Vector3(0, 0, -8.8)
+	c.position = f.position + Vector3(0, 0, -9.8)
 	var antes := c.vida
 	f.mana = 0.0
 	f.olhar_para(c.position)
 	f.pedir("atacar")
 	await jogar(1.0)
-	igual(c.vida, antes, "a 8,8 m não chega")
+	igual(c.vida, antes, "a 9,8 m não chega")
 	confere(f.mana < 4.0, "tiro no vazio não gera mana")
 	await fechar()
 

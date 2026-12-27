@@ -150,9 +150,9 @@ func teste_cartao_conta_todos() -> void:
 	await _abrir()
 	var c := _conquista(CASAL)
 	var antes: Dictionary = c.contar()
-	igual(antes["total"], 26, "defensores do Casal")
+	igual(antes["total"], 47, "defensores do Casal")
 	var faixa := j.noticias.faixa(antes["total"])
-	confere(faixa.x <= 26 and faixa.y >= 26, "a notícia mentiu: %s" % faixa)
+	confere(faixa.x <= 47 and faixa.y >= 47, "a notícia mentiu: %s" % faixa)
 	_ate_o_dobre(CASAL)
 	j.levar_para(c.praca())
 	_imortal()
@@ -161,7 +161,7 @@ func teste_cartao_conta_todos() -> void:
 	c.dobre = 1.05
 	await _passos(2)
 	igual(c.etapa, Conquista.Etapa.TOMADA, "etapa")
-	confere(c.cartao.begins_with("Eram 26. 8 estavam nas casas"), "cartão: %s" % c.cartao)
+	confere(c.cartao.begins_with("Eram 47. 8 estavam nas casas"), "cartão: %s" % c.cartao)
 	confere(c.cartao.ends_with("O ferro não tocou"), "cartão: %s" % c.cartao)
 	await _fechar()
 
@@ -389,7 +389,7 @@ func teste_com_dois_de_pe_eles_correm_para_a_segunda_linha() -> void:
 	confere(d.recuou, "não recuaram com 2 de pé")
 	igual(d.linhas[1].bando.fase, Bando.Fase.ACORDADO, "segunda linha")
 	confere(await _ate(func() -> bool: return d.linhas[1].correndo.is_empty() and d.linhas[1].de_pe() >= 4, 14.0), "os dois não entraram na segunda linha (%d na vaga, %d correndo)" % [d.linhas[1].de_pe(), d.linhas[1].correndo.size()])
-	confere(j.camponeses.size() <= 8, "mais de 8 em cena")
+	confere(j.camponeses.size() <= j.teto_de_vivos(), "mais do que o teto em cena")
 	_conquista(VILAR).repovoar()
 	igual(l.fase, Linha.Fase.FORMADA, "a linha refeita depois da morte")
 	await _fechar()
@@ -490,7 +490,7 @@ func teste_cada_conquista_arma_mais_uma_rua() -> void:
 			confere((s["t"]["casas"] as Array).size() >= 4 and (s["t"]["pontas"] as Array).size() == 2 and (s["t"]["portas"] as Array).size() >= 4, "trecho sem os três sinais: %s" % s["t"]["id"])
 		for q: Array in _conquista(FEIRA).quarteiroes:
 			for b: Bando in q:
-				confere(b.membros.size() <= 8, "grupo de %d" % b.membros.size())
+				confere(b.membros.size() <= j.teto_de_vivos(), "grupo de %d" % b.membros.size())
 		await _fechar()
 
 
@@ -536,12 +536,12 @@ func teste_grupo_a_vista_sai_mesmo_com_gente_dormindo_em_cena() -> void:
 	j.levar_para(aqui.posto)
 	ali.montar()
 	ali.acorda_a = 0.0
-	while j.camponeses.size() < 8:
+	while j.camponeses.size() < j.teto_de_vivos():
 		ali.por("vizinha", Vector2(ali.posto.x, ali.posto.z))
 		ali._por_em_cena(ali.membros.size() - 1, ali.posto)
-	igual(j.camponeses.size(), 8, "gente dormindo em cena")
+	igual(j.camponeses.size(), j.teto_de_vivos(), "gente dormindo em cena")
 	confere(await _ate(func() -> bool: return aqui.vivos.size() > 0, 6.0), "o grupo do posto não saiu: a jornada trava aqui")
-	confere(j.camponeses.size() <= 8, "%d em cena" % j.camponeses.size())
+	confere(j.camponeses.size() <= j.teto_de_vivos(), "%d em cena" % j.camponeses.size())
 	await _fechar()
 
 
@@ -551,7 +551,7 @@ func teste_toda_interrogacao_pode_ser_respondida() -> void:
 	await _abrir()
 	var n := j.noticias
 	igual(n.no_mapa(CASAL).filter(func(t: String) -> bool: return t.ends_with("?")).size(), 3, "perguntas no começo")
-	confere(n.contar("primeiro", Vector3.ZERO).contains("Casal do Souto tem entre 20 e 35"), "a primeira notícia não é do Casal")
+	confere(n.contar("primeiro", Vector3.ZERO).contains("Casal do Souto tem entre 35 e 60"), "a primeira notícia não é do Casal")
 	var ditas := 1
 	for i in 30:
 		if n.contar("encontro_%d" % (i % 6 + 1), Vector3.ZERO) != "":

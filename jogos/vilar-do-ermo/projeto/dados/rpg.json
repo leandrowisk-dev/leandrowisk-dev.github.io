@@ -17,8 +17,7 @@
   },
   "exercito": {
     "contas_iniciais": 3,
-    "conta_por_conquista": 1,
-    "conta_no_nivel": [4],
+    "conta_no_nivel": [4, 6, 8, 10],
     "teto_contas": 7,
     "teto_contas_com_venancio_leve": 14,
     "conta_alem_do_teto": {"lacaio_vida_pct": 8, "lacaio_dano_pct": 8},
@@ -41,17 +40,20 @@
     "apagar": {"por_grau": {"resto_vezes": [1.0, 1.2, 1.4]}}
   },
   "itens": {
-    "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). As linhas e as raridades estao em pecas.json. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com cada cidade tomada.", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10}
+    "poder": {"_leia": "O Poder e o numero da peca, de 10 a 60; o visual nunca muda com ele (familias.json). As linhas e as raridades estao em pecas.json. Cai qualquer numero nos `cai_ate_abaixo` do teto; o teto sobe com o nivel do heroi (quedas, poder_por_nivel).", "de": 10, "ate": 60, "maximo_no_normal": 30, "cai_ate_abaixo": 10}
   },
   "quedas": {
-    "teto_do_poder_por_conquistas": [10, 20, 25, 30],
+    "poder_por_nivel": {
+      "_leia": "Do livro (equipamentos.md). [nivel do heroi, Poder]: vale a ultima linha a que ele chegou. queda = o teto do que cai, dos baus e da banca; premio = o Poder das pecas da cidade. Dificuldade sem linha usa a do normal.",
+      "normal": {"queda": [[1, 10], [3, 20], [6, 25], [8, 30]], "premio": [[1, 10], [6, 20], [8, 30]]},
+      "dificil": {"queda": [[1, 10], [3, 20], [6, 25], [9, 30]], "premio": [[1, 10], [6, 20], [9, 30]]}
+    },
     "chance_inimigo": 0.06,
     "chance_elite": 0.35,
     "bau_de_campo": {"itens": 1, "raridade_minima": "magico"},
     "bau_de_quarteirao": {"itens": 1, "raridade_minima": "comum"},
     "premio_de_conquista": {
-      "_leia": "As peças do prêmio são de poderes.json, cidade; aqui só o Poder delas.",
-      "poder_por_ordem": [10, 20, 30]
+      "_leia": "As peças do prêmio são de poderes.json, cidade; o Poder delas é poder_por_nivel, premio."
     },
     "pega_a": 1.5,
     "no_chao_dura_s": 90,
@@ -68,7 +70,7 @@
   },
   "salvar": {
     "_leia": "Formato em tecnica.md. anterior = o save de instantes antes, para quando o arquivo estraga; copia_da_versao = o save antigo, como estava, antes de migrar. reservado = lugar guardado para o que ainda vem: entra com o valor daqui e o jogo de hoje nao le.",
-    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 10, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
+    "arquivo": "user://mundo.json", "anterior": "user://mundo-anterior.json", "versao": 11, "copia_do_ilegivel": "user://mundo-ilegivel.json", "copia_da_versao": "user://mundo-v%d.json",
     "regiao_padrao": "vale_do_ermo", "a_cada_s": 20.0, "so_fora_de_combate": true,
     "tambem_em": ["quarteirao", "conquista", "nivel", "item_equipado", "viagem", "app_escondido"],
     "reservado": {
@@ -138,7 +140,7 @@
   },
   "composicao_por_forca": {
     "_conta": "pesos do sorteio; usar a ultima linha cuja forca nao passe da F do lugar",
-    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [6, 7, 8], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
+    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [8, 8, 8], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
     "0": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16},
     "1": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16, "vara": 6, "fornada": 4},
     "2": {"vizinha": 20, "ajudante": 26, "restolha": 20, "cepo": 16, "miliciano": 8, "corredeira": 10, "vara": 9, "garca": 9, "fornada": 7},

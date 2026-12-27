@@ -63,7 +63,7 @@ func teste_dobre_so_anda_com_lacaio_e_mais_lacaio_anda_mais() -> void:
 
 
 # 5
-func teste_cada_conquista_da_uma_conta_e_uma_peca_de_tres() -> void:
+func teste_cada_conquista_da_uma_peca_de_tres_e_a_conta_vem_do_nivel() -> void:
 	await _abrir()
 	j.heroi.nivel = 4
 	j.aplicar_heroi()
@@ -74,12 +74,13 @@ func teste_cada_conquista_da_uma_conta_e_uma_peca_de_tres() -> void:
 		c.etapa = Conquista.Etapa.TOMADA
 		c.dobre_completo.emit(c)
 		igual((j.despojos.pendente["itens"] as Array).size(), 3, "peças para escolher")
-		confere(j.contas_maximas == mini(antes + 1, 7), "contas foram de %d a %d" % [antes, j.contas_maximas])
+		confere(j.contas_maximas - antes <= 1 and j.contas_maximas == 3 + int(j.heroi.nivel >= 4) + int(j.heroi.nivel >= 6) + int(j.heroi.nivel >= 8), "a conta vem do nível %d, não da cidade: %d" % [j.heroi.nivel, j.contas_maximas])
 		j.despojos.ficar_com(1)
 		if j.despojos.pendente.has("itens"):
 			j.despojos.ficar_com(0)
 		igual(j.heroi.bolsa.size(), na_bolsa + (2 if i == 0 else 1), "peças na bolsa; na primeira cidade, mais um báculo de brasa ou de geada")
-	igual(j.contas_maximas, 7, "contas com as três cidades")
+	j.heroi.nivel = 10
+	j.aplicar_heroi()
 	_exercito(7)
 	igual(j.contas(), 7, "lacaios de pé")
 	await _fechar()

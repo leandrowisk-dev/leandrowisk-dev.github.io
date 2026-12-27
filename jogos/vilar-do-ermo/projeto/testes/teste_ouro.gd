@@ -200,7 +200,7 @@ func teste_linha_trocada_depois_de_melhorar_vale_o_poder_de_agora() -> void:
 func teste_banca_tem_seis_uma_por_encaixe_com_as_duas_novas() -> void:
 	for semente in 60:
 		var b := Banca.new()
-		b.renovar(semente, semente % 4)
+		b.renovar(semente, semente % 4, 1 + semente % 9)
 		igual(b.pecas.map(func(i: Dictionary) -> String: return i["encaixe"]), Array(Itens.ENCAIXES), "uma por encaixe")
 		var raras := b.pecas.map(func(i: Dictionary) -> String: return i["raridade"])
 		igual([raras.count("raro"), raras.count("magico")], [1, 5], "1 Rara e 5 Mágicas")
@@ -209,7 +209,7 @@ func teste_banca_tem_seis_uma_por_encaixe_com_as_duas_novas() -> void:
 		if semente % 4 == 0:
 			igual([familias.count("couro_da_cova"), familias.count("manto_de_finados")], [1, 1], "antes da primeira cidade, só uma de cada")
 		for i in b.pecas:
-			confere(int(i["poder"]) <= Itens.teto_da_queda(semente % 4) and Itens.serve(i), "Poder das quedas")
+			confere(int(i["poder"]) <= Itens.teto_da_queda(1 + semente % 9) and Itens.serve(i), "Poder das quedas")
 
 
 func teste_banca_nao_muda_ao_sair_e_entrar_e_muda_com_o_relogio_e_a_cidade() -> void:
@@ -238,7 +238,7 @@ func teste_banca_nao_muda_ao_sair_e_entrar_e_muda_com_o_relogio_e_a_cidade() -> 
 func teste_comprar_e_vender_a_mesma_perde_ouro() -> void:
 	var h := _heroi(1000)
 	var b := Banca.new()
-	b.renovar(3, 1)
+	b.renovar(3, 1, 4)
 	var item := b.pecas[2]
 	var preco := Precos.compra(item)
 	igual([b.comprar(h, 2), h.ouro, b.pecas[2], h.bolsa], [true, 1000 - preco, {}, [item]], "comprou, e o lugar fica vazio")

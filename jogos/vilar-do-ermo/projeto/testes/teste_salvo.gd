@@ -44,7 +44,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		var h := j.heroi
 		igual([h.nivel, h.xp, h.pontos, h.nos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), VOLTAM[caminho], {}], "nível, experiência, todos os pontos na mão e página em branco")
 		igual([h.bolsa.size(), h.equipado.size()], [antes["heroi"]["bolsa"].size(), antes["heroi"]["equipado"].size()], "peças")
-		igual([h.contas_ganhas, h.ja_tomou.size(), j.mundo.conquistas()], [int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"]),
+		igual([h.contas(), h.ja_tomou.size(), j.mundo.conquistas()], [mini(3 + int(antes["heroi"]["conquistas"]) + int(int(antes["heroi"]["nivel"]) >= 4), 7), int(antes["heroi"]["conquistas"]),
 			int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo")
 		igual([j.lacaios.size(), j.ultimo_marco, roundi(j.tempo), j.mortes], [int(antes["lacaios"]), antes["marco"], roundi(antes["tempo"]), int(antes["mortes"])], "exército, marco, tempo, mortes")
 		igual([lido["venceu"], lido["conselhos"]], [antes["venceu"], antes["conselhos"]], "vitória e conselhos")
@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 10, "versão gravada")
+		igual(int(cru["versao"]), 11, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -358,7 +358,7 @@ func teste_salvo_da_guerra_abre_com_tudo_vencido_e_ninguem_perde_nada() -> void:
 			igual([c.etapa, c.todos().all(func(b: Bando) -> bool: return b.fase == Bando.Fase.VENCIDO), j.mundo.tomado(id)], [Conquista.Etapa.TOMADA, true, true], "%s, %s: vencida e sem ninguém" % [nome, id])
 			confere(j.regiao.lugar(id).tranqueiras.all(func(t: Dictionary) -> bool: return not j.terreno.fechadas.has(t["id"])), "%s, %s: nenhuma lenha fechada" % [nome, id])
 			confere(j.mundo.destino_de_viagem(id) != Vector3.INF, "%s, %s: viaja-se para lá" % [nome, id])
-		igual([h.nivel, h.contas_ganhas, h.ouro >= int(h_antes.get("ouro", h_antes.get("tinta", 0))) + int(guardado["ouro"])], [int(h_antes["nivel"]), int(h_antes.get("contas_ganhas", h_antes.get("conquistas", 0))), true], "%s: nível, lacaios e ouro" % nome)
+		igual([h.nivel, h.contas(), h.ouro >= int(h_antes.get("ouro", h_antes.get("tinta", 0))) + int(guardado["ouro"])], [int(h_antes["nivel"]), mini(3 + int(h_antes.get("contas_ganhas", h_antes.get("conquistas", 0))) + int(int(h_antes["nivel"]) >= 4), 7), true], "%s: nível, lacaios e ouro" % nome)
 		igual(h.bau.size(), (h_antes.get("bau", []) as Array).size() + int(guardado["pecas"]), "%s: as peças guardadas estão no baú" % nome)
 		var exercito := int(cru.get("lacaios", (h_antes.get("exercito", {}) as Dictionary).get("lacaios", 0)))
 		igual(j.lacaios.size(), mini(exercito + int(guardado["lacaios"]), j.contas_maximas), "%s: quem estava de guarda volta com ele" % nome)
@@ -408,3 +408,23 @@ func teste_salvo_da_guerra_estragado_abre() -> void:
 		await _abrir({"salvo": Guardar.entender(cru)})
 		igual(j.mundo.conquistas(), 3, "%s: as três" % [caso])
 		await _fechar()
+
+
+## Bloco B: o limite passou das cidades para o nível. Quem já tinha mais não perde nenhum, e o de nível alcança-o depois.
+func teste_o_limite_de_lacaios_vem_do_nivel_e_o_save_nao_perde_nenhum() -> void:
+	var h := Heroi.new()
+	igual([1, 3, 4, 5, 6, 8, 10, 30].map(func(n: int) -> int:
+		h.nivel = n
+		return h.contas()), [3, 3, 4, 4, 5, 6, 7, 7], "3 no 1; mais um no 4, 6, 8 e 10")
+	h.nivel = 1
+	h.anotar_a_cidade("vilar_do_ermo")
+	igual(h.contas(), 3, "a cidade já não dá lacaio")
+	var d := {"versao": 10, "herois": {"h1": {"nivel": 5, "contas_ganhas": 2}}}
+	Guardar._de_10_para_11(d)
+	h.nivel = 5
+	h.contas_ganhas = int(d["herois"]["h1"]["contas_ganhas"])
+	igual([h.contas(), int(d["versao"])], [6, 11], "tinha 3 + 2 cidades + 1 do nível 4")
+	h.nivel = 8
+	igual(h.contas(), 6, "não soma por cima")
+	h.nivel = 10
+	igual(h.contas(), 7, "e o nível alcança-o")

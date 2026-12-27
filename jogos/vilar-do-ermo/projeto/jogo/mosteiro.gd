@@ -96,7 +96,7 @@ func _nao_atravessar() -> void:
 
 ## Peças novas: a cada dez minutos de jogo e a cada cidade tomada pela primeira vez.
 func renovar() -> void:
-	banca.renovar(acaso(), _jornada.heroi.ja_tomou.size())
+	banca.renovar(acaso(), _jornada.heroi.ja_tomou.size(), _jornada.heroi.nivel, _jornada.dificuldade)
 
 
 ## Um número que muda de vez para vez sem gastar o sorteio da jornada.
