@@ -292,3 +292,10 @@ A Raspadeira sai. Rolo, Candeia e Relicário ficam para a outra mão. Próximos 
 
 - **Comuns para horda (conversa de 2026-12-26, sem pedido fechado):** o outro estúdio propõe uma família por ambiente: um corpo, 6 variações de silhueta, 2 ou 3 cores, 1 500 a 2 000 triângulos, cerca de 25 ossos, um atlas, ações parado, andar, golpe e duas mortes. Estimativa deles. Fecha-se depois da prova em `horda/`, com triângulos, ossos, formato da animação e quem são. O conceito passa pelo usuário antes do modelo.
 - **Proposta retirada no mesmo dia.** O outro estúdio relata que o usuário respondeu "Já temos bastante variações". A horda usa quem já existe: os dez aldeões, o Lobo, o Lacaio e as 4 variantes, com mistura e troca de cor. A eles só se pede versão mais leve dos que a redução automática estragar, com imagem e limite de triângulos.
+
+## Só o necessário (usuário, 2026-12-27), vale sobre tudo o que está acima
+Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, se não for, dar o caminho. Enviado a eles:
+- **Parar:** Mécia (a assembleia saiu; guardar modelo e pintura), `yield`, `yield-loop`, `block-loop`.
+- **Continuar:** os três desenhos do Gigante do Ossário; modelo só com aprovação dele.
+- **A seguir:** 1. versões leves que a prova da horda pedir; 2. conceito do Cavaleiro da Morte e das quatro armas.
+- **Parado, sem data:** javali, ovelha, cão, ações de trabalho, `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`, outras quatro classes, armas e armaduras a mais, Rolo, Candeia, Relicário.

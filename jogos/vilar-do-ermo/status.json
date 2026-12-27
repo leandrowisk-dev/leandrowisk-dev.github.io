@@ -46,11 +46,10 @@
       "fim": "2026-12-26T16:27:00+00:00"
     },
     "interface": {
-      "inicio": "2026-12-26T23:07:58+00:00",
-      "estado": "concluido",
-      "nota": "Três estilos de tela prontos para escolher; depois refaço todas as telas",
-      "fim": "2026-12-26T23:57:38+00:00"
+      "inicio": "2026-12-27T00:24:43+00:00",
+      "estado": "em_andamento",
+      "nota": "Estilo Relicário escolhido; desenhando habilidades, mapa, missões e lojas"
     }
   },
-  "atualizado": "2026-12-27T00:16:02+00:00"
+  "atualizado": "2026-12-27T00:24:43+00:00"
 }

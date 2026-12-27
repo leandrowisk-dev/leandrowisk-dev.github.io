@@ -1,5 +1,7 @@
 # Três direções para a interface
 
+> **Escolhida pelo usuário em 2026-12-27: C, Relicário.**
+
 **Para escolher:** [as três lado a lado](escolha.jpg), depois [A](proposta-a.jpg), [B](proposta-b.jpg) e [C](proposta-c.jpg). Telas em 2560 × 1440 na pasta `telas/`.
 
 São imagens de conceito, ainda não funcionam. O lugar, o Venâncio e as peças são os nossos modelos. Os números são exemplo. A arrumação é igual nas três; muda só o estilo.

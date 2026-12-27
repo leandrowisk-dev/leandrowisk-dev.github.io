@@ -78,7 +78,7 @@
    "nome": "Telas",
    "diablo": "A luta fica limpa; o resto mora em abas",
    "hoje": "Peças soltas, cada uma de um jeito",
-   "vai": "Tudo refeito no estilo que você escolher, com minimapa"
+   "vai": "Tudo refeito no estilo Relicário, de osso, prata e luz verde, com minimapa"
   }
  ],
  "ordem": [
@@ -125,6 +125,10 @@
  ],
  "decidido": [
   {
+   "nome": "As telas serão no estilo Relicário.",
+   "texto": "Escolhido por você em 27 de dezembro."
+  },
+  {
    "nome": "Vencer uma cidade não é obrigatório.",
    "texto": "Você pode melhorar o herói nas hordas, nas masmorras e nas ondas."
   },
@@ -140,26 +144,5 @@
    "nome": "A maior parte dos eventos planejados espera.",
    "texto": "Poucos e bons agora; os outros viram variações deles."
   }
- ],
- "escolha": {
-  "titulo": "Escolha o estilo das telas",
-  "texto": "São três estilos para o mesmo jogo, com a organização do Diablo 4. São desenhos feitos sobre uma foto do nosso jogo; os números dos itens são exemplos. Toque numa imagem para ver maior.",
-  "opcoes": [
-   {
-    "id": "a",
-    "nome": "A. Livro do Venâncio",
-    "texto": "Um livro antigo escrito à mão. É o mais original, mas as páginas claras cansam mais a vista à noite."
-   },
-   {
-    "id": "b",
-    "nome": "B. Ferro e pedra",
-    "texto": "Ferro velho, pedra e vitral de igreja. É bonito, mas é o mais comum nesse tipo de jogo."
-   },
-   {
-    "id": "c",
-    "nome": "C. Relicário (nosso conselho)",
-    "texto": "Osso, prata e a luz verde dos mortos. Combina com o Venâncio e os lacaios, e é o mais fácil de ler."
-   }
-  ]
- }
+ ]
 }
