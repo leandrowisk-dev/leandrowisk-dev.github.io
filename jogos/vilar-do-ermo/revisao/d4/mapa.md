@@ -82,3 +82,12 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 2. As seis escolhas que não mudam nada e as duas que perdem da irmã são corrigidas nessa mesma conta. Escolha que não se sente não entra.
 3. A segunda Principal (Corrente do livro) entra na etapa 3: com uma só, quase toda build usa o Estilhaço.
 4. Estalar, Cova (puxada) e Estilhaço na forma nova são feitos já na etapa 1, com os números desse documento.
+
+## Prova da horda: aceita pelo Diretor em 2026-12-27
+`../../horda/horda.md` vale para a etapa 2. Decisões:
+1. **Comuns em multidão** (um desenho por tipo); elite, chefe, lacaio e herói de corpo inteiro. Saltam-se os "esqueletos aliviados".
+2. **Etapa 1 fica com os corpos de hoje e até 14 vivos.** A multidão entra na etapa 2: primeiro muda o desenho com a regra igual (passo 5), depois a regra (passo 7).
+3. **O celular não foi medido.** Não se espera por isso: o jogo mede o próprio ritmo e baixa sozinho o teto de vivos (40, 24, 14) quando fica abaixo de 30 quadros por segundo. O teto muda entre bandos, nunca no meio da luta, e o prêmio do bando não muda.
+4. **Peça, experiência e ouro pagos por bando.** Teto por golpe para mana, roubo de vida e efeitos ao abater.
+5. **Impacto por golpe** corrige a etapa 1: a pausa só soma quando os acertos chegam em fila (bola que atravessa, onda, brasa).
+6. Antes de fechar a etapa 2: comuns com a sombra das casas, seta e pedra em voo, estados (gelo, brasa) e a luta no centro da tela.

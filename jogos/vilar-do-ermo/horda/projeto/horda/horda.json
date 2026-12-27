@@ -1,0 +1,38 @@
+{
+	"_leia": "Números da prova. Ação e tempo do golpe vêm de elenco.json; vida, dano e passo partem de regras.json. Palpites de horda, para o Projetista acertar.",
+	"passo_hz": 30,
+	"corpo": {"raio": 0.33, "entre": 0.86, "do_heroi": 0.98, "do_lacaio": 0.62, "empurra_ms": 2.6},
+	"cerco": {"aneis": [[2.3, 11], [3.2, 17], [4.1, 23], [5.0, 30], [5.9, 60]], "refaz_s": 0.4, "setores": 12, "arco": 1.0},
+	"vez": {"_leia": "Quem golpeia o herói ao mesmo tempo, por gente viva; golpe avisado (pesado e elite) conta à parte, em grandes.", "no_heroi": [[8, 3], [14, 4], [24, 6], [40, 8], [999, 10]], "grandes": 2, "por_lacaio": 2, "de_longe": 2, "pausa_s": [0.5, 1.6], "desiste_s": 3.0},
+	"queda": {"empurra_ms": 4.2, "trava": 7.0, "corpo_s": 9.0, "afunda_s": 0.7, "corpos_maximo": 16},
+	"mistura_s": 0.12,
+	"clarao": 0.42,
+	"impacto": {"_leia": "Um só por golpe, seja em quantos for: pausa do desenho do herói e tremor; cresce pouco com o número e tem teto.", "pausa_s": 0.05, "pausa_na_queda_s": 0.08, "tremor": 0.035, "tremor_por_alvo": 0.006, "tremor_teto": 0.16, "entre_quedas_s": [0.03, 0.06]},
+	"varia": {"altura": [0.93, 1.07], "ritmo": [0.92, 1.1], "tom": 0.1},
+	"gente": {
+		"lenhador": {"modelo": "estevao-gil", "vida": 60, "dano": 6, "correr": 2.15, "andar": 0.92, "alcance": 1.35, "impacto": 0.57, "peso": 0.35, "tons": ["#FFFFFF", "#C9B79A", "#9DA6B4"]},
+		"ceifeira": {"modelo": "constanca-gil", "vida": 26, "dano": 3, "correr": 2.45, "andar": 0.9, "alcance": 1.3, "impacto": 0.43, "peso": 1.0, "tons": ["#FFFFFF", "#B7C4A2", "#D9A28A", "#B3ACC8"]},
+		"forcado": {"modelo": "martim-peres", "vida": 30, "dano": 4, "correr": 2.35, "andar": 0.98, "alcance": 2.2, "impacto": 0.4, "peso": 0.8, "tons": ["#FFFFFF", "#D8C6A0"]},
+		"padeira": {"modelo": "maria-afonso", "vida": 40, "dano": 4, "correr": 2.0, "andar": 0.85, "alcance": 1.5, "impacto": 0.4, "peso": 0.5, "tons": ["#FFFFFF", "#D9B7A0"]},
+		"arqueira": {"modelo": "sancha-rodrigues", "vida": 18, "dano": 5, "correr": 3.3, "andar": 1.4, "alcance": 6.8, "impacto": 0.7, "peso": 1.1, "longe": true, "tons": ["#FFFFFF", "#C8C0A0"]},
+		"pastor": {"modelo": "afonso-pires", "vida": 18, "dano": 4, "correr": 2.85, "andar": 1.2, "alcance": 6.0, "impacto": 0.63, "peso": 1.1, "longe": true, "tons": ["#FFFFFF", "#C9B79A"]},
+		"lavadeira": {"modelo": "catarina-esteves", "vida": 28, "dano": 3, "correr": 2.07, "andar": 0.73, "alcance": 1.3, "impacto": 0.37, "peso": 0.8, "tons": ["#FFFFFF", "#B7C4A2"]},
+		"taberneira": {"modelo": "guiomar-nunes", "vida": 34, "dano": 4, "correr": 1.9, "andar": 0.7, "alcance": 1.35, "impacto": 0.43, "peso": 0.6, "tons": ["#FFFFFF", "#D9A28A"]},
+		"malhador": {"modelo": "pero-anes", "vida": 36, "dano": 5, "correr": 1.55, "andar": 0.66, "alcance": 1.6, "impacto": 0.53, "peso": 0.6, "tons": ["#FFFFFF", "#C9B79A"]},
+		"lobo": {"modelo": "lobo", "vida": 20, "dano": 4, "correr": 6.5, "andar": 2.4, "corre_a": 4.6, "alcance": 1.35, "impacto": 0.47, "peso": 1.0, "tons": ["#FFFFFF", "#CFC4B4", "#A9A9B4"]},
+		"ferrador": {"modelo": "domingos-vasques", "vida": 330, "dano": 12, "correr": 1.9, "andar": 0.8, "alcance": 1.5, "impacto": 0.4, "peso": 0.0, "elite": true, "escala": 1.12, "tons": ["#FFFFFF"]},
+		"cepo": {"modelo": "estevao-gil", "vida": 270, "dano": 12, "correr": 2.15, "andar": 0.92, "alcance": 1.6, "impacto": 0.57, "peso": 0.0, "elite": true, "escala": 1.1, "tons": ["#E8B87A"]}
+	},
+	"acordar": {"ve_a": 7.5, "chama_a": 9.0, "demora_s": 0.5},
+	"ondas": {"chega_a": 11.0, "outro_lado_graus": 100, "folga": 6, "entre_s": 1.2},
+	"bandos": {
+		"_leia": "Um bando: papel -> quem e quantos. Aparecem pela ordem de `ciclo`.",
+		"ceifa": {"pesado": {"lenhador": 1}, "fraco": {"ceifeira": 6, "lavadeira": 2}, "atira": {"arqueira": 2}},
+		"eira": {"pesado": {"malhador": 2}, "fraco": {"ceifeira": 4, "forcado": 3}, "atira": {"pastor": 1}},
+		"matilha": {"fraco": {"lobo": 6}, "atira": {"pastor": 1}},
+		"forno": {"pesado": {"padeira": 1, "taberneira": 1}, "fraco": {"lavadeira": 4, "ceifeira": 2}, "atira": {"arqueira": 1}},
+		"do_ferrador": {"elite": {"ferrador": 1}, "pesado": {"lenhador": 1}, "fraco": {"forcado": 4, "ceifeira": 4}, "atira": {"arqueira": 2}},
+		"do_cepo": {"elite": {"cepo": 1}, "pesado": {"lenhador": 2}, "fraco": {"ceifeira": 5, "taberneira": 2}, "atira": {"pastor": 1}}
+	},
+	"ciclo": ["ceifa", "do_ferrador", "eira", "matilha", "do_cepo", "forno"]
+}

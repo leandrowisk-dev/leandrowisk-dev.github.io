@@ -1,0 +1,17 @@
+# Trazido do jogo por trazer.py, assado por horda/assar.gd: nada disto se guarda
+projeto/.godot/
+projeto/nucleo/
+projeto/jogo/
+projeto/mundo/
+projeto/arte/
+projeto/dados/
+projeto/interface/
+projeto/sons/
+projeto/elenco/
+projeto/assado/
+projeto/**/*.import
+projeto/**/*.uid
+medidas/*.log
+__pycache__/
+web/
+projeto/horda/*.uid

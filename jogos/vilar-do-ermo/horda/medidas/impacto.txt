@@ -1,0 +1,17 @@
+IMPACTO {"alvos":0,"chegam":"junto","desenhos":0,"heroi_parado_ms":67,"pior_us":20,"reage":"por alvo","tremor":1.3,"us":97}
+IMPACTO {"alvos":1,"chegam":"junto","desenhos":0,"heroi_parado_ms":133,"pior_us":80,"reage":"por alvo","tremor":3.1,"us":165}
+IMPACTO {"alvos":1,"chegam":"junto","desenhos":0,"heroi_parado_ms":150,"pior_us":98,"reage":"uma vez por golpe","tremor":7.4,"us":209}
+IMPACTO {"alvos":5,"chegam":"junto","desenhos":0,"heroi_parado_ms":133,"pior_us":211,"reage":"por alvo","tremor":8.0,"us":296}
+IMPACTO {"alvos":5,"chegam":"junto","desenhos":0,"heroi_parado_ms":133,"pior_us":890,"reage":"uma vez por golpe","tremor":3.1,"us":1045}
+IMPACTO {"alvos":10,"chegam":"junto","desenhos":0,"heroi_parado_ms":150,"pior_us":248,"reage":"por alvo","tremor":12.3,"us":321}
+IMPACTO {"alvos":10,"chegam":"junto","desenhos":0,"heroi_parado_ms":133,"pior_us":73,"reage":"uma vez por golpe","tremor":3.1,"us":159}
+IMPACTO {"alvos":20,"chegam":"junto","desenhos":0,"heroi_parado_ms":133,"pior_us":361,"reage":"por alvo","tremor":8.0,"us":421}
+IMPACTO {"alvos":20,"chegam":"junto","desenhos":0,"heroi_parado_ms":150,"pior_us":78,"reage":"uma vez por golpe","tremor":7.4,"us":159}
+IMPACTO {"alvos":1,"chegam":"em fila","desenhos":0,"heroi_parado_ms":133,"pior_us":130,"reage":"por alvo","tremor":3.1,"us":231}
+IMPACTO {"alvos":1,"chegam":"em fila","desenhos":0,"heroi_parado_ms":133,"pior_us":81,"reage":"uma vez por golpe","tremor":3.1,"us":193}
+IMPACTO {"alvos":5,"chegam":"em fila","desenhos":0,"heroi_parado_ms":300,"pior_us":89,"reage":"por alvo","tremor":16.8,"us":401}
+IMPACTO {"alvos":5,"chegam":"em fila","desenhos":0,"heroi_parado_ms":133,"pior_us":85,"reage":"uma vez por golpe","tremor":3.1,"us":158}
+IMPACTO {"alvos":10,"chegam":"em fila","desenhos":0,"heroi_parado_ms":367,"pior_us":82,"reage":"por alvo","tremor":17.0,"us":538}
+IMPACTO {"alvos":10,"chegam":"em fila","desenhos":0,"heroi_parado_ms":150,"pior_us":82,"reage":"uma vez por golpe","tremor":7.4,"us":163}
+IMPACTO {"alvos":20,"chegam":"em fila","desenhos":0,"heroi_parado_ms":700,"pior_us":90,"reage":"por alvo","tremor":28.7,"us":886}
+IMPACTO {"alvos":20,"chegam":"em fila","desenhos":0,"heroi_parado_ms":133,"pior_us":74,"reage":"uma vez por golpe","tremor":3.1,"us":172}

@@ -1,0 +1,271 @@
+{
+ "params": "medir=hoje:8,multidao:24,multidao:40,multidao:60,hoje:24&quadros=40&vezes=1",
+ "freio": 4,
+ "medidas": [
+  {
+   "abates": 8,
+   "alvos_tocados": 0,
+   "area": 0,
+   "cabeca": [
+    0.3,
+    1.1,
+    9.4
+   ],
+   "caso": "hoje:8",
+   "de_pe": 6.75,
+   "desenho": [
+    0.1,
+    0.3,
+    2.7
+   ],
+   "desenhos": 67,
+   "impactos": 0,
+   "js": {
+    "meio": 78.7,
+    "n": 40,
+    "p95": 560.5,
+    "pior": 1503.6,
+    "programas": 5,
+    "total": 83
+   },
+   "ossos": [
+    2.3,
+    5.4,
+    16.1
+   ],
+   "quadro": [
+    415,
+    490,
+    1326.4
+   ],
+   "render_cpu": [
+    15.6,
+    23.2,
+    83.9
+   ],
+   "triangulos": 152764,
+   "tropa": [
+    0.6,
+    1.1,
+    5.1
+   ],
+   "vez": 0,
+   "video_mb": 42.474775
+  },
+  {
+   "abates": 17,
+   "alvos_tocados": 9,
+   "area": 8,
+   "cabeca": [
+    1.3,
+    3.5,
+    8.4
+   ],
+   "caso": "multidao:24",
+   "de_pe": 17.125,
+   "desenho": [
+    1.1,
+    2.2,
+    7.5
+   ],
+   "desenhos": 63,
+   "impactos": 2,
+   "js": {
+    "meio": 46.6,
+    "n": 40,
+    "p95": 87.5,
+    "pior": 104.9,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0,
+    0.1,
+    4.1
+   ],
+   "quadro": [
+    342.3,
+    408,
+    541.4
+   ],
+   "render_cpu": [
+    6.4,
+    11.899,
+    28.2
+   ],
+   "triangulos": 144150,
+   "tropa": [
+    0.8,
+    1.1,
+    4
+   ],
+   "vez": 0,
+   "video_mb": 55.486337
+  },
+  {
+   "abates": 28,
+   "alvos_tocados": 14,
+   "area": 8,
+   "cabeca": [
+    1.8,
+    2.7,
+    11.2
+   ],
+   "caso": "multidao:40",
+   "de_pe": 27,
+   "desenho": [
+    1.2,
+    2,
+    8.3
+   ],
+   "desenhos": 64,
+   "impactos": 2,
+   "js": {
+    "meio": 47.6,
+    "n": 40,
+    "p95": 88.2,
+    "pior": 95.1,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.8,
+    2.4
+   ],
+   "quadro": [
+    349.3,
+    437,
+    553.8
+   ],
+   "render_cpu": [
+    5.5,
+    11.399,
+    22.1
+   ],
+   "triangulos": 162488,
+   "tropa": [
+    1,
+    1.2,
+    5.4
+   ],
+   "vez": 0,
+   "video_mb": 55.486337
+  },
+  {
+   "abates": 29,
+   "alvos_tocados": 15,
+   "area": 10,
+   "cabeca": [
+    4.4,
+    5.5,
+    17.4
+   ],
+   "caso": "multidao:60",
+   "de_pe": 47.575,
+   "desenho": [
+    2.5,
+    4.7,
+    12
+   ],
+   "desenhos": 66,
+   "impactos": 3,
+   "js": {
+    "meio": 70.6,
+    "n": 40,
+    "p95": 105.2,
+    "pior": 118.5,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.7,
+    5
+   ],
+   "quadro": [
+    463.9,
+    523.5,
+    585.6
+   ],
+   "render_cpu": [
+    5.8,
+    10.699,
+    23
+   ],
+   "triangulos": 194937,
+   "tropa": [
+    1.1,
+    1.9,
+    9
+   ],
+   "vez": 0,
+   "video_mb": 55.486337
+  },
+  {
+   "abates": 18,
+   "alvos_tocados": 10,
+   "area": 9,
+   "cabeca": [
+    2.8,
+    6.3,
+    19.7
+   ],
+   "caso": "hoje:24",
+   "de_pe": 19,
+   "desenho": [
+    0.2,
+    1,
+    9
+   ],
+   "desenhos": 94,
+   "impactos": 2,
+   "js": {
+    "meio": 86.1,
+    "n": 40,
+    "p95": 151.4,
+    "pior": 1567.2,
+    "programas": 0,
+    "total": 95
+   },
+   "ossos": [
+    7.9,
+    13,
+    28.7
+   ],
+   "quadro": [
+    456.9,
+    552.5,
+    714.9
+   ],
+   "render_cpu": [
+    6.099,
+    13.1,
+    42.099
+   ],
+   "triangulos": 265180,
+   "tropa": [
+    0.8,
+    1.6,
+    12.9
+   ],
+   "vez": 0,
+   "video_mb": 54.109985
+  }
+ ],
+ "erros": [
+  "[.WebGL-0x3f840309be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x3f840309be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x3f840309be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x3f840309be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium) 32",
+ "programas": {
+  "n": 43,
+  "meio": 83.4,
+  "p95": 140.3,
+  "pior": 1567.2,
+  "programas": 0,
+  "total": 95
+ }
+}

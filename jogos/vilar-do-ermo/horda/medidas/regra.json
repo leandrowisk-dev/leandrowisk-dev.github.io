@@ -1,0 +1,1766 @@
+[
+{
+"abates": 19,
+"alvos_tocados": 18,
+"area": 5,
+"cabeca": [
+0.084,
+0.096,
+1.215
+],
+"caso": "multidao:10",
+"de_pe": 8.85,
+"desenho": [
+0.053,
+0.062,
+0.131
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.022,
+0.027,
+0.09
+],
+"quadro": [
+0.737,
+0.852,
+2.021
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.053,
+0.062,
+0.146
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 16,
+"alvos_tocados": 8,
+"area": 6,
+"cabeca": [
+0.085,
+0.101,
+0.186
+],
+"caso": "multidao:14",
+"de_pe": 12.135,
+"desenho": [
+0.057,
+0.062,
+0.123
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.005,
+0.022,
+0.054
+],
+"quadro": [
+0.696,
+0.77,
+1.232
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.051,
+0.062,
+0.129
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 31,
+"alvos_tocados": 18,
+"area": 6,
+"cabeca": [
+0.124,
+0.14,
+1.009
+],
+"caso": "multidao:20",
+"de_pe": 16.8,
+"desenho": [
+0.073,
+0.082,
+0.235
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.006,
+0.024,
+0.065
+],
+"quadro": [
+0.797,
+0.9,
+2.104
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.055,
+0.066,
+0.158
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 30,
+"alvos_tocados": 19,
+"area": 8,
+"cabeca": [
+0.15,
+0.179,
+1.326
+],
+"caso": "multidao:24",
+"de_pe": 20.595,
+"desenho": [
+0.084,
+0.096,
+1.209
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.009,
+0.034,
+0.09
+],
+"quadro": [
+0.977,
+1.224,
+3.266
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.059,
+0.068,
+1.183
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 46,
+"alvos_tocados": 34,
+"area": 10,
+"cabeca": [
+0.236,
+0.262,
+1.239
+],
+"caso": "multidao:40",
+"de_pe": 35.12,
+"desenho": [
+0.113,
+0.124,
+0.18
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.03,
+0.038,
+0.092
+],
+"quadro": [
+0.963,
+1.053,
+5.192
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.057,
+0.07,
+0.13
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 66,
+"alvos_tocados": 58,
+"area": 16,
+"cabeca": [
+0.328,
+0.397,
+4.377
+],
+"caso": "multidao:60",
+"de_pe": 49.95,
+"desenho": [
+0.139,
+0.151,
+0.197
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.03,
+0.034,
+0.09
+],
+"quadro": [
+1.108,
+1.251,
+5.337
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.061,
+0.071,
+0.142
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 94,
+"alvos_tocados": 83,
+"area": 29,
+"cabeca": [
+0.509,
+0.611,
+4.544
+],
+"caso": "multidao:100",
+"de_pe": 76.36,
+"desenho": [
+0.191,
+0.202,
+0.268
+],
+"desenhos": 0,
+"impactos": 11,
+"ossos": [
+0.036,
+0.048,
+0.111
+],
+"quadro": [
+1.417,
+1.566,
+5.838
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.068,
+0.083,
+0.157
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 17,
+"alvos_tocados": 13,
+"area": 4,
+"cabeca": [
+0.084,
+0.097,
+0.17
+],
+"caso": "esqueletos:10",
+"de_pe": 8.755,
+"desenho": [
+0.023,
+0.026,
+0.071
+],
+"desenhos": 0,
+"impactos": 5,
+"ossos": [
+0.187,
+0.224,
+1.02
+],
+"quadro": [
+0.98,
+1.079,
+5.368
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.056,
+0.07,
+0.139
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 19,
+"alvos_tocados": 11,
+"area": 6,
+"cabeca": [
+0.099,
+0.112,
+0.213
+],
+"caso": "esqueletos:14",
+"de_pe": 12.91,
+"desenho": [
+0.025,
+0.028,
+0.045
+],
+"desenhos": 0,
+"impactos": 2,
+"ossos": [
+0.23,
+0.264,
+0.56
+],
+"quadro": [
+1.054,
+1.147,
+5.358
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.063,
+0.071,
+0.13
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 32,
+"alvos_tocados": 12,
+"area": 6,
+"cabeca": [
+0.124,
+0.141,
+0.277
+],
+"caso": "esqueletos:20",
+"de_pe": 16.43,
+"desenho": [
+0.03,
+0.033,
+0.072
+],
+"desenhos": 0,
+"impactos": 2,
+"ossos": [
+0.34,
+0.401,
+4.434
+],
+"quadro": [
+1.303,
+1.446,
+5.708
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.067,
+0.075,
+0.146
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 33,
+"alvos_tocados": 16,
+"area": 8,
+"cabeca": [
+0.163,
+0.188,
+0.295
+],
+"caso": "esqueletos:24",
+"de_pe": 21.785,
+"desenho": [
+0.034,
+0.035,
+0.057
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.448,
+0.509,
+4.502
+],
+"quadro": [
+1.494,
+1.644,
+5.82
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.065,
+0.075,
+0.128
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 48,
+"alvos_tocados": 37,
+"area": 10,
+"cabeca": [
+0.255,
+0.294,
+4.289
+],
+"caso": "esqueletos:40",
+"de_pe": 34.99,
+"desenho": [
+0.045,
+0.049,
+0.07
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.758,
+0.867,
+5.014
+],
+"quadro": [
+2.187,
+2.462,
+7.356
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.071,
+0.083,
+0.172
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 65,
+"alvos_tocados": 63,
+"area": 19,
+"cabeca": [
+0.351,
+0.407,
+3.935
+],
+"caso": "esqueletos:60",
+"de_pe": 49.94,
+"desenho": [
+0.054,
+0.059,
+0.094
+],
+"desenhos": 0,
+"impactos": 9,
+"ossos": [
+1.185,
+1.347,
+5.546
+],
+"quadro": [
+3.062,
+3.582,
+8.01
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.077,
+0.092,
+0.189
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 101,
+"alvos_tocados": 95,
+"area": 31,
+"cabeca": [
+0.7,
+0.874,
+4.868
+],
+"caso": "esqueletos:100",
+"de_pe": 75.505,
+"desenho": [
+0.086,
+0.113,
+0.191
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+2.447,
+3.357,
+6.697
+],
+"quadro": [
+7.157,
+8.672,
+14.916
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.114,
+0.146,
+0.639
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 17,
+"alvos_tocados": 12,
+"area": 4,
+"cabeca": [
+0.106,
+0.122,
+1.223
+],
+"caso": "hoje:10",
+"de_pe": 8.755,
+"desenho": [
+0.026,
+0.03,
+0.048
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.222,
+0.259,
+1.379
+],
+"quadro": [
+1.212,
+1.406,
+5.591
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.062,
+0.081,
+0.156
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 19,
+"alvos_tocados": 11,
+"area": 6,
+"cabeca": [
+0.118,
+0.136,
+0.233
+],
+"caso": "hoje:14",
+"de_pe": 12.91,
+"desenho": [
+0.03,
+0.033,
+0.06
+],
+"desenhos": 0,
+"impactos": 2,
+"ossos": [
+0.263,
+0.317,
+1.427
+],
+"quadro": [
+1.24,
+1.408,
+6.376
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.068,
+0.079,
+0.138
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 30,
+"alvos_tocados": 12,
+"area": 6,
+"cabeca": [
+0.16,
+0.198,
+4.214
+],
+"caso": "hoje:20",
+"de_pe": 17.505,
+"desenho": [
+0.036,
+0.041,
+0.076
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.427,
+0.5,
+4.439
+],
+"quadro": [
+1.573,
+1.774,
+6.825
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.069,
+0.085,
+0.161
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 27,
+"alvos_tocados": 13,
+"area": 7,
+"cabeca": [
+0.191,
+0.214,
+0.372
+],
+"caso": "hoje:24",
+"de_pe": 20.985,
+"desenho": [
+0.038,
+0.042,
+0.075
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.462,
+0.512,
+4.455
+],
+"quadro": [
+1.623,
+1.798,
+6.093
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.065,
+0.076,
+0.132
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 51,
+"alvos_tocados": 34,
+"area": 10,
+"cabeca": [
+0.328,
+0.465,
+4.407
+],
+"caso": "hoje:40",
+"de_pe": 34.91,
+"desenho": [
+0.056,
+0.063,
+0.096
+],
+"desenhos": 0,
+"impactos": 6,
+"ossos": [
+0.86,
+1.02,
+5.179
+],
+"quadro": [
+2.585,
+3.089,
+8.184
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.078,
+0.095,
+0.188
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 64,
+"alvos_tocados": 55,
+"area": 21,
+"cabeca": [
+0.456,
+0.533,
+4.991
+],
+"caso": "hoje:60",
+"de_pe": 48.46,
+"desenho": [
+0.075,
+0.083,
+0.121
+],
+"desenhos": 0,
+"impactos": 9,
+"ossos": [
+1.411,
+1.667,
+5.809
+],
+"quadro": [
+3.701,
+5.309,
+9.409
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.096,
+0.118,
+0.234
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 95,
+"alvos_tocados": 89,
+"area": 32,
+"cabeca": [
+0.681,
+0.827,
+5.176
+],
+"caso": "hoje:100",
+"de_pe": 76.6,
+"desenho": [
+0.11,
+0.122,
+0.175
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+2.515,
+2.984,
+7.757
+],
+"quadro": [
+6.505,
+9.584,
+15.168
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.128,
+0.15,
+0.304
+],
+"vez": 0,
+"video_mb": 0.0
+},
+{
+"abates": 21,
+"alvos_tocados": 18,
+"area": 6,
+"cabeca": [
+0.095,
+0.116,
+0.297
+],
+"caso": "multidao:10",
+"de_pe": 8.455,
+"desenho": [
+0.063,
+0.074,
+0.132
+],
+"desenhos": 0,
+"impactos": 6,
+"ossos": [
+0.007,
+0.03,
+0.123
+],
+"quadro": [
+0.864,
+0.963,
+2.232
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.066,
+0.081,
+0.175
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 18,
+"alvos_tocados": 6,
+"area": 6,
+"cabeca": [
+0.111,
+0.125,
+1.249
+],
+"caso": "multidao:14",
+"de_pe": 12.49,
+"desenho": [
+0.075,
+0.084,
+0.139
+],
+"desenhos": 0,
+"impactos": 1,
+"ossos": [
+0.006,
+0.027,
+0.074
+],
+"quadro": [
+0.902,
+1.094,
+2.376
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.063,
+0.072,
+0.15
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 32,
+"alvos_tocados": 25,
+"area": 6,
+"cabeca": [
+0.16,
+0.183,
+1.357
+],
+"caso": "multidao:20",
+"de_pe": 16.65,
+"desenho": [
+0.094,
+0.107,
+1.227
+],
+"desenhos": 0,
+"impactos": 5,
+"ossos": [
+0.007,
+0.03,
+0.097
+],
+"quadro": [
+0.975,
+1.167,
+3.027
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.068,
+0.076,
+0.142
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 30,
+"alvos_tocados": 20,
+"area": 8,
+"cabeca": [
+0.203,
+0.231,
+1.385
+],
+"caso": "multidao:24",
+"de_pe": 22.19,
+"desenho": [
+0.105,
+0.12,
+0.172
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.014,
+0.049,
+0.125
+],
+"quadro": [
+1.156,
+1.425,
+2.753
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.067,
+0.082,
+0.151
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 49,
+"alvos_tocados": 42,
+"area": 13,
+"cabeca": [
+0.298,
+0.352,
+1.713
+],
+"caso": "multidao:40",
+"de_pe": 34.175,
+"desenho": [
+0.143,
+0.16,
+1.296
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.038,
+0.049,
+0.117
+],
+"quadro": [
+1.332,
+2.286,
+3.263
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.07,
+0.084,
+0.247
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 64,
+"alvos_tocados": 58,
+"area": 23,
+"cabeca": [
+0.445,
+0.521,
+1.838
+],
+"caso": "multidao:60",
+"de_pe": 49.705,
+"desenho": [
+0.193,
+0.213,
+1.375
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+0.04,
+0.058,
+0.152
+],
+"quadro": [
+1.71,
+2.599,
+3.682
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.083,
+0.106,
+0.91
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 97,
+"alvos_tocados": 89,
+"area": 27,
+"cabeca": [
+0.67,
+0.864,
+2.194
+],
+"caso": "multidao:100",
+"de_pe": 77.28,
+"desenho": [
+0.274,
+0.292,
+1.421
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+0.042,
+0.048,
+0.136
+],
+"quadro": [
+2.8,
+3.034,
+4.641
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.091,
+0.126,
+1.216
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 21,
+"alvos_tocados": 17,
+"area": 6,
+"cabeca": [
+0.104,
+0.124,
+1.278
+],
+"caso": "esqueletos:10",
+"de_pe": 8.58,
+"desenho": [
+0.026,
+0.033,
+0.08
+],
+"desenhos": 0,
+"impactos": 6,
+"ossos": [
+0.247,
+0.302,
+1.488
+],
+"quadro": [
+1.361,
+2.299,
+4.249
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.074,
+0.091,
+0.224
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 24,
+"alvos_tocados": 9,
+"area": 6,
+"cabeca": [
+0.122,
+0.143,
+1.276
+],
+"caso": "esqueletos:14",
+"de_pe": 12.24,
+"desenho": [
+0.03,
+0.034,
+0.071
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.312,
+0.379,
+1.604
+],
+"quadro": [
+1.468,
+2.403,
+3.727
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.065,
+0.078,
+0.181
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 32,
+"alvos_tocados": 12,
+"area": 6,
+"cabeca": [
+0.174,
+0.194,
+1.377
+],
+"caso": "esqueletos:20",
+"de_pe": 17.735,
+"desenho": [
+0.037,
+0.044,
+0.079
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.441,
+0.525,
+1.845
+],
+"quadro": [
+2.413,
+2.781,
+4.604
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.069,
+0.078,
+0.169
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 29,
+"alvos_tocados": 16,
+"area": 8,
+"cabeca": [
+0.198,
+0.228,
+1.432
+],
+"caso": "esqueletos:24",
+"de_pe": 21.655,
+"desenho": [
+0.042,
+0.046,
+0.076
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.55,
+0.652,
+2.067
+],
+"quadro": [
+2.769,
+2.996,
+5.371
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.07,
+0.083,
+0.208
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 49,
+"alvos_tocados": 41,
+"area": 12,
+"cabeca": [
+0.322,
+0.39,
+1.885
+],
+"caso": "esqueletos:40",
+"de_pe": 34.38,
+"desenho": [
+0.058,
+0.065,
+0.108
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+1.043,
+1.323,
+3.127
+],
+"quadro": [
+3.721,
+4.174,
+8.852
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.081,
+0.098,
+1.162
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 67,
+"alvos_tocados": 59,
+"area": 23,
+"cabeca": [
+0.452,
+0.514,
+5.143
+],
+"caso": "esqueletos:60",
+"de_pe": 49.455,
+"desenho": [
+0.074,
+0.081,
+0.125
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+1.365,
+1.559,
+5.996
+],
+"quadro": [
+3.629,
+4.819,
+9.496
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.091,
+0.11,
+0.183
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 89,
+"alvos_tocados": 80,
+"area": 33,
+"cabeca": [
+0.673,
+0.808,
+5.179
+],
+"caso": "esqueletos:100",
+"de_pe": 77.575,
+"desenho": [
+0.105,
+0.114,
+0.17
+],
+"desenhos": 0,
+"impactos": 11,
+"ossos": [
+2.413,
+2.742,
+7.071
+],
+"quadro": [
+6.265,
+9.421,
+13.671
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.118,
+0.145,
+0.269
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 21,
+"alvos_tocados": 17,
+"area": 6,
+"cabeca": [
+0.102,
+0.118,
+0.213
+],
+"caso": "hoje:10",
+"de_pe": 8.58,
+"desenho": [
+0.025,
+0.031,
+0.052
+],
+"desenhos": 0,
+"impactos": 6,
+"ossos": [
+0.222,
+0.273,
+0.713
+],
+"quadro": [
+1.126,
+1.257,
+6.09
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.068,
+0.082,
+0.147
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 23,
+"alvos_tocados": 9,
+"area": 6,
+"cabeca": [
+0.119,
+0.136,
+4.181
+],
+"caso": "hoje:14",
+"de_pe": 12.24,
+"desenho": [
+0.029,
+0.033,
+0.06
+],
+"desenhos": 0,
+"impactos": 4,
+"ossos": [
+0.288,
+0.347,
+2.04
+],
+"quadro": [
+1.244,
+1.37,
+5.711
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.063,
+0.073,
+0.124
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 32,
+"alvos_tocados": 12,
+"area": 6,
+"cabeca": [
+0.169,
+0.192,
+0.37
+],
+"caso": "hoje:20",
+"de_pe": 17.745,
+"desenho": [
+0.037,
+0.043,
+0.074
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.414,
+0.485,
+4.463
+],
+"quadro": [
+1.552,
+1.715,
+6.42
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.065,
+0.074,
+0.138
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 29,
+"alvos_tocados": 16,
+"area": 8,
+"cabeca": [
+0.201,
+0.233,
+0.343
+],
+"caso": "hoje:24",
+"de_pe": 21.655,
+"desenho": [
+0.041,
+0.045,
+0.079
+],
+"desenhos": 0,
+"impactos": 3,
+"ossos": [
+0.532,
+0.61,
+4.609
+],
+"quadro": [
+1.808,
+2.004,
+6.411
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.07,
+0.082,
+0.149
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 49,
+"alvos_tocados": 41,
+"area": 12,
+"cabeca": [
+0.305,
+0.349,
+4.413
+],
+"caso": "hoje:40",
+"de_pe": 34.38,
+"desenho": [
+0.056,
+0.063,
+0.088
+],
+"desenhos": 0,
+"impactos": 8,
+"ossos": [
+0.901,
+1.065,
+5.201
+],
+"quadro": [
+2.645,
+3.181,
+7.85
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.077,
+0.093,
+0.175
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 66,
+"alvos_tocados": 59,
+"area": 23,
+"cabeca": [
+0.456,
+0.507,
+4.716
+],
+"caso": "hoje:60",
+"de_pe": 49.525,
+"desenho": [
+0.076,
+0.084,
+0.123
+],
+"desenhos": 0,
+"impactos": 10,
+"ossos": [
+1.433,
+1.633,
+5.868
+],
+"quadro": [
+3.774,
+5.394,
+9.413
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.093,
+0.117,
+0.212
+],
+"vez": 1,
+"video_mb": 0.0
+},
+{
+"abates": 95,
+"alvos_tocados": 81,
+"area": 26,
+"cabeca": [
+0.698,
+0.855,
+5.2
+],
+"caso": "hoje:100",
+"de_pe": 77.885,
+"desenho": [
+0.107,
+0.117,
+0.166
+],
+"desenhos": 0,
+"impactos": 11,
+"ossos": [
+2.466,
+2.991,
+7.234
+],
+"quadro": [
+6.646,
+9.741,
+12.945
+],
+"render_cpu": [
+0.0,
+0.0,
+0.0
+],
+"triangulos": 0,
+"tropa": [
+0.118,
+0.151,
+0.286
+],
+"vez": 1,
+"video_mb": 0.0
+}
+]

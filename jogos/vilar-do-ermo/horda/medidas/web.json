@@ -1,0 +1,521 @@
+{
+ "params": "medir=multidao:14,multidao:24,multidao:40,multidao:60,multidao:100&quadros=90&vezes=2",
+ "freio": 1,
+ "medidas": [
+  {
+   "abates": 18,
+   "alvos_tocados": 7,
+   "area": 5,
+   "cabeca": [
+    0.2,
+    0.3,
+    1.4
+   ],
+   "caso": "multidao:14",
+   "de_pe": 12.4,
+   "desenho": [
+    0.2,
+    0.3,
+    2.6
+   ],
+   "desenhos": 61,
+   "impactos": 2,
+   "js": {
+    "meio": 17,
+    "n": 90,
+    "p95": 26.4,
+    "pior": 36.9,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0,
+    0.1,
+    0.5
+   ],
+   "quadro": [
+    191.1,
+    196.3,
+    237.5
+   ],
+   "render_cpu": [
+    2.299,
+    3.599,
+    7.9
+   ],
+   "triangulos": 117418,
+   "tropa": [
+    0.2,
+    0.2,
+    1.4
+   ],
+   "vez": 0,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 24,
+   "alvos_tocados": 8,
+   "area": 6,
+   "cabeca": [
+    0.3,
+    0.4,
+    1.7
+   ],
+   "caso": "multidao:24",
+   "de_pe": 20.4111111111111,
+   "desenho": [
+    0.3,
+    0.4,
+    3.2
+   ],
+   "desenhos": 65,
+   "impactos": 3,
+   "js": {
+    "meio": 15.1,
+    "n": 90,
+    "p95": 22,
+    "pior": 27.3,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.4
+   ],
+   "quadro": [
+    217.6,
+    228.8,
+    249.7
+   ],
+   "render_cpu": [
+    1.6,
+    2.299,
+    4.8
+   ],
+   "triangulos": 151931,
+   "tropa": [
+    0.2,
+    0.2,
+    1.4
+   ],
+   "vez": 0,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 38,
+   "alvos_tocados": 19,
+   "area": 7,
+   "cabeca": [
+    0.4,
+    0.5,
+    2.9
+   ],
+   "caso": "multidao:40",
+   "de_pe": 28.3666666666667,
+   "desenho": [
+    0.4,
+    0.5,
+    3.8
+   ],
+   "desenhos": 65,
+   "impactos": 5,
+   "js": {
+    "meio": 14.7,
+    "n": 90,
+    "p95": 24.7,
+    "pior": 34.4,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "quadro": [
+    231.2,
+    237.7,
+    334.1
+   ],
+   "render_cpu": [
+    1.7,
+    2.299,
+    6.4
+   ],
+   "triangulos": 181129,
+   "tropa": [
+    0.2,
+    0.3,
+    1.3
+   ],
+   "vez": 0,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 49,
+   "alvos_tocados": 27,
+   "area": 15,
+   "cabeca": [
+    0.5,
+    0.7,
+    3.8
+   ],
+   "caso": "multidao:60",
+   "de_pe": 44.6,
+   "desenho": [
+    0.4,
+    0.6,
+    3.9
+   ],
+   "desenhos": 66,
+   "impactos": 5,
+   "js": {
+    "meio": 17.2,
+    "n": 90,
+    "p95": 34.3,
+    "pior": 42.4,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "quadro": [
+    233.3,
+    252.6,
+    335
+   ],
+   "render_cpu": [
+    2.099,
+    3,
+    7.199
+   ],
+   "triangulos": 213401,
+   "tropa": [
+    0.2,
+    0.2,
+    1.3
+   ],
+   "vez": 0,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 69,
+   "alvos_tocados": 52,
+   "area": 24,
+   "cabeca": [
+    1.1,
+    1.4,
+    5.5
+   ],
+   "caso": "multidao:100",
+   "de_pe": 82.9666666666667,
+   "desenho": [
+    0.6,
+    1,
+    4.9
+   ],
+   "desenhos": 66,
+   "impactos": 7,
+   "js": {
+    "meio": 19.5,
+    "n": 90,
+    "p95": 26.3,
+    "pior": 29.9,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.2,
+    0.5
+   ],
+   "quadro": [
+    318.1,
+    342.9,
+    425.9
+   ],
+   "render_cpu": [
+    1.799,
+    2.7,
+    7
+   ],
+   "triangulos": 276462,
+   "tropa": [
+    0.2,
+    0.3,
+    0.8
+   ],
+   "vez": 0,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 15,
+   "alvos_tocados": 3,
+   "area": 3,
+   "cabeca": [
+    0.2,
+    0.3,
+    1.6
+   ],
+   "caso": "multidao:14",
+   "de_pe": 11.7111111111111,
+   "desenho": [
+    0.2,
+    0.3,
+    6.5
+   ],
+   "desenhos": 61,
+   "impactos": 1,
+   "js": {
+    "meio": 18.5,
+    "n": 90,
+    "p95": 28.8,
+    "pior": 34.6,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0,
+    0.1,
+    0.2
+   ],
+   "quadro": [
+    169.8,
+    195.5,
+    271.3
+   ],
+   "render_cpu": [
+    2,
+    2.9,
+    9.899
+   ],
+   "triangulos": 117420,
+   "tropa": [
+    0.2,
+    0.2,
+    2.1
+   ],
+   "vez": 1,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 24,
+   "alvos_tocados": 10,
+   "area": 5,
+   "cabeca": [
+    0.3,
+    0.4,
+    3.7
+   ],
+   "caso": "multidao:24",
+   "de_pe": 19.5111111111111,
+   "desenho": [
+    0.3,
+    0.4,
+    1.8
+   ],
+   "desenhos": 65,
+   "impactos": 5,
+   "js": {
+    "meio": 18.4,
+    "n": 90,
+    "p95": 22.4,
+    "pior": 26.4,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "quadro": [
+    198.3,
+    212.1,
+    236.4
+   ],
+   "render_cpu": [
+    1.899,
+    2.599,
+    8.1
+   ],
+   "triangulos": 151937,
+   "tropa": [
+    0.2,
+    0.2,
+    1.1
+   ],
+   "vez": 1,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 39,
+   "alvos_tocados": 18,
+   "area": 8,
+   "cabeca": [
+    0.4,
+    0.5,
+    4.2
+   ],
+   "caso": "multidao:40",
+   "de_pe": 28.4333333333333,
+   "desenho": [
+    0.3,
+    0.4,
+    5.5
+   ],
+   "desenhos": 65,
+   "impactos": 4,
+   "js": {
+    "meio": 17.9,
+    "n": 90,
+    "p95": 23.1,
+    "pior": 41.1,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.4
+   ],
+   "quadro": [
+    234.7,
+    245.4,
+    273.9
+   ],
+   "render_cpu": [
+    1.899,
+    2.7,
+    7.599
+   ],
+   "triangulos": 182660,
+   "tropa": [
+    0.2,
+    0.3,
+    0.9
+   ],
+   "vez": 1,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 50,
+   "alvos_tocados": 29,
+   "area": 14,
+   "cabeca": [
+    0.6,
+    0.7,
+    3.5
+   ],
+   "caso": "multidao:60",
+   "de_pe": 46,
+   "desenho": [
+    0.4,
+    0.6,
+    6.2
+   ],
+   "desenhos": 66,
+   "impactos": 5,
+   "js": {
+    "meio": 18.7,
+    "n": 90,
+    "p95": 28.9,
+    "pior": 37.3,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "quadro": [
+    263.9,
+    268.6,
+    346
+   ],
+   "render_cpu": [
+    1.899,
+    2.7,
+    9.6
+   ],
+   "triangulos": 213393,
+   "tropa": [
+    0.2,
+    0.2,
+    0.5
+   ],
+   "vez": 1,
+   "video_mb": 50.441043
+  },
+  {
+   "abates": 70,
+   "alvos_tocados": 54,
+   "area": 29,
+   "cabeca": [
+    1.2,
+    1.6,
+    6.5
+   ],
+   "caso": "multidao:100",
+   "de_pe": 84.5333333333333,
+   "desenho": [
+    0.5,
+    0.7,
+    5.3
+   ],
+   "desenhos": 66,
+   "impactos": 7,
+   "js": {
+    "meio": 20.2,
+    "n": 90,
+    "p95": 31.5,
+    "pior": 45.6,
+    "programas": 0,
+    "total": 89
+   },
+   "ossos": [
+    0.1,
+    0.2,
+    0.4
+   ],
+   "quadro": [
+    323.4,
+    340.8,
+    396.1
+   ],
+   "render_cpu": [
+    1.899,
+    2.9,
+    8.399
+   ],
+   "triangulos": 276466,
+   "tropa": [
+    0.2,
+    0.3,
+    0.6
+   ],
+   "vez": 1,
+   "video_mb": 50.441043
+  }
+ ],
+ "erros": [
+  "[.WebGL-0x141c03759000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x141c03759000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x141c03759000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x141c03759000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium) 32",
+ "programas": {
+  "n": 93,
+  "meio": 20.2,
+  "p95": 32.4,
+  "pior": 45.6,
+  "programas": 0,
+  "total": 89
+ }
+}
