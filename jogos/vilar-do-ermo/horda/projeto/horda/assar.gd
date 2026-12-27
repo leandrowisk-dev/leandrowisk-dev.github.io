@@ -47,7 +47,7 @@ func _assar(quem: String) -> void:
 	var esq: Skeleton3D = cena.find_children("*", "Skeleton3D", true, false)[0]
 	var toca: AnimationPlayer = cena.find_children("*", "AnimationPlayer", true, false)[0]
 	var dados := malha.mesh.surface_get_arrays(0)
-	var ficha := {"triangulos_antes": (dados[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, "ossos_antes": esq.get_bone_count(), "malhas": {}, "clipes": {}}
+	var ficha := {"triangulos_antes": (dados[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, "ossos_antes": esq.get_bone_count(), "malhas": {}, "clipes": {}, "duas_faces": _duas_faces(slug)}
 
 	var reduzidas := {}
 	for alvo: int in ALVOS:
@@ -183,6 +183,11 @@ func _chato(v: Variant) -> Array:
 		else:
 			s.append_array([p.x, p.y])
 	return s
+
+
+## A malha veio feita à mão, com panos de uma folha só: desenham-se as duas faces.
+func _duas_faces(slug: String) -> bool:
+	return (JSON.parse_string(FileAccess.get_file_as_string("res://assado/bruto/%s_%d_pronta.json" % [slug, ALVOS[0]])) as Dictionary).get("duas_faces", false)
 
 
 ## Os dois ossos que mais mandam em cada vértice: [osso, osso, peso do primeiro].

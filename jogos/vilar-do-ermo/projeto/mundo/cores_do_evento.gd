@@ -116,7 +116,7 @@ func _por_no_mundo() -> void:
 			alem = float(f["alem"])
 		_mandar("ev_chao", Vector4(chao.r, chao.g, chao.b, float(p["tinge"]) * _tinge))
 		_mandar("ev_brilho", Vector4(brilho.r, brilho.g, brilho.b, TAU / float(p["pulso_s"]) if float(p["pulso_s"]) > 0.0 else 0.0))
-		_mandar("ev_mais", Vector4(p["tira_mancha"], float(p["apaga_janelas"]) * _tinge, float(p["copas_nuas"]) * _tinge, float(p["janelas_dele"]) * _tinge))
+		_mandar("ev_mais", Vector4(0.0, float(p["apaga_janelas"]) * _tinge, float(p["copas_nuas"]) * _tinge, float(p["janelas_dele"]) * _tinge))
 		_mandar("ev_cresce", Vector4(_cresce, alem / float(p["borda_m"]), 0, 0))
 	_mandar("ra_mancha", _rasto)
 

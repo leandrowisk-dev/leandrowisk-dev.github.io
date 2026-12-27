@@ -14,7 +14,7 @@ var _mortes_ate: Dictionary = {}
 
 
 func _ready() -> void:
-	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "corta": "0.5", "lugares": "0", "gasta": "1", "dificuldade": "normal"}
+	var op := {"estrategia": "misturar", "sementes": "0-0", "esquiva": "0.65", "vagar": "1", "ordem": "casal_do_souto,vilar_do_ermo,pedralva", "limite": "2400", "ossario": "1", "lugares": "0", "gasta": "1", "dificuldade": "normal"}
 	for arg in OS.get_cmdline_user_args():
 		var par := arg.trim_prefix("--").split("=")
 		if par.size() == 2:
@@ -23,23 +23,10 @@ func _ready() -> void:
 	_ajustar(op.get("ajuste", ""))
 	var regiao := Regiao.criar()
 	Eventos.quarteirao_caiu.connect(func(l: String, q: int) -> void: _marcar("%s q%d" % [l, q], true))
-	Eventos.perdeu.connect(func(_q: String) -> void:
-		if _j.coluna.ativa() and _j.coluna.bando.fase == Bando.Fase.ACORDADO:
-			_na_coluna += 1
-			_marcar("coluna", false)
-		else:
-			_marcar(_onde(), false))
-	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void:
-		_coluna = "saiu"
-		_saiu = {"t": snappedf(_j.tempo, 1.0), "de": "", "para": para, "n": n, "onde": _onde(), "luta_em": -1.0, "viu_em": -1.0, "lutou_em": -1.0})
+	Eventos.perdeu.connect(func(_q: String) -> void: _marcar(_onde(), false))
 	Eventos.venancio_ferido.connect(func(quanto: int) -> void:
 		_conta("perdeu", 100.0 * quanto / _j.frade.vida_maxima)
 		_da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
-	Eventos.coluna_chegou.connect(func(_p2: String, _n: int) -> void: _coluna = "chegou")
-	Eventos.coluna_acabou.connect(func(como: String, _l: String) -> void:
-		_coluna = _coluna + " " + como
-		if como == "caiu":
-			_marcar("coluna", true))
 	Eventos.lugar_caiu.connect(func(l: String) -> void:
 		_marcar("%s dobre" % l, true)
 		var g: Dictionary = (_j.conquistas[l] as Conquista).golpes
@@ -76,7 +63,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais", "resistencia", "combate", "armas", "dificuldade", "conjuntos", "poderes", "classes.necromante"]:
+		for t: String in ["rpg", "mundo", "defesas", "locais", "ouro", "combate", "armas", "dificuldade", "conjuntos", "poderes", "classes.necromante"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t.replace(".", "/")
 				ajuste = ajuste.trim_prefix(t + ":")
@@ -105,38 +92,25 @@ func _marcar(o_que: String, venceu: bool) -> void:
 	_pior = 100.0
 
 
-## A luta de agora: {onde, t, dano, min, lacaios (perdidos), quedas, coluna}. Uma luta acaba com 3 s de sossego ou na morte.
+## A luta de agora: {onde, t, dano, min, lacaios (perdidos), quedas}. Uma luta acaba com 3 s de sossego ou na morte.
 var _da_luta := {}
 var _lutas: Array = []
 var _de_pe := 0
-## Quando a coluna saiu, e quando ele voltou a lutar, a viu (15 m) e lutou com ela.
-var _saiu := {}
 
 
 func _contar_luta() -> void:
-	var dela: bool = _j.coluna.ativa() and _j.coluna.bando.fase == Bando.Fase.ACORDADO
-	if not _saiu.is_empty() and _j.coluna.ativa():
-		if _saiu["luta_em"] < 0.0 and _j.sem_luta < 0.1:
-			_saiu["luta_em"] = snappedf(_j.tempo, 1.0)
-		if _saiu["viu_em"] < 0.0 and _j.coluna.bando.vivos.any(func(c: Campones) -> bool: return c.distancia(_j.frade) < 15.0):
-			_saiu["viu_em"] = snappedf(_j.tempo, 1.0)
-		if _saiu["lutou_em"] < 0.0 and dela:
-			_saiu["lutou_em"] = snappedf(_j.tempo, 1.0)
 	if _j.sem_luta < 0.1 and not _da_luta.has("t"):
-		_da_luta = {"t": _j.tempo, "onde": _onde(), "dano": _da_luta.get("dano", 0.0), "min": 100.0, "perdeu": 0, "quedas": _j.quedas, "coluna": false}
+		_da_luta = {"t": _j.tempo, "onde": _onde(), "dano": _da_luta.get("dano", 0.0), "min": 100.0, "perdeu": 0, "quedas": _j.quedas}
 	if _da_luta.has("t"):
 		_da_luta["min"] = minf(_da_luta["min"], 100.0 * _j.frade.vida / _j.frade.vida_maxima)
 		_da_luta["perdeu"] += maxi(_de_pe - _j.lacaios.size(), 0)
-		_da_luta["coluna"] = _da_luta["coluna"] or dela
 		if _j.sem_luta > 3.0 or not _j.frade.vivo():
-			_lutas.append([_da_luta["onde"] if not _da_luta["coluna"] else "coluna", roundi(_da_luta["dano"]), roundi(_da_luta["min"]), _da_luta["perdeu"], _j.quedas - int(_da_luta["quedas"]), snappedf(_j.tempo - float(_da_luta["t"]), 0.1), not _j.frade.vivo()])
+			_lutas.append([_da_luta["onde"], roundi(_da_luta["dano"]), roundi(_da_luta["min"]), _da_luta["perdeu"], _j.quedas - int(_da_luta["quedas"]), snappedf(_j.tempo - float(_da_luta["t"]), 0.1), not _j.frade.vivo()])
 			_da_luta = {}
 	_de_pe = _j.lacaios.size()
 
 
-## Como a coluna acabou, mortes contra ela e o hábito depois de cada conquista.
-var _coluna := ""
-var _na_coluna := 0
+## O hábito depois de cada conquista.
 var _habitos: Array = []
 var _calor_antes := 100
 ## [segundo, onde] de cada gole; cidade -> poções ao chegar ao chefe; a maior espera sem ninguém cair [segundos, x, z, onde, até quando].
@@ -209,12 +183,9 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_etapas = []
 	_ouro_ate = {}
 	_mortes_ate = {}
-	_coluna = ""
 	_lutas = []
 	_da_luta = {}
 	_de_pe = 0
-	_saiu = {}
-	_na_coluna = 0
 	_habitos = []
 	_goles = []
 	_cidades = {}
@@ -233,7 +204,6 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_p.set("build", op.get("build", ""))
 	_p.set("so_osso", op.get("build", "") == "")
 	_p.set("gasta", op["gasta"] == "1")
-	_p.set("corta", float(op["corta"]))
 	_p.set("sem_ossario", op["ossario"] == "0")
 	if op.get("conjunto", "") != "":  # o piloto não junta conjuntos: as três primeiras peças de armadura que veste passam a ser deste
 		_j.heroi.mudou.connect(_forcar_conjunto.bind(String(op["conjunto"])))
@@ -272,9 +242,9 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		print("TRAVOU NO LUGAR %s: %s, '%s', botão '%s', lacaios %s" % [a.id, Atividade.Estado.keys()[a.estado], a.frase(), _j.uso_aqui(), _j.lacaios.map(func(l: Lacaio) -> String: return "%s posto %s pronto %s" % [l.position.snappedf(0.1), l.posto.snappedf(0.1) if l.posto != Vector3.INF else "-", l.pronto])])
 	if trava >= 150.0:
 		var d := _j.proximo_destino()
-		print("PAROU semente %d em %s: destino '%s' = %s, rumo %s, buscando exército %s, lacaios %d (cheio: %s), santuário mais perto %s, uso '%s', fogo %s, evento %s, preso %s, vida %d, poções %d, tomadas %s" % [semente, _j.frade.position.snappedf(0.1), _j.destino, d, _p.get("_direcao"), _p.get("_buscando"), _j.lacaios.size(), _j.contas_maximas,
-				(_p.call("_marco_mais_perto") as Vector3).snappedf(0.1), _j.uso_aqui(), _j.guerra.fogo.aceso(), _j.regente.agora.frase() if _j.regente.agora and _j.regente.agora.has_method("frase") else _j.regente.agora, _j.frade.preso(), _j.frade.vida, (_j.frade as Frade).pocoes, _j.mundo.conquistas()])
-		print("  rota ", _p.get("_rota"), " no chão ", _j.despojos.no_chao.map(func(n: Dictionary) -> Vector3: return n["onde"]), " vai cortar ", _p.get("_vai_cortar"), " coluna ", _j.coluna.ativa(), _j.coluna.onde() if _j.coluna.ativa() else Vector3.ZERO)
+		print("PAROU semente %d em %s: destino '%s' = %s, rumo %s, buscando exército %s, lacaios %d (cheio: %s), santuário mais perto %s, uso '%s', evento %s, preso %s, vida %d, poções %d, tomadas %s" % [semente, _j.frade.position.snappedf(0.1), _j.destino, d, _p.get("_direcao"), _p.get("_buscando"), _j.lacaios.size(), _j.contas_maximas,
+				(_p.call("_marco_mais_perto") as Vector3).snappedf(0.1), _j.uso_aqui(), _j.regente.agora.frase() if _j.regente.agora and _j.regente.agora.has_method("frase") else _j.regente.agora, _j.frade.preso(), _j.frade.vida, (_j.frade as Frade).pocoes, _j.mundo.conquistas()])
+		print("  rota ", _p.get("_rota"), " no chão ", _j.despojos.no_chao.map(func(n: Dictionary) -> Vector3: return n["onde"]))
 	if op.has("salvo"):  # um save de verdade, para os testes dos saves antigos
 		var salvo := _j.to_dict()
 		salvo.merge({"conselhos": [], "venceu": _j.mundo.vale_inteiro()})
@@ -286,7 +256,6 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		"ouro": {"ganho": _ganho(), "resta": _j.heroi.ouro, "ferro": _j.heroi.ferro, "patio": _p.get("pateo"), "por_cidade": _ouro_ate, "mortes_ate": _mortes_ate},
 		"poderes": {"vestidos": _que_servem(), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
-		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),
 		"habitos": _habitos,
 		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))

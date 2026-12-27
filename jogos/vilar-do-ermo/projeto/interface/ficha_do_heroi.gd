@@ -304,7 +304,7 @@ func _dizer_a_peca() -> void:
 	_nome.add_theme_color_override("font_color", Itens.cor(item) if not item.is_empty() else Estilo.TEXTO)
 	_grau.text = que_e(item) if not item.is_empty() else ""
 	_grau.add_theme_color_override("font_color", Estilo.LENDARIO_ESCRITO if lendaria else Estilo.TEXTO_FRACO)
-	_texto.text = "\n".join(Itens.linhas(item)) if not item.is_empty() else "Peças caem de quem morre, dos baús e das terras tomadas."
+	_texto.text = "\n".join(Itens.linhas(item)) if not item.is_empty() else "Peças caem de quem morre, dos baús e das terras vencidas."
 	_por_o_placar(item, na_bolsa)
 	TextoDaPeca.por_junto(_junto, heroi, item)
 	var p := TextoDaPeca.do_poder(heroi, item) if not item.is_empty() else ["", Estilo.TEXTO]

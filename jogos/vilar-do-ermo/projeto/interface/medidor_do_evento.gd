@@ -34,7 +34,7 @@ func _draw() -> void:
 		_escrever("A Maré dos mortos: 0123456789 nomes", 24, 28, VERDE)
 		return
 	var t := ev as Transbordo
-	_escrever("%s  %s" % [ev.nome(), TextosDaGuerra.relogio(ev.falta)], 24, 28, Estilo.TEXTO)
+	_escrever("%s  %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)], 24, 28, Estilo.TEXTO)
 	if t == null:
 		return
 	var b := Rect2(0, 34, size.x * 0.56, 18)

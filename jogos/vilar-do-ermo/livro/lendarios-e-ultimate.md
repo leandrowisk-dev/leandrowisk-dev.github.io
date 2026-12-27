@@ -48,7 +48,7 @@
 **Decidido em 26/12: gravar 1 a 2 vezes no vale, a primeira ao voltar de Vilar** (6 a 7 minutos). O preço não muda: falta poder no Livro, não Ferro.
 - **No primeiro prêmio de cidade que ele escolher,** os poderes das duas Lendárias recusadas vão para o Livro, com a sorte mostrada. A tela diz: "Os outros dois poderes ficam no Livro. O Rui os grava numa Rara." O save guarda que já ensinou.
 - **Primeiro uso:** com peça sem poder, poder que sirva e com que pagar, Rui abre uma vez em Gravar, já com os dois escolhidos.
-- **Cantos:** conta a ordem, não o nome da cidade. Repetido, fica a melhor sorte. Retomada não ensina, nem o cajado de brasa ou geada. Save antigo não tem a marca: ensina o próximo prêmio, seja qual for a cidade, ou a primeira escolha em dívida.
+- **Cantos:** conta a ordem, não o nome da cidade. Repetido, fica a melhor sorte. O cajado de brasa ou geada não ensina. Save antigo não tem a marca: ensina o próximo prêmio, a primeira escolha em dívida ou, com o vale todo tomado, ao abrir.
 - **Pronto quando:** critério 14.
 - **Conta:** 57% e 86% (antes, 7% e 27%). A pior combinação fica em 134% no vale e 141% no fim.
 - **Os 2 000 de ouro** são quase todos de Pedralva, antes da última visita.
@@ -59,10 +59,10 @@
 | Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Já gravou alguma vez | Ferro na mão |
 |---|---|---|---|---|---|
 | Casal | 1,2 | 3,1 | 0,1 vezes | 10% | 3 |
-| Vilar | 2,8 | 4,3 | 0,6 vezes | 57% | 17 |
-| Pedralva | 3,9 | 5,3 | 0,8 vezes | 86% | 41 |
-| 20 minutos com o vale tomado | 4,1 | 5,6 | 0,7 vezes | 94% | 58 |
-| Três horas com o vale tomado | 5,7 | 7,5 | 0,1 vezes | 100% | 37 |
+| Vilar | 2,8 | 4,3 | 0,6 vezes | 56% | 17 |
+| Pedralva | 3,8 | 5,3 | 0,8 vezes | 86% | 41 |
+| 20 minutos com o vale tomado | 4,1 | 5,5 | 0,6 vezes | 93% | 55 |
+| Três horas com o vale tomado | 5,5 | 7,1 | 0,1 vezes | 100% | 59 |
 <!-- FIM GRAVAR -->
 
 ### Habilidades

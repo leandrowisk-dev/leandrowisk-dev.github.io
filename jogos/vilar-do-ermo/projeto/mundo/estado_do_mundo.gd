@@ -5,7 +5,6 @@ extends Node
 
 signal quarteirao_tomado(lugar: String, quarteirao: int)
 signal lugar_tomado(lugar: String)
-signal lugar_perdido(lugar: String)
 signal local_descoberto(local: Dictionary)
 ## Pisou dentro do raio do local (ou saiu dele). A atividade do lugar começa por aqui.
 signal entrou_no_local(local: Dictionary)
@@ -23,16 +22,10 @@ var ceu: Ceu
 var terreno: TerrenoMundo
 ## Quarteirões tomados de cada lugar: {id: [bool]}
 var quarteiroes: Dictionary = {}
-var escolha: Dictionary = {}
-var arrancados := 0
-## O jeito dele que as cidades livres já conhecem (`Habito`); "" = nenhum.
+## O jeito dele que as fortalezas por vencer já conhecem (`Habito`); "" = nenhum.
 var habito := ""
-## Os lugares que são dele agora: {id: força com que caiu}, na ordem.
+## As fortalezas vencidas: {id: força com que caiu}, na ordem. Uma vez vencida, é dele para sempre.
 var forcas_tomadas: Dictionary = {}
-## Os que ele já tomou alguma vez neste mundo, mesmo que tenham caído depois: é o que a dificuldade conta.
-var ja_tomou: Dictionary = {}
-## A força com que cada cidade perdida o espera agora: {id: F}. Não entra na conta da próxima cidade.
-var forcas_da_retomada: Dictionary = {}
 var visitas: Dictionary = {}
 var local_atual: Dictionary = {}
 var _nevoa := PackedByteArray()
@@ -61,32 +54,18 @@ func faltam(lugar: String) -> int:
 	return (quarteiroes[lugar] as Array[bool]).count(false)
 
 
-## É dele agora?
+## Já foi vencida?
 func tomado(lugar: String) -> bool:
 	return forcas_tomadas.has(lugar)
 
 
-## "dele", "retomada" (já foi, a vila tomou de volta) ou "livre".
-func dono_de(lugar: String) -> String:
-	return "dele" if tomado(lugar) else ("retomada" if ja_tomou.has(lugar) else "livre")
-
-
-func quantos_dele() -> int:
-	return forcas_tomadas.size()
-
-
-## A maior força que ele já venceu.
-func maior_forca() -> int:
-	return ja_tomou.values().reduce(func(m: int, f: int) -> int: return maxi(m, f), 0)
-
-
 func vale_inteiro() -> bool:
-	return quantos_dele() == regiao.lugares.size()
+	return conquistas() == regiao.lugares.size()
 
 
-## Quantos já caíram alguma vez (o `n` das tabelas). Cidade perdida continua contando: a vila não fica mais fraca por ter vencido uma.
+## Quantas já venceu (o `n` das tabelas).
 func conquistas() -> int:
-	return ja_tomou.size()
+	return forcas_tomadas.size()
 
 
 ## O quarteirão caiu: marco, chão e janelas mudam. Devolve falso se já era dele.
@@ -101,38 +80,14 @@ func corromper(lugar: String, quarteirao: int, na_hora := false) -> bool:
 
 
 ## O dobre acabou: o lugar é dele, a mancha passa da borda e o céu acompanha.
-func tomar(lugar: String, qual_escolha := "tributo", na_hora := false) -> void:
+func tomar(lugar: String, na_hora := false) -> void:
 	if tomado(lugar):
 		return
 	forcas_tomadas[lugar] = forca(lugar)
-	forcas_da_retomada.erase(lugar)
-	if not ja_tomou.has(lugar):
-		ja_tomou[lugar] = forcas_tomadas[lugar]
-	escolha[lugar] = qual_escolha
 	(quarteiroes[lugar] as Array[bool]).fill(true)
 	corrupcao.tomar_lugar(regiao.lugar(lugar), na_hora)
 	ceu.mudar(corrupcao_do_mundo(), na_hora)
 	lugar_tomado.emit(lugar)
-
-
-## Já ninguém ali se lembrava; entrou gente nova. A cidade continua dele, sem tributo, e volta a contar na guerra.
-func soltar_nomes(lugar: String) -> void:
-	if escolha.get(lugar, "") == "arrancar":
-		escolha[lugar] = "solta"
-		arrancados = maxi(arrancados - 1, 0)
-
-
-## A retomada venceu: o lugar volta a ser da gente dele, e espera-o com esta força.
-func perder(lugar: String, com_forca: int) -> void:
-	if not tomado(lugar):
-		return
-	forcas_da_retomada[lugar] = com_forca
-	forcas_tomadas.erase(lugar)
-	escolha.erase(lugar)
-	(quarteiroes[lugar] as Array[bool]).fill(false)
-	corrupcao.limpar(regiao.lugar(lugar))
-	ceu.mudar(corrupcao_do_mundo())
-	lugar_perdido.emit(lugar)
 
 
 ## Parte do mundo já tomada, de 0 a 1, contando o peso de cada lugar.
@@ -146,16 +101,13 @@ func corrupcao_do_mundo() -> float:
 	return meu / tudo
 
 
-## F do lugar agora: maior entre (conquistas + força do tipo + arrancados) e (maior F já tomada + 1).
+## F do lugar agora: maior entre (vencidas + força do tipo) e (maior F já vencida + 1).
 func forca(lugar: String) -> int:
 	if tomado(lugar):
 		return forcas_tomadas[lugar]
-	if forcas_da_retomada.has(lugar):
-		return forcas_da_retomada[lugar]
-	var f := conquistas() + int(regiao.lugar(lugar).regra["forca"]) + arrancados
-	for outro: String in ja_tomou:
-		if outro != lugar:
-			f = maxi(f, int(ja_tomou[outro]) + 1)
+	var f := conquistas() + int(regiao.lugar(lugar).regra["forca"])
+	for outro: String in forcas_tomadas:
+		f = maxi(f, int(forcas_tomadas[outro]) + 1)
 	return f
 
 
@@ -249,8 +201,8 @@ func destino_de_viagem(para: String) -> Vector3:
 # --- guardar ---
 
 func to_dict() -> Dictionary:
-	return {"regiao": regiao.id, "semente": regiao.semente, "quarteiroes": quarteiroes.duplicate(true), "escolha": escolha.duplicate(), "arrancados": arrancados, "habito": habito,
-		"forcas": forcas_tomadas.duplicate(), "ja_tomou": ja_tomou.duplicate(), "visitas": visitas.duplicate(), "nevoa": Marshalls.raw_to_base64(_nevoa), "abertas": regiao.lugares.reduce(_abertas_de, [])}
+	return {"regiao": regiao.id, "semente": regiao.semente, "quarteiroes": quarteiroes.duplicate(true), "habito": habito,
+		"forcas": forcas_tomadas.duplicate(), "visitas": visitas.duplicate(), "nevoa": Marshalls.raw_to_base64(_nevoa), "abertas": regiao.lugares.reduce(_abertas_de, [])}
 
 
 func _abertas_de(ate_aqui: Array, l: Planta) -> Array:
@@ -262,7 +214,6 @@ func _abertas_de(ate_aqui: Array, l: Planta) -> Array:
 
 ## Repõe o que foi salvo (aceita o que voltou do JSON, com os números em float).
 func from_dict(d: Dictionary) -> void:
-	arrancados = int(d.get("arrancados", 0))
 	habito = d.get("habito", "")
 	for id: String in d.get("abertas", []):
 		terreno.abrir(id)
@@ -281,9 +232,5 @@ func from_dict(d: Dictionary) -> void:
 				corromper(id, i, true)
 	for id: String in d.get("forcas", {}):
 		if quarteiroes.has(id):
-			tomar(id, d.get("escolha", {}).get(id, "tributo"), true)
+			tomar(id, true)
 			forcas_tomadas[id] = int(d["forcas"][id])
-			ja_tomou[id] = forcas_tomadas[id]
-	for id: String in d.get("ja_tomou", {}):  # cidade retomada guarda aqui a força da primeira vez
-		if quarteiroes.has(id):
-			ja_tomou[id] = int(d["ja_tomou"][id])

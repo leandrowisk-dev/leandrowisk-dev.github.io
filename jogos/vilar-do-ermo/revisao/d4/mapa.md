@@ -94,3 +94,5 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 
 ## Telas adiantadas, decidido pelo Diretor em 2026-12-27
 O Relicário (`../../interface/guia.md`) entra já, em paralelo com a etapa 1: a roupa nova e a organização em abas com os dados de hoje. A árvore livre continua na etapa 3 e recebe a tela dela pronta. Avisos do designer que valem: aro do herói visto por cima de quem o tapa; aro laranja só em elite e chefe; em 1280 × 592 o herói um pouco acima do meio; sinal na borda quando alguém prepara golpe atrás dos botões; cada tela carrega ao abrir e solta ao fechar.
+
+**Segunda parte da prova, aceita em 2026-12-27:** a passada de profundidade desligada (`driver/depth_prepass/enable=false`) corta de 130 para 86 os desenhos que chegam à placa com 40 em cena; entra no jogo já na etapa 1, com fotos antes e depois. Os contadores da Godot não mostram a passada: medir as chamadas no navegador. O ritmo automático (`horda/projeto/horda/ritmo_da_horda.gd`) passa para o jogo na etapa 2; um celular preso a 30 por segundo tem de poder voltar a subir. No campo, um dos bandos nasce do outro lado da estrada.

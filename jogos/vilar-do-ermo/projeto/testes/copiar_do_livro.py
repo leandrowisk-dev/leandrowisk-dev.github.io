@@ -134,7 +134,7 @@ por_familia = pecas_do_jogo["ficha"]["familias"] = json.loads(json.dumps(pecas_d
 por_familia["ataque"]["linhas"] += [*(f"dano_de_{e}_pct" for e in ELEMENTOS_DA_LINHA), "em_vulneravel_pct", "area_pct"]
 por_familia["utilidade"]["linhas"] += ["duracao_pct"]
 
-regras = {k: arvore["regras"][k] for k in ("ponto_por_nivel", "pontos_por_nomes_arrancados_maximo", "desfazer_custa", "desfazer_em", "caminhos_por_vez", "variacoes_por_habilidade", "espacos")}
+regras = {k: arvore["regras"][k] for k in ("ponto_por_nivel", "desfazer_custa", "desfazer_em", "caminhos_por_vez", "variacoes_por_habilidade", "espacos")}
 novo = {"_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
         "regras": regras, "abas": {a: arvore["galhos"][a] | ({"o_que_e": "As Especializações e as passivas"} if a == "tronco" else {}) for a in ABAS}, "itens": itens, "builds": prontas}
 texto = json.dumps(novo, ensure_ascii=False, indent=1) + "\n"

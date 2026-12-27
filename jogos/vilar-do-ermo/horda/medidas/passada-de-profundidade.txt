@@ -1,0 +1,9 @@
+Teto 40, Chromium 844x390, 40 quadros, 2 rodadas. pA = com a passada de profundidade, pB = sem. motor/mapa = de onde vem a sombra. Triângulos em milhares.
+pA motor godot 64 159 placa 123 337 js 9.3 quadro [214.9, 246.2, 280.4] prog 0 de pe 27
+pA motor godot 68 168 placa 130 352 js 8.1 quadro [205.4, 216.2, 268.9] prog 0 de pe 27
+pA mapa godot 64 159 placa 123 337 js 8 quadro [192.5, 196.9, 252.3] prog 0 de pe 27
+pA mapa godot 68 168 placa 130 352 js 8.5 quadro [221.7, 243.6, 272.6] prog 0 de pe 27
+pB motor godot 64 159 placa 81 188 js 7.7 quadro [213.2, 225.7, 334.8] prog 0 de pe 27
+pB motor godot 68 168 placa 86 199 js 7.2 quadro [188.7, 203.3, 248.5] prog 0 de pe 27
+pB mapa godot 64 159 placa 81 188 js 7.7 quadro [186.9, 199.8, 225.8] prog 0 de pe 27
+pB mapa godot 68 168 placa 86 199 js 7.4 quadro [188.9, 208, 248] prog 0 de pe 27

@@ -2,8 +2,6 @@
   {"t": 0.4, "chamar": "por_salvo_antigo", "com": ["salvo_v8_vale_lendaria"]},
   {"espera": 2.5, "conferir": "estado", "igual": "abertura"},
   {"tocar": "Continuar"},
-  {"espera": 1.0, "conferir": "estado", "igual": "escolha"},
-  {"tocar": "Opção 1"},
   {"espera": 0.6, "conferir": "estado", "igual": "jogando"},
   {"conferir": "nivel", "igual": 9},
   {"conferir": "pecas_na_bolsa", "igual": 11},

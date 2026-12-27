@@ -151,7 +151,33 @@ def cozer(quem, alvo, m, arv, sn, sc):
         p=p.ravel().tolist(), n=n.ravel().round(4).tolist(), uv=uv.ravel().tolist(), i=ind.ravel().tolist(), o=o.ravel().tolist(), w=w.ravel().round(5).tolist())))
 
 
+def ossos_da_pele(arq):
+    b = arq.read_bytes()
+    j = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])
+    return [j["nodes"][k]["name"] for k in j["skins"][0]["joints"]]
+
+
+def a_mao():
+    """As malhas de horda feitas no Estúdio de Personagens ficam no lugar das reduzidas a 1.500, sem tocar na malha:
+    só se troca o sentido dos triângulos (a Godot gira ao contrário) e se junta a sombra das dobras à cor."""
+    for arq in sorted(BRUTO.glob("*_horda.glb")):
+        quem = arq.stem[:-6]
+        m = ler_glb(arq, "")
+        leve = ossos_da_pele(PROJETO / f"elenco/{quem}/{quem}_leve.glb")
+        troca = np.array([leve.index(n) for n in ossos_da_pele(arq)])
+        cor = m["cor"]
+        if m["ao"] is not None:
+            cor = cor * (0.2 + 0.8 * m["ao"][..., None])
+        Image.fromarray((np.clip(cor, 0, 1) * 255 + .5).astype(np.uint8)).resize((LADO, LADO)).save(BRUTO / f"{quem}_1500.png")
+        (BRUTO / f"{quem}_1500_pronta.json").write_text(json.dumps(dict(
+            p=m["p"].ravel().tolist(), n=m["n"].ravel().tolist(), uv=m["uv"].ravel().tolist(), i=m["i"][:, [0, 2, 1]].ravel().tolist(),
+            o=troca[m["o"]].ravel().tolist(), w=m["w"].ravel().tolist(), duas_faces=True)))
+        print("à mão", quem, len(m["i"]), "triângulos", len(m["p"]), "vértices", (m["w"] > 0).sum(1).max(), "ossos por vértice", cor.shape, "com dobras" if m["ao"] is not None else "sem dobras")
+
+
 def main():
+    if "--a-mao" in sys.argv:
+        return a_mao()
     pronta = {}
     for arq in sorted(BRUTO.glob("*.json")):
         if arq.stem.endswith("_pronta"):
@@ -168,6 +194,7 @@ def main():
             pronta[quem] = (m, cKDTree(sp), sn, sc)
         cozer(quem, alvo, *pronta[quem])
         print("cozido", quem, alvo, flush=True)
+    a_mao()
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 extends Node3D
 ## O modelo aprovado e as reduções dele, lado a lado, na câmera, na luz e na inclinação do jogo.
-## Uma coluna por pessoa: em cima o de hoje; abaixo 2000, 1500 e 1000 triângulos.   -- foto=arquivo.png de=0 ate=8 dist=14 acao=walk hora=0.3
+## Uma coluna por pessoa: em cima o de hoje; abaixo 2000, 1500 e 1000 triângulos.   -- foto=arquivo.png quem=slug,slug alvos=1500 de=0 ate=8 dist=14 acao=walk hora=0.3
 
-var arg := {"foto": "", "de": "0", "ate": "8", "dist": "14", "acao": "idle", "hora": "0.4", "giro": "0.75", "passo": "1.35"}
+var arg := {"foto": "", "de": "0", "ate": "8", "dist": "14", "acao": "idle", "hora": "0.4", "giro": "0.75", "passo": "1.35", "quem": "", "alvos": "2000,1500,1000"}
 
 
 func _ready() -> void:
@@ -19,6 +19,8 @@ func _ready() -> void:
 	chao.material_override = barro
 	add_child(chao)
 	var quem: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assado/assado.json")).keys().slice(int(arg["de"]), int(arg["ate"]))
+	if arg["quem"] != "":
+		quem = Array((arg["quem"] as String).split(","))
 	var olhar := deg_to_rad(45.0)
 	var lado := Vector3(cos(olhar), 0, -sin(olhar))
 	var perto := Vector3(sin(olhar), 0, cos(olhar))
@@ -39,7 +41,7 @@ func _ready() -> void:
 		toca.seek(float(arg["hora"]) * toca.get_animation(acao).length, true)
 		toca.pause()
 		var linha := 0
-		for alvo: int in [2000, 1500, 1000]:
+		for alvo: int in Array((arg["alvos"] as String).split(",")).map(func(v: String) -> int: return int(v)):
 			linha += 1
 			var a := Assado.de(slug, alvo)
 			var l := Lote.new(a, 1)

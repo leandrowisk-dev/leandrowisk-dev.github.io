@@ -14,22 +14,18 @@ const FOME := "Maré cheia: solte-a num Santuário"
 const CACADA := "A caçada vem por você"
 const ONDA := "O espanto correu: vêm mais"
 const CACADA_CAIU := "A caçada caiu: %d nomes"
-const PISTA := "Contaram onde se juntam a seguir: %s"
-const PISTA_JA := "Contaram onde está o fogo deles"
-const FICARAM := "Os lumes ficaram: a guarda dali perdeu a raiz"
 const CALOU := "A batida calou-se"
 ## Na primeira vez de cada um.
 const PRIMEIRA := {
 	"transbordo": "Junte nomes e leve-os às covas de luz: cada uma dá uma peça à sua escolha",
 	"nevoeiro": "Há um cabo a bater no nevoeiro. Siga o brilho",
-	"lumes": "Acenderam lume numa rua sua. Apague as cinco janelas",
 }
 const ENCAIXES := {"arma": "Arma", "cabeca": "Cabeça", "peito": "Peito", "bracos": "Braços", "pernas": "Pernas", "pes": "Pés"}
 
 
 static func frases() -> Array[String]:
-	var saida: Array[String] = [COMECOU, ACABOU, FIM_PERTO, LARGOU, PEDIDO, FOME, CACADA, ONDA, CACADA_CAIU, PISTA, PISTA_JA, FICARAM, CALOU,
-		"Dar Nomes: Faltam nomes para uma cova. Leve nomes à cova: m Siga a batida: de Apague janelas: Espanto em"]
+	var saida: Array[String] = [COMECOU, ACABOU, FIM_PERTO, LARGOU, PEDIDO, FOME, CACADA, ONDA, CACADA_CAIU, CALOU,
+		"Dar Nomes: Faltam nomes para uma cova. Leve nomes à cova: m Siga a batida: de Espanto em"]
 	saida.append_array(AVISO)
 	saida.append_array(AVISO_DELE)
 	for f: String in PRIMEIRA.values() + ENCAIXES.values():
@@ -40,7 +36,7 @@ static func frases() -> Array[String]:
 
 
 static func lugar(ev: EventoDoMapa) -> String:
-	var cidade := str(ev.get("cidade")) if ev is Transbordo or ev is LumesAJanela else ""
+	var cidade := (ev as Transbordo).cidade if ev is Transbordo else ""
 	var l := ev.regiao.lugar(cidade)
 	return l.nome if l else ""
 
@@ -62,21 +58,23 @@ static func objetivo(ev: EventoDoMapa) -> String:
 		if ate > 0:
 			return "Leve nomes à cova: %d m" % ate
 		return "Faltam %d nomes para uma cova" % t.faltam() if t.faltam() > 0 else "As covas estão cheias"
-	if ev is NevoeiroDosRocadores:
-		return "Siga a batida: %d de %d, %d m" % [(ev as NevoeiroDosRocadores).achou + 1, int(ev.regra["toques"]), ate]
-	return "Apague %d janelas: %d m" % [(ev as LumesAJanela).acesas(), ate]
+	return "Siga a batida: %d de %d, %d m" % [(ev as NevoeiroDosRocadores).achou + 1, int(ev.regra["toques"]), ate]
+
+
+static func relogio(s: float) -> String:
+	return "%d:%02d" % [ceili(s) / 60, ceili(s) % 60]
 
 
 ## Na beira da tela, com ele longe.
 static func na_beira(ev: EventoDoMapa, metros: int) -> String:
 	if ev.fase == EventoDoMapa.Fase.AVISO:
-		return "%s em %s: %d m" % [ev.nome(), TextosDaGuerra.relogio(ev.falta), metros]
-	return "%s, %s: %d m" % [ev.nome(), TextosDaGuerra.relogio(ev.falta), metros]
+		return "%s em %s: %d m" % [ev.nome(), relogio(ev.falta), metros]
+	return "%s, %s: %d m" % [ev.nome(), relogio(ev.falta), metros]
 
 
 static func no_mapa(ev: EventoDoMapa) -> Array[String]:
 	var saida: Array[String] = []
-	saida.append(("Começa em %s." if ev.fase == EventoDoMapa.Fase.AVISO else "Acaba em %s.") % TextosDaGuerra.relogio(ev.falta))
+	saida.append(("Começa em %s." if ev.fase == EventoDoMapa.Fase.AVISO else "Acaba em %s.") % relogio(ev.falta))
 	if ev is Transbordo:
 		var t := ev as Transbordo
 		saida.append("À volta de %s, a terra solta os nomes de quem a peste levou." % lugar(ev))
@@ -84,11 +82,8 @@ static func no_mapa(ev: EventoDoMapa) -> Array[String]:
 		if t.nomes > 0:
 			saida.append("Tem %d nomes." % t.nomes)
 		saida.append("Morrer larga metade deles.")
-	elif ev is NevoeiroDosRocadores:
-		saida.append("Um cabo bate no nevoeiro. Siga-o três vezes e ganhe um lacaio maior.")
 	else:
-		saida.append("Lume em %d janelas de %s." % [(ev as LumesAJanela).acesas(), lugar(ev)])
-		saida.append("Apague todas e saberá onde se juntam. Se arderem até ao fim, a guarda perde a raiz.")
+		saida.append("Um cabo bate no nevoeiro. Siga-o três vezes e ganhe um lacaio maior.")
 	return saida
 
 

@@ -84,11 +84,9 @@ var estados: Estados
 var _vagar := 1.0
 ## Chamado pelo Cerco: por este tempo só ataca lacaio.
 var provocado := 0.0
-## O que a dificuldade e a leva pesada multiplicam; `_base` = estes campos sem elas, já com a força do lugar.
+## O que a dificuldade multiplica; `_base` = estes campos sem elas, já com a força do lugar.
 const MEDIDOS: Array[String] = ["vida", "dano", "dano_segundo", "dano_em_lacaio"]
 var _base: Dictionary = {}
-## Vida e dano vezes isto: leva pesada.
-var _peso := Vector2.ONE
 ## O tipo dele avisa sempre, doa quanto doer.
 var _avisa := false
 ## Experiência vezes isto, da dificuldade com que nasceu.
@@ -138,7 +136,7 @@ func medir() -> void:
 	var m := partida.medida()
 	var inteiro := vida == vida_maxima
 	for campo: String in _base:
-		ficha[campo] = float(_base[campo]) * (_peso.x if campo == "vida" else _peso.y)
+		ficha[campo] = _base[campo]
 	ficha["aviso"] = _avisa
 	_com_teto(ficha, forca, m)
 	ficha["vida"] = float(ficha["vida"]) * float(m["vida_deles"])
@@ -191,13 +189,6 @@ static func _com_teto(f: Dictionary, quanto: int, medida: Dictionary) -> Diction
 	if maior > vida_dele * float(g["aviso_pct"]) / 100.0:
 		f["aviso"] = true
 	return f
-
-
-## Leva pesada: mais vida e mais dano que a ficha dele.
-func pesar(vida_vezes: float, dano_vezes: float) -> void:
-	_peso *= Vector2(vida_vezes, dano_vezes)
-	vida = vida_maxima
-	medir()
 
 
 ## Experiência que ele vale na queda.

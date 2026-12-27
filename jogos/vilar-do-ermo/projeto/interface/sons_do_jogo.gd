@@ -107,22 +107,6 @@ func _ready() -> void:
 	Eventos.linha_abriu.connect(func(_p: String, _o: Vector3) -> void: Som.tocar("espanto", 0.0))
 	Eventos.trincos_bateram.connect(func(_o: Vector3) -> void: Som.tocar("trincos", 1.0, 0.0))
 	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: Som.tocar("lenha", 1.0))
-	Eventos.trama_comecou.connect(func(_p: String, _n: int) -> void: Som.tocar("corno", -7.0, 0.0))
-	Eventos.trama_armou.connect(func(_p: String) -> void: Som.tocar("tenaz", -4.0))
-	Eventos.fogo_apagado.connect(func(_o: Vector3) -> void: Som.tocar("sopro", 1.0, 0.0))
-	Eventos.trama_acabou.connect(func(como: String, _p: String) -> void:
-		if como == "fogo" or como == "aguentou":
-			Som.tocar("cortejo", -3.0, 0.0))
-	Eventos.cidade_perdida.connect(func(_c: String) -> void: Som.tocar("derrota", -4.0, 0.0))
-	Eventos.vale_calou.connect(func(_c: String) -> void: Som.tocar("vitoria", -3.0, 0.0))
-	Eventos.leva_chegou.connect(func(_n: int) -> void: Som.tocar("corno", -3.0, 0.0))
-	Eventos.guarda_mudou.connect(func(_c: String, _n: int) -> void: Som.tocar("ordem", -6.0))
-	Eventos.coluna_saiu.connect(func(_p: String, _n: int) -> void: Som.tocar("corno", 2.0, 0.0))
-	Eventos.coluna_perto.connect(func(_n: int) -> void: Som.tocar("corno", -5.0, 0.0))
-	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: Som.tocar("sino_rebate", 0.0, 0.0))
-	Eventos.coluna_acabou.connect(func(como: String, _l: String) -> void:
-		if como != "debandou":
-			Som.tocar("cortejo", -3.0, 0.0))
 	Eventos.no_lugar.connect(_no_lugar)
 	Eventos.no_patio_soou.connect(func(som: String, onde: Vector3) -> void:
 		if is_instance_valid(frade):  # mais longe, mais baixo
@@ -150,8 +134,8 @@ const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], 
 	"compasso_certo": ["cova", 0.0], "compasso_errado": ["recusa", -2.0]}
 
 
-const NO_EVENTO := {"transbordo": ["cortejo", 2.0], "nevoeiro": ["mo_passa", 1.0], "lumes": ["pronta", -2.0], "onda": ["alerta", -1.0], "cacada": ["corno", 0.0], "cacada_caiu": ["cortejo", 0.0],
-	"cova": ["cova", 2.0], "bate": ["mo_passa", -1.0], "achou": ["cova", -1.0], "acendeu": ["pronta", -8.0], "apagou": ["sopro", 0.0]}
+const NO_EVENTO := {"transbordo": ["cortejo", 2.0], "nevoeiro": ["mo_passa", 1.0], "onda": ["alerta", -1.0], "cacada": ["corno", 0.0], "cacada_caiu": ["cortejo", 0.0],
+	"cova": ["cova", 2.0], "bate": ["mo_passa", -1.0], "achou": ["cova", -1.0]}
 
 
 func _no_lugar(que: String, _onde: Vector3) -> void:

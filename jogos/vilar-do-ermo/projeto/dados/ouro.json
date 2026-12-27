@@ -10,12 +10,7 @@
   "evento": 40,
   "por_forca": 0.15,
   "conquista_por_peso": 50,
-  "conquista": "só na primeira vez em cada cidade, com o F dela; a retomada só dá a queda de quem cai"
- },
- "tributo": {
-  "ouro_a_cada_60_s": 8,
-  "guarda_ate": 80,
-  "recolhe": "no Santuário da cidade, como as peças"
+  "conquista": "só na primeira vez em cada cidade, com o F dela"
  },
  "maximo": 999999,
  "venda_por_10": {
@@ -46,7 +41,7 @@
    "manto_de_finados"
   ],
   "renova_a_cada_s": 600,
-  "renova_tambem": "cidade tomada pela primeira vez",
+  "renova_tambem": "fortaleza vencida",
   "no_save": "as peças, o que já foi comprado e os segundos que faltam"
  },
  "melhorar": {
@@ -106,6 +101,14 @@
    "x": 1.4,
    "y": 7.2
   },
-  "alcance_m": 2.0
+  "alcance_m": 2.0,
+  "na_fortaleza": {
+   "_leia": "em metros, à volta do ponto onde a viagem o deixa",
+   "de_m": 2.6,
+   "ate_m": 14.0,
+   "folga_m": 0.75,
+   "entre_eles_m": 4.2,
+   "corpo_m": 0.85
+  }
  }
 }

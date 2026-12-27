@@ -18,8 +18,9 @@
     },
     "combate": {
       "inicio": "2026-12-27T00:25:38+00:00",
-      "estado": "em_andamento",
-      "nota": "Prova da horda passou: 40 inimigos em cena, com bandos e ondas; afinando a luta"
+      "estado": "concluido",
+      "nota": "Hordas provadas: 40 em cena cercando o herói; amostra para jogar na página",
+      "fim": "2026-12-27T01:23:14+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -52,5 +53,5 @@
       "fim": "2026-12-27T00:47:40+00:00"
     }
   },
-  "atualizado": "2026-12-27T00:47:40+00:00"
+  "atualizado": "2026-12-27T01:23:14+00:00"
 }

@@ -1,5 +1,5 @@
 extends CasoDeJornada
-## Os eventos do mundo (eventos.md, 2 a 8 e critérios 3 a 7): canais e cores, o Regente, o Transbordo, o Nevoeiro e os Lumes.
+## Os eventos do mundo (eventos.md, 2 a 8 e critérios 3 a 7): canais e cores, o Regente, o Transbordo e o Nevoeiro.
 
 const CASAL := "casal_do_souto"
 const VILAR := "vilar_do_ermo"
@@ -27,24 +27,18 @@ func _vale(com := {}) -> void:
 	_soltos = 0
 	if not Eventos.evento_avisou.is_connected(_avisou):
 		Eventos.evento_avisou.connect(_avisou)
-		Eventos.trama_comecou.connect(_trama)
 		Eventos.nomes_soltos.connect(_soltou)
 	await _passos(1)
 
 
 func _sair() -> void:
 	Eventos.evento_avisou.disconnect(_avisou)
-	Eventos.trama_comecou.disconnect(_trama)
 	Eventos.nomes_soltos.disconnect(_soltou)
 	await _fechar()
 
 
 func _avisou(_id: String) -> void:
-	_avisos.append([r.tempo, j.guerra.recado.grande])
-
-
-func _trama(_c: String, _n: int) -> void:
-	_avisos.append([r.tempo, j.guerra.recado.grande])
+	_avisos.append(r.tempo)
 
 
 func _soltou(_o: Vector3, n: int) -> void:
@@ -54,7 +48,6 @@ func _soltou(_o: Vector3, n: int) -> void:
 ## `s` segundos de sossego, sem esperar por eles.
 func _correr(s: float, preso := false, sem_luta := 99.0) -> void:
 	for i in roundi(s * 5.0):
-		j.guerra.recado.passo(0.2)
 		r.passo(0.2, sem_luta, preso)
 
 
@@ -126,31 +119,28 @@ func teste_o_transbordo_pinta_a_terra_o_rasto_fica_e_tudo_volta_como_era() -> vo
 
 # --- critério 5: o Regente ---
 
-func teste_um_de_cada_vez_e_noventa_segundos_entre_recados() -> void:
+func teste_um_de_cada_vez_e_noventa_segundos_entre_avisos() -> void:
 	await _vale()
 	for id in LUGARES:
 		_tomar(id)
 	_sem_gente()
-	j.guerra.vale = true
 	r.conheceu = true
 	var ids := {}
-	for i in 5400:  # uma hora e meia de sossego com a guerra a correr ao lado
+	for i in 5400:  # uma hora e meia de sossego com o vale todo dele
 		for k in 5:
 			r.passo(0.2, 99.0, false)
-			j.guerra.passo(0.2, 99.0, false)
 		if r.agora:
 			ids[r.agora.id] = true
-	confere(_avisos.size() > 5, "houve recados: %d" % _avisos.size())
+	confere(_avisos.size() > 5, "houve avisos: %d" % _avisos.size())
 	confere(ids.has("transbordo"), "houve Transbordo")
 	var ultimo := -INF
-	for a: Array in _avisos:
-		if a[1]:
-			confere(a[0] - ultimo >= 89.0, "dois cartazes com %.0f s entre eles" % (a[0] - ultimo))
-			ultimo = a[0]
+	for quando: float in _avisos:
+		confere(quando - ultimo >= 89.0, "dois avisos com %.0f s entre eles" % (quando - ultimo))
+		ultimo = quando
 	await _sair()
 
 
-func teste_nada_comeca_preso_em_luta_nem_com_eles_a_marchar() -> void:
+func teste_nada_comeca_preso_nem_em_luta() -> void:
 	await _vale()
 	_tomar(CASAL)
 	_tomar(VILAR)
@@ -162,10 +152,6 @@ func teste_nada_comeca_preso_em_luta_nem_com_eles_a_marchar() -> void:
 	igual(r.agora, null, "em chefe, dobre ou atividade")
 	_correr(30.0, false, 0.2)
 	igual(r.agora, null, "no meio de uma luta")
-	j.guerra.fase = Guerra.Fase.MARCHAM
-	_correr(30.0)
-	igual(r.agora, null, "com eles a marchar")
-	j.guerra.fase = Guerra.Fase.QUIETA
 	_correr(8.0)
 	igual(r.agora.id if r.agora else "", "transbordo", "o primeiro que ensina, com duas cidades")
 	confere(not r._comecar("nevoeiro"), "dois ao mesmo tempo não")
@@ -188,7 +174,7 @@ func teste_as_covas_ficam_no_campo_e_chega_se_la() -> void:
 	for id in LUGARES:
 		_tomar(id)
 	for id in LUGARES:
-		var ev := Transbordo.new(j, j.guerra, "transbordo")
+		var ev := Transbordo.new(j, j.mundo, "transbordo")
 		ev.cidade = id
 		confere(ev.procurar(), "%s tem cinco covas" % id)
 		for q in ev.covas:
@@ -332,31 +318,6 @@ func teste_perdida_a_batida_o_nevoeiro_vai_se() -> void:
 	await _sair()
 
 
-func teste_apagar_as_cinco_janelas_da_a_pista_e_deixar_arder_solta_a_raiz() -> void:
-	await _vale()
-	_tomar(CASAL)
-	_sem_gente()
-	j.levar_para(Regiao.em3(j.regiao.lugar(CASAL).quarteiroes[0]["c"]))
-	j.guerra.guarda(CASAL).raiz = 2
-	confere(r._comecar("lumes"), "cabe numa cidade com tributo")
-	var ev := r.agora as LumesAJanela
-	igual(ev.acesas(), 5, "cinco janelas")
-	var xp := [j.heroi.nivel, j.heroi.xp]
-	for i in 5:
-		j.levar_para(ev.alvo())
-		igual(ev.rotulo(), "Apagar", "à porta pode apagar")
-		ev.valer()
-	igual(r.agora, null, "todas apagadas, acaba")
-	confere([j.heroi.nivel, j.heroi.xp] != xp, "ensina")
-	confere(j.guerra.pista() != "" or j.guerra.fogo.aceso(), "e conta onde se juntam a seguir")
-	igual(j.guerra.guarda(CASAL).raiz, 2, "a raiz fica")
-	confere(r._comecar("lumes"), "outra vez")
-	confere(not r.agora.inteiro, "repetido cedo paga menos")
-	r.agora.acabar("passou")
-	igual(j.guerra.guarda(CASAL).raiz, 0, "deixou arder: a raiz solta-se")
-	await _sair()
-
-
 # --- guardar ---
 
 func teste_o_evento_volta_do_save_com_nomes_e_covas() -> void:
@@ -382,11 +343,11 @@ func teste_o_evento_volta_do_save_com_nomes_e_covas() -> void:
 func teste_save_estragado_abre_sem_evento() -> void:
 	await _vale()
 	r.from_dict({"evento": {"id": "transbordo", "cidade": "nao_ha"}, "rasto": {"id": "x"}, "saco": {"restam": ["nao_ha", "lumes"], "pedido": "nada"}})
-	igual([r.agora, r.rasto, r._saco, r.pedido], [null, {}, ["lumes"], ""], "o que não se entende fica de fora")
+	igual([r.agora, r.rasto, r._saco, r.pedido], [null, {}, [], ""], "o que não se entende fica de fora")
 	await _sair()
 
 
-## Medir a guerra com quem vai fraco e sem poção a tudo mede o piloto, não o jogo.
+## Medir o evento com quem vai fraco e sem poção a tudo mede o piloto, não o jogo.
 func teste_o_piloto_fraco_e_sem_pocao_vai_primeiro_ao_santuario() -> void:
 	for caso: Array in [[40, 0, true], [40, 2, false], [90, 0, false]]:
 		await _vale()
@@ -395,7 +356,6 @@ func teste_o_piloto_fraco_e_sem_pocao_vai_primeiro_ao_santuario() -> void:
 		j.frade.vida = caso[0]
 		(j.frade as Frade).pocoes = caso[1]
 		var p: Node = (load("res://testes/piloto_mundo.gd") as GDScript).new()
-		p.set("perfil", "ignora")
 		add_child(p)
 		p.call("preparar", j, "misturar", 1)
 		var vai: Vector3 = p.call("_encher_antes", j.conquista_aqui())

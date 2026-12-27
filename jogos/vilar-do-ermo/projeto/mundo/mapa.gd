@@ -16,12 +16,10 @@ var contas_ganhas := 0
 var sem_viagem := ""
 ## Lugar -> o que os mortos contaram dele, linha por linha. Quem abre preenche.
 var sabido: Dictionary = {}
-## O que dizer de quem trama: {"coluna"|"fogo": {nome, linhas}}. O desenho vai em `folha.coluna` e `folha.fogo`.
-var da_guerra: Dictionary = {}
-## Cidade -> a guarda, ou há quanto tempo é da vila outra vez.
-var das_cidades: Dictionary = {}
-## Uma linha no alto da folha (a trégua). "" = nada.
-var no_alto := ""
+## O que dizer do evento de agora: {id: {nome, linhas}}. O desenho vai em `folha.evento`.
+var do_evento: Dictionary = {}
+## O que se lê do mosteiro, além de onde é.
+var do_mosteiro: Array[String] = []
 ## Lugar do campo -> o que falta e o que se ganha, linha por linha.
 var do_campo: Dictionary = {}
 ## Aberto dentro do Livro: a barra dele já tem o fechar.
@@ -92,7 +90,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	show()
 	_arrumar()
 	folha.atualizar()
-	escolher(destino if destino != "" else (da_guerra.keys()[0] if not da_guerra.is_empty() else _sugestao()))
+	escolher(destino if destino != "" else (do_evento.keys()[0] if not do_evento.is_empty() else _sugestao()))
 
 
 ## O primeiro lugar da ordem que ainda não é dele.
@@ -116,21 +114,19 @@ func escolher(id: String) -> void:
 		if estado.tomado(id):
 			viaja = true
 			linhas.append(l.regra["nome"])
-			linhas.append("É sua, desde a força %d." % estado.forca(id))
-			linhas.append_array(das_cidades.get(id, []) as Array)
+			linhas.append("Fortaleza vencida: lugar seguro. Aldara, Rui e o baú esperam no Santuário da entrada.")
 		else:
 			linhas.append("%s, força %d: %s." % [l.regra["nome"], estado.forca(id), estado.aviso(id, contas_ganhas)])
-			linhas.append_array(das_cidades.get(id, []) as Array)
 			var n := estado.faltam(id)
 			linhas.append(("Falta 1 quarteirão." if n == 1 else "Faltam %d quarteirões." % n) if n > 0 else "Falta o dobre na praça.")
 		linhas.append_array(sabido.get(id, []) as Array)
-	elif da_guerra.has(id):
-		_nome.text = da_guerra[id]["nome"]
-		linhas.append_array(da_guerra[id]["linhas"] as Array)
+	elif do_evento.has(id):
+		_nome.text = do_evento[id]["nome"]
+		linhas.append_array(do_evento[id]["linhas"] as Array)
 	elif id == "mosteiro":
 		_nome.text = "São Romão do Ermo"
 		linhas.append("Mosteiro em ruína, com Santuário.")
-		linhas.append_array(das_cidades.get(id, []) as Array)
+		linhas.append_array(do_mosteiro)
 	else:
 		for q in estado.regiao.locais.lista:
 			if q["id"] == id:

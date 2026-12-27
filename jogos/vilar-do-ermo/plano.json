@@ -190,5 +190,10 @@
     "arquivo": "c-inicio.jpg"
    }
   ]
+ },
+ "amostra": {
+  "titulo": "Amostra das hordas",
+  "texto": "Uma praça para experimentar a luta contra 24, 40 ou 60 inimigos. Vire o celular de lado. O canto da tela mostra se está rodando liso.",
+  "pasta": "horda/web"
  }
 }

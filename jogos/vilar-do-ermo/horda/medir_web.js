@@ -3,18 +3,26 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const [pasta, saida, params, w = 320, h = 148, foto = '', espera = 8000, freio = 1] = process.argv.slice(2);
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
 
 function espiar() {
   let n = 0, tempos = [], programas = 0, erros = [];
   window.__total = 0;
   const lp = WebGL2RenderingContext.prototype.linkProgram;
   WebGL2RenderingContext.prototype.linkProgram = function (p) { programas++; window.__total++; const r = lp.call(this, p); return r; };
+  // Conta o que chega mesmo à placa: o contador da Godot não soma a segunda passada do sol.
+  let des = 0, tri = 0, piorDes = 0, piorTri = 0;
+  const conta = (n, i) => { des++; tri += n * i / 3; };
+  const g = WebGL2RenderingContext.prototype;
+  for (const [nome, qn, qi] of [['drawArrays', 2, 0], ['drawElements', 1, 0], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
+    const real = g[nome];
+    g[nome] = function (...a) { conta(a[qn], qi ? a[qi] : 1); return real.apply(this, a); };
+  }
   const raf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = f => raf(t => { const de = performance.now(); f(t); n++; tempos.push(performance.now() - de); });
-  window.__zerar = () => { n = 0; tempos = []; programas = 0; };
+  window.requestAnimationFrame = f => raf(t => { const de = performance.now(); des = tri = 0; f(t); n++; piorDes = Math.max(piorDes, des); piorTri = Math.max(piorTri, tri); tempos.push(performance.now() - de); });
+  window.__zerar = () => { n = 0; tempos = []; programas = 0; piorDes = piorTri = 0; };
   window.__ler = () => { const o = [...tempos].sort((a, b) => a - b), q = x => +(o[Math.min(o.length - 1, Math.floor(o.length * x))] || 0).toFixed(3);
-    return { n, meio: q(0.5), p95: q(0.95), pior: q(1), programas, total: window.__total }; };
+    return { n, meio: q(0.5), p95: q(0.95), pior: q(1), programas, total: window.__total, desenhos: piorDes, triangulos: Math.round(piorTri) }; };
 }
 
 (async () => {

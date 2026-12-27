@@ -51,7 +51,7 @@ static func do_vale(j: Jornada) -> Array[Dictionary]:
 			"diz": "Vença os quarteirões e derrube quem manda lá." if feitos < total else "Falta quem manda lá.", "premio": "Escolha 1 de 3 peças", "nota": "Força %d: %s." % [j.mundo.forca(l.id), j.mundo.aviso(l.id, j.heroi.contas_a_mais())]})
 	var ev := j.regente.agora
 	if ev:
-		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDaGuerra.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev)), "premio": "", "nota": ""})
+		saida.append({"id": EventoDoMapa.ID, "tipo": "evento", "nome": ev.nome(), "conta": "Acaba em", "relogio": TextosDosEventos.relogio(ev.falta), "diz": " ".join(TextosDosEventos.no_mapa(ev)), "premio": "", "nota": ""})
 	var todas := j.atividades.todas.filter(func(a: Atividade) -> bool: return a.id not in j.usados)
 	todas.sort_custom(func(a: Atividade, b: Atividade) -> bool: return a.distancia() < b.distancia())
 	for a: Atividade in todas:

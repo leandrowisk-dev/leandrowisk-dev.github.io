@@ -31,6 +31,9 @@ PASTAS = ["nucleo", "jogo", "mundo", "arte", "dados", "interface", "sons"]
 GENTE = ["estevao-gil", "constanca-gil", "martim-peres", "maria-afonso", "sancha-rodrigues", "domingos-vasques", "lacaio-do-ermo"]
 # Aprovados que o jogo ainda não usa: lidos do ramo do Estúdio de Personagens, sem trocar de ramo.
 RAMO_COMMIT = "34dd7de"
+# Malhas de horda feitas à mão (personagens/camponeses/horda.md): entram como vieram, sem redução.
+HORDA_COMMIT = "3d9eff7"
+A_MAO = ["sancha-rodrigues", "pero-anes", "afonso-pires", "martim-peres"]
 DO_RAMO = ["afonso-pires", "catarina-esteves", "guiomar-nunes", "pero-anes", "lobo"]
 
 
@@ -61,7 +64,17 @@ def trazer() -> None:
         para.write_bytes(subprocess.run(["git", "-C", str(RAIZ), "show", f"{RAMO_COMMIT}:personagens/{s}/{s}_leve.glb"], check=True, stdout=subprocess.PIPE).stdout)
         texto = re.sub(r'^(uid|path)=.*\n', "", modelo, flags=re.M).split("[deps]")
         para.with_name(para.name + ".import").write_text(texto[0] + "[params]" + texto[1].split("[params]")[1], encoding="utf-8")
+    trazer_a_mao()
     print(f"trazido do commit {COMMIT}: {len(querem)} modelos")
+
+
+def trazer_a_mao() -> None:
+    """Fora de `elenco/`: só `cozer.py` as lê, a Godot não precisa de as importar."""
+    for s in A_MAO:
+        para = PROJETO / f"assado/bruto/{s}_horda.glb"
+        para.parent.mkdir(parents=True, exist_ok=True)
+        para.write_bytes(subprocess.run(["git", "-C", str(RAIZ), "show", f"{HORDA_COMMIT}:personagens/{s}/{s}_horda.glb"], check=True, stdout=subprocess.PIPE).stdout)
+    (PROJETO / "assado/bruto/.gdignore").touch()
 
 
 def godot(nome: str, *args: str, limite: int = 900, tela: bool = False) -> None:
@@ -75,7 +88,13 @@ def godot(nome: str, *args: str, limite: int = 900, tela: bool = False) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--so-assar", action="store_true")
+    p.add_argument("--so-a-mao", action="store_true", help="só volta a trazer e gravar as malhas de horda feitas à mão")
     a = p.parse_args()
+    if a.so_a_mao:
+        trazer_a_mao()
+        subprocess.run([sys.executable, str(AQUI / "cozer.py"), "--a-mao"], check=True)
+        godot("assar", "--headless", "--script", "res://horda/assar.gd")
+        sys.exit(0)
     if not a.so_assar:
         trazer()
         comum.rodar_godot(["--headless", "--path", PROJETO, "--import"], AQUI / "medidas/importar-1.log", 900)

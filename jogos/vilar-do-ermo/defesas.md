@@ -1,5 +1,7 @@
 # Vilar do Ermo: como cada cidade se defende
 
+> **A guerra saiu (2026-12-27):** a vila inimiga é fortaleza que se vence uma vez, para sempre, e vira lugar seguro. Onde aqui se lê retomada, tributo, arrancar os nomes, coluna, guarda, trégua ou leva, não há mais nada no jogo. Manda `revisao/d4/mapa.md`.
+
 Responde ao usuário: zerou "tranquilamente" e quer descobrir "quantos e como os inimigos iriam se defender".
 Completa as seções 6 e 8 do `gdd.md`; onde houver diferença, vale este arquivo. **n** = conquistas feitas, **F** = força.
 Números novos: bloco da seção 8, para virar `projeto/dados/defesas.json`.
