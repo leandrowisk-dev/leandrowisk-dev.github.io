@@ -511,6 +511,7 @@ func estalar_corpo(regra: Dictionary, de: Lutador = null) -> int:
 	_dano_do_estouro = com.habilidade_em(null, float(regra["dano"]), false)
 	var pegos: Array[Lutador] = []
 	estourando = true
+	Conta.abrir()
 	for c: Campones in camponeses.duplicate():
 		if c.na_luta() and c.global_position.distance_to(onde) <= raio:
 			var fora := c.global_position - onde
@@ -532,6 +533,7 @@ func estalar_corpo(regra: Dictionary, de: Lutador = null) -> int:
 					c.por_estado("atordoamento", 0, com.quem, float(regra["prende_s"]))
 			if not c.vivo():
 				com.derrubou()
+	Conta.largar()
 	estourando = false
 	estouro_pegou(pegos, float(regra.get("linha_nao_reabre_s", 0.0)))
 	return pegos.size()
@@ -583,19 +585,15 @@ func _ferir_com_a_vela(de: Comando, vela: Dictionary) -> void:
 	var f := de.quem as Frade
 	var t := de.trevas
 	de.novo_golpe()
-	var critico := de.critico.sai(de.heroi.chance_de_critico())
-	for c: Campones in camponeses.duplicate():
-		if not c.na_luta() or c.distancia(f) > float(vela["raio"]):
-			continue
-		var antes := c.vida
-		var saiu := de.critico_em(c, critico)
-		var elemento: String = t.regra["elemento"]
+	var elemento: String = t.regra["elemento"]
+	f.ferir_a_todos(_em_volta_de(f.global_position, float(vela["raio"])), func(c: Campones, saiu: bool) -> int:
 		c.cabe = t.cabe(c.get_instance_id(), c.vida_maxima, "chefe" if c.ficha.get("chefe", false) else ("forte" if c.de_elite() else ""))
-		f.ferir_com(c, de.habilidade_em(c, float(vela["dano"]), saiu, elemento), elemento, t.regra["id"], saiu)
+		return de.habilidade_em(c, float(vela["dano"]), saiu, elemento),
+	elemento, t.regra["id"], de.critico.sai(de.heroi.chance_de_critico()), func(c: Campones, tirou: int) -> void:
 		c.cabe = -1
-		t.tirou(c.get_instance_id(), antes - c.vida)
+		t.tirou(c.get_instance_id(), tirou)
 		if vela["estado"] != "":
-			c.por_estado(vela["estado"], 0, f)
+			c.por_estado(vela["estado"], 0, f))
 
 
 ## Todo corpo em volta se ergue de uma vez. Quem passa das contas dura pouco.
@@ -646,17 +644,20 @@ func soprar(regra: Dictionary, de: Lutador) -> Array[Campones]:
 		if f.no_cone(alvo, float(regra["cone"])) and (terreno == null or f.distancia(alvo) < Frade.PERTO or terreno.em_reta(f.position, alvo.position)):
 			pegos.append(alvo)
 	var critico: bool = regra.get("critico_certo", false) or c.critico.sai(c.heroi.chance_de_critico())
-	for alvo in pegos:
-		var lento := alvo.estados.esta("lentidao")
-		var saiu := c.critico_em(alvo, critico)
-		f.ferir_com(alvo, c.habilidade_em(alvo, float(regra["dano"]), saiu, regra["elemento"]), regra["elemento"], regra["id"], saiu)
+	var lentos := pegos.filter(func(alvo: Campones) -> bool: return alvo.estados.esta("lentidao"))
+	f.ferir_a_todos(pegos, _da_habilidade(c, regra), regra["elemento"], regra["id"], critico, func(alvo: Campones, _tirou: int) -> void:
 		if regra.has("prende_s"):  # Geada
 			alvo.por_estado("congelamento", 0, f, float(regra["prende_s"]))
-		elif not lento or not alvo.por_estado("congelamento", 0, f):
-			alvo.por_estado("lentidao", 0, f, float(regra["lentidao_s"]), float(regra["lentidao_pct"]))
+		elif alvo not in lentos or not alvo.por_estado("congelamento", 0, f):
+			alvo.por_estado("lentidao", 0, f, float(regra["lentidao_s"]), float(regra["lentidao_pct"])))
 	if regra.has("corpo_vira_mana"):
 		_recolher_no_cone(f, regra)
 	return pegos
+
+
+## A força de uma habilidade em cada um, para `Frade.ferir_a_todos`.
+func _da_habilidade(c: Comando, regra: Dictionary) -> Callable:
+	return func(alvo: Campones, saiu: bool) -> int: return c.habilidade_em(alvo, float(regra["dano"]), saiu, regra["elemento"])
 
 
 ## Sopro que recolhe: cada corpo à frente desfaz-se em mana.
@@ -764,16 +765,15 @@ func apagar_todos(regra: Dictionary, de: Lutador) -> int:
 	var critico: bool = regra.get("critico_certo", false) or c.critico.sai(c.heroi.chance_de_critico())
 	var de_onde: Array[Vector3] = []
 	var tirou: Array[int] = []
-	for alvo in pegos:
+	f.ferir_a_todos(pegos, func(alvo: Campones, saiu: bool) -> int:
 		de_onde.append(alvo.global_position)
-		var saiu := c.critico_em(alvo, critico)
-		var antes := alvo.vida
 		# o que faltava arder já foi descontado pela matéria dele: não se desconta outra vez
 		var resto := alvo.apagar_se() * float(regra["resto_vezes"]) / Estados.vezes(regra["elemento"], alvo.tipo)
-		f.ferir_com(alvo, c.habilidade_em(alvo, float(regra["dano"]), saiu, regra["elemento"]) + roundi(resto), regra["elemento"], regra["id"], saiu)
-		tirou.append(antes - alvo.vida)
+		return c.habilidade_em(alvo, float(regra["dano"]), saiu, regra["elemento"]) + roundi(resto),
+	regra["elemento"], regra["id"], critico, func(alvo: Campones, quanto: int) -> void:
+		tirou.append(quanto)
 		if regra.has("prende_s"):
-			alvo.por_estado("atordoamento", 0, f, float(regra["prende_s"]))
+			alvo.por_estado("atordoamento", 0, f, float(regra["prende_s"])))
 	Eventos.chamas_apagadas.emit(de_onde, f.global_position)
 	if regra.has("pilha"):
 		c.guardar_lume(pegos.size(), regra)

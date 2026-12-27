@@ -8,6 +8,7 @@ const VERSAO := 1
 var progresso: Dictionary = {}
 var _tabelas: Dictionary = {}
 var _cenas: Dictionary = {}
+var _montados: Dictionary = {}
 ## Quem precisa de quais modelos agora: {quem: [ids]}. O que ninguém mais pede é solto.
 var _pedidos: Dictionary = {}
 ## Modelos lidos do disco no meio do jogo, depois do aquecimento (deveria ficar vazio).
@@ -105,6 +106,15 @@ func _arquivo(caminho: String) -> Resource:
 			atrasados.append(caminho)
 		_cenas[caminho] = load(caminho)
 	return _cenas[caminho]
+
+
+## O que se monta de vários arquivos: `montar` só corre na primeira vez.
+func uma_vez(nome: String, montar: Callable) -> Variant:
+	if not _montados.has(nome):
+		if aqueceu:
+			atrasados.append(nome)
+		_montados[nome] = montar.call()
+	return _montados[nome]
 
 
 func carregar_progresso() -> void:

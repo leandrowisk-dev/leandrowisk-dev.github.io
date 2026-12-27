@@ -86,7 +86,7 @@ func carregar(novo_slug: String) -> bool:
 	for encaixe: String in ficha.get("kits", {}):
 		equipar(encaixe, DE_BAIXO)
 	acao = "idle"
-	tocador.play("idle", 0.0)  # sem mistura: não vem de nenhuma pose, senão sai da T-pose
+	_tocar("idle", 0.0)  # sem mistura: não vem de nenhuma pose, senão sai da T-pose
 	tocador.advance(0.0)
 	return true
 
@@ -145,7 +145,7 @@ func agir(nome: String, novo_ritmo := 1.0, marcos := {}, mistura := MISTURA, com
 		return true
 	tocador.speed_scale = 1.0  # a corrida mexe nisto; o golpe tem o próprio tempo
 	tocador.stop(true)
-	tocador.play(nome, mistura, novo_ritmo)
+	_tocar(nome, mistura, novo_ritmo)
 	if mistura == 0.0:
 		tocador.advance(0.0)
 	return true
@@ -173,7 +173,7 @@ func _desenhar_como(g: Dictionary) -> bool:
 	if de_novo:
 		tocador.stop(true)
 	var mistura := float(g.get("mistura", MISTURA))
-	tocador.play(nome, mistura)
+	_tocar(nome, mistura)
 	tocador.seek(de, mistura == 0.0)
 	tocador.speed_scale = _passo
 	return true
@@ -260,6 +260,17 @@ func ponto(onde: Dictionary) -> Vector3:
 	return esqueleto.global_transform * (esqueleto.get_bone_global_pose(i) * Vector3(em[0], em[1], em[2]))
 
 
+func tem_osso(nome: String) -> bool:
+	return esqueleto.find_bone(nome) >= 0
+
+
+## Onde está um osso no mundo e para onde olha, sem a escala dele (há ossos que somem por escala).
+func osso_em(nome: String) -> Transform3D:
+	var osso := esqueleto.find_bone(nome)
+	var pai := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(osso))
+	return Transform3D(pai.basis.orthonormalized() * Basis(esqueleto.get_bone_pose_rotation(osso)), pai * esqueleto.get_bone_pose_position(osso))
+
+
 ## O mesmo com o giro: onde encaixa uma coisa que ele leva num osso. `giro` = quaternião x, y, z, w.
 func encaixe_em(onde: Dictionary) -> Transform3D:
 	var i := esqueleto.find_bone(onde["osso"])
@@ -328,7 +339,7 @@ func levantar() -> void:
 	_marcos.clear()
 	tocador.speed_scale = 1.0
 	tocador.stop(true)
-	tocador.play("idle", 0.0)
+	_tocar("idle", 0.0)
 	tocador.advance(0.0)
 
 
@@ -340,7 +351,7 @@ func deitar() -> void:
 	duracao = duracao_de("death")
 	tempo = duracao
 	tocador.speed_scale = 1.0
-	tocador.play("death", 0.0)
+	_tocar("death", 0.0)
 	tocador.seek(duracao, true)
 
 
@@ -446,8 +457,13 @@ func _degelar(delta: float) -> void:
 			tocador.speed_scale = _passo
 
 
+## Toda troca de animação passa por aqui.
+func _tocar(nome: String, mistura := MISTURA, velocidade := 1.0) -> void:
+	tocador.play(nome, mistura, velocidade)
+
+
 func _trocar(nome: String, novo_ritmo: float) -> void:
 	if acao != nome:
 		acao = nome
-		tocador.play(nome)
+		_tocar(nome)
 	tocador.speed_scale = clampf(novo_ritmo, 0.5, 2.0)

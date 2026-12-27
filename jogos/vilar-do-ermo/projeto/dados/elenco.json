@@ -220,7 +220,10 @@
     "correr_ms": 2.15,
     "opcoes": {
       "lado": 512,
-      "enxuto": true
+      "enxuto": true,
+      "multidao": {
+        "triangulos": 1500
+      }
     }
   },
   "constanca-gil": {
@@ -233,7 +236,10 @@
     "correr_ms": 2.45,
     "opcoes": {
       "lado": 512,
-      "enxuto": true
+      "enxuto": true,
+      "multidao": {
+        "triangulos": 1500
+      }
     }
   },
   "domingos-vasques": {
@@ -275,7 +281,14 @@
       "sem": [
         "yield",
         "yield-loop"
-      ]
+      ],
+      "multidao": {
+        "a_mao": "3d9eff7",
+        "so": true,
+        "pontos": [
+          "sec_arma"
+        ]
+      }
     },
     "soltos": {
       "flecha": "res://elenco/sancha-rodrigues/flecha_leve.glb"
@@ -296,7 +309,11 @@
       "sem": [
         "work-loop"
       ],
-      "enxuto": true
+      "enxuto": true,
+      "multidao": {
+        "a_mao": "3d9eff7",
+        "so": true
+      }
     }
   },
   "maria-afonso": {
@@ -315,7 +332,11 @@
       "enxuto": true,
       "sem": [
         "work-loop"
-      ]
+      ],
+      "multidao": {
+        "triangulos": 1500,
+        "so": true
+      }
     }
   },
   "aldara-tourem": {

@@ -135,6 +135,15 @@ func critico_em(alvo: Lutador, saiu: bool, com := "") -> bool:
 
 ## O golpe da arma neste alvo. `vezes` muda a base: o passo do combo, a lâmina fria, quem está ao lado do mirado.
 func golpe_em(alvo: Lutador, vezes: float, saiu_critico: bool, elemento := "") -> int:
+	return Conta.uma_vez(_no_alvo("golpe", alvo, vezes, saiu_critico, elemento), _golpe_em.bind(alvo, vezes, saiu_critico, elemento))
+
+
+## Tudo o que, num golpe só, pode mudar de um alvo para o outro.
+func _no_alvo(o_que: String, alvo: Lutador, base: float, saiu_critico: bool, elemento: String) -> Array:
+	return [self, o_que, base, elemento, alvo.leva_mais_pct() if alvo else 0.0, saiu_critico, alvo != null and alvo == _certo, _afiado.size() if saiu_critico else 0]
+
+
+func _golpe_em(alvo: Lutador, vezes: float, saiu_critico: bool, elemento: String) -> int:
 	var f := heroi.fontes("dano_pct")
 	_por_o_elemento(f, elemento)
 	por_o_alvo(f, alvo, saiu_critico)
@@ -143,6 +152,10 @@ func golpe_em(alvo: Lutador, vezes: float, saiu_critico: bool, elemento := "") -
 
 ## Uma habilidade de `base` de dano neste alvo.
 func habilidade_em(alvo: Lutador, base: float, saiu_critico: bool, elemento := "") -> int:
+	return Conta.uma_vez(_no_alvo("habilidade", alvo, base, saiu_critico, elemento), _habilidade_em.bind(alvo, base, saiu_critico, elemento))
+
+
+func _habilidade_em(alvo: Lutador, base: float, saiu_critico: bool, elemento: String) -> int:
 	var do_heroi := float(heroi.da_classe()["dano_base"])
 	var f := heroi.fontes_de_habilidade()
 	_por_o_elemento(f, elemento)

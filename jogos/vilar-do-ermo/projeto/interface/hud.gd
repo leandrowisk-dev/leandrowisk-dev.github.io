@@ -166,7 +166,7 @@ func _escutar() -> void:
 				(_botoes[nome] as BotaoAcao).acender(false))
 	Eventos.venancio_ferido.connect(func(_quanto: int) -> void: _dor = 1.0)
 	Eventos.heroi_mudou.connect(_atualizar_heroi)
-	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _atualizar_heroi())
+	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _atualizar_a_experiencia())
 	Eventos.uso_mudou.connect(func(texto: String) -> void:
 		_uso.visible = texto != ""
 		_uso.text = texto
@@ -176,10 +176,15 @@ func _escutar() -> void:
 	Eventos.escureceu.connect(_escurecer)
 
 
+func _atualizar_a_experiencia() -> void:
+	if heroi:
+		_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
+
+
 func _atualizar_heroi() -> void:
 	if heroi == null:
 		return
-	_medidor.xp = 1.0 if heroi.no_topo() else float(heroi.xp) / heroi.xp_para_subir()
+	_atualizar_a_experiencia()
 	for h in _habilidades:
 		(_botoes[h] as BotaoAcao).trancar(0 if heroi.aberta(h) else int(heroi.habilidades()[h]["nivel"]))
 		(_botoes[h] as BotaoAcao).custo = heroi.custo(h)

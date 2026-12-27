@@ -110,7 +110,7 @@ func lista() -> Array[Dictionary]:
 static func modelos() -> Array[String]:
 	var ids: Array[String] = []
 	for slug: String in Dados.tabela("elenco"):
-		ids.append_array(Dados.modelos_de(slug).filter(func(id: String) -> bool: return id.count("/") < 2))
+		ids.append_array(Dados.modelos_de(slug).filter(func(id: String) -> bool: return id.count("/") < 2 and not (id == slug and Assado.so_em_multidao(slug))))
 	return ids
 
 
@@ -274,7 +274,8 @@ func _mapa() -> void:
 
 
 func _efeitos() -> void:
-	var c := Campones.novo(_palco, inimigos()[0], _lugar(1.0, 1.0))
+	var de_corpo := inimigos().filter(func(t: String) -> bool: return Campones.ficha_de(t).get("chefe", false))
+	var c := Campones.novo(_palco, de_corpo[0], _lugar(1.0, 1.0))
 	_palco.add_child(c)
 	SombraSimples.vestir(c)
 	efeitos.ensaiar(c)

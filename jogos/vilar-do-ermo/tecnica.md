@@ -60,6 +60,20 @@ Quem depende de quem em `jogo/`:
 
 `arte.py` refaz as texturas, `sons.py` os sons.
 
+### Gente comum em multidão (`arte/lote.gd`, `ator_de_lote.gd`, `assado.gd`, `multidao*.gdshader`)
+- Quem não é elite nem chefe e está em `elenco.json` → `opcoes.<slug>.multidao` não tem ossos no jogo: um `Lote` (um MultiMesh por modelo e por palco) desenha todos numa vez. Elites, chefes, lacaios e o herói ficam com o corpo inteiro.
+- **Um comando faz tudo:** `python3 estudio-jogos/multidao.py <jogo> [--tudo]`. Lê o modelo, corta-o para os triângulos pedidos, assa as animações numa imagem (20 poses por segundo) e escreve em `projeto/multidao/`, que não vai para o git. `testar.py` e `exportar.py` chamam-no sozinhos quando o modelo ou a opção mudou.
+- Opções: `triangulos` (corte automático), `a_mao` (o commit do Estúdio de Personagens de onde vem o modelo feito à mão), `so` (o corpo inteiro nunca aparece, por isso não vai no pacote), `pontos` (ossos que o jogo precisa de saber onde estão, como `sec_arma` para a flecha).
+- `AtorDeLote` tem um `AnimationPlayer` a sério, com animações sem faixas: contam só o tempo e o laço. Impacto, velocidade e fim do gesto são os mesmos do `Ator`.
+- Quem precisa do lugar de um osso chama `ator.osso_em(nome)`, que serve para os dois; nunca o esqueleto. A cor do estado é `ator.tom`, o clarão é `clarear(forca, segundos)`.
+- `Lote` e `AtorDeLote` não se citam (vazariam ao sair): quem os junta é `Campones`.
+
+### Um golpe em muita gente
+- `Frade.ferir_a_todos(alvos, quanto, elemento, com, critico, depois, certo)` é a única porta: um sorteio do crítico para todos, e `depois(alvo, tirou)` põe o estado e o empurrão. Golpe em área novo passa por aqui.
+- Entre `Conta.abrir()` e `Conta.largar()`, uma soma do herói (`fontes`, `soma`, `golpe_em`, `habilidade_em`) faz-se uma vez. Campo novo que mude de um alvo para o outro tem de entrar na chave (`Comando._no_alvo`); o que mude o herói a meio chama `Conta.esquecer()`.
+- `Heroi.ganhar_xp` só emite `mudou` ao subir de nível. A barra de experiência ouve `xp_ganha`.
+- `testes/medir_golpe.tscn` mede o custo de um golpe em 20 pessoas com o jogo inteiro a ouvir.
+
 ## Dados
 `classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
 `regras.json` (luta básica), `rpg.json` (níveis, peças, inimigos), `mundo.json` (cidades, força, corrupção), `defesas.json` (as três defesas, notícia, dobre), `locais.json`, `familias.json` (nome, visual e linha fixa das armas), `pecas.json` (linhas, faixas, raridades e a ordem da ficha; **gerado** do livro).
@@ -308,6 +322,7 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - `ator.gd`: `segurar(pose, segundos)`, a pausa na antecipação. Tempo da ação na física; `marco`, `soltar()`, `congelar()`, `levantar()` (sair da morte).
 - `ator.gd`: `por_cima(anim, raizes, soltos, entra, sai)` toca um gesto só em alguns ossos, por cima do ciclo; `por_cima_em()` diz o segundo (-1 = nenhum). Não é ação: golpe e esquiva cortam-no. Só imagem.
 - `ator.gd`: `encaixe_em(onde)` dá lugar e giro de uma coisa num osso; `pendurar(id, onde)` deixa-a lá. Serve para todo jogo.
+- `ator.gd`: `osso_em(nome)` e `tem_osso(nome)`, iguais no corpo inteiro e no de lote; `_tocar` é o único que mexe no `AnimationPlayer`. `dados.gd`: `uma_vez(nome, montar)` guarda o que se monta uma vez por partida (uma variável estática num script vazava ao sair). Servem para todo jogo.
 - `lutador.gd`: sem corpo de física; equipe e `livre_em`. `camera_jogo.gd`: `desvio` e `enquadrar_pelas_regras()`.
 - `robo.gd`: dedo por `Input`; passos `espera`, `quando`, `piloto`, `cena`. `dados.gd` guarda os modelos lidos.
 
@@ -372,6 +387,7 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - Texto com quebra de linha dentro de `VBoxContainer`: antes de ter largura ele quebra letra por letra, a caixa cresce e não volta. `mapa.gd` refaz o arranjo quando o mínimo muda.
 - Atrás da câmera `unproject_position` devolve o lado contrário. Direção na tela: `AlvoDeFora.na_tela`.
 - `conquista_aqui()` é nula em cima da ponte. Golpe, estouro e ordem usam `conquista_em_luta()`, com 12 m de folga.
+- A abertura apaga o mundo da janela (`disable_3d`). Cena que entrava depois dela saía cinzenta, e o robô dava-a por boa: `principal.gd` acende-o ao sair, e `testar.py` recusa foto vazia.
 - "Jogo novo" troca a `Jornada`: quem guarda referência a ela (aquecimento) tem de receber a nova.
 - Porta que fecha sozinha: tire antes quem está no vão. A pedra da anta assentou com o lacaio da laje no corredor e nunca mais abria (1 em 12 jornadas do iniciante).
 - Peça guardada abaixo do chão (`y = -50`): para saber se está perto, meça sem a altura.
@@ -519,6 +535,9 @@ Covas: o iniciante acerta em 8 de 20.
   | Mapa aberto no Moinho | 110 e 5 mil, na tela antiga | 55 e 1 mil, na nova |
 
   Com sombras e anéis um a um seriam mais 36 em cada luta cheia. Os 149 "no Moinho" das linhas de baixo eram o mapa aberto, no contador da Godot, e não o lugar. A coluna da direita já é com as telas do Relicário; vídeo, 109 MB na pior luta com o Venâncio cheio.
+- **Com a gente comum em multidão (hordas, bloco 1), na placa, 320 x 148:** Moinho com 14 vivos, 7 lacaios e 15 corpos **96 desenhos e 153 mil triângulos** (eram 114 e 242 mil); Pedralva 96 e 128 mil (114 e 219 mil); só o exército 66 a 71 e 67 a 71 mil.
+  O resto é o exército, os chefes e as elites, de corpo inteiro. Vídeo 104,5 MB na pior luta com o Venâncio cheio; nenhum programa montado durante o jogo. Página 47,3 MB (com a cena de medir): as poses assadas somam 1,25 MB e quase não se comprimem, cerca de 0,25 por modelo.
+- Um golpe em 20 pessoas (`medir_golpe.tscn`, no computador, sem placa): Sopro 1,8 ms (era 2,8), Ofício 1,9 (3,7), Estalar 2,5 (4,1), 13 quedas de uma vez 2,4 (7,7).
 - Pior quadro permitido (roteiro `peso`, 7 lacaios de malhas misturadas e 8 inimigos): **96 desenhos, 129 mil triângulos, 125 MB de vídeo**. Com o Venâncio cheio: 120, 204 mil e 155.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.

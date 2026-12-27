@@ -135,6 +135,7 @@ func _escutar() -> void:
 	Eventos.viajou.connect(func(_p: String) -> void:
 		camera.saltar()
 		_guardar())
+	Eventos.xp_ganha.connect(func(_q: int, _o: Vector3) -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))
 	Eventos.heroi_mudou.connect(func() -> void: _salvo_ha = maxf(_salvo_ha, float(_regra_salvar["a_cada_s"]) - 2.0))  # peça ou ponto: salva logo que der
 	Eventos.item_pego.connect(func(i: Dictionary, cabe: bool) -> void: Eventos.aviso.emit(Itens.nome(i) if cabe else "Bolsa cheia", 2.0))
 	Eventos.lugar_usado.connect(func(nome: String, premio: String) -> void:
@@ -229,6 +230,11 @@ func _comecar() -> void:
 	hud.jogando(true)
 	fase = Fase.JOGANDO
 	get_tree().paused = false
+
+
+## A abertura apaga o mundo por baixo dela: quem vem a seguir na janela (outra cena) tem de o encontrar aceso.
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
 
 
 ## A tela de início, já com o último herói escolhido. O jogo dele está por baixo, pronto: continuar é na hora.

@@ -6,6 +6,35 @@ extends RefCounted
 ## Quem dá golpe a mais ou alvo a mais não é fonte: é outro golpe, que passa por aqui.
 
 
+## Contas já feitas, enquanto dura um golpe em muita gente: as do herói não mudam de um alvo para o outro.
+static var _feitas: Dictionary = {}
+static var _abertas := 0
+
+
+## Daqui até `largar`, uma conta pedida por `uma_vez` faz-se uma vez só. Pode abrir-se uma dentro da outra.
+static func abrir() -> void:
+	_abertas += 1
+
+
+static func largar() -> void:
+	_abertas -= 1
+	if _abertas == 0:
+		_feitas.clear()
+
+
+## O herói mudou a meio do golpe (subiu de nível): o que falta conta com os números novos.
+static func esquecer() -> void:
+	_feitas.clear()
+
+
+static func uma_vez(chave: Variant, conta: Callable) -> Variant:
+	if _abertas == 0:
+		return conta.call()
+	if not _feitas.has(chave):
+		_feitas[chave] = conta.call()
+	return _feitas[chave]
+
+
 ## `de`: nome em combate.json/fontes, que diz a parte e o tipo. `tipo`: o da peça ou do poder, se tiver um próprio.
 static func fonte(de: String, pct: float, tipo := "") -> Dictionary:
 	var f: Dictionary = _r()["fontes"][de]

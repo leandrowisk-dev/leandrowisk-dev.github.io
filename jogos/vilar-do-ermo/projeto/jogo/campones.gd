@@ -114,6 +114,9 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 			c._base[campo] = float(c.ficha[campo])
 	c.medir()
 	c.ritmo_queda = float(Dados.tabela("regras")["corpo"]["ritmo_queda"])
+	if c.em_multidao():
+		c.ator.free()
+		c.ator = AtorDeLote.new()
 	c.ator.slug = c.ficha["slug"]
 	c.nome = c.ficha["nome"]
 	c.velocidade = float(c.ficha["velocidade"])
@@ -215,6 +218,11 @@ func de_elite() -> bool:
 	return ficha.get("elite", false) or ficha.get("chefe", false)
 
 
+## Gente comum vai num desenho só por tipo; elite e chefe têm corpo inteiro.
+func em_multidao() -> bool:
+	return not de_elite() and Assado.ha(ficha["slug"])
+
+
 ## Este jogo conhece este tipo? (nome vindo de um save)
 static func existe(o_tipo: Variant) -> bool:
 	return o_tipo is String and (Dados.tabela("regras")["inimigos"].has(o_tipo) or Dados.tabela("rpg")["inimigos"].has(o_tipo))
@@ -245,8 +253,14 @@ static func ficha_de(o_tipo: String) -> Dictionary:
 func _ready() -> void:
 	super()
 	ator.scale = Vector3.ONE * float(ficha.get("escala", 1.0))
+	if ator is AtorDeLote:
+		Lote.por(get_parent(), ator as AtorDeLote)
 	if ficha.has("tom"):
-		partida.tingir(ator.malhas[0], tipo, Color(String(ficha["tom"])))
+		var tom := Color(String(ficha["tom"]))
+		if ator is AtorDeLote:
+			(ator as AtorDeLote).tom = tom.srgb_to_linear()
+		else:
+			partida.tingir(ator.malhas[0], tipo, tom)
 
 
 func acordado() -> bool:

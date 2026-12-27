@@ -15,6 +15,7 @@ var frade: Lutador:
 		frade = q
 		_elementos.frade = q
 var _elementos := ElementosAVista.new()
+var _por_soltar: Dictionary = {}
 var _r: Dictionary = Dados.tabela("regras")["camera"]
 var _nuvens: Dictionary = {}
 var _onda := MeshInstance3D.new()
@@ -98,7 +99,7 @@ func _ready() -> void:
 	Eventos.girou.connect(func(quem: Node3D, raio: float) -> void:
 		_soltar("terra", quem.global_position + Vector3(0, 0.15, 0))
 		_abrir_onda(quem.global_position, raio, 0.25, BRASA))
-	Eventos.critico.connect(func(alvo: Node3D) -> void: _soltar("ossos", alvo.global_position + Vector3(0, 1.2, 0)))
+	Eventos.critico.connect(func(alvo: Node3D) -> void: _soltar_depois("ossos", alvo.global_position + Vector3(0, 1.2, 0)))
 	Eventos.lacaio_golpeou.connect(func(quem: Node3D) -> void:
 		var livre: Rastro = _rastros.pop_at(1)
 		_rastros.append(livre)
@@ -163,7 +164,7 @@ func _ready() -> void:
 
 
 ## Mostra de uma vez tudo o que este arquivo sabe desenhar, em volta de `quem` (tela de carregamento).
-## Efeito novo entra aqui, pela mesma função que o jogo usa.
+## Efeito novo entra aqui, pela mesma função que o jogo usa. `quem` tem corpo inteiro: é nele que o clarão pede um material.
 func ensaiar(quem: Campones) -> void:
 	var onde := quem.position
 	for nome: String in _nuvens:
@@ -230,7 +231,7 @@ func vestir_quem_chega(no: Node) -> void:
 func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 	var no_jogador := alvo == frade
 	var dele := quem == frade
-	_soltar("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0))
+	_soltar_depois("dor" if no_jogador else "faisca", alvo.global_position + Vector3(0, 1.15, 0))
 	if not no_jogador and not dele:
 		return
 	var ferido := alvo as Lutador
@@ -244,7 +245,9 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 		_sentir_o_golpe(gelo, float(_r["tremor_queda" if caiu else "tremor_golpe"]), frade.distancia(ferido) < 3.0)
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
-	if ferido.ator.malhas.size() == 1:
+	if ferido.ator is AtorDeLote:
+		(ferido.ator as AtorDeLote).clarear(_clarao.albedo_color.a, 0.09)
+	elif ferido.ator.malhas.size() == 1:
 		_clarear(ferido)
 
 
@@ -456,6 +459,11 @@ func marcar(quem: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	_relogio += delta
+	for nome: String in _por_soltar:
+		var onde: Array = _por_soltar[nome]
+		for o: Vector3 in onde.slice(-(_nuvens[nome] as Array).size()):
+			_soltar(nome, o)
+	_por_soltar.clear()
 	if _marcada == null:
 		return
 	var quem: Node3D = _marcada.get_ref()
@@ -514,6 +522,11 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE, fecha :=
 
 
 ## `cor` muda a tinta da nuvem inteira: só para as que têm uma cor de cada vez.
+## No quadro em que se vão ver, e só as que cabem: num golpe em vinte, dezasseis das nuvens recomeçavam para nada.
+func _soltar_depois(nome: String, onde: Vector3) -> void:
+	(_por_soltar.get_or_add(nome, []) as Array).append(onde)
+
+
 func _soltar(nome: String, onde: Vector3, cor := Color.TRANSPARENT) -> void:
 	var par: Array = _nuvens[nome]
 	var n: CPUParticles3D = par.pop_front()

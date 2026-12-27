@@ -20,6 +20,7 @@ const MAPAS: Array[StringName] = [&"albedo_texture", &"normal_texture", &"orm_te
 	&"ao_texture", &"emission_texture"]
 
 var _feitas: Dictionary = {}
+var _so_em_multidao: Array[String] = []
 
 
 func _get_name() -> String:
@@ -27,7 +28,21 @@ func _get_name() -> String:
 
 
 func _get_customization_configuration_hash() -> int:
-	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 9])
+	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 9, _so_em_multidao])
+
+
+## Quem só aparece em multidão já vai em `multidao/`: o corpo inteiro fica fora da página.
+func _export_file(caminho: String, _tipo: String, _marcas: PackedStringArray) -> void:
+	if caminho in _so_em_multidao:
+		skip()
+
+
+func _export_begin(_marcas: PackedStringArray, _debug: bool, _caminho: String, _opcoes: int) -> void:
+	_so_em_multidao.clear()
+	var elenco: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dados/elenco.json"))
+	for slug: String in elenco:
+		if elenco[slug]["opcoes"].get("multidao", {}).get("so", false):
+			_so_em_multidao.append(elenco[slug]["cena"])
 
 
 func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:

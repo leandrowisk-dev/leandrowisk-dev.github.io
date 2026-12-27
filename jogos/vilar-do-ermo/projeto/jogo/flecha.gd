@@ -46,14 +46,10 @@ static func nova(palco: Palco, quem: Lutador, regra: Dictionary) -> Flecha:
 
 ## Só o desenho: sai da corda, onde a mão a largou, e em dois ou três quadros está na linha da regra.
 func _sair_da_corda(ator: Ator) -> void:
-	var osso := ator.esqueleto.find_bone(OSSO)
-	if osso < 0 or Ator.so_regras or not ator.is_inside_tree():
+	if Ator.so_regras or not ator.is_inside_tree() or not ator.tem_osso(OSSO):
 		return
 	# em `sec_arma` a ponta é +Z e no modelo é +Y: os 90° no X. O osso some por escala no quadro do tiro; só o giro interessa.
-	var esq := ator.esqueleto
-	var pai := esq.global_transform * esq.get_bone_global_pose(esq.get_bone_parent(osso))
-	var giro := pai.basis.orthonormalized() * Basis(esq.get_bone_pose_rotation(osso)) * Basis(Vector3.RIGHT, PI / 2.0)
-	_na_corda = (_palco.global_transform * transform).affine_inverse() * Transform3D(giro, pai * esq.get_bone_pose_position(osso))
+	_na_corda = (_palco.global_transform * transform).affine_inverse() * ator.osso_em(OSSO) * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO)
 	_falta = ENTRA_NA_LINHA_S
 	_no.transform = _na_corda
 

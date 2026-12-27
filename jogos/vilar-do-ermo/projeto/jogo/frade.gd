@@ -630,15 +630,9 @@ func _golpe_no_ponto() -> void:
 	var certo := "pancada" if _arma.get("pancada", false) else ""
 	if regra.has("fagulhas"):
 		Eventos.fagulhou.emit(self, elemento)
-	for i in pegos.size():
-		var c := pegos[i] as Campones
-		var fora := c.global_position - global_position
-		fora.y = 0.0
-		var parte := 1.0 if i == 0 else float(regra.get("outros_vezes", 1.0))
-		var saiu := comando.critico_em(c, critico, certo)
-		ferir_com(c, comando.golpe_em(c, vezes * parte, saiu, elemento), elemento, "golpe", saiu)
-		var quanto := float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"])
-		c.empurrar(fora.normalized() * quanto * float(c.ficha["empurrao"]))
+	var outros := float(regra.get("outros_vezes", 1.0))
+	ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int: return comando.golpe_em(c, vezes * (1.0 if c == pegos[0] else outros), saiu, elemento),
+		elemento, "golpe", critico, func(c: Campones, _tirou: int) -> void: _afastar(c, regra), certo)
 	if not no_cabo:
 		_pesar(pegos[0] as Campones)
 
@@ -662,14 +656,31 @@ func _girar(regra: Dictionary) -> bool:
 	Eventos.girou.emit(self, ate)
 	partida.mirar_em(pegos[0], self)
 	golpe_pegou(pegos[0])
-	for c: Campones in pegos:
-		var elemento := comando.heroi.elemento_da_arma()
-		var saiu := comando.critico_em(c, critico)
-		ferir_com(c, comando.golpe_em(c, vezes, saiu, elemento), elemento, "golpe", saiu)
-		var fora := c.global_position - global_position
-		fora.y = 0.0
-		c.empurrar(fora.normalized() * float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"]) * float(c.ficha["empurrao"]))
+	var elemento := comando.heroi.elemento_da_arma()
+	ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int: return comando.golpe_em(c, vezes, saiu, elemento), elemento, "golpe", critico,
+		func(c: Campones, _tirou: int) -> void: _afastar(c, regra))
 	return true
+
+
+## O golpe da arma empurra quem apanha; quem cai vai mais longe.
+func _afastar(c: Campones, regra: Dictionary) -> void:
+	var fora := c.global_position - global_position
+	fora.y = 0.0
+	c.empurrar(fora.normalized() * float(regra["empurra_m"] if c.vivo() else regra["empurra_na_queda_m"]) * float(c.ficha["empurrao"]))
+
+
+## Um golpe só em muita gente: o sorteio do crítico já saiu e vale para todos, e a conta do herói faz-se uma vez.
+## `quanto(alvo, saiu) -> int`. `depois(alvo, tirou)` = o que o golpe ainda lhe faz: estado, empurrão. `certo` = ver `Comando.critico_em`.
+func ferir_a_todos(alvos: Array, quanto: Callable, elemento: String, com: String, critico: bool, depois := Callable(), certo := "") -> void:
+	Conta.abrir()
+	for c: Campones in alvos:
+		var antes := c.vida
+		if c.vivo():  # pode ter caído com o gelo de um vizinho, neste mesmo golpe
+			var saiu := comando.critico_em(c, critico, certo)
+			ferir_com(c, quanto.call(c, saiu), elemento, com, saiu)
+		if depois.is_valid():
+			depois.call(c, antes - c.vida)
+	Conta.largar()
 
 
 ## Um golpe ou uma habilidade dele em alguém, com o que os efeitos esperam.
@@ -830,9 +841,7 @@ func _apagar_as_sete() -> void:
 	por_velas(0)
 	var elemento := comando.heroi.elemento_da_arma()
 	var critico := comando.critico.sai(comando.heroi.chance_de_critico())
-	for c: Campones in pegos:
-		var saiu := comando.critico_em(c, critico)
-		ferir_com(c, comando.golpe_em(c, float(v["golpe_vezes"]), saiu, elemento), elemento, "golpe_em_volta", saiu)
+	ferir_a_todos(pegos, func(c: Campones, saiu: bool) -> int: return comando.golpe_em(c, float(v["golpe_vezes"]), saiu, elemento), elemento, "golpe_em_volta", critico)
 	comando.heroi.registro.aconteceu("apagou_as_velas", {"onde": global_position})
 
 
