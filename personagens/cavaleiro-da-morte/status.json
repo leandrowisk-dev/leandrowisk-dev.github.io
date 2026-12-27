@@ -14,14 +14,15 @@
     },
     "designer": {
       "inicio": "2026-12-27T12:51:50+00:00",
-      "estado": "em_andamento",
-      "nota": "Medidas e peças da proposta 1"
+      "estado": "concluido",
+      "nota": "Medidas e peças aprovadas",
+      "fim": "2026-12-27T12:59:55+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-27T07:19:30+00:00",
-      "estado": "pendente",
-      "nota": "Espera as medidas"
+      "inicio": "2026-12-27T12:59:55+00:00",
+      "estado": "em_andamento",
+      "nota": "Formas em cinza"
     }
   },
-  "atualizado": "2026-12-27T12:51:50+00:00"
+  "atualizado": "2026-12-27T12:59:55+00:00"
 }
