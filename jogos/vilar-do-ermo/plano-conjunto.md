@@ -299,3 +299,6 @@ Pedido dele: ver se tudo o que o Estúdio de Personagens faz é necessário e, s
 - **Continuar:** os três desenhos do Gigante do Ossário; modelo só com aprovação dele.
 - **A seguir:** 1. versões leves que a prova da horda pedir; 2. conceito do Cavaleiro da Morte e das quatro armas.
 - **Parado, sem data:** javali, ovelha, cão, ações de trabalho, `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`, outras quatro classes, armas e armaduras a mais, Rolo, Candeia, Relicário.
+- **Besta do Ossário escolhida pelo usuário, na sessão de lá (2026-12-27):** proposta 2, quatro apoios, crânio de touro; pasta `gigante-do-ossario`. 3,62 m de altura, 3,26 de largura, 4,1 de fundo. Dano aos 0,70 e 2,20 s, roda de 3 m, 1,20 m à frente. Colisão do jogo: só paredes, círculo de 1,0 m. Etapa 4. Mudar "gigante" para "Besta do Ossário" nos textos do livro nessa etapa.
+- **Modelos de horda entregues (2026-12-27):** `<slug>_horda.glb` de Sancha, Pero, Afonso e Martim, até 1 489 triângulos; duas faces no material.
+- **Cavaleiro da Morte:** história escrita lá; três propostas de desenho em curso.
