@@ -323,6 +323,10 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		var d := _j.proximo_destino()
 		print("PAROU semente %d em %s: destino '%s' = %s, rumo %s, buscando exército %s, lacaios %d (cheio: %s), santuário mais perto %s, uso '%s', evento %s, preso %s, vida %d, poções %d, tomadas %s" % [semente, _j.frade.position.snappedf(0.1), _j.destino, d, _p.get("_direcao"), _p.get("_buscando"), _j.lacaios.size(), _j.contas_maximas,
 				(_p.call("_marco_mais_perto") as Vector3).snappedf(0.1), _j.uso_aqui(), _j.regente.agora.frase() if _j.regente.agora and _j.regente.agora.has_method("frase") else _j.regente.agora, _j.frade.preso(), _j.frade.vida, (_j.frade as Frade).pocoes, _j.mundo.conquistas()])
+		var cq := _j.conquista_aqui()
+		if cq:
+			print("  cerco: %s, dobre %.2f, no círculo %d, ondas %s, corpos %s, lacaios %s" % [Conquista.Etapa.keys()[cq.etapa], cq.dobre, cq.no_circulo, cq.ondas.map(func(b: Bando) -> String: return "%s %s faltam %d" % [b.id, Bando.Fase.keys()[b.fase], b.restam()]),
+					_j.corpos.map(func(c: Corpo) -> float: return snappedf(c.position.distance_to(_j.frade.position), 0.1)), _j.lacaios.map(func(l: Lacaio) -> String: return "%s%s a %.0f m" % ["emprestado " if l.emprestado else "", "pronto" if l.pronto else "por erguer", l.position.distance_to(cq.praca())])])
 		print("  rota ", _p.get("_rota"), " no chão ", _j.despojos.no_chao.map(func(n: Dictionary) -> Vector3: return n["onde"]))
 	if op.has("salvo"):  # um save de verdade, para os testes dos saves antigos
 		var salvo := _j.to_dict()

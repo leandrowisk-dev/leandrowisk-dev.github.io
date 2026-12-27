@@ -116,6 +116,8 @@ func proteger(segundos: float) -> void:
 
 
 func _medir(quanto: int, _de: Lutador) -> int:
+	if not pronto:  # ainda debaixo da terra: um golpe cortava-lhe o gesto de se erguer, e ele nunca mais se levantava
+		return 0
 	var h := comando.heroi
 	var menos := h.da_passiva("passo_junto", "lacaio_reducao_pct") if h.nos.has("passo_junto") and distancia(dono) <= float(Arvore.item("passo_junto")["efeito"]["perto_m"]) else 0.0
 	var abade := h.com_3("ouro_do_abade")
