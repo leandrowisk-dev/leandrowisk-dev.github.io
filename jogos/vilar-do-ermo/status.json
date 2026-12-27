@@ -24,9 +24,9 @@
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
-      "fim": "2026-12-23T23:03:20+00:00",
+      "fim": "2026-12-27T03:44:34+00:00",
       "estado": "concluido",
-      "nota": "Vale do Ermo: 3 povoados e 7 lugares"
+      "nota": "Guerra de cidades saiu: cada vila é fortaleza que se vence uma vez"
     },
     "testador": {
       "inicio": "2026-12-26T21:00:04+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-27T00:47:40+00:00"
     }
   },
-  "atualizado": "2026-12-27T01:23:14+00:00"
+  "atualizado": "2026-12-27T03:44:34+00:00"
 }
