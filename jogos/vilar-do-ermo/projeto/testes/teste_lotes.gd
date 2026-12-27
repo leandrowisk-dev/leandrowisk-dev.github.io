@@ -36,7 +36,7 @@ func teste_o_tabuleiro_diz_onde_esta_e_o_que_faz() -> void:
 	a.clarear(0.45, 1.0)
 	a.escrever(t, 0, 0.0)
 	confere(Vector3(t[3], t[7], t[11]).is_equal_approx(c.global_position), "o lugar")
-	var tom := Color("#B7C4A2").srgb_to_linear()
+	var tom := Color("#B7C4A2")
 	confere(Color(t[12], t[13], t[14]).is_equal_approx(tom), "a tinta dela")
 	confere(absf(t[15] - 0.45) < 0.001, "o clarão")
 	confere(absf(Vector3(t[0], t[4], t[8]).length() - 0.95) < 0.001, "o tamanho dela")

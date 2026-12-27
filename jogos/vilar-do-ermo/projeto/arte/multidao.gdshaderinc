@@ -29,6 +29,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = texture(cor, UV).rgb * v_tom.rgb * (1.0 - v_tom.a);
+	vec4 c = texture(cor, UV);
+	ALBEDO = c.rgb * mix(vec3(1.0), v_tom.rgb, smoothstep(0.2, 0.9, c.a)) * (1.0 - v_tom.a); // a transparência diz o que é roupa: só ela leva a tinta
 	EMISSION = vec3(1.0, 0.787, 0.522) * v_tom.a; // o clarão do golpe, na cor de `Efeitos`
 }

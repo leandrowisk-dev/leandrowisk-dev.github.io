@@ -222,7 +222,7 @@
       "lado": 512,
       "enxuto": true,
       "multidao": {
-        "triangulos": 1500
+        "triangulos": 2200
       }
     }
   },
@@ -238,7 +238,7 @@
       "lado": 512,
       "enxuto": true,
       "multidao": {
-        "triangulos": 1500
+        "triangulos": 1800
       }
     }
   },

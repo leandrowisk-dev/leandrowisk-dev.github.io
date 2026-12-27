@@ -66,6 +66,10 @@ Quem depende de quem em `jogo/`:
 - Opções: `triangulos` (corte automático), `a_mao` (o commit do Estúdio de Personagens de onde vem o modelo feito à mão), `so` (o corpo inteiro nunca aparece, por isso não vai no pacote), `pontos` (ossos que o jogo precisa de saber onde estão, como `sec_arma` para a flecha).
 - `AtorDeLote` tem um `AnimationPlayer` a sério, com animações sem faixas: contam só o tempo e o laço. Impacto, velocidade e fim do gesto são os mesmos do `Ator`.
 - Quem precisa do lugar de um osso chama `ator.osso_em(nome)`, que serve para os dois; nunca o esqueleto. A cor do estado é `ator.tom`, o clarão é `clarear(forca, segundos)`.
+- **A tinta (`tom` da ficha) só pega na roupa.** A transparência da imagem de cor é a máscara, feita por `cozer.py`: 1 onde é roupa, quase 0 em pele, cabelo, chapéu, calçado e ferramenta (sai dos ossos, e da cor das mãos em braço e perna). Nunca zero: a compressão deita fora a cor dos pontos de todo transparentes.
+- A cor entra no `Lote` **sem** `srgb_to_linear()`: no modo Compatibility a cor de uma figura e a de um material valem o mesmo. Convertida, saía quase preta e esverdeada.
+- O metal vai escurecido na imagem, porque a multidão não tem reflexo.
+- **Conferir a cor:** roteiro `multidao` (cena `testes/vitrine.tscn`), corpo inteiro ao lado da multidão em quatro poses. Falha acima de 14 em 255 sem tinta, 2 na cara, 6 na roupa. Tipo novo entra sozinho. Prancha: `horda/fotos/multidao-cores.jpg`.
 - `Lote` e `AtorDeLote` não se citam (vazariam ao sair): quem os junta é `Campones`.
 
 ### Um golpe em muita gente
