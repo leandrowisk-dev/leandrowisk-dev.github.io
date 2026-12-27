@@ -58,6 +58,8 @@ var _conselho := Estilo.rotulo("", 31)
 const CONTORNO := 11
 var _onde := Estilo.nome("", 27)
 var _objetivo := Estilo.rotulo("", 23)
+## Quadros por segundo, para quem os pediu nas Opções.
+var _quadros := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
 var _numeros := Numeros.new()
 var _chefe := BarraDoChefe.new()
 ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
@@ -122,7 +124,9 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.modulate.a = 0.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [_onde, _objetivo, _anuncio, _conselho]:
+	_quadros.name = "Quadros"
+	_quadros.hide()
+	for l: Label in [_onde, _objetivo, _anuncio, _conselho, _quadros]:
 		l.add_theme_constant_override("outline_size", CONTORNO)
 		_jogo.add_child(l)
 	process_priority = 10  # depois das pontas: é aqui que se decide quais ficam
@@ -452,6 +456,18 @@ func por_letra(vezes: float) -> void:
 	_arrumar()
 
 
+func mostrar_quadros(sim: bool) -> void:
+	_quadros.visible = sim
+	_dizer_os_quadros()
+
+
+## A Godot conta-os a cada segundo; o rótulo só muda com a conta.
+func _dizer_os_quadros() -> void:
+	var texto := "%d por segundo" % roundi(Engine.get_frames_per_second())
+	if _quadros.visible and _quadros.text != texto:
+		_quadros.text = texto
+
+
 func _arrumar() -> void:
 	# em pé a tela é estreita: aumenta tudo, senão o botão fica menor que o dedo
 	var janela := get_window()
@@ -486,6 +502,7 @@ func _arrumar() -> void:
 	_chefe.position = Vector2(clampf(meio - _chefe.size.x / 2.0, util.position.x + 8.0, util.end.x - 290.0 - _chefe.size.x) if not em_pe else meio - _chefe.size.x / 2.0, util.position.y + (8.0 if not em_pe else 290.0))
 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
 	_medidor_do_evento.position = _chefe.position + Vector2(0, 4)
+	_quadros.position = util.position + Vector2(24, 12)
 	var linha := util.position.y + 172.0
 	for l: Label in [_onde, _objetivo]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -528,6 +545,7 @@ func _process(delta: float) -> void:
 	_chefe.passo(delta)
 	_medidor_do_evento.passo(delta, _chefe.visible)
 	_so_as_urgentes()
+	_dizer_os_quadros()
 	if not get_tree().paused and not _ensaio:
 		_falar(delta)
 	_dor = move_toward(_dor, 0.0, delta * 2.2)

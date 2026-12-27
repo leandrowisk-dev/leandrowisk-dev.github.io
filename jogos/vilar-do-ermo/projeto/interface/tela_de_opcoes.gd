@@ -1,6 +1,6 @@
 class_name TelaDeOpcoes
 extends Control
-## Opções: dificuldade, som, tremor, botões, poção automática e letra. Cobre tudo; quem abre para o jogo e diz para onde voltar.
+## Opções: dificuldade, som, tremor, botões, poção automática, letra, nitidez e quadros por segundo. Cobre tudo; quem abre para o jogo e diz para onde voltar.
 ## O que se toca vale na hora: não há botão de confirmar.
 
 signal fechou
@@ -8,13 +8,18 @@ signal quer_inicio
 signal quer_dificuldade(id: String)
 
 const M := 16.0
+const VAO := 26.0
 
 var opcoes: Opcoes
 var _titulo := Estilo.nome("Opções", 40)
 var _fechar: BotaoToque
 ## Guarda e volta à abertura: é lá que se começa outro jogo.
 var _inicio: BotaoToque
-var _grade := GridContainer.new()
+## As celas, por nome, e o lugar delas: deitada, três por linha; em pé, uma, e aos pares as que cabem em meia largura.
+var _celas: Dictionary = {}
+const DEITADA := [["dificuldade", "diz", "pocao_automatica"], ["musica", "efeitos", "tremor"], ["lado", "tamanho", "letra"], ["nitidez", "nitidez", "quadros"]]
+const EM_PE := [["dificuldade"], ["diz"], ["pocao_automatica"], ["musica", "efeitos"], ["tremor"], ["lado"], ["tamanho"], ["nitidez"], ["letra", "quadros"]]
+const BOTAO := 74.0
 var _seletores: Dictionary = {}
 var _barras: Dictionary = {}
 var _dificuldade: Seletor
@@ -40,43 +45,40 @@ func _ready() -> void:
 	_inicio.name = "Tela de início"
 	_inicio.tocado.connect(func() -> void: quer_inicio.emit())
 	add_child(_inicio)
-	add_child(_grade)
-	_grade.add_theme_constant_override("h_separation", 26)
-	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao())
+	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao(), 27, BOTAO)
 	_dificuldade.escolheu.connect(func(id: String) -> void: quer_dificuldade.emit(id))
-	_cela("Dificuldade", _dificuldade)
+	_cela("dificuldade", "Dificuldade", _dificuldade)
 	var textos := VBoxContainer.new()
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
 	textos.add_theme_constant_override("separation", 0)
 	for l: Label in [_diz, _quando]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		textos.add_child(l)
-	textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grade.add_child(textos)
-	for nome: String in ["pocao_automatica", "musica", "efeitos", "tremor", "lado", "tamanho", "letra"]:
+	_celas["diz"] = textos
+	add_child(textos)
+	for nome: String in Opcoes.nomes():
 		var r := Opcoes.regra(nome)
 		if r.has("escolhas"):
-			var s := Seletor.novo(r["nome"], (r["escolhas"] as Array).map(func(e: Array) -> Array: return [str(e[0]), e[1]]), "")
+			var s := Seletor.novo(r["nome"], (r["escolhas"] as Array).map(func(e: Array) -> Array: return [str(e[0]), e[1]]), "", 27, BOTAO)
 			s.escolheu.connect(func(id: String) -> void: opcoes.por(nome, float(id)))
 			_seletores[nome] = s
-			_cela(r["nome"], s)
+			_cela(nome, r["nome"], s)
 		else:
-			_cela(r["nome"], _volume(nome, r["nome"]))
+			_cela(nome, r["nome"], _volume(nome, r["nome"]))
 	resized.connect(_arrumar)
 	hide()
 
 
-func _cela(titulo: String, dentro: Control) -> void:
+func _cela(nome: String, titulo: String, dentro: Control) -> void:
 	var c := VBoxContainer.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.alignment = BoxContainer.ALIGNMENT_CENTER
-	c.add_theme_constant_override("separation", 4)
+	c.add_theme_constant_override("separation", 0)
 	var l := Estilo.rotulo(titulo, 25)
 	_nomes[titulo] = l
 	c.add_child(l)
 	c.add_child(dentro)
-	_grade.add_child(c)
+	_celas[nome] = c
+	add_child(c)
 
 
 ## Menos, a barra em cinco blocos, mais.
@@ -89,7 +91,7 @@ func _volume(nome: String, titulo: String) -> HBoxContainer:
 	barra.draw.connect(_desenhar_barra.bind(barra, nome))
 	_barras[nome] = barra
 	for passo: int in [-1, 1]:
-		var b := FichaDoHeroi.botao("+" if passo > 0 else "−", 40, Vector2(100, 80))
+		var b := FichaDoHeroi.botao("+" if passo > 0 else "−", 40, Vector2(100, BOTAO))
 		b.name = "%s %s" % [titulo, "mais" if passo > 0 else "menos"]
 		b.tocado.connect(func() -> void:
 			opcoes.andar(nome, passo)
@@ -149,7 +151,14 @@ func _arrumar() -> void:
 	_fechar.position = Vector2(size.x - M - 190.0, M)
 	_inicio.size = Vector2(250, 80)
 	_inicio.position = _fechar.position - Vector2(262, 0)
-	_grade.columns = 1 if em_pe else 3
-	_grade.add_theme_constant_override("v_separation", 6 if not em_pe else 14)
-	_grade.position = Vector2(M + 6.0, M + 88.0)
-	_grade.size = Vector2(size.x - M * 2.0 - 12.0, size.y - M * 2.0 - (92.0 if not em_pe else 130.0))
+	var linhas: Array = EM_PE if em_pe else DEITADA
+	var de := Vector2(M + 6.0, M + 88.0)
+	var alto := (size.y - M - de.y + (0.0 if not em_pe else -20.0)) / linhas.size()
+	for i in linhas.size():
+		var linha: Array = linhas[i]
+		var larg := (size.x - de.x * 2.0 - VAO * (linha.size() - 1)) / linha.size()
+		for nome: String in linha:
+			var c: Control = _celas[nome]
+			c.position = de + Vector2(linha.find(nome) * (larg + VAO), i * alto)
+			var n := linha.count(nome)
+			c.size = Vector2(larg * n + VAO * (n - 1), alto)
