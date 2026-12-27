@@ -62,17 +62,6 @@ func tomar_lugar(l: Planta, na_hora := false) -> void:
 	_abrir({"lugar": l, "q": -1, "de": l.praca["c"], "caixa": l.retangulo().grow(float(_regra["passa_da_borda_m"])), "forca": 1.0}, na_hora)
 
 
-## O lugar foi retomado (ou o jogo recomeçou).
-func limpar(l: Planta) -> void:
-	_frentes = _frentes.filter(func(f: Dictionary) -> bool: return f["lugar"] != l)
-	var r := _em_pontos(l.retangulo().grow(float(_regra["passa_da_borda_m"]) + 2.0))
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			var antes := _foto.get_pixel(x, y)
-			_foto.set_pixel(x, y, Color(0, 0, antes.b, antes.a))
-	textura.update(_foto)
-
-
 # --- evento e rasto: canais à parte, a corrupção de baixo não se perde ---
 
 func do_evento(c: Vector2) -> float:

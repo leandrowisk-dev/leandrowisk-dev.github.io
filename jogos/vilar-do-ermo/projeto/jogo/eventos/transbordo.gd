@@ -33,10 +33,10 @@ func procurar() -> bool:
 func _mais_perto() -> String:
 	var melhor := ""
 	var menor := INF
-	for id_dela: String in guerra.mundo.forcas_tomadas:
+	for id_dela: String in mundo.forcas_tomadas:
 		var c := Regiao.em3(regiao.lugar(id_dela).centro)
 		var d := luta.heroi_perto(c).position.distance_to(c)
-		if d < menor and not guerra.ocupa(id_dela):
+		if d < menor:
 			menor = d
 			melhor = id_dela
 	return melhor
@@ -159,7 +159,7 @@ func _correr(delta: float, sem_luta: float) -> void:
 		return  # quem está à beira de uma cova que pode pagar tem sossego
 	_calma += delta
 	# com nomes que já pagam uma cova, dão-lhe tempo de atravessar o campo até lá
-	if _calma >= float(regra["respiro_s" if alvo() == Vector3.INF else "respiro_com_nomes_s"]) and guerra.bandos().all(func(b: Bando) -> bool: return b.posto.distance_to(p) > 30.0):
+	if _calma >= float(regra["respiro_s" if alvo() == Vector3.INF else "respiro_com_nomes_s"]):
 		_calma = 0.0
 		_vem_gente()
 

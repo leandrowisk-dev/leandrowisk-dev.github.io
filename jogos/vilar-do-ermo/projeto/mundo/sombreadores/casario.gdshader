@@ -37,7 +37,7 @@ void fragment() {
 		vec3 fria = vec3(0.2, 0.86, 0.66) * step(1.33, dot(cor, vec3(1.0)));
 		ALBEDO = vec3(0.01);
 		// janela a que devolveram o lume arde mais do que as outras
-		viva *= (1.0 - m.g * (1.0 - e * ev_mais.x)) * (1.0 - e * ev_mais.y) * (1.0 + e * ev_mais.x);
+		viva *= (1.0 - m.g) * (1.0 - e * ev_mais.y);
 		EMISSION = mix(viva, fria * 0.75 * (1.0 + e * ev_mais.w), t);
 	} else {
 		vec2 uv = UV;

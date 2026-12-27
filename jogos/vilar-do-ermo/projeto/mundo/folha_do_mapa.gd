@@ -8,7 +8,6 @@ signal tocou(id: String)
 const METROS_POR_PONTO := 4.0
 const PAPEL := Color(0.62, 0.55, 0.42)
 const TINTA := Color(0.16, 0.12, 0.1)
-const AMBAR := Color(1.0, 0.74, 0.36)
 const TINTAS := {"centeio": Color(0.66, 0.57, 0.38), "castanhal": Color(0.52, 0.37, 0.24), "varzea": Color(0.44, 0.47, 0.32), "charneca": Color(0.5, 0.43, 0.45), "serra_de_pedra": Color(0.55, 0.56, 0.58)}
 
 var estado: EstadoDoMundo
@@ -16,17 +15,8 @@ var jogador := Vector3.ZERO
 var frente := Vector3.BACK
 var escolhido := ""
 var destino := ""
-## A retomada em marcha ou parada numa praça: {c, resta (o caminho que falta)}. Vazio = não há.
-var coluna: Dictionary = {}
-## O fogo dos que se juntam: {c (meio do círculo), raio_m, certo, texto, grande}. Vazio = não há.
-var fogo: Dictionary = {}
-## O evento de agora: {c, caixa (Rect2, já com o raio), texto, tinta (a cor que pinta a terra; sem ela, devolve a viva)}. Vazio = não há.
+## O evento de agora: {c, caixa (Rect2, já com o raio), texto, tinta (a cor que pinta a terra)}. Vazio = não há.
 var evento: Dictionary = {}
-## Cidade -> o que se lê debaixo do nome dela ("aguenta até 10").
-var selos: Dictionary = {}
-## Cidades que a vila tomou de volta.
-var retomadas: Array = []
-var alto := ""
 ## Lugares do campo que já deram o prêmio.
 var feitos: Array = []
 var _fundo: ImageTexture
@@ -45,7 +35,6 @@ func atualizar() -> void:
 	var h := ceili(r.tamanho.y / METROS_POR_PONTO)
 	var foto := Image.create(w, h, false, Image.FORMAT_RGB8)
 	var primeira := _base.is_empty()
-	var viva: bool = not evento.is_empty() and not evento.has("tinta")
 	for y in h:
 		for x in w:
 			var c := Vector2((x + 0.5) * METROS_POR_PONTO, (y + 0.5) * METROS_POR_PONTO - r.tamanho.y)
@@ -53,8 +42,8 @@ func atualizar() -> void:
 				_base.append((TINTAS[r.paisagem_em(c)] as Color).lerp(PAPEL, 0.35) * (0.94 + 0.06 * sin(x * 1.9 + y * 2.7)))
 			var cor := _base[y * w + x]
 			var e := minf(estado.corrupcao.do_evento(c) * 6.0, 1.0) if not evento.is_empty() else 0.0
-			cor = cor.lerp(Color(0.16, 0.24, 0.24), maxf(estado.corrupcao.quanto(c), estado.corrupcao.do_rasto(c)) * 0.85 * (1.0 - e if viva else 1.0))
-			if e > 0.0 and not viva:
+			cor = cor.lerp(Color(0.16, 0.24, 0.24), maxf(estado.corrupcao.quanto(c), estado.corrupcao.do_rasto(c)) * 0.85)
+			if e > 0.0:
 				cor = cor.lerp(evento["tinta"], e * 0.6)
 			if estado.na_nevoa(c):
 				cor = cor.lerp(Color(0.13, 0.12, 0.13), 0.62)
@@ -78,10 +67,6 @@ func na_folha(c: Vector2) -> Vector2:
 func onde_fica(id: String) -> Vector2:
 	if id == "mosteiro":
 		return estado.regiao.inicio
-	if id == Coluna.ID:
-		return coluna.get("c", Vector2.INF)
-	if id == FogoDeReuniao.ID:
-		return fogo.get("c", Vector2.INF)
 	if id == EventoDoMapa.ID:
 		return evento.get("c", Vector2.INF)
 	var l := estado.regiao.lugar(id)
@@ -103,10 +88,6 @@ func _gui_input(evento: InputEvent) -> void:
 	for l in estado.regiao.locais.lista:
 		if estado.visitas[l["id"]] != EstadoDoMundo.Visita.OCULTO:
 			ids.append(l["id"])
-	if not coluna.is_empty():
-		ids.append(Coluna.ID)
-	if not fogo.is_empty():
-		ids.append(FogoDeReuniao.ID)
 	if not evento.is_empty():
 		ids.append(EventoDoMapa.ID)
 	for id: String in ids:
@@ -172,21 +153,10 @@ func _draw() -> void:
 	_nome("São Romão do Ermo", m + Vector2(0, 32), 17, Estilo.TEXTO)
 	for l in r.lugares:
 		var topo := na_folha(Vector2(l.centro.x, l.retangulo().position.y)) - Vector2(0, 6)
-		if l.id in retomadas:
-			_muro(l.retangulo())
-			topo.y -= 24.0
 		topo = topo.max(Vector2(80, 26))
-		_nome(l.nome, topo, 22, Estilo.VERDE if estado.tomado(l.id) else (AMBAR if l.id in retomadas else Estilo.TEXTO))
-		if selos.has(l.id):
-			_nome(selos[l.id], topo + Vector2(0, 21), 17, Estilo.VERDE if estado.tomado(l.id) else AMBAR)
+		_nome(l.nome, topo, 22, Estilo.VERDE if estado.tomado(l.id) else Estilo.TEXTO)
 	if not evento.is_empty():
 		_desenhar_evento()
-	if not fogo.is_empty():
-		_desenhar_fogo()
-	if alto != "":
-		_nome(alto, Vector2(size.x / 2.0, 30), 26, Estilo.VERDE)
-	if not coluna.is_empty():
-		_desenhar_coluna()
 	for par: Array in [[escolhido, Estilo.TEXTO], [destino, Estilo.CALOR]]:
 		if par[0] != "":
 			draw_arc(na_folha(onde_fica(par[0])), 23.0 if par[1] == Estilo.CALOR else 19.0, 0, TAU, 32, par[1], 3.5, true)
@@ -196,22 +166,6 @@ func _draw() -> void:
 	draw_colored_polygon(seta, Color(0.98, 0.42, 0.14))
 	seta.append(seta[0])
 	draw_polyline(seta, TINTA, 2.5, true)
-
-
-## Paliçada à volta da cidade que voltou a ser da vila. Um risco e uma fila de estacas: dois desenhos, não um por estaca.
-func _muro(caixa: Rect2) -> void:
-	var a := na_folha(caixa.position)
-	var b := na_folha(caixa.end)
-	var cantos := PackedVector2Array([a, Vector2(b.x, a.y), b, Vector2(a.x, b.y), a])
-	var estacas := PackedVector2Array()
-	for i in 4:
-		var n := floori(cantos[i].distance_to(cantos[i + 1]) / 13.0)
-		for k in n:
-			var c := cantos[i].lerp(cantos[i + 1], (k + 0.5) / n)
-			estacas.append_array([c + Vector2(0, -6), c + Vector2(0, 5)])
-	draw_polyline(cantos, TINTA, 7.0)
-	draw_polyline(cantos, AMBAR, 2.5)
-	draw_multiline(estacas, AMBAR, 4.5)
 
 
 ## A zona, e o nome com o relógio.
@@ -228,42 +182,8 @@ func _desenhar_evento() -> void:
 			p.append(meio + Vector2.from_angle(PI + PI / 2.0 * (k + i / 6.0)) * raio)
 	p.append(p[0])
 	draw_polyline(p, TINTA, 7.0, true)
-	draw_polyline(p, Estilo.VERDE if evento.has("tinta") else AMBAR, 3.5, true)
-	_nome(evento["texto"], Vector2(caixa.get_center().x, minf(caixa.end.y + 22.0, size.y - 8.0)), 21, Estilo.VERDE if evento.has("tinta") else AMBAR)
-
-
-## O círculo em que se juntam, e a fogueira; já achados, o lume no sítio certo.
-func _desenhar_fogo() -> void:
-	var c := na_folha(fogo["c"])
-	if not fogo["certo"]:
-		draw_circle(c, float(fogo["raio_m"]) * _escala(), Color(PontaDaColuna.VERMELHO, 0.16))
-		draw_arc(c, float(fogo["raio_m"]) * _escala(), 0, TAU, 40, PontaDaColuna.VERMELHO, 3.0, true)
-	var r := 13.0 if fogo["grande"] else 10.0
-	draw_circle(c, r + 6.0, TINTA)
-	draw_colored_polygon(Estilo.chama(c + Vector2(0, 2), r), Color(1.0, 0.5, 0.15))
-	draw_colored_polygon(Estilo.chama(c + Vector2(0, 5), r * 0.5), Color(1.0, 0.85, 0.5))
-	_nome(fogo["texto"], c + Vector2(0, r + 26.0), 19, Color(1.0, 0.75, 0.65))
-
-
-## Risco vermelho pelo caminho que falta, e um disco com gente onde ela está.
-func _desenhar_coluna() -> void:
-	var p := PackedVector2Array()
-	for c: Vector2 in coluna["resta"]:
-		p.append(na_folha(c))
-	if p.size() > 1:
-		draw_polyline(p, TINTA, 8.0)
-		draw_polyline(p, PontaDaColuna.VERMELHO, 4.5)
-		var fim := p[-1]
-		draw_circle(fim, 6.0, TINTA)
-		draw_circle(fim, 4.0, PontaDaColuna.VERMELHO)
-	var c := na_folha(coluna["c"])
-	draw_circle(c, 18.0, TINTA)
-	draw_circle(c, 15.0, PontaDaColuna.VERMELHO)
-	for x: float in [-6.5, 0.0, 6.5]:
-		var y := -1.0 if x == 0.0 else 1.0
-		draw_circle(c + Vector2(x, y - 4.5), 2.9, TINTA)
-		draw_rect(Rect2(c + Vector2(x - 2.7, y - 1.2), Vector2(5.4, 8.0)), TINTA)
-	_nome("Gente armada", c + Vector2(0, 40), 22, Color(1.0, 0.75, 0.65))
+	draw_polyline(p, Estilo.VERDE, 3.5, true)
+	_nome(evento["texto"], Vector2(caixa.get_center().x, minf(caixa.end.y + 22.0, size.y - 8.0)), 21, Estilo.VERDE)
 
 
 func _linha(pontos: PackedVector2Array, cor: Color, larg: float) -> void:

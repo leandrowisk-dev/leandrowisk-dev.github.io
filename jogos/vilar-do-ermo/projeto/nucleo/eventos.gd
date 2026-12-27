@@ -140,28 +140,6 @@ signal linha_recuou(onde: Vector3)
 signal trincos_bateram(onde: Vector3)
 signal emboscada_saiu(de_costas: bool, onde: Vector3)
 signal carro_caiu(onde: Vector3)
-# a guerra (resistencia.md)
-## Um grupo começou a juntar-se num fogo do campo, contra esta cidade dele ("" = a última reunião de quem já não tem o que tomar).
-signal trama_comecou(cidade: String, quantos: int)
-## Já têm ferro na mão.
-signal trama_armou(cidade: String)
-## Marcham pela estrada, a caminho de uma cidade dele.
-signal coluna_saiu(para: String, quantos: int)
-signal coluna_encolheu(restam: int)
-## Está logo adiante, e ele ainda não luta com ela.
-signal coluna_perto(quantos: int)
-signal coluna_chegou(para: String, quantos: int)
-## `como`: "caiu" (na estrada), "praca" (vencida depois de chegar) ou "debandou".
-signal coluna_acabou(como: String, para: String)
-## `como`: "fogo", "marcha", "defendida", "aguentou", "caiu" ou "desistiu".
-signal trama_acabou(como: String, cidade: String)
-signal fogo_apagado(onde: Vector3)
-## A guarda de uma cidade mudou por mão dele (levou ou deixou) ou entrou na luta.
-signal guarda_mudou(cidade: String, quantos: int)
-## A cidade voltou a ser da vila.
-signal cidade_perdida(cidade: String)
-signal vale_calou(cartao: String)
-signal leva_chegou(qual: int)
 ## Um morto contou: uma linha na tela, e o mapa guarda.
 signal noticia(texto: String)
 
@@ -169,7 +147,7 @@ signal noticia(texto: String)
 ## Um grande vem aí: a terra já pulsa.
 signal evento_avisou(id: String)
 signal evento_comecou(id: String)
-## O que acontece a meio: "onda", "cacada", "cacada_caiu", "cova", "largou", "fim_perto", "bate", "achou", "acendeu", "apagou".
+## O que acontece a meio: "onda", "cacada", "cacada_caiu", "cova", "largou", "fim_perto", "bate", "achou".
 signal evento_andou(id: String, que: String)
 ## `como`: "feito" ou "passou".
 signal evento_acabou(id: String, como: String)

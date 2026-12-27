@@ -29,7 +29,6 @@ p.add_argument("--estrategia", default="misturar")
 p.add_argument("--esquiva", default="0.65")
 p.add_argument("--vagar", default="1", help="1 = mediano, 0 = máquina, 2 = aprendendo")
 p.add_argument("--ossario", default="1", help="0 = não usa os lacaios de graça do marco")
-p.add_argument("--corta", default="0.5", help="chance de o piloto ir cortar a coluna")
 p.add_argument("--build", default="", help="fogueira, lamina_de_gelo, fila_gelada, ossada, coveiro ou oficio; vazio = sem Caminho e só osso")
 p.add_argument("--dificuldade", default="normal", help="facil, normal ou dificil (dados/dificuldade.json)")
 p.add_argument("--limite", default="2400", help="segundos de jogo por jornada")
@@ -49,7 +48,7 @@ def lote(tarefa):
     nome = f"{a.dificuldade}{a.build}{a.conjunto}{ordem}-{a.estrategia}-{ini}"
     codigo, texto = rodar_godot(["--headless", "--path", AQUI / "projeto", "--fixed-fps", 60, "res://testes/medir_jornada.tscn", "--",
                                  f"--ordem={','.join(NOMES[c] for c in ordem)}", f"--sementes={ini}-{fim}", f"--estrategia={a.estrategia}", f"--esquiva={a.esquiva}",
-                                 f"--vagar={a.vagar}", "--rasto=1", f"--ossario={a.ossario}", f"--corta={a.corta}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}", f"--conjunto={a.conjunto}", f"--gasta={a.gasta}"], saida / f"{nome}.log", 500, usuario=saida / nome)
+                                 f"--vagar={a.vagar}", "--rasto=1", f"--ossario={a.ossario}", f"--limite={a.limite}", f"--build={a.build}", f"--dificuldade={a.dificuldade}", f"--ajuste={a.ajuste}", f"--lugares={a.lugares}", f"--conjunto={a.conjunto}", f"--gasta={a.gasta}"], saida / f"{nome}.log", 500, usuario=saida / nome)
     for erro in sorted(set(erros_de(texto)))[:6] + ([f"{nome} saiu com código {codigo}"] if codigo else []):
         print("ERRO", erro)
     return [json.loads(l[8:]) | {"o": ordem} for l in texto.splitlines() if l.startswith("JORNADA ")]
@@ -92,9 +91,6 @@ for o in ordens:
         partes = [f"{k.split()[1]} {100 * sum(v) / len(v):.0f}% ({len(v)}) mín {st.mean(piores[k]):.0f}" for k, v in sorted(((k, v) for k, v in contas.items() if k.startswith(n)), key=lambda x: (x[0].endswith("dobre"), " q" not in x[0], x[0]))]
         t = f"{st.mean(tempos[n]) / 60:.1f} min, nível {st.mean(niveis[n]):.1f}, vida {st.mean(calor[n]):.0f}%" if tempos[n] else "não tomou"
         print(f"  {n:15} {t:36} {'  '.join(partes)}")
-    if contas["coluna"]:
-        print(f"  coluna: cortada {100 * sum(contas['coluna']) / len(contas['coluna']):.0f}% ({len(contas['coluna'])}) mín {st.mean(piores['coluna']):.0f}")
-    print("  coluna acabou:", dict(collections.Counter(j["coluna"]["como"] or "não saiu" for j in js)), f"baixas {st.mean(j['coluna']['baixas'] for j in js):.1f}")
     for i in range(len(o)):
         hs = [j["habitos"][i] for j in js if len(j["habitos"]) > i]
         if hs:
@@ -104,13 +100,10 @@ for o in ordens:
         for onde, dano, minimo, perdeu, quedas, seg, morreu in j["lutas"]:
             if quedas:
                 lutas[onde.split()[0]].append((dano, minimo, perdeu, morreu))
-    for onde in [*(NOMES[c] for c in o), "campo", "coluna"]:
+    for onde in [*(NOMES[c] for c in o), "campo"]:
         if l := lutas[onde]:
             print(f"  lutas {onde:15} {len(l) / len(js):4.1f} por jornada: perde {st.mean(x[0] for x in l):3.0f}% da vida (1 em 4 passa de {sorted(x[0] for x in l)[len(l) * 3 // 4]}%), "
                   f"lacaios {st.mean(x[2] for x in l):.1f}, fica abaixo de 35% em {100 * sum(x[1] < 35 for x in l) / len(l):.0f}%, mortes {sum(x[3] for x in l) / len(js):.2f} por jornada")
-    saidas = [j["coluna"]["saiu"] for j in js if j["coluna"]["saiu"]]
-    print(f"  coluna: saiu em {len(saidas)} de {len(js)}; viu em {sum(s['viu_em'] >= 0 for s in saidas)}, lutou em {sum(s['lutou_em'] >= 0 for s in saidas)}; "
-          f"segundos até outra luta começar: {sorted(round(s['luta_em'] - s['t']) if s['luta_em'] >= 0 else -1 for s in saidas)}; onde ele estava:", dict(collections.Counter(s["onde"] for s in saidas)))
     diarios = [(k, v) for j in js for k, v in (j.get("lugares") or {}).items()]
     for k in dict.fromkeys(k for k, _ in diarios):
         v = [x for q, x in diarios if q == k]
@@ -121,7 +114,7 @@ for o in ordens:
             m = {k: st.mean(x[k] for x in v) for k in v[0]}
             print(f"  aperto {onde:15} perde {m['perdeu']:4.0f}% da vida (±{st.stdev([x['perdeu'] for x in v]) if len(v) > 1 else 0:.0f}), poções {m['pocoes']:.1f}, "
                   f"vida mais baixa {m['minima']:3.0f}%, {m['baixa_s']:4.1f} s abaixo de 35%, luta {m['luta_s']:.0f} s, flechas {m['flechas']:.1f}, investidas {m['investidas']:.1f}")
-    print("  poções por cidade:", ", ".join(f"{NOMES[c]} {st.mean(sum(g[1].startswith(NOMES[c]) for g in j['goles']) for j in js):.1f}" for c in o), f"; fora delas {st.mean(sum(g[1].split()[0] in ('campo', 'coluna') for g in j['goles']) for j in js):.1f}; "
+    print("  poções por cidade:", ", ".join(f"{NOMES[c]} {st.mean(sum(g[1].startswith(NOMES[c]) for g in j['goles']) for j in js):.1f}" for c in o), f"; fora delas {st.mean(sum(g[1].split()[0] == 'campo' for g in j['goles']) for j in js):.1f}; "
           f"ao chegar ao chefe tem 1 ou mais em {sum(n >= 1 for j in js for n in j['no_chefe'].values())} de {sum(len(j['no_chefe']) for j in js)}")
     print(f"  mana: sem para o Estilhaço em {100 * sum(j['em_luta'][1] for j in js) / sum(j['em_luta'][0] for j in js):.0f}% da luta; por jornada:", {k: round(st.mean(j['fez'][k] for j in js)) for k in js[0]['fez']})
     ganhos = sorted(j["ouro"]["ganho"] for j in js)

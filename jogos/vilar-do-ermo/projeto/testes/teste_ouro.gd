@@ -72,31 +72,10 @@ func teste_cidade_paga_so_na_primeira_vez() -> void:
 	igual([j.heroi.ouro - antes - dos_grupos, j.despojos.pendente["ouro"]], [50, 50], "50 x peso 1, e o cartão sabe")
 	while j.despojos.pendente.has("itens"):
 		j.despojos.ficar_com(0)
-	j.decidir(false)
 	antes = j.heroi.ouro
-	j.guerra.alvo = "casal_do_souto"
-	j.guerra._tomar_de_volta(3)
-	confere(not c.retomada.is_empty(), "a vila tomou-a de volta")
-	j._tomar(c)
-	igual(j.heroi.ouro, antes, "retomada")
-	await _fechar()
-
-
-func teste_tributo_8_por_minuto_ate_80_e_recolhe_se_la() -> void:
-	await _abrir()
-	j.tributos["casal_do_souto"] = {"itens": 0, "itens_t": 0.0}
-	for i in 60:
-		j._tributar(1.0)
-	igual(snappedf(j.tributos["casal_do_souto"]["ouro"], 0.01), 8.0, "um minuto")
-	for i in 1000:
-		j._tributar(1.0)
-	igual(j.tributos["casal_do_souto"]["ouro"], 80.0, "guarda até")
-	var antes := j.heroi.ouro
-	j._recolher_tributo("mosteiro")
-	igual(j.heroi.ouro, antes, "no mosteiro, nada")
-	j.tributos["casal_do_souto"]["itens"] = 0
-	j._recolher_tributo("casal_do_souto/0")
-	igual([j.heroi.ouro - antes, j.tributos["casal_do_souto"]["ouro"]], [80, 0.0], "no Santuário dela")
+	for i in 60 * 10:  # dez minutos: a fortaleza vencida não rende sozinha
+		j._passo_dos_eventos(1.0)
+	igual(j.heroi.ouro, antes, "nada mais sem lutar")
 	await _fechar()
 
 

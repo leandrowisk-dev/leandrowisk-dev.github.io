@@ -19,8 +19,6 @@
   {"espera": 0.4, "foto": "5b-brasa-ou-geada"},
   {"tocar": "Opção 1"},
   {"espera": 0.2, "tocar": "Ficar"},
-  {"espera": 0.4, "foto": "6-destino-da-cidade"},
-  {"tocar": "Opção 1"},
   {"espera": 0.4, "conferir": "estado", "igual": "jogando"},
   {"conferir": "contas", "igual": 4},
   {"espera": 4.0, "foto": "7-casal-tomado"},

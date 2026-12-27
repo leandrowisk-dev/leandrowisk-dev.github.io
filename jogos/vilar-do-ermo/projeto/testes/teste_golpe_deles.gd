@@ -23,13 +23,10 @@ func teste_nenhum_golpe_passa_do_teto_e_o_forte_avisa() -> void:
 	for t in _tipos():
 		for n in 10:
 			var c := Campones.novo(p, t, Vector3(3, 0, 0), n)
-			for peso: float in [1.0, 1.8]:
-				if peso > 1.0:
-					c.pesar(1.0, peso)
-				var pior := maxf(c.dano, float(c.ficha.get("dano_segundo", 0.0)))
-				var vida := Campones.vida_prevista(n)
-				confere(pior <= vida * 0.45 + 0.5, "%s, força %d: %.0f de %.0f" % [t, n, pior, vida])
-				confere(pior <= vida * 0.25 or c.ficha.get("aviso", false) or c.ficha.has("tiro") or c.ficha.has("estocada"), "%s, força %d: %.0f de %.0f sem aviso" % [t, n, pior, vida])
+			var pior := maxf(c.dano, float(c.ficha.get("dano_segundo", 0.0)))
+			var vida := Campones.vida_prevista(n)
+			confere(pior <= vida * 0.45 + 0.5, "%s, força %d: %.0f de %.0f" % [t, n, pior, vida])
+			confere(pior <= vida * 0.25 or c.ficha.get("aviso", false) or c.ficha.has("tiro") or c.ficha.has("estocada"), "%s, força %d: %.0f de %.0f sem aviso" % [t, n, pior, vida])
 			c.ator.free()
 			c.free()
 	await fechar()

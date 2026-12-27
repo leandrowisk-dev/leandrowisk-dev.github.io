@@ -11,7 +11,6 @@ signal premiou(regra: Dictionary)
 ## Ele escolhe o encaixe de uma peça desta raridade.
 signal escolhe_encaixe(raridade: String)
 signal ganhou_xp(quanto: float)
-signal deu_pista
 
 enum Fase { ESPERA, AVISO, CORRE, ACABOU }
 
@@ -20,7 +19,7 @@ const ID := "evento"
 
 var id := ""
 var luta: Luta
-var guerra: Guerra
+var mundo: EstadoDoMundo
 var regiao: Regiao
 var regra: Dictionary = {}
 var fase := Fase.ESPERA
@@ -36,10 +35,10 @@ var chamados: Array[Bando] = []
 var sorte := RandomNumberGenerator.new()
 
 
-func _init(da_luta: Luta, da_guerra: Guerra, qual: String) -> void:
+func _init(da_luta: Luta, o_mundo: EstadoDoMundo, qual: String) -> void:
 	luta = da_luta
-	guerra = da_guerra
-	regiao = da_guerra.regiao
+	mundo = o_mundo
+	regiao = o_mundo.regiao
 	id = qual
 	regra = Dados.tabela("eventos")["eventos"][qual]
 
@@ -104,7 +103,7 @@ func acabar(como: String) -> void:
 
 ## Gente que vem de `de_m` metros, já à procura dele.
 func chamar(tipos: Array[String], de_m: float) -> Bando:
-	var b := Bando.vindo_de(luta, id, ele().position, guerra.mundo.conquistas(), tipos, de_m, sorte)
+	var b := Bando.vindo_de(luta, id, ele().position, mundo.conquistas(), tipos, de_m, sorte)
 	b.xp_vezes = xp_vezes()
 	chamados.append(b)
 	b.despertar(true)
@@ -116,7 +115,7 @@ func xp_vezes() -> float:
 
 
 func _tipos(quantos: int) -> Array[String]:
-	return Bando.compor(sorte, quantos, guerra.mundo.conquistas(), false)
+	return Bando.compor(sorte, quantos, mundo.conquistas(), false)
 
 
 ## Um ponto livre a `de_m` metros de `onde`, a que se chega andando.

@@ -1,5 +1,7 @@
 # Vilar do Ermo: GDD do mundo aberto
 
+> **A guerra saiu (2026-12-27):** a vila inimiga é fortaleza que se vence uma vez, para sempre, e vira lugar seguro. Onde aqui se lê retomada, tributo, arrancar os nomes, coluna, guarda, trégua ou leva, não há mais nada no jogo. Manda `revisao/d4/mapa.md`.
+
 > **O que vale agora (2026-12-25):** calor, dízimo, colher, aquecer, erguer à mão, botões e níveis de peça daqui são os do jogo de antes da B1a; manda o `livro/` (vida, mana, poção, esquiva, exército sozinho) e a ordem de `builds.md`, 6.1.
 
 Números: `projeto/dados/mundo.json` (lugares, força, corrupção), `rpg.json` (níveis, itens, inimigos) e

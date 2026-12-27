@@ -36,8 +36,6 @@ var _lugar := ""
 var _regra_salvar: Dictionary = Dados.tabela("rpg")["salvar"]
 var _biomas: Dictionary = Dados.tabela("locais")["biomas"]
 var _venceu := false
-## O cartão da guerra à espera de sossego. "" = nenhum.
-var _cartao := ""
 ## O save era de antes da árvore: ao continuar, abre nela uma vez.
 var _pagina_em_branco := false
 ## Com quem ele está a tratar no pátio.
@@ -114,11 +112,8 @@ func _escutar() -> void:
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
 	Eventos.trincos_bateram.connect(_mostrar_trecho)
-	for s: Signal in [Eventos.trama_comecou, Eventos.coluna_saiu, Eventos.coluna_chegou, Eventos.trama_acabou, Eventos.guarda_mudou, Eventos.leva_chegou, Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
+	for s: Signal in [Eventos.evento_comecou, Eventos.evento_acabou, Eventos.evento_pedido]:
 		s.connect(func(_a: Variant = null, _b: Variant = null) -> void: _guardar.call_deferred())  # depois de a regra acabar o que estava a fazer
-	Eventos.vale_calou.connect(func(cartao: String) -> void:
-		_cartao = cartao
-		_espera_escolha = 1.6)
 	Eventos.nivel_subiu.connect(func(n: int) -> void:
 		hud.voz.esquecer(Voz.Ordem.LUGAR, "Nível ")
 		hud.anunciar("Nível %d" % n, Estilo.VERDE))
@@ -165,7 +160,6 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	gente.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(gente)
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
-	hud.da_coluna.frade = partida.frade
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
 	hud.do_evento.frade = partida.frade
@@ -229,7 +223,7 @@ func _abertura(tem_salvo: bool) -> void:
 	camera.saltar()
 	var linhas: Array[String] = ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."]
 	if tem_salvo:
-		var n := partida.mundo.quantos_dele()
+		var n := partida.mundo.conquistas()
 		linhas = ["%s. Nível %d, %s, %s de jogo." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, "nenhuma terra tomada" if n == 0 else ("1 terra tomada" if n == 1 else "%d terras tomadas" % n), _relogio(partida.tempo)]]
 		if Guardar.situacao == Guardar.Situacao.RECUPERADO:
 			linhas.append("O último salvo não abriu; voltei ao de instantes antes.")
@@ -367,7 +361,7 @@ func _abrir_mapa() -> void:
 	mapa.sabido = {}
 	for id: String in partida.conquistas:
 		mapa.sabido[id] = partida.noticias.no_mapa(id)
-	_contar_da_guerra()
+	_contar_do_evento()
 	mapa.folha.feitos = partida.usados
 	for a in partida.atividades.todas:
 		mapa.do_campo[a.id] = TextosDosLugares.no_mapa(a, a.id in partida.usados)
@@ -376,52 +370,25 @@ func _abrir_mapa() -> void:
 	mapa.abrir(partida.frade.position, partida.frade.global_basis.z, partida.destino)
 
 
-## A folha desenha quem trama e as guardas; ao lado, quantos vão, o que aguenta a cidade e quanto falta.
-func _contar_da_guerra() -> void:
-	var g := partida.guerra
-	var f := mapa.folha
-	mapa.da_guerra = {}
-	mapa.das_cidades = {}
-	f.coluna = {}
-	f.fogo = {}
-	f.selos = {}
-	f.retomadas = g.retomadas.keys()
-	f.alto = ""
-	for id: String in partida.conquistas:
-		mapa.das_cidades[id] = TextosDaGuerra.da_cidade(g, id)
-		if g.retomadas.has(id):
-			f.selos[id] = "tomada há %s" % TextosDaGuerra.relogio(float(g.retomadas[id]["ha"]))
-		elif g.guarda(id):
-			f.selos[id] = "aguenta até %d" % g.guarda(id).aguenta_ate()
-		elif partida.mundo.tomado(id):
-			f.selos[id] = "sem nomes"
-	if g.tregua():
-		f.alto = "Descanso: %s" % TextosDaGuerra.relogio(g.falta)
-		mapa.das_cidades[Jornada.MOSTEIRO] = [f.alto + ".", "No Santuário daqui, chame-os e ele acaba já."]
-	f.evento = {}
+## O evento de agora na folha, e a Maré na página do mosteiro.
+func _contar_do_evento() -> void:
+	mapa.do_evento = {}
+	mapa.do_mosteiro = []
+	mapa.folha.evento = {}
 	var ev := partida.regente.agora
 	if ev:
 		var caixa := Rect2(ev.centro().x, ev.centro().z, 0, 0)
 		if ev is Transbordo:
 			caixa = partida.regiao.lugar((ev as Transbordo).cidade).retangulo()
-		f.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "texto": "%s %s" % [ev.nome(), TextosDaGuerra.relogio(ev.falta)]}
-		if ev.regra["lado"] == "ele":
-			f.evento["tinta"] = Color(0.12, 0.55, 0.42) if ev.grande() else Color(0.55, 0.62, 0.56)
-		mapa.da_guerra[EventoDoMapa.ID] = {"nome": ev.nome(), "linhas": TextosDosEventos.no_mapa(ev)}
+		mapa.folha.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "texto": "%s %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)],
+			"tinta": Color(0.12, 0.55, 0.42) if ev.grande() else Color(0.55, 0.62, 0.56)}
+		mapa.do_evento[EventoDoMapa.ID] = {"nome": ev.nome(), "linhas": TextosDosEventos.no_mapa(ev)}
 	if partida.regente.conheceu:
-		mapa.das_cidades[Jornada.MOSTEIRO] = (mapa.das_cidades.get(Jornada.MOSTEIRO, []) as Array) + TextosDosEventos.fome(partida.heroi.fome, int(Dados.tabela("eventos")["fome"]["cheia"]))
-	if g.coluna.ativa():
-		var resta := Array(g.coluna.resta()).map(func(p: Vector3) -> Vector2: return Vector2(p.x, p.z))
-		f.coluna = {"c": resta[0], "resta": resta}
-		mapa.da_guerra[Coluna.ID] = {"nome": "Gente armada", "linhas": TextosDaGuerra.no_mapa(g, false)}
-	if g.fogo.aceso():
-		var c := g.onde_e_o_fogo(partida.frade.position)
-		f.fogo = {"c": Vector2(c.x, c.z), "certo": c == g.fogo.centro, "raio_m": float(Dados.tabela("resistencia")["fogo"]["circulo_m"]), "texto": TextosDaGuerra.no_fogo(g), "grande": g.fase != Guerra.Fase.JUNTAM}
-		mapa.da_guerra[FogoDeReuniao.ID] = {"nome": "Fogo de reunião", "linhas": TextosDaGuerra.no_mapa(g, true)}
+		mapa.do_mosteiro = TextosDosEventos.fome(partida.heroi.fome, int(Dados.tabela("eventos")["fome"]["cheia"]))
 
 
 static func _conta_regressiva(s: float) -> String:
-	return TextosDaGuerra.relogio(s)
+	return TextosDosEventos.relogio(s)
 
 
 func _fechar_mapa() -> void:
@@ -488,10 +455,7 @@ func _abrir_escolha() -> void:
 		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
 		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
-	if p.has("itens"):
-		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)), false, partida.despojos.ensina())
-	else:
-		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"], p.get("de_novo", false))
+	hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)), false, partida.despojos.ensina())
 
 
 func _abrir_santuario(opcoes: Array[String]) -> void:
@@ -547,16 +511,11 @@ func _escolheu_cartao(i: int) -> void:
 		_comecar()
 		_guardar()
 		return
-	if partida.despojos.pendente.has("itens"):
-		partida.despojos.ficar_com(i)
-		if partida.despojos.pendente.is_empty():  # a do mosteiro não pede destino
-			_comecar()
-			_guardar()
-		else:
-			_abrir_escolha()
-		return
 	_comecar()
-	partida.decidir(i == 1)
+	partida.despojos.ficar_com(i)  # o último prêmio do vale abre daqui a vitória
+	if not partida.despojos.pendente.is_empty():
+		_abrir_escolha()
+		return
 	_guardar()
 
 
@@ -567,16 +526,6 @@ func _vencer() -> void:
 	_parar(Fase.VITORIA)
 	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
 		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
-	_guardar()
-
-
-## O fim da guerra (por agora): quantos eram, e onde ficou cada um.
-func _mostrar_cartao() -> void:
-	var linhas: Array[String] = []
-	linhas.assign(Array(_cartao.split(". ", false)).map(func(l: String) -> String: return l.trim_suffix(".") + "."))
-	_cartao = ""
-	_parar(Fase.VITORIA)
-	hud.painel.abrir("O vale calou-se", Estilo.VERDE, linhas, ["Continuar"] as Array[String])
 	_guardar()
 
 
@@ -617,11 +566,11 @@ func _process(delta: float) -> void:
 	if not partida.despojos.pendente.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_abrir_escolha()
 		return
+	if not _venceu and partida.mundo.vale_inteiro() and _espera_escolha <= 0.0:  # save antigo: a que ele tinha perdido conta como vencida
+		_vencer()
+		return
 	if not _oferta.is_empty() and _espera_escolha <= 0.0 and not partida.acabou():
 		_oferecer_dificuldade()
-		return
-	if _cartao != "" and _espera_escolha <= 0.0 and partida.sem_luta > 1.0 and not partida.acabou():
-		_mostrar_cartao()
 		return
 	if Engine.get_process_frames() % 6 == 0:
 		_dizer_onde()
@@ -641,7 +590,6 @@ func _dizer_onde() -> void:
 		texto += "   Fio novo +%d%%: %s" % [roundi(partida.gume_pct), _conta_regressiva(partida.gume_s)]
 	hud.dizer_onde(texto)
 	hud.dizer_objetivo(_objetivo(l))
-	hud.dizer_marcha(TextosDaGuerra.linha(partida.guerra), not partida.guerra.tregua())
 	var agora := l.id if l else ""
 	if agora != _lugar:
 		_lugar = agora
@@ -685,10 +633,6 @@ func _objetivo(l: Planta) -> String:
 
 
 func _nome_de(id: String) -> String:
-	if id == Coluna.ID:
-		return "Gente armada"
-	if id == FogoDeReuniao.ID:
-		return "Fogo de reunião"
 	if id == EventoDoMapa.ID:
 		return partida.regente.agora.nome()
 	if id == Jornada.MOSTEIRO:
@@ -1293,7 +1237,7 @@ func partir_o_gelo() -> void:
 
 # --- eventos ---
 
-## Começa este já, sem esperar a vez ("transbordo", "nevoeiro", "lumes").
+## Começa este já, sem esperar a vez ("transbordo", "nevoeiro").
 func comecar_evento(id: String) -> void:
 	if partida.regente._comecar(id) and not partida.regente.agora.grande():
 		partida.cores.saltar()
@@ -1337,7 +1281,7 @@ func dar_fome(n: int) -> void:
 	partida.regente.conheceu = true
 
 
-## A dois passos da cova que os nomes já pagam (ou da batida, ou da janela mais perto).
+## A dois passos da cova que os nomes já pagam (ou da batida).
 func ir_ao_alvo_do_evento() -> void:
 	var c := partida.regente.agora.alvo()
 	por_em(c.x + 0.9, -c.z - 1.2)
@@ -1349,10 +1293,6 @@ func pecas_do_encaixe(encaixe: String) -> int:
 
 func elites() -> int:
 	return partida.lacaios.filter(func(l: Lacaio) -> bool: return l.elite).size()
-
-
-func janelas_acesas() -> int:
-	return (partida.regente.agora as LumesAJanela).acesas() if partida.regente.agora is LumesAJanela else 0
 
 
 func nomes_abaixo_de_60() -> bool:
@@ -1376,11 +1316,6 @@ func limpar_a_luta() -> void:
 
 func aviso_no_chao() -> bool:
 	return efeitos._avisos.any(func(a: AvisoNoChao) -> bool: return a.visible)
-
-
-## O próximo recado da guerra ou de um evento já pode vir em cartaz.
-func sossegar_o_recado() -> void:
-	partida.guerra.recado.ha = INF
 
 
 ## Nada por perto, para fotografar a terra.
@@ -1432,50 +1367,6 @@ func ponto_do_golpe() -> String:
 	return Provas.new(self, partida).ponto_do_golpe()
 
 
-func coluna_fase() -> String:
-	return (Coluna.Fase.keys()[partida.coluna.fase] as String).to_lower()
-
-
-func coluna_restam() -> int:
-	return partida.coluna.restam()
-
-
-func guerra_fase() -> String:
-	return (Guerra.Fase.keys()[partida.guerra.fase] as String).to_lower()
-
-
-func guerra_alvo() -> String:
-	return partida.guerra.alvo
-
-
-func guarda_do_casal() -> int:
-	return partida.guerra.guarda("casal_do_souto").lacaios if partida.guerra.guarda("casal_do_souto") else -1
-
-
-func no_fogo() -> int:
-	return partida.guerra.fogo.restam()
-
-
-func fogo_aceso() -> bool:
-	return partida.guerra.fogo.aceso()
-
-
-func dono_do_casal() -> String:
-	return partida.mundo.dono_de("casal_do_souto")
-
-
-func ele_defende() -> bool:
-	return partida.guerra.fase == Guerra.Fase.TOMAM and partida.guerra.ele_defende()
-
-
-func leva() -> int:
-	return partida.guerra.leva
-
-
-func caidos_na_estrada(lugar: String) -> int:
-	return (partida.conquistas[lugar] as Conquista).na_estrada()
-
-
 func habito() -> String:
 	return partida.mundo.habito
 
@@ -1491,10 +1382,6 @@ func de_costas_na_tela() -> bool:
 ## Põe uma defesa de cidade em cena (métodos de `Provas`): prova("corrida"), prova("trecho", 0, -8).
 func prova(qual: String, a: Variant = null, b: Variant = null, c: Variant = null) -> void:
 	Provas.new(self, partida).callv(qual, [a, b, c].filter(func(v: Variant) -> bool: return v != null))
-
-
-func recado_na_tela() -> String:
-	return hud.faixa.texto()
 
 
 func noticia_na_tela() -> bool:

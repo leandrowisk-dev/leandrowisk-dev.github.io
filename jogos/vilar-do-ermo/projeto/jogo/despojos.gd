@@ -5,7 +5,7 @@ extends Node3D
 var luta: Luta
 ## Peças no chão: [{item, onde, resta, no}]
 var no_chao: Array[Dictionary] = []
-## Prêmio à espera de escolha: {lugar, itens} ou {lugar} (só falta o destino da cidade). Vazio = nada.
+## Prêmio à espera de escolha: {lugar, itens, ouro, armas?, vale?}. Vazio = nada.
 var pendente: Dictionary = {}
 var _r: Dictionary = Dados.tabela("rpg")["quedas"]
 var _malhas: Dictionary = {}
@@ -174,6 +174,20 @@ func _ensinar(menos: Dictionary) -> void:
 	luta.heroi.livro_ensinado = true
 
 
+## Save de antes das Lendárias ou do Livro, com o vale todo vencido e nenhum prêmio por dar: os poderes que o primeiro prêmio
+## teria ensinado vão já para o Livro.
+func ensinar_a_quem_ja_passou() -> void:
+	var h := luta.heroi
+	if h.livro_ensinado or not h.a_escolher.is_empty() or not pendente.is_empty() or not (luta as Jornada).mundo.vale_inteiro() \
+			or not Dados.tabela("poderes")["cidade"]["primeira_ensina_as_outras"]:
+		return
+	var r: Dictionary = Dados.tabela("rpg")["salvar"]["vale_sem_premio_ensina"]
+	var faltam := (Dados.tabela("poderes")["cidade"]["primeira_oferta"][h.classe] as Array).filter(func(id: String) -> bool: return not h.livro.has(id))
+	for id: String in faltam.slice(0, int(r["poderes"])):
+		h.aprender(id, float(r["sorte"]))
+	h.livro_ensinado = true
+
+
 ## Escolheu uma das três. Bolsa cheia: a peça vai para o baú.
 func ficar_com(i: int) -> void:
 	if not pendente.has("itens"):
@@ -181,17 +195,18 @@ func ficar_com(i: int) -> void:
 	var item: Dictionary = pendente["itens"][clampi(i, 0, (pendente["itens"] as Array).size() - 1)]
 	if ensina():
 		_ensinar(item)
-	pendente.erase("itens")
-	if pendente.has("armas"):  # depois da peça, o cajado de brasa ou de geada
-		pendente["itens"] = pendente["armas"]
+	var era := pendente
+	pendente = {}
+	if era.has("armas"):  # depois da peça, o cajado de brasa ou de geada
+		pendente = era.merged({"itens": era["armas"]}, true)
 		pendente.erase("armas")
-	if pendente.has("devida"):
-		pendente = {}
 	if luta.heroi.guardar(item):
 		Eventos.item_pego.emit(item, true)
 	else:
 		luta.heroi.receber_no_bau(item, Precos.desmancha(item))
 		contar_no_bau(1)
+	if pendente.is_empty() and era.get("vale", false):  # era o último prêmio do vale
+		Eventos.vale_tomado.emit()
 
 
 ## Os nomes que deu à cova pagam uma peça do encaixe que ele disser.

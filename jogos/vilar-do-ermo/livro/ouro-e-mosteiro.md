@@ -1,9 +1,9 @@
 # Ouro e mosteiro
-**O que é.** De onde vem o ouro, o que ele compra, e as três coisas do pátio: a mercadora, o Ferreiro e o baú. Etapa B3.
+**O que é.** De onde vem o ouro, o que ele compra, e as três coisas do pátio e de cada fortaleza vencida: a mercadora, o Ferreiro e o baú. Etapa B3.
 **Para que serve.** Dar destino ao que eu apanho e não visto. A queda dá sorte; o ouro dá escolha.
 
 ## Decidido
-1. **Duas moedas.** **Ouro** vem de lutar e de vender. **Ferro** só vem de desmanchar peça. Cada peça que sobra é uma escolha: *falta Ferro, desmancha; não falta, vende.*
+1. **Duas moedas.** **Ouro** vem de lutar, de vender e do prêmio de cada fortaleza. Nada rende com ele parado: o tributo saiu com a guerra. **Ferro** só vem de desmanchar peça. Cada peça que sobra é uma escolha: *falta Ferro, desmancha; não falta, vende.*
 2. **Desfazer acaba.** Já não se troca peça por experiência em lado nenhum. A experiência que se perde (meio nível na jornada) passa para as cidades: `xp_por_conquista` sobe de 40 para 75.
 3. **Nada falha, nada muda de cara.** Melhorar e Trocar linha dão sempre certo, e a peça fica com o mesmo aspecto.
 4. **Morrer não tira ouro.** Morrer já custa o exército e parte da experiência. Também não há conserto pago.
@@ -14,18 +14,17 @@
 | Inimigo comum | 2 | entra calado |
 | Elite; chefe | 20; 80 | "+20" sobre quem caiu |
 | Baú de campo; baú de quarteirão; evento | 30; 40; 40 | "+30" sobre o baú |
-| Cidade tomada pela primeira vez | 50 × peso dela: 50, 150, 250 | na tela de conquista |
-| Tributo de cada cidade tomada | 8 por minuto, guarda até 80 | ao recolher no Santuário dela |
+| Fortaleza vencida, uma vez | 50 × peso dela: 50, 150, 250 | na tela de conquista |
 | Vender | a tabela dos preços | na loja |
 
-- Cada valor, menos o tributo e a venda, multiplica por **1 + 0,15 × F** do lugar, pelo ouro da dificuldade (Difícil 1,25) e pela linha de Experiência e ouro das botas.
+- Cada valor, menos a venda, multiplica por **1 + 0,15 × F** do lugar, pelo ouro da dificuldade (Difícil 1,25) e pela linha de Experiência e ouro das botas.
 - **Vai direto para a bolsa.** Não há moeda no chão: no celular seria mais uma coisa a apanhar.
-- Queda feita por lacaio vale igual. Cidade **retomada** não paga outra vez o prêmio.
+- Queda feita por lacaio vale igual.
 - No Tormento, `ouro_vezes` vai de 1,4 a 2,4. Os prêmios de Masmorra e o preço de trocar páginas, em `../builds.md`, estão na escala antiga: refazer na etapa 3.
 
 ### Aldara, a mercadora
 1. **Vende 6 peças,** uma por encaixe: 1 Rara e 5 Mágicas, com o Poder que as quedas têm naquele momento. **Uma é sempre do Couro da Cova e outra do Manto de Finados.** Nunca vende Comum nem Lendário: o melhor continua a cair.
-2. **Renova** a cada 10 minutos de jogo e a cada cidade tomada pela primeira vez. O relógio está à vista. Peça comprada deixa o lugar vazio até lá.
+2. **Renova** a cada 10 minutos de jogo e a cada fortaleza vencida. O relógio está à vista. Peça comprada deixa o lugar vazio até lá.
 3. **Compra tudo.** Comprar custa 5 vezes o que ela paga.
 4. **Recompra:** as últimas 6 vendidas voltam pelo mesmo preço, até fechar a tela. É a rede para o toque errado.
 
@@ -49,7 +48,7 @@
 ### Bolsa e baú
 1. **Bolsa de 24** (hoje são 12). Bolsa cheia: a peça fica no chão e o jogo diz "Bolsa cheia". Uma vez por minuto, não a cada peça.
    **Rara e Lendária nunca se perdem.** A que ele não apanhou vai para o baú quando a cidade é tomada ou quando sai do chão por qualquer motivo: ele afastou-se 45 m, viajou, caiu, fechou o jogo, acabou o tempo dela, ou o chão já tinha 6. Um recado só, no fim: "3 peças foram para o baú". Comuns e Mágicas perdem-se, como hoje. **Assim, bolsa cheia nunca obriga a sair de um cerco.**
-2. **Baú de 40,** grátis, no pátio, com tudo o que lá se deixou salvo. Só se abre ali. Cheio: a Rara que chega do chão vira 5 de Ferro; a Lendária entra na mesma, e o baú passa dos 40 até ele arrumar. Não cresce e não se paga.
+2. **Baú de 40,** grátis, no pátio e em cada fortaleza vencida, com tudo o que se deixou salvo. É um só. Cheio: a Rara que chega do chão vira 5 de Ferro; a Lendária entra na mesma, e o baú passa dos 40 até ele arrumar. Não cresce e não se paga.
 3. **Trancar:** peça trancada ou vestida não se vende nem se desmancha, nem à mão nem pelos botões de muitas.
 
 ### Para o Programador: a peça melhorada
@@ -59,14 +58,14 @@
 - Todos os números: `dados/comum/jogo/ouro.json`. No save, `tinta` passa a `ouro` e entra `ferro`.
 
 ## As contas
-Jornada do piloto mediano no Normal, com a B3 pronta: **256 quedas em 13 minutos e 2 359 de ouro, medidos** em 16 jornadas (9,2 por queda). No Difícil, 3 061. A tabela é conta, já com o prêmio de cidade da etapa 2, e dá 13% a mais.
+Piloto mediano no Normal, sem a guerra: **2 322 de ouro em 11,7 minutos, medidos** em 32 jornadas. No Difícil, 2 902. A tabela é conta e dá 10% a mais.
 <!-- ENTRA -->
-| Até tomar | Quem cai | Baús e eventos | Cidade tomada | Tributo | Total |
-|---|---|---|---|---|---|
-| Casal | 158 | 40 | 50 | 0 | **248** |
-| Vilar | 426 | 195 | 195 | 34 | **850** |
-| Pedralva | 733 | 368 | 400 | 78 | **1 579** |
-| 20 minutos com o vale tomado | 870 | 224 | 0 | 336 | **1 430** |
+| Até tomar | Quem cai | Baús e eventos | Cidade tomada | Total |
+|---|---|---|---|---|
+| Casal | 158 | 40 | 50 | **248** |
+| Vilar | 426 | 195 | 195 | **816** |
+| Pedralva | 733 | 368 | 400 | **1 501** |
+| 20 minutos com o vale tomado | 870 | 224 | 0 | **1 094** |
 <!-- FIM ENTRA -->
 
 O que ele faz com isso, em 400 jornadas simuladas:
@@ -74,9 +73,9 @@ O que ele faz com isso, em 400 jornadas simuladas:
 | Ao voltar de | Peças para arrumar | Ouro na mão | Ferro na mão | Compra | Melhora | Sobra de ouro | Poder médio, contra quem não gasta |
 |---|---|---|---|---|---|---|---|
 | Casal | 2 | 248 | 3 | 0,7 peças | 2 vezes | 38 | 8 contra 7 |
-| Vilar | 10 | 888 | 17 | 1,6 peças | 4 vezes | 16 | 19 contra 15 |
-| Pedralva | 16 | 1 595 | 41 | 1,1 peças | 5 vezes | 25 | 26 contra 22 |
-| 20 minutos com o vale tomado | 21 | 1 514 | 58 | 0,1 peças | 5 vezes | 51 | 29 contra 26 |
+| Vilar | 10 | 854 | 17 | 1,6 peças | 4 vezes | 16 | 19 contra 15 |
+| Pedralva | 16 | 1 517 | 41 | 1,1 peças | 5 vezes | 22 | 26 contra 22 |
+| 20 minutos com o vale tomado | 17 | 1 135 | 55 | 0,1 peças | 4 vezes | 46 | 28 contra 26 |
 <!-- FIM SAI -->
 
 - **Depois do Casal:** uma peça Mágica, ou guardar para uma melhor. O Ferro dá para duas melhorias.
@@ -137,7 +136,7 @@ As falas são do roteiro deles, sem mudar uma palavra. Uma por visita, em cima d
 | Ouro sem fim a comprar e vender | Vender dá um quinto da compra; a recompra é pelo mesmo preço |
 | Melhorar para vender | A conta prova que se perde em toda raridade e todo Poder |
 | Melhorar para desmanchar | Volta só metade do Ferro, arredondada para baixo, e nenhum ouro |
-| Perder e retomar cidade pelo prêmio | Só paga na primeira vez |
+| Vencer outra vez a mesma fortaleza pelo prêmio | Vence-se uma vez, para sempre |
 | Sair e entrar para a banca mudar | O relógio conta tempo de jogo e está no save |
 | Fechar o jogo na troca de linha | Salva antes de mostrar |
 | Vender a peça boa sem querer | Trancar, confirmar Raras, recompra |

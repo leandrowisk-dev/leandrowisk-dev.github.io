@@ -44,8 +44,8 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		var h := j.heroi
 		igual([h.nivel, h.xp, h.pontos, h.nos], [int(antes["heroi"]["nivel"]), int(antes["heroi"]["xp"]), VOLTAM[caminho], {}], "nível, experiência, todos os pontos na mão e página em branco")
 		igual([h.bolsa.size(), h.equipado.size()], [antes["heroi"]["bolsa"].size(), antes["heroi"]["equipado"].size()], "peças")
-		igual([h.contas_ganhas, h.ja_tomou.size(), j.mundo.conquistas(), j.mundo.quantos_dele()], [int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"]),
-			int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo, dele agora")
+		igual([h.contas_ganhas, h.ja_tomou.size(), j.mundo.conquistas()], [int(antes["heroi"]["conquistas"]), int(antes["heroi"]["conquistas"]),
+			int(antes["heroi"]["conquistas"])], "contas, já tomou, no mundo")
 		igual([j.lacaios.size(), j.ultimo_marco, roundi(j.tempo), j.mortes], [int(antes["lacaios"]), antes["marco"], roundi(antes["tempo"]), int(antes["mortes"])], "exército, marco, tempo, mortes")
 		igual([lido["venceu"], lido["conselhos"]], [antes["venceu"], antes["conselhos"]], "vitória e conselhos")
 		var numeros := _numeros(h)
@@ -54,7 +54,7 @@ func teste_salvo_versao_2_abre_inteiro_e_fica_copia() -> void:
 		await _fechar()
 		Guardar.gravar(d)
 		var cru := _json(_r["arquivo"])
-		igual(int(cru["versao"]), 9, "versão gravada")
+		igual(int(cru["versao"]), 10, "versão gravada")
 		await _abrir({"salvo": Guardar.ler()})
 		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "na segunda vez já é do formato novo")
 		igual(_numeros(j.heroi), numeros, "o mesmo herói na segunda vez")
@@ -88,11 +88,9 @@ func teste_salvo_heroi_e_mundo_ficam_separados_e_ha_lugar_para_o_que_vem() -> vo
 	igual([h.get("classe", "necromante"), m["regiao"], m["dificuldade"]], ["necromante", "vale_do_ermo", ""], "classe, região, dificuldade (vazia: a Jornada abre em Normal)")
 	for campo: String in _r["reservado"]["heroi"]:
 		confere(h.has(campo), "herói sem lugar para %s" % campo)
-	for campo: String in _r["reservado"]["mundo"]:
-		confere(m.has(campo), "mundo sem lugar para %s" % campo)
 	for campo: String in ["nivel", "bolsa", "contas_ganhas", "ja_tomou", "exercito", "vale_tomado"]:
 		confere(h.has(campo), "%s devia andar com o herói" % campo)
-	for campo: String in ["mundo", "conquistas", "tributos", "coluna", "guerra", "semente"]:
+	for campo: String in ["mundo", "conquistas", "semente"]:
 		confere(m["regioes"]["vale_do_ermo"].has(campo), "%s devia ficar na região" % campo)
 	confere(not JSON.stringify(m).contains("\"bolsa\""), "peça guardada no mundo")
 
@@ -192,27 +190,6 @@ func teste_salvo_com_campo_de_tipo_errado_abre() -> void:
 		await _fechar()
 
 
-# contas ganhas / já tomou / é dele agora
-
-func teste_salvo_cidade_perdida_nao_leva_a_conta_nem_paga_duas_vezes() -> void:
-	await _abrir()
-	_tomar("casal_do_souto")
-	var contas := j.heroi.contas()
-	var n := j.mundo.conquistas()
-	j.mundo.perder("casal_do_souto", 2)
-	igual([j.mundo.tomado("casal_do_souto"), j.mundo.dono_de("casal_do_souto"), j.mundo.dono_de("pedralva")], [false, "retomada", "livre"], "de quem é")
-	igual([j.heroi.contas(), j.mundo.conquistas(), j.mundo.quantos_dele()], [contas, n, 0], "a conta e o que já caiu ficam")
-	var d: Dictionary = JSON.parse_string(JSON.stringify(j.to_dict()))
-	await _fechar()
-	await _abrir({"salvo": d})
-	igual([j.mundo.tomado("casal_do_souto"), j.mundo.conquistas(), j.heroi.contas()], [false, n, contas], "depois de salvar")
-	j.heroi.ganhar_conta_de("casal_do_souto")
-	igual(j.heroi.contas(), contas, "tomar de novo a mesma não paga outra conta")
-	j.heroi.ganhar_conta_de("pedralva")
-	igual(j.heroi.contas(), contas + 1, "cidade nova paga")
-	await _fechar()
-
-
 ## O save da entrega passada, com graus comprados e treinos: tudo volta em pontos e a página abre em branco.
 func teste_salvo_versao_3_devolve_graus_e_treinos() -> void:
 	_limpar()
@@ -242,21 +219,19 @@ func teste_salvo_versao_8_abre_igual_e_deve_uma_lendaria_por_cidade() -> void:
 		_limpar()
 		var cru := FileAccess.get_file_as_string("res://testes/salvo_v8_%s.json" % qual)
 		var antes: Dictionary = JSON.parse_string(cru)["herois"]["h1"]
+		var guardado := _guardado(JSON.parse_string(cru))
 		_por(cru)
 		var lido := Guardar.ler()
 		igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
 		await _abrir({"salvo": lido})
 		var h := j.heroi
-		igual([JSON.stringify(h.equipado), h.bolsa.size(), h.ouro, h.ferro, h.nivel], [JSON.stringify(antes["equipado"]), (antes["bolsa"] as Array).size(), int(antes["ouro"]), int(antes["ferro"]), int(antes["nivel"])], "%s: as mesmas peças" % qual)
+		igual([JSON.stringify(h.equipado), h.bolsa.size(), h.ouro, h.ferro, h.nivel], [JSON.stringify(antes["equipado"]), (antes["bolsa"] as Array).size(), int(antes["ouro"]) + int(guardado["ouro"]), int(antes["ferro"]), int(antes["nivel"])], "%s: as mesmas peças" % qual)
 		igual([h.a_escolher, h.livro], [Array(antes["ja_tomou"], TYPE_STRING, "", null), {}], "%s: uma por cidade, e o Livro vazio" % qual)
 		if qual == "vale_lendaria":
 			igual([h.equipado["pes"]["raridade"], Poderes.da_peca(h.equipado["pes"])], ["lendario", ""], "a Lendária antiga fica sem poder")
 			confere(Oficina.aceita_poder(h.equipado["pes"]), "e aceita Gravar")
 		while not j.despojos.pendente.is_empty():  # o prêmio que estava à espera é o de então
-			if j.despojos.pendente.has("itens"):
-				j.despojos.ficar_com(0)
-			else:
-				j.decidir(false)
+			j.despojos.ficar_com(0)
 		j.frade.position = j.terreno.limitar(Regiao.em3(j.regiao.inicio), Regiao.em3(j.regiao.inicio) + Vector3(3.6, 0, -2.8), 0.3)
 		j.sem_luta = 50.0
 		var mais_forte := 0
@@ -304,15 +279,15 @@ func teste_salvo_versao_4_vira_vida_e_mana_com_os_mesmos_numeros() -> void:
 	_limpar()
 
 
-## Um save da entrega passada (2a), jogado pelo piloto naquele jogo: a versão é a mesma, e os números, os nós, a barra e os poderes também.
+## Um save da entrega passada (2a), jogado pelo piloto naquele jogo: os números, os nós, a barra e os poderes também.
 func teste_salvo_da_2a_abre_com_os_mesmos_numeros() -> void:
 	_limpar()
 	var cru := FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json")
 	_por(cru)
 	await _abrir({"salvo": Guardar.ler()})
-	igual(Guardar.situacao, Guardar.Situacao.ABERTO, "situação")
+	igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "situação")
 	var h := j.heroi
-	igual([h.nivel, h.vida_maxima(), h.mana_maxima(), h.dano(), h.contas(), h.ouro, h.pontos, h.gastos()], [10, 204, 100, 27, 7, 2604, 0, 9], "os números que o jogo da 2a dava")
+	igual([h.nivel, h.vida_maxima(), h.mana_maxima(), h.dano(), h.contas(), h.ouro, h.pontos, h.gastos()], [10, 204, 100, 27, 7, 2604 + 76 + 80, 0, 9], "os números que o jogo da 2a dava, e o ouro que as cidades lhe guardavam")
 	igual([h.abertas(), h.elemento_da_arma(), h.bolsa.size()], [["estalar", "estilhaco", "cortejo", "cova_antiga"], "fogo", 22], "barra, elemento, bolsa")
 	igual(h.poderes_vestidos().keys(), ["mao_que_marca", "estouro_em_cadeia", "osso_que_volta"], "poderes")
 	h.pontos = 3
@@ -333,3 +308,103 @@ func teste_castical_de_antes_vira_tenebrario_sem_perder_nada() -> void:
 	igual([Itens.tipo(tem), int(tem["poder"]), tem["fixa"], j.heroi.elemento_da_arma()], ["tenebrario", int(arma["poder"]), arma["fixa"], "fogo"], "tipo, Poder, linhas, elemento")
 	await _fechar()
 	_limpar()
+
+
+# --- a guerra acabou: a cidade que já foi dele é fortaleza vencida para sempre ---
+
+## O que as cidades lhe guardavam no arquivo de antes: {ouro, pecas, lacaios}.
+func _guardado(cru: Dictionary) -> Dictionary:
+	var g := {"ouro": 0, "pecas": 0, "lacaios": 0}
+	var quem: String = cru["heroi"] if cru["heroi"] is String else "h1"
+	for r: Dictionary in (cru["mundos"][quem]["regioes"] as Dictionary).values() if cru.has("mundos") else []:
+		for t: Dictionary in (r.get("tributos", {}) as Dictionary).values():
+			g["ouro"] += int(t.get("ouro", 0))
+			g["pecas"] += int(t.get("itens", 0))
+		for q: Dictionary in ((r.get("guerra", {}) as Dictionary).get("guardas", {}) as Dictionary).values():
+			g["lacaios"] += int(q.get("lacaios", 0))
+	return g
+
+
+func _ja_foram_dele(cru: Dictionary) -> Array:
+	var m: Dictionary = cru["mundo"] if cru.has("mundo") else (cru["mundos"]["h1"]["regioes"] as Dictionary).values()[0]["mundo"]
+	var saida: Array = (m.get("ja_tomou", m["forcas"]) as Dictionary).keys()
+	saida.sort()
+	return saida
+
+
+## Todos os saves verdadeiros de cada versão do jogo, e três da guerra: uma cidade perdida, o vale em trégua, o vale todo com uma perdida.
+const DE_ANTES: Array[String] = ["salvo_v2_no_meio", "salvo_v2_vale_zerado", "salvo_v4_nivel_8", "salvo_v5", "salvo_v8_casal", "salvo_v8_vale_lendaria", "salvo_v9_2a",
+	"salvo_v9_perdida", "salvo_v9_tregua", "salvo_v9_vale_perdido"]
+
+
+func teste_salvo_da_guerra_abre_com_tudo_vencido_e_ninguem_perde_nada() -> void:
+	var regiao := Regiao.criar()
+	for nome in DE_ANTES:
+		_limpar()
+		var texto := FileAccess.get_file_as_string("res://testes/%s.json" % nome)
+		var cru: Dictionary = JSON.parse_string(texto)
+		var h_antes: Dictionary = cru["heroi"] if cru["heroi"] is Dictionary else cru["herois"][cru["heroi"]]
+		var guardado := _guardado(cru)
+		_por(texto)
+		var lido := Guardar.ler()
+		igual(Guardar.situacao, Guardar.Situacao.MIGRADO, "%s: situação" % nome)
+		await _abrir({"salvo": lido, "regiao": regiao})
+		var h := j.heroi
+		var dele := j.mundo.forcas_tomadas.keys()
+		dele.sort()
+		igual(dele, _ja_foram_dele(cru), "%s: o que já foi dele é dele" % nome)
+		for id: String in dele:
+			var c: Conquista = j.conquistas[id]
+			igual([c.etapa, c.todos().all(func(b: Bando) -> bool: return b.fase == Bando.Fase.VENCIDO), j.mundo.tomado(id)], [Conquista.Etapa.TOMADA, true, true], "%s, %s: vencida e sem ninguém" % [nome, id])
+			confere(j.regiao.lugar(id).tranqueiras.all(func(t: Dictionary) -> bool: return not j.terreno.fechadas.has(t["id"])), "%s, %s: nenhuma lenha fechada" % [nome, id])
+			confere(j.mundo.destino_de_viagem(id) != Vector3.INF, "%s, %s: viaja-se para lá" % [nome, id])
+		igual([h.nivel, h.contas_ganhas, h.ouro >= int(h_antes.get("ouro", h_antes.get("tinta", 0))) + int(guardado["ouro"])], [int(h_antes["nivel"]), int(h_antes.get("contas_ganhas", h_antes.get("conquistas", 0))), true], "%s: nível, lacaios e ouro" % nome)
+		igual(h.bau.size(), (h_antes.get("bau", []) as Array).size() + int(guardado["pecas"]), "%s: as peças guardadas estão no baú" % nome)
+		var exercito := int(cru.get("lacaios", (h_antes.get("exercito", {}) as Dictionary).get("lacaios", 0)))
+		igual(j.lacaios.size(), mini(exercito + int(guardado["lacaios"]), j.contas_maximas), "%s: quem estava de guarda volta com ele" % nome)
+		igual(j.despojos.pendente.is_empty() or j.despojos.pendente.has("itens") or j.despojos.pendente.has("evento"), true, "%s: nada por decidir que já não exista" % nome)
+		var d := j.to_dict()
+		d.merge({"conselhos": lido["conselhos"], "venceu": lido["venceu"]})
+		var numeros := _numeros(h) + [h.ouro, h.bau.size(), h.livro.size()]
+		await _fechar()
+		Guardar.gravar(d)
+		var gravado := FileAccess.get_file_as_string(_r["arquivo"])
+		for morto: String in ["\"tributos\"", "\"guerra\"", "\"coluna\"", "guardas", "arrancados", "\"escolha\"", "baixas", "tregua", "leva"]:
+			confere(not gravado.contains(morto), "%s: %s voltou para o arquivo" % [nome, morto])
+		await _abrir({"salvo": Guardar.ler(), "regiao": regiao})
+		igual(Guardar.situacao, Guardar.Situacao.ABERTO, "%s: na segunda vez já é do formato novo" % nome)
+		igual(_numeros(j.heroi) + [j.heroi.ouro, j.heroi.bau.size(), j.heroi.livro.size()], numeros, "%s: e nada se paga duas vezes" % nome)
+		await _fechar()
+		for v in [2, 4, 5, 8, 9]:
+			if FileAccess.file_exists(String(_r["copia_da_versao"]) % v):
+				DirAccess.remove_absolute(String(_r["copia_da_versao"]) % v)
+	_limpar()
+
+
+## O limite da 2a: vale todo tomado, Livro vazio e nenhum prêmio por escolher. Nunca mais aprenderia os dois poderes.
+func teste_salvo_com_o_vale_todo_e_sem_premio_recebe_dois_poderes() -> void:
+	var cru := _json("res://testes/salvo_v9_2a.json")
+	var oferta: Array = Dados.tabela("poderes")["cidade"]["primeira_oferta"]["necromante"]
+	await _abrir({"salvo": Guardar.entender(cru)})
+	igual([j.heroi.livro.size(), j.heroi.livro_ensinado, j.despojos.pendente], [2, true, {}], "dois poderes, e o prêmio a meio acabou")
+	confere(j.heroi.livro.keys().all(func(id: String) -> bool: return id in oferta), "da primeira oferta: %s" % [j.heroi.livro.keys()])
+	var d := j.to_dict()
+	d.merge({"conselhos": [], "venceu": true})
+	await _fechar()
+	await _abrir({"salvo": Guardar.entender(JSON.parse_string(JSON.stringify(Guardar.arrumar(d, {}))))})
+	igual(j.heroi.livro.size(), 2, "uma vez só")
+	await _fechar()
+	# com uma escolha em dívida, é ela que ensina; com cidade por tomar, o próximo prêmio
+	for nome: String in ["salvo_v8_vale_lendaria", "salvo_v8_casal"]:
+		await _abrir({"salvo": Guardar.entender(_json("res://testes/%s.json" % nome))})
+		igual([j.heroi.livro, j.heroi.livro_ensinado], [{}, false], "%s: espera a escolha dele" % nome)
+		await _fechar()
+
+
+func teste_salvo_da_guerra_estragado_abre() -> void:
+	for caso: Dictionary in [{"tributos": "x"}, {"tributos": {"pedralva": 3}}, {"guerra": []}, {"guerra": {"guardas": {"pedralva": "x"}}}, {"conquistas": 4}]:
+		var cru := _json("res://testes/salvo_v9_vale_perdido.json")
+		(cru["mundos"]["h1"]["regioes"]["vale_do_ermo"] as Dictionary).merge(caso, true)
+		await _abrir({"salvo": Guardar.entender(cru)})
+		igual(j.mundo.conquistas(), 3, "%s: as três" % [caso])
+		await _fechar()

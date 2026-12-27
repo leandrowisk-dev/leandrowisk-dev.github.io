@@ -79,7 +79,7 @@ func _usar() -> void:
 
 
 func _esfriar(a: Atividade) -> void:
-	j.mundo.tomar(a.local["dono"], "tributo", true)
+	j.mundo.tomar(a.local["dono"], true)
 
 
 func _sozinho() -> void:
@@ -710,7 +710,6 @@ func _tela() -> Array:
 	add_child(falas)
 	falas.jornada = j
 	falas.hud = hud
-	hud.faixa.jornada = j
 	hud.convite.jornada = j
 	return [hud, falas]
 

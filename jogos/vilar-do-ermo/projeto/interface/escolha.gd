@@ -1,6 +1,6 @@
 class_name Escolha
 extends Control
-## Cartões lado a lado: a peça do prêmio (uma de três) e o destino da cidade (tributo ou nomes). O jogo espera parado.
+## Cartões lado a lado: a peça do prêmio, uma de três. O jogo espera parado.
 
 signal escolheu(qual: int)
 
@@ -167,20 +167,6 @@ func abrir_encaixe(heroi: Heroi, raridade: String) -> void:
 		var e := Itens.ENCAIXES[i]
 		var tem: Variant = heroi.equipado.get(e)
 		_cartao(i, TextosDosEventos.ENCAIXES[e], "No corpo: Poder %d" % int(tem["poder"]) if tem else "Nada no corpo", Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"])), [] as Array[String], {}, true)
-	_ajustar()
-
-
-func abrir_destino(lugar: String, regra: Dictionary, de_novo := false) -> void:
-	_abrir("O que fazer com %s?" % lugar, "Só muda se a perder" if not de_novo else "É sua outra vez")
-	var t: Dictionary = regra["tributo"]
-	var a: Dictionary = regra["arrancar_nomes"]
-	_cartao(0, "Tributo", "A gente fica e paga", Estilo.VERDE, ["1 lacaio de guarda a cada %d s, até %d" % [int(t["lacaio_a_cada_s"]), int(Dados.tabela("resistencia")["guarda"]["tributo_ate"])],
-		"1 peça a cada %d min, guarda %d" % [int(t["item_a_cada_s"]) / 60, int(t["itens_guardados"])], "Podem tentar retomá-la"] as Array[String])
-	var dos_nomes: Array[String] = ["Já não há o que lhes tirar"]
-	if not de_novo:
-		dos_nomes = ["+%d de vida máxima" % int(a["vida_maxima"]), "+%d ponto agora" % int(a["pontos"])]
-	dos_nomes.append_array(["Ninguém a retoma", "O resto do mundo fica mais forte"])
-	_cartao(1, "Arrancar os nomes", "O lugar fica vazio", Estilo.CALOR.lightened(0.2), dos_nomes)
 	_ajustar()
 
 

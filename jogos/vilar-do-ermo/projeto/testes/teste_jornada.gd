@@ -79,7 +79,6 @@ func teste_cada_conquista_da_uma_conta_e_uma_peca_de_tres() -> void:
 		if j.despojos.pendente.has("itens"):
 			j.despojos.ficar_com(0)
 		igual(j.heroi.bolsa.size(), na_bolsa + (2 if i == 0 else 1), "peças na bolsa; na primeira cidade, mais um báculo de brasa ou de geada")
-		j.decidir(false)
 	igual(j.contas_maximas, 7, "contas com as três cidades")
 	_exercito(7)
 	igual(j.contas(), 7, "lacaios de pé")
@@ -234,21 +233,22 @@ func teste_viagem_so_entre_o_que_e_dele_e_fora_da_luta() -> void:
 	await _fechar()
 
 
-func teste_escolha_da_cidade_so_uma_vez() -> void:
+## O prêmio acaba na última escolha: não há mais destino a decidir, e só depois dela o vale se dá por vencido.
+func teste_tomar_as_tres_vence_o_vale_depois_da_ultima_escolha() -> void:
 	await _abrir()
-	_tomar("casal_do_souto", true)
-	igual([j.mundo.arrancados, j.heroi.vida_fixa, j.tributos.has("casal_do_souto")], [1, 12, false], "arrancar os nomes")
-	var pontos := j.heroi.pontos
-	j.decidir(true)
-	igual([j.mundo.arrancados, j.heroi.pontos], [1, pontos], "segunda escolha não vale")
+	var acabou := [0]
+	var conta := func() -> void: acabou[0] += 1
+	Eventos.vale_tomado.connect(conta)
+	_tomar("casal_do_souto")
 	_tomar("vilar_do_ermo")
-	confere(j.tributos.has("vilar_do_ermo"), "tributo não começou")
-	j.guerra.passo(61.0, 0.0, true)
-	igual(j.guerra.guarda("vilar_do_ermo").lacaios, 1, "lacaio de guarda depois de um minuto")
-	var acabou := [false]
-	Eventos.vale_tomado.connect(func() -> void: acabou[0] = true, CONNECT_ONE_SHOT)
-	_tomar("pedralva")
-	confere(acabou[0], "tomar as três não venceu o vale")
+	igual([acabou[0], j.despojos.pendente], [0, {}], "com duas ainda não, e nada por escolher")
+	var c := _vencer_ate_o_dobre("pedralva")
+	c.etapa = Conquista.Etapa.TOMADA
+	c.dobre_completo.emit(c)
+	igual(acabou[0], 0, "com o prêmio por escolher, ainda não")
+	j.despojos.ficar_com(0)
+	igual([acabou[0], j.despojos.pendente], [1, {}], "escolhido o prêmio, o vale é dele")
+	Eventos.vale_tomado.disconnect(conta)
 	await _fechar()
 
 
@@ -347,8 +347,8 @@ func teste_na_estrada_sem_luta_ele_anda_mais_depressa() -> void:
 	var luta := j.passada()
 	j.sem_luta = 99.0
 	# o chão é sentido a cada tantos quadros: sem isto o teste dependia do quadro em que começava
-	var rota := CaminhoDeEstrada.entre(j.regiao, j.regiao.lugar("pedralva"), j.regiao.lugar("casal_do_souto"), Regiao.em3(j.regiao.lugar("casal_do_souto").retangulo().get_center()))
-	j._sentir_o_chao(Vector2(rota[rota.size() / 2].x, rota[rota.size() / 2].z))
+	var estrada: PackedVector2Array = j.regiao.estradas[0]["pontos"]
+	j._sentir_o_chao(estrada[estrada.size() / 2])
 	igual(j.passada(), float(andar["velocidade_estrada"]), "passo na estrada")
 	confere(j.passada() > luta, "a estrada não é mais rápida")
 	await _fechar()

@@ -119,9 +119,8 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 					hud.opcoes.abrir()
 					hud.opcoes.atualizar("dificil", "facil"),
 				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas", 250, false, true),
-				"destino": func() -> void: hud.escolha.abrir_destino("Vilar do Ermo", Dados.tabela("mundo")["conquista"]["escolha"]),
 				"encaixe": func() -> void: hud.escolha.abrir_encaixe(h, "raro"),
-				"santuário": func() -> void: hud.escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"]),
+				"santuário": func() -> void: hud.escolha.abrir_santuario(["lendaria", "mare"]),
 				"bolsa": func() -> void:
 					hud.ficha.abrir(h)
 					hud.ficha._tocar_na_bolsa(0),

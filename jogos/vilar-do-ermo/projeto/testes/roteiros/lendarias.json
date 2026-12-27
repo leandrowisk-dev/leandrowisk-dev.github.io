@@ -14,7 +14,6 @@
   {"espera": 0.5, "foto": "0-cajados"},
   {"tocar": "Opção 1"},
   {"espera": 0.2, "tocar": "Ficar"},
-  {"espera": 0.5, "tocar": "Opção 1"},
   {"espera": 0.6, "conferir": "estado", "igual": "jogando"},
   {"conferir": "poderes_na_bolsa", "igual": 1},
   {"tocar": "Bolsa"},

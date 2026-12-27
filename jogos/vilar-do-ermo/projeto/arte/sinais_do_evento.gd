@@ -1,6 +1,6 @@
 class_name SinaisDoEvento
 extends Node3D
-## Os objetos do evento de agora: as covas do Transbordo, a batida no nevoeiro, a luz à porta de cada janela acesa.
+## Os objetos do evento de agora: as covas do Transbordo, a batida no nevoeiro.
 ## Tudo numa malha por material, e as marcas de luz noutra: até 4 desenhos. Só mostra.
 
 const VERDE := Color(0.3, 1.0, 0.72)
