@@ -33,3 +33,4 @@
 - 2026-12-27 — **Armas aprovadas pelo usuário**, com uma mudança: "Sim quero uma espada grande e bem imponente". Machado, lança (crina mais curta e rasgada), maça e escudo vão a modelo. A espada é redesenhada maior e volta a ele em imagem antes do modelo. Começa quando um dos dois agentes em trabalho terminar.
 - 2026-12-27 — As nove ações de uma mão aprovadas pelo Diretor (`animacoes/morte_final.jpg`). Juntam-se ao modelo quando a pintura acabar. A espada maior começa a ser desenhada.
 - 2026-12-27 — Espada grande desenhada, 1,44 m (`conceitos/espada_grande.jpg`), e mostrada ao usuário. Escudo, machado, lança e maça vão a modelo.
+- 2026-12-27 — **Espada grande APROVADA pelo usuário** ("Pode"). Vai a modelo com as outras. Depois, o Animador acerta as ações: mão mais afastada no parado, pomo contra a coxa, fio no `attack_2`, espada no chão na `death`.
