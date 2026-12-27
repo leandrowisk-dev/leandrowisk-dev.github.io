@@ -48,9 +48,10 @@
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
-      "estado": "em_andamento",
-      "nota": "Luta e Herói já no jogo de teste; fazendo mapa, lojas, habilidades e início"
+      "estado": "concluido",
+      "nota": "Todas as telas no estilo Relicário, já no jogo",
+      "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T04:00:20+00:00"
+  "atualizado": "2026-12-27T06:29:02+00:00"
 }
