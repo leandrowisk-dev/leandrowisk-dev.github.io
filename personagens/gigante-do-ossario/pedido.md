@@ -32,3 +32,6 @@
 Medidas do desenho: 3,62 m com a crista, 3,26 m de largura, 2,00 m de corpo e pernas, 4,1 m de fundo.
 Nome na tela: "Besta do Ossário". No jogo é aliada, não empurra ninguém e só bate em paredes (círculo de 1,0 m debaixo dos ombros).
 As propostas 1 e 3 ficam guardadas em `conceitos/`; não se desenvolvem.
+
+## Design aprovado pelo Diretor (2026-12-26)
+`design.md` e `design.json`. Um acréscimo: osso `olhos` (filho de `cabeca`, 41 no total) que leva os discos acesos; encolhe a quase zero na `death` e cresce no `spawn`, para os olhos apagarem mesmo que o jogo não mexa na emissão. Modelador começa por um boneco de volumes ao lado da imagem escolhida.

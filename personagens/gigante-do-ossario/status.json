@@ -2,13 +2,14 @@
   "etapas": {
     "designer": {
       "inicio": "2026-12-27T01:14:28+00:00",
-      "estado": "em_andamento",
-      "nota": "Escolhida a Besta de Ossos: medidas e peças"
+      "estado": "concluido",
+      "nota": "Medidas, peças, esqueleto e golpes",
+      "fim": "2026-12-27T01:23:07+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-26T18:27:22+00:00",
-      "estado": "pendente",
-      "nota": "Espera a escolha do desenho"
+      "inicio": "2026-12-27T01:23:07+00:00",
+      "estado": "em_andamento",
+      "nota": "Modelo 3D da Besta"
     },
     "diretor": {
       "inicio": "2026-12-26T18:27:22+00:00",
@@ -23,5 +24,5 @@
       "nota": "Vem do livro de magias"
     }
   },
-  "atualizado": "2026-12-27T01:14:28+00:00"
+  "atualizado": "2026-12-27T01:23:07+00:00"
 }
