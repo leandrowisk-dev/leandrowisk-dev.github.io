@@ -778,7 +778,7 @@ func _vingar(i: int) -> void:
 
 
 func _enfurecer(c: Campones, m: Dictionary) -> void:
-	c.pausa_vezes = float(m["pausa_vezes"])
+	c.pausa_vezes *= float(m["pausa_vezes"])
 	c.ritmo_ataque *= float(m["o_outro_ritmo_vezes"])
 
 

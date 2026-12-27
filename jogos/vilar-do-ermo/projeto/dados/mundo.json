@@ -27,6 +27,7 @@
     "vida_deles": 1.0, "dano_deles": [1.5, 1.75, 2.2, 2.4, 3.0],
     "golpe": {"_leia": "dano_deles = vezes o dano no Venancio, por forca do lugar (o ultimo vale dali em diante). Um golpe sozinho nao passa de teto_do_golpe_pct da vida de um Venancio sem armadura e do nivel_previsto para a forca; acima de aviso_pct, o golpe tem o aviso no chao. O teto e a dificuldade escolhida estao em dificuldade.json.", "aviso_pct": 25, "nivel_previsto": [1, 3, 4, 5, 6, 7, 8]},
     "vida_por_forca": 0.17,
+    "pausa_por_forca": {"_leia": "quanto menos esperam entre dois golpes, por força do lugar; nunca menos que ao_menos. O aviso do golpe não encurta.", "menos": 0.12, "ao_menos": 0.5},
     "dano_por_forca": 0.36,
     "dano_em_lacaio_por_forca": 0.21,
     "xp_por_forca": 0.15,

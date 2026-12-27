@@ -41,7 +41,7 @@
 
 ### O Livro de poderes e Gravar
 5. **Desmanchar uma Lendária** guarda o poder no Livro, com a melhor sorte já vista, além do Ferro. O Livro nunca gasta.
-6. **Gravar** põe um poder do Livro numa peça **Rara ou Lendária** do tipo certo. Custa **150 de ouro e 2 de Ferro a cada 10 de Poder da peça:** 450 e 6 numa de Poder 30. Dá sempre certo.
+6. **Gravar** põe um poder do Livro numa peça **Rara ou Lendária** do tipo certo. Custa **250 de ouro e 2 de Ferro a cada 10 de Poder da peça:** 750 e 6 numa de Poder 30. Dá sempre certo.
 7. **A Rara gravada passa a Lendária** na cor e no nome, e fica com as duas linhas que tem. Por dentro guarda que nasceu Rara: vender, desmanchar, melhorar e trocar linha seguem o preço de Rara.
 8. **Gravar por cima** manda o poder antigo para o Livro. Nada se perde: não pede confirmação.
 
@@ -58,11 +58,11 @@
 <!-- GRAVAR -->
 | Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Já gravou alguma vez | Ferro na mão |
 |---|---|---|---|---|---|
-| Casal | 1,2 | 3,1 | 0,1 vezes | 10% | 3 |
-| Vilar | 2,8 | 4,3 | 0,6 vezes | 56% | 17 |
-| Pedralva | 3,8 | 5,3 | 0,8 vezes | 86% | 41 |
-| 20 minutos com o vale tomado | 4,1 | 5,5 | 0,6 vezes | 93% | 55 |
-| Três horas com o vale tomado | 5,5 | 7,1 | 0,1 vezes | 100% | 59 |
+| Casal | 1,1 | 3,1 | 0,0 vezes | 0% | 3 |
+| Vilar | 2,9 | 4,3 | 0,6 vezes | 58% | 23 |
+| Pedralva | 3,9 | 5,4 | 0,9 vezes | 89% | 59 |
+| 20 minutos com o vale tomado | 4,2 | 5,7 | 0,8 vezes | 94% | 66 |
+| Três horas com o vale tomado | 5,8 | 7,8 | 0,1 vezes | 100% | 38 |
 <!-- FIM GRAVAR -->
 
 ### Habilidades

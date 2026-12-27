@@ -102,3 +102,25 @@ O Relicário (`../../interface/guia.md`) entra já, em paralelo com a etapa 1: a
 - **Meta de 4 alvos por golpe não alcançada** (1,51; 2,11 com 4 ou mais por perto): falta gente, não área. Passa para a etapa 2, medida com 24 e 40.
 - **155% nos níveis 20 e 30 do livro**, com peças que ainda não existem: resolve-se na conta da árvore livre (etapa 3), antes de fazer essas peças.
 - **Teto novo:** 150 desenhos e 250 mil triângulos contados na placa (navegador), não no contador da Godot. Hoje 114 e 242 mil no Moinho: a multidão leve é condição das hordas, não luxo.
+
+## Equilíbrio da horda, 2026-12-27
+Piloto, ordem Casal, Vilar, Pedralva, sem build. Ele não sente nem se cansa: serve para comparar, não para prever gente.
+
+| | Normal antes | Normal | Difícil | Fácil |
+|---|---|---|---|---|
+| Jornadas | 8 | 16 | 16 | 16 (com a Pá a 50% ao lado) |
+| Mortes por jornada (mediana) | 1,2 | **0,69** (0) | **3,2** (2,5) | **0,06** (0) |
+| Onde | quase todas em bandos do campo | 10 de 11 em elites de Pedralva, 1 no chefe | 43 de 51 em elites ou chefe de Pedralva | elite de Pedralva |
+| Duração | 13,7 min | 19,4 | 27,2 | 14,9 |
+| No Casal, em Vilar, em Pedralva, no campo (min) | 1,4 / 3,4 / 4,6 / 4,4 | 1,6 / 4,6 / 8,4 / 4,9 | 2,2 / 5,5 / 12,5 / 7,2 | 1,4 / 4,1 / 6,3 / 3,2 |
+| Vida perdida por luta, na mesma ordem | não guardada | 5 / 30 / 50 / 12% | 16 / 56 / 82 / 22% | não guardada |
+| Já gravou com 2 cidades, com o vale | não guardada | 88%, 100% | 88%, 94% | 62%, 81% |
+
+- **"Antes" é com o piloto que sai do chão marcado.** O que não saía dava 2,5 mortes: boa parte era erro da medida.
+- **O acaso é grande.** Com dados quase iguais, outra rodada de 16 deu 0,5 no Normal e 2,3 no Difícil. A meta do Difícil era até 3.
+- **Uma jornada do Difícil não acabou em 40 minutos:** 10 mortes, quase todas na mesma elite de Pedralva. Não estava presa.
+- **Quem mata:** Miliciano das Brasas e do Laço, no golpe e no chão a arder.
+- **De vida cheia a zero, o mais rápido:** 3,07 s, no Difícil, no chefe de Pedralva. No Normal, nunca de um fôlego.
+- **Pá:** 1,35 para 3,7 alvos com 24 vivos, 30% em cada um dos 3 ao lado (com 50% o Ofício de trevas caía abaixo de 85%). Cajado 4,1, Tenebrário 4,5.
+- **Pior combinação da etapa 2:** 126% da melhor das seis. Gravar passou de 150 para 250 de ouro a cada 10 de Poder.
+- **Em aberto:** a mesma elite mata várias vezes seguidas no Difícil.

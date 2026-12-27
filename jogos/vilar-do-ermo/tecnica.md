@@ -102,13 +102,14 @@ Quem depende de quem em `jogo/`:
 
 ### Elites de bando (`elites.json`; `jogo/elites.gd`, `arte/elites_a_vista.gd`)
 - **Nas vilas** (`vilas`; `Conquista._por_elites`): uma por quarteirão, nos primeiros tantos, no bando solto com mais gente. Nunca em linha nem emboscada (`Bando.aceita_elite`).
+- **Vida por força** (`chefia.vida_vezes`, lista): dura mais em Pedralva. `pausa_por_forca` (`mundo.json`, `dificuldade`) encurta a espera entre golpes de toda a gente, nunca o aviso.
 - `Elites.ha(posto, força)` e `sortear` saem do nome do posto: o mesmo bando traz sempre a mesma. Quem a põe é `Bando.trazer_elite`; quem muda os números, `Campones.virar_elite(poderes)`. Continua na multidão, maior: não pede corpo inteiro.
 - `Elites` (é da `Luta`) guarda o que está no chão: `areas` (brasa, estouro) e `muros`, que o terreno trata como parede (`TerrenoMundo.estacas`). `limpar()` ao mudar de lugar ou acabar a luta. O laço reparte dentro de `Campones._medir`.
 - **Poder novo:** uma entrada em `poderes` com `de` (o nome), `primeiro_s`, `recarga_s`; um ramo em `Elites._usar`; a frase em `conselhos.gd`. `sequito` = a versão dos seus.
 - Nome e vida por cima: `numeros.gd`. Só a mais perto mostra o nome, e nunca por cima de uma frase do jogo (`tapado`).
 - **Sinais:** `elite_chegou`, `area_anunciada`, `area_rebentou`, `areas_apagadas`, `muro_anunciado`, `muro_subiu`, `elo_mudou`.
 - **Ver:** `prova("elite", "brasa,muro", receita, tipo)`, `prova("elite_cai")`, `prova("pecas_no_chao")` (uma de cada raridade); roteiro `elites`.
-- **Medido, sem afinar** (`medir_jornada.py`, 8 jornadas CVP; mortes no campo por jornada): bloco 2, 0,1 a 0,5; agora **2,5**; sem elites (`--ajuste elites:campo/desde:99`) 0,6; com elites mas com os 0,5 s de antes (`classes.necromante:corpo/invulneravel_apos_dano_s:0.5`) 1,5. As três cidades quase não mudaram (0 mortes).
+- **Medido e afinado em 2026-12-27:** a tabela está em `revisao/d4/mapa.md`, "Equilíbrio da horda".
 - **A queda por raridade:** a luz está em `PecaNoChao.LUZ`, o som em `SonsDoJogo.DA_QUEDA`; a Lendária no chão fica no minimapa.
 
 ## Dados
@@ -471,6 +472,9 @@ Avançar em trecho apagado metade das vezes (com `vagar` 2, nunca). `--ajuste de
 Bebe com a vida em 45% (60% no sossego), esquiva com o botão em parte dos golpes que vê, e gasta a mana no Estilhaço guardando a das outras.
 Depois de cada cidade, e com a bolsa cheia fora de um cerco, vai ao pátio: desmancha, vende, compra o que melhora mais de 6% e melhora o que veste (`--gasta 0` desliga). A meio de um cerco nunca sai: antes disso, 4 de 16 jornadas no Difícil perdiam a cidade e não acabavam. O registro de cada lote tem uma linha `RASTO` a cada 30 s, com onde está e o que quer.
 Larga um evento em que ninguém cai há 45 s. Uma jornada que não acaba sai como "PAROU", com o lugar e quem estava perto.
+Sai do chão marcado por uma elite: quem viu o aviso (`esquiva`), a tempo; quem não viu, meio segundo depois de arder. Antes ficava lá dentro, e metade das mortes no campo era isso.
+A saída diz com quem morreu, quem lhe tirou a vida nos últimos 5 s, quanto levou da vida cheia a zero e quanto tempo passou em cada sítio (`como_morreu` no JSON).
+`medir_horda.tscn -- --alvos '--golpe=pa:{"alcance":2.4}'` mede uma arma com campos trocados.
 Joga melhor que gente: sabe a distância exata e nunca se perde.
 
 `--guarda arquivo.json` grava cada jornada; a saída traz poções por cidade, poções ao chegar ao chefe, parte da luta sem mana, e vida perdida por luta e por lugar. Hábil: `--esquiva 0.9 --vagar 0.5`.

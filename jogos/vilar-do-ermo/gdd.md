@@ -279,7 +279,7 @@ Vida e dano na F 0.
 | **Lobo** | Lobo | 18 | 7 (9 em lacaio) | três pelagens | Rápido, em matilha, vai no Venâncio | Pouca vida. O corpo estoura e dá mana, **mas não se ergue** |
 | **Rezadeira** | Dórdia | 30 | 7 | normal | Fica a 5,5 a 7,5 m, com os escudos no meio. **Cura** até 4 feridos a 6,5 m e **chama pelo nome**: solta o lacaio mais perto em 7 m | Qualquer dano interrompe |
 | **Capataz** (elite) | Soeiro | 120 | 21 | 6% | Manda **de trás**, a 4 a 5,5 m, enquanto tem 3 à volta. **Ordem:** por 6 s os seus batem mais seguido e sem medo, e três correm logo | Derrubá-lo: o bando para 1,2 s a olhar |
-| **Elite de bando** | quem for | × 10, ao menos 420 | × 1,25, e espera um terço entre dois golpes | 20% maior | Um ou dois poderes (seção 5) | O poder diz como |
+| **Elite de bando** | quem for | × 10 até à força 2, 13 na 3, 19 na 4 (ao menos 420) | × 1,25, e espera metade entre dois golpes | 20% maior | Um ou dois poderes (seção 5) | O poder diz como |
 | **A Caseira** (chefe, casal) | Constança | 150 | 11 | 5%, palha | Não tropeça ao atacar; chama um grupo com metade da vida | Sozinha contra 3 lacaios |
 | **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 360 e 90 | 25 e 12 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
 | **O Almotacé** com **Domingos** (Pedralva) (Etapa B) | Estêvão e Domingos | 480 e 215 | 28 e 14 | 8%, vinho | Ordem com 10 m e dois chamados de grupo; Domingos é o par de elite | Estalar o cerco dele |

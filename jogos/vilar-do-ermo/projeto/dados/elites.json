@@ -9,8 +9,8 @@
     "casal": [0], "vila_de_ponte": [0, 2, 2], "vila_de_mercado": [0, 1, 4]
   },
   "chefia": {
-    "_leia": "O que muda em quem vira elite. papeis = de onde sai, por ordem; vida_ao_menos vale para os pequenos, antes da força do lugar; pausa_vezes = espera menos entre dois golpes.",
-    "papeis": ["escudo", "fraco"], "vida_vezes": 10.0, "vida_ao_menos": 420, "dano_vezes": 1.25, "pausa_vezes": 0.35, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
+    "_leia": "O que muda em quem vira elite. papeis = de onde sai, por ordem; vida_ao_menos vale para os pequenos, antes da força do lugar; vida_vezes = por força do lugar (a última vale dali em diante); pausa_vezes = espera menos entre dois golpes.",
+    "papeis": ["escudo", "fraco"], "vida_vezes": [10, 10, 10, 13, 19], "vida_ao_menos": 420, "dano_vezes": 1.25, "pausa_vezes": 0.5, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
     "peca": {"chance": 1.0, "raridade_minima": "magico"}
   },
   "poderes": {

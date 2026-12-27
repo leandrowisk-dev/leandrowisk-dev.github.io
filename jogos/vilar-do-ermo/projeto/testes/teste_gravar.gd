@@ -25,8 +25,8 @@ func teste_desmanchar_uma_lendaria_poe_o_poder_no_livro_com_a_melhor_sorte() -> 
 	igual(h.livro, {"ferro_preso": 0.8}, "fica a melhor")
 
 
-func teste_gravar_numa_rara_de_poder_30_custa_450_e_6_e_o_livro_nao_gasta() -> void:
-	var h := _heroi(450, 6)
+func teste_gravar_numa_rara_de_poder_30_custa_750_e_6_e_o_livro_nao_gasta() -> void:
+	var h := _heroi(750, 6)
 	h.livro = {"ferro_preso": 0.5}
 	var item := _peca("raro", 30, "peito", {"vida_maxima": 20.0, "dano_pct": 5.0})
 	h.guardar(item)

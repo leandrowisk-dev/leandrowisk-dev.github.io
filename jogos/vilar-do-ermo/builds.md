@@ -351,7 +351,7 @@ Para não doer depois, desde a fatia 0: conta, prêmio e efeito **têm dono**, e
 5. No nível 5, com 4 pontos e nenhuma peça, as especializações Procissão, Pira e Mão Fria podem ser escritas, e cada uma muda o que um botão faz ou deixa de fazer.
 6. O save de versão 2 do teste abre com nível, peças, cidades e pontos certos, e a cópia dele existe.
 7. Duas peças de mesmo Poder, encaixe e raridade podem ter números diferentes, e a tela mostra a faixa de cada linha e a do poder lendário.
-8. Desmanchar uma peça Lendária guarda o poder no Livro, com a melhor sorte já vista, e ele grava-se numa Rara ou Lendária do tipo certo, por 150 de ouro e 2 de Ferro a cada 10 de Poder, sem sumir do Livro.
+8. Desmanchar uma peça Lendária guarda o poder no Livro, com a melhor sorte já vista, e ele grava-se numa Rara ou Lendária do tipo certo, por 250 de ouro e 2 de Ferro a cada 10 de Poder, sem sumir do Livro.
 9. A comparação mostra Dano, Vida, Resistir, Exército e cada linha que muda, e vestir a peça muda a ficha exatamente nesses valores.
 10. O piloto fecha o vale com cada build disponível (na etapa 2, as seis do campo `na_etapa_2`), dentro das metas da seção 5.4, e a linha de base não sai dos 3 pontos.
 11. Tomadas as três cidades do vale ao mesmo tempo, uma vez, abre-se o Tormento 1; as cidades voltam a ser livres e nível, peças, livro, ouro e limite de lacaios ficam.
