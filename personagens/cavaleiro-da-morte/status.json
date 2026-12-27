@@ -13,16 +13,15 @@
       "fim": "2026-12-27T01:11:02+00:00"
     },
     "designer": {
-      "inicio": "2026-12-27T01:11:02+00:00",
-      "estado": "concluido",
-      "nota": "Três propostas descritas",
-      "fim": "2026-12-27T01:16:51+00:00"
+      "inicio": "2026-12-27T12:51:50+00:00",
+      "estado": "em_andamento",
+      "nota": "Medidas e peças da proposta 1"
     },
     "modelador": {
       "inicio": "2026-12-27T07:19:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Desenho 1 melhorado; espera a sua escolha"
+      "estado": "pendente",
+      "nota": "Espera as medidas"
     }
   },
-  "atualizado": "2026-12-27T07:19:30+00:00"
+  "atualizado": "2026-12-27T12:51:50+00:00"
 }

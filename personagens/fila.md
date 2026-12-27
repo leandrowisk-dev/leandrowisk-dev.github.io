@@ -23,7 +23,10 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
 1. **Besta do Ossário** (pasta `gigante-do-ossario`): o usuário escolheu a proposta 2. **Aprovada** e entregue (2026-12-27). `ult_ossuary` do Venâncio **aprovada** (efeito aos 0,90 s).
 2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Versões de multidão da Arqueira, do Malhador, do Pastor e do Forcado **aprovadas** (`camponeses/horda.md`); os outros passam com a redução automática do jogo.
-3. **Cavaleiro da Morte:** só conceito, uma prancha do personagem e depois as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). Modelo só com a aprovação do usuário.
+3. **Cavaleiro da Morte:** o usuário escolheu a proposta 1, O Cavaleiro sem Cavalo (2026-12-27). Design, modelo, materiais, animações; as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça) passam antes por conceito.
+4. **Manto de Finados:** capuz menor e proporcional, a pedido do usuário (2026-12-27).
+
+**Limite de custo (usuário, 2026-12-27):** no máximo 2 agentes ao mesmo tempo no estúdio.
 
 **Parado, sem data, tudo guardado:** cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, armaduras a mais; Rolo, Candeia, Relicário; `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`; as outras quatro classes; retoques e ações de trabalho.
 **Saiu do jogo:** Mécia (modelo e pintura guardados, sem animação); `yield`, `yield-loop` e `block-loop`.
