@@ -32,7 +32,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(Estilo.veludo())
 	add_child(_titulo)
-	_fechar = FichaDoHeroi.botao("Fechar", 28, Vector2(190, 80), true)
+	_fechar = FichaDoHeroi.botao("Fechar", 28, Vector2(190, 80))
 	_fechar.name = "Fechar"
 	_fechar.tocado.connect(func() -> void: fechou.emit())
 	add_child(_fechar)
@@ -110,7 +110,7 @@ func _desenhar_barra(b: Control, nome: String) -> void:
 		var alto := b.size.y * (0.35 + 0.5 * (i + 1) / n)
 		var r := Rect2(i * (larg + 6.0), (b.size.y + b.size.y * 0.85) / 2.0 - alto, larg, alto)
 		if i < cheios:
-			b.draw_rect(r, Estilo.CALOR)
+			b.draw_rect(r, Color("e7dcc0"))
 		else:
 			b.draw_rect(r, Estilo.FUNDO_CLARO)
 		b.draw_rect(r.grow(-1.5), Estilo.BORDA, false, 3.0)
@@ -130,7 +130,7 @@ func atualizar(medida: String, pedida := "", comecou := true) -> void:
 	if pedida != "":
 		_quando.text = "Muda quando a luta com o chefe acabar."
 	elif not comecou:
-		_quando.text = "Dá para trocar depois, na Pausa."
+		_quando.text = "Dá para trocar depois, aqui."
 	for nome: String in _seletores:
 		var v := opcoes.valor(nome)
 		if nome == "pocao_automatica" and v < 0.0:

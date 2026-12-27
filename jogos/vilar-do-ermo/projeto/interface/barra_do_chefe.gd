@@ -55,7 +55,7 @@ func _draw() -> void:
 		var g := jornada.guerra
 		_barra(("Você segura %s" if g.ele_defende() else "Tomam %s") % TextosDaGuerra.nome(g, g.alvo), g.barra(), g.barra(), Estilo.VERDE if g.ele_defende() else VERMELHO)
 	elif is_instance_valid(_chefe):
-		_barra(_chefe.nome, _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
+		_barra(_chefe.nome.left(1).to_upper() + _chefe.nome.substr(1), _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
 
 
 ## Nome em cima; embaixo a vida, dentro da moldura de ossos (1008x132 no arquivo; a vida corre de 80 a 928, de 54 a 82).

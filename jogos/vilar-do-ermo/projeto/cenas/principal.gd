@@ -767,6 +767,22 @@ func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
 
 
+## Alguém prepara um golpe mesmo por baixo do botão de atacar, onde o dedo o tapa.
+func golpe_atras_do_botao() -> void:
+	var alvo := (hud._botoes["atacar"] as Control).get_global_rect().get_center()
+	var camera_dele := get_viewport().get_camera_3d()
+	var chao: Vector3 = Plane(Vector3.UP, 1.0).intersects_ray(camera_dele.project_ray_origin(alvo), camera_dele.project_ray_normal(alvo))
+	Eventos.golpe_anunciado.emit(_boneco("vizinha", chao * Vector3(1, 0, 1)), 2.0, 90.0, 1.5)
+
+
+func golpes_escondidos() -> int:
+	return hud._escondidos.setas().size()
+
+
+func pagina_do_livro() -> String:
+	return hud.livro.aberta if hud.livro.visible else ""
+
+
 ## O que apareceu na tela ou foi lido do disco sem ter passado pela tela de carregamento.
 func sem_aquecer() -> Array[String]:
 	return aquecimento.sem_aquecer() if fase != Fase.AQUECENDO else ([] as Array[String])

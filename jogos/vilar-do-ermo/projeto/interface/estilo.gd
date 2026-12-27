@@ -169,8 +169,8 @@ static func vestir(b: Button, viva := false, osso := false) -> void:
 static func _de_osso(qual: String) -> CaixaRelicario:
 	if not _caixas.has("osso " + qual):
 		var c := CaixaRelicario.nova("osso_" + qual, Vector2(150, 70), 0.0)
-		c.content_margin_left = 34.0
-		c.content_margin_right = 34.0
+		c.content_margin_left = 52.0  # as volutas
+		c.content_margin_right = 52.0
 		_caixas["osso " + qual] = c
 	return _caixas["osso " + qual]
 

@@ -28,6 +28,7 @@ func _ready() -> void:
 		var c := PanelContainer.new()
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
+		c.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())  # o texto só sabe a altura depois de saber a largura
 		_cartoes.append(c)
 		var b := FichaDoHeroi.botao("Seguir", 30, Vector2(100, 84))
 		b.name = "Missão %d" % (i + 1)
@@ -128,12 +129,12 @@ func _por(i: int) -> void:
 	v.add_child(FichaDoHeroi._divisor())
 	var rolo := Rolo.new()
 	v.add_child(rolo)
-	rolo.dentro.add_child(_quebra(Estilo.rotulo(m["diz"], 23)))
-	if m["nota"] != "":
-		rolo.dentro.add_child(_quebra(Estilo.rotulo(m["nota"], 21, Estilo.TEXTO_FRACO)))
 	if m["premio"] != "":
 		rolo.dentro.add_child(Estilo.nome("Prêmio", 27))
 		rolo.dentro.add_child(_quebra(Estilo.rotulo(m["premio"], 24, Estilo.OURO)))
+	rolo.dentro.add_child(_quebra(Estilo.rotulo(m["diz"], 23)))
+	if m["nota"] != "":
+		rolo.dentro.add_child(_quebra(Estilo.rotulo(m["nota"], 21, Estilo.TEXTO_FRACO)))
 
 
 static func _quebra(l: Label) -> Label:

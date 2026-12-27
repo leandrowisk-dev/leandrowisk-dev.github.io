@@ -284,6 +284,11 @@ func cor_do_preco(ouro: int, ferro := 0, tinta := Estilo.OURO) -> Color:
 
 
 func _arrumar() -> void:
+	# desenhada para 720 de altura: em tela baixa encolhe inteira, em vez de sair por baixo
+	var tela := get_viewport_rect().size
+	var k := minf(1.0, tela.y / 720.0) if tela.x > tela.y else 1.0
+	scale = Vector2(k, k)
+	size = tela / k
 	var em_pe := size.y > size.x
 	_corpo.vertical = em_pe
 	var a_parte := em_pe and _abas.size() > 3

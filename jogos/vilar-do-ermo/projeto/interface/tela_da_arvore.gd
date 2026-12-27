@@ -74,6 +74,8 @@ func _ready() -> void:
 	coluna.add_child(_provar)
 	coluna.add_child(_escrever)
 	_escrever.name = "Escrever"
+	_escrever.clip_text = true
+	_escrever.resized.connect(Estilo.caber.bind(_escrever))
 	_provar.name = "Provar"
 	_escrever.tocado.connect(_ao_escrever)
 	_provar.tocado.connect(_ao_provar)
@@ -277,6 +279,7 @@ func _dizer_o_no() -> void:
 	_escrever.visible = not heroi.cheio(_escolhido)
 	_escrever.disabled = falta != ""
 	_escrever.text = "Escrever (1 ponto)" if falta == "" else "Escrever"
+	Estilo.caber(_escrever)
 	_provar.visible = i["tipo"] == "habilidade" and g == 0 and heroi.nivel >= Arvore.nivel(_escolhido)
 	_provar.disabled = not pode_refazer
 	_provar.text = "Parar de provar" if heroi.provando == _escolhido else ("Provar de graça" if pode_refazer else "Provar: fora da luta")
@@ -296,6 +299,7 @@ func _dizer_a_build() -> void:
 	_escrever.show()
 	_escrever.disabled = not da
 	_escrever.text = "Apagar e escrever esta" if refaz else ("Escrever (%s)" % TextosDaArvore.pontos(heroi.pontos) if da else ("Sem ponto para gastar" if heroi.pontos == 0 else "Falta subir de nível"))
+	Estilo.caber(_escrever)
 
 
 static func _arma_da_build(a: Dictionary) -> String:

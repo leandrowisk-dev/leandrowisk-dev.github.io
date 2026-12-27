@@ -361,9 +361,18 @@ func dizer_onde(texto: String) -> void:
 		_onde.text = texto
 
 
+## Em tela baixa só cabe uma linha entre o minimapa e os botões: a tarefa toma o lugar do nome.
+func _so_uma_linha() -> void:
+	var baixa: bool = area().size.y < BAIXA and area().size.x > area().size.y
+	var tapa: bool = baixa and _objetivo.text != ""
+	_onde.self_modulate.a = 0.0 if tapa else 1.0
+	_objetivo.position.y = _onde.position.y + (0.0 if baixa else 32.0 * Estilo.letra)
+
+
 func dizer_objetivo(texto: String) -> void:
 	if _objetivo.text != texto:
 		_objetivo.text = texto
+		_so_uma_linha()
 
 
 ## A guerra, enquanto há: uma linha debaixo do objetivo, "" = nada. Sem alarme (trégua), a linha é verde.
@@ -498,6 +507,7 @@ func _arrumar() -> void:
 		l.size = Vector2(420, 30)
 		l.position = Vector2(util.end.x - 24.0 - l.size.x, linha)
 		linha += (32.0 if l == _onde else 29.0) * Estilo.letra
+	_so_uma_linha()
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.24 if not em_pe else 520.0)
 	var larg := minf(util.size.x - 60.0, 700.0)
