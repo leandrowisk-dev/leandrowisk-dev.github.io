@@ -22,7 +22,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 **Depois do 11 (revisto em 2026-12-26 com o Estúdio de Jogos, a pedido do usuário: só o que o jogo precisa mesmo):**
 Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
 1. **Gigante do Ossário:** três desenhos novos; o usuário escolhe, e só então vem o modelo. Depois dele, `ult_ossuary` (efeito aos 0,90 s). Pedido em `gigante-do-ossario/pedido.md`.
-2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Só versões mais leves dos modelos que a prova do jogo mostrar estragados; esperar a lista.
+2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Versões de multidão da Arqueira, do Malhador, do Pastor e do Forcado **aprovadas** (`camponeses/horda.md`); os outros passam com a redução automática do jogo.
 3. **Cavaleiro da Morte:** só conceito, uma prancha do personagem e depois as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). Modelo só com a aprovação do usuário.
 
 **Parado, sem data, tudo guardado:** cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, armaduras a mais; Rolo, Candeia, Relicário; `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`; as outras quatro classes; retoques e ações de trabalho.
