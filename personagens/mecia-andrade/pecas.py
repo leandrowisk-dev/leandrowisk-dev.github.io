@@ -176,6 +176,83 @@ def pele(c, leve, gola):
     out["mao_D"] = out["mao_E"].espelhar(c.ossos)
     return out
 
+def olho_a_palpebra(ob, folga=.0005, raio=.024, passo=.00025):
+    """Só na leve, na malha já montada: o globo tem seis pontos na beira e ficava 4 a 7 mm atrás da pálpebra, um degrau que de perto se lia como
+    canto preto. Cada ponto da beira avança, a passos, enquanto o globo não chegar a `folga` da pele que o cobre. Mexe só no y desses 12 pontos: UV, pesos, índices e
+    normais não mudam, e a pintura (feita sobre a posição antiga) continua no lugar. Chama-se uma vez, depois de montar e antes de exportar. Devolve o avanço em mm."""
+    from collections import Counter
+
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    V = [v.co.copy() for v in me.vertices]
+    viz = [[] for _ in V]
+    for e in me.edges:
+        a, b = e.vertices
+        viz[a].append(b)
+        viz[b].append(a)
+    olho = set()
+    for s in (1, -1):                                         # a calota: das ilhas pequenas à volta do olho, a de centro mais perto (a outra é a sobrancelha)
+        c, visto, perto = Vector((s * X_OLHO, -.133, Z_OLHO)), set(), []
+        for i in (i for i, v in enumerate(V) if (v - c).length < raio):
+            if i in visto:
+                continue
+            ilha, fila = {i}, [i]
+            while fila:
+                for j in viz[fila.pop()]:
+                    if j not in ilha:
+                        ilha.add(j)
+                        fila.append(j)
+            visto |= ilha
+            if len(ilha) <= 20:
+                perto.append(((sum((V[k] for k in ilha), Vector()) / len(ilha) - c).length, sorted(ilha)))
+        olho |= set(min(perto)[1])
+    faces = [p for p in me.polygons if p.vertices[0] in olho]
+    aberta = {i for e, n in Counter(k for p in me.polygons for k in p.edge_keys).items() if n == 1 for i in e}
+    cantos = sorted(aberta & olho)
+    prega = {i for i in aberta - olho if V[i].y > -.1362 and min((V[i] - Vector((s * X_OLHO, -.133, Z_OLHO))).length for s in (1, -1)) < raio}      # fundo da pálpebra virada para dentro: não cobre o globo, é ele que a deve tapar
+    pele = BVHTree.FromPolygons(V, [tuple(p.vertices) for p in me.polygons if p.vertices[0] not in olho and not prega & set(p.vertices)])
+    if len(olho) != 26 or len(cantos) != 12:
+        raise RuntimeError(f"olho da leve: esperava 26 pontos e 12 na beira, achei {len(olho)} e {len(cantos)}")
+    N = [n.vector.copy() for n in me.corner_normals]
+    cod = me.attributes["custom_normal"]
+    velho = np.empty(len(me.loops) * 2, np.int32)
+    cod.data.foreach_get("value", velho)
+    me.calc_loop_triangles()
+    tri = [tuple(t.vertices) for t in me.loop_triangles if t.vertices[0] in olho]
+    frente = Vector((0, 1, 0))
+    W = [v.copy() for v in V]
+    for s in (1, -1):
+        meu = [i for i in cantos if V[i].x * s > 0]
+        T = [t for t in tri if V[t[0]].x * s > 0]
+        raios = [Vector((s * X_OLHO + x, -1., Z_OLHO + z)) for x in np.arange(-.020, .0201, .001) for z in np.arange(-.020, .0201, .001)]
+        globo = lambda: [h[0].y if h[0] else None for h in map(lambda b, o: b.ray_cast(o, frente), [BVHTree.FromPolygons(W, T)] * len(raios), raios)]  # noqa: E731
+        tapa = [h[0].y + folga if h[0] and h[1].y < 0 else -9. for h in (pele.ray_cast(o, frente) for o in raios)]
+        lim = [t if g is None else None if t - folga > g else min(g, t) for g, t in zip(globo(), tapa)]      # só conta onde a pele cobre o globo
+        fura = lambda: any(g is not None and m is not None and g < m - 1e-6 for g, m in zip(globo(), lim))  # noqa: E731
+
+        def avancar(quem):
+            while quem:
+                for i in sorted(quem):
+                    W[i].y -= passo
+                    if V[i].y - W[i].y > .0136 or fura():
+                        W[i].y += passo
+                        quem.discard(i)
+        avancar(set(meu))
+    for i in cantos:
+        me.vertices[i].co.y = W[i].y
+    r = {i: round((V[i].y - W[i].y) * 1000, 1) for i in cantos}
+    me.normals_split_custom_set(N)                            # as normais guardam-se em relação à face: as do olho refazem-se, as outras ficam como estavam
+    cod = me.attributes["custom_normal"]
+    novo = np.empty_like(velho)
+    cod.data.foreach_get("value", novo)
+    fora = np.ones(len(me.loops), bool)
+    fora[[k for p in faces for k in p.loop_indices]] = False
+    novo.reshape(-1, 2)[fora] = velho.reshape(-1, 2)[fora]
+    cod.data.foreach_set("value", novo)
+    me.update()
+    return r
+
 
 def mao(c, leve, base, vale, claro, quei):
     """Do rolo da manga à ponta dos dedos: palma clara, nós, veias, tendões, unha curta, a ponta do polegar e do indicador amarelada das ervas."""

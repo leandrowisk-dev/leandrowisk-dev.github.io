@@ -196,6 +196,8 @@ def gerar(versao, exporta=True, c=None):
     forrar(c, p, versao)
     medida = {k: p.pop(k) for k in ("_pernas", "_tronco")}
     ob, J, inf = MO.montar(c, p, SLUG, versao, PX[versao], DENS, tabela(c.paleta))
+    if versao == "leve":                                     # depois do atlas, para a UV não mudar
+        print("olho até à pálpebra (mm):", PE.olho_a_palpebra(ob), flush=True)
     p.update(medida)
     c.pecas = p
     ruins, quais = uv_ruins(J, PX[versao])

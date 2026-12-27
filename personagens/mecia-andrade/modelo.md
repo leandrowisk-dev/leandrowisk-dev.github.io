@@ -91,7 +91,7 @@ A folga mede-se nos vértices. Cruzando triângulos, parada, a faixa toca o vest
 - **Colheres a 64 px:** duas manchas de 2 a 4 px. Só se leem como colheres de perto.
 - **Passo a 45° e 225°:** o pé de trás empurra a saia e faz uma ponta na barra.
 - **Cabeça a 40° e 25°:** o pescoço dobra sobre si e abre uma prega de 8 junto à gola, só com zoom. A 24°, o máximo das ações, não a procurei com o mesmo zoom.
-- **Leve:** mãos facetadas, com frestas entre dedos no punho fechado, e canto do olho escuro; de perto, use a cheia.
+- **Leve:** mãos facetadas, com frestas entre dedos no punho fechado; de perto, use a cheia. O canto escuro do olho foi corrigido: depois do atlas, `pecas.olho_a_palpebra` avança os 12 pontos da beira dos globos até à pálpebra, sem triângulos a mais; resta um traço fino.
 - **De frente a 42°** a cabeça baixa mostra touca, testa e nariz; os olhos quase não se veem.
 - **Tronco × vestido:** a medida acusa 3 a 6 pontos na axila; a pele ali não existe no ficheiro.
 

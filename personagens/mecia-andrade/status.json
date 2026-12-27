@@ -26,9 +26,15 @@
     },
     "materiais": {
       "inicio": "2026-12-26T22:23:28+00:00",
+      "estado": "concluido",
+      "nota": "Lã escura, linho, ervas e couro",
+      "fim": "2026-12-27T00:20:08+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-27T00:20:08+00:00",
       "estado": "em_andamento",
-      "nota": "Vestido escuro, linho e ervas"
+      "nota": "Parada, andar, alerta e recusa"
     }
   },
-  "atualizado": "2026-12-26T22:23:28+00:00"
+  "atualizado": "2026-12-27T00:20:08+00:00"
 }
