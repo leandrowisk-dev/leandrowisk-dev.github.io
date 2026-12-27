@@ -236,7 +236,12 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	# não estão sós: os de trás ouvem a luta e chegam enquanto ela dura
 	for t in Bando.compor(s, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false):
 		b.por(t, d["c"], true)
-	b.repartir_o_premio(int(Dados.tabela("horda")["campo"]["premio_de"]))
+	var ha_elite := Elites.ha(d["id"], b.forca)
+	if ha_elite:
+		var da_elite := RandomNumberGenerator.new()
+		da_elite.seed = hash(["poderes", d["id"], b.forca, regiao.semente])
+		b.trazer_elite(Elites.sortear(da_elite, b.forca))
+	b.repartir_o_premio(int(Dados.tabela("elites" if ha_elite else "horda")["campo"]["premio_de"]))
 	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
 	b.acorda_a = float(Dados.tabela("horda")["campo"]["acorda_a_m"])
@@ -694,6 +699,7 @@ func _tomar(c: Conquista) -> void:
 	despojos.recolher_o_chao()
 	(frade as Frade).largar_as_trevas()
 	meu.apagar_o_chao()
+	elites.limpar()
 	var x: Dictionary = _m["conquista"]["xp_por_conquista"]
 	_dar_xp(float(c.planta.regra["peso_corrupcao"]) * float(x["valor"]) * (1.0 + float(_m["dificuldade"]["xp_por_forca"]) * c.forca))
 	var ouro := 0.0 if id in heroi.ja_tomou else Precos.da_cidade(float(c.planta.regra["peso_corrupcao"]), c.forca, medida(), heroi)
@@ -920,6 +926,7 @@ func _chegar(id: String) -> void:
 func levar_para(onde: Vector3) -> void:
 	despojos.recolher_o_chao()
 	meu.apagar_o_chao()
+	elites.limpar()
 	horda.esquecer()
 	for b in _todos_os_bandos():
 		if b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO] and b.posto.distance_to(onde) > 24.0:

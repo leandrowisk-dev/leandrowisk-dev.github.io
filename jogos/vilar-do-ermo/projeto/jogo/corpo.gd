@@ -10,6 +10,8 @@ const ANTIGO := "ossada"
 var tipo := ""
 ## Capataz ou chefe: erguido, vira lacaio de elite.
 var elite := false
+## Dá lacaio? O do lobo não: serve para estourar e para a mana.
+var ergue := true
 ## Saiu da Cova antiga (e não da pá).
 var da_cova := false
 ## Quem se ergue daqui vem com mais isto de vida e de dano (grau da Cova).
@@ -33,6 +35,7 @@ static func de(caido: Lutador, o_tipo: String) -> Corpo:
 	c.name = "Corpo"
 	c._caido = caido
 	c.tipo = o_tipo
+	c.ergue = Dados.tabela("rpg")["inimigos"].get(o_tipo, {}).get("ergue", true)
 	c.position = caido.position
 	return c
 

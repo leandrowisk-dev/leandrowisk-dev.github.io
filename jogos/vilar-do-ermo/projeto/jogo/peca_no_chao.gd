@@ -13,7 +13,14 @@ const HALO := Rect2(80, 200, 128, 128)
 static var _malhas: Dictionary = {}
 static var _tinta: StandardMaterial3D
 
+## A queda: a peça salta e assenta, e só então a luz sobe. Quanto dura, em segundos.
+const SALTO_S := 0.45
+const LUZ_S := 0.35
+
 var _luz: MeshInstance3D
+var _foto := Sprite3D.new()
+var _t := 0.0
+var _ensaio := false
 
 
 ## `item` vazio: só a luz (o ensaio do carregamento).
@@ -25,7 +32,8 @@ func _init(raridade: String, item := {}) -> void:
 		_luz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_luz.position.y = -0.42
 		add_child(_luz)
-	var foto := Sprite3D.new()
+	_ensaio = item.is_empty()
+	var foto := _foto
 	foto.texture = Folhas.imagem("itens")
 	foto.region_enabled = true
 	foto.region_rect = Folhas.regiao("itens", FolhaDeCelas.figura(item) if not item.is_empty() else "arma_t0")
@@ -38,8 +46,14 @@ func _init(raridade: String, item := {}) -> void:
 
 
 func _process(delta: float) -> void:
+	_t += delta
+	var f := clampf(_t / SALTO_S, 0.0, 1.0)
+	_foto.position.y = 1.3 * 4.0 * f * (1.0 - f) if not _ensaio else 0.0
 	if _luz:
 		_luz.rotation.y += delta * 0.9
+		var sobe := clampf((_t - SALTO_S * 0.7) / LUZ_S, 0.0, 1.0) if not _ensaio else 1.0
+		var largo := 1.0 + 0.8 * sin(sobe * PI)  # um clarão ao abrir, e assenta
+		_luz.scale = Vector3(largo, maxf(1.0 - pow(1.0 - sobe, 3.0), 0.01), largo)
 
 
 static func tinta() -> StandardMaterial3D:

@@ -4,6 +4,8 @@ extends Palco
 ## as pessoas. Não sabe de grupos, tranqueiras nem vitória: isso é da `Partida` (fase da ponte) ou de
 ## quem cuidar do mundo. Quem herda chama `passo_da_luta(delta)` a cada passo de física.
 
+## Os poderes das elites de bando e o chão que elas marcam.
+var elites := Elites.new(self)
 var _exercito: Dictionary = Dados.tabela("rpg")["exercito"]
 var _do_exercito: Dictionary = Dados.tabela("regras")["exercito"]
 ## O dano de agora vem do estouro, e não da lâmina de um lacaio.
@@ -101,10 +103,10 @@ func _mana_de_efeito(p: Dictionary, de: Comando) -> void:
 ## Um efeito ergue alguém: o que ele acabou de estalar, daqui a pouco, ou o corpo mais perto de quem se ergueu, já.
 func _erguer_de_efeito(p: Dictionary, x: Dictionary, de: Comando) -> void:
 	if p["quem"] == "o_estalado":
-		if not _estalado.is_empty():
+		if not _estalado.is_empty() and _estalado["ergue"]:
 			_a_erguer.append({"falta": float(p["em_s"]), "de": de, "corpo": null, "onde": _estalado["onde"], "vida": 1.0, "elite": _estalado["elite"]})
 		return
-	var corpo := corpo_perto(x["onde"], float(p["raio"]))
+	var corpo := corpo_perto(x["onde"], float(p["raio"]), true)
 	if corpo == null or contas(de.quem) >= de.contas_maximas:
 		return
 	var l := nascer_lacaio(corpo.position, de.quem.global_position, corpo.elite, de.quem) as Lacaio
@@ -141,6 +143,7 @@ func passo_da_luta(delta: float) -> void:
 		c.quem.max_atacantes = maxi(int(_exercito["sem_lacaio"]["atacantes_no_venancio"]), Vez.no_heroi(na_luta_agora)) if sem_exercito() \
 			else Vez.no_heroi(na_luta_agora)
 		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
+	elites.passo(delta)
 	_goles_do_chefe()
 	_contar_corpos_a_mao()
 	_passo_da_terra(delta)
@@ -173,7 +176,7 @@ func _passo_dos_corpos(c: Comando) -> void:
 	for p in c.heroi.registro.valem("muda"):
 		if p["campo"] == "ergue_raio_m":
 			ate = maxf(ate, float(p["valor"]))
-	var corpo := corpo_perto(c.quem.global_position, ate)
+	var corpo := corpo_perto(c.quem.global_position, ate, true)
 	if corpo and c.pode("ergue", float(r["ergue_a_cada_s"] if procissao else s["a_cada_s"]) * espera_vezes()):
 		_ergueu_com = "sozinho"
 		confirmar_lacaio(nascer_lacaio(corpo.position, c.quem.global_position, corpo.elite, c.quem), corpo)
@@ -248,6 +251,8 @@ func receber_campones(c: Lutador) -> void:
 	super(c)
 	if (c as Campones).ficha.get("chefe", false):
 		Eventos.chefe_chegou.emit(c)
+	elif not (c as Campones).poderes.is_empty():
+		Eventos.elite_chegou.emit(c)
 
 
 # --- exército ---
@@ -260,11 +265,13 @@ func definir_contas(n: int) -> void:
 func queda_na_vila(c: Lutador) -> void:
 	quedas += 1
 	camponeses.erase(c)
+	elites.caiu(c as Campones)
 	# quem ergueu o lacaio é quem recebe
 	var de := comando_de(c.ultimo_golpe_de if is_instance_valid(c.ultimo_golpe_de) else null)
 	c.caiu_por = de
-	de.heroi.registro.aconteceu("inimigo_caiu", {"com": "golpe" if c.ultimo_com == "golpe_em_volta" else c.ultimo_com, "alvo": c, "onde": c.global_position, "estava": c.estava_ao_cair}.merged({"dano": _dano_do_estouro} if c.ultimo_com == "estalar" else {}))
 	de.trevas.caiu_um()
+	if de.cabe_no_golpe("ao_abater", 1.0) > 0.0:  # vinte quedas num golpe não disparam vinte efeitos
+		de.heroi.registro.aconteceu("inimigo_caiu", {"com": "golpe" if c.ultimo_com == "golpe_em_volta" else c.ultimo_com, "alvo": c, "onde": c.global_position, "estava": c.estava_ao_cair}.merged({"dano": _dano_do_estouro} if c.ultimo_com == "estalar" else {}))
 	if c.ardia_com > 0 and de.heroi.cheio("lume_que_dura"):
 		_passar_o_lume(c, c.ardia_com, float(Arvore.item("lume_que_dura")["efeito"]["no_ultimo"]["raio_m"]), de)
 	if de.quem.vivo() and not c.sem_premio:
@@ -508,7 +515,7 @@ func estalar_corpo(regra: Dictionary, de: Lutador = null) -> int:
 	if corpo == null:
 		return 0
 	var onde := corpo.global_position
-	_estalado = {"onde": Vector3(onde.x, 0, onde.z), "elite": corpo.elite, "raio": raio}
+	_estalado = {"onde": Vector3(onde.x, 0, onde.z), "elite": corpo.elite, "ergue": corpo.ergue, "raio": raio}
 	corpo.afundar(0.1)
 	corpo_gasto(com.quem)
 	Eventos.lacaio_estourou.emit(onde, raio)
@@ -611,7 +618,7 @@ func erguer_cortejo(regra: Dictionary, de: Lutador = null) -> void:
 	for corpo: Corpo in corpos.duplicate():
 		if ergueu >= int(regra.get("corpos_maximos", 99)):
 			break
-		if not corpo.usavel() or corpo.global_position.distance_to(onde) > float(regra["raio"]):
+		if not corpo.usavel() or not corpo.ergue or corpo.global_position.distance_to(onde) > float(regra["raio"]):
 			continue
 		if contas(c.quem) >= c.contas_maximas + int(regra["extras_maximos"]) and not tem_emprestado(c.quem):
 			break

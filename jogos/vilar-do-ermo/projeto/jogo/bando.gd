@@ -31,6 +31,8 @@ var espalha := Vector2.ZERO
 ## Evento repetido cedo demais ensina menos.
 var xp_vezes := 1.0
 var voz: Campones
+## O que o bando ainda deve pelos que já caíram; `fim` = caiu o último. Quem paga são os `Despojos`.
+var conta := {"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}
 var _r: Dictionary = Dados.tabela("mundo")["conquista"]["bando"]
 var _porta: Dictionary = Dados.tabela("mundo")["conquista"]["reforco_de_porta"]
 ## Quem ainda vai entrar por uma porta (índice em `membros`).
@@ -257,11 +259,31 @@ func formar(gente: Array[Dictionary], sorte: RandomNumberGenerator) -> void:
 		membros[-1]["papel"] = papel
 
 
+## Um deles passa a mandar, com estes poderes; os outros herdam-nos fracos, um em cada tantos.
+func trazer_elite(poderes: Array[String]) -> void:
+	var quem := -1
+	for papel: String in Dados.tabela("elites")["chefia"]["papeis"]:
+		for i in membros.size():
+			if quem < 0 and membros[i].get("papel", "") == papel and membros[i]["tipo"] not in especiais() and membros[i]["tipo"] != "capataz":
+				quem = i
+	if quem < 0:
+		return
+	membros[quem]["elite"] = poderes
+	var n := 0
+	for i in membros.size():
+		if i == quem or membros[i]["tipo"] == "capataz":
+			continue
+		n += 1
+		membros[i]["sequito"] = poderes.filter(func(p: String) -> bool:
+			var s: Dictionary = Dados.tabela("elites")["poderes"][p].get("sequito", {})
+			return not s.is_empty() and n % int(s["um_em"]) == 0)
+
+
 ## Mais gente, o mesmo prêmio: os comuns valem juntos o que valiam `quantos`.
 func repartir_o_premio(quantos: int) -> void:
-	var comuns := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] != "capataz").size()
+	var comuns := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] != "capataz" and not m.has("elite")).size()
 	for m in membros:
-		if m["tipo"] != "capataz":
+		if m["tipo"] != "capataz" and not m.has("elite"):
 			m["premio_vezes"] = minf(quantos / float(maxi(comuns, 1)), 1.0)
 
 
@@ -446,7 +468,11 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	c.set_meta("lugar_no_bando", i)
 	c.sem_premio = m.get("sem_premio", false)
 	c.premio_vezes = float(m.get("premio_vezes", 1.0))
+	c.conta = conta
 	c.xp_vezes = float(m.get("xp_vezes", 1.0)) * xp_vezes
+	if m.has("elite"):
+		c.virar_elite(m["elite"])
+	c.sequito_de.assign(m.get("sequito", []))
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)
 	c.caiu.connect(_caiu)
@@ -490,6 +516,7 @@ func dormir_de_novo() -> void:
 
 ## Morte do Venâncio: o quarteirão inteiro volta.
 func repovoar() -> void:
+	conta.merge({"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}, true)
 	fase = Fase.LONGE
 	dormir_de_novo()
 	for m in membros:
@@ -725,6 +752,7 @@ func _caiu(quem: Lutador) -> void:
 	perceber(true)  # caiu do primeiro tiro: os outros viram
 	if restam() == 0:
 		fase = Fase.VENCIDO
+		conta["fim"] = true
 		vencido.emit(self)
 
 

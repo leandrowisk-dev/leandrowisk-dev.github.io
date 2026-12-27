@@ -31,6 +31,7 @@ var _alvo_da_ordem := MeshInstance3D.new()
 var _praca := MeshInstance3D.new()
 var _gritos: Array[MeshInstance3D] = []
 var _faixa := FaixaNoChao.new()
+var _das_elites := ElitesAVista.new()
 var _frasco := Frasco.new(Classe.atual())
 ## Um para o Venâncio e os outros em rodízio para os lacaios: cada um à mostra é um desenho a mais.
 var _rastros: Array[Rastro] = []
@@ -66,6 +67,13 @@ func _ready() -> void:
 		_avisos.append(a)
 		add_child(a)
 	add_child(_faixa)
+	add_child(_das_elites)
+	Eventos.area_rebentou.connect(func(onde: Vector3, raio: float) -> void:
+		_soltar("pira", onde + Vector3(0, 0.4, 0))
+		_soltar("terra", onde + Vector3(0, 0.3, 0))
+		_abrir_onda(onde, raio, 0.3, Color(1.0, 0.5, 0.2))
+		camera.tremer(float(_r["tremor_estalo"])))
+	Eventos.muro_subiu.connect(func(onde: Vector3) -> void: _soltar("terra", onde + Vector3(0, 0.2, 0)))
 	for i in 5:
 		var r := Rastro.new()
 		_rastros.append(r)
@@ -195,6 +203,7 @@ func ensaiar(quem: Campones) -> void:
 	_voar(onde, 1, MANA)
 	quem.ator.malhas[0].material_overlay = _clarao
 	_elementos.ensaiar(onde)
+	_das_elites.ensaiar(onde)
 	_frasco.position = onde + Vector3(0, 1.0, 0)
 	_frasco.show()
 	for heroi: bool in [true, false]:
@@ -217,6 +226,7 @@ func descansar() -> void:
 	for r in _rastros:
 		r.parar()
 	_elementos.descansar()
+	_das_elites.descansar()
 	for no: Node3D in get_children():
 		no.hide()
 		if no.has_meta("passageiro"):

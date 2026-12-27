@@ -9,6 +9,7 @@ const NOME_ESPERA_S := 4.0
 
 var partida: Jornada
 var camera := CameraJogo.new()
+var _conta_em := 0.0
 var hud := Hud.new()
 var controle := Controle.new()
 var efeitos := Efeitos.new()
@@ -632,6 +633,7 @@ func _process(delta: float) -> void:
 		return
 	if fase != Fase.JOGANDO:
 		return
+	_contar_a_volta(delta)
 	_salvo_ha += delta
 	if _salvo_ha >= float(_regra_salvar["a_cada_s"]) and partida.pode_guardar():
 		_guardar()
@@ -858,7 +860,7 @@ func por_corpo_a_frente() -> void:
 
 
 func corpo_ao_alcance() -> bool:
-	return pode_andar() and partida.corpo_perto(partida.frade.position, float(Dados.tabela("regras")["erguer"]["sozinho"]["raio_m"])) != null
+	return pode_andar() and partida.corpo_perto(partida.frade.position, float(Dados.tabela("regras")["erguer"]["sozinho"]["raio_m"]), true) != null
 
 
 func pode_andar() -> bool:
@@ -1451,10 +1453,23 @@ func montar_pior_quadro(lugar := "pedralva", vivos := 40) -> void:
 		_boneco(tipo, o + Vector3(-4.6 + 1.1 * (i % 9) + 0.5 * (i / 9 % 2), 0, -2.4 - 1.25 * floorf(i / 9.0))).olhar_para(o)
 
 
+## Quantos lutam à volta dele, para a câmera abrir o quadro.
+func _contar_a_volta(delta: float) -> void:
+	_conta_em -= delta
+	if _conta_em > 0.0:
+		return
+	_conta_em = 0.25
+	var ate := float(Dados.tabela("regras")["camera"]["horda"]["conta_a_m"])
+	camera.contar_a_volta(partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(partida.frade) <= ate).size())
+
+
 ## "o Cepo" é um só: "O Cepo". Gente repetida tem só o ofício: "Um forcado", "Uma arqueira".
 static func _quem_foi(nome: String) -> String:
 	if nome == "" or nome.begins_with("o ") or nome.begins_with("a "):
 		return nome.left(1).to_upper() + nome.substr(1)
+	for p: Dictionary in (Dados.tabela("elites")["poderes"] as Dictionary).values():
+		if nome.contains(" " + String(p["de"])):  # "Lenhador das Brasas" já é um nome
+			return nome
 	return ("Uma " if nome.ends_with("a") else "Um ") + nome.to_lower()
 
 

@@ -85,7 +85,7 @@
     "restolha": {"base": "restolha", "fatia": 2, "xp": 6, "desde_forca": 0, "elite": false},
     "ajudante": {"base": "ajudante", "fatia": 2, "xp": 4, "desde_forca": 0, "elite": false},
     "vizinha": {"base": "vizinha", "fatia": 2, "xp": 2, "desde_forca": 0, "elite": false},
-    "lobo": {"base": "lobo", "fatia": 2, "xp": 5, "desde_forca": 0, "elite": false},
+    "lobo": {"base": "lobo", "fatia": 2, "xp": 5, "ergue": false, "desde_forca": 0, "elite": false},
     "domingos": {"base": "domingos", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "desde_forca": 1},
     "vara": {"base": "vara", "fatia": 2, "xp": 12, "desde_forca": 1, "elite": false},
     "garca": {"base": "garca", "fatia": 2, "xp": 12, "desde_forca": 2, "elite": false},

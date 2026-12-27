@@ -37,6 +37,8 @@ var _da_passagem: Dictionary = {}
 var _grade := AStarGrid2D.new()
 var _grossa: AStarGrid2D
 var _lembrados: Dictionary = {}
+## Paliçadas de agora, por número: {pontos, raio}. Param o passo, mas o caminho não conta com elas: duram pouco e contornam-se.
+var estacas: Dictionary = {}
 
 
 ## `tam` = largura (x) e profundidade (avanço) em metros; o mundo vai de (0, 0) a (tam.x, -tam.y).
@@ -191,7 +193,10 @@ func livre(onde: Vector3, raio := 0.35) -> bool:
 
 ## Leva o passo de `de` para `ate` a um lugar permitido; quem encosta na parede escorrega por ela.
 func limitar(de: Vector3, ate: Vector3, raio: float) -> Vector3:
-	var p := _dentro_da_borda(Vector2(ate.x, ate.z))
+	var quer := Vector2(ate.x, ate.z)
+	if not estacas.is_empty():
+		quer = _fora_das_estacas(quer, raio)
+	var p := _dentro_da_borda(quer)
 	for volta in 5:
 		var i := _mais_fundo(p, raio)
 		if i < 0:
@@ -356,6 +361,17 @@ func _mais_fundo(p: Vector2, raio: float) -> int:
 			menor = d
 			pior = i
 	return pior
+
+
+## Empurra para fora da estaca em que entrou. Entre duas, fica do lado de onde vinha: o vão é mais estreito do que uma pessoa.
+func _fora_das_estacas(p: Vector2, raio: float) -> Vector2:
+	for m: Dictionary in estacas.values():
+		for q: Vector3 in m["pontos"]:
+			var d := p - Vector2(q.x, q.z)
+			var falta := float(m["raio"]) + raio - d.length()
+			if falta > 0.0:
+				p += (d.normalized() if d.length() > 0.01 else Vector2.RIGHT) * falta
+	return p
 
 
 func _aberta(i: int) -> bool:
