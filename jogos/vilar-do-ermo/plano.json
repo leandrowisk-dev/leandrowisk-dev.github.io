@@ -84,23 +84,23 @@
  "ordem": [
   {
    "nome": "Lendários no vale",
-   "estado": "em_andamento",
-   "texto": "Os poderes lendários passam a aparecer cedo."
+   "estado": "concluido",
+   "texto": "Os poderes lendários aparecem cedo e podem ser gravados nas suas peças."
   },
   {
    "nome": "Golpe que limpa",
-   "estado": "pendente",
-   "texto": "Seu ataque derruba o grupo e os corpos viram explosão. Sai a guerra de cidades. Três lugares para salvar o herói e um código de cópia."
+   "estado": "concluido",
+   "texto": "Seu ataque derruba o grupo e os corpos viram explosão. Vilas viram fortalezas. Todas as telas refeitas, três heróis e um código de cópia."
   },
   {
    "nome": "Hordas",
-   "estado": "pendente",
-   "texto": "Bandos no jeito do Diablo 4, elites com poderes, itens que brilham e tocam ao cair."
+   "estado": "em_andamento",
+   "texto": "Bandos de 24 e 40 já no jogo. Agora: prêmios por bando, elites com poderes, itens que brilham e tocam ao cair."
   },
   {
-   "nome": "Árvore livre e telas novas",
+   "nome": "Árvore livre",
    "estado": "pendente",
-   "texto": "Você monta a sua build. Todas as telas refeitas, minimapa e a Varinha."
+   "texto": "77 escolhas para você montar a sua build, e a Varinha."
   },
   {
    "nome": "Jogo sem fim",
@@ -144,10 +144,5 @@
    "nome": "A maior parte dos eventos planejados espera.",
    "texto": "Poucos e bons agora; os outros viram variações deles."
   }
- ],
- "amostra": {
-  "titulo": "Amostra das hordas",
-  "texto": "Uma praça para experimentar a luta contra 24, 40 ou 60 inimigos. Vire o celular de lado. O canto da tela mostra se está rodando liso.",
-  "pasta": "horda/web"
- }
+ ]
 }

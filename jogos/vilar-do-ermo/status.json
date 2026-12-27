@@ -12,9 +12,9 @@
       "fim": "2026-12-27T00:16:02+00:00"
     },
     "programador": {
-      "inicio": "2026-12-27T08:52:38+00:00",
+      "inicio": "2026-12-27T10:49:31+00:00",
       "estado": "em_andamento",
-      "nota": "Luta mais leve de desenhar já no jogo; agora entram os bandos de 24 e 40 e os inimigos novos"
+      "nota": "Hordas de 24 e 40 já no jogo; agora prêmios por bando e inimigos de elite"
     },
     "combate": {
       "inicio": "2026-12-27T00:25:38+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T08:52:38+00:00"
+  "atualizado": "2026-12-27T10:49:31+00:00"
 }
