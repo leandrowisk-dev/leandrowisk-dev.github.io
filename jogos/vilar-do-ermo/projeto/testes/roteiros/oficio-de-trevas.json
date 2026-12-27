@@ -2,7 +2,7 @@
   {"t": 0.4, "tocar": "Começar"},
   {"t": 0.6, "chamar": "dar_niveis", "com": [5]},
   {"chamar": "escrever_nos", "com": [["oficio_de_trevas"]]},
-  {"espera": 0.2, "chamar": "ir_para_quarteirao", "com": ["casal_do_souto", 0]},
+  {"chamar": "sem_encontros"},
   {"chamar": "dar_exercito", "com": [5]},
   {"espera": 1.5, "chamar": "montar_roda", "com": [8, 5]},
   {"espera": 0.4, "foto": "1-pronta"},
