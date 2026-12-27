@@ -89,10 +89,22 @@ Quem depende de quem em `jogo/`:
 - **Ondas** (`ondas`): sem portas por perto, quem falta entra 6 de cada vez, a 12,5 m, cada onda 110° para o lado da anterior.
 - **Gente do mato** (`mato`): fora da estrada, 6,5 s a andar sem luta e o mato mexe; 1 s depois vêm 6 a 8, da frente. Não vem com pouca vida, perto da base, de um bando ou de um prêmio por pegar.
 - **A vez** (`vez`): quantos batem no herói ao mesmo tempo cresce devagar com os vivos (4, 5, 6, 8). Mais: no máximo 2 golpes grandes e 2 atiradores.
-- **O prêmio não cresce com a gente:** `Bando.repartir_o_premio(n)`; o enxame das vilas, o Transbordo e a Fome também contam por `premio_vezes`.
+- **O prêmio não cresce com a gente:** `Bando.repartir_o_premio(n)`; o enxame das vilas, o Transbordo e a Fome também contam por `premio_vezes`. A parte `premio.no_fim` (experiência, ouro, peça) fica na `conta` do bando, que os seus `Campones` partilham, e `Despojos._fechar_a_conta` paga-a na última queda. Elite, Capataz e chefe pagam à parte. O resto da divisão da experiência guarda-se em `Heroi`: nada se perde a arredondar.
+- **Teto por golpe** (`combate.json`, `por_golpe`; `Comando.cabe_no_golpe(o_que, quanto, de)`): mana, vida roubada e efeitos "ao abater". A conta abre em cada golpe e fecha após `janela_s`. Fonte nova de mana ou vida por golpe passa por aqui.
+- **Corpo que não se ergue:** `"ergue": false` na ficha do inimigo (`rpg.json`; hoje, o lobo). `Palco.corpo_perto(..., true)` procura só os que se erguem.
+- **Câmera** (`regras.json`, `camera.horda`): com 24 a lutar em volta afasta-se 13%, sobe 3 graus e põe-no a meio da tela, em 2,5 s; volta abaixo de 14. No celular, de 108 lugares à volta dele, os fora da tela ou atrás de botão passam de 17 para 5. `horda/fotos/camera-antes-depois.jpg`.
 - **Rezadeira** (`jeito_rezadeira.gd`, da força 2 em diante): atrás dos seus; com feridos por perto cura-os, senão solta um lacaio. As duas rezas têm roda no chão e param com qualquer dano. **Capataz** (`jeito_capataz.gd`): manda de trás; se cai, os que o ouviam param um instante.
 - **Sinais:** `onda_entrou`, `mato_mexeu`, `cura_anunciada`, `curou`, `bando_sem_mando`.
 - **Medir:** `testes/medir_horda.tscn` com `-- --custo`, `-- --alvos`, ou nada (tempo até haver luta fora da estrada). Robô: `prova("horda", posto, teto, quantos bandos)`, `prova("com_conquistas", n)`, `montar_pior_quadro(lugar, vivos)`; fotos no roteiro `hordas`.
+
+### Elites de bando (`elites.json`; `jogo/elites.gd`, `arte/elites_a_vista.gd`)
+- `Elites.ha(posto, força)` e `sortear` saem do nome do posto: o mesmo bando traz sempre a mesma. Quem a põe é `Bando.trazer_elite`; quem muda os números, `Campones.virar_elite(poderes)`. Continua na multidão, maior: não pede corpo inteiro.
+- `Elites` (é da `Luta`) guarda o que está no chão: `areas` (brasa, estouro) e `muros`, que o terreno trata como parede (`TerrenoMundo.estacas`). `limpar()` ao mudar de lugar ou acabar a luta. O laço reparte dentro de `Campones._medir`.
+- **Poder novo:** uma entrada em `poderes` com `de` (o nome), `primeiro_s`, `recarga_s`; um ramo em `Elites._usar`; a frase em `conselhos.gd`. `sequito` = a versão dos seus.
+- Nome e vida por cima: `numeros.gd`. Só a mais perto mostra o nome, e nunca por cima de uma frase do jogo (`tapado`).
+- **Sinais:** `elite_chegou`, `area_anunciada`, `area_rebentou`, `areas_apagadas`, `muro_anunciado`, `muro_subiu`, `elo_mudou`.
+- **Ver:** `prova("elite", "brasa,muro", receita, tipo)`, `prova("elite_cai")`, `prova("pecas_no_chao")` (uma de cada raridade); roteiro `elites`.
+- **A queda por raridade:** a luz está em `PecaNoChao.LUZ`, o som em `SonsDoJogo.DA_QUEDA`; a Lendária no chão fica no minimapa.
 
 ## Dados
 `classes/necromante.json` (tudo da classe), `armas.json` (golpe por tipo de arma), `combate.json` (a conta), `efeitos.json` (vocabulário dos efeitos),
@@ -558,6 +570,10 @@ Covas: o iniciante acerta em 8 de 20.
 - **Com a gente comum em multidão (hordas, bloco 1), na placa, 320 x 148:** Moinho com 14 vivos, 7 lacaios e 15 corpos **96 desenhos e 153 mil triângulos** (eram 114 e 242 mil); Pedralva 96 e 128 mil (114 e 219 mil); só o exército 66 a 71 e 67 a 71 mil.
   O resto é o exército, os chefes e as elites, de corpo inteiro. Vídeo 104,5 MB na pior luta com o Venâncio cheio; nenhum programa montado durante o jogo. Página 47,3 MB (com a cena de medir): as poses assadas somam 1,25 MB e quase não se comprimem, cerca de 0,25 por modelo.
 - **Com as hordas (bloco 2), na placa:** Pedralva com 7 lacaios e 16 corpos, **24 vivos: 101 desenhos e 153 mil triângulos; 40 vivos: 111 e 209 mil**. Moinho com 40: 104 e 206 mil. Nenhum programa montado, em 60 trechos de jogo a sério. **Vídeo 121,8 MB** (eram 104,5; teto 125): é agora o limite mais apertado, e cada modelo de corpo inteiro ou de multidão pede perto de 2 MB.
+- **Vídeo, depois do bloco 3** (pior luta, Venâncio cheio; contador da Godot): **118,6 MB** na janela pequena de sempre (eram 121,8) e **157,0** numa tela de celular de 844 x 390 a 2 pontos, com 34 de letras a 27. A janela pequena escondia metade do peso das letras: medir também com `LARGO=844 ALTO=390 PONTOS=2` à frente do comando. O contador **não inclui o mapa de sombra**. Duas poupanças:
+  - **Sombra: 24 MB.** A Godot na web usa um mapa de 4096 (32 MB), também no celular: só o aplicativo recebe o menor. Com 2048 (`project.godot`) não se distingue a 3 vezes de zoom (`horda/fotos/sombra-4096-e-2048.jpg`).
+  - **Letras:** cada tamanho, por fonte e por contorno, ocupa uma folha inteira na placa, de 0,1 a 1 MB. Eram 23 tamanhos só nos títulos; agora são oito (`Estilo.DEGRAUS`), e o que se pede vai ao mais perto. **Texto novo:** `rotulo`, `por_letra` ou `corpo`; em desenho à mão, um dos oito, com contorno 8.
+  `medir_primeiro_uso.py --so memoria` lista as imagens que estão na placa por tamanho, e as folhas de letras.
 - **Página 46,2 MB**, com os nove novos: poses mais leves pouparam 0,85 MB e as imagens grandes do Relicário, que iam sem perda, perto de 3 MB (`interface/pecas/*.jpg.import`; a chapa ficou sem perda, porque o grão se perdia).
 - Um golpe em 40 pessoas, no computador: Sopro (apanha 25) 2,7 a 3,1 ms, Ofício 3,5, 25 quedas de uma vez 4,3 a 4,7. O Estalar está em `medir_golpe.tscn`: até aqui só a primeira das doze vezes estourava, por causa do limite por segundo.
 - **Regras por passo, sem placa, no computador:** 1,2 ms com 14 vivos, 1,6 com 24, 2,4 com 40, 3,4 com 60.
