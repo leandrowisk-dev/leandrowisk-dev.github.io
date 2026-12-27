@@ -1,6 +1,6 @@
 # Cavaleiro da Morte: ações (postura de uma mão)
 
-`acoes/cavaleiro_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 9 clipes. Serve a versão cheia e a leve: os nomes dos ossos são os mesmos. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) `resumo.jpg` e `morte_final.jpg` (o último quadro, de 45°, 0° e 135°).
+`acoes/cavaleiro_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 9 clipes. Serve a versão cheia e a leve: os nomes dos ossos são os mesmos. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°), `resumo.jpg`, `espada_grande.jpg` (os três impactos a 0°, 45° e 180°, o parado e o fim da morte) e `morte_final.jpg` (o último quadro, de 45°, 0° e 135°).
 
 | Ação | Quadros | Segundos | Ciclo | Velocidade | Efeito | Cancela a partir de |
 |---|---|---|---|---|---|---|
@@ -16,13 +16,22 @@
 
 Quadro q = (q - 1) / 30 s. As que não são ciclo saem do quadro 1 do `idle-loop` e voltam a ele, já com a velocidade dele.
 
-- **`attack_1`**: de cima à direita para baixo à esquerda. **`attack_2`**: revés, da esquerda para a direita, à altura do peito. **`attack_3`**: passo com o direito e pancada de cima, com o ombro e o corpo todo atrás da lâmina.
-- **Alcance da ponta da espada, contado da raiz**: 1,6 m no `attack_1`; 1,4 m à frente e 1,7 m ao lado no `attack_2`; 1,9 m no `attack_3`.
+- **`attack_1`**: de cima à direita para baixo à esquerda. **`attack_2`**: revés, da esquerda para a direita, à altura do peito. **`attack_3`**: passo com o direito e pancada de cima, com o corpo todo atrás da lâmina: a ponta bate no chão aos 0,53 e é arrancada com as costas.
+- **Alcance da ponta da espada, contado da raiz**: 1,8 m à frente no `attack_1`; 1,7 m à frente e 1,8 m ao lado no `attack_2`; 2,1 m no `attack_3`. Com a maça, cerca de 0,5 m menos.
+- **Peso**: a anca e os ombros saem primeiro e a mão vem atrasada; acelera em 3 ou 4 quadros; depois a massa puxa o tronco, um pé trava e a recuperação é pelas pernas e pelas costas.
 - **`death`**: golpe 0,00; joelho direito 0,70; joelho esquerdo 0,85; endireita-se até 1,43; **a brasa apaga aos 1,60** (é o jogo que a apaga: material de emissão, não é osso); ombro no chão 2,23; parado a partir de 2,60. Tomba para o ombro direito e roda 50° para a esquerda dele, para a face do crânio ficar para cima e para a câmera. A anca acaba 0,5 m à direita da raiz; a cabeça, 1,05 m à direita e 0,25 m à frente.
 - Durações: 0,95 s não cabe em quadros inteiros. `attack_1` e `attack_2` têm 0,967 s, com o efeito nos 0,25 s certos.
 
-## Espada das prévias
-É um boneco com as medidas do desenho (1,12 m), só para ver e medir. **Não está em nenhum .glb.** Encaixe usado, para as armas a sério: filha de `mixamorig:RightHand`, em (-0,048; 0,080; 0), cabo ao longo de +Z (para o polegar) e o **fio virado para os nós dos dedos (+Y da mão)**. Com o fio noutra direção, os golpes batem de chapa.
+## Armas
+Provado com as armas de `armas.json`: espada ou maça em `mixamorig:RightHand`, escudo em `mixamorig:LeftForeArm`. Os mesmos clipes servem às duas. O escudo fica em guarda, à esquerda e à frente, abaixo do crânio.
+
+| Golpe, no impacto | Fio e sentido do corte (0° = fio, 90° = chapa) | Ponta |
+|---|---|---|
+| `attack_1` (0,25) | 12° | 40 m/s |
+| `attack_2` (0,25) | 12° (antes, 88°) | 22 m/s |
+| `attack_3` (0,45) | 7° | 31 m/s |
+
+Sem escudo, o braço esquerdo mantém a guarda.
 
 ## Ossos soltos
 Já vêm gravados com atraso: `sec_ombro_E1/E2`, `sec_ombro_D1/D2` (seguem 35% e 80% do braço; no fim da `death` a esquerda segue 70% e 80%, para se deitar), `sec_manta_1` com `_E1`, `_E2`, `_D1`, `_D2`, `sec_crina_1` e `_2` (acompanha a manta) e `sec_topete`. O jogo não precisa de física. Se a quiser só na manta e na crina, tocar os clipes sem as faixas desses ossos (as ombreiras ficam sempre gravadas):
@@ -50,16 +59,18 @@ python3 personagens/cavaleiro-da-morte/animar.py juntar               # mete as 
 
 ## Medido
 - Ciclos fecham a 0,00° em todos os ossos. Início e fim das outras: 0,04° do parado, no máximo.
-- Pés: nunca abaixo do chão. Deslize no apoio: correr 0,9 mm por quadro; andar 1,0 mm, com 4,5 mm num quadro por passo, quando a sola assenta.
-- Punho direito, em todas: dobra de -19° a 43°, desvio de -24° a 44°.
-- Espada: 10 cm ou mais do corpo nos três golpes, 6 cm na queda.
+- Pés: nunca abaixo do chão. Deslize no apoio: correr 0,9 mm por quadro; andar 1,0 mm, com 4,5 mm num quadro por passo, quando a sola assenta; até 7 mm num quadro ao pousar o passo de travagem dos golpes.
+- Punho direito, em todas: dobra de -34° a 45°, desvio de -20° a 43°.
+- Espada e maça sem tocar no corpo em nenhum quadro das nove. Menor folga da espada: parado 33 mm, andar 24, correr 73, `attack_1` 14 (coxa esquerda, ao travar), `attack_2` 26, `attack_3` 13 (coxa direita, ao arrancar a ponta), `dash` 39, `hit` 39, `death` 29. A maça tem mais.
+- Escudo sem tocar no corpo nem na arma em todas menos a `death`: 28 mm ou mais do corpo (`attack_1`), 8 cm ou mais da espada.
 - `dash`: pé direito desliza 2 mm ao empurrar o chão; o esquerdo, 3 mm.
-- `death`, último quadro: anca a 6 mm do chão; coxa, ombro, mão direita, cabeça, mão esquerda e pés encostados; manta e crina a 4 mm, nunca abaixo do chão. O antebraço direito não toca nas pernas.
+- `death`, último quadro: anca a 6 mm do chão; coxa, ombro, mão direita, cabeça, mão esquerda e pés encostados; espada a 3 mm e escudo a 4 mm; manta e crina nunca abaixo do chão. O antebraço direito não toca nas pernas.
 
 ## Limites
-- Nos golpes a crina já não sobe acima da crista. Uns fios da raiz ainda roçam a ombreira esquerda (até 6 faces). A manta toca o braço esquerdo em 4 quadros do `dash`.
-- `death`: na queda (2,0 a 2,2 s) o pé direito arrasta até 10 cm por quadro, porque o corpo roda. Deitado, a manta passa por cima do braço esquerdo e pousa ao longo da anca, não por cima dela, e atravessa um pouco o braço e a anca; a crina atravessa a ombreira esquerda por trás. Não se vê de 0° nem de 45°.
+- Nos golpes a crina já não sobe acima da crista. Uns fios da raiz ainda roçam a ombreira e o braço esquerdos (até 4 faces). De joelhos, na `death`, a manta atravessa os pés e as canelas, por trás.
+- `death`, queda (2,0 a 2,2 s): o pé direito arrasta até 10 cm por quadro, porque o corpo roda; a manta e o escudo cruzam-se no ar (0,3 s) e a beira do escudo entra até 12 mm no chão ao bater.
+- `death`, deitado: o escudo fica atrás das costas, inclinado sobre o antebraço, com a manta por cima. As pontas da manta ficam 5 a 10 cm acima do chão. A manta atravessa um pouco o braço e a anca, e a crina a ombreira esquerda, por trás. **Com a maça, a cabeça dela afunda 3 cm no chão**: a pose é a da espada.
 - De trás, a espada fica fina no parado e some atrás do corpo no fim do `attack_3`.
 
 ## Falta
-Postura de duas mãos (`_2h`), lança, escudo (`block-loop`, `block_hit`), `order`, `raise`, `stomp`, `bolt`, `drink`, e afinar as pegas com as armas aprovadas.
+Postura de duas mãos (`_2h`), lança, bloqueio (`block-loop`, `block_hit`), `order`, `raise`, `stomp`, `bolt`, `drink`.

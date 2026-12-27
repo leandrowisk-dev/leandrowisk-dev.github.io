@@ -1,10 +1,10 @@
-// Folhas de quadros e GIFs do Cavaleiro da Morte num Chrome sem janela (three.js): o .glb vestido, as ações de outro .glb e uma espada
-// de prova feita aqui, pelas medidas de conceitos/armas.py (não é a arma do jogo).
+// Folhas de quadros e GIFs do Cavaleiro da Morte num Chrome sem janela (three.js): o .glb vestido, as ações de outro .glb e as
+// armas do jogo, pelos encaixes de armas.json.
 //   THREE_DIR=<pasta do pacote three> NODE_PATH=<onde está o playwright> node previa.js folha <corpo.glb> <acoes.glb> <saida.jpg> [opções]
 //   ... node previa.js gif <corpo.glb> <acoes.glb> <saida.gif> [opções]
 // opções: cenas=attack_1:1,4,8.5;death:20 (uma linha por vista e ação; quadros podem ser fracionários)   vistas=0/42,45/10 (azimute/altura; 0 = de frente,
 //         90 = da esquerda dele)  lado=300x320  col=8  alvo=x,y,z (Blender) ou osso (Head, RightForeArm...)  alt=2.7 (metros de alto; lente do jogo: 32 graus a 14 m)
-//         passo=1 (gif)  anda=0.6 (o chão corre)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  arma=nao  nota=nao  legenda=...
+//         passo=1 (gif)  anda=0.6 (o chão corre)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  armas=espada,escudo (ou maca,escudo; nao)  versao=cheia (ou leve; só as armas)  nota=nao  legenda=...
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const HTML = `<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
@@ -26,22 +26,11 @@ g2.fillStyle = '#5c564d'; g2.fillRect(0, 0, 128, 128); g2.fillStyle = '#524c44';
 const tx = new THREE.CanvasTexture(xad); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(20, 20); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({map: tx, roughness: 1})); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; s.add(chao);
 const clips = {}, osso = {}; let cena, mx; const V = new THREE.Vector3();
-function espada() {
-  const g = new THREE.Group(), M = (c, m, a) => new THREE.MeshStandardMaterial({color: c, metalness: m, roughness: a}), poe = (geo, m, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
-  const f = new THREE.Shape(); [[-.026, .08], [-.046, .104], [-.045, .25], [-.042, .6], [-.0385, .84], [-.030, .905], [-.017, .95], [0, .985], [.017, .95], [.030, .905], [.0385, .84], [.042, .6], [.045, .25], [.046, .104], [.026, .08]].forEach(([x, y], i) => i ? f.lineTo(x, y) : f.moveTo(x, y));
-  const l = new THREE.ExtrudeGeometry(f, {depth: .004, bevelEnabled: true, bevelThickness: .0045, bevelSize: .0001, bevelSegments: 1}); l.translate(0, 0, -.002); l.rotateX(Math.PI / 2); l.scale(1, 1, 1);   // Y do desenho -> +Z da arma
-  poe(l, M(0xc9d2da, .55, .35));
-  const vao = new THREE.BoxGeometry(.030, .0138, .42); poe(vao, M(0x23262b, .5, .6), 0, 0, .33);
-  const c = new THREE.CatmullRomCurve3([[-.064, .252], [-.086, .214], [-.092, .17], [-.078, .126], [-.044, .098], [0, .088], [.044, .098], [.078, .126], [.092, .17], [.086, .214], [.064, .252]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
-  poe(new THREE.TubeGeometry(c, 40, .017, 8), M(0x2c3036, .6, .5));
-  const cab = new THREE.CylinderGeometry(.019, .019, .15, 14); cab.rotateX(Math.PI / 2); poe(cab, M(0x4a3626, 0, .8), 0, 0, .0);
-  const po = new THREE.CylinderGeometry(.021, .033, .062, 14); po.rotateX(Math.PI / 2); poe(po, M(0x2c3036, .6, .5), 0, 0, -.107);
-  return g;
-}
 window.abre = async arma => { const L = new GLTFLoader(), g = await L.loadAsync('/m.glb'); cena = g.scene; s.add(cena);
   cena.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; } if (x.isBone) osso[x.name.replace('mixamorig', '')] = x; });
   for (const a of (await L.loadAsync('/a.glb')).animations) clips[a.name] = a; mx = new THREE.AnimationMixer(cena);
-  if (arma) { const e = espada(), k = new THREE.Group(); k.add(e); e.rotation.z = Math.PI / 2; k.position.set(-.048, .080, 0); osso.RightHand.add(k); }   // gume (X da arma) para os nós dos dedos
+  for (const a of arma) { const e = (await L.loadAsync('/arma/' + a.nome)).scene, k = new THREE.Group(); k.add(e); k.position.set(...a.posicao); k.quaternion.set(...a.rotacao);
+    e.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; } }); osso[a.osso.replace('mixamorig:', '')].add(k); }
   return Object.values(clips).map(a => [a.name, a.duration, a.tracks.length]); };
 window.foto = v => {
   mx.stopAllAction(); const a = mx.clipAction(clips[v.acao]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(Math.min(v.t, clips[v.acao].duration)); cena.updateMatrixWorld(true);
@@ -55,10 +44,11 @@ window.folha = (vs, col, W, H) => {
   return f.toDataURL('image/png'); };
 document.title = 'ok';
 </script>`;
-async function sessao(glb, acoes, arma, faz) {
+async function sessao(glb, acoes, armas, versao, faz) {
+  const PASTA = path.join(__dirname, '..'), J = JSON.parse(fs.readFileSync(path.join(PASTA, 'armas.json'))).armas, arma = armas.map(n => ({ nome: n, ...J[n].encaixe }));
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
     if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(HTML); }
-    const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;
+    const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/arma/') ? path.join(PASTA, J[u.slice(6)][versao].ficheiro) : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;
     if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k));
@@ -85,7 +75,7 @@ else:
 (async () => {
   const [,, modo, glb, acoes, saida, ...resto] = process.argv, o = Object.fromEntries(resto.map(x => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)]));
   const [W, H] = (o.lado || '300x320').split('x').map(Number), al = o.alvo || '0,0,0.98', alvo = /[a-z]/i.test(al) ? al : al.split(',').map(Number);
-  await sessao(path.resolve(glb), path.resolve(acoes), o.arma !== 'nao', async (p, ac) => {
+  await sessao(path.resolve(glb), path.resolve(acoes), o.armas === 'nao' ? [] : (o.armas || 'espada,escudo').split(','), o.versao || 'cheia', async (p, ac) => {
     if (modo === 'lista') return console.log(JSON.stringify(ac));
     const vistas = (o.vistas || '45/42').split(',').map(x => x.split('/').map(Number)), linhas = [], tempos = [];
     const v = (a, q, [az, el]) => ({ acao: a, t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), anda: +(o.anda || 0), nota: o.nota === 'nao' ? '' : `${a} ${q}` });

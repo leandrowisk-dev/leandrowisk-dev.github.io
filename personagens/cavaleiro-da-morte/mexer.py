@@ -366,9 +366,13 @@ def custo_punho(t, b, d):
     return c + ((t - 65) / 90) ** 2 * .25 + (b / 45) ** 2 * .5 + ((d - 8) / 35) ** 2 * .5
 
 
-def resolve_espada(ombro, pega, lamina, polo, chapa=None, solto=1.0, peso_chapa=2.0, perto=None):
+_enc = {}
+
+
+def resolve_espada(ombro, pega, lamina, polo, chapa=None, solto=1.0, peso_chapa=2.0, perto=None, gume=None, firme=4000, dob=None):
     """Braço direito com a espada: a pega em `pega`, a lâmina para `lamina`, o cotovelo para `polo`. Cede um pouco na lâmina e no
-    cotovelo para o punho ficar no que um punho faz. chapa = para onde deve virar a face da lâmina (sem sinal).
+    cotovelo para o punho ficar no que um punho faz. chapa = para onde deve virar a palma (sem sinal); gume = o sentido do corte: um dos fios da espada vai à frente;
+    perto e firme = a torção da chave anterior e quanto custa largá-la (menor = mais preso); dob = a dobra do punho que se quer.
     Devolve (Ra, (dobra do cotovelo, torção, dobra, desvio), conta)."""
     pega, lamina, polo = np.asarray(pega, float), unit(lamina), unit(polo)
     u0 = unit(pega - ombro)
@@ -390,8 +394,13 @@ def resolve_espada(ombro, pega, lamina, polo, chapa=None, solto=1.0, peso_chapa=
         c = custo_punho(*punho_de("Right", Rf, H)) + (v[1] / 25) ** 2 * .3 + ((v[2] ** 2 + v[3] ** 2) / 100) * .8 / solto ** 2 + 4e4 * max(0, falta) ** 2
         if chapa is not None:
             c += peso_chapa * (1 - abs(H[:, 2] @ unit(chapa)))
+        if gume is not None:
+            g = np.asarray(gume, float)
+            c += 9 * (1 - abs(H @ encaixe("espada")[1][:, 1] @ unit(g - d * (g @ d))))
+        if dob is not None:
+            c += ((punho_de("Right", Rf, H)[1] - dob) / 14) ** 2
         if perto is not None:                                          # da chave anterior: o antebraço não dá a volta
-            c += (punho_de("Right", Rf, H)[0] - perto) ** 2 / 4000
+            c += (punho_de("Right", Rf, H)[0] - perto) ** 2 / firme
         return c
     m = None
     for g in range(0, 360, 30):
@@ -408,6 +417,44 @@ def resolve_livre(l, ombro, punho, polo, mao=(70, 0, 0)):
     """Braço sem arma: punho no ponto, mao = (torção, dobra, desvio)."""
     Ra, Rf, j, t, falta = braco_ik(l, ombro, np.asarray(punho, float), polo)
     return Ra, (dobra_de(l, Ra, Rf), *mao), dict(tor=mao[0], dobra=mao[1], desvio=mao[2], lamina=0, falta=falta, cotovelo=j, custo=0)
+
+
+def encaixe(arma):
+    """(osso, giro, posição) da arma contados da cabeça do osso, nos eixos do mundo em descanso (armas.json, só leitura)."""
+    if arma not in _enc:
+        e = json.loads((AQUI / "armas.json").read_text())["armas"][arma]["encaixe"]
+        n = e["osso"].replace(P, "")
+        _enc[arma] = n, oss().B[n] @ mat(e["rotacao"]), oss().B[n] @ np.array(e["posicao"], float)
+    return _enc[arma]
+
+
+def resolve_escudo(ombro, centro, face, cima, polo, mao=(4, 4), perto=None):
+    """Braço esquerdo com o escudo: o meio do escudo em `centro`, a face para `face`, o bico para baixo (`cima` = o contrário dele).
+    O cotovelo procura `polo`; a torção do antebraço sai da conta. Devolve o mesmo que `resolve_livre`."""
+    centro, face, cima, polo = np.asarray(centro, float), unit(face), unit(cima), unit(polo)
+    _, E, t0 = encaixe("escudo")
+
+    def monta(v):
+        punho = centro + v[:3]
+        u0 = unit(punho - ombro)
+        Ra, Rf, j, t, falta = braco_ik("Left", ombro, punho, giro(u0, v[3]) @ polo)
+        M = Rf @ giro((1, 0, 0), -v[4] * .5)
+        return Ra, Rf, j, falta, j + M @ t0, M @ E
+
+    def custo(v):
+        Ra, Rf, j, falta, c, M = monta(v)
+        return ((c - centro) ** 2).sum() / .03 ** 2 + 14 * (1 - M[:, 2] @ face) + 7 * (1 - M[:, 1] @ cima) + custo_punho(v[4], *mao) + (v[3] / 40) ** 2 * .4 + 4e4 * max(0, falta) ** 2 \
+            + max(0, dobra_de("Left", Ra, Rf) - 125) ** 2 * .02 + (0 if perto is None else (v[4] - perto) ** 2 / 4000)
+    m = None
+    for w in ((.1, 0, 0), (0, -.1, .1), (.1, .1, -.1), (-.1, -.1, 0)):
+        for tor in (20, 70, 120):
+            i = np.array([*w, 0, tor], float)
+            r = minimize(custo, i, method="Nelder-Mead", options=dict(maxiter=900, xatol=1e-3, fatol=1e-4, initial_simplex=np.vstack([i, i + np.diag([.06, .06, .06, 20, 25])])))
+            if m is None or r.fun < m.fun:
+                m = r
+    Ra, Rf, j, falta, c, M = monta(m.x)
+    return Ra, (dobra_de("Left", Ra, Rf), m.x[4], *mao), dict(tor=m.x[4], dobra=mao[0], desvio=mao[1], falta=falta, cotovelo=j, custo=m.fun, lamina=math.degrees(math.acos(np.clip(M[:, 2] @ face, -1, 1))),
+                                                          meio=np.linalg.norm(c - centro), bico=math.degrees(math.acos(np.clip(M[:, 1] @ cima, -1, 1))))
 
 
 def angulos_braco(p, l):
@@ -531,7 +578,10 @@ class Acao:
                 di = lambda x: T @ np.asarray(x, float) if do else np.asarray(x, float)  # noqa: E731
                 om = p.p[l + "Arm"]
                 if "lamina" in d:
-                    Ra, v, c = resolve_espada(om, pt(d["pega"]), di(d["lamina"]), di(d["cot"]), None if d.get("chapa") is None else di(d["chapa"]), d.get("solto", 1.), perto=d.get("tor", perto))
+                    Ra, v, c = resolve_espada(om, pt(d["pega"]), di(d["lamina"]), di(d["cot"]), None if d.get("chapa") is None else di(d["chapa"]), d.get("solto", 1.), perto=d.get("tor", perto), firme=d.get("firme", 4000), dob=d.get("dob"), gume=None if d.get("gume") is None else di(d["gume"]))
+                    perto = c["tor"]
+                elif "escudo" in d:
+                    Ra, v, c = resolve_escudo(om, pt(d["escudo"]), di(d["face"]), di(d.get("cima", (0, 0, 1))), di(d["cot"]), d.get("mao", (4, 4)), perto=perto)
                     perto = c["tor"]
                 else:
                     Ra, v, c = resolve_livre(l, om, pt(d["punho"]), di(d["cot"]), d.get("mao", (70, 0, 0)))
