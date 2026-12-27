@@ -7,6 +7,7 @@ signal golpeou(quem: int, alvo: int, dano: int)
 signal feriu(quem: int, dano: int)
 signal caiu(quem: int)
 signal acordou(bando: int)
+signal disparou(quem: int, tiro: Dictionary)
 
 enum E { FORA, DORME, ANDA, GOLPE, TROPECA, CAI, CORPO, AFUNDA }
 
@@ -55,6 +56,17 @@ var ritmo := PackedFloat32Array()
 var linha_antes := PackedInt32Array()
 var resta := PackedFloat32Array()
 var bateu := PackedByteArray()
+# estados: segundos que restam, e o que ferem por segundo
+var lento := PackedFloat32Array()
+var preso := PackedFloat32Array()
+var descansa := PackedFloat32Array()
+var brasa := PackedFloat32Array()
+var brasa_ps := PackedFloat32Array()
+var sangra := PackedFloat32Array()
+var sangra_ps := PackedFloat32Array()
+
+## O que vai pelo ar: {p, v, o_que, dano, quem, andou, total}.
+var tiros: Array[Dictionary] = []
 
 var maximo := 0
 var vivos := 0
@@ -83,7 +95,7 @@ func _init(regras: Dictionary, o_terreno: TerrenoMundo, semente: int) -> void:
 	r = regras
 	terreno = o_terreno
 	sorte.seed = semente
-	for lista: Variant in [bando, atraso, estado, tipo, giro, vida, alvo, tem_vez, pausa, relogio, altura, cadencia, clarao, tom, fundo, clipe, seg, ritmo, linha_antes, resta, bateu, _anel, _reta, _prox, lugar, veloz, empurrao, _afasta]:
+	for lista: Variant in [bando, atraso, estado, tipo, giro, vida, alvo, tem_vez, pausa, relogio, altura, cadencia, clarao, tom, fundo, clipe, seg, ritmo, linha_antes, resta, bateu, _anel, _reta, _prox, lugar, veloz, empurrao, _afasta, _angulo, lento, preso, descansa, brasa, brasa_ps, sangra, sangra_ps]:
 		lista.resize(CABEM)
 	_cabeca.resize(LADO * LADO)
 	_campo.resize(CAMPO * CAMPO)
@@ -218,6 +230,7 @@ func nascer(t: int, onde: Vector2) -> int:
 	var x := float(v["tom"])
 	tom[i] = cores[sorte.randi() % cores.size()] * sorte.randf_range(1.0 - x, 1.0 + x)
 	_anel[i] = 3.0
+	_angulo[i] = NAN
 	_reta[i] = 1
 	resta[i] = 0.0
 	clipe[i] = C.PARADO
@@ -226,6 +239,8 @@ func nascer(t: int, onde: Vector2) -> int:
 	bateu[i] = 0
 	bando[i] = NADA
 	atraso[i] = 0.0
+	for lista: PackedFloat32Array in [lento, preso, descansa, brasa, brasa_ps, sangra, sangra_ps]:
+		lista[i] = 0.0
 	return i
 
 
@@ -282,6 +297,7 @@ func passo(d: float) -> void:
 	var empurra := float(corpo["empurra_ms"])
 	var trava := float(r["queda"]["trava"])
 	var mistura := d / float(r["mistura_s"])
+	_voar(d)
 	var do_heroi := float(corpo["do_heroi"])
 	var do_lacaio := float(corpo["do_lacaio"])
 	for i in maximo:
@@ -306,7 +322,12 @@ func passo(d: float) -> void:
 		var t := tipos[tipo[i]]
 		var c: Dictionary = t["clipes"][clipe[i]]
 		var dura: float = c["dura"]
-		seg[i] += d * ritmo[i]
+		var vezes := 1.0  # do tempo dele: 0,75 lento, 0 no gelo
+		if e != E.CAI and (lento[i] > 0.0 or preso[i] > 0.0 or brasa[i] > 0.0 or sangra[i] > 0.0 or descansa[i] > 0.0):
+			vezes = _estados(i, d)
+			if estado[i] != e:  # a brasa ou a ferida acabou com ele
+				continue
+		seg[i] += d * ritmo[i] * vezes
 		var acabou := false
 		if seg[i] >= dura:
 			acabou = true
@@ -328,14 +349,18 @@ func passo(d: float) -> void:
 				if bateu[i] == 0 and seg[i] >= float(t["impacto"]):
 					bateu[i] = 1
 					var a := alvo[i]
-					if a < alvos.size() and alvo_vivo[a] and p.distance_to(alvos[a]) <= float(t["alcance"]) + 0.45:
+					if t.has("tiro"):
+						if a < alvos.size():
+							_disparar(i, t, a)
+					elif a < alvos.size() and alvo_vivo[a] and p.distance_to(alvos[a]) <= float(t["alcance"]) + 0.45:
 						golpeou.emit(i, a, int(t["dano"]))
 				if acabou:
 					estado[i] = E.ANDA
 					_largar_vez(i)
 					pausa[i] = sorte.randf_range(r["vez"]["pausa_s"][0], r["vez"]["pausa_s"][1])
 			E.ANDA:
-				v += _querer(i, t, p, d)
+				if vezes > 0.0:
+					v += _querer(i, t, p, d) * vezes
 		# afastar-se: metade da gente por passo, a resposta fica guardada
 		if e != E.CAI and e != E.DORME:
 			if (i + _q) & 1:
@@ -358,7 +383,99 @@ func passo(d: float) -> void:
 				olha = v if v.length_squared() > 0.2 else olha
 			if olha != Vector2.ZERO:
 				giro[i] = lerp_angle(giro[i], atan2(olha.x, olha.y), minf(9.0 * d, 1.0))
-			_andar_a(i, v.length())
+			if vezes > 0.0:
+				_andar_a(i, v.length())
+
+
+# --- setas e pedras ---
+
+func _disparar(i: int, t: Dictionary, a: int) -> void:
+	var ate := alvos[a] - lugar[i]
+	var f: Dictionary = r["tiros"][t["tiro"]]
+	var tiro := {"p": lugar[i] + ate.normalized() * 0.4, "v": ate.normalized() * float(f["ms"]), "o_que": t["tiro"], "dano": int(t["dano"]), "quem": i, "andou": 0.0, "total": ate.length() + 1.5}
+	tiros.append(tiro)
+	disparou.emit(i, tiro)
+
+
+func _voar(d: float) -> void:
+	var perto := float(r["tiros"]["acerta_a"])
+	for k in range(tiros.size() - 1, -1, -1):
+		var x := tiros[k]
+		var p: Vector2 = x["p"]
+		var ate := p + (x["v"] as Vector2) * d
+		x["andou"] = float(x["andou"]) + p.distance_to(ate)
+		x["p"] = ate
+		var fim: bool = float(x["andou"]) > float(x["total"]) or _folga(ate) < 0.12
+		for a in alvos.size():
+			if alvo_vivo[a] and Geometry2D.get_closest_point_to_segment(alvos[a], p, ate).distance_to(alvos[a]) < perto:
+				golpeou.emit(x["quem"], a, x["dano"])
+				fim = true
+				break
+		if fim:
+			tiros.remove_at(k)
+
+
+## Altura a que vai, pelo caminho andado. A pedra faz arco; a seta quase não.
+func altura_do_tiro(x: Dictionary) -> float:
+	var f := clampf(float(x["andou"]) / maxf(float(x["total"]) - 1.5, 0.1), 0.0, 1.2)
+	return lerpf(1.35, 0.95, f) + 4.0 * f * maxf(1.0 - f, 0.0) * float(r["tiros"][x["o_que"]]["sobe"])
+
+
+# --- gelo, brasa, sangramento ---
+
+## `golpe` = o dano que o trouxe. Gelo em quem já está lento prende-o; brasa derrete o gelo.
+func por_estado(i: int, qual: String, golpe: float) -> void:
+	if not em_pe(i):
+		return
+	var f: Dictionary = r["estados"][qual]
+	match qual:
+		"gelo":
+			if lento[i] > 0.0 and descansa[i] <= 0.0 and not tipos[tipo[i]]["elite"]:
+				preso[i] = float(f["para_s"])
+				descansa[i] = float(f["descansa_s"])
+				_largar_vez(i)
+			lento[i] = float(f["lento_s"])
+		"brasa":
+			lento[i] = 0.0
+			preso[i] = 0.0
+			brasa[i] = float(f["dura_s"])
+			brasa_ps[i] = golpe * float(f["parte"]) / float(f["dura_s"])
+		"sangramento":
+			var uma := golpe * float(f["parte"]) / float(f["dura_s"])
+			sangra_ps[i] = minf(sangra_ps[i] + uma, uma * float(f["pilha"])) if sangra[i] > 0.0 else uma
+			sangra[i] = float(f["dura_s"])
+
+
+## Um estado em todos os que estão a `raio`. Devolve em quantos pegou.
+func estado_em_area(centro: Vector2, raio: float, qual: String, golpe: float) -> int:
+	var n := 0
+	for i in maximo:
+		if em_pe(i) and lugar[i].distance_squared_to(centro) <= (raio + 0.3) * (raio + 0.3):
+			por_estado(i, qual, golpe)
+			n += 1
+	return n
+
+
+func _estados(i: int, d: float) -> float:
+	descansa[i] = maxf(descansa[i] - d, 0.0)
+	if brasa[i] > 0.0 or sangra[i] > 0.0:
+		if (_q + i) % 15 == 0:
+			var a_mexer := estado[i] == E.GOLPE or veloz[i].length_squared() > 0.5
+			var tira := brasa_ps[i] * 0.5 if brasa[i] > 0.0 else 0.0
+			tira += sangra_ps[i] * 0.5 * (float(r["estados"]["sangramento"]["movendo_vezes"]) if a_mexer else 1.0) if sangra[i] > 0.0 else 0.0
+			ferir(i, tira, Vector2.ZERO, true)
+		brasa[i] = maxf(brasa[i] - d, 0.0)
+		sangra[i] = maxf(sangra[i] - d, 0.0)
+	lento[i] = maxf(lento[i] - d, 0.0)
+	if preso[i] > 0.0:
+		preso[i] = maxf(preso[i] - d, 0.0)
+		return 0.0
+	return 1.0 - float(r["estados"]["gelo"]["lento"]) if lento[i] > 0.0 else 1.0
+
+
+## Para o desenho: 1 lento, 2 preso no gelo, 4 em brasa, 8 a sangrar.
+func marcas(i: int) -> int:
+	return int(lento[i] > 0.0) + 2 * int(preso[i] > 0.0) + 4 * int(brasa[i] > 0.0) + 8 * int(sangra[i] > 0.0)
 
 
 ## Para onde este quer ir agora, em m/s.
@@ -389,26 +506,35 @@ func _querer(i: int, t: Dictionary, p: Vector2, d: float) -> Vector2:
 		quer = float(t["alcance"]) * 0.9
 	var falta := longe - quer
 	var rapido := float(t["corre_a"]) * cadencia[i]
-	if absf(falta) < 0.25:  # no lugar: às vezes provoca, às vezes anda de lado para tapar um buraco
+	var rumo := ate / maxf(longe, 0.01)
+	var em_volta := Vector2(rumo.y, -rumo.x)  # crescendo o ângulo
+	var volta := _volta_que_falta(i) if not tem_vez[i] else 0.0
+	if absf(volta) > 0.7:
+		rapido *= float(r["cerco"]["pressa"])
+	if absf(falta) < 0.35:
+		if absf(volta) * longe > 0.7:  # à distância certa, no lado errado: contorna, a correr se é longe
+			return (em_volta * signf(volta) + rumo * clampf(falta, -0.4, 0.4)) * (rapido if absf(volta) > 0.9 else lerpf(float(t["andar"]), rapido, 0.4))
+		# no lugar: às vezes provoca, às vezes anda de lado
 		if sorte.randi() & 255 == 0 and not t["longe"]:
 			atraso[i] = 0.9
 			_tocar(i, C.GRITA, cadencia[i])
-		var lado := _lado(i)
-		if lado == 0.0 and (_q / 45 + i * 7) % 5 < 3:  # quem espera, espera a andar
+		var lado := 0.0
+		if (_q / 45 + i * 7) % 5 < 3:
 			lado = 0.65 if i & 2 else -0.65
-		return Vector2(-ate.y, ate.x) / maxf(longe, 0.01) * lado * float(t["andar"])
-	var rumo := ate / maxf(longe, 0.01)
+		return em_volta * lado * float(t["andar"])
 	if falta < 0.0:
-		return -rumo * float(t["andar"])
+		return (em_volta * clampf(volta * 2.0, -1.0, 1.0) - rumo) * float(t["andar"])
 	if (i + _q) % 8 == 0:
 		_reta[i] = 1 if longe < 1.2 or terreno == null or terreno.em_reta(Vector3(p.x, 0, p.y), Vector3(alvos[a].x, 0, alvos[a].y)) else 0
 	if _reta[i] == 0:
 		_precisa_campo = true
 		rumo = _pelo_campo(p, rumo)
-	else:
-		# cada um entra pelo seu lado do cerco, em vez de todos pela mesma linha
-		rumo = (rumo + Vector2(-rumo.y, rumo.x) * _lado(i) * clampf(falta * 0.4, 0.0, 0.8)).normalized()
-	return rumo * rapido * clampf(falta / 0.8, 0.3, 1.0)
+	elif volta != 0.0:
+		# vai direito ao seu lugar na roda; se fica do outro lado, passa por fora em vez de atravessar o herói
+		var ali := alvos[0] + Vector2.from_angle(_angulo[i] if absf(volta) < 1.1 else (p - alvos[0]).angle() + signf(volta) * 1.1) * (quer if absf(volta) < 1.1 else maxf(quer, minf(longe, float(r["cerco"]["contorna_a"]))))
+		if ali.distance_squared_to(p) > 0.05:
+			rumo = (ali - p).normalized()
+	return rumo * rapido * clampf(maxf(falta, absf(volta) * longe * 0.5) / 0.8, 0.3, 1.0)
 
 
 # --- afastar-se ---
@@ -474,6 +600,8 @@ func _escolher_alvos() -> void:
 	var n := alvos.size()
 	var cheios := PackedInt32Array()
 	cheios.resize(n)
+	var presos := 0
+	var presos_max := maxi(1, int(vivos * float(r["cerco"]["presos_parte"])))
 	for i in maximo:
 		if not em_pe(i):
 			continue
@@ -482,77 +610,103 @@ func _escolher_alvos() -> void:
 			alvo[i] = 0
 		if tem_vez[i]:
 			cheios[alvo[i]] += 1
+			presos += int(alvo[i] != 0)
 			continue
 		if tipos[tipo[i]]["longe"] or n == 1:
 			continue
-		# o herói vale o dobro da distância; lacaio já rodeado não chama mais ninguém
+		# todos querem o herói; um lacaio só prende quem lhe passa ao lado, e poucos: os outros contornam-no
 		var melhor := 0
-		var custo := lugar[i].distance_to(alvos[0]) * 0.62
+		var custo := minf(lugar[i].distance_to(alvos[0]) * 0.62, float(r["cerco"]["prende_a"]))
 		for a in range(1, n):
-			if alvo_vivo[a] and cheios[a] < 4:
+			if alvo_vivo[a] and cheios[a] < int(r["cerco"]["por_lacaio"]):
 				var c := lugar[i].distance_to(alvos[a])
 				if c < custo:
 					custo = c
 					melhor = a
+		if melhor != 0:
+			presos += 1
+			if presos > presos_max:
+				melhor = 0
 		alvo[i] = melhor
 		cheios[melhor] += 1
 
 
-## Quem espera fica em arcos do lado do seu bando, os de dentro primeiro. Cada arco tem o seu tamanho: não se amontoam.
+## O cerco. Os bandos acordados repartem a roda em fatias iguais, cada um a mais perto de onde já está; dentro da fatia, cada um tem
+## o seu ângulo, pela ordem em que vêm: ninguém se cruza, e um bando sozinho fecha a roda inteira. Os mais perto ficam no anel de dentro.
 func _aneis() -> void:
-	var setores := int(r["cerco"]["setores"])
-	_setor.resize(setores)
-	_setor.fill(0)
 	var filas: Dictionary = {}
 	for i in maximo:
-		if estado[i] == E.ANDA and tem_vez[i] == 0:
-			if alvo[i] == 0:
-				var o := lugar[i] - alvos[0]
-				if not filas.has(bando[i]):
-					filas[bando[i]] = [] as Array[Vector2]
-				(filas[bando[i]] as Array[Vector2]).append(Vector2(o.length(), i))
-				if o.length_squared() < 49.0:
-					_setor[int((o.angle() + PI) / TAU * setores) % setores] += 1
-			else:
-				_anel[i] = 1.9
+		if estado[i] != E.ANDA or tem_vez[i]:
+			continue
+		if alvo[i] != 0:
+			_anel[i] = 1.9
+			_angulo[i] = NAN
+			continue
+		if not filas.has(bando[i]):
+			filas[bando[i]] = [] as Array[Vector2]
+		(filas[bando[i]] as Array[Vector2]).append(Vector2((lugar[i] - alvos[0]).length(), i))
+	if filas.is_empty():
+		return
+	_repartir_a_roda(filas)
 	var aneis: Array = r["cerco"]["aneis"]
-	var parte := float(r["cerco"]["arco"]) / PI
+	var fatia := TAU / filas.size()
 	for b: int in filas:
 		var fila: Array[Vector2] = filas[b]
 		fila.sort()
+		var lado := float(_lados[b])
 		var a := 0
-		var cabe := maxi(1, int(int(aneis[0][1]) * parte))
+		var cabe := maxi(1, int(aneis[0][1]) / filas.size())
+		var de := 0
+		while de < fila.size():
+			# os deste anel, pela ordem do ângulo, espalhados por igual na fatia
+			var deste: Array[Vector2] = []
+			for f in fila.slice(de, de + cabe):
+				var i := int(f.y)
+				_anel[i] = float(aneis[a][0]) + (i * 37 % 10) * 0.04
+				deste.append(Vector2(wrapf((lugar[i] - alvos[0]).angle() - lado, -PI, PI), i))
+			deste.sort()
+			for k in deste.size():
+				_angulo[int(deste[k].y)] = _angulo_livre(lado + ((k + 0.5 + 0.25 * (a & 1)) / deste.size() - 0.5) * fatia, _anel[int(deste[k].y)])
+			de += cabe
+			a = mini(a + 1, aneis.size() - 1)
+			cabe = maxi(1, int(aneis[a][1]) / filas.size())
+
+
+var _lados: Dictionary = {}
+var _angulo := PackedFloat32Array()
+
+
+## Onde fica o meio da fatia de cada bando: por igual na roda, na ordem em que já estão, girada para andarem o menos possível.
+func _repartir_a_roda(filas: Dictionary) -> void:
+	var ordem: Array[Vector2] = []
+	for b: int in filas:
 		var meio := Vector2.ZERO
-		for f in fila:
-			while cabe == 0 and a < aneis.size() - 1:
-				a += 1
-				cabe = maxi(1, int(int(aneis[a][1]) * parte))
-			_anel[int(f.y)] = float(aneis[a][0]) + (int(f.y) * 37 % 10) * 0.04
-			cabe -= 1
+		for f: Vector2 in filas[b]:
 			meio += lugar[int(f.y)] - alvos[0]
+		ordem.append(Vector2(meio.angle(), b))
 		if b >= 0:
-			bandos[b]["lado"] = lerp_angle(bandos[b]["lado"], meio.angle(), 0.25)
+			bandos[b]["lado"] = meio.angle()
+	ordem.sort()
+	var giro_da_roda := Vector2.ZERO
+	for k in ordem.size():
+		giro_da_roda += Vector2.from_angle(ordem[k].x - k * TAU / ordem.size())
+	_lados.clear()
+	for k in ordem.size():
+		_lados[int(ordem[k].y)] = giro_da_roda.angle() + k * TAU / ordem.size()
 
 
-var _setor := PackedInt32Array()
+## Se ali há parede, o ângulo livre mais perto.
+func _angulo_livre(a: float, raio: float) -> float:
+	for k in 9:
+		var b := a + (k + 1) / 2 * 0.3 * (1.0 if k & 1 else -1.0)
+		if _folga(alvos[0] + Vector2.from_angle(b) * raio) >= 0.42:
+			return b
+	return a
 
 
-## Para que lado há menos gente em volta do herói: -1, 0 ou 1.
-func _lado(i: int) -> float:
-	var n := _setor.size()
-	if n == 0 or alvo[i] != 0:
-		return 0.0
-	var angulo := (lugar[i] - alvos[0]).angle()
-	if bando[i] >= 0:  # fica do lado do seu bando: cada grupo é um grupo, não uma roda só
-		var fora := wrapf(angulo - float(bandos[bando[i]]["lado"]), -PI, PI)
-		if absf(fora) > float(r["cerco"]["arco"]):
-			return signf(fora)
-	var s := int((angulo + PI) / TAU * n) % n
-	var a := _setor[(s + 1) % n]
-	var b := _setor[(s + n - 1) % n]
-	if _setor[s] <= mini(a, b) + 1:
-		return 0.0
-	return -1.0 if a < b else 1.0
+## Quanto falta andar em volta do herói até ao seu ângulo, em radianos (com sinal).
+func _volta_que_falta(i: int) -> float:
+	return wrapf(_angulo[i] - (lugar[i] - alvos[0]).angle(), -PI, PI) if alvo[i] == 0 and is_finite(_angulo[i]) else 0.0
 
 
 # --- a vez de atacar ---
@@ -590,7 +744,11 @@ func _dar_vez() -> void:
 		var a := alvo[i]
 		if a >= n or grandes >= int(v["grandes"]) and tipos[tipo[i]]["grande"]:
 			continue
-		var d := lugar[i].distance_to(alvos[a])
+		# primeiro fecha-se a roda, depois bate-se: quem ainda vai a caminho do seu lado só ataca se mais ninguém estiver a atacar
+		var falta := absf(_volta_que_falta(i))
+		if falta > 0.7 and _na_vez[a] > 0 and not tipos[tipo[i]]["longe"]:
+			continue
+		var d := lugar[i].distance_to(alvos[a]) + falta * 1.6
 		var f := n if tipos[tipo[i]]["longe"] else a
 		if d < perto[f]:
 			perto[f] = d
@@ -704,16 +862,18 @@ func atingir(centro: Vector2, raio: float, dano: float, empurra: float, frente :
 	return n
 
 
-func ferir(i: int, dano: float, empurra := Vector2.ZERO) -> void:
+## `calado` = brasa e ferida: tira vida sem clarão, sem tropeço e sem aviso, senão a horda inteira piscava de meio em meio segundo.
+func ferir(i: int, dano: float, empurra := Vector2.ZERO, calado := false) -> void:
 	if not em_pe(i):
 		return
 	if estado[i] == E.DORME:
 		acordar(bando[i])
 	var t := tipos[tipo[i]]
 	vida[i] -= dano
-	clarao[i] = float(r["clarao"])
-	empurrao[i] = empurra * float(t["peso"])
-	feriu.emit(i, int(dano))
+	if not calado:
+		clarao[i] = float(r["clarao"])
+		empurrao[i] = empurra * float(t["peso"])
+		feriu.emit(i, int(dano))
 	if vida[i] <= 0.0:
 		vivos -= 1
 		if bando[i] >= 0:
@@ -723,6 +883,8 @@ func ferir(i: int, dano: float, empurra := Vector2.ZERO) -> void:
 		empurrao[i] = empurra * lerpf(0.5, 1.1, float(t["peso"])) * sorte.randf_range(0.7, 1.2)
 		_tocar(i, C.MORTE, sorte.randf_range(1.25, 1.6))
 		caiu.emit(i)
+	elif calado or preso[i] > 0.0:
+		pass
 	elif float(t["peso"]) > 0.4 and not t["elite"]:
 		_largar_vez(i)
 		estado[i] = E.TROPECA
@@ -815,7 +977,7 @@ func escrever(lotes: Array[Lote], sombras: Lote2, foco: Vector2, longe: float) -
 		b[k + 12] = cor.r
 		b[k + 13] = cor.g
 		b[k + 14] = cor.b
-		b[k + 15] = clarao[i]
+		b[k + 15] = minf(clarao[i], 0.9) + marcas(i)
 		b[k + 16] = int(c["linha"]) + q
 		b[k + 17] = f - q
 		b[k + 18] = linha_antes[i]

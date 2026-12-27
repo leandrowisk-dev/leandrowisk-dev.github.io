@@ -60,6 +60,25 @@ func levar(k: int, dano: int) -> void:
 		(g["ator"] as Ator).agir("death", 1.4)
 
 
+func _posto(g: Dictionary, heroi: Vector2) -> Vector2:
+	return heroi + Vector2.from_angle(int(g["i"]) * TAU / gente.size()) * float(multidao.r["lacaios"]["posto_m"])
+
+
+## O inimigo mais perto do posto dele, dos que já entraram na roda do herói; cada lacaio cobre o seu lado, e a luta fica em volta do herói.
+func _do_meu_lado(g: Dictionary, heroi: Vector2) -> int:
+	var larga := float(multidao.r["lacaios"]["larga_a"])
+	var posto := _posto(g, heroi)
+	var e := -1
+	var menor := INF
+	for i in multidao.maximo:
+		if multidao.em_pe(i) and multidao.lugar[i].distance_squared_to(heroi) < larga * larga:
+			var d := multidao.lugar[i].distance_squared_to(posto) + multidao.lugar[i].distance_squared_to(g["p"]) * 0.5
+			if d < menor:
+				menor = d
+				e = i
+	return e
+
+
 func passo(d: float, heroi: Vector2) -> void:
 	for g in gente:
 		var a: Ator = g["ator"]
@@ -74,17 +93,12 @@ func passo(d: float, heroi: Vector2) -> void:
 		var p: Vector2 = g["p"]
 		var e: int = g["alvo"]
 		if e < 0 or not multidao.em_pe(e) or (multidao._q + int(g["i"])) % 20 == 0:
-			e = -1
-			var perto := 36.0
-			for i in multidao.maximo:
-				if multidao.em_pe(i) and multidao.lugar[i].distance_squared_to(heroi) < 42.0 and multidao.lugar[i].distance_squared_to(p) < perto:
-					perto = multidao.lugar[i].distance_squared_to(p)
-					e = i
+			e = _do_meu_lado(g, heroi)
 			g["alvo"] = e
 		if a.ocupado():
 			continue
 		g["espera"] -= d
-		var ate := multidao.lugar[e] - p if e >= 0 else heroi + Vector2.from_angle(int(g["i"]) * TAU / gente.size()) * 1.9 - p
+		var ate := multidao.lugar[e] - p if e >= 0 else _posto(g, heroi) - p
 		var chega := 1.25 if e >= 0 else 0.3
 		var v := Vector2.ZERO
 		if ate.length() > chega:

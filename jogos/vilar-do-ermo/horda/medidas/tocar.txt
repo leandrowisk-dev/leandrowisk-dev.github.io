@@ -1,0 +1,10 @@
+ok      abriu em 38.0 s: {"abates":3,"areas":0,"auto":true,"caido":false,"impactos":0,"passo":27,"q":2.27272727272727,"teto":40,"tiros":0,"vida":160,"vivos":37,"x":95,"z":-180}
+ok      o dedo da esquerda anda: de 95.0, -180.0 a 95.3, -182.0
+ok      dois dedos: bate enquanto anda (3 impactos, 26 abates)
+ok      botão de área: 1 golpes em área
+ok      lento aqui (2.9 por segundo): o automático desceu sozinho para 14
+ok      escolhe 60: 60 vivos
+ok      parado, a horda derruba-o (vida -1)
+ok      um toque recomeça (vida 160)
+ok      sem erros na página 
+FALHAS 0

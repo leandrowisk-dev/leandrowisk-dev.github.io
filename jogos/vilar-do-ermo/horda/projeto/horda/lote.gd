@@ -6,6 +6,7 @@ extends MultiMeshInstance3D
 const POR_FIGURA := 20
 
 static var _sombreador: Shader = preload("res://horda/multidao.gdshader")
+static var _duas_faces: Shader = preload("res://horda/multidao_duas_faces.gdshader")
 
 var tabuleiro := PackedFloat32Array()
 var quantos := 0
@@ -14,7 +15,7 @@ var tinta := ShaderMaterial.new()
 
 func _init(a: Assado, cabem: int) -> void:
 	name = "Lote_" + a.slug
-	tinta.shader = _sombreador
+	tinta.shader = _duas_faces if a.duas_faces else _sombreador
 	tinta.set_shader_parameter("ossos", a.ossos)
 	tinta.set_shader_parameter("cor", a.cor)
 	material_override = tinta

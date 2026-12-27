@@ -103,6 +103,11 @@ def _jogo(slug: str) -> dict:
         o["imgs"] = [_imagem(pasta / "interface/telas" / f"{o['id']}-{t}.jpg", f"{slug}-tela-{o['id']}-{t}", 1600) for t in ("luta", "bolsa")]
     for i in (plano or {}).get("telas", {}).get("imagens", []):
         i["img"] = _imagem(pasta / "interface/telas" / i["arquivo"], f"{slug}-tela-{i['arquivo'].removesuffix('.jpg')}", 1600)
+    if amostra := (plano or {}).get("amostra"):
+        web = pasta / amostra["pasta"]
+        if (web / "index.html").exists():
+            shutil.copytree(web, DIST / "jogar" / f"{slug}-amostra")
+            amostra["jogar"] = f"jogar/{slug}-amostra/index.html"
     return {"slug": slug, "nome": re.search(r'config/name="(.*?)"', config).group(1),
             "conceito": _secao(pedido, "Conceito"), "atualizado": st.get("atualizado"),
             "etapas": [{"id": i, "nome": n, "faz": f, "estado": "pendente", **st.get("etapas", {}).get(i, {})} for i, n, f in SETORES],

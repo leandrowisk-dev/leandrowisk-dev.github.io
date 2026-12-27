@@ -35,6 +35,28 @@ static func tinta(a: Assado) -> ShaderMaterial:
 	return _tintas[chave]
 
 
+static var _capas: Dictionary = {}
+
+
+## A película de cada estado, partilhada por todos.
+static func capa(qual: int) -> StandardMaterial3D:
+	if not _capas.has(qual):
+		var c := StandardMaterial3D.new()
+		c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		c.albedo_color = {1: Color(0.4, 0.65, 0.95, 0.25), 2: Color(0.5, 0.85, 1.0, 0.5), 4: Color(1.0, 0.35, 0.05, 0.28), 8: Color(0.55, 0.02, 0.02, 0.22)}[qual]
+		c.grow = true  # um fio por fora do corpo, para não lhe disputar a profundidade
+		c.grow_amount = 0.008
+		_capas[qual] = c
+	return _capas[qual]
+
+
+## O estado num corpo inteiro: uma película por cima (no jogo, quem faz isto é o `elementos_a_vista.gd`).
+func marcar(m: int) -> void:
+	var qual := 2 if m & 2 else 4 if m & 4 else 1 if m & 1 else 8 if m & 8 else 0
+	malha.material_overlay = capa(qual) if qual != 0 else null
+
+
 ## Copia o que a multidão diz deste. `de_quanto` = só mexe nos ossos a cada tantos passos.
 func seguir(m: Multidao, i: int, d: float, de_quanto: int, q: int) -> void:
 	position = Vector3(m.lugar[i].x, -0.5 * m.fundo[i], m.lugar[i].y)

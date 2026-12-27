@@ -1,0 +1,91 @@
+{
+ "params": "medir=multidao:40&quadros=60",
+ "freio": 1,
+ "medidas": [
+  {
+   "abates": 30,
+   "alvos_tocados": 23,
+   "area": 20,
+   "areas_us": [
+    [
+     20,
+     100
+    ]
+   ],
+   "cabeca": [
+    0.4,
+    0.4,
+    0.9
+   ],
+   "caso": "multidao:40",
+   "dano_no_heroi": 8,
+   "de_pe": 26.5333333333333,
+   "desenho": [
+    0.4,
+    0.5,
+    2.3
+   ],
+   "desenhos": 66,
+   "impactos": 4,
+   "js": {
+    "desenhos": 84,
+    "meio": 10.7,
+    "n": 60,
+    "p95": 17.6,
+    "pior": 38.9,
+    "programas": 0,
+    "total": 98,
+    "triangulos": 195172
+   },
+   "onde": {
+    "a_6m": 13.15,
+    "acordados": 26.5333333333333,
+    "cima_m": -0.275641504252174,
+    "lado_m": -1.51443760792414,
+    "oitavos": 5.66666666666667,
+    "passos": 60
+   },
+   "ossos": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "passos": 105,
+   "quadro": [
+    122.6,
+    134.5,
+    184
+   ],
+   "render_cpu": [
+    1.2,
+    1.799,
+    6.099
+   ],
+   "triangulos": 164155,
+   "tropa": [
+    0.2,
+    0.2,
+    1.4
+   ],
+   "vez": 0,
+   "video_mb": 50.492719
+  }
+ ],
+ "erros": [
+  "[.WebGL-0x2dd407f0be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x2dd407f0be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x2dd407f0be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x2dd407f0be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium) 32",
+ "programas": {
+  "n": 63,
+  "meio": 10.7,
+  "p95": 17.2,
+  "pior": 38.9,
+  "programas": 0,
+  "total": 98,
+  "desenhos": 84,
+  "triangulos": 195172
+ }
+}

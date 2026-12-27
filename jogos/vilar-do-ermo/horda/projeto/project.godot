@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Prova da horda"
-run/main_scene="res://horda/prova.tscn"
+run/main_scene="res://horda/amostra.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.07, 0.08, 0.12, 1)
@@ -86,6 +86,8 @@ pointing/emulate_mouse_from_touch=true
 
 [rendering]
 
+; A passada só de profundidade desenha tudo o que é opaco duas vezes. Medido no navegador, 40 em cena: 130 desenhos com ela, 86 sem ela.
+driver/depth_prepass/enable=false
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

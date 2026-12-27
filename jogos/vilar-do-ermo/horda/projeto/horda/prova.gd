@@ -4,12 +4,14 @@ extends Node3D
 ## Depois de `--` (na página, no endereço: `?caminho=multidao&n=40`):
 ##   caminho = multidao | esqueletos | hoje     n = quantos de pé     elites = 0 a 2     alvo = 1000 | 1500 | 2000 triângulos
 ##   encontro = ondas (o bando seguinte chega quando faltam uns 6) | campo (3 bandos a dormir na estrada)
+##   sombra = motor (a luz do jogo) | mapa (luz no vértice, sombra das casas de um mapa) | nada
 ##   onde = pedralva | encontro_1 | ...     semente     dist = distância da câmera
 ##   fotos = pasta,passo,passo...       medir = caminho:n,caminho:n...  quadros = 300     vezes = 1
 
 const D := 1.0 / 30.0
+const CABEM_FAISCAS := 120
 
-var arg := {"caminho": "multidao", "n": "40", "elites": "2", "alvo": "1500", "encontro": "ondas", "onde": "", "semente": "7", "dist": "", "fotos": "", "medir": "", "quadros": "300", "vezes": "1", "lacaios": "7", "luz": "", "parado": "", "guia": "1"}
+var arg := {"caminho": "multidao", "n": "40", "elites": "2", "alvo": "1500", "encontro": "ondas", "onde": "", "semente": "7", "dist": "", "fotos": "", "medir": "", "quadros": "300", "vezes": "1", "lacaios": "7", "luz": "", "parado": "", "guia": "1", "linha": "", "chega": "2.0", "mira": "1", "sombra": "motor", "elemento": "roda", "a_sombra": "", "dano_area": "30"}
 var regras: Dictionary
 var regiao: Regiao
 var ceu := Ceu.new()
@@ -21,6 +23,9 @@ var multidao: Multidao
 var lotes: Array[Lote] = []
 var sombras: Lote2
 var faiscas: Lote2
+var tiros: Dictionary = {}
+## A sombra das casas sobre a multidão, feita uma vez.
+var casas: ImageTexture
 var bonecos: Dictionary = {}
 var ritmo := RitmoDeAnimacao.new()
 var centro := Vector2.ZERO
@@ -72,6 +77,8 @@ func _montar_mundo() -> void:
 	blocos = Blocos.new(regiao, mancha)
 	add_child(blocos)
 	centro = _lugar_de(arg["onde"] if arg["onde"] != "" else "encontro_2" if arg["encontro"] == "campo" else "pedralva")
+	if arg["a_sombra"] != "":
+		_ir_para_a_sombra(float(arg["a_sombra"]))
 	p = centro
 	add_child(ritmo)
 	add_child(heroi)
@@ -92,8 +99,16 @@ func _montar_mundo() -> void:
 	camera.make_current()
 	camera.saltar()
 	blocos.preparar(heroi.position)
-	faiscas = Lote2.faiscas(64)
+	faiscas = Lote2.faiscas(CABEM_FAISCAS)
 	add_child(faiscas)
+	for o_que: String in ["seta", "pedra"]:
+		tiros[o_que] = Lote2.tiros(o_que, 24)
+		add_child(tiros[o_que])
+	if arg["sombra"] == "mapa":
+		var us := Time.get_ticks_usec()
+		var mapa := SombraDasCasas.new(regiao.tamanho, regiao.altas, ceu.sol.global_basis.z)
+		casas = mapa.textura()
+		print("SOMBRA DAS CASAS: %d peças em %d ms, %s" % [regiao.altas.size(), (Time.get_ticks_usec() - us) / 1000, casas.get_size()])
 	for par: Array in [[_onda, Color(0.3, 1.0, 0.75)], [_marca, Color(0.3, 1.0, 0.75, 0.55)]]:
 		var no: MeshInstance3D = par[0]
 		no.mesh = AnelDoCorpo._malha(1.0, 0.03 if no == _onda else 0.12)
@@ -112,6 +127,25 @@ func _montar_mundo() -> void:
 	(_marca.material_override as StandardMaterial3D).render_priority = 5
 	_brasa.albedo_color = Color(1.0, 0.42, 0.1, 0.8)
 	_marca.visible = arg["guia"] == "1"
+
+
+## Mostra por instantes, minúsculo aos pés dele, tudo o que só aparece a meio da luta: assim nenhum programa é montado num golpe.
+func _aquecer() -> void:
+	var a := Node3D.new()
+	a.position = Vector3(p.x, 0.5, p.y)
+	add_child(a)
+	var materiais: Array[Material] = [_onda.material_override, _brasa, Boneco.capa(1), (tiros["seta"] as Lote2).material_override]
+	for m in materiais:
+		var no := MeshInstance3D.new()
+		no.mesh = (tiros["seta"] as Lote2).multimesh.mesh
+		no.scale = Vector3.ONE * 0.02
+		no.material_override = m
+		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		a.add_child(no)
+	for o_que: String in tiros:
+		multidao.tiros.append({"p": p, "v": Vector2(0.01, 0), "o_que": o_que, "dano": 0, "quem": 0, "andou": 0.0, "total": 0.02})
+	_fagulha(p, 0.1, Color.BLACK, 0.01)
+	get_tree().create_timer(1.5).timeout.connect(a.queue_free)
 
 
 func _montar_horda(caminho: String, n: int) -> void:
@@ -140,6 +174,8 @@ func _montar_horda(caminho: String, n: int) -> void:
 		multidao.novo_tipo(f, a.clipes)
 		if caminho == "multidao" and not f.get("elite", false):
 			var l := Lote.new(a, 110)
+			if arg["sombra"] != "motor":
+				l.tinta.shader = preload("res://horda/multidao_mapa.gdshader")
 			_campo.add_child(l)
 			lotes.append(l)
 		else:
@@ -156,6 +192,7 @@ func _montar_horda(caminho: String, n: int) -> void:
 	_campo.add_child(tropa)
 	tropa.montar(int(arg["lacaios"]), p)
 	_por_alvos()
+	_aquecer()
 	arg["caminho"] = caminho
 	arg["n"] = str(n)
 	_ciclo = 0
@@ -189,6 +226,21 @@ func multidao_livre(c: Vector2) -> Vector2:
 	return c
 
 
+## O sítio aberto mais perto que está à sombra de uma casa (só para a foto: `a_sombra=1`).
+func _ir_para_a_sombra(raio: float) -> void:
+	var mapa := SombraDasCasas.new(regiao.tamanho, regiao.altas, ceu.sol.global_basis.z)
+	for k in 3000:
+		var c := centro + Vector2.from_angle(k * 2.4) * sqrt(k) * 0.8
+		var bom := true
+		for j in 6:
+			var o := c + Vector2.from_angle(j * TAU / 6) * raio
+			bom = bom and mapa.tapa(Vector3(o.x, 1.0, o.y)) and regiao.terreno.folga(Vector3(o.x, 0, o.y)) > 0.6
+		if bom:
+			centro = c
+			print("À SOMBRA EM ", c)
+			return
+
+
 func _acertar_luz() -> void:
 	var sol := ceu.sol.light_color.srgb_to_linear() * ceu.sol.light_energy
 	var ar := ceu.ar.ambient_light_color.srgb_to_linear() * ceu.ar.ambient_light_energy
@@ -200,6 +252,9 @@ func _acertar_luz() -> void:
 		t.set_shader_parameter("sol_para", ceu.sol.global_basis.z)
 		t.set_shader_parameter("sol_cor", Vector3(sol.r, sol.g, sol.b))
 		t.set_shader_parameter("ar_cor", Vector3(ar.r, ar.g, ar.b))
+		if casas:
+			t.set_shader_parameter("casas", casas)
+			t.set_shader_parameter("casas_onde", Vector3(casas.get_width() * SombraDasCasas.CELULA, casas.get_height() * SombraDasCasas.CELULA, ceu.sol.shadow_opacity))
 
 
 # --- quem chega ---
@@ -296,7 +351,7 @@ func _caiu(i: int) -> void:
 
 
 func _fagulha(onde: Vector2, y: float, cor: Color, tamanho: float) -> void:
-	if _fagulhas.size() >= 60:
+	if _fagulhas.size() >= CABEM_FAISCAS - 4:
 		_fagulhas.pop_front()
 	_fagulhas.append([0.0, onde, y, cor, tamanho, multidao.sorte.randf() * TAU])
 
@@ -311,6 +366,8 @@ func _area(onde: Vector2, raio: float, dano: float, empurra: float) -> int:
 	_onda_raio = raio
 	_onda_s = 0.0
 	_impacto(n)
+	if arg["elemento"] != "":
+		multidao.estado_em_area(onde, raio, arg["elemento"] if arg["elemento"] != "roda" else ["gelo", "brasa", "sangramento"][_areas.size() % 3], dano)
 	return n
 
 
@@ -337,8 +394,9 @@ func _heroi(d: float) -> void:
 		var o := multidao.lugar[perto] - p
 		heroi.rotation.y = lerp_angle(heroi.rotation.y, atan2(o.x, o.y), minf(8.0 * d, 1.0))
 	var campo: bool = arg["encontro"] == "campo"
-	var ate := centro - p if campo else centro + Vector2.from_angle(_q * 0.006) * 2.6 - p
-	if arg["parado"] == "" and not heroi.ocupado() and ate.length() > 0.3 and not (campo and perto >= 0):
+	var chega := float(arg["chega"])  # no campo, avança até o golpe dele alcançar alguém
+	var ate := multidao.lugar[perto] - p if campo and perto >= 0 else centro - p if campo else centro + Vector2.from_angle(_q * 0.006) * 2.6 - p
+	if arg["parado"] == "" and not heroi.ocupado() and ate.length() > 0.3 and not (campo and perto >= 0 and menor < chega * chega):
 		var v := 3.4 if campo else 1.1
 		p = multidao._pisar(p, p + ate.normalized() * v * d)
 		heroi.locomover(v)
@@ -355,7 +413,7 @@ func _heroi(d: float) -> void:
 		_impacto(multidao.atingir(p, 2.4, 24.0, 2.6, f, 0.45))
 	if _q % 75 == 60 and perto >= 0:
 		heroi.agir("burst" if heroi.tem("burst") else "cast", 1.4)
-		_area(p + f * 1.2, 3.9, 30.0, 5.0)
+		_area(p + f * 1.2, 3.9, float(arg["dano_area"]), 5.0 if float(arg["dano_area"]) > 5.0 else 0.0)
 	if _q % 45 == 30:
 		var c := multidao.corpo_perto(p, 7.0)
 		if c >= 0 and tropa.erguer(multidao.lugar[c], multidao.giro[c]):
@@ -373,8 +431,37 @@ func _por_alvos() -> void:
 	multidao.alvo_vivo = v
 
 
+## A câmera chega-se à luta: o herói desce um pouco na tela quando os inimigos estão quase todos do lado de cima, e o contrário.
+func _olhar_para_a_luta() -> void:
+	var c: Dictionary = regras["camera"]
+	var meio := Vector2.ZERO
+	var n := 0
+	for i in multidao.maximo:
+		if multidao.em_pe(i) and multidao.lugar[i].distance_squared_to(p) < 49.0:
+			meio += multidao.lugar[i] - p
+			n += 1
+	if n < 4:
+		camera.desvio = Vector2.ZERO
+		return
+	meio *= float(c["parte"]) / n
+	var ate := float(c["ate_m"])
+	# desvio: x para a esquerda, y para cima; o alvo vai para o lado contrário ao da luta
+	camera.desvio = Vector2(clampf(meio.dot(Vector2(1, -1).normalized()), -ate, ate), clampf(meio.dot(Vector2(1, 1).normalized()), -ate, ate) * sin(deg_to_rad(camera.inclinacao)))
+
+
+func _cabe_um_bando() -> bool:
+	return int(arg["n"]) - multidao.vivos >= mini(int(regras["ondas"]["folga"]), maxi(int(arg["n"]) / 3, 1))
+
+
+## A hora em que o teto de vivos pode mudar. A amostra põe aqui o ritmo automático.
+func _entre_bandos() -> void:
+	pass
+
+
 func _passo() -> void:
 	_q += 1
+	if _q % 6 == 0 and arg["mira"] == "1":
+		_olhar_para_a_luta()
 	var t0 := Time.get_ticks_usec()
 	_heroi(D)
 	_por_alvos()
@@ -384,8 +471,10 @@ func _passo() -> void:
 	if _q % 30 == 0:
 		multidao.arrumar_corpos()
 	_espera_onda -= D
+	if arg["encontro"] == "ondas" and _espera_onda <= 0.0 and _cabe_um_bando():
+		_entre_bandos()
 	var falta := int(arg["n"]) - multidao.vivos
-	if arg["encontro"] == "ondas" and _espera_onda <= 0.0 and falta >= mini(int(regras["ondas"]["folga"]), maxi(int(arg["n"]) / 3, 1)):
+	if arg["encontro"] == "ondas" and _espera_onda <= 0.0 and _cabe_um_bando():
 		_onda_de_gente(falta, float(regras["ondas"]["chega_a"]))
 		_espera_onda = float(regras["ondas"]["entre_s"])
 	var t2 := Time.get_ticks_usec()
@@ -394,6 +483,8 @@ func _passo() -> void:
 		if l:
 			l.mandar()
 	sombras.mandar()
+	_sinais_dos_estados()
+	_voam()
 	_efeitos(D)
 	var t3 := Time.get_ticks_usec()
 	for i: int in bonecos.keys():
@@ -404,12 +495,45 @@ func _passo() -> void:
 			continue
 		var longe := multidao.lugar[i].distance_to(p)
 		b.visible = longe < 13.0
+		b.marcar(multidao.marcas(i))
 		b.seguir(multidao, i, D, 1 if longe < 4.5 else 2 if longe < 9.0 else 4, _q)
 	var t4 := Time.get_ticks_usec()
 	_us["tropa"] += t1 - t0
 	_us["cabeca"] += t2 - t1
 	_us["desenho"] += t3 - t2
 	_us["ossos"] += t4 - t3
+
+
+## O que os estados deitam: centelhas que sobem, gotas que caem, lascas de gelo. Poucas por pessoa, todas no mesmo desenho das faíscas.
+func _sinais_dos_estados() -> void:
+	for i in multidao.maximo:
+		if (_q + i * 5) % 9 != 0 or not multidao.em_pe(i):
+			continue
+		var m := multidao.marcas(i)
+		if m == 0 or multidao.lugar[i].distance_squared_to(p) > 100.0:
+			continue
+		var ao_lado := multidao.lugar[i] + Vector2(multidao.sorte.randf_range(-0.3, 0.3), multidao.sorte.randf_range(-0.3, 0.3))
+		if m & 4:
+			_fagulha(ao_lado, multidao.sorte.randf_range(0.5, 1.6), Color(1.0, 0.5, 0.12), 0.55)
+		elif m & 2:
+			_fagulha(ao_lado, multidao.sorte.randf_range(0.3, 1.5), Color(0.55, 0.85, 1.0), 0.5)
+		if m & 8:
+			_fagulha(ao_lado, 0.5, Color(0.8, 0.05, 0.05), 0.5)
+
+
+func _voam() -> void:
+	for l: Lote2 in tiros.values():
+		l.quantos = 0
+	for x in multidao.tiros:
+		var o: Vector2 = x["p"]
+		var v: Vector2 = x["v"]
+		var y := multidao.altura_do_tiro(x)
+		var antes := x.duplicate()
+		antes["andou"] = maxf(float(x["andou"]) - 0.2, 0.0)
+		var sobe := (y - multidao.altura_do_tiro(antes)) / 0.2 if float(x["andou"]) > 0.2 else 0.0
+		(tiros[x["o_que"]] as Lote2).por_tiro(Vector3(o.x, y, o.y), Vector3(v.x, sobe * v.length(), v.y).normalized())
+	for l: Lote2 in tiros.values():
+		l.mandar()
 
 
 func _efeitos(d: float) -> void:
@@ -460,6 +584,45 @@ func _process(delta: float) -> void:
 
 # --- fotos e medidas ---
 
+## Onde está a luta: [passos vistos, desvio do meio dela para o lado e para cima da tela (m), oitavos do cerco com gente, a menos de 6 m, acordados].
+var _onde := [0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+func _anotar_onde() -> void:
+	var cima := Vector2(-1, -1).normalized()
+	var lado := Vector2(1, -1).normalized()
+	var meio := Vector2.ZERO
+	var oitavos := 0
+	var n := 0
+	var perto := 0
+	for i in multidao.maximo:
+		if not multidao.em_pe(i) or multidao.estado[i] == Multidao.E.DORME:
+			continue
+		var o := multidao.lugar[i] - p
+		n += 1
+		if o.length() > 6.0:
+			continue
+		perto += 1
+		meio += Vector2(o.dot(lado), o.dot(cima))
+		oitavos |= 1 << (int((o.angle() + PI) / TAU * 8.0) % 8)
+	if perto < 6:
+		return
+	meio /= perto
+	if arg["linha"] == "1" and _onde[0] % 15 == 0:
+		print("LINHA %d: cima %.1f lado %.1f oitavos %s a 6 m %d de %d, vez %d" % [_q, meio.y, meio.x, String.num_int64(oitavos, 2).lpad(8, "0"), perto, n, multidao.atacando()])
+	_onde[0] += 1
+	_onde[1] += meio.x
+	_onde[2] += meio.y
+	for k in 8:
+		_onde[3] += (oitavos >> k) & 1
+	_onde[4] += perto
+	_onde[5] += n
+
+
+func _lido_onde() -> Dictionary:
+	var v: float = maxf(_onde[0], 1.0)
+	return {"passos": _onde[0], "lado_m": _onde[1] / v, "cima_m": _onde[2] / v, "oitavos": _onde[3] / v, "a_6m": _onde[4] / v, "acordados": _onde[5] / v}
+
 func _fotografar() -> void:
 	var pedido := (arg["fotos"] as String).split(",")
 	var quais := Array(pedido.slice(1)).map(func(s: String) -> int: return int(s))
@@ -497,6 +660,7 @@ func _medir() -> void:
 			var tempos := {"quadro": [], "render_cpu": []}
 			for k: String in _us:
 				tempos[k] = []
+			_onde = [0, 0.0, 0.0, 0.0, 0.0, 0.0]
 			var desenhos := 0
 			var tris := 0
 			var gente := 0
@@ -509,13 +673,14 @@ func _medir() -> void:
 				for k: String in _us:
 					_us[k] = 0
 				_passo()
+				_anotar_onde()
 				for k: String in _us:
 					(tempos[k] as Array).append(_us[k])
 				(tempos["render_cpu"] as Array).append(int(RenderingServer.viewport_get_measured_render_time_cpu(tela) * 1000.0))
 				desenhos = maxi(desenhos, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 				tris = maxi(tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 				gente += multidao.vivos
-			var m := {"caso": caso, "vez": vez, "desenhos": desenhos, "triangulos": tris, "de_pe": gente / float(quadros), "abates": _abates, "dano_no_heroi": vida_do_heroi, "passos": _q, "area": _pior_area, "areas_us": _areas.duplicate(true), "impactos": _impactos, "alvos_tocados": _alvos_tocados, "video_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6}
+			var m := {"caso": caso, "vez": vez, "desenhos": desenhos, "triangulos": tris, "de_pe": gente / float(quadros), "abates": _abates, "dano_no_heroi": vida_do_heroi, "passos": _q, "area": _pior_area, "areas_us": _areas.duplicate(true), "onde": _lido_onde(), "impactos": _impactos, "alvos_tocados": _alvos_tocados, "video_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6}
 			for k: String in tempos:
 				var o: Array = tempos[k]
 				o.sort()
