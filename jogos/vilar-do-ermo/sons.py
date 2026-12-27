@@ -176,6 +176,24 @@ def grito_da_linha():
     return somar(0.7, (0, voz(0.24, 170, 210, (500, 900), 0.3)), (0.28, 1.2 * voz(0.36, 190, 280, (600, 1000), 0.3)))
 
 
+def mato():
+    """Mato alto que se abre: folhas que roçam em golfadas, e um galho que parte."""
+    golfada = lambda s: ruido(s, 1800, 6500) * np.sin(np.pi * np.clip(tempo(s) / s, 0, 1)) ** 2
+    return somar(1.0, (0, 0.6 * golfada(0.26)), (0.2, 0.9 * golfada(0.34)), (0.5, 0.7 * golfada(0.42)), (0.46, 0.8 * ruido(0.05, 500, 3000) * queda(0.05, 0.01)))
+
+
+def gente():
+    """Mais gente que chega a correr: passos pesados atropelados e três vozes por baixo."""
+    pe = lambda v: v * (tom(72, 0.12) * queda(0.12, 0.03) + 0.4 * ruido(0.12, 200, 900) * queda(0.12, 0.02))
+    pes = [(0.09 * i + 0.03 * (i % 3), pe(0.45 + 0.05 * i)) for i in range(9)]
+    return somar(1.1, *pes, (0.22, 0.45 * voz(0.4, 150, 200, (500, 900), 0.3)), (0.34, 0.35 * voz(0.42, 210, 270, (600, 1100), 0.3)), (0.46, 0.4 * voz(0.45, 170, 230, (550, 1000), 0.3)))
+
+
+def cura():
+    """Dois sinos de vidro que sobem: alguém deles ficou de pé."""
+    return somar(0.7, (0, 0.6 * sino(660, 0.5, 0.14)), (0.13, 0.7 * sino(990, 0.55, 0.16)))
+
+
 def ferro():
     """Ferro de arado pendurado, batido três vezes."""
     um = sum(a * tom(f, 0.9) * queda(0.9, m) for f, a, m in ((587, 1, 0.22), (1571, 0.7, 0.15), (2890, 0.45, 0.09), (4410, 0.25, 0.05)))
@@ -343,7 +361,7 @@ def apagar():
 
 
 SONS = [sopro_frio, gelo_fecha, gelo_parte, vela_crava, chama_voa, vela_acende, apagar, trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, ferro, trincos, corno,
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, mato, gente, cura, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 
 

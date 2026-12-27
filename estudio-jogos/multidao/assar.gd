@@ -155,12 +155,17 @@ func _abrir_malha(slug: String, alvo: int) -> void:
 	var unicos := PackedVector3Array()
 	var medida := PackedVector3Array()
 	var ind := PackedInt32Array()
-	for i: int in dados[Mesh.ARRAY_INDEX]:
-		if not solda.has(pos[i]):
-			solda[pos[i]] = unicos.size()
-			unicos.append(pos[i])
-			medida.append(inchada[i])
-		ind.append(solda[pos[i]])
+	var fora := _escondidos(slug)
+	var todos: PackedInt32Array = dados[Mesh.ARRAY_INDEX]
+	for t in range(0, todos.size(), 3):
+		if _esta(fora, (pos[todos[t]] + pos[todos[t + 1]] + pos[todos[t + 2]]) / 3.0):
+			continue
+		for i: int in [todos[t], todos[t + 1], todos[t + 2]]:
+			if not solda.has(pos[i]):
+				solda[pos[i]] = unicos.size()
+				unicos.append(pos[i])
+				medida.append(inchada[i])
+			ind.append(solda[pos[i]])
 	var limpo := []
 	limpo.resize(Mesh.ARRAY_MAX)
 	limpo[Mesh.ARRAY_VERTEX] = medida
@@ -181,6 +186,24 @@ func _abrir_malha(slug: String, alvo: int) -> void:
 	f.store_string(JSON.stringify({"p": _chato(a[Mesh.ARRAY_VERTEX]), "uv": _chato(a[Mesh.ARRAY_TEX_UV2]), "i": Array(a[Mesh.ARRAY_INDEX])}, "", true, true))
 	f.close()
 	(par[0] as Node).queue_free()
+
+
+## Os centros dos triângulos que ninguém vê (`cozer.escondidos`), por casa de 1 cm.
+func _escondidos(slug: String) -> Dictionary:
+	var casas := {}
+	var c: Array = JSON.parse_string(FileAccess.get_file_as_string("%s/%s_escondidos.json" % [_bruto, slug]))
+	for i in range(0, c.size(), 3):
+		var p := Vector3(c[i], c[i + 1], c[i + 2])
+		(casas.get_or_add(Vector3i((p * 100.0).floor()), []) as Array).append(p)
+	return casas
+
+
+func _esta(casas: Dictionary, p: Vector3) -> bool:
+	for canto in 8:  # na beira de uma casa pode ter ficado na vizinha
+		var q := p + Vector3(canto & 1, canto >> 1 & 1, canto >> 2) * 0.0002 - Vector3.ONE * 0.0001
+		if (casas.get(Vector3i((q * 100.0).floor()), []) as Array).any(func(o: Vector3) -> bool: return o.distance_squared_to(p) < 1e-8):
+			return true
+	return false
 
 
 ## A redução decide pelo tamanho do erro. Com a cabeça e os pés inchados só para essa conta, o erro ali pesa mais e eles ficam.
