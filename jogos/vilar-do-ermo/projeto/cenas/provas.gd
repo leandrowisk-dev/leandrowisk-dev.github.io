@@ -324,6 +324,23 @@ func elite(poderes: String, receita := "milicia", tipo := "") -> void:
 	b.perceber(true)
 
 
+## Três bandos à volta de um lugar do campo, já na luta: `quantos` ao todo, com ele de pé no meio.
+func luta_no_lugar(id: String, quantos: int) -> void:
+	esvaziar()
+	var a := j.atividades.de(id)
+	j.levar_para(a.ponto("usar"))
+	j.frade.vida = j.frade.vida_maxima
+	(j.frade as Frade).protegido = true
+	j.horda.ritmo.por_teto(maxi(quantos, 24))
+	for i in 3:
+		var o := a.centro + Vector3(5.5, 0, 0).rotated(Vector3.UP, -0.5 + i * TAU / 3.0)
+		var b := Bando.novo(j, "lugar_%d_%d" % [i, randi()], Vector2(o.x, o.z), 3)
+		b.formar(Bando.de_receita(Dados.tabela("horda")["receitas"][["milicia", "ceifa", "milicia"][i]], j.sorte, 3, quantos / 3), j.sorte)
+		b.montar()
+		j.encontros.append({"dados": {"id": b.id, "c": Vector2(o.x, o.z)}, "tipo": {"bau": false}, "volta": 0.0, "bando": b})
+		b.perceber(true)
+
+
 func elite_cai() -> void:
 	for c: Campones in j.camponeses.duplicate():
 		if not c.poderes.is_empty():

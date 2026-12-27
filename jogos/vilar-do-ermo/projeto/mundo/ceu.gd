@@ -6,6 +6,9 @@ extends Node3D
 const MUDA_S := 4.0
 const FORCA_DO_SOL := 1.12
 const BRASA := Color(1.0, 0.66, 0.34)
+## Altura do sol, em graus, e quanto a sombra tapa.
+const INCLINA := -47.0
+const SOMBRA := 0.62
 const NEVOA := Vector2(17.0, 46.0)
 
 var sol := DirectionalLight3D.new()
@@ -15,6 +18,9 @@ var passo := -1
 var _base: Dictionary = {}
 var _capa: Dictionary = {}
 var _quanto := 0.0
+## A luz própria de um lugar (`LuzDoLugar`): fica entre o dia e o evento.
+var _do_lugar: Dictionary = {}
+var _no_lugar := 0.0
 ## A camada de cima de todas, o Ofício de trevas: quanto está escuro, e o clarão do estrondo, de 0 a 1.
 var _escuro := 0.0
 var _clarao := 0.0
@@ -23,9 +29,9 @@ var _passos: Array = Dados.tabela("mundo")["corrupcao"]["mundo"]["ceu"]
 
 
 func _ready() -> void:
-	sol.rotation_degrees = Vector3(-47, -38, 0)
+	sol.rotation_degrees = Vector3(INCLINA, -38, 0)
 	sol.shadow_enabled = true
-	sol.shadow_opacity = 0.62
+	sol.shadow_opacity = SOMBRA
 	sol.shadow_blur = 1.4
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sol.directional_shadow_max_distance = 34.0
@@ -77,6 +83,36 @@ func mudar(quanto: float, na_hora := false) -> void:
 		_aplicar(), 0.0, 1.0, MUDA_S)
 
 
+## A luz do lugar: cores e forças de locais.json, por cima do dia e por baixo do evento. As forças são vezes as do dia, para a
+## noite da corrupção continuar a pesar aqui.
+func lugar(p: Dictionary, quanto: float) -> void:
+	_do_lugar = p
+	_no_lugar = quanto
+	sol.rotation_degrees.x = lerpf(INCLINA, float(p["inclina"]), quanto)
+	sol.shadow_opacity = lerpf(SOMBRA, float(p["sombra"]), quanto)
+	_aplicar()
+
+
+func _com_o_lugar(campo: String, v: Variant) -> Variant:
+	var p := _do_lugar
+	match campo:
+		"sol:light_color":
+			return lerp(v, p["sol"], _no_lugar)
+		"sol:light_energy":
+			return float(v) * lerpf(1.0, float(p["sol_vezes"]), _no_lugar)
+		"ar:ambient_light_color":
+			return lerp(v, p["ambiente"], _no_lugar)
+		"ar:ambient_light_energy":
+			return float(v) * lerpf(1.0, float(p["ambiente_vezes"]), _no_lugar)
+		"ar:fog_light_color", "ar:background_color":
+			return lerp(v, p["nevoa"], _no_lugar)
+		"ar:fog_depth_begin":
+			return lerpf(float(v), float(p["nevoa_de"]), _no_lugar)
+		"ar:fog_depth_end":
+			return lerpf(float(v), float(p["nevoa_ate"]), _no_lugar)
+	return v
+
+
 ## A camada do evento: `paleta` de eventos.json, `quanto` de 0 (nada) a 1.
 func cobrir(paleta: Dictionary, quanto: float) -> void:
 	if quanto <= 0.0 and _quanto <= 0.0:
@@ -114,7 +150,9 @@ func trevas(escuro: float, clarao: float) -> void:
 
 func _aplicar() -> void:
 	for a: String in _base:
-		var v: Variant = lerp(_base[a], _capa[a], _quanto) if _capa.has(a) else _base[a]
+		var v: Variant = _com_o_lugar(a, _base[a]) if _no_lugar > 0.0 else _base[a]
+		if _capa.has(a):
+			v = lerp(v, _capa[a], _quanto)
 		if _escuro > 0.0 or _clarao > 0.0:
 			v = _com_as_trevas(a, v)
 		(sol if a.begins_with("sol:") else ar).set(a.get_slice(":", 1), v)

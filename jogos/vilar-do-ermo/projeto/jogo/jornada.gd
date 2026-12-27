@@ -15,6 +15,7 @@ var mundo: EstadoDoMundo
 var corrupcao: Corrupcao
 var blocos: Blocos
 var ceu := Ceu.new()
+var luz_do_lugar: LuzDoLugar
 var cortejo: Cortejo
 ## O pátio do mosteiro: Aldara, Rui e o baú.
 var mosteiro: Mosteiro
@@ -136,6 +137,8 @@ func _ready() -> void:
 		add_child(luzes)
 		cores = CoresDoEvento.new(regente, corrupcao, blocos, ceu)
 		add_child(cores)
+		luz_do_lugar = LuzDoLugar.new(regiao, ceu, blocos, corrupcao)
+		add_child(luz_do_lugar)
 		add_child(NoiteDasTrevas.new(ceu))
 		_do_evento = SinaisDoEvento.new(regente)
 		add_child(_do_evento)
@@ -155,8 +158,10 @@ func _ready() -> void:
 		blocos.foco = frade
 		luzes.frade = frade if not em_paz else null
 		cores.foco = frade
+		luz_do_lugar.foco = frade
 		_do_evento.foco = frade
 		cores.saltar()
+		luz_do_lugar.saltar()
 		blocos.preparar(onde)
 	Eventos.partida_comecou.emit(frade.vida, frade.vida_maxima)
 	aplicar_heroi()

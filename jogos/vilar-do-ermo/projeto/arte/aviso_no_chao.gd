@@ -6,9 +6,10 @@ extends MeshInstance3D
 const COR := Color(1.0, 0.27, 0.12)
 const LADOS := 24
 
+## O aviso chega-se um palmo à câmara, sem mudar de lugar na tela: passa por cima de cova, seixo e erva baixa, e não de gente.
 ## Um sombreador só para todos os avisos: cada `Shader` novo é montado de novo pela placa, e isso trava o quadro.
 static var _sombreador: WeakRef
-static var _codigo := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; uniform vec4 cor : source_color; uniform float cheio = 0.0; uniform float forca = 1.0; varying vec2 p; void vertex() { p = UV; } void fragment() { float borda = max(smoothstep(0.90, 0.96, p.x), smoothstep(0.86, 0.95, abs(p.y))); float dentro = p.x < cheio ? 0.5 : 0.16; ALBEDO = cor.rgb; ALPHA = max(dentro, borda * 0.95) * forca * smoothstep(0.0, 0.12, p.x); }"
+static var _codigo := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; uniform vec4 cor : source_color; uniform float cheio = 0.0; uniform float forca = 1.0; varying vec2 p; void vertex() { p = UV; vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - 0.24 / length(v)), 1.0); } void fragment() { float borda = max(smoothstep(0.90, 0.96, p.x), smoothstep(0.86, 0.95, abs(p.y))); float dentro = p.x < cheio ? 0.5 : 0.16; ALBEDO = cor.rgb; ALPHA = max(dentro, borda * 0.95) * forca * smoothstep(0.0, 0.12, p.x); }"
 
 var _dono: Lutador
 var _t := 0.0

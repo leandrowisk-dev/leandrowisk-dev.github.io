@@ -1,0 +1,53 @@
+[
+ {
+  "t": 0.4,
+  "tocar": "Começar"
+ },
+ {
+  "t": 0.5,
+  "chamar": "dar_niveis",
+  "com": [
+   8
+  ]
+ },
+ {
+  "espera": 0.3,
+  "chamar": "dar_exercito",
+  "com": [
+   7
+  ]
+ },
+ {
+  "espera": 0.2,
+  "chamar": "prova",
+  "com": [
+   "luta_no_lugar",
+   "covas_dos_rocadores",
+   24
+  ]
+ },
+ {
+  "espera": 2.0,
+  "foto": "1-chegam"
+ },
+ {
+  "espera": 1.2,
+  "foto": "2-cercam"
+ },
+ {
+  "espera": 1.0,
+  "foto": "3-lutam"
+ },
+ {
+  "espera": 0.7,
+  "foto": "4-lutam"
+ },
+ {
+  "espera": 0.7,
+  "foto": "5-lutam"
+ },
+ {
+  "espera": 0.1,
+  "fim": true
+ }
+]

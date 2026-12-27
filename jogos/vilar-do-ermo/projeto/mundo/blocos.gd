@@ -13,15 +13,20 @@ const FOTO := Vector2i(64, 64)
 ## Longe do Venâncio, lacaio atrás de casa não a derruba: senão a vila inteira viveria baixada.
 const VIGIA_A := 4.0
 const SOLTA_S := 0.25
+## Os materiais que sabem do cenário novo.
+const DO_LUGAR: Array[String] = ["casario", "chao", "folhagem", "ar"]
 
-enum Fase { PECAS, CHAO, RENTE, MALHAS }
+enum Fase { PECAS, CHAO, PELE, RENTE, MALHAS }
 
 var regiao: Regiao
 var corrupcao: Corrupcao
 ## Quem o jogador precisa enxergar: o primeiro é o Venâncio, conferido mais vezes.
 var observados: Array[Node3D] = []
 var foco: Node3D
-var _casario := CasarioDoCampo.new()
+var _casario: CasarioNovo
+var _pele := PeleDoChao.new()
+## Bloco -> a camada da pele que ele gasta.
+var _peles: Dictionary = {}
 var _chao: Chao
 var _prontos: Dictionary = {}
 var _fila: Array[Vector2i] = []
@@ -42,7 +47,9 @@ func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
 	name = "Blocos"
 	regiao = da_regiao
 	corrupcao = a_mancha
+	_casario = CasarioNovo.new(regiao)
 	_chao = Chao.new(regiao)
+	_chao.pele = _pele
 	_foto_baixas = ImageTexture.create_from_image(_baixas)
 	for p in regiao.altas:
 		var b := Regiao.bloco_de(p["c"])
@@ -60,6 +67,16 @@ func _init(da_regiao: Regiao, a_mancha: Corrupcao) -> void:
 		m.set_shader_parameter("altura_baixa", float(Dados.tabela("mundo")["camera"]["casa_na_frente_baixa_para_m"]))
 		_tinta[nome] = m
 	(_tinta["folhagem"] as ShaderMaterial).set_shader_parameter("recorte", load("res://arte/texturas/recorte.png"))
+	(_tinta["folhagem"] as ShaderMaterial).set_shader_parameter("mato", load(Relevo.PASTA + "mato.png"))
+	(_tinta["chao"] as ShaderMaterial).set_shader_parameter("peles", _pele.textura)
+	var ar := ShaderMaterial.new()
+	ar.shader = load("res://mundo/sombreadores/ar.gdshader")
+	ar.render_priority = -1  # por baixo dos avisos de golpe e dos anéis
+	_tinta["ar"] = ar
+	var relevo := Relevo.camadas()
+	for nome: String in DO_LUGAR:
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter("relevo", relevo)
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter("misturas", load(Relevo.PASTA + "misturas.png"))
 	var agua := ShaderMaterial.new()
 	agua.shader = load("res://arte/agua.gdshader")
 	_tinta["agua"] = agua
@@ -148,6 +165,9 @@ func _escolher(onde: Vector3) -> void:
 		if _distancia(b, c) > LARGA_A:
 			(_prontos[b] as Node3D).queue_free()
 			_prontos.erase(b)
+			if _peles.has(b):
+				_pele.largar(_peles[b])
+				_peles.erase(b)
 	_fila = _perto(onde, MONTA_A).filter(func(b: Vector2i) -> bool: return not _prontos.has(b) and _obra.get("bloco") != b)
 
 
@@ -171,6 +191,11 @@ func _trabalhar(fatia: int) -> void:
 					_obra["fase"] = Fase.CHAO
 			Fase.CHAO:
 				if _chao.linha():
+					_obra["fase"] = Fase.PELE
+			Fase.PELE:
+				if _chao.passo_da_pele():
+					if _chao.camada_da_pele >= 0:
+						_peles[_obra["bloco"]] = _chao.camada_da_pele
 					_obra["fase"] = Fase.RENTE
 			Fase.RENTE:
 				_chao.rente(p, _obra["bloco"])
@@ -200,6 +225,11 @@ func _entregar(p: PedreiroMundo) -> bool:
 		var rasa := _agua_rasa(x)
 		if rasa:
 			_pendurar(no, rasa, "vau", false)
+	for l in regiao.locais.lista:
+		if Regiao.bloco_de(l["c"]) == b and (l["regra"] as Dictionary).has("imagem"):
+			var ar := ArDoLugar.novo(l, regiao)
+			ar.material_override = _tinta["ar"]
+			no.add_child(ar)
 	for l in regiao.lugares:
 		for t in l.tranqueiras:
 			if Regiao.bloco_de(t["c"]) == b and regiao.terreno.fechadas.has(t["id"]):
@@ -228,6 +258,12 @@ func tintas() -> Array:
 ## Um número da paleta do evento, em todos os materiais do mundo.
 func tingir(qual: String, valor: Variant) -> void:
 	for nome: String in ["casario", "chao", "folhagem"]:
+		(_tinta[nome] as ShaderMaterial).set_shader_parameter(qual, valor)
+
+
+## O mesmo, para o que é do lugar com cenário novo.
+func tingir_lugar(qual: String, valor: Variant) -> void:
+	for nome in DO_LUGAR:
 		(_tinta[nome] as ShaderMaterial).set_shader_parameter(qual, valor)
 
 

@@ -155,7 +155,7 @@ func marcas() -> Array[Dictionary]:
 		return super()
 	var saida: Array[Dictionary] = []
 	for i in (local["pontos"]["cova"] as Array).size():
-		var m := {"c": ponto("cova", i), "raio": 0.9, "cor": Color(CONVITE, 0.35), "alto": 0.0}
+		var m := {"c": ponto("cova", i), "raio": 0.9, "cor": Color(CONVITE, 0.35), "alto": 0.0, "y": 0.17}
 		if _erro_s > 0.0:
 			m["cor"] = ERRADO
 		elif i == brilha:

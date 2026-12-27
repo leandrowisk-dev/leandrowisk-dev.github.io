@@ -59,8 +59,8 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa]:
-		if _so == "" and parte not in [_memoria, _placa] or parte.get_method().trim_prefix("_") in _so.split(","):
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas]:
+		if _so == "" and parte not in [_memoria, _placa, _covas] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
 	Som.calar()
@@ -519,6 +519,29 @@ func _placa() -> void:
 		print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
 		await _passo("pedralva: luta com %d" % vivos, 1, func() -> void: pass, 3.0)
 		await _limpar()
+
+
+## O lugar com cenário novo: chegar a pé, luta com 24 e com 40, luta a sério com avisos de golpe, já tomado, e a memória no fim.
+func _covas() -> void:
+	const COVAS := "covas_dos_rocadores"
+	_f.protegido = true
+	_jogo.call("dar_exercito", 7)
+	await _passo("covas: ao longe", 1, func() -> void: _jogo.call("prova", "lugar_de_fora", COVAS, 30.0), 3.0)
+	await _passo("covas: chega", 1, func() -> void: _jogo.call("prova", "lugar_de_fora", COVAS, 6.0), 4.0)
+	await _passo("covas: só o exército", 1, func() -> void: pass, 3.0)
+	await _passo("covas: luta a sério", 1, func() -> void: _jogo.call("prova", "luta_no_lugar", COVAS, 24), 6.0)
+	await _limpar()
+	for vivos: int in [24, 40]:
+		_jogo.call("prova", "lugar_de_fora", COVAS, 5.5)
+		_luta_cheia("", vivos)
+		await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
+		print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
+		await _passo("covas: luta com %d" % vivos, 1, func() -> void: pass, 3.0)
+		if vivos == 40:
+			print("GRUPO MEMORIA covas, 40 vivos: vídeo %.1f MB, texturas %.1f, malhas %.1f" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+		await _limpar()
+	await _passo("covas: o lugar é tomado", 1, func() -> void: _jogo.call("prova", "com_conquistas", 2), 7.0)
 
 
 func _luta_cheia(lugar: String, vivos := 40) -> void:

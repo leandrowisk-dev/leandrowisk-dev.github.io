@@ -32,3 +32,20 @@ vec3 cinzas(vec3 cor, vec3 tom, float forca) {
 	float luz = dot(cor, vec3(0.3, 0.59, 0.11));
 	return mix(cor, tom * (0.4 + luz * 1.5), forca);
 }
+
+// --- cenário novo ---
+// Onde ele vale: centro (x, z), raio e borda em que passa ao de sempre. Raio enorme = o vale inteiro.
+uniform vec4 lugar_novo = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float lugar_tomado = 0.0;  // o lugar já é dele: tudo ali se lê como terra tomada
+uniform vec3 tom_sombra = vec3(1.0);  // a cor própria do lugar: o que é escuro puxa para esta, o que é claro para a outra
+uniform vec3 tom_luz = vec3(1.0);
+uniform sampler2D misturas : filter_linear_mipmap, repeat_enable;  // ruído: manchas largas, médias e miúdas
+uniform sampler2DArray relevo : filter_linear_mipmap, repeat_enable;  // r e b = inclinação, g = claro e escuro
+
+float e_novo(vec2 xz) {
+	return 1.0 - smoothstep(lugar_novo.z, lugar_novo.z + lugar_novo.w, distance(xz, lugar_novo.xy));
+}
+
+vec3 no_tom(vec3 c) {
+	return c * mix(tom_sombra, tom_luz, smoothstep(0.04, 0.34, dot(c, vec3(0.3, 0.59, 0.11))));
+}

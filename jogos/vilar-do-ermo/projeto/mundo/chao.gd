@@ -36,6 +36,11 @@ var _caixas: Array[Dictionary] = []
 var _campos: Array[Dictionary] = []
 var _lugar: Planta
 var _vaus: Array[Vector2] = []
+## Cenário novo: o lugar que manda neste bloco (vazio = o chão de sempre), a pele e a camada dela.
+var pele: PeleDoChao
+var camada_da_pele := -1
+var _novo: Dictionary = {}
+var _a_tingir: Array[Callable] = []
 
 
 func _init(da_regiao: Regiao) -> void:
@@ -57,6 +62,9 @@ func comecar(bloco: Vector2i) -> void:
 	_vaus.clear()
 	_lugar = null
 	var fora := Rect2(_canto - Vector2(0, LADO), Vector2(LADO, LADO)).grow(7.0)
+	_a_tingir.clear()
+	camada_da_pele = -1
+	_novo = Relevo.lugar_de(regiao, _canto + Vector2(LADO, -LADO) / 2.0, LADO * 0.71) if pele else {}
 	for e in regiao.estradas:
 		_guardar_tira(e["pontos"], e["larg"], "terra", fora, false)
 	for l in regiao.lugares:
@@ -67,6 +75,8 @@ func comecar(bloco: Vector2i) -> void:
 			_guardar_tira(r["pontos"], r["larg"], r["piso"], fora, float(r["larg"]) > 9.0)
 		_discos.append({"c": l.praca["c"], "r": l.praca["r"], "piso": l.praca["piso"]})
 	for l in regiao.locais.lista:
+		if l == _novo:
+			continue  # o chão dele é a pele
 		if fora.grow(float(l["raio"])).has_point(l["c"]):
 			_discos.append({"c": l["c"], "r": float(l["raio"]) * (0.62 if l["piso"] == "laje" else 0.95), "piso": l["piso"]})
 	if regiao.id == "vale_do_ermo" and fora.grow(18.0).has_point(regiao.inicio):
@@ -80,6 +90,44 @@ func comecar(bloco: Vector2i) -> void:
 	for t: Dictionary in regiao.dados["travessias"]:
 		if t["tipo"] == "vau" and t["id"] != "passadico":
 			_vaus.append(Vector2(float(t["x"]), float(t["largura"]) / 2.0))
+	if not _novo.is_empty():
+		camada_da_pele = pele.pedir()
+		pele.comecar(_canto)
+		_preparar_pele(bloco, fora)
+
+
+## O que há para tingir na pele deste bloco, uma coisa de cada vez para caber em pedaços de quadro.
+func _preparar_pele(bloco: Vector2i, fora: Rect2) -> void:
+	for t in _tiras:
+		_a_tingir.append(pele.risco.bind(1, t["a"], t["b"], float(t["meia"]) - 0.5, 1.2, 0.95))
+	for m: Dictionary in _novo.get("manchas", []):
+		if not fora.has_point((m["c"] as Vector2).clamp(fora.position, fora.end)) or fora.grow((m["meia"] as Vector2).length()).has_point(m["c"]):
+			_a_tingir.append(pele.tingir.bind(m["canal"], m["c"], m["meia"], m["giro"], m["alem"], m["forca"], m.get("redondo", false)))
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			for q: Dictionary in regiao.por_bloco.get(bloco + Vector2i(x, y), []):
+				if float(q["alto"]) < 0.1 or not fora.has_point(q["c"]):
+					continue
+				var meia: Vector2 = q["meia"]
+				var alem := clampf(float(q["alto"]) * 0.5, 0.35, 0.8)
+				if q["oque"] == "arvore_seca":
+					_a_tingir.append(pele.tingir.bind(0, q["c"], meia, 0.0, 2.0, 0.7, true))
+					_a_tingir.append(pele.tingir.bind(3, q["c"], meia * 3.0, 0.0, 3.4, 0.95, true))
+					continue
+				_a_tingir.append(pele.tingir.bind(0, q["c"], meia * 0.92, q["giro"], alem, 0.86, q.has("redondo") or q["oque"] == "pedra"))
+				if q["oque"] == "muro_baixo":  # o vento junta folhas ao pé do muro
+					_a_tingir.append(pele.tingir.bind(3, q["c"], meia, q["giro"], 1.3, 0.9))
+
+
+## Tinge mais um pouco. Verdadeiro quando a pele está pronta (ou o bloco não a tem).
+func passo_da_pele() -> bool:
+	if camada_da_pele < 0:
+		return true
+	if not _a_tingir.is_empty():
+		(_a_tingir.pop_back() as Callable).call()
+		return false
+	pele.entregar(camada_da_pele)
+	return true
 
 
 func _guardar_tira(linha: PackedVector2Array, larg: float, piso: String, perto: Rect2, reta: bool) -> void:
@@ -213,14 +261,18 @@ func _faixa() -> void:
 			massa.normais.append(Vector3.UP)
 			massa.cores.append(Color(_cor[v], _peso[qual][v]))
 			massa.uv.append(_uv_lavoura[v] if camada == LAVOURA else Vector2(p.x, p.z) / float(METROS[camada]))
-			massa.uv2.append(Vector2(camada, 0))
+			massa.uv2.append(Vector2(camada, camada_da_pele + 1))
 
 
 ## Capim ralo e folha caída, conforme a paisagem. `p` recebe os recortes.
 func rente(p: PedreiroMundo, bloco: Vector2i) -> void:
 	p.sorte.seed = regiao.semente + bloco.x * 7919 + bloco.y * 104729
+	if camada_da_pele >= 0:
+		_rente_novo(p)
 	for i in 190:
 		var c := _canto + Vector2(p.sorte.randf(), -p.sorte.randf()) * LADO
+		if camada_da_pele >= 0 and Relevo.lugar_de(regiao, c, -4.0) == _novo:
+			continue
 		var uso := regiao.uso_em(c)
 		var dado := p.sorte.randf()
 		if uso in [Regiao.Uso.RIO, Regiao.Uso.ESTRADA] or uso in [Regiao.Uso.LUGAR, Regiao.Uso.LAVOURA, Regiao.Uso.LOCAL] and dado > 0.22:
@@ -236,6 +288,36 @@ func rente(p: PedreiroMundo, bloco: Vector2i) -> void:
 			p.recorte(Vector3(c.x, alto * 0.9, c.y), u, Vector3(0, alto, 0), 1 if p.sorte.randf() < 0.8 else 3, p.variar(r[1] * 1.25, 0.16), Vector3.UP)
 		elif p.sorte.randf() < float(r[2]) * 0.9:
 			_folha(p, c, i)
+
+
+const ERVAS: Array[Color] = [Color(0.86, 0.88, 0.76), Color(0.7, 0.82, 0.64), Color(0.96, 0.9, 0.74)]
+
+
+## O mato do cenário novo: cresce em moitas pelo mesmo ruído do chão, some do caminho, e sobe junto aos muros e às lápides.
+func _rente_novo(p: PedreiroMundo) -> void:
+	var centro: Vector2 = _novo["c"]
+	var alcance := float(_novo["regra"]["imagem"]["raio"]) + float(_novo["regra"]["imagem"]["borda"]) * 0.6
+	for i in 900:
+		var c := _canto + Vector2(p.sorte.randf(), -p.sorte.randf()) * LADO
+		if c.distance_to(centro) > alcance or regiao.uso_em(c) in [Regiao.Uso.RIO, Regiao.Uso.ESTRADA]:
+			continue
+		var luz := pele.ler(0, c)
+		var pisado := pele.ler(1, c)
+		var junto := luz < 0.86 and luz > 0.2
+		var moita := 0.5 + 0.5 * sin(c.x * 0.83 + sin(c.y * 0.57) * 1.7) * sin(c.y * 0.71 + sin(c.x * 0.39) * 2.1)
+		var dado := p.sorte.randf()
+		if pisado > 0.42:
+			if dado < 0.05:
+				CasarioNovo.mato(p, Vector3(c.x, 0.016 + 0.003 * (i % 5), c.y), p.sorte.randf() * TAU, 0.6, 0.6, 2, p.variar(Color(0.62, 0.66, 0.7), 0.15), true)
+			continue
+		if pele.ler(3, c) > 0.5 and dado < 0.4:
+			CasarioNovo.mato(p, Vector3(c.x, 0.016 + 0.003 * (i % 5), c.y), p.sorte.randf() * TAU, 0.85, 0.85, 2, p.variar(Color(0.64, 0.66, 0.7), 0.18), true)
+		elif dado < (0.95 if junto else moita * 0.85):
+			var cor := p.variar(ERVAS[p.sorte.randi() % 3], 0.14)
+			var alta := junto and p.sorte.randf() < 0.5 or moita > 0.8 and p.sorte.randf() < 0.3
+			CasarioNovo.tufo(p, c, p.sorte.randf_range(0.42, 0.62) if alta else p.sorte.randf_range(0.2, 0.38), 0 if alta else 1, cor, 2)
+			if alta and p.sorte.randf() < 0.16:
+				CasarioNovo.tufo(p, c + Vector2(0.15, 0.1), p.sorte.randf_range(0.6, 0.85), [4, 5][p.sorte.randi() % 2], p.variar(Color(0.72, 0.68, 0.6), 0.1), 1)
 
 
 func _folha(p: PedreiroMundo, c: Vector2, i: int) -> void:

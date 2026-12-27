@@ -8,6 +8,7 @@ extends Pedreiro
 const CAMADAS: Array[String] = ["terra", "calcada", "muro", "madeira", "palha", "telha", "cal", "lousa", "lavoura", "cantaria", "luz"]
 const DO_MUNDO: Array[String] = ["telha", "cal", "lousa", "lavoura", "cantaria"]
 const METROS_MUNDO := {"terra": 3.2, "calcada": 2.6, "muro": 2.4, "madeira": 0.9, "palha": 1.6, "recorte": 1.0, "luz": 1.0,
+	"r_terra": 1.6, "r_erva": 1.6, "r_folhas": 1.6, "r_seixo": 1.6, "r_rocha": 1.15, "r_alvenaria": 1.9, "r_madeira": 0.8, "r_casca": 1.3,
 	"telha": 2.4, "cal": 3.4, "lousa": 2.4, "lavoura": 3.0, "cantaria": 2.6}
 ## Para onde fica a câmera e de onde vem o sol. Face que não olha para nenhum dos dois não é feita.
 const VISTA := Vector3(0.5255, 0.669, 0.5255)
@@ -82,7 +83,8 @@ func quadro(mat: String, p: Array[Vector3], uv: Array[Vector2], n: Vector3, core
 	var m := folha if mat == "recorte" else pedra
 	if m == pedra and not tudo and n.dot(VISTA) < -0.04 and n.dot(SOL) < 0.02:
 		return
-	var marca := Vector2(maxi(CAMADAS.find(mat), 0), quem)
+	# "r_rocha" = a camada "rocha" de `Relevo`, que o sombreador lê a partir da 20
+	var marca := Vector2(20 + Relevo.CAMADAS.find(mat.substr(2)) if mat.begins_with("r_") else maxi(CAMADAS.find(mat), 0), quem)
 	var ordem: Array = [0, 2, 1, 0, 3, 2] if (p[1] - p[0]).cross(p[2] - p[0]).dot(n) > 0.0 else [0, 1, 2, 0, 2, 3]
 	if p[3] == p[2] or p[3] == p[0]:
 		ordem = ordem.slice(0, 3)
