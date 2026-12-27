@@ -22,6 +22,7 @@ const CALMA_S := 1.0
 const LUGAR_ESPERA_S := 8.0
 const SOME_S := 0.25
 var painel := Painel.new()
+var inicio := TelaDeInicio.new()
 var ficha := FichaDoHeroi.new()
 var arvore := TelaDaArvore.new()
 var missoes := TelaDasMissoes.new()
@@ -137,6 +138,7 @@ func _ready() -> void:
 	for quem: String in patio:
 		add_child(patio[quem])
 	add_child(painel)
+	add_child(inicio)
 	add_child(opcoes)
 	livro.pediu.connect(func(aba: String) -> void: pediu.emit(aba))
 	add_child(livro)
@@ -219,7 +221,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.VERDE.lighten
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
+	return ["letras", "evento", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "inicio", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -268,7 +270,9 @@ func ensaiar(tela: String) -> void:
 		"aldara", "rui", "bau":
 			(patio[tela] as TelaDoPatio).abrir(heroi, mosteiro, "")
 		"pausa":
-			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Jogo novo"] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String], Dificuldade.padrao())
+			painel.abrir("Pausa", Estilo.TEXTO, ["Continuar", "Tela de início"] as Array[String], ["Continuar", "Tela de início"] as Array[String], ["Opções"] as Array[String], Dificuldade.padrao())
+		"inicio":
+			inicio.abrir()
 		"opcoes":
 			opcoes.abrir()
 
@@ -296,6 +300,7 @@ func descansar() -> void:
 	for t: TelaDoPatio in patio.values():
 		t.hide()
 	painel.fechar()
+	inicio.hide()
 	opcoes.hide()
 	livro.hide()
 

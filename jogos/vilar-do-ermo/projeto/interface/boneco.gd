@@ -3,6 +3,8 @@ extends Control
 ## O herói de corpo inteiro, vestido com o que tem agora, numa janela só dele: o vale por trás está desligado.
 ## Nasce ao abrir a tela e solta-se ao fechar. O dedo roda-o.
 
+## Não roda com o dedo.
+var preso := false
 var _janela: SubViewport
 var _ator: Ator
 var _camera: Camera3D
@@ -82,7 +84,7 @@ func _draw() -> void:
 
 
 func _input(evento: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if preso or not is_visible_in_tree():
 		return
 	var toque := evento as InputEventScreenTouch
 	if toque and toque.pressed and Toque.dentro(self, toque.position):

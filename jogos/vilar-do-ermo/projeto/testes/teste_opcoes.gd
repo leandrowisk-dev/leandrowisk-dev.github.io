@@ -123,8 +123,11 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 			hud.opcoes.opcoes = Opcoes.new(ARQUIVO)
 			hud.por_letra(letra)
 			var telas := {
-				"abertura": func() -> void: hud.painel.abrir("Vilar do Ermo", Estilo.TEXTO, ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."] as Array[String], ["Começar"] as Array[String], ["Opções"] as Array[String], "dificil"),
+				"abertura": func() -> void: hud.inicio.abrir("O seu salvo é de um jogo mais novo que este e está guardado. Feche e abra para atualizar. Se jogar agora, nada será salvo."),
 				"jogo novo": func() -> void: hud.painel.abrir("Jogo novo", Estilo.TEXTO, ["O jogo salvo se perde."] as Array[String], ["Voltar", "Apagar e começar"] as Array[String], [] as Array[String], "facil"),
+				"apagar": func() -> void:
+					hud.inicio.abrir()
+					hud.inicio._abrir_dialogo("Apagar Venâncio?", ["Nível 12, 4 h 10 min de jogo. Não volta.", "Quer guardar o código dele antes?"] as Array[String], [["Apagar mesmo", Callable(), false], ["Ver o código", Callable(), false], ["Ficar com ele", Callable(), true]] as Array[Array]),
 				"pausa": func() -> void: hud.painel.abrir("Pausa", Estilo.TEXTO, ["Normal, nível 12.\n128 min de jogo, 14 mortes.", "O jogo se salva sozinho."] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String]),
 				"derrota": func() -> void: hud.painel.abrir("De volta", Estilo.TEXTO, ["Arraial da Vigia Velha resiste bem.", "Se quiser, mude a dificuldade. Dá para voltar atrás nas Opções."] as Array[String], ["Continuar", "Mudar para Normal"] as Array[String]),
 				"opções": func() -> void:
@@ -372,7 +375,7 @@ func _conferir_textos(hud: Hud, onde: String) -> void:
 			confere(vista.encloses(r), "%s: '%s' sai da tela: %s" % [onde, l.text.left(30), r])
 			confere(l.get_visible_line_count() >= l.get_line_count(), "%s: '%s' cortado" % [onde, l.text.left(30)])
 			var pai := l.get_parent_control()
-			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.opcoes and pai is not TelaDoPatio:
+			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.inicio and pai != hud.opcoes and pai is not TelaDoPatio:
 				if pai is PanelContainer or pai is Button:
 					confere(pai.get_global_rect().grow(2.0).encloses(r), "%s: '%s' sai da caixa: %s de %s" % [onde, l.text.left(30), r, pai.get_global_rect()])
 				pai = pai.get_parent_control()

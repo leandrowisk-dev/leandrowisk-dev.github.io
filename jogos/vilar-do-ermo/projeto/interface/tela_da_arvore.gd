@@ -273,6 +273,7 @@ func _dizer_o_no() -> void:
 	for par in TextosDaArvore.do_no(heroi, _escolhido):
 		_falar(par[0], 24 if par[1] else 22, Estilo.TEXTO if par[1] else Estilo.TEXTO_FRACO)
 	var falta := heroi.falta_para(_escolhido, pode_refazer)
+	var cheio := heroi.cheio(_escolhido)
 	var troca := TextosDaArvore.troca(heroi, _escolhido)
 	if falta != "" and not cheio:
 		_rolo.dentro.add_child(Cartao.linha("cadeado", falta + ".", Cartao.BRASA, 22))
@@ -280,7 +281,6 @@ func _dizer_o_no() -> void:
 		_rolo.dentro.add_child(Cartao.linha("troca", troca, NoDaArvore.PODE, 22))
 	if _levavel():
 		_rolo.dentro.add_child(Cartao.linha("marcador", "Toque num lugar da barra para levá-la.", Estilo.VERDE, 22))
-	var cheio := heroi.cheio(_escolhido)
 	_escrever.show()
 	_escrever.disabled = cheio or falta != ""
 	_escrever.text = "Já é sua" if cheio else "Usar 1 ponto"

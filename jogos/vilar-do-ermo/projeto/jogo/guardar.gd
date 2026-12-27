@@ -9,6 +9,12 @@ extends RefCounted
 enum Situacao { VAZIO, ABERTO, MIGRADO, RECUPERADO, ESTRAGADO, MAIS_NOVO }
 
 const H1 := "h1"
+## Os lugares de herói na tela de início, e o nome de quem nasce em cada um.
+const LUGARES: Array[String] = ["h1", "h2", "h3"]
+const NOMES := {"h1": "Venâncio", "h2": "Frei Mudo", "h3": "Frei Bento"}
+const DO_CODIGO := "ERMO1-"
+## Um código não abre nada maior do que isto.
+const MAIOR_CODIGO := 8 * 1024 * 1024
 ## O que anda com o herói de um mundo para outro.
 const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 ## O que é do mundo inteiro, e não de uma região.
@@ -37,7 +43,11 @@ static func existe() -> bool:
 static func gravar(partida: Dictionary) -> void:
 	if trancado:
 		return
-	var d := arrumar(partida, _lido)
+	_escrever(arrumar(partida, _lido))
+	Eventos.jogo_salvo.emit()
+
+
+static func _escrever(d: Dictionary) -> void:
 	var arquivo: String = _r()["arquivo"]
 	var arq := FileAccess.open(arquivo + ".novo", FileAccess.WRITE)
 	if arq == null:
@@ -49,7 +59,6 @@ static func gravar(partida: Dictionary) -> void:
 		DirAccess.rename_absolute(arquivo, _r()["anterior"])
 	DirAccess.rename_absolute(arquivo + ".novo", arquivo)
 	_lido = d
-	Eventos.jogo_salvo.emit()
 
 
 ## A partida salva, já no formato de hoje, ou vazio. Se o arquivo não abre, vale o anterior, de instantes antes.
@@ -86,6 +95,108 @@ static func apagar() -> void:
 			DirAccess.remove_absolute(caminho)
 	trancado = false
 	_lido = {}
+
+
+# --- três heróis no mesmo arquivo ---
+
+## O herói da vez: o último que se jogou.
+static func atual() -> String:
+	return _lido.get("heroi", H1)
+
+
+## Quem há, para a tela de início: {id: {nome, nivel, onde, tempo, dificuldade, vencidas, heroi}}. Lugar sem herói não aparece.
+static func resumos() -> Dictionary:
+	var saida := {}
+	for id in LUGARES:
+		if not _tem(_lido, id):
+			continue
+		var h: Dictionary = _lido["herois"][id]
+		var m: Dictionary = _lido["mundos"][id]
+		var regiao: Dictionary = m["regioes"][m["regiao"]]
+		var marco := String(regiao.get("marco", "")) if regiao.get("marco") is String else ""
+		var forcas: Variant = regiao["mundo"].get("forcas")
+		saida[id] = {"nome": h["nome"] if h.get("nome") is String else NOMES[id], "nivel": _inteiro(h.get("nivel"), 1), "onde": _nome_do_lugar(marco.get_slice("/", 0)), "tempo": float(_inteiro(m.get("tempo"), 0)),
+			"dificuldade": m["dificuldade"] if Dificuldade.todas().has(m.get("dificuldade")) else Dificuldade.padrao(), "vencidas": (forcas as Dictionary).size() if forcas is Dictionary else 0,
+			"heroi": _so(h.duplicate(true), TIPOS_DO_HEROI)}
+	return saida
+
+
+static func _nome_do_lugar(id: String) -> String:
+	for r: Dictionary in Dados.tabela("mundo")["regioes"]:
+		for l: Dictionary in r.get("lugares", []):
+			if l["id"] == id:
+				return l["nome"]
+	return "São Romão"
+
+
+static func _tem(d: Dictionary, id: String) -> bool:
+	return _serve(d.merged({"heroi": id}, true))
+
+
+## Passa a jogar com este. Devolve a partida dele, ou vazio se o lugar está livre: a próxima gravação escreve ali.
+static func trocar_para(id: String) -> Dictionary:
+	_lido["heroi"] = id
+	return da_partida(_lido) if _tem(_lido, id) else {}
+
+
+## Só este sai; os outros ficam como estão.
+static func apagar_heroi(id: String) -> void:
+	if trancado or not _tem(_lido, id):
+		return
+	var d := _lido.duplicate(true)
+	for monte: String in ["herois", "mundos"]:
+		d[monte].erase(id)
+	var ficam := LUGARES.filter(func(l: String) -> bool: return _tem(d, l))
+	if ficam.is_empty():
+		apagar()
+		_lido = {"heroi": id}
+		return
+	d["heroi"] = ficam[0]
+	_escrever(d)
+
+
+## O herói inteiro, e o mundo dele, num texto que se copia. As letras do fim conferem se veio inteiro.
+static func codigo_de(id: String) -> String:
+	if not _tem(_lido, id):
+		return ""
+	var so := {"versao": _lido.get("versao", int(_r()["versao"])), "heroi": H1, "herois": {H1: (_lido["herois"][id] as Dictionary).merged({"nome": resumos()[id]["nome"]}, true)}, "mundos": {H1: _lido["mundos"][id]}, "conselhos": _lido.get("conselhos", [])}
+	var texto := Marshalls.raw_to_base64(JSON.stringify(so).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+	return DO_CODIGO + texto + "-" + texto.md5_text().left(6)
+
+
+## Põe o herói de um código neste lugar, se estiver livre. "" = feito; se não, o que correu mal, para se ler.
+static func trazer(codigo: String, id: String) -> String:
+	if trancado:
+		return "O salvo deste aparelho é de um jogo mais novo. Atualize primeiro."
+	if _tem(_lido, id):
+		return "Este lugar já tem um herói."
+	var limpo := ""
+	for parte in codigo.split(" ", false):  # a mensagem por onde passou pode tê-lo partido em linhas
+		limpo += parte.strip_edges().replace("\n", "").replace("\r", "").replace("\t", "")
+	if limpo == "":
+		return "Copie primeiro o código e toque aqui outra vez."
+	var partes := limpo.trim_prefix(DO_CODIGO).split("-")
+	if not limpo.begins_with(DO_CODIGO) or partes.size() != 2 or partes[0].md5_text().left(6) != partes[1]:
+		return "O código não veio inteiro. Copie-o do começo ao fim."
+	var cru: Variant = JSON.parse_string(Marshalls.base64_to_raw(partes[0]).decompress_dynamic(MAIOR_CODIGO, FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+	if not cru is Dictionary:
+		return "O código não veio inteiro. Copie-o do começo ao fim."
+	if _inteiro(cru.get("versao"), 0) > int(_r()["versao"]):
+		return "O código é de um jogo mais novo. Atualize este primeiro."
+	var d := migrar(cru)
+	if d.is_empty():
+		return "Este código não tem um herói que eu conheça."
+	var novo := _lido.duplicate(true)
+	for monte: String in ["herois", "mundos"]:
+		if not novo.get(monte) is Dictionary:
+			novo[monte] = {}
+		novo[monte][id] = d[monte][d["heroi"]]
+	novo["heroi"] = id
+	novo["versao"] = int(_r()["versao"])
+	if not novo.get("conselhos") is Array:
+		novo["conselhos"] = d.get("conselhos", [])
+	_escrever(novo)
+	return ""
 
 
 # --- migração: uma função por salto, em fila ---
@@ -336,6 +447,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	mundo["regioes"][regiao] = p
 	var d := {"versao": int(_r()["versao"]), "heroi": quem, "herois": {quem: heroi}, "mundos": {quem: mundo}, "conselhos": conselhos}
 	_devolver(d, velho, quem, regiao)
+	heroi.merge({"nome": NOMES.get(quem, NOMES[H1])})
 	heroi.merge((_r()["reservado"]["heroi"] as Dictionary).duplicate(true))
 	return d
 

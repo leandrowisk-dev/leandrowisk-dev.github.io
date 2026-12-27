@@ -129,7 +129,7 @@ func teste_ensaio_nao_deixa_rastro() -> void:
 	igual(partida.despojos.no_chao.size(), 0, "peças no chão")
 	igual(get_tree().get_nodes_in_group(Lutador.GRUPO).filter(func(q: Node) -> bool: return _jogo.is_ancestor_of(q)).size(), 2, "lutadores: Venâncio e o primeiro")
 	var hud: Hud = _jogo.get("hud")
-	confere(not hud.ficha.visible and not hud.escolha.visible and hud.painel.visible, "tela do ensaio ficou aberta")
+	confere(not hud.ficha.visible and not hud.escolha.visible and hud.inicio.visible, "tela do ensaio ficou aberta")
 	confere(not (_jogo.get("aquecimento") as Aquecimento).visible, "o pano ficou na frente")
 	await fechar()
 
