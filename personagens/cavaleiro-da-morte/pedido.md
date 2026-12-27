@@ -34,3 +34,4 @@
 - 2026-12-27 — As nove ações de uma mão aprovadas pelo Diretor (`animacoes/morte_final.jpg`). Juntam-se ao modelo quando a pintura acabar. A espada maior começa a ser desenhada.
 - 2026-12-27 — Espada grande desenhada, 1,44 m (`conceitos/espada_grande.jpg`), e mostrada ao usuário. Escudo, machado, lança e maça vão a modelo.
 - 2026-12-27 — **Espada grande APROVADA pelo usuário** ("Pode"). Vai a modelo com as outras. Depois, o Animador acerta as ações: mão mais afastada no parado, pomo contra a coxa, fio no `attack_2`, espada no chão na `death`.
+- 2026-12-27 — Pintura final aprovada pelo Diretor e ações juntas ao modelo (`animar.py juntar`), cheia e leve; inspetor sem problemas; no painel em 3D. Falta: armas, acerto das ações para a espada grande, revisão e ficha.

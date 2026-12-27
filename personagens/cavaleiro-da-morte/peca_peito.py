@@ -61,6 +61,9 @@ def tronco_de_ferro(e):
         M = limpa(_barriga, k, n=vs(16, 9), miolo=vs(8, 2), aros=vs(2, 1), quilha=2)
         w = np.interp(M.V[:, 2], ([1105, 1200], [1100, 1172])[k], ([.35, 1], [0, .7])[k])   # a borda de baixo fica com o cinto quando o tronco roda
         r += um(e, f"barriga_{k}", E1, cor, M, osso, W={osso: w, "Hips": 1 - w})
+        v = r[-1].V                                                   # sob o cinto a chapa recolhe: ao dobrar o tronco cortava-o junto à fivela
+        d = v[:, :2] - [0, -.03]
+        v[:, :2] -= d / np.linalg.norm(d, axis=1, keepdims=True) * (.014 * liso(1.285, 1.235, v[:, 2]) * liso(.02, -.06, v[:, 1]))[:, None]
     r += um(e, "gorjal_0", E1, "ferro_pardo", anel(gorjal_de_baixo, colunas=vs(14, 10), linhas=0, aros=vs(2, 1), cima=vs(True, False)), "Spine2")
     r += um(e, "gorjal_1", E1, "ferro", anel(gorjal_de_cima, colunas=vs(14, 10), linhas=0, aros=vs(3, 1)), "Neck")
     for k in (3, 4):
@@ -251,6 +254,23 @@ def axilas(e):
 # --------------------------------------------------------------------------
 # Manta
 # --------------------------------------------------------------------------
+def _corte_da_manta(leve=None):
+    """corte(u, v) da manta: contorno, buraco e rasgos, em metros de pano. A pintura usa a mesma linha."""
+    v = vs if leve is None else (lambda a, b: b if leve else a)
+    alto = 1.26
+    abre = .50
+    w_ = lambda q: .330 * (1 + 1.10 * q / alto)  # noqa: E731
+    cont = [(-.336, .060), (-.318, .014), (-.270, -.05), (.270, -.05), (.318, .014), (.336, .060), (w_(.5) * .985, .5), (w_(1.0) * .985, 1.0), (w_(1.1) * .95, 1.15), (.57, 1.10), (.47, 1.22), (.35, 1.13), (.28, 1.21), (.19, 1.22), (.13, 1.12), (.06, 1.19), (0, 1.20),
+            (-.05, 1.08), (-.12, 1.20), (-.21, 1.15), (-.27, 1.02), (-.33, 1.17), (-.46, 1.23), (-.56, 1.12), (-w_(1.1) * .96, 1.19), (-w_(1.0) * .985, 1.0), (-w_(.5) * .985, .5)]
+    corte = T.recorte(cont, [X.circulo(-.066, .205, .118, 3, .09)], [v([(0, abre - .02, .000), (.003, abre + .16, .011), (.000, .9, .020), (.004, 1.3, .040)], [(0, abre - .02, .000), (0, 1.3, .050)]), *v([[(.30, .58, .001), (.292, .82, .010), (.315, .98, .018), (.305, 1.25, .028)]], []), *v([[(-.36, .90, .001), (-.352, 1.25, .022)]], [])], ruga=.006, sem=1)
+    return corte
+
+
+def beira_da_manta(u, v, leve):
+    """Distância (m) de cada ponto do pano à beira mais perto."""
+    return np.maximum(_corte_da_manta(leve)(np.asarray(u, float), np.asarray(v, float)), 0)
+
+
 def manta(e, pontos, n_fora=100, passo=.060, furo=14):
     """Folha simples pendurada das espáduas, em descanso: cai a direito do que mais sai nas costas, com pregas que nascem
     presas em cima e abrem para baixo, em duas abas. O vento e o andar ficam para os ossos `sec_manta_*`."""
@@ -289,11 +309,7 @@ def manta(e, pontos, n_fora=100, passo=.060, furo=14):
         U[i] = np.stack([.330 * (1 + 1.10 * k) * s, np.full(n, d)], 1)
     G[..., 1] += .018 * np.exp(-((v[:, None] - .10) / .10) ** 2) * np.abs(s)[None] ** 3
     del rg
-    abre = .50
-    w_ = lambda q: .330 * (1 + 1.10 * q / alto)  # noqa: E731
-    cont = [(-.336, .060), (-.318, .014), (-.270, -.05), (.270, -.05), (.318, .014), (.336, .060), (w_(.5) * .985, .5), (w_(1.0) * .985, 1.0), (w_(1.1) * .95, 1.15), (.57, 1.10), (.47, 1.22), (.35, 1.13), (.28, 1.21), (.19, 1.22), (.13, 1.12), (.06, 1.19), (0, 1.20),
-            (-.05, 1.08), (-.12, 1.20), (-.21, 1.15), (-.27, 1.02), (-.33, 1.17), (-.46, 1.23), (-.56, 1.12), (-w_(1.1) * .96, 1.19), (-w_(1.0) * .985, 1.0), (-w_(.5) * .985, .5)]
-    corte = T.recorte(cont, [X.circulo(-.066, .205, .118, 3, .09)], [[(0, abre - .02, vs(.000, .004)), (.003, abre + .16, vs(.011, .022)), (.000, .9, vs(.020, .030)), (.004, 1.3, vs(.040, .046))], *vs([[(.30, .58, .001), (.292, .82, .010), (.315, .98, .018), (.305, 1.25, .028)]], []), *vs([[(-.36, .90, .001), (-.352, 1.25, .022)]], [])], ruga=.006, sem=1)
+    corte = _corte_da_manta()
     # tudo em coordenadas do pano (u, v), numa grade fina
     g = 6
     ii, jj = np.meshgrid(np.linspace(0, m - 1, (m - 1) * g + 1), np.linspace(0, n - 1, (n - 1) * g + 1), indexing="ij")

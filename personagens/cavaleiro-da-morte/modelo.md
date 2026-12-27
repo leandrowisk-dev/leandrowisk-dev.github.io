@@ -4,7 +4,7 @@ Duas versões com a mesma silhueta e o mesmo esqueleto (52 ossos Mixamo + 12 `se
 
 | | cheia | leve |
 |---|---|---|
-| vestido (triângulos) | 17 958 | 5 872 |
+| vestido (triângulos) | 17 649 | 5 882 |
 | peças de base: peito, braços, pernas, pés | 1 670 / 1 846 / 1 709 / 696 | 539 / 580 / 511 / 248 |
 | atlas | 2048 | 1024 |
 | ficheiros | `cavaleiro-da-morte.glb`, `.fbx`, `pecas/` | `cavaleiro-da-morte_leve.glb`, `.fbx`, `pecas_leve/` |
@@ -35,13 +35,13 @@ Toda em **`tinta.py`**, por código e no espaço (posição em descanso): sem em
 
 | Matéria | Função | O que leva | Escala |
 |---|---|---|---|
-| ferro, ferro_pardo | `ferro` | dois tons quase negros, tom por chapa, martelado, mossas, riscos em grupos, quina nua partida, ferrugem só onde a oclusão fecha, geada no alto das ombreiras | martelado 4 cm; riscos 2 a 5 cm |
+| ferro, ferro_pardo | `ferro` | dois tons quase negros, tom por chapa, martelado, mossas, riscos em grupos, quina nua partida, ferrugem só onde a oclusão fecha; geada só no alto das ombreiras; nas pernas o gasto não sai da quina | martelado 4 cm; riscos 2 a 5 cm |
 | osso, dente | `osso` | creme sujo, nódoas, veio, rachas ao comprido, poros em cachos, costura do focinho; dente amarelo com sulco escuro; avesso das costelas negro | poros 3 a 6 mm |
 | manta | `manta` | sarja, desbotado, beira puída, pesponto falhado, buraco queimado, barra com geada e fiapos | fio 8 mm (cheia) |
-| crina | `crina` | fio a fio, pontas com geada | 5 a 7 mm |
+| crina | `crina` | negra, fio a fio, cada mecha aberta em duas pontas; geada só no último quinto | 5 a 7 mm |
 | malha | `malha` | argola de metal, vão preto; tamanho da argola em `relevo.PASSO` | 1,2 a 2,1 cm (cheia); 2,6 a 4,4 (leve) |
 | couro | `couro` | rugas, gasto nas quinas, pesponto, pó nas botas | rugas 6 mm |
-| brasa, negro | `brasa` | carvão rachado; o lume passa para as paredes negras à volta e morre antes da beira | carvões 1,4 cm |
+| brasa, negro | `brasa` | carvão rachado, pousado no fundo de cada órbita para se ver de frente a 42°; o lume passa para as paredes negras à volta e morre antes da beira | carvões 1,4 cm |
 
 - **Sombra das costelas:** `_sombra_das_costelas` escurece o ferro até 4,5 cm por trás delas.
 - **Dois lados iguais:** braços, pernas e pés usam a mesma imagem; aí só há desgaste miúdo.

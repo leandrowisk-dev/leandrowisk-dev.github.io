@@ -182,6 +182,24 @@ def _edita(ob, faz):
     return f.reshape(-1, 3, 2).astype(float)
 
 
+def _tapada(u, lado=220):
+    """Parte da ilha que fica por cima de outra parte da mesma ilha."""
+    x = u - u.reshape(-1, 2).min(0)
+    x = x / (x.max() + 1e-15) * (lado - 1)
+    vezes = np.zeros((lado, lado), np.int32)
+    for a, b, c in x:
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        lo, hi = np.floor(np.minimum(np.minimum(a, b), c)).astype(int), np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 1
+        if abs(d) < 1e-9:
+            continue
+        X, Y = np.meshgrid(np.arange(lo[0], hi[0]) + .5, np.arange(lo[1], hi[1]) + .5)
+        w1 = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / d
+        w2 = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / d
+        q = (w1 > 1e-4) & (w2 > 1e-4) & (w1 + w2 < 1 - 1e-4) & (X < lado) & (Y < lado)
+        vezes[Y[q].astype(int), X[q].astype(int)] += 1
+    return (vezes > 1).sum() / max((vezes > 0).sum(), 1)
+
+
 def _maus(p):
     """Ilhas dobradas, esmagadas ou esticadas."""
     a3, a2 = area3(p.V, p.F) + 1e-15, area2(p.U)
@@ -191,12 +209,19 @@ def _maus(p):
         w = np.abs(a2[q])
         e = math.sqrt(w.sum() / a3[q].sum()) + 1e-15
         r = np.sqrt(w / a3[q]) / e
-        if q.sum() > 2 and (min(w[a2[q] > 0].sum(), w[a2[q] < 0].sum()) / max(w.sum(), 1e-15) > .012 or a3[q][(r < .55) | (r > 1.7)].sum() / a3[q].sum() > .10 or w.sum() < 1e-14):
+        if q.sum() > 2 and (min(w[a2[q] > 0].sum(), w[a2[q] < 0].sum()) / max(w.sum(), 1e-15) > .012 or a3[q][(r < .55) | (r > 1.7)].sum() / a3[q].sum() > .10 or w.sum() < 1e-14 or p.nome == "cranio" and _tapada(p.U[q]) > .004):
             mau.append(i)
     return mau
 
 
-def _parte(p, i):
+def _parte(p, i, *mais):
+    r = p.rot.copy()
+    for i in (i, *mais):
+        _parte_uma(p, i, r)
+    p.rot = _bocados(p.F, lambda e, f: r[f[:, 0]] != r[f[:, 1]])
+
+
+def _parte_uma(p, i, r):
     q = np.flatnonzero(p.rot == i)
     F = p.F[q]
     n = np.cross(p.V[F[:, 1]] - p.V[F[:, 0]], p.V[F[:, 2]] - p.V[F[:, 0]])
@@ -204,9 +229,7 @@ def _parte(p, i):
     c = p.V[F].mean(1)
     X = np.c_[n, (c - c.mean(0)) / (np.ptp(c, axis=0).max() + 1e-9) * 1.6]
     d = np.linalg.eigh(np.cov(X.T))[1][:, -1]
-    r = p.rot.copy()
     r[q[(X - X.mean(0)) @ d > 0]] = r.max() + 1
-    p.rot = _bocados(p.F, lambda e, f: r[f[:, 0]] != r[f[:, 1]])
 
 
 def abre(partes):
@@ -224,14 +247,14 @@ def abre(partes):
         if np.linalg.norm(n.sum(0)) < .30 * np.linalg.norm(n, axis=1).sum() and p.nome not in ("cranio", "calca", "malha_das_pernas"):
             p.corte = _corte_de_tubo(p)                               # tubo: abre-se logo por trás
         falta.append(p)
-    for volta in range(7):
+    for volta in range(12):
         if not falta:
             break
         _desdobra(falta)
         maus = []
         for p in falta:
             m = _maus(p)
-            if not m or volta == 6:
+            if not m or volta == (11 if p.nome == "cranio" else 6):
                 continue
             maus.append(p)
             if volta == 0 and not p.corte and p.nome not in ("cranio", "cota_de_malha", "calca", "malha_das_pernas") and not p.nome.startswith("luva"):
@@ -245,7 +268,7 @@ def abre(partes):
             else:
                 p.corte = set()
                 p.rot = p.ilha.copy()
-                _parte(p, m[0])
+                _parte(p, *(m if p.nome == "cranio" else m[:1]))       # o crânio não pode ter ilhas por cima de si próprias: a tinta de uma face saía noutra
         falta = maus
     for p in partes:                                                  # cada ilha à escala da peça, em metros
         a3 = area3(p.V, p.F)

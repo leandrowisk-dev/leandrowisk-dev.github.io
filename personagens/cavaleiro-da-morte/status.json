@@ -36,8 +36,9 @@
     },
     "materiais": {
       "inicio": "2026-12-27T19:00:09+00:00",
-      "estado": "em_andamento",
-      "nota": "Pintado; últimos acertos na crina e nos olhos"
+      "estado": "aprovado",
+      "nota": "Pintura aprovada",
+      "fim": "2026-12-27T21:03:14+00:00"
     },
     "animador": {
       "inicio": "2026-12-27T18:39:28+00:00",
@@ -46,5 +47,5 @@
       "fim": "2026-12-27T19:40:25+00:00"
     }
   },
-  "atualizado": "2026-12-27T20:15:26+00:00"
+  "atualizado": "2026-12-27T21:03:14+00:00"
 }

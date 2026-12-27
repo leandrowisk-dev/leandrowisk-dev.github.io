@@ -129,14 +129,14 @@ class Texels:
 # Matérias. Cada uma devolve (cor linear, aspereza, metal) e soma em t.h o seu relevo
 # --------------------------------------------------------------------------
 def _frio(t):
-    """Quanto a geada pega: no que olha para cima, no alto. As ombreiras estão levantadas em T; aqui voltam ao sítio."""
+    """Quanto a geada pega: só no que olha para cima nas ombreiras. Estão levantadas em T; aqui voltam ao sítio."""
     nz = t.N[:, 2].copy()
     for n, g in (("ombreira_esquerda_0", E.OMBRO_CIMA), ("ombreira_esquerda_1", E.OMBRO_BAIXO), ("ombreira_direita_0", -E.OMBRO_CIMA), ("ombreira_direita_1", -E.OMBRO_CIMA),
                  ("ombreira_direita_2", -E.OMBRO_BAIXO), ("ombreira_direita_3", -E.OMBRO_BAIXO)):
         q = t.eh(n)
         if q.any():
             nz[q] = (t.N[q] @ E.giro((0, 1, 0), g).T)[:, 2]
-    alto = faixa(t.P[:, 2], 1.25, 1.60) * ~t.eh("braco", "cotovelo", "bracal", "canhao", "dorso", "luva", "manga", "malha_do", "gibao", "correia")
+    alto = t.eh("ombreira").astype(np.float32)
     return np.clip((nz - .55) / .4, 0, 1) * alto
 
 
@@ -166,16 +166,19 @@ def ferro(t, pardo):
     c = mix(so * .72, c, mix(faixa(fina, .38, .62), "#3B2013", "#1C100B"))
     c = c * faixa(t.ao, .05, .55, .45, 1.0)[:, None]                   # a junta guarda sombra e sebo
     # quina nua, partida pelo ruído
-    q = faixa(t.quina * (1.0 if t.leve else .92) + (t.ruido(.060, 13, 6, .8) - .5) * (2.2 if t.leve else 1.7) + (t.ruido(max(.0075, t.px * 2.2), 14, 2, .7) - .5) * 1.1, .74, 1.14) * (t.quina > .02)
+    baixo = faixa(P[:, 2], 1.16, 1.06) * t.eh("coxa", "joelho", "canela", "greva", "sapato", "pe_", "perna", "escarcela")   # pernas: o gasto não sai da quina
+    solto = 1 - .66 * baixo
+    q = faixa(t.quina * (1.0 if t.leve else .92) + ((t.ruido(.060, 13, 6, .8) - .5) * (2.2 if t.leve else 1.7) + (t.ruido(max(.0075, t.px * 2.2), 14, 2, .7) - .5) * 1.1) * solto, .74, 1.14) * faixa(t.quina, .02, .02 + .35 * baixo + 1e-3)
+    q = q * (1 - .25 * baixo)
     c = mix(q * .85, c, gasto)
     r = faixa(media * .55 + larga * .45, .32, .68, .42, .56) + so * .28 - q * .12 + (fina - .5) * .35 - r1 * .06 + .05 * pardo
-    # o que olha para cima, das ancas para baixo, está roçado e tem pó de geada: é o que a câmera do jogo vê sobre o chão escuro
+    # o que olha para cima, das ancas para baixo, está roçado: é o que a câmera do jogo vê sobre o chão escuro
     cima = faixa(t.N[:, 2], .15, .85) * faixa(P[:, 2], 1.24, 1.10) * (1 - t.avesso) * faixa(t.ao, .25, .6)
-    c = mix(cima * faixa(media + .4 * (fina - .5), .32, .72) * (.46 if t.leve else .34), c, "#8C9196" if not pardo else "#928A7F")
+    c = mix(cima * faixa(media, .30, .80) * (.34 if t.leve else .22), c, "#8C9196" if not pardo else "#928A7F")
     met = .80 - so * .65 - q * .22
     # avesso da chapa
     c, r = mix(t.avesso, c, "#08080A"), np.maximum(r, t.avesso * .85)
-    c, r, g = t.geada(c, r, .60 * _frio(t) + (.24 if t.leve else .10) * cima)
+    c, r, g = t.geada(c, r, .60 * _frio(t))
     met = np.clip(met * (1 - g), 0, 1) * (1 - .8 * t.avesso)
     t.h += -.0021 * (1 - faixa(d1, 0, .75)) - .0042 * mossa + .0010 * (media - .5) + .0010 * (fina - .5) - .0007 * r1
     return c, r, met
@@ -239,7 +242,6 @@ def osso(t):
         D = mix(faixa(suj, .66, .30) * .85, D, "#3A2614")
         c = np.where(den[:, None], D, c)
         r = np.where(den, .42 + .3 * faixa(fio, .4, .7), r)
-    c, r, _ = t.geada(c, r, .42 * _frio(t) * (1 - den), .70)
     return c, r, np.zeros(len(P))
 
 
@@ -324,15 +326,14 @@ def crina(t):
     s = v / np.maximum(fim[qual], .05)
     tom = np.random.default_rng(6).random(salto.max() + 1)[qual]
     U = np.stack([u, v], 1)
-    f1, f2 = t.ruido(max(.0034, t.px * 1.7), 61, 1, .6, (1, .035), P=U), t.ruido(.013, 62, 2, .6, (1, .05), P=U)
+    f1, f2 = t.ruido(max(.0024, t.px * 1.6), 61, 1, .6, (1, .03), P=U), t.ruido(.013, 62, 2, .6, (1, .05), P=U)
     f1 = faixa(f1, .36, .64)                                          # fio a fio: vão preto, fio claro
     fio = np.clip(.62 * f1 + .30 * t.alto + 1.2 * (f2 - .5), 0, 1)
     c = mix(fio * (.55 + .45 * tom), "#040305", "#221E24")
-    c = mix(faixa(fio, .66, .95) * .55, c, "#4A444C")
-    curto = t.eh("topete", "crista")
-    p = s + (f2 - .5) * 1.1 + (f1 - .5) * .22 + (tom - .5) * .16
-    g = faixa(p, np.where(curto, .56, .72), np.where(curto, 1.10, 1.06)) * faixa(fio, .28, .62)
-    c = mix(g * .80, c, "#AEBAC3")
+    c = mix(faixa(fio, .66, .95) * .40, c, "#3A353B")
+    p = s + (f2 - .5) * .30 + (tom - .5) * .06                         # só o último quinto, fio sim fio não
+    g = faixa(p, .82, .98) * faixa(fio, .30, .62)
+    c = mix(g * .72, c, "#A4AEB6")
     c = mix(faixa(t.ao, .32, .08) * .6, c, "#040305")
     r = .66 + .18 * (1 - fio) + .12 * g
     t.h += .0011 * f1
@@ -349,8 +350,8 @@ def malha(t):
     so = faixa(t.ao + (n - .5) * 1.2, .34, .10)
     c = mix(so * .6, c, "#2C1A10")
     c = mix(aro, "#060607", c)
-    c, r, g = t.geada(c, .44 + (n2 - .5) * .5 + so * .3, .30 * _frio(t))
-    return c, r + .3 * (1 - aro), np.clip(.95 * aro * (1 - so * .5) - g, 0, 1)
+    r = .44 + (n2 - .5) * .5 + so * .3
+    return c, r + .3 * (1 - aro), np.clip(.95 * aro * (1 - so * .5), 0, 1)
 
 
 def couro(t):
@@ -390,7 +391,6 @@ def couro(t):
         c = np.where(t.eh("sola")[:, None], c * .55, c)
     pe = faixa(P[:, 2], .20, .0) * t.eh("gaspea", "cano", "sola", "perneira")
     c = mix(pe * faixa(n1, .30, .62) * .55, c, "#4A4036")             # pó do caminho
-    c, r, _ = t.geada(c, r, .30 * _frio(t))
     return c, np.clip(r, .3, 1), np.zeros(len(P))
 
 
@@ -403,7 +403,7 @@ def brasa(t):
     """Carvão rachado: crosta preta, lume só nas fendas, a morrer para a beira. Pinta também as paredes negras à volta, para o fundo não ter contorno.
     Devolve (cor, aspereza, metal, emissão linear)."""
     P = t.P
-    luz = np.zeros(len(P))
+    luz, olho = np.zeros(len(P)), np.zeros(len(P))
     for i, n in enumerate(t.nomes):
         k = next((x for x in BRASA if n == x), None)
         if k is None:
@@ -416,7 +416,8 @@ def brasa(t):
         n1 = t.ruido(raio * .8, 91, 4, .65) - .5
         if "olho" in n:                                               # arde virada para fora; morre para dentro e para a beira
             fora = _unit(P[(d < 2.5) & ~q].mean(0) - c0)
-            f = faixa(v @ fora / raio + n1 * 2.0, -.32, .42) * faixa(d + n1 * 1.6, 1.75, .95)
+            f = faixa(v @ fora / raio + n1 * 1.6, -.75, .10) * faixa(d + n1 * 1.2, 1.55, .95) * (q | t.orbita)
+            olho = np.maximum(olho, f * faixa(d + n1, 1.30, .8))
         elif "dentes" in n:                                           # leito comprido: ilhas de lume
             f = np.where(q, faixa(n1, -.16, .06), faixa(cKDTree(P[q]).query(P)[0] + n1 * .03, .022, .0) * .7)
         else:
@@ -428,7 +429,8 @@ def brasa(t):
     fenda = faixa(b - a, .30, .04)
     miolo = faixa(t.ruido(.030, 96, 3), .46, .62)
     q = np.clip(fenda * (.30 + .90 * miolo) + .10 * miolo * tom, 0, 1.15)
-    fogo = q * luz
+    fogo = np.maximum(q * luz, olho * ((.05 if t.leve else .16) + .20 * miolo ** 2 + .08 * (tom - .5)))   # o carvão do olho está em brasa por inteiro: de longe é um ponto, de perto tem fendas
+    fogo = np.where(olho > 0, np.minimum(fogo, .29 if t.leve else .37), fogo)            # vermelho-escuro: nunca chega ao tom claro
     c = mix(faixa(t.ruido(.02, 97, 4), .4, .65), "#0B0706", "#1C1310")
     c = mix(np.clip(luz * 1.2, 0, 1) * .7, c, "#2A0705")
     em = mix(faixa(fogo, .05, .42), lin("#3A0403"), lin("#B8150A")) * faixa(fogo, .02, .20)[:, None]
@@ -471,7 +473,7 @@ def _entre_ilhas(im, P):
     for ax in (0, 1):
         q = (np.abs(np.diff(P, axis=ax)) < 1e-9).all(-1)
         igual |= np.concatenate([q, np.zeros_like(q[:1] if ax == 0 else q[:, :1])], ax) | np.concatenate([np.zeros_like(q[:1] if ax == 0 else q[:, :1]), q], ax)
-    cobre = ndi.binary_opening(~igual)
+    cobre = ndi.binary_opening(~igual, np.ones((2, 2)))
     w = faixa(ndi.distance_transform_edt(~cobre), 4, 9).astype(np.float32)[..., None]
     G = ndi.gaussian_filter(cobre.astype(np.float32), 14)[..., None]
     out = {}
@@ -498,6 +500,23 @@ def _sombra_das_costelas(m, t, c, r, met):
     return mix(lume * .30, c, "#5A1A12"), r + .15 * f, met * (1 - .4 * f)
 
 
+def _na_orbita(m, beira):
+    """Texels do crânio que ficam da beira da órbita para dentro."""
+    import cavalo as K
+    import peca_corpo as PC
+    leva = PC.Cranio(E.Esqueleto())
+    cr = np.isin(m["peca"], [i for i, n in enumerate(m["nomes"]) if n in ("cranio", "orbitas")])
+    o = np.zeros(cr.shape, bool)
+    p = (m["pos"][cr] - leva.t) @ np.linalg.inv(leva.M).T * 1000
+    p[:, 0] = np.abs(p[:, 0])
+    k = (p - K.ORB * PC.LIMPO) / PC.LIMPO                             # a órbita é mais alta do que larga
+    fu = k @ K.ORD
+    lado = np.where((m["pos"][cr] @ [1, 0, 0]) < leva.t[0], -1, 1)[:, None] * [1, 0, 0] + [0, 1, 1]
+    dentro = ((leva(K.ORB * PC.LIMPO * lado) - m["pos"][cr]) * m["nor"][cr]).sum(1) > 0       # a face virada para o vão, não a de trás dela
+    o[cr] = dentro & (fu < beira) & (fu > -62) & (np.linalg.norm(k - fu[:, None] * K.ORD, axis=1) < 42)
+    return o
+
+
 def pinta(m, encaixe, versao):
     """Devolve cor (h, w, 3; sRGB 0 a 1), normal, orm (oclusão, aspereza, metal) e, no corpo, emissao (sRGB)."""
     leve = versao == "leve"
@@ -505,6 +524,10 @@ def pinta(m, encaixe, versao):
     passo, local = _passo(m)
     cor, asp, met = np.zeros(forma + (3,), np.float32), np.full(forma, .8, np.float32), np.zeros(forma, np.float32)
     emi, h = np.zeros(forma + (3,), np.float32), np.zeros(forma, np.float32)
+    orbita = np.zeros(forma, bool)
+    if encaixe == "corpo":                                            # as paredes da órbita são negras até à beira
+        orbita = _na_orbita(m, 0 if leve else -3)
+        m = dict(m, id=np.where(orbita, IDS.index("negro"), m["id"]))
     eh = lambda *n: np.isin(m["id"], [IDS.index(x) for x in n])  # noqa: E731
     de = lambda *n: np.isin(m["peca"], [i for i, x in enumerate(m["nomes"]) if x.startswith(n)])  # noqa: E731
     for q, faz in ((eh("ferro"), lambda t: _sombra_das_costelas(m, t, *ferro(t, 0))), (eh("ferro_pardo"), lambda t: _sombra_das_costelas(m, t, *ferro(t, 1))), (eh("osso", "dente"), osso),
@@ -513,6 +536,7 @@ def pinta(m, encaixe, versao):
             continue
         t = Texels(m, q, float(np.median(passo[m["peca"][q]])), leve, local)
         t.dente = m["id"][q] == IDS.index("dente")
+        t.orbita = orbita[q]
         c, r, k, *e = faz(t)
         cor[q], asp[q], met[q], h[q] = c, r, k, t.h
         if e:
