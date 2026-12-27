@@ -1,0 +1,18 @@
+# Cavaleiro da Morte — Pedido
+
+- **Data:** 2026-12-26. Origem: lista essencial combinada com o Estúdio de Jogos, a pedido do usuário.
+- **Quem:** a segunda classe jogável de Vilar do Ermo, vilão. Era o "Capitão sem Paga"; o nome novo foi escolhido pelo usuário. História de base em `personagens/classes.md`.
+- **Papel no jogo:** linha de frente. Bate, aguenta e comanda soldados mortos. Recurso: Fúria. Força; osso, frio e raio.
+- **Agora só conceito:** uma prancha do personagem, com três propostas, para o usuário escolher. Depois, as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). **Nada de modelo sem o "sim" dele.**
+
+## O que o desenho tem de cumprir
+- Lê-se "Cavaleiro da Morte" à primeira vista, sem explicação: guerreiro pesado, armadura, morte, ameaça de protagonista. RPG de ação sombrio.
+- Silhueta diferente do Venâncio (magro, manto, capuz) e de todos os da vila, vista de cima a 42° e pequena no celular.
+- O esforço vai para armadura, pano, silhueta e materiais, não para o rosto.
+- Verde-água é só do Venâncio: ele precisa de outra luz, e só um pouco.
+- Uma armadura, um visual só; mais tarde haverá outras duas ou três, também de um visual cada.
+- Sem símbolo religioso real, sem brasão de casa real, sem sangue.
+- Humano realista, esqueleto Mixamo, cheia e leve, como os outros.
+
+## Log
+- 2026-12-26 — Pedido aberto. Roteirista começa.

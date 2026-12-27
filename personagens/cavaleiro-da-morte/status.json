@@ -1,0 +1,16 @@
+{
+  "etapas": {
+    "diretor": {
+      "inicio": "2026-12-27T01:08:48+00:00",
+      "fim": "2026-12-27T01:08:48+00:00",
+      "estado": "concluido",
+      "nota": "Só o conceito, por agora"
+    },
+    "roteirista": {
+      "inicio": "2026-12-27T01:08:48+00:00",
+      "estado": "em_andamento",
+      "nota": "História da segunda classe"
+    }
+  },
+  "atualizado": "2026-12-27T01:08:48+00:00"
+}
