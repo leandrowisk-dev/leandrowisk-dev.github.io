@@ -8,7 +8,7 @@ const SOMBRA := Color(0, 0, 0, 0.95)
 var celas: Array[CelaDeItem] = []
 
 
-## Uma folha para todas estas celas. Fica pendurada na última e segue as outras.
+## Uma folha para todas estas celas. Fica pendurada na primeira, que está sempre à vista, e segue as outras.
 static func juntar(quais: Array[CelaDeItem]) -> void:
 	var f := FolhaDeCelas.new()
 	f.name = "Folha"
@@ -17,13 +17,14 @@ static func juntar(quais: Array[CelaDeItem]) -> void:
 	for c in quais:
 		c.folha = f
 		c.item_rect_changed.connect(f.queue_redraw)
-	quais[-1].add_child(f)
+	quais[0].add_child(f)
 
 
 func _draw() -> void:
 	var daqui := get_global_transform().affine_inverse()
 	var onde: Array[Rect2] = []
-	for c in celas:
+	var celas := celas.filter(func(c: CelaDeItem) -> bool: return c.visible)
+	for c: CelaDeItem in celas:
 		onde.append(Rect2(daqui * c.global_position, c.size))
 	for i in celas.size():
 		_fundo(celas[i], onde[i])

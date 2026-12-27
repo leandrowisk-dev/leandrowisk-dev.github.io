@@ -5,7 +5,7 @@
   {"espera": 0.4, "conferir": "estado", "igual": "mapa"},
   {"foto": "1-mapa"},
   {"tocar": "Pedralva da Feira"},
-  {"espera": 0.2, "tocar": "Marcar destino"},
+  {"espera": 0.2, "tocar": "Ir até lá"},
   {"espera": 0.4, "conferir": "destino_marcado", "igual": "pedralva"},
   {"espera": 1.2, "foto": "2-seta"},
   {"chamar": "ir_para_lugar", "com": ["casal_do_souto"]},

@@ -22,6 +22,8 @@ var _cela_vestida := CelaDeItem.new("A vestida", 78.0)
 var _nome_vestida := Estilo.nome("", 25)
 var _grau_vestida := Estilo.rotulo("", 20, Estilo.TEXTO_FRACO)
 var _texto_vestida := Estilo.rotulo("", 21)
+var _linhas_vestida := LinhasDaPeca.new(21)
+var _linhas := LinhasDaPeca.new(24)
 ## O cartão em foco: a peça que ele está a ver.
 var _quadro := PanelContainer.new()
 var _nome := Estilo.nome("", 32)
@@ -122,6 +124,7 @@ func _montar_bolsa() -> void:
 	_texto_vestida.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto_vestida.add_theme_constant_override("line_spacing", 5)
 	rolo.dentro.add_child(_texto_vestida)
+	rolo.dentro.add_child(_linhas_vestida)
 	_da_vestida.add_child(rolo)
 	_quadro.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 20.0))
 	_bolsa.add_child(_quadro)
@@ -137,6 +140,7 @@ func _montar_bolsa() -> void:
 	coluna.add_child(_placar)
 	coluna.add_child(_rolo)
 	_poder.name = "Poder"
+	_rolo.dentro.add_child(_linhas)
 	for l: Label in [_texto, _nome_do_poder, _poder, _muda, _junto]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_rolo.dentro.add_child(l)
@@ -295,7 +299,9 @@ func _dizer_a_peca() -> void:
 	_nome_vestida.text = Itens.nome(dele) if not dele.is_empty() else ("Nada em %s" % String(NOMES_DE_ENCAIXE[item["encaixe"]]).to_lower() if na_bolsa else "")
 	_grau_vestida.text = que_e(dele) if not dele.is_empty() else ""
 	_grau_vestida.visible = _grau_vestida.text != ""
-	_texto_vestida.text = "\n".join(Itens.linhas(dele)) if not dele.is_empty() else ("" if na_bolsa else "Toque numa peça da bolsa para comparar com a que ele tem.")
+	_texto_vestida.text = "" if na_bolsa else "Toque numa peça da bolsa para comparar com a que ele tem."
+	_texto_vestida.visible = _texto_vestida.text != ""
+	_linhas_vestida.por(dele)
 	if not dele.is_empty():
 		_cela_vestida.por(dele)
 	# a que ele vê
@@ -304,7 +310,9 @@ func _dizer_a_peca() -> void:
 	_nome.add_theme_color_override("font_color", Itens.cor(item) if not item.is_empty() else Estilo.TEXTO)
 	_grau.text = que_e(item) if not item.is_empty() else ""
 	_grau.add_theme_color_override("font_color", Estilo.LENDARIO_ESCRITO if lendaria else Estilo.TEXTO_FRACO)
-	_texto.text = "\n".join(Itens.linhas(item)) if not item.is_empty() else "Peças caem de quem morre, dos baús e das terras vencidas."
+	_texto.visible = item.is_empty()
+	_linhas.por(item)
+	_texto.text = "" if not item.is_empty() else "Peças caem de quem morre, dos baús e das terras vencidas."
 	_por_o_placar(item, na_bolsa)
 	TextoDaPeca.por_junto(_junto, heroi, item)
 	var p := TextoDaPeca.do_poder(heroi, item) if not item.is_empty() else ["", Estilo.TEXTO]

@@ -11,7 +11,7 @@ const LIVRO_VAZIO := "O Livro está vazio. Desmanche uma Lendária."
 
 var _vestidas := MonteDeCelas.new("Vestida", 6, Itens.ENCAIXES)
 var _bolsa := MonteDeCelas.new("Peça", int(Dados.tabela("ouro")["bolsa"]))
-var _todas := FichaDoHeroi.botao("Desmanchar até Mágicos", 24, Vector2(100, 74))
+var _todas := FichaDoHeroi.botao("Desmanchar até Mágicos", 24, Vector2(100, 62))
 var _linha := ""
 ## Gravar: o poder tocado, no Livro ou para esta peça.
 var _do_livro := ""
@@ -25,7 +25,7 @@ func _init() -> void:
 
 func _montar() -> void:
 	for m: MonteDeCelas in [_vestidas, _bolsa]:
-		_esquerda.add_child(m)
+		_rolo_dos_montes.dentro.add_child(m)
 		m.tocou.connect(func(i: Dictionary, _q: int) -> void:
 			_linha = ""
 			_do_livro = ""
@@ -35,12 +35,13 @@ func _montar() -> void:
 	_todas.tocado.connect(func() -> void:
 		if not _todas.disabled:
 			_desmanchar_muitas())
-	_esquerda.add_child(_todas)
+	_montes.add_child(_todas)
 
 
-func _medir_montes(em_pe: bool, _largo: float) -> void:
-	_vestidas.medir(6, 105.0 if em_pe else 80.0)
-	_bolsa.medir(6 if em_pe else 8, 105.0 if em_pe else 80.0)
+func _medir_montes(em_pe: bool, r: Vector2) -> void:
+	var colunas := 6 if em_pe else 3
+	for m: MonteDeCelas in [_vestidas, _bolsa]:
+		m.medir(colunas, floorf((r.x - 8.0 * (colunas - 1)) / colunas))
 
 
 func abrir(de_quem: Heroi, do_mosteiro: Mosteiro, fala: String) -> void:
@@ -79,13 +80,13 @@ func _por_montes() -> void:
 			DESMANCHAR:
 				return ["" if Itens.trancada(i) or heroi.vestida(i) else str(Precos.desmancha(i)), Estilo.FERRO]
 			MELHORAR:
-				return ["%d/%d" % [int(i.get("melhorias", 0)), int(Dados.tabela("ouro")["melhorar"]["vezes"])], Estilo.VERDE if Oficina.pode_melhorar(heroi, i) else Estilo.TEXTO_FRACO]
+				return ["", Estilo.OURO]
 			GRAVAR:
 				return ["", Estilo.OURO]
 		return ["!" if not Oficina.a_escolher(i).is_empty() else "", Estilo.VERDE]
 	var serve := Oficina.aceita_poder if aba == GRAVAR else Callable()
 	_vestidas.por("No corpo", Itens.ENCAIXES.map(func(e: String) -> Dictionary: return heroi.equipado.get(e, {})), escolhida, nota, serve)
-	_bolsa.por("Na bolsa: %d de %d" % [heroi.bolsa.size(), int(Dados.tabela("ouro")["bolsa"])], heroi.bolsa, escolhida, nota, serve)
+	_bolsa.por("Na bolsa", heroi.bolsa, escolhida, nota, serve)
 	_todas.visible = aba == DESMANCHAR
 	_todas.disabled = heroi.soltas_ate("magico").is_empty()
 
@@ -101,10 +102,11 @@ func _por_a_peca() -> void:
 		return
 	match aba:
 		DESMANCHAR:
+			_custa(0, Precos.desmancha(escolhida), true)
 			var guarda := TextoDaPeca.do_livro(heroi, escolhida)
 			if guarda != "":
 				_dizer_no_pe(guarda, Estilo.VERDE)
-			_botao("Desmanchar: %d de Ferro" % Precos.desmancha(escolhida), "Está vestida" if heroi.vestida(escolhida) else ("Trancada: destranque para desmanchar" if Itens.trancada(escolhida) else ""))
+			_botao("Desmanchar", "Está vestida" if heroi.vestida(escolhida) else ("Trancada: destranque para desmanchar" if Itens.trancada(escolhida) else ""))
 		MELHORAR:
 			_por_a_melhoria()
 		TROCAR:
@@ -126,9 +128,7 @@ func _por_o_livro() -> void:
 
 ## Com peça: os do Livro que vão nela, o número e o preço.
 func _por_a_gravura() -> void:
-	_texto.hide()
-	_muda.hide()
-	_junto.hide()
+	_so_o_miolo()
 	if not Oficina.aceita_poder(escolhida):
 		_botao("Gravar", Oficina.porque_nao_grava(heroi, escolhida, ""))
 		return
@@ -144,7 +144,7 @@ func _por_a_gravura() -> void:
 		_ler(_do_livro)
 		falta = Oficina.porque_nao_grava(heroi, escolhida, _do_livro)
 	var p := Precos.gravar(escolhida)
-	_pe.add_child(_preco(p))
+	_custa(p.x, p.y)
 	_botao("Gravar", falta if falta != "" else falta_para_pagar(p.x, p.y))
 
 
@@ -156,7 +156,8 @@ func _por_os_poderes(quais: Array) -> void:
 	grade.add_theme_constant_override("v_separation", 6)
 	_miolo.add_child(grade)
 	for id: String in quais:
-		var b := FichaDoHeroi.botao(Poderes.nome(id), 23, Vector2(100, 62), id == _do_livro)
+		var b := FichaDoHeroi.botao(Poderes.nome(id), 23, Vector2(100, 62))
+		Estilo.vestir(b, id == _do_livro)
 		b.name = "Poder " + Poderes.nome(id)
 		b.clip_text = true
 		b.resized.connect(Estilo.caber.bind(b))
@@ -182,76 +183,52 @@ func _ler(id: String) -> void:
 		_dizer_no_pe(("" if tem else "Ainda não está no Livro. ") + "Vai em %s.%s" % [onde, dorme], Estilo.TEXTO_FRACO)
 
 
-func _dizer_no_pe(texto: String, cor: Color) -> void:
-	var l := Estilo.rotulo(texto, 25, cor)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_pe.add_child(l)
+## Nesta aba o que a peça dá já vai no miolo.
+func _so_o_miolo() -> void:
+	_linhas.hide()
+	_junto.hide()
+	_poder.hide()
 
 
 # --- melhorar ---
 
 func _por_a_melhoria() -> void:
-	_texto.hide()
-	_muda.hide()
-	_junto.hide()
+	_so_o_miolo()
 	var pronta := Oficina.parada(escolhida)
 	var nova := Oficina.melhorada(escolhida) if pronta == "" else escolhida
-	_miolo.add_child(_pontos())
-	var titulo := "Poder %d" % int(escolhida["poder"])
-	_miolo.add_child(Estilo.rotulo(titulo if pronta != "" else "%s → %d" % [titulo, int(nova["poder"])], 32))
-	var linhas := VBoxContainer.new()
-	linhas.add_theme_constant_override("separation", 0)
-	_miolo.add_child(linhas)
+	_estado.add_child(_pontos())
+	var linhas: Array[Array] = [Comparacao.linha("Poder", float(escolhida["poder"]), float(nova["poder"]), str(int(escolhida["poder"])), str(int(nova["poder"])))]
 	for monte: String in ["fixa", "extras"]:
 		for campo: String in escolhida[monte]:
 			var era := float(escolhida[monte][campo])
 			var fica := float(nova[monte][campo])
-			var l := Estilo.rotulo(Itens.linha(campo, era) + ("" if era == fica else " → %s" % Itens.numero(fica)), 24, Estilo.TEXTO_FRACO if era == fica else Estilo.VERDE)
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			linhas.add_child(l)
+			var par: Array = Itens.par(campo, era)
+			linhas.append(Comparacao.linha(par[1], era, fica, par[0], Itens.par(campo, fica)[0]))
+	_compara.por("Agora", "Depois", linhas, _baixa())
 	if pronta != "":
 		_botao("Melhorar", pronta)
 		return
 	var p := Precos.melhorar(escolhida)
-	_pe.add_child(_preco(p))
+	_custa(p.x, p.y)
 	_botao("Melhorar", falta_para_pagar(p.x, p.y))
 
 
-## Cinco quadrados: cheios os passos já dados.
+## Cinco losangos: cheios os passos já dados.
 func _pontos() -> Control:
 	var c := Control.new()
 	var vezes := int(Dados.tabela("ouro")["melhorar"]["vezes"])
 	var feitas := int(escolhida.get("melhorias", 0))
-	c.custom_minimum_size = Vector2(vezes * 36.0, 28)
+	c.custom_minimum_size = Vector2(vezes * 34.0, 30)
 	c.draw.connect(func() -> void:
 		for i in vezes:
-			var r := Rect2(i * 36.0 + 2.0, 2.0, 24.0, 24.0)
-			c.draw_rect(r, Estilo.VERDE if i < feitas else Color(0.1, 0.1, 0.11))
-			c.draw_rect(r, Estilo.BORDA, false, 3.0))
-	return c
-
-
-## O preço com a moeda e a barra desenhadas; vermelho no que não chega.
-func _preco(p: Vector2i) -> Control:
-	var c := HBoxContainer.new()
-	c.add_theme_constant_override("separation", 8)
-	for par: Array in [[p.x, Moedas.moeda, cor_do_preco(p.x)], [p.y, Moedas.barra, cor_do_preco(0, p.y, Estilo.FERRO)]]:
-		var icone := Control.new()
-		icone.custom_minimum_size = Vector2(32, 32)
-		icone.draw.connect(func() -> void: (par[1] as Callable).call(icone, icone.size / 2.0, 13.0))
-		c.add_child(icone)
-		var l := Estilo.rotulo(str(par[0]), 30, par[2])
-		l.custom_minimum_size.x = 80
-		c.add_child(l)
+			Folhas.no_meio(c, "luta", "s_losango", Vector2(i * 34.0 + 14.0, 16), 26.0, Estilo.VERDE if i < feitas else Color("4a4f52")))
 	return c
 
 
 # --- trocar linha ---
 
 func _por_a_troca() -> void:
-	_texto.hide()
-	_muda.hide()
-	_junto.hide()
+	_so_o_miolo()
 	if not Oficina.a_escolher(escolhida).is_empty():
 		_por_as_tres()
 		return
@@ -272,11 +249,9 @@ func _por_a_troca() -> void:
 				atualizar())
 		_miolo.add_child(b)
 	var p := Precos.trocar(escolhida)
-	_pe.add_child(_preco(p))
+	_custa(p.x, p.y)
 	if int(escolhida.get("trocas", 0)) == 0:
-		var aviso := Estilo.rotulo("Depois da primeira troca, nesta peça só se troca essa linha.", 22, Estilo.TEXTO_FRACO)
-		aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_pe.add_child(aviso)
+		_dizer_no_pe("Depois, só essa linha se troca de novo.", Estilo.TEXTO_FRACO, 21)
 	_botao("Trocar", "Toque na linha que quer trocar" if _linha == "" else falta_para_pagar(p.x, p.y))
 
 
@@ -285,17 +260,17 @@ func _por_as_tres() -> void:
 	_fazer.hide()
 	_trancar.hide()
 	var velha: String = escolhida["linha_trocada"]
-	_miolo.add_child(Estilo.rotulo("Com qual fica?", 28))
+	_grau.text = "Com qual linha fica?"
 	var grade := GridContainer.new()
 	grade.columns = 2
 	grade.add_theme_constant_override("h_separation", 10)
-	grade.add_theme_constant_override("v_separation", 10)
+	grade.add_theme_constant_override("v_separation", 6)
 	_miolo.add_child(grade)
 	var tres := Oficina.a_escolher(escolhida)
 	for i in range(-1, tres.size()):
 		var campo: String = velha if i < 0 else tres[i][0]
 		var v := float(escolhida["extras"][velha]) if i < 0 else Oficina.valor_agora(escolhida, tres[i])
-		var b := _botao_de_linha(("A de antes\n" if i < 0 else "Nova\n") + Itens.linha(campo, v), i < 0, 150.0)
+		var b := _botao_de_linha(("A de antes\n" if i < 0 else "Nova\n") + Itens.linha(campo, v), i < 0, 82.0 if _baixa() else 130.0)
 		b.name = "Fica %d" % (i + 1)
 		b.tocado.connect(func() -> void:
 			Oficina.escolher(heroi, escolhida, i)
@@ -307,7 +282,8 @@ func _por_as_tres() -> void:
 
 ## Um botão com texto que quebra linha.
 func _botao_de_linha(texto: String, forte: bool, alto := 66.0) -> BotaoToque:
-	var b := FichaDoHeroi.botao(texto, 24, Vector2(100, alto), forte)
+	var b := FichaDoHeroi.botao(texto, 23, Vector2(100, alto))
+	Estilo.vestir(b, forte)  # laje viva: o osso é só o da ação
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return b
@@ -331,7 +307,7 @@ func _fazer_com_a_peca() -> void:
 			var foi := Oficina.gravar(heroi, item, _do_livro)
 			if foi and _guiado:
 				_guiado = false
-				_fala.text = GRAVADO
+				_quem.fala = GRAVADO
 			_feito(foi)
 
 

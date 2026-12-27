@@ -259,7 +259,7 @@ func _sinais() -> void:
 ## Com um evento de ensaio.
 func _mapa() -> void:
 	var c := partida.regiao.inicio
-	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "texto": "A Maré dos mortos 0123456789:", "tinta": Color.WHITE}
+	mapa.folha.evento = {"c": c, "caixa": Rect2(c, Vector2.ZERO).grow(40.0), "nome": "A Maré dos mortos", "relogio": "0123456789:", "tinta": Color.WHITE}
 	mapa.abrir(partida.frade.position, Vector3.FORWARD, "")
 
 

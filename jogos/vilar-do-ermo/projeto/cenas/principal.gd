@@ -434,9 +434,9 @@ func _contar_do_evento() -> void:
 		var caixa := Rect2(ev.centro().x, ev.centro().z, 0, 0)
 		if ev is Transbordo:
 			caixa = partida.regiao.lugar((ev as Transbordo).cidade).retangulo()
-		mapa.folha.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "texto": "%s %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)],
+		mapa.folha.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "nome": ev.nome(), "relogio": TextosDosEventos.relogio(ev.falta),
 			"tinta": Color(0.12, 0.55, 0.42) if ev.grande() else Color(0.55, 0.62, 0.56)}
-		mapa.do_evento[EventoDoMapa.ID] = {"nome": ev.nome(), "linhas": TextosDosEventos.no_mapa(ev)}
+		mapa.do_evento[EventoDoMapa.ID] = {"nome": ev.nome(), "foto": "transbordo" if ev is Transbordo else "nevoeiro", "linhas": TextosDosEventos.no_mapa(ev), "ganha": TextosDosEventos.ganha(ev)}
 	if partida.regente.conheceu:
 		mapa.do_mosteiro = TextosDosEventos.fome(partida.heroi.fome, int(Dados.tabela("eventos")["fome"]["cheia"]))
 

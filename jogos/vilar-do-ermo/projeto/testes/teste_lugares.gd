@@ -727,8 +727,8 @@ func teste_todo_lugar_tem_texto_e_as_letras_sao_ensaiadas() -> void:
 	var ensaiadas := "".join(Conselhos.frases())
 	for a in j.atividades.todas:
 		var t: Dictionary = TextosDosLugares.TEXTOS.get(a.local["tipo"], {})
-		igual(t.size(), 3, "textos de %s" % a.id)
-		for texto: String in t.values() + [a.frase(), a.local["nome"]] + TextosDosLugares.no_mapa(a, false):
+		igual(t.size(), 4, "textos de %s" % a.id)
+		for texto: String in [t["primeira"], t["mapa"], t["premio"]] + [a.frase(), a.local["nome"]] + (TextosDosLugares.no_mapa(a, false)["linhas"] as Array) + (t["ganha"] as Array).map(func(g: Array) -> String: return g[1]):
 			for i in texto.length():
 				confere(ensaiadas.contains(texto[i]), "%s: a letra '%s' não foi ensaiada" % [a.id, texto[i]])
 	await _fechar()
@@ -763,11 +763,11 @@ func teste_a_comporta_nao_fala_de_lenha() -> void:
 ## O mapa distingue por fazer, fechado e feito, e diz o prêmio.
 func teste_o_mapa_diz_o_que_falta() -> void:
 	var a := await _abrir("ermida_da_charneca")
-	confere("Por fazer." in TextosDosLugares.no_mapa(a, false), "por fazer")
-	confere("\n".join(TextosDosLugares.no_mapa(a, false)).contains("Prêmio: +5 de vida máxima"), "prêmio")
+	igual(TextosDosLugares.no_mapa(a, false)["estado"], "Por fazer", "por fazer")
+	igual(TextosDosLugares.no_mapa(a, false)["ganha"][0][1], "+5 de vida para sempre", "prêmio")
 	a.comecar()
 	a.zerar(65.0)
-	confere("Abre de novo em 1:05." in TextosDosLugares.no_mapa(a, false), "relógio")
+	confere("Abre de novo em 1:05." in TextosDosLugares.no_mapa(a, false)["linhas"], "relógio")
 	a.acabar()
-	igual(TextosDosLugares.no_mapa(a, true)[0], "Feito. O prêmio já é seu.", "feito")
+	igual([TextosDosLugares.no_mapa(a, true)["estado"], TextosDosLugares.no_mapa(a, true)["ganha"]], ["Feito", []], "feito")
 	await _fechar()

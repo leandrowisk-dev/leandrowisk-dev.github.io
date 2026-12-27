@@ -108,10 +108,11 @@ func _draw() -> void:
 	_numero(str(int(vida)) if escudo <= 0.0 else "%d+%d" % [int(vida), int(escudo)], nv + Vector2(0, letra * 0.34), letra if escudo <= 0.0 else roundi(letra * 0.76), Estilo.ESCUDO if escudo > 0.0 else Color.WHITE)
 	_numero(str(int(mana)), nm + Vector2(0, letra * 0.34), letra, Color.WHITE)
 	var quantos := str(contas)
+	var limite := "de %d" % total if contas <= total else ""  # os de elite passam do limite: "6 de 4" lia-se como erro
 	var fonte := Estilo.numero()
-	var x := c.x - 13.0
+	var x := c.x - (13.0 if limite != "" else -8.0)
 	draw_string(fonte, Vector2(x, placa.get_center().y + 11.0), quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
-	draw_string(fonte, Vector2(x + fonte.get_string_size(quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 5.0, placa.get_center().y + 10.0), "de %d" % total, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Estilo.TEXTO)
+	draw_string(fonte, Vector2(x + fonte.get_string_size(quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 5.0, placa.get_center().y + 10.0), limite, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Estilo.TEXTO)
 
 
 func _numero(t: String, onde: Vector2, letra: int, cor: Color) -> void:

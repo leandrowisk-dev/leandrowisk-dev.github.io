@@ -38,3 +38,9 @@ func por(qual: Dictionary, marcada := false, a_nota := "", tinta := Estilo.OURO)
 	escolhida = marcada
 	if folha:
 		folha.queue_redraw()
+
+
+## A que segura a folha não encolhe ao toque: levava as vizinhas atrás.
+func _afundar() -> void:
+	if folha == null or folha.get_parent() != self:
+		super()

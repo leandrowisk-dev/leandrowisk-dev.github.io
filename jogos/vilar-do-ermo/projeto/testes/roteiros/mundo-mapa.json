@@ -6,7 +6,7 @@
   {"foto": "1-comeco"},
   {"tocar": "Pedralva da Feira"},
   {"espera": 0.2, "foto": "2-pedralva"},
-  {"tocar": "Marcar destino"},
+  {"tocar": "Ir até lá"},
   {"espera": 0.6, "conferir": "destino_marcado", "igual": "pedralva"},
   {"espera": 0.6, "foto": "3-seta"},
   {"espera": 0.1, "chamar": "tomar", "com": ["vilar_do_ermo"]},

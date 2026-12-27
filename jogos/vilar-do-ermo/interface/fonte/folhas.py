@@ -69,7 +69,10 @@ def telas():
     p |= {'casa_' + f.stem: ler('casa/' + f.stem) for f in sorted((DE / 'casa').glob('*.png'))}
     p['halo'], p['divisor'], p['losango'] = ler('queda/halo'), ler('moldura/fio_divisor'), ler('simbolo/losango')
     p['cadeado'], p['sobe'], p['branco'] = ler('simbolo/cadeado'), ler('simbolo/sobe'), Image.new('RGBA', (16, 16), 'white')
-    p['cranio'] = ler('moldura/cranio')
+    p['cranio'], p['evento'] = ler('moldura/cranio'), ler('mapa/evento')
+    for n in ('espinha', 'costela', 'costela_apagada'):
+        p[n] = ler('moldura/' + n)
+    p['desce'] = ler('simbolo/desce')
     return p
 
 
@@ -101,7 +104,10 @@ if __name__ == '__main__':
         im, mapa[nome] = juntar(pecas, lado)
         im.save(PARA / f'{nome}.png', optimize=True)
         print(nome, im.size, len(pecas))
-    (PARA / 'folhas.json').write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
-    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png'):
+    velho = PARA / 'folhas.json'
+    if velho.exists() and 'fotos' in (v := json.loads(velho.read_text())):
+        mapa['fotos'] = v['fotos']  # de `fotos.py`
+    velho.write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
+    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png', 'queda/aro.png', 'queda/feixe.png'):
         shutil.copy(DE / f, PARA / Path(f).name)
     letras()

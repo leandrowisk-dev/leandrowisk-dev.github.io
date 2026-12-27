@@ -147,6 +147,10 @@ static func moldura(qual: String, folga := 0.0) -> CaixaRelicario:
 				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0, "chapa.jpg")
 			"fio":
 				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0, "chapa.jpg")
+			"fio_vazio":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0)
+			"fina_vazia":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0)
 			"cantos":
 				_caixas[chave] = CaixaRelicario.nova("casa_escolhida", Vector2(90, 90), folga, 10.0)
 			_:

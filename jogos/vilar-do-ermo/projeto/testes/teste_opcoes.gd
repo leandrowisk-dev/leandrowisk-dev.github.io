@@ -299,7 +299,7 @@ func teste_o_dedo_rola_e_nao_aperta() -> void:
 	get_viewport().push_input(puxa, true)
 	toque.call(Vector2(100, 20), false)
 	igual(tocou[0], 1, "arrastar não aperta")
-	confere(r._janela.scroll_vertical > 60, "rolou: %d" % r._janela.scroll_vertical)
+	confere(r._rolado > 60, "rolou: %d" % r._rolado)
 	r.queue_free()
 	await get_tree().process_frame
 

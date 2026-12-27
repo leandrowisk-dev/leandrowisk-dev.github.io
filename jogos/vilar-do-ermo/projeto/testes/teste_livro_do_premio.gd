@@ -169,7 +169,7 @@ func teste_rui_abre_uma_vez_em_gravar_e_um_toque_grava() -> void:
 	igual([rui.aba, is_same(rui.escolhida, par[0]), rui._fazer.disabled, rui._falta.text], [TelaDoRui.GRAVAR, true, false, ""], "peça, poder e preço prontos")
 	rui._fazer.tocado.emit()
 	igual([Poderes.da_peca(j.heroi.equipado["peito"]), j.heroi.ouro, j.heroi.ferro], ["dois_de_uma_vez", 0, 0], "gravou")
-	igual(rui._fala.text, TelaDoRui.GRAVADO, "e a fala acompanha")
+	igual(rui.fala(), TelaDoRui.GRAVADO, "e a fala acompanha")
 	c.vistos.clear()
 	j.heroi.livro["ferro_preso"] = 0.5
 	j.heroi.ouro = 9999

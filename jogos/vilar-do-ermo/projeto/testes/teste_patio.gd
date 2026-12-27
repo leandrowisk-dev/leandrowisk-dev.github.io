@@ -108,7 +108,7 @@ func teste_sem_ouro_o_botao_e_cinza_e_diz_o_que_falta() -> void:
 	var t := await _na_tela("aldara")
 	_tocar(t, "Banca 1")
 	confere(t._fazer.disabled and t._falta.text == "Faltam %d de ouro" % Precos.compra(j.mosteiro.banca.pecas[0]), "'%s'" % t._falta.text)
-	igual(t.cor_do_preco(1), Estilo.VIDA_BAIXA.lightened(0.25), "vermelho")
+	igual(t.cor_do_preco(1), Estilo.PIOR, "vermelho")
 	t = await _na_tela("rui")
 	_tocar(t, "Aba Melhorar")
 	_tocar(t, "Peça 1")
