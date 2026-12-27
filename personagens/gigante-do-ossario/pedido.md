@@ -41,3 +41,6 @@ Cheia 24 449 triângulos, leve 7 711; fiel ao desenho. Aceito, e vale para o Ani
 
 ## Materiais aprovados pelo Diretor (2026-12-27)
 Cor e acabamento iguais ao desenho nas duas versões. Facetas da leve e peito vazado aceites: não se notam na câmera do jogo.
+
+## Animações aprovadas pelo Diretor (2026-12-27)
+Seis ações. Vistas em grande: soco com o corpo todo, nascer e desfazer-se convincentes. Aceites: cruzamentos curtos de ossos por baixo do corpo e no monte; aviso com o punho em x ±1,80. Segue para o Revisor.

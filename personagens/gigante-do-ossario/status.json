@@ -32,9 +32,15 @@
     },
     "animador": {
       "inicio": "2026-12-27T06:20:30+00:00",
+      "estado": "concluido",
+      "nota": "Nascer, parado, andar, socos, morte",
+      "fim": "2026-12-27T07:24:19+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-27T07:24:19+00:00",
       "estado": "em_andamento",
-      "nota": "Nascer, andar, socos e morte"
+      "nota": "Conferindo tudo"
     }
   },
-  "atualizado": "2026-12-27T06:20:30+00:00"
+  "atualizado": "2026-12-27T07:24:19+00:00"
 }

@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True
 if str(AQUI) not in sys.path:
     sys.path.insert(0, str(AQUI))
 
+import animacao as AN  # noqa: E402  (antes de `forma`, que põe outras pastas no caminho)
 import forma as FO  # noqa: E402  (põe conceitos/ no caminho)
 import cena as Z  # noqa: E402
 import postura as PO  # noqa: E402
@@ -47,6 +48,7 @@ def trazer(versao, nome="besta"):
         if o not in (arm, ob) and o.type == "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
     arm.name = nome
+    arm.animation_data_clear()                               # as acções do ficheiro mandavam na pose
     return ob, arm
 
 
@@ -82,6 +84,10 @@ def geometria(ob):
 
 
 def pose(n, geo):
+    """Uma pose de prova, ou `acao:quadro`."""
+    if ":" in n:
+        a, q = n.split(":")
+        return AN.acao(a).P[int(q) - 1]
     return PO.POSES[n]()
 
 
@@ -255,8 +261,8 @@ def silhueta(pasta):
     folha(I, 6).save(pasta / "silhueta.png", optimize=True)
 
 
-PROVA = [("desenho", "idle q 1 (o desenho)"), ("erguido_D", "stomp q 4 a 16"), ("queda_D", "stomp q 19"), ("impacto_D", "stomp q 22"), ("troca_E", "stomp q 40"), ("erguido_E", "stomp q 49 a 61"),
-         ("impacto_E", "stomp q 67"), ("passo_E", "passo, punho esquerdo"), ("passo_D", "passo, punho direito"), ("spawn_meio", "spawn, meio"), ("monte", "death, monte")]
+PROVA = [("idle-loop:1", "idle q 1 (o desenho)"), ("stomp-loop:10", "stomp q 10 (aviso)"), ("stomp-loop:19", "stomp q 19"), ("stomp-loop:22", "stomp q 22 (acerto)"), ("stomp-loop:40", "stomp q 40"),
+         ("stomp-loop:55", "stomp q 55 (aviso)"), ("stomp-loop:67", "stomp q 67 (acerto)"), ("walk-loop:10", "walk q 10"), ("walk-loop:28", "walk q 28"), ("spawn:21", "spawn q 21"), ("death:20", "death q 20"), ("death:67", "death q 67")]
 
 
 def rig(pasta, versao="leve", quais=None, k=1.0, am=16):
@@ -266,7 +272,7 @@ def rig(pasta, versao="leve", quais=None, k=1.0, am=16):
         if quais and n not in quais:
             continue
         posar(arm, pose(n, geo))
-        z = {"monte": .45, "spawn_meio": 1.1}.get(n, 1.8)
+        z = {"death:67": .45, "death:20": 1.2, "spawn:21": 1.1}.get(n, 1.8)
         for r, az, el in (("frente", 0, 5), ("diagonal", -50, 8), ("lado", 90, 6), ("42°", 20, 42), ("42°, costas", 200, 42)):
             I.append(letreiro(foto(az, el, (0, -.2, z), 14, 19.5, (int(500 * k), int(450 * k)), am, brilho=.3), f"{t}: {r}", 17))
     im = folha(I, 5)
