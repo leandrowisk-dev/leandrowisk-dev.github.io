@@ -1331,25 +1331,27 @@ func _boneco(tipo: String, onde: Vector3) -> Campones:
 	return c
 
 
-## O quadro mais pesado que as regras permitem: praça de Pedralva, peças misturadas, 7 lacaios, 8 da vila e 3 corpos.
-func montar_pior_quadro() -> void:
+## O quadro mais pesado que as regras permitem: praça de Pedralva, peças misturadas, 7 lacaios, 14 da vila e 15 corpos.
+func montar_pior_quadro(lugar := "pedralva") -> void:
 	partida.em_paz = true
 	partida.conquistas.clear()
-	partida._primeiro.dormir_de_novo()
-	partida._primeiro = null
+	if partida._primeiro:
+		partida._primeiro.dormir_de_novo()
+		partida._primeiro = null
 	partida.encontros.clear()
-	ir_para_lugar("pedralva")
+	if lugar != "":  # "" = onde ele já está
+		ir_para_lugar(lugar)
 	partida.heroi.nivel = 5
 	for e: String in ["arma", "cabeca", "peito", "bracos", "pernas", "pes"]:
 		partida.heroi.equipado[e] = Itens.feita(e, 30, "duas_penas" if e == "arma" else "aco_do_copista")
 	partida.aplicar_heroi()
 	dar_exercito(7)
 	var o := partida.frade.position
-	for i in 3:
-		_boneco("restolha", o + Vector3(-2.6 + 2.6 * i, 0, 2.5)).apanhar(999, partida.frade)
-	var quem: Array[String] = ["garca", "vara", "fornada", "almotace", "cravo", "rezadeira", "miliciano", "corredeira"]
-	for i in quem.size():
-		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * i, 0, -3.0 - 0.9 * (i % 2))).olhar_para(o)
+	for i in int(Dados.tabela("regras")["limites"]["corpos_no_chao"]):
+		_boneco("restolha", o + Vector3(-3.6 + 1.8 * (i % 5), 0, 1.6 + 1.1 * floorf(i / 5.0))).apanhar(999, partida.frade)
+	var quem: Array[String] = ["garca", "vara", "fornada", "almotace", "cravo", "rezadeira", "miliciano", "corredeira", "ajudante", "vizinha", "restolha", "ajudante", "vizinha", "restolha"]
+	for i in partida.teto_de_vivos():
+		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * (i % 8), 0, -3.0 - 0.9 * (i % 2) - 2.0 * floorf(i / 8.0))).olhar_para(o)
 
 
 ## "o Cepo" é um só: "O Cepo". Gente repetida tem só o ofício: "Um forcado", "Uma arqueira".

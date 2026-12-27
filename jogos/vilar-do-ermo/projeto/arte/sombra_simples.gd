@@ -1,8 +1,8 @@
 class_name SombraSimples
-extends MeshInstance3D
-## Sombra barata: uma forma simples que ninguém vê projeta no lugar da malha do personagem.
+extends Node3D
+## Sombra barata: uma forma simples que ninguém vê projeta no lugar da malha do personagem. Todas num desenho só (`Juntos`).
 
-static var _forma: WeakRef
+static var _tinta := StandardMaterial3D.new()
 var _dono: Lutador
 
 
@@ -28,18 +28,17 @@ static func _por(no: Node3D, malhas: Array[MeshInstance3D]) -> SombraSimples:
 
 
 func _ready() -> void:
-	if _forma == null or _forma.get_ref() == null:
-		var c := CylinderMesh.new()
-		c.top_radius = 0.16
-		c.bottom_radius = 0.36
-		c.height = 1.7
-		c.radial_segments = 8
-		c.rings = 1
-		mesh = c
-		_forma = weakref(c)
-	else:
-		mesh = _forma.get_ref()
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	Juntos.por(get_parent().get_parent(), "Sombras", self, _forma, _tinta, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+
+
+static func _forma() -> Mesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.16
+	c.bottom_radius = 0.36
+	c.height = 1.7
+	c.radial_segments = 8
+	c.rings = 1
+	return c
 
 
 func _process(delta: float) -> void:

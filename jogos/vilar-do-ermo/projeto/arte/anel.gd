@@ -1,28 +1,35 @@
 class_name AnelDoCorpo
-extends MeshInstance3D
-## Anel verde-água em volta do corpo que ainda serve. Mais largo no Cepo, mais forte no corpo da mira.
+extends Node3D
+## Anel verde-água em volta do corpo que ainda serve. Mais largo no Cepo, mais forte no corpo da mira. Todos num desenho só (`Juntos`).
 
 const COR := Color(0.2, 0.95, 0.68)
 
-var _material := StandardMaterial3D.new()
+static var _tinta: StandardMaterial3D
+var _largo := false
 var _forca := 0.0
 var _relogio := 0.0
 
 
 static func criar(largo: bool) -> AnelDoCorpo:
 	var a := AnelDoCorpo.new()
-	a.mesh = _malha(0.82 if not largo else 1.02, 0.09 if not largo else 0.17)
+	a._largo = largo
 	return a
 
 
 func _ready() -> void:
 	position.y = 0.035
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material.vertex_color_use_as_albedo = true
-	_material.albedo_color = Color(COR, 0.0)  # senão nasce branco por um quadro
-	material_override = _material
+	if _tinta == null:
+		_tinta = StandardMaterial3D.new()
+		_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_tinta.vertex_color_use_as_albedo = true
+		_tinta.albedo_color = COR
+	Juntos.por(get_parent().get_parent(), "AneisLargos" if _largo else "Aneis", self, _malha.bind(1.02, 0.17) if _largo else _malha.bind(0.82, 0.09), _tinta,
+		GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, _cor)
+
+
+static func _cor(a: AnelDoCorpo) -> Color:
+	return Color(1, 1, 1, a._forca * (0.9 + 0.1 * sin(a._relogio * 4.0)))
 
 
 func mostrar(mirado: bool, piscando: bool, resta: float) -> void:
@@ -33,8 +40,6 @@ func mostrar(mirado: bool, piscando: bool, resta: float) -> void:
 
 func _process(delta: float) -> void:
 	_relogio += delta
-	var pulso := 0.9 + 0.1 * sin(_relogio * 4.0)
-	_material.albedo_color = Color(COR, _forca * pulso)
 	scale = Vector3.ONE * (1.0 + 0.03 * sin(_relogio * 4.0))
 
 

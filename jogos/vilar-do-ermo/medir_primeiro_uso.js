@@ -1,8 +1,8 @@
 // Abre a página de medida, deixa `testes/primeiros_usos.gd` jogar e anota, por passo, o quadro mais demorado e o que ele pediu à placa de vídeo.
-// Uso: node medir_primeiro_uso.js <pasta da página> <saida.json> [limite em s]
+// Uso: node medir_primeiro_uso.js <pasta da página> <saida.json> [limite em s] [começo do nome das fotos, uma por passo]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const [pasta, saida, limite] = process.argv.slice(2);
+const [pasta, saida, limite, foto = ''] = process.argv.slice(2);
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 
 // Roda na página antes do jogo: embrulha o WebGL e cada quadro.
@@ -10,7 +10,7 @@ function espiar() {
   const GRUPOS = { sombreador: ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getProgramInfoLog', 'getUniformBlockIndex', 'getUniformLocation'],
     textura: ['texImage2D', 'texImage3D', 'texSubImage2D', 'texSubImage3D', 'compressedTexImage2D', 'compressedTexSubImage2D', 'compressedTexImage3D', 'compressedTexSubImage3D', 'texStorage2D', 'texStorage3D', 'generateMipmap'],
     malha: ['bufferData', 'bufferSubData'] };
-  const vazio = () => ({ ms: 0, programas: 0, sombreador: 0, textura: 0, malha: 0, texturas: 0 });
+  const vazio = () => ({ ms: 0, programas: 0, sombreador: 0, textura: 0, malha: 0, texturas: 0, desenhos: 0, triangulos: 0, ossos: 0 });
   let q = vazio(), pior = vazio(), soma = vazio(), n = 0, tempos = [];
   window.__total = 0;
   for (const [grupo, nomes] of Object.entries(GRUPOS)) for (const nome of nomes) {
@@ -23,16 +23,24 @@ function espiar() {
       return r;
     };
   }
+  // O que chega mesmo à placa. piorDes e piorTri: o quadro mais cheio, que não é o mais demorado.
+  // Os pontos (modo 0) não se veem: é a Godot a dobrar cada malha com ossos, uma chamada por malha.
+  let piorDes = 0, piorTri = 0, piorOssos = 0;
+  for (const [nome, qn, qi] of [['drawArrays', 2, 0], ['drawElements', 1, 0], ['drawArraysInstanced', 2, 3], ['drawElementsInstanced', 1, 4]]) {
+    const real = WebGL2RenderingContext.prototype[nome];
+    WebGL2RenderingContext.prototype[nome] = function (...a) { if (a[0] === 0) q.ossos++; else { q.desenhos++; q.triangulos += a[qn] * (qi ? a[qi] : 1) / 3; } return real.apply(this, a); };
+  }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = f => raf(t => {
     const de = performance.now(); f(t); q.ms = performance.now() - de;
     n++; tempos.push(q.ms);
     for (const k in q) soma[k] += q[k];
+    piorDes = Math.max(piorDes, q.desenhos); piorTri = Math.max(piorTri, q.triangulos); piorOssos = Math.max(piorOssos, q.ossos);
     if (q.ms > pior.ms) pior = q;
     q = vazio();
   });
-  window.__zerar = () => { pior = vazio(); soma = vazio(); n = 0; tempos = []; };
-  window.__ler = () => { const o = [...tempos].sort((a, b) => a - b); return { pior, soma, n, meio: o[o.length >> 1] || 0, total: window.__total }; };
+  window.__zerar = () => { pior = vazio(); soma = vazio(); n = piorDes = piorTri = piorOssos = 0; tempos = []; };
+  window.__ler = () => { const o = [...tempos].sort((a, b) => a - b); return { pior, soma, desenhos: piorDes, ossos: piorOssos, triangulos: Math.round(piorTri), n, meio: o[o.length >> 1] || 0, total: window.__total }; };
 }
 
 (async () => {
@@ -54,7 +62,10 @@ function espiar() {
   pg.on('pageerror', e => { r.erros.push(String(e)); acabou(); });
   pg.on('console', async m => {
     const x = m.text();
-    if (x.startsWith('MEDIDA ')) r.medidas.push(JSON.parse(x.slice(7)));
+    if (x.startsWith('MEDIDA ')) {
+      const m = JSON.parse(x.slice(7)); r.medidas.push(m);
+      if (foto) await pg.screenshot({ path: `${foto}-${r.medidas.length}.png`, timeout: 60000 }).catch(() => {});
+    }
     else if (x.startsWith('ABRIU ')) { r.abriu_s = (Date.now() - t) / 1000; r.godot_ms = +x.slice(6); r.programas_ao_abrir = await pg.evaluate(() => window.__total); }
     else if (x === 'FIM') acabou();
     else if (m.type() === 'error' || m.type() === 'warning') r.erros.push(x);

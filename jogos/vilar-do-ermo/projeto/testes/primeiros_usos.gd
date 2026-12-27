@@ -58,8 +58,8 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria]:
-		if _so == "" and parte != _memoria or parte.get_method().trim_prefix("_") in _so.split(","):
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria, _placa]:
+		if _so == "" and parte not in [_memoria, _placa] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
 	Som.calar()
@@ -461,6 +461,39 @@ func _lugares() -> void:
 		await _passo("%s: prêmio" % nome, 1, func() -> void: a.acabar(), 3.0)
 		_jogo.call("prova", "sem_guarda")  # pelo grupo: apagar a figura (`_limpar`) deixa o grupo com quem não existe, e a página cai
 		await _esperar(1.0)
+
+
+## O que chega à placa nos quadros cheios: o contador da Godot não soma a passada de profundidade. Cada um 3 s, para as fotos.
+func _placa() -> void:
+	_f.protegido = true
+	_jogo.call("dar_exercito", 7)
+	for lugar: String in ["moinho_do_passadico", "carvoaria_do_cepo", "ermida_da_charneca"]:
+		_jogo.call("prova", "lugar_de_fora", lugar, 7.0)
+		await _esperar(1.5)
+		await _passo("%s: só o exército" % lugar, 1, func() -> void: pass, 3.0)
+	_jogo.call("prova", "lugar_de_fora", "moinho_do_passadico", 7.0)
+	await _esperar(1.0)
+	_jogo.call("_abrir_mapa")
+	await _esperar(1.0)
+	await _passo("moinho_do_passadico: mapa aberto", 1, func() -> void: pass, 3.0)
+	_jogo.call("_fechar_mapa")
+	_jogo.call("_comecar")
+	await _esperar(1.0)
+	_luta_cheia("")
+	await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
+	print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
+	await _passo("moinho_do_passadico: luta cheia", 1, func() -> void: pass, 3.0)
+	await _limpar()
+	_luta_cheia("pedralva")
+	await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
+	print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
+	await _passo("pedralva: luta cheia", 1, func() -> void: pass, 3.0)
+
+
+func _luta_cheia(lugar: String) -> void:
+	for l: Lacaio in _p.lacaios.duplicate():
+		l.apanhar(9999, null)
+	_jogo.call("montar_pior_quadro", lugar)
 
 
 func _avisos() -> void:

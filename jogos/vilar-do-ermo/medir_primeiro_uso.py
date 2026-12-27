@@ -29,7 +29,7 @@ PASTA = comum.SAIDA / AQUI.name / "primeiro-uso"
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--nome", default="agora")
 p.add_argument("--projeto", type=pathlib.Path, default=AQUI / "projeto")
-p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,sons,memoria; ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,sons,memoria; placa (quantos desenhos chegam à placa); ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
 p.add_argument("--uma-vez", action="store_true", help="mostra também o que só se mede uma vez (eventos)")
 p.add_argument("--limite", type=int, default=560)
 p.add_argument("--sem-exportar", action="store_true", help="usa a página já exportada com este nome")
@@ -83,6 +83,9 @@ def tabela(nome):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f} {v[2]['quadro']:>7.0f}  {v[1]['soma']['programas']:>4} {v[2]['soma']['programas']:>4}")
         elif 1 in v and (v[1]["soma"]["programas"] or a.uma_vez):
             print(f"{o_que:<36} {v[1]['quadro']:>7.0f}       -  {v[1]['soma']['programas']:>4}")
+    if a.so == "placa":
+        for m in r["medidas"]:
+            print(f"{m['o_que']:<40} {m['js']['desenhos']:>4} desenhos na placa, {m['js']['triangulos']:>7} triângulos, mais {m['js']['ossos']} malhas com ossos dobradas")
     print(f"programas montados durante o jogo: {sum(m['js']['soma']['programas'] for m in r['medidas'])}")
 
 
@@ -98,7 +101,7 @@ if a.comparar:
 if not a.sem_exportar:
     exportar_copia(a.nome)
 escolher_partes(a.nome)
-subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite)], check=True, cwd=AQUI)
+subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite), *([str(PASTA / f"{a.nome}-foto")] if a.so == "placa" else [])], check=True, cwd=AQUI)
 tabela(a.nome)
 erros = [e for e in dict.fromkeys(ler(a.nome)["erros"]) if "GL Driver Message" not in e]
 print(*[f"ERRO {e[:300]}" for e in erros], sep="\n")
