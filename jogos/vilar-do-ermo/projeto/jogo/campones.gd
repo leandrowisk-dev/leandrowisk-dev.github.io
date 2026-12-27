@@ -48,6 +48,15 @@ var _chamados := 0
 var sem_premio := false
 ## Parte do prêmio que é dele, quando o grupo cresceu com o enxame.
 var premio_vezes := 1.0
+## A conta do bando dele, a mesma para todos (`Bando.conta`): o que só se paga quando cai o último. Vazia = paga logo.
+var conta := {}
+## Elite de bando (elites.json): os poderes dela, quanto falta para cada um, e com quem reparte agora o que leva.
+var poderes: Array[String] = []
+var poder_em := {}
+var ligados: Array[Campones] = []
+var ligados_parte := 0.0
+## Do séquito de uma elite: ao cair, deixa uma versão fraca destes poderes.
+var sequito_de: Array[String] = []
 ## Chefe: quantos goles de poção as feridas dele já devolveram.
 var goles_dados := 0
 var _vai_chamar := false
@@ -156,6 +165,35 @@ func medir() -> void:
 		vida = vida_maxima
 
 
+## Esta pessoa manda no bando: maior, mais dura e com estes poderes. Antes de entrar em cena.
+func virar_elite(os_poderes: Array) -> void:
+	var r: Dictionary = Dados.tabela("elites")["chefia"]
+	poderes.assign(os_poderes)
+	_base["vida"] = maxf(float(_base["vida"]) * float(r["vida_vezes"]), float(_crescer({"vida": r["vida_ao_menos"]}, forca)["vida"]))
+	for campo: String in ["dano", "dano_em_lacaio"]:
+		_base[campo] = float(_base[campo]) * float(r["dano_vezes"])
+	ficha.merge({"elite": true, "recua": false, "tropeca_no_ataque": false, "tropeca_com_lacaio": false, "imunidade_tropeco_s": r["imunidade_tropeco_s"], "xp_de_elite": r["xp"],
+		"escala": float(ficha.get("escala", 1.0)) * float(r["escala_vezes"]), "empurrao": float(ficha["empurrao"]) * float(r["empurrao_vezes"])}, true)
+	medir()
+	vida = vida_maxima
+	# "Lenhador das Brasas e do Laço"
+	nome = "%s %s" % [String(ficha["nome"]).left(1).to_upper() + String(ficha["nome"]).substr(1), " e ".join(poderes.map(func(p: String) -> String: return Dados.tabela("elites")["poderes"][p]["de"]))]
+	estados = Estados.new(true)
+
+
+## Com o laço, uma parte do que ela leva vai para os ligados que estão de pé.
+func _repartir(quanto: int, de: Lutador) -> int:
+	if ligados.is_empty() or quanto < 2:
+		return quanto
+	var de_pe := ligados.filter(func(c: Variant) -> bool: return is_instance_valid(c) and (c as Campones).na_luta())
+	if de_pe.is_empty():
+		return quanto
+	var deles := roundi(quanto * ligados_parte)
+	for c: Campones in de_pe:
+		c.apanhar(maxi(roundi(deles / float(de_pe.size())), 1), de, "", "elo")
+	return quanto - deles
+
+
 ## A ficha com a força do lugar, no Normal.
 static func com_forca(f: Dictionary, quanto: int) -> Dictionary:
 	return _com_teto(_crescer(f, quanto), quanto, Dificuldade.de("normal"))
@@ -202,7 +240,7 @@ static func _com_teto(f: Dictionary, quanto: int, medida: Dictionary) -> Diction
 func xp() -> float:
 	if sem_premio:
 		return 0.0
-	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes * premio_vezes * _xp_da_medida
+	return float(ficha.get("xp_de_elite", Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0))) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes * premio_vezes * _xp_da_medida
 
 
 ## Aprenderam com o Estalar: cercam mais longe e mais afastados uns dos outros.
@@ -788,8 +826,8 @@ func a_mexer() -> bool:
 	return golpeando() or estado == Estado.INVESTE or not preso() and direcao.length() > float(Dados.tabela("elementos")["correr_a_partir_de"])
 
 
-func _medir(quanto: int, _de: Lutador) -> int:
-	var v := _medir_solto(quanto)
+func _medir(quanto: int, de: Lutador) -> int:
+	var v := _repartir(_medir_solto(quanto), de)
 	return mini(v, cabe) if cabe >= 0 else v
 
 

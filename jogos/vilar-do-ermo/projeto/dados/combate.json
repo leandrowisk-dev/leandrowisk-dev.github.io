@@ -39,6 +39,10 @@
     "chance_base_pct": 5, "dano_base_pct": 50, "chance_teto_pct": 50, "dano_teto_pct": 150, "balde": [0.5, 1.5]
   },
   "por_segundo": {"corpos_criados": 0.5, "estouros": 4},
+  "por_golpe": {
+    "_leia": "Um golpe que derruba vinte não rende vinte vezes: o que um golpe só devolve pára aqui, por cima dos tetos por segundo. Um golpe = tudo o que nasce de um toque; sem toque novo, a conta recomeça a cada janela_s. mana = de efeitos, corpos e quedas (não conta a do golpe da arma); vida_pct = roubo de vida, em parte da vida máxima; ao_abater = quantas quedas disparam os efeitos \"ao abater\".",
+    "janela_s": 1.0, "mana": 15, "vida_pct": 2.0, "ao_abater": 5
+  },
   "muitas_de_ferir": {"_leia": "posição = quantas habilidades de ferir ele leva na barra, contando o Estilhaço. A recarga de cada uma delas vezes isto", "recarga_vezes": [1.0, 1.0, 1.0, 1.3, 1.8], "principal_mana_vezes": [1.0, 1.0, 1.0, 1.0, 1.25]},
   "recebido": {"minimo": 1},
   "elemento": {"padrao": "osso", "fraco_pct": 25, "resiste_pct": -20},

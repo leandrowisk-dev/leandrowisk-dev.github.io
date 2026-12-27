@@ -134,6 +134,15 @@ signal nome_soltou(onde: Vector3)
 ## A Rezadeira começou a curar os seus; e curou estes.
 signal cura_anunciada(quem: Node3D, raio: float, segundos: float)
 signal curou(quem: Array[Node3D])
+## Elites de bando. Um círculo no chão avisa por `aviso_s` e depois arde `dura_s` ("brasa") ou rebenta ("estouro").
+signal elite_chegou(quem: Node3D)
+signal area_anunciada(n: int, que: String, onde: Vector3, raio: float, aviso_s: float, dura_s: float)
+signal area_rebentou(onde: Vector3, raio: float)
+signal areas_apagadas
+signal muro_anunciado(n: int, pontos: Array[Vector3], raio: float, aviso_s: float, dura_s: float)
+signal muro_subiu(onde: Vector3)
+## Com quem ela reparte o que leva, a partir de agora.
+signal elo_mudou(quem: Node3D, com: Array)
 ## O Capataz caiu e os dele ficaram sem quem mande.
 signal bando_sem_mando(onde: Vector3)
 

@@ -128,6 +128,9 @@ func _draw() -> void:
 	for camp: Campones in jornada.camponeses:
 		if camp.vivo() and camp.de_elite():
 			por.call(camp.position, "conta", 14.0, Color("ff6a2a"), false)
+	for n in jornada.despojos.no_chao:  # a Lendária espera por ele, e vê-se de longe
+		if n["item"]["raridade"] == "lendario":
+			por.call(n["onde"], "s_losango", 17.0, Estilo.RARIDADES["lendario"], true)
 	var ev := jornada.regente.agora
 	if ev:
 		por.call(ev.centro(), "s_suprema", 20.0, Estilo.VERDE, true)

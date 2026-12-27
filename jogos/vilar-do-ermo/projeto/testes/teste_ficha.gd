@@ -82,11 +82,17 @@ func teste_roubo_de_vida_e_a_unica_linha_que_cura_e_tem_teto() -> void:
 	var alvo := p.criar_campones("cepo", f.position + Vector3(0, 0, -3), true)
 	alvo.vida_maxima = 5000
 	alvo.vida = 5000
-	f.ferir_com(alvo, 100, "", "golpe", false)
-	igual(f.vida, 53, "3% de 100")
-	f.ferir_com(alvo, 40, "", "estilhaco", false)
-	igual(f.vida, 54, "habilidade também; a fração junta-se: 1,2")
+	f.ferir_com(alvo, 40, "", "golpe", false)
+	igual(f.vida, 51, "3% de 40: 1,2")
+	f.comando.novo_golpe()
+	f.ferir_com(alvo, 60, "", "estilhaco", false)
+	igual(f.vida, 53, "habilidade também; a fração junta-se: 1,2 e 1,8")
+	f.comando.novo_golpe()
 	for i in 20:
+		f.ferir_com(alvo, 100, "", "golpe", false)
+	igual(f.vida, 55, "um golpe não devolve mais de 2% da vida, por muitos que apanhe")
+	for i in 20:
+		f.comando.novo_golpe()
 		f.ferir_com(alvo, 100, "", "golpe", false)
 	igual(f.vida, 55, "1% da vida por segundo, na média de cinco: 5 e não mais")
 	alvo.vida = 10

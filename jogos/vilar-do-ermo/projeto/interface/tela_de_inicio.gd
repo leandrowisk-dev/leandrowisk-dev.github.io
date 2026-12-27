@@ -292,7 +292,7 @@ func _desenhar_nome(n: BotaoToque, id: String) -> void:
 	var nome: String = r.get("nome", "Novo herói")
 	var tam := Estilo.que_caiba(nome, 29, n.size.x - 26.0, Estilo.titulo())
 	n.draw_string(Estilo.titulo(), Vector2(0, n.size.y * 0.45), nome, HORIZONTAL_ALIGNMENT_CENTER, n.size.x, tam, Estilo.ABA_ABERTA if id == _qual else Estilo.TEXTO)
-	n.draw_string(Estilo.texto(), Vector2(0, n.size.y * 0.76), "Lugar livre" if r.is_empty() else "%s, nível %d" % [Classe.atual()["nome"], r["nivel"]] if n.size.x > 240.0 else ("Livre" if r.is_empty() else "Nível %d" % r["nivel"]), HORIZONTAL_ALIGNMENT_CENTER, n.size.x, 21, Estilo.TEXTO_FRACO)
+	n.draw_string(Estilo.texto(), Vector2(0, n.size.y * 0.76), "Lugar livre" if r.is_empty() else "%s, nível %d" % [Classe.atual()["nome"], r["nivel"]] if n.size.x > 240.0 else ("Livre" if r.is_empty() else "Nível %d" % r["nivel"]), HORIZONTAL_ALIGNMENT_CENTER, n.size.x, 22, Estilo.TEXTO_FRACO)
 
 
 func _arrumar() -> void:

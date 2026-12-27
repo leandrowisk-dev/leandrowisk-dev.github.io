@@ -152,6 +152,22 @@ def peca():
     return somar(0.35, (0, 0.6 * tom(1320, 0.2) * queda(0.2, 0.04)), (0.06, 0.5 * tom(1760, 0.25) * queda(0.25, 0.05)))
 
 
+def peca_magica():
+    """Dois toques de vidro que sobem."""
+    return somar(0.7, (0, 0.55 * sino(988, 0.5, 0.11)), (0.08, 0.6 * sino(1480, 0.6, 0.14)))
+
+
+def peca_rara():
+    """Três toques de sino, com corpo por baixo."""
+    return somar(1.3, (0, 0.5 * tom(247, 0.9) * queda(0.9, 0.25, 0.01)), *[(0.09 * i, 0.55 * sino(f, 1.0, 0.24)) for i, f in enumerate((740, 988, 1480))])
+
+
+def peca_lendaria():
+    """Um sino grave só dela, uma quinta que abre e um brilho que fica."""
+    brilho = [(0.35 + 0.11 * i, 0.16 * sino(f, 1.2, 0.3)) for i, f in enumerate((1175, 1480, 1760, 2350))]
+    return somar(3.0, (0, 0.9 * tom(73, 0.6) * queda(0.6, 0.16, 0.004)), (0, 1.0 * sino(147, 3.0, 0.95)), (0.16, 0.6 * sino(220, 2.6, 0.8)), (0.3, 0.45 * sino(294, 2.4, 0.7)), *brilho)
+
+
 def vestir():
     """Couro e fivela."""
     return somar(0.35, (0, 0.8 * ruido(0.12, 300, 1800) * queda(0.12, 0.03)), (0.11, 0.5 * tom(1480, 0.18) * queda(0.18, 0.03)), (0.11, 0.4 * ruido(0.08, 1500, 5000) * queda(0.08, 0.01)))
@@ -361,7 +377,7 @@ def apagar():
 
 
 SONS = [sopro_frio, gelo_fecha, gelo_parte, vela_crava, chama_voa, vela_acende, apagar, trevas_acendem, vela, estrondo, trevas_prontas, malho, moedas, campainha, espanto, erguer, colher, recusa, machado_preso, golpe_grave, lenha, queda_corpo, ossos, alerta, vitoria, derrota,
-        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, vestir, grito, grito_da_linha, mato, gente, cura, ferro, trincos, corno,
+        estalo_ossos, ordem, cortejo, tenaz, pronta, sino_rebate, reza, nivel, peca, peca_magica, peca_rara, peca_lendaria, vestir, grito, grito_da_linha, mato, gente, cura, ferro, trincos, corno,
         cova, sopro, pedra_arrasta, pedrisco, pedra_cai, mo_passa, achado, arco, flecha, pa]
 
 

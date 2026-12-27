@@ -399,5 +399,9 @@ func teste_osso_teimoso_volta_e_cova_que_paga_devolve() -> void:
 	f.mana = 0.0
 	for i in 12:
 		p.corpo_gasto(f)
+	igual(roundi(f.mana), 15, "um golpe só não paga mais de 15")
+	for i in 12:
+		f.comando.novo_golpe()
+		p.corpo_gasto(f)
 	igual([f.vida, roundi(f.mana)], [50, 25], "seis de mana por corpo, até 25 em cinco segundos, e vida nenhuma")
 	await fechar()

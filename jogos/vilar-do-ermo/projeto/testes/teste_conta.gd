@@ -116,6 +116,7 @@ func teste_tres_quedas_no_avancar_devolvem_metade_da_recarga() -> void:
 	var f := p.frade as Frade
 	confere(p.heroi.registro.ligar("ordem_que_rende", Dados.tabela("efeitos")["exemplos"]["ordem_que_rende"]), "não ligou")
 	var derrubar := func() -> void:
+		f.comando.novo_golpe()  # um golpe por queda: num só contam as cinco primeiras
 		p.criar_campones("restolha", f.position + Vector3(0, 0, -6), true).apanhar(9999, f, "", "golpe")
 	f.recargas["avancar"] = 12.0
 	for i in 3:

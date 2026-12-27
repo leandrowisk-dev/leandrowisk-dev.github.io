@@ -40,6 +40,10 @@
     "romaria": {"quantos": [10, 12], "peso": 25, "onde": [], "desde": 2, "escudo": ["cepo", "miliciano"], "cura": ["rezadeira"], "atira": ["garca"], "fraco": {"vizinha": 5, "restolha": 2}},
     "carroca": {"quantos": [9, 11], "peso": 0, "onde": [], "bau": true, "manda": ["capataz"], "escudo": ["cepo", "cepo"], "atira": ["garca"], "fraco": {"ajudante": 4, "vizinha": 2}}
   },
+  "premio": {
+    "_leia": "O prêmio é do bando. no_fim = a parte do que cada comum vale que só se recebe quando cai o último do bando (0 = tudo em cada queda, 1 = tudo no fim): a peça sai toda no fim, onde caiu o último. Elite, Capataz e chefe pagam sempre na própria queda. Quem larga o bando a meio perde o que faltava.",
+    "no_fim": {"xp": 0.4, "ouro": 0.7, "peca": 1.0}
+  },
   "campo": {
     "_leia": "Postos do campo, com o bando do outro lado da estrada; no campo aberto só um em cada par_no_campo_a_cada tem outro ao pé. fora_* = metros até à borda. premio_de = o bando inteiro vale o que valiam tantos comuns: mais gente, o mesmo prémio.",
     "postos": 24, "entre_m": 34.0, "fora_de_lugar_m": 20.0, "fora_de_local_m": 12.0, "fora_do_inicio_m": 34.0, "na_estrada": 11,

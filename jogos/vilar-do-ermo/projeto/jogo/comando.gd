@@ -52,12 +52,27 @@ var _afia_pct := 0.0
 var _certo: Lutador
 var _estouros: Array[float] = []
 var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
+## O que este golpe já rendeu, por nome, e quanto falta para a conta recomeçar sozinha.
+var _rendeu := {}
+var _rendeu_s := 0.0
+var _por_golpe: Dictionary = Dados.tabela("combate")["por_golpe"]
 
 
 func novo_golpe() -> int:
 	_golpes += 1
 	golpe = _golpes
+	_rendeu.clear()
 	return golpe
+
+
+## Quanto de `quanto` ainda cabe neste golpe, com o teto `o_que` de combate.json. O que cabe já conta. `de` = de que o teto é percentagem.
+func cabe_no_golpe(o_que: String, quanto: float, de := 0.0) -> float:
+	var teto := float(_por_golpe[o_que]) * (de / 100.0 if de > 0.0 else 1.0)
+	var cabe := clampf(teto - float(_rendeu.get(o_que, 0.0)), 0.0, maxf(quanto, 0.0))
+	if _rendeu.is_empty():
+		_rendeu_s = float(_por_golpe["janela_s"])
+	_rendeu[o_que] = float(_rendeu.get(o_que, 0.0)) + cabe
+	return cabe
 
 
 func avancando() -> bool:
@@ -206,6 +221,9 @@ func passo(delta: float) -> void:
 		foco = null
 	for nome: String in esperas:
 		esperas[nome] = maxf(float(esperas[nome]) - delta, 0.0)
+	_rendeu_s -= delta
+	if _rendeu_s <= 0.0:
+		_rendeu.clear()
 	mana_devolvida.passo(delta)
 	cura_de_item.passo(delta)
 	_quedas.assign(_quedas.map(func(s: float) -> float: return s - delta).filter(func(s: float) -> bool: return s > 0.0))

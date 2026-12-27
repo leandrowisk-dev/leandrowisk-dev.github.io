@@ -27,5 +27,5 @@ static func aviso(em: CanvasItem, c: Vector2, n: int, lado := 28.0) -> void:
 	if n <= 0:
 		return
 	Folhas.no_meio(em, "luta", "aviso", c, lado)
-	var letra := roundi(lado * (0.68 if n < 10 else 0.56))
+	var letra := Estilo.degrau(lado * (0.68 if n < 10 else 0.56))
 	em.draw_string(Estilo.numero(), Vector2(c.x - 30.0, c.y + letra * 0.34), str(n), HORIZONTAL_ALIGNMENT_CENTER, 60.0, letra, Color("1c0f06"))

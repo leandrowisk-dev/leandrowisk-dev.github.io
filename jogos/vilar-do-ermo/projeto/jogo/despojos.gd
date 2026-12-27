@@ -8,6 +8,8 @@ var no_chao: Array[Dictionary] = []
 ## Prêmio à espera de escolha: {lugar, itens, ouro, armas?, vale?}. Vazio = nada.
 var pendente: Dictionary = {}
 var _r: Dictionary = Dados.tabela("rpg")["quedas"]
+## A parte do prêmio dos comuns que espera pelo fim do bando.
+var _no_fim: Dictionary = Dados.tabela("horda")["premio"]["no_fim"]
 var _cheia := 0.0
 ## De quanto em quanto tempo a tela diz "Bolsa cheia".
 const AVISA_CHEIA_S := 60.0
@@ -27,10 +29,8 @@ func sortear(minima := "comum", encaixe := "") -> Dictionary:
 
 
 ## Ouro que cai direto na bolsa. `calado` = sem número na tela.
-func pagar(o_que: String, forca: int, onde: Vector3, calado := false, vezes := 1.0) -> void:
-	var quanto := Precos.da_queda(o_que, forca, luta.medida(), luta.heroi) * vezes
-	luta.heroi.ganhar_ouro(quanto)
-	Eventos.ouro_ganho.emit(roundi(quanto), onde, calado)
+func pagar(o_que: String, forca: int, onde: Vector3, calado := false) -> void:
+	_dar_ouro(Precos.da_queda(o_que, forca, luta.medida(), luta.heroi), onde, calado)
 
 
 func poder() -> int:
@@ -39,12 +39,51 @@ func poder() -> int:
 
 ## Alguém da vila caiu.
 func queda(c: Campones) -> void:
-	if c.sem_premio:
-		return
-	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
-	pagar("chefe" if c.ficha.get("chefe", false) else ("elite" if c.de_elite() else "comum"), c.forca, c.global_position, not c.de_elite(), c.premio_vezes)
-	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]) * c.premio_vezes:
-		largar(sortear(), c.position)
+	if not c.sem_premio:
+		var guarda: Dictionary = _no_fim if not c.de_elite() and not c.conta.is_empty() else {"xp": 0.0, "ouro": 0.0, "peca": 0.0}
+		var xp := c.xp()
+		var ouro := Precos.da_queda("chefe" if c.ficha.get("chefe", false) else ("elite" if c.de_elite() else "comum"), c.forca, luta.medida(), luta.heroi) * c.premio_vezes
+		var peca := float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]) * c.premio_vezes
+		for par: Array in [["xp", xp], ["ouro", ouro], ["peca", peca]]:
+			if float(guarda[par[0]]) > 0.0:
+				c.conta[par[0]] = float(c.conta[par[0]]) + float(par[1]) * float(guarda[par[0]])
+		_dar_xp(xp * (1.0 - float(guarda["xp"])), c.global_position)
+		_dar_ouro(ouro * (1.0 - float(guarda["ouro"])), c.global_position, not c.de_elite())
+		if c.poderes.is_empty():
+			_talvez_largar(peca * (1.0 - float(guarda["peca"])), c.position)
+		else:
+			var dela: Dictionary = Dados.tabela("elites")["chefia"]["peca"]
+			_talvez_largar(float(dela["chance"]), c.position, dela["raridade_minima"])
+	if c.conta.get("fim", false):
+		_fechar_a_conta(c)
+
+
+## Caiu o último do bando: sai aqui, de uma vez e à vista, o que faltava pagar.
+func _fechar_a_conta(ultimo: Campones) -> void:
+	var conta := ultimo.conta
+	_dar_xp(conta["xp"], ultimo.global_position)
+	_dar_ouro(conta["ouro"], ultimo.global_position, false)
+	_talvez_largar(conta["peca"], ultimo.position)
+	conta.merge({"xp": 0.0, "ouro": 0.0, "peca": 0.0, "fim": false}, true)
+
+
+func _dar_xp(quanto: float, onde: Vector3) -> void:
+	if quanto > 0.0:
+		Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(quanto), onde)
+
+
+func _dar_ouro(quanto: float, onde: Vector3, calado: bool) -> void:
+	if quanto > 0.0:
+		luta.heroi.ganhar_ouro(quanto)
+		Eventos.ouro_ganho.emit(roundi(quanto), onde, calado)
+
+
+## Uma chance maior que 1 dá mais de uma.
+func _talvez_largar(chance: float, onde: Vector3, minima := "comum") -> void:
+	while chance > 0.0:
+		if luta.sorte.randf() < chance:
+			largar(sortear(minima), onde)
+		chance -= 1.0
 
 
 func bau(tipo: String, onde: Vector3, forca: int) -> void:

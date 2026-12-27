@@ -191,7 +191,7 @@ static func corpo_no_botao() -> bool:
 
 
 func pode_erguer() -> bool:
-	return corpo_no_botao() and corpo_mirado != null and (partida.contas(self) < comando.contas_maximas or partida.tem_emprestado(self))
+	return corpo_no_botao() and corpo_mirado != null and corpo_mirado.ergue and (partida.contas(self) < comando.contas_maximas or partida.tem_emprestado(self))
 
 
 func pode_colher() -> bool:
@@ -283,7 +283,7 @@ func pode_usar(nome_dela: String) -> bool:
 		return false
 	if h.has("corpo_a_ate_m"):
 		return partida.corpo_perto(global_position, float(h["corpo_a_ate_m"])) != null
-	return not h.has("minimo_corpos") or partida.corpo_perto(global_position, float(h["raio"])) != null
+	return not h.has("minimo_corpos") or partida.corpo_perto(global_position, float(h["raio"]), true) != null
 
 
 ## Na vitória ele toca a campainha uma vez, e o bairro inteiro se ergue.
@@ -945,11 +945,11 @@ func mudar_vida(quanto: int) -> void:
 		Eventos.vida_mudou.emit(vida, vida_maxima, roundi(escudo))
 
 
-## O que os atributos das peças devolvem, com o teto da soma deles. Devolve quanto entrou.
+## O que os atributos das peças devolvem, com o teto por golpe e o da soma deles por segundo. Devolve quanto entrou.
 func curar_por_item(quanto: float) -> int:
 	if not vivo() or quanto <= 0.0:
 		return 0
-	_sobra_de_cura += comando.cura_de_item.deixar(quanto, vida_maxima * float(_vida["cura_por_item"]["teto_pct_por_s"]) / 100.0)
+	_sobra_de_cura += comando.cura_de_item.deixar(comando.cabe_no_golpe("vida_pct", quanto, vida_maxima), vida_maxima * float(_vida["cura_por_item"]["teto_pct_por_s"]) / 100.0)
 	var inteiro := floori(_sobra_de_cura + 0.001)  # três terços são um
 	_sobra_de_cura = maxf(_sobra_de_cura - inteiro, 0.0)
 	var entra := mini(inteiro, vida_maxima - vida)
@@ -1062,9 +1062,9 @@ func ganhar_mana(quanto: float) -> void:
 	_por_mana(quanto)
 
 
-## Mana que vem de um efeito (corpo, queda, passiva): há um teto por segundo. Devolve quanto entrou.
+## Mana que vem de um efeito (corpo, queda, passiva): há um teto por golpe e outro por segundo. Devolve quanto entrou.
 func devolver_mana(quanto: float) -> int:
-	var cabe := comando.mana_devolvida.deixar(minf(quanto, mana_maxima - mana), float(_recurso["devolvida_por_s"]))
+	var cabe := comando.mana_devolvida.deixar(comando.cabe_no_golpe("mana", minf(quanto, mana_maxima - mana)), float(_recurso["devolvida_por_s"]))
 	_por_mana(cabe)
 	return roundi(cabe)
 

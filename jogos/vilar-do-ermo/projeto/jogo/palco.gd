@@ -174,11 +174,12 @@ func teto_de_vivos() -> int:
 	return int(regras["limites"]["inimigos_vivos"])
 
 
-func corpo_perto(de: Vector3, alcance: float) -> Corpo:
+## `para_erguer` = só os de quem se ergue: o do lobo estoura e dá mana, mas não dá lacaio.
+func corpo_perto(de: Vector3, alcance: float, para_erguer := false) -> Corpo:
 	var melhor: Corpo = null
 	for c in corpos:
 		var d := c.position.distance_to(de)
-		if c.usavel() and d <= alcance and (melhor == null or d < melhor.position.distance_to(de)):
+		if c.usavel() and (c.ergue or not para_erguer) and d <= alcance and (melhor == null or d < melhor.position.distance_to(de)):
 			melhor = c
 	return melhor
 

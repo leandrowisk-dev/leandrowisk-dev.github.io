@@ -3,7 +3,7 @@ extends Control
 ## Uma família da ficha: o título e as linhas, nome à esquerda e valor à direita. Desenha tudo junto (um rótulo por linha custava
 ## dois desenhos cada) e aperta a letra um pouco se uma linha não couber; se nem assim, o valor desce para a linha de baixo.
 
-const LETRA := 21
+const LETRA := 22
 const MENOR := Estilo.MENOR
 const FOLGA := 8.0
 
@@ -34,10 +34,7 @@ func _cabe(linha: Array, letra: int) -> bool:
 
 
 func _letra() -> int:
-	for letra in range(LETRA, MENOR, -1):
-		if _linhas.all(func(l: Array) -> bool: return _cabe(l, letra)):
-			return letra
-	return MENOR
+	return LETRA if _linhas.all(func(l: Array) -> bool: return _cabe(l, LETRA)) else MENOR
 
 
 func _altura(letra: int) -> float:

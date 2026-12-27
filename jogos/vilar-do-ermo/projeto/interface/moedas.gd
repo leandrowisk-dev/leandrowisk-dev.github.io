@@ -3,7 +3,7 @@ extends Control
 ## O ouro e o Ferro dele, lado a lado, ou um por cima do outro num lugar estreito. Só se vê nas telas do pátio e na ficha.
 
 const LADO := Vector2(146, 76)
-const LETRA := 25
+const LETRA := 24
 
 var heroi: Heroi
 

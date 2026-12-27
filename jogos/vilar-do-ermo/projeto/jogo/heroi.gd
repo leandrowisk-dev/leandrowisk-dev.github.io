@@ -270,11 +270,17 @@ func no_topo() -> bool:
 	return nivel >= int(_r["nivel"]["maximo_fatia_2"])
 
 
+## O que sobrou do arredondar: quarenta quedas pequenas não podem perder quarenta metades.
+var _resto_de_xp := 0.0
+
+
 ## Devolve o que entrou, já com os bônus.
 func ganhar_xp(quanto: float) -> int:
 	if no_topo():
 		return 0
-	var ganho := roundi(quanto * vezes("xp_e_ouro_pct"))
+	var certo := quanto * vezes("xp_e_ouro_pct") + _resto_de_xp
+	var ganho := floori(certo + 0.001)
+	_resto_de_xp = maxf(certo - ganho, 0.0)
 	xp += ganho
 	var antes := nivel
 	while not no_topo() and xp >= xp_para_subir():

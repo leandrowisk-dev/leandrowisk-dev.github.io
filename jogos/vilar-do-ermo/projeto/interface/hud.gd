@@ -85,6 +85,7 @@ func _ready() -> void:
 	_jogo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_jogo)
 	_jogo.add_child(_numeros)  # por baixo dos botões
+	_numeros.tapado = _onde_se_le
 	_jogo.add_child(_chefe)
 	_jogo.add_child(_medidor_do_evento)
 	_jogo.add_child(de_fora)
@@ -342,6 +343,14 @@ func _sossego() -> bool:
 ## Pode vir um conselho agora, sem fazer fila?
 func calado() -> bool:
 	return voz.calada() and _sossego()
+
+
+## O lugar da frase que está na tela, ou um retângulo vazio.
+func _onde_se_le() -> Rect2:
+	for l: Label in [_conselho, _anuncio]:
+		if l.modulate.a > 0.05 and l.is_visible_in_tree() and l.text != "":
+			return l.get_global_rect()
+	return Rect2()
 
 
 ## O aviso que está na tela agora.

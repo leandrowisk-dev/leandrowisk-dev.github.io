@@ -11,6 +11,7 @@
     "inclinacao": 42.0,
     "volta": 45.0,
     "quadro": {"lado": 7.0, "perto": 3.4, "longe": 6.5},
+    "horda": {"_leia": "Com `com` de pé na luta a até conta_a_m dele, a câmera afasta-se (vezes a distância), sobe uns graus e põe-no ele_sobe_m mais acima na tela, para os de baixo não ficarem atrás da barra, devagar; volta quando sobram menos de `ate`, mais devagar ainda. *_s = quanto leva a ir e a voltar.", "com": 24, "ate": 14, "conta_a_m": 13.0, "afasta_vezes": 1.13, "sobe_graus": 3.0, "ele_sobe_m": 1.2, "abre_s": 2.5, "fecha_s": 4.0},
     "tremor_golpe": 0.035,
     "tremor_queda": 0.07,
     "tremor_golpe_no_jogador": 0.12,

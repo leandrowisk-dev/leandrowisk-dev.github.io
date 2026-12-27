@@ -102,7 +102,11 @@ func _ready() -> void:
 	Eventos.nome_soltou.connect(func(_o: Vector3) -> void: Som.tocar("espanto", -2.0))
 	Eventos.osso_do_marco.connect(func(_o: Vector3) -> void: _espacado("erguer", -5.0, 0.2))
 	Eventos.nivel_subiu.connect(func(_n: int) -> void: Som.tocar("nivel", -3.0, 0.0))
-	Eventos.item_caiu.connect(func(_i: Dictionary, _o: Vector3) -> void: Som.tocar("peca", -8.0))
+	Eventos.item_caiu.connect(func(i: Dictionary, _o: Vector3) -> void: Som.tocar(DA_QUEDA[i["raridade"]][0], DA_QUEDA[i["raridade"]][1], 0.0))
+	Eventos.area_anunciada.connect(func(_n: int, que: String, _o: Vector3, _r: float, _a: float, _s: float) -> void: _espacado("sopro" if que == "brasa" else "ferro", -3.0, 0.15))
+	Eventos.area_rebentou.connect(func(_o: Vector3, _r: float) -> void: _espacado("estrondo", -5.0, 0.1))
+	Eventos.muro_subiu.connect(func(_o: Vector3) -> void: Som.tocar("lenha", 0.0))
+	Eventos.elite_chegou.connect(func(_q: Node3D) -> void: _espacado("corno", -13.0, 2.0))
 	Eventos.item_pego.connect(func(_i: Dictionary, cabe: bool) -> void: Som.tocar("vestir" if cabe else "recusa", -7.0))
 	Eventos.mensageira_correu.connect(func(_q: Node3D) -> void: Som.tocar("grito", -1.0))
 	Eventos.ferro_batendo.connect(func(_q: Node3D, _s: float) -> void: Som.tocar("ferro", -7.0))
@@ -132,6 +136,8 @@ func _ready() -> void:
 	Eventos.perdeu.connect(func(_q: String) -> void: Som.tocar("derrota", -3.0, 0.0))
 
 
+## Quanto mais rara, mais longo, mais grave e mais alto: sabe-se sem olhar o que caiu.
+const DA_QUEDA := {"comum": ["peca", -11.0], "magico": ["peca_magica", -7.0], "raro": ["peca_rara", -4.0], "lendario": ["peca_lendaria", 0.0]}
 const DO_ESTADO := {"lentidao": "pedrisco", "queimadura": "sopro", "atordoamento": "pa", "vulneravel": "golpe_grave", "sangramento": "flecha", "congelamento": "gelo_fecha"}
 const NO_LUGAR := {"cova_acende": ["cova", -4.0], "cova_certa": ["cova", -1.0], "cova_errada": ["recusa", 0.0], "vem_gente": ["alerta", -3.0], "laje": ["machado_preso", -6.0],
 	"laje_solta": ["recusa", -3.0], "porta_abre": ["pedra_arrasta", 0.0], "porta_fecha": ["pedra_arrasta", -2.0], "vela_apaga": ["sopro", 0.0], "vela_acende": ["pronta", -8.0],

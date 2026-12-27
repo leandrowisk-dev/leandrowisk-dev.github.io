@@ -31,7 +31,7 @@ func _ready() -> void:
 	polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(polegar)
 	for b: BotaoToque in [_botao_mapa, _usar]:
-		b.add_theme_font_size_override("font_size", 28)
+		b.add_theme_font_size_override("font_size", 27)
 		Estilo.vestir(b, b == _usar)
 		_jogo.add_child(b)
 	_botao_mapa.size = Vector2(130, 84)

@@ -64,7 +64,7 @@ func por(titulo: String, itens: Array, escolhida: Dictionary, nota := Callable()
 func _escrever_os_precos() -> void:
 	for p in _precos:
 		var c: CelaDeItem = p[0]
-		var larg := Estilo.numero().get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+		var larg := Estilo.numero().get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		var o := c.position + Vector2((c.size.x - larg - 30.0) / 2.0, c.size.y + 22.0)
 		Moedas.moeda(_grade, o + Vector2(11, 0), 11.0)
-		_grade.draw_string(Estilo.numero(), o + Vector2(30, 9), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, p[2] if p[2] != Estilo.OURO else Estilo.TEXTO)
+		_grade.draw_string(Estilo.numero(), o + Vector2(30, 9), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, p[2] if p[2] != Estilo.OURO else Estilo.TEXTO)

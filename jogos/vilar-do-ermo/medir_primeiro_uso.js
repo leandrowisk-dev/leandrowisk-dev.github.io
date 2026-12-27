@@ -23,6 +23,31 @@ function espiar() {
       return r;
     };
   }
+  // Que imagens estão na placa: tamanho e formato de cada uma, com os degraus menores.
+  const POR_PONTO = { 0x8058: 4, 0x8C43: 4, 0x8051: 3, 0x8C41: 3, 0x8229: 1, 0x822B: 2, 0x81A5: 2, 0x81A6: 4, 0x8CAC: 4, 0x88F0: 4, 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8059: 4, 0x1908: 4, 0x1907: 3, 0x1903: 1, 0x8227: 2 };
+  const P = WebGL2RenderingContext.prototype, imagens = new Map(), presas = new Map(); let unidade = 0;
+  const embrulhar = (nome, antes) => { const real = P[nome]; P[nome] = function (...a) { antes(...a); return real.apply(this, a); }; };
+  embrulhar('activeTexture', u => { unidade = u; });
+  embrulhar('bindTexture', (alvo, t) => presas.set(unidade + ':' + alvo, t));
+  embrulhar('deleteTexture', t => imagens.delete(t));
+  const por = (alvo, nivel, formato, l, a, camadas = 1) => {
+    const face = alvo >= 0x8515 && alvo <= 0x851A, t = presas.get(unidade + ':' + (face ? 0x8513 : alvo));
+    if (!t) return;
+    if (!imagens.has(t)) imagens.set(t, new Map());
+    imagens.get(t).set(alvo + ':' + nivel, { l, a, camadas, formato, bytes: l * a * camadas * (POR_PONTO[formato] || 4) });
+  };
+  embrulhar('texImage2D', (alvo, nivel, formato, l, a) => { if (typeof a === 'number') por(alvo, nivel, formato, l, a); });
+  embrulhar('texImage3D', (alvo, nivel, formato, l, a, c) => por(alvo, nivel, formato, l, a, c));
+  embrulhar('texStorage2D', (alvo, niveis, formato, l, a) => { for (let i = 0; i < niveis; i++) por(alvo, i, formato, Math.max(l >> i, 1), Math.max(a >> i, 1)); });
+  window.__imagens = () => {
+    const conta = {};
+    for (const n of imagens.values()) {
+      const maior = [...n.values()].reduce((x, y) => y.bytes > x.bytes ? y : x), bytes = [...n.values()].reduce((x, y) => x + y.bytes, 0);
+      const nome = `${maior.l}x${maior.a}${maior.camadas > 1 ? 'x' + maior.camadas : ''} ${maior.formato.toString(16)}${n.size > 1 ? ' com degraus' : ''}`;
+      (conta[nome] ||= { quantas: 0, mb: 0 }); conta[nome].quantas++; conta[nome].mb += bytes / 1048576;
+    }
+    return Object.entries(conta).sort((x, y) => y[1].mb - x[1].mb).slice(0, 24).map(([k, v]) => `    ${v.mb.toFixed(1)} MB  ${v.quantas} x ${k}`).join('\n');
+  };
   // O que chega mesmo à placa. piorDes e piorTri: o quadro mais cheio, que não é o mais demorado.
   // Os pontos (modo 0) não se veem: é a Godot a dobrar cada malha com ossos, uma chamada por malha.
   let piorDes = 0, piorTri = 0, piorOssos = 0;
@@ -54,7 +79,7 @@ function espiar() {
   const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const r = { medidas: [], erros: [], abriu_s: 0, godot_ms: 0, programas_ao_abrir: 0 };
   // tela pequena: aqui quem desenha é o processador, e o que interessa é o trabalho do primeiro uso
-  const pg = await nav.newPage({ viewport: { width: 320, height: 148 }, hasTouch: true, isMobile: true });
+  const pg = await nav.newPage({ viewport: { width: +(process.env.LARGO || 320), height: +(process.env.ALTO || 148) }, deviceScaleFactor: +(process.env.PONTOS || 1), hasTouch: true, isMobile: true });
   await pg.addInitScript(espiar);
   let acabou;
   const fim = new Promise(ok => { acabou = ok; });
@@ -70,6 +95,7 @@ function espiar() {
     else if (x === 'FIM') acabou();
     else if (m.type() === 'error' || m.type() === 'warning') r.erros.push(x);
     else if (x.startsWith('AQUECEU')) r.aqueceu = x;
+    else if (x.startsWith('GRUPO MEMORIA')) console.log(x + '\n' + await pg.evaluate(() => window.__imagens()));
     else if (x.startsWith('GRUPO')) console.log(x);
   });
   await pg.goto(`http://127.0.0.1:${srv.address().port}/`);

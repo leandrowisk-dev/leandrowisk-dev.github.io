@@ -302,6 +302,48 @@ func horda(posto: String, teto: int, bandos: int) -> void:
 		b.despertar(true)
 
 
+## Um bando com elite no campo, com estes poderes ("brasa,muro"), acordado ao pé dele.
+func elite(poderes: String, receita := "milicia", tipo := "") -> void:
+	esvaziar()
+	var qual: Dictionary = j.encontros.filter(func(e: Dictionary) -> bool: return (e["dados"]["id"] as String) == "posto_9")[0]
+	var o: Vector3 = (qual["bando"] as Bando).posto
+	j.levar_para(j.terreno.limitar(o, o + Vector3(0.5, 0, 6.5), 0.4))
+	j.frade.vida = j.frade.vida_maxima
+	(j.frade as Frade).protegido = true
+	var b := Bando.novo(j, "elite_%d" % randi(), Vector2(o.x, o.z), 3)
+	b.formar(Bando.de_receita(Dados.tabela("horda")["receitas"][receita], j.sorte, 3), j.sorte)
+	var quais: Array[String] = []
+	quais.assign(poderes.split(","))
+	b.trazer_elite(quais)
+	for m in b.membros:
+		if m.has("elite") and tipo != "":
+			m["tipo"] = tipo
+	b.repartir_o_premio(5)
+	b.montar()
+	j.encontros.append({"dados": {"id": b.id, "c": Vector2(o.x, o.z)}, "tipo": {"bau": false}, "volta": 0.0, "bando": b})
+	b.perceber(true)
+
+
+func elite_cai() -> void:
+	for c: Campones in j.camponeses.duplicate():
+		if not c.poderes.is_empty():
+			c.apanhar(99999, j.frade)
+
+
+## Uma peça de cada raridade no chão, em leque à frente dele.
+func pecas_no_chao() -> void:
+	j.despojos.no_chao.clear()
+	var i := 0
+	for r: String in Dados.tabela("pecas")["raridades"]:
+		var item := j.despojos.sortear(r)
+		for k in 200:
+			if item["raridade"] == r:
+				break
+			item = j.despojos.sortear(r)
+		j.despojos.largar(item, j.frade.position + Vector3(-3.4 + 2.2 * i, 0, -2.4))
+		i += 1
+
+
 ## Põe o mundo `n` conquistas adiante, para virem os tipos que só aparecem depois.
 func com_conquistas(n: int) -> void:
 	for id: String in ["casal_do_souto", "vilar_do_ermo"].slice(0, n):

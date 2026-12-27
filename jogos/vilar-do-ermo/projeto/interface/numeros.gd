@@ -10,12 +10,19 @@ const LETRA := 40
 const SOMA := 0.35
 
 const ICONE := 28.0
+const ELITE := Color(1.0, 0.45, 0.15)
+## De mais longe do que isto o nome só enchia a tela.
+const ELITE_A := 13.0
 
 var _soltos: Array[Dictionary] = []
 ## Quem tem estado, para mostrar os ícones por cima dele: {id: WeakRef}
 var _marcados: Dictionary = {}
 ## Tranqueira apanhando: {onde, parte, t}
 var _lenha: Dictionary = {}
+## As elites de bando em cena: nome e vida por cima de cada uma, enquanto lutam ou se está perto.
+var _elites: Array[WeakRef] = []
+## Onde está agora a frase do jogo na tela (Rect2 vazio = nenhuma). Dá-o o `Hud`.
+var tapado := Callable()
 
 
 ## Quanto falta de uma atividade: {onde, parte, cor, t}
@@ -23,6 +30,7 @@ var _feito: Dictionary = {}
 
 
 func _ready() -> void:
+	Eventos.elite_chegou.connect(func(quem: Node3D) -> void: _elites.append(weakref(quem)))
 	Eventos.andamento.connect(func(onde: Vector3, parte: float, cor: Color) -> void: _feito = {"onde": onde, "parte": clampf(parte, 0.0, 1.0), "cor": cor, "t": 0.25})
 	Eventos.estado_pegou.connect(func(quem: Node3D, _e: String) -> void: _marcados[quem.get_instance_id()] = weakref(quem))
 	Eventos.critico.connect(_critico)
@@ -56,6 +64,7 @@ func _ready() -> void:
 ## Todos os algarismos de uma vez, para a folha de letras já nascer pronta.
 func ensaiar() -> void:
 	_por(Vector3.ZERO, 1234567890, Color.WHITE, 25, null, "+-!")
+	_soltos[-1]["fim"] = "LMFCRAPdoassreiçtlhmjbcfgnuvã e"  # os nomes das elites usam a mesma folha
 	queue_redraw()
 
 
@@ -117,7 +126,7 @@ func _process(delta: float) -> void:
 		if _feito["t"] <= 0.0:
 			_feito = {}
 		queue_redraw()
-	if not _marcados.is_empty():
+	if not _marcados.is_empty() or not _elites.is_empty():
 		queue_redraw()
 	if _soltos.is_empty():
 		return
@@ -131,6 +140,41 @@ func _barra(camera: Camera3D, onde: Vector3, parte: float, cor: Color) -> void:
 	var c := camera.unproject_position(onde)
 	draw_rect(Rect2(c - Vector2(74, 9), Vector2(148, 18)), Color(0.075, 0.07, 0.085, 0.9))
 	draw_rect(Rect2(c - Vector2(70, 5), Vector2(140.0 * parte, 10)), cor)
+
+
+## O nome diz os poderes: "Lenhador das Brasas". Por baixo, a vida.
+func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
+	var com_nome: Campones = null
+	var de_quem := Vector2.ZERO
+	var perto := ELITE_A
+	for w: WeakRef in _elites.duplicate():
+		var c: Campones = w.get_ref()
+		if c == null or not c.vivo() or not c.is_inside_tree():
+			_elites.erase(w)
+			continue
+		var onde := c.global_position + Vector3(0, 2.75, 0)
+		var longe := c.distancia(c.partida.heroi_perto(c.position))
+		if camera.is_position_behind(onde) or longe > ELITE_A:
+			continue
+		var p := camera.unproject_position(onde)
+		var barra := Rect2(p - Vector2(66, 4), Vector2(132, 8))
+		draw_rect(barra.grow(2.0), Color(0.05, 0.03, 0.03, 0.9))
+		draw_rect(Rect2(barra.position, Vector2(barra.size.x * c.vida / c.vida_maxima, barra.size.y)), ELITE)
+		if longe < perto:
+			perto = longe
+			com_nome = c
+			de_quem = p
+	if com_nome == null:
+		return
+	# só o nome da mais perto, e nunca por cima de uma frase do jogo: dois textos juntos não se leem
+	var escala := 23.0 / LETRA * Estilo.letra
+	var largo := fonte.get_string_size(com_nome.nome, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x * escala
+	if tapado.is_valid() and (tapado.call() as Rect2).intersects(Rect2(de_quem - Vector2(largo / 2.0, 14.0 + LETRA * escala), Vector2(largo, LETRA * escala + 8.0))):
+		return
+	draw_set_transform(de_quem - Vector2(0, 14), 0.0, Vector2.ONE * escala)
+	draw_string_outline(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, 8, Color(0.05, 0.03, 0.03, 0.95))
+	draw_string(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, ELITE.lightened(0.45))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Até três ícones por cima de cada um, todos da mesma folha. No chefe, a barra que as travas enchem.
@@ -157,6 +201,7 @@ func _draw() -> void:
 		_barra(camera, _lenha["onde"], _lenha["parte"], Color(0.85, 0.62, 0.32))
 	if not _feito.is_empty():
 		_barra(camera, _feito["onde"], _feito["parte"], _feito["cor"])
+	_mostrar_elites(camera, fonte)
 	_mostrar_estados(camera)
 	# uma letra só, esticada: tamanhos diferentes criariam uma folha de letras cada um. Contornos antes, para saírem juntos
 	for contorno: bool in [true, false]:

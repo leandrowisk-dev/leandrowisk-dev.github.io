@@ -32,6 +32,10 @@ const LENDARIO_ESCRITO := Color("ff9d45")
 ## O que não cabe arruma-se: `Rolo`, "Ver tudo", outra linha. Não se encolhe.
 const MENOR := 20
 
+## Os tamanhos de letra que existem. Cada um ocupa na placa uma folha inteira por fonte e por contorno, por poucas letras que mostre:
+## com um tamanho para cada caso eram 55 folhas e 14 MB. O que se pede vai ao mais perto.
+const DEGRAUS: Array[int] = [20, 22, 24, 27, 30, 34, 40, 46]
+
 static var _caixas: Dictionary = {}
 
 ## Letra maior (opção): tudo o que nasce de `rotulo`, `por_letra` e `corpo` cresce com isto.
@@ -43,7 +47,25 @@ static func corpo(tamanho: int) -> int:
 
 
 static func letra_de(base: int, vezes: float) -> int:
-	return maxi(roundi(base * vezes), MENOR)
+	return degrau(base * vezes)
+
+
+## O tamanho que existe mais perto deste; a meio, o maior.
+static func degrau(quer: float) -> int:
+	var melhor := DEGRAUS[0]
+	for d in DEGRAUS:
+		if absf(d - quer) <= absf(melhor - quer):
+			melhor = d
+	return melhor
+
+
+## O degrau abaixo deste, ou o mais pequeno que há.
+static func menor_que(letra_de_agora: int) -> int:
+	var saida := DEGRAUS[0]
+	for d in DEGRAUS:
+		if d < letra_de_agora:
+			saida = d
+	return saida
 
 
 ## Dá a um rótulo ou botão a letra de base `tamanho`, e lembra-a para `crescer`.
@@ -56,7 +78,7 @@ static func por_letra(c: Control, tamanho: int, qual := "font_size") -> void:
 static func que_caiba(o_texto: String, tamanho: int, largura: float, fonte := texto()) -> int:
 	var saida := corpo(tamanho)
 	while saida > MENOR and fonte.get_string_size(o_texto, HORIZONTAL_ALIGNMENT_LEFT, -1, saida).x > largura:
-		saida -= 1
+		saida = menor_que(saida)
 	return saida
 
 
@@ -83,7 +105,7 @@ static func caber(b: Button, vezes := letra) -> void:
 	var tamanho := letra_de(int(b.get_meta("letra_base")[1]), vezes)
 	var fonte := b.get_theme_font("font")
 	while tamanho > MENOR and fonte.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > b.size.x - margem:
-		tamanho -= 1
+		tamanho = menor_que(tamanho)
 	if b.get_theme_font_size("font_size") != tamanho:
 		b.add_theme_font_size_override("font_size", tamanho)
 

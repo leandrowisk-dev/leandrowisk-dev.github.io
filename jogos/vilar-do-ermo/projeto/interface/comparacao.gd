@@ -37,8 +37,8 @@ func _draw() -> void:
 	var fonte := Estilo.texto()
 	var a := Rect2(0, 0, size.x * 0.54, _alto)
 	var b := Rect2(size.x * 0.54 + 40.0, 0, size.x * 0.46 - 40.0, _alto)
-	draw_string(Estilo.titulo(), Vector2(a.position.x, 24), _titulos[0], HORIZONTAL_ALIGNMENT_CENTER, a.size.x, 25, Estilo.TEXTO_FRACO)
-	draw_string(Estilo.titulo(), Vector2(b.position.x, 24), _titulos[1], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 25, Estilo.VERDE)
+	draw_string(Estilo.titulo(), Vector2(a.position.x, 24), _titulos[0], HORIZONTAL_ALIGNMENT_CENTER, a.size.x, 24, Estilo.TEXTO_FRACO)
+	draw_string(Estilo.titulo(), Vector2(b.position.x, 24), _titulos[1], HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 24, Estilo.VERDE)
 	for i in _linhas.size():
 		for r: Rect2 in [a, b]:
 			Folhas.liso(self, "telas", Rect2(r.position + Vector2(0, DO_TITULO + i * (_alto + _vao)), r.size), Color(0, 0, 0, 0.5))
