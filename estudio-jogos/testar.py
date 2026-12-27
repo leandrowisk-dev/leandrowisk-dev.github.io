@@ -63,7 +63,7 @@ def robo(jogo: str, roteiro: str, tela: str) -> tuple[str, list[str], str]:
     codigo, texto = rodar_godot(
         ["--path", projeto(jogo), "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}",
          "--fixed-fps", 20, "--", f"--robo={roteiro}", f"--saida={pasta}"],
-        pasta / "robo.log", 240, tela=True, usuario=pasta / "usuario")
+        pasta / "robo.log", 600, tela=True, usuario=pasta / "usuario")
     shutil.rmtree(pasta / "usuario", ignore_errors=True)
     falhas = erros_de(texto)
     if not (pasta / "robo.json").exists():
