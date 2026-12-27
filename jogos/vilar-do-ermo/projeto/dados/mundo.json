@@ -23,7 +23,7 @@
   "cortejo": {"por_fila": 3, "comeca_m": 1.3, "entre_filas_m": 1.05, "entre_colunas_m": 1.05, "fila_unica_m": 0.72, "entre_lacaios_m": 0.62, "do_venancio_m": 0.75, "empurra_ms": 2.6, "apressa_alem_de_m": 2.0, "apressa_vezes": 1.35},
   "camera": {"casa_na_frente_baixa_para_m": 0.6, "casa_na_frente_s": 0.2},
   "dificuldade": {
-    "forca": "maior entre (n + forca_do_tipo + arrancados) e (maior F ja tomada + 1)",
+    "forca": "maior entre (n + forca_do_tipo) e (maior F ja tomada + 1)",
     "vida_deles": 1.0, "dano_deles": [1.5, 2.0],
     "golpe": {"_leia": "dano_deles = vezes o dano no Venancio, por forca do lugar (o ultimo vale dali em diante). Um golpe sozinho nao passa de teto_do_golpe_pct da vida de um Venancio sem armadura e do nivel_previsto para a forca; acima de aviso_pct, o golpe tem o aviso no chao. O teto e a dificuldade escolhida estao em dificuldade.json.", "aviso_pct": 25, "nivel_previsto": [1, 3, 4, 5, 6, 7, 8]},
     "vida_por_forca": 0.17,
@@ -120,14 +120,7 @@
       "ondas_em": {"1": [0.0], "2": [0.0, 0.5], "3": [0.0, 0.4, 0.7]}
     },
     "sobreviventes_fogem_s": 3.0,
-    "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 75},
-    "escolha": {
-      "tributo": {
-        "lacaio_a_cada_s": 60, "lacaios_guardados": 3, "item_a_cada_s": 240, "itens_guardados": 2,
-        "pode_ser_retomado": true
-      },
-      "arrancar_nomes": {"vida_maxima": 12, "pontos": 1, "arrancados": 1, "pode_ser_retomado": false}
-    }
+    "xp_por_conquista": {"_conta": "peso_corrupcao * valor * (1 + xp_por_forca * F)", "valor": 75}
   },
   "corrupcao": {
     "por_lugar": {"_conta": "80 * quarteiroes tomados / total; o resto vem do dobre", "ate_o_dobre": 80, "depois_do_dobre": 100, "espalha_s": 4.0, "passa_da_borda_m": 18},

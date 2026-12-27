@@ -1,9 +1,9 @@
 class_name Voz
 extends RefCounted
-## Um texto grande de cada vez, por ordem: perigo, guerra, lugar, conselho. Os outros esperam a vez, ou vencem à espera.
+## Um texto grande de cada vez, por ordem: perigo, evento, lugar, conselho. Os outros esperam a vez, ou vencem à espera.
 ## Só decide quem fala; quem desenha é o `Hud`.
 
-enum Ordem { PERIGO, GUERRA, LUGAR, CONSELHO }
+enum Ordem { PERIGO, EVENTO, LUGAR, CONSELHO }
 
 ## Interrompido com menos do que isto por ler, não volta.
 const VALE_A_PENA_S := 1.0
@@ -32,12 +32,10 @@ func esquecer(ordem: Ordem, comeco: String) -> void:
 	filas[ordem] = filas[ordem].filter(func(p: Dictionary) -> bool: return not (p["texto"] as String).begins_with(comeco))
 
 
-## De quem é a vez. `cartaz`: o recado da guerra quer a tela. `sossego`: não há luta nem barra aberta. {} = do cartaz, ou de ninguém.
-func passo(delta: float, cartaz: bool, sossego: bool) -> Dictionary:
+## De quem é a vez. `sossego`: não há luta nem barra aberta. {} = de ninguém.
+func passo(delta: float, sossego: bool) -> Dictionary:
 	var vez: Dictionary = {}
 	for ordem in filas.size():
-		if ordem == Ordem.GUERRA and cartaz:
-			break
 		if not filas[ordem].is_empty() and (ordem != Ordem.CONSELHO or sossego):
 			vez = filas[ordem][0]
 			break

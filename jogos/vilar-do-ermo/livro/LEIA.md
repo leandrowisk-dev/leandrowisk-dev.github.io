@@ -110,7 +110,7 @@ Cada item traz `estado` (no_jogo, desenhado, ideia) e `leva` (que etapa é cada 
 | **Bênção** | O prêmio de um evento | Gume |
 | **Drenar; Último alento; Paga dos mortos; Copo cheio** | Habilidade, passivas e lendário | Tirar o calor; Último calor; Dízimo maior; Calor emprestado (ids iguais) |
 | **Tormento; Masmorra de Pesadelo; Nível de mestre** | O depois de zerar | Inverno; Vigília; Necrológio |
-| **Maré dos mortos; Dominar a praça; Expulsar** | Mundo e guerra | Transbordo; Dobre; arrancar os nomes |
+| **Maré dos mortos; Dominar a praça; Expulsar** | Mundo e guerra | Transbordo; Dobre; arrancar os nomes, que saiu com a guerra em 27/12 |
 | **Vaga; Ataque; Descanso** | O ritmo da resistência | Leva; trama; trégua |
 | **Vulnerável** | Leva mais dano | Descoberto |
 | **Lentidão, Congelamento** | Devagar; parado | Gelado |

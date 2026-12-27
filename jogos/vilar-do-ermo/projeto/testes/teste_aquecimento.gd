@@ -176,8 +176,8 @@ func teste_mapa_aberto_pela_primeira_vez_mostra_os_botoes() -> void:
 	for i in 6:
 		await get_tree().process_frame
 	var mapa: Mapa = _jogo.get("mapa")
-	# o livro cheio: tudo o que se pode saber de um lugar, e a coluna
-	var tudo: Array[String] = ["Quantos: entre 45 e 80", "Como lutam: Se a feira está vazia, não entre", "Quem manda: o Almotacé e o Cravo", Noticias.SURPRESAS["vila_de_mercado"], "Chegou gente de Vilar do Ermo.", "Já sabem dos ossos que estalam.", "8 caíram na estrada."]
+	# o livro cheio: tudo o que se pode saber de um lugar
+	var tudo: Array[String] = ["Quantos: entre 45 e 80", "Como lutam: Se a feira está vazia, não entre", "Quem manda: o Almotacé e o Cravo", Noticias.SURPRESAS["vila_de_mercado"], "Chegou gente de Vilar do Ermo.", "Já sabem dos ossos que estalam."]
 	mapa.sabido["pedralva"] = tudo
 	mapa.escolher("pedralva")
 	for i in 6:

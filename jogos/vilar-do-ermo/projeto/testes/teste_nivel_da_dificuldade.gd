@@ -10,10 +10,8 @@ func _todos_os_tipos() -> Array[String]:
 	return Aquecimento.inimigos().filter(func(t: String) -> bool: return Campones.ficha_de(t).has("dano"))
 
 
-func _um(tipo: String, forca: int, peso := 1.0) -> Dictionary:
+func _um(tipo: String, forca: int) -> Dictionary:
 	var c := Campones.novo(j, tipo, Vector3(3, 0, 0), forca)
-	if peso != 1.0:
-		c.pesar(peso, peso)
 	var f := {"vida_maxima": c.vida_maxima, "dano_dele": c.dano, "xp": c.xp(), "aviso": c.ficha.get("aviso", false), "sinal": c.ficha.has("tiro") or c.ficha.has("estocada")}
 	for campo: String in CAMPOS:
 		if c.ficha.has(campo):
@@ -42,18 +40,17 @@ func teste_cada_um_nasce_com_a_vida_e_o_dano_escritos() -> void:
 	await _abrir()
 	for forca: int in [0, 2, 5]:
 		for tipo in _todos_os_tipos():
-			for peso: float in [1.0, 1.6]:
-				j.dificuldade = "normal"
-				var antes := _um(tipo, forca, peso)
-				for id: String in ["facil", "dificil"]:
-					j.dificuldade = id
-					var m := j.medida()
-					var agora := _um(tipo, forca, peso)
-					for campo: String in CAMPOS:
-						if antes.has(campo):
-							var quer := float(antes[campo]) * float(m[CAMPOS[campo]])
-							confere(absf(float(agora[campo]) - quer) < 1.0, "%s força %d, %s no %s: %.2f, esperado %.2f" % [tipo, forca, campo, id, agora[campo], quer])
-					confere(absf(float(agora["xp"]) - float(antes["xp"]) * float(m["experiencia"])) < 0.01, "%s: experiência no %s" % [tipo, id])
+			j.dificuldade = "normal"
+			var antes := _um(tipo, forca)
+			for id: String in ["facil", "dificil"]:
+				j.dificuldade = id
+				var m := j.medida()
+				var agora := _um(tipo, forca)
+				for campo: String in CAMPOS:
+					if antes.has(campo):
+						var quer := float(antes[campo]) * float(m[CAMPOS[campo]])
+						confere(absf(float(agora[campo]) - quer) < 1.0, "%s força %d, %s no %s: %.2f, esperado %.2f" % [tipo, forca, campo, id, agora[campo], quer])
+				confere(absf(float(agora["xp"]) - float(antes["xp"]) * float(m["experiencia"])) < 0.01, "%s: experiência no %s" % [tipo, id])
 	await _fechar()
 
 
@@ -63,7 +60,7 @@ func teste_no_dificil_nenhum_golpe_passa_do_limite_dele_e_o_forte_avisa() -> voi
 		j.dificuldade = id
 		for forca in 8:
 			for tipo in _todos_os_tipos():
-				var c := _um(tipo, forca, 1.8)
+				var c := _um(tipo, forca)
 				var pior := maxf(c["dano_dele"], c.get("dano_segundo", 0.0))
 				var vida := Campones.vida_prevista(forca)
 				confere(pior <= vida * float(j.medida()["teto_do_golpe_pct"]) / 100.0 + 0.5, "%s, %s, força %d: %.0f de %.0f" % [id, tipo, forca, pior, vida])
@@ -193,15 +190,14 @@ func teste_cair_muitas_vezes_nao_muda_a_gente_das_cidades() -> void:
 	await _fechar()
 
 
-func teste_cair_nao_atrasa_a_guerra_nem_os_eventos() -> void:
+func teste_cair_nao_atrasa_os_eventos() -> void:
 	await _abrir()
 	_tomar("casal_do_souto")
 	_tomar("vilar_do_ermo")
-	var antes := [j.guerra.prazo(), j.guerra.segura, j.regente.falta_grande]
+	var antes := [j.regente.falta_grande, j.regente.falta_pequeno]
 	for i in 3:
-		j.guerra.ele_morreu()
 		j.regente.ele_morreu()
-	igual([j.guerra.prazo(), j.guerra.segura, j.regente.falta_grande], antes, "relógios")
+	igual([j.regente.falta_grande, j.regente.falta_pequeno], antes, "relógios")
 	await _fechar()
 
 

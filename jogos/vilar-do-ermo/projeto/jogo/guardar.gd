@@ -15,12 +15,12 @@ const DO_EXERCITO: Array[String] = ["lacaios", "emprestados", "elites"]
 const DO_MUNDO: Array[String] = ["tempo", "mortes", "evento", "rasto", "saco", "dificuldade", "banca", "mosteiro"]
 ## O tipo de cada campo da partida. Valor de outro tipo é jogado fora e vale o padrão de quem lê.
 const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 0, "usados": [], "lugares": {}, "gume": [], "escudo": 0, "elites": 0,
-	"tributos": {}, "comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "coluna": {}, "guerra": {}, "pendente": {}, "conquistas": {},
+	"comecou": false, "quedas": 0, "lacaios": 0, "emprestados": 0, "noticias": {}, "pendente": {}, "conquistas": {},
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
 	"livro": {}, "livro_ensinado": false, "a_escolher": [], "recarga_da_ultimate": 0}
-const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
+const TIPOS_DO_MUNDO := {"quarteiroes": {}, "habito": "", "forcas": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.
 static var situacao := Situacao.VAZIO
@@ -107,6 +107,8 @@ static func migrar(cru: Dictionary) -> Dictionary:
 		_de_7_para_8(d)
 	if _inteiro(d.get("versao"), 0) == 8 and d.get("herois") is Dictionary:
 		_de_8_para_9(d)
+	if _inteiro(d.get("versao"), 0) == 9 and d.get("herois") is Dictionary:
+		_de_9_para_10(d)
 	return d if _serve(d) else {}
 
 
@@ -215,6 +217,76 @@ static func _de_8_para_9(d: Dictionary) -> void:
 	d["versao"] = 9
 
 
+const DA_GUERRA: Array[String] = ["guerra", "coluna", "tributos"]
+
+
+## Acabou a guerra: a cidade que já foi dele, mesmo perdida ou em trégua, é fortaleza vencida para sempre. O que estava guardado
+## nela (ouro, peças, lacaios de guarda) vai para o herói.
+static func _de_9_para_10(d: Dictionary) -> void:
+	for id: Variant in d["mundos"] if d.get("mundos") is Dictionary else {}:
+		var m: Variant = d["mundos"][id]
+		var h: Variant = d["herois"].get(id)
+		if not m is Dictionary:
+			continue
+		m.erase("leva")
+		m.erase("tregua_ate")
+		for r: Variant in (m["regioes"] as Dictionary).values() if m.get("regioes") is Dictionary else []:
+			if r is Dictionary:
+				if h is Dictionary:
+					_entregar_o_guardado(r, h)
+				if r.get("mundo") is Dictionary:
+					_vencer_de_vez(r)
+				for campo in DA_GUERRA:
+					r.erase(campo)
+				if r.get("destino") in ["coluna", "fogo"]:
+					r["destino"] = ""
+				var falta: Variant = r.get("pendente")
+				if falta is Dictionary and falta.has("lugar") and not falta.has("itens"):  # só faltava decidir entre tributo e nomes
+					r["pendente"] = {}
+	d["versao"] = 10
+
+
+static func _vencer_de_vez(r: Dictionary) -> void:
+	var mundo: Dictionary = r["mundo"]
+	var forcas: Dictionary = mundo["forcas"] if mundo.get("forcas") is Dictionary else {}
+	for id: Variant in mundo["ja_tomou"] if mundo.get("ja_tomou") is Dictionary else {}:
+		if forcas.has(id):
+			continue
+		forcas[id] = mundo["ja_tomou"][id]
+		if mundo.get("quarteiroes") is Dictionary and mundo["quarteiroes"].get(id) is Array:
+			(mundo["quarteiroes"][id] as Array).fill(true)
+	mundo["forcas"] = forcas
+	for campo: String in ["ja_tomou", "escolha", "arrancados"]:
+		mundo.erase(campo)
+	for c: Variant in (r["conquistas"] as Dictionary).values() if r.get("conquistas") is Dictionary else []:
+		if c is Dictionary:
+			c.erase("baixas")
+
+
+static func _entregar_o_guardado(r: Dictionary, h: Dictionary) -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash([r.get("semente"), h.get("xp")])
+	var cidades := (h["ja_tomou"] as Array).size() if h.get("ja_tomou") is Array else 0
+	for g: Variant in (r["tributos"] as Dictionary).values() if r.get("tributos") is Dictionary else []:
+		if not g is Dictionary:
+			continue
+		var moedas: Variant = g.get("ouro")
+		h["ouro"] = _inteiro(h.get("ouro"), 0) + maxi(_inteiro(moedas, 0), 0)
+		if not h.get("bau") is Array:
+			h["bau"] = []
+		for i in clampi(_inteiro(g.get("itens"), 0), 0, 20):
+			var peca := Itens.sortear(sorte, Itens.poder_da_queda(sorte, cidades), "comum", "", cidades)
+			if peca["raridade"] == "lendario":  # sem o poder dela não vale: sai uma Rara
+				peca = Itens.de_raridade(sorte, peca["encaixe"], int(peca["poder"]), "raro", "", cidades)
+			(h["bau"] as Array).append(peca)
+	var guerra: Variant = r.get("guerra")
+	for q: Variant in (guerra["guardas"] as Dictionary).values() if guerra is Dictionary and guerra.get("guardas") is Dictionary else []:
+		if q is Dictionary:
+			if not h.get("exercito") is Dictionary:
+				h["exercito"] = {}
+			h["exercito"]["lacaios"] = _inteiro(h["exercito"].get("lacaios"), 0) + maxi(_inteiro(q.get("lacaios"), 0), 0)
+
+
 ## Toda peça do arquivo (vestida, na bolsa, no baú, na banca, guardada, prêmio à espera) passa por `troca`.
 static func _em_cada_peca(d: Dictionary, troca: Callable) -> void:
 	var montes: Array = []
@@ -264,8 +336,7 @@ static func arrumar(partida: Dictionary, velho: Dictionary) -> Dictionary:
 	mundo["regioes"][regiao] = p
 	var d := {"versao": int(_r()["versao"]), "heroi": quem, "herois": {quem: heroi}, "mundos": {quem: mundo}, "conselhos": conselhos}
 	_devolver(d, velho, quem, regiao)
-	for par: Array in [["heroi", heroi], ["mundo", mundo], ["regiao", p]]:
-		(par[1] as Dictionary).merge((_r()["reservado"][par[0]] as Dictionary).duplicate(true))
+	heroi.merge((_r()["reservado"]["heroi"] as Dictionary).duplicate(true))
 	return d
 
 

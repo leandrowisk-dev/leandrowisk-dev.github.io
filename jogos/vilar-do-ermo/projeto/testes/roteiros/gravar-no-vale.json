@@ -11,7 +11,6 @@
   {"foto": "2-o-cajado-nao-ensina"},
   {"tocar": "Opção 1"},
   {"espera": 0.2, "tocar": "Ficar"},
-  {"espera": 0.4, "tocar": "Opção 1"},
   {"espera": 0.5, "conferir": "poderes_no_livro", "igual": 2},
   {"chamar": "ir_ao_patio", "com": ["rui"]},
   {"espera": 0.7, "tocar": "Ferreiro"},

@@ -141,9 +141,6 @@ func teste_tomar_os_tres_muda_o_ceu_e_a_forca_sempre_sobe() -> void:
 	var ceu: Array = []
 	var forcas: Array = []
 	igual([e.aviso("casal_do_souto"), e.aviso("vilar_do_ermo"), e.aviso("pedralva")], ["fácil", "justo", "perigoso"], "avisos no começo")
-	e.arrancados = 4
-	igual(e.aviso("pedralva"), "muito perigoso", "aviso quando a força passa do teto")
-	e.arrancados = 0
 	for id: String in ["casal_do_souto", "vilar_do_ermo", "pedralva"]:
 		forcas.append(e.forca(id))
 		e.tomar(id)

@@ -9,7 +9,7 @@ func _poderes_a_vista() -> Dictionary:
 	return saida
 
 
-## Toca-se na `qual` e o resto do prêmio (cajado, destino) escolhe-se sem olhar.
+## Toca-se na `qual` e o resto do prêmio (cajado) escolhe-se sem olhar.
 func _ficar(qual: int) -> void:
 	j.despojos.ficar_com(qual)
 	while j.despojos.pendente.has("itens"):
@@ -61,9 +61,9 @@ func teste_o_cajado_de_brasa_ou_geada_nao_ensina() -> void:
 	await _fechar()
 
 
-## Um jogo já salvo, jogado na 2a: não tem a marca, e o próximo prêmio ensina, seja qual for a cidade.
+## Um jogo já salvo, de antes do Livro e com o vale por acabar: não tem a marca, e o próximo prêmio ensina, seja qual for a cidade.
 func teste_jogo_ja_salvo_aprende_no_proximo_premio_e_so_uma_vez() -> void:
-	var cru: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v9_2a.json"))
+	var cru: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/salvo_v8_casal.json"))
 	confere(not cru["herois"]["h1"].has("livro_ensinado"), "o save é de antes da regra")
 	await _abrir({"salvo": Guardar.entender(cru)})
 	confere(not j.heroi.livro_ensinado and not j.heroi.ja_tomou.is_empty(), "sem marca, e com cidades tomadas")

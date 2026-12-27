@@ -89,7 +89,7 @@
     },
     "pombal": {
       "nome": "Pombal", "fatia": 3, "raio": 6, "atividade": "impedir_recado", "dura_s": 30, "repete_s": 420, "espera_modelo": "pomba",
-      "recados": 3, "entre_recados_s": 7, "premio": {"adia_retomada_s": 240}, "se_falhar": {"cidade_avisada": true}, "frio": {"premio": {"revela_encontros": true}}
+      "recados": 3, "entre_recados_s": 7, "premio": {"item": 1, "raridade_minima": "comum"}, "se_falhar": {"cidade_avisada": true}, "frio": {"premio": {"revela_encontros": true}}
     },
     "casa_fechada": {
       "nome": "Casa fechada", "fatia": 3, "raio": 5, "atividade": "procurar", "dura_s": 45, "repete_s": 0, "interior": [8, 6],
@@ -162,7 +162,7 @@
   },
   "nomes": {"_leia": "mortos da peste que ninguem anotou: ler e parar ao lado", "ler_s": 1.2, "alcance": 1.5, "a_cada": 4, "vida_maxima": 3, "xp": 5},
   "eventos": {
-    "a_cada_s": [180, 300], "nasce_a_m": [30, 45], "some_a_m": 60, "nao_comeca_se": ["luta", "dobre", "retomada", "atividade"],
+    "a_cada_s": [180, 300], "nasce_a_m": [30, 45], "some_a_m": 60, "nao_comeca_se": ["luta", "dobre", "atividade"],
     "tipos": {
       "enterro": {"fatia": 2, "peso": 30, "pessoas": 4, "velocidade": 0.9, "anda_m": 40, "seguir_a_m": [8, 18], "premio_sem_luta": {"nomes": 1, "lacaio": 1}},
       "feira_em_viagem": {"fatia": 2, "peso": 30, "pessoas": 5, "velocidade": 0.9, "anda_m": 60, "bau": true, "foge_com_bau_s": 60, "raridade_minima": "magico"},

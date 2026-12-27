@@ -5,7 +5,7 @@ uniform vec4 mundo = vec4(0.0, 0.0, 400.0, 260.0);  // canto (x, avanço) e tama
 // Paleta do evento e do rasto (eventos.json). Trocar de evento é trocar estes números; tudo a zero, o mundo é o de sempre.
 uniform vec4 ev_chao;    // cor do chão, e quanto tinge
 uniform vec4 ev_brilho;  // cor do brilho, e a pressa do pulso
-uniform vec4 ev_mais;    // devolve a cor à mancha, apaga as janelas livres, despe as copas, acende as janelas dele
+uniform vec4 ev_mais;    // (nada), apaga as janelas livres, despe as copas, acende as janelas dele
 uniform vec4 ev_cresce;  // até onde já chegou (0 a 1), e quanto a borda é dura
 uniform vec4 ra_chao;    // cor do rasto, e quanto tinge
 uniform float ra_mancha; // o rasto conta como terra tomada
@@ -20,7 +20,7 @@ float do_evento(vec4 m) {
 }
 
 float mancha_de(vec4 m, float e) {
-	return max(m.r, m.a * ra_mancha) * (1.0 - e * ev_mais.x);
+	return max(m.r, m.a * ra_mancha);
 }
 
 // Avança comendo pelos veios da terra, e não como um círculo liso.

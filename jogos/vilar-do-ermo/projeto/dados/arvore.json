@@ -2,7 +2,6 @@
  "_leia": "Copiado de livro/dados por testes/copiar_do_livro.py: mude lá e copie de novo. custo = pontos por grau; pede = grau mínimo de outro nó; gastos = pontos já postos antes; gratis = o 1º grau vem com o nível.",
  "regras": {
   "ponto_por_nivel": 1,
-  "pontos_por_nomes_arrancados_maximo": 3,
   "desfazer_custa": 0,
   "desfazer_em": "qualquer_lugar_sem_luta",
   "caminhos_por_vez": 1,

@@ -26,8 +26,6 @@ const TEXTOS := {
 	"dobre": ["Vá ao meio da praça e toque em Dobre", "Vá ao meio da praça e aperte F"],
 	"dobrando": ["Segure a praça: os lacaios no círculo fazem o dobre andar"],
 	"marco": ["Este Santuário é seu: enche as poções e devolve os mortos"],
-	"da_guarda": ["No Santuário você deixa um lacaio de guarda, ou o leva de volta"],
-	"fogo_deles": ["Ninguém guarda o fogo: chegue perto e apague-o"],
 	"mapa": ["No Mapa você escolhe a próxima e viaja entre as suas"],
 	"item": ["Peça nova: abra a Bolsa para vestir", "Peça nova: I abre a bolsa"],
 	"lendaria": ["Lendária. O poder dela muda uma habilidade."],
@@ -53,7 +51,6 @@ const DO_LIVRO := "Desmanche-a e o poder fica no Livro. Depois, grave onde quise
 const DE_GRAVAR := "Este poder já está no seu Livro. Toque em Gravar e ele passa para esta peça. O Livro não gasta."
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
-const RECADO_S := 7.0
 ## Vai começar uma luta grande aqui perto e ele está fraco.
 const FRACO := "Você tem pouca vida. Beba uma poção antes de ir"
 const NO_BAU := ["Uma peça foi para o baú", "%d peças foram para o baú"]
@@ -127,28 +124,6 @@ func _ready() -> void:
 	Eventos.linha_recuou.connect(func(_o: Vector3) -> void: _ja("recuou"))
 	Eventos.emboscada_saiu.connect(func(costas: bool, _o: Vector3) -> void: _ja("de_costas" if costas else "cercado"))
 	Eventos.carro_caiu.connect(func(_o: Vector3) -> void: _ja("carro"))
-	Eventos.trama_comecou.connect(func(para: String, n: int) -> void:
-		var ultima := jornada != null and jornada.guerra.ultima
-		_da_guerra("esperam" if para == "" else ("ultima" if ultima else "juntam"), para, n, 9.0))
-	Eventos.trama_armou.connect(func(_p: String) -> void: _linha_da_guerra(TextosDaGuerra.ARMARAM))
-	Eventos.coluna_saiu.connect(func(para: String, n: int) -> void: _da_guerra("saiu", para, n, 8.0))
-	Eventos.coluna_perto.connect(func(n: int) -> void: _da_guerra("perto", "", n, 5.0))
-	Eventos.coluna_chegou.connect(func(para: String, n: int) -> void: _da_guerra("chegou", para, n))
-	Eventos.trama_acabou.connect(func(como: String, para: String) -> void:
-		if como == "desistiu":
-			_linha_da_guerra(TextosDaGuerra.DESISTIRAM)
-		elif como in ["marcha", "defendida"] and jornada and jornada.guerra.ultima and jornada.guerra.fogo.aceso():
-			_da_guerra("fica_o_fogo", para, 0, 9.0)
-		elif como == "aguentou" and jornada and jornada.guerra.guarda(para) and jornada.guerra.guarda(para).lacaios == 0 and jornada.mundo.quantos_dele() == 1:
-			_da_guerra("sozinha", para, 0)
-		else:
-			_da_guerra(como, para, 0))
-	Eventos.leva_chegou.connect(func(_q: int) -> void:
-		if hud and jornada:
-			_alto(TextosDaGuerra.LEVA[0], String(TextosDaGuerra.LEVA[1]).format({"n": jornada.guerra.gente}), PontaDaColuna.VERMELHO, 8.0))
-	Eventos.guarda_mudou.connect(func(cidade: String, n: int) -> void:
-		if jornada and jornada.guerra.guarda(cidade):
-			_linha_da_guerra(TextosDaGuerra.DEIXOU % [n, jornada.guerra.guarda(cidade).aguenta_ate()]))
 	_escutar_eventos()
 	Eventos.foram_para_o_bau.connect(func(n: int) -> void: _recados.append(NO_BAU[0] if n == 1 else NO_BAU[1] % n))
 	Eventos.item_pego.connect(func(_i: Dictionary, _c: bool) -> void: dizer("item"))
@@ -200,23 +175,21 @@ func _escutar_eventos() -> void:
 	Eventos.evento_avisou.connect(func(_i: String) -> void:
 		if hud and jornada and jornada.regente.agora:
 			var t := TextosDosEventos.aviso(jornada.regente.agora)
-			_alto(t[0], t[1], Estilo.VERDE, 7.0))
+			hud.dizer_do_evento(t[0], 3.0)
+			_linha_do_evento(t[1]))
 	Eventos.evento_comecou.connect(func(id: String) -> void:
 		if id == "transbordo":
 			_linha_do_evento(TextosDosEventos.COMECOU)
 		dizer(id)
 		if jornada and jornada.regente.agora:
 			_ver_se_esta_fraco(jornada.regente.agora.centro().distance_to(jornada.frade.position)))
-	Eventos.trama_comecou.connect(func(_p: String, _n: int) -> void:
-		if jornada and jornada.guerra.fogo.aceso():
-			_ver_se_esta_fraco(jornada.guerra.fogo.centro.distance_to(jornada.frade.position)))
 	Eventos.evento_andou.connect(_o_evento_andou)
 	Eventos.evento_acabou.connect(_o_evento_acabou)
 	Eventos.evento_pedido.connect(func(_i: String) -> void: _linha_do_evento(TextosDosEventos.PEDIDO))
 	Eventos.fome_encheu.connect(func() -> void: _recados.append(TextosDosEventos.FOME))
 
 
-## Uma vez por evento ou fogo, quando começa: com pouca vida, melhor beber antes de ir.
+## Uma vez por evento, quando começa: com pouca vida, melhor beber antes de ir.
 func _ver_se_esta_fraco(a_m: float) -> void:
 	var r: Dictionary = Dados.tabela("eventos")["regente"]["aviso_de_fraco"]
 	if hud == null or a_m > float(r["ate_m"]) or not _esta_fraco():
@@ -248,24 +221,11 @@ func _o_evento_acabou(id: String, como: String) -> void:
 		_linha_do_evento(TextosDosEventos.ACABOU)
 	elif id == "nevoeiro" and como != "feito":
 		Eventos.aviso.emit(TextosDosEventos.CALOU, 3.0)
-	elif id == "lumes" and como != "feito":
-		Eventos.aviso.emit(TextosDosEventos.FICARAM, 4.0)
-	elif id == "lumes" and jornada:
-		var onde := jornada.guerra.pista()
-		_linha_do_evento(TextosDosEventos.PISTA % onde if onde != "" else TextosDosEventos.PISTA_JA)
 
 
 func _linha_do_evento(texto: String) -> void:
 	if hud:
-		hud.dizer_da_guerra(texto, DURA, Estilo.VERDE.lightened(0.3))
-
-
-## O cartaz, se já é hora de outro; senão, uma linha.
-func _alto(titulo: String, linha: String, cor: Color, segundos: float) -> void:
-	if jornada.guerra.recado.grande:
-		hud.recado(titulo, linha, cor, segundos)
-	else:
-		hud.dizer_da_guerra(titulo, DURA, cor.lightened(0.3))
+		hud.dizer_do_evento(texto, DURA)
 
 
 ## O primeiro golpe de cada um que luta diferente.
@@ -292,19 +252,6 @@ func _ja(qual: String, texto := "") -> void:
 	Eventos.perigo.emit(NA_HORA[qual] if texto == "" else texto, 2.4 if texto == "" else DURA)
 
 
-func _linha_da_guerra(texto: String) -> void:
-	if hud:
-		hud.dizer_da_guerra(texto, DURA)
-
-
-func _da_guerra(qual: String, para: String, n: int, segundos := RECADO_S) -> void:
-	if hud == null or jornada == null:
-		return
-	var com := {"para": TextosDaGuerra.nome(jornada.guerra, para), "n": n, "conta": TextosDaGuerra.conta(jornada.guerra), "falta": TextosDaGuerra.relogio(jornada.guerra.prazo()) if jornada.guerra.prazo() != INF else ""}
-	var t: Array = TextosDaGuerra.RECADOS[qual]
-	_alto(String(t[0]).format(com), String(t[1]).format(com), Estilo.VERDE if qual in TextosDaGuerra.BONS else PontaDaColuna.VERMELHO, segundos)
-
-
 ## Tudo o que pode aparecer escrito no meio da luta, para a tela de carregamento montar as letras.
 static func frases() -> Array[String]:
 	var saida: Array[String] = []
@@ -320,7 +267,7 @@ static func frases() -> Array[String]:
 	saida.append(FRACO)
 	saida.append(NO_BAU[0])
 	saida.append(NO_BAU[1] % 1234567890)
-	saida.append_array(TextosDaGuerra.frases())
+	saida.append_array(TextosDoDobre.frases())
 	saida.append_array(TextosDosEventos.frases())
 	saida.append_array(TextosDosLugares.frases())
 	saida.append("O morto contou: Quem manda em é")
@@ -421,10 +368,6 @@ func _reparar() -> void:
 	var c := jornada.conquista_aqui()
 	if c and c.etapa == Conquista.Etapa.DOBRE:
 		dizer("dobre")
-	if c and c.etapa == Conquista.Etapa.TOMADA and "deixar" in jornada.no_santuario():
-		dizer("da_guarda")
-	if jornada.guerra.fogo.aceso() and jornada.guerra.fogo.restam() == 0 and jornada.guerra.fogo.distancia() < 14.0:
-		dizer("fogo_deles")
 	var a := jornada.atividades.aqui()
 	if a and jornada.comecou and a.estado in [Atividade.Estado.LIVRE, Atividade.Estado.ANDANDO]:
 		dizer(LUGAR + String(a.local["tipo"]))

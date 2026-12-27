@@ -12,7 +12,9 @@ const ULTIMATE := 124.0
 ## Quanto um texto pode esperar a vez, e quanto leva a surgir ou sumir.
 const ESPERA_S := 14.0
 const PERIGO_ESPERA_S := 2.0
-const GUERRA_ESPERA_S := 5.0
+const EVENTO_ESPERA_S := 5.0
+## Só com este tempo sem luta entra um conselho.
+const CALMA_S := 1.0
 const LUGAR_ESPERA_S := 8.0
 const SOME_S := 0.25
 ## Dois arcos em volta de Atacar: [ângulo em graus (180 = esquerda, 270 = em cima), distância do centro].
@@ -56,15 +58,11 @@ var _numeros := Numeros.new()
 var _chefe := BarraDoChefe.new()
 ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
 var de_fora := AlvoDeFora.new()
-var da_coluna := PontaDaColuna.new()
 var da_flecha := PontaDaFlecha.new()
-## O recado grande dela, e a linha que fica enquanto ela marcha.
-var faixa := FaixaDaColuna.new()
 var do_evento := PontaDoEvento.new()
 var _medidor_do_evento := MedidorDoEvento.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
-var _marcha := Estilo.rotulo("", 24, PontaDaColuna.VERMELHO.lightened(0.3))
 ## Decide que texto grande está na tela: nunca dois.
 var voz := Voz.new()
 ## O pedido que cada rótulo mostra, e se o ensaio os deixa acesos.
@@ -85,7 +83,6 @@ func _ready() -> void:
 	_jogo.add_child(_chefe)
 	_jogo.add_child(_medidor_do_evento)
 	_jogo.add_child(de_fora)
-	_jogo.add_child(da_coluna)
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
 	_jogo.add_child(convite)
@@ -112,13 +109,9 @@ func _ready() -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.modulate.a = 0.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for l: Label in [_onde, _objetivo, _marcha, _anuncio, _conselho]:
+	for l: Label in [_onde, _objetivo, _anuncio, _conselho]:
 		l.add_theme_constant_override("outline_size", CONTORNO)
 		_jogo.add_child(l)
-	_jogo.add_child(faixa)
-	da_coluna.faixa = faixa
-	convite.faixa = faixa
-	do_evento.faixa = faixa
 	process_priority = 10  # depois das pontas: é aqui que se decide quais ficam
 	_preto.color = Color(0.02, 0.02, 0.03)
 	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -199,14 +192,13 @@ func anunciar(texto: String, cor := Estilo.TEXTO, segundos := 1.9, espera := LUG
 	voz.pedir(Voz.Ordem.LUGAR, texto, cor, segundos + 2.0 * SOME_S, espera)
 
 
-## Uma linha da guerra que não pede o cartaz.
-func dizer_da_guerra(texto: String, segundos: float, cor := PontaDaColuna.VERMELHO.lightened(0.45)) -> void:
-	voz.pedir(Voz.Ordem.GUERRA, texto, cor, segundos, GUERRA_ESPERA_S)
+func dizer_do_evento(texto: String, segundos: float, cor := Estilo.VERDE.lightened(0.3)) -> void:
+	voz.pedir(Voz.Ordem.EVENTO, texto, cor, segundos, EVENTO_ESPERA_S)
 
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "coluna", "ferida", "bolsa", "arvore", "builds", "premio", "destino", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
+	return ["letras", "evento", "ferida", "bolsa", "arvore", "builds", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -224,15 +216,10 @@ func ensaiar(tela: String) -> void:
 			_uso.show()
 			convite.ensaio = true
 			_numeros.ensaiar()
-		"coluna":
+		"evento":
 			jogando(true)
-			da_coluna.ensaio = true
 			do_evento.ensaio = true
 			_medidor_do_evento.ensaio = true
-			faixa.ensaio = true
-			faixa._a = 1.0
-			faixa.mostrar("0123456789", "0123456789", PontaDaColuna.VERMELHO, 9.0)
-			dizer_marcha("0123456789")
 		"ferida":
 			_dor = 1.0
 		"bolsa":
@@ -246,12 +233,10 @@ func ensaiar(tela: String) -> void:
 			var peca := Itens.feita("peito", 10, "couro_do_coveiro")
 			var com_poder := Poderes.por(Itens.feita("peito", 10, "couro_do_coveiro", "lendario"), Poderes.itens().keys()[0], 0.5)
 			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi, "Eram 26. 8 estavam nas casas")
-		"destino":
-			escolha.abrir_destino("", Dados.tabela("mundo")["conquista"]["escolha"])
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
 		"santuario":
-			escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"])
+			escolha.abrir_santuario(["mare", "lendaria"])
 		"gravar":
 			(patio["rui"] as TelaDoRui).abrir(heroi, mosteiro, "")
 			(patio["rui"] as TelaDoRui).mostrar_aba(TelaDoRui.GRAVAR)
@@ -270,13 +255,9 @@ func descansar() -> void:
 	_mostra.clear()
 	voz.calar()
 	_dor = 0.0
-	da_coluna.ensaio = false
 	do_evento.ensaio = false
 	_medidor_do_evento.ensaio = false
 	convite.ensaio = false
-	faixa.ensaio = false
-	faixa.calar()
-	dizer_marcha("")
 	_uso.hide()
 	for l: Label in [_anuncio, _conselho, _onde, _objetivo]:
 		l.text = ""
@@ -294,17 +275,16 @@ func descansar() -> void:
 
 ## Um texto novo só entra depois de o anterior sair: dois rótulos nunca se veem juntos.
 func _falar(delta: float) -> void:
-	var vez := voz.passo(delta, faixa.quer(), _sossego())
+	var vez := voz.passo(delta, _sossego())
 	var rotulo: Label = null
 	if not vez.is_empty():
 		rotulo = _anuncio if vez["ordem"] == Voz.Ordem.LUGAR else _conselho
-	var livre := faixa.modulate.a <= 0.0 or not faixa.visible
+	var livre := true
 	for l: Label in [_anuncio, _conselho]:
 		var fica := l == rotulo and is_same(_mostra.get(l, {}), vez)
 		if not fica:
 			l.modulate.a = move_toward(l.modulate.a, 0.0, delta / SOME_S)
 		livre = livre and (fica or l.modulate.a <= 0.0)
-	faixa.cede = not vez.is_empty() or _anuncio.modulate.a > 0.0 or _conselho.modulate.a > 0.0
 	if rotulo == null or not livre:
 		return
 	if not is_same(_mostra.get(rotulo, {}), vez):
@@ -317,12 +297,12 @@ func _falar(delta: float) -> void:
 
 ## Sem luta nem barra no alto da tela: é quando se lê um conselho.
 func _sossego() -> bool:
-	return not _chefe.visible and (not is_instance_valid(faixa.jornada) or faixa.jornada.sem_luta >= FaixaDaColuna.CALMA_S)
+	return not _chefe.visible and (not is_instance_valid(_chefe.jornada) or _chefe.jornada.sem_luta >= CALMA_S)
 
 
 ## Pode vir um conselho agora, sem fazer fila?
 func calado() -> bool:
-	return voz.calada() and not faixa.na_tela() and _sossego()
+	return voz.calada() and _sossego()
 
 
 ## O aviso que está na tela agora.
@@ -340,37 +320,16 @@ func dizer_objetivo(texto: String) -> void:
 		_objetivo.text = texto
 
 
-## A guerra, enquanto há: uma linha debaixo do objetivo, e o Mapa a chamar por ele. "" = nada. Sem alarme (trégua), a linha é verde.
-func dizer_marcha(texto: String, alarme := true) -> void:
-	if _marcha.text == texto:
-		return
-	_marcha.text = texto
-	_marcha.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.3) if alarme else Estilo.VERDE)
-	var chama := texto != "" and alarme
-	var b: BotaoToque = _cantos["Mapa"]
-	b.text = "Mapa !" if chama else "Mapa"
-	b.add_theme_color_override("font_color", PontaDaColuna.VERMELHO.lightened(0.2) if chama else Estilo.TEXTO)
-
-
-## Quem está em jogo agora: as pontas, a faixa e a barra perguntam a ele.
+## Quem está em jogo agora: as pontas e a barra perguntam a ele.
 func seguir(jornada: Jornada) -> void:
 	mosteiro = jornada.mosteiro
-	da_coluna.jornada = jornada
 	convite.jornada = jornada
 	do_evento.jornada = jornada
 	_medidor_do_evento.jornada = jornada
-	faixa.jornada = jornada
 	_chefe.jornada = jornada
-	faixa.calar()
 	voz.calar()
 	var dele := jornada.frade as Frade
 	(_botoes[_ultimate] as BotaoAcao).repor(dele.falta_a_ultimate(), float(dele.da_ultimate()["recarga_s"]))
-
-
-## O cartaz da guerra: lugar e conselho esperam ele sair; ele espera o perigo.
-func recado(titulo: String, linha: String, cor: Color, segundos: float) -> void:
-	voz.filas[Voz.Ordem.GUERRA].clear()  # a notícia nova desmente a que esperava
-	faixa.mostrar(titulo, linha, cor, segundos)
 
 
 ## Fecha a tela em `segundos` depois de `daqui_a`, e abre de novo.
@@ -464,15 +423,12 @@ func _arrumar() -> void:
 	_medidor_do_evento.position = _chefe.position
 	_onde.position = Vector2(MARGEM + 2, 150)
 	_objetivo.position = Vector2(MARGEM + 2, 150 + 33 * Estilo.letra)
-	_marcha.position = Vector2(MARGEM + 2, 150 + 65 * Estilo.letra)
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.27 if not em_pe else 520.0)
 	# deitado, começa depois da barra e das contas: por cima delas não se lia
 	var comeca := 30.0 if em_pe else 512.0
 	var larg := minf(tela.x - comeca - 30.0, 760.0)
 	_conselho.size = Vector2(larg, 40)
-	faixa.size = Vector2(larg, FaixaDaColuna.ALTO)
-	faixa.position = Vector2(maxf((tela.x - larg) / 2.0, comeca), 112.0 if not em_pe else 420.0)
 	_conselho.position = Vector2(maxf((tela.x - larg) / 2.0, comeca), 104.0 if not em_pe else 420.0)
 
 
@@ -489,10 +445,10 @@ func _montar_ferida() -> void:
 	add_child(_ferida)
 
 
-## Na beira da tela, no máximo duas marcas: quem corre, a flecha, a coluna, o evento, o lugar por fazer. As outras esperam.
+## Na beira da tela, no máximo duas marcas: quem corre, a flecha, o evento, o lugar por fazer. As outras esperam.
 func _so_as_urgentes() -> void:
 	var cabem := int(Dados.tabela("eventos")["regente"]["marcas_na_beira"])
-	for ponta: Control in [de_fora, da_flecha, da_coluna, do_evento, convite]:
+	for ponta: Control in [de_fora, da_flecha, do_evento, convite]:
 		if ponta.visible and not do_evento.ensaio:
 			cabem -= 1
 			ponta.visible = cabem >= 0
@@ -504,8 +460,6 @@ func _process(delta: float) -> void:
 	_so_as_urgentes()
 	if not get_tree().paused and not _ensaio:
 		_falar(delta)
-	if not get_tree().paused or faixa.ensaio:
-		faixa.passo(delta)
 	_dor = move_toward(_dor, 0.0, delta * 2.2)
 	_ferida.visible = _dor > 0.01
 	if _ferida.visible:

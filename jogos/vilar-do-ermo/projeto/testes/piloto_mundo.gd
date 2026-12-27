@@ -9,16 +9,9 @@ var cuida_de_si := true
 ## Só colhe e também não usa os mortos de graça do ossário.
 var sem_ossario := false
 var j: Jornada
-## Chance de ir cortar a coluna. Uma decisão por coluna.
-var corta := 0.5
-## Como joga a guerra: "" (só `corta`), "impede" (corta marchas), "derruba" (apaga fogos), "maior" (só defende a maior), "nomes"
-## (arranca-os sempre) ou "ignora".
-var perfil := ""
-## Só tenta reconquistar uma cidade perdida há tantos segundos.
-var reconquista_com := 0.0
 ## Vai aos eventos que estão a menos de tantos metros e fica até ao fim. 0 = só apanha os que lhe calham.
 var eventos_a := 220.0
-## Com menos desta vida e sem poção, não se mete num evento, num fogo nem num chefe: vai antes a um Santuário encher o cinto. 0 = vai a tudo sem olhar.
+## Com menos desta vida e sem poção, não se mete num evento nem num chefe: vai antes a um Santuário encher o cinto. 0 = vai a tudo sem olhar.
 var juizo := 0.5
 ## A build pronta que ele segue ("" = nenhum Caminho: só as passivas comuns). `so_osso`: nunca pega arma de elemento nem pá.
 var build := ""
@@ -31,7 +24,6 @@ var pateo := {"visitas": 0, "compras": 0, "melhorias": 0, "vendidas": 0, "desman
 var gravou_em: Array = []
 var _ir_ao_patio := false
 var _volta_de := ""
-var _vai_cortar := false
 var _por_rever := true
 var _buscando := false
 var _parado_s := 0.0
@@ -58,8 +50,6 @@ func _ready() -> void:
 		_faixa_s = 0.0
 		_faixa_dura = s
 		_sai = _sorte.randf() < esquiva)
-	Eventos.coluna_saiu.connect(func(_p: String, _n: int) -> void: _vai_cortar = _sorte.randf() < corta if perfil == "" else perfil == "impede")
-	Eventos.coluna_chegou.connect(func(_p: String, _n: int) -> void: _vai_cortar = false)
 	Eventos.lugar_caiu.connect(func(_l: String) -> void: _ir_ao_patio = gasta)
 	Eventos.faixa_apagou.connect(func() -> void: _faixa = {})
 	Eventos.voltou.connect(func() -> void: _na_frente.clear())
@@ -114,8 +104,6 @@ func _cuidar() -> void:
 			if h.equipado.get(onde) != null and (h.equipado.get(e) == null or int(h.equipado[e]["poder"]) < int(h.equipado[onde]["poder"])):
 				onde = e
 		j.despojos.escolher_encaixe(onde)
-	elif not j.despojos.pendente.is_empty():
-		j.decidir(perfil == "nomes")
 	if not h.mudou.is_connected(_rever):
 		h.mudou.connect(_rever)
 	var olhar := _por_rever  # a conta de cada peça é cara: só quando o herói mudou
@@ -181,7 +169,7 @@ func _serve_a_build(item: Dictionary) -> int:
 
 func _alvo_da_ordem() -> String:
 	for id: String in ordem:
-		if not j.mundo.tomado(id) and (not j.guerra.retomadas.has(id) or float(j.guerra.retomadas[id]["ha"]) >= reconquista_com):
+		if not j.mundo.tomado(id):
 			return id
 	return ""
 
@@ -206,16 +194,9 @@ func _seguir() -> Vector3:
 			return _ate(n["onde"])
 	j.destino = _alvo_da_ordem()
 	var c := j.conquista_aqui()
-	if _vai_cortar and j.coluna.marcha() and (c == null or c.etapa not in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]):
-		j.destino = Coluna.ID
-		var la := j.proximo_destino()
-		return _ate(la) if la.distance_to(f.position) > 1.0 else Vector3.ZERO
 	var fraco := _encher_antes(c)
 	if fraco != Vector3.INF:
 		return fraco
-	var da_guerra := _na_guerra(c)
-	if da_guerra != Vector3.INF:
-		return da_guerra
 	var do_evento := _no_evento(c)
 	if do_evento != Vector3.INF:
 		return do_evento
@@ -354,12 +335,11 @@ func _gravar_o_que_falta() -> void:
 			pateo["gravacoes"] += 1
 
 
-## Fraco e sem poção, com um evento, um fogo ou um chefe à espera, vai primeiro ao Santuário: ali o cinto enche, e ele bebe. INF = está bem.
+## Fraco e sem poção, com um evento ou um chefe à espera, vai primeiro ao Santuário: ali o cinto enche, e ele bebe. INF = está bem.
 func _encher_antes(c: Conquista) -> Vector3:
 	var f := j.frade
 	var ev := j.regente.agora
-	var chamam := ev != null and ev.correndo() and ev.distancia(f.position) <= eventos_a and eventos_a > 0.0 \
-			or j.guerra.fogo.aceso() and (perfil == "derruba" or perfil == "nomes" and j.guerra.ultima)
+	var chamam := ev != null and ev.correndo() and ev.distancia(f.position) <= eventos_a and eventos_a > 0.0
 	chamam = chamam or c != null and c.etapa == Conquista.Etapa.CHEFE and j.sem_luta > 3.0
 	if not chamam or (f as Frade).pocoes > 0 or f.vida >= f.vida_maxima * juizo or c and c.etapa in [Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
 		return Vector3.INF
@@ -367,27 +347,7 @@ func _encher_antes(c: Conquista) -> Vector3:
 	return _ate(m) if f.position.distance_to(m) > 3.0 else Vector3.ZERO
 
 
-## O que o perfil faz agora da guerra: apagar o fogo ou segurar a praça. INF = nada.
-func _na_guerra(c: Conquista) -> Vector3:
-	var g := j.guerra
-	var f := j.frade
-	if c and c.etapa in [Conquista.Etapa.CHEFE, Conquista.Etapa.DOBRE, Conquista.Etapa.DOBRANDO]:
-		return Vector3.INF
-	if g.fogo.aceso() and (perfil == "derruba" or perfil == "nomes" and g.ultima):
-		if j.uso_aqui() == "Apagar" and _apertou <= 0.0:
-			_apertou = 1.5
-			apertar.call("usar")
-			return Vector3.ZERO
-		j.destino = FogoDeReuniao.ID
-		var la := g.onde_e_o_fogo(f.position)
-		return _ate(la) if f.position.distance_to(la) > 1.8 else Vector3.ZERO
-	if perfil == "maior" and g.tramando() and g.alvo != "" and g.fase in [Guerra.Fase.MARCHAM, Guerra.Fase.TOMAM] and _e_a_maior(g.alvo):
-		var praca := j.lugar_do_marco("%s/0" % g.alvo) if g.fase == Guerra.Fase.MARCHAM else g.coluna.onde()
-		return _ate(praca) if f.position.distance_to(praca) > 3.0 else Vector3.ZERO
-	return Vector3.INF
-
-
-## Nomes para a cova, passos para a batida, mão na janela. Sem nomes que cheguem, espera na zona por quem venha. INF = nada.
+## Nomes para a cova, passos para a batida. Sem nomes que cheguem, espera na zona por quem venha. INF = nada.
 func _no_evento(c: Conquista) -> Vector3:
 	var ev := j.regente.agora
 	var f := j.frade
@@ -409,10 +369,6 @@ func _no_evento(c: Conquista) -> Vector3:
 	if la != Vector3.INF:
 		return _ate(la) if f.position.distance_to(la) > 0.8 else Vector3.ZERO
 	return _ate(ev.centro()) if not ev.dentro(f.position) or ev.distancia(f.position) > 0.0 else Vector3.ZERO
-
-
-func _e_a_maior(id: String) -> bool:
-	return j.mundo.forcas_tomadas.keys().all(func(o: String) -> bool: return j.regiao.lugar(o).quarteiroes.size() <= j.regiao.lugar(id).quarteiroes.size())
 
 
 ## Marcos que ele tem, o do quarteirão mais perto primeiro.
@@ -483,7 +439,7 @@ func _ver_trecho(d: DefesaDaFeira) -> Vector3:
 
 ## Quem dorme longe fica para quando ele chegar lá: não corre atrás de quem ainda não o viu.
 func _serve(c: Campones) -> bool:
-	return c.acordado() or j.frade.distancia(c) < 11.0 and j.destino not in [Coluna.ID, FogoDeReuniao.ID]
+	return c.acordado() or j.frade.distancia(c) < 11.0
 
 
 func _ate(ponto: Vector3) -> Vector3:
@@ -497,7 +453,7 @@ func _ate(ponto: Vector3) -> Vector3:
 	if ponto.distance_to(j.frade.position) > (6.0 if j.tempo < _pelo_caminho_ate else 30.0):  # viagem longa: segue o caminho da seta
 		var t := j.terreno as TerrenoMundo
 		if _rota.is_empty() or _rota[-1].distance_to(ponto) > 2.0 or _rota[0].distance_to(j.frade.position) > 9.0:
-			_rota = _por_fora(t, ponto) if j.destino in [Coluna.ID, FogoDeReuniao.ID] else t.caminho(j.frade.position, ponto)
+			_rota = t.caminho(j.frade.position, ponto)
 		while _rota.size() > 1 and _rota[0].distance_to(j.frade.position) < 3.0:
 			_rota.remove_at(0)
 		if not _rota.is_empty():
@@ -511,20 +467,3 @@ var _desde := 0.0
 var _pelo_caminho_ate := -1.0
 
 
-## Quem vai à guerra não atravessa lenha fechada de outra cidade: dá a volta, como gente faria.
-func _por_fora(t: TerrenoMundo, ponto: Vector3) -> PackedVector3Array:
-	if t._grossa == null:
-		t._montar_grossa()
-	var antes := {}
-	for id: String in t.fechadas:
-		var c: Vector2 = t._centros[t._tranqueiras[id]]
-		for x in range(-3, 4):
-			for y in range(-3, 4):
-				var q := t._celula(Vector3(c.x, 0, c.y)) / 2 + Vector2i(x, y)
-				if t._grossa.is_in_boundsv(q) and not antes.has(q):
-					antes[q] = t._grossa.get_point_weight_scale(q)
-					t._grossa.set_point_weight_scale(q, 80.0)
-	var r := t.caminho(j.frade.position, ponto)
-	for q: Vector2i in antes:
-		t._grossa.set_point_weight_scale(q, antes[q])
-	return r

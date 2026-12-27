@@ -154,8 +154,8 @@ func teste_cada_quarteirao_de_vilar_em_diante_tem_uma_arqueira() -> void:
 			await get_tree().physics_frame
 			var c: Conquista = j.conquistas[id]
 			if id == "pedralva":  # antes da segunda cidade, o quarteirão de quem vem direto do Casal só tem gente comum
-				j.mundo.ja_tomou["casal_do_souto"] = 0
-				j.mundo.ja_tomou["vilar_do_ermo"] = 0
+				j.mundo.forcas_tomadas["casal_do_souto"] = 0
+				j.mundo.forcas_tomadas["vilar_do_ermo"] = 0
 			c.refazer()
 			for q in c.quarteiroes.size():
 				var ha := 0

@@ -57,7 +57,7 @@ func _por_montes() -> void:
 	_bolsa.visible = aba == VENDER
 	_muitas.visible = aba == VENDER
 	_ao_lado.visible = aba == COMPRAR and escolhida.is_empty()
-	_banca.por("Peças novas em %s" % TextosDaGuerra.relogio(b.falta_s), b.pecas, escolhida, func(i: Dictionary) -> Array: return [str(Precos.compra(i)), cor_do_preco(Precos.compra(i))])
+	_banca.por("Peças novas em %s" % TextosDosEventos.relogio(b.falta_s), b.pecas, escolhida, func(i: Dictionary) -> Array: return [str(Precos.compra(i)), cor_do_preco(Precos.compra(i))])
 	_vendidas.por("As últimas que vendeu. Somem ao fechar.", b.vendidas.map(func(v: Dictionary) -> Dictionary: return v["item"]), escolhida,
 		func(i: Dictionary) -> Array: return [str(Precos.venda(i)), cor_do_preco(Precos.venda(i))])
 	_bolsa.por(_quantas(), heroi.bolsa, escolhida, func(i: Dictionary) -> Array: return [str(Precos.venda(i)) if not Itens.trancada(i) else "", Estilo.OURO])

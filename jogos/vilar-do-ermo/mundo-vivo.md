@@ -1,5 +1,7 @@
 # Vilar do Ermo: o mundo vivo
 
+> **A guerra saiu (2026-12-27):** a vila inimiga é fortaleza que se vence uma vez, para sempre, e vira lugar seguro. Onde aqui se lê retomada, tributo, arrancar os nomes, coluna, guarda, trégua ou leva, não há mais nada no jogo. Manda `revisao/d4/mapa.md`.
+
 O que há fora das cidades. Números em `projeto/dados/locais.json`; luta e cidades seguem no `gdd.md`. Toda criatura vem do
 Estúdio de Personagens (`encomendas.md`). Paisagem, construções, clima, sons e regras são daqui.
 

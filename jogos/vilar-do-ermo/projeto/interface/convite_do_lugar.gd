@@ -6,7 +6,6 @@ extends AlvoDeFora
 const LETRA := 25
 
 var jornada: Jornada
-var faixa: FaixaDaColuna
 ## Só no ensaio da tela de carregamento.
 var ensaio := false
 var _qual: Atividade
@@ -22,7 +21,7 @@ func _alvo() -> Vector3:
 		_qual = jornada.atividades.todas[0]
 		return frade.global_position + Vector3(200, 0, 0)
 	_qual = null
-	if not is_instance_valid(jornada) or not jornada.comecou or jornada.sem_luta < 2.0 or jornada.conquista_aqui() != null or faixa and faixa.na_tela():
+	if not is_instance_valid(jornada) or not jornada.comecou or jornada.sem_luta < 2.0 or jornada.conquista_aqui() != null:
 		return Vector3.INF
 	var a := jornada.atividades.convidando(float(Dados.tabela("locais")["uso"]["convite_m"]))
 	if a == null or a.id in jornada.usados:

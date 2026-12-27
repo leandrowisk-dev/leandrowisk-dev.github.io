@@ -24,8 +24,6 @@ def entra(parte, dif="normal"):
     x["Quem cai"] = (m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) * Q["comum"] * f + m["elites"] * Q["elite"] * f + m["chefes"] * Q["chefe"] * f
     x["Baús e eventos"] = (m["baus"] * Q["bau_de_quarteirao"] + m["baus_de_campo"] * Q["bau_de_campo"] + m["eventos"] * Q["evento"]) * f
     x["Cidade tomada"] = m["peso"] * Q["conquista_por_peso"] * f
-    t = O["tributo"]; cidades = {"casal": 0, "vilar": 1, "pedralva": 2, "depois": 3}[parte]
-    x["Tributo"] = min(m["tributo_min"] * t["ouro_a_cada_60_s"], t["guarda_ate"] * (2 if parte == "depois" else 1)) * cidades * .7      # não passa por todas
     return x
 def peca(r, teto, minima="comum", enc=None, p=None):
     x = r.random(); k = "comum"
@@ -47,7 +45,7 @@ def caem(r, parte):
     "as peças que caem numa parte, e o prêmio, que ele escolhe"
     q, m = jogo_quedas, M[parte]; o = [peca(r, m["teto"]) for _ in range(m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) if r.random() < q["comum"]]
     o += [peca(r, m["teto"]) for _ in range(m["elites"] + m["chefes"]) if r.random() < q["elite"]]
-    o += [peca(r, m["teto"]) for _ in range(m["baus"] + m.get("pecas_da_guerra", 0))] + [peca(r, m["teto"], "magico") for _ in range(m["baus_de_campo"] + m["eventos"])]
+    o += [peca(r, m["teto"]) for _ in range(m["baus"])] + [peca(r, m["teto"], "magico") for _ in range(m["baus_de_campo"] + m["eventos"])]
     return o
 jogo_quedas = {"comum": 0.06, "elite": 0.35}      # rpg.json, quedas
 nota = lambda i: i["p"] + 5 * LINHAS[i["r"]] if i else 0      # uma linha sorteada vale perto de 5 de Poder da fixa
@@ -118,7 +116,7 @@ def media(jeito="misto", dif="normal", gasta=True):
 n_ = lambda v: f"{v:,.0f}".replace(",", " ")
 NOMES = {"casal": "Casal", "vilar": "Vilar", "pedralva": "Pedralva", "depois": "20 minutos com o vale tomado"}
 def md_entra():
-    o = ["| Até tomar | " + " | ".join(entra("casal")) + " | Total |", "|---|" + "---|" * 5]
+    o = ["| Até tomar | " + " | ".join(entra("casal")) + " | Total |", "|---|" + "---|" * 4]
     return "\n".join(o + [f"| {NOMES[p]} | " + " | ".join(n_(v) for v in entra(p).values()) + f" | **{n_(sum(entra(p).values()))}** |" for p in (*M["ordem"], "depois")])
 def md_sai(x, nu):
     o = ["| Ao voltar de | Peças para arrumar | Ouro na mão | Ferro na mão | Compra | Melhora | Sobra de ouro | Poder médio, contra quem não gasta |", "|---|---|---|---|---|---|---|---|"]
