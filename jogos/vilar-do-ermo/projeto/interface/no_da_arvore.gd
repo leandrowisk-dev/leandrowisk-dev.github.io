@@ -48,7 +48,7 @@ func cor() -> Color:
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-4)
 	var tom := cor()
-	var fonte := ThemeDB.fallback_font
+	var fonte := Estilo.texto()
 	if redondo:
 		Caras.por(self, "%s-%d" % [id, 1 if grau > 0 else 0], r)
 		draw_arc(size / 2.0, size.x / 2.0 - 5.0, 0, TAU, 48, Estilo.TEXTO if escolhido else tom, 7.0 if escolhido else 4.0, true)

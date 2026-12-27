@@ -24,8 +24,10 @@ var das_cidades: Dictionary = {}
 var no_alto := ""
 ## Lugar do campo -> o que falta e o que se ganha, linha por linha.
 var do_campo: Dictionary = {}
+## Aberto dentro do Livro: a barra dele já tem o fechar.
+var no_livro := false
 var _quadro := PanelContainer.new()
-var _nome := Estilo.rotulo("", 34)
+var _nome := Estilo.nome("", 34)
 var _texto := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
 var _lista := GridContainer.new()
 var _marcar: BotaoToque
@@ -43,11 +45,8 @@ func _init(o_estado: EstadoDoMundo) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var veu := ColorRect.new()
-	veu.color = Color(0.05, 0.045, 0.055, 0.96)
-	veu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(veu)
-	_quadro.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.1, 0.08, 0.07), Estilo.BORDA, 8, 3, 5))
+	add_child(Estilo.veludo())
+	_quadro.add_theme_stylebox_override("panel", Estilo.moldura("fina", 6.0))
 	add_child(_quadro)
 	_quadro.add_child(folha)
 	folha.tocou.connect(escolher)
@@ -72,10 +71,9 @@ func _ready() -> void:
 	_viajar.tocado.connect(func() -> void: viajou.emit(folha.escolhido))
 	_fechar = _botao("Fechar", 28)
 	_fechar.tocado.connect(func() -> void: fechou.emit())
-	_caixa.add_child(_viajar)
 	var par_de_baixo := HBoxContainer.new()
 	par_de_baixo.add_theme_constant_override("separation", 10)
-	for b: BotaoToque in [_marcar, _fechar]:
+	for b: BotaoToque in [_viajar, _marcar, _fechar]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		Estilo.por_letra(b, 25)
 		par_de_baixo.add_child(b)
@@ -90,6 +88,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	folha.jogador = jogador
 	folha.frente = frente
 	folha.destino = destino
+	_fechar.visible = not no_livro
 	show()
 	_arrumar()
 	folha.atualizar()
@@ -157,7 +156,7 @@ func escolher(id: String) -> void:
 ## O livro cresce com o que ele aprende: a letra diminui antes que os botões saiam da tela.
 func _caber() -> void:
 	var fonte := _texto.get_theme_font("font")
-	var livre := _caixa.size.y - (164.0 if _viajar.visible else 80.0) - _lista.get_combined_minimum_size().y - _nome.get_combined_minimum_size().y - 40.0
+	var livre := _caixa.size.y - 80.0 - _lista.get_combined_minimum_size().y - _nome.get_combined_minimum_size().y - 40.0
 	for letra: int in [Estilo.corpo(25), 27, 25, 23, 21, 19].filter(func(n: int) -> bool: return n <= Estilo.corpo(25)):
 		_texto.add_theme_font_size_override("font_size", letra)
 		var alto := fonte.get_multiline_string_size(_texto.text, HORIZONTAL_ALIGNMENT_LEFT, _caixa.size.x, letra).y + _texto.get_theme_constant("line_spacing") * _texto.text.count("\n")
@@ -176,27 +175,26 @@ func _botao(texto: String, letra: int) -> BotaoToque:
 
 
 func _vestir(b: Button, forte: bool) -> void:
-	var s := Estilo.caixa(Color(0.42, 0.25, 0.13) if forte else Estilo.FUNDO_CLARO, Estilo.CALOR if forte else Estilo.BORDA, 10, 3, 8)
-	for estado_do_botao: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado_do_botao, s)
+	Estilo.vestir(b, forte)
 
 
 func _arrumar() -> void:
 	const M := 18.0
+	var topo := Livro.alto(size) + 8.0 if no_livro else M
 	var razao := estado.regiao.tamanho.y / estado.regiao.tamanho.x
 	if size.y > size.x:  # em pé: folha em cima, texto e botões embaixo
 		_lista.columns = 2
 		_texto.size_flags_vertical = Control.SIZE_FILL
-		_quadro.position = Vector2(M, M + 40.0)
+		_quadro.position = Vector2(M, topo + 12.0)
 		_quadro.size = Vector2(size.x - M * 2.0, (size.x - M * 2.0) * razao)
 		_caixa.position = Vector2(M, _quadro.position.y + _quadro.size.y + 14.0)
 		_caixa.size = size - _caixa.position - Vector2(M, M + 30.0)
 	else:
 		_lista.columns = 2
 		_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		var larg := minf(size.x - 440.0 - M * 3.0, (size.y - M * 2.0) / razao)
+		var larg := minf(size.x - 440.0 - M * 3.0, (size.y - topo - M) / razao)
 		_quadro.size = Vector2(larg, larg * razao)
-		_quadro.position = Vector2(M, (size.y - larg * razao) / 2.0)
-		_caixa.position = Vector2(larg + M * 2.0, M)
-		_caixa.size = Vector2(size.x - larg - M * 3.0, size.y - M * 2.0)
+		_quadro.position = Vector2(M, topo + (size.y - topo - M - larg * razao) / 2.0)
+		_caixa.position = Vector2(larg + M * 2.0, topo)
+		_caixa.size = Vector2(size.x - larg - M * 3.0, size.y - topo - M)
 	folha.queue_redraw()

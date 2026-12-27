@@ -2,9 +2,6 @@ class_name TelaDaArvore
 extends Control
 ## A árvore: abas à esquerda, os nós no meio, o que se tocou à direita. Tocar só mostra; quem gasta o ponto é o botão Escrever.
 
-signal fechou
-signal pediu_bolsa
-
 const M := 14.0
 ## Onde fica cada passiva na sua aba: [coluna, linha].
 const LUGAR := {
@@ -24,7 +21,6 @@ var _escolhido := ""
 var _build := ""
 var _nos: Dictionary = {}
 var _abas: Dictionary = {}
-var _outros: Array[BotaoToque] = []
 var _meio := Control.new()
 var _ligas := Control.new()
 var _titulos: Array[Label] = []
@@ -49,15 +45,10 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fundo := ColorRect.new()
-	fundo.color = Color(0.065, 0.06, 0.07)
-	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(fundo)
+	add_child(Estilo.veludo())
 	for a: String in Arvore.abas():
 		_abas[a] = _da_esquerda("Aba " + String(Arvore.abas()[a]["nome"]).get_slice(" ", 0), _trocar.bind(a))
 	_abas["builds"] = _da_esquerda("Aba Builds", _trocar.bind("builds"))
-	_outros.append(_da_esquerda("Aba Bolsa", func() -> void: pediu_bolsa.emit()))
-	_outros.append(_da_esquerda("Fechar", func() -> void: fechou.emit()))
 	add_child(_meio)
 	_ligas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ligas.draw.connect(_ligar_os_nos)
@@ -75,7 +66,7 @@ func _ready() -> void:
 		_cartoes[b] = _cartao(b)
 	add_child(_painel)
 	_painel.set_meta("letra_teto", 1.12)  # na tela mais baixa o botão de escrever saía por baixo
-	_painel.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.11, 0.1, 0.105), Estilo.BORDA, 12, 3, 12))
+	_painel.add_theme_stylebox_override("panel", Estilo.moldura("fina", 18.0))
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 8)
 	_painel.add_child(coluna)
@@ -225,7 +216,7 @@ func atualizar() -> void:
 		_pintar_cartao(b)
 	for t in _titulos.size():
 		_titulos[t].text = _nome_da_faixa(t)
-	_linha.text = "Nível %d   %s\nVida %d   Dano %d   Lacaios %d" % [heroi.nivel, "tem " + TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto", heroi.vida_maxima(), heroi.dano(), heroi.contas()]
+	_linha.text = "Nível %d\n%s" % [heroi.nivel, TextosDaArvore.pontos(heroi.pontos) if heroi.pontos > 0 else "sem ponto"]
 	_linha.add_theme_color_override("font_color", Estilo.VERDE if heroi.pontos > 0 else Estilo.TEXTO)
 	_raspar.text = "Apagar?\nToque outra vez" if _certeza else ("Apagar tudo" if pode_refazer else "Apagar tudo:\nsó fora da luta")
 	_raspar.add_theme_font_size_override("font_size", 23 if "\n" not in _raspar.text else 20)
@@ -369,24 +360,23 @@ func _arrumar() -> void:
 		return
 	var em_pe := size.y > size.x
 	var empilha := em_pe  # os números por cima da barra, quando não cabem ao lado
-	var botoes: Array = _abas.values() + _outros
+	var botoes: Array = _abas.values()
+	var de_cima := Livro.alto(size) + 6.0
 	if em_pe:
 		var larg := (size.x - M * 2.0 - 32.0) / 5.0
 		for i in botoes.size():
-			_por(botoes[i], Rect2(M + (i % 5) * (larg + 8.0), M + floorf(i / 5.0) * 94.0, larg, 86))
-		_area = Rect2(M, 214, size.x - M * 2.0, 580)
-		_por(_baixo, Rect2(M, 802, size.x - M * 2.0, 164))
-		_por(_painel, Rect2(M, 974, size.x - M * 2.0, size.y - 974 - M))
+			_por(botoes[i], Rect2(M + (i % 5) * (larg + 8.0), de_cima + floorf(i / 5.0) * 94.0, larg, 86))
+		_area = Rect2(M, de_cima + 200.0, size.x - M * 2.0, 580)
+		_por(_baixo, Rect2(M, de_cima + 788.0, size.x - M * 2.0, 164))
+		_por(_painel, Rect2(M, de_cima + 960.0, size.x - M * 2.0, size.y - de_cima - 960.0 - M))
 	else:
-		var alto := (size.y - M * 2.0 - 8.0 * (botoes.size() - 1)) / botoes.size()
+		var alto := (size.y - de_cima - M - 8.0 * (botoes.size() - 1)) / botoes.size()
 		for i in botoes.size():
-			_por(botoes[i], Rect2(M, M + i * (alto + 8.0), 162, alto))
+			_por(botoes[i], Rect2(M, de_cima + i * (alto + 8.0), 162, alto))
 		var painel := clampf(size.x * 0.27, 330.0, 420.0)
-		_por(_painel, Rect2(size.x - painel - M, M, painel, size.y - M * 2.0))
-		_area = Rect2(M + 176, M, size.x - painel - 176 - M * 3.0, size.y - M * 2.0 - 108.0)
-		empilha = _area.size.x < 940.0
-		var baixo := 168.0 if empilha else 96.0
-		_area.size.y = size.y - M * 2.0 - baixo - 12.0
+		_por(_painel, Rect2(size.x - painel - M, de_cima + 6.0, painel, size.y - de_cima - M - 6.0))
+		var baixo := 96.0
+		_area = Rect2(M + 176, de_cima, size.x - painel - 176 - M * 3.0, size.y - de_cima - M - baixo - 6.0)
 		_por(_baixo, Rect2(_area.position.x, size.y - M - baixo, _area.size.x, baixo))
 	_por(_meio, _area)
 	_ligas.size = _area.size
@@ -397,7 +387,7 @@ func _arrumar() -> void:
 	_por(_raspar, Rect2(n - 176, y + 8.0, 176, 80))
 	for i in 4:
 		_espacos[i].position = Vector2(n - 190 - (barra - i) * 94.0, y + 4.0)
-	_linha.position = Vector2(4, 2.0 if empilha else 14.0)
+	_linha.position = Vector2(4, 2.0 if empilha else 18.0)
 
 
 func _por(c: Control, r: Rect2) -> void:
@@ -406,33 +396,40 @@ func _por(c: Control, r: Rect2) -> void:
 	c.size = r.size
 
 
+## Numa tela baixa as fileiras apertam-se, para nada rolar.
 func _por_os_nos() -> void:
 	var col := _area.size.x / 4.0
-	var no := Vector2(minf(col - 12.0, 200.0), 84)
 	_titulos[0].position = Vector2(4, 0)
-	var de_cima := 34.0
 	for aba: String in Arvore.abas():
-		var y := de_cima
 		var caminhos := Arvore.da_aba(aba, "caminho")
+		var ramos := Arvore.da_aba(aba, "habilidade") + Arvore.da_aba(aba, "ultimate")
+		var fileiras := 0
+		for id in Arvore.da_aba(aba, "passiva"):
+			fileiras = maxi(fileiras, int(LUGAR[id][1]) + 1)
+		var pede := (112.0 if not caminhos.is_empty() else 0.0) + ramos.size() * 124.0 + fileiras * 104.0
+		var k := clampf((_area.size.y - 74.0) / maxf(pede, 1.0), 0.5, 1.0)
+		var no := Vector2(minf(col - 12.0, 200.0), minf(84.0, 98.0 * k))
+		var y := 34.0
 		for i in caminhos.size():
 			var n: NoDaArvore = _nos[caminhos[i]]
-			n.size = Vector2(_area.size.x / 3.0 - 14.0, 92)
+			n.size = Vector2(_area.size.x / 3.0 - 14.0, minf(92.0, 104.0 * k))
 			n.position = Vector2(i * _area.size.x / 3.0 + 4.0, y)
 		if not caminhos.is_empty():
-			y += 112.0
-		for h: String in Arvore.da_aba(aba, "habilidade") + Arvore.da_aba(aba, "ultimate"):
-			(_nos[h] as Control).position = Vector2(col / 2.0 - 52.0, y)
+			y += 112.0 * k
+		for h: String in ramos:
+			var roda := minf(104.0, 118.0 * k)
+			(_nos[h] as Control).size = Vector2(roda, roda)
+			(_nos[h] as Control).position = Vector2((col - roda) / 2.0, y)
 			var vs := Arvore.variacoes(h)
 			for i in vs.size():
 				(_nos[vs[i]] as Control).size = no
-				(_nos[vs[i]] as Control).position = Vector2((i + 1.5) * col - no.x / 2.0, y + 10.0)
-			y += 124.0
-		var passivas := y + 34.0
+				(_nos[vs[i]] as Control).position = Vector2((i + 1.5) * col - no.x / 2.0, y + (roda - no.y) / 2.0)
+			y += 124.0 * k
 		if aba == _aba:
 			_titulos[1].position = Vector2(4, y)
 		for id in Arvore.da_aba(aba, "passiva"):
 			(_nos[id] as Control).size = no
-			(_nos[id] as Control).position = Vector2((float(LUGAR[id][0]) + 0.5) * col - no.x / 2.0, passivas + float(LUGAR[id][1]) * 104.0)
+			(_nos[id] as Control).position = Vector2((float(LUGAR[id][0]) + 0.5) * col - no.x / 2.0, y + 32.0 + float(LUGAR[id][1]) * 104.0 * k)
 	var alto := minf((_area.size.y - 60.0) / ceilf(_cartoes.size() / 2.0), 190.0)
 	var i_cartao := 0
 	for b: String in _cartoes:  # duas colunas

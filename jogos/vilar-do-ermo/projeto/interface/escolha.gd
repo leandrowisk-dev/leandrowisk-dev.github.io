@@ -80,7 +80,7 @@ func _montar_a_folha() -> void:
 	_folha.add_theme_constant_override("separation", 10)
 	var quadro := PanelContainer.new()
 	quadro.name = "Folha"
-	quadro.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FUNDO, 0.98), Estilo.BORDA, 14, 3, 20))
+	quadro.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 26.0))
 	quadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	quadro.add_child(_folha)
 	add_child(quadro)
@@ -310,10 +310,7 @@ func _tocou(i: int) -> void:
 
 
 func _pintar(b: Button, marcado: bool) -> void:
-	var cor: Color = b.get_meta("cor")
-	var s := Estilo.caixa(Color(0.2, 0.15, 0.1, 0.98) if marcado else Color(0.1, 0.09, 0.095, 0.97), Estilo.TEXTO if marcado else cor, 14, 8 if marcado else 4, 6)
-	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(e, s)
+	Estilo.vestir(b, marcado)
 
 
 func _escolher(i: int) -> void:

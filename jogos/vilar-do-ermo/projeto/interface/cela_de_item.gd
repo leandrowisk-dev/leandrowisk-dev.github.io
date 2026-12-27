@@ -1,6 +1,6 @@
 class_name CelaDeItem
 extends BotaoToque
-## Um quadrado com o desenho da peça: borda e pontos na cor da raridade, o Poder embaixo, um cadeado se está trancada e,
+## A casa de uma peça: a foto dela, aro e losangos da raridade, o Poder embaixo, um cadeado se está trancada e,
 ## ao lado do Poder, a `nota` que a tela quiser (o preço).
 
 var item: Dictionary = {}
@@ -9,6 +9,8 @@ var escolhida := false
 ## Esta tela não faz nada com ela: fica cinza.
 var apagada := false
 var nota := ""
+## Sobe a ficha dele no que ela mede: seta verde.
+var melhor := false
 var cor_da_nota := Estilo.OURO
 
 

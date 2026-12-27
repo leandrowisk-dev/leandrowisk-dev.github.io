@@ -2,7 +2,7 @@ class_name BarraDoChefe
 extends Control
 ## No alto da tela: nome e vida do chefe acordado, ou quanto falta do dobre e quantos lacaios o empurram.
 
-const VERMELHO := Color(0.78, 0.2, 0.16)
+const VERMELHO := Color("d8452a")
 
 var jornada: Jornada
 var _chefe: Lutador
@@ -13,7 +13,7 @@ var _precisa := 0
 
 
 func _init() -> void:
-	size = Vector2(430, 62)
+	size = Vector2(504, 98)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hide()
 
@@ -58,13 +58,17 @@ func _draw() -> void:
 		_barra(_chefe.nome, _visto, float(_chefe.vida) / _chefe.vida_maxima, VERMELHO)
 
 
+## Nome em cima; embaixo a vida, dentro da moldura de ossos (1008x132 no arquivo; a vida corre de 80 a 928, de 54 a 82).
 func _barra(texto: String, visto: float, parte: float, cor: Color) -> void:
-	var fonte := get_theme_default_font()
-	var letra := Estilo.que_caiba(texto, 28, size.x)
-	draw_string_outline(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.03, 0.03, 0.04, 0.9))
-	draw_string(fonte, Vector2(0, 24), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.TEXTO)
-	var b := Rect2(0, 34, size.x, 24)
-	draw_rect(b.grow(5), Estilo.BORDA)
-	draw_rect(b.grow(2), Color(0.075, 0.07, 0.085))
-	draw_rect(Rect2(b.position, Vector2(b.size.x * visto, b.size.y)), Color(1, 0.93, 0.8, 0.75))
-	draw_rect(Rect2(b.position, Vector2(b.size.x * parte, b.size.y)), cor)
+	var e := size.x / 1008.0
+	var alto := size.y - 132.0 * e
+	var b := Rect2(80.0 * e, alto + 54.0 * e, 848.0 * e, 28.0 * e)
+	Folhas.liso(self, "luta", b, Color("0c0708"))
+	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * visto, b.size.y)), Color(1, 0.93, 0.8, 0.75))
+	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * parte, b.size.y)), cor)
+	Folhas.liso(self, "luta", Rect2(b.position, Vector2(b.size.x * parte, b.size.y * 0.35)), Color(1, 1, 1, 0.18))
+	Folhas.por(self, "luta", "chefe", Rect2(0, alto, size.x, 132.0 * e))
+	var fonte := Estilo.titulo()
+	var letra := Estilo.que_caiba(texto, 34, size.x, fonte)
+	draw_string_outline(fonte, Vector2(0, alto + 2.0), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, 8, Color(0.02, 0.02, 0.02, 0.9))
+	draw_string(fonte, Vector2(0, alto + 2.0), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, letra, Estilo.TEXTO)

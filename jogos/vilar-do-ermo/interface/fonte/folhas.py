@@ -1,0 +1,107 @@
+"""Leva as peças do Relicário para o jogo: python3 interface/fonte/folhas.py (de qualquer pasta).
+Três folhas, para a tela sair em poucos desenhos: `luta` (sempre na memória), `telas` e `itens` (só com uma tela aberta).
+O que é de tela inteira vai solto. Onde está cada peça: folhas.json, [x, y, largura, altura] em píxeis da folha."""
+import json, shutil, subprocess, sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+from fontTools.ttLib import TTFont
+
+JOGO = Path(__file__).resolve().parents[2]
+DE, PARA = JOGO / 'interface/pecas', JOGO / 'projeto/interface/pecas'
+VAO = 6
+
+
+def ler(nome): return Image.open(DE / f'{nome}.png').convert('RGBA')
+
+
+def cinza(im):
+    """Botão que não pode agora: sem cor e mais escuro. Já vai pronto, para não gastar um sombreador."""
+    a = im.getchannel('A')
+    l = im.convert('L')
+    m = Image.merge('RGB', [Image.blend(c, l, .85).point(lambda v: int(v * .62)) for c in im.convert('RGB').split()])
+    m.putalpha(a)
+    return m
+
+
+def juntar(pecas, lado):
+    """Prateleiras, das mais altas para as mais baixas."""
+    onde, x, y, alto = {}, VAO, VAO, 0
+    for nome, im in sorted(pecas.items(), key=lambda p: (-p[1].height, -p[1].width, p[0])):
+        if x + im.width + VAO > lado:
+            x, y, alto = VAO, y + alto + VAO, 0
+        onde[nome] = (x, y)
+        x, alto = x + im.width + VAO, max(alto, im.height)
+    folha = Image.new('RGBA', (lado, -(-(y + alto + VAO) // 4) * 4))
+    for nome, im in pecas.items():
+        folha.paste(im, onde[nome])
+    return folha, {n: [*onde[n], *pecas[n].size] for n in sorted(pecas)}
+
+
+def luta():
+    p = {'laje': ler('laje/normal')}
+    for n in ('atacar', 'redondo', 'suprema', 'conta', 'sem_mana', 'aviso'):
+        p[n] = ler('botao/' + n)
+    for f in sorted((DE / 'habilidade').glob('*.png')):
+        p['ic_' + f.stem] = ler('habilidade/' + f.stem)
+        if f.stem != 'livro':
+            p['ic_%s_cinza' % f.stem] = cinza(p['ic_' + f.stem])
+    for n in ('vazio', 'vida', 'mana', 'vidro', 'aro'):
+        p['orbe_' + n] = ler('orbe/' + n)
+    p['chefe'], p['cranio'], p['halo'] = ler('moldura/chefe'), ler('moldura/cranio'), ler('queda/halo')
+    for f in sorted((DE / 'simbolo').glob('*.png')):
+        p['s_' + f.stem] = ler('simbolo/' + f.stem)
+    s = 4
+    for nome, pontos in (('seta', ((32, 2), (60, 58), (32, 44), (4, 58))), ('ponta', ((32, 60), (4, 14), (60, 14)))):
+        im = Image.new('RGBA', (64 * s, 64 * s))
+        ImageDraw.Draw(im).polygon([(x * s, y * s) for x, y in pontos], fill='white')
+        p[nome] = im.resize((64, 64), Image.LANCZOS)
+    im = Image.new('RGBA', (128 * s, 128 * s))
+    ImageDraw.Draw(im).ellipse((2 * s, 2 * s, 126 * s, 126 * s), outline='white', width=9 * s)
+    p['argola'] = im.resize((128, 128), Image.LANCZOS)
+    p['branco'] = Image.new('RGBA', (16, 16), 'white')
+    return p
+
+
+def telas():
+    p = {'laje_' + n: ler('laje/' + n) for n in ('normal', 'tocada', 'fechada', 'viva', 'escolhida')}
+    p |= {'osso_' + n: ler('botao/principal_' + n) for n in ('normal', 'tocada', 'fechada')}
+    p |= {'moldura_' + n: ler('moldura/' + n) for n in ('grossa', 'fina', 'fio')}
+    p |= {'casa_' + f.stem: ler('casa/' + f.stem) for f in sorted((DE / 'casa').glob('*.png'))}
+    p['halo'], p['divisor'], p['losango'] = ler('queda/halo'), ler('moldura/fio_divisor'), ler('simbolo/losango')
+    p['cadeado'], p['sobe'], p['branco'] = ler('simbolo/cadeado'), ler('simbolo/sobe'), Image.new('RGBA', (16, 16), 'white')
+    p['cranio'] = ler('moldura/cranio')
+    return p
+
+
+def itens():
+    return {f.stem: Image.open(f).convert('RGBA').resize((160, 160), Image.LANCZOS) for f in sorted((DE / 'item').glob('*.png'))}
+
+
+def letras():
+    """Almendra sem algarismos: número nunca se escreve nela, e o que falta vem da Alegreya Sans 800.
+    A licença reserva o nome Almendra, por isso a mudada chama-se outra coisa."""
+    de, para = JOGO / 'interface/letras', JOGO / 'projeto/interface/letras'
+    para.mkdir(parents=True, exist_ok=True)
+    for n in ('AlegreyaSans-700.ttf', 'AlegreyaSans-800.ttf', 'OFL-almendra.txt', 'OFL-alegreya-sans.txt'):
+        shutil.copy(de / n, para / n)
+    fica = sorted(c for c in TTFont(de / 'Almendra-700.ttf').getBestCmap() if not 0x30 <= c <= 0x39)
+    subprocess.run([sys.executable, '-m', 'fontTools.subset', str(de / 'Almendra-700.ttf'), '--unicodes=' + ','.join('%X' % c for c in fica),
+                    '--layout-features=*', '--output-file=' + str(para / 'relicario-titulo.ttf')], check=True)
+    f = TTFont(para / 'relicario-titulo.ttf')
+    for r in f['name'].names:
+        if r.nameID in (1, 3, 4, 6, 16):
+            r.string = 'RelicarioTitulo' if r.nameID == 6 else 'Relicario Titulo'
+    f.save(para / 'relicario-titulo.ttf')
+
+
+if __name__ == '__main__':
+    PARA.mkdir(parents=True, exist_ok=True)
+    mapa = {}
+    for nome, pecas, lado in (('luta', luta(), 1536), ('telas', telas(), 1240), ('itens', itens(), 166 * 8 + 6)):
+        im, mapa[nome] = juntar(pecas, lado)
+        im.save(PARA / f'{nome}.png', optimize=True)
+        print(nome, im.size, len(pecas))
+    (PARA / 'folhas.json').write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
+    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png'):
+        shutil.copy(DE / f, PARA / Path(f).name)
+    letras()

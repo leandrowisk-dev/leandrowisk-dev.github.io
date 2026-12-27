@@ -16,6 +16,7 @@ var aqueceu := false
 
 
 func _ready() -> void:
+	Estilo.vestir_o_jogo()  # antes de qualquer tela
 	carregar_progresso()
 
 

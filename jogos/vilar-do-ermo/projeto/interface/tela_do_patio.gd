@@ -62,7 +62,10 @@ func _init(nome: String, abas: Array[String]) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_quadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_quadro.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FUNDO, 1.0), Estilo.BORDA, 0, 0, int(FOLGA)))
+	var vazia := StyleBoxEmpty.new()
+	vazia.set_content_margin_all(FOLGA)
+	_quadro.add_theme_stylebox_override("panel", vazia)
+	add_child(Estilo.veludo())
 	add_child(_quadro)
 	_quadro.add_child(_coluna)
 	_coluna.add_theme_constant_override("separation", 8)

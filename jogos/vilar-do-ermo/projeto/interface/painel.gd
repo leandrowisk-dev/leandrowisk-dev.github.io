@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(veu)
 	_centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_centro)
-	_caixa.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FUNDO, 0.93), Estilo.BORDA, 16, 3, 30))
+	_caixa.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 34.0))
 	_caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_centro.add_child(_caixa)
 	_coluna.add_theme_constant_override("separation", 12)
@@ -52,7 +52,7 @@ func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[Stri
 	for filho in _coluna.get_children():
 		_coluna.remove_child(filho)
 		filho.queue_free()
-	var t := Estilo.rotulo(titulo, 58, cor)
+	var t := Estilo.nome(titulo, 58, cor)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coluna.add_child(t)
 	for i in linhas.size():
@@ -106,9 +106,7 @@ func _botao(texto: String, forte: bool, letra: int, alto: float, cabe: float) ->
 	b.custom_minimum_size = Vector2(clampf(quer, minf(270.0, cabe), cabe), alto)
 	b.clip_text = true  # `caber` encolhe a letra antes de cortar
 	b.resized.connect(Estilo.caber.bind(b))
-	var s := Estilo.caixa(Color(0.55, 0.3, 0.13) if forte else Estilo.FUNDO_CLARO, Estilo.CALOR if forte else Estilo.BORDA, 14, 3, 10)
-	for estado: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado, s)
+	Estilo.vestir(b, false, forte)
 	b.tocado.connect(func() -> void: _escolher(texto))
 	return b
 

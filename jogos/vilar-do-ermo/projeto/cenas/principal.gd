@@ -64,13 +64,11 @@ func _ready() -> void:
 	add_child(hud)
 	conselhos.hud = hud
 	hud.pediu.connect(_escolher)
-	hud.ficha.fechou.connect(_fechar_ficha)
-	hud.arvore.fechou.connect(_fechar_ficha)
-	hud.arvore.pediu_bolsa.connect(_mostrar_bolsa)
-	hud.ficha.pediu_arvore.connect(abrir_arvore)
+	hud.missoes.quer_ir.connect(_ir_ate_la)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
 	hud.opcoes.opcoes = opcoes
 	hud.opcoes.fechou.connect(_fechar_opcoes)
+	hud.opcoes.quer_inicio.connect(_ao_inicio)
 	hud.opcoes.quer_dificuldade.connect(_trocar_dificuldade)
 	hud.painel.quer_dificuldade.connect(_marcar_dificuldade)
 	opcoes.mudou.connect(_aplicar_opcao)
@@ -170,6 +168,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.convite.frade = partida.frade
 	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
+	AroDeQuem.por(partida.frade)
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
 	seta.jornada = partida
@@ -179,7 +178,9 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	camera.saltar()
 	mapa = Mapa.new(partida.mundo)
 	mapa.process_mode = Node.PROCESS_MODE_ALWAYS
+	mapa.no_livro = true
 	hud.add_child(mapa)
+	hud.move_child(mapa, hud.missoes.get_index())  # por baixo da barra do Livro
 	mapa.fechou.connect(_fechar_mapa)
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
@@ -194,7 +195,9 @@ func _enquadrar(com_painel: bool) -> void:
 	if com_painel:
 		camera.desvio = Vector2(0, 3.2) if em_pe else Vector2(3.6, 0.0)
 	else:
-		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7 * opcoes.valor("lado"), 0.0)
+		# numa tela baixa quem vem de baixo entraria atrás das esferas: ele sobe um pouco
+		var baixa := get_viewport().get_visible_rect().size.y < Hud.BAIXA
+		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7 * opcoes.valor("lado"), -0.55 if baixa else 0.0)
 
 
 ## Em pé a tela é estreita: com os mortos na frente, as portas abriam na beirada. A câmera divide o quadro entre ele e a rua.
@@ -258,9 +261,15 @@ func _escolher(o_que: String) -> void:
 		"pausar":
 			_pausar()
 		"mapa":
-			_abrir_mapa()
+			_abrir_mapa() if fase == Fase.JOGANDO else _virar_para("mapa")
 		"bolsa":
 			_abrir_ficha()
+		"heroi", "arvore", "missoes":
+			_virar_para(o_que)
+		"opcoes":
+			_abrir_opcoes()
+		"fechar":
+			_fechar_ficha()
 		"Começar", "Continuar", "Voltar":
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
@@ -291,23 +300,36 @@ func _abrir_opcoes() -> void:
 	_antes_das_opcoes = fase
 	fase = Fase.OPCOES
 	hud.painel.hide()
+	hud.livro.hide()
 	get_viewport().disable_3d = true
 	hud.opcoes.abrir()
 	_mostrar_opcoes()
 
 
 func _mostrar_opcoes() -> void:
-	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA or _tem_salvo)
+	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA)
 
 
 func _fechar_opcoes() -> void:
 	hud.opcoes.hide()
+	if _antes_das_opcoes in [Fase.FICHA, Fase.MAPA]:  # veio da engrenagem do Livro: volta à mesma página
+		fase = _antes_das_opcoes
+		hud.livro.show()
+		return
 	get_viewport().disable_3d = false
 	if _antes_das_opcoes == Fase.ABERTURA:
 		_abertura(_tem_salvo)
 		return
 	fase = Fase.JOGANDO  # a pausa só se abre a partir do jogo
 	_pausar()
+
+
+## Guarda e volta à abertura, onde se começa outro jogo.
+func _ao_inicio() -> void:
+	_guardar()
+	hud.opcoes.hide()
+	get_viewport().disable_3d = false
+	_abertura(true)
 
 
 func _aplicar_opcao(nome: String, v: float) -> void:
@@ -363,7 +385,39 @@ func _abrir_mapa() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.MAPA, false)
-	get_viewport().disable_3d = true  # o mapa cobre tudo: não paga o mundo por baixo
+	get_viewport().disable_3d = true  # o livro cobre tudo: não paga o mundo por baixo
+	hud.livro.abrir("mapa", partida.heroi)
+	_mostrar_o_mapa()
+
+
+## Outra aba do Livro, sem voltar ao jogo.
+func _virar_para(aba: String) -> void:
+	if fase not in [Fase.FICHA, Fase.MAPA]:
+		return
+	hud.ficha.hide()
+	hud.arvore.hide()
+	hud.missoes.hide()
+	mapa.hide()
+	fase = Fase.MAPA if aba == "mapa" else Fase.FICHA
+	hud.livro.abrir(aba, partida.heroi)
+	match aba:
+		"mapa":
+			_mostrar_o_mapa()
+		"arvore":
+			_mostrar_a_arvore()
+		"missoes":
+			hud.missoes.abrir(partida)
+		_:
+			hud.ficha.abrir(partida.heroi)
+	hud.livro.atualizar(partida.heroi)
+
+
+func _ir_ate_la(id: String) -> void:
+	partida.destino = id
+	_fechar_ficha()
+
+
+func _mostrar_o_mapa() -> void:
 	mapa.sabido = {}
 	for id: String in partida.conquistas:
 		mapa.sabido[id] = partida.noticias.no_mapa(id)
@@ -425,9 +479,7 @@ static func _conta_regressiva(s: float) -> String:
 
 
 func _fechar_mapa() -> void:
-	mapa.hide()
-	get_viewport().disable_3d = false
-	_comecar()
+	_fechar_ficha()
 
 
 func _marcar(id: String) -> void:
@@ -441,39 +493,36 @@ func _viajar(id: String) -> void:
 		Eventos.recusou.emit("viajar")
 
 
+## O Livro abre onde há o que ver: ponto por gastar, a árvore; senão, a bolsa.
 func _abrir_ficha() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
-	_parar(Fase.FICHA)
-	if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0:
-		abrir_arvore()
-	else:
-		_mostrar_bolsa()
-
-
-## A árvore cobre tudo: não paga o mundo por baixo.
-func abrir_arvore(aba := "") -> void:
-	hud.ficha.hide()
+	_parar(Fase.FICHA, false)
 	get_viewport().disable_3d = true
+	_virar_para("arvore" if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0 else "heroi")
+
+
+## O robô abre-a numa aba certa.
+func abrir_arvore(aba := "") -> void:
+	if fase == Fase.JOGANDO:
+		_parar(Fase.FICHA, false)
+		get_viewport().disable_3d = true
+	_virar_para("arvore")
+	_mostrar_a_arvore(aba)
+
+
+func _mostrar_a_arvore(aba := "") -> void:
 	hud.arvore.em_branco = _pagina_em_branco
 	_pagina_em_branco = false
 	hud.arvore.abrir(partida.heroi, partida.pode_refazer(), aba)
 
 
-func _mostrar_bolsa() -> void:
-	hud.arvore.hide()
-	get_viewport().disable_3d = false
-	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS
-	partida.frade.ator.rotation.y = deg_to_rad(camera.volta - 12.0) - partida.frade.rotation.y  # de frente para quem olha
-	var em_pe := get_window().size.y > get_window().size.x
-	camera.distancia *= 0.62 if em_pe else 0.55
-	camera.desvio = Vector2(0, 2.7) if em_pe else Vector2(2.35 if get_window().size.x > get_window().size.y * 2 else 3.2, 0.0)
-	hud.ficha.abrir(partida.heroi)
-
-
 func _fechar_ficha() -> void:
 	hud.ficha.hide()
 	hud.arvore.hide()
+	hud.missoes.hide()
+	hud.livro.hide()
+	mapa.hide()
 	get_viewport().disable_3d = false
 	_comecar()
 
@@ -608,6 +657,9 @@ func _process(delta: float) -> void:
 				(par[2] as Callable).call()
 			elif fase == par[1]:
 				(par[3] as Callable).call()
+	if fase in [Fase.FICHA, Fase.MAPA] and Input.is_action_just_pressed("pausar"):
+		_fechar_ficha()
+		return
 	if fase != Fase.JOGANDO:
 		return
 	_salvo_ha += delta
