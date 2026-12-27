@@ -2,18 +2,18 @@
   "etapas": {
     "diretor": {
       "inicio": "2026-12-26T23:33:36+00:00",
-      "estado": "em_andamento",
-      "nota": "Diablo 4 estudado por completo e plano refeito em oito etapas. Em curso: lendários no vale, prova da horda, árvore livre e três estilos de tela"
+      "estado": "pendente",
+      "nota": "Estúdio fechado a pedido do usuário. O jogo continua disponível"
     },
     "designer": {
       "inicio": "2026-12-27T17:03:59+00:00",
-      "estado": "em_andamento",
-      "nota": "Refazendo as contas da árvore de 77 escolhas com hordas de 24 e 40"
+      "estado": "pendente",
+      "nota": "Pausado: contas da árvore de habilidades a meio"
     },
     "programador": {
       "inicio": "2026-12-27T18:42:30+00:00",
-      "estado": "em_andamento",
-      "nota": "Aliviar a memória e ajustar a imagem ao celular"
+      "estado": "pendente",
+      "nota": "Pausado: memória e ajuste da imagem a meio"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -52,5 +52,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T18:42:30+00:00"
+  "atualizado": "2026-12-27T19:19:58+00:00"
 }

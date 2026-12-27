@@ -1,0 +1,3420 @@
+From c43b130fb04e468eef05152d2af5bc264d7f660d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 19:19:43 +0000
+Subject: [PATCH] Arvore livre: contas a meio (pausa)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VYeYuU5qMgMQFw86ggDDjL
+---
+ jogos/vilar-do-ermo/livro/conferir.py         |   32 +-
+ .../livro/dados/necromante/armas.json         |    2 +-
+ .../livro/dados/necromante/arvore_livre.json  | 2393 +++++++++++++++++
+ .../dados/necromante/arvores_de_piloto.json   |  213 ++
+ .../livro/dados/necromante/habilidades.json   |    2 +-
+ .../livro/dados/necromante/poderes.json       |    4 +-
+ .../livro/dados/necromante/unicos.json        |    4 +-
+ jogos/vilar-do-ermo/livro/horda_no_papel.py   |   65 +
+ jogos/vilar-do-ermo/livro/livre.py            |  322 +++
+ jogos/vilar-do-ermo/livro/simular.py          |   95 +-
+ 10 files changed, 3091 insertions(+), 41 deletions(-)
+ create mode 100644 jogos/vilar-do-ermo/livro/dados/necromante/arvore_livre.json
+ create mode 100644 jogos/vilar-do-ermo/livro/dados/necromante/arvores_de_piloto.json
+ create mode 100644 jogos/vilar-do-ermo/livro/horda_no_papel.py
+ create mode 100644 jogos/vilar-do-ermo/livro/livre.py
+
+diff --git a/jogos/vilar-do-ermo/livro/conferir.py b/jogos/vilar-do-ermo/livro/conferir.py
+index 97b0e26..7f3728c 100644
+--- a/jogos/vilar-do-ermo/livro/conferir.py
++++ b/jogos/vilar-do-ermo/livro/conferir.py
+@@ -255,6 +255,36 @@ def etapa_2():
+     for k, x in seis.items():
+         for h, v in {**x["habilidades"], **x["ultimate"]}.items(): ver(h in A and v in H[h]["letras"] and max(A[h]["leva"], A[v]["leva"]) <= 2, k, "na etapa 2 usa o que ainda não existe:", h, v)
+         ver(len(x["habilidades"]) == 4 and W[x["arma"]]["leva"] <= 2, k, "na etapa 2 não tem 4 habilidades, ou a arma ainda não existe")
++def arvore_livre():
++    "a árvore livre: 2 + 2 + 3, textos com o número dentro, desenho que existe, a cópia do jogo igual e os pilotos dentro dos pontos"
++    import livre as L
++    A, o = L.A, "arvore_livre"; vistos = Counter(); H = ler.bruto("necromante", "habilidades")["itens"]
++    folha = (AQUI.parent / "projeto/interface/pecas/folhas.json").read_text(); pal = re.search(r"const PALAVRAS := \{(.*?)\}", (AQUI.parent / "projeto/interface/paginas_da_arvore.gd").read_text(), re.S)[1]
++    PALAVRAS = set(re.findall(r'"(\w+)":', pal)); TAGS = set(A["etiquetas"]); FALTAM = set(A["desenhos_por_fazer"])
++    ver(L.pontos_no(A["regras"]["nivel_maximo"]) == 32, o, "não são 32 pontos no 30")
++    for h, x in L.ITENS.items():
++        ver(x["grupo"] in L.GRUPOS and x["tipo"] in ("habilidade", "molde", "suprema"), h, "grupo ou tipo que não existe")
++        ver(f'"{x["simbolo"]}"' in folha or x["simbolo"] in FALTAM, h, "ícone que não existe:", x["simbolo"]); ver(set(x["funcoes"]) <= set(A["funcoes"]) and x["funcoes"], h, "sem função da barra")
++        ver([len(x["ramos"].get(r, ())) for r in L.RAMOS] == [2, 2, 3], h, "não tem 2 + 2 + 3"); teto = A["regras"]["graus_comprados"] + A["regras"]["graus_de_peca"]
++        for k, v in x["graus"].items(): ver(len(v) >= teto and (len(set(v)) == 1 or all(b > a for a, b in zip(v, v[1:]))), h, "graus que não sobem:", k)
++        if "diz" in x: L.escreve(x["diz"], {}, resta=x["graus"])
++        for r, es in x["ramos"].items():
++            for e in es:
++                i = e["id"]; vistos[i] += 1; t = L.escreve(e["texto"], e["muda"]); solto = set(re.findall(r"\d+", re.sub(r"\{.*?\}", "", e["texto"]).replace("1º", "").replace("2º", "")))
++                ver(not solto, i, "número escrito à mão no texto:", solto); ver(len(t) <= 125, i, f"texto de {len(t)} letras, e cabem 125"); ver("{" not in t, i, "campo por preencher")
++                ver(e["simbolo"] in PALAVRAS and f'"s_{e["simbolo"]}"' in folha, i, "símbolo sem desenho ou sem palavra:", e["simbolo"]); ver(set(e["etiquetas"]) <= TAGS and e["etiquetas"], i, "etiqueta que não existe")
++                ver(set(e.get("produz", [])) | set(e.get("aproveita", [])) <= RECURSOS | {"lacaio", "corpo"}, i, "estado que não existe"); ver(e["muda"], i, "não muda nada")
++    for i, n in vistos.items(): ver(n == 1 and i not in L.ITENS, i, "id repetido")
++    fam = [e["familia"] for e in A["especializacoes"].values()]; ver(len(set(fam)) == len(fam) or A["regras"]["especializacoes"]["uma_por_familia"], o, "famílias")
++    for k, e in A["especializacoes"].items(): ver(e["texto"] and e["custa"] and e["simbolo"] in PALAVRAS, k, "especialização sem regra, preço ou desenho"); ver(e["pede"] is None or e["pede"] in L.ITENS, k, "pede o que não existe")
++    for c in A["sugestoes"]["cartas"]: ver(c["motivos"] and all(m["quando"] and m["texto"] for m in c["motivos"]), o, "carta sem motivo escrito")
++    ver(L.JOGO.exists() and json.loads(L.JOGO.read_text()) == L.para_o_jogo(), o, "a cópia do jogo é velha. Rode livro/livre.py --copia")
++    P = ler.le(L.PILOTOS)["itens"]; ver(len(P) == 4 and L.JOGO_PILOTOS.exists() and L.JOGO_PILOTOS.read_text() == L.PILOTOS.read_text(), o, "pilotos: são 4, e a cópia dos testes tem de ser igual")
++    for k, b in P.items():
++        for r in L.anda(b)[2]: ver(False, "piloto", k + ":", r)
++        ver(len(b["ordem"]) == 32 and len(set(b["barra"])) == 4 and all(L.ITENS[h]["tipo"] == "habilidade" for h in b["barra"]), "piloto", k, "não gasta 32 pontos ou a barra não tem 4")
++        ver(set(b["barra"]) <= set(L.anda(b)[0]), "piloto", k, "leva na barra o que não aprendeu"); q = [A["especializacoes"][e]["familia"] for e in b["especializacoes"]]; ver(len(set(q)) == len(q), "piloto", k, "duas especializações da mesma família")
++    tela = "".join(f.read_text() for f in (AQUI.parent / "projeto").rglob("*.gd") if "testes" not in f.parts); ver("arvores_de_piloto" not in tela, o, "o jogo lê as árvores dos pilotos: nunca à vista do jogador")
+ def em_dia():
+     import economia, tabelas
+     ruim, T = economia.main(cala=True)
+@@ -269,7 +299,7 @@ if __name__ == "__main__":
+         try: classe(c)
+         except KeyError as x: ver(False, c + ":", "id citado que não existe:", x)
+     if quais == classes() and not erros:
+-        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2()
++        entre(); linhas_e_ficha(); historia(); capitulos(); etapa_2(); arvore_livre()
+         if not erros: em_dia()
+     for a in avisos: print("aviso:", a)
+     if erros: print("\n".join(dict.fromkeys(erros))); sys.exit(f"{len(set(erros))} erros")
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/armas.json b/jogos/vilar-do-ermo/livro/dados/necromante/armas.json
+index c2d0c1a..f5c181c 100644
+--- a/jogos/vilar-do-ermo/livro/dados/necromante/armas.json
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/armas.json
+@@ -12,7 +12,7 @@
+   "tenebrario": {"o_que": "tipo", "nome": "Tenebrário", "maos": 2, "leva": 2, "estado": "desenhado", "golpe": {"alcance_m": 3.5, "arco_graus": 70, "alvos": 4, "ciclo_s": 0.55, "acerto_s": 0.3, "combo": [0.55, 0.55, 0.55], "mana": 5, "faixa": "media"}, "efeito": "Fagulhas em leque curto, sempre de fogo se a arma não tem outro elemento. Cada golpe que acerta acende uma das 7 velas; com as 7, o golpe seguinte apaga-as: 2 vezes a 3 m", "na_mao": "Contar até sete e escolher onde soltar", "produz": ["queimadura"], "aproveita": ["veneno"], "mao_fria": "As sete velas apagam-se num sopro gelado em frente, de 6 m", "animacao": "attack_1 a attack_3; ao apagar as sete, snuff", "custo": ["dados", "efeito"], "modelo": "arma_t2, já no jogo", "conta": {}, "cobre_em_5": 2.3, "elemento": "fogo", "velas": {"quantas": 7, "golpe_vezes": 2.0, "raio_m": 3.0}, "grupo_de_animacao": "comprida_uma", "assinatura": true, "classe_de_arma": "cajados"},
+   "varinha": {"o_que": "tipo", "nome": "Varinha", "classe_de_arma": "varinhas", "maos": 1, "leva": 5, "estado": "desenhado", "golpe": {"alcance_m": 7.0, "arco_graus": 6, "alvos": 3, "ciclo_s": 0.35, "acerto_s": 0.12, "combo": [0.3, 0.3, 0.3, 1.0], "mana": 3, "faixa": "longe"}, "efeito": "Tiros rápidos de osso, numa pessoa só. O 4º é mais forte, atravessa até 3 em linha e deixa-os Vulneráveis. +10% de chance de crítico", "na_mao": "Ficar longe, alinhar o 4º tiro e não parar de atirar", "produz": ["vulneravel"], "aproveita": ["sangramento"], "mao_fria": "Tiros de gelo; o 4º atravessa a fila toda, até 7 m", "animacao": "wand_1 e wand_2, alternadas; o 4º tiro é a wand_2, com efeito maior", "custo": ["modelo", "animacao", "efeito"], "modelo": "novo: concept art primeiro", "conta": {"chance_golpe": 10, "vuln@1": 0.15, "vuln@g": 0.08}, "cobre_em_5": 1.9, "grupo_de_animacao": "livro_foco", "assinatura": false},
+   "varinha_de_tres_pontas": {"o_que": "tipo", "nome": "Varinha de três pontas", "classe_de_arma": "varinhas", "maos": 1, "leva": 8, "estado": "desenhado", "golpe": {"alcance_m": 5.0, "arco_graus": 50, "alvos": 3, "ciclo_s": 0.5, "acerto_s": 0.12, "combo": [0.6, 0.6, 0.6], "mana": 4, "faixa": "media"}, "efeito": "Cada tiro abre em três lascas, em leque, e quem é atingido fica com Sangramento. De perto, as três pegam na mesma pessoa", "na_mao": "De longe, ferir três; de perto, ferir um a sério", "produz": ["sangramento"], "aproveita": ["medo"], "mao_fria": "Três riscos de gelo de 4 m, em leque", "animacao": "wand_1 e wand_2", "custo": ["modelo", "efeito"], "modelo": "novo: a mesma varinha com outra ponta", "conta": {"est_golpe": 0.3}, "cobre_em_5": 2.6, "grupo_de_animacao": "livro_foco", "assinatura": false},
+-  "gadanha": {"o_que": "tipo", "nome": "Foice", "maos": 2, "leva": 4, "estado": "desenhado", "golpe": {"alcance_m": 2.6, "arco_graus": 220, "alvos": 8, "ciclo_s": 0.95, "acerto_s": 0.46, "combo": [1.1, 1.1], "mana": 10, "faixa": "perto"}, "efeito": "Giro quase todo em volta. Quem está na ponta, além de 2 m, leva 50% mais e fica com Sangramento; quem está colado leva 30% menos", "na_mao": "Deixar que o cerquem e manter a distância da ponta", "produz": ["sangramento"], "aproveita": ["lentidao"], "mao_fria": "Meia-lua de gelo que abre até 4 m", "animacao": "attack_1 a attack_3 e scythe_spin", "custo": ["modelo", "dados"], "modelo": "já modelada: a Foice de Guerra, num acabamento só", "conta": {}, "cobre_em_5": 3.0, "ponta": {"desde_m": 2.0, "vezes": 1.5, "colado_vezes": 0.7}, "grupo_de_animacao": "comprida_uma", "assinatura": false, "classe_de_arma": "foices"},
++  "gadanha": {"o_que": "tipo", "nome": "Foice", "maos": 2, "leva": 4, "estado": "desenhado", "golpe": {"alcance_m": 2.6, "arco_graus": 220, "alvos": 5, "ciclo_s": 0.95, "acerto_s": 0.46, "combo": [1.1, 1.1], "mana": 10, "faixa": "perto"}, "efeito": "Giro quase todo em volta. Quem está na ponta, além de 2 m, leva 50% mais e fica com Sangramento; quem está colado leva 30% menos", "na_mao": "Deixar que o cerquem e manter a distância da ponta", "produz": ["sangramento"], "aproveita": ["lentidao"], "mao_fria": "Meia-lua de gelo que abre até 4 m", "animacao": "attack_1 a attack_3 e scythe_spin", "custo": ["modelo", "dados"], "modelo": "já modelada: a Foice de Guerra, num acabamento só", "conta": {}, "cobre_em_5": 2.6, "ponta": {"desde_m": 2.0, "vezes": 1.5, "colado_vezes": 0.7}, "grupo_de_animacao": "comprida_uma", "assinatura": false, "classe_de_arma": "foices"},
+   "foice_de_corrente": {"o_que": "tipo", "nome": "Foice de corrente", "classe_de_arma": "foices", "maos": 2, "leva": 7, "estado": "desenhado", "golpe": {"alcance_m": 5.0, "arco_graus": 30, "alvos": 3, "ciclo_s": 1.0, "acerto_s": 0.35, "combo": [1.3, 1.3], "mana": 9, "faixa": "media"}, "efeito": "Atira a lâmina presa a uma corrente, a até 5 m, e puxa 2 m para ele quem apanha. Deixa Sangramento", "na_mao": "Ir buscar quem está longe e trazê-lo para o meio dos lacaios", "produz": ["sangramento"], "aproveita": ["congelamento"], "mao_fria": "A lâmina de gelo vai a 7 m e fere outra vez na volta", "animacao": "attack_3; a corrente e a lâmina no ar são efeito", "custo": ["modelo", "efeito"], "modelo": "novo: a Foice, com corrente no cabo", "conta": {"est_golpe": 0.5}, "cobre_em_5": 2.45, "grupo_de_animacao": "comprida_uma", "assinatura": false},
+   "grimorio": {"o_que": "tipo", "nome": "Grimório", "classe_de_arma": "grimorios", "maos": 2, "leva": 5, "estado": "desenhado", "golpe": {"alcance_m": 5.0, "arco_graus": 60, "alvos": 3, "ciclo_s": 0.6, "acerto_s": 0.35, "combo": [0.55, 0.55, 0.55, 0.55, 0.55], "mana": 5, "faixa": "media"}, "efeito": "Ele aponta, e a página acende em até 3 pessoas, a 5 m. O lacaio mais perto de cada uma bate-lhe já, com metade da força. A 5ª página dá Medo", "na_mao": "Bater pouco e mandar muito: a mão dele são os lacaios", "produz": ["medo"], "aproveita": ["lacaio"], "mao_fria": "Anel de geada de 3 m em volta dele", "animacao": "book_page; a 5ª página é a book_command; magia, book_cast", "custo": ["modelo", "animacao", "efeito"], "modelo": "escolhido: o Livro Proibido, aberto na mão esquerda. O livro da cintura fica", "conta": {"um_manda": 0.15, "um_manda@g": 0.2}, "cobre_em_5": 2.5, "grupo_de_animacao": "livro_foco", "assinatura": false},
+   "grimorio_dos_gritos": {"o_que": "tipo", "nome": "Grimório dos gritos", "classe_de_arma": "grimorios", "maos": 2, "leva": 5, "estado": "desenhado", "golpe": {"alcance_m": 5.0, "arco_graus": 60, "alvos": 4, "ciclo_s": 0.7, "acerto_s": 0.35, "combo": [0.7, 0.7, 0.7, 1.3], "mana": 6, "faixa": "media"}, "efeito": "O livro grita em leque e não chama ninguém. O 4º grito deixa com Medo quem o ouve, e o conjuro seguinte sai com 25% menos de recarga", "na_mao": "Quatro gritos, um conjuro, e outra vez", "produz": ["medo"], "aproveita": ["fraqueza"], "mao_fria": "O grito vira um sopro de geada de 5 m", "animacao": "book_page, cortada aos 0,70 s; o 4º grito é a book_command", "custo": ["efeito"], "modelo": "o do Grimório, com outra capa", "conta": {"rec": 15}, "cobre_em_5": 2.4, "grupo_de_animacao": "livro_foco", "assinatura": false},
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/arvore_livre.json b/jogos/vilar-do-ermo/livro/dados/necromante/arvore_livre.json
+new file mode 100644
+index 0000000..95e5972
+--- /dev/null
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/arvore_livre.json
+@@ -0,0 +1,2393 @@
++{
++ "_leia": "A árvore livre do Necromante: fonte única (substitui arvore.json quando o Programador a ligar). livre.py mede-a, escreve as tabelas de revisao/arvore-livre.md e copia-a para projeto/dados/arvore_livre.json. Nos textos, {campo} é o número de `muda` (ou do grau, no `diz`): {x:%} em percentagem, {x:+%} quanto passa de 1, {x:-%} quanto falta para 1, {x:-} sem o sinal de menos. novo = o jogo ainda não sabe fazer. conta = só para o simulador.",
++ "regras": {
++  "nivel_maximo": 30,
++  "pontos": {
++   "por_nivel_desde_o_2": 1,
++   "um_a_mais_nos_niveis": [
++    4,
++    8,
++    12
++   ]
++  },
++  "graus_comprados": 5,
++  "graus_de_peca": 1,
++  "escolhas_por_ramo": 1,
++  "trocar_custa": 0,
++  "trocar_em": "fora_da_luta",
++  "espacos": [
++   {
++    "nivel": 1,
++    "habilidades": 3
++   },
++   {
++    "nivel": 5,
++    "habilidades": 4
++   }
++  ],
++  "principal_mais_cara": {
++   "com_quantas_de_ferir": 3,
++   "mana_vezes": 1.15
++  },
++  "especializacoes": {
++   "niveis": [
++    5,
++    10
++   ],
++   "uma_por_familia": true,
++   "custa_pontos": 0
++  },
++  "mana_do_golpe_minima_pct": 50,
++  "escudo": "vale_o_maior",
++  "area": {
++   "cheia_ate": 4,
++   "resto_vezes": 0.2,
++   "vale_em": [
++    "estalar",
++    "sopro",
++    "oficio_de_trevas",
++    "vela_que_cai",
++    "vela_acende",
++    "despedida"
++   ]
++  }
++ },
++ "grupos": {
++  "basica": {
++   "nome": "Básica",
++   "o_que_e": "Encher a mana, sem parar",
++   "simbolo": "espada",
++   "abre": 1,
++   "ajuste_1": 2,
++   "ajuste_2": 4,
++   "transformacao": 7
++  },
++  "principal": {
++   "nome": "Principal",
++   "o_que_e": "Gastar a mana em muitos",
++   "simbolo": "osso",
++   "abre": 1,
++   "ajuste_1": 2,
++   "ajuste_2": 3,
++   "transformacao": 5
++  },
++  "exercito": {
++   "nome": "Exército",
++   "o_que_e": "Os mortos, e as ordens deles",
++   "simbolo": "cranio",
++   "abre": 2,
++   "ajuste_1": 3,
++   "ajuste_2": 5,
++   "transformacao": 7
++  },
++  "corpos": {
++   "nome": "Corpos",
++   "o_que_e": "Juntar gente e estourar quem caiu",
++   "simbolo": "cova",
++   "abre": 3,
++   "ajuste_1": 4,
++   "ajuste_2": 6,
++   "transformacao": 8
++  },
++  "frio_e_brasa": {
++   "nome": "Frio e brasa",
++   "o_que_e": "Prender com gelo, cobrar com fogo",
++   "simbolo": "fogo",
++   "abre": 4,
++   "ajuste_1": 5,
++   "ajuste_2": 7,
++   "transformacao": 9
++  },
++  "suprema": {
++   "nome": "Suprema",
++   "o_que_e": "O botão que decide",
++   "simbolo": "suprema",
++   "abre": 6,
++   "ajuste_1": 8,
++   "ajuste_2": 10,
++   "transformacao": 11
++  }
++ },
++ "funcoes": {
++  "enche": "Enche a mana",
++  "limpa": "Limpa grupo",
++  "junta": "Junta gente",
++  "defende": "Defende",
++  "comanda": "Comanda",
++  "decide": "Decide"
++ },
++ "etiquetas": [
++  "um alvo",
++  "grupo",
++  "junta",
++  "defesa",
++  "mana",
++  "exército",
++  "frio",
++  "fogo",
++  "raio"
++ ],
++ "desenhos_por_fazer": [
++  "ic_corrente"
++ ],
++ "sugestoes": {
++  "_leia": "As 3 cartas ao subir de nível. Cada carta escolhe a primeira opção que serve, pela ordem dos motivos; empate, a que custa menos toques e depois a ordem deste arquivo. {x} é preenchido com o nome na tela. Ver revisao/arvore-livre.md.",
++  "mostra": 3,
++  "nunca": [
++   "escolha fechada pelo nível",
++   "escolha de habilidade não aprendida ou fora da barra",
++   "escolha que aproveita o que nada nele produz (fogo, frio, sangramento, corpo, lacaio)",
++   "a mesma escolha recusada nos 2 últimos níveis, se houver outra",
++   "duas cartas da mesma habilidade"
++  ],
++  "mede": "usos de cada habilidade, golpes e quedas que cada uma deu, desde o nível anterior; mana em zero e pancadas levadas, em segundos de luta",
++  "cartas": [
++   {
++    "id": "aprofunda",
++    "titulo": "Mais do que você usa",
++    "motivos": [
++     {
++      "quando": "a habilidade mais usada tem transformação aberta e por escolher",
++      "da": "transformacao",
++      "texto": "É a que você mais usa: {n} vezes neste nível"
++     },
++     {
++      "quando": "a habilidade mais usada tem ajuste aberto e por escolher",
++      "da": "ajuste",
++      "texto": "É a que você mais usa: {n} vezes neste nível"
++     },
++     {
++      "quando": "mais de 40% dos golpes dele foram com a arma, e o Golpe tem escolha aberta",
++      "da": "ajuste ou transformacao de golpe",
++      "texto": "Você bate muito com a arma"
++     },
++     {
++      "quando": "nada disso",
++      "da": "grau da habilidade que mais derrubou",
++      "texto": "Foi com {habilidade} que você mais derrubou"
++     }
++    ]
++   },
++   {
++    "id": "combina",
++    "titulo": "Combina com você",
++    "motivos": [
++     {
++      "quando": "uma escolha aproveita um estado que a barra, a arma ou um poder vestido já põe",
++      "da": "a escolha",
++      "texto": "{de} deixa {estado}, e isto aproveita"
++     },
++     {
++      "quando": "uma escolha põe um estado que a barra, a especialização ou um poder já aproveita",
++      "da": "a escolha",
++      "texto": "Isto deixa {estado}, e {de} aproveita"
++     },
++     {
++      "quando": "uma escolha tem a etiqueta da especialização dele",
++      "da": "a escolha",
++      "texto": "Serve a {especializacao}"
++     },
++     {
++      "quando": "uma peça vestida dá grau ou poder a uma habilidade da barra",
++      "da": "escolha ou grau dela",
++      "texto": "{peca} já melhora {habilidade}"
++     }
++    ]
++   },
++   {
++    "id": "falta",
++    "titulo": "O que lhe falta",
++    "motivos": [
++     {
++      "quando": "há espaço vazio na barra",
++      "da": "aprender a habilidade aberta que acende mais luzes apagadas",
++      "texto": "Há um espaço vazio na barra. {habilidade}: {funcao}"
++     },
++     {
++      "quando": "a Suprema abriu e não foi aprendida",
++      "da": "aprender a Suprema",
++      "texto": "O botão que decide a luta difícil"
++     },
++     {
++      "quando": "morreu, ou passou mais de 25% da luta abaixo de 40% da vida",
++      "da": "escolha com a etiqueta defesa",
++      "texto": "Você apanhou muito neste nível"
++     },
++     {
++      "quando": "passou mais de 25% da luta sem mana para a Principal",
++      "da": "escolha com a etiqueta mana",
++      "texto": "A mana acabou {n} vezes"
++     },
++     {
++      "quando": "a luz limpa grupo está apagada",
++      "da": "habilidade ou escolha com a etiqueta grupo",
++      "texto": "Falta-lhe quem limpe um grupo"
++     },
++     {
++      "quando": "nada disso",
++      "da": "escolha com a etiqueta que ele menos tem entre defesa, grupo e um alvo",
++      "texto": "Você quase não tem {etiqueta}"
++     }
++    ]
++   }
++  ]
++ },
++ "itens": {
++  "golpe": {
++   "nome": "Golpe da arma",
++   "grupo": "basica",
++   "tipo": "molde",
++   "simbolo": "ic_atacar",
++   "etiquetas": [
++    "um alvo",
++    "mana"
++   ],
++   "funcoes": [
++    "enche"
++   ],
++   "gratis": true,
++   "graus": {
++    "golpe_dano_pct": [
++     0,
++     8,
++     16,
++     24,
++     32,
++     40,
++     48
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "golpe_mana",
++      "nome": "Enche mais mana",
++      "texto": "Cada golpe que acerta dá {mana_golpe_pct}% mais mana",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana_golpe_pct": 28
++      },
++      "conta": {
++       "mana_golpe": 0.28
++      },
++      "novo": true
++     },
++     {
++      "id": "golpe_forte",
++      "nome": "Bate mais forte",
++      "texto": "O golpe fere {golpe_dano_pct}% mais",
++      "simbolo": "espada",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "golpe_dano_pct": 11
++      },
++      "conta": {
++       "golpe": 0.11
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "golpe_protege",
++      "nome": "Bater protege",
++      "texto": "Acertar dá {reducao_dano_pct}% menos dano recebido por {por_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "reducao_dano_pct": 6,
++       "por_s": 3
++      },
++      "conta": {
++       "red": 5
++      },
++      "novo": true
++     },
++     {
++      "id": "golpe_critico",
++      "nome": "Mais críticos",
++      "texto": "+{critico_chance_pct}% de chance de crítico, em tudo o que é seu",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo",
++       "grupo"
++      ],
++      "muda": {
++       "critico_chance_pct": 4
++      },
++      "conta": {
++       "chance": 4
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "golpe_que_abre",
++      "nome": "Abre a guarda",
++      "texto": "O {acerto}º acerto seguido na mesma pessoa a deixa Vulnerável por {por_s} s",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "acerto": 4,
++       "por_s": 3,
++       "estado": "vulneravel"
++      },
++      "conta": {
++       "vuln@1": 0.3,
++       "vuln@g": 0.1
++      },
++      "novo": true,
++      "produz": [
++       "vulneravel"
++      ]
++     },
++     {
++      "id": "golpe_que_ceifa",
++      "nome": "Embala",
++      "texto": "Cada queda: golpes {ritmo_pct}% mais depressa por {por_s} s, até {pilha} vezes",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo",
++       "mana"
++      ],
++      "muda": {
++       "ritmo_pct": 5,
++       "por_s": 5,
++       "pilha": 3
++      },
++      "conta": {
++       "golpe@g": 0.12,
++       "golpe@1": 0.02,
++       "mana_golpe@g": 0.09
++      },
++      "novo": true
++     },
++     {
++      "id": "golpe_que_manda",
++      "nome": "Aponta o alvo",
++      "texto": "Os lacaios atacam quem você acertou, com {lacaio_dano_pct}% mais dano, e ele se vira para eles por {provoca_s} s",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "lacaio_dano_pct": 20,
++       "provoca_s": 2
++      },
++      "conta": {
++       "um_marca": 0.17,
++       "um_isca": 5
++      },
++      "novo": true,
++      "aproveita": [
++       "lacaio"
++      ]
++     }
++    ]
++   }
++  },
++  "estilhaco": {
++   "nome": "Estilhaço de osso",
++   "grupo": "principal",
++   "tipo": "habilidade",
++   "simbolo": "ic_estilhaco",
++   "etiquetas": [
++    "grupo"
++   ],
++   "funcoes": [
++    "limpa"
++   ],
++   "gratis": true,
++   "graus": {
++    "dano_vezes": [
++     1.4,
++     1.48,
++     1.56,
++     1.64,
++     1.72,
++     1.8,
++     1.88
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "estilhaco_que_volta",
++      "nome": "Vai e volta",
++      "texto": "Volta para a sua mão e fere outra vez, com {volta_dano_vezes:%} da força",
++      "simbolo": "troca",
++      "etiquetas": [
++       "um alvo",
++       "grupo"
++      ],
++      "muda": {
++       "volta_dano_vezes": 0.13
++      },
++      "conta": {
++       "h:estilhaco": 0.12
++      },
++      "novo": false
++     },
++     {
++      "id": "estilhaco_fura",
++      "nome": "Mais larga",
++      "texto": "A lasca fica {largura_vezes} vezes mais larga e atravessa mais {atravessa_mais}",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "largura_vezes": 1.4,
++       "atravessa_mais": 1
++      },
++      "conta": {},
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "estilhaco_barato",
++      "nome": "Custa menos",
++      "texto": "Custa {mana_mais:-} de mana a menos",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana_mais": -2
++      },
++      "conta": {
++       "cm": -2
++      },
++      "novo": true
++     },
++     {
++      "id": "estilhaco_fundo",
++      "nome": "Marca mais fundo",
++      "texto": "Sangramento {sangramento_pct}% mais forte. De gelo: Lentidão mais {lentidao_mais_s} s",
++      "simbolo": "lasca",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "sangramento_pct": 100,
++       "lentidao_mais_s": 1.5
++      },
++      "conta": {
++       "h:estilhaco@1": 0.18,
++       "h:estilhaco@g": 0.06
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "estilhaco_em_leque",
++      "nome": "Três em leque",
++      "texto": "{lascas} lascas em leque, cada uma com {dano_vezes:%} do dano, e atravessa {atravessa}",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "lascas": 3,
++       "leque_graus": 40,
++       "dano_vezes": 0.53,
++       "atravessa": 3
++      },
++      "conta": {
++       "h:estilhaco@1": -0.12
++      },
++      "novo": true
++     },
++     {
++      "id": "estilhaco_que_crava",
++      "nome": "Fica cravada",
++      "texto": "Fica na pessoa por {cravada_s} s; o próximo Estalar, ou crítico, tira mais {detona_parte:%}",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "cravada_s": 6,
++       "detona_parte": 0.3
++      },
++      "conta": {
++       "h:estilhaco@1": 0.2,
++       "h:estilhaco@g": 0.08
++      },
++      "novo": false
++     },
++     {
++      "id": "estilhaco_de_gelo",
++      "nome": "Vira gelo",
++      "texto": "Vira frio: atrasa no 1º acerto, congela no 2º. Já não sangra",
++      "simbolo": "gelo",
++      "etiquetas": [
++       "frio",
++       "defesa"
++      ],
++      "muda": {
++       "elemento": "frio"
++      },
++      "conta": {
++       "el": "frio",
++       "um_lento": 3,
++       "trava@g": 0.06
++      },
++      "novo": true,
++      "produz": [
++       "lentidao",
++       "congelamento"
++      ]
++     }
++    ]
++   },
++   "diz": "Uma lasca em linha, a 7 m, atravessa 4 pessoas: {dano_vezes} vezes o seu dano. Sangra"
++  },
++  "corrente": {
++   "nome": "Corrente do livro",
++   "grupo": "principal",
++   "tipo": "habilidade",
++   "simbolo": "ic_corrente",
++   "etiquetas": [
++    "grupo",
++    "raio"
++   ],
++   "funcoes": [
++    "limpa"
++   ],
++   "gratis": false,
++   "graus": {
++    "dano_vezes": [
++     1.4,
++     1.48,
++     1.56,
++     1.64,
++     1.72,
++     1.8,
++     1.88
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "corrente_longa",
++      "nome": "Salta mais uma",
++      "texto": "Pega mais {saltos_mais} pessoa",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "saltos_mais": 1
++      },
++      "conta": {},
++      "novo": true
++     },
++     {
++      "id": "corrente_de_frente",
++      "nome": "Mais forte na primeira",
++      "texto": "A primeira pessoa leva {primeiro_vezes:+%} de dano",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "primeiro_vezes": 1.25
++      },
++      "conta": {
++       "h:corrente@1": 0.25,
++       "h:corrente@g": 0.08
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "corrente_barata",
++      "nome": "Custa menos",
++      "texto": "Custa {mana_mais:-} de mana a menos",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana_mais": -2
++      },
++      "conta": {
++       "cm": -2
++      },
++      "novo": true
++     },
++     {
++      "id": "corrente_nos_pes",
++      "nome": "Prende os pés",
++      "texto": "Todos os que ela pega ficam {lentidao_pct}% mais lentos por {lentidao_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "lentidao_pct": 30,
++       "lentidao_s": 2
++      },
++      "conta": {
++       "um_lento": 5
++      },
++      "novo": true,
++      "produz": [
++       "lentidao"
++      ]
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "corrente_que_volta",
++      "nome": "Volta à mão",
++      "texto": "O último salto acaba em você: escudo de {escudo_por_pessoa_pct}% da vida por pessoa, por {por_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "escudo_por_pessoa_pct": 2,
++       "por_s": 4
++      },
++      "conta": {
++       "um_escudo": 0.45
++      },
++      "novo": true
++     },
++     {
++      "id": "corrente_no_osso",
++      "nome": "Pelo osso",
++      "texto": "Salta também pelos lacaios, sem os ferir: alcança {salto_vezes} vezes mais longe e pega mais {saltos_mais} pessoa",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "por_lacaio": true,
++       "salto_vezes": 1.5,
++       "saltos_mais": 1
++      },
++      "conta": {},
++      "novo": true,
++      "aproveita": [
++       "lacaio"
++      ]
++     },
++     {
++      "id": "corrente_presa",
++      "nome": "Morde o mesmo",
++      "texto": "Sem mais ninguém perto, cada salto que sobra volta à mesma pessoa, com {repete_vezes:%} da força",
++      "simbolo": "troca",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "repete_vezes": 0.15
++      },
++      "conta": {
++       "h:corrente@1": 0.3,
++       "h:corrente@g": 0.02
++      },
++      "novo": true
++     }
++    ]
++   },
++   "abre": 2,
++   "base": {
++    "mana": 25,
++    "recarga_s": 0,
++    "alcance": 6.0,
++    "salto_m": 4.0,
++    "saltos": 3,
++    "perde_por_salto": 0.2,
++    "elemento": "raio",
++    "principal": true,
++    "animacao": "cast",
++    "gesto": "attack_blade",
++    "sai_de": "cajado",
++    "ritmo": 1.4,
++    "efeito_anim_s": 0.42,
++    "livre_anim_s": 0.7
++   },
++   "diz": "Um raio em quem está à frente, que salta para mais 3: {dano_vezes} vezes o seu dano, e perde 20% a cada salto"
++  },
++  "erguer": {
++   "nome": "Os mortos se erguem",
++   "grupo": "exercito",
++   "tipo": "molde",
++   "simbolo": "ic_ergue",
++   "etiquetas": [
++    "exército"
++   ],
++   "funcoes": [
++    "comanda"
++   ],
++   "gratis": true,
++   "graus": {
++    "lacaio_dano_pct": [
++     0,
++     6,
++     12,
++     18,
++     24,
++     30,
++     36
++    ],
++    "lacaio_vida_pct": [
++     0,
++     5,
++     10,
++     15,
++     20,
++     25,
++     30
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "erguer_larga",
++      "nome": "Pega dois",
++      "texto": "O golpe do lacaio pega também o vizinho, com {vizinho_parte:%} do dano",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "vizinho_parte": 0.5
++      },
++      "conta": {
++       "um_alvos@g": 0.3
++      },
++      "novo": false
++     },
++     {
++      "id": "erguer_junto",
++      "nome": "Protegidos por você",
++      "texto": "Lacaio a até {perto_m} m de você leva {lacaio_reducao_pct}% menos dano",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "perto_m": 4,
++       "lacaio_reducao_pct": 20
++      },
++      "conta": {
++       "mortos": 0.05,
++       "evita": 2
++      },
++      "novo": false
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "erguer_cura",
++      "nome": "Mortos dão vida",
++      "texto": "Cada queda feita por lacaio cura {cura_por_queda_deles_pct}% da sua vida, até {cura_teto_pct}% por segundo",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "cura_por_queda_deles_pct": 1,
++       "cura_teto_pct": 2
++      },
++      "conta": {
++       "escudo_pct_s@1": 0.02,
++       "escudo_pct_s@14": 0.25,
++       "escudo_pct_s@24": 0.32,
++       "escudo_pct_s@40": 0.38
++      },
++      "novo": true
++     },
++     {
++      "id": "erguer_teimosos",
++      "nome": "Levantam outra vez",
++      "texto": "A cada {a_cada_s} s, o lacaio que cai volta com {volta_vida_pct}% da vida",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "a_cada_s": 10,
++       "volta_s": 2,
++       "volta_vida_pct": 40
++      },
++      "conta": {
++       "mortos": 0.12,
++       "evita": 1
++      },
++      "novo": false
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "mortos_de_gelo",
++      "nome": "Mortos de gelo",
++      "texto": "O golpe dos lacaios vira frio: atrasa quem eles batem",
++      "simbolo": "gelo",
++      "etiquetas": [
++       "exército",
++       "frio",
++       "defesa"
++      ],
++      "muda": {
++       "elemento": "frio",
++       "sem_preco": true
++      },
++      "conta": {
++       "el": "frio",
++       "um_lento": 4,
++       "sempreco": 1
++      },
++      "novo": true,
++      "produz": [
++       "lentidao"
++      ]
++     },
++     {
++      "id": "mortos_de_brasa",
++      "nome": "Mortos em brasa",
++      "texto": "O golpe dos lacaios vira fogo e deixa Queimadura, com {queimadura_vezes:%} da força. O Apagar cobra-a",
++      "simbolo": "fogo",
++      "etiquetas": [
++       "exército",
++       "fogo",
++       "grupo"
++      ],
++      "muda": {
++       "elemento": "fogo",
++       "sem_preco": true,
++       "queimadura_vezes": 0.6
++      },
++      "conta": {
++       "el": "fogo",
++       "sempreco": 1,
++       "brasa": 0.6
++      },
++      "novo": true,
++      "produz": [
++       "queimadura"
++      ]
++     },
++     {
++      "id": "mortos_depressa",
++      "nome": "Mortos apressados",
++      "texto": "Batem {lacaio_ritmo_pct}% mais depressa, com {lacaio_vida_menos_pct}% menos vida",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "lacaio_ritmo_pct": 35,
++       "lacaio_vida_menos_pct": 25
++      },
++      "conta": {
++       "lac": 0.28,
++       "mortos@1": -0.07,
++       "mortos@g": -0.12,
++       "evita": -1.2
++      },
++      "novo": true
++     }
++    ]
++   }
++  },
++  "avancar": {
++   "nome": "Toque de avançar",
++   "grupo": "exercito",
++   "tipo": "habilidade",
++   "simbolo": "ic_avancar",
++   "etiquetas": [
++    "exército"
++   ],
++   "funcoes": [
++    "comanda"
++   ],
++   "gratis": false,
++   "graus": {
++    "dura_s": [
++     4,
++     4.4,
++     4.8,
++     5.2,
++     5.6,
++     6,
++     6.4
++    ],
++    "dano_pct": [
++     112,
++     122,
++     132,
++     142,
++     152,
++     162,
++     172
++    ],
++    "velocidade_vezes": [
++     1.4,
++     1.45,
++     1.5,
++     1.55,
++     1.6,
++     1.65,
++     1.7
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "avancar_dura",
++      "nome": "Dura mais",
++      "texto": "A ordem dura {dura_mais} s a mais",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "dura_mais": 1
++      },
++      "conta": {
++       "avx": 0.2
++      },
++      "novo": true
++     },
++     {
++      "id": "avancar_protege",
++      "nome": "Chegam inteiros",
++      "texto": "Sob a ordem, os lacaios levam {lacaio_reducao_pct}% menos dano",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "lacaio_reducao_pct": 30
++      },
++      "conta": {
++       "mortos": 0.03,
++       "evita": 2
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "avancar_marca",
++      "nome": "Marca o alvo",
++      "texto": "Quem está no ponto mirado leva {marca_pct}% mais dos lacaios durante a ordem",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "marca_pct": 30
++      },
++      "conta": {
++       "um_marca@1": 0.13,
++       "um_marca@g": 0.05
++      },
++      "novo": true
++     },
++     {
++      "id": "avancar_quedas",
++      "nome": "Quedas prolongam",
++      "texto": "Cada queda durante a ordem a faz durar mais {dura_por_queda_s} s, até {dura_teto_s} s",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "dura_por_queda_s": 0.5,
++       "dura_teto_s": 3
++      },
++      "conta": {
++       "avx@g": 0.45
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "cerco",
++      "nome": "Seguram o ponto",
++      "texto": "Quem está a {provoca_raio_m} m do ponto só ataca lacaio por {provoca_s} s, e o golpe deles pega mais {vizinhos} ao lado, com {vizinho_parte:%}",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "provoca_raio_m": 4,
++       "provoca_s": 3,
++       "vizinhos": 2,
++       "vizinho_parte": 0.4
++      },
++      "conta": {
++       "um_isca": 3,
++       "um_alvos@g": 0.29
++      },
++      "novo": true
++     },
++     {
++      "id": "carga",
++      "nome": "Primeiro golpe pesado",
++      "texto": "O 1º golpe de cada lacaio vale {primeiro_golpe_vezes} vezes e faz tropeçar; a ordem dura {dura_vezes:-%} menos",
++      "simbolo": "espada",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "primeiro_golpe_vezes": 2.5,
++       "tropeca": true,
++       "dura_vezes": 0.6
++      },
++      "conta": {
++       "lac": 0.24
++      },
++      "novo": false
++     },
++     {
++      "id": "roda",
++      "nome": "Fazem uma roda",
++      "texto": "Voltam e cercam você por {dura_s} s: {roda_reducao_pct}% menos dano recebido, e quem entra fica lento. O bônus da ordem cai {dano_pct_vezes:-%}",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "volta": true,
++       "dura_s": 3,
++       "roda_reducao_pct": 50,
++       "dano_pct_vezes": 0.7
++      },
++      "conta": {
++       "um_lento": 5,
++       "evita": 3,
++       "mortos": 0.04
++      },
++      "novo": false
++     }
++    ]
++   },
++   "diz": "O exército corre ao ponto e bate {dano_pct}% mais forte por {dura_s} s"
++  },
++  "cortejo": {
++   "nome": "Cortejo",
++   "grupo": "exercito",
++   "tipo": "habilidade",
++   "simbolo": "ic_cortejo",
++   "etiquetas": [
++    "exército"
++   ],
++   "funcoes": [
++    "comanda"
++   ],
++   "gratis": false,
++   "graus": {
++    "extra_dura_s": [
++     12,
++     14,
++     16,
++     18,
++     20,
++     22,
++     24
++    ],
++    "vida_pct": [
++     0,
++     10,
++     20,
++     30,
++     40,
++     50,
++     60
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "cortejo_longe",
++      "nome": "Chama de mais longe",
++      "texto": "Ergue corpos {raio_mais} m mais longe, e mais {extras_mais} passam do limite",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "raio_mais": 3,
++       "extras_mais": 2
++      },
++      "conta": {
++       "mortos@g": 0.22,
++       "mortos@1": 0.04,
++       "evita@g": 1.5
++      },
++      "novo": true
++     },
++     {
++      "id": "cortejo_barato",
++      "nome": "Custa menos",
++      "texto": "Custa {mana_mais:-} de mana a menos",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana_mais": -25
++      },
++      "conta": {
++       "cm": -25
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "cortejo_dura",
++      "nome": "Os a mais ficam",
++      "texto": "Os que passam do limite duram {extra_dura_mais} s a mais",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "exército"
++      ],
++      "muda": {
++       "extra_dura_mais": 8
++      },
++      "conta": {
++       "mortos": 0.07
++      },
++      "novo": true
++     },
++     {
++      "id": "cortejo_escudo",
++      "nome": "Erguer dá escudo",
++      "texto": "Cada corpo erguido dá escudo de {escudo_por_corpo_pct}% da vida por {por_s} s, até {escudo_teto_pct}%",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "escudo_por_corpo_pct": 4,
++       "por_s": 8,
++       "escudo_teto_pct": 16
++      },
++      "conta": {
++       "um_escudo": 0.35
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "cortejo_curto",
++      "nome": "Volta depressa",
++      "texto": "Recarga {recarga_vezes:-%} menor, mas ergue no máximo {corpos_maximos}",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "exército",
++       "defesa"
++      ],
++      "muda": {
++       "recarga_vezes": 0.55,
++       "corpos_maximos": 2
++      },
++      "conta": {
++       "mortos": 0.09,
++       "evita": 2
++      },
++      "novo": false
++     },
++     {
++      "id": "cortejo_de_guerra",
++      "nome": "Grito de guerra",
++      "texto": "Todo o exército bate {lacaio_dano_pct}% mais por {por_s} s",
++      "simbolo": "espada",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "lacaio_dano_pct": 40,
++       "por_s": 8
++      },
++      "conta": {
++       "um_animo": 0.14
++      },
++      "novo": false
++     },
++     {
++      "id": "despedida",
++      "nome": "Vão-se com estrondo",
++      "texto": "Os que passam do limite correm e estouram no fim, com {no_fim_estoura.dano_parte:%} do Estalar",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "exército",
++       "grupo"
++      ],
++      "muda": {
++       "no_fim_estoura": {
++        "dano_parte": 0.5,
++        "corre_s": 1.5,
++        "corre_vezes": 1.6
++       }
++      },
++      "conta": {
++       "hab@14": 0.035,
++       "hab@24": 0.05,
++       "hab@40": 0.06
++      },
++      "novo": false
++     }
++    ]
++   },
++   "diz": "Ergue todos os corpos a até 7 m; os que passam do limite duram {extra_dura_s} s"
++  },
++  "estalar": {
++   "nome": "Estalar ossos",
++   "grupo": "corpos",
++   "tipo": "habilidade",
++   "simbolo": "ic_estalar",
++   "etiquetas": [
++    "grupo"
++   ],
++   "funcoes": [
++    "limpa"
++   ],
++   "gratis": false,
++   "graus": {
++    "dano": [
++     12.5,
++     13.5,
++     14.5,
++     15.5,
++     16.5,
++     17.5,
++     18.5
++    ],
++    "raio": [
++     3,
++     3.08,
++     3.16,
++     3.24,
++     3.32,
++     3.4,
++     3.48
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "estouro_largo",
++      "nome": "Alcança mais longe",
++      "texto": "O estouro é {raio_vezes:+%} mais largo, e mais {cheia_mais} pessoa leva o dano todo",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "raio_vezes": 1.1,
++       "cheia_mais": 1
++      },
++      "conta": {},
++      "novo": false
++     },
++     {
++      "id": "estouro_seco",
++      "nome": "Mais forte no centro",
++      "texto": "Quem está a até {centro_m} m do corpo leva {centro_dano_vezes:+%}",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "centro_m": 1.5,
++       "centro_dano_vezes": 1.3
++      },
++      "conta": {
++       "h:estalar@1": 0.3
++      },
++      "novo": false
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "estalar_corpo",
++      "nome": "Estoura e se ergue",
++      "texto": "A cada {a_cada_s} s, o corpo que estoura também se ergue como lacaio, se houver lugar",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército"
++      ],
++      "muda": {
++       "ergue_a_cada_s": 10,
++       "a_cada_s": 10
++      },
++      "conta": {
++       "mortos": 0.09
++      },
++      "novo": true
++     },
++     {
++      "id": "estalar_mana",
++      "nome": "Grupo dá mana",
++      "texto": "Pegar {pegou} ou mais dá {mana} de mana",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana",
++       "grupo"
++      ],
++      "muda": {
++       "pegou": 3,
++       "mana": 9
++      },
++      "conta": {
++       "mana_s@g": 2.2
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "estouro_que_prende",
++      "nome": "Atordoa",
++      "texto": "Atordoamento por {prende_s} s, com {dano_vezes:-%} menos dano",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa",
++       "grupo"
++      ],
++      "muda": {
++       "dano_vezes": 0.75,
++       "prende_s": 1.5
++      },
++      "conta": {
++       "h:estalar": -0.25,
++       "trava@g": 0.16,
++       "evita_t@g": 4
++      },
++      "novo": false,
++      "produz": [
++       "atordoamento"
++      ]
++     },
++     {
++      "id": "estouro_duplo",
++      "nome": "Estoura duas vezes",
++      "texto": "Dois estouros de {dano_vezes:%} do dano, com {segundo_em_s} s entre eles",
++      "simbolo": "troca",
++      "etiquetas": [
++       "um alvo",
++       "grupo"
++      ],
++      "muda": {
++       "dano_vezes": 0.74,
++       "segundo_em_s": 0.6
++      },
++      "conta": {
++       "h:estalar@1": 0.48,
++       "h:estalar@g": 0.1
++      },
++      "novo": true
++     },
++     {
++      "id": "estouro_de_brasa",
++      "nome": "Vira fogo",
++      "texto": "Vira fogo, e todos os que ele pega ficam com Queimadura",
++      "simbolo": "fogo",
++      "etiquetas": [
++       "fogo",
++       "grupo"
++      ],
++      "muda": {
++       "elemento": "fogo"
++      },
++      "conta": {
++       "el": "fogo"
++      },
++      "novo": true,
++      "produz": [
++       "queimadura"
++      ]
++     }
++    ]
++   },
++   "diz": "Um corpo no chão estoura: {dano} de dano em {raio} m. Gasta o corpo, e nenhuma mana"
++  },
++  "cova_antiga": {
++   "nome": "Cova antiga",
++   "grupo": "corpos",
++   "tipo": "habilidade",
++   "simbolo": "ic_cova",
++   "etiquetas": [
++    "junta",
++    "grupo"
++   ],
++   "funcoes": [
++    "junta"
++   ],
++   "gratis": false,
++   "graus": {
++    "puxa_m": [
++     3.5,
++     3.75,
++     4,
++     4.25,
++     4.5,
++     4.75,
++     5
++    ],
++    "forca_pct": [
++     0,
++     10,
++     20,
++     30,
++     40,
++     50,
++     60
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "cova_cede",
++      "nome": "A terra cede",
++      "texto": "Quem foi puxado leva {marca_pct}% mais dano do Estalar e da Principal por {por_s} s",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "junta",
++       "grupo"
++      ],
++      "muda": {
++       "marca_pct": 20,
++       "por_s": 4
++      },
++      "conta": {
++       "h:estalar@g": 0.05,
++       "h:estilhaco@g": 0.05,
++       "h:corrente@g": 0.05,
++       "h:estalar@1": 0.08,
++       "h:estilhaco@1": 0.08,
++       "h:corrente@1": 0.08
++      },
++      "novo": true
++     },
++     {
++      "id": "cova_lama",
++      "nome": "Terra mole",
++      "texto": "Quem foi puxado fica {lentidao_pct}% mais lento por {lentidao_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "lentidao_pct": 40,
++       "lentidao_s": 3
++      },
++      "conta": {
++       "um_lento": 5
++      },
++      "novo": true,
++      "produz": [
++       "lentidao"
++      ]
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "cova_depressa",
++      "nome": "Num instante",
++      "texto": "O gesto leva metade do tempo, e a recarga é {recarga_mais:-} s menor",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "gesto_vezes": 0.5,
++       "recarga_mais": -2
++      },
++      "conta": {
++       "cr": -0.14,
++       "tg": 0.5
++      },
++      "novo": true
++     },
++     {
++      "id": "cova_longe",
++      "nome": "Puxa de mais longe",
++      "texto": "Puxa de {puxa_mais} m mais longe",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "junta",
++       "grupo"
++      ],
++      "muda": {
++       "puxa_mais": 1.5
++      },
++      "conta": {},
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "cova_de_dois",
++      "nome": "Puxa duas vezes",
++      "texto": "{outra_em_s} s depois puxa outra vez e deixa mais um corpo; a recarga sobe {recarga_vezes:+%}",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "junta",
++       "grupo"
++      ],
++      "muda": {
++       "outra_em_s": 2,
++       "corpos": 2,
++       "recarga_vezes": 1.2
++      },
++      "conta": {
++       "corpos": 0.03,
++       "dois": 1,
++       "cr": 0.2
++      },
++      "novo": true
++     },
++     {
++      "id": "cova_que_ergue",
++      "nome": "Levanta sozinho",
++      "texto": "O corpo se ergue em {ergue_em_s} s, com a vida cheia, mesmo com o exército cheio, por {fora_do_limite_s} s",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "ergue_em_s": 2,
++       "fora_do_limite_s": 10
++      },
++      "conta": {
++       "mortos": 0.13
++      },
++      "novo": true
++     },
++     {
++      "id": "cova_que_prende",
++      "nome": "Caem dentro",
++      "texto": "Quem foi puxado cai dentro: Atordoamento por {prende_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa",
++       "junta"
++      ],
++      "muda": {
++       "prende_s": 1.5
++      },
++      "conta": {
++       "trava@g": 0.1,
++       "evita_t@g": 4
++      },
++      "novo": false,
++      "produz": [
++       "atordoamento"
++      ]
++     }
++    ]
++   },
++   "diz": "Puxa para uma cova, a até 6 m, quem está a {puxa_m} m dela, e deixa um corpo"
++  },
++  "sopro": {
++   "nome": "Sopro frio",
++   "grupo": "frio_e_brasa",
++   "tipo": "habilidade",
++   "simbolo": "ic_sopro",
++   "etiquetas": [
++    "frio",
++    "grupo",
++    "defesa"
++   ],
++   "funcoes": [
++    "defende"
++   ],
++   "gratis": false,
++   "graus": {
++    "dano": [
++     22,
++     26,
++     30,
++     34,
++     38,
++     42,
++     46
++    ],
++    "lentidao_pct": [
++     30,
++     35,
++     40,
++     45,
++     50,
++     55,
++     60
++    ],
++    "lentidao_s": [
++     3,
++     3,
++     3,
++     3,
++     3,
++     3,
++     3
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "sopro_alcance",
++      "nome": "Chega mais longe",
++      "texto": "O sopro chega {alcance_mais} m mais longe",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "alcance_mais": 2
++      },
++      "conta": {},
++      "novo": true
++     },
++     {
++      "id": "sopro_de_perto",
++      "nome": "Mais forte de perto",
++      "texto": "Quem está a até {perto_m} m leva {perto_dano_vezes:+%}",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "perto_m": 2.5,
++       "perto_dano_vezes": 1.35
++      },
++      "conta": {
++       "h:sopro@1": 0.28
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "sopro_efeito",
++      "nome": "O efeito fica mais",
++      "texto": "Lentidão mais {lentidao_mais_s} s, gelo mais {prende_mais_s} s, Queimadura {queimadura_pct}% mais forte",
++      "simbolo": "relogio",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "lentidao_mais_s": 2,
++       "prende_mais_s": 0.4,
++       "queimadura_pct": 40
++      },
++      "conta": {
++       "um_lento": 6,
++       "trava@g": 0.04
++      },
++      "novo": true
++     },
++     {
++      "id": "sopro_que_colhe",
++      "nome": "Corpos dão mana",
++      "texto": "Cada corpo no sopro se desfaz e dá {corpo_vira_mana} de mana",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "corpo_vira_mana": 10
++      },
++      "conta": {
++       "mana_s": 1.1,
++       "mana_s@g": 0.8
++      },
++      "novo": false,
++      "aproveita": [
++       "corpo"
++      ]
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "geada",
++      "nome": "Congela na hora",
++      "texto": "Congelamento por {prende_s} s em vez de Lentidão",
++      "simbolo": "gelo",
++      "etiquetas": [
++       "frio",
++       "defesa"
++      ],
++      "muda": {
++       "prende_s": 1.2,
++       "lentidao_vezes": 0.0
++      },
++      "conta": {
++       "trava@g": 0.13,
++       "evita_t@g": 5
++      },
++      "novo": false,
++      "produz": [
++       "congelamento"
++      ]
++     },
++     {
++      "id": "sopro_longo",
++      "nome": "Vira uma faixa",
++      "texto": "Faixa reta de {alcance} m, com {dano_vezes:+%} de dano",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "frio",
++       "grupo"
++      ],
++      "muda": {
++       "alcance": 8.0,
++       "cone": 0.9,
++       "dano_vezes": 1.3
++      },
++      "conta": {
++       "h:sopro@1": 0.15
++      },
++      "novo": false
++     },
++     {
++      "id": "sopro_de_brasa",
++      "nome": "Vira fogo",
++      "texto": "Vira fogo: {dano_vezes:+%} de dano e Queimadura. Já não atrasa",
++      "simbolo": "fogo",
++      "etiquetas": [
++       "fogo",
++       "um alvo"
++      ],
++      "muda": {
++       "elemento": "fogo",
++       "dano_vezes": 1.35,
++       "lentidao_vezes": 0.0
++      },
++      "conta": {
++       "el": "fogo",
++       "h:sopro": 0.35
++      },
++      "novo": true,
++      "produz": [
++       "queimadura"
++      ]
++     }
++    ]
++   },
++   "diz": "Um cone de 5 m: {dano} de frio e {lentidao_pct}% de Lentidão por {lentidao_s} s. Quem já está lento congela"
++  },
++  "vela_posta": {
++   "nome": "Vela posta",
++   "grupo": "frio_e_brasa",
++   "tipo": "habilidade",
++   "simbolo": "ic_vela",
++   "etiquetas": [
++    "fogo",
++    "um alvo"
++   ],
++   "funcoes": [
++    "enche"
++   ],
++   "gratis": false,
++   "graus": {
++    "dano": [
++     7,
++     7.5,
++     8,
++     8.5,
++     9,
++     9.5,
++     10
++    ],
++    "dura_s": [
++     8,
++     8.5,
++     9,
++     9.5,
++     10,
++     10.5,
++     11
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "vela_longe",
++      "nome": "Atira mais longe",
++      "texto": "Atira {raio_m_mais} m mais longe, e {dano_vezes:+%} de dano",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "raio_m_mais": 3,
++       "dano_vezes": 1.1
++      },
++      "conta": {
++       "h:vela_posta": 0.18
++      },
++      "novo": true
++     },
++     {
++      "id": "vela_acende",
++      "nome": "Queima ao cravar",
++      "texto": "Ao cravar, {ao_cravar_vezes} vezes o dano dela em todos a até {ao_cravar_m} m",
++      "simbolo": "fogo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "ao_cravar_vezes": 1.0,
++       "ao_cravar_m": 2.5
++      },
++      "conta": {},
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "vela_que_cai",
++      "nome": "Tomba no fim",
++      "texto": "Quando acaba, tomba: {tomba.dano} de dano a até {tomba.raio_m} m, e o efeito dela",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "tomba": {
++        "dano": 14,
++        "raio_m": 3
++       }
++      },
++      "conta": {},
++      "novo": false
++     },
++     {
++      "id": "vela_guarda",
++      "nome": "Luz que protege",
++      "texto": "A até {perto_m} m de uma Vela, você leva {reducao_dano_pct}% menos dano",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "perto_m": 4,
++       "reducao_dano_pct": 8
++      },
++      "conta": {
++       "red": 4
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "vela_de_sete",
++      "nome": "Atira em dobro",
++      "texto": "Atira o dobro das vezes e dura {dura_vezes:-%} menos",
++      "simbolo": "vela",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "a_cada_vezes": 0.5,
++       "dura_vezes": 0.6
++      },
++      "conta": {
++       "h:vela_posta": 0.2
++      },
++      "novo": false
++     },
++     {
++      "id": "vela_que_anda",
++      "nome": "Anda com o exército",
++      "texto": "Vai nas costas do lacaio mais forte, com {dano_vezes:+%} de dano",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "exército",
++       "um alvo"
++      ],
++      "muda": {
++       "presa_em": "lacaio_mais_forte",
++       "dano_vezes": 1.15
++      },
++      "conta": {
++       "h:vela_posta@g": 0.1,
++       "h:vela_posta@1": 0.34
++      },
++      "novo": false
++     },
++     {
++      "id": "vela_de_gelo",
++      "nome": "Vira chama fria",
++      "texto": "Vira frio: atrasa, e congela quem já está lento",
++      "simbolo": "gelo",
++      "etiquetas": [
++       "frio",
++       "defesa"
++      ],
++      "muda": {
++       "elemento": "frio"
++      },
++      "conta": {
++       "el": "frio",
++       "um_lento": 5,
++       "trava@g": 0.06
++      },
++      "novo": true,
++      "produz": [
++       "lentidao",
++       "congelamento"
++      ]
++     }
++    ]
++   },
++   "diz": "Crava uma vela por {dura_s} s: a cada segundo, {dano} de fogo e Queimadura em duas pessoas a até 6 m. Duas velas no máximo"
++  },
++  "apagar": {
++   "nome": "Apagar",
++   "grupo": "frio_e_brasa",
++   "tipo": "habilidade",
++   "simbolo": "ic_apagar",
++   "etiquetas": [
++    "fogo",
++    "grupo",
++    "mana"
++   ],
++   "funcoes": [
++    "enche"
++   ],
++   "gratis": false,
++   "graus": {
++    "resto_vezes": [
++     1,
++     1.1,
++     1.2,
++     1.3,
++     1.4,
++     1.5,
++     1.6
++    ],
++    "dano": [
++     8,
++     10,
++     12,
++     14,
++     16,
++     18,
++     20
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "apagar_muitos",
++      "nome": "Mais gente, mais dano",
++      "texto": "{por_pessoa_pct}% mais dano por pessoa apagada, até {teto_pct}%",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "por_pessoa_pct": 8,
++       "teto_pct": 40
++      },
++      "conta": {
++       "h:apagar@1": 0.07,
++       "h:apagar@g": 0.38
++      },
++      "novo": true
++     },
++     {
++      "id": "apagar_um",
++      "nome": "Forte num só",
++      "texto": "Se só um arde, fere {so_um_vezes:+%}",
++      "simbolo": "alvo",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "so_um_vezes": 1.7
++      },
++      "conta": {
++       "h:apagar@1": 0.7
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "apagar_mana",
++      "nome": "Devolve mais mana",
++      "texto": "{mana_por_pessoa} de mana por pessoa, até {mana_devolvida_maximo}",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana_por_pessoa": 16,
++       "mana_devolvida_maximo": 60
++      },
++      "conta": {
++       "mana_s@g": 1.8,
++       "mana_s@1": 0.7
++      },
++      "novo": true
++     },
++     {
++      "id": "apagar_fumo",
++      "nome": "Fumo nos olhos",
++      "texto": "Quem se apaga tropeça e fica {lentidao_pct}% mais lento por {lentidao_s} s",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "tropeca": true,
++       "lentidao_pct": 30,
++       "lentidao_s": 2
++      },
++      "conta": {
++       "um_lento": 4,
++       "evita_t@g": 1
++      },
++      "novo": true,
++      "produz": [
++       "lentidao"
++      ]
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "apagar_em_corrente",
++      "nome": "Passa o lume",
++      "texto": "Cada um que se apaga acende um vizinho a até {acende_m} m",
++      "simbolo": "fogo",
++      "etiquetas": [
++       "fogo",
++       "grupo"
++      ],
++      "muda": {
++       "acende_m": 2.5
++      },
++      "conta": {
++       "h:apagar@g": 0.37
++      },
++      "novo": false,
++      "produz": [
++       "queimadura"
++      ]
++     },
++     {
++      "id": "apagar_e_guardar",
++      "nome": "Guarda a força",
++      "texto": "Metade da mana; cada um dá a você +{dano_pct}% de dano e {reducao_dano_pct}% menos dano recebido por {por_s} s, até {pilha} vezes",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "dano_pct": 2,
++       "reducao_dano_pct": 2,
++       "por_s": 6,
++       "pilha": 5,
++       "mana_vezes": 0.5
++      },
++      "conta": {
++       "mais_tudo@g": 0.04,
++       "mais_tudo@1": 0.01,
++       "red@g": 4,
++       "mana_s@g": -1.0,
++       "mana_s@1": -0.3
++      },
++      "novo": false
++     },
++     {
++      "id": "apagar_feridas",
++      "nome": "Cobra as feridas",
++      "texto": "Vale também para o Sangramento: tira de uma vez o que faltava",
++      "simbolo": "lasca",
++      "etiquetas": [
++       "um alvo"
++      ],
++      "muda": {
++       "cobra": [
++        "queimadura",
++        "sangramento"
++       ]
++      },
++      "conta": {
++       "cobra": 1,
++       "h:apagar@1": 0.3
++      },
++      "novo": true,
++      "aproveita": [
++       "sangramento"
++      ]
++     }
++    ]
++   },
++   "diz": "Quem arde a até 9 m perde de uma vez o que faltava arder, vezes {resto_vezes}, mais {dano}, e dá 8 de mana"
++  },
++  "oficio_de_trevas": {
++   "nome": "Ofício de trevas",
++   "grupo": "suprema",
++   "tipo": "suprema",
++   "simbolo": "ic_trevas",
++   "etiquetas": [
++    "fogo",
++    "grupo"
++   ],
++   "funcoes": [
++    "decide"
++   ],
++   "gratis": false,
++   "graus": {
++    "dano": [
++     14,
++     15,
++     16,
++     17,
++     18,
++     19,
++     20
++    ],
++    "ultima.dano": [
++     50,
++     54,
++     58,
++     62,
++     66,
++     70,
++     74
++    ]
++   },
++   "ramos": {
++    "ajuste_1": [
++     {
++      "id": "trevas_largas",
++      "nome": "Velas mais largas",
++      "texto": "Cada vela fere {raio_m_mais} m mais longe, e mais {cheia_mais} pessoa leva o dano todo",
++      "simbolo": "circulo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "raio_m_mais": 1.5,
++       "cheia_mais": 1
++      },
++      "conta": {},
++      "novo": true
++     },
++     {
++      "id": "trevas_guardam",
++      "nome": "A contagem protege",
++      "texto": "Com velas acesas, você leva {reducao_dano_pct}% menos dano",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "reducao_dano_pct": 25
++      },
++      "conta": {
++       "red": 2.5
++      },
++      "novo": true
++     }
++    ],
++    "ajuste_2": [
++     {
++      "id": "trevas_mana",
++      "nome": "Velas dão mana",
++      "texto": "Cada vela que se apaga dá {mana} de mana",
++      "simbolo": "mana",
++      "etiquetas": [
++       "mana"
++      ],
++      "muda": {
++       "mana": 10
++      },
++      "conta": {
++       "mana_s": 1.0
++      },
++      "novo": true
++     },
++     {
++      "id": "trevas_fecho",
++      "nome": "Último estrondo maior",
++      "texto": "A última vela fere {ultima_dano_vezes:+%}",
++      "simbolo": "grupo",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "ultima_dano_vezes": 1.5
++      },
++      "conta": {
++       "ult": 0.2
++      },
++      "novo": true
++     }
++    ],
++    "transformacao": [
++     {
++      "id": "trevas_lentas",
++      "nome": "Dez velas",
++      "texto": "{velas} velas, e não sete, uma por segundo",
++      "simbolo": "vela",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "velas": 10
++      },
++      "conta": {},
++      "novo": false
++     },
++     {
++      "id": "trevas_por_ele",
++      "nome": "Cresce com as quedas",
++      "texto": "Cada queda na contagem soma {ultima_por_queda_pct}% ao último estrondo, até {teto_pct}%",
++      "simbolo": "cranio",
++      "etiquetas": [
++       "grupo"
++      ],
++      "muda": {
++       "ultima_por_queda_pct": 13,
++       "teto_pct": 104
++      },
++      "conta": {},
++      "novo": false
++     },
++     {
++      "id": "trevas_no_livro",
++      "nome": "Somem com você",
++      "texto": "Com velas acesas, quem está a mais de {some_a_m} m não o vê",
++      "simbolo": "defesa",
++      "etiquetas": [
++       "defesa"
++      ],
++      "muda": {
++       "some_a_m": 4.0
++      },
++      "conta": {
++       "evita": 4
++      },
++      "novo": false
++     }
++    ]
++   },
++   "graus_de_peca": 0,
++   "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: {ultima.dano} a 6 m, e Atordoamento"
++  }
++ },
++ "especializacoes": {
++  "voto_procissao": {
++   "nome": "Procissão",
++   "familia": "exercito",
++   "simbolo": "cranio",
++   "etiquetas": [
++    "exército"
++   ],
++   "texto": "O exército se ergue a cada {ergue_a_cada_s} s, e não 3. Lacaios batem {lacaio_dano_pct}% mais, e cada queda deles dá {mana_por_queda_deles} de mana",
++   "custa": "O seu golpe fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
++   "muda": {
++    "ergue_a_cada_s": 1.0,
++    "lacaio_dano_pct": 15,
++    "mana_por_queda_deles": 5,
++    "golpe_menos_pct": 15,
++    "mana_menos_pct": 15
++   },
++   "conta": {
++    "golpe": -0.15,
++    "lac": 0.31,
++    "mana_golpe": -0.15,
++    "evita": 1.5,
++    "mana_s@1": 0.1,
++    "mana_s@14": 1.2,
++    "mana_s@24": 1.6,
++    "mana_s@40": 2.0
++   },
++   "pede": null
++  },
++  "voto_pira": {
++   "nome": "Pira",
++   "familia": "corpo",
++   "simbolo": "fogo",
++   "etiquetas": [
++    "grupo"
++   ],
++   "texto": "O Estalar gasta dois corpos, se houver: o segundo estoura a até {segundo_m} m, com {segundo_vezes:%} da força",
++   "custa": "O exército para de se erguer com {contas_ate} de pé, e o seu golpe enche {mana_menos_pct}% menos mana",
++   "muda": {
++    "segundo_vezes": 0.3,
++    "segundo_m": 4,
++    "contas_ate": 4,
++    "mana_menos_pct": 10
++   },
++   "conta": {
++    "lac": -0.14,
++    "mana_golpe": -0.1,
++    "pira": 1
++   },
++   "pede": "estalar"
++  },
++  "voto_mao_fria": {
++   "nome": "Mão Fria",
++   "familia": "mao",
++   "simbolo": "gelo",
++   "etiquetas": [
++    "frio"
++   ],
++   "texto": "O golpe sai de longe, é de frio e atravessa {atravessa} pessoas",
++   "custa": "Fere {golpe_menos_pct}% menos e enche {mana_menos_pct}% menos mana",
++   "muda": {
++    "elemento": "frio",
++    "atravessa": 3,
++    "golpe_menos_pct": 15,
++    "mana_menos_pct": 15
++   },
++   "conta": {
++    "golpe@g": 0.05,
++    "golpe@1": -0.06,
++    "mana_golpe": -0.15,
++    "evita": 3
++   },
++   "pede": null
++  }
++ }
++}
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/arvores_de_piloto.json b/jogos/vilar-do-ermo/livro/dados/necromante/arvores_de_piloto.json
+new file mode 100644
+index 0000000..8f68558
+--- /dev/null
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/arvores_de_piloto.json
+@@ -0,0 +1,213 @@
++{
++ "_leia": "Quatro árvores bem diferentes, só para os pilotos medirem. NUNCA à vista do jogador: nenhuma tela, sugestão, dica ou nome do jogo lê este arquivo. ordem = um ponto de cada vez, na ordem em que o nível os dá: id de habilidade = aprender; id+ = um grau; id de escolha = essa escolha. Serve em qualquer nível: gasta-se até onde os pontos chegarem. especializacoes = a 1ª no nível 5, a 2ª no 10. barra = os espaços; até ao nível 5 só os que já se aprenderam, três no máximo. como = as regras com que o piloto joga.",
++ "itens": {
++  "manda": {
++   "resumo": "Fica atrás dos mortos: ordem, reforço, marca no maior.",
++   "como": "Fica a 5 m do alvo, atrás do exército. Avançar mirado no maior sempre que está pronto. Cortejo quando há 3 corpos ou faltam 2 lacaios. Estilhaço só com a mana acima de 60%.",
++   "arma": {
++    "tipo": "cajado",
++    "elemento": "fogo"
++   },
++   "barra": [
++    "avancar",
++    "estilhaco",
++    "cortejo",
++    "apagar"
++   ],
++   "especializacoes": [
++    "voto_procissao",
++    "voto_mao_fria"
++   ],
++   "ordem": [
++    "avancar",
++    "cortejo",
++    "avancar_dura",
++    "golpe_forte",
++    "apagar",
++    "oficio_de_trevas",
++    "mortos_depressa",
++    "avancar_marca",
++    "erguer_teimosos",
++    "carga",
++    "cortejo_dura",
++    "cortejo_de_guerra",
++    "apagar_um",
++    "apagar_feridas",
++    "avancar+",
++    "avancar+",
++    "avancar+",
++    "avancar+",
++    "erguer+",
++    "erguer+",
++    "erguer+",
++    "erguer+",
++    "erguer_junto",
++    "golpe_que_abre",
++    "trevas_mana",
++    "trevas_guardam",
++    "trevas_lentas",
++    "golpe_critico",
++    "cortejo+",
++    "cortejo+",
++    "apagar_mana",
++    "apagar+"
++   ]
++  },
++  "estoura": {
++   "resumo": "Junta o grupo e estoura os corpos no meio.",
++   "como": "Cova no monte com mais gente. Estalar em todo corpo com 3 pessoas perto. Sopro no grupo juntado. Estilhaço em fila com a mana que sobra. Bate para encher.",
++   "arma": {
++    "tipo": "pa",
++    "elemento": null
++   },
++   "barra": [
++    "estilhaco",
++    "estalar",
++    "cova_antiga",
++    "sopro"
++   ],
++   "especializacoes": [
++    "voto_pira",
++    "voto_mao_fria"
++   ],
++   "ordem": [
++    "estilhaco_que_volta",
++    "estalar",
++    "cova_antiga",
++    "sopro",
++    "estouro_largo",
++    "oficio_de_trevas",
++    "cova_longe",
++    "estouro_duplo",
++    "cova_de_dois",
++    "estalar_mana",
++    "estilhaco_em_leque",
++    "sopro_longo",
++    "estilhaco_barato",
++    "golpe_que_ceifa",
++    "estalar+",
++    "estalar+",
++    "estalar+",
++    "estalar+",
++    "sopro_alcance",
++    "sopro_que_colhe",
++    "estilhaco+",
++    "estilhaco+",
++    "estilhaco+",
++    "estilhaco+",
++    "golpe_mana",
++    "golpe_critico",
++    "cova_cede",
++    "cova_antiga+",
++    "cova_antiga+",
++    "trevas_fecho",
++    "trevas_por_ele",
++    "cova_antiga+"
++   ]
++  },
++  "queima": {
++   "resumo": "Acende todos com velas, raio e estouros, e cobra tudo no Apagar.",
++   "como": "Vela onde o grupo vai passar, uma sempre acesa. Corrente em quem está espalhado. Estalar para acender os outros. Apagar só com 3 ou mais a arder, ou no maior.",
++   "arma": {
++    "tipo": "tenebrario",
++    "elemento": "fogo"
++   },
++   "barra": [
++    "corrente",
++    "vela_posta",
++    "apagar",
++    "estalar"
++   ],
++   "especializacoes": [
++    "voto_pira",
++    "voto_procissao"
++   ],
++   "ordem": [
++    "corrente",
++    "estalar",
++    "vela_posta",
++    "apagar",
++    "corrente_longa",
++    "oficio_de_trevas",
++    "vela_que_cai",
++    "estouro_de_brasa",
++    "apagar_mana",
++    "apagar_em_corrente",
++    "vela_de_sete",
++    "corrente_no_osso",
++    "corrente_barata",
++    "mortos_de_brasa",
++    "apagar_muitos",
++    "vela_acende",
++    "vela_posta+",
++    "vela_posta+",
++    "vela_posta+",
++    "vela_posta+",
++    "apagar+",
++    "apagar+",
++    "apagar+",
++    "apagar+",
++    "corrente+",
++    "corrente+",
++    "corrente+",
++    "estouro_seco",
++    "estalar_mana",
++    "trevas_largas",
++    "trevas_fecho",
++    "trevas_por_ele"
++   ]
++  },
++  "aguenta": {
++   "resumo": "Luta no meio, dentro da roda dos seus: prende, encolhe a pancada e não cai.",
++   "como": "Entra no meio. Roda quando 4 ou mais o cercam. Sopro quando a vida desce de 70%. Cova para prender quem atira de longe. Corrente com 4 pessoas perto, para o escudo. Bate sempre.",
++   "arma": {
++    "tipo": "pa",
++    "elemento": "frio"
++   },
++   "barra": [
++    "avancar",
++    "corrente",
++    "cova_antiga",
++    "sopro"
++   ],
++   "especializacoes": [
++    "voto_mao_fria",
++    "voto_procissao"
++   ],
++   "ordem": [
++    "corrente",
++    "avancar",
++    "cova_antiga",
++    "sopro",
++    "golpe_protege",
++    "oficio_de_trevas",
++    "corrente_que_volta",
++    "roda",
++    "cova_que_prende",
++    "geada",
++    "sopro_efeito",
++    "trevas_guardam",
++    "trevas_no_livro",
++    "cova_lama",
++    "erguer_junto",
++    "avancar_protege",
++    "golpe_que_manda",
++    "mortos_de_gelo",
++    "corrente_nos_pes",
++    "erguer+",
++    "erguer+",
++    "erguer+",
++    "erguer+",
++    "sopro+",
++    "sopro+",
++    "sopro+",
++    "sopro+",
++    "corrente_longa",
++    "sopro_alcance",
++    "cova_longe",
++    "erguer_teimosos",
++    "avancar_quedas"
++   ]
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/habilidades.json b/jogos/vilar-do-ermo/livro/dados/necromante/habilidades.json
+index 1c94db2..596bf47 100644
+--- a/jogos/vilar-do-ermo/livro/dados/necromante/habilidades.json
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/habilidades.json
+@@ -23,7 +23,7 @@
+   "cinza_nos_olhos": {"nome": "Cinza nos olhos", "escola": "brasa", "leva": 8, "estado": "desenhado", "elemento": "fogo", "papel": ["enfraquece"], "texto": "Um cone de 4 m de cinza: Fraqueza, e por 2 a 3 s cada um bate em quem estiver mais perto, seja quem for. Chefe leva só a Fraqueza", "na_mao": "Virá-los uns contra os outros e recuar", "produz": ["fraqueza"], "aproveita": ["atordoamento"], "animacao": "breath", "custo": ["efeito"], "mana": 20, "recarga_s": 14.0, "alcance_m": 4.0, "cone": 0.6, "por_grau": {"dura_s": [2.0, 2.5, 3.0]}, "efeito_s": 0.5, "letras": {"cinza_que_espalha": {"nome": "Cinza que espalha", "leva": 8, "texto": "Quando passa, pega em mais 2 vizinhos por metade do tempo", "muda": {"passa_a": 2, "dura_vezes": 0.5}, "conta": {"evita_t@g": 4}}, "cinza_acesa": {"nome": "Cinza acesa", "leva": 8, "texto": "Também dá Queimadura; dura 30% menos", "muda": {"estado": "queimadura", "dura_vezes": 0.7}, "produz": ["queimadura"], "conta": {"est": 0.06}}, "cinza_de_susto": {"nome": "Cinza de susto", "leva": 8, "texto": "Em vez de se baterem, fogem: Medo por 2 s", "muda": {"estado": "medo"}, "produz": ["medo"], "conta": {"evita_t@g": 4, "extra_hab@g": -12}}}, "conta": {"evita_t@g": 13, "um_fraqueza": 6, "extra_hab@g": 16, "extra_hab@1": 2}},
+   "mortalha": {"nome": "Mortalha", "escola": "ladainha", "leva": 4, "estado": "desenhado", "elemento": "osso", "papel": ["protege"], "texto": "Por 2,5 a 3,5 s, o golpe que ia nele vai para o lacaio mais perto, e os estados também", "na_mao": "A janela para ficar no meio deles", "produz": [], "aproveita": ["lacaio"], "animacao": "shroud", "custo": ["efeito"], "mana": 20, "muda_no_rpg": {"nivel": 6, "ritmo": 1.4}, "letras": {"linho_repartido": {"nome": "Linho repartido", "leva": 4, "texto": "Ele e os lacaios levam 40% menos; nada passa para o lacaio, e por isso vale também sem nenhum", "muda": {"todos_reducao_pct": 40, "nao_passa": true}, "conta": {"guarda": -6, "lac": 0.04}}, "linho_curto": {"nome": "Linho curto", "leva": 4, "texto": "Recarga 40% menor, dura metade", "muda": {"recarga_vezes": 0.6, "dura_vezes": 0.5}, "conta": {"guarda": 3}}, "linho_que_gela": {"nome": "Linho que gela", "leva": 4, "texto": "Quem bate nele fica com Lentidão por 1,5 s", "muda": {"quem_bate_fica_lento_s": 1.5}, "produz": ["lentidao"], "conta": {"um_lento": 3}}}, "conta": {"guarda": 14}, "recarga_s": 26.0, "por_grau": {"dura_s": [2.5, 3.0, 3.5]}},
+   "alcunha": {"nome": "Alcunha", "escola": "ladainha", "leva": 3, "estado": "desenhado", "elemento": "osso", "papel": ["marca"], "texto": "Escreve a alcunha de uma pessoa a até 10 m: Vulnerável por 4 a 6 s. Se cai, levanta-se sozinha, de graça", "na_mao": "Escolher quem importa: capataz, rezadeira, chefe", "produz": ["vulneravel", "lacaio"], "aproveita": [], "animacao": "order", "custo": ["efeito"], "mana": 10, "recarga_s": 9.0, "alcance_m": 10.0, "por_grau": {"dura_s": [4.0, 5.0, 6.0]}, "efeito_s": 0.35, "letras": {"alcunha_da_casa": {"nome": "Alcunha da casa", "leva": 3, "texto": "Se cai, a marca passa ao vizinho mais perto, com o tempo que falta", "muda": {"passa_m": 6.0}, "conta": {"vuln@g": 0.12}}, "alcunha_gritada": {"nome": "Dita alto", "leva": 3, "texto": "Todos os lacaios correm para ela, e a pessoa tropeça", "muda": {"chama_lacaios": true, "tropeca": true}, "conta": {"lac": 0.06}}, "alcunha_riscada": {"nome": "Riscada", "leva": 3, "texto": "Vulnerável a 40%, e não a 20, mas só por 3 s", "muda": {"vulneravel_pct": 40, "dura_s": 3.0}, "conta": {"vuln@1": -0.32, "vuln@g": -0.1, "mais_tudo@1": 0.06}}}, "conta": {"vuln@1": 0.45, "vuln@g": 0.22}},
+-  "corrente": {"nome": "Corrente do livro", "escola": "ladainha", "leva": 3, "estado": "desenhado", "elemento": "raio", "papel": ["fere"], "texto": "A corrente estala: 16 a 23 de raio em quem está à frente, e salta para mais 2 a 4 pessoas, a até 4 m uma da outra. Paralisia em todas", "na_mao": "Procurar gente espalhada em fila, e água", "produz": ["paralisia"], "aproveita": ["molhado"], "animacao": "attack_blade", "custo": ["efeito"], "mana": 20, "recarga_s": 6.0, "alcance_m": 5.0, "salto_m": 4.0, "perde_por_salto": 0.15, "por_grau": {"dano": [16, 19, 23], "saltos": [2, 3, 4]}, "efeito_s": 0.3, "letras": {"corrente_que_volta": {"nome": "Volta à mão", "leva": 3, "texto": "O último salto acaba nele: 5 de mana por pessoa", "muda": {"mana_por_pessoa": 5}, "conta": {"mana_s": 1.4}}, "corrente_presa": {"nome": "Dois elos", "leva": 3, "texto": "Prende duas pessoas uma à outra por 4 s: enquanto estão a até 3 m, o raio passa entre elas a cada segundo", "muda": {"liga": 2, "por_s": 4.0, "raio_m": 3.0, "parte": 0.4}, "conta": {"h:corrente@g": 0.35}}, "corrente_no_osso": {"nome": "Pelo osso", "leva": 3, "texto": "O raio também salta pelos lacaios, sem os ferir, e chega ao dobro da distância", "muda": {"por_lacaio": true, "alcance_vezes": 2.0, "saltos_mais": 1}, "conta": {"h:corrente@g": 0.25}}}},
++  "corrente": {"nome": "Corrente do livro", "escola": "ladainha", "leva": 3, "estado": "desenhado", "elemento": "raio", "papel": ["fere"], "texto": "Um raio em quem está à frente, a até 6 m, que salta para mais 3 pessoas a até 4 m uma da outra: 1,3 a 1,9 vezes o dano base, e perde 20% a cada salto. A segunda Principal: sem recarga, enquanto houver mana", "na_mao": "Encher com o golpe e gastar aqui, sem alinhar ninguém", "produz": [], "aproveita": ["molhado"], "animacao": "attack_blade", "custo": ["efeito"], "mana": 25, "alcance_m": 6.0, "salto_m": 4.0, "perde_por_salto": 0.2, "por_grau": {"dano_vezes": [1.3, 1.6, 1.9]}, "efeito_s": 0.3, "letras": {"corrente_que_volta": {"nome": "Volta à mão", "leva": 3, "texto": "O último salto acaba em você: escudo de 2% da vida por pessoa, por 4 s", "muda": {"escudo_por_pessoa_pct": 2, "por_s": 4}, "conta": {"escudo_pct_s": 0.45}}, "corrente_no_osso": {"nome": "Pelo osso", "leva": 3, "texto": "Salta também pelos lacaios, sem os ferir: alcança 1,5 vezes mais longe e pega mais 2", "muda": {"por_lacaio": true, "salto_vezes": 1.5, "saltos_mais": 2}, "conta": {"h:corrente@g": 0.25}}, "corrente_presa": {"nome": "Morde o mesmo", "leva": 3, "texto": "Sem mais ninguém perto, cada salto que sobra volta à mesma pessoa, com 20% da força", "muda": {"repete_vezes": 0.2}, "conta": {"h:corrente@1": 0.4, "h:corrente@g": 0.02}}}, "saltos": 3, "principal": true},
+   "calar": {"nome": "Calar", "escola": "ladainha", "leva": 8, "estado": "desenhado", "elemento": "osso", "papel": ["interrompe", "protege"], "texto": "Num anel de 7 m, ninguém fala: corta reza, ordem, chamado e mira, ninguém volta a chamar por 3 a 5 s, e os fracos fogem: Medo", "na_mao": "Guardar para o momento em que eles pedem socorro", "produz": ["medo"], "aproveita": ["paralisia"], "animacao": "burst", "custo": ["efeito"], "mana": 15, "recarga_s": 16.0, "raio_m": 7.0, "por_grau": {"dura_s": [3.0, 4.0, 5.0]}, "medo_ate_vida": 40, "efeito_s": 0.45, "letras": {"calar_de_medo": {"nome": "De medo", "leva": 8, "texto": "O Medo pega em todos, menos em chefe", "muda": {"medo_em_todos": true}, "conta": {"evita_t@g": 3}}, "calar_e_ouvir": {"nome": "Calar e ouvir", "leva": 8, "texto": "Cada voz cortada devolve 10 de mana", "muda": {"mana_por_voz": 10}, "conta": {"mana_s": 0.7}}, "calar_o_ferro": {"nome": "Calar o ferro", "leva": 8, "texto": "Por 4 s, flecha e pedra caem ao chão ao entrar no anel", "muda": {"para_tiros_s": 4.0}, "conta": {"evita": 3}}}, "conta": {"evita_t@g": 5, "evita@1": 2}},
+   "cabido": {"nome": "Cabido", "escola": "mortos", "leva": 5, "estado": "desenhado", "elemento": "osso", "papel": ["manda", "ergue"], "ultimate": true, "momento": "vira a horda", "texto": "Por 8 s os lacaios batem todos no mesmo compasso, a cada 1,3 s, e quem cai volta em 1 s", "ve_e_ouve": "Quarenta vozes, sem corpo, começam a ladainha. Falta uma. As roçadouras sobem e descem juntas", "na_mao": "A fila vira uma máquina: ele só aponta", "produz": ["lacaio"], "aproveita": ["lacaio"], "animacao": "ult_chapter", "custo": ["efeito", "som"], "peso_na_tela": "nada de novo na tela: som e tempo", "dura_s": 8.0, "volta_s": 1.0, "batida_s": 1.3, "letras": {"cabido_em_roda": {"nome": "Cabido em roda", "leva": 5, "texto": "Fazem uma roda fechada em volta dele: ninguém passa", "muda": {"forma": "roda"}, "conta": {"um_isca": 5}}, "cabido_em_marcha": {"nome": "Cabido em marcha", "leva": 5, "texto": "A cada batida andam 1 m para a frente e empurram todos", "muda": {"avanca_m": 1.0}, "conta": {"lac@g": 0.03}}, "cabido_calado": {"nome": "Cabido calado", "leva": 5, "texto": "Dura 4 s, e cada batida vale por duas", "muda": {"dura_s": 4.0, "dano_vezes": 2.0}, "conta": {"lac": 0.02}}}, "conta": {"evita": 1}},
+   "oficio_de_trevas": {"nome": "Ofício de trevas", "escola": "brasa", "leva": 2, "estado": "desenhado", "elemento": "fogo", "papel": ["fere"], "ultimate": true, "momento": "contagem que explode", "texto": "Sete velas acendem-se à volta dele e andam com ele. Apagam-se uma por segundo: 14 de fogo a 3,5 m cada. A última: 50 a 6 m, e Atordoamento", "ve_e_ouve": "O quadro escurece vela a vela, e cada uma dá um baque. Na sétima, silêncio de meio segundo, e o estrondo de livros batidos", "na_mao": "Uma contagem de sete: estar no meio deles quando a última se apaga", "produz": ["queimadura", "atordoamento"], "aproveita": ["queimadura"], "animacao": "ult_tenebrae", "custo": ["efeito", "som"], "peso_na_tela": "7 chamas num só desenho repetido: +2 desenhos", "velas": 7, "a_cada_s": 1.0, "dano": 14, "raio_m": 3.5, "ultima": {"dano": 50, "raio_m": 6.0, "estado": "atordoamento"}, "dura_s": 7.0, "letras": {"trevas_lentas": {"nome": "Trevas lentas", "leva": 2, "texto": "Dez velas, e não sete; a última fere 30% menos", "muda": {"velas": 10, "ultima_vezes": 0.7}, "conta": {"ult@g": 0.15}}, "trevas_por_ele": {"nome": "Uma por irmão", "leva": 2, "texto": "Cada pessoa que cai na contagem soma 12% ao último estrondo, até 72%", "muda": {"ultima_por_queda_pct": 12, "teto_pct": 72}, "conta": {"ult@g": 0.2}}, "trevas_no_livro": {"nome": "Trevas no livro", "leva": 2, "texto": "Só ele fica no escuro: enquanto há velas acesas, os inimigos à distância não o veem", "muda": {"some_a_m": 4.0}, "conta": {"evita": 3}}}},
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/poderes.json b/jogos/vilar-do-ermo/livro/dados/necromante/poderes.json
+index b5cde6e..5e04083 100644
+--- a/jogos/vilar-do-ermo/livro/dados/necromante/poderes.json
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/poderes.json
+@@ -24,7 +24,7 @@
+   "pao_repartido": {"nome": "Pão repartido", "vai_em": "pano", "muda": "corpo_vira_mana", "leva": 3, "estado": "desenhado", "texto": "Cada corpo que vira mana dá aos lacaios 15 a 25% de dano por 6 s", "curto": "Corpo que vira mana fortalece os lacaios", "onde": "Acampamento", "produz": [], "aproveita": ["corpo"], "conta": {"um_animo": 0.07}, "efeito": {"quando": "corpo_virou_mana", "faz": [{"muda": {"campo": "lacaio_dano", "pct": [15, 25], "por_s": 6.0}}]}},
+   "pena_de_garca": {"nome": "Pena de garça", "vai_em": "gume", "muda": "avancar", "leva": 4, "estado": "desenhado", "texto": "Quem o Avançar alcança leva 20 a 35% mais dos lacaios por 5 s", "curto": "A ordem marca quem ela alcança", "onde": "Serra", "produz": [], "aproveita": [], "conta": {"um_marca": 0.14}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "avancar"}, "faz": [{"marca": {"leva_mais_de": "lacaio", "pct": [20, 35], "por_s": 5.0}}]}},
+   "passagem_fechada": {"nome": "Passagem fechada", "vai_em": "pano", "muda": "morte_de_lacaio", "leva": 5, "estado": "desenhado", "texto": "Lacaio que cai dá Lentidão a quem está a 2 m, por 2 a 3 s", "curto": "Lacaio que cai atrasa quem o derrubou", "onde": "Subterrâneos", "produz": ["lentidao"], "aproveita": [], "conta": {"um_lento": 4}, "efeito": {"quando": "lacaio_caiu", "faz": [{"estado": {"qual": "lentidao", "raio": 2.0, "por_s": [2.0, 3.0]}}]}},
+-  "lasca_dobrada": {"nome": "Lasca dobrada", "vai_em": "gume", "muda": "estilhaco", "leva": 6, "estado": "desenhado", "texto": "Um em cada 9 a 7 Estilhaços sai sem gastar mana", "curto": "De tantos em tantos, um tiro de graça", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"h:estilhaco": 0.12}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "estilhaco", "n_somados": [9, 7]}, "faz": [{"proxima_gratis": {"habilidade": "estilhaco"}}]}},
++  "lasca_dobrada": {"nome": "Lasca dobrada", "vai_em": "gume", "muda": "estilhaco", "leva": 6, "estado": "desenhado", "texto": "Um em cada 14 a 11 Estilhaços sai sem gastar mana", "curto": "De tantos em tantos, um tiro de graça", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"h:estilhaco": 0.08}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "estilhaco", "n_somados": [14, 11]}, "faz": [{"proxima_gratis": {"habilidade": "estilhaco"}}]}},
+   "costela_viva": {"nome": "Costela viva", "vai_em": "pano", "muda": "costelas", "leva": 6, "estado": "desenhado", "texto": "Quem encosta nas Costelas fica com Sangramento, e a cerca dura 1 a 2 s a mais", "curto": "A cerca fere quem encosta", "onde": "sorte ou lista do chefe", "produz": ["sangramento"], "aproveita": [], "conta": {"extra_hab@g": 2.0, "evita": 2}, "efeito": {"quando": "sempre", "faz": [{"estado": {"qual": "sangramento", "em": "costelas", "mais_s": [1.0, 2.0]}}]}},
+   "mo_faminta": {"nome": "Mó faminta", "vai_em": "gume", "muda": "mo_de_ossos", "leva": 7, "estado": "desenhado", "texto": "Cada pessoa que a Mó pega faz a roda crescer 10 a 15% e andar mais 1 m, até 4 vezes", "curto": "A roda cresce a cada um que pega", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"h:mo_de_ossos@g": 0.4, "h:mo_de_ossos@1": 0.05}, "efeito": {"quando": "habilidade_acertou", "se": {"habilidade": "mo_de_ossos"}, "faz": [{"muda": {"campo": "mo_raio", "pct": [10, 15]}}], "limite": {"pilha": 4}}},
+   "cova_funda": {"nome": "Cova funda", "vai_em": "pano", "muda": "cova_antiga", "leva": 2, "estado": "desenhado", "texto": "Quem se ergue da Cova antiga é de elite por 10 a 15 s", "curto": "Da cova antiga sai um lacaio de elite", "onde": "sorte ou lista do chefe", "produz": ["lacaio"], "aproveita": [], "conta": {"mortos": 0.08}, "efeito": {"quando": "ergueu", "se": {"com": "cova_antiga"}, "faz": [{"muda": {"campo": "elite", "valor": true, "por_s": [10.0, 15.0]}}]}},
+@@ -41,7 +41,7 @@
+   "compasso_da_ceifa": {"nome": "Compasso da ceifa", "vai_em": "gume", "muda": "ceifa", "leva": 5, "estado": "desenhado", "texto": "O último golpe da sequência dele faz o lacaio mais perto girar, com 40 a 60% da Ceifa", "curto": "A cada sequência, um lacaio gira", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"lac@g": 0.1, "lac@1": 0.05}, "efeito": {"quando": "fim_da_sequencia", "faz": [{"repete": {"de": "ceifa", "por": "lacaio_mais_perto", "parte": [0.4, 0.6]}}], "limite": {"a_cada_s": 1.5}}},
+   "alcunha_dobrada": {"nome": "Alcunha dobrada", "vai_em": "gume", "muda": "alcunha", "leva": 3, "estado": "desenhado", "texto": "Marca também o vizinho mais perto, por 60 a 80% do tempo", "curto": "Marca dois de uma vez", "onde": "sorte ou lista do chefe", "produz": ["vulneravel"], "aproveita": [], "conta": {"vuln@g": 0.18}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "alcunha"}, "faz": [{"estado": {"qual": "vulneravel", "vizinhos": 1, "parte": [0.6, 0.8]}}]}},
+   "livro_fechado": {"nome": "Livro fechado", "vai_em": "pano", "muda": "calar", "leva": 8, "estado": "desenhado", "texto": "Depois de Calar, leva 20 a 30% menos dano por 3 s e não tropeça", "curto": "Calar também protege você", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"red": 4}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "calar"}, "faz": [{"muda": {"campo": "reducao_dano", "soma": [20, 30], "por_s": 3.0}}]}},
+-  "elo_solto": {"nome": "Elo solto", "vai_em": "gume", "muda": "corrente", "leva": 3, "estado": "desenhado", "texto": "O último a levar a Corrente leva outra vez 50 a 80% dela", "curto": "O fim da corrente bate duas vezes", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"h:corrente@g": 0.2, "h:corrente@1": 0.6}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "corrente"}, "faz": [{"repete": {"de": "corrente", "em": "ultimo", "parte": [0.5, 0.8]}}]}},
++  "elo_solto": {"nome": "Elo solto", "vai_em": "gume", "muda": "corrente", "leva": 3, "estado": "desenhado", "texto": "O último a levar a Corrente leva outra vez 30 a 45% dela", "curto": "O fim da corrente bate duas vezes", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"h:corrente@g": 0.08, "h:corrente@1": 0.38}, "efeito": {"quando": "habilidade_valeu", "se": {"habilidade": "corrente"}, "faz": [{"repete": {"de": "corrente", "em": "ultimo", "parte": [0.3, 0.45]}}]}},
+   "terra_solta": {"nome": "Terra solta", "vai_em": "gume", "muda": "pa", "leva": 6, "estado": "desenhado", "texto": "O corpo que a Pá desenterra é atirado 4 m para a frente e fere 30 a 45% de um golpe em 2 m", "curto": "A pá atira o corpo em cima deles", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": ["corpo"], "conta": {"golpe@g": 0.12, "golpe@1": 0.05}, "efeito": {"quando": "desenterrou", "faz": [{"atira": {"corpo_a_m": 4.0, "dano_parte": [0.3, 0.45], "raio": 2.0}}]}, "arma": "pa"},
+   "cera_nova": {"nome": "Cera nova", "vai_em": "gume", "muda": "tenebrario", "leva": 2, "estado": "desenhado", "texto": "Depois de apagar as sete, o Tenebrário recomeça com 2 a 3 velas acesas", "curto": "Recomeça com velas já acesas", "onde": "sorte ou lista do chefe", "produz": [], "aproveita": [], "conta": {"golpe": 0.16}, "efeito": {"quando": "apagou_as_velas", "faz": [{"muda": {"campo": "velas", "valor": [2, 3]}}]}, "arma": "tenebrario"},
+   "fio_de_fora": {"nome": "Fio de fora", "vai_em": "gume", "muda": "gadanha", "leva": 4, "estado": "desenhado", "texto": "Quem leva a ponta da Foice fica com dois Sangramentos, e não um", "curto": "A ponta da foice corta em dobro", "onde": "sorte ou lista do chefe", "produz": ["sangramento"], "aproveita": [], "conta": {"est_golpe": 0.7}, "efeito": {"quando": "golpe_acertou", "se": {"na_ponta": true}, "faz": [{"estado": {"qual": "sangramento", "vezes": 2}}]}, "arma": "gadanha"},
+diff --git a/jogos/vilar-do-ermo/livro/dados/necromante/unicos.json b/jogos/vilar-do-ermo/livro/dados/necromante/unicos.json
+index 6c353fe..1513971 100644
+--- a/jogos/vilar-do-ermo/livro/dados/necromante/unicos.json
++++ b/jogos/vilar-do-ermo/livro/dados/necromante/unicos.json
+@@ -4,12 +4,12 @@
+   "varapau_do_lopo": {"nome": "Varapau do Lopo", "encaixe": "arma", "familia": "baculo", "leva": 4, "estado": "desenhado", "texto": "As habilidades com recarga gastam metade da mana. A outra metade sai dos lacaios: cada 10 pontos tiram 8% da vida do mais inteiro. Sem lacaio, volta o preço todo", "curto": "Metade do preço sai dos lacaios", "historia": "Lopo Eanes, almocreve, deu o nome em troca de pousada. Foi o primeiro a pagar por ele", "na_mao": "Conjurar sem contar mana, e contar lacaios", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"custo": -0.5, "lac": -0.2}, "efeito": {"funcao": "preco_nos_lacaios", "mana_vezes": 0.5, "vida_pct_por_mana": 0.8, "so_com_recarga": true}},
+   "a_quarenta_e_uma": {"nome": "A Quarenta e Uma", "encaixe": "arma", "familia": "pa_de_cova", "leva": 4, "estado": "desenhado", "texto": "Cada corpo serve duas vezes: a segunda, pela metade", "curto": "Cada corpo serve duas vezes", "historia": "A pá que enterrou quarenta e um homens em menos de um inverno. Covas, não chegaram a tantas", "na_mao": "Nunca gastar um corpo de uma vez só", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"um_corpo": 0.12, "h:estalar@g": 0.1}, "efeito": {"funcao": "corpo_duas_vezes", "segunda_parte": 0.5}},
+   "a_do_meio": {"nome": "A do Meio", "encaixe": "arma", "familia": "castical_de_trevas", "leva": 4, "estado": "desenhado", "texto": "As sete velas já não se apagam ao soltar: cada acesa dá 3% de dano a tudo o que é dele. Cada golpe que ele leva apaga duas", "curto": "Velas acesas dão dano; apanhar apaga-as", "historia": "No Tenebrário as velas gastas são dos irmãos. A do meio, inteira, é a dele", "na_mao": "Jogar sem ser tocado", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"golpe": -0.24, "mais_tudo": 0.15}, "efeito": {"funcao": "velas_que_ficam", "por_vela_pct": 3, "apaga": 2}},
+-  "meia_lua": {"nome": "Meia-lua de São João", "encaixe": "arma", "familia": "gadanha_de_feno", "leva": 4, "estado": "desenhado", "texto": "Giro que pega 3 ou mais volta sozinho no sentido contrário, com 40% do dano", "curto": "O giro volta sozinho", "historia": "Por São João sega-se o feno. Nesse ano não ficou quem o segasse", "na_mao": "Esperar mais um segundo, para que cheguem três", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"um_giro@g": 0.29}, "efeito": {"funcao": "giro_volta", "pega": 3, "parte": 0.4}},
++  "meia_lua": {"nome": "Meia-lua de São João", "encaixe": "arma", "familia": "gadanha_de_feno", "leva": 4, "estado": "desenhado", "texto": "Giro que pega 3 ou mais volta sozinho no sentido contrário, com 30% do dano", "curto": "O giro volta sozinho", "historia": "Por São João sega-se o feno. Nesse ano não ficou quem o segasse", "na_mao": "Esperar mais um segundo, para que cheguem três", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"um_giro@g": 0.21}, "efeito": {"funcao": "giro_volta", "pega": 3, "parte": 0.3}},
+   "livro_de_sexta_feira": {"nome": "Livro de Sexta-feira", "encaixe": "arma", "familia": "grimorio_dos_mortos", "leva": 5, "estado": "desenhado", "texto": "A 5ª página, em vez de Medo, é um Avançar curto, de 1,5 s, sem recarga", "curto": "A quinta página é uma ordem", "historia": "Na Sexta-feira Santa os sinos calam-se e só se lê. No mosteiro, desde a peste, é sempre sexta-feira", "na_mao": "A ordem sai do compasso da mão, e não do botão", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"avanca_mais": 0.11}, "efeito": {"funcao": "pagina_manda", "dura_s": 1.5}},
+   "varinha_do_novico": {"nome": "Varinha do Noviço", "encaixe": "arma", "familia": "varinha_de_prata", "leva": 6, "estado": "desenhado", "texto": "O 4º tiro fere mais 40% e apaga a pessoa: ela esquece por 3 s contra quem lutava, e o próximo golpe nela é crítico certo. Apagar, uma vez a cada 6 s por pessoa", "curto": "Quem leva o quarto tiro esquece-se de lutar", "historia": "Tomé, aprendiz, errava muito. De tanto apagar, a ponta ficou gasta de um lado só", "na_mao": "Tirar um da luta, bater noutro, voltar para ele", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"critd": 10, "golpe": 0.3, "evita_t": 3}, "efeito": {"funcao": "esquece", "por_s": 3.0, "a_cada_s": 6.0, "quarto_tiro_vezes": 1.4}},
+   "coifa_dos_quarenta_e_um": {"nome": "Coifa dos Quarenta e Um Pontos", "encaixe": "cabeca", "familia": "coifa", "leva": 5, "estado": "desenhado", "texto": "A Ultimate demora mais 22 s a voltar, mas dura e fere 60% mais", "curto": "A Ultimate demora mais e vale mais", "historia": "Um ponto de costura por irmão. Coseu-a ele, e desfez os que saíram tortos", "na_mao": "Guardar tudo para um momento só", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"ultv@g": 0.17, "ultv@1": 0.6}, "efeito": {"funcao": "ultimate_maior", "recarga_mais_s": 22, "vezes": 1.6}},
+   "capuz_do_peregrino": {"nome": "Capuz do Peregrino", "encaixe": "cabeca", "familia": "capuz", "leva": 5, "estado": "desenhado", "texto": "Ninguém acorda até ele chegar a 4 m, e o primeiro golpe em cada pessoa é crítico certo", "curto": "Chega sem ser visto; o primeiro golpe é crítico", "historia": "O homem que morreu à porta sem dizer o nome. Não consta em livro nenhum", "na_mao": "Escolher por quem começar", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"chance_golpe": 16, "evita": 1}, "efeito": {"funcao": "primeiro_golpe_critico", "acorda_m": 4.0}},
+-  "carta_sem_resposta": {"nome": "Carta sem Resposta", "encaixe": "peito", "familia": "habito", "leva": 4, "estado": "desenhado", "texto": "A habilidade do 1º espaço usa duas variações ao mesmo tempo; a segunda vale metade", "curto": "Duas variações na primeira habilidade", "historia": "A carta do bispo manda-o explicar-se. Traz a carta no peito há um ano, dobrada", "na_mao": "Juntar duas ideias numa habilidade só", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"hab": 0.12}, "efeito": {"funcao": "duas_variacoes", "espaco": 1}},
++  "carta_sem_resposta": {"nome": "Carta sem Resposta", "encaixe": "peito", "familia": "habito", "leva": 4, "estado": "desenhado", "texto": "A habilidade do 1º espaço usa duas variações ao mesmo tempo; a segunda vale um terço", "curto": "Duas variações na primeira habilidade", "historia": "A carta do bispo manda-o explicar-se. Traz a carta no peito há um ano, dobrada", "na_mao": "Juntar duas ideias numa habilidade só", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"hab": 0.08}, "efeito": {"funcao": "duas_variacoes", "espaco": 1}},
+   "cilicio_do_avesso": {"nome": "Cilício do Avesso", "encaixe": "peito", "familia": "cilicio", "leva": 5, "estado": "desenhado", "texto": "Cada golpe que ele leva faz todos os lacaios baterem já, uma vez a cada 2 s", "curto": "Quando você apanha, todos batem", "historia": "Veste-se por penitência, contra a pele. Ele usa-o por fora, para os mortos o verem", "na_mao": "Procurar o golpe certo para levar", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"um_manda": 0.2, "risco": 1.08}, "efeito": {"funcao": "lacaios_batem_ja", "a_cada_s": 2.0}},
+   "mangas_manchadas": {"nome": "Mangas Manchadas", "encaixe": "bracos", "familia": "mangas", "leva": 5, "estado": "desenhado", "texto": "A Essência vale para todas as habilidades da mesma escola", "curto": "Uma Essência muda a escola inteira", "historia": "A tinta passou do punho ao cotovelo, e já não sai", "na_mao": "Montar uma escola inteira num elemento", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"hab": 0.08, "est": 0.1}, "efeito": {"funcao": "essencia_na_escola"}},
+   "luva_da_mao_viva": {"nome": "Luva da Mão Viva", "encaixe": "bracos", "familia": "luvas_de_corda", "leva": 7, "estado": "desenhado", "texto": "A mão esquerda conjura enquanto a direita bate: habilidade não interrompe a sequência", "curto": "Bate e conjura ao mesmo tempo", "historia": "A mão direita já não sente. Esta ainda sente, e por isso a calça", "na_mao": "Não parar nunca de bater", "custo": ["efeito"], "modelo": "o da família, até ter forma própria", "conta": {"golpe": 0.12, "hab": 0.03}, "efeito": {"funcao": "conjura_batendo"}},
+diff --git a/jogos/vilar-do-ermo/livro/horda_no_papel.py b/jogos/vilar-do-ermo/livro/horda_no_papel.py
+new file mode 100644
+index 0000000..a8c4897
+--- /dev/null
++++ b/jogos/vilar-do-ermo/livro/horda_no_papel.py
+@@ -0,0 +1,65 @@
++"""Quantos cada golpe pega numa horda de 14, 24 e 40. Põe gente nos anéis de horda.json em volta dele, ao acaso, e conta. É conta, e fica um pouco abaixo do que o piloto mediu com 24 de pé: Pá 3,7, Cajado 4,1, Tenebrário 4,5 (d4/mapa.md)."""
++import json, math, random
++from functools import lru_cache
++from ler import AQUI
++ANEIS = json.loads((AQUI.parent / "projeto/dados/horda.json").read_text())["cerco"]["aneis"]
++VIVOS = .6            # em média, durante a luta, está de pé esta parte dos que entraram
++CORPO, MIRA = .35, .95   # raio de uma pessoa; parte do melhor ângulo que o dedo acha
++N = 260
++AREA = json.loads((AQUI / "dados/necromante/arvore_livre.json").read_text())["regras"]["area"]
++def cheio(v, mais=0): v, c = len(v), AREA["cheia_ate"] + mais; return min(v, c) + max(0, v - c) * AREA["resto_vezes"]      # num estouro, só os primeiros levam tudo
++ENTRE = .8            # ninguém fica em cima de ninguém
++def gente(n, r):
++    "perto dele, nos anéis; à volta dos lacaios, à frente; e os que ainda chegam"
++    q = max(1, round(n * VIVOS)); o = []; dele = round(q * .4); deles = round(q * .35)
++    def por(f):
++        for _ in range(60):
++            p = f()
++            if all(math.dist(p, x) >= ENTRE for x in o): break
++        o.append(p)
++    def anel():
++        k = len(o); i = next(j for j, (_, c) in enumerate(ANEIS) if k < sum(x[1] for x in ANEIS[:j + 1]) * .6 or j == len(ANEIS) - 1)
++        a = r.gauss(0, .9) if r.random() < .5 else r.uniform(-math.pi, math.pi); d = ANEIS[i][0] + r.uniform(-.5, .5); return d * math.cos(a), d * math.sin(a)
++    for _ in range(dele): por(anel)
++    for _ in range(deles): por(lambda: (lambda a, d: (5 + d * math.cos(a), d * math.sin(a)))(r.uniform(-math.pi, math.pi), r.uniform(.6, 1.6 + .12 * n)))
++    while len(o) < q: por(lambda: (lambda a, d: (d * math.cos(a), d * math.sin(a)))(r.uniform(-1.6, 1.6), r.uniform(5, 11)))
++    return o
++def reta(p, a, longe, larga, teto):
++    c, s = math.cos(a), math.sin(a); return sorted((x * c + y * s, i) for i, (x, y) in enumerate(p) if 0 < x * c + y * s <= longe + CORPO and abs(-x * s + y * c) <= larga / 2 + CORPO)[:teto]
++def cone(p, a, longe, graus): return [i for i, (x, y) in enumerate(p) if math.hypot(x, y) <= longe + CORPO and abs((math.atan2(y, x) - a + math.pi) % (2 * math.pi) - math.pi) <= math.radians(graus) / 2]
++def roda(p, o, raio): return [i for i, q in enumerate(p) if math.dist(q, o) <= raio + CORPO]
++ANG = [k * math.pi / 18 - math.pi for k in range(36)]
++def melhor(f): return max(1, MIRA * max(map(f, ANG)))
++def salta(p, a, longe, salto, teto):
++    pri = reta(p, a, longe, 1.2, 1)
++    if not pri: return 0
++    v = [pri[0][1]]
++    while len(v) < teto:
++        q = [(math.dist(p[v[-1]], x), i) for i, x in enumerate(p) if i not in v and math.dist(p[v[-1]], x) <= salto]
++        if not q: break
++        v.append(min(q)[1])
++    return len(v)
++def puxa(p, raio, ate=6.0):
++    o = max(p, key=lambda q: len(roda(p, q, raio)) if math.hypot(*q) <= ate else 0); v = set(roda(p, o, raio))
++    return [(o[0] + (x - o[0]) * .25, o[1] + (y - o[1]) * .25) if i in v else (x, y) for i, (x, y) in enumerate(p)], len(v)
++@lru_cache(None)
++def tabela(n):
++    r = random.Random(7); s = {}
++    def m(k, v): s[k] = s.get(k, 0) + v / N
++    for _ in range(N):
++        p = gente(n, r); q, pux = puxa(p, 3.5); q5, _ = puxa(p, 5.0); corpo = r.choice(p)
++        cor = max((r.choice(p) for _ in range(4)), key=lambda o: len(roda(p, o, 3.0)))      # o jogo escolhe, entre os corpos, o que pega mais gente
++        m("estilhaco", melhor(lambda a: len(reta(p, a, 7, .6, 4)))); m("estilhaco_largo", melhor(lambda a: len(reta(p, a, 7, .84, 5))))
++        m("estilhaco_fundo", melhor(lambda a: len(reta(p, a, 7, .6, 6)))); m("leque", melhor(lambda a: sum(len(reta(p, a + d, 7, .6, 3)) for d in (-.35, 0, .35))))
++        for k, t, sa in (("corrente", 4, 4), ("corrente_mais", 5, 4), ("corrente_osso", 5, 6)): m(k, max(1, .95 * max(salta(p, a, 6, sa, t) for a in ANG[::3])))
++        m("estalar", cheio(roda(p, cor, 3.0))); m("estalar_largo", cheio(roda(p, cor, 3.3), 1)); m("estalar_centro", len(roda(p, cor, 1.5)))
++        m("sopro", melhor(lambda a: cheio(cone(p, a, 5, 90)))); m("sopro_longe", melhor(lambda a: cheio(cone(p, a, 7, 90)))); m("sopro_faixa", melhor(lambda a: cheio(reta(p, a, 8, 2.6, 99)))); m("sopro_perto", melhor(lambda a: len(cone(p, a, 2.5, 90))))
++        m("apagar", len(roda(p, (0, 0), 9))); m("trevas", cheio(roda(p, (0, 0), 3.5))); m("trevas_largas", cheio(roda(p, (0, 0), 5), 1)); m("trevas_fim", cheio(roda(p, (0, 0), 6)))
++        m("vela_volta", cheio(roda(p, corpo, 2.5))); m("vela_tomba", cheio(roda(p, corpo, 3)))
++        m("puxados", pux); m("estalar_puxado", cheio(roda(q, max(q, key=lambda o: len(roda(q, o, 3))), 3))); m("estalar_puxado5", cheio(roda(q5, max(q5, key=lambda o: len(roda(q5, o, 3))), 3))); m("estilhaco_puxado", melhor(lambda a: len(reta(q, a, 7, .6, 4))))
++        for k, l, g, t in (("cajado", 7, 0, 5), ("pa", 2.4, 120, 4), ("tenebrario", 3.5, 70, 4), ("varinha", 7, 0, 3), ("varinha_de_tres_pontas", 5, 50, 3), ("gadanha", 2.6, 220, 5), ("foice_de_corrente", 5, 30, 3), ("grimorio", 5, 60, 3), ("grimorio_dos_gritos", 5, 60, 4)):
++            m("arma_" + k, melhor(lambda a: len(reta(p, a, l, 1.0, t)) if not g else min(t, len(cone(p, a, l, g)))))
++    return s
++if __name__ == "__main__":
++    T = {n: tabela(n) for n in (14, 24, 40)}
++    for k in T[14]: print(f"{k:26}", *(f"{T[n][k]:6.1f}" for n in T))
+diff --git a/jogos/vilar-do-ermo/livro/livre.py b/jogos/vilar-do-ermo/livro/livre.py
+new file mode 100644
+index 0000000..2c2d123
+--- /dev/null
++++ b/jogos/vilar-do-ermo/livro/livre.py
+@@ -0,0 +1,322 @@
++#!/usr/bin/env python3
++"""A árvore livre: mede-a sem builds prontas, escreve as tabelas e copia-a para o jogo.
++  livre.py            meio, descuido e a pior combinação nos níveis 5, 10, 20 e 30, num só e em 14, 24 e 40
++  livre.py --troca    quanto vale cada escolha, trocando só ela
++  livre.py --pilotos  as quatro árvores dos pilotos
++  livre.py --grava    com as duas primeiras: escreve as tabelas em revisao/arvore-livre.md
++  livre.py --copia    só copia para projeto/dados/arvore_livre.json e projeto/testes/arvores_de_piloto.json
++É conta, não medida: quem confirma é o piloto."""
++import copy, json, os, random, re, statistics as st, sys
++from multiprocessing import Pool
++import ler
++from ler import AQUI
++FONTE, PILOTOS = ler.D / "necromante/arvore_livre.json", ler.D / "necromante/arvores_de_piloto.json"
++JOGO, JOGO_PILOTOS = AQUI.parent / "projeto/dados/arvore_livre.json", AQUI.parent / "projeto/testes/arvores_de_piloto.json"
++A = ler.le(FONTE); ITENS, GRUPOS, ESP = A["itens"], A["grupos"], A["especializacoes"]
++RAMOS = ("ajuste_1", "ajuste_2", "transformacao")
++# ================= textos: o número vem sempre de `muda`
++def num(v): return f"{round(v, 2):g}".replace(".", ",")
++def escreve(texto, campos, resta=()):
++    def troca(m):
++        nome, _, f = m[1].partition(":"); v = campos
++        if nome in resta: return m[0]
++        for p in nome.split("."): v = v[p]
++        return {"": num, "%": lambda v: num(v * 100) + "%", "+%": lambda v: "+" + num((v - 1) * 100) + "%", "-%": lambda v: num((1 - v) * 100) + "%", "-": lambda v: num(abs(v))}[f](v)
++    return re.sub(r"\{([\w.]+(?::[-+%]+)?)\}", troca, texto)
++def abre(h, ramo=None): x = ITENS[h]; return x.get("abre", 1 if x["gratis"] else GRUPOS[x["grupo"]]["abre"]) if ramo is None else max(GRUPOS[x["grupo"]][ramo], abre(h))
++def pontos_no(nivel): return nivel - 1 + sum(nivel >= n for n in A["regras"]["pontos"]["um_a_mais_nos_niveis"])
++def para_o_jogo():
++    "o que o jogo lê: sem a conta do simulador, com os textos já escritos e o nível em que cada coisa abre"
++    d = copy.deepcopy(A); d["_leia"] = "Copiado de livro/dados/necromante/arvore_livre.json por livro/livre.py --copia: mude lá. abre = nível. graus = o valor de cada grau: comprados até graus_comprados, o resto só com peça. muda segue a regra de Frade._variar (x_vezes, x_mais); o que ela não conhece está em revisao/arvore-livre.md, por id. novo = o jogo ainda não sabe fazer."
++    for h, x in d["itens"].items():
++        x["abre"] = abre(h)
++        for r, es in x["ramos"].items(): x["ramos"][r] = {"abre": abre(h, r), "escolhas": [{**{k: v for k, v in e.items() if k != "conta"}, "texto": escreve(e["texto"], e["muda"])} for e in es]}
++    for e in d["especializacoes"].values(): e.pop("conta"); e["texto"], e["custa"] = (escreve(e[k], e["muda"]) for k in ("texto", "custa"))
++    return d
++def copia():
++    JOGO.write_text(json.dumps(para_o_jogo(), ensure_ascii=False, indent=1) + "\n")
++    if PILOTOS.exists(): JOGO_PILOTOS.write_text(PILOTOS.read_text())
++ESCOLHA = {e["id"]: (h, r, e) for h, x in ITENS.items() for r, es in x["ramos"].items() for e in es}
++def anda(b, nivel=30):
++    "gasta os pontos de uma árvore pela ordem, nível a nível. Devolve os graus, as escolhas e o que a tela não deixaria"
++    g, feitas, ruim, i = {h: 1 for h, x in ITENS.items() if x["gratis"]}, {}, [], 0
++    for nv in range(2, nivel + 1):
++        while i < min(len(b["ordem"]), pontos_no(nv)):
++            n = b["ordem"][i]; i += 1
++            if n.endswith("+"):
++                h = n[:-1]
++                if h not in g or g[h] >= A["regras"]["graus_comprados"]: ruim.append(f"ponto {i}: não há grau para comprar em {h}")
++                else: g[h] += 1
++            elif n in ITENS:
++                if n in g or nv < abre(n): ruim.append(f"ponto {i}: {n} abre no nível {abre(n)}, e ele está no {nv}")
++                g[n] = 1
++            elif n not in ESCOLHA: ruim.append(f"ponto {i}: {n} não existe")
++            else:
++                h, r, _ = ESCOLHA[n]
++                if h not in g or nv < abre(h, r) or (h, r) in feitas: ruim.append(f"ponto {i}: {n} pede {h} e nível {abre(h, r)}, e ele está no {nv}")
++                feitas[h, r] = n
++    return g, feitas, ruim
++# ================= a conta
++if __name__ == "__main__" or "livre_mede" in sys.modules: import simular as s
++import horda_no_papel as H
++QUANTOS = (14, 24, 40); SITUACOES = ("1", "14", "24", "40")
++VIVOS_ = H.VIVOS
++elo = lambda k: (1 - .8 ** k) / .2      # a Corrente perde 20% a cada salto
++CENA = {n: dict(n=n, junto=j, corpos=c, quedas=q, apanha=a, apaga=p) for n, j, c, q, a, p in ((14, 3, .5, .8, .42, 4), (24, 4, .7, 1.1, .50, 5.5), (40, 5, .9, 1.4, .67, 7))}
++CONTA = {}
++def prepara():
++    "as contas que dependem do tamanho da horda saem de horda_no_papel.py, e não de palpite"
++    for h, x in ITENS.items():
++        for es in x["ramos"].values():
++            for e in es: CONTA[e["id"]] = dict(e["conta"])
++    for n in QUANTOS:
++        t = H.tabela(n); c = CENA[n]
++        c["presos"] = min(1, t["sopro"] / (.75 * VIVOS_ * n) / .52)      # numa horda, o Sopro não chega a todos: menos gente presa em cada momento
++        c["alvos"] = {"estilhaco": t["estilhaco"], "corrente": elo(t["corrente"]), "estalar": t["estalar"], "sopro": t["sopro"], "apagar": c["apaga"], "vela_posta": 2.7, **{k: v for k, v in t.items() if k.startswith("arma_")},
++                      "oficio_de_trevas": (98 * t["trevas"] + 35 * t["trevas_fim"]) / 133}
++        def p(id, k, v): CONTA[id][f"{k}@{n}"] = round(v, 3)
++        p("estilhaco_fura", "h:estilhaco", t["estilhaco_largo"] / t["estilhaco"] - 1); p("estilhaco_em_leque", "h:estilhaco", ITENS["estilhaco"]["ramos"]["transformacao"][0]["muda"]["dano_vezes"] * t["leque"] / t["estilhaco"] - 1)
++        p("corrente_longa", "h:corrente", elo(t["corrente_mais"]) / elo(t["corrente"]) - 1); p("corrente_no_osso", "h:corrente", elo(t["corrente_osso"]) / elo(t["corrente"]) - 1)
++        p("estouro_largo", "h:estalar", t["estalar_largo"] / t["estalar"] - 1); p("estouro_seco", "h:estalar", .30 * t["estalar_centro"] / t["estalar"])
++        p("sopro_alcance", "h:sopro", t["sopro_longe"] / t["sopro"] - 1); p("sopro_de_perto", "h:sopro", .35 * min(1, t["sopro_perto"] / t["sopro"])); p("sopro_longo", "h:sopro", 1.3 * t["sopro_faixa"] / t["sopro"] - 1)
++        p("vela_acende", "h:vela_posta", t["vela_volta"] / 13.5); p("vela_que_cai", "h:vela_posta", 14 / 9 * t["vela_tomba"] / 13.5)
++        p("trevas_largas", "ult", (98 * t["trevas_largas"] + 35 * t["trevas_fim"]) / (98 * t["trevas"] + 35 * t["trevas_fim"]) - 1)
++        peso = 98 * t["trevas"] + 35 * t["trevas_fim"]; p("trevas_lentas", "ult", (140 * t["trevas"] + 35 * t["trevas_fim"]) / peso - 1); p("trevas_por_ele", "ult", min(1.04, .13 * 7 * c["quedas"]) * 35 * t["trevas_fim"] / peso)
++        junta = lambda a: .25 * .5 * ((t[a] / t["estalar"] - 1) + (t["estilhaco_puxado"] / t["estilhaco"] - 1)); b = c["cova"] = junta("estalar_puxado"); m = junta("estalar_puxado5") - b
++        for id, v in (("cova_longe", m), ("cova_de_dois", b * .6)): p(id, "hab", v); p(id, "golpe", v * .5)
++    s.LIVRE = {k: e["conta"] for k, e in ESP.items()}
++    v = lambda h, k, f=1: [ITENS[h]["graus"][k][i] * f for i in (0, 2, 4)]
++    for h, k, f in (("estalar", "dano", 1), ("sopro", "dano", 1), ("estilhaco", "dano_vezes", s.GOLPE), ("corrente", "dano_vezes", s.GOLPE)): s.GOLPES_H[h] = (v(h, k, f), *s.GOLPES_H[h][1:])
++    s.HAB["avancar"]["por_grau"].update({k: v("avancar", k) for k in ("dura_s", "dano_pct")})
++    s.GOLPES_H["vela_posta"] = ([a * b * .5 for a, b in zip(v("vela_posta", "dano"), v("vela_posta", "dura_s"))], 2.7, .9)
++    s.GOLPES_H["apagar"] = ([a + 5 * b for a, b in zip(v("apagar", "dano"), v("apagar", "resto_vezes"))], 3.2, 1); s.HAB["cova_antiga"]["conta"] = {"corpos": .1, "hab@g": .05, "golpe@g": .03}
++if "s" in globals(): prepara()
++BARRA = [h for h, x in ITENS.items() if x["tipo"] == "habilidade"]; MOLDES = [h for h, x in ITENS.items() if x["tipo"] == "molde"]; SUPREMA = next(h for h, x in ITENS.items() if x["tipo"] == "suprema")
++PRINCIPAIS = [h for h in BARRA if ITENS[h]["grupo"] == "principal"]; COM_PECA = ("cabeca", "bracos", "pernas", "pes")
++NIVEIS = (5, 10, 20, 30)
++# Poder/10, poderes, linhas, Tormento, força. 20 e 30: tudo o que o livro já desenhou para as peças, exista ou não no jogo
++s_linha = {5: (2, 2, .7, 0, 2), 10: (3, 5, 1.2, 0, 4), 20: (5, 4, 1.5, 3, 4), 30: (6, 6, 2, 6, 4)}
++_tudo = {}
++def poe_nivel(nv):
++    "nos níveis 5 e 10, só as peças que o jogo tem; em 20 e 30, todas as que o livro tem"
++    if not _tudo: _tudo.update(FAMS=dict(s.FAMS), LIN=dict(s.LIN), POD=dict(s.POD), ARMADURAS=list(s.ARMADURAS))
++    ha = (lambda k, D: D[k]["leva"] <= 2) if nv <= 12 else (lambda k, D: True)
++    for e in s.ENC:
++        s.FAMS[e] = [k for k in _tudo["FAMS"][e] if ha(k, s.ARMA if e == "arma" else s.ARMD)]
++        s.LIN[e] = [l for l in _tudo["LIN"][e] if nv > 12 or l in ("dano_de_fogo", "dano_de_frio") or s.PEC["extras"].get(l, {}).get("etapa") in ("B1b", "2")]
++    s.POD = {k: x for k, x in _tudo["POD"].items() if ha(k, _tudo["POD"])}; s.ARMADURAS = [k for k in _tudo["ARMADURAS"] if ha(k, s.ARMD)]
++    s.NA_ARMA = ["frio", "fogo", None] if nv <= 12 else ["frio", "fogo", "raio", "podridao", None]; s.ETAPA[nv] = s_linha[nv]
++def pontua(b):
++    if "_lista" in b:
++        g, feitas, _ = anda(b["_lista"], b["_nivel"]); b["_g"] = g; b["_sobra"] = 0; b["_e"] = {h: [] for h in ITENS if h in g}
++        for (h, _), n in feitas.items(): x = ESCOLHA[n][2]; b["_e"][h].append({"id": n, "conta": CONTA[n], "muda": x["muda"], "produz": x.get("produz", [])})
++        return
++    "gasta os pontos na ordem da build: primeiro aprende o que está na barra, depois o que a ordem disser"
++    nv = b["_nivel"]; pts = b.get("_pontos", pontos_no(nv)); hs = list(b["habilidades"]) + MOLDES + ([SUPREMA] if nv >= abre(SUPREMA) else [])
++    g = {h: 1 for h in ITENS if ITENS[h]["gratis"]}; e = {h: {} for h in hs}
++    for h in hs:
++        if h not in g and pts > 0: g[h] = 1; pts -= 1
++    for h, r in b["_ordem"]:
++        if pts <= 0: break
++        if h not in hs or h not in g: continue
++        if r == "grau":
++            if g[h] < 5: g[h] += 1; pts -= 1
++        elif nv >= abre(h, r) and r not in e[h]: e[h][r] = ITENS[h]["ramos"][r][b["_lado"][h][r]]; pts -= 1
++    mais = {}
++    for x in COM_PECA:
++        l = b["pecas"][x]["linha"]; h = l[5:]
++        if l.startswith("grau:") and h in g and h in hs: mais[h] = min(mais.get(h, 0) + 1, ITENS[h].get("graus_de_peca", A["regras"]["graus_de_peca"]))
++    for h, k in mais.items(): g[h] += k
++    b["_e"] = {h: [{"id": x["id"], "conta": CONTA[x["id"]], "muda": x["muda"], "produz": x.get("produz", [])} for x in v.values()] for h, v in e.items()}
++    b["_g"] = g; b["_sobra"] = pts; b["ultimate"] = {SUPREMA: None}; b["caminho"] = "voto_pira"
++def arruma(b, r):
++    b["pecas"]["arma"].setdefault("poder", None); b["quatro"], b["emenda"], b["_p"] = next(iter(b["habilidades"])), None, []
++    linhas = {e: p["linha"] for e, p in b["pecas"].items() if "linha" in p}
++    _gasta, s.gasta = s.gasta, lambda *x: []; s.arruma(b, r); s.gasta = _gasta
++    for e, l in linhas.items():
++        if e in b["pecas"]: b["pecas"][e]["linha"] = l
++    if "mao_esquerda" in b["pecas"] and "linha" not in b["pecas"]["mao_esquerda"]: b["pecas"]["mao_esquerda"]["linha"] = "nada"
++    pontua(b)
++def linha(e, nv, r, b): return "grau:" + r.choice(list(b["habilidades"]) + MOLDES) if nv >= 20 and e in COM_PECA and r.random() < .3 else r.choice(s.LIN[e])
++def pedras(r, nv):
++    n = (0 if nv < 5 else 1 if nv < 10 else 2); return r.sample(list(ESP), min(n, r.choice((n, n, n, max(0, n - 1)))))
++def barra_ao_acaso(r):
++    "uma Principal, quase sempre; o resto ao acaso"
++    p = [r.choice(PRINCIPAIS)] if r.random() < .85 else []; return p + r.sample([h for h in BARRA if h not in PRINCIPAIS], 4 - len(p))
++def nova(r, nv, barra=None, esp=None):
++    b = {"caminho": "voto_pira", "ultimate": {SUPREMA: None}, "_nivel": nv, "pedras": pedras(r, nv) if esp is None else list(esp), "habilidades": {h: None for h in barra or barra_ao_acaso(r)}, "pecas": {}}
++    b["_lado"] = {h: {q: r.randrange(len(ITENS[h]["ramos"][q])) for q in RAMOS} for h in ITENS}
++    o = [(h, q) for h in ITENS for q in (*RAMOS, "grau", "grau", "grau", "grau")]; r.shuffle(o); b["_ordem"] = o
++    for e in s.ENC: b["pecas"][e] = {"familia": r.choice(s.FAMS[e]), "atributo": r.choice(s.ATR["nas_pecas"]["encaixes"][e]), "linha": linha(e, nv, r, b)}
++    s.veste_tres(b, r.choice(s.ARMADURAS), r); arruma(b, r); return b
++def muda(b, r, livre, so_pecas):
++    b = json.loads(json.dumps(b)); nv = b["_nivel"]; q = r.random(); p = b["pecas"]
++    if so_pecas and q < .55: q = .55 + r.random() * .45
++    if q < .18: h = r.choice(list(b["_lado"])); t = r.choice(RAMOS); b["_lado"][h][t] = r.randrange(len(ITENS[h]["ramos"][t]))
++    elif q < .45: i, j = r.randrange(24), r.randrange(len(b["_ordem"])); b["_ordem"].insert(i, b["_ordem"].pop(j))
++    elif q < .55 and livre:
++        if r.random() < .6: hs = list(b["habilidades"]); hs[r.randrange(4)] = r.choice([x for x in BARRA if x not in hs]); b["habilidades"] = {h: None for h in hs}
++        else: b["pedras"] = pedras(r, nv)
++    elif q < .62 and livre: p["arma"]["familia"] = r.choice(s.FAMS["arma"]); p.pop("mao_esquerda", 0)
++    elif q < .67: e = r.choice(s.NA_ARMA); p["arma"].pop("elemento", 0); p["arma"].update({"elemento": e} if e else {})
++    elif q < .78: p[r.choice(s.ENC)]["poder"] = r.choice(list(s.POD))
++    elif q < .80 and nv >= 20:
++        u = r.choice([k for k, x in s.UNI.items() if x["encaixe"] in s.ENC and (livre or x["encaixe"] != "arma")]); e = s.UNI[u]["encaixe"]
++        for x in p.values(): x.pop("unico", 0)
++        p[e].update(unico=u, familia=s.UNI[u]["familia"])
++    elif q < .88: e = r.choice(s.ENC); p[e]["linha"] = linha(e, nv, r, b)
++    elif q < .92: e = r.choice(s.ENC[1:]); p[e]["familia"] = r.choice(s.FAMS[e])
++    elif q < .95: e = r.choice(s.ENC); p[e]["atributo"] = r.choice(s.ATR["nas_pecas"]["encaixes"][e])
++    else: s.veste_tres(b, r.choice(s.ARMADURAS), r)
++    arruma(b, r); return b
++def faz(b, c):
++    "a conta inteira num só ('1') ou contra uma horda"
++    s.HORDA = None if c == "1" else CENA[int(c)]
++    if s.HORDA: x = s.HAB["cova_antiga"]["conta"]; x["hab@g"], x["golpe@g"] = s.HORDA["cova"], s.HORDA["cova"] * .5
++    try: return s.conta(b, b["_nivel"], "1" if c == "1" else "g")
++    finally: s.HORDA = None
++def nota(b, alvo):
++    if alvo in SITUACOES: return faz(b, alvo)["total"]
++    x = faz(b, "24")
++    return x["aguenta"] if alvo == "aguenta" else (x["aguenta"] * x["total"]) ** .5 if alvo == "forca" else (x["total"] * faz(b, "1")["total"]) ** .5
++def sobe(b, alvo, passos, r, livre=False, so_pecas=False):
++    n = nota(b, alvo); topo = (n, b)
++    for i in range(passos):
++        c = muda(b, r, livre, so_pecas)
++        if r.random() < .3: c = muda(c, r, livre, so_pecas)
++        x = nota(c, alvo)
++        if i == int(passos * .7): n, b = topo
++        if x > n * (1 - (.10 * (1 - i / passos / .7) * r.random() if livre and i < passos * .7 else 0)): b, n = c, x
++        if n > topo[0]: topo = (n, b)
++    return topo[1]
++def resumo(b):
++    x = {c: faz(b, c) for c in SITUACOES}; g = x["24"]
++    return {**{c: x[c]["total"] for c in SITUACOES}, "aguenta": g["aguenta"], "forca": (g["aguenta"] * g["total"]) ** .5, "red": g["red"], "seca": g["seca"], "fica": g["fica"], "chefe": x["1"]["t_chefe"]}
++def _uma(a):
++    nv, modo, alvo, k = a; poe_nivel(nv); r = random.Random(f"{a}")
++    if modo == "pior": b = sobe(nova(r, nv), alvo, 3000, r, True)
++    elif modo == "acaso": b = sobe(nova(r, nv), "mistura", 120, r, so_pecas=True)
++    else: b = sobe(nova(r, nv), alvo, 700, r)
++    return a, b, resumo(b)
++def nome(b):
++    o = []
++    for h in MOLDES + list(b["habilidades"]) + [SUPREMA]:
++        v = [next(y["nome"] for es in ITENS[h]["ramos"].values() for y in es if y["id"] == e["id"]) for e in b["_e"].get(h, ())]
++        if b["_g"].get(h) and (v or b["_g"][h] > 1 or h in b["habilidades"]): o.append(f'{ITENS[h]["nome"]} {b["_g"][h]}' + (f' ({", ".join(v)})' if v else ""))
++    p = b["pecas"]; q = s_linha[b["_nivel"]][1]; pw, k = [], 0
++    for e in ("arma", "peito", "cabeca", "bracos", "pernas", "pes"):
++        if p[e].get("unico"): pw += [s.UNI[p[e]["unico"]]["nome"]] if b["_nivel"] >= 20 else []
++        elif k < q: k += 1; pw.append(_tudo["POD"][p[e]["poder"]]["nome"])
++    return f'{" e ".join(ESP[x]["nome"] for x in b["pedras"]) or "sem especialização"}; ' + ", ".join(o) + f'; {s.ARMA[p["arma"]["familia"]]["nome"]}{" de " + p["arma"]["elemento"] if p["arma"].get("elemento") else ""}; ' + ", ".join(pw)
++BUSCA = {"1": "Num só", "14": "Em 14", "24": "Em 24", "40": "Em 40", "aguenta": "Aguentar", "forca": "Dano e defesa"}
++FUNDO = int(os.environ.get("FUNDO", 6))
++def mede(niveis=NIVEIS, fundo=FUNDO):
++    ped = [(nv, "pior", c, k) for nv in niveis for c in BUSCA for k in range(fundo)] + [(nv, "atento", c, k) for nv in niveis for c in BUSCA for k in range(36)] + [(nv, "atento", "mistura", k) for nv in niveis for k in range(28)] + [(nv, "acaso", "mistura", k) for nv in niveis for k in range(40)]
++    with Pool(3) as p: return p.map(_uma, ped, 3)
++def tabelas(R, niveis=NIVEIS):
++    de = lambda nv, modo, c: [(b, x) for a, b, x in R if a[:3] == (nv, modo, c)]; ruim = []; M = s.COMB["metas"]
++    t1 = ["| Pior combinação, contra o meio | " + " | ".join(f"Nível {n}" for n in niveis) + " |", "|---|" + "---|" * len(niveis)]; t2 = ["| Nível | O que procurou | Contra o meio | A combinação |", "|---|---|---|---|"]
++    poe_nivel(30)
++    for c, n in BUSCA.items():
++        l = []
++        for nv in niveis:
++            meio = st.median(x[c] for _, x in de(nv, "atento", c)); b, x = max(de(nv, "pior", c), key=lambda z: z[1][c]); v = x[c] / meio * 100; l.append(f"{v:.0f}%")
++            if v > 150 or x["seca"] * 100 >= M["cura_sem_pocao_pct"] or x["fica"] * 100 >= M["cura_com_pocao_pct"]: ruim.append(f"nível {nv}, {n}: {v:.0f}%, cura {x['seca']*100:.0f}/{x['fica']*100:.0f}%")
++            if c == "1" and x["chefe"] < .6 * st.median(y["chefe"] for _, y in de(nv, "atento", "1")): ruim.append(f"nível {nv}: chefe depressa demais")
++            t2.append(f"| {nv} | {n} | {v:.0f}% | {nome(b)} |")
++        t1.append(f"| {n} | " + " | ".join(l) + " |")
++    t3 = ["| O resto | " + " | ".join(f"Nível {n}" for n in niveis) + " |", "|---|" + "---|" * len(niveis)]; q = {}
++    for nv in niveis:
++        A_ = de(nv, "atento", "mistura"); med = {c: st.median(x[c] for _, x in A_) for c in SITUACOES}; m = lambda x: 100 * (x["1"] / med["1"] + x["24"] / med["24"]) / 2
++        q[nv] = (med, sorted(m(x) for _, x in A_), sorted(m(x) for _, x in de(nv, "acaso", "mistura")))
++        if q[nv][2][len(q[nv][2]) // 10] < 70: ruim.append(f"nível {nv}: o descuido perde demais")
++    t3.append("| Oito em cada dez, com atenção | " + " | ".join(f"{z[len(z)//10]:.0f} a {z[-1-len(z)//10]:.0f}%" for _, z, _ in q.values()) + " |")
++    t3.append("| Tudo ao acaso: a do meio | " + " | ".join(f"{st.median(z):.0f}%" for _, _, z in q.values()) + " |")
++    t3.append("| Tudo ao acaso: uma em dez fica abaixo de | " + " | ".join(f"{z[len(z)//10]:.0f}%" for _, _, z in q.values()) + " |")
++    t3.append("| Dano do meio por segundo, num só / 14 / 24 / 40 | " + " | ".join(" / ".join(f"{m[c]:.0f}" for c in SITUACOES) for m, _, _ in q.values()) + " |")
++    P = [b for a, b, _ in R if a[1] == "pior"]; n = {}
++    for b in P:
++        for h in [*b["habilidades"], *b["pedras"], *(e["id"] for v in b["_e"].values() for e in v)]: n[h] = n.get(h, 0) + 1
++    usa = sorted(((v / len(P) * 100, k) for k, v in n.items()), reverse=True); ruim += [f"{k} em {v:.0f}% das piores" for v, k in usa if v > 80]
++    return "\n".join(t1), "\n".join(t3), "\n".join(t2), usa, ruim
++# ================= quanto vale cada escolha
++def _troca(a):
++    h, q, nv, n = a; poe_nivel(nv); r = random.Random(f"{a}"); es = ITENS[h]["ramos"][q]; o = [[] for _ in es]
++    for k in range(n):
++        barra = [h] + r.sample([x for x in BARRA if x != h and not (h in PRINCIPAIS and x in PRINCIPAIS)], 3) if h in BARRA else None
++        b = sobe(nova(r, nv, barra), "mistura", 60, r, so_pecas=True); b["_ordem"] = [tuple(x) for x in b["_ordem"] if tuple(x) != (h, q)]; v = []
++        for lado in range(-1, len(es)):
++            c = json.loads(json.dumps(b)); c["_pontos"] = pontos_no(nv) - (lado < 0)
++            if lado >= 0: c["_ordem"].insert(0, (h, q)); c["_lado"][h][q] = lado
++            pontua(c); x = resumo(c); v.append([x[z] for z in (*SITUACOES, "aguenta")])
++        for i in range(len(es)): o[i].append([v[i + 1][j] / v[0][j] for j in range(5)])
++    return h, q, [[100 * (st.mean(x[j] for x in l) - 1) for j in range(5)] for l in o]
++def troca(nv=20, n=48):
++    with Pool(3) as p: R = p.map(_troca, [(h, q, nv, n) for h in ITENS for q in RAMOS], 1)
++    o = ["| Habilidade | Escolha | Num só | Em 14 | Em 24 | Em 40 | Aguenta | Ganha em |", "|---|---|---|---|---|---|---|---|"]; ruim = []
++    for h, q, V in R:
++        for i, v in enumerate(V):
++            e = ITENS[h]["ramos"][q][i]; irmas = [w for j, w in enumerate(V) if j != i]; muitos = lambda w: w[2]
++            eixo = {"um só": lambda w: w[0], "14": lambda w: w[1], "24": lambda w: w[2], "40": lambda w: w[3], "defesa": lambda w: w[4]}
++            ganha = [k for k, f in eixo.items() if f(v) >= 1 and f(v) >= max(map(f, irmas))]
++            if max(v) < 1: ruim.append(f"{e['nome']} ({ITENS[h]['nome']}): menos de 1% em tudo")
++            elif not ganha: ruim.append(f"{e['nome']} ({ITENS[h]['nome']}): perde sempre das irmãs")
++            if max(v) > 12: ruim.append(f"{e['nome']} ({ITENS[h]['nome']}): forte demais, {max(v):.0f}%")
++            o.append(f"| {ITENS[h]['nome'] if i == 0 and q == RAMOS[0] else ''} | {e['nome']} | " + " | ".join(f"{x:+.1f}" for x in v) + f" | {', '.join(ganha) or '**nada**'} |")
++    return "\n".join(o), ruim
++def _espec(a):
++    nv, k = a; poe_nivel(nv); r = random.Random(f"esp{a}"); b = sobe(nova(r, nv, None, ()), "mistura", 80, r, so_pecas=True); o = {}
++    if "estalar" not in b["habilidades"]: b["habilidades"] = dict([*list(b["habilidades"].items())[:3], ("estalar", None)])
++    ks = list(ESP)
++    for p in [(), *((x,) for x in ks), *((x, y) for i, x in enumerate(ks) for y in ks[i + 1:])]:
++        c = json.loads(json.dumps(b)); c["pedras"] = list(p); pontua(c); x = resumo(c); o[p] = [x[z] for z in (*SITUACOES, "aguenta")]
++    return o
++def especs(nv=20, n=120):
++    with Pool(3) as p: R = p.map(_espec, [(nv, k) for k in range(n)], 4)
++    o = ["| Especialização | Num só | Em 14 | Em 24 | Em 40 | Aguenta |", "|---|---|---|---|---|---|"]
++    for p in R[0]: o.append(f"| {' e '.join(ESP[x]['nome'] for x in p) or 'Nenhuma'} | " + " | ".join(f"{100*st.mean(x[p][j]/x[()][j] for x in R):.0f}%" for j in range(5)) + " |")
++    return "\n".join(o)
++def _piloto(a):
++    k, nv, n = a; poe_nivel(10 if nv <= 12 else nv); r = random.Random(f"{a}"); p = ler.le(PILOTOS)["itens"][k]; pn = 10 if nv <= 12 else nv
++    b = nova(r, pn, p["barra"], p["especializacoes"]); b["_lista"] = {"ordem": p["ordem"][:pontos_no(nv)]}
++    b["pecas"]["arma"]["familia"] = r.choice([f for f in s.FAMS["arma"] if s.ARMA[f]["tipo"] == p["arma"]["tipo"]]); b["pecas"]["arma"].pop("elemento", 0)
++    if p["arma"]["elemento"]: b["pecas"]["arma"]["elemento"] = p["arma"]["elemento"]
++    arruma(b, r); guarda_arma = json.dumps(b["pecas"]["arma"])
++    for _ in range(150):
++        c = muda(b, r, False, True); c["pecas"]["arma"].update({q: v for q, v in json.loads(guarda_arma).items() if q in ("familia", "elemento")})
++        if not p["arma"]["elemento"]: c["pecas"]["arma"].pop("elemento", 0)
++        if nota(c, "forca" if k == "aguenta" else "mistura") > nota(b, "forca" if k == "aguenta" else "mistura"): b = c
++    return k, nv, resumo(b)
++def pilotos():
++    "as quatro árvores dos pilotos contra o meio: provam que são diferentes, e não que são as melhores"
++    P = ler.le(PILOTOS)["itens"]; NV = (10, 20); o = ["| Árvore de piloto | Nível | Num só | Em 14 | Em 24 | Em 40 | Aguenta |", "|---|---|---|---|---|---|---|"]; cs = (*SITUACOES, "aguenta")
++    with Pool(3) as p: R = p.map(_piloto, [(k, nv, n) for k in P for nv in NV for n in range(16)], 2); M = p.map(_uma, [(nv, "atento", "mistura", k) for nv in NV for k in range(60)], 2)
++    for k in P:
++        for nv in NV: o.append(f"| {k.capitalize()} | {nv} | " + " | ".join(f"{100 * st.median(x[c] for q, w, x in R if (q, w) == (k, nv)) / st.median(x[c] for a, _, x in M if a[0] == nv):.0f}%" for c in cs) + " |")
++    return "\n".join(o), [f"{k}: {r}" for k, b in P.items() for r in anda(b)[2]]
++def md_escolhas():
++    o = []
++    for h, x in ITENS.items():
++        o.append(f"#### {x['nome']}\n**{GRUPOS[x['grupo']]['nome']}, abre no nível {abre(h)}.** " + (escreve(x["diz"], {k: "?" for k in ()}, resta=[*x["graus"]]) if "diz" in x else {"golpe": "Sem botão a mais: é o Ataque.", "erguer": "Sozinha: não gasta espaço nem mana."}[h]).rstrip(".") + ".\n")
++        o.append("| Grau | " + " | ".join(f"{i+1}" + (" (peça)" if i > 4 else "") for i in range(5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"]))) + " |\n|---|" + "---|" * (5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"])))
++        o += [f"| {k} | " + " | ".join(num(q) for q in v[:5 + x.get("graus_de_peca", A["regras"]["graus_de_peca"])]) + " |" for k, v in x["graus"].items() if len(set(v)) > 1]
++        o.append("\n| Quando | Escolha uma | O que faz | id |\n|---|---|---|---|")
++        for q, es in x["ramos"].items():
++            for i, e in enumerate(es): o.append(f"| {('**' + {'ajuste_1': 'Ajuste 1', 'ajuste_2': 'Ajuste 2', 'transformacao': 'Transformação'}[q] + f'**, nível {abre(h, q)}') if not i else ''} | {e['nome']} | {escreve(e['texto'], e['muda'])} | `{e['id']}`{'' if e['novo'] else ', já existe'} |")
++        o.append("")
++    return "\n".join(o)
++def grava(**t):
++    f = AQUI.parent / "revisao/arvore-livre.md"; x = f.read_text()
++    for a, v in t.items():
++        i, z = f"<!-- {a} -->", f"<!-- FIM {a} -->"
++        if i in x: x = x[:x.index(i) + len(i)] + "\n" + v.strip() + "\n" + x[x.index(z):]
++    f.write_text(x)
++if __name__ == "__main__":
++    v = sys.argv[1:]; g = "--grava" in v; ruim = []
++    if "--copia" in v: copia(); sys.exit(0)
++    if "--troca" in v: t, r = troca(); print(t); e = especs(); print(e); ruim += r; g and grava(TROCA=t, ESPECS=e)
++    elif "--pilotos" in v: t, r = pilotos(); print(t); ruim += r; g and grava(PILOTOS=t)
++    else:
++        nv = tuple(int(x) for x in v if x.isdigit()) or NIVEIS; R = mede(nv); (AQUI.parent / "livro/.livre_medida.json").write_text(json.dumps(R)) if "--guarda" in v else None; a, b, c, usa, r = tabelas(R, nv); ruim += r; print(a, b, c, usa[:25], sep="\n"); g and grava(PIOR=a, MEIO=b, QUAIS=c)
++    if g: grava(ESCOLHAS=md_escolhas()); copia()
++    print("PASSOU" if not ruim else "\n".join(["POR CORRIGIR:"] + ruim)); sys.exit(bool(ruim))
+diff --git a/jogos/vilar-do-ermo/livro/simular.py b/jogos/vilar-do-ermo/livro/simular.py
+index 7a2fae7..aba1be0 100644
+--- a/jogos/vilar-do-ermo/livro/simular.py
++++ b/jogos/vilar-do-ermo/livro/simular.py
+@@ -39,7 +39,7 @@ _va = HAB["vala_comum"]
+ _of, _di, _os = HAB["oficio_de_trevas"], HAB["dia_de_ira"], HAB["ossario_aberto"]
+ GOLPES_H = {"estalar": (_e("estalar"), 2.9, 1), "sopro": (_e("sopro"), 2.6, 1),
+  "estilhaco": (_d("estilhaco", lambda x, i: _g(x, "dano_vezes", i) * GOLPE), 2.4, 1), "mo_de_ossos": (_d("mo_de_ossos", lambda x, i: _g(x, "dano", i)), 3.0, 1),
+- "corrente": (_d("corrente", lambda x, i: _g(x, "dano", i)), 3.0, 1), "bolor": (_d("bolor", lambda x, i: _g(x, "dano_por_s", i) * x["dura_s"]), 2.4, 1),
++ "corrente": (_d("corrente", lambda x, i: _g(x, "dano_vezes", i) * GOLPE), 2.6, 1), "bolor": (_d("bolor", lambda x, i: _g(x, "dano_por_s", i) * x["dura_s"]), 2.4, 1),
+  "tirar_o_calor": (_d("tirar_o_calor", lambda x, i: _g(x, "dano_por_s", i) * x["segura_s"]), 1, 1),
+  "vela_posta": (_d("vela_posta", lambda x, i: _g(x, "dano", i) * _g(x, "dura_s", i) * .5), 1.5, .9),
+  "apagar": (_d("apagar", lambda x, i: x["dano"] + 5 * _g(x, "resto_vezes", i)), 3.2, 1),
+@@ -59,6 +59,7 @@ LEVA_MAX, SO_B1B = 9, False      # na procura da B1b: só o que já existe nela
+ NA_ARMA = ["frio", "fogo", "raio", "podridao", None]
+ LIVRE_R = 4.0      # ritmo por onde se conta o efeito de uma habilidade sem recarga; o dano dela sai da mana que sobra
+ sem_recarga = lambda h: "recarga_s" not in HAB[h] and "recarga_s" not in HAB[h].get("por_grau", {})
++SO_LIVRE = {"el", "cm", "cr", "avx", "cobra", "tg", "sempreco", "brasa", "dois", "pira"}
+ class Soma:
+     """Junta as contas dos catálogos, já no cenário pedido: @g grupo de 5, @1 chefe sozinho.
+     base = muda o próprio golpe (Caminho, habilidade, variação, preço): multiplica. vezes = mais golpes ou mais gente: soma. d = o resto; mais_x é dano, e soma no grupo 2."""
+@@ -66,7 +67,7 @@ class Soma:
+     def poe(s, conta, peso=1.0, nivel=0.0, base=False, cad=1.0, dur=1.0):
+         for k, v in conta.items():
+             k, _, c = k.partition("@")
+-            if c and c != s.c: continue
++            if c and c != s.c and not (HORDA and s.c == "g" and c == str(HORDA["n"])) or k in SO_LIVRE: continue
+             if k.endswith("_n"): k, v = k[:-2], v * nivel
+             if k == "risco": s.d[k] = s.d.get(k, 1) * v; continue
+             v *= peso
+@@ -94,6 +95,7 @@ def graus_em(lista, nivel, nomes=True):
+ def monta(b, nivel):
+     """Do que a build é no fim, tira o que já se tem neste nível."""
+     il, npod, ext, inv, f = ETAPA[nivel]
++    if "_e" in b: return dict(g=b["_g"], habs=list(b["habilidades"]), il=il, npod=npod, ext=ext, inv=inv, f=f, nivel=nivel, quatro=None, emenda=None)
+     g = graus_em(b["arvore"], nivel)
+     habs = [h for h in b["habilidades"] if g.get(h)]
+     for h in ("estilhaco", "estalar", "avancar", "cortejo"):
+@@ -103,7 +105,14 @@ def pancada(nivel, f, inv, quais=None):
+     "um golpe deles, em média, com o dano_deles medido no jogo e o teto por golpe"
+     D = COMB["inimigos"]; dd = D["dano_deles"]; teto = D["teto_golpe_pct"] / 100 * (100 + 6 * (nivel - 1))
+     return sum(p * min(d * (1 + D["dano_por_forca"] * f) * dd[min(f, len(dd) - 1)] * INVD[inv], teto) for d, p in quais or D["golpes_para_simular"])
+-def grau(l, k): return l[k] if k < len(l) else l[-1] * 2 - l[-2]   # o grau 4 dá mais um passo igual ao último
++def grau(l, k):
++    "o grau 4 dá mais um passo igual ao último. Na árvore livre há meios graus: 1 a 5 (e até 7 com peças) correm nos mesmos três números"
++    i = min(int(k), len(l) - 2); return l[i] + (l[i + 1] - l[i]) * (k - i)
++# ---- a árvore livre (livre.py): a build traz `_g` (graus), `_e` (escolhas de cada habilidade) e `pedras` (especializações)
++LIVRE, HORDA = None, None      # o que livre.py põe: contas das especializações; e, numa horda, quantos cada golpe pega
++def esc(b, h): return b["_e"].get(h, ()) if "_e" in b else ()
++def esp(b, h, k): return next((e["conta"][k] for e in esc(b, h) if k in e["conta"]), 0)
++def na(k, cen, v): return HORDA[k] if HORDA and cen == "g" else v
+ 
+ def dura_de(h, k):
+     "quanto dura, no que manda, protege ou enfraquece: em segundos de recarga mínima"
+@@ -111,12 +120,19 @@ def dura_de(h, k):
+     v = max((COMB["efeito_descansa"]["recarga_minima_em_duracoes"].get(q, 0) for q in x["papel"]), default=0)
+     return grau(p, k) * v if p and "fere" not in x["papel"] else 0
+ 
++MORTOS_POR_GRAU = {"cova_antiga": .02, "cortejo": .02}
+ def conta(b, nivel, cen):
+     m = monta(b, nivel); g, il = m["g"], m["il"]; S = Soma(cen); dele = lambda n: g.get(n, 0)
+-    cam = b["caminho"] if dele(b["caminho"]) else None; so = cam == "voto_silencio"; nlac = 0 if so else 3 if cam == "voto_abade" else DE_PE
++    livre = "_e" in b; cam = tuple(b["pedras"]) if livre else (b["caminho"],) if dele(b["caminho"]) else (); so = "voto_silencio" in cam; nlac = 0 if so else 3 if "voto_abade" in cam else DE_PE
+     pecas = b["pecas"]; arma = pecas["arma"]; fam = ARMA[arma["familia"]]; tipo = ARMA[fam["tipo"]]; T = COMB["tetos"]
+     # ---- junta: primeiro o que não é habilidade, para saber a recarga
++    if livre:
++        for p in cam: S.poe(LIVRE[p], 1, base=True)
++        for h in ("golpe", "erguer"):
++            for e in esc(b, h): S.poe(e["conta"])
++        S.poe({"golpe": .08 * (g["golpe"] - 1)}, 1, base=True); S.poe({"arv_lac": 6 * (g["erguer"] - 1), "mortos": .015 * (g["erguer"] - 1), "evita": .5 * (g["erguer"] - 1)})
+     for n, k in g.items():
++        if livre: break
+         a = ARV[n]
+         if a["tipo"] == "passiva" and not (so and n in ("dizimo_maior", "ossos_teimosos", "passo_junto", "rocadoura_larga", "ossos_fortes")): S.poe(a["conta"], k)
+         elif a["tipo"] == "caminho":
+@@ -166,9 +182,10 @@ def conta(b, nivel, cen):
+     dura = lambda h: 1 if set(HAB[h]["papel"]) & set(COMB["efeito_descansa"]["duracao_nao_vale_em"]) else dur      # "dura mais" não vale nas ordens
+     def passo(h, k, fere=1.0):
+         x = HAB[h]; r = x.get("recarga_s") or (grau(x["por_grau"]["recarga_s"], k) if "recarga_s" in x.get("por_grau", {}) else None)
+-        if r is None: return LIVRE_R, LIVRE_R      # sem recarga: quem manda é a mana, mais abaixo
+-        return max(r * rec * fere, min(r, T["recarga_minima_s"]) * fere, dura_de(h, k) * dura(h)) + 2.0, r + 2.0
+-    kk = {h: min(dele(h), 3) - 1 + (h == m["quatro"]) for h in m["habs"]}
++        r1 = r; r = r and r * (1 + esp(b, h, "cr"))
++        if not r: return LIVRE_R, LIVRE_R      # sem recarga: quem manda é a mana, mais abaixo
++        return max(r * rec * fere, min(r, T["recarga_minima_s"]) * fere, dura_de(h, k) * dura(h)) + 2.0, r1 + 2.0
++    kk = {h: (dele(h) - 1) / 2 if livre else min(dele(h), 3) - 1 + (h == m["quatro"]) for h in m["habs"]}
+     nfere = sum("fere" in HAB[h]["papel"] for h in m["habs"])
+     nprot = sum(h in DEFENDE for h in m["habs"])
+     para_uma = []; livre_t = S.g("evita_t"); ritmo = {}; guardas = [S.d.pop("guarda", 0)]
+@@ -179,7 +196,10 @@ def conta(b, nivel, cen):
+         if so and h in ("mortalha", "mandador", "avancar", "cortejo") and b["habilidades"].get(h) != "linho_repartido": continue   # sem lacaio, estas não fazem nada
+         S.poe(HAB[h].get("conta", {}), 1 + .2 * kk[h], base=True, cad=cad, dur=dura(h))
+         l = b["habilidades"].get(h)
+-        if l and dele(l): S.poe(HAB[h]["letras"][l]["conta"], 1, base=True, cad=cad, dur=dura(h))
++        if livre:
++            for e in esc(b, h): S.poe(e["conta"], 1, base=True, cad=cad, dur=dura(h))
++            if h in MORTOS_POR_GRAU: S.poe({"mortos": MORTOS_POR_GRAU[h] * (dele(h) - 1)})
++        elif l and dele(l): S.poe(HAB[h]["letras"][l]["conta"], 1, base=True, cad=cad, dur=dura(h))
+         if h in COMB["uma_protecao_de_cada_vez"]["habilidades"]: para_uma.append(S.g("evita_t") - livre_t); S.d["evita_t"] = livre_t
+         livre_t = S.g("evita_t")
+         guardas.append(S.d.pop("guarda", 0) + (guardas[0] if h == "pegada_fria" else 0))      # o Passo atrás é da Pegada
+@@ -187,19 +207,25 @@ def conta(b, nivel, cen):
+     u = next(iter(b["ultimate"])); U = dele(u)
+     if U:
+         S.poe(HAB[u].get("conta", {}))
+-        if dele(b["ultimate"][u]): S.poe(HAB[u]["letras"][b["ultimate"][u]]["conta"])
++        if livre:
++            S.poe({"ult": .08 * (U - 1)})
++            for e in esc(b, u): S.poe(e["conta"])
++        elif dele(b["ultimate"][u]): S.poe(HAB[u]["letras"][b["ultimate"][u]]["conta"])
+     # ---- Toque de avançar: quanto do tempo vale, e quanto soma
+     av = 0
+     if "avancar" in m["habs"] and not so:
+-        k = kk["avancar"]; p = HAB["avancar"]["por_grau"]; l1 = b["habilidades"].get("avancar")
+-        mu = HAB["avancar"]["letras"][l1]["muda"] if l1 and dele(l1) else {}
++        k = kk["avancar"]; p = HAB["avancar"]["por_grau"]; l1 = b["habilidades"].get("avancar"); mu = {}
++        if livre:
++            for e in esc(b, "avancar"): mu.update(e["muda"])
++            mu["dura_vezes"] = mu.get("dura_vezes", 1) * (1 + sum(e["conta"].get(q, 0) for e in esc(b, "avancar") for q in ("avx", "avx@" + cen)))
++        elif l1 and dele(l1): mu = HAB["avancar"]["letras"][l1]["muda"]
+         vale = min(1, grau(p["dura_s"], k) * mu.get("dura_vezes", 1) / ritmo["avancar"]); av = vale * grau(p["dano_pct"], k) * mu.get("dano_pct_vezes", 1)
+         S.d["mais_golpe"] = S.g("mais_golpe") + S.g("avanca_golpe") * vale
+     if S.g("avanca_mais") and not so: av = min(max(av, 50), av + S.g("avanca_mais") * 100)      # a ordem do Grimório não passa de metade do tempo
+     # ---- os tipos em que só vale o maior
+     S.d["mais_lac"] = S.g("mais_lac") + S.g("um_marca") + S.g("um_animo")
+     para_uma.append(0 if so else S.g("um_isca"))
+-    S.vezes["lac"] = S.vezes.get("lac", 0) + S.g("um_manda") + (0 if cam == "voto_abade" else S.g("um_alvos"))      # o golpe dos três do Abade já pega 3
++    S.vezes["lac"] = S.vezes.get("lac", 0) + S.g("um_manda") + (0 if "voto_abade" in cam else S.g("um_alvos"))      # o golpe dos três do Abade já pega 3
+     S.vezes["golpe"] = S.vezes.get("golpe", 0) + S.g("um_giro"); S.d["corpos"] = S.g("corpos") + S.g("um_corpo")
+     # ---- crítico
+     cr = COMB["critico"]
+@@ -209,28 +235,28 @@ def conta(b, nivel, cen):
+     dcg = min(dc + lim("forca", tuple(l[1]["critico_dano_golpe"] for l in ATR["lista"]["forca"]["limiar"])), cr["dano_teto_pct"]); dch = min(dc, cr["dano_teto_pct"])
+     vz = lambda c, d, ce=0: 1 + c / 100 * d / 100 + (1 - c / 100) * ce * cr["dano_base_pct"] / 100      # o crítico certo vale sempre o de base
+     # ---- elemento
+-    el = arma.get("elemento") or tipo.get("elemento") or ("frio" if cam == "voto_mao_fria" else None); hel = {}
++    el = arma.get("elemento") or tipo.get("elemento") or ("frio" if "voto_mao_fria" in cam else None); hel = {}
+     for h in m["habs"]:
+-        e = HAB[h]["elemento"]
++        e = esp(b, h, "el") or HAB[h]["elemento"]
+         for s in pecas.values():
+             if s.get("na_habilidade") == h and nivel >= 10: e = POD[s["poder"]].get("elemento", e)
+-        if h == "estalar" and cam == "voto_pira" and e == "osso": e = "fogo"
++        if h == "estalar" and "voto_pira" in cam and e == "osso" and not livre: e = "fogo"
+         hel[h] = e
+     preco = lambda e: 1 if not e or e == "osso" else COMB["preco_do_elemento"]
+     dano_el = lambda e: ex.get("dano_de_" + e, 0) if e else 0
+     # ---- Vulnerável: quanto do tempo, e quanto vale. O que para a pessoa só pega de novo depois de um descanso
+     descanso = COMB["travas"]["parar_de_novo_s"]; teto_t = 1.8 / descanso
+-    trava = teto_t * (1 - math.exp(-S.g("trava") / teto_t)); up = 1 - (1 - trava) * math.exp(-(S.g("vuln") + (.12 if el == "frio" and cen == "g" else 0) + .05))
++    trava = teto_t * (1 - math.exp(-S.g("trava") * na("presos", cen, 1) / teto_t)); up = 1 - (1 - trava) * math.exp(-(S.g("vuln") + (.12 if el == "frio" and cen == "g" else 0) + .05))
+     vu = up * min(EST["vulneravel"]["leva_mais"] * 100 + S.g("em_vuln") + ex.get("em_vulneravel_pct", 0), T["vulneravel_grupo_pct"])
+     # ---- sinergia: o que ele produz, e que habilidade o aproveita (crítico certo, uma vez a cada 4 s por pessoa)
+     faz = set(tipo["produz"]) | {ELE["elementos"].get(el or "osso", {}).get("poe")}
+-    for h in m["habs"]: faz |= set(HAB[h]["produz"]) | {ELE["elementos"][hel[h]].get("poe")}
++    for h in m["habs"]: faz |= (set() if esp(b, h, "el") else set(HAB[h]["produz"])) | {q for e in esc(b, h) for q in e.get("produz", ())} | {ELE["elementos"][hel[h]].get("poe")}
+     for s in pecas.values():
+         if s.get("poder") and nivel >= 10: faz |= set(POD[s["poder"]]["produz"])
+-    if cam == "voto_cova_rasa": faz.add("veneno")
++    if "voto_cova_rasa" in cam: faz.add("veneno")
+     if faz & {"congelamento", "atordoamento"}: faz.add("vulneravel")
+     if cen == "1": faz -= {k for k, x in EST.items() if x["grupo"] == "trava"}      # no chefe a trava só enche a barra
+-    aceso = min(1, (.6 if el == "fogo" else 0) + sum(.45 for h in m["habs"] if hel[h] == "fogo" and h != "apagar"))
++    aceso = min(1, ((.2 if HORDA else .35) if esp(b, "erguer", "el") == "fogo" else 0) + (.5 if esp(b, "apagar", "cobra") and hel.get("estilhaco") == "osso" else 0) + (.6 if el == "fogo" else 0) + sum(.45 for h in m["habs"] if hel[h] == "fogo" and h != "apagar"))
+     certas = [h for h in m["habs"] if h in GOLPES_H and faz & set(HAB[h]["aproveita"]) - {"corpo", "lacaio"}]
+     certo = .55 * min(1, 1 / COMB["sinergia"]["a_cada_s"] / max(1e-9, .55 * sum(1 / ritmo[h] for h in certas)))
+     # ---- grupo 1: o que se veste. grupo 2: como se joga. Tudo soma dentro de cada um
+@@ -246,15 +272,15 @@ def conta(b, nivel, cen):
+     pares, gasto, gesto, volta, livres = [], 0, 0, 0, []; gp = tipo["golpe"]; M = REC["mana"]
+     menos_r = 1 if so else 1 + max(-1, min(0, S.g("custo")))      # o Varapau só vale nas que têm recarga
+     for h in m["habs"]:
+-        x = HAB[h]; r = ritmo[h]; menos = 1 if sem_recarga(h) else menos_r; c = x["mana"] * (COMB["muitas_de_ferir"]["principal_mana_vezes"][nfere] if x.get("principal") else 1) * menos * (1 - ex.get("custo_menor_pct", 0) / 100)
+-        if h == "cortejo" and b["habilidades"].get(h) == "cortejo_de_guerra" and dele("cortejo_de_guerra"): c += x["letras"]["cortejo_de_guerra"]["muda"]["mana_mais"] * menos
+-        if h == "estalar": r = max(r, 1 / (CORPOS_S[cen] + (CORPO_DA_PIRA if cam == "voto_pira" and cen == "g" else 0) + ((CORPO_DE_DOIS if b["habilidades"]["cova_antiga"] == "cova_de_dois" and dele("cova_de_dois") else CORPO_DA_COVA) if "cova_antiga" in m["habs"] else 0)))      # falta corpo antes de faltar recarga
+-        if h == "apagar" and b["habilidades"].get(h) != "apagar_e_guardar": volta += min(x["mana_devolvida_maximo"], x["mana_por_pessoa"] * (3 if cen == "g" else 1)) * aceso / r
++        x = HAB[h]; r = ritmo[h]; menos = 1 if sem_recarga(h) else menos_r; c = max(min(x["mana"], 5), x["mana"] + esp(b, h, "cm")) * ((1.15 if livre and nfere == 3 else COMB["muitas_de_ferir"]["principal_mana_vezes"][nfere]) if x.get("principal") else 1) * menos * (1 - ex.get("custo_menor_pct", 0) / 100)
++        if not livre and h == "cortejo" and b["habilidades"].get(h) == "cortejo_de_guerra" and dele("cortejo_de_guerra"): c += x["letras"]["cortejo_de_guerra"]["muda"]["mana_mais"] * menos
++        if h == "estalar": r = max(r, 1 / (na("corpos", cen, CORPOS_S[cen]) + (CORPO_DA_PIRA * (.5 if livre else 1) if "voto_pira" in cam and cen == "g" else 0) + ((CORPO_DE_DOIS if esp(b, "cova_antiga", "dois") or b["habilidades"]["cova_antiga"] == "cova_de_dois" and dele("cova_de_dois") else CORPO_DA_COVA) if "cova_antiga" in m["habs"] else 0)))      # falta corpo antes de faltar recarga
++        if h == "apagar" and (livre or b["habilidades"].get(h) != "apagar_e_guardar"): volta += min(x["mana_devolvida_maximo"], x["mana_por_pessoa"] * (na("apaga", cen, 3) if cen == "g" else 1)) * aceso / r
+         if h == "tirar_o_calor" and b["habilidades"].get(h) != "tirar_e_dar": volta += x["mana_por_s"] * x["segura_s"] / r * .7
+-        tg = x.get("efeito_s", .45) + x.get("segura_s", 0)
++        tg = (x.get("efeito_s", .45) + x.get("segura_s", 0)) * (esp(b, h, "tg") or 1)
+         if sem_recarga(h) and not (so and h in ("mandador", "ceifa")): livres.append((h, c, tg)); continue
+         gasto += c / r; gesto += tg / r; pares.append((h, kk[h], r, c))
+-    devolve = min(volta + S.g("mana_s") + S.g("mana_por_abate_s") + (0 if so else M["corpo_com_exercito_cheio"] * CORPOS_S[cen] * (.3 if "estalar" in m["habs"] else 1)) + ex.get("mana_por_abate", 0) * QUEDAS_S[cen] * .5, COMB["por_segundo"]["mana_devolvida_por_efeito"])
++    devolve = min(volta + S.g("mana_s") + S.g("mana_por_abate_s") + (0 if so else M["corpo_com_exercito_cheio"] * na("corpos", cen, CORPOS_S[cen]) * (.3 if "estalar" in m["habs"] else 1)) + ex.get("mana_por_abate", 0) * na("quedas", cen, QUEDAS_S[cen]) * .5, COMB["por_segundo"]["mana_devolvida_por_efeito"])
+     gera = gp["mana"] * max(0, 1 + S.g("mana_golpe")) * (1 + min(T["geracao_de_mana_pct"], ex.get("geracao_de_mana_pct", 0) + ln.get("geracao_de_mana_pct", 0) * il + {5: 3, 10: 7}.get(nivel, 12)) / 100)
+     ritmo_g = 1 + min(ex.get("velocidade_ataque_pct", 0), T["velocidade_ataque_pct"]) / 100; U_ = BATE[gp["faixa"]]
+     bate = lambda ocupa: U_ * max(.25, 1 - ocupa)
+@@ -267,24 +293,24 @@ def conta(b, nivel, cen):
+         gesto += tiros * tg
+         for h, _, _ in livres: pares.append((h, kk[h], len(livres) / max(tiros, 1e-6), 0))
+     renda = entra(gesto); usada = gasto * paga + tiros * (st.mean(x[1] for x in livres) if livres else 0)
+-    cabecas = 1 + MAIS_MORTOS * (1 - math.exp(-(S.g("mortos") + S.g("corpos") * .5) / MAIS_MORTOS)) * (.4 if cam == "voto_abade" else 1)      # acima dos 3 do Abade, os outros são de tamanho comum
++    cabecas = 1 + MAIS_MORTOS * (1 - math.exp(-(S.g("mortos") + S.g("corpos") * .5) / MAIS_MORTOS)) * (.4 if "voto_abade" in cam else 1)      # acima dos 3 do Abade, os outros são de tamanho comum
+     det = {}
+     for h, k, r, c in pares:
+         if h not in GOLPES_H: continue
+-        d, ag, a1 = GOLPES_H[h]; e = hel[h]
++        d, ag, a1 = GOLPES_H[h]; e = hel[h]; ag = HORDA["alvos"].get(h, ag) if HORDA else ag
+         dano = grau(d, k) * (ag if cen == "g" else a1) / r * (paga if c else 1) * (dur if h in DURA else 1)
+         if h == "ceifa": v = dano * b_l * vz(chl, dch, .3) * S.base.get("lac", 1) * S.m("h:ceifa") * cabecas * (0 if so else 1)
+-        else: v = dano * b_h(e) * vz(chh, dch, certo if h in certas else 0) * (aceso if h == "apagar" else 1) * preco(e) * S.m("hab", "h:" + h) * (corpos if h in DE_CORPO and h != "estalar" else 1)
++        else: v = dano * b_h(e) * vz(chh, dch, certo if h in certas else 0) * (aceso if h == "apagar" else 1) * preco(e) * S.m("hab", "h:" + h) * (corpos if h in DE_CORPO and h != "estalar" else (1.17 if cen == "g" else 1.08) if livre and h == "estalar" and "voto_pira" in cam else 1)
+         det[h] = v
+     if S.g("extra_hab"): det["outros"] = S.g("extra_hab") * .3 * b_h(None) * vz(chh, dch)
+     # ---- reações: uma explosão por pessoa em cada conjuro, e o mesmo descanso do gelo
+-    reage = {"gelo": .4 * .4 * (1 + S.g("h:gelo") + S.vezes.get("h:gelo", 0)) * (det.get("estalar", 0) + det.get("estilhaco", 0)) if cen == "g" and "congelamento" in faz else 0,
++    reage = {"gelo": .4 * .4 * na("presos", cen, 1) * (1 + S.g("h:gelo") + S.vezes.get("h:gelo", 0)) * (det.get("estalar", 0) + det.get("estilhaco", 0)) if cen == "g" and "congelamento" in faz else 0,
+              "fogo_fatuo": .5 * (.5 if cen == "g" else .3) * sum(v for h, v in det.items() if hel.get(h) == "fogo" and h != "apagar") if "veneno" in faz else 0}
+     det["reacao"] = max(reage.values())
+     # ---- golpe
+     media = st.mean(gp["combo"])
+     if "velas" in tipo: media = (media * 7 + tipo["velas"]["golpe_vezes"]) / 8
+-    alvos = tipo["cobre_em_5"] if cen == "g" else 1
++    alvos = (HORDA["alvos"]["arma_" + fam["tipo"]] if HORDA else tipo["cobre_em_5"]) if cen == "g" else 1
+     if "ponta" in tipo: media *= 1.2
+     livre = bate(gesto * paga) * ritmo_g * (1.05 if cen == "g" else 1.15)
+     golpe = GOLPE * media / gp["ciclo_s"] * livre * alvos * b_g * preco(arma.get("elemento") or tipo.get("elemento")) * vz(chg, dcg, .08 if nivel >= 10 else 0) * S.m("golpe")
+@@ -295,7 +321,7 @@ def conta(b, nivel, cen):
+     # ---- estados: o que se perde porque a pessoa cai antes
+     vida = (45 if cen == "g" else 300) * (1 + .17 * m["f"]) * INVV[m["inv"]]
+     direto = golpe + sum(det.values()) + lac + chao
+-    cai = vida / (direto / (2.2 if cen == "g" else 1))
++    cai = vida / (direto / (na("junto", cen, 2.2) if cen == "g" else 1))
+     def fica(e): d = EST[e]["dura_s"]; return cai / (cai + d * .6)
+     estd = 0
+     def fere(e, v):
+@@ -308,6 +334,7 @@ def conta(b, nivel, cen):
+     if fam["tipo"] == "gadanha" or S.g("est_golpe"): estd += golpe * (.2 * 1.4 * (fam["tipo"] == "gadanha") * .6 + .2 * S.g("est_golpe")) * fica("sangramento") * (1 + S.g("est_osso"))
+     for h, v in det.items():
+         if h != "reacao": estd += fere(hel.get(h, "osso"), v)
++    if esp(b, "erguer", "el"): e = esp(b, "erguer", "el"); estd += fere(e, lac) * (esp(b, "erguer", "brasa") or 1)
+     if any(s.get("na_habilidade") == "erguer" for s in pecas.values()) and nivel >= 10:
+         e = next(POD[s["poder"]]["elemento"] for s in pecas.values() if s.get("na_habilidade") == "erguer"); lac *= preco(e); estd += fere(e, lac)
+         if e == "frio": lac *= 1.04
+@@ -315,7 +342,7 @@ def conta(b, nivel, cen):
+     # ---- Ultimate: a recarga corre sempre. Em grupo, uma por recarga; no chefe entra pronta, e volta se a luta durar
+     dura_u = HAB[u].get("dura_s", 8); usa = COMB["ultimate"]; uso = 0; cada = 0
+     if U:
+-        d, ag, a1 = GOLPES_H[u]; e = HAB[u]["elemento"]; cresce = 1 + S.g("ultv") + S.g("ult")
++        d, ag, a1 = GOLPES_H[u]; ag = HORDA["alvos"].get(u, ag) if HORDA else ag; e = HAB[u]["elemento"]; cresce = 1 + S.g("ultv") + S.g("ult")
+         uso = d[0] * (ag if cen == "g" else a1) * b_h(e) * vz(chh, dch) * preco(e) * S.m("hab") * (corpos if u in DE_CORPO else 1) * cresce
+         uso += {"cabido": lac * (1.7 / HAB["cabido"]["batida_s"] - 1) * dura_u, "noite_branca": tot * .35 * dura_u}.get(u, 0) * cresce   # o que estas duas fazem os outros ferirem
+         if cen == "1": uso = min(uso, usa["teto_por_uso_em_chefe_pct"] / 100 * vida)
+@@ -340,10 +367,10 @@ def conta(b, nivel, cen):
+     evita = 1 - (1 - junto) * math.exp(-(S.g("evita") + mole) / 100)
+     vida_ele = (100 + 6 * lv + S.g("vida") + ex.get("vida_maxima", 0)) * (1 + .006 * (at["vigor"] - 10))
+     golpe_deles = pancada(nivel, m["f"], m["inv"])
+-    perde = golpe_deles * APANHA_S * (1.45 if so else 1) * S.d.get("risco", 1) * (1 - red / 100) * (1 - evita)      # vida que ele perde por segundo no meio de cinco
++    perde = golpe_deles * na("apanha", cen, APANHA_S) * (1.45 if so else 1) * S.d.get("risco", 1) * (1 - red / 100) * (1 - evita)      # vida que ele perde por segundo no meio de cinco
+     P = REC["pocao"]; gole = vida_ele * P["cura_pct"] / 100 * (1 + min(ex.get("cura_da_pocao_pct", 0), COMB["tetos"]["cura_da_pocao_pct"]) / 100)
+     por_atr = min(ex.get("roubo_de_vida_pct", 0) / 100 * (golpe + sum(v for h, v in det.items() if h != "ceifa")), T["cura_por_atributo_pct_da_vida_por_s"] / 100 * vida_ele)
+-    cura = por_atr + gole * (1 / P["volta_uma_a_cada_s"] + S.g("goles_s")) + S.g("escudo_pct_s") / 100 * vida_ele      # o que volta por segundo, sem fim
++    cura = por_atr + gole * (1 / P["volta_uma_a_cada_s"] + S.g("goles_s")) + (S.g("escudo_pct_s") + S.g("um_escudo")) / 100 * vida_ele      # o que volta por segundo, sem fim
+     reserva = vida_ele * (1 + S.g("salva_vida") / 100) + gole * (P["cargas"] + S.g("salva_pocao"))
+     ganha = cura; segundos = reserva / max(.05 * perde, perde - cura) + S.g("salva_s")
+     # quatro goles fazem os segundos disparar: compara-se quantas vezes o dano de cinco ele suporta durante um minuto
+-- 
+2.43.0
+

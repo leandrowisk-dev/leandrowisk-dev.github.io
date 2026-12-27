@@ -1,0 +1,886 @@
+From e654e1fbd82cd6f0b509231bce6b38712e207ab5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 19:11:21 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?Vilar=20do=20Ermo:=20a=20nitidez=203D=20bai?=
+ =?UTF-8?q?xa=20antes=20de=20sair=20um=20inimigo;=20nitidez=20e=20quadros?=
+ =?UTF-8?q?=20por=20segundo=20nas=20Op=C3=A7=C3=B5es?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VYeYuU5qMgMQFw86ggDDjL
+---
+ .../vilar-do-ermo/projeto/cenas/principal.gd  |  7 ++-
+ jogos/vilar-do-ermo/projeto/dados/horda.json  |  3 +-
+ jogos/vilar-do-ermo/projeto/dados/opcoes.json |  6 ++-
+ jogos/vilar-do-ermo/projeto/interface/hud.gd  | 20 ++++++-
+ .../projeto/interface/tela_de_opcoes.gd       | 53 +++++++++++--------
+ jogos/vilar-do-ermo/projeto/jogo/jornada.gd   |  2 +
+ .../projeto/jogo/ritmo_da_horda.gd            | 31 +++++++++--
+ .../projeto/testes/teste_ritmo_da_horda.gd    | 48 ++++++++++++++++-
+ 8 files changed, 138 insertions(+), 32 deletions(-)
+
+diff --git a/jogos/vilar-do-ermo/projeto/cenas/principal.gd b/jogos/vilar-do-ermo/projeto/cenas/principal.gd
+index 7bddd9e..9fe0378 100644
+--- a/jogos/vilar-do-ermo/projeto/cenas/principal.gd
++++ b/jogos/vilar-do-ermo/projeto/cenas/principal.gd
+@@ -79,7 +79,7 @@ func _ready() -> void:
+ 			_de_quem = "")
+ 	opcoes.mudou.connect(_aplicar_opcao)
+ 	for nome: String in Opcoes.nomes():
+-		if nome != "pocao_automatica":  # essa é do jogo que ainda vai nascer
++		if nome not in ["pocao_automatica", "nitidez"]:  # essas são do jogo que ainda vai nascer
+ 			_aplicar_opcao(nome, opcoes.valor(nome))
+ 	Eventos.santuario_abriu.connect(_abrir_santuario)
+ 	Eventos.patio_abriu.connect(abrir_patio)
+@@ -160,6 +160,7 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
+ 		gente.queue_free()
+ 	partida = Jornada.nova({"salvo": salvo, "dificuldade": dificuldade})
+ 	partida.meu.bebe_sozinho = roundi(opcoes.valor("pocao_automatica"))
++	partida.horda.ritmo.escala_escolhida = opcoes.valor("nitidez")
+ 	_oferta = []
+ 	aquecimento.partida = partida  # outro herói troca a partida
+ 	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
+@@ -367,6 +368,10 @@ func _aplicar_opcao(nome: String, v: float) -> void:
+ 			hud.por_botoes(opcoes.valor("lado"), opcoes.valor("tamanho"))
+ 		"letra":
+ 			hud.por_letra(v)
++		"nitidez":
++			partida.horda.ritmo.escala_escolhida = v
++		"quadros":
++			hud.mostrar_quadros(v > 0.0)
+ 		"pocao_automatica":
+ 			partida.meu.bebe_sozinho = roundi(v)
+ 	if fase == Fase.OPCOES:
+diff --git a/jogos/vilar-do-ermo/projeto/dados/horda.json b/jogos/vilar-do-ermo/projeto/dados/horda.json
+index 7d3ddcc..35a7aae 100644
+--- a/jogos/vilar-do-ermo/projeto/dados/horda.json
++++ b/jogos/vilar-do-ermo/projeto/dados/horda.json
+@@ -5,7 +5,8 @@
+     "degraus": [40, 24, 14], "comeca_com": 24, "em_atividade": {"40": 60, "24": 32, "14": 18}
+   },
+   "ritmo_automatico": {
+-    "_leia": "Desce um degrau após cai_janelas seguidas abaixo de cai_abaixo quadros por segundo. Sobe após sobe_janelas acima de sobe_acima com a cena cheia. Celular preso (poupança de bateria) nunca passa dos presa_a: firme aí por presa_janelas, também tenta subir; se falhar, desce e espera o dobro.",
++    "_leia": "escalas = nitidez da imagem 3D (parte da largura e da altura), o primeiro degrau a descer e o último a subir; muda logo, sem esperar pelo fim da luta. Desce um degrau após cai_janelas seguidas abaixo de cai_abaixo quadros por segundo. Sobe após sobe_janelas acima de sobe_acima com a cena cheia. Celular preso (poupança de bateria) nunca passa dos presa_a: firme aí por presa_janelas, também tenta subir; se falhar, desce e espera o dobro.",
++    "escalas": [1.0, 0.85, 0.7],
+     "janela_s": 1.0, "cai_abaixo": 29.0, "cai_janelas": 3, "sobe_acima": 45.0, "sobe_janelas": 6, "descansa_janelas": 2,
+     "presa_a": 30.0, "presa_folga": 0.8, "presa_janelas": 12,
+     "espera_s": 20.0, "espera_maxima_s": 160.0, "firme_s": 60.0, "cheio": 0.6, "pausa_s": 2.0
+diff --git a/jogos/vilar-do-ermo/projeto/dados/opcoes.json b/jogos/vilar-do-ermo/projeto/dados/opcoes.json
+index 5d29429..f48d3bc 100644
+--- a/jogos/vilar-do-ermo/projeto/dados/opcoes.json
++++ b/jogos/vilar-do-ermo/projeto/dados/opcoes.json
+@@ -1,5 +1,5 @@
+ {
+-  "_leia": "As opcoes guardadas no aparelho, a parte do jogo salvo. padrao = a de quem nunca mexeu; escolhas = [valor, texto], na ordem da tela; sem escolhas = passos de 0 a 1. pocao_automatica: -1 = como manda a dificuldade, 0 = nao, 1 = sim.",
++  "_leia": "As opcoes guardadas no aparelho, a parte do jogo salvo. padrao = a de quem nunca mexeu; escolhas = [valor, texto], na ordem da tela; sem escolhas = passos de 0 a 1. pocao_automatica: -1 = como manda a dificuldade, 0 = nao, 1 = sim. nitidez: 0 = o ritmo automatico decide (horda.json, escalas); senao a parte da largura e da altura que se desenha em 3D. So o cenario: telas e letras ficam sempre inteiras.",
+   "arquivo": "user://opcoes.json",
+   "passos": 5,
+   "opcoes": {
+@@ -9,6 +9,8 @@
+     "tamanho": {"nome": "Tamanho dos botões", "padrao": 1.0, "escolhas": [[0.88, "Menor"], [1.0, "Normal"], [1.12, "Maior"]]},
+     "lado": {"nome": "Botões da luta", "padrao": 1.0, "escolhas": [[-1.0, "À esquerda"], [1.0, "À direita"]]},
+     "pocao_automatica": {"nome": "Poção automática", "padrao": -1.0, "escolhas": [[0.0, "Desligada"], [1.0, "Ligada"]]},
+-    "letra": {"nome": "Letra", "padrao": 1.0, "escolhas": [[1.0, "Normal"], [1.2, "Maior"]]}
++    "letra": {"nome": "Letra", "padrao": 1.0, "escolhas": [[1.0, "Normal"], [1.2, "Maior"]]},
++    "nitidez": {"nome": "Nitidez do cenário", "padrao": 0.0, "escolhas": [[0.0, "Automática"], [1.0, "Máxima"], [0.7, "Mais leve"]]},
++    "quadros": {"nome": "Quadros por segundo", "padrao": 0.0, "escolhas": [[0.0, "Esconder"], [1.0, "Mostrar"]]}
+   }
+ }
+diff --git a/jogos/vilar-do-ermo/projeto/interface/hud.gd b/jogos/vilar-do-ermo/projeto/interface/hud.gd
+index 297e20b..4859e38 100644
+--- a/jogos/vilar-do-ermo/projeto/interface/hud.gd
++++ b/jogos/vilar-do-ermo/projeto/interface/hud.gd
+@@ -58,6 +58,8 @@ var _conselho := Estilo.rotulo("", 31)
+ const CONTORNO := 11
+ var _onde := Estilo.nome("", 27)
+ var _objetivo := Estilo.rotulo("", 23)
++## Quadros por segundo, para quem os pediu nas Opções.
++var _quadros := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
+ var _numeros := Numeros.new()
+ var _chefe := BarraDoChefe.new()
+ ## Aponta quem corre quando ela sai da vista. A cena diz quem é o frade.
+@@ -122,7 +124,9 @@ func _ready() -> void:
+ 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 		l.modulate.a = 0.0
+ 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+-	for l: Label in [_onde, _objetivo, _anuncio, _conselho]:
++	_quadros.name = "Quadros"
++	_quadros.hide()
++	for l: Label in [_onde, _objetivo, _anuncio, _conselho, _quadros]:
+ 		l.add_theme_constant_override("outline_size", CONTORNO)
+ 		_jogo.add_child(l)
+ 	process_priority = 10  # depois das pontas: é aqui que se decide quais ficam
+@@ -452,6 +456,18 @@ func por_letra(vezes: float) -> void:
+ 	_arrumar()
+ 
+ 
++func mostrar_quadros(sim: bool) -> void:
++	_quadros.visible = sim
++	_dizer_os_quadros()
++
++
++## A Godot conta-os a cada segundo; o rótulo só muda com a conta.
++func _dizer_os_quadros() -> void:
++	var texto := "%d por segundo" % roundi(Engine.get_frames_per_second())
++	if _quadros.visible and _quadros.text != texto:
++		_quadros.text = texto
++
++
+ func _arrumar() -> void:
+ 	# em pé a tela é estreita: aumenta tudo, senão o botão fica menor que o dedo
+ 	var janela := get_window()
+@@ -486,6 +502,7 @@ func _arrumar() -> void:
+ 	_chefe.position = Vector2(clampf(meio - _chefe.size.x / 2.0, util.position.x + 8.0, util.end.x - 290.0 - _chefe.size.x) if not em_pe else meio - _chefe.size.x / 2.0, util.position.y + (8.0 if not em_pe else 290.0))
+ 	_medidor_do_evento.size = Vector2(_chefe.size.x, 62)
+ 	_medidor_do_evento.position = _chefe.position + Vector2(0, 4)
++	_quadros.position = util.position + Vector2(24, 12)
+ 	var linha := util.position.y + 172.0
+ 	for l: Label in [_onde, _objetivo]:
+ 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+@@ -528,6 +545,7 @@ func _process(delta: float) -> void:
+ 	_chefe.passo(delta)
+ 	_medidor_do_evento.passo(delta, _chefe.visible)
+ 	_so_as_urgentes()
++	_dizer_os_quadros()
+ 	if not get_tree().paused and not _ensaio:
+ 		_falar(delta)
+ 	_dor = move_toward(_dor, 0.0, delta * 2.2)
+diff --git a/jogos/vilar-do-ermo/projeto/interface/tela_de_opcoes.gd b/jogos/vilar-do-ermo/projeto/interface/tela_de_opcoes.gd
+index b16633e..593a0b0 100644
+--- a/jogos/vilar-do-ermo/projeto/interface/tela_de_opcoes.gd
++++ b/jogos/vilar-do-ermo/projeto/interface/tela_de_opcoes.gd
+@@ -1,6 +1,6 @@
+ class_name TelaDeOpcoes
+ extends Control
+-## Opções: dificuldade, som, tremor, botões, poção automática e letra. Cobre tudo; quem abre para o jogo e diz para onde voltar.
++## Opções: dificuldade, som, tremor, botões, poção automática, letra, nitidez e quadros por segundo. Cobre tudo; quem abre para o jogo e diz para onde voltar.
+ ## O que se toca vale na hora: não há botão de confirmar.
+ 
+ signal fechou
+@@ -8,13 +8,18 @@ signal quer_inicio
+ signal quer_dificuldade(id: String)
+ 
+ const M := 16.0
++const VAO := 26.0
+ 
+ var opcoes: Opcoes
+ var _titulo := Estilo.nome("Opções", 40)
+ var _fechar: BotaoToque
+ ## Guarda e volta à abertura: é lá que se começa outro jogo.
+ var _inicio: BotaoToque
+-var _grade := GridContainer.new()
++## As celas, por nome, e o lugar delas: deitada, três por linha; em pé, uma, e aos pares as que cabem em meia largura.
++var _celas: Dictionary = {}
++const DEITADA := [["dificuldade", "diz", "pocao_automatica"], ["musica", "efeitos", "tremor"], ["lado", "tamanho", "letra"], ["nitidez", "nitidez", "quadros"]]
++const EM_PE := [["dificuldade"], ["diz"], ["pocao_automatica"], ["musica", "efeitos"], ["tremor"], ["lado"], ["tamanho"], ["nitidez"], ["letra", "quadros"]]
++const BOTAO := 74.0
+ var _seletores: Dictionary = {}
+ var _barras: Dictionary = {}
+ var _dificuldade: Seletor
+@@ -40,43 +45,40 @@ func _ready() -> void:
+ 	_inicio.name = "Tela de início"
+ 	_inicio.tocado.connect(func() -> void: quer_inicio.emit())
+ 	add_child(_inicio)
+-	add_child(_grade)
+-	_grade.add_theme_constant_override("h_separation", 26)
+-	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao())
++	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao(), 27, BOTAO)
+ 	_dificuldade.escolheu.connect(func(id: String) -> void: quer_dificuldade.emit(id))
+-	_cela("Dificuldade", _dificuldade)
++	_cela("dificuldade", "Dificuldade", _dificuldade)
+ 	var textos := VBoxContainer.new()
+ 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
+ 	textos.add_theme_constant_override("separation", 0)
+ 	for l: Label in [_diz, _quando]:
+ 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ 		textos.add_child(l)
+-	textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+-	_grade.add_child(textos)
+-	for nome: String in ["pocao_automatica", "musica", "efeitos", "tremor", "lado", "tamanho", "letra"]:
++	_celas["diz"] = textos
++	add_child(textos)
++	for nome: String in Opcoes.nomes():
+ 		var r := Opcoes.regra(nome)
+ 		if r.has("escolhas"):
+-			var s := Seletor.novo(r["nome"], (r["escolhas"] as Array).map(func(e: Array) -> Array: return [str(e[0]), e[1]]), "")
++			var s := Seletor.novo(r["nome"], (r["escolhas"] as Array).map(func(e: Array) -> Array: return [str(e[0]), e[1]]), "", 27, BOTAO)
+ 			s.escolheu.connect(func(id: String) -> void: opcoes.por(nome, float(id)))
+ 			_seletores[nome] = s
+-			_cela(r["nome"], s)
++			_cela(nome, r["nome"], s)
+ 		else:
+-			_cela(r["nome"], _volume(nome, r["nome"]))
++			_cela(nome, r["nome"], _volume(nome, r["nome"]))
+ 	resized.connect(_arrumar)
+ 	hide()
+ 
+ 
+-func _cela(titulo: String, dentro: Control) -> void:
++func _cela(nome: String, titulo: String, dentro: Control) -> void:
+ 	var c := VBoxContainer.new()
+-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+-	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+ 	c.alignment = BoxContainer.ALIGNMENT_CENTER
+-	c.add_theme_constant_override("separation", 4)
++	c.add_theme_constant_override("separation", 0)
+ 	var l := Estilo.rotulo(titulo, 25)
+ 	_nomes[titulo] = l
+ 	c.add_child(l)
+ 	c.add_child(dentro)
+-	_grade.add_child(c)
++	_celas[nome] = c
++	add_child(c)
+ 
+ 
+ ## Menos, a barra em cinco blocos, mais.
+@@ -89,7 +91,7 @@ func _volume(nome: String, titulo: String) -> HBoxContainer:
+ 	barra.draw.connect(_desenhar_barra.bind(barra, nome))
+ 	_barras[nome] = barra
+ 	for passo: int in [-1, 1]:
+-		var b := FichaDoHeroi.botao("+" if passo > 0 else "−", 40, Vector2(100, 80))
++		var b := FichaDoHeroi.botao("+" if passo > 0 else "−", 40, Vector2(100, BOTAO))
+ 		b.name = "%s %s" % [titulo, "mais" if passo > 0 else "menos"]
+ 		b.tocado.connect(func() -> void:
+ 			opcoes.andar(nome, passo)
+@@ -149,7 +151,14 @@ func _arrumar() -> void:
+ 	_fechar.position = Vector2(size.x - M - 190.0, M)
+ 	_inicio.size = Vector2(250, 80)
+ 	_inicio.position = _fechar.position - Vector2(262, 0)
+-	_grade.columns = 1 if em_pe else 3
+-	_grade.add_theme_constant_override("v_separation", 6 if not em_pe else 14)
+-	_grade.position = Vector2(M + 6.0, M + 88.0)
+-	_grade.size = Vector2(size.x - M * 2.0 - 12.0, size.y - M * 2.0 - (92.0 if not em_pe else 130.0))
++	var linhas: Array = EM_PE if em_pe else DEITADA
++	var de := Vector2(M + 6.0, M + 88.0)
++	var alto := (size.y - M - de.y + (0.0 if not em_pe else -20.0)) / linhas.size()
++	for i in linhas.size():
++		var linha: Array = linhas[i]
++		var larg := (size.x - de.x * 2.0 - VAO * (linha.size() - 1)) / linha.size()
++		for nome: String in linha:
++			var c: Control = _celas[nome]
++			c.position = de + Vector2(linha.find(nome) * (larg + VAO), i * alto)
++			var n := linha.count(nome)
++			c.size = Vector2(larg * n + VAO * (n - 1), alto)
+diff --git a/jogos/vilar-do-ermo/projeto/jogo/jornada.gd b/jogos/vilar-do-ermo/projeto/jogo/jornada.gd
+index ddbc1a5..c84718b 100644
+--- a/jogos/vilar-do-ermo/projeto/jogo/jornada.gd
++++ b/jogos/vilar-do-ermo/projeto/jogo/jornada.gd
+@@ -326,6 +326,8 @@ func _process(_delta: float) -> void:
+ 	var agora := Time.get_ticks_usec()
+ 	if _ultimo_quadro > 0:
+ 		horda.quadro(agora - _ultimo_quadro)
++	if get_viewport().scaling_3d_scale != horda.ritmo.escala():
++		get_viewport().scaling_3d_scale = horda.ritmo.escala()
+ 	_ultimo_quadro = agora
+ 
+ 
+diff --git a/jogos/vilar-do-ermo/projeto/jogo/ritmo_da_horda.gd b/jogos/vilar-do-ermo/projeto/jogo/ritmo_da_horda.gd
+index 09fa23e..205a41d 100644
+--- a/jogos/vilar-do-ermo/projeto/jogo/ritmo_da_horda.gd
++++ b/jogos/vilar-do-ermo/projeto/jogo/ritmo_da_horda.gd
+@@ -1,13 +1,18 @@
+ class_name RitmoDaHorda
+ extends RefCounted
+-## Mede os quadros por segundo de verdade e diz quantos inimigos cabem em cena (`horda.json`, `tetos` e `ritmo_automatico`).
++## Mede os quadros por segundo de verdade e diz quantos inimigos cabem em cena e com que nitidez (`horda.json`, `tetos` e `ritmo_automatico`).
++##
++## Antes de tirar inimigos baixa a nitidez da imagem 3D (`escalas`): essa muda logo, a meio da luta, porque nada some; as telas e as
++## letras não entram na conta. A subir é ao contrário: primeiro voltam os inimigos, depois a nitidez.
+ ##
+ ## `quadro(us, vivos)` uma vez por quadro desenhado; `entre_bandos()` quando ninguém luta, que é o único momento em que o teto
+ ## muda: nada some nem entra a meio da luta. Não vai e volta: cada subida que falhou dobra a espera da seguinte.
+ 
+ var _r: Dictionary
+ var _tetos: Array[int] = []
++var _escalas: Array[float] = []
+ var _i := 0
++var _nitidez := 0
+ var _pedido := 0
+ var _janela := 0
+ var _quadros := 0
+@@ -23,6 +28,8 @@ var _proxima := 0.0
+ var _subiu := false
+ ## Desde a última mudança, em segundos medidos.
+ var _desde := 0.0
++## A nitidez que o jogador escolheu nas Opções; 0 = automática. Escolhida, só os inimigos mudam.
++var escala_escolhida := 0.0
+ ## Quadros por segundo da última janela fechada (0 = ainda nenhuma).
+ var por_segundo := 0.0
+ 
+@@ -30,6 +37,7 @@ var por_segundo := 0.0
+ func _init(regras: Dictionary, tetos: Array, comeca_com: int) -> void:
+ 	_r = regras
+ 	_tetos.assign(tetos.map(func(v: float) -> int: return int(v)))
++	_escalas.assign(_r["escalas"])
+ 	_i = maxi(_tetos.find(comeca_com), 0)
+ 	_pedido = _i
+ 	_descanso = int(_r["descansa_janelas"])
+@@ -40,6 +48,11 @@ func teto() -> int:
+ 	return _tetos[_i]
+ 
+ 
++## Que parte da largura e da altura do ecrã se desenha em 3D, de 0 a 1.
++func escala() -> float:
++	return escala_escolhida if escala_escolhida > 0.0 else _escalas[_nitidez]
++
++
+ ## Para as provas: o teto que elas pedem.
+ func por_teto(quantos: int) -> void:
+ 	_i = maxi(_tetos.find(quantos), 0)
+@@ -77,10 +90,18 @@ func quadro(us: int, vivos: int) -> void:
+ 		_bons = _bons + 1 if por_segundo >= float(_r["sobe_acima"]) else 0
+ 		_presas = _presas + 1 if absf(por_segundo - float(_r["presa_a"])) <= float(_r["presa_folga"]) else 0
+ 	var folga := _bons >= int(_r["sobe_janelas"]) or _presas >= int(_r["presa_janelas"])
+-	if _maus >= int(_r["cai_janelas"]) and _i < _tetos.size() - 1:
++	var automatica := escala_escolhida <= 0.0
++	if _maus >= int(_r["cai_janelas"]) and automatica and _nitidez < _escalas.size() - 1:
++		_nitidez += 1
++		_pedido = _i  # nesta altura já não vêm mais inimigos
++		_mudou(true)
++	elif _maus >= int(_r["cai_janelas"]) and _i < _tetos.size() - 1:
+ 		_pedido = _i + 1
+ 	elif folga and _i > 0 and _espera <= 0.0:
+ 		_pedido = _i - 1
++	elif folga and automatica and _nitidez > 0 and _espera <= 0.0:
++		_nitidez -= 1
++		_mudou(false)
+ 	elif _pedido < _i and not folga and por_segundo < float(_r["sobe_acima"]):
+ 		_pedido = _i  # ia subir e a folga acabou antes de o bando chegar
+ 
+@@ -91,6 +112,11 @@ func entre_bandos() -> bool:
+ 		return false
+ 	var desceu := _pedido > _i
+ 	_i = _pedido
++	_mudou(desceu)
++	return true
++
++
++func _mudou(desceu: bool) -> void:
+ 	if desceu:
+ 		if _subiu:  # subir foi engano: da próxima espera o dobro
+ 			_proxima = minf(_proxima * 2.0, float(_r["espera_maxima_s"]))
+@@ -101,7 +127,6 @@ func entre_bandos() -> bool:
+ 	_bons = 0
+ 	_presas = 0
+ 	_descanso = int(_r["descansa_janelas"])
+-	return true
+ 
+ 
+ func _limpar_janela() -> void:
+diff --git a/jogos/vilar-do-ermo/projeto/testes/teste_ritmo_da_horda.gd b/jogos/vilar-do-ermo/projeto/testes/teste_ritmo_da_horda.gd
+index a762ff1..ec56a8a 100644
+--- a/jogos/vilar-do-ermo/projeto/testes/teste_ritmo_da_horda.gd
++++ b/jogos/vilar-do-ermo/projeto/testes/teste_ritmo_da_horda.gd
+@@ -1,12 +1,14 @@
+ extends CasoDeTeste
+-## O teto automático: desce sem folga, sobe com ela, só entre bandos, e um celular preso a 30 também volta a subir.
++## Primeiro a nitidez, que muda logo; depois o teto automático: desce sem folga, sobe com ela, só entre bandos, e um celular preso a 30 também volta a subir.
+ 
+ var _r: RitmoDaHorda
+ 
+ 
+-func _novo(comeca := 24) -> void:
++## `nitidez` escolhida = só o teto anda, como antes de haver nitidez.
++func _novo(comeca := 24, nitidez := 1.0) -> void:
+ 	var h := Dados.tabela("horda")
+ 	_r = RitmoDaHorda.new(h["ritmo_automatico"], h["tetos"]["degraus"], comeca)
++	_r.escala_escolhida = nitidez
+ 
+ 
+ ## `por_s` quadros por segundo durante tantos segundos, com a cena cheia.
+@@ -64,3 +66,45 @@ func teste_trocar_de_aba_nao_conta() -> void:
+ 	for i in 10:
+ 		_r.quadro(5_000_000, 24)
+ 	confere(not _r.quer_mudar(), "contou a pausa")
++
++
++func teste_a_nitidez_desce_antes_dos_inimigos_e_a_meio_da_luta() -> void:
++	_novo(40, 0.0)
++	_correr(20, 6)
++	igual([_r.escala(), _r.teto()], [0.85, 40], "primeiro degrau, sem esperar pelo fim da luta")
++	confere(not _r.quer_mudar(), "e ninguém a menos")
++	_correr(20, 5)
++	igual(_r.escala(), 0.7, "segundo")
++	_correr(20, 6)
++	_r.entre_bandos()
++	igual([_r.escala(), _r.teto()], [0.7, 24], "só depois saem inimigos")
++
++
++func teste_a_subir_voltam_primeiro_os_inimigos() -> void:
++	_novo(40, 0.0)
++	_correr(20, 11)
++	_r.por_teto(24)
++	_correr(60, 40)
++	igual(_r.escala(), 0.7, "com inimigos por voltar a nitidez espera")
++	_r.entre_bandos()
++	igual(_r.teto(), 40, "inimigos")
++	_correr(60, 40)
++	igual(_r.escala(), 1.0, "e a nitidez inteira")
++
++
++func teste_a_nitidez_que_nao_aguenta_nao_vai_e_volta() -> void:
++	_novo(40, 0.0)
++	var mudou := 0
++	var antes := _r.escala()
++	for s in 600:
++		_correr({1.0: 25.0, 0.85: 50.0, 0.7: 60.0}[_r.escala()], 1.0)
++		mudou += int(_r.escala() != antes)
++		antes = _r.escala()
++	confere(mudou >= 3 and mudou <= 14, "%d mudanças em 10 minutos" % mudou)
++
++
++func teste_escolhida_nas_opcoes_a_nitidez_nao_mexe() -> void:
++	_novo(40, 0.7)
++	_correr(20, 6)
++	igual(_r.escala(), 0.7, "a dele")
++	confere(_r.quer_mudar(), "e os inimigos é que descem")
+-- 
+2.43.0
+
+
+From 7a61ae244099179b4e7d60b341a51a1b5b71273b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 19:19:44 +0000
+Subject: [PATCH 2/2] Imagens comprimidas na placa: a meio, por provar (pausa)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VYeYuU5qMgMQFw86ggDDjL
+---
+ estudio-jogos/exportar.py                     |   9 +-
+ estudio-jogos/setup.py                        |  21 ++++
+ jogos/vilar-do-ermo/medir_primeiro_uso.js     |  21 +++-
+ jogos/vilar-do-ermo/medir_primeiro_uso.py     |   4 +-
+ .../projeto/addons/pagina_leve/encolher.gd    |  90 +++++++++++----
+ .../projeto/testes/primeiros_usos.gd          | 108 +++++++++++++++++-
+ 6 files changed, 224 insertions(+), 29 deletions(-)
+
+diff --git a/estudio-jogos/exportar.py b/estudio-jogos/exportar.py
+index 23f4893..737d3c0 100644
+--- a/estudio-jogos/exportar.py
++++ b/estudio-jogos/exportar.py
+@@ -12,6 +12,7 @@ from __future__ import annotations
+ 
+ import gzip
+ import json
++import os
+ import pathlib
+ import re
+ import shutil
+@@ -19,9 +20,11 @@ import subprocess
+ import sys
+ 
+ from comum import ESTUDIO, SAIDA, erros_de, projeto, rodar_godot
++from setup import instalar_basisu
+ from testar import importar
+ 
+ PEDACO = 6_500_000  # bytes por parte, antes de virar texto; múltiplo de 13
++APERTADAS = SAIDA / "apertadas"
+ SINAIS = [chr(c) for c in range(35, 127) if c != 92]  # os 91 que um .json guarda sem escapar
+ PARES = [a + b for a in SINAIS for b in SINAIS][:8192]
+ 
+@@ -44,8 +47,12 @@ def exportar(jogo: str) -> pathlib.Path:
+         shutil.rmtree(p, ignore_errors=True)
+         p.mkdir(parents=True)
+     if not problemas:
++        if (raiz / "addons/pagina_leve").exists():
++            os.environ["BASISU"] = str(instalar_basisu())
++            os.environ["APERTADAS"] = str(APERTADAS)  # fica de uma exportação para a outra: a primeira leva minutos, as seguintes nada
++            APERTADAS.mkdir(parents=True, exist_ok=True)
+         codigo, texto = rodar_godot(["--headless", "--path", raiz, "--export-release", "Web", bruto / "index.html"],
+-                                    saida / "exportar.log", 300)
++                                    saida / "exportar.log", 1500)
+         problemas = erros_de(texto) + ([f"exportação saiu com código {codigo}"] if codigo else [])
+     if problemas:
+         raise SystemExit("EXPORTAÇÃO FALHOU\n  " + "\n  ".join(problemas))
+diff --git a/estudio-jogos/setup.py b/estudio-jogos/setup.py
+index 8276a8f..08703df 100644
+--- a/estudio-jogos/setup.py
++++ b/estudio-jogos/setup.py
+@@ -14,7 +14,10 @@ from __future__ import annotations
+ import io
+ import os
+ import pathlib
++import shutil
+ import subprocess
++import tarfile
++import tempfile
+ import urllib.request
+ import zipfile
+ 
+@@ -22,10 +25,28 @@ VERSAO = "4.7.2-stable"
+ BASE = f"https://github.com/godotengine/godot/releases/download/{VERSAO}/"
+ VENDOR = pathlib.Path(__file__).resolve().parent / "vendor"
+ GODOT = VENDOR / f"godot-{VERSAO}"
++BASISU = VENDOR / "basisu"
++BASISU_FONTE = "https://codeload.github.com/BinomialLLC/basis_universal/tar.gz/refs/tags/v1_60"
+ MODELOS_WEB = ["web_nothreads_release.zip", "web_nothreads_debug.zip"]
+ PASTA_MODELOS = pathlib.Path.home() / ".local/share/godot/export_templates" / VERSAO.replace("-", ".")
+ 
+ 
++def instalar_basisu() -> pathlib.Path:
++    """O compressor de imagens que ficam comprimidas na placa de vídeo. Compila da fonte (Apache 2.0), perto de 2 minutos."""
++    if not BASISU.exists():
++        print("[jogos] Preparando o compressor de imagens (basisu)...", flush=True)
++        with tempfile.TemporaryDirectory() as t:
++            t = pathlib.Path(t)
++            with urllib.request.urlopen(BASISU_FONTE) as r, tarfile.open(fileobj=r, mode="r|gz") as z:
++                z.extractall(t / "fonte", filter="data")
++            fonte = next((t / "fonte").iterdir())
++            subprocess.run(["cmake", "-S", fonte, "-B", t / "obra", "-DCMAKE_BUILD_TYPE=Release", "-DOPENCL=OFF"], check=True, stdout=subprocess.DEVNULL)
++            subprocess.run(["cmake", "--build", t / "obra", f"-j{os.cpu_count()}", "--target", "basisu"], check=True, stdout=subprocess.DEVNULL)
++            VENDOR.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(fonte / "bin/basisu", BASISU)
++    return BASISU
++
++
+ class ArquivoRemoto(io.RawIOBase):
+     """Arquivo na internet lido por pedaços (HTTP Range), para o zipfile abrir sem baixar tudo."""
+ 
+diff --git a/jogos/vilar-do-ermo/medir_primeiro_uso.js b/jogos/vilar-do-ermo/medir_primeiro_uso.js
+index 0e19b3b..44276ee 100644
+--- a/jogos/vilar-do-ermo/medir_primeiro_uso.js
++++ b/jogos/vilar-do-ermo/medir_primeiro_uso.js
+@@ -30,23 +30,31 @@ function espiar() {
+   embrulhar('activeTexture', u => { unidade = u; });
+   embrulhar('bindTexture', (alvo, t) => presas.set(unidade + ':' + alvo, t));
+   embrulhar('deleteTexture', t => imagens.delete(t));
+-  const por = (alvo, nivel, formato, l, a, camadas = 1) => {
++  const por = (alvo, nivel, formato, l, a, camadas = 1, certos = 0) => {
+     const face = alvo >= 0x8515 && alvo <= 0x851A, t = presas.get(unidade + ':' + (face ? 0x8513 : alvo));
+     if (!t) return;
+     if (!imagens.has(t)) imagens.set(t, new Map());
+-    imagens.get(t).set(alvo + ':' + nivel, { l, a, camadas, formato, bytes: l * a * camadas * (POR_PONTO[formato] || 4) });
++    imagens.get(t).set(alvo + ':' + nivel, { l, a, camadas, formato, bytes: certos || l * a * camadas * (POR_PONTO[formato] || 4) });
+   };
+   embrulhar('texImage2D', (alvo, nivel, formato, l, a) => { if (typeof a === 'number') por(alvo, nivel, formato, l, a); });
+   embrulhar('texImage3D', (alvo, nivel, formato, l, a, c) => por(alvo, nivel, formato, l, a, c));
+   embrulhar('texStorage2D', (alvo, niveis, formato, l, a) => { for (let i = 0; i < niveis; i++) por(alvo, i, formato, Math.max(l >> i, 1), Math.max(a >> i, 1)); });
++  const pedacos = new Map(); let pedaco = null;
++  embrulhar('bindRenderbuffer', (_a, r) => { pedaco = r; });
++  embrulhar('deleteRenderbuffer', r => pedacos.delete(r));
++  embrulhar('renderbufferStorage', (_a, f, l, a) => pedacos.set(pedaco, `${l}x${a} ${f.toString(16)}|${l * a * (POR_PONTO[f] || 4)}`));
++  embrulhar('renderbufferStorageMultisample', (_a, n, f, l, a) => pedacos.set(pedaco, `${l}x${a} ${f.toString(16)} ${n} amostras|${l * a * n * (POR_PONTO[f] || 4)}`));
++  embrulhar('compressedTexImage2D', (alvo, nivel, formato, l, a, _b, d, _de, n) => por(alvo, nivel, formato, l, a, 1, typeof d === 'number' ? d : n || d.byteLength));
++  embrulhar('compressedTexImage3D', (alvo, nivel, formato, l, a, c, _b, d, _de, n) => por(alvo, nivel, formato, l, a, c, typeof d === 'number' ? d : n || d.byteLength));
+   window.__imagens = () => {
+     const conta = {};
++    for (const p of pedacos.values()) { const [n, b] = p.split('|'); (conta['alvo ' + n] ||= { quantas: 0, mb: 0 }); conta['alvo ' + n].quantas++; conta['alvo ' + n].mb += b / 1048576; }
+     for (const n of imagens.values()) {
+       const maior = [...n.values()].reduce((x, y) => y.bytes > x.bytes ? y : x), bytes = [...n.values()].reduce((x, y) => x + y.bytes, 0);
+       const nome = `${maior.l}x${maior.a}${maior.camadas > 1 ? 'x' + maior.camadas : ''} ${maior.formato.toString(16)}${n.size > 1 ? ' com degraus' : ''}`;
+       (conta[nome] ||= { quantas: 0, mb: 0 }); conta[nome].quantas++; conta[nome].mb += bytes / 1048576;
+     }
+-    return Object.entries(conta).sort((x, y) => y[1].mb - x[1].mb).slice(0, 24).map(([k, v]) => `    ${v.mb.toFixed(1)} MB  ${v.quantas} x ${k}`).join('\n');
++    return Object.entries(conta).sort((x, y) => y[1].mb - x[1].mb).slice(0, 34).map(([k, v]) => `    ${v.mb.toFixed(1)} MB  ${v.quantas} x ${k}`).join('\n');
+   };
+   // O que chega mesmo à placa. piorDes e piorTri: o quadro mais cheio, que não é o mais demorado.
+   // Os pontos (modo 0) não se veem: é a Godot a dobrar cada malha com ossos, uma chamada por malha.
+@@ -80,6 +88,13 @@ function espiar() {
+   const r = { medidas: [], erros: [], abriu_s: 0, godot_ms: 0, programas_ao_abrir: 0 };
+   // tela pequena: aqui quem desenha é o processador, e o que interessa é o trabalho do primeiro uso
+   const pg = await nav.newPage({ viewport: { width: +(process.env.LARGO || 320), height: +(process.env.ALTO || 148) }, deviceScaleFactor: +(process.env.PONTOS || 1), hasTouch: true, isMobile: true });
++  // ESCONDE=s3tc,rgtc,bptc faz de celular com ASTC; mais ,astc, um antigo só com ETC2; mais ,etc, um sem nenhum formato comprimido
++  await pg.addInitScript(nomes => {
++    const fora = x => nomes.some(n => x.toLowerCase().includes(n)), P = WebGL2RenderingContext.prototype;
++    const todas = P.getSupportedExtensions, uma = P.getExtension;
++    P.getSupportedExtensions = function () { return todas.call(this).filter(x => !fora(x)); };
++    P.getExtension = function (x) { return fora(x) ? null : uma.call(this, x); };
++  }, (process.env.ESCONDE || '').split(',').filter(Boolean).map(n => n === 'etc' ? 'compressed_texture_etc' : n));
+   await pg.addInitScript(espiar);
+   let acabou;
+   const fim = new Promise(ok => { acabou = ok; });
+diff --git a/jogos/vilar-do-ermo/medir_primeiro_uso.py b/jogos/vilar-do-ermo/medir_primeiro_uso.py
+index f4af8a5..bc606f9 100644
+--- a/jogos/vilar-do-ermo/medir_primeiro_uso.py
++++ b/jogos/vilar-do-ermo/medir_primeiro_uso.py
+@@ -29,7 +29,7 @@ PASTA = comum.SAIDA / AQUI.name / "primeiro-uso"
+ p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ p.add_argument("--nome", default="agora")
+ p.add_argument("--projeto", type=pathlib.Path, default=AQUI / "projeto")
+-p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,elites,sons,memoria; placa (quantos desenhos chegam à placa); covas (o lugar com cenário novo); ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
++p.add_argument("--so", default="", help="partes: golpe_no_ar,vila,venancio,exercito,builds,novas,oficio,pecas,telas,defesas,cidades,paisagens,lugares,avisos,eventos,elites,sons,memoria; placa (quantos desenhos chegam à placa); covas (o lugar com cenário novo); retratos (fotos de perto e com cada nitidez, para comparar duas páginas); ou jogando (o piloto numa partida de verdade); nos_lugares (o mesmo, fazendo as atividades do campo); ou nada (só a abertura)")
+ p.add_argument("--uma-vez", action="store_true", help="mostra também o que só se mede uma vez (eventos)")
+ p.add_argument("--limite", type=int, default=560)
+ p.add_argument("--sem-exportar", action="store_true", help="usa a página já exportada com este nome")
+@@ -101,7 +101,7 @@ if a.comparar:
+ if not a.sem_exportar:
+     exportar_copia(a.nome)
+ escolher_partes(a.nome)
+-subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite), *([str(PASTA / f"{a.nome}-foto")] if a.so == "placa" else [])], check=True, cwd=AQUI)
++subprocess.run(["node", str(AQUI / "medir_primeiro_uso.js"), str(PASTA / a.nome / "web"), str(PASTA / f"{a.nome}{a.rodada}.json"), str(a.limite), *([str(PASTA / f"{a.nome}-foto")] if a.so in ("placa", "retratos") else [])], check=True, cwd=AQUI)
+ tabela(a.nome)
+ erros = [e for e in dict.fromkeys(ler(a.nome)["erros"]) if "GL Driver Message" not in e]
+ print(*[f"ERRO {e[:300]}" for e in erros], sep="\n")
+diff --git a/jogos/vilar-do-ermo/projeto/addons/pagina_leve/encolher.gd b/jogos/vilar-do-ermo/projeto/addons/pagina_leve/encolher.gd
+index 04c8db7..b89cc9b 100644
+--- a/jogos/vilar-do-ermo/projeto/addons/pagina_leve/encolher.gd
++++ b/jogos/vilar-do-ermo/projeto/addons/pagina_leve/encolher.gd
+@@ -1,9 +1,9 @@
+ @tool
+ extends EditorExportPlugin
+ ## Página mais leve: a cor sai inteira (512) e relevo, brilho e metal saem com 256 pixels. A 14 m de câmera não se nota.
+-## As imagens vão como foto (webp com perda): 512 de cor pesam uns 40 KB, menos da metade do que 256 pesavam no formato
+-## da placa de vídeo. Em troca, abertas, ficam sem compressão: 512 de cor são 1 MB de vídeo. Por isso a peça de kit, pequena na
+-## tela, tem a cor em 256 e brilho em 128, e bota, luva e calça o relevo em 128: com tudo em 512 o jogo pedia 175 MB.
++## As imagens vão em Basis Universal (ETC1S): pesam no pacote o mesmo que a foto (webp) e, ao abrir, viram o formato comprimido que o
++## aparelho tiver (BC7 no computador, ASTC ou ETC2 no celular), sem se abrirem. 512 de cor são 0,33 MB de vídeo, contra 1,33 em webp.
++## Quem comprime é o `basisu` (`estudio-jogos/setup.py`): o da Godot só faz a outra qualidade, que pesa quatro vezes mais na página.
+ ## Só no pacote exportado: `elenco/` e `elenco.json` ficam como estão.
+ ## Mudou algo aqui, apague `.godot/exported`: a Godot guarda a cena já encolhida.
+ 
+@@ -12,9 +12,15 @@ const LADO_DA_COR := 512
+ const LADO := 256
+ const LADO_MIUDO := 128
+ const MIUDAS: Array[String] = ["pes", "bracos", "pernas"]
+-## Quanto da foto fica, de 0 a 1. O relevo pede mais: a perda nele vira mancha de luz.
+-const FICA := 0.8
+-const FICA_DO_RELEVO := 0.9
++## Qualidade do `basisu`, de 1 a 255. O relevo pede mais: a perda nele vira mancha de luz.
++const FICA := 192
++const FICA_DO_RELEVO := 255
++## Imagens da gente em multidão. A transparência delas é a máscara da tinta.
++const MULTIDAO := "res://multidao/"
++## Os formatos de `image_compress_basisu.h` da Godot, com a marca de KTX2.
++const RELEVO := 0 | 1 << 31
++const COR := 1 | 1 << 31
++const COR_E_MASCARA := 2 | 1 << 31
+ const SAO_COR: Array[StringName] = [&"albedo_texture", &"emission_texture"]
+ const MAPAS: Array[StringName] = [&"albedo_texture", &"normal_texture", &"orm_texture", &"metallic_texture", &"roughness_texture",
+ 	&"ao_texture", &"emission_texture"]
+@@ -28,7 +34,7 @@ func _get_name() -> String:
+ 
+ 
+ func _get_customization_configuration_hash() -> int:
+-	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 9, _so_em_multidao])
++	return hash([LADO_DA_COR, LADO, LADO_MIUDO, FICA, FICA_DO_RELEVO, 20, _so_em_multidao])
+ 
+ 
+ ## Quem só aparece em multidão já vai em `multidao/`: o corpo inteiro fica fora da página.
+@@ -49,6 +55,18 @@ func _begin_customize_scenes(_plataforma: EditorExportPlatform, _recursos: Packe
+ 	return true
+ 
+ 
++func _begin_customize_resources(_plataforma: EditorExportPlatform, _recursos: PackedStringArray) -> bool:
++	return true
++
++
++func _customize_resource(recurso: Resource, caminho: String) -> Resource:
++	if not (caminho.begins_with(MULTIDAO) and caminho.ends_with("_cor.res")):
++		return null
++	var img := (recurso as Texture2D).get_image()
++	img.clear_mipmaps()
++	return _apertar(img, COR_E_MASCARA, FICA)
++
++
+ func _customize_scene(cena: Node, caminho: String) -> Node:
+ 	if not caminho.begins_with(PASTA):
+ 		return null
+@@ -86,22 +104,52 @@ func _menor(t: Texture2D, normal: bool, lado: int) -> Texture2D:
+ 	img.clear_mipmaps()
+ 	var f := minf(1.0, float(lado) / maxi(img.get_width(), img.get_height()))
+ 	img.resize(maxi(4, roundi(img.get_width() * f)), maxi(4, roundi(img.get_height() * f)), Image.INTERPOLATE_LANCZOS)
+-	if normal:
+-		_refazer_azul(img)
+-	img.generate_mipmaps(normal)
++	var nova := _apertar(img, RELEVO if normal else COR, FICA_DO_RELEVO if normal else FICA)
++	_feitas[t] = nova
++	return nova
++
++
++## A imagem em ETC1S, com os degraus, dentro da textura portátil da Godot.
++func _apertar(img: Image, tipo: int, qualidade: int) -> Texture2D:
++	img.convert(Image.FORMAT_RGBA8)
++	var dados := _basis(img, tipo, qualidade)
++	if dados.is_empty():
++		push_error("página leve: o basisu não comprimiu uma imagem")
++		return null
++	var cabeca := PackedByteArray()
++	cabeca.resize(24)
++	cabeca.encode_u16(0, PortableCompressedTexture2D.COMPRESSION_MODE_BASIS_UNIVERSAL)
++	cabeca.encode_u16(2, 4)
++	cabeca.encode_u32(4, Image.FORMAT_RGBA8)
++	cabeca.encode_u32(8, Image.create_empty(img.get_width(), img.get_height(), true, Image.FORMAT_L8).get_mipmap_count() + 1)
++	cabeca.encode_u32(12, img.get_width())
++	cabeca.encode_u32(16, img.get_height())
++	cabeca.encode_u32(20, tipo)
+ 	var nova := PortableCompressedTexture2D.new()
+ 	nova.keep_compressed_buffer = true
+-	nova.create_from_image(img, PortableCompressedTexture2D.COMPRESSION_MODE_LOSSY, normal, FICA_DO_RELEVO if normal else FICA)
+-	_feitas[t] = nova
++	nova._set_data(cabeca + dados)
+ 	return nova
+ 
+ 
+-## O mapa de relevo guarda só vermelho e verde. Sem o azul, os mipmaps saem tortos e o pano fica manchado.
+-func _refazer_azul(img: Image) -> void:
+-	img.convert(Image.FORMAT_RGB8)
+-	for y in img.get_height():
+-		for x in img.get_width():
+-			var c := img.get_pixel(x, y)
+-			var n := Vector2(c.r, c.g) * 2.0 - Vector2.ONE
+-			c.b = sqrt(maxf(0.0, 1.0 - n.length_squared())) * 0.5 + 0.5
+-			img.set_pixel(x, y, c)
++func _basis(img: Image, tipo: int, qualidade: int) -> PackedByteArray:
++	var nome := OS.get_environment("APERTADAS") + ("/%s-%d-%d-%d" % [img.get_data().hex_encode().md5_text(), img.get_width(), tipo & 7, qualidade])
++	if FileAccess.file_exists(nome + ".ktx2"):
++		return FileAccess.get_file_as_bytes(nome + ".ktx2")
++	img.save_png(nome + ".png")
++	# os degraus fazem-se nos números tal como estão, como a Godot faz: é o aspeto que o jogo já tinha
++	var pede := ["-ktx2", "-mipmap", "-mip_linear", "-q", str(qualidade), "-comp_level", "3"]
++	match tipo:
++		COR: pede.append("-no_alpha")
++		COR_E_MASCARA: pede.append("-force_alpha")
++		# vermelho numa folha e verde na outra: juntos, um estragava o outro. O azul, refá-lo o sombreador
++		RELEVO: pede.append_array(["-normal_map", "-separate_rg_to_color_alpha"])
++	var parcial := nome + "-%d.ktx2" % OS.get_process_id()  # um corte a meio não deixa meia imagem guardada
++	pede.append_array([nome + ".png", "-output_file", parcial])
++	var saida: Array = []
++	if OS.execute(OS.get_environment("BASISU"), pede, saida, true) != 0:
++		push_error("página leve: basisu falhou: %s" % "".join(saida).right(600))
++	else:
++		DirAccess.rename_absolute(parcial, nome + ".ktx2")
++	DirAccess.remove_absolute(nome + ".png")
++	return FileAccess.get_file_as_bytes(nome + ".ktx2")
++
+diff --git a/jogos/vilar-do-ermo/projeto/testes/primeiros_usos.gd b/jogos/vilar-do-ermo/projeto/testes/primeiros_usos.gd
+index 60c6215..ee0500d 100644
+--- a/jogos/vilar-do-ermo/projeto/testes/primeiros_usos.gd
++++ b/jogos/vilar-do-ermo/projeto/testes/primeiros_usos.gd
+@@ -59,8 +59,8 @@ func _rodar() -> void:
+ 	_p.encontros.clear()
+ 	_p.comecou = true
+ 	await _esperar(2.5)
+-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas]:
+-		if _so == "" and parte not in [_memoria, _placa, _covas] or parte.get_method().trim_prefix("_") in _so.split(","):
++	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa, _covas, _retratos]:
++		if _so == "" and parte not in [_memoria, _placa, _covas, _retratos] or parte.get_method().trim_prefix("_") in _so.split(","):
+ 			await parte.call()
+ 	print("FIM")
+ 	Som.calar()
+@@ -431,6 +431,76 @@ func _memoria() -> void:
+ 	dizer.call("depois")
+ 
+ 
++## De quem são as imagens e as malhas que o jogo segura agora, somadas por dono. As feitas pela Godot (letras, telas) ficam de fora.
++func _donos() -> void:
++	var conta := {}
++	var vistos := {}
++	var fila: Array = [Dados._cenas.values(), Dados._montados.values(), Folhas._lidas.values(), _jogo]
++	while not fila.is_empty():
++		var x: Variant = fila.pop_back()
++		if x is Array:
++			fila.append_array(x)
++			continue
++		if x is Dictionary:
++			fila.append_array((x as Dictionary).values())
++			continue
++		if x is not Object or not is_instance_valid(x) or vistos.has(x):
++			continue
++		vistos[x] = true
++		if x is Node:
++			fila.append_array((x as Node).get_children())
++		if x is PackedScene:
++			var st := (x as PackedScene).get_state()
++			for i in st.get_node_count():
++				for k in st.get_node_property_count(i):
++					fila.append(st.get_node_property_value(i, k))
++			continue
++		if x is Texture2D or x is TextureLayered:
++			var bytes := 0
++			var tam := ""
++			if x is TextureLayered:
++				var img := (x as TextureLayered).get_layer_data(0)
++				bytes = img.get_data_size() * (x as TextureLayered).get_layers()
++				tam = "%dx%dx%d" % [img.get_width(), img.get_height(), (x as TextureLayered).get_layers()]
++			elif x is AtlasTexture:
++				fila.append((x as AtlasTexture).atlas)
++			elif x is not ViewportTexture and x is not GradientTexture2D:
++				var img := (x as Texture2D).get_image()
++				if img != null:
++					bytes = img.get_data_size()
++					tam = "%dx%d %d" % [img.get_width(), img.get_height(), img.get_format()]
++			_somar_dono(conta, "imagem", x, bytes, tam)
++			continue
++		if x is ArrayMesh:
++			var bytes := 0
++			for i in (x as ArrayMesh).get_surface_count():
++				var d := RenderingServer.mesh_get_surface((x as ArrayMesh).get_rid(), i)
++				for k: String in ["vertex_data", "attribute_data", "skin_data", "index_data", "blend_shape_data"]:
++					bytes += (d.get(k, PackedByteArray()) as PackedByteArray).size()
++			_somar_dono(conta, "malha", x, bytes, "")
++		for p in (x as Object).get_property_list():
++			if int(p["type"]) in [TYPE_OBJECT, TYPE_ARRAY, TYPE_DICTIONARY] and not String(p["name"]) in ["owner", "script", "multiplayer"] and int(p["usage"]) & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE):
++				if x is Node and not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
++					continue
++				var v: Variant = (x as Object).get(p["name"])
++				if v is Resource or v is Array or v is Dictionary:
++					fila.append(v)
++	var nomes := conta.keys()
++	nomes.sort_custom(func(a: String, b: String) -> bool: return conta[a][0] > conta[b][0])
++	for n: String in nomes.slice(0, 60):
++		print("GRUPO DONO %.2f MB %d x %s %s" % [conta[n][0] / 1048576.0, conta[n][1], n, " ".join((conta[n][2] as Dictionary).keys().slice(0, 4))])
++
++
++func _somar_dono(conta: Dictionary, que: String, x: Resource, bytes: int, tam: String) -> void:
++	var onde := x.resource_path.get_slice("::", 0).trim_prefix("res://")
++	var nome := que + " " + (onde if onde != "" else "sem ficheiro")
++	if not conta.has(nome):
++		conta[nome] = [0, 0, {}]
++	conta[nome][0] += bytes
++	conta[nome][1] += 1
++	conta[nome][2][tam] = true
++
++
+ ## Cada tamanho de letra (e de contorno) ocupa pelo menos uma folha inteira na placa, por poucas letras que tenha.
+ func _letras() -> void:
+ 	var total := 0
+@@ -540,10 +610,44 @@ func _covas() -> void:
+ 		if vivos == 40:
+ 			print("GRUPO MEMORIA covas, 40 vivos: vídeo %.1f MB, texturas %.1f, malhas %.1f" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+ 				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
++			_donos()
+ 		await _limpar()
+ 	await _passo("covas: o lugar é tomado", 1, func() -> void: _jogo.call("prova", "com_conquistas", 2), 7.0)
+ 
+ 
++## Tudo parado: a mesma cena com cada nitidez, e de perto o herói, a gente de corpo inteiro, a multidão e o chão.
++func _retratos() -> void:
++	_f.protegido = true
++	_jogo.call("dar_exercito", 5)
++	_jogo.call("prova", "lugar_de_fora", "covas_dos_rocadores", 7.0)
++	await _esperar(2.0)
++	for tipo: String in ["vizinha", "restolha", "cepo", "capataz", "miliciano", "garca"]:
++		if Campones.existe(tipo):
++			_por(tipo, 3.5)
++	await _esperar(1.0)
++	get_tree().paused = true
++	for e: float in [1.0, 0.85, 0.7]:
++		get_viewport().scaling_3d_scale = e
++		await _passo("retrato: nitidez %.2f" % e, 1, func() -> void: pass, 0.6)
++		await _esperar(5.0)  # a foto é tirada de fora
++	get_viewport().scaling_3d_scale = 1.0
++	var perto := Camera3D.new()
++	perto.fov = 34.0
++	add_child(perto)
++	perto.make_current()
++	var alvos: Array = [["herói", _f, 1.0, 3.2], ["chão", _f, 0.0, 2.0], ["lacaio", _p.lacaios[0], 1.0, 3.2]]
++	for c: Campones in _p.camponeses.slice(0, 6):
++		alvos.append([c.tipo, c, 1.0, 3.2])
++	for a: Array in alvos:
++		var onde: Vector3 = (a[1] as Node3D).global_position + Vector3(0, a[2], 0)
++		perto.global_position = onde + (a[1] as Node3D).global_basis.z * a[3] * 0.8 + Vector3(0, a[3] * 0.6, 0)
++		perto.look_at(onde)
++		await _passo("retrato: %s" % a[0], 1, func() -> void: pass, 0.6)
++		await _esperar(5.0)  # a foto é tirada de fora
++	perto.queue_free()
++	get_tree().paused = false
++
++
+ func _luta_cheia(lugar: String, vivos := 40) -> void:
+ 	for l: Lacaio in _p.lacaios.duplicate():
+ 		l.apanhar(9999, null)
+-- 
+2.43.0
+

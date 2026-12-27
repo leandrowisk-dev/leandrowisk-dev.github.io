@@ -52,7 +52,7 @@ def _escritorio() -> str:
     nomes = {i: (n, f) for i, n, f in SETORES}
     agentes = [{**a, "nome": nomes[a["id"]][0], "faz": nomes[a["id"]][1]} for a in AGENTES]
     frases = {i: {"em_andamento": f, "correcao": "Corrigindo…", "concluido": "Entregue.",
-                  "pendente": "Aguardando o jogo." if i == "diretor" else "Esperando a vez."} for i, f in FAZENDO.items()}
+                  "pendente": "Estúdio fechado por agora." if i == "diretor" else "Esperando a vez."} for i, f in FAZENDO.items()}
     for nome, valor, abre, fecha in (("AGENTES", agentes, r"\[", r"\]"), ("FRASES", frases, r"\{", r"\}")):
         js, n = re.subn(rf"const {nome} = {abre}\n.*?\n{fecha};", lambda _: f"const {nome} = {json.dumps(valor, ensure_ascii=False)};",
                         js, count=1, flags=re.S)
