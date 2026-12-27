@@ -38,20 +38,30 @@ func _ready() -> void:
 	_fundo.color = Color(0.07, 0.08, 0.12)  # a mesma cor da página que baixa o jogo
 	_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_fundo)
-	var titulo := Estilo.rotulo("Vilar do Ermo", 58)
-	var texto := Estilo.rotulo("Acordando os mortos…", 28, Estilo.TEXTO_FRACO)
-	for par: Array in [[titulo, -120.0], [texto, 40.0]]:
+	_fundo.add_child(Estilo.veludo())
+	var janela := Control.new()
+	janela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	janela.draw.connect(func() -> void:
+		var h := minf(janela.size.y * 0.52, 430.0)
+		var r := Rect2(janela.size.x / 2.0 - h * 0.34, janela.size.y * 0.44 - h * 0.56, h * 0.68, h)
+		Folhas.por(janela, "luta", "halo", r, Color(0.12, 0.68, 0.54, 0.6))
+		janela.draw_texture_rect(Folhas.imagem("amendoa.png"), r, false)
+		Folhas.no_meio(janela, "luta", "cranio", r.get_center(), h * 0.36))
+	_fundo.add_child(janela)
+	for par: Array in [[Estilo.nome("Vilar do Ermo", 54), 0.75], [Estilo.rotulo("Acordando os mortos…", 24, Estilo.TEXTO_FRACO), 0.94]]:
 		var l: Label = par[0]
 		_fundo.add_child(l)
 		l.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
-		l.anchor_top = 0.5
-		l.anchor_bottom = 0.5
-		l.offset_top = par[1]
+		l.anchor_top = par[1]
+		l.anchor_bottom = par[1]
+		l.offset_top = -30.0
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_trilho.color = Estilo.FUNDO_CLARO
+	_trilho.color = Color("0a0d0d")
 	_barra.color = Estilo.VERDE
 	_fundo.add_child(_trilho)
 	_trilho.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_trilho.anchor_top = 0.85
+	_trilho.anchor_bottom = 0.85
 	_trilho.offset_left = -180.0
 	_trilho.offset_right = 180.0
 	_trilho.offset_top = -10.0

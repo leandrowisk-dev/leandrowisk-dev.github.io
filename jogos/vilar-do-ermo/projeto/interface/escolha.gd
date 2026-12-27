@@ -191,7 +191,7 @@ func _curto(i: int, titulo: String, sub: String, cor: Color, item: Dictionary, e
 		var cela := CelaDeItem.new("icone", 74.0)
 		cela.encaixe = encaixe
 		cela.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cela.set_process_input(false)
+		cela.ready.connect(func() -> void: cela.set_process_input(false))  # senão comia o toque do cartão
 		cela.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		cela.por(item)
 		c.add_child(cela)

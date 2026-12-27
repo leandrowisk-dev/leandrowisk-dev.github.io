@@ -70,6 +70,9 @@ func _ready() -> void:
 	hud.opcoes.quer_dificuldade.connect(_trocar_dificuldade)
 	hud.inicio.jogar.connect(_jogar)
 	hud.inicio.quer_opcoes.connect(_abrir_opcoes)
+	hud.inicio.quer_dificuldade.connect(func(id: String) -> void:
+		if _por_estrear and hud.inicio.escolhido() == _de_quem:
+			partida.trocar_dificuldade(id))
 	hud.inicio.trocou.connect(func(id: String) -> void:  # apagado, ou chegado por código: o que está montado já não é dele
 		if id == _de_quem:
 			_de_quem = "")
@@ -111,7 +114,7 @@ func _escutar() -> void:
 		hud.anunciar("Quarteirão vencido" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
 		_guardar())
 	Eventos.lugar_caiu.connect(func(l: String) -> void:
-		hud.anunciar("Você tomou %s" % partida.regiao.lugar(l).nome, Estilo.VERDE)
+		hud.anunciar("%s vencida" % partida.regiao.lugar(l).nome, Estilo.VERDE)
 		_espera_escolha = 2.4
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)

@@ -311,6 +311,8 @@ func _falar(delta: float) -> void:
 	var rotulo: Label = null
 	if not vez.is_empty():
 		rotulo = _anuncio if vez["ordem"] == Voz.Ordem.LUGAR else _conselho
+		if rotulo == _anuncio:
+			_anuncio.add_theme_font_size_override("font_size", Estilo.que_caiba(vez["texto"], 46, _anuncio.get_meta("cabe", 700.0), Estilo.titulo()))
 	var livre := true
 	for l: Label in [_anuncio, _conselho]:
 		var fica := l == rotulo and is_same(_mostra.get(l, {}), vez)
@@ -477,6 +479,7 @@ func _arrumar() -> void:
 		l.position = Vector2(util.end.x - 24.0 - l.size.x, linha)
 		linha += (32.0 if l == _onde else 29.0) * Estilo.letra
 	_so_uma_linha()
+	_anuncio.set_meta("cabe", tela.x - (2.0 * 290.0 if not em_pe else 30.0))  # entre os cantos: o relógio do mapa fica livre
 	_anuncio.size = Vector2(tela.x, 60)
 	_anuncio.position = Vector2(0, tela.y * 0.24 if not em_pe else 520.0)
 	var larg := minf(util.size.x - 60.0, 700.0)

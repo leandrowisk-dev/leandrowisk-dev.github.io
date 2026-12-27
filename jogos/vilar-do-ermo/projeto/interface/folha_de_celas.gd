@@ -59,7 +59,7 @@ func _fundo(c: CelaDeItem, r: Rect2) -> void:
 func _figura(c: CelaDeItem, r: Rect2) -> void:
 	if c.item.is_empty():
 		if c.encaixe != "":
-			Folhas.no_meio(self, "itens", c.encaixe + ("_t0" if c.encaixe == "arma" else "_t1"), r.get_center(), r.size.x * 0.8, Color(0.3, 0.32, 0.32, 0.4))
+			Folhas.no_meio(self, "itens", c.encaixe + ("_t0" if c.encaixe == "arma" else "_t1"), r.get_center(), r.size.x * 0.8, Color(0.6, 0.64, 0.64, 0.5))
 		return
 	Folhas.no_meio(self, "itens", figura(c.item), r.get_center(), r.size.x * 0.88, Color(1.18, 1.18, 1.18) if not c.apagada else Color(0.42, 0.42, 0.42))
 

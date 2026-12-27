@@ -52,10 +52,9 @@ func _draw() -> void:
 		return
 	var c := _centro()
 	_ponta(c + _aonde * 40.0)
-	draw_circle(c, 29.0, BORDA)
-	draw_circle(c, 25.0, Color(0.93, 0.8, 0.52))
+	Folhas.no_meio(self, "luta", "redondo", c, 66.0)
 	draw_set_transform(c, 0.0, Vector2.ONE * 1.9)
-	FolhaDoMapa.sinal(self, _qual.local["tipo"], Vector2.ZERO)
+	FolhaDoMapa.sinal(self, _qual.local["tipo"], Vector2.ZERO, Estilo.TEXTO)
 	draw_set_transform(Vector2.ZERO)
 	var fonte := get_theme_default_font()
 	var texto := "%s: %d m" % [_qual.local["nome"], _m]

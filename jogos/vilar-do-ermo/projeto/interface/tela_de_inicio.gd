@@ -5,6 +5,7 @@ extends Control
 
 signal jogar(id: String, novo: bool, dificuldade: String)
 signal quer_opcoes
+signal quer_dificuldade(id: String)
 ## O herói deste lugar foi apagado ou veio por código.
 signal trocou(id: String)
 
@@ -91,8 +92,7 @@ func _ready() -> void:
 ## `recado`: o que correu mal ao ler o salvo, ou "".
 func abrir(recado := "", padrao := Dificuldade.padrao()) -> void:
 	_recado = recado
-	if dificuldade == "":
-		dificuldade = padrao
+	dificuldade = padrao
 	_fechar_dialogo()
 	show()
 	atualizar(Guardar.atual())
@@ -113,6 +113,10 @@ func atualizar(qual: String) -> void:
 		else:
 			b.soltar()
 	_dizer()
+
+
+func escolhido() -> String:
+	return _qual
 
 
 func _tocar(id: String) -> void:
@@ -136,6 +140,7 @@ func _dizer() -> void:
 		s.add_theme_constant_override("separation", 3)
 		s.escolheu.connect(func(id: String) -> void:
 			dificuldade = id
+			quer_dificuldade.emit(id)
 			s.mostrar(id)
 			diz.text = Dificuldade.de(id)["diz"])
 		_miolo.add_child(s)

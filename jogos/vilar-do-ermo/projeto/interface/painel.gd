@@ -108,7 +108,7 @@ func fechar() -> void:
 func _botao(texto: String, forte: bool, letra: int, alto: float, cabe: float) -> BotaoToque:
 	var b := BotaoToque.new(texto)
 	Estilo.por_letra(b, letra)
-	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + (116.0 if forte else 52.0)
+	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + (150.0 if forte else 52.0)
 	b.custom_minimum_size = Vector2(clampf(quer, minf(270.0, cabe), cabe), alto)
 	b.clip_text = true  # `caber` encolhe a letra antes de cortar
 	b.resized.connect(Estilo.caber.bind(b))
