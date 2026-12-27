@@ -26,3 +26,4 @@
 - 2026-12-27 — Formas corrigidas (focinho 15% mais curto, quilha, cintura, chapas) e mostradas ao usuário em cor lisa. Espera o sim dele para a pintura. Por melhorar no modelo final: crista mais cheia, como no desenho; pontas da crina na manta; escarcela de baixo na saia de malha e na coxa.
 - 2026-12-27 — **Forma APROVADA pelo usuário** ("Sim"). Modelador acaba as malhas (cheia, leve, peças de base); depois a pintura.
 - 2026-12-27 — Começa o desenho das quatro armas, para o usuário aprovar.
+- 2026-12-27 — As quatro armas desenhadas (`conceitos/armas.jpg`, `armas.md`) e mostradas ao usuário; só viram modelo com o sim dele. O Diretor confirma: a queixada do escudo é a que falta ao crânio que ele usa.

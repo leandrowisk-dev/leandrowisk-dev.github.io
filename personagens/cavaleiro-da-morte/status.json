@@ -30,9 +30,10 @@
     },
     "props": {
       "inicio": "2026-12-27T15:13:40+00:00",
-      "estado": "em_andamento",
-      "nota": "Desenhando as quatro armas"
+      "estado": "concluido",
+      "nota": "Armas desenhadas; espera a sua aprovação",
+      "fim": "2026-12-27T17:11:28+00:00"
     }
   },
-  "atualizado": "2026-12-27T15:13:40+00:00"
+  "atualizado": "2026-12-27T17:11:28+00:00"
 }
