@@ -93,3 +93,4 @@
 - 2026-12-26 — Livro proibido: as 11 ações **APROVADAS** na rodada 2; no painel e avisado ao Estúdio de Jogos. A lista do essencial está completa.
 - 2026-12-27 — `ult_ossuary` **aprovada**: crava o cajado aos 0,40 s, arranca a Besta da terra aos 0,90 s; cancela aos 1,10 s. Tempos e misturas em `animacao.md`.
 - 2026-12-27 — O usuário recusou o capuz do Manto de Finados: "extremamente grande e desproporcional, ridículo". O Modelador redesenha a forma; só vira peça depois de ele ver a imagem.
+- 2026-12-27 — Capuz novo desenhado (`conceitos/manto_capuz.jpg`, antes e depois) e mostrado ao usuário. Só vira peça com o sim dele. Na peça: recuar o capuz de base por baixo para os olhos se verem na câmera do jogo; limpar o pano debaixo do queixo; provar a cabeça a baixar e virar.
