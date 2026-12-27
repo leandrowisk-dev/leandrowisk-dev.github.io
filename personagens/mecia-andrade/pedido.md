@@ -17,3 +17,4 @@ Só adulta, sem sangue, sem sexualização, sem arma nem nada que pareça uma, n
 - 2026-12-24 — Roteiro escrito, com a cena da assembleia como proposta. Espera o Diretor.
 - 2026-12-24 — Roteiro aprovado pelo Diretor, com as partes novas. Designer em andamento.
 - 2026-12-24 — Design aprovado pelo Diretor: `alert` sem passo e as quatro ervas propostas.
+- 2026-12-26 — Modelo e materiais aprovados. A cena da assembleia saiu do jogo: **guardada aqui**, sem animação nem ficha. Para retomar: Animador, a partir de `modelo.md`.

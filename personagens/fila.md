@@ -19,10 +19,14 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 | 10 | Armadura Da Cova, um visual só | **aprovada** |
 | 11 | Livro proibido: parado, andar, correr, `dash`, `hit`, `death`, três golpes `book_*` e beber com a direita | **aprovado** (2026-12-26) |
 
-**Depois do 11, ordem combinada com o Estúdio de Jogos (2026-12-26; nada disto trava o jogo):** Brás (**aprovado**), Elvira (**aprovada**), Garcia (**aprovado**), Gigante do Ossário com `ult_ossuary`, Mécia (não luta, só entra no fim da história; por isso passa para depois do Gigante). Ordem confirmada pelo Estúdio de Jogos; o chefe da primeira masmorra é o Martim. Gigante: 3,5 m, 12 s em cena, pisa a cada 1,5 s, leve até 7 730 triângulos; ações nascer, `idle-loop`, `walk-loop`, pisar e desfazer-se (dizer o segundo em que o pé bate); `ult_ossuary` com efeito aos 0,90 s. Aviso do golpe parado 0,3 a 0,5 s, acerto em segundos, silhueta diferente vista de cima. O primeiro animal a voltar é o cão, com o esqueleto do lobo. Recomendação enviada ao usuário.
+**Depois do 11 (revisto em 2026-12-26 com o Estúdio de Jogos, a pedido do usuário: só o que o jogo precisa mesmo):**
+Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
+1. **Gigante do Ossário:** três desenhos novos; o usuário escolhe, e só então vem o modelo. Depois dele, `ult_ossuary` (efeito aos 0,90 s). Pedido em `gigante-do-ossario/pedido.md`.
+2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Só versões mais leves dos modelos que a prova do jogo mostrar estragados; esperar a lista.
+3. **Cavaleiro da Morte:** só conceito, uma prancha do personagem e depois as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). Modelo só com a aprovação do usuário.
 
-**Acabado:** Senhorinha aprovada na segunda revisão (2026-12-26).
-**Em pausa, tudo guardado:** Mécia, mais `yield` e `block-loop`; cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, segunda armadura com pano; Rolo, Candeia, Relicário; Gigante do Ossário; `ult_chapter`, `ult_grave`, `ult_ossuary`, `ult_wrath`, `sink`; outras classes; retoques e ações de trabalho.
+**Parado, sem data, tudo guardado:** cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, armaduras a mais; Rolo, Candeia, Relicário (a confirmar); `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`; as outras quatro classes; retoques e ações de trabalho.
+**Saiu do jogo:** Mécia (modelo e pintura guardados, sem animação); `yield`, `yield-loop` e `block-loop`.
 **Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
 
 ## Em andamento
