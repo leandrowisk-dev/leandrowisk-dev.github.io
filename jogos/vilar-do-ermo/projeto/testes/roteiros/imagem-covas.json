@@ -1,0 +1,78 @@
+[
+ {
+  "t": 0.4,
+  "tocar": "Começar"
+ },
+ {
+  "t": 0.6,
+  "chamar": "dar_exercito",
+  "com": [
+   7
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "covas_dos_rocadores",
+   9
+  ]
+ },
+ {
+  "espera": 0.2,
+  "chamar": "prova",
+  "com": [
+   "no_ponto",
+   "covas_dos_rocadores",
+   "usar/0"
+  ]
+ },
+ {
+  "espera": 6.0,
+  "foto": "1-cruzeiro"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "covas_dos_rocadores",
+   5.5
+  ]
+ },
+ {
+  "espera": 1.5,
+  "foto": "2-de-dentro"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "no_ponto",
+   "covas_dos_rocadores",
+   "cova/2"
+  ]
+ },
+ {
+  "espera": 1.0,
+  "foto": "3-cova"
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "covas_dos_rocadores",
+   16
+  ]
+ },
+ {
+  "espera": 1.5,
+  "foto": "4-de-longe"
+ },
+ {
+  "espera": 0.1,
+  "fim": true
+ }
+]

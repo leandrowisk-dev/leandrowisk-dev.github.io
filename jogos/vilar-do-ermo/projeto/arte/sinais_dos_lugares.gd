@@ -135,7 +135,7 @@ static func malha(marcas: Array) -> Mesh:
 	var lado := Vector3(1, 0, 0).rotated(Vector3.UP, deg_to_rad(float(Dados.tabela("regras")["camera"]["volta"])))
 	for m: Dictionary in marcas:
 		var c: Vector3 = m["c"]
-		c.y = 0.05
+		c.y = m.get("y", 0.05)
 		var r: float = m["raio"]
 		var cor: Color = m["cor"]
 		var faixas := [[0.0, 0.3], [0.8, 0.22], [0.88, 1.0], [0.96, 1.0], [1.08, 0.0]]

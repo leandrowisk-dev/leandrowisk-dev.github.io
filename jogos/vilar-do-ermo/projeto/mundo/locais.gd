@@ -34,7 +34,7 @@ func _construir(bruto: Dictionary, regra: Dictionary, semente: int) -> void:
 	_s.seed = semente + String(bruto["id"]).hash()
 	_local = {"id": bruto["id"], "nome": bruto["nome"], "tipo": bruto["tipo"], "c": Vector2(float(bruto["x"]), -float(bruto["avanco"])),
 		"raio": float(bruto.get("raio", regra.get("raio", 8))), "giro": deg_to_rad(float(bruto.get("giro", 0.0))), "dono": bruto.get("dono", ""),
-		"piso": "terra", "pontos": {}, "passagens": [], "regra": regra}
+		"piso": "terra", "pontos": {}, "passagens": [], "manchas": [] as Array[Dictionary], "regra": regra}
 	lista.append(_local)
 	if tipos.has(bruto["tipo"]):
 		(tipos[bruto["tipo"]] as Callable).call()
@@ -50,6 +50,18 @@ func _por(oque: String, onde: Vector2, meia: Vector2, giro: float, alto: float, 
 	var p := {"oque": oque, "c": Planta.para_fora(_local, onde), "meia": meia, "giro": giro + float(_local["giro"]), "alto": alto, "solido": solido, "semente": _s.randi()}
 	p.merge(extra)
 	pecas.append(p)
+
+
+## O que tinge a pele do chão (`PeleDoChao`): canal 1 pisado, 2 água, 3 folha caída.
+func _mancha(canal: int, onde: Vector2, meia: Vector2, giro: float, alem: float, forca := 1.0, redondo := true) -> void:
+	(_local["manchas"] as Array[Dictionary]).append({"canal": canal, "c": Planta.para_fora(_local, onde), "meia": meia, "giro": giro + float(_local["giro"]), "alem": alem, "forca": forca, "redondo": redondo})
+
+
+## Carreiro gasto pelos pés, por estes pontos.
+func _carreiro(pontos: Array[Vector2], meia: float) -> void:
+	for i in pontos.size() - 1:
+		var v := pontos[i + 1] - pontos[i]
+		_mancha(1, (pontos[i] + pontos[i + 1]) / 2.0, Vector2(v.length() / 2.0, meia), atan2(-v.y, v.x), 0.75, 0.95, false)
 
 
 ## Marca onde se usa alguma coisa (cova, laje, vela, baú).
@@ -77,7 +89,7 @@ func _cemiterio() -> void:
 	for i in n:
 		var a := -PI / 2.0 - arco / 2.0 + arco * i / (n - 1)
 		var c := Vector2.from_angle(a) * (raio + 1.2)
-		_por("campa", c, Vector2(0.35, 0.14), atan2(-c.x, -c.y), _s.randf_range(0.75, 1.05), false)
+		_por("campa", c, Vector2(0.35, 0.14), atan2(-c.x, -c.y), _s.randf_range(0.75, 1.05), false, {"var": i})
 		_ponto("cova", Vector2.from_angle(a) * raio)
 	_por("marco", Vector2.ZERO, Vector2.ONE * 0.45, 0.0, 2.5)
 	_ponto("usar", Vector2(0, 1.2))
@@ -88,6 +100,32 @@ func _cemiterio() -> void:
 		_por("muro_baixo", Vector2.from_angle(a) * 7.9, Vector2(1.75, 0.22), PI / 2.0 - a, _s.randf_range(0.5, 0.85))
 	_por("arvore_seca", Vector2(-6.2, -4.3), Vector2(0.35, 0.35), 0.4, 4.6, true, {"redondo": true})
 	_pedras_soltas(6, 5.5, 7.5)
+	if r.has("imagem"):
+		_cemiterio_vestido(n, arco, raio)
+
+
+## O que o cenário novo acrescenta às covas. Nada disto para o passo nem passa do joelho: a luta fica como estava.
+func _cemiterio_vestido(n: int, arco: float, raio: float) -> void:
+	var volta: Array[Vector2] = []
+	for i in n:
+		var a := -PI / 2.0 - arco / 2.0 + arco * i / (n - 1)
+		var v := Vector2.from_angle(a)
+		volta.append(v * (raio - 1.55))
+		_mancha(1, v * (raio + 0.05), Vector2(1.15, 0.72), -a, 0.6, 0.9)
+		_carreiro([v * 1.2, v * (raio - 0.9)] as Array[Vector2], 0.12)
+		if i in [0, 2, 5]:
+			_por("velas_de_cova", v * (raio + 0.72) + v.orthogonal() * 0.52, Vector2(0.2, 0.2), PI / 2.0 - a, 0.15, false)
+	_carreiro(volta, 0.3)
+	_carreiro([Vector2(0.5, 15.0), Vector2(1.1, 10.5), Vector2(0.4, 6.5), Vector2(0.0, 1.6)] as Array[Vector2], 0.55)
+	_mancha(1, Vector2.ZERO, Vector2(1.5, 1.5), 0.0, 0.9, 0.95)
+	for m: Array in [[2.7, 3.9, 0.75, 0.5, 0.5], [-2.9, 1.6, 0.6, 0.42, 1.2], [1.5, 7.6, 0.8, 0.45, 1.7], [2.3, -1.9, 0.42, 0.3, 0.2], [-6.6, 4.4, 0.9, 0.6, 0.4]]:
+		_mancha(2, Vector2(m[0], m[1]), Vector2(m[2], m[3]), m[4], 1.0)
+	for m: Array in [[-4.5, -6.2, 0.36], [2.6, -6.9, 0.42], [7.0, -2.6, 0.38], [-7.2, 2.4, 0.4], [6.5, 3.8, 0.34], [-9.6, -3.4, 0.45], [-3.0, -9.9, 0.45], [4.2, -9.7, 0.42], [9.8, -4.2, 0.4]]:
+		_por("lapide_velha", Vector2(m[0], m[1]), Vector2(0.27, 0.12), atan2(-float(m[0]), -float(m[1])) + _s.randf_range(-0.4, 0.4), m[2], false)
+	for m: Array in [[-4.9, -2.8], [6.9, 1.4], [-6.1, 5.9]]:
+		_por("ossada", Vector2(m[0], m[1]), Vector2(0.25, 0.25), _s.randf_range(-0.5, 0.9), 0.2, false)
+	for m: Array in [[-8.6, 4.6, 1.9], [7.4, 6.6, -0.75], [-5.0, 9.4, 0.5]]:
+		_por("cerca_caida", Vector2(m[0], m[1]), Vector2(1.7, 0.1), m[2], 0.85, false)
 
 
 ## Casa do moinho rente à água, roda a nascente, comporta, e a mó do compasso no terreiro.

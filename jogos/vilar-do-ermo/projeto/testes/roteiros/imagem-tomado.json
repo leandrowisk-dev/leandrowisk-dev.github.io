@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0.4,
+  "tocar": "Começar"
+ },
+ {
+  "t": 0.6,
+  "chamar": "dar_exercito",
+  "com": [
+   7
+  ]
+ },
+ {
+  "espera": 0.2,
+  "chamar": "prova",
+  "com": [
+   "com_conquistas",
+   2
+  ]
+ },
+ {
+  "espera": 0.1,
+  "chamar": "prova",
+  "com": [
+   "lugar_de_fora",
+   "covas_dos_rocadores",
+   5.5
+  ]
+ },
+ {
+  "espera": 7.0,
+  "foto": "1-tomado"
+ },
+ {
+  "espera": 0.1,
+  "fim": true
+ }
+]
