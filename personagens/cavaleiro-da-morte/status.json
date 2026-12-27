@@ -27,7 +27,12 @@
       "inicio": "2026-12-27T14:46:36+00:00",
       "estado": "pendente",
       "nota": "Forma aprovada; falta pintar e animar"
+    },
+    "props": {
+      "inicio": "2026-12-27T15:13:40+00:00",
+      "estado": "em_andamento",
+      "nota": "Desenhando as quatro armas"
     }
   },
-  "atualizado": "2026-12-27T15:05:00+00:00"
+  "atualizado": "2026-12-27T15:13:40+00:00"
 }

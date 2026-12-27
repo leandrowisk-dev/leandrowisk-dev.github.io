@@ -351,7 +351,7 @@ Mudou em relação à primeira prova: o cotovelo fica mais por baixo e mais dobr
 
 **Folgas do livro com as ações `*_book`** (leve; kits `0`, `t1`, `t3`, `t6`, `t1b`, `cova_t1` e `manto_t1`; em mm, o pior quadro):
 
-| Ação | Manga esquerda | Peças do braço | Corpo e peito | Capuz do Manto | Livro da cintura e saia | Ao chão |
+| Ação | Manga esquerda | Peças do braço | Corpo e peito | Capuz do Manto (o antigo) | Livro da cintura e saia | Ao chão |
 |---|---|---|---|---|---|---|
 | `idle_book-loop` | 6 | 41 | 63 | mais de 200 | mais de 200 | 963 |
 | `walk_book-loop` | 6 | 41 | 41 | mais de 200 | mais de 200 | 804 |
@@ -512,10 +512,11 @@ O pano não foi simulado nestas poses: medir outra vez a ação feita.
 
 ## Manto de Finados (`<encaixe>_manto_t1`)
 A armadura A da prancha `conceitos/manto_1_formas.png`: cinco peças por cima do `corpo.glb` de hoje, **um visual só**, sem níveis nem imagens em `niveis/`. Sem corpo, osso
-nem ação novos. Lado a lado com a prancha (moldura clara): `conceitos/manto_2_modelo.png`.
+nem ação novos. Fotografias: `conceitos/manto_2_modelo.png`. **O capuz foi refeito a 2026-12-27** (o arco de porta foi recusado): a forma é a de `conceitos/manto_capuz.py`
+e a peça ao lado do desenho está em `conceitos/manto_capuz_final.jpg`.
 
 ```
-python3 kits/manto.py --trab <pasta> --formas   # superfícies, pesos e malhas
+python3 kits/manto.py --trab <pasta> --formas   # superfícies, pesos e malhas (com `--pecas cabeca` em tudo, refaz só o capuz sobre o formas.pkl que houver)
 python3 kits/manto.py --trab <pasta> --pintar   # imagens
 python3 kits/manto.py --trab <pasta> --gravar   # glb/ e glb_leve/
 python3 kits/manto.py --trab <pasta> --folha    # conceitos/manto_2_modelo.png
@@ -523,21 +524,26 @@ python3 kits/manto.py --trab <pasta> --folha    # conceitos/manto_2_modelo.png
 
 | Peça | O que é | Cheia (triângulos, imagem, peso) | Leve (triângulos, imagem, peso) | Teto da leve |
 |---|---|---|---|---|
-| `cabeca_manto_t1` | capuz em arco, armação, escrita acesa, fundo preto e gola preta | 5 024, 1024, 498 KB | 1 728, 512, 145 KB | 1 850 |
+| `cabeca_manto_t1` | capuz de pano, debrum, escrita acesa, fundo preto com as brasas e gola preta | 5 000, 1024, 491 KB | 1 684, 512, 145 KB | 1 850 |
 | `peito_manto_t1` | manto, romeira, fecho das mãos, sete vértebras | 11 660, 2048, 1 942 KB | 4 226, 512, 260 KB | 4 950 |
 | `bracos_manto_t1` | dois punhos | 3 424, 1024, 472 KB | 1 024, 256, 91 KB | 1 150 |
 | `pernas_manto_t1` | duas abas sobre a saia | 3 072, 1024, 443 KB | 992, 256, 81 KB | 1 050 |
 | `pes_manto_t1` | botas pretas de biqueira de ferro | 1 920, 512, 146 KB | 720, 256, 69 KB | 850 |
-| soma | | 25 100 | 8 690, 648 KB | 9 850 |
+| soma | | 25 076 | 8 646, 648 KB | 9 850 |
 
-Conjunto leve com o corpo (16 250) e a arma mais pesada (3 898): **28 838** de 30 000, 7 desenhos.
+Conjunto leve com o corpo (16 250) e a arma mais pesada (3 898): **28 794** de 30 000, 7 desenhos.
 
 **Como é feito.** As funções da prancha são chamadas tal e qual e as superfícies ficam guardadas em grade. Cada ponto recebe, na pose parada, o peso do pano que tem por baixo e
-volta à T-pose pela conta inversa. Cheia e leve são linhas e colunas da mesma grade, com o mesmo UV. O capuz é rígido na cabeça e passa para a romeira na nuca; o manto leva
+volta à T-pose pela conta inversa. Cheia e leve são linhas e colunas da mesma grade, com o mesmo UV. O capuz é rígido na cabeça e só o pé segue a romeira; o manto leva
 pouco peso dos braços, e atrás do ombro direito a romeira leva ainda menos, para não abrir em bico quando os braços sobem.
-Atrás do ombro esquerdo a romeira leva os pesos do manto que tem por baixo e fica 8 mm por fora dele. O fundo preto do capuz fica 4 mm à frente do capuz de hoje, cheio e leve.
+Atrás do ombro esquerdo a romeira leva os pesos do manto que tem por baixo e fica 8 mm por fora dele. O fundo preto do capuz fica 4 mm à frente do capuz de base, cheio e leve.
+O pé do capuz foi pousado na romeira gravada em `glb/peito_manto_t1.glb`: refeita a romeira, refaz-se o capuz.
 
-**Luz.** Só a escrita do arco acende: a imagem já traz a cor, com força **1,5**. Não multiplicar pela `#3DFFC4`.
+**Luz.** Acendem a escrita da beira (só na metade de cima) e as duas brasas: a imagem já traz a cor, com força **1,5**. Não multiplicar pela `#3DFFC4`.
+
+**Os olhos na câmera do jogo.** A 42° a aba do capuz de base tapa os olhos do corpo. Dentro da boca há duas prateleiras pretas de 27 × 27 mm, cada uma com uma brasa na face de cima, inclinada 12° para
+trás. De frente vêem-se os olhos do corpo; a partir de uns 15° de altura esses tapam-se e abrem-se as brasas, primeiro em risca. Nunca se vêem quatro olhos. Com a cabeça levantada
+(`drink`, `ult_ossuary`) vêem-se os do corpo.
 
 **Outras peças por cima e por baixo** (vistas só paradas): as cabeças 1 a 6 e a Do Claustro (`t1b`) assentam bem em cima do `peito_manto_t1`. O `cabeca_manto_t1` também fecha
 sobre os peitos `t1`, `t3`, `t6` e `t1b`.
@@ -546,17 +552,19 @@ sobre os peitos `t1`, `t3`, `t6` e `t1b`.
 
 | Arma | Capuz | Manto e abas |
 |---|---|---|
-| compridas (`arma_t0`, `t1`, `t2`, `t3`, `t6`), em `pit` e `shroud` | livres, a 24 mm ou mais (a cada meio quadro) | livres |
-| compridas, nas outras 27 ações (fora `*_light` e `wand_*`). Os mm são o desvio na horizontal que as poria de fora, não a fundura | atravessam em `drink_run`: 50 mm (`t6`: 25), 2 instantes; `attack_blade`: 95 a `t2`, 90 a `t6`, 50 a `t3`, 35 a `t0`, 10 a `t1`, 1 a 3 instantes; `run-loop`: 15 (`t0`: 25, `t6`: 70), 2 a 5 | só o manto, `t0`, `t2` e `t6`, em quadros com corte a 30 por segundo: `order` 13 a 16 de 35; `scythe_spin` 9 a 11 de 35; `attack_3` 9 a 11 de 37; `snuff` 7 a 8 de 33; `attack_2` 4 a 7 de 30; `staff_bolt` 5 a 6 de 31; `shovel_smash` 5 de 39; `ult_tenebrae` 4 a 5 de 45; `attack_blade` 2 a 3 de 31; `attack` 2 de 37; `dash` 2 de 27, só a `t6`. Livre nas outras, entre elas `walk-loop`, `cast` e `attack_1`. As abas não foram medidas de novo |
-| só o castiçal (`arma_t2`) | também em `dash`: 35 mm, 6 instantes; `death`: 25, 4 instantes; `snuff`: 25, 1 instante (a `t6`: 5) | igual às outras |
-| Foice, nas ações em que vale | livre a 12 mm ou mais, salvo um toque na `run-loop` | corta a beira direita em `scythe_spin` (13 de 35 quadros) e `attack_blade` (2 de 31) |
-| Varinha, nas ações em que vale | nunca, 59 mm ou mais | nunca, 13 mm ou mais |
-| Grimório | na `run_light-loop` o livro entra na boca do capuz (até 63 mm) | livre nos três ciclos `*_light` |
+| compridas (`arma_t0`, `t1`, `t2`, `t3`, `t6`), em `pit` e `shroud` | não tocam | livres |
+| compridas, nas outras ações (fora `*_light` e `wand_*`) | só a `run-loop`, quadros 10 a 13: `t0` 4 quadros, `t6` 3, `t2` 6, `t1` e `t3` 1. A `drink_run` herda-o se começar ou acabar aí | só o manto, `t0`, `t2` e `t6`, em quadros com corte a 30 por segundo: `order` 13 a 16 de 35; `scythe_spin` 9 a 11 de 35; `attack_3` 9 a 11 de 37; `snuff` 7 a 8 de 33; `attack_2` 4 a 7 de 30; `staff_bolt` 5 a 6 de 31; `shovel_smash` 5 de 39; `ult_tenebrae` 4 a 5 de 45; `attack_blade` 2 a 3 de 31; `attack` 2 de 37; `dash` 2 de 27, só a `t6`. Livre nas outras, entre elas `walk-loop`, `cast` e `attack_1`. As abas não foram medidas de novo |
+| só o castiçal (`arma_t2`) | também um quadro de `attack_blade` (q 5) e dois de `dash` (q 5 e 6) | igual às outras |
+| Foice, nas ações em que vale | toca em 2 quadros da `run-loop` (q 11 e 12) | corta a beira direita em `scythe_spin` (13 de 35 quadros) e `attack_blade` (2 de 31) |
+| Varinha, nas ações em que vale | nunca | nunca, 13 mm ou mais |
+| Grimório | na `run_light-loop` o livro toca na boca do capuz (10 de 20 quadros); com a `run_book-loop`, que é a dele, não | livre nos três ciclos `*_light` |
 
-Para fugir disto, a beira direita do manto recuou 45 mm e o arco 23 mm face à prancha; a altura do arco é a mesma. Abaixo de 1,05 m, a primeira prega dessa beira está achatada
+Os números do capuz são do capuz novo (leve, a 30 por segundo). Para fugir às hastes, a beira direita do manto recuou 45 mm face à prancha. Abaixo de 1,05 m, a primeira prega dessa beira está achatada
 (`CANTO`, em `kits/manto.py`): a segunda, que dá o contorno, ficou igual. Na `idle-loop`, `walk-loop` e `run-loop` nenhuma arma comprida corta o manto, quadro a quadro.
 
-**O que falta à animação, não à peça:** na `death` o arco entra 140 mm no chão. Na `dash`, em `attack_1` a `attack_3`, `attack_blade` e `scythe_spin` o braço esquerdo já fica à frente, dentro da abertura do manto: a manga não sai pela lateral nem fura a romeira.
+**O que falta à animação, não à peça:** na `run-loop` a cabeça do cajado passa por dentro da beira esquerda do capuz (q 10 a 13): só saía daí com um recuo de uns 50 mm na beira (62 com todos os cajados),
+que estragava a forma aprovada; na animação são uns 50 mm mais para a frente e para fora. A 42° não se vê, porque o cajado fica à frente. Na `death` e na `death_book` a beira do capuz entra 66 mm no chão
+(o arco entrava 86 na leve; o capuz de base pára a 6 do chão): falta levantar a cabeça outro tanto. Na `dash`, em `attack_1` a `attack_3`, `attack_blade` e `scythe_spin` o braço esquerdo já fica à frente, dentro da abertura do manto: a manga não sai pela lateral nem fura a romeira.
 A `attack` (as 10 ações do `corpo.glb`) não foi mexida.
 
 ## Da Cova (`<encaixe>_cova_t1`)

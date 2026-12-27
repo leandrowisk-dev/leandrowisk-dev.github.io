@@ -8,7 +8,7 @@ Um visual só, sem níveis. Convenções do `../kits.md`: frente = -Y, esquerda 
 | | **A. Manto de Finados** | **B. Manto do Cardo** |
 |---|---|---|
 | Contorno numa frase | um **sino**: estreito em cima, largo em baixo, sem ombros nem cintura | uma **flor de cardo**: coroa larga em cima, cintura fina, manto em folhas |
-| Capuz | alto e em arco, como o vão de uma porta | redondo e alto, dentro de uma coroa de folhas duras |
+| Capuz | de pano, assente na cabeça, com a beira caída para a frente | redondo e alto, dentro de uma coroa de folhas duras |
 | Cor | azul de lã tingida, com um fio claro a toda a volta | ameixa escura, com folhas cor de chifre |
 | Quem a usaria | quem fica atrás e manda os mortos à frente: parece um cortejo de um homem só | quem entra no meio da luta e não quer que lhe toquem |
 
@@ -21,7 +21,7 @@ Um visual só, sem níveis. Convenções do `../kits.md`: frente = -Y, esquerda 
 - Deixa ver por baixo a barra clara da saia, uns 5 px. Sem ela, manto e chão juntam-se numa mancha.
 - Acaba 15 acima da Barra pesada (linha Do Claustro). As duas podem usar-se juntas.
 
-**Capuz alto, sem ponta.** Nada pende dele. Em T-pose a A sobe até z 1,93 e a B até 1,86; hoje são 1,77. Nenhuma passa da altura que o `../kits.md` já dá à cabeça (1,93). A beira da frente do arco da A pode sair da esfera de raio 270: medir.
+**Capuz alto, sem ponta.** Nada pende dele. Em T-pose a A sobe até z 1,825 (o primeiro desenho, 1,93) e a B até 1,86; hoje são 1,77. Nenhuma passa da altura que o `../kits.md` já dá à cabeça (1,93).
 
 **O manto é só de costas.** Abre à frente e os braços passam sempre por fora. Fechado a toda a volta, seria furado pelos braços a cada golpe.
 
@@ -38,27 +38,28 @@ Um visual só, sem níveis. Convenções do `../kits.md`: frente = -Y, esquerda 
 ## 2. A. Manto de Finados
 **Quem o usa:** o copista que ficou sozinho para enterrar toda a gente e veste o luto por quarenta e um.
 
-**A ideia.** O manto dos carpideiros dos túmulos da Borgonha, sem rosto e todo pregas, com a armação do capote dos Açores, que segura o capuz em arco. O contorno acaba por ser o da campainha dele.
+**A ideia.** O manto dos carpideiros dos túmulos da Borgonha, sem rosto e todo pregas, com o capuz fundo do capote dos Açores. O contorno acaba por ser o da campainha dele.
 
-**A luz (novo).** Na beira de dentro do arco ele escreveu, com a tinta de cinza, os nomes dos irmãos. É uma linha acesa em volta do rosto, e a única luz da armadura. Traços de pena, sem alfabeto.
+**A luz (novo).** Na beira de dentro do capuz ele escreveu, com a tinta de cinza, os nomes dos irmãos. É uma linha acesa por cima do rosto; com as brasas dos olhos, a única luz da armadura. Traços de pena, sem alfabeto.
 
 ### O que se vê a 42°
 | | Hoje | A | O que nenhuma outra tem |
 |---|---|---|---|
-| **De frente** | capuz de 24 px com uma fresta escura | arco de **35 px**, 12 mais alto, com uma boca preta de 24 × 28 e a linha verde-água em volta | é a única com a boca do capuz bem aberta para a câmera |
+| **De frente** | capuz de 24 px com uma fresta escura | capuz de **27 px**, 4 mais alto, com a boca preta, dois olhos acesos e a linha verde-água por cima | é a única em que se vêem os olhos na câmera do jogo |
 | **Ao nível da cintura** | 30 px de corpo, com vãos junto aos braços | **64 px**: o manto enche os vãos por trás | a cintura some do contorno |
 | **Em baixo** | 67 px | **82 px** | a mais larga no chão |
-| **De lado** | cabeça, pescoço, costas e saia, com degraus | **uma linha só**, do alto do arco à barra; 77 px de fundo contra 67 | sem reentrância na nuca nem na cintura |
+| **De lado** | cabeça, pescoço, costas e saia, com degraus | **uma linha só**, do alto do capuz à barra; 77 px de fundo contra 67 | só a nuca marcada, sem cintura |
 | **De costas** | capuz redondo, ombros, painel preto | uma peça de 101 px de alto, pregas do pescoço à barra | não há ombros nem painel |
 
 ### As cinco peças
-**Cabeça: Capelo**
-- **Arco** de 380 por fora e 270 de vão, 380 de alto, do queixo ao topo; inclinado 12° para trás. Mais largo às orelhas (z 1,62) do que no alto: porta, e não touca.
-- Sobe **160** acima do capuz atual e avança 60 à frente da beira dele. Do alto desce para trás numa curva só, sem bico, e pousa sobre a romeira. Tem beira própria na nuca, para servir também com os outros peitos.
-- **Armação** de ferro Ø 12 dentro da beira. **Debrum** de linho cor de osso, 34 (3 px), com ponto preto.
-- **Beiço** preto de 24, virado para a frente, com a escrita acesa: #3DFFC4, força 1,5. São 2 px: lê-se a linha, não a letra.
-- **Forro** preto em funil, da beira do arco até 6 à frente da boca do capuz atual.
-- Pesos: arco 100% `Head`; nuca em `Neck` e `Spine2`, como o capuz de hoje.
+**Cabeça: Capelo** (refeito a 2026-12-27: o arco de 380, armado em ferro, foi recusado por desproporcional)
+- **Capuz de pano** que assenta na cabeça. Largura 301, menos de metade da romeira. Alto a z 1,756 parado, 41 acima do capuz de base; em T-pose 1,825.
+- **Boca** de 206 × 227 pela beira, com os olhos a meio. A beira do alto cai para a frente num bico macio, 52 à frente do capuz de base.
+- De lado lê-se o crânio e a nuca. Três dobras grandes de cada lado; o pé, de 467, pousa na romeira.
+- **Debrum** de linho cor de osso, 20, com ponto preto. Sem armação de ferro.
+- **Beiço** preto de 13 com a escrita a 62%: #3DFFC4, força 0,9 no alto, apagada abaixo de z 1,53.
+- **Fundo** preto até à boca do capuz de base, com duas brasas que são os olhos na câmera de 42°. **Gola** preta do queixo até debaixo da romeira.
+- Pesos: 100% `Head`; só o pé segue a romeira.
 
 **Peito: o manto**
 - **Romeira** sobre os ombros, caída, sem ombreira: acaba em z 1,24, com 560 de largura.
@@ -72,7 +73,7 @@ Um visual só, sem níveis. Convenções do `../kits.md`: frente = -Y, esquerda 
 | 0,21 atrás; 0,30 aos lados | **450** | **480** | ±115° |
 
 - **Oito pregas** largas, em canudo, que nascem na nuca e abrem para baixo: 12 de fundo no ombro, 50 na barra. **Vale escuro e crista clara pintados.**
-- **Debrum de osso de 34 nas duas beiras e na barra**, a continuar o do arco. É ele que desenha o contorno contra o chão escuro.
+- **Debrum de osso de 34 nas duas beiras e na barra**, a continuar o do capuz. É ele que desenha o contorno contra o chão escuro.
 - **Fecho:** duas mãos de esqueleto, de ferro, que se agarram no peito. 120 × 60, z 1,30, 11 × 4 px. É a peça de perto.
 - **Costas:** sete vértebras grandes, 90 de largura (8 px), no eixo, de z 1,20 a 0,80. É a marca dele, passada para fora do manto.
 
@@ -91,7 +92,7 @@ Um visual só, sem níveis. Convenções do `../kits.md`: frente = -Y, esquerda 
 | vértebras | #CBBE9C | vale #6E6450 | 0,70 |
 | escrita | #3DFFC4 | | emissão 1,5 |
 
-**Pano novo:** capelo, romeira, manto, abas, punhos. **Armadura:** armação do arco, mãos de ferro, aros, biqueiras.
+**Pano novo:** capelo, romeira, manto, abas, punhos. **Armadura:** mãos de ferro, aros, biqueiras.
 
 ## 3. B. Manto do Cardo
 **Quem o usa:** o filho do cardador, que voltou ao nome da família quando deixou de ser irmão de alguém.
@@ -161,7 +162,7 @@ Em preto chapado, a A não se confunde com nenhuma. A B precisa de ser vista ao 
 
 **Proponho o 1.** O escapulário das costas já faz essa mesma ligação, do ombro à barra. O caimento vem das pregas desenhadas, e não da simulação. O 2 fica para depois, se na prancha se sentir falta dos olhos.
 
-- **Por que hoje não se veem os olhos:** a 42°, a beira do capuz tapa-os (`../conceitos/foice_1_formas.png`). Com o arco faltam 108 de altura livre acima deles e há uns 290, mas o capuz antigo, por dentro, continua a tapar.
+- **Por que hoje não se veem os olhos:** a 42°, a beira do capuz tapa-os (`../conceitos/foice_1_formas.png`). Com o arco faltam 108 de altura livre acima deles e há uns 290, mas o capuz antigo, por dentro, continua a tapar. **Resolvido na peça** com duas brasas no fundo preto, sem segundo corpo.
 - **O manto nasce do `corpo.glb` leve**, na versão leve, como a Barra pesada; senão a saia fura-o.
 - **A romeira tem de cobrir toda a mozeta:** na leve, a roupa debaixo dela foi cortada e há buracos.
 
@@ -179,6 +180,8 @@ Em preto chapado, a A não se confunde com nenhuma. A B precisa de ser vista ao 
 Na cheia: A 26 600, B 26 900, contra 30 000 do conjunto. Continuam 7 desenhos, um material por peça. Pregas, debrum, ponto e escrita vão na textura.
 
 ## 6. Riscos
+*Contas do primeiro desenho, com o arco. As da peça feita, com o capuz de pano, estão no `LEIA.md`.*
+
 | Onde | A | B |
 |---|---|---|
 | **Corrida** | cabo da arma cruzado à frente do corpo; **o castiçal, a arma mais larga, passa hoje a 40 do capuz**, e o arco é mais alto e 60 mais largo de cada lado | igual para o capuz; a coroa tem 540 de largura: **pior** |

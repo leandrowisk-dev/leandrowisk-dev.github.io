@@ -1,11 +1,11 @@
-"""Capuz novo do Manto de Finados (só forma e imagem): capuz de pano que assenta na cabeça, no lugar do arco de porta.
+"""Capuz do Manto de Finados: a forma aprovada (conceitos/manto_capuz.jpg) e as fotografias da peça feita com ela.
 
-  python3 conceitos/manto_capuz.py --trab <pasta de rascunho> [--forma] [--fotos] [--vistas frente tres ...] [--montar] [--medir] [--amostras 24]
+  python3 conceitos/manto_capuz.py --trab <pasta de rascunho> [--forma] [--fotos] [--prova] [--mover] [--montar] [--vistas frente tres ...] [--amostras 24]
 
-O corpo, as outras quatro peças e o báculo são os de kits/glb, parados; só o capuz é feito aqui, já nessa pose.
-Forma: seis fatias à mão (CHAVES), depois seis dobras grandes (DOBRAS) e o pé pousado na romeira.
-Medidas em mm, posições em metros; frente = -Y, esquerda dele = +X. A grade é como as de conceitos/manto.py: linhas da beira para a nuca,
-colunas da direita dele, pelo alto, para a esquerda.
+--forma e --fotos: o desenho. --prova e --mover: a peça de kits/glb e kits/glb_leve. --montar: conceitos/manto_capuz_final.jpg.
+Capuz de pano que assenta na cabeça: oito fatias à mão (CHAVES), seis dobras grandes (DOBRAS) e o pé pousado na romeira. kits/manto.py usa `superficie`,
+`o_pano` e `beico`. Medidas em mm, posições em metros, na pose parada; frente = -Y, esquerda dele = +X. A grade é como as de conceitos/manto.py: linhas da
+beira para a nuca, colunas da direita dele, pelo alto, para a esquerda.
 """
 import argparse
 import math
@@ -144,9 +144,8 @@ def chao_do_pano():
     return ob
 
 
-def formar(a):
-    vestir(a)
-    chao = chao_do_pano()
+def superficie(chao):
+    """O pano do capuz, pousado: 150 linhas da beira para a nuca, 181 colunas."""
     P = a_mao(150, 181)
     P = ndi.gaussian_filter(P, (3, 3, 0), mode="nearest")
     N = K.normais(P)
@@ -159,7 +158,12 @@ def formar(a):
         x = np.where(d > teto - .012, lado * (d * (1 - alta) + alta * (teto - .012 * np.exp(-(d - teto + .012) / .012))), x)
     P[..., 0] = x
     P = assentar(P, chao)
-    P = ndi.gaussian_filter(P, (1.2, 1.2, 0), mode="nearest")
+    return ndi.gaussian_filter(P, (1.2, 1.2, 0), mode="nearest")
+
+
+def formar(a):
+    vestir(a)
+    P = superficie(chao_do_pano())
     pickle.dump(P, open(a.trab / "capuz.pkl", "wb"))
     cab = P[P[..., 2] > 1.50]
     r = P[0]
@@ -167,8 +171,8 @@ def formar(a):
           "boca", round(np.ptp(r[:, 0]) * 1000), "x", round(np.ptp(r[:, 2]) * 1000), "z", round(r[:, 2].min() * 1000), "a", round(r[:, 2].max() * 1000), "pé, largura", round(np.ptp(P[..., 0]) * 1000), flush=True)
 
 
-def boca(P):
-    """Beiço preto com a linha de escrita, que se apaga para baixo; funil até ao capuz de base; pano preto debaixo do queixo."""
+def beico(P):
+    """Beiço preto com a linha de escrita, que se apaga para baixo. Devolve (objeto, beira de dentro, meio)."""
     r = P[0]
     m = np.array([CX, r[:, 1].mean(), 1.545])
     t = V.tangente(r)
@@ -180,8 +184,13 @@ def boca(P):
     e = .62                                                                  # a mesma letra, a 62%
     le = sd(.5, -.5, K.NB.escrita(u.ravel() / e, (BEICO - 2 - v).ravel() / e, 1500.0, 9, (BEICO - 4) / e, 3.4)).reshape(u.shape)
     le = le * sd(1.53, 1.64, B[..., 2]) * .6
-    obs = [K.pano("beico", B, m + [0, .5, 0], "beico", 1.5, dentro="beico", beiras="", rolo=0, extra=dict(letra=le))[0]]
-    q = B[-1]
+    return K.pano("beico", B, m + [0, .5, 0], "beico", 1.5, dentro="beico", beiras="", rolo=0, extra=dict(letra=le))[0], B[-1], m
+
+
+def boca(P):
+    """O beiço, o funil até ao capuz de base e o pano preto debaixo do queixo (os da peça são `garganta`, em kits/manto.py)."""
+    ob, q, m = beico(P)
+    obs, r = [ob], P[0]
     an = np.radians(np.linspace(-150, 150, len(q)))
     alvo = np.stack([CX + .082 * np.sin(an), np.interp(np.cos(an), (-1, 1), (-.315, -.385)), 1.515 + .070 * np.cos(an)], 1)
     f = np.linspace(0, 1, 20)[:, None, None]
@@ -200,15 +209,29 @@ def vestir(a):
     return poe
 
 
-def por_capuz(a):
-    """O capuz novo na cena, com os panos da prancha; o de base fica preto, como fica por trás do funil da peça."""
-    K.pintar()
-    K.mat_la("la_a", "#2A3D4F", "#4C657B", "#0C131B", "#CBBE9C", "#8F8771", DEBRUM)
-    P = fino(pickle.load(open(a.trab / "capuz.pkl", "rb")), 300, 361)
+def o_pano(P, mat):
+    """A folha fina, com a lã irregular e o debrum na beira. Devolve (objeto, pontos)."""
+    P = fino(P, 300, 361)
     N = K.normais(P)
     N = N * np.sign((N * (P - np.array([CX, -.2, 1.55]))).sum(-1).mean())
     P = P + N * (V.ruido(P, .06, 11) * 4 + V.ruido(P, .02, 12) * 1.4)[..., None] / 1000 * sd(0, .1, np.linspace(0, 1, 300))[:, None, None]
-    ob, _, _ = K.pano("capelo", P, (CX, -.2, 1.5), "la_a", 5, beiras="s")
+    return K.pano("capelo", P, (CX, -.2, 1.5), mat, 5, beiras="s")[0], P
+
+
+def la_do_capuz():
+    """"la_c": a lã do manto com o debrum de 20 (o ponto preto do debrum só sai com o nome "la_a")."""
+    grande = bpy.data.materials["la_a"]
+    grande.name = "la_grande"
+    K.mat_la("la_a", "#2A3D4F", "#4C657B", "#0C131B", "#CBBE9C", "#8F8771", DEBRUM)
+    bpy.data.materials["la_a"].name = "la_c"
+    grande.name = "la_a"
+
+
+def por_capuz(a):
+    """O capuz novo na cena, com os panos da prancha; o de base fica preto, como fica por trás do funil da peça."""
+    K.pintar()
+    la_do_capuz()
+    ob, P = o_pano(pickle.load(open(a.trab / "capuz.pkl", "rb")), "la_c")
     novos = [ob] + boca(P)
     corpo = next(o for o in bpy.data.objects if o.name.startswith("corpo"))
     base = []
@@ -218,108 +241,117 @@ def por_capuz(a):
     return novos, corpo, base
 
 
-def fotos(a):
-    vestir(a)
-    novos, corpo, base = por_capuz(a)
-    velho = [o for o in bpy.data.objects if o.name.startswith("cabeca_manto")]
+VISTAS = (("frente", 0), ("tres", 45), ("lado", 90), ("costas", 180), ("rosto", 10), ("perto", -28), ("perto_l", 90), ("perto_c", 155), ("j_frente", 0), ("j_costas", 180))
+
+
+def chao_do_jogo():
     m, b, *_ = F._mat("chao")
     b.inputs["Base Color"].default_value = (.030, .031, .035, 1)
     b.inputs["Roughness"].default_value = .95
     b.inputs["Specular IOR Level"].default_value = .1
-    ch = F._objeto("chao", np.array([(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], float), [(0, 1, 2, 3)], m)
-    arma = next(o for o in bpy.data.objects if o.name.startswith("arma_t0"))
-    for qual in ("antes", "depois"):
-        if a.so and qual != a.so:
+    return F._objeto("chao", np.array([(-30, -30, 0), (30, -30, 0), (30, 30, 0), (-30, 30, 0)], float), [(0, 1, 2, 3)], m)
+
+
+def fotografar(a, qual, ch, arma):
+    """As vistas da folha, sempre as mesmas. `j_`: a câmera do jogo; "c_42_30" (só a pedido): a cabeça de perto, a 42 graus de altura e 30 de lado."""
+    for v, az in VISTAS + tuple((v, float(v.split("_")[2])) for v in a.vistas if v.startswith("c_")):
+        if a.vistas and v not in a.vistas:
             continue
-        for o in novos:
-            o.hide_render = qual == "antes"
-        for o in velho:
-            o.hide_render = qual == "depois"
-        for i, x in base:
-            corpo.data.materials[i] = x if qual == "antes" else bpy.data.materials["negro"]
-        for v, az in (("frente", 0), ("tres", 45), ("lado", 90), ("costas", 180), ("rosto", 10), ("perto", -28), ("perto_l", 90), ("perto_c", 155), ("j_frente", 0), ("j_costas", 180)):
-            if a.vistas and v not in a.vistas:
-                continue
-            ch.hide_render = not v.startswith("j_")
-            arma.hide_render = v.startswith("perto")
-            if v.startswith("j_"):
-                cam = K.camera_jogo(K.luzes(az, forca=.85), 2.30)
-                if a.real:
-                    cam.data.angle_y = math.radians(32)
-                    cam.data.shift_y = 0
-                F._render(a, f"{qual}_{v}", 726, 870)
-            elif v in ("rosto", "perto", "perto_l", "perto_c"):
-                alvo = (-.02, -.20, 1.60) if v != "rosto" else (-.02, -.20, 1.575)
-                el = math.radians({"rosto": 4, "perto": 14, "perto_l": 4, "perto_c": 24}[v])
-                K.luzes(az, alvo)
-                d = K.Matrix.Rotation(math.radians(az), 3, "Z") @ Vector((0, -math.cos(el), math.sin(el)))
-                F._camera(Vector(alvo) + d * 4, alvo, escala=.70 if v != "rosto" else .62)
-                F._render(a, f"{qual}_{v}", 900, 900)
-            else:
-                F._camera(K.luzes(az) @ Vector((0, -6, 1.75)), (0, 0, 1.05), escala=2.32)
-                F._render(a, f"{qual}_{v}", 1100, 1500)
+        ch.hide_render = not v.startswith("j_")
+        arma.hide_render = v.startswith("perto")
+        if v.startswith("j_"):
+            cam = K.camera_jogo(K.luzes(az, forca=.85), 2.30)
+            if a.real:
+                cam.data.angle_y = math.radians(32)
+                cam.data.shift_y = 0
+            F._render(a, f"{qual}_{v}", 726, 870)
+        elif v in ("rosto", "perto", "perto_l", "perto_c") or v.startswith("c_"):
+            alvo = (-.02, -.20, 1.60) if v != "rosto" else (-.02, -.20, 1.575)
+            el = math.radians({"rosto": 4, "perto": 14, "perto_l": 4, "perto_c": 24}.get(v) or float(v.split("_")[1]))
+            K.luzes(az, alvo)
+            d = K.Matrix.Rotation(math.radians(az), 3, "Z") @ Vector((0, -math.cos(el), math.sin(el)))
+            F._camera(Vector(alvo) + d * 4, alvo, escala=.70 if v != "rosto" else .62)
+            F._render(a, f"{qual}_{v}", 900, 900)
+        else:
+            F._camera(K.luzes(az) @ Vector((0, -6, 1.75)), (0, 0, 1.05), escala=2.32)
+            F._render(a, f"{qual}_{v}", 1100, 1500)
 
 
-def medir(a):
-    """Folga entre o báculo e o capuz, hoje e com o novo, em todas as ações (pesos como em kits/manto.py)."""
+def fotos(a):
+    """O desenho aprovado, antes de ser peça (`depois_`: em conceitos/manto_capuz.jpg era o lado direito; o esquerdo era o arco antigo)."""
     vestir(a)
-    dg = bpy.context.evaluated_depsgraph_get()
-    e = next(o for o in bpy.data.objects if o.name.startswith("cabeca_manto")).evaluated_get(dg)
-    velho = np.array([tuple(e.matrix_world @ v.co) for v in e.data.vertices])
-    r = np.abs(velho[:, 2] - 1.62) < .30
-    velho = velho[r]
-    corpo = Q.Corpo()
-    g = Q.M.Glb(Q.L.CHEIA / "arma_t0.glb")
-    pau = g.malha()
-    pau.W = pau.W / pau.W.sum(1, keepdims=True)
-    troca = [g.ossos.index(o) for o in corpo.g.ossos]
-    cabeca = corpo.g.ossos.index("Head")
-    from scipy.spatial import cKDTree
-    novo = pickle.load(open(a.trab / "capuz.pkl", "rb")).reshape(-1, 3)
-    poses = Q.Acoes(corpo, a.acoes).poses(.1)
-    poses = [p for p in poses if not any(x in p[0] for x in ("book", "blade", "scythe", "wand", "death")) and round(p[1] * 10) % 2 == 0]
-    for nome, P in (("hoje", velho), ("novo", novo)):
-        P = P[P[:, 2] > 1.50]                                                # a parte que segue só a cabeça
-        pior = {}
-        for ac, t, B in poses:
-            G = B[cabeca] @ np.linalg.inv(corpo.B[cabeca])
-            X = pau.posar(B) if troca == list(range(len(troca))) else M_posar(pau, B, troca)
-            d = cKDTree(X).query(P @ G[:3, :3].T + G[:3, 3])[0].min() * 1000
-            if d < pior.get(ac, (1e9, 0))[0]:
-                pior[ac] = (d, t)
-        print("[capuz] folga ao báculo, mm,", nome, sorted((round(d), k, round(float(t), 1)) for k, (d, t) in pior.items())[:14], flush=True)
+    novos, corpo, base = por_capuz(a)
+    velho = [o for o in bpy.data.objects if o.name.startswith("cabeca_manto")]
+    ch = chao_do_jogo()
+    arma = next(o for o in bpy.data.objects if o.name.startswith("arma_t0"))
+    for o in velho:
+        o.hide_render = True
+    for i, _ in base:
+        corpo.data.materials[i] = bpy.data.materials["negro"]
+    fotografar(a, "depois", ch, arma)
 
 
-def M_posar(m, B, troca):
-    W = m.W[:, troca]
-    G = np.einsum("nj,jab->nab", W, B)
-    return np.einsum("nab,nb->na", G[:, :3, :3], m.V) + G[:, :3, 3]
+def prova(a):
+    """A peça gravada (`--saida`: onde estão glb/ e glb_leve/), nas vistas do desenho."""
+    for versao in ("cheia", "leve"):
+        if a.so and versao != a.so:
+            continue
+        poe = Q.vestido(a, K, versao)
+        poe("idle-loop", 0)
+        fotografar(a, versao, chao_do_jogo(), next(o for o in bpy.data.objects if o.name.startswith("arma_t0")))
+
+
+MOVE = (("drink", .30, 0, "A beber"), ("turn_l", .23, 0, "A virar"), ("run-loop", .367, 45, "A correr"), ("pit", .70, 20, "pit"), ("shroud", .50, 20, "shroud"), ("ult_ossuary", 1.0, 0, "ult_ossuary"))
+
+
+def mover(a):
+    """Seis quadros da peça leve, a 42 graus."""
+    poe = Q.vestido(a, K, "leve")
+    chao_do_jogo()
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    el = math.radians(42)
+    for i, (acao, t, az, _) in enumerate(MOVE):
+        if a.vistas and acao not in a.vistas:
+            continue
+        poe(acao, t)
+        c = arm.matrix_world @ arm.pose.bones["mixamorig:Head"].matrix.translation
+        alvo = Vector((c.x, c.y, c.z - .12))
+        d = K.luzes(az, alvo, .85) @ Vector((0, -math.cos(el), math.sin(el)))
+        F._camera(alvo + d * 14, alvo, fov=2 * math.atan(.68 / 14))
+        F._render(a, f"move_{i}", 700, 700)
 
 
 def montar(a):
+    """A peça final ao lado do desenho aprovado (as fotografias `depois_`), e seis quadros a mexer."""
     from PIL import Image, ImageDraw
-    L_, m = 590, 14
-    linhas = (("frente", "De frente", (150, 40, 900, 1478), 1100), ("tres", "Três quartos", (150, 22, 900, 1460), 1100), ("lado", "De lado", (175, 22, 925, 1460), 1100), ("rosto", "O rosto", (0, 40, 900, 860), 540),
-              ("j_frente", "No jogo, de frente", (40, 100, 686, 860), 690), ("j_costas", "No jogo, de costas", (40, 100, 686, 860), 690))
-    alt = 130 + sum(h + 84 + m for *_, h in linhas)
-    t = F._fundo(2 * L_ + 3 * m, alt)
+    L_, m = 560, 14
+    linhas = (("frente", "De frente", (150, 40, 900, 1478), 1050), ("tres", "Três quartos", (150, 22, 900, 1460), 1050), ("lado", "De lado", (175, 22, 925, 1460), 1050), ("rosto", "O rosto", (0, 40, 900, 860), 510),
+              ("j_frente", "Câmera do jogo, de frente", (40, 100, 686, 860), 655), ("j_costas", "Câmera do jogo, de costas", (40, 100, 686, 860), 655), ("c_42_0", "O mesmo ângulo, de perto", (100, 150, 800, 800), 520))
+    t = F._fundo(3 * L_ + 4 * m, 130 + sum(h + 84 + m for *_, h in linhas) + 84 + 2 * (L_ + 60 + m))
     d = ImageDraw.Draw(t)
-    for x, n, c in ((0, "ANTES", F.CINZA), (1, "DEPOIS", (61, 255, 196))):
-        d.text((m + x * (L_ + m) + L_ // 2, 26), n, c, F._letra(84), anchor="ma")
+    X = [m + i * (L_ + m) for i in range(3)]
+    for x, n, c in zip(X, ("DESENHO", "PEÇA CHEIA", "PEÇA LEVE"), (F.CINZA, (61, 255, 196), (61, 255, 196))):
+        d.text((x + L_ // 2, 30), n, c, F._letra(72), anchor="ma")
     y = 130
     for v, nome, cx, h in linhas:
         d.text((t.size[0] // 2, y + 10), nome, F.CLARO, F._letra(54), anchor="ma")
         y += 84
-        for i, q in enumerate(("antes", "depois")):
+        for x, q in zip(X, ("depois", "cheia", "leve")):
             im = Image.open(a.trab / f"{q}_{v}.png")
             im = F._abre(a, f"{q}_{v}", *im.size, brilho=.40)
             f = min(L_ / (cx[2] - cx[0]), h / (cx[3] - cx[1]))
             im = V._corta(im, cx, (round((cx[2] - cx[0]) * f), round((cx[3] - cx[1]) * f)))
-            x = m + i * (L_ + m)
             F._cola(t, im, x + (L_ - im.size[0]) // 2, y + (h - im.size[1]) // 2)
             d.rectangle((x, y, x + L_ - 1, y + h - 1), outline=F.LINHA, width=3)
         y += h + m
-    t.convert("RGB").save(AQUI / "manto_capuz.jpg", quality=88, optimize=True)
+    d.text((t.size[0] // 2, y + 10), "Em movimento (peça leve)", F.CLARO, F._letra(54), anchor="ma")
+    y += 84
+    for i, (*_, nome) in enumerate(MOVE):
+        x, Y = X[i % 3], y + (i // 3) * (L_ + 60 + m)
+        F._cola(t, F._abre(a, f"move_{i}", L_, L_, brilho=.40), x, Y)
+        d.rectangle((x, Y, x + L_ - 1, Y + L_ - 1), outline=F.LINHA, width=3)
+        d.text((x + L_ // 2, Y + L_ + 8), nome, F.CINZA, F._letra(40), anchor="ma")
+    t.convert("RGB").save(AQUI / "manto_capuz_final.jpg", quality=88, optimize=True)
     print("[capuz] folha", t.size, flush=True)
 
 
@@ -328,36 +360,28 @@ if __name__ == "__main__":
     p.add_argument("--trab", type=pathlib.Path, required=True)
     p.add_argument("--forma", action="store_true")
     p.add_argument("--fotos", action="store_true")
+    p.add_argument("--prova", action="store_true", help="fotografa a peça gravada")
+    p.add_argument("--mover", action="store_true")
+    p.add_argument("--saida", type=pathlib.Path, default=Q.AQUI)
     p.add_argument("--montar", action="store_true")
-    p.add_argument("--medir", action="store_true")
     p.add_argument("--real", action="store_true", help="câmera do jogo com o ecrã inteiro (FOV 32)")
-    p.add_argument("--so", choices=("antes", "depois"))
+    p.add_argument("--so", choices=("depois", "cheia", "leve"))
     p.add_argument("--vistas", nargs="*", default=())
     p.add_argument("--amostras", type=int, default=24)
     a_ = p.parse_args()
     a_.trab = a_.trab.resolve()
-    a_.saida, a_.acoes = Q.AQUI, Q.AQUI.parent / "acoes" / "venancio_acoes.glb"
+    a_.acoes = Q.AQUI.parent / "acoes" / "venancio_acoes.glb"
     if a_.forma:
         formar(a_)
-    if a_.medir:
-        medir(a_)
     if a_.fotos:
         fotos(a_)
+    if a_.prova:
+        prova(a_)
+    if a_.mover:
+        mover(a_)
     if a_.montar:
         montar(a_)
 
-# ==========================================================================
-# Medidas (parado; em T-pose some uns 50 à altura) e o que muda em kits/manto.py se a imagem for aprovada
-# ==========================================================================
-# Alto: z 1,756 (era 1,883); em T-pose, cerca de 1,81. Largura da cabeça: 301 (o arco tinha 352 a 380). Romeira: 612, a cabeça é 0,49 dela.
-# Boca, pela beira: 206 x 227 (era 352 x 425); olhos a z 1,535, o meio da boca é 1,540. Beira do alto 52 à frente do capuz de base.
-# Debrum 20 (era 34). Beiço 13 (era 30), letra a 62%, emissão 0,6 (era 1,5), acesa só acima de z 1,53. Sem armação de ferro. Pé: 467 de largo.
-#
-# - CAPELO e K.capelo: passam a CHAVES, dobrar e assentar daqui, com a romeira da própria peça por chão. A "armacao" sai.
-# - la_a com debrum de 20 só no capuz (o resto do manto fica com 34); os pontos e a linha escura do debrum acompanham.
-# - do_capelo: a mudança de Head para Neck/Spine2 sobe com a nuca (hoje z 1,62 a 1,44; aqui 1,54 a 1,45) e o pé segue a romeira que tem por baixo.
-# - garganta: a boca nova está a 15 a 50 da de base, em vez de 160: funil curto, por isso `t` e a barriga de 90 descem para uns 20.
-#   Gola: refazer com a beira nova; aqui o preto debaixo do queixo é provisório.
-# - tapar_hoje: a folga entre a beira e o capuz de base é pequena; baixar o teto de 30 para 10 e conferir a andar e a correr.
-# - por_fora: o pé do capuz contra a romeira em todas as ações, a cabeça a virar sobretudo.
-# - Báculo: mais folga em quase todas as ações, mas a correr (0,3 a 0,4 s) e no começo de drink_run a haste ainda roça a beira esquerda (hoje também: 3 a 4).
+
+# Medidas, parado: alto a z 1,756 (era 1,883; em T-pose 1,825, era 1,975); largura da cabeça 301; boca pela beira 206 x 227 (era 352 x 425), com os olhos a meio;
+# beira do alto 52 à frente do capuz de base; debrum 20; beiço 13, letra a 62%; pé 467. A peça (pesos, fundo, brasas, gola) está em `cabeca`, em kits/manto.py.

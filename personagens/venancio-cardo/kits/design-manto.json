@@ -34,21 +34,22 @@
       "arquivos": "<encaixe>_finados.glb",
       "frase": "o copista que ficou sozinho para enterrar toda a gente e veste o luto por quarenta e um",
       "contorno": "sino: estreito em cima, largo em baixo, sem ombros nem cintura",
-      "leitura_px": {"capuz_largura": 35, "capuz_mais_alto": 12, "boca": [24, 28], "na_cintura": 64, "barra": 82, "fundo_de_lado": 77, "manto_de_costas_altura": 101},
+      "leitura_px": {"capuz_largura": 27, "capuz_mais_alto": 4, "na_cintura": 64, "barra": 82, "fundo_de_lado": 77, "manto_de_costas_altura": 101},
       "paleta": {"la_azul": "#3F5468", "la_azul_crista": "#6B8297", "la_azul_vale": "#1D2833", "linho_debrum": "#CBBE9C", "linho_sujo": "#8F8771", "forro": "#1F1E24", "ferro": "#4C5056", "ferro_quina": "#8A8E93", "osso_vale": "#6E6450", "couro_preto": "#2B2119", "espectral": "#3DFFC4"},
       "dominante": "la_azul",
       "acento": "espectral",
       "materiais": {"la_azul": {"rugosidade": 0.95}, "linho_debrum": {"rugosidade": 0.90}, "forro": {"rugosidade": 0.96}, "ferro": {"metalico": 0.65, "rugosidade": 0.48}, "espectral": {"emissao": 1.5}},
       "pecas": [
         {
-          "encaixe": "cabeca", "nome": "Capelo", "tipo": "pano com armacao", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true,
-          "arco": {"largura_fora": 380, "vao": 270, "altura": 380, "inclinado_para_tras_graus": 12, "mais_largo_em_z_m": 1.62},
-          "acima_do_capuz_atual": 160, "topo_m": 1.81, "topo_tpose_m": 1.93, "avanca_da_beira_atual": 60,
-          "armacao": {"cor": "ferro", "diametro": 12},
-          "debrum": {"cor": "linho_debrum", "largura": 34},
-          "beico_aceso": {"fundo": "forro", "largura": 24, "escrita": "espectral", "forca": 1.5, "nota": "tracos de pena, nenhum alfabeto; virado para a frente"},
-          "forro": "funil preto da beira do arco ate 6 a frente da boca do capuz atual, que fica todo tapado",
-          "pesos": "arco 100% Head; nuca em Neck e Spine2"
+          "encaixe": "cabeca", "nome": "Capelo", "tipo": "pano", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true,
+          "refeito_em": "2026-12-27", "forma": "conceitos/manto_capuz.py",
+          "largura_fora": 301, "boca": {"largura": 206, "altura": 227}, "largura_do_pe": 467,
+          "acima_do_capuz_atual": 41, "topo_m": 1.756, "topo_tpose_m": 1.825, "avanca_da_beira_atual": 52,
+          "debrum": {"cor": "linho_debrum", "largura": 20},
+          "beico_aceso": {"fundo": "forro", "largura": 13, "escrita": "espectral", "forca": 0.9, "nota": "tracos de pena, nenhum alfabeto; so na metade de cima"},
+          "brasas": {"cor": "espectral", "forca": 1.5, "nota": "os olhos na camera de 42 graus; de frente nao se veem"},
+          "forro": "funil preto da beira ate a boca do capuz atual, e gola preta ate debaixo da romeira",
+          "pesos": "100% Head; so o pe segue a romeira"
         },
         {
           "encaixe": "peito", "nome": "Manto de Finados", "tipo": "pano", "tecnica": "vestir", "cor": "la_azul", "obrigatoria": true,

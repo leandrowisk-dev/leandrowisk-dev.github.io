@@ -95,3 +95,4 @@
 - 2026-12-27 — O usuário recusou o capuz do Manto de Finados: "extremamente grande e desproporcional, ridículo". O Modelador redesenha a forma; só vira peça depois de ele ver a imagem.
 - 2026-12-27 — Capuz novo desenhado (`conceitos/manto_capuz.jpg`, antes e depois) e mostrado ao usuário. Só vira peça com o sim dele. Na peça: recuar o capuz de base por baixo para os olhos se verem na câmera do jogo; limpar o pano debaixo do queixo; provar a cabeça a baixar e virar.
 - 2026-12-27 — **Capuz novo APROVADO pelo usuário** ("Sim"). Modelador faz a peça nas duas versões.
+- 2026-12-27 — Capuz novo pronto, cheio e leve (`conceitos/manto_capuz_final.jpg`), aprovado pelo Diretor e entregue. Retoques de animação guardados, sem data, porque não se veem na câmera do jogo: `run-loop` (o báculo entra 35 a 55 mm no capuz, quadros 9 a 14), `death` e `death_book` (a beira do capuz entra 66 a 68 mm no chão), `attack_blade`, `dash` e `run_light-loop` (toques breves).

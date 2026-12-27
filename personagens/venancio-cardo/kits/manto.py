@@ -36,9 +36,6 @@ import leve_textura as X  # noqa: E402
 
 unit = M.unit
 ENCAIXES = ("cabeca", "peito", "bracos", "pernas", "pes")
-# o arco da prancha, com 10 a menos de cada lado, 23 mais atrás, e o pano chupado para dentro logo atrás da armação: é onde passa o castiçal
-CAPELO = ((0, -.417, 1.865, -.369, 1.440, .176), (.10, -.376, 1.876, -.337, 1.430, .168), (.28, -.285, 1.862, -.270, 1.415, .167), (.50, -.160, 1.785, -.180, 1.400, .168),
-          (.72, -.048, 1.650, -.110, 1.385, .180), (.88, .025, 1.515, -.075, 1.370, .200), (1, .085, 1.400, -.055, 1.355, .226))
 TETO = {"cheia": 26600, "leve": dict(cabeca=1850, peito=4950, bracos=1150, pernas=1050, pes=850)}
 
 
@@ -49,6 +46,16 @@ def prancha():
         m = sys.modules["prancha_manto"] = importlib.util.module_from_spec(e)
         e.loader.exec_module(m)
     return sys.modules["prancha_manto"]
+
+
+def desenho():
+    """conceitos/manto_capuz.py: a forma aprovada do capuz."""
+    if "manto_capuz" not in sys.modules:
+        sys.modules.setdefault("manto", sys.modules[__name__])
+        e = importlib.util.spec_from_file_location("manto_capuz", AQUI.parent / "conceitos" / "manto_capuz.py")
+        m = sys.modules["manto_capuz"] = importlib.util.module_from_spec(e)
+        e.loader.exec_module(m)
+    return sys.modules["manto_capuz"]
 
 
 # ==========================================================================
@@ -406,6 +413,15 @@ def rigido(g, w):
 # As cinco peças
 # ==========================================================================
 def formas(a):
+    if set(a.pecas) == {"cabeca"}:                                           # só o capuz: as outras peças ficam como estão em <trab>/formas.pkl
+        r, ossos = pickle.load(open(a.trab / "formas.pkl", "rb"))
+        corpo = Corpo()
+        corpo.magro = Corpo(L.LEVE / "corpo.glb")
+        r = [g for g in r if g.peca != "cabeca"]
+        r += cabeca(a, corpo, Acoes(corpo, a.acoes), next(g for g in r if g.nome == "romeira"))
+        pickle.dump((r, ossos), open(a.trab / "formas.pkl", "wb"))
+        contar(r, ossos)
+        return
     K = prancha()
     V, sd = K.V, K.sd
     K.F.cena(types.SimpleNamespace(amostras=8, trab=a.trab))
@@ -516,52 +532,6 @@ def formas(a):
     por_fora(romeira, corpo, poses, ("osso__la/1.0/1.47", "manga"), .008, 4, outra=[manto])
     ossos = vertebras(K, c, corpo, manto)
 
-    # --- cabeça
-    ap.g.clear()
-    K.CAPELO = CAPELO
-    K.capelo(c)
-    por = {g.nome: g for g in ap.g}
-    g = por["capelo"]
-    g.at["vale"] *= .30 + .70 * sd(.30, .55, np.linspace(0, 1, len(g.P))[:, None])       # a cova logo atrás da armação não é uma prega: sem mancha
-    g.passos({"cheia": [0, .012, .03, .07, .12, .18, .24, .30, .36, .42, .48, .54, .60, .66, .72, .78, .84, .90, .95, 1],
-              "leve": [0, .02, .08, .16, .25, .34, .43, .52, .61, .70, .79, .88, .95, 1]}, {"cheia": 81, "leve": 45})
-    cabeca = corpo.osso("Head")
-    S = np.linspace(0, 1, len(g.P))
-
-    def do_capelo(P):
-        w = corpo.pesos(P, "osso__la/1.0/1.47")
-        s = np.interp(np.arange(P.shape[0]), np.linspace(0, P.shape[0] - 1, len(S)), S)[:, None]
-        k = sd(.50, 1.0, s) * sd(1.62, 1.44, P[..., 2])
-        return w * k[..., None] + cabeca * (1 - k)[..., None]
-    nas_linhas(g, do_capelo, (9, 9), (1.4, 1.6))
-    rala(g, 14, 40)
-    por_fora(g, corpo, poses, ("osso__la/1.2/1.8",), .006, 2, outra=[romeira])
-    r.append(g)
-    lado = {"cheia": np.linspace(0, 1, 81), "leve": np.linspace(0, 1, 45)}
-    g = por["beico"]
-    g.passos({"cheia": 2, "leve": 2}, lado)
-    g.dens = 1.6
-    r.append(rigido(g, cabeca))
-    g = por["armacao"]
-    g.passos({"cheia": 81, "leve": 45}, {"cheia": 7, "leve": 4})
-    r.append(rigido(g, cabeca))
-    fu, ga = garganta(K, corpo, por["beico"].P[-1], romeira)
-    fu.passos({"cheia": [0, .3, .5, .7, .85, .93, 1], "leve": [0, .4, .75, .93, 1]}, {"cheia": 57, "leve": 25})
-    tapar_hoje(fu, corpo, poses)
-    fu.dens = ga.dens = .1
-    r.append(rigido(fu, cabeca))
-    ga.passos({"cheia": 5, "leve": 3}, {"cheia": 25, "leve": 11})
-    k = len(ga.P)
-    fim = nas_linhas(Grade("", "", ga.P[-1:], None, {}, ""), lambda P: corpo.pesos(P, "osso__la/1.0/1.47"), (1, 9), (0, 1.0))
-    q = np.linspace(0, 1, 5)
-    ga.wi, ga.wj = np.round(q * (k - 1)).astype(int), fim.wj
-    ga.Wr = cabeca * (1 - q)[:, None, None] + fim.Wr * q[:, None, None]
-    rala(ga, 5, 13)
-    por_fora(ga, corpo, poses, ("osso__la/1.2/1.8", "pele/1.3/1.8"), .006, 3)
-    r.append(ga)
-    for g in r[-5:]:
-        g.peca = "cabeca"
-
     # --- braços
     for ld in ("Right", "Left"):
         ap.g.clear()
@@ -591,15 +561,95 @@ def formas(a):
         r.append(g)
     ap.solta()
     r += botas(K, corpo)
+    r += cabeca(a, corpo, Acoes(corpo, a.acoes), romeira)
     pickle.dump((r, ossos), open(a.trab / "formas.pkl", "wb"))
     contar(r, ossos)
 
 
-def garganta(K, corpo, q, romeira):
-    """O preto da boca: da beira do arco até à boca do capuz de hoje, por dentro dela; e do queixo do arco até debaixo da romeira."""
-    m = corpo.pano("osso__la/1.0/1.80", "tinta_preta/1.42/1.80")              # o capuz de hoje, o cheio e o leve
-    la = M.bvh(m.posar(corpo.B), m.F)
-    q = q[::4]
+def cabeca(a, corpo, acao, romeira):
+    """O capuz de conceitos/manto_capuz.py. O chão em que o pé pousa é a romeira já gravada em glb/peito_manto_t1.glb."""
+    K, C = prancha(), desenho()
+    sd, poses = K.sd, acao.poses(.25)
+    C.vestir(a)
+    chao = C.chao_do_pano()
+    ap = Apanha(K)
+    _, P = C.o_pano(C.superficie(chao), "la_c")
+    C.beico(P)
+    gs = {g.nome: g for g in ap.solta()}
+    osso = corpo.osso("Head")
+    g = gs["capelo"]
+    g.passos({"cheia": np.r_[0, .012, .03, .06, np.linspace(.10, .90, 18), .94, .97, 1], "leve": [0, .025, .07, .13, .20, .27, .34, .41, .48, .55, .62, .69, .76, .83, .89, .95, 1]}, {"cheia": 81, "leve": 41})
+    li_, co_ = np.arange(0, len(romeira.P), 4), np.arange(0, romeira.P.shape[1], 4)
+    dela, arvore = peso_em(romeira, li_, co_).reshape(-1, len(corpo.g.ossos)), cKDTree(romeira.P[np.ix_(li_, co_)].reshape(-1, 3))
+
+    def do_capelo(P):
+        """Rígido na cabeça; o pé segue a romeira que tem por baixo."""
+        s, q = np.linspace(0, 1, P.shape[0])[:, None], np.abs(np.linspace(-1, 1, P.shape[1]))[None]
+        k = np.maximum(sd(.74, .95, q) * sd(.08, .34, s), sd(.86, .97, s))[..., None]
+        i = arvore.query(P.reshape(-1, 3))[1]
+        return dela[i].reshape(P.shape[:2] + (-1,)) * k + osso * (1 - k)
+    nas_linhas(g, do_capelo, (9, 9), (1.4, 1.6))
+    rala(g, 22, 48)
+    por_fora(g, corpo, poses, ("osso__la/1.2/1.8",), .006, 4, outra=[romeira], teto=.014)
+    g.dr[0] = 0
+    be = gs["beico"]
+    lado = {"cheia": np.linspace(0, 1, 81), "leve": np.linspace(0, 1, 41)}
+    be.passos({"cheia": 2, "leve": 2}, lado)
+    be.dens = 1.6
+    rigido(be, osso)
+    fu, ga = garganta(K, corpo, be.P[-1], romeira, g.P)
+    fu.passos({"cheia": [0, .25, .5, .7, .85, .93, 1], "leve": [0, .45, .8, .93, 1]}, {"cheia": 57, "leve": 25})
+    tapar_hoje(fu, corpo, poses, teto=.012)
+    fu.dens = ga.dens = .1
+    rigido(fu, osso)
+    ga.passos({"cheia": 5, "leve": 4}, {"cheia": 33, "leve": 17})
+    k = len(ga.P)
+    li_, co_ = np.arange(0, len(g.P), 4), np.arange(0, g.P.shape[1], 4)
+    dele = peso_em(g, li_, co_).reshape(-1, len(osso))
+    fim = nas_linhas(Grade("", "", ga.P[-1:], None, {}, ""), lambda P: corpo.pesos(P, "osso__la/1.0/1.47"), (1, 9), (0, 1.0))
+    alto = nas_linhas(Grade("", "", ga.P[:1], None, {}, ""), lambda P: dele[cKDTree(g.P[li_, :][:, co_].reshape(-1, 3)).query(P.reshape(-1, 3))[1]].reshape(P.shape[:2] + (-1,)), (1, 9), (0, .5))
+    q = np.linspace(0, 1, 5)
+    ga.wi, ga.wj = np.round(q * (k - 1)).astype(int), fim.wj
+    ga.Wr = alto.Wr * (1 - q)[:, None, None] + fim.Wr * q[:, None, None]
+    rala(ga, 5, 13)
+    por_fora(ga, corpo, poses, ("osso__la/1.2/1.8", "pele/1.3/1.8"), .003, 3, teto=.008)
+    ga.dr[3:] = 0                                                            # já debaixo da romeira
+    r = [g, be, fu, ga] + [rigido(b, osso) for b in brasas(K)]
+    for g in r:
+        g.peca = "cabeca"
+    return r
+
+
+SOMBRA = unit(np.array([0, .35, -1.0]))                                      # o preto da boca olha para baixo e para dentro: nenhuma luz o acende
+BRASA = dict(x=-.0235, abre=.0335, y=-.4122, meia=(.0100, .0095))
+
+
+def brasas(K):
+    """Os olhos na câmera do jogo. A 42 graus os do corpo ficam tapados pela aba do capuz de base; por cima dela vai uma prateleira preta, estreita,
+    por olho, com uma brasa na face de cima, que se inclina para trás: de frente e de baixo só se vê o canto dela, preto, e os olhos do corpo; acima de uns
+    15 graus tapa-se o corpo e abrem-se as brasas. Nunca há quatro."""
+    perfil = np.array([(-.396, 1.5660), (-.4015, 1.5672), (-.4250, 1.5723), (-.4252, 1.5717), (-.398, 1.5600)])
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(perfil, axis=0), axis=1))]
+    t = np.unique(np.r_[np.linspace(0, s[-1], 60), s])
+    yz = np.stack([np.interp(t, s, perfil[:, i]) for i in range(2)], 1)
+    gs = []
+    for lado in (-1, 1):                                                     # duas prateleiras, uma por olho, com a mesma imagem
+        x = np.linspace(-.0135, .0135, 61)
+        P = np.stack(np.broadcast_arrays(BRASA["x"] + lado * (BRASA["abre"] + x[None]), yz[:, :1] + .010 * ((BRASA["abre"] + x[None]) / .06) ** 2, yz[:, 1:]), -1)
+        r = np.hypot(x[None] / BRASA["meia"][0], (yz[:, :1] - BRASA["y"]) / BRASA["meia"][1])
+        g = Grade("brasa", "cabeca", P, None, dict(letra=K.sd(1.0, .55, r) * (t[:, None] < s[2]), beira=np.full(r.shape, 999.0)), "brasa")
+        g.frente = normais(P)
+        g.frente *= np.sign(g.frente[5, 30, 2])
+        g.N = np.broadcast_to(SOMBRA, P.shape).copy()
+        g.dens, g.folga_uv = 3.0, .86
+        gs.append(g.passos({"cheia": s / s[-1], "leve": s / s[-1]}, {"cheia": 7, "leve": 4}))
+    return gs
+
+
+def garganta(K, corpo, q, romeira, pe):
+    """O preto da boca: da beira do capuz até à boca do de hoje, por dentro dela; e do queixo até debaixo da romeira."""
+    hoje = corpo.pano("osso__la/1.0/1.80", "tinta_preta/1.42/1.80")              # o capuz de hoje, o cheio e o leve
+    la = M.bvh(hoje.posar(corpo.B), hoje.F)
     f = np.linspace(0, 1, 101)[1:-1, None]
     chao = q[-1] * (1 - f) + q[0] * f + np.array([0, .012, -.020]) * np.sin(np.pi * f) ** .6
     volta = np.concatenate([q, chao, q[:1]])
@@ -628,8 +678,10 @@ def garganta(K, corpo, q, romeira):
     rr, y = ler(0) + .0015, ler(1) - .007
     anel = np.stack([c0[0] + rr * np.sin(an), y, c0[1] + rr * np.cos(an)], 1)
     t = np.linspace(0, 1, 40)[:, None, None]
+    meio = volta.mean(0)
+    volta = volta + unit((volta - meio) * [1, 0, 1]) * .004 + np.array([0, .003, 0])                 # entra por trás do beiço: sem frestas entre os dois
     P = volta[None] * (1 - t) + anel[None] * t
-    P[..., 1] += .090 * np.sin(np.pi * t[..., 0]) ** .8
+    P[..., 1] += .012 * np.sin(np.pi * t[..., 0]) ** .8
     for i in range(len(P)):
         for j in range(P.shape[1]):
             h = la.ray_cast(Vector((P[i, j, 0], -1, P[i, j, 2])), Vector((0, 1, 0)))[0]
@@ -639,20 +691,38 @@ def garganta(K, corpo, q, romeira):
     P = np.concatenate([P[:-1:3], fundo[-2:]])
     fu = Grade("funil", "cabeca", P, normais(P, True), {}, "negro")
     fu.fecha = True
-    fu.N *= np.sign(-fu.N[..., 1].mean())
-    # a gola: 60 graus para cada lado, a acabar 4 por baixo da romeira
-    n, k = romeira.P.shape[:2]
-    lin = int(.17 * n)
-    cols = np.r_[np.arange(int(.20 * k), 0, -2), np.arange(k - 1, int(.80 * k), -2)]
-    b = romeira.P[lin, cols] - romeira.N[lin, cols] * .007
-    b = np.stack([ndi.gaussian_filter1d(b[:, x], 4) for x in range(3)], 1)
-    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]
-    b = np.stack([np.interp(np.linspace(0, s_[-1], 101), s_, b[:, x]) for x in range(3)], 1)
-    a_ = np.concatenate([q[-1:], chao, q[:1]])
-    if (a_[0] - a_[-1])[0] * (b[0] - b[-1])[0] < 0:
-        b = b[::-1]
-    t = np.linspace(0, 1, 40)[:, None, None]
-    P = a_[None] * (1 - t) + b[None] * t - np.array([0, 0, .012]) * np.sin(np.pi * t)
+    fu.frente = fu.N * np.sign(-fu.N[..., 1].mean())
+    fu.N = np.broadcast_to(SOMBRA, P.shape).copy()
+    # a gola: cobre o capuz de base desde a beira e o pé do capuz novo até debaixo da romeira, sempre entre os dois
+    base, ro = hoje.posar(corpo.B), romeira.P[::3, ::3]
+    manta = M.bvh(base, hoje.F)
+    rq = quadros(range(ro.shape[0]), range(ro.shape[1]))
+    rom = M.bvh(ro.reshape(-1, 3), np.concatenate([rq[:, [0, 1, 2]], rq[:, [0, 2, 3]]]))
+    lin = np.arange(0, int(.36 * len(pe)), 3)
+    a_ = np.concatenate([pe[lin[:0:-1], -1], q[-1:], chao, q[:1], pe[lin[1:], 0]])                    # da esquerda dele, pelo queixo, para a direita
+    a_ = a_ + unit(np.array([K.CX, -.15, 1.44]) - a_) * .004
+    sobe = np.r_[np.full(len(lin) - 1, 1.0), np.zeros(len(a_) - 2 * len(lin) + 2), np.full(len(lin) - 1, 1.0)]
+    a_[:, 2] += .014 * ndi.gaussian_filter1d(sobe, 3) * sobe                 # aos lados entra por trás do pé do capuz
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(a_, axis=0), axis=1))]
+    a_ = np.stack([ndi.gaussian_filter1d(np.interp(np.linspace(0, s_[-1], 161), s_, a_[:, x]), 1.5, mode="nearest") for x in range(3)], 1)
+    c = np.array([K.CX, -.15])
+    d = unit(a_[:, :2] - c)
+    r0 = np.linalg.norm(a_[:, :2] - c, axis=1)
+    alto = np.array([ro[0][np.argmax((unit(ro[0][:, :2] - c) * x).sum(1)), 2] for x in d])            # onde começa a romeira para esse lado
+    t = np.linspace(0, 1, 40)
+    P = np.zeros((40, 161, 3))
+    for j in range(161):
+        z = a_[j, 2] + (min(alto[j], a_[j, 2]) - .045 - a_[j, 2]) * t
+        for i in range(40):
+            o, v = Vector((*c, z[i])), Vector((*d[j], 0))
+            h, y = (b.ray_cast(o + v * w, v * x)[0] for b, w, x in ((manta, .5, -1), (rom, 0, 1)))
+            r = r0[j] + (.06 - r0[j] if h is None else np.linalg.norm(np.array(h)[:2] - c) + .006 - r0[j]) * K.sd(0, .75, t[i])
+            if h is not None and i:
+                r = max(r, np.linalg.norm(np.array(h)[:2] - c) + .004)
+            if y is not None and i:
+                r = min(r, np.linalg.norm(np.array(y)[:2] - c) - .011)
+            P[i, j] = [*(c + d[j] * r), z[i]]
+    P[1:] = ndi.gaussian_filter(P, (1.0, 1.5, 0), mode="nearest")[1:]
     ga = Grade("gola", "cabeca", P, normais(P), {}, "negro")
     ga.N *= np.sign(-ga.N[..., 1].mean())
     return fu, ga
@@ -682,7 +752,7 @@ def tapar_hoje(g, corpo, poses, folga=.004, teto=.030):
                     y = min((h[0][1] for h in (arv.ray_cast(Vector((x[0], -1, x[2])), Vector((0, 1, 0))) for arv in vistas) if h[0] is not None), default=9)
                     if x[1] > y - folga:
                         falta[f] = np.maximum(falta[f], np.minimum(x[1] - y + folga, .01) * (w > .15))
-            falta[:len(co)] = 0                                              # a beira do arco não mexe
+            falta[:len(co)] = 0                                              # a beira do capuz não mexe
             total = max(total, falta.max())
             if falta.max() < .0005:
                 break
@@ -691,8 +761,6 @@ def tapar_hoje(g, corpo, poses, folga=.004, teto=.030):
             onde = np.stack(np.meshgrid(np.arange(g.P.shape[0]), np.arange(g.P.shape[1]), indexing="ij"), -1)
             g.P[..., 1] -= RG((li, co), d)(onde)
         print("[manto] funil", v, "passava, mm:", round(total * 1000, 1), "resta", round(falta.max() * 1000, 1), flush=True)
-    m = normais(g.P, True)
-    g.N = m * np.sign((m * g.N).sum(-1).mean())
 
 
 def vertebras(K, c, corpo, manto):
@@ -804,7 +872,8 @@ def malha_da(g, v, corpo, uv=None):
     a = np.linalg.norm(V_[q[:, 0]] - V_[q[:, 2]], axis=1) < np.linalg.norm(V_[q[:, 1]] - V_[q[:, 3]], axis=1)
     F_ = np.concatenate([np.where(a[:, None], q[:, [0, 1, 2]], q[:, [0, 1, 3]]), np.where(a[:, None], q[:, [0, 2, 3]], q[:, [1, 2, 3]])])
     t = V_[F_]
-    if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * N_[F_[:, 0]]).sum() < 0:
+    frente = g.frente[np.ix_(li, co)].reshape(-1, 3) if hasattr(g, "frente") else N_       # o lado de fora, se a normal pintada for outra
+    if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * frente[F_[:, 0]]).sum() < 0:
         F_ = F_[:, ::-1]
     dentro = np.zeros(len(F_), bool)
     if g.forro:
@@ -928,7 +997,7 @@ def contar(r, ossos):
 # ==========================================================================
 LADO = {"cheia": dict(cabeca=1024, peito=2048, bracos=1024, pernas=1024, pes=512), "leve": dict(cabeca=512, peito=512, bracos=256, pernas=256, pes=256)}
 # largura e altura de cada pedaço na imagem: o que é muito comprido estica-se, para não encolher o resto
-DENS = dict(manto=(1, 1.22), romeira=(1, 1.3), capelo=(1.55, 1), beico=(.80, 1.9), armacao=(.6, 1.2), abaD=(1, 1.65), abaE=(1, 1.65))
+DENS = dict(manto=(1, 1.22), romeira=(1, 1.3), capelo=(1.15, 1), beico=(.80, 1.9), abaD=(1, 1.65), abaE=(1, 1.65))
 ESPECULAR = dict(cabeca=.3, peito=.35, bracos=.35, pernas=.3, pes=.5)
 
 
@@ -989,6 +1058,8 @@ def dar_uv(gs, borda, osso=None):
         g.deitada = deitada
         g.U, g.Vv = (y + a * u, x + l * v) if deitada else (x + l * u, y + a * (1 - v))
         g.dono = d is g
+        if hasattr(g, "folga_uv"):                                            # preto à volta, para as imagens reduzidas não trazerem a cor do vizinho
+            g.U, g.Vv = (q.mean() + (q - q.mean()) * g.folga_uv for q in (g.U, g.Vv))
     return onde, e
 
 
@@ -1097,6 +1168,11 @@ def pintar(a):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     K.pintar()
+    desenho().la_do_capuz()
+    s = K.Nos("brasa")
+    s.b.inputs["Base Color"].default_value, s.b.inputs["Roughness"].default_value = (.0015, .0015, .002, 1), 1
+    s.b.inputs["Emission Color"].default_value = K.rgb(K.LUZ)
+    s.liga(s.conta("MULTIPLY", s.at("letra"), 1.5), s.b.inputs["Emission Strength"])
     couro_bota(K)
     r, ossos, escala = grades(a)
     corpo = Corpo()
@@ -1140,7 +1216,7 @@ def pintar(a):
             m = ob.data.materials[0]
             for o in bpy.data.objects:
                 o.hide_render = o is not ob and o is not de
-            for c in ("cor", "rug", "met") + (("emi",) if m.name == "beico" else ()):
+            for c in ("cor", "rug", "met") + (("emi",) if m.name in ("beico", "brasa") else ()):
                 volta = so_emite(m, c)
                 cozer(ob, px, "EMIT", ims[c], 2, de)
                 volta()
@@ -1184,14 +1260,14 @@ def juntar(r, ossos, escala, corpo, p, v):
         uv = np.zeros((len(q["V"]), 2))
         uv[:n0] = uv_da(g, g.li[v], g.co[v]).reshape(-1, 2)
         uv[n0:] = q["uv"][n0:]
-        partes.append((q["D"], q["V"], q["ND"], q["N"], q["F"], q["W"], uv[q["F"]], q["dentro"]))
+        partes.append((q["D"], q["V"], q["ND"], q["N"], q["F"], q["W"], uv[q["F"]], np.where(q["dentro"], 1, 2 * (g.nome in ("funil", "brasa")))))
     if p == "peito":
         x, y, l, h, _ = escala["peito"][0]["vertebra"]
         for V_, F_, W, uv in malha_ossos(ossos, v, corpo):
             N = alisa_normais(V_, F_)
             I = np.linalg.inv(np.einsum("nj,jab->nab", W, corpo.B))
             D = np.einsum("nab,nb->na", I[:, :3, :3], V_) + I[:, :3, 3]
-            partes.append((D, V_, unit(np.einsum("nab,nb->na", I[:, :3, :3], N)), N, F_, W, uv * [l, h] + [x, y], np.zeros(len(F_), bool)))
+            partes.append((D, V_, unit(np.einsum("nab,nb->na", I[:, :3, :3], N)), N, F_, W, uv * [l, h] + [x, y], np.zeros(len(F_), int)))
     n = np.cumsum([0] + [len(x[0]) for x in partes])
     D, V_, ND, N, W = (np.concatenate([x[k] for x in partes]) for k in (0, 1, 2, 3, 5))
     F_ = np.concatenate([x[4] + b for x, b in zip(partes, n)])
@@ -1244,10 +1320,11 @@ def gravar(a):
     corpo = Corpo()
     doador = M.Glb(L.CHEIA / "cabeca_t1.glb")
     for p in a.pecas:
-        d = como_na_prancha(dict(np.load(a.trab / f"imagem_{p}.npz")), [g for g in r if g.peca == p and g.dono and g.mat == "la_a"])
+        d = como_na_prancha(dict(np.load(a.trab / f"imagem_{p}.npz")), [g for g in r if g.peca == p and g.dono and g.mat in ("la_a", "la_c")])
         for v, pasta in (("cheia", a.saida / "glb"), ("leve", a.saida / "glb_leve")):
             px = LADO[v][p]
             D, V_, nd, n, F_, W, uv, dentro = juntar(r, ossos, escala, corpo, p, v)
+            escuro, dentro = dentro == 2, dentro > 0
             m = M.Malha(D, F_, W)
             t, s = X.tangentes(M.Malha(V_, F_, W), uv, n)                    # na pose em que a prancha foi desenhada
             H = unit(reduz_img(d["nrm"] * 2 - 1, px))
@@ -1266,18 +1343,20 @@ def gravar(a):
             vz = fc < 0
             i = ndi.distance_transform_edt(vz, return_distances=True, return_indices=True)
             nrm = np.where((i[0] < 10)[..., None], nrm[i[1][0], i[1][1]], np.array([0, 0, 1.0]))
+            if escuro.any():                                                 # sem relevo, para a normal da malha mandar
+                nrm[X._raster(uv[escuro], px)[0] >= 0] = [0, 0, 1]
             k = int(d["avesso"]) * px // len(d["nrm"])
             nrm[k:, k:] = [0, 0, 1]
             orm = np.concatenate([reduz_img(d[c][..., :1], px) for c in ("ao", "rug", "met")], -1)
             orm[..., 0] = .25 + .75 * np.clip(orm[..., 0], 0, 1)
             mapas = dict(cor=reduz_img(d["cor"], px), nrm=nrm, orm=orm, emi=reduz_img(d["emi"], px))
             lados = dict(orm=px // 2) if v == "cheia" and px == 2048 else dict(orm=max(px // 2, 256)) if v == "leve" else {}
-            x = X.gravar(doador, m, uv, nd, mapas, pasta / f"{p}_manto_t1.glb", f"{p}_manto_t1", ESPECULAR[p], True, lados, (88, 80, 84, 88) if v == "cheia" else (84, 80, 78, 84))
+            x = X.gravar(doador, m, uv, nd, mapas, pasta / f"{p}_manto_t1.glb", f"{p}_manto_t1", ESPECULAR[p], True, lados, (88 if p != "cabeca" else 82, 80, 84, 88) if v == "cheia" else (84, 80, 78, 84))
             print("[manto]", v, p, x, flush=True)
 
 
 # ==========================================================================
-# Folha: a prancha aprovada (moldura clara) ao lado das peças prontas, com as mesmas luzes
+# Folha das peças prontas, com as luzes da prancha
 # ==========================================================================
 def vestido(a, K, versao, arma="arma_t0"):
     """Corpo, as cinco peças e a arma, com as ações todas, numa cena nova."""
@@ -1316,7 +1395,7 @@ def vestido(a, K, versao, arma="arma_t0"):
 
 def folha(a):
     import math
-    from PIL import Image, ImageDraw
+    from PIL import Image
     K = prancha()
     F = K.F
     quer = lambda v: not a.vistas or v in a.vistas  # noqa: E731
@@ -1329,14 +1408,14 @@ def folha(a):
             R = K.luzes(az)
             F._camera(R @ Vector((0, -6, 1.75)), (0, 0, 1.05), escala=2.32)
             F._render(a, f"folha_{v}", 1100, 1500)
-        alvo = (-.02, -.20, 1.615)
+        alvo = (-.02, -.20, 1.575)
         for v, az, el in (("perto", -28, 14), ("perto_f", 8, 6)):
             if not quer(v):
                 continue
             K.luzes(az, alvo)
             e = math.radians(el)
             d = K.Matrix.Rotation(math.radians(az), 3, "Z") @ Vector((0, -math.cos(e), math.sin(e)))
-            F._camera(Vector(alvo) + d * 4, alvo, escala=.74)
+            F._camera(Vector(alvo) + d * 4, alvo, escala=.70)
             F._render(a, f"folha_{v}", 960, 750)
     if not a.montar and (not a.vistas or any(v.startswith("j_") for v in a.vistas)):
         poe = vestido(a, K, "leve")
@@ -1353,38 +1432,24 @@ def folha(a):
             cam = K.camera_jogo(R, 2.30)
             F._render(a, f"folha_{v}", 726, 870)
             bpy.data.objects.remove(cam)
-    velha = Image.open(AQUI.parent / "conceitos" / "manto_1_formas.png").convert("RGB")
     T_, m = 610, 14
-    t = F._fundo(4 * T_ + 5 * m, 2 * 1168 + 730 + 480 + 5 * m)
-    d = ImageDraw.Draw(t)
+    t = F._fundo(4 * T_ + 5 * m, 1168 + 730 + 740 + 5 * m)
+    X_ = [m + i * (T_ + m) for i in range(4)]
+    y = m
+    for x, v, cx in zip(X_, ("frente", "tres", "lado", "costas"), ((150, 44, 900, 1478), (150, 22, 900, 1456), (175, 22, 925, 1456), (205, 22, 955, 1456))):
+        F._cola(t, K.V._corta(F._abre(a, f"folha_{v}", 1100, 1500, brilho=.45), cx, (T_, 1168)), x, y)      # as de corpo inteiro trazem o halo da luz
 
-    def cola(im, x, y, l, h, prancha_=False):
-        if isinstance(im, tuple):                                            # as de corpo inteiro trazem o halo da luz
-            F._cola(t, K.V._corta(F._abre(a, f"folha_{im[0]}", 1100, 1500, brilho=.45), im[1], (l, h)), x, y)
-            return
+    def cola(im, x, y, l, h):
         f = max(l / im.size[0], h / im.size[1])
         im = im.resize((math.ceil(im.size[0] * f), math.ceil(im.size[1] * f)), Image.LANCZOS)
         i, j = (im.size[0] - l) // 2, (im.size[1] - h) // 2
         F._cola(t, im.crop((i, j, i + l, j + h)).convert("RGBA"), x, y)
-        if prancha_:
-            d.rectangle((x, y, x + l - 1, y + h - 1), outline=(214, 202, 168), width=5)
-    corpo = lambda *x: x  # noqa: E731
-    X_ = [m + i * (T_ + m) for i in range(4)]
-    y = m
-    qf, qc = (150, 44, 900, 1478), (205, 22, 955, 1456)
-    for x, im, p in ((X_[0], velha.crop((8, 300, 494, 1229)), True), (X_[1], corpo("frente", qf), False), (X_[2], velha.crop((506, 300, 992, 1229)), True), (X_[3], corpo("costas", qc), False)):
-        cola(im, x, y, T_, 1168, p)
     y += 1168 + m
-    for x, im, p in ((X_[0], corpo("tres", (150, 22, 900, 1456)), False), (X_[1], corpo("lado", (175, 22, 925, 1456)), False)):
-        cola(im, x, y, T_, 1168, p)
-    h = (1168 - m) // 2
-    cola(velha.crop((14, 1842, 646, 2332)), X_[2], y, T_, h, True)
-    cola(Image.open(a.trab / "folha_perto.png"), X_[3], y, T_, h)
-    cola(Image.open(a.trab / "folha_perto_f.png"), X_[2], y + h + m, 2 * T_ + m, h)
-    y += 1168 + m
-    for x, im, p in ((X_[0], velha.crop((14, 1244, 490, 1764)), True), (X_[1], Image.open(a.trab / "folha_j_frente.png").crop((6, 90, 720, 870)), False),
-                     (X_[2], Image.open(a.trab / "folha_j_corre.png").crop((6, 90, 720, 870)), False), (X_[3], Image.open(a.trab / "folha_j_golpe.png").crop((6, 90, 720, 870)), False)):
-        cola(im, x, y, T_, 666, p)
+    for x, v in ((X_[0], "perto"), (X_[2], "perto_f")):
+        cola(Image.open(a.trab / f"folha_{v}.png"), x, y, 2 * T_ + m, 730)
+    y += 730 + m
+    for x, v in zip(X_, ("j_frente", "j_costas", "j_corre", "j_golpe")):
+        cola(Image.open(a.trab / f"folha_{v}.png").crop((6, 90, 720, 870)), x, y, T_, 666)
     y += 666 + m
     t.crop((0, 0, t.size[0], y)).convert("RGB").save(AQUI.parent / "conceitos" / "manto_2_modelo.png", optimize=True)
     print("[manto] folha", t.size[0], y, flush=True)
