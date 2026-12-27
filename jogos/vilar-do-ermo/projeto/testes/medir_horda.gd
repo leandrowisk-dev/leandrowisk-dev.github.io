@@ -1,12 +1,16 @@
 extends CasoDeJornada
-## Quanto custa a horda às regras, e quanto tempo se anda fora da estrada até haver luta:
+## Quanto custa a horda às regras (--custo), quantos apanha cada golpe com 24 e 40 de pé (--alvos), e quanto tempo se anda fora
+## da estrada até haver luta:
 ##   godot --headless --path projeto --fixed-fps 60 res://testes/medir_horda.tscn
 
 
 func _ready() -> void:
 	if "--custo" in OS.get_cmdline_user_args():
 		await _custo()
-	await _ate_ao_inimigo()
+	if "--alvos" in OS.get_cmdline_user_args():
+		await _alvos_por_golpe()
+	else:
+		await _ate_ao_inimigo()
 	get_tree().quit()
 
 
@@ -38,6 +42,51 @@ func _custo() -> void:
 
 
 ## Larga-o num ponto qualquer do campo e anda em frente, desviando do que houver, até ter alguém a lutar a menos de 9 m.
+## Bandos de verdade à volta dele, que parado bate no mais perto. Ninguém cai: os vivos são sempre estes.
+func _alvos_por_golpe() -> void:
+	var receitas: Dictionary = Dados.tabela("horda")["receitas"]
+	for quantos: int in [24, 40]:
+		for familia: String in ["baculo", "castical_de_trevas", "pa_de_cova"]:
+			await _abrir()
+			_sem_gente()
+			j.heroi.equipado["arma"] = Itens.feita("arma", 10, familia)
+			j.aplicar_heroi()
+			_exercito(5)
+			var p := Vector3(180, 0, -130)
+			j.levar_para(p)
+			(j.frade as Frade).protegido = true
+			var i := 0
+			while j.camponeses.size() < quantos:
+				var nome: String = ["milicia", "ceifa", "romaria", "matilha"][i % 4]
+				for g in Bando.de_receita(receitas[nome], j.sorte, 4):
+					if j.camponeses.size() < quantos:
+						_boneco(g["tipo"], p + Vector3(9.0, 0, 0).rotated(Vector3.UP, i * 1.9 + j.sorte.randf() * 0.5), false)
+				i += 1
+			for c in j.camponeses:
+				c.vida_maxima = 9999999
+				c.vida = 9999999
+			for l in j.lacaios:
+				l.vida_maxima = 9999999
+				l.vida = 9999999
+			await _passos(240)
+			var golpes := {}
+			var ouvir := func(quem: Node3D, alvo: Node3D, _d: int) -> void:
+				if quem == j.frade and alvo is Campones:
+					(golpes.get_or_add(j.meu.golpe, {}) as Dictionary)[alvo] = true
+			Eventos.golpe_acertou.connect(ouvir)
+			for k in 60 * 25:
+				if j.frade.livre() if j.frade.has_method("livre") else k % 40 == 0:
+					j.frade.pedir("atacar")
+				await _passos(1)
+			Eventos.golpe_acertou.disconnect(ouvir)
+			var soma := 0
+			for g: Dictionary in golpes.values():
+				soma += g.size()
+			var a8 := j.camponeses.filter(func(c: Campones) -> bool: return c.distancia(j.frade) <= 8.0).size()
+			print("ALVOS %d vivos, %s: %.2f por golpe em %d golpes (%d a menos de 8 m)" % [quantos, familia, float(soma) / maxi(golpes.size(), 1), golpes.size(), a8])
+			await _fechar()
+
+
 func _ate_ao_inimigo() -> void:
 	var s := RandomNumberGenerator.new()
 	s.seed = 11

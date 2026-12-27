@@ -485,16 +485,18 @@ func _placa() -> void:
 	print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
 	await _passo("moinho_do_passadico: luta cheia", 1, func() -> void: pass, 3.0)
 	await _limpar()
-	_luta_cheia("pedralva")
-	await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
-	print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
-	await _passo("pedralva: luta cheia", 1, func() -> void: pass, 3.0)
+	for vivos: int in [24, 40]:
+		_luta_cheia("pedralva", vivos)
+		await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)
+		print("GRUPO em cena: %d vivos, %d corpos, %d lacaios" % [_p.camponeses.size(), _p.corpos.size(), _p.lacaios.size()])
+		await _passo("pedralva: luta com %d" % vivos, 1, func() -> void: pass, 3.0)
+		await _limpar()
 
 
-func _luta_cheia(lugar: String) -> void:
+func _luta_cheia(lugar: String, vivos := 40) -> void:
 	for l: Lacaio in _p.lacaios.duplicate():
 		l.apanhar(9999, null)
-	_jogo.call("montar_pior_quadro", lugar)
+	_jogo.call("montar_pior_quadro", lugar, vivos)
 
 
 func _avisos() -> void:

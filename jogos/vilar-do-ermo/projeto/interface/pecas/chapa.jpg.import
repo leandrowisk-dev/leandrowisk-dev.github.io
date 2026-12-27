@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/chapa.jpg-f09374dbe9dd18fd8ede3a4b30bf3c4c.ct
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.92
 compress/uastc_level=0
