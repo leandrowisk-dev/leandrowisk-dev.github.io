@@ -460,7 +460,8 @@
         "work-loop"
       ],
       "multidao": {
-        "metal": 0.5, "triangulos": 1600,
+        "metal": 0.5,
+        "triangulos": 1600,
         "so": true
       }
     }

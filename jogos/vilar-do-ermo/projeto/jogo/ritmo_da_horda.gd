@@ -40,6 +40,12 @@ func teto() -> int:
 	return _tetos[_i]
 
 
+## Para as provas: o teto que elas pedem.
+func por_teto(quantos: int) -> void:
+	_i = maxi(_tetos.find(quantos), 0)
+	_pedido = _i
+
+
 ## Há mudança à espera do fim da luta?
 func quer_mudar() -> bool:
 	return _pedido != _i

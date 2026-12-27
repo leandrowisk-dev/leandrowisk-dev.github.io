@@ -1427,7 +1427,8 @@ func _boneco(tipo: String, onde: Vector3) -> Campones:
 
 
 ## O quadro mais pesado que as regras permitem: praça de Pedralva, peças misturadas, 7 lacaios, 14 da vila e 15 corpos.
-func montar_pior_quadro(lugar := "pedralva") -> void:
+## A cena mais cara que o jogo faz: exército, chão cheio de corpos e `vivos` de pé, um pouco de cada tipo.
+func montar_pior_quadro(lugar := "pedralva", vivos := 40) -> void:
 	partida.em_paz = true
 	partida.conquistas.clear()
 	if partida._primeiro:
@@ -1445,8 +1446,9 @@ func montar_pior_quadro(lugar := "pedralva") -> void:
 	for i in int(Dados.tabela("regras")["limites"]["corpos_no_chao"]):
 		_boneco("restolha", o + Vector3(-3.6 + 1.8 * (i % 5), 0, 1.6 + 1.1 * floorf(i / 5.0))).apanhar(999, partida.frade)
 	var quem: Array[String] = ["garca", "vara", "fornada", "almotace", "cravo", "rezadeira", "miliciano", "corredeira", "ajudante", "vizinha", "restolha", "ajudante", "vizinha", "restolha"]
-	for i in partida.teto_de_vivos():
-		_boneco(quem[i], o + Vector3(-3.8 + 1.1 * (i % 8), 0, -3.0 - 0.9 * (i % 2) - 2.0 * floorf(i / 8.0))).olhar_para(o)
+	for i in vivos:
+		var tipo := quem[i] if i < quem.size() else ["ajudante", "vizinha", "restolha", "lobo", "cepo"][i % 5] as String
+		_boneco(tipo, o + Vector3(-4.6 + 1.1 * (i % 9) + 0.5 * (i / 9 % 2), 0, -2.4 - 1.25 * floorf(i / 9.0))).olhar_para(o)
 
 
 ## "o Cepo" é um só: "O Cepo". Gente repetida tem só o ofício: "Um forcado", "Uma arqueira".
