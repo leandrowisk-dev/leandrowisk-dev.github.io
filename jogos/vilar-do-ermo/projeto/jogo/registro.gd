@@ -64,6 +64,7 @@ func durante(nome: String, sim: bool) -> void:
 	if sim == _durante.get(nome, false):
 		return
 	_durante[nome] = sim
+	Conta.esquecer()
 	for l in ligados:
 		if (l["efeito"].get("se", {}) as Dictionary).get("durante", "") == nome:
 			l["seguidos"] = 0

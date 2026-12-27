@@ -105,11 +105,15 @@ func _ferir(c: Campones, onde: Vector3) -> void:
 		return
 	de.golpe_pegou(todos[0])
 	_palco.mirar_em(todos[0], de)
-	for outro in todos:
-		pegos.append(outro)
-		var saiu := de.comando.critico_em(outro, _critico)
-		de.ferir_com(outro, de.comando.golpe_em(outro, _vezes * (1.0 if outro == c else float(_regra["em_volta_vezes"])), saiu, _elemento), _elemento,
-			"golpe" if outro == c else "golpe_em_volta", saiu)
+	pegos.append_array(todos)
+	if c:
+		de.ferir_a_todos([c], _forca(1.0), _elemento, "golpe", _critico)
+		todos.erase(c)
+	de.ferir_a_todos(todos, _forca(float(_regra["em_volta_vezes"])), _elemento, "golpe_em_volta", _critico)
+
+
+func _forca(parte: float) -> Callable:
+	return func(quem: Campones, saiu: bool) -> int: return de.comando.golpe_em(quem, _vezes * parte, saiu, _elemento)
 
 
 ## Quem o estouro pega: o atingido e os mais perto dele, sem atravessar parede.

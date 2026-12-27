@@ -217,5 +217,9 @@ static func materia(tipo: String) -> Dictionary:
 static func vezes(elemento: String, tipo: String, com := "") -> float:
 	if elemento == "" or not (Dados.tabela("elementos")["elementos"] as Dictionary).has(elemento):
 		return 1.0
+	return Conta.uma_vez([elemento, tipo, com], _vezes.bind(elemento, tipo, com))
+
+
+static func _vezes(elemento: String, tipo: String, com: String) -> float:
 	var m := materia(tipo)
 	return (1.0 if com in Dados.tabela("elementos")["sem_preco"] else float(Dados.tabela("elementos")["preco"])) * Conta.fechar(1.0, [Conta.do_elemento(elemento, m.get("fraco", ""), m.get("resiste", ""))] as Array[Dictionary])

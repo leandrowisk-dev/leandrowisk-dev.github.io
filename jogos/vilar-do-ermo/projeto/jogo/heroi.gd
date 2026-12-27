@@ -111,6 +111,10 @@ func elemento_da_arma() -> String:
 
 ## Tudo o que soma num campo, cada coisa com a sua parte da conta e o seu tipo.
 func fontes(campo: String) -> Array[Dictionary]:
+	return (Conta.uma_vez([self, campo], _fontes.bind(campo)) as Array[Dictionary]).duplicate()
+
+
+func _fontes(campo: String) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	_por(saida, "nivel", float(_r["nivel"]["por_nivel"].get(campo, 0.0)) * (nivel - 1))
 	_por(saida, "conta_alem", float(_r["exercito"]["conta_alem_do_teto"].get(campo, 0.0)) * contas_alem())
@@ -170,7 +174,7 @@ func _por(em: Array[Dictionary], de: String, quanto: float) -> void:
 
 ## Quanto se soma num campo, já com o teto dele.
 func soma(campo: String) -> float:
-	return Conta.campo(campo, fontes(campo))
+	return Conta.uma_vez([self, campo, "soma"], func() -> float: return Conta.campo(campo, fontes(campo)))
 
 
 func vezes(campo: String) -> float:
@@ -272,6 +276,7 @@ func ganhar_xp(quanto: float) -> int:
 		return 0
 	var ganho := roundi(quanto * vezes("xp_e_ouro_pct"))
 	xp += ganho
+	var antes := nivel
 	while not no_topo() and xp >= xp_para_subir():
 		xp -= xp_para_subir()
 		nivel += 1
@@ -279,7 +284,8 @@ func ganhar_xp(quanto: float) -> int:
 		subiu.emit(nivel)
 	if no_topo():
 		xp = 0
-	mudou.emit()
+	if nivel != antes:  # só a experiência não muda número nenhum: vestir tudo outra vez a cada queda pesava
+		mudou.emit()
 	return ganho
 
 
@@ -598,6 +604,7 @@ func ligar_poderes() -> void:
 	for id: String in quer:
 		if not registro.ligado(id):
 			registro.ligar(id, quer[id])
+	Conta.esquecer()
 
 
 ## Escreve um poder no Livro. Devolve se ele ganhou com isso: era novo, ou melhor do que o que lá estava.
