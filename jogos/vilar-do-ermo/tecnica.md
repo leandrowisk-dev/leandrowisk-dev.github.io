@@ -85,12 +85,15 @@ Quem depende de quem em `jogo/`:
 - **Ritmo automático** (`RitmoDaHorda`): mede o tempo de relógio entre desenhos com a cena cheia. Abaixo de 29 por segundo durante 3 s, pede para descer; acima de 45 durante 6 s, para subir. **Preso a 30** (poupança de bateria) e firme por 12 s, também tenta subir; se falhar, volta e espera o dobro. Só muda com 3 s de sossego: nada some nem entra no meio da luta. Janela com pausa não conta.
 - **Receitas** (`receitas`): troca, ceifa, matilha, feira, milícia, romaria e carroça. Cada uma diz quantos são e os papéis: `escudo` por fora, `fraco` no meio, `atira`, `cura` e `manda` por dentro (`papeis.raio_m`). Tipo que ainda não aparece nesta força dá o lugar (`troca`). O sorteio sai do id do posto e da força: o mesmo posto tem a mesma gente até a força mudar.
 - **Postos** (`campo`; `Regiao._postos`): 24, os 6 de sempre e 18 novos, com sorteio próprio para o vale e o mapa ficarem como estavam. Os da estrada, e as rondas, têm outro bando do outro lado (`posto_Nb`), e um em cada três tem um terceiro (`c`).
+- **Força do campo** (`Jornada.forca_do_campo`; `defesas.json`, `aperto.campo.forca_por_distancia_m`): conquistas, mais o que diz a distância a São Romão.
 - **Acordar em cadeia** (`acordar`): bando que acorda chama até 2 vizinhos a menos de 13 m, 0,8 s depois. Chefe, onda do dobre, linha, emboscada e o Casal (lá quem chama é o ferro; `defesas.json`, `chama_vizinhos`) ficam de fora.
 - **Ondas** (`ondas`): sem portas por perto, quem falta entra 6 de cada vez, a 12,5 m, cada onda 110° para o lado da anterior.
 - **Gente do mato** (`mato`): fora da estrada, 6,5 s a andar sem luta e o mato mexe; 1 s depois vêm 6 a 8, da frente. Não vem com pouca vida, perto da base, de um bando ou de um prêmio por pegar.
 - **A vez** (`vez`): quantos batem no herói ao mesmo tempo cresce devagar com os vivos (4, 5, 6, 8). Mais: no máximo 2 golpes grandes e 2 atiradores.
 - **O prêmio não cresce com a gente:** `Bando.repartir_o_premio(n)`; o enxame das vilas, o Transbordo e a Fome também contam por `premio_vezes`. A parte `premio.no_fim` (experiência, ouro, peça) fica na `conta` do bando, que os seus `Campones` partilham, e `Despojos._fechar_a_conta` paga-a na última queda. Elite, Capataz e chefe pagam à parte. O resto da divisão da experiência guarda-se em `Heroi`: nada se perde a arredondar.
 - **Teto por golpe** (`combate.json`, `por_golpe`; `Comando.cabe_no_golpe(o_que, quanto, de)`): mana, vida roubada e efeitos "ao abater". A conta abre em cada golpe e fecha após `janela_s`. Fonte nova de mana ou vida por golpe passa por aqui.
+- **Lacaio a erguer-se não apanha** (`Lacaio._medir`): um golpe cortava-lhe o gesto e ele ficava para sempre por levantar, a ocupar uma conta; o dobre não andava.
+- **Onda do dobre e gente que o chefe chama** (`mundo.json`, `dobre`): `onda` = quantos vêm, `onda_vale` = quantos valem de prémio.
 - **Corpo que não se ergue:** `"ergue": false` na ficha do inimigo (`rpg.json`; hoje, o lobo). `Palco.corpo_perto(..., true)` procura só os que se erguem.
 - **Câmera** (`regras.json`, `camera.horda`): com 24 a lutar em volta afasta-se 13%, sobe 3 graus e põe-no a meio da tela, em 2,5 s; volta abaixo de 14. No celular, de 108 lugares à volta dele, os fora da tela ou atrás de botão passam de 17 para 5. `horda/fotos/camera-antes-depois.jpg`.
 - **Rezadeira** (`jeito_rezadeira.gd`, da força 2 em diante): atrás dos seus; com feridos por perto cura-os, senão solta um lacaio. As duas rezas têm roda no chão e param com qualquer dano. **Capataz** (`jeito_capataz.gd`): manda de trás; se cai, os que o ouviam param um instante.
@@ -98,6 +101,7 @@ Quem depende de quem em `jogo/`:
 - **Medir:** `testes/medir_horda.tscn` com `-- --custo`, `-- --alvos`, ou nada (tempo até haver luta fora da estrada). Robô: `prova("horda", posto, teto, quantos bandos)`, `prova("com_conquistas", n)`, `montar_pior_quadro(lugar, vivos)`; fotos no roteiro `hordas`.
 
 ### Elites de bando (`elites.json`; `jogo/elites.gd`, `arte/elites_a_vista.gd`)
+- **Nas vilas** (`vilas`; `Conquista._por_elites`): uma por quarteirão, nos primeiros tantos, no bando solto com mais gente. Nunca em linha nem emboscada (`Bando.aceita_elite`).
 - `Elites.ha(posto, força)` e `sortear` saem do nome do posto: o mesmo bando traz sempre a mesma. Quem a põe é `Bando.trazer_elite`; quem muda os números, `Campones.virar_elite(poderes)`. Continua na multidão, maior: não pede corpo inteiro.
 - `Elites` (é da `Luta`) guarda o que está no chão: `areas` (brasa, estouro) e `muros`, que o terreno trata como parede (`TerrenoMundo.estacas`). `limpar()` ao mudar de lugar ou acabar a luta. O laço reparte dentro de `Campones._medir`.
 - **Poder novo:** uma entrada em `poderes` com `de` (o nome), `primeiro_s`, `recarga_s`; um ramo em `Elites._usar`; a frase em `conselhos.gd`. `sequito` = a versão dos seus.
@@ -273,8 +277,9 @@ Tetos (`tetos.campos`): o dano recebido nunca desce mais de 25%. Atributos exist
 - Raridade sem cor: pontos na cela e, no chão, uma pedra pequena por ponto em cima do losango (`Despojos._forma`), numa malha só.
 
 ### Quanto eles batem no Venâncio (`mundo.json` → `dificuldade`)
-- `dano_deles`: vezes o dano, por força do lugar: 1,5 no Casal (força 0), 2 dali em diante. `vida_deles` fica em 1. O dano nos lacaios não muda (`dano_em_lacaio_por_forca`).
+- `dano_deles`: vezes o dano, por força do lugar: 1,5, 1,75, 2,2, 2,4 e 3 (força 0 a 4 ou mais). `vida_deles` fica em 1. O dano nos lacaios não muda (`dano_em_lacaio_por_forca`).
 - **Porquê:** com poção, mana e escudo, o piloto acabava o vale com 0,0 mortes. Mais tempo na poção (40 s), menos mana e mais vida deles, um de cada vez, não mudaram as mortes; só o dano mudou. O Casal leva menos porque é a primeira luta de quem começa. Medidas em `revisao/equilibrio-b1a.md`.
+- **Quanto protege um golpe** (`classes/<classe>.json`, `corpo`): depois de apanhar fica `invulneravel_por_vida_s` (2,75) vezes a parte da vida que perdeu, entre 0,25 e 1 s. Golpe pequeno quase não protege; pancada de 45% dá 1 s. Com o limite de 45% por golpe, da vida cheia a zero são pelo menos 1,5 s, venham quantos vierem.
 - **Limite** (`golpe`): um golpe sozinho não passa de 45% da vida de um Venâncio sem peças, do nível com que se chega àquela força (`nivel_previsto`; `Campones.vida_prevista`). O que passa de 25% ganha o aviso no chão. `teste_golpe_deles.gd` percorre todos os tipos, forças 0 a 9.
 
 ### Efeitos

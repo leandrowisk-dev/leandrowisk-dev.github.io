@@ -195,3 +195,27 @@ func teste_o_campo_endurece_com_a_distancia() -> void:
 	j.mundo.tomar("casal_do_souto")
 	igual([j.forca_do_campo(casa + Vector2(40, 0)), j.forca_do_campo(casa + Vector2(100, 0)), j.forca_do_campo(casa + Vector2(180, 0))], [0, 1, 2], "com o Casal vencido")
 	await _fechar()
+
+
+func teste_de_vida_cheia_ninguem_o_mata_em_menos_de_segundo_e_meio() -> void:
+	await _abrir()
+	_sem_gente()
+	_exercito(0)
+	var teto := float(Dificuldade.de("normal")["teto_do_golpe_pct"]) / 100.0
+	for parte: float in [teto, 0.3, 0.2, 0.1, 0.05]:
+		j.frade.vida = j.frade.vida_maxima
+		await _passos(90)
+		var c := _boneco("cepo", j.frade.position + Vector3(9, 0, 0))
+		j.frade.vida = j.frade.vida_maxima
+		var s := 0.0
+		while j.frade.vida > 0 and s < 6.0:  # um golpe por quadro, venham quantos vierem
+			j.frade.apanhar(ceili(j.frade.vida_maxima * parte), c)
+			if j.frade.vida <= 0:
+				break
+			await _passos(1)
+			s += 1.0 / 60.0
+		confere(s >= 1.5, "golpes de %d%% da vida matam em %.2f s" % [roundi(parte * 100.0), s])
+		j.frade.vida = j.frade.vida_maxima
+		c.queue_free()
+		j.camponeses.erase(c)
+	await _fechar()

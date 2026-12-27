@@ -21,7 +21,7 @@ def ferro_de(i): return O["desmanchar_da_ferro"][i["r"]] + math.floor(i["ferro"]
 # ================= o que entra
 def entra(parte, dif="normal"):
     m = M[parte]; f = (1 + Q["por_forca"] * m["F"]) * O["dificuldade"][dif]; x = {}
-    x["Quem cai"] = (m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) * Q["comum"] * f + m["elites"] * Q["elite"] * f + m["chefes"] * Q["chefe"] * f
+    x["Quem cai"] = (m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) * Q["comum"] * f + (m["elites"] + m["elites_de_bando"]) * Q["elite"] * f + m["chefes"] * Q["chefe"] * f
     x["Baús e eventos"] = (m["baus"] * Q["bau_de_quarteirao"] + m["baus_de_campo"] * Q["bau_de_campo"] + m["eventos"] * Q["evento"]) * f
     x["Cidade tomada"] = m["peso"] * Q["conquista_por_peso"] * f
     return x
@@ -45,7 +45,7 @@ def caem(r, parte):
     "as peças que caem numa parte, e o prêmio, que ele escolhe"
     q, m = jogo_quedas, M[parte]; o = [peca(r, m["teto"]) for _ in range(m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) if r.random() < q["comum"]]
     o += [peca(r, m["teto"]) for _ in range(m["elites"] + m["chefes"]) if r.random() < q["elite"]]
-    o += [peca(r, m["teto"]) for _ in range(m["baus"])] + [peca(r, m["teto"], "magico") for _ in range(m["baus_de_campo"] + m["eventos"])]
+    o += [peca(r, m["teto"]) for _ in range(m["baus"])] + [peca(r, m["teto"], "magico") for _ in range(m["baus_de_campo"] + m["eventos"] + m["elites_de_bando"])]      # a elite de bando larga sempre uma Mágica ou melhor
     return o
 jogo_quedas = {"comum": 0.06, "elite": 0.35}      # rpg.json, quedas
 nota = lambda i: i["p"] + 5 * LINHAS[i["r"]] if i else 0      # uma linha sorteada vale perto de 5 de Poder da fixa

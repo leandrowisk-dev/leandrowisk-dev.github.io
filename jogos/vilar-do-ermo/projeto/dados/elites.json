@@ -10,13 +10,13 @@
   },
   "chefia": {
     "_leia": "O que muda em quem vira elite. papeis = de onde sai, por ordem; vida_ao_menos vale para os pequenos, antes da força do lugar; pausa_vezes = espera menos entre dois golpes.",
-    "papeis": ["escudo", "fraco"], "vida_vezes": 11.0, "vida_ao_menos": 460, "dano_vezes": 1.25, "pausa_vezes": 0.35, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
+    "papeis": ["escudo", "fraco"], "vida_vezes": 10.0, "vida_ao_menos": 420, "dano_vezes": 1.25, "pausa_vezes": 0.35, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
     "peca": {"chance": 1.0, "raridade_minima": "magico"}
   },
   "poderes": {
     "brasa": {
       "_leia": "O chão debaixo do herói avisa e depois arde, em toques pequenos: no Normal nenhum o faz tropeçar (tropeca_com_parte_da_vida), para poder sair. sequito = o mesmo, mais fraco, onde cai um em cada um_em dos seus.",
-      "de": "das Brasas", "primeiro_s": 2.0, "recarga_s": 4.5, "ate_m": 12.0, "aviso_s": 0.9, "raio_m": 1.7, "dura_s": 4.0, "bate_a_cada_s": 0.3, "dano_vezes": 0.2, "lacaio_vezes": 0.5,
+      "de": "das Brasas", "primeiro_s": 2.0, "recarga_s": 5.5, "ate_m": 12.0, "aviso_s": 0.9, "raio_m": 1.7, "dura_s": 4.0, "bate_a_cada_s": 0.3, "dano_vezes": 0.18, "lacaio_vezes": 0.5,
       "sequito": {"um_em": 3, "aviso_s": 0.7, "raio_m": 1.0, "dura_s": 2.5, "dano_vezes": 0.12}
     },
     "muro": {
