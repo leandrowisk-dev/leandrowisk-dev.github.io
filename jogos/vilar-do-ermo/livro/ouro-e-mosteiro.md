@@ -73,10 +73,10 @@ O que ele faz com isso, em 400 jornadas simuladas:
 <!-- SAI -->
 | Ao voltar de | Peças para arrumar | Ouro na mão | Ferro na mão | Compra | Melhora | Sobra de ouro | Poder médio, contra quem não gasta |
 |---|---|---|---|---|---|---|---|
-| Casal | 2 | 248 | 2 | 0,7 peças | 2 vezes | 58 | 8 contra 7 |
-| Vilar | 10 | 908 | 17 | 1,6 peças | 5 vezes | 18 | 19 contra 15 |
-| Pedralva | 16 | 1 597 | 38 | 1,0 peças | 6 vezes | 29 | 26 contra 21 |
-| 20 minutos com o vale tomado | 22 | 1 527 | 54 | 0,1 peças | 5 vezes | 85 | 29 contra 26 |
+| Casal | 2 | 248 | 3 | 0,7 peças | 2 vezes | 38 | 8 contra 7 |
+| Vilar | 10 | 888 | 17 | 1,6 peças | 4 vezes | 16 | 19 contra 15 |
+| Pedralva | 16 | 1 595 | 41 | 1,1 peças | 5 vezes | 25 | 26 contra 22 |
+| 20 minutos com o vale tomado | 21 | 1 514 | 58 | 0,1 peças | 5 vezes | 51 | 29 contra 26 |
 <!-- FIM SAI -->
 
 - **Depois do Casal:** uma peça Mágica, ou guardar para uma melhor. O Ferro dá para duas melhorias.

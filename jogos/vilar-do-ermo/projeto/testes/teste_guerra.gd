@@ -382,10 +382,13 @@ func teste_reconquistar_nao_paga_conta_ponto_nem_experiencia() -> void:
 	igual(baus[0], 0, "baú num quarteirão vazio")
 	var h := j.heroi
 	var antes := [j.contas_maximas, h.pontos, h.vida_fixa, h.nivel, h.xp, j.mundo.conquistas()]
+	h.livro_ensinado = false  # um save de antes da regra: nem assim a retomada ensina
+	var livro := h.livro.duplicate()
 	_sem_gente()
 	c.etapa = Conquista.Etapa.TOMADA
 	c.dobre_completo.emit(c)
 	igual(baus[0], 1, "uma peça")
+	igual([j.despojos.ensina(), h.livro, h.livro_ensinado], [false, livro, false], "não ensina poder nenhum, nem gasta a marca")
 	Eventos.item_caiu.disconnect(conta_bau)
 	igual(j.despojos.pendente.get("lugar", ""), VILAR, "outra vez tributo ou nomes")
 	j.decidir(true)

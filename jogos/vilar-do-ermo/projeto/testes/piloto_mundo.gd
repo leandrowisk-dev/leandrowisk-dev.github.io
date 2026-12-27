@@ -27,6 +27,8 @@ var so_osso := false
 var gasta := true
 ## O que fez no pátio, para as medidas.
 var pateo := {"visitas": 0, "compras": 0, "melhorias": 0, "vendidas": 0, "desmanchadas": 0, "ouro_vendas": 0, "ouro_compras": 0, "ouro_melhorias": 0, "gravacoes": 0, "ouro_gravar": 0}
+## Uma linha por visita: [cidades tomadas, gravações até ali, poderes vestidos que servem].
+var gravou_em: Array = []
 var _ir_ao_patio := false
 var _volta_de := ""
 var _vai_cortar := false
@@ -260,22 +262,25 @@ func _ao_patio() -> Vector3:
 	return Vector3.INF
 
 
-## Como um jogador simples: guarda no Livro os poderes que não tem, desmancha enquanto lhe falta Ferro para o ouro que tem, vende o resto,
+## Como um jogador simples: arruma o que não é Raro, para saber quanto tem; veste a Rara que ganha com o poder que lhe pode gravar;
+## guarda no Livro os poderes que não tem, desmancha enquanto lhe falta Ferro para o ouro que tem e vende o resto;
 ## grava os poderes que servem à barra, compra o que melhora os números, e melhora o que veste.
 func arrumar() -> void:
 	var h := j.heroi
 	var b := j.mosteiro.banca
 	pateo["visitas"] += 1
-	_despejar()
+	_despejar(false)
 	for item in h.bau.duplicate():  # o que o chão mandou para o baú
 		if h.cabe_na_bolsa():
 			h.mudar_de_monte(item)
 	for i in range(h.bolsa.size() - 1, -1, -1):
 		if _vale_vestir(h.bolsa[i]) > 0.01:
 			h.vestir(i)
+	_vestir_para_gravar()
 	_despejar()
 	b.vendidas.clear()
 	_gravar_o_que_falta()
+	gravou_em.append([j.mundo.conquistas(), int(pateo["gravacoes"]), h.poderes_vestidos().keys().filter(h.serve_o_poder).size()])
 	while true:
 		var qual := -1
 		var melhor := 6.0  # menos do que isto não vale o ouro
@@ -301,9 +306,12 @@ func arrumar() -> void:
 				mexeu = true
 
 
-func _despejar() -> void:
+## `raras`: também vende as Raras.
+func _despejar(raras := true) -> void:
 	var h := j.heroi
 	for item in h.bolsa.duplicate():
+		if not raras and item["raridade"] == "raro":
+			continue
 		var ensina := Poderes.da_peca(item) != "" and Poderes.sorte_da_peca(item) > float(h.livro.get(Poderes.da_peca(item), -1.0))
 		if ensina or item["raridade"] != "raro" and item["raridade"] != "lendario" and (h.ferro < 12 or h.ouro > 60 * h.ferro):  # com ouro de sobra, o que falta é Ferro
 			pateo["desmanchadas"] += int(Oficina.desmanchar(h, item) > 0)
@@ -313,18 +321,37 @@ func _despejar() -> void:
 			pateo["ouro_vendas"] += rende
 
 
+## O poder do Livro que esta peça levaria já, se estivesse no corpo. "" = nenhum, ou não há com que pagar.
+func _gravavel(item: Dictionary) -> String:
+	var h := j.heroi
+	if item.is_empty() or not Oficina.aceita_poder(item) or _do_poder(item) > 0.0:
+		return ""
+	for id: String in Oficina.do_livro_para(h, item):
+		if _falta_vestir(id, item["encaixe"]) and Oficina.pode_gravar(h, item, id):
+			return id
+	return ""
+
+
+## Antes de vender uma Rara, conta o poder que se podia gravar nela, e o que a do corpo também podia levar.
+func _vestir_para_gravar() -> void:
+	var h := j.heroi
+	for i in range(h.bolsa.size() - 1, -1, -1):
+		var item := h.bolsa[i]
+		if item["raridade"] == "raro" and _gravavel(item) != "":
+			var na_do_corpo := VALE_UM_PODER if _gravavel(h.equipado.get(item["encaixe"], {})) != "" else 0.0
+			if _vale_vestir(item) + VALE_UM_PODER - na_do_corpo > 0.01:
+				h.vestir(i)
+
+
 ## Rara ou Lendária vestida sem um poder que sirva à barra leva o primeiro do Livro que lhe falte.
 func _gravar_o_que_falta() -> void:
 	var h := j.heroi
 	for item: Dictionary in h.equipado.values():
-		if not Oficina.aceita_poder(item) or _do_poder(item) > 0.0:
-			continue
-		for id: String in Oficina.do_livro_para(h, item):
-			if _falta_vestir(id, item["encaixe"]) and Oficina.pode_gravar(h, item, id):
-				pateo["ouro_gravar"] += Precos.gravar(item).x
-				Oficina.gravar(h, item, id)
-				pateo["gravacoes"] += 1
-				break
+		var id := _gravavel(item)
+		if id != "":
+			pateo["ouro_gravar"] += Precos.gravar(item).x
+			Oficina.gravar(h, item, id)
+			pateo["gravacoes"] += 1
 
 
 ## Fraco e sem poção, com um evento, um fogo ou um chefe à espera, vai primeiro ao Santuário: ali o cinto enche, e ele bebe. INF = está bem.

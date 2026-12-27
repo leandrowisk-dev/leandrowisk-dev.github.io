@@ -19,7 +19,7 @@ const TIPOS := {"semente": 0, "marco": "", "destino": "", "tempo": 0, "mortes": 
 	"conselhos": [], "venceu": false, "evento": {}, "rasto": {}, "saco": {}, "dificuldade": "", "quedas_em": {}, "ofertas": [], "banca": {}, "mosteiro": {}, "foram_ao_bau": 0}
 const TIPOS_DO_HEROI := {"nivel": 0, "xp": 0, "pontos": 0, "nos": {}, "equipado": {}, "bolsa": [], "vida_fixa": 0, "contas_ganhas": 0,
 	"ja_tomou": [], "atributos": {}, "classe": "", "espacos": [], "guardadas": [], "fome": 0, "recordes": {}, "bau": [], "ouro": 0, "ferro": 0,
-	"livro": {}, "a_escolher": [], "recarga_da_ultimate": 0}
+	"livro": {}, "livro_ensinado": false, "a_escolher": [], "recarga_da_ultimate": 0}
 const TIPOS_DO_MUNDO := {"quarteiroes": {}, "escolha": {}, "arrancados": 0, "habito": "", "forcas": {}, "ja_tomou": {}, "visitas": {}, "nevoa": "", "abertas": []}
 
 ## Como foi a última leitura: a abertura conta para o jogador.

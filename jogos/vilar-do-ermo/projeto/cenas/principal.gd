@@ -485,11 +485,11 @@ func _abrir_escolha() -> void:
 		hud.escolha.abrir_encaixe(partida.heroi, p["raridade"])
 		return
 	if p.has("devida"):
-		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true)
+		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
 		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
 	if p.has("itens"):
-		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)))
+		hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)), false, partida.despojos.ensina())
 	else:
 		hud.escolha.abrir_destino(nome, Dados.tabela("mundo")["conquista"]["escolha"], p.get("de_novo", false))
 
@@ -512,7 +512,14 @@ func abrir_patio(quem: String) -> void:
 	_parar(Fase.PATIO, false)
 	get_viewport().disable_3d = true
 	var fala := partida.mosteiro.receber(quem) if quem in Mosteiro.GENTE else ""
-	(hud.patio[quem] as TelaDoPatio).abrir(partida.heroi, partida.mosteiro, conselhos.do_livro(fala) if quem == "rui" else fala)
+	var guia := conselhos.de_gravar() if quem == "rui" else []
+	if not guia.is_empty():
+		fala = Conselhos.DE_GRAVAR
+	elif quem == "rui":
+		fala = conselhos.do_livro(fala)
+	(hud.patio[quem] as TelaDoPatio).abrir(partida.heroi, partida.mosteiro, fala)
+	if not guia.is_empty():
+		(hud.patio["rui"] as TelaDoRui).guiar(guia[0], guia[1])
 
 
 func _fechar_patio() -> void:

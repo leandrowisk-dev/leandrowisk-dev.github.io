@@ -49,6 +49,8 @@ const NA_HORA := {
 }
 ## Dito por Rui, uma vez, a quem lhe traz a primeira.
 const DO_LIVRO := "Desmanche-a e o poder fica no Livro. Depois, grave onde quiser."
+## Dito por Rui quando a bancada abre já em Gravar, com a peça e o poder escolhidos. Uma vez só.
+const DE_GRAVAR := "Este poder já está no seu Livro. Toque em Gravar e ele passa para esta peça. O Livro não gasta."
 ## Prefixo do conselho de cada tipo de lugar do campo.
 const LUGAR := "lugar_"
 const RECADO_S := 7.0
@@ -177,6 +179,21 @@ func do_livro(fala: String) -> String:
 		return fala
 	vistos.append("livro")
 	return DO_LIVRO
+
+
+
+## A primeira vez que dá para gravar: [peça, poder] já escolhidos. [] = ainda não dá, ou já o sabe fazer.
+func de_gravar() -> Array:
+	var h := jornada.heroi
+	var pecas := h.equipado.values() + h.bolsa + h.bau
+	if "gravar" in vistos or pecas.any(func(i: Dictionary) -> bool: return not Oficina.a_escolher(i).is_empty()):
+		return []
+	if pecas.any(func(i: Dictionary) -> bool: return i.has("nasceu")):  # já gravou sozinho
+		return []
+	var par := Oficina.primeira_gravacao(h)
+	if not par.is_empty():
+		vistos.append("gravar")
+	return par
 
 
 func _escutar_eventos() -> void:

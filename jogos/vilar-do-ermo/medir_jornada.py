@@ -128,6 +128,10 @@ for o in ordens:
     print(f"  ouro ganho: mediana {st.median(ganhos):.0f} (de {ganhos[0]} a {ganhos[-1]}); até cada cidade:", {c: round(st.median(j["ouro"]["por_cidade"][NOMES[c]] for j in js if NOMES[c] in j["ouro"]["por_cidade"])) for c in o if any(NOMES[c] in j["ouro"]["por_cidade"] for j in js)},
           "; sobra", round(st.median(j["ouro"]["resta"] for j in js)), "de ouro e", round(st.median(j["ouro"]["ferro"] for j in js)), "de Ferro")
     print("  no pátio, por jornada:", {k: round(st.mean(j["ouro"]["patio"][k] for j in js), 1) for k in js[0]["ouro"]["patio"]})
+    visitas = [j.get("gravou_em") or [] for j in js]      # [cidades, gravações até ali, poderes que servem] por visita
+    ate = lambda v, n: max([x[1] for x in v if x[0] <= n], default=0)
+    print("  gravar:", ", ".join(f"já gravou com {n} {'cidade' if n == 1 else 'cidades'} {100 * sum(ate(v, n) > 0 for v in visitas) / len(js):.0f}%" for n in range(1, len(o) + 1)), f"; média no vale {st.mean(ate(v, len(o)) for v in visitas):.2f};",
+          f"foi ao pátio depois da última em {sum(any(x[0] >= len(o) for x in v) for v in visitas)} de {len(js)}; poderes ao tomar a última {st.mean(len(j.get('antes_da_visita') or []) for j in js):.1f}")
     pct = [x for j in js for x in j["poderes"]["no_chefe_pct"]]
     print(f"  poderes: vestidos no fim {st.mean(len(j['poderes']['vestidos']) for j in js):.1f} (de {min(len(j['poderes']['vestidos']) for j in js)} a {max(len(j['poderes']['vestidos']) for j in js)}), no Livro {st.mean(len(j['poderes']['livro']) for j in js):.1f};",
           dict(collections.Counter(q for j in js for q in j["poderes"]["vestidos"]).most_common()))

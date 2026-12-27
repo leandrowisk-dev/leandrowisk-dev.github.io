@@ -187,3 +187,12 @@ func teste_fora_da_luta_refaz_se_a_arvore_em_qualquer_lugar() -> void:
 	confere(not j.pode_refazer(), "em luta: não pode")
 	j.queue_free()
 	await get_tree().process_frame
+
+
+func teste_a_aba_do_frio_chama_se_frio() -> void:
+	igual(Arvore.abas()["frio"]["nome"], "Frio", "o nome mostrado; o id é o mesmo")
+	var t := TelaDaArvore.new()
+	add_child(t)
+	confere(t.find_child("Aba Frio", true, false) != null and t.find_child("Aba Mão", true, false) == null, "o botão da aba")
+	t.queue_free()
+	await get_tree().process_frame

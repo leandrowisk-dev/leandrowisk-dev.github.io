@@ -9,7 +9,8 @@ O, PEC, LEN = jogo("ouro"), jogo("pecas"), jogo("lendarios")
 M, META, Q, META_L = O["medido"], O["metas"], O["queda"], LEN["metas"]
 RAR = ("comum", "magico", "raro", "lendario"); LINHAS = {r: PEC["raridades"][r]["linhas"] for r in RAR}
 ENC = ("arma", "cabeca", "peito", "bracos", "pernas", "pes"); TETO = PEC["poder"]["teto"]["normal"]
-DEPOIS = 9; PARTES = [*M["ordem"], *["depois"] * DEPOIS]; N = 400      # depois de zerar, 9 vezes 20 minutos: 3 horas
+DEPOIS = 18; PARTES = [*M["ordem"], *["depois"] * DEPOIS]; N = 400      # depois de zerar, 18 vezes 20 minutos: 6 horas
+TRES_HORAS = len(M["ordem"]) + 9 - 1      # a 12ª visita: 9 vezes 20 minutos com o vale tomado
 # ================= preços
 def venda(p, r): return max(1, round(O["venda_por_10"][r] * p / 10))
 def compra(p, r): return venda(p, r) * O["compra_vezes_a_venda"]
@@ -35,6 +36,13 @@ def peca(r, teto, minima="comum", enc=None, p=None):
     e = enc or r.choice(ENC); return dict(e=e, p=p or max(10, teto - r.randrange(10)), r=k, n=0, t=0, ferro=0, pw=r.choice([x for x in PODERES if vai(x, e)]) if k == "lendario" else None)
 POD = {**ler.comum("poderes")["itens"], **ler.catalogo("necromante", "poderes")}; PODERES = LEN["entrada"]["primeira"]      # r = a raridade com que nasceu, que é a que manda nos preços; pw = o poder
 def vai(x, e): return POD[x]["vai_em"] == "qualquer" or e in PEC["vai_em"][POD[x]["vai_em"]]
+def oferta(r, parte, ordem, encaixes):
+    "as três Lendárias de uma cidade. Na primeira, os três poderes são sempre os mesmos, cada um numa peça onde vai"
+    p, k = M[parte]["premio"], LEN["cidade"]["raridade"]
+    if ordem: return [peca(r, p, k, e, p) for e in encaixes]
+    livres, o = list(ENC), []
+    for x in LEN["cidade"]["primeira_oferta"]["necromante"]: e = r.choice([e for e in livres if vai(x, e)]); livres.remove(e); o.append({**peca(r, p, k, e, p), "pw": x})
+    return o
 def caem(r, parte):
     "as peças que caem numa parte, e o prêmio, que ele escolhe"
     q, m = jogo_quedas, M[parte]; o = [peca(r, m["teto"]) for _ in range(m["campo"] + m["quedas"] - m["elites"] - m["chefes"]) if r.random() < q["comum"]]
@@ -46,12 +54,13 @@ nota = lambda i: i["p"] + 5 * LINHAS[i["r"]] if i else 0      # uma linha sortea
 # ================= uma jornada
 def jornada(semente, jeito="misto", dif="normal", gasta=True):
     """jeito: misto (desmancha o Ferro que falta e vende o resto), vende, desmancha."""
-    r = random.Random(semente); corpo = {}; ouro = ferro = 0; livro = []; poderes = set(); sabe = lambda: poderes | {i["pw"] for i in corpo.values() if i["pw"]}
+    r = random.Random(semente); corpo = {}; ouro = ferro = 0; livro = []; poderes = set(); ja = 0; sabe = lambda: poderes | {i["pw"] for i in corpo.values() if i["pw"]}
     for vez, parte in enumerate(PARTES):
         m = M[parte]; teto_loja = {"casal": 20, "vilar": 25}.get(parte, 30)
         so = {k: v for k, v in entra(parte, dif).items()}; ganho = sum(so.values()); novas = caem(r, parte)
         if m["premio"]:
-            tres = [peca(r, m["premio"], LEN["cidade"]["raridade"], e, m["premio"]) for e in r.sample(ENC, 3)]; novas.append(max(tres, key=lambda i: (i["pw"] not in sabe(), nota(i) - nota(corpo.get(i["e"])))))
+            tres = oferta(r, parte, vez, r.sample(ENC, 3)); fica = max(tres, key=lambda i: (i["pw"] not in sabe(), nota(i) - nota(corpo.get(i["e"])))); novas.append(fica)
+            if vez == 0 and LEN["cidade"]["primeira_ensina_as_outras"]: poderes |= {i["pw"] for i in tres if i is not fica}      # o primeiro prêmio ensina os dois recusados
         if parte == "casal": novas.append(peca(r, 10, "magico", "arma", 10))
         fora = []
         for i in novas:
@@ -100,11 +109,11 @@ def jornada(semente, jeito="misto", dif="normal", gasta=True):
                     if i not in corpo.values(): continue
                     a, b = trocar(i["p"], i["r"], i["t"])
                     if a <= ouro and b <= ferro: ouro -= a; ferro -= b; i["t"] += 1; trocou += 1
-        livro.append(dict(so=so, ganho=ganho, vendido=vendido, ferro=de_ferro, tinha=tinha, tinha_f=tinha_f, quer=quer_o, quer_f=quer_f, sobra=ouro, sobra_f=ferro, pecas=len(novas), comprou=comprou, melhorou=melhorou, trocou=trocou, gravou=gravou, ferro_g=ferro_g, ouro_g=ouro_g, vestidos=sum(1 for q in corpo.values() if q["pw"]), sabe=len(sabe()), antes=antes, poder=st.mean(corpo[e]["p"] if e in corpo else 0 for e in ENC), nota=sum(nota(corpo.get(e)) for e in ENC) / 6, bolsa=len(fora)))
+        ja += gravou; livro.append(dict(ja=ja, ja_gravou=float(ja > 0), so=so, ganho=ganho, vendido=vendido, ferro=de_ferro, tinha=tinha, tinha_f=tinha_f, quer=quer_o, quer_f=quer_f, sobra=ouro, sobra_f=ferro, pecas=len(novas), comprou=comprou, melhorou=melhorou, trocou=trocou, gravou=gravou, ferro_g=ferro_g, ouro_g=ouro_g, vestidos=sum(1 for q in corpo.values() if q["pw"]), sabe=len(sabe()), antes=antes, poder=st.mean(corpo[e]["p"] if e in corpo else 0 for e in ENC), nota=sum(nota(corpo.get(e)) for e in ENC) / 6, bolsa=len(fora)))
     return livro
 def media(jeito="misto", dif="normal", gasta=True):
     T = [jornada(s, jeito, dif, gasta) for s in range(N)]
-    return [{k: st.median(j[i][k] for j in T) if k not in ("comprou", "melhorou", "trocou", "gravou", "ferro_g", "ouro_g", "vestidos", "sabe", "tinha_fm") else st.mean(j[i][k] for j in T) for k in T[0][i] if k != "so"} for i in range(len(PARTES))]
+    return [{k: st.median(j[i][k] for j in T) if k not in ("comprou", "melhorou", "trocou", "gravou", "ferro_g", "ouro_g", "vestidos", "sabe", "ja", "ja_gravou") else st.mean(j[i][k] for j in T) for k in T[0][i] if k != "so"} for i in range(len(PARTES))]
 # ================= as tabelas e a prova
 n_ = lambda v: f"{v:,.0f}".replace(",", " ")
 NOMES = {"casal": "Casal", "vilar": "Vilar", "pedralva": "Pedralva", "depois": "20 minutos com o vale tomado"}
@@ -131,8 +140,8 @@ def md_hab():
         o.append(f"| **{h['nome']}** | {A[k]['nivel']} | {h.get('mana', 0)} | {f(h.get('recarga_s') or jogo('combate')['ultimate']['recarga_s'])} s | {h['texto']} | `{h['animacao']}`: {f(h.get('efeito_s') or a['efeito_s'])}{solta} | {'; '.join('*' + l['nome'] + '*: ' + l['texto'][0].lower() + l['texto'][1:] for l in h['letras'].values())} |")
     return "\n".join(o)
 def md_gravar(x):
-    v = lambda n: f"{n:.1f}".replace(".", ","); o = ["| Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Ferro na mão |", "|---|---|---|---|---|"]
-    return "\n".join(o + [f"| {n} | {v(a['vestidos'])} | {v(a['sabe'])} | {v(a['gravou'])} vezes | {a['tinha_f']:.0f} |" for n, a in [(NOMES[p], a) for p, a in zip(PARTES[:4], x)] + [("Três horas com o vale tomado", x[-1])]])
+    v = lambda n: f"{n:.1f}".replace(".", ","); o = ["| Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Já gravou alguma vez | Ferro na mão |", "|---|---|---|---|---|---|"]
+    return "\n".join(o + [f"| {n} | {v(a['vestidos'])} | {v(a['sabe'])} | {v(a['gravou'])} vezes | {a['ja_gravou']:.0%} | {a['tinha_f']:.0f} |" for n, a in [(NOMES[p], a) for p, a in zip(PARTES[:4], x)] + [("Três horas com o vale tomado", x[TRES_HORAS])]])
 def lucros():
     "quem compra ou melhora para vender ou desmanchar tem de perder"
     ruim = []
@@ -159,7 +168,7 @@ def prova():
     c = META["misto_contra_so_vender_ou_so_desmanchar"]
     for n, y in (("só vender", so_v), ("só desmanchar", so_d)): E(all(x[i]["nota"] >= c * y[i]["nota"] for i in range(1, len(PARTES))), f"{n} é melhor do que escolher")
     a, b = META_L["poderes_vestidos_depois_da_jornada"]; E(a <= x[2]["vestidos"] <= b, f"acaba a jornada com {x[2]['vestidos']:.1f} poderes vestidos, fora de {a} a {b}")
-    a, b = META_L["poderes_vestidos_3_horas_depois"]; E(a <= x[-1]["vestidos"] <= b, f"três horas depois tem {x[-1]['vestidos']:.1f} poderes vestidos, fora de {a} a {b}")
+    a, b = META_L["poderes_vestidos_3_horas_depois"]; E(a <= x[TRES_HORAS]["vestidos"] <= b, f"três horas depois tem {x[TRES_HORAS]['vestidos']:.1f} poderes vestidos, fora de {a} a {b}")
     a = gravar(TETO)[1] / x[2]["tinha_f"]; E(a <= META_L["gravar_e_parte_do_ferro_na_mao_no_poder_30_maxima"], f"um Gravar leva {a:.0%} do Ferro que ele traz de Pedralva")
     return x, nu, ruim, fim
 ONDE = {"ouro-e-mosteiro.md": ("ENTRA", "SAI", "PRECOS"), "lendarios-e-ultimate.md": ("PODERES2", "HAB2", "GRAVAR")}

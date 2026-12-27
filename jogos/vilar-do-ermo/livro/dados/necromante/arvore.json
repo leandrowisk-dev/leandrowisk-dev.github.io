@@ -7,7 +7,7 @@
   "osso": {"nome": "Osso", "o_que_e": "Estourar, furar e cercar"},
   "cova": {"nome": "Cova", "o_que_e": "Corpos, terra e Veneno"},
   "brasa": {"nome": "Brasa de finados", "o_que_e": "Acender muitos e apagar de uma vez"},
-  "frio": {"nome": "Mão fria", "o_que_e": "Travar, partir o gelo e sugar mana"},
+  "frio": {"nome": "Frio", "o_que_e": "Travar, partir o gelo e sugar mana"},
   "ladainha": {"nome": "Ladainha", "o_que_e": "Marcar, calar e soltar o raio"}
 },
 "itens": {

@@ -481,7 +481,7 @@ def md_b1b():
             o.append(f"| {nv} | {NOME[c]} | {t} | {n/topo*100:.0f}% | {y['red']:.0f}% | {y['seca']*100:.0f}%, {y['fica']*100:.0f}% | {'sim' if ok else '**não**'} |")
     ETAPA.update(antes); return "\n".join(o), ruim
 # ---- etapa 2: o mesmo, com lendários, o Ofício de trevas, fogo e frio na arma, até o nível 12
-CASOS_2 = {"Vilar tomada": (5, (2, 1, .7, 0, 2)), "Vale tomado": (10, (3, 3, 1, 0, 4)), "Três horas depois": (12, (3, 6, 1.5, 0, 4))}      # nível, e a linha de ETAPA: Poder/10, poderes, linhas, Tormento, força
+CASOS_2 = {"Vilar tomada": (5, (2, 3, .7, 0, 2)), "Vale tomado": (10, (3, 4, 1, 0, 4)), "Três horas depois": (12, (3, 6, 1.5, 0, 4))}      # nível, e a linha de ETAPA: Poder/10, poderes, linhas, Tormento, força
 def so_etapa2(caso):
     "deixa na procura só o que a etapa 2 tem, e põe o herói nesse ponto do jogo"
     global LEVA_MAX, SO_B1B, NA_ARMA, CAMINHOS, HABS, PASS, ARMADURAS, ULTIMATES, POD

@@ -118,7 +118,7 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"opções": func() -> void:
 					hud.opcoes.abrir()
 					hud.opcoes.atualizar("dificil", "facil"),
-				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas", 250),
+				"prêmio": func() -> void: hud.escolha.abrir_pecas("Casal do Souto", h.bolsa.slice(0, 3), h, "Eram 26. 8 estavam nas casas", 250, false, true),
 				"destino": func() -> void: hud.escolha.abrir_destino("Vilar do Ermo", Dados.tabela("mundo")["conquista"]["escolha"]),
 				"encaixe": func() -> void: hud.escolha.abrir_encaixe(h, "raro"),
 				"santuário": func() -> void: hud.escolha.abrir_santuario(["descanso", "mare", "levar", "deixar"]),
@@ -232,7 +232,7 @@ func teste_a_peca_mais_comprida_le_se_em_todas_as_telas() -> void:
 					hud.ficha.abrir(h)
 					hud.ficha._tocar_na_bolsa(0)
 					hud.ficha.vestir_escolhida(),
-				"prêmio": func() -> void: hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "Eram 26. 8 estavam nas casas", 250),
+				"prêmio": func() -> void: hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "Eram 26. 8 estavam nas casas", 250, false, true),
 				"prêmio, folha": func() -> void:
 					hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "", 250)
 					hud.escolha._marcado = 0
@@ -243,6 +243,10 @@ func teste_a_peca_mais_comprida_le_se_em_todas_as_telas() -> void:
 				"melhorar": na_bolsa.bind("rui", "Melhorar"),
 				"trocar": na_bolsa.bind("rui", "Trocar linha"),
 				"gravar": na_bolsa.bind("rui", "Gravar"),
+				"gravar, a primeira vez": func() -> void:
+					na_bolsa.call("rui", "Gravar")
+					hud.patio["rui"].abrir(h, _mosteiro, Conselhos.DE_GRAVAR)
+					hud.patio["rui"].guiar(peito, Poderes.itens().keys().filter(func(id: String) -> bool: return Poderes.cabe(id, "peito"))[0]),
 				"baú": na_bolsa.bind("bau", "")}
 			for nome: String in telas:
 				hud.descansar()

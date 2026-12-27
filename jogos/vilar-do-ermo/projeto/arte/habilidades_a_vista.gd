@@ -2,7 +2,7 @@ class_name HabilidadesAVista
 extends Node
 ## O que se vê do Sopro frio, do gelo que parte, das velas cravadas, do Apagar, do chão em brasa e do Tenebrário. Não desenha: diz ao
 ## `ElementosAVista` o que pôr no desenho dele, e nenhuma habilidade nova custa mais um à placa. Cada uma tem a sua forma:
-## leque de gelo no chão, bloco e cacos, vela de pé, anel que se fecha para dentro com fumo, chão que arde, chamas na ponta da arma.
+## leque de gelo no chão, bloco e cacos, vela de pé, chamas que se fecham e viram fumo claro, chão que arde, chamas na ponta da arma.
 
 const GELO := 8.0
 const LASCAS := 9.0
@@ -14,7 +14,8 @@ const FUMO := 13.0
 const SOPRO_S := 0.62
 const CACOS_S := 0.5
 const RISCO_S := 0.2
-const APAGA_S := 0.6
+const APAGA_S := 0.95
+const SNUFF_S := 0.6
 const VOO_S := 0.22
 const TOMBA_S := 0.55
 const FAGULHAS_S := 0.3
@@ -50,7 +51,7 @@ func _ready() -> void:
 		if em_frente:
 			_por("sopro", SOPRO_S, {"onde": quem.global_position, "virado": quem.global_rotation.y, "alcance": raio, "cone": 0.7})
 		else:
-			_por("snuff", APAGA_S, {"onde": quem.global_position, "raio": raio}))
+			_por("snuff", SNUFF_S, {"onde": quem.global_position, "raio": raio}))
 	Eventos.partida_comecou.connect(func(_c: int, _m: int) -> void: calar())
 
 
@@ -149,19 +150,27 @@ func _cacos(v: Dictionary, f: float, chao: Array[Array], altas: Array[Array]) ->
 		altas.append([v["onde"] + Vector3(sin(a) * raio * correu, maxf(alto, 0.0), cos(a) * raio * correu), Vector2(0.42, 0.62) * (0.8 + 0.4 * absf(sin(i * 3.1))), CACO, a * 3.0 + f * 7.0, 1.0 - f * f, v["osso"]])
 
 
-## Tudo o que ardia vem para ele: o anel fecha-se para dentro, e onde havia chama sobe fumo.
+## Cada chama fecha-se sobre si até ao pavio e vira fumo claro, que se inclina para ele; no chão, só cinza a recolher-se. Nada se abre e
+## nada fica amarelo depois do começo: quem abre uma coroa de fogo é o Tenebrário.
 func _apaga(v: Dictionary, f: float, chao: Array[Array], altas: Array[Array]) -> void:
 	var c: Vector3 = v["onde"]
 	var longe := 2.0
 	for onde: Vector3 in v["todos"]:
 		longe = maxf(longe, onde.distance_to(c) + 0.6)
-	chao.append([c + Vector3(0, 0.09, 0), Vector2.ONE * 2.0 * longe * (1.0 - f * 0.92), TrevasAVista.ONDA, 0.0, 1.0 - f * f])
+	chao.append([c + Vector3(0, 0.09, 0), Vector2.ONE * 2.2 * longe * (1.0 - 0.85 * sqrt(f)), TrevasAVista.ONDA, 0.0, 1.0 - f * f, 0.0])
+	var fecha := clampf(f / 0.3, 0.0, 1.0)
+	var sobe := clampf((f - 0.12) / 0.88, 0.0, 1.0)
 	for onde: Vector3 in v["todos"]:
-		altas.append([onde + Vector3(0, 0.6 + 0.7 * f, 0), Vector2(1.15, 2.2), FUMO, onde.x, minf((1.0 - f) * 1.6, 1.0)])
-		for i in 5:
-			var g := clampf(f * 1.7 - i * 0.12, 0.0, 1.0)
-			if g < 1.0:
-				altas.append([onde.lerp(c, g * g) + Vector3(0, 1.0 + 0.5 * sin(g * PI), 0), Vector2.ONE * (0.34 - 0.04 * i), TrevasAVista.FAGULHA, 0.0, 1.0, 0.0])
+		var para := (c - onde).limit_length(1.0)
+		if fecha < 1.0:
+			altas.append([onde + Vector3(0, 0.12 + 0.75 * fecha, 0), Vector2(1.1 * (1.0 - fecha) + 0.12, 1.5 * (1.0 - 0.8 * fecha)), ElementosAVista.FOGO, onde.x, 1.0])
+		if sobe > 0.0:
+			var some := minf((1.0 - sobe) * 2.0, 1.0)
+			altas.append([onde + para * 0.5 * sobe + Vector3(0, 0.55 + 0.7 * sobe, 0), Vector2(1.5 + 0.9 * sobe, 1.9 + 1.0 * sobe), FUMO, onde.x, some, 0.0])
+			for i in 3:  # fiapos que ele recolhe
+				var g := clampf(sobe * 1.5 - i * 0.18, 0.0, 1.0)
+				if g > 0.0 and g < 1.0:
+					altas.append([onde.lerp(c, g * g) + Vector3(0, 0.7 + 0.35 * sin(g * PI), 0), Vector2(0.9, 1.1) * (1.0 - 0.4 * g), FUMO, onde.z + i * 3.1, 0.9 * sin(g * PI), 0.0])
 
 
 func _fagulhas(v: Dictionary, f: float, altas: Array[Array]) -> void:

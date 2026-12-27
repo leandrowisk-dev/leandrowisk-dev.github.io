@@ -33,7 +33,7 @@
 | **Osso** | Estourar, furar e cercar | Estalar ossos (3), Estilhaço de osso (1), Costelas da terra (9), Mó de ossos (12) | Ossário de pé | Lasca fina, Osso duro, Pancada funda |
 | **Cova** | Corpos, terra e Veneno | Cova antiga (4), Vala aberta (4), Bolor (8), De cova a cova (10) | Vala comum | Osso limpo, Cova que paga, Terra pesada |
 | **Brasa de finados** | Acender muitos e apagar de uma vez | Vela posta (5), Apagar (7), Rasto de cera (12), Cinza nos olhos (10) | Ofício de trevas | Lume que dura, Mão no lume, Cinza quieta |
-| **Mão fria** | Travar, partir o gelo e sugar mana | Sopro frio (3), Drenar (8), Chão de vidro (11), Pegada fria (13) | Noite branca | Gelo grosso, Frio na mão, Estilhaços de gelo |
+| **Frio** | Travar, partir o gelo e sugar mana | Sopro frio (3), Drenar (8), Chão de vidro (11), Pegada fria (13) | Noite branca | Gelo grosso, Frio na mão, Estilhaços de gelo |
 | **Ladainha** | Marcar, calar e soltar o raio | Mortalha (6), Alcunha (7), Corrente do livro (9), Calar (11) | Dia de ira | Ferro vivo, Letra firme, Voz baixa |
 <!-- FIM GALHOS -->
 
@@ -106,7 +106,7 @@
 | OSSO      |  [v]     [v]     [v]     [v]      [v]      | agora, depois |
 | Cova      |  [v]     [v]     [v]     [v]      [v]      | produz        |
 | Brasa     |                                            | aproveita     |
-| Mão fria  |  [p]  [p]  [p]   as passivas da escola     | [ Provar    ] |
+| Frio      |  [p]  [p]  [p]   as passivas da escola     | [ Provar    ] |
 | Ladainha  |                                            | [ ESCREVER  ] |
 +-----------+--------------------------------------------+---------------+
 | Pontos 3 | (1) (2) (3) (4) [ULT] [Espec.]  | o que produz e aproveita   |

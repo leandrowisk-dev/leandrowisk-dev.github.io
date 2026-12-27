@@ -6,7 +6,7 @@
 ### Lendários
 1. **A peça cai já com o poder,** sorteado entre os da tabela. O número dele fica entre o pior e o melhor da faixa, e não cresce com o Poder da peça.
 2. **Metade das vezes** o poder mexe em algo que ele tem na barra ou na mão. Nunca sai poder de habilidade que o nível dele ainda não abre.
-3. **Cada cidade, na primeira vez, dá 1 Lendário à escolha entre 3,** no lugar do prêmio de hoje e com o mesmo Poder. Três encaixes diferentes, nenhum que ele já saiba, e dois que sirvam à barra. No Casal são sempre *Estouro em cadeia*, *Mão que marca* e *Dois de uma vez*. É isto que garante a build: por sorte, uma jornada inteira dá menos de um.
+3. **Cada cidade, na primeira vez, dá 1 Lendário à escolha entre 3,** no lugar do prêmio de hoje e com o mesmo Poder. Três encaixes diferentes, nenhum que ele já saiba, e dois que sirvam à barra. Na primeira cidade são sempre *Estouro em cadeia*, *Mão que marca* e *Dois de uma vez*. O primeiro prêmio ensina também os dois poderes recusados. É isto que garante a build: por sorte, uma jornada inteira dá menos de um.
 4. **O mesmo poder em duas peças** vale uma vez, pelo melhor número. A segunda mostra "já vestido".
 
 <!-- PODERES2 -->
@@ -42,29 +42,27 @@
 ### O Livro de poderes e Gravar
 5. **Desmanchar uma Lendária** guarda o poder no Livro, com a melhor sorte já vista, além do Ferro. O Livro nunca gasta.
 6. **Gravar** põe um poder do Livro numa peça **Rara ou Lendária** do tipo certo. Custa **150 de ouro e 2 de Ferro a cada 10 de Poder da peça:** 450 e 6 numa de Poder 30. Dá sempre certo.
-7. **A Rara gravada passa a Lendária** na cor e no nome, e fica com as duas linhas que tem. Por dentro guarda que nasceu Rara: vender, desmanchar, melhorar e trocar linha seguem o preço de Rara. Senão Gravar daria Ferro.
-8. **Gravar por cima** manda o poder antigo para o Livro. Nada se perde, por isso não pede confirmação.
+7. **A Rara gravada passa a Lendária** na cor e no nome, e fica com as duas linhas que tem. Por dentro guarda que nasceu Rara: vender, desmanchar, melhorar e trocar linha seguem o preço de Rara.
+8. **Gravar por cima** manda o poder antigo para o Livro. Nada se perde: não pede confirmação.
 
 **Decidido em 26/12: gravar 1 a 2 vezes no vale, a primeira ao voltar de Vilar** (6 a 7 minutos). O preço não muda: falta poder no Livro, não Ferro.
-- **Na primeira cidade tomada,** os poderes das duas Lendárias recusadas vão para o Livro, com a sorte mostrada. A tela diz: "Os outros dois ficam no Livro. Rui grava-os numa Rara."
+- **No primeiro prêmio de cidade que ele escolher,** os poderes das duas Lendárias recusadas vão para o Livro, com a sorte mostrada. A tela diz: "Os outros dois poderes ficam no Livro. O Rui os grava numa Rara." O save guarda que já ensinou.
 - **Primeiro uso:** com peça sem poder, poder que sirva e com que pagar, Rui abre uma vez em Gravar, já com os dois escolhidos.
-- **Dados** (`lendarios.json`): `cidade.primeira_ensina_as_outras` = true; `metas.so_grava_do_poder` 20 → 10; `metas.poderes_vestidos_depois_da_jornada` → [3, 4.5].
-- **Cantos:** conta a ordem, não o nome da cidade. Repetido, fica a melhor sorte. Retomada não ensina. Save que já escolheu fica igual; com escolhas em dívida, a primeira ensina.
-- **Pronto quando,** em 32 jornadas do piloto com a visita final, 45% já gravaram ao voltar de Vilar e 75% no vale; média de 1 a 2.
-- **Conta:** 60% e 86% (hoje 7% e 27%). A pior combinação fica em 135% no vale e 141% no fim.
-- **Os 2 000 de ouro** são quase todos de Pedralva, antes da última visita. Não é problema.
+- **Cantos:** conta a ordem, não o nome da cidade. Repetido, fica a melhor sorte. Retomada não ensina, nem o cajado de brasa ou geada. Save antigo não tem a marca: ensina o próximo prêmio, seja qual for a cidade, ou a primeira escolha em dívida.
+- **Pronto quando:** critério 14.
+- **Conta:** 57% e 86% (antes, 7% e 27%). A pior combinação fica em 134% no vale e 141% no fim.
+- **Os 2 000 de ouro** são quase todos de Pedralva, antes da última visita.
 - **Rejeitado:** baixar o preço ou dar Ferro (o Livro segue vazio); ensinar em todas as cidades (1,6 gravações contra 1,5, e a queda perde surpresa); gravar em Mágica (desvaloriza a Rara).
-- **Diablo 4:** [desmanchar guarda o poder](https://news.blizzard.com/en-gb/article/24077223/galvanize-your-legend-in-season-4-loot-reborn); [as masmorras já não o dão](https://diablo4.wiki.fextralife.com/Legendary_Aspects); [gravar custa ouro e material](https://news.blizzard.com/en-us/article/24244466/diablo-iv-patch-notes-2-5). Lá chovem Lendárias; aqui o vale dá 3 ou 4.
+- **Diablo 4:** [desmanchar guarda o poder](https://news.blizzard.com/en-gb/article/24077223/galvanize-your-legend-in-season-4-loot-reborn); [as masmorras já não o dão](https://diablo4.wiki.fextralife.com/Legendary_Aspects); [gravar custa ouro e material](https://news.blizzard.com/en-us/article/24244466/diablo-iv-patch-notes-2-5).
 
-A tabela é da regra antiga, até a mudança entrar:
 <!-- GRAVAR -->
-| Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Ferro na mão |
-|---|---|---|---|---|
-| Casal | 1,1 | 1,1 | 0,0 vezes | 2 |
-| Vilar | 2,2 | 2,3 | 0,0 vezes | 17 |
-| Pedralva | 3,3 | 3,5 | 0,2 vezes | 38 |
-| 20 minutos com o vale tomado | 3,5 | 3,8 | 0,4 vezes | 54 |
-| Três horas com o vale tomado | 5,3 | 6,2 | 0,1 vezes | 37 |
+| Ao voltar de | Poderes no corpo | Poderes no Livro e no corpo | Gravou nesta visita | Já gravou alguma vez | Ferro na mão |
+|---|---|---|---|---|---|
+| Casal | 1,2 | 3,1 | 0,1 vezes | 10% | 3 |
+| Vilar | 2,8 | 4,3 | 0,6 vezes | 57% | 17 |
+| Pedralva | 3,9 | 5,3 | 0,8 vezes | 86% | 41 |
+| 20 minutos com o vale tomado | 4,1 | 5,6 | 0,7 vezes | 94% | 58 |
+| Três horas com o vale tomado | 5,7 | 7,5 | 0,1 vezes | 100% | 37 |
 <!-- FIM GRAVAR -->
 
 ### Habilidades
@@ -118,6 +116,7 @@ Em pausa, com o ouro e o Ferro no canto, como as outras do pátio.
 | Quando | O jogo diz |
 |---|---|
 | Primeira Lendária no chão | "Lendária. O poder dela muda uma habilidade." |
+| Primeira vez que dá para gravar: o Rui abre já em Gravar | "Este poder já está no seu Livro. Toque em Gravar e ele passa para esta peça. O Livro não gasta." |
 | Primeira visita a Rui com uma na bolsa | "Desmanche-a e o poder fica no Livro. Depois, grave onde quiser." |
 | Ofício aprendido | "Sete segundos. Esteja no meio deles no último." |
 | Primeiro Tenebrário | "Sete golpes, sete velas. O oitavo apaga-as." |
@@ -141,25 +140,25 @@ Seis builds jogam-se nesta etapa, todas com o Ofício, a única Ultimate que há
 <!-- BUILDS2 -->
 | Build | Vilar tomada | Vale tomado | Três horas depois | Num só, em cinco (no fim) | Aguenta (no fim) | Arma e poderes que a servem no fim |
 |---|---|---|---|---|---|---|
-| Fogueira | 100% | 89% | 91% | 83%, 99% | 99% | Voz do Abismo; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
-| Lâmina de gelo | 98% | 98% | 101% | 95%, 106% | 107% | Duas Penas; Lâmina larga, Terceira badalada, Vento de volta, Estouro em cadeia, Passo de claustro, Ferro preso |
-| Fila gelada | 100% | 99% | 105% | 110%, 100% | 101% | Báculo do Abade; Lâmina larga, Mão que marca, Ordem que rende, Estouro em cadeia, Cinza quente, Fila sem fim |
-| Ossada | 95% | 97% | 101% | 105%, 98% | 98% | Cajado da Campainha; Estouro em cadeia, Lâmina larga, Ferro preso, Mão que marca, Ordem que rende, Cinza quente |
-| Coveiro | 102% | 110% | 107% | 115%, 100% | 113% | Pá de Coveiro; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
-| Ofício de trevas | 103% | 106% | 101% | 90%, 112% | 94% | Tenebrário de Finados; Brasa funda, Cera nova, Terra faminta, Terceira badalada, Ferro preso, Passo de claustro |
+| Fogueira | 100% | 91% | 91% | 83%, 99% | 99% | Voz do Abismo; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Lâmina de gelo | 99% | 99% | 101% | 95%, 106% | 107% | Duas Penas; Lâmina larga, Terceira badalada, Vento de volta, Estouro em cadeia, Passo de claustro, Ferro preso |
+| Fila gelada | 99% | 101% | 105% | 110%, 100% | 101% | Báculo do Abade; Lâmina larga, Mão que marca, Ordem que rende, Estouro em cadeia, Cinza quente, Fila sem fim |
+| Ossada | 96% | 97% | 101% | 105%, 98% | 98% | Cajado da Campainha; Estouro em cadeia, Lâmina larga, Ferro preso, Mão que marca, Ordem que rende, Cinza quente |
+| Coveiro | 101% | 111% | 107% | 115%, 100% | 113% | Pá de Coveiro; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Ofício de trevas | 102% | 107% | 101% | 90%, 112% | 94% | Tenebrário de Finados; Brasa funda, Cera nova, Terra faminta, Terceira badalada, Ferro preso, Passo de claustro |
 <!-- FIM BUILDS2 -->
 
 <!-- PIOR2 -->
 | Ponto do jogo | O que se procurou | Pior achada | Contra a melhor das seis | Menos dano, com Guarda | Cura / perda: sem poção, com poção | Passa? |
 |---|---|---|---|---|---|---|
-| Vilar tomada | Dano num só | Mão Fria, Toque de avançar, Apagar, Cova antiga, Estalar ossos; Pá de Coveiro de fogo; À frente deles | 111% | 22% | 0%, 11% | sim |
-| Vilar tomada | Dano em cinco | Pira, Sopro frio, Vela posta, Toque de avançar, Estalar ossos; Tenebrário de Finados de fogo; Estouro em cadeia | 116% | 10% | 0%, 10% | sim |
-| Vilar tomada | Ficar de pé | Mão Fria, Estilhaço de osso, Vela posta, Toque de avançar, Cortejo; Pá de Coveiro de fogo; Ninguém cai sozinho | 107% | 24% | 14%, 30% | sim |
-| Vilar tomada | Dano e defesa ao mesmo tempo | Pira, Estalar ossos, Toque de avançar, Sopro frio, Cova antiga; Pá de Coveiro de fogo; Estouro em cadeia | 114% | 25% | 12%, 27% | sim |
-| Vale tomado | Dano num só | Pira, Estilhaço de osso, Apagar, Toque de avançar, Estalar ossos; Pá de Coveiro de fogo; Mão que marca, Ferro preso, Terceira badalada | 111% | 24% | 0%, 12% | sim |
-| Vale tomado | Dano em cinco | Pira, Estilhaço de osso, Sopro frio, Apagar, Estalar ossos; Tenebrário de Finados; Cera nova, Passo de claustro, Estouro em cadeia | 135% | 14% | 0%, 10% | sim |
-| Vale tomado | Ficar de pé | Mão Fria, Sopro frio, Toque de avançar, Cortejo, Estalar ossos; Pá de Coveiro; Ninguém cai sozinho, Passo de claustro, Terceira badalada | 114% | 31% | 16%, 35% | sim |
-| Vale tomado | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso, Sopro frio, Apagar, Estalar ossos; Pá de Coveiro de fogo; Brasa funda, Passo de claustro, Estouro em cadeia | 121% | 31% | 14%, 31% | sim |
+| Vilar tomada | Dano num só | Mão Fria, Vela posta, Apagar, Toque de avançar, Cortejo; Pá de Coveiro de fogo; À frente deles, Ferro preso, Terceira badalada | 112% | 22% | 0%, 12% | sim |
+| Vilar tomada | Dano em cinco | Pira, Sopro frio, Cova antiga, Estalar ossos, Vela posta; Tenebrário de Finados de fogo; Cera nova, Ferro preso, Estouro em cadeia | 116% | 10% | 0%, 10% | sim |
+| Vilar tomada | Ficar de pé | Mão Fria, Toque de avançar, Cortejo, Apagar, Estilhaço de osso; Pá de Coveiro; Ninguém cai sozinho, Chamado longo, Terceira badalada | 108% | 24% | 14%, 30% | sim |
+| Vilar tomada | Dano e defesa ao mesmo tempo | Pira, Vela posta, Sopro frio, Cova antiga, Estalar ossos; Pá de Coveiro de fogo; Estouro em cadeia, Ferro preso, Terceira badalada | 114% | 25% | 13%, 28% | sim |
+| Vale tomado | Dano num só | Pira, Toque de avançar, Estalar ossos, Estilhaço de osso, Apagar; Pá de Coveiro de fogo; Mão que marca, Ferro preso, Terceira badalada, Brasa funda | 111% | 25% | 0%, 10% | sim |
+| Vale tomado | Dano em cinco | Pira, Estilhaço de osso, Apagar, Sopro frio, Estalar ossos; Tenebrário de Finados de fogo; Cera nova, Passo de claustro, Terceira badalada, Estouro em cadeia | 134% | 14% | 0%, 10% | sim |
+| Vale tomado | Ficar de pé | Mão Fria, Estalar ossos, Toque de avançar, Sopro frio, Cortejo; Pá de Coveiro; Ninguém cai sozinho, Passo de claustro, Terceira badalada, Estouro em cadeia | 116% | 31% | 16%, 35% | sim |
+| Vale tomado | Dano e defesa ao mesmo tempo | Pira, Sopro frio, Estilhaço de osso, Apagar, Estalar ossos; Pá de Coveiro de fogo; Estouro em cadeia, Passo de claustro, Brasa funda, Terceira badalada | 121% | 30% | 14%, 31% | sim |
 | Três horas depois | Dano num só | Pira, Estilhaço de osso, Estalar ossos, Apagar, Toque de avançar; Pá de Coveiro de fogo; Terceira badalada, Passo de claustro, Brasa funda, Mão que marca, Ferro preso, Terra faminta | 113% | 24% | 0%, 12% | sim |
 | Três horas depois | Dano em cinco | Pira, Estalar ossos, Sopro frio, Estilhaço de osso, Apagar; Tenebrário de Finados de fogo; Brasa funda, Passo de claustro, Estouro em cadeia, Cera nova, Ferro preso, Vento de volta | 141% | 16% | 0%, 10% | sim |
 | Três horas depois | Ficar de pé | Mão Fria, Cortejo, Toque de avançar, Estalar ossos, Estilhaço de osso; Pá de Coveiro; Terceira badalada, Terra faminta, Ninguém cai sozinho, À frente deles, Passo de claustro, Fila sem fim | 120% | 31% | 17%, 39% | sim |
@@ -180,7 +179,7 @@ Quanto a pior combinação perde quando se tira cada coisa:
 - **É o gelo com a Pira:** o Sopro congela, e Estalar e Estilhaço saem críticos em quem está parado. É a sinergia prometida, com quatro habilidades de ferir na barra e nenhuma de defesa; de longe, sem Guarda, leva só 16% menos dano. Passa, mas é a primeira a medir com o piloto.
 - **Corrigi duas peças.** *Brasa funda* servia às seis builds: baixou de 2 a 3,5 para 1,2 a 2 por segundo, e já não é obrigatória. A *Vela posta* feria pouco para o que custa: subiu de 6 a 8 para 7 a 11.
 - **Se o piloto passar do teto,** desce primeiro *Cera nova*, para 1 a 2 velas; depois, *Estouro em cadeia*, para 30 a 50%.
-- **A mais fraca é a Fogueira,** com 89 a 100%: dentro da faixa, e a vigiar.
+- **A mais fraca é a Fogueira,** com 91 a 100%: dentro da faixa, e a vigiar.
 
 ## Por onde se faz
 Cada passo joga-se sozinho.
@@ -201,7 +200,7 @@ Cada passo joga-se sozinho.
 **Se não couber, corta-se por esta ordem:** a 2ª leva; as linhas de Área e Duração; as variações do passo 8, menos as do Estilhaço; as passivas novas. **Não se corta:** o prêmio de cidade, o Livro, Gravar, o Ofício. Se faltar muito, o passo 7 sai inteiro para a 2v, com a Varinha.
 
 ## Está pronto quando (sim ou não)
-1. Tomar o Casal mostra 3 Lendárias com os poderes escritos em Lendários, 3, e só uma entra na bolsa.
+1. Tomar o Casal mostra 3 Lendárias com os poderes escritos em Lendários, 3, e só uma entra na bolsa. Os outros dois poderes ficam no Livro.
 2. Toda Lendária que cai traz um poder da tabela, com número dentro da faixa.
 3. Com *Estouro em cadeia* vestido, quem cai pelo Estalar estoura; sem ele, não.
 4. Desmanchar uma Lendária põe o poder no Livro; gravar numa Rara de Poder 30 gasta 450 de ouro e 6 de Ferro, e o poder continua no Livro.
@@ -214,7 +213,7 @@ Cada passo joga-se sozinho.
 11. Pessoa sem arma no meio do Sopro, da Vela e do Ofício acaba com a vida inteira e sem estado.
 12. Um save da B3 abre com as mesmas peças e uma escolha de Lendário por cidade tomada.
 13. O piloto fecha o vale com as seis builds, com 0,2 a 1,5 mortes por vale, e entre a mais rápida e a mais lenta há no máximo 40% de tempo.
-14. O piloto acaba a jornada com 2 a 5 poderes vestidos; com mais 40 minutos, em mais de metade das jornadas já gravou um.
+14. O piloto acaba a jornada, com a visita depois da última cidade, com 3 a 4,5 poderes vestidos em média. Em 32 jornadas, 45% já gravaram ao voltar de Vilar e 75% no vale, com 1 a 2 gravações em média.
 
 ## O que não faz
 - Não há Únicos, joias, Essências de raio e podridão, nem segunda Ultimate: etapa 3 em diante.

@@ -175,6 +175,10 @@ var _no_chefe_pct: Array = []
 var _chefes_vistos := {}
 
 
+func _que_servem() -> Array:
+	return _j.heroi.poderes_vestidos().keys().filter(_j.heroi.serve_o_poder)
+
+
 ## O ouro que ganhou: o que tem e o que gastou, menos o das vendas.
 func _ganho() -> int:
 	var p: Dictionary = _p.get("pateo")
@@ -239,7 +243,12 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	var alvo: int = String(op["ordem"]).split(",").size()
 	var trava := 0.0
 	var antes := 0
-	while _j.tempo < limite and _j.mundo.conquistas() < alvo:
+	var fechou := {}  # tempo, mortes e poderes ao tomar a última: a visita que falta ao pátio não entra na conta
+	while _j.tempo < limite:
+		if fechou.is_empty() and _j.mundo.conquistas() >= alvo:
+			fechou = {"t": _j.tempo, "mortes": _j.mortes, "nivel": _j.heroi.nivel, "poderes": _que_servem()}
+		if not fechou.is_empty() and (op["gasta"] != "1" or _j.tempo - fechou["t"] > 240.0 or (_p.get("gravou_em") as Array).any(func(v: Array) -> bool: return v[0] >= alvo)):
+			break
 		_calor_antes = _j.frade.vida
 		_pior = minf(_pior, 100.0 * _j.frade.vida / _j.frade.vida_maxima)
 		await get_tree().physics_frame
@@ -250,10 +259,14 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		if op.get("rasto", "0") == "1" and Engine.get_physics_frames() % 1800 == 0:
 			print("RASTO %d s %.0f em %s, destino '%s', sem luta %.0f, tomadas %d, bolsa %d, ouro %d, visitas %d, evento %s, pendente %s, quer o pátio %s" % [semente, _j.tempo, _j.frade.position.snappedf(1.0), _j.destino, _j.sem_luta, _j.mundo.conquistas(),
 				_j.heroi.bolsa.size(), _j.heroi.ouro, _p.get("pateo")["visitas"], _j.regente.agora != null, _j.despojos.pendente.keys(), _p.get("_ir_ao_patio")])
-		if trava > 150.0:
+		if trava > 150.0 and fechou.is_empty():
 			break
-	if _j.tempo >= limite:
+	if not fechou.is_empty():
+		trava = 0.0
+	elif _j.tempo >= limite:
 		trava = 999.0
+	else:
+		fechou = {"t": _j.tempo, "mortes": _j.mortes, "nivel": _j.heroi.nivel, "poderes": _que_servem()}
 	var a := _j.atividades.aqui()
 	if trava >= 150.0 and a:
 		print("TRAVOU NO LUGAR %s: %s, '%s', botão '%s', lacaios %s" % [a.id, Atividade.Estado.keys()[a.estado], a.frase(), _j.uso_aqui(), _j.lacaios.map(func(l: Lacaio) -> String: return "%s posto %s pronto %s" % [l.position.snappedf(0.1), l.posto.snappedf(0.1) if l.posto != Vector3.INF else "-", l.pronto])])
@@ -267,11 +280,11 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		salvo.merge({"conselhos": [], "venceu": _j.mundo.vale_inteiro()})
 		var arquivo := FileAccess.open(String(op["salvo"]) % semente, FileAccess.WRITE)
 		arquivo.store_string(JSON.stringify(Guardar.arrumar(salvo, {})))
-	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(_j.tempo), "tomadas": _j.mundo.conquistas(), "mortes": _j.mortes, "nivel": _j.heroi.nivel,
+	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(fechou.get("t", _j.tempo)), "tomadas": _j.mundo.conquistas(), "mortes": fechou.get("mortes", _j.mortes), "nivel": fechou.get("nivel", _j.heroi.nivel), "gravou_em": _p.get("gravou_em"), "antes_da_visita": fechou.get("poderes", []),
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
 		"goles": _goles, "cidades": _cidades, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
 		"ouro": {"ganho": _ganho(), "resta": _j.heroi.ouro, "ferro": _j.heroi.ferro, "patio": _p.get("pateo"), "por_cidade": _ouro_ate, "mortes_ate": _mortes_ate},
-		"poderes": {"vestidos": _j.heroi.poderes_vestidos().keys().filter(_j.heroi.serve_o_poder), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
+		"poderes": {"vestidos": _que_servem(), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
 		"coluna": {"como": _coluna, "baixas": _j.conquistas.values().reduce(func(s: int, c: Conquista) -> int: return s + c.na_estrada(), 0), "mortes": _na_coluna, "saiu": _saiu},
 		"lutas": _lutas, "lugares": _p.get("diario"),

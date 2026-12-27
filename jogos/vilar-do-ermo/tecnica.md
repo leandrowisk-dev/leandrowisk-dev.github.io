@@ -133,6 +133,8 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Verbos e nomes novos: em `efeitos.json`. Dois iguais vestidos: vale o melhor. `muda` diz a habilidade de que depende; sem ela na barra, "dorme" e aparece cinzento.
 - **Poder que mexe no que ainda não existe não é copiado** (`copiar_do_livro.py` deixa-o de fora): não cai, não sai no prêmio nem no Livro. Fez-se a habilidade, basta tirá-lo da lista de espera do script.
 - `Heroi.livro = {id: melhor sorte}`; `Oficina.desmanchar` guarda, `pode_gravar` e `gravar` gravam numa Rara ou Lendária, e `Precos.gravar` dá o preço. Gravada, a peça continua a render o Ferro de Rara se nasceu Rara (`nasceu`).
+- **O primeiro prêmio ensina:** `Despojos.ensina()` diz se o prêmio à espera ensina, e `ficar_com` põe no Livro os poderes das recusadas, com a sorte mostrada. Vale uma vez por herói: a marca é `Heroi.livro_ensinado`, no save (sem ela, falso: jogo já salvo aprende no próximo prêmio, seja qual for a cidade, ou na primeira escolha em dívida). O cajado de brasa ou geada e a retomada não ensinam nem gastam a marca. Desliga-se em `lendarios.json`, `cidade.primeira_ensina_as_outras`.
+- **Rui abre uma vez em Gravar:** `Conselhos.de_gravar()` pergunta a `Oficina.primeira_gravacao(heroi)`, que dá a peça sem poder (a vestida de mais Poder primeiro) e o poder do Livro que serve à barra, se houver com que pagar; `TelaDoRui.guiar(peça, poder)` deixa os dois escolhidos. O conselho visto chama-se `gravar`. Linha paga e por escolher vem antes; quem já gravou sozinho não o vê.
 - Prêmio de cidade: `Premios.da_cidade`. Cidade tomada antes de haver Lendárias fica em `Heroi.a_escolher`, e o Santuário do mosteiro mostra **Prêmio**.
 - Rara ou Lendária que fica no chão a mais de `longe_m`, ou apanhada com a bolsa cheia, vai para o baú (`rpg.json`, `quedas`; sinal `foram_para_o_bau`).
 
@@ -148,6 +150,7 @@ Ordem: perigo, guerra, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - **Sopro:** quem já está lento congela; os outros ficam lentos. Quem é ferido no gelo por um Estalar ou um crítico parte-o (`Luta.depois_do_golpe`, sinal `gelo_partiu`) e fere os vizinhos.
 - **Vela posta:** `Comando.velas` guarda as acesas; `Luta._passo_das_velas` atira. Não conta como golpe dele. Morrer ou viajar apaga-as.
 - **Apagar:** com ninguém a arder, `recusa_sem` recusa antes de gastar mana e recarga, e diz porquê (`recusou_porque`, "Ninguém arde" no botão). A mana sai por `devolver_mana`, com o teto dela.
+- **O que se vê do Apagar:** cada chama fecha-se sobre si e vira fumo claro, e no chão a cinza recolhe-se até ele. São as formas 5 (onda) e 13 (fumo) com `w` = 0; com `w` = 1 são o lume e o fumo escuro do Tenebrário, que abre em vez de fechar. Nada amarelo no chão: `teste_brasa.gd` acusa.
 - **Brasa funda e afins:** `Comando.brasas` são manchas de chão que ferem; `Comando.lumes` o que passa de um a outro. O dano que elas dão não dispara outro efeito.
 
 ### Tenebrário (`armas.json` → `tenebrario`)
@@ -390,8 +393,8 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 - **Dificuldade e opções:** conferir `dificuldade`, `dificuldade_pedida`, `opcao` com `"com": ["musica"]` (`conferir` aceita `com`). Chamar `ja_caiu_aqui(n)`, `chamar_chefe(cidade)`, `largar_raridades`. Botões: `Opções`, `Dificuldade Fácil`, `Música menos`, `Letra Maior`, `Mudar para Normal`.
 - **Pátio:** chamar `ir_ao_patio(quem)`, `abrir_patio(quem)` (aldara, rui, bau), `dar_ouro(ouro, ferro)`, `vestir_armadura(familia)`, `sem_escurecer`. Ler `ouro`, `ferro`, `pecas_no_bau`, `a_escolher`, `primeira_linha`. Roteiros `patio`, `armadura-cova`, `armadura-manto`, `conjuntos`.
 - **Lendárias e Ultimate:** chamar `dar_poder(id, encaixe, sorte)`, `por_no_livro([ids])`, `dever_lendaria(cidade)`, `por_a_recarga(s)`. Ler `poderes_na_bolsa`, `poderes_vestidos`, `poderes_no_livro`, `velas`, `ultimate_falta`, `trevas_a_vista`. Botões `Trevas`, `Ficar`, `Prêmio`, `Aba Gravar`, `Aba Brasa`, `Poder <nome>`.
-  Roteiros `lendarias`, `oficio-de-trevas`, `salvo-da-b3`, `peso-trevas` (pior quadro) e `peso-trevas-moinho`. Numa escolha de peças, tocar só marca; quem leva é `Ficar`.
-- **Etapa 2b:** chamar `levar([habilidades], [nós])` (escreve e põe na barra), `montar_leque(n, metros, graus)` (gente parada com 900 de vida), `repor_tudo`, `acender_na_arma(n)`, `partir_o_gelo`, `vestir_a_ultima`. Ler `velas_na_arma`, `velas_cravadas`, `apagou`, `alguem_lento`, `alguem_arde`, `alguem_gelado`, `alguem_sangra`. Botões `Sopro`, `Vela`, `Apagar`, `Aba Mão`. Roteiros `frio`, `brasa`, `tenebrario`, `variacoes`, `estados`.
+  Roteiros `lendarias`, `gravar-no-vale` (o prêmio ensina, e o Rui abre em Gravar), `oficio-de-trevas`, `salvo-da-b3`, `peso-trevas` (pior quadro) e `peso-trevas-moinho`. Numa escolha de peças, tocar só marca; quem leva é `Ficar`.
+- **Etapa 2b:** chamar `levar([habilidades], [nós])` (escreve e põe na barra), `montar_leque(n, metros, graus)` (gente parada com 900 de vida), `repor_tudo`, `acender_na_arma(n)`, `partir_o_gelo`, `vestir_a_ultima`. Ler `velas_na_arma`, `velas_cravadas`, `apagou`, `alguem_lento`, `alguem_arde`, `alguem_gelado`, `alguem_sangra`. Botões `Sopro`, `Vela`, `Apagar`, `Aba Frio`. Roteiros `frio`, `brasa`, `tenebrario`, `variacoes`, `estados`.
 - **Chamar (builds):** `dar_arma(tipo, elemento, poder)`, `dar_familia(encaixe, familia, poder)`, `escrever_nos([ids])`, `por_estados(um, outro)`, `abrir_cova_a_frente`, `estalar_ja`, `ir_ao_marco`, `por_salvo_antigo(nome)`. **Ler:** `caminho`, `grau_de(id)`, `pontos`, `arma_na_mao`, `alguem_com(estado)`, `alguem_com_estado`, `lamina_no_ar`, `bola_no_ar`.
 - **Chamar:** `dar_exercito(n)`, `dar_niveis(n)`, `dar_peca(encaixe, poder, raridade)`, `vestir_o_mais_cheio()`, `montar_investida(metros)`, `chefe_investe()`, `em_guarda()`, `mostrar_familias(armadura, arma)` e `mostrar_mistura(cabeca, peito, bracos, pernas, pes)` (só o desenho), `ver_de_perto(metros, inclina, volta)`, `por_corpo_a_frente`, `por_em(x, avanco)`, `ir_para_lugar(id)`,
   `ir_para_quarteirao(id, i)`, `vencer_quarteiroes(id)`, `vencer_chefe(id)`, `encher_dobre`, `tomar(id)`, `matar`, `perder_vida(n)`, `por_mana(n)`, `gastar_pocoes`, `dar_escudo(n)`, `montar_alvos(n, m)`, `a_volta_do_corpo`,
@@ -407,6 +410,14 @@ Medido e não feito: reserva de figuras prontas. Um grupo de 6 entra em cena em 
 ## Piloto (`testes/piloto_mundo.gd`) e medida
 `medir_jornada.py --build fogueira|lamina_de_gelo|fila_gelada|ossada|coveiro|oficio` segue a build pronta e veste a arma dela; sem `--build`, joga sem Caminho e só de osso (a linha de base).
 As linhas "aperto" dizem, por cidade, vida perdida, poções, vida mais baixa e segundos abaixo de 35%: decida por elas, as mortes são poucas para separar números.
+**Gravar no vale (26/12, 32 jornadas, sem build).** O piloto veste a Rara que ganha com o poder que lhe pode gravar, e a jornada só fecha depois da visita ao pátio que vem com a última cidade. Tempo, nível e mortes param quando a cidade cai. A linha `gravar:` conta quem já gravou à saída da visita.
+
+| | Já gravou, 2 cidades | Já gravou, vale | Gravações | Poderes no fim | Mortes | Minutos |
+|---|---|---|---|---|---|---|
+| Meta | 45% | 75% | 1 a 2 | 3 a 4,5 | | |
+| Normal | 62% | 88% | 1,5 (antes 0,1) | 3,8 | 0,0 (antes 0,0) | 14,2 (antes 15,0) |
+| Difícil | 69% | 91% | 1,8 (antes 0,2) | 4,2 | 0,2 (antes 0,4) | 18,2 (antes 16,6) |
+
 `python3 jogos/vilar-do-ermo/medir_jornada.py --jornadas 16 [--ordens CVP] [--dificuldade facil|normal|dificil] [--ajuste dificuldade:niveis/dificil/dano_deles:1.6]`
 Vai à cidade da vez, busca lacaios no marco, abre lenha, toca o dobre, veste e gasta pontos. Uma tentativa acaba quando o quarteirão cai ou ele morre.
 Usa as respostas das defesas: corre atrás da mensageira, sai do chão aceso (se esquivar), bate na janela, Estala na linha, e manda

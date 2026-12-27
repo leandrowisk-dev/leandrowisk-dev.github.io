@@ -16,6 +16,7 @@
   {"tocar": "Opção 1"},
   {"espera": 0.2, "tocar": "Ficar"},
   {"espera": 0.8, "conferir": "poderes_na_bolsa", "igual": 1},
+  {"conferir": "poderes_no_livro", "igual": 2},
   {"foto": "4-depois"},
   {"fim": true}
 ]

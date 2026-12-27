@@ -22,6 +22,7 @@
   "encaixes_diferentes": true,
   "na_barra_no_minimo": 2,
   "nenhum_que_ja_tem": true,
+  "primeira_ensina_as_outras": true,
   "primeira_oferta": {
    "necromante": [
     "estouro_em_cadeia",

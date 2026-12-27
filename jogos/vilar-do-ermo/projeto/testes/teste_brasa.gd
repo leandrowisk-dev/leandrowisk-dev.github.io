@@ -245,3 +245,46 @@ func teste_mais_de_duas_habilidades_de_ferir_demoram_mais() -> void:
 		igual(h.demora_a_mais("sopro" if "sopro" in caso[0] else "estalar"), caso[1], str(caso[0]))
 	igual([h.demora_a_mais("cortejo"), roundi(float(f.regra_de("sopro")["recarga_s"]))], [1.0, 18], "quem não fere não espera mais")
 	await fechar()
+
+
+# --- o que se vê ---
+
+## Defeito visto: o Apagar parecia a coroa do Tenebrário, um aro amarelo largo. Agora fecha-se para dentro e vira fumo claro.
+func teste_o_apagar_fecha_se_em_fumo_claro_e_o_tenebrario_continua_a_abrir_em_lume() -> void:
+	var e := ElementosAVista.new()
+	add_child(e)
+	var h := e.habilidades
+	var onde: Array[Vector3] = [Vector3(3, 0, 0), Vector3(0, 0, -4)]
+	Eventos.chamas_apagadas.emit(onde, Vector3.ZERO)
+	var da := func(forma: float) -> Array: return h.pecas().filter(func(p: Array) -> bool: return p[2] == forma)
+	var chama := INF
+	var aro := INF
+	var fumou := false
+	for i in 8:
+		h.passo(0.1)
+		igual(da.call(TrevasAVista.FAGULHA).size() + da.call(TrevasAVista.COLUNA).size(), 0, "nem fagulha nem coluna de fogo")
+		for p: Array in da.call(ElementosAVista.FOGO):
+			confere((p[1] as Vector2).x <= chama, "a chama abriu")
+		for p: Array in da.call(ElementosAVista.FOGO).slice(0, 1):
+			chama = (p[1] as Vector2).x
+		var no_chao: Array = da.call(TrevasAVista.ONDA)
+		igual([no_chao.size(), no_chao[0][5]], [1, 0.0], "no chão, cinza e não lume")
+		confere((no_chao[0][1] as Vector2).x < aro, "a cinza abriu")
+		aro = (no_chao[0][1] as Vector2).x
+		for p: Array in da.call(HabilidadesAVista.FUMO):
+			fumou = true
+			igual(p[5], 0.0, "fumo claro")
+	confere(fumou and chama < 0.6 and da.call(ElementosAVista.FOGO).is_empty(), "a chama acabou em fumo")
+	h.calar()
+	var quem := Node3D.new()
+	add_child(quem)
+	Eventos.tenebrario_soprou.emit(quem, 3.0, false)
+	h.passo(0.1)
+	var antes: float = (da.call(TrevasAVista.ONDA)[0][1] as Vector2).x
+	h.passo(0.1)
+	var coroa: Array = da.call(TrevasAVista.ONDA)[0]
+	confere((coroa[1] as Vector2).x > antes and coroa.size() == 5 and da.call(TrevasAVista.COLUNA).size() == 7, "o Tenebrário abre a coroa de lume, com sete chamas")
+	h.calar()
+	quem.queue_free()
+	e.queue_free()
+	await get_tree().process_frame

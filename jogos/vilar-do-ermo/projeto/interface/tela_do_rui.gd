@@ -6,6 +6,7 @@ const DESMANCHAR := "Desmanchar"
 const MELHORAR := "Melhorar"
 const TROCAR := "Trocar linha"
 const GRAVAR := "Gravar"
+const GRAVADO := "Está gravado. O poder continua no Livro, para outra peça."
 const LIVRO_VAZIO := "O Livro está vazio. Desmanche uma Lendária."
 
 var _vestidas := MonteDeCelas.new("Vestida", 6, Itens.ENCAIXES)
@@ -14,6 +15,8 @@ var _todas := FichaDoHeroi.botao("Desmanchar até Mágicos", 24, Vector2(100, 74
 var _linha := ""
 ## Gravar: o poder tocado, no Livro ou para esta peça.
 var _do_livro := ""
+## Aberta já em Gravar, da primeira vez: a fala muda quando ele grava.
+var _guiado := false
 
 
 func _init() -> void:
@@ -41,6 +44,7 @@ func _medir_montes(em_pe: bool, _largo: float) -> void:
 
 
 func abrir(de_quem: Heroi, do_mosteiro: Mosteiro, fala: String) -> void:
+	_guiado = false
 	super(de_quem, do_mosteiro, fala)
 	for item: Dictionary in heroi.equipado.values() + heroi.bolsa:  # pagou e saiu antes de escolher: as três ainda esperam
 		if not Oficina.a_escolher(item).is_empty():
@@ -48,6 +52,15 @@ func abrir(de_quem: Heroi, do_mosteiro: Mosteiro, fala: String) -> void:
 			escolhida = item
 			atualizar()
 			return
+
+
+## Abre já em Gravar, com a peça e o poder escolhidos: só falta o toque.
+func guiar(peca: Dictionary, poder: String) -> void:
+	mostrar_aba(GRAVAR)
+	escolhida = peca
+	_do_livro = poder
+	_guiado = true
+	atualizar()
 
 
 func mostrar_aba(qual: String) -> void:
@@ -315,7 +328,11 @@ func _fazer_com_a_peca() -> void:
 		TROCAR:
 			_feito(Oficina.pagar_troca(heroi, item, _linha, mosteiro.acaso()))
 		GRAVAR:
-			_feito(Oficina.gravar(heroi, item, _do_livro))
+			var foi := Oficina.gravar(heroi, item, _do_livro)
+			if foi and _guiado:
+				_guiado = false
+				_fala.text = GRAVADO
+			_feito(foi)
 
 
 func _desmanchar_muitas() -> void:

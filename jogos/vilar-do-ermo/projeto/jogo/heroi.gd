@@ -27,6 +27,8 @@ var ouro := 0
 var ferro := 0
 ## O Livro de poderes: {poder: a melhor sorte já vista}. Entra ao desmanchar uma Lendária ou ao gravar por cima dela, e nunca se gasta.
 var livro: Dictionary = {}
+## O primeiro prêmio de cidade já lhe ensinou os dois poderes recusados. Save de antes da regra não tem a marca: ensina no próximo prêmio.
+var livro_ensinado := false
 ## Os tipos de arma que já lhe passaram pelas mãos.
 var armas_vistas: Array[String] = []
 ## Cidades que já eram dele antes de haver Lendárias: cada uma ainda lhe deve uma escolha, no Santuário do mosteiro.
@@ -754,7 +756,7 @@ func pagar(o: int, f := 0) -> bool:
 func to_dict() -> Dictionary:
 	return {"nivel": nivel, "xp": xp, "pontos": pontos, "nos": nos.duplicate(),
 		"equipado": equipado.duplicate(true), "bolsa": bolsa.duplicate(true), "bau": bau.duplicate(true), "ouro": ouro, "ferro": ferro, "vida_fixa": vida_fixa, "contas_ganhas": contas_ganhas,
-		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
+		"ja_tomou": ja_tomou.duplicate(), "classe": classe, "espacos": espacos.duplicate(), "atributos": atributos.duplicate(), "guardadas": guardadas.duplicate(true), "fome": fome, "recordes": recordes.duplicate(), "livro": livro.duplicate(), "livro_ensinado": livro_ensinado, "armas_vistas": armas_vistas.duplicate(), "a_escolher": a_escolher.duplicate()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -779,6 +781,7 @@ func from_dict(d: Dictionary) -> void:
 	for id: Variant in d.get("livro", {}):
 		if Poderes.existe(id) and (d["livro"][id] is float or d["livro"][id] is int):
 			livro[id] = clampf(float(d["livro"][id]), 0.0, 1.0)
+	livro_ensinado = bool(d.get("livro_ensinado", false))
 	armas_vistas.assign((d.get("armas_vistas", []) as Array).filter(func(x: Variant) -> bool: return x is String and Dados.tabela("armas").has(x)))
 	a_escolher.assign((d.get("a_escolher", []) as Array).map(func(x: Variant) -> String: return str(x)))
 	_repor_nos(d.get("nos", {}))

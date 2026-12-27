@@ -160,11 +160,27 @@ func escolha_devida() -> void:
 	pendente = {"devida": luta.heroi.a_escolher.pop_front(), "itens": Premios.da_cidade(luta.sorte, luta.heroi, poder_dele, luta.heroi.ja_tomou.size(), primeira)}
 
 
+## O prêmio à espera é o que ensina: vale uma vez por herói, no primeiro que ele escolher, e só se as peças trazem poder.
+func ensina() -> bool:
+	return Dados.tabela("poderes")["cidade"]["primeira_ensina_as_outras"] and not luta.heroi.livro_ensinado \
+			and (pendente.get("itens", []) as Array).any(func(i: Dictionary) -> bool: return Poderes.da_peca(i) != "")
+
+
+## Os poderes das peças recusadas vão para o Livro, com a sorte que a tela mostrou.
+func _ensinar(menos: Dictionary) -> void:
+	for outra: Dictionary in pendente["itens"]:
+		if not is_same(outra, menos) and Poderes.da_peca(outra) != "":
+			luta.heroi.aprender(Poderes.da_peca(outra), Poderes.sorte_da_peca(outra))
+	luta.heroi.livro_ensinado = true
+
+
 ## Escolheu uma das três. Bolsa cheia: a peça vai para o baú.
 func ficar_com(i: int) -> void:
 	if not pendente.has("itens"):
 		return
 	var item: Dictionary = pendente["itens"][clampi(i, 0, (pendente["itens"] as Array).size() - 1)]
+	if ensina():
+		_ensinar(item)
 	pendente.erase("itens")
 	if pendente.has("armas"):  # depois da peça, o cajado de brasa ou de geada
 		pendente["itens"] = pendente["armas"]

@@ -15,6 +15,8 @@ const SAI: Array[String] = ["linhas", "se_vestir"]
 ## Até onde a letra de um cartão de peça desce antes de alguma coisa sair dele.
 const DA_PECA := 0.92
 const SERVE := "Serve à sua barra"
+## O primeiro prêmio ensina: o que ele recusa não se perde.
+const ENSINA := " Os outros dois poderes ficam no Livro. O Rui os grava numa Rara."
 
 var _titulo := Estilo.rotulo("", 40, Estilo.VERDE)
 var _sub := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
@@ -128,14 +130,14 @@ func _fechar_a_folha() -> void:
 	(_coluna.get_parent() as Control).show()
 
 
-## `devida`: a cidade já era dele antes de haver Lendárias, e o prêmio esperou no mosteiro.
-func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro := 0, devida := false) -> void:
+## `devida`: a cidade já era dele antes de haver Lendárias, e o prêmio esperou no mosteiro. `ensina`: os poderes das recusadas vão para o Livro.
+func abrir_pecas(lugar: String, itens: Array, heroi: Heroi, cartao := "", ouro := 0, devida := false, ensina := false) -> void:
 	if devida:
-		_abrir("O prêmio de %s" % lugar, "Fique com uma")
+		_abrir("O prêmio de %s" % lugar, "Fique com uma" + ("." + ENSINA if ensina else ""))
 	elif itens.all(func(i: Dictionary) -> bool: return i.has("elemento")) and itens.size() == 2:
 		_abrir("Brasa ou geada?", "Fique com um cajado. O outro se perde")
 	else:
-		_abrir("Você tomou %s" % lugar, ("" if cartao == "" else "%s.\n" % cartao) + ("" if ouro == 0 else "+%d de ouro. " % ouro) + "Fique com uma peça")
+		_abrir("Você tomou %s" % lugar, ("" if cartao == "" else "%s.\n" % cartao) + ("" if ouro == 0 else "+%d de ouro. " % ouro) + "Fique com uma peça" + ("." + ENSINA if ensina else ""))
 	_itens = itens
 	_heroi = heroi
 	for i in itens.size():

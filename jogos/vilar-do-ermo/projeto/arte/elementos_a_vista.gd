@@ -76,7 +76,8 @@ void fragment() {
 		float meia = 0.14 + 0.5 * p.y;
 		float q = 1.0 - abs(v.x) / meia;
 		float n = grao(vec2(v.x * 3.0 + qual.y, p.y * 4.0 - TIME * 2.4));
-		ALBEDO = mix(vec3(0.16, 0.15, 0.17), vec3(0.62, 0.6, 0.62), n * 0.8 + 0.2 * q);
+		vec3 escuro = mix(vec3(0.16, 0.15, 0.17), vec3(0.62, 0.6, 0.62), n * 0.8 + 0.2 * q);
+		ALBEDO = mix(mix(vec3(0.5, 0.5, 0.53), vec3(0.93, 0.93, 0.95), n * 0.8 + 0.2 * q), escuro, qual.w);  // w = 0: o fumo claro do Apagar
 		ALPHA = smoothstep(0.0, 0.5, q + (n - 0.5) * 0.7) * smoothstep(0.0, 0.1, p.y) * (1.0 - smoothstep(0.55, 1.0, p.y)) * qual.z * 0.85;
 	} else if (qual.x > 11.5) {  // caco: um triângulo de gelo, ou uma lasca de osso (w = 1)
 		float meia = 0.42 * (1.0 - p.y) * smoothstep(0.0, 0.25, p.y);
@@ -146,8 +147,9 @@ void fragment() {
 		float r = length(v) + (grao(v * 9.0 + qual.y) - 0.5) * 0.07;
 		float beira = smoothstep(0.72, 0.9, r) * (1.0 - smoothstep(0.92, 0.98, r));
 		float atras = smoothstep(0.25, 0.9, r) * (1.0 - smoothstep(0.9, 0.96, r)) * 0.6;
-		ALBEDO = brasa(beira * 0.9 + 0.15);
-		ALPHA = max(beira, atras) * qual.z;
+		float cinza = smoothstep(0.3, 0.74, r) * (1.0 - smoothstep(0.76, 0.97, r)) * (0.45 + 0.75 * grao(v / max(r, 0.01) * 6.0 + r * 5.0 + TIME * 4.0));  // w = 0: cinza que se recolhe, sem beira nem lume
+		ALBEDO = mix(vec3(0.66, 0.66, 0.69), brasa(beira * 0.9 + 0.15), qual.w);
+		ALPHA = mix(cinza * 0.8, max(beira, atras), qual.w) * qual.z;
 	} else if (qual.x > 3.5) {  // o chão queimado: z = calor que ainda tem, w = quanto se vê
 		vec2 v = UV * 2.0 - 1.0;
 		float g = grao(v * 6.0 + 3.0);

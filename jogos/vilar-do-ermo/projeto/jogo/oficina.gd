@@ -138,6 +138,20 @@ static func gravar(heroi: Heroi, item: Dictionary, id: String) -> bool:
 	return true
 
 
+## Por onde ele começa a Gravar: [peça sem poder, poder do Livro que serve à barra], e com que pagar. A vestida de mais Poder primeiro. [] = ainda não há.
+static func primeira_gravacao(heroi: Heroi) -> Array:
+	var vestidos := heroi.poderes_vestidos()
+	for monte: Array in [heroi.equipado.values(), heroi.bolsa.duplicate()]:
+		monte.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["poder"]) > int(b["poder"]))
+		for item: Dictionary in monte:
+			if Poderes.da_peca(item) != "":
+				continue
+			for id: String in do_livro_para(heroi, item):
+				if heroi.serve_o_poder(id) and not vestidos.has(id) and pode_gravar(heroi, item, id):
+					return [item, id]
+	return []
+
+
 # --- trocar linha ---
 
 ## As linhas que se podem trocar nesta peça: as sorteadas; depois da primeira vez, só a mesma.
