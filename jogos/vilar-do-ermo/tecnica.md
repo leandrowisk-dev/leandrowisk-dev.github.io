@@ -575,7 +575,7 @@ Um lugar do campo passa ao cenário novo quando o tipo dele tem `imagem` em `dad
 - **Peça nova no lugar** não para o passo se passar pouco do joelho; as que param são as mesmas de antes, por isso caminho e testes não mudaram.
 - **Aviso de golpe:** chega-se 24 cm à câmera no próprio sombreador, sem mudar de lugar na tela, para passar por cima de terra e seixos.
 - Roteiros `imagem-covas`, `imagem-luta`, `imagem-tomado`; peso: `medir_primeiro_uso.py --so covas`.
-- As riscas no capuz do Manto **não são sombra**: ficam iguais com a sombra do sol desligada. Vêm da peça.
+- As riscas no capuz do Manto **não são sombra**: ficam iguais com a sombra do sol desligada e com o desvio da sombra no extremo. Suspeita, por provar: a malha ou a textura da peça.
 
 ## Peso
 - **O que manda é o que chega à placa:** `medir_primeiro_uso.py --so placa` conta no navegador, por quadro, os desenhos, os triângulos e, à parte, as malhas com ossos que a Godot dobra (chamadas que não pintam nada). O contador da Godot, o das fotos do robô, não mostra a passada de profundidade.
