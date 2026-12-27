@@ -13,14 +13,14 @@
     },
     "programador": {
       "inicio": "2026-12-27T10:49:31+00:00",
-      "estado": "em_andamento",
-      "nota": "Hordas de 24 e 40 já no jogo; agora prêmios por bando e inimigos de elite"
+      "estado": "concluido",
+      "nota": "Prêmios por bando, elites com quatro poderes, luz e som das quedas",
+      "fim": "2026-12-27T12:38:45+00:00"
     },
     "combate": {
-      "inicio": "2026-12-27T00:25:38+00:00",
-      "estado": "concluido",
-      "nota": "Hordas provadas: 40 em cena cercando o herói; amostra para jogar na página",
-      "fim": "2026-12-27T01:23:14+00:00"
+      "inicio": "2026-12-27T12:38:45+00:00",
+      "estado": "em_andamento",
+      "nota": "Equilibrando o campo, as elites e a Pá antes de ir ao ar"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T10:49:31+00:00"
+  "atualizado": "2026-12-27T12:38:45+00:00"
 }

@@ -102,3 +102,8 @@ O Relicário (`../../interface/guia.md`) entra já, em paralelo com a etapa 1: a
 - **Meta de 4 alvos por golpe não alcançada** (1,51; 2,11 com 4 ou mais por perto): falta gente, não área. Passa para a etapa 2, medida com 24 e 40.
 - **155% nos níveis 20 e 30 do livro**, com peças que ainda não existem: resolve-se na conta da árvore livre (etapa 3), antes de fazer essas peças.
 - **Teto novo:** 150 desenhos e 250 mil triângulos contados na placa (navegador), não no contador da Godot. Hoje 114 e 242 mil no Moinho: a multidão leve é condição das hordas, não luxo.
+
+## Etapa 2: os três blocos entregues em 2026-12-27
+- Multidão, bandos com papéis, 24 postos, ondas, prêmio por bando, teto por golpe, elites com 4 poderes, luz e som por raridade, câmera de multidão. **Só vai ao ar com as elites depois do equilíbrio** (2,5 mortes por jornada no campo).
+- **Memória de vídeo, teto novo:** mede-se em 844 x 390 a 2 pontos (tela de celular), e não na janela de 320 x 148. Lá a pior luta dá 157 MB; o teto passa a **165 MB** até haver medida num celular real. A Besta do Ossário tem de caber nisto.
+- Textos longos encostam nos enfeites dos botões grandes: acerto pequeno, na próxima vez da Interface.
