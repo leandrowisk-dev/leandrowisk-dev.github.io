@@ -19,9 +19,9 @@
       "fim": "2026-12-25T13:07:59+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-25T16:31:45+00:00",
-      "estado": "correcao",
-      "nota": "Capuz novo desenhado; espera a sua escolha"
+      "inicio": "2026-12-27T13:29:33+00:00",
+      "estado": "em_andamento",
+      "nota": "Capuz novo do Manto: peça final"
     },
     "revisor": {
       "inicio": "2026-12-26T05:33:01+00:00",
@@ -54,6 +54,6 @@
       "fim": "2026-12-26T05:41:16+00:00"
     }
   },
-  "atualizado": "2026-12-27T13:26:41+00:00",
+  "atualizado": "2026-12-27T13:29:33+00:00",
   "rodada": 20
 }

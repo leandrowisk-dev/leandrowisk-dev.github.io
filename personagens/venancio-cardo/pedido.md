@@ -94,3 +94,4 @@
 - 2026-12-27 — `ult_ossuary` **aprovada**: crava o cajado aos 0,40 s, arranca a Besta da terra aos 0,90 s; cancela aos 1,10 s. Tempos e misturas em `animacao.md`.
 - 2026-12-27 — O usuário recusou o capuz do Manto de Finados: "extremamente grande e desproporcional, ridículo". O Modelador redesenha a forma; só vira peça depois de ele ver a imagem.
 - 2026-12-27 — Capuz novo desenhado (`conceitos/manto_capuz.jpg`, antes e depois) e mostrado ao usuário. Só vira peça com o sim dele. Na peça: recuar o capuz de base por baixo para os olhos se verem na câmera do jogo; limpar o pano debaixo do queixo; provar a cabeça a baixar e virar.
+- 2026-12-27 — **Capuz novo APROVADO pelo usuário** ("Sim"). Modelador faz a peça nas duas versões.
