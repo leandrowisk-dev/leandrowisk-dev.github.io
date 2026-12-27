@@ -72,7 +72,7 @@ Corpo em uso tem `dono`. Sinal que é da tela só sai do herói deste aparelho (
 
 ### Classe, arma e gesto
 - Classe nova = um arquivo em `dados/classes/`. `espacos`: quatro, na ordem das teclas; `escondido` = lugar guardado que a tela não mostra; `ultimate` à parte.
-- Habilidade: `faz` é o verbo que o código conhece (`mandar_avancar`, `estalar_lacaio`, `erguer_cortejo`); `por_grau` são os números; `elemento` vazio = osso.
+- Habilidade: `faz` é o verbo que o código conhece (`mandar_avancar`, `estalar_corpo`, `erguer_cortejo`); `por_grau` são os números; `elemento` vazio = osso.
 - **Regra e desenho andam separados.** `animacao`, `ritmo` e `_anim_s` dão o tempo, e são os de sempre. `gesto` é o que se vê no lugar dela:
   `Ator.agir(..., como)` toca o gesto na velocidade que faz o efeito dele cair no mesmo instante. `ator.acao` continua `attack` ou `cast`; o gesto está em `ator.gesto`.
   Gesto novo nunca muda dano, alcance nem ritmo. Precisa do segundo do efeito em `elenco.json` (o importador lê do `animacao.md`).
@@ -106,7 +106,7 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - Uma peça = `{encaixe, familia, poder, raridade, fixa, extras, elemento}`. `familia` dá o nome, o visual e, na arma, o tipo de golpe. O **Poder** (10 a 60) nunca muda o visual.
 - `fixa` e `extras` guardam os números **já arredondados** quando a peça nasce (`Itens.feita`, `Itens.sortear`): são os que valem e os que a tela mostra. Mudar a regra depois não mexe em peça guardada.
 - Linha fixa = `a_cada_10` × Poder ÷ 10. Couro da Cova e Manto de Finados têm as delas em `pecas.json`; as outras usam a do encaixe.
-- Cai qualquer Poder nos 10 abaixo do teto (`quedas.teto_do_poder_por_conquistas`); o prêmio da cidade é certo (`poder_por_ordem`). Poder, família e elemento saem de `_a_parte`: **não gastam o sorteio** da luta.
+- Cai qualquer Poder nos 10 abaixo do teto, que é do **nível do herói e da dificuldade**, e não das cidades (`quedas.poder_por_nivel.<dificuldade>.queda`); o prêmio da cidade é certo (`.premio`). A tabela está no livro (`equipamentos.md`) e `copiar_do_livro.py --conferir` compara as duas. Quantas cidades tomou só decide que armaduras já podem cair. Poder, família e elemento saem de `_a_parte`: **não gastam o sorteio** da luta.
 - `cai: false`: o Tenebrário só existe para quem já o tinha; espera o golpe próprio.
 - Família nova: uma linha em `familias.json`, o `.glb` em `niveis_kit` ou `pinturas` (`elenco.json`) e a importação. `teste_familias.gd` acusa peça que falta e peça que sobra.
 - `Ator.equipar(encaixe, qual)`: `qual` é o nome em `kits/<encaixe>` (`"0"` = roupa de baixo, `"b"` = Do Claustro).
@@ -171,7 +171,12 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `arvore.json` é **gerado**: `python3 projeto/testes/copiar_do_livro.py` copia do livro os nós desta fatia (64) e as seis builds (`na_etapa_2`); `--conferir` acusa diferença. Não editar à mão. O que o jogo diz diferente do livro está no próprio script (`AGORA`).
 - `Heroi.nos` = {id: grau}. `falta_para(id, pode_refazer)` devolve o que falta ("" = pode); `escrever`, `raspar`, `provar`, `levar`, `escrever_build`. Tocar num nó nunca gasta: só `Escrever`. Trocar de Caminho ou de variação e apagar são de graça, em qualquer lugar fora da luta (`Jornada.pode_refazer()`, `regras.json` → `arvore.refaz_apos_s`).
 - `Heroi.caminho()` e `regra_do_caminho()`; `Frade.regra_de(habilidade)` já traz grau, variação e Caminho somados. Quem usa a habilidade lê dali, e nunca de `rpg.json`.
-- Procissão: `luta.gd` ergue sozinha. Pira: `estalar_lacaio` gasta um corpo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
+- **Corpos como munição:** Estalar (`Luta.estalar_corpo`) gasta o corpo que apanha mais gente a até 12 m, sem mana; a Cova antiga puxa gente (`_puxar_para`, sinal `cova_puxou`) e deixa um corpo. Até 15 no chão (`regras.json`, `limites.corpos_no_chao`).
+- **Mira que procura o grupo** (`Frade._mirar_golpe`, `regras.json` → `mira`): nos golpes que saem de longe e nas habilidades de área, cada pessoa a mais que o golpe apanharia vale 1,2 m de distância. De perto, bate no mais perto.
+- **Um impacto por golpe** (`efeitos.gd`): a pausa e o tremor contam uma vez, haja quantos alvos houver.
+- **Grupos cheios** (`Bando.engrossar`, `rpg.json` → `composicao_por_forca._por_grupo.enxame.ate_por_n`): gente fraca a mais num grupo, que reparte o prêmio dos comuns (`premio_vezes`): o ouro, a experiência e as quedas do grupo não mudam. O teto em cena é `Palco.teto_de_vivos()`.
+- **Barra de cambalear:** `Estados.quanto_da_barra()`, desenhada em `barra_do_chefe.gd`.
+- Procissão: `luta.gd` ergue sozinha. Pira: o estouro do `estalar_corpo` é de fogo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
 - Passivas fixas entram na conta (`conta.gd`, parte da árvore); as que mudam com a luta passam por `Comando.do_momento`, todo quadro.
 
 ### Vida, mana, poção e esquiva (`regras.json` → `vida`, `esquiva`, `erguer`; `classes/necromante.json` → `vida`, `recurso`)
@@ -241,6 +246,7 @@ Da 5 para a 6 o nível da peça vira Poder (×10), e nível, `linha` e `tipo` vi
 Da 4 para a 5 o calor vira vida e a brasa vira escudo, com os mesmos números; os extras das peças mudam de nome e a barra ganha o Estilhaço no primeiro espaço (`_de_4_para_5`). Save de verdade: `salvo_v4_nivel_8.json`.
 Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre em branco (`Guardar._de_3_para_4`; a cópia do save antigo fica).
 `{versao, heroi: "h1", herois: {h1: {...}}, mundos: {h1: {regiao, regioes: {vale_do_ermo: {mundo, ...}}}}, ...}`. O herói e o mundo dele são separados; as cidades vencidas estão em `mundo.forcas` (com a força que tinham), e `contas_ganhas` é do herói. `rpg.json`, `salvar.reservado`: o lugar do que ainda vem.
+- Da 10 para a 11 o limite de lacaios passou das cidades para o nível (`rpg.json`, `exercito.conta_no_nivel`): `contas_ganhas` guarda os que o save já tinha a mais, e vale o maior dos dois (`Heroi.contas_a_mais`).
 - v1 e v2 são migrados ao abrir, e o arquivo antigo fica em `mundo-v2.json`. Migração nova: uma função por salto (`_de_5_para_6`), na fila de `Guardar.migrar`.
 - `mundo-anterior.json` é o de instantes antes: estragou o principal, abre esse. O ilegível vira cópia.
 - Save de versão mais nova que o jogo: abre sem gravar por cima. Campo desconhecido volta para o arquivo como veio.
@@ -309,6 +315,7 @@ Da 3 para a 4 os graus e treinos comprados voltam como pontos e a Árvore abre e
 - `robo.gd`: `por_foto` no `robo.json` (desenhos em cada foto); na saída o jogo para antes de calar os sons. Sem isso, um golpe no último quadro dava "resources still in use".
 
 - `ator.gd`: `agir(..., como)`, `ponto(osso)`, `so_malha(nome)`, `falta_para_o_impacto()`. `dados.gd`: `modelo`, `precisar`, `dispensar`.
+- `som.gd`, `AVISOS`: os sons de perigo. Um deles a tocar nunca perde a voz para outro som; com as 12 cheias de avisos, o som comum cala-se. Aviso novo entra nessa lista.
 - `som.gd`: `silencio(segundos)` cala tudo e volta sozinho; `tocar(..., tom)` muda a altura. Servem para todo jogo.
 - `lutador.gd`: `marca_pct()`, o que a marca de um poder soma ao dano recebido. `eventos.gd`: `trevas_*`, `vela_apagou`, `foram_para_o_bau`, `girou`. Só deste jogo.
 - `eventos.gd`, etapa 2b: `sangrou`, `gelo_partiu`, `sopro_saiu`, `vela_cravada`, `vela_atirou`, `vela_tombou`, `chamas_apagadas`, `chao_ardeu`, `fagulhou`, `velas_da_arma`, `tenebrario_soprou`, `recusou_porque`. Só deste jogo.
@@ -498,6 +505,18 @@ Diferenças de uma ou duas mortes em 16 jornadas são acaso; só a do iniciante 
 Covas: o iniciante acerta em 8 de 20.
 
 ## Peso
+- **O que manda é o que chega à placa:** `medir_primeiro_uso.py --so placa` conta no navegador, por quadro, os desenhos, os triângulos e, à parte, as malhas com ossos que a Godot dobra (chamadas que não pintam nada). O contador da Godot, o das fotos do robô, não mostra a passada de profundidade.
+- `project.godot`: `driver/depth_prepass/enable=false`. A passada extra desenhava tudo duas vezes. As fotos com e sem são iguais (42 de 84 ao ponto; nas outras só mudam os lacaios, que se sorteiam a cada abertura).
+- `arte/juntos.gd`: sombras simples e anéis dos corpos vão num desenho só por palco. Forma igual e repetida nova? `Juntos.por(...)`.
+
+  | Na placa, 320 x 148 | Com a passada | Sem a passada |
+  |---|---|---|
+  | Moinho, só o exército | 103 desenhos, 129 mil triângulos | 69 e 66 mil |
+  | Moinho, 14 vivos, 7 lacaios, 15 corpos | 181 e 474 mil | 111 e 241 mil |
+  | Pedralva, os mesmos | 178 e 425 mil | 114 e 219 mil |
+  | Mapa aberto no Moinho | 110 e 5 mil | 110 e 5 mil |
+
+  Com sombras e anéis um a um seriam mais 36 em cada luta cheia. Os 149 "no Moinho" das linhas de baixo eram o mapa aberto, no contador da Godot, e não o lugar.
 - Pior quadro permitido (roteiro `peso`, 7 lacaios de malhas misturadas e 8 inimigos): **96 desenhos, 129 mil triângulos, 125 MB de vídeo**. Com o Venâncio cheio: 120, 204 mil e 155.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.

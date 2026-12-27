@@ -2,10 +2,10 @@
   "_leia": "Numeros do mundo. Distancias em metros, tempos em segundos. Mundo: posicao = (x, 0, -avanco), como em regras.json. n = conquistas feitas. F = forca do lugar. A cidade e sorteada com semente = semente_do_mundo + ordem do lugar, a partir de tipos_de_lugar. fatia = primeira fatia em que entra. aspecto = so aparencia: casas juntas por fileira, recuo da rua, quanto as ruas entortam, pesos de parede e telhado, luz = quantas janelas acesas.",
   "semente_do_mundo": 1348,
   "limites": {
-    "figuras_vivas_e_corpos": 18,
+    "figuras_vivas_e_corpos": 36,
     "lacaios": 7,
-    "inimigos": 8,
-    "corpos": 3,
+    "inimigos": 14,
+    "corpos": 15,
     "desenhos_cenario": 45,
     "triangulos_cenario": 45000,
     "desenhos_interface_e_efeitos": 20,

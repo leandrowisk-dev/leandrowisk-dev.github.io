@@ -30,7 +30,7 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 |---|---|---|
 | Para onde ir | Lugar pequeno: seguro, dá pouco | Lugar grande: escola dura com 3 lacaios, dá o maior salto |
 | O corpo | **Erguer:** 8 de calor, mais exército | **Colher:** 20 ou 12 de calor agora |
-| O lacaio | Guardar: bate, serve de isca e faz o dobre andar | **Estalar:** perde um lacaio, fere todos em volta |
+| O lacaio | Guardar: bate, serve de isca e faz o dobre andar | **Deixar o corpo no chão para o Estalar:** o estouro fere todos em volta |
 | A cidade tomada | **Tributo:** lacaios e itens com o tempo, mas a vila tenta retomar | **Arrancar os nomes:** força na hora e para sempre, mas o mundo endurece 1 |
 | O ponto de nível | Venâncio, exército ou habilidade | |
 | Onde lutar | Puxar o grupo para o chão frio, que cura lacaios e ergue de graça | Avançar rápido, com chão vivo que dá mais calor |
@@ -44,7 +44,7 @@ enquanto a gente que sobra fica mais forte, mais unida e tenta retomar o que per
 4. **Dízimo:** cada inimigo derrubado por lacaio devolve 2 (Combate) de calor. O exército sustenta; colher é socorro.
 5. **Colher rende menos** (35 e 20 viram 20 e 12) e **erguer custa menos** (15 vira 8).
 
-**Contas** (lacaios de pé): 3 no início, +1 por conquista, +1 no nível 4, teto de 7. Cada conta além do teto dá +8% de vida
+**Contas** (lacaios de pé): 3 no nível 1, +1 nos níveis 4, 6, 8 e 10, teto de 7. Quem já tinha mais num save antigo não perde nenhum. Cada conta além do teto dá +8% de vida
 e dano a todos os lacaios. Com a versão leve do Venâncio, o teto sobe para 14.
 
 - **Lacaio de elite:** corpo de capataz ou chefe vira um lacaio 8% maior, com 1,6 vez a vida e 1,4 vez o dano. No máximo 2.
@@ -216,7 +216,7 @@ Subir do nível L pede 45 × L^1,5 de experiência: 45, 127, 234, 360, 503, 661,
 | Habilidade | Nível | Animação | Efeito no grau 1 | Recarga | Paga com |
 |---|---|---|---|---|---|
 | **Toque de avançar** | 2 | `cast` | Exército corre ao ponto mirado (até 10 m), 4 s com +100% de dano (Combate) | 12 s | Nada; exige 1 lacaio |
-| **Estalar ossos** | 3 | `cast` | O lacaio mais perto dos inimigos estoura: 22 de dano em 3 m, tropeçam e são empurrados (Combate) | 10 s (Combate) | Um lacaio, que não deixa corpo |
+| **Estalar ossos** | 3 | `cast` | O corpo que apanha mais gente estoura, a até 12 m: 16, 20 ou 24 de dano em volta | 1,5 s | Um corpo do chão |
 | **Cortejo** | 5 | `summon` | Ergue de uma vez todo corpo a até 7 m; os que passam das contas (até 2, Combate) duram 12 s | 30 s (Combate) | 20 de calor |
 | Vala aberta (fatia 3) | 7 | `summon` | Mãos prendem quem está num círculo de 3 m por 2 s | 18 s | 10 de calor |
 | Mortalha (fatia 3) | 9 | `cast` | Por 3 s, o golpe no Venâncio vai para o lacaio mais perto | 22 s | Lacaios |
@@ -317,7 +317,7 @@ Pedralva primeiro é para quem quer sofrer; o mapa avisa "perigoso", e cada quar
 Pedaços: Casal 3 min; Vilar 5 (três quarteirões); Pedralva 7, em dois pedaços, com marco em cada um dos quatro quarteirões.
 
 ### Teto de peso
-**No máximo 18 figuras: 7 lacaios, 8 inimigos e 3 corpos.** Um corpo que se ergue troca de lugar, e a conta não muda.
+**No máximo 36 figuras: 7 lacaios, 14 inimigos e 15 corpos** (eram 18: 7, 8 e 3). Um corpo que se ergue troca de lugar, e a conta não muda.
 Gente cinzenta parada (até 3 no quadro) só aparece sem luta e conta nas 18.
 
 | No pior quadro | Desenhos | Triângulos |
@@ -353,7 +353,7 @@ Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeir
 | `lacaio.ritmo_ataque` | 1,0 | 1,2 (acerto em 0,53 s) |
 | `lacaio.raio_de_busca`, `coleira`, `perdido_distancia` | 6, 9, 12 | 8, 12, 16 |
 | `corpo.dura_s` | 14 | 18 |
-| `limites` (inimigos, lacaios, corpos, cenário) | 5, 3, 4 e 50 mil | Usar `mundo.json`: 8, 7, 3 e 45 mil |
+| `limites` (inimigos, lacaios, corpos, cenário) | 14, 7, 15 e 45 mil | Os mesmos de `mundo.json` |
 | `kits.*.calor_maximo_extra` | 0 e 20 | Sai: vale `rpg.json` |
 | `bairros.ponte.grupos`, `premio_kit` | da fatia 1 | Fora de uso; zonas e passagens ficam |
 
@@ -371,7 +371,7 @@ Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeir
 2. Os três lugares têm 5, 32 e 78 casas, e a mesma semente gera sempre o mesmo mapa.
 3. O golpe do Venâncio não fere tranqueira; o do lacaio, sim, e ela abre quando a vida acaba.
 4. O dobre não avança sem lacaio no círculo e avança mais rápido com mais lacaios.
-5. Cada conquista dá +1 conta e uma peça à escolha entre 3; com as três feitas e nível 4 ou mais, há 7 lacaios de pé.
+5. Cada conquista dá uma peça à escolha entre 3; o limite de lacaios vem do nível, e no 10 há 7 de pé.
 6. O piloto mediano que só colhe, mesmo usando o ossário, não conquista nenhum lugar; o que mistura cumpre as metas de `defesas.md`, seção 6.
 7. A F de cada conquista é maior que a da anterior nas seis ordens possíveis.
 8. Tomar um quarteirão muda a cor do chão e das janelas dele; tomar os três muda o céu.
@@ -380,7 +380,7 @@ Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeir
 11. As três habilidades funcionam no toque, têm recarga visível e são recusadas sem gasto quando falta lacaio, corpo ou calor.
 12. Vestir peças dos kits 1, 2 e 3 misturadas muda o modelo e os números, e a mudança continua depois de fechar e abrir.
 13. Morrer tira o exército e devolve o controle no último marco em menos de 2 s, com itens, nível e quarteirões tomados.
-14. Com 7 lacaios, 8 inimigos e 3 corpos na praça de Pedralva, o quadro fica em até 150 desenhos e 250 mil triângulos, e a página em até 50 MB.
+14. Com 7 lacaios, 14 inimigos e 15 corpos na praça de Pedralva, o quadro fica em até 150 desenhos e 250 mil triângulos, e a página em até 50 MB.
 
 ## 14. Encomendas ao Estúdio de Personagens, por prioridade
 

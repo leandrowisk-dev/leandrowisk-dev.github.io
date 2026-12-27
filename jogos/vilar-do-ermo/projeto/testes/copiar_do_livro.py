@@ -18,7 +18,7 @@ LIVRO = DADOS.parents[1] / "livro/dados"
 AGORA = {
     "fogueira": {"passos": ["Derrube o primeiro", "Estale o corpo no meio dos outros", "Sem corpo? Abra uma Cova", "Bata para encher a mana e repita"]},
     "fila_gelada": {"resumo": "O exército volta depressa, e o frio atrasa quem ele cerca.",
-                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Estale um lacaio para prender o resto"],
+                    "passos": ["Ande atrás da fila: ela se refaz depressa", "Bata com o frio para atrasar o grupo", "Mande avançar: a Carga bate em dobro", "Estale um corpo para prender o resto"],
                     "fraco": "Sem lacaios, a mana seca. Cuidado com a Rezadeira."},
     "oficio": {"passos": ["A Vela vai com o lacaio mais forte e acende o grupo", "Bata em todos: cada golpe acende uma vela", "Com três ou quatro a arder, Apague", "Quem se apaga acende o vizinho: recomece"]},
 }
@@ -183,6 +183,9 @@ if not alvo_ouro.exists() or alvo_ouro.read_text() != texto_ouro:
     erros.append("ouro.json não é a cópia do livro")
 
 
+rpg = json.loads((DADOS / "rpg.json").read_text())["quedas"]["poder_por_nivel"]
+if sem_leia(rpg) != ler("comum/jogo/pecas.json")["poder"]["por_nivel"]:
+    erros.append("rpg.json, poder_por_nivel: diferente do livro (pecas.json, poder)")
 if not alvo_poderes.exists() or alvo_poderes.read_text() != texto_poderes:
     erros.append("poderes.json não é a cópia do livro")
 
