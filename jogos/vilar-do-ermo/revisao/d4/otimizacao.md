@@ -8,7 +8,7 @@ Multidão com poses assadas (MultiMesh), sombras e anéis num desenho só, golpe
 ## Falta, por ordem de ganho
 1. **Resolução do mundo que se ajusta sozinha.** Não existe no projeto. O mundo 3D passa a 100, 85 ou 70% da tela quando o celular aperta; botões e letras ficam sempre nítidos. Deve ser o primeiro degrau do ritmo automático, **antes** de tirar inimigos. Confirmar primeiro que `scaling_3d_scale` funciona no nosso modo na web, com foto em zoom. Pequeno.
 2. **Imagens comprimidas dentro da placa.** Hoje vão em webp com perda e abrem sem compressão: são a maior parte da memória de vídeo. ETC2, ASTC ou Basis Universal gastam uma fração, mas podem engordar a página. Provar com duas imagens (um corpo e um chão) os três pesos: página, vídeo e tempo de abrir. Médio.
-3. **Pensar menos vezes.** Quem está longe ou à espera decide 10 a 15 vezes por segundo, em dias alternados com os outros; golpe, aviso e movimento à vista continuam em todos os passos. Hoje são 2,4 ms por passo com 40 vivos no computador, e mais no celular. Médio.
+3. **Pensar menos vezes.** Quem está longe ou à espera decide 10 a 15 vezes por segundo, em vezes alternadas com os outros; golpe, aviso e movimento à vista continuam em todos os passos. Hoje são 2,4 ms por passo com 40 vivos no computador, e mais no celular. Médio.
 4. **Regiões à parte** (já planeado em `tecnica.md`). Antes da segunda região. Grande.
 
 ## Não vale a pena agora
