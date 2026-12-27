@@ -173,6 +173,7 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - `Heroi.caminho()` e `regra_do_caminho()`; `Frade.regra_de(habilidade)` já traz grau, variação e Caminho somados. Quem usa a habilidade lê dali, e nunca de `rpg.json`.
 - **Corpos como munição:** Estalar (`Luta.estalar_corpo`) gasta o corpo que apanha mais gente a até 12 m, sem mana; a Cova antiga puxa gente (`_puxar_para`, sinal `cova_puxou`) e deixa um corpo. Até 15 no chão (`regras.json`, `limites.corpos_no_chao`).
 - **Mira que procura o grupo** (`Frade._mirar_golpe`, `regras.json` → `mira`): nos golpes que saem de longe e nas habilidades de área, cada pessoa a mais que o golpe apanharia vale 1,2 m de distância. De perto, bate no mais perto.
+- **Alvos por golpe, medidos com o piloto** (`medir_jornada.py`, 16 jornadas CVP; "em grupo" = 4 ou mais a até 8 m). Normal: 1,43 → 1,51, em grupo 2,03 → 2,11; o golpe do Cajado 1,31 → 1,50, em grupo 1,76 → 2,28. Difícil: 1,41 → 1,52. A meta de 4 não se alcança com grupos de 8: em média há 2,4 pessoas a até 8 m quando ele bate. Pede as hordas.
 - **Um impacto por golpe** (`efeitos.gd`): a pausa e o tremor contam uma vez, haja quantos alvos houver.
 - **Grupos cheios** (`Bando.engrossar`, `rpg.json` → `composicao_por_forca._por_grupo.enxame.ate_por_n`): gente fraca a mais num grupo, que reparte o prêmio dos comuns (`premio_vezes`): o ouro, a experiência e as quedas do grupo não mudam. O teto em cena é `Palco.teto_de_vivos()`.
 - **Barra de cambalear:** `Estados.quanto_da_barra()`, desenhada em `barra_do_chefe.gd`.

@@ -19,7 +19,7 @@
 | 1ª | **Último pavio** | ataque | Apagar 4 ou mais de uma vez devolve 30 a 50% da recarga |
 | 1ª | **Cera nova** | ataque | Depois de apagar as sete, o Tenebrário recomeça com 2 a 3 velas acesas |
 | 1ª | **Terceira badalada** | ataque | O último golpe da sequência gira em volta toda: 130 a 160% do dano. Com Mão Fria, três lâminas em leque |
-| 1ª | **Osso que volta** | defesa | O lacaio estalado se ergue de novo em 5 a 3 s, uma vez a cada 10 s |
+| 1ª | **Osso que volta** | defesa | O corpo estalado se ergue 5 a 3 s depois, uma vez a cada 10 s |
 | 1ª | **Fila sem fim** | defesa | Cada queda tira 0,8 a 1,3 s da recarga do Cortejo |
 | 1ª | **Vento de volta** | defesa | O Sopro puxa 1,5 a 2 m para ele, além de dar Lentidão |
 | 1ª | **Dois de uma vez** | defesa | Quando um corpo se ergue, o segundo a até 3 m ergue-se junto, com 50 a 80% da vida |
@@ -138,40 +138,44 @@ Em pausa, com o ouro e o Ferro no canto, como as outras do pátio.
 ## Conta: as builds e o que quebra
 Seis builds jogam-se nesta etapa, todas com o Ofício, a única Ultimate que há. **É conta; quem confirma é o piloto.** 100% é o meio das seis, vestidas com o melhor.
 <!-- BUILDS2 -->
-| Build | Vilar tomada | Vale tomado | Três horas depois | Num só, em cinco (no fim) | Aguenta (no fim) | Arma e poderes que a servem no fim |
-|---|---|---|---|---|---|---|
-| Fogueira | 100% | 91% | 91% | 83%, 99% | 99% | Voz do Abismo; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
-| Lâmina de gelo | 99% | 99% | 101% | 95%, 106% | 107% | Duas Penas; Lâmina larga, Terceira badalada, Vento de volta, Estouro em cadeia, Passo de claustro, Ferro preso |
-| Fila gelada | 99% | 101% | 105% | 110%, 100% | 101% | Báculo do Abade; Lâmina larga, Mão que marca, Ordem que rende, Estouro em cadeia, Cinza quente, Fila sem fim |
-| Ossada | 96% | 97% | 101% | 105%, 98% | 98% | Cajado da Campainha; Estouro em cadeia, Lâmina larga, Ferro preso, Mão que marca, Ordem que rende, Cinza quente |
-| Coveiro | 101% | 111% | 107% | 115%, 100% | 113% | Pá de Coveiro; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
-| Ofício de trevas | 102% | 107% | 101% | 90%, 112% | 94% | Tenebrário de Finados; Brasa funda, Cera nova, Terra faminta, Terceira badalada, Ferro preso, Passo de claustro |
+| Build | Casal tomado | Vilar tomada | Vale tomado | Três horas depois | Num só, em cinco (no fim) | Aguenta (no fim) | Arma e poderes que a servem no fim |
+|---|---|---|---|---|---|---|---|
+| Fogueira | 102% | 100% | 97% | 99% | 91%, 107% | 98% | Voz do Abismo; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Lâmina de gelo | 96% | 101% | 100% | 104% | 94%, 114% | 106% | Duas Penas; Estouro em cadeia, Lâmina larga, Vento de volta, Terceira badalada, Passo de claustro, Ferro preso |
+| Fila gelada | 98% | 103% | 99% | 104% | 111%, 97% | 102% | Báculo do Abade; Lâmina larga, Mão que marca, Ordem que rende, Estouro em cadeia, Ferro preso, Passo de claustro |
+| Ossada | 100% | 101% | 98% | 102% | 106%, 98% | 98% | Cajado da Campainha; Estouro em cadeia, Lâmina larga, Passo de claustro, Mão que marca, Ferro preso, Ordem que rende |
+| Coveiro | 109% | 104% | 106% | 109% | 116%, 102% | 112% | Pá de Coveiro; Terceira badalada, Brasa funda, Passo de claustro, Estouro em cadeia, Ferro preso, Terra faminta |
+| Ofício de trevas | 99% | 85% | 95% | 91% | 85%, 96% | 94% | Tenebrário de Finados; Estouro em cadeia, Cera nova, Terra faminta, Terceira badalada, Ferro preso, Passo de claustro |
 <!-- FIM BUILDS2 -->
 
 <!-- PIOR2 -->
 | Ponto do jogo | O que se procurou | Pior achada | Contra a melhor das seis | Menos dano, com Guarda | Cura / perda: sem poção, com poção | Passa? |
 |---|---|---|---|---|---|---|
-| Vilar tomada | Dano num só | Mão Fria, Vela posta, Apagar, Toque de avançar, Cortejo; Pá de Coveiro de fogo; À frente deles, Ferro preso, Terceira badalada | 112% | 22% | 0%, 12% | sim |
-| Vilar tomada | Dano em cinco | Pira, Sopro frio, Cova antiga, Estalar ossos, Vela posta; Tenebrário de Finados de fogo; Cera nova, Ferro preso, Estouro em cadeia | 116% | 10% | 0%, 10% | sim |
-| Vilar tomada | Ficar de pé | Mão Fria, Toque de avançar, Cortejo, Apagar, Estilhaço de osso; Pá de Coveiro; Ninguém cai sozinho, Chamado longo, Terceira badalada | 108% | 24% | 14%, 30% | sim |
-| Vilar tomada | Dano e defesa ao mesmo tempo | Pira, Vela posta, Sopro frio, Cova antiga, Estalar ossos; Pá de Coveiro de fogo; Estouro em cadeia, Ferro preso, Terceira badalada | 114% | 25% | 13%, 28% | sim |
-| Vale tomado | Dano num só | Pira, Toque de avançar, Estalar ossos, Estilhaço de osso, Apagar; Pá de Coveiro de fogo; Mão que marca, Ferro preso, Terceira badalada, Brasa funda | 111% | 25% | 0%, 10% | sim |
-| Vale tomado | Dano em cinco | Pira, Estilhaço de osso, Apagar, Sopro frio, Estalar ossos; Tenebrário de Finados de fogo; Cera nova, Passo de claustro, Terceira badalada, Estouro em cadeia | 134% | 14% | 0%, 10% | sim |
-| Vale tomado | Ficar de pé | Mão Fria, Estalar ossos, Toque de avançar, Sopro frio, Cortejo; Pá de Coveiro; Ninguém cai sozinho, Passo de claustro, Terceira badalada, Estouro em cadeia | 116% | 31% | 16%, 35% | sim |
-| Vale tomado | Dano e defesa ao mesmo tempo | Pira, Sopro frio, Estilhaço de osso, Apagar, Estalar ossos; Pá de Coveiro de fogo; Estouro em cadeia, Passo de claustro, Brasa funda, Terceira badalada | 121% | 30% | 14%, 31% | sim |
-| Três horas depois | Dano num só | Pira, Estilhaço de osso, Estalar ossos, Apagar, Toque de avançar; Pá de Coveiro de fogo; Terceira badalada, Passo de claustro, Brasa funda, Mão que marca, Ferro preso, Terra faminta | 113% | 24% | 0%, 12% | sim |
-| Três horas depois | Dano em cinco | Pira, Estalar ossos, Sopro frio, Estilhaço de osso, Apagar; Tenebrário de Finados de fogo; Brasa funda, Passo de claustro, Estouro em cadeia, Cera nova, Ferro preso, Vento de volta | 141% | 16% | 0%, 10% | sim |
-| Três horas depois | Ficar de pé | Mão Fria, Cortejo, Toque de avançar, Estalar ossos, Estilhaço de osso; Pá de Coveiro; Terceira badalada, Terra faminta, Ninguém cai sozinho, À frente deles, Passo de claustro, Fila sem fim | 120% | 31% | 17%, 39% | sim |
-| Três horas depois | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso, Sopro frio, Estalar ossos, Apagar; Pá de Coveiro de fogo; Brasa funda, Passo de claustro, Estouro em cadeia, Ninguém cai sozinho, Ferro preso, Vento de volta | 123% | 30% | 14%, 31% | sim |
+| Casal tomado | Dano num só | Mão Fria, Toque de avançar, Cova antiga, Estilhaço de osso, Estalar ossos; Pá de Coveiro de fogo; Mão que marca | 103% | 20% | 0%, 12% | sim |
+| Casal tomado | Dano em cinco | Pira, Estalar ossos, Vela posta, Estilhaço de osso, Cova antiga; Voz do Abismo; Estouro em cadeia | 101% | 11% | 0%, 10% | sim |
+| Casal tomado | Ficar de pé | Pira, Cova antiga, Apagar, Estilhaço de osso, Toque de avançar; Pá de Coveiro; Ninguém cai sozinho | 100% | 23% | 14%, 30% | sim |
+| Casal tomado | Dano e defesa ao mesmo tempo | Pira, Estilhaço de osso, Cova antiga, Sopro frio, Estalar ossos; Pá de Coveiro; Estouro em cadeia | 100% | 23% | 13%, 29% | sim |
+| Vilar tomada | Dano num só | Mão Fria, Estalar ossos, Cortejo, Toque de avançar, Apagar; Pá de Coveiro de fogo; Terceira badalada, Cinza quente, Mão que marca | 108% | 24% | 0%, 12% | sim |
+| Vilar tomada | Dano em cinco | Pira, Apagar, Estilhaço de osso, Sopro frio, Estalar ossos; Voz do Abismo de frio; Estouro em cadeia, Passo de claustro, Brasa funda | 115% | 12% | 0%, 11% | sim |
+| Vilar tomada | Ficar de pé | Mão Fria, Apagar, Cortejo, Vela posta, Toque de avançar; Pá de Coveiro; Ninguém cai sozinho, Terra faminta, À frente deles | 109% | 27% | 15%, 33% | sim |
+| Vilar tomada | Dano e defesa ao mesmo tempo | Pira, Estalar ossos, Apagar, Toque de avançar, Sopro frio; Pá de Coveiro; Estouro em cadeia, Passo de claustro, Brasa funda | 110% | 27% | 14%, 30% | sim |
+| Vale tomado | Dano num só | Mão Fria, Estilhaço de osso, Toque de avançar, Apagar, Estalar ossos; Pá de Coveiro de fogo; Terceira badalada, Cinza quente, Mão que marca, Brasa funda | 109% | 25% | 0%, 11% | sim |
+| Vale tomado | Dano em cinco | Pira, Estalar ossos, Sopro frio, Vela posta, Cova antiga; Voz do Abismo de frio; Terceira badalada, Passo de claustro, Estouro em cadeia, Brasa funda | 126% | 14% | 0%, 9% | sim |
+| Vale tomado | Ficar de pé | Mão Fria, Sopro frio, Toque de avançar, Estilhaço de osso, Cortejo; Pá de Coveiro; Ninguém cai sozinho, Passo de claustro, À frente deles, Terceira badalada | 114% | 29% | 15%, 33% | sim |
+| Vale tomado | Dano e defesa ao mesmo tempo | Pira, Estalar ossos, Sopro frio, Estilhaço de osso, Toque de avançar; Pá de Coveiro; Estouro em cadeia, Passo de claustro, Terceira badalada, Brasa funda | 113% | 30% | 14%, 29% | sim |
+| Três horas depois | Dano num só | Mão Fria, Cortejo, Estalar ossos, Estilhaço de osso, Toque de avançar; Pá de Coveiro de fogo; Mão que marca, Cinza quente, Brasa funda, Terceira badalada, Ferro preso, Dois de uma vez | 107% | 25% | 0%, 11% | sim |
+| Três horas depois | Dano em cinco | Pira, Estalar ossos, Estilhaço de osso, Sopro frio, Cova antiga; Voz do Abismo de frio; Estouro em cadeia, Vento de volta, Terceira badalada, Brasa funda, Passo de claustro, Ferro preso | 126% | 14% | 0%, 10% | sim |
+| Três horas depois | Ficar de pé | Mão Fria, Estalar ossos, Estilhaço de osso, Cortejo, Toque de avançar; Pá de Coveiro de frio; À frente deles, Ordem que rende, Ninguém cai sozinho, Estouro em cadeia, Chamado longo, Passo de claustro | 121% | 30% | 18%, 39% | sim |
+| Três horas depois | Dano e defesa ao mesmo tempo | Pira, Sopro frio, Estalar ossos, Estilhaço de osso, Cova antiga; Pá de Coveiro de frio; Brasa funda, Passo de claustro, Estouro em cadeia, Ninguém cai sozinho, Ferro preso, Vento de volta | 116% | 31% | 14%, 32% | sim |
 
 Quanto a pior combinação perde quando se tira cada coisa:
 
 | No fim da etapa | Tudo | Sem a Ultimate | Sem lendários |
 |---|---|---|---|
-| Dano num só | 100% | 87% | 90% |
-| Dano em cinco | 100% | 100% | 83% |
-| Ficar de pé | 100% | 103% | 98% |
-| Dano e defesa ao mesmo tempo | 100% | 101% | 92% |
+| Dano num só | 100% | 90% | 89% |
+| Dano em cinco | 100% | 99% | 82% |
+| Ficar de pé | 100% | 103% | 99% |
+| Dano e defesa ao mesmo tempo | 100% | 100% | 90% |
 <!-- FIM PIOR2 -->
 
 **O que mudou desde a B3.** A pior passa a melhor build em **41%**; na B3 passava em 8%, e o teto é 50%.

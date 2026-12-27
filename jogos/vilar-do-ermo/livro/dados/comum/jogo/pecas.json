@@ -43,6 +43,6 @@
 },
 "poder_da_conquista": {"etapa": "2", "ver": "lendarios.json, cidade"},
 "linhas_maximo": 6,
-"poder": {"_leia": "era nivel 1 a 6. O visual nunca muda com o Poder", "de": 10, "ate": 60, "teto": {"normal": 30, "tormento_1_2": 40, "tormento_3_4": 50, "tormento_5_6": 60}, "cai_ate_abaixo_do_teto": 10, "no_normal_sobe_com": "cada cidade tomada"},
+"poder": {"_leia": "era nivel 1 a 6. O visual nunca muda com o Poder", "de": 10, "ate": 60, "teto": {"normal": 30, "tormento_1_2": 40, "tormento_3_4": 50, "tormento_5_6": 60}, "cai_ate_abaixo_do_teto": 10, "no_normal_sobe_com": "o nivel do heroi", "por_nivel": {"normal": {"queda": [[1, 10], [3, 20], [6, 25], [8, 30]], "premio": [[1, 10], [6, 20], [8, 30]]}, "dificil": {"queda": [[1, 10], [3, 20], [6, 25], [9, 30]], "premio": [[1, 10], [6, 20], [9, 30]]}}},
 "ferreiro": {"_leia": "preços, Ferro, melhorias, bolsa e baú estão em ouro.json; Gravar e o Livro de poderes, em lendarios.json"}
 }

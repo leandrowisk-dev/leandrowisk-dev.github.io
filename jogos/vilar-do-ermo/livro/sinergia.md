@@ -26,7 +26,7 @@
 | **Fraqueza** | Drenar, Cinza nos olhos | Ceifa geral, Pá (arma), Grimório dos gritos (arma) |
 | **Vulnerável** | Alcunha, Varinha (arma), Alcunha dobrada (poder) | Dia de ira, Cajado (arma), Ferro preso (poder) |
 | **Corpo no chão** | Cova antiga, Vala comum, Pá (arma), Maré (poder) | Cortejo, Estalar ossos, De cova a cova, Vala comum, Ossário de pé, Candeia (arma), Dois de uma vez (poder), Terra faminta (poder), Pão repartido (poder), Pavio curto (poder), Terra solta (poder) |
-| **Lacaio de pé** | Cortejo, Alcunha, Cabido, Ossário de pé, Cova funda (poder) | Toque de avançar, Mandador, Ceifa geral, Estalar ossos, Mortalha, Cabido, Ossário de pé, Grimório (arma), Mão que marca (poder), Cinza quente (poder), Braço emprestado (poder) |
+| **Lacaio de pé** | Cortejo, Alcunha, Cabido, Ossário de pé, Cova funda (poder) | Toque de avançar, Mandador, Ceifa geral, Mortalha, Cabido, Ossário de pé, Grimório (arma), Mão que marca (poder), Cinza quente (poder), Braço emprestado (poder) |
 | **Molhado** | Água parada (poder) | Sopro frio, Corrente do livro, Noite branca, Dia de ira |
 <!-- FIM LIGA -->
 

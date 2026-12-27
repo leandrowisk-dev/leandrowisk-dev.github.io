@@ -20,7 +20,17 @@
    **Na B1b** o Lendário já cai, com 3 linhas da metade de cima da faixa, e ainda sem poder. **Da etapa 2 em diante** cai já com o dele, e os guardados aceitam um, no Ferreiro. Único, só da etapa 3 em diante.
 5. **Linha fixa:** vem da família. Valor a cada 10 de Poder, vezes a sorte de 0,90 a 1,10.
 6. **Linhas sorteadas:** `faixa × (0,6 + 0,02 × Poder)`, e a tela mostra a faixa. Nenhuma se repete na mesma peça. Quais saem em cada encaixe, e o número de cada Poder: [atributos](atributos.md).
-7. **Até onde vai o Poder:** Normal, 30; Tormento 1 e 2, 40; 3 e 4, 50; 5 e 6, 60. Cai qualquer número nos 10 abaixo do teto. No Normal começa em 10 e sobe com cada cidade.
+7. **Até onde vai o Poder:** Normal, 30; Tormento 1 e 2, 40; 3 e 4, 50; 5 e 6, 60. Cai qualquer número nos 10 abaixo do teto. No Normal sobe com o **nível do herói**, e não com as cidades: é o que ele sabe fazer que manda, faça que caminho fizer.
+
+   | Nível a que chega | Normal e Fácil: o que cai, baús e Aldara | Normal e Fácil: prêmio de cidade | Difícil: o que cai, baús e Aldara | Difícil: prêmio de cidade |
+   |---|---|---|---|---|
+   | 1 | até 10 | 10 | até 10 | 10 |
+   | 3 | até 20 | 10 | até 20 | 10 |
+   | 6 | até 25 | 20 | até 25 | 20 |
+   | 8 | até 30 | 30 | até 25 | 20 |
+   | 9 | até 30 | 30 | até 30 | 30 |
+
+   No Difícil o nível sobe mais depressa: na última cidade ele tem 9, e não 8. Os níveis saíram do piloto: na jornada Casal, Vilar, Pedralva, são os que ele tem ao tomar cada uma, e por isso 10, 20 e 30 chegam no mesmo momento de antes.
 8. **Poder lendário:** muda uma habilidade, um tipo de arma ou uma regra; nunca é só número. Uns vão em **peça de ataque** (arma, cabeça, braços), outros em **peça de defesa** (peito, pernas, pés). O mesmo duas vezes não soma. Ao desmanchar, fica guardado no Livro de poderes.
 9. **Essência** de frio, de fogo, de raio ou de podridão: poderes lendários como os outros, que trocam o elemento de uma habilidade ou dos que ele ergue. Vão em qualquer encaixe.
 10. **Peça única:** tem nome, história e forma própria. **Só uma vestida.** Não se copia. As 6 primeiras ganham modelo; as outras onze ficam no papel.

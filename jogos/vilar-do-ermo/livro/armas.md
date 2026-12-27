@@ -50,7 +50,7 @@
 <!-- TIPOS -->
 | Classe | Tipo | Golpe | Na mão | Alcance, alvos, ciclo | Mana por golpe | Produz | Aproveita | Com Mão Fria | Pega | Leva |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Cajado | **Cajado** | Atira uma bola a até 7 m, que rebenta em 1,6 m: 1,25 no centro e dois terços em volta, em até 5. A quem chega a 1,6 m, o cabo empurra: 0,6, uma vez a cada 3 s, sem gerar mana | Escolher onde a bola rebenta, e não deixar que cheguem | 7 m, 5, 1 s | 9 | – | Vulnerável | A lâmina de geada substitui a bola: 6 m, atravessa 3 | Comprida numa mão | 1 |
+| Cajado | **Cajado** | Atira uma bola a até 7 m, que rebenta em 2,1 m: 1,25 no centro e quatro quintos disso em volta, em até 5: o mais fraco cai. A quem chega a 1,6 m, o cabo empurra: 0,6, uma vez a cada 3 s, sem gerar mana | Escolher onde a bola rebenta, e não deixar que cheguem | 7 m, 5, 1 s | 9 | – | Vulnerável | A lâmina de geada substitui a bola: 6 m, atravessa 3 | Comprida numa mão | 1 |
 | Cajado | **Pá** | Pancada numa pessoa, 40% nas 2 ao lado. A segunda na mesma pessoa dá Atordoamento. A cada 6 acertos, desenterra um corpo | Lento e certeiro: escolher um, derrubá-lo, e a pá traz o corpo | 1,8 m, 3, 0,85 s | 9 | Atordoamento, Corpo no chão | Congelamento, Fraqueza | Uma fenda de gelo de 5 m, em linha, que para no primeiro | Comprida numa mão | 1 |
 | Cajado | **Tenebrário** | Fagulhas em leque curto, sempre de fogo se a arma não tem outro elemento. Cada golpe que acerta acende uma das 7 velas; com as 7, o golpe seguinte apaga-as: 2 vezes a 3 m | Contar até sete e escolher onde soltar | 3,5 m, 4, 0,55 s | 5 | Queimadura | Veneno | As sete velas apagam-se num sopro gelado em frente, de 6 m | Comprida numa mão | 2 |
 | Varinha | **Varinha** | Tiros rápidos de osso, numa pessoa só. O 4º é mais forte, atravessa até 3 em linha e deixa-os Vulneráveis. +10% de chance de crítico | Ficar longe, alinhar o 4º tiro e não parar de atirar | 7 m, 3, 0,35 s | 3 | Vulnerável | Sangramento | Tiros de gelo; o 4º atravessa a fila toda, até 7 m | Livro, orbe ou varinha | 5 |
@@ -93,7 +93,7 @@
 | **Voz do Abismo** | Cajado | +12% dano das habilidades | Metal negro e cristal violeta | 1 |
 | **Vara de Cinza** | Cajado | +7% dano, +2,5% menos recarga | Madeira clara queimada, à espera da pintura escolhida | 2 |
 | **Pá de Coveiro** | Pá | +12% dano | – | 1 |
-| **Tenebrário de Finados** | Tenebrário | +12% dano das habilidades | – | 2 |
+| **Tenebrário de Finados** | Tenebrário | +7% dano das habilidades | – | 2 |
 | **Osso Torcido** | Varinha | +8% dano | Osso torcido e cristal verde-água | 5 |
 | **Varinha de Prata** | Varinha | +8% dano das habilidades | – | 5 |
 | **Varinha de Garra** | Varinha de três pontas | +8% dano | – | 8 |
