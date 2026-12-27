@@ -26,6 +26,7 @@
   {"espera": 0.8, "foto": "8-a-carregar"},
   {"conferir": "ultimate_falta", "igual": 59},
   {"tocar": "Bolsa"},
+  {"espera": 0.4, "tocar": "Habilidades"},
   {"espera": 0.5, "tocar": "Aba Brasa"},
   {"espera": 0.3, "foto": "9-brasa"},
   {"tocar": "Nó Ofício de trevas"},
