@@ -25,7 +25,7 @@ Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
 2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Só versões mais leves dos modelos que a prova do jogo mostrar estragados; esperar a lista.
 3. **Cavaleiro da Morte:** só conceito, uma prancha do personagem e depois as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). Modelo só com a aprovação do usuário.
 
-**Parado, sem data, tudo guardado:** cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, armaduras a mais; Rolo, Candeia, Relicário (a confirmar); `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`; as outras quatro classes; retoques e ações de trabalho.
+**Parado, sem data, tudo guardado:** cão, ovelha, javali; Foice de corrente, Grimório dos gritos, Varinha de três pontas, peças soltas, únicos, armaduras a mais; Rolo, Candeia, Relicário; `ult_chapter`, `ult_grave`, `ult_wrath`, `sink`; as outras quatro classes; retoques e ações de trabalho.
 **Saiu do jogo:** Mécia (modelo e pintura guardados, sem animação); `yield`, `yield-loop` e `block-loop`.
 **Cancelado:** pinturas de nível 2 a 6 e as ações `clap_*` e `attack_light_*`.
 
