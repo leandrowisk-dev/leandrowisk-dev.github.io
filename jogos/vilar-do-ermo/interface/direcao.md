@@ -31,7 +31,7 @@ Iguais nas três, e nenhum depende só da cor.
 | Estado | O que se vê |
 |---|---|
 | Pronto | Desenho aceso |
-| Carregando | Desenho cinza, sombra que gira, segundos no meio |
+| Carregando | Desenho cinza, sombra que gira, segundos no pé do botão |
 | Falta mana | Desenho cinza e gota riscada |
 | Suprema pronta | Aro só dela, velas acesas, luz em volta |
 | Tocado | Encolhe um pouco e clareia |
@@ -67,7 +67,7 @@ Segui o estudo em `revisao/d4/4-tela-gente-e-tempo.md` e `mapa.md`.
 **Onde discordo do estudo**
 - **Vida no alto à esquerda:** pus embaixo ao meio. É a estrutura que o usuário pediu, e está mais perto do olhar e da poção. O dedo não tapa ali.
 - **Abas na esquerda:** pus no topo, como no Diablo 4. À esquerda tiravam largura do herói.
-- **Letra mínima 24 na leitura:** os números têm 24 ou mais, o poder tem 23, os rótulos curtos 20. Com "Letra maior", o cartão da vestida fecha e o novo ocupa o lugar dele.
+- **Letra mínima 24 na leitura:** os números têm 24 ou mais, o poder tem 24, os rótulos curtos 20. Com "Letra maior", o cartão da vestida fecha e o novo ocupa o lugar dele.
 
 **Alvos na luta:** 10, e 11 com o "Usar". Atacar 156 px, Suprema 112, Esquiva 100, os outros 94, com 12 px entre eles. "Usar" aparece por cima dos lacaios, só quando há o quê.
 
@@ -104,12 +104,10 @@ O mapa mostra fortaleza (por vencer ou vencida), ponto de viagem, masmorra e eve
 | Desmanchar todos os comuns, no Rui | 3 com a confirmação |
 | Voltar à luta | 1 |
 
-## Ainda fraco
-- A foto tem 7 inimigos. Falta provar a tela com 40, e no celular de 1280 × 592, que é mais baixo.
-- Avançar some um pouco enquanto carrega.
-- O chefe da foto é só nome e barra: o Cepo não está em cena.
-- Falta desenhar Habilidades, Mapa, Missões, lojas e Prêmio no estilo escolhido.
-- Nada foi visto num celular de verdade.
+## Depois da escolha
+- O Relicário está em [`guia.md`](guia.md), com todas as telas em `telas/c-*.jpg` e as peças em `pecas/`.
+- **Resolvido:** Avançar lê-se enquanto carrega; o poder tem letra 24; as telas que faltavam existem; a luta foi vista com 23 e 39 inimigos de pé e em 1280 × 592.
+- **Continua por ver:** celular de verdade, e o chefe em cena com a barra dele.
 
 ## Origem e licenças
 - **Letras:** Google Fonts, licença OFL 1.1, em `letras/`, com o texto de cada licença.

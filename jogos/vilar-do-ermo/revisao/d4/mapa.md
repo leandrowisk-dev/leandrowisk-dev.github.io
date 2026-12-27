@@ -91,3 +91,6 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 4. **Peça, experiência e ouro pagos por bando.** Teto por golpe para mana, roubo de vida e efeitos ao abater.
 5. **Impacto por golpe** corrige a etapa 1: a pausa só soma quando os acertos chegam em fila (bola que atravessa, onda, brasa).
 6. Antes de fechar a etapa 2: comuns com a sombra das casas, seta e pedra em voo, estados (gelo, brasa) e a luta no centro da tela.
+
+## Telas adiantadas, decidido pelo Diretor em 2026-12-27
+O Relicário (`../../interface/guia.md`) entra já, em paralelo com a etapa 1: a roupa nova e a organização em abas com os dados de hoje. A árvore livre continua na etapa 3 e recebe a tela dela pronta. Avisos do designer que valem: aro do herói visto por cima de quem o tapa; aro laranja só em elite e chefe; em 1280 × 592 o herói um pouco acima do meio; sinal na borda quando alguém prepara golpe atrás dos botões; cada tela carrega ao abrir e solta ao fechar.

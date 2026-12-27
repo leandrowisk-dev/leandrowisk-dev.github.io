@@ -144,5 +144,51 @@
    "nome": "A maior parte dos eventos planejados espera.",
    "texto": "Poucos e bons agora; os outros viram variações deles."
   }
- ]
+ ],
+ "telas": {
+  "titulo": "As telas novas: Relicário",
+  "texto": "São desenhos sobre fotos do jogo, com números de exemplo. A construção no jogo começou.",
+  "imagens": [
+   {
+    "nome": "Luta com 40 inimigos",
+    "arquivo": "c-horda-40.jpg"
+   },
+   {
+    "nome": "Habilidades",
+    "arquivo": "c-habilidades.jpg"
+   },
+   {
+    "nome": "Herói e bolsa",
+    "arquivo": "c-bolsa.jpg"
+   },
+   {
+    "nome": "Mapa",
+    "arquivo": "c-mapa.jpg"
+   },
+   {
+    "nome": "Missões",
+    "arquivo": "c-missoes.jpg"
+   },
+   {
+    "nome": "Ferreiro",
+    "arquivo": "c-ferreiro.jpg"
+   },
+   {
+    "nome": "Mercadora",
+    "arquivo": "c-mercador.jpg"
+   },
+   {
+    "nome": "Prêmio lendário",
+    "arquivo": "c-premio.jpg"
+   },
+   {
+    "nome": "Peças no chão",
+    "arquivo": "c-queda.jpg"
+   },
+   {
+    "nome": "Início",
+    "arquivo": "c-inicio.jpg"
+   }
+  ]
+ }
 }

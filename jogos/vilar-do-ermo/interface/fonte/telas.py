@@ -9,7 +9,7 @@ def cab(d):
     t=T[d];ff=''.join(f"@font-face{{font-family:'{n}';src:url(fontes/{n}.ttf)}}" for n in{t['tit'],t['txt'],t['num']})
     escuro='0 2px 3px #000,0 0 6px #000,0 0 2px #000'
     return f"""<!doctype html><meta charset=utf-8><style>{ff}
-*{{margin:0;padding:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:#000;font-family:'{t['txt']}';color:{t['tinta']};font-size:22px;line-height:1.12}}
+*{{margin:0;padding:0;box-sizing:border-box}}body{{width:1280px;height:720px;overflow:hidden;position:relative;background:#000;font-family:'{t['txt']}';color:{t['tinta']};font-size:22px;line-height:1.12;font-variant-numeric:lining-nums}}
 .p{{position:absolute}}.p>img,.i{{position:absolute;left:0;top:0;width:100%;height:100%}}
 .t{{font-family:'{t['tit']}';font-weight:400}}.c{{text-align:center}}.r{{text-align:right}}.sm{{text-shadow:{escuro};color:{t['claro']}}}
 .fr{{color:{t['fraca']}}}.leg{{color:{t['leg']}}}.mais{{color:{t['mais']}}}.menos{{color:{t['menos']}}}.n{{font-family:'{t['num']}';font-variant-numeric:lining-nums}}
@@ -160,7 +160,7 @@ def bolsa(d):
     s+=f'<div class=p style="left:{nx+26}px;top:{y}px;width:{nw-46}px">'+linha('+36%','dano dos lacaios')+linha('+8%','dano')+linha('+2,4%','chance de crítico')+'</div>'
     y+=106;s+=fio(d,nx+28,y,nw-56);y+=20
     s+=tx('Lâmina larga',nx+30,y,nw-56,'t leg','font-size:28px;line-height:30px')
-    s+=tx('No Avançar, cada golpe de lacaio pega <b class=n>mais 1</b>, com <b class=n>62%</b> do dano.',nx+30,y+31,nw-54,'','font-size:23px;line-height:25px')
+    s+=tx('No Avançar, cada golpe de lacaio pega <b class=n>mais 1</b>, com <b class=n>62%</b> do dano.',nx+30,y+31,nw-54,'','font-size:24px;line-height:27px')
     # bolsa
     gx,gy,C,g_=936,96,74,7
     if d!='a': s+=quadro(d,gx-10,gy-8,C*4+g_*3+20,C*6+g_*5+34+16,f'{d}_chapa',f'{d}_canto',{'b':.24,'c':.15}[d],m={'b':3,'c':6}[d])

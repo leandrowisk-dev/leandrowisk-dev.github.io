@@ -24,7 +24,7 @@ window.render=async(j)=>{
     m.bind(new T.Skeleton(o.skeleton.bones.map(b=>ossos[b.name]),o.skeleton.boneInverses),new T.Matrix4());m.frustumCulled=false;
     corpo.parent.add(m);raiz.userData.x.push(m)}})}
   const mix=new T.AnimationMixer(raiz);const c=g.animations.find(a=>a.name==(j.anim||'idle-loop'));mix.clipAction(c).play();mix.setTime(j.t||0);
- }else{const h=await load(j.peca);raiz=h.scene;}
+ }else{const h=await load(j.peca);raiz=h.scene;if(j.anim){const mx2=new T.AnimationMixer(raiz);mx2.clipAction(h.animations.find(a=>a.name==j.anim)).play();mx2.setTime(j.t||0)}}
  raiz.rotation.set(0,0,0);s.add(raiz);
  raiz.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.visible=!(j.so&&!o.name.match(j.so));
    if(o.material.map)o.material.map.anisotropy=8;o.material.envMapIntensity=j.brilho||1}});
