@@ -121,7 +121,7 @@
     },
     "estevao": {
       "base": "cepo", "nome": "o Cepo", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "investe": true,
-      "vida_vezes": 4.5, "dano_vezes": 1.4, "varre": true, "alcance": 1.8, "cone": 0.5, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
+      "vida_vezes": 6.0, "dano_vezes": 1.4, "varre": true, "alcance": 1.8, "cone": 0.5, "escala": 1.06, "tom": "#FFFFFF", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "constanca", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.5}},
       "chama_grupo_com_vida": [0.5]
     },
@@ -131,11 +131,11 @@
     },
     "cravo": {
       "base": "domingos", "nome": "o Cravo", "fatia": 2, "xp": 60, "elite": true, "chefe": false,
-      "vida_vezes": 0.4, "dano_vezes": 0.85, "chama_grupo_com_vida": []
+      "vida_vezes": 0.65, "dano_vezes": 1.0, "chama_grupo_com_vida": []
     },
     "almotace": {
       "base": "cepo", "slug": "egas-lamoso", "nome": "o Almotacé", "jeito": "capataz", "fatia": 2, "xp": 160, "elite": true, "chefe": true, "investe": true,
-      "vida_vezes": 5.5, "dano_vezes": 1.55, "ritmo_ataque": 0.9, "escala": 1.08, "descoberto_anim_s": [0.7, 1.25], "prende": false, "chama_anim": "call_group", "recua": false, "imunidade_tropeco_s": 4.0,
+      "vida_vezes": 8.0, "dano_vezes": 1.55, "ritmo_ataque": 0.9, "escala": 1.08, "descoberto_anim_s": [0.7, 1.25], "prende": false, "chama_anim": "call_group", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "cravo", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.6}},
       "ordem": {"anim": "order", "vale_anim_s": 1.1, "raio": 10.0, "vale_s": 8.0, "pausa_vezes": 0.6, "manda": 4, "recarga_s": 16.0},
       "chama_grupo_com_vida": [0.66, 0.33]
@@ -143,7 +143,7 @@
   },
   "composicao_por_forca": {
     "_conta": "pesos do sorteio; usar a ultima linha cuja forca nao passe da F do lugar",
-    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [10, 12, 14], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
+    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [10, 18, 24], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
     "0": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16},
     "1": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16, "vara": 6, "fornada": 4},
     "2": {"vizinha": 20, "ajudante": 26, "restolha": 20, "cepo": 16, "miliciano": 8, "corredeira": 10, "rezadeira": 5, "vara": 9, "garca": 9, "fornada": 7},

@@ -4,6 +4,10 @@ extends CasoDeJornada
 var _p: Dictionary = Dados.tabela("elites")["poderes"]
 
 
+func _conquista(id: String) -> Conquista:
+	return j.conquistas[id]
+
+
 func _limpo() -> void:
 	await _abrir()
 	_exercito(0)
@@ -148,4 +152,70 @@ func teste_a_elite_larga_sempre_uma_peca() -> void:
 	igual(j.despojos.no_chao.size(), 3, "três quedas, três peças")
 	for n in j.despojos.no_chao:
 		confere(ordem.find(n["item"]["raridade"]) >= ordem.find("magico"), "largou %s" % n["item"]["raridade"])
+	await _fechar()
+
+
+func teste_o_chao_que_arde_nao_prende_quem_se_ergue() -> void:
+	await _limpo()
+	var c := _elite("cepo", ["brasa"], 6.0)
+	c.velocidade = 0.0
+	j.nascer_do_marco(j.frade.position + Vector3(1, 0, 0))
+	var l := j.lacaios[-1] as Lacaio
+	j.elites.marcar("brasa", l.position, _p["brasa"].merged({"aviso_s": 0.0}, true), c)
+	await _passos(20)
+	igual([l.pronto, l.vida], [false, l.vida_maxima], "debaixo da terra não apanha")
+	confere(await _ate(func() -> bool: return not is_instance_valid(l) or l.pronto, 4.0), "nunca se levantou")
+	await _fechar()
+
+
+func teste_as_vilas_tem_elite_e_a_do_casal_nao() -> void:
+	await _abrir()
+	var conta := func(id: String) -> int:
+		var n := 0
+		for q: Array in _conquista(id).quarteiroes:
+			for b: Bando in q:
+				var delas := b.membros.filter(func(m: Dictionary) -> bool: return m.has("elite"))
+				confere(delas.is_empty() or not b.escondido and not delas[0].has("vaga") and not delas[0]["de_casa"], "elite numa linha, em casa ou numa emboscada")
+				n += delas.size()
+		return n
+	igual([conta.call("casal_do_souto"), conta.call("vilar_do_ermo"), conta.call("pedralva")], [0, 0, 0], "no começo")
+	j.mundo.tomar("casal_do_souto")
+	_conquista("vilar_do_ermo").refazer()
+	igual(conta.call("vilar_do_ermo"), int(Dados.tabela("elites")["vilas"]["vila_de_ponte"][1]), "em Vilar, tomado o Casal")
+	j.mundo.tomar("vilar_do_ermo")
+	_conquista("pedralva").refazer()
+	confere(conta.call("pedralva") >= 3, "em Pedralva, no fim: %d" % conta.call("pedralva"))
+	await _fechar()
+
+
+func teste_o_campo_endurece_com_a_distancia() -> void:
+	await _abrir()
+	var casa := j.regiao.inicio
+	igual(j.forca_do_campo(casa + Vector2(40, 0)), 0, "ao pé de casa, no começo")
+	j.mundo.tomar("casal_do_souto")
+	igual([j.forca_do_campo(casa + Vector2(40, 0)), j.forca_do_campo(casa + Vector2(100, 0)), j.forca_do_campo(casa + Vector2(180, 0))], [0, 1, 2], "com o Casal vencido")
+	await _fechar()
+
+
+func teste_de_vida_cheia_ninguem_o_mata_em_menos_de_segundo_e_meio() -> void:
+	await _abrir()
+	_sem_gente()
+	_exercito(0)
+	var teto := float(Dificuldade.de("normal")["teto_do_golpe_pct"]) / 100.0
+	for parte: float in [teto, 0.3, 0.2, 0.1, 0.05]:
+		j.frade.vida = j.frade.vida_maxima
+		await _passos(90)
+		var c := _boneco("cepo", j.frade.position + Vector3(9, 0, 0))
+		j.frade.vida = j.frade.vida_maxima
+		var s := 0.0
+		while j.frade.vida > 0 and s < 6.0:  # um golpe por quadro, venham quantos vierem
+			j.frade.apanhar(ceili(j.frade.vida_maxima * parte), c)
+			if j.frade.vida <= 0:
+				break
+			await _passos(1)
+			s += 1.0 / 60.0
+		confere(s >= 1.5, "golpes de %d%% da vida matam em %.2f s" % [roundi(parte * 100.0), s])
+		j.frade.vida = j.frade.vida_maxima
+		c.queue_free()
+		j.camponeses.erase(c)
 	await _fechar()

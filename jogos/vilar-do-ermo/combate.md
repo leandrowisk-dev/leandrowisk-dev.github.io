@@ -168,6 +168,7 @@ Calor perdido por luta, antes → depois:
 Causa provável (leitura dos números, não medida à parte): o exército. Cada varrida ou flecha tirava lacaios, e sem eles quem matava eram os comuns.
 
 ## 7. Aberto
+- **Horda e elites (2026-12-27):** medidas em `revisao/d4/mapa.md`, "Equilíbrio da horda". Só o usuário responde: se as elites de Pedralva parecem duras ou injustas, e se o chão a arder se lê com 24 em cena.
 - **O iniciante ficou um pouco pior: 3,0 para 3,65 mortes por vale.** A diferença está no limite do acaso (erro de uns 0,4). Os novos quase não o matam; ele cai uma vez a mais antes de a folga agir.
   Se o usuário achar demais, `folga.sem_especiais_no_vale_com` 1 os tira na primeira morte.
 - **O hábil segue sem morrer** (0,17). Perde um pouco mais de calor em Vilar e Pedralva, e só. Apertá-lo mais pede outra ideia, não número.

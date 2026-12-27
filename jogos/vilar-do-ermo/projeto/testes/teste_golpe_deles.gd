@@ -1,5 +1,5 @@
 extends "res://testes/caso_de_partida.gd"
-## O dano deles no mundo: 1,5 na força 0 e 2 dali em diante; nenhum golpe passa de 45% da vida, e o que passa de 25% avisa.
+## O dano deles no mundo: 1,5 na força 0 e mais a cada força; nenhum golpe passa de 45% da vida, e o que passa de 25% avisa.
 
 
 func _tipos() -> Array[String]:
@@ -14,7 +14,7 @@ func _tipos() -> Array[String]:
 func teste_quanto_o_dano_cresce() -> void:
 	var base := float(Campones.ficha_de("vizinha")["dano"])
 	igual(Campones.com_forca(Campones.ficha_de("vizinha").duplicate(), 0)["dano"], base * 1.5, "no Casal")
-	igual(snappedf(Campones.com_forca(Campones.ficha_de("vizinha").duplicate(), 2)["dano"], 0.01), snappedf(base * 2.0 * (1.0 + 0.36 * 2), 0.01), "em Vilar")
+	igual(snappedf(Campones.com_forca(Campones.ficha_de("vizinha").duplicate(), 2)["dano"], 0.01), snappedf(base * 2.2 * (1.0 + 0.36 * 2), 0.01), "em Vilar")
 
 
 func teste_nenhum_golpe_passa_do_teto_e_o_forte_avisa() -> void:

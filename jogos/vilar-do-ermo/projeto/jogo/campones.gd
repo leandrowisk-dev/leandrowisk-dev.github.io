@@ -143,6 +143,8 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c.jeito = Jeito.de(c.ficha)
 	if c.ficha.get("investe", false):
 		c.investida = Jeito.de({"jeito": "investida"})
+	var espera: Dictionary = Dados.tabela("mundo")["dificuldade"]["pausa_por_forca"]
+	c.pausa_vezes = maxf(1.0 - float(espera["menos"]) * f, float(espera["ao_menos"]))
 	c.estados = Estados.new(c.de_elite())
 	return c
 
@@ -169,7 +171,8 @@ func medir() -> void:
 func virar_elite(os_poderes: Array) -> void:
 	var r: Dictionary = Dados.tabela("elites")["chefia"]
 	poderes.assign(os_poderes)
-	_base["vida"] = maxf(float(_base["vida"]) * float(r["vida_vezes"]), float(_crescer({"vida": r["vida_ao_menos"]}, forca)["vida"]))
+	pausa_vezes *= float(r["pausa_vezes"])
+	_base["vida"] = maxf(float(_base["vida"]) * _da_forca(r["vida_vezes"], forca), float(_crescer({"vida": r["vida_ao_menos"]}, forca)["vida"]))
 	for campo: String in ["dano", "dano_em_lacaio"]:
 		_base[campo] = float(_base[campo]) * float(r["dano_vezes"])
 	ficha.merge({"elite": true, "recua": false, "tropeca_no_ataque": false, "tropeca_com_lacaio": false, "imunidade_tropeco_s": r["imunidade_tropeco_s"], "xp_de_elite": r["xp"],

@@ -259,12 +259,22 @@ func formar(gente: Array[Dictionary], sorte: RandomNumberGenerator) -> void:
 		membros[-1]["papel"] = papel
 
 
+## Cabe aqui uma elite? Linha, emboscada e quem só tem gente comum, não.
+func aceita_elite() -> bool:
+	return not escondido and not so_gente_comum and not membros.is_empty() and not membros.any(func(m: Dictionary) -> bool: return m.has("vaga") or m["caiu"])
+
+
+## O papel de quem não veio de uma receita sai do tipo.
+static func _papel_de(m: Dictionary) -> String:
+	return m.get("papel", "escudo" if m["tipo"] in PESADOS else "fraco")
+
+
 ## Um deles passa a mandar, com estes poderes; os outros herdam-nos fracos, um em cada tantos.
 func trazer_elite(poderes: Array[String]) -> void:
 	var quem := -1
 	for papel: String in Dados.tabela("elites")["chefia"]["papeis"]:
 		for i in membros.size():
-			if quem < 0 and membros[i].get("papel", "") == papel and membros[i]["tipo"] not in especiais() and membros[i]["tipo"] != "capataz":
+			if quem < 0 and _papel_de(membros[i]) == papel and not membros[i]["de_casa"] and membros[i]["tipo"] not in especiais() and membros[i]["tipo"] != "capataz":
 				quem = i
 	if quem < 0:
 		return
@@ -768,13 +778,14 @@ func _vingar(i: int) -> void:
 
 
 func _enfurecer(c: Campones, m: Dictionary) -> void:
-	c.pausa_vezes = float(m["pausa_vezes"])
+	c.pausa_vezes *= float(m["pausa_vezes"])
 	c.ritmo_ataque *= float(m["o_outro_ritmo_vezes"])
 
 
-## O chefe chamou: mais gente, das casas. Contam como do grupo.
-func reforcar(tipos: Array[String]) -> void:
+## O chefe chamou: mais gente, das casas. Contam como do grupo. `valem` = juntos, o prêmio de tantos.
+func reforcar(tipos: Array[String], valem := 999) -> void:
 	for t in tipos:
 		por(t, Vector2(posto.x, posto.z), true)
 		_faltam.append(membros.size() - 1)
+		membros[-1]["premio_vezes"] = minf(valem / float(tipos.size()), 1.0)
 		membros[-1]["de_casa"] = false  # não espera o grupo afinar

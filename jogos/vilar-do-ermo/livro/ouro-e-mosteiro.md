@@ -63,19 +63,19 @@ Piloto mediano no Normal, sem a guerra: **2 322 de ouro em 11,7 minutos, medidos
 | Até tomar | Quem cai | Baús e eventos | Cidade tomada | Total |
 |---|---|---|---|---|
 | Casal | 158 | 40 | 50 | **248** |
-| Vilar | 426 | 195 | 195 | **816** |
-| Pedralva | 733 | 368 | 400 | **1 501** |
-| 20 minutos com o vale tomado | 870 | 224 | 0 | **1 094** |
+| Vilar | 504 | 195 | 195 | **894** |
+| Pedralva | 893 | 368 | 400 | **1 661** |
+| 20 minutos com o vale tomado | 1 062 | 224 | 0 | **1 286** |
 <!-- FIM ENTRA -->
 
 O que ele faz com isso, em 400 jornadas simuladas:
 <!-- SAI -->
 | Ao voltar de | Peças para arrumar | Ouro na mão | Ferro na mão | Compra | Melhora | Sobra de ouro | Poder médio, contra quem não gasta |
 |---|---|---|---|---|---|---|---|
-| Casal | 2 | 248 | 3 | 0,7 peças | 2 vezes | 38 | 8 contra 7 |
-| Vilar | 10 | 854 | 17 | 1,6 peças | 4 vezes | 16 | 19 contra 15 |
-| Pedralva | 16 | 1 517 | 41 | 1,1 peças | 5 vezes | 22 | 26 contra 22 |
-| 20 minutos com o vale tomado | 17 | 1 135 | 55 | 0,1 peças | 4 vezes | 46 | 28 contra 26 |
+| Casal | 2 | 248 | 3 | 0,7 peças | 2 vezes | 40 | 8 contra 7 |
+| Vilar | 13 | 934 | 23 | 1,3 peças | 4 vezes | 14 | 19 contra 16 |
+| Pedralva | 21 | 1 684 | 59 | 0,9 peças | 5 vezes | 21 | 26 contra 22 |
+| 20 minutos com o vale tomado | 23 | 1 995 | 66 | 0,1 peças | 5 vezes | 56 | 29 contra 26 |
 <!-- FIM SAI -->
 
 - **Depois do Casal:** uma peça Mágica, ou guardar para uma melhor. O Ferro dá para duas melhorias.

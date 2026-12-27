@@ -208,11 +208,12 @@ func teste_o_capataz_manda_de_tras_e_sem_ele_param() -> void:
 
 func teste_o_mesmo_premio_para_um_bando_grande() -> void:
 	await _abrir()
-	var campo: Dictionary = Dados.tabela("horda")["campo"]
 	for e in j.encontros:
 		var soma := 0.0
+		var tem_elite: bool = (e["bando"] as Bando).membros.any(func(m: Dictionary) -> bool: return m.has("elite"))
+		var campo: Dictionary = Dados.tabela("elites" if tem_elite else "horda")["campo"]
 		for m: Dictionary in (e["bando"] as Bando).membros:
-			if m["tipo"] != "capataz":
+			if m["tipo"] != "capataz" and not m.has("elite"):  # a elite paga à parte
 				soma += float(m["premio_vezes"])
 		confere(soma <= float(campo["premio_de"]) + 0.01, "%s vale por %.1f" % [e["dados"]["id"], soma])
 	await _fechar()

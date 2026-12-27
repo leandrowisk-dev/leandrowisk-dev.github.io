@@ -49,6 +49,8 @@ func teste_cada_um_nasce_com_a_vida_e_o_dano_escritos() -> void:
 				for campo: String in CAMPOS:
 					if antes.has(campo):
 						var quer := float(antes[campo]) * float(m[CAMPOS[campo]])
+						if campo in ["dano", "dano_segundo"]:
+							quer = minf(quer, floorf(Campones.vida_prevista(forca) * float(m["teto_do_golpe_pct"]) / 100.0))
 						confere(absf(float(agora[campo]) - quer) < 1.0, "%s força %d, %s no %s: %.2f, esperado %.2f" % [tipo, forca, campo, id, agora[campo], quer])
 				confere(absf(float(agora["xp"]) - float(antes["xp"]) * float(m["experiencia"])) < 0.01, "%s: experiência no %s" % [tipo, id])
 	await _fechar()

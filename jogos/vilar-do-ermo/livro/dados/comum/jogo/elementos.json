@@ -17,7 +17,7 @@
   },
   "materia": {
     "palha": {"fraco": "fogo", "resiste": "raio", "quem": ["restolha", "corredeira", "vara", "caseira", "constanca"]},
-    "cabo": {"fraco": "podridao", "resiste": "frio", "quem": ["cepo", "ajudante", "garca", "capataz", "estevao"]},
+    "cabo": {"fraco": "podridao", "resiste": "frio", "quem": ["cepo", "ajudante", "garca", "capataz", "estevao", "lobo"]},
     "casa": {"fraco": "frio", "resiste": "fogo", "quem": ["vizinha", "fornada"]},
     "ferro": {"fraco": "raio", "resiste": "podridao", "quem": ["miliciano", "cravo", "almotace"]}
   },

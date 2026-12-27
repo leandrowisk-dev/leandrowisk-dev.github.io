@@ -94,13 +94,14 @@ Números em `dados/horda.json` e `dados/elites.json`; como está feito, em `tecn
 - **Quantos cabem:** 24 de pé, ou 14 ou 40 conforme o aparelho aguenta. Muda só entre dois bandos.
 - **Quem ataca:** 4 a 8 de cada vez, no máximo 2 com golpe avisado no chão. Os outros cercam em rodas.
 - **Mato:** fora da estrada, 6,5 s a andar sem luta e o mato mexe; um segundo depois sai gente dali. Nunca na base, num lugar de atividade ou com pouca vida.
+- **Força pela distância:** até 60 m de São Romão, uma a menos que as conquistas; de 60 a 130 m, igual a elas; mais longe, uma a mais. O campo nunca é mais duro que a cidade que se segue (F2 em Vilar, F4 em Pedralva).
 - **Quem está sem arma foge e nunca é ferido.**
 
-**Elites de bando.** Da primeira conquista em diante, um bando em cada cinco tem uma. É gente que já existe, maior, com aro laranja, vida à vista e o poder no nome ("Lenhador das Brasas"). Um poder até a força 2, dois daí em diante. Os do bando herdam-no fraco, um em cada três.
+**Elites de bando.** Da primeira conquista em diante, um bando do campo em cada cinco tem uma; em Vilar, dois quarteirões; em Pedralva, os quatro (`elites.json`, `vilas`). É gente que já existe, maior, com aro laranja, vida à vista e o poder no nome ("Lenhador das Brasas"). Um poder até a força 2, dois daí em diante. Os do bando herdam-no fraco, um em cada três.
 
 | Poder | O que faz | Como se responde |
 |---|---|---|
-| **das Brasas** | O chão debaixo dele avisa 0,9 s e arde 4 s | Sair do círculo |
+| **das Brasas** | O chão debaixo dele avisa 0,9 s e arde 4 s, em toques pequenos que no Normal não o fazem tropeçar | Sair do círculo |
 | **da Paliçada** | Uma paliçada curta fecha-lhe o caminho por 4 s | Dar a volta |
 | **do Laço** | Metade do que ela leva passa para os três mais perto, por um fio à vista | Bater em todos juntos |
 | **do Rastilho** | Ao cair, o chão avisa 1,3 s e rebenta | Afastar-se |
@@ -183,7 +184,7 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | Dano no Venâncio | × (1 + 0,36 F), medido com as defesas | Ele cai em cerca de 6 golpes do Cepo, sempre |
 | Dano em lacaio | × (1 + 0,21 F) (Etapa B) | Lacaio aguenta 3 |
 | Defensores | × (1 + 0,16 n) | São os refugiados das cidades tomadas |
-| Grupo | Bandos de 7 a 12 no campo, 10 a 14 nas vilas | Mais gente fraca, não mais vida |
+| Grupo | Bandos de 7 a 12 no campo; nas vilas, 10 com 0 conquistas, 18 com uma, 24 com duas | Mais gente fraca, não mais vida |
 
 **O que aperta de verdade é o comportamento:** a defesa de cada cidade (`defesas.md`) e, em qualquer lugar:
 
@@ -278,10 +279,10 @@ Vida e dano na F 0.
 | **Lobo** | Lobo | 18 | 7 (9 em lacaio) | três pelagens | Rápido, em matilha, vai no Venâncio | Pouca vida. O corpo estoura e dá mana, **mas não se ergue** |
 | **Rezadeira** | Dórdia | 30 | 7 | normal | Fica a 5,5 a 7,5 m, com os escudos no meio. **Cura** até 4 feridos a 6,5 m e **chama pelo nome**: solta o lacaio mais perto em 7 m | Qualquer dano interrompe |
 | **Capataz** (elite) | Soeiro | 120 | 21 | 6% | Manda **de trás**, a 4 a 5,5 m, enquanto tem 3 à volta. **Ordem:** por 6 s os seus batem mais seguido e sem medo, e três correm logo | Derrubá-lo: o bando para 1,2 s a olhar |
-| **Elite de bando** | quem for | × 3,5, ao menos 150 | × 1,1 | 20% maior | Um ou dois poderes (seção 5) | O poder diz como |
+| **Elite de bando** | quem for | × 10 até à força 2, 13 na 3, 19 na 4 (ao menos 420) | × 1,25, e espera metade entre dois golpes | 20% maior | Um ou dois poderes (seção 5) | O poder diz como |
 | **A Caseira** (chefe, casal) | Constança | 150 | 11 | 5%, palha | Não tropeça ao atacar; chama um grupo com metade da vida | Sozinha contra 3 lacaios |
-| **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 270 e 90 | 23 e 9 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
-| **O Almotacé** com **Domingos** (Pedralva) (Etapa B) | Estêvão e Domingos | 330 e 132 | 20 e 9 | 8%, vinho | Ordem com 10 m e dois chamados de grupo; Domingos é o par de elite | Estalar o cerco dele |
+| **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 360 e 90 | 25 e 12 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
+| **O Almotacé** com **Domingos** (Pedralva) (Etapa B) | Estêvão e Domingos | 480 e 215 | 28 e 14 | 8%, vinho | Ordem com 10 m e dois chamados de grupo; Domingos é o par de elite | Estalar o cerco dele |
 
 O chamado pelo nome vem da história: um nome certo solta um lacaio. É o único efeito à distância até Sancha e Afonso chegarem.
 Mécia, Lopo e os outros da vila não aparecem: não têm modelo.

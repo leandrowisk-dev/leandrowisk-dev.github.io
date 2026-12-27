@@ -113,7 +113,7 @@ for o in ordens:
         if v := [j["cidades"][onde] for j in js if onde in j.get("cidades", {})]:
             m = {k: st.mean(x[k] for x in v) for k in v[0]}
             print(f"  aperto {onde:15} perde {m['perdeu']:4.0f}% da vida (±{st.stdev([x['perdeu'] for x in v]) if len(v) > 1 else 0:.0f}), poções {m['pocoes']:.1f}, "
-                  f"vida mais baixa {m['minima']:3.0f}%, {m['baixa_s']:4.1f} s abaixo de 35%, luta {m['luta_s']:.0f} s, flechas {m['flechas']:.1f}, investidas {m['investidas']:.1f}")
+                  f"vida mais baixa {m['minima']:3.0f}%, {m['baixa_s']:4.1f} s abaixo de 35%, luta {m['luta_s']:.0f} s, flechas {m['flechas']:.1f}, investidas {m['investidas']:.1f}; aqui {m['tempo_s'] / 60:.1f} min, elites {m['elites']:.1f}, peças no chão {m['pecas']:.1f}")
     print("  poções por cidade:", ", ".join(f"{NOMES[c]} {st.mean(sum(g[1].startswith(NOMES[c]) for g in j['goles']) for j in js):.1f}" for c in o), f"; fora delas {st.mean(sum(g[1].split()[0] == 'campo' for g in j['goles']) for j in js):.1f}; "
           f"ao chegar ao chefe tem 1 ou mais em {sum(n >= 1 for j in js for n in j['no_chefe'].values())} de {sum(len(j['no_chefe']) for j in js)}")
     print(f"  mana: sem para o Estilhaço em {100 * sum(j['em_luta'][1] for j in js) / sum(j['em_luta'][0] for j in js):.0f}% da luta; por jornada:", {k: round(st.mean(j['fez'][k] for j in js)) for k in js[0]['fez']})
@@ -143,5 +143,16 @@ for o in ordens:
     for j in js:
         if j["travou"]:
             print("  parou:", "no fim do tempo" if j["t"] >= float(a.limite) else "sem luta há 150 s", j["s"], j["t"], j["tomadas"], str(j["travou"])[:200])
+    como = [m | {"s": j["s"]} for j in js for m in j.get("como_morreu", [])]
+    if como:
+        conta_ = lambda f: collections.Counter(f(m) for m in como).most_common()
+        print("  morreu com:", dict(conta_(lambda m: ("campo" if m["onde"] == "campo" else m["onde"].split()[0]) + (", chefe" if m["chefe"] else ", elite" if m["elite"] else ", comuns"))), "; de vida cheia a zero, o mais rápido:", sorted(m["cheia_s"] for m in como)[:4])
+        dano = collections.Counter()
+        for m in como:
+            for k, v in m["por"].items():
+                dano[k] += v / max(sum(m["por"].values()), 1) / len(como) * 100
+        print("  quem tirou a vida nos últimos 5 s:", ", ".join(f"{k} {v:.0f}%" for k, v in dano.most_common(10)))
+        for m in como if a.detalhe else []:
+            print("   ", m)
     if contas["campo"]:
         print(f"  mortes no campo: {len(contas['campo'])}")

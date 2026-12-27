@@ -43,10 +43,17 @@ func _custo() -> void:
 
 ## Larga-o num ponto qualquer do campo e anda em frente, desviando do que houver, até ter alguém a lutar a menos de 9 m.
 ## Bandos de verdade à volta dele, que parado bate no mais perto. Ninguém cai: os vivos são sempre estes.
+## `--golpe=<arma>:{"alcance":2.4}` mede só essa arma, com esses campos trocados.
 func _alvos_por_golpe() -> void:
+	var armas := {"cajado": "baculo", "tenebrario": "castical_de_trevas", "pa": "pa_de_cova"}
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--golpe="):
+			var qual := arg.trim_prefix("--golpe=").get_slice(":", 0)
+			(Dados.tabela("armas")[qual]["golpe"] as Dictionary).merge(JSON.parse_string(arg.trim_prefix("--golpe=%s:" % qual)), true)
+			armas = {qual: armas[qual]}
 	var receitas: Dictionary = Dados.tabela("horda")["receitas"]
 	for quantos: int in [24, 40]:
-		for familia: String in ["baculo", "castical_de_trevas", "pa_de_cova"]:
+		for familia: String in armas.values():
 			await _abrir()
 			_sem_gente()
 			j.heroi.equipado["arma"] = Itens.feita("arma", 10, familia)

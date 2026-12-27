@@ -50,7 +50,7 @@ dano = base do golpe                                 a especialização e a vari
 17. **Guarda do chefe:** o que passa de 7% da vida dele por segundo, na média de 3 s, conta um terço.
 
 ### Inimigos
-18. Vida × (1 + 0,17 por ponto de força da cidade) × dificuldade. Dano nele × (1 + 0,36 por ponto) × **1,5 no Casal, 2 de Vilar em diante** (medido na B1a) × dificuldade; contra lacaio, 0,21 e sem o dobro. Nenhum golpe tira mais de 45% da vida dele sem peças. Fácil: 85% da vida e 70% do dano deles; Difícil: 140% e 130%. O Tormento está em `../builds.md`. **Não se sobe inimigo para tapar peça forte.**
+18. Vida × (1 + 0,17 por ponto de força da cidade) × dificuldade. Dano nele × (1 + 0,36 por ponto) × **1,5, 1,75, 2,2, 2,4 e 3, com força 0 a 4** (medido) × dificuldade; contra lacaio, 0,21 e sem o dobro. Nenhum golpe tira mais de 45% da vida dele sem peças. Fácil: 85% da vida e 70% do dano deles; Difícil: 140% e 130%. O Tormento está em `../builds.md`. **Não se sobe inimigo para tapar peça forte.**
 19. O que cai: chance e Poder em `tormento.json`.
 
 ### Equilíbrio

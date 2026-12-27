@@ -87,6 +87,7 @@ func teste_abade_o_lacaio_perto_leva_dez_por_cento_menos() -> void:
 	_exercito(1)
 	await _passos(5)
 	var l: Lacaio = j.lacaios[0]
+	l.pronto = true  # a erguer-se não apanha
 	var leva: Array[int] = []
 	for longe: float in [4.0, 6.0]:
 		l.position = f.position + Vector3(longe, 0, 0)
@@ -151,7 +152,7 @@ func teste_linho_conjura_a_andar_a_meia_velocidade() -> void:
 
 ## Pá: alcance 1,8. A 2,5 m o golpe só chega com o passo; a 3,2 m nem com ele. O cajado nunca o dá.
 func teste_cova_o_golpe_de_perto_da_um_passo() -> void:
-	for caso: Array in [[3, 2.5, "pa_de_cova", true], [2, 2.5, "pa_de_cova", false], [3, 3.2, "pa_de_cova", false], [3, 2.5, "baculo", false], [3, 1.5, "pa_de_cova", false]]:
+	for caso: Array in [[3, 2.5, "pa_de_cova", true], [2, 2.5, "pa_de_cova", false], [3, 3.2, "pa_de_cova", true], [3, 4.2, "pa_de_cova", false], [3, 2.5, "baculo", false], [3, 1.5, "pa_de_cova", false]]:
 		await _so("couro_da_cova", caso[0], caso[2])
 		var c := _a(caso[1])
 		var de := f.position

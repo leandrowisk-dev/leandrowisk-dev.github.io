@@ -25,7 +25,7 @@
   {"espera": 0.5, "foto": "4-abre-em-gravar"},
   {"tocar": "Fazer"},
   {"espera": 0.4, "foto": "5-gravou"},
-  {"conferir": "ouro", "igual": 200},
+  {"conferir": "ouro", "igual": 0},
   {"conferir": "ferro", "igual": 5},
   {"conferir": "poderes_vestidos", "igual": 1},
   {"tocar": "Aba Gravar"},

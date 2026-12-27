@@ -24,9 +24,10 @@
   "camera": {"casa_na_frente_baixa_para_m": 0.6, "casa_na_frente_s": 0.2},
   "dificuldade": {
     "forca": "maior entre (n + forca_do_tipo) e (maior F ja tomada + 1)",
-    "vida_deles": 1.0, "dano_deles": [1.5, 2.0],
+    "vida_deles": 1.0, "dano_deles": [1.5, 1.75, 2.2, 2.4, 3.0],
     "golpe": {"_leia": "dano_deles = vezes o dano no Venancio, por forca do lugar (o ultimo vale dali em diante). Um golpe sozinho nao passa de teto_do_golpe_pct da vida de um Venancio sem armadura e do nivel_previsto para a forca; acima de aviso_pct, o golpe tem o aviso no chao. O teto e a dificuldade escolhida estao em dificuldade.json.", "aviso_pct": 25, "nivel_previsto": [1, 3, 4, 5, 6, 7, 8]},
     "vida_por_forca": 0.17,
+    "pausa_por_forca": {"_leia": "quanto menos esperam entre dois golpes, por força do lugar; nunca menos que ao_menos. O aviso do golpe não encurta.", "menos": 0.12, "ao_menos": 0.5},
     "dano_por_forca": 0.36,
     "dano_em_lacaio_por_forca": 0.21,
     "xp_por_forca": 0.15,
@@ -68,7 +69,7 @@
       "aspecto": {"fileira": [1, 2], "recuo": 0.5, "torto": 1.2, "parede": {"granito": 0.7, "cal": 0.3}, "telhado": {"colmo": 0.35, "telha": 0.65}, "trastes": ["barril", "lenha", "cesto"], "trastes_por_casa": 0.5, "luz": 0.65},
       "quarteiroes": 3, "defensores": 34, "grupo": [3, 5], "capatazes": 2, "tranqueiras": 3, "tranqueira_vida": 120,
       "sino_de_rebate": true, "chefe": "estevao",
-      "dobre": {"lacaios": 3, "segundos": 20, "raio": 6, "ondas": 2, "onda": 3}
+      "dobre": {"lacaios": 3, "segundos": 20, "raio": 6, "ondas": 2, "onda": 7, "onda_vale": 3}
     },
     "vila_de_mercado": {
       "nome": "Vila de mercado", "fatia": 2, "forca": 2, "peso_corrupcao": 5,
@@ -77,7 +78,7 @@
       "aspecto": {"fileira": [3, 4], "recuo": 0.15, "torto": 1.5, "parede": {"cal": 0.68, "granito": 0.2, "ocre": 0.12}, "telhado": {"telha": 1}, "trastes": ["barril", "cesto", "caixote"], "trastes_por_casa": 0.45, "luz": 0.75},
       "quarteiroes": 4, "defensores": 52, "grupo": [4, 6], "capatazes": 4, "tranqueiras": 3, "tranqueira_vida": 200,
       "sino_de_rebate": true, "chefe": "almotace",
-      "dobre": {"lacaios": 3, "segundos": 26, "raio": 7, "ondas": 2, "onda": 5}
+      "dobre": {"lacaios": 3, "segundos": 26, "raio": 7, "ondas": 3, "onda": 9, "onda_vale": 3}
     },
     "vila_murada": {
       "nome": "Vila murada", "fatia": 3, "forca": 2, "peso_corrupcao": 7,
@@ -103,7 +104,7 @@
     "sino_de_rebate": {"raio_do_sino": 14.0, "atraso_s": 6.0, "acorda_grupos": 1, "uma_vez_por_quarteirao": true, "silencia_ao_tomar_quarteirao": true},
     "reforco_de_porta": {
       "_leia": "gente_de_casa = quantos, fora os defensores do posto, saem das casas em cada grupo; so os tipos daqui",
-      "entra_quando_restam": 2, "entra_no_maximo": 3, "intervalo_s": 0.6, "porta_a_pelo_menos": 9.0,
+      "entra_quando_restam": 2, "entra_no_maximo": 3, "intervalo_s": 0.25, "porta_a_pelo_menos": 9.0,
       "gente_de_casa": {"casal": 1, "aldeia": 2, "vila_de_ponte": 3, "vila_de_mercado": 3, "vila_murada": 3, "cidade": 3},
       "tipos": {"vizinha": 55, "ajudante": 45}
     },
@@ -114,6 +115,7 @@
     },
     "chefe": {"aparece_com_quarteiroes_faltando": 0, "guarda": 3, "espera_s": 5.0, "chama": "dobre.onda"},
     "dobre": {
+      "_leia": "onda (em cada lugar) = quantos vêm; onda_vale = quantos valem de prémio: mais gente, a mesma experiência e o mesmo ouro.",
       "animacao": "summon", "ritmo": 1.25, "comeca_a": 3.0,
       "ganho_por_s": "lacaios_no_circulo / dobre.lacaios", "ganho_maximo": 1.5,
       "sem_lacaio_perde_por_s": 0.5,

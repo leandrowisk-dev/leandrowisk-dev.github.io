@@ -54,7 +54,7 @@
   {"tocar": "Fazer"},
   {"espera": 0.4, "foto": "12-gravado"},
   {"conferir": "poderes_no_livro", "igual": 8},
-  {"conferir": "ouro", "igual": 1700},
+  {"conferir": "ouro", "igual": 1500},
   {"conferir": "ferro", "igual": 48},
   {"tocar": "Fechar"},
   {"espera": 0.5, "conferir": "estado", "igual": "jogando"},
