@@ -7,8 +7,9 @@
     },
     "designer": {
       "inicio": "2026-12-26T23:21:51+00:00",
-      "estado": "em_andamento",
-      "nota": "Diablo 4 por completo: itens, mundo e telas. E a árvore nova"
+      "estado": "concluido",
+      "nota": "Árvore livre desenhada: 77 escolhas, sem build pronta e sem depender de cidades",
+      "fim": "2026-12-27T00:16:02+00:00"
     },
     "programador": {
       "inicio": "2026-12-26T21:39:57+00:00",
@@ -51,5 +52,5 @@
       "fim": "2026-12-26T23:57:38+00:00"
     }
   },
-  "atualizado": "2026-12-26T23:57:38+00:00"
+  "atualizado": "2026-12-27T00:16:02+00:00"
 }

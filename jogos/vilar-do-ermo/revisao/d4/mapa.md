@@ -75,3 +75,10 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 - Quantos inimigos o celular aguenta: responde a prova `horda/`.
 - Se linha maior, graus e selos furam o teto de 150% (a pior combinação estava em 141%, em papel): simular antes de cada um.
 - Tamanho de grupo, pausa de impacto e tempo entre lutas no Diablo: a Blizzard não publica. As metas são nossas.
+
+## Árvore livre: aprovada pelo Diretor em 2026-12-27
+`../arvore-livre.md` vale para a etapa 3. Condições:
+1. Os números (149% na pior combinação, teto de 150%) são conta com cinco inimigos: **refazer com 14, 24 e 40 depois da horda**, antes de programar.
+2. As seis escolhas que não mudam nada e as duas que perdem da irmã são corrigidas nessa mesma conta. Escolha que não se sente não entra.
+3. A segunda Principal (Corrente do livro) entra na etapa 3: com uma só, quase toda build usa o Estilhaço.
+4. Estalar, Cova (puxada) e Estilhaço na forma nova são feitos já na etapa 1, com os números desse documento.
