@@ -1,0 +1,419 @@
+"""Chapa de ferro de topologia limpa, tirada das formas do conceito.
+
+As peças do conceito (`conceitos/ferragem.py`, `sem_cavalo_b.py`...) descrevem cada chapa como altura sobre uma superfície
+(`Carta`) mais um recorte. Em vez de esculpir em voxel e reduzir, aqui a malha nasce dessa descrição: contorno simplificado,
+anéis de beirada (chanfro, rolo, avesso) que seguem o contorno, e miolo com vértices só onde a forma dobra.
+
+    limpa(Fe.coxa_lamina, 0, n=14, miolo=8)   -> Malha (mm, no descanso do conceito)
+    anel(Fe.canela, colunas=12, linhas=5)     -> peças que dão a volta inteira
+
+A forma fina do conceito continua disponível (chamar a peça diretamente) para o relevo da etapa da pintura.
+"""
+import bpy  # noqa: F401  (tem de vir antes de mathutils)
+import numpy as np
+from scipy import ndimage as ndi
+
+from cavalo import poligono, unit
+from campo import liso, gauss, v3
+from forja import Pontos
+
+
+class Malha:
+    """V (n x 3) e F (triângulos)."""
+
+    def __init__(s, V, F):
+        s.V, s.F = np.asarray(V, float).reshape(-1, 3), np.asarray(F, int).reshape(-1, 3)
+
+    def espelho(s):
+        return Malha(s.V * [-1, 1, 1], s.F[:, ::-1])
+
+    def leva(s, R=np.eye(3), t=(0, 0, 0)):
+        return Malha(s.V @ np.asarray(R).T + np.asarray(t, float), s.F)
+
+    def __add__(s, o):
+        return Malha(np.vstack([s.V, o.V]), np.vstack([s.F, o.F + len(s.V)]))
+
+
+def soma(ms):
+    r = ms[0]
+    for m in ms[1:]:
+        r = r + m
+    return r
+
+
+# --------------------------------------------------------------------------
+# Apanhar a descrição da chapa
+# --------------------------------------------------------------------------
+class Rec:
+    def __init__(s, c, corte, k):
+        s.c, s.corte = c, corte
+        s.sobe, s.esp, s.rolo = k.get("sobe", 0.0), k.get("esp", 6.0), k.get("rolo", 6.0)
+        s.chanfro, s.cai, s.mossas, s.extra = k.get("chanfro", 26.0), k.get("cai", 7.0), k.get("mossas", ()), k.get("extra")
+
+
+def apanha(peca, *a, **k):
+    """Corre o texto da peça do conceito com um `chapa` que só anota."""
+    fn = next((c.cell_contents for n, c in zip(peca.__code__.co_freevars, peca.__closure__ or ()) if n == "fn"), None) if hasattr(peca, "peca") else peca
+    g = fn.__globals__
+    antes = g["chapa"]
+    g["chapa"] = lambda c, corte, **o: (Rec(c, corte, o), None)
+    try:
+        return fn(*a, **k)[0]
+    finally:
+        g["chapa"] = antes
+
+
+class Folha:
+    """A chapa amostrada numa grade: posição da face de fora, normal, recorte D (negativo dentro) e medida de cada passo."""
+
+    def __init__(s, rec):
+        s.rec = rec
+        c = rec.c
+        g, N, A, B = c.g, c.gN, c.gA, c.gB
+        if np.ptp(g[0], axis=0).max() < 4:                                # calota: o polo passa a meio de uma grade direita
+            g, N, A, B, fora = _calota(g, N, A)
+        else:
+            fora = None
+        s.forma = g.shape[:2]
+        n = unit(N)
+        h = np.zeros(s.forma)
+        for _ in range(3):
+            P = (g + n * h[..., None]).reshape(-1, 3).astype(np.float32)
+            q = Pontos(P, np.zeros(len(P), np.float32), A.ravel().astype(np.float32), B.ravel().astype(np.float32))
+            D = np.asarray(rec.corte(q), float).reshape(s.forma)
+            h = np.full(s.forma, float(rec.sobe))
+            if rec.extra is not None:
+                h += np.asarray(rec.extra(q), float).reshape(s.forma)
+            if rec.chanfro:
+                t = np.clip(1 + D / rec.chanfro, 0, 1)
+                h -= rec.cai * (np.sqrt(t * t + .004) - .063)
+            for p, r, fundo in rec.mossas:
+                d = np.linalg.norm((P - v3(p)) / np.asarray(r, np.float32), axis=1).reshape(s.forma)
+                h -= fundo * liso(1.0, .25, d) - fundo * .10 * gauss(d - 1.02, .16)
+        if fora is not None:
+            D[fora] = 50
+        s.P, s.D = g + n * h[..., None], D
+        s.N = _normais_grade(s.P, n)
+        s.pa = np.linalg.norm(np.gradient(g, axis=0), axis=-1) + 1e-6
+        s.pb = np.linalg.norm(np.gradient(g, axis=1), axis=-1) + 1e-6
+        s.Da, s.Db = np.gradient(D, axis=0) / s.pa, np.gradient(D, axis=1) / s.pb
+
+    def em(s, G, ij):
+        ij = np.asarray(ij, float).T
+        if G.ndim == 2:
+            return ndi.map_coordinates(G, ij, order=1, mode="nearest")
+        return np.stack([ndi.map_coordinates(G[..., k], ij, order=1, mode="nearest") for k in range(G.shape[-1])], -1)
+
+    def nivel(s, ij, alvo):
+        """Leva os pontos (linha, coluna) para o nível D = alvo, a descer pelo recorte."""
+        ij = np.array(ij, float)
+        lim = np.array(s.forma) - 1.0
+        for _ in range(14):
+            d = np.clip(s.em(s.D, ij) - alvo, -5, 5)
+            a, b = s.em(s.Da, ij), s.em(s.Db, ij)
+            g = np.maximum(a * a + b * b, .25)
+            ij -= .8 * np.stack([d * a / g / s.em(s.pa, ij), d * b / g / s.em(s.pb, ij)], 1)
+            ij = np.clip(ij, 0, lim)
+        return ij
+
+    def plano(s, ij):
+        """Coordenadas em mm para triangular (centradas em cada linha)."""
+        if not hasattr(s, "uv"):
+            v = np.cumsum(s.pa, 0) - s.pa[:1]
+            m = s.forma[1] // 2
+            u = np.cumsum(s.pb, 1)
+            s.uv = np.stack([u - u[:, m:m + 1], np.repeat(v[:, m:m + 1], s.forma[1], 1)], -1)
+        return s.em(s.uv, ij)
+
+
+def _normais_grade(P, ref):
+    n = unit(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)))
+    n = np.where(((n * ref).sum(-1) < 0)[..., None], -n, n)
+    n = np.where(((n * ref).sum(-1) < .3)[..., None], ref, n)
+    return unit(np.stack([ndi.gaussian_filter(n[..., k], 1.2, mode="nearest") for k in range(3)], -1))
+
+
+def _calota(g, N, A):
+    m, n = g.shape[:2]
+    amax = A[-1, 0]
+    k = int(2 * amax / 2.4) | 1
+    x = np.linspace(-amax, amax, k)
+    X, Y = np.meshgrid(x, x, indexing="ij")
+    r, q = np.hypot(X, Y), np.arctan2(Y, X)
+    ij = np.stack([np.clip(np.interp(r, A[:, 0], np.arange(m)), 0, m - 1), (q + np.pi) / (2 * np.pi) * (n - 1)]).reshape(2, -1)
+    f = lambda G: np.stack([ndi.map_coordinates(G[..., c], ij, order=1, mode="nearest") for c in range(3)], -1).reshape(k, k, 3)  # noqa: E731
+    fora = r > amax
+    return f(g), f(N), r, q * 0, fora
+
+
+# --------------------------------------------------------------------------
+# Contorno
+# --------------------------------------------------------------------------
+def _contornos(D):
+    from skimage.measure import find_contours
+    E = np.pad(D, 1, constant_values=60.0)
+    out = []
+    for c in find_contours(E, 0.0):
+        if len(c) > 12 and np.allclose(c[0], c[-1]):
+            c = c[:-1] - 1
+            out.append(np.clip(c, 0, np.array(D.shape) - 1.0))
+    return out
+
+
+def _simples(U, fora):
+    """O anel de dentro não se cruza nem encolhe demais uma aresta (sinal de que passou o eixo da peça)."""
+    A, B = U, np.roll(U, -1, 0)
+    d, e = B - A, np.roll(fora, -1, 0) - fora
+    if ((d * e).sum(1) < .12 * (e * e).sum(1)).any():
+        return False
+    n = len(U)
+    x = lambda p, q: p[0] * q[1] - p[1] * q[0]  # noqa: E731
+    for i in range(n):
+        for j in range(i + 2, n - (i == 0)):
+            r = x(d[i], d[j])
+            if abs(r) < 1e-9:
+                continue
+            t, u = x(A[j] - A[i], d[j]) / r, x(A[j] - A[i], d[i]) / r
+            if 0 <= t <= 1 and 0 <= u <= 1:
+                return False
+    return True
+
+
+def _area(p):
+    x, y = p.T
+    return .5 * (x * np.roll(y, -1) - y * np.roll(x, -1)).sum()
+
+
+def reduz(P, n):
+    """Índices de uma linha fechada P reduzida a n pontos: tira sempre o que menos falta faz (Visvalingam, em 3D)."""
+    m = len(P)
+    ant, seg = np.arange(m) - 1, (np.arange(m) + 1) % m
+    ant[0] = m - 1
+    vivo = np.ones(m, bool)
+
+    def custo(i):
+        a, b, c = P[ant[i]], P[i], P[seg[i]]
+        return np.linalg.norm(np.cross(b - a, c - a)) * (1 + .012 * np.linalg.norm(c - a))
+    C = np.array([custo(i) for i in range(m)])
+    for _ in range(m - n):
+        i = int(np.argmin(C))
+        vivo[i], C[i] = False, np.inf
+        a, b = ant[i], seg[i]
+        seg[a], ant[b] = b, a
+        C[a], C[b] = max(C[a] * .0, custo(a)), custo(b)
+    return np.flatnonzero(vivo)
+
+
+# --------------------------------------------------------------------------
+# Chapa solta
+# --------------------------------------------------------------------------
+def _aneis(rec, fundo, aros):
+    """[(nível do recorte, altura na normal)] da beirada, de dentro para fora e para trás."""
+    r, e = rec.rolo, rec.esp
+    ch = min(rec.chanfro or 8, .55 * fundo)
+    if r <= 0:
+        return [(-min(3.0, .3 * fundo), 0.0), (0.0, -e)]
+    gr = min(1.9 * r, .42 * fundo)
+    gr = min(1.6 * r, .42 * fundo)
+    L = {2: [(-min(gr, ch), -.12 * r), (-.25 * r, .75 * r), (-.1 * r, -e - .9 * r)],
+         3: [(-max(ch, gr + 3), 0.0), (-gr, -.12 * r), (-.3 * r, .8 * r), (-.1 * r, -e - .9 * r)],
+         4: [(-max(ch, gr + 4), 0.0), (-gr, -.12 * r), (-.62 * r, .8 * r), (.5 * r, .1 * r), (-.2 * r, -e - .9 * r)]}[aros]
+    return L
+
+
+def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, **k):
+    """n = vértices do contorno; miolo = máximo de vértices por dentro; aros = pormenor da beirada (2 a 4)."""
+    from mathutils.geometry import delaunay_2d_cdt
+    rec = peca if isinstance(peca, Rec) else apanha(peca, *a, **k)
+    F_ = Folha(rec)
+    cs = _contornos(F_.D)
+    ar = np.array([abs(_area(F_.plano(c))) for c in cs])
+    cs = [c for c, x in zip(cs, ar) if x > .05 * ar.max()]
+    ar = ar[ar > .05 * ar.max()]
+    fundo = -F_.D.min()
+    niveis = _aneis(rec, fundo, aros)
+    V, F, lig, dentro, voltas, eh_fora = [], [], [], [], [], []
+    for c, x in zip(cs, ar):
+        fora = x == ar.max()
+        i = reduz(F_.em(F_.P, c), n if fora else buraco)
+        base = c[i]
+        ring = []
+        aperto = next((k_ for k_ in (1, .8, .6, .45, .3, .15) if _simples(F_.plano(F_.nivel(base, niveis[0][0] * k_)), F_.plano(base))), .1)
+        for nv, alt in niveis:
+            ij = F_.nivel(base, min(nv, 0) * (aperto if nv < 0 else 1))
+            P, N = F_.em(F_.P, ij), unit(F_.em(F_.N, ij))
+            if nv > 0:                                                      # para lá da beira
+                p1 = F_.em(F_.P, F_.nivel(base, -4))
+                P = P + unit(P - p1) * nv
+            ring.append((len(V), ij))
+            V += list(P + N * alt)
+        m = len(base)
+        for (r0, _), (r1, _) in zip(ring[:-1], ring[1:]):
+            for q in range(m):
+                p = (q + 1) % m
+                F += [(r0 + q, r1 + q, r1 + p), (r0 + q, r1 + p, r0 + p)]
+        i0 = len(dentro)
+        dentro += [(ring[0][0] + q, ring[0][1][q]) for q in range(m)]
+        lig += [(i0 + q, i0 + (q + 1) % m) for q in range(m)]
+        voltas.append((i0, i0 + m))
+        eh_fora.append(fora)
+    # miolo
+    ii, jj = np.meshgrid(np.arange(0, F_.forma[0], 2), np.arange(0, F_.forma[1], 2), indexing="ij")
+    am = np.stack([ii.ravel(), jj.ravel()], 1).astype(float)
+    am = am[F_.em(F_.D, am) < niveis[0][0] - 4]
+    if len(am) > 6000:
+        am = am[np.random.default_rng(0).choice(len(am), 6000, False)]
+    Pa, Ua = F_.em(F_.P, am), F_.plano(am)
+    pts = [F_.plano(np.array([x[1] for x in dentro]))]
+    pos = [np.array([V[x[0]] for x in dentro])]
+    novos = []
+
+    def tri():
+        U = np.vstack(pts)
+        r = delaunay_2d_cdt([tuple(p) for p in U], lig, [], 1, 1e-4)
+        vo = r[3]
+        T = np.array([[vo[v][0] if vo[v] else -1 for v in t] for t in r[2]], int).reshape(-1, 3)
+        T = T[(T >= 0).all(1)]
+        ce = U[T].mean(1)
+        for k_, (i0, i1) in enumerate(voltas):                            # tira o que tapa buracos
+            if not eh_fora[k_] and len(T):
+                T = T[poligono(ce[:, 0], ce[:, 1], U[i0:i1]) > 0]
+                ce = U[T].mean(1)
+        return U, T
+    while True:
+        U, T = tri()
+        if len(novos) >= miolo or not len(am):
+            break
+        Q = np.vstack(pos)
+        erro, dono = np.zeros(len(am)), np.full(len(am), -1)
+        for k_, t in enumerate(T):
+            a_, b_, c_ = U[t]
+            M = np.array([b_ - a_, c_ - a_]).T
+            dt = np.linalg.det(M)
+            if abs(dt) < 1e-6:
+                continue
+            w = (Ua - a_) @ np.linalg.inv(M).T
+            s = (w[:, 0] >= -1e-6) & (w[:, 1] >= -1e-6) & (w.sum(1) <= 1 + 1e-6)
+            e = Q[t[0]] + w[s, :1] * (Q[t[1]] - Q[t[0]]) + w[s, 1:] * (Q[t[2]] - Q[t[0]])
+            erro[s] = np.linalg.norm(Pa[s] - e, axis=1)
+            dono[s] = k_
+        cand = []
+        for k_ in np.unique(dono[dono >= 0]):
+            s = np.flatnonzero(dono == k_)
+            q = s[np.argmax(erro[s])]
+            cand.append((erro[q], q))
+        cand = sorted([x for x in cand if x[0] > tol], reverse=True)[:max(1, (miolo - len(novos)) // 3)]
+        if not cand:
+            break
+        for e, q in cand:
+            pts.append(Ua[q:q + 1])
+            pos.append(Pa[q:q + 1])
+            novos.append(am[q])
+    ids = [x[0] for x in dentro] + list(range(len(V), len(V) + len(novos)))
+    V += [p[0] for p in pos[1:]]
+    F += [tuple(ids[q] for q in t) for t in T]
+    return _vira(Malha(V, F), F_)
+
+
+def _vira(M, F_):
+    """Faces para fora: cada triângulo do miolo segue a normal da carta; os da beirada, o vizinho."""
+    import bmesh
+    import bpy
+    me = bpy.data.meshes.new("_v")
+    me.from_pydata(M.V.tolist(), [], [t for t in M.F.tolist() if len(set(t)) == 3])
+    b = bmesh.new()
+    b.from_mesh(me)
+    bmesh.ops.dissolve_degenerate(b, edges=b.edges, dist=.05)
+    bmesh.ops.triangulate(b, faces=b.faces)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    b.verts.ensure_lookup_table()
+    V = np.array([v.co for v in b.verts])
+    F = np.array([[v.index for v in f.verts] for f in b.faces])
+    b.free()
+    bpy.data.meshes.remove(me)
+    from scipy.spatial import cKDTree
+    P, N = F_.P.reshape(-1, 3), F_.N.reshape(-1, 3)
+    cr = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    i = cKDTree(P).query(V[F].mean(1))[1]
+    if (cr * N[i]).sum() < 0:
+        F = F[:, ::-1]
+    return Malha(V, F)
+
+
+# --------------------------------------------------------------------------
+# Peça que dá a volta inteira
+# --------------------------------------------------------------------------
+def anel(peca, *a, colunas=16, linhas=2, aros=2, baixo=True, cima=True, meio=0.0, pos=None, **k):
+    """Grade de colunas à volta e linhas ao comprido, com a coluna 0 na quina da frente. meio > 0 junta colunas perto da quina.
+    pos: posições das linhas de dentro (0 a 1)."""
+    rec = peca if isinstance(peca, Rec) else apanha(peca, *a, **k)
+    F_ = Folha(rec)
+    m, n = F_.forma
+    t = np.linspace(-1, 1, colunas, endpoint=False) + 1.0 / colunas * (colunas % 2)
+    t = np.sign(t) * (np.abs(t) * (1 - meio) + meio * np.abs(t) ** 2)
+    js = (t + 1) / 2 * (n - 1)
+    linhas_ = np.linspace(0, 1, linhas + 2)[1:-1] if pos is None else np.asarray(pos)
+    fino = np.linspace(0, m - 1, 4 * m)
+    todos = []
+    for j in js:
+        d = F_.em(F_.D, np.stack([fino, np.full(len(fino), j)], 1))
+        q = np.flatnonzero(d < 0)
+        i0, i1 = fino[q[0]], fino[q[-1]]
+        pa = F_.pa[:, int(round(j))].mean()
+        comp = (i1 - i0) * pa
+        niv = _aneis(rec, comp / 2, aros)
+        col = []
+        for lado, ib, s in ((baixo, i0, 1), (cima, i1, -1)):
+            f = [(ib - s * nv / pa, alt) for nv, alt in niv] if lado else [(ib, 0.0)]
+            col.append(f)
+        d0, d1 = col[0][0][0], col[1][0][0]
+        lin = col[0][::-1] + [(d0 + (d1 - d0) * u, 0.0) for u in linhas_] + col[1]
+        ij = np.stack([np.array([x[0] for x in lin]), np.full(len(lin), j)], 1)
+        P, N = F_.em(F_.P, ij), unit(F_.em(F_.N, ij))
+        ta = unit(F_.em(np.gradient(F_.P, axis=0), ij))
+        sai = np.maximum(-ij[:, 0], 0) - np.maximum(ij[:, 0] - (m - 1), 0)     # para lá da carta
+        todos.append(P + N * np.array([x[1] for x in lin])[:, None] - ta * (sai * pa)[:, None])
+    G = np.array(todos)                                                    # coluna x linha x 3
+    c, l = G.shape[:2]
+    F = []
+    for i in range(c):
+        for j in range(l - 1):
+            p, q, r, s = i * l + j, ((i + 1) % c) * l + j, ((i + 1) % c) * l + j + 1, i * l + j + 1
+            F += [(p, q, r), (p, r, s)] if (i + j) % 2 else [(p, q, s), (q, r, s)]
+    return _vira(Malha(G.reshape(-1, 3), F), F_)
+
+
+# --------------------------------------------------------------------------
+# Varas, tiras e mechas
+# --------------------------------------------------------------------------
+def vara(C, N, sec, tampa=(True, True)):
+    """Loft: centros C (m x 3), normais N, secções sec (m x k x 2) em (binormal, normal). Pontas fechadas num vértice."""
+    C = np.asarray(C, float)
+    T = unit(np.gradient(C, axis=0))
+    N = unit(N - T * (T * N).sum(1, keepdims=True))
+    B = np.cross(T, N)
+    sec = np.asarray(sec, float)
+    G = C[:, None] + B[:, None] * sec[..., :1] + N[:, None] * sec[..., 1:]
+    m, k = G.shape[:2]
+    V, F = list(G.reshape(-1, 3)), []
+    for i in range(m - 1):
+        for j in range(k):
+            a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
+            F += [(a, b, c), (a, c, d)] if (i + j) % 2 else [(a, b, d), (b, c, d)]
+    for q, i in ((0, 0), (1, m - 1)):
+        if tampa[q]:
+            V.append(G[i].mean(0))
+            F += [((i * k + (j + 1) % k, i * k + j, len(V) - 1) if q == 0 else (i * k + j, i * k + (j + 1) % k, len(V) - 1)) for j in range(k)]
+    M = Malha(V, F)
+    cr = np.cross(M.V[M.F[:, 1]] - M.V[M.F[:, 0]], M.V[M.F[:, 2]] - M.V[M.F[:, 0]])
+    if (cr * (M.V[M.F].mean(1) - M.V.mean(0))).sum() < 0 and tampa[0]:
+        M.F = M.F[:, ::-1]
+    return M
+
+
+def reparte(C, n):
+    """n pontos à mesma distância numa linha, com o que vier nas outras colunas."""
+    C = np.asarray(C, float)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C[:, :3], axis=0), axis=1))]
+    t = np.linspace(0, s[-1], n) if np.isscalar(n) else np.asarray(n) * s[-1]
+    return np.stack([np.interp(t, s, C[:, k]) for k in range(C.shape[1])], 1)
