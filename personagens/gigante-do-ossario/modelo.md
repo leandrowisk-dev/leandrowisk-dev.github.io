@@ -1,8 +1,8 @@
 # Besta do Ossário: modelo
 
-`python3 personagens/gigante-do-ossario/modelo.py [cheia] [leve] [imagens]`: sem argumentos faz tudo (peças pesadas, as duas malhas, UV, assados, `.glb`, `.fbx`, folgas e imagens). Demora uns 13 minutos para os modelos e uns 30 para as imagens nesta máquina de 4 núcleos, partilhada com outro trabalho. Com `imagens` só fotografa.
+`python3 personagens/gigante-do-ossario/modelo.py [cheia] [leve] [imagens]`: sem argumentos faz tudo (peças pesadas, as duas malhas, UV, assados, `.glb`, `.fbx`, folgas e imagens). Demora uns 25 minutos para os modelos com os materiais finais e uns 30 para as imagens nesta máquina de 4 núcleos, partilhada com outro trabalho. Com `imagens` só fotografa.
 
-**Cuidado:** correr `modelo.py` regrava os `.glb` e `.fbx` sem ações e com a pintura provisória.
+**Cuidado:** correr `modelo.py` regrava os `.glb` e `.fbx` sem ações. No fim ele chama `materiais.py`, que põe a pintura final (`materiais.md`).
 
 ## Ficheiros
 | Ficheiro | O que é |
@@ -12,6 +12,7 @@
 | `forma.py` | as peças pesadas do desenho (`conceitos/gigante.py`, `proposta_2`), postas na pose de descanso: 3,3 milhões de triângulos |
 | `limpa.py` | a malha do jogo, peça por peça; `ALVO` tem os triângulos de cada uma |
 | `assar.py` | UV e mapas provisórios |
+| `materiais.py`, `pintura.py` | os mapas finais e a troca dentro dos ficheiros |
 | `postura.py` | esqueleto, cinemática inversa e as poses de prova |
 | `provas.py` | folgas entre partes, contacto com o chão |
 | `retratos.py` | as imagens |
@@ -21,7 +22,7 @@
 |---|---|---|---|
 | Triângulos | 7 711 | 24 449 | 7 730 / 25 000 |
 | Atlas | 1024 | 2048 | |
-| `.glb` | 1 236 KB | 3 668 KB | |
+| `.glb`, com os materiais finais | 1 453 KB | 4 688 KB | |
 | Malhas / materiais / ossos / influências | 1 / 1 opaco de duas faces / 41 / 3 | igual | 1 / 1 / 41 / 4 |
 | Vértices com pesos misturados (pano) | 1,4% | 1,6% | |
 | Altura / largura / fundo no descanso | 3,62 / 3,30 / 3,68 | 3,64 / 3,29 / 3,67 | 3,62 / 3,26 / 3,7 |
@@ -89,13 +90,12 @@ Tudo é o objeto `corpo`, na mesma malha. Cada osso é **rígido**: 100% de um o
 - A mortalha é curta de malha na leve (130): os rasgões ficam angulosos.
 - No `monte` a peça maior de cada braço cruza as vizinhas. No jogo, a 14 m, não se nota; num grande plano nota-se.
 - A 225°, no aviso do golpe, o punho encosta ao chifre na imagem; o braço lê-se.
-- Tudo o que é cor é provisório.
 
 ## Para Materiais
 - Quatro mapas, dentro do `.glb`: cor, normal (OpenGL, tangentes Mikktspace), ORM (oclusão no vermelho, ligada; rugosidade no verde; metal no azul, só no ferro) e emissão.
 - `assar.mapas()` leva a cada texel a posição, a normal e as cavidades da **peça pesada correspondente** e avalia aí os materiais do desenho (`conceitos/cena.py`). Os acertos por cima estão em `_acertos()`: pé escuro e ponta clara na crista, raiz das costelas, ponta dos chifres.
 - O brilho derramado está só no mapa de emissão (aro da órbita, costelas 4 a 6, omoplatas, corda, queixo), a cerca de 12% dos olhos ou menos.
-- Força da emissão: 5,0 (`FORCA`, em `modelo.py`).
+- Força da emissão: 3,0 (`FORCA`, em `modelo.py` e `materiais.py`).
 - A leve pinta-se a 2048 e reduz-se a 1024.
 - Nenhuma textura de fora: tudo é gerado por código.
 
@@ -120,7 +120,7 @@ modelo.posar(arm, p)                                        # escreve matrix_bas
 ## Uso
 - **Não é Mixamo nem humanoide.** Não servem o BoneMap `SkeletonProfileHumanoid`, o Humanoid do Unity nem o site do Mixamo.
 - **Godot 4:** importar `gigante-do-ossario_leve.glb`. A frente dela é o +Z do ficheiro. Os olhos apagam-se em `emission_energy_multiplier`.
-- **Unity:** `gigante-do-ossario_leve.fbx`, Rig = **Generic**, Root node = `root`. O `.fbx` não leva o mapa ORM: pôr a rugosidade a 0,8 à mão ou importar o `.glb`.
+- **Unity:** `gigante-do-ossario_leve.fbx`, Rig = **Generic**, Root node = `root`. O `.fbx` leva a rugosidade e o metal em imagens à parte.
 - **three.js:** `GLTFLoader`; os olhos apagam-se em `material.emissiveIntensity`. Precisa de mapa de ambiente para o osso não ficar chapado.
 
 ## Dúvidas para o Designer

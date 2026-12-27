@@ -26,9 +26,15 @@
     },
     "materiais": {
       "inicio": "2026-12-27T03:55:18+00:00",
+      "estado": "concluido",
+      "nota": "Osso, chifre, ferro, corda e pano",
+      "fim": "2026-12-27T06:20:30+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-27T06:20:30+00:00",
       "estado": "em_andamento",
-      "nota": "Osso, chifre, ferro, corda e pano"
+      "nota": "Nascer, andar, socos e morte"
     }
   },
-  "atualizado": "2026-12-27T03:55:18+00:00"
+  "atualizado": "2026-12-27T06:20:30+00:00"
 }

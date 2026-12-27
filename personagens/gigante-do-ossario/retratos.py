@@ -1,6 +1,6 @@
 """As imagens de prova, tiradas dos .glb exportados: preview, vistas, silhueta, poses, tamanho do jogo e comparação com o desenho.
 
-  python3 personagens/gigante-do-ossario/retratos.py [preview comparacao vistas silhueta rig jogo]"""
+  python3 personagens/gigante-do-ossario/retratos.py [preview materiais comparacao vistas silhueta rig jogo]"""
 from __future__ import annotations
 
 import math
@@ -155,7 +155,17 @@ def guarda(im, arq, largura=None):
     """Folhas grandes em PNG de 256 cores, para não pesarem no repositório."""
     if largura and im.width > largura:
         im = im.resize((largura, round(im.height * largura / im.width)), Image.LANCZOS)
-    im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(arq, optimize=True)
+    # 60 das 256 cores vão para o que tem cor viva: sem isso o verde dos olhos e a ferrugem saíam cinzentos ou brancos
+    a = np.asarray(im).reshape(-1, 3)
+    b = a[:: max(1, len(a) // 2_000_000)].astype(int)
+    viva = b[(b[:, 1] > b[:, 0] + 30) | (b[:, 0] > b[:, 2] * 1.9) & (b[:, 0] > 60)]
+    P = np.asarray(im.quantize(196, method=Image.Quantize.MEDIANCUT).getpalette()[: 196 * 3]).reshape(-1, 3)
+    if len(viva) > 100:
+        V = Image.fromarray(viva[None].astype(np.uint8))
+        P = np.vstack([P, np.asarray(V.quantize(60, method=Image.Quantize.MEDIANCUT).getpalette()[: 60 * 3]).reshape(-1, 3)])
+    pal = Image.new("P", (1, 1))
+    pal.putpalette(P.astype(np.uint8).tobytes())
+    im.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG).save(arq, optimize=True)
 
 
 def palco(versao, p="desenho", chao=True):
@@ -310,7 +320,44 @@ def jogo(pasta):
     guarda(T, pasta / "tamanho_jogo.png")
 
 
-TUDO = {"preview": preview, "comparacao": comparacao, "vistas": vistas, "silhueta": silhueta, "rig": rig, "jogo": jogo}
+CLOSES_MAT = [("crânio", 27, 6, (.05, -1.62, 1.92), 9, 9.5), ("punho", 6, 14, (-1.30, -1.25, .45), 9, 7.0), ("crista", 40, 14, (0, .1, 2.75), 11, 11.5), ("mortalha", 150, 16, (0, 1.1, 1.45), 11, 12), ("argola", 50, 6, (.55, -2.15, 1.12), 9, 6.5)]
+
+
+def do_alto(az, px, am=32):
+    """A câmera do jogo (42°, 14 m), aproximada para se ver a pintura."""
+    G.luz_apresenta(Z, az + 20, None)
+    Z.ambiente("#6F7C94", .22, Z.NEVOA, Z.NOITE)
+    Z.camera(Vector((0, 0, 1.4)) + Z.orbita(az, 42, 14), (0, 0, 1.4), fov=20)
+    with tempfile.TemporaryDirectory() as t:
+        f = pathlib.Path(t) / "a.png"
+        Z.render(f, px, am)
+        return Image.open(f).convert("RGB")
+
+
+def materiais(pasta, k=1.0):
+    """materiais_preview.png: desenho, cheia e leve na mesma câmera; closes das duas; câmera do jogo de frente e de costas."""
+    L_ = int(1080 * k)
+    px = (int(L_ / .62), int(L_ / .62 * 1560 / 1800))
+    corta = lambda im: im.crop((int(px[0] * .13), int(px[1] * .06), int(px[0] * .13) + L_, int(px[1] * .82)))  # noqa: E731
+    A_ = [letreiro(corta(Image.open(AQUI / "conceitos" / "proposta_2.png").convert("RGB").resize(px, Image.LANCZOS)), "desenho escolhido", 26)]
+    B_, C_ = [], []
+    for v, t in (("cheia", "cheia (2048)"), ("leve", "leve (1024), a do jogo")):
+        A_.append(letreiro(corta(apresenta(v, px, 48, False)), t, 26))
+        palco(v)
+        c = L_ * 3 // 5
+        B_ += [letreiro(foto(*q, (c, int(c * .92)), 32, brilho=.3), f"{v}: {n}") for n, *q in CLOSES_MAT]
+        c = L_ * 3 // 4
+        C_ += [letreiro(do_alto(az, (c, int(c * .85))), f"{v}: câmera do jogo, {n}") for n, az in (("frente", 15), ("costas", 195))]
+    F_ = [folha(A_, 3), folha(B_, 5), folha(C_, 4)]
+    T = Image.new("RGB", (F_[0].width, sum(f.height for f in F_)), "#15171D")
+    y = 0
+    for f in F_:
+        T.paste(f, (0, y))
+        y += f.height
+    guarda(T, pasta / "materiais_preview.png")
+
+
+TUDO = {"preview": preview, "materiais": materiais, "comparacao": comparacao, "vistas": vistas, "silhueta": silhueta, "rig": rig, "jogo": jogo}
 
 
 def tirar(pasta=AQUI, quais=None):

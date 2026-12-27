@@ -16,12 +16,14 @@ import time
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 sys.dont_write_bytecode = True
+sys.modules["modelo"] = sys.modules[__name__]                # corrido como programa, `materiais.py` tem de achar este e não o de outra pasta
 os.environ.setdefault("LACAIO_CACHE", str(pathlib.Path(tempfile.gettempdir()) / "besta_do_ossario_cache"))      # as peças pesadas ficam guardadas entre corridas
 sys.path[:0] = [str(AQUI), str(RAIZ / "estudio"), str(RAIZ / "personagens")]
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
+import materiais  # noqa: E402  (antes de `forma`, que põe no caminho pastas com ficheiros do mesmo nome)
 import forma  # noqa: E402
 import limpa  # noqa: E402
 import assar  # noqa: E402
@@ -29,7 +31,7 @@ import postura as PO  # noqa: E402
 import provas  # noqa: E402
 
 NOME = "gigante-do-ossario"
-FORCA = 5.0                                                  # emissão dos olhos (o jogo baixa-a a zero na `death`)
+FORCA = 3.0                                                  # emissão dos olhos (o jogo baixa-a a zero na `death`)
 
 
 def limpar():
@@ -136,27 +138,48 @@ def _img(nome, X, srgb):
 
 
 def material(cor, nr, orm, em):
-    m = bpy.data.materials.new("besta")
+    return _ligar({k: _img("besta_" + k, X, k in ("cor", "emissao")) for k, X in (("cor", cor), ("normal", nr), ("orm", orm), ("emissao", em))})
+
+
+def material_de(pasta, fbx=False):
+    """O material com as imagens de uma pasta (as de `materiais.py`)."""
+    I = {}
+    for k in ("cor", "normal", "emissao", *(("fbx_rugosidade", "fbx_metal") if fbx else ("orm",))):
+        I[k] = bpy.data.images.load(str(pathlib.Path(pasta) / f"besta_{k}.jpg"))
+        I[k].colorspace_settings.name = "sRGB" if k in ("cor", "emissao") else "Non-Color"
+    return _ligar(I)
+
+
+def _ligar(I):
+    """Um material opaco. Com `orm`, os nós do .glb; com `fbx_rugosidade` e `fbx_metal`, ligações directas, que são as que o .fbx leva."""
+    m = bpy.data.materials.get("besta") or bpy.data.materials.new("besta")
     m.use_nodes = True
     m.use_backface_culling = False                           # duas faces: a mortalha é folha simples
     N, L = m.node_tree.nodes, m.node_tree.links
-    p = N["Principled BSDF"]
+    N.clear()
+    p, sai = N.new("ShaderNodeBsdfPrincipled"), N.new("ShaderNodeOutputMaterial")
+    L.new(p.outputs[0], sai.inputs["Surface"])
     t = {}
-    for k, X, s in (("cor", cor, True), ("normal", nr, False), ("orm", orm, False), ("emissao", em, True)):
+    for k, im in I.items():
         t[k] = N.new("ShaderNodeTexImage")
-        t[k].image = _img("besta_" + k, X, s)
-    sep, nm = N.new("ShaderNodeSeparateColor"), N.new("ShaderNodeNormalMap")
+        t[k].image = im
     L.new(t["cor"].outputs[0], p.inputs["Base Color"])
-    L.new(t["orm"].outputs[0], sep.inputs[0])
-    L.new(sep.outputs["Green"], p.inputs["Roughness"])
-    L.new(sep.outputs["Blue"], p.inputs["Metallic"])
-    g = bpy.data.node_groups.get("glTF Material Output")     # é assim que a oclusão chega ao .glb
-    if g is None:
-        g = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
-        g.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
-    o = N.new("ShaderNodeGroup")
-    o.node_tree = g
-    L.new(sep.outputs["Red"], o.inputs["Occlusion"])
+    if "orm" in t:
+        sep = N.new("ShaderNodeSeparateColor")
+        L.new(t["orm"].outputs[0], sep.inputs[0])
+        L.new(sep.outputs["Green"], p.inputs["Roughness"])
+        L.new(sep.outputs["Blue"], p.inputs["Metallic"])
+        g = bpy.data.node_groups.get("glTF Material Output")  # é assim que a oclusão chega ao .glb
+        if g is None:
+            g = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+            g.interface.new_socket("Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        o = N.new("ShaderNodeGroup")
+        o.node_tree = g
+        L.new(sep.outputs["Red"], o.inputs["Occlusion"])
+    else:
+        L.new(t["fbx_rugosidade"].outputs[0], p.inputs["Roughness"])
+        L.new(t["fbx_metal"].outputs[0], p.inputs["Metallic"])
+    nm = N.new("ShaderNodeNormalMap")
     L.new(t["normal"].outputs[0], nm.inputs["Color"])
     L.new(nm.outputs[0], p.inputs["Normal"])
     L.new(t["emissao"].outputs[0], p.inputs["Emission Color"])
@@ -210,14 +233,36 @@ def posar(arm, p):
 
 
 def exportar(nome):
-    import humano as H
     bpy.ops.export_scene.gltf(filepath=str(AQUI / f"{nome}.glb"), export_format="GLB", export_apply=False, export_skins=True, export_cameras=False, export_lights=False, export_yup=True,
                               export_influence_nb=4, export_animations=False, export_image_format="JPEG", export_image_quality=88, export_attributes=False)
-    with tempfile.TemporaryDirectory() as t:                 # sem ficheiro, o exportador de FBX volta a comprimir as imagens
-        for im in [i for i in bpy.data.images if i.name.startswith("besta_")]:
-            im.filepath_raw, im.file_format = str(pathlib.Path(t) / f"{im.name}.png"), "PNG"
-            im.save()
-        H.exportar_fbx(AQUI / f"{nome}.fbx")
+    exportar_fbx(nome)
+
+
+def exportar_fbx(nome, animacoes=False):
+    """O .fbx da cena aberta, com as imagens que estão no .glb do mesmo nome: a aspereza e o metal vão em imagens à parte, porque o
+    exportador de FBX só leva o que está ligado directamente. É por aqui que o Animador deve exportar (animacoes=True), depois do .glb."""
+    import humano as H
+    from PIL import Image
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)
+        for k, b in materiais.imagens_do_glb(AQUI / f"{nome}.glb").items():
+            (t / f"besta_{k}.jpg").write_bytes(b)
+        orm = Image.open(t / "besta_orm.jpg").convert("RGB").split()
+        orm[1].save(t / "besta_fbx_rugosidade.jpg", quality=88)
+        orm[2].save(t / "besta_fbx_metal.jpg", quality=88)
+        antigo = bpy.data.materials["besta"]
+        antigo.name = "besta_glb"
+        novo = material_de(t, True)
+        donos = [(o, i) for o in bpy.data.objects if o.type == "MESH" for i, x in enumerate(o.material_slots) if x.material == antigo]
+        for o, i in donos:
+            o.material_slots[i].material = novo
+        try:
+            H.exportar_fbx(AQUI / f"{nome}.fbx", animacoes=animacoes)
+        finally:
+            for o, i in donos:
+                o.material_slots[i].material = antigo
+            bpy.data.materials.remove(novo)
+            antigo.name = "besta"
 
 
 def principal(argv):
@@ -235,6 +280,7 @@ def principal(argv):
         exportar(nome)
         if v == "leve":
             provas.todas([(p.V, p.F, p.osso) for p in Q if p.mat in ("osso", "chifre", "ferro")])
+    materiais.tudo([v for v in ("cheia", "leve") if v in argv] or ["cheia", "leve"], pecas, info)      # pintura final, por cima da provisória
     if not argv or "imagens" in argv:
         from retratos import tirar
         tirar(AQUI)

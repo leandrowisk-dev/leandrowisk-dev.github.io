@@ -38,3 +38,6 @@ As propostas 1 e 3 ficam guardadas em `conceitos/`; não se desenvolvem.
 
 ## Modelo aprovado pelo Diretor (2026-12-27)
 Cheia 24 449 triângulos, leve 7 711; fiel ao desenho. Aceito, e vale para o Animador no lugar do `design.md`: lados da crista como na imagem; punho no alto em (±1,90; 0; 3,35); queda do punho por x 1,34; monte da `death` com um chifre até 1,21 m. Estúdio de jogos: círculo de 1,0 m é raio; onda no centro da roda, pó no punho; o jogo também baixa a emissão nos primeiros 0,27 s da `death`.
+
+## Materiais aprovados pelo Diretor (2026-12-27)
+Cor e acabamento iguais ao desenho nas duas versões. Facetas da leve e peito vazado aceites: não se notam na câmera do jogo.
