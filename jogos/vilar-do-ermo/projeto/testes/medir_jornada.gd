@@ -23,8 +23,13 @@ func _ready() -> void:
 	_ajustar(op.get("ajuste", ""))
 	var regiao := Regiao.criar()
 	Eventos.quarteirao_caiu.connect(func(l: String, q: int) -> void: _marcar("%s q%d" % [l, q], true))
-	Eventos.perdeu.connect(func(_q: String) -> void: _marcar(_onde(), false))
+	Eventos.perdeu.connect(func(_q: String) -> void:
+		_marcar(_onde(), false)
+		_contar_morte())
+	Eventos.elite_chegou.connect(func(_c: Node3D) -> void: _conta("elites", 1.0))
+	Eventos.item_caiu.connect(func(_i: Dictionary, _o: Vector3) -> void: _conta("pecas", 1.0))
 	Eventos.venancio_ferido.connect(func(quanto: int) -> void:
+		_ferida(quanto)
 		_conta("perdeu", 100.0 * quanto / _j.frade.vida_maxima)
 		_da_luta["dano"] = float(_da_luta.get("dano", 0.0)) + 100.0 * quanto / _j.frade.vida_maxima)
 	Eventos.lugar_caiu.connect(func(l: String) -> void:
@@ -93,6 +98,41 @@ func _marcar(o_que: String, venceu: bool) -> void:
 	_pior = 100.0
 
 
+## As feridas dos últimos 10 s: [tempo, % da vida, quem, do chão?, vida que ficou, %]. E cada morte, com o que a trouxe.
+var _feridas: Array = []
+var _mortes_vistas: Array = []
+
+
+func _ferida(quanto: int) -> void:
+	var quem := (_j.frade as Frade).ultimo_agressor
+	var p := _j.frade.position
+	var no_chao := ""
+	for a in _j.elites.areas:
+		var de: Campones = (a["de"] as WeakRef).get_ref()
+		if float(a["aviso"]) <= 0.0 and de and de.nome == quem and Vector2(p.x - a["onde"].x, p.z - a["onde"].z).length() <= float(a["raio"]):
+			no_chao = a["que"]
+	_feridas.append([_j.tempo, 100.0 * quanto / _j.frade.vida_maxima, quem, no_chao, 100.0 * _j.frade.vida / _j.frade.vida_maxima])
+	while not _feridas.is_empty() and _j.tempo - float(_feridas[0][0]) > 10.0:
+		_feridas.pop_front()
+
+
+func _contar_morte() -> void:
+	var por := {}
+	var cheia := 99.0  # segundos desde que tinha 95% da vida ou mais
+	var antes := 100.0
+	for f: Array in _feridas:
+		antes = float(f[4]) + float(f[1])
+		if antes >= 95.0:
+			cheia = _j.tempo - float(f[0])
+		if _j.tempo - float(f[0]) <= 5.0:
+			var nome := "%s%s" % [f[2], " (chão: %s)" % f[3] if f[3] != "" else ""]
+			por[nome] = snappedf(float(por.get(nome, 0.0)) + float(f[1]), 0.1)
+	var na_luta := _j.camponeses.filter(func(c: Campones) -> bool: return c.acordado() and c.distancia(_j.frade) < 16.0)
+	_mortes_vistas.append({"onde": _onde(), "t": roundi(_j.tempo), "casa_m": roundi(Vector2(_j.frade.position.x, _j.frade.position.z).distance_to(_j.regiao.inicio)), "forca": na_luta.reduce(func(m: int, c: Campones) -> int: return maxi(m, c.forca), 0),
+		"elite": na_luta.any(func(c: Campones) -> bool: return not c.poderes.is_empty()), "chefe": na_luta.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false)), "vivos": na_luta.size(), "lacaios": _de_pe, "pocoes": (_j.frade as Frade).pocoes,
+		"cheia_s": snappedf(cheia, 0.01), "por": por, "nivel": _j.heroi.nivel, "conquistas": _j.mundo.conquistas()})
+
+
 ## A luta de agora: {onde, t, dano, min, lacaios (perdidos), quedas}. Uma luta acaba com 3 s de sossego ou na morte.
 var _da_luta := {}
 var _lutas: Array = []
@@ -131,7 +171,7 @@ var _cidades := {}
 func _conta(o_que: String, quanto: float) -> void:
 	var onde := _onde().get_slice(" ", 0)
 	if not _cidades.has(onde):
-		_cidades[onde] = {"perdeu": 0.0, "pocoes": 0.0, "minima": 100.0, "baixa_s": 0.0, "flechas": 0.0, "investidas": 0.0, "luta_s": 0.0}
+		_cidades[onde] = {"perdeu": 0.0, "pocoes": 0.0, "minima": 100.0, "baixa_s": 0.0, "flechas": 0.0, "investidas": 0.0, "luta_s": 0.0, "tempo_s": 0.0, "elites": 0.0, "pecas": 0.0}
 	if o_que == "minima":
 		_cidades[onde][o_que] = minf(_cidades[onde][o_que], quanto)
 	else:
@@ -196,6 +236,7 @@ func _ganho() -> int:
 func _contar_recursos(caiu: bool) -> void:
 	var tem := 100.0 * _j.frade.vida / _j.frade.vida_maxima
 	_conta("minima", tem)
+	_conta("tempo_s", 1.0 / 60.0)
 	if tem < 35.0 and _j.frade.vivo():
 		_conta("baixa_s", 1.0 / 60.0)
 	if _j.sem_luta < 0.1:
@@ -218,6 +259,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_ouro_ate = {}
 	_mortes_ate = {}
 	_lutas = []
+	_feridas = []
+	_mortes_vistas = []
 	_da_luta = {}
 	_de_pe = 0
 	_habitos = []
@@ -292,7 +335,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		"ouro": {"ganho": _ganho(), "resta": _j.heroi.ouro, "ferro": _j.heroi.ferro, "patio": _p.get("pateo"), "por_cidade": _ouro_ate, "mortes_ate": _mortes_ate},
 		"poderes": {"vestidos": _que_servem(), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,
-		"lutas": _lutas, "lugares": _p.get("diario"),
+		"lutas": _lutas, "como_morreu": _mortes_vistas, "lugares": _p.get("diario"),
 		"habitos": _habitos,
 		"defesas": _j.conquistas.keys().map(func(id: String) -> String: return (_j.conquistas[id] as Conquista).cartao)}))
 	_p.queue_free()

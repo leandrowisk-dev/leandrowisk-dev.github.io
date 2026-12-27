@@ -81,6 +81,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_pensa_caminho -= delta
 	_observar(delta)
+	_olhar_o_chao(delta)
 	_t -= delta
 	if _t <= 0.0:
 		_t = PENSA
@@ -110,11 +111,60 @@ func _observar(delta: float) -> void:
 			_vistos.erase(c)
 
 
+## Chão marcado por uma elite, com ele em cima: n -> [há quanto tempo o viu, sai logo?, com o botão?, há quanto tempo arde].
+var _chao: Dictionary = {}
+
+
+func _olhar_o_chao(delta: float) -> void:
+	var p := partida.frade.position
+	var aqui := {}
+	for a in partida.elites.areas:
+		if Vector2(p.x - a["onde"].x, p.z - a["onde"].z).length() > float(a["raio"]) + 0.25:
+			continue
+		var v: Array = _chao.get(a["n"], [0.0, _sorte.randf() < esquiva, _sorte.randf() < NO_BOTAO, 0.0])
+		v[0] += delta
+		v[3] += delta if float(a["aviso"]) <= 0.0 else 0.0
+		v.resize(5)
+		v[4] = a
+		aqui[a["n"]] = v
+	_chao = aqui
+
+
+## Quem viu o aviso sai a tempo; quem não viu dá por ele quando já arde. Pelo lado mais curto que não dê noutra área nem numa parede.
+func _sair_do_chao(f: Frade) -> Vector3:
+	for n: int in _chao:
+		var v: Array = _chao[n]
+		if not (v[1] and v[0] >= REACAO or v[3] >= 0.5 * maxf(vagar, 0.5)):
+			continue
+		var melhor := Vector3.ZERO
+		var nota := -INF
+		for k in 8:
+			var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 8.0)
+			var q := partida.terreno.limitar(f.position, f.position + d * 1.5, 0.35)
+			var x := q.distance_to(v[4]["onde"]) - 0.4 * partida.camponeses.filter(func(c: Campones) -> bool: return c.vivo() and c.position.distance_to(q) < 1.2).size()
+			for a in partida.elites.areas:
+				x -= 1.5 if a["n"] != n and q.distance_to(a["onde"]) < float(a["raio"]) else 0.0
+			if x > nota:
+				nota = x
+				melhor = d
+		contagem["desvios"] += 1
+		if v[2] and f.pode_esquivar():
+			v[2] = false
+			contagem["esquivas"] += 1
+			mover.call(melhor)
+			apertar.call("esquivar")
+		return melhor
+	return Vector3.ZERO
+
+
 func _pensar() -> Vector3:
 	var frade := partida.frade as Frade
 	if estrategia == "parado":
 		var perto := _mais_perto()
 		return _ate(perto.position) if perto and frade.distancia(perto) > 1.5 else (Vector3.ZERO if perto else _seguir())
+	var fora := _sair_do_chao(frade)
+	if fora != Vector3.ZERO:
+		return fora
 	var perigo := _perigo()
 	if perigo:
 		contagem["desvios"] += 1

@@ -1,19 +1,23 @@
 {
-  "_leia": "Elite de bando: gente que já existe, maior, com nome, aro laranja e um ou dois poderes. Sai no campo; o Capataz e os chefes são outra coisa. Dano de poder = dano dela (já com força, dificuldade e teto) vezes dano_vezes. Raios e distâncias em metros.",
+  "_leia": "Elite de bando: gente que já existe, maior, com nome, aro laranja e um ou dois poderes. Sai no campo e nas vilas; o Capataz e os chefes são outra coisa. Dano de poder = dano dela (já com força, dificuldade e teto) vezes dano_vezes. Raios e distâncias em metros.",
   "campo": {
     "_leia": "um_em = um bando em cada tantos, sorteado pelo nome do posto; quantos_poderes = [até esta força, tantos]; premio_de = o que os comuns do bando valem juntos (a elite paga à parte).",
     "desde": 1, "um_em": 5, "quantos_poderes": [[2, 1], [99, 2]], "premio_de": 5
   },
+  "vilas": {
+    "_leia": "Quantos quarteirões de cada tipo de vila têm elite, por conquistas já feitas (0, 1, 2 ou mais). Linha e emboscada não têm.",
+    "casal": [0], "vila_de_ponte": [0, 2, 2], "vila_de_mercado": [0, 1, 4]
+  },
   "chefia": {
-    "_leia": "O que muda em quem vira elite. papeis = de onde sai, por ordem; vida_ao_menos vale para os pequenos, antes da força do lugar.",
-    "papeis": ["escudo", "fraco"], "vida_vezes": 3.5, "vida_ao_menos": 150, "dano_vezes": 1.1, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
+    "_leia": "O que muda em quem vira elite. papeis = de onde sai, por ordem; vida_ao_menos vale para os pequenos, antes da força do lugar; pausa_vezes = espera menos entre dois golpes.",
+    "papeis": ["escudo", "fraco"], "vida_vezes": 4.5, "vida_ao_menos": 190, "dano_vezes": 1.25, "pausa_vezes": 0.5, "escala_vezes": 1.2, "empurrao_vezes": 0.4, "imunidade_tropeco_s": 4.0, "xp": 30,
     "peca": {"chance": 1.0, "raridade_minima": "magico"}
   },
   "poderes": {
     "brasa": {
-      "_leia": "O chão debaixo do herói avisa e depois arde. sequito = o mesmo, mais fraco, onde cai um em cada um_em dos seus.",
-      "de": "das Brasas", "primeiro_s": 2.0, "recarga_s": 6.0, "ate_m": 12.0, "aviso_s": 0.9, "raio_m": 1.7, "dura_s": 4.0, "bate_a_cada_s": 0.5, "dano_vezes": 0.35, "lacaio_vezes": 0.5,
-      "sequito": {"um_em": 3, "aviso_s": 0.7, "raio_m": 1.0, "dura_s": 2.5, "dano_vezes": 0.25}
+      "_leia": "O chão debaixo do herói avisa e depois arde, em toques pequenos: no Normal nenhum o faz tropeçar (tropeca_com_parte_da_vida), para poder sair. sequito = o mesmo, mais fraco, onde cai um em cada um_em dos seus.",
+      "de": "das Brasas", "primeiro_s": 2.0, "recarga_s": 6.0, "ate_m": 12.0, "aviso_s": 0.9, "raio_m": 1.7, "dura_s": 4.0, "bate_a_cada_s": 0.3, "dano_vezes": 0.18, "lacaio_vezes": 0.5,
+      "sequito": {"um_em": 3, "aviso_s": 0.7, "raio_m": 1.0, "dura_s": 2.5, "dano_vezes": 0.12}
     },
     "muro": {
       "_leia": "Uma paliçada curta fecha-lhe o caminho: para onde ele anda ou, parado, nas costas dele.",

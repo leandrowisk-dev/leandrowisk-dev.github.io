@@ -1,11 +1,12 @@
 {
   "_leia": "Defesa propria de cada tipo de lugar. Metros, segundos, m/s. Listas por_n = valor com 0, 1 e 2 ou mais conquistas. Pontos em (x, avanco). ligada = falso tira a defesa inteira, para medir uma de cada vez. Desenho em defesas.md; aqui so esta o que o jogo usa.",
   "aperto": {
-    "_leia": "Quanto apertam os grupos comuns de cada lugar, por n. de_casa_mais = gente a mais nas casas, por grupo. entram_com = com quantos de pe os das casas comecam a entrar (quanto maior, mais gente ao mesmo tempo). campo: chegam_depois = os que vem atras da ronda; forca_mais = F alem de n. especiais = vida e dano de vara, garca e fornada vezes isto, a partir de n cidades tomadas; cair ou nao cair nao muda nada.",
+    "_leia": "Quanto apertam os grupos comuns de cada lugar, por n. de_casa_mais = gente a mais nas casas, por grupo. entram_com = com quantos de pe os das casas comecam a entrar (quanto maior, mais gente ao mesmo tempo). campo: chegam_depois = os que vem atras da ronda; forca_mais = F alem de n; forca_por_distancia_m = [ate tantos metros de Sao Romao, F a mais]. especiais = vida e dano de vara, garca e fornada vezes isto, a partir de n cidades tomadas; cair ou nao cair nao muda nada.",
     "casal": {"chama_vizinhos": false, "de_casa_mais_por_n": [0, 1, 1], "entram_com_por_n": [6, 7, 8]},
-    "vila_de_ponte": {"de_casa_mais_por_n": [1, 2, 2], "entram_com_por_n": [6, 8, 8]},
+    "vila_de_ponte": {"de_casa_mais_por_n": [1, 2, 2], "entram_com_por_n": [6, 12, 12]},
+    "vila_de_mercado": {"de_casa_mais_por_n": [0, 1, 2], "entram_com_por_n": [5, 8, 16]},
     "especiais": {"desde_n": 1, "vezes": 1.5},
-    "campo": {"chegam_depois_por_n": [2, 3, 4], "entram_com": 5, "forca_mais_por_n": [0, 1, 1]}
+    "campo": {"chegam_depois_por_n": [2, 3, 4], "entram_com": 5, "forca_mais_por_n": [0, 0, 0], "forca_por_distancia_m": [[60, -1], [130, 0], [9999, 1]]}
   },
   "casal": {
     "ligada": true,

@@ -24,10 +24,10 @@
   },
   "pa": {
     "nome": "Pá", "mana": 9, "familia": "Pá de cova", "maos": 2, "elemento": "", "combo": [1.6, 1.6], "pancada": true, 
-    "diz": "Lenta e pesada. Duas pancadas na mesma pessoa atordoam; a cada seis acertos, um corpo sai da terra",
+    "diz": "Lenta e pesada, apanha até quatro. Duas pancadas na mesma pessoa atordoam; a cada seis acertos, um corpo sai da terra",
     "mao_fria": {"alcance": 5.0, "atravessa": 1},
-    "golpe": {"ritmo": 0.7333, "alcance": 1.8, "cone": 0.866, "alvos": 3, "alcance_mira": 3.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.0, "livre_anim_s": 0.6233, "anda_anim_s": 0.42, "empurra_m": 0.55, "empurra_na_queda_m": 0.75,
-      "outros_vezes": 0.4, "segunda_na_mesma": "atordoamento", "corpo_a_cada": 6,
+    "golpe": {"ritmo": 0.7333, "alcance": 2.4, "cone": 0.5, "alvos": 4, "alcance_mira": 3.0, "mira_pelo_direcional": 1.5, "avanca_segurando_ate": 5.0, "livre_anim_s": 0.6233, "anda_anim_s": 0.42, "empurra_m": 0.55, "empurra_na_queda_m": 0.75,
+      "outros_vezes": 0.5, "segunda_na_mesma": "atordoamento", "corpo_a_cada": 6,
       "gestos": {"anims": ["shovel_smash"], "emenda_ate_s": 1.0, "corte_seco_ate_anim_s": 0.0, "mistura_emenda_s": 0.1, "mistura_s": 0.12, "depois": 1.0},
       "rastro": {"ponta": {"osso": "mixamorig_RightHand", "em": [-0.017, 0.093, 0.815]}, "ate_alcance": true, "largura_m": 0.6, "antes_s": 0.13, "depois_s": 0.1, "some_s": 0.16, "cor": "#e8dcb8"}}
   }

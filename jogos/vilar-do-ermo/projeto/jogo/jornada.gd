@@ -224,11 +224,18 @@ func _refazer_encontros() -> void:
 		e["bando"] = _novo_encontro(e)
 
 
+## A força do campo ali: as conquistas, mais o que diz a distância a São Romão. Perto de casa é mais manso.
+func forca_do_campo(c: Vector2) -> int:
+	var n := mundo.conquistas()
+	var aperto := Defesa.aperto("campo")
+	return maxi(n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)) + Vez.por_vivos(aperto["forca_por_distancia_m"], floori(c.distance_to(regiao.inicio))), 0)
+
+
 func _novo_encontro(e: Dictionary) -> Bando:
 	var d: Dictionary = e["dados"]
 	var n := mundo.conquistas()
 	var aperto := Defesa.aperto("campo")
-	var b := Bando.novo(self, d["id"], d["c"], n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)))
+	var b := Bando.novo(self, d["id"], d["c"], forca_do_campo(d["c"]))
 	var s := RandomNumberGenerator.new()
 	s.seed = hash([d["id"], b.forca, regiao.semente])  # sorteio próprio: o mesmo posto tem a mesma gente enquanto a força não muda
 	var receitas: Dictionary = Dados.tabela("horda")["receitas"]

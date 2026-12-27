@@ -1158,10 +1158,11 @@ func _passo_da_esquiva(delta: float) -> void:
 func _medir(quanto: int, de: Lutador) -> int:
 	if _imune > 0.0 or protegido or esquivando():
 		return 0
-	_imune = float(_r["invulneravel_apos_dano_s"])
 	if de is Campones and (de as Campones).estados.esta("queimadura"):
 		quanto = maxi(roundi(quanto * (1.0 - comando.heroi.da_passiva("mao_no_lume", "reducao_de_queimados_pct") / 100.0)), 1)
 	quanto = Conta.receber(quanto, comando.heroi.menos_dano(em_guarda()))
+	# golpe pequeno quase não protege do seguinte; pancada grande protege mais: de vida cheia, ninguém o derruba num instante
+	_imune = clampf(float(_r["invulneravel_por_vida_s"]) * quanto / vida_maxima, float(_r["invulneravel_apos_dano_s"]), float(_r["invulneravel_maximo_s"]))
 	var no_escudo := mini(quanto, ceili(escudo))
 	escudo = maxf(escudo - no_escudo, 0.0)
 	quanto -= no_escudo

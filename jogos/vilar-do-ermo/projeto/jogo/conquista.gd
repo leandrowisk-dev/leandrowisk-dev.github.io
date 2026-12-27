@@ -112,6 +112,7 @@ func refazer() -> void:
 	_por_quem_atira()
 	for b: Bando in todos():
 		b.engrossar(mundo.conquistas())
+	_por_elites()
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
@@ -130,6 +131,24 @@ func _por_quem_atira() -> void:
 	for i in quarteiroes.size():
 		if not (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			Bando.garantir(r["tipo"], quarteiroes[i])
+
+
+## Elites da vila (`elites.json`, vilas): uma por quarteirão, nos primeiros tantos, no bando solto com mais gente.
+func _por_elites() -> void:
+	var r: Dictionary = Dados.tabela("elites")["vilas"]
+	var quantas := int(Defesa.por_n(r.get(planta.tipo, [0]), mundo.conquistas()))
+	for i in quarteiroes.size():
+		if quantas <= 0:
+			return
+		var melhor: Bando = null
+		for b: Bando in quarteiroes[i]:
+			if b.aceita_elite() and (melhor == null or b.membros.size() > melhor.membros.size()):
+				melhor = b
+		if melhor:
+			var sorte := RandomNumberGenerator.new()
+			sorte.seed = hash(["poderes", melhor.id, forca])
+			melhor.trazer_elite(Elites.sortear(sorte, forca))
+			quantas -= 1
 
 
 ## Refugiados das cidades tomadas: um por grupo, e outra volta enquanto couber.
@@ -356,7 +375,7 @@ func _portas_da_praca() -> Array:
 ## O chefe ferido pediu ajuda: vem gente das casas.
 func reforcar(quem: Lutador) -> bool:
 	if chefes and quem in chefes.vivos:
-		chefes.reforcar(_gente(int(_regra_dobre["onda"])))
+		chefes.reforcar(_gente(int(_regra_dobre["onda"])), int(_regra_dobre.get("onda_vale", _regra_dobre["onda"])))
 		return true
 	return false
 
@@ -394,6 +413,7 @@ func _dobrar(delta: float) -> void:
 		b.chama_vizinhos = false
 		for t in _gente(int(_regra_dobre["onda"])):
 			b.por(t, planta.praca["c"])
+		b.repartir_o_premio(int(_regra_dobre.get("onda_vale", _regra_dobre["onda"])))
 		ondas.append(b)
 		b.despertar()
 	_socorrer(delta)

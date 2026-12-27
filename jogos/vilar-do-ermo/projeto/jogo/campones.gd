@@ -169,6 +169,7 @@ func medir() -> void:
 func virar_elite(os_poderes: Array) -> void:
 	var r: Dictionary = Dados.tabela("elites")["chefia"]
 	poderes.assign(os_poderes)
+	pausa_vezes = float(r["pausa_vezes"])
 	_base["vida"] = maxf(float(_base["vida"]) * float(r["vida_vezes"]), float(_crescer({"vida": r["vida_ao_menos"]}, forca)["vida"]))
 	for campo: String in ["dano", "dano_em_lacaio"]:
 		_base[campo] = float(_base[campo]) * float(r["dano_vezes"])
