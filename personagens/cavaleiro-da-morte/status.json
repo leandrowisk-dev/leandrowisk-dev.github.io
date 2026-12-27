@@ -36,9 +36,9 @@
       "fim": "2026-12-27T17:11:28+00:00"
     },
     "materiais": {
-      "inicio": "2026-12-27T17:19:22+00:00",
+      "inicio": "2026-12-27T19:00:09+00:00",
       "estado": "em_andamento",
-      "nota": "Pintando: ferro, osso, manta"
+      "nota": "Pintado; últimos acertos na crina e nos olhos"
     },
     "animador": {
       "inicio": "2026-12-27T18:39:28+00:00",
@@ -46,5 +46,5 @@
       "nota": "9 ações feitas; acertando a morte e a crina"
     }
   },
-  "atualizado": "2026-12-27T18:39:28+00:00"
+  "atualizado": "2026-12-27T19:00:09+00:00"
 }

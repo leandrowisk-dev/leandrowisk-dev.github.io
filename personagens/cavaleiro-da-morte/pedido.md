@@ -29,3 +29,4 @@
 - 2026-12-27 — As quatro armas desenhadas (`conceitos/armas.jpg`, `armas.md`) e mostradas ao usuário; só viram modelo com o sim dele. O Diretor confirma: a queixada do escudo é a que falta ao crânio que ele usa.
 - 2026-12-27 — Malhas prontas e conferidas pelo Diretor (`renders/malhas.jpg`, `renders/bases.jpg`): cheia 17 961 triângulos, leve 5 873, inspetor sem problemas. Começa a pintura.
 - 2026-12-27 — Nove animações de uma mão vistas pelo Diretor: boas. Voltam o fim da `death` (ombreira de pé, manta dura, crânio escondido) e a crina que espeta para cima nos golpes.
+- 2026-12-27 — Pintura vista pelo Diretor e mostrada ao usuário (`renders/pintura_*.jpg`, `preview.png`). Última volta: crina menos azulada e sem tiras dobradas, brasa dos olhos visível na câmera do jogo, menos salpicos nas pernas.

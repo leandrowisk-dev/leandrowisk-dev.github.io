@@ -4,7 +4,7 @@ Duas versões com a mesma silhueta e o mesmo esqueleto (52 ossos Mixamo + 12 `se
 
 | | cheia | leve |
 |---|---|---|
-| vestido (triângulos) | 17 961 | 5 873 |
+| vestido (triângulos) | 17 958 | 5 872 |
 | peças de base: peito, braços, pernas, pés | 1 670 / 1 846 / 1 709 / 696 | 539 / 580 / 511 / 248 |
 | atlas | 2048 | 1024 |
 | ficheiros | `cavaleiro-da-morte.glb`, `.fbx`, `pecas/` | `cavaleiro-da-morte_leve.glb`, `.fbx`, `pecas_leve/` |
@@ -17,7 +17,7 @@ Duas versões com a mesma silhueta e o mesmo esqueleto (52 ossos Mixamo + 12 `se
 python3 personagens/cavaleiro-da-morte/modelo.py                                            # tudo, cerca de 30 min
 python3 personagens/cavaleiro-da-morte/modelo.py --so peito --assa peito --exporta peito    # só uma peça, nas duas versões
 python3 personagens/cavaleiro-da-morte/modelo.py --versao leve --exporta                    # só pintura e ficheiros
-python3 personagens/cavaleiro-da-morte/provas.py folhas --so malhas bases                   # imagens de prova
+python3 personagens/cavaleiro-da-morte/provas_pintura.py comparacao vistas bases preview    # imagens de prova
 ```
 
 | Encaixe | Ficheiro | Técnica |
@@ -29,9 +29,26 @@ python3 personagens/cavaleiro-da-morte/provas.py folhas --so malhas bases       
 
 **Formas finas:** não há ficheiros pesados. São as funções de distância do conceito (`conceitos/`); cada parte guarda a sua em `Parte.campo` e `relevo.py` passa-as para a normal, a quina e a oclusão. **UV:** `planta.py` (`LUGAR` tem o sítio de cada encaixe no atlas). **Intermédios:** pasta `$CAVALEIRO_TRAB`, fora do repositório.
 
-## Para o Artista de materiais
+## Pintura
 
-A pintura entra só em **`tinta.py`, função `pinta(m, encaixe, versao)`**. Agora devolve cor lisa por matéria. `m` já traz, por texel: matéria, nome da peça, posição e normal em descanso, quina, avesso, oclusão, altura do desenho (argolas, fios, acolchoado) e coordenadas ao comprido (lista no topo do ficheiro). As mesmas matérias estão em imagem em `mascaras/<versão>/<peça>_ids.png` (ferro, ferro_pardo, osso, manta, crina, malha, couro, brasa, mais `negro` nas órbitas e `dente`). Depois de pintar: `modelo.py --exporta`. Braços, pernas e pés partilham a pintura dos dois lados: nada de marcas únicas aí.
+Toda em **`tinta.py`**, por código e no espaço (posição em descanso): sem emendas entre ilhas, sem imagens baixadas. As receitas são as do desenho (`conceitos/cena.py`, `ferragem.py`). Depois de mexer: `modelo.py --exporta` (cerca de 2 min, não refaz relevo). Provas: `provas_pintura.py comparacao vistas bases preview`, dos ficheiros entregues e com a luz do desenho.
+
+| Matéria | Função | O que leva | Escala |
+|---|---|---|---|
+| ferro, ferro_pardo | `ferro` | dois tons quase negros, tom por chapa, martelado, mossas, riscos em grupos, quina nua partida, ferrugem só onde a oclusão fecha, geada no alto das ombreiras | martelado 4 cm; riscos 2 a 5 cm |
+| osso, dente | `osso` | creme sujo, nódoas, veio, rachas ao comprido, poros em cachos, costura do focinho; dente amarelo com sulco escuro; avesso das costelas negro | poros 3 a 6 mm |
+| manta | `manta` | sarja, desbotado, beira puída, pesponto falhado, buraco queimado, barra com geada e fiapos | fio 8 mm (cheia) |
+| crina | `crina` | fio a fio, pontas com geada | 5 a 7 mm |
+| malha | `malha` | argola de metal, vão preto; tamanho da argola em `relevo.PASSO` | 1,2 a 2,1 cm (cheia); 2,6 a 4,4 (leve) |
+| couro | `couro` | rugas, gasto nas quinas, pesponto, pó nas botas | rugas 6 mm |
+| brasa, negro | `brasa` | carvão rachado; o lume passa para as paredes negras à volta e morre antes da beira | carvões 1,4 cm |
+
+- **Sombra das costelas:** `_sombra_das_costelas` escurece o ferro até 4,5 cm por trás delas.
+- **Dois lados iguais:** braços, pernas e pés usam a mesma imagem; aí só há desgaste miúdo.
+- **Crina com metal 0,8:** é de propósito. Tira o espelho branco que a punha cinzenta; não corrigir para 0.
+- **Avesso da manta:** é a mesma folha e a mesma imagem do direito. Para o escurecer mais é preciso outra folha: mais 800 triângulos na cheia (passa o teto) e 324 na leve.
+- **O metal precisa de ambiente com claro e escuro** (sonda de reflexo ou céu). Sem isso o ferro fica chapado.
+- As matérias por texel estão em `mascaras/<versão>/<peça>_ids.png`.
 
 ## Para o Animador
 
@@ -42,7 +59,7 @@ A pintura entra só em **`tinta.py`, função `pinta(m, encaixe, versao)`**. Ago
 
 ## Uso
 
-Godot: importar o `.glb` com BoneMap `SkeletonProfileHumanoid`. Unity: `.fbx`, Rig = Humanoid. Mixamo: enviar o `.fbx`. Web: `GLTFLoader`. A brasa é emissão, com força 1,6. Para trocar uma peça, ligar a malha de `pecas*/` ao esqueleto do `corpo`.
+Godot: importar o `.glb` com BoneMap `SkeletonProfileHumanoid`. Unity: `.fbx`, Rig = Humanoid. Mixamo: enviar o `.fbx`. Web: `GLTFLoader`. A brasa é emissão, com força 1,6 no material; a imagem já traz a de cada sítio. Para trocar uma peça, ligar a malha de `pecas*/` ao esqueleto do `corpo`.
 
 ## Inspetor
 
