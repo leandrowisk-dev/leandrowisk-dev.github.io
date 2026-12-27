@@ -9,6 +9,7 @@ Quem entra diz-se em `projeto/dados/elenco.json`, em `opcoes.multidao` do person
     {"triangulos": 1500}                       a malha leve é reduzida sozinha
     {"a_mao": "<commit>"}                      usa a malha feita à mão, `personagens/<slug>/<slug>_horda.glb` desse commit
     "so": true                                 só aparece em multidão: o modelo leve não vai na página
+    "sem": ["attack"]                          ações que quem luta em multidão nunca faz: não são gravadas
     "pontos": ["sec_arma"]                     ossos de que o jogo quer saber o lugar (de onde sai a flecha)
 Sai em `projeto/multidao/`, fora do git como `projeto/elenco/`. `testar.py` e `exportar.py` chamam isto sozinhos.
 O jogo lê com `arte/assado.gd`.
@@ -72,12 +73,13 @@ def sincronizar(jogo: str, tudo: bool = False) -> list[str]:
     if reduzir and (erros := godot("reduzir", reduzir, "--malhas")):
         return erros
     for slug in faltam:
-        leve, pontos = _arquivo(raiz, elenco[slug]["cena"]).read_bytes(), quem[slug].get("pontos", [])
+        leve = _arquivo(raiz, elenco[slug]["cena"]).read_bytes()
+        pontos, sem = quem[slug].get("pontos", []), quem[slug].get("sem", [])
         if "a_mao" in quem[slug]:
             onde = {**elenco[slug]["opcoes"], "commit": fixar(quem[slug]["a_mao"])["commit"]}
-            cozer.a_mao(bruto, slug, leve, Fonte(slug, onde).ler(f"{slug}_horda.glb"), pontos)
+            cozer.a_mao(bruto, slug, leve, Fonte(slug, onde).ler(f"{slug}_horda.glb"), pontos, sem)
         else:
-            cozer.cozer(bruto, slug, leve, pontos)
+            cozer.cozer(bruto, slug, leve, pontos, sem)
     if erros := godot("assar", faltam):
         return erros
     for slug in faltam:

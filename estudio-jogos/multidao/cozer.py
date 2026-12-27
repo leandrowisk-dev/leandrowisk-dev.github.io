@@ -149,7 +149,7 @@ def guardar(im, cheio, onde):
     Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(onde)
 
 
-def cozer(bruto, quem, leve, pontos):
+def cozer(bruto, quem, leve, pontos, sem=()):
     """`leve` = o .glb aprovado. `pontos` = ossos de que o jogo quer saber o lugar."""
     m = ler_glb(leve)
     sp, sn, sc = amostrar(m)
@@ -193,7 +193,7 @@ def cozer(bruto, quem, leve, pontos):
     im[onde[:, 0], onde[:, 1]] = (sc[viz] * usa[..., None]).sum(1) / usa.sum(1)[:, None]
     cheio[onde[:, 0], onde[:, 1]] = True
     guardar(im, cheio, bruto / f"{quem}.png")
-    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos,
+    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, sem=list(sem),
         p=p.ravel().tolist(), n=n.ravel().round(4).tolist(), uv=uv.ravel().tolist(), i=ind.ravel().tolist(), o=o.ravel().tolist(), w=w.ravel().round(5).tolist())))
 
 
@@ -202,7 +202,7 @@ def ossos_da_pele(b):
     return [j["nodes"][k]["name"] for k in j["skins"][0]["joints"]]
 
 
-def a_mao(bruto, quem, leve, horda, pontos):
+def a_mao(bruto, quem, leve, horda, pontos, sem=()):
     """Só troca o sentido dos triângulos (a Godot gira ao contrário), põe os ossos na ordem do leve e junta a sombra das dobras à cor."""
     m = ler_glb(horda)
     do_leve = ossos_da_pele(leve)
@@ -213,6 +213,6 @@ def a_mao(bruto, quem, leve, horda, pontos):
     im[onde[:, 0], onde[:, 1]] = np.concatenate([pintura(m, uv), roupa(m, qual, pesos, uv)[:, None]], 1)
     cheio[onde[:, 0], onde[:, 1]] = True
     guardar(im, cheio, bruto / f"{quem}.png")
-    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, duas_faces=True,
+    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, sem=list(sem), duas_faces=True,
         p=m["p"].ravel().tolist(), n=m["n"].ravel().tolist(), uv=m["uv"].ravel().tolist(), i=m["i"][:, [0, 2, 1]].ravel().tolist(),
         o=troca[m["o"]].ravel().tolist(), w=m["w"].ravel().tolist())))

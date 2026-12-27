@@ -50,7 +50,7 @@ func teste_o_tabuleiro_diz_onde_esta_e_o_que_faz() -> void:
 	await _passos(3)
 	a.escrever(t, 0, 0.0)
 	var queda: Dictionary = a.assado.clipes["death"]
-	confere(absf(t[16] + t[17] - float(queda["linha"]) - float(queda["quadros"])) < 0.01, "fica na última pose da queda")
+	confere(absf(t[16] + t[17] - float(queda["linha"]) - float(queda["em"].size() - 1)) < 0.01, "fica na última pose da queda")
 	await _fechar()
 
 
@@ -88,7 +88,7 @@ func teste_a_queda_mexe_os_ossos() -> void:
 			var q: Dictionary = a.clipes["death"]
 			var maior := 0.0
 			for x in range(1, img.get_width(), 3):  # a segunda linha da matriz: a altura
-				maior = maxf(maior, absf(img.get_pixel(x, int(q["linha"])).a - img.get_pixel(x, int(q["linha"]) + int(q["quadros"])).a))
+				maior = maxf(maior, absf(img.get_pixel(x, int(q["linha"])).a - img.get_pixel(x, int(q["linha"]) + (q["em"] as PackedFloat32Array).size() - 1).a))
 			confere(maior > 0.5, "%s: a queda baixa os ossos só %.2f m" % [slug, maior])
 
 

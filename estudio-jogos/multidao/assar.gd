@@ -7,7 +7,12 @@ extends SceneTree
 ## A 2ª junta tudo em res://multidao/: <slug>.res (malha para o MultiMesh, dois ossos por canto em CUSTOM0), <slug>_ossos.res
 ## (uma linha por quadro, três pontos por osso), <slug>_cor.res (cor já com a sombra das dobras) e <slug>.json (as ações).
 
-const POR_S := 20.0
+## Quadros por segundo a que a ação é lida. Só ficam os que fazem falta: entre dois guardados, a mistura do sombreador não afasta
+## nenhum ponto do corpo mais do que ERRO_M do movimento lido. Um parado longo fica com poucos, o golpe com quase todos.
+const LIDA_POR_S := 30.0
+const ERRO_M := 0.03
+## À volta de cada osso, onde se mede o erro: a carne que ele leva.
+const EM_VOLTA := 0.16
 const PASTA := "res://multidao"
 ## Onde o olho procura primeiro: a redução gasta mais triângulos aqui. [pedaço do nome do osso, quanto vale a mais]
 const VALE_MAIS := [["Head", 2.2], ["Foot", 1.8], ["Toe", 1.8], ["sec_arma", 1.6], ["cabeca", 1.6], ["queixo", 1.6], ["orelha", 1.6]]
@@ -42,7 +47,9 @@ func _assar(slug: String) -> void:
 	var esq: Skeleton3D = cena.find_children("*", "Skeleton3D", true, false)[0]
 	var toca: AnimationPlayer = cena.find_children("*", "AnimationPlayer", true, false)[0]
 	var pronta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s_pronta.json" % [_bruto, slug]))
+	toca.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var a := _malha_pronta(pronta)
+	_prender_os_dedos(a, toca, esq, malha.skin)
 	var usados: Array[int] = []
 	for v: Array in _dois_pesos(a):
 		for b: int in [v[0], v[1]]:
@@ -55,22 +62,34 @@ func _assar(slug: String) -> void:
 	var ficha := {"triangulos": (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, "duas_faces": pronta.get("duas_faces", false), "clipes": {}, "pontos": {}}
 	for osso: String in pronta.get("pontos", []):
 		ficha["pontos"][osso] = []
-	toca.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var linhas: Array[PackedFloat32Array] = []
+	var centros: Array[Vector3] = []
+	for b in usados:
+		centros.append(malha.skin.get_bind_pose(b).affine_inverse().origin)
+	var fora: Array = pronta.get("sem", [])
 	for nome in toca.get_animation_list():
+		if nome in fora:
+			continue
 		var anim := toca.get_animation(nome)
 		var ciclo := anim.loop_mode != Animation.LOOP_NONE
-		var n := maxi(1, roundi(anim.length * POR_S))
-		ficha["clipes"][nome] = {"linha": linhas.size(), "quadros": n, "dura": anim.length, "ciclo": ciclo}
 		toca.play(nome, 0.0)
+		var n := maxi(1, roundi(anim.length * LIDA_POR_S))
+		var lidas: Array[PackedFloat32Array] = []
+		var lugares := {}
 		for q in n + 1:  # nos ciclos o último repete o primeiro: a mistura entre quadros nunca sai da ação
 			toca.seek(0.0 if ciclo and q == n else minf(anim.length * q / n, anim.length - 0.0001), true)
 			esq.force_update_all_bone_transforms()
-			linhas.append(_ossos(esq, malha.skin, usados))
+			lidas.append(_ossos(esq, malha.skin, usados))
 			for osso: String in ficha["pontos"]:
-				(ficha["pontos"][osso] as Array).append(_ponto(esq, osso))
+				lugares[[osso, q]] = _ponto(esq, osso)
+		var ficam := _os_que_ficam(lidas, centros)
+		ficha["clipes"][nome] = {"linha": linhas.size(), "dura": anim.length, "ciclo": ciclo, "em": ficam.map(func(q: int) -> float: return snappedf(anim.length * q / n, 0.0001))}
+		for q: int in ficam:
+			linhas.append(lidas[q])
+			for osso: String in ficha["pontos"]:
+				(ficha["pontos"][osso] as Array).append(lugares[[osso, q]])
 	var queda: Dictionary = ficha["clipes"]["death"]
-	if linhas[queda["linha"]] == linhas[int(queda["linha"]) + int(queda["quadros"])]:
+	if linhas[queda["linha"]] == linhas[int(queda["linha"]) + (queda["em"] as Array).size() - 1]:
 		push_error("%s: a queda não mexeu os ossos" % slug)
 	var larg := usados.size() * 3
 	var img := Image.create_from_data(larg, linhas.size(), false, Image.FORMAT_RGBAF, _juntar(linhas).to_byte_array())
@@ -81,6 +100,35 @@ func _assar(slug: String) -> void:
 	f.close()
 	print("ASSADO %s: %d triângulos, %d ossos, %d quadros" % [slug, ficha["triangulos"], usados.size(), linhas.size()])
 	cena.queue_free()
+
+
+## Salta de quadro em quadro, cada vez o mais longe que o erro deixa.
+func _os_que_ficam(lidas: Array[PackedFloat32Array], centros: Array[Vector3]) -> Array[int]:
+	var ficam: Array[int] = [0]
+	while ficam[-1] < lidas.size() - 1:
+		var de := ficam[-1]
+		var ate := de + 1
+		while ate + 1 < lidas.size() and _erro(lidas, de, ate + 1, centros) <= ERRO_M:
+			ate += 1
+		ficam.append(ate)
+	return ficam
+
+
+## O maior afastamento, em metros, se entre estes dois quadros só houver a mistura deles.
+func _erro(lidas: Array[PackedFloat32Array], de: int, ate: int, centros: Array[Vector3]) -> float:
+	var pior := 0.0
+	for q in range(de + 1, ate):
+		var t := float(q - de) / (ate - de)
+		for b in centros.size():
+			for canto: Vector3 in [Vector3(EM_VOLTA, 0, 0), Vector3(0, EM_VOLTA, 0), Vector3(0, 0, EM_VOLTA)]:
+				var p := centros[b] + canto
+				var d := Vector3.ZERO
+				for e in 3:
+					var k := b * 12 + e * 4
+					for j in 4:
+						d[e] += (lidas[q][k + j] - lerpf(lidas[de][k + j], lidas[ate][k + j], t)) * (p[j] if j < 3 else 1.0)
+				pior = maxf(pior, d.length_squared())
+	return sqrt(pior)
 
 
 func _juntar(linhas: Array[PackedFloat32Array]) -> PackedFloat32Array:
@@ -165,6 +213,57 @@ func _chato(v: Variant) -> Array:
 	return s
 
 
+## Quanto este osso move a carne, da pose de modelar para a de agora.
+func _mexido(esq: Skeleton3D, pele: Skin, b: int) -> Transform3D:
+	var nome := pele.get_bind_name(b)
+	return esq.get_bone_global_pose(esq.find_bone(nome) if nome != &"" else pele.get_bind_bone(b)) * pele.get_bind_pose(b)
+
+
+## Os dedos são quase metade dos ossos e, à distância da multidão, não se veem mexer: ficam fechados como no parado e seguem a mão.
+func _prender_os_dedos(a: Array, toca: AnimationPlayer, esq: Skeleton3D, pele: Skin) -> void:
+	toca.play("idle", 0.0)
+	toca.seek(0.0, true)
+	esq.force_update_all_bone_transforms()
+	var mao_de := {}
+	var leva := {}
+	for b in pele.get_bind_count():
+		for lado: String in ["LeftHand", "RightHand"]:
+			var nome := String(pele.get_bind_name(b))
+			if lado in nome and not nome.ends_with(lado):
+				for m in pele.get_bind_count():
+					if String(pele.get_bind_name(m)).ends_with(lado):
+						mao_de[b] = m
+						leva[b] = _mexido(esq, pele, m).affine_inverse() * _mexido(esq, pele, b)
+	var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var normais: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var o: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var p: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var k := o.size() / pos.size()
+	for i in pos.size():
+		var v := Vector3.ZERO
+		var n := Vector3.ZERO
+		var na_mao := {}
+		for j in k:
+			var b := o[i * k + j]
+			var t: Transform3D = leva.get(b, Transform3D.IDENTITY)
+			v += t * pos[i] * p[i * k + j]
+			n += t.basis * normais[i] * p[i * k + j]
+			# os pesos dos dedos somam-se num só, o da mão
+			var dono: int = mao_de.get(b, b)
+			if na_mao.has(dono):
+				p[int(na_mao[dono])] += p[i * k + j]
+				p[i * k + j] = 0.0
+			else:
+				na_mao[dono] = i * k + j
+				o[i * k + j] = dono
+		pos[i] = v
+		normais[i] = n.normalized()
+	a[Mesh.ARRAY_VERTEX] = pos
+	a[Mesh.ARRAY_NORMAL] = normais
+	a[Mesh.ARRAY_BONES] = o
+	a[Mesh.ARRAY_WEIGHTS] = p
+
+
 ## Os dois ossos que mais mandam em cada canto: [osso, osso, peso do primeiro].
 func _dois_pesos(a: Array) -> Array:
 	var saida := []
@@ -212,9 +311,7 @@ func _ossos(esq: Skeleton3D, pele: Skin, usados: Array[int]) -> PackedFloat32Arr
 	var linha := PackedFloat32Array()
 	var ate := _ate_a_cena(esq)
 	for b in usados:
-		var nome := pele.get_bind_name(b)
-		var osso := esq.find_bone(nome) if nome != &"" else pele.get_bind_bone(b)
-		var t := ate * esq.get_bone_global_pose(osso) * pele.get_bind_pose(b)
+		var t := ate * _mexido(esq, pele, b)
 		linha.append_array([t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y, t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z])
 	return linha
 

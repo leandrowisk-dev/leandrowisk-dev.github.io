@@ -3,7 +3,7 @@ extends RefCounted
 ## O que `estudio-jogos/multidao.py` deixou pronto de um personagem: malha, ossos em imagem, cor e onde começa cada ação.
 
 var slug := ""
-## Nome da ação -> {linha, quadros, dura, ciclo}.
+## Nome da ação -> {linha, dura, ciclo, em}. `em` = os segundos de cada quadro guardado, a partir de `linha`: não são todos à mesma distância.
 var clipes: Dictionary = {}
 ## Osso -> onde está em cada linha: [giro x, y, z, w, lugar x, y, z].
 var pontos: Dictionary = {}
@@ -38,6 +38,7 @@ static func _ler(o_slug: String) -> Assado:
 	a.tinta.set_shader_parameter("ossos", load(onde + "_ossos.res"))
 	a.tinta.set_shader_parameter("cor", load(onde + "_cor.res"))
 	for nome: String in a.clipes:
+		a.clipes[nome]["em"] = PackedFloat32Array(a.clipes[nome]["em"])
 		var anim := Animation.new()
 		anim.length = float(a.clipes[nome]["dura"])
 		anim.loop_mode = Animation.LOOP_LINEAR if a.clipes[nome]["ciclo"] else Animation.LOOP_NONE

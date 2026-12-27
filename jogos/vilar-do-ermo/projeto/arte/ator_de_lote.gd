@@ -41,8 +41,14 @@ func clarear(forca: float, segundos: float) -> void:
 
 
 func osso_em(nome: String) -> Transform3D:
-	var p: Array = assado.pontos[nome][roundi(quadro())]
-	return global_transform * Transform3D(Basis(Quaternion(p[0], p[1], p[2], p[3])), Vector3(p[4], p[5], p[6]))
+	var q := quadro()
+	var todos: Array = assado.pontos[nome]
+	var a := _lugar(todos[floori(q)])
+	return global_transform * (a if q == floorf(q) else a.interpolate_with(_lugar(todos[floori(q) + 1]), q - floorf(q)))
+
+
+static func _lugar(p: Array) -> Transform3D:
+	return Transform3D(Basis(Quaternion(p[0], p[1], p[2], p[3]).normalized()), Vector3(p[4], p[5], p[6]))
 
 
 func tem_osso(nome: String) -> bool:
@@ -62,10 +68,11 @@ func _tocar(nome: String, mistura := MISTURA, velocidade := 1.0) -> void:
 ## Em que linha da imagem dos ossos está a pose de agora. Entre duas, a fração.
 func quadro() -> float:
 	var c: Dictionary = assado.clipes[tocador.assigned_animation]
-	var n := float(c["quadros"])
+	var em: PackedFloat32Array = c["em"]
 	# acabada a ação, o tocador para e já não diz onde está: é o fim dela
-	var parte := tocador.current_animation_position / float(c["dura"]) if tocador.is_playing() else 1.0
-	return float(c["linha"]) + clampf(parte, 0.0, 1.0) * n
+	var agora := tocador.current_animation_position if tocador.is_playing() else float(c["dura"])
+	var i := clampi(em.bsearch(agora, false) - 1, 0, em.size() - 2)
+	return float(c["linha"]) + i + clampf((agora - em[i]) / (em[i + 1] - em[i]), 0.0, 1.0)
 
 
 ## Escreve-se no tabuleiro do lote, a partir de `i`.
@@ -74,7 +81,7 @@ func escrever(em: PackedFloat32Array, i: int, delta: float) -> void:
 	_resta = maxf(_resta - delta / _troca, 0.0) if _resta > 0.0 else 0.0
 	var q := quadro()
 	var c: Dictionary = assado.clipes[tocador.assigned_animation]
-	var linha := minf(floorf(q), float(c["linha"]) + float(c["quadros"]) - 1.0)
+	var linha := minf(floorf(q), float(c["linha"]) + (c["em"] as PackedFloat32Array).size() - 2.0)
 	var t := global_transform
 	em[i] = t.basis.x.x
 	em[i + 1] = t.basis.y.x
