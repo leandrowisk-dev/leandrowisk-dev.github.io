@@ -580,6 +580,7 @@ func _passo_das_trevas(c: Comando, delta: float) -> void:
 func _ferir_com_a_vela(de: Comando, vela: Dictionary) -> void:
 	var f := de.quem as Frade
 	var t := de.trevas
+	de.novo_golpe()
 	var critico := de.critico.sai(de.heroi.chance_de_critico())
 	for c: Campones in camponeses.duplicate():
 		if not c.na_luta() or c.distancia(f) > float(vela["raio"]):
@@ -673,6 +674,7 @@ func por_vela(onde: Vector3, regra: Dictionary, de: Lutador) -> void:
 	while c.velas.size() >= int(regra["maximo"]):  # a terceira tira a mais velha
 		_tombar(c.velas[0], c)
 	var v := VelaPosta.nova(Vector3(onde.x, 0, onde.z), regra, _o_mais_forte(de) if regra.has("presa_em") else null)
+	v.golpe = c.golpe
 	c.velas.append(v)
 	Eventos.vela_cravada.emit(v)
 
@@ -705,6 +707,7 @@ func _passo_das_velas(c: Comando, delta: float) -> void:
 			else:
 				v.atirou_ha = 0.0
 				Eventos.vela_atirou.emit(onde, alvo.global_position)
+				c.golpe = v.golpe
 				_chamuscar(c, alvo, v.regra, float(v.regra["dano"]))
 		if v.resta <= 0.0:
 			_tombar(v, c)
@@ -741,6 +744,7 @@ func _tombar(v: VelaPosta, c: Comando) -> void:
 	var t: Dictionary = v.regra.get("tomba", {})
 	Eventos.vela_tombou.emit(v, float(t.get("raio_m", 0.0)))
 	if not t.is_empty():
+		c.golpe = v.golpe
 		for alvo in _em_volta_de(v.onde(), float(t["raio_m"])):
 			_chamuscar(c, alvo, v.regra, float(t["dano"]))
 
@@ -796,7 +800,7 @@ func _passar_o_lume(de_quem: Campones, golpe: int, ate: float, c: Comando) -> vo
 func _deixar_a_arder(p: Dictionary, c: Comando) -> void:
 	if _estalado.is_empty():
 		return
-	c.brasas.append({"onde": _estalado["onde"], "raio": _estalado["raio"], "resta": float(p["por_s"]), "dano": float(p["dano_por_s"]), "bate": 1.0})
+	c.brasas.append({"onde": _estalado["onde"], "raio": _estalado["raio"], "resta": float(p["por_s"]), "dano": float(p["dano_por_s"]), "bate": 1.0, "golpe": c.golpe})
 	Eventos.chao_ardeu.emit(_estalado["onde"], float(_estalado["raio"]), float(p["por_s"]))
 
 
@@ -806,6 +810,7 @@ func _passo_das_brasas(c: Comando, delta: float) -> void:
 		b["bate"] = float(b["bate"]) - delta
 		if float(b["bate"]) <= 0.0:
 			b["bate"] = float(b["bate"]) + 1.0
+			c.golpe = b["golpe"]
 			for alvo in _em_volta_de(b["onde"], float(b["raio"])):
 				var quanto := c.habilidade_em(alvo, float(b["dano"]), false, "fogo")
 				(c.quem as Frade).ferir_com(alvo, quanto, "fogo", "brasa_funda", false)

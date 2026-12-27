@@ -54,6 +54,7 @@ func _ready() -> void:
 	Eventos.grupo_vencido.connect(func(id: String) -> void:
 		if id.ends_with("_chefe"):
 			_marcar("%s chefe" % id.trim_suffix("_chefe"), true))
+	Eventos.golpe_acertou.connect(_contar_alvos)
 	var faixa: PackedStringArray = op["sementes"].split("-")
 	for s in range(int(faixa[0]), int(faixa[1]) + 1):
 		await _jogar(regiao, op, s)
@@ -149,6 +150,35 @@ var _no_chefe_pct: Array = []
 var _chefes_vistos := {}
 
 
+## Alvos por golpe, por habilidade: {com: [golpes que acertaram, alvos, golpes com 4 ou mais, os que caíram]}. Um alvo conta uma vez por golpe. `à mão` = quantos lutavam a até 8 m
+## em cada golpe, para saber se havia em quem acertar.
+var _alvos := {}
+var _golpe_visto := {"golpe": -1, "com": "", "quem": {}}
+
+
+func _contar_alvos(quem: Node3D, alvo: Node3D, _d: int) -> void:
+	if not alvo is Campones or quem != _j.frade and not _j.estourando:
+		return
+	var com: String = (alvo as Campones).ultimo_com
+	if com in ["brasa_funda", "vela_posta", "oficio_de_trevas"]:
+		return
+	com = {"golpe_em_volta": "golpe", "lamina_fria": "golpe"}.get(com, com)
+	var g := _j.meu.golpe
+	if g != _golpe_visto["golpe"]:
+		_golpe_visto = {"golpe": g, "com": com, "quem": {}}
+		if not _alvos.has(com):
+			_alvos[com] = [0, 0, 0, 0, 0]
+		_alvos[com][0] += 1
+		_alvos[com][4] += _j.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and c.distancia(_j.frade) <= 8.0).size()
+	if _golpe_visto["quem"].has(alvo.get_instance_id()):
+		return
+	_golpe_visto["quem"][alvo.get_instance_id()] = true
+	var conta: Array = _alvos[_golpe_visto["com"]]
+	conta[1] += 1
+	conta[2] += int((_golpe_visto["quem"] as Dictionary).size() == 4)
+	conta[3] += int((alvo as Campones).vida == 0)
+
+
 func _que_servem() -> Array:
 	return _j.heroi.poderes_vestidos().keys().filter(_j.heroi.serve_o_poder)
 
@@ -191,6 +221,8 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 	_cidades = {}
 	_no_chefe = {}
 	_oficios = 0
+	_alvos = {}
+	_golpe_visto = {"golpe": -1, "com": "", "quem": {}}
 	_no_chefe_pct = []
 	_espera = [0.0]
 	_sem_queda = 0.0
@@ -252,7 +284,7 @@ func _jogar(regiao: Regiao, op: Dictionary, semente: int) -> void:
 		arquivo.store_string(JSON.stringify(Guardar.arrumar(salvo, {})))
 	print("JORNADA ", JSON.stringify({"s": semente, "ordem": op["ordem"], "t": roundi(fechou.get("t", _j.tempo)), "tomadas": _j.mundo.conquistas(), "mortes": fechou.get("mortes", _j.mortes), "nivel": fechou.get("nivel", _j.heroi.nivel), "gravou_em": _p.get("gravou_em"), "antes_da_visita": fechou.get("poderes", []),
 		"travou": [] if trava < 150.0 else [snappedf(_j.frade.position.x, 0.1), snappedf(-_j.frade.position.z, 0.1), _onde(), _j.lacaios.size(), _j.camponeses.map(func(c: Campones) -> String: return "%s %s %.0f" % [c.tipo, Campones.Estado.keys()[c.estado], c.distancia(_j.frade)])],
-		"goles": _goles, "cidades": _cidades, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
+		"goles": _goles, "cidades": _cidades, "no_chefe": _no_chefe, "espera": _espera, "em_luta": _em_luta, "alvos": _alvos, "fez": _p.get("contagem"), "tentou_s": roundi(_j.tempo),
 		"ouro": {"ganho": _ganho(), "resta": _j.heroi.ouro, "ferro": _j.heroi.ferro, "patio": _p.get("pateo"), "por_cidade": _ouro_ate, "mortes_ate": _mortes_ate},
 		"poderes": {"vestidos": _que_servem(), "livro": _j.heroi.livro.keys(), "oficios": _oficios, "no_chefe_pct": _no_chefe_pct},
 		"equip": _j.heroi.equipado.values().map(func(i: Dictionary) -> int: return int(i["poder"])), "etapas": _etapas,

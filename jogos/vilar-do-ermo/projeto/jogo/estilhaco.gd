@@ -66,6 +66,7 @@ func _ao_parar() -> void:
 		return
 	var l := Estilhaco.novo(_palco, de, _regra.merged({"dano_vezes": _vezes * float(_regra["volta_dano_vezes"]), "alcance": d.length()}, true), _critico)
 	l._volta = true
+	l._golpe = _golpe
 	l.rumo = d.normalized()
 	l.position = position
 	l.rotation.y = atan2(d.x, d.z)
@@ -83,6 +84,7 @@ static func _no_anel(i: int, c: Array) -> Vector3:
 
 
 func _pegar(c: Campones) -> bool:
+	de.comando.golpe = _golpe
 	if pegos.is_empty():
 		_palco.mirar_em(c, de)
 	pegos.append(c)

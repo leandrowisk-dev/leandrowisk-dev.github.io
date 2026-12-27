@@ -35,6 +35,9 @@ var _rastros: Array[Rastro] = []
 ## Seta por cima de quem corre para chamar os outros: aparece até atrás de casa.
 var _marca := MeshInstance3D.new()
 var _marcada: WeakRef
+## O que o golpe de agora já fez sentir: {golpe, pausa, em, tremor}. Um golpe pausa e treme uma vez, pelo maior acerto dele.
+var _sentido := {"golpe": -1, "pausa": 0.0, "em": 0.0, "tremor": 0.0}
+var _relogio := 0.0
 var _tweens: Array[Tween] = []
 
 
@@ -224,14 +227,35 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 		return
 	var ferido := alvo as Lutador
 	var caiu := not ferido.vivo()
-	camera.tremer(float(_r["tremor_golpe_no_jogador" if no_jogador else ("tremor_queda" if caiu else "tremor_golpe")]))
 	var gelo := float(_r["congelar_queda_s" if caiu else "congelar_golpe_s"])
-	if quem is Lutador and (quem as Lutador).distancia(ferido) < 3.0:  # de longe, o golpe dele já acabou
-		(quem as Lutador).ator.congelar(gelo)
+	if no_jogador:
+		camera.tremer(float(_r["tremor_golpe_no_jogador"]))
+		if quem is Lutador and (quem as Lutador).distancia(ferido) < 3.0:
+			(quem as Lutador).ator.congelar(gelo)
+	else:
+		_sentir_o_golpe(gelo, float(_r["tremor_queda" if caiu else "tremor_golpe"]), frade.distancia(ferido) < 3.0)
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
 	if ferido.ator.malhas.size() == 1:
 		_clarear(ferido)
+
+
+## Cinco num golpe só pesam como um: o tremor é o do maior, e a pausa conta do primeiro acerto, por mais que os outros demorem a chegar.
+## `perto` = de longe o golpe dele já acabou, e só a câmera sente.
+func _sentir_o_golpe(pausa: float, tremor: float, perto: bool) -> void:
+	var golpe := (frade as Frade).comando.golpe if frade is Frade else 0
+	if golpe != _sentido["golpe"]:
+		_sentido = {"golpe": golpe, "pausa": 0.0, "em": _relogio, "tremor": 0.0}
+	if tremor > _sentido["tremor"]:
+		_sentido["tremor"] = tremor
+		camera.tremer(tremor)
+	if perto and pausa > _sentido["pausa"]:
+		if _sentido["pausa"] == 0.0:
+			_sentido["em"] = _relogio
+		_sentido["pausa"] = pausa
+		var falta: float = _sentido["em"] + pausa - _relogio
+		if falta > 0.0:
+			frade.ator.congelar(falta)
 
 
 func _clarear(ferido: Lutador) -> void:
@@ -422,7 +446,8 @@ func marcar(quem: Node3D) -> void:
 		_marca.position = quem.global_position + Vector3(0, 2.5, 0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_relogio += delta
 	if _marcada == null:
 		return
 	var quem: Node3D = _marcada.get_ref()

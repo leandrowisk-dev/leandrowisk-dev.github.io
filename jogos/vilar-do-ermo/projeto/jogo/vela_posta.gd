@@ -6,6 +6,8 @@ var regra: Dictionary = {}
 var resta := 0.0
 ## Quem a leva. Nulo = está no chão.
 var nas_costas: Lutador
+## O número do golpe que a cravou: tudo o que ela atira é o mesmo golpe.
+var golpe := 0
 var _onde := Vector3.ZERO
 var _falta := 0.0
 ## Só para o desenho: a chama abana quando atira.

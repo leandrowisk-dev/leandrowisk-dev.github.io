@@ -128,6 +128,14 @@ for o in ordens:
     pct = [x for j in js for x in j["poderes"]["no_chefe_pct"]]
     print(f"  poderes: vestidos no fim {st.mean(len(j['poderes']['vestidos']) for j in js):.1f} (de {min(len(j['poderes']['vestidos']) for j in js)} a {max(len(j['poderes']['vestidos']) for j in js)}), no Livro {st.mean(len(j['poderes']['livro']) for j in js):.1f};",
           dict(collections.Counter(q for j in js for q in j["poderes"]["vestidos"]).most_common()))
+    alvos = collections.defaultdict(lambda: [0] * 5)
+    for j in js:
+        for com, c in j.get("alvos", {}).items():
+            for i in range(5):
+                alvos[com][i] += c[i]
+    todos = [sum(c[i] for c in alvos.values()) for i in range(5)]
+    conta = lambda c: f"{c[1] / max(c[0], 1):.2f} ({100 * c[2] / max(c[0], 1):.0f}% com 4 ou mais; {c[4] / max(c[0], 1):.1f} a até 8 m; derruba {c[3] / max(c[0], 1):.2f})"
+    print(f"  alvos por golpe: {conta(todos)};", ", ".join(f"{k} {conta(c)} x{c[0] / len(js):.0f}" for k, c in sorted(alvos.items(), key=lambda x: -x[1][0])))
     print(f"  Ofício: {st.mean(j['poderes']['oficios'] for j in js):.1f} por jornada; de um chefe tira {st.mean(pct) if pct else 0:.1f}% (de {min(pct, default=0)} a {max(pct, default=0)}, {len(pct)} vezes)")
     print(f"  Poder vestido ao fim: {st.mean(st.mean(j['equip']) for j in js if j['equip']):.1f} em {st.mean(len(j['equip']) for j in js):.1f} peças; mortes até tomar:",
           {c: round(st.mean(j["ouro"]["mortes_ate"].get(NOMES[c], j["mortes"]) for j in js), 2) for c in o})

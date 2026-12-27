@@ -16,6 +16,8 @@ var _critico := false
 var _resta := 0.0
 var _elemento := ""
 var _palco: Palco
+## O número do golpe de que ela nasceu.
+var _golpe := 0
 static var _malha: ArrayMesh
 static var _tinta: StandardMaterial3D
 
@@ -34,6 +36,7 @@ static func nova(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, cri
 func _preparar(palco: Palco, quem: Frade, regra: Dictionary, vezes: float, critico: bool) -> void:
 	_palco = palco
 	de = quem
+	_golpe = quem.comando.golpe
 	rumo = quem.global_basis.z
 	_regra = regra
 	_vezes = vezes
@@ -130,6 +133,7 @@ func _no_caminho(daqui: Vector3, passo: float) -> Array[Lutador]:
 
 ## Fere um. Devolve se ela acaba aqui: já atravessou os que podia, ou bateu na linha fechada.
 func _pegar(c: Campones) -> bool:
+	de.comando.golpe = _golpe
 	if pegos.is_empty():
 		de.golpe_pegou(c)
 		_palco.mirar_em(c, de)

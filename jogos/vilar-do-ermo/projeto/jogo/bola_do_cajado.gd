@@ -99,6 +99,7 @@ func _pegar(c: Campones) -> bool:
 
 ## `c` = o atingido, ou null se ela rebentou no chão ou na parede: aí só há quem está em volta.
 func _ferir(c: Campones, onde: Vector3) -> void:
+	de.comando.golpe = _golpe
 	var todos := _em_volta(c, onde)
 	if todos.is_empty():
 		return

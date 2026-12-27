@@ -569,6 +569,7 @@ func _passo_do_combo() -> float:
 func _golpe_no_ponto() -> void:
 	var regra := golpe_de_agora
 	var no_cabo := regra.has("a_cada_s")
+	comando.novo_golpe()
 	_giro = {}
 	if _sopra:
 		_apagar_as_sete()
@@ -704,6 +705,7 @@ func _valer_habilidade() -> void:
 			Eventos.recusou.emit(qual)
 		return
 	_valeu = true
+	comando.novo_golpe()
 	var h := regra_de(qual)
 	if qual != ultimate():  # a dela só começa a contar depois da última vela
 		recargas[qual] = float(h["recarga_s"])

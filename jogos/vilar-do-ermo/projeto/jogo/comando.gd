@@ -13,6 +13,10 @@ var bebe_sozinho := -1
 ## Ordem de avançar: enquanto `resta` > 0, os lacaios dele vão para cima de `alvo` (ou para `ponto`).
 ## `carga` = quanto vale o primeiro golpe de cada um (0 = ordem comum); `vez` muda a cada ordem.
 var ordem := {"resta": 0.0, "ponto": Vector3.ZERO, "alvo": null, "raio": 0.0, "dano_pct": 0.0, "velocidade": 1.0, "habilidade": "", "carga": 0.0, "vez": 0}
+## O golpe dele de agora: tudo o que nasce de um toque no botão, por mais gente que pegue e por mais que demore, tem o mesmo número.
+## Pausa, tremor e a conta de alvos por golpe olham para ele.
+var golpe := 0
+var _golpes := 0
 ## Quem ele acertou por último: os lacaios dele preferem bater nele também.
 var foco: Lutador
 var foco_s := 0.0
@@ -48,6 +52,12 @@ var _afia_pct := 0.0
 var _certo: Lutador
 var _estouros: Array[float] = []
 var _limites: Dictionary = Dados.tabela("combate")["por_segundo"]
+
+
+func novo_golpe() -> int:
+	_golpes += 1
+	golpe = _golpes
+	return golpe
 
 
 func avancando() -> bool:
