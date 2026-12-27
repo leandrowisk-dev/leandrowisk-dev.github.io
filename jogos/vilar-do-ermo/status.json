@@ -12,9 +12,9 @@
       "fim": "2026-12-27T00:16:02+00:00"
     },
     "programador": {
-      "inicio": "2026-12-27T00:47:40+00:00",
+      "inicio": "2026-12-27T07:26:32+00:00",
       "estado": "em_andamento",
-      "nota": "Etapa da luta: golpe que limpa, fortalezas no lugar da guerra; e as telas novas"
+      "nota": "Golpes que derrubam grupos já no jogo; agora leva as hordas de 24 e 40 para dentro dele"
     },
     "combate": {
       "inicio": "2026-12-27T00:25:38+00:00",
@@ -53,5 +53,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T06:29:02+00:00"
+  "atualizado": "2026-12-27T07:26:32+00:00"
 }
