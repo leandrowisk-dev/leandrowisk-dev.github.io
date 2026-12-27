@@ -16,3 +16,4 @@
 
 ## Log
 - 2026-12-26 — Pedido aberto. Roteirista começa.
+- 2026-12-26 — Roteiro aprovado pelo Diretor: o cavalo morto, a companhia debaixo da terra e a brasa fria. Designer nas três propostas.
