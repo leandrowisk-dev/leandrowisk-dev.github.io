@@ -12,6 +12,8 @@ var tipo := ""
 var elite := false
 ## Saiu da Cova antiga (e não da pá).
 var da_cova := false
+## Quem se ergue daqui vem com mais isto de vida e de dano (grau da Cova).
+var forca_pct := 0.0
 var resta := 0.0
 ## Osso limpo: fica mais tempo.
 var dura_mais := 0.0

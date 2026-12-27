@@ -67,7 +67,7 @@ func teste_todos_tem_efeito_valido_numero_na_faixa_e_texto() -> void:
 			confere(not Poderes.texto(id, sorte).contains("{") and Poderes.texto(id, sorte, true).contains(" a "), Poderes.texto(id, sorte, true))
 		confere(is_equal_approx(Poderes.numero(id, 0.0), faixa[2]) and is_equal_approx(Poderes.numero(id, 1.0), faixa[3]), "%s: pior e melhor" % id)
 	igual(Poderes.texto("estouro_em_cadeia", 0.5, true), "Quem cai pelo Estalar também estoura: 50% (40 a 60) do dano, a 2 m, um salto só", "o número da peça e a faixa")
-	igual(Poderes.texto("osso_que_volta", 1.0), "O lacaio estalado se ergue de novo em 3 s, uma vez a cada 10 s", "segundos")
+	igual(Poderes.texto("osso_que_volta", 1.0), "O corpo estalado se ergue 3 s depois, uma vez a cada 10 s", "segundos")
 	igual(Poderes.texto("fila_sem_fim", 0.0), "Cada queda tira 0,8 s da recarga do Cortejo", "com fração")
 
 
@@ -174,19 +174,25 @@ func teste_o_mesmo_poder_em_duas_pecas_vale_uma_vez_pelo_melhor() -> void:
 	await _fechar()
 
 
+## Um corpo que ninguém ergue: o exército está cheio.
+func _um_corpo(onde: Vector3) -> Corpo:
+	f.comando.contas_maximas = 0
+	return j._corpo_antigo(f.position + onde, f.comando)
+
+
 # --- um a um, com e sem ---
 
 func teste_estouro_em_cadeia() -> void:
 	for id: String in ["", "estouro_em_cadeia"]:
 		await _so(id)
-		await _um_lacaio(Vector3(0, 0, 3))
+		_um_corpo(Vector3(0, 0, 3))
 		var cai := _a(Vector3(0, 0, 3.6), "restolha")
 		cai.vida = 1
 		var fora := _forte(_a(Vector3(0, 0, 3.6) + Vector3(0, 0, 1.9 + 1.3)))  # fora do Estalar (3 m), a menos de 2 m de quem cai
 		cai.position = f.position + Vector3(0, 0, 5.4)
 		fora.position = f.position + Vector3(0, 0, 7.2)
 		var regra := f.regra_de("estalar")
-		igual(j.estalar_lacaio(regra, f), 1, "o Estalar só pega um")
+		igual(j.estalar_corpo(regra, f), 1, "o Estalar só pega um")
 		confere(not cai.vivo(), "e ele cai")
 		var quer := roundi(roundi(f.comando.habilidade_em(null, float(regra["dano"]), false) * 0.6)) if id != "" else 0
 		igual(2000 - fora.vida, quer, "%s: quem está ao lado de quem caiu" % id)
@@ -195,7 +201,7 @@ func teste_estouro_em_cadeia() -> void:
 
 func teste_estouro_em_cadeia_para_no_primeiro_salto_e_nao_passa_de_quatro_por_segundo() -> void:
 	await _so("estouro_em_cadeia")
-	await _um_lacaio(Vector3(0, 0, 3))
+	_um_corpo(Vector3(0, 0, 3))
 	var fora: Array[Campones] = []
 	for i in 6:  # em roda, cada um longe demais dos outros; atrás do primeiro, um que cai no salto, e atrás desse um forte
 		var c := _a(Vector3(0, 0, 3), "restolha")
@@ -211,7 +217,7 @@ func teste_estouro_em_cadeia_para_no_primeiro_salto_e_nao_passa_de_quatro_por_se
 	var conta := func(_o: Vector3, _r: float) -> void: estouros[0] += 1
 	Eventos.lacaio_estourou.connect(conta)
 	var regra := f.regra_de("estalar")
-	j.estalar_lacaio(regra, f)
+	j.estalar_corpo(regra, f)
 	Eventos.lacaio_estourou.disconnect(conta)
 	igual(estouros[0], 4, "o Estalar e três em cadeia: quatro por segundo")
 	confere(not longe.vivo(), "o salto alcança o vizinho")
@@ -309,11 +315,11 @@ func teste_terceira_badalada_no_cajado_e_na_mao_fria() -> void:
 func teste_osso_que_volta() -> void:
 	for id: String in ["", "osso_que_volta"]:
 		await _so(id)
-		await _um_lacaio(Vector3(0, 0, 3))
+		var corpo := _um_corpo(Vector3(0, 0, 3))
 		_forte(_a(Vector3(0, 0, 4)))
-		f.mana = 100
 		f._comecar_habilidade("estalar")
-		await _ate(func() -> bool: return j.lacaios.is_empty(), 3.0)
+		await _ate(func() -> bool: return corpo.gasto, 3.0)
+		f.comando.contas_maximas = 3
 		igual(j.lacaios.size(), 0, "estalou")
 		await _passos(170)
 		igual(j.lacaios.size(), 0, "antes de 3 s")

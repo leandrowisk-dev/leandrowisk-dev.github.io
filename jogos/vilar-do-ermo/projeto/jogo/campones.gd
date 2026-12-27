@@ -41,6 +41,8 @@ var investida: Jeito
 var _chamados := 0
 ## Veio só para o dobre não travar: não dá experiência nem peça.
 var sem_premio := false
+## Parte do prêmio que é dele, quando o grupo cresceu com o enxame.
+var premio_vezes := 1.0
 ## Chefe: quantos goles de poção as feridas dele já devolveram.
 var goles_dados := 0
 var _vai_chamar := false
@@ -195,7 +197,7 @@ static func _com_teto(f: Dictionary, quanto: int, medida: Dictionary) -> Diction
 func xp() -> float:
 	if sem_premio:
 		return 0.0
-	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes * _xp_da_medida
+	return float(Dados.tabela("rpg")["inimigos"][tipo].get("xp", 0)) * (1.0 + float(Dados.tabela("mundo")["dificuldade"]["xp_por_forca"]) * forca) * xp_vezes * premio_vezes * _xp_da_medida
 
 
 ## Aprenderam com o Estalar: cercam mais longe e mais afastados uns dos outros.

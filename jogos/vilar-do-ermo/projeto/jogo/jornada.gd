@@ -236,6 +236,7 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	b.rota = d["rota"]
 	b.acorda_a = float(_m["encontros"]["acorda_a_m"])
 	b.vencido.connect(_encontro_vencido)
+	b.engrossar(n)
 	return b
 
 

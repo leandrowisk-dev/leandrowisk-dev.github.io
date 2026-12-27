@@ -7,7 +7,7 @@
     "lanterna_dos_mortos": {"nome": "Lanterna dos Mortos", "tipo": "cajado", "modelo": "5", "linha": {"dano_pct": 7, "geracao_de_mana_pct": 5}, "cai": true},
     "voz_do_abismo": {"nome": "Voz do Abismo", "tipo": "cajado", "modelo": "6", "linha": {"habilidade_pct": 12}, "cai": true},
     "vara_de_cinza": {"nome": "Vara de Cinza", "tipo": "cajado", "modelo": "b", "linha": {"dano_pct": 7, "recarga_pct": 2.5}, "cai": true},
-    "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "tenebrario", "modelo": "2", "linha": {"habilidade_pct": 12}, "cai": true, "desde_cidades": 1},
+    "castical_de_trevas": {"nome": "Tenebrário de Finados", "tipo": "tenebrario", "modelo": "2", "linha": {"habilidade_pct": 7}, "cai": true, "desde_cidades": 1},
     "pa_de_cova": {"nome": "Pá de Coveiro", "tipo": "pa", "modelo": "1", "linha": {"dano_pct": 12}, "cai": true}
   },
   "armadura": {

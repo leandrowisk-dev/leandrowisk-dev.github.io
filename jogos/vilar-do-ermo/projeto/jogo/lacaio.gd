@@ -22,6 +22,8 @@ var despede: Dictionary = {}
 var _elite_s := INF
 ## Mandado ficar num ponto (laje da anta): não segue nem persegue, só bate em quem encosta. INF = livre.
 var posto := Vector3.INF
+## Ergueu-se de uma Cova de grau alto: mais vida e mais dano.
+var da_cova_pct := 0.0
 var _r: Dictionary = Dados.tabela("regras")["lacaio"]
 var _reve := 0.0
 var _pausa := 0.0
@@ -74,6 +76,9 @@ func aplicar_heroi() -> void:
 	var vidas := h.fontes("lacaio_vida_pct")
 	_fontes = h.fontes("lacaio_dano_pct")
 	_fontes.append(Conta.fonte("bencao", partida.bencao_do_lacaio()))
+	if da_cova_pct > 0.0:
+		vidas.append(Conta.fonte("cova", da_cova_pct))
+		_fontes.append(Conta.fonte("cova", da_cova_pct))
 	if elite:
 		vidas.append(Conta.fonte("elite", float(e["vida_pct"])))
 		_fontes.append(Conta.fonte("elite", float(e["dano_pct"])))

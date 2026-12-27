@@ -216,24 +216,22 @@ func regra_de(nome_dela: String) -> Dictionary:
 	if nome_dela == ultimate():  # nenhuma linha nem poder encurta a Ultimate
 		return r
 	var c := heroi.regra_do_caminho()
-	if h["faz"] == "estalar_lacaio" and c.has("corpo_a_ate_m"):  # Pira: quem estoura é um corpo, e arde
-		r.erase("minimo_lacaios")
-		r["corpo_a_ate_m"] = c["corpo_a_ate_m"]
-		r["recarga_s"] = c["recarga_s"]
-		r["mana"] = c["mana"]
+	if h["faz"] == "estalar_corpo" and c.has("estouro_de_fogo"):  # Pira: o corpo arde
 		r["dano"] = float(r["dano"]) * float(c["estouro_dano_vezes"])
 		r["elemento"] = "fogo"
-		r["linha_nao_reabre_s"] = c["linha_nao_reabre_s"]
 	for campo: String in ["raio", "raio_m"]:
 		if h.has(campo) or h["por_grau"].has(campo):
 			r[campo] = float(r[campo]) * heroi.vezes("area_pct")
 	if h["faz"] == "por_vela":
 		r["dura_s"] = float(r["dura_s"]) * heroi.vezes("duracao_pct")
+	if h.get("principal", false):
+		r["mana"] = float(r["mana"]) * heroi.principal_custa_vezes()
 	r["mana"] = float(r["mana"]) * (1.0 - heroi.soma("custo_menor_pct") / 100.0)
 	if pela_metade(nome_dela):
 		r["mana"] = float(r["mana"]) * float(heroi.com_3("manto_de_finados")["mana_vezes"])
 	if float(r["recarga_s"]) > 0.0:  # sem recarga continua sem recarga
-		r["recarga_s"] = maxf(float(r["recarga_s"]) * heroi.demora_a_mais(nome_dela) * (1.0 - heroi.soma("recarga_pct") / 100.0), float(Dados.tabela("combate")["recarga_minima_s"]))
+		var minima := minf(float(Dados.tabela("combate")["recarga_minima_s"]), float(r["recarga_s"]))  # a que já nasce mais curta não encurta mais
+		r["recarga_s"] = maxf(float(r["recarga_s"]) * heroi.demora_a_mais(nome_dela) * (1.0 - heroi.soma("recarga_pct") / 100.0), minima)
 	return r
 
 
@@ -741,8 +739,8 @@ func _valer_habilidade() -> void:
 				partida.lancar_estilhaco(self, h, critico, deg_to_rad(float(h.get("leque_graus", 0.0))) * (i / maxf(float(h.get("lascas", 1)) - 1.0, 1.0) - (0.5 if h.has("lascas") else 0.0)))
 		"acender_trevas":
 			partida.acender_trevas(h, self)
-		"estalar_lacaio":
-			pegou = partida.estalar_lacaio(h, self)
+		"estalar_corpo":
+			pegou = partida.estalar_corpo(h, self)
 		"erguer_cortejo":
 			partida.erguer_cortejo(h, self)
 		"abrir_cova":

@@ -163,7 +163,12 @@ func na_borda(i: int) -> Vector3:
 
 
 func ha_vaga() -> bool:
-	return camponeses.size() < int(regras["limites"]["inimigos_vivos"])
+	return camponeses.size() < teto_de_vivos()
+
+
+## Quantos da vila cabem de pé em cena ao mesmo tempo. Há lugares que pedem menos.
+func teto_de_vivos() -> int:
+	return int(regras["limites"]["inimigos_vivos"])
 
 
 func corpo_perto(de: Vector3, alcance: float) -> Corpo:
@@ -295,7 +300,7 @@ func mandar_avancar(_ponto: Vector3, _alvo: Lutador, _regra: Dictionary, _de: Lu
 
 
 ## Devolve quantos o estouro pegou.
-func estalar_lacaio(_regra: Dictionary, _de: Lutador = null) -> int:
+func estalar_corpo(_regra: Dictionary, _de: Lutador = null) -> int:
 	return 0
 
 

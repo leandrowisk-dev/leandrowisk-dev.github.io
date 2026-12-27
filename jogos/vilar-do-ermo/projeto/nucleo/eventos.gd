@@ -87,6 +87,8 @@ signal sangrou(alvo: Node3D, quanto: int)
 signal gelo_partiu(onde: Vector3, raio: float)
 signal pira_acendeu(onde: Vector3, raio: float)
 signal cova_abriu(onde: Vector3)
+## A Puxada: quem estava a até `raio` vem para a cova.
+signal cova_puxou(onde: Vector3, raio: float)
 signal lamina_saiu(lamina: Node3D)
 signal estilhaco_saiu(lasca: Node3D)
 ## A bola do Cajado. raio 0 = acabou sem pegar ninguém.

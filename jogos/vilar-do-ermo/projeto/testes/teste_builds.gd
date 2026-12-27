@@ -74,7 +74,7 @@ func teste_pira_estoura_um_corpo_com_fogo_e_poupa_os_lacaios() -> void:
 	var a := _gente("restolha", Vector3(0.8, 0, -4))
 	var b := _gente("vizinha", Vector3(-0.8, 0, -4))
 	var f := p.frade as Frade
-	igual([float(f.regra_de("estalar")["recarga_s"]), int(f.regra_de("estalar")["mana"])], [3.0, 15], "recarga e mana")
+	igual([float(f.regra_de("estalar")["recarga_s"]), int(f.regra_de("estalar")["mana"])], [1.5, 0], "recarga e mana")
 	f.pedir("estalar")
 	confere(await ate(func() -> bool: return a.vida < 5000, 3.0), "não estourou")
 	confere(l.vivo() and p.contas() == 1, "gastou um lacaio")
@@ -170,12 +170,12 @@ func teste_variacoes_mudam_os_numeros_que_o_texto_diz() -> void:
 	await abrir()
 	await _escrever(["pano_grosso", "mao_pesada", "estouro_largo", "cova_antiga", "cova_de_dois", "fio_novo", "cortejo_curto"])
 	var f := p.frade as Frade
-	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), snappedf(float(f.regra_de("estalar")["dano"]), 0.01)], [4.2, 16.5], "estouro largo")
-	igual([int(f.regra_de("cova_antiga")["corpos"]), roundi(float(f.regra_de("cova_antiga")["recarga_s"]) * 10.0)], [2, 224], "cova de dois")
+	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), snappedf(float(f.regra_de("estalar")["dano"]), 0.01)], [3.75, 16.0], "estouro largo")
+	igual([int(f.regra_de("cova_antiga")["corpos"]), roundi(float(f.regra_de("cova_antiga")["recarga_s"]) * 10.0)], [2, 156], "cova de dois")
 	igual([snappedf(float(f.regra_de("cortejo")["recarga_s"]), 0.01), int(f.regra_de("cortejo")["corpos_maximos"])], [16.5, 2], "cortejo curto")
 	p.heroi.escrever("estouro_seco")
 	p.heroi.escrever("cortejo_de_guerra")
-	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), snappedf(float(f.regra_de("estalar")["dano"]), 0.01)], [2.1, 35.2], "estouro seco")
+	igual([snappedf(float(f.regra_de("estalar")["raio"]), 0.01), f.regra_de("estalar")["centro_m"], f.regra_de("estalar")["centro_dano_vezes"]], [3.0, 1.5, 1.35], "estouro seco")
 	igual(int(f.regra_de("cortejo")["mana"]), 70, "cortejo de guerra custa mais vinte")
 	await fechar()
 
@@ -206,7 +206,44 @@ func teste_cova_que_ergue_e_cova_que_prende() -> void:
 	p.heroi.escrever("cova_que_prende")
 	var c := _gente("restolha", Vector3(0, 0, -5))
 	p.abrir_cova(c.position, (p.frade as Frade).regra_de("cova_antiga"), p.frade)
-	confere(c.atordoado() and c.leva_mais_pct() == 20.0, "quem está em cima cai dentro: parado e Vulnerável")
+	confere(c.atordoado() and c.leva_mais_pct() == 20.0, "quem foi puxado cai dentro: parado e Vulnerável")
+	await fechar()
+
+
+func teste_a_cova_puxa_a_3_m_e_meio_o_pesado_metade_e_o_chefe_nada() -> void:
+	await abrir()
+	await _escrever(["cova_antiga"])
+	var cova := p.frade.position + Vector3(0, 0, -6)
+	var perto := _gente("restolha", Vector3(-3.0, 0, -6))
+	var fora := _gente("restolha", Vector3(4.1, 0, -6))
+	var pesado := _gente("cepo", Vector3(0, 0, -9))
+	var chefe := _gente("domingos", Vector3(2.0, 0, -8.0))
+	var onde := [fora.position, chefe.position]
+	for c: Campones in [perto, fora, pesado, chefe]:
+		c.parado = true
+	var puxoes: Array = []
+	var ouvir := func(_o: Vector3, raio: float) -> void: puxoes.append(raio)
+	Eventos.cova_puxou.connect(ouvir)
+	p.abrir_cova(cova, (p.frade as Frade).regra_de("cova_antiga"), p.frade)
+	Eventos.cova_puxou.disconnect(ouvir)
+	await jogar(0.8)
+	confere(perto.position.distance_to(cova) < 1.1, "leve: ficou a %.2f m" % perto.position.distance_to(cova))
+	confere(absf(pesado.position.distance_to(cova) - (3.0 - 2.3 / 2.0)) < 0.3, "pesado, metade: a %.2f m" % pesado.position.distance_to(cova))
+	confere(fora.position.distance_to(onde[0]) < 0.1 and chefe.position.distance_to(onde[1]) < 0.1, "de longe e chefe não se mexem")
+	igual([p.corpos.size(), puxoes], [1, [3.5]], "deixa um corpo")
+	await fechar()
+
+
+func teste_cova_de_grau_alto_ergue_lacaio_mais_forte() -> void:
+	await abrir()
+	await _escrever(["cova_antiga", "cova_antiga", "cova_antiga"])
+	var comum := await _lacaio(Vector3(2, 0, 0))
+	var r := (p.frade as Frade).regra_de("cova_antiga")
+	igual([r["puxa_m"], r["forca_pct"]], [4.5, 40.0], "grau 3")
+	p.abrir_cova(p.frade.position + Vector3(0, 0, -2), r, p.frade)
+	var l := p.nascer_lacaio(p.corpos[0].position, p.frade.position) as Lacaio
+	p.confirmar_lacaio(l, p.corpos[0])
+	confere(absf(l.vida_maxima / float(comum.vida_maxima) - 1.4) < 0.04 and l.dano > comum.dano, "vida %d de %d, dano %d de %d" % [l.vida_maxima, comum.vida_maxima, l.dano, comum.dano])
 	await fechar()
 
 

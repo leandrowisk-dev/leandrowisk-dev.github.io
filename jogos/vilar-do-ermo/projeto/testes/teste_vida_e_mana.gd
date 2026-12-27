@@ -20,14 +20,14 @@ func _saco(onde: Vector3, tipo := "restolha") -> Campones:
 
 # --- 1: habilidade nunca tira vida; nada diz "calor" ---
 
-func teste_nenhuma_habilidade_tira_vida_e_todas_gastam_a_sua_mana() -> void:
+func teste_nenhuma_habilidade_tira_vida_e_todas_menos_o_estalar_gastam_mana() -> void:
 	await _abre("botao")
 	p.definir_contas(4)
 	p.heroi.nivel = 9
 	p.heroi.pontos = 30
 	for id: String in ["pano_grosso", "mao_pesada", "cova_antiga"]:
 		p.heroi.escrever(id)
-	for qual: String in ["estilhaco", "avancar", "estalar", "cova_antiga", "cortejo"]:
+	for qual: String in ["estilhaco", "avancar", "cova_antiga", "cortejo"]:
 		for l in p.lacaios.duplicate():
 			p.perder_lacaio(l)
 			l.queue_free()
@@ -205,15 +205,15 @@ func teste_golpe_no_vazio_nao_gera_mana() -> void:
 
 # --- o Estilhaço ---
 
-func teste_estilhaco_atravessa_dois_e_vai_a_sete_metros() -> void:
+func teste_estilhaco_atravessa_quatro_e_vai_a_sete_metros() -> void:
 	await _abre()
 	var fila: Array[Campones] = []
-	for i in 3:
-		fila.append(_saco(Vector3(0, 0, -3.0 - i * 1.2)))
+	for i in 5:
+		fila.append(_saco(Vector3(0, 0, -2.0 - i * 1.0)))
 	f.pedir("estilhaco")
-	confere(await ate(func() -> bool: return fila[1].vida < 90000, 2.0), "não acertou")
+	confere(await ate(func() -> bool: return fila[3].vida < 90000, 2.0), "não acertou")
 	await jogar(0.6)
-	igual(fila.map(func(c: Campones) -> int: return 90000 - c.vida), [roundi(f.dano * 1.8), roundi(f.dano * 1.8), 0], "1,8x em dois, e para")
+	igual(fila.map(func(c: Campones) -> int: return 90000 - c.vida), [1, 1, 1, 1, 0].map(func(v: int) -> int: return v * roundi(f.dano * 1.7)), "1,7x em quatro, e para")
 	confere(f.mana < 80.0, "não gastou mana")
 	await fechar()
 	await _abre()

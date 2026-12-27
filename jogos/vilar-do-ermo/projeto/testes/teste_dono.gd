@@ -58,8 +58,13 @@ func teste_mana_por_queda_e_estalo_vao_para_o_dono() -> void:
 	var c := p.criar_campones("restolha", dele.position + Vector3(0, 0, -1), true)
 	c.apanhar(999, dele)
 	igual([roundi((p.frade as Frade).mana), roundi((outro as Frade).mana)], [50, 53], "a mana da queda")
-	p.estalar_lacaio((outro as Frade).regra_de("estalar"), outro)
-	igual([p.contas(outro), p.contas()], [0, 1], "estala o dele, não o meu")
+	p._corpo_antigo(outro.position + Vector3(0, 0, -2), p.comando_de(outro))
+	var gastos: Array = []
+	p.corpos[-1].sumiu.connect(func(_c: Corpo) -> void: gastos.append(true))
+	(outro as Frade).comando.heroi.nos["cova_que_paga"] = 1
+	(outro as Frade).mana = 50.0
+	p.estalar_corpo((outro as Frade).regra_de("estalar"), outro)
+	igual([p.contas(outro), p.contas(), gastos.size(), roundi((outro as Frade).mana)], [1, 1, 1, 53], "estala um corpo, e a mana dele é do outro")
 	await fechar()
 
 

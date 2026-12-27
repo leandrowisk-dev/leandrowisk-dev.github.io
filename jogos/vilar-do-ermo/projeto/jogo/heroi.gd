@@ -471,6 +471,12 @@ func demora_a_mais(habilidade: String) -> float:
 	return float(v[mini(quantas_de_ferir(), v.size() - 1)]) if de_ferir(habilidade) else 1.0
 
 
+## Com muitas de ferir na barra, a principal, que não tem recarga, custa mais mana.
+func principal_custa_vezes() -> float:
+	var v: Array = Dados.tabela("combate")["muitas_de_ferir"]["principal_mana_vezes"]
+	return float(v[mini(quantas_de_ferir(), v.size() - 1)])
+
+
 ## A barra sem habilidade que ele já não tem.
 func _barra_da_classe() -> void:
 	var da_classe_: Array = (_c["espacos"] as Array).map(func(e: Dictionary) -> String: return e["habilidade"])

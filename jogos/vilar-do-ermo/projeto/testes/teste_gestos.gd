@@ -67,6 +67,7 @@ func teste_cada_habilidade_com_o_seu_gesto_e_a_hora_de_sempre() -> void:
 	p.criar_campones("restolha", p.frade.position + Vector3(0, 0, 6), true)
 	for i in 2:
 		await erguer_ate_ficar_pronto()
+	await por_corpo("restolha", 5.0)
 	var saidas: Array[String] = []
 	var ouvir := func(nome: String, _o: Vector3) -> void: saidas.append(nome)
 	Eventos.habilidade_saiu.connect(ouvir)

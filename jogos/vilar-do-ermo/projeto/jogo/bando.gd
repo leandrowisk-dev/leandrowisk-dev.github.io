@@ -194,6 +194,37 @@ func so_comuns() -> void:
 			m.erase("era")
 
 
+## O enxame: gente fraca que engrossa o grupo já montado, para um golpe bem dado limpar vários. Tem sorteio próprio, e o
+## prêmio dos comuns é repartido por todos: mais gente, a mesma experiência e o mesmo ouro. Linha e emboscada não crescem.
+func engrossar(conquistas: int) -> void:
+	var regra: Dictionary = Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["enxame"]
+	if not regra["ligada"] or escondido or membros.is_empty() or membros.any(func(m: Dictionary) -> bool: return m.has("vaga") or m["caiu"]):
+		return
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash([id, forca, membros.size()])
+	var comuns := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] != "capataz").size()
+	var a_mais := int(Defesa.por_n(regra["ate_por_n"], conquistas)) - membros.size()
+	for i in a_mais:
+		por(sortear_de(sorte, regra["tipos"]), _lugar_no_grupo(sorte, float(regra["entre_eles_m"])))
+	if a_mais > 0:
+		for m in membros:
+			if m["tipo"] != "capataz":
+				m["premio_vezes"] = comuns / float(comuns + a_mais)
+
+
+## Ao lado de alguém do posto, sem encostar em ninguém nem na parede.
+func _lugar_no_grupo(sorte: RandomNumberGenerator, folga: float) -> Vector2:
+	var postos := membros.filter(func(m: Dictionary) -> bool: return not m["de_casa"])
+	var t := luta.terreno as TerrenoMundo
+	for k in 40:
+		var de: Vector2 = Vector2(posto.x, posto.z) if postos.is_empty() else postos[sorte.randi() % postos.size()]["c"]
+		var q := de + Vector2(folga * (1.05 + 0.03 * k), 0).rotated(sorte.randf() * TAU)
+		if t.livre(Vector3(q.x, 0, q.y), 0.45) and t.em_reta(posto, Vector3(q.x, 0, q.y)) \
+				and postos.all(func(m: Dictionary) -> bool: return (m["c"] as Vector2).distance_to(q) >= folga):
+			return q
+	return Vector2(posto.x, posto.z)
+
+
 ## Gente armada que vem de `de_m` metros à volta de `centro`. Quem chama acorda-os.
 static func vindo_de(da_luta: Luta, o_id: String, centro: Vector3, a_forca: int, tipos: Array[String], de_m: float, sorte: RandomNumberGenerator) -> Bando:
 	var b := Bando.novo(da_luta, o_id, Vector2(centro.x, centro.z), a_forca)
@@ -270,9 +301,11 @@ func _talvez_entrar(sem_luta: float) -> void:
 		if d < acorda_a:
 			despertar()
 	elif d > float(_r["a_vista"]):
-		if luta.camponeses.size() + luta.vagas_reservadas + quem.size() > int(luta.regras["limites"]["inimigos_vivos"]):
-			return  # sem lugar para todos parados: ficam em casa
-		for i in quem:
+		var cabem := luta.teto_de_vivos() - luta.camponeses.size() - luta.vagas_reservadas
+		if cabem < mini(quem.size(), int(_r["aparece_com"])):
+			return  # sem lugar para um grupo: ficam em casa
+		_faltam = quem.slice(cabem)  # os que não couberam chegam na luta, conforme há vaga
+		for i in quem.slice(0, cabem):
 			_por_em_cena(i, Vector3(membros[i]["c"].x, 0, membros[i]["c"].y))
 		fase = Fase.DORMINDO
 	elif sem_luta >= float(_r["respiro_s"]):
@@ -341,6 +374,7 @@ func _por_em_cena(i: int, onde: Vector3) -> Campones:
 	var c := Campones.novo(luta, m["tipo"], onde, forca)
 	c.set_meta("lugar_no_bando", i)
 	c.sem_premio = m.get("sem_premio", false)
+	c.premio_vezes = float(m.get("premio_vezes", 1.0))
 	c.xp_vezes = float(m.get("xp_vezes", 1.0)) * xp_vezes
 	if espalha != Vector2.ZERO:
 		c.espalhar(espalha.x, espalha.y)

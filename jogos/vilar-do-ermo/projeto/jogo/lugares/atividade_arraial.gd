@@ -65,7 +65,7 @@ func passo(delta: float, sem_luta: float) -> void:
 			return
 		if b.fase == Bando.Fase.LONGE:  # já à vista também cochila: não sai de casa correndo
 			if not b.membros.is_empty() and distancia() < float(Dados.tabela("mundo")["conquista"]["bando"]["monta_a"]) \
-					and luta.camponeses.size() + b.restam() <= int(luta.regras["limites"]["inimigos_vivos"]):
+					and luta.camponeses.size() + b.restam() <= luta.teto_de_vivos():
 				b.montar()
 		else:
 			b.passo(delta, sem_luta)

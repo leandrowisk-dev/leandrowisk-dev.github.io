@@ -38,7 +38,7 @@ _e = lambda h: HAB[h]["por_grau"]["dano"]
 _va = HAB["vala_comum"]
 _of, _di, _os = HAB["oficio_de_trevas"], HAB["dia_de_ira"], HAB["ossario_aberto"]
 GOLPES_H = {"estalar": (_e("estalar"), 2.9, 1), "sopro": (_e("sopro"), 2.6, 1),
- "estilhaco": (_d("estilhaco", lambda x, i: _g(x, "dano_vezes", i) * GOLPE), 1.7, 1), "mo_de_ossos": (_d("mo_de_ossos", lambda x, i: _g(x, "dano", i)), 3.0, 1),
+ "estilhaco": (_d("estilhaco", lambda x, i: _g(x, "dano_vezes", i) * GOLPE), 2.4, 1), "mo_de_ossos": (_d("mo_de_ossos", lambda x, i: _g(x, "dano", i)), 3.0, 1),
  "corrente": (_d("corrente", lambda x, i: _g(x, "dano", i)), 3.0, 1), "bolor": (_d("bolor", lambda x, i: _g(x, "dano_por_s", i) * x["dura_s"]), 2.4, 1),
  "tirar_o_calor": (_d("tirar_o_calor", lambda x, i: _g(x, "dano_por_s", i) * x["segura_s"]), 1, 1),
  "vela_posta": (_d("vela_posta", lambda x, i: _g(x, "dano", i) * _g(x, "dura_s", i) * .5), 1.5, .9),
@@ -52,10 +52,8 @@ GOLPES_H = {"estalar": (_e("estalar"), 2.9, 1), "sopro": (_e("sopro"), 2.6, 1),
 DE_CORPO = {"estalar", "cortejo", "cova_a_cova", "ossario_aberto", "vala_comum"}
 DEFENDE = {h for h, x in HAB.items() if set(COMB["muitas_de_proteger"]["papel"]) & set(x["papel"]) or h in COMB["uma_protecao_de_cada_vez"]["habilidades"]}
 DURA = {"vela_posta", "rasto_de_cera"}
-# na Pira o Estalar tem outra recarga e outro preço, e gasta corpo: não há mais que um a cada tantos segundos
-_p = ARV.get("voto_pira", {}).get("regra", {})
-REC_CAMINHO, MANA_CAMINHO = {("voto_pira", "estalar"): _p.get("recarga_s")}, {("voto_pira", "estalar"): _p.get("mana")}
-PIRA_CORPO = {"g": 6.0, "1": 9.0}
+# o Estalar gasta corpo: não há mais que um a cada tantos segundos. Os que sobram, os que a Cova dá e, na Pira, os que o exército não ergue
+CORPO_DA_COVA, CORPO_DE_DOIS, CORPO_DA_PIRA = .08, .13, .08
 
 LEVA_MAX, SO_B1B = 9, False      # na procura da B1b: só o que já existe nela
 NA_ARMA = ["frio", "fogo", "raio", "podridao", None]
@@ -167,9 +165,9 @@ def conta(b, nivel, cen):
     if ex.get("area_pct"): S.poe({"hab@g": ex["area_pct"] * .005})
     dura = lambda h: 1 if set(HAB[h]["papel"]) & set(COMB["efeito_descansa"]["duracao_nao_vale_em"]) else dur      # "dura mais" não vale nas ordens
     def passo(h, k, fere=1.0):
-        x = HAB[h]; r = REC_CAMINHO.get((cam, h)) or x.get("recarga_s") or (grau(x["por_grau"]["recarga_s"], k) if "recarga_s" in x.get("por_grau", {}) else None)
+        x = HAB[h]; r = x.get("recarga_s") or (grau(x["por_grau"]["recarga_s"], k) if "recarga_s" in x.get("por_grau", {}) else None)
         if r is None: return LIVRE_R, LIVRE_R      # sem recarga: quem manda é a mana, mais abaixo
-        return max(r * rec * fere, T["recarga_minima_s"] * fere, dura_de(h, k) * dura(h)) + 2.0, r + 2.0
+        return max(r * rec * fere, min(r, T["recarga_minima_s"]) * fere, dura_de(h, k) * dura(h)) + 2.0, r + 2.0
     kk = {h: min(dele(h), 3) - 1 + (h == m["quatro"]) for h in m["habs"]}
     nfere = sum("fere" in HAB[h]["papel"] for h in m["habs"])
     nprot = sum(h in DEFENDE for h in m["habs"])
@@ -248,15 +246,15 @@ def conta(b, nivel, cen):
     pares, gasto, gesto, volta, livres = [], 0, 0, 0, []; gp = tipo["golpe"]; M = REC["mana"]
     menos_r = 1 if so else 1 + max(-1, min(0, S.g("custo")))      # o Varapau só vale nas que têm recarga
     for h in m["habs"]:
-        x = HAB[h]; r = ritmo[h]; menos = 1 if sem_recarga(h) else menos_r; c = (MANA_CAMINHO.get((cam, h)) or x["mana"]) * menos * (1 - ex.get("custo_menor_pct", 0) / 100)
+        x = HAB[h]; r = ritmo[h]; menos = 1 if sem_recarga(h) else menos_r; c = x["mana"] * (COMB["muitas_de_ferir"]["principal_mana_vezes"][nfere] if x.get("principal") else 1) * menos * (1 - ex.get("custo_menor_pct", 0) / 100)
         if h == "cortejo" and b["habilidades"].get(h) == "cortejo_de_guerra" and dele("cortejo_de_guerra"): c += x["letras"]["cortejo_de_guerra"]["muda"]["mana_mais"] * menos
-        if cam == "voto_pira" and h == "estalar": r = max(r, PIRA_CORPO[cen] / corpos)      # falta corpo antes de faltar recarga
+        if h == "estalar": r = max(r, 1 / (CORPOS_S[cen] + (CORPO_DA_PIRA if cam == "voto_pira" and cen == "g" else 0) + ((CORPO_DE_DOIS if b["habilidades"]["cova_antiga"] == "cova_de_dois" and dele("cova_de_dois") else CORPO_DA_COVA) if "cova_antiga" in m["habs"] else 0)))      # falta corpo antes de faltar recarga
         if h == "apagar" and b["habilidades"].get(h) != "apagar_e_guardar": volta += min(x["mana_devolvida_maximo"], x["mana_por_pessoa"] * (3 if cen == "g" else 1)) * aceso / r
         if h == "tirar_o_calor" and b["habilidades"].get(h) != "tirar_e_dar": volta += x["mana_por_s"] * x["segura_s"] / r * .7
         tg = x.get("efeito_s", .45) + x.get("segura_s", 0)
         if sem_recarga(h) and not (so and h in ("mandador", "ceifa")): livres.append((h, c, tg)); continue
         gasto += c / r; gesto += tg / r; pares.append((h, kk[h], r, c))
-    devolve = min(volta + S.g("mana_s") + S.g("mana_por_abate_s") + (0 if so else M["corpo_com_exercito_cheio"] * CORPOS_S[cen]) + ex.get("mana_por_abate", 0) * QUEDAS_S[cen] * .5, COMB["por_segundo"]["mana_devolvida_por_efeito"])
+    devolve = min(volta + S.g("mana_s") + S.g("mana_por_abate_s") + (0 if so else M["corpo_com_exercito_cheio"] * CORPOS_S[cen] * (.3 if "estalar" in m["habs"] else 1)) + ex.get("mana_por_abate", 0) * QUEDAS_S[cen] * .5, COMB["por_segundo"]["mana_devolvida_por_efeito"])
     gera = gp["mana"] * max(0, 1 + S.g("mana_golpe")) * (1 + min(T["geracao_de_mana_pct"], ex.get("geracao_de_mana_pct", 0) + ln.get("geracao_de_mana_pct", 0) * il + {5: 3, 10: 7}.get(nivel, 12)) / 100)
     ritmo_g = 1 + min(ex.get("velocidade_ataque_pct", 0), T["velocidade_ataque_pct"]) / 100; U_ = BATE[gp["faixa"]]
     bate = lambda ocupa: U_ * max(.25, 1 - ocupa)
@@ -276,7 +274,7 @@ def conta(b, nivel, cen):
         d, ag, a1 = GOLPES_H[h]; e = hel[h]
         dano = grau(d, k) * (ag if cen == "g" else a1) / r * (paga if c else 1) * (dur if h in DURA else 1)
         if h == "ceifa": v = dano * b_l * vz(chl, dch, .3) * S.base.get("lac", 1) * S.m("h:ceifa") * cabecas * (0 if so else 1)
-        else: v = dano * b_h(e) * vz(chh, dch, certo if h in certas else 0) * (aceso if h == "apagar" else 1) * preco(e) * S.m("hab", "h:" + h) * (corpos if h in DE_CORPO and not (cam == "voto_pira" and h == "estalar") else 1)
+        else: v = dano * b_h(e) * vz(chh, dch, certo if h in certas else 0) * (aceso if h == "apagar" else 1) * preco(e) * S.m("hab", "h:" + h) * (corpos if h in DE_CORPO and h != "estalar" else 1)
         det[h] = v
     if S.g("extra_hab"): det["outros"] = S.g("extra_hab") * .3 * b_h(None) * vz(chh, dch)
     # ---- reações: uma explosão por pessoa em cada conjuro, e o mesmo descanso do gelo

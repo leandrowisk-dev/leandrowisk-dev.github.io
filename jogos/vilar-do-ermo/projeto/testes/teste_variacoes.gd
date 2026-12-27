@@ -44,28 +44,35 @@ func _um_lacaio(d: Vector3) -> Lacaio:
 	return l
 
 
+## Um corpo que ninguém ergue: o exército está cheio.
+func _um_corpo(onde: Vector3) -> Corpo:
+	f.comando.contas_maximas = 0
+	return j._corpo_antigo(f.position + onde, f.comando)
+
+
 # --- Estilhaço ---
 
-func teste_leque_sao_tres_lascas_e_cada_uma_fere_55_por_cento() -> void:
+func teste_leque_sao_tres_lascas_de_46_por_cento_e_cada_uma_atravessa_tres() -> void:
 	await _so()
 	var a := _a(Vector3(0, 0, 3))
 	j.lancar_estilhaco(f, f.regra_de("estilhaco"), false)
 	f.olhar_para(a.global_position)
 	await _passos(2)
-	var inteiro := roundi(f.comando.habilidade_em(null, float(f.comando.heroi.da_classe()["dano_base"]) * 1.8, false))
+	var inteiro := roundi(f.comando.habilidade_em(null, float(f.comando.heroi.da_classe()["dano_base"]) * 1.7, false))
 	await _so({"estilhaco": 1, "estilhaco_em_leque": 1})
 	a = _a(Vector3(0, 0, 3))
 	var dir := _a(Vector3(1.45, 0, 4))
 	var esq := _a(Vector3(-1.45, 0, 4))
 	f.olhar_para(a.global_position)
+	igual(int(f.regra_de("estilhaco")["atravessa"]), 3, "cada uma atravessa")
 	f._comecar_habilidade("estilhaco")
 	await _ate(func() -> bool: return dir.vida < 5000 and esq.vida < 5000, 2.0)
 	for c: Campones in [a, dir, esq]:
-		confere(absi(5000 - c.vida - roundi(inteiro * 0.55)) <= 2, "cada lasca 55%%: %d de %d" % [5000 - c.vida, inteiro])
+		confere(absi(5000 - c.vida - roundi(inteiro * 0.46)) <= 2, "cada lasca 46%%: %d de %d" % [5000 - c.vida, inteiro])
 	await _fechar()
 
 
-func teste_vai_e_volta_fere_outra_vez_com_30_por_cento() -> void:
+func teste_vai_e_volta_fere_outra_vez_com_15_por_cento() -> void:
 	await _so({"estilhaco": 1, "estilhaco_que_volta": 1})
 	var a := _a(Vector3(0, 0, 3))
 	f.olhar_para(a.global_position)
@@ -75,7 +82,7 @@ func teste_vai_e_volta_fere_outra_vez_com_30_por_cento() -> void:
 	a.estados.limpar()
 	var la := a.vida
 	await _ate(func() -> bool: return a.vida < la, 3.0)
-	confere(absi(la - a.vida - roundi(na_ida * 0.3)) <= 1, "ida %d, volta %d" % [na_ida, la - a.vida])
+	confere(absi(la - a.vida - roundi(na_ida * 0.15)) <= 1, "ida %d, volta %d" % [na_ida, la - a.vida])
 	a.estados.limpar()
 	la = a.vida
 	await _passos(90)
@@ -96,7 +103,7 @@ func teste_crava_e_o_estalar_arranca_a_lasca() -> void:
 	confere(a.tem_lasca(), "um golpe comum não a tira")
 	var antes := a.vida
 	f.ferir_com(a, 10, "", "golpe", true)
-	igual([a.tem_lasca(), antes - a.vida], [false, 10 + roundi(dela * 0.45)], "um crítico, sim: mais 45%")
+	igual([a.tem_lasca(), antes - a.vida], [false, 10 + roundi(dela * 0.3)], "um crítico, sim: mais 30%")
 	a.cravar(20, 6.0)
 	await _passos(6 * 60 + 5)
 	confere(not a.tem_lasca(), "cai ao fim de 6 s")
@@ -105,13 +112,13 @@ func teste_crava_e_o_estalar_arranca_a_lasca() -> void:
 
 # --- Estalar, Avançar, Cortejo ---
 
-func teste_estouro_que_prende_metade_do_dano_e_atordoa() -> void:
+func teste_estouro_que_prende_um_quarto_menos_e_atordoa() -> void:
 	await _so({"estalar": 1, "estouro_que_prende": 1})
-	await _um_lacaio(Vector3(0, 0, 3))
+	_um_corpo(Vector3(0, 0, 3))
 	var a := _a(Vector3(0, 0, 4))
 	var h := f.regra_de("estalar")
-	igual([float(h["dano"]), float(h["prende_s"])], [11.0, 1.5], "metade")
-	j.estalar_lacaio(h, f)
+	igual([float(h["dano"]), float(h["prende_s"])], [12.0, 1.5], "três quartos")
+	j.estalar_corpo(h, f)
 	confere(absf(a.estados.resta("atordoamento") - 1.5) < 0.03, "preso por 1,5 s")
 	await _fechar()
 
@@ -215,9 +222,9 @@ func teste_ultimo_pavio_so_com_quatro() -> void:
 
 func teste_brasa_funda_o_chao_arde_4_s() -> void:
 	await _so({}, "brasa_funda")
-	await _um_lacaio(Vector3(0, 0, 3))
+	var corpo := _um_corpo(Vector3(0, 0, 3))
 	f._comecar_habilidade("estalar")
-	await _ate(func() -> bool: return j.lacaios.is_empty(), 2.0)
+	await _ate(func() -> bool: return corpo.gasto, 2.0)
 	await _passos(2)
 	igual(j.meu.brasas.size(), 1, "o chão ficou aceso")
 	var a := _a(Vector3(0, 0, 3.5))
@@ -230,9 +237,9 @@ func teste_brasa_funda_o_chao_arde_4_s() -> void:
 
 func teste_cinza_quente_e_a_frente_deles() -> void:
 	await _so({}, "cinza_quente")
-	await _um_lacaio(Vector3(0, 0, 3))
+	var corpo := _um_corpo(Vector3(0, 0, 3))
 	f._comecar_habilidade("estalar")
-	await _ate(func() -> bool: return j.lacaios.is_empty(), 2.0)
+	await _ate(func() -> bool: return corpo.gasto, 2.0)
 	await _passos(2)
 	igual([f.comando.animo_pct, f.comando.animo_s > 4.5], [25.0, true], "25% por 5 s")
 	await _fechar()

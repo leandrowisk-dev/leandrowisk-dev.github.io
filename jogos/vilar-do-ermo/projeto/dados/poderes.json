@@ -228,8 +228,8 @@
    "nome": "Osso que volta",
    "vai_em": "pano",
    "muda": "estalar",
-   "texto": "O lacaio estalado se ergue de novo em 5 a 3 s, uma vez a cada 10 s",
-   "curto": "O lacaio explodido se ergue de novo",
+   "texto": "O corpo estalado se ergue 5 a 3 s depois, uma vez a cada 10 s",
+   "curto": "O corpo explodido se ergue",
    "efeito": {
     "quando": "habilidade_valeu",
     "se": {

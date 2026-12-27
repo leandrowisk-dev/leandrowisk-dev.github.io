@@ -136,21 +136,38 @@ func teste_avancar_manda_e_fortalece_o_exercito() -> void:
 	await fechar()
 
 
-func teste_estalar_gasta_um_lacaio_e_fere_em_volta() -> void:
+func teste_estalar_gasta_um_corpo_e_nenhum_lacaio_e_fere_em_volta() -> void:
 	await abrir()
-	var perto := _lacaio(p.frade.position + Vector3(0, 0, -4))
 	var longe := _lacaio(p.frade.position + Vector3(3, 0, 1))
-	await _pronto(perto)
-	perto.figurante = true
+	await _pronto(longe)
 	longe.figurante = true
+	var perto := await por_corpo("restolha", 4.0)
+	var outro := await por_corpo("restolha", 9.0)
 	var a := p.criar_campones("vizinha", perto.position + Vector3(1, 0, -1), true)
 	var b := p.criar_campones("cepo", perto.position + Vector3(-1.5, 0, 0), true)
 	var c := p.criar_campones("cepo", perto.position + Vector3(0, 0, -5), true)
 	p.frade.pedir("estalar")
 	await jogar(0.55)
-	igual(p.lacaios, [longe] as Array[Lutador], "estoura o que está no meio deles")
-	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [false, 22, 0], "quem o estouro pega")
-	igual(p.frade.vida, p.frade.vida_maxima, "vida não paga")
+	igual([p.lacaios, perto.gasto, outro.gasto], [[longe] as Array[Lutador], true, false], "estoura o corpo que está no meio deles")
+	igual([a.vivo(), b.vida_maxima - b.vida, c.vida_maxima - c.vida], [false, 16, 0], "quem o estouro pega: um fraco cai")
+	igual([p.frade.vida, (p.frade as Frade).mana], [p.frade.vida_maxima, 100.0], "nem vida nem mana")
+	igual((p.frade as Frade).regra_de("estalar")["recarga_s"], 1.5, "recarga")
+	await fechar()
+
+
+func teste_estalar_sem_corpo_a_12_m_diz_porque_e_nao_gasta_a_recarga() -> void:
+	await abrir()
+	_lacaio(p.frade.position + Vector3(0, 0, -2))
+	await por_corpo("restolha", 12.6)
+	p.criar_campones("cepo", p.frade.position + Vector3(0, 0, -3), true)
+	var disse: Array = []
+	var ouvir := func(a: String, porque: String) -> void: disse.append([a, porque])
+	Eventos.recusou_porque.connect(ouvir)
+	p.frade.pedir("estalar")
+	await passos(3)
+	Eventos.recusou_porque.disconnect(ouvir)
+	igual(disse, [["estalar", "Sem corpo"]], "o botão diz")
+	igual([float((p.frade as Frade).recargas.get("estalar", 0.0)), p.contas()], [0.0, 1], "nada gasto")
 	await fechar()
 
 
@@ -173,12 +190,13 @@ func teste_apanhar_no_meio_da_habilidade_nao_gasta_nada() -> void:
 	await abrir()
 	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
 	await _pronto(l)
+	var corpo := await por_corpo("restolha", 3.0)
 	var inimigo := p.criar_campones("cepo", Vector3(5, 0, -3), true)
 	p.frade.pedir("estalar")
 	await jogar(0.3)
 	p.frade.apanhar(18, inimigo)
 	await jogar(0.6)
-	confere(l.vivo(), "o lacaio continua")
+	confere(l.vivo() and not corpo.gasto, "o corpo continua")
 	confere(p.frade.pode_usar("estalar"), "sem recarga gasta")
 	await fechar()
 
@@ -253,5 +271,8 @@ func teste_figuras_em_cena_ficam_no_teto() -> void:
 	for i in 3:
 		p.criar_campones("vizinha", p.frade.position + Vector3(i, 0, -5), true).apanhar(999, p.frade)
 	await jogar(2.5)
-	igual(p.corpos.size(), 1, "corpos cedem lugar aos lacaios a mais")
+	igual(p.corpos.size(), 4, "todos ficam")
+	for i in 15:
+		p._corpo_antigo(p.frade.position + Vector3(i - 7, 0, 6), p.meu)
+	igual(p.corpos.size(), 15 - 2, "corpos cedem lugar aos lacaios a mais")
 	await fechar()

@@ -18,9 +18,9 @@
     "congelar_queda_s": 0.08
   },
   "limites": {
-    "inimigos_vivos": 8,
+    "inimigos_vivos": 14,
     "lacaios_vivos": 7,
-    "corpos_no_chao": 3,
+    "corpos_no_chao": 15,
     "desenhos_cenario": 45,
     "triangulos_cenario": 45000,
     "triangulos_sombra_por_personagem": 200
@@ -293,7 +293,7 @@
     "meia_largura": 0.45, "toca_m": 0.9, "empurra_m": 0.8, "descansa_s": 1.0, "pose_anim_s": 0.23
   },
   "medo": {
-    "atacantes_no_venancio": 3,
+    "atacantes_no_venancio": 4,
     "atacantes_por_lacaio": 1,
     "cerco_distancia": [3.0, 4.0],
     "hesitar_distancia": 2.2,

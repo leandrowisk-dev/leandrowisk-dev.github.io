@@ -127,7 +127,7 @@ func _vigiar(e: Dictionary) -> void:
 	e["passo"] = Passo.AVISO
 	e["conta"] = 0.0
 	e["costas"] = not luta.e_heroi(quem) and fora_do_trecho(t, _ele(t).position) >= float(_r["de_costas"]["venancio_fora_m"])
-	luta.vagas_reservadas = int(luta.regras["limites"]["inimigos_vivos"])
+	luta.vagas_reservadas = luta.teto_de_vivos()
 	Eventos.trincos_bateram.emit(Regiao.em3(t["c"]))
 
 
@@ -138,7 +138,7 @@ func _no_meio(t: Dictionary, l: Lutador) -> bool:
 
 ## Quem dorme por perto dá lugar; quem já luta, não.
 func _ha_vagas() -> bool:
-	var livres := func() -> int: return int(luta.regras["limites"]["inimigos_vivos"]) - luta.camponeses.size()
+	var livres := func() -> int: return luta.teto_de_vivos() - luta.camponeses.size()
 	if livres.call() < int(_r["vagas_minimas"]):
 		for q: Array in quarteiroes:
 			for b: Bando in q:

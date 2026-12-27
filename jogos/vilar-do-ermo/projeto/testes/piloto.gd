@@ -234,7 +234,7 @@ func _querer_habilidade() -> String:
 	if das_novas != "":
 		return das_novas
 	var regra := f.comando.heroi.regra_do_caminho()
-	if regra.has("corpo_a_ate_m") or f.pode_usar("cova_antiga"):
+	if f.pode_usar("estalar") or f.pode_usar("cova_antiga"):
 		var da_terra := _querer_estourar(f, perto, chefe)
 		if da_terra != "":
 			return da_terra
@@ -245,11 +245,6 @@ func _querer_habilidade() -> String:
 		return "cortejo"
 	if f.pode_usar("avancar") and partida.contas() >= 2 and (perto.size() >= 3 or chefe or partida.camponeses.any(_atira)):
 		return "avancar"
-	if f.pode_usar("estalar") and partida.contas() >= 2 and not regra.has("corpo_a_ate_m"):
-		for l in partida.lacaios:
-			var pega := partida.camponeses.filter(func(c: Campones) -> bool: return c.na_luta() and l.distancia(c) < 3.0)
-			if pega.size() >= 3 or pega.any(func(c: Campones) -> bool: return c.ficha.get("chefe", false) and c.descoberto()):
-				return "estalar"
 	return ""
 
 
@@ -285,10 +280,10 @@ func _para_as_velas(f: Frade) -> Campones:
 	return melhor if melhor and f.distancia(melhor) > 2.8 else null
 
 
-## Pira e Cova: estoura o corpo que pega dois (ou um, se são poucos); sem corpo, abre uma cova no meio deles.
+## Estalar e Cova: estoura o corpo que pega dois (ou um, se são poucos); sem corpo, abre uma cova no meio deles.
 func _querer_estourar(f: Frade, perto: Array, chefe: bool) -> String:
 	var ha := false
-	if f.comando.heroi.regra_do_caminho().has("corpo_a_ate_m"):
+	if "estalar" in f.habilidades:
 		var h := f.regra_de("estalar")
 		for c in partida.corpos:
 			if not c.usavel() or c.position.distance_to(f.position) > float(h["corpo_a_ate_m"]):
@@ -399,7 +394,7 @@ func _querer_corpo() -> Array:
 	var regra := f.comando.heroi.regra_do_caminho()
 	if regra.has("ergue_a_cada_s"):  # Procissão: eles se erguem sozinhos; basta ficar perto
 		return [null, ""]
-	if regra.has("corpo_a_ate_m") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
+	if regra.has("ergue_ate") and partida.camponeses.any(func(c: Campones) -> bool: return c.na_luta() and f.distancia(c) < 9.0):
 		# Pira: em luta, o corpo é para estourar, a não ser que a mana falte; no sossego, ergue e colhe como os outros
 		return [melhor, "colher"] if f.mana < 20.0 else [null, ""]
 	match estrategia:

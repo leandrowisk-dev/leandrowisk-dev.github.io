@@ -29,8 +29,8 @@ func sortear(minima := "comum", encaixe := "") -> Dictionary:
 
 
 ## Ouro que cai direto na bolsa. `calado` = sem número na tela.
-func pagar(o_que: String, forca: int, onde: Vector3, calado := false) -> void:
-	var quanto := Precos.da_queda(o_que, forca, luta.medida(), luta.heroi)
+func pagar(o_que: String, forca: int, onde: Vector3, calado := false, vezes := 1.0) -> void:
+	var quanto := Precos.da_queda(o_que, forca, luta.medida(), luta.heroi) * vezes
 	luta.heroi.ganhar_ouro(quanto)
 	Eventos.ouro_ganho.emit(roundi(quanto), onde, calado)
 
@@ -44,8 +44,8 @@ func queda(c: Campones) -> void:
 	if c.sem_premio:
 		return
 	Eventos.xp_ganha.emit(luta.heroi.ganhar_xp(c.xp()), c.global_position)
-	pagar("chefe" if c.ficha.get("chefe", false) else ("elite" if c.de_elite() else "comum"), c.forca, c.global_position, not c.de_elite())
-	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]):
+	pagar("chefe" if c.ficha.get("chefe", false) else ("elite" if c.de_elite() else "comum"), c.forca, c.global_position, not c.de_elite(), c.premio_vezes)
+	if luta.sorte.randf() < float(_r["chance_elite" if c.de_elite() else "chance_inimigo"]) * c.premio_vezes:
 		largar(sortear(), c.position)
 
 

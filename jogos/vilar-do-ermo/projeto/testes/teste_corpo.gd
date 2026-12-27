@@ -35,8 +35,8 @@ func teste_so_serve_depois_da_queda() -> void:
 func teste_corpo_demais_leva_o_mais_antigo() -> void:
 	await abrir()
 	var primeiro: Corpo = await por_corpo("restolha")
-	for i in 4:
-		await por_corpo("restolha", 1.0 + i * 0.3)
+	for i in int(r["limites"]["corpos_no_chao"]):
+		p._corpo_antigo(p.frade.position + Vector3(i * 0.5, 0, 4), p.meu)
 	confere(not is_instance_valid(primeiro) or primeiro.gasto, "o mais antigo devia afundar")
 	igual(p.corpos.size(), int(r["limites"]["corpos_no_chao"]), "corpos no chão")
 	await fechar()

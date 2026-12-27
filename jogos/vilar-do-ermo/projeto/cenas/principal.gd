@@ -915,7 +915,7 @@ func abrir_cova_a_frente() -> void:
 
 
 func estalar_ja() -> void:
-	partida.estalar_lacaio((partida.frade as Frade).regra_de("estalar"), partida.frade)
+	partida.estalar_corpo((partida.frade as Frade).regra_de("estalar"), partida.frade)
 
 
 func caminho() -> String:

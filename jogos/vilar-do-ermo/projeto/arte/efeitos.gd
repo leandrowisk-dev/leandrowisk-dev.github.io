@@ -82,6 +82,7 @@ func _ready() -> void:
 	Eventos.cova_abriu.connect(func(onde: Vector3) -> void:
 		_soltar("cova", onde + Vector3(0, 0.1, 0))
 		_soltar("terra", onde + Vector3(0, 0.1, 0)))
+	Eventos.cova_puxou.connect(func(onde: Vector3, raio: float) -> void: _abrir_onda(onde, raio, 0.35, VERDE, true))
 	Eventos.pira_acendeu.connect(func(onde: Vector3, raio: float) -> void:
 		_soltar("pira", onde + Vector3(0, 0.4, 0))
 		_abrir_onda(onde, raio, 0.4, Color(1.0, 0.5, 0.14)))
@@ -490,7 +491,8 @@ func _mostrar_ordem(onde: Vector3, raio: float, segundos: float) -> void:
 
 
 ## Um anel corre do centro até onde o efeito alcança: espanto, estouro, cortejo.
-func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE) -> void:
+## `fecha`: o anel vem de fora para dentro, com quem ele arrasta.
+func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE, fecha := false) -> void:
 	if _tween_onda:
 		_tween_onda.kill()
 	_onda.position = Vector3(onde.x, 0.06, onde.z)
@@ -499,7 +501,7 @@ func _abrir_onda(onde: Vector3, raio: float, dura: float, cor := VERDE) -> void:
 	var t := _novo_tween()
 	_tween_onda = t
 	t.tween_method(func(f: float) -> void:
-		_onda.scale = Vector3(1, 1, 1) * lerpf(0.4, raio, f)
+		_onda.scale = Vector3(1, 1, 1) * lerpf(raio if fecha else 0.4, 0.4 if fecha else raio, f)
 		m.albedo_color = Color(cor, 0.75 * (1.0 - f)), 0.0, 1.0, dura).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(_onda.hide)
 

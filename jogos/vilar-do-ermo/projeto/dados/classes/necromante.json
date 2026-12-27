@@ -25,10 +25,10 @@
   "ultimate": {"tecla": "R", "habilidade": "oficio_de_trevas", "escondido": true},
   "habilidades": {
     "estilhaco": {
-      "nome": "Estilhaço de osso", "curto": "Estilhaço", "faz": "lancar_estilhaco", "mira": true, "diz": "Uma lasca em linha reta, a até 7 m, atravessa 2 pessoas", "dica": "Estilhaço: atira uma lasca de osso em linha reta", "elemento": "",
-      "fatia": 2, "nivel": 1, "animacao": "cast", "gesto": "attack_blade", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.42, "livre_anim_s": 0.7, "recarga_s": 0.0, "mana": 25, "alcance": 7.0, "largura": 0.6, "velocidade": 16.0, "atravessa": 2,
+      "nome": "Estilhaço de osso", "curto": "Estilhaço", "faz": "lancar_estilhaco", "mira": true, "diz": "Uma lasca em linha reta, a até 7 m, atravessa {atravessa} pessoas", "dica": "Estilhaço: atira uma lasca de osso em linha reta", "elemento": "",
+      "fatia": 2, "nivel": 1, "animacao": "cast", "gesto": "attack_blade", "sai_de": "cajado", "ritmo": 1.4, "efeito_anim_s": 0.42, "livre_anim_s": 0.7, "recarga_s": 0.0, "mana": 25, "alcance": 7.0, "largura": 0.6, "velocidade": 16.0, "atravessa": 4, "principal": true,
       "linha_fechada": {"atravessa": 1, "dano_vezes": 0.25},
-      "por_grau": {"dano_vezes": [1.8, 2.2, 2.6]}
+      "por_grau": {"dano_vezes": [1.7, 2.0, 2.3]}
     },
     "avancar": {
       "nome": "Toque de avançar", "curto": "Avançar", "faz": "mandar_avancar", "mira": true, "diz": "O exército corre e bate +{dano_pct}% por {dura_s} s", "dica": "Avançar: o exército corre e bate mais forte", "elemento": "",
@@ -36,9 +36,9 @@
       "por_grau": {"dura_s": [4.0, 5.0, 6.0], "dano_pct": [112, 146, 180], "velocidade_vezes": [1.4, 1.5, 1.6]}
     },
     "estalar": {
-      "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_lacaio", "mira": true, "diz": "Um lacaio estoura: {dano} de dano em {raio.1} m", "dica": "Estalar: um lacaio estoura no meio deles", "elemento": "",
-      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 10.0, "mana": 20, "minimo_lacaios": 1, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 1.2, "deixa_corpo": false,
-      "por_grau": {"dano": [22, 30, 38], "raio": [3.0, 3.3, 3.6]}
+      "nome": "Estalar ossos", "curto": "Estalar", "faz": "estalar_corpo", "mira": true, "diz": "Um corpo no chão estoura: {dano} de dano em {raio.1} m", "dica": "Estalar: um corpo estoura no meio deles", "recusa_diz": "Sem corpo", "elemento": "",
+      "fatia": 2, "nivel": 3, "animacao": "cast", "gesto": "burst", "sai_de": "mao", "ritmo": 1.4, "efeito_anim_s": 0.7, "livre_anim_s": 0.8, "recarga_s": 1.5, "mana": 0, "corpo_a_ate_m": 12.0, "alcance": 12.0, "raio": 3.0, "tropeca": true, "empurra_m": 0.5, "deixa_corpo": false, "linha_nao_reabre_s": 8.0,
+      "por_grau": {"dano": [16, 20, 24], "raio": [3.0, 3.3, 3.6]}
     },
     "cortejo": {
       "nome": "Cortejo", "curto": "Cortejo", "faz": "erguer_cortejo", "mira": false, "diz": "Ergue todos os corpos; os a mais duram {extra_dura_s} s", "dica": "Cortejo: ergue de uma vez todos os corpos em volta", "elemento": "",
@@ -46,9 +46,9 @@
       "por_grau": {"extra_dura_s": [12.0, 16.0, 20.0], "vida_pct": [0, 20, 40]}
     },
     "cova_antiga": {
-      "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "diz": "Abre uma cova e deixa um corpo a até 6 m", "dica": "Cova: um corpo sai da terra onde você aponta", "elemento": "",
-      "fatia": 2, "nivel": 4, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 14.0, "mana": 10, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1,
-      "por_grau": {"recarga_s": [14.0, 12.0, 10.0]}
+      "nome": "Cova antiga", "curto": "Cova", "faz": "abrir_cova", "mira": true, "diz": "Uma cova a até 6 m puxa quem está a {puxa_m.1} m e deixa um corpo", "dica": "Cova: puxa todos para um ponto e deixa um corpo", "elemento": "",
+      "fatia": 2, "nivel": 4, "animacao": "summon", "ritmo": 1.6, "efeito_anim_s": 1.267, "livre_anim_s": 1.5, "recarga_s": 12.0, "mana": 10, "alcance": 6.0, "sem_alvo_a_frente": 2.5, "corpos": 1, "pesado_vem_vezes": 0.5, "pesado_e_empurrao_ate": 0.5, "puxada_para_a_m": 0.7,
+      "por_grau": {"puxa_m": [3.5, 4.0, 4.5], "forca_pct": [0, 20, 40]}
     },
     "oficio_de_trevas": {
       "nome": "Ofício de trevas", "curto": "Trevas", "faz": "acender_trevas", "mira": false, "diz": "Sete velas andam com você e apagam-se uma por segundo: {dano} de fogo a 3,5 m. A última: 50 a 6 m, e Atordoamento",

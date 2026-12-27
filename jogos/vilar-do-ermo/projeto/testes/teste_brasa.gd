@@ -243,6 +243,10 @@ func teste_mais_de_duas_habilidades_de_ferir_demoram_mais() -> void:
 	for caso: Array in [[["estilhaco", "estalar"], 1.0], [["estilhaco", "estalar", "sopro"], 1.3], [["estilhaco", "estalar", "sopro", "vela_posta"], 1.8]]:
 		h.espacos.assign((caso[0] as Array) + ["", "", "", ""].slice(0, 4 - (caso[0] as Array).size()))
 		igual(h.demora_a_mais("sopro" if "sopro" in caso[0] else "estalar"), caso[1], str(caso[0]))
+	igual(snappedf(float(f.regra_de("estilhaco")["mana"]), 0.01), 31.25, "e com quatro a principal custa 25% mais")
+	h.espacos.assign(["estilhaco", "estalar", "sopro", ""])
+	igual(float(f.regra_de("estilhaco")["mana"]), 25.0, "com três, não")
+	h.espacos.assign(["estilhaco", "estalar", "sopro", "vela_posta"])
 	igual([h.demora_a_mais("cortejo"), roundi(float(f.regra_de("sopro")["recarga_s"]))], [1.0, 18], "quem não fere não espera mais")
 	await fechar()
 

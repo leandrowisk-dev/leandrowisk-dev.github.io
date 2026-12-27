@@ -21,7 +21,7 @@ func _perdeu(c: Campones) -> int:
 	return 5000 - c.vida
 
 
-func teste_fere_inteiro_um_e_dois_tercos_em_volta_ate_cinco() -> void:
+func teste_fere_inteiro_um_e_quatro_quintos_em_volta_ate_cinco() -> void:
 	await _abre()
 	var meio := _saco(Vector3(0, 0, -4))
 	var volta: Array[Campones] = []
@@ -35,10 +35,24 @@ func teste_fere_inteiro_um_e_dois_tercos_em_volta_ate_cinco() -> void:
 	igual(_perdeu(meio), um, "o atingido")
 	var pegos := volta.filter(func(c: Campones) -> bool: return c.vida < 5000)
 	igual(pegos.size(), 4, "mais quatro")
-	confere(pegos.all(func(c: Campones) -> bool: return absi(_perdeu(c) - roundi(um * 2.0 / 3.0)) <= 1), "dois terços: %d de %d" % [_perdeu(pegos[0]), um])
+	confere(pegos.all(func(c: Campones) -> bool: return absi(_perdeu(c) - roundi(um * 0.8)) <= 1), "quatro quintos: %d de %d" % [_perdeu(pegos[0]), um])
 	igual(longe.vida, 5000, "a mais de 1,6 m do estouro")
 	confere(f.mana >= 9.0 and f.mana < 11.0, "9 de mana, uma vez só: %.1f" % f.mana)
 	igual([meio.estado, (pegos[0] as Campones).estado == Campones.Estado.TROPECA], [Campones.Estado.TROPECA, false], "só o atingido é interrompido")
+	await fechar()
+
+
+## A regra do golpe que limpa: sem nível nem peça, o estouro derruba a gente mais fraca que está em volta do atingido.
+func teste_o_estouro_derruba_a_vizinha_que_nao_foi_atingida() -> void:
+	await _abre()
+	p.meu.critico._borda = INF
+	var meio := _saco(Vector3(0, 0, -4))
+	var fracas: Array[Campones] = []
+	for x: float in [-0.9, 0.9]:
+		fracas.append(p.criar_campones("vizinha", f.position + Vector3(x, 0, -4.4), true))
+	f.pedir("atacar")
+	await ate(func() -> bool: return meio.vida < 5000, 2.0)
+	igual(fracas.map(func(c: Campones) -> bool: return c.vivo()), [false, false], "um golpe, duas a menos")
 	await fechar()
 
 
@@ -65,7 +79,7 @@ func teste_no_chao_fere_so_quem_esta_em_volta() -> void:
 	f.olhar_para(f.position + Vector3(0, 0, -7))
 	p.atirar_bola(f, f.golpe_de_agora, 1.25, false)
 	await jogar(0.8)
-	confere(absi(_perdeu(c) - roundi(f.dano * 1.25 * 2.0 / 3.0)) <= 1, "dois terços: %d" % _perdeu(c))
+	confere(absi(_perdeu(c) - roundi(f.dano * 1.25 * 0.8)) <= 1, "quatro quintos: %d" % _perdeu(c))
 	confere(c.estado != Campones.Estado.TROPECA, "o chão não interrompe")
 	await fechar()
 

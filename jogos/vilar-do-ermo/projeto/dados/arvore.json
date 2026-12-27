@@ -242,11 +242,10 @@
    ],
    "produz": [],
    "aproveita": [
-    "lacaio",
     "corpo",
     "congelamento"
    ],
-   "na_mao": "Gastar um dos seus no meio deles"
+   "na_mao": "Derrubar o primeiro, estourá-lo no meio dos outros"
   },
   "estouro_largo": {
    "tipo": "variacao",
@@ -260,10 +259,9 @@
    },
    "gastos": 2,
    "nome": "Estouro largo",
-   "texto": "Raio 40% maior, dano 25% menor",
+   "texto": "O estouro é 25% mais largo",
    "muda": {
-    "raio_vezes": 1.4,
-    "dano_vezes": 0.75
+    "raio_vezes": 1.25
    },
    "papel": [
     "fere"
@@ -282,10 +280,10 @@
    },
    "gastos": 2,
    "nome": "Estouro seco",
-   "texto": "Raio 30% menor, dano 60% maior",
+   "texto": "Quem está a até 1,5 m do corpo leva 35% mais",
    "muda": {
-    "raio_vezes": 0.7,
-    "dano_vezes": 1.6
+    "centro_m": 1.5,
+    "centro_dano_vezes": 1.35
    },
    "papel": [
     "fere"
@@ -304,9 +302,9 @@
    },
    "gastos": 2,
    "nome": "Estouro que prende",
-   "texto": "Metade do dano, e Atordoamento por 1,5 s",
+   "texto": "25% menos dano, e Atordoamento por 1,5 s",
    "muda": {
-    "dano_vezes": 0.5,
+    "dano_vezes": 0.75,
     "prende_s": 1.5
    },
    "papel": [
@@ -336,7 +334,7 @@
     "congelamento",
     "paralisia"
    ],
-   "na_mao": "Encher com o golpe, gastar aqui, e alinhar dois"
+   "na_mao": "Encher com o golpe, gastar aqui, e alinhar quatro"
   },
   "estilhaco_em_leque": {
    "tipo": "variacao",
@@ -350,11 +348,12 @@
    },
    "gastos": 6,
    "nome": "Leque",
-   "texto": "Três lascas em leque de 40°, cada uma com 55% do dano",
+   "texto": "Três lascas em leque de 40°, cada uma com 46% do dano; cada uma atravessa 3",
    "muda": {
     "lascas": 3,
     "leque_graus": 40,
-    "dano_vezes": 0.55
+    "dano_vezes": 0.46,
+    "atravessa": 3
    },
    "papel": [
     "fere"
@@ -373,9 +372,9 @@
    },
    "gastos": 6,
    "nome": "Vai e volta",
-   "texto": "No fim do caminho volta para ele e fere outra vez, com 30% da força",
+   "texto": "No fim do caminho volta para ele e fere outra vez, com 15% da força",
    "muda": {
-    "volta_dano_vezes": 0.3
+    "volta_dano_vezes": 0.15
    },
    "papel": [
     "fere"
@@ -394,10 +393,10 @@
    },
    "gastos": 6,
    "nome": "Crava",
-   "texto": "A lasca fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 45%",
+   "texto": "A lasca fica na pessoa por 6 s; o próximo Estalar, ou crítico, tira mais 30%",
    "muda": {
     "cravada_s": 6.0,
-    "detona_parte": 0.45
+    "detona_parte": 0.3
    },
    "papel": [
     "fere"
@@ -420,7 +419,7 @@
     "corpo"
    ],
    "aproveita": [],
-   "na_mao": "Ter corpo onde e quando ele quer, até contra chefe sozinho"
+   "na_mao": "Juntar todos num ponto, com um corpo no meio para estourar"
   },
   "cova_de_dois": {
    "tipo": "variacao",
@@ -434,10 +433,10 @@
    },
    "gastos": 2,
    "nome": "Cova de dois",
-   "texto": "Dois corpos; a recarga sobe 60%",
+   "texto": "Dois corpos; a recarga sobe 30%",
    "muda": {
     "corpos": 2,
-    "recarga_vezes": 1.6
+    "recarga_vezes": 1.3
    },
    "papel": [
     "corpo"
@@ -477,10 +476,9 @@
    },
    "gastos": 2,
    "nome": "Cova que prende",
-   "texto": "Quem está em cima cai dentro: Atordoamento por 1,5 s",
+   "texto": "Quem foi puxado cai dentro: Atordoamento por 1,5 s",
    "muda": {
-    "prende_s": 1.5,
-    "raio_m": 1.5
+    "prende_s": 1.5
    },
    "papel": [
     "corpo"
@@ -884,17 +882,14 @@
     "cinza_fina": 1
    },
    "gastos": 3,
-   "texto": "Estalar gasta um corpo a até 8 m, e não um lacaio: recarga 3 s, 15 de mana, e o estouro é de fogo, com 20% menos dano. O exército para de se erguer com 4 de pé, para sobrar corpo",
+   "texto": "O estouro do Estalar é de fogo: quem ele pega fica com Queimadura. O exército para de se erguer com 4 de pé, para sobrar corpo",
    "custa": "Lacaios batem 30% menos",
    "como_se_joga": "Derruba o primeiro, estoura o corpo no meio dos outros, repete",
    "regra": {
-    "corpo_a_ate_m": 8.0,
-    "recarga_s": 3.0,
-    "mana": 15,
-    "estouro_dano_vezes": 0.8,
+    "estouro_de_fogo": true,
+    "estouro_dano_vezes": 1.0,
     "lacaio_dano_vezes": 0.7,
-    "ergue_ate": 4,
-    "linha_nao_reabre_s": 8.0
+    "ergue_ate": 4
    }
   },
   "voto_mao_fria": {

@@ -110,6 +110,8 @@ func refazer() -> void:
 		for b: Bando in q:
 			b.misturar_membros()
 	_por_quem_atira()
+	for b: Bando in todos():
+		b.engrossar(mundo.conquistas())
 	for i in quarteiroes.size():
 		if (mundo.quarteiroes[planta.id] as Array[bool])[i]:
 			for b: Bando in quarteiroes[i]:
