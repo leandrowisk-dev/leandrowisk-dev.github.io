@@ -8,8 +8,9 @@
     },
     "modelador": {
       "inicio": "2026-12-27T01:23:07+00:00",
-      "estado": "em_andamento",
-      "nota": "Modelo 3D da Besta"
+      "estado": "concluido",
+      "nota": "Cheia e leve, iguais ao desenho",
+      "fim": "2026-12-27T03:55:18+00:00"
     },
     "diretor": {
       "inicio": "2026-12-26T18:27:22+00:00",
@@ -22,7 +23,12 @@
       "fim": "2026-12-26T18:27:22+00:00",
       "estado": "concluido",
       "nota": "Vem do livro de magias"
+    },
+    "materiais": {
+      "inicio": "2026-12-27T03:55:18+00:00",
+      "estado": "em_andamento",
+      "nota": "Osso, chifre, ferro, corda e pano"
     }
   },
-  "atualizado": "2026-12-27T01:23:07+00:00"
+  "atualizado": "2026-12-27T03:55:18+00:00"
 }
