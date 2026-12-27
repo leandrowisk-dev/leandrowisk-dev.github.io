@@ -24,6 +24,8 @@ import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+from PIL import Image
+
 import multidao
 from comum import SAIDA, erros_de, projeto, rodar_godot
 from importar_personagem import sincronizar
@@ -31,6 +33,13 @@ from importar_personagem import sincronizar
 TELAS = {"celular": (1280, 592), "em-pe": (592, 1280), "computador": (1280, 720)}
 # Teto por quadro para celular comum. Passou, vira aviso para o Testador julgar.
 TETO = {"desenhos": 150, "triangulos": 250_000}
+# Foto com mais do que isto de uma cor só é tela vazia: o robô passava por ela sem a ver. Numa foto boa a cor mais comum não chega a 20%.
+VAZIA = 0.95
+
+
+def vazia(foto) -> bool:
+    pequena = Image.open(foto).convert("RGB").resize((160, 90), Image.NEAREST)
+    return max(n for n, _ in pequena.getcolors(160 * 90)) > VAZIA * 160 * 90
 
 
 def importar(jogo: str) -> list[str]:
@@ -71,7 +80,7 @@ def robo(jogo: str, roteiro: str, tela: str) -> tuple[str, list[str], str]:
     if not (pasta / "robo.json").exists():
         return nome, falhas + [f"o robô não terminou (código {codigo})"], ""
     r = json.loads((pasta / "robo.json").read_text(encoding="utf-8"))
-    falhas += r["falhas"]
+    falhas += r["falhas"] + [f"foto vazia: {f.name}" for f in sorted(pasta.glob("*.png")) if vazia(f)]
     pico = {k: int(v) for k, v in r["pico"].items()}
     avisos = [f"AVISO {k} {pico[k]} > {t}" for k, t in TETO.items() if pico[k] > t]
     return nome, falhas, f"{len(r['fotos'])} fotos, {pico['desenhos']} desenhos, {pico['triangulos']} triângulos  {' '.join(avisos)}"

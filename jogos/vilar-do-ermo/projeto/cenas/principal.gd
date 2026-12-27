@@ -232,6 +232,11 @@ func _comecar() -> void:
 	get_tree().paused = false
 
 
+## A abertura apaga o mundo por baixo dela: quem vem a seguir na janela (outra cena) tem de o encontrar aceso.
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
+
+
 ## A tela de início, já com o último herói escolhido. O jogo dele está por baixo, pronto: continuar é na hora.
 func _abertura(tem_salvo: bool) -> void:
 	_tem_salvo = tem_salvo
