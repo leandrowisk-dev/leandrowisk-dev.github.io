@@ -26,6 +26,24 @@ def deforma_n(p, mats):
     return R / (np.linalg.norm(R, axis=-1, keepdims=True) + 1e-12)
 
 
+PARTILHA = ("bracos", "pernas", "pes")                                # os dois lados com a mesma pintura
+
+
+def iguala_lados(ps):
+    """O lado direito passa a ser o espelho exato do esquerdo."""
+    da = {p.nome: p for p in ps}
+    troca = lambda o: o.replace("Left", "\0").replace("Right", "Left").replace("\0", "Right")  # noqa: E731
+    for p in ps:
+        if p.nome.endswith("_D"):
+            q = da[p.nome[:-1] + "E"]
+            p.V, p.F = q.V * [-1, 1, 1], q.F[:, ::-1]
+            p.N = None if q.N is None else q.N[:, ::-1] * [-1, 1, 1]
+            p.T = None if q.T is None else q.T[:, ::-1]
+            p.S, p.campo, p.vira = q.S, q.campo, -q.vira
+            p.W = {troca(o): w.copy() for o, w in q.W.items()}
+    return ps
+
+
 def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
     """Apaga as faces que, em nenhuma das poses, se veem de fora do encaixe. Só o próprio encaixe tapa: as peças trocam."""
     from mathutils import Vector
@@ -56,6 +74,12 @@ def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
                         break
                 if ve[i]:
                     break
+    if encaixe in PARTILHA:                                           # os dois lados ficam iguais: partilham o UV
+        ini = dict(zip([p.nome for p in ps], np.r_[0, np.cumsum([len(p.F) for p in ps])][:-1]))
+        for p in ps:
+            if p.nome.endswith("_E"):
+                a, b, n = ini[p.nome], ini[p.nome[:-1] + "D"], len(p.F)
+                ve[a:a + n] = ve[b:b + n] = ve[a:a + n] | ve[b:b + n]
     k = 0
     for p in ps:
         m = ve[k:k + len(p.F)]
@@ -63,6 +87,8 @@ def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
         f = p.F[m]
         us, inv = np.unique(f, return_inverse=True)
         p.V, p.F = p.V[us], inv.reshape(-1, 3)
+        p.S = None if p.S is None else p.S[us]
+        p.T = None if p.T is None else p.T[m]
         p.W = {o: w[us] for o, w in p.W.items()}
         p.N = p.N[m] if p.N is not None else None
     esq.zera()

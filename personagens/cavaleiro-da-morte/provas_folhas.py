@@ -259,7 +259,86 @@ def poses_(ps):
     grava(grade(ims, 5), "cinza_poses.jpg")
 
 
+def carrega(ficheiros, pose, extra=None):
+    """Abre os `.glb` entregues e põe-nos na pose: prova o que sai, não o que está na memória."""
+    from mathutils import Matrix
+    e, _ = Pv.cena([], pose, extra=extra)
+    mats = e.matrizes()
+    n = 0
+    for f in ficheiros:
+        antes = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(f))
+        novos = [o for o in bpy.data.objects if o not in antes]
+        arm = next(o for o in novos if o.type == "ARMATURE")
+        bpy.context.view_layer.objects.active = arm
+        for b in arm.pose.bones:                                      # os pais vêm antes dos filhos
+            D = Matrix([list(l) for l in mats[b.name.replace(E.P, "")]])
+            b.matrix = arm.matrix_world.inverted() @ D @ arm.matrix_world @ b.bone.matrix_local
+            bpy.context.view_layer.update()
+        for o in novos:
+            if o.type == "MESH" and o.parent is not arm and not any(m.type == "ARMATURE" for m in o.modifiers):
+                bpy.data.objects.remove(o, do_unlink=True)            # o desenho dos ossos do importador
+            elif o.type == "MESH":
+                n += len(o.data.polygons)
+    return n
+
+
+def malhas(_=None):
+    """Cheia e leve lado a lado, dos ficheiros vestidos."""
+    t, ims = M.TRAB, {}
+    cab = E.Esqueleto()
+    poses.POSES["desenho"](cab)
+    c = cab.p["Head"]
+    for v in ("cheia", "leve"):
+        n = carrega([M.AQUI / f"{M.NOME[v]}.glb"], "desenho")
+        rot = f"{v}, {n} triângulos"
+        for k, a, el, al, esc, px in (("frente", 28, 4, (0, 0, 1.08), 2.5, (560, 860)), ("costas", 206, 4, (0, 0, 1.08), 2.5, (560, 860)), ("cranio", 52, 6, (c[0], c[1] - .13, c[2] + .02), .74, (560, 560))):
+            Pv.ver(None, None, a, el, al, esc, px, 32, t / "v.png", nova=False)
+            ims[v, k] = nome_em(abre(t / "v.png"), rot if k == "frente" else v, 20)
+        jogo(None, "desenho", 20, t / "v.png", 1280, 48)
+        im = abre(t / "v.png")
+        ims[v, "jogo"] = im
+    W, H = 4 * 560 + 50, 860 + 560 + 30
+    f = Image.new("RGB", (W, H), FUNDO)
+    x = 10
+    for k in ("frente", "costas"):
+        for v in ("cheia", "leve"):
+            f.paste(ims[v, k], (x, 10))
+            x += 570
+    x = 10
+    for v in ("cheia", "leve"):
+        f.paste(ims[v, "cranio"], (x, 880))
+        x += 570
+    for v in ("cheia", "leve"):                                       # câmera do jogo: tamanho real em 1280x720 e ampliada
+        im = ims[v, "jogo"]
+        g = im.resize((int(im.width * 1.9), int(im.height * 1.9)), Image.LANCZOS)
+        q = Image.new("RGB", (560, 560), (5, 6, 8))
+        q.paste(g.crop(((g.width - 400) // 2, 0, (g.width + 400) // 2, g.height)), (0, 40))
+        d = im.crop(((im.width - 150) // 2, 0, (im.width + 150) // 2, im.height))
+        q.paste(d, (405, 90))
+        f.paste(nome_em(q, f"{v}: câmera do jogo x1,9 e real", 20), (x, 880))
+        x += 570
+    grava(f, "malhas.jpg")
+
+
+def bases(_=None):
+    """As peças de base, montadas a partir dos ficheiros soltos da leve."""
+    t, ims, P = M.TRAB, [], M.AQUI / "pecas_leve"
+    enc = ("cabeca", "peito", "bracos", "pernas", "pes")
+    casos = [("tudo vazio", enc, 28), ("tudo vazio, costas", enc, 206), ("cabeça vazia", ("cabeca",), 28), ("peito vazio", ("peito",), 28), ("peito vazio, costas", ("peito",), 206), ("braços vazios", ("bracos",), 28), ("pernas vazias", ("pernas",), 28), ("pés vazios", ("pes",), 28)]
+    for n, vz, a in casos:
+        fs = [P / "corpo.glb"] + [P / (f"{q}_t0.glb" if q in vz else f"{q}_t1.glb") for q in enc if not (q == "cabeca" and q in vz)]
+        k = carrega(fs, "desenho")
+        Pv.ver(None, None, a, 4, (0, 0, 1.08), 2.5, (560, 860), 32, t / "v.png", nova=False)
+        ims.append(nome_em(abre(t / "v.png"), f"{n}, {k} tri.", 20))
+    grava(grade(ims, 4), "bases.jpg")
+
+
 def folhas(so=None):
+    if so and set(so) & {"malhas", "bases"}:
+        for q in so:
+            {"malhas": malhas, "bases": bases}[q]()
+        return
     ps = M.tudo()
     for n, f in (("comparacao", comparacao), ("vistas", vistas), ("poses", poses_)):
         if not so or n in so:

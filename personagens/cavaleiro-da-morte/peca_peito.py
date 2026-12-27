@@ -9,8 +9,8 @@ import pecas as P
 import sem_cavalo_b as S
 from armadura import tronco
 from campo import gauss, liso, smax
-from chapas import Malha, anel, apanha, limpa, reparte, soma, vara
-from comum import A3, Parte, assenta, do_corpo, forro, giro, pedra, tira, um, unit
+from chapas import Malha, anel, faixa, limpa, reparte, soma, vara
+from comum import A3, Parte, assenta, do_corpo, forro, giro, tira, um, unit, vs
 from esqueleto import OMBRO_BAIXO, OMBRO_CIMA
 from ferragem import vinco
 from forja import chapa, forma, revolto
@@ -30,7 +30,7 @@ def quilha(z):
 def _barriga(k):
     """`barriga_b` do conceito, com a mesma quilha."""
     a, b = ((1140, 1236), (1082, 1172))[k]
-    return chapa(tronco(), lambda q: smax(np.abs(q.b) - 286, np.maximum(a - 30 * np.clip(1 - np.abs(q.b) / 170, 0, 1) - q.z, q.z - b), 14), sobe=(7, 1)[k], esp=6, rolo=6.5, chanfro=16, cai=5, extra=lambda q: quilha(q.z) * vinco(q.b, 205, 1.0) ** 1.35, sem=k)
+    return chapa(tronco(), lambda q: smax(np.abs(q.b) - 286, np.maximum(a - 30 * np.clip(1 - np.abs(q.b) / 170, 0, 1) - q.z, q.z - b), 14), sobe=(7, vs(1, -4))[k], esp=6, rolo=6.5, chanfro=16, cai=5, extra=lambda q: quilha(q.z) * vinco(q.b, 205, 1.0) ** 1.35, sem=k)
 
 
 def _peito():
@@ -55,14 +55,16 @@ def gorjal_de_cima():
 
 
 def tronco_de_ferro(e):
-    r = um(e, "peito", E1, "ferro", limpa(_peito, n=28, miolo=38, aros=4, quilha=7), "Spine2")
-    r += um(e, "costas", E1, "ferro", limpa(P.costas1, n=18, miolo=16, aros=2, buraco=12), "Spine2")
-    r += um(e, "barriga_0", E1, "ferro", limpa(_barriga, 0, n=16, miolo=8, quilha=2), "Spine2")
-    r += um(e, "barriga_1", E1, "ferro_pardo", limpa(_barriga, 1, n=16, miolo=8, quilha=2), "Spine1")
-    r += um(e, "gorjal_0", E1, "ferro_pardo", anel(gorjal_de_baixo, colunas=14, linhas=0), "Spine2")
-    r += um(e, "gorjal_1", E1, "ferro", anel(gorjal_de_cima, colunas=14, linhas=0, aros=3), "Neck")
+    r = um(e, "peito", E1, "ferro", limpa(_peito, n=vs(28, 17), miolo=vs(38, 11), aros=vs(4, 1), quilha=vs(7, 4)), "Spine2")
+    r += um(e, "costas", E1, "ferro", limpa(P.costas1, n=vs(18, 11), miolo=vs(16, 5), aros=vs(2, 1), buraco=vs(12, 8)), "Spine2")
+    for k, cor, osso in ((0, "ferro", "Spine2"), (1, "ferro_pardo", "Spine1")):
+        M = limpa(_barriga, k, n=vs(16, 9), miolo=vs(8, 2), aros=vs(2, 1), quilha=2)
+        w = np.interp(M.V[:, 2], ([1105, 1200], [1100, 1172])[k], ([.35, 1], [0, .7])[k])   # a borda de baixo fica com o cinto quando o tronco roda
+        r += um(e, f"barriga_{k}", E1, cor, M, osso, W={osso: w, "Hips": 1 - w})
+    r += um(e, "gorjal_0", E1, "ferro_pardo", anel(gorjal_de_baixo, colunas=vs(14, 10), linhas=0, aros=vs(2, 1), cima=vs(True, False)), "Spine2")
+    r += um(e, "gorjal_1", E1, "ferro", anel(gorjal_de_cima, colunas=vs(14, 10), linhas=0, aros=vs(3, 1)), "Neck")
     for k in (3, 4):
-        r += um(e, f"nuca_{k}", E1, "ferro", limpa(P.nuca1, k, n=11, miolo=5), "Spine2")
+        r += um(e, f"nuca_{k}", E1, "ferro", faixa(P.nuca1, k, colunas=6) if vs(0, 1) else limpa(P.nuca1, k, n=11, miolo=5), "Spine2")
     return r
 
 
@@ -96,24 +98,59 @@ def costela(k, lado):
     rg = np.random.default_rng(10 * k + lado + 1)
     q = np.array([0, .05, .14, .24, .34, .45, .56, .66, .77, .87, .94, 1])
     if quebra:
-        q = np.array([0, .06, .17, .30, .43, .56, .69, .80, .88, 1])
+        q = np.array([0, .06, .17, .30, .43, .56, .69, .80, .88, 1]) if vs(1, 0) else np.array([0, .10, .30, .50, .69, .86, 1])
+    elif vs(0, 1):
+        q = np.array([0, .10, .26, .42, .58, .72, .87, 1])
     C = reparte(np.c_[pts, larg, gr], q)
     sec = np.array([(-1, -.35), (-.42, .95), (.48, .80), (1, -.35), (0, -1.0)])
+    if vs(0, 1):
+        sec = np.array([(-1, -.45), (-.15, .95), (1, -.45)])
     G = np.array([sec * [a * (1 + rg.uniform(-.07, .07)), b] - [0, 0] for a, b in C[:, 6:8]])
     M = vara(C[:, :3] + rg.normal(0, .9, (len(C), 3)), C[:, 3:6], G)
     if quebra:                                                       # a ponta partida: farpas desiguais
         tg = unit(C[-1, :3] - C[-2, :3])
         n = len(C)
-        M.V[(n - 1) * 5:n * 5] += tg * np.array([16, -12, 9, -20, 2])[:, None]
+        p = len(sec)
+        M.V[(n - 1) * p:n * p] += tg * np.array([16, -12, 9, -20, 2])[:p, None]
         M.V[-1] -= tg * 22
     return M
+
+
+def costela_fina(k, lado):
+    """`costela_b` do conceito por cima da quilha nova: distância (mm) à lâmina de osso, com o veio e a ponta partida."""
+    from scipy.spatial import cKDTree
+    from campo import ruido, v3
+    pts = linha(k, lado)
+    quebra = (k, lado) == (2, -1)
+    t = np.linspace(0, 1, len(pts))
+    larg = np.interp(t, [0, .06, .30, .8, 1], [16, 21, 19, 22, 22]) if quebra else np.interp(t, [0, .06, .30, .62, .84, .95, 1], [16, 21, 19, 24, 20, 12, 3.0]) * (1 - .045 * k)
+    gr = np.interp(t, [0, .1, .5, .88, 1], [10, 8, 7, 6, 3])
+    Tg = unit(np.gradient(pts[:, :3], axis=0))
+    N = unit(pts[:, 3:] - Tg * (Tg * pts[:, 3:]).sum(1, keepdims=True))
+    f_ = np.linspace(0, len(pts) - 1, 520)
+    cf, Tf, Nf, Bf = (np.stack([np.interp(f_, np.arange(len(pts)), Y[:, q]) for q in range(3)], 1) for Y in (pts[:, :3], Tg, N, np.cross(Tg, N)))
+    lf, gf = np.interp(f_, np.arange(len(pts)), larg), np.interp(f_, np.arange(len(pts)), gr)
+    arv = cKDTree(cf)
+
+    def f(P_):
+        i = arv.query(P_, workers=3)[1]
+        d = P_ - cf[i]
+        x, y, w = (d * Bf[i]).sum(1), (d * Nf[i]).sum(1), (d * Tf[i]).sum(1)
+        q = np.clip(x / lf[i], -1.4, 1.4)
+        y = y + 4 * q ** 2 - 2.6 * gauss(q + .4, .28)
+        r = (np.abs(x / lf[i]) ** 2.3 + np.abs(y / gf[i]) ** 2.3 + np.abs(w / 10) ** 2.3 + 1e-9) ** (1 / 2.3)
+        s = (r - 1) * np.minimum(np.minimum(gf[i], lf[i]), 8)
+        if quebra:
+            s = smax(s, (P_ - v3(cf[-1])) @ v3(Tf[-1]) + 8 + 12 * ruido(P_, 11, 5), 1.2)
+        return (s + .6 * ruido(P_, 46, 3) + .25 * ruido(P_, 12, 6)).astype(np.float32)
+    return f
 
 
 def costelas(e):
     r = []
     for k in range(5):
         for l in (-1, 1):
-            r += um(e, f"costela_{k}_{'E' if l > 0 else 'D'}", E1, "osso", costela(k, l), "Spine2", quina=24)
+            r += um(e, f"costela_{k}_{'E' if l > 0 else 'D'}", E1, "osso", costela(k, l).marca("costela", k, l), "Spine2", quina=75)
     return r
 
 
@@ -133,15 +170,20 @@ def correias(e):
             p, n = pts[j, :3], unit(pts[j, 3:])
             cam += [p + n * 13 + [0, 0, 15], p + n * 13 - [0, 0, 15]]
             tg = unit(pts[j + 1, :3] - pts[j - 1, :3])
+            if vs(0, 1):
+                continue
             cz = np.cross(tg, n)
             C = np.array([p + cz * 25 - n * 8, p + cz * 20 + n * 14, p - cz * 20 + n * 14, p - cz * 25 - n * 8])
             gr.append(vara(C, np.array([cz + n, cz * .2 + n, -cz * .2 + n, -cz + n]), np.repeat([[(-4, -2), (0, 4), (4, -2)]], 4, 0), tampa=(False, False)))
         cam.append(ci(138, 1172, 18))
         ref = unit((lado * .45, -.9, 0))
         cam = np.array(cam)
+        if vs(0, 1):                                                    # leve: fita lisa; os grampos ficam para a pintura
+            out.append(tira(cam[[0] + list(range(1, len(cam) - 1, 2)) + [len(cam) - 1]] + ref * 3, np.repeat(ref[None], 2 + (len(cam) - 2 + 1) // 2, 0), 24, plana=True))
+            continue
         N = np.repeat(ref[None], len(cam), 0)
         out.append(vara(cam, N, np.repeat([[(-11, -2.5), (0, 3.5), (11, -2.5)]], len(cam), 0)))
-    return um(e, "correias_das_costelas", E1, "couro", soma(out), "Spine2") + um(e, "grampos", E1, "ferro_pardo", soma(gr), "Spine2")
+    return um(e, "correias_das_costelas", E1, "couro", soma(out), "Spine2") + (um(e, "grampos", E1, "ferro_pardo", soma(gr), "Spine2") if gr else [])
 
 
 # --------------------------------------------------------------------------
@@ -153,9 +195,9 @@ def levanta(e, M, lado, qual):
     a, b = e.h0(f"sec_ombro_{L}1"), e.h0(f"sec_ombro_{L}2")
     R1, R2 = giro((0, 1, 0), -k * OMBRO_CIMA), giro((0, 1, 0), -k * OMBRO_BAIXO)
     if qual == 1:
-        return Malha(a + (M.V - a) @ R1.T, M.F, None if M.N is None else M.N @ R1.T)
+        return Malha(a + (M.V - a) @ R1.T, M.F, None if M.N is None else M.N @ R1.T, de=M)
     b0 = a + R1.T @ (b - a)
-    return Malha(b + (M.V - b0) @ R2.T, M.F, None if M.N is None else M.N @ R2.T)
+    return Malha(b + (M.V - b0) @ R2.T, M.F, None if M.N is None else M.N @ R2.T, de=M)
 
 
 def estreita(M, k=.93):
@@ -187,11 +229,11 @@ def _casco(k):
 def ombreiras(e):
     r = []
     for k in (0, 1):
-        M = estreita(limpa(_garupa, k, n=(30, 26)[k], miolo=(34, 20)[k], aros=(4, 3)[k], quilha=(6, 4)[k]))
+        M = estreita(limpa(_garupa, k, n=vs((30, 26), (17, 14))[k], miolo=vs((34, 20), (12, 6))[k], aros=vs((4, 3), (2, 1))[k], quilha=vs((6, 4), (4, 3))[k]))
         M = levanta(e, assenta(e, M, "Spine2"), "Left", k + 1)
         r.append(Parte(f"ombreira_esquerda_{k}", E1, ("ferro", "ferro_pardo")[k], M, {f"sec_ombro_E{k + 1}": 1}))
     for k in range(4):
-        M = estreita(limpa(_casco, k, n=(18, 17, 17, 19)[k], miolo=(12, 8, 8, 12)[k], aros=3, quilha=(4, 3, 3, 4)[k])).espelho()
+        M = estreita(limpa(_casco, k, n=vs((18, 17, 17, 19), (11, 10, 10, 12))[k], miolo=vs((12, 8, 8, 12), (4, 3, 3, 4))[k], aros=vs(3, 1), quilha=vs((4, 3, 3, 4), (3, 3, 3, 3))[k])).espelho()
         q = 1 if k < 2 else 2
         M = levanta(e, assenta(e, M, "Spine2"), "Right", q)
         r.append(Parte(f"ombreira_direita_{k}", E1, "ferro_pardo" if k == 1 else "ferro", M, {f"sec_ombro_D{q}": 1}))
@@ -201,7 +243,7 @@ def ombreiras(e):
 def axilas(e):
     r = []
     for l, k in (("Left", 1), ("Right", -1)):
-        M = forro(e, lambda V: (V[:, 0] * k > .12) & (V[:, 0] * k < .385) & (V[:, 2] > 1.42), 170, .006)
+        M = forro(e, lambda V: (V[:, 0] * k > .12) & (V[:, 0] * k < .385) & (V[:, 2] > 1.42), vs(170, 60), .006)
         r.append(Parte("malha_da_axila_" + ("E" if k > 0 else "D"), E1, "malha", M, do_corpo(e, M.V, ossos=["Spine2", l + "Shoulder", l + "Arm"]), quina=80))
     return r
 
@@ -209,7 +251,7 @@ def axilas(e):
 # --------------------------------------------------------------------------
 # Manta
 # --------------------------------------------------------------------------
-def manta(e, pontos, n_fora=100, passo=.060):
+def manta(e, pontos, n_fora=100, passo=.060, furo=14):
     """Folha simples pendurada das espáduas, em descanso: cai a direito do que mais sai nas costas, com pregas que nascem
     presas em cima e abrem para baixo, em duas abas. O vento e o andar ficam para os ossos `sec_manta_*`."""
     from chapas import _contornos, _area, reduz
@@ -251,7 +293,7 @@ def manta(e, pontos, n_fora=100, passo=.060):
     w_ = lambda q: .330 * (1 + 1.10 * q / alto)  # noqa: E731
     cont = [(-.336, .060), (-.318, .014), (-.270, -.05), (.270, -.05), (.318, .014), (.336, .060), (w_(.5) * .985, .5), (w_(1.0) * .985, 1.0), (w_(1.1) * .95, 1.15), (.57, 1.10), (.47, 1.22), (.35, 1.13), (.28, 1.21), (.19, 1.22), (.13, 1.12), (.06, 1.19), (0, 1.20),
             (-.05, 1.08), (-.12, 1.20), (-.21, 1.15), (-.27, 1.02), (-.33, 1.17), (-.46, 1.23), (-.56, 1.12), (-w_(1.1) * .96, 1.19), (-w_(1.0) * .985, 1.0), (-w_(.5) * .985, .5)]
-    corte = T.recorte(cont, [X.circulo(-.066, .205, .118, 3, .09)], [[(0, abre - .02, .000), (.003, abre + .16, .011), (.000, .9, .020), (.004, 1.3, .040)], [(.30, .58, .001), (.292, .82, .010), (.315, .98, .018), (.305, 1.25, .028)], [(-.36, .90, .001), (-.352, 1.25, .022)]], ruga=.006, sem=1)
+    corte = T.recorte(cont, [X.circulo(-.066, .205, .118, 3, .09)], [[(0, abre - .02, vs(.000, .004)), (.003, abre + .16, vs(.011, .022)), (.000, .9, vs(.020, .030)), (.004, 1.3, vs(.040, .046))], *vs([[(.30, .58, .001), (.292, .82, .010), (.315, .98, .018), (.305, 1.25, .028)]], []), *vs([[(-.36, .90, .001), (-.352, 1.25, .022)]], [])], ruga=.006, sem=1)
     # tudo em coordenadas do pano (u, v), numa grade fina
     g = 6
     ii, jj = np.meshgrid(np.linspace(0, m - 1, (m - 1) * g + 1), np.linspace(0, n - 1, (n - 1) * g + 1), indexing="ij")
@@ -264,9 +306,9 @@ def manta(e, pontos, n_fora=100, passo=.060):
     ar = np.array([abs(_area(tela(c))) for c in cs])
     P_, lig, k0 = [], [], 0
     for c, a in zip(cs, ar):
-        if a < .002:
+        if a < vs(.002, .012):
             continue
-        i = reduz(pos(c) * 1000, n_fora if a == ar.max() else 14)
+        i = reduz(pos(c) * 1000, n_fora if a == ar.max() else furo)
         P_.append(c[i])
         q = len(i)
         lig += [(k0 + x, k0 + (x + 1) % q) for x in range(q)]
@@ -309,26 +351,36 @@ def manta(e, pontos, n_fora=100, passo=.060):
     perto = liso(1.45, 1.0, q)
     med = {o: float(np.average(w, weights=(q > .75) * (q < 1.3) + 1e-9)) for o, w in W.items()}
     W = {o: w * (1 - perto) + med[o] * perto for o, w in W.items()}
-    return Parte("manta", E1, "manta", Malha(V, F), W, quina=180)
+    gv, gf = _grade(G)
+    return Parte("manta", E1, "manta", Malha(V, F, S=V * 1000, campo=("malha", gv * 1000, gf), T=UV[F] * [1, -1]), W, quina=180)
+
+
+def _grade(G):
+    """Grade m x n -> vértices e triângulos."""
+    m, n = G.shape[:2]
+    i, j = np.meshgrid(np.arange(m - 1), np.arange(n - 1), indexing="ij")
+    a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j
+    return G.reshape(-1, 3), np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3), np.stack([a, c, d], -1).reshape(-1, 3)])
 
 
 def malha_da_cintura(e):
     """Tubo de malha entre a barriga de ferro e o cinto: fecha o vão quando o tronco dobra."""
     c = tronco()
     n = c.g.shape[1]
-    co = np.linspace(0, n - 1, 14, endpoint=False).astype(int)
-    G = np.array([c.g[int(np.argmin(np.abs(c.g[:, 0, 2] - z)))][co] + c.gN[int(np.argmin(np.abs(c.g[:, 0, 2] - z)))][co] * f for z, f in ((1085, -2), (1150, -4), (1215, -6), (1290, -10))])
+    p, fi = vs(14, 10), vs((0, 1, 2, 3), (0, 2, 3))
+    co = np.linspace(0, n - 1, p, endpoint=False).astype(int)
+    G = np.array([c.g[int(np.argmin(np.abs(c.g[:, 0, 2] - z)))][co] + c.gN[int(np.argmin(np.abs(c.g[:, 0, 2] - z)))][co] * f for z, f in [((1085, -2), (1150, -4), (1215, -6), (1290, -10))[x] for x in fi]])
     F = []
-    for i in range(3):
-        for j in range(14):
-            a, b, d, f = i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) * 14 + (j + 1) % 14, (i + 1) * 14 + j
+    for i in range(len(fi) - 1):
+        for j in range(p):
+            a, b, d, f = i * p + j, i * p + (j + 1) % p, (i + 1) * p + (j + 1) % p, (i + 1) * p + j
             F += [(a, b, d), (a, d, f)] if (i + j) % 2 else [(a, b, f), (b, d, f)]
     M = Malha(G.reshape(-1, 3), F)
     cr = np.cross(M.V[M.F[:, 1]] - M.V[M.F[:, 0]], M.V[M.F[:, 2]] - M.V[M.F[:, 0]])
     if (cr * (M.V[M.F].mean(1) - [0, -20, 1180])).sum() < 0:
         M.F = M.F[:, ::-1]
     M = assenta(e, M, "Spine1")
-    k = np.repeat(np.arange(4), 14)
+    k = np.repeat(fi, p)
     W = {"Hips": np.array([1, .5, 0, 0])[k], "Spine1": np.array([0, .5, .8, .2])[k], "Spine2": np.array([0, 0, .2, .8])[k]}
     return [Parte("malha_da_cintura", E1, "malha", M, W, quina=80)]
 

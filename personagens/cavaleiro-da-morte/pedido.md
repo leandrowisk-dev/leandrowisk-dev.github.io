@@ -27,3 +27,4 @@
 - 2026-12-27 — **Forma APROVADA pelo usuário** ("Sim"). Modelador acaba as malhas (cheia, leve, peças de base); depois a pintura.
 - 2026-12-27 — Começa o desenho das quatro armas, para o usuário aprovar.
 - 2026-12-27 — As quatro armas desenhadas (`conceitos/armas.jpg`, `armas.md`) e mostradas ao usuário; só viram modelo com o sim dele. O Diretor confirma: a queixada do escudo é a que falta ao crânio que ele usa.
+- 2026-12-27 — Malhas prontas e conferidas pelo Diretor (`renders/malhas.jpg`, `renders/bases.jpg`): cheia 17 961 triângulos, leve 5 873, inspetor sem problemas. Começa a pintura.

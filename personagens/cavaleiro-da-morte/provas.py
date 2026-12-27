@@ -1,8 +1,9 @@
-"""Provas do cinzento: poses, folgas medidas e as três imagens para o Diretor.
+"""Provas: poses, folgas medidas e as três imagens para o Diretor.
 
     python3 personagens/cavaleiro-da-morte/provas.py ver --pose desenho --az 28 [--saida x.png]
     python3 personagens/cavaleiro-da-morte/provas.py folgas
     python3 personagens/cavaleiro-da-morte/provas.py folhas        # renders/cinza_*.jpg
+    python3 personagens/cavaleiro-da-morte/provas.py folhas --so malhas bases   # dos .glb entregues
 """
 import argparse
 import math
@@ -169,10 +170,12 @@ if __name__ == "__main__":
     a.add_argument("--saida", default=str(TRAB / "ver.png"))
     a.add_argument("--so", nargs="*")
     a.add_argument("--liso", action="store_true")
+    a.add_argument("--versao", default="cheia")
+    a.add_argument("--vazios", nargs="*", default=[])
     a = a.parse_args()
     if a.que == "ver":
         from PIL import Image
-        ps = [p for q in (a.encaixes or M.ENCAIXES) for p in M.ler(q) if not any(p.nome.startswith(x) for x in a.sem)]
+        ps = [p for q in a.encaixes or () for p in M.ler(q, a.versao) if not any(p.nome.startswith(x) for x in a.sem)] if a.encaixes else [p for p in M.tudo(a.versao, a.vazios) if not any(p.nome.startswith(x) for x in a.sem)]
         ims = []
         for i, z in enumerate(a.az):
             ver(ps, a.pose, z, a.el, a.alvo, a.escala, a.px, a.am, TRAB / f"_v{i}.png", nova=i == 0, arma=True, liso=a.liso)

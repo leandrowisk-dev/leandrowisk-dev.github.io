@@ -1,9 +1,10 @@
-"""Modelo 3D do Cavaleiro da Morte (Mem Cerdeira). Etapa: esqueleto e formas em cinzento.
+"""Modelo 3D do Cavaleiro da Morte (Mem Cerdeira), nas versões cheia e leve.
 
-    python3 personagens/cavaleiro-da-morte/modelo.py [--so corpo peito ...] [--exporta]
+    python3 personagens/cavaleiro-da-morte/modelo.py                                  # tudo, do princípio
+    python3 personagens/cavaleiro-da-morte/modelo.py --so peito --assa peito --exporta peito
+    python3 personagens/cavaleiro-da-morte/modelo.py --exporta                        # só a pintura (tinta.py) e os ficheiros
 
-Cada encaixe tem o seu módulo (`peca_corpo.py`, `peca_peito.py`, `peca_bracos.py`, `peca_pernas.py`) e guarda-se sozinho em
-`$CAVALEIRO_TRAB/<encaixe>.pkl`; `--so` refaz só esses. `provas.py` faz as poses, as folgas e as imagens.
+Três passos, cada um guardado em `$CAVALEIRO_TRAB/<versão>/`: a forma (`--so`), UV e relevo (`--assa`), ficheiros (`--exporta`).
 """
 import argparse
 import os
@@ -22,33 +23,48 @@ import esqueleto as E  # noqa: E402  (põe os módulos do conceito no caminho)
 import numpy as np  # noqa: E402
 
 ENCAIXES = ("corpo", "cabeca", "peito", "bracos", "pernas", "pes", "manta")
+BASES = ("peito_t0", "bracos_t0", "pernas_t0", "pes_t0")
 VER = ("descanso", "desenho", "agachar", "ao_alto", "duas_maos", "corrida")
 
 
-def faz(nome, e):
+def faz(nome, e, versao):
+    import comum
     import montar
+    import peca_base
     import peca_bracos
     import peca_corpo
     import peca_peito
     import peca_pernas
+    comum.LEVE[0] = versao == "leve"
     if nome == "manta":                                               # cai por cima do que já está vestido
-        ps = [p for q in ("corpo", "peito", "pernas") for p in ler(q) if p.nome.split("_")[0] not in ("ombreira", "crina", "topete", "crista", "cranio", "queixada", "goela")]
+        ps = [p for q in ("corpo", "peito", "pernas") for p in ler(q, "cheia") if p.nome.split("_")[0] not in ("ombreira", "crina", "topete", "crista", "cranio", "queixada", "goela")]
         V = np.vstack([montar.deforma(p, {o: np.eye(4) for o in p.W}) for p in ps] + [p.V[p.F].mean(1) for p in ps] + [(p.V[p.F[:, 0]] + p.V[p.F[:, 1]]) / 2 for p in ps])
-        return [peca_peito.manta(e, V[V[:, 1] > -.12])]
-    fn = {"corpo": peca_corpo.corpo, "cabeca": peca_corpo.cabeca, "peito": peca_peito.peito, "bracos": peca_bracos.bracos, "pernas": peca_pernas.pernas, "pes": peca_pernas.pes}[nome]
+        return [peca_peito.manta(e, V[V[:, 1] > -.12], *((66, .095, 8) if versao == "leve" else ()))]
+    fn = {"corpo": peca_corpo.corpo, "cabeca": peca_corpo.cabeca, "peito": peca_peito.peito, "bracos": peca_bracos.bracos, "pernas": peca_pernas.pernas, "pes": peca_pernas.pes,
+          "peito_t0": peca_base.peito, "bracos_t0": peca_base.bracos, "pernas_t0": peca_base.pernas, "pes_t0": peca_base.pes}[nome]
     ps = fn(e)
-    n = montar.limpa_escondidos(ps, e, nome, VER)
+    if nome.split("_")[0] in montar.PARTILHA:
+        montar.iguala_lados(ps)
+    n = montar.limpa_escondidos(ps, e, nome.split("_")[0], VER)
     print(f"[{nome}] {n} triângulos nunca vistos, tirados")
     return ps
 
 
-def ler(nome):
-    with open(TRAB / f"{nome}.pkl", "rb") as f:
+def ler(nome, versao="cheia"):
+    with open(TRAB / versao / f"{nome}.pkl", "rb") as f:
         return pickle.load(f)
 
 
-def tudo():
-    return [p for q in ENCAIXES for p in ler(q)]
+def tudo(versao="cheia", vazios=()):
+    """Todas as partes; `vazios` = encaixes que mostram a peça de base (a cabeça vazia não mostra nada)."""
+    out = []
+    for q in ENCAIXES:
+        v = "peito" if q == "manta" else q
+        if v not in vazios:
+            out += ler(q, versao)
+        elif q + "_t0" in BASES:
+            out += ler(q + "_t0", versao)
+    return out
 
 
 def conta(partes):
@@ -58,59 +74,97 @@ def conta(partes):
     return out
 
 
-def exporta(e, partes):
-    """Um objeto por encaixe, com o esqueleto de 64 ossos: `cavaleiro-da-morte_cinza.glb`. Confere a pose do Blender com a da conta."""
+def encaixe(q, versao):
+    """As partes de uma peça que troca. A manta vai com o peito."""
+    return ler(q, versao) + (ler("manta", versao) if q == "peito" else [])
+
+
+PECAS = ("corpo", "cabeca", "peito", "bracos", "pernas", "pes") + BASES
+
+
+def assa(e, versao, quais):
+    """UV e relevo de cada peça -> `<peça>_assada.pkl` (partes com UV, mapas)."""
     import bpy
-    import montar
-    import poses
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    arm = E.armadura(e)
-    mt = montar.materiais()
-    obs = {}
-    for p in partes:
-        o = montar.objeto(p, mt[p.cor])
-        montar.riggar(p, o, arm)
-        obs[p.nome] = o
-    e.zera()
-    poses.duas_maos(e)
-    E.aplica(arm, e)
-    m = e.matrizes()
-    dg = bpy.context.evaluated_depsgraph_get()
-    pior = 0
-    for p in partes:
-        me = obs[p.nome].evaluated_get(dg).data
-        V = np.empty(len(me.vertices) * 3, np.float32)
-        me.vertices.foreach_get("co", V)
-        pior = max(pior, float(np.abs(V.reshape(-1, 3) - montar.deforma(p, m)).max()))
-    for b in arm.pose.bones:
-        b.matrix_basis.identity()
-    inf = max(int(sum((w > 0).astype(int) for w in p.W.values()).max()) for p in partes)
-    solto = sum(int((sum(p.W.values()) < .99).sum()) for p in partes)
-    print(f"ossos {len(arm.data.bones)}; influências por vértice, máximo {inf}; vértices sem peso {solto}; maior diferença para a pose no Blender {pior * 1000:.2f} mm")
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.export_scene.gltf(filepath=str(AQUI / "cavaleiro-da-morte_cinza.glb"), export_format="GLB", export_apply=False, export_animations=False, export_yup=True)
+    import planta
+    import peca_corpo
+    import relevo
+    eixo = peca_corpo.Cranio(e).M.T
+    for q in quais:
+        t = time.time()
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        ps = encaixe(q, versao)
+        for p in ps:
+            p.eixo = eixo / np.linalg.norm(eixo, axis=1, keepdims=True)
+        med = planta.arruma(ps, q.split("_")[0], versao)
+        m = relevo.assa(ps, [] if q == "corpo" else ler("corpo", versao), q, versao)
+        with open(TRAB / versao / f"{q}_assada.pkl", "wb") as f:
+            pickle.dump((ps, m, med), f)
+        print(f"[{versao}/{q}] UV cheio {med['cheio']:.2f}, {med['ilhas']} ilhas, {time.time() - t:.0f} s", flush=True)
+
+
+def assada(q, versao):
+    with open(TRAB / versao / f"{q}_assada.pkl", "rb") as f:
+        return pickle.load(f)
+
+
+NOME = {"cheia": "cavaleiro-da-morte", "leve": "cavaleiro-da-morte_leve"}
+
+
+def exporta(e, versao, quais=PECAS):
+    """Peças soltas (`pecas/`, `pecas_leve/`), máscaras e o ficheiro vestido (`.glb` e `.fbx`)."""
+    import exporta as X
+    import tinta
+    from PIL import Image
+    pasta, masc = AQUI / ("pecas" if versao == "cheia" else "pecas_leve"), AQUI / "mascaras" / versao
+    masc.mkdir(parents=True, exist_ok=True)
+    vest, pint = {}, {}
+    for q in PECAS:
+        ps, m, _ = assada(q, versao)
+        b = q.split("_")[0]
+        nome = q if q == "corpo" or q.endswith("_t0") else q + "_t1"
+        im = tinta.pinta(m, b, versao)
+        if q in quais:
+            X.grava_peca(ps, im, nome, pasta / f"{nome}.glb", e)
+            pal = np.vstack([(20, 20, 20)] + [(tinta.rgb(tinta.COR[n]) * 255).astype(int) for n in X.IDS[1:]]).astype(np.uint8)
+            x = Image.fromarray(m["id"], "P")
+            x.putpalette(pal.ravel().tolist())
+            x.save(masc / f"{nome}_ids.png", optimize=True)
+        if q not in BASES:
+            vest[b], pint[b] = ps, im
+    n, o = X.grava_vestido(vest, pint, versao, NOME[versao], e)
+    print(f"{NOME[versao]}: {n} triângulos, {o} ossos", flush=True)
 
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--so", nargs="*", default=ENCAIXES)
-    a.add_argument("--exporta", action="store_true")
+    a.add_argument("--so", nargs="*", default=ENCAIXES + BASES)
+    a.add_argument("--versao", nargs="*", default=("cheia", "leve"))
+    a.add_argument("--assa", nargs="*", help="refaz UV e relevo (sem nomes: tudo)")
+    a.add_argument("--exporta", nargs="*", help="grava os ficheiros (com nomes: só essas peças soltas, e os vestidos)")
     a = a.parse_args()
+    if len(sys.argv) == 1:                                            # sem argumentos: tudo
+        a.assa, a.exporta = [], []
+    elif "--so" not in sys.argv:
+        a.so = ()
     TRAB.mkdir(parents=True, exist_ok=True)
     e = E.Esqueleto()
-    for q in ENCAIXES:
-        if q in a.so or not (TRAB / f"{q}.pkl").exists():
-            t = time.time()
-            ps = faz(q, e)
-            with open(TRAB / f"{q}.pkl", "wb") as f:
-                pickle.dump(ps, f)
-            print(f"[{q}] {sum(len(p.F) for p in ps)} triângulos em {time.time() - t:.0f} s", flush=True)
-    t = conta(tudo())
-    for q, d in t.items():
-        print(q, sum(d.values()), d)
-    print("total", sum(sum(d.values()) for d in t.values()))
-    if a.exporta:
-        exporta(e, tudo())
+    for v in a.versao:
+        (TRAB / v).mkdir(exist_ok=True)
+        for q in ENCAIXES + BASES:
+            if q in a.so or not (TRAB / v / f"{q}.pkl").exists():
+                t = time.time()
+                ps = faz(q, e, v)
+                with open(TRAB / v / f"{q}.pkl", "wb") as f:
+                    pickle.dump(ps, f)
+                print(f"[{v}/{q}] {sum(len(p.F) for p in ps)} triângulos em {time.time() - t:.0f} s", flush=True)
+        t = conta(tudo(v))
+        for q, d in t.items():
+            print(v, q, sum(d.values()), d)
+        print(v, "total", sum(sum(d.values()) for d in t.values()), "| bases", {q: sum(len(p.F) for p in ler(q, v)) for q in BASES})
+        if a.assa is not None:
+            assa(e, v, a.assa or PECAS)
+        if a.exporta is not None:
+            exporta(e, v, a.exporta or PECAS)
 
 
 if __name__ == "__main__":

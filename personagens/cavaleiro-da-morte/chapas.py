@@ -7,7 +7,7 @@ anéis de beirada (chanfro, rolo, avesso) que seguem o contorno, e miolo com vé
     limpa(Fe.coxa_lamina, 0, n=14, miolo=8)   -> Malha (mm, no descanso do conceito)
     anel(Fe.canela, colunas=12, linhas=5)     -> peças que dão a volta inteira
 
-A forma fina do conceito continua disponível (chamar a peça diretamente) para o relevo da etapa da pintura.
+A peça leva o nome da forma fina do conceito (`campo`): é dela que `relevo.py` tira o relevo.
 """
 import bpy  # noqa: F401  (tem de vir antes de mathutils)
 import numpy as np
@@ -19,21 +19,37 @@ from forja import Pontos
 
 
 class Malha:
-    """V (n x 3), F (triângulos) e, se houver, N (triângulo x canto x 3): a normal de cada canto."""
+    """V (n x 3), F (triângulos) e, se houver, N (triângulo x canto x 3): a normal de cada canto.
 
-    def __init__(s, V, F, N=None):
+    Para o relevo e o UV, segue atrás da malha: S = os vértices no sítio onde a forma fina foi desenhada (mm), `vira` = -1 se a peça foi
+    espelhada desde então, `campo` = o nome da forma fina (ver `relevo.py`), T = planta própria (triângulo x canto x 2, m)."""
+
+    def __init__(s, V, F, N=None, de=None, S=None, campo=None, T=None):
         s.V, s.F, s.N = np.asarray(V, float).reshape(-1, 3), np.asarray(F, int).reshape(-1, 3), N
+        s.S, s.campo, s.T, s.vira = S, campo, T, 1
+        if de is not None:
+            s.S, s.campo, s.T, s.vira = de.S, de.campo, de.T, de.vira
 
     def espelho(s):
-        return Malha(s.V * [-1, 1, 1], s.F[:, ::-1], None if s.N is None else s.N[:, ::-1] * [-1, 1, 1])
+        M = Malha(s.V * [-1, 1, 1], s.F[:, ::-1], None if s.N is None else s.N[:, ::-1] * [-1, 1, 1], de=s)
+        M.vira = -s.vira
+        M.T = None if s.T is None else s.T[:, ::-1]
+        return M
 
     def leva(s, R=np.eye(3), t=(0, 0, 0)):
         R = np.asarray(R, float)
-        return Malha(s.V @ R.T + np.asarray(t, float), s.F, None if s.N is None else unit(s.N @ np.linalg.inv(R)))
+        return Malha(s.V @ R.T + np.asarray(t, float), s.F, None if s.N is None else unit(s.N @ np.linalg.inv(R)), de=s)
+
+    def marca(s, *campo):
+        """Diz de que forma fina vem a peça e guarda onde estão agora os vértices."""
+        s.S, s.campo, s.vira = s.V.copy(), campo, 1
+        return s
 
     def __add__(s, o):
         N = None if s.N is None and o.N is None else np.vstack([m.N if m.N is not None else cantos(m.V, m.F, 33) for m in (s, o)])
-        return Malha(np.vstack([s.V, o.V]), np.vstack([s.F, o.F + len(s.V)]), N)
+        T = None if s.T is None or o.T is None else np.vstack([s.T, o.T + [np.ceil(s.T[..., 0].max() - o.T[..., 0].min()) + 1, 0]])
+        S = None if s.S is None or o.S is None else np.vstack([s.S, o.S])
+        return Malha(np.vstack([s.V, o.V]), np.vstack([s.F, o.F + len(s.V)]), N, S=S, campo=s.campo if S is not None else None, T=T)
 
 
 def cantos(V, F, quina, N=None):
@@ -70,18 +86,33 @@ class Rec:
         s.c, s.corte = c, corte
         s.sobe, s.esp, s.rolo = k.get("sobe", 0.0), k.get("esp", 6.0), k.get("rolo", 6.0)
         s.chanfro, s.cai, s.mossas, s.extra = k.get("chanfro", 26.0), k.get("cai", 7.0), k.get("mossas", ()), k.get("extra")
+        s.martelo, s.sem = k.get("martelo", .45), k.get("sem", 0)
 
 
 def apanha(peca, *a, **k):
     """Corre o texto da peça do conceito com um `chapa` que só anota."""
-    fn = next((c.cell_contents for n, c in zip(peca.__code__.co_freevars, peca.__closure__ or ()) if n == "fn"), None) if hasattr(peca, "peca") else peca
+    fn = _de_dentro(peca)
     g = fn.__globals__
-    antes = g["chapa"]
+    antes = g.get("chapa")
     g["chapa"] = lambda c, corte, **o: (Rec(c, corte, o), None)
     try:
-        return fn(*a, **k)[0]
+        r = fn(*a, **k)
+        return r if isinstance(r, Rec) else r[0]
     finally:
-        g["chapa"] = antes
+        if antes is None:
+            del g["chapa"]
+        else:
+            g["chapa"] = antes
+
+
+def _nome(peca, a, k):
+    """Como voltar a chamar a peça: módulo, função e argumentos."""
+    return "chapa", _de_dentro(peca).__module__, peca.__name__, a, tuple(sorted(k.items()))
+
+
+def _de_dentro(peca):
+    """A função do conceito por baixo do `@peca`."""
+    return next((c.cell_contents for n, c in zip(peca.__code__.co_freevars, peca.__closure__ or ()) if n == "fn"), None) if hasattr(peca, "peca") else peca
 
 
 class Folha:
@@ -114,6 +145,9 @@ class Folha:
         if fora is not None:
             D[fora] = 50
         s.P, s.D = g + n * h[..., None], D
+        s.meio = s.forma[1] // 2                                          # coluna da quina; se a peça fica toda para um lado, a do meio dela
+        if D[:, s.meio].min() > -5:
+            s.meio = int(np.flatnonzero((D < 0).any(0)).mean())
         s.N = _normais_grade(s.P, n)
         s.pa = np.linalg.norm(np.gradient(g, axis=0), axis=-1) + 1e-6
         s.pb = np.linalg.norm(np.gradient(g, axis=1), axis=-1) + 1e-6
@@ -232,21 +266,24 @@ def _aneis(rec, fundo, aros):
     """[(nível do recorte, altura na normal)] da beirada, de dentro para fora e para trás."""
     r, e = rec.rolo, rec.esp
     ch = min(rec.chanfro or 8, .55 * fundo)
+    if aros == 0:
+        return [(-.35 * r, .3 * r)]
     if r <= 0:
         return [(-min(3.0, .3 * fundo), 0.0), (0.0, -e)]
     gr = min(1.9 * r, .42 * fundo)
     gr = min(1.6 * r, .42 * fundo)
-    L = {2: [(-min(gr, ch), -.12 * r), (-.25 * r, .75 * r), (-.1 * r, -e - .9 * r)],
+    L = {1: [(-.45 * r, .45 * r), (-.1 * r, -e - .5 * r)],
+         2: [(-min(gr, ch), -.12 * r), (-.25 * r, .75 * r), (-.1 * r, -e - .9 * r)],
          3: [(-max(ch, gr + 3), 0.0), (-gr, -.12 * r), (-.3 * r, .8 * r), (-.1 * r, -e - .9 * r)],
          4: [(-max(ch, gr + 4), 0.0), (-gr, -.12 * r), (-.62 * r, .8 * r), (.5 * r, .1 * r), (-.2 * r, -e - .9 * r)]}[aros]
     return L
 
 
 def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, quilha=0, **k):
-    """n = vértices do contorno; miolo = máximo de vértices por dentro; aros = pormenor da beirada (2 a 4);
+    """n = vértices do contorno; miolo = máximo de vértices por dentro; aros = pormenor da beirada (1 a 4; 0 = folha só);
     quilha = vértices postos na coluna do meio, ligados por arestas: a quina fica a direito e viva."""
     from mathutils.geometry import delaunay_2d_cdt
-    rec = peca if isinstance(peca, Rec) else apanha(peca, *a, **k)
+    rec = apanha(peca, *a, **k)
     F_ = Folha(rec)
     cs = _contornos(F_.D)
     ar = np.array([abs(_area(F_.plano(c))) for c in cs])
@@ -290,7 +327,7 @@ def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, quilha=0, **k):
     pos = [np.array([V[x[0]] for x in dentro])]
     novos = []
     if quilha:
-        j = F_.forma[1] // 2
+        j = F_.meio
         q = np.flatnonzero(F_.D[:, j] < niveis[0][0] - 5)
         q = np.linspace(q[0], q[-1], quilha)
         novos = [np.array([x, j]) for x in q]
@@ -343,10 +380,10 @@ def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, quilha=0, **k):
     ids = [x[0] for x in dentro] + list(range(len(V), len(V) + len(novos)))
     V += list(np.vstack(pos)[len(dentro):])
     F += [tuple(ids[q] for q in t) for t in T]
-    return _vira(Malha(V, F), F_, bool(quilha))
+    return _vira(Malha(V, F), F_, bool(quilha), aros < 2).marca(*_nome(peca, a, k))
 
 
-def _vira(M, F_, viva=False):
+def _vira(M, F_, viva=False, poucos=False):
     """Faces para fora: cada triângulo do miolo segue a normal da carta; os da beirada, o vizinho."""
     import bmesh
     import bpy
@@ -368,10 +405,41 @@ def _vira(M, F_, viva=False):
     i = cKDTree(P).query(V[F].mean(1))[1]
     if (cr * N[i]).sum() < 0:
         F = F[:, ::-1]
-    return _sombra(Malha(V, F), F_, viva)
+    if poucos:
+        V = _reparte_erro(V, F, F_)
+    return _sombra(Malha(V, F), F_, viva, lim=13 if poucos else 2.4)
 
 
-def _sombra(M, F_, viva=False, quina=33):
+def _reparte_erro(V, F, F_, voltas=6):
+    """Com poucos triângulos as cordas afundam-se na curva e a chapa de baixo aparece. Sobe os vértices até o erro ficar repartido."""
+    from scipy.spatial import cKDTree
+    P, N = F_.P.reshape(-1, 3), F_.N.reshape(-1, 3)
+    k = (F_.D < 2).ravel()
+    P, N, D = P[k], N[k], F_.D.ravel()[k]
+    t = cKDTree(P)
+    V0, d0 = V.copy(), t.query(V)[0]
+    Nv, sobe = N[t.query(V)[1]], np.zeros(len(V))
+    teto = np.where(D[t.query(V)[1]] > -7, 3, 6)                     # a beira sobe menos, para a peça não alargar
+    fora = (d0 < 5)[F].all(1)
+    f = F[fora]
+    if not len(f):
+        return V
+    for _ in range(voltas):
+        s, c = np.zeros(len(V)), np.zeros(len(V))
+        for w in ((1, 1, 1), (4, 1, 1), (1, 4, 1), (1, 1, 4), (1, 1, 0), (0, 1, 1), (1, 0, 1)):
+            w = np.array(w) / sum(w)
+            X = np.einsum("k,nkc->nc", w, V[f])
+            i = t.query(X)[1]
+            e = ((X - P[i]) * N[i]).sum(1)
+            for q in range(3):
+                np.add.at(s, f[:, q], -e * w[q])
+                np.add.at(c, f[:, q], w[q])
+        sobe = np.clip(sobe + .8 * s / np.maximum(c, 1e-9) * (c > 0), -2, teto)
+        V = V0 + Nv * sobe[:, None]
+    return V
+
+
+def _sombra(M, F_, viva=False, quina=33, lim=2.4):
     """Normais da forma fina nas faces do lado de fora: a chapa lê-se lisa e forjada, com a quina no sítio, e não por facetas.
     A beirada fica com as normais das faces, pesadas pela área."""
     from scipy.spatial import cKDTree
@@ -380,13 +448,13 @@ def _sombra(M, F_, viva=False, quina=33):
     t = cKDTree(F_.P.reshape(-1, 3))
     s = [max(.8, 5 / np.median(p)) for p in (F_.pa, F_.pb)]
     L = unit(np.stack([ndi.gaussian_filter(F_.N[..., k], s, mode="nearest") for k in range(3)], -1)).reshape(-1, 3)
-    fora = (t.query(V)[0] < 2.4)[F].all(1)
+    fora = (t.query(V)[0] < lim)[F].all(1)
     cr = unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]))
     ce = V[F].mean(1)
-    fora &= (cr * L[t.query(ce)[1]]).sum(1) > .55
+    fora &= (cr * L[t.query(ce)[1]]).sum(1) > (.55 if lim < 3 else .35)
     q = V[F[fora]] * .70 + ce[fora][:, None] * .30
     if viva:                                                          # na quilha, cada lado fica com a sua normal
-        K = F_.P[:, F_.forma[1] // 2]
+        K = F_.P[:, F_.meio]
         W_ = V[F[fora]]
         d, i = cKDTree(K).query(W_.reshape(-1, 3))
         tg = unit(np.gradient(K, axis=0))[i].reshape(W_.shape)
@@ -394,7 +462,7 @@ def _sombra(M, F_, viva=False, quina=33):
         v = unit(v - tg * (v * tg).sum(-1, keepdims=True)) * 15
         q = np.where((d.reshape(W_.shape[:2]) < 2.5)[..., None], W_ + v, q)
     fina = L[t.query(q.reshape(-1, 3))[1]].reshape(-1, 3, 3)
-    N[fora] = cantos(V, F[fora], 15, fina)
+    N[fora] = cantos(V, F[fora], 45 if lim < 3 else 75, fina)
     M.N = N
     return M
 
@@ -405,7 +473,7 @@ def _sombra(M, F_, viva=False, quina=33):
 def anel(peca, *a, colunas=16, linhas=2, aros=2, baixo=True, cima=True, meio=0.0, pos=None, **k):
     """Grade de colunas à volta e linhas ao comprido, com a coluna 0 na quina da frente. meio > 0 junta colunas perto da quina.
     pos: posições das linhas de dentro (0 a 1)."""
-    rec = peca if isinstance(peca, Rec) else apanha(peca, *a, **k)
+    rec = apanha(peca, *a, **k)
     F_ = Folha(rec)
     m, n = F_.forma
     t = np.linspace(-1, 1, colunas, endpoint=False) + 1.0 / colunas * (colunas % 2)
@@ -439,14 +507,55 @@ def anel(peca, *a, colunas=16, linhas=2, aros=2, baixo=True, cima=True, meio=0.0
         for j in range(l - 1):
             p, q, r, s = i * l + j, ((i + 1) % c) * l + j, ((i + 1) % c) * l + j + 1, i * l + j + 1
             F += [(p, q, r), (p, r, s)] if (i + j) % 2 else [(p, q, s), (q, r, s)]
-    return _vira(Malha(G.reshape(-1, 3), F), F_)
+    return _vira(Malha(G.reshape(-1, 3), F), F_, poucos=aros < 2).marca(*_nome(peca, a, k))
+
+
+def faixa(peca, *a, colunas=7, linhas=0, cima=False, baixo=True, quilha=False, **k):
+    """Chapa que abraça um membro, com poucos triângulos: colunas de uma ponta à outra do recorte, uma dobra na beira de baixo (e na de
+    cima, se se vê). É a que a versão leve usa, porque o contorno reduzido de `limpa` cortava a volta da perna a direito."""
+    rec = apanha(peca, *a, **k)
+    F_ = Folha(rec)
+    m, n = F_.forma
+    cs = np.flatnonzero((F_.D < -1).any(0))
+    js = np.linspace(cs[0] + .5, cs[-1] - .5, colunas)
+    if quilha:                                                        # uma coluna em cima da quina
+        js += (n // 2 - js[np.argmin(np.abs(js - n // 2))]) * np.sin(np.pi * np.linspace(0, 1, colunas))
+    fino = np.linspace(0, m - 1, 4 * m)
+    G = []
+    inv = F_.P[-1, n // 2] @ (0, 0, 1) if abs(F_.P[-1, n // 2, 2] - F_.P[0, n // 2, 2]) > 20 else 0
+    inv = inv and F_.P[0, n // 2, 2] > F_.P[-1, n // 2, 2]            # linhas de cima para baixo
+    for j in js:
+        d = F_.em(F_.D, np.stack([fino, np.full(len(fino), j)], 1))
+        q = np.flatnonzero(d < 0)
+        i0, i1 = fino[q[0]], fino[q[-1]]
+        pa = F_.pa[:, int(round(j))].mean()
+        r = rec.rolo or 4
+        lin = []
+        for ib, s, dobra in ((i0, 1, cima if inv else baixo), (i1, -1, baixo if inv else cima)):
+            col = [(ib + s * min(.45 * r / pa, .2 * (i1 - i0)), .4 * r)]
+            if dobra:
+                col.insert(0, (ib, -rec.esp - .4 * r))
+            lin.append(col)
+        a0, a1 = lin[0][-1][0], lin[1][-1][0]
+        li = lin[0] + [(a0 + (a1 - a0) * u, 0.0) for u in np.linspace(0, 1, linhas + 2)[1:-1]] + lin[1][::-1]
+        ij = np.stack([np.array([x[0] for x in li]), np.full(len(li), j)], 1)
+        G.append(F_.em(F_.P, ij) + unit(F_.em(F_.N, ij)) * np.array([x[1] for x in li])[:, None])
+    G = np.array(G)
+    c, l = G.shape[:2]
+    F = []
+    for i in range(c - 1):
+        for j in range(l - 1):
+            p, q, r, s = i * l + j, (i + 1) * l + j, (i + 1) * l + j + 1, i * l + j + 1
+            F += [(p, q, r), (p, r, s)] if (i < c // 2) else [(p, q, s), (q, r, s)]
+    return _vira(Malha(G.reshape(-1, 3), F), F_, quilha, True).marca(*_nome(peca, a, k))
 
 
 # --------------------------------------------------------------------------
 # Varas, tiras e mechas
 # --------------------------------------------------------------------------
-def vara(C, N, sec, tampa=(True, True)):
-    """Loft: centros C (m x 3), normais N, secções sec (m x k x 2) em (binormal, normal). Pontas fechadas num vértice."""
+def vara(C, N, sec, tampa=(True, True), aberta=False):
+    """Loft: centros C (m x 3), normais N, secções sec (m x k x 2) em (binormal, normal). Pontas fechadas num vértice.
+    aberta: sem a face entre a última e a primeira coluna."""
     C = np.asarray(C, float)
     T = unit(np.gradient(C, axis=0))
     N = unit(N - T * (T * N).sum(1, keepdims=True))
@@ -456,17 +565,37 @@ def vara(C, N, sec, tampa=(True, True)):
     m, k = G.shape[:2]
     V, F = list(G.reshape(-1, 3)), []
     for i in range(m - 1):
-        for j in range(k):
+        for j in range(k - aberta):
             a, b, c, d = i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j
             F += [(a, b, c), (a, c, d)] if (i + j) % 2 else [(a, b, d), (b, c, d)]
     for q, i in ((0, 0), (1, m - 1)):
         if tampa[q]:
             V.append(G[i].mean(0))
-            F += [((i * k + (j + 1) % k, i * k + j, len(V) - 1) if q == 0 else (i * k + j, i * k + (j + 1) % k, len(V) - 1)) for j in range(k)]
-    M = Malha(V, F)
+            F += [((i * k + (j + 1) % k, i * k + j, len(V) - 1) if q == 0 else (i * k + j, i * k + (j + 1) % k, len(V) - 1)) for j in range(k - aberta)]
+    # planta: tira direita, ao comprido em y; a costura fica na primeira coluna
+    lado = np.linalg.norm(np.roll(G, -1, 1) - G, axis=2)
+    ac = np.c_[np.zeros(m), np.cumsum(lado, 1)] - lado.sum(1, keepdims=True) / 2
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    T_ = []
+    for f in F:
+        q_ = [v for v in f if v < m * k]
+        cs = [v % k for v in q_]
+        volta = k - 1 in cs and 0 in cs and k > 2
+        r_ = []
+        for v in f:
+            if v >= m * k:                                                # bico: ao meio do lado
+                i = q_[0] // k
+                j = [k if volta and c == 0 else c for c in cs]
+                ponta = tampa[1] and v == len(V) - 1
+                r_.append((ac[i][j].mean(), s_[-1] + lado[i].mean() if ponta else -lado[i].mean()))
+            else:
+                i, c = divmod(v, k)
+                r_.append((ac[i][k if volta and c == 0 else c], s_[i]))
+        T_.append(r_)
+    M = Malha(V, F, T=np.array(T_, float))
     cr = np.cross(M.V[M.F[:, 1]] - M.V[M.F[:, 0]], M.V[M.F[:, 2]] - M.V[M.F[:, 0]])
     if (cr * (M.V[M.F].mean(1) - M.V.mean(0))).sum() < 0 and tampa[0]:
-        M.F = M.F[:, ::-1]
+        M.F, M.T = M.F[:, ::-1], M.T[:, ::-1]
     return M
 
 
