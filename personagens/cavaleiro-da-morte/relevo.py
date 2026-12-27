@@ -129,11 +129,15 @@ def tela_da_malha(P):
                     np.where(perna[:, None], np.stack([ang(np.abs(x) - .14, -(y + .02), .085), z], 1), np.stack([ang(x, -(y + .02) * 1.5, .19), z], 1)))
 
 
+PASSO = {"malha_das_pernas": (.021, .044), "saia_de_malha": (.0175, .030), "malha_da_axila": (.0155, .026), "malha_da_cintura": (.0155, .026), "camal": (.0115, .026)}   # argola (m): cheia, leve
+
+
 def desenho(nome, cor, P, tela, versao):
     """(altura 0 a 1, força em metros) do desenho da matéria no texel."""
     leve = versao == "leve"
     if cor == "malha":
-        return argolas(tela_da_malha(P), .026 if leve else .0115), .0036 if leve else .0026
+        passo = next((v for k, v in PASSO.items() if nome.startswith(k)), (.0135, .026))[leve]
+        return argolas(tela_da_malha(P), passo), .0036 if leve else .0028
     if cor == "crina":
         u, v = tela.T
         h = .5 + .28 * np.sin(u * 2 * math.pi / .0125 + 2.2 * np.sin(v * 9 + u * 30)) + .22 * np.sin(u * 2 * math.pi / .0052 + 1.4 * np.sin(v * 14))

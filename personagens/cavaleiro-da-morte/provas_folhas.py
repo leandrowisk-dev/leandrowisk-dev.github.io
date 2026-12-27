@@ -261,9 +261,13 @@ def poses_(ps):
 
 def carrega(ficheiros, pose, extra=None):
     """Abre os `.glb` entregues e põe-nos na pose: prova o que sai, não o que está na memória."""
-    from mathutils import Matrix
     e, _ = Pv.cena([], pose, extra=extra)
-    mats = e.matrizes()
+    return posa(ficheiros, e.matrizes())
+
+
+def posa(ficheiros, mats):
+    """Importa os ficheiros e leva cada osso ao lugar; devolve o número de triângulos."""
+    from mathutils import Matrix
     n = 0
     for f in ficheiros:
         antes = set(bpy.data.objects)

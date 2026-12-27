@@ -11,5 +11,6 @@
 | cota de malha | gerada pelo estúdio (`tinta.py`, `malha`; `relevo.py`) | CC0 | 2026-12-27 | camal, axilas, saia, cota de base |
 | couro | gerada pelo estúdio (`tinta.py`, `couro`) | CC0 | 2026-12-27 | correias, cinto, luvas, botas |
 | brasa | gerada pelo estúdio (`tinta.py`, `brasa`) | CC0 | 2026-12-27 | órbitas, dentes, costas |
+| madeira e fio das armas | gerada pelo estúdio (`armas_jogo.py`) | CC0 | 2026-12-27 | hastes e gumes |
 
 O corpo de base são os dados CC0 do MakeHuman.

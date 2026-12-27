@@ -225,7 +225,7 @@ function abrePersonagem(p){
   document.querySelectorAll('#quem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === p.slug)));
   document.getElementById('main').innerHTML = card(p);
   const st = document.querySelector('.stage');
-  st.kits = p.modelo?.kits;
+  st.kits = p.modelo?.kits; st.armas = p.modelo?.armas;
   const grp = st.parentElement.querySelector('.views');
   const show = v => {
     grp?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -307,6 +307,7 @@ async function mount(st){
   try {
     const gltf = await abrir(st.dataset.glb);
     if (st.kits) await kits(gltf, st, req, t => { hint.textContent = t; });
+    if (st.armas) await armas(gltf, st, req);
     if (!canvas.isConnected) return;
     scene.add(gltf.scene);
     if (gltf.animations?.length) tick = animacoes(gltf, st, req);
@@ -344,6 +345,24 @@ async function abrir(url){
     baixados.set(url, Uint8Array.from(atob((await r.json()).dados), c => c.charCodeAt(0)).buffer);
   }
   return new GLTFLoader().parseAsync(baixados.get(url), '');
+}
+// armas soltas: cada uma é filha de um osso; troca-se o conjunto inteiro
+async function armas(gltf, st, req){
+  const osso = n => { let r = null; const k = THREE.PropertyBinding.sanitizeNodeName(n); gltf.scene.traverse(o => { if (o.isBone && o.name === k) r = o; }); return r; };
+  let presas = [], vez = 0;
+  const poe = async i => {
+    const v = ++vez, novas = await Promise.all((st.armas[i]?.armas || []).map(async a => {
+      const g = new THREE.Group(); g.position.fromArray(a.posicao); g.quaternion.fromArray(a.rotacao); g.add((await abrir(a.glb)).scene); return [osso(a.osso), g]; }));
+    if (v !== vez) return;
+    presas.forEach(g => g.removeFromParent()); presas = novas.map(([o, g]) => { o?.add(g); return g; });
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arma === i))); req();
+  };
+  const fora = document.createElement('div'); fora.className = 'kits';
+  const h = document.createElement('h3'); h.textContent = 'Arma';
+  const box = document.createElement('div'); box.className = 'views'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Arma');
+  [...st.armas.map((c, i) => [i, c.nome]), [-1, 'Mãos vazias']].forEach(([i, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.arma = i; b.textContent = n; b.onclick = () => poe(i); box.append(b); });
+  fora.append(h, box); st.parentElement.querySelector('.kits')?.remove(); st.parentElement.append(fora);
+  await poe(0);
 }
 // equipamento: cada peça é uma malha solta que passa a seguir os ossos do corpo
 async function kits(gltf, st, req, diz){

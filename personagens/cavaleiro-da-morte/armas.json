@@ -1,0 +1,200 @@
+{
+ "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita, haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma.",
+ "armas": {
+  "espada": {
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [
+     -0.048,
+     0.08,
+     0
+    ],
+    "rotacao": [
+     0,
+     0,
+     -0.258819,
+     0.965926
+    ],
+    "roda_graus": -30
+   },
+   "maos": 1,
+   "pega_direita": 0,
+   "ponta": 1.25,
+   "fim": -0.192,
+   "cheia": {
+    "ficheiro": "pecas/arma_espada.glb",
+    "triangulos": 942,
+    "kb": 470
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_espada.glb",
+    "triangulos": 360,
+    "kb": 92
+   }
+  },
+  "escudo": {
+   "encaixe": {
+    "osso": "mixamorig:LeftForeArm",
+    "posicao": [
+     -0.0492,
+     0.4076,
+     0.0089
+    ],
+    "rotacao": [
+     -0.5442,
+     0.2148,
+     0.8053,
+     0.0961
+    ]
+   },
+   "cheia": {
+    "ficheiro": "pecas/arma_escudo.glb",
+    "triangulos": 1116,
+    "kb": 635
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_escudo.glb",
+    "triangulos": 400,
+    "kb": 104
+   }
+  },
+  "machado": {
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [
+     -0.048,
+     0.08,
+     0
+    ],
+    "rotacao": [
+     0,
+     0,
+     -0.382683,
+     0.92388
+    ],
+    "roda_graus": -45
+   },
+   "maos": 2,
+   "pega_direita": 0,
+   "pega_esquerda": -0.49,
+   "encaixe_da_mao_esquerda": {
+    "osso": "mixamorig:LeftHand",
+    "posicao": [
+     0.048,
+     0.08,
+     0
+    ]
+   },
+   "ponta": 0.918,
+   "fim": -0.64,
+   "cheia": {
+    "ficheiro": "pecas/arma_machado.glb",
+    "triangulos": 1246,
+    "kb": 509
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_machado.glb",
+    "triangulos": 400,
+    "kb": 106
+   }
+  },
+  "lanca": {
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [
+     -0.048,
+     0.08,
+     0
+    ],
+    "rotacao": [
+     0,
+     0,
+     0.34202,
+     0.939693
+    ],
+    "roda_graus": 40
+   },
+   "maos": 2,
+   "pega_direita": 0,
+   "pega_esquerda": 0.6,
+   "encaixe_da_mao_esquerda": {
+    "osso": "mixamorig:LeftHand",
+    "posicao": [
+     0.048,
+     0.08,
+     0
+    ]
+   },
+   "ponta": 1.79,
+   "fim": -0.62,
+   "cheia": {
+    "ficheiro": "pecas/arma_lanca.glb",
+    "triangulos": 1207,
+    "kb": 474
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_lanca.glb",
+    "triangulos": 363,
+    "kb": 94
+   }
+  },
+  "maca": {
+   "encaixe": {
+    "osso": "mixamorig:RightHand",
+    "posicao": [
+     -0.048,
+     0.08,
+     0
+    ],
+    "rotacao": [
+     0,
+     0,
+     0.0,
+     1.0
+    ],
+    "roda_graus": 0
+   },
+   "maos": 1,
+   "pega_direita": 0,
+   "ponta": 0.736,
+   "fim": -0.19,
+   "cheia": {
+    "ficheiro": "pecas/arma_maca.glb",
+    "triangulos": 1468,
+    "kb": 510
+   },
+   "leve": {
+    "ficheiro": "pecas_leve/arma_maca.glb",
+    "triangulos": 488,
+    "kb": 115
+   }
+  }
+ },
+ "conjuntos": [
+  {
+   "nome": "Espada e escudo",
+   "armas": [
+    "espada",
+    "escudo"
+   ]
+  },
+  {
+   "nome": "Machado",
+   "armas": [
+    "machado"
+   ]
+  },
+  {
+   "nome": "Lança",
+   "armas": [
+    "lanca"
+   ]
+  },
+  {
+   "nome": "Maça",
+   "armas": [
+    "maca"
+   ]
+  }
+ ]
+}

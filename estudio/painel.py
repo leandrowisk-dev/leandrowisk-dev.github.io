@@ -199,6 +199,21 @@ def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
     return glb
 
 
+def _armas(pasta: pathlib.Path, destino: pathlib.Path) -> list | None:
+    """Armas soltas presas a um osso (armas.json). As de duas mãos só entram quando houver ações `_2h`."""
+    dados = json.loads(_ler(pasta / "armas.json") or "{}")
+    pecas = dados.get("armas", {})
+    duas = "_2h" in _ler(pasta / "armas.json")
+    conjuntos = []
+    for c in dados.get("conjuntos", []):
+        if not duas and any(pecas[a].get("maos") == 2 for a in c["armas"]):
+            continue
+        conjuntos.append({"nome": c["nome"], "acoes": c.get("acoes"), "armas": [
+            {"glb": _glb_em_json(pasta / pecas[a]["cheia"]["ficheiro"], destino / "armas" / f"{a}.json"), **pecas[a]["encaixe"]}
+            for a in c["armas"]]})
+    return conjuntos or None
+
+
 def _kits(pasta: pathlib.Path, destino: pathlib.Path) -> dict | None:
     """Corpo + peças trocáveis (kits/glb/, nomes em kits.json) para o seletor de equipamento."""
     glb, desc = pasta / "kits" / "glb", json.loads(_ler(pasta / "kits.json") or "{}")
@@ -383,7 +398,7 @@ def _personagem(pasta: pathlib.Path) -> dict:
         glb = _com_acoes(pasta, glb)
         # com kits, o corpo faz as vezes do modelo e as peças entram por cima
         modelo = {"glb": kits["corpo"] if kits else _glb_em_json(glb, destino / "modelo.json"),
-                  "kits": kits, **_info_glb(glb)}
+                  "kits": kits, "armas": None if kits else _armas(pasta, destino), **_info_glb(glb)}
 
     iteracoes = []
     log_it = pasta / ".iteracoes" / "log.jsonl"
