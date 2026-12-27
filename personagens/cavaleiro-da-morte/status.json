@@ -19,16 +19,15 @@
       "fim": "2026-12-27T12:59:55+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-27T14:07:48+00:00",
-      "estado": "concluido",
-      "nota": "Forma pronta; espera a sua aprovação",
-      "fim": "2026-12-27T14:46:36+00:00"
+      "inicio": "2026-12-27T15:05:00+00:00",
+      "estado": "em_andamento",
+      "nota": "Forma aprovada; preparando para a pintura"
     },
     "aprovacao": {
       "inicio": "2026-12-27T14:46:36+00:00",
-      "estado": "em_andamento",
-      "nota": "Ver a forma antes da pintura"
+      "estado": "pendente",
+      "nota": "Forma aprovada; falta pintar e animar"
     }
   },
-  "atualizado": "2026-12-27T14:46:36+00:00"
+  "atualizado": "2026-12-27T15:05:00+00:00"
 }

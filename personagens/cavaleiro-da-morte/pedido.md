@@ -24,3 +24,4 @@
 - 2026-12-27 — Design definitivo aprovado pelo Diretor (`design.md`): crânio, crina e brasas fixos; armadura em cinco encaixes; crista mais baixa e lã menos vermelha, a mostrar ao usuário no cinzento. Modelador começa pelas formas e para antes de pintar.
 - 2026-12-27 — Formas em cinza vistas pelo Diretor (`renders/cinza_*.jpg`): seguem o desenho. Voltam para encurtar o focinho (na câmera do jogo o crânio ocupa quase metade da figura), crista mais cheia, quilha no peito e menos facetas. Cabeça: baixa 10°, vira 40°, e levanta 8° ao virar mais de 30°.
 - 2026-12-27 — Formas corrigidas (focinho 15% mais curto, quilha, cintura, chapas) e mostradas ao usuário em cor lisa. Espera o sim dele para a pintura. Por melhorar no modelo final: crista mais cheia, como no desenho; pontas da crina na manta; escarcela de baixo na saia de malha e na coxa.
+- 2026-12-27 — **Forma APROVADA pelo usuário** ("Sim"). Modelador acaba as malhas (cheia, leve, peças de base); depois a pintura.
