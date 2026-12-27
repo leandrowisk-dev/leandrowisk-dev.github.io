@@ -96,3 +96,9 @@ Cada etapa acaba com uma versão jogável, medida pelo piloto e vista em foto.
 O Relicário (`../../interface/guia.md`) entra já, em paralelo com a etapa 1: a roupa nova e a organização em abas com os dados de hoje. A árvore livre continua na etapa 3 e recebe a tela dela pronta. Avisos do designer que valem: aro do herói visto por cima de quem o tapa; aro laranja só em elite e chefe; em 1280 × 592 o herói um pouco acima do meio; sinal na borda quando alguém prepara golpe atrás dos botões; cada tela carrega ao abrir e solta ao fechar.
 
 **Segunda parte da prova, aceita em 2026-12-27:** a passada de profundidade desligada (`driver/depth_prepass/enable=false`) corta de 130 para 86 os desenhos que chegam à placa com 40 em cena; entra no jogo já na etapa 1, com fotos antes e depois. Os contadores da Godot não mostram a passada: medir as chamadas no navegador. O ritmo automático (`horda/projeto/horda/ritmo_da_horda.gd`) passa para o jogo na etapa 2; um celular preso a 30 por segundo tem de poder voltar a subir. No campo, um dos bandos nasce do outro lado da estrada.
+
+## Etapa 1 fechada em 2026-12-27
+- Fortalezas, telas do Relicário, três heróis e código, um impacto por golpe, formas novas de Estilhaço, Estalar e Cova, 15 corpos, até 14 vivos, lacaios e Poder por nível.
+- **Meta de 4 alvos por golpe não alcançada** (1,51; 2,11 com 4 ou mais por perto): falta gente, não área. Passa para a etapa 2, medida com 24 e 40.
+- **155% nos níveis 20 e 30 do livro**, com peças que ainda não existem: resolve-se na conta da árvore livre (etapa 3), antes de fazer essas peças.
+- **Teto novo:** 150 desenhos e 250 mil triângulos contados na placa (navegador), não no contador da Godot. Hoje 114 e 242 mil no Moinho: a multidão leve é condição das hordas, não luxo.
