@@ -26,6 +26,8 @@ import shutil
 import struct
 import sys
 import tempfile
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
@@ -33,6 +35,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 PERSONAGENS = RAIZ / "personagens"
 MODELO_HTML = RAIZ / "estudio" / "painel" / "index.html"
 DIST = RAIZ / "estudio" / "painel" / "dist"
+GUARDADO = RAIZ / "estudio" / "painel" / ".cache"   # o que já foi convertido, pelo conteúdo do original; pode apagar-se
 
 SETORES = [
     ("diretor", "Diretor", "Briefing"),
@@ -68,6 +71,33 @@ def _limpa_md(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _guardado(chave: tuple, fazer) -> bytes:
+    """Converte uma vez só: a chave leva o conteúdo do original e os parâmetros. Ao mudar a conversão, mude a versão."""
+    h = hashlib.sha1(b"v1" + bytes(Image is None))
+    for c in chave:
+        h.update(c if isinstance(c, bytes) else str(c).encode())
+        h.update(b"|")
+    arq = GUARDADO / h.hexdigest()
+    if arq.exists():
+        arq.touch()
+        return arq.read_bytes()
+    dados = fazer()
+    GUARDADO.mkdir(exist_ok=True)
+    meio = arq.with_suffix(f".{threading.get_ident()}")
+    meio.write_bytes(dados)
+    meio.replace(arq)
+    return dados
+
+
+def _miniatura(bruto: bytes, lado: int) -> bytes:
+    saida = io.BytesIO()
+    with Image.open(io.BytesIO(bruto)) as im:
+        im = im.convert("RGB")
+        im.thumbnail((lado, lado))
+        im.save(saida, "JPEG", quality=86, optimize=True)
+    return saida.getvalue()
+
+
 def _imagem(origem: pathlib.Path, destino: pathlib.Path, lado: int) -> str | None:
     if not origem.exists():
         return None
@@ -76,11 +106,8 @@ def _imagem(origem: pathlib.Path, destino: pathlib.Path, lado: int) -> str | Non
         destino = destino.with_suffix(origem.suffix)
         shutil.copyfile(origem, destino)
     else:
-        with Image.open(origem) as im:
-            im = im.convert("RGB")
-            im.thumbnail((lado, lado))
-            destino = destino.with_suffix(".jpg")
-            im.save(destino, "JPEG", quality=86, optimize=True)
+        destino, bruto = destino.with_suffix(".jpg"), origem.read_bytes()
+        destino.write_bytes(_guardado(("imagem", lado, bruto), lambda: _miniatura(bruto, lado)))
     return destino.relative_to(DIST).as_posix()
 
 
@@ -107,10 +134,9 @@ def _info_glb(glb: pathlib.Path) -> dict:
     }
 
 
-def _glb_leve(glb: pathlib.Path) -> bytes:
+def _glb_leve(dados: bytes) -> bytes:
     """O mesmo .glb com as texturas de cor, brilho e ORM em WebP: baixa mais rápido no celular.
     O relevo (normal) fica como está, porque a compressão o estraga."""
-    dados = glb.read_bytes()
     if Image is None:
         return dados
     tam = struct.unpack_from("<I", dados, 12)[0]
@@ -147,8 +173,9 @@ def _glb_leve(glb: pathlib.Path) -> bytes:
 def _glb_em_json(glb: pathlib.Path, destino: pathlib.Path) -> str:
     """O host de páginas não serve .glb: vai como JSON com o binário em base64. O ?v= muda só
     quando o arquivo muda, para o navegador não baixar de novo o que já tem."""
+    bruto = glb.read_bytes()
     texto = json.dumps({"formato": "glb-base64", "arquivo": glb.name,
-                        "dados": base64.b64encode(_glb_leve(glb)).decode()})
+                        "dados": base64.b64encode(_guardado(("glb", bruto), lambda: _glb_leve(bruto))).decode()})
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(texto, encoding="utf-8")
     return f"{destino.relative_to(DIST).as_posix()}?v={hashlib.sha1(texto.encode()).hexdigest()[:10]}"
@@ -442,6 +469,9 @@ def gerar() -> pathlib.Path:
     for arq in MODELO_HTML.parent.iterdir():  # index.html, escritorio.js...
         if arq.is_file() and arq.suffix in (".html", ".js", ".css"):
             shutil.copyfile(arq, DIST / arq.name)
+    for velho in GUARDADO.glob("*") if GUARDADO.exists() else ():   # sem uso há dez dias
+        if time.time() - velho.stat().st_mtime > 864000:
+            velho.unlink()
     arquivos = sorted(p.relative_to(DIST).as_posix() for p in DIST.rglob("*") if p.is_file())
     print(json.dumps({"dist": str(DIST), "arquivos": arquivos}, ensure_ascii=False, indent=1))
     return DIST

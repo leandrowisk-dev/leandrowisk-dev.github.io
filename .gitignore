@@ -4,3 +4,4 @@ __pycache__/
 estudio/vendor/
 comparacao_*.jpg
 .claude/worktrees/
+estudio/painel/.cache/
