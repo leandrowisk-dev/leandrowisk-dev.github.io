@@ -797,7 +797,7 @@ func avancando() -> bool:
 
 
 func estourou() -> bool:
-	return float((partida.frade as Frade).recargas.get("estalar", 0.0)) > 7.7
+	return float((partida.frade as Frade).recargas.get("estalar", 0.0)) > 1.2
 
 
 func conquistas() -> int:

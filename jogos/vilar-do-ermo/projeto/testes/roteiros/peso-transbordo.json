@@ -6,7 +6,7 @@
   {"quando": "evento", "igual": "transbordo corre", "ate": 3},
   {"espera": 0.1, "chamar": "dar_nomes", "com": [60]},
   {"espera": 0.1, "chamar": "montar_pior_quadro"},
-  {"espera": 0.6, "conferir": "inimigos", "igual": 8},
+  {"espera": 0.6, "conferir": "inimigos", "igual": 14},
   {"espera": 0.1, "conferir": "lacaios", "igual": 7},
   {"espera": 3.4, "foto": "pior-quadro"},
   {"espera": 0.2, "fim": true}

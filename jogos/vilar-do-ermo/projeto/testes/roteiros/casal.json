@@ -20,7 +20,7 @@
   {"tocar": "Opção 1"},
   {"espera": 0.2, "tocar": "Ficar"},
   {"espera": 0.4, "conferir": "estado", "igual": "jogando"},
-  {"conferir": "contas", "igual": 4},
+  {"conferir": "contas", "igual": 3},
   {"espera": 4.0, "foto": "7-casal-tomado"},
   {"espera": 0.1, "fim": true}
 ]

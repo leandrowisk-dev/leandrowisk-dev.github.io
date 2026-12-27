@@ -122,8 +122,7 @@ func rearmar() -> void:
 
 ## Uma linha aberta no meio: um lacaio estoura no peito dos três da frente, pelo botão de verdade.
 func estouro_na_linha() -> void:
-	var l := j.lacaios[0]
-	l.position = linha(0).centro + Vector3(0, 0, -1.6)
+	j._corpo_antigo(linha(0).centro + Vector3(0, 0, -1.6), j.comando_de(j.frade))
 	j.frade.position = linha(0).centro + Vector3(0.6, 0, 1.2)
 	j.frade.olhar_para(linha(0).centro + Vector3(0, 0, -3))
 
