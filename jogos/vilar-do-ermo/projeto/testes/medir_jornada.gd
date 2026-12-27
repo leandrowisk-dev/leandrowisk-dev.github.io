@@ -64,7 +64,7 @@ func _ready() -> void:
 func _ajustar(tudo: String) -> void:
 	for ajuste: String in tudo.split(",", false):
 		var tabela := "regras"
-		for t: String in ["rpg", "mundo", "defesas", "locais", "ouro", "combate", "armas", "dificuldade", "conjuntos", "poderes", "classes.necromante"]:
+		for t: String in ["rpg", "mundo", "horda", "defesas", "locais", "ouro", "combate", "armas", "dificuldade", "conjuntos", "poderes", "classes.necromante"]:
 			if ajuste.begins_with(t + ":"):
 				tabela = t.replace(".", "/")
 				ajuste = ajuste.trim_prefix(t + ":")

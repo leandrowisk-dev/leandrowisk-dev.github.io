@@ -168,6 +168,7 @@ func contar() -> Dictionary:
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
 	var b := Bando.novo(luta, id, onde, forca)
 	b.portas = portas
+	b.chama_vizinhos = Defesa.aperto(planta.tipo).get("chama_vizinhos", true)  # no Casal quem chama é o ferro
 	b.entram_com = int(Defesa.por_n(Defesa.aperto(planta.tipo).get("entram_com_por_n", [b.entram_com]), mundo.conquistas()))
 	if mundo.habito == "estalar":
 		var h := Habito.regra("estalar")
@@ -327,6 +328,7 @@ func _vencido(b: Bando) -> void:
 
 func _chamar_chefe() -> void:
 	chefes = _bando("%s_chefe" % planta.id, planta.chefe["c"], _portas_da_praca())
+	chefes.chama_vizinhos = false
 	var tipo: String = planta.regra["chefe"]
 	chefes.por(tipo, planta.chefe["c"])
 	var ficha: Dictionary = Dados.tabela("rpg")["inimigos"][tipo]
@@ -389,6 +391,7 @@ func _dobrar(delta: float) -> void:
 	if _ondas_dadas < quando.size() and dobre >= float(quando[_ondas_dadas]):
 		_ondas_dadas += 1
 		var b := _bando("%s_onda_%d" % [planta.id, _ondas_dadas], planta.praca["c"], _portas_da_praca())
+		b.chama_vizinhos = false
 		for t in _gente(int(_regra_dobre["onda"])):
 			b.por(t, planta.praca["c"])
 		ondas.append(b)
@@ -420,6 +423,7 @@ func _socorrer(delta: float) -> void:
 		_socorro = 0.0
 		_socorros += 1
 		var b := _bando("%s_socorro_%d" % [planta.id, _socorros], planta.praca["c"], _portas_da_praca())
+		b.chama_vizinhos = false
 		b.por(s["tipo"], planta.praca["c"])
 		b.membros[0]["sem_premio"] = true
 		ondas.append(b)

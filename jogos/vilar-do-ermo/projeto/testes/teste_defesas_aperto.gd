@@ -105,7 +105,7 @@ func teste_caiu_a_mensageira_outra_tenta_e_para_no_limite() -> void:
 	await _fechar()
 
 
-func teste_a_ronda_recebe_os_de_tras_sem_passar_de_oito() -> void:
+func teste_a_ronda_recebe_os_de_tras_sem_passar_do_teto() -> void:
 	await _abrir()
 	var a_mais := int(Defesa.por_n(Dados.tabela("defesas")["aperto"]["campo"]["chegam_depois_por_n"], 0))
 	var b: Bando = j.encontros[0]["bando"]
@@ -120,7 +120,7 @@ func teste_a_ronda_recebe_os_de_tras_sem_passar_de_oito() -> void:
 		mais = maxi(mais, j.camponeses.size())
 		if i % 120 == 119 and not b.vivos.is_empty():
 			b.vivos[0].apanhar(99999, j.frade)
-	confere(mais <= 8, "%d em cena" % mais)
+	confere(mais <= j.teto_de_vivos() and mais > 8, "%d em cena" % mais)
 	await _fechar()
 
 

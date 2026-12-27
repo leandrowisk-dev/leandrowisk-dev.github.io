@@ -115,6 +115,10 @@ signal agarrou(alvo: Node3D)
 signal chefe_chegou(quem: Node3D)
 signal pediu_ajuda(quem: Node3D)
 signal grupo_percebeu(id: String)
+## Mais gente de um bando, junta, de outro lado.
+signal onda_entrou(id: String, onde: Vector3)
+## Ruído no mato: daqui a pouco sai gente dali.
+signal mato_mexeu(onde: Vector3)
 signal lamina_presa(onde: Vector3)
 signal golpe_na_lamina_presa(onde: Vector3)
 ## O golpe dele pegou alguém coberto pelos vizinhos, na linha fechada: vale menos.
@@ -127,6 +131,11 @@ signal ordem_anunciada(quem: Node3D, raio: float, segundos: float)
 signal ordem_dada(onde: Vector3, raio: float)
 signal nome_anunciado(quem: Node3D, raio: float, segundos: float)
 signal nome_soltou(onde: Vector3)
+## A Rezadeira começou a curar os seus; e curou estes.
+signal cura_anunciada(quem: Node3D, raio: float, segundos: float)
+signal curou(quem: Array[Node3D])
+## O Capataz caiu e os dele ficaram sem quem mande.
+signal bando_sem_mando(onde: Vector3)
 
 # a defesa de cada cidade
 ## Ela largou a luta e corre até o ferro da eira; parou de correr (caiu, desistiu ou chegou).

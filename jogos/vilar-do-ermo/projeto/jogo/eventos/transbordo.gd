@@ -18,6 +18,9 @@ var _devem := 0
 var _cacada: Bando
 var _calma := 0.0
 var _avisou_o_fim := false
+## A parte de um nome, e de um susto, que as quedas já juntaram.
+var _nomes_soltos := 0.0
+var _medo := 0.0
 
 
 func procurar() -> bool:
@@ -114,12 +117,17 @@ func tinge() -> float:
 
 # --- nomes, Espanto e quem vem ---
 
-func queda(onde: Vector3) -> bool:
+func queda(onde: Vector3, vale := 1.0) -> bool:
 	if fase != Fase.CORRE or not dentro(onde):
 		return false
-	_ganhar(int(regra["nomes_por_queda"]), onde)
-	if _cacada == null:
-		_assustar(int(regra["espanto"]["por_queda"]))
+	_nomes_soltos += float(regra["nomes_por_queda"]) * vale + 0.0001
+	_medo += float(regra["espanto"]["por_queda"]) * vale + 0.0001 if _cacada == null else 0.0
+	if _nomes_soltos >= 1.0:
+		_ganhar(int(_nomes_soltos), onde)
+		_nomes_soltos = fmod(_nomes_soltos, 1.0)
+	if _medo >= 1.0:
+		_assustar(int(_medo))
+		_medo = fmod(_medo, 1.0)
 	return true
 
 
@@ -173,10 +181,10 @@ func _vem_gente() -> void:
 		Eventos.evento_andou.emit(id, "cacada")
 	elif _devem > 0:
 		_devem -= 1
-		chamar(_tipos(int(regra["onda"])), de_m)
+		chamar(_tipos(int(regra["onda"])), de_m, int(regra["premio_de"][1]))
 		Eventos.evento_andou.emit(id, "onda")
 	else:
-		chamar(_tipos(sorte.randi_range(int(regra["gente"][0]), int(regra["gente"][1]))), de_m)
+		chamar(_tipos(sorte.randi_range(int(regra["gente"][0]), int(regra["gente"][1]))), de_m, int(regra["premio_de"][0]))
 
 
 func _foram_se(b: Bando) -> void:

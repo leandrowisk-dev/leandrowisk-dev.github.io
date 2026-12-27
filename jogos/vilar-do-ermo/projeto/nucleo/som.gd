@@ -4,7 +4,7 @@ extends Node
 
 const VOZES := 12
 ## Os que avisam de um perigo (bote, flecha, ordem, nome, linha, pedra): outro som nunca os corta a meio.
-const AVISOS: Array[String] = ["alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco"]
+const AVISOS: Array[String] = ["alerta", "arco", "reza", "grito_da_linha", "grito", "corno", "sino_rebate", "pedrisco", "mato"]
 const MUSICA := &"Musica"
 const EFEITOS := &"Efeitos"
 ## Quatro golpes fortes juntos passavam do máximo e distorciam. Igual nos dois, para a música e os efeitos ficarem como estavam entre si.

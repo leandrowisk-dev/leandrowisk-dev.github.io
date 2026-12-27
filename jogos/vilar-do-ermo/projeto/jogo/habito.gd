@@ -47,4 +47,5 @@ static func trocar(qual: String, quarteiroes: Array) -> void:
 			if not achou.is_empty():
 				for p: Array in achou.slice(0, int(r["por_quarteirao"])):
 					p[1]["tipo"] = r["troca_por"]
+					p[1]["responde"] = true
 				break

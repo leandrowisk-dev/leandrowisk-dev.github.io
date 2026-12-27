@@ -72,7 +72,7 @@ def pintura(m, uv):
     if m["ao"] is not None:
         c = c * (0.2 + 0.8 * pegar(m["ao"], uv))[:, None]
     if m["metal"] is not None:
-        c = c * (1 - METAL * pegar(m["metal"], uv))[:, None]
+        c = c * (1 - m.get("escurece", METAL) * pegar(m["metal"], uv))[:, None]
     return c
 
 
@@ -104,7 +104,7 @@ def pegar(im, uv):
 
 
 def amostrar(m, quantos=500_000):
-    """Pontos espalhados pela pele original, com cor e lado."""
+    """Pontos espalhados pela pele original, com cor, lado e triângulo."""
     r = np.random.default_rng(7)
     t = m["p"][m["i"]]
     area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
@@ -114,7 +114,38 @@ def amostrar(m, quantos=500_000):
     peso = np.stack([1 - a - b, a, b], 1)[..., None]
     p, n, uv = [(m[k][m["i"][q]] * peso).sum(1) for k in ("p", "n", "uv")]
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
-    return p, n, np.concatenate([pintura(m, uv), roupa(m, q, peso[..., 0], uv)[:, None]], 1)
+    return p, n, np.concatenate([pintura(m, uv), roupa(m, q, peso[..., 0], uv)[:, None]], 1), q
+
+
+def a_vista(p, n, vistas=96, malha_m=0.004, folga_m=0.0035):
+    """De quantos lados se vê cada ponto espalhado pela pele. Zero = está debaixo de outra camada de roupa ou de um elmo."""
+    k = np.arange(vistas) + 0.5
+    alto, volta = np.arccos(1 - 2 * k / vistas), np.pi * (1 + 5 ** 0.5) * k
+    conta = np.zeros(len(p), int)
+    for d in np.stack([np.cos(volta) * np.sin(alto), np.cos(alto), np.sin(volta) * np.sin(alto)], 1):
+        a = np.cross(d, [0.0, 1.0, 0.0] if abs(d[1]) < 0.9 else [1.0, 0.0, 0.0])
+        a /= np.linalg.norm(a)
+        x, y = p @ a, p @ np.cross(d, a)
+        x, y = ((x - x.min()) / malha_m).astype(int), ((y - y.min()) / malha_m).astype(int)
+        casa, fundo = x * (y.max() + 1) + y, p @ d
+        frente = np.full(casa.max() + 1, -np.inf)
+        np.maximum.at(frente, casa, fundo)
+        conta += (fundo > frente[casa] - folga_m) & (n @ d > 0.15)
+    return conta
+
+
+VISTO = 3  # lados de onde tem de se ver, para uma fresta entre pontos não contar
+
+
+def escondidos(bruto, quem, leve):
+    """Os triângulos que ninguém vê ficam de fora antes de reduzir: a camada de baixo furava a de cima. Guarda o centro de cada um."""
+    m = ler_glb(leve)
+    p, n, _, q = amostrar(m, 1_200_000)
+    visto = np.zeros(len(m["i"]), int)
+    np.maximum.at(visto, q, a_vista(p, n))
+    fora = m["p"][m["i"][visto < VISTO]].mean(1)
+    (bruto / f"{quem}_escondidos.json").write_text(json.dumps(fora.ravel().round(6).tolist()))
+    return len(fora), len(m["i"])
 
 
 def espalhar(uv, ind):
@@ -149,10 +180,12 @@ def guardar(im, cheio, onde):
     Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(onde)
 
 
-def cozer(bruto, quem, leve, pontos):
+def cozer(bruto, quem, leve, pontos, sem=(), metal=METAL):
     """`leve` = o .glb aprovado. `pontos` = ossos de que o jogo quer saber o lugar."""
-    m = ler_glb(leve)
-    sp, sn, sc = amostrar(m)
+    m = {**ler_glb(leve), "escurece": metal}
+    sp, sn, sc, _ = amostrar(m, 1_200_000)
+    fora = a_vista(sp, sn) >= VISTO  # a cor e a luz vêm só do que se vê
+    sp, sn, sc = sp[fora], sn[fora], sc[fora]
     arv = cKDTree(sp)
     f = json.loads((bruto / f"{quem}.json").read_text())
     p, uv, ind = np.array(f["p"], np.float64).reshape(-1, 3), np.array(f["uv"]).reshape(-1, 2), np.array(f["i"]).reshape(-1, 3)
@@ -193,7 +226,7 @@ def cozer(bruto, quem, leve, pontos):
     im[onde[:, 0], onde[:, 1]] = (sc[viz] * usa[..., None]).sum(1) / usa.sum(1)[:, None]
     cheio[onde[:, 0], onde[:, 1]] = True
     guardar(im, cheio, bruto / f"{quem}.png")
-    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos,
+    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, sem=list(sem),
         p=p.ravel().tolist(), n=n.ravel().round(4).tolist(), uv=uv.ravel().tolist(), i=ind.ravel().tolist(), o=o.ravel().tolist(), w=w.ravel().round(5).tolist())))
 
 
@@ -202,7 +235,7 @@ def ossos_da_pele(b):
     return [j["nodes"][k]["name"] for k in j["skins"][0]["joints"]]
 
 
-def a_mao(bruto, quem, leve, horda, pontos):
+def a_mao(bruto, quem, leve, horda, pontos, sem=()):
     """Só troca o sentido dos triângulos (a Godot gira ao contrário), põe os ossos na ordem do leve e junta a sombra das dobras à cor."""
     m = ler_glb(horda)
     do_leve = ossos_da_pele(leve)
@@ -213,6 +246,6 @@ def a_mao(bruto, quem, leve, horda, pontos):
     im[onde[:, 0], onde[:, 1]] = np.concatenate([pintura(m, uv), roupa(m, qual, pesos, uv)[:, None]], 1)
     cheio[onde[:, 0], onde[:, 1]] = True
     guardar(im, cheio, bruto / f"{quem}.png")
-    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, duas_faces=True,
+    (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, sem=list(sem), duas_faces=True,
         p=m["p"].ravel().tolist(), n=m["n"].ravel().tolist(), uv=m["uv"].ravel().tolist(), i=m["i"][:, [0, 2, 1]].ravel().tolist(),
         o=troca[m["o"]].ravel().tolist(), w=m["w"].ravel().tolist())))

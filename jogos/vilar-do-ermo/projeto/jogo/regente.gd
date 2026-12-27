@@ -83,14 +83,20 @@ func soltar(quem: Lutador) -> void:
 	Eventos.evento_pedido.emit(pedido)
 
 
-## Alguém da vila caiu em `onde`.
-func queda(onde: Vector3, chao_frio: bool) -> void:
-	if agora and agora.queda(onde) or chao_frio or not ligado():
+## O que as quedas de bando grande já juntaram e ainda não dá um ponto inteiro.
+var _troco := 0.0
+
+
+## Alguém da vila caiu em `onde`. `vale`: a parte que lhe toca do prêmio do bando.
+func queda(onde: Vector3, chao_frio: bool, vale := 1.0) -> void:
+	if agora and agora.queda(onde, vale) or chao_frio or not ligado():
 		return
 	var ficha := luta.comando_de(luta.heroi_perto(onde)).heroi
 	var cheia := int(_d["fome"]["cheia"])
 	if ficha.fome < cheia:
-		ficha.fome = mini(ficha.fome + int(_d["fome"]["por_queda"]), cheia)
+		_troco += float(_d["fome"]["por_queda"]) * vale + 0.0001
+		ficha.fome = mini(ficha.fome + int(_troco), cheia)
+		_troco = fmod(_troco, 1.0)
 		if ficha.fome == cheia and conheceu:
 			Eventos.fome_encheu.emit()
 

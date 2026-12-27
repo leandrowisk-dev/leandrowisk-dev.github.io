@@ -150,9 +150,9 @@ func teste_cartao_conta_todos() -> void:
 	await _abrir()
 	var c := _conquista(CASAL)
 	var antes: Dictionary = c.contar()
-	igual(antes["total"], 47, "defensores do Casal")
+	igual(antes["total"], 57, "defensores do Casal")
 	var faixa := j.noticias.faixa(antes["total"])
-	confere(faixa.x <= 47 and faixa.y >= 47, "a notícia mentiu: %s" % faixa)
+	confere(faixa.x <= 57 and faixa.y >= 57, "a notícia mentiu: %s" % faixa)
 	_ate_o_dobre(CASAL)
 	j.levar_para(c.praca())
 	_imortal()
@@ -161,7 +161,7 @@ func teste_cartao_conta_todos() -> void:
 	c.dobre = 1.05
 	await _passos(2)
 	igual(c.etapa, Conquista.Etapa.TOMADA, "etapa")
-	confere(c.cartao.begins_with("Eram 47. 8 estavam nas casas"), "cartão: %s" % c.cartao)
+	confere(c.cartao.begins_with("Eram 57. 8 estavam nas casas"), "cartão: %s" % c.cartao)
 	confere(c.cartao.ends_with("O ferro não tocou"), "cartão: %s" % c.cartao)
 	await _fechar()
 
@@ -551,7 +551,7 @@ func teste_toda_interrogacao_pode_ser_respondida() -> void:
 	await _abrir()
 	var n := j.noticias
 	igual(n.no_mapa(CASAL).filter(func(t: String) -> bool: return t.ends_with("?")).size(), 3, "perguntas no começo")
-	confere(n.contar("primeiro", Vector3.ZERO).contains("Casal do Souto tem entre 35 e 60"), "a primeira notícia não é do Casal")
+	confere(n.contar("primeiro", Vector3.ZERO).contains("Casal do Souto tem entre 45 e 70"), "a primeira notícia não é do Casal")
 	var ditas := 1
 	for i in 30:
 		if n.contar("encontro_%d" % (i % 6 + 1), Vector3.ZERO) != "":

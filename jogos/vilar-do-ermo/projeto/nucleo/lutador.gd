@@ -33,6 +33,8 @@ var raio := 0.3
 var nome := ""
 ## Quantos inimigos podem investir contra este ao mesmo tempo.
 var max_atacantes := 1
+## O golpe dele avisa no chão: poucos destes por vez (`Vez.grandes`).
+var golpe_grande := false
 ## Segundos que ainda fica preso no lugar por um golpe (pode bater, não anda).
 var agarrado := 0.0
 ## De quem ele é: o lacaio é de quem o ergueu. Vazio = de ninguém (os heróis e a vila).

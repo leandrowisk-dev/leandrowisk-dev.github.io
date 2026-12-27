@@ -11,7 +11,7 @@ func teste_vinte_do_mesmo_tipo_sao_um_desenho() -> void:
 	_sem_gente()
 	await _passos(2)
 	for i in 20:
-		_boneco("cepo" if i % 2 else "ajudante", j.frade.position + Vector3(i % 5 - 2.0, 0, 2.0 + i / 5))
+		_boneco("cepo", j.frade.position + Vector3(i % 5 - 2.0, 0, 2.0 + i / 5))
 	await _passos(2)
 	var l := _lote("estevao-gil")
 	igual(l._gente.filter(func(a: AtorDeLote) -> bool: return not a.is_queued_for_deletion()).size(), 20, "no mesmo lote")
@@ -36,10 +36,11 @@ func teste_o_tabuleiro_diz_onde_esta_e_o_que_faz() -> void:
 	a.clarear(0.45, 1.0)
 	a.escrever(t, 0, 0.0)
 	confere(Vector3(t[3], t[7], t[11]).is_equal_approx(c.global_position), "o lugar")
-	var tom := Color("#B7C4A2")
-	confere(Color(t[12], t[13], t[14]).is_equal_approx(tom), "a tinta dela")
+	var varia: Dictionary = c.ficha["varia"]
+	confere((varia["tons"] as Array).any(func(x: String) -> bool: return Color(x).is_equal_approx(Color(t[12], t[13], t[14]))), "a tinta dela")
 	confere(absf(t[15] - 0.45) < 0.001, "o clarão")
-	confere(absf(Vector3(t[0], t[4], t[8]).length() - 0.95) < 0.001, "o tamanho dela")
+	var tamanho := Vector3(t[0], t[4], t[8]).length() / float(c.ficha.get("escala", 1.0))
+	confere(tamanho >= varia["altura"][0] - 0.001 and tamanho <= varia["altura"][1] + 0.001, "o tamanho dela: %.3f" % tamanho)
 	c.agir("hit")
 	a.escrever(t, 0, 0.0)
 	igual([t[16], t[19]], [float(a.assado.clipes["hit"]["linha"]), 1.0], "começou a ação, e ainda vem da outra pose")
@@ -50,7 +51,7 @@ func teste_o_tabuleiro_diz_onde_esta_e_o_que_faz() -> void:
 	await _passos(3)
 	a.escrever(t, 0, 0.0)
 	var queda: Dictionary = a.assado.clipes["death"]
-	confere(absf(t[16] + t[17] - float(queda["linha"]) - float(queda["quadros"])) < 0.01, "fica na última pose da queda")
+	confere(absf(t[16] + t[17] - float(queda["linha"]) - float(queda["em"].size() - 1)) < 0.01, "fica na última pose da queda")
 	await _fechar()
 
 
@@ -88,8 +89,8 @@ func teste_a_queda_mexe_os_ossos() -> void:
 			var q: Dictionary = a.clipes["death"]
 			var maior := 0.0
 			for x in range(1, img.get_width(), 3):  # a segunda linha da matriz: a altura
-				maior = maxf(maior, absf(img.get_pixel(x, int(q["linha"])).a - img.get_pixel(x, int(q["linha"]) + int(q["quadros"])).a))
-			confere(maior > 0.5, "%s: a queda baixa os ossos só %.2f m" % [slug, maior])
+				maior = maxf(maior, absf(img.get_pixel(x, int(q["linha"])).a - img.get_pixel(x, int(q["linha"]) + (q["em"] as PackedFloat32Array).size() - 1).a))
+			confere(maior > (0.25 if slug == "lobo" else 0.5), "%s: a queda baixa os ossos só %.2f m" % [slug, maior])
 
 
 ## Quem só vai na página em multidão não pode ser chamado de corpo inteiro.

@@ -36,7 +36,7 @@ func pensar(quem: Lutador, delta: float) -> bool:
 		_andar(c, _ponto)
 		return true
 	var alvo := _alvo(c, r)
-	if alvo and c.pausa() <= 0.0 and c.partida.vez.pedir_fila(FILA, c, alvo):
+	if alvo and c.pausa() <= 0.0 and c.partida.vez.pedir_fila(FILA, c, alvo, c.partida.de_longe):
 		c.golpear(alvo)
 		return true
 	if _ponto == Vector3.INF or _procura <= 0.0 or c.pausa() > 0.0 and c.position.distance_to(_ponto) < 0.4 and _procura < 1.0:

@@ -102,9 +102,12 @@ func acabar(como: String) -> void:
 
 
 ## Gente que vem de `de_m` metros, já à procura dele.
-func chamar(tipos: Array[String], de_m: float) -> Bando:
+## `premio_de`: valem todos juntos o mesmo que tantos. 0 = cada um por si.
+func chamar(tipos: Array[String], de_m: float, premio_de := 0) -> Bando:
 	var b := Bando.vindo_de(luta, id, ele().position, mundo.conquistas(), tipos, de_m, sorte)
 	b.xp_vezes = xp_vezes()
+	if premio_de > 0:
+		b.repartir_o_premio(premio_de)
 	chamados.append(b)
 	b.despertar(true)
 	return b
@@ -181,7 +184,7 @@ func valer() -> void:
 
 
 ## Alguém caiu. Verdadeiro se a queda é do evento (e não enche a Fome).
-func queda(_onde: Vector3) -> bool:
+func queda(_onde: Vector3, _vale := 1.0) -> bool:
 	return false
 
 

@@ -31,7 +31,7 @@
       "nome": "Anta", "fatia": 2, "raio": 9, "atividade": "pesos", "dura_s": 60, "repete_s": 0,
       "lajes": 3, "raio_das_lajes": 6.0, "lacaios_por_laje": 1, "minimo_lacaios": 3, "abre_s": 1.5, "fecha_apos_soltar_s": 3.0,
       "tampa_abre_por_dentro": true, "pegar_s": 1.5,
-      "guarda": {"tipo": "ceifa", "grupo": [3, 4], "vem_de_m": 16, "quando": "ao_abrir", "alvo_preferido": "lacaio_na_laje"},
+      "guarda": {"so_tipos": ["restolha", "corredeira", "vizinha"], "grupo": [3, 4], "vem_de_m": 16, "quando": "ao_abrir", "alvo_preferido": "lacaio_na_laje"},
       "premio": {"item": 1, "raridade_minima": "raro"},
       "frio": {"minimo_lacaios": 2, "lajes": 2}
     },

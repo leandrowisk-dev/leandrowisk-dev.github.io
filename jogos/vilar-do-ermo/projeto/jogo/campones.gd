@@ -32,6 +32,11 @@ var _olhar := 0.0
 var _distancia_cerco := 3.5
 var _cerco: Array = []
 var _fugindo := false
+## A roda em que espera a vez quando há muita gente (`Horda`). 0 = a distância do tipo dele.
+var anel := 0.0
+## Quem ele procura agora: escolher outra vez a cada passo, com quarenta, é o que mais custa.
+var _alvo_visto: Lutador
+var _procura := 0.0
 var _destino := Vector3.ZERO
 var _alvo_golpe: Lutador
 ## O que este tipo faz do próprio jeito. Nulo = luta como todos.
@@ -61,7 +66,6 @@ var pausa_vezes := 1.0
 ## Ordem do Capataz: por quanto tempo ainda vale e quanto encurta a pausa.
 var _mandado := 0.0
 var _mandado_pausa := 1.0
-var _especial := 0.0
 var _volta := 0.0
 var _volta_ponto := Vector3.ZERO
 ## Lugar na linha: enquanto tem, volta para ele, não persegue nem recua. Quem manda golpear é a `Linha`.
@@ -124,11 +128,9 @@ static func novo(da_partida: Palco, o_tipo: String, onde: Vector3, f := 0) -> Ca
 	c.cone = float(c.ficha["cone"])
 	c.ritmo_ataque = float(c.ficha["ritmo_ataque"])
 	c._cerco = c.ficha.get("cerco_distancia", c._medo["cerco_distancia"])
-	if c.ficha.has("fica_a"):
-		c._cerco = [float(c.ficha["fica_a"]) - 0.5, float(c.ficha["fica_a"]) + 0.5]
+	c.golpe_grande = c.ficha.get("aviso", false)
 	c._distancia_cerco = da_partida.sorte.randf_range(c._cerco[0], c._cerco[1])
 	c._olhar = c._sortear("olhar_vizinho_cada_s")
-	c._especial = da_partida.sorte.randf_range(1.0, 4.0)
 	c.jeito = Jeito.de(c.ficha)
 	if c.ficha.get("investe", false):
 		c.investida = Jeito.de({"jeito": "investida"})
@@ -255,12 +257,24 @@ func _ready() -> void:
 	ator.scale = Vector3.ONE * float(ficha.get("escala", 1.0))
 	if ator is AtorDeLote:
 		Lote.por(get_parent(), ator as AtorDeLote)
-	if ficha.has("tom"):
-		var tom := Color(String(ficha["tom"]))
+	if ficha.has("tom") or ficha.has("varia"):
+		var tom := _tom_dele()
 		if ator is AtorDeLote:
 			(ator as AtorDeLote).tingir(tom)
 		else:
 			partida.tingir(ator.malhas[0], tipo, tom)
+
+
+## A tinta do tipo; e, em quem aparece aos montes, uma das roupas dele e um nada de altura, para não haver dois iguais lado a lado.
+func _tom_dele() -> Color:
+	var tom := Color(String(ficha.get("tom", "#FFFFFF")))
+	if ficha.has("varia") and ator is AtorDeLote:
+		var n := absi(hash([tipo, get_instance_id()]))
+		var tons: Array = ficha["varia"]["tons"]
+		tom *= Color(String(tons[n % tons.size()]))
+		var a: Array = ficha["varia"]["altura"]
+		ator.scale *= lerpf(a[0], a[1], (n / 7 % 100) / 99.0)
+	return tom
 
 
 func acordado() -> bool:
@@ -349,7 +363,7 @@ func _guardar(_delta: float) -> void:
 	olhar_para(vaga_olha)
 	if jeito and jeito.na_vaga(self):
 		return
-	if jeito == null and vaga_se_defende and _pausa <= 0.0:
+	if vaga_se_defende and _pausa <= 0.0:
 		var alvo := _escolher_alvo()
 		if alvo and distancia(alvo) <= float(ficha["distancia_para_golpear"]) + 0.2 and partida.vez.pedir(self, alvo):
 			golpear(alvo)
@@ -486,6 +500,32 @@ func parar() -> void:
 	ator.soltar()
 
 
+## O Capataz deles caiu: param e olham, e a ordem dele acaba.
+func perder_o_mando(onde: Vector3, segundos: float) -> void:
+	_mandado = 0.0
+	if ficha.get("chefe", false) or not vivo() or parado or estado not in [Estado.CERCA, Estado.CHEGA, Estado.HESITA, Estado.AVANCA, Estado.OLHA, Estado.RECUA]:
+		return
+	partida.vez.soltar(self)
+	olhar_para(onde)
+	estado = Estado.ESPANTO
+	_t = segundos
+
+
+## O Capataz apontou: este vai já, sem esperar o descanso nem hesitar.
+func ir_ja() -> void:
+	_pausa = 0.0
+
+
+## Dá a ordem: o gesto da ficha, que vale a meio.
+func mandar() -> void:
+	var o: Dictionary = ficha["ordem"]
+	partida.vez.soltar(self)
+	estado = Estado.ORDENA
+	olhar_para(partida.heroi_perto(position).global_position)
+	agir(o["anim"], 1.0, INF, {"ordem": float(o["vale_anim_s"])})
+	Eventos.ordem_anunciada.emit(self, float(o["raio"]), float(o["vale_anim_s"]))
+
+
 func morrer() -> void:
 	partida.vez.soltar(self)
 	estava_ao_cair = como_esta()
@@ -495,6 +535,8 @@ func morrer() -> void:
 	super()
 	caiu.emit(self)
 	partida.queda_na_vila(self)
+	if jeito:  # depois do susto dos vizinhos: quem perde o mando para, em vez de recuar
+		jeito.caiu(self)
 
 
 func apanhar(quanto: int, de: Lutador, elemento := "", com := "") -> bool:
@@ -801,7 +843,6 @@ func _decidir(delta: float) -> void:
 	_sem_susto -= delta
 	_sem_recuo -= delta
 	_mandado -= delta
-	_especial -= delta
 	_de_costas -= delta
 	if investida and investida.pensar(self, delta):
 		if estado == Estado.INVESTE:
@@ -876,7 +917,7 @@ func _chamar() -> void:
 	estado = Estado.CHAMA
 	partida.vez.soltar(self)
 	olhar_para(partida.heroi_perto(position).global_position)
-	agir("alert")
+	agir(ficha.get("chama_anim", "alert"))
 	Eventos.pediu_ajuda.emit(self)
 	partida.chamar_reforco(self)
 
@@ -885,31 +926,30 @@ func _esperar_a_vez(delta: float) -> void:
 	if _vai_chamar:
 		_chamar()
 		return
-	if _usar_o_seu():
-		return
 	if jeito and jeito.pensar(self, delta):
 		return
-	var alvo := _escolher_alvo()
+	var alvo := _quem_procura(delta)
 	if alvo == null:
 		return
-	# quem chama pelo nome fica atrás enquanto houver morto para soltar
-	var de_longe := ficha.has("fica_a") and not partida.lacaios.is_empty()
-	if not de_longe and _pausa <= 0.0 and partida.vez.pedir(self, alvo):
+	if _pausa <= 0.0 and partida.vez.pedir(self, alvo):
 		estado = Estado.CHEGA
 		_comecar_volta(alvo)
 		_t = float(_medo["desistir_s"])
 		return
 	var d := distancia(alvo)
+	var folga := float(Dados.tabela("horda")["cerco"]["folga_m"])
+	var perto := anel - folga if anel > 0.0 else float(_cerco[0])
+	var longe := anel + folga if anel > 0.0 else float(_cerco[1])
 	if _fugindo:
-		_fugindo = d < _distancia_cerco
-	elif d < float(_cerco[0]) - 0.3:
+		_fugindo = d < (anel if anel > 0.0 else _distancia_cerco)
+	elif d < perto - 0.3:
 		_fugindo = true
 	if _fugindo:
 		andar_ate(position + para_longe(alvo.global_position))
 		return
-	if d > float(_cerco[1]) + 0.2:
+	if d > longe + 0.2:
 		andar_ate(alvo.global_position)
-		if d < 6.0:
+		if d < 6.0 and anel == 0.0:  # numa horda ninguém vem devagar
 			direcao *= 0.6
 		return
 	_olhar -= delta
@@ -919,34 +959,6 @@ func _esperar_a_vez(delta: float) -> void:
 		_olhar_vizinho()
 	else:
 		olhar_para(alvo.global_position)
-
-
-## Ordem do Capataz e chamado da Rezadeira: animação longa, com hora para interromper.
-func _usar_o_seu() -> bool:
-	if _especial > 0.0:
-		return false
-	if ficha.has("ordem"):
-		var o: Dictionary = ficha["ordem"]
-		var ouvem := partida.camponeses.filter(func(c: Campones) -> bool: return c != self and c.na_luta() and distancia(c) <= float(o["raio"]))
-		if ouvem.size() < 2 or distancia(partida.heroi_perto(position)) > float(o["raio"]) + 2.0:
-			return false
-		_especial = float(o["recarga_s"])
-		estado = Estado.ORDENA
-		olhar_para(partida.heroi_perto(position).global_position)
-		agir("alert")
-		Eventos.ordem_anunciada.emit(self, float(o["raio"]), ator.duracao)
-		return true
-	if ficha.has("chamar_pelo_nome"):
-		var n: Dictionary = ficha["chamar_pelo_nome"]
-		for l in partida.lacaios:
-			if alvejavel(l) and distancia(l) <= float(n["raio"]):
-				_especial = float(n["recarga_s"])
-				estado = Estado.NOMEIA
-				olhar_para(l.global_position)
-				agir("alert")
-				Eventos.nome_anunciado.emit(self, float(n["raio"]), ator.duracao)
-				return true
-	return false
 
 
 ## A Corredeira não vem de frente: rodeia o exército e chega por trás do Venâncio.
@@ -1024,7 +1036,9 @@ func golpear(alvo: Lutador) -> void:
 
 
 func _ao_marco(nome_do_marco: String) -> void:
-	if jeito:
+	if nome_do_marco == "ordem":
+		partida.ordenar(self, ficha["ordem"])
+	elif jeito:
 		jeito.marco(self, nome_do_marco)
 
 
@@ -1110,23 +1124,19 @@ func _golpe_no_ponto() -> void:
 
 
 func _ao_terminar(acao: String) -> void:
+	if jeito and vivo() and jeito.terminou(self, acao):
+		return
 	if acao == "attack":
 		partida.vez.soltar(self)
 		_pausa = _sortear_de(ficha["pausa_entre_golpes_s"]) * pausa_vezes * (_mandado_pausa if _mandado > 0.0 else 1.0)
 	elif acao == "death":
 		partida.virar_corpo(self)
 		return
-	elif acao == "alert":
+	elif estado == Estado.BATE or estado in [Estado.AVISA, Estado.CHAMA, Estado.ORDENA, Estado.NOMEIA] and acao != "hit":
 		if estado == Estado.AVISA:
 			terminou_o_aviso.emit()
-		if estado == Estado.ORDENA:
-			partida.ordenar(self, ficha["ordem"])
-		elif estado == Estado.NOMEIA:
-			partida.chamar_pelo_nome(self, ficha["chamar_pelo_nome"])
-		elif estado == Estado.BATE:
+		if estado == Estado.BATE:
 			bateu_no_ferro.emit()
-		if estado not in [Estado.AVISA, Estado.CHAMA, Estado.ORDENA, Estado.NOMEIA, Estado.BATE]:
-			return
 		_cercar()
 		return
 	if parado or acao not in ["attack", "hit"]:
@@ -1145,6 +1155,14 @@ func _recuar() -> void:
 	_destino = position + para_longe(partida.heroi_perto(position).global_position) * d
 	estado = Estado.RECUA
 	_t = d / velocidade + 0.15
+
+
+func _quem_procura(delta: float) -> Lutador:
+	_procura -= delta
+	if _procura <= 0.0 or not alvejavel(_alvo_visto) or provocado > 0.0:
+		_procura = float(Dados.tabela("horda")["vez"]["procura_a_cada_s"])
+		_alvo_visto = _escolher_alvo()
+	return _alvo_visto
 
 
 func _escolher_alvo() -> Lutador:

@@ -376,7 +376,7 @@ def _copiar(tarefa: tuple[Fonte, str, pathlib.Path, dict]) -> bool:
     return True
 
 
-def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
+def preparar(slug: str, opcoes: dict, ja: dict | None = None) -> tuple[dict, list]:
     pasta = Fonte(slug, opcoes)
     if not pasta.nomes:
         raise SystemExit(f"personagem não existe: {slug}" + (f" no commit {pasta.commit[:9]}" if pasta.commit else ""))
@@ -458,7 +458,7 @@ def preparar(slug: str, opcoes: dict) -> tuple[dict, list]:
         ficha.setdefault("imagens", {})[imagem] = f"res://elenco/{no_jogo(achada)}"
         copias.append(achada)
     faltou = [r for r, k in [("velocidade de andar", "andar_ms"), ("velocidade de correr", "correr_ms")] if k not in ficha]
-    faltou += [] if "attack" in ficha["impactos"] else ["tempo do golpe"]
+    faltou += [] if "attack" in {**ficha["impactos"], **(ja or {}).get("impactos", {})} else ["tempo do golpe"]
     for f in [] if opcoes.get("parado") else faltou:
         print(f"[elenco] AVISO {slug}: não achei {f} no animacao.md; preencha em dados/elenco.json")
     return ficha, [(pasta, nome, no_jogo(nome), {**opcoes, "_corpo": origem, "_pinturas": pinturas}) for nome in copias]
@@ -471,7 +471,7 @@ def sincronizar(jogo: str, novos: dict[str, dict] | None = None) -> int:
     pedidos = {**{s: f["opcoes"] for s, f in elenco.items()}, **(novos or {})}
     tarefas = []
     for slug, opcoes in pedidos.items():
-        ficha, t = preparar(slug, opcoes)
+        ficha, t = preparar(slug, opcoes, elenco.get(slug))
         # o que foi ajustado à mão no jogo vale; o personagem só completa o que falta
         antiga = {} if slug in (novos or {}) else elenco.get(slug, {})
         ficha["impactos"] = {**ficha["impactos"], **antiga.get("impactos", {})}

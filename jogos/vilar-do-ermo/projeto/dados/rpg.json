@@ -85,36 +85,39 @@
     "restolha": {"base": "restolha", "fatia": 2, "xp": 6, "desde_forca": 0, "elite": false},
     "ajudante": {"base": "ajudante", "fatia": 2, "xp": 4, "desde_forca": 0, "elite": false},
     "vizinha": {"base": "vizinha", "fatia": 2, "xp": 2, "desde_forca": 0, "elite": false},
+    "lobo": {"base": "lobo", "fatia": 2, "xp": 5, "desde_forca": 0, "elite": false},
     "domingos": {"base": "domingos", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "desde_forca": 1},
     "vara": {"base": "vara", "fatia": 2, "xp": 12, "desde_forca": 1, "elite": false},
     "garca": {"base": "garca", "fatia": 2, "xp": 12, "desde_forca": 2, "elite": false},
     "fornada": {"base": "fornada", "fatia": 2, "xp": 16, "desde_forca": 1, "elite": false},
     "miliciano": {
-      "base": "cepo", "nome": "Miliciano", "fatia": 2, "xp": 14, "desde_forca": 2, "elite": false,
-      "vida_vezes": 1.25, "dano_vezes": 1.1, "ritmo_ataque": 0.95, "escala": 1.03, "tom": "#9DA6B4",
+      "base": "cepo", "slug": "garcia-barreiro", "nome": "Miliciano", "varia": {"tons": ["#FFFFFF", "#C2C9D6"], "altura": [0.96, 1.05]}, "fatia": 2, "xp": 14, "desde_forca": 2, "elite": false,
+      "vida_vezes": 1.25, "dano_vezes": 1.1, "ritmo_ataque": 0.95, "escala": 1.03, "descoberto_anim_s": [0.72, 1.25], "prende": false,
       "recua": false, "hesita_vezes": 0.0, "alvo_preferido": "lacaio", "procura_lacaio_a": 7.0
     },
     "corredeira": {
-      "base": "restolha", "nome": "Corredeira", "fatia": 2, "xp": 8, "desde_forca": 2, "elite": false,
-      "vida_vezes": 0.8, "dano_vezes": 1.4, "velocidade_vezes": 1.2, "escala": 0.96, "tom": "#D9A28A",
+      "base": "restolha", "slug": "marinha-carreira", "nome": "Corredeira", "varia": {"tons": ["#FFFFFF", "#E0B8A4", "#BFCBB0"], "altura": [0.96, 1.05]}, "fatia": 2, "xp": 8, "desde_forca": 2, "elite": false,
+      "vida_vezes": 0.8, "dano_vezes": 1.4, "velocidade_vezes": 1.2, "trava_mira_anim_s": 0.35,
       "alvo_preferido": "venancio", "da_a_volta": 4.0
     },
     "rezadeira": {
-      "base": "restolha", "nome": "Rezadeira", "fatia": 2, "xp": 12, "desde_forca": 4, "elite": false, "maximo_por_grupo": 1,
-      "vida_vezes": 1.0, "dano_vezes": 1.0, "escala": 1.0, "tom": "#8C86A8",
-      "fica_a": 6.0,
-      "chamar_pelo_nome": {"animacao": "alert", "dura_anim_s": 2.47, "raio": 7.0, "solta_lacaios": 1, "recarga_s": 12.0, "interrompe": "qualquer_dano"}
+      "base": "restolha", "slug": "dordia-salgueiro", "nome": "Rezadeira", "jeito": "rezadeira", "fatia": 2, "xp": 12, "desde_forca": 2, "elite": false, "maximo_por_grupo": 1,
+      "alcance": 1.0, "distancia_para_golpear": 0.85, "velocidade": 2.4, "recua": false, "hesitar_s": [0.1, 0.4],
+      "chamar_pelo_nome": {"raio": 7.0, "solta_lacaios": 1, "recarga_s": 12.0},
+      "curar": {"raio": 6.5, "parte": 0.35, "ferido_abaixo_de": 0.7, "quantos": 4, "recarga_s": 9.0},
+      "reza": {"_leia": "atras_de_m = fica a isto do heroi, com os escudos no meio; solta = segundo de call_end em que vale", "atras_de_m": [5.5, 7.5], "foge_de_m": 2.4, "ritmo": 0.75, "solta_anim_s": 0.3}
     },
     "capataz": {
-      "base": "cepo", "nome": "o Capataz", "fatia": 2, "xp": 30, "desde_forca": 1, "elite": true, "maximo_por_grupo": 1,
-      "vida_vezes": 2.0, "dano_vezes": 1.15, "escala": 1.06, "tom": "#B98A5A", "recua": false,
-      "ordem": {"animacao": "alert", "dura_anim_s": 1.97, "raio": 8.0, "vale_s": 6.0, "pausa_vezes": 0.6, "tira_hesitacao": true, "tira_recuo": true, "recarga_s": 14.0, "interrompe": "tropeco"}
+      "base": "cepo", "slug": "soeiro-nogueira", "nome": "o Capataz", "jeito": "capataz", "fatia": 2, "xp": 30, "desde_forca": 1, "elite": true, "maximo_por_grupo": 1,
+      "vida_vezes": 2.0, "dano_vezes": 1.15, "escala": 1.06, "recua": false, "descoberto_anim_s": [0.72, 1.2], "prende": false,
+      "ordem": {"_leia": "anim = o gesto; vale_anim_s = quando a ordem sai; manda = quantos correm logo para o golpe, por cima da vez de cada um", "anim": "order", "vale_anim_s": 1.17, "raio": 8.0, "vale_s": 6.0, "pausa_vezes": 0.6, "manda": 3, "recarga_s": 14.0},
+      "comando": {"_leia": "manda de tras enquanto restam `com_gente` de pe a volta; se cai, os que o ouviam param `susto_s`", "com_gente": 3, "atras_de_m": [4.0, 5.5], "susto_s": 1.2}
     },
     "caseira": {
-      "base": "restolha", "nome": "a Caseira", "fatia": 2, "xp": 60, "elite": true, "chefe": true,
-      "vida_vezes": 5.0, "dano_vezes": 1.5, "escala": 1.05, "tom": "#E0C27A", "recua": false, "tropeca_no_ataque": false, "imunidade_tropeco_s": 3.0,
+      "base": "restolha", "slug": "senhorinha-fagundes", "nome": "a Caseira", "fatia": 2, "xp": 60, "elite": true, "chefe": true,
+      "vida_vezes": 5.0, "dano_vezes": 1.5, "escala": 1.05, "recua": false, "tropeca_no_ataque": false, "imunidade_tropeco_s": 3.0,
       "varre": true, "aviso": true, "alcance": 1.9, "cone": 0.4, "ritmo_ataque": 0.8,
-      "chama_grupo_com_vida": [0.5]
+      "chama_anim": "call_group", "chama_grupo_com_vida": [0.5]
     },
     "estevao": {
       "base": "cepo", "nome": "o Cepo", "fatia": 2, "xp": 100, "elite": true, "chefe": true, "investe": true,
@@ -131,19 +134,19 @@
       "vida_vezes": 0.4, "dano_vezes": 0.85, "chama_grupo_com_vida": []
     },
     "almotace": {
-      "base": "cepo", "nome": "o Almotacé", "fatia": 2, "xp": 160, "elite": true, "chefe": true, "investe": true,
-      "vida_vezes": 5.5, "dano_vezes": 1.55, "ritmo_ataque": 0.9, "escala": 1.08, "tom": "#A8606A", "recua": false, "imunidade_tropeco_s": 4.0,
+      "base": "cepo", "slug": "egas-lamoso", "nome": "o Almotacé", "jeito": "capataz", "fatia": 2, "xp": 160, "elite": true, "chefe": true, "investe": true,
+      "vida_vezes": 5.5, "dano_vezes": 1.55, "ritmo_ataque": 0.9, "escala": 1.08, "descoberto_anim_s": [0.7, 1.25], "prende": false, "chama_anim": "call_group", "recua": false, "imunidade_tropeco_s": 4.0,
       "junto": {"tipo": "cravo", "ao_cair_um": {"o_outro_ritmo_vezes": 1.15, "pausa_vezes": 0.6}},
-      "ordem": {"animacao": "alert", "dura_anim_s": 1.97, "raio": 10.0, "vale_s": 8.0, "pausa_vezes": 0.6, "tira_hesitacao": true, "tira_recuo": true, "recarga_s": 16.0, "interrompe": "tropeco"},
+      "ordem": {"anim": "order", "vale_anim_s": 1.1, "raio": 10.0, "vale_s": 8.0, "pausa_vezes": 0.6, "manda": 4, "recarga_s": 16.0},
       "chama_grupo_com_vida": [0.66, 0.33]
     }
   },
   "composicao_por_forca": {
     "_conta": "pesos do sorteio; usar a ultima linha cuja forca nao passe da F do lugar",
-    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [8, 8, 8], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
+    "_por_grupo": {"pesados": ["cepo", "miliciano"], "um_pesado_a_cada": 4, "no_maximo_um": ["rezadeira", "vara", "garca", "fornada"], "especiais": ["vara", "garca", "fornada"], "um_especial_a_cada": 4, "dao_lugar": ["cepo", "ajudante", "restolha", "vizinha", "corredeira"], "fora_da_guarda_do_chefe": ["fornada"], "enxame": {"_leia": "depois de montado, o grupo cresce com gente fraca ate ate_por_n (n = conquistas), contando os que esperam nas casas. A linha e a emboscada nao crescem. Os comuns dividem entre todos o premio que ja davam: mais gente, a mesma experiencia e o mesmo ouro. entre_eles_m = folga entre os parados", "ligada": true, "ate_por_n": [10, 12, 14], "tipos": {"vizinha": 70, "restolha": 30}, "entre_eles_m": 0.95}},
     "0": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16},
     "1": {"vizinha": 32, "ajudante": 30, "restolha": 22, "cepo": 16, "vara": 6, "fornada": 4},
-    "2": {"vizinha": 20, "ajudante": 26, "restolha": 20, "cepo": 16, "miliciano": 8, "corredeira": 10, "vara": 9, "garca": 9, "fornada": 7},
+    "2": {"vizinha": 20, "ajudante": 26, "restolha": 20, "cepo": 16, "miliciano": 8, "corredeira": 10, "rezadeira": 5, "vara": 9, "garca": 9, "fornada": 7},
     "4": {"vizinha": 12, "ajudante": 22, "restolha": 18, "cepo": 14, "miliciano": 14, "corredeira": 12, "rezadeira": 8, "vara": 10, "garca": 11, "fornada": 9},
     "7": {"vizinha": 6, "ajudante": 18, "restolha": 18, "cepo": 14, "miliciano": 20, "corredeira": 14, "rezadeira": 10, "vara": 11, "garca": 12, "fornada": 10}
   }

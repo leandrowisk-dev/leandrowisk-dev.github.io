@@ -286,6 +286,29 @@ var _em_prova: Campones:
 		_em_prova_ref = weakref(c)
 
 
+## A horda a sério, no campo: ele chega ao posto `posto`, com este teto, e acordam tantos bandos dos que estão mais perto.
+func horda(posto: String, teto: int, bandos: int) -> void:
+	esvaziar()
+	j.horda.ritmo.por_teto(teto)
+	var todos: Array[Bando] = []
+	for e in j.encontros:
+		todos.append(e["bando"])
+	var qual: Bando = todos.filter(func(b: Bando) -> bool: return b.id == posto)[0]
+	todos.sort_custom(func(a: Bando, b: Bando) -> bool: return a.posto.distance_to(qual.posto) < b.posto.distance_to(qual.posto))
+	j.levar_para(j.terreno.limitar(qual.posto, qual.posto + Vector3(0.5, 0, 6.5), 0.4))
+	j.frade.vida = j.frade.vida_maxima
+	(j.frade as Frade).protegido = true  # a foto é da horda, não da morte dele
+	for b in todos.slice(0, bandos):
+		b.despertar(true)
+
+
+## Põe o mundo `n` conquistas adiante, para virem os tipos que só aparecem depois.
+func com_conquistas(n: int) -> void:
+	for id: String in ["casal_do_souto", "vilar_do_ermo"].slice(0, n):
+		if not j.mundo.tomado(id):
+			tomada(id)
+
+
 func inimigo_novo(tipo: String, m: float) -> void:
 	if _em_prova:
 		j.camponeses.erase(_em_prova)

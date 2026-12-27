@@ -5,6 +5,7 @@ extends Node3D
 const COR := Color(0.2, 0.95, 0.68)
 
 static var _tinta: StandardMaterial3D
+static var _quantos := 0
 var _largo := false
 var _forca := 0.0
 var _relogio := 0.0
@@ -14,6 +15,14 @@ static func criar(largo: bool) -> AnelDoCorpo:
 	var a := AnelDoCorpo.new()
 	a._largo = largo
 	return a
+
+
+func _enter_tree() -> void:
+	_quantos += 1
+
+
+func _exit_tree() -> void:
+	_quantos -= 1
 
 
 func _ready() -> void:
@@ -32,8 +41,9 @@ static func _cor(a: AnelDoCorpo) -> Color:
 	return Color(1, 1, 1, a._forca * (0.9 + 0.1 * sin(a._relogio * 4.0)))
 
 
+## Com o chão cheio só o da mira se destaca: os outros baixam, para não virar um tapete de rodas.
 func mostrar(mirado: bool, piscando: bool, resta: float) -> void:
-	_forca = 1.0 if mirado else 0.38
+	_forca = 1.0 if mirado else clampf(0.38 * 6.0 / maxi(_quantos, 1), 0.15, 0.38)
 	if piscando:
 		_forca *= 0.25 + 0.75 * float(fmod(resta, 0.5) > 0.22)
 

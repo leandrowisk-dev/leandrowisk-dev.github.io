@@ -59,6 +59,8 @@ var _emprestados_salvos := 0
 var _elites_salvos := 0
 var noticias: Noticias
 var regente: Regente
+var horda: Horda
+var _ultimo_quadro := 0
 var sinais: SinaisDaDefesa
 var luzes: SinaisDosLugares
 var cores: CoresDoEvento
@@ -105,6 +107,8 @@ func preparar(com: Dictionary) -> void:
 			terreno.fechar(t["id"])
 	noticias = Noticias.new(conquistas, mundo)
 	regente = Regente.new(self, mundo)
+	horda = Horda.new(self, mundo)
+	horda.a_medir = com_cenario
 	regente.premiou.connect(_premiar_do_evento)
 	regente.escolhe_encaixe.connect(_dar_encaixe)
 	regente.ganhou_xp.connect(_xp_do_evento)
@@ -225,18 +229,18 @@ func _novo_encontro(e: Dictionary) -> Bando:
 	var n := mundo.conquistas()
 	var aperto := Defesa.aperto("campo")
 	var b := Bando.novo(self, d["id"], d["c"], n + int(Defesa.por_n(aperto["forca_mais_por_n"], n)))
-	var membros: Array = d["membros"]
-	var tipos := Bando.compor(sorte, membros.size(), b.forca, e["tipo"].get("capataz", false), e["tipo"].get("so_tipos", []))
-	for i in membros.size():
-		b.por(tipos[i], membros[i]["c"])
-	# a ronda não anda só: os de trás ouvem a luta e chegam enquanto ela dura
-	for t in Bando.compor(sorte, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false, e["tipo"].get("so_tipos", [])):
+	var s := RandomNumberGenerator.new()
+	s.seed = hash([d["id"], b.forca, regiao.semente])  # sorteio próprio: o mesmo posto tem a mesma gente enquanto a força não muda
+	var receitas: Dictionary = Dados.tabela("horda")["receitas"]
+	b.formar(Bando.de_receita(receitas[e["tipo"].get("receita", Bando.sortear_receita(s, b.forca, regiao.paisagem_em(d["c"])))], s, b.forca), s)
+	# não estão sós: os de trás ouvem a luta e chegam enquanto ela dura
+	for t in Bando.compor(s, int(Defesa.por_n(aperto["chegam_depois_por_n"], n)), b.forca, false):
 		b.por(t, d["c"], true)
+	b.repartir_o_premio(int(Dados.tabela("horda")["campo"]["premio_de"]))
 	b.entram_com = int(aperto["entram_com"])
 	b.rota = d["rota"]
-	b.acorda_a = float(_m["encontros"]["acorda_a_m"])
+	b.acorda_a = float(Dados.tabela("horda")["campo"]["acorda_a_m"])
 	b.vencido.connect(_encontro_vencido)
-	b.engrossar(n)
 	return b
 
 
@@ -260,6 +264,7 @@ func _physics_process(delta: float) -> void:
 		sem_luta += delta
 	if heroi.provando != "" and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) == "":
 		heroi.provar("")  # longe do marco a prova acaba
+	horda.passo(frade, delta, sem_luta, _todos_os_bandos, _pode_vir_do_mato())
 	cortejo.andar(frade.position)
 	mundo.andar(frade.position)
 	corrupcao.passo(delta)
@@ -297,6 +302,35 @@ func _physics_process(delta: float) -> void:
 	if no_chao_frio:
 		for l: Lacaio in lacaios:
 			l.curar(delta * float(_m["corrupcao"]["chao_frio"]["lacaio_cura_por_s"]))
+
+
+## Só o tempo do relógio entre desenhos diz se o aparelho aguenta.
+func _process(_delta: float) -> void:
+	var agora := Time.get_ticks_usec()
+	if _ultimo_quadro > 0:
+		horda.quadro(agora - _ultimo_quadro)
+	_ultimo_quadro = agora
+
+
+func teto_de_vivos() -> int:
+	return horda.teto(em_atividade())
+
+
+## Num evento ou numa atividade a andar cabe o pico.
+func em_atividade() -> bool:
+	if em_paz:
+		return false
+	var a := atividades.aqui()
+	return regente.agora != null and regente.agora.dentro(frade.position) or a != null and a.estado == Atividade.Estado.ANDANDO
+
+
+## Está a andar pelo campo, fora de tudo o que já tem a sua gente?
+func _pode_vir_do_mato() -> bool:
+	if em_paz or not comecou or _apos_morte or not despojos.pendente.is_empty() or regente.agora != null or atividades.aqui() != null:
+		return false
+	var c := Vector2(frade.position.x, frade.position.z)
+	return regiao.uso_em(c) in [Regiao.Uso.NADA, Regiao.Uso.LAVOURA] and c.distance_to(regiao.inicio) > float(Dados.tabela("horda")["mato"]["longe_da_base_m"]) \
+		and regiao.lugar_em(c) == null and marco_perto(frade.position, float(_rpg["exercito"]["ossario"]["alcance"])) == ""
 
 
 func _sentir_o_chao(c: Vector2) -> void:
@@ -351,7 +385,7 @@ func queda_na_vila(c: Lutador) -> void:
 	super(c)
 	despojos.queda(c as Campones)
 	if not (c as Campones).sem_premio and not em_paz and comecou:
-		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)))
+		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)), (c as Campones).premio_vezes)
 
 
 func chamar_reforco(quem: Lutador) -> void:
@@ -886,6 +920,7 @@ func _chegar(id: String) -> void:
 func levar_para(onde: Vector3) -> void:
 	despojos.recolher_o_chao()
 	meu.apagar_o_chao()
+	horda.esquecer()
 	for b in _todos_os_bandos():
 		if b.fase in [Bando.Fase.DORMINDO, Bando.Fase.ACORDADO] and b.posto.distance_to(onde) > 24.0:
 			b.dormir_de_novo()
@@ -908,6 +943,8 @@ func _todos_os_bandos() -> Array[Bando]:
 		saida.append(e["bando"])
 	saida.append_array(regente.bandos())
 	saida.append_array(atividades.bandos())
+	if horda.do_mato:
+		saida.append(horda.do_mato)
 	return saida
 
 

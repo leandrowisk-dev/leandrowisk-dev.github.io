@@ -123,6 +123,13 @@ var _a_mao := -1
 
 
 func passo_da_luta(delta: float) -> void:
+	na_luta_agora = 0
+	for c in camponeses:
+		if c.na_luta():
+			na_luta_agora += 1
+	var da_vez := Dados.tabela("horda")["vez"] as Dictionary
+	de_longe = Vez.por_vivos(da_vez["de_longe"], na_luta_agora)
+	vez.grandes = Vez.por_vivos(da_vez["grandes"], na_luta_agora)
 	for c in comandos:
 		c.passo(delta)
 		c.sentir(lacaios_de(c.quem).size())
@@ -131,8 +138,8 @@ func passo_da_luta(delta: float) -> void:
 		_passo_das_velas(c, delta)
 		_passo_das_brasas(c, delta)
 		_passo_da_roda(c)
-		c.quem.max_atacantes = int(_exercito["sem_lacaio"]["atacantes_no_venancio"]) if sem_exercito() \
-			else int(regras["medo"]["atacantes_no_venancio"])
+		c.quem.max_atacantes = maxi(int(_exercito["sem_lacaio"]["atacantes_no_venancio"]), Vez.no_heroi(na_luta_agora)) if sem_exercito() \
+			else Vez.no_heroi(na_luta_agora)
 		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
 	_goles_do_chefe()
 	_contar_corpos_a_mao()
@@ -848,6 +855,11 @@ func ordenar(quem: Lutador, regra: Dictionary) -> void:
 	for c: Campones in camponeses:
 		if c != quem and c.na_luta() and c.distancia(quem) <= float(regra["raio"]):
 			c.receber_ordem(float(regra["vale_s"]), float(regra["pausa_vezes"]))
+	var perto := camponeses.filter(func(c: Campones) -> bool: return c != quem and c.na_luta() and c.distancia(quem) <= float(regra["raio"]))
+	var f := heroi_perto(quem.position)
+	perto.sort_custom(func(a: Campones, b: Campones) -> bool: return a.distancia(f) < b.distancia(f))
+	for c: Campones in perto.slice(0, int(regra.get("manda", 0))):
+		c.ir_ja()
 	Eventos.ordem_dada.emit(quem.global_position, float(regra["raio"]))
 
 
@@ -873,10 +885,20 @@ func _separar(delta: float) -> void:
 	for c: Campones in camponeses:
 		if c.estado not in [Campones.Estado.ENTRA, Campones.Estado.FOGE]:
 			todos.append(c)
+	# da esquerda para a direita: quem está mais longe do que a maior folga já não se compara, e com sessenta isso são quase todos
+	var maior := maxf(float(s["mesma_equipe"]), float(s["equipes_diferentes"]))
+	for c: Campones in camponeses:
+		maior = maxf(maior, c.espaco())
+	todos.sort_custom(func(p: Lutador, q: Lutador) -> bool: return p.position.x < q.position.x)
 	for i in todos.size():
 		for j in range(i + 1, todos.size()):
 			var a := todos[i]
 			var b := todos[j]
+			if b.position.x - a.position.x > maior:
+				break
+			if e_heroi(b):
+				a = b
+				b = todos[i]
 			var minimo := entre_lacaios if a is Lacaio and b is Lacaio else float(s["mesma_equipe"] if a.equipe == b.equipe else s["equipes_diferentes"])
 			if a is Campones and b is Campones:
 				minimo = maxf(minimo, minf((a as Campones).espaco(), (b as Campones).espaco()))

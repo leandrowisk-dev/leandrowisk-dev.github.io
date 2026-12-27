@@ -1,0 +1,54 @@
+{
+  "_leia": "A horda: quantos de pé, quem forma um bando, como acordam, por onde entram e quantos atacam. Nas listas [até, vale], a primeira linha em que os vivos cabem é a que vale.",
+  "tetos": {
+    "_leia": "Quantos de pé cabem em cena. Só muda entre dois bandos (jogo/ritmo_da_horda.gd). em_atividade = pico, só nos eventos e nas atividades.",
+    "degraus": [40, 24, 14], "comeca_com": 24, "em_atividade": {"40": 60, "24": 32, "14": 18}
+  },
+  "ritmo_automatico": {
+    "_leia": "Desce um degrau após cai_janelas seguidas abaixo de cai_abaixo quadros por segundo. Sobe após sobe_janelas acima de sobe_acima com a cena cheia. Celular preso (poupança de bateria) nunca passa dos presa_a: firme aí por presa_janelas, também tenta subir; se falhar, desce e espera o dobro.",
+    "janela_s": 1.0, "cai_abaixo": 29.0, "cai_janelas": 3, "sobe_acima": 45.0, "sobe_janelas": 6, "descansa_janelas": 2,
+    "presa_a": 30.0, "presa_folga": 0.8, "presa_janelas": 12,
+    "espera_s": 20.0, "espera_maxima_s": 160.0, "firme_s": 60.0, "cheio": 0.6, "pausa_s": 2.0
+  },
+  "vez": {
+    "_leia": "Quem ataca o herói ao mesmo tempo, por gente na luta. grandes = quantos desses podem trazer golpe avisado no chão; de_longe = quantos miram ao mesmo tempo.",
+    "no_heroi": [[8, 4], [14, 5], [24, 6], [40, 8], [999, 10]], "grandes": [[8, 4], [999, 2]], "de_longe": [[14, 1], [999, 2]], "procura_a_cada_s": 0.2
+  },
+  "cerco": {
+    "_leia": "Quem espera a vez fica em anéis: [raio, quantos cabem na roda toda]. Com pouca gente (até desde) cada um guarda a distância do seu tipo.",
+    "desde": 9, "aneis": [[2.3, 11], [3.2, 17], [4.1, 23], [5.0, 30], [5.9, 99]], "a_cada_s": 0.25, "folga_m": 0.3
+  },
+  "acordar": {
+    "_leia": "Um bando que acorda chama os vizinhos: os que têm alguém a menos de chama_a_m de um dos seus, demora_s depois, até no_maximo por luta.",
+    "chama_a_m": 13.0, "demora_s": 0.8, "no_maximo": 2, "sossego_s": 3.0
+  },
+  "ondas": {
+    "_leia": "Quem não coube, ou vem atrás, entra em ondas: de_cada_vez, quando há lugar para isso, cada onda a outro_lado_graus da anterior, a chega_a_m do herói e fora da tela.",
+    "de_cada_vez": 6, "entre_s": 1.6, "outro_lado_graus": 110, "chega_a_m": 12.5, "entre_eles_m": 1.1
+  },
+  "papeis": {
+    "_leia": "O papel diz o lugar na formação: escudo por fora, fracos no meio, quem atira, cura e manda atrás dos escudos. raio_m = a que distância do centro do posto.",
+    "escudo": {"raio_m": 3.3}, "fraco": {"raio_m": 2.1}, "atira": {"raio_m": 0.9}, "cura": {"raio_m": 0.4}, "manda": {"raio_m": 1.0}
+  },
+  "receitas": {
+    "_leia": "Bando do campo. quantos = tamanho; os lugares certos vêm primeiro e os fracos enchem o resto, por peso. Quem ainda não aparece nesta força (desde_forca em rpg.json) dá o lugar a `troca`. onde = paisagens (vazio = qualquer). bau = guarda um baú.",
+    "troca": {"escudo": "cepo", "atira": "ajudante", "cura": "vizinha", "manda": "cepo", "fraco": "ajudante"},
+    "ceifa": {"quantos": [9, 11], "peso": 30, "onde": ["centeio", "varzea", "castanhal"], "escudo": ["cepo"], "atira": ["garca"], "fraco": {"restolha": 3, "vizinha": 4, "ajudante": 1}},
+    "matilha": {"quantos": [7, 9], "peso": 30, "onde": ["serra_de_pedra", "charneca", "castanhal"], "fraco": {"lobo": 1}},
+    "feira": {"quantos": [9, 12], "peso": 25, "onde": [], "escudo": ["cepo", "fornada"], "atira": ["vara"], "fraco": {"vizinha": 4, "ajudante": 4}},
+    "milicia": {"quantos": [9, 12], "peso": 25, "onde": [], "desde": 1, "manda": ["capataz"], "escudo": ["miliciano", "miliciano"], "atira": ["garca"], "fraco": {"ajudante": 4, "corredeira": 2, "vizinha": 2}},
+    "romaria": {"quantos": [10, 12], "peso": 25, "onde": [], "desde": 2, "escudo": ["cepo", "miliciano"], "cura": ["rezadeira"], "atira": ["garca"], "fraco": {"vizinha": 5, "restolha": 2}},
+    "carroca": {"quantos": [9, 11], "peso": 0, "onde": [], "bau": true, "manda": ["capataz"], "escudo": ["cepo", "cepo"], "atira": ["garca"], "fraco": {"ajudante": 4, "vizinha": 2}}
+  },
+  "campo": {
+    "_leia": "Postos do campo, com o bando do outro lado da estrada; no campo aberto só um em cada par_no_campo_a_cada tem outro ao pé. fora_* = metros até à borda. premio_de = o bando inteiro vale o que valiam tantos comuns: mais gente, o mesmo prémio.",
+    "postos": 24, "entre_m": 34.0, "fora_de_lugar_m": 20.0, "fora_de_local_m": 12.0, "fora_do_inicio_m": 34.0, "na_estrada": 11,
+    "ao_lado_m": 5.5, "do_outro_lado_m": 6.0, "adiante_m": 4.0, "terceiro_a_cada": 3, "par_no_campo_a_cada": 2, "premio_de": 4, "acorda_a_m": 9.0
+  },
+  "mato": {
+    "_leia": "Fora da estrada ninguém anda muito tempo sozinho: andando assim por andou_s sem luta, sai gente do mato, com o ruído aviso_s antes. Nunca na base, num lugar com atividade, com menos de vida_minima ou parado.",
+    "ligado": true, "andou_s": 6.5, "aviso_s": 1.0, "vem_de_m": 13.0, "a_frente_graus": 75, "vida_minima": 0.35, "longe_da_base_m": 26.0, "longe_de_bando_m": 16.0,
+    "quantos": [6, 8], "receitas": {"matilha": 3, "corrida": 2}, "premio_de": 2, "desiste_a_m": 30.0,
+    "corrida": {"quantos": [6, 8], "escudo": [], "fraco": {"vizinha": 3, "ajudante": 2, "restolha": 2, "corredeira": 2}}
+  }
+}
