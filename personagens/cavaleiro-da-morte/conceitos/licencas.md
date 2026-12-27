@@ -1,0 +1,5 @@
+# Conceitos do Cavaleiro da Morte: licenças
+
+Nenhuma textura nem imagem foi baixada. Crânio, ferro, pano, crina, materiais e chão são gerados por código do estúdio.
+O corpo por baixo, só para proporção e pose, é a base humana do estúdio (dados CC0 do MakeHuman).
+O Venâncio ao lado é o `.glb` do próprio estúdio. Licença: CC0 (gerado pelo estúdio), 2026-12-27.
