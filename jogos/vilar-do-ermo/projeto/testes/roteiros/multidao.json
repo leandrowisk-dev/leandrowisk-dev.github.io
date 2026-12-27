@@ -1,0 +1,8 @@
+[
+  {"t": 0.3, "cena": "testes/vitrine"},
+  {"espera": 0.5, "conferir": "comecou", "igual": true},
+  {"quando": "pronta", "igual": true, "ate": 120},
+  {"espera": 0.1, "conferir": "fora_do_igual", "igual": []},
+  {"espera": 0.1, "foto": "prancha"},
+  {"espera": 0.1, "fim": true}
+]

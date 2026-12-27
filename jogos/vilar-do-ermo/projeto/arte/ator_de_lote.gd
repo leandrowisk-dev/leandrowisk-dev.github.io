@@ -29,6 +29,11 @@ func carregar(novo_slug: String) -> bool:
 	return true
 
 
+## Sem passar a linear: no modo Compatibility a cor de uma figura entra na conta tal como a de um material. Convertida, sai quase preta.
+func tingir(cor: Color) -> void:
+	tom = cor
+
+
 ## Um clarão no corpo todo: levou um golpe.
 func clarear(forca: float, segundos: float) -> void:
 	_clarao = forca

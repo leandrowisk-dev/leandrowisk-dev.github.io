@@ -258,7 +258,7 @@ func _ready() -> void:
 	if ficha.has("tom"):
 		var tom := Color(String(ficha["tom"]))
 		if ator is AtorDeLote:
-			(ator as AtorDeLote).tom = tom.srgb_to_linear()
+			(ator as AtorDeLote).tingir(tom)
 		else:
 			partida.tingir(ator.malhas[0], tipo, tom)
 

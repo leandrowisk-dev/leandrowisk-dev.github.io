@@ -5,6 +5,9 @@ Passa a pintura, os pesos e a luz do modelo aprovado para a malha de multidão. 
   o mesmo lado, e copia a cor já vezes a sombra das dobras.
 - `a_mao`: malha feita à mão no Estúdio de Personagens (`<slug>_horda.glb`). Entra como veio.
 Nenhum traço é inventado: tudo vem do modelo aprovado.
+
+A transparência da imagem diz o que é roupa (1) e o que não é (0: pele, cabelo, chapéu, calçado, ferramenta): a tinta de cada tipo
+de gente só pega na roupa. Sai dos ossos que mandam em cada ponto e, em braço e perna, da cor da pele das mãos.
 """
 
 import io
@@ -17,6 +20,11 @@ from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 
 LADO = 512
+# Osso que nunca veste roupa. Dos `sec_` (panos e objetos soltos), só estes são roupa.
+SEM_ROUPA = ("Head", "Neck", "Hand", "Foot", "ToeBase", "sec_")
+SEC_DE_ROUPA = ("saia", "tunica", "avental", "capa", "manto", "xaile", "manga")
+# Metal reflete o que está em volta, e na luz do jogo isso é escuro: a multidão não tem reflexo, por isso já vai escurecido.
+METAL = 0.8
 TIPO = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 N = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
@@ -45,7 +53,8 @@ def ler_glb(b):
         return np.asarray(Image.open(io.BytesIO(bin_[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])).convert("RGB"), np.float32) / 255
 
     cor = img(mat["pbrMetallicRoughness"]["baseColorTexture"])
-    ao = mat.get("occlusionTexture") or mat["pbrMetallicRoughness"].get("metallicRoughnessTexture")
+    pbr = mat["pbrMetallicRoughness"]
+    metal = pbr.get("metallicFactor", 1.0) * img(pbr["metallicRoughnessTexture"])[..., 2] if "metallicRoughnessTexture" in pbr else None
     w = ac(at["WEIGHTS_0"]).astype(np.float32)
     if ac(at["WEIGHTS_0"]).dtype != np.float32:
         w /= np.iinfo(ac(at["WEIGHTS_0"]).dtype).max
@@ -53,7 +62,34 @@ def ler_glb(b):
     if uv.dtype != np.float32:  # algumas malhas guardam a costura em inteiros
         uv = uv.astype(np.float32) / np.iinfo(uv.dtype).max
     return dict(p=ac(at["POSITION"]), n=ac(at["NORMAL"]), uv=uv, o=ac(at["JOINTS_0"]).astype(int), w=w,
-                i=ac(malha["indices"]).reshape(-1, 3).astype(int), cor=cor, ao=img(ao)[..., 0] if mat.get("occlusionTexture") else None)
+                i=ac(malha["indices"]).reshape(-1, 3).astype(int), cor=cor, metal=metal,
+                ao=img(mat["occlusionTexture"])[..., 0] if "occlusionTexture" in mat else None, nomes=[j["nodes"][k]["name"] for k in j["skins"][0]["joints"]])
+
+
+def pintura(m, uv):
+    """A cor final: a do modelo, com a sombra das dobras e o metal escurecido."""
+    c = pegar(m["cor"], uv)
+    if m["ao"] is not None:
+        c = c * (0.2 + 0.8 * pegar(m["ao"], uv))[:, None]
+    if m["metal"] is not None:
+        c = c * (1 - METAL * pegar(m["metal"], uv))[:, None]
+    return c
+
+
+def roupa(m, tri, peso, uv):
+    """1 onde é roupa. `tri` e `peso` dizem onde cada ponto está na malha."""
+    nu = np.array([any(x in n for x in SEM_ROUPA) and not ("sec_" in n and any(x in n for x in SEC_DE_ROUPA)) for n in m["nomes"]])
+    mao = np.array(["Hand" in n for n in m["nomes"]])
+    canto = (nu[m["o"]] * m["w"]).sum(1)
+    das_maos = pegar(m["cor"], m["uv"][(mao[m["o"]] * m["w"]).sum(1) > 0.9])
+    c = pegar(m["cor"], uv) + 1e-3
+    veste = (canto[m["i"][tri]] * peso).sum(1) < 0.5
+    if len(das_maos):
+        pele = np.median(das_maos, 0)
+        parecida = (np.abs(c[:, 0] / c[:, 1] - pele[0] / pele[1]) < 0.13) & (np.abs(c[:, 1] / c[:, 2] - pele[1] / pele[2]) < 0.13)
+        parecida &= np.abs(c.sum(1) / pele.sum() - 1) < 0.3
+        veste &= ~parecida
+    return veste.astype(np.float32)
 
 
 def pegar(im, uv):
@@ -78,10 +114,39 @@ def amostrar(m, quantos=500_000):
     peso = np.stack([1 - a - b, a, b], 1)[..., None]
     p, n, uv = [(m[k][m["i"][q]] * peso).sum(1) for k in ("p", "n", "uv")]
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
-    c = pegar(m["cor"], uv)
-    if m["ao"] is not None:
-        c = c * (0.2 + 0.8 * pegar(m["ao"], uv))[:, None]
-    return p, n, c
+    return p, n, np.concatenate([pintura(m, uv), roupa(m, q, peso[..., 0], uv)[:, None]], 1)
+
+
+def espalhar(uv, ind):
+    """Cada ponto da imagem que cai num triângulo: [triângulo], [peso dos três cantos], [linha, coluna]."""
+    qual, pesos, onde = [], [], []
+    for t, tri in enumerate(ind):
+        c = uv[tri] * LADO
+        x0, y0 = np.maximum(np.floor(c.min(0) - 1).astype(int), 0)
+        x1, y1 = np.minimum(np.ceil(c.max(0) + 1).astype(int), LADO)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
+        d = (c[1, 0] - c[0, 0]) * (c[2, 1] - c[0, 1]) - (c[2, 0] - c[0, 0]) * (c[1, 1] - c[0, 1])
+        if abs(d) < 1e-9:
+            continue
+        b = ((gx - c[0, 0]) * (c[2, 1] - c[0, 1]) - (c[2, 0] - c[0, 0]) * (gy - c[0, 1])) / d
+        g = ((c[1, 0] - c[0, 0]) * (gy - c[0, 1]) - (gx - c[0, 0]) * (c[1, 1] - c[0, 1])) / d
+        a = 1 - b - g
+        den = np.minimum(np.minimum(a, b), g) > -0.02
+        if den.any():
+            pesos.append(np.stack([a[den], b[den], g[den]], 1))
+            qual.append(np.full(den.sum(), t))
+            onde.append(np.stack([gy[den].astype(int), gx[den].astype(int)], 1))
+    return np.concatenate(qual), np.concatenate(pesos), np.concatenate(onde)
+
+
+def guardar(im, cheio, onde):
+    """Estende a pintura para fora das costuras e grava."""
+    idx = distance_transform_edt(~cheio, return_distances=False, return_indices=True)
+    im = im[idx[0], idx[1]]
+    im[..., 3] = 0.1 + 0.9 * im[..., 3]  # nunca de todo transparente: a compressão deita fora a cor desses pontos
+    Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(onde)
 
 
 def cozer(bruto, quem, leve, pontos):
@@ -98,6 +163,7 @@ def cozer(bruto, quem, leve, pontos):
     # luz macia: a do original no mesmo ponto, entre as que olham para o lado desta face
     va, vb = cKDTree(m["p"]), {}
     perto = va.query_ball_point(p, 2e-4)
+    em_volta = arv.query(p, k=160)[1]
     lado = np.zeros_like(p)
     for k in range(3):
         np.add.at(lado, ind[:, k], face * area)
@@ -107,34 +173,17 @@ def cozer(bruto, quem, leve, pontos):
         if not cand:
             cand = [va.query(p[v])[1]]
         nn = m["n"][cand]
-        bons = nn[(nn @ lado[v]) > 0.3]
+        # a luz é a da pele em volta, e não a de um canto só: onde a redução juntou uma dobra, o canto sozinho dava uma face escura
+        bons = sn[em_volta[v]][(sn[em_volta[v]] @ lado[v]) > 0.3]
         if len(bons):
             s = bons.sum(0)
             n[v] = s / (np.linalg.norm(s) + 1e-9)
         melhor = cand[int(np.argmax(nn @ lado[v]))]
         o[v], w[v] = m["o"][melhor], m["w"][melhor]
     # pinta
-    im, cheio = np.zeros((LADO, LADO, 3), np.float32), np.zeros((LADO, LADO), bool)
-    pts, nrm, onde = [], [], []
-    for t, tri in enumerate(ind):
-        c = uv[tri] * LADO
-        x0, y0 = np.maximum(np.floor(c.min(0) - 1).astype(int), 0)
-        x1, y1 = np.minimum(np.ceil(c.max(0) + 1).astype(int), LADO)
-        if x1 <= x0 or y1 <= y0:
-            continue
-        gx, gy = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
-        d = (c[1, 0] - c[0, 0]) * (c[2, 1] - c[0, 1]) - (c[2, 0] - c[0, 0]) * (c[1, 1] - c[0, 1])
-        if abs(d) < 1e-9:
-            continue
-        b = ((gx - c[0, 0]) * (c[2, 1] - c[0, 1]) - (c[2, 0] - c[0, 0]) * (gy - c[0, 1])) / d
-        g = ((c[1, 0] - c[0, 0]) * (gy - c[0, 1]) - (gx - c[0, 0]) * (c[1, 1] - c[0, 1])) / d
-        a = 1 - b - g
-        den = np.minimum(np.minimum(a, b), g) > -0.02
-        if den.any():
-            k = np.stack([a[den], b[den], g[den]], 1)
-            pts.append(k @ p[tri]); nrm.append(np.repeat(face[t][None], len(k), 0))
-            onde.append(np.stack([gy[den].astype(int), gx[den].astype(int)], 1))
-    pts, nrm, onde = np.concatenate(pts), np.concatenate(nrm), np.concatenate(onde)
+    im, cheio = np.zeros((LADO, LADO, 4), np.float32), np.zeros((LADO, LADO), bool)
+    qual, pesos, onde = espalhar(uv, ind)
+    pts, nrm = (p[ind[qual]] * pesos[..., None]).sum(1), face[qual]
     _, viz = arv.query(pts, k=24)
     ok = np.einsum("ijk,ik->ij", sn[viz], nrm) > 0.25
     ok[~ok.any(1), 0] = True
@@ -143,9 +192,7 @@ def cozer(bruto, quem, leve, pontos):
     usa = ok & (ordem <= 3)
     im[onde[:, 0], onde[:, 1]] = (sc[viz] * usa[..., None]).sum(1) / usa.sum(1)[:, None]
     cheio[onde[:, 0], onde[:, 1]] = True
-    idx = distance_transform_edt(~cheio, return_distances=False, return_indices=True)
-    im = im[idx[0], idx[1]]
-    Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(bruto / f"{quem}.png")
+    guardar(im, cheio, bruto / f"{quem}.png")
     (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos,
         p=p.ravel().tolist(), n=n.ravel().round(4).tolist(), uv=uv.ravel().tolist(), i=ind.ravel().tolist(), o=o.ravel().tolist(), w=w.ravel().round(5).tolist())))
 
@@ -160,10 +207,12 @@ def a_mao(bruto, quem, leve, horda, pontos):
     m = ler_glb(horda)
     do_leve = ossos_da_pele(leve)
     troca = np.array([do_leve.index(n) for n in ossos_da_pele(horda)])
-    cor = m["cor"]
-    if m["ao"] is not None:
-        cor = cor * (0.2 + 0.8 * m["ao"][..., None])
-    Image.fromarray((np.clip(cor, 0, 1) * 255 + .5).astype(np.uint8)).resize((LADO, LADO)).save(bruto / f"{quem}.png")
+    im, cheio = np.zeros((LADO, LADO, 4), np.float32), np.zeros((LADO, LADO), bool)
+    qual, pesos, onde = espalhar(m["uv"] % 1, m["i"])
+    uv = (np.stack([onde[:, 1], onde[:, 0]], 1) + .5) / LADO
+    im[onde[:, 0], onde[:, 1]] = np.concatenate([pintura(m, uv), roupa(m, qual, pesos, uv)[:, None]], 1)
+    cheio[onde[:, 0], onde[:, 1]] = True
+    guardar(im, cheio, bruto / f"{quem}.png")
     (bruto / f"{quem}_pronta.json").write_text(json.dumps(dict(pontos=pontos, duas_faces=True,
         p=m["p"].ravel().tolist(), n=m["n"].ravel().tolist(), uv=m["uv"].ravel().tolist(), i=m["i"][:, [0, 2, 1]].ravel().tolist(),
         o=troca[m["o"]].ravel().tolist(), w=m["w"].ravel().tolist())))
