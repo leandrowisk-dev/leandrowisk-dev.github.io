@@ -1,0 +1,213 @@
+{
+ "_leia": "Quatro árvores bem diferentes, só para os pilotos medirem. NUNCA à vista do jogador: nenhuma tela, sugestão, dica ou nome do jogo lê este arquivo. ordem = um ponto de cada vez, na ordem em que o nível os dá: id de habilidade = aprender; id+ = um grau; id de escolha = essa escolha. Serve em qualquer nível: gasta-se até onde os pontos chegarem. especializacoes = a 1ª no nível 5, a 2ª no 10. barra = os espaços; até ao nível 5 só os que já se aprenderam, três no máximo. como = as regras com que o piloto joga.",
+ "itens": {
+  "manda": {
+   "resumo": "Fica atrás dos mortos: ordem, reforço, marca no maior.",
+   "como": "Fica a 5 m do alvo, atrás do exército. Avançar mirado no maior sempre que está pronto. Cortejo quando há 3 corpos ou faltam 2 lacaios. Estilhaço só com a mana acima de 60%.",
+   "arma": {
+    "tipo": "cajado",
+    "elemento": "fogo"
+   },
+   "barra": [
+    "avancar",
+    "estilhaco",
+    "cortejo",
+    "apagar"
+   ],
+   "especializacoes": [
+    "voto_procissao",
+    "voto_mao_fria"
+   ],
+   "ordem": [
+    "avancar",
+    "cortejo",
+    "avancar_dura",
+    "golpe_forte",
+    "apagar",
+    "oficio_de_trevas",
+    "mortos_depressa",
+    "avancar_marca",
+    "erguer_teimosos",
+    "carga",
+    "cortejo_dura",
+    "cortejo_de_guerra",
+    "apagar_um",
+    "apagar_feridas",
+    "avancar+",
+    "avancar+",
+    "avancar+",
+    "avancar+",
+    "erguer+",
+    "erguer+",
+    "erguer+",
+    "erguer+",
+    "erguer_junto",
+    "golpe_que_abre",
+    "trevas_mana",
+    "trevas_guardam",
+    "trevas_lentas",
+    "golpe_critico",
+    "cortejo+",
+    "cortejo+",
+    "apagar_mana",
+    "apagar+"
+   ]
+  },
+  "estoura": {
+   "resumo": "Junta o grupo e estoura os corpos no meio.",
+   "como": "Cova no monte com mais gente. Estalar em todo corpo com 3 pessoas perto. Sopro no grupo juntado. Estilhaço em fila com a mana que sobra. Bate para encher.",
+   "arma": {
+    "tipo": "pa",
+    "elemento": null
+   },
+   "barra": [
+    "estilhaco",
+    "estalar",
+    "cova_antiga",
+    "sopro"
+   ],
+   "especializacoes": [
+    "voto_pira",
+    "voto_mao_fria"
+   ],
+   "ordem": [
+    "estilhaco_que_volta",
+    "estalar",
+    "cova_antiga",
+    "sopro",
+    "estouro_largo",
+    "oficio_de_trevas",
+    "cova_longe",
+    "estouro_duplo",
+    "cova_de_dois",
+    "estalar_mana",
+    "estilhaco_em_leque",
+    "sopro_longo",
+    "estilhaco_barato",
+    "golpe_que_ceifa",
+    "estalar+",
+    "estalar+",
+    "estalar+",
+    "estalar+",
+    "sopro_alcance",
+    "sopro_que_colhe",
+    "estilhaco+",
+    "estilhaco+",
+    "estilhaco+",
+    "estilhaco+",
+    "golpe_mana",
+    "golpe_critico",
+    "cova_cede",
+    "cova_antiga+",
+    "cova_antiga+",
+    "trevas_fecho",
+    "trevas_por_ele",
+    "cova_antiga+"
+   ]
+  },
+  "queima": {
+   "resumo": "Acende todos com velas, raio e estouros, e cobra tudo no Apagar.",
+   "como": "Vela onde o grupo vai passar, uma sempre acesa. Corrente em quem está espalhado. Estalar para acender os outros. Apagar só com 3 ou mais a arder, ou no maior.",
+   "arma": {
+    "tipo": "tenebrario",
+    "elemento": "fogo"
+   },
+   "barra": [
+    "corrente",
+    "vela_posta",
+    "apagar",
+    "estalar"
+   ],
+   "especializacoes": [
+    "voto_pira",
+    "voto_procissao"
+   ],
+   "ordem": [
+    "corrente",
+    "estalar",
+    "vela_posta",
+    "apagar",
+    "corrente_longa",
+    "oficio_de_trevas",
+    "vela_que_cai",
+    "estouro_de_brasa",
+    "apagar_mana",
+    "apagar_em_corrente",
+    "vela_de_sete",
+    "corrente_no_osso",
+    "corrente_barata",
+    "mortos_de_brasa",
+    "apagar_muitos",
+    "vela_acende",
+    "vela_posta+",
+    "vela_posta+",
+    "vela_posta+",
+    "vela_posta+",
+    "apagar+",
+    "apagar+",
+    "apagar+",
+    "apagar+",
+    "corrente+",
+    "corrente+",
+    "corrente+",
+    "estouro_seco",
+    "estalar_mana",
+    "trevas_largas",
+    "trevas_fecho",
+    "trevas_por_ele"
+   ]
+  },
+  "aguenta": {
+   "resumo": "Luta no meio, dentro da roda dos seus: prende, encolhe a pancada e não cai.",
+   "como": "Entra no meio. Roda quando 4 ou mais o cercam. Sopro quando a vida desce de 70%. Cova para prender quem atira de longe. Corrente com 4 pessoas perto, para o escudo. Bate sempre.",
+   "arma": {
+    "tipo": "pa",
+    "elemento": "frio"
+   },
+   "barra": [
+    "avancar",
+    "corrente",
+    "cova_antiga",
+    "sopro"
+   ],
+   "especializacoes": [
+    "voto_mao_fria",
+    "voto_procissao"
+   ],
+   "ordem": [
+    "corrente",
+    "avancar",
+    "cova_antiga",
+    "sopro",
+    "golpe_protege",
+    "oficio_de_trevas",
+    "corrente_que_volta",
+    "roda",
+    "cova_que_prende",
+    "geada",
+    "sopro_efeito",
+    "trevas_guardam",
+    "trevas_no_livro",
+    "cova_lama",
+    "erguer_junto",
+    "avancar_protege",
+    "golpe_que_manda",
+    "mortos_de_gelo",
+    "corrente_nos_pes",
+    "erguer+",
+    "erguer+",
+    "erguer+",
+    "erguer+",
+    "sopro+",
+    "sopro+",
+    "sopro+",
+    "sopro+",
+    "corrente_longa",
+    "sopro_alcance",
+    "cova_longe",
+    "erguer_teimosos",
+    "avancar_quedas"
+   ]
+  }
+ }
+}
