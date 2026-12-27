@@ -104,8 +104,6 @@ func no_mapa(id: String) -> Array[String]:
 		return linhas
 	var c: Conquista = conquistas[id]
 	if c.etapa == Conquista.Etapa.TOMADA:
-		if c.cartao != "":
-			linhas.append(c.cartao + ".")
 		return linhas
 	var titulos := {"quantos": "Quantos", "como": "Como lutam", "quem": "Quem manda"}
 	for i in fatos():

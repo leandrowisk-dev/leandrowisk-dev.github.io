@@ -188,7 +188,7 @@ func _exercito() -> void:
 ## Árvore, Caminhos, armas de elemento, pá, estados e cova.
 func _builds() -> void:
 	_jogo.call("dar_niveis", 4)
-	for aba: String in ["tronco", "mortos", "osso", "cova", "frio", "builds"]:
+	for aba: String in ["tronco", "mortos", "osso", "cova", "brasa", "frio"]:
 		for vez in [1, 2]:
 			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
 			_jogo.call("_fechar_ficha")

@@ -1,6 +1,6 @@
 class_name Folhas
 extends RefCounted
-## As folhas de peças do Relicário (feitas por `interface/fonte/folhas.py`). `luta` fica sempre na memória; `telas`, `itens` e as
+## As folhas de peças do Relicário (feitas por `interface/fonte/folhas.py`). `luta` e `itens` (as peças caídas) ficam na memória; `telas` e as
 ## imagens de tela inteira só enquanto há uma tela aberta: lê-as o primeiro desenho, e `soltar` larga-as quando o jogo volta.
 
 const PASTA := "res://interface/pecas/"
@@ -53,7 +53,7 @@ static func liso(em: CanvasItem, folha: String, onde: Rect2, cor: Color) -> void
 ## Volta-se ao jogo: fica só a da luta.
 static func soltar() -> void:
 	for nome: String in _lidas.keys():
-		if nome != "luta":
+		if nome not in ["luta", "itens"]:
 			_lidas.erase(nome)
 
 

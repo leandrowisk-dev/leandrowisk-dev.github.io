@@ -76,18 +76,30 @@ func teste_com_os_botoes_a_esquerda_o_polegar_anda_do_outro_lado() -> void:
 	await get_tree().process_frame
 
 
-## Cada raridade tem um desenho próprio no chão: mais pontos, mais pedras, mais alto. Um material só: um desenho cada.
+## Cada raridade tem um desenho próprio no chão: mais luz, mais alta. Um material só: um desenho cada. E nomeia-se só a melhor quando há muitas.
 func teste_a_raridade_no_chao_se_le_sem_cor() -> void:
-	var luta := Luta.new()
-	var d := Despojos.new(luta)
 	var antes := 0.0
 	for r: String in Dados.tabela("pecas")["raridades"]:
-		var m := d._forma(r)
-		confere(m.get_aabb().size.y > antes + 0.1, "%s não é mais alto que o anterior" % r)
-		igual(m.get_surface_count(), 1, "%s: superfícies" % r)
-		antes = m.get_aabb().size.y
-	d.free()
-	luta.free()
+		var p := Despojos.desenhar(r)
+		if not PecaNoChao.LUZ.has(r):
+			igual([r, p.get_child_count()], ["comum", 1], "só a comum não tem luz")
+		else:
+			var m := PecaNoChao._malha(r)
+			confere(m.get_aabb().size.y > antes + 0.1, "%s não é mais alto que o anterior" % r)
+			igual(m.get_surface_count(), 1, "%s: superfícies" % r)
+			antes = m.get_aabb().size.y
+		p.free()
+	var nomes := NomesDoChao.new()
+	nomes.despojos = Despojos.new(null)
+	nomes.frade = Node3D.new()
+	for i in 4:
+		nomes.despojos.no_chao.append({"item": Itens.feita("peito", 10 + i, "couro_da_cova", "lendario" if i == 1 else "raro"), "onde": Vector3(i, 0, 0)})
+	igual(nomes.quais().map(func(n: Dictionary) -> int: return int(n["item"]["poder"])), [11], "com quatro perto só se nomeia a melhor")
+	nomes.despojos.no_chao[3]["onde"] = Vector3(9, 0, 0)
+	igual(nomes.quais().size(), 3, "a que está longe não conta")
+	nomes.despojos.free()
+	nomes.frade.free()
+	nomes.free()
 
 
 ## Todo texto cabe na caixa dele e nada sai da tela, com a letra normal e a maior.
@@ -155,10 +167,10 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"árvore": func() -> void:
 					hud.arvore.abrir(h, true, "Mortos")
 					hud.arvore.tocar_no("avancar"),
-				"tronco": func() -> void: hud.arvore.abrir(h, false, "Tronco"),
-				"builds": func() -> void:
-					hud.arvore.abrir(h, true, "Builds")
-					hud.arvore._tocar_na_build("coveiro")}
+				"passivas": func() -> void:
+					hud.arvore.abrir(h, true, "Tronco")
+					hud.arvore._abrir_pagina("passivas"),
+				"tronco": func() -> void: hud.arvore.abrir(h, false, "Tronco")}
 			for nome: String in telas:
 				hud.descansar()
 				(telas[nome] as Callable).call()
@@ -232,11 +244,10 @@ func teste_a_peca_mais_comprida_le_se_em_todas_as_telas() -> void:
 					hud.ficha._tocar_na_bolsa(0)
 					hud.ficha.vestir_escolhida(),
 				"prêmio": func() -> void: hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "Eram 26. 8 estavam nas casas", 250, false, true),
-				"prêmio, folha": func() -> void:
+				"prêmio, marcada": func() -> void:
 					hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "", 250)
 					hud.escolha._marcado = 0
-					hud.escolha._ver.disabled = false
-					hud.escolha._abrir_a_folha(),
+					hud.escolha._arrumar(),
 				"vender": na_bolsa.bind("aldara", "Vender"),
 				"desmanchar": na_bolsa.bind("rui", "Desmanchar"),
 				"melhorar": na_bolsa.bind("rui", "Melhorar"),

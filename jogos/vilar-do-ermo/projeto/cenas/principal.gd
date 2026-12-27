@@ -160,6 +160,8 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
+	hud.nomes_do_chao.frade = partida.frade
+	hud.nomes_do_chao.despojos = partida.despojos
 	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
 	AroDeQuem.por(partida.frade)
@@ -504,7 +506,7 @@ func _abrir_escolha() -> void:
 		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
 		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
-	hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)), false, partida.despojos.ensina())
+	hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, "", int(p.get("ouro", 0)), false, partida.despojos.ensina())
 
 
 func _abrir_santuario(opcoes: Array[String]) -> void:
@@ -941,7 +943,12 @@ func dar_familia(encaixe: String, familia: String, poder: int) -> void:
 
 
 func escrever_build(build: String) -> int:
-	return partida.heroi.escrever_build(build)
+	if partida.heroi.gastos() > 0:
+		partida.heroi.raspar()
+	var postos := partida.heroi.escrever_build(build)
+	if hud.arvore.visible:
+		hud.arvore.atualizar()
+	return postos
 
 
 ## Um save de versão antiga, dos que os testes guardam, no lugar do de agora; e abre o jogo com ele.
@@ -1026,6 +1033,7 @@ func largar_raridades() -> void:
 		item["raridade"] = todas[i]  # `sortear` só promete a mínima
 		partida.despojos.largar(item, onde)
 		partida.despojos.no_chao[-1]["no"].position = onde + Vector3(0, 0.45, 0)
+		partida.despojos.no_chao[-1]["onde"] = onde
 
 
 ## Põe-no diante do chefe da cidade, já de pé.

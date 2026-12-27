@@ -25,9 +25,8 @@
   {"espera": 0.3, "foto": "5-osso"},
   {"tocar": "Aba Mortos"},
   {"espera": 0.3, "foto": "6-mortos"},
-  {"tocar": "Aba Builds"},
-  {"espera": 0.3, "foto": "7-builds"},
-  {"tocar": "Build Lâmina de gelo"},
-  {"espera": 0.3, "foto": "8-build"},
+  {"tocar": "Aba Brasa"},
+  {"espera": 0.3, "tocar": "Nó Ofício de trevas"},
+  {"espera": 0.3, "foto": "7-suprema"},
   {"espera": 0.1, "fim": true}
 ]

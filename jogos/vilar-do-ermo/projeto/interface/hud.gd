@@ -66,6 +66,7 @@ var do_evento := PontaDoEvento.new()
 var _medidor_do_evento := MedidorDoEvento.new()
 ## Lugar do campo por fazer, fora da vista.
 var convite := ConviteDoLugar.new()
+var nomes_do_chao := NomesDoChao.new()
 ## Decide que texto grande está na tela: nunca dois.
 var voz := Voz.new()
 ## O pedido que cada rótulo mostra, e se o ensaio os deixa acesos.
@@ -88,6 +89,8 @@ func _ready() -> void:
 	_jogo.add_child(de_fora)
 	_jogo.add_child(da_flecha)
 	_jogo.add_child(do_evento)
+	_jogo.add_child(nomes_do_chao)
+	nomes_do_chao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_jogo.add_child(convite)
 	_polegar.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_jogo.add_child(_polegar)
@@ -216,7 +219,7 @@ func dizer_do_evento(texto: String, segundos: float, cor := Estilo.VERDE.lighten
 
 ## Telas que a primeira abertura montaria no meio do jogo: a de carregamento mostra uma de cada, por baixo do pano.
 func telas() -> Array[String]:
-	return ["letras", "evento", "ferida", "bolsa", "atributos", "arvore", "builds", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
+	return ["letras", "evento", "ferida", "bolsa", "atributos", "arvore", "missoes", "premio", "encaixe", "santuario", "aldara", "rui", "gravar", "bau", "pausa", "opcoes"]
 
 
 func ensaiar(tela: String) -> void:
@@ -251,12 +254,10 @@ func ensaiar(tela: String) -> void:
 		"arvore":
 			arvore.abrir(heroi, true, "Mortos")
 			arvore.tocar_no("avancar")
-		"builds":
-			arvore.abrir(heroi, true, "Builds")
 		"premio":
 			var peca := Itens.feita("peito", 10, "couro_do_coveiro")
 			var com_poder := Poderes.por(Itens.feita("peito", 10, "couro_do_coveiro", "lendario"), Poderes.itens().keys()[0], 0.5)
-			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi, "Eram 26. 8 estavam nas casas")
+			escolha.abrir_pecas("", [peca, com_poder, com_poder], heroi)
 		"encaixe":
 			escolha.abrir_encaixe(heroi, "raro")
 		"santuario":

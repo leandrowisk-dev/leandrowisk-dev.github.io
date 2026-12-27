@@ -64,6 +64,8 @@ static func que_caiba(o_texto: String, tamanho: int, largura: float, fonte := te
 ## Meta `letra_teto` num nó: dali para baixo a letra não cresce mais do que isso.
 static func crescer(no: Node, vezes := letra) -> void:
 	vezes = minf(vezes, no.get_meta("letra_teto", vezes))
+	if no is LinhasDaPeca:
+		(no as LinhasDaPeca)._medir()
 	if no.has_meta("letra_base"):
 		var base: Array = no.get_meta("letra_base")
 		(no as Control).add_theme_font_size_override(base[0], letra_de(int(base[1]), vezes))

@@ -58,6 +58,8 @@ func _medir() -> void:
 
 
 func _draw() -> void:
+	if _cortes.size() != _pares.size():
+		return
 	var fonte := Estilo.texto()
 	var col := _coluna()
 	for i in _pares.size():

@@ -1,20 +1,15 @@
 class_name NoDaArvore
 extends BotaoToque
-## Um nó da árvore: habilidade redonda com o desenho do botão, variação e passiva em ficha, Caminho em ficha com faixa.
-## Verde = escrito, âmbar = dá para escrever agora, cinza = falta alguma coisa. Embaixo, uma marca por grau.
+## Um nó da árvore. "pagina" = a habilidade na fila de cima; "ajuste" = passiva em ficha; "transforma" = o cartão que muda a habilidade.
+## Escrito: laje viva e um visto. Dá para escrever: um mais dourado. Falta algo: apagado. Por graus: um losango por grau.
 
+const PODE := Color("ffd36a")
 const ESCRITO := Estilo.VERDE
-const PODE := Color(1.0, 0.72, 0.28)
-const LETRA := 22
-const FECHADO := Color(0.44, 0.42, 0.42)
 
 var id := ""
-var tipo := ""
-## Habilidade e Ultimate: o desenho do botão, em vez da ficha com o nome.
-var redondo := false
+var forma := "ajuste"
 var escolhido := false
 var pode := false
-var falta := ""
 var grau := 0
 var graus := 1
 
@@ -22,70 +17,70 @@ var graus := 1
 static func novo(qual: String) -> NoDaArvore:
 	var n := NoDaArvore.new("")
 	n.id = qual
-	n.tipo = Arvore.item(qual)["tipo"]
 	n.graus = int(Arvore.item(qual)["graus"])
-	n.redondo = n.tipo in ["habilidade", "ultimate"]
+	n.forma = {"habilidade": "pagina", "ultimate": "pagina", "passiva": "ajuste", "ajuste": "ajuste"}.get(Arvore.item(qual)["tipo"], "transforma")
 	n.name = "Nó " + String(Arvore.item(qual)["nome"])
-	for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		n.add_theme_stylebox_override(e, StyleBoxEmpty.new())
-	n.size = Vector2(104, 104) if n.redondo else Vector2(156, 84)
 	return n
 
 
-func por(heroi: Heroi, pode_refazer: bool, marcado: bool) -> void:
+func por(heroi: Heroi, pode_refazer: bool, marcado: bool, aberta := false) -> void:
 	grau = heroi.grau(id)
-	falta = heroi.falta_para(id, pode_refazer)
-	pode = falta == ""
+	pode = heroi.falta_para(id, pode_refazer) == ""
 	escolhido = marcado
+	Estilo.vestir(self, aberta if forma == "pagina" else grau > 0)
 	queue_redraw()
 
 
-func cor() -> Color:
-	return ESCRITO if grau > 0 else (PODE if pode else FECHADO)
-
-
-## Primeiro todos os retângulos, depois as letras: assim cada nó sai em dois ou três desenhos, e não em dez.
 func _draw() -> void:
-	var r := Rect2(Vector2.ZERO, size).grow(-4)
-	var tom := cor()
-	var fonte := Estilo.texto()
-	if redondo:
-		Caras.por(self, "%s-%d" % [id, 1 if grau > 0 else 0], r)
-		draw_arc(size / 2.0, size.x / 2.0 - 5.0, 0, TAU, 48, Estilo.TEXTO if escolhido else tom, 7.0 if escolhido else 4.0, true)
-	else:
-		draw_rect(r, Color(tom.darkened(0.78), 0.96) if grau > 0 or pode else Color(0.11, 0.105, 0.11, 0.96))
-		if tipo == "caminho":
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 9)), tom)
-		draw_rect(r, Estilo.TEXTO if escolhido else tom, false, 6.0 if escolhido else 3.0)
-	if graus > 1:
-		for i in graus:
-			var c := Vector2(size.x / 2.0 + (i - (graus - 1) / 2.0) * 20.0, size.y - (14.0 if not redondo else 4.0))
-			draw_rect(Rect2(c - Vector2(8, 6), Vector2(16, 12)), Color(0.04, 0.04, 0.05))
-			draw_rect(Rect2(c - Vector2(6, 4), Vector2(12, 8)), ESCRITO if i < grau else Color(0.36, 0.34, 0.33))
-	if pode:  # sinal de mais: também se lê sem cor
-		var p := Vector2(size.x - 14, 14)
-		draw_rect(Rect2(p - Vector2(13, 13), Vector2(26, 26)), PODE)
-		draw_rect(Rect2(p - Vector2(8, 2), Vector2(16, 4)), Color(0.1, 0.07, 0.03))
-		draw_rect(Rect2(p - Vector2(2, 8), Vector2(4, 16)), Color(0.1, 0.07, 0.03))
-	if not redondo:
-		var linhas := _em_linhas(String(Arvore.item(id)["nome"]), fonte)
-		var letra := Estilo.TEXTO if grau > 0 or pode else Color(0.72, 0.69, 0.66)
-		for i in linhas.size():
-			draw_string(fonte, Vector2(4, (size.y + 8.0) / 2.0 + (i - (linhas.size() - 1) / 2.0) * 25.0 - (5.0 if graus > 1 else 0.0)), linhas[i], HORIZONTAL_ALIGNMENT_CENTER, size.x - 8.0, LETRA, letra)
+	var aceso := grau > 0 or pode
+	var cor := Estilo.ABA_ABERTA if grau > 0 else (Estilo.TEXTO if pode else Estilo.APAGADO)
+	var nome: String = Arvore.item(id)["nome"]
+	if escolhido and forma != "pagina":
+		Estilo.moldura("escolhida").por(get_canvas_item(), Rect2(Vector2.ZERO, size).grow(5.0))
+	match forma:
+		"pagina":
+			var lado := minf(size.y - 6.0, 68.0)
+			Caras.por(self, "%s-%d" % [id, 1 if grau > 0 else 0], Rect2(6, (size.y - lado) / 2.0, lado, lado))
+			_escrever(nome, Rect2(lado + 12.0, 0, size.x - lado - 22.0, size.y), 24, cor, false)
+		"ajuste":
+			Folhas.no_meio(self, "luta", "s_" + PaginasDaArvore.sinal(id), Vector2(33, size.y / 2.0), 32.0, Estilo.VERDE if grau > 0 else cor)
+			_escrever(nome, Rect2(60, 5, size.x - (92.0 if pode else 68.0), size.y * 0.55), 23, cor, false)
+			var sub := PaginasDaArvore.palavra(id)
+			draw_string(Estilo.texto(), Vector2(60, size.y - 13.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Estilo.TEXTO_FRACO if aceso else Estilo.APAGADO)
+			var x := 72.0 + Estilo.texto().get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			_graus(Vector2(x, size.y - 20.0))
+		_:
+			var lado := clampf(size.y - 72.0, 40.0, 84.0)
+			var meio := Vector2(size.x / 2.0, 8.0 + lado / 2.0)
+			Folhas.no_meio(self, "luta", "suprema", meio, lado * 1.1, Color.WHITE if aceso else Color(0.6, 0.6, 0.6))
+			Folhas.no_meio(self, "luta", "s_" + PaginasDaArvore.sinal(id), meio, lado * 0.46, Estilo.VERDE if grau > 0 else cor)
+			_escrever(nome, Rect2(8, lado + 8.0, size.x - 16.0, 32), 24, cor, true)
+			var sub := PaginasDaArvore.palavra(id)
+			draw_string(Estilo.texto(), Vector2(0, lado + 61.0), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Estilo.TEXTO_FRACO if aceso else Estilo.APAGADO)
+	if grau >= graus and forma != "pagina":
+		Folhas.no_meio(self, "luta", "s_certo", Vector2(size.x - 22.0, size.y - 20.0), 24.0, Estilo.VERDE)
+	elif pode:
+		var p := Vector2(size.x - 17.0, 17.0)
+		Folhas.no_meio(self, "luta", "conta", p, 30.0, PODE)
+		Folhas.no_meio(self, "luta", "s_mais", p, 18.0, PODE)
 
 
-## O nome em uma ou duas linhas.
-func _em_linhas(texto: String, fonte: Font) -> Array[String]:
-	if fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x <= size.x - 26.0 or not " " in texto:
-		return [texto]
-	var palavras := texto.split(" ")
-	var melhor: Array[String] = [texto]
-	var menor := INF
-	for i in range(1, palavras.size()):
-		var a := " ".join(palavras.slice(0, i))
-		var b := " ".join(palavras.slice(i))
-		var larg := maxf(fonte.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x, fonte.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x)
-		if larg < menor:
-			menor = larg
-			melhor = [a, b]
-	return melhor
+func _graus(onde: Vector2) -> void:
+	if graus < 2:
+		return
+	for i in graus:
+		Folhas.no_meio(self, "luta", "s_losango", onde + Vector2(i * 17.0, 0), 16.0, ESCRITO if i < grau else Color("565c60"))
+
+
+func _escrever(t: String, r: Rect2, tam: int, cor: Color, meio: bool) -> void:
+	var letra := tam
+	while letra > 20 and Estilo.titulo().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > r.size.x:
+		letra -= 1
+	var linhas: Array[String] = [t]
+	if Estilo.titulo().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > r.size.x and r.size.y > 50.0 and " " in t:
+		var corte := t.rfind(" ")
+		linhas = [t.left(corte), t.substr(corte + 1)]
+	for i in linhas.size():
+		var y := r.get_center().y + letra * 0.34 + (i - (linhas.size() - 1) / 2.0) * letra * 1.05
+		for passo: Array in [[Vector2(0, 2), Color(0, 0, 0, 0.7)], [Vector2.ZERO, cor]]:
+			draw_string(Estilo.titulo(), Vector2(r.position.x, y) + (passo[0] as Vector2), linhas[i], HORIZONTAL_ALIGNMENT_CENTER if meio else HORIZONTAL_ALIGNMENT_LEFT, r.size.x, letra, passo[1])

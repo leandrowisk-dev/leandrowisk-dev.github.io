@@ -108,6 +108,10 @@ if __name__ == '__main__':
     if velho.exists() and 'fotos' in (v := json.loads(velho.read_text())):
         mapa['fotos'] = v['fotos']  # de `fotos.py`
     velho.write_text(json.dumps(mapa, separators=(',', ':')) + '\n')
-    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png', 'queda/aro.png', 'queda/feixe.png'):
+    for f in ('fundo/veludo.jpg', 'fundo/chapa.jpg', 'moldura/amendoa.png', 'retrato/rui.png', 'retrato/aldara.png'):
         shutil.copy(DE / f, PARA / Path(f).name)
+    # a luz da peça no chão, numa folha só: feixe, aro, halo e branco (as frações estão em `jogo/peca_no_chao.gd`)
+    luz = Image.new('RGBA', (512, 512), (255, 255, 255, 0))
+    luz.paste(ler('queda/feixe'), (0, 0)); luz.paste(ler('queda/aro'), (80, 0)); luz.paste(ler('queda/halo'), (80, 200))
+    luz.save(PARA / 'queda.png', optimize=True)
     letras()
