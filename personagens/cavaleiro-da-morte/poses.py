@@ -26,7 +26,7 @@ def desenho(e):
     e.tronco(quadril=(-.045, .0, 0), bacia=(-3, 6, 10))
     pe, pd = A3(.235, -.165, CHAO), A3(-.175, .075, CHAO)
     e.assenta({"Right": pd}, .992)
-    e.dorso(coluna=(5, -11, -15), cabeca=(6, 5, 20))
+    e.dorso(coluna=(5, -11, -15), cabeca=(13, 5, 20))
     e.perna("Right", pd, (-.38, -1, 0), 26)
     e.perna("Left", pe, (.34, -1, 0), 20)
     e.ombro("Left", 4, -3)
@@ -53,7 +53,7 @@ def cabeca(e, baixa=0, vira=0, tomba=0):
         T = e.R["Spine2"]
         e.gira(n, T @ giro((0, 0, 1), vira * f) @ giro((1, 0, 0), baixa * f) @ giro((0, 1, 0), tomba * f) @ T.T)
     if abs(vira) > 25:                                                # a ombreira do lado para onde vira cede até 0,04
-        k = min(1, (abs(vira) - 25) / 20)
+        k = min(1, (abs(vira) - 25) / 15)
         L = "E" if vira > 0 else "D"
         e.desliza[f"sec_ombro_{L}1"] = (np.sign(vira) * .036 * k, 0, -.016 * k)
 
@@ -75,7 +75,7 @@ def agachar(e):
     e.braco("Right", e.p["RightArm"] + A3(-.22, -.36, -.28), (-.8, .3, -.3))
     _maos(e, "solta")
     manta(e, frente=-34, abre=8, dobra=44)
-    e.mexe["sec_crina_1"] = giro((1, 0, 0), 16)
+    e.mexe["sec_crina_1"] = giro((1, 0, 0), 32)
 
 
 def ao_alto(e):

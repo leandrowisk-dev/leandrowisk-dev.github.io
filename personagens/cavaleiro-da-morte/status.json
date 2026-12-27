@@ -20,9 +20,15 @@
     },
     "modelador": {
       "inicio": "2026-12-27T14:07:48+00:00",
+      "estado": "concluido",
+      "nota": "Forma pronta; espera a sua aprovação",
+      "fim": "2026-12-27T14:46:36+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-27T14:46:36+00:00",
       "estado": "em_andamento",
-      "nota": "Formas em cinza: corrigindo proporção"
+      "nota": "Ver a forma antes da pintura"
     }
   },
-  "atualizado": "2026-12-27T14:07:48+00:00"
+  "atualizado": "2026-12-27T14:46:36+00:00"
 }

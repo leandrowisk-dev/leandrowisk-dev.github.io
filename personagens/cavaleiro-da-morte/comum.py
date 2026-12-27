@@ -4,6 +4,7 @@ from scipy.spatial import cKDTree
 
 import esqueleto as E
 from esqueleto import A3, giro, unit
+from campo import liso
 from chapas import Malha
 
 L_, R_ = "Left", "Right"
@@ -15,6 +16,7 @@ class Parte:
 
     def __init__(s, nome, encaixe, cor, M, W, quina=33):
         s.nome, s.encaixe, s.cor, s.V, s.F, s.quina = nome, encaixe, cor, M.V, M.F, quina
+        s.N = getattr(M, "N", None)
         n = len(M.V)
         s.W = {o: np.broadcast_to(np.asarray(w, float), (n,)).copy() for o, w in W.items()}
         t = sum(s.W.values())
@@ -33,12 +35,26 @@ def pesos(osso):
 def assenta(esq, M, osso):
     """Peça em mm no descanso do desenho -> metros no descanso do modelo."""
     R, t, h = esq.d.quadro(osso)
-    return Malha((M.V / 1000 - h) @ R.T + t, M.F)
+    V, N = (cinta(M.V, M.N) if osso in ("Spine1", "Spine2", "Hips") else (M.V, M.N))
+    return Malha((V / 1000 - h) @ R.T + t, M.F, None if N is None else N @ R.T)
+
+
+CINTA = .13
+
+
+def cinta(V, N=None):
+    """Aperta a cintura (mm do desenho): o tórax fica mais largo do que ela e a figura deixa de ser uma caixa."""
+    z = V[:, 2]
+    k = CINTA * liso(1000, 1130, z) * liso(1400, 1200, z)
+    e = np.stack([1 - k, 1 - .45 * k, np.ones(len(V))], 1)
+    X = (V - [0, -22, 0]) * e + [0, -22, 0]
+    return X, N if N is None else unit(N / np.array([1 - CINTA * .5, 1, 1]) if k.max() > .06 else N)
 
 
 def dos_dois(esq, nome, encaixe, cor, M, osso, W=None, **k):
     """Peça do lado esquerdo e o seu espelho."""
     out = []
+    W = W(M) if callable(W) else W
     for l, X, o in (("E", M, osso), ("D", M.espelho(), osso.replace(L_, R_))):
         w = pesos(o) if W is None else {q.replace(L_, R_) if l == "D" else q: v for q, v in W.items()}
         out.append(Parte(f"{nome}_{l}", encaixe, cor, assenta(esq, X, o), w, **k))
@@ -139,7 +155,7 @@ def tira_na_chapa(peca, *a, n=9, larg=None, **k):
             no.append(F_.N[q, j])
             comp = len(i) * F_.pa[q, j]
     s = np.linspace(0, len(ce) - 1, n).astype(int)
-    return tira(np.array(ce)[s], np.array(no)[s], larg or comp + 4)
+    return tira(np.array(ce)[s] + np.array(no)[s] * 5.0, np.array(no)[s], larg or comp + 4, 6.0)
 
 
 def pedra(c, r, sem=0, nivel=1, rugas=.16):

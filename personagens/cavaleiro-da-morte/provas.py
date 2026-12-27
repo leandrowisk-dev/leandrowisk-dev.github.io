@@ -57,7 +57,7 @@ def luzes(az, k=1.0):
     luz(al + orbita(az + 5, -4, 5.0), al, 45 * k, 1.8)
 
 
-def cena(partes, nome, arma=False, chao=True, esq=None, extra=None):
+def cena(partes, nome, arma=False, chao=True, esq=None, extra=None, liso=False):
     """Monta o cinzento na pose. extra(esq): mexe mais depois da pose (cabeça)."""
     limpa_cena()
     e = esq or E.Esqueleto()
@@ -66,13 +66,13 @@ def cena(partes, nome, arma=False, chao=True, esq=None, extra=None):
     if extra:
         extra(e)
     mats = e.matrizes()
-    mt = montar.materiais()
+    mt = montar.lisos() if liso else montar.materiais()
     zmin = 0
     Vs = {p.nome: montar.deforma(p, mats) for p in partes}
     if nome in ("queda",):
         zmin = min(V[:, 2].min() for k, V in Vs.items() if k != "manta")
     for p in partes:
-        montar.objeto(p, mt[p.cor], Vs[p.nome] - [0, 0, zmin])
+        montar.objeto(p, mt[p.cor], Vs[p.nome] - [0, 0, zmin], montar.deforma_n(p, mats))
     if arma and nome in poses.HASTE:
         a, b = poses.HASTE[nome]
         bpy.ops.mesh.primitive_cylinder_add(radius=.018, depth=float(np.linalg.norm(b - a)), location=(a + b) / 2, vertices=12)
@@ -145,9 +145,9 @@ def render(arq, px, am=20, borda=None, transparente=False):
     return arq
 
 
-def ver(partes, pose, az, el=8, alvo=(0, 0, 1.08), escala=2.5, px=(700, 900), am=16, saida=None, arma=False, extra=None, nova=True, fov=None, d=8):
+def ver(partes, pose, az, el=8, alvo=(0, 0, 1.08), escala=2.5, px=(700, 900), am=16, saida=None, arma=False, extra=None, nova=True, fov=None, d=8, liso=False):
     if nova:
-        cena(partes, pose, arma, extra=extra)
+        cena(partes, pose, arma, extra=extra, liso=liso)
     luzes(az)
     al = A3(*alvo)
     camera(al + orbita(az, el, d), al, fov=fov, escala=None if fov else escala)
@@ -168,13 +168,14 @@ if __name__ == "__main__":
     a.add_argument("--sem", nargs="*", default=[])
     a.add_argument("--saida", default=str(TRAB / "ver.png"))
     a.add_argument("--so", nargs="*")
+    a.add_argument("--liso", action="store_true")
     a = a.parse_args()
     if a.que == "ver":
         from PIL import Image
         ps = [p for q in (a.encaixes or M.ENCAIXES) for p in M.ler(q) if not any(p.nome.startswith(x) for x in a.sem)]
         ims = []
         for i, z in enumerate(a.az):
-            ver(ps, a.pose, z, a.el, a.alvo, a.escala, a.px, a.am, TRAB / f"_v{i}.png", nova=i == 0, arma=True)
+            ver(ps, a.pose, z, a.el, a.alvo, a.escala, a.px, a.am, TRAB / f"_v{i}.png", nova=i == 0, arma=True, liso=a.liso)
             ims.append(Image.open(TRAB / f"_v{i}.png").convert("RGB"))
         W = Image.new("RGB", (sum(x.width for x in ims), ims[0].height))
         x = 0

@@ -2,7 +2,7 @@
 import numpy as np
 
 import poses
-from chapas import Malha
+from chapas import cantos
 from comum import Parte
 
 CINZAS = {"ferro": .20, "ferro_pardo": .28, "osso": .55, "manta": .085, "crina": .03, "malha": .045, "couro": .10, "brasa": .75, "negro": .02}
@@ -15,6 +15,15 @@ def deforma(p, mats):
         M = mats[o]
         V += w[:, None] * (p.V @ M[:3, :3].T + M[:3, 3])
     return V
+
+
+def deforma_n(p, mats):
+    """Normais dos cantos na pose."""
+    N = p.N if getattr(p, "N", None) is not None else cantos(p.V, p.F, p.quina)
+    R = np.zeros_like(N)
+    for o, w in p.W.items():
+        R += w[p.F][..., None] * (N @ mats[o][:3, :3].T)
+    return R / (np.linalg.norm(R, axis=-1, keepdims=True) + 1e-12)
 
 
 def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
@@ -55,13 +64,37 @@ def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
         us, inv = np.unique(f, return_inverse=True)
         p.V, p.F = p.V[us], inv.reshape(-1, 3)
         p.W = {o: w[us] for o, w in p.W.items()}
+        p.N = p.N[m] if p.N is not None else None
     esq.zera()
     return int((~ve).sum())
 
 
-def tira_dupla(V, F, quina):
-    """Aresta viva acima do ângulo dado."""
-    return V, F
+LISOS = {"ferro": "#565B61", "ferro_pardo": "#625C57", "osso": "#D3C7AC", "manta": "#3F2C20", "crina": "#1D1A1F", "malha": "#4A4C50", "couro": "#33261D", "brasa": "#E03018", "negro": "#0E0908"}
+
+
+def lin(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
+
+
+def lisos():
+    """Ferro simples, osso claro e lã castanha: cor lisa, sem pintura."""
+    import bpy
+    out = {}
+    for n, h in LISOS.items():
+        m = bpy.data.materials.new("liso_" + n)
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (*lin(h), 1)
+        fe = n.startswith("ferro")
+        b.inputs["Metallic"].default_value = 1.0 if fe else .6 if n == "malha" else 0
+        b.inputs["Roughness"].default_value = {"ferro": .36, "ferro_pardo": .44, "osso": .62, "malha": .6, "crina": .62, "couro": .6}.get(n, .9)
+        b.inputs["Specular IOR Level"].default_value = .5 if fe or n == "osso" else .25
+        if n == "brasa":
+            b.inputs["Emission Color"].default_value = (*lin(h), 1)
+            b.inputs["Emission Strength"].default_value = 3.0
+        out[n] = m
+    return out
 
 
 def materiais():
@@ -79,19 +112,17 @@ def materiais():
     return out
 
 
-def objeto(p, mat, V=None, nome=None):
+def objeto(p, mat, V=None, N=None, nome=None):
     import bpy
-    import math
     me = bpy.data.meshes.new(nome or p.nome)
     me.from_pydata((p.V if V is None else V).tolist(), [], p.F.tolist())
     me.materials.append(mat)
     me.polygons.foreach_set("use_smooth", np.ones(len(p.F), bool))
-    me.set_sharp_from_angle(angle=math.radians(min(p.quina, 179.9)))
+    if N is None:
+        N = p.N if getattr(p, "N", None) is not None else cantos(p.V, p.F, p.quina)
+    me.normals_split_custom_set(N.reshape(-1, 3).tolist())
     o = bpy.data.objects.new(nome or p.nome, me)
     bpy.context.scene.collection.objects.link(o)
-    if p.quina < 60:
-        m = o.modifiers.new("normais", "WEIGHTED_NORMAL")
-        m.keep_sharp, m.weight = True, 60
     return o
 
 

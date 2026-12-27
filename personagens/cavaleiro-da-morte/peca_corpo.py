@@ -16,9 +16,27 @@ from forja import Carta, chapa, forma, revolto
 CORPO, CABECA = "corpo", "cabeca"
 ESCALA = 1.24                                                         # 1,32 no desenho; teto. Olhos sempre no mesmo sítio
 ANGULO = 62                                                           # mm (do crânio) a mais que o ângulo da queixada sobe
-DESCE = 26                                                            # graus que o focinho baixa (29 no desenho): dá folga aos dentes
+ALTA = 54                                                             # mm (do crânio): altura das mechas da crista
+DESCE = 19                                                            # graus que o focinho baixa (29 no desenho): dá folga aos dentes
 OLHOS = (0, -135, 1858)                                               # mm no descanso do desenho: 7 mm à frente do que estava (com 20 o focinho passava de 0,52)
 LIMPO = np.array([1, 1, 1.2])
+
+
+CURTO = .15                                                           # quanto o focinho encolhe, da órbita para baixo
+
+
+def encurta(p):
+    """Focinho mais curto e a ponta mais fina na mesma proporção; testa, órbitas e largura das faces não mudam."""
+    p = np.array(p, float)
+    y = p[..., 1]
+    d = np.maximum(-44 - y, 0)                                        # para lá da beira da órbita
+    e = d * d / (d + 26)                                              # entra devagar
+    u = np.clip(d / 360, 0, 1)
+    p[..., 0] *= 1 - .14 * u
+    p[..., 2] = 12 + (p[..., 2] - 12) * (1 - .16 * u)
+    t = np.maximum(y - 100, 0)                                        # a nuca, escondida pela crina, também recua um pouco
+    p[..., 1] = y + CURTO * 1.07 * e - .30 * t * t / (t + 20)
+    return p
 
 
 class Cranio:
@@ -30,7 +48,7 @@ class Cranio:
         s.t = (np.asarray(OLHOS) / 1000 - h) @ R.T + t - s.M @ (A3(0, 0, 116) / 1000)
 
     def __call__(s, p):
-        return np.asarray(p, float) / 1000 @ s.M.T + s.t
+        return encurta(np.asarray(p, float)) / 1000 @ s.M.T + s.t
 
     def malha(s, M):
         return Malha(s(M.V), M.F)
@@ -39,7 +57,7 @@ class Cranio:
 # --------------------------------------------------------------------------
 # Osso e queixada
 # --------------------------------------------------------------------------
-def cranio(leva, alvo=1950):
+def cranio(leva, alvo=1800):
     """Do campo do conceito: malha regular, reduzida com a órbita, os dentes e o nariz protegidos, e assente outra vez na forma."""
     o = K.cranio(1.5)
     V = o.V * 1000
@@ -103,8 +121,8 @@ def brasas(e, leva):
     for s, l in ((1, "E"), (-1, "D")):
         o = K.ORB * [s, 1, 1.2]
         d = unit(K.ORD * [s, 1, 1])
-        c = o - d * 40 + A3(0, 0, -12)
-        r.append(Parte("brasa_olho_" + l, CORPO, "brasa", leva.malha(pedra(c, (17.5, 17.5, 15), 3 + s)), {"Head": 1}, quina=20))
+        c = o - d * 30 + A3(-4 * s, 15, -7)                              # parede de trás e de baixo: é a que se vê de frente
+        r.append(Parte("brasa_olho_" + l, CORPO, "brasa", leva.malha(pedra(c, (20, 17, 19), 3 + s)), {"Head": 1}, quina=20))
     r.append(Parte("brasa_dentes", CORPO, "brasa", leva.malha(pedra((0, -124, -40), (35, 112, 11), 4)), {"Head": 1}, quina=20))
     p, n = tronco("tras").perto((-P.COVA1[0], 130, P.COVA1[1]))
     r += um(e, "brasa_costas", CORPO, "brasa", pedra(p - n * 30, (62, 20, 80), 5), "Spine2", quina=20)
@@ -151,8 +169,8 @@ def mecha(pts, raios, linhas=7, achata=.42, torce=0.0, ref=(0, 1, 0), sem=0, lad
     c = C.curva(np.asarray(pts, float) * 1000, 6) / 1000
     t = np.linspace(0, 1, linhas) ** .92
     c = reparte(c, t)
-    R = np.interp(t, [0, .30, .68, .90, 1], [raios[0], raios[1], raios[1] * .82, raios[1] * .42, raios[2]])
-    R = R * (1 + rg.uniform(-.10, .10, linhas))
+    R = np.interp(t, [0, .22, .50, .78, .93, 1], [raios[0], raios[1], raios[1] * .80, raios[1] * .42, raios[1] * .17, raios[2]])
+    R = R * (1 + rg.uniform(-.08, .08, linhas))
     T = unit(np.gradient(c, axis=0))
     N = unit(np.asarray(ref, float) - T * (T @ np.asarray(ref, float))[:, None])
     B = np.cross(T, N)
@@ -171,68 +189,72 @@ def alto_do_cranio(y):
 
 
 def crista(leva):
-    """Crina curta em pé no alto do crânio, um terço mais baixa e mais estreita do que no desenho: três fiadas de lâminas
-    sobrepostas, a do meio mais alta, a tombar para trás e para os lados."""
-    rg = np.random.default_rng(5)
+    """Crina curta em pé no alto do crânio, em leque desigual: três fiadas de mechas que se cobrem, as do meio mais altas.
+    Estreita, para não fazer cabeça de brinquedo na câmera do jogo; até 0,04 acima da nuca."""
+    rg = np.random.default_rng(11)
     out = []
-    for fi, (l, k, n) in enumerate(((0, 1.0, 11), (1, .74, 10), (-1, .74, 10))):
-        for i, y in enumerate(np.linspace(18, 196, n) + (0 if fi == 0 else 8)):
+    for fi, (l, k, n) in enumerate(((0, 1.0, 9), (1, .84, 7), (-1, .84, 7))):
+        for i, y in enumerate(np.linspace(4, 188, n) + (0 if fi == 0 else 11)):
             u = i / (n - 1)
-            alt = k * (22 + 32 * math.sin(math.pi * min(1, (i + 2.2) / (n + .6)))) * (1 - .22 * u)
-            z = lambda d: float(alto_do_cranio(min(y + d, 205))) - max(0, y + d - 200) * 1.9  # noqa: E731
-            x = l * 12
-            cp = rg.uniform(.85, 1.2) * (1 - .45 * u)                    # as de trás são curtas: não passam da nuca
-            pts = [leva(q) for q in ((x * .8, y - 8, z(-8) - 14), (x + l * 4, y + 6, z(6) + alt * .60), (x + l * 11 + rg.uniform(-3, 3), y + 30 * cp, z(30 * cp) + alt), (x + l * 22 + rg.uniform(-4, 4), y + 72 * cp, z(72 * cp) + alt * .80), (x + l * 30 + rg.uniform(-5, 5), y + 108 * cp, z(108 * cp) + alt * .22))]
-            out.append(mecha(pts, (.014, .0175, .0012), 5, .40, rg.uniform(-.25, .25), ref=(l * 1.0 + .3 * (i % 2 - .5), 0, .7), sem=i + 20 * fi)[0])
-    return [Parte("crista", CORPO, "crina", soma(out), {"Head": 1}, quina=62)]
+            alt = k * ALTA * (.66 + .34 * math.sin(math.pi * (.20 + .60 * u))) * rg.uniform(.72, 1.10)
+            z = lambda q: float(alto_do_cranio(min(y + q, 205))) - max(0, y + q - 200) * 1.9  # noqa: E731
+            x, a = l * 9, l * rg.uniform(10, 24) + rg.uniform(-11, 11)
+            pe = max(0, 1 - 1.7 * u) * rg.uniform(.5, 1)                    # as da frente ficam em pé, com a ponta para cima; as outras deitam-se
+            cai = rg.uniform(.85, 1.4) * (1 - .42 * u)
+            deita = [(x * .8, y - 8, z(-8) - 12), (x + a * .2, y + 4, z(4) + alt * .55), (x + a * .6, y + 24 * cai, z(24 * cai) + alt * .98), (x + a, y + 58 * cai, z(58 * cai) + alt * .92), (x + a * 1.35, y + 104 * cai, z(104 * cai) + alt * .50)]
+            ergue = [(x * .8, y - 8, z(-8) - 12), (x + a * .3, y - 12, z(-8) + alt * .30), (x + a * .7, y - 6, z(0) + alt * .62), (x + a * 1.2, y + 8, z(8) + alt * .92), (x + a * 1.9, y + 32, z(30) + alt * 1.02)]
+            pts = [leva(A3(*p) * (1 - pe) + A3(*q) * pe) for p, q in zip(deita, ergue)]
+            out.append(mecha(pts, (.015, rg.uniform(.0105, .0205), .0005), 6, .30, rg.uniform(-.25, .25), ref=(l * 1.0 + .35 * (i % 2 - .5), -.5 * pe, .7), sem=i + 20 * fi)[0])
+    return [Parte("crista", CORPO, "crina", soma(out), {"Head": 1}, quina=100)]
 
 
 def topete(leva):
     """Seis mechas desiguais, caídas entre as órbitas sem as tapar."""
     out, w = [], []
-    for i, (x, comp, r, ent, tor) in enumerate(((-26, 88, .0100, -9, .5), (-15, 146, .0135, 5, -.6), (-3, 104, .0085, -10, .9), (5, 160, .0125, 9, -.3), (17, 118, .0140, 4, .7), (27, 76, .0085, 12, -.8))):
+    for i, (x, comp, r, ent, tor) in enumerate(((-26, 92, .0100, -9, .5), (-15, 158, .0140, 5, -.6), (-3, 112, .0085, -10, .9), (5, 176, .0130, 9, -.3), (17, 128, .0145, 4, .7), (27, 80, .0085, 12, -.8))):
         y = 58 - (i % 2) * 10
         pts = [(x * .7, y, 172), (x * .95, y - 26, 194 - (i % 3) * 4), (x + ent * .4, y - 26 - comp * .34, 190), (x + ent, y - 26 - comp * .68, 180 - .02 * comp), (x + ent * 1.9, y - 26 - comp, 172 - .05 * comp)]
-        M, t = mecha([leva(p) for p in pts], (r * .8, r, .002), 6, .42, tor, ref=(0, -.3, 1), sem=40 + i)
+        M, t = mecha([leva(p) for p in pts], (r * .9, r * 1.1, .0006), 6, .42, tor, ref=(0, -.3, 1), sem=40 + i)
         out.append(M)
         w += t
     w = np.clip((np.array(w) - .22) / .5, 0, 1)
-    return [Parte("topete", CORPO, "crina", soma(out), {"Head": 1 - w, "sec_topete": w + 1e-9}, quina=62)]
+    return [Parte("topete", CORPO, "crina", soma(out), {"Head": 1 - w, "sec_topete": w + 1e-9}, quina=100)]
 
 
 def crina(e, leva):
-    """Da nuca às espáduas, em cascata; cai para a esquerda dele e deixa a brasa à vista."""
-    rg = np.random.default_rng(5)
+    """Da nuca às espáduas, em cascata; cai para a esquerda dele e deixa a brasa à vista. Mechas compridas que acabam em fio,
+    de larguras desiguais: as largas por baixo, as médias a cobrir as juntas, os fios por cima."""
+    rg = np.random.default_rng(8)
     b = lambda x, y, z: assenta(e, Malha([(x, y, z)], [(0, 0, 0)]), "Spine2").V[0]  # noqa: E731
     n0, n1 = leva((0, 208, 122)), b(0, 116, 1560)
     out, t_, u_ = [], [], []
-    n = 36
-    for i in range(n):
-        u = i / (n - 1)
-        a = n0 * (1 - u) + n1 * u + A3(0, .030, 0) * math.sin(math.pi * u)
-        lado = -.42 if i % 4 == 2 else (.45 if i % 4 == 0 else 1)
-        comp = rg.uniform(.34, .47) * (1 - .34 * u) * (.62 if lado < 0 else 1)
-        x = (.034 + .140 * (1 - u) ** .8 * min(1, .45 + 4 * u) + rg.uniform(-.034, .026)) * lado
-        f = 1 + .25 * (i % 3) / 2
-        pts = [a + A3(.012 * lado, 0, 0), a + A3(x * .40, .034 * f, .020), a + A3(x * .95, .058 * f, -.13 * comp / .5), a + A3(x * 1.22, .062 * f + .018 * (1 - u), -.36 * comp / .5),
-               a + A3(x * 1.22 + rg.uniform(-.018, .016), .058 * f + .010 * (1 - u), -.68 * comp / .5)]
-        M, t = mecha(pts, (.022, rg.uniform(.026, .038), .0015), 6, .34, rg.uniform(-.5, .5), ref=(.35 * lado, 1, .1), sem=70 + i)
+
+    def poe(u, x, comp, raio, fora, raiz=.40, sem=0, linhas=7, gira=.35):
+        lado = np.sign(x) or 1
+        a = n0 * (1 - u) + n1 * u + A3(0, .030, 0) * math.sin(math.pi * u) + A3(.012 * lado, fora * .3, 0)
+        k = comp * .80 / .5
+        dx = rg.uniform(-.014, .020) * lado
+        pts = [a, a + A3(x * .40, .040 + fora, -.016 * k), a + A3(x * .92, .056 + fora, -.12 * k), a + A3(x * 1.16, .062 + fora + .014 * (1 - u), -.34 * k),
+               a + A3(x * 1.20 + dx * .4, .080 + fora + .010 * (1 - u), -.58 * k), a + A3(x * 1.16 + dx, .108 + fora, -.84 * k)]
+        M, t = mecha(pts, (raio * raiz, raio, .0005), linhas, .34, rg.uniform(-gira, gira), ref=(.30 * lado, 1, .1), sem=sem)
         out.append(M)
-        t_ += t
-        u_ += [u] * len(t)
-    for i in range(14):                                               # quatro ao meio, a tapar a nuca, e fios soltos nas pontas
-        if i < 4:
-            u, x, comp, r = .02 + .07 * i, (-.012, .016, -.004, .02)[i], .30, .034
-        else:
-            u, x, comp, r = rg.uniform(.05, .8), rg.uniform(-.045, .17), 0, .011
-            comp = rg.uniform(.36, .52) * (1 - .36 * u) * (.7 if x < 0 else 1)
-            x *= 1 - .4 * u
-        a = n0 * (1 - u) + n1 * u + A3(0, .036, 0) * math.sin(math.pi * u) + A3(0, .006, .010 if i < 4 else 0)
-        pts = [a, a + A3(x * .5, .040, .012), a + A3(x, .074, -.13 * comp / .5), a + A3(x * 1.2, .078, -.36 * comp / .5), a + A3(x * 1.25 + rg.uniform(-.02, .02), .066, -.68 * comp / .5)]
-        M, t = mecha(pts, (r * .8, r, .001), 6, .36, rg.uniform(-.3, .3), ref=(.2 * np.sign(x), 1, .1), sem=170 + i)
-        out.append(M)
-        t_ += t
-        u_ += [u] * len(t)
+        t_.extend(t)
+        u_.extend([u] * len(t))
+    abre = lambda u: (.036 + .136 * (1 - u) ** .8 * min(1, .45 + 4 * u))  # noqa: E731
+    for i in range(12):                                               # fundo: largas
+        u = i / 11
+        d = i % 4 == 2
+        poe(u, -.42 * abre(u) if d else abre(u) * rg.uniform(.45, 1.05), rg.uniform(.42, .54) * (1 - .30 * u) * (.60 if d else 1), rg.uniform(.030, .040), 0, sem=70 + i)
+    for i in range(16):                                               # meio: a cobrir as juntas
+        u = (i + .5) / 16
+        d = i % 5 == 3
+        poe(u, -.36 * abre(u) if d else abre(u) * rg.uniform(.10, 1.12), rg.uniform(.38, .60) * (1 - .32 * u) * (.62 if d else 1), rg.uniform(.016, .029), .010, sem=100 + i)
+    for i in range(3):                                                # a tapar a nuca
+        poe(.02 + .08 * i, (-.012, .020, .004)[i], .34, .032, .012, sem=130 + i, linhas=6)
+    for i in range(12):                                               # fios soltos
+        u = rg.uniform(.0, .85)
+        d = i % 5 == 1
+        poe(u, -.40 * abre(u) if d else abre(u) * rg.uniform(.0, 1.22), rg.uniform(.42, .66) * (1 - .32 * u) * (.6 if d else 1), rg.uniform(.007, .013), .017, sem=170 + i, linhas=6, gira=.6)
     t, u = np.array(t_), np.array(u_)
     solto = liso(.42, .86, t)
     ponta = liso(.66, 1.0, t)
@@ -242,7 +264,7 @@ def crina(e, leva):
     # quatro influências: a raiz mistura duas, a ponta outras duas
     W = {o: w * (1 - solto) for o, w in raiz.items()}
     W["sec_crina_1"], W["sec_crina_2"] = solto * (1 - ponta), solto * ponta
-    return [Parte("crina", CORPO, "crina", soma(out), W, quina=62)]
+    return [Parte("crina", CORPO, "crina", soma(out), W, quina=100)]
 
 
 # --------------------------------------------------------------------------

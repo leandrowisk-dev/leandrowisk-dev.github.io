@@ -16,17 +16,29 @@ from ferragem import vinco
 from forja import chapa, forma, revolto
 
 E1 = "peito"
+_Q = S.quilha
 
 
 # --------------------------------------------------------------------------
 # Tronco
 # --------------------------------------------------------------------------
+def quilha(z):
+    """A do conceito, mais funda na boca do estômago."""
+    return _Q(z) * (1 + .38 * gauss(z - 1270, 110))
+
+
+def _barriga(k):
+    """`barriga_b` do conceito, com a mesma quilha."""
+    a, b = ((1140, 1236), (1082, 1172))[k]
+    return chapa(tronco(), lambda q: smax(np.abs(q.b) - 286, np.maximum(a - 30 * np.clip(1 - np.abs(q.b) / 170, 0, 1) - q.z, q.z - b), 14), sobe=(7, 1)[k], esp=6, rolo=6.5, chanfro=16, cai=5, extra=lambda q: quilha(q.z) * vinco(q.b, 205, 1.0) ** 1.35, sem=k)
+
+
 def _peito():
     """`peito_b` do conceito com o decote 60 mm mais baixo e as alças mais curtas, para a queixada passar por cima."""
     c = tronco()
     dec = [(116, 1526), (90, 1504), (48, 1488), (0, 1482), (-48, 1488), (-90, 1504), (-116, 1526)]
     pol = [(-250, 1230), (-120, 1196), (0, 1168), (120, 1196), (250, 1230), (292, 1330), (284, 1392), (228, 1470), (206, 1504), (184, 1534)] + dec + [(-184, 1534), (-206, 1504), (-228, 1470), (-284, 1392), (-292, 1330)]
-    return chapa(c, lambda q: forma(q.b, q.z, pol, 12), sobe=14, esp=8, rolo=9, chanfro=24, cai=6, extra=lambda q: S.quilha(q.z) * vinco(q.b, 205, 1.0) + 7 * gauss(q.b, 7) * liso(1530, 1470, q.z), mossas=[((96, -225, 1455), (62, 60, 46), 10)])
+    return chapa(c, lambda q: forma(q.b, q.z, pol, 12), sobe=14, esp=8, rolo=9, chanfro=24, cai=6, extra=lambda q: quilha(q.z) * vinco(q.b, 205, 1.0) ** 1.35, mossas=[((96, -225, 1455), (62, 60, 46), 7)])
 
 
 def gorjal_de_baixo():
@@ -43,10 +55,10 @@ def gorjal_de_cima():
 
 
 def tronco_de_ferro(e):
-    r = um(e, "peito", E1, "ferro", limpa(_peito, n=26, miolo=40, aros=4), "Spine2")
+    r = um(e, "peito", E1, "ferro", limpa(_peito, n=28, miolo=38, aros=4, quilha=7), "Spine2")
     r += um(e, "costas", E1, "ferro", limpa(P.costas1, n=18, miolo=16, aros=2, buraco=12), "Spine2")
-    r += um(e, "barriga_0", E1, "ferro", limpa(S.barriga_b, 0, n=14, miolo=8), "Spine2")
-    r += um(e, "barriga_1", E1, "ferro_pardo", limpa(S.barriga_b, 1, n=14, miolo=8), "Spine1")
+    r += um(e, "barriga_0", E1, "ferro", limpa(_barriga, 0, n=16, miolo=8, quilha=2), "Spine2")
+    r += um(e, "barriga_1", E1, "ferro_pardo", limpa(_barriga, 1, n=16, miolo=8, quilha=2), "Spine1")
     r += um(e, "gorjal_0", E1, "ferro_pardo", anel(gorjal_de_baixo, colunas=14, linhas=0), "Spine2")
     r += um(e, "gorjal_1", E1, "ferro", anel(gorjal_de_cima, colunas=14, linhas=0, aros=3), "Neck")
     for k in (3, 4):
@@ -57,9 +69,23 @@ def tronco_de_ferro(e):
 # --------------------------------------------------------------------------
 # Costelas
 # --------------------------------------------------------------------------
+def linha(k, lado):
+    """`costela_linha` do conceito por cima da quilha nova."""
+    antes = S.quilha
+    S.quilha = quilha_c
+    try:
+        return S.costela_linha(k, lado)
+    finally:
+        S.quilha = antes
+
+
+def quilha_c(z, _f=S.quilha):
+    return _f(z) * (1 + .38 * float(gauss(np.asarray(z, float) - 1270, 110)))
+
+
 def costela(k, lado):
     """Lâmina de osso em loft: quina no costado, face de dentro lisa, garra na ponta."""
-    pts = S.costela_linha(k, lado)
+    pts = linha(k, lado)
     quebra = (k, lado) == (2, -1)
     t = np.linspace(0, 1, len(pts))
     if quebra:
@@ -68,7 +94,7 @@ def costela(k, lado):
         larg = np.interp(t, [0, .06, .30, .62, .84, .95, 1], [16, 21, 19, 24, 20, 12, 2.0]) * (1 - .045 * k)
     gr = np.interp(t, [0, .1, .5, .88, 1], [10, 8, 7, 6, 2])
     rg = np.random.default_rng(10 * k + lado + 1)
-    q = np.array([0, .05, .14, .24, .34, .44, .54, .63, .72, .80, .87, .94, 1])
+    q = np.array([0, .05, .14, .24, .34, .45, .56, .66, .77, .87, .94, 1])
     if quebra:
         q = np.array([0, .06, .17, .30, .43, .56, .69, .80, .88, 1])
     C = reparte(np.c_[pts, larg, gr], q)
@@ -100,7 +126,7 @@ def correias(e):
             return q[0] + q[1] * s
         cam = [ci(150, 1500, 26)]
         for k in range(5):
-            pts = S.costela_linha(k, lado)
+            pts = linha(k, lado)
             j = S._cruza(pts, 148 - 3 * k)
             if j is None:
                 continue
@@ -127,9 +153,15 @@ def levanta(e, M, lado, qual):
     a, b = e.h0(f"sec_ombro_{L}1"), e.h0(f"sec_ombro_{L}2")
     R1, R2 = giro((0, 1, 0), -k * OMBRO_CIMA), giro((0, 1, 0), -k * OMBRO_BAIXO)
     if qual == 1:
-        return Malha(a + (M.V - a) @ R1.T, M.F)
+        return Malha(a + (M.V - a) @ R1.T, M.F, None if M.N is None else M.N @ R1.T)
     b0 = a + R1.T @ (b - a)
-    return Malha(b + (M.V - b0) @ R2.T, M.F)
+    return Malha(b + (M.V - b0) @ R2.T, M.F, None if M.N is None else M.N @ R2.T)
+
+
+def estreita(M, k=.93):
+    """Encolhe a ombreira para dentro: os ombros voltam a 0,90-0,92."""
+    M.V[:, 0] = np.where(M.V[:, 0] > 150, 150 + (M.V[:, 0] - 150) * k, M.V[:, 0])
+    return M
 
 
 def _garupa(k):
@@ -155,11 +187,11 @@ def _casco(k):
 def ombreiras(e):
     r = []
     for k in (0, 1):
-        M = limpa(_garupa, k, n=(28, 24)[k], miolo=(34, 18)[k], aros=(4, 3)[k])
+        M = estreita(limpa(_garupa, k, n=(30, 26)[k], miolo=(34, 20)[k], aros=(4, 3)[k], quilha=(6, 4)[k]))
         M = levanta(e, assenta(e, M, "Spine2"), "Left", k + 1)
         r.append(Parte(f"ombreira_esquerda_{k}", E1, ("ferro", "ferro_pardo")[k], M, {f"sec_ombro_E{k + 1}": 1}))
     for k in range(4):
-        M = limpa(_casco, k, n=(15, 15, 15, 17)[k], miolo=(10, 7, 7, 10)[k], aros=3).espelho()
+        M = estreita(limpa(_casco, k, n=(18, 17, 17, 19)[k], miolo=(12, 8, 8, 12)[k], aros=3, quilha=(4, 3, 3, 4)[k])).espelho()
         q = 1 if k < 2 else 2
         M = levanta(e, assenta(e, M, "Spine2"), "Right", q)
         r.append(Parte(f"ombreira_direita_{k}", E1, "ferro_pardo" if k == 1 else "ferro", M, {f"sec_ombro_D{q}": 1}))
@@ -210,7 +242,7 @@ def manta(e, pontos, n_fora=100, passo=.060):
         f = np.cos(fase + torto)
         f = np.sign(f) * np.abs(f) ** .8
         G[i, :, 0] = .290 * (1 + .16 * k) * s + .022 * aba + .012 * k * np.sin(fase * 1.0 + 1.2)
-        G[i, :, 1] = sai[i] + .016 + .030 * k + (.011 + .050 * k ** .8) * amp * f + .012 * k * np.sin(7 * k + 2 * s)
+        G[i, :, 1] = sai[i] + .016 + .012 * liso(.35, .60, d) + .030 * k + (.011 + .050 * k ** .8) * amp * f + .012 * k * np.sin(7 * k + 2 * s)
         G[i, :, 2] = z0[2] - d + .030 * np.abs(s) ** 3 * liso(.35, 0, d)
         U[i] = np.stack([.330 * (1 + 1.10 * k) * s, np.full(n, d)], 1)
     G[..., 1] += .018 * np.exp(-((v[:, None] - .10) / .10) ** 2) * np.abs(s)[None] ** 3

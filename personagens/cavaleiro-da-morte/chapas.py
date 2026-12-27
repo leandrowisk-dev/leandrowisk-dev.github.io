@@ -19,19 +19,40 @@ from forja import Pontos
 
 
 class Malha:
-    """V (n x 3) e F (triângulos)."""
+    """V (n x 3), F (triângulos) e, se houver, N (triângulo x canto x 3): a normal de cada canto."""
 
-    def __init__(s, V, F):
-        s.V, s.F = np.asarray(V, float).reshape(-1, 3), np.asarray(F, int).reshape(-1, 3)
+    def __init__(s, V, F, N=None):
+        s.V, s.F, s.N = np.asarray(V, float).reshape(-1, 3), np.asarray(F, int).reshape(-1, 3), N
 
     def espelho(s):
-        return Malha(s.V * [-1, 1, 1], s.F[:, ::-1])
+        return Malha(s.V * [-1, 1, 1], s.F[:, ::-1], None if s.N is None else s.N[:, ::-1] * [-1, 1, 1])
 
     def leva(s, R=np.eye(3), t=(0, 0, 0)):
-        return Malha(s.V @ np.asarray(R).T + np.asarray(t, float), s.F)
+        R = np.asarray(R, float)
+        return Malha(s.V @ R.T + np.asarray(t, float), s.F, None if s.N is None else unit(s.N @ np.linalg.inv(R)))
 
     def __add__(s, o):
-        return Malha(np.vstack([s.V, o.V]), np.vstack([s.F, o.F + len(s.V)]))
+        N = None if s.N is None and o.N is None else np.vstack([m.N if m.N is not None else cantos(m.V, m.F, 33) for m in (s, o)])
+        return Malha(np.vstack([s.V, o.V]), np.vstack([s.F, o.F + len(s.V)]), N)
+
+
+def cantos(V, F, quina, N=None):
+    """Normal de cada canto: média, pesada pela área, das faces à volta do vértice que não dobram mais do que `quina`.
+    Com N, junta normais já dadas em vez das das faces."""
+    cr = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    ar = np.linalg.norm(cr, axis=1, keepdims=True)
+    B = np.repeat((cr / (ar + 1e-15))[:, None], 3, 1) if N is None else N
+    lim = np.cos(np.radians(min(quina, 179.9)))
+    f, o = F.ravel(), np.argsort(F.ravel(), kind="stable")
+    B_, A_ = B.reshape(-1, 3), np.repeat(ar[:, 0], 3)
+    R = B_.copy()
+    for q in np.split(o, np.flatnonzero(np.diff(f[o])) + 1):
+        b = B_[q]
+        R[q] = ((b @ b.T >= lim) * (A_[q] + 1e-12)[None]) @ b
+    R = unit(R)
+    ruim = ~np.isfinite(R).all(1) | (np.linalg.norm(R, axis=1) < .5)
+    R[ruim] = B_[ruim]
+    return R.reshape(-1, 3, 3)
 
 
 def soma(ms):
@@ -221,8 +242,9 @@ def _aneis(rec, fundo, aros):
     return L
 
 
-def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, **k):
-    """n = vértices do contorno; miolo = máximo de vértices por dentro; aros = pormenor da beirada (2 a 4)."""
+def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, quilha=0, **k):
+    """n = vértices do contorno; miolo = máximo de vértices por dentro; aros = pormenor da beirada (2 a 4);
+    quilha = vértices postos na coluna do meio, ligados por arestas: a quina fica a direito e viva."""
     from mathutils.geometry import delaunay_2d_cdt
     rec = peca if isinstance(peca, Rec) else apanha(peca, *a, **k)
     F_ = Folha(rec)
@@ -267,6 +289,15 @@ def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, **k):
     pts = [F_.plano(np.array([x[1] for x in dentro]))]
     pos = [np.array([V[x[0]] for x in dentro])]
     novos = []
+    if quilha:
+        j = F_.forma[1] // 2
+        q = np.flatnonzero(F_.D[:, j] < niveis[0][0] - 5)
+        q = np.linspace(q[0], q[-1], quilha)
+        novos = [np.array([x, j]) for x in q]
+        pts.append(F_.plano(np.array(novos)))
+        pos.append(F_.em(F_.P, novos))
+        lig += [(len(dentro) + x, len(dentro) + x + 1) for x in range(quilha - 1)]
+        miolo += quilha
 
     def tri():
         U = np.vstack(pts)
@@ -310,12 +341,12 @@ def limpa(peca, *a, n=16, miolo=10, aros=2, tol=.8, buraco=10, **k):
             pos.append(Pa[q:q + 1])
             novos.append(am[q])
     ids = [x[0] for x in dentro] + list(range(len(V), len(V) + len(novos)))
-    V += [p[0] for p in pos[1:]]
+    V += list(np.vstack(pos)[len(dentro):])
     F += [tuple(ids[q] for q in t) for t in T]
-    return _vira(Malha(V, F), F_)
+    return _vira(Malha(V, F), F_, bool(quilha))
 
 
-def _vira(M, F_):
+def _vira(M, F_, viva=False):
     """Faces para fora: cada triângulo do miolo segue a normal da carta; os da beirada, o vizinho."""
     import bmesh
     import bpy
@@ -337,7 +368,35 @@ def _vira(M, F_):
     i = cKDTree(P).query(V[F].mean(1))[1]
     if (cr * N[i]).sum() < 0:
         F = F[:, ::-1]
-    return Malha(V, F)
+    return _sombra(Malha(V, F), F_, viva)
+
+
+def _sombra(M, F_, viva=False, quina=33):
+    """Normais da forma fina nas faces do lado de fora: a chapa lê-se lisa e forjada, com a quina no sítio, e não por facetas.
+    A beirada fica com as normais das faces, pesadas pela área."""
+    from scipy.spatial import cKDTree
+    V, F = M.V, M.F
+    N = cantos(V, F, quina)
+    t = cKDTree(F_.P.reshape(-1, 3))
+    s = [max(.8, 5 / np.median(p)) for p in (F_.pa, F_.pb)]
+    L = unit(np.stack([ndi.gaussian_filter(F_.N[..., k], s, mode="nearest") for k in range(3)], -1)).reshape(-1, 3)
+    fora = (t.query(V)[0] < 2.4)[F].all(1)
+    cr = unit(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]))
+    ce = V[F].mean(1)
+    fora &= (cr * L[t.query(ce)[1]]).sum(1) > .55
+    q = V[F[fora]] * .70 + ce[fora][:, None] * .30
+    if viva:                                                          # na quilha, cada lado fica com a sua normal
+        K = F_.P[:, F_.forma[1] // 2]
+        W_ = V[F[fora]]
+        d, i = cKDTree(K).query(W_.reshape(-1, 3))
+        tg = unit(np.gradient(K, axis=0))[i].reshape(W_.shape)
+        v = ce[fora][:, None] - W_
+        v = unit(v - tg * (v * tg).sum(-1, keepdims=True)) * 15
+        q = np.where((d.reshape(W_.shape[:2]) < 2.5)[..., None], W_ + v, q)
+    fina = L[t.query(q.reshape(-1, 3))[1]].reshape(-1, 3, 3)
+    N[fora] = cantos(V, F[fora], 15, fina)
+    M.N = N
+    return M
 
 
 # --------------------------------------------------------------------------

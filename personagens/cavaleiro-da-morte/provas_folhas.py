@@ -16,7 +16,7 @@ import provas as Pv
 from comum import A3, unit
 
 FUNDO = (16, 18, 24)
-TESTES = [("baixar 15", (15, 0, 0)), ("levantar 25", (-25, 0, 0)), ("virar 45 E", (0, 45, 0)), ("virar 45 D", (0, -45, 0)), ("virar 45 E, baixar 5", (5, 45, 0)), ("virar 45 D, baixar 5", (5, -45, 0)), ("tombar 12 E", (0, 0, 12)), ("tombar 12 D", (0, 0, -12))]
+TESTES = [("baixar 10", (10, 0, 0)), ("levantar 25", (-25, 0, 0)), ("virar 30 E", (0, 30, 0)), ("virar 40 E, levantar 8", (-8, 40, 0)), ("virar 40 D, levantar 8", (-8, -40, 0)), ("tombar 12 E", (0, 0, 12)), ("tombar 12 D", (0, 0, -12))]
 
 
 def amostra(V, F, passo=.006):
@@ -175,7 +175,7 @@ def comparacao(ps):
     """A mesma câmera da prancha: azimute 28, 9,5 m, campo de 16,9 graus."""
     az = 28
     co, se = math.cos(math.radians(az)), math.sin(math.radians(az))
-    Pv.cena(ps, "desenho")
+    Pv.cena(ps, "desenho", liso=True)
     Pv.luzes(az)
     al = A3(-.49 * co, -.49 * se, 1.09)
     Pv.camera(al + Pv.orbita(az, -1.2, 9.5), al, fov=16.9)
@@ -188,7 +188,7 @@ def comparacao(ps):
     x0 = int(1710 * b[0])
     d = d.crop((x0, 0, x0 + m.width, 1710))
     q = (0, 120, m.width, 1620)
-    grava(grade([nome_em(d.crop(q), "desenho escolhido"), nome_em(m.crop(q), "modelo em cinzento")], 2), "cinza_comparacao.jpg")
+    grava(grade([nome_em(d.crop(q), "desenho escolhido"), nome_em(m.crop(q), "modelo, em cor lisa e sem pintura")], 2), "cinza_comparacao.jpg")
 
 
 def jogo(ps, pose, az, arq, px=1280, am=40, corte=True):
@@ -213,7 +213,7 @@ def vistas(ps):
     for n, a in (("frente", 0), ("lado", 90), ("costas", 180), ("três quartos", 35)):
         Pv.ver(ps, "descanso", a, 6, (0, 0, 1.06), 2.45, px, 24, t / "v.png", nova=False)
         ims.append(nome_em(abre(t / "v.png"), n + ", em T"))
-    Pv.cena(ps, "desenho")
+    Pv.cena(ps, "desenho", liso=True)
     for n, a in (("costas", 206), ("três quartos", -30)):
         Pv.ver(ps, "desenho", a, 6, (0, 0, 1.06), 2.45, px, 24, t / "v.png", nova=False)
         ims.append(nome_em(abre(t / "v.png"), n + ", na pose"))
@@ -252,7 +252,7 @@ def poses_(ps):
         for a in vs:
             Pv.ver(ps, nome, a, 10, al, esc, px, 20, t / "v.png", nova=False)
             ims.append(nome_em(abre(t / "v.png"), n))
-    for n, g, a in (("cabeça: baixar 15°", (15, 0, 0), 62), ("cabeça: levantar 25°", (-25, 0, 0), 62), ("cabeça: virar 45°", (0, 45, 0), 12), ("virar 45° e baixar 5°", (5, -45, 0), -12), ("levantar 25°, costas", (-25, 0, 0), 205)):
+    for n, g, a in (("cabeça: baixar 10°", (10, 0, 0), 62), ("cabeça: levantar 25°", (-25, 0, 0), 62), ("virar 40° e levantar 8°", (-8, 40, 0), 12), ("virar 30°", (0, -30, 0), -12), ("levantar 25°, costas", (-25, 0, 0), 205)):
         Pv.cena(ps, "parado", extra=lambda e: poses.cabeca(e, *g))
         Pv.ver(ps, "parado", a, 8, (0, -.08, 1.72), 1.25, px, 20, t / "v.png", nova=False)
         ims.append(nome_em(abre(t / "v.png"), n))

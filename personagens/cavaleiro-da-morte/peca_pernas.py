@@ -5,8 +5,28 @@ import numpy as np
 
 import ferragem as Fe
 import pecas as P
-from chapas import Malha, anel, limpa, soma
-from comum import A3, Parte, assenta, do_corpo, dos_dois, forro, tira, tira_na_chapa, um, unit
+from chapas import Malha, anel, apanha, limpa, soma
+from comum import A3, Parte, assenta, cinta, do_corpo, dos_dois, forro, tira, tira_na_chapa, um, unit
+
+
+def articula(M):
+    """As duas lâminas da escarcela dobram como numa armadura: a borda de cima fica com a bacia, a de baixo com a coxa."""
+    k = np.interp(M.V[:, 2], [770, 930, 990], [.85, .50, .08])
+    return {"LeftUpLeg": k, "Hips": 1 - k}
+
+
+def _escarcela(*a):
+    """A do conceito, 8 a 12 mm mais afastada da coxa: a perna avança sem a furar."""
+    r = apanha(Fe.escarcela, *a)
+    r.sobe += (12, 8)[a[-1]]
+    return r
+
+
+def _asa_do_joelho():
+    """A do conceito só com o raio do meio; os dois raios finos ficam para o relevo."""
+    r = apanha(Fe.joelho_asa)
+    r.extra = lambda q: Fe.vinco(q.z - 546, 62, 15)
+    return r
 
 
 def cintura(e):
@@ -20,7 +40,7 @@ def cintura(e):
     for p in (0, 1):
         for q, (b0, b1, z0, z1) in enumerate(((42, 226, 752, 992), (236, 408, 790, 994))):
             cor = ("ferro_pardo", "ferro")[p] if q == 0 else "ferro"
-            r += dos_dois(e, f"escarcela_{q}{p}", "pernas", cor, limpa(Fe.escarcela, b0, b1, z0, z1, p, n=11, miolo=5, aros=3), "LeftTasset")
+            r += dos_dois(e, f"escarcela_{q}{p}", "pernas", cor, limpa(_escarcela(b0, b1, z0, z1, p), n=11, miolo=6, aros=3), "LeftTasset", W=articula)
     r.append(saia(e))
     return r
 
@@ -78,25 +98,26 @@ def saia(e):
 def coxas(e):
     r = []
     for k in range(3):
-        r += dos_dois(e, f"coxa_{k}", "pernas", ("ferro", "ferro", "ferro_pardo")[k], limpa(Fe.coxa_lamina, k, n=15, miolo=8, aros=2), "LeftUpLeg")
+        r += dos_dois(e, f"coxa_{k}", "pernas", ("ferro", "ferro", "ferro_pardo")[k], limpa(Fe.coxa_lamina, k, n=18, miolo=13, aros=2), "LeftUpLeg")
     r += dos_dois(e, "correia_coxa", "pernas", "couro", tira_na_chapa(Fe.correia, 664, coxa=True, n=7), "LeftUpLeg")
     # malha: da anca à barriga da perna, por baixo de tudo
-    M = forro(e, lambda V: (V[:, 2] > .43) & (V[:, 2] < 1.215) & (np.abs(V[:, 0]) < .30), 560, .006)
+    M = forro(e, lambda V: (V[:, 2] > .43) & (V[:, 2] < 1.215) & (np.abs(V[:, 0]) < .30), 470, .006)
+    M.V = cinta((M.V - [0, 0, .094]) * 1000)[0] / 1000 + [0, 0, .094]     # acompanha a cintura apertada
     r.append(Parte("malha_das_pernas", "pernas", "malha", M, do_corpo(e, M.V, ossos=["Hips", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]), quina=80))
     return r
 
 
 def joelhos(e):
-    r = dos_dois(e, "joelho_lamina_0", "pernas", "ferro", limpa(Fe.joelho_lamina, 0, n=10, miolo=2), "LeftKnee", {"LeftUpLeg": 1})
-    r += dos_dois(e, "joelho_lamina_1", "pernas", "ferro", limpa(Fe.joelho_lamina, 1, n=10, miolo=2), "LeftKnee", {"LeftLeg": 1})
-    r += dos_dois(e, "joelho_copa", "pernas", "ferro_pardo", limpa(Fe.joelho_copa, n=14, miolo=14, aros=3), "LeftKnee")
-    r += dos_dois(e, "joelho_asa", "pernas", "ferro", limpa(Fe.joelho_asa, n=13, miolo=5), "LeftKnee")
+    r = dos_dois(e, "joelho_lamina_0", "pernas", "ferro", limpa(Fe.joelho_lamina, 0, n=12, miolo=4), "LeftKnee", {"LeftUpLeg": 1})
+    r += dos_dois(e, "joelho_lamina_1", "pernas", "ferro", limpa(Fe.joelho_lamina, 1, n=12, miolo=4), "LeftKnee", {"LeftLeg": 1})
+    r += dos_dois(e, "joelho_copa", "pernas", "ferro_pardo", limpa(Fe.joelho_copa, n=16, miolo=16, aros=3), "LeftKnee")
+    r += dos_dois(e, "joelho_asa", "pernas", "ferro", limpa(_asa_do_joelho(), n=14, miolo=5, quilha=4), "LeftKnee")
     return r
 
 
 def canelas(e):
     r = dos_dois(e, "canela", "pernas", "ferro", anel(Fe.canela, colunas=12, linhas=4, pos=(.12, .3, .52, .78), cima=True), "LeftLeg")
-    r += dos_dois(e, "canela_escudo", "pernas", "ferro_pardo", limpa(Fe.canela_reforco, n=10, miolo=5), "LeftLeg")
+    r += dos_dois(e, "canela_escudo", "pernas", "ferro_pardo", limpa(Fe.canela_reforco, n=11, miolo=6), "LeftLeg")
     for z in (392, 210):
         r += dos_dois(e, f"correia_canela_{z}", "pernas", "couro", tira_na_chapa(Fe.correia, z, n=7), "LeftLeg")
     return r
@@ -120,7 +141,7 @@ def pes(e):
 
 def _cano():
     """O couro do tornozelo, entre a sola e a canela."""
-    A = [(14, -4, 37, 56), (62, 0, 35, 48), (108, 0, 33, 41), (158, -5, 34, 41)]
+    A = [(14, -4, 37, 56), (62, 0, 35, 48), (108, 0, 32, 38), (158, -7, 30, 33)]
     q = np.linspace(0, 2 * math.pi, 9, endpoint=False)
     G = np.array([[(204 + rx * math.cos(a), cy + ry * math.sin(a), z) for a in q] for z, cy, rx, ry in A])
     F = []
