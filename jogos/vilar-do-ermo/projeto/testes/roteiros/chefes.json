@@ -16,6 +16,8 @@
   {"quando": "chefe_golpeia", "igual": true, "ate": 40},
   {"espera": 0.35, "foto": "2-estevao-aviso"},
   {"espera": 0.4, "foto": "2-estevao-golpe"},
+  {"chamar": "por_estados", "com": ["lentidao", "lentidao"]},
+  {"espera": 0.1, "foto": "3-estevao-quase-cambaleia"},
   {"espera": 0.1, "piloto": ""},
   {"espera": 0.1, "fim": true}
 ]

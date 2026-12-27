@@ -77,14 +77,17 @@ static func no_mapa(ev: EventoDoMapa) -> Array[String]:
 	saida.append(("Começa em %s." if ev.fase == EventoDoMapa.Fase.AVISO else "Acaba em %s.") % relogio(ev.falta))
 	if ev is Transbordo:
 		var t := ev as Transbordo
-		saida.append("À volta de %s, a terra solta os nomes de quem a peste levou." % lugar(ev))
-		saida.append("Cada queda dá %d. Leve-os às covas e escolha a peça." % int(ev.regra["nomes_por_queda"]))
+		saida.append("Derrube inimigos à volta de %s e leve os nomes às covas." % lugar(ev))
 		if t.nomes > 0:
 			saida.append("Tem %d nomes." % t.nomes)
-		saida.append("Morrer larga metade deles.")
 	else:
-		saida.append("Um cabo bate no nevoeiro. Siga-o três vezes e ganhe um lacaio maior.")
+		saida.append("Siga a batida três vezes.")
 	return saida
+
+
+## [sinal, texto] de cada coisa que se ganha.
+static func ganha(ev: EventoDoMapa) -> Array[Array]:
+	return [["bau", "Escolha a peça"]] as Array[Array] if ev is Transbordo else [["cranio", "1 lacaio de elite"]] as Array[Array]
 
 
 ## A Fome, na página do mosteiro.

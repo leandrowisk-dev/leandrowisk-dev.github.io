@@ -12,7 +12,7 @@ const NO_ULTIMO := {
 	"lume_que_dura": "quem cai a arder acende 1 vizinho a até 2 m.",
 	"fio_novo": "lacaio que derruba alguém bate de novo sem pausa.",
 }
-const TIPOS := {"habilidade": "Habilidade", "ultimate": "Ultimate: tem botão próprio, fora da barra", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização: só uma"}
+const TIPOS := {"habilidade": "Habilidade", "ultimate": "Suprema, com botão próprio", "variacao": "Variação", "passiva": "Passiva", "caminho": "Especialização"}
 
 
 ## [texto, forte] de cada parágrafo sobre um nó.

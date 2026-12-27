@@ -1,7 +1,7 @@
 class_name Rolo
 extends Control
 ## Texto que pode ser mais alto do que o lugar dele: rola com o dedo, com a roda do rato ou no botão "Ver mais". A letra nunca encolhe para caber.
-## O que se mostra vai em `dentro`. Rola por si, e não pelo `ScrollContainer`, que só ouve o primeiro dedo.
+## O que se mostra vai em `dentro`. Rola por si, linha a linha: nenhuma se vê cortada ao meio.
 
 const DO_BOTAO := 54.0
 ## Menos do que isto não é arrastar, é tocar.
@@ -10,7 +10,8 @@ const DA_RODA := 60.0
 
 var dentro := VBoxContainer.new()
 var mais := BotaoToque.new("Ver mais")
-var _janela := ScrollContainer.new()
+var _janela := Control.new()
+var _rolado := 0.0
 var _dedo := -1
 var _andou := 0.0
 var _de := 0.0
@@ -24,8 +25,7 @@ func _init(separa := 6) -> void:
 	custom_minimum_size.y = 90.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	_janela.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_janela.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_janela.clip_contents = true
 	_janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_janela)
 	dentro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -80,28 +80,81 @@ func _medir() -> void:
 	mais.visible = sobra()
 	_janela.position = Vector2.ZERO
 	_janela.size = Vector2(size.x, _alto())
+	dentro.size = Vector2(size.x, dentro.get_combined_minimum_size().y)
 	if not _fora:
 		mais.size = Vector2(170, DO_BOTAO)
 		mais.position = Vector2(size.x - 170.0, size.y - DO_BOTAO)
 	_dizer()
+	_acertar.call_deferred()
+
+
+## O texto só sabe as linhas depois de arrumado.
+func _acertar() -> void:
+	if is_inside_tree():
+		_rolar(_rolado if sobra() else 0.0)
+
+
+## [alto, baixo] de cada linha de texto e de cada peça, em `dentro`: nenhuma se mostra cortada ao meio.
+func _linhas(no: Control = dentro, y := 0.0) -> Array[Vector2]:
+	var saida: Array[Vector2] = []
+	for f: Node in no.get_children():
+		var c := f as Control
+		if c == null or not c.visible:
+			continue
+		if c is Label or c is RichTextLabel:
+			var n: int = c.call("get_line_count")
+			for i in n:
+				saida.append(Vector2(y + c.position.y + c.size.y * i / n, y + c.position.y + c.size.y * (i + 1) / n))
+		elif c.has_method("cortes"):
+			for l: Vector2 in c.call("cortes"):
+				saida.append(l + Vector2.ONE * (y + c.position.y))
+		elif c is VBoxContainer or c is GridContainer:
+			saida.append_array(_linhas(c, y + c.position.y))
+		elif c.size.y > 0.0:
+			saida.append(Vector2(y + c.position.y, y + c.position.y + c.size.y))
+	return saida
 
 
 func _fim() -> float:
-	return maxf(dentro.get_combined_minimum_size().y - _janela.size.y, 0.0)
+	var sobram := maxf(dentro.get_combined_minimum_size().y - _alto(), 0.0)
+	if sobram <= 0.0:
+		return 0.0
+	var fim := INF
+	for l in _linhas():
+		if l.x >= sobram - 0.5:
+			fim = minf(fim, l.x)
+	return fim if fim < INF else sobram
 
 
+## Para no começo de uma linha, e a janela acaba no fim de outra.
 func _rolar(para: float) -> void:
-	_janela.scroll_vertical = roundi(clampf(para, 0.0, _fim()))
+	para = clampf(para, 0.0, _fim())
+	var linhas := _linhas()
+	var de := 0.0
+	for l in linhas:
+		if l.x <= para + 0.5:
+			de = maxf(de, l.x)
+	if para >= _fim() - 0.5:  # uma peça mais alta do que a janela não tem linha onde parar
+		de = para
+	var ate := de + _alto()
+	for l in linhas:
+		if l.x < ate - 0.5 and l.y > ate + 0.5 and l.x > de + 0.5:
+			ate = minf(ate, l.x)
+	if ate - de < 24.0:  # nada cabe inteiro: antes cortado do que vazio
+		ate = de + _alto()
+	_janela.size.y = ate - de
+	_rolado = de
+	dentro.position.y = -de
 	_dizer()
 
 
 func _virar() -> void:
 	Som.tocar("toque", -10.0)
-	_rolar(0.0 if _no_fim() else _janela.scroll_vertical + _janela.size.y - 34.0)
+	_rolar(0.0 if _no_fim() else _rolado + _janela.size.y)
 
 
 func _no_fim() -> bool:
-	return _janela.scroll_vertical >= _fim() - 2.0
+	return _rolado >= _fim() - 2.0
 
 
 func _dizer() -> void:
@@ -116,7 +169,7 @@ func _input(evento: InputEvent) -> void:
 		if toque.pressed and _dedo < 0 and mostra(toque.position):
 			_dedo = toque.index
 			_andou = 0.0
-			_de = _janela.scroll_vertical
+			_de = _rolado
 		elif not toque.pressed and toque.index == _dedo:
 			_dedo = -1
 		return
@@ -128,4 +181,4 @@ func _input(evento: InputEvent) -> void:
 		return
 	var roda := evento as InputEventMouseButton
 	if roda and roda.pressed and roda.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and mostra(roda.position):
-		_rolar(_janela.scroll_vertical + (DA_RODA if roda.button_index == MOUSE_BUTTON_WHEEL_DOWN else -DA_RODA))
+		_rolar(_rolado + (DA_RODA if roda.button_index == MOUSE_BUTTON_WHEEL_DOWN else -DA_RODA))

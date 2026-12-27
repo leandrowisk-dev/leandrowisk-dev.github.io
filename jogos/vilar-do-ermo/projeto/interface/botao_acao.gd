@@ -1,6 +1,7 @@
 class_name BotaoAcao
 extends Button
-## Botão redondo de ação, com desenho, nome e estado apagado (a cara vem de `Caras`). Apagado ainda se toca: treme e recusa.
+## Botão redondo de ação. Diz sem palavras: pronto (a cores), a carregar (cinza, fatia que se abre e segundos no pé), sem mana
+## (cinza e gota riscada), sem quem o faça (cinza e 0). Apagado ainda se toca: treme e recusa.
 
 var acao := ""
 var cor := Estilo.TEXTO
@@ -29,6 +30,12 @@ var _da_ultimate := false
 var _velas := 0
 var _de_frio := false
 var _de_quantas := 0
+## O que custa, e se há mana para isso. Quem sabe é o HUD.
+var custo := 0
+var _tem_mana := true
+## Estalar: quantos ossos há para estourar. -1 = este botão não conta.
+var _quantos := -1
+var _relogio := 0.0
 var _segurar_s: float = Dados.tabela("rpg")["botoes"]["corpo_segurar_s"]
 
 
@@ -71,6 +78,15 @@ func _ready() -> void:
 	Eventos.recarga_mudou.connect(func(qual: String, falta: float) -> void:
 		if qual == acao:
 			_recarga = maxf(falta, 0.01))
+	Eventos.mana_mudou.connect(func(m: int, _maxima: int) -> void:
+		var tem := m >= custo
+		if tem != _tem_mana:
+			_tem_mana = tem
+			queue_redraw())
+	if acao == "estalar":
+		Eventos.corpos_a_mao.connect(func(n: int) -> void:
+			_quantos = n
+			queue_redraw())
 	if acao == "beber":
 		Eventos.pocoes_mudaram.connect(_contar)
 	if _da_ultimate:
@@ -94,7 +110,6 @@ func _notification(aviso: int) -> void:
 func _input(evento: InputEvent) -> void:
 	if _dedo < 0 and Toque.encostou(self, evento, true):
 		_dedo = (evento as InputEventScreenTouch).index
-		_afundo = 1.0
 		_apertado = 0.0
 		if acao != "corpo":  # o Corpo espera para saber se é toque ou aperto longo
 			Eventos.botao_apertado.emit(acao)
@@ -161,7 +176,7 @@ func usos(erguer: bool, colher: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	_afundo = 1.0 if _dedo >= 0 else move_toward(_afundo, 0.0, delta * 6.0)
+	_afundo = move_toward(_afundo, 1.0 if _dedo >= 0 else 0.0, delta / 0.08)
 	if _recarga > 0.0 and not get_tree().paused:
 		_recarga -= delta
 		queue_redraw()
@@ -181,72 +196,81 @@ func _process(delta: float) -> void:
 		_porque_s -= delta
 		queue_redraw()
 	_tremor = maxf(_tremor - delta, 0.0)
-	scale = Vector2.ONE * (1.0 - 0.09 * _afundo)
+	if _da_ultimate and _pronta():
+		_relogio += delta
+		queue_redraw()
+	scale = Vector2.ONE * (1.0 - 0.04 * _afundo)
 	rotation = 0.09 * sin(_tremor * 60.0) * _tremor / 0.32
 
 
+func _pronta() -> bool:
+	return aceso and _recarga <= 0.0 and _velas == 0 and _abre_em == 0
+
+
 func _draw() -> void:
-	var u := size.x / 100.0
-	var estado := "1" if aceso else "0"
-	if acao == "corpo":
-		estado = ("1" if _usos[0] else "0") + ("1" if _usos[1] else "0")
-	if _abre_em > 0:
-		estado = "t"
-	Caras.por(self, "%s-%s" % [acao, estado], Rect2(Vector2.ZERO, size))
 	var meio := size / 2.0
+	var lado := size.x * Caras.SOBRA
+	var r := lado * 0.345
+	var espera := _recarga > 0.0 and _cargas < 0
+	var falta_mana := custo > 0 and not _tem_mana and _abre_em == 0
+	if _da_ultimate and _pronta():  # a luz dos mortos respira atrás dela
+		Folhas.no_meio(self, "luta", "halo", meio, lado * (1.86 + 0.12 * sin(_relogio * 3.0)), Color(Estilo.LUZ, 0.75 + 0.2 * sin(_relogio * 3.0)))
+	var acende := aceso and not espera and not falta_mana and _cargas != 0
+	if acao == "corpo":
+		acende = _usos[0] or _usos[1]
+	Caras.por(self, "%s-%s" % [acao, "1" if acende else "0"], Rect2(Vector2.ZERO, size), Color(1.22, 1.22, 1.22) if _afundo > 0.5 else Color.WHITE)
+	if espera:
+		_fatia(meio, r, _recarga / _recarga_toda)
+	elif _cargas >= 0 and _recarga > 0.0:  # a próxima dose a encher
+		draw_arc(meio, r + 3.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Color(1.0, 0.5, 0.45), 4.0, true)
+	if _abre_em > 0:
+		Folhas.no_meio(self, "luta", "s_cadeado", meio, lado * 0.3, Estilo.TEXTO)
+	elif espera:
+		_conta(meio + Vector2(0, r - lado * 0.05), size.x * 0.44, str(ceili(_recarga)), Color("cfd8d6"))
+	elif falta_mana:
+		Folhas.no_meio(self, "luta", "sem_mana", meio + Vector2(0, r - 3.0), 38.0)
 	if _cargas >= 0:
-		_desenhar_cargas(u)
-	elif _da_ultimate:
-		_desenhar_a_ultimate(u)
-	elif _recarga > 0.0:  # fatia escura que se abre como relógio, e os segundos
-		var falta := _recarga / _recarga_toda
-		var fatia := PackedVector2Array([meio])
-		for i in 33:
-			fatia.append(meio + Vector2.UP.rotated(-TAU * falta * i / 32.0) * (size.x / 2.0 - 3.0))
-		draw_colored_polygon(fatia, Color(0.02, 0.02, 0.03, 0.62))
-		var fonte := get_theme_default_font()
-		var texto := "%d" % ceili(_recarga)
-		var onde := Vector2(0, meio.y + 6.0 * u)
-		draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, 10, Color(0.03, 0.03, 0.04, 0.95))
-		draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, Estilo.TEXTO)
+		_conta(meio + Vector2(size.x * 0.42 , size.y * 0.37), 36.0, str(_cargas), Color("d9b56a") if _cargas > 0 else Estilo.PIOR)
+	elif _quantos >= 0 and _abre_em == 0:
+		_conta(meio + Vector2(size.x * 0.41, size.y * 0.37), 36.0, str(_quantos), Estilo.VERDE if _quantos > 0 else Estilo.APAGADO)
+	if _da_ultimate and _velas > 0:  # a contar: uma chama por vela, em volta
+		var quais: Array[PackedVector2Array] = []
+		var tintas: Array[Color] = []
+		for i in _de_quantas:
+			quais.append(Estilo.chama(meio + Vector2.UP.rotated(TAU * i / _de_quantas) * size.x * 0.52, size.x * 0.11))
+			tintas.append(cor if i < _velas else Color(0.16, 0.15, 0.16))
+		_chamas(quais, tintas)
 	if _na_arma > 0:  # sete velas em volta do Atacar: acesas todas, o golpe seguinte apaga-as
 		var quais: Array[PackedVector2Array] = []
 		var tintas: Array[Color] = []
 		for i in 7:
-			quais.append(Estilo.chama(meio + Vector2.UP.rotated((i - 3) * 0.36) * (size.x / 2.0 + 3.0 * u), (9.0 if _na_arma < 7 else 12.0) * u))
-			tintas.append((Estilo.MANA.lightened(0.45) if _de_frio else Caras.COR_DA_ULTIMATE) if i < _na_arma else Color(0.16, 0.15, 0.16))
+			quais.append(Estilo.chama(meio + Vector2.UP.rotated((i - 3) * 0.36) * size.x * 0.53, size.x * (0.09 if _na_arma < 7 else 0.12)))
+			tintas.append((Color("8fb4ff") if _de_frio else Caras.COR_DA_ULTIMATE) if i < _na_arma else Color(0.16, 0.15, 0.16))
 		_chamas(quais, tintas)
 	if _porque_s > 0.0:
-		var letras := get_theme_default_font()
+		var letras := Estilo.texto()
 		var ali := Vector2(-40.0, -8.0)
 		draw_string_outline(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, 10, Color(0.03, 0.03, 0.04, 0.95))
-		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, Color(1.0, 0.72, 0.28))
+		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, Estilo.AVISO)
 	if _brilho > 0.0:
-		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(cor, _brilho), 6.0, true)
+		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(Estilo.LUZ, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:
-		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Estilo.MANA.lightened(0.2), 9.0, true)
+		draw_arc(meio, size.x / 2.0 - 2.0, -PI / 2.0, -PI / 2.0 + TAU * minf(_apertado / _segurar_s, 1.0), 40, Color("6f9cff"), 9.0, true)
 
 
-## A contar: uma chama por vela, em volta. A encher: anel e segundos. Pronta: a chama maior, acesa em cima do aro. As chamas saem num desenho só.
-func _desenhar_a_ultimate(u: float) -> void:
-	var meio := size / 2.0
-	var r := size.x / 2.0
-	if _velas > 0:
-		var quais: Array[PackedVector2Array] = []
-		var tintas: Array[Color] = []
-		for i in _de_quantas:
-			quais.append(Estilo.chama(meio + Vector2.UP.rotated(TAU * i / _de_quantas) * (r + 2.0 * u), 11.0 * u))
-			tintas.append(cor if i < _velas else Color(0.16, 0.15, 0.16))
-		_chamas(quais, tintas)
-	elif _recarga > 0.0:
-		draw_arc(meio, r - 5.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 48, cor, 9.0, true)
-		var fonte := get_theme_default_font()
-		var texto := "%d" % ceili(_recarga)
-		draw_string_outline(fonte, Vector2(0, meio.y + 8.0 * u), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, 14, Color(0.03, 0.03, 0.04, 0.95))
-		draw_string(fonte, Vector2(0, meio.y + 8.0 * u), texto, HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, Estilo.TEXTO)
-	elif aceso:
-		var onde := meio - Vector2(0, r - 4.0 * u)
-		_chamas([Estilo.chama(onde, 17.0 * u), Estilo.chama(onde + Vector2(0, 4.0 * u), 9.0 * u)], [cor, Color(1.0, 0.95, 0.75)])
+## A parte escura que falta, como um relógio.
+func _fatia(c: Vector2, r: float, falta: float) -> void:
+	var p := PackedVector2Array([c])
+	for i in 33:
+		p.append(c + Vector2.UP.rotated(-TAU * falta * i / 32.0) * r)
+	draw_colored_polygon(p, Color(0, 0, 0, 0.66))
+
+
+## Um número num círculo de osso.
+func _conta(c: Vector2, lado: float, n: String, tinta: Color) -> void:
+	Folhas.no_meio(self, "luta", "conta", c, lado, tinta)
+	var letra := roundi(lado * (0.72 if n.length() < 2 else 0.6))
+	draw_string(Estilo.numero(), Vector2(c.x - 40.0, c.y + letra * 0.34), n, HORIZONTAL_ALIGNMENT_CENTER, 80.0, letra, Color.WHITE)
 
 
 func _chamas(quais: Array[PackedVector2Array], tintas: Array[Color]) -> void:
@@ -260,13 +284,3 @@ func _chamas(quais: Array[PackedVector2Array], tintas: Array[Color]) -> void:
 		for k in quais[i].size():
 			cores.append(tintas[i])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, pontos, cores)
-
-
-func _desenhar_cargas(u: float) -> void:
-	var meio := size / 2.0
-	if _recarga > 0.0:
-		draw_arc(meio, size.x / 2.0 - 3.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - _recarga / _recarga_toda), 40, Estilo.VIDA.lightened(0.45), 6.0, true)
-	var fonte := get_theme_default_font()
-	var onde := Vector2(size.x * 0.12, 42.0 * u)
-	draw_string_outline(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 10, Color(0.03, 0.03, 0.04, 0.95))
-	draw_string(fonte, onde, str(_cargas), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Estilo.TEXTO if _cargas > 0 else Estilo.VIDA_BAIXA)

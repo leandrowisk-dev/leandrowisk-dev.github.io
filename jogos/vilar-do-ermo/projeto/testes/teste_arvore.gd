@@ -152,20 +152,29 @@ func teste_tela_tocar_nao_gasta_e_tudo_cabe() -> void:
 		t.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		t.size = tamanho
 		var h := _heroi(5, 4)
-		for aba: String in ["tronco", "mortos", "osso", "cova", "builds"]:
-			t.abrir(h, true, aba)
+		var paginas: Array[Array] = []
+		for g in PaginasDaArvore.grupos():
+			for p in PaginasDaArvore.do_grupo(g):
+				paginas.append([g, p["id"]])
+		var vistos := {}
+		for q in paginas:
+			t.abrir(h, true, q[0])
+			t._abrir_pagina(q[1])
 			t.size = tamanho
 			t._arrumar()
 			var a_mostra: Array[Rect2] = []
-			for n: Control in t._nos.values() + t._cartoes.values():
+			for n: Control in t._nos.values() + t._listas.values():
 				if not n.visible:
 					continue
+				vistos[n] = true
 				var r := Rect2(n.position, n.size)
 				confere(r.size.x >= 84.0 and r.size.y >= 84.0, "%s pequeno: %s" % [n.name, r.size])
-				confere(Rect2(Vector2.ZERO, t._area.size).grow(1.0).encloses(r), "%s fora da área em %s: %s de %s" % [n.name, tamanho, r, t._area.size])
+				confere(t._area.grow(1.0).encloses(r), "%s fora da área em %s: %s de %s" % [n.name, tamanho, r, t._area.size])
 				for outro in a_mostra:
 					confere(not outro.intersects(r), "%s por cima de outro em %s" % [n.name, tamanho])
 				a_mostra.append(r)
+		for n: Control in t._nos.values():
+			confere(vistos.has(n), "%s não está em página nenhuma" % n.name)
 		t.abrir(h, true, "tronco")
 		t.tocar_no("fio_novo")
 		t.tocar_no("mao_pesada")

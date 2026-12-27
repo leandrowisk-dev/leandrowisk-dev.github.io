@@ -88,6 +88,8 @@ signal gelo_partiu(onde: Vector3, raio: float)
 signal pira_acendeu(onde: Vector3, raio: float)
 signal cova_abriu(onde: Vector3)
 ## A Puxada: quem estava a até `raio` vem para a cova.
+## Quantos corpos o jogador pode estourar daqui (só quando muda).
+signal corpos_a_mao(quantos: int)
 signal cova_puxou(onde: Vector3, raio: float)
 signal lamina_saiu(lamina: Node3D)
 signal estilhaco_saiu(lasca: Node3D)

@@ -4,7 +4,6 @@ extends Node3D
 
 enum Fase { ABERTURA, JOGANDO, PAUSA, MAPA, FICHA, ESCOLHA, VITORIA, AQUECENDO, OPCOES, DERROTA, PATIO }
 
-const TITULO := "Vilar do Ermo"
 ## Nome de lugar atrasado não serve: ele já está noutro.
 const NOME_ESPERA_S := 4.0
 
@@ -24,8 +23,9 @@ var fase := Fase.AQUECENDO
 ## De onde as opções foram abertas: é para lá que se volta.
 var _antes_das_opcoes := Fase.PAUSA
 var _tem_salvo := false
-## A dificuldade marcada na tela de "Jogo novo", para o jogo que ainda vai começar.
-var _da_proxima := ""
+## De que herói é o jogo que está montado, e se ainda ninguém o jogou.
+var _de_quem := "h1"
+var _por_estrear := true
 ## [dificuldade, lugar]: caiu outra vez no mesmo lugar, e a tela oferece outra assim que clareia.
 var _oferta: Array = []
 var _salvo_ha := 0.0
@@ -62,15 +62,20 @@ func _ready() -> void:
 	add_child(hud)
 	conselhos.hud = hud
 	hud.pediu.connect(_escolher)
-	hud.ficha.fechou.connect(_fechar_ficha)
-	hud.arvore.fechou.connect(_fechar_ficha)
-	hud.arvore.pediu_bolsa.connect(_mostrar_bolsa)
-	hud.ficha.pediu_arvore.connect(abrir_arvore)
+	hud.missoes.quer_ir.connect(_ir_ate_la)
 	hud.escolha.escolheu.connect(_escolheu_cartao)
 	hud.opcoes.opcoes = opcoes
 	hud.opcoes.fechou.connect(_fechar_opcoes)
+	hud.opcoes.quer_inicio.connect(_ao_inicio)
 	hud.opcoes.quer_dificuldade.connect(_trocar_dificuldade)
-	hud.painel.quer_dificuldade.connect(_marcar_dificuldade)
+	hud.inicio.jogar.connect(_jogar)
+	hud.inicio.quer_opcoes.connect(_abrir_opcoes)
+	hud.inicio.quer_dificuldade.connect(func(id: String) -> void:
+		if _por_estrear and hud.inicio.escolhido() == _de_quem:
+			partida.trocar_dificuldade(id))
+	hud.inicio.trocou.connect(func(id: String) -> void:  # apagado, ou chegado por código: o que está montado já não é dele
+		if id == _de_quem:
+			_de_quem = "")
 	opcoes.mudou.connect(_aplicar_opcao)
 	for nome: String in Opcoes.nomes():
 		if nome != "pocao_automatica":  # essa é do jogo que ainda vai nascer
@@ -84,6 +89,8 @@ func _ready() -> void:
 	var salvo := Guardar.ler()
 	_nova_jornada(salvo)
 	_pagina_em_branco = Guardar.situacao == Guardar.Situacao.MIGRADO and partida.heroi.pontos > 0
+	_de_quem = Guardar.atual()
+	_por_estrear = salvo.is_empty()
 	await _aquecer()
 	_abertura(not salvo.is_empty())
 
@@ -104,10 +111,10 @@ func _aquecer() -> void:
 
 func _escutar() -> void:
 	Eventos.quarteirao_caiu.connect(func(l: String, _q: int) -> void:
-		hud.anunciar("Quarteirão tomado" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
+		hud.anunciar("Quarteirão vencido" if partida.mundo.faltam(l) > 0 else "Falta quem manda aqui", Estilo.VERDE)
 		_guardar())
 	Eventos.lugar_caiu.connect(func(l: String) -> void:
-		hud.anunciar("Você tomou %s" % partida.regiao.lugar(l).nome, Estilo.VERDE)
+		hud.anunciar("%s vencida" % partida.regiao.lugar(l).nome, Estilo.VERDE)
 		_espera_escolha = 2.4
 		_guardar())
 	Eventos.vale_tomado.connect(_vencer)
@@ -147,11 +154,12 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 		hud.remove_child(mapa)
 		mapa.queue_free()
 	if gente:
+		remove_child(gente)  # um passo mais e procurava o herói que já saiu
 		gente.queue_free()
 	partida = Jornada.nova({"salvo": salvo, "dificuldade": dificuldade})
 	partida.meu.bebe_sozinho = roundi(opcoes.valor("pocao_automatica"))
 	_oferta = []
-	aquecimento.partida = partida  # "Jogo novo" troca a partida
+	aquecimento.partida = partida  # outro herói troca a partida
 	partida.process_mode = Node.PROCESS_MODE_PAUSABLE
 	partida.child_entered_tree.connect(efeitos.vestir_quem_chega)
 	hud.heroi = partida.heroi
@@ -162,8 +170,11 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	hud.de_fora.frade = partida.frade  # só existe depois de entrar em cena
 	hud.da_flecha.frade = partida.frade
 	hud.convite.frade = partida.frade
+	hud.nomes_do_chao.frade = partida.frade
+	hud.nomes_do_chao.despojos = partida.despojos
 	hud.do_evento.frade = partida.frade
 	hud.seguir(partida)
+	AroDeQuem.por(partida.frade)
 	for quem: Node in [controle, efeitos, sons]:
 		quem.set("frade", partida.frade)
 	seta.jornada = partida
@@ -173,7 +184,9 @@ func _nova_jornada(salvo: Dictionary, dificuldade := Dificuldade.padrao()) -> vo
 	camera.saltar()
 	mapa = Mapa.new(partida.mundo)
 	mapa.process_mode = Node.PROCESS_MODE_ALWAYS
+	mapa.no_livro = true
 	hud.add_child(mapa)
+	hud.move_child(mapa, hud.missoes.get_index())  # por baixo da barra do Livro
 	mapa.fechou.connect(_fechar_mapa)
 	mapa.marcou.connect(_marcar)
 	mapa.viajou.connect(_viajar)
@@ -188,7 +201,9 @@ func _enquadrar(com_painel: bool) -> void:
 	if com_painel:
 		camera.desvio = Vector2(0, 3.2) if em_pe else Vector2(3.6, 0.0)
 	else:
-		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7 * opcoes.valor("lado"), 0.0)
+		# numa tela baixa quem vem de baixo entraria atrás das esferas: ele sobe um pouco
+		var baixa := get_viewport().get_visible_rect().size.y < Hud.BAIXA
+		camera.desvio = Vector2.ZERO if em_pe else Vector2(0.7 * opcoes.valor("lado"), -0.55 if baixa else 0.0)
 
 
 ## Em pé a tela é estreita: com os mortos na frente, as portas abriam na beirada. A câmera divide o quadro entre ele e a rua.
@@ -216,27 +231,42 @@ func _comecar() -> void:
 	get_tree().paused = false
 
 
+## A tela de início, já com o último herói escolhido. O jogo dele está por baixo, pronto: continuar é na hora.
 func _abertura(tem_salvo: bool) -> void:
 	_tem_salvo = tem_salvo
 	_parar(Fase.ABERTURA)
-	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS  # parado, mas respirando
-	camera.saltar()
-	var linhas: Array[String] = ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."]
-	if tem_salvo:
-		var n := partida.mundo.conquistas()
-		linhas = ["%s. Nível %d, %s, %s de jogo." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, "nenhuma terra tomada" if n == 0 else ("1 terra tomada" if n == 1 else "%d terras tomadas" % n), _relogio(partida.tempo)]]
-		if Guardar.situacao == Guardar.Situacao.RECUPERADO:
-			linhas.append("O último salvo não abriu; voltei ao de instantes antes.")
-	elif Guardar.situacao == Guardar.Situacao.ESTRAGADO:
-		linhas.append("O jogo salvo não abriu. Guardei uma cópia e comecei outro.")
-	elif Guardar.situacao == Guardar.Situacao.MAIS_NOVO:
-		linhas = ["O seu jogo salvo é de uma versão mais nova que esta.", "Ele está guardado. Feche e abra o jogo de novo para atualizar.", "Se jogar agora, nada será salvo."]
-	if get_window().size.y > get_window().size.x:
-		linhas.append("Fica melhor com o celular deitado.")
-	var botoes: Array[String] = ["Começar"]
-	if tem_salvo:
-		botoes = ["Continuar", "Jogo novo"]
-	hud.painel.abrir(TITULO, Estilo.TEXTO, linhas, botoes, ["Opções"] as Array[String], "" if tem_salvo else partida.dificuldade)
+	hud.painel.fechar()
+	get_viewport().disable_3d = true
+	var recado := ""
+	match Guardar.situacao:
+		Guardar.Situacao.RECUPERADO:
+			recado = "O último salvo não abriu; voltei ao de instantes antes."
+		Guardar.Situacao.ESTRAGADO:
+			recado = "" if tem_salvo else "O jogo salvo não abriu. Guardei uma cópia."
+		Guardar.Situacao.MAIS_NOVO:
+			recado = "O seu salvo é de um jogo mais novo que este e está guardado. Feche e abra para atualizar. Se jogar agora, nada será salvo."
+	hud.inicio.abrir(recado, partida.dificuldade)
+
+
+## Continuar ou começar com o herói deste lugar. Se não é o que está por baixo, monta-se o jogo dele.
+func _jogar(id: String, novo: bool, dificuldade: String) -> void:
+	if fase != Fase.ABERTURA:
+		return
+	Som.tocar("toque", -8.0)
+	hud.inicio.hide()
+	get_viewport().disable_3d = false
+	var salvo := Guardar.trocar_para(id)
+	if id != _de_quem or novo != _por_estrear:
+		_pagina_em_branco = false
+		_nova_jornada(salvo, dificuldade)
+	elif novo and dificuldade != partida.dificuldade:
+		partida.trocar_dificuldade(dificuldade)
+	_de_quem = id
+	_por_estrear = false
+	_tem_salvo = true
+	_comecar()
+	if _pagina_em_branco:
+		_abrir_ficha()
 
 
 func _pausar() -> void:
@@ -244,7 +274,7 @@ func _pausar() -> void:
 		return
 	_parar(Fase.PAUSA)
 	hud.painel.abrir("Pausa", Estilo.TEXTO, ["%s, nível %d.\n%s de jogo, %d mortes." % [Dificuldade.nome(partida.dificuldade), partida.heroi.nivel, _relogio(partida.tempo), partida.mortes],
-		"O jogo se salva sozinho."] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String])
+		"O jogo se salva sozinho."] as Array[String], ["Continuar"] as Array[String], ["Tela de início", "Opções"] as Array[String])
 
 
 func _escolher(o_que: String) -> void:
@@ -252,23 +282,23 @@ func _escolher(o_que: String) -> void:
 		"pausar":
 			_pausar()
 		"mapa":
-			_abrir_mapa()
+			_abrir_mapa() if fase == Fase.JOGANDO else _virar_para("mapa")
 		"bolsa":
 			_abrir_ficha()
+		"heroi", "arvore", "missoes":
+			_virar_para(o_que)
+		"opcoes":
+			_abrir_opcoes()
+		"fechar":
+			_fechar_ficha()
 		"Começar", "Continuar", "Voltar":
 			if fase == Fase.DERROTA:  # ficou como estava: não se pergunta outra vez neste lugar
 				_oferta = []
 			_comecar()
 			if _pagina_em_branco:
 				_abrir_ficha()
-		"Jogo novo":
-			hud.painel.abrir("Jogo novo", Estilo.TEXTO, ["O jogo salvo se perde."] as Array[String], ["Voltar", "Apagar e começar"] as Array[String], [] as Array[String], partida.dificuldade)
-			_da_proxima = partida.dificuldade
-		"Apagar e começar":
-			Guardar.apagar()
-			_pagina_em_branco = false
-			_nova_jornada({}, _da_proxima)
-			_comecar()
+		"Tela de início":
+			_ao_inicio()
 		"Opções":
 			_abrir_opcoes()
 		_:
@@ -285,23 +315,37 @@ func _abrir_opcoes() -> void:
 	_antes_das_opcoes = fase
 	fase = Fase.OPCOES
 	hud.painel.hide()
+	hud.inicio.hide()
+	hud.livro.hide()
 	get_viewport().disable_3d = true
 	hud.opcoes.abrir()
 	_mostrar_opcoes()
 
 
 func _mostrar_opcoes() -> void:
-	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA or _tem_salvo)
+	hud.opcoes.atualizar(partida.dificuldade, partida.dificuldade_pedida, _antes_das_opcoes != Fase.ABERTURA)
 
 
 func _fechar_opcoes() -> void:
 	hud.opcoes.hide()
+	if _antes_das_opcoes in [Fase.FICHA, Fase.MAPA]:  # veio da engrenagem do Livro: volta à mesma página
+		fase = _antes_das_opcoes
+		hud.livro.show()
+		return
 	get_viewport().disable_3d = false
 	if _antes_das_opcoes == Fase.ABERTURA:
 		_abertura(_tem_salvo)
 		return
 	fase = Fase.JOGANDO  # a pausa só se abre a partir do jogo
 	_pausar()
+
+
+## Guarda e volta à abertura, onde se começa outro jogo.
+func _ao_inicio() -> void:
+	_guardar()
+	hud.opcoes.hide()
+	get_viewport().disable_3d = false
+	_abertura(true)
 
 
 func _aplicar_opcao(nome: String, v: float) -> void:
@@ -330,13 +374,6 @@ func _trocar_dificuldade(id: String) -> void:
 		_guardar()
 
 
-## No painel: na abertura é a do jogo que está por baixo; em "Jogo novo", só a do que vai começar.
-func _marcar_dificuldade(id: String) -> void:
-	if fase == Fase.ABERTURA and not _tem_salvo:
-		partida.trocar_dificuldade(id)
-	_da_proxima = id
-
-
 func _mudar_para() -> String:
 	return "Mudar para %s" % Dificuldade.nome(_oferta[0])
 
@@ -357,7 +394,39 @@ func _abrir_mapa() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
 	_parar(Fase.MAPA, false)
-	get_viewport().disable_3d = true  # o mapa cobre tudo: não paga o mundo por baixo
+	get_viewport().disable_3d = true  # o livro cobre tudo: não paga o mundo por baixo
+	hud.livro.abrir("mapa", partida.heroi)
+	_mostrar_o_mapa()
+
+
+## Outra aba do Livro, sem voltar ao jogo.
+func _virar_para(aba: String) -> void:
+	if fase not in [Fase.FICHA, Fase.MAPA]:
+		return
+	hud.ficha.hide()
+	hud.arvore.hide()
+	hud.missoes.hide()
+	mapa.hide()
+	fase = Fase.MAPA if aba == "mapa" else Fase.FICHA
+	hud.livro.abrir(aba, partida.heroi)
+	match aba:
+		"mapa":
+			_mostrar_o_mapa()
+		"arvore":
+			_mostrar_a_arvore()
+		"missoes":
+			hud.missoes.abrir(partida)
+		_:
+			hud.ficha.abrir(partida.heroi)
+	hud.livro.atualizar(partida.heroi)
+
+
+func _ir_ate_la(id: String) -> void:
+	partida.destino = id
+	_fechar_ficha()
+
+
+func _mostrar_o_mapa() -> void:
 	mapa.sabido = {}
 	for id: String in partida.conquistas:
 		mapa.sabido[id] = partida.noticias.no_mapa(id)
@@ -380,9 +449,9 @@ func _contar_do_evento() -> void:
 		var caixa := Rect2(ev.centro().x, ev.centro().z, 0, 0)
 		if ev is Transbordo:
 			caixa = partida.regiao.lugar((ev as Transbordo).cidade).retangulo()
-		mapa.folha.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "texto": "%s %s" % [ev.nome(), TextosDosEventos.relogio(ev.falta)],
+		mapa.folha.evento = {"c": Vector2(ev.centro().x, ev.centro().z) if not ev is Transbordo else Vector2(caixa.get_center().x, caixa.end.y + 20.0), "caixa": caixa.grow(float(ev.regra["raio_m"])), "nome": ev.nome(), "relogio": TextosDosEventos.relogio(ev.falta),
 			"tinta": Color(0.12, 0.55, 0.42) if ev.grande() else Color(0.55, 0.62, 0.56)}
-		mapa.do_evento[EventoDoMapa.ID] = {"nome": ev.nome(), "linhas": TextosDosEventos.no_mapa(ev)}
+		mapa.do_evento[EventoDoMapa.ID] = {"nome": ev.nome(), "foto": "transbordo" if ev is Transbordo else "nevoeiro", "linhas": TextosDosEventos.no_mapa(ev), "ganha": TextosDosEventos.ganha(ev)}
 	if partida.regente.conheceu:
 		mapa.do_mosteiro = TextosDosEventos.fome(partida.heroi.fome, int(Dados.tabela("eventos")["fome"]["cheia"]))
 
@@ -392,9 +461,7 @@ static func _conta_regressiva(s: float) -> String:
 
 
 func _fechar_mapa() -> void:
-	mapa.hide()
-	get_viewport().disable_3d = false
-	_comecar()
+	_fechar_ficha()
 
 
 func _marcar(id: String) -> void:
@@ -408,39 +475,36 @@ func _viajar(id: String) -> void:
 		Eventos.recusou.emit("viajar")
 
 
+## O Livro abre onde há o que ver: ponto por gastar, a árvore; senão, a bolsa.
 func _abrir_ficha() -> void:
 	if fase != Fase.JOGANDO or partida.acabou():
 		return
-	_parar(Fase.FICHA)
-	if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0:
-		abrir_arvore()
-	else:
-		_mostrar_bolsa()
-
-
-## A árvore cobre tudo: não paga o mundo por baixo.
-func abrir_arvore(aba := "") -> void:
-	hud.ficha.hide()
+	_parar(Fase.FICHA, false)
 	get_viewport().disable_3d = true
+	_virar_para("arvore" if _pagina_em_branco or partida.heroi.pontos > 0 and partida.heroi.novas == 0 else "heroi")
+
+
+## O robô abre-a numa aba certa.
+func abrir_arvore(aba := "") -> void:
+	if fase == Fase.JOGANDO:
+		_parar(Fase.FICHA, false)
+		get_viewport().disable_3d = true
+	_virar_para("arvore")
+	_mostrar_a_arvore(aba)
+
+
+func _mostrar_a_arvore(aba := "") -> void:
 	hud.arvore.em_branco = _pagina_em_branco
 	_pagina_em_branco = false
 	hud.arvore.abrir(partida.heroi, partida.pode_refazer(), aba)
 
 
-func _mostrar_bolsa() -> void:
-	hud.arvore.hide()
-	get_viewport().disable_3d = false
-	partida.frade.ator.process_mode = Node.PROCESS_MODE_ALWAYS
-	partida.frade.ator.rotation.y = deg_to_rad(camera.volta - 12.0) - partida.frade.rotation.y  # de frente para quem olha
-	var em_pe := get_window().size.y > get_window().size.x
-	camera.distancia *= 0.62 if em_pe else 0.55
-	camera.desvio = Vector2(0, 2.7) if em_pe else Vector2(2.35 if get_window().size.x > get_window().size.y * 2 else 3.2, 0.0)
-	hud.ficha.abrir(partida.heroi)
-
-
 func _fechar_ficha() -> void:
 	hud.ficha.hide()
 	hud.arvore.hide()
+	hud.missoes.hide()
+	hud.livro.hide()
+	mapa.hide()
 	get_viewport().disable_3d = false
 	_comecar()
 
@@ -455,7 +519,7 @@ func _abrir_escolha() -> void:
 		hud.escolha.abrir_pecas(partida.regiao.lugar(p["devida"]).nome, p["itens"], partida.heroi, "", 0, true, partida.despojos.ensina())
 		return
 	var nome := partida.regiao.lugar(p["lugar"]).nome
-	hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, (partida.conquistas[p["lugar"]] as Conquista).cartao, int(p.get("ouro", 0)), false, partida.despojos.ensina())
+	hud.escolha.abrir_pecas(nome, p["itens"], partida.heroi, "", int(p.get("ouro", 0)), false, partida.despojos.ensina())
 
 
 func _abrir_santuario(opcoes: Array[String]) -> void:
@@ -525,7 +589,7 @@ func _vencer() -> void:
 	_venceu = true
 	_parar(Fase.VITORIA)
 	hud.painel.abrir("O Vale do Ermo é seu", Estilo.VERDE, ["Nenhum sino toca mais.", "%s de jogo   Nível %d   %d mortes" % [_relogio(partida.tempo), partida.heroi.nivel, partida.mortes],
-		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]] as Array[String], ["Continuar", "Jogo novo"] as Array[String])
+		"Lugares do campo: %d de %d" % [partida.usados.size(), partida.regiao.locais.lista.size()]] as Array[String], ["Continuar", "Tela de início"] as Array[String])
 	_guardar()
 
 
@@ -557,6 +621,9 @@ func _process(delta: float) -> void:
 				(par[2] as Callable).call()
 			elif fase == par[1]:
 				(par[3] as Callable).call()
+	if fase in [Fase.FICHA, Fase.MAPA] and Input.is_action_just_pressed("pausar"):
+		_fechar_ficha()
+		return
 	if fase != Fase.JOGANDO:
 		return
 	_salvo_ha += delta
@@ -657,6 +724,22 @@ func _notification(aviso: int) -> void:
 
 func estado() -> String:
 	return (Fase.keys()[fase] as String).to_lower()
+
+
+## Alguém prepara um golpe mesmo por baixo do botão de atacar, onde o dedo o tapa.
+func golpe_atras_do_botao() -> void:
+	var alvo := (hud._botoes["atacar"] as Control).get_global_rect().get_center()
+	var camera_dele := get_viewport().get_camera_3d()
+	var chao: Vector3 = Plane(Vector3.UP, 1.0).intersects_ray(camera_dele.project_ray_origin(alvo), camera_dele.project_ray_normal(alvo))
+	Eventos.golpe_anunciado.emit(_boneco("vizinha", chao * Vector3(1, 0, 1)), 2.0, 90.0, 1.5)
+
+
+func golpes_escondidos() -> int:
+	return hud._escondidos.setas().size()
+
+
+func pagina_do_livro() -> String:
+	return hud.livro.aberta if hud.livro.visible else ""
 
 
 ## O que apareceu na tela ou foi lido do disco sem ter passado pela tela de carregamento.
@@ -873,7 +956,12 @@ func dar_familia(encaixe: String, familia: String, poder: int) -> void:
 
 
 func escrever_build(build: String) -> int:
-	return partida.heroi.escrever_build(build)
+	if partida.heroi.gastos() > 0:
+		partida.heroi.raspar()
+	var postos := partida.heroi.escrever_build(build)
+	if hud.arvore.visible:
+		hud.arvore.atualizar()
+	return postos
 
 
 ## Um save de versão antiga, dos que os testes guardam, no lugar do de agora; e abre o jogo com ele.
@@ -958,6 +1046,7 @@ func largar_raridades() -> void:
 		item["raridade"] = todas[i]  # `sortear` só promete a mínima
 		partida.despojos.largar(item, onde)
 		partida.despojos.no_chao[-1]["no"].position = onde + Vector3(0, 0.45, 0)
+		partida.despojos.no_chao[-1]["onde"] = onde
 
 
 ## Põe-no diante do chefe da cidade, já de pé.
@@ -1490,6 +1579,8 @@ func fechar_e_abrir() -> void:
 ## Apaga o salvo, para o roteiro começar como na primeira vez.
 func zerar_progresso() -> void:
 	Guardar.apagar()
+	_de_quem = Guardar.atual()
+	_por_estrear = true
 	_nova_jornada({})
 	_abertura(false)
 

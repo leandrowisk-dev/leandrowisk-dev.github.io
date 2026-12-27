@@ -176,6 +176,7 @@ Ordem: perigo, evento, lugar, conselho. `Voz` guarda os pedidos e diz de quem é
 - **Alvos por golpe, medidos com o piloto** (`medir_jornada.py`, 16 jornadas CVP; "em grupo" = 4 ou mais a até 8 m). Normal: 1,43 → 1,51, em grupo 2,03 → 2,11; o golpe do Cajado 1,31 → 1,50, em grupo 1,76 → 2,28. Difícil: 1,41 → 1,52. A meta de 4 não se alcança com grupos de 8: em média há 2,4 pessoas a até 8 m quando ele bate. Pede as hordas.
 - **Um impacto por golpe** (`efeitos.gd`): a pausa e o tremor contam uma vez, haja quantos alvos houver.
 - **Grupos cheios** (`Bando.engrossar`, `rpg.json` → `composicao_por_forca._por_grupo.enxame.ate_por_n`): gente fraca a mais num grupo, que reparte o prêmio dos comuns (`premio_vezes`): o ouro, a experiência e as quedas do grupo não mudam. O teto em cena é `Palco.teto_de_vivos()`.
+- **Botão do Estalar:** mostra quantos corpos estão ao alcance (`Eventos.corpos_a_mao`, só quando muda).
 - **Barra de cambalear:** `Estados.quanto_da_barra()`, desenhada em `barra_do_chefe.gd`.
 - Procissão: `luta.gd` ergue sozinha. Pira: o estouro do `estalar_corpo` é de fogo. Mão Fria: `Frade.lanca()` e `lamina_fria.gd`.
 - Passivas fixas entram na conta (`conta.gd`, parte da árvore); as que mudam com a luta passam por `Comando.do_momento`, todo quadro.
@@ -512,12 +513,12 @@ Covas: o iniciante acerta em 8 de 20.
 
   | Na placa, 320 x 148 | Com a passada | Sem a passada |
   |---|---|---|
-  | Moinho, só o exército | 103 desenhos, 129 mil triângulos | 69 e 66 mil |
-  | Moinho, 14 vivos, 7 lacaios, 15 corpos | 181 e 474 mil | 111 e 241 mil |
+  | Moinho, só o exército | 103 desenhos, 129 mil triângulos | 69 e 67 mil |
+  | Moinho, 14 vivos, 7 lacaios, 15 corpos | 181 e 474 mil | 114 e 242 mil |
   | Pedralva, os mesmos | 178 e 425 mil | 114 e 219 mil |
-  | Mapa aberto no Moinho | 110 e 5 mil | 110 e 5 mil |
+  | Mapa aberto no Moinho | 110 e 5 mil, na tela antiga | 55 e 1 mil, na nova |
 
-  Com sombras e anéis um a um seriam mais 36 em cada luta cheia. Os 149 "no Moinho" das linhas de baixo eram o mapa aberto, no contador da Godot, e não o lugar.
+  Com sombras e anéis um a um seriam mais 36 em cada luta cheia. Os 149 "no Moinho" das linhas de baixo eram o mapa aberto, no contador da Godot, e não o lugar. A coluna da direita já é com as telas do Relicário; vídeo, 109 MB na pior luta com o Venâncio cheio.
 - Pior quadro permitido (roteiro `peso`, 7 lacaios de malhas misturadas e 8 inimigos): **96 desenhos, 129 mil triângulos, 125 MB de vídeo**. Com o Venâncio cheio: 120, 204 mil e 155.
 - Os 330 a 360 desenhos no primeiro quadro depois de fechar e abrir o jogo eram a folha dos botões (`caras.gd`), desenhada uma vez por cena: o robô só desenha nas fotos, e contava-a.
   `robo.gd` agora desenha um quadro antes de contar, sempre que a cena é outra.

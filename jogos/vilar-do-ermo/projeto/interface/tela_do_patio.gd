@@ -1,13 +1,13 @@
 class_name TelaDoPatio
 extends Control
-## A moldura das telas do pátio: abas em cima, o ouro e o Ferro, a fala da visita, os montes à esquerda e a peça escolhida à direita.
-## Cobre tudo e o jogo espera parado. Cada tela diz as suas abas, os seus montes e o que o botão faz.
+## A loja-molde: abas em cima, quem atende à esquerda, os montes no meio, a peça escolhida à direita, o preço e o osso embaixo.
+## Cobre tudo e o jogo espera parado. Cada tela diz as suas abas, os seus montes e o que o osso faz.
 
 signal fechou
 ## Algo mudou de dono ou de preço: quem escuta salva já.
 signal mexeu
 
-const FOLGA := 16.0
+const LARGURA_DAS_ABAS := {"Desmanchar": 180.0, "Trocar linha": 184.0, "Recomprar": 170.0}
 
 var heroi: Heroi
 var mosteiro: Mosteiro
@@ -16,43 +16,50 @@ var aba := ""
 var escolhida: Dictionary = {}
 var _lida: Dictionary = {}
 var _abas: Dictionary = {}
-var _quadro := PanelContainer.new()
-var _coluna := VBoxContainer.new()
+var _corpo := Control.new()
 var _moedas := Moedas.new()
-var _fechar: BotaoToque
-var _fala := Estilo.rotulo("", 25, Estilo.CALOR.lightened(0.45))
-## O miolo: deitado, lado a lado; em pé, um por cima do outro.
-var _corpo := BoxContainer.new()
-var _topo := HBoxContainer.new()
-## Em pé, quatro abas não cabem ao lado do ouro: vão para uma linha delas.
-var _fila_das_abas := HBoxContainer.new()
-var _esquerda := VBoxContainer.new()
-## A peça: os textos e, por baixo (no baú, ao lado), os botões.
-var _direita := BoxContainer.new()
-var _fila := BoxContainer.new()
-var _textos := VBoxContainer.new()
+var _fechar := Livro._de_sinal("Fechar", "fecha")
+## Quem atende. Nulo no baú.
+var _quem: JanelaDeQuem
+var _do_monte := PanelContainer.new()
+var _montes := VBoxContainer.new()
+var _rolo_dos_montes := Rolo.new(10)
+var _quadro := PanelContainer.new()
 var _pergunta := Pergunta.new()
+var _na_pergunta := PanelContainer.new()
 # a peça escolhida
-var _nome := Estilo.rotulo("", 28)
-var _texto := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
+var _cela := CelaDeItem.new("Escolhida", 100.0)
+var _nome := Estilo.nome("", 31)
+var _grau := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
+var _estado := HBoxContainer.new()
+var _compara := Comparacao.new()
+var _linhas := LinhasDaPeca.new(23)
+var _texto := Estilo.rotulo("", 23)
 var _poder := Estilo.rotulo("", 23)
-var _muda := TextoDaPeca.novo_muda()
-var _junto := Estilo.rotulo("", 23, Estilo.TEXTO_FRACO)
+var _junto := Estilo.rotulo("", 22, Estilo.TEXTO_FRACO)
 var _miolo := VBoxContainer.new()
-## Os textos da peça e o miolo da tela rolam quando não cabem: a letra não encolhe.
+## O que se diz da peça rola quando não cabe: a letra não encolhe.
 var _rolo := Rolo.new(8)
-## O que tem de estar sempre à vista, por baixo do que rola: o preço, o poder que se lê.
+## O que tem de estar sempre à vista, por baixo do que rola: o poder que se lê, o aviso.
 var _pe := VBoxContainer.new()
-var _falta := Estilo.rotulo("", 23, Estilo.VIDA_BAIXA.lightened(0.25))
-var _fazer := FichaDoHeroi.botao("", 28, Vector2(290, 88), true)
-var _trancar := FichaDoHeroi.botao("Trancar", 24, Vector2(170, 88))
+var _falta := Estilo.rotulo("", 23, Estilo.PIOR)
+var _preco := Control.new()
+var _custo := Vector2i.ZERO
+var _recebe := false
+var _fazer := FichaDoHeroi.botao("", 40, Vector2(330, 96), true)
+var _trancar := BotaoToque.new("")
 
 
 func _init(nome: String, abas: Array[String]) -> void:
 	name = nome
+	if JanelaDeQuem.RETRATOS.has(nome):
+		_quem = JanelaDeQuem.new(nome)
 	for a in abas:
-		var b := FichaDoHeroi.botao(a, 27, Vector2(190, 76))
+		var b := BotaoToque.new(a)
 		b.name = "Aba " + a
+		Estilo.por_letra(b, 27)
+		b.clip_text = true
+		b.resized.connect(Estilo.caber.bind(b))
 		b.tocado.connect(func() -> void:
 			Som.tocar("toque", -10.0)
 			mostrar_aba(a))
@@ -61,75 +68,87 @@ func _init(nome: String, abas: Array[String]) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_quadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_quadro.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FUNDO, 1.0), Estilo.BORDA, 0, 0, int(FOLGA)))
-	add_child(_quadro)
-	_quadro.add_child(_coluna)
-	_coluna.add_theme_constant_override("separation", 8)
-	var topo := _topo
-	for f: HBoxContainer in [_topo, _fila_das_abas]:
-		f.add_theme_constant_override("separation", 10)
-		_coluna.add_child(f)
+	add_child(Estilo.veludo())
+	_corpo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_corpo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_corpo)
 	for a: String in _abas:
-		topo.add_child(_abas[a])
-	var vao := Control.new()
-	vao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	topo.add_child(vao)
-	topo.add_child(_moedas)
-	_fechar = FichaDoHeroi.botao("Fechar", 27, Vector2(120, 76))
-	_fechar.name = "Fechar"
+		add_child(_abas[a])
+	add_child(_moedas)
 	_fechar.tocado.connect(fechar_tela)
-	topo.add_child(_fechar)
-	for b: Button in _abas.values() + [_fechar, _fazer, _trancar]:
-		b.clip_text = true
-		b.resized.connect(Estilo.caber.bind(b))
-	_fala.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_coluna.add_child(_fala)
-	_corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_corpo.add_theme_constant_override("separation", 22)
-	_coluna.add_child(_corpo)
-	_coluna.add_child(_pergunta)
-	_esquerda.add_theme_constant_override("separation", 8)
-	_direita.add_theme_constant_override("separation", 8)
-	_direita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_direita.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_corpo.add_child(_esquerda)
-	_corpo.add_child(_direita)
+	add_child(_fechar)
+	if _quem:
+		_corpo.add_child(_quem)
+	_do_monte.add_theme_stylebox_override("panel", Estilo.moldura("fina", 17.0))
+	_do_monte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corpo.add_child(_do_monte)
+	_do_monte.add_child(_montes)
+	_montes.add_child(_rolo_dos_montes)
 	_montar()
 	_montar_a_peca()
+	_na_pergunta.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 34.0))
+	_na_pergunta.add_child(_pergunta)
+	add_child(_na_pergunta)
+	_na_pergunta.hide()
+	_pergunta.visibility_changed.connect(func() -> void:
+		_na_pergunta.visible = _pergunta.visible
+		_corpo.visible = not _pergunta.visible)
+	for c: Control in [_quadro, _do_monte]:
+		c.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
 	resized.connect(_arrumar)
 	hide()
 
 
 func _montar_a_peca() -> void:
+	_quadro.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 22.0))
+	_quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_corpo.add_child(_quadro)
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 4)
+	_quadro.add_child(coluna)
+	var cabeca := HBoxContainer.new()
+	cabeca.add_theme_constant_override("separation", 16)
+	coluna.add_child(cabeca)
+	_cela.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cabeca.add_child(_cela)
+	var ditos := VBoxContainer.new()
+	ditos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ditos.alignment = BoxContainer.ALIGNMENT_CENTER
+	ditos.add_theme_constant_override("separation", -2)
+	cabeca.add_child(ditos)
+	_nome.add_theme_constant_override("line_spacing", -6)
+	_estado.add_theme_constant_override("separation", 7)
+	for c: Control in [_nome, _grau, _estado]:
+		ditos.add_child(c)
+	_trancar.name = "Trancar"
+	_trancar.custom_minimum_size = Vector2(74, 74)
+	_trancar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_trancar.draw.connect(func() -> void:
+		var presa := Itens.trancada(escolhida)
+		Folhas.no_meio(_trancar, "luta", "s_cadeado", _trancar.size / 2.0, 36.0, Estilo.OURO if presa else Estilo.APAGADO))
+	_trancar.tocado.connect(_trancar_a_escolhida)
+	cabeca.add_child(_trancar)
+	coluna.add_child(FichaDoHeroi._divisor())
+	coluna.add_child(_rolo)
 	for l: Label in [_nome, _texto, _poder, _junto, _falta]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 200.0
+	_falta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_miolo.add_theme_constant_override("separation", 6)
-	_textos.add_theme_constant_override("separation", 8)
-	_textos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_textos.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_direita.vertical = true
-	_direita.add_child(_textos)
-	for c: Control in [_poder, _texto, _miolo, _muda, _junto]:
+	for c: Control in [_compara, _miolo, _poder, _linhas, _texto, _junto]:
 		_rolo.dentro.add_child(c)
-	var cabeca := HBoxContainer.new()  # o "Ver mais" ao lado do nome: o texto fica com a altura toda
-	cabeca.add_theme_constant_override("separation", 12)
-	_nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cabeca.add_child(_nome)
-	_rolo.por_botao_em(cabeca)
-	for c: Control in [cabeca, _rolo, _pe, _falta]:
-		_textos.add_child(c)
-	_fila.add_theme_constant_override("separation", 12)
-	_direita.add_child(_fila)
+	coluna.add_child(_pe)
+	coluna.add_child(_falta)
+	_preco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preco.draw.connect(_desenhar_o_preco)
+	_corpo.add_child(_preco)
 	_fazer.name = "Fazer"
-	_fazer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fazer.clip_text = true
+	_fazer.resized.connect(Estilo.caber.bind(_fazer))
 	_fazer.tocado.connect(func() -> void:
 		if not _fazer.disabled:
 			_fazer_com_a_peca())
-	_fila.add_child(_fazer)
-	_trancar.name = "Trancar"
-	_trancar.tocado.connect(_trancar_a_escolhida)
-	_fila.add_child(_trancar)
+	_corpo.add_child(_fazer)
 
 
 # --- o que cada tela diz ---
@@ -138,12 +157,12 @@ func _montar() -> void:
 	pass
 
 
-## Atualiza os montes da esquerda.
+## Atualiza os montes do meio.
 func _por_montes() -> void:
 	pass
 
 
-## Atualiza o que é só desta tela na peça escolhida: `_miolo`, `_fazer` e `_falta`.
+## Atualiza o que é só desta tela na peça escolhida: `_miolo`, a comparação, `_botao` e `_custa`.
 func _por_a_peca() -> void:
 	pass
 
@@ -152,7 +171,8 @@ func _fazer_com_a_peca() -> void:
 	pass
 
 
-func _medir_montes(_em_pe: bool, _largo: float) -> void:
+## `r` = o lugar dos montes, já sem a moldura.
+func _medir_montes(_em_pe: bool, _r: Vector2) -> void:
 	pass
 
 
@@ -167,15 +187,16 @@ func abrir(de_quem: Heroi, do_mosteiro: Mosteiro, fala: String) -> void:
 	mosteiro = do_mosteiro
 	heroi.ver_a_bolsa()
 	escolhida = {}
-	_fala.text = fala
-	_fala.visible = fala != ""
+	if _quem:
+		_quem.fala = fala
 	_pergunta.esquecer()
 	show()
 	_arrumar()
 	mostrar_aba(_abas.keys()[0] if not _abas.is_empty() else "")
-	for i in 3:  # texto que quebra linha só sabe a altura depois de medido
-		await get_tree().process_frame
-		_arrumar()
+
+
+func fala() -> String:
+	return _quem.fala if _quem else ""
 
 
 func fechar_tela() -> void:
@@ -188,8 +209,9 @@ func mostrar_aba(qual: String) -> void:
 	aba = qual
 	escolhida = {}
 	for a: String in _abas:
-		FichaDoHeroi.pintar(_abas[a], a == qual)
+		Estilo.vestir(_abas[a], a == qual)
 	_pergunta.esquecer()
+	_rolo_dos_montes.ao_alto()
 	atualizar()
 
 
@@ -200,54 +222,75 @@ func escolher(item: Dictionary) -> void:
 
 
 func atualizar() -> void:
-	_corpo.visible = not _pergunta.visible
 	_moedas.por(heroi)
 	_por_montes()
-	for monte: Control in [_miolo, _pe]:
-		for c in monte.get_children():
-			monte.remove_child(c)
-			c.queue_free()
+	for monte: Control in [_miolo, _pe, _estado]:
+		Cartao.esvaziar(monte)
 	var tem := not escolhida.is_empty()
-	_texto.visible = true
-	_muda.visible = tem
+	_cela.visible = tem
 	_fazer.visible = tem
 	_trancar.visible = tem
-	_trancar.text = "Destrancar" if Itens.trancada(escolhida) else "Trancar"
-	Estilo.caber(_trancar)
+	_preco.hide()
+	_custo = Vector2i.ZERO
 	_falta.text = ""
-	_falta.add_theme_color_override("font_color", Estilo.VIDA_BAIXA.lightened(0.25))
+	_texto.text = ""
+	_compara.hide()
 	TextoDaPeca.por_poder(_poder, heroi, escolhida)
 	TextoDaPeca.por_junto(_junto, heroi, escolhida)
+	_linhas.por(escolhida)
 	if tem:
-		TextoDaPeca.por_nome(_nome, escolhida)
-		_texto.text = TextoDaPeca.das_linhas(escolhida)
-		TextoDaPeca.mudancas(_muda, heroi, escolhida)
+		_cela.por(escolhida)
+		_nome.text = Itens.nome(escolhida)
+		_nome.add_theme_color_override("font_color", Itens.cor(escolhida).lightened(0.12))
+		_grau.text = FichaDoHeroi.que_e(escolhida)
 	else:
 		_nome.text = _sem_peca()
 		_nome.add_theme_color_override("font_color", Estilo.TEXTO)
-		_texto.text = ""
+		_grau.text = ""
+	_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tem else HORIZONTAL_ALIGNMENT_CENTER
+	Estilo.vestir(_trancar, Itens.trancada(escolhida))
+	_trancar.queue_redraw()
 	_por_a_peca()
-	_falta.visible = _falta.text != ""
-	_texto.visible = _texto.visible and _texto.text != ""
-	_rolo.visible = tem or _miolo.get_child_count() > 0
-	Estilo.crescer(_direita)
+	_grau.visible = _grau.text != ""
+	_falta.visible = _falta.text != "" and _fazer.text != _falta.text
+	_texto.visible = _texto.text != ""
+	Estilo.crescer(_quadro)
+	Estilo.caber(_fazer)
 	if not is_same(escolhida, _lida):  # outra peça: lê-se do começo
 		_lida = escolhida
 		_rolo.ao_alto()
+	_arrumar()
 
 
-## Pede a certeza no lugar do miolo.
+## O que ele veste contra esta, em números da ficha.
+func _por_a_comparacao() -> void:
+	if heroi.vestida(escolhida):
+		_dizer_o_estado("certo", "Está vestida", Estilo.TEXTO_FRACO)
+		return
+	var c := Comparacao.da_ficha(heroi, escolhida, 3 if _baixa() else 4)
+	_compara.por("No corpo", "Com esta", c[0], _baixa())
+	var melhor := FichaDoHeroi.melhora(heroi, escolhida)
+	if melhor:
+		_dizer_o_estado("sobe", "Melhor que a sua", Estilo.VERDE)
+	if not (c[1] as Array).is_empty():
+		_texto.text = "Com ela: " + ", ".join(c[1]) + "."
+
+
+func _dizer_o_estado(peca: String, texto: String, cor: Color) -> void:
+	_estado.add_child(Cartao.sinal(peca, cor, 22.0))
+	_estado.add_child(Estilo.rotulo(texto, 22, cor))
+
+
+func _baixa() -> bool:
+	return size.x > size.y and size.y < 660.0
+
+
+## Pede a certeza no lugar de tudo.
 func perguntar(texto: String, sim: String, faz: Callable) -> void:
 	_corpo.hide()
-	_pergunta.perguntar(texto, sim, func() -> void:
-		faz.call()
-		_corpo.show())
-	if not _pergunta.visibility_changed.is_connected(_depois_da_pergunta):
-		_pergunta.visibility_changed.connect(_depois_da_pergunta)
-
-
-func _depois_da_pergunta() -> void:
-	_corpo.visible = not _pergunta.visible
+	_na_pergunta.show()
+	_pergunta.perguntar(texto, sim, faz)
+	Estilo.crescer(_pergunta)
 
 
 func _trancar_a_escolhida() -> void:
@@ -258,13 +301,36 @@ func _trancar_a_escolhida() -> void:
 	atualizar()
 
 
-## O botão grande: o que diz e, se não pode, o que falta por escrito.
+## O osso: o que faz e, se não pode, o que falta. O que falta para pagar vai no próprio osso; o resto lê-se por cima.
 func _botao(texto: String, falta := "") -> void:
-	_fazer.text = texto
+	_fazer.text = falta if falta.begins_with("Falta") else texto
 	_fazer.disabled = falta != ""
-	_fazer.add_theme_color_override("font_disabled_color", Estilo.VIDA_BAIXA.lightened(0.25) if falta != "" else Estilo.TEXTO)
 	_falta.text = falta
-	Estilo.caber(_fazer)
+
+
+## A chapa do preço. `recebe`: é o que ele ganha, com um mais.
+func _custa(ouro: int, ferro := 0, recebe := false) -> void:
+	_custo = Vector2i(ouro, ferro)
+	_recebe = recebe
+	_preco.show()
+	_preco.queue_redraw()
+
+
+func _desenhar_o_preco() -> void:
+	Estilo.moldura("fio").por(_preco.get_canvas_item(), Rect2(Vector2.ZERO, _preco.size))
+	var partes: Array[Array] = []
+	if _custo.x > 0:
+		partes.append([_custo.x, Moedas.moeda, cor_do_preco(_custo.x, 0, Estilo.TEXTO)])
+	if _custo.y > 0:
+		partes.append([_custo.y, Moedas.barra, cor_do_preco(0, _custo.y, Estilo.TEXTO)])
+	var w := (_preco.size.x - 24.0) / maxi(partes.size(), 1)
+	for i in partes.size():
+		var texto := ("+" if _recebe else "") + Moedas.milhar(partes[i][0])
+		var letra := Estilo.que_caiba(texto, 29, w - 42.0, Estilo.numero())
+		var larg := Estilo.numero().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x
+		var x := 12.0 + i * w + (w - larg - 36.0) / 2.0
+		(partes[i][1] as Callable).call(_preco, Vector2(x + 14.0, _preco.size.y / 2.0), 13.0)
+		_preco.draw_string(Estilo.numero(), Vector2(x + 36.0, _preco.size.y / 2.0 + letra * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Estilo.VERDE if _recebe else partes[i][2])
 
 
 ## "Faltam 30 de ouro e 2 de Ferro". "" = chega.
@@ -277,22 +343,61 @@ func falta_para_pagar(ouro: int, ferro := 0) -> String:
 
 
 func cor_do_preco(ouro: int, ferro := 0, tinta := Estilo.OURO) -> Color:
-	return tinta if heroi.pode_pagar(ouro, ferro) else Estilo.VIDA_BAIXA.lightened(0.25)
+	return tinta if heroi.pode_pagar(ouro, ferro) else Estilo.PIOR
+
+
+func _dizer_no_pe(texto: String, cor: Color, letra := 23) -> void:
+	_pe.add_child(Cartao.meio(Estilo.rotulo(texto, letra, cor)))
 
 
 func _arrumar() -> void:
+	if size.x < 10.0:
+		return
 	var em_pe := size.y > size.x
-	_corpo.vertical = em_pe
-	var a_parte := em_pe and _abas.size() > 3
-	_fila_das_abas.visible = a_parte
+	_fechar.position = Vector2(size.x - (78.0 if em_pe else 88.0), 4)
+	_moedas.size = Vector2(236, 66)
+	_moedas.position = Vector2(14, 4) if em_pe else Vector2(_fechar.position.x - 246.0, 4)
+	var pedem := 0.0
+	for a: String in _abas:
+		pedem += float(LARGURA_DAS_ABAS.get(a, 146.0))
+	var cabe := size.x - 20.0 if em_pe else _moedas.position.x - 22.0
+	var k := (cabe - 6.0 * (_abas.size() - 1)) / maxf(pedem, 1.0) if em_pe else minf(1.0, (cabe - 6.0 * (_abas.size() - 1)) / maxf(pedem, 1.0))
+	var x := 10.0 if em_pe else 22.0
 	for a: String in _abas:
 		var b: Control = _abas[a]
-		b.custom_minimum_size.x = 142.0 if em_pe else (196.0 if _abas.size() < 4 else 176.0)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL if a_parte else Control.SIZE_FILL
-		if (b.get_parent() == _fila_das_abas) != a_parte:
-			b.reparent(_fila_das_abas if a_parte else _topo, false)
-			if not a_parte:
-				_topo.move_child(b, _abas.keys().find(a))
-	_moedas.custom_minimum_size.x = 110.0 if em_pe else Moedas.LADO.x
-	_fechar.custom_minimum_size.x = 112.0 if em_pe else 120.0
-	_medir_montes(em_pe, size.x)
+		b.size = Vector2(float(LARGURA_DAS_ABAS.get(a, 146.0)) * minf(k, 1.6), 70)
+		b.position = Vector2(x, 80.0 if em_pe else 3.0)
+		x += b.size.x + 6.0
+	var topo := (158.0 if not _abas.is_empty() else 80.0) if em_pe else 86.0
+	if em_pe:
+		var l := size.x - 28.0
+		if _quem:
+			_quem.position = Vector2(14, topo)
+			_quem.size = Vector2(l, 138)
+			topo += 146.0
+		var pe := size.y - 122.0
+		var do_meio := (pe - topo) * 0.42
+		_do_monte.position = Vector2(14, topo)
+		_do_monte.size = Vector2(l, do_meio)
+		_quadro.position = Vector2(14, topo + do_meio + 10.0)
+		_quadro.size = Vector2(l, pe - topo - do_meio - 22.0)
+		_preco.position = Vector2(14, size.y - 116.0)
+		_preco.size = Vector2(l * 0.38, 92)
+		_fazer.position = Vector2(14.0 + l * 0.4, size.y - 118.0)
+		_fazer.size = Vector2(l * 0.6, 100)
+	else:
+		if _quem:
+			_quem.position = Vector2(4, topo)
+			_quem.size = Vector2(320, size.y - topo - 16.0)
+		_do_monte.position = Vector2(330 if _quem else 14, topo + 6.0)
+		_do_monte.size = Vector2(342 if _quem else 658, size.y - topo - 22.0)
+		_quadro.position = Vector2(690, topo + 8.0)
+		_quadro.size = Vector2(size.x - 706.0, size.y - topo - 134.0)
+		_preco.position = Vector2(694, size.y - 107.0)
+		_preco.size = Vector2(226, 88)
+		_fazer.position = Vector2(928, size.y - 114.0)
+		_fazer.size = Vector2(size.x - 938.0, 100)
+	_na_pergunta.size = Vector2(minf(size.x - 40.0, 820.0), minf(size.y - 200.0, 420.0))
+	_na_pergunta.position = (size - _na_pergunta.size) / 2.0 + Vector2(0, 30)
+	_cela.custom_minimum_size = Vector2.ONE * (78.0 if _baixa() else 100.0)
+	_medir_montes(em_pe, _do_monte.size - Vector2(34, 34))

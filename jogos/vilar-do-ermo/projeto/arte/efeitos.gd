@@ -186,6 +186,11 @@ func ensaiar(quem: Campones) -> void:
 	_elementos.ensaiar(onde)
 	_frasco.position = onde + Vector3(0, 1.0, 0)
 	_frasco.show()
+	for heroi: bool in [true, false]:
+		var aro := AroDeQuem.criar(heroi)
+		aro.set_meta("passageiro", true)
+		add_child(aro)
+		aro.position = onde + Vector3(0, 0.05, 0)
 	for voa: MeshInstance3D in [LaminaFria.desenho(), Estilhaco.desenho_da_lasca(), BolaDoCajado.desenho_da_bola()]:
 		voa.position = onde + Vector3(0, 1.0, 0.5)
 		voa.set_meta("passageiro", true)
@@ -217,6 +222,8 @@ func _novo_tween() -> Tween:
 func vestir_quem_chega(no: Node) -> void:
 	if no is Lutador:
 		SombraSimples.vestir.call_deferred(no)
+		if no is Campones and (no as Campones).de_elite():
+			AroDeQuem.por(no as Lutador)
 
 
 ## Pausa e tremor são do jogador: o que ele dá e o que ele leva. Sete lacaios batendo tremeriam a tela sem parar.

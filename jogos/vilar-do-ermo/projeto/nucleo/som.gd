@@ -131,8 +131,15 @@ func tocar(nome: String, volume_db := 0.0, variacao := 0.08, tom := 1.0) -> void
 	voz.play()
 
 
-## A mais antiga que não esteja a meio de um aviso. Com avisos em todas, o som comum cala-se e o aviso ganha uma voz a mais.
+## A mais antiga que não esteja a meio de um aviso. Com avisos em todas, o som comum cala-se e o aviso ganha uma voz a mais,
+## que se solta quando sobra.
 func _voz_para(nome: String) -> AudioStreamPlayer:
+	for voz in _fila.duplicate():
+		if _fila.size() > VOZES and not voz.playing:
+			_fila.erase(voz)
+			_vozes.erase(voz)
+			_toca.erase(voz)
+			voz.queue_free()
 	for voz in _fila:
 		if not voz.playing or not _toca.get(voz, "") in AVISOS:
 			return voz

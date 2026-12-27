@@ -78,6 +78,8 @@ func teste_poder_vale_o_que_o_nivel_valia_e_diz_o_numero_que_vale() -> void:
 	igual(Itens.valor(Itens.feita("arma", 30, "baculo"), "dano_pct"), 36.0, "o nível 3 de antes")
 	var item := Itens.feita("pernas", 17, "aco_do_copista", "magico", {"xp_e_ouro_pct": 5})
 	igual(Itens.linhas(item), ["3,4% menos dano recebido", "+10 de armadura", "+5% de experiência e ouro"] as Array[String], "a fixa, a armadura e a sorteada")
+	var de_dano := {"encaixe": "arma", "familia": item["familia"], "fixa": {"dano_pct": 12.0}, "extras": {"dano_pct": 6.0}}
+	igual(Itens.pares(de_dano.merged({"familia": Itens.familias("arma").keys()[0]}, true))[0], ["+18%", "Dano"], "as duas linhas de dano são uma soma")
 	igual(Itens.linhas(item, true)[-1], "+5% de experiência e ouro (4,2 a 5,3)", "com a faixa de onde saiu")
 	igual([Itens.nome(item), Itens.grau(item)], ["Grevas do Copista", "Mágico, Poder 17"], "como se lê")
 	igual(Itens.nome(Itens.feita("arma", 47, "lanterna_dos_mortos")), "Lanterna dos Mortos", "a arma")
@@ -203,7 +205,7 @@ func teste_bolsa_cabe_na_tela_com_qualquer_nome() -> void:
 		h.bolsa = [Itens.feita("peito", 20, "aco_do_copista", "raro", {"armadura": 7, "cura_da_pocao_pct": 6.3})] as Array[Dictionary]
 		f._tocar_na_bolsa(0)
 		await get_tree().process_frame
-		confere(f._texto.get_theme_font_size("font_size") >= 24, "%s: letra %d numa Rara" % [tamanho, f._texto.get_theme_font_size("font_size")])
+		confere(f._linhas._corpo() >= 24, "%s: letra %d numa Rara" % [tamanho, f._linhas._corpo()])
 		for e: String in {"arma": 0, "cabeca": 0, "peito": 0, "bracos": 0, "pernas": 0, "pes": 0}:
 			var todas := {}
 			for campo: String in Dados.tabela("pecas")["linhas"]:

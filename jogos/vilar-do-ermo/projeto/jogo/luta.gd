@@ -118,6 +118,8 @@ func _enter_tree() -> void:
 
 ## Lugares guardados para quem vai sair de uma emboscada: quem dorme não os toma.
 var vagas_reservadas := 0
+## O que o botão do Estalar mostra. -1 = ainda não disse nada.
+var _a_mao := -1
 
 
 func passo_da_luta(delta: float) -> void:
@@ -133,8 +135,17 @@ func passo_da_luta(delta: float) -> void:
 			else int(regras["medo"]["atacantes_no_venancio"])
 		c.quem.max_atacantes += int(medida()["atacantes_a_mais"])
 	_goles_do_chefe()
+	_contar_corpos_a_mao()
 	_passo_da_terra(delta)
 	_separar(delta)
+
+
+func _contar_corpos_a_mao() -> void:
+	var ate := float((frade as Frade).comando.heroi.habilidades()["estalar"]["corpo_a_ate_m"])
+	var n := corpos.filter(func(o: Corpo) -> bool: return o.usavel() and o.position.distance_to(frade.position) <= ate).size()
+	if n != _a_mao:
+		_a_mao = n
+		Eventos.corpos_a_mao.emit(n)
 
 
 ## De tempo em tempo o corpo mais perto se ergue sozinho, enquanto houver lugar. A Procissão faz isso mais depressa e de mais longe.

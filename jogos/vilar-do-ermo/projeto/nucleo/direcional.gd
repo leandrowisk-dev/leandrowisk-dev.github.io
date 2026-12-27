@@ -7,6 +7,11 @@ const RAIO := 90.0
 const ACOES: Array[StringName] = [&"esquerda", &"direita", &"cima", &"baixo"]
 
 var a_direita := false
+## Onde o aro espera o dedo. Quem o arruma é o HUD.
+var descanso := Vector2.ZERO:
+	set(v):
+		descanso = v
+		queue_redraw()
 var _dedo := -1
 var _centro := Vector2.ZERO
 var _ponto := Vector2.ZERO
@@ -57,9 +62,10 @@ func _aplicar(v: Vector2) -> void:
 			Input.action_release(ACOES[i])
 
 
+## Parado, um aro apagado diz onde pôr o polegar; andando, o aro nasce debaixo dele.
 func _draw() -> void:
-	if _dedo < 0:
+	var c := _centro if _dedo >= 0 else descanso
+	if c == Vector2.ZERO:
 		return
-	draw_circle(_centro, RAIO, Color(1, 1, 1, 0.12))
-	draw_arc(_centro, RAIO, 0, TAU, 48, Color(1, 1, 1, 0.45), 3.0, true)
-	draw_circle(_ponto, 34.0, Color(1, 1, 1, 0.55))
+	Folhas.no_meio(self, "luta", "argola", c, RAIO * 2.0 if _dedo >= 0 else 150.0, Color(Estilo.TEXTO, 0.4 if _dedo >= 0 else 0.16))
+	Folhas.no_meio(self, "luta", "redondo", _ponto if _dedo >= 0 else c, 72.0, Color(1, 1, 1, 0.9 if _dedo >= 0 else 0.55))

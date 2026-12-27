@@ -45,7 +45,8 @@ func _rodar() -> void:
 		await get_tree().process_frame
 	print("ABRIU %d" % Time.get_ticks_msec())
 	await _esperar(1.5)
-	_escolher("Começar")
+	_botao("Começar").emit_signal("tocado")  # o botão de verdade: a tela de início tem de sair da frente
+	await _ate(func() -> bool: return _jogo.call("estado") == "jogando", 20.0)
 	_p = _jogo.get("partida")
 	_f = _p.frade
 	if _so in ["jogando", "nos_lugares"]:
@@ -188,7 +189,7 @@ func _exercito() -> void:
 ## Árvore, Caminhos, armas de elemento, pá, estados e cova.
 func _builds() -> void:
 	_jogo.call("dar_niveis", 4)
-	for aba: String in ["tronco", "mortos", "osso", "cova", "frio", "builds"]:
+	for aba: String in ["tronco", "mortos", "osso", "cova", "brasa", "frio"]:
 		for vez in [1, 2]:
 			await _passo("Árvore: %s" % aba, vez, func() -> void: _jogo.call("abrir_arvore", aba), 0.6)
 			_jogo.call("_fechar_ficha")
@@ -476,8 +477,8 @@ func _placa() -> void:
 	_jogo.call("_abrir_mapa")
 	await _esperar(1.0)
 	await _passo("moinho_do_passadico: mapa aberto", 1, func() -> void: pass, 3.0)
-	_jogo.call("_fechar_mapa")
-	_jogo.call("_comecar")
+	_escolher("fechar")
+	await _ate(func() -> bool: return _jogo.call("estado") == "jogando")
 	await _esperar(1.0)
 	_luta_cheia("")
 	await _ate(func() -> bool: return _p.corpos.size() >= 15, 20.0)

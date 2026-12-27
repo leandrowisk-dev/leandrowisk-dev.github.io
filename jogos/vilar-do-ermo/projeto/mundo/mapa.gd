@@ -1,36 +1,35 @@
 class_name Mapa
 extends Control
-## Tela do mapa: a folha, o que se sabe do lugar escolhido, marcar destino e viajar. Quem abre pausa o jogo.
+## A página Mapa: o vale pintado, os marcos em que se toca e um cartão com o que há lá. Uma ação só: ir até lá, ou viajar para onde há vela.
+## Quem abre pausa o jogo.
 
 signal marcou(id: String)
 signal viajou(id: String)
 signal fechou
 
-const TIPOS_DE_LOCAL := {"cemiterio": "Covas", "anta": "Anta", "moinho": "Moinho", "carvoaria": "Carvoaria", "ermida": "Ermida", "pedreira": "Pedreira", "arraial": "Arraial da vigia"}
-
 var estado: EstadoDoMundo
 var folha := FolhaDoMapa.new()
-## Contas ganhas até aqui, para o aviso de força.
+## Contas ganhas até aqui, para o perigo.
 var contas_ganhas := 0
 ## Por que não dá para viajar agora ("" = dá).
 var sem_viagem := ""
 ## Lugar -> o que os mortos contaram dele, linha por linha. Quem abre preenche.
 var sabido: Dictionary = {}
-## O que dizer do evento de agora: {id: {nome, linhas}}. O desenho vai em `folha.evento`.
+## O evento de agora: {id: {nome, foto, linhas}}. O desenho vai em `folha.evento`.
 var do_evento: Dictionary = {}
 ## O que se lê do mosteiro, além de onde é.
 var do_mosteiro: Array[String] = []
-## Lugar do campo -> o que falta e o que se ganha, linha por linha.
+## Lugar do campo -> {estado, feito, linhas, ganha}.
 var do_campo: Dictionary = {}
-var _quadro := PanelContainer.new()
-var _nome := Estilo.rotulo("", 34)
-var _texto := Estilo.rotulo("", 25, Estilo.TEXTO_FRACO)
-var _lista := GridContainer.new()
-var _marcar: BotaoToque
-var _viajar: BotaoToque
-var _fechar: BotaoToque
-var _caixa := VBoxContainer.new()
-var _dos_lugares: Dictionary = {}
+## Aberto dentro do Livro: a barra dele já tem o fechar.
+var no_livro := false
+var _quadro := Control.new()
+var _cartao := PanelContainer.new()
+var _coluna := VBoxContainer.new()
+var _rolo: Rolo
+var _ir := FichaDoHeroi.botao("Ir até lá", 38, Vector2(336, 100), true)
+var _fechar := FichaDoHeroi.botao("Fechar", 27, Vector2(160, 74))
+var _viaja := false
 
 
 func _init(o_estado: EstadoDoMundo) -> void:
@@ -41,46 +40,30 @@ func _init(o_estado: EstadoDoMundo) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var veu := ColorRect.new()
-	veu.color = Color(0.05, 0.045, 0.055, 0.96)
-	veu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(veu)
-	_quadro.add_theme_stylebox_override("panel", Estilo.caixa(Color(0.1, 0.08, 0.07), Estilo.BORDA, 8, 3, 5))
-	add_child(_quadro)
-	_quadro.add_child(folha)
+	add_child(Estilo.veludo())
+	add_child(folha)
 	folha.tocou.connect(escolher)
-	add_child(_caixa)
-	_caixa.add_theme_constant_override("separation", 10)
-	_lista.add_theme_constant_override("h_separation", 10)
-	_lista.add_theme_constant_override("v_separation", 10)
-	_caixa.add_child(_lista)
-	for par: Array in [["mosteiro", "Mosteiro"]] + estado.regiao.lugares.map(func(l: Planta) -> Array: return [l.id, l.nome]):
-		var b := _botao(par[1], 22)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tocado.connect(escolher.bind(par[0]))
-		_dos_lugares[par[0]] = b
-		_lista.add_child(b)
-	_caixa.add_child(_nome)
-	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_caixa.add_child(_texto)
-	_marcar = _botao("Marcar destino", 28)
-	_marcar.tocado.connect(func() -> void: marcou.emit(folha.escolhido))
-	_viajar = _botao("Viajar", 28)
-	_viajar.tocado.connect(func() -> void: viajou.emit(folha.escolhido))
-	_fechar = _botao("Fechar", 28)
+	_quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quadro.draw.connect(func() -> void: Estilo.moldura("fina_vazia").por(_quadro.get_canvas_item(), Rect2(Vector2.ZERO, _quadro.size)))
+	add_child(_quadro)
+	_cartao.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 20.0))
+	_cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cartao)
+	_coluna.add_theme_constant_override("separation", 3)
+	_cartao.add_child(_coluna)
+	_ir.name = "Ir até lá"
+	_ir.clip_text = true
+	_ir.resized.connect(Estilo.caber.bind(_ir))
+	_ir.tocado.connect(func() -> void:
+		if _viaja:
+			viajou.emit(folha.escolhido)
+		else:
+			marcou.emit(folha.escolhido))
+	add_child(_ir)
 	_fechar.tocado.connect(func() -> void: fechou.emit())
-	_caixa.add_child(_viajar)
-	var par_de_baixo := HBoxContainer.new()
-	par_de_baixo.add_theme_constant_override("separation", 10)
-	for b: BotaoToque in [_marcar, _fechar]:
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		Estilo.por_letra(b, 25)
-		par_de_baixo.add_child(b)
-	_caixa.add_child(par_de_baixo)
+	add_child(_fechar)
 	resized.connect(_arrumar)
-	# antes de ter largura o texto quebra letra por letra e a caixa cresce; quando ele se acerta, ela tem de voltar
-	_caixa.minimum_size_changed.connect(_arrumar, CONNECT_DEFERRED)
+	_cartao.minimum_size_changed.connect(func() -> void: _arrumar.call_deferred())
 	hide()
 
 
@@ -88,6 +71,7 @@ func abrir(jogador: Vector3, frente: Vector3, destino: String) -> void:
 	folha.jogador = jogador
 	folha.frente = frente
 	folha.destino = destino
+	_fechar.visible = not no_livro
 	show()
 	_arrumar()
 	folha.atualizar()
@@ -102,97 +86,128 @@ func _sugestao() -> String:
 	return "mosteiro"
 
 
+## De 1 a 5 crânios, pelo aviso que o jogo já fazia por extenso.
+func perigo(id: String) -> int:
+	return {"fácil": 1 if estado.forca(id) == 0 else 2, "justo": 3, "perigoso": 4}.get(estado.aviso(id, contas_ganhas), 5)
+
+
 func escolher(id: String) -> void:
 	if not is_visible_in_tree():
 		return
 	folha.escolhido = id
 	folha.queue_redraw()
-	var linhas: Array[String] = []
+	Cartao.esvaziar(_coluna)
+	_rolo = Rolo.new(3)
 	var l := estado.regiao.lugar(id)
-	var viaja := id == "mosteiro"
+	_viaja = id == "mosteiro" or l != null and estado.tomado(id)
 	if l:
-		_nome.text = l.nome
-		if estado.tomado(id):
-			viaja = true
-			linhas.append(l.regra["nome"])
-			linhas.append("Fortaleza vencida: lugar seguro. Aldara, Rui e o baú esperam no Santuário da entrada.")
-		else:
-			linhas.append("%s, força %d: %s." % [l.regra["nome"], estado.forca(id), estado.aviso(id, contas_ganhas)])
-			var n := estado.faltam(id)
-			linhas.append(("Falta 1 quarteirão." if n == 1 else "Faltam %d quarteirões." % n) if n > 0 else "Falta o dobre na praça.")
-		linhas.append_array(sabido.get(id, []) as Array)
+		_da_fortaleza(l)
 	elif do_evento.has(id):
-		_nome.text = do_evento[id]["nome"]
-		linhas.append_array(do_evento[id]["linhas"] as Array)
+		var ev: Dictionary = do_evento[id]
+		_cabeca(ev["foto"], ev["nome"], "mare", "Agora", Color("9fd0ff"))
+		_textos(ev["linhas"])
+		_ganha("Você ganha", ev.get("ganha", []))
 	elif id == "mosteiro":
-		_nome.text = "São Romão do Ermo"
-		linhas.append("Mosteiro em ruína, com Santuário.")
-		linhas.append_array(do_mosteiro)
+		_cabeca("mosteiro", "São Romão do Ermo", "abadia", "Sua casa", Estilo.VERDE)
+		_titulo("Lá você encontra")
+		_os_de_casa()
+		_textos(do_mosteiro)
 	else:
 		for q in estado.regiao.locais.lista:
 			if q["id"] == id:
-				_nome.text = q["nome"]
-				linhas.append(TIPOS_DE_LOCAL.get(q["tipo"], q["tipo"]))
-				if do_campo.has(id):
-					linhas.append_array(do_campo[id] as Array)
-				else:
-					linhas.append("Já esteve lá." if estado.visitas[id] == EstadoDoMundo.Visita.VISITADO else "Visto de longe.")
-	if viaja and sem_viagem != "":
-		linhas.append(sem_viagem)
-	_texto.text = "\n".join(linhas)
-	_caber()
-	_nome.add_theme_color_override("font_color", Estilo.VERDE if l and estado.tomado(id) else Estilo.TEXTO)
-	_viajar.visible = viaja
-	_viajar.disabled = sem_viagem != ""
-	_marcar.text = "Tirar destino" if folha.destino == id else "Marcar destino"
-	Estilo.caber(_marcar)
-	for outro: String in _dos_lugares:
-		_vestir(_dos_lugares[outro], outro == id)
+				var c: Dictionary = do_campo.get(id, {"estado": "Já esteve lá" if estado.visitas[id] == EstadoDoMundo.Visita.VISITADO else "Visto de longe", "feito": false, "linhas": [] as Array[String], "ganha": []})
+				_cabeca(q["tipo"], q["nome"], "certo" if c["feito"] else "marcador", c["estado"], Estilo.VERDE if c["feito"] else Estilo.AVISO)
+				_textos(c["linhas"], 24)
+				_ganha("Você ganha", c["ganha"])
+	_coluna.add_child(_rolo)
+	_ir.disabled = _viaja and sem_viagem != ""
+	_ir.text = (sem_viagem if sem_viagem != "" else "Viajar") if _viaja else ("Tirar destino" if folha.destino == id else "Ir até lá")
+	Estilo.crescer(_coluna, minf(Estilo.letra, 1.1))
+	Estilo.caber(_ir)
+	_arrumar()
 
 
-## O livro cresce com o que ele aprende: a letra diminui antes que os botões saiam da tela.
-func _caber() -> void:
-	var fonte := _texto.get_theme_font("font")
-	var livre := _caixa.size.y - (164.0 if _viajar.visible else 80.0) - _lista.get_combined_minimum_size().y - _nome.get_combined_minimum_size().y - 40.0
-	for letra: int in [Estilo.corpo(25), 27, 25, 23, 21, 19].filter(func(n: int) -> bool: return n <= Estilo.corpo(25)):
-		_texto.add_theme_font_size_override("font_size", letra)
-		var alto := fonte.get_multiline_string_size(_texto.text, HORIZONTAL_ALIGNMENT_LEFT, _caixa.size.x, letra).y + _texto.get_theme_constant("line_spacing") * _texto.text.count("\n")
-		if alto * 1.06 <= livre:
-			return
+func _da_fortaleza(l: Planta) -> void:
+	if estado.tomado(l.id):
+		_cabeca(l.id, l.nome, "certo", "Fortaleza vencida", Estilo.VERDE)
+		_titulo("Lá você encontra")
+		_os_de_casa()
+		return
+	_cabeca(l.id, l.nome, "torre", "Fortaleza por vencer", Cartao.BRASA)
+	_rolo.dentro.add_child(Cartao.perigo(perigo(l.id)))
+	_titulo("Quem a vence ganha")
+	for g: Array in [["bau", "Escolha 1 de 3 peças", Estilo.RARIDADES["raro"]], ["vela", "Ponto de viagem", Cartao.VELA], ["balanca", "Mercadora e ferreiro", Estilo.TEXTO]]:
+		_rolo.dentro.add_child(Cartao.linha(g[0], g[1], g[2]))
+	var sabe: Array[String] = []
+	for linha: String in sabido.get(l.id, []):
+		if not linha.ends_with("?"):
+			sabe.append(linha)
+	if not sabe.is_empty():
+		_titulo("Os mortos contaram")
+		_textos(sabe)
 
 
-func _botao(texto: String, letra: int) -> BotaoToque:
-	var b := BotaoToque.new(texto)
-	b.custom_minimum_size = Vector2(0, 74)
-	Estilo.por_letra(b, letra)
-	b.clip_text = true
-	b.resized.connect(Estilo.caber.bind(b))
-	_vestir(b, false)
-	return b
+func _ganha(titulo: String, quais: Array) -> void:
+	if not quais.is_empty():
+		_titulo(titulo)
+	for g: Array in quais:
+		_rolo.dentro.add_child(Cartao.linha(g[0], g[1], Estilo.OURO))
 
 
-func _vestir(b: Button, forte: bool) -> void:
-	var s := Estilo.caixa(Color(0.42, 0.25, 0.13) if forte else Estilo.FUNDO_CLARO, Estilo.CALOR if forte else Estilo.BORDA, 10, 3, 8)
-	for estado_do_botao: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado_do_botao, s)
+func _os_de_casa() -> void:
+	var grade := GridContainer.new()
+	grade.columns = 2
+	for g: Array in [["balanca", "Mercadora"], ["martelo", "Ferreiro"], ["bau", "Baú"], ["elo", "Santuário"]]:
+		var l := Cartao.linha(g[0], g[1], Estilo.TEXTO, 21)
+		l.add_theme_constant_override("separation", 6)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grade.add_child(l)
+	_rolo.dentro.add_child(grade)
+
+
+func _cabeca(foto: String, nome_dele: String, peca: String, que_e: String, cor: Color) -> void:
+	var baixa := size.x > size.y and size.y < 660.0
+	_coluna.add_child(Cartao.foto(foto, 84.0 if baixa else 138.0 if size.x > size.y else 220.0))
+	var n := Cartao.meio(Estilo.nome(nome_dele, 28 if baixa else 32))
+	n.name = "Nome do lugar"
+	n.custom_minimum_size.x = 260.0  # sem largura à partida media-se de pé, letra a letra, e esticava o cartão
+	_coluna.add_child(n)
+	var linha := HBoxContainer.new()
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_child(Cartao.sinal(peca, cor, 24.0))
+	linha.add_child(Estilo.rotulo(que_e, 23, cor))
+	_coluna.add_child(linha)
+	_coluna.add_child(FichaDoHeroi._divisor())
+
+
+func _titulo(texto: String) -> void:
+	_rolo.dentro.add_child(Estilo.nome(texto, 26))
+
+
+func _textos(linhas: Array, letra := 23) -> void:
+	for l: String in linhas:
+		_rolo.dentro.add_child(Cartao.quebra(Estilo.rotulo(l, letra, Estilo.TEXTO)))
 
 
 func _arrumar() -> void:
-	const M := 18.0
-	var razao := estado.regiao.tamanho.y / estado.regiao.tamanho.x
-	if size.y > size.x:  # em pé: folha em cima, texto e botões embaixo
-		_lista.columns = 2
-		_texto.size_flags_vertical = Control.SIZE_FILL
-		_quadro.position = Vector2(M, M + 40.0)
-		_quadro.size = Vector2(size.x - M * 2.0, (size.x - M * 2.0) * razao)
-		_caixa.position = Vector2(M, _quadro.position.y + _quadro.size.y + 14.0)
-		_caixa.size = size - _caixa.position - Vector2(M, M + 30.0)
+	const M := 14.0
+	var topo := Livro.alto(size) + 6.0 if no_livro else M + 4.0
+	var r: Rect2
+	if size.y > size.x:  # em pé: o vale em cima, o cartão e o osso embaixo
+		r = Rect2(M, topo, size.x - M * 2.0, minf(size.y * 0.42, (size.x - M * 2.0) * 0.9))
+		_ir.size = Vector2(360, 104)
+		_ir.position = Vector2((size.x - _ir.size.x) / 2.0, size.y - 124.0)
+		_cartao.position = Vector2(M + 10.0, r.end.y + 26.0)
+		_cartao.size = Vector2(size.x - M * 2.0 - 20.0, _ir.position.y - _cartao.position.y - 24.0)
 	else:
-		_lista.columns = 2
-		_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		var larg := minf(size.x - 440.0 - M * 3.0, (size.y - M * 2.0) / razao)
-		_quadro.size = Vector2(larg, larg * razao)
-		_quadro.position = Vector2(M, (size.y - larg * razao) / 2.0)
-		_caixa.position = Vector2(larg + M * 2.0, M)
-		_caixa.size = Vector2(size.x - larg - M * 3.0, size.y - M * 2.0)
-	folha.queue_redraw()
+		r = Rect2(M, topo, size.x - 364.0, size.y - topo - M)
+		_ir.size = Vector2(336, 100)
+		_ir.position = Vector2(size.x - 344.0, size.y - 112.0)
+		_cartao.position = Vector2(size.x - 336.0, topo + 12.0)
+		_cartao.size = Vector2(320, _ir.position.y - _cartao.position.y - 20.0)
+	folha.position = r.position
+	folha.size = r.size
+	_quadro.position = r.position
+	_quadro.size = r.size
+	_quadro.queue_redraw()
+	_fechar.position = Vector2(r.position.x + 12.0, r.end.y - 88.0)

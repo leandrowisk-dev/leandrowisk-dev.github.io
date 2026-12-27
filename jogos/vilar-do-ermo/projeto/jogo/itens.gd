@@ -218,6 +218,31 @@ static func linhas(item: Dictionary, com_faixa := false) -> Array[String]:
 	return saida
 
 
+## O mesmo para se ler de relance: [["+18%", "Dano"], ["", "O 2º golpe queima"]]. A linha fixa e a sorteada do mesmo efeito vão somadas.
+static func pares(item: Dictionary) -> Array[Array]:
+	var soma := {}
+	for grupo: String in ["fixa", "extras"]:
+		for campo: String in item[grupo]:
+			if _p()["linhas"].has(campo):
+				soma[campo] = float(soma.get(campo, 0.0)) + float(item[grupo][campo])
+	var saida: Array[Array] = []
+	for campo: String in soma:
+		saida.append(par(campo, soma[campo]))
+	if item.has("elemento"):
+		saida.append(["", DO_ELEMENTO[item["elemento"]]])
+	if DO_TIPO.has(tipo(item)):
+		saida.append(["", DO_TIPO[tipo(item)]])
+	return saida
+
+
+## ["+18%", "Dano"]
+static func par(campo: String, v: float) -> Array:
+	var texto := linha(campo, v)
+	var corte := texto.find(" ")
+	var que := texto.substr(corte + 1).trim_prefix("de ").trim_prefix("do ")
+	return [texto.left(corte), que.left(1).to_upper() + que.substr(1)]
+
+
 ## "+6% de dano"
 static func linha(campo: String, v: float) -> String:
 	return String(_p()["linhas"][campo]["texto"]).format({"v": numero(v)})

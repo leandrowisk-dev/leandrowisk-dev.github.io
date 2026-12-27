@@ -31,3 +31,13 @@ func teste_com_avisos_em_todas_as_vozes_nenhum_se_perde() -> void:
 func _que_tocam(nome: String) -> Array:
 	var som: AudioStream = Som.call("_buscar", nome)
 	return Som._vozes.filter(func(v: AudioStreamPlayer) -> bool: return v.playing and v.stream == som)
+
+
+func teste_as_vozes_a_mais_soltam_se() -> void:
+	_antes()
+	for i in Som.VOZES + 5:
+		Som.tocar("alerta")
+	Som.calar()
+	Som.tocar("golpe_acerto")
+	igual(Som._vozes.size(), Som.VOZES, "vozes depois do aperto")
+	Som.calar()

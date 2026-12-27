@@ -4,13 +4,16 @@ extends Control
 ## O que se toca vale na hora: não há botão de confirmar.
 
 signal fechou
+signal quer_inicio
 signal quer_dificuldade(id: String)
 
 const M := 16.0
 
 var opcoes: Opcoes
-var _titulo := Estilo.rotulo("Opções", 40)
+var _titulo := Estilo.nome("Opções", 40)
 var _fechar: BotaoToque
+## Guarda e volta à abertura: é lá que se começa outro jogo.
+var _inicio: BotaoToque
 var _grade := GridContainer.new()
 var _seletores: Dictionary = {}
 var _barras: Dictionary = {}
@@ -27,15 +30,16 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fundo := ColorRect.new()
-	fundo.color = Color(0.065, 0.06, 0.07)
-	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(fundo)
+	add_child(Estilo.veludo())
 	add_child(_titulo)
-	_fechar = FichaDoHeroi.botao("Fechar", 28, Vector2(190, 80), true)
+	_fechar = FichaDoHeroi.botao("Fechar", 28, Vector2(190, 80))
 	_fechar.name = "Fechar"
 	_fechar.tocado.connect(func() -> void: fechou.emit())
 	add_child(_fechar)
+	_inicio = FichaDoHeroi.botao("Tela de início", 27, Vector2(250, 80))
+	_inicio.name = "Tela de início"
+	_inicio.tocado.connect(func() -> void: quer_inicio.emit())
+	add_child(_inicio)
 	add_child(_grade)
 	_grade.add_theme_constant_override("h_separation", 26)
 	_dificuldade = Seletor.novo("Dificuldade", Dificuldade.todas().map(func(id: String) -> Array: return [id, Dificuldade.nome(id)]), Dificuldade.padrao())
@@ -106,7 +110,7 @@ func _desenhar_barra(b: Control, nome: String) -> void:
 		var alto := b.size.y * (0.35 + 0.5 * (i + 1) / n)
 		var r := Rect2(i * (larg + 6.0), (b.size.y + b.size.y * 0.85) / 2.0 - alto, larg, alto)
 		if i < cheios:
-			b.draw_rect(r, Estilo.CALOR)
+			b.draw_rect(r, Color("e7dcc0"))
 		else:
 			b.draw_rect(r, Estilo.FUNDO_CLARO)
 		b.draw_rect(r.grow(-1.5), Estilo.BORDA, false, 3.0)
@@ -119,13 +123,14 @@ func abrir() -> void:
 
 ## `medida` = a dificuldade de agora; `pedida` = a que espera o chefe cair ("" = nenhuma); `comecou` = já há jogo a correr.
 func atualizar(medida: String, pedida := "", comecou := true) -> void:
+	_inicio.visible = comecou
 	_dificuldade.mostrar(pedida if pedida != "" else medida)
 	_diz.text = Dificuldade.de(_dificuldade.escolhido)["diz"]
 	_quando.text = "Vale para quem ainda não está lutando."
 	if pedida != "":
 		_quando.text = "Muda quando a luta com o chefe acabar."
 	elif not comecou:
-		_quando.text = "Dá para trocar depois, na Pausa."
+		_quando.text = "Dá para trocar depois, aqui."
 	for nome: String in _seletores:
 		var v := opcoes.valor(nome)
 		if nome == "pocao_automatica" and v < 0.0:
@@ -142,6 +147,8 @@ func _arrumar() -> void:
 	_titulo.position = Vector2(M + 6.0, M + 8.0)
 	_fechar.size = Vector2(190, 80)
 	_fechar.position = Vector2(size.x - M - 190.0, M)
+	_inicio.size = Vector2(250, 80)
+	_inicio.position = _fechar.position - Vector2(262, 0)
 	_grade.columns = 1 if em_pe else 3
 	_grade.add_theme_constant_override("v_separation", 6 if not em_pe else 14)
 	_grade.position = Vector2(M + 6.0, M + 88.0)

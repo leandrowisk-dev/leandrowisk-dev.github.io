@@ -32,8 +32,7 @@ func _ready() -> void:
 	_jogo.add_child(polegar)
 	for b: BotaoToque in [_botao_mapa, _usar]:
 		b.add_theme_font_size_override("font_size", 28)
-		for e: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			b.add_theme_stylebox_override(e, Estilo.caixa(Estilo.FUNDO, Estilo.BORDA if b == _botao_mapa else Estilo.VERDE, 14, 3))
+		Estilo.vestir(b, b == _usar)
 		_jogo.add_child(b)
 	_botao_mapa.size = Vector2(130, 84)
 	_usar.size = Vector2(170, 110)

@@ -129,7 +129,7 @@ func teste_ensaio_nao_deixa_rastro() -> void:
 	igual(partida.despojos.no_chao.size(), 0, "peças no chão")
 	igual(get_tree().get_nodes_in_group(Lutador.GRUPO).filter(func(q: Node) -> bool: return _jogo.is_ancestor_of(q)).size(), 2, "lutadores: Venâncio e o primeiro")
 	var hud: Hud = _jogo.get("hud")
-	confere(not hud.ficha.visible and not hud.escolha.visible and hud.painel.visible, "tela do ensaio ficou aberta")
+	confere(not hud.ficha.visible and not hud.escolha.visible and hud.inicio.visible, "tela do ensaio ficou aberta")
 	confere(not (_jogo.get("aquecimento") as Aquecimento).visible, "o pano ficou na frente")
 	await fechar()
 
@@ -182,12 +182,14 @@ func teste_mapa_aberto_pela_primeira_vez_mostra_os_botoes() -> void:
 	mapa.escolher("pedralva")
 	for i in 6:
 		await get_tree().process_frame
-	confere(mapa._fechar.get_global_rect().end.y <= mapa.size.y, "livro cheio: Fechar acaba em %.0f, a tela em %.0f" % [mapa._fechar.get_global_rect().end.y, mapa.size.y])
-	confere(mapa._texto.get_line_count() * mapa._texto.get_line_height() <= mapa._texto.size.y + 4.0, "o livro cheio não cabe no lugar dele")
+	confere(mapa._cartao.get_global_rect().end.y < mapa._ir.get_global_rect().position.y, "o cartão cheio tapa o botão: %s %s, tela %s" % [mapa._cartao.get_global_rect(), mapa._ir.get_global_rect(), mapa.size])
+	confere(not mapa._rolo.sobra() or mapa._rolo.mais.visible, "o que não cabe no cartão não se alcança")
 	mapa.escolher("casal_do_souto")
 	for i in 3:
 		await get_tree().process_frame
-	var fim := mapa._fechar.get_global_rect().end.y
-	confere(fim > mapa.size.y * 0.7 and fim <= mapa.size.y, "Fechar acaba em %.0f, a tela em %.0f" % [fim, mapa.size.y])
+	var fim := mapa._ir.get_global_rect().end.y
+	confere(fim > mapa.size.y * 0.7 and fim <= mapa.size.y, "o botão acaba em %.0f, a tela em %.0f" % [fim, mapa.size.y])
+	for b: BotaoToque in mapa.folha._toques.values():
+		confere(minf(b.size.x, b.size.y) >= 48.0 and Rect2(Vector2.ZERO, mapa.folha.size).intersects(b.get_rect()), "marco %s: %s" % [b.name, b.get_rect()])
 	get_tree().paused = false
 	await fechar()

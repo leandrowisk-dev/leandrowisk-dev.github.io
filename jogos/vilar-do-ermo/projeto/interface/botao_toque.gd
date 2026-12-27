@@ -5,6 +5,8 @@ extends Button
 
 signal tocado
 
+const ENCOLHE := 0.96
+
 var _rolo: Rolo
 var _dedo := -1
 
@@ -12,6 +14,16 @@ var _dedo := -1
 func _init(texto := "") -> void:
 	text = texto
 	Toque.preparar(self)
+	resized.connect(func() -> void: pivot_offset = size / 2.0)
+	tocado.connect(_afundar)
+
+
+## O dedo sente que valeu: a peça afunda um instante.
+func _afundar() -> void:
+	if not is_inside_tree():
+		return
+	scale = Vector2.ONE * ENCOLHE
+	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(self, "scale", Vector2.ONE, 0.12).set_delay(0.05)
 
 
 func _enter_tree() -> void:

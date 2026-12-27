@@ -1,26 +1,38 @@
 class_name Estilo
 extends RefCounted
-## Cores e formas da tela, num lugar só.
+## O Relicário num lugar só: cores, letras, molduras e estados. Medidas e porquês em `../../interface/guia.md`.
 
-const FUNDO := Color(0.075, 0.07, 0.085, 0.86)
-const FUNDO_CLARO := Color(0.16, 0.145, 0.15, 0.92)
-const BORDA := Color(0.62, 0.52, 0.38)
-const TEXTO := Color(0.95, 0.91, 0.83)
-const TEXTO_FRACO := Color(0.76, 0.71, 0.63)
-const CALOR := Color(0.95, 0.5, 0.18)
-const VIDA := Color(0.86, 0.16, 0.15)
-const VIDA_BAIXA := Color(1.0, 0.3, 0.2)
-const MANA := Color(0.2, 0.48, 0.95)
+const FUNDO := Color(0.03, 0.036, 0.038, 0.86)
+const FUNDO_CLARO := Color(0.12, 0.13, 0.13, 0.92)
+const BORDA := Color("a9b0ad")
+const TEXTO := Color("f0ead8")
+const TEXTO_FRACO := Color("bfc3bd")
+const ABA_PARADA := Color("c9ccc6")
+const ABA_ABERTA := Color("f4fff9")
+## Só sobre osso.
+const TINTA := Color("2a1a0c")
+const CALOR := Color("ff9a5a")
+const VIDA := Color("c4201c")
+const VIDA_BAIXA := Color("ff7a62")
+const PIOR := Color("ffa08c")
+const MANA := Color("2360d8")
 const ESCUDO := Color(0.88, 0.9, 0.96)
-const VERDE := Color(0.33, 0.95, 0.72)
-const OURO := Color(1.0, 0.82, 0.3)
-const FERRO := Color(0.72, 0.79, 0.88)
-const APAGADO := Color(0.66, 0.63, 0.6, 0.85)
+const VERDE := Color("5fe6b8")
+const LUZ := Color("37ffc0")
+const OURO := Color("ffcf5a")
+const AVISO := Color("ffd36a")
+const FERRO := Color("c4d2d8")
+const APAGADO := Color("8d908c")
+const RARIDADES := {"comum": Color.WHITE, "magico": Color("6fa8ff"), "raro": Color("ffd84a"), "lendario": Color("ff8a2a")}
+## Lendário em texto corrido.
+const LENDARIO_ESCRITO := Color("ff9d45")
 
 ## O tamanho mínimo da casa: nenhum texto de `rotulo`, botão ou peça fica abaixo disto (os nomes no mapa e nos botões
 ## da luta são desenho, e ainda não). Num celular de 740 pontos de largura são 9,5 pontos.
 ## O que não cabe arruma-se: `Rolo`, "Ver tudo", outra linha. Não se encolhe.
 const MENOR := 20
+
+static var _caixas: Dictionary = {}
 
 ## Letra maior (opção): tudo o que nasce de `rotulo`, `por_letra` e `corpo` cresce com isto.
 static var letra := 1.0
@@ -41,10 +53,9 @@ static func por_letra(c: Control, tamanho: int, qual := "font_size") -> void:
 
 
 ## A letra de um texto desenhado à mão: a de agora, ou a maior que cabe em `largura`.
-static func que_caiba(texto: String, tamanho: int, largura: float) -> int:
-	var fonte := ThemeDB.fallback_font
+static func que_caiba(o_texto: String, tamanho: int, largura: float, fonte := texto()) -> int:
 	var saida := corpo(tamanho)
-	while saida > MENOR and fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, saida).x > largura:
+	while saida > MENOR and fonte.get_string_size(o_texto, HORIZONTAL_ALIGNMENT_LEFT, -1, saida).x > largura:
 		saida -= 1
 	return saida
 
@@ -53,6 +64,8 @@ static func que_caiba(texto: String, tamanho: int, largura: float) -> int:
 ## Meta `letra_teto` num nó: dali para baixo a letra não cresce mais do que isso.
 static func crescer(no: Node, vezes := letra) -> void:
 	vezes = minf(vezes, no.get_meta("letra_teto", vezes))
+	if no is LinhasDaPeca:
+		(no as LinhasDaPeca)._medir()
 	if no.has_meta("letra_base"):
 		var base: Array = no.get_meta("letra_base")
 		(no as Control).add_theme_font_size_override(base[0], letra_de(int(base[1]), vezes))
@@ -75,24 +88,131 @@ static func caber(b: Button, vezes := letra) -> void:
 		b.add_theme_font_size_override("font_size", tamanho)
 
 
-static func caixa(fundo: Color, borda: Color, raio: int, grossura := 2, folga := 0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fundo
-	s.border_color = borda
-	s.set_border_width_all(grossura)
-	s.set_corner_radius_all(raio)
-	s.set_content_margin_all(folga)
-	return s
+static var _letras: Dictionary = {}
 
 
-static func rotulo(texto: String, tamanho: int, cor := TEXTO) -> Label:
+## Almendra: nomes, abas e botões. O ficheiro vem sem algarismos: os números saem em Alegreya Sans, sozinhos.
+static func titulo() -> Font:
+	return _letra("relicario-titulo", "AlegreyaSans-800")
+
+
+## Alegreya Sans 800: todo número que se compara.
+static func numero() -> Font:
+	return _letra("AlegreyaSans-800")
+
+
+static func texto() -> Font:
+	return _letra("AlegreyaSans-700")
+
+
+static func _letra(ficheiro: String, reserva := "") -> Font:
+	if not _letras.has(ficheiro):
+		var f := FontVariation.new()
+		f.base_font = load("res://interface/letras/%s.ttf" % ficheiro)
+		f.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("lnum"): 1}  # algarismos todos da mesma altura
+		f.spacing_space = 1  # o espaço destas letras é curto: em tela pequena as palavras encostavam
+		if reserva != "":
+			f.fallbacks = [_letra(reserva)] as Array[Font]
+		_letras[ficheiro] = f
+	return _letras[ficheiro]
+
+
+## O tema do jogo inteiro. Muda o de fábrica: vale também dentro de cada `CanvasLayer`, sem ninguém ter de o pendurar.
+static func vestir_o_jogo() -> void:
+	var t := ThemeDB.get_default_theme()
+	t.default_font = texto()
+	t.default_font_size = 22
+	ThemeDB.fallback_font = texto()
+	for par: Array in [["Titulo", titulo()], ["Numero", numero()]]:
+		t.set_type_variation(par[0], "Label")
+		t.set_font("font", par[0], par[1])
+	t.set_font("font", "Button", titulo())
+	t.set_font_size("font_size", "Button", 27)
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	var estados := {"normal": "normal", "hover": "normal", "pressed": "tocada", "hover_pressed": "tocada", "disabled": "fechada"}
+	for e: String in estados:
+		t.set_stylebox(e, "Button", moldura(estados[e], 6.0))
+	for e: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		t.set_color(e, "Button", TEXTO)
+	t.set_color("font_disabled_color", "Button", APAGADO)
+	t.set_color("font_color", "Label", TEXTO)
+
+
+## As molduras, pelo nome: "grossa" (o cartão em foco), "fina", "fio", e as lajes "normal", "tocada", "fechada", "viva", "escolhida".
+static func moldura(qual: String, folga := 0.0) -> CaixaRelicario:
+	var chave := "%s %s" % [qual, folga]
+	if not _caixas.has(chave):
+		match qual:
+			"grossa":
+				_caixas[chave] = CaixaRelicario.nova("moldura_grossa", Vector2(256, 256), folga, 11.0, "chapa.jpg")
+			"fina":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0, "chapa.jpg")
+			"fio":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0, "chapa.jpg")
+			"fio_vazio":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fio", Vector2(96, 96), folga, 5.0)
+			"fina_vazia":
+				_caixas[chave] = CaixaRelicario.nova("moldura_fina", Vector2(136, 136), folga, 6.0)
+			"cantos":
+				_caixas[chave] = CaixaRelicario.nova("casa_escolhida", Vector2(90, 90), folga, 10.0)
+			_:
+				_caixas[chave] = CaixaRelicario.nova("laje_" + qual, Vector2(60, 60), folga)
+	return _caixas[chave]
+
+
+## Veste um botão. `osso` = a ação da tela, um por tela; `viva` = aba aberta ou escolha ligada.
+static func vestir(b: Button, viva := false, osso := false) -> void:
+	var nomes := {"normal": "viva" if viva else "normal", "pressed": "tocada", "disabled": "fechada"}
+	for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var n: String = nomes.get(e, nomes["normal" if e == "hover" else "pressed"])
+		b.add_theme_stylebox_override(e, _de_osso(n) if osso else moldura(n, 6.0))
+	var cor := TINTA if osso else (ABA_ABERTA if viva else TEXTO)
+	for e: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(e, cor)
+	b.add_theme_color_override("font_disabled_color", TINTA.lightened(0.12) if osso else APAGADO)
+
+
+static func _de_osso(qual: String) -> CaixaRelicario:
+	if not _caixas.has("osso " + qual):
+		var c := CaixaRelicario.nova("osso_" + qual, Vector2(150, 70), 0.0)
+		c.content_margin_left = 52.0  # as volutas
+		c.content_margin_right = 52.0
+		_caixas["osso " + qual] = c
+	return _caixas["osso " + qual]
+
+
+## Veludo atrás de toda tela cheia.
+static func veludo() -> Control:
+	var v := Control.new()
+	v.name = "Veludo"
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.draw.connect(func() -> void:
+		var t := Folhas.imagem("veludo.jpg")
+		var e := maxf(v.size.x / t.get_width(), v.size.y / t.get_height())
+		var lado := v.size / e
+		v.draw_texture_rect_region(t, Rect2(Vector2.ZERO, v.size), Rect2((t.get_size() - lado) / 2.0, lado)))
+	return v
+
+
+static func rotulo(o_texto: String, tamanho: int, cor := TEXTO) -> Label:
 	var l := Label.new()
-	l.text = texto
+	l.text = o_texto
 	por_letra(l, tamanho)
 	l.add_theme_color_override("font_color", cor)
-	l.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.04, 0.9))
-	l.add_theme_constant_override("outline_size", maxi(4, roundi(tamanho / 6.0)))
+	l.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.025, 0.92))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_outline_size", 0)  # com contorno a sombra pedia outra folha de letras: um desenho a mais por rótulo
+	l.add_theme_constant_override("shadow_offset_y", 2)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+## O mesmo, em Almendra.
+static func nome(o_texto: String, tamanho: int, cor := TEXTO) -> Label:
+	var l := rotulo(o_texto, tamanho, cor)
+	l.theme_type_variation = &"Titulo"
 	return l
 
 

@@ -8,8 +8,6 @@ var no_chao: Array[Dictionary] = []
 ## Prêmio à espera de escolha: {lugar, itens, ouro, armas?, vale?}. Vazio = nada.
 var pendente: Dictionary = {}
 var _r: Dictionary = Dados.tabela("rpg")["quedas"]
-var _malhas: Dictionary = {}
-var _tintas: Dictionary = {}
 var _cheia := 0.0
 ## De quanto em quanto tempo a tela diz "Bolsa cheia".
 const AVISA_CHEIA_S := 60.0
@@ -59,7 +57,7 @@ func largar(item: Dictionary, onde: Vector3) -> void:
 	if no_chao.size() >= int(_r["no_chao_maximo"]):
 		sair_do_chao(_o_menos_querido())
 	var lado := Vector3(0.9, 0, 0).rotated(Vector3.UP, luta.sorte.randf_range(0, TAU))
-	var no := desenhar(item["raridade"])
+	var no := desenhar(item["raridade"], item)
 	no.position = luta.terreno.limitar(onde, onde + lado, 0.4) + Vector3(0, 0.45, 0)
 	add_child(no)
 	no_chao.append({"item": item, "onde": Vector3(no.position.x, 0, no.position.z), "resta": float(_r["no_chao_dura_s"]), "no": no})
@@ -123,7 +121,6 @@ func _physics_process(delta: float) -> void:
 	for i in range(no_chao.size() - 1, -1, -1):
 		var n := no_chao[i]
 		n["resta"] -= delta
-		(n["no"] as Node3D).rotation.y += delta * 2.0
 		var ele := luta.heroi_perto(n["onde"])
 		var ficha := luta.comando_de(ele).heroi
 		if ele.vivo() and ele.position.distance_to(n["onde"]) <= float(_r["pega_a"]):
@@ -270,42 +267,6 @@ func _dar_lugar() -> void:
 
 # --- desenho ---
 
-func desenhar(raridade: String) -> MeshInstance3D:
-	var no := MeshInstance3D.new()
-	no.mesh = _forma(raridade)
-	no.material_override = _tinta(raridade)
-	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return no
-
-
-## Um losango e, por cima dele, tantos pequenos quantos os pontos da raridade: conta-se de qualquer lado, sem ver a cor.
-func _forma(raridade: String) -> Mesh:
-	if not _malhas.has(raridade):
-		var junta := SurfaceTool.new()
-		junta.append_from(_losango(0.2, 0.62), 0, Transform3D.IDENTITY)
-		for i in int(Dados.tabela("pecas")["raridades"][raridade]["pontos"]):
-			junta.append_from(_losango(0.12, 0.2), 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.45 + 0.25 * i, 0)))
-		_malhas[raridade] = junta.commit()
-	return _malhas[raridade]
-
-
-## Esfera de quatro lados e um anel.
-static func _losango(raio: float, alto: float) -> SphereMesh:
-	var s := SphereMesh.new()
-	s.radial_segments = 4
-	s.rings = 1
-	s.radius = raio
-	s.height = alto
-	return s
-
-
-func _tinta(raridade: String) -> StandardMaterial3D:
-	if not _tintas.has(raridade):
-		var m := StandardMaterial3D.new()
-		var cor := Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"]))
-		m.albedo_color = cor
-		m.emission_enabled = true
-		m.emission = cor
-		m.emission_energy_multiplier = 0.7
-		_tintas[raridade] = m
-	return _tintas[raridade]
+## O que se vê de uma peça caída. Sem peça, serve de ensaio.
+static func desenhar(raridade: String, item := {}) -> Node3D:
+	return PecaNoChao.new(raridade, item)

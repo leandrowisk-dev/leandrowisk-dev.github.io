@@ -76,18 +76,30 @@ func teste_com_os_botoes_a_esquerda_o_polegar_anda_do_outro_lado() -> void:
 	await get_tree().process_frame
 
 
-## Cada raridade tem um desenho próprio no chão: mais pontos, mais pedras, mais alto. Um material só: um desenho cada.
+## Cada raridade tem um desenho próprio no chão: mais luz, mais alta. Um material só: um desenho cada. E nomeia-se só a melhor quando há muitas.
 func teste_a_raridade_no_chao_se_le_sem_cor() -> void:
-	var luta := Luta.new()
-	var d := Despojos.new(luta)
 	var antes := 0.0
 	for r: String in Dados.tabela("pecas")["raridades"]:
-		var m := d._forma(r)
-		confere(m.get_aabb().size.y > antes + 0.1, "%s não é mais alto que o anterior" % r)
-		igual(m.get_surface_count(), 1, "%s: superfícies" % r)
-		antes = m.get_aabb().size.y
-	d.free()
-	luta.free()
+		var p := Despojos.desenhar(r)
+		if not PecaNoChao.LUZ.has(r):
+			igual([r, p.get_child_count()], ["comum", 1], "só a comum não tem luz")
+		else:
+			var m := PecaNoChao._malha(r)
+			confere(m.get_aabb().size.y > antes + 0.1, "%s não é mais alto que o anterior" % r)
+			igual(m.get_surface_count(), 1, "%s: superfícies" % r)
+			antes = m.get_aabb().size.y
+		p.free()
+	var nomes := NomesDoChao.new()
+	nomes.despojos = Despojos.new(null)
+	nomes.frade = Node3D.new()
+	for i in 4:
+		nomes.despojos.no_chao.append({"item": Itens.feita("peito", 10 + i, "couro_da_cova", "lendario" if i == 1 else "raro"), "onde": Vector3(i, 0, 0)})
+	igual(nomes.quais().map(func(n: Dictionary) -> int: return int(n["item"]["poder"])), [11], "com quatro perto só se nomeia a melhor")
+	nomes.despojos.no_chao[3]["onde"] = Vector3(9, 0, 0)
+	igual(nomes.quais().size(), 3, "a que está longe não conta")
+	nomes.despojos.free()
+	nomes.frade.free()
+	nomes.free()
 
 
 ## Todo texto cabe na caixa dele e nada sai da tela, com a letra normal e a maior.
@@ -111,8 +123,11 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 			hud.opcoes.opcoes = Opcoes.new(ARQUIVO)
 			hud.por_letra(letra)
 			var telas := {
-				"abertura": func() -> void: hud.painel.abrir("Vilar do Ermo", Estilo.TEXTO, ["Você é Venâncio Cardo. Os mortos o seguem.", "Tome as três terras do vale."] as Array[String], ["Começar"] as Array[String], ["Opções"] as Array[String], "dificil"),
+				"abertura": func() -> void: hud.inicio.abrir("O seu salvo é de um jogo mais novo que este e está guardado. Feche e abra para atualizar. Se jogar agora, nada será salvo."),
 				"jogo novo": func() -> void: hud.painel.abrir("Jogo novo", Estilo.TEXTO, ["O jogo salvo se perde."] as Array[String], ["Voltar", "Apagar e começar"] as Array[String], [] as Array[String], "facil"),
+				"apagar": func() -> void:
+					hud.inicio.abrir()
+					hud.inicio._abrir_dialogo("Apagar Venâncio?", ["Nível 12, 4 h 10 min de jogo. Não volta.", "Quer guardar o código dele antes?"] as Array[String], [["Apagar mesmo", Callable(), false], ["Ver o código", Callable(), false], ["Ficar com ele", Callable(), true]] as Array[Array]),
 				"pausa": func() -> void: hud.painel.abrir("Pausa", Estilo.TEXTO, ["Normal, nível 12.\n128 min de jogo, 14 mortes.", "O jogo se salva sozinho."] as Array[String], ["Continuar", "Jogo novo"] as Array[String], ["Opções"] as Array[String]),
 				"derrota": func() -> void: hud.painel.abrir("De volta", Estilo.TEXTO, ["Arraial da Vigia Velha resiste bem.", "Se quiser, mude a dificuldade. Dá para voltar atrás nas Opções."] as Array[String], ["Continuar", "Mudar para Normal"] as Array[String]),
 				"opções": func() -> void:
@@ -155,10 +170,10 @@ func teste_a_letra_maior_nao_corta_texto() -> void:
 				"árvore": func() -> void:
 					hud.arvore.abrir(h, true, "Mortos")
 					hud.arvore.tocar_no("avancar"),
-				"tronco": func() -> void: hud.arvore.abrir(h, false, "Tronco"),
-				"builds": func() -> void:
-					hud.arvore.abrir(h, true, "Builds")
-					hud.arvore._tocar_na_build("coveiro")}
+				"passivas": func() -> void:
+					hud.arvore.abrir(h, true, "Tronco")
+					hud.arvore._abrir_pagina("passivas"),
+				"tronco": func() -> void: hud.arvore.abrir(h, false, "Tronco")}
 			for nome: String in telas:
 				hud.descansar()
 				(telas[nome] as Callable).call()
@@ -232,11 +247,10 @@ func teste_a_peca_mais_comprida_le_se_em_todas_as_telas() -> void:
 					hud.ficha._tocar_na_bolsa(0)
 					hud.ficha.vestir_escolhida(),
 				"prêmio": func() -> void: hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "Eram 26. 8 estavam nas casas", 250, false, true),
-				"prêmio, folha": func() -> void:
+				"prêmio, marcada": func() -> void:
 					hud.escolha.abrir_pecas("Arraial da Vigia Velha", tres, h, "", 250)
 					hud.escolha._marcado = 0
-					hud.escolha._ver.disabled = false
-					hud.escolha._abrir_a_folha(),
+					hud.escolha._arrumar(),
 				"vender": na_bolsa.bind("aldara", "Vender"),
 				"desmanchar": na_bolsa.bind("rui", "Desmanchar"),
 				"melhorar": na_bolsa.bind("rui", "Melhorar"),
@@ -299,7 +313,7 @@ func teste_o_dedo_rola_e_nao_aperta() -> void:
 	get_viewport().push_input(puxa, true)
 	toque.call(Vector2(100, 20), false)
 	igual(tocou[0], 1, "arrastar não aperta")
-	confere(r._janela.scroll_vertical > 60, "rolou: %d" % r._janela.scroll_vertical)
+	confere(r._rolado > 60, "rolou: %d" % r._rolado)
 	r.queue_free()
 	await get_tree().process_frame
 
@@ -361,7 +375,7 @@ func _conferir_textos(hud: Hud, onde: String) -> void:
 			confere(vista.encloses(r), "%s: '%s' sai da tela: %s" % [onde, l.text.left(30), r])
 			confere(l.get_visible_line_count() >= l.get_line_count(), "%s: '%s' cortado" % [onde, l.text.left(30)])
 			var pai := l.get_parent_control()
-			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.opcoes and pai is not TelaDoPatio:
+			while pai and pai != hud.ficha and pai != hud.arvore and pai != hud.escolha and pai != hud.painel and pai != hud.inicio and pai != hud.opcoes and pai is not TelaDoPatio:
 				if pai is PanelContainer or pai is Button:
 					confere(pai.get_global_rect().grow(2.0).encloses(r), "%s: '%s' sai da caixa: %s de %s" % [onde, l.text.left(30), r, pai.get_global_rect()])
 				pai = pai.get_parent_control()

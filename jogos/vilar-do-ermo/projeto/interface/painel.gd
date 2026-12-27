@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(veu)
 	_centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_centro)
-	_caixa.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.FUNDO, 0.93), Estilo.BORDA, 16, 3, 30))
+	_caixa.add_theme_stylebox_override("panel", Estilo.moldura("grossa", 34.0))
 	_caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_centro.add_child(_caixa)
 	_coluna.add_theme_constant_override("separation", 12)
@@ -45,6 +45,12 @@ func _arrumar() -> void:
 		_centro.anchor_left = 0.42
 	_centro.offset_left = 0.0
 	_centro.offset_top = 0.0
+	_coluna.add_theme_constant_override("separation", 6 if _baixa() else 12)
+
+
+## Celular deitado: menos altura, tudo um pouco mais junto.
+func _baixa() -> bool:
+	return size.x > size.y and size.y < 660.0
 
 
 ## `menores` = botões mais pequenos, por baixo. `dificuldade` = a marcada, quando é aqui que se escolhe; "" = não se escolhe.
@@ -52,7 +58,7 @@ func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[Stri
 	for filho in _coluna.get_children():
 		_coluna.remove_child(filho)
 		filho.queue_free()
-	var t := Estilo.rotulo(titulo, 58, cor)
+	var t := Estilo.nome(titulo, 46 if _baixa() else 58, cor)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_coluna.add_child(t)
 	for i in linhas.size():
@@ -63,9 +69,9 @@ func abrir(titulo: String, cor: Color, linhas: Array[String], botoes: Array[Stri
 		_coluna.add_child(l)
 	if dificuldade != "":
 		_por_dificuldade(dificuldade)
-	_por_fila(botoes, 34, 104.0, true)
+	_por_fila(botoes, 34, 86.0 if _baixa() else 104.0, true)
 	if not menores.is_empty():
-		_por_fila(menores, 28, 80.0, false)
+		_por_fila(menores, 28, 72.0 if _baixa() else 80.0, false)
 	_primeiro = botoes[0]
 	show()
 
@@ -102,13 +108,11 @@ func fechar() -> void:
 func _botao(texto: String, forte: bool, letra: int, alto: float, cabe: float) -> BotaoToque:
 	var b := BotaoToque.new(texto)
 	Estilo.por_letra(b, letra)
-	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + 44.0
+	var quer := b.get_theme_default_font().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, Estilo.corpo(letra)).x + (150.0 if forte else 52.0)
 	b.custom_minimum_size = Vector2(clampf(quer, minf(270.0, cabe), cabe), alto)
 	b.clip_text = true  # `caber` encolhe a letra antes de cortar
 	b.resized.connect(Estilo.caber.bind(b))
-	var s := Estilo.caixa(Color(0.55, 0.3, 0.13) if forte else Estilo.FUNDO_CLARO, Estilo.CALOR if forte else Estilo.BORDA, 14, 3, 10)
-	for estado: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(estado, s)
+	Estilo.vestir(b, false, forte)
 	b.tocado.connect(func() -> void: _escolher(texto))
 	return b
 

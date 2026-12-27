@@ -1,6 +1,6 @@
 class_name Moedas
 extends Control
-## O ouro e o Ferro dele, um por cima do outro. Só se vê nas telas do pátio e na ficha.
+## O ouro e o Ferro dele, lado a lado, ou um por cima do outro num lugar estreito. Só se vê nas telas do pátio e na ficha.
 
 const LADO := Vector2(146, 76)
 const LETRA := 25
@@ -22,23 +22,27 @@ func por(quem: Heroi) -> void:
 func _draw() -> void:
 	if heroi == null:
 		return
+	var deitada := size.x > 200.0
 	var meio := size.y / 4.0
-	moeda(self, Vector2(16, meio), 12.0)
-	barra(self, Vector2(16, meio * 3.0), 12.0)
-	for par: Array in [[heroi.ouro, Estilo.OURO, meio], [heroi.ferro, Estilo.FERRO, meio * 3.0]]:
-		var texto := str(par[0])
-		var letra := Estilo.que_caiba(texto, LETRA, size.x - 40.0)
-		draw_string_outline(ThemeDB.fallback_font, Vector2(36, par[2] + letra * 0.36), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, 6, Color.BLACK)
-		draw_string(ThemeDB.fallback_font, Vector2(36, par[2] + letra * 0.36), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, par[1])
+	moeda(self, Vector2(17, meio * 2.0 if deitada else meio), 14.0)
+	barra(self, Vector2(149, meio * 2.0) if deitada else Vector2(17, meio * 3.0), 14.0)
+	for par: Array in [[heroi.ouro, Vector2(36, meio * 2.0 if deitada else meio), 96.0], [heroi.ferro, Vector2(170, meio * 2.0) if deitada else Vector2(36, meio * 3.0), 60.0]]:
+		var texto := milhar(par[0])
+		var letra := Estilo.que_caiba(texto, LETRA, par[2] if deitada else size.x - 40.0, Estilo.numero())
+		draw_string(Estilo.numero(), par[1] + Vector2(0, letra * 0.36), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra, Estilo.TEXTO)
+
+
+## 1240 -> "1.240"
+static func milhar(n: int) -> String:
+	return "%d.%03d" % [n / 1000, n % 1000] if n >= 1000 else str(n)
 
 
 ## Ouro é redondo e Ferro é uma barra: leem-se também sem cor.
 static func moeda(em: CanvasItem, c: Vector2, r: float) -> void:
-	em.draw_circle(c, r, Estilo.OURO.darkened(0.45))
-	em.draw_circle(c, r * 0.78, Estilo.OURO)
-	em.draw_rect(Rect2(c - Vector2(r * 0.14, r * 0.42), Vector2(r * 0.28, r * 0.84)), Estilo.OURO.darkened(0.45))
+	Folhas.no_meio(em, "luta", "s_moeda", c, r * 2.0 + 4.0, Color("3a2208"))
+	Folhas.no_meio(em, "luta", "s_moeda", c, r * 2.0, Color("e2ad38"))
 
 
 static func barra(em: CanvasItem, c: Vector2, r: float) -> void:
-	em.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.62, -0.55) * r, c + Vector2(0.62, -0.55) * r, c + Vector2(1.05, 0.6) * r, c + Vector2(-1.05, 0.6) * r]), Estilo.FERRO.darkened(0.25))
-	em.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.62, -0.55) * r, c + Vector2(0.62, -0.55) * r, c + Vector2(0.75, 0.0) * r, c + Vector2(-0.75, 0.0) * r]), Estilo.FERRO)
+	Folhas.no_meio(em, "luta", "s_ferro", c, r * 2.4 + 4.0, Color("1a1d20"))
+	Folhas.no_meio(em, "luta", "s_ferro", c, r * 2.4, Estilo.FERRO)

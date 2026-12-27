@@ -1,6 +1,6 @@
 class_name CelaDeItem
 extends BotaoToque
-## Um quadrado com o desenho da peça: borda e pontos na cor da raridade, o Poder embaixo, um cadeado se está trancada e,
+## A casa de uma peça: a foto dela, aro e losangos da raridade, o Poder embaixo, um cadeado se está trancada e,
 ## ao lado do Poder, a `nota` que a tela quiser (o preço).
 
 var item: Dictionary = {}
@@ -9,6 +9,8 @@ var escolhida := false
 ## Esta tela não faz nada com ela: fica cinza.
 var apagada := false
 var nota := ""
+## Sobe a ficha dele no que ela mede: seta verde.
+var melhor := false
 var cor_da_nota := Estilo.OURO
 
 
@@ -36,3 +38,9 @@ func por(qual: Dictionary, marcada := false, a_nota := "", tinta := Estilo.OURO)
 	escolhida = marcada
 	if folha:
 		folha.queue_redraw()
+
+
+## A que segura a folha não encolhe ao toque: levava as vizinhas atrás.
+func _afundar() -> void:
+	if folha == null or folha.get_parent() != self:
+		super()
