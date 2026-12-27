@@ -85,16 +85,29 @@ Em lugar pequeno, só erguer e misturar empatam: colher só faz falta em Pedralv
   (`summon`), a tela escurece e o exército vai junto. Sem custo. Recusada com dobre em andamento.
 - **Borda da região:** mato fechado e muro de pedra; não há parede invisível em campo aberto.
 
-### Encontros no campo
-Seis pontos fixos. O grupo dorme até o Venâncio chegar a 9 m.
+### Encontros no campo: a horda
+Números em `dados/horda.json` e `dados/elites.json`; como está feito, em `tecnica.md`, "A horda".
+- **24 postos** no campo, metade com outro bando do outro lado da estrada. Um bando tem 7 a 12 pessoas e uma receita do lugar: ceifa, matilha (lobos), feira, milícia, romaria, carroça com baú.
+- **Cada um no seu papel:** escudos por fora, fracos no meio; quem atira, cura e manda fica atrás.
+- **Cadeia:** um bando que acorda chama os que estão a até 13 m, no máximo dois por luta.
+- **Ondas:** quem não cabe em cena entra de seis em seis, cada onda de um lado diferente.
+- **Quantos cabem:** 24 de pé, ou 14 ou 40 conforme o aparelho aguenta. Muda só entre dois bandos.
+- **Quem ataca:** 4 a 8 de cada vez, no máximo 2 com golpe avisado no chão. Os outros cercam em rodas.
+- **Mato:** fora da estrada, 6,5 s a andar sem luta e o mato mexe; um segundo depois sai gente dali. Nunca na base, num lugar de atividade ou com pouca vida.
+- **Quem está sem arma foge e nunca é ferido.**
 
-| Tipo | Quem | Dá |
+**Elites de bando.** Da primeira conquista em diante, um bando em cada cinco tem uma. É gente que já existe, maior, com aro laranja, vida à vista e o poder no nome ("Lenhador das Brasas"). Um poder até a força 2, dois daí em diante. Os do bando herdam-no fraco, um em cada três.
+
+| Poder | O que faz | Como se responde |
 |---|---|---|
-| Ronda | 3 ou 4, andando na estrada | Corpos e experiência |
-| Ceifa | 3 a 5, só mulheres com foice | Corpos leves, bons para encher o exército |
-| Carroça | 4 ou 5 com um capataz, parados | Baú com item Marcado ou melhor |
+| **das Brasas** | O chão debaixo dele avisa 0,9 s e arde 4 s | Sair do círculo |
+| **da Paliçada** | Uma paliçada curta fecha-lhe o caminho por 4 s | Dar a volta |
+| **do Laço** | Metade do que ela leva passa para os três mais perto, por um fio à vista | Bater em todos juntos |
+| **do Rastilho** | Ao cair, o chão avisa 1,3 s e rebenta | Afastar-se |
 
-Voltam 240 s depois, só com o jogador a mais de 40 m e se ainda houver lugar livre na região. A F do campo é n.
+**O prêmio é do bando, não da cabeça:** mais gente, o mesmo prêmio. Parte da experiência e quase todo o ouro dos comuns saem quando cai o último, e a peça também, onde ele caiu. A elite, o Capataz e o chefe pagam na própria queda; a elite larga sempre uma peça Mágica ou melhor.
+
+**Um golpe não rende vinte vezes** (`combate.json`, `por_golpe`): no máximo 15 de mana e 2% da vida por roubo, e só as 5 primeiras quedas disparam efeitos "ao abater".
 
 ## 6. Cidades
 
@@ -170,18 +183,15 @@ cidade é sempre mais forte que a anterior. F só muda na conquista, nunca duran
 | Dano no Venâncio | × (1 + 0,36 F), medido com as defesas | Ele cai em cerca de 6 golpes do Cepo, sempre |
 | Dano em lacaio | × (1 + 0,21 F) (Etapa B) | Lacaio aguenta 3 |
 | Defensores | × (1 + 0,16 n) | São os refugiados das cidades tomadas |
-| Grupo | +1 a cada 5 de F, até 8 | |
+| Grupo | Bandos de 7 a 12 no campo, 10 a 14 nas vilas | Mais gente fraca, não mais vida |
 
 **O que aperta de verdade é o comportamento:** a defesa de cada cidade (`defesas.md`) e, em qualquer lugar:
 
 | F | Entra |
 |---|---|
-| 1 | Capataz, que dá ordem |
-| 2 | Miliciano e Corredeira |
-| 4 | Rezadeira, que solta lacaios |
-| 5 | Ronda dupla: dois grupos vizinhos acordam juntos |
-| 7 | Três atacam o Venâncio por vez. (Combate): já são 3 desde o início; aqui passaria a 4, não medido |
-| 9 | Um capataz em todo grupo de 5 ou mais |
+| 1 | Capataz, que manda de trás; Forcado e Padeira; elites de bando |
+| 2 | Miliciano, Corredeira, Arqueira e Rezadeira, que cura os seus e solta lacaios |
+| 3 | Elites com dois poderes |
 
 **Conquistas 1 a 10**, na ordem prevista, com tributo sempre. Nível e equipamento vêm da experiência e das quedas simuladas. A
 parte da fatia 3 em diante é previsão, a refazer com medida.
@@ -240,7 +250,7 @@ Seis encaixes. **O nível do item é o visual do kit** (0 é o traje de hoje); a
 
 - **Raridade** = quantos atributos extras: Simples 0 (60%), Marcado 1 (28%), Lavrado 2 (10%), Relíquia 3 (2%). Extras sorteados sem
   repetir entre 8: calor, dano, vida e dano de lacaio, dízimo, colheita, recarga e experiência.
-- **Queda:** 6% por inimigo, 35% por capataz ou chefe, e os baús. Nível pela conquista: 1, 2, 2 e depois 3. Na fatia, perto de 20 itens.
+- **Queda:** 6% por inimigo que o bando vale, sorteados no fim dele; 35% por capataz ou chefe; certa na elite de bando; e os baús. **Luz e som contam a raridade:** a Comum só soa; a Mágica tem feixe baixo e dois toques; a Rara, feixe alto e três; a Lendária, coluna com aro, sino grave e um losango no minimapa até ser apanhada. Nível pela conquista: 1, 2, 2 e depois 3. Na fatia, perto de 20 itens.
 - **Prêmio da 1ª, 2ª e 3ª conquista:** nível 1, 2 e 3. Isso garante ver os três kits em qualquer ordem.
 - **Bolsa:** 12 espaços, sem peso. Pega ao passar a 1,5 m. Tocar compara com o vestido, com seta verde ou vermelha; tocar de novo
   veste. Um botão "desfazer" dá experiência. Bolsa cheia: o item fica no chão 90 s (no máximo 6; some o mais antigo de menor raridade).
@@ -265,8 +275,10 @@ Vida e dano na F 0.
 | **Restolha** | Constança | 30 | 7 (20 em lacaio) | normal | Caça lacaio | Qualquer golpe a interrompe |
 | **Miliciano** | Estêvão | 75 | 20 | 3%, azul-cinza | Procura lacaio, não hesita nem recua | Machado preso |
 | **Corredeira** | Constança | 24 | 10 | −4%, barro | Dá a volta no exército e vai no Venâncio | Pouca vida |
-| **Rezadeira** | Constança | 30 | 7 | normal, roxo-cinza | Fica a 6 m e **chama pelo nome** (`alert`, 2,47 s): no fim, solta o lacaio mais perto em 7 m. Anel cor de pão enchendo no chão | Qualquer dano interrompe |
-| **Capataz** (elite) | Estêvão | 120 | 21 | 6%, couro | **Ordem** (`alert`, 1,97 s): por 6 s, aliados em 8 m batem mais seguido e não têm medo | Fazê-lo tropeçar durante a ordem |
+| **Lobo** | Lobo | 18 | 7 (9 em lacaio) | três pelagens | Rápido, em matilha, vai no Venâncio | Pouca vida. O corpo estoura e dá mana, **mas não se ergue** |
+| **Rezadeira** | Dórdia | 30 | 7 | normal | Fica a 5,5 a 7,5 m, com os escudos no meio. **Cura** até 4 feridos a 6,5 m e **chama pelo nome**: solta o lacaio mais perto em 7 m | Qualquer dano interrompe |
+| **Capataz** (elite) | Soeiro | 120 | 21 | 6% | Manda **de trás**, a 4 a 5,5 m, enquanto tem 3 à volta. **Ordem:** por 6 s os seus batem mais seguido e sem medo, e três correm logo | Derrubá-lo: o bando para 1,2 s a olhar |
+| **Elite de bando** | quem for | × 3,5, ao menos 150 | × 1,1 | 20% maior | Um ou dois poderes (seção 5) | O poder diz como |
 | **A Caseira** (chefe, casal) | Constança | 150 | 11 | 5%, palha | Não tropeça ao atacar; chama um grupo com metade da vida | Sozinha contra 3 lacaios |
 | **Estêvão Gil** com **Constança Gil** (Vilar) | os dois | 270 e 90 | 23 e 9 | 6%, normal | Dupla: quando um cai, o outro ataca mais | Machado preso; escolher quem cai primeiro |
 | **O Almotacé** com **Domingos** (Pedralva) (Etapa B) | Estêvão e Domingos | 330 e 132 | 20 e 9 | 8%, vinho | Ordem com 10 m e dois chamados de grupo; Domingos é o par de elite | Estalar o cerco dele |
@@ -317,8 +329,10 @@ Pedralva primeiro é para quem quer sofrer; o mapa avisa "perigoso", e cada quar
 Pedaços: Casal 3 min; Vilar 5 (três quarteirões); Pedralva 7, em dois pedaços, com marco em cada um dos quatro quarteirões.
 
 ### Teto de peso
-**No máximo 36 figuras: 7 lacaios, 14 inimigos e 15 corpos** (eram 18: 7, 8 e 3). Um corpo que se ergue troca de lugar, e a conta não muda.
+**No máximo 63 figuras: 7 lacaios, 40 inimigos e 16 corpos** (24 inimigos no começo; o aparelho que aguenta sobe a 40). Um corpo que se ergue troca de lugar, e a conta não muda.
 Gente cinzenta parada (até 3 no quadro) só aparece sem luta e conta nas 18.
+
+Medido com 40 vivos: 111 desenhos e 209 mil triângulos (`tecnica.md`). A conta de baixo é a previsão antiga, com 18 figuras.
 
 | No pior quadro | Desenhos | Triângulos |
 |---|---|---|
@@ -376,11 +390,11 @@ Primeiro os cortes de `defesas.md`, seção 7; depois item do tributo, Corredeir
 7. A F de cada conquista é maior que a da anterior nas seis ordens possíveis.
 8. Tomar um quarteirão muda a cor do chão e das janelas dele; tomar os três muda o céu.
 9. No chão tomado, erguer não gasta calor, e o lacaio ferido recupera vida.
-10. A Rezadeira solta um lacaio se ninguém a ferir em 2,47 s e não solta nenhum se for ferida antes.
+10. A Rezadeira cura os seus, ou solta um lacaio, se ninguém a ferir a meio; ferida antes, não faz nem uma coisa nem outra.
 11. As três habilidades funcionam no toque, têm recarga visível e são recusadas sem gasto quando falta lacaio, corpo ou calor.
 12. Vestir peças dos kits 1, 2 e 3 misturadas muda o modelo e os números, e a mudança continua depois de fechar e abrir.
 13. Morrer tira o exército e devolve o controle no último marco em menos de 2 s, com itens, nível e quarteirões tomados.
-14. Com 7 lacaios, 14 inimigos e 15 corpos na praça de Pedralva, o quadro fica em até 150 desenhos e 250 mil triângulos, e a página em até 50 MB.
+14. Com 7 lacaios, 40 inimigos e 16 corpos na praça de Pedralva, o quadro fica em até 150 desenhos e 250 mil triângulos, e a página em até 50 MB.
 
 ## 14. Encomendas ao Estúdio de Personagens, por prioridade
 

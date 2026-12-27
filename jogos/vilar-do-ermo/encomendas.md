@@ -31,6 +31,7 @@ Os nove de cima chegaram; o Livro Proibido está a receber as ações. Nada dist
 | 3 | Garcia, o Miliciano | aprovado | G2/R1 |
 | 4 | Gigante do Ossário e `ult_ossuary`: 3,5 m, 12 s em cena, pisa a cada 1,5 s | tudo, juntos | 4, depois da primeira masmorra |
 | 5 | Mécia, que **não luta** (`idle-loop`, `walk-loop`, `alert`, `refuse`) | modelo em diante | assembleia, fim da história |
+| 6 | **Lacaio lobo**, de osso, no esqueleto do lobo dos vivos: `idle-loop`, `walk-loop`, `run-loop`, `attack`, `hit`, `death`, `spawn`; até 4 mil triângulos | tudo. Até lá o corpo do lobo só estoura e dá mana (`rpg.json`, `lobo.ergue`) | quando houver folga |
 
 O chefe da R3 (a Lapa) é o Martim, já entregue.
 
