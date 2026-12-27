@@ -1,10 +1,12 @@
 """As quatro armas do Cavaleiro da Morte, em conceito: formas por função, para reaproveitar no modelo final.
 
     LACAIO_CACHE=<pasta> python3 armas.py --trab <pasta de trabalho> [--arma espada machado lanca maca] [--so solo mao jogo folha]
+    ... armas.py --trab <pasta> --so cmp guarda eg_mao eg_jf eg_jc     # a espada grande; depois --so folha_grande
 
 Cada arma nasce em mm: origem no meio da pega da mão direita, +Z ao longo da haste (para o lado do polegar), gume em X, chapa
 em Y. O escudo: origem no antebraço, face de fora em -Y, +Z para cima. `ARMAS[nome]()` devolve um `Conjunto` de peças por
-material, que `leva(figura, R, t)` põe em qualquer lugar. Grava só `armas.jpg`.
+material, que `leva(figura, R, t)` põe em qualquer lugar. Grava só `armas.jpg` e
+`espada_grande.jpg` (esta usa o modelo pintado e a pose parada de `animar.py`).
 """
 import argparse
 import math
@@ -105,7 +107,7 @@ def anel(z, a, b, alto, grosso):
 
 
 # --------------------------------------------------------------------------
-# 1a. Espada: a guarda é uma ferradura que abraça a lâmina
+# 1a. Primeira espada, 1,12 m: trocada pela grande (abaixo); fica só para a comparação de `espada_grande.jpg`
 # --------------------------------------------------------------------------
 @peca
 def espada_lamina():
@@ -181,7 +183,7 @@ def espada_pomo():
     return f, lambda P: (np.maximum(liso(126, 136, -P[:, 2]), .2), np.zeros(len(P))), (-44, -40, -146), (44, 40, -66), 1.1
 
 
-def espada():
+def espada_antiga():
     c = Conjunto(985, -140)
     c.poe(espada_lamina(), "lamina", .2)
     c.poe(espada_guarda(), "ferro", .2)
@@ -194,7 +196,125 @@ def espada():
 
 
 # --------------------------------------------------------------------------
-# 1b. Escudo: amêndoa de cavaleiro com a pá do cavalo pregada a ferro
+# 1b. Espada grande: a lâmina assenta em ombros sobre os talões da ferradura
+# --------------------------------------------------------------------------
+PONTA = 1250                                                           # mm da pega à ponta
+
+
+@peca
+def grande_lamina():
+    """Lâmina de executor: grossa, larga nos ombros, mal afina e torna a alargar antes de uma ponta curta e forte."""
+    TOPO = 1250
+    ZK, WK = [70, 96, 118, 292, 318, 340, 420, 700, 960, 1070, 1125, 1185, 1225, TOPO], [30, 42, 57, 58, 72, 77, 73.5, 67, 67.5, 69, 62, 38.5, 17.5, 3]
+    MOSSAS = [(1, 474, 15, 17), (-1, 612, 8, 10), (-1, 818, 21, 23), (1, 896, 7, 9), (1, 1034, 13, 15)]
+
+    def larg(P):
+        z = P[:, 2]
+        w = PchipInterpolator(ZK, WK)(np.clip(z, ZK[0], TOPO)).astype(np.float32)
+        lado = np.sign(P[:, 0])
+        for s, zm, fundo, r in MOSSAS:
+            u = (z - zm + 2.2 * ruido(P, 13, 8)) / r
+            w = w - fundo * np.clip(1 - np.where(u > 0, u * .55, -u * 1.5), 0, 1) ** 1.15 * (lado == s)
+        fio = np.stack([lado * 40, 0 * z, z], 1)                       # só depende da altura e do lado: falhas miúdas do fio
+        return w - liso(330, 380, z) * (.7 * ruido(fio, 90, 12) + 2.6 * np.clip(ruido(fio, 13, 13) - 1.75, 0, 1))
+
+    def vaos(P):
+        return np.abs(np.abs(P[:, 0]) - 20), smin(P[:, 2] - 60, 850 - P[:, 2], 4)
+
+    def f(P):
+        z, x, y = P[:, 2], np.abs(P[:, 0]), np.abs(P[:, 1])
+        c = np.interp(z, [70, 700, 1130, TOPO], [11, 9.5, 7.0, 3.5])
+        g = larg(P) - x
+        t = np.minimum(c, .9 + np.clip(g, 0, 99) * (.46 + .03 * ruido(P, 45, 14)))
+        u, k = vaos(P)
+        t = t - 5.6 * liso(0, 26, k) * (1 - liso(10, 14.5, u))
+        d = np.maximum((y - t) * .92, -g * .85)
+        d = _pele(d, P, 1.1) + .8 * np.clip(ruido(P, 13, 15) - 1.25, 0, 1.2) * liso(12, 20, g)                       # martelo e picado
+        return np.maximum(np.maximum(d, 70 - z), z - TOPO).astype(np.float32)
+
+    def q(P):
+        g = larg(P) - np.abs(P[:, 0]) + 1.6 * ruido(P, (30, 30, 80), 16)
+        u, k = vaos(P)
+        return np.maximum(liso(18, 12, g) * liso(312, 332, P[:, 2]), .55 * gauss(u - 14.5, 1.8) * liso(0, 20, k) * liso(-.6, .8, ruido(P, 60, 17))), np.zeros(len(P))
+    return f, q, (-88, -18, 64), (88, 18, TOPO + 5), 1.1
+
+
+@peca
+def grande_brasa(lado):
+    """Leito de carvão no fundo das duas caneluras, a morrer aos bocados para o lado da ponta."""
+    def f(P):
+        x, y, z = np.abs(np.abs(P[:, 0]) - 20), P[:, 1] * lado, P[:, 2]
+        fim = np.where(P[:, 0] < 0, 340, 285)
+        alto = 5.9 + .9 * ruido(P, 17, 21) + .4 * ruido(P, 8, 22) - 3.6 * liso(fim - 150, fim, z)
+        return np.maximum(np.maximum(y - alto, 2 - y), np.maximum(x - 11.5, np.maximum(120 - z, z - fim))).astype(np.float32)
+    return f, lambda P: (np.zeros(len(P)), np.zeros(len(P))), (-40, min(0, lado * 12), 112), (40, max(0, lado * 12), 380), 1.1
+
+
+@peca
+def grande_guarda():
+    """Ferradura de cavalo de tiro: grossa, larga em baixo, com os talões virados para dentro a segurar os ombros da lâmina."""
+    ARCO = [(-64, 0, 288, 14.5, 15), (-90, 0, 258, 15.5, 21), (-102, 0, 208, 17, 25.5), (-92, 0, 154, 19, 30), (-54, 0, 117, 21, 33), (0, 0, 104, 23, 35),
+            (54, 0, 117, 21, 33), (92, 0, 154, 19, 30), (102, 0, 208, 17, 25.5), (90, 0, 258, 15.5, 21), (64, 0, 288, 14.5, 15)]
+    c = curva(ARCO, 1.0)
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c[:, :3], axis=0), axis=1))]
+    furos = [c[np.argmin(np.abs(s_ / s_[-1] - u)), :3] for u in (.12, .20, .28, .72, .80, .88)]
+
+    def f(P):
+        d = haste(P, ARCO, ref=(0, 1, 0), quina=5.0, passo=1.0)
+        i = C.cKDTree(c[:, :3]).query(P, workers=C.FIOS)[1]
+        rad = np.linalg.norm((P - c[i, :3])[:, [0, 2]], axis=1)
+        som = np.abs(np.linspace(-1, 1, len(c))[i])
+        d = d + 4.2 * gauss(rad, 5.5) * liso(.16, .30, som) * liso(.94, .82, som)
+        for p in furos:
+            q = P - v3(p)
+            d = smax(d, -np.maximum(np.abs(q[:, 0]) - 4.6, np.abs(q[:, 2]) - 6.0), 1.2)
+        for p, r in (((-133, 14, 190), 14), ((76, -22, 100), 13), ((116, -18, 244), 12), ((-40, -24, 78), 9)):                 # pancadas na beira
+            d = smax(d, -(np.linalg.norm((P - v3(p)) * [1, .8, .7], axis=1) - r + 2.5 * ruido(P, 9, 5)), 2.0)
+        return (_pele(d, P, 2.6) + .9 * np.clip(ruido(P, 11, 23) - 1.1, 0, 1.2)).astype(np.float32)
+
+    def q(P):
+        i = C.cKDTree(c[:, :3]).query(P, workers=C.FIOS)[1]
+        rad = np.linalg.norm((P - c[i, :3])[:, [0, 2]], axis=1)
+        return liso(.70, .97, rad / c[i, 4]) * .9, np.zeros(len(P))
+    return f, q, (-150, -34, 58), (150, 34, 318), 1.3
+
+
+@peca
+def grande_pomo():
+    """Contrapeso em casco: bloco maciço de oito faces, curto e largo, com a ranilha aberta na sola."""
+    def f(P):
+        z = -P[:, 2] + 32                                                                  # 102 a 192 mm atrás da mão
+        k = np.interp(z, [134, 150, 204, 224], [31, 36, 50, 48.5])
+        x, y = np.abs(P[:, 0]), np.abs(P[:, 1]) * 1.22
+        d = smax(smax(x, y, 2), (x + y) * .7071 * 1.035, 2) - k
+        d = smax(d * .92, np.abs(z - 180) - 44, 5)
+        d = d + 2.6 * gauss(z - 199, 2.6)
+        d = smax(d, -cap(P, (0, 12, -200), (0, 60, -174), 12), 3)
+        d = smax(d, -(np.linalg.norm(P - v3((46, -22, -182)), axis=1) - 13 + 2 * ruido(P, 9, 6)), 2)
+        return _pele(d, P, 2.2).astype(np.float32)
+
+    def q(P):
+        x, y = np.abs(P[:, 0]), np.abs(P[:, 1]) * 1.22
+        a = np.arctan2(y, x)
+        return np.maximum(liso(176, 188, -P[:, 2]) * .9, .7 * np.maximum(gauss(a - math.pi / 8, .05), gauss(a - 3 * math.pi / 8, .05))), np.zeros(len(P))
+    return f, q, (-60, -52, -198), (60, 52, -96), 1.3
+
+
+def espada():
+    c = Conjunto(PONTA, -192)
+    c.poe(grande_lamina(), "lamina_grande", .2)
+    c.poe(grande_guarda(), "ferro", .2)
+    c.poe(grande_pomo(), "ferro", .3)
+    c.poe(punho_couro(-108, 78, 21.5, 18.5, 23), "couro", .3)
+    c.poe(anel(-60, 21.5, 18.5, 11, 4), "ferro", .3)
+    for s in (-1, 1):
+        c.poe(grande_brasa(s), "brasa_funda")
+    c.brasas = [((0, -34, 215), .06), ((0, 34, 215), .06)]
+    return c
+
+
+# --------------------------------------------------------------------------
+# 1c. Escudo: amêndoa de cavaleiro com a queixada do cavalo pregada a ferro
 # --------------------------------------------------------------------------
 CONTORNO = [(0, 330), (92, 322), (176, 288), (232, 226), (254, 140), (246, 40), (212, -80), (158, -200), (92, -318), (34, -410), (0, -446)]
 
@@ -586,7 +706,7 @@ ARMAS = dict(espada=espada, escudo=escudo, machado=machado, lanca=lanca, maca=ma
 # --------------------------------------------------------------------------
 # Materiais: os da armadura e dois só das armas
 # --------------------------------------------------------------------------
-def mat_lamina(Z, nome="lamina"):
+def mat_lamina(Z, nome="lamina", gasta=0):
     """O fio sempre limpo e o resto por limpar: corpo negro de forja, gume de aço nu com riscos de pedra de amolar."""
     s = Z.No(nome)
     rgba = Z.rgba
@@ -601,17 +721,40 @@ def mat_lamina(Z, nome="lamina"):
     ao = s.n("AmbientOcclusion", samples=6, e={"Distance": .05}).outputs["AO"]
     so = s.mat("MULTIPLY", s.faixa(s.mat("ADD", ao, s.mat("MULTIPLY", s.mat("SUBTRACT", media, .5), 1.2)), .78, .34), .8)
     c = s.mix(so, c, rgba("#3B2013"))
-    g = s.faixa(s.mat("ADD", quina, s.mat("MULTIPLY", s.mat("SUBTRACT", media, .5), .9)), .38, .62)
+    if gasta:                                                          # ferro negro, riscado ao comprido, com picado escuro
+        c = s.mix(s.faixa(larga, .40, .60), rgba("#45494E"), rgba("#25272B"))
+        c = s.mix(s.mat("MULTIPLY", s.faixa(s.ruido(loc, 130, 4, .7, (1, 1, .03)), .56, .70), .55), c, rgba("#7C8185"))
+        pico = s.faixa(s.mat("ADD", s.n("TexVoronoi", feature="F1", e={"Vector": loc, "Scale": 150.0}).outputs[0], s.mat("MULTIPLY", s.mat("SUBTRACT", 1.0, media), .9)), .62, .44)
+        c = s.mix(s.mat("MULTIPLY", pico, .8), c, rgba("#131417"))
+    g = s.faixa(s.mat("ADD", quina, s.mat("MULTIPLY", s.mat("SUBTRACT", media, .5), .9 + .5 * gasta)), .38, .62)
     c = s.mix(g, c, s.mix(s.faixa(risco, .40, .66), rgba("#A9AEB2"), rgba("#8F9498")))
+    if gasta:
+        c = s.mix(s.mat("MULTIPLY", g, s.faixa(media, .34, .62, .85, .35)), c, s.mix(s.faixa(risco, .40, .66), rgba("#B4B9BC"), rgba("#8B9095")))
     r = s.faixa(s.mat("ADD", s.mat("MULTIPLY", media, .55), s.mat("MULTIPLY", larga, .45)), .36, .64, .40, .64)
     r = s.mat("ADD", s.mat("MULTIPLY", r, s.mat("SUBTRACT", 1.0, g)), s.mat("MULTIPLY", g, s.faixa(risco, .3, .7, .24, .40)))
     c, r, ge = Z._geada(s, c, r, loc, pos)
     metal = s.mat("MAXIMUM", s.mat("SUBTRACT", s.mat("SUBTRACT", 1.0, s.mat("MULTIPLY", so, .85)), ge), 0.0)
+    if gasta:                                                          # o fio vive de qualquer luz, não só do reflexo
+        metal = s.mat("MULTIPLY", metal, s.mat("SUBTRACT", 1.0, s.mat("MULTIPLY", g, .22)))
     h = s.mat("ADD", s.mat("MULTIPLY", s.mat("ADD", s.mat("MULTIPLY", martelo, 1.6), media), s.mat("SUBTRACT", 1.0, s.mat("MULTIPLY", g, .92))),
               s.mat("ADD", s.mat("MULTIPLY", fina, .10), s.mat("ADD", s.mat("MULTIPLY", risco, .10), s.mat("MULTIPLY", ge, .4))))
     b = s.n("Bump", e={"Strength": .40, "Distance": .005, "Height": h}).outputs[0]
     del tom
     return s.fim(s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Metallic": metal, "Specular IOR Level": .4}))
+
+
+def mat_brasa_funda(Z, nome="brasa_funda"):
+    """Carvões quase apagados: crosta preta e, só nas fendas entre eles, vermelho-escuro."""
+    s = Z.No(nome)
+    pos = s.n("NewGeometry").outputs["Position"]
+    torto = s.n("VectorMath", operation="ADD", e={0: pos, 1: s.n("VectorMath", operation="SCALE", e={0: s.n("TexNoise", e={"Vector": pos, "Scale": 60.0}).outputs[1], "Scale": .016}).outputs[0]}).outputs[0]
+    fenda = s.n("TexVoronoi", feature="DISTANCE_TO_EDGE", e={"Vector": torto, "Scale": 78.0}).outputs[0]
+    fina = s.ruido(pos, 170, 5, .7)
+    vivo = s.faixa(s.ruido(pos, 24, 3, .55), .40, .62, .06, 1.0)
+    q = s.mat("MULTIPLY", s.faixa(s.mat("ADD", fenda, s.mat("MULTIPLY", s.mat("SUBTRACT", fina, .5), .35)), .22, .0), vivo)
+    cor = s.mix(s.faixa(fina, .35, .65), Z.rgba("#0D0C0C"), Z.rgba("#2A2523"))
+    b = s.n("Bump", e={"Strength": .9, "Distance": .004, "Height": s.mat("ADD", fenda, s.mat("MULTIPLY", fina, .4))}).outputs[0]
+    return s.fim(s.n("BsdfPrincipled", e={"Base Color": cor, "Roughness": .9, "Normal": b, "Emission Color": s.mix(s.faixa(q, .1, .8), Z.rgba("#5A0604"), Z.rgba("#C41C0C")), "Emission Strength": s.faixa(q, .04, .9, .0, 2.4)}))
 
 
 def mat_haste(Z, nome="haste"):
@@ -633,7 +776,9 @@ def materiais(Z):
     Z.materiais()
     Fe.materiais(Z)
     mat_lamina(Z)
+    mat_lamina(Z, "lamina_grande", 1.0)
     mat_haste(Z)
+    mat_brasa_funda(Z)
     Z.mat_brasa("brasa_arma", 5.0)
 
 
@@ -679,7 +824,7 @@ def solo(Z, nome, trab, am, k=1.0, so=("grande", "perto", "perto2")):
     if nome == "espada":
         # a espada em pé, à frente e ao lado do escudo
         R = _giro((0, 1, 0), 9) @ _giro((0, 0, 1), 16)
-        espada().leva(f, R, (-.35, -.10, -.40))
+        espada_antiga().leva(f, R, (-.35, -.10, -.40))               # `armas.jpg` ficou como foi aprovada
         escudo().leva(f, _giro((0, 0, 1), 24) @ _giro((0, 1, 0), -4), (.20, .05, .07))
         px, alt, al = (1080, 1240), 1.28, A3(-.045, 0, .02)
     else:
@@ -777,6 +922,7 @@ def pose_maca():
 
 
 # para onde olha o gume (ou o +X da arma)
+RODA = -30                                                             # graus da chapa no encaixe da mão, para se ver de frente e de costas
 GUME = dict(espada=(.23, .32, .65), machado=(-.52, -.32, -.55), lanca=(.28, -.35, -.69), maca=(1, 0, 0))
 
 
@@ -810,7 +956,7 @@ def na_mao(nome, solto=True):
     f.grupos.pop("madeira")
     f.grupos["ferro2"] = [g for g in f.grupos["ferro2"] if len(g[0]) != n]
     ps, d, pega = pose
-    ARMAS[nome]().leva(f, X.eixo_haste(d, GUME[nome]), pega)
+    (espada_antiga if nome == "espada" else ARMAS[nome])().leva(f, X.eixo_haste(d, GUME[nome]), pega)
     if nome == "espada":
         escudo().leva(f, *_escudo_no_braco(ps))
     return f
@@ -842,6 +988,111 @@ def fotos_mao(Z, nome, trab, quais, am, k, solto=True):
             rd.use_border = rd.use_crop_to_border = True
             rd.border_min_x, rd.border_max_x, rd.border_min_y, rd.border_max_y = .37, .63, .30, .70
             Z.render(trab / f"{q}_{nome}.png", (int(2560 * k), int(1440 * k)), am, .2)
+            rd.use_border = rd.use_crop_to_border = False
+
+
+# --------------------------------------------------------------------------
+# A espada grande: ao lado da primeira, e na mão do modelo de jogo pintado, na pose parada dele
+# --------------------------------------------------------------------------
+def _gelo_grande(V, N):
+    """Geada que ficou agarrada à ponta, ao degrau e à ferradura (a arma está de pé, sem lado de cima)."""
+    z = V[:, 2]
+    return np.clip(.40 * np.clip((N[:, 2] - .45) / .5, 0, 1) + .34 * liso(.98, 1.25, z) + .26 * gauss(z - .31, .06) + .22 * liso(.16, .06, z), 0, .42)
+
+
+def comparacao(Z, trab, am, k, so=("cmp", "guarda")):
+    Z.limpar()
+    materiais(Z)
+    f = _mesa()
+    R = _giro((0, 0, 1), 14)
+    espada().leva(f, R, (-.20, 0, 0))
+    espada_antiga().leva(f, R, (.25, 0, -.050))                        # os pomos assentam na mesma linha
+    f.monta(Z, _gelo_grande)
+    if "cmp" in so:
+        al = A3(-.01, 0, .529)
+        luzes_solo(Z, al, 1.35)
+        Z.camera(Z.Vector(al) + Z.orbita(0, 2, 9), al, fov=math.degrees(2 * math.atan(.78 / 9)))
+        Z.render(trab / "eg_cmp.png", (int(900 * k), int(1560 * k)), am, .35)
+    if "guarda" in so:
+        al = A3(-.20, 0, .17)
+        luzes_solo(Z, al, .8)
+        Z.camera(Z.Vector(al) + Z.orbita(-24, 8, 6), al, fov=math.degrees(2 * math.atan(.29 / 6)))
+        Z.render(trab / "eg_guarda.png", (int(1080 * k), int(1080 * k)), am, .35)
+
+
+AFASTA = (-.04, -.03, .02)                                             # m: a mão do parado sai isto da anca, para o pomo passar
+
+
+def veste_jogo(Z, glb, acao="idle-loop", q=1, afasta=AFASTA):
+    """Importa o `.glb` do jogo e põe-no no quadro `q` da ação (contas de `animar.py`). Devolve a pose."""
+    sys.path.insert(0, str(AQUI.parent))
+    import animar
+    animar.PEGA0 = animar.PEGA0 + A3(*afasta)
+    from mathutils import Matrix
+    bpy = Z.bpy
+    ac = animar.acao(acao)
+    p = ac.P[int(np.argmin(np.abs(np.asarray(ac.q) - q)))]
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(glb))
+    novos = [o for o in bpy.data.objects if o not in antes]
+    arm = next(o for o in novos if o.type == "ARMATURE")
+    M = {n: Matrix([*m.tolist(), [0, 0, 0, 1]]) for n, m in zip(p.o.nomes, p.matrizes())}
+    for b in arm.pose.bones:
+        b.matrix = arm.matrix_world.inverted() @ M[b.name.replace("mixamorig:", "")] @ arm.matrix_world @ b.bone.matrix_local
+        bpy.context.view_layer.update()
+    for o in novos:
+        if o.type == "MESH" and not any(m.type == "ARMATURE" for m in o.modifiers):
+            bpy.data.objects.remove(o, do_unlink=True)                 # o desenho dos ossos do importador
+    return p
+
+
+def na_mao_jogo(Z, glb, arma=None, roda=RODA, **k):
+    """O modelo pintado, com a espada no encaixe da mão direita e o escudo no antebraço esquerdo."""
+    p = veste_jogo(Z, glb, **k)
+    H = p.R["RightHand"]
+    d, g = H @ A3(0, -1, 0), H @ A3(-1, 0, 0)
+    g = _giro(d, roda) @ g
+    f = _mesa()
+    (arma or espada)().leva(f, X_haste(d, g), p.leva("RightHand", p.o.h["RightHand"] + A3(-.080, 0, -.048)))
+    f.monta(Z, lambda V, N: .46 * np.clip((np.abs(N[:, 2]) - .15) / .6, 0, 1))
+    f = _mesa()
+    escudo().leva(f, *_escudo_no_braco(p))
+    f.monta(Z, _gelo)
+    return p
+
+
+def X_haste(d, g):
+    """Colunas = gume, chapa, haste."""
+    g = unit(g - d * (g @ d))
+    return np.stack([g, np.cross(d, g), d], 1)
+
+
+def fotos_grande(Z, trab, quais, am, k, glb, **o):
+    import fotos
+    import sem_cavalo_b as B
+    Z.limpar()
+    materiais(Z)
+    na_mao_jogo(Z, glb, **o)
+    fotos.terreiro(Z)
+    if "eg_mao" in quais:
+        al = (-.50, 0, 1.10)
+        B.luzes_b(Z, 8, 1.15, 1.6)
+        Z.camera(Z.Vector(al) + Z.orbita(8, 3, 9.5), al, fov=math.degrees(2 * math.atan(1.20 / 9.5)))
+        Z.render(trab / "eg_mao.png", (int(1080 * k), int(1100 * k)), am, .4)
+    for q, az in (("eg_p1", -40), ("eg_p2", 70)):                      # a pega de perto, só para conferir
+        if q in quais:
+            al = (-.50, -.25, 1.08)
+            B.luzes_b(Z, az, 1.2, 1.6)
+            Z.camera(Z.Vector(al) + Z.orbita(az, 12, 5), al, fov=6.5)
+            Z.render(trab / f"{q}.png", (int(900 * k), int(900 * k)), am, .4)
+    rd = Z.bpy.context.scene.render
+    for q, az, x0, x1 in (("eg_jf", 15, .355, .575), ("eg_jc", 200, .435, .655)):
+        if q in quais:
+            B.luzes_b(Z, az, 1.12)
+            Z.camera(Z.Vector((0, 0, .95)) + Z.orbita(az, 42, 14), (0, 0, .95), fov=32)
+            rd.use_border = rd.use_crop_to_border = True
+            rd.border_min_x, rd.border_max_x, rd.border_min_y, rd.border_max_y = x0, x1, .30, .685
+            Z.render(trab / f"{q}.png", (int(4096 * k), int(2304 * k)), am, .2)
             rd.use_border = rd.use_crop_to_border = False
 
 
@@ -911,19 +1162,85 @@ def folha_(trab):
     Fo.grava(T_.crop((0, 0, W, y)), AQUI / "armas.jpg")
 
 
+def folha_grande(trab):
+    """`espada_grande.jpg`: uma coluna, para o telemóvel."""
+    import folha as Fo
+    from PIL import Image, ImageDraw
+    W, M, V = 900, 24, 14
+    U = W - 2 * M
+    T_ = Image.new("RGB", (W, 9000), Fo.FUNDO)
+    d = ImageDraw.Draw(T_)
+    ac = lambda q, **o: Fo._acaba(trab / f"{q}.png", trab / f"_{q}.png", **o)  # noqa: E731
+
+    def texto(t, y, tam, cor, passo=1.25):
+        ft, lin = Fo.letra(tam), ""
+        for w in t.split(" "):
+            if d.textlength((lin + " " + w).strip(), font=ft) > U:
+                d.text((M, y), lin, font=ft, fill=cor)
+                y, lin = y + int(tam * passo), w
+            else:
+                lin = (lin + " " + w).strip()
+        d.text((M, y), lin, font=ft, fill=cor)
+        return y + int(tam * passo)
+
+    def poe(im, y, **o):
+        h = int(U * im.height / im.width)
+        T_.paste(Fo.recorta(im, U, h, **o), (M, y))
+        return y + h + V
+    y = texto("A espada grande", 26, 72, Fo.CLARO)
+    y = texto("1,44 m de ferro negro, para um braço só. A ferradura continua sendo a guarda, agora mais grossa, e segura os ombros da lâmina.", y + 4, 38, "#CFCBBF")
+    y = texto("Desenho para aprovar. Ainda não é o modelo do jogo.", y + 6, 32, "#A9AEB2") + 18
+    topo = y
+    y = poe(ac("eg_cmp", brilho=.25, vinheta=.18), y)
+    for t, m, x in (("Nova", "1,44 m", .285), ("Anterior", "1,12 m", .79)):
+        for q, tam, dy, cor in ((t, 46, 20, Fo.CLARO), (m, 36, 74, Fo.LARANJA)):
+            ft = Fo.letra(tam)
+            yy = topo + dy + (0 if t == "Nova" else 230)
+            d.text((M + U * x + (120 if t == "Nova" else 0) - (0 if t == "Nova" else d.textlength(q, font=ft) / 2), yy), q, font=ft, fill=cor)
+    y = texto("As duas na mesma escala", y - 4, 34, "#A9AEB2") + 24
+    y = poe(ac("eg_guarda", brilho=.25, vinheta=.18), y)
+    y = texto("A guarda de perto: brasa quase apagada no fundo dos canais", y - 4, 34, "#A9AEB2") + 24
+    y = poe(ac("eg_mao"), y)
+    y = texto("Na mão dele, com o escudo", y - 4, 34, "#A9AEB2") + 24
+    for q, t in (("eg_jf", "No jogo, de frente"), ("eg_jc", "No jogo, de costas")):
+        im = ac(q, vinheta=0)
+        p = im.resize((round(im.width * 1280 / 4096), round(im.height * 1280 / 4096)), Image.LANCZOS)        # como sai numa tela de 720 linhas
+        cx = p.width // 2
+        p = p.crop((cx - 115, 10, cx + 115, 230))
+        y = poe(im, y)
+        xi = W - M - p.width - 12
+        d.rectangle((xi - 3, y - V - p.height - 15, xi + p.width + 2, y - V - 10), fill="#A9AEB2")
+        T_.paste(p, (xi, y - V - p.height - 12))
+        y = texto(t + ". No canto, o tamanho real", y - 4, 34, "#A9AEB2") + 24
+    y += M
+    print("[folha]", y)
+    Fo.grava(T_.crop((0, 0, W, y)), AQUI / "espada_grande.jpg")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--trab", required=True)
     a.add_argument("--arma", nargs="*", default=["espada", "machado", "lanca", "maca"])
     a.add_argument("--so", nargs="*", default=["solo", "mao", "jogo", "folha"])
+    a.add_argument("--glb", default=str(AQUI.parent / "cavaleiro-da-morte.glb"), help="modelo pintado, para as fotografias eg_*")
+    a.add_argument("--roda", type=float, default=RODA)
     a.add_argument("--rijo", action="store_true", help="sem manta nem crina: para acertar a pose")
     a.add_argument("--amostras", type=int, default=48)
     a.add_argument("--escala", type=float, default=1.0)
     a = a.parse_args()
     trab = pathlib.Path(a.trab)
     trab.mkdir(parents=True, exist_ok=True)
+    if a.so == ["folha_grande"]:
+        return folha_grande(trab)
     if "folha" in a.so and set(a.so) == {"folha"}:
         return folha_(trab)
+    if set(a.so) & {"cmp", "guarda", "eg_mao", "eg_jf", "eg_jc", "eg_p1", "eg_p2"}:
+        import cena as Z
+        if set(a.so) & {"cmp", "guarda"}:
+            comparacao(Z, trab, a.amostras, a.escala, a.so)
+        if set(a.so) & {"eg_mao", "eg_jf", "eg_jc", "eg_p1", "eg_p2"}:
+            fotos_grande(Z, trab, a.so, a.amostras, a.escala, a.glb, roda=a.roda)
+        return
     if set(a.so) & {"solo", "mao", "jogo"}:
         import cena as Z
         for n in a.arma:

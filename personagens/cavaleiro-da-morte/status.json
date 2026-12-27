@@ -30,9 +30,9 @@
       "nota": "Forma aprovada; falta pintar e animar"
     },
     "props": {
-      "inicio": "2026-12-27T19:40:25+00:00",
+      "inicio": "2026-12-27T20:14:20+00:00",
       "estado": "em_andamento",
-      "nota": "Redesenhando a espada, maior"
+      "nota": "Modelando escudo, machado, lança e maça"
     },
     "materiais": {
       "inicio": "2026-12-27T19:00:09+00:00",
@@ -46,5 +46,5 @@
       "fim": "2026-12-27T19:40:25+00:00"
     }
   },
-  "atualizado": "2026-12-27T19:40:25+00:00"
+  "atualizado": "2026-12-27T20:14:20+00:00"
 }
