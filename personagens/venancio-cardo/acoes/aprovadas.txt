@@ -31,3 +31,4 @@ book_page
 book_command
 book_cast
 drink_book
+ult_ossuary

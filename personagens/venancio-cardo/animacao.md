@@ -93,8 +93,8 @@ cancelar a ação no meio usa um *blend* de 0,12 a 0,20 s. Para entrar no `walk-
 
 ## Ações novas, em arquivo separado (`acoes/venancio_acoes.glb`)
 
-As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas são 35 (17, mais 3 ciclos de arma curta, as parciais e as 11 do Livro proibido) e
-estão num arquivo só de esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 6,8 MB) e servem no corpo cheio, no leve e com qualquer kit.
+As 10 ações acima e os `.glb`/`.fbx` do personagem não mudaram. As novas são 36 (18, mais 3 ciclos de arma curta, as parciais e as 11 do Livro proibido) e
+estão num arquivo só de esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem malha, 7,1 MB) e servem no corpo cheio, no leve e com qualquer kit.
 
 | Ação | Quadros | Duração | Efeito | Sai de | Cancela a partir de | O que se vê |
 |---|---|---|---|---|---|---|
@@ -113,6 +113,7 @@ estão num arquivo só de esqueleto (os 92 ossos do `kits/glb/corpo.glb`, sem ma
 | `dash` | 26 | 0,87 s | **0,10 s** (q 4); desliza até 0,45 s | corpo | 0,45 s (**emendas**) | cai para a frente baixo e comprido, cajado deitado ao longo do corpo, braço E dobrado à frente com o punho fechado na barra da mozeta ou do manto; trava no pé E |
 | `scythe_spin` | 34 | 1,13 s | **0,45 s** (entre q 14 e 15) | lâmina da gadanha (`arma_t3`) | 0,95 s (repete) | abre as pernas, torce-se para a direita e ceifa rente às coxas, da direita para a esquerda, até atrás do lado E |
 | `ult_white_night` | 42 | 1,40 s | **0,45 s** (entre q 14 e 15) | em volta dele, 8 m | 0,87 s (q 27) | deita o cajado de través diante de si, nas duas mãos, baixa-o um palmo como quem fecha uma tampa e não se mexe mais |
+| `ult_ossuary` | 56 | 1,87 s | **0,90 s** (q 28) | chão à frente dele | 1,10 s (q 34) | entra com o pé D e crava o cajado (0,40 s); desce de pernas abertas, mete a mão E em garra no ar baixo e puxa sem que nada suba (0,60 a 0,80 s); de rompante leva a garra acima da cabeça e fica inclinado para trás, escorado no cajado, a olhar para o alto |
 | `burst` | 32 | 1,07 s | **0,45 s** (entre q 14 e 15) | mão esquerda (o estouro é no alvo) | 0,67 s (q 21) | estende a mão E aberta, começa a fechar, e arranca: punho junto do ombro, enquanto a D empurra o cajado; a ponteira não sai do chão |
 | `order` | 34 | 1,13 s | **0,35 s** (entre q 11 e 12) | cabeça do cajado | 0,60 s (q 19) | endireita as costas, deita o cajado para a frente de braço estendido e acena com a cabeça; pés parados, a mão E nem larga o terço |
 
@@ -141,6 +142,7 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 | `dash` | os pés | pegadas em (0,12; 0; 0,39) e (−0,14; 0; −0,10); o corpo ocupa de z = −0,9 (ponta do cajado) a +0,75 |
 | `scythe_spin` | `mixamorig:RightHand` (−0,017; 0,093; 0,95) = onde a lâmina prende | (−0,01; 0,76; 1,53) |
 | `ult_white_night` | centro do corpo | (0; 0; 0). A barra vai de (−1,12; 1,20; 0,48) a (0,84; 1,20; 0,48) |
+| `ult_ossuary` | palma E: `mixamorig:LeftHand` (0,02; 0,09; 0,02). Pé do cajado: `mixamorig:RightHand` (−0,03; 0,10; −1,145) | palma (0,35; 1,28; 0,51), a subir a 9 m/s. Pé do cajado (−0,45; 0; 0,60), cravado de 0,40 a 1,40 s, igual em todos os níveis |
 | `ult_tenebrae` | centro do corpo | círculo em volta de (0; 0; 0). Mão E (0,55; 1,65; 0,19), cabeça do cajado (−0,73; 2,35; 0,20) |
 
 **A sequência `attack_1` → `attack_2` → `attack_3`**
@@ -222,6 +224,22 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 - **Silhuetas a 52°:** a `ult_white_night` é a única com uma barra a toda a largura diante do corpo, a `ult_tenebrae` a única em cruz e de
   braços ao alto. Vistas exatamente de perfil, as duas perdem quase tudo: a barra fica apontada à câmara. Aí manda o efeito.
 
+**`ult_ossuary`** (a Besta do Ossário)
+- **Tempos:** 0 a 0,30 s ergue o cajado e recua o pé E; **0,40 s** o cajado bate e o pé D assenta (pó, som); 0,60 s a garra prende; 0,63 a 0,83 s o corpo
+  puxa, a tremer, e a mão só sobe 5 cm; 0,83 a 1,00 s o rompante; 1,00 a 1,33 s segura, com a cabeça ainda a subir; 1,87 s fim. A palma está em
+  (0,22; 0,67; 0,72) aos 0,60 s, (0,22; 0,72; 0,68) aos 0,80 s, (0,35; 1,28; 0,51) aos 0,90 s e (0,39; 1,83; 0,01) aos 1,00 s.
+- **A Besta:** comece a `spawn` dela aos 0,90 s, com o centro a 2,5 m dele se ela lhe der as costas e a 3 m se o olhar de frente (os ossos dela vão de −1,6 a +2,2 m do centro). A terra pode rachar já desde os 0,40 s, no pé do cajado.
+- **Entrar, sempre pelo começo:** `idle-loop` em qualquer ponto 0,10 s; `run-loop` 0,12 a 0,20 s; `walk-loop` 0,15 s; `hit` (dos 0,20 s dele) 0,10 s;
+  `dash` (dos 0,45 s dele) 0,12 s. Em quatro fases da corrida, nem o cajado nem o castiçal cruzam o corpo ou os capuzes durante a mistura (o próprio `run-loop` já toca o capuz do Manto em duas delas, antes de ela começar).
+- **Sair:** deixá-la acabar e tocar o `idle-loop` do começo, sem mistura. Cancelada aos 1,10 s: `run-loop` ou `walk-loop` com 0,20 a 0,25 s; `idle-loop` com
+  0,20 s; `attack_1` com 0,15 s. Um `hit` entra a qualquer altura com 0,10 s. Para o `walk-loop` e o `idle-loop`, o pé do cajado passa até 65 e 40 mm
+  abaixo do chão durante 0,1 s (na `pit` são 150 e 110).
+- **Silhueta:** a única em diagonal: mão E em garra no alto, braço D estendido e em baixo, haste deitada 12° para trás com ele. A 42°, de lado (90°), a mão no alto fica
+  à frente do capuz e lê-se menos.
+- **Folgas**, corpos cheio e leve, roupas `t0`, `t1`, `t3`, `t6`, Do Claustro, Da Cova e Manto, armas 0, 1b, 2, 3, 6 e Foice, a cada meio quadro: a arma não cruza nada;
+  menor folga 48 mm ao corpo, 41 à saia Do Claustro, 109 à Da Cova, 30 ao Manto (arma 6, q 3, ainda na pose do parado). A manga E passa a 37 mm do
+  capuz do Manto (q 29) e a 111 ou mais dos outros. Pé do cajado: 3 mm abaixo do chão no máximo.
+
 **Usar**
 - Godot: importe `venancio_acoes.glb` como *Animation Library* e some a biblioteca ao `AnimationPlayer` do corpo. Use as mesmas
   opções de importação do corpo (se ele tem BoneMap ou *Overwrite Axis*, aqui também). Não testado: não há Godot aqui.
@@ -247,7 +265,8 @@ do `attack_2` e do `attack_3`, que saem da pose do golpe anterior. Toque o `idle
 ele nada do personagem é regravado; sem ele o `modelo.py` refaz os `.glb`/`.fbx` aprovados. Provado: a `harvest` gerada da cena nova
 é igual à da antiga (0,0 mm) e os arquivos aprovados ficaram com o mesmo md5.
 
-Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`. `attack_123.gif` e
+Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas com `acoes/previa.js`; no fim entra o começo do `idle-loop`. `ult_ossuary_manto*.gif` é com o Manto de Finados e
+`ult_ossuary_folha.png` mostra 12 quadros a 42°, de frente, a 45°, de lado e de costas, nas duas roupas. `attack_123.gif` e
 `attack_123_alto.gif` mostram a sequência encadeada nos quadros de emenda (`seq=attack_1:12,attack_2:12,attack_3:37`).
 `shovel_smash_repete*.gif` e `scythe_spin_repete*.gif`: três golpes seguidos com a mistura do jogo (`mistura=0.10`). O `scythe_spin` está com o `arma_t3` atual, ainda sem lâmina.
 
@@ -291,7 +310,19 @@ Prévias: `animacoes/<ação>.gif` (45°) e `<ação>_alto.gif` (52°), feitas c
 | Arma dos níveis 0 a 6 contra corpo e peças | 25 mm | 16 mm | 27 mm |
 | Perna para fora da saia | nada | 4 mm (5 vértices) | nada |
 
+| | `ult_ossuary` |
+|---|---|
+| Punho direito: lado / flexão / torção | 22° / 20° / 27° |
+| Punho esquerdo: lado / flexão | 26° / 28° |
+| Cotovelo mais alto que o ombro | o esquerdo, 169 mm (q 31): o braço está erguido, com o cotovelo a 130 a 150° |
+| Cajado até o tronco (menor folga) | 227 mm |
+| Arma contra corpo e peças | 30 mm |
+| Perna para fora da saia | nada |
+
 **Simplificações**
+- `ult_ossuary`: com o Manto de Finados, a manga esquerda afunda na romeira por cima do cotovelo ao baixar o braço, até 116 mm no corpo leve (q 46) e 24 no cheio, como
+  na `ult_tenebrae` (110 mm); fica por dentro. Com o braço no alto, a ombreira esquerda mergulha na mozeta, também como na `ult_tenebrae`. A palma vira dentro da
+  manga (96° no pulso, coberto). O fio do terço balança reto (q 16 a 18 e 48 a 51).
 - `ult_white_night`: a palma esquerda vira para baixo com a boca da manga pendurada; o giro (119°) fica no pulso, coberto. No q 10 e meio a
   boca da manga roça a haste que sobe.
 - `dash`: com o corpo dobrado, a beira de baixo da manga esquerda entra 3 a 4 cm entre o ventre e a coxa (q 3 a 14). Fica tapada pela própria

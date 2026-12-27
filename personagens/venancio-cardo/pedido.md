@@ -91,4 +91,4 @@
 - 2026-12-26 — Armadura Da Cova **APROVADA** na primeira revisão; no painel e avisada ao Estúdio de Jogos.
 - 2026-12-26 — Manto de Finados **APROVADO** na rodada 2, com `dash`, `attack_1` a `3`, `attack_blade`, `scythe_spin`, `shroud` e `pit` corrigidas; no painel e avisado ao Estúdio de Jogos.
 - 2026-12-26 — Livro proibido: as 11 ações **APROVADAS** na rodada 2; no painel e avisado ao Estúdio de Jogos. A lista do essencial está completa.
-- 2026-12-27 — `ult_ossuary` em curso: o gesto que ergue a Besta do Ossário (efeito aos 0,90 s).
+- 2026-12-27 — `ult_ossuary` **aprovada**: crava o cajado aos 0,40 s, arranca a Besta da terra aos 0,90 s; cancela aos 1,10 s. Tempos e misturas em `animacao.md`.
