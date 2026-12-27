@@ -107,11 +107,11 @@ func _por(i: int) -> void:
 	alto.draw.connect(func() -> void:
 		Estilo.moldura("normal").por(alto.get_canvas_item(), Rect2(4, -30, 56, 56))
 		Folhas.no_meio(alto, "luta", "s_" + String(t[0]), Vector2(32, -2), 32.0, t[2])
-		alto.draw_string(Estilo.texto(), Vector2(72, 23), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, t[2])
+		alto.draw_string(Estilo.texto(), Vector2(72, 23), t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, t[2])
 		if m["id"] == _seguida:
-			var larg := Estilo.texto().get_string_size("Seguindo", HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
+			var larg := Estilo.texto().get_string_size("Seguindo", HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 			Folhas.no_meio(alto, "luta", "s_marcador", Vector2(alto.size.x - larg - 16.0, 15), 22.0, Estilo.VERDE)
-			alto.draw_string(Estilo.texto(), Vector2(alto.size.x - larg, 23), "Seguindo", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Estilo.VERDE))
+			alto.draw_string(Estilo.texto(), Vector2(alto.size.x - larg, 23), "Seguindo", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.VERDE))
 	v.add_child(alto)
 	v.add_child(Cartao.quebra(Estilo.nome(m["nome"], 28 if baixa else 32)))
 	var linha := HBoxContainer.new()

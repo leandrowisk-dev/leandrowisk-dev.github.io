@@ -95,11 +95,11 @@ func _aro(c: CelaDeItem, r: Rect2) -> void:
 
 func _letras(c: CelaDeItem, o: Vector2, contorno: bool) -> void:
 	var fonte := Estilo.numero()
-	var letra := clampi(roundi(c.size.x * 0.27), 20, 27)
+	var letra := Estilo.degrau(minf(c.size.x * 0.27, 27.0))
 	var poder := str(int(c.item["poder"]))
 	var largo := func(t: String) -> float: return fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x
 	while letra > Estilo.MENOR and c.nota != "" and largo.call(poder + c.nota) > c.size.x - 25.0:
-		letra -= 1
+		letra = Estilo.menor_que(letra)
 	if c.nota != "" and largo.call(poder + c.nota) > c.size.x - 16.0:
 		poder = ""  # os dois não cabem: fica o preço, e o Poder lê-se ao tocar na peça
 	var baixo := o.y + c.size.y * 0.88
@@ -111,6 +111,6 @@ func _letras(c: CelaDeItem, o: Vector2, contorno: bool) -> void:
 		if t[0] == "":
 			continue
 		if contorno:
-			draw_string_outline(fonte, Vector2(t[1], baixo), t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, letra, 6, SOMBRA)
+			draw_string_outline(fonte, Vector2(t[1], baixo), t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, letra, 8, SOMBRA)
 		else:
 			draw_string(fonte, Vector2(t[1], baixo), t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, letra, t[2])

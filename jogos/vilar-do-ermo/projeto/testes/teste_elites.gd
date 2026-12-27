@@ -56,6 +56,7 @@ func teste_vira_elite_quem_ja_existe() -> void:
 	igual([c.vida, c.de_elite(), c.ator is AtorDeLote], [c.vida_maxima, true, true], "inteira, de elite e no lote dos outros")
 	igual(c.nome, "Lobo das Brasas e do Laço", "nome")
 	confere(c.xp() > comum.xp() * 3.0, "vale mais")
+	comum.ator.free()  # nunca entrou em cena: ainda não é filho dele
 	comum.free()
 	await _fechar()
 

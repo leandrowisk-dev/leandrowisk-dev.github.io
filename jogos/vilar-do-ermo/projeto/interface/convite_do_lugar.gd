@@ -3,7 +3,7 @@ extends AlvoDeFora
 ## Há um lugar por fazer aqui perto, fora da vista: um disco com o sinal do mapa e os metros, na beira da tela.
 ## Só com sossego, e só até o prêmio sair pela primeira vez.
 
-const LETRA := 25
+const LETRA := 24
 
 var jornada: Jornada
 ## Só no ensaio da tela de carregamento.

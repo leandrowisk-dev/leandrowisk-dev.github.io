@@ -374,6 +374,7 @@ func teste_mana_de_efeitos_nao_passa_de_cinco_por_segundo_na_media() -> void:
 	f.mana = 0.0
 	var veio := 0.0
 	for i in 10:
+		f.comando.novo_golpe()  # o teto de cada golpe é outro (`teste_premio_do_bando`)
 		veio += f.devolver_mana(8.0)
 	igual(veio, 25.0, "5 por segundo, na média de 5 s")
 	await fechar()

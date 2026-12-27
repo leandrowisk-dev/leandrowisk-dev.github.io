@@ -172,7 +172,7 @@ func _mostrar_elites(camera: Camera3D, fonte: Font) -> void:
 	if tapado.is_valid() and (tapado.call() as Rect2).intersects(Rect2(de_quem - Vector2(largo / 2.0, 14.0 + LETRA * escala), Vector2(largo, LETRA * escala + 8.0))):
 		return
 	draw_set_transform(de_quem - Vector2(0, 14), 0.0, Vector2.ONE * escala)
-	draw_string_outline(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, 10, Color(0.05, 0.03, 0.03, 0.95))
+	draw_string_outline(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, 8, Color(0.05, 0.03, 0.03, 0.95))
 	draw_string(fonte, Vector2(-500, 0), com_nome.nome, HORIZONTAL_ALIGNMENT_CENTER, 1000, LETRA, ELITE.lightened(0.45))
 	draw_set_transform(Vector2.ZERO)
 

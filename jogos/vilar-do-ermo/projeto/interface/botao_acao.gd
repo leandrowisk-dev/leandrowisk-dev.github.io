@@ -250,8 +250,8 @@ func _draw() -> void:
 	if _porque_s > 0.0:
 		var letras := Estilo.texto()
 		var ali := Vector2(-40.0, -8.0)
-		draw_string_outline(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, 10, Color(0.03, 0.03, 0.04, 0.95))
-		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 26, Estilo.AVISO)
+		draw_string_outline(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 27, 8, Color(0.03, 0.03, 0.04, 0.95))
+		draw_string(letras, ali, _porque, HORIZONTAL_ALIGNMENT_CENTER, size.x + 80.0, 27, Estilo.AVISO)
 	if _brilho > 0.0:
 		draw_arc(meio, size.x / 2.0 + 10.0 * (1.0 - _brilho), 0, TAU, 40, Color(Estilo.LUZ, _brilho), 6.0, true)
 	if acao == "corpo" and _dedo >= 0 and _apertado > 0.06:
@@ -269,7 +269,7 @@ func _fatia(c: Vector2, r: float, falta: float) -> void:
 ## Um número num círculo de osso.
 func _conta(c: Vector2, lado: float, n: String, tinta: Color) -> void:
 	Folhas.no_meio(self, "luta", "conta", c, lado, tinta)
-	var letra := roundi(lado * (0.72 if n.length() < 2 else 0.6))
+	var letra := Estilo.degrau(lado * (0.72 if n.length() < 2 else 0.6))
 	draw_string(Estilo.numero(), Vector2(c.x - 40.0, c.y + letra * 0.34), n, HORIZONTAL_ALIGNMENT_CENTER, 80.0, letra, Color.WHITE)
 
 

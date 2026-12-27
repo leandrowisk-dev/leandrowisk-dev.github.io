@@ -48,7 +48,7 @@ static func perigo(quantos: int) -> Control:
 	var c := _livre(32.0)
 	c.name = "Perigo %d" % quantos
 	c.draw.connect(func() -> void:
-		c.draw_string(Estilo.texto(), Vector2(0, 24), "Perigo", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Estilo.TEXTO_FRACO)
+		c.draw_string(Estilo.texto(), Vector2(0, 24), "Perigo", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO_FRACO)
 		var passo := minf(36.0, (c.size.x - 90.0) / 5.0)
 		for i in 5:
 			Folhas.no_meio(c, "luta", "s_cranio", Vector2(c.size.x - passo * (4.5 - i), 16), 30.0, BRASA if i < quantos else Color("4a4f52")))

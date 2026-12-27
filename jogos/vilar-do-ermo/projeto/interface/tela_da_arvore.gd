@@ -310,7 +310,7 @@ func _desenhar_a_cabeca() -> void:
 	var tam := Estilo.que_caiba(nome, 30, larg, Estilo.titulo())
 	_cabeca.draw_string(Estilo.titulo(), Vector2(86, 36), nome, HORIZONTAL_ALIGNMENT_LEFT, larg, tam, Estilo.TEXTO)
 	var g := int(i["graus"])
-	_cabeca.draw_string(Estilo.texto(), Vector2(86, 63), "Grau %d de %d" % [heroi.grau(_escolhido), g] if g > 1 else TextosDaArvore.TIPOS[i["tipo"]], HORIZONTAL_ALIGNMENT_LEFT, larg, 21, Estilo.TEXTO_FRACO)
+	_cabeca.draw_string(Estilo.texto(), Vector2(86, 63), "Grau %d de %d" % [heroi.grau(_escolhido), g] if g > 1 else TextosDaArvore.TIPOS[i["tipo"]], HORIZONTAL_ALIGNMENT_LEFT, larg, 22, Estilo.TEXTO_FRACO)
 
 
 # --- desenho do meio ---
@@ -325,7 +325,7 @@ func _desenhar_grupo(b: BotaoToque, g: String, nome: String) -> void:
 		b.draw_string(Estilo.titulo(), Vector2(0, b.size.y - 13.0), nome, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, letra, cor)
 	else:
 		Folhas.no_meio(b, "luta", "s_" + String(PaginasDaArvore.SINAL_DO_GRUPO.get(g, "suprema")), Vector2(30, b.size.y / 2.0), 30.0, cor)
-		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 60.0, 25, cor)
+		b.draw_string(Estilo.titulo(), Vector2(54, b.size.y / 2.0 + 9.0), nome, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 60.0, 24, cor)
 	if pode:
 		var p := Vector2(b.size.x - 15.0, 15.0)
 		Folhas.no_meio(b, "luta", "conta", p, 26.0, NoDaArvore.PODE)
@@ -376,7 +376,7 @@ func _desenhar_o_centro() -> void:
 	_centro.draw_string(Estilo.titulo(), Vector2(0, alto_do_aro * 0.5 + 2.0), nome, HORIZONTAL_ALIGNMENT_LEFT, cabe, tam, Estilo.TEXTO)
 	var h: Dictionary = heroi.habilidades()[id]
 	Folhas.no_meio(_centro, "luta", "s_mana", Vector2(10, alto_do_aro * 0.5 + 25.0), 20.0, Color("7db4ff"))
-	_centro.draw_string(Estilo.texto(), Vector2(26, alto_do_aro * 0.5 + 32.0), "%d de mana" % int(h["mana"]) if int(h["mana"]) > 0 else "Não gasta mana", HORIZONTAL_ALIGNMENT_LEFT, cabe - 26.0, 21, Estilo.TEXTO_FRACO)
+	_centro.draw_string(Estilo.texto(), Vector2(26, alto_do_aro * 0.5 + 32.0), "%d de mana" % int(h["mana"]) if int(h["mana"]) > 0 else "Não gasta mana", HORIZONTAL_ALIGNMENT_LEFT, cabe - 26.0, 22, Estilo.TEXTO_FRACO)
 	var g := int(i["graus"])
 	var x := meio + alto_do_aro / 2.0 + 16.0
 	_centro.draw_string(Estilo.titulo(), Vector2(x, alto_do_aro * 0.5 - 4.0), "Grau %d" % heroi.grau(id) if g > 1 else ("Suprema" if i["tipo"] == "ultimate" else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)

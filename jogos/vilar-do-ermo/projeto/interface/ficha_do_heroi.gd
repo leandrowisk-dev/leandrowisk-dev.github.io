@@ -358,13 +358,13 @@ func _desenhar_o_placar() -> void:
 		var d := float(_no_placar[i][2])
 		if d != 0.0:
 			var texto := str(absi(roundi(d)))
-			var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 17.0
+			var larg := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 17.0
 			var x := i * w + (w - larg) / 2.0
 			Folhas.por(_placar, "telas", "sobe", Rect2(x - 1.0, 44, 15, 15) if d > 0.0 else Rect2(x - 1.0, 59, 15, -15), Estilo.VERDE if d > 0.0 else Estilo.PIOR)
-			_placar.draw_string(fonte, Vector2(x + 17.0, 59), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Estilo.VERDE if d > 0.0 else Estilo.PIOR)
+			_placar.draw_string(fonte, Vector2(x + 17.0, 59), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.VERDE if d > 0.0 else Estilo.PIOR)
 	for i in _no_placar.size():
 		var valor: String = _no_placar[i][1]
-		_placar.draw_string(fonte, Vector2(i * w, 35), valor, HORIZONTAL_ALIGNMENT_CENTER, w, 33 if fonte.get_string_size(valor, HORIZONTAL_ALIGNMENT_LEFT, -1, 33).x < w - 4.0 else 25, Estilo.TEXTO)
+		_placar.draw_string(fonte, Vector2(i * w, 35), valor, HORIZONTAL_ALIGNMENT_CENTER, w, 34 if fonte.get_string_size(valor, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x < w - 4.0 else 24, Estilo.TEXTO)
 	for i in _no_placar.size():
 		_placar.draw_string(Estilo.texto(), Vector2(i * w, 81), _no_placar[i][0], HORIZONTAL_ALIGNMENT_CENTER, w, 20, Estilo.TEXTO_FRACO)
 
@@ -384,13 +384,13 @@ func _desenhar_os_numeros() -> void:
 	var ids := ["dano", "vida", "resistir", "exercito"]
 	var w := (_numeros.size.x - 12.0) / 4.0
 	for i in 4:
-		_numeros.draw_string(Estilo.numero(), Vector2(6.0 + i * w, 35), Ficha.escrito(ids[i], n[ids[i]]), HORIZONTAL_ALIGNMENT_CENTER, w, 31, Estilo.TEXTO)
+		_numeros.draw_string(Estilo.numero(), Vector2(6.0 + i * w, 35), Ficha.escrito(ids[i], n[ids[i]]), HORIZONTAL_ALIGNMENT_CENTER, w, 30, Estilo.TEXTO)
 	for i in 4:
 		_numeros.draw_string(Estilo.texto(), Vector2(6.0 + i * w, 58), Ficha.nome(ids[i]), HORIZONTAL_ALIGNMENT_CENTER, w, 20, Estilo.TEXTO_FRACO)
 	var texto := "Voltar à bolsa" if _dos_atributos.visible else "Nível %d: atributos" % heroi.nivel
-	var larg := Estilo.titulo().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
+	var larg := Estilo.titulo().get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	var x := (_numeros.size.x - larg) / 2.0
-	_numeros.draw_string(Estilo.titulo(), Vector2(x, 86), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Estilo.TEXTO)
+	_numeros.draw_string(Estilo.titulo(), Vector2(x, 86), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Estilo.TEXTO)
 	Folhas.no_meio(_numeros, "luta", "s_segue", Vector2(x + larg + 13.0, 79), 17.0, Estilo.TEXTO)
 
 

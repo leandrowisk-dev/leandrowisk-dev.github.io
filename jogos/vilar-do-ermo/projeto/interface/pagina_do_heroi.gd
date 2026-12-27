@@ -4,7 +4,7 @@ extends VBoxContainer
 ## acende as linhas de onde vem. Tudo sai de `Ficha`; aqui só se arruma.
 
 const OURO := Color(1.0, 0.84, 0.42)
-const LETRA := 21
+const LETRA := 22
 
 var _resumo := Estilo.rotulo("", 24, Estilo.TEXTO_FRACO)
 var _alto := HBoxContainer.new()

@@ -59,7 +59,7 @@ func _rodar() -> void:
 	_p.encontros.clear()
 	_p.comecou = true
 	await _esperar(2.5)
-	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _memoria, _placa]:
+	for parte: Callable in [_golpe_no_ar, _vila, _grupo, _venancio, _exercito, _builds, _novas, _oficio, _pecas, _telas, _defesas, _eventos, _cidades, _paisagens, _lugares, _avisos, _sons, _elites, _memoria, _placa]:
 		if _so == "" and parte not in [_memoria, _placa] or parte.get_method().trim_prefix("_") in _so.split(","):
 			await parte.call()
 	print("FIM")
@@ -425,9 +425,27 @@ func _memoria() -> void:
 	_jogo.call("mostrar_familias", "garras_do_abismo", "voz_do_abismo")
 	await _esperar(3.0)
 	dizer.call("pior luta, Venâncio cheio")
+	_letras()
 	await _limpar()
 	await _esperar(3.0)
 	dizer.call("depois")
+
+
+## Cada tamanho de letra (e de contorno) ocupa pelo menos uma folha inteira na placa, por poucas letras que tenha.
+func _letras() -> void:
+	var total := 0
+	for nome: String in ResourceLoader.list_directory("res://interface/letras"):
+		var fonte := load("res://interface/letras/" + nome) as FontFile
+		if fonte == null:
+			continue
+		var linhas: Array[String] = []
+		for t in fonte.get_size_cache_list(0):
+			var folhas := fonte.get_texture_count(0, t)
+			total += folhas
+			linhas.append("%d/%d:%d(%d)" % [t.x, t.y, folhas, fonte.get_glyph_list(0, t).size()])
+		linhas.sort()
+		print("GRUPO LETRAS %s, tamanho/contorno:folhas(letras): %s" % [nome, " ".join(linhas)])
+	print("GRUPO LETRAS %d folhas" % total)
 
 
 func _paisagens() -> void:
@@ -465,6 +483,16 @@ func _lugares() -> void:
 
 
 ## O que chega à placa nos quadros cheios: o contador da Godot não soma a passada de profundidade. Cada um 3 s, para as fotos.
+## As elites de bando, com os quatro poderes, e a queda de cada raridade.
+func _elites() -> void:
+	for vez in [1, 2]:
+		for poderes: String in ["brasa,muro", "elo,estouro"]:
+			await _passo("Elite: %s" % poderes, vez, func() -> void: _jogo.call("prova", "elite", poderes), 5.0)
+			await _passo("Elite cai: %s" % poderes, vez, func() -> void: _jogo.call("prova", "elite_cai"), 2.0)
+			await _limpar()
+		await _passo("Quedas das quatro raridades", vez, func() -> void: _jogo.call("prova", "pecas_no_chao"), 2.0)
+
+
 func _placa() -> void:
 	_f.protegido = true
 	_jogo.call("dar_exercito", 7)

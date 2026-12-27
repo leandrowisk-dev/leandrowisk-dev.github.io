@@ -73,9 +73,9 @@ func _graus(onde: Vector2) -> void:
 
 
 func _escrever(t: String, r: Rect2, tam: int, cor: Color, meio: bool) -> void:
-	var letra := tam
+	var letra := Estilo.degrau(tam)
 	while letra > 20 and Estilo.titulo().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > r.size.x:
-		letra -= 1
+		letra = Estilo.menor_que(letra)
 	var linhas: Array[String] = [t]
 	if Estilo.titulo().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > r.size.x and r.size.y > 50.0 and " " in t:
 		var corte := t.rfind(" ")

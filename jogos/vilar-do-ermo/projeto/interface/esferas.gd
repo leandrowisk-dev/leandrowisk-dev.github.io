@@ -104,19 +104,19 @@ func _draw() -> void:
 	Folhas.liso(self, "luta", fio.grow(1.0), Color("7d6a48"))
 	Folhas.liso(self, "luta", fio, Color("0c0806"))
 	Folhas.liso(self, "luta", Rect2(fio.position, Vector2(fio.size.x * _xp_visto, fio.size.y)), Color("e8c66a"))
-	var letra := roundi(34.0 * lado / 136.0)
-	_numero(str(int(vida)) if escudo <= 0.0 else "%d+%d" % [int(vida), int(escudo)], nv + Vector2(0, letra * 0.34), letra if escudo <= 0.0 else roundi(letra * 0.76), Estilo.ESCUDO if escudo > 0.0 else Color.WHITE)
+	var letra := Estilo.degrau(34.0 * lado / 136.0)
+	_numero(str(int(vida)) if escudo <= 0.0 else "%d+%d" % [int(vida), int(escudo)], nv + Vector2(0, letra * 0.34), letra if escudo <= 0.0 else Estilo.degrau(letra * 0.76), Estilo.ESCUDO if escudo > 0.0 else Color.WHITE)
 	_numero(str(int(mana)), nm + Vector2(0, letra * 0.34), letra, Color.WHITE)
 	var quantos := str(contas)
 	var limite := "de %d" % total if contas <= total else ""  # os de elite passam do limite: "6 de 4" lia-se como erro
 	var fonte := Estilo.numero()
 	var x := c.x - (13.0 if limite != "" else -8.0)
-	draw_string(fonte, Vector2(x, placa.get_center().y + 11.0), quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
-	draw_string(fonte, Vector2(x + fonte.get_string_size(quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 5.0, placa.get_center().y + 10.0), limite, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Estilo.TEXTO)
+	draw_string(fonte, Vector2(x, placa.get_center().y + 11.0), quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+	draw_string(fonte, Vector2(x + fonte.get_string_size(quantos, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x + 5.0, placa.get_center().y + 10.0), limite, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Estilo.TEXTO)
 
 
 func _numero(t: String, onde: Vector2, letra: int, cor: Color) -> void:
-	draw_string_outline(Estilo.numero(), onde - Vector2(60, 0), t, HORIZONTAL_ALIGNMENT_CENTER, 120.0, letra, 6, Color(0, 0, 0, 0.8))
+	draw_string_outline(Estilo.numero(), onde - Vector2(60, 0), t, HORIZONTAL_ALIGNMENT_CENTER, 120.0, letra, 8, Color(0, 0, 0, 0.7))
 	draw_string(Estilo.numero(), onde - Vector2(60, 0), t, HORIZONTAL_ALIGNMENT_CENTER, 120.0, letra, cor)
 
 

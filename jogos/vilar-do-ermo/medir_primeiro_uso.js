@@ -79,7 +79,7 @@ function espiar() {
   const nav = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const r = { medidas: [], erros: [], abriu_s: 0, godot_ms: 0, programas_ao_abrir: 0 };
   // tela pequena: aqui quem desenha é o processador, e o que interessa é o trabalho do primeiro uso
-  const pg = await nav.newPage({ viewport: { width: 320, height: 148 }, hasTouch: true, isMobile: true });
+  const pg = await nav.newPage({ viewport: { width: +(process.env.LARGO || 320), height: +(process.env.ALTO || 148) }, deviceScaleFactor: +(process.env.PONTOS || 1), hasTouch: true, isMobile: true });
   await pg.addInitScript(espiar);
   let acabou;
   const fim = new Promise(ok => { acabou = ok; });
