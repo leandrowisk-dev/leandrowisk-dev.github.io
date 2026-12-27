@@ -320,8 +320,7 @@ func teste_a_flecha_sai_da_corda() -> void:
 	await ate(func() -> bool: return not nasceu.is_empty())
 	Eventos.flecha_saiu.disconnect(ouvir)
 	var f := nasceu[0]
-	var esq := g.ator.esqueleto
-	var corda := esq.global_transform * esq.get_bone_global_pose(esq.find_bone("sec_arma")).origin
+	var corda := g.ator.osso_em("sec_arma").origin
 	confere((f.global_transform * f._na_corda.origin).distance_to(corda) < 0.35, "longe da corda: %.2f m" % (f.global_transform * f._na_corda.origin).distance_to(corda))
 	var ponta := (f.global_basis * f._na_corda.basis.y).normalized()
 	confere(ponta.dot(f.rumo) > 0.9, "a ponta (+Y do modelo) olha para %s, e ela voa para %s" % [ponta, f.rumo])

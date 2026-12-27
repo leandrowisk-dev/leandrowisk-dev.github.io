@@ -72,6 +72,8 @@ func _process(delta: float) -> void:
 
 func _na_vez(a: Ator, i: int, camera: Camera3D) -> bool:
 	var onde := a.global_position
+	if a is AtorDeLote:  # não tem ossos para mexer: custa quase nada
+		return true
 	# golpe acabando de começar não espera: a resposta ao toque é o que se sente
 	if a.ocupado() and a.tempo < 0.08:
 		return true

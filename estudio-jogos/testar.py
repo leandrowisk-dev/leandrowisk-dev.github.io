@@ -24,6 +24,7 @@ import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import multidao
 from comum import SAIDA, erros_de, projeto, rodar_godot
 from importar_personagem import sincronizar
 
@@ -40,7 +41,8 @@ def importar(jogo: str) -> list[str]:
     codigo, texto = rodar_godot(["--headless", "--path", raiz, "--import"], log, 600)
     if primeira or mudou:  # a 1ª passada registra as classes; só a 2ª mostra erro de verdade
         codigo, texto = rodar_godot(["--headless", "--path", raiz, "--import"], log, 600)
-    return erros_de(texto) + ([f"importação saiu com código {codigo}"] if codigo else [])
+    problemas = erros_de(texto) + ([f"importação saiu com código {codigo}"] if codigo else [])
+    return problemas or multidao.sincronizar(jogo)
 
 
 def testes(jogo: str) -> tuple[str, list[str], str]:

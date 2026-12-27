@@ -73,12 +73,10 @@ func teste_sopro_em_quem_ja_esta_lento_congela_por_um_segundo() -> void:
 	igual([a.congelado(), a.estados.esta("vulneravel"), a.estados.esta("lentidao")], [true, true, false], "no gelo, e leva mais")
 	igual(a.estado, Campones.Estado.TROPECA, "parou")
 	await jogar(0.3)
-	var mao := a.ator.esqueleto.find_bone("mixamorig_LeftHand")
-	var pose := a.ator.esqueleto.get_bone_global_pose(mao).origin
+	var pose := (a.ator as AtorDeLote).quadro()
 	await jogar(0.4)
 	confere(a.congelado(), "ainda aos 0,7 s")
-	var andou := a.ator.esqueleto.get_bone_global_pose(mao).origin.distance_to(pose)
-	confere(andou < 0.01, "a pose para: %.3f" % andou)
+	igual((a.ator as AtorDeLote).quadro(), pose, "a pose para")
 	confere(await ate(func() -> bool: return not a.congelado(), 0.6), "acaba ao fim de 1 s")
 	# descansa 6 s: outro sopro só o atrasa
 	a.por_estado("lentidao", 0, f)

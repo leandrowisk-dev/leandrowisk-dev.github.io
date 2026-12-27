@@ -12,5 +12,6 @@ estudio-jogos/base/elenco/
 estudio-jogos/base/**/*.import
 estudio-jogos/base/**/*.uid
 jogos/*/projeto/elenco/
+jogos/*/projeto/multidao/
 jogos/*/projeto/**/*.import
 .godot/

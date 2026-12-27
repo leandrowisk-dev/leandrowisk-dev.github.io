@@ -1,0 +1,45 @@
+class_name Assado
+extends RefCounted
+## O que `estudio-jogos/multidao.py` deixou pronto de um personagem: malha, ossos em imagem, cor e onde começa cada ação.
+
+var slug := ""
+## Nome da ação -> {linha, quadros, dura, ciclo}.
+var clipes: Dictionary = {}
+## Osso -> onde está em cada linha: [giro x, y, z, w, lugar x, y, z].
+var pontos: Dictionary = {}
+var malha: ArrayMesh
+var tinta := ShaderMaterial.new()
+## As mesmas ações só com a duração: quem conta o tempo é um `AnimationPlayer` como o dos outros, sem ossos para mexer.
+var acoes := AnimationLibrary.new()
+
+
+static func ha(o_slug: String) -> bool:
+	return Dados.ficha(o_slug).get("opcoes", {}).has("multidao")
+
+
+## Este só aparece em multidão: o modelo de corpo inteiro não vai na página.
+static func so_em_multidao(o_slug: String) -> bool:
+	return Dados.ficha(o_slug).get("opcoes", {}).get("multidao", {}).get("so", false)
+
+
+static func de(o_slug: String) -> Assado:
+	return Dados.uma_vez("multidao/" + o_slug, _ler.bind(o_slug))
+
+
+static func _ler(o_slug: String) -> Assado:
+	var a := Assado.new()
+	var onde := "res://multidao/" + o_slug
+	var ficha: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(onde + ".json"))
+	a.slug = o_slug
+	a.clipes = ficha["clipes"]
+	a.pontos = ficha["pontos"]
+	a.malha = load(onde + ".res")
+	a.tinta.shader = load("res://arte/multidao%s.gdshader" % ("_duas_faces" if ficha["duas_faces"] else ""))
+	a.tinta.set_shader_parameter("ossos", load(onde + "_ossos.res"))
+	a.tinta.set_shader_parameter("cor", load(onde + "_cor.res"))
+	for nome: String in a.clipes:
+		var anim := Animation.new()
+		anim.length = float(a.clipes[nome]["dura"])
+		anim.loop_mode = Animation.LOOP_LINEAR if a.clipes[nome]["ciclo"] else Animation.LOOP_NONE
+		a.acoes.add_animation(nome, anim)
+	return a

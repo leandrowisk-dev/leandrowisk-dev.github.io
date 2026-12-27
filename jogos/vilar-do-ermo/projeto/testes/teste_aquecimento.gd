@@ -103,7 +103,7 @@ func teste_ensaio_mostra_todos_os_efeitos() -> void:
 	var palco := Palco.new()
 	palco.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(palco)
-	var c := Campones.novo(palco, "cepo", Vector3.ZERO)
+	var c := Campones.novo(palco, "domingos", Vector3.ZERO)
 	palco.add_child(c)
 	e.ensaiar(c)
 	for no: Node3D in e.get_children():

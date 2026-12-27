@@ -163,7 +163,7 @@ func _ready() -> void:
 
 
 ## Mostra de uma vez tudo o que este arquivo sabe desenhar, em volta de `quem` (tela de carregamento).
-## Efeito novo entra aqui, pela mesma função que o jogo usa.
+## Efeito novo entra aqui, pela mesma função que o jogo usa. `quem` tem corpo inteiro: é nele que o clarão pede um material.
 func ensaiar(quem: Campones) -> void:
 	var onde := quem.position
 	for nome: String in _nuvens:
@@ -244,7 +244,9 @@ func _golpe(quem: Node3D, alvo: Node3D, _dano: int) -> void:
 		_sentir_o_golpe(gelo, float(_r["tremor_queda" if caiu else "tremor_golpe"]), frade.distancia(ferido) < 3.0)
 	ferido.ator.congelar(gelo)
 	# clarão no corpo: só em quem tem um material só, senão custaria dezenas de desenhos
-	if ferido.ator.malhas.size() == 1:
+	if ferido.ator is AtorDeLote:
+		(ferido.ator as AtorDeLote).clarear(_clarao.albedo_color.a, 0.09)
+	elif ferido.ator.malhas.size() == 1:
 		_clarear(ferido)
 
 
