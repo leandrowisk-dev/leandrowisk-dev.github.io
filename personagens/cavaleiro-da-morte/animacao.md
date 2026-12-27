@@ -1,6 +1,6 @@
 # Cavaleiro da Morte: ações (postura de uma mão)
 
-`acoes/cavaleiro_acoes.glb` tem só o esqueleto (64 ossos) e 9 clipes. Serve a versão cheia e a leve: os nomes dos ossos são os mesmos. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) e `resumo.jpg`.
+`acoes/cavaleiro_acoes.glb` e `.fbx` têm só o esqueleto (64 ossos) e 9 clipes. Serve a versão cheia e a leve: os nomes dos ossos são os mesmos. 30 fps, no lugar. Imagens em `animacoes/`: `<ação>_folha.jpg`, `<ação>.gif` (câmera do jogo, 45°) `resumo.jpg` e `morte_final.jpg` (o último quadro, de 45°, 0° e 135°).
 
 | Ação | Quadros | Segundos | Ciclo | Velocidade | Efeito | Cancela a partir de |
 |---|---|---|---|---|---|---|
@@ -18,14 +18,14 @@ Quadro q = (q - 1) / 30 s. As que não são ciclo saem do quadro 1 do `idle-loop
 
 - **`attack_1`**: de cima à direita para baixo à esquerda. **`attack_2`**: revés, da esquerda para a direita, à altura do peito. **`attack_3`**: passo com o direito e pancada de cima, com o ombro e o corpo todo atrás da lâmina.
 - **Alcance da ponta da espada, contado da raiz**: 1,6 m no `attack_1`; 1,4 m à frente e 1,7 m ao lado no `attack_2`; 1,9 m no `attack_3`.
-- **`death`**: golpe 0,00; joelho direito 0,70; joelho esquerdo 0,85; endireita-se até 1,43; **a brasa apaga aos 1,60** (é o jogo que a apaga: material de emissão, não é osso); ombro no chão 2,23; parado a partir de 2,60. O corpo acaba 0,4 m à direita da raiz.
+- **`death`**: golpe 0,00; joelho direito 0,70; joelho esquerdo 0,85; endireita-se até 1,43; **a brasa apaga aos 1,60** (é o jogo que a apaga: material de emissão, não é osso); ombro no chão 2,23; parado a partir de 2,60. Tomba para o ombro direito e roda 50° para a esquerda dele, para a face do crânio ficar para cima e para a câmera. A anca acaba 0,5 m à direita da raiz; a cabeça, 1,05 m à direita e 0,25 m à frente.
 - Durações: 0,95 s não cabe em quadros inteiros. `attack_1` e `attack_2` têm 0,967 s, com o efeito nos 0,25 s certos.
 
 ## Espada das prévias
 É um boneco com as medidas do desenho (1,12 m), só para ver e medir. **Não está em nenhum .glb.** Encaixe usado, para as armas a sério: filha de `mixamorig:RightHand`, em (-0,048; 0,080; 0), cabo ao longo de +Z (para o polegar) e o **fio virado para os nós dos dedos (+Y da mão)**. Com o fio noutra direção, os golpes batem de chapa.
 
 ## Ossos soltos
-Já vêm gravados com atraso: `sec_ombro_E1/E2`, `sec_ombro_D1/D2` (seguem 35% e 80% do braço), `sec_manta_1` com `_E1`, `_E2`, `_D1`, `_D2`, `sec_crina_1` e `_2` (acompanha a manta) e `sec_topete`. O jogo não precisa de física. Se a quiser só na manta e na crina, tocar os clipes sem as faixas desses ossos (as ombreiras ficam sempre gravadas):
+Já vêm gravados com atraso: `sec_ombro_E1/E2`, `sec_ombro_D1/D2` (seguem 35% e 80% do braço; no fim da `death` a esquerda segue 70% e 80%, para se deitar), `sec_manta_1` com `_E1`, `_E2`, `_D1`, `_D2`, `sec_crina_1` e `_2` (acompanha a manta) e `sec_topete`. O jogo não precisa de física. Se a quiser só na manta e na crina, tocar os clipes sem as faixas desses ossos (as ombreiras ficam sempre gravadas):
 
 | Cadeia | Godot `SpringBoneSimulator3D`: rigidez, arrasto, gravidade, raio | Unity (Dynamic Bone): elasticidade, rigidez, amortecimento |
 |---|---|---|
@@ -37,28 +37,29 @@ Cápsulas: coxas 0,135, canelas 0,085, anca 0,20, braços 0,085. São pontos de 
 
 ## Usar
 - **Godot**: importar o .glb das ações como biblioteca de animações (`AnimationLibrary`) e pô-la no `AnimationPlayer` do modelo. O sufixo `-loop` liga o ciclo.
-- **Unity**: precisa de .fbx com as ações, que ainda não existe. Humanoid só move os 52 ossos Mixamo; para os `sec_*`, usar Generic ou uma máscara que os inclua.
+- **Unity**: `acoes/cavaleiro_acoes.fbx`, ou o .fbx vestido depois de `juntar`: um clipe por ação, 30 fps; ligar *Loop Time* nos três `-loop`. Relido no Blender, dá as mesmas poses do .glb; não foi provado no Unity. Humanoid só move os 52 ossos Mixamo; para os `sec_*`, usar Generic ou uma máscara que os inclua.
 - **three.js**: `new AnimationMixer(modelo).clipAction(clipe)`, com os clipes do ficheiro das ações. `attack_*`, `dash` e `hit` com `LoopOnce`; `death` também com `clampWhenFinished`.
 - **Mixamo**: descarta os 12 `sec_*`.
 
 ```
-python3 personagens/cavaleiro-da-morte/animar.py exportar             # refaz acoes/cavaleiro_acoes.glb
+python3 personagens/cavaleiro-da-morte/animar.py exportar             # refaz acoes/cavaleiro_acoes.glb e .fbx
 python3 personagens/cavaleiro-da-morte/animar.py medir --pesado       # chão, pés, punhos, espada, malha contra malha
-python3 personagens/cavaleiro-da-morte/animar.py juntar               # mete as ações no .glb cheio e no leve (repetir troca as antigas)
+python3 personagens/cavaleiro-da-morte/animar.py juntar               # mete as ações nos .glb e .fbx, cheio e leve (repetir troca as antigas)
 ```
-`juntar` tem de correr depois de cada nova exportação da pintura. Código: `animar.py` (ações), `mexer.py` (motor), `balanco.py` (soltos), `medir.py` (contas), `animacoes/previa.js` (imagens).
+`juntar` tem de correr depois de cada nova exportação da pintura. Código: `animar.py` (ações), `mexer.py` (motor), `balanco.py` (soltos), `medir.py` (contas), `para_fbx.py` (o .fbx), `animacoes/previa.js` (imagens).
 
 ## Medido
 - Ciclos fecham a 0,00° em todos os ossos. Início e fim das outras: 0,04° do parado, no máximo.
 - Pés: nunca abaixo do chão. Deslize no apoio: correr 0,9 mm por quadro; andar 1,0 mm, com 4,5 mm num quadro por passo, quando a sola assenta.
 - Punho direito, em todas: dobra de -19° a 43°, desvio de -24° a 44°.
-- Espada: 13 cm ou mais do corpo nos três golpes, 10 cm na queda.
+- Espada: 10 cm ou mais do corpo nos três golpes, 6 cm na queda.
+- `dash`: pé direito desliza 2 mm ao empurrar o chão; o esquerdo, 3 mm.
+- `death`, último quadro: anca a 6 mm do chão; coxa, ombro, mão direita, cabeça, mão esquerda e pés encostados; manta e crina a 4 mm, nunca abaixo do chão. O antebraço direito não toca nas pernas.
 
 ## Limites
-- As pontas da crina atravessam a ombreira esquerda nos três golpes (mais no `attack_3`) e, de leve, ao correr. A manta toca o braço esquerdo no fim do `attack_2`. A 14 m não se nota.
-- `dash`: o pé direito desliza 3 cm no quadro em que empurra o chão, e o esquerdo 0,6 cm ao travar.
-- `death`, deitado: por baixo do corpo, o antebraço direito e a coxa entram um no outro, e as coxas também se tocam. A anca fica 5 cm acima do chão. A aba da ombreira esquerda fica de pé: é chapa rija. Na queda (2,1 a 2,2 s) a barra da manta entra 2,5 cm no chão.
+- Nos golpes a crina já não sobe acima da crista. Uns fios da raiz ainda roçam a ombreira esquerda (até 6 faces). A manta toca o braço esquerdo em 4 quadros do `dash`.
+- `death`: na queda (2,0 a 2,2 s) o pé direito arrasta até 10 cm por quadro, porque o corpo roda. Deitado, a manta passa por cima do braço esquerdo e pousa ao longo da anca, não por cima dela, e atravessa um pouco o braço e a anca; a crina atravessa a ombreira esquerda por trás. Não se vê de 0° nem de 45°.
 - De trás, a espada fica fina no parado e some atrás do corpo no fim do `attack_3`.
 
 ## Falta
-Postura de duas mãos (`_2h`), lança, escudo (`block-loop`, `block_hit`), `order`, `raise`, `stomp`, `bolt`, `drink`, o .fbx com as ações, e afinar as pegas com as armas aprovadas.
+Postura de duas mãos (`_2h`), lança, escudo (`block-loop`, `block_hit`), `order`, `raise`, `stomp`, `bolt`, `drink`, e afinar as pegas com as armas aprovadas.

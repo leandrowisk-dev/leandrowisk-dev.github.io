@@ -467,17 +467,18 @@ def cabeca_limites(v):
 class Acao:
     """Canais (quadro -> valor). Os braços levam poses-chave: ver `braco`. Só a morte usa os últimos:
     fk = peso das pernas em ângulos (`pfk` = coxa à frente, coxa para fora, coxa roda para fora, joelho, ponta do pé);
-    assenta = peso com que o corpo pousa no chão pelo ponto mais baixo; livre = a cabeça vai para `nuca` (contada do peito), sem os limites do parado; aba_E = quanto a aba da ombreira esquerda segue o braço."""
+    assenta = peso com que o corpo pousa no chão pelo ponto mais baixo; livre = a cabeça vai para `nuca` (contada do peito), sem os limites do parado; aba_E e placa_E = quanto a aba e a placa de cima da ombreira esquerda seguem o braço (1 = a regra de sempre)."""
     PADRAO = dict(bacia=(0, 0, 1.12), bgiro=(0, 0, 0), coluna=(0, 0, 0), cab=(0, 0, 0), ombro_E=(0, 0), ombro_D=(0, 0), dedos_E=(0,),
                   pe_E=(.235, -.165), pe_D=(-.175, .075), alto_E=(0,), alto_D=(0,), tomba_E=(0,), tomba_D=(0,), ponta_E=(20,), ponta_D=(26,),
                   dedao_E=(1,), dedao_D=(1,), joelho_E=(.34, -1, 0), joelho_D=(-.38, -1, 0),
-                  fk=(0,), pfk_E=(0, 0, 0, 0, 0), pfk_D=(0, 0, 0, 0, 0), assenta=(0,), livre=(0,), nuca=(0, 0, 0), aba_E=(1,))
+                  fk=(0,), pfk_E=(0, 0, 0, 0, 0), pfk_D=(0, 0, 0, 0, 0), assenta=(0,), livre=(0,), nuca=(0, 0, 0), aba_E=(1,), placa_E=(1,))
 
     def __init__(s, nome, n, ciclo=False, vel=0.):
         s.nome, s.n, s.ciclo, s.vel = nome, n, ciclo, vel
         s.c = {k: Curva([(1, v)]) for k, v in s.PADRAO.items()}
         s.atraso = (0, .5, 1.)                                         # quadros de atraso em Spine, Spine1, Spine2
         s.contas = []
+        s.placa_foge = False                                           # a ombreira do outro lado desvia-se da nuca quando a cabeça vira muito
 
     def poe(s, **k):
         for a, v in k.items():
@@ -507,7 +508,8 @@ class Acao:
         z, x, y = Rotation.from_matrix(M).as_euler("ZXY", degrees=True)
         lv = float(s.v("livre", q)[0])
         v = cabeca_limites((x, y, z)) * (1 - lv) + s.v("nuca", q) * lv
-        p.cab, p.aba = v, {"E": float(s.v("aba_E", q)[0]), "D": 1.}
+        p.cab, p.aba = v, {"E": float(s.v("aba_E", q)[0]), "E1": float(s.v("placa_E", q)[0]), "D": 1.}
+        p.foge = s.placa_foge
         G = lambda f: Rotation.from_euler("ZXY", (v[2] * f, v[0] * f, v[1] * f), degrees=True).as_matrix()  # noqa: E731
         p.L["Neck"] = G(.4)
         p.L["Head"] = G(.4).T @ G(1)

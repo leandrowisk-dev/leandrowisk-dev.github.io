@@ -21,6 +21,7 @@ FORCA = {"sec_manta_1": (26, 4.4), "sec_manta_E1": (7, 4.4), "sec_manta_E2": (5,
          "sec_crina_1": (90, 11.), "sec_crina_2": (40, 9.), "sec_topete": (260, 9.)}
 TETO = {"sec_manta_1": .72, "sec_manta_E1": .58, "sec_manta_D1": .58, "sec_manta_E2": .42, "sec_manta_D2": .42}
 PASSOS = 6
+DE_LADO = (.062, -.046, -.03)
 # (osso de cima, ponto de descanso, osso de baixo, ponto, raio)
 CAPS = [("LeftUpLeg", A(.13, .02, 1.12), "LeftLeg", A(.155, -.02, .605), .135), ("RightUpLeg", A(-.13, .02, 1.12), "RightLeg", A(-.155, -.02, .605), .135),
         ("LeftLeg", A(.155, -.02, .60), "LeftFoot", A(.209, .0, .15), .085), ("RightLeg", A(-.155, -.02, .60), "RightFoot", A(-.209, .0, .15), .085),
@@ -32,7 +33,7 @@ SO_PERNAS = 5
 
 
 def ombreiras(p, antes=None):
-    """As placas seguem o braço 35% e 80%; cedem ao virar a cabeça para o lado delas."""
+    """As placas seguem o braço 35% e 80% (vezes `p.aba`: deitado, a esquerda pousa sobre o braço); cedem ao virar a cabeça para o lado delas."""
     T = p.R["Spine2"]
     v = getattr(p, "cab", (0, 0, 0))
     for l, k, L in (("Left", 1, "E"), ("Right", -1, "D")):
@@ -41,12 +42,37 @@ def ombreiras(p, antes=None):
             d = unit(d * .72 + antes[l] * .28)
         q = entre((k, 0, 0), d)
         a, b = f"sec_ombro_{L}1", f"sec_ombro_{L}2"
-        Ra, Rb = T @ X.parcial(q, SEGUE[1]), T @ X.parcial(q, SEGUE[2] * getattr(p, "aba", {}).get(L, 1.))
+        aba = getattr(p, "aba", {})
+        Ra, Rb = T @ X.parcial(q, SEGUE[1] * aba.get(L + "1", 1.)), T @ X.parcial(q, SEGUE[2] * aba.get(L, 1.))
         p.L[a], p.L[b] = p.R[l + "Shoulder"].T @ Ra, Ra.T @ Rb
         w = float(np.clip((v[2] * k - 25) / 15, 0, 1))
+        f = getattr(p, "foge", False) * float(np.clip((-v[2] * k - 14) / 16, 0, 1))  # vira para o outro lado: a nuca e a raiz da crina vêm contra a placa
         alto = float(suave(100, 140, math.degrees(math.acos(np.clip(-d[2], -1, 1)))))
-        p.desliza[a] = A(k * (.036 * w + .025 * alto), 0, -.016 * w - .02 * alto)
+        p.desliza[a] = A(k * (.036 * w + .025 * alto + DE_LADO[0] * f), DE_LADO[1] * f, -.016 * w - .02 * alto + DE_LADO[2] * f)
         p.desliza[b] = A(k * .025 * alto, 0, -.01 * alto)
+
+
+def _acima_do_chao(p, folga=.004):
+    """O que a mistura ainda deixe debaixo do chão sobe: cada osso solto roda só o preciso, a partir da raiz dele."""
+    import medir
+    V, _, W, _ = medir.malha()
+    for _ in range(5):
+        Q, bom = medir.pele(p), True
+        for n in FIM:
+            m = W[:, p.o.nomes.index(n)] > .3
+            q = Q[m][np.argmin(Q[m][:, 2])]
+            d = folga - q[2]
+            if d <= .0005:
+                continue
+            bom = False
+            h = q - p.p[n]
+            eixo = unit(np.cross(A(h[0], h[1], 0), A(0, 0, 1)))        # roda para cima
+            R = giro(eixo, math.degrees(min(d / max(np.hypot(h[0], h[1]), .05), .35)))
+            Rp = p.R[p.o.pai[n]]
+            p.L[n] = Rp.T @ R @ Rp @ p.L[n]
+            p.faz()
+        if bom:
+            return
 
 
 def _dir_braco(p):
@@ -97,6 +123,7 @@ def _barra(n, h):
 
 class Solto:
     def __init__(s, corpo, vento=0.):
+        s.pesada = False                                               # crina com peso: nunca sobe acima da linha do ombro
         s.vento, s.deitar = A(0, vento, 0), 0.                      # deitar: o corpo caiu, a manta deixa de ter teto
         s.x, s.v = {}, {}
         s.R = {}
@@ -104,7 +131,7 @@ class Solto:
 
     def copia(s):
         n = object.__new__(Solto)
-        n.deitar = s.deitar
+        n.deitar, n.pesada = s.deitar, s.pesada
         n.vento, n.x, n.v, n.R = s.vento.copy(), {k: x.copy() for k, x in s.x.items()}, {k: x.copy() for k, x in s.v.items()}, dict(s.R)
         return n
 
@@ -210,10 +237,11 @@ class Solto:
             a = math.degrees(math.atan2(d[1], -d[2]) - r)
             a2 = np.clip(a, min(2.4 * pano, 36) * (1 - s.deitar) - 1, 44)
             b = math.degrees(math.atan2(d[0], math.hypot(d[1], d[2])) - math.atan2(d0[0], math.hypot(d0[1], d0[2])))
-            b2 = np.clip(b, -9 - 25 * s.deitar, 3 + 30 * s.deitar)
+            b2 = np.clip(b, -9 - 25 * s.deitar - 18 * s.pesada, 3 + 30 * s.deitar)
             if a2 != a or b2 != b:
                 aa, bb = math.radians(a2) + r, math.radians(b2) + math.atan2(d0[0], math.hypot(d0[1], d0[2]))
                 x = raiz + T @ (L * A(math.sin(bb), math.cos(bb) * math.sin(aa), -math.cos(bb) * math.cos(aa)))
+            x = s._cai(x, raiz, L, .64)
             if x[2] < .06:
                 x = raiz + L * unit(x + A(0, 0, .06 - x[2]) - raiz)
         elif n == "sec_crina_2":
@@ -225,6 +253,7 @@ class Solto:
             if a2 != a or b2 != b:
                 aa, bb = math.radians(a2) + r, math.radians(b2) + math.atan2(d0[0], math.hypot(d0[1], d0[2]))
                 x = raiz + Rp @ (L * A(math.sin(bb), math.cos(bb) * math.sin(aa), -math.cos(bb) * math.cos(aa)))
+            x = s._cai(x, raiz, L, .74)
             if x[2] < .05:
                 x = raiz + L * unit(x + A(0, 0, .05 - x[2]) - raiz)
         else:
@@ -234,6 +263,15 @@ class Solto:
             if g > 14:
                 x = raiz + Rp @ (giro(np.cross(e, unit(d)), 14) @ d0)
         return x
+
+    def _cai(s, x, raiz, L, k):
+        """Crina pesada: a ponta fica sempre k * L abaixo da raiz, ou mais; a direção no plano mantém-se."""
+        d = x - raiz
+        k = min(k, max(0., (raiz[2] - .06) / L))                       # perto do chão estende-se nele
+        if not (s.pesada or s.deitar) or d[2] <= -k * L:
+            return x
+        w = d[:2] / max(np.linalg.norm(d[:2]), 1e-9)
+        return raiz + np.r_[w * L * math.sqrt(1 - k * k), -k * L]
 
     def anda(s, c0, c1, dt):
         for i in range(PASSOS):
@@ -282,6 +320,7 @@ def balanca(a, parado=None, sai=12):
             P[-1].L[n] = P[0].L[n].copy()
     else:
         S = parado.solto.copia()
+        S.pesada = getattr(a, "crina_pesada", False)
         for i in range(N):
             _grava(P[i], S)
             if i < N - 1:
@@ -297,6 +336,17 @@ def balanca(a, parado=None, sai=12):
                         p.L[n] = p.L[n] @ X.parcial(p.L[n].T @ r.L[n], w)
         for n in FIM:
             P[0].L[n] = parado.P[0].L[n].copy()
+        for n, (t0, t1, v) in getattr(a, "assente", {}).items():       # pano que acaba numa dobra escolhida: cada osso chega a seu tempo
+            M = Rotation.from_rotvec(np.radians(v)).as_matrix()
+            for i, p in enumerate(P):
+                p.L[n] = p.L[n] @ X.parcial(p.L[n].T @ M, float(suave(t0, t1, a.q[i])))
+            for _ in range(2):                                         # o embate no chão sem estalo de um quadro para o outro
+                L = [p.L[n].copy() for p in P]
+                for i in range(1, N - 1):
+                    if a.q[i] > t0 - 8:
+                        P[i].L[n] = L[i] @ Rotation.from_rotvec(.25 * (Rotation.from_matrix(L[i].T @ L[i - 1]).as_rotvec() + Rotation.from_matrix(L[i].T @ L[i + 1]).as_rotvec())).as_matrix()
     for p in P:
         p.faz()
+        if "deitar" in a.c:
+            _acima_do_chao(p)
     return a

@@ -30,9 +30,9 @@
       "nota": "Forma aprovada; falta pintar e animar"
     },
     "props": {
-      "inicio": "2026-12-27T15:13:40+00:00",
-      "estado": "pendente",
-      "nota": "Armas aprovadas; espada vai ficar maior. Espera vaga"
+      "inicio": "2026-12-27T19:40:25+00:00",
+      "estado": "em_andamento",
+      "nota": "Redesenhando a espada, maior"
     },
     "materiais": {
       "inicio": "2026-12-27T19:00:09+00:00",
@@ -41,9 +41,10 @@
     },
     "animador": {
       "inicio": "2026-12-27T18:39:28+00:00",
-      "estado": "em_andamento",
-      "nota": "9 ações feitas; acertando a morte e a crina"
+      "estado": "concluido",
+      "nota": "9 ações principais aprovadas",
+      "fim": "2026-12-27T19:40:25+00:00"
     }
   },
-  "atualizado": "2026-12-27T19:20:53+00:00"
+  "atualizado": "2026-12-27T19:40:25+00:00"
 }

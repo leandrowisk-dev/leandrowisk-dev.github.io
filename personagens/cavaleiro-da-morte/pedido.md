@@ -31,3 +31,4 @@
 - 2026-12-27 — Nove animações de uma mão vistas pelo Diretor: boas. Voltam o fim da `death` (ombreira de pé, manta dura, crânio escondido) e a crina que espeta para cima nos golpes.
 - 2026-12-27 — Pintura vista pelo Diretor e mostrada ao usuário (`renders/pintura_*.jpg`, `preview.png`). Última volta: crina menos azulada e sem tiras dobradas, brasa dos olhos visível na câmera do jogo, menos salpicos nas pernas.
 - 2026-12-27 — **Armas aprovadas pelo usuário**, com uma mudança: "Sim quero uma espada grande e bem imponente". Machado, lança (crina mais curta e rasgada), maça e escudo vão a modelo. A espada é redesenhada maior e volta a ele em imagem antes do modelo. Começa quando um dos dois agentes em trabalho terminar.
+- 2026-12-27 — As nove ações de uma mão aprovadas pelo Diretor (`animacoes/morte_final.jpg`). Juntam-se ao modelo quando a pintura acabar. A espada maior começa a ser desenhada.
