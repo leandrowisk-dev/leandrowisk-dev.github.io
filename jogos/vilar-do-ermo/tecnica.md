@@ -104,6 +104,7 @@ Quem depende de quem em `jogo/`:
 - Nome e vida por cima: `numeros.gd`. Só a mais perto mostra o nome, e nunca por cima de uma frase do jogo (`tapado`).
 - **Sinais:** `elite_chegou`, `area_anunciada`, `area_rebentou`, `areas_apagadas`, `muro_anunciado`, `muro_subiu`, `elo_mudou`.
 - **Ver:** `prova("elite", "brasa,muro", receita, tipo)`, `prova("elite_cai")`, `prova("pecas_no_chao")` (uma de cada raridade); roteiro `elites`.
+- **Medido, sem afinar** (`medir_jornada.py`, 8 jornadas CVP; mortes no campo por jornada): bloco 2, 0,1 a 0,5; agora **2,5**; sem elites (`--ajuste elites:campo/desde:99`) 0,6; com elites mas com os 0,5 s de antes (`classes.necromante:corpo/invulneravel_apos_dano_s:0.5`) 1,5. As três cidades quase não mudaram (0 mortes).
 - **A queda por raridade:** a luz está em `PecaNoChao.LUZ`, o som em `SonsDoJogo.DA_QUEDA`; a Lendária no chão fica no minimapa.
 
 ## Dados
