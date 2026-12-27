@@ -51,31 +51,45 @@ func _na_foto(c: Vector2) -> Vector2:
 	return (c + Vector2(0, jornada.regiao.tamanho.y) + Vector2.ONE * _franja) * _escala
 
 
+## Tudo num desenho só: rua a rua e casa a casa, este quadro pedia mais de 250.
 func _desenhar_o_vale() -> void:
 	if not is_instance_valid(jornada):
 		return
 	var r := jornada.regiao
-	_mesa.draw_rect(Rect2(Vector2.ZERO, _foto.size), CHAO)
-	for par: Array in [[r.rio, r.rio_largura * 1.3, AGUA]] + r.estradas.map(func(e: Dictionary) -> Array: return [e["pontos"], maxf(float(e["larg"]), 3.0), RUA]):
-		_risco(par[0], par[1], par[2])
+	var v := {"pontos": PackedVector2Array(), "cores": PackedColorArray(), "ordem": PackedInt32Array()}
+	var tudo := Vector2(_foto.size)
+	_quadrado(v, tudo / 2.0, tudo / 2.0, 0.0, CHAO)
+	_risco(v, r.rio, r.rio_largura * 1.3, AGUA)
+	for e: Dictionary in r.estradas:
+		_risco(v, e["pontos"], maxf(float(e["larg"]), 3.0), RUA)
 	for l in r.lugares:
 		for q in l.ruas:
-			_risco(q["pontos"], maxf(float(q["larg"]), 3.0), RUA)
-		_mesa.draw_circle(_na_foto(l.praca["c"]), float(l.praca["r"]) * _escala, RUA)
+			_risco(v, q["pontos"], maxf(float(q["larg"]), 3.0), RUA)
+		var raio := Vector2.ONE * float(l.praca["r"]) * _escala
+		for i in 6:  # seis quadrados rodados fazem a praça redonda
+			_quadrado(v, _na_foto(l.praca["c"]), raio * 0.72, PI / 12.0 * i, RUA)
+	for l in r.lugares:
 		for casa in l.casas:
-			_mesa.draw_set_transform(_na_foto(casa["c"]), -float(casa["giro"]))
 			var meia := (casa["meia"] as Vector2) * _escala
-			_mesa.draw_rect(Rect2(-meia, meia * 2.0), CASA)
-			_mesa.draw_rect(Rect2(-meia, meia * 2.0), TRACO, false, 1.5)
-		_mesa.draw_set_transform(Vector2.ZERO)
+			_quadrado(v, _na_foto(casa["c"]), meia + Vector2.ONE * 0.8, -float(casa["giro"]), TRACO)
+			_quadrado(v, _na_foto(casa["c"]), meia - Vector2.ONE * 0.7, -float(casa["giro"]), CASA)
+	RenderingServer.canvas_item_add_triangle_array(_mesa.get_canvas_item(), v["ordem"], v["pontos"], v["cores"])
 
 
-func _risco(pontos: PackedVector2Array, metros: float, cor: Color) -> void:
-	var p := PackedVector2Array()
-	for c in pontos:
-		p.append(_na_foto(c))
-	if p.size() > 1:
-		_mesa.draw_polyline(p, cor, metros * _escala)
+static func _quadrado(v: Dictionary, c: Vector2, meia: Vector2, giro: float, cor: Color) -> void:
+	var n: int = v["pontos"].size()
+	for canto: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		v["pontos"].append(c + (canto * meia).rotated(giro))
+		v["cores"].append(cor)
+	v["ordem"].append_array(PackedInt32Array([n, n + 1, n + 2, n, n + 2, n + 3]))
+
+
+func _risco(v: Dictionary, pontos: PackedVector2Array, metros: float, cor: Color) -> void:
+	var meio := metros * _escala / 2.0
+	for i in pontos.size() - 1:
+		var a := _na_foto(pontos[i])
+		var b := _na_foto(pontos[i + 1])
+		_quadrado(v, (a + b) / 2.0, Vector2(a.distance_to(b) / 2.0 + meio * 0.5, meio), (b - a).angle(), cor)
 
 
 func _process(_delta: float) -> void:

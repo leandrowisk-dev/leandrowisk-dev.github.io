@@ -447,7 +447,7 @@ func _em_pe(alto: float) -> void:
 	var fim := size.y - 24.0
 	_vestir.size = Vector2(minf(400.0, w * 0.58), 100)
 	_vestir.position = Vector2(w - 12.0 - _vestir.size.x, fim - 100.0)
-	_pe = Rect2(14, fim - 92.0, w - 40.0 - _vestir.size.x, 84)
+	_pe = Rect2(14, fim - 92.0, w - 50.0 - _vestir.size.x, 84)
 	_parte = (_pe.size.x - 8.0) / 2.0
 	_arrumar_o_pe()
 	const COLUNAS := 8
