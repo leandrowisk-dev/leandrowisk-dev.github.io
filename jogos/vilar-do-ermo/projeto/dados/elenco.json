@@ -20,19 +20,26 @@
       "dash": 0.1,
       "scythe_spin": 0.45,
       "ult_white_night": 0.45,
+      "ult_ossuary": 0.9,
       "burst": 0.45,
       "order": 0.35,
       "wand_1": 0.12,
       "wand_2": 0.12,
       "drink": 0.25,
-      "drink_run": 0.25
+      "drink_run": 0.25,
+      "dash_book": 0.1,
+      "book_page": 0.35,
+      "book_command": 0.35,
+      "book_cast": 0.45,
+      "drink_book": 0.25,
+      "drink_run_book": 0.25
     },
     "andar_ms": 0.6,
     "correr_ms": 2.4,
     "opcoes": {
       "lado": 512,
       "ramo": "origin/claude/affectionate-heisenberg-1schjr",
-      "commit": "5b2e4efe1343d3b0d82202301b0bda257eddf096",
+      "commit": "aadf4577a0c3e519044ac6d62e74c74a3d5f9bfe",
       "claro": 0.6,
       "enxuto": true,
       "sem": [
