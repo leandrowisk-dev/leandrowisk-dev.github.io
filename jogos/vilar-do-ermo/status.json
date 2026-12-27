@@ -6,10 +6,9 @@
       "nota": "Diablo 4 estudado por completo e plano refeito em oito etapas. Em curso: lendários no vale, prova da horda, árvore livre e três estilos de tela"
     },
     "designer": {
-      "inicio": "2026-12-26T23:21:51+00:00",
-      "estado": "concluido",
-      "nota": "Árvore livre desenhada: 77 escolhas, sem build pronta e sem depender de cidades",
-      "fim": "2026-12-27T00:16:02+00:00"
+      "inicio": "2026-12-27T17:03:59+00:00",
+      "estado": "em_andamento",
+      "nota": "Refazendo as contas da árvore de 77 escolhas com hordas de 24 e 40"
     },
     "programador": {
       "inicio": "2026-12-27T10:49:31+00:00",
@@ -19,8 +18,9 @@
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
-      "estado": "em_andamento",
-      "nota": "Equilibrando o campo, as elites e a Pá antes de ir ao ar"
+      "estado": "concluido",
+      "nota": "Campo, cidades, elites e Pá equilibrados",
+      "fim": "2026-12-27T17:03:32+00:00"
     },
     "fases": {
       "inicio": "2026-12-23T23:03:20+00:00",
@@ -41,10 +41,9 @@
       "fim": "2026-12-26T06:33:42+00:00"
     },
     "arte": {
-      "inicio": "2026-12-26T14:43:33+00:00",
-      "estado": "concluido",
-      "nota": "Explosão da Ultimate, letra maior e menos memória de vídeo",
-      "fim": "2026-12-26T16:27:00+00:00"
+      "inicio": "2026-12-27T17:03:59+00:00",
+      "estado": "em_andamento",
+      "nota": "Um lugar refeito com relevo, luz e partículas: Covas dos Roçadores"
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
@@ -53,5 +52,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T12:38:45+00:00"
+  "atualizado": "2026-12-27T17:03:59+00:00"
 }

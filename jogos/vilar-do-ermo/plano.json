@@ -94,17 +94,17 @@
   },
   {
    "nome": "Hordas",
-   "estado": "em_andamento",
-   "texto": "Bandos de 24 e 40 já no jogo. Agora: prêmios por bando, elites com poderes, itens que brilham e tocam ao cair."
+   "estado": "concluido",
+   "texto": "Bandos de 24 e 40, elites com quatro poderes, prêmio por bando e itens que brilham e tocam ao cair."
   },
   {
    "nome": "Árvore livre",
-   "estado": "pendente",
+   "estado": "em_andamento",
    "texto": "77 escolhas para você montar a sua build, e a Varinha."
   },
   {
    "nome": "Mundo mais bonito e mais leve",
-   "estado": "pendente",
+   "estado": "em_andamento",
    "texto": "Chão com relevo, luz nas folhas, folhas ao vento, bruma e cor própria em cada lugar. A imagem se ajusta sozinha ao celular."
   },
   {
