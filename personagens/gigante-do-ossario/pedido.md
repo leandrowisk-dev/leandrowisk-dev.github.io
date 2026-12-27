@@ -44,3 +44,6 @@ Cor e acabamento iguais ao desenho nas duas versões. Facetas da leve e peito va
 
 ## Animações aprovadas pelo Diretor (2026-12-27)
 Seis ações. Vistas em grande: soco com o corpo todo, nascer e desfazer-se convincentes. Aceites: cruzamentos curtos de ossos por baixo do corpo e no monte; aviso com o punho em x ±1,80. Segue para o Revisor.
+
+## Aprovada pelo Diretor (2026-12-27)
+Corrente refeita (sem saltos), sacudidela do `spawn` mais pesada, documentos acertados. Entregue ao Estúdio de Jogos.

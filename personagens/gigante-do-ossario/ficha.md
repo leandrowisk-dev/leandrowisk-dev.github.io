@@ -2,6 +2,7 @@
 
 ![preview](preview.png)
 
+**Status:** APROVADO (2026-12-27, 1 rodada de revisão)
 **Conceito:** a suprema do Venâncio Cardo. Os ossos do ossário erguem-se numa besta de carga com cabeça de touro, punhos de gorila e argola na venta. Dura 12 s, é aliada dele e bate com um punho de cada vez.
 **Escolha do usuário:** proposta 2 (`conceitos/proposta_2.png`).
 

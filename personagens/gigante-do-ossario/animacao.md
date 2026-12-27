@@ -21,10 +21,10 @@ Nos `.glb`, malha, UV, pesos, ossos e imagens são iguais byte a byte aos de ant
 ## Valores para o jogo
 - **Dano:** roda de raio 3, centro (0; −1,20), aos 0,70 e 2,20 s. O pó nasce no punho, em (∓0,60; −1,20): direito primeiro.
 - **Aviso:** o punho fica entre (1,82; 0,10; 3,38) e (1,78; 0,22; 3,45), do lado do golpe, e treme. Só então cai: do 17 ao 22, 3 m em 5 quadros, a 34 m/s no fim.
-- **Espaço:** no aviso ocupa 2,34 m para o lado do punho; a andar, 1,66 para cada lado.
+- **Espaço:** no aviso ocupa 2,16 m para o lado do punho; ao erguer chega a 2,34 (quadros 1 e 46); a andar, 1,66 para cada lado.
 - **Andar:** aceita 0,8 a 1,4 da velocidade (1,3 a 2,2 m/s), mudando a ação na mesma razão.
 - **Olhos:** o osso `olhos` encolhe na `death` e cresce no `spawn`. O brilho pintado à volta não encolhe: baixe a emissão a zero nos primeiros 0,27 s da `death` e suba-a entre 0,63 e 0,77 s do `spawn`.
-- **Monte da `death`:** 3,35 × 3,24 m, um chifre até 1,21. Só o jogo o afunda.
+- **Monte da `death`:** 3,35 × 3,25 m, um chifre até 1,21. Só o jogo o afunda.
 - **Tremor de câmara:** acertos do golpe; no `spawn`, 10, 14, 32 e 35; na `death`, 20, 28 e 34. No andar, só os punhos, e fraco.
 
 ## Uso
@@ -36,7 +36,7 @@ Nos `.glb`, malha, UV, pesos, ossos e imagens são iguais byte a byte aos de ant
 - Provado em three.js e no Blender; em Godot e Unity não. Não passa pelo Mixamo.
 
 ## O que balança
-Vai tudo gravado, com atraso: argola → `sec_corrente_1` → `sec_corrente_2` (cadeia pesada, não entra no queixo nem no chão), `sec_corda_1/2`, `sec_mortalha_1/E/D`, crista e omoplatas. O jogo não precisa de física. Se quiser mola por cima, só nos três ciclos (valores de partida, não testados):
+Vai tudo gravado, com atraso: argola → `sec_corrente_1` → `sec_corrente_2` (pesos pendurados uns nos outros; o queixo e o chão empurram-nos para a frente), `sec_corda_1/2`, `sec_mortalha_1/E/D`, crista e omoplatas. O jogo não precisa de física. Se quiser mola por cima, só nos três ciclos (valores de partida, não testados):
 
 | Ossos | Godot `SpringBoneSimulator3D`: rigidez / arrasto / gravidade | Unity Dynamic Bone: damping / elasticity / stiffness |
 |---|---|---|
@@ -53,7 +53,8 @@ Vai tudo gravado, com atraso: argola → `sec_corrente_1` → `sec_corrente_2` (
 
 - **Juntas:** no andar o cotovelo dobra 81° a 111° e o pulso faz até 55° com o antebraço; no golpe, até 70°, ao erguer. No chão, a cinemática chega sempre ao apoio.
 - **Folgas:** chifre e omoplata 5 mm no aviso esquerdo, 12 no `spawn`, 18 no `idle-loop`. Chifre e braço ou punho: nunca a menos de 50 nas ações, depois de a cabeça sair da terra. Na `death` os chifres só tocam nos braços do 16 em diante, já com tudo solto.
-- **Toca:** a argola passa 4 cm pela ponta dos dentes do queixo num quadro por golpe (23 e 68). No `walk-loop`, coxa e canela roçam as costelas 3 mm.
+- **Queixo:** a argola fica a 23 mm ou mais no golpe e no `idle-loop`, 43 no `walk-loop`. No `spawn` só cruza os dentes enquanto a cabeça está na terra.
+- **Toca:** no `walk-loop`, coxa e canela roçam as costelas 3 mm.
 
 ## Diferenças para o design
 - **Aviso mais empinado:** peito 27° para cima (eram 11), bacia em (1,41; 0,83), cotovelo alto e punho fechado, à frente do ombro. Com o braço em ângulo recto e a mão aberta parecia um aceno. O punho fica uns 10 cm mais para dentro, 10 a 22 mais atrás e até 10 mais alto do que a pose de prova.
@@ -64,7 +65,6 @@ Vai tudo gravado, com atraso: argola → `sec_corrente_1` → `sec_corrente_2` (
 ## Fraco ou simplificado
 - `spawn`, 25 a 33: coxas e canelas cruzam as costelas até 4 cm, por baixo do corpo.
 - `death`: os ossos em queda não se desviam uns dos outros, só do chão. As pontas das costelas do monte ficam enterradas, como na pose aprovada.
-- `stomp-loop`: logo depois do acerto a corrente dobra-se sobre si mesma um ou dois quadros.
 
 ## Regerar
 ```

@@ -19,7 +19,7 @@ Metros; frente = -Y, esquerda dela = +X, chão em z 0. Tempo do quadro q = (q - 
 
 **Decisão: não encurtar nenhum osso.** O que faz os 4,1 é a cabeça virada 27°, que atira a ponta do chifre direito para y -2,58. Com a cabeça a direito, a ponta fica em -2,11 e a besta mede uns 3,7 sem perder nada. Descanso e andar usam a cabeça a direito; o `idle-loop` começa na pose do desenho. Os chifres passam a mais de 2,2 do chão: o que ocupa chão, na pose do desenho, são uns 3,0 de fundo, dos punhos aos calcanhares.
 
-**Passagens de 2,4 m:** ela não empurra ninguém e só bate em paredes, com o círculo do jogo sob os ombros (y -0,69). A andar, os punhos juntam-se e a largura cai para uns 2,9: ainda entra cerca de 0,25 em cada parede. Aceita-se.
+**Passagens de 2,4 m:** ela não empurra ninguém e só bate em paredes, com o círculo do jogo sob os ombros (y -0,69). A andar, os punhos juntam-se e a largura fica em 3,32: ainda entra cerca de 0,46 em cada parede. Aceita-se.
 
 **Escala:** Venâncio 1,72 (capuz a ~1,65 parado, cajado a 2,15); Lacaio 1,62. Ela tem o dobro da altura deles. O focinho fica à altura dos ombros do Venâncio, o cajado não chega ao dorso, e o punho dela é mais largo que os ombros do Lacaio sem a capa.
 
@@ -30,7 +30,7 @@ Uma malha, um material opaco. Cada osso é rígido (100% de um osso do esqueleto
 |---|---|---|---|---|---|
 | Crânio de auroque | testa larga e côncava, aro da órbita saltado (vão de 0,17), nariz aberto com dois ossos em bico | osso | `cabeca` | 2 800 | 900 |
 | Queixo e dentes | aberto 17°; dentes da frente compridos | osso, dente | `queixo` | 1 200 | 300 |
-| Olhos | disco aceso no fundo da órbita, com uma língua curta para cima | luz | `cabeca` | 160 | 48 |
+| Olhos | disco aceso no fundo da órbita, com uma língua curta para cima | luz | `olhos` | 160 | 48 |
 | Chifres (2) | saem de lado, avançam e sobem; Ø 0,25 na raiz, 0,17 a dois terços, ponta fina; anéis | chifre | `cabeca` | 1 600 | 480 |
 | Punhos (2) | carpo, 4 dedos dobrados e polegar solto virado para dentro | osso | `mao_*`, `dedos_mao_*` | 4 600 | 1 760 |
 | Crista: 5 pontas grandes | ver a tabela abaixo | osso | `crista_*`, `pescoco_1` | 1 000 | 300 |
@@ -45,18 +45,19 @@ Uma malha, um material opaco. Cada osso é rígido (100% de um osso do esqueleto
 | Pés (2) | 0,85 × 0,34, dedos com unha | osso | `pe_*`, `dedos_pe_*` | 1 000 | 280 |
 | Argola e corrente | aro Ø 0,30, fio 0,04; 4 elos de 0,18, até z 0,66 | ferro | `sec_argola`, `sec_corrente_*` | 500 | 150 |
 | Corda | 4 voltas de Ø 0,60, grossura 0,07; pontas de 0,72 e 0,46 | corda | `pescoco_1`, `sec_corda_*` | 400 | 100 |
-| Mortalha | 2,30 × 1,55, caída na garupa, beira e rasgões **recortados na malha** | mortalha | `lombo`, `pelvis`, `sec_mortalha_*` | 500 | 160 |
+| Mortalha | 2,30 × 1,55, caída na garupa, beira e rasgões **recortados na malha** | mortalha | `peito`, `lombo`, `pelvis`, `sec_mortalha_*` | 500 | 160 |
 | Terra e raízes | torrões sob a espinha, 14 raízes | terra | `peito`, `lombo` | 300 | 0 |
-| **Total** | | | | **24 260** | **7 618** |
+| **Total previsto** | | | | **24 260** | **7 618** |
+| **Total real** | | | | **24 449** | **7 711** |
 
 **Crista.** Comprimento medido do centro da vértebra. Inclinação para trás e para o lado, a partir da vertical.
 | Ponta | Base (y; z) | Comprimento | Para trás | Para o lado | Osso |
 |---|---|---|---|---|---|
-| 1, de trás | 0,37; 2,16 | 1,10 | 53° | 30° esquerda | `crista_1` |
-| 2 | 0,18; 2,30 | 1,23 | 32° | 8° direita | `crista_1` |
-| 3, a mais alta | -0,04; 2,37 | 1,30 | 24° | 10° esquerda | `crista_2` |
-| 4 | -0,27; 2,42 | 1,25 | 17° | 20° direita | `crista_2` |
-| 5, da frente | -0,49; 2,36 | 1,08 | 3° | 24° esquerda | `pescoco_1` |
+| 1, de trás | 0,37; 2,16 | 1,10 | 53° | 30° direita | `crista_1` |
+| 2 | 0,18; 2,30 | 1,23 | 32° | 8° esquerda | `crista_1` |
+| 3, a mais alta | -0,04; 2,37 | 1,30 | 24° | 10° direita | `crista_2` |
+| 4 | -0,27; 2,42 | 1,25 | 17° | 20° esquerda | `crista_2` |
+| 5, da frente | -0,49; 2,36 | 1,08 | 3° | 24° direita | `pescoco_1` |
 
 Acerte a ponta 3 até o conjunto medir 3,62. O leque de lado é o do desenho, aberto mais 3° a 11° nas pontas 1 e 4 e fechado 3° na 2.
 
@@ -66,11 +67,12 @@ Acerte a ponta 3 até o conjunto medir 3,62. O leque de lado é o do desenho, ab
 - **Não simplificar:** vão entre rádio e cúbito, vãos entre costelas, polegar solto, órbita funda.
 - O jogo pontilha a besta quando ela tapa alguém. Por isso não há transparência nem segundo material. A mortalha é folha simples, com o material de dupla face.
 
-## 3. Esqueleto próprio: 40 ossos
+## 3. Esqueleto próprio: 41 ossos
 Nomes e eixos como no lobo: X da direita para a esquerda dela; +X baixa o focinho e leva a ponta do membro para trás. Posições no `design.json`.
 ```
 root > pelvis > lombo > peito > costelas_E/D, crista_1, crista_2
                         peito > pescoco_1 > pescoco_2 > cabeca > queixo
+                                                            cabeca > olhos
                         peito > escapula > umero > radio > mao > dedos_mao   (E/D)
                                            umero > cubito                    (E/D)
        pelvis > femur > tibia > pe > dedos_pe                                (E/D)
@@ -82,6 +84,7 @@ sec_corda_1, sec_corda_2 (pai: pescoco_1)   sec_mortalha_1 (pelvis), _E e _D (lo
 - **Omoplatas soltas:** deslizam até 0,06 e giram até 12°. É o que mostra o peso a passar de um punho para o outro.
 - **Cúbito:** a ponta de baixo segue o pulso; resolver por restrição e gravar.
 - **Posição animada:** só `pelvis` e omoplatas. Em `spawn` e `death`, qualquer osso.
+- **Escala animada:** só `olhos`: cresce no `spawn` e encolhe na `death`.
 - **Limites:** cabeça ±30° para os lados; queixo de -17° (fechado) a +20°; dedos abrem até 35°.
 - Sem a chave `rig` no JSON: o inspetor só conhece Mixamo. Conferir à parte ossos, pesos e influências.
 
@@ -102,14 +105,14 @@ Todas no lugar: a `root` não anda. Os `sec_*` vão gravados.
 
 | q | Tempo | O que acontece | Bacia (y; z) | Peito |
 |---|---|---|---|---|
-| 1 | 0,00 | punho direito quase no alto | 1,24; 0,95 | +11° para cima, tomba 8° para o pilar |
-| **4–16** | **0,10–0,50** | **aviso: parada 0,40 s.** Centro do punho em (-1,25; -1,05; 3,35), dedos entreabertos, cabeça virada 27° para a esquerda, queixo aberto. Só tremem corrente e mortalha, e o punho sobe 0,04 | igual | igual |
-| 17–21 | 0,53–0,67 | cai quase a prumo: x não passa de -1,05 para dentro até z 1,9; depois entra | desce para a frente | -5° |
+| 1 | 0,00 | punho direito quase no alto | 1,38; 0,86 | +21° para cima |
+| **4–16** | **0,10–0,50** | **aviso: parada 0,40 s.** Centro do punho em (-1,80; 0,15; 3,42), punho fechado, cabeça virada 27° para a esquerda, queixo aberto. Só tremem corrente e mortalha, e o punho sobe 0,07 | 1,41; 0,83 | +27°, tomba 15° para o pilar |
+| 17–21 | 0,53–0,67 | cai por fora do chifre: x não passa de -1,34 para dentro até z 2,2; depois entra | desce para a frente | -5° |
 | **22** | **0,70** | **bate** com os nós dos dedos; o queixo fecha | 1,12; 1,08 | -5° (ombros a z ~1,8) |
 | 23–24 | 0,77 | o corpo afunda mais 0,05; a crista chicoteia 6° | | |
 | 25–32 | 0,80–1,03 | assenta; os dois punhos no chão | 1,14; 1,06 | 0° |
-| 32–49 | 1,03–1,60 | o peso passa para o punho direito; o esquerdo sai por fora do chifre e sobe | recua para 1,24; 0,95 | |
-| **49–61** | **1,60–2,00** | **aviso do esquerdo:** espelho de 4–16 | | |
+| 32–49 | 1,03–1,60 | o peso passa para o punho direito; o esquerdo sai por fora do chifre e sobe | recua para 1,41; 0,83 | |
+| **49–61** | **1,60–2,00** | **aviso do esquerdo:** os mesmos tempos, gesto diferente (`animacao.md`) | | |
 | **67** | **2,20** | **bate o esquerdo** | | |
 | 77–91 | 2,53–3,00 | o direito levanta-se; o 91 é igual ao 1 | | |
 
@@ -140,14 +143,14 @@ Começa quando a ação do dono, `ult_ossuary`, chega ao efeito (0,90 s).
 | q | O que acontece |
 |---|---|
 | 1 | igual ao q 32 do `stomp-loop` |
-| 1–8 | fica imóvel e os olhos apagam |
-| 8–20 | a cabeça solta-se, cai e tomba sobre um chifre (chão no 20) |
+| 1–6 | fica imóvel; os olhos apagam até ao 8 |
+| 6–20 | a cabeça solta-se, cai e tomba sobre um chifre (chão no 20) |
 | 14–28 | omoplatas escorregam, braços desmontam-se; o peito bate no 28 |
 | 28–40 | costelas abrem para os lados, a crista cai, a bacia senta-se no 34 |
-| 40–50 | corda, corrente e mortalha pousam por cima |
-| 50–67 | parado: monte de até 0,95 de alto, em 3,2 × 2,8 |
+| 40–55 | corda, corrente e mortalha pousam por cima |
+| 55–67 | parado: monte de 0,93 de alto, com um chifre a 1,21, em 3,35 × 3,25 |
 
-Nenhum osso encolhe nem some: o jogo afunda o monte. **Os olhos e o brilho apagam-se pela força de emissão do material**, que o jogo baixa a zero em 0,27 s; no `spawn` sobe entre 0,77 e 0,97 s.
+Só o osso `olhos` encolhe; nenhum outro some: o jogo afunda o monte. **Os olhos e o brilho apagam-se pela força de emissão do material**, que o jogo baixa a zero em 0,27 s; no `spawn` sobe entre 0,63 e 0,77 s.
 
 ## 5. Cores e materiais
 | Chave | Hex | Uso | Aspereza |
@@ -179,7 +182,7 @@ Câmera a 42°, campo de 32°, a 14 m: uns 90 px por metro em 720p. Prova dura: 
 | 3. Leque da crista | de frente, 10 a 36 px entre pontas; as duas mais juntas têm alturas bem diferentes | 1 a 5 px |
 
 **Para a crista não virar feixe de frente:**
-1. As pontas alternam de lado; vistas de frente, caem em x -0,43, -0,17, 0,23, 0,44 e 0,55.
+1. As pontas alternam de lado; vistas de frente, caem em x -0,55, -0,45, -0,23, 0,18 e 0,44.
 2. Alturas em escada: a de trás fica a z ~2,8, a da frente a ~3,35 e as do meio entre 3,3 e 3,62.
 3. No desenho são lâminas finas de frente (0,10). Engrossar para **0,15 na base e 0,11 a meio**; o fundo (0,24) fica igual.
 4. Raiz escura, ponta clara.

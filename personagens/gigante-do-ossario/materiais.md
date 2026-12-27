@@ -4,7 +4,7 @@ Um material opaco de duas faces, `besta`, com quatro mapas por versão. Tudo por
 
 ## Ordem
 1. `modelo.py`: só se a forma mudar. Faz a malha, regrava os `.glb` e `.fbx` **sem acções** e no fim chama `materiais.py`.
-2. Animador põe as acções.
+2. `animacao.py exportar`: põe as acções.
 3. `materiais.py`: muda só as imagens e a força da luz **dentro** dos quatro ficheiros. Malha, UV, ossos, pesos e acções ficam como estão. Pode correr antes ou depois do passo 2.
 
 ```
@@ -16,7 +16,7 @@ Tempo nesta máquina, partilhada: a primeira vez uns 13 minutos (10 são oclusã
 
 O passo pára sem mudar nada se a malha do `.glb` não for a de `modelo.py`.
 
-**Para o Animador:** exporte o `.glb` com o material `besta` como está e depois chame `modelo.exportar_fbx("gigante-do-ossario_leve", animacoes=True)`. Ela põe no `.fbx` as cinco imagens de que a troca precisa. Um `.fbx` com acções e sem elas não é tocado: o comando pára e diz porquê.
+**Ações:** `animacao.py exportar` junta-as aos quatro ficheiros sem tocar no material nem nas imagens. A `modelo.exportar_fbx`, que ele chama, põe no `.fbx` as cinco imagens de que a troca precisa. Um `.fbx` com acções e sem elas não é tocado: o comando pára e diz porquê.
 
 ## Superfícies
 | Superfície | O que tem | Aspereza | Escala do detalhe |
@@ -38,8 +38,10 @@ O passo pára sem mudar nada se a malha do `.glb` não for a de `modelo.py`.
 | | cheia | leve |
 |---|---|---|
 | Mapas | 2048 | 1024 |
-| `.glb` antes / depois | 3 668 / 4 688 KB | 1 236 / 1 453 KB |
-| `.fbx` antes / depois | 10 942 / 4 066 KB | 3 631 / 1 299 KB |
+| `.glb` sem ações, antes / depois da pintura | 3 668 / 4 688 KB | 1 236 / 1 453 KB |
+| `.fbx` sem ações, antes / depois da pintura | 10 942 / 4 066 KB | 3 631 / 1 299 KB |
+| **`.glb` final, com as ações** | **5 042 KB** | **1 807 KB** |
+| **`.fbx` final, com as ações** | **6 324 KB** | **3 557 KB** |
 
 O `.glb` leva cor, normal (OpenGL), oclusão/aspereza/metal e emissão. O `.fbx` leva a aspereza e o metal em imagens à parte; antes não os levava. No Unity, a aspereza tem de ser invertida para suavidade.
 

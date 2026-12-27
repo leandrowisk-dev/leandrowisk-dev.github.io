@@ -2,7 +2,7 @@
 
 `python3 personagens/gigante-do-ossario/modelo.py [cheia] [leve] [imagens]`: sem argumentos faz tudo (peças pesadas, as duas malhas, UV, assados, `.glb`, `.fbx`, folgas e imagens). Demora uns 25 minutos para os modelos com os materiais finais e uns 30 para as imagens nesta máquina de 4 núcleos, partilhada com outro trabalho. Com `imagens` só fotografa.
 
-**Cuidado:** correr `modelo.py` regrava os `.glb` e `.fbx` sem ações. No fim ele chama `materiais.py`, que põe a pintura final (`materiais.md`).
+**Cuidado:** correr `modelo.py` regrava os `.glb` e `.fbx` sem ações. No fim ele chama `materiais.py`, que põe a pintura final (`materiais.md`). Depois é preciso correr `animacao.py exportar`.
 
 ## Ficheiros
 | Ficheiro | O que é |
@@ -22,7 +22,7 @@
 |---|---|---|---|
 | Triângulos | 7 711 | 24 449 | 7 730 / 25 000 |
 | Atlas | 1024 | 2048 | |
-| `.glb`, com os materiais finais | 1 453 KB | 4 688 KB | |
+| `.glb` final, com materiais e ações | 1 807 KB | 5 042 KB | |
 | Malhas / materiais / ossos / influências | 1 / 1 opaco de duas faces / 41 / 3 | igual | 1 / 1 / 41 / 4 |
 | Vértices com pesos misturados (pano) | 1,4% | 1,6% | |
 | Altura / largura / fundo no descanso | 3,62 / 3,30 / 3,68 | 3,64 / 3,29 / 3,67 | 3,62 / 3,26 / 3,7 |
@@ -63,12 +63,12 @@ Tudo é o objeto `corpo`, na mesma malha. Cada osso é **rígido**: 100% de um o
 - **Malha:** a sugestão era de anéis por peça. Medi: com os mesmos triângulos, a redução com pesos seguida de ajuste à forma pesada erra metade (fêmur 1,2 contra 4,1 mm). Anéis só nos chifres, na argola, na corrente e na corda.
 - **Pose do desenho:** joelhos e cotovelos a 5 a 11 cm do sítio, porque os dois lados passaram a ter o mesmo comprimento; crânio 6 cm mais atrás, porque roda nos côndilos. Vê-se em `comparacao.jpg`.
 - **Omoplata esquerda** recuada 10 cm na pose do desenho e 8 no `erguido`: sem isso o chifre entrava nela.
-- **Punho no alto** (`erguido`) em (±1,90; 0; 3,35), em vez de (±1,25; -1,05; 3,35). No sítio do design, visto a 315° e a 42°, 87% do punho caía em cima do corpo e perdia-se; assim são 24%, e no pior ângulo dos outros cinco 17%. O próprio design manda mudar o x e o y neste caso. O cotovelo dobra 90°; a besta fica com 2,23 m para esse lado durante o aviso.
+- **Punho no alto** (`erguido`) em (±1,90; 0; 3,35), em vez de (±1,25; -1,05; 3,35). No sítio do design, visto a 315° e a 42°, 87% do punho caía em cima do corpo e perdia-se; assim são 24%, e no pior ângulo dos outros cinco 17%. O próprio design manda mudar o x e o y neste caso. O cotovelo dobra 90°. **Isto é só a pose de prova:** o `stomp-loop` usa ±1,80, com o punho fechado e à frente do ombro (`animacao.md`).
 - **Raiz dos chifres** 1 cm mais grossa: o osso do crânio furava-a.
 - **Monte da `death`:** 0,92 m de alto, com um chifre espetado até 1,21; planta de 3,35 × 3,25, contra 3,2 × 2,8. As pontas das costelas ficam até 0,7 m dentro da terra (as do par 1, que não se soltam da espinha). A espinha fica inteira, porque a mortalha se agarra a ela.
 
 ## Poses provadas
-`rig_teste.png` (versão leve; frente, diagonal, lado, 42° de frente e de costas). Folgas em mm, na malha leve. A cinemática inversa não falhou nenhum apoio (erro 0). O peso dos nós dos dedos e das solas fica entre -4 e +6 mm do chão, salvo o que se diz.
+A tabela fala das poses de prova de `postura.POSES`, feitas antes das ações. `rig_teste.png` mostra agora quadros das próprias ações (versão leve; frente, diagonal, lado, 42° de frente e de costas), e `tamanho_jogo.png` o q 10 do `stomp-loop`. As folgas das ações estão em `animacao.md`. Folgas em mm, na malha leve. A cinemática inversa não falhou nenhum apoio (erro 0). O peso dos nós dos dedos e das solas fica entre -4 e +6 mm do chão, salvo o que se diz.
 
 | Pose | Passa? | Folga mais curta |
 |---|---|---|
@@ -122,9 +122,3 @@ modelo.posar(arm, p)                                        # escreve matrix_bas
 - **Godot 4:** importar `gigante-do-ossario_leve.glb`. A frente dela é o +Z do ficheiro. Os olhos apagam-se em `emission_energy_multiplier`.
 - **Unity:** `gigante-do-ossario_leve.fbx`, Rig = **Generic**, Root node = `root`. O `.fbx` leva a rugosidade e o metal em imagens à parte.
 - **three.js:** `GLTFLoader`; os olhos apagam-se em `material.emissiveIntensity`. Precisa de mapa de ambiente para o osso não ficar chapado.
-
-## Dúvidas para o Designer
-- Confirma os lados da crista pela imagem (tabela da secção 2)?
-- O punho no alto em (±1,90; 0; 3,35) serve?
-- O punho da queda pode passar por x 1,34 a z 2,2, em vez de 1,05?
-- O monte com um chifre a 1,21 serve, ou prefere o crânio mais deitado, com a cara para baixo?

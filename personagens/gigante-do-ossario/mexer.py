@@ -439,7 +439,7 @@ def mola(sinal, hz, amort, ciclo, ganho=1.):
     w, dt = 2 * np.pi * hz, 1 / FPS / K
     y, v = S[0].copy(), np.zeros(S.shape[1])
     out = np.empty_like(S)
-    for _ in range(4 if ciclo else 1):
+    for _ in range(16 if ciclo else 1):                      # voltas que cheguem para se repetir
         for i, s in enumerate(S):
             v += (w * w * (s - y) - 2 * amort * w * v) * dt
             y = y + v * dt
@@ -450,7 +450,7 @@ def mola(sinal, hz, amort, ciclo, ganho=1.):
     return out
 
 
-def cadeia(ancora, comp, ciclo, ar=1.2, dir0=None, g=G, empurra=None):
+def cadeia(ancora, comp, ciclo, ar=1.2, dir0=None, g=G):
     """Cadeia de pêndulos pendurada de `ancora` (n, 3): devolve as direções (n, elos, 3)."""
     K = 12
     X = np.asarray(ancora, float)
@@ -464,7 +464,7 @@ def cadeia(ancora, comp, ciclo, ar=1.2, dir0=None, g=G, empurra=None):
     P = np.vstack([S[0], S[0] + np.cumsum(D * np.array(comp)[:, None], 0)])
     Q = P.copy()
     out = np.empty((len(S), m, 3))
-    for _ in range(4 if ciclo else 1):
+    for _ in range(16 if ciclo else 1):                      # voltas que cheguem para se repetir
         for i, s in enumerate(S):
             v = (P - Q) * (1 - ar * dt)
             Q = P.copy()
@@ -479,8 +479,6 @@ def cadeia(ancora, comp, ciclo, ar=1.2, dir0=None, g=G, empurra=None):
                         P[1] = P[1] - c
                     else:
                         P[e], P[e + 1] = P[e] + c / 2, P[e + 1] - c / 2
-                if empurra is not None:
-                    P = empurra(P, i / K)
             out[i] = un(np.diff(P, axis=0))
     out = out[::K].copy()
     if ciclo:
@@ -488,34 +486,49 @@ def cadeia(ancora, comp, ciclo, ar=1.2, dir0=None, g=G, empurra=None):
     return out
 
 
-def _ferro(L):
-    """A corrente não entra no chão nem na ponta do queixo: fica sempre à frente dele."""
-    Q = np.stack([l["queixo"] for l in L])
-    f = np.linspace(0, 1, 6)[:, None]
-
-    def empurra(P, t):
-        i = min(int(t), len(Q) - 1)
-        k = Q[i] + (Q[min(i + 1, len(Q) - 1)] - Q[i]) * (t - i)
-        I = np.linalg.inv(k)
-        for e in range(len(P) - 1):
-            S = (P[e] * (1 - f) + P[e + 1] * f) @ I[:3, :3].T + I[:3, 3]
-            d = (S[:, 1] + 1.915) * ((np.abs(S[:, 0]) < .24) & (S[:, 2] > 1.06) & (S[:, 2] < 1.42) & (S[:, 1] < -1.45))
-            if d.max() > 0:
-                v = -k[:3, 1] * d.max()
-                P[e + 1] = P[e + 1] + v
-                if e:
-                    P[e] = P[e] + v
-        P[1:, 2] = np.maximum(P[1:, 2], .065)
-        return P
-    return empurra
+def pendulo(ancora, L, ciclo, am, lim=48.):
+    """Peso pendurado a L metros de um ponto que mexe: inclinação (n, 2) em graus, no mundo. Nunca passa de `lim`: é ferro, não voa."""
+    y = mola(np.asarray(ancora)[:, :2], math.sqrt(G / L) / 2 / np.pi, am, ciclo, 1 / L)
+    r = np.linalg.norm(y, axis=1, keepdims=True) + 1e-9
+    return y / r * lim * np.tanh(np.degrees(np.arctan(r)) / lim)
 
 
-def _pesado(d, lim):
-    """Encosta suavemente a `lim` graus da vertical o que se levante mais do que isso."""
-    t = np.degrees(np.arccos(np.clip(-d[..., 2], -1, 1)))
-    k = lim * np.tanh(t / lim)
-    h = un(d * A(1, 1, 0) + A(0, -1e-6, 0))
-    return h * np.sin(np.radians(k))[..., None] - A(0, 0, 1) * np.cos(np.radians(k))[..., None]
+def _baixo(T):
+    """Inclinação (…, 2) em graus -> direção."""
+    r = np.linalg.norm(T, axis=-1, keepdims=True) + 1e-9
+    a = np.radians(np.minimum(r, 88.))
+    return np.concatenate([T / r * np.sin(a), -np.cos(a)], -1)
+
+
+def _envolve(x, ciclo, s=1.):
+    """Curva macia que nunca fica abaixo de x: chega antes e larga depois."""
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    m = "wrap" if ciclo else "nearest"
+    y = np.asarray(x, float)[:-1] if ciclo else np.asarray(x, float)
+    r = int(round(2 * s))
+    y = gaussian_filter1d(maximum_filter1d(y, 2 * r + 1, mode=m), s, mode=m, radius=r)
+    return np.r_[y, y[0]] if ciclo else y
+
+
+def _corrente(a, L, topo, comp):
+    """Dois pesos pendurados um no outro. O chão e a ponta do queixo empurram-nos para a frente, sem saltos. -> direções (n, 2, 3)."""
+    T1 = pendulo(topo, .45, a.ciclo, .55)
+    T2 = pendulo(topo + _baixo(T1) * comp[0], .45, a.ciclo, .55)
+    F = np.stack([-l["cabeca"][:3, 1] for l in L])[:, :2]
+    F /= np.linalg.norm(F, axis=1, keepdims=True)
+    k = [np.linalg.inv(l["queixo"]) for l in L]
+    f = np.linspace(0, 1, 7)[:, None]
+    fora = np.flatnonzero(topo[:, 2] > sum(comp) + .07)      # a nascer, a ponta ainda vem presa na terra
+    fora = fora[0] if topo[0, 2] < 0 else 0
+
+    def serve(i, e):
+        d = _baixo(np.stack([T1[i] + F[i] * e, T2[i] + F[i] * e * 1.25]))
+        P = np.vstack([topo[i] + d[0] * comp[0] * f, topo[i] + d[0] * comp[0] + d[1] * comp[1] * f])
+        S = P @ k[i][:3, :3].T + k[i][:3, 3]
+        return P[:, 2].min() > min(.06, topo[i, 2] - .05) and not ((np.abs(S[:, 0]) < .24) & (S[:, 2] > 1.06) & (S[:, 2] < 1.42) & (S[:, 1] > -1.93) & (S[:, 1] < -1.45)).any()
+    e = np.array([0. if i < fora else next((x for x in range(0, 130, 2) if serve(i, x)), 0.) for i in range(a.n)])
+    e = _envolve(e, a.ciclo, 1.5)[:, None]
+    return np.stack([_baixo(T1 + F * e), _baixo(T2 + F * e * 1.25)], 1)
 
 
 def aponta(p, n, d, vira):
@@ -538,9 +551,8 @@ def pendurar(a, pano=.8, rijo=None):
     L = [p.leva() for p in a.P]
     pt = lambda b, x: np.stack([(l[b] @ np.r_[x, 1])[:3] for l in L])  # noqa: E731
     # a argola roda no focinho, só para a frente e para trás, até onde o osso deixa
-    comp = np.linalg.norm(O.pta["sec_argola"] - O.cab["sec_argola"])
     eixoX = np.stack([l["cabeca"][:3, 0] for l in L])
-    d = cadeia(pt("cabeca", O.cab["sec_argola"]), [comp], a.ciclo, 5.)[:, 0]
+    d = _baixo(pendulo(pt("cabeca", O.cab["sec_argola"]), .25, a.ciclo, .6))
     d = un(d - (d * eixoX).sum(1, keepdims=True) * eixoX)
     d0 = un(O.pta["sec_argola"] - O.cab["sec_argola"])
     ang = np.empty(n)
@@ -551,31 +563,20 @@ def pendurar(a, pano=.8, rijo=None):
     R0, c0 = pecas()["sec_argola"], O.cab["sec_argola"]
     for i in range(n):                                       # e nunca dentro dele
         k = np.linalg.inv(L[i]["queixo"]) @ L[i]["cabeca"]
-        while ang[i] > -60:
+        while ang[i] > -66:
             S = ((R0 - c0) @ euler(x=ang[i]).T + c0) @ k[:3, :3].T + k[:3, 3]
             if not ((np.abs(S[:, 0]) < .22) & (S[:, 2] > 1.08) & (S[:, 2] < 1.46) & (S[:, 1] > -1.89)).any():
                 break
             ang[i] -= 2
-    from scipy.ndimage import gaussian_filter1d
-    liso = gaussian_filter1d(ang[:-1] if a.ciclo else ang, .8, mode="wrap" if a.ciclo else "nearest")
-    ang = np.minimum(ang, np.r_[liso, liso[0]] if a.ciclo else liso)
+    ang = -_envolve(-ang, a.ciclo)
     for i, p in enumerate(a.P):
         p.gira(sec_argola=0)
         base = p.delta("cabeca")
         p.orienta("sec_argola", base @ euler(x=ang[i]))
     L = [p.leva() for p in a.P]
     comp = [np.linalg.norm(O.pta[b] - O.cab[b]) for b in ("sec_corrente_1", "sec_corrente_2")]
-    c = cadeia(pt("sec_argola", O.cab["sec_corrente_1"]), comp, a.ciclo, 5.5, empurra=_ferro(L))
-    leve, c = c, _pesado(c, 48.)                             # ferro grosso: não voa na horizontal
-    topo = pt("sec_argola", O.cab["sec_corrente_1"])[:, 2]
-    for i in range(n):                                       # menos quando é o chão que a dobra
-        for w in np.linspace(0, 1, 11):
-            x = un(c[i] * (1 - w) + leve[i] * w)
-            z = topo[i] + np.cumsum(x[:, 2] * comp)
-            if z.min() > .055:
-                break
-        c[i] = x
-    corda = {b: cadeia(pt("pescoco_1", O.cab[b]), [np.linalg.norm(O.pta[b] - O.cab[b])], a.ciclo, 3.0)[:, 0] for b in ("sec_corda_1", "sec_corda_2")}
+    c = _corrente(a, L, pt("sec_argola", O.cab["sec_corrente_1"]), comp)
+    corda = {b: _baixo(pendulo(pt("pescoco_1", O.cab[b]), np.linalg.norm(O.pta[b] - O.cab[b]), a.ciclo, .4)) for b in ("sec_corda_1", "sec_corda_2")}
     mort = {}
     for b in ("sec_mortalha_1", "sec_mortalha_E", "sec_mortalha_D"):
         mort[b] = cadeia(pt(O.pai[b], O.cab[b]), [.45], a.ciclo, 7.)[:, 0]
@@ -732,6 +733,25 @@ def medir(a, vel=None):
         tw = [p.torcao[l] if hasattr(p, "torcao") else 0 for p in a.P]
         J = M["radio_" + l][:, :3, 3]
         r["braço " + l] = f"cotovelo {cot.min():.0f}..{cot.max():.0f} | pulso contra o antebraço {h.min():.0f}..{h.max():.0f} (descanso {h0:.0f}) | pulso giro {pv.max():.0f} no {pv.argmax() + 1} | cúbito/rádio {dc.max():.0f} no {dc.argmax()+1} | torção {min(tw)}..{max(tw)} | cotovelo anda {np.linalg.norm(np.diff(J, axis=0), axis=1).max() * 1000:.0f} no {np.linalg.norm(np.diff(J, axis=0), axis=1).argmax() + 1}"
+    return r
+
+
+def balanco(a):
+    """O que pende: maior giro num quadro e maior mudança de giro de um quadro para o seguinte (graus e quadro), no mundo; e quanto a ponta muda de velocidade (cm/quadro), ao lado do mesmo valor no ponto que a segura."""
+    L, O, r = [p.leva() for p in a.P], PO.OSS, {}
+    pt = lambda b, x: np.stack([(l[b] @ np.r_[x, 1])[:3] for l in L]) * 100  # noqa: E731
+    for b in ("sec_argola", "sec_corrente_1", "sec_corrente_2", "sec_corda_1", "sec_corda_2", "sec_mortalha_1", "sec_mortalha_E", "sec_mortalha_D"):
+        e = "cabeca" if b in ("sec_argola", "sec_corrente_1", "sec_corrente_2") else O.pai[b]
+        c, f = pt(b, O.cab[b]), pt(b, O.pta[b])
+        s = pt(e, O.cab["sec_argola"] if e == "cabeca" else O.cab[b])
+        d = un(f - c)
+        if a.ciclo:                                          # dá a volta: a emenda conta como outro quadro qualquer
+            d, f, s = (np.vstack([x, x[1:3]]) for x in (d, f, s))
+        w = np.cross(d[:-1], d[1:])
+        g = np.degrees(np.arctan2(np.linalg.norm(w, axis=1), (d[:-1] * d[1:]).sum(1)))
+        w = np.degrees(np.linalg.norm(np.diff(un(w + 1e-12) * np.radians(g)[:, None], axis=0), axis=1))
+        v = lambda x: np.linalg.norm(np.diff(x, 2, axis=0), axis=1)  # noqa: E731
+        r[b] = f"giro {g.max():.0f} no {g.argmax() % (a.n - 1) + 2} | muda {w.max():.0f} no {w.argmax() % (a.n - 1) + 2} | ponta {v(f).max():.0f} no {v(f).argmax() % (a.n - 1) + 2}, quem segura {v(s).max():.0f} no {v(s).argmax() % (a.n - 1) + 2}"
     return r
 
 

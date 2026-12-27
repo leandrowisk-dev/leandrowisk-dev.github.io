@@ -38,9 +38,16 @@
     },
     "revisor": {
       "inicio": "2026-12-27T07:24:19+00:00",
-      "estado": "em_andamento",
-      "nota": "Conferindo tudo"
+      "estado": "concluido",
+      "nota": "Aprovada; corrente corrigida",
+      "fim": "2026-12-27T07:53:54+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-27T07:53:54+00:00",
+      "fim": "2026-12-27T07:53:54+00:00",
+      "estado": "aprovado",
+      "nota": "Pronta para o jogo"
     }
   },
-  "atualizado": "2026-12-27T07:24:19+00:00"
+  "atualizado": "2026-12-27T07:53:54+00:00"
 }

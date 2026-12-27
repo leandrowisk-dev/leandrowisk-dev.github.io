@@ -21,7 +21,7 @@ O usuário pediu para fazer só o que o jogo precisa mesmo. **Esta lista vale so
 
 **Depois do 11 (revisto em 2026-12-26 com o Estúdio de Jogos, a pedido do usuário: só o que o jogo precisa mesmo):**
 Brás, Elvira e Garcia **aprovados**. A seguir, por ordem:
-1. **Besta do Ossário** (pasta `gigante-do-ossario`): o usuário escolheu a proposta 2. Modelo, materiais e animações prontos e revistos; última correção na corrente. Em paralelo, `ult_ossuary` do Venâncio (efeito aos 0,90 s).
+1. **Besta do Ossário** (pasta `gigante-do-ossario`): o usuário escolheu a proposta 2. **Aprovada** e entregue (2026-12-27). Em paralelo, `ult_ossuary` do Venâncio (efeito aos 0,90 s).
 2. **Horda:** o usuário não quer inimigos comuns novos ("Já temos bastante variações"). Versões de multidão da Arqueira, do Malhador, do Pastor e do Forcado **aprovadas** (`camponeses/horda.md`); os outros passam com a redução automática do jogo.
 3. **Cavaleiro da Morte:** só conceito, uma prancha do personagem e depois as quatro armas (Espada e escudo, Machado de guerra, Lança, Maça). Modelo só com a aprovação do usuário.
 

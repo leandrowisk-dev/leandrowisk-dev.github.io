@@ -252,7 +252,8 @@ def silhueta(pasta):
     for v in ("cheia", "leve"):
         palco(v, chao=False)
         for az, el in ((0, 6), (31, 6), (90, 6), (180, 6), (0, 42), (140, 42)):
-            Z.camera(Vector((0, 0, 1.75)) + Z.orbita(az, el, 14), (0, 0, 1.75), escala=5.0)
+            d = Vector((0, 0, .3 if az == 140 else 0))         # visto de trás a 42°, o chifre sobe
+            Z.camera(Vector((0, 0, 1.75)) + d + Z.orbita(az, el, 14), Vector((0, 0, 1.75)) + d, escala=5.4)
             with tempfile.TemporaryDirectory() as t:
                 Z.silhueta(pathlib.Path(t) / "a.png", (420, 380))
                 im = Image.open(pathlib.Path(t) / "a.png").convert("RGB")
@@ -301,16 +302,16 @@ def jogo(pasta):
         G.luz_apresenta(Z, az + 20, None)
         Z.ambiente("#6F7C94", .22, Z.NEVOA, Z.NOITE)
         # só o meio da imagem de 1280 x 720, à mesma escala
-        Z.camera(Vector((0, 0, 1.0)) + Z.orbita(az, 42, 14), (0, 0, 1.0), fov=2 * math.degrees(math.atan(math.tan(math.radians(16)) * LADO / 720)), shift=(0, 30 / LADO))
+        Z.camera(Vector((0, 0, 1.0)) + Z.orbita(az, 42, 14), (0, 0, 1.0), fov=2 * math.degrees(math.atan(math.tan(math.radians(16)) * LADO / 720)), shift=(0, 60 / LADO))
         with tempfile.TemporaryDirectory() as t:
             f = pathlib.Path(t) / "a.png"
             Z.render(f, (LADO, LADO), 24)
             return Image.open(f).convert("RGB")
     ang = [(0, "frente"), (45, "45"), (90, "lado"), (180, "costas"), (225, "225"), (315, "315")]
     A_ = [(uma("desenho", a), f"{t}" + ("°" if t.isdigit() else "")) for a, t in ang]
-    B_ = [(uma("erguido_D", a), f"golpe, {t}" + ("°" if t.isdigit() else "")) for a, t in ang]
+    B_ = [(uma("stomp-loop:10", a), f"golpe, {t}" + ("°" if t.isdigit() else "")) for a, t in ang]
     L = LADO
-    T = Image.new("RGB", (L * 6, L * 2 + 260), "#15171D")
+    T = Image.new("RGB", (L * 6, L * 2 + 350), "#15171D")
     for i, (im, t) in enumerate(A_ + B_):
         T.paste(letreiro(im.copy(), t), (i % 6 * L, i // 6 * L))
     ImageDraw.Draw(T).text((10, L * 2 + 8), "a besta inteira em 64 px de alto: tamanho real, e seis delas ampliadas 3 vezes", fill="#E9E6DE", font=fonte(18))
@@ -320,7 +321,7 @@ def jogo(pasta):
         T.paste(p, (x, L * 2 + 90))
         x += p.width + 6
     for i in (0, 3, 6, 9, 7, 11):
-        p = p64[i].crop((14, 14, p64[i].width - 14, p64[i].height - 14))
+        p = p64[i].crop((9, 3, p64[i].width - 9, p64[i].height - 3))
         T.paste(p.resize((p.width * 3, p.height * 3), Image.NEAREST), (x + 10, L * 2 + 36))
         x += p.width * 3 + 10
     guarda(T, pasta / "tamanho_jogo.png")

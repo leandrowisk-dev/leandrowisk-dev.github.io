@@ -68,8 +68,8 @@
   },
   "limite_triangulos": 25000,
   "versoes": {
-    "cheia": {"limite_triangulos": 25000, "alvo": 24260, "atlas_px": 2048},
-    "leve": {"limite_triangulos": 7730, "alvo": 7618, "atlas_px": 1024}
+    "cheia": {"limite_triangulos": 25000, "alvo": 24260, "real": 24449, "atlas_px": 2048},
+    "leve": {"limite_triangulos": 7730, "alvo": 7618, "real": 7711, "atlas_px": 1024}
   },
   "medidas_m": {
     "altura": 3.62,
@@ -79,18 +79,18 @@
     "largura_corpo_e_pernas": 2.0,
     "fundo_pose_do_desenho": 4.1,
     "fundo_cabeca_a_direito": 3.7,
-    "largura_a_andar": 2.9,
+    "largura_a_andar": 3.32,
     "punho": {"largura": 0.62, "chao_ao_pulso": 0.75},
     "cranio": {"largura": 0.64, "comprimento": 1.2, "orbita": 0.17, "olho": [0.23, -1.52, 2.06], "focinho": [0, -2.01, 1.44]},
     "chifre_pontos": [[0.29, -1.23, 2.28], [0.56, -1.14, 2.28], [0.87, -1.18, 2.27], [1.14, -1.41, 2.34], [1.27, -1.76, 2.48], [1.18, -2.11, 2.67]],
     "chifre_raios": [0.128, 0.124, 0.108, 0.084, 0.052, 0.006],
     "vertebras_y_z": [[1.21, 1.35], [1.06, 1.53], [0.90, 1.70], [0.73, 1.87], [0.56, 2.02], [0.37, 2.16], [0.18, 2.30], [-0.04, 2.37], [-0.27, 2.42], [-0.49, 2.36], [-0.71, 2.28], [-0.89, 2.13]],
     "crista": [
-      {"ponta": 1, "base_y_z": [0.37, 2.16], "comprimento": 1.10, "para_tras_graus": 53, "para_o_lado_graus": 30, "lado": "E", "osso": "crista_1"},
-      {"ponta": 2, "base_y_z": [0.18, 2.30], "comprimento": 1.23, "para_tras_graus": 32, "para_o_lado_graus": 8, "lado": "D", "osso": "crista_1"},
-      {"ponta": 3, "base_y_z": [-0.04, 2.37], "comprimento": 1.30, "para_tras_graus": 24, "para_o_lado_graus": 10, "lado": "E", "osso": "crista_2"},
-      {"ponta": 4, "base_y_z": [-0.27, 2.42], "comprimento": 1.25, "para_tras_graus": 17, "para_o_lado_graus": 20, "lado": "D", "osso": "crista_2"},
-      {"ponta": 5, "base_y_z": [-0.49, 2.36], "comprimento": 1.08, "para_tras_graus": 3, "para_o_lado_graus": 24, "lado": "E", "osso": "pescoco_1"}
+      {"ponta": 1, "base_y_z": [0.37, 2.16], "comprimento": 1.10, "para_tras_graus": 53, "para_o_lado_graus": 30, "lado": "D", "osso": "crista_1"},
+      {"ponta": 2, "base_y_z": [0.18, 2.30], "comprimento": 1.23, "para_tras_graus": 32, "para_o_lado_graus": 8, "lado": "E", "osso": "crista_1"},
+      {"ponta": 3, "base_y_z": [-0.04, 2.37], "comprimento": 1.30, "para_tras_graus": 24, "para_o_lado_graus": 10, "lado": "D", "osso": "crista_2"},
+      {"ponta": 4, "base_y_z": [-0.27, 2.42], "comprimento": 1.25, "para_tras_graus": 17, "para_o_lado_graus": 20, "lado": "E", "osso": "crista_2"},
+      {"ponta": 5, "base_y_z": [-0.49, 2.36], "comprimento": 1.08, "para_tras_graus": 3, "para_o_lado_graus": 24, "lado": "D", "osso": "pescoco_1"}
     ],
     "crista_seccao": {"fundo_na_base": 0.24, "largura_na_base": 0.15, "largura_a_meio": 0.11},
     "costelas": [
@@ -113,7 +113,7 @@
   "pecas": [
     {"nome": "cranio", "tecnica": "malha própria", "cor": "osso", "obrigatoria": true, "osso": "cabeca", "triangulos": {"cheia": 2800, "leve": 900}},
     {"nome": "queixo_e_dentes", "tecnica": "malha própria", "cor": "osso", "obrigatoria": true, "osso": "queixo", "triangulos": {"cheia": 1200, "leve": 300}, "notas": "aberto 17 graus em descanso; dentes de trás pintados na leve"},
-    {"nome": "olhos", "tecnica": "malha própria", "cor": "luz", "obrigatoria": true, "osso": "cabeca", "triangulos": {"cheia": 160, "leve": 48}},
+    {"nome": "olhos", "tecnica": "malha própria", "cor": "luz", "obrigatoria": true, "osso": "olhos", "triangulos": {"cheia": 160, "leve": 48}},
     {"nome": "chifres", "tecnica": "malha própria", "cor": "chifre", "obrigatoria": true, "osso": "cabeca", "triangulos": {"cheia": 1600, "leve": 480}},
     {"nome": "punhos", "tecnica": "malha própria", "cor": "osso", "obrigatoria": true, "osso": "mao_*; dedos_mao_*", "triangulos": {"cheia": 4600, "leve": 1760}, "notas": "polegar solto, preso a mao_*"},
     {"nome": "crista", "tecnica": "malha própria", "cor": "osso", "obrigatoria": true, "osso": "crista_1; crista_2; pescoco_1", "triangulos": {"cheia": 1000, "leve": 300}, "notas": "cinco pontas em leque"},
@@ -128,12 +128,12 @@
     {"nome": "pes", "tecnica": "malha própria", "cor": "osso", "obrigatoria": true, "osso": "pe_*; dedos_pe_*", "triangulos": {"cheia": 1000, "leve": 280}},
     {"nome": "argola_e_corrente", "tecnica": "malha própria", "cor": "ferro", "obrigatoria": true, "osso": "sec_argola; sec_corrente_1; sec_corrente_2", "triangulos": {"cheia": 500, "leve": 150}},
     {"nome": "corda", "tecnica": "malha própria", "cor": "corda", "obrigatoria": true, "osso": "pescoco_1; sec_corda_1; sec_corda_2", "triangulos": {"cheia": 400, "leve": 100}},
-    {"nome": "mortalha", "tecnica": "malha própria", "cor": "mortalha", "obrigatoria": true, "osso": "lombo; pelvis; sec_mortalha_*", "triangulos": {"cheia": 500, "leve": 160}, "notas": "folha simples; beira e rasgões recortados na malha"},
+    {"nome": "mortalha", "tecnica": "malha própria", "cor": "mortalha", "obrigatoria": true, "osso": "peito; lombo; pelvis; sec_mortalha_*", "triangulos": {"cheia": 500, "leve": 160}, "notas": "folha simples; beira e rasgões recortados na malha"},
     {"nome": "terra_e_raizes", "tecnica": "malha própria", "cor": "terra", "obrigatoria": false, "osso": "peito; lombo", "triangulos": {"cheia": 300, "leve": 0}, "notas": "pintada na leve"}
   ],
   "esqueleto": {
     "tipo": "proprio",
-    "ossos_total": 40,
+    "ossos_total": 41,
     "eixos": "X da direita para a esquerda dela; +X baixa o focinho e leva a ponta do membro para trás",
     "pesos": "um osso por vértice; só corda e mortalha misturam, até 4",
     "posicao_animada": ["pelvis", "escapula_E", "escapula_D", "todos em spawn e death"],
@@ -150,6 +150,7 @@
       {"nome": "pescoco_2", "pai": "pescoco_1", "cabeca_m": [0, -0.71, 2.28]},
       {"nome": "cabeca", "pai": "pescoco_2", "cabeca_m": [0, -1.07, 2.18], "limite_graus": {"lado": 30}},
       {"nome": "queixo", "pai": "cabeca", "cabeca_m": [0, -1.23, 2.06], "limite_graus": {"X": [-17, 20]}},
+      {"nome": "olhos", "pai": "cabeca", "cabeca_m": [0, -1.52, 2.06], "notas": "leva os discos acesos; único com escala animada: cresce no spawn, encolhe na death"},
       {"nome": "escapula_E", "pai": "peito", "cabeca_m": [0.80, -0.40, 2.35], "limite_graus": 12, "desliza_m": 0.06},
       {"nome": "umero_E", "pai": "escapula_E", "cabeca_m": [1.05, -0.69, 2.00]},
       {"nome": "radio_E", "pai": "umero_E", "cabeca_m": [1.48, -0.27, 1.33]},
@@ -192,22 +193,22 @@
   "animacoes": ["spawn", "idle-loop", "walk-loop", "stomp-loop", "death", "hit"],
   "acoes_fps": 30,
   "acoes": {
-    "spawn": {"quadros": 46, "segundos": 1.5, "loop": false, "obrigatoria": true, "comeca_na_acao_do_dono": {"acao": "ult_ossuary", "s": 0.9}, "eventos": {"pontas": 1, "punho_D": 10, "punho_E": 14, "olhos": 24, "pe_E": 32, "pe_D": 35}, "emissao_sobe_s": [0.77, 0.97], "acaba_em": "stomp-loop q 77"},
+    "spawn": {"quadros": 46, "segundos": 1.5, "loop": false, "obrigatoria": true, "comeca_na_acao_do_dono": {"acao": "ult_ossuary", "s": 0.9}, "eventos": {"pontas": 3, "punho_D": 10, "punho_E": 14, "olhos": 24, "pe_E": 32, "pe_D": 35}, "emissao_sobe_s": [0.63, 0.77], "acaba_em": "stomp-loop q 77"},
     "idle-loop": {"quadros": 121, "segundos": 4.0, "loop": true, "obrigatoria": true, "corpo": "q 1 é a pose do desenho; duas respirações; a cabeça varre de 27 à esquerda a 10 à direita (q 60) e volta; queixo bate no 84"},
     "walk-loop": {"quadros": 37, "segundos": 1.2, "loop": true, "obrigatoria": true, "velocidade_no_jogo_m_s": 1.6, "passada_m": 1.92, "ritmo_aceitavel": [0.8, 1.4], "pousam": {"pe_E": 1, "mao_E": 10, "pe_D": 19, "mao_D": 28}, "quadros_de_apoio": 23, "punhos_x": 1.0, "pes_x": 0.6, "sobe_m": {"punho": 0.25, "pe": 0.15}},
     "stomp-loop": {
       "quadros": 91, "segundos": 3.0, "loop": true, "obrigatoria": true,
       "acerto": [22, 67], "acerto_s": [0.7, 2.2], "punho": ["D", "E"],
       "aviso": [[4, 16], [49, 61]], "aviso_s": [[0.1, 0.5], [1.6, 2.0]],
-      "punho_no_alto_m": [-1.25, -1.05, 3.35],
+      "punho_no_alto_m": [-1.8, 0.15, 3.42],
       "punho_no_chao_m": [[-0.6, -1.2, 0], [0.6, -1.2, 0]],
-      "bacia_y_z": {"alto": [1.24, 0.95], "acerto": [1.12, 1.08], "assente": [1.14, 1.06]},
-      "peito_graus": {"alto": -11, "acerto": 5, "tomba_para_o_apoio": 8},
+      "bacia_y_z": {"alto": [1.41, 0.83], "acerto": [1.12, 1.08], "assente": [1.14, 1.06]},
+      "peito_graus": {"alto": -27, "acerto": 5, "tomba_para_o_apoio": 15},
       "cabeca_vira_para_o_apoio_graus": 27,
       "dano": {"forma": "roda", "raio_m": 3.0, "centro_m": [0, -1.2]},
       "entrada_de_outra_acao": {"quadro": 77, "s": 2.533, "mistura_s": [0.15, 0.2], "golpe_depois_de_s": 1.17}
     },
-    "death": {"quadros": 67, "segundos": 2.2, "loop": false, "obrigatoria": true, "comeca_em": "stomp-loop q 32", "emissao_apaga_s": [0, 0.27], "eventos": {"cabeca_no_chao": 20, "peito_no_chao": 28, "bacia_no_chao": 34}, "parado_a_partir_de": 50, "monte_m": [3.2, 2.8, 0.95]},
+    "death": {"quadros": 67, "segundos": 2.2, "loop": false, "obrigatoria": true, "comeca_em": "stomp-loop q 32", "emissao_apaga_s": [0, 0.27], "eventos": {"cabeca_no_chao": 20, "peito_no_chao": 28, "bacia_no_chao": 34}, "parado_a_partir_de": 55, "monte_m": [3.35, 3.25, 1.21]},
     "hit": {"quadros": 13, "segundos": 0.4, "loop": false, "obrigatoria": false, "somada": true}
   },
   "compasso": {"primeiro_golpe_s": 2.67, "intervalo_s": 1.5, "golpes": 7, "ultimo_golpe_s": 11.67, "death_comeca_s": 12.0},
