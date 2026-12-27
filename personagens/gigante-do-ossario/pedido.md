@@ -26,3 +26,8 @@
 1. **Colosso de costelas:** bruto curvado, caixa torácica enorme e aberta com a luz presa dentro, crânio grande e baixo entre os ombros, braços compridos com garras.
 2. **Besta de ossos:** crânio de animal com chifres, corpo pesado apoiado nos punhos, espinha com pontas.
 3. **Rei dos mortos:** gigante de pé, feito de esqueletos entrelaçados, restos de mortalha, coroa de costelas.
+
+## Escolha do usuário (2026-12-26): a 2, Besta de Ossos
+"2". O modelo tem de ficar igual a `conceitos/proposta_2.png` (também `conceitos/besta_frente_e_jogo.jpg`): crânio de auroque com chifres largos, crista de cinco pontas em leque, peito fundo, punhos de gorila, ancas baixas, argola e corrente, corda no pescoço, mortalha rasgada na garupa.
+Medidas do desenho: 3,62 m com a crista, 3,26 m de largura, 2,00 m de corpo e pernas, 4,1 m de fundo.
+As propostas 1 e 3 ficam guardadas em `conceitos/`; não se desenvolvem.
