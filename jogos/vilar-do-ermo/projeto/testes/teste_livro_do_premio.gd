@@ -131,7 +131,7 @@ func _rara(encaixe: String, poder := 20) -> Dictionary:
 func teste_a_peca_e_o_poder_por_onde_se_comeca() -> void:
 	var h := Heroi.new()
 	h.livro = {"dois_de_uma_vez": 0.5, "fila_sem_fim": 0.5}
-	h.ouro = 300
+	h.ouro = 500
 	h.ferro = 4
 	igual(Oficina.primeira_gravacao(h), [], "sem peça que aceite")
 	h.guardar(_rara("peito", 20))
@@ -159,7 +159,7 @@ func teste_rui_abre_uma_vez_em_gravar_e_um_toque_grava() -> void:
 	j.heroi.guardar(_rara("peito"))
 	j.heroi.vestir(0)
 	igual([c.de_gravar(), c.vistos], [[], []], "sem com que pagar: espera a próxima visita")
-	j.heroi.ouro = 300
+	j.heroi.ouro = 500
 	j.heroi.ferro = 4
 	var par := c.de_gravar()
 	igual([par.size(), "gravar" in c.vistos, c.de_gravar()], [2, true, []], "uma vez só")

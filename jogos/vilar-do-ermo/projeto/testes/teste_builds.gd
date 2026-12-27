@@ -257,7 +257,7 @@ func teste_pa_atordoa_na_segunda_pancada_e_desenterra_a_cada_seis() -> void:
 	confere(not c.atordoado(), "atordoou na primeira")
 	var no_mirado := 5000 - c.vida
 	var no_lado := 5000 - lado.vida
-	confere(no_mirado > 0 and absf(no_lado / float(no_mirado) - 0.4) < 0.06, "ao lado leva 40%%: %d e %d" % [no_lado, no_mirado])
+	confere(no_mirado > 0 and absf(no_lado / float(no_mirado) - 0.3) < 0.05, "ao lado leva 30%%: %d e %d" % [no_lado, no_mirado])
 	await _bater()
 	confere(c.atordoado(), "a segunda na mesma pessoa atordoa")
 	for i in 4:
