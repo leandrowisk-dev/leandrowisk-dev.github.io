@@ -21,7 +21,7 @@ func _alvo() -> Vector3:
 		_qual = jornada.atividades.todas[0]
 		return frade.global_position + Vector3(200, 0, 0)
 	_qual = null
-	if not is_instance_valid(jornada) or not jornada.comecou or jornada.sem_luta < 2.0 or jornada.conquista_aqui() != null:
+	if not is_instance_valid(jornada) or not jornada.comecou or jornada.sem_luta < 2.0 or jornada.conquista_aqui() != null or not jornada.despojos.no_chao.is_empty():  # primeiro o que caiu: os nomes ficavam um por cima do outro
 		return Vector3.INF
 	var a := jornada.atividades.convidando(float(Dados.tabela("locais")["uso"]["convite_m"]))
 	if a == null or a.id in jornada.usados:

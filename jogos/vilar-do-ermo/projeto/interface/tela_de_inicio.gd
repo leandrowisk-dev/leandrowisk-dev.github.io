@@ -206,6 +206,7 @@ func _abrir_dialogo(titulo: String, linhas: Array[String], botoes: Array[Array])
 	for q in botoes:  # [texto, o que faz, é o osso]
 		var b := FichaDoHeroi.botao(q[0], 30 if q[2] else 25, Vector2(250 if q[2] else 200, 92 if q[2] else 80), q[2])
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.size_flags_stretch_ratio = 1.55 if q[2] else 1.0  # as volutas do osso comem largura
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		b.resized.connect(Estilo.caber.bind(b))

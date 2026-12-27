@@ -52,7 +52,7 @@ func _ready() -> void:
 		for p in PaginasDaArvore.do_grupo(g):
 			if p["centro"] == "":
 				var l := FichaDoHeroi.botao(p["nome"], 25, Vector2(100, 60))
-				l.name = "Página " + String(p["nome"])
+				l.name = "Página %s %s" % [curto, p["nome"]]
 				l.tocado.connect(_abrir_pagina.bind(p["id"]))
 				_listas["%s/%s" % [g, p["id"]]] = l
 				add_child(l)

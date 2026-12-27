@@ -32,6 +32,7 @@ func _init(raridade: String, item := {}) -> void:
 	foto.pixel_size = 0.95 / maxf(foto.region_rect.size.x, foto.region_rect.size.y)
 	foto.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	foto.modulate = Color(1.25, 1.25, 1.25)
+	foto.render_priority = 1  # por cima da sua própria luz
 	foto.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(foto)
 
@@ -48,6 +49,8 @@ static func tinta() -> StandardMaterial3D:
 		_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_tinta.vertex_color_use_as_albedo = true
+		_tinta.vertex_color_is_srgb = true  # sem isto as cores saíam lavadas
+		_tinta.disable_fog = true
 		_tinta.albedo_texture = load(Folhas.PASTA + "queda.png")
 		_tinta.disable_receive_shadows = true
 	return _tinta
@@ -58,14 +61,15 @@ static func _malha(raridade: String) -> Mesh:
 	if _malhas.has(raridade):
 		return _malhas[raridade]
 	var m: Array = LUZ[raridade]
-	var cor := Color(String(Dados.tabela("pecas")["raridades"][raridade]["cor"]))
+	var cor := (Estilo.RARIDADES[raridade] as Color)
+	cor.s = minf(cor.s * 1.25, 1.0)  # ao sol a cor perde força
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for lado: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
-		_quadro(s, lado * float(m[0]) / 2.0, Vector3.UP * float(m[1]) / 2.0, Vector3.UP * float(m[1]) / 2.0, FEIXE, Color(cor, 0.85))
+		_quadro(s, lado * float(m[0]) / 2.0, Vector3.UP * float(m[1]) / 2.0, Vector3.UP * float(m[1]) / 2.0, FEIXE, Color(cor, 1.0))
 		if raridade == "lendario":  # o miolo branco
-			_quadro(s, lado * float(m[0]) * 0.17, Vector3.UP * float(m[1]) * 0.47, Vector3.UP * float(m[1]) * 0.47, FEIXE, Color(1, 0.95, 0.85, 0.9))
-	_quadro(s, Vector3.RIGHT * float(m[2]), Vector3.FORWARD * float(m[2]), Vector3.UP * 0.02, HALO, Color(cor, 0.8))
+			_quadro(s, lado * float(m[0]) * 0.27, Vector3.UP * float(m[1]) * 0.47, Vector3.UP * float(m[1]) * 0.47, FEIXE, Color(1, 0.96, 0.88, 1.0))
+	_quadro(s, Vector3.RIGHT * float(m[2]), Vector3.FORWARD * float(m[2]), Vector3.UP * 0.02, HALO, Color(cor, 1.0))
 	if m[3] > 0.0:
 		_quadro(s, Vector3.RIGHT * float(m[3]), Vector3.FORWARD * float(m[3]), Vector3.UP * 0.04, ARO, cor.lightened(0.2))
 	_malhas[raridade] = s.commit()

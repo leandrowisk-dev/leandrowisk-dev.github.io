@@ -1,0 +1,9 @@
+[
+  {"t": 0.4, "tocar": "Começar"},
+  {"t": 0.6, "chamar": "dar_exercito", "com": [3]},
+  {"chamar": "ir_para_lugar", "com": ["pedralva"]},
+  {"espera": 0.6, "chamar": "largar_raridades"},
+  {"espera": 2.6, "foto": "1-quatro-raridades"},
+  {"conferir": "estado", "igual": "jogando"},
+  {"espera": 0.1, "fim": true}
+]

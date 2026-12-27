@@ -7,13 +7,14 @@ Tela nova usa `Estilo.moldura`, `Estilo.vestir`, `Estilo.nome` e `Estilo.rotulo`
 ## Caminho
 
 ```
-Início ── Começar ── LUTA ── livro ──┬─ Herói ── Atributos
+Início ── Continuar ─ LUTA ── livro ──┬─ Herói ── Atributos
    │                  │              ├─ Habilidades
-   │                  │              ├─ Mapa ── Viajar, Marcar destino
+   │                  │              ├─ Mapa ── Viajar, Ir até lá
    │                  │              ├─ Missões ── Ir até lá
    │                  │              └─ engrenagem ── Opções ── Tela de início
    │                  ├─ minimapa ─────── Mapa
    │                  └─ Uso, ao pé de alguém ── ferreiro, mercadora, baú
+   ├─ Código de cópia, Apagar
    └─ Opções
 ```
 
@@ -28,9 +29,13 @@ Abrir o Livro para o jogo; fechar volta à luta. Qualquer página fica a 2 toque
 | **Aros** | Verde no herói, visto por cima de quem o tapa; laranja só em elite e chefe | Na horda, a pergunta é "onde estou" e "quem é perigoso" |
 | **Seta do golpe escondido** | Seta vermelha na beira do botão, na direção de quem prepara o golpe | O dedo tapa o canto direito: sem ela o golpe vem de surpresa |
 | **Herói** | Boneco com a roupa de agora, as 6 casas, 4 números, a peça tocada ao lado da vestida, a bolsa | Comparar e vestir sem sair da página. Seta verde na casa = melhor do que a vestida |
-| **Habilidades** | Árvore, pontos, os 4 botões da luta | Gastar o ponto que o livro anunciou. Com ponto por gastar e nenhuma peça nova, o livro abre aqui |
-| **Mapa** | Terras, lugares, onde você está, o que se ganha lá | Escolher para onde ir |
-| **Missões** | Até 3: a terra a vencer, o evento que corre, os lugares mais perto por fazer; prêmio primeiro | Responde "o que faço agora". Só entra o que o jogo já tem |
+| **Habilidades** | Grupos à esquerda; a habilidade no centro, passivas nas costelas, variações embaixo; a leitura à direita; a barra e os pontos | Gastar o ponto que o livro anunciou. Com ponto por gastar e nenhuma peça nova, o livro abre aqui |
+| **Mapa** | O vale pintado da planta do jogo, medalhões em que se toca, e um cartão: foto, perigo em crânios, o que se ganha | Escolher para onde ir. Um botão só: "Ir até lá", ou "Viajar" onde há vela |
+| **Missões** | Até 3: a terra a vencer, o evento que corre, os lugares mais perto por fazer; foto e prêmio com o seu sinal | Responde "o que faço agora". Só entra o que o jogo já tem |
+| **Ferreiro, mercadora, baú** | Uma loja-molde: quem atende, os montes, a peça com antes e depois, o preço e o osso | Comprar e melhorar sem fazer contas. O que falta para pagar lê-se no próprio osso |
+| **Prêmio** | Três cartões com a peça, o poder, as linhas e se serve à barra dele | Tocar marca, o osso confirma: ninguém escolhe sem querer |
+| **Peça no chão** | Foto e luz: comum nada, mágica feixe baixo, rara feixe alto, lendária coluna de miolo branco e aro. Nome só de rara e lendária, a até 6 m | Ver de longe se vale a pena. A altura do feixe diz a raridade sem cor |
+| **Início** | Três heróis, já no último jogado; dificuldade no lugar livre | Um toque e continua. Apagar pede certeza e oferece o código antes |
 | **Opções** | Dificuldade, som, tremor, lado e tamanho dos botões, poção sozinha, letra | Abre de qualquer página e volta à mesma |
 
 ## Regras que valem em todas
@@ -50,6 +55,19 @@ Almendra (Bold) e Alegreya Sans (700 e 800), Google Fonts, SIL OFL 1.1. A Almend
 reserva o nome, o ficheiro chama-se "Relicario Titulo". Os textos estão em `projeto/interface/letras/OFL-*.txt` e vão na página.
 As folhas refazem-se com `python3 jogos/vilar-do-ermo/interface/fonte/folhas.py`.
 
-## Por vestir
+## Trocar a árvore
 
-Ferreiro, mercadora e baú (hoje só com cor e letra novas), prêmio, árvore no desenho novo, início com três heróis e queda.
+A tela só conhece `PaginasDaArvore` (`projeto/interface/paginas_da_arvore.gd`): grupos, páginas, e o que rodeia cada habilidade.
+A árvore livre entra em `dados/arvore.json` com os tipos `ajuste` e `transformacao` (ao lado de `variacao` e `passiva`);
+em `SINAIS` põe-se o desenho de cada nó novo. As builds prontas saíram da tela; ficam nos dados para os roteiros de teste.
+
+## Heróis e código
+
+Os três moram no mesmo save (`h1`, `h2`, `h3` em `jogo/guardar.gd`); quem já jogava é o `h1`. O código é o herói e o mundo dele,
+comprimidos, com seis letras no fim que conferem se veio inteiro. Nunca escreve por cima de ninguém: só entra em lugar livre.
+
+## Imagens feitas do jogo
+
+- `interface/fonte/mapa.py` pinta `vale.jpg` da planta que `testes/geografia.tscn` exporta. Mudou o vale, refaz-se.
+- `interface/fonte/fotos.py` recorta as fotos dos lugares das fotos do robô.
+- `interface/fonte/lado.py` põe desenho e jogo lado a lado em `interface/construido/`.
