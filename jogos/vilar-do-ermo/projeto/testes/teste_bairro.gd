@@ -86,7 +86,7 @@ func teste_limite_de_vivos_e_de_golpes_por_vez() -> void:
 				return c.golpeando() and p.vez.alvo_de(c) == p.frade).size())
 			await passos(1)
 		igual(vivos, int(r["limites"]["inimigos_vivos"]), "vivos no pico (semente %d)" % semente)
-		confere(golpes >= 2 and golpes <= int(r["medo"]["atacantes_no_venancio"]), "golpeando no pico: %d (semente %d)" % [golpes, semente])
+		confere(golpes >= 2 and golpes <= Vez.no_heroi(int(r["limites"]["inimigos_vivos"])), "golpeando no pico: %d (semente %d)" % [golpes, semente])
 		await fechar()
 
 

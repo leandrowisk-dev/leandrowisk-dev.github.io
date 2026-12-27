@@ -176,17 +176,17 @@ func teste_pecas_misturadas_mudam_numero_e_continuam_depois_de_salvar() -> void:
 	await _abrir()
 	var dano := j.frade.dano
 	var calor := j.frade.vida_maxima
-	for par: Array in [["arma", 10], ["peito", 23], ["cabeca", 30]]:
-		j.heroi.guardar(Itens.sortear(j.sorte, par[1], "comum", par[0]))
+	for peca: Dictionary in [Itens.feita("arma", 20, "pa_de_cova"), Itens.sortear(j.sorte, 23, "comum", "peito"), Itens.sortear(j.sorte, 30, "comum", "cabeca")]:
+		j.heroi.guardar(peca)
 		j.heroi.vestir(j.heroi.bolsa.size() - 1)
-	confere(j.frade.dano > dano and j.frade.vida_maxima > calor, "vestir não mudou os números")
+	confere(j.frade.dano > dano and j.frade.vida_maxima > calor, "vestir não mudou os números: dano %d era %d, vida %d era %d" % [j.frade.dano, dano, j.frade.vida_maxima, calor])
 	Guardar.gravar(j.to_dict())
 	dano = j.frade.dano
 	calor = j.frade.vida_maxima
 	await _fechar()
 	await _abrir({"salvo": Guardar.ler()})
 	igual([j.frade.dano, j.frade.vida_maxima], [dano, calor], "dano e calor depois de abrir de novo")
-	igual([j.heroi.poder_vestido("arma"), j.heroi.poder_vestido("peito"), j.heroi.poder_vestido("cabeca"), j.heroi.poder_vestido("pes")], [10, 23, 30, 0], "Poder das vestidas")
+	igual([j.heroi.poder_vestido("arma"), j.heroi.poder_vestido("peito"), j.heroi.poder_vestido("cabeca"), j.heroi.poder_vestido("pes")], [20, 23, 30, 0], "Poder das vestidas")
 	Guardar.apagar()
 	await _fechar()
 

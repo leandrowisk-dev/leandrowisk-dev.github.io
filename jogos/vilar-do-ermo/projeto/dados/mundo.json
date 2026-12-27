@@ -2,10 +2,10 @@
   "_leia": "Numeros do mundo. Distancias em metros, tempos em segundos. Mundo: posicao = (x, 0, -avanco), como em regras.json. n = conquistas feitas. F = forca do lugar. A cidade e sorteada com semente = semente_do_mundo + ordem do lugar, a partir de tipos_de_lugar. fatia = primeira fatia em que entra. aspecto = so aparencia: casas juntas por fileira, recuo da rua, quanto as ruas entortam, pesos de parede e telhado, luz = quantas janelas acesas.",
   "semente_do_mundo": 1348,
   "limites": {
-    "figuras_vivas_e_corpos": 36,
+    "figuras_vivas_e_corpos": 64,
     "lacaios": 7,
-    "inimigos": 14,
-    "corpos": 15,
+    "inimigos": 40,
+    "corpos": 16,
     "desenhos_cenario": 45,
     "triangulos_cenario": 45000,
     "desenhos_interface_e_efeitos": 20,
@@ -33,9 +33,9 @@
     "defensores_por_conquista": 0.16,
     "grupo_mais_1_a_cada_forca": 5,
     "grupo_maximo": 8,
-    "atacantes_no_venancio": {"_conta": "a base vale a de regras.json, medo", "mais_1_na_forca": 7},
+    "atacantes_no_venancio": {"_conta": "a base vale a de horda.json, vez", "mais_1_na_forca": 7},
     "comportamento_na_forca": {
-      "1": "capataz", "2": "miliciano e corredeira", "4": "rezadeira",
+      "1": "capataz", "2": "miliciano, corredeira e rezadeira",
       "5": "ronda dupla: dois grupos vizinhos acordam juntos",
       "7": "tres atacam o Venancio por vez",
       "9": "guarda de elite: um capataz em cada grupo de 5 ou mais"
@@ -147,12 +147,12 @@
   "encontros": {
     "volta_s": 240,
     "volta_longe_m": 40,
-    "acorda_a_m": 9,
     "so_volta_com_lugar_livre": true,
     "tipos": {
       "ronda": {"grupo": [3, 4], "peso": 50, "anda_na_estrada": true, "bau": false},
-      "carroca": {"grupo": [4, 5], "peso": 30, "anda_na_estrada": false, "bau": true, "capataz": true},
-      "ceifa": {"grupo": [3, 5], "peso": 20, "anda_na_estrada": false, "bau": false, "so_tipos": ["restolha", "corredeira", "vizinha"]}
+      "carroca": {"grupo": [4, 5], "peso": 30, "anda_na_estrada": false, "bau": true, "capataz": true, "receita": "carroca"},
+      "ceifa": {"grupo": [3, 5], "peso": 20, "anda_na_estrada": false, "bau": false, "receita": "ceifa"},
+      "posto": {"grupo": [8, 10], "peso": 0, "anda_na_estrada": false, "bau": false}
     }
   },
   "regioes": [

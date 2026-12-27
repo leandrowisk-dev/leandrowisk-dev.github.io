@@ -44,9 +44,10 @@ func _tomar(id: String, golpes: Dictionary) -> void:
 
 
 ## De cada quarteirão: quantos são deste tipo.
+## Os que vieram responder, em cada quarteirão.
 func _quantos(id: String, tipo: String) -> Array:
 	return (j.conquistas[id] as Conquista).quarteiroes.map(func(q: Array) -> int:
-		return q.reduce(func(s: int, b: Bando) -> int: return s + b.membros.filter(func(m: Dictionary) -> bool: return m["tipo"] == tipo).size(), 0))
+		return q.reduce(func(s: int, b: Bando) -> int: return s + b.membros.filter(func(m: Dictionary) -> bool: return m["tipo"] == tipo and m.has("responde")).size(), 0))
 
 
 func teste_vale_a_fonte_que_mais_passa_do_seu_limite() -> void:

@@ -28,6 +28,9 @@ var heroi: Heroi:
 	get: return meu.heroi
 	set(v): meu.heroi = v
 var vez := Vez.new()
+## Quantos estão na luta agora, e quantos podem mirar de longe ao mesmo tempo (`Luta`).
+var na_luta_agora := 0
+var de_longe := 1
 ## Quantos lacaios de pé o Venâncio pode ter agora.
 var contas_maximas: int:
 	get: return meu.contas_maximas

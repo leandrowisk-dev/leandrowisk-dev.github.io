@@ -106,7 +106,7 @@ func teste_sem_lacaio_a_vila_perde_o_medo() -> void:
 	confere(c.estado != Campones.Estado.RECUA, "ninguém recua")
 	var l := _lacaio(p.frade.position + Vector3(1, 0, 0))
 	await passos(2)
-	igual(p.frade.max_atacantes, int(r["medo"]["atacantes_no_venancio"]), "atacantes com exército")
+	igual(p.frade.max_atacantes, Vez.no_heroi(0), "atacantes com exército")
 	c.ver_queda(c.position)
 	igual(c.estado, Campones.Estado.RECUA, "com exército, o medo volta")
 	confere(l.vivo(), "lacaio de pé")
@@ -255,8 +255,8 @@ func teste_variante_parte_da_base() -> void:
 	var base := Campones.ficha_de("cepo")
 	var m := Campones.ficha_de("miliciano")
 	igual(m["vida"], float(base["vida"]) * 1.25, "vida do Miliciano")
-	igual(m["slug"], base["slug"], "modelo")
-	igual(Campones.ficha_de("ajudante")["alcance"], base["alcance"], "o Ajudante herda o alcance")
+	igual(m["slug"], "garcia-barreiro", "tem modelo próprio")
+	igual(m["alcance"], base["alcance"], "e herda o alcance")
 
 
 func teste_figuras_em_cena_ficam_no_teto() -> void:
@@ -272,7 +272,7 @@ func teste_figuras_em_cena_ficam_no_teto() -> void:
 		p.criar_campones("vizinha", p.frade.position + Vector3(i, 0, -5), true).apanhar(999, p.frade)
 	await jogar(2.5)
 	igual(p.corpos.size(), 4, "todos ficam")
-	for i in 15:
+	for i in 16:
 		p._corpo_antigo(p.frade.position + Vector3(i - 7, 0, 6), p.meu)
-	igual(p.corpos.size(), 15 - 2, "corpos cedem lugar aos lacaios a mais")
+	igual(p.corpos.size(), 16 - 2, "corpos cedem lugar aos lacaios a mais")
 	await fechar()

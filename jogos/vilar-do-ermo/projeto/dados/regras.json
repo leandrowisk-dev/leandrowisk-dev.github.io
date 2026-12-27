@@ -21,7 +21,7 @@
   "limites": {
     "inimigos_vivos": 14,
     "lacaios_vivos": 7,
-    "corpos_no_chao": 15,
+    "corpos_no_chao": 16,
     "desenhos_cenario": 45,
     "triangulos_cenario": 45000,
     "triangulos_sombra_por_personagem": 200
@@ -126,6 +126,7 @@
       "desvia_para_lacaio_a": 1.5
     },
     "restolha": {
+      "varia": {"tons": ["#FFFFFF", "#C9C4DE", "#D9C39A"], "altura": [0.96, 1.05]},
       "slug": "constanca-gil",
       "nome": "Ceifeira",
       "vida": 30,
@@ -150,35 +151,26 @@
       "procura_lacaio_a": 7.0
     },
     "ajudante": {
-      "base": "cepo",
-      "nome": "Ajudante",
-      "vida": 30,
-      "velocidade": 2.4,
-      "dano": 10,
-      "dano_em_lacaio": 12,
-      "ritmo_ataque": 1.0,
-      "tropeca_no_ataque": true,
-      "tropeca_com_lacaio": true,
-      "imunidade_tropeco_s": 1.0,
-      "empurrao": 0.9,
-      "aviso": false,
-      "hesitar_s": [0.1, 0.4],
-      "cerco_distancia": [2.2, 3.0],
-      "escala": 0.95,
-      "tom": "#C9B79A"
+      "varia": {"tons": ["#FFFFFF", "#C9B79A", "#A9B7C6", "#C8D0AE"], "altura": [0.96, 1.05]},
+      "base": "cepo", "slug": "bras-carvalhal", "nome": "Ajudante",
+      "vida": 30, "velocidade": 2.4, "dano": 10, "dano_em_lacaio": 12, "alcance": 1.5, "ritmo_ataque": 1.0,
+      "tropeca_no_ataque": true, "tropeca_com_lacaio": true, "imunidade_tropeco_s": 1.0, "empurrao": 0.9, "aviso": false,
+      "descoberto_anim_s": [0.75, 1.25], "prende": false,
+      "hesitar_s": [0.1, 0.4], "cerco_distancia": [2.2, 3.0]
     },
     "vizinha": {
-      "base": "restolha",
-      "nome": "Vizinha",
-      "vida": 15,
-      "dano": 6,
-      "dano_em_lacaio": 9,
-      "empurrao": 1.2,
-      "hesitar_s": [0.1, 0.4],
-      "cerco_distancia": [2.2, 3.0],
-      "procura_lacaio_a": 5.0,
-      "escala": 0.95,
-      "tom": "#B7C4A2"
+      "varia": {"tons": ["#FFFFFF", "#B7C4A2", "#C4A9A0", "#A9B4CC"], "altura": [0.96, 1.05]},
+      "base": "restolha", "slug": "elvira-moreiras", "nome": "Vizinha",
+      "vida": 15, "dano": 6, "dano_em_lacaio": 9, "empurrao": 1.2, "alcance": 1.5,
+      "hesitar_s": [0.1, 0.4], "cerco_distancia": [2.2, 3.0], "procura_lacaio_a": 5.0
+    },
+    "lobo": {
+      "varia": {"tons": ["#FFFFFF", "#D8CCBE", "#AFAFBA"], "altura": [0.92, 1.06]},
+      "base": "restolha", "slug": "lobo", "nome": "Lobo",
+      "vida": 18, "velocidade": 4.6, "dano": 7, "dano_em_lacaio": 9, "alcance": 1.35, "cone": 0.6, "distancia_para_golpear": 1.15,
+      "trava_mira_anim_s": 0.3, "empurrao": 1.1, "imunidade_tropeco_s": 0.6, "recua": false,
+      "hesitar_s": [0.0, 0.2], "pausa_entre_golpes_s": [0.9, 1.5], "cerco_distancia": [2.4, 3.4],
+      "alvo_preferido": "venancio", "desvia_para_lacaio_a": 1.4, "da_a_volta": 3.0
     },
     "domingos": {
       "slug": "domingos-vasques",
@@ -215,6 +207,7 @@
       "chama_grupo_com_vida": [0.66, 0.33]
     },
     "vara": {
+      "varia": {"tons": ["#FFFFFF", "#D8C6A0"], "altura": [0.96, 1.05]},
       "base": "cepo",
       "slug": "martim-peres",
       "nome": "Forcado",
@@ -241,6 +234,7 @@
       "desvia_para_lacaio_a": 4.0
     },
     "garca": {
+      "varia": {"tons": ["#FFFFFF", "#D2C6A6"], "altura": [0.96, 1.05]},
       "base": "restolha",
       "slug": "sancha-rodrigues",
       "nome": "Arqueira",
@@ -294,7 +288,6 @@
     "meia_largura": 0.45, "toca_m": 0.9, "empurra_m": 0.8, "descansa_s": 1.0, "pose_anim_s": 0.23
   },
   "medo": {
-    "atacantes_no_venancio": 4,
     "atacantes_por_lacaio": 1,
     "cerco_distancia": [2.3, 3.0],
     "hesitar_distancia": 2.2,

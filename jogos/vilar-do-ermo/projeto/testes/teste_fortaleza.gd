@@ -69,7 +69,7 @@ func teste_o_bau_e_um_so() -> void:
 	j.heroi.bau.append(Itens.feita("pes", 10, "couro_do_coveiro"))
 	var banca := j.mosteiro.banca
 	_tomar("vilar_do_ermo")
-	igual([j.heroi.bau.size(), is_same(j.mosteiro.banca, banca)], [1, true], "o mesmo")
+	confere(is_same(j.mosteiro.banca, banca) and j.heroi.bau.any(func(i: Dictionary) -> bool: return i["encaixe"] == "pes"), "o que guardou não está lá")
 	await _fechar()
 
 

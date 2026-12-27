@@ -368,5 +368,210 @@
       "pasta": "mosteiro/rui-fragoso"
     },
     "parado": true
+  },
+  "bras-carvalhal": {
+    "nome": "Brás Carvalhal, o Lasca",
+    "cena": "res://elenco/bras-carvalhal/bras-carvalhal_leve.glb",
+    "impactos": {
+      "attack": 0.7
+    },
+    "andar_ms": 1.11,
+    "correr_ms": 2.16,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1500,
+        "so": true
+      }
+    }
+  },
+  "marinha-carreira": {
+    "nome": "Marinha Carreira, a Poeira",
+    "cena": "res://elenco/marinha-carreira/marinha-carreira_leve.glb",
+    "impactos": {
+      "attack": 0.53
+    },
+    "andar_ms": 1.29,
+    "correr_ms": 3.6,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1500,
+        "so": true
+      }
+    }
+  },
+  "elvira-moreiras": {
+    "nome": "Elvira Moreiras, a Espreita",
+    "cena": "res://elenco/elvira-moreiras/elvira-moreiras_leve.glb",
+    "impactos": {
+      "attack": 0.63
+    },
+    "andar_ms": 1.11,
+    "correr_ms": 2.27,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1500,
+        "so": true
+      }
+    }
+  },
+  "garcia-barreiro": {
+    "nome": "Garcia Barreiro, o Emprestado",
+    "cena": "res://elenco/garcia-barreiro/garcia-barreiro_leve.glb",
+    "impactos": {
+      "attack": 0.667
+    },
+    "andar_ms": 1.12,
+    "correr_ms": 2.4,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1600,
+        "so": true
+      }
+    }
+  },
+  "egas-lamoso": {
+    "nome": "Egas Lamoso, o Fiel",
+    "cena": "res://elenco/egas-lamoso/egas-lamoso_leve.glb",
+    "impactos": {
+      "attack": 0.65,
+      "attack_2": 1.0
+    },
+    "andar_ms": 0.75,
+    "correr_ms": 1.77,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ]
+    }
+  },
+  "lobo": {
+    "nome": "Lobo ibérico",
+    "cena": "res://elenco/lobo/lobo_leve.glb",
+    "impactos": {
+      "attack": 0.47
+    },
+    "andar_ms": 2.4,
+    "correr_ms": 6.5,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1400,
+        "so": true
+      }
+    }
+  },
+  "soeiro-nogueira": {
+    "nome": "Soeiro Nogueira, o Arreda",
+    "cena": "res://elenco/soeiro-nogueira/soeiro-nogueira_leve.glb",
+    "impactos": {
+      "attack": 0.67
+    },
+    "andar_ms": 1.15,
+    "correr_ms": 2.5,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ]
+    }
+  },
+  "dordia-salgueiro": {
+    "nome": "Dórdia Salgueiro, a Ladainha",
+    "cena": "res://elenco/dordia-salgueiro/dordia-salgueiro_leve.glb",
+    "impactos": {
+      "attack": 0.5
+    },
+    "andar_ms": 0.8,
+    "correr_ms": 2.0,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ],
+      "multidao": {
+        "triangulos": 1600,
+        "so": true
+      }
+    }
+  },
+  "senhorinha-fagundes": {
+    "nome": "Senhorinha Fagundes, a Três-Vidas",
+    "cena": "res://elenco/senhorinha-fagundes/senhorinha-fagundes_leve.glb",
+    "impactos": {
+      "attack": 0.67
+    },
+    "andar_ms": 0.87,
+    "correr_ms": 2.0,
+    "opcoes": {
+      "lado": 512,
+      "ramo": "origin/claude/affectionate-heisenberg-1schjr",
+      "commit": "57709fef2f65dd85e32035397e02b7999ee4eb4e",
+      "enxuto": true,
+      "sem": [
+        "yield",
+        "yield-loop",
+        "work-loop"
+      ]
+    }
   }
 }

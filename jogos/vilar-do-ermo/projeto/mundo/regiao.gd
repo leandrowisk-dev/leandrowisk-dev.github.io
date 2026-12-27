@@ -499,6 +499,123 @@ func _encontros() -> void:
 		for q in ao_redor(c, tam):
 			membros.append({"c": q, "capataz": t.get("capataz", false) and membros.is_empty()})
 		encontros.append({"id": "encontro_%d" % i, "tipo": e["tipo"], "c": c, "membros": membros, "bau": t["bau"], "rota": rota})
+	if not dados["encontros"].is_empty():
+		_postos()
+
+
+## Os outros postos do campo, até `campo.postos`: primeiro ao longo das estradas, com outro bando do outro lado, depois campo
+## fora, sempre no ponto mais longe dos que já há. Sorteio próprio: o resto do vale fica como estava.
+func _postos() -> void:
+	var r: Dictionary = Dados.tabela("horda")["campo"]
+	var s := RandomNumberGenerator.new()
+	s.seed = hash([semente, "postos"])
+	var marcas := terreno.alcance(em3(inicio))
+	var ja: Array[Vector2] = []
+	for e in encontros:
+		ja.append(e["c"])
+	var na_estrada: Array[Dictionary] = []
+	for e in estradas:
+		var linha: PackedVector2Array = e["pontos"]
+		for i in range(1, linha.size() - 1):
+			if _serve_de_posto(linha[i], r, marcas):
+				na_estrada.append({"c": linha[i], "ao_longo": (linha[i + 1] - linha[i - 1]).normalized()})
+	var no_campo: Array[Dictionary] = []
+	for x in range(20, int(tamanho.x) - 20, 8):
+		for y in range(20, int(tamanho.y) - 20, 8):
+			var c := Vector2(x, -y) + Vector2(s.randf_range(-3, 3), s.randf_range(-3, 3))
+			if uso_em(c) in [Uso.NADA, Uso.LAVOURA] and _serve_de_posto(c, r, marcas):
+				no_campo.append({"c": c})
+	var n := ja.size()
+	for i in ja.size():  # quem ronda a estrada também tem quem o ouça do outro lado
+		if encontros[i]["tipo"] == "ronda":
+			var perto := _mais_perto_na_estrada(ja[i])
+			_por_posto("encontro_%db" % (i + 1), _ao_lado(perto["c"], perto["ao_longo"], -float(r["do_outro_lado_m"]), float(r["adiante_m"]), marcas))
+	while n < int(r["postos"]):
+		var fonte := na_estrada if n - 6 < int(r["na_estrada"]) - 2 else no_campo
+		var p := _o_mais_longe(fonte, ja)
+		if p.is_empty() or _ate_o_mais_perto(p["c"], ja) < float(r["entre_m"]) * 0.7:
+			if fonte == no_campo:
+				break
+			p = _o_mais_longe(no_campo, ja)
+			if p.is_empty():
+				break
+		n += 1
+		ja.append(p["c"])
+		if not p.has("ao_longo"):
+			_por_posto("posto_%d" % n, p["c"])
+			if n % int(r["par_no_campo_a_cada"]) == 0:
+				_por_posto("posto_%db" % n, _ao_lado(p["c"], Vector2.RIGHT.rotated(s.randf() * TAU), float(r["ao_lado_m"]) + float(r["do_outro_lado_m"]), 0.0, marcas))
+			continue
+		_por_posto("posto_%d" % n, _ao_lado(p["c"], p["ao_longo"], float(r["ao_lado_m"]), 0.0, marcas))
+		_por_posto("posto_%db" % n, _ao_lado(p["c"], p["ao_longo"], -float(r["do_outro_lado_m"]), float(r["adiante_m"]), marcas))
+		if n % int(r["terceiro_a_cada"]) == 0:
+			_por_posto("posto_%dc" % n, _ao_lado(p["c"], p["ao_longo"], float(r["ao_lado_m"]), float(r["adiante_m"]) * 2.5, marcas))
+
+
+func _por_posto(o_id: String, c: Vector2) -> void:
+	if c == Vector2.INF:
+		return
+	var membros: Array = []
+	for q in ao_redor(c, 8):
+		membros.append({"c": q, "capataz": false})
+	encontros.append({"id": o_id, "tipo": "posto", "c": c, "membros": membros, "bau": false, "rota": PackedVector2Array()})
+
+
+func _serve_de_posto(c: Vector2, r: Dictionary, marcas: PackedByteArray) -> bool:
+	if c.distance_to(inicio) < float(r["fora_do_inicio_m"]) or c.x < 18.0 or -c.y < 18.0 or c.x > tamanho.x - 18.0 or -c.y > tamanho.y - 18.0:
+		return false
+	if terreno.folga(em3(c)) < 1.2 or not terreno.alcancado(marcas, em3(c)):
+		return false
+	if not rio.is_empty() and absf(c.y - rio_em(c.x)) < rio_largura / 2.0 + 7.0:
+		return false
+	for l in lugares:
+		if l.retangulo().grow(float(r["fora_de_lugar_m"])).has_point(c):
+			return false
+	for l in locais.lista:
+		if c.distance_to(l["c"]) < float(l["raio"]) + float(r["fora_de_local_m"]):
+			return false
+	return true
+
+
+## Ao lado da estrada, onde houver chão livre. INF = não há.
+func _ao_lado(c: Vector2, ao_longo: Vector2, lado: float, adiante: float, marcas: PackedByteArray) -> Vector2:
+	var fora := ao_longo.orthogonal()
+	for mais: float in [0.0, 1.5, -1.5, 3.0]:
+		for passo: float in [0.0, 2.0, -2.0, 4.0, -4.0]:
+			var q := c + fora * (lado + signf(lado) * mais) + ao_longo * (adiante + passo)
+			if terreno.folga(em3(q)) > 1.0 and terreno.alcancado(marcas, em3(q)) and terreno.em_reta(em3(c), em3(q)):
+				return q
+	return Vector2.INF
+
+
+func _mais_perto_na_estrada(de: Vector2) -> Dictionary:
+	var melhor := {"c": de, "ao_longo": Vector2.RIGHT}
+	var menor := INF
+	for e in estradas:
+		var linha: PackedVector2Array = e["pontos"]
+		for i in range(1, linha.size() - 1):
+			if linha[i].distance_to(de) < menor:
+				menor = linha[i].distance_to(de)
+				melhor = {"c": linha[i], "ao_longo": (linha[i + 1] - linha[i - 1]).normalized()}
+	return melhor
+
+
+func _o_mais_longe(de: Array[Dictionary], ja: Array[Vector2]) -> Dictionary:
+	var melhor := {}
+	var maior := 0.0
+	for p in de:
+		var d := _ate_o_mais_perto(p["c"], ja)
+		if d > maior:
+			maior = d
+			melhor = p
+	return melhor
+
+
+static func _ate_o_mais_perto(c: Vector2, ja: Array[Vector2]) -> float:
+	var menor := INF
+	for q in ja:
+		menor = minf(menor, c.distance_to(q))
+	return menor
 
 
 func _trecho(linha: PackedVector2Array, perto: Vector2, meio: float) -> PackedVector2Array:

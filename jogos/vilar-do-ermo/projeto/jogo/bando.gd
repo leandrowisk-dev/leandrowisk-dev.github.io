@@ -43,6 +43,11 @@ var _passo_da_ronda := 0
 var _ida := 1
 ## Foi chamado de longe: vem até ele, mesmo que o posto fique longe.
 var _vem := false
+## Acorda os bandos que estão perto e acorda com eles. Chefe e linha não.
+var chama_vizinhos := true
+## De que lado do herói entrou a última onda (radianos), e a quantos metros entram.
+var _lado := INF
+var _onda_a := 0.0
 ## Emboscada saindo: {portas, i, intervalo, costas}. Vazio = entrada comum.
 var _saida: Dictionary = {}
 
@@ -121,7 +126,7 @@ var so_gente_comum := false
 
 ## O mesmo, num grupo já montado: só entre quem guarda o posto solto, sem lugar marcado numa linha.
 func misturar_membros() -> void:
-	var soltos := membros.filter(func(m: Dictionary) -> bool: return not m["de_casa"] and not m.has("vaga") and not m["caiu"])
+	var soltos := membros.filter(func(m: Dictionary) -> bool: return not m["de_casa"] and not m.has("vaga") and not m.has("responde") and not m["caiu"])
 	if so_gente_comum or soltos.is_empty() or membros.any(func(m: Dictionary) -> bool: return m.get("fundo", false)):
 		return
 	var tipos: Array[String] = []
@@ -170,7 +175,7 @@ static func garantir(tipo: String, grupos: Array) -> bool:
 				continue
 			if m["tipo"] == tipo:
 				return true
-			if not b.so_gente_comum and not m.has("vaga") and m["tipo"] in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["dao_lugar"]:
+			if not b.so_gente_comum and not m.has("vaga") and not m.has("responde") and m["tipo"] in Dados.tabela("rpg")["composicao_por_forca"]["_por_grupo"]["dao_lugar"]:
 				fila.append([int(b.escondido) * 2 + int(m["de_casa"]), b, m])
 	for custo in 4:
 		for p: Array in fila:
@@ -192,6 +197,72 @@ func so_comuns() -> void:
 		elif m.has("era"):
 			m["tipo"] = m["era"]
 			m.erase("era")
+
+
+# --- bandos de receita (horda.json) ---
+
+## Uma receita que se dê nesta paisagem e nesta força.
+static func sortear_receita(sorte: RandomNumberGenerator, f: int, paisagem: String) -> String:
+	var pesos := {}
+	var todas: Dictionary = Dados.tabela("horda")["receitas"]
+	for nome: String in todas:
+		if nome in ["_leia", "troca"]:
+			continue
+		var r: Dictionary = todas[nome]
+		var onde: Array = r["onde"]
+		if float(r["peso"]) > 0.0 and f >= int(r.get("desde", 0)) and (onde.is_empty() or paisagem in onde):
+			pesos[nome] = r["peso"]
+	return sortear_de(sorte, pesos)
+
+
+## Quem vem: [{tipo, papel}]. Os lugares certos primeiro; os fracos enchem o resto. Quem ainda não aparece nesta força dá o lugar.
+static func de_receita(r: Dictionary, sorte: RandomNumberGenerator, f: int, quantos := 0) -> Array[Dictionary]:
+	var troca: Dictionary = Dados.tabela("horda")["receitas"]["troca"]
+	var ficha: Dictionary = Dados.tabela("rpg")["inimigos"]
+	if quantos == 0:
+		quantos = sorte.randi_range(int(r["quantos"][0]), int(r["quantos"][1]))
+	var saida: Array[Dictionary] = []
+	for papel: String in ["escudo", "manda", "cura", "atira"]:
+		for t: String in r.get(papel, []):
+			var vale := f >= int(ficha[t].get("desde_forca", 0))
+			saida.append({"tipo": t if vale else troca[papel], "papel": papel if vale else "fraco"})
+	var pesos: Dictionary = (r["fraco"] as Dictionary).duplicate()
+	for t: String in pesos.keys():
+		if f < int(ficha[t].get("desde_forca", 0)):
+			pesos.erase(t)
+	while saida.size() < quantos:
+		saida.append({"tipo": sortear_de(sorte, pesos), "papel": "fraco"})
+	return saida
+
+
+## Cada um no lugar do seu papel: escudos por fora, fracos no meio, quem atira, cura e manda por dentro.
+func formar(gente: Array[Dictionary], sorte: RandomNumberGenerator) -> void:
+	var papeis: Dictionary = Dados.tabela("horda")["papeis"]
+	var conta := {}
+	for g in gente:
+		conta[g["papel"]] = int(conta.get(g["papel"], 0)) + 1
+	var vez := {}
+	var gira := sorte.randf() * TAU
+	for g in gente:
+		var papel: String = g["papel"]
+		var i := int(vez.get(papel, 0))
+		vez[papel] = i + 1
+		var longe := float(papeis[papel]["raio_m"]) * (1.0 if i % 2 == 0 or papel == "escudo" else 0.72)
+		var c := Vector2(posto.x, posto.z) + Vector2(longe, 0).rotated(gira + TAU * i / float(conta[papel]))
+		var q := Vector3(c.x, 0, c.y)
+		var t := luta.terreno as TerrenoMundo
+		if not t.livre(q, 0.45) or not t.em_reta(posto, q):
+			c = _lugar_no_grupo(sorte, 0.95)
+		por(g["tipo"], c)
+		membros[-1]["papel"] = papel
+
+
+## Mais gente, o mesmo prêmio: os comuns valem juntos o que valiam `quantos`.
+func repartir_o_premio(quantos: int) -> void:
+	var comuns := membros.filter(func(m: Dictionary) -> bool: return m["tipo"] != "capataz").size()
+	for m in membros:
+		if m["tipo"] != "capataz":
+			m["premio_vezes"] = minf(quantos / float(maxi(comuns, 1)), 1.0)
 
 
 ## O enxame: gente fraca que engrossa o grupo já montado, para um golpe bem dado limpar vários. Tem sorteio próprio, e o
@@ -411,6 +482,7 @@ func dormir_de_novo() -> void:
 	_voz_acabou = false
 	_avisando = 0.0
 	_vem = false
+	_lado = INF
 	_saida = {}
 	if fase != Fase.VENCIDO:
 		fase = Fase.LONGE
@@ -505,10 +577,76 @@ func _lutar(delta: float) -> void:
 	# os do posto que ainda não vieram entram logo; os de casa, quando o grupo afina
 	if membros[_faltam[0]]["de_casa"] and vivos.size() > entram_com:
 		return
+	if portas.is_empty() and _faltam.size() > 1:
+		_entrar_em_onda()
+		return
 	var onde := _por_onde_entra(_faltam[0])
 	if onde != Vector3.INF:
 		_proximo = float(_porta["intervalo_s"])
 		_por_em_cena(_faltam.pop_front(), onde).lutar()
+
+
+## Ouve um vizinho e acorda por ele? Quem está numa linha tem quem o mande.
+func ouve_vizinhos() -> bool:
+	return chama_vizinhos and not escondido and fase in [Fase.DORMINDO, Fase.LONGE] and not membros.any(func(m: Dictionary) -> bool: return m.has("vaga"))
+
+
+## A primeira onda vem deste lado do herói, desta distância.
+func onda_de(lado: float, metros: float) -> void:
+	_lado = lado - deg_to_rad(float(Dados.tabela("horda")["ondas"]["outro_lado_graus"]))
+	_onda_a = metros
+
+
+## Vários juntos, de fora da tela, cada vez de outro lado. Espera até caberem todos.
+func _entrar_em_onda() -> void:
+	var r: Dictionary = Dados.tabela("horda")["ondas"]
+	var de := luta.heroi_perto(posto).position
+	var n := mini(int(r["de_cada_vez"]), _faltam.size())
+	if luta.teto_de_vivos() - luta.camponeses.size() < n:
+		return
+	if _lado == INF:
+		_lado = Vector3.FORWARD.signed_angle_to((posto - de).normalized(), Vector3.UP) if posto.distance_to(de) > 0.5 else 0.0
+	var t := luta.terreno as TerrenoMundo
+	var longe := _onda_a if _onda_a > 0.0 else float(r["chega_a_m"])
+	var centro := Vector3.INF
+	var lado := _lado + deg_to_rad(float(r["outro_lado_graus"]))
+	for k in 9:  # parede desse lado: o mais perto dele, para um e para o outro
+		var tenta := lado + deg_to_rad(20.0) * ceilf(k / 2.0) * (1.0 if k % 2 else -1.0)
+		var q := de + Vector3.FORWARD.rotated(Vector3.UP, tenta) * longe
+		if t.livre(q, 0.45) and t.folga(q) > 0.8 and t.rumo(q, de) != q:
+			centro = q
+			lado = tenta
+			break
+	if centro == Vector3.INF:
+		_proximo = 0.5
+		_lado = lado
+		return
+	_lado = wrapf(lado, -PI, PI)
+	_proximo = float(r["entre_s"])
+	var ao_lado := (centro - de).normalized().rotated(Vector3.UP, PI / 2.0)
+	for i in n:
+		var folga := float(r["entre_eles_m"])
+		var q := centro + ao_lado * folga * (i % 3 - 1) + (centro - de).normalized() * folga * (i / 3)
+		_por_em_cena(_faltam.pop_front(), q if t.livre(q, 0.4) and t.em_reta(centro, q) else centro + ao_lado * 0.2 * i).lutar()
+	Eventos.onda_entrou.emit(id, centro)
+
+
+## Metros entre os dois mais chegados destes dois bandos. Quem ainda não está em cena conta no posto.
+func metros_ate(outro: Bando) -> float:
+	var menor := INF
+	for a in _lugares():
+		for b in outro._lugares():
+			menor = minf(menor, a.distance_to(b))
+	return menor
+
+
+func _lugares() -> Array[Vector3]:
+	var saida: Array[Vector3] = []
+	for c in vivos:
+		saida.append(c.position)
+	if saida.is_empty():
+		saida.append(posto)
+	return saida
 
 
 func _sair_das_casas() -> void:
@@ -543,11 +681,14 @@ func _por_onde_entra(i: int) -> Vector3:
 		var d := q.distance_to(de)
 		if d < float(_porta["porta_a_pelo_menos"]) * 0.7 or d > float(_r["perdido_a"]) - 1.0:
 			continue
-		var n := d + (30.0 if d < fora else 0.0)
+		var lado := Vector3.FORWARD.signed_angle_to((q - de).normalized(), Vector3.UP)
+		# a última porta foi deste lado: outra do outro lado serve melhor
+		var n := d + (30.0 if d < fora else 0.0) + (10.0 if _lado != INF and absf(angle_difference(lado, _lado)) < 1.0 else 0.0)
 		if n < nota:
 			nota = n
 			melhor = q
 	if melhor != Vector3.INF:
+		_lado = Vector3.FORWARD.signed_angle_to((melhor - de).normalized(), Vector3.UP)
 		return melhor
 	for k in 12:  # sem porta que sirva: chega andando de fora da vista
 		var q := de + Vector3.FORWARD.rotated(Vector3.UP, luta.sorte.randf_range(0, TAU)) * (fora + 1.5)

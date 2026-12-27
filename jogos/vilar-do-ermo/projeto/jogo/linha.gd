@@ -333,7 +333,7 @@ func _golpe_junto(delta: float) -> void:
 	if not _bateram and _conta >= float(_d["faixa_acesa_s"]):
 		_bateram = true
 		for c: Variant in _golpeiam.keys():
-			if not _vale(c) or not (c as Campones).golpear_junto(_quem_pega, float(_d["ritmo_ataque"])):
+			if not _vale(c) or not (c as Campones).golpear_junto(_quem_pega, _impacto(c) / _do_golpe_ao_acerto()):
 				_golpeiam.erase(c)
 		if _golpeiam.is_empty():
 			_apagar()
@@ -347,11 +347,16 @@ func _golpe_junto(delta: float) -> void:
 
 ## Segundos do chão aceso até o acerto.
 func _acerta() -> float:
-	var impacto := 0.57
-	for c: Campones in guardas.values():
-		impacto = float(c.ator.ficha["impactos"]["attack"])
-		break
-	return float(_d["faixa_acesa_s"]) + impacto / float(_d["ritmo_ataque"])
+	return float(_d["faixa_acesa_s"]) + _do_golpe_ao_acerto()
+
+
+## Quem marca o compasso é o Cepo; os outros modelos aceleram ou travam para bater com ele.
+func _do_golpe_ao_acerto() -> float:
+	return float(Dados.ficha(Campones.ficha_de("cepo")["slug"])["impactos"]["attack"]) / float(_d["ritmo_ataque"])
+
+
+static func _impacto(c: Campones) -> float:
+	return float(c.ator.ficha["impactos"]["attack"])
 
 
 func _quem_pega(c: Campones) -> Array[Lutador]:

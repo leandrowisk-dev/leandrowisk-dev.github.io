@@ -168,7 +168,7 @@ func abrir() -> void:
 	if not _vieram:
 		_vieram = true
 		var g: Dictionary = regra()["guarda"]
-		chamar(luta.sorte.randi_range(int(g["grupo"][0]), int(g["grupo"][1])), float(g["vem_de_m"]), false, Dados.tabela("mundo")["encontros"]["tipos"][g["tipo"]]["so_tipos"])
+		chamar(luta.sorte.randi_range(int(g["grupo"][0]), int(g["grupo"][1])), float(g["vem_de_m"]), false, g["so_tipos"])
 
 
 func _fechar() -> void:

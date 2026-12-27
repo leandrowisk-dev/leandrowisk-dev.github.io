@@ -40,6 +40,16 @@ func pegou(_quem: Lutador, _alvo: Lutador) -> void:
 	pass
 
 
+## Uma ação dele chegou ao fim. Devolve se já tratou do que vem a seguir.
+func terminou(_quem: Lutador, _acao: String) -> bool:
+	return false
+
+
+## Caiu agora.
+func caiu(_quem: Lutador) -> void:
+	pass
+
+
 ## Um dos `marcos` pedidos no golpe.
 func marco(_quem: Lutador, _nome: String) -> void:
 	pass
