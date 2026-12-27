@@ -11,10 +11,9 @@
       "nota": "Refazendo as contas da árvore de 77 escolhas com hordas de 24 e 40"
     },
     "programador": {
-      "inicio": "2026-12-27T10:49:31+00:00",
-      "estado": "concluido",
-      "nota": "Prêmios por bando, elites com quatro poderes, luz e som das quedas",
-      "fim": "2026-12-27T12:38:45+00:00"
+      "inicio": "2026-12-27T18:42:30+00:00",
+      "estado": "em_andamento",
+      "nota": "Aliviar a memória e ajustar a imagem ao celular"
     },
     "combate": {
       "inicio": "2026-12-27T12:38:45+00:00",
@@ -42,8 +41,9 @@
     },
     "arte": {
       "inicio": "2026-12-27T17:03:59+00:00",
-      "estado": "em_andamento",
-      "nota": "Um lugar refeito com relevo, luz e partículas: Covas dos Roçadores"
+      "estado": "concluido",
+      "nota": "Covas dos Roçadores com chão, pedra, luz e bruma novos",
+      "fim": "2026-12-27T18:42:30+00:00"
     },
     "interface": {
       "inicio": "2026-12-27T04:00:20+00:00",
@@ -52,5 +52,5 @@
       "fim": "2026-12-27T06:29:02+00:00"
     }
   },
-  "atualizado": "2026-12-27T17:03:59+00:00"
+  "atualizado": "2026-12-27T18:42:30+00:00"
 }

@@ -134,3 +134,9 @@ Piloto, ordem Casal, Vilar, Pedralva, sem build. Ele não sente nem se cansa: se
 - **Difícil a 3,2 mortes: aceite.** Não se alivia a elite que já o matou: quem quer mais manso tem Normal e Fácil, e uma regra escondida estraga a leitura.
 - **Gravar a 88% com duas cidades: aceite.** Fazer cedo o que é divertido não é defeito; o Tormento (etapa 4) volta a pedir Ferro.
 - **A seguir, 2 agentes:** Game designer (contas da árvore livre com 14, 24 e 40) e Arte (passo de imagem, só nas Covas dos Roçadores). Depois o Programador com a árvore, e a imagem que se ajusta sozinha.
+
+## Passo de imagem: Covas dos Roçadores aceites pelo Diretor (2026-12-27)
+- **Aceite como padrão para o vale.** Chão, pedra, luz e ar mudam o jogo de longe, e avisos, anéis e inimigos continuam a ser o que mais se vê.
+- **Antes de estender: libertar memória de vídeo.** Com 40 vivos, as Covas vão a 163,5 MB de 165 MB. Primeiro as imagens comprimidas na placa e a resolução que se ajusta (`otimizacao.md`, 1 e 2); só depois o resto do vale.
+- **A corrigir quando se estender:** clarear um pouco as sombras (um celular ao sol perde-as), dar contraste ao lugar tomado, tirar a erva de dentro das poças, esconder a passagem do chão novo para o antigo.
+- **Riscas no capuz do Manto:** não é a sombra do sol. Causa por provar.
