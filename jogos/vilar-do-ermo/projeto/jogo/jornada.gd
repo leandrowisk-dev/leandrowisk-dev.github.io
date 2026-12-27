@@ -385,7 +385,7 @@ func queda_na_vila(c: Lutador) -> void:
 	super(c)
 	despojos.queda(c as Campones)
 	if not (c as Campones).sem_premio and not em_paz and comecou:
-		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)))
+		regente.queda(c.position, mundo.quarteirao_e_dele(Vector2(c.position.x, c.position.z)), (c as Campones).premio_vezes)
 
 
 func chamar_reforco(quem: Lutador) -> void:

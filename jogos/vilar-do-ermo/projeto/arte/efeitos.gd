@@ -3,6 +3,7 @@ extends Node3D
 ## O que o mundo mostra quando algo acontece: terra, faísca, clarão, tremor, a poção e a mana que volta.
 ## Só escuta `Eventos`. Trocar a aparência aqui não mexe em regra nenhuma.
 
+const CURA := Color(0.78, 1.0, 0.35)
 const VERDE := Color(0.3, 1.0, 0.75)
 const BRASA := Color(1.0, 0.62, 0.25)
 const VIDA := Color(1.0, 0.25, 0.22)
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_nuvem("dor", 9, 0.35, 0.1, 3.0, Color(0.62, 0.75, 1.0), true)
 	_nuvem("pira", 30, 0.6, 0.42, 5.0, Color(1.0, 0.55, 0.18), true)
 	_nuvem("vida", 20, 0.8, 0.15, 1.6, VIDA, true, 1)
+	_nuvem("cura", 14, 0.8, 0.15, 1.7, CURA, true, 3)
 	_nuvem("tiro", 14, 0.32, 0.2, 4.2, Color.WHITE, true, 3)
 	_nuvem("lascas", 16, 0.45, 0.12, 5.0, Color(1.0, 0.97, 0.84), false, 3)
 	_clarao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -110,6 +112,14 @@ func _ready() -> void:
 	_montar_praca()
 	Eventos.ordem_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(1.0, 0.6, 0.25), Campones.Estado.ORDENA))
 	Eventos.nome_anunciado.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, Color(0.95, 0.82, 0.6), Campones.Estado.NOMEIA))
+	Eventos.cura_anunciada.connect(func(quem: Node3D, raio: float, s: float) -> void: _gritar(quem, raio, s, CURA, Campones.Estado.NOMEIA))
+	Eventos.curou.connect(func(quem: Array[Node3D]) -> void:
+		for q in quem:
+			_soltar("cura", q.global_position + Vector3(0, 0.9, 0)))
+	Eventos.mato_mexeu.connect(func(onde: Vector3) -> void:
+		for i in 2:
+			_soltar("terra", onde + Vector3(randf_range(-1.5, 1.5), 0.5, randf_range(-1.5, 1.5))))
+	Eventos.bando_sem_mando.connect(func(onde: Vector3) -> void: _abrir_onda(onde, 6.0, 0.7, Color(1.0, 0.6, 0.25)))
 	Eventos.nome_soltou.connect(func(onde: Vector3) -> void: _soltar("alma", onde + Vector3(0, 1.0, 0)))
 	Eventos.osso_do_marco.connect(func(onde: Vector3) -> void: _soltar("cova", onde + Vector3(0, 0.1, 0)))
 	Eventos.quarteirao_caiu.connect(func(_l: String, _q: int) -> void: _abrir_onda(frade.position, 11.0, 1.2))

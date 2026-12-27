@@ -17,7 +17,9 @@ const TEXTOS := {
 	"tranqueira": ["Só os lacaios derrubam a lenha. Fique por perto"],
 	"sino": ["O sino chamou mais gente"],
 	"capataz": ["O Capataz dá ordem: derrube-o no grito"],
-	"rezadeira": ["Ela chama seus mortos pelo nome. Bata nela"],
+	"rezadeira": ["Ela cura os dela e solta seus mortos. Bata nela"],
+	"mato": ["O mato mexeu: vem gente daí"],
+	"sem_mando": ["Sem o Capataz, o bando para: ataque agora"],
 	"garca": ["A arqueira atira de longe. Saia da risca e toque em Avançar", "A arqueira atira de longe. Saia da risca e mande avançar"],
 	"investida": ["Ele vai correr até você. Saia da risca ou toque em Esquiva", "Ele vai correr até você. Saia da risca ou esquive com Shift"],
 	"da_pa": ["Bater de perto dá Guarda: 15% menos dano por 3 s"],
@@ -69,10 +71,10 @@ var hud: Hud
 ## Notícias à espera de lugar na tela.
 var _recados: Array[String] = []
 ## Só valem na hora: atrasados, esperam a próxima vez.
-const DA_HORA: Array[String] = ["andar", "atacar", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda", "beber", "sem_pocao", "esquivar"]
+const DA_HORA: Array[String] = ["andar", "mato", "sem_mando", "atacar", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobre", "dobrando", "sozinho", "colher", "emprestado", "guarda", "beber", "sem_pocao", "esquivar"]
 const VENCE_S := 5.0
 ## Ensinam a sair do aperto de agora: falam como perigo, no meio da luta. Os outros esperam o sossego.
-const NA_LUTA: Array[String] = ["atacar", "erguer", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
+const NA_LUTA: Array[String] = ["atacar", "mato", "sem_mando", "erguer", "sino", "capataz", "rezadeira", "garca", "investida", "vara", "fornada", "dobrando", "emprestado", "guarda", "faixa", "beber", "sem_pocao", "esquivar", "estilhaco"]
 var _pedido_em: Dictionary = {}
 ## O conselho na tela ({qual, texto}), para o calar quando a hora é do Ofício.
 var _dito: Dictionary = {}
@@ -99,6 +101,9 @@ func _ready() -> void:
 	Eventos.sino_tocou.connect(func(_o: Vector3) -> void: dizer("sino"))
 	Eventos.ordem_anunciada.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("capataz"))
 	Eventos.nome_anunciado.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("rezadeira"))
+	Eventos.cura_anunciada.connect(func(_q: Node3D, _r: float, _s: float) -> void: dizer("rezadeira"))
+	Eventos.mato_mexeu.connect(func(_o: Vector3) -> void: dizer("mato"))
+	Eventos.bando_sem_mando.connect(func(_o: Vector3) -> void: dizer("sem_mando"))
 	Eventos.risco_anunciado.connect(func(q: Node3D, _de: float, _ate: float, _m: float, _t: float, _s: float) -> void: _do_tipo(q))
 	Eventos.golpe_anunciado.connect(func(q: Node3D, _a: float, _c: float, _s: float) -> void: _do_tipo(q))
 	Eventos.guarda_ligou.connect(func(s: float) -> void:

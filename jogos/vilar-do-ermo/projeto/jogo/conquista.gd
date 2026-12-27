@@ -168,6 +168,7 @@ func contar() -> Dictionary:
 func _bando(id: String, onde: Vector2, portas: Array) -> Bando:
 	var b := Bando.novo(luta, id, onde, forca)
 	b.portas = portas
+	b.chama_vizinhos = Defesa.aperto(planta.tipo).get("chama_vizinhos", true)  # no Casal quem chama é o ferro
 	b.entram_com = int(Defesa.por_n(Defesa.aperto(planta.tipo).get("entram_com_por_n", [b.entram_com]), mundo.conquistas()))
 	if mundo.habito == "estalar":
 		var h := Habito.regra("estalar")

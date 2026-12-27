@@ -246,7 +246,7 @@ func teste_o_espanto_traz_ondas_e_por_fim_a_cacada() -> void:
 	await _sair()
 
 
-func teste_ninguem_passa_de_oito_nem_vem_para_a_beira_de_uma_cova_que_se_paga() -> void:
+func teste_ninguem_passa_do_teto_nem_vem_para_a_beira_de_uma_cova_que_se_paga() -> void:
 	await _vale()
 	var ev := await _transbordo()
 	_na_cova(ev, 0)
@@ -258,9 +258,12 @@ func teste_ninguem_passa_de_oito_nem_vem_para_a_beira_de_uma_cova_que_se_paga() 
 	ev._calma = 99.0
 	ev.passo(0.1, 99.0, false)
 	igual(ev.chamados.size(), 1, "sem nomes, vêm")
+	var gente: Array = ev.chamados[0].membros
+	confere(gente.size() >= 10, "vieram só %d" % gente.size())
+	confere(gente.reduce(func(s: float, m: Dictionary) -> float: return s + m["premio_vezes"], 0.0) <= 5.01, "e valem por mais de cinco")
 	for i in 240:
 		await get_tree().physics_frame
-		if j.camponeses.size() > int(j.regras["limites"]["inimigos_vivos"]):
+		if j.camponeses.size() > j.teto_de_vivos():
 			confere(false, "passou do teto: %d" % j.camponeses.size())
 			break
 	await _sair()
