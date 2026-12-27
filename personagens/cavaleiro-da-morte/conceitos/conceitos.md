@@ -23,3 +23,10 @@ Ver `folha.jpg` (telemóvel) e `proposta_1.png`, `proposta_2.png`, `proposta_3.p
 **Mudou:** elmo 90 mm mais baixo e com pala pesada sobre a fenda; gola mais estreita, com um vinco deitado; ombros com cerca de 860 mm; maça de 990 mm com cabeça maior; mandíbulas 12% maiores; buraco do pendão com cerca de 350 mm.
 **Forte:** peso, calma e a fornalha no peito; formas grandes e limpas; a mais fácil de animar.
 **Riscos:** o cavalo quase não se vê; a cabeça mexe pouco dentro da gola; de costas é a mais próxima do porte do Venâncio; o elmo cilíndrico é o que mais lembra um cavaleiro comum.
+
+## 1b. Segunda volta da proposta 1
+`proposta_1b.png` e `proposta_1b_detalhes.jpg` (crânio, peito, costas, câmera do jogo). As três primeiras imagens ficam como estavam.
+
+**Mudou na 1:** crânio 18% maior, mais baixo, a servir de viseira, com as duas órbitas à vista e a brasa por baixo dos dentes; queixada em duas placas com quina; cinco pares de costelas em lâmina, que nascem nas costas e fecham em garra junto ao esterno, cosidas por correia e grampo; peito em quilha, sem músculos; ombro esquerdo em garupa de barda e direito em casco de quatro lâminas; crina da nuca às espáduas.
+**Serve às três** (`ferragem.py`): pernas, braços e cintura com quina ao meio e lâminas sobrepostas, asas no joelho e no cotovelo, pé afilado, ferro negro com ferrugem nas juntas, lã castanha quase preta, peso numa perna com bacia e ombros contrariados.
+**Riscos:** as pontas das costelas e o focinho ficam perto do peito, por isso a cabeça baixa pouco mais do que na imagem; a crina tapa parte da manta; as ombreiras pedem osso próprio para levantar o braço.

@@ -227,7 +227,7 @@ def _depende(fn, visto=None):
         if n.isupper() and isinstance(v, (list, tuple, dict, float, int, np.ndarray)) and n not in ("_T", "_F"):
             visto.add(n)
             out.append((n, repr(v)))
-        elif inspect.isfunction(v) and v.__module__ in ("armadura", "pecas") and not hasattr(v, "peca"):
+        elif inspect.isfunction(v) and v.__module__ in ("armadura", "pecas", "ferragem", "sem_cavalo_b") and not hasattr(v, "peca"):
             visto.add(n)
             out += [(n, inspect.getsource(v))] + _depende(v, visto)
     return out

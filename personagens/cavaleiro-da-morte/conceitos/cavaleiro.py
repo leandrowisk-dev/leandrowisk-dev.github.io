@@ -51,7 +51,7 @@ def rebites(fig, carta, pts, osso, mat="ferro2", r=8, sobe=0.0):
     fig.poe(junta(out), mat, osso, tom=.3)
 
 
-def argolas(fig, z0=1.055, z1=.745, abre=.10, n=150, m=34, cols=None):
+def argolas(fig, z0=1.055, z1=.745, abre=.10, n=150, m=34, cols=None, margem=0.0):
     """Saia de cota de malha, aberta à frente: pano pesado."""
     ps = fig.pose
     c = P.quadril("tras")
@@ -59,7 +59,7 @@ def argolas(fig, z0=1.055, z1=.745, abre=.10, n=150, m=34, cols=None):
     Rm, t, h = ps.quadro("Hips")
     G0 = np.empty((m, n, 3))
     lin = lambda z: int(np.argmin(np.abs(c.g[:, 0, 2] - z)))  # noqa: E731
-    col = np.linspace(2, c.g.shape[1] - 3, n).astype(int)
+    col = np.linspace(2 + margem * c.g.shape[1], c.g.shape[1] * (1 - margem) - 3, n).astype(int)
     for i, d in enumerate(v):
         a = c.g[lin(1000 * (z0 - d))][col] / 1000
         nn = c.gN[lin(1000 * (z0 - d))][col]
@@ -180,7 +180,7 @@ def sem_cavalo():
     return f
 
 
-def manta1(f, cols):
+def manta1(f, cols, vento=((.9, .45, .05), 1.3)):
     """Manta de guerra: presa sob os ombros, aberta em duas abas da cintura para baixo."""
     ps = f.pose
     R, t, h = ps.quadro("Spine2")
@@ -210,7 +210,7 @@ def manta1(f, cols):
         lado = np.abs(np.abs(u) - (w_(w) * .985 - .026))
         return ((lado < .0014) & (np.sin(w * 2 * math.pi / .015) > -.1) & (w < .9)).astype(float)
     geada = lambda u, w: np.clip((w - 1.0) / .2, 0, 1) * .7 + .35 * np.clip((.05 - w) / .05, 0, 1)  # noqa: E731
-    pano(f, G0, pr, cols, U, corte, "manta", dict(quadros=100, massa=.8, dobra=2.8, ar=2.0, vento=((.9, .45, .05), 1.3), fenda=(meio, int(abre / alto * m))), ponto, geada, .0065, avesso=-1, sem=1)
+    pano(f, G0, pr, cols, U, corte, "manta", dict(quadros=100, massa=.8, dobra=2.8, ar=2.0, vento=vento, fenda=(meio, int(abre / alto * m))), ponto, geada, .0065, avesso=-1, sem=1)
 
 
 def crina1(f, leva):

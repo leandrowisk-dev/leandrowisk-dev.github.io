@@ -19,3 +19,4 @@
 - 2026-12-26 — Roteiro aprovado pelo Diretor: o cavalo morto, a companhia debaixo da terra e a brasa fria. Designer nas três propostas.
 - 2026-12-26 — Três propostas aprovadas pelo Diretor para virar prancha (`conceitos/propostas.md`). O Modelador desenha.
 - 2026-12-27 — Três propostas desenhadas e mostradas ao usuário (`conceitos/folha.jpg`). O Diretor recomenda a ideia da 1, mas pede ao desenho: costelas de verdade em vez de rolos, crânio maior e mais baixo, armadura menos lisa. Espera a escolha dele.
+- 2026-12-27 — Proposta 1 refeita (`conceitos/proposta_1b.png`, `_detalhes.jpg`) e mostrada ao usuário; as peças de armadura novas (`ferragem.py`) servem às três. Se for a 1, corrigir no modelo: órbita mais funda e escura, com a brasa só no fundo; topete mais solto; ombreiras com osso próprio; focinho com folga ao peito.

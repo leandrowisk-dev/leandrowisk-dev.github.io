@@ -155,6 +155,14 @@ class Pose:
         s.gira("Neck", e(np.array(cabeca) * .4))
         s.gira("Head", e(np.array(cabeca) * .6))
 
+    def dorso(s, coluna=(0, 0, 0), cabeca=(0, 0, 0)):
+        """Giros da coluna e da cabeça. Chamar DEPOIS de `assenta`, que volta a pôr tudo o que está acima da bacia a direito."""
+        e = lambda v: giro((0, 0, 1), v[2]) @ giro((0, 1, 0), v[1]) @ giro((1, 0, 0), v[0])  # noqa: E731
+        for n in ("Spine", "Spine1", "Spine2"):
+            s.gira(n, e(np.array(coluna) / 3))
+        s.gira("Neck", e(np.array(cabeca) * .4))
+        s.gira("Head", e(np.array(cabeca) * .6))
+
     def assenta(s, pes, estica=.988):
         """Baixa a bacia até a perna mais esticada chegar ao chão com o joelho quase direito. pes = {lado: tornozelo}."""
         L = ESTICA * (np.linalg.norm(s.h0("LeftLeg") - s.h0("LeftUpLeg")) + np.linalg.norm(s.h0("LeftFoot") - s.h0("LeftLeg")))

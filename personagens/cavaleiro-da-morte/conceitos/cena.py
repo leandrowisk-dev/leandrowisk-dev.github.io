@@ -270,14 +270,14 @@ def mat_malha(nome="malha", passo=.0095):
     return s.fim(s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": .42, "Metallic": s.faixa(aro, .3, .7, 0, .95), "Normal": b}))
 
 
-def mat_la(nome="ferrugem", claro="#6B4738", meio="#472C23", escuro="#1F120D", trama=300, corte=True):
+def mat_la(nome="ferrugem", claro="#6B4738", meio="#472C23", escuro="#1F120D", trama=300, corte=True, medio="#472A20", desbota="#836454", brilho=.14):
     """Lã grossa desbotada: crista clara, vale escuro, trama, pelo, geada na barra; rasgo que desfia (atributo `vivo`)."""
     s = No(nome)
     uv, pos = s.atr("tela", True), s.n("NewGeometry").outputs["Position"]
     n1, n2 = s.ruido(uv, 3.0, 6, .65), s.ruido(uv, 16, 6, .7, (1, .35, 1))
     c = s.mix(s.faixa(n1, .34, .66), rgba(claro), rgba(meio))
-    c = s.mix(s.mat("MULTIPLY", s.faixa(n2, .48, .74), .6), c, rgba("#472A20"))
-    c = s.mix(s.mat("MULTIPLY", s.faixa(s.ruido(uv, 5, 4), .56, .74), .45), c, rgba("#836454"))                  # desbotado
+    c = s.mix(s.mat("MULTIPLY", s.faixa(n2, .48, .74), .6), c, rgba(medio))
+    c = s.mix(s.mat("MULTIPLY", s.faixa(s.ruido(uv, 5, 4), .56, .74), .45), c, rgba(desbota))                  # desbotado
     ao = s.n("AmbientOcclusion", samples=4, e={"Distance": .12}).outputs["AO"]
     c = s.mix(s.faixa(ao, .85, .25, 0, .85), c, rgba(escuro))
     c = s.mix(s.mat("MULTIPLY", s.atr("beira"), .7), c, rgba("#2A1711"))
@@ -289,7 +289,7 @@ def mat_la(nome="ferrugem", claro="#6B4738", meio="#472C23", escuro="#1F120D", t
     h = s.mat("ADD", s.mat("MULTIPLY", fio, .16), s.mat("ADD", s.mat("MULTIPLY", s.ruido(uv, 70, 5, .7), .9), s.mat("MULTIPLY", n2, .8)))
     c, r, g = _geada(s, c, .92, uv, pos)
     b = s.n("Bump", e={"Strength": .55, "Distance": .004, "Height": s.mat("ADD", h, g)}).outputs[0]
-    p = s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Specular IOR Level": .12, "Sheen Weight": .14, "Sheen Roughness": .5, "Sheen Tint": rgba("#A08678")})
+    p = s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Specular IOR Level": .12, "Sheen Weight": brilho, "Sheen Roughness": .5, "Sheen Tint": rgba("#A08678")})
     viv = s.mat("ADD", s.atr("vivo"), s.mat("MULTIPLY", s.mat("SUBTRACT", s.ruido(uv, 120, 5, .7, (1, .22, 1)), .5), .9))
     return s.fim(s.n("MixShader", e={0: s.mat("GREATER_THAN", viv, 0.0), 1: s.n("BsdfTransparent"), 2: p}))
 
