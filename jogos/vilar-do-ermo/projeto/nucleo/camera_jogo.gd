@@ -21,6 +21,10 @@ var _parte := 0.0
 var _tambem_s := 0.0
 var _recua := 1.0
 var _recuado := 1.0
+## Com muita gente em volta o quadro abre: de 0 (como sempre) a 1. Quem conta a gente chama `contar_a_volta`.
+var _aberta := 0.0
+var _abre := false
+var _horda: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,12 +39,14 @@ func enquadrar_pelas_regras() -> void:
 	distancia = float(c["distancia"])
 	inclinacao = float(c["inclinacao"])
 	volta = float(c["volta"])
+	_horda = c.get("horda", {})
 
 
 ## Corta direto para o alvo (começo de partida).
 func saltar() -> void:
 	_tambem_s = 0.0
 	_recuado = 1.0
+	_aberta = 1.0 if _abre else 0.0
 	if alvo:
 		_foco = alvo.global_position
 		_desviado = desvio
@@ -52,6 +58,12 @@ func olhar_tambem(ponto: Vector3, segundos: float, parte := 0.5, recua := 1.0) -
 	_tambem = ponto
 	_tambem_s = segundos
 	_parte = parte
+
+
+## `quantos` lutam à volta dele agora. Abre e fecha com folga entre os dois números, para não ir e vir.
+func contar_a_volta(quantos: int) -> void:
+	if not _horda.is_empty():
+		_abre = quantos >= int(_horda["ate" if _abre else "com"])
 
 
 func tremer(forca: float) -> void:
@@ -72,13 +84,17 @@ func _process(delta: float) -> void:
 		_foco = _foco.lerp(aonde, 1.0 - exp(-suavidade * delta))
 	_tremor = move_toward(_tremor, 0.0, delta * 0.4)
 	var centro := _foco + Vector3.UP * 0.9
-	var giro := Basis.from_euler(Vector3(deg_to_rad(-inclinacao), deg_to_rad(volta), 0))
+	var abre := 0.0
+	if not _horda.is_empty():
+		_aberta = move_toward(_aberta, float(_abre), delta / float(_horda["abre_s" if _abre else "fecha_s"]))
+		abre = smoothstep(0.0, 1.0, _aberta)  # sai e chega sem solavanco
+	var giro := Basis.from_euler(Vector3(deg_to_rad(-inclinacao - abre * float(_horda.get("sobe_graus", 0.0))), deg_to_rad(volta), 0))
 	# tela em pé enxerga menos para os lados: afasta para compensar
 	var tela := get_viewport().get_visible_rect().size
 	var recuo := distancia * clampf(1.15 * tela.y / maxf(tela.x, 1.0), 1.0, 1.6)
 	_recuado = lerpf(_recuado, _recua if _tambem_s > 0.0 else 1.0, 1.0 - exp(-suavidade * 0.7 * delta))
-	recuo *= _recuado
+	recuo *= _recuado * lerpf(1.0, float(_horda.get("afasta_vezes", 1.0)), abre)
 	global_transform = Transform3D(giro, centro + giro.z * recuo)
 	_desviado = _desviado.lerp(desvio, 1.0 - exp(-suavidade * 0.7 * delta))
 	h_offset = _desviado.x + randf_range(-_tremor, _tremor)
-	v_offset = -_desviado.y + randf_range(-_tremor, _tremor)
+	v_offset = -_desviado.y - abre * float(_horda.get("ele_sobe_m", 0.0)) + randf_range(-_tremor, _tremor)
