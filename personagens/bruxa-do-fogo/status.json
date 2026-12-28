@@ -20,9 +20,15 @@
     },
     "modelador": {
       "inicio": "2026-12-28T13:41:05+00:00",
+      "estado": "concluido",
+      "nota": "Três desenhos prontos",
+      "fim": "2026-12-28T15:26:19+00:00"
+    },
+    "aprovacao": {
+      "inicio": "2026-12-28T15:26:19+00:00",
       "estado": "em_andamento",
-      "nota": "Acertando a proposta 1 e desenhando a 2 e a 3"
+      "nota": "Esperando você escolher 1, 2 ou 3"
     }
   },
-  "atualizado": "2026-12-28T13:41:05+00:00"
+  "atualizado": "2026-12-28T15:26:19+00:00"
 }
