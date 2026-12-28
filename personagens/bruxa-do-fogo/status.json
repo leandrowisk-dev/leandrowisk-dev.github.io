@@ -13,10 +13,9 @@
       "fim": "2026-12-28T11:54:44+00:00"
     },
     "designer": {
-      "inicio": "2026-12-28T11:54:44+00:00",
-      "estado": "concluido",
-      "nota": "Guia dos 3 desenhos pronto",
-      "fim": "2026-12-28T11:58:32+00:00"
+      "inicio": "2026-12-28T22:07:50+00:00",
+      "estado": "em_andamento",
+      "nota": "Medidas finais do modelo"
     },
     "modelador": {
       "inicio": "2026-12-28T17:27:31+00:00",
@@ -26,9 +25,9 @@
     },
     "aprovacao": {
       "inicio": "2026-12-28T18:28:59+00:00",
-      "estado": "em_andamento",
-      "nota": "Esperando o seu sim para começar o modelo"
+      "estado": "pendente",
+      "nota": "Visual aprovado; vem o modelo"
     }
   },
-  "atualizado": "2026-12-28T18:28:59+00:00"
+  "atualizado": "2026-12-28T22:07:50+00:00"
 }
