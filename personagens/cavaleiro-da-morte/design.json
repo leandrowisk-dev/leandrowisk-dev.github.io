@@ -129,7 +129,7 @@
     "costas_crina_sobre_ombros": 0.40
   },
   "folgas_m": {
-    "cabeca_graus": {"baixar": 15, "levantar": 25, "virar": 45, "tombar": 12, "baixar_se_virar_mais_de_30": 5, "reparticao": {"Neck": 0.4, "Head": 0.6}},
+    "cabeca_graus": {"baixar": 10, "levantar": 25, "virar": 40, "tombar": 12, "levantar_se_virar_mais_de_30": 8, "reparticao": {"Neck": 0.4, "Head": 0.6}},
     "em_descanso": {"dentes_ao_peito": 0.12, "queixada_ao_gorjal": 0.03},
     "no_limite": {"dentes_a_quilha_e_costelas": 0.04, "focinho_a_ombreira": 0.05},
     "ombreira_frente_y": -0.24,
@@ -205,7 +205,7 @@
     "mixamorig:RightArm": [0, 0, 58]
   },
   "pose_notas": "aproximação da pose_b do código, que manda. Pés e mãos por cinemática inversa: peso na perna direita, esquerda solta à frente. As ombreiras têm de descer com os braços",
-  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack_1", "attack_2", "attack_3", "dash", "hit", "death"],
+  "animacoes": ["idle-loop", "walk-loop", "run-loop", "attack_1", "attack_2", "attack_3", "dash", "hit", "death", "idle_2h-loop", "walk_2h-loop", "run_2h-loop", "attack_1_2h", "attack_2_2h", "attack_3_2h", "spear_1", "spear_2", "dash_2h", "hit_2h", "death_2h"],
   "acoes_fps": 30,
   "acoes": {
     "idle-loop": {"segundos": 3.2, "loop": true, "variante_2h": "idle_2h-loop"},

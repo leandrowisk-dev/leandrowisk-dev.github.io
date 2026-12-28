@@ -429,9 +429,9 @@ def maca():
     ps.append(parte("tampa", "ferro", fina(torno(ft, [H + z for z in vs((60, 66, 102, 136, 144), (60, 104, 143))], vs(12, 6), 60, (True, True)), "cabeca", fc, 18), 40))
     bola = lambda P: (np.sqrt((P[:, 0] / 34) ** 2 + (P[:, 1] / 34) ** 2 + ((P[:, 2] - H + 8) / 78) ** 2) - 1) * 34 + 1.6 * C.ruido(P, 20, 3)  # noqa: E731
     ps.append(parte("brasa", "negro", torno(bola, [H - 8 + z for z in vs((-66, -40, -12, 16, 44, 66), (-64, -20, 24, 64))], vs(10, 6), 60), 80))
-    ps += [canela("osso", H - 356, H - 132, 23, 1.28), aro("aro_1", H - 350, 31, 29, 30, 6), aro("aro_2", H - 142, 32, 30, 30, 6), couro("couro", -112, H - 366, 22, 20, 24, 5)]
+    ps += [canela("osso", H - 356, H - 132, 23, 1.28), aro("aro_1", H - 350, 31, 29, 30, 6), aro("aro_2", H - 142, 32, 30, 30, 6), couro("couro", vs(-112, -122), H - 366, 22, 20, 24, 5)]
     fp = campo(A.maca_pomo)
-    ps.append(parte("pomo", "ferro", fina(torno(fp[0], vs([-187.5, -182, -168, -150, -136, -113, -110], [-187, -174, -134, -109]), vs(12, 6), 60, (True, False)), "pomo", fp), 45))
+    ps.append(parte("pomo", "ferro", fina(torno(fp[0], vs([-187.5, -182, -168, -150, -136, -113, -110], [-187, -174, -134, -116]), vs(12, 6), 60, (True, False)), "pomo", fp), 45))
     lum = lambda P: faixa(np.abs(P[:, 2] - H + 8), 66, 34) * faixa(C.ruido(P.astype(np.float32), 52, 9), -1.2, .5, .35, .95)  # noqa: E731
     return ps, dict(brasa=dict(brasa=lum), copia=copia, peso=dict(brasa=1.0, couro=.8), geada=.08, ponta=H + 146, fim=-190)
 
@@ -808,7 +808,7 @@ def regista(nome, versao, med, inf):
     """`armas.json`: tudo o que o motor precisa para pôr a arma no sítio."""
     arq = AQUI / "armas.json"
     j = json.loads(arq.read_text()) if arq.exists() else {}
-    j["leia"] = "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita (na lança, 0,55 m abaixo dela), haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma."
+    j["leia"] = "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita (na lança, 0,55 m abaixo dela), haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma. conjuntos: modo 2h = usar a variante _2h de cada ação quando existir (attack_1 toca attack_1_2h); spear_1 e spear_2 já são de duas mãos e não têm variante."
     a = j.setdefault("armas", {}).setdefault(nome, {})
     a["encaixe"] = dict(ESCUDO) if nome == "escudo" else dict(MAO_D, posicao=[*MAO_D["posicao"][:2], -PEGA.get(nome, 0)], rotacao=_z(RODA[nome]), roda_graus=RODA[nome])
     if nome != "escudo":

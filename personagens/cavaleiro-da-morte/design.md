@@ -87,9 +87,9 @@ O capuz do Venâncio foi recusado por ser grande demais. Medi a cabeça deste na
 
 | Movimento | Limite | O que se mede |
 |---|---|---|
-| Baixar | **15°** | dentes a 0,04 ou mais da quilha e das pontas das costelas |
+| Baixar | **10°** | dentes a 0,04 ou mais da quilha e das pontas das costelas |
 | Levantar | 25° | nuca e crina contra as lâminas |
-| Virar | **45°** para cada lado | focinho a 0,05 ou mais da ombreira |
+| Virar | **40°** para cada lado; acima de 30°, com a cabeça 8° levantada | focinho a 0,05 ou mais da ombreira |
 | Virar mais de 30° e baixar | baixar só 5° | os dois juntos são o pior caso |
 | Tombar | 12° | queixada contra o gorjal |
 

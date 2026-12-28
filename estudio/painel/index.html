@@ -440,7 +440,8 @@ const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}
 const SOMADAS = {'gigante-do-ossario': ['hit']};   // só fazem sentido por cima de outra ação: não têm botão
 function animacoes(gltf, st, req){
   const luzes = new Map(), regra = BRILHO[st.dataset.slug];
-  if (regra) gltf.scene.traverse(o => { if (o.isMesh && o.material.emissiveMap) luzes.set(o.material, o.material.emissiveIntensity); });
+  const colhe = () => { if (regra) gltf.scene.traverse(o => { if (o.isMesh && o.material.emissiveMap && !luzes.has(o.material)) luzes.set(o.material, o.material.emissiveIntensity); }); };
+  colhe();
   const brilho = () => {
     if (!regra) return;
     const r = atual && regra[atual.getClip().name], k = r ? THREE.MathUtils.clamp((atual.time * 30 + 1 - r[0]) / (r[1] - r[0]), 0, 1) : 1;
@@ -496,6 +497,7 @@ function animacoes(gltf, st, req){
   box.querySelector('[data-clip="idle-loop"]')?.click();   // abre em pose, não em T-pose
   const LONGAS = /^(attack|cast|summon|shovel_smash|snuff|scythe_spin|staff_bolt|breath|pit|shroud|harvest|burst|order|ult_)/;
   st.guarda = () => {
+    colhe();
     const m = modo();
     if (acao('wand_1')) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = n.startsWith('wand') ? m !== 'light' : n.startsWith('book') ? m !== 'book' : !!m && LONGAS.test(n) || m === 'book' && /^(turn|walk_back)/.test(n); });
     if (st.conj?.golpes) box.querySelectorAll('button').forEach(b => { const n = b.dataset.clip; b.hidden = /^(attack|spear)/.test(n) ? !st.conj.golpes.includes(n) : !n && !!m; });

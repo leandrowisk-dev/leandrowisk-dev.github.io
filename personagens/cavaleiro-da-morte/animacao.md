@@ -47,7 +47,7 @@ Sem escudo, o braço esquerdo mantém a guarda.
 ## Duas mãos: machado e lança
 As pernas e a bacia do parado, do andar, do correr, da pancada, da investida e da queda são as de uma mão. A arma manda: os dois braços resolvem-se em cada quadro a partir dela, por isso as palmas ficam na haste.
 
-**Encaixe da lança, a mudar em `armas.json`.** Com a pega atual (mão direita no meio, esquerda à frente) um só parado não servia às duas. A solução mais barata é descer a mão direita 0,55 m na haste e rodar a lâmina; a distância entre as mãos fica igual à do machado (0,49 m) e as ações são as mesmas. As imagens e as contas já usam estes valores; **com o encaixe antigo a mão esquerda fecha-se no sítio errado**.
+**Encaixe da lança: já está assim em `armas.json`, não somar outra vez.** Com a pega antiga (mão direita no meio, esquerda à frente) um só parado não servia às duas. A solução mais barata é descer a mão direita 0,55 m na haste e rodar a lâmina; a distância entre as mãos fica igual à do machado (0,49 m) e as ações são as mesmas. As imagens e as contas já usam estes valores; **com o encaixe antigo a mão esquerda fecha-se no sítio errado**.
 
 | `lanca` | Agora | Passa a |
 |---|---|---|
@@ -66,10 +66,10 @@ O machado não muda.
 
 | No impacto | Gume e sentido do corte (0° = gume) | Velocidade | Alcance à frente, da raiz |
 |---|---|---|---|
-| `attack_1_2h` | 19° | 21 m/s | 1,7 m (1,1 m ao lado) |
+| `attack_1_2h` | 19° | 21 m/s | 1,56 m no impacto, 1,7 m no máximo (1,1 m ao lado) |
 | `attack_2_2h` | 28° | 18 m/s | 1,65 m (1,3 m ao lado) |
 | `attack_3_2h`, machado | 3° | 24 m/s | 1,9 m |
-| `attack_3_2h`, lança | | 48 m/s na ponta, um instante antes | 2,2 m |
+| `attack_3_2h`, lança | | 48 m/s na ponta, um instante antes | 2,09 m no impacto, 2,2 m no máximo |
 | `spear_1`, `spear_2` | ponta | 12 e 9 m/s | 2,2 e 2,1 m |
 
 ## Ossos soltos
