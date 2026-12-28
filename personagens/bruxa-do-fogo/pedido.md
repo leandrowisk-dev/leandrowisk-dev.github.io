@@ -1,0 +1,26 @@
+# Bruxa do Fogo — Pedido
+
+- **Data:** 2026-12-28. O usuário aceitou a recomendação do Diretor ("Pode começar"): três desenhos para ele escolher.
+- **Quem:** Brites Louredo, a terceira classe jogável de Vilar do Ermo, vilã. Era a "Defumadora"; o nome novo foi escolhido pelo usuário. História de base e cuidados em `personagens/classes.md` (secções 1 e 3).
+- **Papel no jogo:** meia distância, sempre em movimento; põe fogo e fumo no chão e empurra o grupo para dentro. Armas: Mangual em chamas, Tocha, Frascos explosivos, Bastão de brasas (cada uma passa por conceito mais tarde).
+- **Agora só conceito:** três propostas de personagem numa prancha. **Nada de modelo sem o "sim" dele.**
+
+## O que o desenho tem de cumprir
+- Lê-se "Bruxa do Fogo" à primeira vista, sem explicação. Protagonista de RPG de ação sombrio, perigosa e imponente.
+- Contraste com os dois heróis prontos: Venâncio (magro, manto, capuz, verde-água, parado) e o Cavaleiro (ferro, osso, largo, frio, brasa vermelha pequena). Ela é quente, leve, ágil, com fogo que se vê de longe. Nem capuz grande, nem armadura pesada, nem crânio.
+- Silhueta única vista de cima a 42°, de frente e de costas, e a 64 px. O que tem de ser lido mede 80 mm ou mais.
+- O esforço vai para roupa, silhueta e materiais, não para o rosto. O que leva na cabeça é proporcional a ela: o usuário já recusou um capuz enorme ("ridículo").
+- A luz dela é fogo laranja e amarelo. Verde-água é só do Venâncio.
+- Materiais verdadeiros: lã chamuscada, couro, cobre, fuligem, cinza. Nada de plástico ou massinha, nem miudezas que só se veem de perto.
+- Adulta, vestida, sem sensualizar. Humana realista, esqueleto Mixamo, versão cheia e leve.
+
+## O que não pode ter
+- Chapéu de bruxa bicudo, vassoura, caldeirão, estrela ou outro símbolo real, peça de igreja, máscara de bico.
+- Fogueira, estaca, gente a arder, casa fechada a arder; nada que ligue mulher, veneno e peste. Nela a nuvem é fumo e fuligem.
+- Sangue.
+
+## Limite de custo
+No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código de cena, corpo e pano que o Cavaleiro já tem em `cavaleiro-da-morte/conceitos/`.
+
+## Log
+- 2026-12-28 — Pedido aberto. Roteirista começa.
