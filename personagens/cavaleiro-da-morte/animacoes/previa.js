@@ -4,9 +4,10 @@
 //   ... node previa.js gif <corpo.glb> <acoes.glb> <saida.gif> [opções]
 // opções: cenas=attack_1:1,4,8.5;death:20 (uma linha por vista e ação; quadros podem ser fracionários)   vistas=0/42,45/10 (azimute/altura; 0 = de frente,
 //         90 = da esquerda dele)  lado=300x320  col=8  alvo=x,y,z (Blender) ou osso (Head, RightForeArm...)  alt=2.7 (metros de alto; lente do jogo: 32 graus a 14 m)
-//         passo=1 (gif)  anda=0.6 (o chão corre)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  armas=espada,escudo (ou maca,escudo; nao)  versao=cheia (ou leve; só as armas)  nota=nao  legenda=...
+//         passo=1 (gif)  anda=0.6 (o chão corre)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  armas=espada,escudo (ou maca,escudo; machado; lanca; nao)  versao=cheia (ou leve; só as armas)  nota=nao  legenda=...
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
+const LANCA = { posicao: [-.048, .08, -.55], rotacao: [0, 0, -.573576, .819152] };   // a haste desce 0,55 m na mão (ver animacao.md)
 const HTML = `<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 <script type="module">
@@ -45,7 +46,7 @@ window.folha = (vs, col, W, H) => {
 document.title = 'ok';
 </script>`;
 async function sessao(glb, acoes, armas, versao, faz) {
-  const PASTA = path.join(__dirname, '..'), J = JSON.parse(fs.readFileSync(path.join(PASTA, 'armas.json'))).armas, arma = armas.map(n => ({ nome: n, ...J[n].encaixe }));
+  const PASTA = path.join(__dirname, '..'), J = JSON.parse(fs.readFileSync(path.join(PASTA, 'armas.json'))).armas, arma = armas.map(n => ({ nome: n, ...J[n].encaixe, ...(n === 'lanca' ? LANCA : {}) }));
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
     if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(HTML); }
     const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/arma/') ? path.join(PASTA, J[u.slice(6)][versao].ficheiro) : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;

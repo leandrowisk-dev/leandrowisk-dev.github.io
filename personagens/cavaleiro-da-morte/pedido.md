@@ -37,3 +37,4 @@
 - 2026-12-27 — Pintura final aprovada pelo Diretor e ações juntas ao modelo (`animar.py juntar`), cheia e leve; inspetor sem problemas; no painel em 3D. Falta: armas, acerto das ações para a espada grande, revisão e ficha.
 - 2026-12-27 — As cinco armas modeladas e aprovadas pelo Diretor (`renders/armas_modelo.jpg`), encaixes em `armas.json`. O Animador acerta as ações de uma mão para a espada grande e o escudo; depois faz as de duas mãos para machado e lança.
 - 2026-12-27 — Ações de uma mão refeitas para a espada grande e o escudo, aprovadas pelo Diretor e juntas ao modelo. Começam as de duas mãos (machado e lança). Para o jogo: a ponta alcança 1,8 / 1,7 / 2,1 m nos golpes 1 / 2 / 3.
+- 2026-12-28 — As onze ações de duas mãos (machado e lança) aprovadas pelo Diretor e juntas ao modelo: 20 ações ao todo. A lança passou a ser segurada 0,55 m acima (`armas.json`). O painel mostra as quatro escolhas de arma, cada uma com os seus golpes. Segue para o Revisor.

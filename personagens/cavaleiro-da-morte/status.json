@@ -31,9 +31,9 @@
     },
     "props": {
       "inicio": "2026-12-27T20:15:26+00:00",
-      "estado": "concluido",
+      "estado": "aprovado",
       "nota": "5 armas prontas",
-      "fim": "2026-12-27T22:05:54+00:00"
+      "fim": "2026-12-28T01:50:51+00:00"
     },
     "materiais": {
       "inicio": "2026-12-27T19:00:09+00:00",
@@ -43,9 +43,15 @@
     },
     "animador": {
       "inicio": "2026-12-27T23:06:30+00:00",
+      "estado": "aprovado",
+      "nota": "20 animações prontas",
+      "fim": "2026-12-28T01:50:51+00:00"
+    },
+    "revisor": {
+      "inicio": "2026-12-28T01:50:51+00:00",
       "estado": "em_andamento",
-      "nota": "Animando o machado e a lança"
+      "nota": "Revisão final"
     }
   },
-  "atualizado": "2026-12-27T23:06:30+00:00"
+  "atualizado": "2026-12-28T01:50:51+00:00"
 }

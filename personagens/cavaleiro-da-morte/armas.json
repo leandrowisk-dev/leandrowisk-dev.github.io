@@ -1,5 +1,5 @@
 {
- "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita, haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma.",
+ "leia": "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita (na lança, 0,55 m abaixo dela), haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma.",
  "armas": {
   "espada": {
    "encaixe": {
@@ -104,19 +104,19 @@
     "posicao": [
      -0.048,
      0.08,
-     0
+     -0.55
     ],
     "rotacao": [
      0,
      0,
-     0.34202,
-     0.939693
+     -0.573576,
+     0.819152
     ],
-    "roda_graus": 40
+    "roda_graus": -70
    },
    "maos": 2,
-   "pega_direita": 0,
-   "pega_esquerda": 0.6,
+   "pega_direita": 0.55,
+   "pega_esquerda": 0.06,
    "encaixe_da_mao_esquerda": {
     "osso": "mixamorig:LeftHand",
     "posicao": [
@@ -176,24 +176,46 @@
    "armas": [
     "espada",
     "escudo"
+   ],
+   "golpes": [
+    "attack_1",
+    "attack_2",
+    "attack_3"
    ]
   },
   {
    "nome": "Machado",
    "armas": [
     "machado"
+   ],
+   "modo": "2h",
+   "golpes": [
+    "attack_1",
+    "attack_2",
+    "attack_3"
    ]
   },
   {
    "nome": "Lança",
    "armas": [
     "lanca"
+   ],
+   "modo": "2h",
+   "golpes": [
+    "spear_1",
+    "spear_2",
+    "attack_3"
    ]
   },
   {
    "nome": "Maça",
    "armas": [
     "maca"
+   ],
+   "golpes": [
+    "attack_1",
+    "attack_2",
+    "attack_3"
    ]
   }
  ]

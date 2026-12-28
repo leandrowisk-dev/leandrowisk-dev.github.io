@@ -514,11 +514,11 @@ def cabeca_limites(v):
 class Acao:
     """Canais (quadro -> valor). Os braços levam poses-chave: ver `braco`. Só a morte usa os últimos:
     fk = peso das pernas em ângulos (`pfk` = coxa à frente, coxa para fora, coxa roda para fora, joelho, ponta do pé);
-    assenta = peso com que o corpo pousa no chão pelo ponto mais baixo; livre = a cabeça vai para `nuca` (contada do peito), sem os limites do parado; aba_E e placa_E = quanto a aba e a placa de cima da ombreira esquerda seguem o braço (1 = a regra de sempre)."""
+    assenta = peso com que o corpo pousa no chão pelo ponto mais baixo; livre = a cabeça vai para `nuca` (contada do peito), sem os limites do parado; aba_E (ou aba_D) e placa_E = quanto a aba e a placa de cima da ombreira seguem o braço (1 = a regra de sempre)."""
     PADRAO = dict(bacia=(0, 0, 1.12), bgiro=(0, 0, 0), coluna=(0, 0, 0), cab=(0, 0, 0), ombro_E=(0, 0), ombro_D=(0, 0), dedos_E=(0,),
                   pe_E=(.235, -.165), pe_D=(-.175, .075), alto_E=(0,), alto_D=(0,), tomba_E=(0,), tomba_D=(0,), ponta_E=(20,), ponta_D=(26,),
                   dedao_E=(1,), dedao_D=(1,), joelho_E=(.34, -1, 0), joelho_D=(-.38, -1, 0),
-                  fk=(0,), pfk_E=(0, 0, 0, 0, 0), pfk_D=(0, 0, 0, 0, 0), assenta=(0,), livre=(0,), nuca=(0, 0, 0), aba_E=(1,), placa_E=(1,))
+                  fk=(0,), pfk_E=(0, 0, 0, 0, 0), pfk_D=(0, 0, 0, 0, 0), assenta=(0,), livre=(0,), nuca=(0, 0, 0), aba_E=(1,), placa_E=(1,), aba_D=(1,))
 
     def __init__(s, nome, n, ciclo=False, vel=0.):
         s.nome, s.n, s.ciclo, s.vel = nome, n, ciclo, vel
@@ -555,7 +555,7 @@ class Acao:
         z, x, y = Rotation.from_matrix(M).as_euler("ZXY", degrees=True)
         lv = float(s.v("livre", q)[0])
         v = cabeca_limites((x, y, z)) * (1 - lv) + s.v("nuca", q) * lv
-        p.cab, p.aba = v, {"E": float(s.v("aba_E", q)[0]), "E1": float(s.v("placa_E", q)[0]), "D": 1.}
+        p.cab, p.aba = v, {"E": float(s.v("aba_E", q)[0]), "E1": float(s.v("placa_E", q)[0]), "D": float(s.v("aba_D", q)[0])}
         p.foge = s.placa_foge
         G = lambda f: Rotation.from_euler("ZXY", (v[2] * f, v[0] * f, v[1] * f), degrees=True).as_matrix()  # noqa: E731
         p.L["Neck"] = G(.4)
@@ -599,6 +599,14 @@ class Acao:
         s.c[l + "Arm"], s.c[l + "Punho"] = Curva(K, T), Curva(V, T)
         return s
 
+    def _bracos(s, p, q):
+        for l in ("Left", "Right"):
+            cot, tor, dob, dev = s.v(l + "Punho", q)
+            meia = giro((1, 0, 0), -tor * .5)                          # o antebraço leva metade da torção da mão
+            p.L[l + "Arm"] = mat(s.v(l + "Arm", q))
+            p.L[l + "ForeArm"] = cotovelo_de(l, cot) @ meia
+            p.L[l + "Hand"] = meia.T @ mao_de(l, np.eye(3), tor, dob, dev)
+
     def canais(s, q):
         return {k: s.v(k, q) for k in s.c}
 
@@ -621,12 +629,7 @@ class Acao:
         try:
             p = s.tronco(q)
             s._cabeca(p, q)
-            for l, L in (("Left", "E"), ("Right", "D")):
-                cot, tor, dob, dev = s.v(l + "Punho", q)
-                meia = giro((1, 0, 0), -tor * .5)                      # o antebraço leva metade da torção da mão
-                p.L[l + "Arm"] = mat(s.v(l + "Arm", q))
-                p.L[l + "ForeArm"] = cotovelo_de(l, cot) @ meia
-                p.L[l + "Hand"] = meia.T @ mao_de(l, np.eye(3), tor, dob, dev)
+            s._bracos(p, q)
             dedos(p, "Left", float(s.v("dedos_E", q)[0]))
             dedos(p, "Right", 1.)
             p.faz()

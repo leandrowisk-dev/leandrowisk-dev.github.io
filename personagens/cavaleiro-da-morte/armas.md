@@ -15,9 +15,9 @@ Espada e escudo juntos na leve: 760 triângulos. Cada ficheiro tem 1 malha e 1 m
 ## Encaixe
 Os números estão em `armas.json`: osso, posição (m) e rotação (quaternião x, y, z, w), locais ao osso, nos eixos do glTF. Servem às duas versões.
 
-- **No ficheiro:** origem no meio da pega da direita, haste em +Z, gume em +Y. No escudo, +Y é para cima e +Z é a face.
+- **No ficheiro:** origem no meio da pega da direita (na lança, 0,55 m abaixo: o encaixe já desconta), haste em +Z, gume em +Y. No escudo, +Y é para cima e +Z é a face.
 - **Godot:** `BoneAttachment3D` no osso, a arma como filha, com essa posição e esse quaternião.
-- **Rotação à volta da haste**, para a chapa se ver de frente e de costas: espada -30, machado -45, lança +40, maça 0 (é igual em toda a volta).
+- **Rotação à volta da haste**, para a chapa se ver de frente e de costas: espada -30, machado -45, lança -70, maça 0 (é igual em toda a volta).
 - **Escudo:** no `LeftForeArm`, preso por duas correias. Os 0,05 m pedidos já estão incluídos, mais 0,03 m para livrar a ombreira.
 
 | Chapa visível na câmera do jogo | Frente | Costas |
@@ -25,15 +25,15 @@ Os números estão em `armas.json`: osso, posição (m) e rotação (quaternião
 | Espada | 81% | 54% |
 | Escudo | 61% | 60% (o avesso) |
 | Machado (pose de prova) | 88% | 50% |
-| Lança (pose de prova) | 56% | 60% |
+| Lança (pose de prova, encaixe antigo) | 56% | 60% |
 
-**Duas mãos:** a direita segura na origem; a esquerda, em `pega_esquerda` ao longo de +Z: machado -0,49 m, lança +0,60 m. O ponto da palma esquerda é `encaixe_da_mao_esquerda`.
+**Duas mãos:** `pega_direita` e `pega_esquerda` ao longo de +Z: machado 0 e -0,49 m, lança +0,55 e +0,06 m. As mãos ficam à mesma distância nas duas armas, por isso as ações `_2h` servem a ambas. O ponto da palma esquerda é `encaixe_da_mao_esquerda`.
 
-## Para o animador
-- **Parado:** o pomo da espada e o da maça entram na placa da anca direita em todo o `idle-loop`, e nos quadros das ações que partem dele. Resolve-se com a mão 4 cm mais para fora, 3 para a frente e 2 para cima.
-- **Também tocam a anca:** `walk-loop` q4 a 10 e `hit`. No `attack_1`, perto do q13, o pomo roça a coxa esquerda.
-- **Escudo:** livre em todas as ações, menos num quadro do `dash` (q16, roça a ombreira, só na cheia) e na `death` a partir do q67 (toca na coxa).
-- **Machado e lança:** ainda não há ações de duas mãos. As poses da folha são só de prova.
+## Ações de cada arma
+- **Espada e escudo, maça:** as nove de uma mão.
+- **Machado:** `attack_1_2h`, `attack_2_2h`, `attack_3_2h` e as comuns `_2h`.
+- **Lança:** `spear_1`, `spear_2`, `attack_3_2h` e as comuns `_2h`.
+- Tempos, impactos e o que ainda se nota: `animacao.md`.
 
 ## Simplificado
 - A crina da lança é rígida, com cerca de metade do comprimento do desenho.

@@ -51,6 +51,9 @@ def pele(p):
 
 
 # ---------------------------------------------------------------- armas do jogo (armas.json, pecas*/arma_*.glb; só leitura)
+LANCA = dict(posicao=(-.048, .08, -.55), rotacao=(0, 0, -.573576, .819152))   # a haste desce 0,55 m na mão, para as duas armas terem as mãos no mesmo sítio (ver animacao.md)
+
+
 def armas():
     """{nome: (osso, giro 3x3, posição, V, F)}: a malha leve de cada arma e o encaixe, nos eixos do glTF."""
     if "a" not in _g:
@@ -58,7 +61,7 @@ def armas():
         for n, a in json.loads((X.AQUI / "armas.json").read_text())["armas"].items():
             g = X.Glb(X.AQUI / a[VERSAO]["ficheiro"])
             q = g.j["meshes"][0]["primitives"][0]
-            e = a["encaixe"]
+            e = a["encaixe"] | LANCA if n == "lanca" else a["encaixe"]
             _g["a"][n] = (e["osso"].replace(X.P, ""), X.mat(e["rotacao"]), np.array(e["posicao"], float), g.ler(q["attributes"]["POSITION"]).astype(float), g.ler(q["indices"]).astype(int).reshape(-1, 3), a)
     return _g["a"]
 
@@ -176,7 +179,10 @@ def corpo(a, pesado=False):
                 esc.append((round(float(np.linalg.norm(d, axis=1).min()) * 1000, 1), l, float(a.q[i])))
     R["pe_escorrega_mm_por_quadro"] = sorted(esc, reverse=True)[:4]
     R["perna_falta_mm"] = round(max(max(p.falta.values()) for p in a.P) * 1000, 1)
-    for w in ("espada", "maca", "escudo"):
+    armas = getattr(a, "armas", ("espada", "maca", "escudo"))
+    if "maca" not in armas:
+        R["palma_fora_da_haste_mm"] = round(max(max(p.palma.values()) for p, q in zip(a.P, a.q) if p.palma and ("larga_E" not in a.c or a.v("larga_E", q)[0] == 0)) * 1000, 1)
+    for w in armas:
         e = [malha_arma(p, w)[0][:, 2].min() for p in a.P]
         R[w + "_chao_mm"] = (round(min(e) * 1000), float(a.q[int(np.argmin(e))]))
     for l in ("Right", "Left"):
@@ -187,7 +193,7 @@ def corpo(a, pesado=False):
     c = np.array([p.cab for p in a.P])
     R["cabeca"] = " ".join(f"{n} {c[:, i].min():.0f}..{c[:, i].max():.0f}" for i, n in enumerate(("baixa", "tomba", "vira")))
     if pesado:
-        for w in ("espada", "maca", "escudo"):
+        for w in armas:
             f = [(folga_arma(p, w), q) for p, q in zip(a.P, a.q)]
             R[w + "_folga_mm"] = [(round(x[0] * 1000), x[1], int(q)) for x, q in sorted(f, key=lambda t: t[0][0])[:3]]
             c = {}
@@ -195,7 +201,8 @@ def corpo(a, pesado=False):
                 for k, n in x[2].items():
                     c.setdefault(k, []).append((int(q), n))
             R[w + "_atravessa"] = c
-        R["espada_escudo"] = [(int(q), n) for p, q in zip(a.P, a.q) if (n := len(arvore_arma(p, "espada").overlap(arvore_arma(p, "escudo"))))]
+        if "maca" in armas:
+            R["espada_escudo"] = [(int(q), n) for p, q in zip(a.P, a.q) if (n := len(arvore_arma(p, "espada").overlap(arvore_arma(p, "escudo"))))]
         S = {}
         for p, q in zip(a.P, a.q):
             for k, n in cruza(p).items():

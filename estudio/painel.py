@@ -200,15 +200,12 @@ def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
 
 
 def _armas(pasta: pathlib.Path, destino: pathlib.Path) -> list | None:
-    """Armas soltas presas a um osso (armas.json). As de duas mãos só entram quando houver ações `_2h`."""
+    """Armas soltas presas a um osso (armas.json); `modo` e `golpes` dizem que ações cada conjunto mostra."""
     dados = json.loads(_ler(pasta / "armas.json") or "{}")
     pecas = dados.get("armas", {})
-    duas = "_2h" in _ler(pasta / "armas.json")
     conjuntos = []
     for c in dados.get("conjuntos", []):
-        if not duas and any(pecas[a].get("maos") == 2 for a in c["armas"]):
-            continue
-        conjuntos.append({"nome": c["nome"], "acoes": c.get("acoes"), "armas": [
+        conjuntos.append({"nome": c["nome"], "modo": c.get("modo"), "golpes": c.get("golpes"), "armas": [
             {"glb": _glb_em_json(pasta / pecas[a]["cheia"]["ficheiro"], destino / "armas" / f"{a}.json"), **pecas[a]["encaixe"]}
             for a in c["armas"]]})
     return conjuntos or None

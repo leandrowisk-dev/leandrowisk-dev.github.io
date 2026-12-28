@@ -360,7 +360,7 @@ def lanca():
     ps += [parte("atadura", "couro", fina(torno(fx[0], vs([L - 33, L - 28, L - 16, L - 6], [L - 32, L - 8]), vs(12, 6), 60), "atadura", fx), 40)]
     ps += [cabo("haste", -580, L, 20, 20, 5, vs([-566, 200, L], [-566, L])), couro("couro_1", -130, 130, 22, 22, 26, 3), couro("couro_2", 330, 660, 22, 22, 26, 4), ponta_de_ferro("ponteira", -620, 24, 20, 20, 24)]
     ps.append(crina_da_lanca())
-    return ps, dict(lamina=("lamina",), madeira=("haste",), peso=dict(haste=.55, lamina=1.1, couro=.7, crina=.8), ponta=Z1, fim=-620, esquerda=600)
+    return ps, dict(lamina=("lamina",), madeira=("haste",), peso=dict(haste=.55, lamina=1.1, couro=.7, crina=.8), ponta=Z1, fim=-620, esquerda=60)
 
 
 def crina_da_lanca():
@@ -799,7 +799,8 @@ def _z(graus):
 
 
 MAO_D = dict(osso="mixamorig:RightHand", posicao=[-.048, .080, 0])
-RODA = dict(espada=-30, machado=-45, lanca=40, maca=0)                   # graus à volta da haste, para a chapa se ver também de costas
+RODA = dict(espada=-30, machado=-45, lanca=-70, maca=0)                   # graus à volta da haste, para a chapa se ver também de costas
+PEGA = dict(lanca=.55)                                                   # a mão direita sobe na haste: as duas mãos ficam a 0,49 m, como no machado
 ESCUDO = dict(osso="mixamorig:LeftForeArm", posicao=[-.0492, .4076, .0089], rotacao=[-.5442, .2148, .8053, .0961])
 
 
@@ -807,12 +808,12 @@ def regista(nome, versao, med, inf):
     """`armas.json`: tudo o que o motor precisa para pôr a arma no sítio."""
     arq = AQUI / "armas.json"
     j = json.loads(arq.read_text()) if arq.exists() else {}
-    j["leia"] = "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita, haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma."
+    j["leia"] = "A arma é filha do osso. posicao (m) e rotacao (quaternião x, y, z, w) são locais ao osso, nos eixos do glTF. No ficheiro: origem na pega da direita (na lança, 0,55 m abaixo dela), haste +Z, gume +Y (escudo: +Y para cima, face +Z). pega_* e ponta: metros ao longo de +Z da arma."
     a = j.setdefault("armas", {}).setdefault(nome, {})
-    a["encaixe"] = dict(ESCUDO) if nome == "escudo" else dict(MAO_D, rotacao=_z(RODA[nome]), roda_graus=RODA[nome])
+    a["encaixe"] = dict(ESCUDO) if nome == "escudo" else dict(MAO_D, posicao=[*MAO_D["posicao"][:2], -PEGA.get(nome, 0)], rotacao=_z(RODA[nome]), roda_graus=RODA[nome])
     if nome != "escudo":
         a["maos"] = 2 if "esquerda" in inf else 1
-        a["pega_direita"] = 0
+        a["pega_direita"] = PEGA.get(nome, 0)
         if "esquerda" in inf:
             a["pega_esquerda"] = inf["esquerda"] / 1000
             a["encaixe_da_mao_esquerda"] = dict(osso="mixamorig:LeftHand", posicao=[.048, .080, 0])

@@ -20,7 +20,8 @@ import balanco  # noqa: E402
 import mexer as X  # noqa: E402
 from mexer import A, Acao, suave  # noqa: E402
 
-ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack_1", "attack_2", "attack_3", "dash", "hit", "death")
+ORDEM = ("idle-loop", "walk-loop", "run-loop", "attack_1", "attack_2", "attack_3", "dash", "hit", "death",
+         "idle_2h-loop", "walk_2h-loop", "run_2h-loop", "attack_1_2h", "attack_2_2h", "attack_3_2h", "spear_1", "spear_2", "dash_2h", "hit_2h", "death_2h")
 SAIDA = AQUI / "acoes" / "cavaleiro_acoes.glb"
 _feitas = {}
 
@@ -145,7 +146,7 @@ def bracos(a, dir_, esq):
 
 def ida_e_volta(a, **k):
     """Canais com o valor do parado nas duas pontas; as chaves do meio são SOMADAS a ele (`cab`, `dedos_E` e `vento`: valor absoluto)."""
-    p = acao("idle-loop")
+    p = acao(getattr(a, "base", "idle-loop"))
     for c, K in k.items():
         r = p.v(c, 1)
         ab = c in ("cab", "dedos_E")
@@ -348,7 +349,9 @@ def death():
     return balanco.balanca(a.feita(acao("idle-loop"), entra=1.6, sai=0), acao("idle-loop"), sai=0)
 
 
-FAZ = {"dash": dash, "hit": hit, "death": death, "idle-loop": idle, "walk-loop": walk, "run-loop": run, "attack_1": attack_1, "attack_2": attack_2, "attack_3": attack_3}
+import duas_maos  # noqa: E402
+
+FAZ = {**duas_maos.FAZ, "dash": dash, "hit": hit, "death": death, "idle-loop": idle, "walk-loop": walk, "run-loop": run, "attack_1": attack_1, "attack_2": attack_2, "attack_3": attack_3}
 
 
 def main():
@@ -363,6 +366,10 @@ def main():
             x = acao(n)
             print(f"== {n}", "" if not x.ciclo else f"fecho dos soltos {x.fecho:.2f} graus")
             for l, q, c in x.contas:
+                if l == "2":                                           # duas mãos: quanto a arma cedeu à chave pedida
+                    if a.pesado or c["custo"] > 2:
+                        print(f"   chave q{q}: haste cedeu {c['haste']:.0f}, gume {c['gume']:.0f}, pega {c['pega'] * 1000:.0f} mm")
+                    continue
                 if a.pesado or c["lamina"] > 6 or c["falta"] > .004 or c["custo"] > 3:
                     print(f"   chave {l} q{q}: lâmina cedeu {c['lamina']:.0f}, falta {c['falta'] * 1000:.0f} mm, torção {c['tor']:.0f}, dobra {c['dobra']:.0f}, desvio {c['desvio']:.0f}")
             for k, v in medir.corpo(x, a.pesado).items():
