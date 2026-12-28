@@ -20,14 +20,15 @@
     },
     "modelador": {
       "inicio": "2026-12-28T17:27:31+00:00",
-      "estado": "em_andamento",
-      "nota": "Redesenhando a 3: sem cauda, com pés de fogo"
+      "estado": "concluido",
+      "nota": "Desenho com pés de fogo pronto",
+      "fim": "2026-12-28T18:28:59+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-28T15:26:19+00:00",
-      "estado": "pendente",
-      "nota": "Escolhida a 3, com pés de fogo no lugar da cauda"
+      "inicio": "2026-12-28T18:28:59+00:00",
+      "estado": "em_andamento",
+      "nota": "Esperando o seu sim para começar o modelo"
     }
   },
-  "atualizado": "2026-12-28T17:27:31+00:00"
+  "atualizado": "2026-12-28T18:28:59+00:00"
 }

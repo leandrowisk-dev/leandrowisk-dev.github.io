@@ -7,7 +7,7 @@ def _ao(s, d, a=4):
     return s.n("AmbientOcclusion", samples=a, e={"Distance": d}).outputs["AO"]
 
 
-def couro(nome, claro, meio, escuro, gasto, rug=(.46, .74), gr=1.0):
+def couro(nome, claro, meio, escuro, gasto, rug=(.46, .74), gr=1.0, fenda=False):
     """Couro grosso: tom em manchas, quinas gastas até ao claro, vales com fuligem, poro e risco."""
     s = No(nome)
     loc, q, dn, tom = s.atr("loc", True), s.atr("quina"), s.atr("dentro"), s.atr("tom")
@@ -34,7 +34,22 @@ def couro(nome, claro, meio, escuro, gasto, rug=(.46, .74), gr=1.0):
     h = s.mat("ADD", s.mat("ADD", s.mat("MULTIPLY", s.faixa(poro, .0, .14), .22), s.mat("MULTIPLY", n3, .35)), s.mat("MULTIPLY", n2, 1.3))
     h = s.mat("SUBTRACT", h, s.mat("MULTIPLY", rc, .22))
     b = s.n("Bump", e={"Strength": .55, "Distance": .0032, "Height": h}).outputs[0]
-    return s.fim(s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Specular IOR Level": .30}))
+    p = s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": r, "Normal": b, "Specular IOR Level": .30})
+    if not fenda:
+        return s.fim(p)
+    # carvão aceso por dentro: rachas de duas grossuras, interrompidas, que se fecham até sumirem; brasa cheia só onde `fenda` é máxima
+    k = s.atr("fenda")
+    to = s.n("VectorMath", operation="ADD", e={0: loc, 1: s.n("VectorMath", operation="SCALE", e={0: s.n("TexNoise", e={"Vector": loc, "Scale": 22.0, "Detail": 6.0}).outputs[1], "Scale": .055}).outputs[0]}).outputs[0]
+    v1 = s.n("TexVoronoi", feature="DISTANCE_TO_EDGE", e={"Vector": to, "Scale": 25.0}).outputs[0]
+    v2 = s.n("TexVoronoi", feature="DISTANCE_TO_EDGE", e={"Vector": to, "Scale": 78.0}).outputs[0]
+    m1, m2 = s.faixa(s.mat("ADD", s.ruido(loc, 19, 4, .6), s.mat("MULTIPLY", k, .10)), .46, .64), s.faixa(s.ruido(loc, 27, 4, .6), .52, .66)
+    f1 = s.mat("MULTIPLY", s.faixa(s.mat("SUBTRACT", s.mat("MULTIPLY", k, .050), v1), -.010, .034), m1)
+    f2 = s.mat("MULTIPLY", s.faixa(s.mat("SUBTRACT", s.mat("MULTIPLY", k, .050), v2), -.004, .050), s.mat("MULTIPLY", m2, .55))
+    cheio = s.mat("MULTIPLY", s.faixa(s.mat("ADD", k, s.mat("MULTIPLY", s.mat("SUBTRACT", s.ruido(loc, 60, 5, .7), .5), .9)), .92, 1.25), .75)
+    fe = s.mat("MULTIPLY", s.mat("MAXIMUM", cheio, s.mat("MAXIMUM", f1, f2)), s.faixa(k, .02, .35))
+    e = s.n("Emission", e={"Color": s.mix(s.faixa(fe, .15, .95), rgba("#B82406"), rgba("#FF8A26")), "Strength": s.mat("MULTIPLY", fe, 4.2)})
+    e.name = "FOGO"
+    return s.fim(s.n("AddShader", e={0: p, 1: e}))
 
 
 def cobre(nome="cobre"):
@@ -114,6 +129,25 @@ def pano_peca(nome, claro, meio, escuro, fio=420.):
     h = s.mat("ADD", s.mat("MULTIPLY", f1, .22), s.mat("ADD", s.mat("MULTIPLY", s.ruido(loc, 160, 4, .7), .6), s.mat("MULTIPLY", n2, .8)))
     b = s.n("Bump", e={"Strength": .8, "Distance": .004, "Height": h}).outputs[0]
     return s.fim(s.n("BsdfPrincipled", e={"Base Color": c, "Roughness": .93, "Normal": b, "Specular IOR Level": .12, "Sheen Weight": .08, "Sheen Roughness": .5}))
+
+
+def pegada(nome="pegada"):
+    """Marca no chão: fuligem que se esbate e, dentro da sola, brasa em fendas. `forca` = 1 acabada de pisar, 0 só fuligem."""
+    s = No(nome)
+    loc, sol, fo = s.atr("loc", True), s.atr("sola"), s.atr("forca")
+    n, m = s.ruido(loc, 26, 6, .7), s.ruido(loc, 90, 5, .7)
+    treme = s.mat("ADD", s.mat("MULTIPLY", s.mat("SUBTRACT", n, .5), 5.0), s.mat("MULTIPLY", s.mat("SUBTRACT", m, .5), 1.8))
+    d = s.mat("ADD", sol, treme)                                          # cm: negativo dentro da sola
+    alfa = s.mat("MAXIMUM", s.faixa(d, .8, -.4, 0, .97), s.faixa(d, 7.5, .5, 0, .62))
+    to = s.n("VectorMath", operation="ADD", e={0: loc, 1: s.n("VectorMath", operation="SCALE", e={0: s.n("TexNoise", e={"Vector": loc, "Scale": 24.0, "Detail": 6.0}).outputs[1], "Scale": .06}).outputs[0]}).outputs[0]
+    v = s.n("TexVoronoi", feature="DISTANCE_TO_EDGE", e={"Vector": to, "Scale": 46.0}).outputs[0]
+    den = s.faixa(d, .5, -.6)
+    br = s.mat("MULTIPLY", den, s.mat("MAXIMUM", s.mat("MULTIPLY", s.faixa(v, .09, .01), s.faixa(m, .38, .58)), s.mat("MULTIPLY", s.faixa(n, .40, .62), fo)))
+    br = s.mat("MULTIPLY", br, s.mat("ADD", .16, s.mat("MULTIPLY", fo, .9)))
+    e = s.n("Emission", e={"Color": s.mix(s.faixa(br, .10, .80), rgba("#A82206"), rgba("#FF9A30")), "Strength": s.mat("MULTIPLY", br, 5.0)})
+    e.name = "FOGO"
+    p = s.n("BsdfPrincipled", e={"Base Color": s.mix(s.faixa(m, .4, .65), rgba("#0D0B0A"), rgba("#262220")), "Roughness": .95, "Specular IOR Level": .1})
+    return s.fim(s.n("MixShader", e={0: alfa, 1: s.n("BsdfTransparent"), 2: s.n("AddShader", e={0: p, 1: e})}))
 
 
 def madeira():

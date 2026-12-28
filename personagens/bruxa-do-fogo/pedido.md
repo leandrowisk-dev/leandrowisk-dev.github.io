@@ -29,3 +29,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-28 — Proposta 1 vista pelo Diretor: materiais e fogo aceites; volta para ler como vilã (rosto feminino, roupa mais queimada, pose de comando, fogo maior). Seguem-se a 2 e a 3.
 - 2026-12-28 — Três propostas prontas e enviadas ao usuário para escolha. O Diretor recomenda a 3 (acertar o retalho sob o cinto, o peito liso e as réguas de cobre das pontas). Nada de modelo antes da escolha.
 - 2026-12-28 — **Escolha do usuário: a 3, sem a cauda.** No lugar dela, pés de fogo que, ao andar, deixam o chão em chamas (só estética, sem dano). Refaz-se o desenho (`proposta_3b`) e mostra-se antes do modelo.
+- 2026-12-28 — `proposta_3b` vista pelo Diretor e enviada ao usuário. A acertar no modelo: aresta nos fechos de cobre, cinto menos liso, saia mais carvão. Modelo só depois do sim.

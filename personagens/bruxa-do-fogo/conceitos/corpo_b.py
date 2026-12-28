@@ -152,6 +152,24 @@ def pose_3():
     return ps
 
 
+def pose_3b(altura_do_pe, y_frente=-.23, y_tras=.27):
+    """Anda sem pressa: direita assente à frente, esquerda a empurrar com o calcanhar no ar; cara para quem olha.
+    altura_do_pe(tomba) = altura do tornozelo (m) para a sola tocar no chão com o pé tombado."""
+    ps = Pose()
+    ps.tronco(quadril=(-.018, .015, 0), bacia=(2, -5, 7))
+    pd, pe = A3(-.055, y_frente, altura_do_pe(0)), A3(.050, y_tras, altura_do_pe(24))
+    ps.assenta({"Right": pd, "Left": pe}, .992)
+    ps.dorso(coluna=(-2, 6, 0), cabeca=(-9, -4, 25))
+    ps.perna("Right", pd, (-.06, -1, 0), 5)
+    ps.perna("Left", pe, (.10, -1, 0), 6, 24)
+    ps.ombro("Left", -4, 0)
+    ps.ombro("Right", 4, 0)
+    livre(ps, (-.400, -.300, 1.120))
+    ps.braco("Left", A3(.385, .160, .945), (.75, .62, 0), quadro_mao((.36, .16, -.92), (-.55, .60, -.55), "Left"))
+    ps.dedos("Left", (18, 26, 16), (4, 14, 10, 14), 12)
+    return ps
+
+
 def livre(ps, onde):
     """A mão que manda no lume: palma para cima e para quem olha, dedos em garra solta."""
     ps.braco("Right", A3(*onde), (-.62, .55, -.55), quadro_mao((-.30, -.62, .46), (.10, -.42, .90), "Right"))

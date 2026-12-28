@@ -17,7 +17,7 @@ from cavalo import unit
 from corpo import A3, giro  # noqa: F401
 from forja import Carta, Placa, Pontos, chapa, domo, forjar, forma, junta, rebite, revolto, rret, tubo  # noqa: F401
 
-MODULOS = ("base", "roupa", "fole", "fogo", "cabelo", "corpo_b", "comum", "proposta_1", "proposta_2", "proposta_3")
+MODULOS = ("base", "roupa", "fole", "fogo", "cabelo", "corpo_b", "comum", "proposta_1", "proposta_2", "proposta_3", "proposta_3b")
 
 
 def _fontes(fn, visto=None):
