@@ -8,9 +8,15 @@
     },
     "roteirista": {
       "inicio": "2026-12-28T11:51:54+00:00",
+      "estado": "aprovado",
+      "nota": "Roteiro aprovado",
+      "fim": "2026-12-28T11:54:44+00:00"
+    },
+    "designer": {
+      "inicio": "2026-12-28T11:54:44+00:00",
       "estado": "em_andamento",
-      "nota": "História curta"
+      "nota": "Planejando os 3 desenhos"
     }
   },
-  "atualizado": "2026-12-28T11:51:54+00:00"
+  "atualizado": "2026-12-28T11:54:44+00:00"
 }
