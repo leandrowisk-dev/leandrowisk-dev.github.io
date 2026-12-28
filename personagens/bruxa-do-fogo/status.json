@@ -14,14 +14,14 @@
     },
     "designer": {
       "inicio": "2026-12-28T22:07:50+00:00",
-      "estado": "em_andamento",
-      "nota": "Medidas finais do modelo"
+      "estado": "concluido",
+      "nota": "Medidas finais prontas",
+      "fim": "2026-12-28T22:12:18+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-28T17:27:31+00:00",
-      "estado": "concluido",
-      "nota": "Desenho com pés de fogo pronto",
-      "fim": "2026-12-28T18:28:59+00:00"
+      "inicio": "2026-12-28T22:12:18+00:00",
+      "estado": "em_andamento",
+      "nota": "Construindo a forma, ainda sem pintura"
     },
     "aprovacao": {
       "inicio": "2026-12-28T18:28:59+00:00",
@@ -29,5 +29,5 @@
       "nota": "Visual aprovado; vem o modelo"
     }
   },
-  "atualizado": "2026-12-28T22:07:50+00:00"
+  "atualizado": "2026-12-28T22:12:18+00:00"
 }

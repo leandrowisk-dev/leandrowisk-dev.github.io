@@ -1,0 +1,184 @@
+{
+  "nome": "bruxa-do-fogo",
+  "nome_exibicao": "Bruxa do Fogo",
+  "personagem": "Brites Louredo",
+  "papel_no_jogo": "Terceira classe jogável de Vilar do Ermo: meia distância, sempre em movimento",
+  "grupo": "vilar-do-ermo",
+  "altura_m": 1.74,
+  "altura_notas": "ficheiro em T-pose, com sola de 0,020; corpo descalço 1,72",
+  "estilo": "3D realista, riggado (Mixamo)",
+  "rig": "mixamo",
+  "alvo_visual": ["conceitos/proposta_3b.png", "conceitos/prova_3b.jpg", "conceitos/proposta_3b.py: figura"],
+  "convencoes": "metros; frente -Y, esquerda dela +X, sola em z 0, T-pose. Contas sobre o código, erro de uns 0,02: medir na malha. Do código para o modelo: da anca para cima z + 0,048; nas pernas z = 0,094 + (z - 0,074) * 1,035",
+  "humano": {
+    "gender": 0.0, "age": 0.70, "muscle": 0.68, "weight": 0.45, "height": 0.62, "proportions": 0.72,
+    "cupsize": 0.30, "firmness": 0.45,
+    "race": {"caucasian": 0.88, "african": 0.08, "asian": 0.04},
+    "alvos": {
+      "torso/measure-shoulder-dist-incr": 0.30, "torso/measure-bust-circ-decr": 0.30, "torso/torso-muscle-dorsi-incr": 0.20, "torso/measure-waist-circ-decr": 0.55,
+      "hip/hip-scale-horiz-incr": 0.40, "neck/neck-scale-horiz-decr": 0.45, "neck/neck-scale-depth-decr": 0.30, "neck/neck-scale-vert-incr": 0.08,
+      "arms/l-lowerarm-muscle-incr": 0.70, "arms/r-lowerarm-muscle-incr": 0.70
+    },
+    "alvos_rosto": "conceitos/corpo_b.py: ROSTO, sem mudanças"
+  },
+  "humano_ajustes": {"altura_base_m": 1.692, "pernas_esticadas": 1.035, "maos": 1.06, "sola_m": 0.020, "notas": "os ajustes entram no esqueleto em descanso"},
+  "silhueta": {
+    "forma_base": "ampulheta com gola em pé e saia em sino",
+    "elemento_marcante": "gola alta aberta, ombreira só à esquerda, trança grisalha ao meio das costas; chama na mão e pés de fogo como efeito",
+    "teste_silhueta": "a 42°, frente e costas, e em 64 px, em preto e sem fogo"
+  },
+  "paleta": {
+    "la_carvao": "#38322F",
+    "la_ferrugem": "#7C3820",
+    "couro_queimado": "#2A201B",
+    "correia": "#4A3224",
+    "cobre": "#A65A34",
+    "linho": "#A89880",
+    "pele": "#B4815F",
+    "olhos": "#A5672C",
+    "cabelo": "#A39E98",
+    "brasa": "#FF8A26"
+  },
+  "paleta_uso": {
+    "la_carvao": "DOMINANTE: saia (70%), canhões, calças",
+    "la_ferrugem": "SECUNDÁRIA: casaco, mangas, alto das pregas da saia (30%)",
+    "couro_queimado": "gola, painel, ombreira, botas",
+    "correia": "cinto, correias das botas, atilho da trança",
+    "cobre": "fechos, fivelas, rebites",
+    "linho": "só a costura do painel",
+    "pele": "rosto, pescoço, antebraços, mãos",
+    "olhos": "íris, sem emissão",
+    "cabelo": "cabelo e trança",
+    "brasa": "ACENTO, em emissão: mão direita, botas, orla da saia"
+  },
+  "cores_pintadas": {
+    "couro_queimado": {"base": "#2A201B", "fundo": "#0E0B0A", "quina": "#6A4C36"},
+    "correia": {"base": "#4A3224", "fundo": "#1B120D", "quina": "#86664A"},
+    "cobre": {"base": "#A65A34", "fundo": "#4B3026", "quina": "#CC8256"},
+    "cabelo": {"base": "#A39E98", "claro": "#D8D4CC", "fundo": "#47413D", "ponta_queimada": "#1C1512"},
+    "fuligem": {"base": "#1F1B1A", "onde": "do cotovelo aos dedos, a esbater em 0,10; à volta dos olhos"},
+    "brasa": {"base": "#FF8A26", "borda": "#B82406"}
+  },
+  "materiais": {
+    "la_carvao": {"metalico": 0, "rugosidade": 0.95},
+    "la_ferrugem": {"metalico": 0, "rugosidade": 0.95},
+    "couro_queimado": {"metalico": 0, "rugosidade": [0.42, 0.66]},
+    "correia": {"metalico": 0, "rugosidade": [0.42, 0.66]},
+    "cobre": {"metalico": 0.90, "rugosidade": [0.38, 0.55]},
+    "linho": {"metalico": 0, "rugosidade": 0.90},
+    "pele": {"metalico": 0, "rugosidade": 0.60},
+    "olhos": {"metalico": 0, "rugosidade": 0.20},
+    "cabelo": {"metalico": 0, "rugosidade": 0.55},
+    "brasa": {"metalico": 0, "rugosidade": 0.80, "emissao": 1.6}
+  },
+  "material_unico": {
+    "malhas": 1,
+    "materiais": 1,
+    "transparencia": "nenhuma: tudo opaco",
+    "dupla_face": true,
+    "mapas": ["cor", "normal", "oclusao_rugosidade_metal", "emissao"],
+    "tamanho_px": {"cheia": 2048, "leve": 1024}
+  },
+  "limite_triangulos": 17600,
+  "versoes": {
+    "cheia": {"limite_triangulos": 17600, "alvo": 17100, "atlas_px": 2048},
+    "leve": {"limite_triangulos": 6000, "alvo": 5880, "atlas_px": 1024}
+  },
+  "medidas_m": {
+    "corpo_descalca": 1.72,
+    "joelho_z": 0.51,
+    "cinto_z": [1.054, 1.154],
+    "gola": {"base_z": 1.446, "pontas_z": 1.60, "largura_nas_pontas": 0.28, "abertura_frente": [0.06, 0.20], "vale_atras": {"largura": 0.10, "z": 1.53}},
+    "fechos": {"centros_x_z": [[0.084, 1.440], [0.042, 1.348], [-0.012, 1.266], [-0.064, 1.188]], "angulo_graus": 34, "chapa": [0.055, 0.044], "encaixe": [0.032, 0.034], "espessura": 0.008, "chanfro": [0.002, 0.003]},
+    "fivela": {"tamanho": [0.112, 0.100], "centro_x_z": [-0.006, 1.104]},
+    "saia": {"cos_z": 1.062, "barra_z": {"frente": 0.49, "atras": 0.37}, "largura_na_barra": 0.58, "racha": {"graus_a_direita_do_meio": 23, "abre_z": 0.86, "largura_na_barra": 0.14}, "carvao_fracao": [0.65, 0.75]},
+    "bota": {"comprimento": 0.275, "calcanhar_y": 0.065, "ponta_y": -0.210, "largura_planta": 0.098, "largura_a_0020_da_ponta": 0.070, "cano_z": {"atras": 0.44, "frente": 0.46}, "correias_z": [0.125, 0.171, 0.351]},
+    "tranca": {"z": [1.57, 1.08], "pincel_ate_z": 1.01, "diametro": [0.082, 0.052]}
+  },
+  "pecas": [
+    {"nome": "cabeca_e_pescoco", "tecnica": "casca", "cor": "pele", "obrigatoria": true, "regiao": "corpo base, com olhos separados", "osso": "Head; Neck; Spine2", "triangulos": {"cheia": 2600, "leve": 900}},
+    {"nome": "cabelo", "tecnica": "vestir", "cor": "cabelo", "obrigatoria": true, "osso": "Head", "triangulos": {"cheia": 1200, "leve": 380}},
+    {"nome": "tranca", "tecnica": "vestir", "cor": "cabelo", "obrigatoria": true, "osso": "Head; sec_tranca_*", "triangulos": {"cheia": 1400, "leve": 460}},
+    {"nome": "antebracos_e_maos", "tecnica": "casca", "cor": "pele", "obrigatoria": true, "regiao": "do canhão aos dedos", "osso": "ForeArm; Hand; dedos", "triangulos": {"cheia": 2200, "leve": 860}},
+    {"nome": "casaco", "tecnica": "casca", "cor": "la_ferrugem", "obrigatoria": true, "regiao": "do pescoço até 0,03 por baixo do cinto", "espessura_m": 0.006, "osso": "Spine; Spine1; Spine2; Shoulder", "triangulos": {"cheia": 1300, "leve": 440}},
+    {"nome": "gola_alta", "tecnica": "vestir", "cor": "couro_queimado", "obrigatoria": true, "espessura_m": 0.007, "osso": "Spine2", "rigida": true, "triangulos": {"cheia": 500, "leve": 190}},
+    {"nome": "painel_cruzado", "tecnica": "casca", "cor": "couro_queimado", "obrigatoria": true, "regiao": "do ombro esquerdo à anca direita, z 1,118 a 1,516", "espessura_m": 0.008, "osso": "pesos do casaco por baixo", "triangulos": {"cheia": 420, "leve": 140}, "notas": "costura em textura"},
+    {"nome": "fechos", "tecnica": "vestir", "cor": "cobre", "obrigatoria": true, "espessura_m": 0.008, "osso": "cada um com o peso do seu centro", "rigida": true, "triangulos": {"cheia": 960, "leve": 280}, "notas": "quatro; aresta nítida; batido no relevo"},
+    {"nome": "ombreira_esquerda", "tecnica": "vestir", "cor": "couro_queimado", "obrigatoria": true, "espessura_m": 0.008, "osso": "sec_ombro_E; LeftArm", "rigida": true, "triangulos": {"cheia": 600, "leve": 200}, "notas": "duas folhas, a de cima por fora"},
+    {"nome": "cabeca_da_manga_direita", "tecnica": "vestir", "cor": "la_ferrugem", "obrigatoria": true, "espessura_m": 0.007, "osso": "RightShoulder; RightArm", "triangulos": {"cheia": 300, "leve": 90}},
+    {"nome": "mangas", "tecnica": "casca", "cor": "la_ferrugem", "obrigatoria": true, "regiao": "da cava ao canhão", "osso": "Shoulder; Arm", "triangulos": {"cheia": 700, "leve": 240}},
+    {"nome": "canhoes", "tecnica": "vestir", "cor": "la_carvao", "obrigatoria": true, "espessura_m": 0.009, "osso": "Arm", "rigida": true, "triangulos": {"cheia": 500, "leve": 140}, "notas": "punhos arregaçados, x 0,31 a 0,41"},
+    {"nome": "cinto", "tecnica": "vestir", "cor": "correia", "obrigatoria": true, "espessura_m": 0.008, "osso": "Hips", "triangulos": {"cheia": 300, "leve": 100}},
+    {"nome": "fivela", "tecnica": "vestir", "cor": "cobre", "obrigatoria": true, "espessura_m": 0.008, "osso": "Hips", "rigida": true, "triangulos": {"cheia": 260, "leve": 80}},
+    {"nome": "saia", "tecnica": "vestir", "cor": "la_carvao", "obrigatoria": true, "osso": "Hips; sec_saia_*", "triangulos": {"cheia": 2000, "leve": 700}, "notas": "folha simples; racha e rasgões recortados na malha"},
+    {"nome": "calcas", "tecnica": "casca", "cor": "la_carvao", "obrigatoria": true, "regiao": "z 0,42 até a virilha, fechadas", "osso": "Hips; UpLeg; Leg", "triangulos": {"cheia": 560, "leve": 240}},
+    {"nome": "botas", "tecnica": "vestir", "cor": "couro_queimado", "obrigatoria": true, "espessura_m": 0.005, "osso": "Leg; Foot; ToeBase", "triangulos": {"cheia": 1300, "leve": 440}, "notas": "três correias com fivela por fora"}
+  ],
+  "esqueleto": {
+    "ossos_total": 64,
+    "mixamo": 52,
+    "influencias_max": 4,
+    "sec": [
+      {"nome": "sec_saia_FD1", "pai": "mixamorig:Hips", "cabeca_m": [-0.16, -0.09, 0.98], "max_graus": {"fora": 65, "dentro": 5, "lado": 12}, "segue": "85% de RightUpLeg a subir"},
+      {"nome": "sec_saia_FD2", "pai": "sec_saia_FD1", "cabeca_m": [-0.20, -0.12, 0.70], "max_graus": {"todos": 35}},
+      {"nome": "sec_saia_FE1", "pai": "mixamorig:Hips", "cabeca_m": [0.11, -0.14, 0.98], "max_graus": {"fora": 65, "dentro": 5, "lado": 12}, "segue": "85% de LeftUpLeg a subir"},
+      {"nome": "sec_saia_FE2", "pai": "sec_saia_FE1", "cabeca_m": [0.14, -0.19, 0.70], "max_graus": {"todos": 35}},
+      {"nome": "sec_saia_TE1", "pai": "mixamorig:Hips", "cabeca_m": [0.12, 0.12, 0.98], "max_graus": {"fora": 45, "dentro": 5, "lado": 12}, "segue": "85% de LeftUpLeg a recuar"},
+      {"nome": "sec_saia_TE2", "pai": "sec_saia_TE1", "cabeca_m": [0.16, 0.18, 0.70], "max_graus": {"todos": 30}},
+      {"nome": "sec_saia_TD1", "pai": "mixamorig:Hips", "cabeca_m": [-0.12, 0.12, 0.98], "max_graus": {"fora": 45, "dentro": 5, "lado": 12}, "segue": "85% de RightUpLeg a recuar"},
+      {"nome": "sec_saia_TD2", "pai": "sec_saia_TD1", "cabeca_m": [-0.16, 0.18, 0.70], "max_graus": {"todos": 30}},
+      {"nome": "sec_tranca_1", "pai": "mixamorig:Head", "cabeca_m": [0, 0.06, 1.56], "max_graus": {"todos": 20}},
+      {"nome": "sec_tranca_2", "pai": "sec_tranca_1", "cabeca_m": [0, 0.13, 1.42], "max_graus": {"todos": 25}},
+      {"nome": "sec_tranca_3", "pai": "sec_tranca_2", "cabeca_m": [0, 0.13, 1.24], "max_graus": {"todos": 35}},
+      {"nome": "sec_ombro_E", "pai": "mixamorig:LeftShoulder", "cabeca_m": [0.13, -0.03, 1.40], "segue_braco": 0.40}
+    ],
+    "notas": "a racha não mistura FD com FE; cós e cinto 100% Hips; tudo gravado nas ações"
+  },
+  "folgas_m": {
+    "cabeca_graus": {"virar": 35, "baixar": 15, "levantar": 20, "tombar": 10},
+    "gola_a_cabeca": {"descanso": 0.015, "no_limite": 0.005},
+    "saia_atravessa_max": 0.005,
+    "saia_ao_chao_min": 0.05,
+    "ombreira_atravessa_max": 0.003,
+    "arma_a_roupa": 0.03
+  },
+  "emissao": {
+    "zonas": {"mao_direita": 0.8, "botas": 1.0, "orla_da_saia": 0.9},
+    "botas_ate_z": 0.35,
+    "orla_faixa_max_m": 0.020,
+    "orla_fracao_max": 0.25,
+    "multiplicador": 1.6,
+    "pulsa": {"fracao": 0.10, "segundos": 3.0},
+    "morte": {"zero_em": "a anca toca no chão", "chama_mao_s": [0.0, 0.3], "fogo_pes_s": [0.4, 0.8], "material_s": [0.8, 1.8]}
+  },
+  "efeitos": {
+    "notas": "fora do GLB; só estética, sem dano nem colisão",
+    "cores": {"borda": "#C93406", "corpo": "#FF861C", "miolo": "#FFB238", "claro": "#FFE08C", "luz": "#FF9A3C", "brasa_no_chao": "#A82206"},
+    "chama_mao": {"osso": "mixamorig:RightHand", "ponto_local_gltf": [-0.045, 0.095, 0], "largura": 0.13, "altura": 0.45, "altura_fiapos": 0.60, "direcao": "a prumo no mundo", "acende_s": 0.25, "apaga_s": 0.25, "luz_alcance": 1.5, "apaga_se": "há arma em RightHand, ou morte"},
+    "fogo_pes": {"ossos": ["mixamorig:LeftFoot", "mixamorig:RightFoot"], "ponto_em_t_pose": [0.18, 0.03, 0.03], "altura": {"parada": 0.08, "pousado": 0.15, "a_empurrar": 0.27}, "para_tras": {"pousado": 0.25, "a_empurrar": 0.40}, "luz_alcance": 0.8},
+    "pegada": {"quando": "o pé pousa, uma por passo", "marca": [0.275, 0.098], "orla_fuligem": 0.04, "altura_chama": 0.20, "chama_ate_s": 1.6, "duracao_s": 2.4, "max_ao_mesmo_tempo": 8, "luz": false}
+  },
+  "pegas": {
+    "notas": "pontos de papel, em metros, locais do osso no glTF: acertar com a mão fechada. As mãos de cada arma são proposta do Designer, por confirmar",
+    "mao_direita": {"osso": "mixamorig:RightHand", "ponto": [-0.042, 0.072, 0], "eixo": [0, 0, 1], "cabo_diametro": 0.034, "cabo_liso": 0.10, "guarda_ao_meio_min": 0.06},
+    "mao_esquerda": {"osso": "mixamorig:LeftHand", "ponto": [0.042, 0.072, 0], "distancia_a_direita_no_bastao": [0.30, 0.50], "frasco_diametro_max": 0.08},
+    "armas": {
+      "mangual_em_chamas": {"mao": "direita", "chama_mao": false},
+      "tocha": {"mao": "direita", "chama_mao": false},
+      "bastao_de_brasas": {"mao": "duas, presa à direita", "chama_mao": false},
+      "frascos_explosivos": {"mao": "esquerda", "chama_mao": true}
+    }
+  },
+  "pose_apresentacao": {
+    "mixamorig:Hips": [2, 7, -5],
+    "mixamorig:Head": [-6, 12, 0],
+    "mixamorig:LeftArm": [0, 0, -55],
+    "mixamorig:RightArm": [0, 0, 50],
+    "mixamorig:RightForeArm": [0, 0, -70],
+    "mixamorig:RightUpLeg": [-18, 0, 0],
+    "mixamorig:LeftUpLeg": [16, 0, 0],
+    "mixamorig:LeftLeg": [-14, 0, 0]
+  },
+  "pose_notas": "aproximação, por provar; manda corpo_b.pose_3b do conceito, com pés e mãos por cinemática inversa",
+  "nao_incluir": ["cauda de brasa", "chapéu", "capuz", "avental", "verde-água", "cruz ou outro símbolo", "sangue", "chama na roupa ou no cabelo", "chama no GLB", "arma no modelo"]
+}
