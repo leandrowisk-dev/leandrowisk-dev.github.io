@@ -19,16 +19,15 @@
       "fim": "2026-12-28T11:58:32+00:00"
     },
     "modelador": {
-      "inicio": "2026-12-28T13:41:05+00:00",
-      "estado": "concluido",
-      "nota": "Três desenhos prontos",
-      "fim": "2026-12-28T15:26:19+00:00"
+      "inicio": "2026-12-28T17:27:31+00:00",
+      "estado": "em_andamento",
+      "nota": "Redesenhando a 3: sem cauda, com pés de fogo"
     },
     "aprovacao": {
       "inicio": "2026-12-28T15:26:19+00:00",
-      "estado": "em_andamento",
-      "nota": "Esperando você escolher 1, 2 ou 3"
+      "estado": "pendente",
+      "nota": "Escolhida a 3, com pés de fogo no lugar da cauda"
     }
   },
-  "atualizado": "2026-12-28T15:26:19+00:00"
+  "atualizado": "2026-12-28T17:27:31+00:00"
 }
