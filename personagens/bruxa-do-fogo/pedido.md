@@ -25,3 +25,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 ## Log
 - 2026-12-28 — Pedido aberto. Roteirista começa.
 - 2026-12-28 — Roteiro aprovado pelo Diretor: o fogo são as brasas das casas que ela fechou. Três imagens, uma por proposta: O Fole às Costas, A Canga dos Lumes, A Cauda de Brasa. Designer começa o guia.
+- 2026-12-28 — Guia das três propostas aprovado pelo Diretor (`conceitos/propostas.md`). O Modelador desenha a 1 primeiro e para, para o Diretor conferir a qualidade antes das outras duas.

@@ -14,9 +14,15 @@
     },
     "designer": {
       "inicio": "2026-12-28T11:54:44+00:00",
+      "estado": "concluido",
+      "nota": "Guia dos 3 desenhos pronto",
+      "fim": "2026-12-28T11:58:32+00:00"
+    },
+    "modelador": {
+      "inicio": "2026-12-28T11:58:33+00:00",
       "estado": "em_andamento",
-      "nota": "Planejando os 3 desenhos"
+      "nota": "Desenhando a proposta 1, O Fole às Costas"
     }
   },
-  "atualizado": "2026-12-28T11:54:44+00:00"
+  "atualizado": "2026-12-28T11:58:33+00:00"
 }
