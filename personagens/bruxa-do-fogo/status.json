@@ -20,8 +20,8 @@
     },
     "modelador": {
       "inicio": "2026-12-28T22:12:18+00:00",
-      "estado": "em_andamento",
-      "nota": "Construindo a forma, ainda sem pintura"
+      "estado": "correcao",
+      "nota": "Melhorando saia, botas, gola e cabelo"
     },
     "aprovacao": {
       "inicio": "2026-12-28T18:28:59+00:00",
@@ -29,5 +29,6 @@
       "nota": "Visual aprovado; vem o modelo"
     }
   },
-  "atualizado": "2026-12-28T22:12:18+00:00"
+  "atualizado": "2026-12-28T23:21:27+00:00",
+  "rodada": 2
 }

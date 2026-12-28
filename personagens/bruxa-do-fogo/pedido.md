@@ -32,3 +32,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-28 — `proposta_3b` vista pelo Diretor e enviada ao usuário. A acertar no modelo: aresta nos fechos de cobre, cinto menos liso, saia mais carvão. Modelo só depois do sim.
 - 2026-12-28 — **Visual aprovado pelo usuário ("Sim" à `proposta_3b`).** Ordem: Designer fecha `design.md/json`; Modelador faz a forma sem pintura; o Diretor mostra a forma; depois materiais e animação. Armas à parte, primeiro em conceito.
 - 2026-12-28 — `design.md/json` aprovados pelo Diretor. Decisões: peças trocáveis como as do Cavaleiro (`corpo`, `peito_t1`, `bracos_t1`, `pernas_t1`, `pes_t1`); mãos das armas aceites como proposta, a mostrar ao usuário com o conceito das armas. Modelador começa a forma em cinzento.
+- 2026-12-29 — Primeira forma vista pelo Diretor: tronco, fechos, trança e rosto aceites; voltam saia (dura), botas (sola grossa), gola (aberta demais) e linha do cabelo.
