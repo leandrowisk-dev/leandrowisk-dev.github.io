@@ -87,7 +87,7 @@ As junções caem sob a gola, os canhões, o cinto e o cano da bota, para se pod
 - Raiz da trança: 100% `Head`; passa por fora da gola.
 
 ### Cabeça e gola
-A gola é rígida e a cabeça roda dentro dela. **Limites, somando pescoço e cabeça:** virar 35°, baixar 15°, levantar 20°, tombar 10°. Para olhar mais longe, vira o tronco.
+A gola é rígida e a cabeça roda dentro dela. **Limites, somando pescoço e cabeça:** virar 30°, baixar 10° (também com a viragem no máximo), levantar 20°, tombar 10°. Para olhar mais longe, vira o tronco.
 Folga da gola à pele e ao cabelo: 0,015 ou mais em descanso, 0,005 ou mais no limite. De frente e a 42°, olhos, nariz e boca ficam sempre destapados. Se faltar folga, abrir a gola para fora; não baixar as pontas mais de 0,02.
 
 ## 6. Cores
@@ -169,7 +169,7 @@ Pontos de papel, tirados do Cavaleiro à escala da mão dela: acertar com a mão
 3. **Fechos:** quatro, separados; aresta nítida num close de 0,30 de largura; nenhum contorno ondulado.
 4. **Saia:** na cor sem luz, 65 a 75% da área é carvão. Racha aberta de z 0,86 à barra.
 5. **Passada:** andar e correr, com coxa até 60° à frente e 30° atrás: perna fora do pano pela racha, atravessar 0,005 no máximo. Barra a 0,05 ou mais do chão.
-6. **Gola:** nos quatro limites da cabeça, e virar 35° com baixar 15°, folga de 0,005 ou mais; rosto destapado de frente e a 42°.
+6. **Gola:** nos quatro limites da cabeça, e virar 30° com baixar 10°, folga de 0,005 ou mais; rosto destapado de frente e a 42°.
 7. **Braço esquerdo** a 0°, 90° e 140°: ombreira não entra na gola, na cara nem no peito mais de 0,003.
 8. **Trança:** fora da gola e das costas nos máximos da seção 5.
 9. **Emissão:** só nas três zonas. Com o multiplicador a 0, nada brilha.

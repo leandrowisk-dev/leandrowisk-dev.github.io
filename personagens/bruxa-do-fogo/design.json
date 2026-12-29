@@ -135,7 +135,7 @@
     "notas": "a racha não mistura FD com FE; cós e cinto 100% Hips; tudo gravado nas ações"
   },
   "folgas_m": {
-    "cabeca_graus": {"virar": 35, "baixar": 15, "levantar": 20, "tombar": 10},
+    "cabeca_graus": {"virar": 30, "baixar": 10, "levantar": 20, "tombar": 10},
     "gola_a_cabeca": {"descanso": 0.015, "no_limite": 0.005},
     "saia_atravessa_max": 0.005,
     "saia_ao_chao_min": 0.05,
