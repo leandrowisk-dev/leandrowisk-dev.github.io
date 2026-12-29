@@ -1,6 +1,6 @@
-# Bruxa do Fogo: modelo do jogo, entregue à pintura
+# Bruxa do Fogo: modelo do jogo, pintado
 
-Forma aprovada, em cinzento. Cheia: 17 596 triângulos, atlas 2048. Leve: 5 981, atlas 1024. As duas: 64 ossos, no máximo 4 pesos por vértice, uma malha, um material opaco, T-pose. A partir daqui a malha e o UV não mudam: a pintura trabalha só em `tinta.py`.
+Forma aprovada e pintada. Cheia: 17 596 triângulos, atlas 2048. Leve: 5 981, atlas 1024. As duas: 64 ossos, no máximo 4 pesos por vértice, uma malha, um material opaco, T-pose. A partir daqui a malha e o UV não mudam: a pintura vive em `tinta.py` e `superficie.py`.
 
 ## Correr
 ```bash
@@ -8,8 +8,10 @@ bash estudio/setup.sh
 cd personagens/bruxa-do-fogo
 export BRUXA_TRAB=<pasta de trabalho fora do repositório>
 python3 modelo.py                 # tudo de raiz, as duas versões; obrigatório uma vez, enche a pasta de trabalho
-python3 modelo.py --exporta       # só pinta e grava: é este o ciclo da pintura
-python3 modelo.py --exporta --versao cheia
+python3 modelo.py --pinta --exporta              # só pinta e grava: é este o ciclo da pintura
+python3 modelo.py --pinta pes --exporta --versao cheia   # uma peça, uma versão
+python3 provas_pintura.py pintura | prova | preview      # imagens da pintura
+python3 provas_pintura.py ver --vista rosto botas        # closes soltos (`VISTAS`); --apagada desliga a brasa
 python3 provas.py forma           # renders/forma.png
 python3 provas.py prova           # renders/forma_prova.jpg, ao lado do conceito
 python3 medir.py                  # critérios do design
@@ -53,32 +55,28 @@ São números na imagem `m["ids"]`: `m["ids"] == IDS.index("saia")`. A ordem est
 
 Não há máscara para `linho`, `brasa` e fuligem: a costura, as fendas e a fuligem desenham-se pela posição `P`.
 
-## O que chega a `tinta.pinta(m, encaixe, versao)`
-`ids`, `P`, `tela` e `n0` vêm ao dobro da janela, para reduzir no fim (como já faz `media`); `normal`, `id` e `cheio` vêm ao tamanho final.
-- `P`: ponto no modelo em descanso, em metros (x > 0 lado esquerdo dela, -y frente, z 0 no chão).
-- `tela`: no cabelo e na saia, metros ao longo da planta. No cabelo, u atravessa a mecha e v vai da raiz à ponta. Na saia, u é a volta em radianos x 0,22: vai de 0,78 a 2,16, com a racha nas duas pontas, o meio das costas em 1,38 e o lado esquerdo dela em 1,73, e v é o pano desde o cós. Nas outras peças é zero.
-- `n0`: normal lisa da malha do jogo, no mundo. `normal`: relevo já assado, em espaço de tangente, de -1 a 1.
-- `cheio`: quanto do texel tem malha. Fora das ilhas a cor já transborda.
-- Prontos em `tinta.py`: `_cara` (sombra, lábios, rugas, sobrancelhas, raiz do cabelo), `_olho` (íris) e `fios` (altura dos fios, de `relevo.py`).
+## Pintura
+Tudo pintado por código, pela posição em descanso; nenhuma imagem de fora (`licencas.md`). `superficie.py` mede por texel peça, tamanho, oclusão com a personagem vestida, curvatura, aresta e beira solta, e guarda na pasta de trabalho; `tinta.py` tem uma função por matéria. Trocar uma superfície é mudar a função dela e correr `--pinta <peça> --exporta`.
 
-## Onde ligar cada mapa
-`pinta` devolve um dicionário de imagens, de 0 a 1, no tamanho final da janela; `exporta.py` monta o atlas e o material.
-
-| Mapa | Chave | Hoje | Na pintura |
+| Matéria | Função | Escala | Cheia / leve |
 |---|---|---|---|
-| Cor | `cor` (sRGB, 3 canais) | `CINZA`, um tom por matéria | a paleta; converter com `srgb` no fim |
-| Oclusão | `orm`, canal vermelho | 1 em toda a parte: **falta assar** | calcular com a personagem vestida; no `.glb` já está ligada |
-| Aspereza, metal | `orm`, verde e azul | `ASPERO`; cobre 0,35 | cobre 0,90 e os valores do design |
-| Relevo | `normal` | só a forma fina | somar a trama, o grão e os papos do franzido à inclinação (x, y) de `m["normal"]`, normalizar, e só então `* .5 + .5` |
-| Emissão | `emissao` (sRGB, 3 canais) | não existe | devolver a chave em **todas** as peças (preto onde não há) e pôr `FORCA = 1.6` |
+| Lã ferrugem e carvão | `la`, `la_ferrugem`, `la_carvao` | fio 5 mm (9 mm na leve), feltragem de 45 mm | 2048 / 1024 (atlas) |
+| Saia | `saia` | 71% carvão, 29% ferrugem em três panos largos (`PANOS`), queimada de baixo para cima; franzido v 0,01 a 0,17 | idem |
+| Couro queimado, costura | `couro`, `couro_queimado` | poro 4 mm, estalado 21 mm; ponto de 16 mm a cada 27 mm | idem |
+| Cinto e correias | `correia` | vincos de 17 mm, dois furos | idem |
+| Cobre | `cobre` | pancadas de 12 mm | idem |
+| Pele, olhos, cabelo | `pele`, `olhos`, `cabelo` | fuligem dos braços do cotovelo aos dedos; raiz do cabelo escura; um fio por texel, cerca de 1 mm (2 mm na leve) | idem |
+| Brasa | `_rede`, `fendas_da_bota`, `brasa` | células de 54 e 24 mm na bota, 26 e 10 mm na mão | idem |
 
-- O `.fbx` não leva a oclusão: quem o usar tem de a ligar à mão ou tê-la também na cor.
-- Emissão só nas três zonas do design: mão direita, botas e orla da saia. A orla não é uma linha de v fixo, porque a barra é roída; tira-se da distância à beira da ilha (`cheio`), sem contar o cós, em cima.
+- **Mapas:** cor (sRGB), normal (tangente, OpenGL), oclusão/aspereza/metal, emissão (sRGB). Multiplicador da emissão: 1,6 (`tinta.FORCA`); com 0 nada brilha e as fendas ficam cinza e carvão.
+- **Emissão** só na mão direita, nas botas abaixo de z 0,35 e em troços da orla da saia (um quarto da beira; `TROCOS`).
+- **`.fbx`:** leva cor, normal, aspereza, metal e emissão. A oclusão não vai ligada; parte dela já está na cor.
+- **Tamanhos:** cheia `.glb` 5,2 MB, leve 1,7 MB.
 
-## Para a pintura resolver
-- **Franzido sob o cinto, à frente:** na malha os papos atravessavam o cinto; ficam para o relevo (v entre 0,04 e 0,12 na saia).
-- **Cabelo:** o casco é liso; os fios soltos do conceito não existem na malha.
-- **Rosto:** em cinzento lê-se duro; as rugas e a sombra de `_cara` podem baixar.
+## Limites da malha que a pintura não resolve
+- **Leve, correias das botas:** a parede da bota atravessa a correia entre vértices, até 4 mm; daí os recortes.
+- **Leve, olho direito dela:** falta um triângulo no canto de fora e vê-se o interior da cabeça. As pálpebras tapam parte da íris vista de cima; o olho continua pintado na beira da pálpebra.
+- **Leve, lado do pé:** o UV estica (texel até 7 mm); aí a rede de brasa é apagada de propósito.
 
 ## Uso nas engines
 - **Godot:** BoneMap com `SkeletonProfileHumanoid`; os ossos `sec_*` (saia, trança, ombro) ficam fora do mapa.

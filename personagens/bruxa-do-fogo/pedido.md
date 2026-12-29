@@ -37,3 +37,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-29 — **Forma aprovada pelo usuário ("Sim").** O Modelador acerta o rasgão de trás e a biqueira leve; a seguir, pintura.
 - 2026-12-29 — Acertos da forma feitos; começa a pintura.
 - 2026-12-29 — Primeira pintura vista pelo Diretor: rosto, couro, cobre, botas e mão aceites; voltam a saia (riscas), os braços (sem fuligem) e o cabelo.
+- 2026-12-29 — Pintura aceite pelo Diretor e enviada ao usuário. Em paralelo, acertos pequenos de malha: tiras de cabelo na testa, raiz mais grisalha, correias e canto do olho na leve.
