@@ -37,8 +37,8 @@
     },
     "animador": {
       "inicio": "2026-12-29T22:12:46+00:00",
-      "estado": "em_andamento",
-      "nota": "Animando oito ações, do andar à morte"
+      "estado": "correcao",
+      "nota": "Afinando a magia e o fim da morte"
     },
     "props": {
       "inicio": "2026-12-29T22:12:46+00:00",
@@ -47,6 +47,6 @@
       "fim": "2026-12-29T23:01:32+00:00"
     }
   },
-  "atualizado": "2026-12-29T23:01:32+00:00",
-  "rodada": 4
+  "atualizado": "2026-12-29T23:29:41+00:00",
+  "rodada": 5
 }

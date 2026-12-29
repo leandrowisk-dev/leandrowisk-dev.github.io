@@ -225,7 +225,7 @@ function abrePersonagem(p){
   document.querySelectorAll('#quem button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === p.slug)));
   document.getElementById('main').innerHTML = card(p);
   const st = document.querySelector('.stage');
-  st.kits = p.modelo?.kits; st.armas = p.modelo?.armas; st.conj = null;
+  st.kits = p.modelo?.kits; st.armas = p.modelo?.armas; st.fogo = p.modelo?.fogo; st.conj = null;
   const grp = st.parentElement.querySelector('.views');
   const show = v => {
     grp?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -310,7 +310,7 @@ async function mount(st){
     if (st.armas) await armas(gltf, st, req);
     if (!canvas.isConnected) return;
     scene.add(gltf.scene);
-    if (gltf.animations?.length) tick = animacoes(gltf, st, req);
+    if (gltf.animations?.length) tick = animacoes(gltf, st, req, st.fogo ? fogo(gltf, st, scene, cam) : null);
     if (gltf.animations?.some(a => a.name === 'spawn')) renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.03)];   // quem sai da terra não se vê por baixo do chão
     // enquadra pela pose que aparece (não pela T-pose), com o cajado inteiro
     gltf.scene.updateMatrixWorld(true);
@@ -433,13 +433,79 @@ async function kits(gltf, st, req, diz){
   await troca({ ...sel });
 }
 const NOMES = {'idle-loop':'Parado','walk-loop':'Andar','run-loop':'Correr','attack':'Ataque','attack_1':'Golpe 1','attack_2':'Golpe 2','spear_1':'Estocada alta','spear_2':'Estocada baixa','attack_3':'Golpe 3','attack_wide':'Ataque largo','attack_blade':'Lâmina','burst':'Estourar','order':'Mandar','breath':'Sopro','pit':'Vala','shroud':'Manto','harvest':'Colher calor','shovel_smash':'Pancada da pá','snuff':'Apagar as velas','stomp-loop':'Socos','ult_ossuary':'Suprema: Erguer a Besta','ult_tenebrae':'Suprema: Ofício de trevas','staff_bolt':'Tiro do cajado','drink':'Beber a poção','drink_run':'Beber a correr','wand_1':'Tiro da varinha 1','wand_2':'Tiro da varinha 2','book_page':'Golpe do livro','book_command':'Ordem do livro','book_cast':'Magia do livro','dash':'Pegada fria','scythe_spin':'Giro da foice','ult_white_night':'Suprema: Noite branca','carry-loop':'Carregar','cast':'Conjurar','summon':'Invocar','hit':'Dano','death':'Morte','alert':'Alerta','talk':'Conversar','work-loop':'Trabalho','spawn':'Surgir','yield':'Render-se','yield-loop':'Rendido','call-loop':'Chamar','call_end':'Fim do chamado','call_group':'Chamar o grupo','walk_back-loop':'Andar para trás','turn_l':'Virar à esq.','turn_r':'Virar à dir.'};
+// chamas da mão, dos pés, das pegadas e dos golpes: os tempos vêm do ficheiro de efeitos das ações
+const CHAMA = { vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `
+  varying vec2 v; uniform float t, k, n;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float r(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+  void main(){
+    float y = v.y, a = r(vec2(v.x*4.0 + n, y*3.5 - t*3.2)), b = r(vec2(v.x*9.0 - n, y*7.0 - t*5.5));
+    float x = abs(v.x - 0.5 + (a - 0.5) * 0.55 * y) * 2.0, larga = 0.62 * pow(max(1.0 - y, 0.0), 0.55) * smoothstep(-0.12, 0.2, y);
+    float d = larga - x + (a - 0.5) * 0.5 * y + (b - 0.55) * 0.38 * (0.3 + y);
+    float f = smoothstep(0.0, 0.3, d) * smoothstep(1.0, 0.72, y);
+    vec3 c = mix(vec3(0.79, 0.20, 0.02), vec3(1.0, 0.53, 0.11), smoothstep(0.1, 0.6, f)); c = mix(c, vec3(1.0, 0.78, 0.36), smoothstep(0.25, 0.62, d) * (1.0 - y));
+    gl_FragColor = vec4(c, f * (1.0 - y * 0.45) * min(k * 1.6, 1.0));
+  }` };
+function fogo(gltf, st, scene, cam){
+  const osso = {}; gltf.scene.traverse(o => { if (o.isBone) osso[o.name.replace(/^mixamorig:?/, '')] = o; });
+  const plano = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), chao = new THREE.CircleGeometry(0.5, 20).rotateX(-Math.PI / 2);
+  const grupo = new THREE.Group(); scene.add(grupo);
+  let relogio = 0;
+  const nova = () => { const m = new THREE.Mesh(plano, new THREE.ShaderMaterial({ ...CHAMA, uniforms: { t: { value: 0 }, k: { value: 0 }, n: { value: Math.random() * 40 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; grupo.add(m); return m; };
+  const poe = (m, x, y, z, larg, alto, k, deita = 0) => {
+    m.visible = k > 0.02; if (!m.visible) return;
+    m.position.set(x, y, z); m.scale.set(larg, alto, 1); m.rotation.set(0, Math.atan2(cam.position.x - x, cam.position.z - z), deita);
+    m.material.uniforms.t.value = relogio; m.material.uniforms.k.value = k;
+  };
+  const mao = nova(), pes = [nova(), nova()], bolas = [nova(), nova(), nova()], aro = Array.from({ length: 14 }, nova);
+  const luz = new THREE.PointLight(0xff9a3c, 0, 2.2, 1.6); scene.add(luz);
+  const marcas = Array.from({ length: 8 }, () => {
+    const s = new THREE.Mesh(chao, new THREE.MeshBasicMaterial({ color: 0x0b0807, transparent: true, depthWrite: false }));
+    const b = new THREE.Mesh(chao, new THREE.MeshBasicMaterial({ color: 0xd8420a, transparent: true, depthWrite: false }));
+    s.visible = b.visible = false; grupo.add(s, b); return { s, b, f: nova(), idade: 9, x: 0, z: 0 };
+  });
+  const curva = (c, t) => { if (!c) return 0; let i = 0; while (i < c.length - 1 && c[i + 1][0] <= t) i++; const [a, v] = c[i], p = c[i + 1]; return p ? v + (p[1] - v) * THREE.MathUtils.clamp((t - a) / (p[0] - a), 0, 1) : v; };
+  const A = new THREE.Vector3(), B = new THREE.Vector3();
+  let antes = null, t = 0, vez = 0;
+  return (acao, dt, luzes) => {
+    const nome = acao?.getClip().name, e = st.fogo[nome];
+    if (!e) { grupo.visible = false; luz.intensity = 0; return; }
+    grupo.visible = true; relogio += dt; gltf.scene.updateMatrixWorld(true);
+    const ciclo = nome.endsWith('-loop'), outra = acao !== antes || (!ciclo && acao.time < t - 0.2 && !acao.paused), t0 = outra ? -0.001 : t;
+    t = !ciclo && acao.paused && !outra ? t + dt : acao.time;        // a brasa continua a morrer depois de o corpo parar
+    antes = acao;
+    const passou = q => t >= t0 ? q > t0 && q <= t : q > t0 || q <= t;
+    const km = curva(e.mao, t);
+    osso.RightHand.localToWorld(A.set(-0.045, 0.095, 0)); poe(mao, A.x, A.y - 0.05, A.z, 0.34 * (0.55 + 0.45 * km), 0.6 * km, km);
+    luz.position.copy(A); luz.position.y += 0.2; luz.intensity = 1.6 * km;
+    ['Left', 'Right'].forEach((l, i) => {
+      const k = curva(e.pes, t); osso[l + 'Foot'].getWorldPosition(A); osso[l + 'ToeBase'].getWorldPosition(B);
+      B.sub(A).setY(0).normalize(); poe(pes[i], A.x - B.x * 0.07, Math.max(A.y - 0.1, 0.0), A.z - B.z * 0.07, 0.38, 0.34 * k, k);
+    });
+    for (const [q, l] of e.passos || []) if (passou(q)) {
+      const m = marcas[vez++ % marcas.length], p = l === 'D' ? 'Right' : 'Left'; osso[p + 'Foot'].getWorldPosition(A); osso[p + 'ToeBase'].getWorldPosition(B);
+      m.x = (A.x + B.x) / 2; m.z = (A.z + B.z) / 2; m.idade = 0; m.roda = Math.atan2(B.x - A.x, B.z - A.z);
+    }
+    marcas.forEach(m => {
+      m.idade += dt; m.z -= (e.vel || 0) * dt;                       // o corpo anda no lugar: é o chão que recua
+      const fora = THREE.MathUtils.clamp((1.95 - Math.hypot(m.x, m.z)) / 0.3, 0, 1), v = m.idade < 2.4 ? fora : 0, f = Math.max(1 - m.idade / 1.6, 0);
+      m.s.visible = m.b.visible = v > 0.01;
+      for (const [o, y, a, b, c] of [[m.s, 0.004, 0.17, 0.35, 0.75], [m.b, 0.006, 0.085, 0.24, 0.8]]) { o.position.set(m.x, y, m.z); o.rotation.y = m.roda || 0; o.scale.set(a, 1, b); o.material.opacity = c * v * Math.min((2.4 - m.idade) / 0.8, 1); }
+      poe(m.f, m.x, 0, m.z, 0.4, 0.36 * f, v ? f * v : 0);
+    });
+    bolas.forEach((b, i) => { const g = e.bolas?.[0], q = g ? t - g.t - i * 0.018 : -1; if (q < 0 || q > 0.3) { b.visible = false; return; } if (i === 0 && q - dt <= 0) { osso.RightHand.getWorldPosition(A); bolas.o = A.clone(); } const o = bolas.o || A; poe(b, o.x, o.y - 0.12, o.z + g.vel * q * 0.6, 0.34 - i * 0.07, 0.42 - i * 0.08, 1 - q / 0.3); });
+    const g = e.aro?.[0], q = g ? (t - g.t) / g.dura : -1;
+    aro.forEach((m, i) => { if (q < 0 || q > 1) { m.visible = false; return; } const r = g.raio * Math.min(0.3 + q * 2.2, 1), w = i / aro.length * Math.PI * 2; poe(m, g.em[0] + Math.sin(w) * r, -0.07, -g.em[1] + Math.cos(w) * r, 0.42, g.alto * (1 - q * q) * 1.15, 1 - q * q); });
+    if (e.emissao) { const k = curva(e.emissao, t); luzes.forEach((v, m) => { m.emissiveIntensity = v * k; }); }
+  };
+}
 // brilho que acende ou apaga durante a animação: [quadro inicial, final, de, para], a 30 fps
-const NOMES_DE = {'cavaleiro-da-morte': {dash: 'Investida'}};
+const NOMES_DE = {'bruxa-do-fogo': {attack_1: 'Lançar fogo', cast: 'Magia forte', dash: 'Investida'}, 'cavaleiro-da-morte': {dash: 'Investida'}};
 const nomeAcao = (st, a) => NOMES_DE[st.dataset.slug]?.[a] || NOMES[a];
 const BRILHO = {'lacaio-do-ermo': {death: [44, 72, 1, 0], spawn: [13, 18, 0, 1]}, 'gigante-do-ossario': {death: [1, 9, 1, 0], spawn: [20, 24, 0, 1]}, 'cavaleiro-da-morte': {death: [40, 49, 1, 0], death_2h: [40, 49, 1, 0]}};
 const SOMADAS = {'gigante-do-ossario': ['hit']};   // só fazem sentido por cima de outra ação: não têm botão
-function animacoes(gltf, st, req){
-  const luzes = new Map(), regra = BRILHO[st.dataset.slug];
+function animacoes(gltf, st, req, chamas){
+  const luzes = new Map(), regra = BRILHO[st.dataset.slug] || (chamas ? {} : null);
   const colhe = () => { if (regra) gltf.scene.traverse(o => { if (o.isMesh && o.material.emissiveMap && !luzes.has(o.material)) luzes.set(o.material, o.material.emissiveIntensity); }); };
   colhe();
   const brilho = () => {
@@ -482,7 +548,7 @@ function animacoes(gltf, st, req){
     if (tocado) n = n.replace(/^(idle|walk|run)-loop$/, `$1_${tocado}-loop`);
     if (/book|2h/.test(tocado) && acao(`${n}_${tocado}`)) n += '_' + tocado;
     const nova = acao(n); marca(nova ? botao : '');
-    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); segura(); req(); return; }
+    if (!nova) { mixer.stopAllAction(); atual = null; repor(); brilho(); chamas?.(null, 0, luzes); segura(); req(); return; }
     const ciclo = n.endsWith('-loop'), antes = atual;
     if (antes === nova && ciclo) return;
     nova.reset(); nova.setLoop(ciclo ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); nova.clampWhenFinished = true;
@@ -505,7 +571,7 @@ function animacoes(gltf, st, req){
   };
   st.guarda();
   mixer.update(0);
-  return () => { if (!atual) return false; mixer.update(Math.min(clock.getDelta(), 0.1)); brilho(); segura(); return true; };
+  return () => { if (!atual) return false; const dt = Math.min(clock.getDelta(), 0.1); mixer.update(dt); brilho(); chamas?.(atual, dt, luzes); segura(); return true; };
 }
 window.estudio3d = mount;
 for (const st of document.querySelectorAll('.stage[data-want3d]')) {

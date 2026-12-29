@@ -41,3 +41,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-29 — Cabelo e correias da leve acertados; imagem nova enviada ao usuário. Animações à espera do seu ok.
 - 2026-12-29 — **Pintura aprovada pelo usuário ("Sim").** Começam as animações (oito ações sem arma) e, em paralelo, o desenho das quatro armas, que ele vê antes de modelar.
 - 2026-12-29 — Desenho das quatro armas (`conceitos/armas.jpg`) aceite pelo Diretor e enviado ao usuário. Nada se modela antes do seu sim. Se avançar: abrir mais os braços da forquilha do bastão, para se separar da tocha ao longe.
+- 2026-12-29 — Oito animações vistas pelo Diretor: seis aceites; voltam a magia (trança) e a pose final da morte.

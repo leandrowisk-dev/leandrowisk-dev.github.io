@@ -199,6 +199,13 @@ def _com_acoes(pasta: pathlib.Path, glb: pathlib.Path) -> pathlib.Path:
     return glb
 
 
+def _fogo(pasta: pathlib.Path) -> dict | None:
+    """Tempos e forças do fogo por ação (acoes/*_efeitos.json): a página acende as chamas por eles."""
+    for f in sorted((pasta / "acoes").glob("*_efeitos.json")):
+        return json.loads(_ler(f)).get("acoes")
+    return None
+
+
 def _armas(pasta: pathlib.Path, destino: pathlib.Path) -> list | None:
     """Armas soltas presas a um osso (armas.json); `modo` e `golpes` dizem que ações cada conjunto mostra."""
     dados = json.loads(_ler(pasta / "armas.json") or "{}")
@@ -395,7 +402,7 @@ def _personagem(pasta: pathlib.Path) -> dict:
         glb = _com_acoes(pasta, glb)
         # com kits, o corpo faz as vezes do modelo e as peças entram por cima
         modelo = {"glb": kits["corpo"] if kits else _glb_em_json(glb, destino / "modelo.json"),
-                  "kits": kits, "armas": None if kits else _armas(pasta, destino), **_info_glb(glb)}
+                  "kits": kits, "armas": None if kits else _armas(pasta, destino), "fogo": _fogo(pasta), **_info_glb(glb)}
 
     iteracoes = []
     log_it = pasta / ".iteracoes" / "log.jsonl"
