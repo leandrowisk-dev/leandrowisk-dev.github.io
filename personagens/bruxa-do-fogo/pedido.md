@@ -39,3 +39,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-29 — Primeira pintura vista pelo Diretor: rosto, couro, cobre, botas e mão aceites; voltam a saia (riscas), os braços (sem fuligem) e o cabelo.
 - 2026-12-29 — Pintura aceite pelo Diretor e enviada ao usuário. Em paralelo, acertos pequenos de malha: tiras de cabelo na testa, raiz mais grisalha, correias e canto do olho na leve.
 - 2026-12-29 — Cabelo e correias da leve acertados; imagem nova enviada ao usuário. Animações à espera do seu ok.
+- 2026-12-29 — **Pintura aprovada pelo usuário ("Sim").** Começam as animações (oito ações sem arma) e, em paralelo, o desenho das quatro armas, que ele vê antes de modelar.

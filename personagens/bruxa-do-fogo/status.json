@@ -26,16 +26,26 @@
     },
     "aprovacao": {
       "inicio": "2026-12-29T04:05:10+00:00",
-      "estado": "em_andamento",
-      "nota": "Esperando você ver a pintura"
+      "estado": "pendente",
+      "nota": "Pintura aprovada; vêm as animações"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
-      "estado": "concluido",
-      "nota": "Pintura pronta",
-      "fim": "2026-12-29T04:05:10+00:00"
+      "estado": "aprovado",
+      "nota": "Pintura aprovada",
+      "fim": "2026-12-29T22:12:45+00:00"
+    },
+    "animador": {
+      "inicio": "2026-12-29T22:12:46+00:00",
+      "estado": "em_andamento",
+      "nota": "Animando oito ações, do andar à morte"
+    },
+    "props": {
+      "inicio": "2026-12-29T22:12:46+00:00",
+      "estado": "em_andamento",
+      "nota": "Desenhando as quatro armas"
     }
   },
-  "atualizado": "2026-12-29T05:14:34+00:00",
+  "atualizado": "2026-12-29T22:12:46+00:00",
   "rodada": 4
 }
