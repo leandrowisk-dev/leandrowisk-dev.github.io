@@ -61,6 +61,13 @@ def limpa_escondidos(partes, esq, encaixe, nomes_poses, raios=48, alcance=.9):
             if p.nome.endswith("_E"):
                 a, b, n = ini[p.nome], ini[p.nome[:-1] + "D"], len(p.F)
                 ve[a:a + n] = ve[b:b + n] = ve[a:a + n] | ve[b:b + n]
+    olho = {p.nome[-1]: (slice(i, i + len(p.F)), p.V[p.F].mean(1)) for p, i in zip(ps, np.r_[0, np.cumsum([len(p.F) for p in ps])]) if p.nome.startswith("olho_")}
+    for a, b in (("E", "D"), ("D", "E")):                             # os dois olhos ficam com as mesmas faces
+        if a in olho and b in olho:
+            (sa, ca), (sb, cb) = olho[a], olho[b]
+            alvo = cb[ve[sb]] * [-1, 1, 1]
+            if len(alvo):
+                ve[sa] |= np.linalg.norm(ca[:, None] - alvo[None], axis=-1).min(1) < .003
     k = 0
     for p in ps:
         m = ve[k:k + len(p.F)]

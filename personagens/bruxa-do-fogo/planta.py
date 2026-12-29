@@ -13,7 +13,7 @@ from scipy.sparse.csgraph import connected_components, dijkstra
 QUADRO = {"corpo": (1024, 1024), "peito": (1024, 1024), "pernas": (1024, 1024), "bracos": (1024, 512), "pes": (512, 512)}
 LUGAR = {"corpo": (0, 0), "peito": (1024, 0), "pernas": (0, 1024), "bracos": (1024, 1024), "pes": (1024, 1536)}   # no quadro de 2048, a contar de cima; (1536, 1536) fica livre para a arma
 # fatia da área do quadro por grupo de partes (o começo do nome); o que falta reparte-se pela área
-FATIA = {"corpo": {"cabeca": .36, "olho": .012, "cabelo": .15, "madeixa": .012, "tranca": .16, "mao": .28},
+FATIA = {"corpo": {"cabeca": .36, "olho": .012, "cabelo": .15, "madeixa": .005, "tranca": .16, "mao": .28},
          "peito": {"casaco": .30, "gola": .18, "painel": .13, "fecho": .11, "ombreira": .15, "rebite": .004, "cinto": .08, "fivela": .035}}
 PESO = {"calca": .6, "correia": .9, "fivela": 1.3}
 

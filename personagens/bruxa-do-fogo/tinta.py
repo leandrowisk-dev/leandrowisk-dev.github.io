@@ -595,11 +595,11 @@ def pele(t):
         t.h[q] += .0004 * so
         # raiz do cabelo: fios pintados na pele, cada vez mais juntos até ao casco
         cab = t.casco(t.P[q])
-        k = mix(faixa(cab + (a2 - .5) * .016 + (a1 - .5) * .010, .019, .006) * .90, k, "#3E342E")      # sombra da raiz
+        k = mix(faixa(cab + (a2 - .5) * .010 + (a1 - .5) * .006, .010, .001) * .62, k, "#81756B")      # sombra da raiz
         f, tom = t.raizes(q, cab)
-        k = mix(f, k, mix(tom, "#2B201A", "#75695F"))
+        k = mix(f, k, mix(tom, "#6B615A", "#A8A098"))
         t.h[q] += .0001 * f + .00035 * (a2 - .5) * 2 + .00025 * (n3[q] - .5) - .0004 * ruga
-        t.ao[q] *= faixa(cab, -.001, .009, .55, 1)
+        t.ao[q] *= faixa(cab, -.001, .005, .85, 1)
         r[q] = np.maximum(r[q], .92 * faixa(cab, .020, .010))
         t.liso[q] = faixa(cab, .006, .022, .10, 1)
         k = mix(faixa(Z, 1.50, 1.44) * .35, k, "#5E3B2B")
@@ -644,7 +644,7 @@ def olhos(t):
 
 
 def cabelo(t):
-    """Grisalho: raiz escura e quente, a clarear para trás; fio muito fino e desigual; ponta da trança queimada."""
+    """Grisalho: raiz só um pouco mais escura, a clarear logo; fio muito fino e desigual; ponta da trança queimada."""
     f = fios(t.T.astype(float)).astype(np.float32)
     casco, tr = t.eh("cabelo"), t.eh("tranca")
     foge = np.stack([(t.ruido(.030, 154, 2, .5, P=t.T) - .5) * .008, 0 * f], 1).astype(np.float32)      # os fios não vão a direito
@@ -655,16 +655,19 @@ def cabelo(t):
     g3, g1 = fio(p, .110 if t.leve else .060, 1.), .5 * (fio(p * 1.7, .045, 2.) + fio(p * 2.9, .080, 3.))
     g2 = t.ruido(.014, 152, 3, .6, P=W * np.array([1, .08], np.float32))
     k = np.clip(.5 + (.50 if t.leve else 1.05) * (g3 - .5) + .60 * (g1 - .5) + .50 * (g2 - .5) + (.22 * tr + .05) * (f - .5), 0, 1)
+    solta = t.eh("madeixa")                                           # tiras de dois texels: um tom só em cada uma
+    k = np.where(solta, .52 + .30 * dado(np.floor(t.T[:, 0] / .013 + .5), 5.) + .10 * (g2 - .5), k).astype(np.float32)
     c = mix(k, "#4E4641", "#A19A92")
     c = mix(faixa(k, .74, .98) * .60, c, "#C8C2BA")
     c = mix(faixa(k, .30, .05) * .70, c, "#2B2420")
     ra = np.where(casco, np.minimum(t.testa(t.P), t.beira), 9).astype(np.float32)          # distância à pele descoberta ou à beira do casco
-    raiz = np.where(casco, faixa(ra + (g2 - .5) * .050 + (g3 - .5) * .020, .072, .016), .0)
-    raiz = np.maximum(raiz, .92 * t.eh("madeixa"))
-    c = mix(raiz * .92, c, mix(k, "#17100C", "#54463C"))
+    raiz = np.where(casco, faixa(ra + (g2 - .5) * .050 + (g3 - .5) * .020, .038, .006), .0)
+    raiz = np.maximum(raiz, .15 * solta)
+    c = mix(raiz * .60, c, mix(k, "#4A423D", "#958C84"))
     beira = casco * faixa(ra + (g3 - .5) * .004, .010, .0005)
-    c = mix(beira * .70, c, "#2A1E18")
-    t.ao *= 1 - .50 * beira
+    c = mix(beira * .30, c, "#6E635B")
+    t.ao *= 1 - .12 * beira
+    t.ao[t.eh("madeixa")] = 1
     c = mix(faixa(t.ao + (g2 - .5) * .3, .60, .15) * .75, c, "#1E1916")
     c = np.where(tr[:, None], mix(faixa(-t.largo, 8, 60) * .5, c, "#1E1916"), c)
     q = faixa(t.P[:, 2] + (g1 - .5) * .10 + (g2 - .5) * .10, 1.165, 1.085) * (tr | t.eh("pincel"))

@@ -9,6 +9,7 @@ import numpy as np
 
 import fina as Fi
 from mathutils import Vector
+from scipy.spatial import cKDTree
 from mathutils.bvhtree import BVHTree
 
 from campo import liso
@@ -72,7 +73,7 @@ def cabelo(e):
     ze = np.interp(np.abs(f), [0, 22, 38, 52, 66, 78, 96, 112, 130, 180], [1646, 1647, 1642, 1631, 1614, 1586, 1599, 1580, 1528, 1508])
     # bico suave ao meio, entradas nas têmporas, e madeixas que acabam a alturas desiguais
     rg = np.random.default_rng(5)
-    ze = ze - 6.5 * np.exp(-(f / 9) ** 2) + 9.5 * np.exp(-((np.abs(f) - 34) / 11) ** 2) - 3 * np.exp(-((np.abs(f) - 60) / 9) ** 2)
+    ze = ze - 6.5 * np.exp(-(f / 9) ** 2) + 5.5 * np.exp(-((np.abs(f) - 34) / 9) ** 2) - 9 * np.exp(-((np.abs(f) - 59) / 12) ** 2) - 2.5 * liso(60, 30, np.abs(f))
     ze = ze + (np.where(np.arange(nc) % 2, 1, -1) * rg.uniform(.8, 2.8, nc) + rg.uniform(-1.5, 1.5, nc)) * liso(100, 70, np.abs(f)) * vs(1, .6)
     pe = Fi.Pele(14)
     a = []
@@ -91,16 +92,36 @@ def cabelo(e):
     R = Fi._raios(D.reshape(-1, 3), H.CENTRO, pts).reshape(nc, m)
     sulco = np.where(np.arange(nc) % 2 == 0, vs(.8, 0), vs(-1.0, 0))[:, None] * np.sin(np.clip(t * 1.3, 0, 1) * math.pi * .5)[None]
     V = H.CENTRO + D * (R + sulco)[..., None]
-    V[:, 0] = a - u0 * .9                                             # a raiz morre na pele; o casco só ganha altura para trás
+    # a raiz entra um nada na pele do próprio modelo e o casco sobe devagar: sem degrau
+    ca = cabeca(e)[0]
+    ca = BVHTree.FromPolygons(((ca.V - [0, 0, .048]) * 1000).tolist(), ca.F.tolist())
     r1 = np.linalg.norm(V - H.CENTRO, axis=-1)
-    rp = np.linspace(50, 140, 181)
-    for i in range(1, 5):
-        h = pe.h((H.CENTRO + D[:, i, None] * rp[None, :, None]).reshape(-1, 3).astype(np.float32)).reshape(nc, -1)
-        pele_ = rp[np.argmax(h > 0, 1)]
-        k = liso(0, .30, t[i])
-        r1[:, i] = np.minimum(r1[:, i], pele_ + 1.0 + 7 * k) * (1 - k) + k * r1[:, i]
-        r1[:, i] = np.maximum(r1[:, i], pele_ + .9)
-    V[:, 1:5] = H.CENTRO + D[:, 1:5] * r1[:, 1:5, None]
+    for i in range(6):
+        for j in range(nc):
+            d = ca.ray_cast(Vector(H.CENTRO + D[j, i] * 170), Vector(-D[j, i]))[3]
+            pele_ = 170 - d if d is not None else 0
+            if i == 0:
+                r0 = np.linalg.norm(a[j] - H.CENTRO)
+                r1[j, 0] = pele_ - .2 if abs(pele_ - r0) < 6 else r0 - (5 if abs(f[j]) < 105 else 1.5)       # atrás da orelha não há pele por baixo
+                continue
+            k = liso(0, vs(.42, .55), t[i])
+            if pele_ > r1[j, i] - 25:
+                r1[j, i] = max(min(r1[j, i], pele_ + vs(.8, 1.5) + 6 * k) * (1 - k) + k * r1[j, i], pele_ + vs(.8, 1.5))
+    base = r1.copy()
+    for _ in range(4):                                                # a meio das faces a pele não pode furar o casco
+        for i in range(vs(4, 3)):
+            for j in range(nc):
+                k = (j + 1) % nc
+                for w in ((.5, 0), (.5, .5), (.25, .5), (.75, 0), (.25, 0)):
+                    p = (1 - w[0]) * ((1 - w[1]) * D[j, i] * r1[j, i] + w[1] * D[k, i] * r1[k, i]) + w[0] * ((1 - w[1]) * D[j, i + 1] * r1[j, i + 1] + w[1] * D[k, i + 1] * r1[k, i + 1])
+                    y = np.linalg.norm(p)
+                    d = ca.ray_cast(Vector(H.CENTRO + p / y * 170), Vector(-p / y))[3]
+                    fura = 170 - d + .35 - y if d is not None else 0
+                    if 0 < fura < 6 and abs(f[j]) < 64:
+                        for c in (j, k) if w[1] else (j,):
+                            r1[c, i] = min(r1[c, i] + .6 * fura, base[c, i] + vs(.25, (.15, 1.8, 2.4, 2.4)[i]))
+                            r1[c, i + 1] = min(r1[c, i + 1] + .6 * fura, base[c, i + 1] + vs(4, 2.4))
+    V = H.CENTRO + D * r1[..., None]
     F = grade(nc, m)
     F = np.concatenate([F, np.stack([(nc - 1) * m + np.arange(m - 1), (nc - 1) * m + np.arange(1, m), np.arange(1, m), np.arange(m - 1)], 1)])
     V = V.reshape(-1, 3)
@@ -115,22 +136,54 @@ def cabelo(e):
     vira = np.einsum("ij,ij->i", np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), V[T].mean(1) - H.CENTRO) < 0
     T[vira], Tu[vira] = T[vira][:, ::-1], Tu[vira][:, ::-1]
     r = [Parte("cabelo", "corpo", "cabelo", V / 1000 + [0, 0, .048], T, rija("Head"), None, 80, U[Tu] / 1000)]
-    # madeixas soltas: fitas finas, as mesmas do conceito
-    M = [((30, -104, 1655), (60, -126, 1628), (74, -116, 1590)), ((-36, -101, 1655), (-66, -122, 1622), (-77, -108, 1580)), ((62, -76, 1632), (81, -86, 1586), (78, -78, 1540)), ((-62, -78, 1632), (-82, -86, 1584), (-79, -76, 1536)),
-         ((-16, -108, 1652), (-40, -130, 1637), (-58, -126, 1612)), ((54, -88, 1642), (78, -104, 1606), (80, -96, 1566)), ((-68, -60, 1622), (-86, -62, 1580), (-83, -56, 1546)), ((66, -58, 1624), (86, -62, 1586), (84, -54, 1552))]
-    for i, l in enumerate(M[:vs(8, 2)]):
-        s = np.linspace(0, 1, vs(6, 4))[:, None]
-        l = np.array(l, float)
-        l[0] += [0, 13, 13]                                           # nasce debaixo do casco
-        l[2] += [0, 9 + 5 * (i % 3), 4 * (i % 2)]                      # e a ponta vira para trás
-        l[1] += [0, -4, 0]
-        p = (1 - s) ** 2 * l[0] + 2 * s * (1 - s) * (2 * l[1] - (l[0] + l[2]) / 2) + s ** 2 * l[2]
-        o = unit(p - H.CENTRO)                                        # rente à pele: sai do casco, folga ao meio, volta a pousar
-        rp = np.linspace(50, 140, 361)
-        h = pe.h((H.CENTRO + o[:, None] * rp[None, :, None]).reshape(-1, 3).astype(np.float32)).reshape(len(p), -1)
-        p = H.CENTRO + o * (rp[np.argmax(h > 0, 1)] + np.interp(s[:, 0], [0, .25, .6, 1], [-1.0, 1.3, 2.4, .8]))[:, None]
-        r.append(fita(f"madeixa_{i}", "corpo", "cabelo", p / 1000 + [0, 0, .048], unit(p - H.CENTRO), np.interp(s[:, 0], [0, .35, .7, 1], [.0018, vs((.0012, .0016)[i % 2], .0024), .0012, .0002]), rija("Head")))
+    # à frente, tiras curtas que nascem na pele, abaixo da linha, e entram no casco penteadas para trás
+    casco = BVHTree.FromPolygons(V.tolist(), T.tolist())
+    cara = cabeca(e)[0]
+    cara = BVHTree.FromPolygons(((cara.V - [0, 0, .048]) * 1000).tolist(), cara.F.tolist())
+
+    def raio(b, o):
+        d = [b.ray_cast(Vector(H.CENTRO + x * 170), Vector(-x))[3] for x in o]
+        return np.array([170 - y if y is not None else 0 for y in d])
+    for i, (g_, antes, depois, foge, larg) in enumerate(vs(TIRAS, TIRAS[1:10:2])):
+        k = int(np.argmin(np.abs(f - g_)))
+        s = np.linspace(0, 1, vs(5, 4))
+        c0, c1 = H.CENTRO + D[k, 0] * r1[k, 0], H.CENTRO + D[k, vs(4, 2)] * r1[k, vs(4, 2)]
+        w = unit(c1 - c0)
+        x = c0 + w * (-antes + s * (antes + depois))[:, None] + np.cross(w, D[k, 0]) * (foge * (1 - s) ** 2)[:, None]
+        o = unit(x - H.CENTRO)
+        rc, rs = raio(cara, o), raio(casco, o)
+        alto = np.maximum(rc + np.interp(s, [0, .3, 1], [.02, .25, .5]), rs + np.interp(s, [0, .5, .8, 1], [.05, .25, .1, -1.2]))
+        r.append(tira(f"madeixa_{i}", H.CENTRO + o * alto[:, None], o, np.interp(s, [0, .35, 1], [.12, 1, .8]) * larg, i * .013))
+    # e uns fios curtos fora do contorno, só na cheia
+    for i, (g_, j, para, sobe_) in enumerate(vs(FIOS_SOLTOS, ())):
+        k = int(np.argmin(np.abs(f - g_)))
+        s = np.linspace(0, 1, 5)
+        c0 = H.CENTRO + D[k, j] * (r1[k, j] - .8)
+        x = c0 + D[k, j] * (sobe_ * np.sin(s * 1.9))[:, None] + A3(*para) * (s ** 1.3)[:, None]
+        r.append(tira(f"madeixa_{20 + i}", x, np.tile(A3(0, -1, .35), (5, 1)), np.interp(s, [0, .5, 1], [.7, .55, .1]), i * .017))
     return r
+
+
+# ângulo a partir da testa, quanto desce na pele, quanto entra no casco e quanto foge para o lado (mm), meia largura (mm)
+TIRAS = ((-13, 2, 24, -17, 1.2), (5, 3, 26, 18, .9), (12, 2, 21, 24, 1.3), (29, 8, 26, 14, .9), (43, 3, 24, 23, 1.4), (58, 8, 28, 21, 1.0), (-21, 5, 21, -22, .9), (-38, 3, 27, -16, 1.3), (-44, 8, 24, -23, .9), (-60, 5, 27, -20, 1.2))
+# ângulo, fila do casco, para onde foge (mm), quanto levanta (mm)
+FIOS_SOLTOS = ((-58, 6, (-20, 6, 4), 8), (-40, 7, (-15, 12, 2), 7), (52, 6, (19, 8, 3), 8), (38, 8, (14, 14, -1), 6), (8, 7, (8, 10, 2), 9))
+
+
+def tira(nome, p, n, larg, u0):
+    """Fita chata de cabelo (mm do conceito), com a luz da superfície em que assenta."""
+    b = unit(np.cross(unit(np.gradient(p, axis=0)), n)) * larg[:, None]
+    V = np.stack([p - b, p + b], 1).reshape(-1, 3) / 1000 + [0, 0, .048]
+    s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    U = np.stack([(np.c_[-larg, larg]).ravel() / 1000 + u0, np.repeat(s_, 2) / 1000], -1)
+    F = grade(len(p), 2)
+    q = Parte(nome, "corpo", "cabelo", V, F, rija("Head"), None, 80, U[F])
+    m = np.repeat(unit(n), 2, 0)
+    d = cKDTree(V).query(q.V)[1]
+    q.N = m[d][q.F]
+    if (np.cross(q.V[q.F[:, 1]] - q.V[q.F[:, 0]], q.V[q.F[:, 2]] - q.V[q.F[:, 0]]) * q.N[:, 0]).sum() < 0:
+        q.F, q.N, q.T = q.F[:, ::-1], q.N[:, ::-1], q.T[:, ::-1]
+    return q
 
 
 def fita(nome, enc, cor, p, n, larg, W, grossa=.0012):
@@ -235,7 +288,25 @@ def bracos_nus(e):
 
 
 def corpo(e):
-    return cabeca(e) + cabelo(e) + tranca(e) + bracos_nus(e)
+    r, c = cabeca(e), cabelo(e)
+    _afunda(r[0], c[0])
+    return r + c + tranca(e) + bracos_nus(e)
+
+
+def _afunda(pele, casco):
+    """A pele tapada pelo casco desce para baixo dele: não o fura entre vértices."""
+    import cabelo as H
+    o = H.CENTRO / 1000 + [0, 0, .048]
+    b = BVHTree.FromPolygons(casco.V.tolist(), casco.F.tolist())
+    beira = cKDTree(casco.V[::vs(15, 8)])
+    v = pele.V - o
+    r = np.linalg.norm(v, axis=1)
+    for i in np.flatnonzero((pele.V[:, 1] < -.02) & (pele.V[:, 2] > 1.64)):
+        d = b.ray_cast(Vector(o + v[i] / r[i] * .17), Vector(-v[i] / r[i]))[3]
+        longe = beira.query(pele.V[i])[0]
+        if d is not None and abs(.17 - d - r[i]) < .006 and longe > vs(.003, .006):   # só onde o casco está mesmo por cima, e nunca na beira
+            pele.V[i] = o + v[i] / r[i] * min(r[i], .17 - d - .0012 * liso(vs(.003, .006), vs(.009, .014), longe))
+    pele.normais()
 
 
 # --------------------------------------------------------------------------
@@ -739,12 +810,12 @@ def pes(e):
                     for da in np.linspace(-.5, .5, 5) * 2 * math.pi / m:
                         w_ = unit(A3(math.cos(y + da), math.sin(y + da), tomba * math.sin(y + da)))
                         d_ = bv.ray_cast(Vector(o), Vector(w_))[3]
-                        x_ = max(x_, (d_ or 0) * math.hypot(w_[0], w_[1]) * (math.cos(da) if abs(da) < .01 else 1))
+                        x_ = max(x_, (d_ or 0) * math.hypot(w_[0], w_[1]) * (vs(1, math.cos(da) / math.cos(math.pi / m))))
                     R_.append(x_)
                 return np.array(R_)
-            pf = vs([(-h, -.0010), (-h, .0026), (h, .0026), (h, -.0010)], [(-h, .0008), (h, .0030), (h, -.0008)])
+            pf = vs([(-h, -.0010), (-h, .0026), (h, .0026), (h, -.0010)], [(-h, .0004), (h, .0026), (h, -.0004)])
             RR = {b: volta(b) for b in (-h, h)}
-            falta = np.maximum(volta(0) - (RR[-h] + RR[h]) / 2, 0) + .0004
+            falta = np.maximum(volta(0) - (RR[-h] + RR[h]) / 2, 0) + vs(.0004, .0012)
             RR = {b: x + falta for b, x in RR.items()}
             R = (RR[-h] + RR[h]) / 2
             X = np.concatenate([c + d * (RR[b] + a)[:, None] + [0, 0, b] for b, a in pf])

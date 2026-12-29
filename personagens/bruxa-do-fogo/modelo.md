@@ -1,6 +1,6 @@
 # Bruxa do Fogo: modelo do jogo, pintado
 
-Forma aprovada e pintada. Cheia: 17 596 triângulos, atlas 2048. Leve: 5 981, atlas 1024. As duas: 64 ossos, no máximo 4 pesos por vértice, uma malha, um material opaco, T-pose. A partir daqui a malha e o UV não mudam: a pintura vive em `tinta.py` e `superficie.py`.
+Forma aprovada e pintada. Cheia: 17 545 triângulos (teto 17 800), atlas 2048. Leve: 5 984, atlas 1024. As duas: 64 ossos, no máximo 4 pesos por vértice, uma malha, um material opaco, T-pose. A partir daqui a malha e o UV não mudam: a pintura vive em `tinta.py` e `superficie.py`.
 
 ## Correr
 ```bash
@@ -26,7 +26,7 @@ Inspetor, na raiz do repositório: `python3 estudio/inspecionar_glb.py personage
 ## Janelas do atlas (px, a contar do canto de cima; na leve é tudo metade)
 | Peça | Canto | Tamanho | Densidade (px/m, cheia) |
 |---|---|---|---|
-| `corpo` | 0, 0 | 1024 x 1024 | cara 1418, cabelo 1245, trança 785, mãos 1044 |
+| `corpo` | 0, 0 | 1024 x 1024 | cara 1350, cabelo 1180, trança 750, mãos 1000 |
 | `peito` | 1024, 0 | 1024 x 1024 | casaco 598, gola 823, painel 689, fechos 1235, cinto 623 |
 | `pernas` | 0, 1024 | 1024 x 1024 | saia 644, calças 386 |
 | `bracos` | 1024, 1024 | 1024 x 512 | 1032 |
@@ -45,7 +45,7 @@ São números na imagem `m["ids"]`: `m["ids"] == IDS.index("saia")`. A ordem est
 |---|---|
 | `pele` | cabeça e pescoço, mãos e antebraços |
 | `olhos` | os dois olhos |
-| `cabelo` | casco, madeixas, trança e pincel |
+| `cabelo` | casco, tiras da testa e fios soltos (`madeixa_*`), trança e pincel |
 | `la_ferrugem` | casaco, mangas, cabeça da manga |
 | `la_carvao` | canhões, calças |
 | `saia` | saia (à parte, para as pregas ferrugem sobre carvão) |
@@ -65,7 +65,7 @@ Tudo pintado por código, pela posição em descanso; nenhuma imagem de fora (`l
 | Couro queimado, costura | `couro`, `couro_queimado` | poro 4 mm, estalado 21 mm; ponto de 16 mm a cada 27 mm | idem |
 | Cinto e correias | `correia` | vincos de 17 mm, dois furos | idem |
 | Cobre | `cobre` | pancadas de 12 mm | idem |
-| Pele, olhos, cabelo | `pele`, `olhos`, `cabelo` | fuligem dos braços do cotovelo aos dedos; raiz do cabelo escura; um fio por texel, cerca de 1 mm (2 mm na leve) | idem |
+| Pele, olhos, cabelo | `pele`, `olhos`, `cabelo` | fuligem dos braços do cotovelo aos dedos; raiz do cabelo só um pouco mais escura; um fio por texel, cerca de 1 mm (2 mm na leve) | idem |
 | Brasa | `_rede`, `fendas_da_bota`, `brasa` | células de 54 e 24 mm na bota, 26 e 10 mm na mão | idem |
 
 - **Mapas:** cor (sRGB), normal (tangente, OpenGL), oclusão/aspereza/metal, emissão (sRGB). Multiplicador da emissão: 1,6 (`tinta.FORCA`); com 0 nada brilha e as fendas ficam cinza e carvão.
@@ -74,8 +74,8 @@ Tudo pintado por código, pela posição em descanso; nenhuma imagem de fora (`l
 - **Tamanhos:** cheia `.glb` 5,2 MB, leve 1,7 MB.
 
 ## Limites da malha que a pintura não resolve
-- **Leve, correias das botas:** a parede da bota atravessa a correia entre vértices, até 4 mm; daí os recortes.
-- **Leve, olho direito dela:** falta um triângulo no canto de fora e vê-se o interior da cabeça. As pálpebras tapam parte da íris vista de cima; o olho continua pintado na beira da pálpebra.
+- **Leve, olhos:** as pálpebras tapam parte da íris vista de cima; o olho continua pintado na beira da pálpebra.
+- **Leve, correias das botas:** ficam 3 a 5 mm afastadas nos cantos para a bota não as furar; de muito perto vê-se a folga.
 - **Leve, lado do pé:** o UV estica (texel até 7 mm); aí a rede de brasa é apagada de propósito.
 
 ## Uso nas engines
