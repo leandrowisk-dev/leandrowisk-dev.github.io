@@ -31,10 +31,10 @@
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
-      "estado": "em_andamento",
-      "nota": "Pintando lã, couro, cobre e brasa"
+      "estado": "correcao",
+      "nota": "Acertando a saia, os braços e o cabelo"
     }
   },
-  "atualizado": "2026-12-29T02:04:15+00:00",
-  "rodada": 2
+  "atualizado": "2026-12-29T03:15:53+00:00",
+  "rodada": 3
 }

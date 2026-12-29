@@ -36,3 +36,4 @@ No máximo dois agentes ao mesmo tempo; só o essencial. Aproveita-se o código 
 - 2026-12-29 — Forma aceite pelo Diretor e enviada ao usuário. Fica por acertar antes de juntar a pintura: biqueira da bota leve (0,060, pede 0,065) e o corte diagonal da barra atrás.
 - 2026-12-29 — **Forma aprovada pelo usuário ("Sim").** O Modelador acerta o rasgão de trás e a biqueira leve; a seguir, pintura.
 - 2026-12-29 — Acertos da forma feitos; começa a pintura.
+- 2026-12-29 — Primeira pintura vista pelo Diretor: rosto, couro, cobre, botas e mão aceites; voltam a saia (riscas), os braços (sem fuligem) e o cabelo.
