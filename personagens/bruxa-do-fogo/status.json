@@ -25,9 +25,9 @@
       "fim": "2026-12-29T05:14:34+00:00"
     },
     "aprovacao": {
-      "inicio": "2026-12-29T04:05:10+00:00",
-      "estado": "pendente",
-      "nota": "Pintura aprovada; vêm as animações"
+      "inicio": "2026-12-29T23:51:21+00:00",
+      "estado": "em_andamento",
+      "nota": "Esperando você ver as animações e as armas"
     },
     "materiais": {
       "inicio": "2026-12-29T02:04:15+00:00",
@@ -37,8 +37,9 @@
     },
     "animador": {
       "inicio": "2026-12-29T22:12:46+00:00",
-      "estado": "correcao",
-      "nota": "Afinando a magia e o fim da morte"
+      "estado": "concluido",
+      "nota": "Oito animações prontas",
+      "fim": "2026-12-29T23:51:21+00:00"
     },
     "props": {
       "inicio": "2026-12-29T22:12:46+00:00",
@@ -47,6 +48,6 @@
       "fim": "2026-12-29T23:01:32+00:00"
     }
   },
-  "atualizado": "2026-12-29T23:29:41+00:00",
+  "atualizado": "2026-12-29T23:51:21+00:00",
   "rodada": 5
 }

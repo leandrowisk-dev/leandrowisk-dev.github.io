@@ -1,0 +1,119 @@
+// Folhas de quadros e GIFs da Bruxa do Fogo num Chrome sem janela (three.js): o .glb vestido, as ações de outro .glb e um fogo de prova
+// (chama da mão, fogo dos pés, pegadas, brasa) guiado por acoes/bruxa_efeitos.json, com os encaixes da secção 8 do design.
+//   THREE_DIR=<pasta do pacote three> NODE_PATH=<onde está o playwright> node previa.js folha <corpo.glb> <acoes.glb> <saida.jpg> [opções]
+//   ... node previa.js gif <corpo.glb> <acoes.glb> <saida.gif> [opções]
+// opções: cenas=attack_1:1,4,8.5;death:20 (uma linha por vista e ação; quadros podem ser fracionários)   vistas=0/42,45/10 (azimute/altura; 0 = de frente,
+//         90 = da esquerda dela)  lado=300x320  col=8  alvo=x,y,z (Blender) ou osso (Head, RightForeArm...)  alt=2.7 (metros de alto; lente do jogo: 32 graus a 14 m)
+//         passo=1 (gif)  fim=600 (ms no último quadro)  depois=idle-loop:12 (gif: quadros desta ação no fim)  fogo=nao  nota=nao  plano=1 (todas as vistas de seguida, `col` por linha)  efeitos=<outro .json>
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
+const { chromium } = require('playwright');
+const HTML = `<!doctype html><meta charset="utf-8"><title>carregando</title><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); document.body.appendChild(r.domElement);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x171b22);
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .42;
+const luz = new THREE.Group(); s.add(luz); luz.add(new THREE.HemisphereLight(0xbfd0ff, 0x4a4038, .8));
+const sol = new THREE.DirectionalLight(0xfff0dc, 2.7); sol.position.set(-3, 6, 4); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, {left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: .5, far: 16}); sol.shadow.bias = -.0008; sol.shadow.normalBias = .006; luz.add(sol); luz.add(sol.target);
+const contra = new THREE.DirectionalLight(0xbcd0ff, 2.0); contra.position.set(4, 3, -5); luz.add(contra); luz.add(contra.target);
+const xad = document.createElement('canvas'); xad.width = xad.height = 128; const g2 = xad.getContext('2d');
+g2.fillStyle = '#4a4540'; g2.fillRect(0, 0, 128, 128); g2.fillStyle = '#413c37'; g2.fillRect(0, 0, 64, 64); g2.fillRect(64, 64, 64, 64);
+const tx = new THREE.CanvasTexture(xad); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(20, 20); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({map: tx, roughness: 1})); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; s.add(chao);
+const clips = {}, osso = {}; let cena, mx; const V = new THREE.Vector3();
+let FX = {}, mats = [], usa = true;
+// fogo de prova: folhas viradas para a câmera, com ruído a subir
+const FV = 'varying vec2 u0; void main(){ u0 = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+const FF = \`varying vec2 u0; uniform float t, k, sem, tomba; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void main(){ vec2 u = u0; float y = u.y; float f = t * 1.7;
+ float g1 = n(vec2(u.x * 2.2 + sem, y * 2.0 - f)), g2 = n(vec2(u.x * 5. - sem, y * 4.4 - f * 1.9)), g3 = n(vec2(u.x * 11. + sem, y * 8. - f * 3.1)); float x = (u.x - .5) * 2. + tomba * y * y + (g1 - .5) * 1.7 * y + (g2 - .5) * .7 * y;
+ float larg = .20 + .46 * sin(3.1416 * pow(clamp(y * .92 + .10, 0., 1.), .62)); float c = 1. - abs(x) / larg; c -= (g2 * .75 + g3 * .55 + .1) * (y * 1.55 + .05); c = c * smoothstep(-.02, .10, y) - smoothstep(.75, 1., y) * .5;
+ float a = smoothstep(.0, .16, c) * k; vec3 cor = mix(vec3(.45, .03, .003), vec3(.95, .20, .01), smoothstep(.0, .22, c)); cor = mix(cor, vec3(1., .42, .035), smoothstep(.22, .55, c)); cor = mix(cor, vec3(1., .66, .16), smoothstep(.6, 1., c));
+ gl_FragColor = vec4(cor * a * 1.25, a * .8);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+ }\`;
+const fogo = new THREE.Group(); s.add(fogo); const luzes = [new THREE.PointLight(0xff9a3c, 0, 2.4, 1.6), new THREE.PointLight(0xff9a3c, 0, 1.3, 1.6)]; luzes.forEach(l => s.add(l));
+const lab = (K, t) => { if (!K || !K.length) return 1; if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (t - K[i - 1][0]) / Math.max(1e-6, K[i][0] - K[i - 1][0]); return K[K.length - 1][1]; };
+function chama(p, alto, larg, k, tempo, sem, cam, tomba = 0) { if (k <= .02 || alto <= .01) return;
+  const m = new THREE.ShaderMaterial({vertexShader: FV, fragmentShader: FF, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: {t: {value: tempo}, k: {value: Math.min(1, k)}, sem: {value: sem}, tomba: {value: tomba}}});
+  const g = new THREE.PlaneGeometry(larg, alto); g.translate(0, alto * .46, 0); const o = new THREE.Mesh(g, m); o.position.copy(p); o.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); o.scale.y = 1; o.renderOrder = 5; fogo.add(o); }
+function marca(p, rumo, vida) { const m = new THREE.MeshBasicMaterial({color: new THREE.Color(0x6e1504).multiplyScalar(.2 + .8 * vida), transparent: true, opacity: .6 * Math.min(1, vida * 2), depthWrite: false}); const g = new THREE.CircleGeometry(.5, 20); g.scale(.09, .26, 1);
+  for (const [mm, e, y] of [[new THREE.MeshBasicMaterial({color: 0x0b0806, transparent: true, opacity: .55 * Math.min(1, vida * 3), depthWrite: false}), 1.45, .002], [m, 1, .004]]) { const o = new THREE.Mesh(g, mm); o.rotation.set(-Math.PI / 2, 0, rumo); o.scale.setScalar(e); o.position.set(p.x, y, p.z); fogo.add(o); } }
+window.abre = async fx => { const L = new GLTFLoader(), g = await L.loadAsync('/m.glb'); cena = g.scene; s.add(cena); FX = fx; usa = !!fx;
+  cena.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; mats.push(x.material); x.material.userData.e0 = x.material.emissiveIntensity; } if (x.isBone) osso[x.name.replace('mixamorig', '')] = x; });
+  for (const a of (await L.loadAsync('/a.glb')).animations) clips[a.name] = a; mx = new THREE.AnimationMixer(cena);
+  return Object.values(clips).map(a => [a.name, a.duration, a.tracks.length]); };
+const poe = (n, t) => { mx.stopAllAction(); const a = mx.clipAction(clips[n]); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.reset().play(); mx.setTime(Math.max(0, Math.min(t, clips[n].duration))); cena.updateMatrixWorld(true); };
+const local = (o, x, y, z) => osso[o].localToWorld(new THREE.Vector3(x, y, z));
+function acende(v, cam) {
+  fogo.clear(); luzes.forEach(l => l.intensity = 0); const F = (FX || {})[v.acao] || {}, t = v.t, T = v.relogio ?? t; mats.forEach(m => m.emissiveIntensity = m.userData.e0 * lab(F.emissao, t)); if (!usa) return;
+  const marcas = [], dur = clips[v.acao].duration, vel = F.vel || 0, ciclo = v.acao.endsWith('-loop');
+  for (const [te, l] of F.passos || []) for (let c = 0; c < (ciclo ? 4 : 1); c++) { const idade = t - te + c * dur; if (idade < 0 || idade > 2.4) continue; poe(v.acao, te); const o = l === 'E' ? 'LeftFoot' : 'RightFoot', p = local(o, 0, 0, 0), q = local(l === 'E' ? 'LeftToeBase' : 'RightToeBase', 0, 0, 0); const d = q.clone().sub(p); d.y = 0; d.normalize(); const m = p.clone().addScaledVector(d, .055); m.z -= vel * idade; marcas.push([m, Math.atan2(-d.x, -d.z), idade, te * 7 + c]); }
+  poe(v.acao, t);
+  for (const [m, r, i, se] of marcas) { marca(m, r, Math.max(0, 1 - i / 2.4)); const a = .20 * Math.max(0, 1 - i / 1.6); m.y = .004; chama(m, a * 1.7, .30, a * 9, T, se, cam); }
+  const km = lab(F.mao, t); if (km > 0) { const p = local('RightHand', -.045, .095, 0); chama(p, .62 * km, .34 * Math.min(1.15, .45 + .55 * km), Math.min(1, km * 2.5), T, 3, cam); luzes[0].position.copy(p).y += .15; luzes[0].intensity = 1.6 * km; }
+  const kp = lab(F.pes, t); if (kp > 0) for (const l of ['Left', 'Right']) { const p = local(l + 'Foot', 0, 0, 0), q = local(l + 'ToeBase', 0, 0, 0), d = p.clone().sub(q).setY(0).normalize(); const alto = p.y > .125 ? .27 : .17; p.addScaledVector(d, .06); p.y = Math.max(.004, p.y - .09); chama(p, alto * 1.5 * kp, .27, 1, T, l === 'Left' ? 11 : 17, cam); const p2 = p.clone().addScaledVector(d, .07); chama(p2, alto * 1.1 * kp, .24, .9, T, l === 'Left' ? 23 : 29, cam); luzes[1].position.copy(p).y = .2; luzes[1].intensity = .5 * kp; }
+  for (const b of F.bolas || []) { const i = t - b.t; if (i < 0 || i > .5) continue; poe(v.acao, b.t); const p = local('RightHand', -.045, .12, 0); poe(v.acao, t); p.addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), i * b.vel); for (let j = 0; j < 4; j++) { const q = p.clone().addScaledVector(new THREE.Vector3(b.dir[0], b.dir[2], -b.dir[1]), -.11 * j); q.y -= .13; chama(q, .52 - .07 * j, .50 - .06 * j, 1 - .2 * j, T, j * 5, cam); } }
+  for (const a of F.aro || []) { const i = t - a.t; if (i < 0 || i > a.dura) continue; const f = i / a.dura, r = a.raio * (1 - Math.pow(1 - Math.min(1, f * 2.2), 3)), k = Math.min(1, f * 12) * Math.min(1, (1 - f) * 2.2); for (let j = 0; j < 18; j++) { const g = j / 18 * 6.283 + .2 * (j % 3); chama(new THREE.Vector3(a.em[0] + r * Math.cos(g), 0, -a.em[1] + r * Math.sin(g)), a.alto * 1.25 * k * (.75 + .25 * Math.sin(j * 2.4)), .55, k, T, j * 3.1, cam); } luzes[1].position.set(a.em[0], .3, -a.em[1]); luzes[1].distance = 4; luzes[1].intensity = 3 * k; } }
+window.foto = v => {
+  poe(v.acao, v.t); const F = (FX || {})[v.acao] || {}; tx.offset.y = (F.vel || 0) * v.t;                  // 20 m = 20 voltas
+  const c = typeof v.alvo === 'string' ? osso[v.alvo].getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(v.alvo[0], v.alvo[2], -v.alvo[1]), A = v.az * Math.PI / 180, B = v.el * Math.PI / 180; V.set(Math.sin(A) * Math.cos(B), Math.sin(B), Math.cos(A) * Math.cos(B));
+  luz.rotation.y = A; const cam = new THREE.PerspectiveCamera(32, v.W / v.H, .5, 60); cam.zoom = 28 * Math.tan(Math.PI * 16 / 180) / v.alt; cam.updateProjectionMatrix();
+  cam.position.copy(c).addScaledVector(V, 14); cam.lookAt(c); acende(v, cam); r.setSize(v.W, v.H); r.render(s, cam); };
+window.folha = (vs, col, W, H) => {
+  const f = document.createElement('canvas'); f.width = W * col; f.height = H * Math.ceil(vs.length / col); const g = f.getContext('2d'); g.font = 'bold 15px sans-serif';
+  vs.forEach((v, i) => { foto({...v, W, H}); const x = i % col * W, y = Math.floor(i / col) * H; g.drawImage(r.domElement, x, y, W, H); if (v.nota) { g.fillStyle = '#ffd'; g.fillText(v.nota, x + 6, y + 18); } });
+  return f.toDataURL('image/png'); };
+document.title = 'ok';
+</script>`;
+async function sessao(glb, acoes, fx, faz) {
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+    if (u === '/') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(HTML); }
+    const f = u === '/m.glb' ? glb : u === '/a.glb' ? acoes : u.startsWith('/three/') ? path.join(process.env.THREE_DIR, u.slice(7)) : null;
+    if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(k => srv.listen(0, '127.0.0.1', k));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  try { const p = await b.newPage(); p.on('console', m => m.type() === 'error' && console.log('ERRO', m.text().slice(0, 900))); p.on('pageerror', e => console.log('ERRO', e.message));
+    await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => document.title === 'ok', null, { timeout: 60000 });
+    return await faz(p, await p.evaluate(a => window.abre(a), fx));
+  } finally { await b.close(); srv.close(); }
+}
+const PY = `import sys
+from PIL import Image
+modo,sai,d=sys.argv[1:4]
+q=[Image.open(f).convert('RGB') for f in sys.argv[4:]]
+if modo=='folha':
+    O=Image.new('RGB',(q[0].width,sum(i.height for i in q)));y=0
+    for i in q: O.paste(i,(0,y)); y+=i.height
+    O.save(sai,quality=86)
+else:
+    m=Image.new('RGB',(q[0].width,q[0].height*4))
+    for i in range(4): m.paste(q[i*(len(q)-1)//3],(0,i*q[0].height))
+    b=m.quantize(128,method=Image.Quantize.MEDIANCUT)
+    q=[f.quantize(palette=b,dither=Image.Dither.NONE) for f in q]
+    q[0].save(sai,save_all=True,append_images=q[1:],duration=[int(x) for x in d.split(',')],loop=0,optimize=True)`;
+(async () => {
+  const [,, modo, glb, acoes, saida, ...resto] = process.argv, o = Object.fromEntries(resto.map(x => [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)]));
+  const [W, H] = (o.lado || '300x320').split('x').map(Number), al = o.alvo || '0,0,0.98', alvo = /[a-z]/i.test(al) ? al : al.split(',').map(Number);
+  const efe = o.efeitos || path.join(__dirname, '..', 'acoes', 'bruxa_efeitos.json'), fx = o.fogo === 'nao' || !fs.existsSync(efe) ? null : JSON.parse(fs.readFileSync(efe)).acoes;
+  await sessao(path.resolve(glb), path.resolve(acoes), fx, async (p, ac) => {
+    if (modo === 'lista') return console.log(JSON.stringify(ac));
+    const vistas = (o.vistas || '45/42').split(',').map(x => x.split('/').map(Number)), linhas = [], tempos = [];
+    const v = (a, q, [az, el]) => ({ acao: a, t: (q - 1) / 30, az, el, alvo, alt: +(o.alt || 2.7), nota: o.nota === 'nao' ? '' : `${a} ${q}` });
+    if (modo === 'folha') { const col = +(o.col || 8); for (const c of o.cenas.split(';')) for (const vi of vistas) { const [a, qs] = c.split(':'), l = qs.split(',').map(q => v(a, +q, vi)); for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); }
+      if (o.plano) { const l = linhas.flatMap(x => x[0]); linhas.length = 0; for (let i = 0; i < l.length; i += col) linhas.push([l.slice(i, i + col), col]); } }
+    else { const d = +(o.passo || 1), Q = []; for (const c of [...o.cenas.split(';'), ...(o.depois ? [o.depois] : [])]) { const [a, x] = c.split(':'), [de, ate] = x.includes('-') ? x.split('-').map(Number) : [2, +x]; for (let q = de; q <= ate; q += d) Q.push([a, q]); }
+      Q.forEach(([a, q], i) => { linhas.push([vistas.map(vi => ({ ...v(a, q, vi), relogio: i * d / 30 })), vistas.length]); tempos.push(i === Q.length - 1 && o.fim ? +o.fim : Math.round(10 * (i + 1) * d / 3) * 10 - Math.round(10 * i * d / 3) * 10); }); }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'previa-')), fs_ = [];
+    for (const [i, [l, col]] of linhas.entries()) { const f = path.join(tmp, String(i).padStart(4, '0') + '.png'); const u = await p.evaluate(a => window.folha(...a), [l, col, W, H]); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); fs_.push(f); }
+    execFileSync('python3', ['-c', PY, modo, saida, tempos.join(',') || '0', ...fs_], { maxBuffer: 1e8 }); fs.rmSync(tmp, { recursive: true });
+  });
+})().catch(e => { console.error(e); process.exit(1); });
