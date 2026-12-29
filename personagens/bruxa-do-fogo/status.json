@@ -20,15 +20,21 @@
     },
     "modelador": {
       "inicio": "2026-12-29T01:34:54+00:00",
-      "estado": "em_andamento",
-      "nota": "Últimos acertos antes da pintura"
+      "estado": "aprovado",
+      "nota": "Forma aprovada",
+      "fim": "2026-12-29T02:04:15+00:00"
     },
     "aprovacao": {
       "inicio": "2026-12-29T00:23:22+00:00",
       "estado": "pendente",
       "nota": "Forma aprovada; vem a pintura"
+    },
+    "materiais": {
+      "inicio": "2026-12-29T02:04:15+00:00",
+      "estado": "em_andamento",
+      "nota": "Pintando lã, couro, cobre e brasa"
     }
   },
-  "atualizado": "2026-12-29T01:34:54+00:00",
+  "atualizado": "2026-12-29T02:04:15+00:00",
   "rodada": 2
 }

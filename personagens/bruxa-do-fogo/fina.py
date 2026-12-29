@@ -164,7 +164,7 @@ def fios():
 # --------------------------------------------------------------------------
 # racha: ângulo, comprimento de pano até onde abre, meia largura na barra. Rasgões: ângulo, comprimento onde abrem, meia largura. q: 0 atrás, pi/2 = esquerda dela
 RACHA = (math.pi * 1.13, .20, .070)
-RASGOES = ((math.pi * .42, .46, .024), (math.pi * 1.72, .47, .040))
+RASGOES = ((math.pi * .110, .505, .056), (math.pi * 1.72, .47, .050), (math.pi * .42, .46, .024))
 COS = 1.062
 
 

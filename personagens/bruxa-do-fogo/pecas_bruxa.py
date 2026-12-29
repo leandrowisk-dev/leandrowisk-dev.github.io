@@ -14,6 +14,7 @@ from mathutils.bvhtree import BVHTree
 from campo import liso
 from cavalo import unit
 from esqueleto import A3, SEGUE_OMBRO, giro  # noqa: F401
+import parte
 from parte import Parte, do_corpo, grade, para_fora, reduz, vs
 
 
@@ -510,6 +511,10 @@ def _da_imagem(e):
     return Fi.Pano(volta)
 
 
+# rasgão da barra: de um canto ao outro (-1 a 1), quanto falta para o bico (0) ou para a barra (1); os ímpares caem a meio de duas colunas
+BOCA = np.array([-1, -.84, -.68, -.51, -.34, -.17, 0, .15, .30, .50, .70, .85, 1.0]), np.array([1.0, .62, .80, .38, .55, .16, 0, .30, .20, .62, .44, .86, .85])
+
+
 def _dentes(x, sem):
     """Mordida do lume ao longo de uma beira (m): dentes grandes e pequenos."""
     return .0095 * np.sin(x * 37 + sem) + .006 * np.sin(x * 83 + 2.1 * sem) + .002 * np.sin(x * 171 + 3.3 * sem)
@@ -522,12 +527,15 @@ def saia(e):
     pano = _da_imagem(e)
     q0, l0, larg = Fi.RACHA
     fim0 = Fi.comprimento
+    rasgoes = vs(Fi.RASGOES, ((math.pi * .118, .52, .058), *Fi.RASGOES[1:]))      # a malha leve só acerta as colunas com o de trás mais largo
 
     def fim(q):                                                       # onde acaba o pano: barra roída e rasgões em V
         f = fim0(q % P2) - 1.3 * _dentes(q * .22, 4.0)
-        for a, l, g in Fi.RASGOES:
-            d = np.abs(np.angle(np.exp(1j * (q - a)))) * .22 / g
-            f = np.minimum(f, l + np.clip(d, 0, 1) ** 1.25 * .25 + 9 * (d >= 1))
+        for a, l, g in rasgoes:
+            x = np.angle(np.exp(1j * (q - a))) * .22 / g
+            d = np.abs(x)
+            boca = fim0(np.array([a]) % P2)[0] - l                    # lábios em degraus, com dentes desiguais como os da racha
+            f = np.minimum(f, l + boca * np.interp(x, BOCA[0], BOCA[1]) + 9 * (d >= 1))
         return f
     # colunas: mais juntas onde as pregas dobram
     nc, nf = vs(60, 34), vs(18, 10)
@@ -537,10 +545,13 @@ def saia(e):
     x = q0 + np.linspace(0, P2, 4000)
     d = np.cumsum(.72 + .28 * np.interp(x % P2, pano.q, c2, period=P2))
     qs = np.interp(np.linspace(0, 1, nc + 1), (d - d[0]) / (d[-1] - d[0]), x)
-    for a, _, w in Fi.RASGOES:                                        # cada rasgão: o bico e os dois cantos
-        for da in (0, -w / .22, w / .22):
+    postas = [qs[0], qs[-1]]
+    for a, _, w in rasgoes:                                        # cada rasgão: o bico, os dentes e os dois cantos
+        for da in np.array([0, *BOCA[0][vs([0, 2, 4, 8, 10, 12], [0, 12]) if w > .03 else [0, 12]]]) * w / .22:
             a_ = q0 + (a + da - q0) % P2
-            qs[np.argmin(np.abs(qs - a_))] = a_
+            livre = np.where([any(abs(y - z) < 1e-9 for z in postas) for y in qs], 9, 0)
+            qs[np.argmin(np.abs(qs - a_) + livre)] = a_
+            postas.append(a_)
     qs = np.sort(qs)
     n = len(qs)
     s = np.linspace(0, 1, nf + 1)
@@ -705,7 +716,12 @@ def pes(e):
     r = []
     V, N, F = Fi.forma_("bota")
     for k, l, L in ((1, "E", "Left"), (-1, "D", "Right")):
-        P, T, f = _tirada("bota", vs(640, 208), None, k)
+        P, T, f = _tirada("bota", vs(640, 200), None, k)
+        if parte.LEVE[0]:                                             # a redução come a biqueira: devolve-lhe a largura
+            t = liso(-.160, -.192, P[:, 1])
+            xm = P[P[:, 1] < -.16, 0]
+            xm = (xm.min() + xm.max()) / 2
+            P[:, 0] = xm + (P[:, 0] - xm) * (1 + .14 * t)
         r.append(Parte("bota_" + l, "pes", "couro_queimado", P, T, _pesos_bota(P, L), f, 55))
         for i, (z, tomba) in enumerate(zip(CORREIAS, (-.15, -.04, .03))):
             h, m = (.0095, .0105, .0115)[i], vs(14, 8)
